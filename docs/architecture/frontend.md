@@ -20,7 +20,7 @@ web/src/{components,routes,index,session,settings,shared}/**/*.{svelte,js}
                          .vite/manifest.json
 ```
 
-At startup, `internal/frontend/assets.go` + `web/assets_embed.go` reads `.vite/manifest.json`, validates the `src/main.js` SPA entrypoint, and registers its hashed asset route under `/static/...`. Other hashed chunks are served from the embedded `web/dist/assets/` filesystem.
+At startup, `internal/frontend/assets.go` + `web/assets_embed.go` reads `.vite/manifest.json`, validates the `src/main.js` SPA entrypoint, and registers its hashed asset route under `/static/...`. Other hashed chunks are served from the embedded `web/dist/assets/` filesystem with a `Content-Type` chosen by file extension (`.js` → JavaScript, `.css` → `text/css`, fonts/images by type, unknown → `application/octet-stream`); only text-like assets are gzip-served.
 
 ## SPA Shell and Routes
 
@@ -121,4 +121,4 @@ The index route listens to `/events?id=__all__` for `new-session`, `status-snaps
 
 ## Theme System
 
-The live SPA shell uses `theme.css`, `index.css`, `settings.css`, `schedules.css`, `session.css`, `menu.css`, and `palette.css` from `internal/ui/embedded/styles/`. They are inlined into the shell (there are no standalone CSS routes; only `/custom-themes.css` is served). The shell still injects the server-backed theme and font variables before the app starts so first paint matches the installed PWA theme without a flash.
+The live SPA shell uses `theme.css`, `index.css`, `settings.css`, `schedules.css`, `session.css`, `menu.css`, and `palette.css` from `internal/ui/embedded/styles/`. They are inlined into the shell (there are no standalone CSS routes; only `/custom-themes.css` is served). Svelte components must not use scoped `<style>` blocks: the export bundle compiles with `emitCss: false`, so scoped CSS would diverge between live and export. `web/src/no-scoped-styles.test.js` enforces this. The shell still injects the server-backed theme and font variables before the app starts so first paint matches the installed PWA theme without a flash.

@@ -1,6 +1,8 @@
 package frontend
 
 import (
+	"net/http"
+	"net/http/httptest"
 	"testing"
 	"testing/fstest"
 )
@@ -92,5 +94,43 @@ func TestLoadFrontendScriptsPathTraversal(t *testing.T) {
 	}
 	if _, err := loadFrontendScripts(fsys, appEntry); err == nil {
 		t.Fatal("expected error for path traversal")
+	}
+}
+
+func TestServeStaticAssetsContentType(t *testing.T) {
+	fsys := fstest.MapFS{
+		"assets/app-abc.js":     &fstest.MapFile{Data: []byte("console.log(1)")},
+		"assets/app-abc.css":    &fstest.MapFile{Data: []byte("body{color:red}")},
+		"assets/font-abc.woff2": &fstest.MapFile{Data: []byte("wOF2")},
+		"assets/blob-abc.xyz":   &fstest.MapFile{Data: []byte("data")},
+	}
+	handler := ServeStaticAssets(fsys)
+	tests := []struct {
+		name         string
+		file         string
+		contentType  string
+		wantEncoding string
+	}{
+		{"js", "app-abc.js", "application/javascript; charset=utf-8", "gzip"},
+		{"css", "app-abc.css", "text/css; charset=utf-8", "gzip"},
+		{"font is not gzipped", "font-abc.woff2", "font/woff2", ""},
+		{"unknown", "blob-abc.xyz", "application/octet-stream", ""},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			req := httptest.NewRequest(http.MethodGet, "/static/assets/"+tt.file, nil)
+			req.Header.Set("Accept-Encoding", "gzip")
+			rec := httptest.NewRecorder()
+			handler(rec, req)
+			if rec.Code != http.StatusOK {
+				t.Fatalf("status = %d, want 200", rec.Code)
+			}
+			if got := rec.Header().Get("Content-Type"); got != tt.contentType {
+				t.Errorf("Content-Type = %q, want %q", got, tt.contentType)
+			}
+			if got := rec.Header().Get("Content-Encoding"); got != tt.wantEncoding {
+				t.Errorf("Content-Encoding = %q, want %q", got, tt.wantEncoding)
+			}
+		})
 	}
 }
