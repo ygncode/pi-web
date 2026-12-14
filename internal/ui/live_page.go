@@ -29,13 +29,15 @@ func SetThemeProvider(fn func() string) {
 
 // localeProvider returns the server-persisted locale and the raw stored custom
 // languages JSON. They are injected into the shell so the SPA can seed i18n
-// before it mounts, even on a fresh origin with empty localStorage. Defaults to
-// English; app wiring overrides it via SetLocaleProvider to read the DB.
-var localeProvider = func() (locale, customLanguages string) { return "en", "" }
+// before it mounts, even on a fresh origin with empty localStorage. ok=false
+// means nothing is persisted (no DB), so the browser keeps its local choice and
+// no boot script is injected. Defaults to English; app wiring overrides it via
+// SetLocaleProvider to read the DB.
+var localeProvider = func() (locale, customLanguages string, ok bool) { return "en", "", true }
 
 // SetLocaleProvider installs the function used to resolve the current
 // server-backed locale and custom languages for server-side injection.
-func SetLocaleProvider(fn func() (locale, customLanguages string)) {
+func SetLocaleProvider(fn func() (locale, customLanguages string, ok bool)) {
 	if fn != nil {
 		localeProvider = fn
 	}
@@ -154,7 +156,10 @@ const wcoBootScript = `<script>
 </script>`
 
 func renderLiveDocumentStart(data liveDocumentData) string {
-	locale, customLanguages := localeProvider()
+	locale, customLanguages, persisted := localeProvider()
+	if !persisted {
+		locale = "en"
+	}
 	var b strings.Builder
 	b.WriteString("<!DOCTYPE html>\n<html lang=\"")
 	b.WriteString(htmlLang(locale))
@@ -178,8 +183,10 @@ func renderLiveDocumentStart(data liveDocumentData) string {
 	b.WriteString("<meta name=\"pi-web-theme\" content=\"")
 	b.WriteString(template.HTMLEscapeString(themeProvider()))
 	b.WriteString("\">\n")
-	b.WriteString(settingsBootScript(locale, customLanguages))
-	b.WriteByte('\n')
+	if persisted {
+		b.WriteString(settingsBootScript(locale, customLanguages))
+		b.WriteByte('\n')
+	}
 	if data.Styles != "" {
 		b.WriteString(string(data.Styles))
 		b.WriteByte('\n')

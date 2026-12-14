@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { resetI18n } from './i18n.js';
+import { resetI18n, t } from './i18n.js';
+import { applySettingsBoot, SETTINGS_BOOT_ID } from './settings-boot.js';
 import { applySettingsFromServer } from './settings-store.js';
 import { applyRemoteSettings, reloadIfLanguageChanged } from './settings-live.js';
 
@@ -20,6 +21,16 @@ function fakeDocument() {
     },
     cookie: '',
   };
+}
+
+function bootDocument(settings) {
+  const doc = document.implementation.createHTMLDocument('boot');
+  const script = doc.createElement('script');
+  script.id = SETTINGS_BOOT_ID;
+  script.type = 'application/json';
+  script.textContent = JSON.stringify(settings);
+  doc.head.appendChild(script);
+  return doc;
 }
 
 const mountedEn = { locale: 'en', customLanguages: '' };
@@ -103,6 +114,13 @@ describe('reloadIfLanguageChanged', () => {
       true,
     ],
     ['no language keys', mountedEn, { 'pi-web-theme': 'nord' }, false],
+    ['empty server locale means English', mountedEn, { 'pi-web:v1:locale': '' }, false],
+    [
+      'empty mounted locale means English',
+      { locale: '', customLanguages: '' },
+      { 'pi-web:v1:locale': 'en' },
+      false,
+    ],
     ['hydration failed', mountedEn, null, false],
   ])('%s', (_name, mounted, settings, shouldReload) => {
     const reload = vi.fn();
@@ -119,6 +137,36 @@ describe('reloadIfLanguageChanged', () => {
     expect(reloadIfLanguageChanged({ 'pi-web:v1:locale': 'ja' }, { reload })).toBe(false);
     expect(reloadIfLanguageChanged({ 'pi-web:v1:locale': 'en' }, { reload })).toBe(true);
     localStorage.clear();
+    resetI18n();
+  });
+
+  it.each([
+    ['empty locale', ''],
+    ['unknown locale', 'xx-unknown'],
+  ])('boot %s then hydrate the same value does not reload', (_name, locale) => {
+    const boot = { 'pi-web:v1:locale': locale, 'pi-web:v1:custom-languages': '' };
+    applySettingsBoot({ documentImpl: bootDocument(boot) });
+    const reload = vi.fn();
+    expect(reloadIfLanguageChanged({ ...boot }, { reload })).toBe(false);
+    expect(reload).not.toHaveBeenCalled();
+    localStorage.clear();
+    resetI18n();
+  });
+
+  it('does not loop when storage writes fail', () => {
+    const storage = {
+      getItem: () => null,
+      setItem: () => {
+        throw new Error('QuotaExceededError');
+      },
+    };
+    const boot = { 'pi-web:v1:locale': 'ja', 'pi-web:v1:custom-languages': '' };
+    applySettingsBoot({ documentImpl: bootDocument(boot), storage });
+    expect(t('settings.title')).toBe('設定');
+    const reload = vi.fn();
+    expect(applySettingsFromServer({ ...boot }, { storage })).toEqual(boot);
+    expect(reloadIfLanguageChanged({ ...boot }, { reload })).toBe(false);
+    expect(reload).not.toHaveBeenCalled();
     resetI18n();
   });
 });

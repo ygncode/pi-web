@@ -11,10 +11,10 @@ import (
 
 var settingsBootPattern = regexp.MustCompile(`<script id="pi-web-settings-boot" type="application/json">(.*?)</script>`)
 
-func withLocaleProvider(t *testing.T, locale, customLanguages string) {
+func withLocaleProvider(t *testing.T, locale, customLanguages string, persisted bool) {
 	t.Helper()
 	old := localeProvider
-	SetLocaleProvider(func() (string, string) { return locale, customLanguages })
+	SetLocaleProvider(func() (string, string, bool) { return locale, customLanguages, persisted })
 	t.Cleanup(func() { localeProvider = old })
 }
 
@@ -51,17 +51,19 @@ func TestLiveDocumentStartInjectsLocaleSettings(t *testing.T) {
 		name            string
 		locale          string
 		customLanguages string
+		persisted       bool
 		wantLang        string
 	}{
-		{"default", "en", "", "en"},
-		{"saved locale", "ja", "", "ja"},
-		{"custom languages", "x-klingon", `[{"code":"x-klingon","name":"Klingon"}]`, "x-klingon"},
-		{"empty locale", "", "", "en"},
-		{"malicious locale", malicious, malicious, "en"},
+		{"default", "en", "", true, "en"},
+		{"saved locale", "ja", "", true, "ja"},
+		{"custom languages", "x-klingon", `[{"code":"x-klingon","name":"Klingon"}]`, true, "x-klingon"},
+		{"empty locale", "", "", true, "en"},
+		{"malicious locale", malicious, malicious, true, "en"},
+		{"not persisted", "ja", "", false, "en"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			withLocaleProvider(t, tt.locale, tt.customLanguages)
+			withLocaleProvider(t, tt.locale, tt.customLanguages, tt.persisted)
 			html := renderLiveDocumentStart(liveDocumentData{Title: "pi-web"})
 
 			if !strings.HasPrefix(html, "<!DOCTYPE html>\n<html lang=\""+tt.wantLang+"\">\n<head>\n") {
@@ -72,6 +74,12 @@ func TestLiveDocumentStartInjectsLocaleSettings(t *testing.T) {
 			}
 
 			match := settingsBootPattern.FindStringSubmatch(html)
+			if !tt.persisted {
+				if match != nil || strings.Contains(html, "pi-web-settings-boot") {
+					t.Fatalf("settings boot script must be omitted when nothing is persisted:\n%s", html)
+				}
+				return
+			}
 			if match == nil {
 				t.Fatalf("settings boot script missing:\n%s", html)
 			}
@@ -100,7 +108,7 @@ func TestLiveDocumentStartInjectsLocaleSettings(t *testing.T) {
 }
 
 func TestLocaleSettingsReachAppShellButNotExport(t *testing.T) {
-	withLocaleProvider(t, "de", "")
+	withLocaleProvider(t, "de", "", true)
 
 	var shell strings.Builder
 	if err := RenderAppShell(&shell, ""); err != nil {

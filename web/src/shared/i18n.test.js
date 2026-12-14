@@ -7,6 +7,7 @@ import {
   englishTemplate,
   resetI18n,
   mountedLanguage,
+  seedLanguage,
   LOCALE_KEY,
   CUSTOM_LANGUAGES_KEY,
 } from './i18n.js';
@@ -78,6 +79,22 @@ describe('i18n', () => {
     expect(mountedLanguage()).toEqual({ locale: 'en', customLanguages: '' });
     resetI18n();
     expect(mountedLanguage()).toEqual({ locale: 'ja', customLanguages: '' });
+  });
+
+  it('mounts seeded language settings instead of storage', () => {
+    localStorage.setItem(LOCALE_KEY, 'es');
+    const custom = JSON.stringify([{ code: 'pt', strings: { 'settings.title': 'Definições' } }]);
+    seedLanguage({ locale: 'pt', customLanguages: custom });
+    expect(t('settings.title')).toBe('Definições');
+    expect(mountedLanguage()).toEqual({ locale: 'pt', customLanguages: custom });
+  });
+
+  it('normalises an empty seeded locale and keeps an unknown one raw', () => {
+    seedLanguage({ locale: '', customLanguages: '' });
+    expect(mountedLanguage()).toEqual({ locale: 'en', customLanguages: '' });
+    seedLanguage({ locale: 'xx-unknown', customLanguages: '' });
+    expect(t('settings.title')).toBe('Settings');
+    expect(mountedLanguage()).toEqual({ locale: 'xx-unknown', customLanguages: '' });
   });
 
   it('parses custom languages and exposes the English template', () => {
