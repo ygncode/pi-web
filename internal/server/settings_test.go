@@ -281,14 +281,15 @@ func TestLocaleSettings(t *testing.T) {
 		withDB              bool
 		wantLocale          string
 		wantCustomLanguages string
+		wantOK              bool
 	}{
-		{"no db", nil, false, "en", ""},
-		{"defaults", nil, true, "en", ""},
-		{"saved locale", map[string]string{"pi-web:v1:locale": "ja"}, true, "ja", ""},
+		{"no db", nil, false, "", "", false},
+		{"defaults", nil, true, "en", "", true},
+		{"saved locale", map[string]string{"pi-web:v1:locale": "ja"}, true, "ja", "", true},
 		{
 			"custom languages",
 			map[string]string{"pi-web:v1:locale": "x-tlh", "pi-web:v1:custom-languages": `[{"code":"x-tlh"}]`},
-			true, "x-tlh", `[{"code":"x-tlh"}]`,
+			true, "x-tlh", `[{"code":"x-tlh"}]`, true,
 		},
 	}
 	for _, tt := range tests {
@@ -302,9 +303,9 @@ func TestLocaleSettings(t *testing.T) {
 					t.Fatalf("insert %s: %v", key, err)
 				}
 			}
-			locale, customLanguages := s.LocaleSettings()
-			if locale != tt.wantLocale || customLanguages != tt.wantCustomLanguages {
-				t.Fatalf("LocaleSettings() = (%q, %q), want (%q, %q)", locale, customLanguages, tt.wantLocale, tt.wantCustomLanguages)
+			locale, customLanguages, ok := s.LocaleSettings()
+			if locale != tt.wantLocale || customLanguages != tt.wantCustomLanguages || ok != tt.wantOK {
+				t.Fatalf("LocaleSettings() = (%q, %q, %v), want (%q, %q, %v)", locale, customLanguages, ok, tt.wantLocale, tt.wantCustomLanguages, tt.wantOK)
 			}
 		})
 	}

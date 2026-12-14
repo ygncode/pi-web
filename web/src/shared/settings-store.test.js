@@ -73,7 +73,10 @@ describe('writeSettingAsync', () => {
     expect(JSON.parse(fetchImpl.mock.calls[0][1].body)).toEqual({
       settings: { 'pi-web:v1:locale': 'ja' },
     });
-    respond({ ok: true });
+    respond({
+      ok: true,
+      json: () => Promise.resolve({ settings: { 'pi-web:v1:locale': 'ja' } }),
+    });
     await saved;
     expect(storage.getItem('pi-web:v1:locale')).toBe('ja');
   });
@@ -81,6 +84,14 @@ describe('writeSettingAsync', () => {
   it.each([
     ['HTTP error', () => Promise.resolve({ ok: false, status: 500 })],
     ['network error', () => Promise.reject(new Error('offline'))],
+    [
+      'server not persisting the value',
+      () =>
+        Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve({ ok: true, settings: { 'pi-web:v1:locale': 'en' } }),
+        }),
+    ],
   ])('rejects on %s and leaves storage untouched', async (_name, fetchResult) => {
     const storage = fakeStorage();
     configureSettingsSync({ fetchImpl: vi.fn(fetchResult) });

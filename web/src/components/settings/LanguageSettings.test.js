@@ -33,6 +33,10 @@ function deferredFetch() {
   return { fetchImpl, pending };
 }
 
+function okResponse(settings) {
+  return { ok: true, json: () => Promise.resolve({ ok: true, settings }) };
+}
+
 async function flush() {
   for (let i = 0; i < 5; i++) await tick();
 }
@@ -79,29 +83,31 @@ describe('LanguageSettings', () => {
     expect(JSON.parse(fetchImpl.mock.calls[0][1].body)).toEqual({ settings: body });
     expect(reload).not.toHaveBeenCalled();
 
-    pending[0].resolve({ ok: true });
+    pending[0].resolve(okResponse(body));
     await flush();
     expect(reload).toHaveBeenCalledTimes(1);
   });
 
-  it.each(saveActions)(
-    '%s does not reload and shows an error when the POST fails',
-    async (_name, act) => {
-      const { pending } = deferredFetch();
-      const { container } = render(LanguageSettings);
-      await act(container);
-      await flush();
-      pending[0].resolve({ ok: false, status: 500 });
-      await flush();
-      expect(reload).not.toHaveBeenCalled();
-      expect(statusText(container)).toBe(
-        'Could not save the language setting. Check the connection and try again.',
-      );
-      expect(
-        container.querySelector('[data-custom-languages-status]').classList.contains('is-error'),
-      ).toBe(true);
-    },
-  );
+  it.each(
+    saveActions.flatMap(([name, act]) => [
+      [`${name} (HTTP error)`, act, { ok: false, status: 500 }],
+      [`${name} (not persisted, no DB)`, act, okResponse({ 'pi-web:v1:locale': 'en' })],
+    ]),
+  )('%s does not reload and shows an error when the save fails', async (_name, act, response) => {
+    const { pending } = deferredFetch();
+    const { container } = render(LanguageSettings);
+    await act(container);
+    await flush();
+    pending[0].resolve(response);
+    await flush();
+    expect(reload).not.toHaveBeenCalled();
+    expect(statusText(container)).toBe(
+      'Could not save the language setting. Check the connection and try again.',
+    );
+    expect(
+      container.querySelector('[data-custom-languages-status]').classList.contains('is-error'),
+    ).toBe(true);
+  });
 
   it('puts the picker back on the mounted locale when saving fails', async () => {
     const { pending } = deferredFetch();

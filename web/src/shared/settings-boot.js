@@ -1,4 +1,4 @@
-import { resetI18n } from './i18n.js';
+import { CUSTOM_LANGUAGES_KEY, LOCALE_KEY, seedLanguage } from './i18n.js';
 import { applySettingsFromServer } from './settings-store.js';
 
 export const SETTINGS_BOOT_ID = 'pi-web-settings-boot';
@@ -9,6 +9,8 @@ export const SETTINGS_BOOT_ID = 'pi-web-settings-boot';
  * render on a fresh origin already uses the saved locale. Synchronous, no
  * network. Empty strings are written as-is: the server is the source of truth,
  * so a stale cached value must not survive when the server holds "".
+ * i18n is seeded from the payload itself, so a failed storage write cannot
+ * leave the page mounted with a stale language (and reloading forever).
  */
 export function applySettingsBoot({ documentImpl = globalThis.document, storage } = {}) {
   const raw = documentImpl?.getElementById(SETTINGS_BOOT_ID)?.textContent;
@@ -21,6 +23,6 @@ export function applySettingsBoot({ documentImpl = globalThis.document, storage 
   }
   if (!settings || typeof settings !== 'object' || Array.isArray(settings)) return null;
   const applied = applySettingsFromServer(settings, { storage });
-  resetI18n();
+  seedLanguage({ locale: settings[LOCALE_KEY], customLanguages: settings[CUSTOM_LANGUAGES_KEY] });
   return applied;
 }

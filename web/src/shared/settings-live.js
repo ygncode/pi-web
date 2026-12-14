@@ -1,5 +1,5 @@
 import { applyFonts } from './fonts.js';
-import { CUSTOM_LANGUAGES_KEY, LOCALE_KEY, mountedLanguage } from './i18n.js';
+import { CUSTOM_LANGUAGES_KEY, DEFAULT_LOCALE, LOCALE_KEY, mountedLanguage } from './i18n.js';
 import { applySettingsFromServer } from './settings-store.js';
 
 const reloadWindow = (win) => win?.location?.reload?.();
@@ -10,6 +10,8 @@ const reloadWindow = (win) => win?.location?.reload?.();
  * values rather than localStorage, because hydration or another tab may have
  * already written the new value to storage without re-rendering this page.
  * The reloaded shell boots with the server value, so it matches and stops.
+ * Empty values are normalised the way i18n mounts them ("" locale = English),
+ * otherwise a stored "" would never match and reload forever.
  */
 export function reloadIfLanguageChanged(
   settings,
@@ -18,8 +20,11 @@ export function reloadIfLanguageChanged(
   if (!settings || !mounted) return false;
   const nextLocale = settings[LOCALE_KEY];
   const nextCustom = settings[CUSTOM_LANGUAGES_KEY];
-  const localeChanged = nextLocale != null && String(nextLocale) !== mounted.locale;
-  const customChanged = nextCustom != null && String(nextCustom) !== mounted.customLanguages;
+  const localeChanged =
+    nextLocale != null &&
+    (String(nextLocale) || DEFAULT_LOCALE) !== (mounted.locale || DEFAULT_LOCALE);
+  const customChanged =
+    nextCustom != null && String(nextCustom) !== (mounted.customLanguages || '');
   if (!localeChanged && !customChanged) return false;
   reload(windowImpl);
   return true;
