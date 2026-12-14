@@ -1,15 +1,28 @@
 import { applyFonts } from './fonts.js';
+import { CUSTOM_LANGUAGES_KEY, LOCALE_KEY, mountedLanguage } from './i18n.js';
 import { applySettingsFromServer } from './settings-store.js';
 
-const LOCALE_KEY = 'pi-web:v1:locale';
-const CUSTOM_LANGUAGES_KEY = 'pi-web:v1:custom-languages';
+const reloadWindow = (win) => win?.location?.reload?.();
 
-function readStored(storage, key) {
-  try {
-    return storage?.getItem(key);
-  } catch {
-    return null;
-  }
+/**
+ * Reload once when server settings name a different locale or custom
+ * languages than this document was mounted with. Compares against the mounted
+ * values rather than localStorage, because hydration or another tab may have
+ * already written the new value to storage without re-rendering this page.
+ * The reloaded shell boots with the server value, so it matches and stops.
+ */
+export function reloadIfLanguageChanged(
+  settings,
+  { windowImpl, mounted = mountedLanguage(), reload = reloadWindow } = {},
+) {
+  if (!settings || !mounted) return false;
+  const nextLocale = settings[LOCALE_KEY];
+  const nextCustom = settings[CUSTOM_LANGUAGES_KEY];
+  const localeChanged = nextLocale != null && String(nextLocale) !== mounted.locale;
+  const customChanged = nextCustom != null && String(nextCustom) !== mounted.customLanguages;
+  if (!localeChanged && !customChanged) return false;
+  reload(windowImpl);
+  return true;
 }
 
 /**
@@ -19,11 +32,9 @@ function readStored(storage, key) {
  */
 export function applyRemoteSettings(
   payload,
-  { storage, documentImpl, windowImpl, reload = (win) => win?.location?.reload?.() } = {},
+  { storage, documentImpl, windowImpl, mounted = mountedLanguage(), reload = reloadWindow } = {},
 ) {
   const settings = payload?.settings;
-  const prevLocale = readStored(storage, LOCALE_KEY);
-  const prevCustom = readStored(storage, CUSTOM_LANGUAGES_KEY);
   const applied = applySettingsFromServer(settings, { storage });
   if (!applied) return null;
 
@@ -47,12 +58,6 @@ export function applyRemoteSettings(
     });
   }
 
-  const nextLocale = applied[LOCALE_KEY];
-  const nextCustom = applied[CUSTOM_LANGUAGES_KEY];
-  const localeChanged = nextLocale != null && String(nextLocale) !== String(prevLocale ?? '');
-  const customChanged = nextCustom != null && String(nextCustom) !== String(prevCustom ?? '');
-  if (localeChanged || customChanged) {
-    reload(windowImpl);
-  }
+  reloadIfLanguageChanged(applied, { windowImpl, mounted, reload });
   return applied;
 }

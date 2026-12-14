@@ -46,6 +46,7 @@ const BUILTIN = {
 // code -> { label, strings, custom? }. User-defined locales are merged in.
 const registry = { ...BUILTIN };
 let active = null; // resolved lazily from storage on first use
+let mounted = null; // raw locale + custom-languages values active was resolved from
 
 function lsGet(key, storageImpl) {
   try {
@@ -89,8 +90,22 @@ export function getLocale(storageImpl) {
 
 function ensureInit() {
   if (active !== null) return;
+  mounted = {
+    locale: lsGet(LOCALE_KEY) || DEFAULT_LOCALE,
+    customLanguages: lsGet(CUSTOM_LANGUAGES_KEY) || '',
+  };
   registerCustomLocales(readCustomLanguages());
   active = getLocale();
+}
+
+/**
+ * The raw locale and custom-languages settings this document's translations
+ * were built from. Rendered chrome is not reactive, so a server value that
+ * differs from these needs a reload.
+ */
+export function mountedLanguage() {
+  ensureInit();
+  return { ...mounted };
 }
 
 /** Translate a key. Falls back: active locale → English → the key itself. */
@@ -124,5 +139,7 @@ export function resetI18n() {
   for (const code of Object.keys(registry)) {
     if (!(code in BUILTIN)) delete registry[code];
   }
+  Object.assign(registry, BUILTIN);
   active = null;
+  mounted = null;
 }

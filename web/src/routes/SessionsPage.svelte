@@ -8,7 +8,7 @@
   import SessionsList from '../components/index/SessionsList.svelte';
   import { createStatusEvents } from '../shared/status-events.js';
   import { createAppEvents } from '../shared/app-events.js';
-  import { applyRemoteSettings } from '../shared/settings-live.js';
+  import { applyRemoteSettings, reloadIfLanguageChanged } from '../shared/settings-live.js';
   import { openSessionPalette, refreshSessionPalette } from '../shared/command-palette-runtime.js';
   import { setupKeyboardNav } from '../shared/keyboard-nav.js';
   import { matchesAction } from '../shared/keybindings.js';
@@ -238,6 +238,7 @@
     hydrateSettings({ storage: localStorage })
       .then((settings) => {
         if (!settings) return;
+        if (reloadIfLanguageChanged(settings, { windowImpl: window })) return;
         const serverLayout = settings[layoutStorageKey] === 'projects' ? 'projects' : 'timeline';
         if (serverLayout !== layout) setLayout(serverLayout);
       })

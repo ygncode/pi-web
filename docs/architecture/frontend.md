@@ -28,6 +28,8 @@ The live app is hosted by `internal/ui/embedded/app.html`, rendered by `internal
 
 The shell also injects `<script id="pi-web-settings-boot" type="application/json">` with the server-saved locale and custom languages. Before mounting, `web/src/main.js` calls `applySettingsBoot()` (`web/src/shared/settings-boot.js`), which writes those values into localStorage and resets i18n, so the first render uses the saved language even on a fresh origin. No network request is involved. The export bundle does not use this.
 
+Because the boot tag overwrites localStorage, the language picker and custom-languages save (`LanguageSettings.svelte`) await a successful `POST /api/settings` (`writeSettingAsync`) before reloading; on failure they stay on the page and show an error. i18n remembers the locale and custom-languages values it was mounted with (`mountedLanguage()`); settings hydration and settings SSE events call `reloadIfLanguageChanged()` (`web/src/shared/settings-live.js`), which reloads once when the server value differs from those, even if storage already holds the new value. `resetI18n()` also restores built-in locales that a custom language had overridden.
+
 Browser routes served by the SPA shell:
 
 - `/` → `web/src/routes/SessionsPage.svelte`

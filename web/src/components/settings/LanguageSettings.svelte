@@ -1,9 +1,9 @@
 <script>
   import { onMount } from 'svelte';
   import { availableLocales, CUSTOM_LANGUAGES_KEY, englishTemplate, t } from '../../shared/i18n.js';
-  import { persistSetting, valueFor } from '../../settings/settings-support.js';
+  import { persistSettingAsync, valueFor } from '../../settings/settings-support.js';
 
-  let { settings = {}, onSave = () => {} } = $props();
+  let { settings = {} } = $props();
   const localeKey = 'pi-web:v1:locale';
   const locales = availableLocales();
   let locale = $derived(valueFor(settings, localeKey, 'en'));
@@ -45,12 +45,23 @@
     }
   }
 
+  // The reloaded shell boots from the server value, so reloading before the
+  // POST lands would revert the change.
+  async function saveThenReload(key, value) {
+    try {
+      await persistSettingAsync(key, value, { storage: localStorage });
+    } catch {
+      showStatus(t('settings.languageSaveFailed'), true);
+      return false;
+    }
+    window.location.reload();
+    return true;
+  }
+
   function saveCustomLanguages() {
     const raw = customJson.trim();
     if (raw === '') {
-      persistSetting(CUSTOM_LANGUAGES_KEY, '', { storage: localStorage });
-      window.location.reload();
-      return;
+      return saveThenReload(CUSTOM_LANGUAGES_KEY, '');
     }
     let parsed;
     try {
@@ -66,13 +77,11 @@
       showStatus(t('settings.expectedArray'), true);
       return;
     }
-    persistSetting(CUSTOM_LANGUAGES_KEY, JSON.stringify(parsed), { storage: localStorage });
-    window.location.reload();
+    return saveThenReload(CUSTOM_LANGUAGES_KEY, JSON.stringify(parsed));
   }
 
-  function changeLocale(value) {
-    onSave(localeKey, value);
-    window.location.reload();
+  async function changeLocale(select) {
+    if (!(await saveThenReload(localeKey, select.value))) select.value = locale;
   }
 </script>
 
@@ -89,7 +98,7 @@
         data-setting={localeKey}
         data-setting-locale=""
         value={locale}
-        onchange={(e) => changeLocale(e.currentTarget.value)}
+        onchange={(e) => changeLocale(e.currentTarget)}
         >{#each locales as loc (loc.code)}<option value={loc.code}>{loc.label}</option
           >{/each}</select
       >
