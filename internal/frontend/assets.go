@@ -8,6 +8,7 @@ import (
 	"io/fs"
 	"net/http"
 	"path"
+	"strconv"
 	"strings"
 
 	"pi-web/internal/render"
@@ -181,13 +182,49 @@ func ServeStaticAssets(dfs fs.FS) http.HandlerFunc {
 		}
 		w.Header().Set("Content-Type", asset.contentType)
 		w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
-		if asset.compressed != nil && strings.Contains(r.Header.Get("Accept-Encoding"), "gzip") {
+		if asset.compressed == nil {
+			_, _ = w.Write(asset.raw)
+			return
+		}
+		w.Header().Set("Vary", "Accept-Encoding")
+		if acceptsGzip(r.Header.Get("Accept-Encoding")) {
 			w.Header().Set("Content-Encoding", "gzip")
 			_, _ = w.Write(asset.compressed)
 		} else {
 			_, _ = w.Write(asset.raw)
 		}
 	}
+}
+
+// acceptsGzip reports whether an Accept-Encoding header allows gzip: gzip
+// listed with q>0, or "*" with q>0 when gzip is not listed explicitly.
+func acceptsGzip(acceptEncoding string) bool {
+	gzipQ, wildcardQ := -1.0, -1.0
+	for _, token := range strings.Split(acceptEncoding, ",") {
+		coding, params, _ := strings.Cut(token, ";")
+		q := 1.0
+		for _, param := range strings.Split(params, ";") {
+			key, value, ok := strings.Cut(strings.TrimSpace(param), "=")
+			if !ok || !strings.EqualFold(strings.TrimSpace(key), "q") {
+				continue
+			}
+			parsed, err := strconv.ParseFloat(strings.TrimSpace(value), 64)
+			if err != nil {
+				parsed = 0
+			}
+			q = parsed
+		}
+		switch strings.ToLower(strings.TrimSpace(coding)) {
+		case "gzip", "x-gzip":
+			gzipQ = q
+		case "*":
+			wildcardQ = q
+		}
+	}
+	if gzipQ >= 0 {
+		return gzipQ > 0
+	}
+	return wildcardQ > 0
 }
 
 func ServeJS(js string, immutable bool) http.HandlerFunc {
@@ -200,7 +237,8 @@ func ServeJS(js string, immutable bool) http.HandlerFunc {
 		} else {
 			w.Header().Set("Cache-Control", "no-cache")
 		}
-		if strings.Contains(r.Header.Get("Accept-Encoding"), "gzip") {
+		w.Header().Set("Vary", "Accept-Encoding")
+		if acceptsGzip(r.Header.Get("Accept-Encoding")) {
 			w.Header().Set("Content-Encoding", "gzip")
 			_, _ = w.Write(compressed)
 		} else {
