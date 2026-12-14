@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"encoding/json"
 	"fmt"
 	"html/template"
 	"strings"
@@ -24,6 +25,49 @@ func SetThemeProvider(fn func() string) {
 	if fn != nil {
 		themeProvider = fn
 	}
+}
+
+// localeProvider returns the server-persisted locale and the raw stored custom
+// languages JSON. They are injected into the shell so the SPA can seed i18n
+// before it mounts, even on a fresh origin with empty localStorage. Defaults to
+// English; app wiring overrides it via SetLocaleProvider to read the DB.
+var localeProvider = func() (locale, customLanguages string) { return "en", "" }
+
+// SetLocaleProvider installs the function used to resolve the current
+// server-backed locale and custom languages for server-side injection.
+func SetLocaleProvider(fn func() (locale, customLanguages string)) {
+	if fn != nil {
+		localeProvider = fn
+	}
+}
+
+const maxHTMLLangLength = 35
+
+// htmlLang reduces a stored locale code to a safe <html lang> value, falling
+// back to "en" when it is empty, too long or contains unexpected characters.
+func htmlLang(locale string) string {
+	if locale == "" || len(locale) > maxHTMLLangLength {
+		return "en"
+	}
+	for _, r := range locale {
+		switch {
+		case r >= 'a' && r <= 'z', r >= 'A' && r <= 'Z', r >= '0' && r <= '9', r == '-', r == '_':
+		default:
+			return "en"
+		}
+	}
+	return locale
+}
+
+// settingsBootScript embeds the server-backed locale settings as JSON keyed by
+// their localStorage keys. encoding/json escapes <, > and & so stored values
+// cannot close the script element.
+func settingsBootScript(locale, customLanguages string) string {
+	payload, _ := json.Marshal(map[string]string{
+		"pi-web:v1:locale":           locale,
+		"pi-web:v1:custom-languages": customLanguages,
+	})
+	return `<script id="pi-web-settings-boot" type="application/json">` + string(payload) + `</script>`
 }
 
 const defaultMonoStack = "ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, 'DejaVu Sans Mono', monospace"
@@ -110,8 +154,11 @@ const wcoBootScript = `<script>
 </script>`
 
 func renderLiveDocumentStart(data liveDocumentData) string {
+	locale, customLanguages := localeProvider()
 	var b strings.Builder
-	b.WriteString("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n")
+	b.WriteString("<!DOCTYPE html>\n<html lang=\"")
+	b.WriteString(htmlLang(locale))
+	b.WriteString("\">\n<head>\n")
 	b.WriteString("<meta charset=\"UTF-8\">\n")
 	b.WriteString("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, interactive-widget=resizes-content\">\n")
 	b.WriteString("<title>")
@@ -131,6 +178,8 @@ func renderLiveDocumentStart(data liveDocumentData) string {
 	b.WriteString("<meta name=\"pi-web-theme\" content=\"")
 	b.WriteString(template.HTMLEscapeString(themeProvider()))
 	b.WriteString("\">\n")
+	b.WriteString(settingsBootScript(locale, customLanguages))
+	b.WriteByte('\n')
 	if data.Styles != "" {
 		b.WriteString(string(data.Styles))
 		b.WriteByte('\n')

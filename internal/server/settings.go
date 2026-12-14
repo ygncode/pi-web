@@ -121,6 +121,13 @@ func (s *Server) ThemeSetting() string {
 	return s.getSetting("pi-web-theme", "dark")
 }
 
+// LocaleSettings returns the persisted locale and the raw stored custom
+// languages JSON, used for server-side injection so the SPA renders in the
+// saved language on first paint, even on a fresh browser origin.
+func (s *Server) LocaleSettings() (locale, customLanguages string) {
+	return s.getSetting("pi-web:v1:locale", "en"), s.getSetting("pi-web:v1:custom-languages", "")
+}
+
 // fontKeywords maps a curated font name to a full CSS font-family stack. The
 // stored font value is either one of these keywords or a raw family name the
 // user typed / picked from their installed fonts. Kept in sync with
