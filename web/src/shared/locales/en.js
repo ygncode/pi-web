@@ -539,6 +539,8 @@ export default {
   'settings.copiedTemplate': 'Copied an English template to the clipboard.',
   'settings.clipboardUnavailable': 'Clipboard unavailable — inserted the template below.',
   'settings.invalidJson': 'Invalid JSON: {error}',
+  'settings.languageSaveFailed':
+    'Could not save the language setting. Check the connection and try again.',
   'settings.expectedArray': 'Expected an array of { "code", "label", "strings" } objects.',
 
   // ── Not found (404) ──

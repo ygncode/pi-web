@@ -1,10 +1,18 @@
-import { configureSettingsSync, hydrateSettings, writeSetting } from '../shared/settings-store.js';
+import { reloadIfLanguageChanged } from '../shared/settings-live.js';
+import {
+  configureSettingsSync,
+  hydrateSettings,
+  writeSetting,
+  writeSettingAsync,
+} from '../shared/settings-store.js';
 
 export async function loadSettings({ windowImpl = window } = {}) {
   const fetchImpl = windowImpl.fetch ? windowImpl.fetch.bind(windowImpl) : undefined;
   configureSettingsSync({ fetchImpl });
   const storage = windowImpl.localStorage;
-  return (await hydrateSettings({ fetchImpl, storage })) || {};
+  const settings = await hydrateSettings({ fetchImpl, storage });
+  reloadIfLanguageChanged(settings, { windowImpl });
+  return settings || {};
 }
 
 export function valueFor(settings, key, fallback = '', { storage = localStorage } = {}) {
@@ -22,6 +30,10 @@ export function boolFor(settings, key, fallback = false, opts = {}) {
 
 export function persistSetting(key, value, { storage = localStorage } = {}) {
   writeSetting(key, value, { storage });
+}
+
+export function persistSettingAsync(key, value, { storage = localStorage } = {}) {
+  return writeSettingAsync(key, value, { storage });
 }
 
 export async function fetchModelGroups({ fetchImpl = fetch } = {}) {
