@@ -1,5 +1,6 @@
 import { mount } from 'svelte';
 import App from './App.svelte';
+import { applySettingsBoot } from './shared/settings-boot.js';
 
 function defaultTarget() {
   if (typeof document === 'undefined') return null;
@@ -14,5 +15,6 @@ export function mountApp({ target = defaultTarget(), props = {} } = {}) {
 const appTarget = typeof document !== 'undefined' ? defaultTarget() : null;
 if (appTarget && !appTarget.dataset.piWebSvelteMounted) {
   appTarget.dataset.piWebSvelteMounted = 'true';
+  applySettingsBoot();
   mountApp({ target: appTarget });
 }
