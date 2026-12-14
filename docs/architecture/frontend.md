@@ -26,6 +26,8 @@ At startup, `internal/frontend/assets.go` + `web/assets_embed.go` reads `.vite/m
 
 The live app is hosted by `internal/ui/embedded/app.html`, rendered by `internal/ui/spa_page.go`. The shell preserves the PWA contract: viewport/no-zoom metadata, theme boot, Window Controls Overlay boot, font variables, custom themes, the server-backed locale (`<html lang>` plus the `#pi-web-settings-boot` JSON script), and service-worker registration.
 
+The shell also injects `<script id="pi-web-settings-boot" type="application/json">` with the server-saved locale and custom languages. Before mounting, `web/src/main.js` calls `applySettingsBoot()` (`web/src/shared/settings-boot.js`), which writes those values into localStorage and resets i18n, so the first render uses the saved language even on a fresh origin. No network request is involved. The export bundle does not use this.
+
 Browser routes served by the SPA shell:
 
 - `/` → `web/src/routes/SessionsPage.svelte`
