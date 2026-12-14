@@ -20,7 +20,7 @@ web/src/{components,routes,index,session,settings,shared}/**/*.{svelte,js}
                          .vite/manifest.json
 ```
 
-At startup, `internal/frontend/assets.go` + `web/assets_embed.go` reads `.vite/manifest.json`, validates the `src/main.js` SPA entrypoint, and registers its hashed asset route under `/static/...`. Other hashed chunks are served from the embedded `web/dist/assets/` filesystem with a `Content-Type` chosen by file extension (`.js` → JavaScript, `.css` → `text/css`, fonts/images by type, unknown → `application/octet-stream`); only text-like assets are gzip-served.
+At startup, `internal/frontend/assets.go` + `web/assets_embed.go` reads `.vite/manifest.json`, validates the `src/main.js` SPA entrypoint, and registers its hashed asset route under `/static/...`. Other hashed chunks are served from the embedded `web/dist/assets/` filesystem with a `Content-Type` chosen by file extension (`.js` → JavaScript, `.css` → `text/css`, fonts/images by type, unknown → `application/octet-stream`); compressible assets (text formats such as JS, CSS, JSON, SVG and HTML, plus WebAssembly `.wasm`) are gzipped once at startup and served gzip only when `Accept-Encoding` allows it (q-values honoured, `gzip;q=0` refused), always with `Vary: Accept-Encoding`; already-compressed images and fonts are served as-is.
 
 ## SPA Shell and Routes
 
