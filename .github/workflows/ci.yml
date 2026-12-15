@@ -80,7 +80,9 @@ jobs:
 
   e2e:
     name: E2E (Playwright)
-    runs-on: ubuntu-latest
+    # Pinned: when ubuntu-latest moved to 26.04 the locked Playwright could not
+    # install browsers there. Bump this together with @playwright/test.
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -102,14 +104,20 @@ jobs:
         run: npm ci
 
       # Browser binaries are the slowest part of the job (~200MB download).
-      # Cache them keyed on the pinned Playwright version (from the lockfile);
-      # the key changes only when @playwright/test is bumped.
+      # Cache them keyed on the runner image and the pinned Playwright version
+      # (from the lockfile); the key changes when either is bumped.
+      # ImageOS is set by the runner image (e.g. ubuntu24); it isn't visible to
+      # the `env` expression context, so read it in a shell step.
+      - name: Read runner image OS
+        id: runner-image
+        run: echo "os=${ImageOS:-unknown}" >> "$GITHUB_OUTPUT"
+
       - name: Cache Playwright browsers
         id: playwright-cache
         uses: actions/cache@v5
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('e2e/package-lock.json') }}
+          key: playwright-${{ runner.os }}-${{ steps.runner-image.outputs.os }}-${{ hashFiles('e2e/package-lock.json') }}
 
       - name: Install Playwright browsers + OS deps (cache miss)
         if: steps.playwright-cache.outputs.cache-hit != 'true'
