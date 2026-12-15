@@ -11,7 +11,7 @@
     "install:browsers": "playwright install --with-deps chromium firefox webkit"
   },
   "devDependencies": {
-    "@playwright/test": "^1.49.0",
+    "@playwright/test": "^1.66.0",
     "@types/node": "^22.10.0"
   }
 }

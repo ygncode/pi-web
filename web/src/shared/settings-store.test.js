@@ -5,6 +5,7 @@ import {
   resetSettingsSyncForTests,
   writeSetting,
   writeSettings,
+  writeSettingAsync,
   hydrateSettings,
   applySettingsFromServer,
 } from './settings-store.js';
@@ -54,6 +55,54 @@ describe('writeSetting', () => {
 
     expect(storage.getItem('pi-web:v1:right-sidebar-width')).toBe('320');
     expect(fetchImpl).not.toHaveBeenCalled();
+  });
+});
+
+describe('writeSettingAsync', () => {
+  it('resolves after the server accepts the value, then updates storage', async () => {
+    const storage = fakeStorage();
+    let respond;
+    const fetchImpl = vi.fn(() => new Promise((resolve) => (respond = resolve)));
+    configureSettingsSync({ fetchImpl });
+    let done = false;
+    const saved = writeSettingAsync('pi-web:v1:locale', 'ja', { storage }).then(() => {
+      done = true;
+    });
+    await Promise.resolve();
+    expect(done).toBe(false);
+    expect(JSON.parse(fetchImpl.mock.calls[0][1].body)).toEqual({
+      settings: { 'pi-web:v1:locale': 'ja' },
+    });
+    respond({
+      ok: true,
+      json: () => Promise.resolve({ settings: { 'pi-web:v1:locale': 'ja' } }),
+    });
+    await saved;
+    expect(storage.getItem('pi-web:v1:locale')).toBe('ja');
+  });
+
+  it.each([
+    ['HTTP error', () => Promise.resolve({ ok: false, status: 500 })],
+    ['network error', () => Promise.reject(new Error('offline'))],
+    [
+      'server not persisting the value',
+      () =>
+        Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve({ ok: true, settings: { 'pi-web:v1:locale': 'en' } }),
+        }),
+    ],
+  ])('rejects on %s and leaves storage untouched', async (_name, fetchResult) => {
+    const storage = fakeStorage();
+    configureSettingsSync({ fetchImpl: vi.fn(fetchResult) });
+    await expect(writeSettingAsync('pi-web:v1:locale', 'ja', { storage })).rejects.toThrow();
+    expect(storage.getItem('pi-web:v1:locale')).toBeNull();
+  });
+
+  it('writes locally without sync configured', async () => {
+    const storage = fakeStorage();
+    await writeSettingAsync('pi-web:v1:locale', 'ja', { storage });
+    expect(storage.getItem('pi-web:v1:locale')).toBe('ja');
   });
 });
 

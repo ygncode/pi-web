@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"io/fs"
 	"net/http"
+	"path"
+	"strconv"
 	"strings"
 
 	"pi-web/internal/render"
@@ -105,12 +107,48 @@ func gzipJS(js string) []byte {
 }
 
 type staticAsset struct {
-	raw        []byte
-	compressed []byte
+	raw         []byte
+	compressed  []byte
+	contentType string
 }
 
-// serveStaticAssets serves hashed JS chunks (lazy hljs chunk, rolldown
-// runtime) from the embed FS. All assets are pre-compressed at startup.
+type assetType struct {
+	contentType  string
+	compressible bool
+}
+
+var assetTypesByExtension = map[string]assetType{
+	".js":    {"application/javascript; charset=utf-8", true},
+	".mjs":   {"application/javascript; charset=utf-8", true},
+	".css":   {"text/css; charset=utf-8", true},
+	".json":  {"application/json; charset=utf-8", true},
+	".map":   {"application/json; charset=utf-8", true},
+	".svg":   {"image/svg+xml", true},
+	".wasm":  {"application/wasm", true},
+	".html":  {"text/html; charset=utf-8", true},
+	".txt":   {"text/plain; charset=utf-8", true},
+	".png":   {"image/png", false},
+	".jpg":   {"image/jpeg", false},
+	".jpeg":  {"image/jpeg", false},
+	".gif":   {"image/gif", false},
+	".webp":  {"image/webp", false},
+	".ico":   {"image/x-icon", false},
+	".woff":  {"font/woff", false},
+	".woff2": {"font/woff2", false},
+	".ttf":   {"font/ttf", false},
+	".otf":   {"font/otf", false},
+}
+
+func assetTypeFor(name string) assetType {
+	if t, ok := assetTypesByExtension[strings.ToLower(path.Ext(name))]; ok {
+		return t
+	}
+	return assetType{contentType: "application/octet-stream"}
+}
+
+// ServeStaticAssets serves hashed Vite chunks (lazy hljs chunk, rolldown
+// runtime, any emitted CSS/fonts/wasm) from the embed FS with a Content-Type
+// matching the file extension. Compressible assets are gzipped at startup.
 func ServeStaticAssets(dfs fs.FS) http.HandlerFunc {
 	// Pre-load and compress all assets at startup.
 	cache := make(map[string]staticAsset)
@@ -123,7 +161,12 @@ func ServeStaticAssets(dfs fs.FS) http.HandlerFunc {
 		if err != nil {
 			continue
 		}
-		cache[e.Name()] = staticAsset{raw: raw, compressed: gzipJS(string(raw))}
+		kind := assetTypeFor(e.Name())
+		asset := staticAsset{raw: raw, contentType: kind.contentType}
+		if kind.compressible {
+			asset.compressed = gzipJS(string(raw))
+		}
+		cache[e.Name()] = asset
 	}
 
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -137,15 +180,51 @@ func ServeStaticAssets(dfs fs.FS) http.HandlerFunc {
 			http.NotFound(w, r)
 			return
 		}
-		w.Header().Set("Content-Type", "application/javascript; charset=utf-8")
+		w.Header().Set("Content-Type", asset.contentType)
 		w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
-		if strings.Contains(r.Header.Get("Accept-Encoding"), "gzip") {
+		if asset.compressed == nil {
+			_, _ = w.Write(asset.raw)
+			return
+		}
+		w.Header().Set("Vary", "Accept-Encoding")
+		if acceptsGzip(r.Header.Get("Accept-Encoding")) {
 			w.Header().Set("Content-Encoding", "gzip")
 			_, _ = w.Write(asset.compressed)
 		} else {
 			_, _ = w.Write(asset.raw)
 		}
 	}
+}
+
+// acceptsGzip reports whether an Accept-Encoding header allows gzip: gzip
+// listed with q>0, or "*" with q>0 when gzip is not listed explicitly.
+func acceptsGzip(acceptEncoding string) bool {
+	gzipQ, wildcardQ := -1.0, -1.0
+	for _, token := range strings.Split(acceptEncoding, ",") {
+		coding, params, _ := strings.Cut(token, ";")
+		q := 1.0
+		for _, param := range strings.Split(params, ";") {
+			key, value, ok := strings.Cut(strings.TrimSpace(param), "=")
+			if !ok || !strings.EqualFold(strings.TrimSpace(key), "q") {
+				continue
+			}
+			parsed, err := strconv.ParseFloat(strings.TrimSpace(value), 64)
+			if err != nil {
+				parsed = 0
+			}
+			q = parsed
+		}
+		switch strings.ToLower(strings.TrimSpace(coding)) {
+		case "gzip", "x-gzip":
+			gzipQ = q
+		case "*":
+			wildcardQ = q
+		}
+	}
+	if gzipQ >= 0 {
+		return gzipQ > 0
+	}
+	return wildcardQ > 0
 }
 
 func ServeJS(js string, immutable bool) http.HandlerFunc {
@@ -158,7 +237,8 @@ func ServeJS(js string, immutable bool) http.HandlerFunc {
 		} else {
 			w.Header().Set("Cache-Control", "no-cache")
 		}
-		if strings.Contains(r.Header.Get("Accept-Encoding"), "gzip") {
+		w.Header().Set("Vary", "Accept-Encoding")
+		if acceptsGzip(r.Header.Get("Accept-Encoding")) {
 			w.Header().Set("Content-Encoding", "gzip")
 			_, _ = w.Write(compressed)
 		} else {

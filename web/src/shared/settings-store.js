@@ -64,13 +64,17 @@ function defaultStorage() {
 }
 
 function postSettings(settings) {
+  return syncFetch('/api/settings', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ settings }),
+  });
+}
+
+function postSettingsInBackground(settings) {
   if (!syncFetch) return;
   try {
-    const p = syncFetch('/api/settings', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ settings }),
-    });
+    const p = postSettings(settings);
     if (p && typeof p.catch === 'function') p.catch(() => {});
   } catch {
     // best-effort; localStorage already holds the value
@@ -89,7 +93,29 @@ export function writeSetting(key, value, { storage = defaultStorage() } = {}) {
     // ignore quota/availability errors
   }
   if (SERVER_SETTING_KEYS.includes(key)) {
-    postSettings({ [key]: str });
+    postSettingsInBackground({ [key]: str });
+  }
+}
+
+/**
+ * Save a server-backed setting and resolve only once the server accepted it,
+ * for callers that reload right after saving (the reloaded shell reads the
+ * value back from the server). Rejects on network or HTTP failure, or when the
+ * server echoes back a different value (no DB to persist it), leaving
+ * localStorage untouched. Without configured sync it only writes locally.
+ */
+export async function writeSettingAsync(key, value, { storage = defaultStorage() } = {}) {
+  const str = String(value);
+  if (syncFetch && SERVER_SETTING_KEYS.includes(key)) {
+    const resp = await postSettings({ [key]: str });
+    if (!resp?.ok) throw new Error(`saving ${key} failed: HTTP ${resp?.status}`);
+    const data = await resp.json();
+    if (data?.settings?.[key] !== str) throw new Error(`saving ${key} failed: not persisted`);
+  }
+  try {
+    storage?.setItem(key, str);
+  } catch {
+    // ignore quota/availability errors
   }
 }
 
@@ -107,7 +133,7 @@ export function writeSettings(values, { storage = defaultStorage() } = {}) {
     }
     if (SERVER_SETTING_KEYS.includes(key)) toSync[key] = str;
   }
-  if (Object.keys(toSync).length > 0) postSettings(toSync);
+  if (Object.keys(toSync).length > 0) postSettingsInBackground(toSync);
 }
 
 export function applySettingsFromServer(settings, { storage = defaultStorage() } = {}) {

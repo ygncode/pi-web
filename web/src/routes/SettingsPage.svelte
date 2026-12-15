@@ -193,7 +193,7 @@
     {#if activeSection === 'appearance'}
       <AppearanceSettings {settings} onSave={saveSetting} onSaved={flashSaved} />
     {:else if activeSection === 'language'}
-      <LanguageSettings {settings} onSave={saveSetting} />
+      <LanguageSettings {settings} />
     {:else if activeSection === 'sessionsList'}
       <SessionsListSettings {settings} onSave={saveSetting} />
     {:else if activeSection === 'sessionTitles'}

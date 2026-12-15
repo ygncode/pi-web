@@ -8,7 +8,7 @@ import * as sidebarApi from '../ui/sidebar.js';
 import * as searchFiltersApi from '../ui/search-filters.js';
 import * as toggleStateApi from '../ui/toggle-state.js';
 import { configureSettingsSync, hydrateSettings } from '../../shared/settings-store.js';
-import { applyRemoteSettings } from '../../shared/settings-live.js';
+import { applyRemoteSettings, reloadIfLanguageChanged } from '../../shared/settings-live.js';
 import { createAppEvents } from '../../shared/app-events.js';
 import { getSessionRuntime } from '../session-runtime-context.js';
 
@@ -71,6 +71,7 @@ export function startSessionPageRuntime({
   // Catch up the toggle state to whatever the server returned, once it lands.
   // hydrated may be null when fetch isn't configured (export bundle / tests).
   hydrated?.then?.((settings) => {
+    if (reloadIfLanguageChanged(settings, { windowImpl })) return;
     if (settings) ui.toggleController.reload();
   });
   navigateTo(

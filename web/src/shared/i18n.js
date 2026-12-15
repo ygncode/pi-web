@@ -23,7 +23,7 @@ import lo from './locales/lo.js';
 
 export const LOCALE_KEY = 'pi-web:v1:locale';
 export const CUSTOM_LANGUAGES_KEY = 'pi-web:v1:custom-languages';
-const DEFAULT_LOCALE = 'en';
+export const DEFAULT_LOCALE = 'en';
 
 // Built-in locales. `en` is the source of truth and the universal fallback.
 const BUILTIN = {
@@ -46,6 +46,8 @@ const BUILTIN = {
 // code -> { label, strings, custom? }. User-defined locales are merged in.
 const registry = { ...BUILTIN };
 let active = null; // resolved lazily from storage on first use
+let mounted = null; // raw locale + custom-languages values active was resolved from
+let seeded = null; // language settings from the server boot tag; wins over storage
 
 function lsGet(key, storageImpl) {
   try {
@@ -58,7 +60,10 @@ function lsGet(key, storageImpl) {
 
 /** Parse the pi-web:v1:custom-languages setting into [{ code, label, strings }]. */
 export function readCustomLanguages(storageImpl) {
-  const raw = lsGet(CUSTOM_LANGUAGES_KEY, storageImpl);
+  return parseCustomLanguages(lsGet(CUSTOM_LANGUAGES_KEY, storageImpl));
+}
+
+function parseCustomLanguages(raw) {
   if (!raw) return [];
   try {
     const value = JSON.parse(raw);
@@ -87,10 +92,36 @@ export function getLocale(storageImpl) {
   return registry[code] ? code : DEFAULT_LOCALE;
 }
 
+/**
+ * Use the server-injected language settings instead of localStorage, so the
+ * document mounts with them even when storage writes fail (quota, private
+ * mode). A missing (null/undefined) value still falls back to storage.
+ */
+export function seedLanguage({ locale, customLanguages } = {}) {
+  resetI18n();
+  seeded = { locale, customLanguages };
+}
+
 function ensureInit() {
   if (active !== null) return;
-  registerCustomLocales(readCustomLanguages());
-  active = getLocale();
+  const rawLocale = seeded?.locale ?? lsGet(LOCALE_KEY);
+  const rawCustom = seeded?.customLanguages ?? lsGet(CUSTOM_LANGUAGES_KEY);
+  mounted = {
+    locale: rawLocale ? String(rawLocale) : DEFAULT_LOCALE,
+    customLanguages: rawCustom ? String(rawCustom) : '',
+  };
+  registerCustomLocales(parseCustomLanguages(mounted.customLanguages));
+  active = registry[mounted.locale] ? mounted.locale : DEFAULT_LOCALE;
+}
+
+/**
+ * The raw locale and custom-languages settings this document's translations
+ * were built from. Rendered chrome is not reactive, so a server value that
+ * differs from these needs a reload.
+ */
+export function mountedLanguage() {
+  ensureInit();
+  return { ...mounted };
 }
 
 /** Translate a key. Falls back: active locale → English → the key itself. */
@@ -124,5 +155,8 @@ export function resetI18n() {
   for (const code of Object.keys(registry)) {
     if (!(code in BUILTIN)) delete registry[code];
   }
+  Object.assign(registry, BUILTIN);
   active = null;
+  mounted = null;
+  seeded = null;
 }

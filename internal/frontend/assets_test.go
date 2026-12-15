@@ -1,6 +1,10 @@
 package frontend
 
 import (
+	"compress/gzip"
+	"io"
+	"net/http"
+	"net/http/httptest"
 	"testing"
 	"testing/fstest"
 )
@@ -92,5 +96,135 @@ func TestLoadFrontendScriptsPathTraversal(t *testing.T) {
 	}
 	if _, err := loadFrontendScripts(fsys, appEntry); err == nil {
 		t.Fatal("expected error for path traversal")
+	}
+}
+
+func TestServeStaticAssetsContentType(t *testing.T) {
+	fsys := fstest.MapFS{
+		"assets/app-abc.js":     &fstest.MapFile{Data: []byte("console.log(1)")},
+		"assets/app-abc.css":    &fstest.MapFile{Data: []byte("body{color:red}")},
+		"assets/font-abc.woff2": &fstest.MapFile{Data: []byte("wOF2")},
+		"assets/blob-abc.xyz":   &fstest.MapFile{Data: []byte("data")},
+	}
+	handler := ServeStaticAssets(fsys)
+	tests := []struct {
+		name         string
+		file         string
+		contentType  string
+		wantEncoding string
+	}{
+		{"js", "app-abc.js", "application/javascript; charset=utf-8", "gzip"},
+		{"css", "app-abc.css", "text/css; charset=utf-8", "gzip"},
+		{"font is not gzipped", "font-abc.woff2", "font/woff2", ""},
+		{"unknown", "blob-abc.xyz", "application/octet-stream", ""},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			req := httptest.NewRequest(http.MethodGet, "/static/assets/"+tt.file, nil)
+			req.Header.Set("Accept-Encoding", "gzip")
+			rec := httptest.NewRecorder()
+			handler(rec, req)
+			if rec.Code != http.StatusOK {
+				t.Fatalf("status = %d, want 200", rec.Code)
+			}
+			if got := rec.Header().Get("Content-Type"); got != tt.contentType {
+				t.Errorf("Content-Type = %q, want %q", got, tt.contentType)
+			}
+			if got := rec.Header().Get("Content-Encoding"); got != tt.wantEncoding {
+				t.Errorf("Content-Encoding = %q, want %q", got, tt.wantEncoding)
+			}
+		})
+	}
+}
+
+func TestAcceptsGzip(t *testing.T) {
+	tests := []struct {
+		header string
+		want   bool
+	}{
+		{"", false},
+		{"identity", false},
+		{"gzip", true},
+		{"GZIP", true},
+		{"gzip;q=0", false},
+		{"gzip; q=0.0", false},
+		{"gzip;q=0.001", true},
+		{"*", true},
+		{"*;q=0", false},
+		{"*, gzip;q=0", false},
+		{"br, gzip;q=0.5", true},
+		{"br, deflate", false},
+		{"deflate, x-gzip", true},
+		{"gzip;q=bogus", false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.header, func(t *testing.T) {
+			if got := acceptsGzip(tt.header); got != tt.want {
+				t.Errorf("acceptsGzip(%q) = %v, want %v", tt.header, got, tt.want)
+			}
+		})
+	}
+}
+
+func TestCompressibleResponsesNegotiateEncoding(t *testing.T) {
+	const content = "console.log('negotiated')"
+	handlers := map[string]http.HandlerFunc{
+		"ServeStaticAssets": ServeStaticAssets(fstest.MapFS{"assets/app-abc.js": &fstest.MapFile{Data: []byte(content)}}),
+		"ServeJS":           ServeJS(content, true),
+	}
+	tests := []struct {
+		name           string
+		acceptEncoding string
+		wantGzip       bool
+	}{
+		{"identity without header", "", false},
+		{"gzip", "gzip", true},
+		{"gzip rejected", "gzip;q=0", false},
+		{"wildcard", "*", true},
+		{"gzip with lower q", "br, gzip;q=0.5", true},
+	}
+	for handlerName, handler := range handlers {
+		for _, tt := range tests {
+			t.Run(handlerName+"/"+tt.name, func(t *testing.T) {
+				req := httptest.NewRequest(http.MethodGet, "/static/assets/app-abc.js", nil)
+				if tt.acceptEncoding != "" {
+					req.Header.Set("Accept-Encoding", tt.acceptEncoding)
+				}
+				rec := httptest.NewRecorder()
+				handler(rec, req)
+				if got := rec.Header().Get("Vary"); got != "Accept-Encoding" {
+					t.Errorf("Vary = %q, want Accept-Encoding", got)
+				}
+				body := rec.Body.Bytes()
+				if tt.wantGzip {
+					if got := rec.Header().Get("Content-Encoding"); got != "gzip" {
+						t.Fatalf("Content-Encoding = %q, want gzip", got)
+					}
+					reader, err := gzip.NewReader(rec.Body)
+					if err != nil {
+						t.Fatalf("gzip.NewReader: %v", err)
+					}
+					if body, err = io.ReadAll(reader); err != nil {
+						t.Fatalf("decompress: %v", err)
+					}
+				} else if got := rec.Header().Get("Content-Encoding"); got != "" {
+					t.Fatalf("Content-Encoding = %q, want identity", got)
+				}
+				if string(body) != content {
+					t.Errorf("body = %q, want %q", body, content)
+				}
+			})
+		}
+	}
+}
+
+func TestServeStaticAssetsIncompressibleOmitsVary(t *testing.T) {
+	handler := ServeStaticAssets(fstest.MapFS{"assets/font-abc.woff2": &fstest.MapFile{Data: []byte("wOF2")}})
+	req := httptest.NewRequest(http.MethodGet, "/static/assets/font-abc.woff2", nil)
+	req.Header.Set("Accept-Encoding", "gzip")
+	rec := httptest.NewRecorder()
+	handler(rec, req)
+	if got := rec.Header().Get("Vary"); got != "" {
+		t.Errorf("Vary = %q, want empty for incompressible asset", got)
 	}
 }

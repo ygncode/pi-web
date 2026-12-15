@@ -273,3 +273,40 @@ func TestHandleGetSettingsWrongMethod(t *testing.T) {
 		t.Fatalf("expected 405, got %d", w.Code)
 	}
 }
+
+func TestLocaleSettings(t *testing.T) {
+	tests := []struct {
+		name                string
+		stored              map[string]string
+		withDB              bool
+		wantLocale          string
+		wantCustomLanguages string
+		wantOK              bool
+	}{
+		{"no db", nil, false, "", "", false},
+		{"defaults", nil, true, "en", "", true},
+		{"saved locale", map[string]string{"pi-web:v1:locale": "ja"}, true, "ja", "", true},
+		{
+			"custom languages",
+			map[string]string{"pi-web:v1:locale": "x-tlh", "pi-web:v1:custom-languages": `[{"code":"x-tlh"}]`},
+			true, "x-tlh", `[{"code":"x-tlh"}]`, true,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			s := &Server{}
+			if tt.withDB {
+				s.db = newSettingsTestDB(t)
+			}
+			for key, value := range tt.stored {
+				if _, err := s.db.Exec("INSERT INTO settings (key, value, updated_at) VALUES (?, ?, ?)", key, value, time.Now()); err != nil {
+					t.Fatalf("insert %s: %v", key, err)
+				}
+			}
+			locale, customLanguages, ok := s.LocaleSettings()
+			if locale != tt.wantLocale || customLanguages != tt.wantCustomLanguages || ok != tt.wantOK {
+				t.Fatalf("LocaleSettings() = (%q, %q, %v), want (%q, %q, %v)", locale, customLanguages, ok, tt.wantLocale, tt.wantCustomLanguages, tt.wantOK)
+			}
+		})
+	}
+}
