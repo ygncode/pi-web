@@ -155,6 +155,12 @@ The `e2e` job in `.github/workflows/ci.yml`: `npm ci` →
 `npx playwright test`. The HTML report + traces upload as artifacts on failure
 (`trace: on-first-retry`, `retries: 1` in CI).
 
+The job runs on a pinned `ubuntu-24.04` runner rather than `ubuntu-latest`:
+Playwright only installs browsers on OS versions it knows, so a runner image
+bump can break the job until `@playwright/test` catches up. Move the runner and
+the Playwright version together. The browser cache key includes the runner
+image OS and the `e2e/package-lock.json` hash, so changing either invalidates it.
+
 ## Adding a test
 
 1. Put the spec in `e2e/tests/*.spec.ts` and import `{ test, expect }` from
