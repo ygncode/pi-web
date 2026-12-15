@@ -1,22 +1,9 @@
 import { test, expect } from "../lib/test";
+import { routeLocale } from "../lib/locale";
 
-// The active locale is resolved synchronously from localStorage
-// (pi-web:v1:locale) at first render — see web/src/shared/i18n.js getLocale().
-// Seeding it via an init script before navigation drives the rendered language
-// per browser-context WITHOUT mutating the shared server-side settings store,
-// so these specs stay isolated from every other test in the run.
-async function setLocale(
-  page: import("@playwright/test").Page,
-  code: string,
-): Promise<void> {
-  await page.addInitScript((loc) => {
-    try {
-      localStorage.setItem("pi-web:v1:locale", loc);
-    } catch {
-      /* ignore */
-    }
-  }, code);
-}
+// The server's boot tag decides the first-render language (#132), so each test
+// rewrites it for its own page instead of switching the shared server's locale,
+// which every parallel spec reads.
 
 test.describe("i18n", () => {
   // Translations are baked into the rendered DOM and are browser-independent,
@@ -29,7 +16,7 @@ test.describe("i18n", () => {
   });
 
   test("renders the settings page in the selected locale", async ({ page }) => {
-    await setLocale(page, "es");
+    await routeLocale(page, "es");
     await page.goto("/settings");
 
     // Header title + first section title come straight from t(). Appearance is
@@ -50,7 +37,7 @@ test.describe("i18n", () => {
   test("renders the sessions index in the selected locale", async ({
     page,
   }) => {
-    await setLocale(page, "fr");
+    await routeLocale(page, "fr");
     await page.goto("/");
 
     // Layout toggle + search button are visible index chrome whose strings
@@ -66,7 +53,7 @@ test.describe("i18n", () => {
   test("renders settings in a built-in ASEAN locale", async ({ page }) => {
     // Vietnamese is one of the 8 ASEAN built-ins; proves the new locale files
     // load and resolve through t().
-    await setLocale(page, "vi");
+    await routeLocale(page, "vi");
     await page.goto("/settings");
 
     await expect(page.locator(".session-header-title")).toHaveText("Cài đặt");
@@ -104,7 +91,7 @@ test.describe("i18n", () => {
   });
 
   test("falls back to English for the default locale", async ({ page }) => {
-    // No init script: default locale is English.
+    // No routing: the shared server keeps the default English locale.
     await page.goto("/settings");
 
     await expect(page.locator(".session-header-title")).toHaveText("Settings");
