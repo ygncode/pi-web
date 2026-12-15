@@ -2,9 +2,23 @@
 """Sync every web/src/shared/locales/<code>.js with en.js, the source of truth.
 
 For each locale: keys in en.js that the locale lacks (or whose translation
-drops/adds {placeholders}) are machine-translated with one `pi` call per
-locale; keys the locale has but en.js no longer does are removed. The file is
-rewritten in en.js key order with en.js's section comments, then Prettier runs.
+drops/adds {placeholders}, or is empty/non-string) are machine-translated
+with one `pi` call per locale; keys the locale has but en.js no longer does are
+removed. The file is rewritten in en.js key order with en.js's section
+comments, then Prettier formats only the files that were rewritten.
+
+Failures never lose data silently:
+- A reply that keeps or changes {placeholders}, or is missing, is retried once.
+  Keys still unresolved are reported per locale and the script exits 2. Keys
+  that did translate are still written.
+- An unresolved --retranslate key keeps its old translation. An unresolved key
+  whose existing translation has bad placeholders or is empty is removed, so
+  the UI falls back to English instead of showing a broken {placeholder}.
+- A reply identical to the English (for text with letters) is re-requested
+  once; if the model insists, it is kept and listed as "same as English,
+  please check" (legit for e.g. French "Sessions" or brand names).
+- If the rendered file's keys don't match the intended keys in en.js order,
+  that locale is not written and the script exits 2.
 
 Usage:
   python3 scripts/sync_locales.py                 # sync all locales
@@ -51,9 +65,12 @@ LANGS = [
     ("zh", "中文"),
 ]
 
-PLACEHOLDER_RE = re.compile(r"\{(\w+)\}")
+PLACEHOLDER_RE = re.compile(r"\{(\w+)\}", re.ASCII)
 KEY_START_RE = re.compile(r"^\s*'([^']+)':")
 COMMENT_RE = re.compile(r"^\s*//")
+BODY_START = "export default {"
+BODY_END = "};"
+EXIT_UNRESOLVED = 2
 
 NODE_LOAD = (
     "const { pathToFileURL } = await import('node:url');"
@@ -76,21 +93,26 @@ def placeholders(value: str) -> set[str]:
     return set(PLACEHOLDER_RE.findall(value))
 
 
-def find_drift(en: dict[str, str], locale: dict[str, str]):
+def find_drift(en: dict[str, str], locale: dict):
     missing = [k for k in en if k not in locale]
     stale = [k for k in locale if k not in en]
-    bad_placeholders = [
-        k for k in en if k in locale and placeholders(en[k]) != placeholders(locale[k])
+    empty = [
+        k for k in en if k in locale and not (isinstance(locale[k], str) and locale[k].strip())
     ]
-    return missing, stale, bad_placeholders
+    bad_placeholders = [
+        k
+        for k in en
+        if k in locale and k not in empty and placeholders(en[k]) != placeholders(locale[k])
+    ]
+    return missing, stale, bad_placeholders, empty
 
 
-def build_prompt(code: str, native: str, en: dict, locale: dict, keys: list[str]) -> str:
+def build_prompt(code: str, native: str, en: dict, locale: dict, keys: list[str], note: str = "") -> str:
     prefixes = {k.split(".")[0] for k in keys}
     references = [
         {"key": k, "english": en[k], "translation": locale[k]}
         for k in en
-        if k in locale and k not in keys and k.split(".")[0] in prefixes
+        if k in locale and k not in keys and k.split(".")[0] in prefixes and isinstance(locale[k], str)
     ][:MAX_REFERENCE_PAIRS]
     to_translate = {k: en[k] for k in keys}
     return (
@@ -103,7 +125,8 @@ def build_prompt(code: str, native: str, en: dict, locale: dict, keys: list[str]
         f"JSON, Markdown, HTML, URL.\n"
         f"- Keep keyboard keys and shortcuts as-is (Enter, Esc, Shift, Ctrl, Cmd, ⌘, Tab, ↑, ↓).\n"
         f"- Keep any HTML tags exactly; translate only the text between them.\n"
-        f"- Match the tone and terminology of the existing translations below.\n\n"
+        f"- Match the tone and terminology of the existing translations below.\n"
+        f"{note}\n"
         f"Existing translations in this locale (style reference):\n"
         f"{json.dumps(references, ensure_ascii=False, indent=2)}\n\n"
         f"Translate these (key -> English):\n"
@@ -135,27 +158,50 @@ def parse_json_reply(raw: str) -> dict[str, str]:
     return {str(k): v for k, v in data.items() if isinstance(v, str)}
 
 
-def translate(code, native, model, en, locale, keys, log) -> dict[str, str]:
+def is_echo(value: str, english: str) -> bool:
+    return value == english.strip() and any(c.isalpha() for c in PLACEHOLDER_RE.sub("", english))
+
+
+def ask(code, native, model, en, locale, keys, log, label, note="") -> dict[str, str]:
+    try:
+        prompt = build_prompt(code, native, en, locale, keys, note)
+        return parse_json_reply(call_pi(model, prompt))
+    except (RuntimeError, ValueError, json.JSONDecodeError, subprocess.TimeoutExpired) as err:
+        log(f"{label} failed: {err}")
+        return {}
+
+
+def translate(code, native, model, en, locale, keys, log):
+    """Return (accepted, unresolved keys, keys accepted although equal to English)."""
     accepted: dict[str, str] = {}
+    echoed: dict[str, str] = {}
     pending = list(keys)
     for attempt in (1, 2):
         if not pending:
             break
-        try:
-            reply = parse_json_reply(call_pi(model, build_prompt(code, native, en, locale, pending)))
-        except (RuntimeError, ValueError, json.JSONDecodeError, subprocess.TimeoutExpired) as err:
-            log(f"attempt {attempt} failed: {err}")
-            continue
+        reply = ask(code, native, model, en, locale, pending, log, f"attempt {attempt}")
         for key in list(pending):
             value = reply.get(key, "").strip()
             if value and placeholders(value) == placeholders(en[key]):
-                accepted[key] = value
+                (echoed if is_echo(value, en[key]) else accepted)[key] = value
                 pending.remove(key)
         if pending:
             log(f"attempt {attempt}: {len(pending)} key(s) invalid or missing: {', '.join(pending)}")
-    for key in pending:
-        log(f"SKIPPED {key} (left untranslated; falls back to English)")
-    return accepted
+
+    if echoed:
+        log(f"re-requesting {len(echoed)} reply(ies) identical to English: {', '.join(echoed)}")
+        note = (
+            "- Your previous answer for these keys was identical to the English. Translate "
+            "them; keep the English only if it is genuinely what this language uses.\n"
+        )
+        reply = ask(code, native, model, en, locale, list(echoed), log, "echo retry", note)
+        for key in list(echoed):
+            value = reply.get(key, "").strip()
+            if value and placeholders(value) == placeholders(en[key]) and not is_echo(value, en[key]):
+                accepted[key] = value
+                del echoed[key]
+        accepted.update(echoed)
+    return accepted, pending, list(echoed)
 
 
 def js_string(value: str) -> str:
@@ -172,13 +218,13 @@ def js_string(value: str) -> str:
 
 def render_locale(en_lines: list[str], header: list[str], values: dict[str, str]) -> str:
     out = list(header)
-    out.append("export default {")
+    out.append(BODY_START)
     body_started = False
     for line in en_lines:
         if not body_started:
-            body_started = line.startswith("export default {")
+            body_started = line.startswith(BODY_START)
             continue
-        if line.startswith("};"):
+        if line.startswith(BODY_END):
             break
         key_match = KEY_START_RE.match(line)
         if key_match:
@@ -187,7 +233,7 @@ def render_locale(en_lines: list[str], header: list[str], values: dict[str, str]
                 out.append(f"  '{key}': {js_string(values[key])},")
         elif COMMENT_RE.match(line) or not line.strip():
             out.append(line.rstrip())
-    out.append("};")
+    out.append(BODY_END)
     return "\n".join(out) + "\n"
 
 
@@ -200,7 +246,7 @@ def leading_comments(path: Path) -> list[str]:
     return header
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Sync locale files with en.js via pi.")
     parser.add_argument("locales", nargs="*", help="locale codes to limit the run (default: all)")
     parser.add_argument("--check", action="store_true", help="report drift only; exit 1 if any")
@@ -208,7 +254,7 @@ def main() -> int:
     parser.add_argument("--retranslate", nargs="+", default=[], metavar="KEY",
                         help="force re-translation of these keys (e.g. English changed)")
     parser.add_argument("--model", default=os.environ.get("PI_LOCALE_MODEL", DEFAULT_MODEL))
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     known = dict(LANGS)
     unknown = [c for c in args.locales if c not in known]
@@ -218,6 +264,9 @@ def main() -> int:
 
     en = load_locale(EN_PATH)
     en_lines = EN_PATH.read_text(encoding="utf-8").splitlines()
+    starts = [i for i, line in enumerate(en_lines) if line.startswith(BODY_START)]
+    if not starts or not any(line.startswith(BODY_END) for line in en_lines[starts[0] + 1 :]):
+        sys.exit(f"en.js layout not understood: need a '{BODY_START}' line and a closing '{BODY_END}'")
     line_keys = [m.group(1) for line in en_lines if (m := KEY_START_RE.match(line))]
     if line_keys != list(en):
         sys.exit("en.js layout not understood: key lines don't match the module's keys")
@@ -225,47 +274,77 @@ def main() -> int:
     if bad_retranslate:
         parser.error(f"--retranslate key(s) not in en.js: {', '.join(bad_retranslate)}")
 
-    def sync(code: str, native: str) -> bool:
+    def sync(code: str, native: str) -> dict:
+        result = {"code": code, "drifted": False, "written": None, "unresolved": [], "echoed": [], "failed": False}
+
         def log(msg: str) -> None:
             print(f"[{code}] {msg}", flush=True)
 
         path = LOCALES_DIR / f"{code}.js"
         locale = load_locale(path)
-        missing, stale, bad_placeholders = find_drift(en, locale)
-        drifted = bool(missing or stale or bad_placeholders)
-        log(f"missing {len(missing)}, stale {len(stale)}, placeholder mismatch {len(bad_placeholders)}")
-        for label, keys in (("missing", missing), ("stale", stale), ("placeholders", bad_placeholders)):
+        missing, stale, bad_placeholders, empty = find_drift(en, locale)
+        result["drifted"] = bool(missing or stale or bad_placeholders or empty)
+        log(f"missing {len(missing)}, stale {len(stale)}, placeholder mismatch "
+            f"{len(bad_placeholders)}, empty {len(empty)}")
+        for label, keys in (("missing", missing), ("stale", stale),
+                            ("placeholders", bad_placeholders), ("empty", empty)):
             if keys and (args.check or args.dry_run):
                 log(f"  {label}: {', '.join(keys)}")
         if args.check:
-            return drifted
+            return result
 
-        to_translate = [k for k in en if k in missing or k in bad_placeholders or k in args.retranslate]
+        broken = set(bad_placeholders) | set(empty)
+        to_translate = [k for k in en if k in missing or k in broken or k in args.retranslate]
         if not to_translate and not stale:
-            return False
-        translations = {}
+            return result
+        translations, unresolved, echoed = {}, [], []
         if to_translate:
             log(f"translating {len(to_translate)} key(s) with {args.model}…")
-            translations = translate(code, native, args.model, en, locale, to_translate, log)
-        values = {k: v for k, v in locale.items() if k in en and k not in bad_placeholders}
+            translations, unresolved, echoed = translate(code, native, args.model, en, locale, to_translate, log)
+        for key in unresolved:
+            outcome = "removed, falls back to English" if key in broken else (
+                "kept old translation" if key in locale else "falls back to English")
+            log(f"UNRESOLVED {key} ({outcome})")
+        result["unresolved"], result["echoed"] = unresolved, echoed
+
+        values = {k: locale[k] for k in en if k in locale and k not in broken}
         values.update(translations)
+        rendered = render_locale(en_lines, leading_comments(path), values)
+        rendered_keys = [m.group(1) for line in rendered.splitlines() if (m := KEY_START_RE.match(line))]
+        if rendered_keys != [k for k in en if k in values]:
+            log("ABORTED: rendered keys don't match the intended keys; file not written")
+            result["failed"] = True
+            return result
         if args.dry_run:
             for key, value in translations.items():
                 log(f"  {key}: {value}")
-            return drifted
-        path.write_text(render_locale(en_lines, leading_comments(path), values), encoding="utf-8")
+            return result
+        path.write_text(rendered, encoding="utf-8")
+        result["written"] = path
         log(f"wrote {len(translations)} translation(s), removed {len(stale)} stale key(s)")
-        return True
+        return result
 
     with ThreadPoolExecutor(max_workers=PARALLEL_LOCALES) as pool:
         results = list(pool.map(lambda lang: sync(*lang), langs))
 
     if args.check:
-        print("drift found" if any(results) else "no drift")
-        return 1 if any(results) else 0
-    if any(results) and not args.dry_run:
-        subprocess.run(["npx", "prettier", "--write", "src/shared/locales"], cwd=WEB_DIR, check=True)
-    return 0
+        drifted = any(r["drifted"] for r in results)
+        print("drift found" if drifted else "no drift")
+        return 1 if drifted else 0
+
+    written = [str(r["written"]) for r in results if r["written"]]
+    if written:
+        subprocess.run(["npx", "prettier", "--write", *written], cwd=WEB_DIR, check=True)
+    for r in results:
+        if r["echoed"]:
+            print(f"WARNING [{r['code']}] same as English, please check: {', '.join(r['echoed'])}")
+    problems = [r for r in results if r["unresolved"] or r["failed"]]
+    for r in problems:
+        detail = f"unresolved: {', '.join(r['unresolved'])}" if r["unresolved"] else ""
+        if r["failed"]:
+            detail = "; ".join(filter(None, [detail, "not written (layout mismatch)"]))
+        print(f"FAILED [{r['code']}] {detail}")
+    return EXIT_UNRESOLVED if problems else 0
 
 
 if __name__ == "__main__":
