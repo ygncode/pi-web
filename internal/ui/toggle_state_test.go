@@ -56,7 +56,8 @@ func TestSessionToggleButtonsReflectPersistedActiveState(t *testing.T) {
 func TestToolsVisibilityAndOutputExpansionAreSeparateStates(t *testing.T) {
 	src := readSrc(t, "web/src/session/ui/toggle-state.js")
 	checks := []string{
-		"node.querySelectorAll('.tool-execution, .compaction').forEach((el) => {",
+		// Question cards (.ask-question-tool) stay visible when tools are hidden (#129).
+		"node.querySelectorAll('.tool-execution:not(.ask-question-tool), .compaction').forEach((el) => {",
 		"el.style.display = state.toolsVisible ? '' : 'none';",
 		"node.querySelectorAll('.tool-output.expandable').forEach((el) => {",
 		"el.classList.toggle('expanded', state.toolOutputsExpanded);",

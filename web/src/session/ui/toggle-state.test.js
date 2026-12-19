@@ -203,6 +203,16 @@ describe('toggle state helpers', () => {
     expect(controller.toolOutputsExpanded).toBe(true);
   });
 
+  it('leaves question cards visible when tool calls are hidden', () => {
+    const dom = new JSDOM(
+      `<div><div class="tool-execution"></div><div class="tool-execution ask-question-tool"></div></div>`,
+    );
+    applyToggleStateToNode(dom.window.document, { toolsVisible: false });
+    const [ordinary, question] = dom.window.document.querySelectorAll('.tool-execution');
+    expect(ordinary.style.display).toBe('none');
+    expect(question.style.display).toBe('');
+  });
+
   it('hides the tool-call placeholder when tools are visible', () => {
     const dom = new JSDOM(
       `<div><div class="tool-call-collapsed"></div><div class="tool-execution"></div></div>`,

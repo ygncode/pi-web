@@ -1,6 +1,7 @@
 import { describe, expect, it, afterEach } from 'vitest';
 import { render, cleanup } from '@testing-library/svelte';
 import ToolCall from './ToolCall.svelte';
+import { applyToggleStateToNode, loadToggleState } from '../../session/ui/toggle-state.js';
 
 afterEach(cleanup);
 
@@ -119,5 +120,54 @@ describe('ToolCall', () => {
     const { container } = render(ToolCall, { props: { call, model: model() } });
     expect(container.querySelector('.ask-question-card')?.dataset.needsSubmit).toBe('true');
     expect(container.querySelector('.ask-question-block')?.dataset.multiSelect).toBe('true');
+  });
+
+  describe('with tool calls hidden (#129)', () => {
+    const askCall = {
+      id: 'q',
+      name: 'pi_web_ask_user_question',
+      arguments: { questions: [{ question: 'Pick one', options: [{ label: 'A' }] }] },
+    };
+    const isShown = (el) => el && el.style.display !== 'none';
+
+    it.each(['ask_user_question', 'pi_web_ask_user_question', 'ask_question'])(
+      'keeps the %s card visible without a collapsed placeholder',
+      (name) => {
+        const { container } = render(ToolCall, {
+          props: { call: { ...askCall, name }, model: model() },
+        });
+        applyToggleStateToNode(container, { toolsVisible: false });
+
+        expect(isShown(container.querySelector('.tool-execution.ask-question-tool'))).toBe(true);
+        expect(container.querySelector('.tool-call-collapsed')).toBeNull();
+        expect(container.querySelector('.ask-question-option-action')?.disabled).toBe(false);
+      },
+    );
+
+    it('keeps the card visible when tools are hidden by the configured default', () => {
+      const storage = new Map([['pi-web:v1:toggle:tools', 'false']]);
+      const state = loadToggleState({
+        sessionId: 's1',
+        storage: { getItem: (key) => storage.get(key) ?? null },
+      });
+      expect(state.toolsVisible).toBe(false);
+
+      const { container } = render(ToolCall, { props: { call: askCall, model: model() } });
+      applyToggleStateToNode(container, state);
+
+      expect(isShown(container.querySelector('.ask-question-tool'))).toBe(true);
+    });
+
+    it('still hides ordinary tool calls behind their placeholder', () => {
+      const call = { id: 'b', name: 'bash', arguments: { command: 'ls' } };
+      const { container } = render(ToolCall, { props: { call, model: model() } });
+      applyToggleStateToNode(container, { toolsVisible: false });
+
+      expect(container.querySelector('.tool-execution').style.display).toBe('none');
+      expect(container.querySelector('.tool-execution').classList).not.toContain(
+        'ask-question-tool',
+      );
+      expect(container.querySelector('.tool-call-collapsed').style.display).toBe('block');
+    });
   });
 });
