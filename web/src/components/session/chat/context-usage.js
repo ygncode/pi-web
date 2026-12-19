@@ -4,9 +4,13 @@ export function buildContextWindows(models = []) {
     const provider = model.provider || '';
     const id = model.id || model.modelId || '';
     if (!id) return;
-    windows[id.toLowerCase()] = model.contextWindow || 0;
-    if (provider) {
-      windows[`${provider}/${id}`.toLowerCase()] = model.contextWindow || 0;
+    // The toolbar label is sometimes the display name (model selector) and
+    // sometimes the id (worker status), so both must resolve (#128).
+    for (const key of new Set([id, model.name].filter(Boolean))) {
+      windows[key.toLowerCase()] = model.contextWindow || 0;
+      if (provider) {
+        windows[`${provider}/${key}`.toLowerCase()] = model.contextWindow || 0;
+      }
     }
   });
   return windows;
