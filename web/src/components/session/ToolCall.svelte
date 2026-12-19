@@ -39,6 +39,11 @@
 
   // read/write/edit/ls share a file-path arg; compute it once.
   const filePath = $derived(str(args.file_path ?? args.path));
+  const isAskQuestion = $derived(
+    call.name === 'ask_user_question' ||
+      call.name === 'pi_web_ask_user_question' ||
+      call.name === 'ask_question',
+  );
 </script>
 
 <!-- eslint-disable svelte/no-at-html-tags -- trusted: Lucide icon SVG and rendered session markdown -->
@@ -47,10 +52,16 @@
   The .tool-call-collapsed sibling mirrors the .thinking-collapsed pattern:
   applyToggleStateToNode (web/src/session/ui/toggle-state.js) shows it whenever
   state.toolsVisible is false so an assistant message whose only content is a
-  tool call doesn't render as a stranded timestamp.
+  tool call doesn't render as a stranded timestamp. Question cards need the
+  user's answer, so they stay visible when tool calls are hidden and get no
+  placeholder (.ask-question-tool is exempt in applyToggleStateToNode).
 -->
-<div class="tool-call-collapsed">Tool: {call.name} ...</div>
-<div class="tool-execution {statusClass}" id={resultEntry ? `entry-${resultEntry.id}` : undefined}>
+{#if !isAskQuestion}<div class="tool-call-collapsed">Tool: {call.name} ...</div>{/if}
+<div
+  class="tool-execution {statusClass}"
+  class:ask-question-tool={isAskQuestion}
+  id={resultEntry ? `entry-${resultEntry.id}` : undefined}
+>
   {#if call.name === 'bash'}
     {@const command = str(args.command)}
     <div class="tool-command">
@@ -141,7 +152,7 @@
       >
     </div>
     {#if result && resultText.trim()}<ToolOutput text={resultText.trim()} maxLines={20} />{/if}
-  {:else if call.name === 'ask_user_question' || call.name === 'pi_web_ask_user_question' || call.name === 'ask_question'}
+  {:else if isAskQuestion}
     <AskQuestion {args} {result} />
   {:else if rendered && (rendered.callHtml || rendered.resultHtmlCollapsed || rendered.resultHtmlExpanded)}
     {#if rendered.callHtml}<div class="tool-header ansi-rendered">

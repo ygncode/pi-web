@@ -90,7 +90,9 @@ export function applyToggleStateToNode(node, state) {
   node.querySelectorAll('.thinking-collapsed').forEach((el) => {
     el.style.display = state.thinkingExpanded ? 'none' : 'block';
   });
-  node.querySelectorAll('.tool-execution, .compaction').forEach((el) => {
+  // Question cards wait on the user's answer, so hiding tool calls must not
+  // hide them.
+  node.querySelectorAll('.tool-execution:not(.ask-question-tool), .compaction').forEach((el) => {
     el.style.display = state.toolsVisible ? '' : 'none';
   });
   // Mirrors the .thinking-text / .thinking-collapsed pair: show a "Tool: <name>
