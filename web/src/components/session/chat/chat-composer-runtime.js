@@ -46,6 +46,7 @@ export function runChatComposer({
   URLSearchParamsImpl = URLSearchParams,
   CustomEventImpl = CustomEvent,
   setIntervalImpl = setInterval,
+  clearIntervalImpl = clearInterval,
   toolbar = new ChatToolbarState(),
   queueStore = new QueueStore(),
   queueApi = null,
@@ -114,6 +115,8 @@ export function runChatComposer({
     getKnownThinkingLevel: toolbar.getKnownThinkingLevel,
     setKnownThinkingLevel: toolbar.setKnownThinkingLevel,
   });
+
+  const disposers = [];
 
   function setupPiChatComposer() {
     const form = document.getElementById('pi-chat-composer');
@@ -202,12 +205,13 @@ export function runChatComposer({
       CustomEventImpl: CustomEvent,
     });
 
-    setupAskQuestionHandlers({
+    const askQuestionHandlers = setupAskQuestionHandlers({
       documentImpl: document,
       sendChatMessage: submission.sendChatMessage,
     });
+    disposers.push(askQuestionHandlers.dispose);
 
-    setupSteerQueue({
+    const steerQueue = setupSteerQueue({
       windowImpl: window,
       store: queueStore,
       queueButton,
@@ -219,6 +223,7 @@ export function runChatComposer({
       queueApi,
       getLiveEntries,
     });
+    disposers.push(steerQueue.dispose);
 
     const workerStatus = setupWorkerStatusPolling({
       windowImpl: window,
@@ -234,8 +239,10 @@ export function runChatComposer({
       setKnownThinkingLevel: toolbar.setKnownThinkingLevel,
       getWorkerModelUpdate: () => onWorkerModelUpdate,
       setIntervalImpl: setInterval,
+      clearIntervalImpl,
       CustomEventImpl: CustomEvent,
     });
+    disposers.push(workerStatus.dispose);
     submission.setRefreshWorkerStatus(workerStatus.refresh);
 
     // Focus the message textarea on page load so the user can start typing immediately.
@@ -248,6 +255,7 @@ export function runChatComposer({
       windowImpl: window,
       updateContextUsage,
     });
+    disposers.push(contextPopover.dispose);
     positionPopover = contextPopover.position;
 
     return true;
@@ -275,4 +283,11 @@ export function runChatComposer({
   }
 
   navigateInitialChatLeaf({ entries, leafId, urlTargetId, byId, navigateTo });
+
+  // Document/window listeners and the status poll outlive the {#key sessionId}
+  // remount, so they must be torn down or they keep acting on the old session.
+  return function dispose() {
+    document.removeEventListener('DOMContentLoaded', initPiChatControls);
+    for (const disposeController of disposers.splice(0)) disposeController?.();
+  };
 }

@@ -124,4 +124,27 @@ describe('setupWorkerStatusPolling', () => {
     await tick();
     expect(getWorkerStatus).toHaveBeenCalledTimes(2);
   });
+
+  it('stops polling and reload refreshes on dispose', async () => {
+    const windowImpl = new EventTarget();
+    const getWorkerStatus = vi.fn(() => Promise.resolve(response({ state: 'idle' })));
+    const clearIntervalImpl = vi.fn();
+
+    const controller = setupWorkerStatusPolling({
+      windowImpl,
+      chatApi: { getWorkerStatus },
+      setIntervalImpl: () => 42,
+      clearIntervalImpl,
+      CustomEventImpl: Event,
+    });
+    await tick();
+    const callsBeforeDispose = getWorkerStatus.mock.calls.length;
+
+    controller.dispose();
+    windowImpl.dispatchEvent(new Event('pi-session-reload'));
+    await tick();
+
+    expect(clearIntervalImpl).toHaveBeenCalledWith(42);
+    expect(getWorkerStatus.mock.calls.length).toBe(callsBeforeDispose);
+  });
 });
