@@ -242,6 +242,7 @@ type piRPCWorker struct {
     cmd                  *exec.Cmd
     stdin                io.WriteCloser
     status               workers.WorkerStatus
+    runActive            bool // between agent_start and agent_settled
     seq                  atomic.Uint64
     pending              map[string]chan response  // in-flight RPC calls
     currentModel         string
@@ -251,11 +252,19 @@ type piRPCWorker struct {
     commands             []workers.SlashCommand // cached get_commands result
     commandsCached       bool
     lastActive           atomic.Int64 // unix nanos; user-initiated actions
-    lastStreamActivity   atomic.Int64 // unix nanos; stream events keep worker visually running
     streamSink           StreamEventSink
     streamPreview        *streamPreviewAccumulator
 }
 ```
+
+Worker run state follows Pi's RPC lifecycle (`agent_start` → `running`,
+`agent_settled` → `idle`), requiring Pi 0.80.5 or newer. `agent_end` is a
+low-level boundary and does not release the worker for idle reaping or queued
+chat dispatch. Stream activity controls previews, not run state. Model and
+abort acknowledgements do not settle runs; late lifecycle events do not clear
+process errors. The one prompt that never settles is an extension command: Pi
+acknowledges it with `disposition: "handled"` and starts no run, so `Prompt`
+returns the worker to `idle` itself unless a run is already active.
 
 ## HTTP Handler Map
 

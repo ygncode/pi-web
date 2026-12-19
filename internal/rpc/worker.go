@@ -26,6 +26,7 @@ type piRPCWorker struct {
 	cmd                  *exec.Cmd
 	stdin                io.WriteCloser
 	status               workers.WorkerStatus
+	runActive            bool // between agent_start and agent_settled
 	seq                  atomic.Uint64
 	pending              map[string]chan response
 	currentModel         string
@@ -35,7 +36,6 @@ type piRPCWorker struct {
 	commands             []workers.SlashCommand
 	commandsCached       bool
 	lastActive           atomic.Int64 // unix nanos; only user-initiated actions update this
-	lastStreamActivity   atomic.Int64 // unix nanos; stream/turn events keep worker visually running
 	streamSink           StreamEventSink
 	streamPreview        *streamPreviewAccumulator
 }
@@ -161,11 +161,25 @@ func (w *piRPCWorker) Prompt(ctx context.Context, chat chat.Request) error {
 	w.status = workers.WorkerStatus{State: workers.WorkerStateRunning}
 	w.mu.Unlock()
 	id := w.nextID()
-	if err := w.sendAndAwait(ctx, BuildPromptCommand(id, chat, streaming)); err != nil {
+	res, err := w.sendAndAwait(ctx, BuildPromptCommand(id, chat, streaming))
+	if err != nil {
 		w.mu.Lock()
 		w.status = workers.WorkerStatus{State: workers.WorkerStateError, Error: err.Error()}
 		w.mu.Unlock()
 		return err
+	}
+	var accepted struct {
+		Disposition string `json:"disposition"`
+	}
+	_ = json.Unmarshal(res.Data, &accepted)
+	if accepted.Disposition == "handled" {
+		// An extension consumed the prompt without starting a run for it, so
+		// no agent_settled will follow to undo the optimistic running state.
+		w.mu.Lock()
+		if !w.runActive && w.status.State == workers.WorkerStateRunning {
+			w.status.State = workers.WorkerStateIdle
+		}
+		w.mu.Unlock()
 	}
 	return nil
 }
@@ -219,7 +233,9 @@ func (w *piRPCWorker) SetModel(ctx context.Context, provider, modelID string) er
 		w.mu.Lock()
 		w.currentModel = m.ID
 		w.currentProvider = m.Provider
-		w.status = workers.WorkerStatus{State: workers.WorkerStateIdle, Model: m.ID, ModelName: m.Name, ModelProvider: m.Provider}
+		w.status.Model = m.ID
+		w.status.ModelName = m.Name
+		w.status.ModelProvider = m.Provider
 		w.mu.Unlock()
 		// Refresh thinking level after model switch
 		go w.refreshThinkingLevel()
@@ -232,19 +248,14 @@ func (w *piRPCWorker) SetModel(ctx context.Context, provider, modelID string) er
 
 func (w *piRPCWorker) SetThinkingLevel(ctx context.Context, level string) error {
 	w.touch()
-	return w.sendAndAwait(ctx, BuildSetThinkingLevelCommand(w.nextID(), level))
+	_, err := w.sendAndAwait(ctx, BuildSetThinkingLevelCommand(w.nextID(), level))
+	return err
 }
 
 func (w *piRPCWorker) Abort(ctx context.Context) error {
 	w.touch()
-	if err := w.sendAndAwait(ctx, BuildAbortCommand(w.nextID())); err != nil {
-		return err
-	}
-	w.mu.Lock()
-	w.status.State = workers.WorkerStateIdle
-	w.status.Error = ""
-	w.mu.Unlock()
-	return nil
+	_, err := w.sendAndAwait(ctx, BuildAbortCommand(w.nextID()))
+	return err
 }
 
 func (w *piRPCWorker) GetState(ctx context.Context) (workers.WorkerStatus, error) {
@@ -353,8 +364,6 @@ func (w *piRPCWorker) refreshThinkingLevel() {
 	_, _ = w.GetState(ctx)
 }
 
-const streamActivityWindow = 2 * time.Second
-
 func (w *piRPCWorker) Status() workers.WorkerStatus {
 	w.mu.Lock()
 	defer w.mu.Unlock()
@@ -362,9 +371,6 @@ func (w *piRPCWorker) Status() workers.WorkerStatus {
 	s.Model = w.currentModel
 	s.ModelProvider = w.currentProvider
 	s.ThinkingLevel = w.currentThinkingLevel
-	if s.State == workers.WorkerStateIdle && w.hasRecentStreamActivityLocked(time.Now()) {
-		s.State = workers.WorkerStateRunning
-	}
 	return s
 }
 
@@ -383,13 +389,14 @@ func (w *piRPCWorker) nextID() string {
 }
 
 func (w *piRPCWorker) switchSession(ctx context.Context) error {
-	return w.sendAndAwait(ctx, buildSwitchSessionCommand(w.nextID(), w.sessionPath))
+	_, err := w.sendAndAwait(ctx, buildSwitchSessionCommand(w.nextID(), w.sessionPath))
+	return err
 }
 
-func (w *piRPCWorker) sendAndAwait(ctx context.Context, cmd map[string]any) error {
+func (w *piRPCWorker) sendAndAwait(ctx context.Context, cmd map[string]any) (response, error) {
 	id, _ := cmd["id"].(string)
 	if id == "" {
-		return errors.New("rpc command missing id")
+		return response{}, errors.New("rpc command missing id")
 	}
 	ch := make(chan response, 1)
 	w.mu.Lock()
@@ -401,21 +408,21 @@ func (w *piRPCWorker) sendAndAwait(ctx context.Context, cmd map[string]any) erro
 	w.writeMu.Unlock()
 	if err != nil {
 		w.removePending(id)
-		return err
+		return response{}, err
 	}
 
 	select {
 	case res := <-ch:
 		if !res.Success {
 			if res.Error != "" {
-				return errors.New(res.Error)
+				return response{}, errors.New(res.Error)
 			}
-			return fmt.Errorf("rpc %s rejected", res.Command)
+			return response{}, fmt.Errorf("rpc %s rejected", res.Command)
 		}
-		return nil
+		return res, nil
 	case <-ctx.Done():
 		w.removePending(id)
-		return ctx.Err()
+		return response{}, ctx.Err()
 	}
 }
 
@@ -463,6 +470,13 @@ func (w *piRPCWorker) handleRPCLine(line string) {
 		if ch != nil {
 			ch <- res
 		}
+	case "agent_start":
+		w.mu.Lock()
+		w.runActive = true
+		if w.status.State != workers.WorkerStateError {
+			w.status.State = workers.WorkerStateRunning
+		}
+		w.mu.Unlock()
 	case "message_update":
 		var msg struct {
 			AssistantMessageEvent assistantMessageEvent `json:"assistantMessageEvent"`
@@ -470,16 +484,15 @@ func (w *piRPCWorker) handleRPCLine(line string) {
 		if err := json.Unmarshal([]byte(line), &msg); err == nil {
 			w.emitStreamPreview(msg.AssistantMessageEvent)
 		}
-		w.noteStreamActivity()
-	case "message_end", "turn_end":
-		w.noteStreamActivity()
+	case "message_end", "turn_end", "agent_end":
 		w.completeStreamPreview()
-	case "agent_end":
-		w.completeStreamPreview()
+	case "agent_settled":
 		w.mu.Lock()
-		w.status = workers.WorkerStatus{State: workers.WorkerStateIdle}
+		w.runActive = false
+		if w.status.State != workers.WorkerStateError {
+			w.status.State = workers.WorkerStateIdle
+		}
 		w.mu.Unlock()
-		w.lastStreamActivity.Store(0)
 	case "thinking_level_changed":
 		if meta.Level != "" {
 			w.mu.Lock()
@@ -487,10 +500,6 @@ func (w *piRPCWorker) handleRPCLine(line string) {
 			w.mu.Unlock()
 		}
 	}
-}
-
-func (w *piRPCWorker) noteStreamActivity() {
-	w.lastStreamActivity.Store(time.Now().UnixNano())
 }
 
 func (w *piRPCWorker) emitStreamPreview(event assistantMessageEvent) {
@@ -509,14 +518,6 @@ func (w *piRPCWorker) completeStreamPreview() {
 	if preview, ok := w.streamPreview.complete(); ok {
 		w.streamSink(preview)
 	}
-}
-
-func (w *piRPCWorker) hasRecentStreamActivityLocked(now time.Time) bool {
-	last := w.lastStreamActivity.Load()
-	if last == 0 {
-		return false
-	}
-	return now.Sub(time.Unix(0, last)) <= streamActivityWindow
 }
 
 func (w *piRPCWorker) wait() {
