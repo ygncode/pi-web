@@ -137,7 +137,8 @@ keys, so `e2e/lib/stub-pi/pi` answers the line-delimited JSON protocol:
 
 - `switch_session` → remembers the session file path.
 - `get_state` / `set_model` / `set_thinking_level` / `abort` → acknowledge.
-- `prompt` → acks, then appends a user turn + a deterministic
+- `prompt` → acks with `disposition` `started` (or `queued` for a steer), then
+  appends a user turn + a deterministic
   `Stub reply: <prompt>` assistant turn to the session JSONL (like real pi owns
   the file) and emits `agent_start`, then `message_update` / `message_end` /
   `turn_end` / `agent_end`, followed by `agent_settled`.

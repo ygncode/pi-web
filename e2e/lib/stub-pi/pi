@@ -91,7 +91,7 @@ function writeTurn(userText, reply) {
 
 function handlePrompt(cmd) {
   // Ack the prompt command first so POST /api/chat returns promptly.
-  respond(cmd.id, "prompt", {});
+  respond(cmd.id, "prompt", { disposition: activeRunTimer === null ? "started" : "queued" });
 
   const raw = typeof cmd.message === "string" ? cmd.message : JSON.stringify(cmd.message ?? "");
   const { text: userText, delay } = parseDelay(raw);

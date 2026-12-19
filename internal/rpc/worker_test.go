@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"pi-web/internal/chat"
 	"pi-web/internal/workers"
 )
 
@@ -406,6 +407,47 @@ func TestRecoveringWorkerSurvivesIdleReaper(t *testing.T) {
 			case <-stdin.closed:
 			case <-time.After(2 * time.Second):
 				t.Fatal("settled idle worker was not reaped")
+			}
+		})
+	}
+}
+
+func TestPromptDispositionDecidesWhetherSettlementIsAwaited(t *testing.T) {
+	for _, tc := range []struct {
+		name        string
+		data        string
+		runActive   bool
+		wantRunning bool
+	}{
+		{name: "started run waits for agent_settled", data: `{"disposition":"started"}`, wantRunning: true},
+		{name: "queued steer waits for agent_settled", data: `{"disposition":"queued"}`, runActive: true, wantRunning: true},
+		{name: "pi without dispositions waits for agent_settled", data: `{}`, wantRunning: true},
+		{name: "handled prompt starts no run", data: `{"disposition":"handled"}`, wantRunning: false},
+		{name: "handled prompt during a run leaves it running", data: `{"disposition":"handled"}`, runActive: true, wantRunning: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			w := &piRPCWorker{
+				status:  workers.WorkerStatus{State: workers.WorkerStateIdle},
+				pending: make(map[string]chan response),
+			}
+			if tc.runActive {
+				w.handleRPCLine(`{"type":"agent_start"}`)
+			}
+			w.stdin = nopWriteCloser{w: callbackWriter(func(p []byte) (int, error) {
+				var request struct{ ID string }
+				if err := json.Unmarshal(p, &request); err != nil {
+					return 0, err
+				}
+				w.handleRPCLine(`{"id":"` + request.ID + `","type":"response","command":"prompt","success":true,"data":` + tc.data + `}`)
+				return len(p), nil
+			})}
+			ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+			defer cancel()
+			if err := w.Prompt(ctx, chat.Request{Message: "/extension-command"}); err != nil {
+				t.Fatal(err)
+			}
+			if got := w.Status().State == workers.WorkerStateRunning; got != tc.wantRunning {
+				t.Fatalf("running after prompt ack = %v, want %v", got, tc.wantRunning)
 			}
 		})
 	}
