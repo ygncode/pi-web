@@ -107,6 +107,47 @@ describe('chat composer runner', () => {
     expect(getWorkerStatus.mock.calls.length).toBe(initialCalls + 1);
   });
 
+  it('disposed composer no longer answers ask cards for its old session (#111)', async () => {
+    const composerHtml = (sessionId) =>
+      `<form id="pi-chat-composer" data-chat-available="true" data-session-id="${sessionId}"><div class="pi-chat-shell"><textarea id="pi-chat-message"></textarea><input id="pi-chat-images"><button id="pi-chat-attach"></button><div id="pi-chat-attachments"></div><button id="pi-chat-cancel" style="display:none"></button><button id="pi-chat-send"></button><span id="pi-chat-status"></span></div></form>`;
+    const dom = new JSDOM(`<body>${composerHtml('old-session')}</body>`);
+    const document = dom.window.document;
+    const sendChat = vi.fn(() => Promise.resolve(new Response('{}', { status: 200 })));
+    const clearIntervalImpl = vi.fn();
+    const mount = () =>
+      runChatComposer({
+        documentImpl: document,
+        windowImpl: dom.window,
+        chatApi: {
+          sendChat,
+          cancelChat: vi.fn(),
+          getWorkerStatus: () => Promise.resolve(new Response('{}', { status: 200 })),
+        },
+        chatSelectors: { THINKING_LEVELS: [] },
+        modelSelector: { setupModelSelector: vi.fn() },
+        thinkingSelector: { setupThinkingLevelSelector: vi.fn() },
+        setIntervalImpl: () => 7,
+        clearIntervalImpl,
+      });
+    const mountReady = () => {
+      const dispose = mount();
+      document.dispatchEvent(new dom.window.Event('DOMContentLoaded'));
+      return dispose;
+    };
+
+    const disposeOld = mountReady();
+    disposeOld();
+    expect(clearIntervalImpl).toHaveBeenCalledWith(7);
+
+    document.body.innerHTML = `${composerHtml('new-session')}<div class="ask-question-card" data-needs-submit="false"><button class="ask-question-option-action" data-question="Pick" data-answer="A">A</button></div>`;
+    mountReady();
+    document.querySelector('.ask-question-option-action').click();
+    await new Promise((r) => setTimeout(r, 0));
+
+    expect(sendChat).toHaveBeenCalledTimes(1);
+    expect(sendChat.mock.calls[0][0]).toBe('new-session');
+  });
+
   it('cancels chat and refreshes worker status without throwing', async () => {
     const dom = new JSDOM(
       '<body><form id="pi-chat-composer" data-chat-available="true" data-session-id="s1"><div class="pi-chat-shell"><textarea id="pi-chat-message"></textarea><input id="pi-chat-images"><button id="pi-chat-attach"></button><div id="pi-chat-attachments"></div><button id="pi-chat-cancel" style="display:none"></button><button id="pi-chat-send"></button><span id="pi-chat-status"></span><button id="pi-chat-model-label" style="display:none"></button><button id="pi-chat-thinking-label" style="display:none"></button></div></form></body>',
