@@ -53,6 +53,8 @@
   let sessionListEl = $state(null);
   let sessionLoadGeneration = 0;
   let sessionSearchTimer = null;
+  let syncedCwd = untrack(() => cwd);
+  let syncedSessionId = untrack(() => currentSessionId);
 
   const pageSize = 20;
   const activeSessionCat = getSpinnerConfig(null);
@@ -93,11 +95,13 @@
 
   async function loadProjectSessions(
     project,
-    { pageIndex = currentPage, searchQuery = query.trim() } = {},
+    { pageIndex = currentPage, searchQuery = query.trim(), quiet = false } = {},
   ) {
     const generation = ++sessionLoadGeneration;
-    loading = true;
-    error = '';
+    if (!quiet) {
+      loading = true;
+      error = '';
+    }
     try {
       const response = await fetchSessions({
         project,
@@ -110,10 +114,12 @@
       totalSessions = response.total ?? sessions.length;
       if (!searchQuery) projectSessionCount = totalSessions;
       currentPage = pageIndex;
+      error = '';
+      if (quiet) return;
       await tick();
       sessionListEl?.scrollTo?.({ top: 0 });
     } catch (err) {
-      if (generation !== sessionLoadGeneration) return;
+      if (generation !== sessionLoadGeneration || quiet) return;
       sessions = [];
       totalSessions = 0;
       if (!searchQuery) projectSessionCount = 0;
@@ -164,6 +170,38 @@
     if (pageIndex < 0 || pageIndex * pageSize >= totalSessions) return;
     loadProjectSessions(selectedProject, { pageIndex });
   }
+
+  function followCurrentSession() {
+    const previousCwd = syncedCwd;
+    syncedCwd = cwd;
+    syncedSessionId = currentSessionId;
+    if (cwd !== previousCwd) {
+      if (selectedProject !== previousCwd) return;
+      // The query was typed against the previous project's sessions, so following
+      // to the new project starts unfiltered rather than re-running a stale search.
+      if (sessionSearchTimer) clearTimeout(sessionSearchTimer);
+      sessionSearchTimer = null;
+      query = '';
+      selectedProject = cwd;
+      if (cwd) loadProjectSessions(cwd, { pageIndex: 0, searchQuery: '' });
+      else {
+        sessionLoadGeneration += 1;
+        sessions = [];
+        totalSessions = 0;
+        projectSessionCount = 0;
+        loading = false;
+      }
+      return;
+    }
+    const sessionIsListed = sessions.some((session) => session.id === currentSessionId);
+    if (selectedProject !== cwd || !currentSessionId || sessionIsListed || loading) return;
+    loadProjectSessions(selectedProject, { quiet: true });
+  }
+
+  $effect(() => {
+    if (cwd === syncedCwd && currentSessionId === syncedSessionId) return;
+    untrack(() => followCurrentSession());
+  });
 
   $effect(() => {
     if (!runningSessionIds?.size) {
