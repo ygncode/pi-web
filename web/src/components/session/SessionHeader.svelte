@@ -12,6 +12,7 @@
   import { t } from '../../shared/i18n.js';
   import { navigate, handleNavClick, backState } from '../../shared/navigation.js';
   import { openProjects } from '../../session/session-modals.svelte.js';
+  import { syncTreeToggle, toggleSidebar } from '../../session/ui/sidebar.js';
   import { showToast } from '../../shared/toast.js';
   import { copyToClipboard } from '../../shared/clipboard.js';
   import { sessionTitle, setSessionTitle } from '../../session/session-title.svelte.js';
@@ -82,6 +83,9 @@
       newBtn.disabled = false;
     };
 
+    // The sidebar outlives this header; reflect its current collapsed state.
+    syncTreeToggle();
+
     resumeBtn?.addEventListener('click', onResume);
     newBtn?.addEventListener('click', onNew);
     return () => {
@@ -113,7 +117,8 @@
       class="session-header-actions session-header-tree-toggle"
       title={t('session.toggleTree')}
       aria-label={t('session.toggleTree')}
-      aria-pressed="true">{@html icon(PanelLeft, { size: 14 })}</button
+      aria-pressed="true"
+      onclick={() => toggleSidebar()}>{@html icon(PanelLeft, { size: 14 })}</button
     >
     <button
       type="button"

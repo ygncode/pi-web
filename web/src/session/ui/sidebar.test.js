@@ -12,6 +12,7 @@ import {
   setSidebarCollapsed,
   SIDEBAR_COLLAPSED_STORAGE_KEY,
   setupSidebarCollapse,
+  setupSidebarOverlay,
   setupSidebarResize,
 } from './sidebar.js';
 
@@ -211,6 +212,44 @@ describe('setupSidebarCollapse', () => {
     expect(treeToggle.getAttribute('aria-pressed')).toBe('true');
     expect(storage.setItem).toHaveBeenCalledWith(SIDEBAR_COLLAPSED_STORAGE_KEY, 'false');
   });
+
+  it('dispose removes every click listener it attached', () => {
+    const jsdom = collapseDom();
+    const doc = jsdom.window.document;
+    const storage = { getItem: () => 'false', setItem: vi.fn() };
+    const dispose = setupSidebarCollapse({ documentImpl: doc, windowImpl: jsdom.window, storage });
+    dispose();
+    storage.setItem.mockClear();
+
+    doc.getElementById('hide-sidebar').click();
+    doc.getElementById('tree-toggle').click();
+    doc.getElementById('hamburger').click();
+    expect(storage.setItem).not.toHaveBeenCalled();
+    expect(doc.body.classList.contains('sidebar-collapsed')).toBe(false);
+  });
+});
+
+describe('setupSidebarOverlay', () => {
+  it('closes on click and touch, and dispose detaches both', () => {
+    const jsdom = dom();
+    const doc = jsdom.window.document;
+    const onClose = vi.fn();
+    const dispose = setupSidebarOverlay({ documentImpl: doc, onClose });
+    const overlay = doc.getElementById('sidebar-overlay');
+    overlay.click();
+    overlay.dispatchEvent(new jsdom.window.Event('touchstart', { cancelable: true }));
+    expect(onClose).toHaveBeenCalledTimes(2);
+
+    dispose();
+    overlay.click();
+    overlay.dispatchEvent(new jsdom.window.Event('touchstart', { cancelable: true }));
+    expect(onClose).toHaveBeenCalledTimes(2);
+  });
+
+  it('is a no-op without an overlay element', () => {
+    const jsdom = new JSDOM('<body></body>');
+    expect(() => setupSidebarOverlay({ documentImpl: jsdom.window.document })()).not.toThrow();
+  });
 });
 
 describe('setupSidebarResize', () => {
@@ -232,5 +271,33 @@ describe('setupSidebarResize', () => {
     jsdom.window.document.getElementById('sidebar-resizer').click();
     expect(jsdom.window.document.body.classList.contains('sidebar-collapsed')).toBe(false);
     expect(storage.setItem).not.toHaveBeenCalled();
+  });
+
+  it('dispose detaches the resizer and window resize listeners', () => {
+    const jsdom = resizeDom();
+    const doc = jsdom.window.document;
+    const storage = { getItem: vi.fn(() => 'false'), setItem: vi.fn() };
+    const dispose = setupSidebarResize({ documentImpl: doc, windowImpl: jsdom.window, storage });
+
+    jsdom.window.dispatchEvent(new jsdom.window.Event('resize'));
+    expect(storage.getItem).toHaveBeenCalledWith(SIDEBAR_COLLAPSED_STORAGE_KEY);
+
+    dispose();
+    storage.getItem.mockClear();
+    jsdom.window.dispatchEvent(new jsdom.window.Event('resize'));
+    doc.getElementById('sidebar-resizer').dispatchEvent(new jsdom.window.MouseEvent('dblclick'));
+    expect(storage.getItem).not.toHaveBeenCalled();
+    expect(storage.setItem).not.toHaveBeenCalled();
+  });
+
+  it('returns a no-op dispose when the sidebar is absent', () => {
+    const jsdom = new JSDOM('<body></body>');
+    jsdom.window.matchMedia = () => ({ matches: false });
+    const dispose = setupSidebarResize({
+      documentImpl: jsdom.window.document,
+      windowImpl: jsdom.window,
+      storage: { getItem: () => null },
+    });
+    expect(() => dispose()).not.toThrow();
   });
 });

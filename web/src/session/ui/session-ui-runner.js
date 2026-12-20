@@ -17,6 +17,11 @@ export function setupSessionUi({
   setFilterMode,
   forceTreeRerender,
   navigateTo,
+  // The live app's persistent <SessionLayout> owns the sidebar chrome (resize,
+  // hide/close, overlay, outline search/filters) for the whole route visit, so
+  // per-session setup passes false to avoid stacking listeners on those
+  // long-lived elements. The static export keeps the default.
+  sidebarControls = true,
 } = {}) {
   markdownApi.configureSessionMarkdown({ marked, hljs, escapeHtml });
   const safeMarkedParse = (text) => markdownApi.safeMarkedParse(text, { marked });
@@ -28,22 +33,17 @@ export function setupSessionUi({
     setFilterMode,
     forceTreeRerender,
     navigateTo,
+    listen: sidebarControls,
   });
+  const disposers = [() => searchFilterControls.dispose()];
 
   const isMobileLayout = () => sidebarApi.isMobileLayout({ windowImpl });
-  sidebarApi.setupSidebarResize({ documentImpl, windowImpl, storage });
-  sidebarApi.setupSidebarCollapse({ documentImpl, windowImpl, storage });
   const closeSidebar = () => sidebarApi.setSidebarOpen(false, { documentImpl });
-  const overlayEl = documentImpl.getElementById('sidebar-overlay');
-  if (overlayEl) {
-    overlayEl.addEventListener('click', closeSidebar);
-    overlayEl.addEventListener(
-      'touchstart',
-      (e) => {
-        e.preventDefault();
-        closeSidebar();
-      },
-      { passive: false },
+  if (sidebarControls) {
+    disposers.push(
+      sidebarApi.setupSidebarResize({ documentImpl, windowImpl, storage }),
+      sidebarApi.setupSidebarCollapse({ documentImpl, windowImpl, storage }),
+      sidebarApi.setupSidebarOverlay({ documentImpl, onClose: closeSidebar }),
     );
   }
 
@@ -61,13 +61,14 @@ export function setupSessionUi({
   const toggleToolsVisibility = () => toggleController.toggleToolsVisibility();
   const toggleToolOutputs = () => toggleController.toggleToolOutputs();
 
-  searchFiltersApi.setupSessionKeyboardShortcuts({
+  const disposeShortcuts = searchFiltersApi.setupSessionKeyboardShortcuts({
     documentImpl,
     clearSearch: () => searchFilterControls.clearAndNavigateBottom(),
     toggleThinking,
     toggleToolsVisibility,
     toggleToolOutputs,
   });
+  disposers.push(disposeShortcuts);
 
   return {
     safeMarkedParse,
@@ -82,5 +83,6 @@ export function setupSessionUi({
     openRightSidebar: () => sessionRuntime.rightSidebar?.open(),
     collapseRightSidebar: () => sessionRuntime.rightSidebar?.collapse(),
     activateRightTab: (pane) => sessionRuntime.rightSidebar?.activateTab(pane),
+    dispose: () => disposers.splice(0).forEach((dispose) => dispose?.()),
   };
 }

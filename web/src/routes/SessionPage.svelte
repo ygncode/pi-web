@@ -8,16 +8,18 @@
     hydrateSessionModel,
     createLiveSessionRuntime,
   } from '../session/page/session-page-model.js';
-  import {
-    applySessionPageBodyClasses,
-    applyStoredSessionLayout,
-  } from '../session/page/session-page-layout.js';
   import { startSessionPageRuntime } from '../session/page/session-page-runtime.js';
   import { setSessionModel } from '../session/session-context.js';
   import { resetSessionModals } from '../session/session-modals.svelte.js';
   import { resetSessionRuntime } from '../session/session-runtime.js';
   import { resetSessionRuntimeContext } from '../session/session-runtime-context.js';
   import { t } from '../shared/i18n.js';
+
+  // Rebuilt for every session (keyed on ?id= inside the persistent
+  // <SessionLayout>, which owns the sidebar and page-level setup).
+  // onSessionReady({ cwd, model }) hands the loaded session's project and model
+  // to the sidebar; onSessionLeave(model) withdraws the model on unmount.
+  let { runningSessionIds = null, onSessionReady = () => {}, onSessionLeave = () => {} } = $props();
 
   // The reactive session model (docs/dev/svelte-migration-plan.md): created once
   // and provided via context so descendant components read from it. Hydrated
@@ -49,12 +51,6 @@
     const previousTitle = document.title;
     let active = true;
     let disposeRuntime = null;
-    const disposeBodyClasses = applySessionPageBodyClasses({ documentImpl: document });
-    applyStoredSessionLayout({
-      documentImpl: document,
-      windowImpl: window,
-      storage: window.localStorage,
-    });
 
     // Avoid flashing the loading text on fast (localhost) loads: only reveal the
     // indicator if the fetch is still pending after a short delay.
@@ -86,6 +82,7 @@
           windowImpl: window,
         });
         createLiveSessionRuntime({ sessionModel, contentRuntime, documentImpl: document });
+        onSessionReady({ cwd, model: sessionModel });
         loading = false;
         clearTimeout(loadingTimer);
         await tick();
@@ -112,26 +109,31 @@
       active = false;
       clearTimeout(loadingTimer);
       disposeRuntime?.();
+      onSessionLeave(sessionModel);
       resetSessionModals();
       resetSessionRuntime();
       resetSessionRuntimeContext();
       document.title = previousTitle;
-      disposeBodyClasses();
     };
   });
 </script>
 
-{#if loading}
-  {#if showLoading}
-    <div class="session-loading" role="status" aria-live="polite">
-      <span class="session-loading-spinner" aria-hidden="true"></span>
-      <span class="session-loading-text">{t('session.loading')}</span>
-    </div>
-  {/if}
-{:else if error}
-  <div class="session-loading session-loading--error">
-    <h1>{error}</h1>
-    <p><a href="/">{t('session.backToSessions')}</a></p>
+{#if loading || error}
+  <!-- Stand-ins for the per-session header and content column, so the
+       persistent sidebar keeps its place while this session loads or fails. -->
+  <div class="session-header-bar" aria-hidden="true"></div>
+  <div id="content-container" class="content-container">
+    {#if error}
+      <div class="session-loading session-loading--error">
+        <h1>{error}</h1>
+        <p><a href="/">{t('session.backToSessions')}</a></p>
+      </div>
+    {:else if showLoading}
+      <div class="session-loading" role="status" aria-live="polite">
+        <span class="session-loading-spinner" aria-hidden="true"></span>
+        <span class="session-loading-text">{t('session.loading')}</span>
+      </div>
+    {/if}
   </div>
 {:else}
   <SessionShell
@@ -145,6 +147,7 @@
     {chatAvailable}
     {chatDisabledReason}
     {modelLabel}
+    {runningSessionIds}
     bind:dataEl
   />
 {/if}
