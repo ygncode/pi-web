@@ -41,6 +41,15 @@ export function setupWorkerStatusPolling({
       if (data.state === 'running') setStatus('running', 'running');
       if (data.state === 'idle') setStatus('idle', '');
       if (data.state === 'error') setStatus(data.error || 'worker error', 'error');
+      // Includes the first poll after page load, so a run started outside this
+      // tab (or one in progress across a reload) still gets its working preview.
+      if (lastWorkerState !== 'running' && data.state === 'running') {
+        try {
+          windowImpl.dispatchEvent(new CustomEventImpl('pi-worker-running'));
+        } catch {
+          // Some tests/environments may not support constructing events.
+        }
+      }
       if (lastWorkerState === 'running' && data.state === 'idle') {
         try {
           windowImpl.dispatchEvent(new CustomEventImpl('pi-worker-done'));

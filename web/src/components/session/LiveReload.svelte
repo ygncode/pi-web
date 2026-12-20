@@ -19,6 +19,7 @@
     finishChatPreviewState,
     renderChatPreviewState,
     renderPendingChatState,
+    renderWorkingChatState,
   } from '../../session/live/chat-preview.js';
   import { getSessionIdFromLocation, handleSessionReload } from '../../session/live/live-events.js';
   import { setupSessionLiveConnection } from '../../session/live/live-connection.js';
@@ -175,6 +176,16 @@
         console.error('Live update failed:', err);
       });
     }
+
+    on(windowImpl, 'pi-worker-running', () => {
+      renderWorkingChatState(CHAT_PREVIEW_STATE, {
+        documentImpl,
+        windowImpl,
+        shouldFollow,
+        forceFollowToBottom,
+        scrollAfterLayout,
+      });
+    });
 
     on(windowImpl, 'pi-worker-done', () => {
       // If the final filesystem reload is missed/delayed, don't leave the

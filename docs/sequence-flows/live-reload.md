@@ -196,6 +196,8 @@ es.onmessage = (e) => {
 es.addEventListener('chat-preview', (e) => renderChatPreview(JSON.parse(e.data)))
 ```
 
+**Working preview for runs this page did not start.** `chat-preview` events only exist for runs driven by a pi-web-owned worker, and the optimistic pending preview only exists for a message sent from this tab. A run driven by a terminal `pi` (reported through `session-status/`), or one already in progress when the page loads or reloads, would otherwise show `running` in the composer with no preview. `setupWorkerStatusPolling` (`web/src/components/session/chat/worker-status.js`) dispatches `pi-worker-running` whenever the polled state becomes `running`, including the first poll after load. `LiveReload` answers with `renderWorkingChatState`, which shows the working cat (no pending user message) unless a preview for the current run is already on screen. The usual `pi-worker-done` → finish → reload path clears it.
+
 ---
 
 **E2E coverage:** `e2e/tests/live-reload.spec.ts` appends to a session file on disk and asserts the change surfaces in the browser via SSE. See [docs/dev/e2e-testing.md](../dev/e2e-testing.md).

@@ -230,6 +230,39 @@ export function renderPendingChatState(
   return true;
 }
 
+// A run is in progress but this page has no preview for it: the run was started
+// outside this tab (a terminal pi, another browser) or the page was reloaded
+// mid-run. Shows the working cat without a pending user message. A live preview
+// for the current run is left alone; a finished one is replaced.
+export function renderWorkingChatState(
+  state,
+  {
+    documentImpl = document,
+    windowImpl = typeof window !== 'undefined' ? window : null,
+    shouldFollow = () => false,
+    forceFollowToBottom = () => {},
+    scrollAfterLayout = () => {},
+    setIntervalImpl = setInterval,
+  } = {},
+) {
+  if (state.chatPreviewEl && !state.chatPreviewEl.classList.contains('done')) return false;
+  const container =
+    documentImpl.getElementById('messages') ||
+    documentImpl.getElementById('content') ||
+    documentImpl.body;
+  clearChatPreviewState(state);
+
+  state.chatPreviewEl = createAssistantPreview(documentImpl, { waiting: true, windowImpl });
+  container.appendChild(state.chatPreviewEl);
+  startWorkingAnimation(state, { setIntervalImpl, windowImpl });
+
+  if (shouldFollow()) {
+    forceFollowToBottom(false);
+    scrollAfterLayout(false, state.chatPreviewEl);
+  }
+  return true;
+}
+
 export function renderChatPreviewState(
   payload,
   state,

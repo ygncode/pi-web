@@ -79,6 +79,36 @@ describe('setupWorkerStatusPolling', () => {
     expect(events).toEqual(['pi-worker-done']);
   });
 
+  it('dispatches pi-worker-running when a run is already in progress on load', async () => {
+    const events = [];
+    const windowImpl = new EventTarget();
+    for (const type of ['pi-worker-running', 'pi-worker-done']) {
+      windowImpl.addEventListener(type, (event) => events.push(event.type));
+    }
+    const getWorkerStatus = vi
+      .fn()
+      .mockResolvedValueOnce(response({ state: 'running' }))
+      .mockResolvedValueOnce(response({ state: 'running' }))
+      .mockResolvedValueOnce(response({ state: 'idle' }))
+      .mockResolvedValueOnce(response({ state: 'running' }));
+
+    const controller = setupWorkerStatusPolling({
+      windowImpl,
+      chatApi: { getWorkerStatus },
+      setIntervalImpl: () => {},
+      CustomEventImpl: Event,
+    });
+    await tick();
+    expect(events).toEqual(['pi-worker-running']);
+
+    await controller.refresh();
+    expect(events).toEqual(['pi-worker-running']);
+
+    await controller.refresh();
+    await controller.refresh();
+    expect(events).toEqual(['pi-worker-running', 'pi-worker-done', 'pi-worker-running']);
+  });
+
   it('refreshes immediately on session reload', async () => {
     const windowImpl = new EventTarget();
     const getWorkerStatus = vi.fn(() => Promise.resolve(response({ state: 'idle' })));
