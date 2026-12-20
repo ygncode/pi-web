@@ -91,6 +91,10 @@ or conflicting cases across every project:
 - `session-sidebar.spec.ts` runs its active-session and running-status coverage
   only on Desktop Chrome; those behaviors are viewport-agnostic, while mobile
   drawer behavior is already covered by `mobile-layout.spec.ts`.
+- `session-sidebar-persist.spec.ts` checks that the left sidebar survives a
+  session switch: same `#sidebar` node, no "Loading projects", expanded project
+  and scroll kept, highlight and outline follow the new session. It runs that
+  case on desktop layouts and the drawer-closing case on mobile layouts.
 
 Each intentional skip carries a reason string, visible with
 `npx playwright test --reporter=list`. Any failure remains unexpected.

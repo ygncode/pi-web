@@ -1,16 +1,21 @@
 <script>
   import { icon, Clock, Folder, ListTree, PanelLeftClose, X } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
-  import { getSessionModel } from '../../session/session-context.js';
   import { sessionRuntime } from '../../session/session-runtime.js';
   import { getSessionRuntime } from '../../session/session-runtime-context.js';
+  import { onMount } from 'svelte';
+  import { hideSidebar, setSidebarOpen, setupSidebarResize } from '../../session/ui/sidebar.js';
   import SessionSidebarProjects from './SessionSidebarProjects.svelte';
   import SessionSidebarSessions from './SessionSidebarSessions.svelte';
   import SessionTreeNodes from './SessionTreeNodes.svelte';
 
+  // Mounted once per /session visit by <SessionLayout>; `model` is the loaded
+  // session's SessionDataModel (null while the next session loads), so the
+  // OUTLINE tab always reflects the current session.
   let {
     cwd = '',
     sessionId = '',
+    model = null,
     runningSessionIds = null,
     runningSessionProjects = null,
     projectsRevision = 0,
@@ -27,7 +32,23 @@
     return 'sessions';
   }
 
-  const model = getSessionModel();
+  const FILTERS = [
+    { mode: 'default', label: 'session.filterDefault', title: 'session.filterDefaultTitle' },
+    { mode: 'no-tools', label: 'session.filterNoTools', title: 'session.filterNoToolsTitle' },
+    { mode: 'user-only', label: 'session.filterUser', title: 'session.filterUserTitle' },
+    { mode: 'labeled-only', label: 'session.filterLabeled', title: 'session.filterLabeledTitle' },
+    { mode: 'all', label: 'session.filterAll', title: 'session.filterAllTitle' },
+  ];
+  const activeFilter = $derived(model?.filterMode || 'default');
+
+  function setSearchQuery(value) {
+    if (model) model.searchQuery = value;
+  }
+
+  function setFilterMode(mode) {
+    if (model) model.filterMode = mode;
+  }
+
   const initialTab = readInitialTab();
   let activeTab = $state(initialTab);
   let projectsMounted = $state(initialTab === 'projects');
@@ -40,6 +61,10 @@
       globalThis.localStorage?.setItem(SIDEBAR_TAB_KEY, tab);
     } catch {}
   }
+
+  // Drag/double-click resizing and window-resize reflow, for as long as the
+  // sidebar is mounted (once per /session visit).
+  onMount(() => setupSidebarResize());
 
   // Route a tree-node click through the shared navigator so message content
   // scrolls after the reactive render. Navigate to the newest leaf under the
@@ -91,13 +116,17 @@
       {@html icon(ListTree, { size: 13 })}<span>{t('session.outlineTab')}</span>
     </button>
     <span class="sidebar-tabbar-spacer"></span>
-    <button id="hide-sidebar" class="hide-sidebar" title={t('session.hideSidebar')}
-      >{@html icon(PanelLeftClose, { size: 14 })}</button
+    <button
+      id="hide-sidebar"
+      class="hide-sidebar"
+      title={t('session.hideSidebar')}
+      onclick={() => hideSidebar()}>{@html icon(PanelLeftClose, { size: 14 })}</button
     ><button
       id="sidebar-close"
       class="sidebar-close"
       title={t('common.close')}
-      aria-label={t('session.closeSidebar')}>{@html icon(X, { size: 14 })}</button
+      aria-label={t('session.closeSidebar')}
+      onclick={() => setSidebarOpen(false)}>{@html icon(X, { size: 14 })}</button
     >
   </div>
 
@@ -147,24 +176,18 @@
           id="tree-search"
           placeholder={t('session.searchOutline')}
           aria-label={t('session.searchOutline')}
+          value={model?.searchQuery || ''}
+          oninput={(event) => setSearchQuery(event.currentTarget.value)}
         />
       </div>
       <div class="sidebar-filters">
-        <button
-          class="filter-btn active"
-          data-filter="default"
-          title={t('session.filterDefaultTitle')}>{t('session.filterDefault')}</button
-        ><button class="filter-btn" data-filter="no-tools" title={t('session.filterNoToolsTitle')}
-          >{t('session.filterNoTools')}</button
-        ><button class="filter-btn" data-filter="user-only" title={t('session.filterUserTitle')}
-          >{t('session.filterUser')}</button
-        ><button
-          class="filter-btn"
-          data-filter="labeled-only"
-          title={t('session.filterLabeledTitle')}>{t('session.filterLabeled')}</button
-        ><button class="filter-btn" data-filter="all" title={t('session.filterAllTitle')}
-          >{t('session.filterAll')}</button
-        >
+        {#each FILTERS as filter (filter.mode)}<button
+            class="filter-btn"
+            class:active={activeFilter === filter.mode}
+            data-filter={filter.mode}
+            title={t(filter.title)}
+            onclick={() => setFilterMode(filter.mode)}>{t(filter.label)}</button
+          >{/each}
       </div>
     </div>
     {#if model}<SessionTreeNodes {model} {onNavigate} />{:else}<div

@@ -8,7 +8,73 @@ import { sessionRuntime, resetSessionRuntime } from '../session-runtime.js';
 
 afterEach(() => resetSessionRuntime());
 
+const RUNNER_DOM =
+  '<body><button id="hamburger"></button><button id="tree-toggle"></button><div id="sidebar"></div><div id="sidebar-overlay"></div><div id="sidebar-resizer"></div><button id="hide-sidebar" class="hide-sidebar"></button><input id="tree-search"><button class="filter-btn" data-filter="all"></button></body>';
+
+function runUi(dom, overrides = {}) {
+  dom.window.matchMedia = () => ({ matches: false });
+  return setupSessionUi({
+    documentImpl: dom.window.document,
+    windowImpl: dom.window,
+    storage: { getItem: () => null, setItem: vi.fn() },
+    marked: {},
+    hljs: {},
+    escapeHtml: String,
+    markdownApi: { configureSessionMarkdown: vi.fn(), safeMarkedParse: vi.fn() },
+    searchFiltersApi,
+    sidebarApi,
+    toggleStateApi,
+    getLeafId: () => 'leaf',
+    setSearchQuery: vi.fn(),
+    setFilterMode: vi.fn(),
+    forceTreeRerender: vi.fn(),
+    navigateTo: vi.fn(),
+    ...overrides,
+  });
+}
+
 describe('session UI runner', () => {
+  it('dispose removes the listeners it attached (export default wiring)', () => {
+    const dom = new JSDOM(RUNNER_DOM);
+    const storage = { getItem: () => 'false', setItem: vi.fn() };
+    const setFilterMode = vi.fn();
+    const ui = runUi(dom, { storage, setFilterMode });
+    const doc = dom.window.document;
+    doc.getElementById('hide-sidebar').click();
+    expect(storage.setItem).toHaveBeenCalledTimes(1);
+
+    ui.dispose();
+    storage.setItem.mockClear();
+    doc.getElementById('hide-sidebar').click();
+    doc.getElementById('tree-toggle').click();
+    doc.querySelector('.filter-btn').click();
+    dom.window.dispatchEvent(new dom.window.Event('resize'));
+    expect(storage.setItem).not.toHaveBeenCalled();
+    expect(setFilterMode).not.toHaveBeenCalled();
+  });
+
+  it('leaves the sidebar chrome alone with sidebarControls: false', () => {
+    const dom = new JSDOM(RUNNER_DOM);
+    const storage = { getItem: () => 'false', setItem: vi.fn() };
+    const setSearchQuery = vi.fn();
+    const setFilterMode = vi.fn();
+    const ui = runUi(dom, { storage, setSearchQuery, setFilterMode, sidebarControls: false });
+    const doc = dom.window.document;
+
+    doc.getElementById('hide-sidebar').click();
+    doc.getElementById('tree-toggle').click();
+    doc.querySelector('.filter-btn').click();
+    doc.getElementById('tree-search').dispatchEvent(new dom.window.Event('input'));
+    doc.getElementById('sidebar-overlay').click();
+    expect(storage.setItem).not.toHaveBeenCalled();
+    expect(setSearchQuery).not.toHaveBeenCalled();
+    expect(setFilterMode).not.toHaveBeenCalled();
+    // The layout helpers are still offered to the host.
+    expect(typeof ui.isMobileLayout).toBe('function');
+    expect(typeof ui.closeSidebar).toBe('function');
+    ui.dispose();
+  });
+
   it('sets up markdown, sidebar, and toggles', () => {
     const dom = new JSDOM(
       '<body><button id="hamburger"></button><div id="sidebar"></div><div id="sidebar-overlay"></div><div id="sidebar-resizer"></div><button id="hide-sidebar" class="hide-sidebar"></button><input id="tree-search"><button class="filter-btn" data-filter="all"></button></body>',

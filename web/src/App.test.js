@@ -13,6 +13,57 @@ afterEach(() => {
   if (mounted) unmount(mounted);
 });
 
+function sessionPayload(id) {
+  return {
+    name: `Session ${id}`,
+    header: { type: 'session', id: `uuid-${id}`, cwd: '/tmp/project' },
+    entries: [
+      { type: 'session', id: `uuid-${id}`, cwd: '/tmp/project' },
+      {
+        type: 'message',
+        id: `${id}-user`,
+        parentId: null,
+        message: { role: 'user', content: [{ type: 'text', text: `hello ${id}` }] },
+      },
+    ],
+    total: 2,
+    from: 0,
+  };
+}
+
+// Serves /api/session for any id and stubs EventSource (jsdom has none) so the
+// live session view loads fully.
+function stubSessionApi() {
+  const origFetch = window.fetch;
+  window.fetch = vi.fn(async (url) => {
+    const match = String(url).match(/\/api\/session\?id=([^&]+)/);
+    const body = match ? sessionPayload(decodeURIComponent(match[1])) : {};
+    return new Response(JSON.stringify(body), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  });
+  vi.stubGlobal(
+    'EventSource',
+    class {
+      addEventListener() {}
+      close() {}
+    },
+  );
+  return () => {
+    window.fetch = origFetch;
+    vi.unstubAllGlobals();
+  };
+}
+
+async function openSession(id) {
+  window.history.pushState({}, '', `/session?id=${id}`);
+  flushSync();
+  await vi.waitFor(() =>
+    expect(document.getElementById('messages')?.textContent).toContain(`hello ${id}`),
+  );
+}
+
 describe('App', () => {
   it('does not mount when no #app target exists', () => {
     expect(mountApp()).toBeNull();
@@ -123,6 +174,99 @@ describe('App', () => {
       expect(fetchSpy.mock.calls.some(([url]) => String(url).includes('id=B'))).toBe(true);
     } finally {
       window.fetch = origFetch;
+    }
+  });
+
+  // The sidebar lives in the persistent session-route layout, so a ?id= change
+  // must keep the very same #sidebar node while the per-session content (here
+  // the #content-container column) is rebuilt for the new session.
+  it('keeps the sidebar mounted across session→session navigation', async () => {
+    const restore = stubSessionApi();
+    try {
+      document.body.innerHTML = '<div id="app"></div>';
+      window.history.pushState({}, '', '/session?id=A');
+      mounted = mountApp({ props: { path: '/session', search: '?id=A' } });
+      await vi.waitFor(() =>
+        expect(document.getElementById('messages')?.textContent).toContain('hello A'),
+      );
+      const sidebar = document.getElementById('sidebar');
+      const contentA = document.getElementById('content-container');
+      sidebar.dataset.testMarker = 'kept';
+
+      await openSession('B');
+
+      expect(document.getElementById('sidebar')).toBe(sidebar);
+      expect(sidebar.dataset.testMarker).toBe('kept');
+      expect(document.getElementById('content-container')).not.toBe(contentA);
+      expect(document.querySelectorAll('#sidebar')).toHaveLength(1);
+    } finally {
+      restore();
+    }
+  });
+
+  // Listeners on the long-lived sidebar must be attached once per route visit,
+  // not once per session, or they pile up with every switch.
+  it('wires the persistent sidebar exactly once across session switches', async () => {
+    const restore = stubSessionApi();
+    const collapsedKey = 'pi-share:v1:sidebar-collapsed';
+    localStorage.removeItem(collapsedKey);
+    try {
+      document.body.innerHTML = '<div id="app"></div>';
+      window.history.pushState({}, '', '/session?id=A');
+      mounted = mountApp({ props: { path: '/session', search: '?id=A' } });
+      await vi.waitFor(() =>
+        expect(document.getElementById('messages')?.textContent).toContain('hello A'),
+      );
+      const sidebar = document.getElementById('sidebar');
+      for (const id of ['B', 'C', 'A', 'B']) await openSession(id);
+      expect(document.getElementById('sidebar')).toBe(sidebar);
+
+      const setItem = vi.spyOn(Storage.prototype, 'setItem');
+      const getItem = vi.spyOn(Storage.prototype, 'getItem');
+      const collapsedWrites = () => setItem.mock.calls.filter(([key]) => key === collapsedKey);
+
+      document.getElementById('hide-sidebar').click();
+      expect(collapsedWrites()).toEqual([[collapsedKey, 'true']]);
+      expect(document.body.classList.contains('sidebar-collapsed')).toBe(true);
+
+      // #tree-toggle is per-session: one click flips the state exactly once.
+      setItem.mockClear();
+      const treeToggle = document.getElementById('tree-toggle');
+      expect(treeToggle.getAttribute('aria-pressed')).toBe('false');
+      treeToggle.click();
+      expect(collapsedWrites()).toEqual([[collapsedKey, 'false']]);
+      expect(treeToggle.getAttribute('aria-pressed')).toBe('true');
+
+      getItem.mockClear();
+      window.dispatchEvent(new Event('resize'));
+      expect(getItem.mock.calls.filter(([key]) => key === collapsedKey)).toHaveLength(1);
+    } finally {
+      vi.restoreAllMocks();
+      restore();
+      localStorage.removeItem(collapsedKey);
+    }
+  });
+
+  it('tears the session layout down when leaving /session', async () => {
+    const restore = stubSessionApi();
+    const collapsedKey = 'pi-share:v1:sidebar-collapsed';
+    try {
+      document.body.innerHTML = '<div id="app"></div>';
+      window.history.pushState({}, '', '/session?id=A');
+      mounted = mountApp({ props: { path: '/session', search: '?id=A' } });
+      await vi.waitFor(() => expect(document.getElementById('sidebar')).toBeTruthy());
+
+      window.history.pushState({}, '', '/settings');
+      flushSync();
+      expect(document.getElementById('sidebar')).toBeNull();
+      expect(document.documentElement.classList.contains('pi-session-page')).toBe(false);
+
+      const getItem = vi.spyOn(Storage.prototype, 'getItem');
+      window.dispatchEvent(new Event('resize'));
+      expect(getItem.mock.calls.filter(([key]) => key === collapsedKey)).toHaveLength(0);
+    } finally {
+      vi.restoreAllMocks();
+      restore();
     }
   });
 

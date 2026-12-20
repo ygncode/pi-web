@@ -1,0 +1,182 @@
+<script>
+  // Persistent shell for the /session route. It outlives session→session
+  // navigation (?id= changes) so the left sidebar — its tab, expanded projects,
+  // scroll position and fetched lists — is not torn down on every switch. Only
+  // the {#key sessionId} <SessionPage> below is rebuilt per session, which keeps
+  // each session's model, runtime and modals isolated from the next.
+  //
+  // Owned here, once per route visit: body classes + stored sidebar layout, the
+  // drawer overlay wiring, sessionRuntime.layout, the index-wide status
+  // SSE (running sessions), and the manage-projects sheet that refreshes the
+  // persistent PROJECTS tab.
+  import { onMount } from 'svelte';
+  import { SvelteMap, SvelteSet } from 'svelte/reactivity';
+  import SessionPage from './SessionPage.svelte';
+  import SessionTree from '../components/session/SessionTree.svelte';
+  import ProjectsModal from '../components/index/ProjectsModal.svelte';
+  import { defaultFetchProjects, defaultUpdateProject } from '../index/sessions.js';
+  import {
+    applySessionPageBodyClasses,
+    applyStoredSessionLayout,
+  } from '../session/page/session-page-layout.js';
+  import { sessionModals } from '../session/session-modals.svelte.js';
+  import { sessionRuntime } from '../session/session-runtime.js';
+  import { isMobileLayout, setSidebarOpen, setupSidebarOverlay } from '../session/ui/sidebar.js';
+  import { createStatusEvents } from '../shared/status-events.js';
+  import { t } from '../shared/i18n.js';
+
+  let { sessionId = '' } = $props();
+
+  // The sidebar's project context. Only known once a session payload loads, so
+  // the previous session's cwd is kept until the next one reports its own.
+  let cwd = $state('');
+  // The loaded session's model, for the OUTLINE tab. Cleared as soon as that
+  // session unmounts so the outline never shows a previous session's tree.
+  let outlineModel = $state(null);
+  // The sidebar's lists read cwd when they mount, so the sidebar first appears
+  // once the first session of this route visit has loaded, then stays mounted.
+  let sidebarReady = $state(false);
+
+  function onSessionReady({ cwd: sessionCwd, model }) {
+    if (sessionCwd) cwd = sessionCwd;
+    outlineModel = model;
+    sidebarReady = true;
+  }
+
+  function onSessionLeave(model) {
+    if (outlineModel === model) outlineModel = null;
+  }
+
+  const runningSessionIds = new SvelteSet();
+  const runningSessionProjects = new SvelteMap();
+
+  onMount(() => {
+    const disposeBodyClasses = applySessionPageBodyClasses({ documentImpl: document });
+    applyStoredSessionLayout({
+      documentImpl: document,
+      windowImpl: window,
+      storage: window.localStorage,
+    });
+    const closeSidebar = () => setSidebarOpen(false, { documentImpl: document });
+    const disposeOverlay = setupSidebarOverlay({ documentImpl: document, onClose: closeSidebar });
+    sessionRuntime.layout = {
+      isMobileLayout: () => isMobileLayout({ windowImpl: window }),
+      closeSidebar,
+    };
+
+    const statusEvents = createStatusEvents({
+      onSnapshot: ({ ids, statuses }) => {
+        runningSessionIds.clear();
+        runningSessionProjects.clear();
+        for (const id of ids) {
+          runningSessionIds.add(id);
+          const project = statuses?.[id]?.project;
+          if (project) runningSessionProjects.set(id, project);
+        }
+      },
+      onDelta: ({ id, running, project }) => {
+        if (running) {
+          runningSessionIds.add(id);
+          if (project) runningSessionProjects.set(id, project);
+        } else {
+          runningSessionIds.delete(id);
+          runningSessionProjects.delete(id);
+        }
+      },
+    });
+    statusEvents.connect();
+
+    return () => {
+      statusEvents.cleanup();
+      sessionRuntime.layout = null;
+      disposeOverlay();
+      setSidebarOpen(false, { documentImpl: document });
+      disposeBodyClasses();
+    };
+  });
+
+  // Manage-projects sheet, opened from the per-session header. Enabling or
+  // disabling a project changes what the PROJECTS tab lists, so every
+  // successful update bumps projectsRevision, which remounts that list.
+  let projects = $state([]);
+  let projectsFilterEnabled = $state(false);
+  let projectsBusy = $state(false);
+  let projectsError = $state('');
+  let projectsRevision = $state(0);
+
+  async function refreshProjectsList() {
+    projectsError = '';
+    projectsBusy = true;
+    try {
+      const response = await defaultFetchProjects();
+      projects = Array.isArray(response.projects) ? response.projects : [];
+      projectsFilterEnabled = !!response.filterEnabled;
+    } catch (error) {
+      projectsError = error.message || t('index.failedLoadProjects');
+    } finally {
+      projectsBusy = false;
+    }
+  }
+
+  async function updateProject(path, action) {
+    projectsBusy = true;
+    projectsError = '';
+    try {
+      await defaultUpdateProject(path, action);
+      projectsRevision += 1;
+      await refreshProjectsList();
+    } catch (error) {
+      projectsError = error.message || t('index.failedUpdateProject');
+    } finally {
+      projectsBusy = false;
+    }
+  }
+
+  $effect(() => {
+    if (!sessionModals.projects) return;
+    document.body.classList.add('modal-sheet-open');
+    refreshProjectsList();
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      e.stopPropagation();
+      sessionModals.projects = false;
+    };
+    window.addEventListener('keydown', onKey, { capture: true });
+    return () => {
+      document.body.classList.remove('modal-sheet-open');
+      window.removeEventListener('keydown', onKey, { capture: true });
+    };
+  });
+</script>
+
+<div id="sidebar-overlay"></div>
+<div id="app">
+  {#if sidebarReady}
+    <SessionTree
+      {cwd}
+      {sessionId}
+      model={outlineModel}
+      {runningSessionIds}
+      {runningSessionProjects}
+      {projectsRevision}
+    />
+  {/if}
+  {#key sessionId}
+    <SessionPage {runningSessionIds} {onSessionReady} {onSessionLeave} />
+  {/key}
+</div>
+
+<ProjectsModal
+  open={sessionModals.projects}
+  {projects}
+  filterEnabled={projectsFilterEnabled}
+  error={projectsError}
+  busy={projectsBusy}
+  onClose={() => (sessionModals.projects = false)}
+  onToggleProject={(path, enabled) => updateProject(path, enabled ? 'enable' : 'disable')}
+  onToggleAll={(enabled) => updateProject('', enabled ? 'enable-all' : 'disable-all')}
+  onToggleFilter={(enabled) => updateProject('', enabled ? 'enable-filter' : 'disable-filter')}
+  onRegister={(path) => updateProject(path, 'register')}
+  onRemove={(path) => updateProject(path, 'remove')}
+/>
