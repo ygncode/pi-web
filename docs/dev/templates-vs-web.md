@@ -80,9 +80,10 @@ Do not import live-only modules (SSE, chat, worker status, service-worker live g
 
 ## Current Migration State
 
-The SPA owns all live browser routes. The **session viewer is fully Svelte-orchestrated**: `SessionPage.svelte` creates the reactive `SessionDataModel` (`session/data/session-data.svelte.js`), provides it via context, and renders the session UI as Svelte components (`SessionTree`, `SessionContent`, `SessionInfoHeader`, `RightSidebar` + `ArtifactPanel`/`AnnotationLayer`, `ChatComposer`, `LiveReload`, `CommandMenu`, the modals, `BtwPopup`, `CatGatekeeper`, …). There is **no `session.js` orchestrator anymore** — its glue was distributed into:
+The SPA owns all live browser routes. The **session viewer is fully Svelte-orchestrated**: the persistent `SessionLayout.svelte` route shell owns the left sidebar for the whole `/session` visit and keys a per-session `SessionPage.svelte` on `?id=`. `SessionPage` creates the reactive `SessionDataModel` (`session/data/session-data.svelte.js`), provides it via context, and renders the session UI as Svelte components (`SessionTree`, `SessionContent`, `SessionInfoHeader`, `RightSidebar` + `ArtifactPanel`/`AnnotationLayer`, `ChatComposer`, `LiveReload`, `CommandMenu`, the modals, `BtwPopup`, `CatGatekeeper`, …). There is **no `session.js` orchestrator anymore** — its glue was distributed into:
 
-- `SessionPage.svelte`'s `onMount` (`startSessionPageRuntime()`): per-page bootstrap, `setupSessionUi`, content-runtime wiring, header handlers, initial `navigateTo`, annotation-layer init
+- `SessionLayout.svelte`: once-per-visit body classes, stored sidebar layout, drawer overlay, `sessionRuntime.layout`, status SSE and the manage-projects sheet
+- `SessionPage.svelte`'s `onMount` (`startSessionPageRuntime()`): per-session bootstrap, `setupSessionUi` (sidebar chrome excluded), content-runtime wiring, header handlers, initial `navigateTo`, annotation-layer init
 - `session/session-globals.js`: page-global glue (keyboard shortcuts, done-notifier, visual-viewport/scroll) — returns a disposer
 - `session/session-content-runtime.js`: the `afterRender` hook (toggle state + lazy highlight), the delegated copy/fork/label handler, and the download-JSONL action
 - `session/lazy-highlight.js`: deferred `highlight.js` pass
