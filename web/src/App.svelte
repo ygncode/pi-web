@@ -1,7 +1,7 @@
 <script>
   import { onMount, untrack } from 'svelte';
   import SessionsPage from './routes/SessionsPage.svelte';
-  import SessionPage from './routes/SessionPage.svelte';
+  import SessionLayout from './routes/SessionLayout.svelte';
   import SettingsPage from './routes/SettingsPage.svelte';
   import SchedulesPage from './routes/SchedulesPage.svelte';
   import NotFoundPage from './routes/NotFoundPage.svelte';
@@ -18,17 +18,18 @@
   let path = $state(untrack(() => initialPath));
   let search = $state(untrack(() => initialSearch));
 
-  // The session route is keyed on this so a session→session navigation (same
-  // pathname, different ?id=) tears down and remounts <SessionPage>, which reads
-  // ?id= only at mount. Within-session navigation never changes the URL, so this
-  // stays stable while reading a session.
+  // A session→session navigation (same pathname, different ?id=) keeps the
+  // persistent <SessionLayout> (and its sidebar) mounted; the layout keys its
+  // per-session <SessionPage> on this, which reads ?id= only at mount.
+  // Within-session navigation never changes the id, so this stays stable while
+  // reading a session.
   const sessionId = $derived(new URLSearchParams(search).get('id') || '');
 
   // Make in-app history navigation swap views without a full reload. popstate
   // covers back/forward; pushState/replaceState don't emit a native event, so
   // we wrap them to dispatch one. syncPath re-reads pathname + search: the
-  // pathname drives which page renders, and search drives the session-route
-  // {#key} so /session?id=A → ?id=B remounts <SessionPage>. A pushState that
+  // pathname drives which page renders, and search drives the session id so
+  // /session?id=A → ?id=B remounts <SessionPage> inside the persistent layout. A pushState that
   // changes neither (e.g. FullScreenSheet's mobile back-button trap, which
   // pushes the same URL) is a no-op.
   onMount(() => {
@@ -67,9 +68,7 @@
 {#if path === '/'}
   <SessionsPage />
 {:else if path === '/session'}
-  {#key sessionId}
-    <SessionPage />
-  {/key}
+  <SessionLayout {sessionId} />
 {:else if path === '/settings'}
   <SettingsPage />
 {:else if path === '/schedules'}

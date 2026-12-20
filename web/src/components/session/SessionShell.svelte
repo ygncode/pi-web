@@ -16,22 +16,16 @@
   import LabelModal from './LabelModal.svelte';
   import DiffModal from './DiffModal.svelte';
   import LoadEarlier from './LoadEarlier.svelte';
-  import SessionTree from './SessionTree.svelte';
   import ShareDialog from './ShareDialog.svelte';
-  import ProjectsModal from '../index/ProjectsModal.svelte';
-  import { defaultFetchProjects, defaultUpdateProject } from '../../index/sessions.js';
-  import { t } from '../../shared/i18n.js';
   import {
     sessionModals,
     hasDiffUrlParam,
     syncDiffUrlParam,
   } from '../../session/session-modals.svelte.js';
   import { getSessionRuntime } from '../../session/session-runtime-context.js';
-  import { onMount } from 'svelte';
-  import { SvelteMap, SvelteSet } from 'svelte/reactivity';
   import { createAnnotationApi } from '../../session/annotations/annotation-api.js';
-  import { createStatusEvents } from '../../shared/status-events.js';
   import { sessionRuntime } from '../../session/session-runtime.js';
+  import { onMount } from 'svelte';
 
   let {
     sessionModel,
@@ -44,66 +38,12 @@
     chatAvailable = true,
     chatDisabledReason = '',
     modelLabel = '',
+    // Owned by the persistent <SessionLayout> (one status SSE per route visit).
+    runningSessionIds = null,
     dataEl = $bindable(null),
   } = $props();
 
-  // Manage-projects sheet, opened from the header. Enabling/disabling a project
-  // changes what the sidebar's PROJECTS tab lists, so every successful update
-  // bumps projectsRevision, which remounts <SessionSidebarProjects>.
-  let projects = $state([]);
-  let projectsFilterEnabled = $state(false);
-  let projectsBusy = $state(false);
-  let projectsError = $state('');
-  let projectsRevision = $state(0);
-
-  async function refreshProjectsList() {
-    projectsError = '';
-    projectsBusy = true;
-    try {
-      const response = await defaultFetchProjects();
-      projects = Array.isArray(response.projects) ? response.projects : [];
-      projectsFilterEnabled = !!response.filterEnabled;
-    } catch (error) {
-      projectsError = error.message || t('index.failedLoadProjects');
-    } finally {
-      projectsBusy = false;
-    }
-  }
-
-  async function updateProject(path, action) {
-    projectsBusy = true;
-    projectsError = '';
-    try {
-      await defaultUpdateProject(path, action);
-      projectsRevision += 1;
-      await refreshProjectsList();
-    } catch (error) {
-      projectsError = error.message || t('index.failedUpdateProject');
-    } finally {
-      projectsBusy = false;
-    }
-  }
-
-  $effect(() => {
-    if (!sessionModals.projects) return;
-    document.body.classList.add('modal-sheet-open');
-    refreshProjectsList();
-    const onKey = (e) => {
-      if (e.key !== 'Escape') return;
-      e.preventDefault();
-      e.stopPropagation();
-      sessionModals.projects = false;
-    };
-    window.addEventListener('keydown', onKey, { capture: true });
-    return () => {
-      document.body.classList.remove('modal-sheet-open');
-      window.removeEventListener('keydown', onKey, { capture: true });
-    };
-  });
-
   const runtime = getSessionRuntime();
-  const runningSessionIds = new SvelteSet();
-  const runningSessionProjects = new SvelteMap();
 
   // Annotation config, supplied as props to <AnnotationLayer> (via <RightSidebar>)
   // instead of the former imperative init() up-call. The DOM anchors are resolved
@@ -137,31 +77,6 @@
       if (sessionRuntime.layout?.isMobileLayout?.()) sessionRuntime.rightSidebar?.collapse();
     },
     resolveArtifact: (artifactId) => sessionRuntime.artifacts?.getArtifact(artifactId) || null,
-  });
-
-  onMount(() => {
-    const statusEvents = createStatusEvents({
-      onSnapshot: ({ ids, statuses }) => {
-        runningSessionIds.clear();
-        runningSessionProjects.clear();
-        for (const id of ids) {
-          runningSessionIds.add(id);
-          const project = statuses?.[id]?.project;
-          if (project) runningSessionProjects.set(id, project);
-        }
-      },
-      onDelta: ({ id, running, project }) => {
-        if (running) {
-          runningSessionIds.add(id);
-          if (project) runningSessionProjects.set(id, project);
-        } else {
-          runningSessionIds.delete(id);
-          runningSessionProjects.delete(id);
-        }
-      },
-    });
-    statusEvents.connect();
-    return () => statusEvents.cleanup();
   });
 
   onMount(() => {
@@ -209,22 +124,21 @@
      "message sent" listener is attached before the user can send. -->
 <LiveReload />
 
-<div id="sidebar-overlay"></div>
-<div id="app">
-  <SessionTree {cwd} {sessionId} {runningSessionIds} {runningSessionProjects} {projectsRevision} />
-  <div id="content-container" class="content-container">
-    <main id="content">
-      <div id="header-container"><SessionInfoHeader model={sessionModel} /></div>
-      <LoadEarlier model={sessionModel} {sessionId} navigateTo={runtime.navigateTo} />
-      <div id="messages">
-        <SessionContent model={sessionModel} afterRender={contentRuntime.afterRender} live />
-      </div>
-    </main>
-    <ChatComposer {sessionId} {chatAvailable} {chatDisabledReason} {cwd} {modelLabel} />
-  </div>
-  <RightSidebar {scratchpad} projectPath={cwd} {annotationConfig} />
-  <ImageModal />
+<!-- Rendered inside <SessionLayout>'s #app, after the persistent sidebar: the
+     content column and right sidebar are flex children; everything else here is
+     fixed-position chrome or a modal. -->
+<div id="content-container" class="content-container">
+  <main id="content">
+    <div id="header-container"><SessionInfoHeader model={sessionModel} /></div>
+    <LoadEarlier model={sessionModel} {sessionId} navigateTo={runtime.navigateTo} />
+    <div id="messages">
+      <SessionContent model={sessionModel} afterRender={contentRuntime.afterRender} live />
+    </div>
+  </main>
+  <ChatComposer {sessionId} {chatAvailable} {chatDisabledReason} {cwd} {modelLabel} />
 </div>
+<RightSidebar {scratchpad} projectPath={cwd} {annotationConfig} />
+<ImageModal />
 
 <ShortcutsModal bind:open={sessionModals.shortcuts} />
 <ModelUsageModal bind:open={sessionModals.modelUsage} />
@@ -245,20 +159,6 @@
   onSave={sessionModals.label.onSave}
 />
 <DiffModal bind:open={sessionModals.diff.open} sessionId={sessionModals.diff.sessionId} />
-
-<ProjectsModal
-  open={sessionModals.projects}
-  {projects}
-  filterEnabled={projectsFilterEnabled}
-  error={projectsError}
-  busy={projectsBusy}
-  onClose={() => (sessionModals.projects = false)}
-  onToggleProject={(path, enabled) => updateProject(path, enabled ? 'enable' : 'disable')}
-  onToggleAll={(enabled) => updateProject('', enabled ? 'enable-all' : 'disable-all')}
-  onToggleFilter={(enabled) => updateProject('', enabled ? 'enable-filter' : 'disable-filter')}
-  onRegister={(path) => updateProject(path, 'register')}
-  onRemove={(path) => updateProject(path, 'remove')}
-/>
 
 <ShareDialog {sessionId} />
 <CatGatekeeper />

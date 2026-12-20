@@ -432,6 +432,12 @@
       color: var(--muted);
       letter-spacing: 0.01em;
     }
+    /* While the next session loads, the indicator fills only the content
+       column; the persistent sidebar stays beside it. */
+    .content-container > .session-loading {
+      flex: 1;
+      min-height: 0;
+    }
     .session-loading--error h1 {
       font-size: 18px;
       font-weight: 600;
