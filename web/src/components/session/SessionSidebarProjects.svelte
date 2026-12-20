@@ -1,5 +1,5 @@
 <script>
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { SvelteSet } from 'svelte/reactivity';
   import { icon, ChevronRight, Folder, FolderOpen } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
@@ -32,6 +32,15 @@
   let projectsLoadingMore = $state(false);
   let projectsLoadMoreError = $state('');
   let destroyed = false;
+  // Pages are requested with the project that was current at first load so the
+  // server's "current project first" ordering stays stable across pages even
+  // after cwd changes; projects added out of band don't shift the offset.
+  const pagedProjectsAnchor = untrack(() => cwd);
+  let pagedProjectsOffset = 0;
+  let syncedCwd = untrack(() => cwd);
+  const mountedSessionId = untrack(() => currentSessionId);
+  let syncedSessionId = mountedSessionId;
+  let currentProjectSyncGeneration = 0;
 
   const projectPageSize = 20;
   const sessionPageSize = 5;
@@ -98,6 +107,81 @@
     }
   }
 
+  async function refreshProjectSessionsQuietly(project, generation) {
+    try {
+      const response = await fetchSessions({
+        project: project.path,
+        limit: Math.max(sessionPageSize, project.sessions.length),
+        offset: 0,
+      });
+      if (destroyed || generation !== currentProjectSyncGeneration) return;
+      const freshSessions = (response.sessions || []).map(normalizeSession);
+      const freshSessionIds = new Set(freshSessions.map((session) => session.id));
+      project.sessions = [
+        ...freshSessions,
+        ...project.sessions.filter((session) => !freshSessionIds.has(session.id)),
+      ];
+      project.sessionsTotal = response.total ?? project.sessions.length;
+      project.sessionCount = Math.max(project.sessionCount || 0, project.sessionsTotal);
+    } catch {
+      // Keep the rows already shown; the next switch or scroll retries.
+    }
+  }
+
+  async function fetchCurrentProject(projectPath, generation) {
+    try {
+      const response = await fetchProjects({
+        limit: 1,
+        offset: 0,
+        currentProject: projectPath,
+        currentSessionLimit: sessionPageSize,
+        filtered: true,
+      });
+      if (destroyed || generation !== currentProjectSyncGeneration) return;
+      const fetchedProject = (response.projects || []).find((p) => p.path === projectPath);
+      if (!fetchedProject) return;
+      const knownProject = projects.find((project) => project.path === projectPath);
+      if (knownProject) return syncCurrentProject();
+      const bundledSessions = Array.isArray(response.currentSessions)
+        ? response.currentSessions.map(normalizeSession)
+        : null;
+      projects.push({
+        ...fetchedProject,
+        expanded: true,
+        sessions: bundledSessions || [],
+        sessionsTotal: bundledSessions
+          ? (response.currentSessionsTotal ?? bundledSessions.length)
+          : fetchedProject.sessionCount || 0,
+        sessionsLoaded: !!bundledSessions,
+        sessionsLoading: false,
+        sessionsError: '',
+      });
+      const insertedProject = projects.at(-1);
+      if (!insertedProject.sessionsLoaded) loadMoreProjectSessions(insertedProject);
+    } catch {
+      // The project still shows up through normal pagination.
+    }
+  }
+
+  function syncCurrentProject() {
+    const generation = ++currentProjectSyncGeneration;
+    if (!cwd) return;
+    const project = projects.find((candidate) => candidate.path === cwd);
+    if (!project) {
+      fetchCurrentProject(cwd, generation);
+      return;
+    }
+    project.expanded = true;
+    if (!project.sessionsLoaded) {
+      loadMoreProjectSessions(project);
+      return;
+    }
+    const sessionIsListed = project.sessions.some((session) => session.id === currentSessionId);
+    if (currentSessionId && !sessionIsListed && !project.sessionsLoading) {
+      refreshProjectSessionsQuietly(project, generation);
+    }
+  }
+
   function toggleProject(project) {
     project.expanded = !project.expanded;
     if (project.expanded && !project.sessionsLoaded) loadMoreProjectSessions(project);
@@ -110,7 +194,7 @@
   }
 
   async function loadMoreProjects(retryTransient = true) {
-    if (projectsLoadingMore || (projectsLoaded && projects.length >= totalProjects)) {
+    if (projectsLoadingMore || (projectsLoaded && pagedProjectsOffset >= totalProjects)) {
       return;
     }
 
@@ -119,18 +203,21 @@
     try {
       const response = await fetchProjects({
         limit: projectPageSize,
-        offset: projects.length,
-        currentProject: cwd,
+        offset: pagedProjectsOffset,
+        currentProject: pagedProjectsAnchor,
         currentSessionLimit: sessionPageSize,
         filtered: true,
       });
       if (destroyed) return;
+      const pageProjects = Array.isArray(response.projects) ? response.projects : [];
+      pagedProjectsOffset += pageProjects.length;
       const knownProjectPaths = new Set(projects.map((project) => project.path));
-      const nextProjects = (Array.isArray(response.projects) ? response.projects : [])
+      const nextProjects = pageProjects
         .filter((project) => !knownProjectPaths.has(project.path))
         .map((project) => {
           const expanded = project.path === cwd;
-          const hasBundledSessions = expanded && Array.isArray(response.currentSessions);
+          const hasBundledSessions =
+            project.path === pagedProjectsAnchor && Array.isArray(response.currentSessions);
           const bundledSessions = hasBundledSessions
             ? response.currentSessions.map(normalizeSession)
             : [];
@@ -147,7 +234,7 @@
           };
         });
       projects.push(...nextProjects);
-      totalProjects = response.total ?? projects.length;
+      totalProjects = response.total ?? pagedProjectsOffset;
       projectsLoaded = true;
       const currentProject = nextProjects.find((project) => project.expanded);
       if (currentProject && !currentProject.sessionsLoaded) {
@@ -181,6 +268,16 @@
   }
 
   $effect(() => {
+    const nextCwd = cwd;
+    const nextSessionId = currentSessionId;
+    if (nextCwd === syncedCwd && nextSessionId === syncedSessionId) return;
+    syncedCwd = nextCwd;
+    syncedSessionId = nextSessionId;
+    // While the first page is in flight, onMount syncs once it lands.
+    if (!loading) untrack(() => syncCurrentProject());
+  });
+
+  $effect(() => {
     if (!runningSessionIds?.size) {
       spinnerChar = '';
       spinnerStyle = '';
@@ -201,7 +298,11 @@
   onMount(() => {
     destroyed = false;
     loadMoreProjects().finally(() => {
-      if (!destroyed) loading = false;
+      if (destroyed) return;
+      loading = false;
+      if (cwd !== pagedProjectsAnchor || currentSessionId !== mountedSessionId) {
+        syncCurrentProject();
+      }
     });
 
     return () => {
