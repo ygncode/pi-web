@@ -69,6 +69,22 @@ export function setSidebarOpen(open, { documentImpl = document } = {}) {
   if (hamburger) hamburger.style.display = open ? 'none' : '';
 }
 
+// Tapping the dimmed backdrop behind the mobile drawer closes it.
+export function setupSidebarOverlay({ documentImpl = document, onClose } = {}) {
+  const overlay = documentImpl.getElementById('sidebar-overlay');
+  if (!overlay) return () => {};
+  const onTouchStart = (e) => {
+    e.preventDefault();
+    onClose();
+  };
+  overlay.addEventListener('click', onClose);
+  overlay.addEventListener('touchstart', onTouchStart, { passive: false });
+  return () => {
+    overlay.removeEventListener('click', onClose);
+    overlay.removeEventListener('touchstart', onTouchStart, { passive: false });
+  };
+}
+
 export function loadSidebarCollapsed({ storage = globalThis.localStorage } = {}) {
   try {
     const raw = storage?.getItem(SIDEBAR_COLLAPSED_STORAGE_KEY);
@@ -101,62 +117,90 @@ export function setSidebarCollapsed(
   }
 }
 
+// Reflect the desktop collapsed state on the header's #tree-toggle. Looked up
+// lazily because the toggle lives in the per-session header, which is rebuilt
+// on every session switch while the sidebar itself stays mounted.
+export function syncTreeToggle({ documentImpl = document } = {}) {
+  const treeToggle = documentImpl.getElementById('tree-toggle');
+  if (!treeToggle) return;
+  const isCollapsed = !!documentImpl.body?.classList.contains('sidebar-collapsed');
+  treeToggle.setAttribute('aria-pressed', isCollapsed ? 'false' : 'true');
+}
+
+// Hamburger: open the mobile drawer, or expand the collapsed desktop sidebar.
+export function showSidebar({
+  documentImpl = document,
+  windowImpl = window,
+  storage = globalThis.localStorage,
+} = {}) {
+  if (isMobileLayout({ windowImpl })) {
+    setSidebarOpen(true, { documentImpl });
+    return;
+  }
+  setSidebarCollapsed(false, { documentImpl, windowImpl });
+  saveSidebarCollapsed(false, { storage });
+  syncTreeToggle({ documentImpl });
+}
+
+// #hide-sidebar: close the mobile drawer, or collapse the desktop sidebar.
+export function hideSidebar({
+  documentImpl = document,
+  windowImpl = window,
+  storage = globalThis.localStorage,
+} = {}) {
+  if (isMobileLayout({ windowImpl })) {
+    setSidebarOpen(false, { documentImpl });
+    return;
+  }
+  setSidebarCollapsed(true, { documentImpl, windowImpl });
+  saveSidebarCollapsed(true, { storage });
+  syncTreeToggle({ documentImpl });
+}
+
+// #tree-toggle: open the mobile drawer, or flip the desktop collapsed state.
+export function toggleSidebar({
+  documentImpl = document,
+  windowImpl = window,
+  storage = globalThis.localStorage,
+} = {}) {
+  if (isMobileLayout({ windowImpl })) {
+    setSidebarOpen(true, { documentImpl });
+    return;
+  }
+  const next = !documentImpl.body?.classList.contains('sidebar-collapsed');
+  setSidebarCollapsed(next, { documentImpl, windowImpl });
+  saveSidebarCollapsed(next, { storage });
+  syncTreeToggle({ documentImpl });
+}
+
 export function setupSidebarCollapse({
   documentImpl = document,
   windowImpl = window,
   storage = globalThis.localStorage,
 } = {}) {
+  const env = { documentImpl, windowImpl, storage };
   const collapsed = loadSidebarCollapsed({ storage });
   if (!isMobileLayout({ windowImpl })) {
     setSidebarCollapsed(collapsed, { documentImpl, windowImpl });
   }
 
-  const hamburger = documentImpl.getElementById('hamburger');
-  const hideBtn = documentImpl.getElementById('hide-sidebar');
-  const closeBtn = documentImpl.getElementById('sidebar-close');
-  const treeToggle = documentImpl.getElementById('tree-toggle');
+  const onHamburger = () => showSidebar(env);
+  const onHide = () => hideSidebar(env);
+  const onClose = () => setSidebarOpen(false, { documentImpl });
+  const onTreeToggle = () => toggleSidebar(env);
+  const listeners = [
+    [documentImpl.getElementById('hamburger'), onHamburger],
+    [documentImpl.getElementById('hide-sidebar'), onHide],
+    [documentImpl.getElementById('sidebar-close'), onClose],
+    [documentImpl.getElementById('tree-toggle'), onTreeToggle],
+  ].filter(([element]) => element);
+  for (const [element, handler] of listeners) element.addEventListener('click', handler);
 
-  const syncTreeToggle = () => {
-    if (!treeToggle) return;
-    const isCollapsed = !!documentImpl.body?.classList.contains('sidebar-collapsed');
-    treeToggle.setAttribute('aria-pressed', isCollapsed ? 'false' : 'true');
+  syncTreeToggle({ documentImpl });
+
+  return () => {
+    for (const [element, handler] of listeners) element.removeEventListener('click', handler);
   };
-
-  hamburger?.addEventListener('click', () => {
-    if (isMobileLayout({ windowImpl })) {
-      setSidebarOpen(true, { documentImpl });
-      return;
-    }
-    setSidebarCollapsed(false, { documentImpl, windowImpl });
-    saveSidebarCollapsed(false, { storage });
-    syncTreeToggle();
-  });
-
-  const closeSidebar = () => {
-    if (isMobileLayout({ windowImpl })) {
-      setSidebarOpen(false, { documentImpl });
-      return;
-    }
-    setSidebarCollapsed(true, { documentImpl, windowImpl });
-    saveSidebarCollapsed(true, { storage });
-    syncTreeToggle();
-  };
-
-  hideBtn?.addEventListener('click', closeSidebar);
-  closeBtn?.addEventListener('click', () => setSidebarOpen(false, { documentImpl }));
-
-  treeToggle?.addEventListener('click', () => {
-    if (isMobileLayout({ windowImpl })) {
-      setSidebarOpen(true, { documentImpl });
-      return;
-    }
-    const next = !documentImpl.body?.classList.contains('sidebar-collapsed');
-    setSidebarCollapsed(next, { documentImpl, windowImpl });
-    saveSidebarCollapsed(next, { storage });
-    syncTreeToggle();
-  });
-
-  syncTreeToggle();
 }
 
 export function setupSidebarResize({
@@ -169,7 +213,7 @@ export function setupSidebarResize({
   const env = { documentImpl, windowImpl, storage };
   const savedWidth = loadSidebarWidth({ storage });
   if (savedWidth !== null) applySidebarWidth(savedWidth, env);
-  if (!sidebar || !sidebarResizer) return;
+  if (!sidebar || !sidebarResizer) return () => {};
 
   let cleanupDrag = null;
 
@@ -180,7 +224,7 @@ export function setupSidebarResize({
     }
   };
 
-  sidebarResizer.addEventListener('pointerdown', (e) => {
+  const onPointerDown = (e) => {
     if (isMobileLayout({ windowImpl })) return;
     if (e.button !== 0) return;
 
@@ -209,27 +253,34 @@ export function setupSidebarResize({
     windowImpl.addEventListener('pointermove', onPointerMove);
     windowImpl.addEventListener('pointerup', onPointerUp);
     windowImpl.addEventListener('pointercancel', onPointerCancel);
-  });
+  };
 
-  sidebarResizer.addEventListener('dblclick', () => {
+  const onDblClick = () => {
     if (isMobileLayout({ windowImpl })) return;
     applySidebarWidth(400, env);
     saveSidebarWidth(400, env);
-  });
+  };
 
-  windowImpl.addEventListener('resize', () => {
-    if (isMobileLayout({ windowImpl })) return;
-    applySidebarWidth(sidebar.getBoundingClientRect().width, env);
-  });
-
-  windowImpl.addEventListener('resize', () => {
+  const onWindowResize = () => {
     if (isMobileLayout({ windowImpl })) {
       documentImpl.body?.classList.remove('sidebar-collapsed');
       const hamburger = documentImpl.getElementById('hamburger');
       if (hamburger) hamburger.style.display = '';
     } else {
+      applySidebarWidth(sidebar.getBoundingClientRect().width, env);
       const collapsed = loadSidebarCollapsed({ storage });
       setSidebarCollapsed(collapsed, { documentImpl, windowImpl });
     }
-  });
+  };
+
+  sidebarResizer.addEventListener('pointerdown', onPointerDown);
+  sidebarResizer.addEventListener('dblclick', onDblClick);
+  windowImpl.addEventListener('resize', onWindowResize);
+
+  return () => {
+    stopDrag();
+    sidebarResizer.removeEventListener('pointerdown', onPointerDown);
+    sidebarResizer.removeEventListener('dblclick', onDblClick);
+    windowImpl.removeEventListener('resize', onWindowResize);
+  };
 }
