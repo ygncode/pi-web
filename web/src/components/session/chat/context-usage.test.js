@@ -40,6 +40,33 @@ describe('context usage helpers', () => {
     expect(getModelContextLimit('DEEPSEEK-V4-PRO', 'DEEPSEEK', windows)).toBe(1234567);
   });
 
+  it('resolves a model by display name as well as id (#128)', () => {
+    const windows = buildContextWindows([
+      { provider: 'openai', id: 'gpt-6-luna', name: 'GPT-6 Luna', contextWindow: 272000 },
+    ]);
+    // Model selector label vs worker-status label for the same model.
+    expect(getModelContextLimit('GPT-6 Luna', 'openai', windows)).toBe(272000);
+    expect(getModelContextLimit('gpt-6-luna', 'openai', windows)).toBe(272000);
+    expect(getModelContextLimit('GPT-6 Luna', '', windows)).toBe(272000);
+  });
+
+  it('keeps the same limit when the toolbar label switches between name and id', () => {
+    renderDom();
+    const entries = [
+      { type: 'message', message: { role: 'assistant', usage: { totalTokens: 145900 } } },
+    ];
+    const contextWindows = buildContextWindows([
+      { provider: 'openai', id: 'gpt-6-luna', name: 'GPT-6 Luna', contextWindow: 272000 },
+    ]);
+    const limits = ['GPT-6 Luna @ openai', 'gpt-6-luna @ openai'].map(
+      (knownModelLabel) =>
+        updateContextUsage({ documentImpl: document, entries, knownModelLabel, contextWindows })
+          .limit,
+    );
+    expect(limits).toEqual([272000, 272000]);
+    expect(document.querySelector('.pi-context-text').textContent).toBe('54%');
+  });
+
   it('uses fallback model limits', () => {
     expect(getModelContextLimit('gemini-1.5-flash')).toBe(1000000);
     expect(getModelContextLimit('claude-sonnet-4')).toBe(200000);
