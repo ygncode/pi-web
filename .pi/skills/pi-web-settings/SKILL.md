@@ -17,6 +17,6 @@ pi-web-ctl settings set auto-title off
 
 If `pi-web-ctl` is not on `PATH`, run `python3 ~/.pi/agent/bin/pi-web-ctl`.
 
-Aliases (CLI also accepts the raw storage key): theme, language, font-ui, font-content, font-code, auto-title, auto-title-mode, auto-title-model, notify-on-done, artifacts, thinking, tools, tool-outputs, cat, bedtime, wakeup, layout, spinner.
+Aliases (CLI also accepts the raw storage key): theme, language, font-ui, font-content, font-code, auto-title, auto-title-mode, auto-title-model, notify-on-done, artifacts, thinking, tools, tool-outputs, cat, bedtime, wakeup, layout, spinner, home-view (`list` or `session`: what opening pi-web shows).
 
 Booleans accept on/off. Theme and fonts apply live; language reloads open pi-web tabs (same as the Settings picker) so chrome re-renders. Report the new value. Do not rewrite custom-languages JSON unless the user is adding a language.

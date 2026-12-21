@@ -40,6 +40,11 @@ func (s *Server) handleAppShell(w http.ResponseWriter, r *http.Request, bootstra
 // POST /api/settings; everything else is ignored. Genuinely per-window or
 // live-timer state (sidebar widths, focus countdown, tree toggles) is NOT
 // listed here — it stays in localStorage only.
+// settingHomeView is what opening pi-web ("/") shows: "list" or "session" (the
+// most recently active session). Empty until the user picks one, which makes
+// the sessions page show the first-run chooser.
+const settingHomeView = "pi-web:v1:home-view"
+
 var settingDefaults = map[string]string{
 	"pi-web-theme":                  "dark",
 	"pi-web:v1:locale":              "en",
@@ -53,6 +58,7 @@ var settingDefaults = map[string]string{
 	"pi-share:v1:notify-on-done":    "false",
 	"pi-share:v1:done-sound":        "cat.mp3",
 	"pi-sessions:view-layout":       "timeline",
+	settingHomeView:                 "",
 	"pi-web:v1:show-btw-in-index":   "false",
 	"pi-web:v1:cat:enabled":         "true",
 	"pi-web:v1:cat:focus-min":       "25",

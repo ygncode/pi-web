@@ -76,6 +76,7 @@ SETTING_ALIASES = {
     "notify-on-done": "pi-share:v1:notify-on-done",
     "done-sound": "pi-share:v1:done-sound",
     "layout": "pi-sessions:view-layout",
+    "home-view": "pi-web:v1:home-view",
     "show-btw": "pi-web:v1:show-btw-in-index",
     "cat": "pi-web:v1:cat:enabled",
     "cat-focus": "pi-web:v1:cat:focus-min",

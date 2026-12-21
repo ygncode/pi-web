@@ -66,6 +66,7 @@ test.describe("locale boot", () => {
     await postSettings({
       "pi-web:v1:cat:enabled": "false",
       "pi-web:v1:auto-title:enabled": "false",
+      "pi-web:v1:home-view": "list",
     });
   });
 

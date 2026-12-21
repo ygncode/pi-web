@@ -26,6 +26,7 @@ export const SERVER_SETTING_KEYS = [
   'pi-share:v1:notify-on-done',
   'pi-share:v1:done-sound',
   'pi-sessions:view-layout',
+  'pi-web:v1:home-view',
   'pi-web:v1:cat:enabled',
   'pi-web:v1:cat:focus-min',
   'pi-web:v1:cat:break-min',

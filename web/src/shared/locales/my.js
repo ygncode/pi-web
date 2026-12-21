@@ -38,6 +38,13 @@ export default {
   'index.newSession': 'ဆက်ရှင်အသစ်',
   'index.manageProjects': 'ပရောဂျက်များ စီမံ',
   'index.startNewSession': 'ဆက်ရှင်အသစ် စတင်',
+  'index.homeViewTitle': 'pi-web ကို ဘယ်လိုဖွင့်စေချင်ပါသလဲ။',
+  'index.homeViewIntro':
+    'pi-web ဖွင့်သောအခါ မြင်ရမည့်အရာကို ရွေးချယ်ပါ။ နောက်ပိုင်း ဆက်တင်များတွင် ပြောင်းလဲနိုင်ပါသည်။',
+  'index.homeViewListHint':
+    'ရက်စွဲ သို့မဟုတ် ပရောဂျက်အလိုက် စုစည်းထားသော သင့်ဆက်ရှင်အားလုံးကို ကြည့်ရှုပါ။',
+  'index.homeViewSessionHint': 'သင့်၏ နောက်ဆုံးဆက်ရှင်သို့ တိုက်ရိုက်ပြန်သွားပါ။',
+  'index.homeViewSaveFailed': 'သင့်ရွေးချယ်မှုကို သိမ်း၍မရပါ။ ထပ်ကြိုးစားပါ။',
   'index.sessionPathPlaceholder': '/path/to/project သို့မဟုတ် ~/project',
   'index.manageProjectsTitle': 'ပရောဂျက်များ စီမံ',
   'index.filterProjects': 'ပရောဂျက်များ စစ်ထုတ်',
@@ -366,6 +373,11 @@ export default {
   'settings.sessionsList': 'ဆက်ရှင်စာရင်း',
   'settings.spinnerStyle': 'လည်ပတ်ရုပ်ပုံ စတိုင်',
   'settings.spinnerStyleHint': 'အလုပ်လုပ်နေသော ဆက်ရှင်များဘေးတွင် ပြသသော ရုပ်ပုံလှုပ်ရှားမှု။',
+  'settings.homeView': 'pi-web ဖွင့်သောအခါ ပြသရန်',
+  'settings.homeViewHint':
+    'pi-web ဖွင့်သောအခါ မြင်ရမည့်အရာဖြစ်သည်။ ဆက်ရှင်များ လင့်ခ်သည် အမြဲတမ်း စာရင်းကို ပြပါသည်။',
+  'settings.homeViewList': 'ဆက်ရှင်များ စာရင်း',
+  'settings.homeViewSession': 'နောက်ဆုံးဆက်ရှင်',
   'settings.defaultLayout': 'မူရင်း အပြင်အဆင်',
   'settings.defaultLayoutHint': 'ဖွင့်စဉ် ဆက်ရှင်စာရင်းကို မည်သို့ အုပ်စုဖွဲ့သည်။',
   'settings.showBtw': 'စာရင်းတွင် btw ချတ်များ ပြ',
