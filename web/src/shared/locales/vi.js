@@ -42,7 +42,8 @@ export default {
   'index.homeViewIntro':
     'Chọn những gì bạn thấy khi mở pi-web. Bạn có thể thay đổi điều này sau trong Cài đặt.',
   'index.homeViewListHint': 'Duyệt tất cả phiên của bạn, nhóm theo ngày hoặc dự án.',
-  'index.homeViewSessionHint': 'Quay lại ngay phiên gần đây nhất của bạn.',
+  'index.homeViewSessionHint':
+    'Quay lại thẳng phiên gần đây nhất của bạn và bỏ qua danh sách này. Duyệt các phiên khác từ thanh bên của phiên đó.',
   'index.homeViewSaveFailed': 'Không thể lưu lựa chọn của bạn. Hãy thử lại.',
   'index.sessionPathPlaceholder': '/đường/dẫn/dự-án hoặc ~/dự-án',
   'index.manageProjectsTitle': 'Quản lý dự án',
@@ -369,7 +370,7 @@ export default {
   'settings.spinnerStyleHint': 'Hoạt ảnh hiển thị bên cạnh các phiên đang chạy.',
   'settings.homeView': 'Mở pi-web ở',
   'settings.homeViewHint':
-    'Những gì bạn thấy khi mở pi-web. Liên kết Phiên luôn hiển thị danh sách.',
+    'Những gì bạn thấy khi mở pi-web. Với Phiên gần đây nhất, danh sách phiên sẽ được bỏ qua; duyệt các phiên khác từ thanh bên của phiên.',
   'settings.homeViewList': 'Danh sách phiên',
   'settings.homeViewSession': 'Phiên gần nhất',
   'settings.defaultLayout': 'Bố cục mặc định',

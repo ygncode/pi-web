@@ -41,7 +41,7 @@ export default {
   'index.homeViewTitle': 'pi-web 应该如何打开？',
   'index.homeViewIntro': '选择打开 pi-web 时看到的内容。你可以稍后在设置中更改。',
   'index.homeViewListHint': '浏览你的所有会话，按日期或项目分组。',
-  'index.homeViewSessionHint': '直接回到你最近的会话。',
+  'index.homeViewSessionHint': '直接返回你最近的会话，跳过此列表。可从会话侧边栏浏览其他会话。',
   'index.homeViewSaveFailed': '无法保存你的选择。请重试。',
   'index.sessionPathPlaceholder': '/项目/路径 或 ~/项目',
   'index.manageProjectsTitle': '管理项目',
@@ -363,7 +363,8 @@ export default {
   'settings.spinnerStyle': '加载动画样式',
   'settings.spinnerStyleHint': '在运行中的会话旁显示的动画。',
   'settings.homeView': '打开 pi-web 时显示',
-  'settings.homeViewHint': '打开 pi-web 时看到的内容。“会话”链接始终显示列表。',
+  'settings.homeViewHint':
+    '打开 pi-web 时看到的内容。选择“最新会话”时会跳过会话列表；可从会话侧边栏浏览其他会话。',
   'settings.homeViewList': '会话列表',
   'settings.homeViewSession': '最近的会话',
   'settings.defaultLayout': '默认布局',

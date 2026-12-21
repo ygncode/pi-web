@@ -76,14 +76,37 @@ test.describe.serial("home view", () => {
     await page.goto(`${server.baseURL}/`);
     await expect(page).toHaveURL(latest);
     await expect(page.locator("#messages")).toBeVisible();
+  });
 
-    // The header's Sessions link still shows the list, and a reload stays there.
+  test("with the latest session chosen, Sessions links and Back never show the list", async ({
+    page,
+  }) => {
+    await postSettings({ [HOME_VIEW]: "session" });
+    const { sessions } = await (await fetch(`${server.baseURL}/api/sessions`)).json();
+    expect(sessions.length).toBeGreaterThan(1);
+    // /api/sessions summaries serialize the id as "ID".
+    const idOf = (session: { ID?: string; id?: string }) => session.ID ?? session.id ?? "";
+    const latest = `${server.baseURL}/session?id=${encodeURIComponent(idOf(sessions[0]))}`;
+    const other = `${server.baseURL}/session?id=${encodeURIComponent(idOf(sessions[1]))}`;
+    const list = page.locator("[data-sessions-content]");
+
+    // "← Sessions" on the latest session stays on it.
+    await page.goto(latest);
+    await expect(page.locator("#messages")).toBeVisible();
     await page.locator(".session-header-back").click();
-    await expect(page.locator("[data-sessions-content]")).toBeVisible();
-    await expect(page).toHaveURL(`${server.baseURL}/?view=list`);
-    await page.reload();
-    await expect(page).toHaveURL(`${server.baseURL}/?view=list`);
-    await expect(page.locator("[data-sessions-content]")).toBeVisible();
+    await expect(page).toHaveURL(latest);
+    await expect(list).toHaveCount(0);
+
+    // "← Sessions" on another session opens the latest one, and Back returns
+    // to where you were instead of the list.
+    await page.goto(other);
+    await expect(page.locator("#messages")).toBeVisible();
+    await page.locator(".session-header-back").click();
+    await expect(page).toHaveURL(latest);
+    await expect(list).toHaveCount(0);
+    await page.goBack();
+    await expect(page).toHaveURL(other);
+    await expect(list).toHaveCount(0);
   });
 
   test("Settings changes what opening pi-web shows", async ({ page }) => {

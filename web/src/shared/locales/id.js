@@ -42,7 +42,8 @@ export default {
   'index.homeViewIntro':
     'Pilih apa yang Anda lihat saat membuka pi-web. Anda dapat mengubahnya nanti di Pengaturan.',
   'index.homeViewListHint': 'Jelajahi semua sesi Anda, dikelompokkan menurut tanggal atau proyek.',
-  'index.homeViewSessionHint': 'Langsung kembali ke sesi terbaru Anda.',
+  'index.homeViewSessionHint':
+    'Langsung kembali ke sesi terbaru Anda, dan lewati daftar ini. Jelajahi sesi lain dari bilah sampingnya.',
   'index.homeViewSaveFailed': 'Tidak dapat menyimpan pilihan Anda. Coba lagi.',
   'index.sessionPathPlaceholder': '/path/ke/proyek atau ~/proyek',
   'index.manageProjectsTitle': 'Kelola proyek',
@@ -371,7 +372,7 @@ export default {
   'settings.spinnerStyleHint': 'Animasi yang ditampilkan di samping sesi yang berjalan.',
   'settings.homeView': 'Buka pi-web ke',
   'settings.homeViewHint':
-    'Apa yang Anda lihat saat membuka pi-web. Tautan Sesi selalu menampilkan daftar.',
+    'Apa yang Anda lihat saat membuka pi-web. Dengan Sesi terbaru, daftar sesi dilewati; jelajahi sesi lain dari bilah samping sesi.',
   'settings.homeViewList': 'Daftar sesi',
   'settings.homeViewSession': 'Sesi terbaru',
   'settings.defaultLayout': 'Tata letak bawaan',

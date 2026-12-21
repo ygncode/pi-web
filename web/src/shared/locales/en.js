@@ -43,7 +43,8 @@ export default {
   'index.homeViewIntro':
     'Choose what you see when you open pi-web. You can change this later in Settings.',
   'index.homeViewListHint': 'Browse all your sessions, grouped by date or project.',
-  'index.homeViewSessionHint': 'Go straight back to your most recent session.',
+  'index.homeViewSessionHint':
+    'Go straight back to your most recent session, and skip this list. Browse other sessions from its sidebar.',
   'index.homeViewSaveFailed': "Couldn't save your choice. Try again.",
   'index.sessionPathPlaceholder': '/path/to/project or ~/project',
   'index.manageProjectsTitle': 'Manage projects',
@@ -371,7 +372,7 @@ export default {
   'settings.spinnerStyleHint': 'Animation shown next to running sessions.',
   'settings.homeView': 'Open pi-web to',
   'settings.homeViewHint':
-    'What you see when you open pi-web. The Sessions link always shows the list.',
+    'What you see when you open pi-web. With Latest session, the sessions list is skipped; browse other sessions from the session sidebar.',
   'settings.homeViewList': 'Sessions list',
   'settings.homeViewSession': 'Latest session',
   'settings.defaultLayout': 'Default layout',

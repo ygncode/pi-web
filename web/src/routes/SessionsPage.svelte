@@ -3,6 +3,7 @@
   import CommandPalette from '../components/shared/CommandPalette.svelte';
   import HomeMenu from '../components/index/HomeMenu.svelte';
   import HomeViewChooser from '../components/index/HomeViewChooser.svelte';
+  import { latestSessionUrl } from '../index/home-view.js';
   import IndexHeader from '../components/index/IndexHeader.svelte';
   import NewSessionModal from '../components/index/NewSessionModal.svelte';
   import ProjectsModal from '../components/index/ProjectsModal.svelte';
@@ -229,12 +230,11 @@
     }
   }
 
-  // With "Latest session" chosen, a plain "/" load redirects to that session, so
-  // pin this list's URL to /?view=list to keep a reload on the list.
-  function keepListOnReload(homeView) {
-    if (homeView !== 'session') return;
-    if (new URLSearchParams(window.location.search).get('view') === 'list') return;
-    window.history.replaceState(window.history.state, '', '/?view=list');
+  // The list is not shown once "Latest session" is chosen: replace this history
+  // entry so Back never returns to it. Stays on the list with no session yet.
+  async function openLatestSession() {
+    const target = await latestSessionUrl().catch(() => '');
+    if (target && window.location.pathname === '/') window.history.replaceState({}, '', target);
   }
 
   async function chooseHomeView(view) {
@@ -249,11 +249,7 @@
     }
     homeViewSaving = false;
     homeViewChoiceNeeded = false;
-    if (view === 'session' && sessions[0]) {
-      navigate('/session?id=' + encodeURIComponent(sessions[0].id));
-      return;
-    }
-    keepListOnReload(view);
+    if (view === 'session') await openLatestSession();
   }
 
   $effect(() => {
@@ -281,7 +277,8 @@
         if (reloadIfLanguageChanged(settings, { windowImpl: window })) return;
         const homeView = settings[homeViewStorageKey] || '';
         homeViewChoiceNeeded = homeView === '';
-        keepListOnReload(homeView);
+        // A stale local cache let the list render; the server says otherwise.
+        if (homeView === 'session') openLatestSession();
         const serverLayout = settings[layoutStorageKey] === 'projects' ? 'projects' : 'timeline';
         if (serverLayout !== layout) setLayout(serverLayout);
       })

@@ -41,7 +41,8 @@ export default {
   'index.homeViewTitle': 'pi-web ຄວນເປີດແນວໃດ?',
   'index.homeViewIntro': 'ເລືອກສິ່ງທີ່ທ່ານເຫັນເມື່ອເປີດ pi-web. ທ່ານສາມາດປ່ຽນພາຍຫຼັງໃນ ການຕັ້ງຄ່າ.',
   'index.homeViewListHint': 'ເບິ່ງເຊດຊັນທັງໝົດຂອງທ່ານ, ຈັດກຸ່ມຕາມວັນທີ ຫຼື ໂປຣເຈັກ.',
-  'index.homeViewSessionHint': 'ກັບໄປຫາເຊດຊັນລ່າສຸດຂອງທ່ານໂດຍກົງ.',
+  'index.homeViewSessionHint':
+    'ກັບໄປທີ່ເຊດຊັນຫຼ້າສຸດຂອງທ່ານໂດຍກົງ, ແລະ ຂ້າມລາຍການນີ້. ເບິ່ງເຊດຊັນອື່ນໆຈາກແຖບດ້ານຂ້າງຂອງມັນ.',
   'index.homeViewSaveFailed': 'ບໍ່ສາມາດບັນທຶກການເລືອກຂອງທ່ານໄດ້. ລອງໃໝ່ອີກຄັ້ງ.',
   'index.sessionPathPlaceholder': '/path/ໄປ/ໂປຣເຈັກ ຫຼື ~/ໂປຣເຈັກ',
   'index.manageProjectsTitle': 'ຈັດການໂປຣເຈັກ',
@@ -367,7 +368,8 @@ export default {
   'settings.spinnerStyle': 'ຮູບແບບໂຕໝູນ',
   'settings.spinnerStyleHint': 'ພາບເຄື່ອນໄຫວທີ່ສະແດງຂ້າງເຊດຊັນທີ່ກຳລັງເຮັດວຽກ.',
   'settings.homeView': 'ເປີດ pi-web ໄປທີ່',
-  'settings.homeViewHint': 'ສິ່ງທີ່ທ່ານເຫັນເມື່ອເປີດ pi-web. ລິ້ງ ເຊດຊັນ ຈະສະແດງລາຍການສະເໝີ.',
+  'settings.homeViewHint':
+    'ສິ່ງທີ່ທ່ານເຫັນເມື່ອເປີດ pi-web. ດ້ວຍ ເຊດຊັນຫຼ້າສຸດ, ລາຍການເຊດຊັນຈະຖືກຂ້າມ; ເບິ່ງເຊດຊັນອື່ນໆຈາກແຖບດ້ານຂ້າງຂອງເຊດຊັນ.',
   'settings.homeViewList': 'ລາຍການເຊດຊັນ',
   'settings.homeViewSession': 'ເຊດຊັນລ່າສຸດ',
   'settings.defaultLayout': 'ໂຄງຮ່າງເລີ່ມຕົ້ນ',

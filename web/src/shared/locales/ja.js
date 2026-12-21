@@ -42,7 +42,8 @@ export default {
   'index.homeViewIntro':
     'pi-web を開いたときに表示する内容を選択します。後で設定から変更できます。',
   'index.homeViewListHint': 'すべてのセッションを日付またはプロジェクトごとに閲覧します。',
-  'index.homeViewSessionHint': '直前のセッションにすぐ戻ります。',
+  'index.homeViewSessionHint':
+    '直前のセッションにすぐ戻り、この一覧をスキップします。他のセッションはそのセッションのサイドバーから閲覧できます。',
   'index.homeViewSaveFailed': '選択内容を保存できませんでした。もう一度お試しください。',
   'index.sessionPathPlaceholder': '/path/to/project または ~/project',
   'index.manageProjectsTitle': 'プロジェクトを管理',
@@ -371,7 +372,7 @@ export default {
   'settings.spinnerStyleHint': '実行中のセッションの横に表示されるアニメーション。',
   'settings.homeView': 'pi-web を開くときの表示',
   'settings.homeViewHint':
-    'pi-web を開いたときに表示される内容です。「セッション」リンクでは常に一覧が表示されます。',
+    'pi-web を開いたときに表示される内容です。「最新のセッション」では、セッション一覧はスキップされ、他のセッションはセッションのサイドバーから閲覧できます。',
   'settings.homeViewList': 'セッション一覧',
   'settings.homeViewSession': '最新のセッション',
   'settings.defaultLayout': 'デフォルトのレイアウト',

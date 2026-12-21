@@ -66,14 +66,14 @@ func TestIndexRedirectsToLatestSessionWhenHomeViewIsSession(t *testing.T) {
 	}
 }
 
-func TestIndexShowsListWhenAskedEvenWithHomeViewSession(t *testing.T) {
+func TestIndexNeverShowsListWhenHomeViewIsSession(t *testing.T) {
 	s, root := newHomeViewServer(t, "session")
 	writeSessionFile(t, root, "--tmp--a--", "only.jsonl")
 
 	rec := getIndex(t, s, "/?view=list")
 
-	if rec.Code != http.StatusOK || rec.Body.String() != "spa shell" {
-		t.Fatalf("GET /?view=list = (%d, %q), want the SPA shell", rec.Code, rec.Body.String())
+	if rec.Code != http.StatusFound || rec.Header().Get("Location") != "/session?id=only.jsonl" {
+		t.Fatalf("GET /?view=list = (%d, %q), want a redirect to the latest session", rec.Code, rec.Header().Get("Location"))
 	}
 }
 

@@ -42,7 +42,8 @@ export default {
   'index.homeViewIntro':
     'ជ្រើសរើសអ្វីដែលអ្នកឃើញនៅពេលអ្នកបើក pi-web។ អ្នកអាចប្ដូរវានៅពេលក្រោយក្នុងការកំណត់។',
   'index.homeViewListHint': 'រកមើលវគ្គទាំងអស់របស់អ្នក ដោយដាក់ជាក្រុមតាមកាលបរិច្ឆេទ ឬគម្រោង។',
-  'index.homeViewSessionHint': 'ត្រឡប់ទៅកាន់វគ្គចុងក្រោយបំផុតរបស់អ្នកភ្លាម។',
+  'index.homeViewSessionHint':
+    'ត្រឡប់ទៅវគ្គចុងក្រោយរបស់អ្នកភ្លាមៗ ហើយរំលងបញ្ជីនេះ។ រកមើលវគ្គផ្សេងទៀតពីរបារចំហៀងរបស់វា។',
   'index.homeViewSaveFailed': 'មិនអាចរក្សាទុកជម្រើសរបស់អ្នកបានទេ។ សូមព្យាយាមម្ដងទៀត។',
   'index.sessionPathPlaceholder': '/path/ទៅ/គម្រោង ឬ ~/គម្រោង',
   'index.manageProjectsTitle': 'គ្រប់គ្រងគម្រោង',
@@ -368,7 +369,8 @@ export default {
   'settings.spinnerStyle': 'រចនាប័ទ្មបង្វិល',
   'settings.spinnerStyleHint': 'ចលនាបង្ហាញនៅជាប់វគ្គដែលកំពុងដំណើរការ។',
   'settings.homeView': 'បើក pi-web ទៅកាន់',
-  'settings.homeViewHint': 'អ្វីដែលអ្នកឃើញនៅពេលអ្នកបើក pi-web។ តំណវគ្គតែងតែបង្ហាញបញ្ជី។',
+  'settings.homeViewHint':
+    'អ្វីដែលអ្នកឃើញនៅពេលអ្នកបើក pi-web។ ជាមួយវគ្គចុងក្រោយ បញ្ជីវគ្គត្រូវបានរំលង។ រកមើលវគ្គផ្សេងទៀតពីរបារចំហៀងរបស់វគ្គ។',
   'settings.homeViewList': 'បញ្ជីវគ្គ',
   'settings.homeViewSession': 'វគ្គចុងក្រោយ',
   'settings.defaultLayout': 'ប្លង់លំនាំដើម',

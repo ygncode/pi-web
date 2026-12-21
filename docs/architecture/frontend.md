@@ -32,7 +32,7 @@ Because the boot tag overwrites localStorage, the language picker and custom-lan
 
 Browser routes served by the SPA shell:
 
-- `/` → `web/src/routes/SessionsPage.svelte`. What opening pi-web shows is the server-backed `pi-web:v1:home-view` setting: `list`, or `session`, where `handleIndex` redirects a plain `/` load to the most recently active session the index would list. `/?view=list` always shows the list; `SessionsPage` pins its URL to that when `session` is chosen, so in-app Sessions links and reloads stay on the list. While the setting is unset (first run), `SessionsPage` shows `HomeViewChooser` after settings hydrate; the same choice is in Settings → Sessions list.
+- `/` → `web/src/routes/SessionsPage.svelte`. What `/` shows is the server-backed `pi-web:v1:home-view` setting: `list`, or `session`. With `session` the list is never shown: `handleIndex` redirects full page loads to the most recently active session the index would list, and `App.svelte` swaps in-app navigation to `/` (Back button, Sessions links) for that session via `web/src/index/home-view.js`, replacing the history entry (or stepping back when `← Sessions` was clicked on that session). The list still shows when there is no session yet. While the setting is unset (first run), `SessionsPage` shows `HomeViewChooser` after settings hydrate; the same choice is in Settings → Sessions list.
 - `/session?id=…` → `web/src/routes/SessionPage.svelte`
 - `/schedules` → `web/src/routes/SchedulesPage.svelte`
 - `/settings` → `web/src/routes/SettingsPage.svelte`

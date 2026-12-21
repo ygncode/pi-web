@@ -42,7 +42,8 @@ export default {
   'index.homeViewIntro':
     'Lege fest, was du beim Öffnen von pi-web siehst. Du kannst dies später in den Einstellungen ändern.',
   'index.homeViewListHint': 'Durchsuche alle deine Sitzungen, gruppiert nach Datum oder Projekt.',
-  'index.homeViewSessionHint': 'Gehe direkt zu deiner letzten Sitzung zurück.',
+  'index.homeViewSessionHint':
+    'Geh direkt zurück zu deiner zuletzt verwendeten Sitzung und überspringe diese Liste. Durchsuche andere Sitzungen über ihre Seitenleiste.',
   'index.homeViewSaveFailed': 'Deine Auswahl konnte nicht gespeichert werden. Versuche es erneut.',
   'index.sessionPathPlaceholder': '/pfad/zum/projekt oder ~/projekt',
   'index.manageProjectsTitle': 'Projekte verwalten',
@@ -372,7 +373,7 @@ export default {
   'settings.spinnerStyleHint': 'Animation neben laufenden Sitzungen.',
   'settings.homeView': 'pi-web öffnen mit',
   'settings.homeViewHint':
-    'Was du beim Öffnen von pi-web siehst. Der Sitzungen-Link zeigt immer die Liste.',
+    'Was du beim Öffnen von pi-web siehst. Bei „Letzte Sitzung“ wird die Sitzungsliste übersprungen; durchsuche andere Sitzungen über die Seitenleiste der Sitzung.',
   'settings.homeViewList': 'Sitzungsliste',
   'settings.homeViewSession': 'Letzte Sitzung',
   'settings.defaultLayout': 'Standardlayout',

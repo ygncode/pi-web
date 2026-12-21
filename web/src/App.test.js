@@ -290,4 +290,110 @@ describe('App', () => {
       window.fetch = origFetch;
     }
   });
+
+  describe('with "Latest session" chosen as the home view', () => {
+    // /api/sessions lists `latest` first; /api/session serves any id.
+    function stubHomeApi({ sessions = ['latest.jsonl', 'other.jsonl'] } = {}) {
+      const origFetch = window.fetch;
+      window.fetch = vi.fn(async (url) => {
+        const u = String(url);
+        let body = {};
+        if (u.startsWith('/api/sessions')) {
+          body = { sessions: sessions.map((id) => ({ id, name: id })), total: sessions.length };
+        } else {
+          const match = u.match(/\/api\/session\?id=([^&]+)/);
+          if (match) body = sessionPayload(decodeURIComponent(match[1]));
+        }
+        return new Response(JSON.stringify(body), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      });
+      vi.stubGlobal(
+        'EventSource',
+        class {
+          addEventListener() {}
+          close() {}
+        },
+      );
+      return () => {
+        window.fetch = origFetch;
+        vi.unstubAllGlobals();
+      };
+    }
+
+    function mountAt(url) {
+      window.history.replaceState({}, '', url);
+      document.body.innerHTML = '<div id="app"></div>';
+      const { pathname, search } = window.location;
+      mounted = mountApp({ props: { path: pathname, search } });
+      // Run onMount, which hooks pushState/replaceState for in-app navigation.
+      flushSync();
+    }
+
+    const here = () => window.location.pathname + window.location.search;
+    const listShown = () => !!document.querySelector('[data-sessions-content]');
+
+    beforeEach(() => localStorage.setItem('pi-web:v1:home-view', 'session'));
+    afterEach(() => localStorage.clear());
+
+    it('goes to the latest session instead of the list, and Back skips the list', async () => {
+      const restore = stubHomeApi();
+      try {
+        mountAt('/session?id=other.jsonl');
+        window.history.pushState({}, '', '/');
+        flushSync();
+        expect(listShown()).toBe(false);
+
+        await vi.waitFor(() => expect(here()).toBe('/session?id=latest.jsonl'));
+        expect(listShown()).toBe(false);
+
+        window.history.back();
+        await vi.waitFor(() => expect(here()).toBe('/session?id=other.jsonl'));
+        expect(listShown()).toBe(false);
+      } finally {
+        restore();
+      }
+    });
+
+    it('steps back instead of stacking the latest session when already on it', async () => {
+      const restore = stubHomeApi();
+      const back = vi.spyOn(window.history, 'back');
+      try {
+        mountAt('/session?id=latest.jsonl');
+        window.history.pushState({}, '', '/');
+        flushSync();
+
+        await vi.waitFor(() => expect(back).toHaveBeenCalled());
+        await vi.waitFor(() => expect(here()).toBe('/session?id=latest.jsonl'));
+        expect(listShown()).toBe(false);
+      } finally {
+        back.mockRestore();
+        restore();
+      }
+    });
+
+    it('shows the list when there is no session to open yet', async () => {
+      const restore = stubHomeApi({ sessions: [] });
+      try {
+        mountAt('/settings');
+        window.history.pushState({}, '', '/');
+        await vi.waitFor(() => expect(listShown()).toBe(true));
+        expect(here()).toBe('/');
+      } finally {
+        restore();
+      }
+    });
+
+    it('trusts the server on a full page load of "/"', () => {
+      const restore = stubHomeApi();
+      try {
+        // The server only serves "/" when it chose not to redirect.
+        mountAt('/');
+        expect(listShown()).toBe(true);
+      } finally {
+        restore();
+      }
+    });
+  });
 });

@@ -121,12 +121,12 @@ describe('SessionsPage home view', () => {
     expect(chooserOpen()).toBe(false);
   });
 
-  it('pins the list URL so a reload stays on the list when sessions open first', async () => {
+  it('opens the latest session when the server says pi-web opens to it', async () => {
     stubApi({ homeView: 'session' });
     render(SessionsPage);
 
     await vi.waitFor(() =>
-      expect(window.location.pathname + window.location.search).toBe('/?view=list'),
+      expect(window.location.pathname + window.location.search).toBe('/session?id=newest.jsonl'),
     );
     expect(chooserOpen()).toBe(false);
   });
