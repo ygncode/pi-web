@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import type { Locator } from "@playwright/test";
 import { test, expect, collapseScratchpad } from "../lib/test";
 import {
   buildSession,
@@ -12,6 +13,16 @@ import {
 // tab (optimistic pending message) or while pi-web streamed a live preview. A run
 // driven by a terminal pi, or one in progress across a page reload, showed
 // "running" in the composer but no cat in the conversation.
+// The spinner style (runcat or braille) is a server-synced setting that
+// settings.spec.ts toggles on the shared server, so assert the working preview
+// animates rather than which glyph set it uses.
+async function expectAnimatedSpinner(preview: Locator) {
+  const spinner = preview.locator(".preview-spinner");
+  await expect(spinner).not.toHaveText("");
+  const firstFrame = await spinner.textContent();
+  await expect.poll(() => spinner.textContent(), { timeout: 5000 }).not.toBe(firstFrame);
+}
+
 test.describe("working cat", () => {
   test.beforeEach(({}, testInfo) => {
     test.skip(
@@ -50,9 +61,7 @@ test.describe("working cat", () => {
       const preview = page.locator("#chat-preview-stream");
       await expect(preview).toBeVisible({ timeout: 10000 });
       await expect(preview).toHaveClass(/chat-preview-waiting/);
-      const spinner = preview.locator(".preview-spinner");
-      await expect(spinner).toHaveCSS("font-family", /runcat/);
-      await expect(spinner).not.toHaveText("");
+      await expectAnimatedSpinner(preview);
       await expect(page.locator("#chat-pending-user")).toHaveCount(0);
     } finally {
       clearInterval(heartbeat);
@@ -126,7 +135,7 @@ test.describe("working cat", () => {
 
     const preview = page.locator("#chat-preview-stream");
     await expect(preview).toBeVisible({ timeout: 10000 });
-    await expect(preview.locator(".preview-spinner")).toHaveCSS("font-family", /runcat/);
+    await expectAnimatedSpinner(preview);
     await expect(page.locator("#chat-preview-stream")).toHaveCount(1);
   });
 });
