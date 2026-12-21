@@ -168,4 +168,41 @@ describe('chat submit', () => {
     expect(refresh).toHaveBeenCalled();
     expect(cancelButton.disabled).toBe(false);
   });
+
+  it('explains instead of cancelling a run that pi-web does not own', async () => {
+    const { dom, form, textarea, sendButton, cancelButton } = setupDom();
+    const cancelChat = vi.fn(() =>
+      Promise.resolve(
+        new Response('{"error":"running outside pi-web","external":true}', { status: 409 }),
+      ),
+    );
+    const setStatus = vi.fn();
+    const notify = vi.fn();
+    const refresh = vi.fn();
+
+    const submission = setupChatSubmission({
+      windowImpl: dom.window,
+      form,
+      textarea,
+      sendButton,
+      cancelButton,
+      attachments: createAttachments(),
+      chatApi: { sendChat: vi.fn(), cancelChat },
+      sessionId: 's1',
+      setStatus,
+      notify,
+      FormDataImpl: dom.window.FormData,
+      CustomEventImpl: dom.window.CustomEvent,
+    });
+    submission.setRefreshWorkerStatus(refresh);
+
+    cancelButton.click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(notify).toHaveBeenCalledWith(expect.stringMatching(/outside pi-web/));
+    expect(setStatus).toHaveBeenLastCalledWith('running', 'running');
+    expect(setStatus).not.toHaveBeenCalledWith('idle', '');
+    expect(refresh).toHaveBeenCalled();
+    expect(cancelButton.disabled).toBe(false);
+  });
 });

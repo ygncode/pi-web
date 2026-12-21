@@ -237,6 +237,7 @@ export function runChatComposer({
       setKnownModelLabel: toolbar.setKnownModelLabel,
       getKnownThinkingLevel: toolbar.getKnownThinkingLevel,
       setKnownThinkingLevel: toolbar.setKnownThinkingLevel,
+      setExternalRun: toolbar.setExternalRun,
       getWorkerModelUpdate: () => onWorkerModelUpdate,
       setIntervalImpl: setInterval,
       clearIntervalImpl,

@@ -299,6 +299,8 @@ export default {
   'composer.copyPath': 'ຄລິກເພື່ອສຳເນົາ path',
   'composer.focusShortcut': 'Shift + i ເພື່ອໂຟກັສ',
   'composer.cancelRunning': 'ຍົກເລີກການຕອບສະໜອງທີ່ກຳລັງເຮັດວຽກ',
+  'composer.cancelExternalRun':
+    'ເຊດຊັນນີ້ກຳລັງເຮັດວຽກຢູ່ນອກ pi-web (ຕົວຢ່າງເຊັ່ນ ໃນເທີມິນັລ). ໃຫ້ຢຸດມັນຢູ່ບ່ອນນັ້ນ.',
   'composer.contextDetails': 'ຄລິກເພື່ອເບິ່ງລາຍລະອຽດ',
   'composer.pathCopied': 'ສຳເນົາ path ແລ້ວ',
 

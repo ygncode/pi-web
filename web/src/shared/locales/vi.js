@@ -299,6 +299,8 @@ export default {
   'composer.copyPath': 'Nhấp để sao chép đường dẫn',
   'composer.focusShortcut': 'Shift + i để tập trung',
   'composer.cancelRunning': 'Hủy phản hồi đang chạy',
+  'composer.cancelExternalRun':
+    'Phiên này đang chạy ngoài pi-web (ví dụ trong một terminal). Dừng nó ở đó.',
   'composer.contextDetails': 'Nhấp để xem chi tiết',
   'composer.pathCopied': 'Đã sao chép đường dẫn',
 

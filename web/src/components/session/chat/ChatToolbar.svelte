@@ -51,8 +51,10 @@
       id="pi-chat-cancel"
       class="pi-chat-cancel"
       style:display={toolbar.isRunning ? '' : 'none'}
-      title={t('composer.cancelRunning')}
-      aria-label={t('composer.cancelRunning')}
+      title={toolbar.externalRun ? t('composer.cancelExternalRun') : t('composer.cancelRunning')}
+      aria-label={toolbar.externalRun
+        ? t('composer.cancelExternalRun')
+        : t('composer.cancelRunning')}
       disabled={toolbar.statusText === 'cancelling' || !chatAvailable}
       >{t('composer.cancel')}</button
     >

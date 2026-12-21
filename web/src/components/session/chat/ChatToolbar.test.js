@@ -51,4 +51,16 @@ describe('ChatToolbar', () => {
     expect(document.getElementById('pi-chat-queue').style.display).toBe('none');
     expect(document.getElementById('pi-chat-send').textContent).toBe('Send');
   });
+
+  it('explains on the cancel button when the run is outside pi-web', () => {
+    const toolbar = new ChatToolbarState();
+    toolbar.setStatus('running', 'running');
+    toolbar.setExternalRun(true);
+    render(ChatToolbar, { props: { chatAvailable: true, toolbar } });
+
+    const cancel = document.getElementById('pi-chat-cancel');
+    expect(cancel.style.display).toBe('');
+    expect(cancel.title).toMatch(/outside pi-web/);
+    expect(cancel.getAttribute('aria-label')).toMatch(/outside pi-web/);
+  });
 });

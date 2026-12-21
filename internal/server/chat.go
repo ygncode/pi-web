@@ -124,6 +124,15 @@ func (s *Server) handleCancelChat(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusServiceUnavailable, "chat unavailable")
 		return
 	}
+	// A run pi-web does not own cannot be aborted from here. Report that
+	// instead of claiming success, and leave the other process's status file.
+	if s.computeRunningStatus(resolved.Session.ID) && !s.piWebRunsSession(resolved.Session.ID) {
+		writeJSON(w, http.StatusConflict, map[string]any{
+			"error":    "this session is running outside pi-web; stop it where it was started",
+			"external": true,
+		})
+		return
+	}
 	if err := s.chatSender.Abort(r.Context(), resolved.Session.ID); err != nil {
 		writeJSONError(w, http.StatusInternalServerError, err.Error())
 		return
@@ -134,12 +143,25 @@ func (s *Server) handleCancelChat(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, 0, map[string]any{"ok": true, "status": "cancelled"})
 }
 
+// workerStatusResponse adds External: the session is running, but not through a
+// pi-web worker (a terminal pi, reported via session-status/ or file activity),
+// so pi-web can show the run but cannot cancel it.
+type workerStatusResponse struct {
+	workers.WorkerStatus
+	External bool `json:"external,omitempty"`
+}
+
+func (s *Server) piWebRunsSession(sessionID string) bool {
+	return s.chatSender != nil && s.chatSender.Status(sessionID).State == workers.WorkerStateRunning
+}
+
 func (s *Server) handleWorkerStatus(w http.ResponseWriter, r *http.Request) {
 	sessionID := r.URL.Query().Get("id")
 
-	status := workers.WorkerStatus{State: workers.WorkerStateIdle}
+	status := workerStatusResponse{WorkerStatus: workers.WorkerStatus{State: workers.WorkerStateIdle}}
 	if s.computeRunningStatus(sessionID) {
 		status.State = workers.WorkerStateRunning
+		status.External = !s.piWebRunsSession(sessionID)
 	} else if s.chatSender != nil {
 		// Do not create/prewarm workers from status polling. A browser can poll
 		// many visible sessions at once; if one pi RPC switch_session hangs, eager

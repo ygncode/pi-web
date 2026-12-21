@@ -10,6 +10,7 @@ export function setupWorkerStatusPolling({
   setKnownModelLabel = () => {},
   getKnownThinkingLevel = () => '',
   setKnownThinkingLevel = () => {},
+  setExternalRun = () => {},
   getWorkerModelUpdate = () => null,
   setIntervalImpl = windowImpl.setInterval?.bind(windowImpl),
   clearIntervalImpl = windowImpl.clearInterval?.bind(windowImpl),
@@ -41,6 +42,7 @@ export function setupWorkerStatusPolling({
       if (data.state === 'running') setStatus('running', 'running');
       if (data.state === 'idle') setStatus('idle', '');
       if (data.state === 'error') setStatus(data.error || 'worker error', 'error');
+      setExternalRun(data.state === 'running' && !!data.external);
       // Includes the first poll after page load, so a run started outside this
       // tab (or one in progress across a reload) still gets its working preview.
       if (lastWorkerState !== 'running' && data.state === 'running') {

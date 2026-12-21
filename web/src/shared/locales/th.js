@@ -299,6 +299,8 @@ export default {
   'composer.copyPath': 'คลิกเพื่อคัดลอกพาธ',
   'composer.focusShortcut': 'Shift + i เพื่อโฟกัส',
   'composer.cancelRunning': 'ยกเลิกการตอบที่กำลังทำงาน',
+  'composer.cancelExternalRun':
+    'เซสชันนี้กำลังทำงานอยู่นอก pi-web (เช่น ในเทอร์มินัล) ให้หยุดจากที่นั่น',
   'composer.contextDetails': 'คลิกเพื่อดูรายละเอียด',
   'composer.pathCopied': 'คัดลอกพาธแล้ว',
 

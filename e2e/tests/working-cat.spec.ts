@@ -1,4 +1,4 @@
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test, expect, collapseScratchpad } from "../lib/test";
 import {
@@ -60,6 +60,47 @@ test.describe("working cat", () => {
     }
 
     await expect(page.locator("#chat-preview-stream")).toHaveCount(0, { timeout: 10000 });
+  });
+
+  test("cancel explains instead of pretending for a run outside pi-web", async ({
+    page,
+    sessionsDir,
+  }, testInfo) => {
+    const id = writeSession(
+      sessionsDir,
+      uniqueSessionName(testInfo, "external-cancel"),
+      buildSession({ cwd: realWorkingDir() }).entries,
+    );
+    const statusDir = join(dirname(sessionsDir), "session-status");
+    const statusFile = join(statusDir, id);
+    mkdirSync(statusDir, { recursive: true });
+    const reportRunning = () =>
+      writeFileSync(
+        statusFile,
+        JSON.stringify({ sessionId: id, state: "running", updatedAt: new Date().toISOString() }),
+      );
+    reportRunning();
+    const heartbeat = setInterval(reportRunning, 2000);
+
+    try {
+      await collapseScratchpad(page);
+      await page.goto(`/session?id=${encodeURIComponent(id)}`);
+
+      const cancel = page.locator("#pi-chat-cancel");
+      await expect(cancel).toBeVisible({ timeout: 10000 });
+      await expect(cancel).toHaveAttribute("title", /outside pi-web/);
+
+      await cancel.click();
+
+      await expect(page.locator("#app-toast")).toHaveText(/outside pi-web/);
+      await expect(page.locator("#pi-chat-status")).toHaveText("running");
+      await expect(page.locator("#chat-preview-stream")).toBeVisible();
+      // The other process's status file is left alone.
+      expect(existsSync(statusFile)).toBe(true);
+    } finally {
+      clearInterval(heartbeat);
+      rmSync(statusFile, { force: true });
+    }
   });
 
   test("comes back after reloading the page mid-run", async ({ page, sessionsDir }, testInfo) => {
