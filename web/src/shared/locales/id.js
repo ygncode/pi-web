@@ -300,6 +300,8 @@ export default {
   'composer.copyPath': 'Klik untuk menyalin path',
   'composer.focusShortcut': 'Shift + i untuk fokus',
   'composer.cancelRunning': 'Batalkan respons yang berjalan',
+  'composer.cancelExternalRun':
+    'Sesi ini berjalan di luar pi-web (misalnya di terminal). Hentikan di sana.',
   'composer.contextDetails': 'Klik untuk detail',
   'composer.pathCopied': 'Path disalin',
 

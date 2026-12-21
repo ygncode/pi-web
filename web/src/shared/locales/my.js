@@ -302,6 +302,8 @@ export default {
   'composer.copyPath': 'လမ်းကြောင်း ကူးယူရန် နှိပ်ပါ',
   'composer.focusShortcut': 'အာရုံစိုက်ရန် Shift + i',
   'composer.cancelRunning': 'အလုပ်လုပ်နေသော တုံ့ပြန်မှု ပယ်ဖျက်',
+  'composer.cancelExternalRun':
+    'ဤ ဆက်ရှင်သည် pi-web အပြင်ဘက်တွင် လည်ပတ်နေသည် (ဥပမာ တာမီနယ်တွင်)။ ထိုနေရာတွင် ရပ်လိုက်ပါ။',
   'composer.contextDetails': 'အသေးစိတ်အတွက် နှိပ်ပါ',
   'composer.pathCopied': 'လမ်းကြောင်း ကူးယူပြီး',
 

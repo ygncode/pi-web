@@ -301,6 +301,8 @@ export default {
   'composer.copyPath': 'クリックしてパスをコピー',
   'composer.focusShortcut': 'Shift + i でフォーカス',
   'composer.cancelRunning': '実行中の応答をキャンセル',
+  'composer.cancelExternalRun':
+    'このセッションは pi-web の外（たとえばターミナル）で実行中です。そちらで停止してください。',
   'composer.contextDetails': 'クリックして詳細を表示',
   'composer.pathCopied': 'パスをコピーしました',
 

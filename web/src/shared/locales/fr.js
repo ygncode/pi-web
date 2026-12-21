@@ -302,6 +302,8 @@ export default {
   'composer.copyPath': 'Cliquer pour copier le chemin',
   'composer.focusShortcut': 'Maj + i pour activer',
   'composer.cancelRunning': 'Annuler la réponse en cours',
+  'composer.cancelExternalRun':
+    "Cette session s'exécute en dehors de pi-web (par exemple dans un terminal). Arrêtez-la là-bas.",
   'composer.contextDetails': 'Cliquer pour les détails',
   'composer.pathCopied': 'Chemin copié',
 

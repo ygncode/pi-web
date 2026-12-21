@@ -1,3 +1,6 @@
+import { showToast } from '../../../shared/toast.js';
+import { t } from '../../../shared/i18n.js';
+
 export function setupChatSubmission({
   windowImpl = window,
   form,
@@ -12,6 +15,7 @@ export function setupChatSubmission({
   updateSendEnabled = () => {},
   FormDataImpl = FormData,
   CustomEventImpl = CustomEvent,
+  notify = (message) => showToast(message, { duration: 4000 }),
 } = {}) {
   let refreshWorkerStatus = async () => {};
 
@@ -22,6 +26,12 @@ export function setupChatSubmission({
       try {
         const response = await chatApi.cancelChat(sessionId);
         const data = await response.json().catch(() => ({}));
+        if (data.external) {
+          notify(t('composer.cancelExternalRun'));
+          setStatus('running', 'running');
+          refreshWorkerStatus();
+          return;
+        }
         if (!response.ok) throw new Error(data.error || 'cancel failed');
         setStatus('idle', '');
         refreshWorkerStatus();

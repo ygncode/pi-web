@@ -20,6 +20,8 @@ export class ChatToolbarState {
   thinkingLevel = $state('');
   knownModelLabel = $state('');
   knownThinkingLevel = $state('');
+  // Running outside pi-web (e.g. a terminal pi): shown, but not cancellable here.
+  externalRun = $state(false);
 
   // Injected by the runtime once the context-usage controller exists.
   updateContextUsage = () => {};
@@ -34,6 +36,10 @@ export class ChatToolbarState {
   setModelLabel = (label) => {
     if (label) this.modelLabel = label;
     this.updateContextUsage();
+  };
+
+  setExternalRun = (external) => {
+    this.externalRun = !!external;
   };
 
   setThinkingLabel = (level) => {

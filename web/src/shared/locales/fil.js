@@ -302,6 +302,8 @@ export default {
   'composer.copyPath': 'I-click para kopyahin ang path',
   'composer.focusShortcut': 'Shift + i para mag-focus',
   'composer.cancelRunning': 'Kanselahin ang tumatakbong tugon',
+  'composer.cancelExternalRun':
+    'Ang session na ito ay tumatakbo sa labas ng pi-web (halimbawa sa isang terminal). Ihinto ito doon.',
   'composer.contextDetails': 'I-click para sa mga detalye',
   'composer.pathCopied': 'Nakopya ang path',
 

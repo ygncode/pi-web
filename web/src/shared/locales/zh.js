@@ -298,6 +298,7 @@ export default {
   'composer.copyPath': '点击复制路径',
   'composer.focusShortcut': 'Shift + i 以聚焦',
   'composer.cancelRunning': '取消正在进行的响应',
+  'composer.cancelExternalRun': '此会话正在 pi-web 之外运行（例如在终端中）。请在那里停止它。',
   'composer.contextDetails': '点击查看详情',
   'composer.pathCopied': '已复制路径',
 

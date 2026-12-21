@@ -48,6 +48,7 @@ type fakeSender struct {
 	setThinkingSessionID    string
 	setThinkingLevel        string
 	getCommandsCalls        int
+	abortCalls              int
 }
 
 func (f *fakeSender) Send(ctx context.Context, sessionID, sessionPath string, chat chat.Request) error {
@@ -80,7 +81,16 @@ func (f *fakeSender) SetThinkingLevel(ctx context.Context, sessionID, sessionPat
 }
 
 func (f *fakeSender) Abort(ctx context.Context, sessionID string) error {
+	f.mu.Lock()
+	f.abortCalls++
+	f.mu.Unlock()
 	return nil
+}
+
+func (f *fakeSender) aborts() int {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.abortCalls
 }
 
 func (f *fakeSender) GetState(ctx context.Context, sessionID string) (workers.WorkerStatus, error) {
@@ -261,7 +271,7 @@ func TestHandleWorkerStatusUsesRecentSessionFileActivity(t *testing.T) {
 	if w.Code != http.StatusOK {
 		t.Fatalf("status = %d", w.Code)
 	}
-	if got := w.Body.String(); got != "{\"state\":\"running\"}\n" {
+	if got := w.Body.String(); got != "{\"state\":\"running\",\"external\":true}\n" {
 		t.Fatalf("body = %q", got)
 	}
 }
@@ -481,7 +491,7 @@ func TestHandleWorkerStatusUsesSessionStatusFile(t *testing.T) {
 	if w.Code != http.StatusOK {
 		t.Fatalf("status = %d", w.Code)
 	}
-	if got := w.Body.String(); got != "{\"state\":\"running\"}\n" {
+	if got := w.Body.String(); got != "{\"state\":\"running\",\"external\":true}\n" {
 		t.Fatalf("body = %q", got)
 	}
 }
@@ -770,5 +780,90 @@ func waitForCondition(t *testing.T, timeout time.Duration, fn func() bool) {
 	}
 	if !fn() {
 		t.Fatal("condition not met before timeout")
+	}
+}
+
+func writeRunningStatusFile(t *testing.T, root, sessionID string) string {
+	t.Helper()
+	statusDir := filepath.Join(root, "session-status")
+	if err := os.MkdirAll(statusDir, 0755); err != nil {
+		t.Fatal(err)
+	}
+	data, _ := json.Marshal(map[string]any{
+		"sessionId": sessionID,
+		"state":     "running",
+		"updatedAt": time.Now().UTC().Format(time.RFC3339),
+	})
+	path := filepath.Join(statusDir, sessionID)
+	if err := os.WriteFile(path, data, 0644); err != nil {
+		t.Fatal(err)
+	}
+	return path
+}
+
+func TestHandleWorkerStatusDoesNotFlagPiWebRunsExternal(t *testing.T) {
+	root := t.TempDir()
+	writeRunningStatusFile(t, root, "session.jsonl")
+	sender := &fakeSender{status: workers.WorkerStatus{State: workers.WorkerStateRunning}}
+	s := &Server{agentDir: root, sessionsDir: filepath.Join(root, "sessions"), chatSender: sender}
+	req := httptest.NewRequest(http.MethodGet, "/api/worker-status?id=session.jsonl", nil)
+	w := httptest.NewRecorder()
+
+	s.handleWorkerStatus(w, req)
+
+	if got := w.Body.String(); got != "{\"state\":\"running\"}\n" {
+		t.Fatalf("body = %q", got)
+	}
+}
+
+func TestHandleCancelChatRejectsRunOutsidePiWeb(t *testing.T) {
+	root := t.TempDir()
+	writeSessionFile(t, root, "--tmp--project--", "session.jsonl")
+	statusFile := writeRunningStatusFile(t, root, "session.jsonl")
+	sender := &fakeSender{}
+	s := &Server{agentDir: root, sessionsDir: root, chatSender: sender}
+	req := httptest.NewRequest(http.MethodPost, "/api/chat/cancel?id=session.jsonl", nil)
+	w := httptest.NewRecorder()
+
+	s.handleCancelChat(w, req)
+
+	if w.Code != http.StatusConflict {
+		t.Fatalf("status = %d body = %s", w.Code, w.Body.String())
+	}
+	var got map[string]any
+	if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	if got["external"] != true || got["error"] == "" {
+		t.Fatalf("body = %#v, want external error", got)
+	}
+	if n := sender.aborts(); n != 0 {
+		t.Fatalf("Abort calls = %d, want 0", n)
+	}
+	if _, err := os.Stat(statusFile); err != nil {
+		t.Fatalf("status file of the other process was removed: %v", err)
+	}
+}
+
+func TestHandleCancelChatAbortsPiWebRun(t *testing.T) {
+	root := t.TempDir()
+	writeSessionFile(t, root, "--tmp--project--", "session.jsonl")
+	sender := &fakeSender{status: workers.WorkerStatus{State: workers.WorkerStateRunning}}
+	s := &Server{
+		agentDir:    root,
+		sessionsDir: root,
+		chatSender:  sender,
+		lastKnown:   map[string]struct{}{},
+	}
+	req := httptest.NewRequest(http.MethodPost, "/api/chat/cancel?id=session.jsonl", nil)
+	w := httptest.NewRecorder()
+
+	s.handleCancelChat(w, req)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("status = %d body = %s", w.Code, w.Body.String())
+	}
+	if n := sender.aborts(); n != 1 {
+		t.Fatalf("Abort calls = %d, want 1", n)
 	}
 }

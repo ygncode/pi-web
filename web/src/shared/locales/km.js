@@ -299,6 +299,8 @@ export default {
   'composer.copyPath': 'ចុចដើម្បីចម្លងផ្លូវ',
   'composer.focusShortcut': 'Shift + i ដើម្បីផ្ដោត',
   'composer.cancelRunning': 'បោះបង់ការឆ្លើយតបដែលកំពុងដំណើរការ',
+  'composer.cancelExternalRun':
+    'វគ្គនេះកំពុងដំណើរការនៅក្រៅ pi-web (ឧទាហរណ៍ក្នុងស្ថានីយ)។ បញ្ឈប់វានៅទីនោះ។',
   'composer.contextDetails': 'ចុចសម្រាប់ព័ត៌មានលម្អិត',
   'composer.pathCopied': 'បានចម្លងផ្លូវ',
 

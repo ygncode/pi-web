@@ -5,6 +5,7 @@ import {
   finishChatPreviewState as finishChatPreview,
   renderChatPreviewState as renderChatPreview,
   renderPendingChatState as renderPendingChat,
+  renderWorkingChatState as renderWorkingChat,
 } from './chat-preview.js';
 
 describe('chat preview', () => {
@@ -118,5 +119,68 @@ describe('chat preview', () => {
     clearChatPreview(state, { keepAssistant: false });
     expect(dom.window.document.getElementById('chat-preview-stream')).toBeNull();
     expect(state.chatPreviewEl).toBeNull();
+  });
+
+  describe('working cat for a run this page did not start', () => {
+    const setup = () => {
+      const dom = new JSDOM('<body><div id="messages"></div></body>');
+      const state = { chatPreviewEl: null, pendingUserEl: null };
+      const opts = { documentImpl: dom.window.document, setIntervalImpl: () => 1 };
+      return { document: dom.window.document, state, opts };
+    };
+
+    it('shows the working cat with no pending user message', () => {
+      const { document, state, opts } = setup();
+
+      expect(renderWorkingChat(state, opts)).toBe(true);
+
+      const preview = document.getElementById('chat-preview-stream');
+      expect(preview.classList.contains('chat-preview-waiting')).toBe(true);
+      expect(preview.querySelector('.preview-spinner').style.fontFamily).toContain('runcat');
+      expect(preview.querySelector('.preview-spinner').textContent).not.toBe('');
+      expect(document.getElementById('chat-pending-user')).toBeNull();
+      expect(state.spinnerInterval).toBe(1);
+    });
+
+    it('leaves a live preview for the current run alone', () => {
+      const { document, state, opts } = setup();
+      renderPendingChat('hello pi', state, { ...opts, renderMarkdown: (text) => text });
+      const pending = state.chatPreviewEl;
+
+      expect(renderWorkingChat(state, opts)).toBe(false);
+      expect(state.chatPreviewEl).toBe(pending);
+      expect(document.getElementById('chat-pending-user')).toBeTruthy();
+      expect(document.querySelectorAll('#chat-preview-stream')).toHaveLength(1);
+    });
+
+    it('replaces a finished preview from the previous run', () => {
+      const { document, state, opts } = setup();
+      renderChatPreview({ content: 'old answer', done: true }, state, {
+        ...opts,
+        renderMarkdown: (text) => text,
+      });
+
+      expect(renderWorkingChat(state, opts)).toBe(true);
+      const previews = document.querySelectorAll('#chat-preview-stream');
+      expect(previews).toHaveLength(1);
+      expect(previews[0].textContent).not.toContain('old answer');
+      expect(previews[0].classList.contains('done')).toBe(false);
+    });
+
+    it('streams later text into the same preview', () => {
+      const { document, state, opts } = setup();
+      renderWorkingChat(state, opts);
+      const working = state.chatPreviewEl;
+
+      renderChatPreview({ content: 'streamed', done: false }, state, {
+        ...opts,
+        renderMarkdown: (text) => text,
+      });
+
+      expect(state.chatPreviewEl).toBe(working);
+      expect(document.querySelectorAll('#chat-preview-stream')).toHaveLength(1);
+      expect(working.textContent).toContain('streamed');
+      expect(working.classList.contains('chat-preview-waiting')).toBe(false);
+    });
   });
 });

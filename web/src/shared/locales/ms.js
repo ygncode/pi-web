@@ -299,6 +299,8 @@ export default {
   'composer.copyPath': 'Klik untuk salin laluan',
   'composer.focusShortcut': 'Shift + i untuk fokus',
   'composer.cancelRunning': 'Batalkan respons yang berjalan',
+  'composer.cancelExternalRun':
+    'Sesi ini sedang berjalan di luar pi-web (contohnya dalam terminal). Hentikannya di sana.',
   'composer.contextDetails': 'Klik untuk butiran',
   'composer.pathCopied': 'Laluan disalin',
 
