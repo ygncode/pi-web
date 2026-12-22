@@ -1,0 +1,9 @@
+{
+  "packages": [
+    {
+      "source": "npm:@ygncode/pi-web",
+      "autoload": false,
+      "extensions": ["!**/*"]
+    }
+  ]
+}
