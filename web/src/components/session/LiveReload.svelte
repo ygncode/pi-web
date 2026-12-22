@@ -169,7 +169,12 @@
         incrementPending,
         showFollowButton,
         onReloaded: (data) => {
-          reconcileEntries(data.entries);
+          // A full reload returns every entry, so nothing stays unloaded:
+          // from=0 and no outline (keeps the model consistent after a cut load).
+          reconcileEntries(data.entries, {
+            outline: data.outline ?? null,
+            from: Number.isInteger(data.from) ? data.from : 0,
+          });
         },
         onNewEntries: highlightNewEntries,
       }).catch((err) => {
