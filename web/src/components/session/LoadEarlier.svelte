@@ -1,5 +1,6 @@
 <script>
   import { t } from '../../shared/i18n.js';
+  import { loadEntries } from '../../session/live/load-entries.js';
 
   let { model, sessionId = '', fetchImpl = null, navigateTo = null, windowSize = 500 } = $props();
 
@@ -23,20 +24,14 @@
     loading = true;
     error = '';
     try {
-      const url = `/api/session?id=${encodeURIComponent(sessionId)}&from=${requestFrom}&count=${requestCount}`;
-      const res = await effectiveFetch(url);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const payload = await res.json();
-      const earlier = Array.isArray(payload?.entries) ? payload.entries : [];
-      if (earlier.length === 0) {
-        model.from = 0;
-        model.truncated = false;
-        return;
-      }
-      model.reconcile?.([...earlier, ...model.entries]);
-      navigateTo?.(model.leafId, anchorId ? 'target' : 'bottom', anchorId || null);
-      model.from = requestFrom;
-      model.truncated = requestFrom > 0;
+      const added = await loadEntries({
+        model,
+        sessionId,
+        from: requestFrom,
+        count: requestCount,
+        fetchImpl: effectiveFetch,
+      });
+      if (added > 0) navigateTo?.(model.leafId, anchorId ? 'target' : 'bottom', anchorId || null);
     } catch (err) {
       error = err?.message || String(err);
     } finally {
