@@ -384,6 +384,24 @@ rejects multiple JSON values, and rejects an explicit media type other than
 compatibility. Multipart chat uploads retain their separate 32 MiB total and
 10 MiB-per-image limits.
 
+## Response Compression
+
+`internal/app/app.go` wraps the whole mux in `server.CompressResponses`
+(`internal/server/compress.go`). It gzips (`gzip.BestSpeed`) responses when
+the request's `Accept-Encoding` allows gzip and the type is JSON, HTML, CSS,
+plain text, JavaScript, or SVG, setting `Content-Encoding: gzip` and
+`Vary: Accept-Encoding` and dropping `Content-Length`. Long session payloads
+shrink by about 2.5x (11.7 MB of JSON becomes 4.7 MB).
+
+The decision is made on the first 1 KB of body, or at `WriteHeader` when the
+headers already rule compression out. Anything not compressed passes through
+unbuffered. Passed through untouched: `HEAD` and `Range` requests, 204/206/304
+responses, bodies under 1 KB, other types (`text/event-stream`, images, audio),
+and responses that already set `Content-Encoding`, such as the pre-gzipped
+`/static/assets/` files. The wrapper implements `http.Flusher`. Flushing
+before the decision commits the response uncompressed, so SSE streams and
+`/api/restart` reach the client immediately.
+
 ## Background Work and Shutdown
 
 Side-effecting asynchronous work started by the server—chat dispatch, worker
