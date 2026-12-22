@@ -38,6 +38,13 @@ export default {
   'index.newSession': 'Phiên mới',
   'index.manageProjects': 'Quản lý dự án',
   'index.startNewSession': 'Bắt đầu phiên mới',
+  'index.homeViewTitle': 'pi-web sẽ mở như thế nào?',
+  'index.homeViewIntro':
+    'Chọn những gì bạn thấy khi mở pi-web. Bạn có thể thay đổi điều này sau trong Cài đặt.',
+  'index.homeViewListHint': 'Duyệt tất cả phiên của bạn, nhóm theo ngày hoặc dự án.',
+  'index.homeViewSessionHint':
+    'Quay lại thẳng phiên gần đây nhất của bạn và bỏ qua danh sách này. Duyệt các phiên khác từ thanh bên của phiên đó.',
+  'index.homeViewSaveFailed': 'Không thể lưu lựa chọn của bạn. Hãy thử lại.',
   'index.sessionPathPlaceholder': '/đường/dẫn/dự-án hoặc ~/dự-án',
   'index.manageProjectsTitle': 'Quản lý dự án',
   'index.filterProjects': 'Lọc dự án',
@@ -362,6 +369,11 @@ export default {
   'settings.sessionsList': 'Danh sách phiên',
   'settings.spinnerStyle': 'Kiểu con quay',
   'settings.spinnerStyleHint': 'Hoạt ảnh hiển thị bên cạnh các phiên đang chạy.',
+  'settings.homeView': 'Mở pi-web ở',
+  'settings.homeViewHint':
+    'Những gì bạn thấy khi mở pi-web. Với Phiên gần đây nhất, danh sách phiên sẽ được bỏ qua; duyệt các phiên khác từ thanh bên của phiên.',
+  'settings.homeViewList': 'Danh sách phiên',
+  'settings.homeViewSession': 'Phiên gần nhất',
   'settings.defaultLayout': 'Bố cục mặc định',
   'settings.defaultLayoutHint': 'Cách nhóm danh sách phiên khi tải.',
   'settings.showBtw': 'Hiện trò chuyện btw trong danh sách',

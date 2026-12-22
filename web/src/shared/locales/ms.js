@@ -38,6 +38,13 @@ export default {
   'index.newSession': 'Sesi Baharu',
   'index.manageProjects': 'Urus Projek',
   'index.startNewSession': 'Mulakan sesi baharu',
+  'index.homeViewTitle': 'Bagaimana pi-web patut dibuka?',
+  'index.homeViewIntro':
+    'Pilih apa yang anda lihat apabila membuka pi-web. Anda boleh menukarnya kemudian dalam Tetapan.',
+  'index.homeViewListHint': 'Semak imbas semua sesi anda, dikumpulkan mengikut tarikh atau projek.',
+  'index.homeViewSessionHint':
+    'Terus kembali ke sesi terbaharu anda, dan langkau senarai ini. Semak imbas sesi lain dari bar sisinya.',
+  'index.homeViewSaveFailed': 'Tidak dapat menyimpan pilihan anda. Cuba lagi.',
   'index.sessionPathPlaceholder': '/laluan/ke/projek atau ~/projek',
   'index.manageProjectsTitle': 'Urus projek',
   'index.filterProjects': 'Tapis projek',
@@ -363,6 +370,11 @@ export default {
   'settings.sessionsList': 'Senarai Sesi',
   'settings.spinnerStyle': 'Gaya pemutar',
   'settings.spinnerStyleHint': 'Animasi yang dipaparkan di sebelah sesi yang berjalan.',
+  'settings.homeView': 'Buka pi-web ke',
+  'settings.homeViewHint':
+    'Apa yang anda lihat apabila membuka pi-web. Dengan Sesi terbaharu, senarai sesi dilangkau; semak imbas sesi lain dari bar sisi sesi.',
+  'settings.homeViewList': 'Senarai sesi',
+  'settings.homeViewSession': 'Sesi terbaharu',
   'settings.defaultLayout': 'Susun atur lalai',
   'settings.defaultLayoutHint': 'Cara senarai sesi dikumpulkan semasa dimuatkan.',
   'settings.showBtw': 'Tunjukkan sembang btw dalam senarai',

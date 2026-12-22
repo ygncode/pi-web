@@ -38,6 +38,13 @@ export default {
   'index.newSession': 'เซสชันใหม่',
   'index.manageProjects': 'จัดการโปรเจกต์',
   'index.startNewSession': 'เริ่มเซสชันใหม่',
+  'index.homeViewTitle': 'ให้ pi-web เปิดอย่างไร?',
+  'index.homeViewIntro':
+    'เลือกสิ่งที่คุณเห็นเมื่อเปิด pi-web คุณสามารถเปลี่ยนได้ภายหลังในการตั้งค่า',
+  'index.homeViewListHint': 'เรียกดูเซสชันทั้งหมดของคุณ จัดกลุ่มตามวันที่หรือโปรเจกต์',
+  'index.homeViewSessionHint':
+    'กลับไปยังเซสชันล่าสุดของคุณทันที และข้ามรายการนี้ เรียกดูเซสชันอื่นจากแถบด้านข้างของมัน',
+  'index.homeViewSaveFailed': 'บันทึกตัวเลือกของคุณไม่ได้ ลองอีกครั้ง',
   'index.sessionPathPlaceholder': '/path/ไปยัง/โปรเจกต์ หรือ ~/โปรเจกต์',
   'index.manageProjectsTitle': 'จัดการโปรเจกต์',
   'index.filterProjects': 'กรองโปรเจกต์',
@@ -363,6 +370,11 @@ export default {
   'settings.sessionsList': 'รายการเซสชัน',
   'settings.spinnerStyle': 'สไตล์ตัวหมุน',
   'settings.spinnerStyleHint': 'แอนิเมชันที่แสดงข้างเซสชันที่กำลังทำงาน',
+  'settings.homeView': 'เปิด pi-web ไปที่',
+  'settings.homeViewHint':
+    'สิ่งที่คุณเห็นเมื่อเปิด pi-web เมื่อเลือกเซสชันล่าสุด รายการเซสชันจะถูกข้าม เรียกดูเซสชันอื่นจากแถบด้านข้างของเซสชัน',
+  'settings.homeViewList': 'รายการเซสชัน',
+  'settings.homeViewSession': 'เซสชันล่าสุด',
   'settings.defaultLayout': 'เลย์เอาต์เริ่มต้น',
   'settings.defaultLayoutHint': 'วิธีจัดกลุ่มรายการเซสชันเมื่อโหลด',
   'settings.showBtw': 'แสดงแชท btw ในรายการ',
