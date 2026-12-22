@@ -4,7 +4,7 @@
 // data-shape-compatible replacement for the plain model produced by
 // createSessionDataModel() (session-data.js): it exposes the same fields
 // (entries, header, byId, toolCallMap, labelMap, leafId, urlTargetId,
-// systemPrompt, tools, renderedTools, total/from/truncated) so live components
+// systemPrompt, tools, renderedTools, total/from/truncated, outline) so live components
 // and the static export can share session render helpers without field changes,
 // while also being reactive so Svelte views update automatically.
 //
@@ -19,6 +19,15 @@
 //     (e.g. the load-earlier path), where no other reactive field changes.
 //   • view state (currentLeafId/currentTargetId/filterMode/searchQuery) is
 //     $state, so the tree highlight/filter follow navigation reactively.
+//
+// Outline (long sessions): the server sends only a tail of full `entries` plus
+// an `outline` of stubs (same shape as entries, `stub: true`) for EVERY entry.
+// `mergedEntries` is the outline with each loaded full entry substituted for its
+// stub; the tree, filters, search, outline count and stats run on it (and fall
+// back to `entries` when there is no outline). The content pane, `byId`,
+// `activePath`, artifacts and context usage stay on full `entries` only, so a
+// stub never reaches the message pane. toolCallMap/labelMap are filled from the
+// merged list (the tree needs labels and tool calls of unloaded entries too).
 //
 // It deliberately holds no rendering/DOM/SSE/fetch logic, so it is safe to
 // import from both the live app and the static export bundle.
@@ -41,6 +50,21 @@ function refillMap(target, source) {
   if (source) source.forEach((value, key) => target.set(key, value));
 }
 
+function mergeOutline(outline, entries) {
+  if (!outline) return entries;
+  // eslint-disable-next-line svelte/prefer-svelte-reactivity -- local lookup, not reactive state
+  const fullById = new Map(entries.map((entry) => [entry.id, entry]));
+  const merged = outline.map((stub) => {
+    const full = fullById.get(stub.id);
+    fullById.delete(stub.id);
+    return full || stub;
+  });
+  // Full entries the outline doesn't know yet (it is refreshed with each live
+  // update, so normally none) still belong in the tree.
+  merged.push(...fullById.values());
+  return stitchOrphanRoots(merged);
+}
+
 export class SessionDataModel {
   // ── raw data (compatible fields for the plain model shape) ──────────────
   entries = $state([]);
@@ -54,6 +78,7 @@ export class SessionDataModel {
   total = $state(0);
   from = $state(0);
   truncated = $state(false);
+  outline = $state(null);
 
   // Stable, in-place-mutated reactive lookup Maps (see header comment).
   // SvelteMap makes .set/.clear reactive while keeping a stable object identity.
@@ -67,11 +92,18 @@ export class SessionDataModel {
   filterMode = $state('default');
   searchQuery = $state('');
 
-  // ── derived tree (recompute on entries / labelMap / view changes) ────────
-  tree = $derived(buildTree(this.entries, this.labelMap));
+  // ── derived tree (recompute on entries / outline / labelMap / view changes) ──
+  mergedEntries = $derived(mergeOutline(this.outline, this.entries));
+  tree = $derived(buildTree(this.mergedEntries, this.labelMap));
   nodeMap = $derived(buildTreeNodeMap(this.tree));
   activePathIds = $derived(
-    buildActivePathIds(this.currentTargetId || this.currentLeafId, this.byId),
+    buildActivePathIds(
+      this.currentTargetId || this.currentLeafId,
+      this.outline
+        ? // eslint-disable-next-line svelte/prefer-svelte-reactivity -- rebuilt per derivation, never mutated
+          new Map(this.mergedEntries.map((entry) => [entry.id, entry]))
+        : this.byId,
+    ),
   );
   // Ordered root→leaf entries for the message pane (what the content view
   // renders). Recomputes when entries or the active leaf change.
@@ -109,6 +141,7 @@ export class SessionDataModel {
       total: payload?.total,
       from: payload?.from,
       truncated: payload?.truncated,
+      outline: payload?.outline,
     });
   }
 
@@ -126,6 +159,7 @@ export class SessionDataModel {
 
   #hydrate(data, { preserveView = false } = {}) {
     this.entries = stitchOrphanRoots(Array.isArray(data.entries) ? data.entries : []);
+    this.outline = Array.isArray(data.outline) ? data.outline : null;
     this.header = data.header ?? null;
     this.systemPrompt = data.systemPrompt ?? null;
     this.tools = data.tools ?? null;
@@ -136,12 +170,7 @@ export class SessionDataModel {
     this.urlLeafId = data.urlLeafId ?? null;
     this.urlTargetId = data.urlTargetId ?? null;
 
-    // Refill the stable lookup maps in place from the entries (authoritative),
-    // keeping their object identity for any captured references.
-    const lk = buildSessionLookups(this.entries);
-    refillMap(this.byId, lk.byId);
-    refillMap(this.toolCallMap, lk.toolCallMap);
-    refillMap(this.labelMap, lk.labelMap);
+    this.#refillLookups();
 
     this.leafId = data.leafId ?? data.defaultLeafId ?? '';
 
@@ -151,6 +180,39 @@ export class SessionDataModel {
     } else if (this.currentLeafId && !this.byId.has(this.currentLeafId)) {
       this.currentLeafId = this.leafId || this.currentLeafId;
     }
+  }
+
+  // Refill the stable lookup maps in place, keeping their object identity for
+  // any captured references: byId from the full entries (authoritative for
+  // content), toolCallMap/labelMap from the merged list.
+  #refillLookups() {
+    refillMap(this.byId, buildSessionLookups(this.entries).byId);
+    const merged = buildSessionLookups(this.mergedEntries);
+    refillMap(this.toolCallMap, merged.toolCallMap);
+    refillMap(this.labelMap, merged.labelMap);
+  }
+
+  // Outline index (= file index) of the earliest entry on the root→target (and
+  // root→leaf) path that is still only a stub, or -1 when nothing needs loading
+  // (or there is no outline). Loaded entries are always a contiguous tail, so
+  // loading [index, from) makes the whole path renderable from full entries.
+  firstUnloadedIndex(leafId, targetId = leafId) {
+    if (!this.outline) return -1;
+    // eslint-disable-next-line svelte/prefer-svelte-reactivity -- local lookup, not reactive state
+    const indexById = new Map(this.outline.map((entry, index) => [entry.id, index]));
+    let first = -1;
+    for (const startId of [targetId, leafId]) {
+      let id = startId;
+      for (let steps = 0; id && steps <= this.outline.length; steps += 1) {
+        const index = indexById.get(id);
+        if (index !== undefined && !this.byId.has(id) && (first < 0 || index < first)) {
+          first = index;
+        }
+        const parentId = this.nodeMap.get(id)?.entry.parentId;
+        id = parentId === id ? null : parentId;
+      }
+    }
+    return first;
   }
 
   // Move the active leaf/target (target defaults to the leaf).
@@ -169,14 +231,17 @@ export class SessionDataModel {
   // pane, and artifact panel update automatically), then advance the active
   // leaf to the newest descendant of the current one (or the last real entry).
   // Unlike load(), this preserves view state and never resets the target unless
-  // it was unset.
-  reconcile(entries) {
+  // it was unset. `outline` replaces the stubs (live updates); omit it to keep
+  // the current outline (load earlier / click-to-load).
+  // `from` (when given) moves the loaded-window start: a full live reload
+  // passes { outline: null, from: 0 } because every entry is then loaded.
+  reconcile(entries, { outline = this.outline, from = this.from } = {}) {
     if (!Array.isArray(entries)) return;
+    this.outline = Array.isArray(outline) ? outline : null;
+    this.from = from;
+    this.truncated = from > 0;
     this.entries.splice(0, this.entries.length, ...stitchOrphanRoots(entries));
-    const lk = buildSessionLookups(this.entries);
-    refillMap(this.byId, lk.byId);
-    refillMap(this.toolCallMap, lk.toolCallMap);
-    refillMap(this.labelMap, lk.labelMap);
+    this.#refillLookups();
 
     const nodeMap = buildTreeNodeMap(buildTree(this.entries, this.labelMap));
     let nextLeafId =

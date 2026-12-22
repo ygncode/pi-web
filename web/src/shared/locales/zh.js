@@ -209,6 +209,7 @@ export default {
   'session.loadEarlierCount': '加载较早 {count} 条',
   'session.loadingEarlier': '正在加载…',
   'session.loadEarlierFailed': '加载失败：{error}',
+  'session.outlineLoadFailed': '无法加载这些消息：{error}',
   'session.labelSaveFailed': 'Failed to save label',
 
   // ── Session command menu ──

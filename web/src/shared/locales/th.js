@@ -211,6 +211,7 @@ export default {
   'session.loadEarlierCount': 'โหลดก่อนหน้า {count} รายการ',
   'session.loadingEarlier': 'กำลังโหลด…',
   'session.loadEarlierFailed': 'โหลดไม่สำเร็จ: {error}',
+  'session.outlineLoadFailed': 'ไม่สามารถโหลดข้อความเหล่านี้ได้: {error}',
   'session.labelSaveFailed': 'Failed to save label',
 
   // ── Session command menu ──

@@ -294,7 +294,11 @@ func (s *Server) handleApiSession(w http.ResponseWriter, r *http.Request) {
 		entries, total, from = paginatedEntries(resolved.Session.Entries)
 	}
 
-	writeJSON(w, 0, sessionResponseMap(resolved.Session, entries, total, from))
+	data := sessionResponseMap(resolved.Session, entries, total, from)
+	if q.Get("paginate") == "1" && fromStr == "" && countStr == "" {
+		attachOutline(data, resolved.Session.Entries, from)
+	}
+	writeJSON(w, 0, data)
 }
 
 // paginatedEntries returns the tail window embedded on the initial session load
@@ -311,6 +315,15 @@ func paginatedEntries(entries []map[string]any) (out []map[string]any, total, fr
 		out = entries[from:]
 	}
 	return out, total, from
+}
+
+// attachOutline adds a stub of every entry when the paginated load was cut
+// (from > 0), so the browser's outline, filters and stats cover the whole
+// session while only the tail is fully loaded.
+func attachOutline(data map[string]any, allEntries []map[string]any, from int) {
+	if from > 0 {
+		data["outline"] = outlineEntries(allEntries)
+	}
 }
 
 // sessionResponseMap is the JSON shape the SPA consumes for a session, shared by
@@ -344,6 +357,7 @@ func (s *Server) sessionBootstrap(id string) string {
 	}
 	entries, total, from := paginatedEntries(resolved.Session.Entries)
 	data := sessionResponseMap(resolved.Session, entries, total, from)
+	attachOutline(data, resolved.Session.Entries, from)
 
 	scratchpad := ""
 	if cwd, _ := resolved.Session.Header["cwd"].(string); cwd != "" {

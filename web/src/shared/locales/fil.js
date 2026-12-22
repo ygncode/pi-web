@@ -214,6 +214,7 @@ export default {
   'session.loadEarlierCount': 'Mag-load ng {count} nauna',
   'session.loadingEarlier': 'Naglo-load…',
   'session.loadEarlierFailed': 'Hindi na-load: {error}',
+  'session.outlineLoadFailed': 'Hindi ma-load ang mga mensaheng ito: {error}',
   'session.labelSaveFailed': 'Failed to save label',
 
   // ── Session command menu ──

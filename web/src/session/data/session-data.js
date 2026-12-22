@@ -92,6 +92,7 @@ export function createSessionDataModel(payload, params = new URLSearchParams()) 
     total,
     from,
     truncated,
+    outline: Array.isArray(payload?.outline) ? payload.outline : null,
     ...buildSessionLookups(entries),
   };
 }

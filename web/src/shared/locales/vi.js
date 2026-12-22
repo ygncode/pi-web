@@ -211,6 +211,7 @@ export default {
   'session.loadEarlierCount': 'Tải {count} trước đó',
   'session.loadingEarlier': 'Đang tải…',
   'session.loadEarlierFailed': 'Tải thất bại: {error}',
+  'session.outlineLoadFailed': 'Không thể tải các tin nhắn này: {error}',
   'session.labelSaveFailed': 'Failed to save label',
 
   // ── Session command menu ──

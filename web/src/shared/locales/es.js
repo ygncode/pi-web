@@ -212,6 +212,7 @@ export default {
   'session.loadEarlierCount': 'Cargar {count} anteriores',
   'session.loadingEarlier': 'Cargando…',
   'session.loadEarlierFailed': 'Error al cargar: {error}',
+  'session.outlineLoadFailed': 'No se pudieron cargar estos mensajes: {error}',
   'session.labelSaveFailed': 'Failed to save label',
 
   // ── Session command menu ──

@@ -214,6 +214,7 @@ export default {
   'session.loadEarlierCount': 'အစောပိုင်း {count} ခု ဖွင့်ရန်',
   'session.loadingEarlier': 'ဖွင့်နေသည်…',
   'session.loadEarlierFailed': 'ဖွင့်မရပါ: {error}',
+  'session.outlineLoadFailed': 'ဤစာများ ဖွင့်၍မရပါ: {error}',
   'session.labelSaveFailed': 'Failed to save label',
 
   // ── Session command menu ──

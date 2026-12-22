@@ -212,6 +212,7 @@ export default {
   'session.loadEarlierCount': 'Muat {count} sebelumnya',
   'session.loadingEarlier': 'Memuat…',
   'session.loadEarlierFailed': 'Gagal memuat: {error}',
+  'session.outlineLoadFailed': 'Tidak dapat memuat pesan ini: {error}',
   'session.labelSaveFailed': 'Failed to save label',
 
   // ── Session command menu ──

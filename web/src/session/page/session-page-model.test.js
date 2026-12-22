@@ -43,7 +43,7 @@ describe('session page model helpers', () => {
 
     expect(sessionModel.currentLeafId).toBe('leaf');
     expect(sessionModel.currentTargetId).toBe('leaf');
-    expect(sessionModel.reconcile).toHaveBeenCalledWith([{ id: 'next' }]);
+    expect(sessionModel.reconcile).toHaveBeenCalledWith([{ id: 'next' }], undefined);
 
     resetSessionRuntimeContext();
   });

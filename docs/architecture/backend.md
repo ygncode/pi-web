@@ -270,10 +270,10 @@ returns the worker to `idle` itself unless a run is already active.
 
 | Route | Method | Handler | Description |
 |-------|--------|---------|-------------|
-| `/` | GET | `handleIndex` | Render SPA shell for the sessions route; `302` to the latest session when the `pi-web:v1:home-view` setting is `session` and there is one |
+| `/` | GET | `handleIndex` | Render SPA shell for the sessions route |
 | `/session` | GET | `handleSession` | Render SPA shell for the session route |
 | `/settings` | GET | `handleSettingsPage` | Render SPA shell for the settings route |
-| `/api/session` | GET | `handleApiSession` | JSON session data (full, `paginate=1` tail, or `from`/`count` window). Entries omit `message.diagnostics` and content-block `thinkingSignature`/`textSignature`, which the browser never reads; the cached session and the stored file keep them |
+| `/api/session` | GET | `handleApiSession` | JSON session data (full, `paginate=1` tail plus `outline` stubs when cut, or `from`/`count` window; see [Large sessions](#large-sessions)). Entries omit `message.diagnostics` and content-block `thinkingSignature`/`textSignature`, which the browser never reads; the cached session and the stored file keep them |
 | `/api/session/raw` | GET | `handleApiSessionRaw` | The stored session file byte-for-byte (`application/x-ndjson`, attachment) — the live "Download JSONL" |
 | `/api/sessions` | GET | `handleApiSessions` | JSON list of session summaries |
 | `/api/chat` | POST | `handleChat` | Send chat message (multipart) |
@@ -327,6 +327,34 @@ PWA / static asset routes (registered outside `Server.Register`):
 |-------|--------|
 | `/manifest.webmanifest`, `/sw.js`, `/icon.svg`, `/icon-maskable.svg`, `/pi-logo.svg`, `/cat.webm` | `internal/ui/pwa.go` (embedded assets) |
 | `/static/assets/app-*.js`, `/static/assets/...` | Embedded Vite SPA bundle and chunks (`internal/app/app.go` + `internal/frontend`) |
+
+## Large sessions
+
+Sessions with more than `ui.LargeSessionThreshold` entries (default 200,
+`PI_WEB_LARGE_SESSION_THRESHOLD`) load only their last
+`ui.LargeSessionTailEntries` entries (default 150,
+`PI_WEB_LARGE_SESSION_TAIL_ENTRIES`) in full. This applies to
+`/api/session?paginate=1` and to the bootstrap embedded in the `/session` shell
+(`sessionBootstrap`), both through `paginatedEntries` in
+`internal/server/handlers.go`.
+
+When that cut happens (`from > 0`) the response also carries `outline`: one stub
+per entry of the whole session, in file order (`len(outline) == total`), built by
+`outlineEntries` in `internal/server/outline.go`. A stub has the full entry's
+shape plus `"stub": true`, so the browser's tree, filters, search and stats run
+on it unchanged. Messages keep only role, timestamp, model, provider,
+stopReason, toolName, toolCallId, isError and usage, plus errorMessage and
+command cut to 200 runes. Their content becomes one text block (cut to 200
+runes) and, for assistants, the tool calls with string arguments only (cut to
+120 runes). toolResult content is empty. `custom_message` content and
+`branch_summary` summaries are cut to 200 runes, and `compaction` drops its
+summary. Other entry types are copied as-is. Stubs are fresh maps, so the
+shared cached session is never mutated.
+
+`from`/`count` windows and the full (no-parameter) mode never include
+`outline`. The static export/share snapshot (`prepareSessionPageData`) ignores
+both constants and always embeds every entry, because it has no server to load
+more from.
 
 ## Auth Flow
 

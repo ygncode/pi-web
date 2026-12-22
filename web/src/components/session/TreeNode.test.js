@@ -23,6 +23,21 @@ describe('TreeNode', () => {
     expect(container.querySelector('.tree-marker').textContent).toBe(' ');
   });
 
+  it('shows a spinner in place of the marker while loading', () => {
+    const { container } = render(TreeNode, { props: { id: 'n5', onPath: true, loading: true } });
+    const node = container.querySelector('.tree-node');
+    expect(node).toHaveClass('loading');
+    expect(node).toHaveAttribute('aria-busy', 'true');
+    expect(container.querySelector('.tree-marker svg.spinner')).not.toBeNull();
+    expect(container.querySelector('.tree-marker').textContent).toBe('');
+  });
+
+  it('is not busy by default', () => {
+    const { container } = render(TreeNode, { props: { id: 'n6' } });
+    expect(container.querySelector('.tree-node')).not.toHaveAttribute('aria-busy');
+    expect(container.querySelector('.tree-marker svg')).toBeNull();
+  });
+
   it('fires onnavigate with the node id on click', async () => {
     const onnavigate = vi.fn();
     render(TreeNode, { props: { id: 'n3', displayHtml: 'click me', onnavigate } });
