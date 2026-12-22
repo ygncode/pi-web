@@ -1,4 +1,4 @@
-import { test, expect, collapseScratchpad } from "../lib/test";
+import { test, expect, collapseScratchpad, isMobileLayout } from "../lib/test";
 import { uniqueSessionName, writeSession } from "../lib/sessions";
 
 // A long session loads only its newest entries in full, plus an outline of every
@@ -35,12 +35,13 @@ function buildLongSession(): unknown[] {
 }
 
 async function openOutline(page: import("@playwright/test").Page) {
-  if (await page.locator("#tree-toggle").isVisible()) {
-    // Mobile: the sidebar is a drawer.
-    const sidebar = page.locator("#sidebar");
-    if (!(await sidebar.evaluate((el) => el.classList.contains("open")))) {
-      await page.locator("#tree-toggle").dispatchEvent("click");
-    }
+  if (await isMobileLayout(page)) {
+    // Mobile: the sidebar is an off-screen drawer.
+    await page.locator("#tree-toggle").dispatchEvent("click");
+    await expect(page.locator("#sidebar")).toHaveClass(/open/);
+  } else if (await page.evaluate(() => document.body.classList.contains("sidebar-collapsed"))) {
+    // Desktop: the sidebar remembers being hidden; show it again.
+    await page.locator("#tree-toggle").click();
   }
   await page.locator('[aria-controls="sidebar-outline-panel"]').click();
   await expect(page.locator("#sidebar-outline-panel")).toBeVisible();
