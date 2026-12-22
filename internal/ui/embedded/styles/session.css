@@ -3089,11 +3089,16 @@
       padding-top: 0;
     }
 
-    .tool-execution + .tool-execution {
+    /* Each tool call renders a hidden ".tool-call-collapsed" placeholder right
+       before its ".tool-execution", so the gap rules match across it too.
+       Without that, text followed by a tool call had no gap at all. */
+    .tool-execution + .tool-execution,
+    .tool-execution + .tool-call-collapsed + .tool-execution {
       margin-top: var(--line-height);
     }
 
-    .assistant-text + .tool-execution {
+    .assistant-text + .tool-execution,
+    .assistant-text + .tool-call-collapsed + .tool-execution {
       margin-top: var(--line-height);
     }
 
