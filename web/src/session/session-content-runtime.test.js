@@ -41,4 +41,39 @@ describe('wireSessionContentRuntime', () => {
     expect(remove).toHaveBeenCalledWith('click', add.mock.calls[0][1]);
     expect(window.downloadSessionJson).toBe(previousDownload);
   });
+
+  it('downloads the stored session file instead of rebuilding from model.entries', () => {
+    document.body.innerHTML = '<div id="messages"></div>';
+    const previousCreateObjectURL = window.URL.createObjectURL;
+    const createObjectURL = vi.fn();
+    window.URL.createObjectURL = createObjectURL;
+    let clicked = null;
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function () {
+      clicked = { href: this.getAttribute('href'), download: this.download };
+    });
+
+    const { dispose } = wireSessionContentRuntime({
+      windowImpl: window,
+      documentImpl: document,
+      model: {
+        entries: [{ type: 'message', id: 'e1' }],
+        header: { id: 'sid' },
+        toolCallMap: new Map(),
+        labelMap: new Map(),
+      },
+      sessionId: '2026 a&b.jsonl',
+      contentRuntime: { afterRender: null },
+      applyLazyHighlighting: vi.fn(),
+    });
+
+    window.downloadSessionJson();
+    dispose();
+
+    expect(clicked).toEqual({
+      href: '/api/session/raw?id=2026%20a%26b.jsonl',
+      download: '2026 a&b.jsonl',
+    });
+    expect(createObjectURL).not.toHaveBeenCalled();
+    window.URL.createObjectURL = previousCreateObjectURL;
+  });
 });

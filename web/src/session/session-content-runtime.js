@@ -2,8 +2,8 @@
 // model.activePath as <SessionEntry> components and runs afterRender(container)
 // after each (re)render; this supplies that afterRender hook (toggle state +
 // lazy highlight), the per-message copy/fork/label delegated handler, and the
-// download-JSONL action. Also builds the sessionFormat object setupSessionUi
-// needs. Live-only — the static export wires its own afterRender in export-entry.
+// download-JSONL action (streams the stored file from /api/session/raw). Also
+// builds the sessionFormat object setupSessionUi needs. Live-only — the static export wires its own afterRender in export-entry.
 
 import { setIconElement, Loader } from '../shared/icons.js';
 import { t } from '../shared/i18n.js';
@@ -21,7 +21,7 @@ import {
 import {
   buildShareUrl,
   copyToClipboard,
-  downloadSessionJson,
+  downloadSessionFile,
 } from './render/session-entry-actions.js';
 
 export function wireSessionContentRuntime({
@@ -49,14 +49,7 @@ export function wireSessionContentRuntime({
   };
 
   const previousDownloadSessionJson = target.downloadSessionJson;
-  target.downloadSessionJson = () =>
-    downloadSessionJson({
-      entries: model.entries,
-      header: model.header,
-      documentImpl,
-      URLImpl: target.URL,
-      BlobImpl: target.Blob,
-    });
+  target.downloadSessionJson = () => downloadSessionFile(sessionId, { documentImpl });
 
   // Fork a new session starting at an entry.
   const forkEntry = (entryId, btn) => {

@@ -119,8 +119,15 @@ Browser GET /api/session?id=<id>
            │
            ├──▶ sessions.ParseFile → Session struct when cache is stale
            │
-           └──▶ Write JSON response for SessionPage.svelte
+           └──▶ Write JSON response for SessionPage.svelte (entries minus
+                 message.diagnostics and content signatures; the cached
+                 session is never mutated — only changed maps are copied)
 ```
+
+"Download JSONL" in the live app navigates to `GET /api/session/raw?id=<id>`,
+which streams the stored file unchanged, so the download keeps the fields the
+browser payload omits. The static export has no server and rebuilds the file
+from its embedded entries.
 
 ## Data Flow: Chat Message
 

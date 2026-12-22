@@ -83,6 +83,10 @@ Security: `filepath.Base(id) != id` prevents path traversal.
 
 For large sessions, `from`/`count` pagination can return an entry window. The Svelte route and `load-earlier` UI use this to prepend older entries.
 
+In every mode (and in the bootstrap embedded in the `/session` HTML), entries omit `message.diagnostics` (pi's full request record, repeated every turn) and the `thinkingSignature`/`textSignature` on `message.content[]` blocks. The UI never reads them and they are most of a long session's bytes. `browserEntries` (`internal/server/session_payload.go`) copies only the entry, message, and content blocks it changes, so the shared cached session keeps them.
+
+The header's "Download JSONL" uses `GET /api/session/raw?id=<id>`, which streams the stored file unchanged so pi can still continue a downloaded session.
+
 ### 6. SSE Subscription
 
 After session UI initialization, the browser connects to:
