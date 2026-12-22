@@ -523,7 +523,7 @@ func (s *Server) handleAvailableModels(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 10*time.Second)
 	defer cancel()
 
-	data, err := s.models(ctx)
+	data, err := s.models(ctx, r.URL.Query().Get("refresh") == "1")
 	if err != nil {
 		if errors.Is(err, context.DeadlineExceeded) {
 			writeJSONError(w, http.StatusGatewayTimeout, "timed out waiting for model list")

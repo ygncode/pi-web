@@ -297,6 +297,7 @@ export default {
   'composer.removeAttachment': '移除附件',
   'composer.expand': '展开编辑器',
   'composer.searchModels': '搜索模型…',
+  'composer.refreshModels': '从 pi 重新加载模型列表',
   'composer.switchModel': '切换模型',
   'composer.switchEffort': '切换强度',
   'composer.modelPlaceholder': '模型',

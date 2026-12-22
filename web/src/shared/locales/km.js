@@ -299,6 +299,7 @@ export default {
   'composer.removeAttachment': 'លុបឯកសារភ្ជាប់',
   'composer.expand': 'ពង្រីកកម្មវិធីសរសេរ',
   'composer.searchModels': 'ស្វែងរកម៉ូដែល…',
+  'composer.refreshModels': 'ផ្ទុកបញ្ជីម៉ូដែលពី pi ឡើងវិញ',
   'composer.switchModel': 'ប្ដូរម៉ូដែល',
   'composer.switchEffort': 'ប្ដូរកម្រិតការខិតខំ',
   'composer.modelPlaceholder': 'ម៉ូដែល',

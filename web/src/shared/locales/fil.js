@@ -303,6 +303,7 @@ export default {
   'composer.removeAttachment': 'Alisin ang attachment',
   'composer.expand': 'Palawakin ang composer',
   'composer.searchModels': 'Maghanap ng model…',
+  'composer.refreshModels': 'I-reload ang listahan ng mga modelo mula sa pi',
   'composer.switchModel': 'Palitan ang model',
   'composer.switchEffort': 'Palitan ang antas ng effort',
   'composer.modelPlaceholder': 'Model',

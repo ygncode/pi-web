@@ -300,6 +300,7 @@ export default {
   'composer.removeAttachment': 'Hapus lampiran',
   'composer.expand': 'Perluas editor',
   'composer.searchModels': 'Cari model…',
+  'composer.refreshModels': 'Muat ulang daftar model dari pi',
   'composer.switchModel': 'Ganti model',
   'composer.switchEffort': 'Ganti tingkat usaha',
   'composer.modelPlaceholder': 'Model',

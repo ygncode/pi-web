@@ -7,6 +7,7 @@ function createDom() {
     <button id="pi-chat-model-label">Model</button>
     <div id="pi-chat-model-popup" style="display:none">
       <input id="pi-chat-model-search" />
+      <button id="pi-chat-model-refresh"></button>
       <div id="pi-chat-model-list"></div>
     </div>
     <textarea id="pi-chat-message"></textarea>
@@ -116,6 +117,66 @@ describe('setupModelSelector', () => {
       api.close(false);
 
       expect(textarea.focus).not.toHaveBeenCalled();
+      cleanupDom(el);
+    });
+  });
+
+  describe('refresh button', () => {
+    const json = (models) => Promise.resolve({ ok: true, json: () => Promise.resolve({ models }) });
+    const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+    it('asks the server for a fresh list and redraws the open popup', async () => {
+      const el = createDom();
+      const listModels = vi
+        .fn()
+        .mockReturnValueOnce(json([{ provider: 'xai', id: 'grok' }]))
+        .mockReturnValueOnce(
+          json([
+            { provider: 'xai', id: 'grok' },
+            { provider: 'claude-code', id: 'claude-opus-5-5' },
+          ]),
+        );
+      const api = setupModelSelector({
+        documentImpl: document,
+        sessionId: 's',
+        chatApi: { listModels },
+      });
+      await tick();
+      api.open();
+      const list = document.getElementById('pi-chat-model-list');
+      expect(list.textContent).not.toContain('claude-opus-5-5');
+
+      document.getElementById('pi-chat-model-refresh').click();
+      await tick();
+      await tick();
+
+      expect(listModels).toHaveBeenCalledTimes(2);
+      expect(listModels).toHaveBeenLastCalledWith({ refresh: true });
+      expect(list.textContent).toContain('claude-opus-5-5');
+      expect(document.getElementById('pi-chat-model-refresh').disabled).toBe(false);
+      cleanupDom(el);
+    });
+
+    it('ignores clicks while a refresh is in flight', async () => {
+      const el = createDom();
+      let resolveRefresh;
+      const listModels = vi
+        .fn()
+        .mockReturnValueOnce(json([{ provider: 'xai', id: 'grok' }]))
+        .mockReturnValueOnce(new Promise((resolve) => (resolveRefresh = resolve)));
+      setupModelSelector({ documentImpl: document, sessionId: 's', chatApi: { listModels } });
+      await tick();
+      const button = document.getElementById('pi-chat-model-refresh');
+
+      button.click();
+      button.click();
+      expect(listModels).toHaveBeenCalledTimes(2);
+      expect(button.disabled).toBe(true);
+
+      resolveRefresh({ ok: true, json: () => Promise.resolve({ models: [] }) });
+      await tick();
+      await tick();
+      expect(button.disabled).toBe(false);
       cleanupDom(el);
     });
   });

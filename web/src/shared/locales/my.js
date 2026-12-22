@@ -303,6 +303,7 @@ export default {
   'composer.removeAttachment': 'ပူးတွဲ ဖယ်ရှားမည်',
   'composer.expand': 'ရေးသားကိရိယာ ချဲ့',
   'composer.searchModels': 'မော်ဒယ်များ ရှာဖွေ…',
+  'composer.refreshModels': 'pi မှ မော်ဒယ်စာရင်းကို ပြန်တင်ပါ',
   'composer.switchModel': 'မော်ဒယ် ပြောင်း',
   'composer.switchEffort': 'ကြိုးစားမှုအဆင့် ပြောင်း',
   'composer.modelPlaceholder': 'မော်ဒယ်',

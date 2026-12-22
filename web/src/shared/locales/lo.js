@@ -298,6 +298,7 @@ export default {
   'composer.removeAttachment': 'ລຶບໄຟລ໌ແນບ',
   'composer.expand': 'ຂະຫຍາຍຕົວຂຽນ',
   'composer.searchModels': 'ຄົ້ນຫາໂມເດວ…',
+  'composer.refreshModels': 'ໂຫຼດລາຍການໂມເດວຄືນໃໝ່ຈາກ pi',
   'composer.switchModel': 'ສະຫຼັບໂມເດວ',
   'composer.switchEffort': 'ສະຫຼັບລະດັບຄວາມພະຍາຍາມ',
   'composer.modelPlaceholder': 'ໂມເດວ',

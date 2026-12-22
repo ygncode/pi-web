@@ -299,6 +299,7 @@ export default {
   'composer.removeAttachment': 'Buang lampiran',
   'composer.expand': 'Kembangkan editor',
   'composer.searchModels': 'Cari model…',
+  'composer.refreshModels': 'Muat semula senarai model daripada pi',
   'composer.switchModel': 'Tukar model',
   'composer.switchEffort': 'Tukar tahap usaha',
   'composer.modelPlaceholder': 'Model',
