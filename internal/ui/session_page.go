@@ -30,17 +30,19 @@ var liveMenuCss string
 //go:embed embedded/styles/palette.css
 var livePaletteCss string
 
-// LargeSessionTailEntries controls how many trailing entries get embedded
-// in the initial HTML render for huge sessions. The frontend exposes a
-// "Load earlier" affordance that fetches preceding windows via
-// /api/session?id=...&from=N&count=K.
+// Sessions with more than LargeSessionThreshold entries load only their last
+// LargeSessionTailEntries entries in full on the live page (/api/session
+// paginate=1 and the /session bootstrap), plus an outline stub of every entry.
+// The frontend exposes "Load earlier" and outline clicks that fetch preceding
+// windows via /api/session?id=...&from=N&count=K. The export/share snapshot
+// ignores both and always embeds every entry.
 //
 // Defaults are production values; both are overridable via env vars so tests
 // (and future config plumbing) can trigger truncation with a small session
 // instead of rendering thousands of entries. Read once at startup.
 var (
-	LargeSessionThreshold   = envInt("PI_WEB_LARGE_SESSION_THRESHOLD", 1500)
-	LargeSessionTailEntries = envInt("PI_WEB_LARGE_SESSION_TAIL_ENTRIES", 1000)
+	LargeSessionThreshold   = envInt("PI_WEB_LARGE_SESSION_THRESHOLD", 200)
+	LargeSessionTailEntries = envInt("PI_WEB_LARGE_SESSION_TAIL_ENTRIES", 150)
 )
 
 func envInt(name string, def int) int {
@@ -55,10 +57,8 @@ func envInt(name string, def int) int {
 // prepareSessionPageData computes the payload (base64-encoded session data,
 // themed CSS, and body attributes) for the static export/share snapshot.
 //
-// For sessions with more than LargeSessionThreshold entries we embed only the
-// tail (LargeSessionTailEntries) and add { truncated, total, from } fields so
-// the frontend can render a "Load earlier" banner and lazily fetch preceding
-// windows. Small sessions get the full payload as before — zero behavior change.
+// The snapshot has no server to load more from, so it always embeds every
+// entry, however long the session (total == len(entries), from 0, not truncated).
 func prepareSessionPageData(session sessions.Session, cssTemplate string) (dataBase64, css, bodyAttrs string) {
 	leafID := ""
 	for i := len(session.Entries) - 1; i >= 0; i-- {
@@ -71,27 +71,17 @@ func prepareSessionPageData(session sessions.Session, cssTemplate string) (dataB
 		}
 	}
 
-	total := len(session.Entries)
-	entries := session.Entries
-	from := 0
-	truncated := false
-	if total > LargeSessionThreshold {
-		from = total - LargeSessionTailEntries
-		entries = session.Entries[from:]
-		truncated = true
-	}
-
 	sessionData := map[string]any{
 		"header":        session.Header,
-		"entries":       entries,
+		"entries":       session.Entries,
 		"name":          session.Name,
 		"leafId":        leafID,
 		"systemPrompt":  nil,
 		"tools":         nil,
 		"renderedTools": nil,
-		"total":         total,
-		"from":          from,
-		"truncated":     truncated,
+		"total":         len(session.Entries),
+		"from":          0,
+		"truncated":     false,
 	}
 
 	dataJSON, _ := json.Marshal(sessionData)
