@@ -24,7 +24,7 @@
     Tag,
   } from '../../shared/icons.js';
   import * as sidebarApi from '../../session/ui/sidebar.js';
-  import { openVersionModal } from '../../shared/version.js';
+  import { applyVersionStatus, openVersionModal } from '../../shared/version.js';
   import { navigate, handleNavClick, backState } from '../../shared/navigation.js';
   import { openSessionPalette } from '../../shared/command-palette-runtime.js';
   import { openModelUsage, openFork, openDiff } from '../../session/session-modals.svelte.js';
@@ -85,6 +85,9 @@
   let closeMenu = () => {};
 
   onMount(() => {
+    // The app-wide version controller fills [data-version-status] when it
+    // fetches; this menu may mount afterwards (e.g. on in-app navigation).
+    applyVersionStatus();
     const menuBtn = document.getElementById('command-menu-btn');
     const desktopPopover = document.getElementById('command-menu-popover');
     const mobileBackdrop = document.getElementById('mobile-command-backdrop');

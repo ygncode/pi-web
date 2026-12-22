@@ -97,6 +97,10 @@
     align-items: center;
     gap: 9px;
     min-width: 0;
+    /* Never squeeze the label below its text: a long trailing status (e.g.
+       "v0.0.1-beta.39 → v0.0.1-beta.40") would otherwise be drawn over it. */
+    flex-shrink: 0;
+    white-space: nowrap;
 }
 .menu-item-label svg {
     flex-shrink: 0;
@@ -339,6 +343,15 @@
     color: var(--pi-menu-muted-color, var(--muted));
     flex-shrink: 0;
     white-space: nowrap;
+}
+
+/* A long status ("v0.0.1-beta.39 → v0.0.1-beta.40") that doesn't fit beside
+   the label wraps onto its own right-aligned line instead of overlapping it. */
+[data-version-row].web-menu-item,
+[data-version-row].command-menu-item,
+[data-version-row].mobile-command-item {
+    flex-wrap: wrap;
+    row-gap: 2px;
 }
 
 .version-status.has-update {
