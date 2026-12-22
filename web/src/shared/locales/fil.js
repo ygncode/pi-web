@@ -38,6 +38,14 @@ export default {
   'index.newSession': 'Bagong Session',
   'index.manageProjects': 'Pamahalaan ang mga Proyekto',
   'index.startNewSession': 'Magsimula ng bagong session',
+  'index.homeViewTitle': 'Paano dapat magbukas ang pi-web?',
+  'index.homeViewIntro':
+    'Piliin kung ano ang makikita mo kapag binuksan mo ang pi-web. Maaari mo itong baguhin sa ibang pagkakataon sa Mga Setting.',
+  'index.homeViewListHint':
+    'I-browse ang lahat ng iyong session, na nakapangkat ayon sa petsa o proyekto.',
+  'index.homeViewSessionHint':
+    'Direktang bumalik sa iyong pinakahuling session, at laktawan ang listahang ito. I-browse ang iba pang mga session mula sa sidebar nito.',
+  'index.homeViewSaveFailed': 'Hindi ma-save ang iyong pinili. Subukan muli.',
   'index.sessionPathPlaceholder': '/path/sa/proyekto o ~/proyekto',
   'index.manageProjectsTitle': 'Pamahalaan ang mga proyekto',
   'index.filterProjects': 'I-filter ang mga proyekto',
@@ -366,6 +374,11 @@ export default {
   'settings.sessionsList': 'Listahan ng Session',
   'settings.spinnerStyle': 'Estilo ng spinner',
   'settings.spinnerStyleHint': 'Animasyon na ipinapakita katabi ng mga tumatakbong session.',
+  'settings.homeView': 'Buksan ang pi-web sa',
+  'settings.homeViewHint':
+    'Kung ano ang makikita mo kapag binuksan mo ang pi-web. Sa Pinakahuling session, lalaktawan ang listahan ng mga session; i-browse ang iba pang mga session mula sa sidebar ng session.',
+  'settings.homeViewList': 'Listahan ng mga session',
+  'settings.homeViewSession': 'Pinakabagong session',
   'settings.defaultLayout': 'Default na layout',
   'settings.defaultLayoutHint': 'Kung paano pinangkat ang listahan ng session sa pag-load.',
   'settings.showBtw': 'Ipakita ang mga btw chat sa listahan',

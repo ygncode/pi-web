@@ -270,7 +270,7 @@ returns the worker to `idle` itself unless a run is already active.
 
 | Route | Method | Handler | Description |
 |-------|--------|---------|-------------|
-| `/` | GET | `handleIndex` | Render SPA shell for the sessions route |
+| `/` | GET | `handleIndex` | Render SPA shell for the sessions route; `302` to the latest session when the `pi-web:v1:home-view` setting is `session` and there is one |
 | `/session` | GET | `handleSession` | Render SPA shell for the session route |
 | `/settings` | GET | `handleSettingsPage` | Render SPA shell for the settings route |
 | `/api/session` | GET | `handleApiSession` | JSON session data |
