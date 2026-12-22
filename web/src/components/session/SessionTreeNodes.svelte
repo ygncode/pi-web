@@ -12,7 +12,8 @@
   // `model` falls back to context; tests/export inject it directly.
   // `onNavigate(id)` lets the host route a node click through its own navigator
   // (which renders content); when omitted we just move the model's view state.
-  let { model = getSessionModel(), onNavigate } = $props();
+  // `loadingId` marks the node whose full entries the live host is fetching.
+  let { model = getSessionModel(), onNavigate, loadingId = '' } = $props();
 
   let containerEl = $state(null);
 
@@ -51,6 +52,7 @@
       displayHtml={displayHtml(flatNode)}
       onPath={model.activePathIds.has(flatNode.node.entry.id)}
       active={flatNode.node.entry.id === model.currentTargetId}
+      loading={flatNode.node.entry.id === loadingId}
       onnavigate={navigate}
     />
   {/each}

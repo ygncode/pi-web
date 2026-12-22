@@ -205,6 +205,7 @@ export default {
   'session.loadEarlierCount': '{count} frühere laden',
   'session.loadingEarlier': 'Wird geladen…',
   'session.loadEarlierFailed': 'Laden fehlgeschlagen: {error}',
+  'session.outlineLoadFailed': 'Diese Nachrichten konnten nicht geladen werden: {error}',
   'session.labelSaveFailed': 'Failed to save label',
 
   // ── Session command menu ──

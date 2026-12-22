@@ -3,6 +3,7 @@
   import { t } from '../../shared/i18n.js';
   import { sessionRuntime } from '../../session/session-runtime.js';
   import { getSessionRuntime } from '../../session/session-runtime-context.js';
+  import { loadEntries } from '../../session/live/load-entries.js';
   import { onMount } from 'svelte';
   import { hideSidebar, setSidebarOpen, setupSidebarResize } from '../../session/ui/sidebar.js';
   import SessionSidebarProjects from './SessionSidebarProjects.svelte';
@@ -19,6 +20,7 @@
     runningSessionIds = null,
     runningSessionProjects = null,
     projectsRevision = 0,
+    fetchImpl = null,
   } = $props();
 
   const SIDEBAR_TAB_KEY = 'pi-web:v1:left-sidebar-tab';
@@ -66,12 +68,48 @@
   // sidebar is mounted (once per /session visit).
   onMount(() => setupSidebarResize());
 
+  let loadingId = $state('');
+  let loadError = $state('');
+
+  // A pending load or its error belongs to the session it was clicked in.
+  $effect(() => {
+    void model;
+    loadingId = '';
+    loadError = '';
+  });
+
   // Route a tree-node click through the shared navigator so message content
   // scrolls after the reactive render. Navigate to the newest leaf under the
   // clicked node, with the clicked node as the scroll target; auto-close the
-  // drawer on mobile.
-  function onNavigate(id) {
-    const leaf = model?.newestLeaf(id) || id;
+  // drawer on mobile. In a long session the root→node path may still be outline
+  // stubs: load those entries first, so the content pane only ever gets full
+  // entries. A newer click (or a session switch) supersedes a pending one.
+  async function onNavigate(id) {
+    const clickedModel = model;
+    const leaf = clickedModel?.newestLeaf(id) || id;
+    const from = clickedModel?.firstUnloadedIndex?.(leaf, id) ?? -1;
+    loadError = '';
+    loadingId = '';
+    if (from >= 0 && from < clickedModel.from) {
+      loadingId = id;
+      try {
+        await loadEntries({
+          model: clickedModel,
+          sessionId,
+          from,
+          count: clickedModel.from - from,
+          fetchImpl: fetchImpl || window.fetch.bind(window),
+        });
+      } catch (err) {
+        if (loadingId === id && model === clickedModel) {
+          loadingId = '';
+          loadError = err?.message || String(err);
+        }
+        return;
+      }
+      if (loadingId !== id || model !== clickedModel) return;
+      loadingId = '';
+    }
     const navigateTo = getSessionRuntime().navigateTo;
     navigateTo?.(leaf, 'target', id);
     if (sessionRuntime.layout?.isMobileLayout?.()) sessionRuntime.layout?.closeSidebar?.();
@@ -190,10 +228,10 @@
           >{/each}
       </div>
     </div>
-    {#if model}<SessionTreeNodes {model} {onNavigate} />{:else}<div
-        class="tree-container"
-        id="tree-container"
-      ></div>
+    {#if model}<SessionTreeNodes {model} {onNavigate} {loadingId} />
+      {#if loadError}<div class="tree-status" id="tree-load-error" role="alert">
+          {t('session.outlineLoadFailed', { error: loadError })}
+        </div>{/if}{:else}<div class="tree-container" id="tree-container"></div>
       <div class="tree-status" id="tree-status"></div>{/if}
   </div>
 </aside>
