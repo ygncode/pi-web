@@ -56,7 +56,7 @@ func newBenchServer(b *testing.B, numSessions, messagesPerSession int) (*Server,
 			_, err := w.Write([]byte("<html><body>spa</body></html>"))
 			return err
 		},
-		Models: func(ctx context.Context) (json.RawMessage, error) { return nil, nil },
+		Models: func(ctx context.Context, refresh bool) (json.RawMessage, error) { return nil, nil },
 	})
 	if err != nil {
 		b.Fatalf("New: %v", err)

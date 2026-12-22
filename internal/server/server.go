@@ -45,8 +45,10 @@ type Deps struct {
 	Cache               *sessions.Cache
 	RenderExportSession func(s sessions.Session, theme string) string
 	RenderAppShell      func(w io.Writer, bootstrap string) error
-	Models              func(ctx context.Context) (json.RawMessage, error)
-	Now                 func() time.Time
+	// Models returns pi's get_available_models payload; refresh asks pi again
+	// instead of serving the cached list.
+	Models func(ctx context.Context, refresh bool) (json.RawMessage, error)
+	Now    func() time.Time
 	// Updater reports current/latest version + changelog. Optional; when nil
 	// the version endpoints are not registered.
 	Updater *updater.Checker
@@ -77,7 +79,7 @@ type Server struct {
 	now                   func() time.Time
 	renderExportSession   func(s sessions.Session, theme string) string
 	renderAppShell        func(w io.Writer, bootstrap string) error
-	models                func(ctx context.Context) (json.RawMessage, error)
+	models                func(ctx context.Context, refresh bool) (json.RawMessage, error)
 	lastKnown             map[string]struct{} // session ids currently broadcast as running
 	lastKnownMu           sync.Mutex
 	push                  *PushManager

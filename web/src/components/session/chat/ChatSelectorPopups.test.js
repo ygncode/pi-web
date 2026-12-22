@@ -20,6 +20,9 @@ describe('ChatSelectorPopups', () => {
       t('composer.searchModels'),
     );
     expect(document.getElementById('pi-chat-model-list').className).toBe('pi-chat-model-list');
+    expect(document.getElementById('pi-chat-model-refresh').getAttribute('aria-label')).toBe(
+      t('composer.refreshModels'),
+    );
 
     expect(document.getElementById('pi-chat-thinking-popup').className).toBe(
       'pi-chat-thinking-popup',

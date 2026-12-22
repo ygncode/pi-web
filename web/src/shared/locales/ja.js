@@ -301,6 +301,7 @@ export default {
   'composer.removeAttachment': '添付を削除',
   'composer.expand': 'エディタを展開',
   'composer.searchModels': 'モデルを検索…',
+  'composer.refreshModels': 'pi からモデル一覧を再読み込み',
   'composer.switchModel': 'モデルを切り替え',
   'composer.switchEffort': '強度を切り替え',
   'composer.modelPlaceholder': 'モデル',

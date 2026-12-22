@@ -59,4 +59,10 @@ describe('chat api helpers', () => {
     expect(fetchImpl).toHaveBeenNthCalledWith(1, '/api/files?id=s.jsonl&q=src%2Fa%20b', { signal });
     expect(fetchImpl).toHaveBeenNthCalledWith(2, '/api/files?id=s.jsonl&q=', { signal: undefined });
   });
+
+  it('asks for a fresh model list on refresh', async () => {
+    const fetchImpl = vi.fn(() => Promise.resolve(new Response('{}')));
+    await listModels({ fetchImpl, refresh: true });
+    expect(fetchImpl).toHaveBeenCalledWith('/api/models?refresh=1');
+  });
 });

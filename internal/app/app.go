@@ -90,8 +90,8 @@ func Main(version string) {
 		Cache:               sessions.NewCache(),
 		RenderExportSession: ui.RenderExportSessionPage,
 		RenderAppShell:      ui.RenderAppShell,
-		Models: func(ctx context.Context) (json.RawMessage, error) {
-			return defaultModelsCache.get(ctx)
+		Models: func(ctx context.Context, refresh bool) (json.RawMessage, error) {
+			return defaultModelsCache.get(ctx, refresh)
 		},
 		Updater:               versionChecker,
 		RunInstall:            runInstall,

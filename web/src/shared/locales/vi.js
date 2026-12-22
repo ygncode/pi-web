@@ -299,6 +299,7 @@ export default {
   'composer.removeAttachment': 'Xóa tệp đính kèm',
   'composer.expand': 'Mở rộng trình soạn',
   'composer.searchModels': 'Tìm mô hình…',
+  'composer.refreshModels': 'Tải lại danh sách model từ pi',
   'composer.switchModel': 'Đổi mô hình',
   'composer.switchEffort': 'Đổi mức nỗ lực',
   'composer.modelPlaceholder': 'Mô hình',

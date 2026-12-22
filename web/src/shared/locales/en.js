@@ -301,6 +301,7 @@ export default {
   'composer.removeAttachment': 'Remove attachment',
   'composer.expand': 'Expand composer',
   'composer.searchModels': 'Search models…',
+  'composer.refreshModels': 'Reload the model list from pi',
   'composer.switchModel': 'Switch model',
   'composer.switchEffort': 'Switch effort',
   'composer.modelPlaceholder': 'Model',

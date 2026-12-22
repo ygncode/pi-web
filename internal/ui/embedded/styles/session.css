@@ -4420,10 +4420,35 @@
       flex-direction: column;
       max-height: 320px;
     }
+    .pi-chat-model-search-row {
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid var(--dim);
+      flex-shrink: 0;
+    }
+    .pi-chat-model-refresh {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      margin-right: 4px;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .pi-chat-model-refresh:hover { color: var(--text); background: var(--surface-2, rgba(255,255,255,0.06)); }
+    .pi-chat-model-refresh:disabled { cursor: progress; opacity: 0.6; }
+    .pi-chat-model-refresh.loading svg { animation: pi-chat-model-refresh-spin 0.9s linear infinite; }
+    @keyframes pi-chat-model-refresh-spin { to { transform: rotate(360deg); } }
     .pi-chat-model-search {
+      flex: 1;
+      min-width: 0;
       background: transparent;
       border: none;
-      border-bottom: 1px solid var(--dim);
       color: var(--text);
       font-size: 11px;
       font-family: inherit;

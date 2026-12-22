@@ -301,6 +301,7 @@ export default {
   'composer.removeAttachment': 'Quitar adjunto',
   'composer.expand': 'Expandir editor',
   'composer.searchModels': 'Buscar modelos…',
+  'composer.refreshModels': 'Recargar la lista de modelos desde pi',
   'composer.switchModel': 'Cambiar modelo',
   'composer.switchEffort': 'Cambiar esfuerzo',
   'composer.modelPlaceholder': 'Modelo',

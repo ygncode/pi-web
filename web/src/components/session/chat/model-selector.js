@@ -58,6 +58,7 @@ export function setupModelSelector({
   const popupSearch = documentImpl.getElementById('pi-chat-model-search');
   const popupList = documentImpl.getElementById('pi-chat-model-list');
   const modelLabelBtn = documentImpl.getElementById('pi-chat-model-label');
+  const refreshBtn = documentImpl.getElementById('pi-chat-model-refresh');
 
   // Always show the label button so the user can open the model picker.
   // Server may have hidden it when no model was detected at page load.
@@ -154,54 +155,73 @@ export function setupModelSelector({
     }
   });
 
+  function updateToggleFromStatus(provider, modelId) {
+    if (!provider || !modelId) return;
+    const model = findModel(allModels, provider, modelId);
+    if (model) setSelected(model);
+  }
+
+  // Fetch the model list and redraw the popup. refresh=true asks pi again
+  // instead of the server's cached list (the popup's refresh button).
+  function loadModels({ refresh = false } = {}) {
+    return chatApi
+      .listModels(refresh ? { refresh: true } : undefined)
+      .then((res) => {
+        if (!res.ok) throw new Error('api error');
+        return res.json();
+      })
+      .then((data) => {
+        if (!data.models || data.models.length === 0) {
+          allModels = [];
+          if (popupList) {
+            popupList.innerHTML =
+              '<div class="model-empty">No models configured<br><small>Run <code>pi setup</code> to configure</small></div>';
+          }
+          return;
+        }
+        allModels = data.models;
+        if (popup && popup.style.display !== 'none') {
+          renderPopupList(popupSearch ? popupSearch.value : '');
+        }
+        setWorkerModelUpdate(updateToggleFromStatus);
+        const detected = detectCurrentModel(entries);
+        if (detected.modelId) {
+          const model = findModel(allModels, detected.provider, detected.modelId);
+          if (model) {
+            setSelected(model);
+            const detectedLabel = modelDisplayLabel(model);
+            if (detectedLabel && !getKnownModelLabel()) {
+              setKnownModelLabel(detectedLabel);
+              setModelLabel(detectedLabel);
+            }
+          }
+        }
+      })
+      .catch(() => {
+        // Model list fetch failed; button still works (shows empty list).
+        if (popupList) {
+          popupList.innerHTML =
+            '<div class="model-empty">Failed to load models<br><small>Check that <code>pi</code> is on PATH</small></div>';
+        }
+      });
+  }
+
+  refreshBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (refreshBtn.disabled) return;
+    refreshBtn.disabled = true;
+    refreshBtn.classList.add('loading');
+    loadModels({ refresh: true }).finally(() => {
+      refreshBtn.disabled = false;
+      refreshBtn.classList.remove('loading');
+      popupSearch?.focus();
+    });
+  });
+
   // Load the model list asynchronously; the button is already wired.
   // Fire-and-forget: the popup opens immediately (Ctrl+L) and renders
   // available models as they load.
-  chatApi
-    .listModels()
-    .then((res) => {
-      if (!res.ok) throw new Error('api error');
-      return res.json();
-    })
-    .then((data) => {
-      if (!data.models || data.models.length === 0) {
-        allModels = [];
-        if (popupList) {
-          popupList.innerHTML =
-            '<div class="model-empty">No models configured<br><small>Run <code>pi setup</code> to configure</small></div>';
-        }
-        return;
-      }
-      allModels = data.models;
-      if (popup && popup.style.display !== 'none') {
-        renderPopupList(popupSearch ? popupSearch.value : '');
-      }
-      function updateToggleFromStatus(provider, modelId) {
-        if (!provider || !modelId) return;
-        const model = findModel(allModels, provider, modelId);
-        if (model) setSelected(model);
-      }
-      setWorkerModelUpdate(updateToggleFromStatus);
-      const detected = detectCurrentModel(entries);
-      if (detected.modelId) {
-        const model = findModel(allModels, detected.provider, detected.modelId);
-        if (model) {
-          setSelected(model);
-          const detectedLabel = modelDisplayLabel(model);
-          if (detectedLabel && !getKnownModelLabel()) {
-            setKnownModelLabel(detectedLabel);
-            setModelLabel(detectedLabel);
-          }
-        }
-      }
-    })
-    .catch(() => {
-      // Model list fetch failed; button still works (shows empty list).
-      if (popupList) {
-        popupList.innerHTML =
-          '<div class="model-empty">Failed to load models<br><small>Check that <code>pi</code> is on PATH</small></div>';
-      }
-    });
+  loadModels();
 
   return api;
 }
