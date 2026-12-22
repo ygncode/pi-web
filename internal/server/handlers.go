@@ -289,10 +289,11 @@ func paginatedEntries(entries []map[string]any) (out []map[string]any, total, fr
 
 // sessionResponseMap is the JSON shape the SPA consumes for a session, shared by
 // the /api/session endpoint and the bootstrap embedded in the page shell.
+// Entries are stripped of fields the browser never reads (see browserEntries).
 func sessionResponseMap(session sessions.Session, entries []map[string]any, total, from int) map[string]any {
 	return map[string]any{
 		"header":             session.Header,
-		"entries":            entries,
+		"entries":            browserEntries(entries),
 		"name":               session.Name,
 		"total":              total,
 		"from":               from,
