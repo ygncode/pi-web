@@ -127,6 +127,12 @@ func (s *Server) ThemeSetting() string {
 	return s.getSetting("pi-web-theme", "dark")
 }
 
+// HomeViewSetting returns what opening pi-web shows ("list", "session", or ""
+// until chosen), injected into the shell so the first render knows it.
+func (s *Server) HomeViewSetting() string {
+	return s.getSetting(settingHomeView, "")
+}
+
 // LocaleSettings returns the persisted locale and the raw stored custom
 // languages JSON, used for server-side injection so the SPA renders in the
 // saved language on first paint, even on a fresh browser origin. ok is false

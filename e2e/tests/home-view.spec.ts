@@ -78,35 +78,51 @@ test.describe.serial("home view", () => {
     await expect(page.locator("#messages")).toBeVisible();
   });
 
-  test("with the latest session chosen, Sessions links and Back never show the list", async ({
+  test("with the latest session chosen, the list is never shown", async ({
     page,
   }) => {
     await postSettings({ [HOME_VIEW]: "session" });
-    const { sessions } = await (await fetch(`${server.baseURL}/api/sessions`)).json();
+    const { sessions } = await (
+      await fetch(`${server.baseURL}/api/sessions`)
+    ).json();
     expect(sessions.length).toBeGreaterThan(1);
     // /api/sessions summaries serialize the id as "ID".
-    const idOf = (session: { ID?: string; id?: string }) => session.ID ?? session.id ?? "";
+    const idOf = (session: { ID?: string; id?: string }) =>
+      session.ID ?? session.id ?? "";
     const latest = `${server.baseURL}/session?id=${encodeURIComponent(idOf(sessions[0]))}`;
     const other = `${server.baseURL}/session?id=${encodeURIComponent(idOf(sessions[1]))}`;
     const list = page.locator("[data-sessions-content]");
 
-    // "← Sessions" on the latest session stays on it.
-    await page.goto(latest);
-    await expect(page.locator("#messages")).toBeVisible();
-    await page.locator(".session-header-back").click();
-    await expect(page).toHaveURL(latest);
-    await expect(list).toHaveCount(0);
-
-    // "← Sessions" on another session opens the latest one, and Back returns
-    // to where you were instead of the list.
+    // There is no list to go back to, so the header has no "← Sessions" link.
     await page.goto(other);
     await expect(page.locator("#messages")).toBeVisible();
-    await page.locator(".session-header-back").click();
+    await expect(
+      page.locator(".session-header-bar .session-header-back"),
+    ).toHaveCount(0);
+
+    // Any in-app navigation to "/" opens the latest session instead, and Back
+    // returns to where you were rather than to the list.
+    await page.evaluate(() => window.history.pushState({}, "", "/"));
     await expect(page).toHaveURL(latest);
     await expect(list).toHaveCount(0);
     await page.goBack();
     await expect(page).toHaveURL(other);
     await expect(list).toHaveCount(0);
+  });
+
+  test("with the list chosen, the header links back to it", async ({
+    page,
+  }) => {
+    await postSettings({ [HOME_VIEW]: "list" });
+    const { sessions } = await (
+      await fetch(`${server.baseURL}/api/sessions`)
+    ).json();
+    const id = sessions[0].ID ?? sessions[0].id;
+    await page.goto(`${server.baseURL}/session?id=${encodeURIComponent(id)}`);
+    await expect(page.locator("#messages")).toBeVisible();
+
+    await page.locator(".session-header-bar .session-header-back").click();
+    await expect(page.locator("[data-sessions-content]")).toBeVisible();
   });
 
   test("Settings changes what opening pi-web shows", async ({ page }) => {
