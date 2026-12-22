@@ -9,7 +9,8 @@
     Settings,
     Tag,
   } from '../../shared/icons.js';
-  import { openVersionModal } from '../../shared/version.js';
+  import { onMount } from 'svelte';
+  import { applyVersionStatus, openVersionModal } from '../../shared/version.js';
   import { USER_DOCS_URL, TELEGRAM_INVITE_URL } from '../../shared/links.js';
   import { handleNavClick } from '../../shared/navigation.js';
 
@@ -24,6 +25,10 @@
     e.stopPropagation();
     onClose();
   }
+
+  // The app-wide version controller fills [data-version-status] when it
+  // fetches; this menu may mount afterwards (e.g. on in-app navigation).
+  onMount(applyVersionStatus);
 </script>
 
 <!-- eslint-disable svelte/no-at-html-tags -- trusted: Lucide icon SVG and rendered session markdown -->
