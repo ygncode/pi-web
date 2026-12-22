@@ -16,7 +16,7 @@ import (
 // writeSessionWithNMessages scaffolds a session JSONL with `n` message
 // entries (plus the leading session header line — so total entries in the
 // parsed Session is n+1). Used to exercise the pagination thresholds
-// (default 1500 entries → tail-truncate to 1000).
+// (ui.LargeSessionThreshold / ui.LargeSessionTailEntries).
 func writeSessionWithNMessages(t *testing.T, root, project, name string, n int) string {
 	t.Helper()
 	dir := filepath.Join(root, project)

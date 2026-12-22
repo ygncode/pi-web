@@ -60,44 +60,67 @@ func TestPrepareSessionPageData_SmallSessionNotTruncated(t *testing.T) {
 	}
 }
 
-func TestPrepareSessionPageData_LargeSessionTailEmbedded(t *testing.T) {
+// The export/share snapshot has no server to load earlier entries from, so it
+// must embed every entry even when the live page would send only a tail.
+func TestPrepareSessionPageData_LargeSessionEmbedsAllEntries(t *testing.T) {
 	n := LargeSessionThreshold + 500
 	sess := sessionWithNEntries(n)
 	dataBase64, _, _ := prepareSessionPageData(sess, "")
 
 	payload := decodeEmbed(t, dataBase64)
+	assertEmbedsAllEntries(t, payload, n)
+}
+
+func TestRenderExportSessionPage_LargeSessionEmbedsAllEntries(t *testing.T) {
+	n := LargeSessionThreshold + 500
+	html := RenderExportSessionPage(sessionWithNEntries(n), "")
+
+	const open = `<script id="session-data" type="application/json">`
+	start := strings.Index(html, open)
+	if start < 0 {
+		t.Fatal("export page has no session-data script")
+	}
+	rest := html[start+len(open):]
+	end := strings.Index(rest, "</script>")
+	if end < 0 {
+		t.Fatal("unterminated session-data script")
+	}
+	assertEmbedsAllEntries(t, decodeEmbed(t, rest[:end]), n)
+}
+
+func assertEmbedsAllEntries(t *testing.T, payload map[string]any, n int) {
+	t.Helper()
 	entries, _ := payload["entries"].([]any)
-	if len(entries) != LargeSessionTailEntries {
-		t.Errorf("expected %d entries (tail) embedded, got %d", LargeSessionTailEntries, len(entries))
+	if len(entries) != n {
+		t.Fatalf("embedded %d entries, want all %d", len(entries), n)
 	}
-	if truncated, _ := payload["truncated"].(bool); !truncated {
-		t.Errorf("truncated should be true for large session")
+	for i, item := range entries {
+		entry, _ := item.(map[string]any)
+		if want := fmt.Sprintf("id%06d", i); entry["id"] != want {
+			t.Fatalf("entries[%d].id = %v, want %s", i, entry["id"], want)
+		}
 	}
-	wantFrom := n - LargeSessionTailEntries
-	if from, _ := payload["from"].(float64); int(from) != wantFrom {
-		t.Errorf("from = %v, want %d", from, wantFrom)
+	if truncated, _ := payload["truncated"].(bool); truncated {
+		t.Error("truncated should be false")
+	}
+	if from, _ := payload["from"].(float64); from != 0 {
+		t.Errorf("from = %v, want 0", from)
 	}
 	if total, _ := payload["total"].(float64); int(total) != n {
 		t.Errorf("total = %v, want %d", total, n)
 	}
-	// First embedded entry should be at index wantFrom in the original slice.
-	if first, ok := entries[0].(map[string]any); ok {
-		wantID := fmt.Sprintf("id%06d", wantFrom)
-		if got, _ := first["id"].(string); got != wantID {
-			t.Errorf("first embedded id = %q, want %q", got, wantID)
-		}
+	if _, ok := payload["outline"]; ok {
+		t.Error("export must not carry an outline")
 	}
 }
 
-func TestPrepareSessionPageData_LeafIDStillTailWhenTruncated(t *testing.T) {
+func TestPrepareSessionPageData_LeafIDIsLastEntryOfLargeSession(t *testing.T) {
 	n := LargeSessionThreshold + 100
 	sess := sessionWithNEntries(n)
 	dataBase64, _, _ := prepareSessionPageData(sess, "")
 
 	payload := decodeEmbed(t, dataBase64)
 	leafID, _ := payload["leafId"].(string)
-	// LeafID is computed from the FULL session entries (not just the embedded
-	// tail), so it should still point at the last entry of the original slice.
 	want := fmt.Sprintf("id%06d", n-1)
 	if !strings.Contains(leafID, want) {
 		t.Errorf("leafId = %q, want it to contain %q (last entry of full session)", leafID, want)
