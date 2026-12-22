@@ -288,6 +288,7 @@ class TestNotesAndSettings(unittest.TestCase):
     def test_setting_aliases(self):
         self.assertEqual(pi_web.resolve_setting_key("theme"), "pi-web-theme")
         self.assertEqual(pi_web.resolve_setting_key("pi-web-theme"), "pi-web-theme")
+        self.assertEqual(pi_web.resolve_setting_key("home-view"), "pi-web:v1:home-view")
         with self.assertRaises(pi_web.CtlError) as ctx:
             pi_web.resolve_setting_key("nope")
         self.assertIn("unknown setting", str(ctx.exception))

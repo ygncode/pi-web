@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -30,7 +31,32 @@ func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
+	if target := s.homeSessionURL(); target != "" {
+		w.Header().Set("Cache-Control", "no-store")
+		http.Redirect(w, r, target, http.StatusFound)
+		return
+	}
 	s.handleAppShell(w, r, "")
+}
+
+// homeSessionURL is where "/" lands when the user chose to start on a session:
+// the most recently active session the index would list. With that choice the
+// list is never shown; empty means show it (list chosen, unset, or no session
+// to open yet). The SPA applies the same rule to in-app navigation to "/".
+func (s *Server) homeSessionURL() string {
+	if s.getSetting(settingHomeView, "") != "session" {
+		return ""
+	}
+	summaries, err := s.loadSummaries()
+	if err != nil {
+		return ""
+	}
+	summaries = s.filterBtwSummaries(s.filterEnabledSummaries(summaries))
+	if len(summaries) == 0 {
+		return ""
+	}
+	sessions.SortSummariesByActivity(summaries)
+	return "/session?id=" + url.QueryEscape(summaries[0].ID)
 }
 
 func isSPABrowserPath(r *http.Request) bool {

@@ -106,6 +106,7 @@ func Main(version string) {
 	ui.SetThemeProvider(srv.ThemeSetting)
 	ui.SetFontProvider(srv.FontStyles)
 	ui.SetLocaleProvider(srv.LocaleSettings)
+	ui.SetHomeViewProvider(srv.HomeViewSetting)
 
 	mux := http.NewServeMux()
 	srv.Register(mux)

@@ -2,6 +2,8 @@
   import { onMount, tick } from 'svelte';
   import CommandPalette from '../components/shared/CommandPalette.svelte';
   import HomeMenu from '../components/index/HomeMenu.svelte';
+  import HomeViewChooser from '../components/index/HomeViewChooser.svelte';
+  import { latestSessionUrl } from '../index/home-view.js';
   import IndexHeader from '../components/index/IndexHeader.svelte';
   import NewSessionModal from '../components/index/NewSessionModal.svelte';
   import ProjectsModal from '../components/index/ProjectsModal.svelte';
@@ -17,6 +19,7 @@
     configureSettingsSync,
     hydrateSettings,
     writeSetting,
+    writeSettingAsync,
   } from '../shared/settings-store.js';
   import { navigate, backState } from '../shared/navigation.js';
   import { t } from '../shared/i18n.js';
@@ -27,6 +30,7 @@
     defaultFetchRecent,
     defaultFetchSessions,
     defaultUpdateProject,
+    homeViewStorageKey,
     layoutStorageKey,
     normalizeSession,
   } from '../index/sessions.js';
@@ -53,6 +57,10 @@
   let projectsBusy = $state(false);
   let projectsError = $state('');
   let refreshInflight = false;
+  // First run: the server-backed home-view setting is unset until the user picks.
+  let homeViewChoiceNeeded = $state(false);
+  let homeViewSaving = $state(false);
+  let homeViewError = $state('');
 
   const totalSessionsLabel = $derived(
     total === 1 ? t('index.sessionCountOne') : t('index.sessionsCount', { count: total }),
@@ -222,6 +230,34 @@
     }
   }
 
+  // The list is not shown once "Latest session" is chosen: replace this history
+  // entry so Back never returns to it. Stays on the list with no session yet.
+  async function openLatestSession() {
+    const target = await latestSessionUrl().catch(() => '');
+    if (target && window.location.pathname === '/') window.history.replaceState({}, '', target);
+  }
+
+  async function chooseHomeView(view) {
+    homeViewSaving = true;
+    homeViewError = '';
+    try {
+      await writeSettingAsync(homeViewStorageKey, view, { storage: localStorage });
+    } catch {
+      homeViewError = t('index.homeViewSaveFailed');
+      homeViewSaving = false;
+      return;
+    }
+    homeViewSaving = false;
+    homeViewChoiceNeeded = false;
+    if (view === 'session') await openLatestSession();
+  }
+
+  $effect(() => {
+    if (!homeViewChoiceNeeded) return;
+    document.body.classList.add('modal-sheet-open');
+    return () => document.body.classList.remove('modal-sheet-open');
+  });
+
   function openPalette() {
     openSessionPalette();
   }
@@ -239,6 +275,10 @@
       .then((settings) => {
         if (!settings) return;
         if (reloadIfLanguageChanged(settings, { windowImpl: window })) return;
+        const homeView = settings[homeViewStorageKey] || '';
+        homeViewChoiceNeeded = homeView === '';
+        // A stale local cache let the list render; the server says otherwise.
+        if (homeView === 'session') openLatestSession();
         const serverLayout = settings[layoutStorageKey] === 'projects' ? 'projects' : 'timeline';
         if (serverLayout !== layout) setLayout(serverLayout);
       })
@@ -263,6 +303,8 @@
           documentImpl: document,
           windowImpl: window,
         });
+        // Chosen in another tab or from Settings.
+        if (payload?.settings?.[homeViewStorageKey]) homeViewChoiceNeeded = false;
       },
     });
     try {
@@ -315,6 +357,13 @@
   onToggleMenu={toggleMenu}
   onLayoutChange={setLayout}
   onSchedules={() => navigate('/schedules', { state: backState() })}
+/>
+
+<HomeViewChooser
+  open={homeViewChoiceNeeded}
+  saving={homeViewSaving}
+  error={homeViewError}
+  onChoose={chooseHomeView}
 />
 
 <HomeMenu

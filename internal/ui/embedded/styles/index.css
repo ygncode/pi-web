@@ -980,3 +980,53 @@ body.modal-sheet-open { overflow: hidden; }
         -webkit-backdrop-filter: none;
     }
 }
+
+/* First-run "how should pi-web open?" chooser (HomeViewChooser.svelte). */
+.home-view-intro {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+    margin-bottom: 16px;
+}
+.home-view-options { display: grid; gap: 10px; }
+.home-view-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+    padding: 14px;
+    text-align: left;
+    border: 1px solid var(--dim);
+    border-radius: 8px;
+    background: var(--surface-2);
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+}
+.home-view-option:hover,
+.home-view-option:focus-visible {
+    border-color: var(--accent);
+    outline: none;
+}
+.home-view-option:active { transform: scale(0.99); }
+.home-view-option:disabled { opacity: 0.6; cursor: progress; }
+.home-view-option-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    margin-top: 1px;
+    color: var(--accent);
+}
+.home-view-option-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.home-view-option-label { font-weight: 600; }
+.home-view-option-hint { color: var(--muted); font-size: 11px; line-height: 1.45; }
+
+@media (max-width: 700px) {
+    /* A short bottom sheet rather than the full-height sheet other modals use. */
+    .modal.home-view-modal {
+        height: auto;
+        padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
+        border-top: 1px solid var(--dim);
+    }
+    .modal.home-view-modal h2 { display: block; }
+}

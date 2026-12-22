@@ -45,4 +45,21 @@ describe('SessionHeader', () => {
     await user.click(button);
     expect(sessionModals.projects).toBe(true);
   });
+
+  describe('Sessions link', () => {
+    const props = { title: 'How', cwd: '/tmp', sessionId: 's.jsonl', sessionUUID: 'uuid' };
+    afterEach(() => localStorage.clear());
+
+    it('links back to the sessions list', () => {
+      localStorage.setItem('pi-web:v1:home-view', 'list');
+      render(SessionHeader, { props });
+      expect(document.querySelector('.session-header-back')?.getAttribute('href')).toBe('/');
+    });
+
+    it('is hidden when pi-web opens to the latest session', () => {
+      localStorage.setItem('pi-web:v1:home-view', 'session');
+      render(SessionHeader, { props });
+      expect(document.querySelector('.session-header-back')).toBeNull();
+    });
+  });
 });

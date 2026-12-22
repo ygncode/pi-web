@@ -2,6 +2,8 @@ import { getJSON, postJSON } from '../shared/api.js';
 import { t } from '../shared/i18n.js';
 
 export const layoutStorageKey = 'pi-sessions:view-layout';
+// What opening pi-web shows: 'list' or 'session'; '' until chosen (first run).
+export const homeViewStorageKey = 'pi-web:v1:home-view';
 export const collapsedProjectsStorageKey = 'pi-sessions:collapsed-projects';
 
 export const sessionsCountLabel = (n) =>

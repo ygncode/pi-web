@@ -27,6 +27,9 @@ export default async function globalSetup() {
         "pi-web:v1:cat:enabled": "false",
         "pi-web:v1:auto-title:enabled": "false",
         "pi-web:v1:artifacts:include": "",
+        // Skip the first-run "how should pi-web open?" chooser; home-view.spec
+        // covers it on a private server.
+        "pi-web:v1:home-view": "list",
       },
     }),
   });
