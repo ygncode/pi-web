@@ -273,7 +273,8 @@ returns the worker to `idle` itself unless a run is already active.
 | `/` | GET | `handleIndex` | Render SPA shell for the sessions route; `302` to the latest session when the `pi-web:v1:home-view` setting is `session` and there is one |
 | `/session` | GET | `handleSession` | Render SPA shell for the session route |
 | `/settings` | GET | `handleSettingsPage` | Render SPA shell for the settings route |
-| `/api/session` | GET | `handleApiSession` | JSON session data |
+| `/api/session` | GET | `handleApiSession` | JSON session data (full, `paginate=1` tail, or `from`/`count` window). Entries omit `message.diagnostics` and content-block `thinkingSignature`/`textSignature`, which the browser never reads; the cached session and the stored file keep them |
+| `/api/session/raw` | GET | `handleApiSessionRaw` | The stored session file byte-for-byte (`application/x-ndjson`, attachment) — the live "Download JSONL" |
 | `/api/sessions` | GET | `handleApiSessions` | JSON list of session summaries |
 | `/api/chat` | POST | `handleChat` | Send chat message (multipart) |
 | `/api/chat/cancel` | POST | `handleCancelChat` | Abort the pi-web worker's run; `409 {external: true}` when the session is running outside pi-web (e.g. a terminal pi), leaving its status file alone |
@@ -383,6 +384,24 @@ rejects multiple JSON values, and rejects an explicit media type other than
 `application/json`. An omitted `Content-Type` remains valid for CLI
 compatibility. Multipart chat uploads retain their separate 32 MiB total and
 10 MiB-per-image limits.
+
+## Response Compression
+
+`internal/app/app.go` wraps the whole mux in `server.CompressResponses`
+(`internal/server/compress.go`). It gzips (`gzip.BestSpeed`) responses when
+the request's `Accept-Encoding` allows gzip and the type is JSON, HTML, CSS,
+plain text, JavaScript, or SVG, setting `Content-Encoding: gzip` and
+`Vary: Accept-Encoding` and dropping `Content-Length`. Long session payloads
+shrink by about 2.5x (11.7 MB of JSON becomes 4.7 MB).
+
+The decision is made on the first 1 KB of body, or at `WriteHeader` when the
+headers already rule compression out. Anything not compressed passes through
+unbuffered. Passed through untouched: `HEAD` and `Range` requests, 204/206/304
+responses, bodies under 1 KB, other types (`text/event-stream`, images, audio),
+and responses that already set `Content-Encoding`, such as the pre-gzipped
+`/static/assets/` files. The wrapper implements `http.Flusher`. Flushing
+before the decision commits the response uncompressed, so SSE streams and
+`/api/restart` reach the client immediately.
 
 ## Background Work and Shutdown
 

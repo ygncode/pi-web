@@ -7,7 +7,18 @@
 import { setIconElement, Check } from '../../shared/icons.js';
 import { copyToClipboard as writeClipboard } from '../../shared/clipboard.js';
 
-// Download the session as JSONL: header line + entry lines.
+// Live download: the server streams the stored session file, which keeps the
+// fields /api/session strips for the browser (diagnostics, signatures).
+export function downloadSessionFile(sessionId, { documentImpl = document } = {}) {
+  const a = documentImpl.createElement('a');
+  a.href = `/api/session/raw?id=${encodeURIComponent(sessionId)}`;
+  a.download = sessionId;
+  documentImpl.body.appendChild(a);
+  a.click();
+  documentImpl.body.removeChild(a);
+}
+
+// Export download (no server): rebuild JSONL from the embedded header + entries.
 export function downloadSessionJson({
   entries = [],
   header = null,
