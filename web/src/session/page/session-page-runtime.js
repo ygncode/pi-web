@@ -10,6 +10,41 @@ import { configureSettingsSync, hydrateSettings } from '../../shared/settings-st
 import { applyRemoteSettings, reloadIfLanguageChanged } from '../../shared/settings-live.js';
 import { createAppEvents } from '../../shared/app-events.js';
 import { getSessionRuntime } from '../session-runtime-context.js';
+import { loadEntries } from '../live/load-entries.js';
+
+// First navigation of a freshly opened session. A deep link (?leafId / ?targetId)
+// into a long session may point at entries that are only outline stubs: load
+// that range first, so the linked path renders from full entries. If the load
+// fails, show the loaded tail instead of an empty pane.
+export async function navigateInitially({
+  model,
+  sessionId,
+  navigateTo,
+  fetchImpl,
+  isDisposed = () => false,
+}) {
+  const leafId = model.currentLeafId;
+  const targetId = model.urlTargetId || null;
+  // Only a link to an entry outside the loaded range loads anything: a plain
+  // open (or a link into the loaded tail) keeps showing just the tail.
+  const linksOutsideLoaded = [model.urlLeafId, model.urlTargetId].some(
+    (id) => id && !model.byId.has(id),
+  );
+  const from = linksOutsideLoaded ? model.firstUnloadedIndex(leafId, targetId || leafId) : -1;
+  if (from >= 0 && from < model.from) {
+    try {
+      await loadEntries({ model, sessionId, from, count: model.from - from, fetchImpl });
+    } catch {
+      if (isDisposed()) return;
+      navigateTo(model.byId.has(leafId) ? leafId : model.entries.at(-1)?.id, 'bottom');
+      return;
+    }
+    if (isDisposed()) return;
+    // Reconciling moved the leaf to its newest descendant; the link wins.
+    model.leafId = leafId;
+  }
+  navigateTo(leafId, targetId ? 'target' : 'bottom', targetId);
+}
 
 export function startSessionPageRuntime({
   sessionId,
@@ -73,11 +108,14 @@ export function startSessionPageRuntime({
     if (reloadIfLanguageChanged(settings, { windowImpl })) return;
     if (settings) ui.toggleController.reload();
   });
-  navigateTo(
-    model.currentLeafId,
-    model.urlTargetId ? 'target' : 'bottom',
-    model.urlTargetId || null,
-  );
+  let disposed = false;
+  navigateInitially({
+    model,
+    sessionId,
+    navigateTo,
+    fetchImpl: windowImpl.fetch?.bind(windowImpl),
+    isDisposed: () => disposed,
+  });
 
   const disposeGlobals = setupSessionGlobals({ windowImpl, documentImpl });
   const settingsEvents = createAppEvents({
@@ -98,6 +136,7 @@ export function startSessionPageRuntime({
   } catch {}
 
   return () => {
+    disposed = true;
     settingsEvents.cleanup?.();
     disposeGlobals?.();
     contentWiring.dispose?.();

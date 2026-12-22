@@ -204,6 +204,7 @@ export default {
   'session.loadEarlierCount': 'ໂຫຼດ {count} ກ່ອນໜ້າ',
   'session.loadingEarlier': 'ກຳລັງໂຫຼດ…',
   'session.loadEarlierFailed': 'ໂຫຼດບໍ່ສຳເລັດ: {error}',
+  'session.outlineLoadFailed': 'ບໍ່ສາມາດໂຫຼດຂໍ້ຄວາມເຫຼົ່ານີ້ໄດ້: {error}',
   'session.labelSaveFailed': 'Failed to save label',
 
   // ── Session command menu ──

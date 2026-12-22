@@ -206,6 +206,7 @@ export default {
   'session.loadEarlierCount': '以前の {count} 件を読み込む',
   'session.loadingEarlier': '読み込み中…',
   'session.loadEarlierFailed': '読み込み失敗: {error}',
+  'session.outlineLoadFailed': 'これらのメッセージを読み込めませんでした: {error}',
   'session.labelSaveFailed': 'Failed to save label',
 
   // ── Session command menu ──

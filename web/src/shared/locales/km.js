@@ -204,6 +204,7 @@ export default {
   'session.loadEarlierCount': 'ផ្ទុកមុននេះ {count}',
   'session.loadingEarlier': 'កំពុងផ្ទុក…',
   'session.loadEarlierFailed': 'ផ្ទុកបរាជ័យ៖ {error}',
+  'session.outlineLoadFailed': 'មិនអាចផ្ទុកសារទាំងនេះបាន៖ {error}',
   'session.labelSaveFailed': 'Failed to save label',
 
   // ── Session command menu ──

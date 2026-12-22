@@ -110,6 +110,7 @@ export function buildSessionPageState({
         total,
         from,
         truncated: entries.length < total,
+        outline: Array.isArray(data?.outline) ? data.outline : null,
       },
       { btoaImpl, TextEncoderImpl },
     ),

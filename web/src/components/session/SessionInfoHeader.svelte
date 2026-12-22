@@ -16,7 +16,9 @@
 
   const SYSTEM_PROMPT_PREVIEW_LINES = 10;
 
-  const stats = $derived(summarizeSessionStats(computeSessionStats(model.entries)));
+  const stats = $derived(
+    summarizeSessionStats(computeSessionStats(model.mergedEntries ?? model.entries)),
+  );
   const sessionIdText = $derived(model.header?.id || 'unknown');
   const dateText = $derived(
     model.header?.timestamp ? new Date(model.header.timestamp).toLocaleString() : 'unknown',
