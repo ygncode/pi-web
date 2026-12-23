@@ -1,5 +1,5 @@
 <script>
-  import { onMount, untrack } from 'svelte';
+  import { onMount, tick, untrack } from 'svelte';
   import SessionsPage from './routes/SessionsPage.svelte';
   import SessionLayout from './routes/SessionLayout.svelte';
   import SettingsPage from './routes/SettingsPage.svelte';
@@ -7,6 +7,7 @@
   import NotFoundPage from './routes/NotFoundPage.svelte';
   import VersionController from './components/shared/VersionController.svelte';
   import { latestSessionUrl, opensLatestSession } from './index/home-view.js';
+  import { interceptSpaLinkClick, routeViewKey } from './shared/navigation.js';
 
   let {
     path: initialPath = typeof window !== 'undefined' ? window.location.pathname : '/',
@@ -70,24 +71,103 @@
   // covers back/forward; pushState/replaceState don't emit a native event, so
   // we wrap them to dispatch one. syncPath re-reads pathname + search: the
   // pathname drives which page renders, and search drives the session id so
-  // /session?id=A → ?id=B remounts <SessionPage> inside the persistent layout. A pushState that
-  // changes neither (e.g. FullScreenSheet's mobile back-button trap, which
-  // pushes the same URL) is a no-op.
+  // /session?id=A → ?id=B remounts <SessionPage> inside the persistent layout.
+  //
+  // A change of view (routeViewKey) is applied inside a View Transition when
+  // the browser supports it and motion isn't reduced; `data-pi-nav` on <html>
+  // tells the CSS whether it is a route change or a subtler session→session
+  // switch. Navigations that keep the view (FullScreenSheet's same-URL
+  // back-button trap, Settings' ?section= sync, ?leafId= deep links) apply
+  // directly, without animating or touching scroll.
+  //
+  // Window scroll is restored by hand on back/forward: every history entry
+  // carries a `__piNavKey`, and the outgoing entry's scrollY is kept per key.
   onMount(() => {
-    const syncPath = (event) => {
-      previousUrl = path + search;
-      lastNavigationPushed = event?.detail?.method === 'pushState';
-      navigatedInApp = true;
+    const { history, document: doc } = window;
+    // eslint-disable-next-line svelte/prefer-svelte-reactivity -- bookkeeping only, never rendered
+    const scrollByEntry = new Map();
+    let entryCounter = 0;
+    const newEntryKey = () => `${Date.now().toString(36)}-${++entryCounter}`;
+    const entryKeyOf = (state) =>
+      state && typeof state === 'object' ? state.__piNavKey : undefined;
+    const withEntryKey = (state, key) =>
+      state === null || state === undefined || (typeof state === 'object' && !Array.isArray(state))
+        ? { ...state, __piNavKey: key }
+        : state;
+    let currentEntryKey = entryKeyOf(history.state);
+    let activeTransition = null;
+
+    const prefersReducedMotion = () =>
+      !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+    const applyLocation = () => {
       path = window.location.pathname;
       search = window.location.search;
       if (path !== '/') homeRedirectFailed = false;
     };
-    const { history } = window;
+
+    const syncPath = (event) => {
+      const method = event?.type === 'popstate' ? 'popstate' : event?.detail?.method;
+      const viewChanged =
+        routeViewKey(path, search) !==
+        routeViewKey(window.location.pathname, window.location.search);
+      previousUrl = path + search;
+      lastNavigationPushed = method === 'pushState';
+      navigatedInApp = true;
+      if (method === 'popstate') {
+        if (currentEntryKey) scrollByEntry.set(currentEntryKey, window.scrollY);
+        currentEntryKey = entryKeyOf(history.state);
+      }
+      if (!viewChanged) {
+        applyLocation();
+        return;
+      }
+      const restoredScrollY =
+        method === 'popstate' ? (scrollByEntry.get(currentEntryKey) ?? 0) : null;
+      const updateView = async () => {
+        applyLocation();
+        await tick();
+        const scrollWindowTo = (y) => {
+          if (window.scrollY !== y) window.scrollTo(0, y);
+        };
+        if (method === 'pushState') scrollWindowTo(0);
+        else if (restoredScrollY !== null) {
+          scrollWindowTo(restoredScrollY);
+          // Pages that fill in a frame later still land on the saved spot.
+          window.requestAnimationFrame(() => scrollWindowTo(restoredScrollY));
+        }
+      };
+      if (typeof doc.startViewTransition !== 'function' || prefersReducedMotion()) {
+        updateView();
+        return;
+      }
+      const sessionSwitch = path === '/session' && window.location.pathname === '/session';
+      doc.documentElement.dataset.piNav = sessionSwitch ? 'session' : 'route';
+      const transition = doc.startViewTransition(updateView);
+      activeTransition = transition;
+      transition.finished
+        .catch(() => {})
+        .finally(() => {
+          if (activeTransition !== transition) return;
+          activeTransition = null;
+          delete doc.documentElement.dataset.piNav;
+        });
+    };
+
     const wrap = (name) => {
       const original = history[name];
       if (typeof original !== 'function' || original.__piPatched) return original;
-      const patched = function (...args) {
-        const result = original.apply(this, args);
+      const patched = function (state, ...rest) {
+        let key;
+        if (name === 'pushState') {
+          if (currentEntryKey) scrollByEntry.set(currentEntryKey, window.scrollY);
+          key = newEntryKey();
+        } else {
+          key = entryKeyOf(state) || currentEntryKey || newEntryKey();
+        }
+        const keyedState = withEntryKey(state, key);
+        const result = original.call(this, keyedState, ...rest);
+        currentEntryKey = entryKeyOf(keyedState);
         window.dispatchEvent(
           new window.CustomEvent('pi:locationchange', { detail: { method: name } }),
         );
@@ -100,11 +180,22 @@
     };
     const originalPush = wrap('pushState');
     const originalReplace = wrap('replaceState');
+    if (!currentEntryKey && typeof originalReplace === 'function') {
+      currentEntryKey = newEntryKey();
+      originalReplace.call(history, withEntryKey(history.state, currentEntryKey), '');
+    }
+    const previousScrollRestoration = history.scrollRestoration;
+    history.scrollRestoration = 'manual';
+
+    const onDocumentClick = (event) => interceptSpaLinkClick(event, { windowImpl: window });
     window.addEventListener('popstate', syncPath);
     window.addEventListener('pi:locationchange', syncPath);
+    doc.addEventListener('click', onDocumentClick);
     return () => {
       window.removeEventListener('popstate', syncPath);
       window.removeEventListener('pi:locationchange', syncPath);
+      doc.removeEventListener('click', onDocumentClick);
+      history.scrollRestoration = previousScrollRestoration ?? 'auto';
       if (history.pushState?.__piOriginal === originalPush) history.pushState = originalPush;
       if (history.replaceState?.__piOriginal === originalReplace)
         history.replaceState = originalReplace;

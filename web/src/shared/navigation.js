@@ -38,3 +38,57 @@ export function backState({ windowImpl } = {}) {
   if (!win) return {};
   return { back: win.location.pathname + win.location.search };
 }
+
+// Pathnames rendered by the SPA router in App.svelte. Anything else (/share,
+// /metrics, /api/…, static assets) is server-handled and needs a real load.
+const SPA_ROUTES = new Set(['/', '/session', '/settings', '/schedules']);
+
+// Whether clicking `anchor` should stay inside the SPA: a same-origin link to
+// an SPA route that doesn't ask for a new browsing context, a download, or an
+// external hand-off. Same-page hash links keep their native jump.
+export function isSpaRouteLink(anchor, { origin, currentUrl } = {}) {
+  if (!anchor || typeof anchor.getAttribute !== 'function') return false;
+  const href = anchor.getAttribute('href');
+  if (!href || href.startsWith('#')) return false;
+  const target = anchor.getAttribute('target');
+  if (target && target !== '_self') return false;
+  if (anchor.hasAttribute('download')) return false;
+  if ((anchor.getAttribute('rel') || '').split(/\s+/).includes('external')) return false;
+  let url;
+  try {
+    url = new URL(href, currentUrl || origin);
+  } catch {
+    return false;
+  }
+  if (url.origin !== origin || !SPA_ROUTES.has(url.pathname)) return false;
+  if (url.hash && currentUrl) {
+    const here = new URL(currentUrl);
+    if (here.pathname === url.pathname && here.search === url.search) return false;
+  }
+  return true;
+}
+
+// Delegated document click listener: routes plain clicks on SPA links (e.g.
+// a bare <a href="/"> or one inside {@html} content) through navigate()
+// instead of a full page load. Links whose own handler already called
+// preventDefault (handleNavClick) are left alone.
+export function interceptSpaLinkClick(event, { windowImpl } = {}) {
+  const win = resolveWindow(windowImpl);
+  if (!event || !win || event.defaultPrevented) return;
+  if (typeof event.button === 'number' && event.button !== 0) return;
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const anchor = event.target?.closest?.('a[href]');
+  const { origin, href: currentUrl } = win.location;
+  if (!isSpaRouteLink(anchor, { origin, currentUrl })) return;
+  const url = new URL(anchor.getAttribute('href'), currentUrl);
+  event.preventDefault();
+  navigate(url.pathname + url.search + url.hash, { windowImpl: win });
+}
+
+// Identifies the view a URL renders: the pathname, plus the session id on
+// /session. Navigations that keep it (query-only replaceState, FullScreenSheet's
+// same-URL push) neither animate nor touch the scroll position.
+export function routeViewKey(pathname, search) {
+  if (pathname !== '/session') return pathname;
+  return `${pathname}?id=${new URLSearchParams(search).get('id') || ''}`;
+}
