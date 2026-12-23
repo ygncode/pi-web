@@ -37,6 +37,7 @@ import {
   noteSessionModel,
   startModelRestore,
 } from "./lib/terminal-live.ts";
+import { SessionStatusHeartbeat } from "./lib/session-status.ts";
 
 interface PiWebState {
   pid: number;
@@ -818,9 +819,19 @@ export default function (pi: ExtensionAPI) {
     default: false,
   });
 
+  // Not in rpc mode: pi-web tracks its own `pi --mode rpc` workers directly,
+  // and a lagging `running` file after a web run would read as a terminal run
+  // and park the next web message behind it.
+  const statusHeartbeat = new SessionStatusHeartbeat(join(agentDir(), "session-status"));
+  pi.on("agent_start", (_event, ctx) => {
+    if (ctx.mode !== "rpc") statusHeartbeat.running(ctx.sessionManager.getSessionFile());
+  });
+  pi.on("agent_settled", () => statusHeartbeat.idle());
+
   let terminalLive: TerminalLive | undefined;
 
   pi.on("session_start", async (_event, ctx) => {
+    statusHeartbeat.pruneStale(ctx.sessionManager.getSessionFile());
     terminalLive?.close();
     terminalLive = undefined;
     const sessionFile = ctx.sessionManager.getSessionFile();
@@ -861,6 +872,7 @@ export default function (pi: ExtensionAPI) {
   });
 
   pi.on("session_shutdown", async () => {
+    statusHeartbeat.close();
     terminalLive?.close();
     terminalLive = undefined;
   });

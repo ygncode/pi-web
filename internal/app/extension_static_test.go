@@ -20,6 +20,9 @@ func TestPiWebExtensionRegistersExpectedCommands(t *testing.T) {
 		"launchctl",
 		"systemctl",
 		`import("qrcode")`,
+		`pi.on("agent_start"`,
+		`pi.on("agent_settled"`,
+		`join(agentDir(), "session-status")`,
 	} {
 		if !strings.Contains(src, want) {
 			t.Fatalf("extension missing expected marker %q", want)

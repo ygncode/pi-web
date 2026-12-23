@@ -142,7 +142,7 @@ Both paths end in `recordModTime(sessID, modtime, size)`, which broadcasts `relo
 
 `computeRunningStatus(sessionID)` returns true if **any** of these are true:
 
-1. **session-status file** exists and has `state: "running"` and `updatedAt` within 10s TTL
+1. **session-status file** exists and has `state: "running"` and `updatedAt` within 10s TTL. The pi-web extension writes it in terminal pi (any mode but rpc): `running` at `agent_start` with a 3 s heartbeat, `idle` at `agent_settled` (not `agent_end`, which retries, compaction and queued follow-ups can outlive), and deletes it at `session_shutdown`
 2. **Chat worker** status is `running` (in-process)
 3. **Recent file activity**: JSONL file modtime within 800 ms
 
