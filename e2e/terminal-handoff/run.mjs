@@ -234,9 +234,28 @@ async function main() {
   const web = api(base);
 
   // The terminal: an interactive pi in this temp agent dir.
-  tmux("new-session", "-d", "-s", TMUX, "-x", "150", "-y", "45", "-c", projectDir,
-    `env PI_CODING_AGENT_DIR=${agentDir} PI_WEB_TOKEN=${TOKEN} PI_WEB_HANDOFF_MODEL_LOG=${modelLog} pi --no-context-files; echo PI-EXITED-$? >> ${modelLog}; sleep 3600`);
-  await waitFor("terminal pi", () => screen().includes("faux-1"), 90000);
+  // pi's own startup has the same provider race as a reload: it can pick
+  // its initial model before the faux provider is usable and come up on
+  // "unknown" ("No models available"), with no session to restore and no
+  // pi-web involved. Restart pi then; the extension is not under test yet.
+  const startTerminal = () =>
+    tmux("new-session", "-d", "-s", TMUX, "-x", "150", "-y", "45", "-c", projectDir,
+      `env PI_CODING_AGENT_DIR=${agentDir} PI_WEB_TOKEN=${TOKEN} PI_WEB_HANDOFF_MODEL_LOG=${modelLog} pi --no-context-files; echo PI-EXITED-$? >> ${modelLog}; sleep 3600`);
+  for (let attempt = 1; ; attempt++) {
+    startTerminal();
+    const footer = await waitFor("terminal pi", () => {
+      const s = screen();
+      if (s.includes("faux-1")) return "ready";
+      // The footer shows "unknown" while startup work is still running, too;
+      // only a settled "No models available" means pi gave up on the model.
+      return s.includes("No models available") && /\bunknown\s*$/m.test(s) ? "lost" : false;
+    }, 90000);
+    if (footer === "ready") break;
+    if (attempt === 3) throw new Error("pi started without its model 3 times in a row");
+    console.log(`note: pi started on model "unknown" (its startup provider race); restarting it (${attempt})`);
+    tmux("kill-session", "-t", TMUX);
+    writeFileSync(modelLog, "");
+  }
   // A fresh agent dir makes pi download fd/rg first; Enter is ignored
   // ("Startup is still in progress") until that finishes, so keep pressing.
   type("first terminal question");
