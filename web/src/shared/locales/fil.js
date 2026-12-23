@@ -207,6 +207,7 @@ export default {
   'session.filterAllTitle': 'Ipakita ang lahat',
   'session.resizeTree': 'I-resize ang sidebar ng session tree',
   'session.labelEntry': 'Add or edit label',
+  'session.copyMessage': 'Kopyahin ang mensahe',
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',

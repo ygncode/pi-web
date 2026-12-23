@@ -205,6 +205,7 @@ export default {
   'session.filterAllTitle': 'Tampilkan semuanya',
   'session.resizeTree': 'Ubah ukuran bilah pohon sesi',
   'session.labelEntry': 'Add or edit label',
+  'session.copyMessage': 'Salin pesan',
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',

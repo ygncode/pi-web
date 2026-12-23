@@ -204,6 +204,7 @@ export default {
   'session.filterAllTitle': 'แสดงทุกอย่าง',
   'session.resizeTree': 'ปรับขนาดแถบแผนผังเซสชัน',
   'session.labelEntry': 'Add or edit label',
+  'session.copyMessage': 'คัดลอกข้อความ',
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { JSDOM } from 'jsdom';
-import { buildShareUrl, copyToClipboard } from './session-entry-actions.js';
+import { buildShareUrl, copyToClipboard, messageText } from './session-entry-actions.js';
 
 function dom(url = 'https://example.test/session?id=s') {
   return new JSDOM('<body></body>', { url });
@@ -43,5 +43,34 @@ describe('session-entry-actions', () => {
     });
     expect(writeText).toHaveBeenCalledWith('x');
     expect(button.classList.contains('copied')).toBe(true);
+  });
+});
+
+describe('messageText', () => {
+  const message = (role, content) => ({ type: 'message', id: 'e', message: { role, content } });
+
+  it.each([
+    ['user string content', message('user', '  hello  '), 'hello'],
+    [
+      'assistant text blocks without thinking or tool calls',
+      message('assistant', [
+        { type: 'thinking', thinking: 'secret' },
+        { type: 'text', text: 'First.' },
+        { type: 'toolCall', name: 'bash', arguments: {} },
+        { type: 'text', text: '  ' },
+        { type: 'text', text: 'Second.' },
+      ]),
+      'First.\n\nSecond.',
+    ],
+    [
+      'user text beside an image',
+      message('user', [{ type: 'image' }, { type: 'text', text: 'see' }]),
+      'see',
+    ],
+    ['tool results', message('toolResult', [{ type: 'text', text: 'output' }]), ''],
+    ['non-message entries', { type: 'model_change', id: 'm' }, ''],
+    ['missing entries', undefined, ''],
+  ])('%s', (_name, entry, expected) => {
+    expect(messageText(entry)).toBe(expected);
   });
 });

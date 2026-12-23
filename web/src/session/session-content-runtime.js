@@ -22,6 +22,7 @@ import {
   buildShareUrl,
   copyToClipboard,
   downloadSessionFile,
+  messageText,
 } from './render/session-entry-actions.js';
 
 export function wireSessionContentRuntime({
@@ -131,6 +132,15 @@ export function wireSessionContentRuntime({
   // reactive re-renders of #messages.
   const messagesEl = documentImpl.getElementById('messages');
   const onMessagesClick = (e) => {
+    const copyMessageBtn = e.target.closest?.('.copy-message-btn');
+    if (copyMessageBtn) {
+      e.stopPropagation();
+      const text = messageText(model.byId.get(copyMessageBtn.dataset.entryId));
+      if (text) {
+        copyToClipboard(text, copyMessageBtn, { documentImpl, navigatorImpl: target.navigator });
+      }
+      return;
+    }
     const copyBtn = e.target.closest?.('.copy-link-btn');
     if (copyBtn) {
       e.stopPropagation();

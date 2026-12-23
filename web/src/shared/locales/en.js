@@ -206,6 +206,7 @@ export default {
   'session.filterAllTitle': 'Show everything',
   'session.resizeTree': 'Resize session sidebar',
   'session.labelEntry': 'Add or edit label',
+  'session.copyMessage': 'Copy message',
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
