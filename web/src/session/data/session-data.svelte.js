@@ -40,6 +40,7 @@ import {
   flattenTree,
   buildActivePathIds,
   findNewestLeaf,
+  isTreeMetadata,
   getPath,
   stitchOrphanRoots,
 } from '../tree/session-tree.js';
@@ -263,10 +264,18 @@ export class SessionDataModel {
     this.#refillLookups();
 
     const nodeMap = buildTreeNodeMap(buildTree(this.entries, this.labelMap));
-    let nextLeafId =
-      this.currentLeafId && nodeMap.has(this.currentLeafId)
-        ? findNewestLeaf(this.currentLeafId, nodeMap)
-        : '';
+    // A live update can park the active leaf on a title/label that pi-web
+    // appended mid-run; the run's reply then lands as its sibling. Follow from
+    // the nearest conversation entry above it so the reply is shown.
+    let anchorId = this.currentLeafId;
+    for (
+      let hops = 0;
+      anchorId && isTreeMetadata(this.byId.get(anchorId)) && hops < 64;
+      hops += 1
+    ) {
+      anchorId = this.byId.get(anchorId)?.parentId || '';
+    }
+    let nextLeafId = anchorId && nodeMap.has(anchorId) ? findNewestLeaf(anchorId, nodeMap) : '';
     // The session-header line ({type:'session'}) has its own id but is metadata,
     // not a conversation entry. When a brand-new session is first opened it is the
     // only entry, so hydration parks currentLeafId on it; after the user sends a
@@ -277,7 +286,7 @@ export class SessionDataModel {
     if (!nextLeafId || this.byId.get(nextLeafId)?.type === 'session') {
       for (let i = this.entries.length - 1; i >= 0; i -= 1) {
         const entry = this.entries[i];
-        if (entry?.id && entry.type !== 'label' && entry.type !== 'session') {
+        if (entry?.id && !isTreeMetadata(entry) && entry.type !== 'session') {
           nextLeafId = entry.id;
           break;
         }
