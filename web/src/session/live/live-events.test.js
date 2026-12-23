@@ -183,6 +183,22 @@ describe('live events', () => {
     expect(onError).toHaveBeenCalled();
   });
 
+  it("ignores the terminal-only 'run' event: no reload, no catch-up", () => {
+    // pi-web's worker also broadcasts `event: run` on the session topic for a
+    // terminal pi. The page must not treat it as a change; only 'reload' (and
+    // chat-preview done) reconcile.
+    const eventSource = { addEventListener: vi.fn() };
+    const onReload = vi.fn();
+    wireSessionEvents({ eventSource, onReload, onChatPreview: vi.fn() });
+    const named = eventSource.addEventListener.mock.calls.map(([name]) => name);
+    expect(named).not.toContain('run');
+    // A named SSE event never reaches onmessage; even if a proxy flattened it,
+    // its payload is not 'reload'.
+    eventSource.onmessage({ data: JSON.stringify({ state: 'running', tool: 'bash' }) });
+    eventSource.onmessage({ data: JSON.stringify({ state: 'idle' }) });
+    expect(onReload).not.toHaveBeenCalled();
+  });
+
   it('reconciles on a chat-preview done (covers a dropped first-write reload)', () => {
     const eventSource = { addEventListener: vi.fn() };
     const onReload = vi.fn();

@@ -174,7 +174,7 @@ This catches cases where a signal goes stale (e.g., terminal process crashes wit
 | `status-snapshot` | `__all__` | `{"running": ["id1", "id2"]}` | Client connects to `/events?id=__all__` |
 | `status-delta` | `__all__` | `{"id": "abc", "running": true}` | Running status changes |
 | `chat-preview` | `sessID` | `{"content": "...", "done": false}` | Best-effort browser chat preview |
-| `run` | `sessID` | `{"state": "running"\|"idle", "tool": "bash"}` | pi-web worker run started, moved to a tool, or settled; consumed by a terminal `pi` ([web-to-terminal.md](./web-to-terminal.md)) |
+| `run` | `sessID` | `{"state": "running"\|"idle", "tool": "bash"}` | pi-web worker run started, moved to a tool, or settled; consumed by a terminal `pi` ([web-to-terminal.md](./web-to-terminal.md)); the page ignores it, so it never triggers an incremental reload or catch-up |
 
 ### Browser Handling
 
