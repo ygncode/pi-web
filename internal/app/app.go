@@ -75,10 +75,17 @@ func Main(version string) {
 
 	var srv *server.Server
 	manager := workers.NewManager(func(sessionID, sessionPath string) (workers.ChatWorker, error) {
-		return rpc.NewPiWorkerWithStream(sessionPath, func(preview rpc.StreamPreview) {
-			if srv != nil {
-				srv.BroadcastChatPreview(sessionID, preview)
-			}
+		return rpc.NewPiWorkerWithStream(sessionPath, rpc.WorkerSinks{
+			Stream: func(preview rpc.StreamPreview) {
+				if srv != nil {
+					srv.BroadcastChatPreview(sessionID, preview)
+				}
+			},
+			Run: func(event rpc.RunEvent) {
+				if srv != nil {
+					srv.BroadcastRunEvent(sessionID, event)
+				}
+			},
 		})
 	})
 	var srvErr error

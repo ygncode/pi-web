@@ -312,6 +312,8 @@ export default {
   'composer.cancelRunning': 'Batalkan respons yang berjalan',
   'composer.cancelExternalRun':
     'Sesi ini sedang berjalan di luar pi-web (contohnya dalam terminal). Hentikannya di sana.',
+  'composer.queuedBehindExternalRun':
+    'Digilir: sesi ini sedang berjalan dalam terminal. Mesej anda dihantar apabila larian itu tamat.',
   'composer.contextDetails': 'Klik untuk butiran',
   'composer.pathCopied': 'Laluan disalin',
 
@@ -407,6 +409,9 @@ export default {
   'settings.toolOutputsExpanded': 'Kembangkan hasil alat secara lalai',
   'settings.toolOutputsExpandedHint':
     'Apabila dihidupkan, blok hasil alat dimuat dalam keadaan dikembangkan dan bukan dilipat.',
+  'settings.terminalLive': 'Papar larian pi-web secara langsung dalam terminal',
+  'settings.terminalLiveHint':
+    'Apabila sesi juga dibuka dalam terminal pi pada mesin ini, paparkan strim jawapan pi-web di atas kotak inputnya. Berkuat kuasa pada kali seterusnya terminal membuka sesi.',
 
   'settings.artifacts': 'Artifak',
   'settings.showArtifacts': 'Tunjukkan panel Artifak',

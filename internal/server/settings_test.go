@@ -310,3 +310,20 @@ func TestLocaleSettings(t *testing.T) {
 		})
 	}
 }
+
+func TestTerminalLiveSettingDefaultsOnAndRoundTrips(t *testing.T) {
+	s := &Server{db: newSettingsTestDB(t)}
+	if got := s.getSettings()[settingTerminalLiveEnabled]; got != "true" {
+		t.Fatalf("terminal-live default = %q, want true", got)
+	}
+	body := bytes.NewBufferString(`{"settings":{"pi-web:v1:terminal-live:enabled":"false"}}`)
+	req := httptest.NewRequest(http.MethodPost, "/api/settings", body)
+	w := httptest.NewRecorder()
+	s.handleSaveSettings(w, req)
+	if w.Code != http.StatusOK {
+		t.Fatalf("save status = %d body = %s", w.Code, w.Body.String())
+	}
+	if got := s.getSettings()[settingTerminalLiveEnabled]; got != "false" {
+		t.Fatalf("terminal-live after save = %q, want false", got)
+	}
+}

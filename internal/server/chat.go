@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"pi-web/internal/chat"
+	"pi-web/internal/chatqueue"
 	"pi-web/internal/sessions"
 	"pi-web/internal/workers"
 )
@@ -50,6 +51,10 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 	}
 	sessionID := resolved.Session.ID
 	sessionPath := resolved.Path
+	if s.runsOutsidePiWeb(sessionID) {
+		s.queueBehindExternalRun(w, sessionID, chatReq)
+		return
+	}
 	if !s.startTask(func(ctx context.Context) {
 		if err := s.chatSender.Send(ctx, sessionID, sessionPath, chatReq); err != nil && !errors.Is(err, context.Canceled) {
 			fmt.Fprintf(os.Stderr, "chat send failed for %s: %v\n", sessionID, err)
@@ -102,7 +107,26 @@ func (s *Server) readSessionStatus(sessionID string) *workers.WorkerStatus {
 	}
 	var status sessionStatusFile
 	if err := json.Unmarshal(data, &status); err != nil {
-		return nil
+		// The terminal rewrites this file in place every few seconds
+		// (writeFileSync truncates, then writes), so a read can land on an
+		// empty or half-written file. Treating that as "not running" let the
+		// queue drainer send a web message into the middle of a terminal run.
+		// Keep the last complete reading instead; its updatedAt still expires
+		// it through the TTL below if the terminal really went away.
+		s.statusReadMu.Lock()
+		last, ok := s.lastStatusRead[sessionID]
+		s.statusReadMu.Unlock()
+		if !ok {
+			return nil
+		}
+		status = last
+	} else {
+		s.statusReadMu.Lock()
+		if s.lastStatusRead == nil {
+			s.lastStatusRead = make(map[string]sessionStatusFile)
+		}
+		s.lastStatusRead[sessionID] = status
+		s.statusReadMu.Unlock()
 	}
 	if status.State != "running" {
 		return nil
@@ -132,7 +156,7 @@ func (s *Server) handleCancelChat(w http.ResponseWriter, r *http.Request) {
 	}
 	// A run pi-web does not own cannot be aborted from here. Report that
 	// instead of claiming success, and leave the other process's status file.
-	if s.computeRunningStatus(resolved.Session.ID) && !s.piWebRunsSession(resolved.Session.ID) {
+	if s.runsOutsidePiWeb(resolved.Session.ID) {
 		writeJSON(w, http.StatusConflict, map[string]any{
 			"error":    "this session is running outside pi-web; stop it where it was started",
 			"external": true,
@@ -155,6 +179,39 @@ func (s *Server) handleCancelChat(w http.ResponseWriter, r *http.Request) {
 type workerStatusResponse struct {
 	workers.WorkerStatus
 	External bool `json:"external,omitempty"`
+}
+
+// runsOutsidePiWeb reports a run pi-web does not own, typically a terminal
+// pi on the same session file. It needs the terminal's session-status
+// heartbeat: the recent-file-activity fallback in computeRunningStatus also
+// fires for a file someone just wrote or copied in (a seeded session, an
+// import), and queueing the first web message behind a run that does not
+// exist would leave it waiting for nothing.
+func (s *Server) runsOutsidePiWeb(sessionID string) bool {
+	return s.readSessionStatus(sessionID) != nil && !s.piWebRunsSession(sessionID)
+}
+
+// queueBehindExternalRun parks a web message in the chat queue while another
+// process (a terminal pi) runs the session. Sending it now would have pi-web's
+// worker append under a leaf the terminal is about to move, so the drainer
+// sends it once that run ends, and the worker reloads the file first.
+func (s *Server) queueBehindExternalRun(w http.ResponseWriter, sessionID string, chatReq chat.Request) {
+	if s.chatQueue == nil {
+		writeJSONError(w, http.StatusServiceUnavailable, "chat queue unavailable")
+		return
+	}
+	// Images wait in the queue with the message and go out with it.
+	_, err := s.chatQueue.Add(sessionID, chatReq.Message, chatReq.Message, chatReq.Images)
+	switch {
+	case errors.Is(err, chatqueue.ErrQueuedImagesTooLarge):
+		writeJSON(w, http.StatusRequestEntityTooLarge, map[string]any{"error": err.Error(), "external": true})
+		return
+	case err != nil:
+		writeJSONError(w, http.StatusInternalServerError, "add queue item: "+err.Error())
+		return
+	}
+	s.notifyQueueChanged(sessionID)
+	writeJSON(w, http.StatusAccepted, map[string]any{"ok": true, "status": "queued", "external": true})
 }
 
 func (s *Server) piWebRunsSession(sessionID string) bool {
@@ -225,14 +282,17 @@ func (s *Server) hasRecentSessionActivity(sessionID string) bool {
 	if sessionID == "" {
 		return false
 	}
-	now := s.now()
 	s.fileModMu.RLock()
 	mod, ok := s.fileMod[sessionID]
+	size := s.fileSize[sessionID]
+	own, ownWrite := s.ownWrite[sessionID]
 	s.fileModMu.RUnlock()
-	if !ok {
+	// A later write in the same modtime tick changes the size, so it still
+	// counts as activity even when the modtime matches pi-web's own write.
+	if !ok || mod.IsZero() || (ownWrite && mod.Equal(own.mod) && size == own.size) {
 		return false
 	}
-	return !mod.IsZero() && now.Sub(mod) <= recentSessionActivityWindow
+	return s.now().Sub(mod) <= recentSessionActivityWindow
 }
 
 func (s *Server) handleSetModel(w http.ResponseWriter, r *http.Request) {

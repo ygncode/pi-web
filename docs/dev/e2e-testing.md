@@ -165,6 +165,22 @@ the real protocol in `internal/rpc/client.go`.
 Note: chat is disabled ("View only") when a session's `cwd` doesn't exist on
 disk, so chat specs build sessions with a real temp `cwd` (`realWorkingDir()`).
 
+## Terminal handoff check (real pi + tmux)
+
+`e2e/terminal-handoff/run.mjs` is a standalone end-to-end check for
+[web → terminal streaming](../sequence-flows/web-to-terminal.md). It needs the
+real `pi` and `tmux` on PATH, so it is not part of the Playwright suite or
+`make check`:
+
+```bash
+make build && node e2e/terminal-handoff/run.mjs   # --keep leaves the temp dir
+```
+
+It runs the built binary on a free port with a temp agent dir and its own
+token, real `pi --mode rpc` workers, and a real interactive `pi` in a detached
+tmux session, with answers from pi-ai's faux provider. It never touches
+`~/.pi` or a running pi-web.
+
 ## CI
 
 The `e2e` job in `.github/workflows/ci.yml`: `npm ci` →

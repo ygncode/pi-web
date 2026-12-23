@@ -71,7 +71,8 @@ type Server struct {
 	clients               []*sseClient
 	clientsMu             sync.RWMutex
 	fileMod               map[string]time.Time
-	fileSize              map[string]int64 // last-seen size, guarded by fileModMu
+	fileSize              map[string]int64     // last-seen size, guarded by fileModMu
+	ownWrite              map[string]fileStamp // see noteOwnWrite
 	fileModMu             sync.RWMutex
 	chatSender            ChatSender
 	cache                 *sessions.Cache
@@ -83,6 +84,8 @@ type Server struct {
 	models                func(ctx context.Context, refresh bool) (json.RawMessage, error)
 	lastKnown             map[string]struct{} // session ids currently broadcast as running
 	lastKnownMu           sync.Mutex
+	lastStatusRead        map[string]sessionStatusFile // last complete session-status file per session
+	statusReadMu          sync.Mutex
 	push                  *PushManager
 	stopCh                chan struct{}
 	stopOnce              sync.Once
@@ -464,6 +467,19 @@ func (s *Server) BroadcastChatPreview(sessionID string, preview rpc.StreamPrevie
 		return
 	}
 	msg, err := formatSSEJSONEvent("chat-preview", preview)
+	if err != nil {
+		return
+	}
+	s.broadcast(sessionID, msg)
+}
+
+// BroadcastRunEvent tells per-session subscribers (a terminal pi with the
+// pi-web extension) that a pi-web run started, switched tool, or settled.
+func (s *Server) BroadcastRunEvent(sessionID string, event rpc.RunEvent) {
+	if sessionID == "" || sessionID == globalSessID {
+		return
+	}
+	msg, err := formatSSEJSONEvent("run", event)
 	if err != nil {
 		return
 	}

@@ -68,6 +68,28 @@ func (s *Server) scanForChanges() {
 	}
 }
 
+// fileStamp is a session file's modtime and size as pi-web last saw them.
+type fileStamp struct {
+	mod  time.Time
+	size int64
+}
+
+// noteOwnWrite marks the session file's current modtime and size as pi-web's
+// own append (rename, label, auto-title), so it is not mistaken for another
+// process running the session. Call it right after the write.
+func (s *Server) noteOwnWrite(sessID, path string) {
+	info, err := os.Stat(path)
+	if err != nil {
+		return
+	}
+	s.fileModMu.Lock()
+	if s.ownWrite == nil {
+		s.ownWrite = make(map[string]fileStamp)
+	}
+	s.ownWrite[sessID] = fileStamp{mod: info.ModTime(), size: info.Size()}
+	s.fileModMu.Unlock()
+}
+
 // recordModTime updates the last-known modtime and size for a session file
 // and broadcasts a reload if the file changed: a later modtime, or the same
 // modtime with a different size. Two writes can share a modtime tick
@@ -168,6 +190,18 @@ func (s *Server) handleFsEvent(w *fsnotify.Watcher, ev fsnotify.Event, deb *debo
 	if ev.Op&fsnotify.Create != 0 {
 		if info, err := os.Stat(ev.Name); err == nil && info.IsDir() {
 			_ = w.Add(ev.Name)
+			// pi creates a new project's directory and its first session file
+			// back to back. A file created before the watch above was added
+			// produced no Create event, so its next write would look like a
+			// first observation (no reload, no auto-title). Treat files that
+			// are already there as just created.
+			if entries, err := os.ReadDir(ev.Name); err == nil {
+				for _, e := range entries {
+					if !e.IsDir() && strings.HasSuffix(e.Name(), ".jsonl") {
+						s.noteSessionFileCreated(filepath.Join(ev.Name, e.Name()), deb)
+					}
+				}
+			}
 			return
 		}
 	}
@@ -178,19 +212,25 @@ func (s *Server) handleFsEvent(w *fsnotify.Watcher, ev fsnotify.Event, deb *debo
 		return
 	}
 	if ev.Op&fsnotify.Create != 0 {
-		s.broadcast(globalSessID, "new-session")
-		// Mark newly-created session files as known before the debounced stat.
-		// Otherwise a user can open a just-created empty session, send the first
-		// chat before the create event is recorded, and the first write is treated
-		// as an initial observation instead of a change, so the session page never
-		// reloads with the new messages.
-		s.fileModMu.Lock()
-		if _, known := s.fileMod[filepath.Base(ev.Name)]; !known {
-			s.fileMod[filepath.Base(ev.Name)] = time.Time{}
-		}
-		s.fileModMu.Unlock()
+		s.noteSessionFileCreated(ev.Name, deb)
+		return
 	}
 	deb.schedule(ev.Name)
+}
+
+func (s *Server) noteSessionFileCreated(path string, deb *debouncer) {
+	s.broadcast(globalSessID, "new-session")
+	// Mark newly-created session files as known before the debounced stat.
+	// Otherwise a user can open a just-created empty session, send the first
+	// chat before the create event is recorded, and the first write is treated
+	// as an initial observation instead of a change, so the session page never
+	// reloads with the new messages.
+	s.fileModMu.Lock()
+	if _, known := s.fileMod[filepath.Base(path)]; !known {
+		s.fileMod[filepath.Base(path)] = time.Time{}
+	}
+	s.fileModMu.Unlock()
+	deb.schedule(path)
 }
 
 type debouncer struct {

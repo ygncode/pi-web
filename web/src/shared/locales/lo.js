@@ -311,6 +311,8 @@ export default {
   'composer.cancelRunning': 'ຍົກເລີກການຕອບສະໜອງທີ່ກຳລັງເຮັດວຽກ',
   'composer.cancelExternalRun':
     'ເຊດຊັນນີ້ກຳລັງເຮັດວຽກຢູ່ນອກ pi-web (ຕົວຢ່າງເຊັ່ນ ໃນເທີມິນັລ). ໃຫ້ຢຸດມັນຢູ່ບ່ອນນັ້ນ.',
+  'composer.queuedBehindExternalRun':
+    'ຄິວ: ເຊດຊັນນີ້ກຳລັງເຮັດວຽກຢູ່ໃນເທີມິນອລ. ຂໍ້ຄວາມຂອງທ່ານຈະຖືກສົ່ງເມື່ອການເຮັດວຽກນັ້ນສິ້ນສຸດ.',
   'composer.contextDetails': 'ຄລິກເພື່ອເບິ່ງລາຍລະອຽດ',
   'composer.pathCopied': 'ສຳເນົາ path ແລ້ວ',
 
@@ -404,6 +406,9 @@ export default {
   'settings.toolOutputsExpanded': 'ຂະຫຍາຍຜົນຮັບເຄື່ອງມືເປັນຄ່າເລີ່ມຕົ້ນ',
   'settings.toolOutputsExpandedHint':
     'ເມື່ອເປີດ ບລັອກຜົນຮັບເຄື່ອງມືໂຫລດໃນສະຖານະຂະຫຍາຍແທນທີ່ຈະຫຍໍ້.',
+  'settings.terminalLive': 'ສະແດງການເຮັດວຽກຂອງ pi-web ແບບສົດໆໃນເທີມິນອລ',
+  'settings.terminalLiveHint':
+    'ເມື່ອເຊດຊັນຍັງເປີດຢູ່ໃນ pi ແບບເທີມິນອລເທິງເຄື່ອງນີ້, ສະແດງຄຳຕອບຂອງ pi-web ແບບສະຕຣີມຢູ່ເທິງກ່ອງປ້ອນຂໍ້ມູນຂອງມັນ. ຈະມີຜົນໃນຄັ້ງຕໍ່ໄປທີ່ເທີມິນອລເປີດເຊດຊັນ.',
 
   'settings.artifacts': 'ອາທິແຟັກ',
   'settings.showArtifacts': 'ສະແດງແຜງອາທິແຟັກ',

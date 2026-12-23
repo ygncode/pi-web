@@ -222,6 +222,8 @@ user-initiated action was at least ten minutes ago. A long run can therefore be
 reaped soon after `agent_settled`, but not during retry, compaction, or silent
 tool work. Model and abort acknowledgements do not settle a run.
 
+Before an idle prompt, the worker compares the session file's size and mtime with the state it last matched (spawn or `agent_settled`) and sends `switch_session` first when another process appended entries, so the new prompt is parented after them rather than branching. See [web-to-terminal.md](./web-to-terminal.md).
+
 ### 9. Cancelling a Chat
 
 `POST /api/chat/cancel?id=<id>` aborts the running worker, removes the terminal's session-status file, broadcasts a `reload` event, and returns `{"ok": true, "status": "cancelled"}`.
@@ -250,7 +252,10 @@ pause/resume, and per-row delete / send-now / edit actions.
   worker transitions `running → idle`, the periodic 5-second tick fires, or a
   queue mutation arrives, the drainer pops the head item and feeds it to
   `chatSender.Send`. The browser is just a viewer; queues survive refreshes,
-  browser closes, and pi-web restarts.
+  browser closes, and pi-web restarts. The drainer also waits while the
+  session runs outside pi-web (a terminal `pi`), and `/api/chat` itself parks
+  the message in this queue in that case (`202 {status:"queued",
+  external:true}`), images included. See [web-to-terminal.md](./web-to-terminal.md).
 - **Images** ride along with a queued message. When the composer has image
   attachments, Queue posts the same multipart form as `/api/chat` (`message`,
   `images`, plus `displayText`), parsed by `chat.ParseRequest` with the same

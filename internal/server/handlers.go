@@ -481,6 +481,7 @@ func (s *Server) handleRenameSession(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusInternalServerError, err.Error())
 		return
 	}
+	s.noteOwnWrite(resolved.Session.ID, resolved.Path)
 	if s.fileMod != nil {
 		if info, err := os.Stat(resolved.Path); err == nil {
 			s.recordModTime(resolved.Session.ID, info.ModTime(), info.Size())
@@ -529,6 +530,7 @@ func (s *Server) handleLabelSessionEntry(w http.ResponseWriter, r *http.Request)
 		writeJSONError(w, http.StatusInternalServerError, err.Error())
 		return
 	}
+	s.noteOwnWrite(resolved.Session.ID, resolved.Path)
 	if s.fileMod != nil {
 		if info, err := os.Stat(resolved.Path); err == nil {
 			s.recordModTime(resolved.Session.ID, info.ModTime(), info.Size())

@@ -70,6 +70,71 @@ describe('chat submit', () => {
     expect(updateSendEnabled).toHaveBeenCalled();
   });
 
+  it('tells the user a message was queued behind a terminal run', async () => {
+    const { dom, form, textarea, sendButton, cancelButton } = setupDom();
+    textarea.value = 'later';
+    const attachments = createAttachments({ message: 'later' });
+    const sendChat = vi.fn(() =>
+      Promise.resolve(
+        new Response('{"ok":true,"status":"queued","external":true}', { status: 202 }),
+      ),
+    );
+    const notify = vi.fn();
+    const queued = vi.fn();
+    dom.window.addEventListener('pi-chat-message-queued', queued);
+
+    setupChatSubmission({
+      windowImpl: dom.window,
+      form,
+      textarea,
+      sendButton,
+      cancelButton,
+      attachments,
+      chatApi: { sendChat, cancelChat: vi.fn() },
+      sessionId: 's1',
+      autoResizeTextarea: vi.fn(),
+      FormDataImpl: dom.window.FormData,
+      CustomEventImpl: dom.window.CustomEvent,
+      notify,
+    });
+
+    form.dispatchEvent(new dom.window.Event('submit', { bubbles: true, cancelable: true }));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(notify).toHaveBeenCalledWith(expect.stringContaining('running in a terminal'));
+    expect(queued).toHaveBeenCalledTimes(1);
+    expect(attachments.restore).not.toHaveBeenCalled();
+  });
+
+  it('does not report a terminal queue for ordinary sends', async () => {
+    const { dom, form, textarea, sendButton, cancelButton } = setupDom();
+    textarea.value = 'now';
+    const notify = vi.fn();
+    setupChatSubmission({
+      windowImpl: dom.window,
+      form,
+      textarea,
+      sendButton,
+      cancelButton,
+      attachments: createAttachments({ message: 'now' }),
+      chatApi: {
+        sendChat: vi.fn(() =>
+          Promise.resolve(new Response('{"status":"queued"}', { status: 202 })),
+        ),
+        cancelChat: vi.fn(),
+      },
+      sessionId: 's1',
+      FormDataImpl: dom.window.FormData,
+      CustomEventImpl: dom.window.CustomEvent,
+      notify,
+    });
+
+    form.dispatchEvent(new dom.window.Event('submit', { bubbles: true, cancelable: true }));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(notify).not.toHaveBeenCalled();
+  });
+
   it('restores the draft and attachments when send fails', async () => {
     const { dom, form, textarea, sendButton, cancelButton } = setupDom();
     textarea.value = ' retry ';

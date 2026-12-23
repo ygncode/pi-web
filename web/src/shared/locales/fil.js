@@ -316,6 +316,8 @@ export default {
   'composer.cancelRunning': 'Kanselahin ang tumatakbong tugon',
   'composer.cancelExternalRun':
     'Ang session na ito ay tumatakbo sa labas ng pi-web (halimbawa sa isang terminal). Ihinto ito doon.',
+  'composer.queuedBehindExternalRun':
+    'Nakapila: tumatakbo ang session na ito sa isang terminal. Ipapadala ang mensahe mo kapag natapos ang takbong iyon.',
   'composer.contextDetails': 'I-click para sa mga detalye',
   'composer.pathCopied': 'Nakopya ang path',
 
@@ -413,6 +415,9 @@ export default {
   'settings.toolOutputsExpanded': 'I-expand ang tool outputs bilang default',
   'settings.toolOutputsExpandedHint':
     'Kapag naka-on, naglo-load ang mga tool output block na naka-expand sa halip na naka-collapse.',
+  'settings.terminalLive': 'Ipakita nang live ang mga pagtakbo ng pi-web sa terminal',
+  'settings.terminalLiveHint':
+    'Kapag nakabukas din ang isang session sa terminal pi sa makinang ito, ipakita ang streaming na tugon ng pi-web sa itaas ng input box nito. Magkakabisa sa susunod na buksan ng terminal ang session.',
 
   'settings.artifacts': 'Mga Artifact',
   'settings.showArtifacts': 'Ipakita ang panel ng Artifact',

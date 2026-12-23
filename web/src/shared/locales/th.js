@@ -312,6 +312,8 @@ export default {
   'composer.cancelRunning': 'ยกเลิกการตอบที่กำลังทำงาน',
   'composer.cancelExternalRun':
     'เซสชันนี้กำลังทำงานอยู่นอก pi-web (เช่น ในเทอร์มินัล) ให้หยุดจากที่นั่น',
+  'composer.queuedBehindExternalRun':
+    'อยู่ในคิว: เซสชันนี้กำลังทำงานในเทอร์มินัล ข้อความของคุณจะถูกส่งเมื่อการทำงานนั้นเสร็จสิ้น',
   'composer.contextDetails': 'คลิกเพื่อดูรายละเอียด',
   'composer.pathCopied': 'คัดลอกพาธแล้ว',
 
@@ -404,6 +406,9 @@ export default {
     'เมื่อปิด การเรียกเครื่องมือและการบีบอัดจะถูกซ่อนเมื่อโหลด — มีประโยชน์บนหน้าจอเล็ก',
   'settings.toolOutputsExpanded': 'ขยายผลลัพธ์เครื่องมือเป็นค่าเริ่มต้น',
   'settings.toolOutputsExpandedHint': 'เมื่อเปิด บล็อกผลลัพธ์เครื่องมือจะโหลดในสถานะขยายแทนการพับ',
+  'settings.terminalLive': 'แสดงการทำงานของ pi-web แบบสดในเทอร์มินัล',
+  'settings.terminalLiveHint':
+    'เมื่อเซสชันเปิดอยู่ในเทอร์มินัล pi บนเครื่องนี้ด้วย ให้แสดงคำตอบของ pi-web แบบสตรีมเหนือช่องป้อนข้อมูล มีผลเมื่อเทอร์มินัลเปิดเซสชันครั้งถัดไป',
 
   'settings.artifacts': 'อาร์ติแฟกต์',
   'settings.showArtifacts': 'แสดงแผงอาร์ติแฟกต์',

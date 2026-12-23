@@ -38,6 +38,16 @@ type piRPCWorker struct {
 	lastActive           atomic.Int64 // unix nanos; only user-initiated actions update this
 	streamSink           StreamEventSink
 	streamPreview        *streamPreviewAccumulator
+	runSink              RunEventSink
+	// syncedFile is the session file's size+mtime as of the last time this
+	// worker's in-memory tree matched it (spawn, or a settled run). A
+	// different value before the next prompt means another process (a
+	// terminal pi) appended entries, so the worker must reload first or its
+	// next entry would branch away from them.
+	syncedFile fileStamp
+	// modelCheckNeeded is set by every switch_session: the reloaded session
+	// may have come up without its model (see restoreModelIfLost).
+	modelCheckNeeded bool
 }
 
 func (w *piRPCWorker) touch() {
@@ -107,7 +117,13 @@ func sessionHeaderCWD(sessionPath string) string {
 	return strings.TrimSpace(hdr.CWD)
 }
 
-func NewPiWorkerWithStream(sessionPath string, streamSink StreamEventSink) (workers.ChatWorker, error) {
+// WorkerSinks receives live events from a worker. Either sink may be nil.
+type WorkerSinks struct {
+	Stream StreamEventSink
+	Run    RunEventSink
+}
+
+func NewPiWorkerWithStream(sessionPath string, sinks WorkerSinks) (workers.ChatWorker, error) {
 	if _, err := exec.LookPath("pi"); err != nil {
 		return nil, fmt.Errorf("pi executable not found: %w", err)
 	}
@@ -131,8 +147,9 @@ func NewPiWorkerWithStream(sessionPath string, streamSink StreamEventSink) (work
 		status:        workers.WorkerStatus{State: workers.WorkerStateIdle},
 		pending:       make(map[string]chan response),
 		stderrBuf:     &stderrBuf,
-		streamSink:    streamSink,
+		streamSink:    sinks.Stream,
 		streamPreview: &streamPreviewAccumulator{},
+		runSink:       sinks.Run,
 	}
 	if err := cmd.Start(); err != nil {
 		return nil, err
@@ -145,6 +162,7 @@ func NewPiWorkerWithStream(sessionPath string, streamSink StreamEventSink) (work
 		_ = worker.Close()
 		return nil, err
 	}
+	worker.markSynced()
 	// Best-effort: refresh model/thinking-level from pi so a respawned worker
 	// doesn't show stale defaults after the in-memory cache was lost on reap.
 	stateCtx, stateCancel := context.WithTimeout(context.Background(), 5*time.Second)
@@ -158,6 +176,16 @@ func (w *piRPCWorker) Prompt(ctx context.Context, chat chat.Request) error {
 	w.touch()
 	w.mu.Lock()
 	streaming := w.status.State == workers.WorkerStateRunning
+	w.mu.Unlock()
+	if !streaming {
+		if err := w.syncIfFileChanged(ctx); err != nil {
+			return err
+		}
+		// Only here, right before pi-web writes anyway: set_model appends a
+		// model_change, which must not land while a terminal runs the session.
+		w.restoreModelIfLost(ctx)
+	}
+	w.mu.Lock()
 	w.status = workers.WorkerStatus{State: workers.WorkerStateRunning}
 	w.mu.Unlock()
 	id := w.nextID()
@@ -389,8 +417,13 @@ func (w *piRPCWorker) nextID() string {
 }
 
 func (w *piRPCWorker) switchSession(ctx context.Context) error {
-	_, err := w.sendAndAwait(ctx, buildSwitchSessionCommand(w.nextID(), w.sessionPath))
-	return err
+	if _, err := w.sendAndAwait(ctx, buildSwitchSessionCommand(w.nextID(), w.sessionPath)); err != nil {
+		return err
+	}
+	w.mu.Lock()
+	w.modelCheckNeeded = true
+	w.mu.Unlock()
+	return nil
 }
 
 func (w *piRPCWorker) sendAndAwait(ctx context.Context, cmd map[string]any) (response, error) {
@@ -477,6 +510,13 @@ func (w *piRPCWorker) handleRPCLine(line string) {
 			w.status.State = workers.WorkerStateRunning
 		}
 		w.mu.Unlock()
+		w.emitRun(RunEvent{State: RunStateRunning})
+	case "tool_execution_start":
+		var toolEvent struct {
+			ToolName string `json:"toolName"`
+		}
+		_ = json.Unmarshal([]byte(line), &toolEvent)
+		w.emitRun(RunEvent{State: RunStateRunning, Tool: toolEvent.ToolName})
 	case "message_update":
 		var msg struct {
 			AssistantMessageEvent assistantMessageEvent `json:"assistantMessageEvent"`
@@ -493,6 +533,11 @@ func (w *piRPCWorker) handleRPCLine(line string) {
 			w.status.State = workers.WorkerStateIdle
 		}
 		w.mu.Unlock()
+		// Everything on disk now came from this worker's own run, so the
+		// in-memory tree matches the file. (A terminal is refused while a
+		// pi-web run is active, so it cannot have written meanwhile.)
+		w.markSynced()
+		w.emitRun(RunEvent{State: RunStateIdle})
 	case "thinking_level_changed":
 		if meta.Level != "" {
 			w.mu.Lock()
@@ -508,6 +553,12 @@ func (w *piRPCWorker) emitStreamPreview(event assistantMessageEvent) {
 	}
 	if preview, ok := w.streamPreview.handleAssistantEvent(event); ok {
 		w.streamSink(preview)
+	}
+}
+
+func (w *piRPCWorker) emitRun(event RunEvent) {
+	if w.runSink != nil {
+		w.runSink(event)
 	}
 }
 

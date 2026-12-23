@@ -312,6 +312,8 @@ export default {
   'composer.cancelRunning': 'Hủy phản hồi đang chạy',
   'composer.cancelExternalRun':
     'Phiên này đang chạy ngoài pi-web (ví dụ trong một terminal). Dừng nó ở đó.',
+  'composer.queuedBehindExternalRun':
+    'Đã xếp hàng: phiên này đang chạy trong terminal. Tin nhắn của bạn sẽ được gửi khi phiên chạy đó kết thúc.',
   'composer.contextDetails': 'Nhấp để xem chi tiết',
   'composer.pathCopied': 'Đã sao chép đường dẫn',
 
@@ -405,6 +407,9 @@ export default {
   'settings.toolOutputsExpanded': 'Mở rộng kết quả công cụ theo mặc định',
   'settings.toolOutputsExpandedHint':
     'Khi bật, các khối kết quả công cụ tải ở trạng thái mở rộng thay vì thu gọn.',
+  'settings.terminalLive': 'Hiển thị phiên chạy pi-web trực tiếp trong terminal',
+  'settings.terminalLiveHint':
+    'Khi một phiên cũng đang mở trong terminal pi trên máy này, hiển thị phản hồi của pi-web đang phát trực tiếp phía trên ô nhập liệu. Có hiệu lực vào lần tiếp theo terminal mở phiên đó.',
 
   'settings.artifacts': 'Tạo phẩm',
   'settings.showArtifacts': 'Hiện bảng Tạo phẩm',
