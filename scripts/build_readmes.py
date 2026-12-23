@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import os
 import re
 import subprocess
 import sys
@@ -9,6 +10,9 @@ README = ROOT / "README.md"
 OUT_DIR = ROOT / "user-docs" / "readme"
 
 # code -> native name, in display order. en first.
+# Override with PI_README_MODEL=provider/model (same idea as sync_locales.py --model).
+DEFAULT_MODEL = "opencode-go/deepseek-v4-pro"
+
 LANGS = [
     ("en", "English"),
     ("es", "Español"),
@@ -108,7 +112,7 @@ Here is the Markdown to translate:
 def translate(body: str, code: str) -> str:
     prompt = PROMPT.format(target=TRANSLATE_TARGET[code], body=body)
     result = subprocess.run(
-        ["pi", "-p", "--model", "opencode-go/deepseek-v4-pro", "--no-session", prompt],
+        ["pi", "-p", "--model", os.environ.get("PI_README_MODEL", DEFAULT_MODEL), "--no-session", prompt],
         capture_output=True,
         text=True,
         timeout=600,

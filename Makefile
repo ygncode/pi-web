@@ -1,4 +1,4 @@
-.PHONY: build setup frontend-setup go-setup root-setup frontend-build frontend-test frontend-knip frontend-lint frontend-format-check extension-test memory-test pi-web-ctl-test sync-locales-test go-test install-test vet test check clean dev docs docs-dev release-patch release-minor release-major release-beta e2e e2e-setup
+.PHONY: build setup frontend-setup go-setup root-setup frontend-build frontend-test frontend-knip frontend-lint frontend-format-check extension-test memory-test pi-web-ctl-test sync-locales-test go-test install-test vet test check clean dev docs docs-dev release-patch release-minor release-major release-beta e2e e2e-setup dev-install dev-uninstall dev-status
 
 BINARY ?= pi-web
 WEB_DIR := web
@@ -64,6 +64,7 @@ go-test: go-setup
 
 install-test:
 	bash tests/install/inplace_test.sh
+	bash tests/install/dev_install_test.sh
 
 vet: go-setup
 	go vet ./...
@@ -86,6 +87,17 @@ dev: frontend-setup go-setup
 
 version:
 	@echo $(VERSION)
+
+# Dev channel: run this checkout's build as your main pi-web (same service,
+# port, token and Tailscale URL). See README "Run your own build".
+dev-install: build
+	bash scripts/dev-install.sh install
+
+dev-uninstall:
+	bash scripts/dev-install.sh uninstall
+
+dev-status:
+	bash scripts/dev-install.sh status
 
 # End-to-end browser tests (Playwright). Kept out of `test`/`check` because they
 # need browser binaries and the built server. See docs/dev/e2e-testing.md.
