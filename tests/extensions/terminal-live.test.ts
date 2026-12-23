@@ -161,6 +161,26 @@ describe('scanForeignEntries', () => {
       lines: [header, { id: 'a' }, { type: 'session_info', name: 'Renamed' }],
       want: [],
     },
+    {
+      name: "pi-web's auto-title and labels (with ids) are metadata, not foreign",
+      lines: [
+        header,
+        { id: 'a' },
+        { type: 'session_info', id: 'info1', parentId: 'a', name: 'Auto', autoTitle: true },
+        { type: 'label', id: 'lab1', parentId: 'info1', targetId: 'a', label: 'star' },
+      ],
+      want: [],
+    },
+    {
+      name: 'a message after metadata still counts',
+      lines: [
+        header,
+        { id: 'a' },
+        { type: 'session_info', id: 'info1', parentId: 'a', name: 'Auto' },
+        { type: 'message', id: 'web1', parentId: 'info1' },
+      ],
+      want: ['web1'],
+    },
   ])('$name', ({ lines, want }) => {
     expect(scanForeignEntries(tempSession(lines), 0, isKnown).foreignIds).toEqual(want);
   });
@@ -345,6 +365,66 @@ describe('TerminalLive.guardInput', () => {
   it('works as plain pi when pi-web is down', async () => {
     const { live, ctx } = controller({ workerState: 'down', lines: inSync });
     expect(await live.guardInput(typed, ctx as any)).toEqual({ action: 'continue' });
+  });
+});
+
+// ── Controller: automatic sync ──────────────────────────────────────
+describe('TerminalLive automatic sync', () => {
+  function idleController(path: string) {
+    const sendUserMessage = vi.fn();
+    const ctx = {
+      ui: { setEditorText: vi.fn(), notify: vi.fn(), setWidget: vi.fn(), setStatus: vi.fn() },
+      isIdle: () => true,
+      hasPendingMessages: () => false,
+      sessionManager: { getEntry: (id: string) => (id === 'a' ? { id } : undefined) },
+    };
+    const live = new TerminalLive({
+      pi: { sendUserMessage } as any,
+      ctx: ctx as any,
+      sessionFile: path,
+      baseUrl: 'http://127.0.0.1:1',
+      token: null,
+      panelAllowed: false,
+      fetchImpl: (async () => new Response('{"state":"idle"}')) as unknown as typeof fetch,
+    });
+    return { live, ctx, sendUserMessage };
+  }
+  const base = [{ type: 'session', id: 'h' }, { id: 'a' }];
+  const line = (entry: object) => JSON.stringify(entry) + '\n';
+  const settle = async () => {
+    for (let i = 0; i < 5; i++) await new Promise((r) => setTimeout(r, 0));
+  };
+
+  it('a session_info-only append (each-turn auto-title) causes no sync', async () => {
+    const path = tempSession(base);
+    const { live, sendUserMessage } = idleController(path);
+    appendFileSync(path, line({ type: 'session_info', id: 'info1', parentId: 'a', name: 'T' }));
+    await (live as any).syncIfSafe();
+    await settle();
+    expect(sendUserMessage).not.toHaveBeenCalled();
+  });
+
+  it('a message append still syncs', async () => {
+    const path = tempSession(base);
+    const { live, sendUserMessage } = idleController(path);
+    appendFileSync(path, line({ type: 'session_info', id: 'info1', parentId: 'a', name: 'T' }));
+    appendFileSync(path, line({ type: 'message', id: 'web-msg-1', parentId: 'info1' }));
+    await (live as any).syncIfSafe();
+    await settle();
+    expect(sendUserMessage).toHaveBeenCalledWith('/pi-web-sync auto', {
+      expandPromptTemplates: true,
+    });
+  });
+
+  it('the input guard sends straight through after a metadata-only append', async () => {
+    const path = tempSession(base);
+    const { live, ctx, sendUserMessage } = idleController(path);
+    appendFileSync(path, line({ type: 'label', id: 'lab1', parentId: 'a', targetId: 'a' }));
+    expect(await live.guardInput({ text: 'hi', source: 'interactive' }, ctx as any)).toEqual({
+      action: 'continue',
+    });
+    await settle();
+    expect(sendUserMessage).not.toHaveBeenCalled();
   });
 });
 

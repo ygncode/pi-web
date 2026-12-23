@@ -128,7 +128,15 @@ export function openEventStream(options: EventStreamOptions): { close: () => voi
 
 // ── Session file: entries this process does not know ────────────────
 
+// Entries that only annotate the tree (pi-web's renames, auto-titles and
+// labels). Appending under a leaf that predates them loses nothing: they
+// become dead-end siblings, the next load's leaf is still the last line, and
+// pi finds the name and labels by walking every entry. Reloading for them
+// alone would rebuild the terminal's runtime after every auto-titled turn.
+const METADATA_ENTRY_TYPES = new Set(["session_info", "label"]);
+
 export interface ForeignScan {
+  /** Foreign entries that change the conversation; only these need a sync. */
   foreignIds: string[];
   /** Byte offset just past the last complete line read. */
   offset: number;
@@ -138,7 +146,7 @@ export interface ForeignScan {
  * Read the session file from `fromOffset` and list entry ids that `isKnown`
  * rejects, i.e. entries another process appended after this one loaded the
  * session. Only complete lines are read (a writer may be mid-append); the
- * header and id-less lines are ignored. A file shorter than `fromOffset` was
+ * header, id-less lines and metadata-only entries are ignored. A file shorter than `fromOffset` was
  * rewritten, so it is rescanned from the start.
  */
 export function scanForeignEntries(
@@ -171,6 +179,7 @@ export function scanForeignEntries(
         continue;
       }
       if (entry?.type === "session" || typeof entry?.id !== "string") continue;
+      if (METADATA_ENTRY_TYPES.has(entry.type as string)) continue;
       if (!isKnown(entry.id)) foreignIds.push(entry.id);
     }
     return { foreignIds, offset: start + lastNewline + 1 };
