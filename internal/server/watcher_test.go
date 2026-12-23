@@ -116,3 +116,36 @@ func TestRecordModTimeBroadcastsStatusDelta(t *testing.T) {
 		t.Fatalf("expected status-delta on __all__")
 	}
 }
+
+// pi creates a new project's directory and its first session file back to
+// back. When the file lands before the watcher has added the new directory,
+// fsnotify reports no Create for it; the file must still count as new, or its
+// first change is taken as an initial observation: no reload and no
+// auto-title for the session's first turn.
+func TestFsnotifyWatcherTreatsFileInNewProjectDirAsCreated(t *testing.T) {
+	root := t.TempDir()
+	s := &Server{sessionsDir: root, fileMod: make(map[string]time.Time), lastKnown: make(map[string]struct{}), now: time.Now}
+	if err := s.watchFilesFsnotify(); err != nil {
+		t.Skipf("fsnotify unavailable on this platform: %v", err)
+	}
+	client := s.addClient("session.jsonl")
+	defer s.removeClient(client)
+
+	// Create the directory with the file already inside, then move it into
+	// place: the watcher sees only the directory's Create, never the file's.
+	staging := t.TempDir()
+	projectDir := filepath.Join(staging, "--tmp--new-project--")
+	if err := os.MkdirAll(projectDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(projectDir, "session.jsonl"), []byte(`{"type":"session"}`+"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Rename(projectDir, filepath.Join(root, "--tmp--new-project--")); err != nil {
+		t.Fatal(err)
+	}
+
+	if !drainBroadcast(t, client, 2*time.Second) {
+		t.Fatalf("a session file that arrived with its new project directory was not treated as new")
+	}
+}
