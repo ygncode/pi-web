@@ -24,6 +24,12 @@ import {
   writeFileSync,
 } from "node:fs";
 import { homedir } from "node:os";
+import {
+  SYNC_COMMAND,
+  TerminalLive,
+  scanForeignEntries,
+  type PendingPrompt,
+} from "./lib/terminal-live.ts";
 
 interface PiWebState {
   pid: number;
@@ -770,6 +776,21 @@ async function showRemoteAccess(
   }
 }
 
+/** pi-web's address as seen from this machine. Remote pi-web is not supported yet. */
+export function localPiWebBaseUrl(host: string, port: string): string {
+  const reachableHost = !host || host === "0.0.0.0" || host === "::" ? "127.0.0.1" : host;
+  return `http://${reachableHost.includes(":") ? `[${reachableHost}]` : reachableHost}:${port}`;
+}
+
+export function terminalLiveDisabledByEnv(env: NodeJS.ProcessEnv = process.env): boolean {
+  return /^(0|false|off|no)$/i.test(env["PI_WEB_TERMINAL_LIVE"]?.trim() ?? "");
+}
+
+function promptContent(prompt: PendingPrompt) {
+  if (!prompt.images?.length) return prompt.text;
+  return [{ type: "text" as const, text: prompt.text }, ...(prompt.images as any[])];
+}
+
 export default function (pi: ExtensionAPI) {
   // Session auto-titling now lives in pi-web itself (see internal/server/
   // auto_title.go), gated by the /settings page, so the extension no longer
@@ -785,6 +806,69 @@ export default function (pi: ExtensionAPI) {
     .catch(() => {
       // Keep startup quiet; /remote and /refresh show actionable errors if needed.
     });
+
+  // ── Live pi-web runs in the terminal ──────────────────────────────
+  // Only the interactive TUI: pi-web's own `pi --mode rpc` worker loads this
+  // extension too and must not subscribe to (or guard against) itself.
+  pi.registerFlag("no-pi-web-live", {
+    description: "Do not show pi-web runs live above the editor",
+    type: "boolean",
+    default: false,
+  });
+
+  let terminalLive: TerminalLive | undefined;
+
+  pi.on("session_start", async (_event, ctx) => {
+    terminalLive?.close();
+    terminalLive = undefined;
+    const sessionFile = ctx.sessionManager.getSessionFile();
+    if (ctx.mode !== "tui" || !sessionFile) return;
+    const detected = await detectHostPort(pi);
+    if (!detected) return;
+    terminalLive = new TerminalLive({
+      pi,
+      ctx,
+      sessionFile,
+      baseUrl: localPiWebBaseUrl(detected.host, detected.port),
+      token: readPiWebToken(),
+      panelAllowed: !pi.getFlag("no-pi-web-live") && !terminalLiveDisabledByEnv(),
+    });
+    terminalLive.start();
+  });
+
+  pi.on("session_shutdown", async () => {
+    terminalLive?.close();
+    terminalLive = undefined;
+  });
+
+  pi.on("input", async (event, ctx) => {
+    if (!terminalLive) return { action: "continue" };
+    return terminalLive.guardInput(event, ctx);
+  });
+
+  // Reloads the session file so entries pi-web (or another pi) appended join
+  // this process's tree. pi never re-reads a loaded session, and replacing
+  // it is only allowed from a command, so the controller triggers this via
+  // sendUserMessage. A prompt deferred by the input guard is resent after.
+  pi.registerCommand(SYNC_COMMAND, {
+    description: "Reload this session from disk to pick up pi-web messages",
+    handler: async (_args, ctx: ExtensionCommandContext) => {
+      const sessionFile = ctx.sessionManager.getSessionFile();
+      const pending = terminalLive?.takePendingPrompt();
+      if (!sessionFile) return;
+      if (!ctx.isIdle()) {
+        if (pending) ctx.ui.setEditorText(pending.text);
+        return;
+      }
+      const draft = ctx.hasUI ? ctx.ui.getEditorText() : "";
+      await ctx.switchSession(sessionFile, {
+        withSession: async (replaced) => {
+          if (draft && !replaced.ui.getEditorText()) replaced.ui.setEditorText(draft);
+          if (pending) await replaced.sendUserMessage(promptContent(pending));
+        },
+      });
+    },
+  });
 
   // ── /pi-web ───────────────────────────────────────────────────────
   pi.registerCommand("pi-web", {
@@ -1078,33 +1162,18 @@ export default function (pi: ExtensionAPI) {
         return;
       }
 
-      let fileEntries: unknown[] = [];
-      try {
-        const raw = readFileSync(sessionFile, "utf-8");
-        fileEntries = raw
-          .split("\n")
-          .map((line) => line.trim())
-          .filter((line) => line.length > 0)
-          .map((line) => JSON.parse(line));
-      } catch (err) {
-        ctx.ui.notify(`Failed to read session file: ${err}`, "error");
+      const foreign = scanForeignEntries(sessionFile, 0, (id) =>
+        Boolean(ctx.sessionManager.getEntry(id)),
+      ).foreignIds;
+      if (foreign.length === 0) {
+        ctx.ui.notify("Session is up to date.", "info");
         return;
       }
-
-      const currentCount = ctx.sessionManager.getEntries().length;
-      // fileEntries includes header, so subtract 1 for message entries
-      const fileCount = Math.max(0, fileEntries.length - 1);
-
-      if (fileCount > currentCount) {
-        const delta = fileCount - currentCount;
-        ctx.ui.notify(
-          `Mobile added ${delta} new message(s). Reloading session...`,
-          "info",
-        );
-        await ctx.switchSession(sessionFile);
-      } else {
-        ctx.ui.notify("Session is up to date.", "info");
-      }
+      ctx.ui.notify(
+        `pi-web added ${foreign.length} new entr${foreign.length === 1 ? "y" : "ies"}. Reloading session...`,
+        "info",
+      );
+      await ctx.switchSession(sessionFile);
     },
   });
 }

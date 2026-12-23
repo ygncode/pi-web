@@ -28,3 +28,15 @@ export interface KeybindingsManager {
 export interface TUI {
   // minimal stub
 }
+
+export function wrapTextWithAnsi(text: string, width: number): string[] {
+  const lines: string[] = [];
+  for (const raw of text.split('\n')) {
+    if (raw.length === 0) {
+      lines.push('');
+      continue;
+    }
+    for (let i = 0; i < raw.length; i += width) lines.push(raw.slice(i, i + width));
+  }
+  return lines;
+}
