@@ -234,6 +234,26 @@ export default {
   'menu.cloneFailed': 'Klon gagal',
   'menu.notImplemented': 'Belum dilaksanakan',
 
+  // ── Sidebar row actions + archive ──
+  'sidebar.archive': 'Arkib',
+  'sidebar.archiveAction': 'Arkibkan',
+  'sidebar.unarchive': 'Nyaharkib',
+  'sidebar.rename': 'Namakan semula',
+  'sidebar.delete': 'Padam…',
+  'sidebar.moreActions': 'Lagi tindakan',
+  'sidebar.archived': 'Diarkibkan',
+  'sidebar.unarchived': 'Dipulihkan daripada arkib',
+  'sidebar.deleted': 'Dipadamkan',
+  'sidebar.actionFailed': 'Tindakan gagal',
+  'sidebar.confirmDeleteSession':
+    'Padam "{name}" secara kekal? Tindakan ini tidak boleh dibuat asal.',
+  'sidebar.confirmDeleteProject':
+    'Padam semua sesi dalam "{name}" secara kekal? Tindakan ini tidak boleh dibuat asal.',
+  'sidebar.archiveLoading': 'Memuatkan arkib…',
+  'sidebar.archiveLoadFailed': 'Gagal memuatkan arkib',
+  'sidebar.archiveEmpty': 'Belum ada yang diarkibkan.',
+  'sidebar.noProject': '(tiada projek)',
+
   // ── Diff review modal ──
   'diff.title': 'Diff',
   'diff.loading': 'Memuatkan diff…',

@@ -237,6 +237,25 @@ export default {
   'menu.cloneFailed': 'Nabigo ang clone',
   'menu.notImplemented': 'Hindi pa naipapatupad',
 
+  // ── Sidebar row actions + archive ──
+  'sidebar.archive': 'Arkibo',
+  'sidebar.archiveAction': 'I-archive',
+  'sidebar.unarchive': 'I-unarchive',
+  'sidebar.rename': 'Palitan ang pangalan',
+  'sidebar.delete': 'Burahin…',
+  'sidebar.moreActions': 'Higit pang mga aksyon',
+  'sidebar.archived': 'Na-archive',
+  'sidebar.unarchived': 'Naibalik mula sa archive',
+  'sidebar.deleted': 'Nabura',
+  'sidebar.actionFailed': 'Nabigo ang aksyon',
+  'sidebar.confirmDeleteSession': 'Permanenteng burahin ang "{name}"? Hindi na ito maibabalik.',
+  'sidebar.confirmDeleteProject':
+    'Permanenteng burahin ang lahat ng session sa "{name}"? Hindi na ito maibabalik.',
+  'sidebar.archiveLoading': 'Naglo-load ng archive…',
+  'sidebar.archiveLoadFailed': 'Nabigong i-load ang archive',
+  'sidebar.archiveEmpty': 'Wala pang naka-archive.',
+  'sidebar.noProject': '(walang proyekto)',
+
   // ── Diff review modal ──
   'diff.title': 'Diff',
   'diff.loading': 'Nilo-load ang diff…',

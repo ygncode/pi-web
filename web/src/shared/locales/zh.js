@@ -232,6 +232,24 @@ export default {
   'menu.cloneFailed': '克隆失败',
   'menu.notImplemented': '尚未实现',
 
+  // ── Sidebar row actions + archive ──
+  'sidebar.archive': '归档',
+  'sidebar.archiveAction': '归档',
+  'sidebar.unarchive': '取消归档',
+  'sidebar.rename': '重命名',
+  'sidebar.delete': '删除…',
+  'sidebar.moreActions': '更多操作',
+  'sidebar.archived': '已归档',
+  'sidebar.unarchived': '已从归档恢复',
+  'sidebar.deleted': '已删除',
+  'sidebar.actionFailed': '操作失败',
+  'sidebar.confirmDeleteSession': '永久删除“{name}”？此操作无法撤销。',
+  'sidebar.confirmDeleteProject': '永久删除“{name}”中的所有会话？此操作无法撤销。',
+  'sidebar.archiveLoading': '正在加载归档…',
+  'sidebar.archiveLoadFailed': '加载归档失败',
+  'sidebar.archiveEmpty': '尚无归档内容。',
+  'sidebar.noProject': '（无项目）',
+
   // ── Diff review modal ──
   'diff.title': 'Diff',
   'diff.loading': '正在加载差异…',

@@ -1,7 +1,16 @@
 <script>
   import { onMount, untrack } from 'svelte';
   import { SvelteSet } from 'svelte/reactivity';
-  import { icon, ChevronRight, Folder, FolderOpen, Plus } from '../../shared/icons.js';
+  import {
+    icon,
+    Archive,
+    ChevronRight,
+    Folder,
+    FolderOpen,
+    Pencil,
+    Plus,
+    Trash2,
+  } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
   import { handleNavClick, navigate } from '../../shared/navigation.js';
   import { showToast } from '../../shared/toast.js';
@@ -15,6 +24,15 @@
   import { getSpinnerConfig } from '../../session/live/chat-preview.js';
   import { sessionRuntime } from '../../session/session-runtime.js';
   import { sessionTitle } from '../../session/session-title.svelte.js';
+  import {
+    removedProjects,
+    removedSessionIds,
+    renamedSessions,
+    renameSessionRow,
+    runArchiveAction,
+  } from '../../session/sidebar-actions.svelte.js';
+  import RowMenu from './RowMenu.svelte';
+  import SidebarArchive from './SidebarArchive.svelte';
 
   let {
     cwd = '',
@@ -53,7 +71,9 @@
   const activeSessionCat = getSpinnerConfig(null);
   const activeSessionCatStyle = `font-family:${activeSessionCat.fontFamily}`;
   const sortedProjects = $derived(
-    [...projects].sort((a, b) => Number(b.path === cwd) - Number(a.path === cwd)),
+    projects
+      .filter((project) => !removedProjects.has(project.path))
+      .sort((a, b) => Number(b.path === cwd) - Number(a.path === cwd)),
   );
   const liveRunningProjects = $derived.by(() => {
     const paths = new SvelteSet();
@@ -74,6 +94,80 @@
 
   function startPrefetch(sessionId) {
     if (sessionId) prefetchSession(sessionId);
+  }
+
+  function sessionLabel(session) {
+    return (
+      (session.id === sessionTitle.id && sessionTitle.name) ||
+      renamedSessions.get(session.id) ||
+      session.name ||
+      session.id
+    );
+  }
+
+  function visibleSessions(project) {
+    return project.sessions.filter((session) => !removedSessionIds.has(session.id));
+  }
+
+  function visibleSessionCount(project) {
+    const removed = project.sessions.length - visibleSessions(project).length;
+    return Math.max(0, (project.sessionCount || 0) - removed);
+  }
+
+  function projectItems(project, name) {
+    const action = (kind) =>
+      runArchiveAction(kind, {
+        project: project.path,
+        name,
+        leavesCurrent: !!currentSessionId && project.path === cwd,
+      });
+    return [
+      {
+        key: 'archive',
+        label: t('sidebar.archiveAction'),
+        icon: Archive,
+        onSelect: () => action('archive'),
+      },
+      {
+        key: 'delete',
+        label: t('sidebar.delete'),
+        icon: Trash2,
+        danger: true,
+        divider: true,
+        onSelect: () => action('delete'),
+      },
+    ];
+  }
+
+  function sessionItems(session) {
+    const action = (kind) =>
+      runArchiveAction(kind, {
+        id: session.id,
+        name: sessionLabel(session),
+        leavesCurrent: session.id === currentSessionId,
+      });
+    return [
+      {
+        key: 'rename',
+        label: t('sidebar.rename'),
+        icon: Pencil,
+        onSelect: () => renameSessionRow({ ...session, name: sessionLabel(session) }),
+      },
+      {
+        key: 'archive',
+        label: t('sidebar.archiveAction'),
+        icon: Archive,
+        divider: true,
+        onSelect: () => action('archive'),
+      },
+      {
+        key: 'delete',
+        label: t('sidebar.delete'),
+        icon: Trash2,
+        danger: true,
+        onSelect: () => action('delete'),
+      },
+    ];
   }
 
   function isProjectRunning(project) {
@@ -357,34 +451,37 @@
         class="sidebar-project-group"
         class:sidebar-project-group--current={project.path === cwd}
       >
-        <button
-          type="button"
-          class="sidebar-project-heading"
-          title={project.path}
-          aria-expanded={project.expanded}
-          aria-controls={`sidebar-project-sessions-${projectIndex}`}
-          onclick={() => toggleProject(project)}
-        >
-          <span
-            class="sidebar-project-disclosure"
-            class:sidebar-project-disclosure--expanded={project.expanded}
+        <div class="sidebar-project-row">
+          <button
+            type="button"
+            class="sidebar-project-heading"
+            title={project.path}
+            aria-expanded={project.expanded}
+            aria-controls={`sidebar-project-sessions-${projectIndex}`}
+            onclick={() => toggleProject(project)}
           >
-            {@html icon(ChevronRight, { size: 12, strokeWidth: 1.8 })}
-          </span>
-          <span class="sidebar-project-folder">
-            {@html icon(project.expanded ? FolderOpen : Folder, { size: 15, strokeWidth: 1.7 })}
-          </span>
-          <span class="sidebar-project-title">{name}</span>
-          <span class="sidebar-project-session-count">{project.sessionCount || 0}</span>
-          {#if isProjectRunning(project)}
             <span
-              class="sidebar-project-running-spinner"
-              data-project-running-spinner
-              aria-label={t('session.projectActive')}
-              style={spinnerStyle}>{spinnerChar}</span
+              class="sidebar-project-disclosure"
+              class:sidebar-project-disclosure--expanded={project.expanded}
             >
-          {/if}
-        </button>
+              {@html icon(ChevronRight, { size: 12, strokeWidth: 1.8 })}
+            </span>
+            <span class="sidebar-project-folder">
+              {@html icon(project.expanded ? FolderOpen : Folder, { size: 15, strokeWidth: 1.7 })}
+            </span>
+            <span class="sidebar-project-title">{name}</span>
+            <span class="sidebar-project-session-count">{visibleSessionCount(project)}</span>
+            {#if isProjectRunning(project)}
+              <span
+                class="sidebar-project-running-spinner"
+                data-project-running-spinner
+                aria-label={t('session.projectActive')}
+                style={spinnerStyle}>{spinnerChar}</span
+              >
+            {/if}
+          </button>
+          <RowMenu label={t('sidebar.moreActions')} items={projectItems(project, name)} />
+        </div>
 
         {#if project.expanded}
           <div
@@ -396,50 +493,49 @@
             aria-label={t('session.projectSessions', { project: name })}
             onscroll={(event) => onProjectSessionsScroll(event, project)}
           >
-            {#each project.sessions as session (session.id)}
+            {#each visibleSessions(project) as session (session.id)}
               {@const activeSession = session.id === currentSessionId}
               {@const href = `/session?id=${encodeURIComponent(session.id)}`}
-              <a
-                class="sidebar-project-session"
-                class:sidebar-project-session--active={activeSession}
-                class:sidebar-project-session--running={isRunning(session.id)}
-                {href}
-                aria-current={activeSession ? 'page' : undefined}
-                onclick={(event) => onSessionClick(event, href)}
-                onpointerenter={() => startPrefetch(session.id)}
-                onmousedown={() => startPrefetch(session.id)}
-                ontouchstart={() => startPrefetch(session.id)}
-              >
-                <span class="sidebar-project-session-title">
-                  {(session.id === sessionTitle.id && sessionTitle.name) ||
-                    session.name ||
-                    session.id}
-                </span>
-                {#if activeSession}
-                  <span
-                    class="sidebar-session-indicator"
-                    class:sidebar-session-indicator--running={isRunning(session.id)}
-                    aria-hidden={isRunning(session.id) ? undefined : 'true'}
-                    aria-label={isRunning(session.id) ? t('index.active') : undefined}
-                    style={activeSessionCatStyle}>{activeSessionCat.frames[0]}</span
-                  >
-                {:else if isRunning(session.id)}
-                  <span
-                    class="sidebar-running-spinner"
-                    data-running-spinner
-                    aria-label={t('index.active')}
-                    style={spinnerStyle}>{spinnerChar}</span
-                  >
-                {:else if unseenDoneSessionIds?.has(session.id)}
-                  <span
-                    class="sidebar-session-indicator sidebar-session-indicator--done"
-                    data-done-indicator
-                    aria-label={t('session.runFinishedUnseen')}
-                    title={t('session.runFinishedUnseen')}
-                    style={activeSessionCatStyle}>{activeSessionCat.frames[0]}</span
-                  >
-                {/if}
-              </a>
+              <div class="sidebar-row-with-menu">
+                <a
+                  class="sidebar-project-session"
+                  class:sidebar-project-session--active={activeSession}
+                  class:sidebar-project-session--running={isRunning(session.id)}
+                  {href}
+                  aria-current={activeSession ? 'page' : undefined}
+                  onclick={(event) => onSessionClick(event, href)}
+                  onpointerenter={() => startPrefetch(session.id)}
+                  onmousedown={() => startPrefetch(session.id)}
+                  ontouchstart={() => startPrefetch(session.id)}
+                >
+                  <span class="sidebar-project-session-title">{sessionLabel(session)}</span>
+                  {#if activeSession}
+                    <span
+                      class="sidebar-session-indicator"
+                      class:sidebar-session-indicator--running={isRunning(session.id)}
+                      aria-hidden={isRunning(session.id) ? undefined : 'true'}
+                      aria-label={isRunning(session.id) ? t('index.active') : undefined}
+                      style={activeSessionCatStyle}>{activeSessionCat.frames[0]}</span
+                    >
+                  {:else if isRunning(session.id)}
+                    <span
+                      class="sidebar-running-spinner"
+                      data-running-spinner
+                      aria-label={t('index.active')}
+                      style={spinnerStyle}>{spinnerChar}</span
+                    >
+                  {:else if unseenDoneSessionIds?.has(session.id)}
+                    <span
+                      class="sidebar-session-indicator sidebar-session-indicator--done"
+                      data-done-indicator
+                      aria-label={t('session.runFinishedUnseen')}
+                      title={t('session.runFinishedUnseen')}
+                      style={activeSessionCatStyle}>{activeSessionCat.frames[0]}</span
+                    >
+                  {/if}
+                </a>
+                <RowMenu label={t('sidebar.moreActions')} items={sessionItems(session)} />
+              </div>
             {/each}
 
             {#if project.sessionsLoading}
@@ -450,7 +546,7 @@
               <div class="sidebar-project-sessions-state sidebar-project-sessions-state--error">
                 {project.sessionsError}
               </div>
-            {:else if project.sessionsLoaded && project.sessions.length === 0}
+            {:else if project.sessionsLoaded && visibleSessions(project).length === 0}
               <div class="sidebar-project-sessions-state">
                 {t('session.noProjectSessions')}
                 <button
@@ -483,6 +579,8 @@
     {/if}
   {/if}
 </div>
+
+<SidebarArchive />
 
 <div class="tree-status">
   {t('session.projectsStatus', { loaded: projects.length, total: totalProjects })}

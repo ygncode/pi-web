@@ -236,6 +236,25 @@ export default {
   'menu.cloneFailed': 'クローンに失敗しました',
   'menu.notImplemented': 'まだ実装されていません',
 
+  // ── Sidebar row actions + archive ──
+  'sidebar.archive': 'アーカイブ',
+  'sidebar.archiveAction': 'アーカイブする',
+  'sidebar.unarchive': 'アーカイブを解除',
+  'sidebar.rename': '名前を変更',
+  'sidebar.delete': '削除…',
+  'sidebar.moreActions': 'その他の操作',
+  'sidebar.archived': 'アーカイブ済み',
+  'sidebar.unarchived': 'アーカイブから復元',
+  'sidebar.deleted': '削除済み',
+  'sidebar.actionFailed': '操作に失敗しました',
+  'sidebar.confirmDeleteSession': '「{name}」を完全に削除しますか？この操作は元に戻せません。',
+  'sidebar.confirmDeleteProject':
+    '「{name}」内のすべてのセッションを完全に削除しますか？この操作は元に戻せません。',
+  'sidebar.archiveLoading': 'アーカイブを読み込み中…',
+  'sidebar.archiveLoadFailed': 'アーカイブの読み込みに失敗しました',
+  'sidebar.archiveEmpty': 'まだアーカイブされたものはありません。',
+  'sidebar.noProject': '（プロジェクトなし）',
+
   // ── Diff review modal ──
   'diff.title': 'Diff',
   'diff.loading': '差分を読み込み中…',

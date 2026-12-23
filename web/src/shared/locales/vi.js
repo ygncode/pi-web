@@ -234,6 +234,24 @@ export default {
   'menu.cloneFailed': 'Nhân bản thất bại',
   'menu.notImplemented': 'Chưa được triển khai',
 
+  // ── Sidebar row actions + archive ──
+  'sidebar.archive': 'Lưu trữ',
+  'sidebar.archiveAction': 'Lưu trữ',
+  'sidebar.unarchive': 'Bỏ lưu trữ',
+  'sidebar.rename': 'Đổi tên',
+  'sidebar.delete': 'Xóa…',
+  'sidebar.moreActions': 'Thao tác khác',
+  'sidebar.archived': 'Đã lưu trữ',
+  'sidebar.unarchived': 'Đã khôi phục từ lưu trữ',
+  'sidebar.deleted': 'Đã xóa',
+  'sidebar.actionFailed': 'Thao tác thất bại',
+  'sidebar.confirmDeleteSession': 'Xóa vĩnh viễn "{name}"? Không thể hoàn tác.',
+  'sidebar.confirmDeleteProject': 'Xóa vĩnh viễn mọi phiên trong "{name}"? Không thể hoàn tác.',
+  'sidebar.archiveLoading': 'Đang tải lưu trữ…',
+  'sidebar.archiveLoadFailed': 'Không tải được lưu trữ',
+  'sidebar.archiveEmpty': 'Chưa có gì được lưu trữ.',
+  'sidebar.noProject': '(không có dự án)',
+
   // ── Diff review modal ──
   'diff.title': 'Diff',
   'diff.loading': 'Đang tải diff…',

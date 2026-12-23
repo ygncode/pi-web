@@ -176,6 +176,19 @@ across devices. See `internal/server/projects.go`.
   the project you are in never disappears. The Manage Projects modal omits the
   param and keeps seeing every project.
 
+## Archive
+
+Sessions and whole projects can be archived from the ⋮ menu on each row in the
+session sidebar (Projects and Sessions tabs), next to Rename (sessions only) and
+Delete. Archiving moves the `.jsonl` file from
+`<agentDir>/sessions/<project-dir>/` to `<agentDir>/archives/<project-dir>/`;
+unarchiving moves it back. pi never reads `archives/`, so archived sessions drop
+out of every pi and pi-web listing. Delete asks for confirmation and removes
+the file permanently. The Projects tab ends with an always-visible **Archive**
+row (not subject to the project filter) that expands inline to the archived
+projects and sessions, each with Unarchive and Delete. See
+`internal/server/archive.go` and `web/src/session/sidebar-actions.svelte.js`.
+
 ## Startup Order
 
 1. Parse CLI flags (`-p`, `-host`, `-o`, `-insecure`, `-version`) and detect internal `PI_WEB_DEV=1` development mode

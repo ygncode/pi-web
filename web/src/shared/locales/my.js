@@ -237,6 +237,25 @@ export default {
   'menu.cloneFailed': 'Clone မအောင်မြင်ပါ',
   'menu.notImplemented': 'မလုပ်ဆောင်ရသေးပါ',
 
+  // ── Sidebar row actions + archive ──
+  'sidebar.archive': 'မော်ကွန်း',
+  'sidebar.archiveAction': 'မော်ကွန်းတင်မည်',
+  'sidebar.unarchive': 'မော်ကွန်းမှ ပြန်ထုတ်မည်',
+  'sidebar.rename': 'အမည်ပြောင်းမည်',
+  'sidebar.delete': 'ဖျက်မည်…',
+  'sidebar.moreActions': 'နောက်ထပ် လုပ်ဆောင်ချက်များ',
+  'sidebar.archived': 'မော်ကွန်းတင်ပြီး',
+  'sidebar.unarchived': 'မော်ကွန်းမှ ပြန်လည်ရယူပြီး',
+  'sidebar.deleted': 'ဖျက်လိုက်ပြီ',
+  'sidebar.actionFailed': 'လုပ်ဆောင်ချက် မအောင်မြင်ပါ',
+  'sidebar.confirmDeleteSession': '"{name}" ကို အပြီးအပိုင် ဖျက်မည်လား? ၎င်းကို ပြန်ပြင်မရနိုင်ပါ။',
+  'sidebar.confirmDeleteProject':
+    '"{name}" ရှိ ဆက်ရှင်အားလုံးကို အပြီးအပိုင် ဖျက်မည်လား? ၎င်းကို ပြန်ပြင်မရနိုင်ပါ။',
+  'sidebar.archiveLoading': 'မော်ကွန်း ဖွင့်နေသည်…',
+  'sidebar.archiveLoadFailed': 'မော်ကွန်း ဖွင့်၍ မရပါ',
+  'sidebar.archiveEmpty': 'မည်သည့်အရာမှ မော်ကွန်းမတင်ရသေးပါ။',
+  'sidebar.noProject': '(ပရောဂျက် မရှိ)',
+
   // ── Diff review modal ──
   'diff.title': 'Diff',
   'diff.loading': 'diff ကို တင်နေသည်…',

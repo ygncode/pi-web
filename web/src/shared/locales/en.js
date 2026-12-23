@@ -236,6 +236,25 @@ export default {
   'menu.cloneFailed': 'Clone failed',
   'menu.notImplemented': 'Not yet implemented',
 
+  // ── Sidebar row actions + archive ──
+  'sidebar.archive': 'Archive',
+  'sidebar.archiveAction': 'Archive',
+  'sidebar.unarchive': 'Unarchive',
+  'sidebar.rename': 'Rename',
+  'sidebar.delete': 'Delete…',
+  'sidebar.moreActions': 'More actions',
+  'sidebar.archived': 'Archived',
+  'sidebar.unarchived': 'Restored from archive',
+  'sidebar.deleted': 'Deleted',
+  'sidebar.actionFailed': 'Action failed',
+  'sidebar.confirmDeleteSession': 'Permanently delete "{name}"? This cannot be undone.',
+  'sidebar.confirmDeleteProject':
+    'Permanently delete every session in "{name}"? This cannot be undone.',
+  'sidebar.archiveLoading': 'Loading archive…',
+  'sidebar.archiveLoadFailed': 'Failed to load archive',
+  'sidebar.archiveEmpty': 'Nothing archived yet.',
+  'sidebar.noProject': '(no project)',
+
   // ── Diff review modal ──
   'diff.title': 'Diff',
   'diff.loading': 'Loading diff…',
