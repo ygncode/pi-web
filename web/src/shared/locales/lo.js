@@ -203,6 +203,7 @@ export default {
   'session.filterAllTitle': 'ສະແດງທຸກຢ່າງ',
   'session.resizeTree': 'ປ່ຽນຂະໜາດແຖບແຜນຜັງເຊດຊັນ',
   'session.labelEntry': 'Add or edit label',
+  'session.copyMessage': 'ຄັດລອກຂໍ້ຄວາມ',
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',

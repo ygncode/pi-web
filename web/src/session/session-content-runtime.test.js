@@ -76,4 +76,43 @@ describe('wireSessionContentRuntime', () => {
     expect(createObjectURL).not.toHaveBeenCalled();
     window.URL.createObjectURL = previousCreateObjectURL;
   });
+
+  it('copies the message text when its copy button is clicked', async () => {
+    document.body.innerHTML =
+      '<div id="messages"><div id="entry-a"><button class="copy-message-btn" data-entry-id="a"></button></div></div>';
+    const writeText = vi.fn(() => Promise.resolve());
+    const entry = {
+      type: 'message',
+      id: 'a',
+      message: {
+        role: 'assistant',
+        content: [
+          { type: 'thinking', thinking: 'hidden' },
+          { type: 'text', text: 'Copy me' },
+        ],
+      },
+    };
+    const windowImpl = Object.create(window, {
+      navigator: { value: { clipboard: { writeText } } },
+    });
+
+    const { dispose } = wireSessionContentRuntime({
+      windowImpl,
+      documentImpl: document,
+      model: {
+        entries: [entry],
+        byId: new Map([['a', entry]]),
+        header: {},
+        toolCallMap: new Map(),
+        labelMap: new Map(),
+      },
+      sessionId: 's.jsonl',
+      contentRuntime: { afterRender: null },
+      applyLazyHighlighting: vi.fn(),
+    });
+
+    document.querySelector('.copy-message-btn').click();
+    await vi.waitFor(() => expect(writeText).toHaveBeenCalledWith('Copy me'));
+    dispose();
+  });
 });

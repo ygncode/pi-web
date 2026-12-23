@@ -2957,7 +2957,7 @@
       z-index: 10;
     }
 
-    .label-btn {
+    .copy-message-btn {
       position: absolute;
       top: 8px;
       right: 42px;
@@ -2977,7 +2977,7 @@
       z-index: 10;
     }
 
-    .fork-btn {
+    .label-btn {
       position: absolute;
       top: 8px;
       right: 76px;
@@ -2997,8 +2997,30 @@
       z-index: 10;
     }
 
+    .fork-btn {
+      position: absolute;
+      top: 8px;
+      right: 110px;
+      width: 28px;
+      height: 28px;
+      padding: 6.5px;
+      background: var(--container-bg);
+      border: 1px solid var(--dim);
+      border-radius: 4px;
+      color: var(--muted);
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 0.15s, background 0.15s, color 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+    }
+
     .user-message:hover .copy-link-btn,
     .assistant-message:hover .copy-link-btn,
+    .user-message:hover .copy-message-btn,
+    .assistant-message:hover .copy-message-btn,
     .user-message:hover .label-btn,
     .assistant-message:hover .label-btn,
     .user-message:hover .fork-btn,
@@ -3007,6 +3029,7 @@
     }
 
     .copy-link-btn:hover,
+    .copy-message-btn:hover,
     .label-btn:hover,
     .fork-btn:hover {
       background: var(--accent);
@@ -3014,7 +3037,8 @@
       border-color: var(--accent);
     }
 
-    .copy-link-btn.copied {
+    .copy-link-btn.copied,
+    .copy-message-btn.copied {
       background: var(--success, #22c55e);
       color: white;
       border-color: var(--success, #22c55e);

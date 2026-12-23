@@ -63,6 +63,19 @@ export function buildShareUrl(
   return url.toString();
 }
 
+// The text a reader sees in a user or assistant message: its text blocks,
+// without thinking, tool calls or images.
+export function messageText(entry) {
+  const message = entry?.type === 'message' ? entry.message : null;
+  if (message?.role !== 'user' && message?.role !== 'assistant') return '';
+  if (typeof message.content === 'string') return message.content.trim();
+  if (!Array.isArray(message.content)) return '';
+  return message.content
+    .filter((block) => block?.type === 'text' && block.text?.trim())
+    .map((block) => block.text.trim())
+    .join('\n\n');
+}
+
 // Copy text to the clipboard (with an execCommand fallback for HTTP) and flash
 // the button with a check icon.
 export async function copyToClipboard(

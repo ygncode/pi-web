@@ -58,4 +58,27 @@ describe('SessionEntry', () => {
     });
     expect(c2.querySelector('#entry-m2')).toBeNull();
   });
+
+  it('shows the copy-message button only in the live app', () => {
+    const entry = { id: 'u', type: 'message', message: { role: 'user', content: 'hello' } };
+    const { container } = render(SessionEntry, {
+      props: { entry, model: model([entry]), live: true },
+    });
+    const buttons = [...container.querySelectorAll('#entry-u > button')];
+    expect(buttons.map((button) => button.className)).toEqual([
+      'fork-btn',
+      'label-btn',
+      'copy-message-btn',
+      'copy-link-btn',
+    ]);
+    expect(container.querySelector('.copy-message-btn').getAttribute('aria-label')).toBe(
+      'Copy message',
+    );
+
+    cleanup();
+    const { container: exported } = render(SessionEntry, {
+      props: { entry, model: model([entry]), live: false },
+    });
+    expect(exported.querySelector('.copy-message-btn')).toBeNull();
+  });
 });

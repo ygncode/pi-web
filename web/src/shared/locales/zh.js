@@ -202,6 +202,7 @@ export default {
   'session.filterAllTitle': '显示全部',
   'session.resizeTree': '调整会话树侧边栏大小',
   'session.labelEntry': 'Add or edit label',
+  'session.copyMessage': '复制消息',
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
