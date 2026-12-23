@@ -3,12 +3,15 @@ package sessions
 import (
 	"bufio"
 	"crypto/rand"
+	"encoding/binary"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"hash/fnv"
 	"os"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -72,6 +75,38 @@ type Session struct {
 	SessionSummary
 	Header  map[string]any
 	Entries []map[string]any
+	// PrefixHashes[i] fingerprints the raw lines of Entries[0..i] (a chained
+	// FNV-64a), so a client that holds the first n entries can prove they are
+	// still the file's first n entries with one lookup. Nil when the session
+	// was not parsed from a file.
+	PrefixHashes []uint64
+}
+
+// emptyPrefixHash is the fingerprint of zero entries.
+const emptyPrefixHash uint64 = 14695981039346656037 // FNV-64a offset basis
+
+// chainPrefixHash extends the fingerprint of the entries before a line with
+// that line's raw bytes.
+func chainPrefixHash(prev uint64, line []byte) uint64 {
+	h := fnv.New64a()
+	var buf [8]byte
+	binary.LittleEndian.PutUint64(buf[:], prev)
+	h.Write(buf[:])
+	h.Write(line)
+	return h.Sum64()
+}
+
+// PrefixHash returns the fingerprint of Entries[:n] as a hex string, or ""
+// when it is unknown (n out of range, or no hashes recorded).
+func (s Session) PrefixHash(n int) string {
+	if n < 0 || n > len(s.Entries) || len(s.PrefixHashes) != len(s.Entries) {
+		return ""
+	}
+	h := emptyPrefixHash
+	if n > 0 {
+		h = s.PrefixHashes[n-1]
+	}
+	return strconv.FormatUint(h, 16)
 }
 
 func SortSummariesByActivity(s []SessionSummary) {
@@ -520,6 +555,8 @@ func ParseFile(path, dirName, fileName string) (Session, error) {
 	s := newSessionSummary(dirName, fileName)
 
 	var entries []map[string]any
+	var prefixHashes []uint64
+	prefixHash := emptyPrefixHash
 	var header map[string]any
 	var headerName, sessionInfoName, firstUserText, headerCwd string
 	seenSessionHeaders := make(map[string]bool)
@@ -545,6 +582,8 @@ func ParseFile(path, dirName, fileName string) (Session, error) {
 			}
 		}
 		entries = append(entries, raw)
+		prefixHash = chainPrefixHash(prefixHash, []byte(line))
+		prefixHashes = append(prefixHashes, prefixHash)
 		switch raw["type"] {
 		case "session":
 			header = raw
@@ -609,7 +648,7 @@ func ParseFile(path, dirName, fileName string) (Session, error) {
 
 	applySummaryContext(&s, path, fileName, sessionInfoName, headerName, firstUserText, headerCwd)
 
-	return Session{SessionSummary: s, Header: header, Entries: entries}, nil
+	return Session{SessionSummary: s, Header: header, Entries: entries, PrefixHashes: prefixHashes}, nil
 }
 
 func sessionHeaderKey(raw map[string]any) string {

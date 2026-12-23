@@ -270,10 +270,24 @@ func (s *Server) handleApiSession(w http.ResponseWriter, r *http.Request) {
 	// were the only thing embedded in the initial HTML render. Both params
 	// must be present and parse as non-negative ints to enable windowing;
 	// otherwise the full entries slice is returned for backwards compat.
+	// Incremental live update: ?since=N&hash=H returns entries[N:] when the
+	// file's first N entries still fingerprint to H, and {reset: true} when they
+	// don't (file truncated, rewritten or replaced) so the client falls back to
+	// a full reload. &outline=1 adds outline stubs for the returned entries.
+	q := r.URL.Query()
+	if sinceStr := q.Get("since"); sinceStr != "" {
+		since, err := strconv.Atoi(sinceStr)
+		if err != nil || since < 0 {
+			writeJSONError(w, http.StatusBadRequest, "since must be a non-negative integer")
+			return
+		}
+		writeJSON(w, 0, sessionSinceResponse(resolved.Session, since, q.Get("hash"), q.Get("outline") == "1"))
+		return
+	}
+
 	entries := resolved.Session.Entries
 	total := len(entries)
 	from := 0
-	q := r.URL.Query()
 	fromStr := q.Get("from")
 	countStr := q.Get("count")
 	if fromStr != "" && countStr != "" {
@@ -326,6 +340,23 @@ func attachOutline(data map[string]any, allEntries []map[string]any, from int) {
 	}
 }
 
+// sessionSinceResponse answers an incremental live update. It refuses (reset)
+// whenever the client's view of entries[:since] can't be proven current: since
+// past the end, a missing hash, or one that no longer matches the file's
+// prefix (truncated, rewritten or replaced file).
+func sessionSinceResponse(session sessions.Session, since int, hash string, withOutline bool) map[string]any {
+	total := len(session.Entries)
+	if since > total || hash == "" || session.PrefixHash(since) != hash {
+		return map[string]any{"reset": true, "total": total, "from": since}
+	}
+	window := session.Entries[since:]
+	data := sessionResponseMap(session, window, total, since)
+	if withOutline {
+		data["outline"] = outlineEntries(window)
+	}
+	return data
+}
+
 // sessionResponseMap is the JSON shape the SPA consumes for a session, shared by
 // the /api/session endpoint and the bootstrap embedded in the page shell.
 // Entries are stripped of fields the browser never reads (see browserEntries).
@@ -336,6 +367,7 @@ func sessionResponseMap(session sessions.Session, entries []map[string]any, tota
 		"name":               session.Name,
 		"total":              total,
 		"from":               from,
+		"hash":               session.PrefixHash(total),
 		"chatAvailable":      session.ChatAvailable,
 		"chatDisabledReason": session.ChatDisabledReason,
 		"model":              session.Model,
