@@ -314,6 +314,8 @@ export default {
   'composer.cancelRunning': '実行中の応答をキャンセル',
   'composer.cancelExternalRun':
     'このセッションは pi-web の外（たとえばターミナル）で実行中です。そちらで停止してください。',
+  'composer.queuedBehindExternalRun':
+    'キュー待ち: このセッションはターミナルで実行中です。その実行が終了するとメッセージが送信されます。',
   'composer.contextDetails': 'クリックして詳細を表示',
   'composer.pathCopied': 'パスをコピーしました',
 
@@ -408,6 +410,9 @@ export default {
   'settings.toolOutputsExpanded': 'ツール出力をデフォルトで展開',
   'settings.toolOutputsExpandedHint':
     '有効にすると、ツール出力ブロックが折りたたみではなく展開された状態で読み込まれます。',
+  'settings.terminalLive': 'pi-web の実行をターミナルにライブ表示',
+  'settings.terminalLiveHint':
+    'このマシンのターミナル pi でもセッションを開いている場合、pi-web の回答のストリーミングをその入力欄の上に表示します。次回ターミナルがセッションを開いたときに有効になります。',
 
   'settings.artifacts': 'アーティファクト',
   'settings.showArtifacts': 'アーティファクトパネルを表示',

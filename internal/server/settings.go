@@ -45,6 +45,11 @@ func (s *Server) handleAppShell(w http.ResponseWriter, r *http.Request, bootstra
 // the sessions page show the first-run chooser.
 const settingHomeView = "pi-web:v1:home-view"
 
+// settingTerminalLiveEnabled lets a terminal pi with the pi-web extension show
+// pi-web's runs live (see docs/sequence-flows/web-to-terminal.md). The
+// extension reads it from GET /api/settings when a session starts.
+const settingTerminalLiveEnabled = "pi-web:v1:terminal-live:enabled"
+
 var settingDefaults = map[string]string{
 	"pi-web-theme":                  "dark",
 	"pi-web:v1:locale":              "en",
@@ -74,6 +79,7 @@ var settingDefaults = map[string]string{
 	"pi-web:v1:toggle:thinking":     "true",
 	"pi-web:v1:toggle:tools":        "true",
 	"pi-web:v1:toggle:tool-outputs": "false",
+	settingTerminalLiveEnabled:      "true",
 }
 
 // getSettings returns every server-backed setting: defaults overlaid with any

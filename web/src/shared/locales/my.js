@@ -316,6 +316,8 @@ export default {
   'composer.cancelRunning': 'အလုပ်လုပ်နေသော တုံ့ပြန်မှု ပယ်ဖျက်',
   'composer.cancelExternalRun':
     'ဤ ဆက်ရှင်သည် pi-web အပြင်ဘက်တွင် လည်ပတ်နေသည် (ဥပမာ တာမီနယ်တွင်)။ ထိုနေရာတွင် ရပ်လိုက်ပါ။',
+  'composer.queuedBehindExternalRun':
+    'တန်းစီထားသည်- ဤဆက်ရှင်ကို terminal တွင် လုပ်ဆောင်နေသည်။ ထိုလုပ်ဆောင်မှုပြီးဆုံးသောအခါ သင့်စာကို ပို့ပေးပါမည်။',
   'composer.contextDetails': 'အသေးစိတ်အတွက် နှိပ်ပါ',
   'composer.pathCopied': 'လမ်းကြောင်း ကူးယူပြီး',
 
@@ -412,6 +414,9 @@ export default {
   'settings.toolOutputsExpanded': 'Tool output များကို မူရင်းအဖြစ် ချဲ့ပြ',
   'settings.toolOutputsExpandedHint':
     'ဖွင့်ထားလျှင် tool output block များကို ခေါက်ထားသည့်အစား ချဲ့ထားသည့်အနေဖြင့် ပြ။',
+  'settings.terminalLive': 'pi-web ၏ လုပ်ဆောင်မှုများကို terminal တွင် တိုက်ရိုက်ပြပါ',
+  'settings.terminalLiveHint':
+    'ဤစက်ပေါ်ရှိ terminal pi တွင် ဆက်ရှင်တစ်ခုကိုလည်း ဖွင့်ထားသောအခါ၊ pi-web ၏ အဖြေကို ၎င်း၏ ထည့်သွင်းအကွက်အထက်တွင် ဆက်တိုက်ပြသပါ။ terminal က ဆက်ရှင်ကို နောက်တစ်ကြိမ် ဖွင့်သည့်အခါမှ အကျိုးသက်ရောက်ပါမည်။',
 
   'settings.artifacts': 'အာတိဖက်များ',
   'settings.showArtifacts': 'အာတိဖက် အကန့် ပြ',

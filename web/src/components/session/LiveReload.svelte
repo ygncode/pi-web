@@ -15,6 +15,7 @@
   import { escapeHtml } from '../../session/render/session-format.js';
   import { safeMarkedParse } from '../../session/render/markdown.js';
   import {
+    clearChatPreviewState,
     finishChatPreviewState,
     renderChatPreviewState,
     renderPendingChatState,
@@ -134,6 +135,11 @@
         scrollAfterLayout,
       });
     }
+    // The message went to the chat queue (a terminal run owns the session),
+    // so it shows in the queue panel, not as a pending bubble.
+    on(windowImpl, 'pi-chat-message-queued', () => {
+      clearChatPreviewState(CHAT_PREVIEW_STATE, { keepAssistant: true });
+    });
     function finishChatPreview() {
       finishChatPreviewState(CHAT_PREVIEW_STATE);
     }

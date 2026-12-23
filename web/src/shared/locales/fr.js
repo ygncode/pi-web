@@ -315,6 +315,8 @@ export default {
   'composer.cancelRunning': 'Annuler la réponse en cours',
   'composer.cancelExternalRun':
     "Cette session s'exécute en dehors de pi-web (par exemple dans un terminal). Arrêtez-la là-bas.",
+  'composer.queuedBehindExternalRun':
+    "Mis en file : cette session s'exécute dans un terminal. Votre message sera envoyé à la fin de cette exécution.",
   'composer.contextDetails': 'Cliquer pour les détails',
   'composer.pathCopied': 'Chemin copié',
 
@@ -412,6 +414,9 @@ export default {
   'settings.toolOutputsExpanded': 'Déplier les sorties d’outils par défaut',
   'settings.toolOutputsExpandedHint':
     'Lorsque activé, les blocs de sortie d’outils sont chargés dépliés au lieu de repliés.',
+  'settings.terminalLive': 'Afficher les exécutions de pi-web en direct dans le terminal',
+  'settings.terminalLiveHint':
+    'Quand une session est aussi ouverte dans un pi de terminal sur cette machine, afficher la réponse de pi-web en streaming au-dessus de sa zone de saisie. Prend effet la prochaine fois que le terminal ouvre la session.',
 
   'settings.artifacts': 'Artefacts',
   'settings.showArtifacts': 'Afficher le panneau Artefacts',

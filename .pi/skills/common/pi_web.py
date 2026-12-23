@@ -92,6 +92,7 @@ SETTING_ALIASES = {
     "thinking": "pi-web:v1:toggle:thinking",
     "tools": "pi-web:v1:toggle:tools",
     "tool-outputs": "pi-web:v1:toggle:tool-outputs",
+    "terminal-live": "pi-web:v1:terminal-live:enabled",
 }
 
 SETTING_KEYS = set(SETTING_ALIASES.values())
@@ -104,6 +105,7 @@ BOOL_SETTING_KEYS = {
     "pi-web:v1:toggle:thinking",
     "pi-web:v1:toggle:tools",
     "pi-web:v1:toggle:tool-outputs",
+    "pi-web:v1:terminal-live:enabled",
 }
 
 

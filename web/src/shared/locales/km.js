@@ -312,6 +312,8 @@ export default {
   'composer.cancelRunning': 'បោះបង់ការឆ្លើយតបដែលកំពុងដំណើរការ',
   'composer.cancelExternalRun':
     'វគ្គនេះកំពុងដំណើរការនៅក្រៅ pi-web (ឧទាហរណ៍ក្នុងស្ថានីយ)។ បញ្ឈប់វានៅទីនោះ។',
+  'composer.queuedBehindExternalRun':
+    'ដាក់ក្នុងជួរ៖ វគ្គនេះកំពុងដំណើរការក្នុងស្ថានីយ។ សាររបស់អ្នកនឹងផ្ញើនៅពេលដំណើរការនោះបញ្ចប់។',
   'composer.contextDetails': 'ចុចសម្រាប់ព័ត៌មានលម្អិត',
   'composer.pathCopied': 'បានចម្លងផ្លូវ',
 
@@ -404,6 +406,9 @@ export default {
   'settings.toolOutputsExpanded': 'ពន្លាលទ្ធផលឧបករណ៍តាមលំនាំដើម',
   'settings.toolOutputsExpandedHint':
     'ពេលបើក ប្លុកលទ្ធផលឧបករណ៍ផ្ទុកក្នុងស្ថានភាពពន្លាជំនួសឱ្យបង្រួម។',
+  'settings.terminalLive': 'បង្ហាញការដំណើរការ pi-web ផ្ទាល់ក្នុងស្ថានីយ',
+  'settings.terminalLiveHint':
+    'នៅពេលវគ្គមួយក៏បើកក្នុង pi ស្ថានីយនៅលើម៉ាស៊ីននេះដែរ បង្ហាញការផ្សាយចម្លើយរបស់ pi-web ខាងលើប្រអប់បញ្ចូលរបស់វា។ មានប្រសិទ្ធភាពនៅពេលបន្ទាប់ដែលស្ថានីយបើកវគ្គនោះ។',
 
   'settings.artifacts': 'អាទីហ្វាក់',
   'settings.showArtifacts': 'បង្ហាញផ្ទាំងអាទីហ្វាក់',

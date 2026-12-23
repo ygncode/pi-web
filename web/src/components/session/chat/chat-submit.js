@@ -60,6 +60,12 @@ export function setupChatSubmission({
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'chat request failed');
       setStatus(data.status || 'queued', 'running');
+      if (data.external) {
+        // A terminal pi is running this session, so the server parked the
+        // message in the chat queue instead of sending it now.
+        notify(t('composer.queuedBehindExternalRun'));
+        windowImpl.dispatchEvent(new CustomEventImpl('pi-chat-message-queued'));
+      }
       return true;
     } catch (error) {
       setStatus(error.message || String(error), 'error');

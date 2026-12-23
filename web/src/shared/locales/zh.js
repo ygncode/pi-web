@@ -308,6 +308,8 @@ export default {
   'composer.focusShortcut': 'Shift + i 以聚焦',
   'composer.cancelRunning': '取消正在进行的响应',
   'composer.cancelExternalRun': '此会话正在 pi-web 之外运行（例如在终端中）。请在那里停止它。',
+  'composer.queuedBehindExternalRun':
+    '已排队：此会话正在终端中运行。当该次运行结束后，您的消息将发送。',
   'composer.contextDetails': '点击查看详情',
   'composer.pathCopied': '已复制路径',
 
@@ -396,6 +398,9 @@ export default {
   'settings.toolsVisibleHint': '关闭后，加载时隐藏工具调用与折叠摘要 — 适用于小屏幕。',
   'settings.toolOutputsExpanded': '默认展开工具输出',
   'settings.toolOutputsExpandedHint': '开启后，工具输出块以展开状态而非折叠状态加载。',
+  'settings.terminalLive': '在终端中实时显示 pi-web 运行',
+  'settings.terminalLiveHint':
+    '当同一会话也在此机器的终端 pi 中打开时，在其输入框上方显示 pi-web 的回复流。下次终端打开该会话时生效。',
 
   'settings.artifacts': '产物',
   'settings.showArtifacts': '显示产物面板',
