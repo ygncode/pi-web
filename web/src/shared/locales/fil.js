@@ -4,7 +4,6 @@ export default {
   'common.cancel': 'Kanselahin',
   'common.close': 'Isara',
   'common.closeNamed': 'Isara ang {name}',
-  'common.create': 'Gumawa',
   'common.add': 'Idagdag',
   'common.done': 'Tapos',
   'common.save': 'I-save',
@@ -20,32 +19,18 @@ export default {
   'common.copyFailed': 'Nabigong kopyahin',
 
   // ── Sessions index ──
-  'index.title': 'Mga Session',
   'index.searchSessions': 'Maghanap ng session...',
   'index.sessionsCount': '{count} na session',
   'index.sessionCountOne': '1 session',
-  'index.activeCount': '({count} aktibo)',
   'index.active': 'aktibo',
-  'index.layoutTimeline': 'Timeline',
-  'index.layoutProjects': 'Mga Proyekto',
   'index.dateToday': 'Ngayon',
   'index.dateYesterday': 'Kahapon',
   'index.datePrevious7Days': 'Nakaraang 7 araw',
   'index.datePrevious30Days': 'Nakaraang 30 araw',
   'index.dateOlder': 'Mas luma',
-  'index.loadMore': 'Mag-load pa',
-  'index.loadingMore': 'Naglo-load…',
   'index.newSession': 'Bagong Session',
   'index.manageProjects': 'Pamahalaan ang mga Proyekto',
   'index.startNewSession': 'Magsimula ng bagong session',
-  'index.homeViewTitle': 'Paano dapat magbukas ang pi-web?',
-  'index.homeViewIntro':
-    'Piliin kung ano ang makikita mo kapag binuksan mo ang pi-web. Maaari mo itong baguhin sa ibang pagkakataon sa Mga Setting.',
-  'index.homeViewListHint':
-    'I-browse ang lahat ng iyong session, na nakapangkat ayon sa petsa o proyekto.',
-  'index.homeViewSessionHint':
-    'Direktang bumalik sa iyong pinakahuling session, at laktawan ang listahang ito. I-browse ang iba pang mga session mula sa sidebar nito.',
-  'index.homeViewSaveFailed': 'Hindi ma-save ang iyong pinili. Subukan muli.',
   'index.sessionPathPlaceholder': '/path/sa/proyekto o ~/proyekto',
   'index.manageProjectsTitle': 'Pamahalaan ang mga proyekto',
   'index.filterProjects': 'I-filter ang mga proyekto',
@@ -55,18 +40,13 @@ export default {
   'index.selectAll': 'Piliin lahat',
   'index.registerFolder': 'Magrehistro ng folder',
   'index.loadingSessions': 'Naglo-load ng mga session…',
-  'index.loadingSessionsHint': 'Kinukuha ang pinakabagong listahan ng session.',
   'index.noSessions': 'Walang session na ipapakita',
   'index.noSessionsHint':
     'I-enable ang mga proyekto mula sa menu (⋯ → Pamahalaan ang mga Proyekto) para makita ang kanilang mga session.',
   'index.noSessionsYet': 'Wala pang session',
-  'index.noSessionsYetHint': 'Magsimula ng bagong session para magsimula.',
-  'index.sessionLayout': 'Layout ng session',
-  'index.closeNewSession': 'Isara ang Magsimula ng bagong session',
   'index.closeManageProjects': 'Isara ang Pamahalaan ang mga proyekto',
   'index.noProjectsMatch': 'Walang proyektong tumugma sa iyong paghahanap.',
   'index.noProjectsFound': 'Wala pang nahanap na proyekto.',
-  'index.viewOnly': 'Tingnan lang',
   'index.removeProject': 'Alisin',
   'index.enterPath': 'Please enter a path',
   'index.failedCreateSession': 'Failed to create session',
@@ -341,8 +321,6 @@ export default {
   'composer.switchModel': 'Palitan ang model',
   'composer.switchEffort': 'Palitan ang antas ng effort',
   'composer.modelPlaceholder': 'Model',
-  'composer.disabledNotice':
-    'Matitingnan ang session na ito, pero naka-disable ang chat dahil wala na ang working directory nito.',
   'composer.copyPath': 'I-click para kopyahin ang path',
   'composer.focusShortcut': 'Shift + i para mag-focus',
   'composer.cancelRunning': 'Kanselahin ang tumatakbong tugon',
@@ -412,13 +390,6 @@ export default {
   'settings.sessionsList': 'Listahan ng Session',
   'settings.spinnerStyle': 'Estilo ng spinner',
   'settings.spinnerStyleHint': 'Animasyon na ipinapakita katabi ng mga tumatakbong session.',
-  'settings.homeView': 'Buksan ang pi-web sa',
-  'settings.homeViewHint':
-    'Kung ano ang makikita mo kapag binuksan mo ang pi-web. Sa Pinakahuling session, lalaktawan ang listahan ng mga session; i-browse ang iba pang mga session mula sa sidebar ng session.',
-  'settings.homeViewList': 'Listahan ng mga session',
-  'settings.homeViewSession': 'Pinakabagong session',
-  'settings.defaultLayout': 'Default na layout',
-  'settings.defaultLayoutHint': 'Kung paano pinangkat ang listahan ng session sa pag-load.',
   'settings.showBtw': 'Ipakita ang mga btw chat sa listahan',
   'settings.showBtwHint':
     'Isama ang mga pang-isang-gamit na btw scratch-chat sa listahan ng session. Nakatago bilang default.',
@@ -607,9 +578,19 @@ export default {
     'Hindi ma-save ang setting ng wika. Suriin ang koneksyon at subukang muli.',
   'settings.expectedArray': 'Inaasahan ang array ng mga object na { "code", "label", "strings" }.',
 
+  // ── First-session onboarding ──
+  'onboarding.title': 'Simulan ang iyong unang session',
+  'onboarding.intro':
+    'Pumili ng folder ng proyekto at magsisimula ang pi ng session doon. Palaging binubuksan ng pi-web ang iyong pinakahuling session.',
+  'onboarding.folderLabel': 'Folder ng proyekto',
+  'onboarding.start': 'Simulan ang session',
+  'onboarding.recentFolders': 'Mga kamakailang folder',
+  'onboarding.hint':
+    'Ang mga session na sinisimulan mo sa terminal gamit ang pi ay lumalabas din dito.',
+
   // ── Not found (404) ──
   'notFound.heading': 'Naligaw ang pahinang ito',
   'notFound.message': 'Kahit ang pusa ay hindi ito makita. Bumalik na tayo sa simula.',
-  'notFound.back': 'Bumalik sa mga session',
+  'notFound.back': 'Bumalik sa pi-web',
   'notFound.catAlt': 'Isang nalitong pusa',
 };

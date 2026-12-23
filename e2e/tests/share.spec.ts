@@ -1,4 +1,4 @@
-import { test, expect } from "../lib/test";
+import { test, expect, openFixtureSession } from "../lib/test";
 import {
   assistantTextEntry,
   buildSession,
@@ -59,9 +59,7 @@ test.describe("share / export", () => {
   });
 
   test("live session page exposes the Share action", async ({ page }) => {
-    await page.goto("/");
-    await page.locator(".session-card", { hasText: "add deepseek-v4-pro" }).click();
-    await expect(page).toHaveURL(/\/session\?id=/);
+    await openFixtureSession(page, "demo");
 
     // Present in the live DOM (may live in a header menu depending on width);
     // its mere presence is the live-only chrome the export snapshot omits.

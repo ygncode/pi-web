@@ -43,28 +43,6 @@
     };
   }
 
-  export function sessionsFromCards(documentImpl = document) {
-    return Array.from(documentImpl.querySelectorAll('.session-card[data-session-id]')).map(
-      (card) => {
-        const title =
-          card.querySelector('.session-title')?.textContent?.trim() ||
-          card.dataset.sessionId ||
-          'Session';
-        const meta =
-          card.querySelector('[data-session-model]')?.textContent?.trim() ||
-          card.querySelector('.session-time')?.textContent?.trim() ||
-          '';
-        return normalizePaletteSession({
-          id: card.dataset.sessionId || '',
-          title,
-          meta,
-          href: card.getAttribute('href') || '',
-          searchText: card.dataset.search || [title, meta, card.dataset.sessionId || ''].join(' '),
-        });
-      },
-    );
-  }
-
   export function defaultSessionPaletteCwd() {
     try {
       const preload = getSessionRuntime().model;

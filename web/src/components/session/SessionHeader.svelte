@@ -13,13 +13,10 @@
   import { navigate, handleNavClick, backState } from '../../shared/navigation.js';
   import { openProjects } from '../../session/session-modals.svelte.js';
   import { syncTreeToggle, toggleSidebar } from '../../session/ui/sidebar.js';
-  import { opensLatestSession } from '../../index/home-view.js';
   import { showToast } from '../../shared/toast.js';
   import { copyToClipboard } from '../../shared/clipboard.js';
   import { sessionTitle, setSessionTitle } from '../../session/session-title.svelte.js';
   let { title = 'Session', cwd = '', sessionId = '', sessionUUID = '' } = $props();
-  // With "Latest session" chosen there is no sessions list to go back to.
-  const showSessionsLink = !opensLatestSession();
 
   // The title prop seeds the shared store (and re-seeds it on session switch);
   // renames/auto-titling update the store, which this component renders and
@@ -112,11 +109,6 @@
 
 <div class="session-header-bar">
   <div class="session-header-left">
-    {#if showSessionsLink}
-      <a href="/" class="session-header-back" onclick={(event) => handleNavClick(event, '/')}
-        ><span>←</span> {t('session.back')}</a
-      >
-    {/if}
     <button
       id="tree-toggle"
       class="session-header-actions session-header-tree-toggle"

@@ -1,36 +1,12 @@
 # Keyboard Shortcuts
 
-## Index page (`/`)
+## Session page (`/session?id=...`)
+
+Opening pi-web (`/`) goes straight to your most recent session, so these are the shortcuts you use everywhere.
 
 ### Page scrolling (vim-style)
 
-Same vim-style shortcuts work on all pages when focus is **not** in an input, textarea, or contenteditable element.
-
-| Shortcut | Action |
-|----------|--------|
-| `j` | Scroll down 300px |
-| `k` | Scroll up 300px |
-| `g g` | Scroll to top of page |
-| `G` (Shift+G) | Scroll to bottom of page |
-| `Escape` | Blur the active input so j/k navigation works |
-
-### Index commands
-
-| Shortcut | Context | Action |
-|----------|---------|--------|
-| `⌘K` / `Ctrl+K` | Page-level | Open search/sessions palette |
-| `⌘,` / `Ctrl+,` | Page-level | Open settings |
-| `⌘⇧L` / `Ctrl+Shift+L` | Page-level | Toggle system theme (light/dark) |
-| `Escape` | Page-level | Close palette, menu, or modal |
-| `Enter` | New-session path input | Create new session |
-
-> `⌘K` / `Ctrl+K` is also Chrome's "focus address bar" shortcut. The browser may intercept it unless focus is inside a text input.
-
-## Session detail page (`/session?id=...`)
-
-### Page scrolling (vim-style)
-
-These work on both index and session pages when focus is **not** in an input, textarea, or contenteditable element.
+These work when focus is **not** in an input, textarea, or contenteditable element.
 
 | Shortcut | Action |
 |----------|--------|

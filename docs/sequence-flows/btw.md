@@ -64,7 +64,7 @@ is an ordinary session as far as the worker is concerned.
 
 ## Index hiding
 
-btw chats are **hidden from the sessions list by default**:
+btw chats are **hidden from the session lists by default** (sidebar, palette, and the session `/` opens):
 
 - `showBtwInIndex()` reads the `pi-web:v1:show-btw-in-index` setting (default
   `false`; toggled on the `/settings` page — `settings.showBtw`).

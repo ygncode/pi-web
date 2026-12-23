@@ -3,10 +3,8 @@ import {
   dateBucketFor,
   formatRelativeTime,
   groupSessionsByDate,
-  groupSessionsByProject,
   normalizeSession,
   sessionModelLabel,
-  sessionSearchText,
 } from './sessions.js';
 
 describe('index sessions helpers', () => {
@@ -29,7 +27,7 @@ describe('index sessions helpers', () => {
     expect(formatRelativeTime('not a date')).toBe('');
   });
 
-  it('builds labels and search text', () => {
+  it('builds model labels', () => {
     const session = {
       name: 'Fix bug',
       project: '/repo',
@@ -38,27 +36,6 @@ describe('index sessions helpers', () => {
       sessionUUID: 'uuid',
     };
     expect(sessionModelLabel(session)).toBe('openai/gpt');
-    expect(sessionSearchText(session)).toContain('Fix bug /repo openai/gpt uuid');
-  });
-
-  it('groups project layout by latest activity', () => {
-    const groups = groupSessionsByProject([
-      { id: 'old', project: 'a', lastActivity: '2024-01-01T00:00:00Z' },
-      { id: 'new', project: 'b', lastActivity: '2024-01-03T00:00:00Z' },
-      { id: 'mid', project: 'a', lastActivity: '2024-01-02T00:00:00Z' },
-    ]);
-    expect(groups.map((g) => g.project)).toEqual(['b', 'a']);
-    expect(groups[1].sessions.map((s) => s.id)).toEqual(['mid', 'old']);
-  });
-
-  it('keeps one group per project even when sessions are interleaved in time', () => {
-    const groups = groupSessionsByProject([
-      { id: '1', project: 'a', lastActivity: '2024-01-03T00:00:00Z' },
-      { id: '2', project: 'b', lastActivity: '2024-01-02T00:00:00Z' },
-      { id: '3', project: 'a', lastActivity: '2024-01-01T00:00:00Z' },
-    ]);
-    expect(groups.map((g) => g.project)).toEqual(['a', 'b']);
-    expect(groups[0].sessions.map((s) => s.id)).toEqual(['1', '3']);
   });
 
   it('buckets timestamps by recency relative to now', () => {

@@ -7,7 +7,7 @@ pi-web pushes real-time updates to the browser via **Server-Sent Events (SSE)**.
 There are two independent live-update mechanisms:
 
 1. **File Change Reload** — when a session JSONL file is modified, the session page fetches the entries appended since its loaded end (`/api/session?since=…&hash=…`, falling back to the full `/api/session`), reconciles canonical entries, and refreshes the visible/browser session title from the returned `name`
-2. **Running Status Updates** — when a session starts/stops running, the index page updates card badges in real-time
+2. **Running Status Updates** — when a session starts/stops running, the session sidebar updates its running markers in real-time
 
 ## 1. File Change Reload
 
@@ -178,11 +178,11 @@ This catches cases where a signal goes stale (e.g., terminal process crashes wit
 
 ### Browser Handling
 
-**Index page** (`/events?id=__all__`):
+**Session layout** (`/events?id=__all__`, `SessionLayout.svelte` via `createStatusEvents`):
 ```js
-es.addEventListener('status-snapshot', (e) => this.applySnapshot(e.data))
-es.addEventListener('status-delta', (e) => this.applyDelta(e.data))
-es.onmessage = (e) => { if (e.data === 'new-session') window.location.reload() }
+onSnapshot: ({ ids, statuses }) => /* refill runningSessionIds / runningSessionProjects */,
+onDelta: ({ id, running, project }) => /* add or drop one running session */,
+onMessage: (m) => { /* 'new-session' while on "/" (onboarding): open latestSessionUrl() */ }
 ```
 
 **Session page** (`/events?id=<sessID>`):

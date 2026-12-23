@@ -4,7 +4,6 @@ export default {
   'common.cancel': 'キャンセル',
   'common.close': '閉じる',
   'common.closeNamed': '{name}を閉じる',
-  'common.create': '作成',
   'common.add': '追加',
   'common.done': '完了',
   'common.save': '保存',
@@ -20,31 +19,18 @@ export default {
   'common.copyFailed': 'コピーに失敗しました',
 
   // ── Sessions index ──
-  'index.title': 'セッション',
   'index.searchSessions': 'セッションを検索...',
   'index.sessionsCount': '{count} 件のセッション',
   'index.sessionCountOne': '1 件のセッション',
-  'index.activeCount': '（{count} 件が実行中）',
   'index.active': '実行中',
-  'index.layoutTimeline': 'タイムライン',
-  'index.layoutProjects': 'プロジェクト',
   'index.dateToday': '今日',
   'index.dateYesterday': '昨日',
   'index.datePrevious7Days': '過去7日間',
   'index.datePrevious30Days': '過去30日間',
   'index.dateOlder': 'それ以前',
-  'index.loadMore': 'さらに読み込む',
-  'index.loadingMore': '読み込み中…',
   'index.newSession': '新しいセッション',
   'index.manageProjects': 'プロジェクトを管理',
   'index.startNewSession': '新しいセッションを開始',
-  'index.homeViewTitle': 'pi-web をどのように開きますか？',
-  'index.homeViewIntro':
-    'pi-web を開いたときに表示する内容を選択します。後で設定から変更できます。',
-  'index.homeViewListHint': 'すべてのセッションを日付またはプロジェクトごとに閲覧します。',
-  'index.homeViewSessionHint':
-    '直前のセッションにすぐ戻り、この一覧をスキップします。他のセッションはそのセッションのサイドバーから閲覧できます。',
-  'index.homeViewSaveFailed': '選択内容を保存できませんでした。もう一度お試しください。',
   'index.sessionPathPlaceholder': '/path/to/project または ~/project',
   'index.manageProjectsTitle': 'プロジェクトを管理',
   'index.filterProjects': 'プロジェクトを絞り込む',
@@ -54,18 +40,13 @@ export default {
   'index.selectAll': 'すべて選択',
   'index.registerFolder': 'フォルダを登録',
   'index.loadingSessions': 'セッションを読み込み中…',
-  'index.loadingSessionsHint': '最新のセッション一覧を取得しています。',
   'index.noSessions': '表示するセッションがありません',
   'index.noSessionsHint':
     'メニュー（⋯ → プロジェクトを管理）からプロジェクトを有効にすると、そのセッションが表示されます。',
   'index.noSessionsYet': 'まだセッションがありません',
-  'index.noSessionsYetHint': '新しいセッションを開始してください。',
-  'index.sessionLayout': 'セッションのレイアウト',
-  'index.closeNewSession': '「新しいセッションを開始」を閉じる',
   'index.closeManageProjects': '「プロジェクトを管理」を閉じる',
   'index.noProjectsMatch': '検索に一致するプロジェクトはありません。',
   'index.noProjectsFound': 'まだプロジェクトが見つかりません。',
-  'index.viewOnly': '表示のみ',
   'index.removeProject': '削除',
   'index.enterPath': 'Please enter a path',
   'index.failedCreateSession': 'Failed to create session',
@@ -339,8 +320,6 @@ export default {
   'composer.switchModel': 'モデルを切り替え',
   'composer.switchEffort': '強度を切り替え',
   'composer.modelPlaceholder': 'モデル',
-  'composer.disabledNotice':
-    'このセッションは閲覧できますが、作業ディレクトリが存在しないためチャットは無効です。',
   'composer.copyPath': 'クリックしてパスをコピー',
   'composer.focusShortcut': 'Shift + i でフォーカス',
   'composer.cancelRunning': '実行中の応答をキャンセル',
@@ -408,13 +387,6 @@ export default {
   'settings.sessionsList': 'セッション一覧',
   'settings.spinnerStyle': 'スピナーのスタイル',
   'settings.spinnerStyleHint': '実行中のセッションの横に表示されるアニメーション。',
-  'settings.homeView': 'pi-web を開くときの表示',
-  'settings.homeViewHint':
-    'pi-web を開いたときに表示される内容です。「最新のセッション」では、セッション一覧はスキップされ、他のセッションはセッションのサイドバーから閲覧できます。',
-  'settings.homeViewList': 'セッション一覧',
-  'settings.homeViewSession': '最新のセッション',
-  'settings.defaultLayout': 'デフォルトのレイアウト',
-  'settings.defaultLayoutHint': '読み込み時にセッション一覧をどうグループ化するか。',
   'settings.showBtw': '一覧に btw チャットを表示',
   'settings.showBtwHint':
     '使い捨ての btw メモチャットをセッション一覧に含めます。既定では非表示です。',
@@ -599,9 +571,18 @@ export default {
     '言語設定を保存できませんでした。接続を確認して、もう一度お試しください。',
   'settings.expectedArray': '{ "code", "label", "strings" } オブジェクトの配列が必要です。',
 
+  // ── First-session onboarding ──
+  'onboarding.title': '最初のセッションを開始',
+  'onboarding.intro':
+    'プロジェクトフォルダーを選ぶと、pi がそこでセッションを開始します。pi-web は常に直近のセッションを開きます。',
+  'onboarding.folderLabel': 'プロジェクトフォルダー',
+  'onboarding.start': 'セッションを開始',
+  'onboarding.recentFolders': '最近のフォルダー',
+  'onboarding.hint': 'ターミナルで pi を使って開始したセッションもここに表示されます。',
+
   // ── Not found (404) ──
   'notFound.heading': 'このページは迷子になりました',
   'notFound.message': '猫でも見つけられませんでした。ホームに戻りましょう。',
-  'notFound.back': 'セッションに戻る',
+  'notFound.back': 'pi-web に戻る',
   'notFound.catAlt': '困っている猫',
 };

@@ -76,4 +76,19 @@ export async function openSessionOutline(
   await expect(outlineTab).toHaveAttribute("aria-selected", "true");
 }
 
+/** Committed read-only fixture sessions, by the title the sidebar shows. */
+export const FIXTURE_SESSIONS = {
+  demo: "demo.jsonl", // "add deepseek-v4-pro ..." in /home/user/demo-project
+  notes: "notes.jsonl", // "Fix the failing unit test" in /home/user/notes-app
+} as const;
+
+/** Open a fixture session directly (there is no sessions list page). */
+export async function openFixtureSession(
+  page: import("@playwright/test").Page,
+  name: keyof typeof FIXTURE_SESSIONS,
+): Promise<void> {
+  await page.goto(`/session?id=${FIXTURE_SESSIONS[name]}`);
+  await expect(page.locator("#messages")).toBeVisible();
+}
+
 export { expect };

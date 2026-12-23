@@ -39,14 +39,11 @@ func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
 	s.handleAppShell(w, r, "")
 }
 
-// homeSessionURL is where "/" lands when the user chose to start on a session:
-// the most recently active session the index would list. With that choice the
-// list is never shown; empty means show it (list chosen, unset, or no session
-// to open yet). The SPA applies the same rule to in-app navigation to "/".
+// homeSessionURL is where "/" lands: the most recently active session the
+// sidebar would list. Empty when there is no session yet, in which case the
+// SPA shows the first-session onboarding. The SPA applies the same rule to
+// in-app navigation to "/".
 func (s *Server) homeSessionURL() string {
-	if s.getSetting(settingHomeView, "") != "session" {
-		return ""
-	}
 	summaries, err := s.loadSummaries()
 	if err != nil {
 		return ""

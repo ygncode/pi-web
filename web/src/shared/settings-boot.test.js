@@ -78,16 +78,4 @@ describe('applySettingsBoot', () => {
     expect(values.get(LOCALE_KEY)).toBe('de');
     expect(localStorage.getItem(LOCALE_KEY)).toBeNull();
   });
-
-  it('seeds the saved home view before the first render', () => {
-    const storage = new Map();
-    const documentImpl = {
-      getElementById: () => ({ textContent: JSON.stringify({ 'pi-web:v1:home-view': 'session' }) }),
-    };
-    applySettingsBoot({
-      documentImpl,
-      storage: { setItem: (k, v) => storage.set(k, v), getItem: (k) => storage.get(k) ?? null },
-    });
-    expect(storage.get('pi-web:v1:home-view')).toBe('session');
-  });
 });

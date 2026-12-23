@@ -35,12 +35,15 @@ export function ensureBinary(): void {
 }
 
 /** Create a fresh temp agent dir seeded with the committed sanitized fixtures. */
-export function seedAgentDir(name = "agent"): { agentDir: string; sessionsDir: string } {
+export function seedAgentDir(
+  name = "agent",
+  { withFixtures = true } = {},
+): { agentDir: string; sessionsDir: string } {
   const agentDir = join(TMP_DIR, name);
   const sessionsDir = join(agentDir, "sessions");
   rmSync(agentDir, { recursive: true, force: true });
   mkdirSync(sessionsDir, { recursive: true });
-  cpSync(FIXTURES_SESSIONS, sessionsDir, { recursive: true });
+  if (withFixtures) cpSync(FIXTURES_SESSIONS, sessionsDir, { recursive: true });
   return { agentDir, sessionsDir };
 }
 
@@ -69,11 +72,15 @@ export interface StartedServer {
 /**
  * Start a pi-web instance. `name` picks its temp agent dir under e2e/.tmp, so a
  * spec that mutates server-wide settings can run a private instance instead of
- * leaking into the shared one every other spec reads.
+ * leaking into the shared one every other spec reads. `withFixtures: false`
+ * starts it with no sessions at all (first run).
  */
-export async function startServer(name = "agent"): Promise<StartedServer> {
+export async function startServer(
+  name = "agent",
+  { withFixtures = true } = {},
+): Promise<StartedServer> {
   ensureBinary();
-  const { agentDir, sessionsDir } = seedAgentDir(name);
+  const { agentDir, sessionsDir } = seedAgentDir(name, { withFixtures });
   const port = await findFreePort();
   const baseURL = `http://127.0.0.1:${port}`;
 

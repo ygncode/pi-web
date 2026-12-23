@@ -1,14 +1,14 @@
-import { rmSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test, expect } from "../lib/test";
 import { startServer, stopServer, type StartedServer } from "../lib/server";
 
-// What opening pi-web shows is a server-wide setting, so these run against a
-// private pi-web instance instead of the shared server every other spec reads.
-const HOME_VIEW = "pi-web:v1:home-view";
+// "/" opens the most recently active session; with no session yet it shows the
+// first-session onboarding. Both run against private pi-web instances: one
+// seeded with the fixtures, one with an empty sessions dir.
 
-let server: StartedServer;
-
-async function postSettings(settings: Record<string, string>) {
+async function postSettings(server: StartedServer, settings: Record<string, string>) {
   const res = await fetch(`${server.baseURL}/api/settings`, {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -17,128 +17,90 @@ async function postSettings(settings: Record<string, string>) {
   if (!res.ok) throw new Error(`POST /api/settings: HTTP ${res.status}`);
 }
 
-test.describe.serial("home view", () => {
+const quietSettings = {
+  "pi-web:v1:cat:enabled": "false",
+  "pi-web:v1:auto-title:enabled": "false",
+};
+
+test.describe.serial("opening pi-web", () => {
+  let seeded: StartedServer;
+  let empty: StartedServer;
+
   test.beforeEach(({}, testInfo) => {
     test.skip(
       testInfo.project.name !== "Desktop Chrome",
-      "runs a private server and mutates its global home view; run once",
+      "runs private servers; run once",
     );
   });
 
   test.beforeAll(async ({}, testInfo) => {
     if (testInfo.project.name !== "Desktop Chrome") return;
-    server = await startServer("agent-home-view");
-    await postSettings({
-      "pi-web:v1:cat:enabled": "false",
-      "pi-web:v1:auto-title:enabled": "false",
-    });
+    seeded = await startServer("agent-home-seeded");
+    empty = await startServer("agent-home-empty", { withFixtures: false });
+    await postSettings(seeded, quietSettings);
+    await postSettings(empty, quietSettings);
   });
 
   test.afterAll(() => {
-    if (!server) return;
-    stopServer(server.child.pid!);
-    rmSync(server.agentDir, { recursive: true, force: true });
+    for (const server of [seeded, empty]) {
+      if (!server) continue;
+      stopServer(server.child.pid!);
+      rmSync(server.agentDir, { recursive: true, force: true });
+    }
   });
 
-  test.beforeEach(async () => {
-    // Back to first run: the setting is unset until the user chooses.
-    if (server) await postSettings({ [HOME_VIEW]: "" });
-  });
-
-  test("first run asks, and choosing the list keeps opening the list", async ({
+  test("opens the latest session, and in-app '/' never leaves a list behind", async ({
     page,
   }) => {
-    await page.goto(`${server.baseURL}/`);
-    const chooser = page.locator("[data-home-view-chooser]");
-    await expect(chooser).toBeVisible();
-
-    await chooser.locator('[data-home-view="list"]').click();
-    await expect(chooser).toBeHidden();
-
-    await page.goto(`${server.baseURL}/`);
-    await expect(page).toHaveURL(`${server.baseURL}/`);
-    await expect(page.locator("[data-sessions-content]")).toBeVisible();
-    await expect(page.locator("[data-home-view-chooser]")).toBeHidden();
-  });
-
-  test("choosing the latest session opens it now and on every later visit", async ({
-    page,
-  }) => {
-    await page.goto(`${server.baseURL}/`);
-    const chooser = page.locator("[data-home-view-chooser]");
-    await expect(chooser).toBeVisible();
-
-    await chooser.locator('[data-home-view="session"]').click();
-    await expect(page).toHaveURL(/\/session\?id=/);
-    const latest = page.url();
-
-    // A fresh visit to "/" is redirected by the server to the same session.
-    await page.goto(`${server.baseURL}/`);
-    await expect(page).toHaveURL(latest);
-    await expect(page.locator("#messages")).toBeVisible();
-  });
-
-  test("with the latest session chosen, the list is never shown", async ({
-    page,
-  }) => {
-    await postSettings({ [HOME_VIEW]: "session" });
     const { sessions } = await (
-      await fetch(`${server.baseURL}/api/sessions`)
+      await fetch(`${seeded.baseURL}/api/sessions`)
     ).json();
     expect(sessions.length).toBeGreaterThan(1);
     // /api/sessions summaries serialize the id as "ID".
     const idOf = (session: { ID?: string; id?: string }) =>
       session.ID ?? session.id ?? "";
-    const latest = `${server.baseURL}/session?id=${encodeURIComponent(idOf(sessions[0]))}`;
-    const other = `${server.baseURL}/session?id=${encodeURIComponent(idOf(sessions[1]))}`;
-    const list = page.locator("[data-sessions-content]");
+    const latest = `${seeded.baseURL}/session?id=${encodeURIComponent(idOf(sessions[0]))}`;
+    const other = `${seeded.baseURL}/session?id=${encodeURIComponent(idOf(sessions[1]))}`;
 
-    // There is no list to go back to, so the header has no "← Sessions" link.
+    await page.goto(`${seeded.baseURL}/`);
+    await expect(page).toHaveURL(latest);
+    await expect(page.locator("#messages")).toBeVisible();
+    await expect(page.locator("#sidebar")).toBeVisible();
+
+    // No list to go back to: the header has no "← Sessions" link.
     await page.goto(other);
     await expect(page.locator("#messages")).toBeVisible();
     await expect(
       page.locator(".session-header-bar .session-header-back"),
     ).toHaveCount(0);
 
-    // Any in-app navigation to "/" opens the latest session instead, and Back
-    // returns to where you were rather than to the list.
+    // In-app navigation to "/" opens the latest session; Back returns to where
+    // you were.
     await page.evaluate(() => window.history.pushState({}, "", "/"));
     await expect(page).toHaveURL(latest);
-    await expect(list).toHaveCount(0);
     await page.goBack();
     await expect(page).toHaveURL(other);
-    await expect(list).toHaveCount(0);
   });
 
-  test("with the list chosen, the header links back to it", async ({
+  test("first run shows the onboarding and starts the first session", async ({
     page,
   }) => {
-    await postSettings({ [HOME_VIEW]: "list" });
-    const { sessions } = await (
-      await fetch(`${server.baseURL}/api/sessions`)
-    ).json();
-    const id = sessions[0].ID ?? sessions[0].id;
-    await page.goto(`${server.baseURL}/session?id=${encodeURIComponent(id)}`);
-    await expect(page.locator("#messages")).toBeVisible();
+    await page.goto(`${empty.baseURL}/`);
+    await expect(page).toHaveURL(`${empty.baseURL}/`);
+    const onboarding = page.locator("[data-session-onboarding]");
+    await expect(onboarding).toBeVisible();
+    await expect(page.locator("#sidebar")).toBeVisible();
 
-    await page.locator(".session-header-bar .session-header-back").click();
-    await expect(page.locator("[data-sessions-content]")).toBeVisible();
-  });
+    const folder = mkdtempSync(join(tmpdir(), "pi-web-e2e-first-"));
+    await page.locator("#onboardingPath").fill(folder);
+    await page.locator("[data-onboarding-create]").click();
 
-  test("Settings changes what opening pi-web shows", async ({ page }) => {
-    await postSettings({ [HOME_VIEW]: "list" });
-    await page.goto(`${server.baseURL}/settings?section=sessionsList`);
-    const select = page.locator(`[data-setting="${HOME_VIEW}"]`);
-    await expect(select).toHaveValue("list");
-
-    const saved = page.waitForResponse(
-      (r) =>
-        r.url().endsWith("/api/settings") && r.request().method() === "POST",
-    );
-    await select.selectOption("session");
-    await saved;
-
-    await page.goto(`${server.baseURL}/`);
     await expect(page).toHaveURL(/\/session\?id=/);
+    await expect(onboarding).toHaveCount(0);
+
+    // From now on "/" opens that session.
+    const first = page.url();
+    await page.goto(`${empty.baseURL}/`);
+    await expect(page).toHaveURL(first);
   });
 });

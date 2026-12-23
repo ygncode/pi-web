@@ -429,7 +429,9 @@
   {:else if error}
     <div class="sidebar-session-state sidebar-session-state--error">{error}</div>
   {:else if !selectedProject}
-    <div class="sidebar-session-state">{t('session.projectUnavailable')}</div>
+    <div class="sidebar-session-state">
+      {currentSessionId ? t('session.projectUnavailable') : t('index.noSessionsYet')}
+    </div>
   {:else if sessions.length === 0}
     <div class="sidebar-session-state">
       {query.trim() ? t('session.noMatchingProjectSessions') : t('session.noProjectSessions')}

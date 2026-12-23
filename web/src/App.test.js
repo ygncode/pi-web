@@ -69,13 +69,15 @@ describe('App', () => {
     expect(mountApp()).toBeNull();
   });
 
-  it('routes / to the Svelte sessions page', () => {
+  it('routes / (served only when there is no session yet) to the session onboarding', () => {
     document.body.innerHTML = '<div id="app"></div>';
 
     mounted = mountApp({ props: { path: '/' } });
+    flushSync();
 
-    expect(document.querySelector('.header h1')?.textContent).toContain('Sessions');
-    expect(document.querySelector('[data-sessions-content]')).toBeTruthy();
+    expect(document.documentElement.classList.contains('pi-session-page')).toBe(true);
+    expect(document.querySelector('[data-session-onboarding]')).toBeTruthy();
+    expect(document.getElementById('sidebar')).toBeTruthy();
   });
 
   it('routes /session to the Svelte session page', () => {
@@ -112,7 +114,7 @@ describe('App', () => {
     document.body.innerHTML = '<div id="app"></div>';
     mounted = mountApp({ props: { path: '/' } });
     flushSync(); // let onMount attach the history listeners
-    expect(document.querySelector('[data-sessions-content]')).toBeTruthy();
+    expect(document.querySelector('[data-session-onboarding]')).toBeTruthy();
 
     window.history.pushState({}, '', '/settings');
     flushSync();
@@ -137,7 +139,9 @@ describe('App', () => {
     await popped;
     flushSync();
 
-    expect(document.querySelector('[data-sessions-content]')).toBeTruthy();
+    await vi.waitFor(() =>
+      expect(document.querySelector('[data-session-onboarding]')).toBeTruthy(),
+    );
   });
 
   it('does not swap when pushState keeps the same pathname', () => {
@@ -291,7 +295,7 @@ describe('App', () => {
     }
   });
 
-  describe('with "Latest session" chosen as the home view', () => {
+  describe('opening "/"', () => {
     // /api/sessions lists `latest` first; /api/session serves any id.
     function stubHomeApi({ sessions = ['latest.jsonl', 'other.jsonl'] } = {}) {
       const origFetch = window.fetch;
@@ -332,25 +336,22 @@ describe('App', () => {
     }
 
     const here = () => window.location.pathname + window.location.search;
-    const listShown = () => !!document.querySelector('[data-sessions-content]');
+    const onboardingShown = () => !!document.querySelector('[data-session-onboarding]');
 
-    beforeEach(() => localStorage.setItem('pi-web:v1:home-view', 'session'));
-    afterEach(() => localStorage.clear());
-
-    it('goes to the latest session instead of the list, and Back skips the list', async () => {
+    it('goes to the latest session, and Back skips "/"', async () => {
       const restore = stubHomeApi();
       try {
         mountAt('/session?id=other.jsonl');
         window.history.pushState({}, '', '/');
         flushSync();
-        expect(listShown()).toBe(false);
+        expect(onboardingShown()).toBe(false);
 
         await vi.waitFor(() => expect(here()).toBe('/session?id=latest.jsonl'));
-        expect(listShown()).toBe(false);
+        expect(onboardingShown()).toBe(false);
 
         window.history.back();
         await vi.waitFor(() => expect(here()).toBe('/session?id=other.jsonl'));
-        expect(listShown()).toBe(false);
+        expect(onboardingShown()).toBe(false);
       } finally {
         restore();
       }
@@ -366,19 +367,19 @@ describe('App', () => {
 
         await vi.waitFor(() => expect(back).toHaveBeenCalled());
         await vi.waitFor(() => expect(here()).toBe('/session?id=latest.jsonl'));
-        expect(listShown()).toBe(false);
+        expect(onboardingShown()).toBe(false);
       } finally {
         back.mockRestore();
         restore();
       }
     });
 
-    it('shows the list when there is no session to open yet', async () => {
+    it('shows the onboarding when there is no session to open yet', async () => {
       const restore = stubHomeApi({ sessions: [] });
       try {
         mountAt('/settings');
         window.history.pushState({}, '', '/');
-        await vi.waitFor(() => expect(listShown()).toBe(true));
+        await vi.waitFor(() => expect(onboardingShown()).toBe(true));
         expect(here()).toBe('/');
       } finally {
         restore();
@@ -388,9 +389,9 @@ describe('App', () => {
     it('trusts the server on a full page load of "/"', () => {
       const restore = stubHomeApi();
       try {
-        // The server only serves "/" when it chose not to redirect.
+        // The server only serves "/" when there is no session to redirect to.
         mountAt('/');
-        expect(listShown()).toBe(true);
+        expect(onboardingShown()).toBe(true);
       } finally {
         restore();
       }
@@ -598,7 +599,9 @@ describe('App', () => {
       window.history.back();
       await popped;
       await vi.waitFor(() => expect(window.scrollY).toBe(640));
-      expect(document.querySelector('[data-sessions-content]')).toBeTruthy();
+      await vi.waitFor(() =>
+        expect(document.querySelector('[data-session-onboarding]')).toBeTruthy(),
+      );
 
       const forward = new Promise((resolve) =>
         window.addEventListener('popstate', resolve, { once: true }),

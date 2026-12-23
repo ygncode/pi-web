@@ -1,4 +1,4 @@
-import { test, expect } from "../lib/test";
+import { test, expect, openFixtureSession } from "../lib/test";
 
 // The "Check for updates" affordance must not flash: while a check is in
 // flight the button itself shows an inline spinner + "Checking…", and the
@@ -54,11 +54,11 @@ test.describe("version modal update check", () => {
       });
     });
 
-    await page.goto("/");
+    await openFixtureSession(page, "demo");
 
-    // Open the index menu and the version modal.
-    await page.locator("#web-menu-btn").click();
-    await page.locator("#index-version-row").click();
+    // Open the session menu and the version modal.
+    await page.locator("#command-menu-btn").click();
+    await page.locator("[data-version-row]:visible").first().click();
 
     const overlay = page.locator(".version-modal-overlay.open");
     await expect(overlay).toBeVisible();

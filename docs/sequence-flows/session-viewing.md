@@ -1,6 +1,6 @@
 # Sequence Flow: Viewing a Session
 
-This flow covers a user clicking a session card on the index page (or visiting `/session?id=…` directly).
+This flow covers opening a session: `/` (which redirects to the most recently active one), a sidebar or command-palette link, or visiting `/session?id=…` directly.
 
 ## Sequence Diagram
 

@@ -30,6 +30,13 @@ describe('SessionHeader', () => {
     expect(pushState).toHaveBeenCalledWith({ back: '/' }, '', '/schedules');
   });
 
+  it('has no link back to a sessions list', () => {
+    render(SessionHeader, {
+      props: { title: 'How', cwd: '/tmp', sessionId: 's.jsonl', sessionUUID: 'uuid' },
+    });
+    expect(document.querySelector('.session-header-back')).toBeNull();
+  });
+
   it('opens the manage-projects sheet from the header control', async () => {
     const user = userEvent.setup();
     render(SessionHeader, {
@@ -44,22 +51,5 @@ describe('SessionHeader', () => {
     expect(sessionModals.projects).toBe(false);
     await user.click(button);
     expect(sessionModals.projects).toBe(true);
-  });
-
-  describe('Sessions link', () => {
-    const props = { title: 'How', cwd: '/tmp', sessionId: 's.jsonl', sessionUUID: 'uuid' };
-    afterEach(() => localStorage.clear());
-
-    it('links back to the sessions list', () => {
-      localStorage.setItem('pi-web:v1:home-view', 'list');
-      render(SessionHeader, { props });
-      expect(document.querySelector('.session-header-back')?.getAttribute('href')).toBe('/');
-    });
-
-    it('is hidden when pi-web opens to the latest session', () => {
-      localStorage.setItem('pi-web:v1:home-view', 'session');
-      render(SessionHeader, { props });
-      expect(document.querySelector('.session-header-back')).toBeNull();
-    });
   });
 });

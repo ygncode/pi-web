@@ -1,9 +1,7 @@
-import { test, expect, openSessionOutline } from "../lib/test";
+import { test, expect, openFixtureSession, openSessionOutline } from "../lib/test";
 
 async function openDemoSession(page: import("@playwright/test").Page) {
-  await page.goto("/");
-  await page.locator(".session-card", { hasText: "add deepseek-v4-pro" }).click();
-  await expect(page).toHaveURL(/\/session\?id=/);
+  await openFixtureSession(page, "demo");
 }
 
 test.describe("session viewer", () => {
