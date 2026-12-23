@@ -263,6 +263,19 @@ export function renderWorkingChatState(
   return true;
 }
 
+// After canonical entries land: drop the optimistic pending user message, and
+// while the run is still going keep a live preview or fall back to the working
+// cat (a finished text block is now a real entry, but tools are still running).
+// Once the run is over, remove the preview entirely.
+export function settleChatPreviewState(state, { running = false, ...renderOptions } = {}) {
+  if (!running) {
+    clearChatPreviewState(state);
+    return;
+  }
+  clearChatPreviewState(state, { keepAssistant: true });
+  renderWorkingChatState(state, renderOptions);
+}
+
 export function renderChatPreviewState(
   payload,
   state,

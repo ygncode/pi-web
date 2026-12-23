@@ -1,8 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  catchUpSessionReload,
   createSessionEventSource,
   getSessionIdFromLocation,
   handleSessionReload,
+  serializeReloads,
   wireSessionEvents,
 } from './live-events.js';
 
@@ -178,6 +180,30 @@ describe('live events', () => {
     expect(onReload).toHaveBeenCalledTimes(1);
   });
 
+  it('reloads once when the stream opens, then notifies after the reload settles', async () => {
+    const eventSource = { addEventListener: vi.fn() };
+    let finishReload;
+    const onReload = vi.fn(() => new Promise((resolve) => (finishReload = resolve)));
+    const dispatched = [];
+    wireSessionEvents({
+      eventSource,
+      onReload,
+      onChatPreview: vi.fn(),
+      windowImpl: { dispatchEvent: (event) => dispatched.push(event.type) },
+      CustomEventImpl: class {
+        constructor(type) {
+          this.type = type;
+        }
+      },
+    });
+
+    eventSource.onopen({ type: 'open' });
+    expect(onReload).toHaveBeenCalledTimes(1);
+    expect(dispatched).toEqual([]);
+    finishReload();
+    await vi.waitFor(() => expect(dispatched).toEqual(['pi-session-reload']));
+  });
+
   it('dispatches pi-session-reload window event on reload', () => {
     const eventSource = { addEventListener: vi.fn() };
     const dispatched = [];
@@ -204,5 +230,105 @@ describe('live events', () => {
     expect(dispatched[0].type).toBe('pi-session-reload');
     eventSource.onmessage({ data: 'noop' });
     expect(dispatched.length).toBe(1);
+  });
+
+  describe('serializeReloads', () => {
+    const deferred = () => {
+      let resolve;
+      const promise = new Promise((r) => (resolve = r));
+      return { promise, resolve };
+    };
+
+    it('never overlaps reloads, so a slow stale response cannot land last', async () => {
+      const calls = [];
+      const reload = vi.fn(() => {
+        const call = deferred();
+        calls.push(call);
+        return call.promise;
+      });
+      const run = serializeReloads(reload);
+
+      const first = run();
+      const second = run();
+      await Promise.resolve();
+      expect(reload).toHaveBeenCalledTimes(1);
+
+      calls[0].resolve();
+      await first;
+      await vi.waitFor(() => expect(reload).toHaveBeenCalledTimes(2));
+      calls[1].resolve();
+      await second;
+      expect(reload).toHaveBeenCalledTimes(2);
+    });
+
+    it('collapses triggers during a reload into one follow-up', async () => {
+      const call = deferred();
+      const reload = vi.fn().mockReturnValueOnce(call.promise).mockResolvedValue();
+      const run = serializeReloads(reload);
+
+      run();
+      const followUps = [run(), run(), run()];
+      expect(followUps[1]).toBe(followUps[0]);
+      call.resolve();
+      await Promise.all(followUps);
+      expect(reload).toHaveBeenCalledTimes(2);
+    });
+
+    it('still runs the follow-up after a failed reload', async () => {
+      const reload = vi.fn().mockRejectedValueOnce(new Error('boom')).mockResolvedValue();
+      const run = serializeReloads(reload);
+
+      const first = run();
+      const second = run();
+      await expect(first).rejects.toThrow('boom');
+      await second;
+      expect(reload).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  describe('catchUpSessionReload', () => {
+    const totalResponse = (total) =>
+      vi.fn(() => Promise.resolve(new Response(JSON.stringify({ total, entries: [] }))));
+
+    it('asks only for the entry count, past what the page holds', async () => {
+      const fetchImpl = totalResponse(120);
+      const reload = vi.fn();
+      await catchUpSessionReload({ sessionId: 'a b', knownCount: 120, reload, fetchImpl });
+      expect(fetchImpl).toHaveBeenCalledWith('/api/session?id=a%20b&from=120&count=0');
+      expect(reload).not.toHaveBeenCalled();
+    });
+
+    it('reloads when entries were written before the stream connected', async () => {
+      const reload = vi.fn(() => 'reloaded');
+      const result = await catchUpSessionReload({
+        sessionId: 's',
+        knownCount: 120,
+        reload,
+        fetchImpl: totalResponse(122),
+      });
+      expect(reload).toHaveBeenCalledTimes(1);
+      expect(result).toBe('reloaded');
+    });
+
+    it('falls back to a full reload when the count request fails', async () => {
+      const reload = vi.fn();
+      await catchUpSessionReload({
+        sessionId: 's',
+        knownCount: 5,
+        reload,
+        fetchImpl: vi.fn(() => Promise.resolve(new Response('nope', { status: 500 }))),
+      });
+      expect(reload).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('runs onOpen instead of onReload when the stream opens, if given', () => {
+    const eventSource = { addEventListener: vi.fn() };
+    const onReload = vi.fn();
+    const onOpen = vi.fn();
+    wireSessionEvents({ eventSource, onReload, onOpen, onChatPreview: vi.fn() });
+    eventSource.onopen({ type: 'open' });
+    expect(onOpen).toHaveBeenCalledTimes(1);
+    expect(onReload).not.toHaveBeenCalled();
   });
 });
