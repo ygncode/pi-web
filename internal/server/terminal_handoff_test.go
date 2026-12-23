@@ -74,12 +74,13 @@ func TestHandleChatWhileTerminalRuns(t *testing.T) {
 		withImage    bool
 		wantCode     int
 		wantQueued   int
+		wantImages   int
 		wantSent     bool
 		wantExternal bool
 	}{
 		{name: "idle session sends directly", wantCode: http.StatusAccepted, wantSent: true},
 		{name: "terminal run queues the message", terminalRuns: true, wantCode: http.StatusAccepted, wantQueued: 1, wantExternal: true},
-		{name: "terminal run refuses images", terminalRuns: true, withImage: true, wantCode: http.StatusConflict, wantExternal: true},
+		{name: "terminal run queues images with the message", terminalRuns: true, withImage: true, wantCode: http.StatusAccepted, wantQueued: 1, wantImages: 1, wantExternal: true},
 		{name: "pi-web's own run still steers", terminalRuns: true, piWebRuns: true, wantCode: http.StatusAccepted, wantSent: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -119,6 +120,16 @@ func TestHandleChatWhileTerminalRuns(t *testing.T) {
 			if tc.wantQueued > 0 && snap.Items[0].Message != "from the web" {
 				t.Fatalf("queued message = %q", snap.Items[0].Message)
 			}
+			if tc.wantQueued > 0 && snap.Items[0].ImageCount != tc.wantImages {
+				t.Fatalf("queued imageCount = %d, want %d", snap.Items[0].ImageCount, tc.wantImages)
+			}
+			if tc.wantImages > 0 {
+				// The drainer pops it with its images once the terminal run ends.
+				taken, ok, err := s.chatQueue.Take("session.jsonl", snap.Items[0].Position)
+				if err != nil || !ok || len(taken.Images) != tc.wantImages || taken.Images[0].MimeType != "image/png" {
+					t.Fatalf("take = %+v ok=%v err=%v", taken.Images, ok, err)
+				}
+			}
 			select {
 			case <-sender.sendCh:
 				if !tc.wantSent {
@@ -138,7 +149,7 @@ func TestDrainerWaitsForTerminalRun(t *testing.T) {
 	s, d, id := newDrainerServer(t, fake)
 	s.agentDir = t.TempDir()
 	statusFile := writeRunningStatusFile(t, s.agentDir, id)
-	if _, err := s.chatQueue.Add(id, "after the terminal", "after the terminal"); err != nil {
+	if _, err := s.chatQueue.Add(id, "after the terminal", "after the terminal", nil); err != nil {
 		t.Fatal(err)
 	}
 

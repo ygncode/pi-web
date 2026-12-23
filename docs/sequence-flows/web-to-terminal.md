@@ -19,7 +19,7 @@ So a process that writes after the other one appended entries parents its entry 
 | pi-web running, terminal user presses Enter | Refused. The text goes back to the editor with a notice. Nothing is written. |
 | Terminal idle, file has entries it doesn't know | The prompt is held, the session is reloaded (`/pi-web-sync`), then the prompt is resent. |
 | Terminal running, web user sends text | Queued in pi-web's chat queue (`202 {status:"queued", external:true}`). The composer says it waits for the terminal. Sent once the terminal run ends. |
-| Terminal running, web user sends images | `409 {external:true}`, because the queue stores text only. |
+| Terminal running, web user sends images | Queued with the message, images included (`202 {status:"queued", external:true}`), and sent with it after the terminal run ends. Over the per-session queued-image cap: `413 {external:true}`. |
 | pi-web worker idle, file changed since its last run | The worker sends `switch_session` before the prompt. |
 
 ## Sequence: a web run, watched from the terminal
@@ -69,7 +69,7 @@ terminal pi            session-status/<id>        pi-web server              que
 | `internal/rpc/run_events.go`, `worker.go` | `RunEvent` sink: `running` on `agent_start`, `running`+`tool` on `tool_execution_start`, `idle` on `agent_settled`. |
 | `internal/rpc/file_sync.go` | The worker stores the session file's size+mtime at spawn and at each `agent_settled`. `Prompt` (when not steering) sends `switch_session` first if the file changed. |
 | `internal/server/server.go` | `BroadcastRunEvent` → per-session SSE `event: run`. |
-| `internal/server/chat.go` | `runsOutsidePiWeb`: the terminal's `session-status` heartbeat says running and no pi-web worker runs the session. `/api/chat` queues text behind such a run. File activity alone (the 800 ms fallback that also lights the running indicator) never counts, because a just-written file has no run that would ever end and release the queue. Cancel's 409 still uses the broader check. |
+| `internal/server/chat.go` | `runsOutsidePiWeb`: the terminal's `session-status` heartbeat says running and no pi-web worker runs the session. `/api/chat` queues the message (and its images) behind such a run. File activity alone (the 800 ms fallback that also lights the running indicator) never counts, because a just-written file has no run that would ever end and release the queue. Cancel's 409 still uses the broader check. |
 | `internal/server/watcher.go` (`noteOwnWrite`) | pi-web's own rename, label, and auto-title appends record the file's resulting modtime. The 800 ms "recent activity" fallback ignores a modtime pi-web wrote itself, so a web message sent right after a rename isn't queued as "running in a terminal". |
 | `internal/server/chat_queue_drainer.go` | Skips sessions running outside pi-web. The running→idle status transition kicks it. |
 | `.pi/extensions/lib/terminal-live.ts` | SSE parser plus a reconnecting stream, the `LiveRunView` widget, `scanForeignEntries` (file entry ids the in-memory tree lacks), the `decideTerminalInput` guard, and the `TerminalLive` controller. It sits in a subdirectory without `index.ts`, so pi doesn't load it as an extension. |

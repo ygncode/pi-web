@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"pi-web/internal/chat"
+	"pi-web/internal/chatqueue"
 	"pi-web/internal/sessions"
 	"pi-web/internal/workers"
 )
@@ -176,19 +177,17 @@ func (s *Server) runsOutsidePiWeb(sessionID string) bool {
 // worker append under a leaf the terminal is about to move, so the drainer
 // sends it once that run ends, and the worker reloads the file first.
 func (s *Server) queueBehindExternalRun(w http.ResponseWriter, sessionID string, chatReq chat.Request) {
-	if len(chatReq.Images) > 0 {
-		// The queue stores text only; images cannot wait for the other run.
-		writeJSON(w, http.StatusConflict, map[string]any{
-			"error":    "this session is running in a terminal; send images once it finishes",
-			"external": true,
-		})
-		return
-	}
 	if s.chatQueue == nil {
 		writeJSONError(w, http.StatusServiceUnavailable, "chat queue unavailable")
 		return
 	}
-	if _, err := s.chatQueue.Add(sessionID, chatReq.Message, chatReq.Message); err != nil {
+	// Images wait in the queue with the message and go out with it.
+	_, err := s.chatQueue.Add(sessionID, chatReq.Message, chatReq.Message, chatReq.Images)
+	switch {
+	case errors.Is(err, chatqueue.ErrQueuedImagesTooLarge):
+		writeJSON(w, http.StatusRequestEntityTooLarge, map[string]any{"error": err.Error(), "external": true})
+		return
+	case err != nil:
 		writeJSONError(w, http.StatusInternalServerError, "add queue item: "+err.Error())
 		return
 	}
