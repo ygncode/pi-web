@@ -36,7 +36,7 @@ pi-web/
 │   ├── chat/
 │   │   └── request.go          # Multipart chat request parser (text + images)
 │   ├── chatqueue/
-│   │   └── chatqueue.go        # SQLite-backed per-session chat queue (items + paused state)
+│   │   └── chatqueue.go        # SQLite-backed per-session chat queue (items + images + paused state)
 │   ├── files/
 │   │   └── files.go            # Bounded read-only dir listing for @mention autocomplete
 │   ├── render/
@@ -57,7 +57,7 @@ pi-web/
 │   │   ├── handlers.go         # index, session, api/session(s), new, fork/clone, rename, locations, models, custom-themes
 │   │   ├── request.go          # Shared JSON body decoding + request-size caps
 │   │   ├── chat.go             # Chat, set-model, set-thinking, worker-status, commands handlers
-│   │   ├── chat_queue.go       # /api/chat/queue handler (list/add/delete/pause)
+│   │   ├── chat_queue.go       # /api/chat/queue handler (list/add/delete/pause) + /api/chat/queue/take
 │   │   ├── chat_queue_drainer.go # Autonomous queue dispatcher (running → idle, 5s tick, mutation kick)
 │   │   ├── new_session.go      # New-session creation logic
 │   │   ├── git.go              # /api/git/info, /api/git/rename-branch handlers
@@ -170,8 +170,9 @@ off), `btw_sessions` (the btw scratch-chat registry), `annotations` (per-session
 review notes keyed by session id; see `annotations.go`), `schedules` +
 `schedule_runs` (definitions and firing history; see `internal/schedules`),
 `review_comments` (per-session diff review notes; see `diff.go`), and
-`chat_queue_items` + `chat_queue_state` (queued messages and per-session pause
-state; see `internal/chatqueue`). See `projects.go`, `settings.go`, `btw.go`,
+`chat_queue_items` + `chat_queue_images` + `chat_queue_state` (queued
+messages, their image attachments, and per-session pause state; see
+`internal/chatqueue`). See `projects.go`, `settings.go`, `btw.go`,
 `schedules.go`, and `chat_queue.go`. The pool is capped to a single
 connection (`SetMaxOpenConns(1)`) so concurrent writers queue instead of failing
 with "database is locked". A `PushManager` (when configured) persists web-push
@@ -278,7 +279,8 @@ returns the worker to `idle` itself unless a run is already active.
 | `/api/sessions` | GET | `handleApiSessions` | JSON list of session summaries |
 | `/api/chat` | POST | `handleChat` | Send chat message (multipart) |
 | `/api/chat/cancel` | POST | `handleCancelChat` | Abort the pi-web worker's run; `409 {external: true}` when the session is running outside pi-web (e.g. a terminal pi), leaving its status file alone |
-| `/api/chat/queue` | GET/POST/DELETE/PATCH | `handleChatQueue` | Per-session queued messages + pause state (SQLite) |
+| `/api/chat/queue` | GET/POST/DELETE/PATCH | `handleChatQueue` | Per-session queued messages (JSON or multipart with images) + pause state (SQLite) |
+| `/api/chat/queue/take` | POST | `handleChatQueueTake` | Atomically remove one queued item and return it with its images (send now / edit) |
 | `/api/set-model` | POST | `handleSetModel` | Change model for session |
 | `/api/set-thinking-level` | POST | `handleSetThinkingLevel` | Change thinking level |
 | `/api/models` | GET | `handleAvailableModels` | List available AI models |
