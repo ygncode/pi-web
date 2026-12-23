@@ -71,6 +71,7 @@ type Server struct {
 	clients               []*sseClient
 	clientsMu             sync.RWMutex
 	fileMod               map[string]time.Time
+	fileSize              map[string]int64 // last-seen size, guarded by fileModMu
 	fileModMu             sync.RWMutex
 	chatSender            ChatSender
 	cache                 *sessions.Cache
@@ -156,6 +157,7 @@ func New(deps Deps) (*Server, error) {
 		sessionsDir:           deps.SessionsDir,
 		clients:               make([]*sseClient, 0),
 		fileMod:               make(map[string]time.Time),
+		fileSize:              make(map[string]int64),
 		chatSender:            deps.ChatSender,
 		cache:                 deps.Cache,
 		auth:                  deps.Auth,
