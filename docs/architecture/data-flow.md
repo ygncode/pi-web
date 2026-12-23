@@ -118,8 +118,11 @@ Browser GET /api/session?id=<id>
            ├──▶ sessions.Cache.Resolve → find file path + parse/cache by modtime
            │
            ├──▶ sessions.ParseFile → Session struct when cache is stale
+           │      (+ a chained hash of every entry's raw line, for ?since)
            │
-           └──▶ Write JSON response for SessionPage.svelte (entries minus
+           └──▶ Write JSON response for SessionPage.svelte, with `hash`
+                 (fingerprint of entries [0,total)); ?since=N&hash=H returns
+                 only entries[N:] or {reset:true} (entries minus
                  message.diagnostics and content signatures; the cached
                  session is never mutated — only changed maps are copied)
 ```
@@ -204,8 +207,9 @@ Editor saves session file
            │
            ▼
     Browser EventSource receives "reload"
-           └──▶ fetch /api/session
-                └──▶ append/upsert canonical entries and clear preview
+           └──▶ fetch /api/session?since=<loaded end>&hash=<prefix hash>
+                │   (reset / error / mismatch → full /api/session)
+                └──▶ append/upsert canonical entries and settle preview
 ```
 
 ## Data Flow: Share to Gist
