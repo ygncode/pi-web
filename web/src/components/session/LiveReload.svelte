@@ -28,8 +28,8 @@
     serializeReloads,
   } from '../../session/live/live-events.js';
   import { setupSessionLiveConnection } from '../../session/live/live-connection.js';
+  import { modelReloadHooks } from '../../session/live/live-incremental.js';
   import { createFollowScrollController } from '../../session/live/live-follow.js';
-  import { updateStatsDom } from '../../session/live/live-stats.js';
   import { sessionRuntime } from '../../session/session-runtime.js';
   import { getSessionRuntime } from '../../session/session-runtime-context.js';
   import { setSessionTitle } from '../../session/session-title.svelte.js';
@@ -113,9 +113,6 @@
       }
     });
 
-    function updateStats(entries) {
-      return updateStatsDom(entries, { documentImpl });
-    }
     function updateTitle(name) {
       setSessionTitle(name, sessId);
     }
@@ -125,10 +122,11 @@
     // ── Streaming chat preview ─────────────────────────────────────────────────
     const CHAT_PREVIEW_STATE = { chatPreviewEl: null, pendingUserEl: null };
 
-    function clearChatPreview() {
+    function clearChatPreview({ assistantLanded = true } = {}) {
       const statusEl = documentImpl.getElementById('pi-chat-status');
       settleChatPreviewState(CHAT_PREVIEW_STATE, {
         running: !!statusEl?.classList.contains('running'),
+        assistantLanded,
         documentImpl,
         windowImpl,
         shouldFollow,
@@ -168,21 +166,17 @@
         entryState: LIVE_ENTRY_STATE,
         clearChatPreview,
         // Reactive mode: the Svelte model owns #messages, so no DOM patchers.
-        updateStats,
+        // Stats need no update either: <SessionInfoHeader> derives them from
+        // the model's merged entries (the whole file, outline included).
         updateTitle,
         isFollowing,
         isAtBottom,
         scrollAfterLayout,
         incrementPending,
         showFollowButton,
-        onReloaded: (data) => {
-          // A full reload returns every entry, so nothing stays unloaded:
-          // from=0 and no outline (keeps the model consistent after a cut load).
-          reconcileEntries(data.entries, {
-            outline: data.outline ?? null,
-            from: Number.isInteger(data.from) ? data.from : 0,
-          });
-        },
+        // Live updates fetch only what was appended past the loaded end and
+        // fall back to the full fetch when that can't be proven safe.
+        ...modelReloadHooks(model, reconcileEntries),
         onNewEntries: highlightNewEntries,
       }).catch((err) => {
         console.error('Live update failed:', err);
@@ -216,6 +210,12 @@
           sessionId: sessId,
           // Loaded entries are a contiguous tail starting at model.from.
           knownCount: (model?.from || 0) + (model?.entries?.length || 0),
+          // model.hash fingerprints [0, model.total); it only proves the loaded
+          // entries current when they reach that end.
+          knownHash:
+            (model?.from || 0) + (model?.entries?.length || 0) === model?.total
+              ? model?.hash || ''
+              : '',
           reload: triggerReload,
           fetchImpl,
         }).catch((err) => {

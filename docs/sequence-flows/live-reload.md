@@ -6,7 +6,7 @@ pi-web pushes real-time updates to the browser via **Server-Sent Events (SSE)**.
 
 There are two independent live-update mechanisms:
 
-1. **File Change Reload** — when a session JSONL file is modified, the session page fetches `/api/session`, reconciles canonical entries, and refreshes the visible/browser session title from the returned `name`
+1. **File Change Reload** — when a session JSONL file is modified, the session page fetches the entries appended since its loaded end (`/api/session?since=…&hash=…`, falling back to the full `/api/session`), reconciles canonical entries, and refreshes the visible/browser session title from the returned `name`
 2. **Running Status Updates** — when a session starts/stops running, the index page updates card badges in real-time
 
 ## 1. File Change Reload
@@ -46,7 +46,8 @@ There are two independent live-update mechanisms:
      │             │                │                │   SSE: reload │
      │             │                │                │───────────────▶
      │             │                │                │               │
-     │             │                │                │               │─── fetch /api/session
+     │             │                │                │               │─── fetch /api/session?since=<end>&hash=<h>
+     │             │                │                │               │    (reset/error → full /api/session)
      │             │                │                │               │─── update document/header title from data.name
      │             │                │                │               │─── append/upsert canonical entries
      │             │                │                │               │
@@ -98,6 +99,8 @@ func (s *Server) watchFilesPolling() {
 ```
 
 Polling scans all `.jsonl` files and compares modtimes against `fileMod` map.
+
+Both paths end in `recordModTime(sessID, modtime, size)`, which broadcasts `reload` when the modtime advanced **or** stayed the same while the size changed. Filesystems with coarse timestamps can give two writes the same modtime; if they land in separate debounce windows, a modtime-only check would drop the second reload. The session cache (`Cache.Resolve`) keys parsed sessions on modtime + size for the same reason, so that reload never reads the parse from before the write. A same-size, same-modtime rewrite is still not detected by either (that needs a content hash per stat).
 
 ## 2. Running Status Updates
 
@@ -185,25 +188,32 @@ es.onmessage = (e) => { if (e.data === 'new-session') window.location.reload() }
 ```js
 es.onmessage = (e) => {
   if (e.data !== 'reload') return
-  fetch('/api/session?id=' + encodeURIComponent(sessId))
-    .then((r) => r.json())
-    .then((data) => {
-      if (data.name) updateTitle(data.name)
-      // reconcile canonical entries into the model, then settle the preview
-      clearChatPreview()
-    })
+  triggerReload() // serialised: handleSessionReload (live-events.js)
 }
 es.addEventListener('chat-preview', (e) => renderChatPreview(JSON.parse(e.data)))
 ```
 
+**Incremental reloads (only what was appended).** pi appends to session files, so a live update normally only needs the entries written since the page last looked. A full `/api/session` of a long session is megabytes (tool-result screenshots): on a real 1,007-line session it was 11.5 MB gzipped per update. `handleSessionReload` therefore asks for the tail first:
+
+- Every `/api/session` reply (and the page-shell bootstrap) carries `hash`, a fingerprint of the file's entries `[0, total)`: a chained FNV-64a over each entry's raw line, computed once per parse (`Session.PrefixHash`, `internal/sessions/session.go`). The model keeps it with `total`.
+- When the loaded entries reach the file's end (`from + entries.length === total`) and there is a hash, the reload requests `/api/session?id=…&since=<total>&hash=<hash>` (plus `&outline=1` when the page holds an outline, so stubs for the new entries come along). The server returns `entries[since:]` with the new `total` and `hash` if the file's first `since` entries still fingerprint to `hash`, and `{reset: true}` otherwise.
+- The window is validated and appended to the loaded tail by the pure helpers in `web/src/session/live/live-incremental.js` (`liveCursor`, `planIncrementalUpdate`, `mergeIncrementalUpdate`), then reconciled like a full reply. `from` and the outline stay as they were, so a tail-first page stays tail-first; the merged outline and entries equal what a fresh load would return.
+- **Falls back to the full fetch** when: the page has no hash (an older server), the loaded range doesn't reach the end, the server resets (file truncated, rewritten in place, replaced, compacted into a new layout, `since` past the end), the reply is non-OK, not JSON, or doesn't line up (`from` ≠ the cursor, `from + entries.length` ≠ `total`, outline stubs missing), the fetch throws, or the loaded end moved while it was in flight (e.g. another reload landed first). The full fetch itself throws on a non-OK reply rather than reconciling an error body into an empty page.
+- Upserts (an id written again), duplicate ids, session_info renames and tool results for earlier tool calls arrive as ordinary appended lines; reconcile resolves them as a full load would (last copy wins; tool calls look up their results in `model.entries`).
+- The tail is stitched with the outline ahead of it (`stitchOrphanRoots(entries, before)`), so a resumed segment's root that lands right after the loaded window links onto the same entry as in a full load.
+
+Measured on a copy of that 1,007-line session (20 appends, one per update): 11.48 MB → 0.6 KB on the wire per update, 254 ms → 117 ms per fetch (local), and the browser-side parse + reconcile 80 ms → 29 ms.
+
 **Working preview for runs this page did not start.** `chat-preview` events only exist for runs driven by a pi-web-owned worker, and the optimistic pending preview only exists for a message sent from this tab. A run driven by a terminal `pi` (reported through `session-status/`), or one already in progress when the page loads or reloads, would otherwise show `running` in the composer with no preview. `setupWorkerStatusPolling` (`web/src/components/session/chat/worker-status.js`) dispatches `pi-worker-running` whenever the polled state becomes `running`, including the first poll after load. `LiveReload` answers with `renderWorkingChatState`, which shows the working cat (no pending user message) unless a preview for the current run is already on screen. The usual `pi-worker-done` → finish → reload path clears it.
 
-**Settling the preview after a reload.** Once canonical entries land, `clearChatPreview` calls `settleChatPreviewState` (`web/src/session/live/chat-preview.js`). It always drops the optimistic pending user message. While the composer still says `running`, it keeps a preview that is still streaming, and it swaps a finished one (`done`: that text block is now a real entry) for the working cat, because a run keeps going after a text block finishes (tool calls, more turns). Once the run is over, it removes the preview.
+**Settling the preview after a reload.** Once canonical entries land, `clearChatPreview` calls `settleChatPreviewState` (`web/src/session/live/chat-preview.js`). It always drops the optimistic pending user message. While the composer still says `running`, it keeps a preview that is still streaming, and it swaps a finished one (`done`) for the working cat, because a run keeps going after a text block finishes (tool calls, more turns), but only once the reload actually brought a new assistant entry (`assistantLanded`). pi sends `text_end` (the `done` preview) before it writes the message at `message_end`, after the message's tool calls have streamed, so the reload a `done` triggers often finds nothing new; dropping the text then made the answer show, vanish, and show again. Once the run is over, it removes the preview.
 
-**Catch-up when the stream opens.** On connect the server sends only `:ok`; a client gets `reload` events only for writes after it registered. An entry written between the page's last `/api/session` fetch and the stream connecting (first connect after load, the browser's own reconnect after a dropped stream, PWA resume, a network change) would otherwise stay missing until a refresh. So `wireSessionEvents` runs `onOpen` on every EventSource `open`. In `LiveReload` that is `catchUpSessionReload`: it asks `/api/session?id=…&from=<loaded end>&count=0` (no entries, just `total`) and runs the serialised full reload only when the file has grown past what the page holds, so opening a long session doesn't refetch every entry. Reconnects (`online`, `visibilitychange` with a closed source, the backoff timer) just reconnect and rely on that `open` catch-up instead of reloading as well.
+**Catch-up when the stream opens.** On connect the server sends only `:ok`; a client gets `reload` events only for writes after it registered. An entry written between the page's last `/api/session` fetch and the stream connecting (first connect after load, the browser's own reconnect after a dropped stream, PWA resume, a network change) would otherwise stay missing until a refresh. So `wireSessionEvents` runs `onOpen` on every EventSource `open`. In `LiveReload` that is `catchUpSessionReload`: it asks `/api/session?id=…&from=<loaded end>&count=0` (no entries, just `total` and `hash`) and runs the serialised reload only when the file has grown past what the page holds, or its fingerprint changed (a file rewritten to the same length), so opening a long session doesn't refetch anything. Reconnects (`online`, `visibilitychange` with a closed source, the backoff timer) just reconnect and rely on that `open` catch-up instead of reloading as well.
 
-**One reload at a time.** Reload triggers (the SSE `reload` event, a `chat-preview` with `done`, `pi-worker-done`, reconnect/visibility) go through `serializeReloads` (`web/src/session/live/live-events.js`). It runs at most one `/api/session` fetch at a time and queues one follow-up for every trigger that lands while that fetch is in flight. Concurrent fetches can resolve out of order. A long session's full reload is several megabytes (tool-result images), so an older response could land after a newer one and roll the model back, and the run's last entries would stay hidden until a page refresh. Serialising the fetches means the last response applied was always fetched after the last trigger.
+**One reload at a time.** Reload triggers (the SSE `reload` event, a `chat-preview` with `done`, `pi-worker-done`, reconnect/visibility) go through `serializeReloads` (`web/src/session/live/live-events.js`). It runs at most one reload at a time and queues one follow-up for every trigger that lands while that one is in flight. Concurrent fetches can resolve out of order, so an older response could land after a newer one and roll the model back, and the run's last entries would stay hidden until a page refresh. Serialising the fetches means the last response applied was always fetched after the last trigger. It also keeps the incremental cursor simple: each reload starts from the end the previous one left.
+
+The header stats (`<SessionInfoHeader>`) and the steer queue read the model, so they follow every reload, incremental or full; `pi-session-reload` is dispatched after the model has the entries.
 
 ---
 
-**E2E coverage:** `e2e/tests/live-reload.spec.ts` appends to a session file on disk and asserts the change surfaces in the browser via SSE. `e2e/tests/live-large-session.spec.ts` covers a session over the large-session threshold: the working cat staying up between the steps of a run (driven by the stub's `[[steps:N:MS]]` marker), and a held, older reload response that must not hide entries which arrived after it. `live-reload.spec.ts` appends right after page load, so it also covers the open catch-up (it was flaky, about 3 in 10, before the catch-up existed). See [docs/dev/e2e-testing.md](../dev/e2e-testing.md).
+**E2E coverage:** `e2e/tests/live-incremental.spec.ts` checks, by recording every `/api/session` request, that live updates on large and small sessions fetch only `?since` windows (never the whole session) and end identical to a fresh load; that a truncated + rewritten file falls back to a full reload and then goes incremental again; renames via `session_info`; the reconnect catch-up; appends during a stub-pi run; and that a finished preview's text never leaves the screen before its entry lands (the stub's `[[textend:MS]]` marker sends `text_end`, waits, then writes the message). `e2e/tests/live-reload.spec.ts` appends to a session file on disk and asserts the change surfaces in the browser via SSE. `e2e/tests/live-large-session.spec.ts` covers a session over the large-session threshold: the working cat staying up between the steps of a run (driven by the stub's `[[steps:N:MS]]` marker), and a held, older reload response that must not hide entries which arrived after it. `live-reload.spec.ts` appends right after page load, so it also covers the open catch-up (it was flaky, about 3 in 10, before the catch-up existed). See [docs/dev/e2e-testing.md](../dev/e2e-testing.md).

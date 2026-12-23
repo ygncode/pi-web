@@ -14,8 +14,13 @@ type cacheEntry struct {
 	summary SessionSummary
 }
 
+// sessionCacheEntry is keyed on modtime and size: two writes within one
+// modtime tick (coarse filesystem timestamps) leave the modtime unchanged, and
+// an append always changes the size, so a modtime-only key could serve a
+// stale parse.
 type sessionCacheEntry struct {
 	modTime time.Time
+	size    int64
 	session Session
 }
 
@@ -228,12 +233,13 @@ func (c *Cache) Resolve(sessionsDir, id string) (ResolvedSession, error) {
 		return ResolvedSession{}, err
 	}
 	modTime := info.ModTime()
+	size := info.Size()
 
 	c.mu.Lock()
 	ce, hasCached := c.sessionCache[path]
 	c.mu.Unlock()
 
-	if hasCached && ce.modTime.Equal(modTime) {
+	if hasCached && ce.modTime.Equal(modTime) && ce.size == size {
 		return ResolvedSession{Session: ce.session, Path: path}, nil
 	}
 
@@ -243,7 +249,7 @@ func (c *Cache) Resolve(sessionsDir, id string) (ResolvedSession, error) {
 	}
 
 	c.mu.Lock()
-	c.sessionCache[path] = sessionCacheEntry{modTime: modTime, session: sess}
+	c.sessionCache[path] = sessionCacheEntry{modTime: modTime, size: size, session: sess}
 	c.mu.Unlock()
 
 	return ResolvedSession{Session: sess, Path: path}, nil

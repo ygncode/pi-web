@@ -59,7 +59,10 @@ export function recalculateVisualStructure(filteredNodes, allFlatNodes) {
 
   function findVisibleAncestor(nodeId) {
     let currentId = entryMap.get(nodeId)?.node.entry.parentId;
-    while (currentId != null) {
+    const visited = new Set([nodeId]);
+    // A malformed file can hold a parent cycle; stop instead of spinning.
+    while (currentId != null && !visited.has(currentId)) {
+      visited.add(currentId);
       if (visibleIds.has(currentId)) return currentId;
       currentId = entryMap.get(currentId)?.node.entry.parentId;
     }

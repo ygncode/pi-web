@@ -1,3 +1,10 @@
+import {
+  incrementalUrl,
+  liveCursor,
+  mergeIncrementalUpdate,
+  planIncrementalUpdate,
+} from './live-incremental.js';
+
 export function getSessionIdFromLocation({ locationImpl = location } = {}) {
   return locationImpl.search.split('id=')[1]?.split('&')[0] || '';
 }
@@ -42,9 +49,12 @@ export function serializeReloads(reload) {
 // full reload when the file has grown. An unconditional reload would refetch
 // every entry of a long session on each page open, undoing the tail-first load.
 // `knownCount` is the file index just past the page's loaded tail.
+// `knownHash` (the fingerprint of those entries, when known) also catches a
+// file rewritten to the same length.
 export async function catchUpSessionReload({
   sessionId,
   knownCount,
+  knownHash = '',
   reload,
   fetchImpl = fetch,
 } = {}) {
@@ -52,8 +62,37 @@ export async function catchUpSessionReload({
   const response = await fetchImpl(url);
   if (!response.ok) return reload();
   const data = await response.json();
-  if (data?.total === knownCount) return undefined;
+  const rewritten = Boolean(knownHash) && typeof data?.hash === 'string' && data.hash !== knownHash;
+  if (data?.total === knownCount && !rewritten) return undefined;
   return reload();
+}
+
+// Fetches only what was appended since the loaded end. Resolves to the merged
+// payload (shaped like a full /api/session reply for the loaded range), or
+// null when the incremental assumption doesn't hold and a full reload is due.
+async function fetchIncrementalReload({ sessionId, fetchImpl, getLoaded }) {
+  const requested = getLoaded();
+  const cursor = liveCursor(requested);
+  if (!cursor) return null;
+  const withOutline = Array.isArray(requested.outline);
+  let data;
+  try {
+    const response = await fetchImpl(incrementalUrl(sessionId, cursor, { withOutline }));
+    if (!response.ok) return null;
+    data = await response.json();
+  } catch {
+    return null;
+  }
+  const plan = planIncrementalUpdate({ cursor, data, withOutline });
+  if (!plan.ok) return null;
+  // Load earlier / click-to-load may have prepended entries while this was in
+  // flight; they never move the end. Merge onto what the page holds now, and
+  // only if that still ends where the request started.
+  const loaded = getLoaded();
+  const now = liveCursor(loaded);
+  if (!now || now.end !== cursor.end || now.hash !== cursor.hash) return null;
+  if (withOutline !== Array.isArray(loaded.outline)) return null;
+  return { ...data, ...mergeIncrementalUpdate(loaded, plan) };
 }
 
 export async function handleSessionReload({
@@ -73,9 +112,22 @@ export async function handleSessionReload({
   showFollowButton = () => {},
   onReloaded = () => {},
   onNewEntries = null,
+  // Returns the page's loaded state ({ entries, from, total, hash, outline }).
+  // When given, the reload fetches only appended entries and falls back to the
+  // full fetch whenever that can't be proven equivalent.
+  getLoaded = null,
 } = {}) {
-  const response = await fetchImpl('/api/session?id=' + encodeURIComponent(sessionId));
-  const data = await response.json();
+  let data =
+    typeof getLoaded === 'function'
+      ? await fetchIncrementalReload({ sessionId, fetchImpl, getLoaded })
+      : null;
+  const incremental = data !== null;
+  if (!data) {
+    const response = await fetchImpl('/api/session?id=' + encodeURIComponent(sessionId));
+    // An error body has no entries; reconciling it would empty the page.
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    data = await response.json();
+  }
   const entries = data.entries || [];
   onReloaded({ ...data, entries });
   if (typeof data.name === 'string' && data.name.trim()) {
@@ -120,8 +172,12 @@ export async function handleSessionReload({
   // Clear optimistic pending user/assistant preview only after canonical
   // entries have been appended/upserted (imperative) or merged into the model
   // (reactive). Clearing earlier creates a visible blank/flicker when a cold
-  // worker finally writes the real message.
-  clearChatPreview();
+  // worker finally writes the real message. `assistantLanded` tells it whether
+  // a finished preview's text is now on the page as a real entry.
+  const assistantLanded = reactive
+    ? newIds.some((id) => entries.some((e) => e.id === id && e.message?.role === 'assistant'))
+    : newCount > 0;
+  clearChatPreview({ assistantLanded });
 
   if (newCount > 0) {
     updateStats(entries);
@@ -142,7 +198,7 @@ export async function handleSessionReload({
     onNewEntries(newIds);
   }
 
-  return { entries, newCount };
+  return { entries, newCount, incremental };
 }
 
 export function wireSessionEvents({

@@ -147,6 +147,12 @@ keys, so `e2e/lib/stub-pi/pi` answers the line-delimited JSON protocol:
   the file) and emits `agent_start`, then `message_update` / `message_end` /
   `turn_end` / `agent_end`, followed by `agent_settled`.
 
+Markers in the prompt change the timing: `[[slow:MS]]` holds the run open,
+`[[steps:N:MS]]` runs N agent-loop steps (each a finished text block + tool
+result), and `[[textend:MS]]` sends `text_end`, keeps the message open MS ms,
+then writes the entry and sends `message_end` (real pi's order when a tool call
+follows the text; `live-incremental.spec.ts` uses it for the preview blink).
+
 Steers share the active run's settlement. Aborting cancels the pending reply
 before settlement, so no delayed file writes or stream events outlive the run.
 

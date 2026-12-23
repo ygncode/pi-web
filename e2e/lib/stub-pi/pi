@@ -95,6 +95,36 @@ function parseSteps(raw) {
   };
 }
 
+// A "[[textend:MS]]" marker mimics real pi's ordering for a reply that has a
+// tool call after its text: stream the text and send text_end (the browser
+// gets a finished `done` preview), keep the message open for MS ms (tool-call
+// arguments streaming), and only then write the entry and send message_end.
+function parseTextEnd(raw) {
+  const m = /\s*\[\[textend:(\d+)\]\]\s*/.exec(raw);
+  if (!m) return { text: raw, textEndMs: 0 };
+  return { text: (raw.slice(0, m.index) + raw.slice(m.index + m[0].length)).trim(), textEndMs: Number(m[1]) };
+}
+
+function runTextEnd(userText, reply, textEndMs) {
+  const user = messageEntry("user", userText, lastEntryId());
+  appendEntry(user.entry);
+  activeRunTimer = setTimeout(() => {
+    send({ type: "message_update", assistantMessageEvent: { type: "text_delta", delta: reply } });
+    send({ type: "message_update", assistantMessageEvent: { type: "text_end", content: reply } });
+    activeRunTimer = setTimeout(() => {
+      appendEntry(messageEntry("assistant", reply, user.id).entry);
+      send({ type: "message_end" });
+      // The run keeps going for a moment (the tool runs) before it settles.
+      activeRunTimer = setTimeout(() => {
+        send({ type: "turn_end" });
+        send({ type: "agent_end" });
+        activeRunTimer = null;
+        send({ type: "agent_settled" });
+      }, 1500);
+    }, textEndMs);
+  }, 300);
+}
+
 function runSteps(userText, reply, steps, stepMs) {
   const user = messageEntry("user", userText, lastEntryId());
   appendEntry(user.entry);
@@ -138,7 +168,8 @@ function handlePrompt(cmd) {
 
   const raw = typeof cmd.message === "string" ? cmd.message : JSON.stringify(cmd.message ?? "");
   const { text: stepText, steps, stepMs } = parseSteps(raw);
-  const { text: userText, delay } = parseDelay(stepText);
+  const { text: textEndText, textEndMs } = parseTextEnd(stepText);
+  const { text: userText, delay } = parseDelay(textEndText);
   const reply = `Stub reply: ${userText}`;
 
   // A prompt that lands while a run is in flight is a steer: real pi folds
@@ -154,6 +185,11 @@ function handlePrompt(cmd) {
 
   if (steps > 0) {
     runSteps(userText, reply, steps, stepMs);
+    return;
+  }
+
+  if (textEndMs > 0) {
+    runTextEnd(userText, reply, textEndMs);
     return;
   }
 

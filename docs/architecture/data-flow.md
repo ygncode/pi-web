@@ -115,11 +115,14 @@ Browser GET /api/session?id=<id>
            ▼
     server.handleApiSession
            │
-           ├──▶ sessions.Cache.Resolve → find file path + parse/cache by modtime
+           ├──▶ sessions.Cache.Resolve → find file path + parse/cache by modtime + size
            │
            ├──▶ sessions.ParseFile → Session struct when cache is stale
+           │      (+ a chained hash of every entry's raw line, for ?since)
            │
-           └──▶ Write JSON response for SessionPage.svelte (entries minus
+           └──▶ Write JSON response for SessionPage.svelte, with `hash`
+                 (fingerprint of entries [0,total)); ?since=N&hash=H returns
+                 only entries[N:] or {reset:true} (entries minus
                  message.diagnostics and content signatures; the cached
                  session is never mutated — only changed maps are copied)
 ```
@@ -173,7 +176,8 @@ Browser POST /api/rename-session?id=<id>
            ├──▶ Resolve session ID → filesystem path
            ├──▶ sessions.RenameSession(path, name, now)
            │         └──▶ Append JSONL line: {"type":"session_info","timestamp":"...","name":"New Name"}
-           ├──▶ record modtime + broadcast "reload" to session SSE clients
+           ├──▶ record modtime + size; broadcast "reload" to session SSE clients
+           │      when the modtime advanced or the size changed within one tick
            │
            └──▶ Return {"ok": true, "name": "New Name"}
 ```
@@ -204,8 +208,9 @@ Editor saves session file
            │
            ▼
     Browser EventSource receives "reload"
-           └──▶ fetch /api/session
-                └──▶ append/upsert canonical entries and clear preview
+           └──▶ fetch /api/session?since=<loaded end>&hash=<prefix hash>
+                │   (reset / error / mismatch → full /api/session)
+                └──▶ append/upsert canonical entries and settle preview
 ```
 
 ## Data Flow: Share to Gist

@@ -63,20 +63,29 @@ func (s *Server) scanForChanges() {
 			if err != nil {
 				continue
 			}
-			s.recordModTime(f.Name(), info.ModTime())
+			s.recordModTime(f.Name(), info.ModTime(), info.Size())
 		}
 	}
 }
 
-// recordModTime updates the last-known modtime for a session file and
-// broadcasts a reload if it advanced. Shared between the polling and
+// recordModTime updates the last-known modtime and size for a session file
+// and broadcasts a reload if the file changed: a later modtime, or the same
+// modtime with a different size. Two writes can share a modtime tick
+// (coarse filesystem timestamps) yet land in separate debounce windows; the
+// second would otherwise never reload. Shared between the polling and
 // fsnotify paths so file-mod accounting stays consistent.
-func (s *Server) recordModTime(sessID string, mod time.Time) {
+func (s *Server) recordModTime(sessID string, mod time.Time, size int64) {
 	s.fileModMu.Lock()
 	lastMod, known := s.fileMod[sessID]
+	lastSize, sizeKnown := s.fileSize[sessID]
 	s.fileMod[sessID] = mod
+	if s.fileSize == nil {
+		s.fileSize = make(map[string]int64)
+	}
+	s.fileSize[sessID] = size
 	s.fileModMu.Unlock()
-	if known && mod.After(lastMod) {
+	sameTickResize := sizeKnown && mod.Equal(lastMod) && size != lastSize
+	if known && (mod.After(lastMod) || sameTickResize) {
 		s.broadcast(sessID, "reload")
 		s.broadcast(globalSessID, "reload")
 		// Only the regular server runs auto-title side effects. Development mode
@@ -233,7 +242,7 @@ func (d *debouncer) run(s *Server) {
 			if err != nil {
 				continue
 			}
-			s.recordModTime(filepath.Base(path), info.ModTime())
+			s.recordModTime(filepath.Base(path), info.ModTime(), info.Size())
 		case <-d.stopCh:
 			return
 		}

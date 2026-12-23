@@ -9,8 +9,10 @@ function makeModel() {
     from: 2,
     truncated: true,
     leafId: 'new',
-    reconcile: vi.fn(function (entries) {
+    reconcile: vi.fn(function (entries, { from = this.from } = {}) {
       this.entries = entries;
+      this.from = from;
+      this.truncated = from > 0;
     }),
   };
 }
@@ -31,10 +33,10 @@ describe('LoadEarlier', () => {
 
     expect(fetchImpl).toHaveBeenCalledWith('/api/session?id=s.jsonl&from=1&count=1');
     await waitFor(() =>
-      expect(model.reconcile).toHaveBeenCalledWith([
-        { id: 'old' },
-        { id: 'new', type: 'message', message: { role: 'user', content: 'new' } },
-      ]),
+      expect(model.reconcile).toHaveBeenCalledWith(
+        [{ id: 'old' }, { id: 'new', type: 'message', message: { role: 'user', content: 'new' } }],
+        { from: 1 },
+      ),
     );
     expect(navigateTo).toHaveBeenCalledWith('new', 'target', 'new');
     expect(model.from).toBe(1);

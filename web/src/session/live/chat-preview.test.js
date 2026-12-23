@@ -211,6 +211,54 @@ describe('chat preview', () => {
       expect(document.getElementById('chat-pending-user')).toBeNull();
     });
 
+    // The blink: pi sends text_end (preview done) before it writes the message
+    // at message_end, so the reload `done` triggers can find nothing new.
+    it('keeps a finished preview while its entry has not landed yet', () => {
+      const { document, state, opts } = setup();
+      renderPendingChat('hello pi', state, opts);
+      renderChatPreview({ content: 'first block', done: true }, state, opts);
+      const finished = state.chatPreviewEl;
+
+      settleChatPreview(state, { ...opts, running: true, assistantLanded: false });
+
+      expect(state.chatPreviewEl).toBe(finished);
+      const previews = document.querySelectorAll('#chat-preview-stream');
+      expect(previews).toHaveLength(1);
+      expect(previews[0].textContent).toContain('first block');
+      expect(previews[0].classList.contains('done')).toBe(true);
+      // The optimistic user message still goes: the user entry did land.
+      expect(document.getElementById('chat-pending-user')).toBeNull();
+
+      // Repeated empty reloads keep it, too.
+      settleChatPreview(state, { ...opts, running: true, assistantLanded: false });
+      expect(document.getElementById('chat-preview-stream').textContent).toContain('first block');
+
+      // The reload that brings the entry swaps it for the working cat.
+      settleChatPreview(state, { ...opts, running: true, assistantLanded: true });
+      const after = document.querySelectorAll('#chat-preview-stream');
+      expect(after).toHaveLength(1);
+      expect(after[0].textContent).not.toContain('first block');
+      expect(after[0].classList.contains('chat-preview-waiting')).toBe(true);
+    });
+
+    it('still removes a finished preview once the run is over, landed or not', () => {
+      const { document, state, opts } = setup();
+      renderChatPreview({ content: 'last block', done: true }, state, opts);
+      settleChatPreview(state, { ...opts, running: false, assistantLanded: false });
+      expect(document.getElementById('chat-preview-stream')).toBeNull();
+    });
+
+    it('an empty reload does not replace the working cat or a streaming preview', () => {
+      const { document, state, opts } = setup();
+      renderPendingChat('hi', state, opts);
+      const cat = state.chatPreviewEl;
+      settleChatPreview(state, { ...opts, running: true, assistantLanded: false });
+      expect(state.chatPreviewEl).toBe(cat);
+      renderChatPreview({ content: 'streaming', done: false }, state, opts);
+      settleChatPreview(state, { ...opts, running: true, assistantLanded: false });
+      expect(document.getElementById('chat-preview-stream').textContent).toContain('streaming');
+    });
+
     it('keeps a still-streaming preview while running', () => {
       const { document, state, opts } = setup();
       renderChatPreview({ content: 'streaming', done: false }, state, opts);

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { render } from '@testing-library/svelte';
+import { flushSync } from 'svelte';
 import { SessionDataModel } from './session-data.svelte.js';
 import { createSessionDataModel } from './session-data.js';
 import SessionInfoHeader from '../../components/session/SessionInfoHeader.svelte';
@@ -146,5 +147,32 @@ describe('SessionInfoHeader over the outline', () => {
     // 3 user + 3 assistant across 6 entries; only 1+1 are loaded.
     expect(container.textContent).toContain('3 user, 3 assistant');
     expect(container.textContent).toContain('↑300');
+  });
+
+  // Live stats come from the model, not a DOM patch: an appended entry (an
+  // incremental live update) or a full reload must change the rendered totals.
+  it('updates live when an incremental update appends to the loaded tail', () => {
+    const model = cutModel();
+    const { container } = render(SessionInfoHeader, { props: { model } });
+    const m6 = fullEntry(6);
+    const m7 = fullEntry(7);
+    model.reconcile([...tail, m6, m7], {
+      outline: [...outline, stubOf(m6), stubOf(m7)],
+      from: 4,
+      total: 8,
+      hash: 'h8',
+    });
+    flushSync();
+    expect(container.textContent).toContain('4 user, 4 assistant');
+    expect(container.textContent).toContain('↑400');
+    expect(container.textContent).toContain('↓40');
+  });
+
+  it('updates live after a full reload replaces the outline', () => {
+    const model = cutModel();
+    const { container } = render(SessionInfoHeader, { props: { model } });
+    model.reconcile([...all, fullEntry(6)], { outline: null, from: 0, total: 7, hash: 'h7' });
+    flushSync();
+    expect(container.textContent).toContain('4 user, 3 assistant');
   });
 });
