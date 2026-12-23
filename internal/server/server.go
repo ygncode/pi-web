@@ -72,6 +72,7 @@ type Server struct {
 	clientsMu             sync.RWMutex
 	fileMod               map[string]time.Time
 	fileSize              map[string]int64 // last-seen size, guarded by fileModMu
+	ownWrite              map[string]fileStamp // see noteOwnWrite
 	fileModMu             sync.RWMutex
 	chatSender            ChatSender
 	cache                 *sessions.Cache

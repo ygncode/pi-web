@@ -13,6 +13,7 @@ import (
 
 	"pi-web/internal/chatqueue"
 	"pi-web/internal/rpc"
+	"pi-web/internal/sessions"
 	"pi-web/internal/workers"
 )
 
@@ -164,5 +165,117 @@ func TestDrainerWaitsForTerminalRun(t *testing.T) {
 	}
 	if _, _, req := fake.sentInfo(); req.Message != "after the terminal" {
 		t.Fatalf("sent %q", req.Message)
+	}
+}
+
+// pi-web's own rename/label/auto-title appends bump the session file's mtime.
+// Within recentSessionActivityWindow that used to look like another process
+// running the session, so a web message sent right after a rename was parked
+// in the queue as "running in a terminal".
+func TestOwnWritesDoNotLookLikeAnExternalRun(t *testing.T) {
+	for _, tc := range []struct {
+		name         string
+		write        func(t *testing.T, s *Server, path string)
+		wantExternal bool
+	}{
+		{
+			name: "rename via the API",
+			write: func(t *testing.T, s *Server, path string) {
+				req := httptest.NewRequest(http.MethodPost, "/api/rename-session?id=session.jsonl", strings.NewReader(`{"name":"Renamed"}`))
+				w := httptest.NewRecorder()
+				s.handleRenameSession(w, req)
+				if w.Code != http.StatusOK {
+					t.Fatalf("rename: %d %s", w.Code, w.Body.String())
+				}
+			},
+		},
+		{
+			name: "label via the API",
+			write: func(t *testing.T, s *Server, path string) {
+				req := httptest.NewRequest(http.MethodPost, "/api/label-session?id=session.jsonl", strings.NewReader(`{"entryId":"aaaaaaaa","label":"star"}`))
+				w := httptest.NewRecorder()
+				s.handleLabelSessionEntry(w, req)
+				if w.Code != http.StatusOK {
+					t.Fatalf("label: %d %s", w.Code, w.Body.String())
+				}
+			},
+		},
+		{
+			name: "auto-title",
+			write: func(t *testing.T, s *Server, path string) {
+				if err := sessions.AutoTitleSession(path, "Auto Title", time.Now); err != nil {
+					t.Fatal(err)
+				}
+				s.noteOwnWrite("session.jsonl", path)
+				// The watcher then records the same modtime.
+				info, _ := os.Stat(path)
+				s.recordModTime("session.jsonl", info.ModTime(), info.Size())
+			},
+		},
+		{
+			name: "another process appending still counts as running",
+			write: func(t *testing.T, s *Server, path string) {
+				s.noteOwnWrite("session.jsonl", path)
+				time.Sleep(10 * time.Millisecond)
+				f, err := os.OpenFile(path, os.O_APPEND|os.O_WRONLY, 0)
+				if err != nil {
+					t.Fatal(err)
+				}
+				_, _ = f.WriteString(`{"type":"message","id":"term0001","parentId":"aaaaaaaa"}` + "\n")
+				_ = f.Close()
+				info, _ := os.Stat(path)
+				s.recordModTime("session.jsonl", info.ModTime(), info.Size())
+			},
+			wantExternal: true,
+		},
+		{
+			name: "another process appending in the same modtime tick still counts",
+			write: func(t *testing.T, s *Server, path string) {
+				s.noteOwnWrite("session.jsonl", path)
+				info, _ := os.Stat(path)
+				f, err := os.OpenFile(path, os.O_APPEND|os.O_WRONLY, 0)
+				if err != nil {
+					t.Fatal(err)
+				}
+				_, _ = f.WriteString(`{"type":"message","id":"term0002","parentId":"aaaaaaaa"}` + "\n")
+				_ = f.Close()
+				// Coarse timestamps: the append keeps pi-web's modtime.
+				if err := os.Chtimes(path, info.ModTime(), info.ModTime()); err != nil {
+					t.Fatal(err)
+				}
+				grown, _ := os.Stat(path)
+				s.recordModTime("session.jsonl", grown.ModTime(), grown.Size())
+			},
+			wantExternal: true,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			root := t.TempDir()
+			path := writeSessionFile(t, root, "--tmp--project--", "session.jsonl")
+			sender := &fakeSender{sendCh: make(chan struct{}, 1)}
+			s, err := New(Deps{AgentDir: root, SessionsDir: root, ChatSender: sender, DisableBackgroundJobs: true})
+			if err != nil {
+				t.Fatalf("New: %v", err)
+			}
+			defer s.Shutdown()
+			// The session is already known to the watcher, as in a running server.
+			info, _ := os.Stat(path)
+			s.recordModTime("session.jsonl", info.ModTime(), info.Size())
+
+			tc.write(t, s, path)
+
+			if got := s.runsOutsidePiWeb("session.jsonl"); got != tc.wantExternal {
+				t.Fatalf("runsOutsidePiWeb = %v, want %v", got, tc.wantExternal)
+			}
+			body, contentType := multipartChat(t, "right after", false)
+			req := httptest.NewRequest(http.MethodPost, "/api/chat?id=session.jsonl", body)
+			req.Header.Set("Content-Type", contentType)
+			w := httptest.NewRecorder()
+			s.handleChat(w, req)
+			snap, _ := s.chatQueue.List("session.jsonl")
+			if queued := len(snap.Items) == 1; queued != tc.wantExternal {
+				t.Fatalf("queued = %v, want %v (body %s)", queued, tc.wantExternal, w.Body.String())
+			}
+		})
 	}
 }

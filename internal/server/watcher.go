@@ -68,6 +68,28 @@ func (s *Server) scanForChanges() {
 	}
 }
 
+// fileStamp is a session file's modtime and size as pi-web last saw them.
+type fileStamp struct {
+	mod  time.Time
+	size int64
+}
+
+// noteOwnWrite marks the session file's current modtime and size as pi-web's
+// own append (rename, label, auto-title), so it is not mistaken for another
+// process running the session. Call it right after the write.
+func (s *Server) noteOwnWrite(sessID, path string) {
+	info, err := os.Stat(path)
+	if err != nil {
+		return
+	}
+	s.fileModMu.Lock()
+	if s.ownWrite == nil {
+		s.ownWrite = make(map[string]fileStamp)
+	}
+	s.ownWrite[sessID] = fileStamp{mod: info.ModTime(), size: info.Size()}
+	s.fileModMu.Unlock()
+}
+
 // recordModTime updates the last-known modtime and size for a session file
 // and broadcasts a reload if the file changed: a later modtime, or the same
 // modtime with a different size. Two writes can share a modtime tick

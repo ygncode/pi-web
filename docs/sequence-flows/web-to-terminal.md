@@ -70,6 +70,7 @@ terminal pi            session-status/<id>        pi-web server              que
 | `internal/rpc/file_sync.go` | The worker stores the session file's size+mtime at spawn and at each `agent_settled`. `Prompt` (when not steering) sends `switch_session` first if the file changed. |
 | `internal/server/server.go` | `BroadcastRunEvent` → per-session SSE `event: run`. |
 | `internal/server/chat.go` | `runsOutsidePiWeb` (shared with cancel's 409). `/api/chat` queues text behind an external run. |
+| `internal/server/watcher.go` (`noteOwnWrite`) | pi-web's own rename, label, and auto-title appends record the file's resulting modtime. The 800 ms "recent activity" fallback ignores a modtime pi-web wrote itself, so a web message sent right after a rename isn't queued as "running in a terminal". |
 | `internal/server/chat_queue_drainer.go` | Skips sessions running outside pi-web. The running→idle status transition kicks it. |
 | `.pi/extensions/lib/terminal-live.ts` | SSE parser plus a reconnecting stream, the `LiveRunView` widget, `scanForeignEntries` (file entry ids the in-memory tree lacks), the `decideTerminalInput` guard, and the `TerminalLive` controller. It sits in a subdirectory without `index.ts`, so pi doesn't load it as an extension. |
 | `.pi/extensions/pi-web.ts` | Wiring: `session_start`/`session_shutdown` (TUI only), the `input` hook, `/pi-web-sync`, `--no-pi-web-live`. `/refresh` uses the same unknown-id check. |
@@ -79,6 +80,7 @@ terminal pi            session-status/<id>        pi-web server              que
 
 - **TUI only.** pi-web's own worker loads this extension in `rpc` mode. Guarding or subscribing there would make the worker refuse its own prompts.
 - **"Foreign" means an unknown id, not a count.** Unknown ids are entry ids in the file that `ctx.sessionManager.getEntry` doesn't know. The header and id-less lines are ignored. Only complete lines are read, since a writer may be mid-append. A shrunk file is rescanned.
+- **Metadata doesn't count.** pi-web's `session_info` (rename and auto-title, which with each-turn titling lands after every terminal turn) and `label` entries are never foreign on their own. Appending under a leaf that predates them loses nothing: they become dead-end siblings, the next load's leaf is still the last line, and pi finds the name and labels by walking every entry. This was checked against pi's `SessionManager`. Syncing for them would rebuild the terminal's runtime after every turn. A message after them still counts.
 - **Why a command.** `switchSession` is only on `ExtensionCommandContext`. Event handlers (`input`, SSE callbacks) trigger `/pi-web-sync` through `pi.sendUserMessage(…, {expandPromptTemplates:true})` on a `setTimeout(0)`. pi dispatches that as a command and never writes it to the session as a user message.
 - **Resend.** The held prompt (text and images) is resent from `withSession` via `replaced.sendUserMessage`. Its `source` is `extension`, so the guard lets it through.
 - **Draft.** `/pi-web-sync` saves `getEditorText()` before the switch and restores it in `withSession` if the editor came back empty.
