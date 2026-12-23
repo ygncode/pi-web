@@ -1,10 +1,12 @@
 <script>
   import { onMount, untrack } from 'svelte';
   import { SvelteSet } from 'svelte/reactivity';
-  import { icon, ChevronRight, Folder, FolderOpen } from '../../shared/icons.js';
+  import { icon, ChevronRight, Folder, FolderOpen, Plus } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
-  import { handleNavClick } from '../../shared/navigation.js';
+  import { handleNavClick, navigate } from '../../shared/navigation.js';
+  import { showToast } from '../../shared/toast.js';
   import {
+    defaultCreateSession,
     defaultFetchProjects,
     defaultFetchSessions,
     normalizeSession,
@@ -18,6 +20,7 @@
     currentSessionId = '',
     fetchProjects = defaultFetchProjects,
     fetchSessions = defaultFetchSessions,
+    createSession = defaultCreateSession,
     runningSessionIds = null,
     runningSessionProjects = null,
   } = $props();
@@ -28,6 +31,7 @@
   let spinnerChar = $state('');
   let spinnerStyle = $state('');
   let totalProjects = $state(0);
+  let creatingSessionIn = $state('');
   let projectsLoaded = $state(false);
   let projectsLoadingMore = $state(false);
   let projectsLoadMoreError = $state('');
@@ -267,6 +271,30 @@
     if (sessionRuntime.layout?.isMobileLayout?.()) sessionRuntime.layout?.closeSidebar?.();
   }
 
+  async function startSessionIn(project) {
+    if (creatingSessionIn) return;
+    creatingSessionIn = project.path;
+    try {
+      const response = await createSession(project.path);
+      if (response?.id) {
+        if (sessionRuntime.layout?.isMobileLayout?.()) sessionRuntime.layout?.closeSidebar?.();
+        navigate('/session?id=' + encodeURIComponent(response.id));
+        return;
+      }
+      showToast(response?.error || t('index.failedCreateSession'), {
+        id: 'new-session-toast',
+        duration: 2500,
+      });
+    } catch (err) {
+      showToast(err?.message || t('index.networkError'), {
+        id: 'new-session-toast',
+        duration: 2500,
+      });
+    } finally {
+      creatingSessionIn = '';
+    }
+  }
+
   $effect(() => {
     const nextCwd = cwd;
     const nextSessionId = currentSessionId;
@@ -413,6 +441,15 @@
             {:else if project.sessionsLoaded && project.sessions.length === 0}
               <div class="sidebar-project-sessions-state">
                 {t('session.noProjectSessions')}
+                <button
+                  type="button"
+                  class="sidebar-project-new-session"
+                  disabled={creatingSessionIn === project.path}
+                  onclick={() => startSessionIn(project)}
+                >
+                  {@html icon(Plus, { size: 12, strokeWidth: 2 })}
+                  <span>{t('index.startNewSession')}</span>
+                </button>
               </div>
             {/if}
           </div>

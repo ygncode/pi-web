@@ -269,6 +269,52 @@ describe('SessionSidebarProjects', () => {
     expect(fetchSessions).not.toHaveBeenCalled();
   });
 
+  it('starts a new session from an empty project', async () => {
+    const fetchProjects = vi.fn().mockResolvedValue({
+      projects: [{ path: '/repo/empty', sessionCount: 0 }],
+      total: 1,
+    });
+    const fetchSessions = vi.fn().mockResolvedValue({ sessions: [], total: 0 });
+    const createSession = vi.fn().mockResolvedValue({ ok: true, id: 'fresh.jsonl' });
+    const pushState = vi.spyOn(window.history, 'pushState');
+
+    render(SessionSidebarProjects, {
+      props: { cwd: '/repo/other', fetchProjects, fetchSessions, createSession },
+    });
+
+    await userEvent.click(await screen.findByRole('button', { name: /empty/ }));
+    expect(await screen.findByText('No sessions found in this project.')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Start a new session' }));
+
+    expect(createSession).toHaveBeenCalledWith('/repo/empty');
+    await waitFor(() => expect(pushState).toHaveBeenCalledWith({}, '', '/session?id=fresh.jsonl'));
+    pushState.mockRestore();
+  });
+
+  it('keeps the empty project in place and re-enables the button when creating fails', async () => {
+    const fetchProjects = vi.fn().mockResolvedValue({
+      projects: [{ path: '/repo/empty', sessionCount: 0 }],
+      total: 1,
+    });
+    const fetchSessions = vi.fn().mockResolvedValue({ sessions: [], total: 0 });
+    const createSession = vi.fn().mockRejectedValue(new Error('path does not exist'));
+    const pushState = vi.spyOn(window.history, 'pushState');
+
+    render(SessionSidebarProjects, {
+      props: { cwd: '/repo/other', fetchProjects, fetchSessions, createSession },
+    });
+
+    await userEvent.click(await screen.findByRole('button', { name: /empty/ }));
+    const startButton = await screen.findByRole('button', { name: 'Start a new session' });
+    await userEvent.click(startButton);
+
+    expect(createSession).toHaveBeenCalledOnce();
+    expect(await screen.findByText('path does not exist')).toBeInTheDocument();
+    await waitFor(() => expect(startButton).toBeEnabled());
+    expect(pushState).not.toHaveBeenCalled();
+    pushState.mockRestore();
+  });
+
   it('shows a running indicator on a collapsed project with an active session', async () => {
     const fetchProjects = vi.fn().mockResolvedValue({
       projects: [
