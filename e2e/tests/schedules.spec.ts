@@ -33,9 +33,12 @@ test.describe("schedules (stubbed pi)", () => {
     await expect(page).toHaveURL(/\/schedules$/);
     // A create entry point is present (header button on desktop, floating + on
     // mobile).
-    const header = page.locator('[data-testid="schedule-new"]');
-    const fab = page.locator('[data-testid="schedule-new-fab"]');
-    expect((await header.isVisible()) || (await fab.isVisible())).toBe(true);
+    // The view swaps a frame after the URL (view transition), so wait for it.
+    await expect(
+      page
+        .locator('[data-testid="schedule-new"]:visible, [data-testid="schedule-new-fab"]:visible')
+        .first(),
+    ).toBeVisible();
 
     // Guard against the styling regression where the page rendered unstyled:
     // the schedules stylesheet must be inlined into the SPA shell. A plain div

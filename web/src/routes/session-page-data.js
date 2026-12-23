@@ -6,9 +6,15 @@ import { consumeSessionPrefetch } from './session-prefetch.js';
 // The session route's HTML shell embeds the session payload (and scratchpad) in
 // a <script id="pi-session-bootstrap"> so the first paint needs no round-trip to
 // /api/session or /api/scratchpad. Returns { id, data, scratchpad } or null.
+// The embed reflects the file when the shell was served, so it is consumed by
+// the first session load only; a later visit reads the newer cached state. The
+// element itself stays in the document.
+let consumedBootstrap = null;
+
 export function readSessionBootstrap({ documentImpl, atobImpl, TextDecoderImpl } = {}) {
   const doc = documentImpl || (typeof document !== 'undefined' ? document : null);
   const el = doc?.getElementById?.('pi-session-bootstrap');
+  if (el && el === consumedBootstrap) return null;
   const raw = el && el.textContent ? el.textContent.trim() : '';
   if (!raw) return null;
   try {
@@ -153,10 +159,9 @@ export async function loadSessionPageState({
   };
 
   // Prefer the payload embedded in the page shell — no fetch on first paint.
-  // It is consumed once: a later visit reads the newer cached state instead.
   const boot = readSessionBootstrap({ documentImpl, atobImpl, TextDecoderImpl });
   if (boot && boot.id === sessionId && boot.data) {
-    (documentImpl || document).getElementById('pi-session-bootstrap')?.remove?.();
+    consumedBootstrap = (documentImpl || document).getElementById('pi-session-bootstrap');
     return build(boot.data, boot.scratchpad || '');
   }
 

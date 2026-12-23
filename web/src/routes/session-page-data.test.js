@@ -207,15 +207,8 @@ describe('session-page-data', () => {
         textContent: Buffer.from(JSON.stringify({ id, data: { name, entries: [] } })).toString(
           'base64',
         ),
-        removed: false,
-        remove() {
-          this.removed = true;
-        },
       };
-      return {
-        el,
-        getElementById: (key) => (key === 'pi-session-bootstrap' && !el.removed ? el : null),
-      };
+      return { el, getElementById: (key) => (key === 'pi-session-bootstrap' ? el : null) };
     };
 
     it('reopens a session viewed earlier from the cache without any network', async () => {
@@ -259,7 +252,8 @@ describe('session-page-data', () => {
         documentImpl: doc,
       });
       expect(booted.title).toBe('Embedded');
-      expect(doc.el.removed).toBe(true);
+      // Consumed, but left in the document.
+      expect(doc.getElementById('pi-session-bootstrap')).toBe(doc.el);
       expect(readSessionCache('s.jsonl').name).toBe('Embedded');
 
       const revisit = await loadSessionPageState({
