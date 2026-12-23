@@ -107,7 +107,26 @@ func (s *Server) readSessionStatus(sessionID string) *workers.WorkerStatus {
 	}
 	var status sessionStatusFile
 	if err := json.Unmarshal(data, &status); err != nil {
-		return nil
+		// The terminal rewrites this file in place every few seconds
+		// (writeFileSync truncates, then writes), so a read can land on an
+		// empty or half-written file. Treating that as "not running" let the
+		// queue drainer send a web message into the middle of a terminal run.
+		// Keep the last complete reading instead; its updatedAt still expires
+		// it through the TTL below if the terminal really went away.
+		s.statusReadMu.Lock()
+		last, ok := s.lastStatusRead[sessionID]
+		s.statusReadMu.Unlock()
+		if !ok {
+			return nil
+		}
+		status = last
+	} else {
+		s.statusReadMu.Lock()
+		if s.lastStatusRead == nil {
+			s.lastStatusRead = make(map[string]sessionStatusFile)
+		}
+		s.lastStatusRead[sessionID] = status
+		s.statusReadMu.Unlock()
 	}
 	if status.State != "running" {
 		return nil

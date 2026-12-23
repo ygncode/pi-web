@@ -84,6 +84,8 @@ type Server struct {
 	models                func(ctx context.Context, refresh bool) (json.RawMessage, error)
 	lastKnown             map[string]struct{} // session ids currently broadcast as running
 	lastKnownMu           sync.Mutex
+	lastStatusRead        map[string]sessionStatusFile // last complete session-status file per session
+	statusReadMu          sync.Mutex
 	push                  *PushManager
 	stopCh                chan struct{}
 	stopOnce              sync.Once

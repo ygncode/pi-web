@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -325,5 +326,77 @@ func TestHandleChatSendsDespiteRecentFileActivity(t *testing.T) {
 	case <-sender.sendCh:
 	case <-time.After(2 * time.Second):
 		t.Fatalf("message was not sent (body %s)", w.Body.String())
+	}
+}
+
+// The terminal's session-status extension rewrites its file in place every few
+// seconds (truncate, then write). A read that lands in between sees an empty or
+// partial file; that must not count as "the terminal stopped", or the drainer
+// sends a queued web message into the middle of the terminal run and the
+// session branches. It was seen once in five real pi/tmux handoff runs.
+func TestTornStatusFileKeepsTheTerminalRunning(t *testing.T) {
+	for _, torn := range []struct {
+		name string
+		data string
+	}{
+		{"empty (truncated, not yet written)", ""},
+		{"half written", `{"state":"runn`},
+		{"not json", "\x00\x00"},
+	} {
+		t.Run(torn.name, func(t *testing.T) {
+			root := t.TempDir()
+			writeSessionFile(t, root, "--tmp--project--", "session.jsonl")
+			statusPath := writeRunningStatusFile(t, root, "session.jsonl")
+			s := &Server{agentDir: root, sessionsDir: root, chatSender: &fakeSender{}}
+
+			if !s.runsOutsidePiWeb("session.jsonl") {
+				t.Fatal("a fresh running status must count as a terminal run")
+			}
+			if err := os.WriteFile(statusPath, []byte(torn.data), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			if !s.runsOutsidePiWeb("session.jsonl") {
+				t.Fatal("a torn status file read mid-rewrite must keep the last reading (running)")
+			}
+		})
+	}
+}
+
+func TestTornStatusFileDoesNotInventARun(t *testing.T) {
+	root := t.TempDir()
+	writeSessionFile(t, root, "--tmp--project--", "session.jsonl")
+	statusPath := writeRunningStatusFile(t, root, "session.jsonl")
+	if err := os.WriteFile(statusPath, []byte(`{"state":"runn`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	s := &Server{agentDir: root, sessionsDir: root, chatSender: &fakeSender{}}
+	// Never saw a complete reading, so there is nothing to keep.
+	if s.runsOutsidePiWeb("session.jsonl") {
+		t.Fatal("a torn file with no earlier complete reading must not count as running")
+	}
+}
+
+func TestLastStatusReadingStillExpires(t *testing.T) {
+	root := t.TempDir()
+	writeSessionFile(t, root, "--tmp--project--", "session.jsonl")
+	statusDir := filepath.Join(root, "session-status")
+	if err := os.MkdirAll(statusDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	stale, _ := json.Marshal(map[string]any{
+		"state":     "running",
+		"updatedAt": time.Now().Add(-2 * sessionStatusTTL).UTC().Format(time.RFC3339),
+	})
+	statusPath := filepath.Join(statusDir, "session.jsonl")
+	if err := os.WriteFile(statusPath, stale, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	s := &Server{agentDir: root, sessionsDir: root, chatSender: &fakeSender{}}
+	_ = s.runsOutsidePiWeb("session.jsonl") // records the (stale) complete reading
+	if err := os.WriteFile(statusPath, nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if s.runsOutsidePiWeb("session.jsonl") {
+		t.Fatal("a kept reading older than the TTL must not keep the terminal 'running'")
 	}
 }
