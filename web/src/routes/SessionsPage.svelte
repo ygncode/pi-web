@@ -23,6 +23,7 @@
   } from '../shared/settings-store.js';
   import { navigate, backState } from '../shared/navigation.js';
   import { t } from '../shared/i18n.js';
+  import { readRouteCache, writeRouteCache } from '../shared/route-cache.js';
   import { SvelteSet, SvelteMap } from 'svelte/reactivity';
   import {
     defaultCreateSession,
@@ -37,14 +38,17 @@
 
   const PAGE_SIZE = 100;
 
-  let sessions = $state([]);
-  let total = $state(0);
+  // A revisit paints the list from the previous visit on the first frame (so
+  // window scroll restoration has its content), then refreshes in the background.
+  const cached = readRouteCache('sessions');
+  let sessions = $state(cached?.sessions || []);
+  let total = $state(cached?.total || 0);
   let loadingMore = $state(false);
-  let loading = $state(true);
-  let layoutReady = $state(false);
-  let layout = $state('timeline');
-  const runningSessionIds = new SvelteSet();
-  const runningStatuses = new SvelteMap();
+  let loading = $state(!cached);
+  let layoutReady = $state(!!cached);
+  let layout = $state(readStoredLayout());
+  const runningSessionIds = new SvelteSet(cached?.running.ids);
+  const runningStatuses = new SvelteMap(Object.entries(cached?.running.statuses || {}));
   let newSessionOpen = $state(false);
   let newSessionPath = $state('');
   let recentLocations = $state([]);
@@ -67,6 +71,14 @@
   );
   const hasMore = $derived(sessions.length < total);
   const runningCount = $derived(runningSessionIds.size);
+
+  function readStoredLayout() {
+    try {
+      return localStorage.getItem(layoutStorageKey) === 'projects' ? 'projects' : 'timeline';
+    } catch {
+      return 'timeline';
+    }
+  }
 
   function setRunningSessions(snapshot) {
     const ids = Array.isArray(snapshot) ? snapshot : snapshot?.ids;
@@ -268,9 +280,6 @@
     configureSettingsSync({ fetchImpl: window.fetch.bind(window) });
     setupKeyboardNav({ windowImpl: window, documentImpl: document });
 
-    try {
-      layout = localStorage.getItem(layoutStorageKey) === 'projects' ? 'projects' : 'timeline';
-    } catch {}
     hydrateSettings({ storage: localStorage })
       .then((settings) => {
         if (!settings) return;
@@ -334,9 +343,14 @@
     const click = () => closeMenu();
     window.addEventListener('click', click);
 
-    refreshSessions();
+    refreshSessions({ preserveWindow: !!cached });
 
     return () => {
+      writeRouteCache('sessions', {
+        sessions: $state.snapshot(sessions),
+        total,
+        running: { ids: [...runningSessionIds], statuses: Object.fromEntries(runningStatuses) },
+      });
       document.title = previousTitle;
       document.body?.classList.remove('modal-sheet-open');
       window.removeEventListener('keydown', keydown, { capture: true });

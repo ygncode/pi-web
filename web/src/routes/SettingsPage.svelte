@@ -14,8 +14,13 @@
   import { loadSettings, persistSetting } from '../settings/settings-support.js';
   import { createAppEvents } from '../shared/app-events.js';
   import { applyRemoteSettings } from '../shared/settings-live.js';
+  import { SERVER_SETTING_KEYS } from '../shared/settings-store.js';
+  import { readRouteCache, writeRouteCache } from '../shared/route-cache.js';
 
-  let settings = $state({});
+  // Seed from the last server reply (it also holds keys localStorage never
+  // mirrors) so a revisit shows real values, not defaults that then jump.
+  // localStorage wins: other pages write through it, so it is never older.
+  let settings = $state({ ...readRouteCache('settings'), ...storedSettings() });
   let savedVisible = $state(false);
   let savedTimer = null;
 
@@ -40,6 +45,17 @@
   const activeLabel = $derived(
     t(sections.find((s) => s.id === activeSection)?.labelKey || 'settings.title'),
   );
+
+  function storedSettings() {
+    const stored = {};
+    for (const key of SERVER_SETTING_KEYS) {
+      try {
+        const value = localStorage.getItem(key);
+        if (value != null) stored[key] = value;
+      } catch {}
+    }
+    return stored;
+  }
 
   function sectionFromUrl(win) {
     try {
@@ -122,7 +138,7 @@
 
     loadSettings({ windowImpl: window })
       .then((loaded) => {
-        settings = loaded || {};
+        settings = { ...settings, ...loaded };
       })
       .catch(() => {});
     const settingsEvents = createAppEvents({
@@ -140,6 +156,7 @@
       settingsEvents.connect();
     } catch {}
     return () => {
+      writeRouteCache('settings', $state.snapshot(settings));
       document.title = previousTitle;
       clearTimeout(savedTimer);
       mq?.removeEventListener('change', updateMobile);

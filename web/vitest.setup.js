@@ -5,7 +5,11 @@
 import '@testing-library/jest-dom/vitest';
 import { afterEach } from 'vitest';
 import { cleanup } from '@testing-library/svelte';
+import { resetRouteCacheForTests } from './src/shared/route-cache.js';
 
+// The route cache is module state that outlives a test; reset it so a page
+// cached by one test never renders from the cache in the next.
 afterEach(() => {
   cleanup();
+  resetRouteCacheForTests();
 });
