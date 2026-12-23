@@ -20,15 +20,20 @@ Browser ── GET /events?id=abc ──────▶ Server (SSE)
 
 `GET /session?id=...` is handled by `handleSession`, which serves the single SPA shell (`internal/ui/embedded/app.html`) through `ui.RenderAppShell`. The shell loads the hashed Vite/Svelte SPA entrypoint from `web/dist/.vite/manifest.json`.
 
-### 2. Session Route Data Fetch
+### 2. Session Route Data
 
-`web/src/routes/SessionPage.svelte` reads the `id` query parameter and fetches:
+`web/src/routes/SessionPage.svelte` calls `loadSessionPageState()` (`web/src/routes/session-page-data.js`), which takes the first source available for the `id` query parameter:
+
+1. The `<script id="pi-session-bootstrap">` payload the server embedded in the shell, when it is for this id. Only the first session load reads it (the element stays in the document), so a later in-app visit uses the newer cached state.
+2. The route cache (`readSessionCache`, see [Route cache](../architecture/frontend.md#route-cache)): the payload this SPA last held for the session. No network, and no loading indicator.
+3. A hover prefetch already in flight (`web/src/routes/session-prefetch.js`). Hovering a cached session starts none.
+4. A fresh fetch:
 
 ```txt
-GET /api/session?id=<session-id>
+GET /api/session?id=<session-id>&paginate=1
 ```
 
-The route then builds the session payload expected by the existing session rendering/runtime modules and mounts the session UI.
+The route then builds the session payload expected by the existing session rendering/runtime modules and mounts the session UI. A bootstrap or cached payload can be older than the file: when the session SSE stream opens, `LiveReload` runs `catchUpSessionReload`, which asks for the file's entry count and hash and reloads when they differ from the loaded state.
 
 ### 3. Session Resolution
 

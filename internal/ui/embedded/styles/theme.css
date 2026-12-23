@@ -9,6 +9,15 @@
 ::view-transition-new(root) {
     animation-duration: 0.12s;
 }
+/* In-app route changes run through document.startViewTransition (App.svelte),
+   which skips them under reduced motion; this covers real reloads too. */
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none !important;
+    }
+}
 
 :root {
     --font-sans: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, 'DejaVu Sans Mono', monospace;

@@ -40,3 +40,29 @@ describe('SchedulesPage back button', () => {
     expect(link.textContent).toContain('Sessions');
   });
 });
+
+describe('SchedulesPage route cache', () => {
+  it('shows the previous schedules at once on revisit, then refreshes them', async () => {
+    let name = 'Nightly';
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url) => ({
+        ok: true,
+        json: async () =>
+          String(url).startsWith('/api/schedules')
+            ? { schedules: [{ id: 'a', name, instructions: 'x', cronExpr: '', enabled: true }] }
+            : {},
+      })),
+    );
+    window.history.replaceState({}, '', '/schedules');
+    const first = render(SchedulesPage);
+    await vi.waitFor(() => expect(document.body.textContent).toContain('Nightly'));
+    first.unmount();
+
+    name = 'Renamed';
+    render(SchedulesPage);
+    expect(document.body.textContent).toContain('Nightly');
+    expect(document.querySelector('.sched-muted')?.textContent || '').not.toMatch(/loading/i);
+    await vi.waitFor(() => expect(document.body.textContent).toContain('Renamed'));
+  });
+});

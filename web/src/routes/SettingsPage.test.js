@@ -1,13 +1,17 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { tick } from 'svelte';
 import { render, cleanup, fireEvent } from '@testing-library/svelte';
 import SettingsPage from './SettingsPage.svelte';
+import { writeRouteCache } from '../shared/route-cache.js';
 
 beforeEach(() => {
   localStorage.clear();
   window.history.replaceState({}, '', '/settings');
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 function activeNav() {
   return document.querySelector('.settings-sidebar-item.active')?.getAttribute('data-settings-nav');
@@ -57,5 +61,33 @@ describe('SettingsPage tab persistence', () => {
 
     expect(window.history.length).toBe(lengthBefore);
     expect(window.location.search).toBe('?section=about');
+  });
+});
+
+describe('SettingsPage route cache', () => {
+  it('seeds controls from the cached server settings before they reload', async () => {
+    // Never resolves: anything shown comes from the cache.
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => new Promise(() => {})),
+    );
+    writeRouteCache('settings', { 'pi-web-theme': 'light' });
+    window.history.replaceState({}, '', '/settings?section=appearance');
+    render(SettingsPage);
+    await tick();
+    expect(document.querySelector('.settings-pane select').value).toBe('light');
+  });
+
+  it('lets localStorage override an older cached value', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => new Promise(() => {})),
+    );
+    writeRouteCache('settings', { 'pi-web-theme': 'light' });
+    localStorage.setItem('pi-web-theme', 'custom');
+    window.history.replaceState({}, '', '/settings?section=appearance');
+    render(SettingsPage);
+    await tick();
+    expect(document.querySelector('.settings-pane select').value).toBe('custom');
   });
 });

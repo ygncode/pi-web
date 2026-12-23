@@ -13,6 +13,8 @@
   import { resetSessionModals } from '../session/session-modals.svelte.js';
   import { resetSessionRuntime } from '../session/session-runtime.js';
   import { resetSessionRuntimeContext } from '../session/session-runtime-context.js';
+  import { sessionTitle } from '../session/session-title.svelte.js';
+  import { writeSessionCache } from '../shared/route-cache.js';
   import { t } from '../shared/i18n.js';
 
   // Rebuilt for every session (keyed on ?id= inside the persistent
@@ -51,6 +53,9 @@
     const previousTitle = document.title;
     let active = true;
     let disposeRuntime = null;
+    // The raw /api/session reply this view was built from; on leave it is
+    // cached with the live model's newer entries so a revisit opens current.
+    let loadedData = null;
 
     // Avoid flashing the loading text on fast (localhost) loads: only reveal the
     // indicator if the fetch is still pending after a short delay.
@@ -65,6 +70,7 @@
           fetchImpl: window.fetch.bind(window),
         });
         if (!active) return;
+        loadedData = state.data;
         sessionId = state.sessionId;
         sessionUUID = state.sessionUUID;
         title = state.title;
@@ -108,6 +114,20 @@
     return () => {
       active = false;
       clearTimeout(loadingTimer);
+      if (loadedData) {
+        writeSessionCache(sessionId, {
+          ...loadedData,
+          ...$state.snapshot({
+            header: sessionModel.header,
+            entries: sessionModel.entries,
+            outline: sessionModel.outline,
+            total: sessionModel.total,
+            from: sessionModel.from,
+            hash: sessionModel.hash,
+          }),
+          name: (sessionTitle.id === sessionId && sessionTitle.name) || loadedData.name,
+        });
+      }
       disposeRuntime?.();
       onSessionLeave(sessionModel);
       resetSessionModals();

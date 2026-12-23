@@ -41,7 +41,26 @@ An unrecognized browser path renders `NotFoundPage.svelte`. There is **no SPA lo
 
 API, SSE, PWA, sound, and static asset routes remain server-handled and are not intercepted by the SPA fallback.
 
+### In-app navigation
+
+`App.svelte` is the router. It wraps `history.pushState`/`replaceState` to dispatch `pi:locationchange` and listens to `popstate`, re-reading `location.pathname`/`search` on each event. Changes in the app all go through `navigate()` in `web/src/shared/navigation.js`, or `history` calls made directly:
+
+- **View transitions.** `routeViewKey()` in `navigation.js` names the view a URL renders: the pathname, plus `?id=` on `/session`. When that key changes and `document.startViewTransition` exists, `syncPath` applies the new route inside `startViewTransition(async () => { …; await tick(); })`. Otherwise (jsdom, older browsers, `prefers-reduced-motion: reduce`) it updates directly. Navigations that keep the key are applied without a transition: FullScreenSheet's same-URL back-button trap, Settings' `?section=` sync, and session `?leafId=` deep links. While a transition runs, `<html data-pi-nav>` is `route` or `session` (session→session). `session.css` gives `#sidebar` `view-transition-name: pi-sidebar`, so on a session switch the sidebar holds still and only the content cross-fades for 120–160ms. Route changes reuse the short `pi-page-out`/`pi-page-in` root animation that `@view-transition { navigation: auto; }` already applies to real reloads. Reduced motion turns every view-transition animation off (`theme.css`, `session.css`).
+- **Delegated link handling.** One `click` listener on `document` (added in `App.svelte` `onMount`, removed on destroy) calls `interceptSpaLinkClick()`. It turns primary, unmodified clicks on same-origin `<a>` links to an SPA route (`/`, `/session`, `/settings`, `/schedules`, checked by the pure `isSpaRouteLink()`) into `navigate()` calls. Links with `target` other than `_self`, `download`, `rel="external"`, same-page hash links, and server routes (`/share`, `/metrics`, `/api/…`, assets) keep normal browser behaviour. So do events that are already `defaultPrevented`, which is how `handleNavClick` callers opt out. Bare links such as the 404 page's `<a href="/">`, the session error state and links inside `{@html}` translated strings are covered by this handler.
+- **Scroll restoration.** `history.scrollRestoration` is `manual`. The wrapped `pushState`/`replaceState` give every entry a `__piNavKey`, merged into its state so other fields such as `{ back }` are kept. The initial entry is tagged with the unwrapped `replaceState`. Before a push or popstate, the outgoing entry's `window.scrollY` is saved under its key. When the view changes, a push scrolls to the top, and Back/Forward restores the saved value after `await tick()`, then again on the next animation frame. Only the window scroll is managed this way. The session content scroller has its own logic.
+
+Revisited pages render instantly from an in-memory route cache, then refresh in the background (see [Route cache](#route-cache)).
+
 `/schedules` is reachable from the index and from a session view, so its entry points push `{ back: <origin url> }` as history state (`backState()` in `web/src/shared/navigation.js`) and the Schedules back button returns there; a direct deep link has no state and falls back to `/`.
+
+## Route cache
+
+Navigation destroys the page component, so `web/src/shared/route-cache.js` keeps each page's last state in a module-level `Map` for the SPA's lifetime (never localStorage). It is stale-while-revalidate: a page seeds its `$state` from the cache synchronously at component init, so the first frame shows the previous visit's content with no loading state (window scroll restoration on back/forward needs that content in place), then runs its usual fetch silently and writes the fresh state back on unmount.
+
+- `SessionsPage` caches `sessions`, `total` and the running-session snapshot (the status SSE snapshot corrects it). The refresh keeps the loaded window (`preserveWindow`).
+- `SettingsPage` caches the last server settings; localStorage values override them, since other pages write through localStorage.
+- `SchedulesPage` caches `schedules`, `models` and `recent`, and refreshes with `refresh({ silent: true })`.
+- Session payloads use `readSessionCache`/`writeSessionCache`, which keep the 12 most recently used sessions (payloads can be large). The entry is the raw `/api/session` reply, refreshed on unmount with the live model's entries, outline, `total`, `from`, `hash` and title. Load order is in [Viewing a session](../sequence-flows/session-viewing.md#2-session-route-data). A cached payload may be stale. `LiveReload`'s catch-up on stream open (`catchUpSessionReload`) compares its `total`/`hash` with the file and reloads when they differ.
 
 ## Sessions Index (`/`)
 
