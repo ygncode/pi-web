@@ -24,8 +24,6 @@ export async function loadEntries({
   }
   const earlier = fetched.slice(0, Math.max(0, model.from - from));
   if (earlier.length === 0) return 0;
-  model.reconcile([...earlier, ...model.entries]);
-  model.from = from;
-  model.truncated = from > 0;
+  model.reconcile([...earlier, ...model.entries], { from });
   return earlier.length;
 }

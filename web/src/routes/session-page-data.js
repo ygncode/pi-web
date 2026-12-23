@@ -111,6 +111,7 @@ export function buildSessionPageState({
         from,
         truncated: entries.length < total,
         outline: Array.isArray(data?.outline) ? data.outline : null,
+        hash: typeof data?.hash === 'string' ? data.hash : '',
       },
       { btoaImpl, TextEncoderImpl },
     ),

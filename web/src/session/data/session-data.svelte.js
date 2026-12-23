@@ -79,6 +79,9 @@ export class SessionDataModel {
   from = $state(0);
   truncated = $state(false);
   outline = $state(null);
+  // Server fingerprint of file entries [0, total): lets a live update fetch
+  // only what was appended after them (see session/live/live-incremental.js).
+  hash = $state('');
 
   // Stable, in-place-mutated reactive lookup Maps (see header comment).
   // SvelteMap makes .set/.clear reactive while keeping a stable object identity.
@@ -142,6 +145,7 @@ export class SessionDataModel {
       from: payload?.from,
       truncated: payload?.truncated,
       outline: payload?.outline,
+      hash: payload?.hash,
     });
   }
 
@@ -158,14 +162,19 @@ export class SessionDataModel {
   }
 
   #hydrate(data, { preserveView = false } = {}) {
-    this.entries = stitchOrphanRoots(Array.isArray(data.entries) ? data.entries : []);
     this.outline = Array.isArray(data.outline) ? data.outline : null;
+    const from = Number.isInteger(data.from) ? data.from : 0;
+    this.entries = stitchOrphanRoots(
+      Array.isArray(data.entries) ? data.entries : [],
+      this.outline ? this.outline.slice(0, from) : [],
+    );
     this.header = data.header ?? null;
     this.systemPrompt = data.systemPrompt ?? null;
     this.tools = data.tools ?? null;
     this.renderedTools = data.renderedTools ?? null;
     this.total = Number.isInteger(data.total) ? data.total : this.entries.length;
-    this.from = Number.isInteger(data.from) ? data.from : 0;
+    this.from = from;
+    this.hash = typeof data.hash === 'string' ? data.hash : '';
     this.truncated = Boolean(data.truncated) || this.from > 0 || this.entries.length < this.total;
     this.urlLeafId = data.urlLeafId ?? null;
     this.urlTargetId = data.urlTargetId ?? null;
@@ -235,12 +244,22 @@ export class SessionDataModel {
   // the current outline (load earlier / click-to-load).
   // `from` (when given) moves the loaded-window start: a full live reload
   // passes { outline: null, from: 0 } because every entry is then loaded.
-  reconcile(entries, { outline = this.outline, from = this.from } = {}) {
+  // `total` and `hash` describe the file the entries came from (live updates);
+  // omit them when the file's end hasn't moved (load earlier).
+  reconcile(
+    entries,
+    { outline = this.outline, from = this.from, total = this.total, hash = this.hash } = {},
+  ) {
     if (!Array.isArray(entries)) return;
     this.outline = Array.isArray(outline) ? outline : null;
     this.from = from;
+    this.total = Number.isInteger(total) ? total : from + entries.length;
+    this.hash = typeof hash === 'string' ? hash : '';
     this.truncated = from > 0;
-    this.entries.splice(0, this.entries.length, ...stitchOrphanRoots(entries));
+    // Stitch the loaded tail as part of the whole file: the outline holds the
+    // entries before it.
+    const before = this.outline ? this.outline.slice(0, from) : [];
+    this.entries.splice(0, this.entries.length, ...stitchOrphanRoots(entries, before));
     this.#refillLookups();
 
     const nodeMap = buildTreeNodeMap(buildTree(this.entries, this.labelMap));
