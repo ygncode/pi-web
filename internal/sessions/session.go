@@ -384,6 +384,24 @@ func loadEntriesFromFile(path string) ([]map[string]any, error) {
 	return entries, nil
 }
 
+// lastEntryID returns the id of the last entry that has one (the header and
+// legacy id-less lines are skipped), or nil when there is none.
+func lastEntryID(path string) (*string, error) {
+	entries, err := loadEntriesFromFile(path)
+	if err != nil {
+		return nil, err
+	}
+	for i := len(entries) - 1; i >= 0; i-- {
+		if entries[i]["type"] == "session" {
+			continue
+		}
+		if id, _ := entries[i]["id"].(string); id != "" {
+			return &id, nil
+		}
+	}
+	return nil, nil
+}
+
 func LabelSessionEntry(path, targetID, label string, now func() time.Time) error {
 	targetID = strings.TrimSpace(targetID)
 	if targetID == "" {
@@ -449,13 +467,28 @@ func appendSessionName(path, name string, auto bool, now func() time.Time) error
 		now = time.Now
 	}
 
+	// pi treats the last line with an id as the session leaf and links each new
+	// entry to it. Without an id/parentId, a session_info written last makes pi
+	// load the session with an empty conversation, so link it like pi does.
+	parentID, err := lastEntryID(path)
+	if err != nil {
+		return err
+	}
+	entryID, err := randomEntryID()
+	if err != nil {
+		return err
+	}
 	entry := struct {
-		Type      string `json:"type"`
-		Timestamp string `json:"timestamp"`
-		Name      string `json:"name"`
-		AutoTitle bool   `json:"autoTitle,omitempty"`
+		Type      string  `json:"type"`
+		ID        string  `json:"id"`
+		ParentID  *string `json:"parentId"`
+		Timestamp string  `json:"timestamp"`
+		Name      string  `json:"name"`
+		AutoTitle bool    `json:"autoTitle,omitempty"`
 	}{
 		Type:      "session_info",
+		ID:        entryID,
+		ParentID:  parentID,
 		Timestamp: now().UTC().Format(time.RFC3339),
 		Name:      name,
 		AutoTitle: auto,
