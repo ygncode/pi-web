@@ -50,6 +50,10 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 	}
 	sessionID := resolved.Session.ID
 	sessionPath := resolved.Path
+	if s.runsOutsidePiWeb(sessionID) {
+		s.queueBehindExternalRun(w, sessionID, chatReq)
+		return
+	}
 	if !s.startTask(func(ctx context.Context) {
 		if err := s.chatSender.Send(ctx, sessionID, sessionPath, chatReq); err != nil && !errors.Is(err, context.Canceled) {
 			fmt.Fprintf(os.Stderr, "chat send failed for %s: %v\n", sessionID, err)
@@ -132,7 +136,7 @@ func (s *Server) handleCancelChat(w http.ResponseWriter, r *http.Request) {
 	}
 	// A run pi-web does not own cannot be aborted from here. Report that
 	// instead of claiming success, and leave the other process's status file.
-	if s.computeRunningStatus(resolved.Session.ID) && !s.piWebRunsSession(resolved.Session.ID) {
+	if s.runsOutsidePiWeb(resolved.Session.ID) {
 		writeJSON(w, http.StatusConflict, map[string]any{
 			"error":    "this session is running outside pi-web; stop it where it was started",
 			"external": true,
@@ -155,6 +159,37 @@ func (s *Server) handleCancelChat(w http.ResponseWriter, r *http.Request) {
 type workerStatusResponse struct {
 	workers.WorkerStatus
 	External bool `json:"external,omitempty"`
+}
+
+// runsOutsidePiWeb reports a run pi-web does not own, typically a terminal
+// pi on the same session file.
+func (s *Server) runsOutsidePiWeb(sessionID string) bool {
+	return s.computeRunningStatus(sessionID) && !s.piWebRunsSession(sessionID)
+}
+
+// queueBehindExternalRun parks a web message in the chat queue while another
+// process (a terminal pi) runs the session. Sending it now would have pi-web's
+// worker append under a leaf the terminal is about to move, so the drainer
+// sends it once that run ends, and the worker reloads the file first.
+func (s *Server) queueBehindExternalRun(w http.ResponseWriter, sessionID string, chatReq chat.Request) {
+	if len(chatReq.Images) > 0 {
+		// The queue stores text only; images cannot wait for the other run.
+		writeJSON(w, http.StatusConflict, map[string]any{
+			"error":    "this session is running in a terminal; send images once it finishes",
+			"external": true,
+		})
+		return
+	}
+	if s.chatQueue == nil {
+		writeJSONError(w, http.StatusServiceUnavailable, "chat queue unavailable")
+		return
+	}
+	if _, err := s.chatQueue.Add(sessionID, chatReq.Message, chatReq.Message); err != nil {
+		writeJSONError(w, http.StatusInternalServerError, "add queue item: "+err.Error())
+		return
+	}
+	s.notifyQueueChanged(sessionID)
+	writeJSON(w, http.StatusAccepted, map[string]any{"ok": true, "status": "queued", "external": true})
 }
 
 func (s *Server) piWebRunsSession(sessionID string) bool {
@@ -225,14 +260,13 @@ func (s *Server) hasRecentSessionActivity(sessionID string) bool {
 	if sessionID == "" {
 		return false
 	}
-	now := s.now()
 	s.fileModMu.RLock()
 	mod, ok := s.fileMod[sessionID]
 	s.fileModMu.RUnlock()
-	if !ok {
+	if !ok || mod.IsZero() {
 		return false
 	}
-	return !mod.IsZero() && now.Sub(mod) <= recentSessionActivityWindow
+	return s.now().Sub(mod) <= recentSessionActivityWindow
 }
 
 func (s *Server) handleSetModel(w http.ResponseWriter, r *http.Request) {

@@ -125,10 +125,11 @@ func (d *queueDrainer) drainSession(sessionID string) {
 	if paused {
 		return
 	}
-	// If a previous Send for this session is still streaming, skip — we'll
-	// come back on the next idle transition (or tick).
+	// If a previous Send for this session is still streaming, or another
+	// process (a terminal pi) is running it, skip — we'll come back on the
+	// next idle transition (or tick).
 	status := d.server.chatSender.Status(sessionID)
-	if status.State == workers.WorkerStateRunning {
+	if status.State == workers.WorkerStateRunning || d.server.runsOutsidePiWeb(sessionID) {
 		return
 	}
 	// Resolve the on-disk path so chatSender can spawn the worker if needed.

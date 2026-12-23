@@ -470,6 +470,19 @@ func (s *Server) BroadcastChatPreview(sessionID string, preview rpc.StreamPrevie
 	s.broadcast(sessionID, msg)
 }
 
+// BroadcastRunEvent tells per-session subscribers (a terminal pi with the
+// pi-web extension) that a pi-web run started, switched tool, or settled.
+func (s *Server) BroadcastRunEvent(sessionID string, event rpc.RunEvent) {
+	if sessionID == "" || sessionID == globalSessID {
+		return
+	}
+	msg, err := formatSSEJSONEvent("run", event)
+	if err != nil {
+		return
+	}
+	s.broadcast(sessionID, msg)
+}
+
 func (s *Server) broadcast(sessID, msg string) {
 	s.clientsMu.RLock()
 	defer s.clientsMu.RUnlock()
