@@ -14,7 +14,7 @@
 //
 // Needs: pi (>= 1.11) and tmux on PATH. Not part of make check.
 import { spawn, spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, openSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -116,7 +116,8 @@ delete env.PI_WEB_TERMINAL_LIVE;
 
 async function startServer() {
   const port = await freePort();
-  server = spawn(BINARY, ["-p", String(port), "-host", "127.0.0.1"], { env, cwd: root, stdio: "ignore" });
+  const log = openSync(join(root, "pi-web.log"), "w");
+  server = spawn(BINARY, ["-p", String(port), "-host", "127.0.0.1"], { env, cwd: root, stdio: ["ignore", log, log] });
   const base = `http://127.0.0.1:${port}`;
   await waitFor("pi-web", () => fetch(base).then(() => true, () => false));
   return base;
@@ -153,15 +154,24 @@ function entries(path) {
 const textOf = (e) => (e.message?.content?.[0]?.text ?? (typeof e.message?.content === "string" ? e.message.content : "")) || "";
 const userTexts = (path) => entries(path).filter((e) => e.message?.role === "user").map(textOf);
 
+// pi-web's session_info/label entries are dead-end siblings by design (the
+// terminal does not reload for them), so only conversation entries count.
 function branchPoints(path) {
   const children = new Map();
-  for (const e of entries(path)) children.set(e.parentId, (children.get(e.parentId) ?? 0) + 1);
+  for (const e of entries(path)) {
+    if (e.type === "session_info" || e.type === "label") continue;
+    children.set(e.parentId, (children.get(e.parentId) ?? 0) + 1);
+  }
   return [...children.values()].filter((n) => n > 1).length;
 }
+// The nearest conversation ancestor: a pi-web auto-title can sit between a
+// turn and the next prompt (a reloaded writer parents under the last line).
 const parentText = (path, text) => {
   const all = entries(path);
-  const entry = all.find((e) => textOf(e) === text);
-  return entry && textOf(all.find((e) => e.id === entry.parentId) ?? {});
+  let entry = all.find((e) => textOf(e) === text);
+  do entry = entry && all.find((e) => e.id === entry.parentId);
+  while (entry && (entry.type === "session_info" || entry.type === "label"));
+  return entry && textOf(entry);
 };
 
 async function main() {
@@ -187,8 +197,16 @@ async function main() {
   await waitFor("terminal answer", () => entries(file).some((e) => e.message?.role === "assistant"));
   await waitFor("terminal idle", async () => (await web.status(id)).state === "idle");
 
+  // 0. pi-web auto-titles each turn (session_info with an id after the
+  // terminal's turn). That alone must not reload the terminal.
+  await waitFor("pi-web auto-title", () => entries(file).some((e) => e.type === "session_info"), 15000).catch(() => {});
+  check("pi-web auto-titled the terminal's turn", entries(file).some((e) => e.type === "session_info"));
+  await sleep(1500);
+  check("an auto-title alone does not reload the terminal", !screen().includes("Resumed session"));
+
   // 1. A web run streams into the terminal's live panel, then lands in its transcript.
-  await web.chat(id, "web question one");
+  const first = await web.chat(id, "web question one");
+  check("first web message is sent, not queued", first.status === "queued" && !first.external, JSON.stringify(first));
   const panel = await waitFor("live panel", () => screen().includes("pi-web is answering this session") && screen(), 15000).catch(() => "");
   check("live panel shows while pi-web answers", Boolean(panel));
   check("panel streams the answer text", /Answer \d+: streaming/.test(panel));
@@ -256,6 +274,11 @@ try {
   console.log(`FAIL ${err.message}`);
   console.log(screen());
 } finally {
+  if (failures) {
+    try {
+      console.log("--- pi-web log\n" + readFileSync(join(root, "pi-web.log"), "utf8").slice(-3000));
+    } catch {}
+  }
   tmux("kill-session", "-t", TMUX);
   server?.kill("SIGTERM");
   await sleep(300);
