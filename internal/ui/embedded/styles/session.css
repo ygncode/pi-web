@@ -1895,6 +1895,38 @@
       color: var(--error);
     }
 
+    .sidebar-project-new-session {
+      display: flex;
+      margin-left: auto;
+      margin-right: auto;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      margin-top: 8px;
+      padding: 4px 9px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: transparent;
+      color: var(--accent);
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .sidebar-project-new-session:hover,
+    .sidebar-project-new-session:focus-visible {
+      border-color: var(--accent);
+    }
+
+    .sidebar-project-new-session:disabled {
+      opacity: 0.6;
+      cursor: progress;
+    }
+
+    .sidebar-project-new-session svg {
+      flex: none;
+    }
+
     .sidebar-session-list {
       min-height: 0;
       padding: 7px 10px 14px;
