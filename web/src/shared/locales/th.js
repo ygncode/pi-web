@@ -234,6 +234,26 @@ export default {
   'menu.cloneFailed': 'โคลนไม่สำเร็จ',
   'menu.notImplemented': 'ยังไม่ได้พัฒนา',
 
+  // ── Sidebar row actions + archive ──
+  'sidebar.archive': 'คลังเก็บ',
+  'sidebar.archiveAction': 'เก็บถาวร',
+  'sidebar.unarchive': 'นำออกจากคลังเก็บ',
+  'sidebar.rename': 'เปลี่ยนชื่อ',
+  'sidebar.delete': 'ลบ…',
+  'sidebar.moreActions': 'การดำเนินการเพิ่มเติม',
+  'sidebar.archived': 'เก็บถาวรแล้ว',
+  'sidebar.unarchived': 'กู้คืนจากคลังเก็บแล้ว',
+  'sidebar.deleted': 'ลบแล้ว',
+  'sidebar.actionFailed': 'การดำเนินการล้มเหลว',
+  'sidebar.confirmDeleteSession':
+    'ลบ "{name}" อย่างถาวรหรือไม่ การดำเนินการนี้ไม่สามารถย้อนกลับได้',
+  'sidebar.confirmDeleteProject':
+    'ลบทุกเซสชันใน "{name}" อย่างถาวรหรือไม่ การดำเนินการนี้ไม่สามารถย้อนกลับได้',
+  'sidebar.archiveLoading': 'กำลังโหลดคลังเก็บ…',
+  'sidebar.archiveLoadFailed': 'โหลดคลังเก็บไม่สำเร็จ',
+  'sidebar.archiveEmpty': 'ยังไม่มีรายการที่เก็บถาวร',
+  'sidebar.noProject': '(ไม่มีโปรเจกต์)',
+
   // ── Diff review modal ──
   'diff.title': 'Diff',
   'diff.loading': 'กำลังโหลด diff…',

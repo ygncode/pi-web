@@ -1,0 +1,225 @@
+package server
+
+import (
+	"errors"
+	"fmt"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strings"
+
+	"pi-web/internal/sessions"
+)
+
+// Archived sessions live in <agentDir>/archives/<project-dir>/<id>.jsonl,
+// mirroring the <agentDir>/sessions layout so unarchiving is a plain move
+// back. pi itself never reads the archives dir, so archived sessions vanish
+// from every pi and pi-web listing until they are restored.
+
+var errSessionRunning = errors.New("session is running; stop it first")
+
+type archivedProject struct {
+	Path         string                    `json:"path"`
+	SessionCount int                       `json:"sessionCount"`
+	Sessions     []sessions.SessionSummary `json:"sessions"`
+}
+
+func (s *Server) archivesDir() string {
+	return filepath.Join(s.agentDir, "archives")
+}
+
+func (s *Server) loadArchivedSummaries() ([]sessions.SessionSummary, error) {
+	if _, err := os.Stat(s.archivesDir()); errors.Is(err, os.ErrNotExist) {
+		return nil, nil
+	}
+	cache := s.archiveCache
+	if cache == nil {
+		cache = sessions.NewCache()
+	}
+	return cache.LoadAll(s.archivesDir())
+}
+
+func (s *Server) handleApiArchive(w http.ResponseWriter, r *http.Request) {
+	summaries, err := s.loadArchivedSummaries()
+	if err != nil {
+		writeJSONError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	// Summaries arrive sorted by activity, so first-seen project order is
+	// most-recently-active first.
+	byPath := make(map[string]*archivedProject)
+	projects := make([]*archivedProject, 0)
+	for _, sum := range summaries {
+		project := byPath[sum.Project]
+		if project == nil {
+			project = &archivedProject{Path: sum.Project, Sessions: []sessions.SessionSummary{}}
+			byPath[sum.Project] = project
+			projects = append(projects, project)
+		}
+		project.Sessions = append(project.Sessions, sum)
+		project.SessionCount++
+	}
+	writeJSON(w, 0, map[string]any{"projects": projects, "total": len(summaries)})
+}
+
+// handleUpdateArchive archives, unarchives, or permanently deletes one session
+// (id) or every session of one project (project). archived=true targets the
+// archive side for delete; archive always reads from sessions and unarchive
+// always reads from archives.
+func (s *Server) handleUpdateArchive(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		Action   string `json:"action"`
+		ID       string `json:"id"`
+		Project  string `json:"project"`
+		Archived bool   `json:"archived"`
+	}
+	if !decodeJSONBody(w, r, &body) {
+		return
+	}
+	if (body.ID == "") == (body.Project == "") {
+		writeJSONError(w, http.StatusBadRequest, "exactly one of id or project is required")
+		return
+	}
+
+	var fromDir, toDir string
+	switch body.Action {
+	case "archive":
+		fromDir, toDir = s.sessionsDir, s.archivesDir()
+	case "unarchive":
+		fromDir, toDir = s.archivesDir(), s.sessionsDir
+	case "delete":
+		fromDir = s.sessionsDir
+		if body.Archived {
+			fromDir = s.archivesDir()
+		}
+	default:
+		writeJSONError(w, http.StatusBadRequest, "unknown action")
+		return
+	}
+
+	paths, err := s.archiveTargetPaths(fromDir, body.ID, body.Project)
+	if resolveOrWriteError(w, err) {
+		return
+	}
+	if fromDir == s.sessionsDir {
+		for _, path := range paths {
+			if s.computeRunningStatus(filepath.Base(path)) {
+				writeJSONError(w, http.StatusConflict, errSessionRunning.Error())
+				return
+			}
+		}
+	}
+
+	moved := 0
+	for _, path := range paths {
+		id := filepath.Base(path)
+		s.closeSessionWorker(id)
+		if toDir == "" {
+			err = os.Remove(path)
+		} else {
+			err = moveSessionFile(path, filepath.Join(toDir, filepath.Base(filepath.Dir(path)), id))
+		}
+		if err != nil {
+			writeJSONError(w, http.StatusInternalServerError, fmt.Sprintf("%s %s: %v", body.Action, id, err))
+			return
+		}
+		// Drop the empty project dir so neither listing keeps a stale folder.
+		_ = os.Remove(filepath.Dir(path))
+		if s.cache != nil {
+			s.cache.Forget(id)
+		}
+		if s.archiveCache != nil {
+			s.archiveCache.Forget(id)
+		}
+		if body.Action == "delete" {
+			s.deleteBtwRow(id)
+		}
+		moved++
+	}
+
+	s.syncArchivedProjectPrefs(body.Action, body.Project, paths)
+	s.broadcast(globalSessID, "reload")
+	writeJSON(w, 0, map[string]any{"ok": true, "count": moved})
+}
+
+// archiveTargetPaths resolves the session file(s) an archive action touches
+// inside dir.
+func (s *Server) archiveTargetPaths(dir, id, project string) ([]string, error) {
+	if _, err := os.Stat(dir); errors.Is(err, os.ErrNotExist) {
+		return nil, sessions.ErrSessionNotFound
+	}
+	if id != "" {
+		resolved, err := sessions.ResolveByID(dir, id)
+		if err != nil {
+			return nil, err
+		}
+		return []string{resolved.Path}, nil
+	}
+	summaries, err := sessions.NewCache().LoadAll(dir)
+	if err != nil {
+		return nil, err
+	}
+	paths := make([]string, 0)
+	for _, sum := range summaries {
+		if sum.Project != project {
+			continue
+		}
+		resolved, err := sessions.ResolveByID(dir, sum.ID)
+		if err != nil {
+			return nil, err
+		}
+		paths = append(paths, resolved.Path)
+	}
+	if len(paths) == 0 {
+		return nil, sessions.ErrSessionNotFound
+	}
+	return paths, nil
+}
+
+// moveSessionFile renames src to dst without clobbering an existing file.
+func moveSessionFile(src, dst string) error {
+	if _, err := os.Stat(dst); err == nil {
+		return fmt.Errorf("%s already exists", dst)
+	}
+	if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
+		return err
+	}
+	return os.Rename(src, dst)
+}
+
+// closeSessionWorker stops an idle chat worker for a session whose file is
+// about to move, so it never appends to a path that no longer exists.
+func (s *Server) closeSessionWorker(id string) {
+	if closer, ok := s.chatSender.(interface{ CloseWorker(string) error }); ok {
+		_ = closer.CloseWorker(id)
+	}
+}
+
+// syncArchivedProjectPrefs keeps the project registry in step with whole-project
+// moves: an archived or deleted project leaves the sidebar, and a restored
+// project (or the project of a restored session) is shown even when the
+// project filter would otherwise hide a newly rediscovered path. An existing
+// pref row is left alone so a user's own hide/show choice survives.
+func (s *Server) syncArchivedProjectPrefs(action, project string, paths []string) {
+	if s.db == nil {
+		return
+	}
+	if project != "" && action != "unarchive" {
+		_, _ = s.db.Exec("DELETE FROM project_prefs WHERE project_path = ?", project)
+		return
+	}
+	if action != "unarchive" {
+		return
+	}
+	if project == "" && len(paths) == 1 {
+		if resolved, err := sessions.ResolveByID(s.sessionsDir, filepath.Base(paths[0])); err == nil {
+			project = resolved.Session.Project
+		}
+	}
+	if strings.TrimSpace(project) == "" {
+		return
+	}
+	_, _ = s.db.Exec(`INSERT INTO project_prefs (project_path, enabled, source, updated_at)
+		VALUES (?, 1, 'discovered', ?)
+		ON CONFLICT(project_path) DO NOTHING`, project, s.now())
+}

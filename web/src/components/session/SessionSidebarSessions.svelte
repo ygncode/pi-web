@@ -2,12 +2,15 @@
   import { onMount, tick, untrack } from 'svelte';
   import {
     icon,
+    Archive,
     Check,
     ChevronDown,
     ChevronLeft,
     ChevronRight,
     FolderGit2,
+    Pencil,
     Search,
+    Trash2,
   } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
   import { handleNavClick } from '../../shared/navigation.js';
@@ -24,6 +27,13 @@
   import { getSpinnerConfig } from '../../session/live/chat-preview.js';
   import { sessionRuntime } from '../../session/session-runtime.js';
   import { sessionTitle } from '../../session/session-title.svelte.js';
+  import {
+    renamedSessions,
+    renameSessionRow,
+    runArchiveAction,
+    sidebarActions,
+  } from '../../session/sidebar-actions.svelte.js';
+  import RowMenu from './RowMenu.svelte';
 
   let {
     cwd = '',
@@ -94,6 +104,60 @@
   function isRunning(sessionId) {
     return !!runningSessionIds?.has(sessionId);
   }
+
+  function sessionLabel(session) {
+    return (
+      (session.id === sessionTitle.id && sessionTitle.name) ||
+      renamedSessions.get(session.id) ||
+      session.name ||
+      session.id
+    );
+  }
+
+  function sessionItems(session) {
+    const action = (kind) =>
+      runArchiveAction(kind, {
+        id: session.id,
+        name: sessionLabel(session),
+        leavesCurrent: session.id === currentSessionId,
+      });
+    return [
+      {
+        key: 'rename',
+        label: t('sidebar.rename'),
+        icon: Pencil,
+        onSelect: () => renameSessionRow({ ...session, name: sessionLabel(session) }),
+      },
+      {
+        key: 'archive',
+        label: t('sidebar.archiveAction'),
+        icon: Archive,
+        divider: true,
+        onSelect: () => action('archive'),
+      },
+      {
+        key: 'delete',
+        label: t('sidebar.delete'),
+        icon: Trash2,
+        danger: true,
+        onSelect: () => action('delete'),
+      },
+    ];
+  }
+
+  // Refresh the current page quietly after any sidebar archive/delete/unarchive
+  // so counts and pagination stay correct.
+  let seenActionRevision = untrack(() => sidebarActions.revision);
+  $effect(() => {
+    const revision = sidebarActions.revision;
+    if (revision === seenActionRevision) return;
+    seenActionRevision = revision;
+    untrack(() => {
+      if (!selectedProject) return;
+      const pageIndex = sessions.length <= 1 && currentPage > 0 ? currentPage - 1 : currentPage;
+      loadProjectSessions(selectedProject, { pageIndex, quiet: true });
+    });
+  });
 
   async function loadProjectSessions(
     project,
@@ -382,62 +446,61 @@
         {#each group.sessions as session (session.id)}
           {@const href = `/session?id=${encodeURIComponent(session.id)}`}
           {@const activeSession = selectedProject === cwd && session.id === currentSessionId}
-          <a
-            class="sidebar-session-row"
-            class:sidebar-session-row--active={activeSession}
-            class:sidebar-session-row--running={isRunning(session.id)}
-            {href}
-            aria-current={activeSession ? 'page' : undefined}
-            onclick={(event) => onSessionClick(event, href)}
-            onpointerenter={() => startPrefetch(session.id)}
-            onmousedown={() => startPrefetch(session.id)}
-            ontouchstart={() => startPrefetch(session.id)}
-          >
-            <span class="sidebar-session-copy">
-              <span class="sidebar-session-heading">
-                <span class="sidebar-session-title"
-                  >{(session.id === sessionTitle.id && sessionTitle.name) ||
-                    session.name ||
-                    session.id}</span
-                >
-                {#if activeSession}
-                  <span
-                    class="sidebar-session-indicator"
-                    class:sidebar-session-indicator--running={isRunning(session.id)}
-                    aria-hidden={isRunning(session.id) ? undefined : 'true'}
-                    aria-label={isRunning(session.id) ? t('index.active') : undefined}
-                    style={activeSessionCatStyle}>{activeSessionCat.frames[0]}</span
+          <div class="sidebar-row-with-menu">
+            <a
+              class="sidebar-session-row"
+              class:sidebar-session-row--active={activeSession}
+              class:sidebar-session-row--running={isRunning(session.id)}
+              {href}
+              aria-current={activeSession ? 'page' : undefined}
+              onclick={(event) => onSessionClick(event, href)}
+              onpointerenter={() => startPrefetch(session.id)}
+              onmousedown={() => startPrefetch(session.id)}
+              ontouchstart={() => startPrefetch(session.id)}
+            >
+              <span class="sidebar-session-copy">
+                <span class="sidebar-session-heading">
+                  <span class="sidebar-session-title">{sessionLabel(session)}</span>
+                  {#if activeSession}
+                    <span
+                      class="sidebar-session-indicator"
+                      class:sidebar-session-indicator--running={isRunning(session.id)}
+                      aria-hidden={isRunning(session.id) ? undefined : 'true'}
+                      aria-label={isRunning(session.id) ? t('index.active') : undefined}
+                      style={activeSessionCatStyle}>{activeSessionCat.frames[0]}</span
+                    >
+                  {/if}
+                  {#if isRunning(session.id) && !activeSession}
+                    <span
+                      class="sidebar-running-spinner"
+                      data-running-spinner
+                      aria-label={t('index.active')}
+                      style={spinnerStyle}>{spinnerChar}</span
+                    >
+                  {:else if unseenDoneSessionIds?.has(session.id) && !activeSession}
+                    <span
+                      class="sidebar-session-indicator sidebar-session-indicator--done"
+                      data-done-indicator
+                      aria-label={t('session.runFinishedUnseen')}
+                      title={t('session.runFinishedUnseen')}
+                      style={activeSessionCatStyle}>{activeSessionCat.frames[0]}</span
+                    >
+                  {/if}
+                </span>
+                <span class="sidebar-session-meta">
+                  <span title={session.lastActivity}
+                    >{formatRelativeTime(session.lastActivity, now)}</span
                   >
-                {/if}
-                {#if isRunning(session.id) && !activeSession}
-                  <span
-                    class="sidebar-running-spinner"
-                    data-running-spinner
-                    aria-label={t('index.active')}
-                    style={spinnerStyle}>{spinnerChar}</span
-                  >
-                {:else if unseenDoneSessionIds?.has(session.id) && !activeSession}
-                  <span
-                    class="sidebar-session-indicator sidebar-session-indicator--done"
-                    data-done-indicator
-                    aria-label={t('session.runFinishedUnseen')}
-                    title={t('session.runFinishedUnseen')}
-                    style={activeSessionCatStyle}>{activeSessionCat.frames[0]}</span
-                  >
-                {/if}
+                  {#if sessionModelLabel(session)}
+                    <span class="sidebar-session-model" title={sessionModelLabel(session)}
+                      >{sessionModelLabel(session)}</span
+                    >
+                  {/if}
+                </span>
               </span>
-              <span class="sidebar-session-meta">
-                <span title={session.lastActivity}
-                  >{formatRelativeTime(session.lastActivity, now)}</span
-                >
-                {#if sessionModelLabel(session)}
-                  <span class="sidebar-session-model" title={sessionModelLabel(session)}
-                    >{sessionModelLabel(session)}</span
-                  >
-                {/if}
-              </span>
-            </span>
-          </a>
+            </a>
+            <RowMenu label={t('sidebar.moreActions')} items={sessionItems(session)} />
+          </div>
         {/each}
       </section>
     {/each}

@@ -76,6 +76,7 @@ type Server struct {
 	fileModMu             sync.RWMutex
 	chatSender            ChatSender
 	cache                 *sessions.Cache
+	archiveCache          *sessions.Cache
 	auth                  *auth.Middleware
 	shareRunner           shareCmdRunner
 	now                   func() time.Time
@@ -163,6 +164,7 @@ func New(deps Deps) (*Server, error) {
 		fileSize:              make(map[string]int64),
 		chatSender:            deps.ChatSender,
 		cache:                 deps.Cache,
+		archiveCache:          sessions.NewCache(),
 		auth:                  deps.Auth,
 		now:                   now,
 		renderExportSession:   deps.RenderExportSession,
@@ -358,6 +360,7 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("/api/rename-session", s.auth.Wrap(s.handleRenameSession))
 	mux.HandleFunc("/api/label-session", s.auth.Wrap(s.handleLabelSessionEntry))
 	mux.HandleFunc("/api/recent-locations", s.auth.Wrap(s.handleRecentLocations))
+	mux.HandleFunc("/api/archive", s.getPostHandler(s.handleApiArchive, s.handleUpdateArchive))
 	mux.HandleFunc("/api/projects", s.getPostHandler(s.handleApiProjects, s.handleUpdateProject))
 	mux.HandleFunc("/api/files", s.auth.Wrap(s.handleApiFiles))
 	mux.HandleFunc("/api/git/info", s.auth.Wrap(s.handleGitInfo))

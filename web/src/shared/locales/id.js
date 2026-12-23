@@ -235,6 +235,25 @@ export default {
   'menu.cloneFailed': 'Gagal mengkloning',
   'menu.notImplemented': 'Belum diimplementasikan',
 
+  // ── Sidebar row actions + archive ──
+  'sidebar.archive': 'Arsip',
+  'sidebar.archiveAction': 'Arsipkan',
+  'sidebar.unarchive': 'Batalkan arsip',
+  'sidebar.rename': 'Ganti nama',
+  'sidebar.delete': 'Hapus…',
+  'sidebar.moreActions': 'Tindakan lainnya',
+  'sidebar.archived': 'Diarsipkan',
+  'sidebar.unarchived': 'Dipulihkan dari arsip',
+  'sidebar.deleted': 'Dihapus',
+  'sidebar.actionFailed': 'Tindakan gagal',
+  'sidebar.confirmDeleteSession': 'Hapus permanen "{name}"? Tindakan ini tidak dapat dibatalkan.',
+  'sidebar.confirmDeleteProject':
+    'Hapus permanen semua sesi di "{name}"? Tindakan ini tidak dapat dibatalkan.',
+  'sidebar.archiveLoading': 'Memuat arsip…',
+  'sidebar.archiveLoadFailed': 'Gagal memuat arsip',
+  'sidebar.archiveEmpty': 'Belum ada yang diarsipkan.',
+  'sidebar.noProject': '(tanpa proyek)',
+
   // ── Diff review modal ──
   'diff.title': 'Diff',
   'diff.loading': 'Memuat diff…',

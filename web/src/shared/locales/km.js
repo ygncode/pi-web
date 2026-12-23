@@ -234,6 +234,25 @@ export default {
   'menu.cloneFailed': 'ការចម្លងបានបរាជ័យ',
   'menu.notImplemented': 'មិនទាន់បានអនុវត្ត',
 
+  // ── Sidebar row actions + archive ──
+  'sidebar.archive': 'បណ្ណសារ',
+  'sidebar.archiveAction': 'ទុកក្នុងបណ្ណសារ',
+  'sidebar.unarchive': 'ដកចេញពីបណ្ណសារ',
+  'sidebar.rename': 'ប្ដូរឈ្មោះ',
+  'sidebar.delete': 'លុប…',
+  'sidebar.moreActions': 'សកម្មភាពបន្ថែមទៀត',
+  'sidebar.archived': 'បានទុកក្នុងបណ្ណសារ',
+  'sidebar.unarchived': 'បានស្ដារពីបណ្ណសារ',
+  'sidebar.deleted': 'បានលុប',
+  'sidebar.actionFailed': 'សកម្មភាពបរាជ័យ',
+  'sidebar.confirmDeleteSession': 'លុប "{name}" ជាអចិន្ត្រៃយ៍? សកម្មភាពនេះមិនអាចត្រឡប់វិញបានទេ។',
+  'sidebar.confirmDeleteProject':
+    'លុបរាល់វគ្គទាំងអស់ក្នុង "{name}" ជាអចិន្ត្រៃយ៍? សកម្មភាពនេះមិនអាចត្រឡប់វិញបានទេ។',
+  'sidebar.archiveLoading': 'កំពុងផ្ទុកបណ្ណសារ…',
+  'sidebar.archiveLoadFailed': 'បរាជ័យក្នុងការផ្ទុកបណ្ណសារ',
+  'sidebar.archiveEmpty': 'មិនទាន់មានអ្វីត្រូវបានទុកក្នុងបណ្ណសារនៅឡើយទេ។',
+  'sidebar.noProject': '(គ្មានគម្រោង)',
+
   // ── Diff review modal ──
   'diff.title': 'Diff',
   'diff.loading': 'កំពុងផ្ទុក diff…',

@@ -233,6 +233,24 @@ export default {
   'menu.cloneFailed': 'Clone ລົ້ມເຫລວ',
   'menu.notImplemented': 'ຍັງບໍ່ໄດ້ຈັດຕັ້ງປະຕິບັດ',
 
+  // ── Sidebar row actions + archive ──
+  'sidebar.archive': 'ເກັບຖາວອນ',
+  'sidebar.archiveAction': 'ເກັບຖາວອນ',
+  'sidebar.unarchive': 'ກູ້ຄືນ',
+  'sidebar.rename': 'ປ່ຽນຊື່',
+  'sidebar.delete': 'ລຶບ…',
+  'sidebar.moreActions': 'ການກະທຳເພີ່ມເຕີມ',
+  'sidebar.archived': 'ເກັບຖາວອນແລ້ວ',
+  'sidebar.unarchived': 'ກູ້ຄືນຈາກບ່ອນເກັບຖາວອນແລ້ວ',
+  'sidebar.deleted': 'ລຶບແລ້ວ',
+  'sidebar.actionFailed': 'ການກະທຳລົ້ມເຫຼວ',
+  'sidebar.confirmDeleteSession': 'ລຶບ "{name}" ຖາວອນບໍ? ບໍ່ສາມາດຍົກເລີກໄດ້.',
+  'sidebar.confirmDeleteProject': 'ລຶບທຸກເຊດຊັນໃນ "{name}" ຖາວອນບໍ? ບໍ່ສາມາດຍົກເລີກໄດ້.',
+  'sidebar.archiveLoading': 'ກຳລັງໂຫຼດບ່ອນເກັບຖາວອນ…',
+  'sidebar.archiveLoadFailed': 'ໂຫຼດບ່ອນເກັບຖາວອນບໍ່ສຳເລັດ',
+  'sidebar.archiveEmpty': 'ຍັງບໍ່ມີຫຍັງຖືກເກັບຖາວອນ.',
+  'sidebar.noProject': '(ບໍ່ມີໂປຣເຈັກ)',
+
   // ── Diff review modal ──
   'diff.title': 'Diff',
   'diff.loading': 'ກຳລັງໂຫຼດ diff…',

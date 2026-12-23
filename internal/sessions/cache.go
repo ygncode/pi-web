@@ -254,3 +254,15 @@ func (c *Cache) Resolve(sessionsDir, id string) (ResolvedSession, error) {
 
 	return ResolvedSession{Session: sess, Path: path}, nil
 }
+
+// Forget drops every cached record for a session filename so a moved or
+// deleted file is never served from memory again.
+func (c *Cache) Forget(name string) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if path, ok := c.pathIndex[name]; ok {
+		delete(c.entries, path)
+		delete(c.sessionCache, path)
+	}
+	delete(c.pathIndex, name)
+}

@@ -314,6 +314,19 @@ func (m *Manager) EnsureWorker(ctx context.Context, sessionID, sessionPath strin
 	return err
 }
 
+// CloseWorker stops and forgets the worker for one session, if any. Used
+// before a session file is moved or deleted.
+func (m *Manager) CloseWorker(sessionID string) error {
+	m.mu.Lock()
+	worker := m.workers[sessionID]
+	delete(m.workers, sessionID)
+	m.mu.Unlock()
+	if worker == nil {
+		return nil
+	}
+	return worker.Close()
+}
+
 func (m *Manager) Close() error {
 	select {
 	case <-m.reaperStop:

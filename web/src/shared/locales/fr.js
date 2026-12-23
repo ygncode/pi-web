@@ -236,6 +236,26 @@ export default {
   'menu.cloneFailed': 'Échec du clonage',
   'menu.notImplemented': 'Pas encore implémenté',
 
+  // ── Sidebar row actions + archive ──
+  'sidebar.archive': 'Archiver',
+  'sidebar.archiveAction': 'Archiver',
+  'sidebar.unarchive': 'Désarchiver',
+  'sidebar.rename': 'Renommer',
+  'sidebar.delete': 'Supprimer…',
+  'sidebar.moreActions': "Plus d'actions",
+  'sidebar.archived': 'Archivé',
+  'sidebar.unarchived': "Restauré depuis l'archive",
+  'sidebar.deleted': 'Supprimé',
+  'sidebar.actionFailed': "Échec de l'action",
+  'sidebar.confirmDeleteSession':
+    'Supprimer définitivement « {name} » ? Cette action est irréversible.',
+  'sidebar.confirmDeleteProject':
+    'Supprimer définitivement toutes les sessions de « {name} » ? Cette action est irréversible.',
+  'sidebar.archiveLoading': "Chargement de l'archive…",
+  'sidebar.archiveLoadFailed': "Échec du chargement de l'archive",
+  'sidebar.archiveEmpty': "Rien n'est encore archivé.",
+  'sidebar.noProject': '(aucun projet)',
+
   // ── Diff review modal ──
   'diff.title': 'Diff',
   'diff.loading': 'Chargement du diff…',
