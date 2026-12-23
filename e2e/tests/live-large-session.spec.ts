@@ -46,6 +46,10 @@ function writeLargeSession(sessionsDir: string, name: string, cwd: string) {
 }
 
 test.describe("live updates on a large (tail-first) session", () => {
+  // pi-web registers a PWA service worker. In WebKit, requests from a page it
+  // controls skip page.route, so the race test below could never hold a reload.
+  test.use({ serviceWorkers: "block" });
+
   test("the working cat stays up between the steps of a run", async ({
     page,
     sessionsDir,

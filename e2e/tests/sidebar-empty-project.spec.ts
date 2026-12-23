@@ -9,6 +9,8 @@ test("starts a new session from an empty project in the sidebar", async ({
   page,
   sessionsDir,
 }, testInfo) => {
+  // In the full suite the projects list holds hundreds of test projects.
+  test.slow();
   const currentCwd = realWorkingDir();
   const { entries } = buildSession({ cwd: currentCwd });
   const currentId = writeSession(sessionsDir, uniqueSessionName(testInfo, "current"), entries);
@@ -37,8 +39,8 @@ test("starts a new session from an empty project in the sidebar", async ({
   // full parallel run the new project is usually past the first page.
   await expect(async () => {
     await list.evaluate((el) => (el.scrollTop = el.scrollHeight));
-    await expect(heading).toBeVisible({ timeout: 500 });
-  }).toPass({ timeout: 20_000 });
+    await expect(heading).toBeVisible({ timeout: 250 });
+  }).toPass({ timeout: 60_000, intervals: [100] });
   await heading.click();
   await expect(heading).toHaveAttribute("aria-expanded", "true");
 
