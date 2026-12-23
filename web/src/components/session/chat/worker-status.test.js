@@ -58,6 +58,28 @@ describe('setupWorkerStatusPolling', () => {
     expect(onWorkerModelUpdate).toHaveBeenCalledWith('openai', 'gpt-4o');
   });
 
+  it('forwards extension statuses and clears them when the worker has none', async () => {
+    const setExtensionStatuses = vi.fn();
+    const statuses = [{ key: 'bg-bash', text: 'bg 1 running', updatedAt: 1 }];
+    const getWorkerStatus = vi
+      .fn()
+      .mockResolvedValueOnce(response({ state: 'idle', extensionStatuses: statuses }))
+      .mockResolvedValueOnce(response({ state: 'idle' }));
+    const controller = setupWorkerStatusPolling({
+      windowImpl: new EventTarget(),
+      sessionId: 's',
+      chatApi: { getWorkerStatus },
+      setExtensionStatuses,
+      setIntervalImpl: () => {},
+      CustomEventImpl: Event,
+    });
+    await tick();
+    expect(setExtensionStatuses).toHaveBeenLastCalledWith(statuses);
+
+    await controller.refresh();
+    expect(setExtensionStatuses).toHaveBeenLastCalledWith([]);
+  });
+
   it('dispatches pi-worker-done on running to idle transition', async () => {
     const events = [];
     const windowImpl = new EventTarget();

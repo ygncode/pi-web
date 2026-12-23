@@ -315,3 +315,30 @@ the user removes them.
 ---
 
 **E2E coverage:** `e2e/tests/chat.spec.ts` drives this flow end-to-end with a stub `pi` worker (`e2e/lib/stub-pi/pi`); `e2e/tests/steer-queue.spec.ts` covers the steer/queue flow; `e2e/tests/queue-images.spec.ts` covers queued image messages across a reload. See [docs/dev/e2e-testing.md](../dev/e2e-testing.md).
+
+### 12. Extension Status Lines
+
+Extensions publish footer lines with `ctx.ui.setStatus(key, text)` (for
+example `bash_bg`'s `bg 1 running`). In RPC mode pi sends each one as a
+fire-and-forget `extension_ui_request` with `method: "setStatus"`.
+
+- `piRPCWorker.handleRPCLine` keeps the latest line per `statusKey`, with
+  terminal escapes (colors, OSC hyperlinks) stripped, plus the time of the
+  update. A missing or blank `statusText` removes the key, as in pi's footer.
+- `/api/worker-status` returns them as `extensionStatuses`, sorted by key, in
+  every state, including while the session runs. The composer's existing
+  1.5-second poll (`worker-status.js`) feeds `ExtensionStatusStore`.
+- `ExtensionStatusBar.svelte` docks a chip above the composer card
+  (`Status · <text>` for one line, `Status · <count>` for several). Clicking it
+  opens a popover listing each key, line and age.
+- **Clear** / **Clear all** call `POST /api/extension-status/dismiss`
+  (`{key}` or `{}`), which removes the line(s) in the worker, so every
+  browser on the session agrees. The worker remembers the cleared text per
+  key: extensions republish the same line often (`bash_bg` on every tool
+  call, timers every few seconds), so a cleared line stays hidden until the
+  extension sends different text, or clears the key itself first. Clearing
+  only hides the line: whatever the extension tracks keeps running. pi's CLI
+  has no clear at all (only the extension removes its line), and pi has no
+  generic RPC to ask an extension to stop work.
+- Lines live in the worker, so they disappear when the idle worker is reaped
+  and come back when the extension republishes them in a new worker.

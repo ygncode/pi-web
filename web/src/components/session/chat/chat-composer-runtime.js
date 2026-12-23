@@ -49,6 +49,7 @@ export function runChatComposer({
   clearIntervalImpl = clearInterval,
   toolbar = new ChatToolbarState(),
   queueStore = new QueueStore(),
+  extensionStatusStore = null,
   queueApi = null,
   getLiveEntries = null,
 } = {}) {
@@ -245,6 +246,7 @@ export function runChatComposer({
       getKnownThinkingLevel: toolbar.getKnownThinkingLevel,
       setKnownThinkingLevel: toolbar.setKnownThinkingLevel,
       setExternalRun: toolbar.setExternalRun,
+      setExtensionStatuses: extensionStatusStore?.replace,
       getWorkerModelUpdate: () => onWorkerModelUpdate,
       setIntervalImpl: setInterval,
       clearIntervalImpl,

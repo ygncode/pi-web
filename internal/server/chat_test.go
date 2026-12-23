@@ -49,6 +49,7 @@ type fakeSender struct {
 	setThinkingLevel        string
 	getCommandsCalls        int
 	abortCalls              int
+	dismissedStatusKeys     []string
 }
 
 func (f *fakeSender) Send(ctx context.Context, sessionID, sessionPath string, chat chat.Request) error {
@@ -114,9 +115,16 @@ func (f *fakeSender) GetCommands(ctx context.Context, sessionID string) ([]worke
 }
 
 func (f *fakeSender) Status(sessionID string) workers.WorkerStatus {
-	if f.status.State != "" || f.status.ThinkingLevel != "" || f.status.Model != "" || f.status.ModelProvider != "" {
+	if f.status.State != "" || f.status.ThinkingLevel != "" || f.status.Model != "" || f.status.ModelProvider != "" || len(f.status.ExtensionStatuses) > 0 {
 		return f.status
 	}
+	return workers.WorkerStatus{State: workers.WorkerStateIdle}
+}
+
+func (f *fakeSender) DismissExtensionStatus(sessionID, key string) workers.WorkerStatus {
+	f.mu.Lock()
+	f.dismissedStatusKeys = append(f.dismissedStatusKeys, key)
+	f.mu.Unlock()
 	return workers.WorkerStatus{State: workers.WorkerStateIdle}
 }
 
@@ -593,6 +601,67 @@ func TestHandleWorkerStatusReturnsModelAndThinkingLevel(t *testing.T) {
 	}
 	if got["thinkingLevel"] != "medium" {
 		t.Fatalf("thinkingLevel = %q, want medium", got["thinkingLevel"])
+	}
+}
+
+func TestHandleWorkerStatusIncludesExtensionStatuses(t *testing.T) {
+	statuses := []workers.ExtensionStatus{{Key: "bg-bash", Text: "bg 1 running", UpdatedAt: 1}}
+	for _, tc := range []struct {
+		name   string
+		status workers.WorkerStatus
+	}{
+		{name: "idle worker", status: workers.WorkerStatus{State: workers.WorkerStateIdle, ExtensionStatuses: statuses}},
+		{name: "running worker", status: workers.WorkerStatus{State: workers.WorkerStateRunning, ExtensionStatuses: statuses}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			root := t.TempDir()
+			writeSessionFile(t, root, "test-project", "session.jsonl")
+			s := &Server{sessionsDir: root, chatSender: &fakeSender{status: tc.status}, now: time.Now}
+			w := httptest.NewRecorder()
+			s.handleWorkerStatus(w, httptest.NewRequest(http.MethodGet, "/api/worker-status?id=session.jsonl", nil))
+
+			var got workerStatusResponse
+			if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil {
+				t.Fatal(err)
+			}
+			if len(got.ExtensionStatuses) != 1 || got.ExtensionStatuses[0] != statuses[0] {
+				t.Fatalf("extensionStatuses = %#v, want %#v", got.ExtensionStatuses, statuses)
+			}
+		})
+	}
+}
+
+func TestHandleDismissExtensionStatus(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		method   string
+		body     string
+		wantCode int
+		wantKeys []string
+	}{
+		{name: "one key", method: http.MethodPost, body: `{"key":"bg-bash"}`, wantCode: http.StatusOK, wantKeys: []string{"bg-bash"}},
+		{name: "all keys", method: http.MethodPost, body: `{}`, wantCode: http.StatusOK, wantKeys: []string{""}},
+		{name: "GET rejected", method: http.MethodGet, wantCode: http.StatusMethodNotAllowed},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			root := t.TempDir()
+			writeSessionFile(t, root, "test-project", "session.jsonl")
+			sender := &fakeSender{}
+			s := &Server{sessionsDir: root, chatSender: sender}
+			req := httptest.NewRequest(tc.method, "/api/extension-status/dismiss?id=session.jsonl", strings.NewReader(tc.body))
+			req.Header.Set("Content-Type", "application/json")
+			w := httptest.NewRecorder()
+			s.handleDismissExtensionStatus(w, req)
+
+			if w.Code != tc.wantCode {
+				t.Fatalf("status = %d body = %s", w.Code, w.Body.String())
+			}
+			sender.mu.Lock()
+			defer sender.mu.Unlock()
+			if strings.Join(sender.dismissedStatusKeys, ",") != strings.Join(tc.wantKeys, ",") || len(sender.dismissedStatusKeys) != len(tc.wantKeys) {
+				t.Fatalf("dismissed keys = %q, want %q", sender.dismissedStatusKeys, tc.wantKeys)
+			}
+		})
 	}
 }
 

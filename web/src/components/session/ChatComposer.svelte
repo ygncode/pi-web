@@ -17,10 +17,12 @@
   import ChatSelectorPopups from './chat/ChatSelectorPopups.svelte';
   import ChatToolbar from './chat/ChatToolbar.svelte';
   import ContextUsage from './chat/ContextUsage.svelte';
+  import ExtensionStatusBar from './chat/ExtensionStatusBar.svelte';
   import QueuePanel from './chat/QueuePanel.svelte';
   import TextAttachmentModal from './chat/TextAttachmentModal.svelte';
   import { ChatToolbarState } from './chat/chat-toolbar-state.svelte.js';
   import { QueueStore } from './chat/queue-store.svelte.js';
+  import { ExtensionStatusStore } from './chat/extension-status-store.svelte.js';
   import { createQueueApi } from './chat/queue-api.js';
 
   let {
@@ -48,6 +50,7 @@
       : null,
   );
   const queueStore = new QueueStore({ api: queueApi });
+  const extensionStatusStore = new ExtensionStatusStore({ sessionId: untrack(() => sessionId) });
 
   // The composer runtime lives in <script module> (runChatComposer). It reads the
   // shared model + navigateTo (owned by SessionPage runtime context) at mount —
@@ -80,6 +83,7 @@
       clearIntervalImpl: target.clearInterval.bind(target),
       toolbar,
       queueStore,
+      extensionStatusStore,
       queueApi,
     });
 
@@ -114,6 +118,7 @@
     disabled={!chatAvailable}
   />
   <QueuePanel store={queueStore} />
+  <ExtensionStatusBar store={extensionStatusStore} />
   <div class="pi-chat-shell">
     <ChatExpandButton {chatAvailable} />
     {#if cwd}<div class="pi-chat-toolbar pi-chat-cwd-bar">
