@@ -90,6 +90,24 @@ describe('live events', () => {
     expect(scrollAfterLayout).toHaveBeenCalledWith(true);
   });
 
+  it.each([
+    ['a new assistant entry', [{ id: 'a' }, { id: 'n', message: { role: 'assistant' } }], true],
+    ['only a new user entry', [{ id: 'a' }, { id: 'n', message: { role: 'user' } }], false],
+    ['a new toolResult only', [{ id: 'a' }, { id: 'n', message: { role: 'toolResult' } }], false],
+    ['nothing new', [{ id: 'a' }], false],
+    ['an already-seen assistant entry', [{ id: 'a', message: { role: 'assistant' } }], false],
+  ])('tells the preview settle whether %s landed', async (_n, entries, landed) => {
+    const fetchImpl = vi.fn(async () => new Response(JSON.stringify({ entries }), { status: 200 }));
+    const clearChatPreview = vi.fn();
+    await handleSessionReload({
+      sessionId: 's',
+      fetchImpl,
+      entryState: { seen: new Set(['a']), liveRendered: new Set() },
+      clearChatPreview,
+    });
+    expect(clearChatPreview).toHaveBeenCalledWith({ assistantLanded: landed });
+  });
+
   it('scrolls instead of showing the button when at the bottom but follow flag is stale', async () => {
     // Regression: agent finishes while the viewport is pinned to the bottom, but
     // `following` was knocked false by a relayout clamp. The reload must use the

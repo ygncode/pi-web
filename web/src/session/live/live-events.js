@@ -172,8 +172,12 @@ export async function handleSessionReload({
   // Clear optimistic pending user/assistant preview only after canonical
   // entries have been appended/upserted (imperative) or merged into the model
   // (reactive). Clearing earlier creates a visible blank/flicker when a cold
-  // worker finally writes the real message.
-  clearChatPreview();
+  // worker finally writes the real message. `assistantLanded` tells it whether
+  // a finished preview's text is now on the page as a real entry.
+  const assistantLanded = reactive
+    ? newIds.some((id) => entries.some((e) => e.id === id && e.message?.role === 'assistant'))
+    : newCount > 0;
+  clearChatPreview({ assistantLanded });
 
   if (newCount > 0) {
     updateStats(entries);

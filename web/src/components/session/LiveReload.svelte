@@ -122,10 +122,11 @@
     // ── Streaming chat preview ─────────────────────────────────────────────────
     const CHAT_PREVIEW_STATE = { chatPreviewEl: null, pendingUserEl: null };
 
-    function clearChatPreview() {
+    function clearChatPreview({ assistantLanded = true } = {}) {
       const statusEl = documentImpl.getElementById('pi-chat-status');
       settleChatPreviewState(CHAT_PREVIEW_STATE, {
         running: !!statusEl?.classList.contains('running'),
+        assistantLanded,
         documentImpl,
         windowImpl,
         shouldFollow,

@@ -267,12 +267,24 @@ export function renderWorkingChatState(
 // while the run is still going keep a live preview or fall back to the working
 // cat (a finished text block is now a real entry, but tools are still running).
 // Once the run is over, remove the preview entirely.
-export function settleChatPreviewState(state, { running = false, ...renderOptions } = {}) {
+//
+// A finished preview only gives way once its entry is on the page
+// (`assistantLanded`: the reload brought a new assistant entry). pi reports a
+// text block done at text_end but writes the message at message_end, after any
+// tool calls in it have streamed, so the reload a `done` triggers often finds
+// nothing new; dropping the text then made the answer vanish until the write.
+export function settleChatPreviewState(
+  state,
+  { running = false, assistantLanded = true, ...renderOptions } = {},
+) {
+  const finishedAwaitingEntry =
+    running && !assistantLanded && state.chatPreviewEl?.classList.contains('done');
   if (!running) {
     clearChatPreviewState(state);
     return;
   }
   clearChatPreviewState(state, { keepAssistant: true });
+  if (finishedAwaitingEntry) return;
   renderWorkingChatState(state, renderOptions);
 }
 
