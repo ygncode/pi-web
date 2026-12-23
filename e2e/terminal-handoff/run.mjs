@@ -31,6 +31,7 @@ const agentDir = join(root, "agent");
 const projectDir = join(root, "project");
 let server;
 let failures = 0;
+const timeline = [];
 
 function check(name, ok, detail = "") {
   console.log(`${ok ? "ok  " : "FAIL"} ${name}${detail ? ` — ${detail}` : ""}`);
@@ -63,7 +64,8 @@ function freePort() {
 function tmux(...args) {
   return spawnSync("tmux", args, { encoding: "utf8" });
 }
-const screen = () => tmux("capture-pane", "-p", "-t", TMUX).stdout ?? "";
+// Includes scrollback, so warnings that scrolled off are still seen.
+const screen = () => tmux("capture-pane", "-p", "-S", "-200", "-t", TMUX).stdout ?? "";
 const type = (text) => tmux("send-keys", "-t", TMUX, "-l", text);
 const enter = () => tmux("send-keys", "-t", TMUX, "Enter");
 
@@ -164,13 +166,14 @@ function branchPoints(path) {
   }
   return [...children.values()].filter((n) => n > 1).length;
 }
-// The nearest conversation ancestor: a pi-web auto-title can sit between a
-// turn and the next prompt (a reloaded writer parents under the last line).
+// The nearest message ancestor. Non-message entries can sit between a turn
+// and the next prompt: a pi-web auto-title (a reloaded writer parents under
+// the last line) or a model_change from restoring the model after a reload.
 const parentText = (path, text) => {
   const all = entries(path);
   let entry = all.find((e) => textOf(e) === text);
   do entry = entry && all.find((e) => e.id === entry.parentId);
-  while (entry && (entry.type === "session_info" || entry.type === "label"));
+  while (entry && entry.type !== "message");
   return entry && textOf(entry);
 };
 
@@ -238,6 +241,19 @@ async function main() {
   await waitFor("terminal run settles", async () => (await web.status(id)).state === "idle", 60000);
 
   // 4. A web message during a terminal run waits in the queue, then follows it.
+  const statusFile = join(agentDir, "session-status", id);
+  let lastSeen = "";
+  const monitor = setInterval(async () => {
+    let fileState = "-";
+    try {
+      fileState = JSON.parse(readFileSync(statusFile, "utf8")).state;
+    } catch {}
+    const s = await web.status(id).catch(() => ({}));
+    const q = await web.queue(id).catch(() => ({}));
+    const now = `status=${s.state}${s.external ? "/external" : ""} file=${fileState} queued=${q.items?.length ?? "?"} users=${userTexts(file).length}`;
+    if (now !== lastSeen) timeline.push(`${new Date().toISOString().slice(17, 23)} ${now}`);
+    lastSeen = now;
+  }, 100);
   type("terminal run while web sends");
   enter();
   await waitFor("terminal run", async () => (await web.status(id)).external === true, 15000);
@@ -250,6 +266,7 @@ async function main() {
   check("queued message follows the terminal answer", /^Answer \d+/.test(parentText(file, "web while terminal runs") ?? ""),
     `parent: ${parentText(file, "web while terminal runs")}`);
   await waitFor("queued web run settles", async () => (await web.status(id)).state === "idle", 60000);
+  clearInterval(monitor);
 
   // 5. An editor draft survives the automatic sync after a web run.
   await web.chat(id, "web question during draft");
@@ -263,6 +280,10 @@ async function main() {
 
   check("each prompt was written once", new Set(userTexts(file)).size === userTexts(file).length,
     JSON.stringify(userTexts(file)));
+  const finalScreen = screen();
+  check("the terminal never lost its model after a sync", !/No API key found|Could not restore model/.test(finalScreen),
+    finalScreen.split("\n").filter((l) => /API key|restore model|Resumed|back in the editor/.test(l)).join(" | "));
+  check("the terminal pi is still running", finalScreen.includes("faux-1"));
   check("the sync command never shows up as a user message", !userTexts(file).some((t) => t.includes("pi-web-sync")));
   check("no branches in the session file", branchPoints(file) === 0, `branch points: ${branchPoints(file)}`);
 }
@@ -273,8 +294,24 @@ try {
   failures += 1;
   console.log(`FAIL ${err.message}`);
   console.log(screen());
+  try {
+    const f = sessionFile();
+    if (f) console.log("--- user prompts\n" + JSON.stringify(userTexts(f)));
+  } catch {}
 } finally {
   if (failures) {
+    if (timeline.length) console.log("--- step 4 timeline\n  " + timeline.join("\n  "));
+    try {
+      const f = sessionFile();
+      if (f) {
+        console.log("--- entries (type role text <- parent)");
+        const all = entries(f);
+        for (const e of all) {
+          const parent = all.find((x) => x.id === e.parentId);
+          console.log(`  ${e.timestamp?.slice(17, 23)} ${e.id.slice(0, 8)} ${e.type} ${e.message?.role ?? ""} ${e.provider ?? ""} ${JSON.stringify(textOf(e).slice(0, 30))} <- ${parent ? parent.id.slice(0, 8) + " " + parent.type : e.parentId}`);
+        }
+      }
+    } catch {}
     try {
       console.log("--- pi-web log\n" + readFileSync(join(root, "pi-web.log"), "utf8").slice(-3000));
     } catch {}
