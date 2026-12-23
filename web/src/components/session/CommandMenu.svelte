@@ -178,7 +178,7 @@
           if (!trimmed || trimmed === current) break;
           renameSession(sessionId, trimmed)
             .then((data) => {
-              setSessionTitle((data && data.name) || trimmed);
+              setSessionTitle((data && data.name) || trimmed, sessionId);
               toast(t('menu.renamed'));
             })
             .catch(() => toast(t('git.renameFailed')));

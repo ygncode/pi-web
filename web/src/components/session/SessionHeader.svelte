@@ -24,7 +24,7 @@
   // The title prop seeds the shared store (and re-seeds it on session switch);
   // renames/auto-titling update the store, which this component renders and
   // mirrors into document.title.
-  $effect(() => setSessionTitle(title));
+  $effect(() => setSessionTitle(title, sessionId));
   $effect(() => {
     if (sessionTitle.name) document.title = sessionTitle.name;
   });

@@ -1,11 +1,13 @@
-// Shared reactive session title. SessionHeader renders it and owns the
-// document.title sync; CommandMenu (manual rename) and LiveReload (auto-title
-// SSE) update it through setSessionTitle instead of poking the
-// #session-header-title element in the DOM directly.
-export const sessionTitle = $state({ name: '' });
+// Shared reactive title of the open session. SessionHeader renders it and owns
+// the document.title sync; the sidebar rows show it for the open session;
+// CommandMenu (manual rename) and LiveReload (auto-title SSE) update it through
+// setSessionTitle instead of poking the DOM. `id` says which session the name
+// belongs to, so a row never shows the previous session's name mid-switch.
+export const sessionTitle = $state({ id: '', name: '' });
 
-export function setSessionTitle(name) {
+export function setSessionTitle(name, id) {
   const trimmed = String(name ?? '').trim();
   if (!trimmed) return;
   sessionTitle.name = trimmed;
+  if (id) sessionTitle.id = id;
 }

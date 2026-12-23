@@ -14,6 +14,7 @@
   import { prefetchSession } from '../../routes/session-prefetch.js';
   import { getSpinnerConfig } from '../../session/live/chat-preview.js';
   import { sessionRuntime } from '../../session/session-runtime.js';
+  import { sessionTitle } from '../../session/session-title.svelte.js';
 
   let {
     cwd = '',
@@ -409,7 +410,9 @@
                 ontouchstart={() => startPrefetch(session.id)}
               >
                 <span class="sidebar-project-session-title">
-                  {session.name || session.id}
+                  {(session.id === sessionTitle.id && sessionTitle.name) ||
+                    session.name ||
+                    session.id}
                 </span>
                 {#if activeSession}
                   <span
