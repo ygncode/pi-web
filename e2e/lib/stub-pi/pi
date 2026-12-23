@@ -82,6 +82,49 @@ function parseDelay(raw) {
   return { text: (raw.slice(0, m.index) + raw.slice(m.index + m[0].length)).trim(), delay: Number(m[1]) };
 }
 
+// A "[[steps:N:MS]]" marker runs the prompt like a real agent loop: N steps,
+// MS ms apart, each streaming a text block that completes (a `done` preview)
+// and writing an assistant entry + its tool result, then the final reply.
+function parseSteps(raw) {
+  const m = /\s*\[\[steps:(\d+):(\d+)\]\]\s*/.exec(raw);
+  if (!m) return { text: raw, steps: 0, stepMs: 0 };
+  return {
+    text: (raw.slice(0, m.index) + raw.slice(m.index + m[0].length)).trim(),
+    steps: Number(m[1]),
+    stepMs: Number(m[2]),
+  };
+}
+
+function runSteps(userText, reply, steps, stepMs) {
+  const user = messageEntry("user", userText, lastEntryId());
+  appendEntry(user.entry);
+  let parentId = user.id;
+  let step = 0;
+  const next = () => {
+    if (step < steps) {
+      const text = `Step ${step + 1}: ${userText}`;
+      send({ type: "message_update", assistantMessageEvent: { type: "text_delta", delta: text } });
+      send({ type: "message_update", assistantMessageEvent: { type: "text_end", content: text } });
+      send({ type: "message_end" });
+      const assistant = messageEntry("assistant", text, parentId);
+      appendEntry(assistant.entry);
+      const result = messageEntry("toolResult", `Tool output ${step + 1}`, assistant.id);
+      appendEntry(result.entry);
+      parentId = result.id;
+      step += 1;
+      activeRunTimer = setTimeout(next, stepMs);
+      return;
+    }
+    appendEntry(messageEntry("assistant", reply, parentId).entry);
+    send({ type: "message_end" });
+    send({ type: "turn_end" });
+    send({ type: "agent_end" });
+    activeRunTimer = null;
+    send({ type: "agent_settled" });
+  };
+  activeRunTimer = setTimeout(next, 30);
+}
+
 function writeTurn(userText, reply) {
   if (!sessionPath) return;
   const user = messageEntry("user", userText, lastEntryId());
@@ -94,7 +137,8 @@ function handlePrompt(cmd) {
   respond(cmd.id, "prompt", { disposition: activeRunTimer === null ? "started" : "queued" });
 
   const raw = typeof cmd.message === "string" ? cmd.message : JSON.stringify(cmd.message ?? "");
-  const { text: userText, delay } = parseDelay(raw);
+  const { text: stepText, steps, stepMs } = parseSteps(raw);
+  const { text: userText, delay } = parseDelay(stepText);
   const reply = `Stub reply: ${userText}`;
 
   // A prompt that lands while a run is in flight is a steer: real pi folds
@@ -107,6 +151,11 @@ function handlePrompt(cmd) {
   }
 
   send({ type: "agent_start" });
+
+  if (steps > 0) {
+    runSteps(userText, reply, steps, stepMs);
+    return;
+  }
 
   if (delay > 0) {
     send({ type: "message_update", assistantMessageEvent: { type: "text_delta", text: "working…" } });

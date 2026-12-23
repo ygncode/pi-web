@@ -189,8 +189,8 @@ es.onmessage = (e) => {
     .then((r) => r.json())
     .then((data) => {
       if (data.name) updateTitle(data.name)
+      // reconcile canonical entries into the model, then settle the preview
       clearChatPreview()
-      // append/upsert canonical entries
     })
 }
 es.addEventListener('chat-preview', (e) => renderChatPreview(JSON.parse(e.data)))
@@ -198,6 +198,10 @@ es.addEventListener('chat-preview', (e) => renderChatPreview(JSON.parse(e.data))
 
 **Working preview for runs this page did not start.** `chat-preview` events only exist for runs driven by a pi-web-owned worker, and the optimistic pending preview only exists for a message sent from this tab. A run driven by a terminal `pi` (reported through `session-status/`), or one already in progress when the page loads or reloads, would otherwise show `running` in the composer with no preview. `setupWorkerStatusPolling` (`web/src/components/session/chat/worker-status.js`) dispatches `pi-worker-running` whenever the polled state becomes `running`, including the first poll after load. `LiveReload` answers with `renderWorkingChatState`, which shows the working cat (no pending user message) unless a preview for the current run is already on screen. The usual `pi-worker-done` → finish → reload path clears it.
 
+**Settling the preview after a reload.** Once canonical entries land, `clearChatPreview` calls `settleChatPreviewState` (`web/src/session/live/chat-preview.js`). It always drops the optimistic pending user message. While the composer still says `running`, it keeps a preview that is still streaming, and it swaps a finished one (`done`: that text block is now a real entry) for the working cat, because a run keeps going after a text block finishes (tool calls, more turns). Once the run is over, it removes the preview.
+
+**One reload at a time.** Reload triggers (the SSE `reload` event, a `chat-preview` with `done`, `pi-worker-done`, reconnect/visibility) go through `serializeReloads` (`web/src/session/live/live-events.js`). It runs at most one `/api/session` fetch at a time and queues one follow-up for every trigger that lands while that fetch is in flight. Concurrent fetches can resolve out of order. A long session's full reload is several megabytes (tool-result images), so an older response could land after a newer one and roll the model back, and the run's last entries would stay hidden until a page refresh. Serialising the fetches means the last response applied was always fetched after the last trigger.
+
 ---
 
-**E2E coverage:** `e2e/tests/live-reload.spec.ts` appends to a session file on disk and asserts the change surfaces in the browser via SSE. See [docs/dev/e2e-testing.md](../dev/e2e-testing.md).
+**E2E coverage:** `e2e/tests/live-reload.spec.ts` appends to a session file on disk and asserts the change surfaces in the browser via SSE. `e2e/tests/live-large-session.spec.ts` covers a session over the large-session threshold: the working cat staying up between the steps of a run (driven by the stub's `[[steps:N:MS]]` marker), and a held, older reload response that must not hide entries which arrived after it. See [docs/dev/e2e-testing.md](../dev/e2e-testing.md).

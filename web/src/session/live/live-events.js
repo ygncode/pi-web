@@ -6,6 +6,36 @@ export function createSessionEventSource(sessionId, { EventSourceImpl = EventSou
   return new EventSourceImpl('/events?id=' + encodeURIComponent(sessionId));
 }
 
+// Runs at most one reload at a time, plus one queued follow-up for every trigger
+// that lands while it is in flight. Concurrent fetches can resolve out of order,
+// so a stale response landing last would roll the model back to older entries
+// (most likely on large sessions, whose full reload is slow); serialising them
+// means the last applied response was always fetched after the last trigger.
+// The returned promise settles once the reload covering that trigger is done.
+export function serializeReloads(reload) {
+  let inflight = null;
+  let queued = null;
+  return function run() {
+    if (!inflight) {
+      inflight = Promise.resolve()
+        .then(reload)
+        .finally(() => {
+          inflight = null;
+        });
+      return inflight;
+    }
+    if (!queued) {
+      queued = inflight
+        .catch(() => {})
+        .then(() => {
+          queued = null;
+          return run();
+        });
+    }
+    return queued;
+  };
+}
+
 export async function handleSessionReload({
   sessionId,
   fetchImpl = fetch,

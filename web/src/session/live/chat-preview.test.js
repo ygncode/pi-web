@@ -6,6 +6,7 @@ import {
   renderChatPreviewState as renderChatPreview,
   renderPendingChatState as renderPendingChat,
   renderWorkingChatState as renderWorkingChat,
+  settleChatPreviewState as settleChatPreview,
 } from './chat-preview.js';
 
 describe('chat preview', () => {
@@ -181,6 +182,55 @@ describe('chat preview', () => {
       expect(document.querySelectorAll('#chat-preview-stream')).toHaveLength(1);
       expect(working.textContent).toContain('streamed');
       expect(working.classList.contains('chat-preview-waiting')).toBe(false);
+    });
+  });
+
+  describe('settling the preview once canonical entries land', () => {
+    const setup = () => {
+      const dom = new JSDOM('<body><div id="messages"></div></body>');
+      const state = { chatPreviewEl: null, pendingUserEl: null };
+      const opts = {
+        documentImpl: dom.window.document,
+        setIntervalImpl: () => 1,
+        renderMarkdown: (text) => text,
+      };
+      return { document: dom.window.document, state, opts };
+    };
+
+    it('brings the working cat back after a finished text block while the run continues', () => {
+      const { document, state, opts } = setup();
+      renderPendingChat('hello pi', state, opts);
+      renderChatPreview({ content: 'first block', done: true }, state, opts);
+
+      settleChatPreview(state, { ...opts, running: true });
+
+      const previews = document.querySelectorAll('#chat-preview-stream');
+      expect(previews).toHaveLength(1);
+      expect(previews[0].classList.contains('chat-preview-waiting')).toBe(true);
+      expect(previews[0].textContent).not.toContain('first block');
+      expect(document.getElementById('chat-pending-user')).toBeNull();
+    });
+
+    it('keeps a still-streaming preview while running', () => {
+      const { document, state, opts } = setup();
+      renderChatPreview({ content: 'streaming', done: false }, state, opts);
+      const streaming = state.chatPreviewEl;
+
+      settleChatPreview(state, { ...opts, running: true });
+
+      expect(state.chatPreviewEl).toBe(streaming);
+      expect(document.querySelectorAll('#chat-preview-stream')).toHaveLength(1);
+    });
+
+    it('removes the preview once the run is over', () => {
+      const { document, state, opts } = setup();
+      renderPendingChat('hello pi', state, opts);
+
+      settleChatPreview(state, { ...opts, running: false });
+
+      expect(document.getElementById('chat-preview-stream')).toBeNull();
+      expect(document.getElementById('chat-pending-user')).toBeNull();
+      expect(state.chatPreviewEl).toBeNull();
     });
   });
 });

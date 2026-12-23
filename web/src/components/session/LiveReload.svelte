@@ -15,13 +15,17 @@
   import { escapeHtml } from '../../session/render/session-format.js';
   import { safeMarkedParse } from '../../session/render/markdown.js';
   import {
-    clearChatPreviewState,
     finishChatPreviewState,
     renderChatPreviewState,
     renderPendingChatState,
     renderWorkingChatState,
+    settleChatPreviewState,
   } from '../../session/live/chat-preview.js';
-  import { getSessionIdFromLocation, handleSessionReload } from '../../session/live/live-events.js';
+  import {
+    getSessionIdFromLocation,
+    handleSessionReload,
+    serializeReloads,
+  } from '../../session/live/live-events.js';
   import { setupSessionLiveConnection } from '../../session/live/live-connection.js';
   import { createFollowScrollController } from '../../session/live/live-follow.js';
   import { updateStatsDom } from '../../session/live/live-stats.js';
@@ -122,12 +126,14 @@
 
     function clearChatPreview() {
       const statusEl = documentImpl.getElementById('pi-chat-status');
-      const isChatRunning = statusEl && statusEl.classList.contains('running');
-      const hasDoneClass =
-        CHAT_PREVIEW_STATE.chatPreviewEl &&
-        CHAT_PREVIEW_STATE.chatPreviewEl.classList.contains('done');
-      const keepAssistant = !!(isChatRunning && !hasDoneClass);
-      return clearChatPreviewState(CHAT_PREVIEW_STATE, { keepAssistant });
+      settleChatPreviewState(CHAT_PREVIEW_STATE, {
+        running: !!statusEl?.classList.contains('running'),
+        documentImpl,
+        windowImpl,
+        shouldFollow,
+        forceFollowToBottom,
+        scrollAfterLayout,
+      });
     }
     function finishChatPreview() {
       finishChatPreviewState(CHAT_PREVIEW_STATE);
@@ -154,8 +160,8 @@
     }
 
     // ── Reload (fetch /api/session → reconcile the model) ──────────────────────
-    function triggerReload() {
-      return handleSessionReload({
+    const triggerReload = serializeReloads(() =>
+      handleSessionReload({
         sessionId: sessId,
         fetchImpl,
         entryState: LIVE_ENTRY_STATE,
@@ -179,8 +185,8 @@
         onNewEntries: highlightNewEntries,
       }).catch((err) => {
         console.error('Live update failed:', err);
-      });
-    }
+      }),
+    );
 
     on(windowImpl, 'pi-worker-running', () => {
       renderWorkingChatState(CHAT_PREVIEW_STATE, {
