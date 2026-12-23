@@ -463,10 +463,20 @@ func TestRenameSessionAppendsSessionInfo(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	got := string(data)
-	wantLine := `{"type":"session_info","timestamp":"2026-05-08T10:01:02Z","name":"New Name"}`
-	if !strings.Contains(got, wantLine+"\n") {
-		t.Fatalf("appended content = %q, want line %q", got, wantLine)
+	lines := strings.Split(strings.TrimSpace(string(data)), "\n")
+	var appended map[string]any
+	if err := json.Unmarshal([]byte(lines[len(lines)-1]), &appended); err != nil {
+		t.Fatal(err)
+	}
+	if appended["type"] != "session_info" || appended["name"] != "New Name" ||
+		appended["timestamp"] != "2026-05-08T10:01:02Z" {
+		t.Fatalf("appended = %v", appended)
+	}
+	if id, _ := appended["id"].(string); id == "" {
+		t.Fatalf("appended session_info has no id: %v", appended)
+	}
+	if parent, present := appended["parentId"]; !present || parent != nil {
+		t.Fatalf("parentId = %v (present %v), want null with no earlier entries", parent, present)
 	}
 	s, err := ParseSummary(path, "--proj--", "s.jsonl")
 	if err != nil {
@@ -474,6 +484,90 @@ func TestRenameSessionAppendsSessionInfo(t *testing.T) {
 	}
 	if s.Name != "New Name" {
 		t.Fatalf("Name = %q, want New Name", s.Name)
+	}
+}
+
+// pi loads a session's conversation from its last line with an id, following
+// parentId links; an id-less session_info written last used to make pi load the
+// session with no messages. Renames must link to the current last entry.
+func TestRenameAndAutoTitleLinkToTheLastEntry(t *testing.T) {
+	header := `{"type":"session","version":3,"id":"hdr","timestamp":"2026-05-08T10:00:00Z","cwd":"/tmp"}`
+	user := `{"type":"message","id":"u1","parentId":null,"timestamp":"2026-05-08T10:00:01Z","message":{"role":"user","content":[{"type":"text","text":"hi"}]}}`
+	reply := `{"type":"message","id":"a1","parentId":"u1","timestamp":"2026-05-08T10:00:02Z","message":{"role":"assistant","content":[{"type":"text","text":"yo"}]}}`
+	legacyInfo := `{"type":"session_info","timestamp":"2026-05-08T10:00:03Z","name":"Legacy"}`
+
+	tests := []struct {
+		name       string
+		lines      []string
+		write      func(path string) error
+		wantParent any
+		wantAuto   bool
+	}{
+		{"rename after messages", []string{header, user, reply}, func(p string) error { return RenameSession(p, "Renamed", nil) }, "a1", false},
+		{"auto-title after messages", []string{header, user, reply}, func(p string) error { return AutoTitleSession(p, "Titled", nil) }, "a1", true},
+		{"skips a legacy id-less session_info", []string{header, user, reply, legacyInfo}, func(p string) error { return RenameSession(p, "Renamed", nil) }, "a1", false},
+		{"header only", []string{header}, func(p string) error { return RenameSession(p, "Renamed", nil) }, nil, false},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "s.jsonl")
+			if err := os.WriteFile(path, []byte(strings.Join(tc.lines, "\n")+"\n"), 0644); err != nil {
+				t.Fatal(err)
+			}
+			if err := tc.write(path); err != nil {
+				t.Fatal(err)
+			}
+			entries, err := loadEntriesFromFile(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(entries) != len(tc.lines)+1 {
+				t.Fatalf("entries = %d, want %d (append only)", len(entries), len(tc.lines)+1)
+			}
+			got := entries[len(entries)-1]
+			if id, _ := got["id"].(string); len(id) != 8 {
+				t.Fatalf("id = %v, want an 8-char hex id like pi's", got["id"])
+			}
+			if got["parentId"] != tc.wantParent {
+				t.Fatalf("parentId = %v, want %v", got["parentId"], tc.wantParent)
+			}
+			if auto, _ := got["autoTitle"].(bool); auto != tc.wantAuto {
+				t.Fatalf("autoTitle = %v, want %v", got["autoTitle"], tc.wantAuto)
+			}
+			if got["id"] == got["parentId"] {
+				t.Fatal("entry must not be its own parent")
+			}
+		})
+	}
+}
+
+func TestConsecutiveRenamesChain(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "s.jsonl")
+	content := `{"type":"session","version":3,"id":"hdr","timestamp":"2026-05-08T10:00:00Z","cwd":"/tmp"}` + "\n" +
+		`{"type":"message","id":"u1","parentId":null,"timestamp":"2026-05-08T10:00:01Z","message":{"role":"user","content":[{"type":"text","text":"hi"}]}}` + "\n"
+	if err := os.WriteFile(path, []byte(content), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if err := AutoTitleSession(path, "First", nil); err != nil {
+		t.Fatal(err)
+	}
+	if err := RenameSession(path, "Second", nil); err != nil {
+		t.Fatal(err)
+	}
+	entries, err := loadEntriesFromFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	first, second := entries[len(entries)-2], entries[len(entries)-1]
+	if first["parentId"] != "u1" || second["parentId"] != first["id"] {
+		t.Fatalf("chain = u1 <- %v (parent %v) <- %v (parent %v)", first["id"], first["parentId"], second["id"], second["parentId"])
+	}
+	s, err := ParseSummary(path, "--proj--", "s.jsonl")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s.Name != "Second" {
+		t.Fatalf("Name = %q, want Second", s.Name)
 	}
 }
 
