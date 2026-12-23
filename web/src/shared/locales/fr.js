@@ -187,6 +187,7 @@ export default {
   'session.projectsLoadMoreFailed': 'Impossible de charger plus de projets.',
   'session.loadingProjectSessions': 'Chargement des sessions…',
   'session.projectActive': 'Le projet a une session active',
+  'session.runFinishedUnseen': 'Terminé — ouvrir pour vérifier',
   'session.projectSessions': 'Sessions de {project}',
   'session.searchOutline': 'Rechercher dans le plan…',
   'session.sessionsLoadFailed': 'Échec du chargement des sessions',

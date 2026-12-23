@@ -698,5 +698,31 @@ describe('SessionSidebarProjects', () => {
       expect(otherButton.querySelector('[data-project-running-spinner]')).toBeNull();
       expect(container.querySelectorAll('[data-running-spinner]')).toHaveLength(0);
     });
+
+    it('shows a done cat on a finished session that has not been opened', async () => {
+      const fetchProjects = vi.fn().mockResolvedValue({
+        projects: [{ path: '/repo/pi-web', sessionCount: 2 }],
+        total: 1,
+        currentSessions: [
+          session('one.jsonl', 'First session', '/repo/pi-web'),
+          session('two.jsonl', 'Second session', '/repo/pi-web'),
+        ],
+        currentSessionsTotal: 2,
+      });
+      render(SessionSidebarProjects, {
+        props: {
+          cwd: '/repo/pi-web',
+          currentSessionId: 'one.jsonl',
+          fetchProjects,
+          fetchSessions: vi.fn(),
+          runningSessionIds: new SvelteSet(),
+          unseenDoneSessionIds: new SvelteSet(['two.jsonl']),
+        },
+      });
+
+      const second = await screen.findByRole('link', { name: /Second session/ });
+      expect(second.querySelector('[data-done-indicator]')).not.toBeNull();
+      expect(second.querySelector('[data-running-spinner]')).toBeNull();
+    });
   });
 });

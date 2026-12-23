@@ -185,6 +185,7 @@ export default {
   'session.projectsLoadMoreFailed': 'Không thể tải thêm dự án.',
   'session.loadingProjectSessions': 'Đang tải phiên…',
   'session.projectActive': 'Dự án có phiên đang hoạt động',
+  'session.runFinishedUnseen': 'Đã hoàn tất — mở để xem',
   'session.projectSessions': 'Phiên của {project}',
   'session.searchOutline': 'Tìm kiếm đề cương…',
   'session.sessionsLoadFailed': 'Tải phiên thất bại',

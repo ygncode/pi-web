@@ -184,6 +184,7 @@ export default {
   'session.projectsLoadMoreFailed': 'ບໍ່ສາມາດໂຫຼດໂຄງການເພີ່ມໄດ້.',
   'session.loadingProjectSessions': 'ກຳລັງໂຫຼດເຊດຊັນ…',
   'session.projectActive': 'ໂຄງການມີເຊດຊັນທີ່ກຳລັງເຮັດວຽກ',
+  'session.runFinishedUnseen': 'ສຳເລັດ — ເປີດເພື່ອກວດເບິ່ງ',
   'session.projectSessions': 'ເຊດຊັນ {project}',
   'session.searchOutline': 'ຄົ້ນຫາໂຄງຮ່າງ…',
   'session.sessionsLoadFailed': 'ໂຫຼດເຊດຊັນບໍ່ສຳເລັດ',

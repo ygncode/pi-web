@@ -393,5 +393,31 @@ describe('SessionSidebarSessions', () => {
       await rerender({ ...props, runningSessionIds: new SvelteSet() });
       expect(two.querySelector('[data-running-spinner]')).toBeNull();
     });
+
+    it('shows a done cat for a finished session until it stops being unseen', async () => {
+      const runningSessionIds = new SvelteSet(['/repo/a/two.jsonl']);
+      const unseenDoneSessionIds = new SvelteSet();
+      render(SessionSidebarSessions, {
+        props: {
+          cwd: '/repo/a',
+          currentSessionId: '/repo/a/one.jsonl',
+          fetchSessions: sessionsByProject(),
+          runningSessionIds,
+          unseenDoneSessionIds,
+        },
+      });
+
+      const two = await screen.findByRole('link', { name: /\/repo\/a two/ });
+      expect(two.querySelector('[data-running-spinner]')).not.toBeNull();
+      expect(two.querySelector('[data-done-indicator]')).toBeNull();
+
+      runningSessionIds.delete('/repo/a/two.jsonl');
+      unseenDoneSessionIds.add('/repo/a/two.jsonl');
+      await waitFor(() => expect(two.querySelector('[data-done-indicator]')).not.toBeNull());
+      expect(two.querySelector('[data-running-spinner]')).toBeNull();
+
+      unseenDoneSessionIds.delete('/repo/a/two.jsonl');
+      await waitFor(() => expect(two.querySelector('[data-done-indicator]')).toBeNull());
+    });
   });
 });

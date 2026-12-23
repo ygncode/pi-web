@@ -2047,6 +2047,22 @@
       animation: sidebar-cat-pulse 1.5s ease-in-out infinite;
     }
 
+    .sidebar-session-indicator--done {
+      position: relative;
+    }
+
+    .sidebar-session-indicator--done::after {
+      content: '';
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 2px var(--surface);
+    }
+
     @keyframes sidebar-cat-pulse {
       50% {
         background: color-mix(in srgb, var(--accent) 14%, transparent);

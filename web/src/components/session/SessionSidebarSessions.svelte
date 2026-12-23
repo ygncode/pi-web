@@ -31,6 +31,7 @@
     fetchSessions = defaultFetchSessions,
     fetchProjects = defaultFetchProjects,
     runningSessionIds = null,
+    unseenDoneSessionIds = null,
   } = $props();
 
   let sessions = $state([]);
@@ -414,6 +415,14 @@
                     data-running-spinner
                     aria-label={t('index.active')}
                     style={spinnerStyle}>{spinnerChar}</span
+                  >
+                {:else if unseenDoneSessionIds?.has(session.id) && !activeSession}
+                  <span
+                    class="sidebar-session-indicator sidebar-session-indicator--done"
+                    data-done-indicator
+                    aria-label={t('session.runFinishedUnseen')}
+                    title={t('session.runFinishedUnseen')}
+                    style={activeSessionCatStyle}>{activeSessionCat.frames[0]}</span
                   >
                 {/if}
               </span>

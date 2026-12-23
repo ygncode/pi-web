@@ -188,6 +188,7 @@ export default {
   'session.projectsLoadMoreFailed': 'Hindi makapag-load ng higit pang mga proyekto.',
   'session.loadingProjectSessions': 'Naglo-load ng mga session…',
   'session.projectActive': 'May aktibong session ang proyekto',
+  'session.runFinishedUnseen': 'Natapos — buksan para tingnan',
   'session.projectSessions': 'mga session ng {project}',
   'session.searchOutline': 'Maghanap sa balangkas…',
   'session.sessionsLoadFailed': 'Nabigong i-load ang mga session',
