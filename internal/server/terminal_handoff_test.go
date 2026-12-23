@@ -170,8 +170,8 @@ func TestDrainerWaitsForTerminalRun(t *testing.T) {
 
 // pi-web's own rename/label/auto-title appends bump the session file's mtime.
 // Within recentSessionActivityWindow that used to look like another process
-// running the session, so a web message sent right after a rename was parked
-// in the queue as "running in a terminal".
+// running the session (the running indicator lit up, and an early version of
+// the terminal queue parked web messages behind it).
 func TestOwnWritesDoNotLookLikeAnExternalRun(t *testing.T) {
 	for _, tc := range []struct {
 		name         string
@@ -264,18 +264,55 @@ func TestOwnWritesDoNotLookLikeAnExternalRun(t *testing.T) {
 
 			tc.write(t, s, path)
 
-			if got := s.runsOutsidePiWeb("session.jsonl"); got != tc.wantExternal {
-				t.Fatalf("runsOutsidePiWeb = %v, want %v", got, tc.wantExternal)
+			// The running indicator must not flash for pi-web's own append,
+			// but must for another writer's.
+			if got := s.hasRecentSessionActivity("session.jsonl"); got != tc.wantExternal {
+				t.Fatalf("hasRecentSessionActivity = %v, want %v", got, tc.wantExternal)
 			}
+			// File activity alone never queues a web message: only a terminal's
+			// session-status heartbeat means "running in a terminal".
 			body, contentType := multipartChat(t, "right after", false)
 			req := httptest.NewRequest(http.MethodPost, "/api/chat?id=session.jsonl", body)
 			req.Header.Set("Content-Type", contentType)
 			w := httptest.NewRecorder()
 			s.handleChat(w, req)
 			snap, _ := s.chatQueue.List("session.jsonl")
-			if queued := len(snap.Items) == 1; queued != tc.wantExternal {
-				t.Fatalf("queued = %v, want %v (body %s)", queued, tc.wantExternal, w.Body.String())
+			if len(snap.Items) != 0 {
+				t.Fatalf("queued behind file activity alone (body %s)", w.Body.String())
 			}
 		})
+	}
+}
+
+// A session file that was just written or copied in (not by a terminal pi)
+// shows as running for a moment through the activity fallback. The first web
+// message must still be sent, not parked behind a terminal run that does not
+// exist: that run would never end, so nothing would send it.
+func TestHandleChatSendsDespiteRecentFileActivity(t *testing.T) {
+	root := t.TempDir()
+	path := writeSessionFile(t, root, "--tmp--project--", "session.jsonl")
+	sender := &fakeSender{sendCh: make(chan struct{}, 1)}
+	s, err := New(Deps{AgentDir: root, SessionsDir: root, ChatSender: sender, DisableBackgroundJobs: true})
+	if err != nil {
+		t.Fatalf("New: %v", err)
+	}
+	defer s.Shutdown()
+	info, _ := os.Stat(path)
+	s.recordModTime("session.jsonl", info.ModTime().Add(-time.Second), info.Size()-1)
+	s.recordModTime("session.jsonl", time.Now(), info.Size())
+	if !s.computeRunningStatus("session.jsonl") {
+		t.Fatal("setup: expected the activity fallback to report running")
+	}
+
+	body, contentType := multipartChat(t, "first message", false)
+	req := httptest.NewRequest(http.MethodPost, "/api/chat?id=session.jsonl", body)
+	req.Header.Set("Content-Type", contentType)
+	w := httptest.NewRecorder()
+	s.handleChat(w, req)
+
+	select {
+	case <-sender.sendCh:
+	case <-time.After(2 * time.Second):
+		t.Fatalf("message was not sent (body %s)", w.Body.String())
 	}
 }

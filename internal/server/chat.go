@@ -162,9 +162,13 @@ type workerStatusResponse struct {
 }
 
 // runsOutsidePiWeb reports a run pi-web does not own, typically a terminal
-// pi on the same session file.
+// pi on the same session file. It needs the terminal's session-status
+// heartbeat: the recent-file-activity fallback in computeRunningStatus also
+// fires for a file someone just wrote or copied in (a seeded session, an
+// import), and queueing the first web message behind a run that does not
+// exist would leave it waiting for nothing.
 func (s *Server) runsOutsidePiWeb(sessionID string) bool {
-	return s.computeRunningStatus(sessionID) && !s.piWebRunsSession(sessionID)
+	return s.readSessionStatus(sessionID) != nil && !s.piWebRunsSession(sessionID)
 }
 
 // queueBehindExternalRun parks a web message in the chat queue while another
