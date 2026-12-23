@@ -291,7 +291,7 @@ export default {
   'composer.extensionStatusAria': 'Katayuan ng extension',
   'composer.extensionStatusTitle': 'Katayuan ng extension',
   'composer.extensionStatusHint':
-    'Mga linyang inilalathala ng mga extension gamit ang setStatus. Itinatago ng pag-clear ang isang linya hanggang i-update ito ng extension; hindi nito itinitigil ang gawain.',
+    'Mga linyang inilalathala ng mga extension gamit ang setStatus. Itatago ng pag-clear ang isang linya hanggang magbago ang teksto nito; hindi nito itinitigil ang gawain.',
   'composer.extensionStatusClear': 'I-clear',
   'composer.extensionStatusClearAll': 'I-clear lahat',
   'composer.extensionStatusJustNow': 'ngayon',

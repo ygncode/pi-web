@@ -287,7 +287,7 @@ export default {
   'composer.extensionStatusAria': 'สถานะส่วนขยาย',
   'composer.extensionStatusTitle': 'สถานะส่วนขยาย',
   'composer.extensionStatusHint':
-    'บรรทัดที่ส่วนขยายเผยแพร่ผ่าน setStatus การล้างจะซ่อนบรรทัดไว้จนกว่าส่วนขยายจะอัปเดตอีกครั้ง โดยไม่ได้หยุดการทำงาน',
+    'บรรทัดที่ส่วนขยายเผยแพร่ด้วย setStatus การล้างจะซ่อนบรรทัดไว้จนกว่าข้อความจะเปลี่ยน โดยไม่ได้หยุดการทำงาน',
   'composer.extensionStatusClear': 'ล้าง',
   'composer.extensionStatusClearAll': 'ล้างทั้งหมด',
   'composer.extensionStatusJustNow': 'ตอนนี้',

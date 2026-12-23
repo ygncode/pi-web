@@ -50,10 +50,12 @@ type piRPCWorker struct {
 	// modelCheckNeeded is set by every switch_session: the reloaded session
 	// may have come up without its model (see restoreModelIfLost).
 	modelCheckNeeded bool
-	// extensionStatuses mirrors ctx.ui.setStatus by key. Dismissing one in the
-	// browser deletes it here; the extension's next update for the key
-	// brings it back, like a fresh line in pi's footer.
+	// extensionStatuses mirrors ctx.ui.setStatus by key.
 	extensionStatuses map[string]workers.ExtensionStatus
+	// dismissedStatusText holds the text a browser cleared, by key. Extensions
+	// republish the same line often (on every tool call or timer tick), so a
+	// cleared line stays hidden until its text actually changes.
+	dismissedStatusText map[string]string
 }
 
 func (w *piRPCWorker) touch() {
@@ -424,11 +426,16 @@ func (w *piRPCWorker) extensionStatusesLocked() []workers.ExtensionStatus {
 func (w *piRPCWorker) DismissExtensionStatus(key string) {
 	w.mu.Lock()
 	defer w.mu.Unlock()
-	if key == "" {
-		w.extensionStatuses = nil
-		return
+	for statusKey, status := range w.extensionStatuses {
+		if key != "" && statusKey != key {
+			continue
+		}
+		if w.dismissedStatusText == nil {
+			w.dismissedStatusText = make(map[string]string)
+		}
+		w.dismissedStatusText[statusKey] = status.Text
+		delete(w.extensionStatuses, statusKey)
 	}
-	delete(w.extensionStatuses, key)
 }
 
 // terminalEscapePattern matches the CSI (colors, cursor) and OSC (hyperlinks,
@@ -447,7 +454,14 @@ func (w *piRPCWorker) setExtensionStatus(key string, text *string) {
 	defer w.mu.Unlock()
 	if plain == "" {
 		delete(w.extensionStatuses, key)
+		delete(w.dismissedStatusText, key)
 		return
+	}
+	if dismissed, ok := w.dismissedStatusText[key]; ok {
+		if dismissed == plain {
+			return
+		}
+		delete(w.dismissedStatusText, key)
 	}
 	if w.extensionStatuses == nil {
 		w.extensionStatuses = make(map[string]workers.ExtensionStatus)

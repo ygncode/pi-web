@@ -288,7 +288,7 @@ export default {
   'composer.extensionStatusAria': 'Status ekstensi',
   'composer.extensionStatusTitle': 'Status ekstensi',
   'composer.extensionStatusHint':
-    'Baris yang dipublikasikan ekstensi melalui setStatus. Menghapus akan menyembunyikan baris hingga ekstensi memperbaruinya; ini tidak menghentikan pekerjaan.',
+    'Baris yang diterbitkan ekstensi melalui setStatus. Menghapus menyembunyikan baris hingga teksnya berubah; hal itu tidak menghentikan pekerjaan.',
   'composer.extensionStatusClear': 'Hapus',
   'composer.extensionStatusClearAll': 'Hapus semua',
   'composer.extensionStatusJustNow': 'sekarang',

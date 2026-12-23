@@ -287,7 +287,7 @@ export default {
   'composer.extensionStatusAria': 'ស្ថានភាពផ្នែកបន្ថែម',
   'composer.extensionStatusTitle': 'ស្ថានភាពផ្នែកបន្ថែម',
   'composer.extensionStatusHint':
-    'បន្ទាត់ដែលផ្នែកបន្ថែមផ្សាយដោយ setStatus។ ការសម្អាតលាក់បន្ទាត់មួយរហូតដល់ផ្នែកបន្ថែមធ្វើបច្ចុប្បន្នភាពវា; វាមិនបញ្ឈប់ការងារនោះទេ។',
+    'បន្ទាត់ដែលផ្នែកបន្ថែមបង្ហាញដោយប្រើ setStatus។ ការសម្អាតលាក់បន្ទាត់រហូតដល់អត្ថបទរបស់វាផ្លាស់ប្ដូរ វាមិនបញ្ឈប់ការងារទេ។',
   'composer.extensionStatusClear': 'សម្អាត',
   'composer.extensionStatusClearAll': 'សម្អាតទាំងអស់',
   'composer.extensionStatusJustNow': 'ឥឡូវ',

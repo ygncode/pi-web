@@ -287,7 +287,7 @@ export default {
   'composer.extensionStatusAria': 'Status sambungan',
   'composer.extensionStatusTitle': 'Status sambungan',
   'composer.extensionStatusHint':
-    'Baris yang diterbitkan oleh sambungan dengan setStatus. Mengosongkan menyembunyikan baris sehingga sambungan mengemas kininya; ia tidak menghentikan kerja.',
+    'Baris yang diterbitkan sambungan dengan setStatus. Mengosongkan menyembunyikan satu baris sehingga teksnya berubah; ia tidak menghentikan kerja.',
   'composer.extensionStatusClear': 'Kosongkan',
   'composer.extensionStatusClearAll': 'Kosongkan semua',
   'composer.extensionStatusJustNow': 'kini',

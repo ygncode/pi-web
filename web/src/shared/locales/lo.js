@@ -286,7 +286,7 @@ export default {
   'composer.extensionStatusAria': 'ສະຖານະສ່ວນຂະຫຍາຍ',
   'composer.extensionStatusTitle': 'ສະຖານະສ່ວນຂະຫຍາຍ',
   'composer.extensionStatusHint':
-    'ແຖວທີ່ສ່ວນຂະຫຍາຍເຜີຍແຜ່ດ້ວຍ setStatus. ການລ້າງຈະເຊື່ອງແຖວໄວ້ຈົນກວ່າສ່ວນຂະຫຍາຍຈະອັບເດດມັນ; ມັນບໍ່ໄດ້ຢຸດການເຮັດວຽກ.',
+    'ແຖວທີ່ສ່ວນຂະຫຍາຍເຜີຍແຜ່ດ້ວຍ setStatus. ການລ້າງຈະເຊື່ອງແຖວໄວ້ຈົນກວ່າຂໍ້ຄວາມຂອງມັນຈະປ່ຽນແປງ; ມັນບໍ່ໄດ້ຢຸດການເຮັດວຽກ.',
   'composer.extensionStatusClear': 'ລ້າງ',
   'composer.extensionStatusClearAll': 'ລ້າງທັງໝົດ',
   'composer.extensionStatusJustNow': 'ດຽວນີ້',

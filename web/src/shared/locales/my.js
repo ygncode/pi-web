@@ -291,7 +291,7 @@ export default {
   'composer.extensionStatusAria': 'တိုးချဲ့မှု အခြေအနေ',
   'composer.extensionStatusTitle': 'တိုးချဲ့မှု အခြေအနေ',
   'composer.extensionStatusHint':
-    'တိုးချဲ့မှုများက setStatus ဖြင့် ထုတ်ပြန်သော စာကြောင်းများ။ ရှင်းလင်းလိုက်လျှင် တိုးချဲ့မှုက ၎င်းကို အပ်ဒိတ်မလုပ်မီအထိ စာကြောင်းတစ်ကြောင်း ဝှက်ထားသည်။ ၎င်းသည် အလုပ်ကို ရပ်တန့်စေသည်မဟုတ်။',
+    'တိုးချဲ့မှုများက setStatus ဖြင့် စာကြောင်းများ ထုတ်ပြန်သည်။ ရှင်းလင်းလိုက်လျှင် စာသားမပြောင်းမချင်း စာကြောင်းတစ်ကြောင်းကို ဖျောက်ထားသည်။ ၎င်းသည် အလုပ်ကို ရပ်တန့်ခြင်း မဟုတ်ပါ။',
   'composer.extensionStatusClear': 'ရှင်းလင်း',
   'composer.extensionStatusClearAll': 'အားလုံးရှင်းလင်း',
   'composer.extensionStatusJustNow': 'ယခု',

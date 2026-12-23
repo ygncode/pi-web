@@ -289,7 +289,7 @@ export default {
   'composer.extensionStatusAria': 'Extension status',
   'composer.extensionStatusTitle': 'Extension status',
   'composer.extensionStatusHint':
-    'Lines extensions publish with setStatus. Clearing hides a line until the extension updates it; it does not stop the work.',
+    'Lines extensions publish with setStatus. Clearing hides a line until its text changes; it does not stop the work.',
   'composer.extensionStatusClear': 'Clear',
   'composer.extensionStatusClearAll': 'Clear all',
   'composer.extensionStatusJustNow': 'now',

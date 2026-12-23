@@ -289,7 +289,7 @@ export default {
   'composer.extensionStatusAria': 'Erweiterungsstatus',
   'composer.extensionStatusTitle': 'Erweiterungsstatus',
   'composer.extensionStatusHint':
-    'Zeilen, die Erweiterungen über setStatus veröffentlichen. Beim Leeren wird eine Zeile ausgeblendet, bis die Erweiterung sie aktualisiert; die Arbeit wird dadurch nicht gestoppt.',
+    'Zeilen, die Erweiterungen mit setStatus veröffentlichen. Leeren blendet eine Zeile aus, bis sich ihr Text ändert; die Arbeit wird dadurch nicht gestoppt.',
   'composer.extensionStatusClear': 'Leeren',
   'composer.extensionStatusClearAll': 'Alle leeren',
   'composer.extensionStatusJustNow': 'jetzt',

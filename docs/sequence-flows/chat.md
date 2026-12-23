@@ -332,9 +332,13 @@ fire-and-forget `extension_ui_request` with `method: "setStatus"`.
   (`Status · <text>` for one line, `Status · <count>` for several). Clicking it
   opens a popover listing each key, line and age.
 - **Clear** / **Clear all** call `POST /api/extension-status/dismiss`
-  (`{key}` or `{}`), which deletes the line(s) from the worker, so every
-  browser on the session agrees. Clearing only hides the line: whatever the
-  extension tracks keeps running, and its next `setStatus` for the key shows
-  the line again. pi has no generic RPC to ask an extension to stop work.
+  (`{key}` or `{}`), which removes the line(s) in the worker, so every
+  browser on the session agrees. The worker remembers the cleared text per
+  key: extensions republish the same line often (`bash_bg` on every tool
+  call, timers every few seconds), so a cleared line stays hidden until the
+  extension sends different text, or clears the key itself first. Clearing
+  only hides the line: whatever the extension tracks keeps running. pi's CLI
+  has no clear at all (only the extension removes its line), and pi has no
+  generic RPC to ask an extension to stop work.
 - Lines live in the worker, so they disappear when the idle worker is reaped
   and come back when the extension republishes them in a new worker.

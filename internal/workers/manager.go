@@ -246,7 +246,7 @@ func (m *Manager) Status(sessionID string) WorkerStatus {
 }
 
 // DismissExtensionStatus hides an extension status line (all of them for an
-// empty key) until the extension publishes that key again. A session without a
+// empty key) until the extension publishes different text for it. A session without a
 // live worker has no statuses, so there is nothing to dismiss.
 func (m *Manager) DismissExtensionStatus(sessionID, key string) WorkerStatus {
 	m.mu.Lock()

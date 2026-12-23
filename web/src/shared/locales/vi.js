@@ -287,7 +287,7 @@ export default {
   'composer.extensionStatusAria': 'Trạng thái phần mở rộng',
   'composer.extensionStatusTitle': 'Trạng thái phần mở rộng',
   'composer.extensionStatusHint':
-    'Các dòng mà phần mở rộng công bố bằng setStatus. Việc xóa sẽ ẩn một dòng cho đến khi phần mở rộng cập nhật dòng đó; điều này không dừng công việc.',
+    'Các dòng mà phần mở rộng công bố bằng setStatus. Việc xóa sẽ ẩn một dòng cho đến khi văn bản của dòng đó thay đổi; điều này không dừng công việc.',
   'composer.extensionStatusClear': 'Xóa',
   'composer.extensionStatusClearAll': 'Xóa tất cả',
   'composer.extensionStatusJustNow': 'bây giờ',

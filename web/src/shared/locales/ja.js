@@ -289,7 +289,7 @@ export default {
   'composer.extensionStatusAria': '拡張機能のステータス',
   'composer.extensionStatusTitle': '拡張機能のステータス',
   'composer.extensionStatusHint':
-    '拡張機能が setStatus で公開する行です。消去すると、拡張機能が更新するまでその行は非表示になります。作業が止まるわけではありません。',
+    '拡張機能が setStatus で公開する行です。消去すると、テキストが変わるまでその行は非表示になります。作業は停止しません。',
   'composer.extensionStatusClear': '消去',
   'composer.extensionStatusClearAll': 'すべて消去',
   'composer.extensionStatusJustNow': '今',

@@ -189,14 +189,65 @@ func TestExtensionStatusesFollowSetStatusAndDismiss(t *testing.T) {
 	}
 }
 
-func TestDismissedExtensionStatusReturnsOnNextUpdate(t *testing.T) {
-	w := &piRPCWorker{status: workers.WorkerStatus{State: workers.WorkerStateIdle}, pending: make(map[string]chan response)}
-	w.handleRPCLine(`{"type":"extension_ui_request","id":"a","method":"setStatus","statusKey":"bg-bash","statusText":"bg 1 running"}`)
-	w.DismissExtensionStatus("bg-bash")
-	w.handleRPCLine(`{"type":"extension_ui_request","id":"b","method":"setStatus","statusKey":"bg-bash","statusText":"bg 1 done"}`)
-	got := w.Status().ExtensionStatuses
-	if len(got) != 1 || got[0].Text != "bg 1 done" {
-		t.Fatalf("statuses = %#v, want the new bg-bash line", got)
+func TestDismissedExtensionStatusReturnsOnlyWhenTextChanges(t *testing.T) {
+	setStatus := func(key, text string) string {
+		return `{"type":"extension_ui_request","id":"x","method":"setStatus","statusKey":"` + key + `","statusText":"` + text + `"}`
+	}
+	clearStatus := func(key string) string {
+		return `{"type":"extension_ui_request","id":"x","method":"setStatus","statusKey":"` + key + `"}`
+	}
+	for _, tc := range []struct {
+		name    string
+		dismiss string
+		after   []string
+		want    map[string]string
+	}{
+		{
+			name:    "same text republished stays hidden",
+			dismiss: "bg-bash",
+			after:   []string{setStatus("bg-bash", "bg 1 running"), setStatus("bg-bash", "bg 1 running")},
+			want:    map[string]string{"tps": "52 tok/s"},
+		},
+		{
+			name:    "changed text comes back",
+			dismiss: "bg-bash",
+			after:   []string{setStatus("bg-bash", "bg 1 running"), setStatus("bg-bash", "bg 1 done")},
+			want:    map[string]string{"bg-bash": "bg 1 done", "tps": "52 tok/s"},
+		},
+		{
+			name:    "after the extension clears the key, the old text shows again",
+			dismiss: "bg-bash",
+			after:   []string{clearStatus("bg-bash"), setStatus("bg-bash", "bg 1 running")},
+			want:    map[string]string{"bg-bash": "bg 1 running", "tps": "52 tok/s"},
+		},
+		{
+			name:    "clear all remembers every line",
+			dismiss: "",
+			after:   []string{setStatus("bg-bash", "bg 1 running"), setStatus("tps", "60 tok/s")},
+			want:    map[string]string{"tps": "60 tok/s"},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			w := &piRPCWorker{status: workers.WorkerStatus{State: workers.WorkerStateIdle}, pending: make(map[string]chan response)}
+			w.handleRPCLine(setStatus("bg-bash", "bg 1 running"))
+			w.handleRPCLine(setStatus("tps", "52 tok/s"))
+			w.DismissExtensionStatus(tc.dismiss)
+			for _, line := range tc.after {
+				w.handleRPCLine(line)
+			}
+			got := map[string]string{}
+			for _, status := range w.Status().ExtensionStatuses {
+				got[status.Key] = status.Text
+			}
+			if len(got) != len(tc.want) {
+				t.Fatalf("statuses = %v, want %v", got, tc.want)
+			}
+			for key, text := range tc.want {
+				if got[key] != text {
+					t.Fatalf("statuses = %v, want %v", got, tc.want)
+				}
+			}
+		})
 	}
 }
 

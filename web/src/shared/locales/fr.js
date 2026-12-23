@@ -290,7 +290,7 @@ export default {
   'composer.extensionStatusAria': "Statut de l'extension",
   'composer.extensionStatusTitle': "Statut de l'extension",
   'composer.extensionStatusHint':
-    "Lignes publiées par les extensions via setStatus. Effacer masque une ligne jusqu'à ce que l'extension la mette à jour ; cela n'arrête pas le travail.",
+    "Lignes publiées par les extensions avec setStatus. Effacer masque une ligne jusqu'à ce que son texte change ; cela n'arrête pas le travail.",
   'composer.extensionStatusClear': 'Effacer',
   'composer.extensionStatusClearAll': 'Tout effacer',
   'composer.extensionStatusJustNow': 'maintenant',

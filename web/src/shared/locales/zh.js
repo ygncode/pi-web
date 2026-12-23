@@ -285,7 +285,7 @@ export default {
   'composer.extensionStatusAria': '扩展状态',
   'composer.extensionStatusTitle': '扩展状态',
   'composer.extensionStatusHint':
-    '扩展通过 setStatus 发布的状态行。清除会隐藏该行，直到扩展更新它；这不会停止工作。',
+    '扩展通过 setStatus 发布的状态行。清除会隐藏某一行，直到其文本发生变化；清除并不会停止相应的工作。',
   'composer.extensionStatusClear': '清除',
   'composer.extensionStatusClearAll': '全部清除',
   'composer.extensionStatusJustNow': '刚刚',

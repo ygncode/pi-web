@@ -1,7 +1,7 @@
 // Footer lines pi extensions publish with ctx.ui.setStatus (background tasks,
 // quota, token speed, ...). Worker-status polling replaces the list; the popup
 // dismisses lines through the server so every browser on the session agrees.
-// Dismissing only hides a line: the extension's next update brings it back.
+// Dismissing only hides a line, until the extension publishes different text.
 export class ExtensionStatusStore {
   statuses = $state([]);
 

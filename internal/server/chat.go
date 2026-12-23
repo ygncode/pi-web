@@ -247,9 +247,9 @@ func (s *Server) handleWorkerStatus(w http.ResponseWriter, r *http.Request) {
 }
 
 // handleDismissExtensionStatus hides one extension status line (or all of
-// them when key is empty) for every browser on the session. It only hides the
-// line: whatever the extension is tracking keeps running, and its next
-// setStatus for the key shows the line again.
+// them when key is empty) for every browser on the session, until the
+// extension publishes different text for the key. It only hides the line:
+// whatever the extension is tracking keeps running.
 func (s *Server) handleDismissExtensionStatus(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		writeJSONError(w, http.StatusMethodNotAllowed, "method not allowed")

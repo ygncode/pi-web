@@ -289,7 +289,7 @@ export default {
   'composer.extensionStatusAria': 'Estado de la extensión',
   'composer.extensionStatusTitle': 'Estado de la extensión',
   'composer.extensionStatusHint':
-    'Líneas que las extensiones publican con setStatus. Limpiar oculta una línea hasta que la extensión la actualice; no detiene el trabajo.',
+    'Líneas que las extensiones publican con setStatus. Al limpiar se oculta una línea hasta que su texto cambie; no detiene el trabajo.',
   'composer.extensionStatusClear': 'Limpiar',
   'composer.extensionStatusClearAll': 'Limpiar todo',
   'composer.extensionStatusJustNow': 'ahora',
