@@ -116,6 +116,144 @@ describe('SessionDataModel', () => {
     expect(m.leafId).toBe('leaf2');
   });
 
+  // The reported bug: pi-web auto-titles each turn, appending a session_info
+  // (with id + parentId since #152) under the user's message while pi's worker
+  // keeps its own leaf. The worker's reply is then the title's sibling. A live
+  // update that first saw the title parked the active leaf on it, and the
+  // reply that landed next was never shown until a refresh.
+  it('reconcile() follows a reply that lands beside a mid-run title (session_info)', () => {
+    const base = [
+      { type: 'session', id: 'hdr', timestamp: '2026-01-01T00:00:00Z' },
+      {
+        id: 'u1',
+        parentId: null,
+        timestamp: '2026-01-01T00:01:00Z',
+        type: 'message',
+        message: { role: 'user', content: 'hi' },
+      },
+      {
+        id: 'a1',
+        parentId: 'u1',
+        timestamp: '2026-01-01T00:02:00Z',
+        type: 'message',
+        message: { role: 'assistant', content: 'yo' },
+      },
+    ];
+    const user = {
+      id: 'u2',
+      parentId: 'a1',
+      timestamp: '2026-01-01T00:03:00Z',
+      type: 'message',
+      message: { role: 'user', content: 'I will check.' },
+    };
+    const title = {
+      id: 't2',
+      parentId: 'u2',
+      timestamp: '2026-01-01T00:03:01Z',
+      type: 'session_info',
+      name: 'Will Check',
+    };
+    const reply = {
+      id: 'a2',
+      parentId: 'u2',
+      timestamp: '2026-01-01T00:03:05Z',
+      type: 'message',
+      message: { role: 'assistant', content: 'If anything looks wrong…' },
+    };
+
+    const m = new SessionDataModel();
+    m.load({ entries: base, leafId: 'a1' });
+    m.reconcile([...base, user, title]);
+    m.reconcile([...base, user, title, reply]);
+
+    expect(m.currentLeafId).toBe('a2');
+    expect(m.activePath.map((e) => e.id)).toEqual(['u1', 'a1', 'u2', 'a2']);
+  });
+
+  it('reconcile() keeps going past several titles and labels to the newest reply', () => {
+    const base = [
+      {
+        id: 'u1',
+        parentId: null,
+        timestamp: '2026-01-01T00:01:00Z',
+        type: 'message',
+        message: { role: 'user', content: 'go' },
+      },
+    ];
+    const t1 = {
+      id: 't1',
+      parentId: 'u1',
+      timestamp: '2026-01-01T00:01:01Z',
+      type: 'session_info',
+      name: 'Go',
+    };
+    const t2 = {
+      id: 't2',
+      parentId: 't1',
+      timestamp: '2026-01-01T00:01:02Z',
+      type: 'session_info',
+      name: 'Go Again',
+    };
+    const lbl = {
+      id: 'l1',
+      parentId: 't2',
+      timestamp: '2026-01-01T00:01:03Z',
+      type: 'label',
+      targetId: 'u1',
+      label: 'x',
+    };
+    const reply = {
+      id: 'a1',
+      parentId: 'u1',
+      timestamp: '2026-01-01T00:01:09Z',
+      type: 'message',
+      message: { role: 'assistant', content: 'done' },
+    };
+
+    const m = new SessionDataModel();
+    m.load({ entries: base, leafId: 'u1' });
+    m.reconcile([...base, t1, t2, lbl]);
+    m.reconcile([...base, t1, t2, lbl, reply]);
+
+    expect(m.currentLeafId).toBe('a1');
+    expect(m.activePath.map((e) => e.id)).toEqual(['u1', 'a1']);
+  });
+
+  it("reconcile() still follows pi's own chain through a session_info pi wrote", () => {
+    // pi's own /name appends session_info and moves its leaf onto it, so the
+    // next message is the title's child: that path must still be followed.
+    const base = [
+      {
+        id: 'u1',
+        parentId: null,
+        timestamp: '2026-01-01T00:01:00Z',
+        type: 'message',
+        message: { role: 'user', content: 'hi' },
+      },
+    ];
+    const title = {
+      id: 't1',
+      parentId: 'u1',
+      timestamp: '2026-01-01T00:01:01Z',
+      type: 'session_info',
+      name: 'Named',
+    };
+    const next = {
+      id: 'u2',
+      parentId: 't1',
+      timestamp: '2026-01-01T00:01:05Z',
+      type: 'message',
+      message: { role: 'user', content: 'after the name' },
+    };
+
+    const m = new SessionDataModel();
+    m.load({ entries: base, leafId: 'u1' });
+    m.reconcile([...base, title, next]);
+
+    expect(m.currentLeafId).toBe('u2');
+    expect(m.activePath.map((e) => e.id)).toEqual(['u1', 't1', 'u2']);
+  });
+
   it('reconcile() ignores non-array input', () => {
     const m = model();
     m.reconcile(undefined);

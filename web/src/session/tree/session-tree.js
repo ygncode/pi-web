@@ -120,6 +120,16 @@ export function buildTreeNodeMap(roots = []) {
   return treeNodeMap;
 }
 
+// Entries that annotate the tree instead of continuing the conversation.
+// pi-web appends renames/auto-titles (session_info) and labels under the
+// file's last entry while a pi worker keeps its own leaf, so the worker's next
+// message becomes their sibling and they stay dead ends. They are never a
+// destination for "newest leaf"; their children (if pi itself wrote them and
+// moved its leaf onto them) still are.
+export function isTreeMetadata(entry) {
+  return entry?.type === 'label' || entry?.type === 'session_info';
+}
+
 export function findNewestLeaf(nodeId, rootsOrNodeMap = []) {
   const treeNodeMap =
     rootsOrNodeMap instanceof Map ? rootsOrNodeMap : buildTreeNodeMap(rootsOrNodeMap);
@@ -131,7 +141,7 @@ export function findNewestLeaf(nodeId, rootsOrNodeMap = []) {
       const candidate = newestNavigable(current.children[i]);
       if (candidate) return candidate;
     }
-    return current.entry.type === 'label' ? null : current.entry.id;
+    return isTreeMetadata(current.entry) ? null : current.entry.id;
   }
 
   return newestNavigable(node) || nodeId;

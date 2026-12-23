@@ -62,7 +62,9 @@ func envInt(name string, def int) int {
 func prepareSessionPageData(session sessions.Session, cssTemplate string) (dataBase64, css, bodyAttrs string) {
 	leafID := ""
 	for i := len(session.Entries) - 1; i >= 0; i-- {
-		if typ, _ := session.Entries[i]["type"].(string); typ == "label" {
+		// Titles and labels are metadata pi-web appends beside the
+		// conversation, never the leaf to show.
+		if typ, _ := session.Entries[i]["type"].(string); typ == "label" || typ == "session_info" {
 			continue
 		}
 		if id, ok := session.Entries[i]["id"].(string); ok && id != "" {
