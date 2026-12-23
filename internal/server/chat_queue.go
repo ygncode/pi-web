@@ -1,10 +1,13 @@
 package server
 
 import (
+	"errors"
+	"mime"
 	"net/http"
 	"strconv"
 	"strings"
 
+	"pi-web/internal/chat"
 	"pi-web/internal/chatqueue"
 	"pi-web/internal/sessions"
 )
@@ -12,9 +15,13 @@ import (
 // /api/chat/queue: single endpoint that demuxes on method.
 //
 //   GET    /api/chat/queue?id=<sessionID>             — list items + paused
-//   POST   /api/chat/queue?id=<sessionID>             — append an item
+//   POST   /api/chat/queue?id=<sessionID>             — append an item (JSON
+//          {message, displayText}, or multipart with the /api/chat fields
+//          `message` + `images` plus `displayText`)
 //   DELETE /api/chat/queue?id=<sessionID>&position=N  — remove an item
 //   PATCH  /api/chat/queue?id=<sessionID>             — set paused flag
+//   POST   /api/chat/queue/take?id=<sessionID>&position=N — atomically remove
+//          one item and return it with its images (send-now / edit)
 //
 // On any state change, we broadcast a "queue" SSE event on the session topic
 // so any other open tab refreshes its local view, and kick the drainer so it
@@ -70,24 +77,41 @@ func (s *Server) handleChatQueuePost(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	var body struct {
-		Message     string `json:"message"`
-		DisplayText string `json:"displayText"`
+	var message, displayText string
+	var images []chat.Image
+	if mediaType, _, _ := mime.ParseMediaType(r.Header.Get("Content-Type")); mediaType == "multipart/form-data" {
+		parsed, err := chat.ParseRequest(r, chat.DefaultMaxImageBytes, chat.DefaultMaxRequestBytes)
+		if err != nil {
+			writeChatRequestError(w, err)
+			return
+		}
+		message, images, displayText = parsed.Message, parsed.Images, r.FormValue("displayText")
+	} else {
+		var body struct {
+			Message     string `json:"message"`
+			DisplayText string `json:"displayText"`
+		}
+		if !decodeJSONBody(w, r, &body) {
+			return
+		}
+		message, displayText = strings.TrimSpace(body.Message), body.DisplayText
+		if message == "" {
+			writeJSONError(w, http.StatusBadRequest, "message is required")
+			return
+		}
 	}
-	if !decodeJSONBody(w, r, &body) {
-		return
-	}
-	message := strings.TrimSpace(body.Message)
-	if message == "" {
-		writeJSONError(w, http.StatusBadRequest, "message is required")
-		return
-	}
-	displayText := body.DisplayText
 	if strings.TrimSpace(displayText) == "" {
 		displayText = message
 	}
-	item, err := s.chatQueue.Add(sessionID, message, displayText)
-	if err != nil {
+	item, err := s.chatQueue.Add(sessionID, message, displayText, images)
+	switch {
+	case errors.Is(err, chatqueue.ErrQueuedImagesTooLarge):
+		writeJSONError(w, http.StatusRequestEntityTooLarge, err.Error())
+		return
+	case errors.Is(err, chatqueue.ErrEmptyItem):
+		writeJSONError(w, http.StatusBadRequest, err.Error())
+		return
+	case err != nil:
 		writeJSONError(w, http.StatusInternalServerError, "add queue item: "+err.Error())
 		return
 	}
@@ -95,19 +119,70 @@ func (s *Server) handleChatQueuePost(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusCreated, item)
 }
 
+// handleChatQueueTake atomically removes one queued item and returns it with
+// its images, so the browser can send it now (via /api/chat) or restore it
+// into the composer for editing — even after a reload, when the browser no
+// longer holds the original files. 404 means the item is gone (typically the
+// drainer dispatched it first), so the caller must not act on it.
+func (s *Server) handleChatQueueTake(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		w.Header().Set("Allow", "POST")
+		writeJSONError(w, http.StatusMethodNotAllowed, "method not allowed")
+		return
+	}
+	if s.chatQueue == nil {
+		writeJSONError(w, http.StatusServiceUnavailable, "chat queue unavailable")
+		return
+	}
+	sessionID, ok := s.resolveQueueSession(r, w)
+	if !ok {
+		return
+	}
+	pos, ok := parseQueuePosition(w, r)
+	if !ok {
+		return
+	}
+	item, found, err := s.chatQueue.Take(sessionID, pos)
+	if err != nil {
+		writeJSONError(w, http.StatusInternalServerError, "take queue item: "+err.Error())
+		return
+	}
+	if !found {
+		writeJSONError(w, http.StatusNotFound, "queue item not found")
+		return
+	}
+	s.notifyQueueChanged(sessionID)
+	images := item.Images
+	if images == nil {
+		images = []chat.Image{}
+	}
+	writeJSON(w, http.StatusOK, struct {
+		chatqueue.Item
+		Images []chat.Image `json:"images"`
+	}{item, images})
+}
+
+func parseQueuePosition(w http.ResponseWriter, r *http.Request) (int64, bool) {
+	posStr := r.URL.Query().Get("position")
+	if posStr == "" {
+		writeJSONError(w, http.StatusBadRequest, "position is required")
+		return 0, false
+	}
+	pos, err := strconv.ParseInt(posStr, 10, 64)
+	if err != nil {
+		writeJSONError(w, http.StatusBadRequest, "position must be an integer")
+		return 0, false
+	}
+	return pos, true
+}
+
 func (s *Server) handleChatQueueDelete(w http.ResponseWriter, r *http.Request) {
 	sessionID, ok := s.resolveQueueSession(r, w)
 	if !ok {
 		return
 	}
-	posStr := r.URL.Query().Get("position")
-	if posStr == "" {
-		writeJSONError(w, http.StatusBadRequest, "position is required")
-		return
-	}
-	pos, err := strconv.ParseInt(posStr, 10, 64)
-	if err != nil {
-		writeJSONError(w, http.StatusBadRequest, "position must be an integer")
+	pos, ok := parseQueuePosition(w, r)
+	if !ok {
 		return
 	}
 	if err := s.chatQueue.Remove(sessionID, pos); err != nil {

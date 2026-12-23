@@ -151,7 +151,7 @@ func (d *queueDrainer) drainSession(sessionID string) {
 	if !ok {
 		return
 	}
-	req := chat.Request{Message: item.Message}
+	req := chat.Request{Message: item.Message, Images: item.Images}
 	d.server.startTask(func(taskCtx context.Context) {
 		ctx, cancel := context.WithTimeout(taskCtx, d.dispatchTimeout)
 		defer cancel()

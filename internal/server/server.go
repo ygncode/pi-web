@@ -271,6 +271,7 @@ func initDB(agentDir string) (*sql.DB, error) {
 		{"review_comments index", reviewCommentsIndex},
 		{"chat_queue_items table", chatqueue.ItemsTableDDL},
 		{"chat_queue_items index", chatqueue.ItemsSessionIndexDDL},
+		{"chat_queue_images table", chatqueue.ImagesTableDDL},
 		{"chat_queue_state table", chatqueue.StateTableDDL},
 	}
 	for _, s := range schema {
@@ -365,6 +366,7 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("/custom-themes.css", s.handleCustomThemes)
 	mux.HandleFunc("/api/scratchpad", s.getPostHandler(s.handleGetScratchpad, s.handleSaveScratchpad))
 	mux.HandleFunc("/api/chat/queue", s.auth.Wrap(s.handleChatQueue))
+	mux.HandleFunc("/api/chat/queue/take", s.auth.Wrap(s.handleChatQueueTake))
 	mux.HandleFunc("/api/annotations", s.auth.Wrap(s.handleAnnotations))
 	mux.HandleFunc("/api/settings", s.getPostHandler(s.handleGetSettings, s.handleSaveSettings))
 	mux.HandleFunc("/api/btw", s.auth.Wrap(s.handleGetBtw))

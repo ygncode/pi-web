@@ -28,7 +28,7 @@ func TestDrainerDispatchesNextItem(t *testing.T) {
 	fake := &fakeSender{sendCh: make(chan struct{}, 1)}
 	s, d, id := newDrainerServer(t, fake)
 
-	if _, err := s.chatQueue.Add(id, "first prompt", "first prompt"); err != nil {
+	if _, err := s.chatQueue.Add(id, "first prompt", "first prompt", nil); err != nil {
 		t.Fatalf("Add: %v", err)
 	}
 
@@ -59,7 +59,7 @@ func TestDrainerSkipsWhenPaused(t *testing.T) {
 	fake := &fakeSender{sendCh: make(chan struct{}, 1)}
 	s, d, id := newDrainerServer(t, fake)
 	s.chatQueue.SetPaused(id, true)
-	s.chatQueue.Add(id, "should not dispatch", "should not dispatch")
+	s.chatQueue.Add(id, "should not dispatch", "should not dispatch", nil)
 
 	d.drainSession(id)
 
@@ -82,7 +82,7 @@ func TestDrainerSkipsWhenWorkerBusy(t *testing.T) {
 		sendCh:  make(chan struct{}, 1),
 	}
 	s, d, id := newDrainerServer(t, fake)
-	s.chatQueue.Add(id, "wait your turn", "wait your turn")
+	s.chatQueue.Add(id, "wait your turn", "wait your turn", nil)
 
 	d.drainSession(id)
 
@@ -104,8 +104,8 @@ func TestDrainerDrainAllScansEveryActiveSession(t *testing.T) {
 	s, d, id := newDrainerServer(t, fake)
 	// Same session, two items. drainAll calls drainSession once, which pops
 	// one item; the next idle kick handles the rest.
-	s.chatQueue.Add(id, "alpha", "alpha")
-	s.chatQueue.Add(id, "beta", "beta")
+	s.chatQueue.Add(id, "alpha", "alpha", nil)
+	s.chatQueue.Add(id, "beta", "beta", nil)
 
 	d.drainAll()
 	select {

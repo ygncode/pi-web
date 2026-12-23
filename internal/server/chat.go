@@ -41,18 +41,7 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 	}
 	chatReq, err := chat.ParseRequest(r, chat.DefaultMaxImageBytes, chat.DefaultMaxRequestBytes)
 	if err != nil {
-		switch {
-		case errors.Is(err, chat.ErrEmptyRequest):
-			writeJSONError(w, http.StatusBadRequest, err.Error())
-		case errors.Is(err, chat.ErrImageTooLarge):
-			writeJSONError(w, http.StatusRequestEntityTooLarge, err.Error())
-		case errors.Is(err, chat.ErrUnsupportedImageType):
-			writeJSONError(w, http.StatusUnsupportedMediaType, err.Error())
-		case errors.As(err, new(*http.MaxBytesError)):
-			writeJSONError(w, http.StatusRequestEntityTooLarge, err.Error())
-		default:
-			writeJSONError(w, http.StatusBadRequest, err.Error())
-		}
+		writeChatRequestError(w, err)
 		return
 	}
 	if s.chatSender == nil {
@@ -70,6 +59,23 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusAccepted, map[string]any{"ok": true, "status": "queued"})
+}
+
+// writeChatRequestError maps a chat.ParseRequest failure to its HTTP status;
+// shared by /api/chat and the multipart /api/chat/queue POST.
+func writeChatRequestError(w http.ResponseWriter, err error) {
+	switch {
+	case errors.Is(err, chat.ErrEmptyRequest):
+		writeJSONError(w, http.StatusBadRequest, err.Error())
+	case errors.Is(err, chat.ErrImageTooLarge):
+		writeJSONError(w, http.StatusRequestEntityTooLarge, err.Error())
+	case errors.Is(err, chat.ErrUnsupportedImageType):
+		writeJSONError(w, http.StatusUnsupportedMediaType, err.Error())
+	case errors.As(err, new(*http.MaxBytesError)):
+		writeJSONError(w, http.StatusRequestEntityTooLarge, err.Error())
+	default:
+		writeJSONError(w, http.StatusBadRequest, err.Error())
+	}
 }
 
 // recentSessionActivityWindow is the grace period after a JSONL write during

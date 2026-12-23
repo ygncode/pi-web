@@ -7,6 +7,9 @@
 //
 //   - chat_queue_items: append-only list of pending messages, ordered by
 //     position within a session.
+//   - chat_queue_images: image attachments of a queued item, ordered by idx.
+//     Kept in a separate table so databases created before image support
+//     need no ALTER; rows always live and die with their item.
 //   - chat_queue_state: per-session settings (currently just `paused`).
 //
 // Steers are intentionally not modelled here: they belong to a specific
@@ -18,7 +21,17 @@ import (
 	"errors"
 	"fmt"
 	"time"
+
+	"pi-web/internal/chat"
 )
+
+// DefaultMaxQueuedImageBytes caps the stored (base64) image data queued per
+// session, so a queue can't grow the database without bound. 64 MiB of
+// base64 is ~48 MiB of raw image bytes: room for a few max-size messages.
+const DefaultMaxQueuedImageBytes int64 = 64 << 20
+
+var ErrEmptyItem = errors.New("message or image required")
+var ErrQueuedImagesTooLarge = errors.New("queued images for this session exceed the size limit")
 
 // ItemsTableDDL creates the queue items table. Registered in server.initDB.
 const ItemsTableDDL = `CREATE TABLE IF NOT EXISTS chat_queue_items (
@@ -33,6 +46,17 @@ const ItemsTableDDL = `CREATE TABLE IF NOT EXISTS chat_queue_items (
 // ItemsSessionIndexDDL speeds up the List + drainer scans.
 const ItemsSessionIndexDDL = `CREATE INDEX IF NOT EXISTS chat_queue_items_session_idx
 	ON chat_queue_items(session_id, position)`
+
+// ImagesTableDDL creates the per-item image table. Registered in server.initDB
+// after the items table.
+const ImagesTableDDL = `CREATE TABLE IF NOT EXISTS chat_queue_images (
+	session_id TEXT NOT NULL,
+	position   INTEGER NOT NULL,
+	idx        INTEGER NOT NULL,
+	mime_type  TEXT NOT NULL,
+	data       TEXT NOT NULL,
+	PRIMARY KEY (session_id, position, idx)
+)`
 
 // StateTableDDL creates the per-session settings table. `next_position` holds
 // the next monotonic position for this session: positions are never reused even
@@ -50,7 +74,11 @@ type Item struct {
 	Position    int64     `json:"position"`
 	Message     string    `json:"message"`
 	DisplayText string    `json:"displayText"`
+	ImageCount  int       `json:"imageCount"`
 	CreatedAt   time.Time `json:"createdAt"`
+	// Images is filled only when an item is taken off the queue (PopHead /
+	// Take); listings carry just ImageCount so image data never rides along.
+	Images []chat.Image `json:"-"`
 }
 
 // Snapshot is the full state returned to the browser: the ordered items plus
@@ -64,12 +92,13 @@ type Snapshot struct {
 // schema must already be created (see ItemsTableDDL / StateTableDDL,
 // registered in server.initDB).
 type Store struct {
-	db  *sql.DB
-	Now func() time.Time
+	db                  *sql.DB
+	Now                 func() time.Time
+	MaxQueuedImageBytes int64
 }
 
 func NewStore(db *sql.DB) *Store {
-	return &Store{db: db, Now: time.Now}
+	return &Store{db: db, Now: time.Now, MaxQueuedImageBytes: DefaultMaxQueuedImageBytes}
 }
 
 func (s *Store) now() time.Time {
@@ -87,8 +116,10 @@ func (s *Store) List(sessionID string) (Snapshot, error) {
 		return Snapshot{}, errors.New("sessionID is required")
 	}
 	rows, err := s.db.Query(
-		`SELECT position, message, display_text, created_at
-		 FROM chat_queue_items WHERE session_id = ? ORDER BY position ASC`,
+		`SELECT q.position, q.message, q.display_text, q.created_at,
+		        (SELECT COUNT(*) FROM chat_queue_images i
+		         WHERE i.session_id = q.session_id AND i.position = q.position)
+		 FROM chat_queue_items q WHERE q.session_id = ? ORDER BY q.position ASC`,
 		sessionID,
 	)
 	if err != nil {
@@ -99,7 +130,7 @@ func (s *Store) List(sessionID string) (Snapshot, error) {
 	for rows.Next() {
 		var item Item
 		item.SessionID = sessionID
-		if err := rows.Scan(&item.Position, &item.Message, &item.DisplayText, &item.CreatedAt); err != nil {
+		if err := rows.Scan(&item.Position, &item.Message, &item.DisplayText, &item.CreatedAt, &item.ImageCount); err != nil {
 			return Snapshot{}, fmt.Errorf("scan item: %w", err)
 		}
 		items = append(items, item)
@@ -136,13 +167,16 @@ func (s *Store) isPaused(sessionID string) (bool, error) {
 
 // Add appends an item to the session's queue and returns the new row. The
 // position is the previous max+1 (or 1 if the queue was empty); positions are
-// monotonic per session, never reused.
-func (s *Store) Add(sessionID, message, displayText string) (Item, error) {
+// monotonic per session, never reused. The message may be empty when images
+// are attached (the same rule as chat.ParseRequest). Images are stored in
+// order; ErrQueuedImagesTooLarge is returned when they would push the
+// session's queued image data past MaxQueuedImageBytes.
+func (s *Store) Add(sessionID, message, displayText string, images []chat.Image) (Item, error) {
 	if sessionID == "" {
 		return Item{}, errors.New("sessionID is required")
 	}
-	if message == "" {
-		return Item{}, errors.New("message is required")
+	if message == "" && len(images) == 0 {
+		return Item{}, ErrEmptyItem
 	}
 	if displayText == "" {
 		displayText = message
@@ -153,6 +187,21 @@ func (s *Store) Add(sessionID, message, displayText string) (Item, error) {
 		return Item{}, fmt.Errorf("begin tx: %w", err)
 	}
 	defer tx.Rollback()
+	if len(images) > 0 {
+		var newBytes int64
+		for _, img := range images {
+			newBytes += int64(len(img.Data))
+		}
+		var queuedBytes int64
+		if err := tx.QueryRow(
+			`SELECT COALESCE(SUM(LENGTH(data)), 0) FROM chat_queue_images WHERE session_id = ?`, sessionID,
+		).Scan(&queuedBytes); err != nil {
+			return Item{}, fmt.Errorf("sum queued images: %w", err)
+		}
+		if queuedBytes+newBytes > s.MaxQueuedImageBytes {
+			return Item{}, ErrQueuedImagesTooLarge
+		}
+	}
 	// Take the next position from chat_queue_state.next_position and bump it,
 	// so positions are monotonic per session even across removals — that keeps
 	// position usable as a stable identifier on the client.
@@ -183,6 +232,15 @@ func (s *Store) Add(sessionID, message, displayText string) (Item, error) {
 	); err != nil {
 		return Item{}, fmt.Errorf("insert item: %w", err)
 	}
+	for idx, img := range images {
+		if _, err := tx.Exec(
+			`INSERT INTO chat_queue_images (session_id, position, idx, mime_type, data)
+			 VALUES (?, ?, ?, ?, ?)`,
+			sessionID, next, idx, img.MimeType, img.Data,
+		); err != nil {
+			return Item{}, fmt.Errorf("insert image: %w", err)
+		}
+	}
 	if err := tx.Commit(); err != nil {
 		return Item{}, fmt.Errorf("commit: %w", err)
 	}
@@ -191,51 +249,106 @@ func (s *Store) Add(sessionID, message, displayText string) (Item, error) {
 		Position:    next,
 		Message:     message,
 		DisplayText: displayText,
+		ImageCount:  len(images),
 		CreatedAt:   now,
 	}, nil
 }
 
-// Remove deletes a single item by (sessionID, position). Returns nil if the
-// row didn't exist — idempotent so the UI can fire-and-forget without racing.
+// Remove deletes a single item (and its images) by (sessionID, position).
+// Returns nil if the row didn't exist — idempotent so the UI can
+// fire-and-forget without racing.
 func (s *Store) Remove(sessionID string, position int64) error {
 	if sessionID == "" {
 		return errors.New("sessionID is required")
 	}
-	_, err := s.db.Exec(
+	tx, err := s.db.Begin()
+	if err != nil {
+		return fmt.Errorf("begin tx: %w", err)
+	}
+	defer tx.Rollback()
+	if err := deleteItem(tx, sessionID, position); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+func deleteItem(tx *sql.Tx, sessionID string, position int64) error {
+	if _, err := tx.Exec(
+		`DELETE FROM chat_queue_images WHERE session_id = ? AND position = ?`,
+		sessionID, position,
+	); err != nil {
+		return fmt.Errorf("delete images: %w", err)
+	}
+	if _, err := tx.Exec(
 		`DELETE FROM chat_queue_items WHERE session_id = ? AND position = ?`,
 		sessionID, position,
-	)
-	if err != nil {
+	); err != nil {
 		return fmt.Errorf("delete item: %w", err)
 	}
 	return nil
 }
 
-// PopHead removes and returns the lowest-position item for a session. Returns
-// (Item{}, false, nil) if the queue is empty — used by the autonomous drainer
-// when the worker is idle.
+// PopHead removes and returns the lowest-position item for a session, images
+// included, in one transaction. Returns (Item{}, false, nil) if the queue is
+// empty — used by the autonomous drainer when the worker is idle.
 func (s *Store) PopHead(sessionID string) (Item, bool, error) {
+	return s.take(sessionID, `SELECT position, message, display_text, created_at
+		 FROM chat_queue_items WHERE session_id = ? ORDER BY position ASC LIMIT 1`, sessionID)
+}
+
+// Take removes and returns one item by position, images included, in one
+// transaction. Returns (Item{}, false, nil) if it no longer exists (e.g. the
+// drainer dispatched it first). Backs the panel's send-now and edit actions.
+func (s *Store) Take(sessionID string, position int64) (Item, bool, error) {
+	return s.take(sessionID, `SELECT position, message, display_text, created_at
+		 FROM chat_queue_items WHERE session_id = ? AND position = ?`, sessionID, position)
+}
+
+func (s *Store) take(sessionID, selectItem string, args ...any) (Item, bool, error) {
 	if sessionID == "" {
 		return Item{}, false, errors.New("sessionID is required")
 	}
-	row := s.db.QueryRow(
-		`SELECT position, message, display_text, created_at
-		 FROM chat_queue_items WHERE session_id = ? ORDER BY position ASC LIMIT 1`,
-		sessionID,
-	)
-	var item Item
-	item.SessionID = sessionID
-	if err := row.Scan(&item.Position, &item.Message, &item.DisplayText, &item.CreatedAt); err != nil {
+	tx, err := s.db.Begin()
+	if err != nil {
+		return Item{}, false, fmt.Errorf("begin tx: %w", err)
+	}
+	defer tx.Rollback()
+	item := Item{SessionID: sessionID}
+	if err := tx.QueryRow(selectItem, args...).Scan(&item.Position, &item.Message, &item.DisplayText, &item.CreatedAt); err != nil {
 		if err == sql.ErrNoRows {
 			return Item{}, false, nil
 		}
-		return Item{}, false, fmt.Errorf("query head: %w", err)
+		return Item{}, false, fmt.Errorf("query item: %w", err)
 	}
-	if _, err := s.db.Exec(
-		`DELETE FROM chat_queue_items WHERE session_id = ? AND position = ?`,
+	rows, err := tx.Query(
+		`SELECT mime_type, data FROM chat_queue_images
+		 WHERE session_id = ? AND position = ? ORDER BY idx ASC`,
 		sessionID, item.Position,
-	); err != nil {
-		return Item{}, false, fmt.Errorf("delete head: %w", err)
+	)
+	if err != nil {
+		return Item{}, false, fmt.Errorf("query images: %w", err)
+	}
+	for rows.Next() {
+		img := chat.Image{Type: "image"}
+		if err := rows.Scan(&img.MimeType, &img.Data); err != nil {
+			rows.Close()
+			return Item{}, false, fmt.Errorf("scan image: %w", err)
+		}
+		item.Images = append(item.Images, img)
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return Item{}, false, fmt.Errorf("iterate images: %w", err)
+	}
+	if err := rows.Close(); err != nil {
+		return Item{}, false, fmt.Errorf("close images: %w", err)
+	}
+	item.ImageCount = len(item.Images)
+	if err := deleteItem(tx, sessionID, item.Position); err != nil {
+		return Item{}, false, err
+	}
+	if err := tx.Commit(); err != nil {
+		return Item{}, false, fmt.Errorf("commit: %w", err)
 	}
 	return item, true, nil
 }
@@ -297,6 +410,9 @@ func (s *Store) Clear(sessionID string) error {
 		return fmt.Errorf("begin tx: %w", err)
 	}
 	defer tx.Rollback()
+	if _, err := tx.Exec(`DELETE FROM chat_queue_images WHERE session_id = ?`, sessionID); err != nil {
+		return fmt.Errorf("clear images: %w", err)
+	}
 	if _, err := tx.Exec(`DELETE FROM chat_queue_items WHERE session_id = ?`, sessionID); err != nil {
 		return fmt.Errorf("clear items: %w", err)
 	}
