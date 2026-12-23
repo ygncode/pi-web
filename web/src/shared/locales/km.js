@@ -287,6 +287,8 @@ export default {
   'composer.queueDelete': 'លុប',
   'composer.queueSendNow': 'ផ្ញើឥឡូវ',
   'composer.queueExit': 'ចេញ',
+  'composer.queueImageCount': 'រូបភាពដែលបានភ្ជាប់៖ {count}',
+  'composer.queueAddFailed': 'មិនអាចដាក់សារក្នុងជួរបាន៖ {error}',
   'composer.queueSavedLocally': 'ផ្ញើស្វ័យប្រវត្តិ',
   'composer.queueSavedLocallyHint':
     'សារក្នុងជួរត្រូវបានរក្សាទុកនៅលើម៉ាស៊ីនមេ ហើយនឹងផ្ញើដោយស្វ័យប្រវត្តិនៅពេលកម្មករទំនេរ — ទោះបីអ្នកបិទកម្មវិធីរុករកក៏ដោយ',

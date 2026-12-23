@@ -145,7 +145,9 @@ keys, so `e2e/lib/stub-pi/pi` answers the line-delimited JSON protocol:
   appends a user turn + a deterministic
   `Stub reply: <prompt>` assistant turn to the session JSONL (like real pi owns
   the file) and emits `agent_start`, then `message_update` / `message_end` /
-  `turn_end` / `agent_end`, followed by `agent_settled`.
+  `turn_end` / `agent_end`, followed by `agent_settled`. A prompt carrying
+  images replies `Stub reply: <prompt> (images: <mime>/<bytes>, …)` so specs
+  can assert exactly which images pi received.
 
 Markers in the prompt change the timing: `[[slow:MS]]` holds the run open,
 `[[steps:N:MS]]` runs N agent-loop steps (each a finished text block + tool

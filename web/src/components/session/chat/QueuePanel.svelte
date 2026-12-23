@@ -1,6 +1,6 @@
 <script>
   import { onMount } from 'svelte';
-  import { icon, Play, Pause, X, CornerDownRight, Layers } from '../../../shared/icons.js';
+  import { icon, Play, Pause, X, CornerDownRight, Layers, Image } from '../../../shared/icons.js';
   import { t } from '../../../shared/i18n.js';
 
   let { store } = $props();
@@ -30,7 +30,8 @@
 
   function chipText(item) {
     const raw = (item.displayText || item.text || '').trim();
-    return raw || t('composer.attachmentText');
+    if (raw || item.imageCount > 0) return raw;
+    return t('composer.attachmentText');
   }
 
   function onResume() {
@@ -219,6 +220,15 @@
             {@html icon(item.kind === 'steer' ? CornerDownRight : Layers, { size: 12 })}
           </span>
           <span class="pi-queue-item-text">{chipText(item)}</span>
+          {#if item.imageCount > 0}
+            <span
+              class="pi-queue-item-images"
+              title={t('composer.queueImageCount', { count: item.imageCount })}
+              aria-label={t('composer.queueImageCount', { count: item.imageCount })}
+            >
+              {@html icon(Image, { size: 12 })}<span>{item.imageCount}</span>
+            </span>
+          {/if}
           {#if item.kind === 'steer'}
             <span class="pi-queue-item-tag">{t('composer.steerTag')}</span>
           {/if}

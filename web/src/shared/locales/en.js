@@ -289,6 +289,8 @@ export default {
   'composer.queueDelete': 'delete',
   'composer.queueSendNow': 'send now',
   'composer.queueExit': 'exit',
+  'composer.queueImageCount': 'Images attached: {count}',
+  'composer.queueAddFailed': 'Could not queue the message: {error}',
   'composer.queueSavedLocally': 'auto-sending',
   'composer.queueSavedLocallyHint':
     'Queued messages are saved on the server and will be sent automatically when the worker is idle — even if you close the browser',

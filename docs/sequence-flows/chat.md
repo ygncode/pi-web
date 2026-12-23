@@ -251,6 +251,27 @@ pause/resume, and per-row delete / send-now / edit actions.
   queue mutation arrives, the drainer pops the head item and feeds it to
   `chatSender.Send`. The browser is just a viewer; queues survive refreshes,
   browser closes, and pi-web restarts.
+- **Images** ride along with a queued message. When the composer has image
+  attachments, Queue posts the same multipart form as `/api/chat` (`message`,
+  `images`, plus `displayText`), parsed by `chat.ParseRequest` with the same
+  limits (10 MB per image, 32 MB per request, sniffed `image/*` only; the
+  message may be empty when images are present). The images are stored base64
+  in `chat_queue_images` (one row per image, ordered by `idx`), and the drainer
+  sends them as `chat.Request.Images`. Listings only carry `imageCount`, which
+  the panel shows as an image icon plus count; image data never rides on GET.
+  A session's queued image data is capped at 64 MiB of base64 (~48 MiB raw,
+  `chatqueue.DefaultMaxQueuedImageBytes`): a POST past it gets **413** and the
+  browser gives the draft and its images back with a toast. Images are deleted
+  with their item in every path (drain, take, delete, clear), in the same
+  transaction.
+- **Send now / Edit** (↩ / **E** on a queued row) call
+  `POST /api/chat/queue/take`, which atomically removes the item and returns it
+  *with* its images. Send now re-sends it through `POST /api/chat`; Edit puts
+  the text back in the textarea and the images back as composer attachments.
+  Because the images come from the server, both work after a reload, when the
+  browser no longer holds the original files. If the take returns 404 (the
+  drainer dispatched the item first), the browser does nothing, so a message
+  is never sent twice.
 - **Pause / Resume** (header button): pause is per-session state in
   `chat_queue_state.paused`, so it persists across tabs and reloads. The
   drainer skips paused sessions; resuming PATCHes `paused=false` and kicks the
@@ -262,10 +283,11 @@ pause/resume, and per-row delete / send-now / edit actions.
 
 REST surface (single handler in `internal/server/chat_queue.go`):
 
-- `GET    /api/chat/queue?id=<sessionID>`            → `{items, paused}`
-- `POST   /api/chat/queue?id=<sessionID>`            body `{message, displayText}`
+- `GET    /api/chat/queue?id=<sessionID>`            → `{items, paused}` (each item has `imageCount`)
+- `POST   /api/chat/queue?id=<sessionID>`            JSON `{message, displayText}`, or multipart `message` + `images` + `displayText` → the item (with `imageCount`); 413 past the per-session image cap
 - `DELETE /api/chat/queue?id=<sessionID>&position=N`
 - `PATCH  /api/chat/queue?id=<sessionID>`            body `{paused}`
+- `POST   /api/chat/queue/take?id=<sessionID>&position=N` → the removed item with `images: [{type, data, mimeType}]`; 404 if it is already gone
 
 On every mutation the server broadcasts an SSE `queue` event on the session
 topic; `live-events.js` translates it to a `pi-queue-event` window event that
@@ -275,7 +297,8 @@ polling.
 
 State lives in `web/src/components/session/chat/queue-store.svelte.js` (a
 Svelte 5 `$state` class with `items`, `paused`, `focusIndex`). The runtime glue
-in `steer-queue.js` calls `queue-api.js` for the queued-side mutations, and
+in `steer-queue.js` calls `queue-api.js` for the queued-side mutations
+(`add` with files posts multipart; `take` backs send-now and edit), and
 installs `sendNow` / `edit` / `resume` callbacks the panel calls back into. An
 `activeRun` flag — driven solely by the `pi-chat-message-sent` (→ true) and
 `pi-worker-done` (→ false) events — distinguishes the run-starting message
@@ -286,4 +309,4 @@ the user removes them.
 
 ---
 
-**E2E coverage:** `e2e/tests/chat.spec.ts` drives this flow end-to-end with a stub `pi` worker (`e2e/lib/stub-pi/pi`); `e2e/tests/steer-queue.spec.ts` covers the steer/queue flow. See [docs/dev/e2e-testing.md](../dev/e2e-testing.md).
+**E2E coverage:** `e2e/tests/chat.spec.ts` drives this flow end-to-end with a stub `pi` worker (`e2e/lib/stub-pi/pi`); `e2e/tests/steer-queue.spec.ts` covers the steer/queue flow; `e2e/tests/queue-images.spec.ts` covers queued image messages across a reload. See [docs/dev/e2e-testing.md](../dev/e2e-testing.md).

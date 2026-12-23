@@ -16,7 +16,7 @@ func newTestStore(t *testing.T) *Store {
 	}
 	t.Cleanup(func() { db.Close() })
 	db.SetMaxOpenConns(1)
-	for _, stmt := range []string{ItemsTableDDL, ItemsSessionIndexDDL, StateTableDDL} {
+	for _, stmt := range []string{ItemsTableDDL, ItemsSessionIndexDDL, ImagesTableDDL, StateTableDDL} {
 		if _, err := db.Exec(stmt); err != nil {
 			t.Fatalf("apply schema: %v", err)
 		}
@@ -29,10 +29,10 @@ func newTestStore(t *testing.T) *Store {
 
 func TestAddListRemove(t *testing.T) {
 	s := newTestStore(t)
-	if _, err := s.Add("sess-1", "hello", "hello"); err != nil {
+	if _, err := s.Add("sess-1", "hello", "hello", nil); err != nil {
 		t.Fatalf("Add hello: %v", err)
 	}
-	if _, err := s.Add("sess-1", "world", "world"); err != nil {
+	if _, err := s.Add("sess-1", "world", "world", nil); err != nil {
 		t.Fatalf("Add world: %v", err)
 	}
 	snap, err := s.List("sess-1")
@@ -60,11 +60,11 @@ func TestAddListRemove(t *testing.T) {
 
 func TestPositionsAreNotReused(t *testing.T) {
 	s := newTestStore(t)
-	a, _ := s.Add("sess-1", "a", "a")
+	a, _ := s.Add("sess-1", "a", "a", nil)
 	if err := s.Remove("sess-1", a.Position); err != nil {
 		t.Fatalf("remove a: %v", err)
 	}
-	b, err := s.Add("sess-1", "b", "b")
+	b, err := s.Add("sess-1", "b", "b", nil)
 	if err != nil {
 		t.Fatalf("Add b: %v", err)
 	}
@@ -78,8 +78,8 @@ func TestPopHead(t *testing.T) {
 	if _, ok, _ := s.PopHead("sess-1"); ok {
 		t.Fatalf("expected empty pop")
 	}
-	s.Add("sess-1", "one", "one")
-	s.Add("sess-1", "two", "two")
+	s.Add("sess-1", "one", "one", nil)
+	s.Add("sess-1", "two", "two", nil)
 	item, ok, err := s.PopHead("sess-1")
 	if err != nil || !ok || item.Message != "one" {
 		t.Fatalf("PopHead 1: ok=%v err=%v item=%#v", ok, err, item)
@@ -117,8 +117,8 @@ func TestPauseRoundtrip(t *testing.T) {
 
 func TestSessionsWithItemsSkipsPaused(t *testing.T) {
 	s := newTestStore(t)
-	s.Add("active", "a", "a")
-	s.Add("paused-with-items", "b", "b")
+	s.Add("active", "a", "a", nil)
+	s.Add("paused-with-items", "b", "b", nil)
 	s.SetPaused("paused-with-items", true)
 	s.SetPaused("paused-empty", true) // paused but no items — should not appear
 
@@ -133,9 +133,9 @@ func TestSessionsWithItemsSkipsPaused(t *testing.T) {
 
 func TestSessionsIsolated(t *testing.T) {
 	s := newTestStore(t)
-	s.Add("A", "a-1", "a-1")
-	s.Add("B", "b-1", "b-1")
-	s.Add("A", "a-2", "a-2")
+	s.Add("A", "a-1", "a-1", nil)
+	s.Add("B", "b-1", "b-1", nil)
+	s.Add("A", "a-2", "a-2", nil)
 
 	a, _ := s.List("A")
 	if len(a.Items) != 2 || a.Items[0].Message != "a-1" || a.Items[1].Message != "a-2" {
@@ -149,7 +149,7 @@ func TestSessionsIsolated(t *testing.T) {
 
 func TestClearDropsItemsAndPause(t *testing.T) {
 	s := newTestStore(t)
-	s.Add("X", "x", "x")
+	s.Add("X", "x", "x", nil)
 	s.SetPaused("X", true)
 	if err := s.Clear("X"); err != nil {
 		t.Fatalf("Clear: %v", err)
@@ -162,7 +162,7 @@ func TestClearDropsItemsAndPause(t *testing.T) {
 
 func TestAddRejectsEmptyMessage(t *testing.T) {
 	s := newTestStore(t)
-	if _, err := s.Add("sess", "", ""); err == nil {
+	if _, err := s.Add("sess", "", "", nil); err == nil {
 		t.Fatalf("expected error for empty message")
 	}
 }

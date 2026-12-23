@@ -287,6 +287,8 @@ export default {
   'composer.queueDelete': 'xóa',
   'composer.queueSendNow': 'gửi ngay',
   'composer.queueExit': 'thoát',
+  'composer.queueImageCount': 'Ảnh đã đính kèm: {count}',
+  'composer.queueAddFailed': 'Không thể xếp tin nhắn vào hàng đợi: {error}',
   'composer.queueSavedLocally': 'tự động gửi',
   'composer.queueSavedLocallyHint':
     'Tin nhắn trong hàng đợi được lưu trên máy chủ và sẽ tự động gửi khi worker rảnh — ngay cả khi bạn đóng trình duyệt',

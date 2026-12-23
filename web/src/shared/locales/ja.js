@@ -289,6 +289,8 @@ export default {
   'composer.queueDelete': '削除',
   'composer.queueSendNow': '今すぐ送信',
   'composer.queueExit': '終了',
+  'composer.queueImageCount': '添付画像: {count}',
+  'composer.queueAddFailed': 'メッセージをキューに入れられませんでした: {error}',
   'composer.queueSavedLocally': '自動送信',
   'composer.queueSavedLocallyHint':
     'キュー内のメッセージはサーバーに保存され、ワーカーが待機中になると自動的に送信されます — ブラウザを閉じても',

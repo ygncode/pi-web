@@ -27,6 +27,7 @@ func newQueueTestDB(t *testing.T) *sql.DB {
 	for _, stmt := range []string{
 		chatqueue.ItemsTableDDL,
 		chatqueue.ItemsSessionIndexDDL,
+		chatqueue.ImagesTableDDL,
 		chatqueue.StateTableDDL,
 	} {
 		if _, err := db.Exec(stmt); err != nil {

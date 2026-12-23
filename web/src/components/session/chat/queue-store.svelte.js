@@ -29,7 +29,7 @@ export class QueueStore {
   #steerSeq = 0;
   #pendingRefresh = false;
 
-  /** @param {{ api?: { list, add, remove, setPaused }|null }} [opts] */
+  /** @param {{ api?: { list, add, take, remove, setPaused }|null }} [opts] */
   constructor({ api = null } = {}) {
     this.#api = api;
   }
@@ -87,7 +87,7 @@ export class QueueStore {
       position: entry.position,
       text: String(entry.message ?? ''),
       displayText: String(entry.displayText ?? entry.message ?? ''),
-      files: [],
+      imageCount: Number(entry.imageCount) || 0,
     }));
     this.items = [...queued, ...steers];
     this.paused = !!snapshot?.paused;
@@ -96,27 +96,28 @@ export class QueueStore {
 
   // ── Mutations (queued items go through the API) ───────────────────────────
 
-  /** Append a server-side queued item. Returns the canonical item or null on
-   *  failure. We do a fresh list() after POST instead of awaiting `refresh()`
+  /** Append a server-side queued item (with any image files). Returns the
+   *  canonical item, or null without an api; a failed POST rejects so the
+   *  caller can give the draft back to the user. We do a fresh list() after POST instead of awaiting `refresh()`
    *  — refresh's in-flight-promise coalescing would otherwise hand us back a
    *  snapshot taken *before* our insert if another refresh was already
    *  in-flight (very easy to hit during rapid double-queue clicks). */
-  enqueueQueued = async ({ message, displayText } = {}) => {
+  enqueueQueued = async ({ message, displayText, files = [] } = {}) => {
     if (!this.#api) return null;
+    const item = await this.#api.add(message, displayText, files);
     try {
-      const item = await this.#api.add(message, displayText);
-      const snapshot = await this.#api.list();
-      this.#mergeServerSnapshot(snapshot);
-      return {
-        id: `q-${item.position}`,
-        kind: 'queued',
-        position: item.position,
-        text: String(item.message ?? message ?? ''),
-        displayText: String(item.displayText ?? displayText ?? message ?? ''),
-      };
+      this.#mergeServerSnapshot(await this.#api.list());
     } catch {
-      return null;
+      /* the item is queued; the next SSE refresh shows it. */
     }
+    return {
+      id: `q-${item.position}`,
+      kind: 'queued',
+      position: item.position,
+      text: String(item.message ?? message ?? ''),
+      displayText: String(item.displayText ?? displayText ?? message ?? ''),
+      imageCount: Number(item.imageCount) || 0,
+    };
   };
 
   /** Push a transient steer chip (browser-only, never persisted). */
@@ -158,8 +159,8 @@ export class QueueStore {
   };
 
   /** Remove and return an item by id without touching the server. The runtime
-   *  uses this when it has already removed the row server-side (e.g., sendNow
-   *  is implemented as "remove + send via /api/chat"). */
+   *  uses this when it has already taken the row server-side (sendNow is
+   *  "take + send via /api/chat", edit is "take + restore into the composer"). */
   takeLocalById = (id) => {
     const idx = this.items.findIndex((item) => item.id === id);
     if (idx < 0) return null;

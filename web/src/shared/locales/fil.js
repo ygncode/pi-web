@@ -291,6 +291,8 @@ export default {
   'composer.queueDelete': 'burahin',
   'composer.queueSendNow': 'ipadala ngayon',
   'composer.queueExit': 'lumabas',
+  'composer.queueImageCount': 'Mga nakakabit na larawan: {count}',
+  'composer.queueAddFailed': 'Hindi maipila ang mensahe: {error}',
   'composer.queueSavedLocally': 'awtomatiko',
   'composer.queueSavedLocallyHint':
     'Ang mga nakapilang mensahe ay naka-save sa server at awtomatikong ipapadala kapag idle ang worker — kahit isara mo ang browser',
