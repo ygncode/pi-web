@@ -3,6 +3,7 @@ import { render, screen, waitFor } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { SvelteSet } from 'svelte/reactivity';
 import SessionSidebarSessions from './SessionSidebarSessions.svelte';
+import { sessionTitle, setSessionTitle } from '../../session/session-title.svelte.js';
 
 describe('SessionSidebarSessions', () => {
   it('loads sessions for the active project and highlights the current session', async () => {
@@ -49,6 +50,42 @@ describe('SessionSidebarSessions', () => {
     expect(activeIndicator.textContent).not.toBe('');
     expect(activeIndicator.style.fontFamily).toContain('runcat');
     expect(activeIndicator).toHaveClass('sidebar-session-indicator--running');
+  });
+
+  it("shows the open session's new title as soon as it is renamed or auto-titled", async () => {
+    sessionTitle.id = '';
+    sessionTitle.name = '';
+    const fetchSessions = vi.fn().mockResolvedValue({
+      sessions: [
+        {
+          ID: 'current.jsonl',
+          Name: '',
+          Project: '/repo/pi-web',
+          LastActivity: '2026-07-28T10:00:00Z',
+        },
+        {
+          ID: 'other.jsonl',
+          Name: 'Other work',
+          Project: '/repo/pi-web',
+          LastActivity: '2026-07-27T10:00:00Z',
+        },
+      ],
+    });
+
+    render(SessionSidebarSessions, {
+      props: { cwd: '/repo/pi-web', currentSessionId: 'current.jsonl', fetchSessions },
+    });
+    expect(await screen.findByRole('link', { name: /current\.jsonl/ })).toBeInTheDocument();
+
+    setSessionTitle('Yo Explain Work', 'current.jsonl');
+
+    expect(await screen.findByRole('link', { name: /Yo Explain Work/ })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(screen.getByRole('link', { name: /Other work/ })).toBeInTheDocument();
+    sessionTitle.id = '';
+    sessionTitle.name = '';
   });
 
   it('switches the sidebar to sessions from a selected project', async () => {

@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/sve
 import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 import userEvent from '@testing-library/user-event';
 import SessionSidebarProjects from './SessionSidebarProjects.svelte';
+import { sessionTitle, setSessionTitle } from '../../session/session-title.svelte.js';
 
 function session(id, name, project) {
   return {
@@ -267,6 +268,44 @@ describe('SessionSidebarProjects', () => {
     );
     expect(screen.getByRole('link', { name: 'Bundled second session' })).toBeInTheDocument();
     expect(fetchSessions).not.toHaveBeenCalled();
+  });
+
+  it("shows the open session's new title without refetching", async () => {
+    sessionTitle.id = '';
+    sessionTitle.name = '';
+    const fetchProjects = vi.fn().mockResolvedValue({
+      projects: [{ path: '/repo/pi-video-pipeline', sessionCount: 1 }],
+      total: 1,
+      currentSessions: [
+        session('2026-12-23T07-02-59.587Z_fe8ee1f.jsonl', '', '/repo/pi-video-pipeline'),
+      ],
+      currentSessionsTotal: 1,
+    });
+    const fetchSessions = vi.fn();
+
+    render(SessionSidebarProjects, {
+      props: {
+        cwd: '/repo/pi-video-pipeline',
+        currentSessionId: '2026-12-23T07-02-59.587Z_fe8ee1f.jsonl',
+        fetchProjects,
+        fetchSessions,
+      },
+    });
+    expect(await screen.findByRole('link', { name: /2026-12-23T07-02-59/ })).toBeInTheDocument();
+
+    // A different session's title must not leak into this row.
+    setSessionTitle('Someone else', 'other.jsonl');
+    expect(screen.getByRole('link', { name: /2026-12-23T07-02-59/ })).toBeInTheDocument();
+
+    setSessionTitle('Yo Explain Work', '2026-12-23T07-02-59.587Z_fe8ee1f.jsonl');
+    expect(await screen.findByRole('link', { name: 'Yo Explain Work' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(fetchProjects).toHaveBeenCalledOnce();
+    expect(fetchSessions).not.toHaveBeenCalled();
+    sessionTitle.id = '';
+    sessionTitle.name = '';
   });
 
   it('starts a new session from an empty project', async () => {

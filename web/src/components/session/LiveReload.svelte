@@ -117,7 +117,7 @@
       return updateStatsDom(entries, { documentImpl });
     }
     function updateTitle(name) {
-      setSessionTitle(name);
+      setSessionTitle(name, sessId);
     }
 
     const sessId = getSessionIdFromLocation({ locationImpl: windowImpl.location });

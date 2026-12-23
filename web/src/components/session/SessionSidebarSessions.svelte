@@ -23,6 +23,7 @@
   import { prefetchSession } from '../../routes/session-prefetch.js';
   import { getSpinnerConfig } from '../../session/live/chat-preview.js';
   import { sessionRuntime } from '../../session/session-runtime.js';
+  import { sessionTitle } from '../../session/session-title.svelte.js';
 
   let {
     cwd = '',
@@ -393,7 +394,11 @@
           >
             <span class="sidebar-session-copy">
               <span class="sidebar-session-heading">
-                <span class="sidebar-session-title">{session.name || session.id}</span>
+                <span class="sidebar-session-title"
+                  >{(session.id === sessionTitle.id && sessionTitle.name) ||
+                    session.name ||
+                    session.id}</span
+                >
                 {#if activeSession}
                   <span
                     class="sidebar-session-indicator"
