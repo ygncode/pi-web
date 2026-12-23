@@ -33,7 +33,12 @@ test("starts a new session from an empty project in the sidebar", async ({
 
   const list = page.locator(".sidebar-projects-list");
   const heading = list.locator(".sidebar-project-heading", { hasText: basename(emptyDir) });
-  await heading.scrollIntoViewIfNeeded();
+  // Empty projects sort last and the list pages in 20 at a time on scroll; in a
+  // full parallel run the new project is usually past the first page.
+  await expect(async () => {
+    await list.evaluate((el) => (el.scrollTop = el.scrollHeight));
+    await expect(heading).toBeVisible({ timeout: 500 });
+  }).toPass({ timeout: 20_000 });
   await heading.click();
   await expect(heading).toHaveAttribute("aria-expanded", "true");
 
