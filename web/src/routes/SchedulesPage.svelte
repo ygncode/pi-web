@@ -36,12 +36,15 @@
     defaultFetchRecent,
   } from '../index/schedules.js';
   import { createAppEvents } from '../shared/app-events.js';
+  import { readRouteCache, writeRouteCache } from '../shared/route-cache.js';
 
-  let schedules = $state([]);
-  let loading = $state(true);
+  // A revisit renders the previous visit's lists at once, then refreshes them.
+  const cached = readRouteCache('schedules');
+  let schedules = $state(cached?.schedules || []);
+  let loading = $state(!cached);
   let loadError = $state('');
-  let models = $state([]);
-  let recent = $state([]);
+  let models = $state(cached?.models || []);
+  let recent = $state(cached?.recent || []);
 
   let editorOpen = $state(false);
   let editingId = $state('');
@@ -113,7 +116,7 @@
   }
 
   onMount(() => {
-    refresh();
+    refresh({ silent: !!cached });
     defaultFetchModels()
       .then((data) => {
         models = Array.isArray(data.models) ? data.models : [];
@@ -131,7 +134,10 @@
       },
     });
     events.connect();
-    return () => events.cleanup();
+    return () => {
+      events.cleanup();
+      writeRouteCache('schedules', $state.snapshot({ schedules, models, recent }));
+    };
   });
 
   function openCreate() {

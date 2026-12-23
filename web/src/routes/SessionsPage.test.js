@@ -131,3 +131,22 @@ describe('SessionsPage home view', () => {
     expect(chooserOpen()).toBe(false);
   });
 });
+
+describe('SessionsPage route cache', () => {
+  it('renders the previous list synchronously on revisit, then refreshes it', async () => {
+    stubApi({ homeView: 'list' });
+    const first = render(SessionsPage);
+    await vi.waitFor(() => expect(document.body.textContent).toContain('Newest'));
+    first.unmount();
+    fetch.mockClear();
+
+    render(SessionsPage);
+    // Painted from the cache before any fetch resolves: no loading state.
+    expect(document.body.textContent).toContain('Newest');
+    expect(document.body.textContent).toContain('Older');
+    expect(document.body.textContent).not.toContain('Loading sessions');
+    await vi.waitFor(() =>
+      expect(fetch.mock.calls.some(([url]) => String(url).startsWith('/api/sessions'))).toBe(true),
+    );
+  });
+});

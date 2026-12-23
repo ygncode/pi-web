@@ -1,5 +1,6 @@
 import { decodeBase64JSON } from '../session/data/session-data.js';
 import { t } from '../shared/i18n.js';
+import { readSessionCache, writeSessionCache } from '../shared/route-cache.js';
 import { consumeSessionPrefetch } from './session-prefetch.js';
 
 // The session route's HTML shell embeds the session payload (and scratchpad) in
@@ -125,6 +126,12 @@ export function buildSessionPageState({
   };
 }
 
+// Load order: the server-embedded bootstrap (first paint after a full page
+// load) → the payload this SPA last held for the session (a revisit, no
+// network) → a hover prefetch → a fresh fetch. A cached payload may be stale;
+// <LiveReload>'s catch-up on stream open compares it with the file and reloads
+// when it grew or was rewritten. The returned `data` is the raw /api/session
+// reply, which the caller writes back to the cache when the session unmounts.
 export async function loadSessionPageState({
   locationSearch = '',
   fetchImpl = fetch,
@@ -137,23 +144,32 @@ export async function loadSessionPageState({
   const params = new URLSearchParams(locationSearch);
   const sessionId = params.get('id') || '';
   if (!sessionId) throw new Error(t('session.missingId'));
+  const build = (data, scratchpad = '') => {
+    writeSessionCache(sessionId, data);
+    return {
+      ...buildSessionPageState({ sessionId, data, scratchpad, btoaImpl, TextEncoderImpl }),
+      data,
+    };
+  };
 
   // Prefer the payload embedded in the page shell — no fetch on first paint.
+  // It is consumed once: a later visit reads the newer cached state instead.
   const boot = readSessionBootstrap({ documentImpl, atobImpl, TextDecoderImpl });
   if (boot && boot.id === sessionId && boot.data) {
-    return buildSessionPageState({
-      sessionId,
-      data: boot.data,
-      scratchpad: boot.scratchpad || '',
-      btoaImpl,
-      TextEncoderImpl,
-    });
+    (documentImpl || document).getElementById('pi-session-bootstrap')?.remove?.();
+    return build(boot.data, boot.scratchpad || '');
   }
 
   // If SessionCard prefetched on hover, the response is already in-flight; reuse
   // it instead of starting a duplicate request. A rejected prefetch falls
   // through to a fresh fetch so a transient failure doesn't poison the view.
+  // A cache hit wins and drops the prefetch, which a later visit must not reuse.
   const prefetched = consumeSessionPrefetch(sessionId);
+  const cached = readSessionCache(sessionId);
+  if (cached) {
+    prefetched?.catch(() => {});
+    return build(cached);
+  }
   let data;
   if (prefetched) {
     try {
@@ -173,5 +189,5 @@ export async function loadSessionPageState({
   // Scratchpad is sidebar content, not on the first-paint path: returning ''
   // here lets the session render as soon as /api/session resolves, and
   // RightSidebar fetches the scratchpad itself when the prop is empty.
-  return buildSessionPageState({ sessionId, data, scratchpad: '', btoaImpl, TextEncoderImpl });
+  return build(data);
 }

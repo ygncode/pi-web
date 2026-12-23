@@ -6,6 +6,7 @@ import {
   newestLeaf,
 } from './session-page-data.js';
 import { prefetchSession, resetSessionPrefetch } from './session-prefetch.js';
+import { readSessionCache } from '../shared/route-cache.js';
 
 afterEach(() => resetSessionPrefetch());
 
@@ -197,5 +198,107 @@ describe('session-page-data', () => {
 
     expect(fetched).toBe(true);
     expect(state.title).toBe('Fetched');
+  });
+
+  describe('route cache', () => {
+    const okJson = (body) => ({ ok: true, json: async () => body });
+    const bootDoc = (id, name) => {
+      const el = {
+        textContent: Buffer.from(JSON.stringify({ id, data: { name, entries: [] } })).toString(
+          'base64',
+        ),
+        removed: false,
+        remove() {
+          this.removed = true;
+        },
+      };
+      return {
+        el,
+        getElementById: (key) => (key === 'pi-session-bootstrap' && !el.removed ? el : null),
+      };
+    };
+
+    it('reopens a session viewed earlier from the cache without any network', async () => {
+      const calls = [];
+      const fetchImpl = async (url) => {
+        calls.push(url);
+        return okJson({ name: 'First', header: {}, entries: [{ id: 'a' }] });
+      };
+      const first = await loadSessionPageState({
+        locationSearch: '?id=s.jsonl',
+        fetchImpl,
+        btoaImpl,
+      });
+      expect(first.data.name).toBe('First');
+
+      const again = await loadSessionPageState({
+        locationSearch: '?id=s.jsonl',
+        fetchImpl,
+        btoaImpl,
+      });
+      expect(again.title).toBe('First');
+      expect(decodePayload(again.payloadBase64).entries).toEqual([{ id: 'a' }]);
+      expect(calls).toEqual(['/api/session?id=s.jsonl&paginate=1']);
+    });
+
+    it('prefers the bootstrap over the cache, then uses the cache once it is consumed', async () => {
+      const doc = bootDoc('s.jsonl', 'Embedded');
+      const fetchImpl = async () => {
+        throw new Error('no fetch expected');
+      };
+      // An older cached payload for the same id must not beat the fresh shell.
+      await loadSessionPageState({
+        locationSearch: '?id=s.jsonl',
+        fetchImpl: async () => okJson({ name: 'Cached', entries: [] }),
+        btoaImpl,
+      });
+      const booted = await loadSessionPageState({
+        locationSearch: '?id=s.jsonl',
+        fetchImpl,
+        btoaImpl,
+        documentImpl: doc,
+      });
+      expect(booted.title).toBe('Embedded');
+      expect(doc.el.removed).toBe(true);
+      expect(readSessionCache('s.jsonl').name).toBe('Embedded');
+
+      const revisit = await loadSessionPageState({
+        locationSearch: '?id=s.jsonl',
+        fetchImpl,
+        btoaImpl,
+        documentImpl: doc,
+      });
+      expect(revisit.title).toBe('Embedded');
+    });
+
+    it('prefers the cache over an in-flight prefetch and drops that prefetch', async () => {
+      let calls = 0;
+      const fetchImpl = async () => {
+        calls += 1;
+        return okJson({ name: `Fetch ${calls}`, entries: [] });
+      };
+      await loadSessionPageState({ locationSearch: '?id=s.jsonl', fetchImpl, btoaImpl });
+      // A cached session is not prefetched again on hover.
+      prefetchSession('s.jsonl', { fetchImpl });
+      expect(calls).toBe(1);
+
+      const state = await loadSessionPageState({
+        locationSearch: '?id=s.jsonl',
+        fetchImpl,
+        btoaImpl,
+      });
+      expect(state.title).toBe('Fetch 1');
+    });
+
+    it('caches the raw reply, so the catch-up can compare its total and hash', async () => {
+      const reply = { name: 'S', entries: [{ id: 'a' }], total: 1, from: 0, hash: 'h1' };
+      const state = await loadSessionPageState({
+        locationSearch: '?id=s.jsonl',
+        fetchImpl: async () => okJson(reply),
+        btoaImpl,
+      });
+      expect(readSessionCache('s.jsonl')).toEqual(reply);
+      expect(decodePayload(state.payloadBase64)).toMatchObject({ total: 1, from: 0, hash: 'h1' });
+    });
   });
 });

@@ -41,7 +41,18 @@ An unrecognized browser path renders `NotFoundPage.svelte`. There is **no SPA lo
 
 API, SSE, PWA, sound, and static asset routes remain server-handled and are not intercepted by the SPA fallback.
 
+Revisited pages render instantly from an in-memory route cache, then refresh in the background (see [Route cache](#route-cache)).
+
 `/schedules` is reachable from the index and from a session view, so its entry points push `{ back: <origin url> }` as history state (`backState()` in `web/src/shared/navigation.js`) and the Schedules back button returns there; a direct deep link has no state and falls back to `/`.
+
+## Route cache
+
+Navigation destroys the page component, so `web/src/shared/route-cache.js` keeps each page's last state in a module-level `Map` for the SPA's lifetime (never localStorage). It is stale-while-revalidate: a page seeds its `$state` from the cache synchronously at component init, so the first frame shows the previous visit's content with no loading state (window scroll restoration on back/forward needs that content in place), then runs its usual fetch silently and writes the fresh state back on unmount.
+
+- `SessionsPage` caches `sessions`, `total` and the running-session snapshot (the status SSE snapshot corrects it). The refresh keeps the loaded window (`preserveWindow`).
+- `SettingsPage` caches the last server settings; localStorage values override them, since other pages write through localStorage.
+- `SchedulesPage` caches `schedules`, `models` and `recent`, and refreshes with `refresh({ silent: true })`.
+- Session payloads use `readSessionCache`/`writeSessionCache`, which keep the 12 most recently used sessions (payloads can be large). The entry is the raw `/api/session` reply, refreshed on unmount with the live model's entries, outline, `total`, `from`, `hash` and title. Load order is in [Viewing a session](../sequence-flows/session-viewing.md#2-session-route-data). A cached payload may be stale. `LiveReload`'s catch-up on stream open (`catchUpSessionReload`) compares its `total`/`hash` with the file and reloads when they differ.
 
 ## Sessions Index (`/`)
 

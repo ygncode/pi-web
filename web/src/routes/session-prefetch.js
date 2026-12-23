@@ -6,11 +6,14 @@
 // holds Promises, never the resolved payload, so a hit fed straight from the
 // network is still fresh by the time the route mounts.
 
+import { readSessionCache } from '../shared/route-cache.js';
+
 const inflight = new Map();
 const MAX_ENTRIES = 16;
 
 export function prefetchSession(id, { fetchImpl = fetch } = {}) {
-  if (!id || inflight.has(id)) return;
+  // A session viewed earlier opens from the route cache; no need to fetch it.
+  if (!id || inflight.has(id) || readSessionCache(id)) return;
   if (inflight.size >= MAX_ENTRIES) {
     const oldest = inflight.keys().next().value;
     if (oldest) inflight.delete(oldest);
