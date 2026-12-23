@@ -4,7 +4,6 @@ export default {
   'common.cancel': 'ပယ်ဖျက်',
   'common.close': 'ပိတ်',
   'common.closeNamed': '{name} ကိုပိတ်ရန်',
-  'common.create': 'ဖန်တီး',
   'common.add': 'ထည့်',
   'common.done': 'ပြီးပါပြီ',
   'common.save': 'သိမ်း',
@@ -20,32 +19,18 @@ export default {
   'common.copyFailed': 'ကူးယူ၍ မရပါ',
 
   // ── Sessions index ──
-  'index.title': 'ဆက်ရှင်များ',
   'index.searchSessions': 'ဆက်ရှင်များ ရှာဖွေ...',
   'index.sessionsCount': 'ဆက်ရှင် {count} ခု',
   'index.sessionCountOne': 'ဆက်ရှင် ၁ ခု',
-  'index.activeCount': '({count} ခု လှုပ်ရှားနေ)',
   'index.active': 'လှုပ်ရှားနေ',
-  'index.layoutTimeline': 'အချိန်ဇယား',
-  'index.layoutProjects': 'ပရောဂျက်များ',
   'index.dateToday': 'ယနေ့',
   'index.dateYesterday': 'မနေ့က',
   'index.datePrevious7Days': 'ပြီးခဲ့သည့် ၇ ရက်',
   'index.datePrevious30Days': 'ပြီးခဲ့သည့် ၃၀ ရက်',
   'index.dateOlder': 'ပိုဟောင်း',
-  'index.loadMore': 'ပိုမိုဖွင့်ရန်',
-  'index.loadingMore': 'ဖွင့်နေသည်…',
   'index.newSession': 'ဆက်ရှင်အသစ်',
   'index.manageProjects': 'ပရောဂျက်များ စီမံ',
   'index.startNewSession': 'ဆက်ရှင်အသစ် စတင်',
-  'index.homeViewTitle': 'pi-web ကို ဘယ်လိုဖွင့်စေချင်ပါသလဲ။',
-  'index.homeViewIntro':
-    'pi-web ဖွင့်သောအခါ မြင်ရမည့်အရာကို ရွေးချယ်ပါ။ နောက်ပိုင်း ဆက်တင်များတွင် ပြောင်းလဲနိုင်ပါသည်။',
-  'index.homeViewListHint':
-    'ရက်စွဲ သို့မဟုတ် ပရောဂျက်အလိုက် စုစည်းထားသော သင့်ဆက်ရှင်အားလုံးကို ကြည့်ရှုပါ။',
-  'index.homeViewSessionHint':
-    'သင့်နောက်ဆုံးဆက်ရှင်သို့ တိုက်ရိုက်ပြန်သွားပြီး ဤစာရင်းကို ကျော်လိုက်ပါ။ အခြားဆက်ရှင်များကို ၎င်း၏ဘေးဘားမှ ကြည့်ရှုပါ။',
-  'index.homeViewSaveFailed': 'သင့်ရွေးချယ်မှုကို သိမ်း၍မရပါ။ ထပ်ကြိုးစားပါ။',
   'index.sessionPathPlaceholder': '/path/to/project သို့မဟုတ် ~/project',
   'index.manageProjectsTitle': 'ပရောဂျက်များ စီမံ',
   'index.filterProjects': 'ပရောဂျက်များ စစ်ထုတ်',
@@ -55,18 +40,13 @@ export default {
   'index.selectAll': 'အားလုံး ရွေး',
   'index.registerFolder': 'ဖိုလ်ဒါတစ်ခု မှတ်ပုံတင်',
   'index.loadingSessions': 'ဆက်ရှင်များ ဖွင့်နေ…',
-  'index.loadingSessionsHint': 'နောက်ဆုံးဆက်ရှင်စာရင်းကို ရယူနေသည်။',
   'index.noSessions': 'ပြသရန် ဆက်ရှင်မရှိ',
   'index.noSessionsHint':
     'ပရောဂျက်များ၏ ဆက်ရှင်များ မြင်ရန် မီနူး (⋯ → ပရောဂျက်များ စီမံ) မှ ဖွင့်ပါ။',
   'index.noSessionsYet': 'ဆက်ရှင်မရှိသေး',
-  'index.noSessionsYetHint': 'စတင်ရန် ဆက်ရှင်အသစ်တစ်ခု စတင်ပါ။',
-  'index.sessionLayout': 'ဆက်ရှင် အပြင်အဆင်',
-  'index.closeNewSession': 'ဆက်ရှင်အသစ် စတင်ခြင်း ပိတ်',
   'index.closeManageProjects': 'ပရောဂျက်များ စီမံခြင်း ပိတ်',
   'index.noProjectsMatch': 'သင့်ရှာဖွေမှုနှင့် ကိုက်ညီသော ပရောဂျက် မရှိပါ။',
   'index.noProjectsFound': 'ပရောဂျက် မတွေ့သေးပါ။',
-  'index.viewOnly': 'ကြည့်ရှုရန်သာ',
   'index.removeProject': 'ဖယ်ရှား',
   'index.enterPath': 'Please enter a path',
   'index.failedCreateSession': 'Failed to create session',
@@ -341,8 +321,6 @@ export default {
   'composer.switchModel': 'မော်ဒယ် ပြောင်း',
   'composer.switchEffort': 'ကြိုးစားမှုအဆင့် ပြောင်း',
   'composer.modelPlaceholder': 'မော်ဒယ်',
-  'composer.disabledNotice':
-    'ဤဆက်ရှင်ကို ကြည့်ရှုနိုင်သော်လည်း ၎င်း၏ အလုပ်လုပ်လမ်းကြောင်း မရှိတော့သဖြင့် ချတ်ကို ပိတ်ထားသည်။',
   'composer.copyPath': 'လမ်းကြောင်း ကူးယူရန် နှိပ်ပါ',
   'composer.focusShortcut': 'အာရုံစိုက်ရန် Shift + i',
   'composer.cancelRunning': 'အလုပ်လုပ်နေသော တုံ့ပြန်မှု ပယ်ဖျက်',
@@ -412,13 +390,6 @@ export default {
   'settings.sessionsList': 'ဆက်ရှင်စာရင်း',
   'settings.spinnerStyle': 'လည်ပတ်ရုပ်ပုံ စတိုင်',
   'settings.spinnerStyleHint': 'အလုပ်လုပ်နေသော ဆက်ရှင်များဘေးတွင် ပြသသော ရုပ်ပုံလှုပ်ရှားမှု။',
-  'settings.homeView': 'pi-web ဖွင့်သောအခါ ပြသရန်',
-  'settings.homeViewHint':
-    'pi-web ဖွင့်သောအခါ မြင်ရမည့်အရာ။ နောက်ဆုံးဆက်ရှင် ရွေးထားပါက ဆက်ရှင်စာရင်းကို ကျော်သွားပြီး အခြားဆက်ရှင်များကို ဆက်ရှင်ဘေးဘားမှ ကြည့်ရှုပါ။',
-  'settings.homeViewList': 'ဆက်ရှင်များ စာရင်း',
-  'settings.homeViewSession': 'နောက်ဆုံးဆက်ရှင်',
-  'settings.defaultLayout': 'မူရင်း အပြင်အဆင်',
-  'settings.defaultLayoutHint': 'ဖွင့်စဉ် ဆက်ရှင်စာရင်းကို မည်သို့ အုပ်စုဖွဲ့သည်။',
   'settings.showBtw': 'စာရင်းတွင် btw ချတ်များ ပြ',
   'settings.showBtwHint':
     'တစ်ခါသုံး btw မှတ်စုချတ်များကို ဆက်ရှင်စာရင်းတွင် ထည့်သွင်းပါ။ မူရင်းအတိုင်း ဖျောက်ထားသည်။',
@@ -605,9 +576,18 @@ export default {
   'settings.expectedArray':
     '{ "code", "label", "strings" } object များ၏ array တစ်ခု မျှော်လင့်ထားသည်။',
 
+  // ── First-session onboarding ──
+  'onboarding.title': 'သင့် ပထမဆုံး ဆက်ရှင်ကို စတင်ပါ',
+  'onboarding.intro':
+    'ပရောဂျက် ဖိုလ်ဒါတစ်ခု ရွေးပါ၊ pi က ထိုနေရာတွင် ဆက်ရှင်တစ်ခု စတင်သည်။ pi-web သည် သင့် နောက်ဆုံးဆက်ရှင်ကို အမြဲ ဖွင့်သည်။',
+  'onboarding.folderLabel': 'ပရောဂျက် ဖိုလ်ဒါ',
+  'onboarding.start': 'ဆက်ရှင် စတင်ပါ',
+  'onboarding.recentFolders': 'လတ်တလော ဖိုလ်ဒါများ',
+  'onboarding.hint': 'တာမီနယ်တွင် pi ဖြင့် စတင်သော ဆက်ရှင်များသည် ဤနေရာတွင်လည်း ပေါ်လာသည်။',
+
   // ── Not found (404) ──
   'notFound.heading': 'ဤစာမျက်နှာ ပျောက်သွားပါပြီ',
   'notFound.message': 'ကြောင်တောင်မှ ရှာမတွေ့ပါ။ ပင်မစာမျက်နှာသို့ ပြန်သွားကြရအောင်။',
-  'notFound.back': 'ဆက်ရှင်များသို့ ပြန်သွားရန်',
+  'notFound.back': 'pi-web သို့ ပြန်သွားရန်',
   'notFound.catAlt': 'ကြောင်တစ်ကောင်',
 };

@@ -4,6 +4,7 @@ import {
   isMobileLayout,
   collapseScratchpad,
   openSessionOutline,
+  openFixtureSession,
 } from "../lib/test";
 import type { Page } from "@playwright/test";
 
@@ -16,9 +17,7 @@ async function openDemoSession(page: Page) {
   // Keep the scratchpad collapsed so it doesn't overlay the header on narrow
   // viewports; we're exercising the tree (left) sidebar.
   await collapseScratchpad(page);
-  await page.goto("/");
-  await page.locator(".session-card", { hasText: "add deepseek-v4-pro" }).click();
-  await expect(page).toHaveURL(/\/session\?id=/);
+  await openFixtureSession(page, "demo");
   await page.locator("#sidebar").waitFor();
 }
 

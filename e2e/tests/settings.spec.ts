@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { test, expect } from "../lib/test";
+import { test, expect, openFixtureSession } from "../lib/test";
 import { STATE_FILE, type ServerState } from "../lib/paths";
 
 function writeCustomThemeFixture() {
@@ -17,7 +17,6 @@ function writeCustomThemeFixture() {
   writeFileSync(join(webDir, "custom-themes.css"), css);
 }
 
-const LAYOUT = '[data-setting="pi-sessions:view-layout"]';
 // Isolated setting that nothing else asserts on, so the round-trip can mutate
 // shared server-side state without affecting other specs.
 const SPINNER = '[data-setting="pi-sessions:spinner-style"]';
@@ -34,7 +33,7 @@ test.describe("settings page", () => {
   test("loads with controls", async ({ page }) => {
     await page.goto("/settings");
     await openSection(page, "sessionsList");
-    await expect(page.locator(LAYOUT)).toBeVisible();
+    await expect(page.locator(SPINNER)).toBeVisible();
   });
 
   test("loads and applies a custom theme stylesheet", async ({ page }) => {
@@ -125,7 +124,7 @@ test.describe("settings page", () => {
 
     await page.goto("/settings");
     await openSection(page, "sessionsList");
-    await expect(page.locator(LAYOUT)).toBeVisible();
+    await expect(page.locator(SPINNER)).toBeVisible();
 
     // Collect bounding-box widths of every select, number, and time input that
     // sits inside a .settings-control.
@@ -160,7 +159,7 @@ test.describe("settings page", () => {
     await page.setViewportSize({ width: 400, height: 800 });
     await page.goto("/settings");
     await openSection(page, "sessionsList");
-    await expect(page.locator(LAYOUT)).toBeVisible();
+    await expect(page.locator(SPINNER)).toBeVisible();
 
     const flexDirection = await page.evaluate(() => {
       const row = document.querySelector<HTMLElement>(".settings-row");
@@ -196,8 +195,7 @@ test.describe("settings page", () => {
       }
     });
 
-    await page.goto("/");
-    await expect(page.locator("[data-sessions-content]")).toBeVisible();
+    await openFixtureSession(page, "demo");
 
     // Navigate to settings client-side (Cmd+,), not a full page load.
     await page.keyboard.press("Meta+Comma");
@@ -221,10 +219,10 @@ test.describe("settings page", () => {
     await page.goto("/settings");
     // Appearance is the default pane; the theme control proves it.
     await expect(page.locator('[data-setting="pi-web-theme"]')).toBeVisible();
-    await expect(page.locator(LAYOUT)).toHaveCount(0);
+    await expect(page.locator(SPINNER)).toHaveCount(0);
 
     await page.locator('[data-settings-nav="sessionsList"]').click();
-    await expect(page.locator(LAYOUT)).toBeVisible();
+    await expect(page.locator(SPINNER)).toBeVisible();
     await expect(page.locator('[data-setting="pi-web-theme"]')).toHaveCount(0);
   });
 
@@ -297,11 +295,7 @@ test.describe("settings page", () => {
       // default. aria-pressed is set by syncToggleButtons during
       // attachHeaderHandlers, so it captures the state loadToggleState
       // computed.
-      await page.goto("/");
-      await page
-        .locator(".session-card", { hasText: "add deepseek-v4-pro" })
-        .click();
-      await expect(page).toHaveURL(/\/session\?id=/);
+      await openFixtureSession(page, "demo");
       await expect(
         page.locator('[data-action="toggle-thinking"]'),
       ).toHaveAttribute("aria-pressed", "false");
@@ -325,10 +319,7 @@ test.describe("settings page", () => {
       // Open the demo session and toggle thinking off via the header button —
       // this is the "in-session override" the bug used to leak to every other
       // session.
-      await page
-        .locator(".session-card", { hasText: "add deepseek-v4-pro" })
-        .click();
-      await expect(page).toHaveURL(/\/session\?id=/);
+      await openFixtureSession(page, "demo");
       const demoUrl = page.url();
       await expect(
         page.locator('[data-action="toggle-thinking"]'),
@@ -340,11 +331,7 @@ test.describe("settings page", () => {
 
       // Navigate to a different session; the configured default (thinking on)
       // must apply — the demo override must not leak.
-      await page.goto("/");
-      await page
-        .locator(".session-card", { hasText: "Fix the failing unit test" })
-        .click();
-      await expect(page).toHaveURL(/\/session\?id=/);
+      await openFixtureSession(page, "notes");
       await expect(
         page.locator('[data-action="toggle-thinking"]'),
       ).toHaveAttribute("aria-pressed", "true");
@@ -377,10 +364,7 @@ test.describe("settings page", () => {
           }),
         );
       });
-      await page
-        .locator(".session-card", { hasText: "add deepseek-v4-pro" })
-        .click();
-      await expect(page).toHaveURL(/\/session\?id=/);
+      await openFixtureSession(page, "demo");
 
       // The configured defaults (thinking on, tools on, tool outputs off) must
       // win — the flat blob is treated as no overrides.
@@ -416,10 +400,7 @@ test.describe("settings page", () => {
       // context means there's no per-session blob either.
       await page.goto("/");
       await page.evaluate(() => window.localStorage.clear());
-      await page
-        .locator(".session-card", { hasText: "add deepseek-v4-pro" })
-        .click();
-      await expect(page).toHaveURL(/\/session\?id=/);
+      await openFixtureSession(page, "demo");
 
       // Without reload-after-hydrate, this stayed at "true" indefinitely because
       // the controller was constructed before localStorage was populated.
@@ -437,11 +418,7 @@ test.describe("settings page", () => {
     }) => {
       // Session header: open demo, hide tools, assert the Tool output button is
       // disabled; show tools again, assert it's re-enabled.
-      await page.goto("/");
-      await page
-        .locator(".session-card", { hasText: "add deepseek-v4-pro" })
-        .click();
-      await expect(page).toHaveURL(/\/session\?id=/);
+      await openFixtureSession(page, "demo");
       const toolOutputBtn = page.locator(
         '[data-action="toggle-tool-output"]',
       );
@@ -480,11 +457,7 @@ test.describe("settings page", () => {
     test("hiding tools surfaces the 'Tool: <name> ...' collapsed marker", async ({
       page,
     }) => {
-      await page.goto("/");
-      await page
-        .locator(".session-card", { hasText: "add deepseek-v4-pro" })
-        .click();
-      await expect(page).toHaveURL(/\/session\?id=/);
+      await openFixtureSession(page, "demo");
 
       // Default state: tools visible, placeholder hidden.
       await expect(

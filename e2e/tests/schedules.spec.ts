@@ -1,4 +1,4 @@
-import { test, expect } from "../lib/test";
+import { test, expect, openFixtureSession } from "../lib/test";
 import { realWorkingDir } from "../lib/sessions";
 
 // Schedules auto-create pi sessions on a cadence (or via Run-now). These specs
@@ -28,6 +28,7 @@ async function openCreateEditor(page: import("@playwright/test").Page) {
 
 test.describe("schedules (stubbed pi)", () => {
   test("nav button opens the schedules page", async ({ page }) => {
+    // "/" opens the latest session; its header carries the Schedules link.
     await page.goto("/");
     await page.locator("[data-schedules-btn]").click();
     await expect(page).toHaveURL(/\/schedules$/);
@@ -50,12 +51,7 @@ test.describe("schedules (stubbed pi)", () => {
   });
 
   test("session header button opens the schedules page", async ({ page }) => {
-    await page.goto("/");
-    await page.locator("[data-sessions-content].index-layout-ready").waitFor();
-    await page
-      .locator(".session-card", { hasText: "add deepseek-v4-pro" })
-      .click();
-    await expect(page).toHaveURL(/\/session\?id=/);
+    await openFixtureSession(page, "demo");
 
     await page.locator(".session-header-bar [data-schedules-btn]").click();
     await expect(page).toHaveURL(/\/schedules$/);

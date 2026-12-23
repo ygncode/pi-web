@@ -1,12 +1,11 @@
 <script>
   import { onMount, tick, untrack } from 'svelte';
-  import SessionsPage from './routes/SessionsPage.svelte';
   import SessionLayout from './routes/SessionLayout.svelte';
   import SettingsPage from './routes/SettingsPage.svelte';
   import SchedulesPage from './routes/SchedulesPage.svelte';
   import NotFoundPage from './routes/NotFoundPage.svelte';
   import VersionController from './components/shared/VersionController.svelte';
-  import { latestSessionUrl, opensLatestSession } from './index/home-view.js';
+  import { latestSessionUrl } from './index/home-view.js';
   import { interceptSpaLinkClick, routeViewKey } from './shared/navigation.js';
 
   let {
@@ -32,15 +31,13 @@
   let previousUrl = '';
   let lastNavigationPushed = false;
   let navigatedInApp = $state(false);
-  // Set when "Latest session" is chosen but there is no session to open yet.
+  // Set when "/" has no session to open, so the first-session onboarding shows.
   let homeRedirectFailed = $state(false);
-  // With "Latest session" chosen, in-app navigation to "/" (Back button,
-  // Sessions links) never shows the list; it is swapped for the latest session
-  // before anything renders. A full page load trusts the server, which already
-  // redirected if it should have.
-  const redirectingHome = $derived(
-    path === '/' && navigatedInApp && !homeRedirectFailed && opensLatestSession(),
-  );
+  // "/" always opens the most recently active session. A full page load trusts
+  // the server, which already redirected if there was one; in-app navigation
+  // to "/" (Back button, "Sessions" links) is swapped for the latest session
+  // before anything renders.
+  const redirectingHome = $derived(path === '/' && navigatedInApp && !homeRedirectFailed);
 
   $effect(() => {
     if (!redirectingHome) return;
@@ -205,7 +202,7 @@
 
 {#if path === '/'}
   {#if !redirectingHome}
-    <SessionsPage />
+    <SessionLayout sessionId="" />
   {/if}
 {:else if path === '/session'}
   <SessionLayout {sessionId} />

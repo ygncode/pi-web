@@ -1,4 +1,4 @@
-import { test, expect } from "../lib/test";
+import { test, expect, openFixtureSession } from "../lib/test";
 import { routeLocale } from "../lib/locale";
 
 // The server's boot tag decides the first-render language (#132), so each test
@@ -34,19 +34,20 @@ test.describe("i18n", () => {
     ).toBeVisible();
   });
 
-  test("renders the sessions index in the selected locale", async ({
+  test("renders the session view in the selected locale", async ({
     page,
   }) => {
     await routeLocale(page, "fr");
-    await page.goto("/");
+    await openFixtureSession(page, "demo");
 
-    // Layout toggle + search button are visible index chrome whose strings
-    // differ from English, proving the index components resolve through t().
-    await expect(page.locator('[data-layout-btn="timeline"]')).toHaveText(
-      "Chronologie",
-    );
-    await expect(page.locator(".nav-search-btn")).toContainText(
-      "Rechercher des sessions...",
+    // Header chrome whose strings differ from English, proving the session
+    // components resolve through t().
+    await expect(
+      page.locator(".session-header-bar [data-schedules-btn]"),
+    ).toContainText("Planifications");
+    await expect(page.locator("#tree-toggle")).toHaveAttribute(
+      "aria-label",
+      "Basculer l’arbre de session",
     );
   });
 

@@ -9,9 +9,14 @@
   // drawer overlay wiring, sessionRuntime.layout, the index-wide status
   // SSE (running sessions), and the manage-projects sheet that refreshes the
   // persistent PROJECTS tab.
-  import { onMount } from 'svelte';
+  //
+  // "/" renders this layout with no sessionId only when there is no session to
+  // open yet: <SessionOnboarding> stands in for <SessionPage> and the first
+  // session created (here or elsewhere) replaces it.
+  import { onMount, untrack } from 'svelte';
   import { SvelteMap, SvelteSet } from 'svelte/reactivity';
   import SessionPage from './SessionPage.svelte';
+  import SessionOnboarding from '../components/session/SessionOnboarding.svelte';
   import SessionTree from '../components/session/SessionTree.svelte';
   import ProjectsModal from '../components/index/ProjectsModal.svelte';
   import { defaultFetchProjects, defaultUpdateProject } from '../index/sessions.js';
@@ -23,6 +28,7 @@
   import { sessionRuntime } from '../session/session-runtime.js';
   import { isMobileLayout, setSidebarOpen, setupSidebarOverlay } from '../session/ui/sidebar.js';
   import { createStatusEvents } from '../shared/status-events.js';
+  import { latestSessionUrl } from '../index/home-view.js';
   import { t } from '../shared/i18n.js';
 
   let { sessionId = '' } = $props();
@@ -35,7 +41,8 @@
   let outlineModel = $state(null);
   // The sidebar's lists read cwd when they mount, so the sidebar first appears
   // once the first session of this route visit has loaded, then stays mounted.
-  let sidebarReady = $state(false);
+  // Onboarding has no session to wait for.
+  let sidebarReady = $state(!untrack(() => sessionId));
 
   function onSessionReady({ cwd: sessionCwd, model }) {
     if (sessionCwd) cwd = sessionCwd;
@@ -96,6 +103,13 @@
           runningSessionIds.delete(id);
           runningSessionProjects.delete(id);
         }
+      },
+      // A first session started outside this tab (terminal, another browser)
+      // ends onboarding.
+      onMessage: async (message) => {
+        if (message !== 'new-session' || window.location.pathname !== '/') return;
+        const target = await latestSessionUrl().catch(() => '');
+        if (target && window.location.pathname === '/') window.history.replaceState({}, '', target);
       },
     });
     statusEvents.connect();
@@ -177,9 +191,13 @@
       {projectsRevision}
     />
   {/if}
-  {#key sessionId}
-    <SessionPage {runningSessionIds} {onSessionReady} {onSessionLeave} />
-  {/key}
+  {#if sessionId}
+    {#key sessionId}
+      <SessionPage {runningSessionIds} {onSessionReady} {onSessionLeave} />
+    {/key}
+  {:else}
+    <SessionOnboarding />
+  {/if}
 </div>
 
 <ProjectsModal

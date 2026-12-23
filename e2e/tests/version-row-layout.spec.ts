@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { test, expect } from "../lib/test";
+import { test, expect, openFixtureSession } from "../lib/test";
 
 // With an update waiting, the Version row shows "v0.0.1-beta.39 → v0.0.1-beta.40".
 // That status must stay to the right of the "Version" label, never drawn over it,
@@ -58,15 +58,6 @@ async function expectNoOverlap(page: Page, rowSelector: string) {
 }
 
 test.describe("version row with an update waiting", () => {
-  test("index menu: the version status does not overlap the label", async ({
-    page,
-  }) => {
-    await pinUpdateAvailable(page);
-    await page.goto("/");
-    await page.locator("#web-menu-btn").click();
-    await expectNoOverlap(page, "#index-version-row");
-  });
-
   test("session menu: the version status does not overlap the label", async ({
     page,
   }, testInfo) => {
@@ -75,11 +66,7 @@ test.describe("version row with an update waiting", () => {
       "the session menu's version row is desktop-only",
     );
     await pinUpdateAvailable(page);
-    await page.goto("/");
-    await page
-      .locator("[data-sessions-content] a[href^='/session?id=']")
-      .first()
-      .click();
+    await openFixtureSession(page, "demo");
     await page.locator("#command-menu-btn").click();
     await expectNoOverlap(page, "#command-menu-popover [data-version-row]");
   });

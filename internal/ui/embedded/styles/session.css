@@ -472,6 +472,99 @@
     }
     .session-loading--error p { margin-top: 4px; }
     .session-loading--error a { color: var(--accent); }
+
+    /* First-session onboarding (SessionOnboarding.svelte): "/" before any
+       session exists, in the content column beside the persistent sidebar. */
+    .session-onboarding {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 24px;
+      background: var(--body-bg);
+    }
+    .session-onboarding-inner {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .session-onboarding-logo {
+      width: 32px;
+      height: 32px;
+      margin-bottom: 8px;
+      background: var(--text);
+      -webkit-mask: url("/pi-logo.svg") center / contain no-repeat;
+      mask: url("/pi-logo.svg") center / contain no-repeat;
+    }
+    .session-onboarding-title {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+    .session-onboarding-intro {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .session-onboarding-form {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .session-onboarding-label,
+    .session-onboarding-recent-label {
+      color: var(--text-soft);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .session-onboarding-row {
+      display: flex;
+      gap: 8px;
+    }
+    .session-onboarding-row input {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 10px;
+      border: 1px solid var(--dim);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+    .session-onboarding-row input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .session-onboarding-row .btn-primary { flex-shrink: 0; }
+    .session-onboarding-row .btn-primary:disabled { opacity: 0.6; cursor: progress; }
+    .session-onboarding-recent {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .session-onboarding-recent .recent-locations { margin-bottom: 0; }
+    .session-onboarding .modal-error:empty { min-height: 0; margin: 0; }
+    .session-onboarding-hint {
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.5;
+      margin-top: 8px;
+    }
+    @media (max-width: 700px) {
+      .session-onboarding { align-items: flex-start; padding: 28px 16px; }
+      .session-onboarding-row { flex-direction: column; }
+      .session-onboarding-row input { font-size: 16px; }
+      .session-onboarding-row .btn-primary { min-height: 44px; }
+    }
     @media (prefers-reduced-motion: reduce) {
       .session-loading { animation: none; }
       .session-loading-spinner { animation-duration: 1.6s; }

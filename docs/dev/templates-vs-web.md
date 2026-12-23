@@ -21,8 +21,8 @@ The live app no longer uses separate Go-rendered `index.html`, `settings.html`, 
 internal/ui/embedded/app.html
 └── web/src/main.js  (Vite entry)
     └── web/src/App.svelte
-        ├── routes/SessionsPage.svelte  (/)
-        ├── routes/SessionPage.svelte   (/session?id=…)
+        ├── routes/SessionLayout.svelte (/session?id=…, and / onboarding)
+        │   └── routes/SessionPage.svelte (per session)
         ├── routes/SettingsPage.svelte  (/settings)
         ├── routes/SchedulesPage.svelte (/schedules)
         └── routes/NotFoundPage.svelte  (any other path)
@@ -91,4 +91,4 @@ The SPA owns all live browser routes. The **session viewer is fully Svelte-orche
 
 The message pane itself is now Svelte components (`SessionContent` → `SessionEntry` → `ToolCall` → `ToolOutput`/`AskQuestion`), with `{@html}` used only for markdown + pre-rendered ANSI tool output. The former runner/renderer modules have been split between owning components and focused helpers: `ChatComposer.svelte` owns the composer runtime with live DOM helpers under `web/src/components/session/chat/`; `LiveReload.svelte` owns the live orchestration while `web/src/session/live/` owns connection/reconnect lifecycle, SSE/reload, follow-scroll, stats, and streaming-preview helpers; the entry renderer is the `<SessionEntry>` family. `web/src/session/chat/` holds pure/shared chat helpers (`chat-api`, `git-api`, `chat-selectors`, `done-notifier`). The static export reuses the same Svelte components via `web/src/export/export-entry.js`.
 
-Phase 4 is complete: the index and settings routes are also Svelte-orchestrated. `SessionsPage.svelte` owns the sessions list, project/new-session modals, layout state, and index-wide SSE updates; `web/src/index/` contains pure data/API helpers only. `SettingsPage.svelte` hydrates settings once and each `components/settings/*Settings.svelte` section owns its controls. Shared live chrome such as the session-list command palette and version modal lives in Svelte components (`CommandPalette.svelte`, `VersionController.svelte`).
+Phase 4 is complete: the settings route is also Svelte-orchestrated. There is no sessions list page: `/` redirects to the latest session, or shows `SessionOnboarding.svelte` inside `SessionLayout` before any session exists; `web/src/index/` contains pure data/API helpers only. `SettingsPage.svelte` hydrates settings once and each `components/settings/*Settings.svelte` section owns its controls. Shared live chrome such as the session-list command palette and version modal lives in Svelte components (`CommandPalette.svelte`, `VersionController.svelte`).

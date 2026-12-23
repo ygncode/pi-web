@@ -274,7 +274,7 @@ returns the worker to `idle` itself unless a run is already active.
 
 | Route | Method | Handler | Description |
 |-------|--------|---------|-------------|
-| `/` | GET | `handleIndex` | Render SPA shell for the sessions route |
+| `/` | GET | `handleIndex` | `302` to the most recently active session (`homeSessionURL`); with no session yet, render the SPA shell for the first-session onboarding |
 | `/session` | GET | `handleSession` | Render SPA shell for the session route |
 | `/settings` | GET | `handleSettingsPage` | Render SPA shell for the settings route |
 | `/api/session` | GET | `handleApiSession` | JSON session data (full, `paginate=1` tail plus `outline` stubs when cut, or `from`/`count` window; see [Large sessions](#large-sessions)). Entries omit `message.diagnostics` and content-block `thinkingSignature`/`textSignature`, which the browser never reads; the cached session and the stored file keep them |
@@ -452,7 +452,7 @@ it must outlive the response that initiates shutdown.
 
 The server maintains a slice of `sseClient` structs. Each client subscribes to a `sessID`:
 
-- `__all__` — index page subscribes here; receives `new-session`, `status-snapshot`, `status-delta`
+- `__all__` — the session layout subscribes here (running sidebar markers; `new-session` ends first-session onboarding); receives `new-session`, `status-snapshot`, `status-delta`
 - Specific session ID — session page subscribes here; receives `reload` when the file changes, `chat-preview` during streaming, `run` when a pi-web worker run starts/changes tool/settles (used by a terminal `pi`, see [web-to-terminal.md](../sequence-flows/web-to-terminal.md)), and `annotations` (a full annotation snapshot) whenever a note is created/deleted for that session
 
 Broadcasting is fire-and-forget with a buffered channel (16). If the client is slow, keyless events are dropped rather than blocking. Duplicate `reload` and `new-session` events are coalesced per-client while pending.

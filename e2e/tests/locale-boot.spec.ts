@@ -66,7 +66,6 @@ test.describe("locale boot", () => {
     await postSettings({
       "pi-web:v1:cat:enabled": "false",
       "pi-web:v1:auto-title:enabled": "false",
-      "pi-web:v1:home-view": "list",
     });
   });
 
@@ -146,13 +145,15 @@ test.describe("locale boot", () => {
         });
       }
 
+      // "/" redirects to the latest session.
       await fresh.goto(`${freshOrigin}/`);
+      await expect(fresh).toHaveURL(/\/session\?id=/);
       await expect(fresh.locator("html")).toHaveAttribute("lang", "es");
-      await expect(fresh.locator('[data-layout-btn="timeline"]')).toHaveText(
-        "Cronología",
-      );
+      await expect(
+        fresh.locator(".session-header-bar [data-schedules-btn]"),
+      ).toContainText("Programaciones");
       await fresh.waitForTimeout(2000);
-      expect(loads(), "index must not reload itself").toBe(2);
+      expect(loads(), "session page must not reload itself").toBe(2);
     } finally {
       await context.close();
     }

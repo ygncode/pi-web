@@ -5,7 +5,6 @@ export default {
   'common.cancel': 'Cancel',
   'common.close': 'Close',
   'common.closeNamed': 'Close {name}',
-  'common.create': 'Create',
   'common.add': 'Add',
   'common.done': 'Done',
   'common.save': 'Save',
@@ -21,31 +20,18 @@ export default {
   'common.copyFailed': 'Copy failed',
 
   // ── Sessions index ──
-  'index.title': 'Sessions',
   'index.searchSessions': 'Search sessions...',
   'index.sessionsCount': '{count} sessions',
   'index.sessionCountOne': '1 session',
-  'index.activeCount': '({count} active)',
   'index.active': 'active',
-  'index.layoutTimeline': 'Timeline',
-  'index.layoutProjects': 'Projects',
   'index.dateToday': 'Today',
   'index.dateYesterday': 'Yesterday',
   'index.datePrevious7Days': 'Previous 7 days',
   'index.datePrevious30Days': 'Previous 30 days',
   'index.dateOlder': 'Older',
-  'index.loadMore': 'Load more',
-  'index.loadingMore': 'Loading…',
   'index.newSession': 'New Session',
   'index.manageProjects': 'Manage Projects',
   'index.startNewSession': 'Start a new session',
-  'index.homeViewTitle': 'How should pi-web open?',
-  'index.homeViewIntro':
-    'Choose what you see when you open pi-web. You can change this later in Settings.',
-  'index.homeViewListHint': 'Browse all your sessions, grouped by date or project.',
-  'index.homeViewSessionHint':
-    'Go straight back to your most recent session, and skip this list. Browse other sessions from its sidebar.',
-  'index.homeViewSaveFailed': "Couldn't save your choice. Try again.",
   'index.sessionPathPlaceholder': '/path/to/project or ~/project',
   'index.manageProjectsTitle': 'Manage projects',
   'index.filterProjects': 'Filter projects',
@@ -55,18 +41,13 @@ export default {
   'index.selectAll': 'Select all',
   'index.registerFolder': 'Register a folder',
   'index.loadingSessions': 'Loading sessions…',
-  'index.loadingSessionsHint': 'Fetching the latest session list.',
   'index.noSessions': 'No sessions to show',
   'index.noSessionsHint':
     'Enable projects from the menu (⋯ → Manage Projects) to see their sessions.',
   'index.noSessionsYet': 'No sessions yet',
-  'index.noSessionsYetHint': 'Start a new session to begin.',
-  'index.sessionLayout': 'Session layout',
-  'index.closeNewSession': 'Close Start a new session',
   'index.closeManageProjects': 'Close Manage projects',
   'index.noProjectsMatch': 'No projects match your search.',
   'index.noProjectsFound': 'No projects found yet.',
-  'index.viewOnly': 'View only',
   'index.removeProject': 'Remove',
   'index.enterPath': 'Please enter a path',
   'index.failedCreateSession': 'Failed to create session',
@@ -339,8 +320,6 @@ export default {
   'composer.switchModel': 'Switch model',
   'composer.switchEffort': 'Switch effort',
   'composer.modelPlaceholder': 'Model',
-  'composer.disabledNotice':
-    'This session can be viewed, but chat is disabled because its working directory no longer exists.',
   'composer.copyPath': 'Click to copy path',
   'composer.focusShortcut': 'Shift + i to focus',
   'composer.cancelRunning': 'Cancel running response',
@@ -408,13 +387,6 @@ export default {
   'settings.sessionsList': 'Sessions List',
   'settings.spinnerStyle': 'Spinner style',
   'settings.spinnerStyleHint': 'Animation shown next to running sessions.',
-  'settings.homeView': 'Open pi-web to',
-  'settings.homeViewHint':
-    'What you see when you open pi-web. With Latest session, the sessions list is skipped; browse other sessions from the session sidebar.',
-  'settings.homeViewList': 'Sessions list',
-  'settings.homeViewSession': 'Latest session',
-  'settings.defaultLayout': 'Default layout',
-  'settings.defaultLayoutHint': 'How the sessions list is grouped on load.',
   'settings.showBtw': 'Show btw chats in list',
   'settings.showBtwHint':
     'Include the throwaway btw scratch-chats in the sessions list. Hidden by default.',
@@ -598,9 +570,18 @@ export default {
     'Could not save the language setting. Check the connection and try again.',
   'settings.expectedArray': 'Expected an array of { "code", "label", "strings" } objects.',
 
+  // ── First-session onboarding ──
+  'onboarding.title': 'Start your first session',
+  'onboarding.intro':
+    'Pick a project folder and pi starts a session there. pi-web always opens your most recent session.',
+  'onboarding.folderLabel': 'Project folder',
+  'onboarding.start': 'Start session',
+  'onboarding.recentFolders': 'Recent folders',
+  'onboarding.hint': 'Sessions you start in the terminal with pi show up here too.',
+
   // ── Not found (404) ──
   'notFound.heading': 'This page wandered off',
   'notFound.message': "Even the cat couldn't sniff it out. Let's get you home.",
-  'notFound.back': 'Back to sessions',
+  'notFound.back': 'Back to pi-web',
   'notFound.catAlt': 'A puzzled cat',
 };

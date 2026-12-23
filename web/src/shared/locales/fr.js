@@ -4,7 +4,6 @@ export default {
   'common.cancel': 'Annuler',
   'common.close': 'Fermer',
   'common.closeNamed': 'Fermer {name}',
-  'common.create': 'Créer',
   'common.add': 'Ajouter',
   'common.done': 'Terminé',
   'common.save': 'Enregistrer',
@@ -20,31 +19,18 @@ export default {
   'common.copyFailed': 'Échec de la copie',
 
   // ── Sessions index ──
-  'index.title': 'Sessions',
   'index.searchSessions': 'Rechercher des sessions...',
   'index.sessionsCount': '{count} sessions',
   'index.sessionCountOne': '1 session',
-  'index.activeCount': '({count} actives)',
   'index.active': 'actives',
-  'index.layoutTimeline': 'Chronologie',
-  'index.layoutProjects': 'Projets',
   'index.dateToday': "Aujourd'hui",
   'index.dateYesterday': 'Hier',
   'index.datePrevious7Days': '7 derniers jours',
   'index.datePrevious30Days': '30 derniers jours',
   'index.dateOlder': 'Plus anciennes',
-  'index.loadMore': 'Charger plus',
-  'index.loadingMore': 'Chargement…',
   'index.newSession': 'Nouvelle session',
   'index.manageProjects': 'Gérer les projets',
   'index.startNewSession': 'Démarrer une nouvelle session',
-  'index.homeViewTitle': "Comment pi-web doit-il s'ouvrir ?",
-  'index.homeViewIntro':
-    "Choisissez ce que vous voyez à l'ouverture de pi-web. Vous pourrez modifier cela plus tard dans les réglages.",
-  'index.homeViewListHint': 'Parcourez toutes vos sessions, groupées par date ou par projet.',
-  'index.homeViewSessionHint':
-    'Retournez directement à votre session la plus récente, sans passer par cette liste. Parcourez les autres sessions depuis sa barre latérale.',
-  'index.homeViewSaveFailed': "Impossible d'enregistrer votre choix. Réessayez.",
   'index.sessionPathPlaceholder': '/chemin/vers/projet ou ~/projet',
   'index.manageProjectsTitle': 'Gérer les projets',
   'index.filterProjects': 'Filtrer les projets',
@@ -54,18 +40,13 @@ export default {
   'index.selectAll': 'Tout sélectionner',
   'index.registerFolder': 'Enregistrer un dossier',
   'index.loadingSessions': 'Chargement des sessions…',
-  'index.loadingSessionsHint': 'Récupération de la liste des sessions la plus récente.',
   'index.noSessions': 'Aucune session à afficher',
   'index.noSessionsHint':
     'Activez des projets depuis le menu (⋯ → Gérer les projets) pour voir leurs sessions.',
   'index.noSessionsYet': 'Aucune session pour l’instant',
-  'index.noSessionsYetHint': 'Démarrez une nouvelle session pour commencer.',
-  'index.sessionLayout': 'Disposition des sessions',
-  'index.closeNewSession': 'Fermer Démarrer une nouvelle session',
   'index.closeManageProjects': 'Fermer Gérer les projets',
   'index.noProjectsMatch': 'Aucun projet ne correspond à votre recherche.',
   'index.noProjectsFound': 'Aucun projet trouvé pour l’instant.',
-  'index.viewOnly': 'Lecture seule',
   'index.removeProject': 'Supprimer',
   'index.enterPath': 'Please enter a path',
   'index.failedCreateSession': 'Failed to create session',
@@ -341,8 +322,6 @@ export default {
   'composer.switchModel': 'Changer de modèle',
   'composer.switchEffort': 'Changer l’effort',
   'composer.modelPlaceholder': 'Modèle',
-  'composer.disabledNotice':
-    'Cette session peut être consultée, mais le chat est désactivé car son répertoire de travail n’existe plus.',
   'composer.copyPath': 'Cliquer pour copier le chemin',
   'composer.focusShortcut': 'Maj + i pour activer',
   'composer.cancelRunning': 'Annuler la réponse en cours',
@@ -412,13 +391,6 @@ export default {
   'settings.sessionsList': 'Liste des sessions',
   'settings.spinnerStyle': 'Style d’indicateur',
   'settings.spinnerStyleHint': 'Animation affichée à côté des sessions en cours.',
-  'settings.homeView': 'Ouvrir pi-web sur',
-  'settings.homeViewHint':
-    "Ce que vous voyez à l'ouverture de pi-web. Avec Dernière session, la liste des sessions est ignorée ; parcourez les autres sessions depuis la barre latérale de la session.",
-  'settings.homeViewList': 'Liste des sessions',
-  'settings.homeViewSession': 'Dernière session',
-  'settings.defaultLayout': 'Disposition par défaut',
-  'settings.defaultLayoutHint': 'Comment la liste des sessions est regroupée au chargement.',
   'settings.showBtw': 'Afficher les chats btw dans la liste',
   'settings.showBtwHint':
     'Inclure les chats jetables btw dans la liste des sessions. Masqués par défaut.',
@@ -606,9 +578,19 @@ export default {
     "Impossible d'enregistrer le paramètre de langue. Vérifiez la connexion et réessayez.",
   'settings.expectedArray': 'Un tableau d’objets { "code", "label", "strings" } était attendu.',
 
+  // ── First-session onboarding ──
+  'onboarding.title': 'Démarrez votre première session',
+  'onboarding.intro':
+    'Choisissez un dossier de projet et pi y démarre une session. pi-web ouvre toujours votre session la plus récente.',
+  'onboarding.folderLabel': 'Dossier de projet',
+  'onboarding.start': 'Démarrer la session',
+  'onboarding.recentFolders': 'Dossiers récents',
+  'onboarding.hint':
+    'Les sessions que vous démarrez dans le terminal avec pi apparaissent ici aussi.',
+
   // ── Not found (404) ──
   'notFound.heading': 'Cette page s’est égarée',
   'notFound.message': 'Même le chat ne l’a pas trouvée. Rentrons à la maison.',
-  'notFound.back': 'Retour aux sessions',
+  'notFound.back': 'Retour à pi-web',
   'notFound.catAlt': 'Un chat perplexe',
 };

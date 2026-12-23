@@ -28,9 +28,9 @@ pi-web is a local HTTP server that lets you browse and interact with your pi cod
 │   │        Svelte 5 SPA (#spa-root)       │  │   EventSource Client    │  │
 │   │  main.js → App.svelte (path router)   │  │      /events?id=…       │  │
 │   │                                       │  │                         │  │
-│   │  / → SessionsPage (Svelte index)      │  │  • reload (session)     │  │
-│   │  /session → SessionPage (Svelte       │  │  • new-session (index)  │  │
-│   │     components + reactive model)      │  │  • status-delta         │  │
+│   │  / → 302 latest session, else         │  │  • reload (session)     │  │
+│   │     SessionLayout + onboarding        │  │  • new-session          │  │
+│   │  /session → SessionLayout+SessionPage │  │  • status-delta         │  │
 │   │  /settings → SettingsPage (Svelte)    │  │  • status-snapshot      │  │
 │   │  /schedules → SchedulesPage (Svelte)  │  │  • annotations, btw…    │  │
 │   │  shared: CommandPalette, Version UI   │  │                         │  │

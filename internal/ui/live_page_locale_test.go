@@ -94,7 +94,6 @@ func TestLiveDocumentStartInjectsLocaleSettings(t *testing.T) {
 			want := map[string]string{
 				"pi-web:v1:locale":           tt.locale,
 				"pi-web:v1:custom-languages": tt.customLanguages,
-				"pi-web:v1:home-view":        "",
 			}
 			if len(got) != len(want) {
 				t.Fatalf("payload keys = %v, want exactly %v", got, want)
@@ -105,25 +104,6 @@ func TestLiveDocumentStartInjectsLocaleSettings(t *testing.T) {
 				}
 			}
 		})
-	}
-}
-
-func TestLiveDocumentStartInjectsHomeView(t *testing.T) {
-	withLocaleProvider(t, "en", "", true)
-	old := homeViewProvider
-	SetHomeViewProvider(func() string { return "session" })
-	t.Cleanup(func() { homeViewProvider = old })
-
-	match := settingsBootPattern.FindStringSubmatch(renderLiveDocumentStart(liveDocumentData{Title: "pi-web"}))
-	if match == nil {
-		t.Fatal("settings boot script missing")
-	}
-	var got map[string]string
-	if err := json.Unmarshal([]byte(match[1]), &got); err != nil {
-		t.Fatal(err)
-	}
-	if got["pi-web:v1:home-view"] != "session" {
-		t.Fatalf("payload home view = %q, want %q", got["pi-web:v1:home-view"], "session")
 	}
 }
 

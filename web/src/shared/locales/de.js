@@ -4,7 +4,6 @@ export default {
   'common.cancel': 'Abbrechen',
   'common.close': 'Schließen',
   'common.closeNamed': '{name} schließen',
-  'common.create': 'Erstellen',
   'common.add': 'Hinzufügen',
   'common.done': 'Fertig',
   'common.save': 'Speichern',
@@ -20,31 +19,18 @@ export default {
   'common.copyFailed': 'Kopieren fehlgeschlagen',
 
   // ── Sessions index ──
-  'index.title': 'Sitzungen',
   'index.searchSessions': 'Sitzungen suchen...',
   'index.sessionsCount': '{count} Sitzungen',
   'index.sessionCountOne': '1 Sitzung',
-  'index.activeCount': '({count} aktiv)',
   'index.active': 'aktiv',
-  'index.layoutTimeline': 'Zeitachse',
-  'index.layoutProjects': 'Projekte',
   'index.dateToday': 'Heute',
   'index.dateYesterday': 'Gestern',
   'index.datePrevious7Days': 'Letzte 7 Tage',
   'index.datePrevious30Days': 'Letzte 30 Tage',
   'index.dateOlder': 'Älter',
-  'index.loadMore': 'Mehr laden',
-  'index.loadingMore': 'Wird geladen…',
   'index.newSession': 'Neue Sitzung',
   'index.manageProjects': 'Projekte verwalten',
   'index.startNewSession': 'Neue Sitzung starten',
-  'index.homeViewTitle': 'Wie soll pi-web geöffnet werden?',
-  'index.homeViewIntro':
-    'Lege fest, was du beim Öffnen von pi-web siehst. Du kannst dies später in den Einstellungen ändern.',
-  'index.homeViewListHint': 'Durchsuche alle deine Sitzungen, gruppiert nach Datum oder Projekt.',
-  'index.homeViewSessionHint':
-    'Geh direkt zurück zu deiner zuletzt verwendeten Sitzung und überspringe diese Liste. Durchsuche andere Sitzungen über ihre Seitenleiste.',
-  'index.homeViewSaveFailed': 'Deine Auswahl konnte nicht gespeichert werden. Versuche es erneut.',
   'index.sessionPathPlaceholder': '/pfad/zum/projekt oder ~/projekt',
   'index.manageProjectsTitle': 'Projekte verwalten',
   'index.filterProjects': 'Projekte filtern',
@@ -54,18 +40,13 @@ export default {
   'index.selectAll': 'Alle auswählen',
   'index.registerFolder': 'Ordner registrieren',
   'index.loadingSessions': 'Sitzungen werden geladen…',
-  'index.loadingSessionsHint': 'Die neueste Sitzungsliste wird abgerufen.',
   'index.noSessions': 'Keine Sitzungen anzuzeigen',
   'index.noSessionsHint':
     'Aktiviere Projekte über das Menü (⋯ → Projekte verwalten), um ihre Sitzungen zu sehen.',
   'index.noSessionsYet': 'Noch keine Sitzungen',
-  'index.noSessionsYetHint': 'Starte eine neue Sitzung, um zu beginnen.',
-  'index.sessionLayout': 'Sitzungslayout',
-  'index.closeNewSession': 'Neue Sitzung starten schließen',
   'index.closeManageProjects': 'Projekte verwalten schließen',
   'index.noProjectsMatch': 'Keine Projekte passen zu deiner Suche.',
   'index.noProjectsFound': 'Noch keine Projekte gefunden.',
-  'index.viewOnly': 'Nur ansehen',
   'index.removeProject': 'Entfernen',
   'index.enterPath': 'Please enter a path',
   'index.failedCreateSession': 'Failed to create session',
@@ -340,8 +321,6 @@ export default {
   'composer.switchModel': 'Modell wechseln',
   'composer.switchEffort': 'Aufwand wechseln',
   'composer.modelPlaceholder': 'Modell',
-  'composer.disabledNotice':
-    'Diese Sitzung kann angezeigt werden, aber der Chat ist deaktiviert, weil ihr Arbeitsverzeichnis nicht mehr existiert.',
   'composer.copyPath': 'Klicken, um den Pfad zu kopieren',
   'composer.focusShortcut': 'Umschalt + i zum Fokussieren',
   'composer.cancelRunning': 'Laufende Antwort abbrechen',
@@ -410,13 +389,6 @@ export default {
   'settings.sessionsList': 'Sitzungsliste',
   'settings.spinnerStyle': 'Spinner-Stil',
   'settings.spinnerStyleHint': 'Animation neben laufenden Sitzungen.',
-  'settings.homeView': 'pi-web öffnen mit',
-  'settings.homeViewHint':
-    'Was du beim Öffnen von pi-web siehst. Bei „Letzte Sitzung“ wird die Sitzungsliste übersprungen; durchsuche andere Sitzungen über die Seitenleiste der Sitzung.',
-  'settings.homeViewList': 'Sitzungsliste',
-  'settings.homeViewSession': 'Letzte Sitzung',
-  'settings.defaultLayout': 'Standardlayout',
-  'settings.defaultLayoutHint': 'Wie die Sitzungsliste beim Laden gruppiert wird.',
   'settings.showBtw': 'btw-Chats in der Liste anzeigen',
   'settings.showBtwHint':
     'Die kurzlebigen btw-Notiz-Chats in der Sitzungsliste einschließen. Standardmäßig ausgeblendet.',
@@ -605,9 +577,18 @@ export default {
     'Die Spracheinstellung konnte nicht gespeichert werden. Überprüfe die Verbindung und versuche es erneut.',
   'settings.expectedArray': 'Ein Array aus { "code", "label", "strings" }-Objekten wurde erwartet.',
 
+  // ── First-session onboarding ──
+  'onboarding.title': 'Starte deine erste Sitzung',
+  'onboarding.intro':
+    'Wähle einen Projektordner und pi startet dort eine Sitzung. pi-web öffnet immer deine zuletzt verwendete Sitzung.',
+  'onboarding.folderLabel': 'Projektordner',
+  'onboarding.start': 'Sitzung starten',
+  'onboarding.recentFolders': 'Zuletzt verwendete Ordner',
+  'onboarding.hint': 'Sitzungen, die du im Terminal mit pi startest, erscheinen hier ebenfalls.',
+
   // ── Not found (404) ──
   'notFound.heading': 'Diese Seite ist verschwunden',
   'notFound.message': 'Selbst die Katze hat sie nicht gefunden. Zurück nach Hause.',
-  'notFound.back': 'Zurück zu den Sitzungen',
+  'notFound.back': 'Zurück zu pi-web',
   'notFound.catAlt': 'Eine verwirrte Katze',
 };

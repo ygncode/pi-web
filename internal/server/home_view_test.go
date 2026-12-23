@@ -13,15 +13,10 @@ import (
 	"pi-web/internal/sessions"
 )
 
-func newHomeViewServer(t *testing.T, homeView string) (*Server, string) {
+func newHomeViewServer(t *testing.T) (*Server, string) {
 	t.Helper()
 	root := t.TempDir()
 	db := newSettingsTestDB(t)
-	if homeView != "" {
-		if _, err := db.Exec(`INSERT INTO settings (key, value) VALUES (?, ?)`, settingHomeView, homeView); err != nil {
-			t.Fatal(err)
-		}
-	}
 	s := &Server{
 		auth:        auth.New(""),
 		db:          db,
@@ -44,8 +39,8 @@ func getIndex(t *testing.T, s *Server, target string) *httptest.ResponseRecorder
 	return rec
 }
 
-func TestIndexRedirectsToLatestSessionWhenHomeViewIsSession(t *testing.T) {
-	s, root := newHomeViewServer(t, "session")
+func TestIndexRedirectsToLatestSession(t *testing.T) {
+	s, root := newHomeViewServer(t)
 	older := writeSessionFile(t, root, "--tmp--a--", "older.jsonl")
 	writeSessionFile(t, root, "--tmp--b--", "newer.jsonl")
 	// Same entry timestamps; the newer file's activity must come from its mtime.
@@ -66,8 +61,8 @@ func TestIndexRedirectsToLatestSessionWhenHomeViewIsSession(t *testing.T) {
 	}
 }
 
-func TestIndexNeverShowsListWhenHomeViewIsSession(t *testing.T) {
-	s, root := newHomeViewServer(t, "session")
+func TestIndexIgnoresListQuery(t *testing.T) {
+	s, root := newHomeViewServer(t)
 	writeSessionFile(t, root, "--tmp--a--", "only.jsonl")
 
 	rec := getIndex(t, s, "/?view=list")
@@ -77,37 +72,13 @@ func TestIndexNeverShowsListWhenHomeViewIsSession(t *testing.T) {
 	}
 }
 
-func TestIndexShowsListForListOrUnsetHomeViewOrNoSessions(t *testing.T) {
-	for _, tc := range []struct {
-		name, homeView string
-		withSession    bool
-	}{
-		{"list", "list", true},
-		{"unset (first run)", "", true},
-		{"session but nothing to open", "session", false},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			s, root := newHomeViewServer(t, tc.homeView)
-			if tc.withSession {
-				writeSessionFile(t, root, "--tmp--a--", "only.jsonl")
-			}
+func TestIndexShowsOnboardingShellWithoutSessions(t *testing.T) {
+	s, _ := newHomeViewServer(t)
 
-			rec := getIndex(t, s, "/")
+	rec := getIndex(t, s, "/")
 
-			if rec.Code != http.StatusOK || rec.Body.String() != "spa shell" {
-				t.Fatalf("GET / = (%d, %q), want the SPA shell", rec.Code, rec.Body.String())
-			}
-		})
-	}
-}
-
-func TestHomeViewSettingIsServerBackedAndUnsetByDefault(t *testing.T) {
-	def, ok := settingDefaults[settingHomeView]
-	if !ok {
-		t.Fatalf("%s is not a server-backed setting", settingHomeView)
-	}
-	if def != "" {
-		t.Fatalf("default = %q, want empty so first run shows the chooser", def)
+	if rec.Code != http.StatusOK || rec.Body.String() != "spa shell" {
+		t.Fatalf("GET / = (%d, %q), want the SPA shell", rec.Code, rec.Body.String())
 	}
 }
 

@@ -43,19 +43,6 @@ func SetLocaleProvider(fn func() (locale, customLanguages string, ok bool)) {
 	}
 }
 
-// homeViewProvider returns the server-saved home view ("list", "session", or ""
-// when not chosen yet). It rides along in the settings boot script so the first
-// render already knows whether there is a sessions list to link back to, even
-// on a fresh origin.
-var homeViewProvider = func() string { return "" }
-
-// SetHomeViewProvider installs the function used to resolve the saved home view.
-func SetHomeViewProvider(fn func() string) {
-	if fn != nil {
-		homeViewProvider = fn
-	}
-}
-
 const maxHTMLLangLength = 35
 
 // htmlLang reduces a stored locale code to a safe <html lang> value, falling
@@ -75,14 +62,13 @@ func htmlLang(locale string) string {
 }
 
 // settingsBootScript embeds the server-backed settings the first render needs
-// (locale, custom languages, home view) as JSON keyed by their localStorage
+// (locale, custom languages) as JSON keyed by their localStorage
 // keys. encoding/json escapes <, > and & so stored values cannot close the
 // script element.
-func settingsBootScript(locale, customLanguages, homeView string) string {
+func settingsBootScript(locale, customLanguages string) string {
 	payload, _ := json.Marshal(map[string]string{
 		"pi-web:v1:locale":           locale,
 		"pi-web:v1:custom-languages": customLanguages,
-		"pi-web:v1:home-view":        homeView,
 	})
 	return `<script id="pi-web-settings-boot" type="application/json">` + string(payload) + `</script>`
 }
@@ -199,7 +185,7 @@ func renderLiveDocumentStart(data liveDocumentData) string {
 	b.WriteString(template.HTMLEscapeString(themeProvider()))
 	b.WriteString("\">\n")
 	if persisted {
-		b.WriteString(settingsBootScript(locale, customLanguages, homeViewProvider()))
+		b.WriteString(settingsBootScript(locale, customLanguages))
 		b.WriteByte('\n')
 	}
 	if data.Styles != "" {

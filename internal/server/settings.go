@@ -40,11 +40,6 @@ func (s *Server) handleAppShell(w http.ResponseWriter, r *http.Request, bootstra
 // POST /api/settings; everything else is ignored. Genuinely per-window or
 // live-timer state (sidebar widths, focus countdown, tree toggles) is NOT
 // listed here — it stays in localStorage only.
-// settingHomeView is what opening pi-web ("/") shows: "list" or "session" (the
-// most recently active session). Empty until the user picks one, which makes
-// the sessions page show the first-run chooser.
-const settingHomeView = "pi-web:v1:home-view"
-
 // settingTerminalLiveEnabled lets a terminal pi with the pi-web extension show
 // pi-web's runs live (see docs/sequence-flows/web-to-terminal.md). The
 // extension reads it from GET /api/settings when a session starts.
@@ -62,8 +57,6 @@ var settingDefaults = map[string]string{
 	"pi-sessions:spinner-style":     "runcat",
 	"pi-share:v1:notify-on-done":    "false",
 	"pi-share:v1:done-sound":        "cat.mp3",
-	"pi-sessions:view-layout":       "timeline",
-	settingHomeView:                 "",
 	"pi-web:v1:show-btw-in-index":   "false",
 	"pi-web:v1:cat:enabled":         "true",
 	"pi-web:v1:cat:focus-min":       "25",
@@ -131,12 +124,6 @@ func (s *Server) getSetting(key, fallback string) string {
 // the page paints the correct theme before any JS runs.
 func (s *Server) ThemeSetting() string {
 	return s.getSetting("pi-web-theme", "dark")
-}
-
-// HomeViewSetting returns what opening pi-web shows ("list", "session", or ""
-// until chosen), injected into the shell so the first render knows it.
-func (s *Server) HomeViewSetting() string {
-	return s.getSetting(settingHomeView, "")
 }
 
 // LocaleSettings returns the persisted locale and the raw stored custom
