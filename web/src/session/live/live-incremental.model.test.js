@@ -125,6 +125,34 @@ const msg = (role, parentId, text = `t${seq}`) => ({
   message: { role, content: [{ type: 'text', text }] },
 });
 
+// pi-web's own appends, shaped like the Go writers: after #152 a rename or
+// auto-title is linked to the last id'd entry (appendSessionName), as a label
+// already was (LabelSessionEntry). `legacy` is the pre-#152 id-less shape.
+function lastIdOf(file) {
+  return file.filter((x) => x.id && x.type !== 'session').at(-1)?.id ?? null;
+}
+function sessionInfo(file, name, { legacy = false, auto = false } = {}) {
+  if (legacy) return { type: 'session_info', timestamp: 't', name };
+  return {
+    type: 'session_info',
+    id: `si${seq++}`,
+    parentId: lastIdOf(file),
+    timestamp: 't',
+    name,
+    ...(auto ? { autoTitle: true } : {}),
+  };
+}
+function labelEntry(file, targetId, label) {
+  return {
+    type: 'label',
+    id: `lb${seq++}`,
+    parentId: lastIdOf(file),
+    timestamp: 't',
+    targetId,
+    label,
+  };
+}
+
 function chain(n, { root = true } = {}) {
   const out = [{ type: 'session', id: `sess${seq++}`, version: 3, cwd: '/x' }];
   let parent = null;
@@ -272,6 +300,81 @@ describe('incremental live reload on the real model', () => {
     });
     expect(updateTitle).toHaveBeenCalledWith('Renamed');
     expect(server.requests.map((r) => r.kind)).toEqual(['since']);
+    expectMatchesFile(page.model, server);
+  });
+
+  it.each([
+    ['tail-first (outline)', 30],
+    ['small (no outline)', 5],
+  ])(
+    "%s: id'd session_info and label appends (#152 shape) land like a full load",
+    async (_n, size) => {
+      const server = fakeServer(chain(size));
+      const page = openPage(server);
+      const updateTitle = vi.fn();
+      const target = server.entries().at(-2);
+      server.append(sessionInfo(server.entries(), 'Auto Title', { auto: true }));
+      await handleSessionReload({
+        sessionId: 's',
+        fetchImpl: server.fetchImpl,
+        entryState: page.entryState,
+        updateTitle,
+        ...modelReloadHooks(page.model, (en, o) => page.model.reconcile(en, o)),
+      });
+      expect(updateTitle).toHaveBeenLastCalledWith('Auto Title');
+      expectMatchesFile(page.model, server);
+
+      server.append(labelEntry(server.entries(), target.id, 'important'));
+      await page.reload();
+      expect(page.model.labelMap.get(target.id)).toBe('important');
+      expectMatchesFile(page.model, server);
+
+      // A rename right after, then a conversation entry chained after the
+      // session_info the way pi links its next entry (#152's point).
+      const info = sessionInfo(server.entries(), 'Renamed');
+      server.append(info);
+      const next = msg('user', info.id, 'after rename');
+      server.append(next);
+      await page.reload();
+      expectMatchesFile(page.model, server);
+      // The pane ends on the new message, via the session_info entry.
+      expect(ids(page.model.activePath).slice(-2)).toEqual([info.id, next.id]);
+      expect(page.model.currentLeafId).toBe(next.id);
+      // Label cleared again (empty label), incrementally.
+      server.append(labelEntry(server.entries(), target.id, ''));
+      await page.reload();
+      expect(page.model.labelMap.has(target.id)).toBe(false);
+      expectMatchesFile(page.model, server);
+      expect(server.requests.every((r) => r.kind === 'since')).toBe(true);
+    },
+  );
+
+  it("an id'd session_info at the window boundary is not stitched as a new segment", async () => {
+    const server = fakeServer(chain(30));
+    const page = openPage(server);
+    // session_info is the only line between the loaded tail and a resumed root.
+    server.append(sessionInfo(server.entries(), 'Boundary'));
+    await page.reload();
+    const root = msg('user', null, 'resumed');
+    server.append(root);
+    await page.reload();
+    // Linked onto the session_info (the previous id'd line), like a full load.
+    expect(page.model.byId.get(root.id).parentId).toBe(server.entries().at(-2).id);
+    expectMatchesFile(page.model, server);
+  });
+
+  it('a label between the loaded tail and a resumed root is skipped by the stitch, as in a full load', async () => {
+    const server = fakeServer(chain(30));
+    const page = openPage(server);
+    const lastMessage = server.entries().at(-1);
+    server.append(labelEntry(server.entries(), lastMessage.id, 'pin'));
+    await page.reload();
+    const root = msg('user', null, 'resumed after label');
+    server.append(root);
+    await page.reload();
+    // Labels are bookkeeping, never a stitch target: the resumed root links
+    // onto the last conversation entry, not onto the label line.
+    expect(page.model.byId.get(root.id).parentId).toBe(lastMessage.id);
     expectMatchesFile(page.model, server);
   });
 
@@ -639,8 +742,15 @@ describe('randomised: incremental == full reload of the final file', () => {
     const file = server.entries();
     const last = file.filter((x) => x.id && x.type !== 'session').at(-1);
     const r = rand();
-    if (r < 0.05) return { type: 'session_info', timestamp: 't', name: `n${seq++}` };
-    if (r < 0.1) return msg('user', null, 'resumed root');
+    if (r < 0.02) return sessionInfo(file, `legacy ${seq++}`, { legacy: true });
+    if (r < 0.06) return sessionInfo(file, `n${seq++}`, { auto: rand() < 0.5 });
+    if (r < 0.09 && last) {
+      // Label (or clear the label of) a random earlier entry.
+      const targets = file.filter((x) => x.id && x.type === 'message');
+      const target = targets[Math.floor(rand() * targets.length)] || last;
+      return labelEntry(file, target.id, rand() < 0.8 ? `L${seq++}` : '');
+    }
+    if (r < 0.12) return msg('user', null, 'resumed root');
     if (r < 0.14 && last)
       return {
         ...last,
