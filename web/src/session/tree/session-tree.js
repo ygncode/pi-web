@@ -47,20 +47,38 @@ export function buildTree(entries = [], labelMap = new Map()) {
 // forms one chain. The session-header line ({type:'session'}) is metadata, not a
 // conversation root, and is left untouched. Returns the input unchanged when there
 // is nothing to stitch (the common single-segment case).
-export function stitchOrphanRoots(entries = []) {
+//
+// `before` is the file's entries ahead of `entries` when `entries` is only a
+// tail of the file (outline stubs carry the ids and parent links needed), so
+// a tail is stitched exactly as it would be as part of the whole file.
+export function stitchOrphanRoots(entries = [], before = []) {
   let result = entries;
   let prevLeafId = null;
   let seenRoot = false;
+  const isConversation = (entry) => entry?.id && entry.type !== 'session' && entry.type !== 'label';
+  const isRoot = (entry) =>
+    entry.parentId === null || entry.parentId === undefined || entry.parentId === entry.id;
+  // `before` must be strictly ahead of `entries`; an id in both would be linked
+  // onto its own descendants. Relinking an id seen earlier (a duplicate) would
+  // do the same, so it stays a root (buildTree keeps the last copy).
+  const ids = new Set(entries.map((entry) => entry?.id).filter(Boolean));
+  const seen = new Set();
+  for (const entry of before) {
+    if (!isConversation(entry) || ids.has(entry.id)) continue;
+    if (isRoot(entry)) seenRoot = true;
+    seen.add(entry.id);
+    prevLeafId = entry.id;
+  }
   for (let i = 0; i < entries.length; i += 1) {
     const entry = entries[i];
-    if (!entry?.id || entry.type === 'session' || entry.type === 'label') continue;
-    const isRoot =
-      entry.parentId === null || entry.parentId === undefined || entry.parentId === entry.id;
-    if (isRoot && seenRoot && prevLeafId) {
+    if (!isConversation(entry)) continue;
+    const root = isRoot(entry);
+    if (root && seenRoot && prevLeafId && !seen.has(entry.id)) {
       if (result === entries) result = entries.slice();
       result[i] = { ...entry, parentId: prevLeafId };
     }
-    if (isRoot) seenRoot = true;
+    if (root) seenRoot = true;
+    seen.add(entry.id);
     prevLeafId = entry.id;
   }
   return result;
@@ -69,7 +87,8 @@ export function stitchOrphanRoots(entries = []) {
 export function buildActivePathIds(targetId, byId = new Map()) {
   const ids = new Set();
   let current = byId.get(targetId);
-  while (current) {
+  // A malformed file can hold a parent cycle; stop instead of spinning.
+  while (current && !ids.has(current.id)) {
     ids.add(current.id);
     if (!current.parentId || current.parentId === current.id) break;
     current = byId.get(current.parentId);
@@ -79,8 +98,11 @@ export function buildActivePathIds(targetId, byId = new Map()) {
 
 export function getPath(targetId, byId = new Map()) {
   const path = [];
+  const visited = new Set();
   let current = byId.get(targetId);
-  while (current) {
+  // A malformed file can hold a parent cycle; stop instead of spinning.
+  while (current && !visited.has(current.id)) {
+    visited.add(current.id);
     path.unshift(current);
     if (!current.parentId || current.parentId === current.id) break;
     current = byId.get(current.parentId);
