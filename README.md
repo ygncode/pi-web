@@ -118,3 +118,15 @@ make check   # frontend test/build + Go test/vet
 make build   # setup if needed, build frontend, then build ./pi-web
 ```
 
+### Run your own build
+
+To use the latest code before it's released, run this checkout's build as your main pi-web:
+
+```bash
+make dev-install     # build, swap it in for the installed binary, restart the pi-web service
+make dev-status      # which binary is installed
+make dev-uninstall   # put the release binary back and restart
+```
+
+It uses the same service, port, token and data as the normal install, so your Tailscale URL keeps working. The version shows as a dev build (for example `v0.0.1-beta.40-3-gabc1234`), and the in-app updater leaves dev builds alone. The first `make dev-install` keeps the release binary as `~/.pi/agent/bin/pi-web.release`. A later `pi install npm:@ygncode/pi-web@beta` (or `/pi-web update`) puts a release binary back; run `make dev-install` again to switch back to your build.
+
