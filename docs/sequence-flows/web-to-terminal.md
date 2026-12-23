@@ -54,7 +54,7 @@ terminal pi            session-status/<id>        pi-web server              que
     │                                                   │ runsOutsidePiWeb → queue │
     │                                                   │── 202 queued, external ─▶ browser notice
     │                                                   │── SSE queue ───────────▶ browser queue panel
-    │ agent_end ─────────▶ idle                         │                          │
+    │ agent_settled ─────▶ idle                         │                          │
     │                                                   │ status running→idle ────▶│ kick
     │                                                   │                          │ drainSession: not running
     │                                                   │                          │ Send → worker.Prompt:
@@ -73,7 +73,8 @@ terminal pi            session-status/<id>        pi-web server              que
 | `internal/server/watcher.go` (`noteOwnWrite`) | pi-web's own rename, label, and auto-title appends record the file's resulting modtime. The 800 ms "recent activity" fallback ignores a modtime pi-web wrote itself, so a web message sent right after a rename isn't queued as "running in a terminal". |
 | `internal/server/chat_queue_drainer.go` | Skips sessions running outside pi-web. The running→idle status transition kicks it. |
 | `.pi/extensions/lib/terminal-live.ts` | SSE parser plus a reconnecting stream, the `LiveRunView` widget, `scanForeignEntries` (file entry ids the in-memory tree lacks), the `decideTerminalInput` guard, and the `TerminalLive` controller. It sits in a subdirectory without `index.ts`, so pi doesn't load it as an extension. |
-| `.pi/extensions/pi-web.ts` | Wiring: `session_start`/`session_shutdown` (TUI only), the `input` hook, `/pi-web-sync`, `--no-pi-web-live`. `/refresh` uses the same unknown-id check. |
+| `.pi/extensions/lib/session-status.ts` | `SessionStatusHeartbeat`: the `session-status/<id>` file `runsOutsidePiWeb` reads. Written in every mode but rpc, so a `pi -p` run also counts. |
+| `.pi/extensions/pi-web.ts` | Wiring: the heartbeat on `agent_start`/`agent_settled`/`session_shutdown`; `session_start`/`session_shutdown` (TUI only), the `input` hook, `/pi-web-sync`, `--no-pi-web-live`. `/refresh` uses the same unknown-id check. |
 | `web/…/chat-submit.js`, `LiveReload.svelte` | On `external:true`, a toast ("Queued: this session is running in a terminal…"), and the pending bubble is dropped (the queue panel shows the item). |
 
 ### Details that matter

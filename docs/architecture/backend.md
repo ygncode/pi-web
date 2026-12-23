@@ -461,7 +461,7 @@ Broadcasting is fire-and-forget with a buffered channel (16). If the client is s
 
 Three signals are OR'd together to determine if a session is "running":
 
-1. **session-status file** (`~/.pi/agent/session-status/<id>`): written by the terminal pi process
+1. **session-status file** (`~/.pi/agent/session-status/<id>`): written by the pi-web extension (`.pi/extensions/lib/session-status.ts`) in every pi that is not a pi-web rpc worker. `running` at `agent_start`, refreshed every 3 s, `idle` at `agent_settled`, removed at `session_shutdown`; files untouched for an hour are pruned at `session_start`. A `running` older than the 10 s TTL counts as idle, so a crashed terminal expires on its own
 2. **In-process chat worker**: `chatSender.Status(id).State == running`
 3. **Recent file activity**: JSONL file modtime within 800 ms
 

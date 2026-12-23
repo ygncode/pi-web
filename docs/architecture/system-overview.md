@@ -139,7 +139,7 @@ name, while pi-web itself continues listening only on localhost.
 │   └── --home-me-other--/
 │       └── …
 ├── session-status/
-│   ├── 2026-01-15T10-30-00.000Z_a1b2c3d4.jsonl   ← terminal writes here
+│   ├── 2026-01-15T10-30-00.000Z_a1b2c3d4.jsonl   ← pi-web extension in terminal pi writes here
 │   └── …
 ├── pi-web.sqlite           ← scratchpads, annotations, review comments, project prefs, settings, btw registry, schedules, chat queue
 └── pi-web/
