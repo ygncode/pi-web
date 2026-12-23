@@ -45,6 +45,9 @@ type piRPCWorker struct {
 	// terminal pi) appended entries, so the worker must reload first or its
 	// next entry would branch away from them.
 	syncedFile fileStamp
+	// modelCheckNeeded is set by every switch_session: the reloaded session
+	// may have come up without its model (see restoreModelIfLost).
+	modelCheckNeeded bool
 }
 
 func (w *piRPCWorker) touch() {
@@ -178,6 +181,9 @@ func (w *piRPCWorker) Prompt(ctx context.Context, chat chat.Request) error {
 		if err := w.syncIfFileChanged(ctx); err != nil {
 			return err
 		}
+		// Only here, right before pi-web writes anyway: set_model appends a
+		// model_change, which must not land while a terminal runs the session.
+		w.restoreModelIfLost(ctx)
 	}
 	w.mu.Lock()
 	w.status = workers.WorkerStatus{State: workers.WorkerStateRunning}
@@ -411,8 +417,13 @@ func (w *piRPCWorker) nextID() string {
 }
 
 func (w *piRPCWorker) switchSession(ctx context.Context) error {
-	_, err := w.sendAndAwait(ctx, buildSwitchSessionCommand(w.nextID(), w.sessionPath))
-	return err
+	if _, err := w.sendAndAwait(ctx, buildSwitchSessionCommand(w.nextID(), w.sessionPath)); err != nil {
+		return err
+	}
+	w.mu.Lock()
+	w.modelCheckNeeded = true
+	w.mu.Unlock()
+	return nil
 }
 
 func (w *piRPCWorker) sendAndAwait(ctx context.Context, cmd map[string]any) (response, error) {
