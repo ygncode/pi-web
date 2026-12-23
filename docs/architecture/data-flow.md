@@ -115,7 +115,7 @@ Browser GET /api/session?id=<id>
            ▼
     server.handleApiSession
            │
-           ├──▶ sessions.Cache.Resolve → find file path + parse/cache by modtime
+           ├──▶ sessions.Cache.Resolve → find file path + parse/cache by modtime + size
            │
            ├──▶ sessions.ParseFile → Session struct when cache is stale
            │      (+ a chained hash of every entry's raw line, for ?since)
@@ -176,7 +176,8 @@ Browser POST /api/rename-session?id=<id>
            ├──▶ Resolve session ID → filesystem path
            ├──▶ sessions.RenameSession(path, name, now)
            │         └──▶ Append JSONL line: {"type":"session_info","timestamp":"...","name":"New Name"}
-           ├──▶ record modtime + broadcast "reload" to session SSE clients
+           ├──▶ record modtime + size; broadcast "reload" to session SSE clients
+           │      when the modtime advanced or the size changed within one tick
            │
            └──▶ Return {"ok": true, "name": "New Name"}
 ```

@@ -100,6 +100,8 @@ func (s *Server) watchFilesPolling() {
 
 Polling scans all `.jsonl` files and compares modtimes against `fileMod` map.
 
+Both paths end in `recordModTime(sessID, modtime, size)`, which broadcasts `reload` when the modtime advanced **or** stayed the same while the size changed. Filesystems with coarse timestamps can give two writes the same modtime; if they land in separate debounce windows, a modtime-only check would drop the second reload. The session cache (`Cache.Resolve`) keys parsed sessions on modtime + size for the same reason, so that reload never reads the parse from before the write. A same-size, same-modtime rewrite is still not detected by either (that needs a content hash per stat).
+
 ## 2. Running Status Updates
 
 ### Sequence Diagram
