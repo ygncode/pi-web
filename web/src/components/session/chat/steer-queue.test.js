@@ -102,6 +102,16 @@ describe('setupSteerQueue (server-backed)', () => {
     expect(queueButton.disabled).toBe(false);
   });
 
+  it('updateQueueEnabled enables queue for an image-only draft', () => {
+    const { queueButton, textarea } = makeDom();
+    const attachments = makeAttachments();
+    const handle = setupSteerQueue({ store: new QueueStore(), queueButton, textarea, attachments });
+    expect(queueButton.disabled).toBe(true);
+    attachments.restore({ files: [pngFile('a.png')] });
+    handle.updateQueueEnabled();
+    expect(queueButton.disabled).toBe(false);
+  });
+
   it('clicking queue POSTs to the api and adds the new row to the store', async () => {
     const { queueButton, textarea } = makeDom();
     const api = makeApi();

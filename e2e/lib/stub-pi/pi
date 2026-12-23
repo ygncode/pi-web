@@ -9,6 +9,8 @@
 //   - prompt: ack, then append a user turn + a deterministic assistant reply to
 //     the session JSONL (like real pi owns the file) and emit stream + run lifecycle
 //     events. The browser picks up the reply via the fsnotify->SSE reload path.
+//     A prompt carrying images gets " (images: <mime>/<decoded bytes>, …)"
+//     appended to its reply so specs can assert exactly what pi received.
 
 import fs from "node:fs";
 import readline from "node:readline";
@@ -170,7 +172,11 @@ function handlePrompt(cmd) {
   const { text: stepText, steps, stepMs } = parseSteps(raw);
   const { text: textEndText, textEndMs } = parseTextEnd(stepText);
   const { text: userText, delay } = parseDelay(textEndText);
-  const reply = `Stub reply: ${userText}`;
+  const images = Array.isArray(cmd.images) ? cmd.images : [];
+  const imageNote = images.length
+    ? ` (images: ${images.map((img) => `${img.mimeType}/${Buffer.from(img.data || "", "base64").length}`).join(", ")})`
+    : "";
+  const reply = `Stub reply: ${userText}${imageNote}`;
 
   // A prompt that lands while a run is in flight is a steer: real pi folds
   // it into the active turn rather than starting a new one, so write the turn

@@ -149,7 +149,13 @@ export function runChatComposer({
       sendButton,
       getAttachments: () => attachments,
     });
-    const updateSendEnabled = sendState.updateSendEnabled;
+    // Attachment changes must refresh the Queue button too (set up below), so
+    // an image-only draft can be queued.
+    let updateQueueEnabled = () => {};
+    const updateSendEnabled = () => {
+      sendState.updateSendEnabled();
+      updateQueueEnabled();
+    };
 
     attachments = setupAttachmentManager({
       documentImpl: document,
@@ -223,6 +229,7 @@ export function runChatComposer({
       queueApi,
       getLiveEntries,
     });
+    updateQueueEnabled = steerQueue.updateQueueEnabled;
     disposers.push(steerQueue.dispose);
 
     const workerStatus = setupWorkerStatusPolling({

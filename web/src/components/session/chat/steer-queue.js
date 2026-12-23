@@ -260,6 +260,7 @@ export function setupSteerQueue({
 
   return {
     enqueueFromComposer,
+    updateQueueEnabled,
     sendNow,
     edit,
     resume,
