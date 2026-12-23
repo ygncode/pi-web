@@ -22,6 +22,8 @@ const STATUS_KEY = "pi-web";
 const PANEL_TEXT_LINES = 8;
 const FILE_CHANGE_DEBOUNCE_MS = 300;
 const REQUEST_TIMEOUT_MS = 1500;
+const MODEL_REPAIR_QUIET_MS = 2000;
+const MODEL_REPAIR_POLL_MS = 500;
 
 // ── SSE ─────────────────────────────────────────────────────────────
 
@@ -360,9 +362,14 @@ const modelToRestore: Map<string, ModelRef> = ((globalThis as any).__piWebModelT
 const modelRestored: Map<string, Promise<boolean>> = ((globalThis as any).__piWebModelRestored ??= new Map());
 const modelBeforeSync: Map<string, ModelRef> = ((globalThis as any).__piWebModelBeforeSync ??= new Map());
 
+/** Remembers the last model a session really had; "unknown" never replaces it. */
+export function noteSessionModel(sessionFile: string, model: ModelRef | undefined): void {
+  if (model && model.provider !== "unknown") modelBeforeSync.set(sessionFile, model);
+}
+
 /**
  * @param restoreNow restored right after the switch (a held prompt follows)
- * @param before kept for a later prompt in case the switch loses the model
+ * @param before kept for later in case the switch loses the model
  */
 export function rememberModelForSync(
   sessionFile: string,
@@ -370,15 +377,14 @@ export function rememberModelForSync(
   before: ModelRef | undefined = restoreNow,
 ): void {
   modelRestored.delete(sessionFile);
-  if (restoreNow) modelToRestore.set(sessionFile, restoreNow);
+  if (restoreNow && restoreNow.provider !== "unknown") modelToRestore.set(sessionFile, restoreNow);
   else modelToRestore.delete(sessionFile);
-  if (before && before.provider !== "unknown") modelBeforeSync.set(sessionFile, before);
+  noteSessionModel(sessionFile, before);
 }
 
-export function takeModelBeforeSync(sessionFile: string): ModelRef | undefined {
-  const model = modelBeforeSync.get(sessionFile);
-  modelBeforeSync.delete(sessionFile);
-  return model;
+/** The session's last real model. Kept across syncs until one restores it. */
+export function lastSessionModel(sessionFile: string): ModelRef | undefined {
+  return modelBeforeSync.get(sessionFile);
 }
 
 /** Called from session_start of the replacement instance. */
@@ -386,7 +392,7 @@ export function startModelRestore(
   sessionFile: string,
   restore: (wanted: ModelRef) => Promise<boolean>,
 ): void {
-  const wanted = modelToRestore.get(sessionFile);
+  const wanted = modelToRestore.get(sessionFile) ?? undefined;
   if (!wanted) return;
   modelToRestore.delete(sessionFile);
   modelRestored.set(sessionFile, restore(wanted).catch(() => false));
@@ -440,6 +446,9 @@ export class TerminalLive {
   private scannedOffset = 0;
   private pending?: PendingPrompt;
   private closed = false;
+  private repairTimer?: ReturnType<typeof setInterval>;
+  private repairing = false;
+  private lastWebActivity = 0;
   private requestRender?: () => void;
   private readonly fetchImpl: typeof fetch;
   private readonly sessionId: string;
@@ -463,10 +472,47 @@ export class TerminalLive {
 
   close(): void {
     this.closed = true;
+    this.stopModelRepair();
     this.stream?.close();
     this.watcher?.close();
     if (this.fileTimer) clearTimeout(this.fileTimer);
     this.setPanel(false);
+  }
+
+  /**
+   * After an automatic sync lost the model, put it back. setModel appends a
+   * model_change, so it is a write like a prompt: only from an in-sync tree,
+   * with nobody running, and after pi-web has been quiet for a moment, so it
+   * does not race the queue drainer sending the next web message right as a
+   * run settles. The input guard restores the model before a typed prompt
+   * regardless.
+   */
+  repairModelWhenQuiet(quietMs = MODEL_REPAIR_QUIET_MS): void {
+    if (!this.options.ensureModel || this.repairTimer) return;
+    this.repairTimer = setInterval(() => void this.tryModelRepair(quietMs), MODEL_REPAIR_POLL_MS);
+    this.repairTimer.unref?.();
+  }
+
+  private async tryModelRepair(quietMs: number): Promise<void> {
+    if (this.closed || this.repairing) return;
+    const { ctx } = this.options;
+    if (Date.now() - this.lastWebActivity < quietMs) return;
+    if (!ctx.isIdle() || ctx.hasPendingMessages() || this.foreignEntryIds().length > 0) return;
+    this.repairing = true;
+    try {
+      if (await this.webRunning()) {
+        this.lastWebActivity = Date.now();
+        return;
+      }
+      if (!this.closed && (await this.options.ensureModel!())) this.stopModelRepair();
+    } finally {
+      this.repairing = false;
+    }
+  }
+
+  private stopModelRepair(): void {
+    if (this.repairTimer) clearInterval(this.repairTimer);
+    this.repairTimer = undefined;
   }
 
   takePendingPrompt(): PendingPrompt | undefined {
@@ -546,6 +592,7 @@ export class TerminalLive {
     if (this.closed || !this.view.apply(message)) return;
     this.setPanel(this.view.running);
     this.requestRender?.();
+    this.lastWebActivity = Date.now();
     if (message.event === "run" && !this.view.running) this.scheduleSyncCheck();
   }
 

@@ -12,8 +12,8 @@ import {
   rememberModelForSync,
   resendHeldPrompt,
   restoreModelAfterSync,
+  lastSessionModel,
   startModelRestore,
-  takeModelBeforeSync,
   scanForeignEntries,
   TerminalLive,
   type SseMessage,
@@ -455,6 +455,77 @@ describe('TerminalLive automatic sync', () => {
   });
 });
 
+// ── Controller: model repair after an automatic sync ────────────────
+describe('TerminalLive.repairModelWhenQuiet', () => {
+  function repairController({
+    idle = () => true,
+    webState = () => 'idle',
+    lines = [{ type: 'session', id: 'h' }],
+  }: {
+    idle?: () => boolean;
+    webState?: () => string;
+    lines?: object[];
+  }) {
+    const ensureModel = vi.fn(async () => true);
+    const live = new TerminalLive({
+      pi: { sendUserMessage: vi.fn() } as any,
+      ctx: {
+        ui: { setEditorText: vi.fn(), notify: vi.fn(), setWidget: vi.fn(), setStatus: vi.fn() },
+        isIdle: idle,
+        hasPendingMessages: () => false,
+        sessionManager: { getEntry: (id: string) => (id === 'a' ? { id } : undefined) },
+      } as any,
+      sessionFile: tempSession(lines),
+      baseUrl: 'http://127.0.0.1:1',
+      token: null,
+      panelAllowed: false,
+      fetchImpl: (async () =>
+        new Response(JSON.stringify({ state: webState() }))) as unknown as typeof fetch,
+      ensureModel,
+    });
+    return { live, ensureModel };
+  }
+  const tick = (live: TerminalLive, quietMs = 0) => (live as any).tryModelRepair(quietMs);
+  const runEvent = (state: string): SseMessage => ({
+    event: 'run',
+    data: JSON.stringify({ state }),
+  });
+
+  it('repairs when nobody is running and pi-web is quiet', async () => {
+    const { live, ensureModel } = repairController({});
+    await tick(live);
+    expect(ensureModel).toHaveBeenCalledTimes(1);
+  });
+
+  it('waits while pi-web answers, and for a quiet spell after its run settles', async () => {
+    let web = 'running';
+    const { live, ensureModel } = repairController({ webState: () => web });
+    await tick(live);
+    expect(ensureModel).not.toHaveBeenCalled();
+    web = 'idle';
+    (live as any).onMessage(runEvent('idle'));
+    // The queue drainer may send the next web message right now.
+    await tick(live, 60_000);
+    expect(ensureModel).not.toHaveBeenCalled();
+    await tick(live, 0);
+    expect(ensureModel).toHaveBeenCalledTimes(1);
+  });
+
+  it('never writes from a stale tree', async () => {
+    const { live, ensureModel } = repairController({
+      lines: [{ type: 'session', id: 'h' }, { id: 'a' }, { type: 'message', id: 'web1' }],
+    });
+    await tick(live);
+    expect(ensureModel).not.toHaveBeenCalled();
+  });
+
+  it('does not write while the terminal itself is running', async () => {
+    const { live, ensureModel } = repairController({ idle: () => false });
+    await tick(live);
+    expect(ensureModel).not.toHaveBeenCalled();
+  });
+});
+
 // ── After a sync: model restore and resend ──────────────────────────
 describe('restoreModelAfterSync', () => {
   const faux = { provider: 'faux', id: 'faux-1' };
@@ -505,14 +576,16 @@ describe('restoreModelAfterSync', () => {
     expect(ok).toBe(false);
   });
 
-  it('an automatic sync keeps the old model for a later prompt but does not restore now', async () => {
+  it('an automatic sync keeps the old model for later but does not restore now', async () => {
     const file = '/tmp/pi-web-test-auto.jsonl';
     rememberModelForSync(file, undefined, faux);
     const restore = vi.fn(async () => true);
     startModelRestore(file, restore);
     expect(restore).not.toHaveBeenCalled();
-    expect(takeModelBeforeSync(file)).toEqual(faux);
-    expect(takeModelBeforeSync(file)).toBeUndefined();
+    expect(lastSessionModel(file)).toEqual(faux);
+    // A later sync that sees only "unknown" keeps the real model.
+    rememberModelForSync(file, undefined, { provider: 'unknown', id: 'unknown' });
+    expect(lastSessionModel(file)).toEqual(faux);
   });
 
   it('hands the model from the sync command to the next session_start', async () => {

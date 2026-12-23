@@ -33,8 +33,9 @@ import {
   restoreModelAfterSync,
   restorePrompt,
   scanForeignEntries,
+  lastSessionModel,
+  noteSessionModel,
   startModelRestore,
-  takeModelBeforeSync,
 } from "./lib/terminal-live.ts";
 
 interface PiWebState {
@@ -832,9 +833,10 @@ export default function (pi: ExtensionAPI) {
         registry: ctx.modelRegistry,
         setModel: (model) => pi.setModel(model),
       });
-    // The model this session had before a sync replaced the runtime.
-    const modelBeforeSync = sessionFile ? takeModelBeforeSync(sessionFile) : undefined;
-    if (sessionFile) startModelRestore(sessionFile, restoreModel);
+    if (sessionFile) {
+      noteSessionModel(sessionFile, currentModel());
+      startModelRestore(sessionFile, restoreModel);
+    }
     if (ctx.mode !== "tui" || !sessionFile) return;
     const detected = await detectHostPort(pi);
     if (!detected) return;
@@ -846,11 +848,16 @@ export default function (pi: ExtensionAPI) {
       token: readPiWebToken(),
       panelAllowed: !pi.getFlag("no-pi-web-live") && !terminalLiveDisabledByEnv(),
       ensureModel: async () => {
-        if (currentModel()?.provider !== "unknown" || !modelBeforeSync) return true;
-        return restoreModel(modelBeforeSync);
+        // The model this session had before a sync replaced the runtime.
+        const before = lastSessionModel(sessionFile);
+        if (currentModel()?.provider !== "unknown" || !before) return true;
+        return restoreModel(before);
       },
     });
     terminalLive.start();
+    if (currentModel()?.provider === "unknown" && lastSessionModel(sessionFile)) {
+      terminalLive.repairModelWhenQuiet();
+    }
   });
 
   pi.on("session_shutdown", async () => {
@@ -878,10 +885,10 @@ export default function (pi: ExtensionAPI) {
         return;
       }
       const draft = ctx.hasUI ? ctx.ui.getEditorText() : "";
-      // Restoring the model writes a model_change, so only do it when this
-      // terminal writes anyway (the held prompt). An automatic sync can run
-      // while pi-web answers the next web message; the next typed prompt
-      // goes through the guard, which syncs again first.
+      // Restoring the model writes a model_change. With a held prompt the
+      // terminal writes anyway, so restore at once; after an automatic sync
+      // wait until pi-web has been quiet (repairModelWhenQuiet), and the
+      // input guard restores it before the next typed prompt in any case.
       const model = ctx.model ? { provider: ctx.model.provider, id: ctx.model.id } : undefined;
       rememberModelForSync(sessionFile, pending ? model : undefined, model);
       let handedOver = false;
