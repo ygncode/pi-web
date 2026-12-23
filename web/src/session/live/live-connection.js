@@ -14,6 +14,7 @@ export function setupSessionLiveConnection({
   createEventSource = createSessionEventSource,
   wireEvents = wireSessionEvents,
   onReload = () => {},
+  onOpen = onReload,
   onChatPreview = () => {},
   onAnnotations = () => {},
   onError = () => {},
@@ -44,6 +45,7 @@ export function setupSessionLiveConnection({
     wireEvents({
       eventSource,
       onReload,
+      onOpen,
       onChatPreview,
       onAnnotations,
       onError: (error) => {
@@ -65,26 +67,26 @@ export function setupSessionLiveConnection({
     reconnectTimer = setTimeoutImpl(() => {
       reconnectTimer = null;
       connect();
-      onReload();
     }, delay);
   }
 
-  function reconnectAndReload() {
+  // A fresh EventSource catches up through its own 'open' reload
+  // (wireSessionEvents), so reconnecting needs no separate reload here.
+  function reconnectNow() {
     reconnectAttempt = 0;
     connect();
-    onReload();
   }
 
   const onVisibilityChange = () => {
     if (documentImpl.hidden) return;
     if (!eventSource || eventSource.readyState === EVENT_SOURCE_CLOSED) {
-      reconnectAndReload();
+      reconnectNow();
     } else {
       onReload();
     }
   };
   const onOnline = () => {
-    reconnectAndReload();
+    reconnectNow();
   };
 
   documentImpl.addEventListener('visibilitychange', onVisibilityChange);

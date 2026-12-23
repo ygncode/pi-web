@@ -22,6 +22,7 @@
     settleChatPreviewState,
   } from '../../session/live/chat-preview.js';
   import {
+    catchUpSessionReload,
     getSessionIdFromLocation,
     handleSessionReload,
     serializeReloads,
@@ -210,6 +211,16 @@
       windowImpl,
       sessionId: sessId,
       onReload: triggerReload,
+      onOpen: () =>
+        catchUpSessionReload({
+          sessionId: sessId,
+          // Loaded entries are a contiguous tail starting at model.from.
+          knownCount: (model?.from || 0) + (model?.entries?.length || 0),
+          reload: triggerReload,
+          fetchImpl,
+        }).catch((err) => {
+          console.error('Live catch-up failed:', err);
+        }),
       onChatPreview: renderChatPreview,
       onAnnotations: (list) => sessionRuntime.annotations?.setAnnotations(list),
     });

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  catchUpSessionReload,
   createSessionEventSource,
   getSessionIdFromLocation,
   handleSessionReload,
@@ -179,6 +180,30 @@ describe('live events', () => {
     expect(onReload).toHaveBeenCalledTimes(1);
   });
 
+  it('reloads once when the stream opens, then notifies after the reload settles', async () => {
+    const eventSource = { addEventListener: vi.fn() };
+    let finishReload;
+    const onReload = vi.fn(() => new Promise((resolve) => (finishReload = resolve)));
+    const dispatched = [];
+    wireSessionEvents({
+      eventSource,
+      onReload,
+      onChatPreview: vi.fn(),
+      windowImpl: { dispatchEvent: (event) => dispatched.push(event.type) },
+      CustomEventImpl: class {
+        constructor(type) {
+          this.type = type;
+        }
+      },
+    });
+
+    eventSource.onopen({ type: 'open' });
+    expect(onReload).toHaveBeenCalledTimes(1);
+    expect(dispatched).toEqual([]);
+    finishReload();
+    await vi.waitFor(() => expect(dispatched).toEqual(['pi-session-reload']));
+  });
+
   it('dispatches pi-session-reload window event on reload', () => {
     const eventSource = { addEventListener: vi.fn() };
     const dispatched = [];
@@ -259,5 +284,51 @@ describe('live events', () => {
       await second;
       expect(reload).toHaveBeenCalledTimes(2);
     });
+  });
+
+  describe('catchUpSessionReload', () => {
+    const totalResponse = (total) =>
+      vi.fn(() => Promise.resolve(new Response(JSON.stringify({ total, entries: [] }))));
+
+    it('asks only for the entry count, past what the page holds', async () => {
+      const fetchImpl = totalResponse(120);
+      const reload = vi.fn();
+      await catchUpSessionReload({ sessionId: 'a b', knownCount: 120, reload, fetchImpl });
+      expect(fetchImpl).toHaveBeenCalledWith('/api/session?id=a%20b&from=120&count=0');
+      expect(reload).not.toHaveBeenCalled();
+    });
+
+    it('reloads when entries were written before the stream connected', async () => {
+      const reload = vi.fn(() => 'reloaded');
+      const result = await catchUpSessionReload({
+        sessionId: 's',
+        knownCount: 120,
+        reload,
+        fetchImpl: totalResponse(122),
+      });
+      expect(reload).toHaveBeenCalledTimes(1);
+      expect(result).toBe('reloaded');
+    });
+
+    it('falls back to a full reload when the count request fails', async () => {
+      const reload = vi.fn();
+      await catchUpSessionReload({
+        sessionId: 's',
+        knownCount: 5,
+        reload,
+        fetchImpl: vi.fn(() => Promise.resolve(new Response('nope', { status: 500 }))),
+      });
+      expect(reload).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('runs onOpen instead of onReload when the stream opens, if given', () => {
+    const eventSource = { addEventListener: vi.fn() };
+    const onReload = vi.fn();
+    const onOpen = vi.fn();
+    wireSessionEvents({ eventSource, onReload, onOpen, onChatPreview: vi.fn() });
+    eventSource.onopen({ type: 'open' });
+    expect(onOpen).toHaveBeenCalledTimes(1);
+    expect(onReload).not.toHaveBeenCalled();
   });
 });

@@ -36,6 +36,26 @@ export function serializeReloads(reload) {
   };
 }
 
+// Catch-up check for when the session stream (re)opens: writes that happened
+// before the server registered this client never produce a 'reload'. Asks only
+// for the entry count (an empty window past what the page holds) and runs the
+// full reload when the file has grown. An unconditional reload would refetch
+// every entry of a long session on each page open, undoing the tail-first load.
+// `knownCount` is the file index just past the page's loaded tail.
+export async function catchUpSessionReload({
+  sessionId,
+  knownCount,
+  reload,
+  fetchImpl = fetch,
+} = {}) {
+  const url = `/api/session?id=${encodeURIComponent(sessionId)}&from=${knownCount}&count=0`;
+  const response = await fetchImpl(url);
+  if (!response.ok) return reload();
+  const data = await response.json();
+  if (data?.total === knownCount) return undefined;
+  return reload();
+}
+
 export async function handleSessionReload({
   sessionId,
   fetchImpl = fetch,
@@ -128,6 +148,7 @@ export async function handleSessionReload({
 export function wireSessionEvents({
   eventSource,
   onReload,
+  onOpen = onReload,
   onChatPreview,
   onAnnotations = null,
   onError = () => {},
@@ -141,19 +162,36 @@ export function wireSessionEvents({
     } catch (_) {}
   };
 
-  eventSource.onmessage = (event) => {
-    if (event.data !== 'reload') return;
-    // `onReload` returns a Promise once handleSessionReload starts; await it so
-    // the broadcast fires *after* the model has the new entries. Otherwise
-    // listeners that read the model on this event (e.g. steer-queue reconciling
-    // its chips against newly-arrived user messages) race the fetch and see a
-    // stale snapshot.
+  // `onReload` returns a Promise once handleSessionReload starts; await it so
+  // the broadcast fires *after* the model has the new entries. Otherwise
+  // listeners that read the model on this event (e.g. steer-queue reconciling
+  // its chips against newly-arrived user messages) race the fetch and see a
+  // stale snapshot.
+  const reloadAndNotify = (event) => {
     const result = onReload(event);
     if (result && typeof result.then === 'function') {
       result.then(dispatchReloadedEvent, dispatchReloadedEvent);
     } else {
       dispatchReloadedEvent();
     }
+  };
+
+  // The server only sends 'reload' to this client once it has connected, and
+  // says nothing about writes that happened before. Anything written between
+  // the page's last /api/session fetch and this point (the first connect after
+  // load, or the browser's own reconnect after a dropped stream, PWA resume,
+  // network change) would otherwise stay missing until a refresh, so every
+  // open runs a catch-up (`onOpen`, a full reload unless the caller narrows it).
+  eventSource.onopen = (event) => {
+    const result = onOpen(event);
+    if (result && typeof result.then === 'function') {
+      result.then(dispatchReloadedEvent, dispatchReloadedEvent);
+    }
+  };
+
+  eventSource.onmessage = (event) => {
+    if (event.data !== 'reload') return;
+    reloadAndNotify(event);
   };
   eventSource.addEventListener('chat-preview', (event) => {
     try {
@@ -164,14 +202,7 @@ export function wireSessionEvents({
       // the canonical entries would never reconcile until a manual refresh. The
       // chat-preview stream is worker-driven and independent of the watcher, so
       // its 'done' signal is a reliable trigger to pull the written entries.
-      if (payload && payload.done) {
-        const result = onReload(event);
-        if (result && typeof result.then === 'function') {
-          result.then(dispatchReloadedEvent, dispatchReloadedEvent);
-        } else {
-          dispatchReloadedEvent();
-        }
-      }
+      if (payload && payload.done) reloadAndNotify(event);
     } catch (error) {
       onError(error);
     }
