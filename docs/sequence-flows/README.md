@@ -8,6 +8,7 @@ This directory documents the key runtime sequences in pi-web.
 | [session-viewing.md](./session-viewing.md) | Loading and rendering a session page |
 | [chat.md](./chat.md) | Sending a chat message via the web UI |
 | [live-reload.md](./live-reload.md) | How file changes propagate to the browser |
+| [web-to-terminal.md](./web-to-terminal.md) | Showing pi-web runs live in a terminal `pi` on the same session, and keeping one writer at a time |
 | [artifacts.md](./artifacts.md) | Detecting (path-keyed/edit-aware), rendering, and sandbox-previewing artifacts |
 | [annotations.md](./annotations.md) | Anchoring, persisting, syncing, and sending review notes |
 | [mention-autocomplete.md](./mention-autocomplete.md) | `@`-triggered file/folder path autocomplete in the chat composer |

@@ -448,7 +448,7 @@ it must outlive the response that initiates shutdown.
 The server maintains a slice of `sseClient` structs. Each client subscribes to a `sessID`:
 
 - `__all__` — index page subscribes here; receives `new-session`, `status-snapshot`, `status-delta`
-- Specific session ID — session page subscribes here; receives `reload` when the file changes, `chat-preview` during streaming, and `annotations` (a full annotation snapshot) whenever a note is created/deleted for that session
+- Specific session ID — session page subscribes here; receives `reload` when the file changes, `chat-preview` during streaming, `run` when a pi-web worker run starts/changes tool/settles (used by a terminal `pi`, see [web-to-terminal.md](../sequence-flows/web-to-terminal.md)), and `annotations` (a full annotation snapshot) whenever a note is created/deleted for that session
 
 Broadcasting is fire-and-forget with a buffered channel (16). If the client is slow, keyless events are dropped rather than blocking. Duplicate `reload` and `new-session` events are coalesced per-client while pending.
 
