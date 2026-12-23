@@ -6,8 +6,14 @@ import {
   createSseParser,
   decideTerminalInput,
   LiveRunView,
+  modelRestoreDone,
   openEventStream,
   reconnectDelayMs,
+  rememberModelForSync,
+  resendHeldPrompt,
+  restoreModelAfterSync,
+  startModelRestore,
+  takeModelBeforeSync,
   scanForeignEntries,
   TerminalLive,
   type SseMessage,
@@ -266,7 +272,9 @@ describe('LiveRunView', () => {
   it('shows only the tail of a long answer and fits the width', () => {
     const view = new LiveRunView();
     view.apply(msg('run', { state: 'running' }));
-    view.apply(msg('chat-preview', { content: Array.from({ length: 20 }, (_, i) => `l${i}`).join('\n') }));
+    view.apply(
+      msg('chat-preview', { content: Array.from({ length: 20 }, (_, i) => `l${i}`).join('\n') }),
+    );
     const lines = view.render(80, style);
     expect(lines).toHaveLength(9);
     expect(lines.at(-1)).toBe('  l19');
@@ -334,7 +342,10 @@ describe('TerminalLive.guardInput', () => {
     const { live, ctx, ui } = controller({ workerState: { state: 'running' }, lines: inSync });
     expect(await live.guardInput(typed, ctx as any)).toEqual({ action: 'handled' });
     expect(ui.setEditorText).toHaveBeenCalledWith('hello');
-    expect(ui.notify).toHaveBeenCalledWith(expect.stringContaining('pi-web is answering'), 'warning');
+    expect(ui.notify).toHaveBeenCalledWith(
+      expect.stringContaining('pi-web is answering'),
+      'warning',
+    );
   });
 
   it('lets the terminal through when the run it sees is its own (external)', async () => {
@@ -360,6 +371,22 @@ describe('TerminalLive.guardInput', () => {
     });
     expect(live.takePendingPrompt()).toEqual({ text: 'hello', images: [] });
     expect(live.takePendingPrompt()).toBeUndefined();
+  });
+
+  it('puts a lost model back before an ordinary prompt goes through', async () => {
+    const { live, ctx } = controller({ workerState: { state: 'idle' }, lines: inSync });
+    const ensureModel = vi.fn(async () => true);
+    (live as any).options.ensureModel = ensureModel;
+    expect(await live.guardInput(typed, ctx as any)).toEqual({ action: 'continue' });
+    expect(ensureModel).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the text when no model can be restored', async () => {
+    const { live, ctx, ui } = controller({ workerState: { state: 'idle' }, lines: inSync });
+    (live as any).options.ensureModel = async () => false;
+    expect(await live.guardInput(typed, ctx as any)).toEqual({ action: 'handled' });
+    expect(ui.setEditorText).toHaveBeenCalledWith('hello');
+    expect(ui.notify).toHaveBeenCalledWith(expect.stringContaining('back in the editor'), 'error');
   });
 
   it('works as plain pi when pi-web is down', async () => {
@@ -428,6 +455,136 @@ describe('TerminalLive automatic sync', () => {
   });
 });
 
+// ── After a sync: model restore and resend ──────────────────────────
+describe('restoreModelAfterSync', () => {
+  const faux = { provider: 'faux', id: 'faux-1' };
+  const noSleep = async () => {};
+
+  it('waits for an extension provider to be usable, then puts the model back', async () => {
+    let checks = 0;
+    const setModel = vi.fn(async () => true);
+    const registry = {
+      find: () => faux,
+      // The replacement runtime's availability check lands after a few polls.
+      hasConfiguredAuth: () => ++checks > 3,
+    };
+    const ok = await restoreModelAfterSync({
+      wanted: faux,
+      current: () => ({ provider: 'unknown', id: 'unknown' }),
+      registry,
+      setModel,
+      sleep: noSleep,
+    });
+    expect(ok).toBe(true);
+    expect(checks).toBe(4);
+    expect(setModel).toHaveBeenCalledWith(faux);
+  });
+
+  it('leaves a correctly restored model alone', async () => {
+    const setModel = vi.fn(async () => true);
+    const ok = await restoreModelAfterSync({
+      wanted: faux,
+      current: () => faux,
+      registry: { find: () => faux, hasConfiguredAuth: () => true },
+      setModel,
+      sleep: noSleep,
+    });
+    expect(ok).toBe(true);
+    expect(setModel).not.toHaveBeenCalled();
+  });
+
+  it('gives up after the timeout when the provider never comes back', async () => {
+    const ok = await restoreModelAfterSync({
+      wanted: faux,
+      current: () => undefined,
+      registry: { find: () => undefined, hasConfiguredAuth: () => false },
+      setModel: vi.fn(async () => true),
+      timeoutMs: 0,
+      sleep: noSleep,
+    });
+    expect(ok).toBe(false);
+  });
+
+  it('an automatic sync keeps the old model for a later prompt but does not restore now', async () => {
+    const file = '/tmp/pi-web-test-auto.jsonl';
+    rememberModelForSync(file, undefined, faux);
+    const restore = vi.fn(async () => true);
+    startModelRestore(file, restore);
+    expect(restore).not.toHaveBeenCalled();
+    expect(takeModelBeforeSync(file)).toEqual(faux);
+    expect(takeModelBeforeSync(file)).toBeUndefined();
+  });
+
+  it('hands the model from the sync command to the next session_start', async () => {
+    const file = '/tmp/pi-web-test-handoff.jsonl';
+    rememberModelForSync(file, faux);
+    const restore = vi.fn(async () => true);
+    startModelRestore(file, restore);
+    expect(restore).toHaveBeenCalledWith(faux);
+    expect(await modelRestoreDone(file)).toBe(true);
+    // Only once: a later unrelated session_start does not restore again.
+    const again = vi.fn(async () => true);
+    startModelRestore(file, again);
+    expect(again).not.toHaveBeenCalled();
+  });
+});
+
+describe('resendHeldPrompt', () => {
+  function replaced({
+    fails,
+    writesBeforeFailing = false,
+  }: {
+    fails?: Error;
+    writesBeforeFailing?: boolean;
+  }) {
+    const branch: Array<{ type: string; message?: { role?: string } }> = [{ type: 'message' }];
+    return {
+      branch,
+      ctx: {
+        sendUserMessage: vi.fn(async () => {
+          if (writesBeforeFailing) branch.push({ type: 'message', message: { role: 'user' } });
+          if (fails) throw fails;
+          branch.push({ type: 'message', message: { role: 'user' } });
+        }),
+        sessionManager: { getBranch: () => branch },
+        ui: { setEditorText: vi.fn(), notify: vi.fn() },
+      },
+    };
+  }
+
+  it('sends the held prompt', async () => {
+    const { ctx } = replaced({});
+    expect(await resendHeldPrompt(ctx, { text: 'hello' })).toBe(true);
+    expect(ctx.sendUserMessage).toHaveBeenCalledWith('hello');
+    expect(ctx.ui.setEditorText).not.toHaveBeenCalled();
+  });
+
+  it('puts the text back and says why when pi rejects it (no API key)', async () => {
+    const { ctx } = replaced({
+      fails: new Error('No API key found for the selected model.\n\nUse /login ...'),
+    });
+    expect(await resendHeldPrompt(ctx, { text: 'my question' })).toBe(false);
+    expect(ctx.ui.setEditorText).toHaveBeenCalledWith('my question');
+    expect(ctx.ui.notify).toHaveBeenCalledWith(
+      expect.stringContaining('No API key found for the selected model.'),
+      'error',
+    );
+    expect(ctx.ui.notify.mock.calls[0][0]).toContain('back in the editor');
+  });
+
+  it('mentions dropped images when the text is restored', async () => {
+    const { ctx } = replaced({ fails: new Error('boom') });
+    await resendHeldPrompt(ctx, { text: 'look', images: [{ type: 'image' }] });
+    expect(ctx.ui.notify.mock.calls[0][0]).toContain('images were not kept');
+  });
+
+  it('does not restore a prompt pi already wrote (the run failed later)', async () => {
+    const { ctx } = replaced({ fails: new Error('provider error'), writesBeforeFailing: true });
+    expect(await resendHeldPrompt(ctx, { text: 'sent' })).toBe(true);
+    expect(ctx.ui.setEditorText).not.toHaveBeenCalled();
+  });
+});
+
 // ── Small helpers in pi-web.ts ──────────────────────────────────────
 describe('localPiWebBaseUrl', () => {
   it.each([
@@ -448,8 +605,8 @@ describe('terminalLiveDisabledByEnv', () => {
     ['off', true],
     ['FALSE', true],
   ])('PI_WEB_TERMINAL_LIVE=%s → %s', (value, want) => {
-    expect(terminalLiveDisabledByEnv(value === undefined ? {} : { PI_WEB_TERMINAL_LIVE: value })).toBe(
-      want,
-    );
+    expect(
+      terminalLiveDisabledByEnv(value === undefined ? {} : { PI_WEB_TERMINAL_LIVE: value }),
+    ).toBe(want);
   });
 });

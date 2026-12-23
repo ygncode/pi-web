@@ -273,6 +273,131 @@ export class LiveRunView {
   }
 }
 
+// ── After a sync: model restore and a resend that never drops text ──
+
+export interface ModelRef {
+  provider: string;
+  id: string;
+}
+
+interface RegistryLike {
+  find(provider: string, id: string): any;
+  hasConfiguredAuth(model: any): boolean;
+}
+
+// switchSession builds a new model runtime. A provider an extension registers
+// as a Provider object (claude-code, pi-ai's faux) counts as authenticated
+// only once an async availability check finishes, and pi restores the
+// session's model without waiting for it, so it sometimes falls back to
+// "unknown" and the next prompt fails with "No API key". Wait for the
+// provider, then put the model the terminal had back.
+export async function restoreModelAfterSync(options: {
+  wanted: ModelRef;
+  current: () => ModelRef | undefined;
+  registry: RegistryLike;
+  setModel: (model: any) => Promise<boolean>;
+  timeoutMs?: number;
+  sleep?: (ms: number) => Promise<void>;
+}): Promise<boolean> {
+  const { wanted, registry } = options;
+  const sleep = options.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
+  const deadline = Date.now() + (options.timeoutMs ?? 10_000);
+  for (;;) {
+    const model = registry.find(wanted.provider, wanted.id);
+    if (model && registry.hasConfiguredAuth(model)) {
+      const current = options.current();
+      if (current?.provider === wanted.provider && current.id === wanted.id) return true;
+      return options.setModel(model);
+    }
+    if (Date.now() >= deadline) return false;
+    await sleep(50);
+  }
+}
+
+interface ResendContext {
+  sendUserMessage(content: any): Promise<void>;
+  sessionManager: { getBranch(): Array<{ type: string; message?: { role?: string } }> };
+  ui: { setEditorText(text: string): void; notify(message: string, level: "info" | "warning" | "error"): void };
+}
+
+export function promptContent(prompt: PendingPrompt) {
+  if (!prompt.images?.length) return prompt.text;
+  return [{ type: "text" as const, text: prompt.text }, ...(prompt.images as any[])];
+}
+
+/** Puts a held prompt back in the editor and says why. */
+export function restorePrompt(ui: ResendContext["ui"], prompt: PendingPrompt, reason: string): void {
+  ui.setEditorText(prompt.text);
+  const images = prompt.images?.length ? " Attached images were not kept." : "";
+  ui.notify(`${reason} Your message is back in the editor.${images}`, "error");
+}
+
+/**
+ * Send the prompt held across a sync. If pi rejects it before writing it (no
+ * model, no auth, a run already started), put it back in the editor instead
+ * of dropping it. Returns whether the prompt was written.
+ */
+export async function resendHeldPrompt(ctx: ResendContext, prompt: PendingPrompt): Promise<boolean> {
+  const before = ctx.sessionManager.getBranch().length;
+  try {
+    await ctx.sendUserMessage(promptContent(prompt));
+    return true;
+  } catch (error) {
+    const written = ctx.sessionManager
+      .getBranch()
+      .slice(before)
+      .some((entry) => entry.type === "message" && entry.message?.role === "user");
+    if (written) return true;
+    const message = error instanceof Error ? error.message.split("\n")[0] : String(error);
+    restorePrompt(ctx.ui, prompt, `Could not send after syncing with pi-web: ${message}`);
+    return false;
+  }
+}
+
+// Handed from the /pi-web-sync command (old extension instance) to the new
+// instance's session_start, which outlives the old one's globals.
+const modelToRestore: Map<string, ModelRef> = ((globalThis as any).__piWebModelToRestore ??= new Map());
+const modelRestored: Map<string, Promise<boolean>> = ((globalThis as any).__piWebModelRestored ??= new Map());
+const modelBeforeSync: Map<string, ModelRef> = ((globalThis as any).__piWebModelBeforeSync ??= new Map());
+
+/**
+ * @param restoreNow restored right after the switch (a held prompt follows)
+ * @param before kept for a later prompt in case the switch loses the model
+ */
+export function rememberModelForSync(
+  sessionFile: string,
+  restoreNow: ModelRef | undefined,
+  before: ModelRef | undefined = restoreNow,
+): void {
+  modelRestored.delete(sessionFile);
+  if (restoreNow) modelToRestore.set(sessionFile, restoreNow);
+  else modelToRestore.delete(sessionFile);
+  if (before && before.provider !== "unknown") modelBeforeSync.set(sessionFile, before);
+}
+
+export function takeModelBeforeSync(sessionFile: string): ModelRef | undefined {
+  const model = modelBeforeSync.get(sessionFile);
+  modelBeforeSync.delete(sessionFile);
+  return model;
+}
+
+/** Called from session_start of the replacement instance. */
+export function startModelRestore(
+  sessionFile: string,
+  restore: (wanted: ModelRef) => Promise<boolean>,
+): void {
+  const wanted = modelToRestore.get(sessionFile);
+  if (!wanted) return;
+  modelToRestore.delete(sessionFile);
+  modelRestored.set(sessionFile, restore(wanted).catch(() => false));
+}
+
+export function modelRestoreDone(sessionFile: string): Promise<boolean> {
+  const done = modelRestored.get(sessionFile) ?? Promise.resolve(true);
+  modelRestored.delete(sessionFile);
+  return done;
+}
+
 // ── Controller ──────────────────────────────────────────────────────
 
 export interface PendingPrompt {
@@ -296,6 +421,11 @@ export interface TerminalLiveOptions {
   /** False when the user disabled the panel with --no-web-live. */
   panelAllowed: boolean;
   fetchImpl?: typeof fetch;
+  /**
+   * Puts back the model an earlier sync lost (see restoreModelAfterSync).
+   * Resolves false when it cannot.
+   */
+  ensureModel?: () => Promise<boolean>;
 }
 
 // Survives the extension instance being rebuilt by switchSession, so an
@@ -378,6 +508,13 @@ export class TerminalLive {
     if (decision === "sync-then-send") {
       this.pending = { text: event.text, images: event.images };
       this.triggerSync("resend");
+      return { action: "handled" };
+    }
+    // An automatic sync does not restore the model (that would write while
+    // pi-web may be answering), so the session can still be on "unknown".
+    // Put it back now, before this prompt is validated.
+    if (this.options.ensureModel && !(await this.options.ensureModel())) {
+      restorePrompt(ctx.ui, { text: event.text, images: event.images }, "No model is available yet after syncing with pi-web.");
       return { action: "handled" };
     }
     return { action: "continue" };

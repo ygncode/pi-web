@@ -27,8 +27,14 @@ import { homedir } from "node:os";
 import {
   SYNC_COMMAND,
   TerminalLive,
+  modelRestoreDone,
+  rememberModelForSync,
+  resendHeldPrompt,
+  restoreModelAfterSync,
+  restorePrompt,
   scanForeignEntries,
-  type PendingPrompt,
+  startModelRestore,
+  takeModelBeforeSync,
 } from "./lib/terminal-live.ts";
 
 interface PiWebState {
@@ -786,11 +792,6 @@ export function terminalLiveDisabledByEnv(env: NodeJS.ProcessEnv = process.env):
   return /^(0|false|off|no)$/i.test(env["PI_WEB_TERMINAL_LIVE"]?.trim() ?? "");
 }
 
-function promptContent(prompt: PendingPrompt) {
-  if (!prompt.images?.length) return prompt.text;
-  return [{ type: "text" as const, text: prompt.text }, ...(prompt.images as any[])];
-}
-
 export default function (pi: ExtensionAPI) {
   // Session auto-titling now lives in pi-web itself (see internal/server/
   // auto_title.go), gated by the /settings page, so the extension no longer
@@ -822,6 +823,18 @@ export default function (pi: ExtensionAPI) {
     terminalLive?.close();
     terminalLive = undefined;
     const sessionFile = ctx.sessionManager.getSessionFile();
+    const currentModel = () =>
+      ctx.model ? { provider: ctx.model.provider, id: ctx.model.id } : undefined;
+    const restoreModel = (wanted: { provider: string; id: string }) =>
+      restoreModelAfterSync({
+        wanted,
+        current: currentModel,
+        registry: ctx.modelRegistry,
+        setModel: (model) => pi.setModel(model),
+      });
+    // The model this session had before a sync replaced the runtime.
+    const modelBeforeSync = sessionFile ? takeModelBeforeSync(sessionFile) : undefined;
+    if (sessionFile) startModelRestore(sessionFile, restoreModel);
     if (ctx.mode !== "tui" || !sessionFile) return;
     const detected = await detectHostPort(pi);
     if (!detected) return;
@@ -832,6 +845,10 @@ export default function (pi: ExtensionAPI) {
       baseUrl: localPiWebBaseUrl(detected.host, detected.port),
       token: readPiWebToken(),
       panelAllowed: !pi.getFlag("no-pi-web-live") && !terminalLiveDisabledByEnv(),
+      ensureModel: async () => {
+        if (currentModel()?.provider !== "unknown" || !modelBeforeSync) return true;
+        return restoreModel(modelBeforeSync);
+      },
     });
     terminalLive.start();
   });
@@ -861,12 +878,42 @@ export default function (pi: ExtensionAPI) {
         return;
       }
       const draft = ctx.hasUI ? ctx.ui.getEditorText() : "";
-      await ctx.switchSession(sessionFile, {
-        withSession: async (replaced) => {
-          if (draft && !replaced.ui.getEditorText()) replaced.ui.setEditorText(draft);
-          if (pending) await replaced.sendUserMessage(promptContent(pending));
-        },
-      });
+      // Restoring the model writes a model_change, so only do it when this
+      // terminal writes anyway (the held prompt). An automatic sync can run
+      // while pi-web answers the next web message; the next typed prompt
+      // goes through the guard, which syncs again first.
+      const model = ctx.model ? { provider: ctx.model.provider, id: ctx.model.id } : undefined;
+      rememberModelForSync(sessionFile, pending ? model : undefined, model);
+      let handedOver = false;
+      try {
+        const result = await ctx.switchSession(sessionFile, {
+          // Must never throw: pi treats an error from withSession as a
+          // failed resume and exits the whole terminal (process.exit(1)).
+          withSession: async (replaced) => {
+            handedOver = true;
+            try {
+              if (draft && !replaced.ui.getEditorText()) replaced.ui.setEditorText(draft);
+              await modelRestoreDone(sessionFile);
+              if (pending) await resendHeldPrompt(replaced, pending);
+            } catch (error) {
+              if (pending) {
+                const message = error instanceof Error ? error.message : String(error);
+                restorePrompt(replaced.ui, pending, `Could not send after syncing with pi-web: ${message}.`);
+              }
+            }
+          },
+        });
+        if (result.cancelled && pending) {
+          restorePrompt(ctx.ui, pending, "The pi-web sync was cancelled.");
+        }
+      } catch (error) {
+        // Before the handover the old context is still live; after it the
+        // resend already put the text back if it failed.
+        if (pending && !handedOver) {
+          const message = error instanceof Error ? error.message : String(error);
+          restorePrompt(ctx.ui, pending, `The pi-web sync failed: ${message}.`);
+        }
+      }
     },
   });
 
