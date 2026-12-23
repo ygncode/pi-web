@@ -19,6 +19,7 @@
     model = null,
     runningSessionIds = null,
     runningSessionProjects = null,
+    unseenDoneSessionIds = null,
     projectsRevision = 0,
     fetchImpl = null,
   } = $props();
@@ -184,6 +185,7 @@
           currentSessionId={sessionId}
           {runningSessionIds}
           {runningSessionProjects}
+          {unseenDoneSessionIds}
         />
       {/key}
     {/if}
@@ -196,7 +198,12 @@
     aria-label={t('session.sessionsTab')}
     hidden={activeTab !== 'sessions'}
   >
-    <SessionSidebarSessions {cwd} currentSessionId={sessionId} {runningSessionIds} />
+    <SessionSidebarSessions
+      {cwd}
+      currentSessionId={sessionId}
+      {runningSessionIds}
+      {unseenDoneSessionIds}
+    />
   </div>
 
   <div

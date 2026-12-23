@@ -185,6 +185,7 @@ export default {
   'session.projectsLoadMoreFailed': 'មិនអាចផ្ទុកគម្រោងបន្ថែមបានទេ។',
   'session.loadingProjectSessions': 'កំពុងផ្ទុកវគ្គ…',
   'session.projectActive': 'គម្រោងមានវគ្គសកម្ម',
+  'session.runFinishedUnseen': 'បានបញ្ចប់ — បើកដើម្បីពិនិត្យ',
   'session.projectSessions': 'វគ្គរបស់ {project}',
   'session.searchOutline': 'ស្វែងរកគ្រោង…',
   'session.sessionsLoadFailed': 'បរាជ័យក្នុងការផ្ទុកវគ្គ',

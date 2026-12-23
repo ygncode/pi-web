@@ -187,6 +187,7 @@ export default {
   'session.projectsLoadMoreFailed': "Couldn't load more projects.",
   'session.loadingProjectSessions': 'Loading sessions…',
   'session.projectActive': 'Project has an active session',
+  'session.runFinishedUnseen': 'Finished — open to check',
   'session.projectSessions': '{project} sessions',
   'session.searchOutline': 'Search outline…',
   'session.sessionsLoadFailed': 'Failed to load sessions',

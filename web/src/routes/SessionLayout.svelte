@@ -49,6 +49,17 @@
 
   const runningSessionIds = new SvelteSet();
   const runningSessionProjects = new SvelteMap();
+  // Sessions that finished a run while another session was open. Each shows a
+  // done cat in the sidebar until the user opens it.
+  const unseenDoneSessionIds = new SvelteSet();
+
+  function markDoneUnlessOpen(id) {
+    if (id !== sessionId) unseenDoneSessionIds.add(id);
+  }
+
+  $effect(() => {
+    unseenDoneSessionIds.delete(sessionId);
+  });
 
   onMount(() => {
     const disposeBodyClasses = applySessionPageBodyClasses({ documentImpl: document });
@@ -66,6 +77,7 @@
 
     const statusEvents = createStatusEvents({
       onSnapshot: ({ ids, statuses }) => {
+        for (const id of runningSessionIds) if (!ids.includes(id)) markDoneUnlessOpen(id);
         runningSessionIds.clear();
         runningSessionProjects.clear();
         for (const id of ids) {
@@ -77,8 +89,10 @@
       onDelta: ({ id, running, project }) => {
         if (running) {
           runningSessionIds.add(id);
+          unseenDoneSessionIds.delete(id);
           if (project) runningSessionProjects.set(id, project);
         } else {
+          if (runningSessionIds.has(id)) markDoneUnlessOpen(id);
           runningSessionIds.delete(id);
           runningSessionProjects.delete(id);
         }
@@ -159,6 +173,7 @@
       model={outlineModel}
       {runningSessionIds}
       {runningSessionProjects}
+      {unseenDoneSessionIds}
       {projectsRevision}
     />
   {/if}

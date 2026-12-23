@@ -186,6 +186,7 @@ export default {
   'session.projectsLoadMoreFailed': 'Weitere Projekte konnten nicht geladen werden.',
   'session.loadingProjectSessions': 'Sitzungen werden geladen…',
   'session.projectActive': 'Projekt hat eine aktive Sitzung',
+  'session.runFinishedUnseen': 'Fertig — zum Prüfen öffnen',
   'session.projectSessions': '{project} Sitzungen',
   'session.searchOutline': 'Gliederung durchsuchen…',
   'session.sessionsLoadFailed': 'Sitzungen konnten nicht geladen werden',

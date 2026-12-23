@@ -24,6 +24,7 @@
     createSession = defaultCreateSession,
     runningSessionIds = null,
     runningSessionProjects = null,
+    unseenDoneSessionIds = null,
   } = $props();
 
   let projects = $state([]);
@@ -428,6 +429,14 @@
                     data-running-spinner
                     aria-label={t('index.active')}
                     style={spinnerStyle}>{spinnerChar}</span
+                  >
+                {:else if unseenDoneSessionIds?.has(session.id)}
+                  <span
+                    class="sidebar-session-indicator sidebar-session-indicator--done"
+                    data-done-indicator
+                    aria-label={t('session.runFinishedUnseen')}
+                    title={t('session.runFinishedUnseen')}
+                    style={activeSessionCatStyle}>{activeSessionCat.frames[0]}</span
                   >
                 {/if}
               </a>

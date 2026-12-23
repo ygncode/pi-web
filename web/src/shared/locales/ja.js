@@ -187,6 +187,7 @@ export default {
   'session.projectsLoadMoreFailed': 'さらにプロジェクトを読み込めませんでした。',
   'session.loadingProjectSessions': 'セッションを読み込み中…',
   'session.projectActive': 'プロジェクトにアクティブなセッションがあります',
+  'session.runFinishedUnseen': '完了 — 開いて確認',
   'session.projectSessions': '{project} のセッション',
   'session.searchOutline': 'アウトラインを検索…',
   'session.sessionsLoadFailed': 'セッションの読み込みに失敗しました',

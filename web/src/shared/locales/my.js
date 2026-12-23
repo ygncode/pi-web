@@ -188,6 +188,7 @@ export default {
   'session.projectsLoadMoreFailed': 'နောက်ထပ် ပရောဂျက်များ ဖွင့်၍ မရပါ။',
   'session.loadingProjectSessions': 'ဆက်ရှင်များ ဖွင့်နေ…',
   'session.projectActive': 'ပရောဂျက်တွင် အလုပ်လုပ်နေသော ဆက်ရှင် ရှိသည်',
+  'session.runFinishedUnseen': 'ပြီးဆုံးပြီ — ဖွင့်၍ စစ်ဆေးရန်',
   'session.projectSessions': '{project} ဆက်ရှင်များ',
   'session.searchOutline': 'ကောက်ကြောင်းတွင် ရှာဖွေ…',
   'session.sessionsLoadFailed': 'ဆက်ရှင်များ ဖွင့်၍ မရပါ',

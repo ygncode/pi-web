@@ -186,6 +186,7 @@ export default {
   'session.projectsLoadMoreFailed': 'Tidak dapat memuat proyek lainnya.',
   'session.loadingProjectSessions': 'Memuat sesi…',
   'session.projectActive': 'Proyek memiliki sesi aktif',
+  'session.runFinishedUnseen': 'Selesai — buka untuk memeriksa',
   'session.projectSessions': 'Sesi {project}',
   'session.searchOutline': 'Cari garis besar…',
   'session.sessionsLoadFailed': 'Gagal memuat sesi',

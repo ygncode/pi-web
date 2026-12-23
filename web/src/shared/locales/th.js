@@ -185,6 +185,7 @@ export default {
   'session.projectsLoadMoreFailed': 'ไม่สามารถโหลดโปรเจกต์เพิ่มเติมได้',
   'session.loadingProjectSessions': 'กำลังโหลดเซสชัน…',
   'session.projectActive': 'โปรเจกต์มีเซสชันที่ทำงานอยู่',
+  'session.runFinishedUnseen': 'เสร็จสิ้น — เปิดเพื่อตรวจสอบ',
   'session.projectSessions': 'เซสชันของ {project}',
   'session.searchOutline': 'ค้นหาโครงร่าง…',
   'session.sessionsLoadFailed': 'โหลดเซสชันไม่สำเร็จ',

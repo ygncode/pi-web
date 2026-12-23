@@ -183,6 +183,7 @@ export default {
   'session.projectsLoadMoreFailed': '无法加载更多项目。',
   'session.loadingProjectSessions': '正在加载会话…',
   'session.projectActive': '项目有活动的会话',
+  'session.runFinishedUnseen': '已完成 — 打开查看',
   'session.projectSessions': '{project} 的会话',
   'session.searchOutline': '搜索大纲…',
   'session.sessionsLoadFailed': '加载会话失败',
