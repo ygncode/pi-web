@@ -4774,6 +4774,167 @@
       cursor: not-allowed;
     }
 
+    /* Extension status (ctx.ui.setStatus): a chip docked above the composer
+       card, mirroring .pi-chat-shell's centering, that opens a list popover. */
+    .pi-ext-status {
+      position: relative;
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto 8px;
+      box-sizing: border-box;
+    }
+
+    .pi-ext-status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 100%;
+      padding: 4px 10px 4px 6px;
+      border: 1px solid var(--dim);
+      border-radius: 6px;
+      background: var(--container-bg);
+      color: var(--text-soft);
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .pi-ext-status-chip:hover,
+    .pi-ext-status-chip[aria-expanded='true'] {
+      color: var(--text);
+      border-color: color-mix(in srgb, var(--text) 25%, var(--dim));
+    }
+
+    .pi-ext-status-chip-icon {
+      display: inline-flex;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .pi-ext-status-chip-label {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pi-ext-status-popover {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: calc(100% + 8px);
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 14px 16px 12px;
+      border: 1px solid var(--dim);
+      border-radius: 8px;
+      background: var(--container-bg);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      font-size: 12px;
+    }
+
+    .pi-ext-status-popover-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .pi-ext-status-popover-title {
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .pi-ext-status-clear-all {
+      border: none;
+      background: transparent;
+      padding: 2px 4px;
+      color: var(--muted);
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .pi-ext-status-clear-all:hover { color: var(--text); }
+
+    .pi-ext-status-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .pi-ext-status-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 4px 6px 0;
+    }
+
+    .pi-ext-status-item-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .pi-ext-status-item-key {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .pi-ext-status-item-text {
+      color: var(--text);
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pi-ext-status-item-age {
+      flex-shrink: 0;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .pi-ext-status-item-clear {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border: none;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .pi-ext-status-item-clear:hover {
+      background: color-mix(in srgb, var(--text) 10%, transparent);
+      color: var(--text);
+    }
+
+    .pi-ext-status-hint {
+      padding-top: 8px;
+      border-top: 1px solid color-mix(in srgb, var(--dim) 60%, transparent);
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
     /* Floating card above the composer. .pi-chat-composer is a wide flex column
        (it spans the full reading area to anchor the cwd bar / footer), so the
        panel needs to mirror .pi-chat-shell's own centering + max-width or it
@@ -6831,7 +6992,7 @@
 
     .cat-settings-status-text {
       font-size: 13px;
-      color: var(--text-soft, var(--muted));
+      color: var(--text-soft);
     }
 
     .cat-settings-skip {
@@ -6882,5 +7043,5 @@
     .load-earlier-status {
       flex: 0 0 auto;
       font-size: 12px;
-      color: var(--text-soft, var(--muted));
+      color: var(--text-soft);
     }

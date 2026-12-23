@@ -118,6 +118,88 @@ func TestWorkerStateFollowsRunLifecycle(t *testing.T) {
 	}
 }
 
+func TestExtensionStatusesFollowSetStatusAndDismiss(t *testing.T) {
+	setStatus := func(key, text string) string {
+		quoted, _ := json.Marshal(text)
+		return `{"type":"extension_ui_request","id":"x","method":"setStatus","statusKey":"` + key + `","statusText":` + string(quoted) + `}`
+	}
+	clearStatus := func(key string) string {
+		return `{"type":"extension_ui_request","id":"x","method":"setStatus","statusKey":"` + key + `"}`
+	}
+	for _, tc := range []struct {
+		name    string
+		lines   []string
+		dismiss []string
+		want    map[string]string
+	}{
+		{
+			name:  "strips terminal escapes and sorts by key",
+			lines: []string{setStatus("tps", "\x1b[38;5;5m52 tok/s\x1b[39m"), setStatus("bg-bash", "\x1b]8;;https://x\x07bg 1 running\x1b]8;;\x07")},
+			want:  map[string]string{"bg-bash": "bg 1 running", "tps": "52 tok/s"},
+		},
+		{
+			name:  "missing text clears the key",
+			lines: []string{setStatus("bg-bash", "bg 1 running"), clearStatus("bg-bash")},
+			want:  map[string]string{},
+		},
+		{
+			name:  "text that is only escapes clears the key",
+			lines: []string{setStatus("bg-bash", "bg 1 running"), setStatus("bg-bash", "\x1b[0m ")},
+			want:  map[string]string{},
+		},
+		{
+			name:    "dismiss one key keeps the others",
+			lines:   []string{setStatus("bg-bash", "bg 1 running"), setStatus("tps", "52 tok/s")},
+			dismiss: []string{"bg-bash"},
+			want:    map[string]string{"tps": "52 tok/s"},
+		},
+		{
+			name:    "dismiss all",
+			lines:   []string{setStatus("bg-bash", "bg 1 running"), setStatus("tps", "52 tok/s")},
+			dismiss: []string{""},
+			want:    map[string]string{},
+		},
+		{
+			name:  "ignores other extension ui methods and keyless statuses",
+			lines: []string{`{"type":"extension_ui_request","id":"x","method":"notify","message":"hi"}`, setStatus("", "orphan")},
+			want:  map[string]string{},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			w := &piRPCWorker{status: workers.WorkerStatus{State: workers.WorkerStateIdle}, pending: make(map[string]chan response)}
+			for _, line := range tc.lines {
+				w.handleRPCLine(line)
+			}
+			for _, key := range tc.dismiss {
+				w.DismissExtensionStatus(key)
+			}
+			got := w.Status().ExtensionStatuses
+			if len(got) != len(tc.want) {
+				t.Fatalf("statuses = %#v, want %#v", got, tc.want)
+			}
+			for i, status := range got {
+				if i > 0 && got[i-1].Key >= status.Key {
+					t.Fatalf("statuses not sorted by key: %#v", got)
+				}
+				if tc.want[status.Key] != status.Text || status.UpdatedAt == 0 {
+					t.Fatalf("status %#v, want text %q and an update time", status, tc.want[status.Key])
+				}
+			}
+		})
+	}
+}
+
+func TestDismissedExtensionStatusReturnsOnNextUpdate(t *testing.T) {
+	w := &piRPCWorker{status: workers.WorkerStatus{State: workers.WorkerStateIdle}, pending: make(map[string]chan response)}
+	w.handleRPCLine(`{"type":"extension_ui_request","id":"a","method":"setStatus","statusKey":"bg-bash","statusText":"bg 1 running"}`)
+	w.DismissExtensionStatus("bg-bash")
+	w.handleRPCLine(`{"type":"extension_ui_request","id":"b","method":"setStatus","statusKey":"bg-bash","statusText":"bg 1 done"}`)
+	got := w.Status().ExtensionStatuses
+	if len(got) != 1 || got[0].Text != "bg 1 done" {
+		t.Fatalf("statuses = %#v, want the new bg-bash line", got)
+	}
+}
+
 func TestHandleRPCLineEmitsStreamPreviewCallbacks(t *testing.T) {
 	var previews []StreamPreview
 	w := &piRPCWorker{

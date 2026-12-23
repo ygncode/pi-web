@@ -24,6 +24,7 @@ type ChatSender interface {
 	GetState(ctx context.Context, sessionID string) (workers.WorkerStatus, error)
 	GetCommands(ctx context.Context, sessionID string) ([]workers.SlashCommand, bool, error)
 	Status(sessionID string) workers.WorkerStatus
+	DismissExtensionStatus(sessionID, key string) workers.WorkerStatus
 	EnsureWorker(ctx context.Context, sessionID, sessionPath string) error
 }
 
@@ -239,7 +240,37 @@ func (s *Server) handleWorkerStatus(w http.ResponseWriter, r *http.Request) {
 			status.ThinkingLevel = state.ThinkingLevel
 		}
 	}
+	if s.chatSender != nil {
+		status.ExtensionStatuses = s.chatSender.Status(sessionID).ExtensionStatuses
+	}
 	writeJSON(w, 0, status)
+}
+
+// handleDismissExtensionStatus hides one extension status line (or all of
+// them when key is empty) for every browser on the session. It only hides the
+// line: whatever the extension is tracking keeps running, and its next
+// setStatus for the key shows the line again.
+func (s *Server) handleDismissExtensionStatus(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeJSONError(w, http.StatusMethodNotAllowed, "method not allowed")
+		return
+	}
+	resolved, err := sessions.ResolveByID(s.sessionsDir, r.URL.Query().Get("id"))
+	if resolveOrWriteError(w, err) {
+		return
+	}
+	if s.chatSender == nil {
+		writeJSONError(w, http.StatusServiceUnavailable, "chat unavailable")
+		return
+	}
+	var body struct {
+		Key string `json:"key"`
+	}
+	if !decodeJSONBody(w, r, &body) {
+		return
+	}
+	status := s.chatSender.DismissExtensionStatus(resolved.Session.ID, body.Key)
+	writeJSON(w, 0, map[string]any{"ok": true, "extensionStatuses": status.ExtensionStatuses})
 }
 
 // handleCommands serves the slash-command palette for a session's composer.

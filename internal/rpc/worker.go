@@ -9,6 +9,8 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"regexp"
+	"sort"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -48,6 +50,10 @@ type piRPCWorker struct {
 	// modelCheckNeeded is set by every switch_session: the reloaded session
 	// may have come up without its model (see restoreModelIfLost).
 	modelCheckNeeded bool
+	// extensionStatuses mirrors ctx.ui.setStatus by key. Dismissing one in the
+	// browser deletes it here; the extension's next update for the key
+	// brings it back, like a fresh line in pi's footer.
+	extensionStatuses map[string]workers.ExtensionStatus
 }
 
 func (w *piRPCWorker) touch() {
@@ -399,7 +405,54 @@ func (w *piRPCWorker) Status() workers.WorkerStatus {
 	s.Model = w.currentModel
 	s.ModelProvider = w.currentProvider
 	s.ThinkingLevel = w.currentThinkingLevel
+	s.ExtensionStatuses = w.extensionStatusesLocked()
 	return s
+}
+
+func (w *piRPCWorker) extensionStatusesLocked() []workers.ExtensionStatus {
+	if len(w.extensionStatuses) == 0 {
+		return nil
+	}
+	statuses := make([]workers.ExtensionStatus, 0, len(w.extensionStatuses))
+	for _, status := range w.extensionStatuses {
+		statuses = append(statuses, status)
+	}
+	sort.Slice(statuses, func(i, j int) bool { return statuses[i].Key < statuses[j].Key })
+	return statuses
+}
+
+func (w *piRPCWorker) DismissExtensionStatus(key string) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if key == "" {
+		w.extensionStatuses = nil
+		return
+	}
+	delete(w.extensionStatuses, key)
+}
+
+// terminalEscapePattern matches the CSI (colors, cursor) and OSC (hyperlinks,
+// titles) sequences pi themes embed in status text.
+var terminalEscapePattern = regexp.MustCompile(`\x1b\[[0-9;?]*[ -/]*[@-~]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)`)
+
+func (w *piRPCWorker) setExtensionStatus(key string, text *string) {
+	if key == "" {
+		return
+	}
+	plain := ""
+	if text != nil {
+		plain = strings.TrimSpace(terminalEscapePattern.ReplaceAllString(*text, ""))
+	}
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if plain == "" {
+		delete(w.extensionStatuses, key)
+		return
+	}
+	if w.extensionStatuses == nil {
+		w.extensionStatuses = make(map[string]workers.ExtensionStatus)
+	}
+	w.extensionStatuses[key] = workers.ExtensionStatus{Key: key, Text: plain, UpdatedAt: time.Now().UnixMilli()}
 }
 
 func (w *piRPCWorker) Close() error {
@@ -484,8 +537,11 @@ func (w *piRPCWorker) consume(r io.Reader) {
 
 func (w *piRPCWorker) handleRPCLine(line string) {
 	var meta struct {
-		Type  string `json:"type"`
-		Level string `json:"level"`
+		Type       string  `json:"type"`
+		Level      string  `json:"level"`
+		Method     string  `json:"method"`
+		StatusKey  string  `json:"statusKey"`
+		StatusText *string `json:"statusText"`
 	}
 	if err := json.Unmarshal([]byte(line), &meta); err != nil {
 		return
@@ -543,6 +599,10 @@ func (w *piRPCWorker) handleRPCLine(line string) {
 			w.mu.Lock()
 			w.currentThinkingLevel = meta.Level
 			w.mu.Unlock()
+		}
+	case "extension_ui_request":
+		if meta.Method == "setStatus" {
+			w.setExtensionStatus(meta.StatusKey, meta.StatusText)
 		}
 	}
 }

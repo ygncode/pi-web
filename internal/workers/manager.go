@@ -24,6 +24,23 @@ type WorkerStatus struct {
 	ModelName     string `json:"modelName,omitempty"`
 	ModelProvider string `json:"modelProvider,omitempty"`
 	ThinkingLevel string `json:"thinkingLevel,omitempty"`
+	// ExtensionStatuses are the footer lines extensions publish with
+	// ctx.ui.setStatus(key, text), sorted by key like pi's own footer.
+	ExtensionStatuses []ExtensionStatus `json:"extensionStatuses,omitempty"`
+}
+
+// ExtensionStatus is one ctx.ui.setStatus entry, with terminal escapes removed.
+// UpdatedAt is unix milliseconds of the extension's latest update to the key.
+type ExtensionStatus struct {
+	Key       string `json:"key"`
+	Text      string `json:"text"`
+	UpdatedAt int64  `json:"updatedAt"`
+}
+
+// extensionStatusDismisser is implemented by workers that track extension
+// statuses. An empty key dismisses every status.
+type extensionStatusDismisser interface {
+	DismissExtensionStatus(key string)
 }
 
 // SlashCommand is a slash-invokable command exposed by a pi worker via the
@@ -226,6 +243,19 @@ func (m *Manager) Status(sessionID string) WorkerStatus {
 		status.State = WorkerStateRunning
 	}
 	return status
+}
+
+// DismissExtensionStatus hides an extension status line (all of them for an
+// empty key) until the extension publishes that key again. A session without a
+// live worker has no statuses, so there is nothing to dismiss.
+func (m *Manager) DismissExtensionStatus(sessionID, key string) WorkerStatus {
+	m.mu.Lock()
+	worker := m.workers[sessionID]
+	m.mu.Unlock()
+	if dismisser, ok := worker.(extensionStatusDismisser); ok {
+		dismisser.DismissExtensionStatus(key)
+	}
+	return m.Status(sessionID)
 }
 
 func (m *Manager) SetModel(ctx context.Context, sessionID, sessionPath, provider, modelID string) error {
