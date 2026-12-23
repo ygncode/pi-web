@@ -396,4 +396,216 @@ describe('App', () => {
       }
     });
   });
+
+  describe('navigation layer', () => {
+    let restoreScroll;
+    let scrollTo;
+
+    function stubWindowScroll() {
+      let y = 0;
+      const original = Object.getOwnPropertyDescriptor(window, 'scrollY');
+      Object.defineProperty(window, 'scrollY', { configurable: true, get: () => y });
+      scrollTo = vi.fn((_x, nextY) => {
+        y = nextY;
+      });
+      const originalScrollTo = window.scrollTo;
+      window.scrollTo = scrollTo;
+      return {
+        setY: (next) => {
+          y = next;
+        },
+        restore: () => {
+          window.scrollTo = originalScrollTo;
+          if (original) Object.defineProperty(window, 'scrollY', original);
+          else delete window.scrollY;
+        },
+      };
+    }
+
+    function stubViewTransition() {
+      const start = vi.fn((update) => {
+        const done = Promise.resolve(update());
+        return { finished: done, updateCallbackDone: done, ready: done };
+      });
+      document.startViewTransition = start;
+      return start;
+    }
+
+    function stubReducedMotion(reduce) {
+      window.matchMedia = vi.fn((query) => ({
+        matches: reduce && query.includes('reduce'),
+        media: query,
+        addEventListener() {},
+        removeEventListener() {},
+      }));
+    }
+
+    function mountAtPath(url) {
+      window.history.replaceState({}, '', url);
+      document.body.innerHTML = '<div id="app"></div>';
+      const { pathname, search } = window.location;
+      mounted = mountApp({ props: { path: pathname, search } });
+      flushSync();
+    }
+
+    let scroll;
+    beforeEach(() => {
+      scroll = stubWindowScroll();
+      restoreScroll = scroll.restore;
+    });
+
+    afterEach(() => {
+      restoreScroll();
+      delete document.startViewTransition;
+      delete window.matchMedia;
+    });
+
+    it('animates a pathname change with startViewTransition when available', async () => {
+      const start = stubViewTransition();
+      mountAtPath('/');
+      window.history.pushState({}, '', '/settings');
+      expect(start).toHaveBeenCalledTimes(1);
+      expect(document.documentElement.dataset.piNav).toBe('route');
+      await vi.waitFor(() => expect(document.querySelector('.settings-page')).toBeTruthy());
+      await vi.waitFor(() => expect(document.documentElement.dataset.piNav).toBeUndefined());
+    });
+
+    it('marks session→session switches as the subtler transition', async () => {
+      const restoreApi = stubSessionApi();
+      try {
+        const start = stubViewTransition();
+        mountAtPath('/session?id=A');
+        window.history.pushState({}, '', '/session?id=B');
+        expect(start).toHaveBeenCalledTimes(1);
+        expect(document.documentElement.dataset.piNav).toBe('session');
+      } finally {
+        restoreApi();
+      }
+    });
+
+    it('updates directly when startViewTransition is absent', () => {
+      mountAtPath('/');
+      window.history.pushState({}, '', '/settings');
+      flushSync();
+      expect(document.querySelector('.settings-page')).toBeTruthy();
+    });
+
+    it('does not animate under prefers-reduced-motion', () => {
+      const start = stubViewTransition();
+      stubReducedMotion(true);
+      mountAtPath('/');
+      window.history.pushState({}, '', '/settings');
+      flushSync();
+      expect(start).not.toHaveBeenCalled();
+      expect(document.querySelector('.settings-page')).toBeTruthy();
+    });
+
+    it('does not animate same-route query replaces or same-URL pushes', () => {
+      const start = stubViewTransition();
+      mountAtPath('/settings');
+      window.history.replaceState(window.history.state, '', '/settings?section=fonts');
+      window.history.pushState(window.history.state, '', window.location.href);
+      flushSync();
+      expect(start).not.toHaveBeenCalled();
+      expect(window.location.search).toBe('?section=fonts');
+    });
+
+    it('does not animate a ?leafId= update within a session', () => {
+      const fetchSpy = vi.fn(() => Promise.reject(new Error('stub')));
+      const origFetch = window.fetch;
+      window.fetch = fetchSpy;
+      try {
+        const start = stubViewTransition();
+        mountAtPath('/session?id=A');
+        window.history.replaceState({}, '', '/session?id=A&leafId=x');
+        flushSync();
+        expect(start).not.toHaveBeenCalled();
+      } finally {
+        window.fetch = origFetch;
+      }
+    });
+
+    it('keeps existing history state fields when tagging entries', () => {
+      mountAtPath('/');
+      window.history.pushState({ back: '/' }, '', '/schedules');
+      expect(window.history.state.back).toBe('/');
+      expect(typeof window.history.state.__piNavKey).toBe('string');
+    });
+
+    it('routes a plain <a href="/settings"> click through the SPA', () => {
+      mountAtPath('/');
+      const push = vi.spyOn(window.history, 'pushState');
+      const link = document.createElement('a');
+      link.href = '/settings';
+      document.body.append(link);
+      const event = new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 });
+      link.dispatchEvent(event);
+      flushSync();
+      expect(event.defaultPrevented).toBe(true);
+      expect(push).toHaveBeenCalledWith({}, '', '/settings');
+      expect(document.querySelector('.settings-page')).toBeTruthy();
+      push.mockRestore();
+    });
+
+    it.each([
+      ['modified click', { href: '/settings' }, { metaKey: true }],
+      ['target=_blank', { href: '/settings', target: '_blank' }, {}],
+      ['cross-origin', { href: 'https://example.com/settings' }, {}],
+      ['/share', { href: '/share/abc' }, {}],
+      ['/metrics', { href: '/metrics' }, {}],
+      ['/api', { href: '/api/sessions' }, {}],
+    ])('leaves %s links to the browser', (_label, attrs, init) => {
+      mountAtPath('/');
+      const push = vi.spyOn(window.history, 'pushState');
+      const link = document.createElement('a');
+      for (const [name, value] of Object.entries(attrs)) link.setAttribute(name, value);
+      document.body.append(link);
+      const event = new MouseEvent('click', { bubbles: true, cancelable: true, ...init });
+      // Stop jsdom from attempting the real navigation once our handler passes.
+      document.addEventListener('click', (e) => e.preventDefault(), { once: true });
+      link.dispatchEvent(event);
+      expect(push).not.toHaveBeenCalled();
+      push.mockRestore();
+    });
+
+    it('removes the delegated click listener on unmount', () => {
+      mountAtPath('/');
+      unmount(mounted);
+      mounted = null;
+      const link = document.createElement('a');
+      link.href = '/settings';
+      document.body.append(link);
+      const event = new MouseEvent('click', { bubbles: true, cancelable: true });
+      document.addEventListener('click', (e) => e.preventDefault(), { once: true });
+      const push = vi.spyOn(window.history, 'pushState');
+      link.dispatchEvent(event);
+      expect(push).not.toHaveBeenCalled();
+      push.mockRestore();
+    });
+
+    it('scrolls to top on push and restores the saved scroll on back', async () => {
+      mountAtPath('/');
+      expect(window.history.scrollRestoration).toBe('manual');
+      scroll.setY(640);
+      window.history.pushState({}, '', '/settings');
+      flushSync();
+      await vi.waitFor(() => expect(scrollTo).toHaveBeenLastCalledWith(0, 0));
+
+      scroll.setY(120);
+      const popped = new Promise((resolve) =>
+        window.addEventListener('popstate', resolve, { once: true }),
+      );
+      window.history.back();
+      await popped;
+      await vi.waitFor(() => expect(window.scrollY).toBe(640));
+      expect(document.querySelector('[data-sessions-content]')).toBeTruthy();
+
+      const forward = new Promise((resolve) =>
+        window.addEventListener('popstate', resolve, { once: true }),
+      );
+      window.history.forward();
+      await forward;
+      await vi.waitFor(() => expect(window.scrollY).toBe(120));
+    });
+  });
 });
