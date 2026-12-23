@@ -287,6 +287,8 @@ export default {
   'composer.queueDelete': 'ลบ',
   'composer.queueSendNow': 'ส่งตอนนี้',
   'composer.queueExit': 'ออก',
+  'composer.queueImageCount': 'รูปภาพที่แนบ: {count}',
+  'composer.queueAddFailed': 'ไม่สามารถจัดคิวข้อความได้: {error}',
   'composer.queueSavedLocally': 'ส่งอัตโนมัติ',
   'composer.queueSavedLocallyHint':
     'ข้อความในคิวถูกบันทึกไว้บนเซิร์ฟเวอร์และจะถูกส่งโดยอัตโนมัติเมื่อระบบว่าง — แม้ว่าคุณจะปิดเบราว์เซอร์ก็ตาม',

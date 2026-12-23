@@ -9,12 +9,13 @@ function makeApi(initial = { items: [], paused: false }) {
       items: snapshot.items.map((i) => ({ ...i })),
       paused: snapshot.paused,
     })),
-    add: vi.fn(async (message, displayText) => {
+    add: vi.fn(async (message, displayText, files = []) => {
       const item = {
         sessionId: 'mock',
         position: nextPosition++,
         message,
         displayText: displayText || message,
+        imageCount: files.length,
       };
       snapshot.items.push(item);
       return item;
@@ -66,9 +67,39 @@ describe('QueueStore (server-backed)', () => {
     store.pushSteer({ text: 'first-steer' });
     const added = await store.enqueueQueued({ message: 'hi', displayText: 'hi' });
     expect(added).toMatchObject({ kind: 'queued', text: 'hi' });
-    expect(api.add).toHaveBeenCalledWith('hi', 'hi');
+    expect(api.add).toHaveBeenCalledWith('hi', 'hi', []);
     // The queued row is inserted before the steer.
     expect(store.items.map((i) => i.kind)).toEqual(['queued', 'steer']);
+  });
+
+  it('enqueueQueued forwards files and keeps the server imageCount', async () => {
+    const api = makeApi();
+    const store = new QueueStore({ api });
+    const files = [new File(['a'], 'a.png'), new File(['b'], 'b.png')];
+    const added = await store.enqueueQueued({ message: '', displayText: '', files });
+    expect(api.add).toHaveBeenCalledWith('', '', files);
+    expect(added.imageCount).toBe(2);
+    expect(store.items[0]).toMatchObject({ kind: 'queued', imageCount: 2 });
+  });
+
+  it('enqueueQueued rejects when the POST fails so the caller can restore the draft', async () => {
+    const api = makeApi();
+    api.add.mockRejectedValueOnce(new Error('too big'));
+    const store = new QueueStore({ api });
+    await expect(store.enqueueQueued({ message: 'm' })).rejects.toThrow('too big');
+    expect(store.isEmpty).toBe(true);
+  });
+
+  it('refresh keeps imageCount from the server snapshot (hydration after reload)', async () => {
+    const api = makeApi({
+      items: [
+        { position: 1, message: 'pic', displayText: 'pic', imageCount: 3 },
+        { position: 2, message: 'text', displayText: 'text' },
+      ],
+    });
+    const store = new QueueStore({ api });
+    await store.refresh();
+    expect(store.items.map((i) => i.imageCount)).toEqual([3, 0]);
   });
 
   it('removeById on a queued row calls api.remove and updates the store', async () => {

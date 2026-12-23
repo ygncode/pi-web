@@ -286,6 +286,8 @@ export default {
   'composer.queueDelete': 'ລຶບ',
   'composer.queueSendNow': 'ສົ່ງດຽວນີ້',
   'composer.queueExit': 'ອອກ',
+  'composer.queueImageCount': 'ຮູບພາບທີ່ຕິດມາ: {count}',
+  'composer.queueAddFailed': 'ບໍ່ສາມາດເພີ່ມຂໍ້ຄວາມເຂົ້າຄິວໄດ້: {error}',
   'composer.queueSavedLocally': 'ສົ່ງອັດຕະໂນມັດ',
   'composer.queueSavedLocallyHint':
     'ຂໍ້ຄວາມໃນຄິວຖືກບັນທຶກໄວ້ໃນເຊີບເວີ ແລະຈະຖືກສົ່ງອັດຕະໂນມັດເມື່ອໂຕເຮັດວຽກຫວ່າງ — ເຖິງແມ່ນວ່າທ່ານຈະປິດບຣາວເຊີ',

@@ -289,6 +289,8 @@ export default {
   'composer.queueDelete': 'löschen',
   'composer.queueSendNow': 'jetzt senden',
   'composer.queueExit': 'beenden',
+  'composer.queueImageCount': 'Bilder angehängt: {count}',
+  'composer.queueAddFailed': 'Nachricht konnte nicht eingereiht werden: {error}',
   'composer.queueSavedLocally': 'automatisch',
   'composer.queueSavedLocallyHint':
     'Eingereihte Nachrichten werden auf dem Server gespeichert und automatisch gesendet, sobald der Worker inaktiv ist — selbst wenn du den Browser schließt.',

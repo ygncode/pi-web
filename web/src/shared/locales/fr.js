@@ -290,6 +290,8 @@ export default {
   'composer.queueDelete': 'supprimer',
   'composer.queueSendNow': 'envoyer maintenant',
   'composer.queueExit': 'quitter',
+  'composer.queueImageCount': 'Images jointes : {count}',
+  'composer.queueAddFailed': 'Impossible de mettre le message en file : {error}',
   'composer.queueSavedLocally': 'envoi automatique',
   'composer.queueSavedLocallyHint':
     'Les messages en file sont sauvegardés sur le serveur et envoyés automatiquement quand le worker est inactif, même si vous fermez le navigateur.',

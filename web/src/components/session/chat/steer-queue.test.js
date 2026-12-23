@@ -18,11 +18,27 @@ function makeApi(initial = { items: [], paused: false }) {
   const items = [...initial.items];
   let paused = !!initial.paused;
   return {
-    list: vi.fn(async () => ({ items: [...items], paused })),
-    add: vi.fn(async (message, displayText) => {
-      const item = { sessionId: 'mock', position: next++, message, displayText };
+    list: vi.fn(async () => ({
+      items: items.map(({ images: _images, ...rest }) => rest),
+      paused,
+    })),
+    add: vi.fn(async (message, displayText, files = []) => {
+      const item = {
+        sessionId: 'mock',
+        position: next++,
+        message,
+        displayText,
+        imageCount: files.length,
+        images: files.map((f) => ({ type: 'image', data: btoa(f.name), mimeType: 'image/png' })),
+      };
       items.push(item);
       return item;
+    }),
+    take: vi.fn(async (position) => {
+      const idx = items.findIndex((it) => it.position === position);
+      if (idx < 0) throw new Error('queue item not found');
+      const [item] = items.splice(idx, 1);
+      return { ...item, images: item.images || [] };
     }),
     remove: vi.fn(async (position) => {
       for (let i = 0; i < items.length; i++) {
@@ -36,6 +52,30 @@ function makeApi(initial = { items: [], paused: false }) {
       paused = !!value;
     }),
   };
+}
+
+function pngFile(name) {
+  return new File([name], name, { type: 'image/png' });
+}
+
+function makeAttachments(initialFiles = []) {
+  let files = initialFiles.slice();
+  return {
+    files: () => files,
+    textAttachments: () => [],
+    composeMessage: (typed) => typed,
+    clear: vi.fn(() => {
+      files = [];
+    }),
+    restore: vi.fn((next) => {
+      files = next.files.slice();
+    }),
+  };
+}
+
+async function flush() {
+  await new Promise((r) => setTimeout(r, 0));
+  await new Promise((r) => setTimeout(r, 0));
 }
 
 function type(textarea, value) {
@@ -73,7 +113,7 @@ describe('setupSteerQueue (server-backed)', () => {
     await new Promise((r) => setTimeout(r, 0));
     await new Promise((r) => setTimeout(r, 0));
 
-    expect(api.add).toHaveBeenCalledWith('hello', 'hello');
+    expect(api.add).toHaveBeenCalledWith('hello', 'hello', []);
     expect(store.items).toHaveLength(1);
     expect(store.items[0]).toMatchObject({ kind: 'queued', text: 'hello' });
     expect(textarea.value).toBe('');
@@ -117,7 +157,7 @@ describe('setupSteerQueue (server-backed)', () => {
     expect(sendChatMessage).not.toHaveBeenCalled();
   });
 
-  it('sendNow DELETEs the row server-side, then dispatches via sendChatMessage', async () => {
+  it('sendNow takes the row server-side, then dispatches via sendChatMessage', async () => {
     const { queueButton, textarea } = makeDom();
     const api = makeApi();
     const store = new QueueStore({ api });
@@ -132,35 +172,193 @@ describe('setupSteerQueue (server-backed)', () => {
 
     type(textarea, 'queue-me');
     queueButton.click();
-    // Wait for enqueue Promise + store update.
-    await new Promise((r) => setTimeout(r, 0));
-    await new Promise((r) => setTimeout(r, 0));
+    await flush();
     expect(store.queuedCount).toBe(1);
 
-    const id = store.items[0].id;
+    const { id, position } = store.items[0];
     await handle.sendNow(id);
 
-    expect(api.remove).toHaveBeenCalledWith(store.items[0]?.position ?? 1);
+    expect(api.take).toHaveBeenCalledWith(position);
+    expect(api.remove).not.toHaveBeenCalled();
     expect(sendChatMessage).toHaveBeenCalledWith('queue-me', []);
     expect(store.queuedCount).toBe(0);
   });
 
-  it('edit DELETEs the row server-side and pops the text back into the textarea', async () => {
+  it('edit takes the row server-side and pops the text back into the textarea', async () => {
     const { queueButton, textarea } = makeDom();
     const api = makeApi();
     const store = new QueueStore({ api });
-    const handle = setupSteerQueue({ store, queueButton, textarea, queueApi: api });
+    const attachments = makeAttachments();
+    const handle = setupSteerQueue({ store, queueButton, textarea, queueApi: api, attachments });
 
     type(textarea, 'draft');
     queueButton.click();
-    await new Promise((r) => setTimeout(r, 0));
-    await new Promise((r) => setTimeout(r, 0));
+    await flush();
     expect(store.queuedCount).toBe(1);
 
     await handle.edit(store.items[0].id);
-    expect(api.remove).toHaveBeenCalled();
+    expect(api.take).toHaveBeenCalled();
     expect(textarea.value).toBe('draft');
     expect(store.queuedCount).toBe(0);
+    expect(attachments.restore).not.toHaveBeenCalled();
+  });
+
+  it('queueing with images forwards the files instead of dropping them', async () => {
+    const { queueButton, textarea } = makeDom();
+    const api = makeApi();
+    const store = new QueueStore({ api });
+    const files = [pngFile('a.png'), pngFile('b.png')];
+    const attachments = makeAttachments(files);
+    setupSteerQueue({ store, queueButton, textarea, queueApi: api, attachments });
+
+    type(textarea, 'look');
+    queueButton.click();
+    await flush();
+
+    expect(api.add).toHaveBeenCalledWith('look', 'look', files);
+    expect(attachments.clear).toHaveBeenCalled();
+    expect(store.items[0]).toMatchObject({ kind: 'queued', imageCount: 2 });
+  });
+
+  it('queueing images without text is allowed', async () => {
+    const { queueButton, textarea } = makeDom();
+    const api = makeApi();
+    const store = new QueueStore({ api });
+    const files = [pngFile('only.png')];
+    const handle = setupSteerQueue({
+      store,
+      queueButton,
+      textarea,
+      queueApi: api,
+      attachments: makeAttachments(files),
+    });
+
+    await handle.enqueueFromComposer();
+    expect(api.add).toHaveBeenCalledWith('', '', files);
+    expect(store.items[0].imageCount).toBe(1);
+  });
+
+  it('a failed queue POST restores the draft and its images and tells the user', async () => {
+    const { queueButton, textarea } = makeDom();
+    const api = makeApi();
+    api.add.mockRejectedValueOnce(
+      new Error('queued images for this session exceed the size limit'),
+    );
+    const store = new QueueStore({ api });
+    const files = [pngFile('a.png')];
+    const attachments = makeAttachments(files);
+    const notify = vi.fn();
+    const handle = setupSteerQueue({
+      store,
+      queueButton,
+      textarea,
+      queueApi: api,
+      attachments,
+      notify,
+    });
+
+    type(textarea, 'keep me');
+    await handle.enqueueFromComposer();
+
+    expect(textarea.value).toBe('keep me');
+    expect(attachments.restore).toHaveBeenCalledWith({ files, textAttachments: [] });
+    expect(notify).toHaveBeenCalledWith(expect.stringContaining('size limit'));
+    expect(store.isEmpty).toBe(true);
+  });
+
+  it('after a refresh, sendNow sends the server-held images of an image item', async () => {
+    const { queueButton, textarea } = makeDom();
+    // Hydrated from the server: the browser holds no File objects at all.
+    const api = makeApi({
+      items: [
+        {
+          position: 5,
+          message: 'see pic',
+          displayText: 'see pic',
+          imageCount: 2,
+          images: [
+            { type: 'image', data: btoa('PNG-1'), mimeType: 'image/png' },
+            { type: 'image', data: btoa('JPG-2'), mimeType: 'image/jpeg' },
+          ],
+        },
+      ],
+    });
+    const store = new QueueStore({ api });
+    await store.refresh();
+    expect(store.items[0]).toMatchObject({ imageCount: 2 });
+    expect(store.items[0].files).toBeUndefined();
+
+    const sendChatMessage = vi.fn(async () => true);
+    const handle = setupSteerQueue({
+      store,
+      queueButton,
+      textarea,
+      queueApi: api,
+      sendChatMessage,
+    });
+    await handle.sendNow(store.items[0].id);
+
+    expect(api.take).toHaveBeenCalledWith(5);
+    const [message, sent] = sendChatMessage.mock.calls[0];
+    expect(message).toBe('see pic');
+    expect(sent.map((f) => f.type)).toEqual(['image/png', 'image/jpeg']);
+    expect(await Promise.all(sent.map((f) => f.text()))).toEqual(['PNG-1', 'JPG-2']);
+  });
+
+  it('after a refresh, edit restores the server-held images as composer attachments', async () => {
+    const { queueButton, textarea } = makeDom();
+    const api = makeApi({
+      items: [
+        {
+          position: 3,
+          message: 'caption',
+          displayText: 'caption',
+          imageCount: 1,
+          images: [{ type: 'image', data: btoa('PIXELS'), mimeType: 'image/png' }],
+        },
+      ],
+    });
+    const store = new QueueStore({ api });
+    await store.refresh();
+    const attachments = makeAttachments();
+    const handle = setupSteerQueue({ store, queueButton, textarea, queueApi: api, attachments });
+
+    await handle.edit(store.items[0].id);
+
+    expect(textarea.value).toBe('caption');
+    const restored = attachments.restore.mock.calls[0][0].files;
+    expect(restored).toHaveLength(1);
+    expect(restored[0].type).toBe('image/png');
+    expect(await restored[0].text()).toBe('PIXELS');
+    expect(store.queuedCount).toBe(0);
+  });
+
+  it('sendNow does nothing when the drainer already took the row (no double send)', async () => {
+    const { queueButton, textarea } = makeDom();
+    const api = makeApi({ items: [{ position: 9, message: 'raced', displayText: 'raced' }] });
+    const store = new QueueStore({ api });
+    await store.refresh();
+    // The drainer dispatches the row server-side; this tab's view is stale.
+    await api.remove(9);
+    const sendChatMessage = vi.fn(async () => true);
+    const handle = setupSteerQueue({
+      store,
+      queueButton,
+      textarea,
+      queueApi: api,
+      sendChatMessage,
+    });
+
+    const staleId = store.items[0].id;
+    await handle.sendNow(staleId);
+    await flush();
+    // The failed take refreshes the panel, dropping the stale row.
+    expect(store.queuedCount).toBe(0);
+    await handle.edit(staleId);
+
+    expect(api.take).toHaveBeenCalledTimes(1);
+    expect(sendChatMessage).not.toHaveBeenCalled();
+    expect(textarea.value).toBe('');
   });
 
   it('clears a steer chip when a matching user entry appears on session reload', () => {

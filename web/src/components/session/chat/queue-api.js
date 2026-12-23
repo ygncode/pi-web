@@ -3,6 +3,12 @@
 // (steer-queue.js) calls through it for the user actions that mutate the
 // queue (enqueue, remove, pause).
 //
+// add() posts multipart (the /api/chat fields `message` + `images`, plus
+// `displayText`) when files are attached and JSON otherwise. take() atomically
+// pulls one item off the server queue *with* its images (base64), which is
+// what send-now and edit need after a reload, when the browser no longer holds
+// the original files.
+//
 // All methods return a Promise; failures throw so callers can fall back to
 // "best-effort" behaviour (the UI shows an error toast but the panel stays
 // usable).
@@ -29,13 +35,28 @@ export function createQueueApi({ sessionId, fetchImpl = fetch } = {}) {
     async list() {
       return readJSON(await fetchImpl(base, { headers: { Accept: 'application/json' } }));
     },
-    async add(message, displayText) {
+    async add(message, displayText, files = []) {
+      if (files.length > 0) {
+        const body = new FormData();
+        body.set('message', message);
+        body.set('displayText', displayText);
+        for (const file of files) body.append('images', file);
+        return readJSON(
+          await fetchImpl(base, { method: 'POST', headers: { Accept: 'application/json' }, body }),
+        );
+      }
       return readJSON(
         await fetchImpl(base, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify({ message, displayText }),
         }),
+      );
+    },
+    async take(position) {
+      const url = `/api/chat/queue/take?id=${encodeURIComponent(sessionId)}&position=${encodeURIComponent(position)}`;
+      return readJSON(
+        await fetchImpl(url, { method: 'POST', headers: { Accept: 'application/json' } }),
       );
     },
     async remove(position) {

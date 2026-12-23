@@ -288,6 +288,8 @@ export default {
   'composer.queueDelete': 'hapus',
   'composer.queueSendNow': 'kirim sekarang',
   'composer.queueExit': 'keluar',
+  'composer.queueImageCount': 'Gambar terlampir: {count}',
+  'composer.queueAddFailed': 'Tidak dapat mengantrekan pesan: {error}',
   'composer.queueSavedLocally': 'mengirim otomatis',
   'composer.queueSavedLocallyHint':
     'Pesan dalam antrean disimpan di server dan akan dikirim otomatis saat worker menganggur — bahkan jika Anda menutup peramban',

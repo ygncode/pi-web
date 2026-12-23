@@ -289,6 +289,8 @@ export default {
   'composer.queueDelete': 'eliminar',
   'composer.queueSendNow': 'enviar ahora',
   'composer.queueExit': 'salir',
+  'composer.queueImageCount': 'Imágenes adjuntas: {count}',
+  'composer.queueAddFailed': 'No se pudo poner el mensaje en cola: {error}',
   'composer.queueSavedLocally': 'envío automático',
   'composer.queueSavedLocallyHint':
     'Los mensajes en cola se guardan en el servidor y se enviarán automáticamente cuando el trabajador esté inactivo — incluso si cierras el navegador',

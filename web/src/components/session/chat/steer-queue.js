@@ -10,25 +10,50 @@
 //     server-side drainer dispatches items to the worker when it becomes idle
 //     (or via a kick from the queue API). The browser is just a viewer onto
 //     the server-side queue, kept in sync by SSE 'queue' events.
-//   - sendNow / edit: both pull a queued row out of the server queue (DELETE)
-//     before acting on it locally — send via /api/chat (sendNow) or put back
-//     into the textarea (edit). That way the server doesn't try to dispatch
-//     a row we've already taken over.
+//   - sendNow / edit: both atomically take the queued row off the server
+//     (POST /api/chat/queue/take) before acting on it — send via /api/chat
+//     (sendNow) or put back into the composer (edit). The take returns the
+//     row's images, so both work after a reload when the browser no longer
+//     holds the original files. If the take finds nothing, the drainer already
+//     dispatched the row and we do nothing rather than send it twice.
 //
 // `activeRun` is driven solely by the `pi-chat-message-sent` (-> true) and
 // `pi-worker-done` (-> false) events, so the first message of a run is never
 // mistaken for a steer.
+import { showToast } from '../../../shared/toast.js';
+import { t } from '../../../shared/i18n.js';
+
+function imagesToFiles(images = [], FileImpl = File) {
+  return images.map((image, index) => {
+    const binary = atob(image.data);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+    const extension = String(image.mimeType || '').split('/')[1] || 'png';
+    return new FileImpl([bytes], `queued-image-${index + 1}.${extension}`, {
+      type: image.mimeType,
+    });
+  });
+}
+
 export function setupSteerQueue({
   windowImpl = window,
   store,
   queueButton,
   textarea,
-  attachments = { files: () => [], composeMessage: (typed) => typed, clear: () => {} },
+  attachments = {
+    files: () => [],
+    textAttachments: () => [],
+    composeMessage: (typed) => typed,
+    clear: () => {},
+    restore: () => {},
+  },
   sendChatMessage = async () => false,
   autoResizeTextarea = () => {},
   updateSendEnabled = () => {},
   queueApi = null,
   getLiveEntries = null,
+  notify = (message) => showToast(message, { duration: 4000 }),
+  FileImpl = File,
 } = {}) {
   if (!store) throw new Error('setupSteerQueue: store is required');
 
@@ -47,6 +72,7 @@ export function setupSteerQueue({
     const typed = textarea ? textarea.value.trim() : '';
     const message = attachments.composeMessage(typed);
     const files = (attachments.files?.() || []).slice();
+    const textAttachments = (attachments.textAttachments?.() || []).slice();
     if (!message && files.length === 0) return false;
     // Clear the composer synchronously so a rapid second queue click can read
     // fresh content from the textarea before our POST round-trips. The store
@@ -57,38 +83,66 @@ export function setupSteerQueue({
     updateSendEnabled();
     updateQueueEnabled();
     if (textarea && typeof textarea.focus === 'function') textarea.focus();
-    void store.enqueueQueued({ message, displayText: typed, files });
-    return true;
+    return store.enqueueQueued({ message, displayText: typed, files }).catch((error) => {
+      // Nothing was queued: hand the draft back (unless the user already
+      // started a new one) so attached images are never silently lost.
+      const composerEmpty = !(textarea?.value || '').trim() && !attachments.files?.().length;
+      if (composerEmpty) {
+        if (textarea) textarea.value = typed;
+        attachments.restore?.({ files, textAttachments });
+        autoResizeTextarea();
+        updateSendEnabled();
+        updateQueueEnabled();
+      }
+      notify(t('composer.queueAddFailed', { error: error?.message || String(error) }));
+      return null;
+    });
+  }
+
+  // Take a queued row off the server (with its images). Returns null when the
+  // row is already gone — usually the drainer dispatched it a moment ago — so
+  // the caller must not act on it.
+  async function takeQueued(focused) {
+    if (!queueApi || !Number.isInteger(focused.position)) {
+      store.takeLocalById(focused.id);
+      return { message: focused.text, displayText: focused.displayText, files: [] };
+    }
+    let taken;
+    try {
+      taken = await queueApi.take(focused.position);
+    } catch {
+      void store.refresh();
+      return null;
+    }
+    store.takeLocalById(focused.id);
+    return {
+      message: String(taken.message ?? ''),
+      displayText: String(taken.displayText ?? ''),
+      files: imagesToFiles(taken.images, FileImpl),
+    };
   }
 
   async function sendNow(id) {
     const focused = store.items.find((it) => it.id === id);
     if (!focused || focused.kind !== 'queued') return;
-    // Pull from the server first so the drainer doesn't race us.
-    if (queueApi && Number.isInteger(focused.position)) {
-      try {
-        await queueApi.remove(focused.position);
-      } catch {
-        /* best-effort — proceed even if the server-side delete fails */
-      }
-    }
-    store.takeLocalById(id);
-    void sendChatMessage(focused.text, focused.files || []);
+    const taken = await takeQueued(focused);
+    if (!taken) return;
+    void sendChatMessage(taken.message, taken.files);
   }
 
   async function edit(id) {
     const focused = store.items.find((it) => it.id === id);
     if (!focused || focused.kind !== 'queued') return;
-    if (queueApi && Number.isInteger(focused.position)) {
-      try {
-        await queueApi.remove(focused.position);
-      } catch {
-        /* ignore — local-only edit still works */
-      }
+    const taken = await takeQueued(focused);
+    if (!taken) return;
+    if (taken.files.length > 0) {
+      attachments.restore?.({
+        files: [...(attachments.files?.() || []), ...taken.files],
+        textAttachments: attachments.textAttachments?.() || [],
+      });
     }
-    store.takeLocalById(id);
     if (textarea) {
-      textarea.value = focused.displayText || focused.text || '';
+      textarea.value = taken.displayText || taken.message || '';
       autoResizeTextarea();
       updateSendEnabled();
       updateQueueEnabled();

@@ -287,6 +287,8 @@ export default {
   'composer.queueDelete': 'padam',
   'composer.queueSendNow': 'hantar sekarang',
   'composer.queueExit': 'keluar',
+  'composer.queueImageCount': 'Imej dilampirkan: {count}',
+  'composer.queueAddFailed': 'Tidak dapat menggilir mesej: {error}',
   'composer.queueSavedLocally': 'hantar auto',
   'composer.queueSavedLocallyHint':
     'Mesej dalam baris gilir disimpan pada pelayan dan akan dihantar secara automatik apabila pekerja melahu — walaupun anda menutup pelayar',
