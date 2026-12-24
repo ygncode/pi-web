@@ -1,86 +1,86 @@
-# Tastaturkürzel
+# Tastenkürzel
 
-## Session-Seite (`/session?id=...`)
+## Sitzungsseite (`/session?id=...`)
 
-Beim Öffnen von pi-web (`/`) gelangst du direkt zu deiner letzten Session. Diese Kürzel verwendest du daher überall.
+Wenn du pi-web (`/`) öffnest, gelangst du direkt zu deiner neuesten Sitzung. Diese Tastenkürzel verwendest du also überall.
 
-### Seiten-Scrolling (Vim-Stil)
+### Seite scrollen (im Vim-Stil)
 
-Diese Kürzel funktionieren, wenn der Fokus **nicht** in einem Eingabefeld, Textarea oder contenteditable-Element liegt.
+Diese funktionieren, wenn der Fokus **nicht** in einem input, textarea oder contenteditable-Element liegt.
 
-| Kürzel | Aktion |
+| Tastenkürzel | Aktion |
 |----------|--------|
 | `j` | 300px nach unten scrollen |
 | `k` | 300px nach oben scrollen |
 | `g g` | Zum Seitenanfang scrollen |
 | `G` (Shift+G) | Zum Seitenende scrollen |
-| `I` (Shift+I) | Fokus auf das Chat-Eingabefeld setzen |
-| `Escape` | Aktives Eingabefeld verlassen, damit die j/k-Navigation funktioniert |
+| `I` (Shift+I) | Das Textfeld der Chat-Eingabe fokussieren |
+| `Escape` | Den Fokus aus dem aktiven Eingabefeld nehmen, damit die j/k-Navigation funktioniert |
 
 ### Seitenleiste & Navigation
 
-| Kürzel | Kontext | Aktion |
+| Tastenkürzel | Kontext | Aktion |
 |----------|---------|--------|
-| `⌘B` / `Ctrl+B` | Seitenebene | Sichtbarkeit der Seitenleiste umschalten |
-| `⌘K` / `Ctrl+K` | Seitenebene | Session-Liste öffnen |
-| `⌘T` / `Ctrl+T` | Seitenebene | Neue Session |
-| `⌘/` / `Ctrl+/` | Seitenebene | Modal mit den Tastaturkürzeln anzeigen |
-| `⌘,` / `Ctrl+,` | Seitenebene | Einstellungen öffnen |
-| `⌘⇧L` / `Ctrl+Shift+L` | Seitenebene | Zum nächsten Theme wechseln (Dunkel → Hell → Nord → Dracula → Benutzerdefiniert) |
-| `⌘⇧N` / `Ctrl+Shift+N` | Seitenebene | Rechte Seitenleiste umschalten (Notizblock, Anmerkungen, Artefakte) |
+| `⌘B` / `Ctrl+B` | Seitenweit | Seitenleiste ein-/ausblenden |
+| `⌘K` / `Ctrl+K` | Seitenweit | Palette mit der Sitzungsliste öffnen |
+| `⌘T` / `Ctrl+T` | Seitenweit | Neue Sitzung |
+| `⌘/` / `Ctrl+/` | Seitenweit | Dialog mit den Tastenkürzeln anzeigen |
+| `⌘,` / `Ctrl+,` | Seitenweit | Einstellungen öffnen |
+| `⌘⇧L` / `Ctrl+Shift+L` | Seitenweit | Zum nächsten Theme wechseln (Dunkel → Hell → Nord → Dracula → Benutzerdefiniert → deine eigenen Themes) |
+| `⌘⇧N` / `Ctrl+Shift+N` | Seitenweit | Rechte Seitenleiste ein-/ausblenden (Scratchpad, Anmerkungen, Artefakte) |
 
-> `⌘K` und `⌘T` sind auch Browser-Kürzel (Adressleiste fokussieren / neuer Tab). Der Browser fängt sie möglicherweise ab, sofern der Fokus nicht in einem Textfeld liegt.
+> `⌘K` und `⌘T` sind auch Browser-Tastenkürzel (Adressleiste fokussieren / neuer Tab). Der Browser fängt sie möglicherweise ab, sofern der Fokus nicht in einem Texteingabefeld liegt.
 
-### Chat-Eingabefeld
+### Chat-Eingabe
 
-| Kürzel | Kontext | Aktion |
+| Tastenkürzel | Kontext | Aktion |
 |----------|---------|--------|
-| `Enter` | Chat-Textarea | Nachricht senden (lenkt die aktuelle Antwort, wenn pi noch arbeitet) |
-| `Shift+Enter` | Chat-Textarea | Zeilenumbruch einfügen |
-| `Shift+Tab` | Chat-Textarea | Zur nächsten Denkstufe wechseln (`off` → `minimal` → … → `xhigh` → `off`) |
-| `Ctrl+I` / `Ctrl+L` | Chat-Textarea | Modellauswahl öffnen (tippen zum Filtern, Enter zum Auswählen, Fokus kehrt zur Textarea zurück) |
+| `Enter` | Chat-Textfeld | Nachricht senden (lenkt die aktuelle Antwort, falls pi noch arbeitet) |
+| `Shift+Enter` | Chat-Textfeld | Zeilenumbruch einfügen |
+| `Shift+Tab` | Chat-Textfeld | Zur nächsten Denkstufe wechseln (`off` → `minimal` → … → `xhigh` → `off`) |
+| `Ctrl+I` / `Ctrl+L` | Chat-Textfeld | Popup zur Modellauswahl öffnen (zum Filtern tippen, Enter zum Auswählen, der Fokus kehrt zum Textfeld zurück) |
 
-### Slash-Befehl- und @-Erwähnungs-Popups
+### Popups für Slash-Befehle und @-Erwähnungen
 
-| Kürzel | Kontext | Aktion |
+| Tastenkürzel | Kontext | Aktion |
 |----------|---------|--------|
-| `/` | Anfang der Nachricht | Prompt-Vorlagen-/Skill-Auswahl öffnen |
-| `@` | Irgendwo in der Nachricht | Datei- und Ordner-Autovervollständigung öffnen |
+| `/` | Am Anfang der Nachricht | Palette für Prompt-Vorlagen / Skills öffnen |
+| `@` | An beliebiger Stelle in der Nachricht | Autovervollständigung für Dateien und Ordner öffnen |
 | `ArrowUp` / `ArrowDown` | Popup geöffnet | In der Liste navigieren |
-| `Enter` / `Tab` | Popup geöffnet | Hervorgehobenes Element einfügen |
+| `Enter` / `Tab` | Popup geöffnet | Markierten Eintrag einfügen |
 | `Escape` | Popup geöffnet | Popup schließen |
 
-### Warteschlangen-Nachrichten
+### Nachrichten in der Warteschlange
 
-Diese Kürzel funktionieren, während das Warteschlangen-Panel angezeigt wird und die Chat-Textarea leer ist (oder der Fokus außerhalb eines Eingabefelds liegt).
+Diese funktionieren, während das Warteschlangen-Panel angezeigt wird und das Chat-Textfeld leer ist (oder der Fokus außerhalb aller Eingabefelder liegt).
 
-| Kürzel | Aktion |
+| Tastenkürzel | Aktion |
 |----------|--------|
 | `ArrowUp` / `ArrowDown` | Zwischen Nachrichten in der Warteschlange wechseln |
-| `Enter` | Hervorgehobene Nachricht in der Warteschlange sofort senden |
-| `E` | Hervorgehobene Nachricht in der Warteschlange bearbeiten |
-| `Backspace` / `Delete` | Hervorgehobene Nachricht entfernen |
-| `Escape` | Warteschlange verlassen und zur Textarea zurückkehren |
+| `Enter` | Markierte Nachricht aus der Warteschlange jetzt senden |
+| `E` | Markierte Nachricht aus der Warteschlange bearbeiten |
+| `Backspace` / `Delete` | Markierte Nachricht entfernen |
+| `Escape` | Warteschlange verlassen und zum Textfeld zurückkehren |
 
 ### Sichtbarkeit von Einträgen umschalten
 
-| Kürzel | Kontext | Aktion |
+| Tastenkürzel | Kontext | Aktion |
 |----------|---------|--------|
-| `t` | Wenn der Fokus **nicht** in einem Eingabefeld/Textarea liegt | Sichtbarkeit des Denkens umschalten |
-| `o` | Wenn der Fokus **nicht** in einem Eingabefeld/Textarea liegt | Sichtbarkeit der Tools umschalten |
-| `p` | Wenn der Fokus **nicht** in einem Eingabefeld/Textarea liegt | Tool-Ausgaben umschalten |
+| `t` | Wenn der Fokus **nicht** in einem input/textarea liegt | Sichtbarkeit der Denkschritte umschalten |
+| `o` | Wenn der Fokus **nicht** in einem input/textarea liegt | Sichtbarkeit der Tools umschalten |
+| `p` | Wenn der Fokus **nicht** in einem input/textarea liegt | Tool-Ausgaben ein-/ausblenden |
 
-### Auswahlen, Menüs & Sheets
+### Paletten, Menüs & Sheets
 
-| Kürzel | Kontext | Aktion |
+| Tastenkürzel | Kontext | Aktion |
 |----------|---------|--------|
-| `Escape` | Seitenebene | Jede geöffnete Auswahl, jedes Menü oder Sheet schließen; die Gliederungssuche leeren |
-| `⌘K` / `Ctrl+K` | Seitenebene | Session-Liste öffnen |
-| `ArrowUp` / `ArrowDown` | Session-Liste | Durch Session-Ergebnisse navigieren |
-| `Enter` | Session-Liste | Ausgewählte (oder erste) Session öffnen |
-| `ArrowUp` / `ArrowDown` | Modellauswahl | Durch Modellliste navigieren |
-| `Enter` | Modellauswahl | Hervorgehobenes Modell auswählen |
-| `ArrowUp` / `ArrowDown` | Fork-Modal | Durch Nachrichten navigieren |
-| `Enter` | Fork-Modal | Von der hervorgehobenen Nachricht forken |
-| `Tab` | Vollbild-Sheet | Fokus innerhalb des Sheets durchlaufen |
+| `Escape` | Seitenweit | Geöffnete Palette, geöffnetes Menü oder Sheet schließen; Suche in der Gliederung leeren |
+| `⌘K` / `Ctrl+K` | Seitenweit | Palette mit der Sitzungsliste öffnen |
+| `ArrowUp` / `ArrowDown` | Palette mit der Sitzungsliste | In den Sitzungsergebnissen navigieren |
+| `Enter` | Palette mit der Sitzungsliste | Ausgewählte (oder erste) Sitzung öffnen |
+| `ArrowUp` / `ArrowDown` | Popup zur Modellauswahl | In der Modellliste navigieren |
+| `Enter` | Popup zur Modellauswahl | Markiertes Modell auswählen |
+| `ArrowUp` / `ArrowDown` | Fork-Dialog | In den Nachrichten navigieren |
+| `Enter` | Fork-Dialog | Ab der markierten Nachricht forken |
+| `Tab` | Vollbild-Sheet | Fokus innerhalb des Sheets weiterbewegen |
 | `Escape` | Vollbild-Sheet | Sheet schließen |

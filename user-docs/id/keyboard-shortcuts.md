@@ -1,86 +1,86 @@
-# Pintasan Papan Ketik
+# Pintasan Keyboard
 
 ## Halaman sesi (`/session?id=...`)
 
-Membuka pi-web (`/`) langsung mengarah ke sesi terbaru Anda, jadi inilah pintasan yang Anda gunakan di mana saja.
+Membuka pi-web (`/`) akan langsung membawa Anda ke sesi terbaru, jadi inilah pintasan yang Anda gunakan di mana saja.
 
-### Penggulungan halaman (gaya vim)
+### Menggulir halaman (gaya Vim)
 
-Ini bekerja saat fokus **tidak** berada di elemen input, textarea, atau contenteditable.
+Pintasan ini berfungsi saat fokus **tidak** berada di elemen input, textarea, atau contenteditable.
 
-| Pintasan | Aksi |
-|----------|------|
+| Pintasan | Tindakan |
+|----------|--------|
 | `j` | Gulir ke bawah 300px |
 | `k` | Gulir ke atas 300px |
-| `g g` | Gulir ke atas halaman |
-| `G` (Shift+G) | Gulir ke bawah halaman |
-| `I` (Shift+I) | Fokus ke textarea penulisan obrolan |
-| `Escape` | Hilangkan fokus dari input aktif agar navigasi j/k berfungsi |
+| `g g` | Gulir ke bagian atas halaman |
+| `G` (Shift+G) | Gulir ke bagian bawah halaman |
+| `I` (Shift+I) | Fokuskan textarea penulis pesan chat |
+| `Escape` | Lepaskan fokus dari input aktif agar navigasi j/k berfungsi |
 
-### Bilah sisi & navigasi
+### Bilah samping & navigasi
 
-| Pintasan | Konteks | Aksi |
-|----------|---------|------|
-| `⌘B` / `Ctrl+B` | Tingkat halaman | Tampilkan/sembunyikan bilah sisi |
+| Pintasan | Konteks | Tindakan |
+|----------|---------|--------|
+| `⌘B` / `Ctrl+B` | Tingkat halaman | Tampilkan/sembunyikan bilah samping |
 | `⌘K` / `Ctrl+K` | Tingkat halaman | Buka palet daftar sesi |
 | `⌘T` / `Ctrl+T` | Tingkat halaman | Sesi baru |
-| `⌘/` / `Ctrl+/` | Tingkat halaman | Tampilkan modal pintasan papan ketik |
+| `⌘/` / `Ctrl+/` | Tingkat halaman | Tampilkan modal pintasan keyboard |
 | `⌘,` / `Ctrl+,` | Tingkat halaman | Buka pengaturan |
-| `⌘⇧L` / `Ctrl+Shift+L` | Tingkat halaman | Beralih ke tema berikutnya (Dark → Light → Nord → Dracula → Custom) |
-| `⌘⇧N` / `Ctrl+Shift+N` | Tingkat halaman | Tampilkan/sembunyikan bilah sisi kanan (catatan, anotasi, artefak) |
+| `⌘⇧L` / `Ctrl+Shift+L` | Tingkat halaman | Beralih ke tema berikutnya (Dark → Light → Nord → Dracula → Custom → tema buatan Anda sendiri) |
+| `⌘⇧N` / `Ctrl+Shift+N` | Tingkat halaman | Tampilkan/sembunyikan bilah samping kanan (scratchpad, anotasi, artefak) |
 
-> `⌘K` dan `⌘T` juga merupakan pintasan peramban (fokus bilah alamat / tab baru). Peramban mungkin menangkapnya kecuali fokus berada di dalam input teks.
+> `⌘K` dan `⌘T` juga merupakan pintasan browser (fokus ke bilah alamat / tab baru). Browser mungkin mencegatnya kecuali fokus berada di dalam input teks.
 
-### Penulisan obrolan
+### Penulis pesan chat
 
-| Pintasan | Konteks | Aksi |
-|----------|---------|------|
-| `Enter` | Textarea obrolan | Kirim pesan (mengarahkan respons saat ini jika pi masih bekerja) |
-| `Shift+Enter` | Textarea obrolan | Sisipkan baris baru |
-| `Shift+Tab` | Textarea obrolan | Beralih ke tingkat pemikiran berikutnya (`off` → `minimal` → … → `xhigh` → `off`) |
-| `Ctrl+I` / `Ctrl+L` | Textarea obrolan | Buka popup pemilih model (ketik untuk memfilter, Enter untuk memilih, fokus kembali ke textarea) |
+| Pintasan | Konteks | Tindakan |
+|----------|---------|--------|
+| `Enter` | Textarea chat | Kirim pesan (mengarahkan respons yang sedang berjalan jika pi masih bekerja) |
+| `Shift+Enter` | Textarea chat | Sisipkan baris baru |
+| `Shift+Tab` | Textarea chat | Beralih ke tingkat pemikiran berikutnya (`off` → `minimal` → … → `xhigh` → `off`) |
+| `Ctrl+I` / `Ctrl+L` | Textarea chat | Buka popup pemilih model (ketik untuk memfilter, Enter untuk memilih, fokus kembali ke textarea) |
 
-### Popup perintah garis miring dan @mention
+### Popup slash-command dan @mention
 
-| Pintasan | Konteks | Aksi |
-|----------|---------|------|
+| Pintasan | Konteks | Tindakan |
+|----------|---------|--------|
 | `/` | Awal pesan | Buka palet templat prompt / skill |
 | `@` | Di mana saja dalam pesan | Buka pelengkapan otomatis file dan folder |
-| `ArrowUp` / `ArrowDown` | Popup terbuka | Navigasi daftar |
+| `ArrowUp` / `ArrowDown` | Popup terbuka | Menavigasi daftar |
 | `Enter` / `Tab` | Popup terbuka | Sisipkan item yang disorot |
 | `Escape` | Popup terbuka | Tutup popup |
 
 ### Pesan dalam antrean
 
-Ini bekerja saat panel antrean ditampilkan dan textarea obrolan kosong (atau fokus berada di luar input mana pun).
+Pintasan ini berfungsi saat panel antrean ditampilkan dan textarea chat kosong (atau fokus berada di luar input mana pun).
 
-| Pintasan | Aksi |
-|----------|------|
-| `ArrowUp` / `ArrowDown` | Pindah antarpesan dalam antrean |
-| `Enter` | Kirim pesan antrean yang disorot sekarang |
+| Pintasan | Tindakan |
+|----------|--------|
+| `ArrowUp` / `ArrowDown` | Berpindah antar pesan dalam antrean |
+| `Enter` | Kirim sekarang pesan antrean yang disorot |
 | `E` | Edit pesan antrean yang disorot |
 | `Backspace` / `Delete` | Hapus pesan yang disorot |
-| `Escape` | Tinggalkan antrean dan kembali ke textarea |
+| `Escape` | Keluar dari antrean dan kembali ke textarea |
 
-### Tombol visibilitas entri
+### Pengalih visibilitas entri
 
-| Pintasan | Konteks | Aksi |
-|----------|---------|------|
-| `t` | Saat fokus **tidak** di input/textarea | Tampilkan/sembunyikan pemikiran |
-| `o` | Saat fokus **tidak** di input/textarea | Tampilkan/sembunyikan alat |
-| `p` | Saat fokus **tidak** di input/textarea | Tampilkan/sembunyikan keluaran alat |
+| Pintasan | Konteks | Tindakan |
+|----------|---------|--------|
+| `t` | Saat fokus **tidak** berada di input/textarea | Tampilkan/sembunyikan pemikiran |
+| `o` | Saat fokus **tidak** berada di input/textarea | Tampilkan/sembunyikan alat |
+| `p` | Saat fokus **tidak** berada di input/textarea | Tampilkan/sembunyikan keluaran alat |
 
-### Palet, menu & lembar
+### Palet, menu & sheet
 
-| Pintasan | Konteks | Aksi |
-|----------|---------|------|
-| `Escape` | Tingkat halaman | Tutup palet, menu, atau lembar yang terbuka; bersihkan pencarian kerangka |
+| Pintasan | Konteks | Tindakan |
+|----------|---------|--------|
+| `Escape` | Tingkat halaman | Tutup palet, menu, atau sheet yang terbuka; hapus pencarian outline |
 | `⌘K` / `Ctrl+K` | Tingkat halaman | Buka palet daftar sesi |
-| `ArrowUp` / `ArrowDown` | Palet daftar sesi | Navigasi hasil sesi |
+| `ArrowUp` / `ArrowDown` | Palet daftar sesi | Menavigasi hasil sesi |
 | `Enter` | Palet daftar sesi | Buka sesi yang dipilih (atau yang pertama) |
-| `ArrowUp` / `ArrowDown` | Popup pemilih model | Navigasi daftar model |
+| `ArrowUp` / `ArrowDown` | Popup pemilih model | Menavigasi daftar model |
 | `Enter` | Popup pemilih model | Pilih model yang disorot |
-| `ArrowUp` / `ArrowDown` | Modal fork | Navigasi pesan |
+| `ArrowUp` / `ArrowDown` | Modal fork | Menavigasi pesan |
 | `Enter` | Modal fork | Fork dari pesan yang disorot |
-| `Tab` | Lembar layar penuh | Siklus fokus di dalam lembar |
-| `Escape` | Lembar layar penuh | Tutup lembar |
+| `Tab` | Sheet layar penuh | Memutar fokus di dalam sheet |
+| `Escape` | Sheet layar penuh | Tutup sheet |

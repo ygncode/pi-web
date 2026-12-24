@@ -1,16 +1,16 @@
-# pi-web como tu Asistente Personal
+# pi-web como tu asistente personal
 
-pi-web no es solo para programar — puedes convertirlo en un **asistente personal de IA** que vive en tu computadora, como tener tu propio OpenClaw o Hermes.
+pi-web no es solo para programar: puedes convertirlo en un **asistente personal de IA** que vive en tu ordenador, como tener tu propio OpenClaw o Hermes.
 
 ## Cómo funciona
 
-Creas una carpeta dedicada en tu máquina — ahí es donde vive tu asistente. Dentro, colocas un archivo `APPEND_SYSTEM.md` que define quién es tu asistente, qué sabe y cómo se comporta. pi-web te ofrece una hermosa interfaz de chat para hablar con él desde cualquier dispositivo.
+Creas una carpeta dedicada en tu máquina: ahí es donde vive tu asistente. Dentro, colocas un archivo `APPEND_SYSTEM.md` que define quién es tu asistente, qué sabe y cómo se comporta. pi-web te ofrece una bonita interfaz de chat para hablar con él desde cualquier dispositivo.
 
 ## Paso a paso
 
 ### 1. Crea la carpeta de tu asistente
 
-Elige una carpeta en tu computadora. Algo como:
+Elige una carpeta en tu ordenador. Algo como:
 
 ```
 ~/my-assistant/
@@ -45,54 +45,59 @@ You are Jarvis, my personal AI assistant. You help me with:
 - Proactively remind me of things I asked you to track
 ```
 
-pi agrega automáticamente esto al system prompt de cada conversación, para que tu asistente siempre sepa quién eres y cómo ayudarte.
+pi añade esto automáticamente al prompt de sistema de cada conversación, así que tu asistente siempre sabe quién eres y cómo ayudarte.
 
 ### 3. Inicia una sesión en esa carpeta
 
-En pi-web, crea una nueva sesión apuntando a `~/my-assistant/` (o como sea que la hayas nombrado). Eso es todo — ya estás hablando con tu asistente personal.
+En pi-web, crea una nueva sesión que apunte a `~/my-assistant/` (o como la hayas llamado). Eso es todo: ya estás hablando con tu asistente personal.
 
 ### 4. Úsalo desde cualquier lugar
 
-Instala pi-web como PWA en tu teléfono, tableta o laptop. Tu asistente siempre está ahí — pregúntale lo que sea, cuando sea.
+Instala pi-web como PWA en tu teléfono, tableta o portátil. Tu asistente siempre está ahí: pregúntale lo que sea, cuando quieras.
 
 ## Ideas para tu asistente
 
 | Rol | Qué poner en APPEND_SYSTEM.md |
 |---|---|
-| 🧠 **Coach de vida** | Tus metas, los hábitos en los que estás trabajando, preguntas para el diario |
-| 🏠 **Administrador del hogar** | Formato de la lista de compras, preferencias de los miembros de la familia, planificación de comidas |
-| 💼 **Compañero de trabajo** | Tu rol, proyectos actuales, formato de notas de reuniones, contexto de la empresa |
-| 📚 **Compañero de estudio** | Lo que estás aprendiendo, estilo de explicación preferido, modo cuestionario |
-| ✍️ **Asistente de escritura** | Tu estilo de escritura, preferencias de tono, formatos comunes que usas |
+| 🧠 **Coach de vida** | Tus objetivos, los hábitos que estás trabajando, preguntas para escribir en tu diario |
+| 🏠 **Gestor del hogar** | Formato de la lista de la compra, preferencias de la familia, planificación de comidas |
+| 💼 **Compañero de trabajo** | Tu puesto, proyectos actuales, formato de las notas de reuniones, contexto de la empresa |
+| 📚 **Compañero de estudio** | Qué estás aprendiendo, estilo de explicación preferido, modo de preguntas tipo test |
+| ✍️ **Asistente de redacción** | Tu estilo de escritura, preferencias de tono, formatos que usas habitualmente |
 
 ## Añade más contexto
 
-Puedes poner cualquier cosa en la carpeta de tu asistente que ayude a pi a ser más útil:
+Puedes poner en la carpeta de tu asistente cualquier cosa que ayude a pi a ser más útil:
 
 - `notes/` — archivos de referencia que tu asistente puede leer
-- `context.md` — información de contexto sobre tu vida o tu trabajo
+- `context.md` — información de fondo sobre tu vida o tu trabajo
 - `projects.md` — proyectos actuales y su estado
 
-pi puede leer archivos de la carpeta, así que cuanta más información le des, mejor funcionará.
+pi puede leer los archivos de la carpeta, así que cuanto más contexto le des, mejor será.
 
-## Pídele a pi-web que haga cosas
+## Pídele cosas a pi-web
 
-Después de `pi install npm:@ygncode/pi-web@beta`, las sesiones pueden hablar con el propio pi-web.
-Prueba:
+Después de `pi install npm:@ygncode/pi-web@beta`, las sesiones pueden comunicarse con el propio pi-web.
+Prueba con:
 
-- “Añade una programación a las 2 a. m. hora de Singapur para resumir mi bandeja de entrada”
+- “Añade una programación a las 2am, hora de Singapur, para resumir mi bandeja de entrada”
 - “Lista mis programaciones de pi-web”
 - “Pausa la programación de la bandeja de entrada”
-- “Anota esto en las notas”
+- “Apunta esto en las notas”
 - “Cambia pi-web al modo oscuro / desactiva el título automático”
-- “Renombra esta sesión a ‘inbox triage’”
+- “Hazme un tema de pi-web que se parezca a Solarized y cambia a él”
+- “Cambia el nombre de esta sesión a ‘triaje de la bandeja de entrada’”
 - “Inicia una sesión en ~/blog y pídele que redacte la publicación de esta semana”
 - “Añade ~/work/api como proyecto”
 
-La skill **/skill:pi-web** incluida hace esto a través de la propia API de pi-web, así que el resultado es el mismo que hacerlo en el navegador. Una programación que crea es una programación real de pi-web (las mismas que editas en `/schedules`). Cada ejecución inicia una **nueva** sesión, así que las instrucciones deben ser autónomas — “resume el correo no leído en ~/inbox” funciona; “continúa con lo que estábamos haciendo” no.
+La skill **/skill:pi-web** incluida hace todo esto a través de la propia API de pi-web, así que
+el resultado es el mismo que si lo hicieras en el navegador. Una programación que cree es una
+programación real de pi-web (las mismas que editas en `/schedules`). Cada ejecución inicia una sesión
+**nueva**, así que las instrucciones tienen que entenderse por sí solas: “resume el correo sin leer de
+~/inbox” funciona; “continúa con lo que estábamos haciendo” no.
 
-Las programaciones solo se ejecutan mientras pi-web esté en funcionamiento.
+Las programaciones solo se ejecutan mientras pi-web está en marcha.
 
 ---
 
-> 💡 **Consejo:** Empieza con algo simple. Solo unas pocas líneas sobre quién eres y cómo quieres que se comporte el asistente. Itera con el tiempo a medida que aprendas qué funciona.
+> 💡 **Consejo:** Empieza con algo sencillo. Solo unas líneas sobre quién eres y cómo quieres que se comporte el asistente. Ve ajustándolo con el tiempo a medida que descubras qué funciona.

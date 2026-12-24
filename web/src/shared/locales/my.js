@@ -356,6 +356,28 @@ export default {
   'settings.themeDark': 'အမှောင်',
   'settings.themeLight': 'အလင်း',
   'settings.themeCustom': 'စိတ်ကြိုက်',
+  'settings.userThemes': 'သင်၏ အပြင်အဆင်များ',
+  'settings.userThemesHint':
+    'သင်ကိုယ်ပိုင် အရောင်အပြင်အဆင်များ ထည့်ပါ။ တစ်ခုချင်းစီသည် အောက်ပါ folder ထဲရှိ CSS ဖိုင်တစ်ခုဖြစ်သည်၊ သင်ကိုယ်တိုင် ထိုနေရာတွင် ထည့်ထားသော ဖိုင်သည် နောက်တစ်ကြိမ် စာမျက်နှာ ဖွင့်သောအခါ ပေါ်လာမည်။',
+  'settings.userThemesEmpty': 'သင်ကိုယ်ပိုင် အပြင်အဆင် မရှိသေးပါ။',
+  'settings.userThemeAdd': 'အပြင်အဆင် ထည့်ရန်',
+  'settings.userThemeEditTitle': '“{name}” ကို ပြင်ဆင်ရန်',
+  'settings.userThemeEdit': 'ပြင်ဆင်ရန်',
+  'settings.userThemeEditNamed': '{name} ကို ပြင်ဆင်ရန်',
+  'settings.userThemeRemove': 'ဖယ်ရှားရန်',
+  'settings.userThemeRemoveNamed': '{name} ကို ဖယ်ရှားရန်',
+  'settings.userThemeUse': 'အသုံးပြုရန်',
+  'settings.userThemeUseNamed': '{name} ကို အသုံးပြုရန်',
+  'settings.userThemeActive': 'အသုံးပြုနေသည်',
+  'settings.userThemeName': 'အမည်',
+  'settings.userThemeNameHint':
+    'အင်္ဂလိပ် စာလုံးအသေး၊ ဂဏန်းနှင့် hyphen များ၊ အများဆုံး စာလုံး ၃၂ လုံး။',
+  'settings.userThemeCss': 'CSS',
+  'settings.userThemeCssHint':
+    '[data-theme="{name}"] selector ကို style လုပ်ပါ။ သင် ချန်ထားခဲ့သော ဆက်တင်တိုင်းသည် အမှောင် အပြင်အဆင်မှ တန်ဖိုးကို ဆက်လက်အသုံးပြုသည်။',
+  'settings.userThemeConfirmRemove': 'အပြင်အဆင် “{name}” ကို ဖယ်ရှားမလား?',
+  'settings.userThemeConfirmRemoveMessage':
+    '၎င်း၏ CSS ဖိုင်ကို ဖျက်ပါမည်။ ဤလုပ်ဆောင်ချက်ကို ပြန်ပြင်၍ မရပါ။',
   'settings.interfaceFont': 'အင်တာဖေ့စ် ဖောင့်',
   'settings.interfaceFontHint': 'အက်ပ် UI အတွက် ဖောင့် — မီနူး၊ စာရင်း၊ ခေါင်းစီးများ။',
   'settings.contentFont': 'အကြောင်းအရာ ဖောင့်',

@@ -356,6 +356,28 @@ export default {
   'settings.themeDark': 'Sombre',
   'settings.themeLight': 'Clair',
   'settings.themeCustom': 'Personnalisé',
+  'settings.userThemes': 'Vos thèmes',
+  'settings.userThemesHint':
+    'Ajoutez vos propres thèmes de couleurs. Chacun est un fichier CSS dans le dossier ci-dessous ; un fichier que vous y placez vous-même apparaît au prochain chargement d’une page.',
+  'settings.userThemesEmpty': 'Vous n’avez pas encore de thèmes personnels.',
+  'settings.userThemeAdd': 'Ajouter un thème',
+  'settings.userThemeEditTitle': 'Modifier « {name} »',
+  'settings.userThemeEdit': 'Modifier',
+  'settings.userThemeEditNamed': 'Modifier {name}',
+  'settings.userThemeRemove': 'Supprimer',
+  'settings.userThemeRemoveNamed': 'Supprimer {name}',
+  'settings.userThemeUse': 'Utiliser',
+  'settings.userThemeUseNamed': 'Utiliser {name}',
+  'settings.userThemeActive': 'Actif',
+  'settings.userThemeName': 'Nom',
+  'settings.userThemeNameHint':
+    'Lettres minuscules, chiffres et traits d’union, 32 caractères maximum.',
+  'settings.userThemeCss': 'CSS',
+  'settings.userThemeCssHint':
+    'Appliquez vos styles au sélecteur [data-theme="{name}"]. Tout réglage omis conserve sa valeur du thème Sombre.',
+  'settings.userThemeConfirmRemove': 'Supprimer le thème « {name} » ?',
+  'settings.userThemeConfirmRemoveMessage':
+    'Son fichier CSS sera supprimé. Cette action est irréversible.',
   'settings.interfaceFont': 'Police de l’interface',
   'settings.interfaceFontHint': 'Police de l’interface de l’app : menus, listes, en-têtes.',
   'settings.contentFont': 'Police du contenu',
