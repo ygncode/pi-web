@@ -2,6 +2,7 @@
 export default {
   // ── Common ──
   'common.cancel': 'ပယ်ဖျက်',
+  'common.delete': 'ဖျက်မည်',
   'common.close': 'ပိတ်',
   'common.closeNamed': '{name} ကိုပိတ်ရန်',
   'common.add': 'ထည့်',
@@ -228,9 +229,11 @@ export default {
   'sidebar.unarchived': 'မော်ကွန်းမှ ပြန်လည်ရယူပြီး',
   'sidebar.deleted': 'ဖျက်လိုက်ပြီ',
   'sidebar.actionFailed': 'လုပ်ဆောင်ချက် မအောင်မြင်ပါ',
-  'sidebar.confirmDeleteSession': '"{name}" ကို အပြီးအပိုင် ဖျက်မည်လား? ၎င်းကို ပြန်ပြင်မရနိုင်ပါ။',
+  'sidebar.confirmDeleteTitle': '“{name}” ကို ဖျက်မည်လား?',
+  'sidebar.confirmDeleteSession':
+    'ဆက်ရှင်နှင့် ၎င်း၏ စကားဝိုင်းတစ်ခုလုံးကို အပြီးအပိုင် ဖယ်ရှားလိုက်ပါမည်။ ၎င်းကို ပြန်ဖျက်၍ မရနိုင်ပါ။',
   'sidebar.confirmDeleteProject':
-    '"{name}" ရှိ ဆက်ရှင်အားလုံးကို အပြီးအပိုင် ဖျက်မည်လား? ၎င်းကို ပြန်ပြင်မရနိုင်ပါ။',
+    'ဤပရောဂျက်ရှိ ဆက်ရှင်တိုင်းကို အပြီးအပိုင် ဖယ်ရှားလိုက်ပါမည်။ ၎င်းကို ပြန်ဖျက်၍ မရနိုင်ပါ။',
   'sidebar.archiveLoading': 'မော်ကွန်း ဖွင့်နေသည်…',
   'sidebar.archiveLoadFailed': 'မော်ကွန်း ဖွင့်၍ မရပါ',
   'sidebar.archiveEmpty': 'မည်သည့်အရာမှ မော်ကွန်းမတင်ရသေးပါ။',

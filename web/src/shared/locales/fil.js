@@ -2,6 +2,7 @@
 export default {
   // ── Common ──
   'common.cancel': 'Kanselahin',
+  'common.delete': 'Burahin',
   'common.close': 'Isara',
   'common.closeNamed': 'Isara ang {name}',
   'common.add': 'Idagdag',
@@ -228,9 +229,11 @@ export default {
   'sidebar.unarchived': 'Naibalik mula sa archive',
   'sidebar.deleted': 'Nabura',
   'sidebar.actionFailed': 'Nabigo ang aksyon',
-  'sidebar.confirmDeleteSession': 'Permanenteng burahin ang "{name}"? Hindi na ito maibabalik.',
+  'sidebar.confirmDeleteTitle': 'Burahin ang “{name}”?',
+  'sidebar.confirmDeleteSession':
+    'Ang session at ang buong pag-uusap nito ay tuluyang matatanggal. Hindi na ito maaaring bawiin.',
   'sidebar.confirmDeleteProject':
-    'Permanenteng burahin ang lahat ng session sa "{name}"? Hindi na ito maibabalik.',
+    'Ang bawat session sa proyektong ito ay tuluyang matatanggal. Hindi na ito maaaring bawiin.',
   'sidebar.archiveLoading': 'Naglo-load ng archive…',
   'sidebar.archiveLoadFailed': 'Nabigong i-load ang archive',
   'sidebar.archiveEmpty': 'Wala pang naka-archive.',

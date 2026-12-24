@@ -2,6 +2,7 @@
 export default {
   // ── Common ──
   'common.cancel': 'Batal',
+  'common.delete': 'Hapus',
   'common.close': 'Tutup',
   'common.closeNamed': 'Tutup {name}',
   'common.add': 'Tambah',
@@ -227,9 +228,11 @@ export default {
   'sidebar.unarchived': 'Dipulihkan dari arsip',
   'sidebar.deleted': 'Dihapus',
   'sidebar.actionFailed': 'Tindakan gagal',
-  'sidebar.confirmDeleteSession': 'Hapus permanen "{name}"? Tindakan ini tidak dapat dibatalkan.',
+  'sidebar.confirmDeleteTitle': 'Hapus “{name}”?',
+  'sidebar.confirmDeleteSession':
+    'Sesi dan seluruh percakapannya akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.',
   'sidebar.confirmDeleteProject':
-    'Hapus permanen semua sesi di "{name}"? Tindakan ini tidak dapat dibatalkan.',
+    'Semua sesi dalam proyek ini akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.',
   'sidebar.archiveLoading': 'Memuat arsip…',
   'sidebar.archiveLoadFailed': 'Gagal memuat arsip',
   'sidebar.archiveEmpty': 'Belum ada yang diarsipkan.',

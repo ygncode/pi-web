@@ -2,6 +2,7 @@
 export default {
   // ── Common ──
   'common.cancel': 'Abbrechen',
+  'common.delete': 'Löschen',
   'common.close': 'Schließen',
   'common.closeNamed': '{name} schließen',
   'common.add': 'Hinzufügen',
@@ -227,10 +228,11 @@ export default {
   'sidebar.unarchived': 'Aus dem Archiv wiederhergestellt',
   'sidebar.deleted': 'Gelöscht',
   'sidebar.actionFailed': 'Aktion fehlgeschlagen',
+  'sidebar.confirmDeleteTitle': '„{name}“ löschen?',
   'sidebar.confirmDeleteSession':
-    '"{name}" endgültig löschen? Dies kann nicht rückgängig gemacht werden.',
+    'Die Sitzung und ihre gesamte Unterhaltung werden endgültig entfernt. Dies kann nicht rückgängig gemacht werden.',
   'sidebar.confirmDeleteProject':
-    'Alle Sitzungen in "{name}" endgültig löschen? Dies kann nicht rückgängig gemacht werden.',
+    'Alle Sitzungen in diesem Projekt werden endgültig entfernt. Dies kann nicht rückgängig gemacht werden.',
   'sidebar.archiveLoading': 'Archiv wird geladen…',
   'sidebar.archiveLoadFailed': 'Archiv konnte nicht geladen werden',
   'sidebar.archiveEmpty': 'Noch nichts archiviert.',

@@ -184,7 +184,7 @@ Delete. The project menu also has New, which starts a session in that project.
 Archiving moves the `.jsonl` file from
 `<agentDir>/sessions/<project-dir>/` to `<agentDir>/archives/<project-dir>/`;
 unarchiving moves it back. pi never reads `archives/`, so archived sessions drop
-out of every pi and pi-web listing. Delete asks for confirmation and removes
+out of every pi and pi-web listing. Delete asks for confirmation in the in-app `ConfirmDialog` and removes
 the file permanently. The Projects tab ends with an always-visible **Archive**
 row (not subject to the project filter) that expands inline to the archived
 projects and sessions, each with Unarchive and Delete. See

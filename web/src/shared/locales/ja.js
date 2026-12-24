@@ -2,6 +2,7 @@
 export default {
   // ── Common ──
   'common.cancel': 'キャンセル',
+  'common.delete': '削除',
   'common.close': '閉じる',
   'common.closeNamed': '{name}を閉じる',
   'common.add': '追加',
@@ -228,9 +229,11 @@ export default {
   'sidebar.unarchived': 'アーカイブから復元',
   'sidebar.deleted': '削除済み',
   'sidebar.actionFailed': '操作に失敗しました',
-  'sidebar.confirmDeleteSession': '「{name}」を完全に削除しますか？この操作は元に戻せません。',
+  'sidebar.confirmDeleteTitle': '「{name}」を削除しますか？',
+  'sidebar.confirmDeleteSession':
+    'セッションとその会話全体は完全に削除されます。この操作は取り消せません。',
   'sidebar.confirmDeleteProject':
-    '「{name}」内のすべてのセッションを完全に削除しますか？この操作は元に戻せません。',
+    'このプロジェクトのすべてのセッションは完全に削除されます。この操作は取り消せません。',
   'sidebar.archiveLoading': 'アーカイブを読み込み中…',
   'sidebar.archiveLoadFailed': 'アーカイブの読み込みに失敗しました',
   'sidebar.archiveEmpty': 'まだアーカイブされたものはありません。',

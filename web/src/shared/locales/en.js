@@ -3,6 +3,7 @@
 export default {
   // ── Common ──
   'common.cancel': 'Cancel',
+  'common.delete': 'Delete',
   'common.close': 'Close',
   'common.closeNamed': 'Close {name}',
   'common.add': 'Add',
@@ -228,9 +229,11 @@ export default {
   'sidebar.unarchived': 'Restored from archive',
   'sidebar.deleted': 'Deleted',
   'sidebar.actionFailed': 'Action failed',
-  'sidebar.confirmDeleteSession': 'Permanently delete "{name}"? This cannot be undone.',
+  'sidebar.confirmDeleteTitle': 'Delete “{name}”?',
+  'sidebar.confirmDeleteSession':
+    'The session and its whole conversation are removed for good. This can’t be undone.',
   'sidebar.confirmDeleteProject':
-    'Permanently delete every session in "{name}"? This cannot be undone.',
+    'Every session in this project is removed for good. This can’t be undone.',
   'sidebar.archiveLoading': 'Loading archive…',
   'sidebar.archiveLoadFailed': 'Failed to load archive',
   'sidebar.archiveEmpty': 'Nothing archived yet.',

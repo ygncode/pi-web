@@ -2,6 +2,7 @@
 export default {
   // ── Common ──
   'common.cancel': 'បោះបង់',
+  'common.delete': 'លុប',
   'common.close': 'បិទ',
   'common.closeNamed': 'បិទ {name}',
   'common.add': 'បន្ថែម',
@@ -226,9 +227,11 @@ export default {
   'sidebar.unarchived': 'បានស្ដារពីបណ្ណសារ',
   'sidebar.deleted': 'បានលុប',
   'sidebar.actionFailed': 'សកម្មភាពបរាជ័យ',
-  'sidebar.confirmDeleteSession': 'លុប "{name}" ជាអចិន្ត្រៃយ៍? សកម្មភាពនេះមិនអាចត្រឡប់វិញបានទេ។',
+  'sidebar.confirmDeleteTitle': 'លុប “{name}”?',
+  'sidebar.confirmDeleteSession':
+    'សម័យ និងការសន្ទនាទាំងមូលរបស់វានឹងត្រូវបានលុបជាអចិន្ត្រៃយ៍។ វាមិនអាចត្រឡប់វិញបានទេ។',
   'sidebar.confirmDeleteProject':
-    'លុបរាល់វគ្គទាំងអស់ក្នុង "{name}" ជាអចិន្ត្រៃយ៍? សកម្មភាពនេះមិនអាចត្រឡប់វិញបានទេ។',
+    'រាល់សម័យនៅក្នុងគម្រោងនេះនឹងត្រូវបានលុបជាអចិន្ត្រៃយ៍។ វាមិនអាចត្រឡប់វិញបានទេ។',
   'sidebar.archiveLoading': 'កំពុងផ្ទុកបណ្ណសារ…',
   'sidebar.archiveLoadFailed': 'បរាជ័យក្នុងការផ្ទុកបណ្ណសារ',
   'sidebar.archiveEmpty': 'មិនទាន់មានអ្វីត្រូវបានទុកក្នុងបណ្ណសារនៅឡើយទេ។',

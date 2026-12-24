@@ -2,6 +2,7 @@
 export default {
   // ── Common ──
   'common.cancel': '取消',
+  'common.delete': '删除',
   'common.close': '关闭',
   'common.closeNamed': '关闭 {name}',
   'common.add': '添加',
@@ -226,8 +227,9 @@ export default {
   'sidebar.unarchived': '已从归档恢复',
   'sidebar.deleted': '已删除',
   'sidebar.actionFailed': '操作失败',
-  'sidebar.confirmDeleteSession': '永久删除“{name}”？此操作无法撤销。',
-  'sidebar.confirmDeleteProject': '永久删除“{name}”中的所有会话？此操作无法撤销。',
+  'sidebar.confirmDeleteTitle': '删除“{name}”？',
+  'sidebar.confirmDeleteSession': '该会话及其整个对话将被永久删除，且无法撤销。',
+  'sidebar.confirmDeleteProject': '该项目中的所有会话都将被永久删除，且无法撤销。',
   'sidebar.archiveLoading': '正在加载归档…',
   'sidebar.archiveLoadFailed': '加载归档失败',
   'sidebar.archiveEmpty': '尚无归档内容。',

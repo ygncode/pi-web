@@ -2,6 +2,7 @@
 export default {
   // ── Common ──
   'common.cancel': 'ຍົກເລີກ',
+  'common.delete': 'ລຶບ',
   'common.close': 'ປິດ',
   'common.closeNamed': 'ປິດ {name}',
   'common.add': 'ເພີ່ມ',
@@ -226,8 +227,11 @@ export default {
   'sidebar.unarchived': 'ກູ້ຄືນຈາກບ່ອນເກັບຖາວອນແລ້ວ',
   'sidebar.deleted': 'ລຶບແລ້ວ',
   'sidebar.actionFailed': 'ການກະທຳລົ້ມເຫຼວ',
-  'sidebar.confirmDeleteSession': 'ລຶບ "{name}" ຖາວອນບໍ? ບໍ່ສາມາດຍົກເລີກໄດ້.',
-  'sidebar.confirmDeleteProject': 'ລຶບທຸກເຊດຊັນໃນ "{name}" ຖາວອນບໍ? ບໍ່ສາມາດຍົກເລີກໄດ້.',
+  'sidebar.confirmDeleteTitle': 'ລຶບ “{name}”?',
+  'sidebar.confirmDeleteSession':
+    'ເຊດຊັນ ແລະ ການສົນທະນາທັງໝົດຂອງມັນຈະຖືກລຶບຢ່າງຖາວອນ. ການກະທຳນີ້ບໍ່ສາມາດກູ້ຄືນໄດ້.',
+  'sidebar.confirmDeleteProject':
+    'ທຸກເຊດຊັນໃນໂຄງການນີ້ຈະຖືກລຶບຢ່າງຖາວອນ. ການກະທຳນີ້ບໍ່ສາມາດກູ້ຄືນໄດ້.',
   'sidebar.archiveLoading': 'ກຳລັງໂຫຼດບ່ອນເກັບຖາວອນ…',
   'sidebar.archiveLoadFailed': 'ໂຫຼດບ່ອນເກັບຖາວອນບໍ່ສຳເລັດ',
   'sidebar.archiveEmpty': 'ຍັງບໍ່ມີຫຍັງຖືກເກັບຖາວອນ.',

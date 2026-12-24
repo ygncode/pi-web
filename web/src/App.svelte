@@ -5,6 +5,7 @@
   import SchedulesPage from './routes/SchedulesPage.svelte';
   import NotFoundPage from './routes/NotFoundPage.svelte';
   import VersionController from './components/shared/VersionController.svelte';
+  import ConfirmDialog from './components/shared/ConfirmDialog.svelte';
   import { latestSessionUrl } from './index/home-view.js';
   import { interceptSpaLinkClick, routeViewKey } from './shared/navigation.js';
 
@@ -215,3 +216,4 @@
 {/if}
 
 <VersionController />
+<ConfirmDialog />

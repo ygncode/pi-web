@@ -2,6 +2,7 @@
 export default {
   // ── Common ──
   'common.cancel': 'ยกเลิก',
+  'common.delete': 'ลบ',
   'common.close': 'ปิด',
   'common.closeNamed': 'ปิด {name}',
   'common.add': 'เพิ่ม',
@@ -226,10 +227,11 @@ export default {
   'sidebar.unarchived': 'กู้คืนจากคลังเก็บแล้ว',
   'sidebar.deleted': 'ลบแล้ว',
   'sidebar.actionFailed': 'การดำเนินการล้มเหลว',
+  'sidebar.confirmDeleteTitle': 'ลบ “{name}”?',
   'sidebar.confirmDeleteSession':
-    'ลบ "{name}" อย่างถาวรหรือไม่ การดำเนินการนี้ไม่สามารถย้อนกลับได้',
+    'เซสชันและบทสนทนาทั้งหมดจะถูกลบถาวร การกระทำนี้ไม่สามารถย้อนกลับได้',
   'sidebar.confirmDeleteProject':
-    'ลบทุกเซสชันใน "{name}" อย่างถาวรหรือไม่ การดำเนินการนี้ไม่สามารถย้อนกลับได้',
+    'ทุกเซสชันในโปรเจกต์นี้จะถูกลบถาวร การกระทำนี้ไม่สามารถย้อนกลับได้',
   'sidebar.archiveLoading': 'กำลังโหลดคลังเก็บ…',
   'sidebar.archiveLoadFailed': 'โหลดคลังเก็บไม่สำเร็จ',
   'sidebar.archiveEmpty': 'ยังไม่มีรายการที่เก็บถาวร',

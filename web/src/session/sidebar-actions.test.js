@@ -47,12 +47,33 @@ describe('runArchiveAction', () => {
   });
 
   it('asks before deleting and does nothing when cancelled', async () => {
-    const windowImpl = { confirm: vi.fn().mockReturnValue(false) };
-    expect(await runArchiveAction('delete', { id: 'a.jsonl', name: 'A' }, { windowImpl })).toBe(
+    const confirmImpl = vi.fn().mockResolvedValue(false);
+    expect(await runArchiveAction('delete', { id: 'a.jsonl', name: 'A' }, { confirmImpl })).toBe(
       false,
     );
-    expect(windowImpl.confirm).toHaveBeenCalledOnce();
+    expect(confirmImpl).toHaveBeenCalledWith({
+      title: 'Delete “A”?',
+      message: 'The session and its whole conversation are removed for good. This can’t be undone.',
+      confirmLabel: 'Delete',
+      danger: true,
+    });
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('deletes every session of a project once confirmed', async () => {
+    const confirmImpl = vi.fn().mockResolvedValue(true);
+    expect(
+      await runArchiveAction('delete', { project: '/repo/x', name: 'x' }, { confirmImpl }),
+    ).toBe(true);
+    expect(confirmImpl.mock.calls[0][0].message).toBe(
+      'Every session in this project is removed for good. This can’t be undone.',
+    );
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
+      action: 'delete',
+      project: '/repo/x',
+      archived: false,
+    });
+    expect(removedProjects.has('/repo/x')).toBe(true);
   });
 
   it('unarchive clears hidden rows and remounts the project list', async () => {

@@ -2,6 +2,7 @@
 export default {
   // ── Common ──
   'common.cancel': 'Hủy',
+  'common.delete': 'Xóa',
   'common.close': 'Đóng',
   'common.closeNamed': 'Đóng {name}',
   'common.add': 'Thêm',
@@ -226,8 +227,11 @@ export default {
   'sidebar.unarchived': 'Đã khôi phục từ lưu trữ',
   'sidebar.deleted': 'Đã xóa',
   'sidebar.actionFailed': 'Thao tác thất bại',
-  'sidebar.confirmDeleteSession': 'Xóa vĩnh viễn "{name}"? Không thể hoàn tác.',
-  'sidebar.confirmDeleteProject': 'Xóa vĩnh viễn mọi phiên trong "{name}"? Không thể hoàn tác.',
+  'sidebar.confirmDeleteTitle': 'Xóa “{name}”?',
+  'sidebar.confirmDeleteSession':
+    'Phiên và toàn bộ cuộc trò chuyện của nó sẽ bị xóa vĩnh viễn. Không thể hoàn tác.',
+  'sidebar.confirmDeleteProject':
+    'Mọi phiên trong dự án này sẽ bị xóa vĩnh viễn. Không thể hoàn tác.',
   'sidebar.archiveLoading': 'Đang tải lưu trữ…',
   'sidebar.archiveLoadFailed': 'Không tải được lưu trữ',
   'sidebar.archiveEmpty': 'Chưa có gì được lưu trữ.',

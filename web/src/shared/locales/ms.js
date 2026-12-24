@@ -2,6 +2,7 @@
 export default {
   // ── Common ──
   'common.cancel': 'Batal',
+  'common.delete': 'Padam',
   'common.close': 'Tutup',
   'common.closeNamed': 'Tutup {name}',
   'common.add': 'Tambah',
@@ -226,10 +227,11 @@ export default {
   'sidebar.unarchived': 'Dipulihkan daripada arkib',
   'sidebar.deleted': 'Dipadamkan',
   'sidebar.actionFailed': 'Tindakan gagal',
+  'sidebar.confirmDeleteTitle': 'Padam “{name}”?',
   'sidebar.confirmDeleteSession':
-    'Padam "{name}" secara kekal? Tindakan ini tidak boleh dibuat asal.',
+    'Sesi dan keseluruhan perbualannya akan dipadamkan secara kekal. Ini tidak boleh dibuat asal.',
   'sidebar.confirmDeleteProject':
-    'Padam semua sesi dalam "{name}" secara kekal? Tindakan ini tidak boleh dibuat asal.',
+    'Setiap sesi dalam projek ini akan dipadamkan secara kekal. Ini tidak boleh dibuat asal.',
   'sidebar.archiveLoading': 'Memuatkan arkib…',
   'sidebar.archiveLoadFailed': 'Gagal memuatkan arkib',
   'sidebar.archiveEmpty': 'Belum ada yang diarkibkan.',
