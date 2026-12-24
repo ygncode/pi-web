@@ -16,7 +16,7 @@ This document details the core design system for `pi-web`. The design system is 
 
 ## 2. Built-in Premium Themes
 
-`pi-web` packages five highly polished, built-in themes out of the box:
+`pi-web` packages six highly polished, built-in themes out of the box:
 
 ### A. Carbon/Obsidian Dark (`[data-theme="dark"]`)
 - **Theme Color:** `#0e0e13` / `#111116`
@@ -38,6 +38,10 @@ This document details the core design system for `pi-web`. The design system is 
 - **Theme Color:** `#0f1f1a`
 - **Contrast Style:** Evergreen night with gold accents (`#e9c46a`) and cranberry messages. Unlike the others it also decorates the page (falling snow, string lights, candy-cane ribbons, pines), so it lives in its own stylesheet, `christmas-2026.css`, inlined after every other one. Its animations stop under `prefers-reduced-motion`.
 
+### F. New Year 2027 (`[data-theme="2027-new-year"]`)
+- **Theme Color:** `#0b0e23`
+- **Contrast Style:** Midnight blue with gold foil accents (`#f2c66d`) and royal purple messages. It decorates the page too (starry sky, city skyline, gold foil buttons) and lives in `2027-new-year.css`, inlined last like Christmas 2026. Nothing loops behind the text: fireworks play once when the page opens and once each time a run starts (keyed off `.pi-chat-status.running`). That motion is CSS on still images, because a browser plays an SVG image's own animation once and never restarts it.
+
 ---
 
 ## 3. User Themes
@@ -56,7 +60,7 @@ Settings and the agent go through `GET/POST /api/themes`; all three end up as th
 
 ### Rules
 
-- **Name:** 1–32 lowercase letters, digits or hyphens, starting with a letter or digit, and not a built-in name (`dark`, `light`, `nord`, `dracula`, `christmas-2026`, `custom`). The server uses the name in a file path, a URL, an HTML attribute and a script string, so nothing else is accepted (`ui.ValidUserThemeName`).
+- **Name:** 1–32 lowercase letters, digits or hyphens, starting with a letter or digit, and not a built-in name (`dark`, `light`, `nord`, `dracula`, `christmas-2026`, `2027-new-year`, `custom`). The server uses the name in a file path, a URL, an HTML attribute and a script string, so nothing else is accepted (`ui.ValidUserThemeName`).
 - **CSS:** any CSS is accepted. The API only checks that it mentions `[data-theme="<name>"]`. A file put in the folder by hand is not checked at all.
 - **Do not set `--line-height`.** `session.css` defines it on `:root` as a length (`18px`) and uses it for padding, margins and gaps. A theme that sets a unitless value such as `1.5` overrides it and collapses the session page's spacing. The built-in blocks in `theme.css` do set `--line-height: 1.5`, but the `:root` rule in `session.css` comes later with the same specificity and wins. A user theme's stylesheet loads after both, so its value would win instead.
 

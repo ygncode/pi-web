@@ -13,6 +13,7 @@ const BODY_BGS = {
   nord: '#2e3440',
   dracula: '#282a36',
   'christmas-2026': '#0f1f1a',
+  '2027-new-year': '#0b0e23',
 };
 const CHROME_BGS = {
   dark: '#0f0f14',
@@ -20,9 +21,18 @@ const CHROME_BGS = {
   nord: '#292f3a',
   dracula: '#242631',
   'christmas-2026': '#0f1f1a',
+  '2027-new-year': '#0b0e23',
 };
 
-export const BUILTIN_THEMES = ['dark', 'light', 'nord', 'dracula', 'christmas-2026', 'custom'];
+export const BUILTIN_THEMES = [
+  'dark',
+  'light',
+  'nord',
+  'dracula',
+  'christmas-2026',
+  '2027-new-year',
+  'custom',
+];
 
 function readThemeBg(windowImpl, documentImpl) {
   try {

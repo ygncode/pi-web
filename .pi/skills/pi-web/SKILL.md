@@ -111,7 +111,7 @@ Names: theme, language, font-ui, font-content, font-code, font-ui-size, font-con
 
 ## Themes
 
-Built-in themes are dark, light, nord, dracula, christmas-2026 and custom (styled by the user's own `custom-themes.css`). The user can add any number of their own.
+Built-in themes are dark, light, nord, dracula, christmas-2026, 2027-new-year and custom (styled by the user's own `custom-themes.css`). The user can add any number of their own.
 
 ```bash
 pi-web-ctl theme list                          # built-in themes, the user's themes, the active one

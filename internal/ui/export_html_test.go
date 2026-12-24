@@ -201,7 +201,7 @@ func TestGenerateExportHtmlOmitsResumeButtonForShare(t *testing.T) {
 }
 
 func TestSanitizeTheme(t *testing.T) {
-	valid := []string{"dark", "light", "nord", "dracula", "christmas-2026", "custom"}
+	valid := []string{"dark", "light", "nord", "dracula", "christmas-2026", "2027-new-year", "custom"}
 	for _, theme := range valid {
 		if got := sanitizeTheme(theme); got != theme {
 			t.Errorf("sanitizeTheme(%q) = %q, want %q", theme, got, theme)

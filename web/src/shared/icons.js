@@ -46,6 +46,7 @@ import {
   PanelLeft,
   PanelLeftClose,
   Paperclip,
+  PartyPopper,
   Pause,
   Pencil,
   Play,
@@ -142,6 +143,7 @@ const THEME_ICONS = {
   nord: Snowflake,
   dracula: Ghost,
   'christmas-2026': TreePine,
+  '2027-new-year': PartyPopper,
   custom: Settings,
 };
 
