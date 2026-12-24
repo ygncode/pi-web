@@ -5,10 +5,6 @@ import {
   planIncrementalUpdate,
 } from './live-incremental.js';
 
-export function getSessionIdFromLocation({ locationImpl = location } = {}) {
-  return locationImpl.search.split('id=')[1]?.split('&')[0] || '';
-}
-
 export function createSessionEventSource(sessionId, { EventSourceImpl = EventSource } = {}) {
   return new EventSourceImpl('/events?id=' + encodeURIComponent(sessionId));
 }

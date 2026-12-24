@@ -32,6 +32,18 @@ describe('session-entry-actions', () => {
     expect(url).toContain('targetId=target');
   });
 
+  it('links to the given session rather than the one in the URL', () => {
+    const { window } = dom('https://example.test/session?id=next');
+    const url = buildShareUrl('target', {
+      documentImpl: window.document,
+      windowImpl: window,
+      getCurrentLeafId: () => 'leaf',
+      URLImpl: window.URL,
+      sessionId: 'shown',
+    });
+    expect(new window.URL(url).searchParams.get('id')).toBe('shown');
+  });
+
   it('copies with clipboard feedback', async () => {
     const { window } = dom('https://example.test/');
     window.document.body.innerHTML = '<button>copy</button>';

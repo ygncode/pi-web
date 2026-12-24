@@ -1,13 +1,7 @@
-export function chatSessionId({
-  documentImpl = document,
-  locationImpl = location,
-  URLSearchParamsImpl = URLSearchParams,
-} = {}) {
-  return (
-    new URLSearchParamsImpl(locationImpl.search).get('id') ||
-    (documentImpl.getElementById('pi-chat-composer') || {}).dataset?.sessionId ||
-    ''
-  );
+// The composer form carries the id of the session it belongs to. The URL is not
+// used: it names the next session while a switch is still loading it.
+export function chatSessionId({ documentImpl = document } = {}) {
+  return documentImpl.getElementById('pi-chat-composer')?.dataset?.sessionId || '';
 }
 
 const noopKeydownSelector = { handleKeydown: () => false };
@@ -15,8 +9,6 @@ const noopKeydownSelector = { handleKeydown: () => false };
 export function createChatSelectorLoaders({
   documentImpl = document,
   windowImpl = window,
-  locationImpl = windowImpl.location,
-  URLSearchParamsImpl = URLSearchParams,
   entries = [],
   chatApi,
   escapeHtml = String,
@@ -35,7 +27,7 @@ export function createChatSelectorLoaders({
   getKnownThinkingLevel = () => '',
   setKnownThinkingLevel = () => {},
 } = {}) {
-  const getSessionId = () => chatSessionId({ documentImpl, locationImpl, URLSearchParamsImpl });
+  const getSessionId = () => chatSessionId({ documentImpl });
 
   function loadModelSelector() {
     return modelSelector.setupModelSelector({
