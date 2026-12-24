@@ -1,5 +1,5 @@
 {
-  "text": "Kendalikan dari jarak jauh agen coding pi Anda",
+  "text": "Kendalikan agen coding pi Anda dari jarak jauh",
   "tagline": "UI web dan PWA yang indah untuk pi — jelajahi, baca, dan lanjutkan sesi coding AI Anda dari browser apa pun, di perangkat apa pun.",
   "actions": [
     {
@@ -26,23 +26,23 @@
     },
     {
       "icon": "🗂️",
-      "title": "Dasbor multi-sesi",
-      "details": "Mulai pekerjaan di satu sesi sambil memantau sesi lain. Cari di seluruh proyek, filter berdasarkan cabang, temukan yang Anda butuhkan dengan cepat."
+      "title": "Ruang kerja multi-sesi",
+      "details": "Mulai pekerjaan di satu sesi sambil memantau aliran lain. Jelajahi berdasarkan proyek, cari berdasarkan nama, temukan yang Anda butuhkan dengan cepat."
     },
     {
       "icon": "🔓",
-      "title": "Sumber terbuka & agnostik model",
-      "details": "pi sepenuhnya sumber terbuka dan agnostik penyedia. Pilih model apa pun, ganti kapan pun Anda suka — Anda tidak terkunci pada satu vendor."
+      "title": "Sumber terbuka & tidak terikat model",
+      "details": "pi sepenuhnya sumber terbuka dan tidak terikat penyedia. Pilih model apa pun, ganti kapan pun Anda mau — Anda tidak terkunci pada satu vendor."
     },
     {
       "icon": "🔒",
       "title": "Akses jarak jauh yang aman",
-      "details": "Auth token bawaan sehingga Anda bisa mengeksposnya di LAN atau melalui Tailscale tanpa khawatir."
+      "details": "Autentikasi token bawaan sehingga Anda dapat mengeksposnya di LAN atau melalui Tailscale tanpa khawatir."
     },
     {
       "icon": "📤",
-      "title": "Bagikan hasil kerja Anda",
-      "details": "Ekspor sesi sebagai snapshot statis atau GitHub Gist rahasia dalam satu klik."
+      "title": "Bagikan karya Anda",
+      "details": "Bagikan sesi sebagai snapshot statis di GitHub Gist rahasia, atau unduh sebagai JSONL."
     },
     {
       "icon": "🏠",

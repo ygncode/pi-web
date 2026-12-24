@@ -1,10 +1,12 @@
-# Tastenkombinationen
+# Tastaturkürzel
 
-## Indexseite (`/`)
+## Session-Seite (`/session?id=...`)
+
+Beim Öffnen von pi-web (`/`) gelangst du direkt zu deiner letzten Session. Diese Kürzel verwendest du daher überall.
 
 ### Seiten-Scrolling (Vim-Stil)
 
-Dieselben Vim-Kürzel funktionieren auf allen Seiten, wenn der Fokus **nicht** in einem input-, textarea- oder contenteditable-Element liegt.
+Diese Kürzel funktionieren, wenn der Fokus **nicht** in einem Eingabefeld, Textarea oder contenteditable-Element liegt.
 
 | Kürzel | Aktion |
 |----------|--------|
@@ -12,77 +14,73 @@ Dieselben Vim-Kürzel funktionieren auf allen Seiten, wenn der Fokus **nicht** i
 | `k` | 300px nach oben scrollen |
 | `g g` | Zum Seitenanfang scrollen |
 | `G` (Shift+G) | Zum Seitenende scrollen |
-| `Escape` | Fokus des aktiven Eingabefelds aufheben, damit die j/k-Navigation funktioniert |
-
-### Index-Befehle
-
-| Kürzel | Kontext | Aktion |
-|----------|---------|--------|
-| `⌘K` / `Ctrl+K` | Seitenebene | Such-/Sitzungs-Palette öffnen |
-| `⌘,` / `Ctrl+,` | Seitenebene | Einstellungen öffnen |
-| `⌘⇧L` / `Ctrl+Shift+L` | Seitenebene | System-Theme umschalten (hell/dunkel) |
-| `Escape` | Seitenebene | Palette, Menü oder Modal schließen |
-| `Enter` | Eingabefeld „Neue Sitzung" | Neue Sitzung erstellen |
-
-> `⌘K` / `Ctrl+K` ist auch das Chrome-Kürzel „Adressleiste fokussieren". Der Browser kann es abfangen, es sei denn, der Fokus liegt in einem Texteingabefeld.
-
-## Sitzungsdetailseite (`/session?id=...`)
-
-### Seiten-Scrolling (Vim-Stil)
-
-Diese funktionieren sowohl auf der Index- als auch auf der Sitzungsseite, wenn der Fokus **nicht** in einem input-, textarea- oder contenteditable-Element liegt.
-
-| Kürzel | Aktion |
-|----------|--------|
-| `j` | 300px nach unten scrollen |
-| `k` | 300px nach oben scrollen |
-| `g g` | Zum Seitenanfang scrollen |
-| `G` (Shift+G) | Zum Seitenende scrollen |
-| `I` (Shift+I) | Chat-Eingabe-Textarea fokussieren |
-| `Escape` | Fokus des aktiven Eingabefelds aufheben, damit die j/k-Navigation funktioniert |
+| `I` (Shift+I) | Fokus auf das Chat-Eingabefeld setzen |
+| `Escape` | Aktives Eingabefeld verlassen, damit die j/k-Navigation funktioniert |
 
 ### Seitenleiste & Navigation
 
 | Kürzel | Kontext | Aktion |
 |----------|---------|--------|
 | `⌘B` / `Ctrl+B` | Seitenebene | Sichtbarkeit der Seitenleiste umschalten |
-| `⌘K` / `Ctrl+K` | Seitenebene | Sitzungslisten-Palette öffnen |
-| `⌘T` / `Ctrl+T` | Seitenebene | Neue Sitzung |
-| `⌘/` / `Ctrl+/` | Seitenebene | Modal mit Tastenkombinationen anzeigen |
+| `⌘K` / `Ctrl+K` | Seitenebene | Session-Liste öffnen |
+| `⌘T` / `Ctrl+T` | Seitenebene | Neue Session |
+| `⌘/` / `Ctrl+/` | Seitenebene | Modal mit den Tastaturkürzeln anzeigen |
 | `⌘,` / `Ctrl+,` | Seitenebene | Einstellungen öffnen |
-| `⌘⇧L` / `Ctrl+Shift+L` | Seitenebene | System-Theme umschalten (hell/dunkel) |
-| `⌘⇧N` / `Ctrl+Shift+N` | Seitenebene | Scratchpad-/Notizen-Seitenleiste umschalten |
+| `⌘⇧L` / `Ctrl+Shift+L` | Seitenebene | Zum nächsten Theme wechseln (Dunkel → Hell → Nord → Dracula → Benutzerdefiniert) |
+| `⌘⇧N` / `Ctrl+Shift+N` | Seitenebene | Rechte Seitenleiste umschalten (Notizblock, Anmerkungen, Artefakte) |
 
-> `⌘K` und `⌘T` sind auch Browser-Kürzel (Adressleiste fokussieren / neuer Tab). Der Browser kann sie abfangen, es sei denn, der Fokus liegt in einem Texteingabefeld.
+> `⌘K` und `⌘T` sind auch Browser-Kürzel (Adressleiste fokussieren / neuer Tab). Der Browser fängt sie möglicherweise ab, sofern der Fokus nicht in einem Textfeld liegt.
 
-### Chat-Eingabe
+### Chat-Eingabefeld
 
 | Kürzel | Kontext | Aktion |
 |----------|---------|--------|
-| `Enter` | Chat-Textarea | Nachricht senden |
+| `Enter` | Chat-Textarea | Nachricht senden (lenkt die aktuelle Antwort, wenn pi noch arbeitet) |
 | `Shift+Enter` | Chat-Textarea | Zeilenumbruch einfügen |
 | `Shift+Tab` | Chat-Textarea | Zur nächsten Denkstufe wechseln (`off` → `minimal` → … → `xhigh` → `off`) |
-| `Ctrl+I` / `Ctrl+L` | Chat-Textarea | Modellauswahl-Popup öffnen (zum Filtern tippen, mit Enter auswählen, Fokus kehrt zur Textarea zurück) |
+| `Ctrl+I` / `Ctrl+L` | Chat-Textarea | Modellauswahl öffnen (tippen zum Filtern, Enter zum Auswählen, Fokus kehrt zur Textarea zurück) |
 
-### Sichtbarkeits-Umschalter für Einträge
-
-| Kürzel | Kontext | Aktion |
-|----------|---------|--------|
-| `t` | Wenn der Fokus **nicht** in einem Eingabefeld/einer Textarea liegt | Sichtbarkeit des Denkens umschalten |
-| `o` | Wenn der Fokus **nicht** in einem Eingabefeld/einer Textarea liegt | Sichtbarkeit der Tools umschalten |
-| `p` | Wenn der Fokus **nicht** in einem Eingabefeld/einer Textarea liegt | Tool-Ausgaben umschalten |
-
-### Paletten, Menüs & Sheets
+### Slash-Befehl- und @-Erwähnungs-Popups
 
 | Kürzel | Kontext | Aktion |
 |----------|---------|--------|
-| `Escape` | Seitenebene | Jede offene Palette, jedes offene Menü oder Sheet schließen |
-| `⌘K` / `Ctrl+K` | Seitenebene | Sitzungslisten-Palette öffnen |
-| `ArrowUp` / `ArrowDown` | Sitzungslisten-Palette | Durch Sitzungsergebnisse navigieren |
-| `Enter` | Sitzungslisten-Palette | Ausgewählte (oder erste) Sitzung öffnen |
-| `ArrowUp` / `ArrowDown` | Modellauswahl-Popup | Durch Modellliste navigieren |
-| `Enter` | Modellauswahl-Popup | Hervorgehobenes Modell auswählen |
+| `/` | Anfang der Nachricht | Prompt-Vorlagen-/Skill-Auswahl öffnen |
+| `@` | Irgendwo in der Nachricht | Datei- und Ordner-Autovervollständigung öffnen |
+| `ArrowUp` / `ArrowDown` | Popup geöffnet | In der Liste navigieren |
+| `Enter` / `Tab` | Popup geöffnet | Hervorgehobenes Element einfügen |
+| `Escape` | Popup geöffnet | Popup schließen |
+
+### Warteschlangen-Nachrichten
+
+Diese Kürzel funktionieren, während das Warteschlangen-Panel angezeigt wird und die Chat-Textarea leer ist (oder der Fokus außerhalb eines Eingabefelds liegt).
+
+| Kürzel | Aktion |
+|----------|--------|
+| `ArrowUp` / `ArrowDown` | Zwischen Nachrichten in der Warteschlange wechseln |
+| `Enter` | Hervorgehobene Nachricht in der Warteschlange sofort senden |
+| `E` | Hervorgehobene Nachricht in der Warteschlange bearbeiten |
+| `Backspace` / `Delete` | Hervorgehobene Nachricht entfernen |
+| `Escape` | Warteschlange verlassen und zur Textarea zurückkehren |
+
+### Sichtbarkeit von Einträgen umschalten
+
+| Kürzel | Kontext | Aktion |
+|----------|---------|--------|
+| `t` | Wenn der Fokus **nicht** in einem Eingabefeld/Textarea liegt | Sichtbarkeit des Denkens umschalten |
+| `o` | Wenn der Fokus **nicht** in einem Eingabefeld/Textarea liegt | Sichtbarkeit der Tools umschalten |
+| `p` | Wenn der Fokus **nicht** in einem Eingabefeld/Textarea liegt | Tool-Ausgaben umschalten |
+
+### Auswahlen, Menüs & Sheets
+
+| Kürzel | Kontext | Aktion |
+|----------|---------|--------|
+| `Escape` | Seitenebene | Jede geöffnete Auswahl, jedes Menü oder Sheet schließen; die Gliederungssuche leeren |
+| `⌘K` / `Ctrl+K` | Seitenebene | Session-Liste öffnen |
+| `ArrowUp` / `ArrowDown` | Session-Liste | Durch Session-Ergebnisse navigieren |
+| `Enter` | Session-Liste | Ausgewählte (oder erste) Session öffnen |
+| `ArrowUp` / `ArrowDown` | Modellauswahl | Durch Modellliste navigieren |
+| `Enter` | Modellauswahl | Hervorgehobenes Modell auswählen |
 | `ArrowUp` / `ArrowDown` | Fork-Modal | Durch Nachrichten navigieren |
-| `Enter` | Fork-Modal | Von hervorgehobener Nachricht abzweigen |
+| `Enter` | Fork-Modal | Von der hervorgehobenen Nachricht forken |
 | `Tab` | Vollbild-Sheet | Fokus innerhalb des Sheets durchlaufen |
 | `Escape` | Vollbild-Sheet | Sheet schließen |

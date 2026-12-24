@@ -5,21 +5,31 @@
 ### Remote control
 
 - Continue any session from the browser with text or image attachments
+- Steer a running response with a follow-up, or queue messages to send when it finishes
+- `/` palette for prompt templates and skills, `@` autocomplete for files and folders in the project
 - Start a brand-new session against any project path, right from the web UI
 - In-browser model switching and thinking-level selector, per session
 - Per-session worker status (idle / running / error) with auto-recovery on crash
 - Multiple sessions run in parallel — kick off work in one, watch another stream
+- Schedules that run a prompt on a timer (`/schedules`), each run in a new session
+- Floating btw side chats for quick questions next to a session
+- Review the uncommitted git diff, comment on lines, and send the review to pi
 - `PI_WEB_TOKEN` for safe LAN exposure — required by default for any explicit non-loopback bind
 
 ### Reading sessions
 
-- Browse sessions across projects with filters, search, and full branch navigation
+- Browse sessions by project, search by name, and navigate the full message tree
+- Rename sessions, and archive or delete sessions or whole projects, from the sidebar
+- Automatic session titles
+- Artifacts tab for files the agent wrote and larger code blocks; notes and annotations in the same sidebar
 - Live incremental updates while pi is still running (via fsnotify; ~ms latency)
 - Follow mode for tailing active sessions
 - Deep links to individual messages
+- Per-session token, cost, and model usage
+- Sound, browser, and (over HTTPS) push notifications when a response is ready
 - Download a session as JSONL
 - Share static snapshots as secret GitHub Gists
-- `/web`, `/remote`, `/refresh`, `/pi-web token` and `/pi-web set-token` pi extensions for opening sessions, remote QR, session sync, and token management
+- `/web`, `/remote`, `/refresh`, and `/pi-web` (`status`, `version`, `path`, `token`, `set-token`, `start`, `stop`, `restart`, `remote`, `update`) pi commands for opening sessions, remote QR, session sync, and managing the server and its token
 - `/skill:pi-web-schedule`, `/skill:pi-web-notes`, `/skill:pi-web-settings` (`pi-web-ctl`) so a session can manage schedules, the project scratchpad, and settings in natural language
 
 ## Requirements
@@ -43,7 +53,7 @@ This single command:
 - Downloads the matching pi-web binary for your package version and platform from GitHub Releases
 - Installs it to `~/.pi/agent/bin/pi-web` (`pi-web.exe` on Windows)
 - Sets up auto-start on login (launchd on macOS, systemd on Linux, a Run-key launcher on Windows)
-- Registers the `/web`, `/remote`, `/refresh`, `/pi-web token`, and `/pi-web set-token` pi commands
+- Registers the `/web`, `/remote`, `/refresh`, and `/pi-web` pi commands (run `/pi-web help` for its subcommands, including `token` and `set-token`)
 
 Session auto-titling is built into pi-web (not the extension) and configured on the `/settings` page. It's on by default: pi-web names sessions automatically using a free built-in word heuristic (no AI), re-titling on every new message. You can switch to titling once per session, and/or pick a model to write smarter titles instead of the heuristic.
 
@@ -232,13 +242,15 @@ PI_WEB_TOKEN=$(openssl rand -hex 16) pi-web
 Open a session page and use the composer at the bottom to continue that exact session.
 
 - `Enter` sends, `Shift+Enter` inserts a newline
-- Drag-and-drop or paste images directly into the composer
-- The model picker and thinking-level selector live in the header — changes apply to the underlying pi worker immediately
+- Paste images directly into the composer, or pick them with the attach button
+- The model picker and thinking-level selector live in the composer toolbar — changes apply to the underlying pi worker immediately
+- While pi is working, `Enter` steers the current response; the Queue button holds a message until the run ends
+- Type `/` at the start of a message for prompt templates and skills, or `@` anywhere for a file or folder path
 - Each active session gets its own dedicated `pi --mode rpc` worker, so different sessions don't block each other
 
 ## Sharing Sessions
 
-Click **Share** on a session page to create a secret GitHub Gist.
+Open the session actions menu on a session page and choose **Share** to create a secret GitHub Gist.
 
 Requirements:
 - `gh` installed

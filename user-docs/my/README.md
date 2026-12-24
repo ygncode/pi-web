@@ -22,10 +22,10 @@ pi-web သည် open-source AI coding agent ဖြစ်သော [pi](https://
 သင်သည် terminal ထဲတွင် pi ဖြင့် အလုပ်ထဲ နက်နက်ရှိုင်းရှိုင်း နစ်မြုပ်နေပြီးသားဖြစ်သည်။ သင်စားပွဲမှ ခွာသွားသည့်အခါ pi-web က ထိုအရှိန်အဟုန်ကို ဆက်ထိန်းပေးသည်:
 
 - **မည်သည့်နေရာမှမဆို ပြန်စလုပ်နိုင်ခြင်း** — သင့်ဖုန်း၊ tablet သို့မဟုတ် အခြား computer တစ်လုံးမှ session တစ်ခုကို ဆက်လုပ်ပါ။ SSH မလို၊ Termius မလို — browser ကို ဖွင့်လိုက်ရုံပါပဲ။
-- **Multi-session dashboard** — session တစ်ခုတွင် အလုပ်စလုပ်နေစဉ် အခြားတစ်ခု stream လာသည်ကို ကြည့်နိုင်သည်။ projects များအနှံ့ ရှာဖွေပါ၊ branch အလိုက် filter လုပ်ပါ၊ လိုအပ်သည်ကို လျင်မြန်စွာ ရှာတွေ့ပါ။
+- **Multi-session အလုပ်နေရာ** — session တစ်ခုတွင် အလုပ်စလုပ်နေစဉ် အခြားတစ်ခု stream လာသည်ကို ကြည့်နိုင်သည်။ project အလိုက် ရှာဖွေပါ၊ အမည်ဖြင့် ရှာပါ၊ လိုအပ်သည်ကို လျင်မြန်စွာ ရှာတွေ့ပါ။
 - **Open-source အခြေခံ** — pi သည် အပြည့်အဝ open source ဖြစ်ပြီး provider-agnostic ဖြစ်သည်။ သင် model တစ်ခုတည်း သို့မဟုတ် vendor တစ်ခုတည်းတွင် ပိတ်လှောင်ခံရခြင်း မရှိပါ။ pi-web သည်လည်း open source ဖြစ်သည်။
 - **လုံခြုံသော remote access** — built-in token auth ပါသောကြောင့် သင်၏ LAN သို့မဟုတ် Tailscale တွင် စိတ်ပူစရာမလိုဘဲ ဖွင့်ထားနိုင်သည်။
-- **သင့်အလုပ်ကို မျှဝေပါ** — sessions များကို static snapshots သို့မဟုတ် secret GitHub Gists အဖြစ် တစ်ချက်နှိပ်ရုံဖြင့် export လုပ်ပါ။
+- **သင့်အလုပ်ကို မျှဝေပါ** — session တစ်ခုကို secret GitHub Gist တွင် static snapshot အဖြစ် မျှဝေပါ၊ သို့မဟုတ် JSONL အဖြစ် download လုပ်ပါ။
 
 > နောက်ခံအကြောင်း သိချင်ပါသလား။ [ဘာကြောင့် တည်ဆောက်ခဲ့လဲ ဖတ်ပါ →](why.md)
 
@@ -52,24 +52,37 @@ coding ထက်ပိုလိုချင်ပါသလား။ သင်မ
 | | |
 |---|---|
 | 📱 **PWA** | pi-web ကို desktop၊ ဖုန်း သို့မဟုတ် tablet တွင် Progressive Web App အဖြစ် install လုပ်ပြီး native ခံစားမှုရယူပါ။ |
-| 🔄 **Sessions များကို ဆက်လုပ်ပါ** | မည်သည့် conversation ကိုမဆို သင်ရပ်ထားခဲ့သည့်နေရာမှ ဆက်လုပ်ပါ — text၊ images၊ model switching၊ အားလုံးကို browser မှ။ |
+| 🔄 **Sessions များကို ဆက်လုပ်ပါ** | မည်သည့် conversation ကိုမဆို သင်ရပ်ထားခဲ့သည့်နေရာမှ ဆက်လုပ်ပါ — text၊ images၊ model နှင့် thinking-level ပြောင်းလဲခြင်း အားလုံးကို browser မှ။ |
 | 🆕 **Session အသစ်များ စတင်ပါ** | မည်သည့် project path ကိုမဆို အခြေခံ၍ session အသစ်များကို web UI မှ တိုက်ရိုက် ဖန်တီးပါ။ |
 | 📡 **Live streaming** | pi ၏ responses များကို ~ms latency ဖြင့် real time တွင် stream လာသည်ကို ကြည့်ပါ။ Follow mode က သင့်ကို နောက်ဆုံးအခြေအနေပေါ်တွင် ဆက်ထိန်းထားပေးသည်။ |
-| 🌲 **Tree view** | pi ၏ native message tree ကို သွားလာပါ — conversation တည်ဆောက်ပုံ အပြည့်အစုံကို မြင်ရပြီး၊ မည်သည့် branch သို့မဆို ခုန်သွားနိုင်ကာ၊ မည်သည့်နေရာမှမဆို fork လုပ်နိုင်သည်။ |
-| 🔀 **Sessions များကို fork လုပ်ပါ** | မည်သည့် message မှမဆို သို့မဟုတ် specific tool call တစ်ခုမှပင် session တစ်ခုကို fork လုပ်ပါ — သင့်နေရာကို မဆုံးရှုံးဘဲ မတူညီသော လမ်းကြောင်းများကို စူးစမ်းပါ။ |
-| 🔍 **ကြည့်ရှု & ရှာဖွေပါ** | projects များအနှံ့ sessions များကို filter လုပ်ပါ၊ အမည်ဖြင့် ရှာဖွေပါ၊ branches များကို သွားလာပါ — သင့် session မှတ်တမ်း အပြည့်အစုံကို တစ်ချက်ကြည့်ရုံဖြင့်။ |
-| 🌿 **Git integration** | လက်ရှိ branch ကို ကြည့်ပြီး session viewer မှပင် GitHub PR တစ်ခုကို ဖွင့်ပါ။ |
+| 🎯 **Steer & queue** | pi အလုပ်လုပ်နေဆဲအချိန်တွင် follow-up ပို့ပြီး လက်ရှိ response ကို လမ်းညွှန်ပါ၊ သို့မဟုတ် ၎င်းပြီးဆုံးသည့်အခါ ပို့ရန် messages (images ပါ) ကို queue လုပ်ပါ။ Queued messages များကို server တွင် သိမ်းထားသောကြောင့် browser ပိတ်လိုက်လည်း ပို့ဆောင်သွားမည်ဖြစ်သည်။ |
+| ⚡ **Slash commands & @mentions** | prompt template သို့မဟုတ် skill ရွေးရန် `/` ကို ရိုက်ပါ၊ သို့မဟုတ် project မှ file သို့မဟုတ် folder ကို autocomplete လုပ်ရန် `@` ကို ရိုက်ပါ။ |
+| ❓ **Question cards** | pi က multiple-choice မေးခွန်း မေးသည့်အခါ ရွေးချယ်စရာတစ်ခုကို နှိပ်ပြီး ဖြေပါ။ |
+| 🌲 **Tree view** | Outline tab ထဲတွင် pi ၏ native message tree ကို သွားလာပါ — conversation တည်ဆောက်ပုံ အပြည့်အစုံကို မြင်ရပြီး၊ မည်သည့် branch သို့မဆို ခုန်သွားနိုင်ကာ၊ filter လုပ်နိုင်ပြီး၊ ပြန်ရှာချင်သည့် entries များကို label လုပ်နိုင်သည်။ |
+| 🔀 **Fork & clone** | သင့်နေရာကို မဆုံးရှုံးဘဲ မတူညီသော လမ်းကြောင်းကို စူးစမ်းရန် မည်သည့် message မှမဆို session တစ်ခုကို fork လုပ်ပါ၊ သို့မဟုတ် session တစ်ခုလုံးကို clone လုပ်ပါ။ |
+| 🔍 **ကြည့်ရှု & ရှာဖွေပါ** | sidebar ထဲတွင် project အလိုက် sessions များကို ကြည့်ရှုပါ၊ အမည်ဖြင့် ရှာဖွေပါ၊ သို့မဟုတ် `⌘K` ဖြင့် ခုန်သွားပါ — သင့် session မှတ်တမ်း အပြည့်အစုံကို တစ်ချက်ကြည့်ရုံဖြင့်။ Manage Projects မှ မည်သည့် projects များ ပြသမည်ကို ရွေးပါ။ |
+| 🗄️ **Rename, archive & delete** | sidebar မှ session တစ်ခုကို rename လုပ်ပါ၊ session တစ်ခု သို့မဟုတ် project တစ်ခုလုံးကို archive လုပ် သို့မဟုတ် delete လုပ်ပါ။ Archived sessions များသည် ပြန်လည်မရယူမချင်း Archive section တွင် ရှိနေမည်ဖြစ်သည်။ |
+| 🏷️ **Auto-titles** | Sessions များက ကိုယ်တိုင် အမည်ပေးကြသည်။ အခမဲ့ built-in heuristic ဖြင့် default အနေဖြင့် ဖွင့်ထားပြီး၊ ပိုကောင်းသော titles အတွက် Settings တွင် model တစ်ခု ရွေးပါ။ |
+| 🌿 **Git integration** | လက်ရှိ branch ကို ကြည့်ပြီး rename လုပ်ပါ၊ ပြီးနောက် pi ကို commit & push လုပ်ရန်၊ draft PR ဖွင့်ရန် သို့မဟုတ် merge လုပ်ရန် session viewer မှပင် ပြောပါ။ |
+| 🧾 **Diff review** | မကော်မစ်ရသေးသော working-tree diff ကို (split သို့မဟုတ် unified) ဖွင့်ပါ၊ လိုင်းများပေါ်တွင် comments ထားပါ၊ review ကို pi ထံ ပို့ပါ။ |
+| 📦 **Artifacts** | pi ရေးထားသော files များနှင့် ပိုကြီးသော code blocks များကို ဖတ်ရှုရန်၊ copy လုပ်ရန် သို့မဟုတ် download လုပ်ရန် sidebar tab တစ်ခုတွင် စုစည်းထားသည်။ HTML၊ SVG နှင့် Markdown တို့တွင် preview ရှိသည်။ |
 | 📝 **Scratchpad** | app များ မပြောင်းဘဲ သင့် sessions များနှင့်အတူ notes၊ todos သို့မဟုတ် လျင်မြန်သော အတွေးများကို မှတ်သားပါ။ |
-| 💬 **Annotations** | session တစ်ခု၏ မည်သည့်အပိုင်းကိုမဆို highlight လုပ်ပြီး comment ပေးပါ — code review၊ feedback သို့မဟုတ် အရေးကြီးသော အခိုက်အတန့်များကို bookmark လုပ်ရန် အကောင်းဆုံးဖြစ်သည်။ |
-| 🎨 **Themes & စိတ်ကြိုက်ပြင်ဆင်ခြင်း** | dark နှင့် light mode ကြား ပြောင်းပါ၊ UI ကို သင့်ကြိုက်သလို ပြင်ဆင်ပါ — pi-web ကို *သင့်ကိုယ်ပိုင်* အဖြစ် ခံစားရအောင် လုပ်ပါ။ |
-| 🌐 **Multi-language** | built-in ဘာသာစကား ၁၄ မျိုး (English, Español, Français, Deutsch, 中文, 日本語, Bahasa Indonesia, Bahasa Melayu, Tiếng Việt, ไทย, Filipino, မြန်မာ, ភាសាខ្មែរ, ລາວ)။ Settings မှ သင့်ကိုယ်ပိုင် ဘာသာစကားကို ထည့်ပါ။ |
+| 💬 **Annotations** | session တစ်ခု သို့မဟုတ် artifact ၏ မည်သည့်အပိုင်းကိုမဆို highlight လုပ်ပြီး comment ပေးပါ၊ ပြီးနောက် သင့် notes များကို pi ထံ ပို့ပါ — code review၊ feedback သို့မဟုတ် အရေးကြီးသော အခိုက်အတန့်များကို bookmark လုပ်ရန် အကောင်းဆုံးဖြစ်သည်။ |
+| 🗨️ **btw chats** | သင်ရှိနေသော session ကို မနှောင့်ယှက်ဘဲ လျင်မြန်သော မေးခွန်းတစ်ခုအတွက် ပေါ်လာသည့် side chat တစ်ခု ဖွင့်ပါ။ |
+| 📊 **Usage & context** | composer မှ context window မည်မျှ ပြည့်နေသည်ကို ကြည့်ပါ၊ session menu မှ session ၏ token၊ cost နှင့် per-model ခွဲခြမ်းစိတ်ဖြာမှုကို ကြည့်ပါ။ |
+| 🗓️ **Schedules** | `/schedules` စာမျက်နှာမှ prompt တစ်ခုကို အချိန်သတ်မှတ်၍ run လုပ်ပါ — နာရီအလိုက်၊ နေ့စဉ်၊ အပတ်စဉ်ရက်များ၊ အပတ်စဉ် သို့မဟုတ် cron expression ဖြင့်။ Run တစ်ခုစီတိုင်းသည် session အသစ်တစ်ခုကို စတင်သည်။ |
+| 🎨 **Themes & စိတ်ကြိုက်ပြင်ဆင်ခြင်း** | Dark၊ Light၊ Nord၊ Dracula သို့မဟုတ် သင့်ကိုယ်ပိုင် custom theme။ interface၊ content နှင့် code fonts များနှင့် ၎င်းတို့၏ အရွယ်အစားများကို ရွေးပါ၊ ပြီးနောက် thinking နှင့် tool calls များကို default အနေဖြင့် ပြမည်မပြမည် သတ်မှတ်ပါ — pi-web ကို *သင့်ကိုယ်ပိုင်* အဖြစ် ခံစားရအောင် လုပ်ပါ။ |
+| 🌐 **Multi-language** | built-in ဘာသာစကား 14 မျိုး (English, Español, Français, Deutsch, 中文, 日本語, Bahasa Indonesia, Bahasa Melayu, Tiếng Việt, ไทย, Filipino, မြန်မာ, ភាសាខ្មែរ, ລາວ)။ Settings မှ သင့်ကိုယ်ပိုင် custom ဘာသာစကားကို ထည့်ပါ။ |
 | 🐱 **Wellness & pomodoro** | vibe coding အလွန်အကျွံလုပ်ခြင်းသည် ကျန်းမာရေးနှင့် မညီပါ။ ကြောင်အဖော်နှင့် sleep reminders ပါသော built-in pomodoro timer ဖြင့် သင့်ကို မျှတနေစေသည်။ |
-| 📤 **Share & export** | JSONL ကို download လုပ်ပါ၊ pi ၏ native `pi.dev` အသွင်ဖြင့် render လုပ်ထားသော static snapshots များကို export လုပ်ပါ၊ သို့မဟုတ် private GitHub Gists အဖြစ် မျှဝေပါ — အားလုံးကို client-side တွင် render လုပ်ထားသည်။ |
-| 🔔 **Notification sounds** | session events များအတွက် စိတ်ကြိုက်ပြင်ဆင်နိုင်သော notification chimes — pi-web က အခြား tab တွင် ရှိနေသည့်တိုင် အသိပေးချက်များကို ဆက်လက်ရရှိနေပါ။ |
+| 📤 **Share & export** | session တစ်ခုကို JSONL အဖြစ် download လုပ်ပါ၊ သို့မဟုတ် `pi.dev` preview link ပါသော secret GitHub Gist အဖြစ် static snapshot မျှဝေပါ။ မည်သည့် message တစ်ခုတည်းအတွက်မဆို link ကို copy လုပ်ပါ။ |
+| 🔔 **Notifications** | response အဆင်သင့်ဖြစ်သည့်အခါ အသံနှင့် notification တစ်ခု၊ chimes များထဲမှ ရွေးချယ်နိုင်သည် — pi-web က အခြား tab တွင် ရှိနေသည့်တိုင် အသိပေးချက်များကို ဆက်လက်ရရှိနေပါ။ HTTPS တွင် push notifications များလည်း ရရှိသည်။ |
+| 🌍 **Remote access** | Tailscale HTTPS ဖြင့် သင့် tailnet ရှိ မည်သည့်စက်ပစ္စည်းမှမဆို pi-web ကို ရောက်ရှိနိုင်ပြီး token ဖြင့် ကာကွယ်ထားသည်။ pi ထဲရှိ `/remote` က စကင်န်ဖတ်ရန် QR code ကို ပြသသည်။ |
+| 🖥️ **Terminal handoff** | session တစ်ခုကို terminal တွင် ဆက်လုပ်ရန် `pi --session` command ကို copy လုပ်ပါ။ တူညီသော session ပေါ်ရှိ terminal pi သည် pi-web ၏ အဖြေကို live stream လာသည်ကို ပြသပြီး၊ `/refresh` က browser မှ ရေးထားသော messages များကို ဆွဲယူပေးသည်။ |
+| ⬆️ **In-app updates** | session menu မှ ဗားရှင်းအသစ်ကို စစ်ဆေးပြီး update လုပ်ကာ restart လုပ်ပါ (desktop)။ |
 | ⌨️ **Keyboard shortcuts** | Vim-style navigation၊ လျင်မြန်သော လုပ်ဆောင်ချက်များ — [အပြည့်အစုံ ကိုးကား →](keyboard-shortcuts.md) |
 | 🤖 **Personal assistant** | pi-web ကို သင့် computer ပေါ်တွင် နေထိုင်သော သင့်ကိုယ်ပိုင် AI assistant အဖြစ် ပြောင်းလဲပါ — OpenClaw သို့မဟုတ် Hermes ကဲ့သို့။ [Set up လုပ်ပါ →](personal-assistant.md) |
-| 🗓️ **Talk to schedules** | pi session တစ်ခုမှ “… သို့ Singapore စံတော်ချိန် မနက် ၂ နာရီတွင် schedule တစ်ခု ထည့်ပါ” ဟု ပြောပါ — `/skill:pi-web-schedule`။ |
-| 📝 **Talk to notes & settings** | “ဒါကို notes ထဲမှာ ရေးပါ” (`/skill:pi-web-notes`) သို့မဟုတ် “dark mode သို့ ပြောင်းပါ” (`/skill:pi-web-settings`). |
+| 🗓️ **Talk to schedules** | pi session တစ်ခုမှ “Singapore စံတော်ချိန် မနက် ၂ နာရီတွင် schedule တစ်ခု ထည့်ပါ …” ဟု ပြောပါ — `/skill:pi-web-schedule`။ |
+| 📝 **Talk to notes & settings** | “ဒါကို notes ထဲမှာ ရေးပါ” (`/skill:pi-web-notes`) သို့မဟုတ် “dark mode သို့ ပြောင်းပါ” (`/skill:pi-web-settings`)။ |
 
 ---
 
@@ -86,11 +99,11 @@ coding ထက်ပိုလိုချင်ပါသလား။ သင်မ
 
 ---
 
-## Screenshots
+## စခရင်ရှော့များ
 
-| Desktop | Mobile |
+| ဒက်စ်တော့ပ် | မိုဘိုင်း |
 |---|---|
-| ![Desktop](../assets/pi-web-desktop-screenshot.png) | ![Mobile](../assets/pi-web-mobile-screenshot.png) |
+| ![ဒက်စ်တော့ပ်](../assets/pi-web-desktop-screenshot.png) | ![မိုဘိုင်း](../assets/pi-web-mobile-screenshot.png) |
 
 ---
 
