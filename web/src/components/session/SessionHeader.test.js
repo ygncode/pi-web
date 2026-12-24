@@ -37,7 +37,7 @@ describe('SessionHeader', () => {
     expect(document.querySelector('.session-header-back')).toBeNull();
   });
 
-  it('opens the manage-projects sheet from the header control', async () => {
+  it('opens and closes the manage-projects sheet from the header control', async () => {
     const user = userEvent.setup();
     render(SessionHeader, {
       props: { title: 'How', cwd: '/tmp', sessionId: 's.jsonl', sessionUUID: 'uuid' },
@@ -51,5 +51,7 @@ describe('SessionHeader', () => {
     expect(sessionModals.projects).toBe(false);
     await user.click(button);
     expect(sessionModals.projects).toBe(true);
+    await user.click(button);
+    expect(sessionModals.projects).toBe(false);
   });
 });
