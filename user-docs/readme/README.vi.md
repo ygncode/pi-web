@@ -12,22 +12,21 @@
 
 </div>
 
----
 <div align="center">
 
-Điều khiển [pi](https://pi.dev) coding agent của bạn từ điện thoại, máy tính bảng hoặc laptop — ở bất kỳ đâu trên mạng của bạn, hoặc từ xa qua Tailscale.
+Điều khiển trợ lý lập trình [pi](https://pi.dev) của bạn từ điện thoại, máy tính bảng hoặc laptop — ở bất kỳ đâu trong mạng của bạn, hoặc từ xa qua Tailscale.
 
-Đây là một PWA đầy đủ, nên bạn có thể cài đặt và sử dụng nó như một ứng dụng gốc trên mọi thiết bị. Hãy xem nó như không gian làm việc AI cá nhân của riêng bạn — giống như Cowork của Claude, nhưng với nhiều model khác nhau — trò chuyện trên nhiều model, viết code từ điện thoại, hoặc biến nó thành [trợ lý cá nhân](user-docs/en/personal-assistant.md) sống ngay trên máy của bạn.
+Đây là một PWA đầy đủ, nên bạn có thể cài đặt và sử dụng nó như một ứng dụng native trên bất kỳ thiết bị nào. Hãy nghĩ về nó như không gian làm việc AI cá nhân của riêng bạn — giống Cowork của Claude, nhưng với các mô hình khác nhau — trò chuyện qua nhiều mô hình, viết code từ điện thoại của bạn, hoặc biến nó thành một [trợ lý cá nhân](user-docs/en/personal-assistant.md) sống trên máy của bạn.
 
-Hãy biến nó thành của riêng bạn: đổi theme và font chữ, và sử dụng bằng ngôn ngữ của bạn — pi-web đi kèm nhiều ngôn ngữ và bạn có thể thêm ngôn ngữ của riêng mình. Nhiều tính năng hơn đang được phát triển, nhưng nó sẽ không bị phình to: bất cứ thứ gì bạn không cần đều có thể tắt trong cài đặt.
+Biến nó thành của riêng bạn: chuyển đổi giao diện và phông chữ, và sử dụng nó bằng ngôn ngữ của riêng bạn — pi-web đi kèm nhiều ngôn ngữ và bạn có thể thêm ngôn ngữ của riêng mình. Sắp có thêm nhiều tính năng, nhưng nó sẽ không trở nên cồng kềnh: bất cứ thứ gì bạn không cần đều có thể được tắt trong phần cài đặt.
 
 </div>
 
 > [!WARNING]
-> pi-web hiện đang ở giai đoạn **beta**. Mọi thứ sẽ thay đổi và có thể bị hỏng!
+> pi-web hiện đang ở giai đoạn **beta**. Mọi thứ sẽ thay đổi và có thể hỏng!
 
 > [!TIP]
-> Mới sử dụng? **[Đọc hướng dẫn người dùng →](user-docs/en/README.md)** để xem toàn bộ tính năng, các bước cài đặt và mẹo. ([Ngôn ngữ khác →](../README.md))
+> Mới đến đây? **[Đọc hướng dẫn người dùng →](user-docs/en/README.md)** để xem tổng quan đầy đủ về các tính năng, các bước cài đặt và mẹo. ([Các ngôn ngữ khác →](../README.md))
 
 ## Ảnh chụp màn hình
 
@@ -55,11 +54,11 @@ Hãy biến nó thành của riêng bạn: đổi theme và font chữ, và sử
              chat worker)                           via MagicDNS)
 ```
 
-- **pi** ghi JSONL cuộc trò chuyện vào `~/.pi/agent/sessions/` khi nó hoạt động.
-- **pi-web** là một máy chủ Go đọc các tệp đó, hiển thị chúng trong trình duyệt và truyền trực tiếp các bản cập nhật qua SSE.
-- Các worker **pi --mode rpc** xử lý các cuộc trò chuyện khởi tạo từ trình duyệt — một worker cho mỗi phiên, bị dọn dẹp sau 10 phút không hoạt động.
-- **fsnotify** theo dõi thư mục sessions để trình duyệt tải lại chỉ trong vài mili giây sau khi có đầu ra mới.
-- **Tailscale Serve** công bố máy chủ localhost dưới dạng một endpoint HTTPS trên tailnet của bạn.
+- **pi** ghi JSONL hội thoại vào `~/.pi/agent/sessions/` trong khi làm việc.
+- **pi-web** là một máy chủ Go đọc các tệp đó, hiển thị chúng trong trình duyệt và truyền các cập nhật trực tiếp qua SSE.
+- Các worker **pi --mode rpc** xử lý trò chuyện do trình duyệt khởi tạo — mỗi phiên một worker, bị thu hồi sau 10 phút không hoạt động.
+- **fsnotify** theo dõi thư mục phiên để trình duyệt tải lại trong vòng vài mili giây sau khi có đầu ra mới.
+- **Tailscale Serve** đưa máy chủ localhost lên thành một endpoint HTTPS trên tailnet của bạn.
 
 ## Cài đặt
 
@@ -67,41 +66,41 @@ Hãy biến nó thành của riêng bạn: đổi theme và font chữ, và sử
 pi install npm:@ygncode/pi-web@beta
 ```
 
-Chỉ vậy thôi — nó tải xuống binary phù hợp, thiết lập tự động khởi động và đăng ký các lệnh `/web`, `/pi-web`, `/remote` và `/refresh`.
+Chỉ vậy thôi — nó tải xuống binary tương ứng, thiết lập tự khởi động và đăng ký các lệnh `/web`, `/pi-web`, `/remote` và `/refresh`.
 
-Sau khi cài đặt, mở `http://127.0.0.1:31415` trong trình duyệt của bạn. Từ pi, dùng `/web` để mở phiên hiện tại trong trình duyệt ngay lập tức. Nếu Tailscale đang chạy trên máy của bạn, pi-web tự động công bố một endpoint HTTPS trên tailnet của bạn — dùng `/remote` từ pi để lấy mã QR và URL cho bất kỳ thiết bị nào trên tailnet của bạn.
+Sau khi cài đặt, hãy mở `http://127.0.0.1:31415` trong trình duyệt của bạn. Từ pi, dùng `/web` để mở phiên hiện tại trong trình duyệt ngay lập tức. Nếu Tailscale đang chạy trên máy của bạn, pi-web sẽ tự động đưa lên một endpoint HTTPS trên tailnet của bạn — hãy dùng `/remote` từ pi để nhận mã QR và URL cho bất kỳ thiết bị nào trên tailnet của bạn.
 
-> **Truy cập từ xa trên macOS:** Cài đặt và mở Tailscale theo cách tương tác, phê duyệt lời nhắc quản trị viên và đăng nhập. Sau đó chạy `/pi-web restart`, rồi đến `/remote`.
+> **Truy cập từ xa trên macOS:** Cài đặt và mở Tailscale ở chế độ tương tác, chấp thuận lời nhắc quản trị viên và đăng nhập. Sau đó chạy `/pi-web restart`, tiếp theo là `/remote`.
 
-Đối với cài đặt thủ công, tải binary hoặc build từ mã nguồn, xem [user-docs/install.md](user-docs/en/install.md).
+Để cài đặt thủ công, tải binary hoặc build từ mã nguồn, hãy xem [user-docs/install.md](user-docs/en/install.md).
 
 ## Tích hợp Pi
 
-Sau `pi install npm:@ygncode/pi-web@beta`, bạn có:
+Sau khi chạy `pi install npm:@ygncode/pi-web@beta`, bạn sẽ có:
 
 | Lệnh | Chức năng |
 |---------|--------------|
-| `/web` | Mở phiên hiện tại trong trình duyệt của bạn (nhận biết SSH: bỏ qua trình duyệt và chỉ hiển thị URL) |
-| `/pi-web` | Hiển thị trạng thái, phiên bản, khởi động/dừng/khởi động lại máy chủ, hoặc cập nhật |
+| `/web` | Mở phiên hiện tại trong trình duyệt (nhận biết SSH: bỏ qua trình duyệt và chỉ hiển thị URL) |
+| `/pi-web` | Hiển thị trạng thái, phiên bản hoặc đường dẫn binary; khởi động/dừng/khởi động lại máy chủ; hiển thị hoặc đặt access token; cập nhật (`/pi-web help` liệt kê các lệnh con) |
 | `/remote` | Hiển thị mã QR và URL để truy cập từ xa qua Tailscale |
-| `/refresh` | Kéo các tin nhắn mới được ghi từ trình duyệt từ xa về lại phiên terminal |
+| `/refresh` | Kéo các tin nhắn mới được ghi từ các trình duyệt từ xa trở lại phiên terminal |
 
-Tính năng **tự đặt tiêu đề** phiên được tích hợp ngay trong pi-web và được cấu hình trên trang `/settings`. Nó **bật theo mặc định** và tự động đặt tên cho các phiên. Bạn có thể chọn:
+Tính năng **tự động đặt tiêu đề** cho phiên được tích hợp sẵn trong pi-web và được cấu hình trên trang `/settings`. Tính năng này **được bật theo mặc định** và tự động đặt tên cho các phiên. Bạn có thể chọn:
 
 - **Khi nào đặt tiêu đề** — một lần cho mỗi phiên, hoặc mỗi khi có tin nhắn mới (mặc định).
-- **Model đặt tiêu đề** — mặc định là **heuristic từ ngữ tích hợp (không dùng AI)** miễn phí và tức thì, hoặc chọn một model (ví dụ: model nhỏ/nhanh) để có tiêu đề thông minh hơn do model viết.
+- **Mô hình đặt tiêu đề** — mặc định là **heuristic từ ngữ tích hợp sẵn (không dùng AI)** miễn phí và tức thì, hoặc chọn một mô hình (ví dụ: một mô hình nhỏ/nhanh) để có tiêu đề thông minh hơn do mô hình viết.
 
-Gói này cũng cài đặt binary pi-web vào `~/.pi/agent/bin/pi-web` và thiết lập tự động khởi động khi đăng nhập.
+Gói này cũng cài đặt binary pi-web vào `~/.pi/agent/bin/pi-web` và thiết lập tự khởi động khi đăng nhập.
 
-## Tự động khởi động khi đăng nhập
+## Tự khởi động khi đăng nhập
 
 Lệnh `pi install npm:@ygncode/pi-web@beta` tự động thiết lập điều này:
 
-| OS | Cơ chế |
+| Hệ điều hành | Cơ chế |
 |----|-----------|
 | macOS | plist launchd tại `~/Library/LaunchAgents/com.pi-web.plist` |
-| Linux | systemd user service tại `~/.config/systemd/user/pi-web.service` |
-| Windows | Mục Run-key `HKCU` khởi chạy một bộ khởi động ẩn trong `~/.config/pi-web/` |
+| Linux | dịch vụ người dùng systemd tại `~/.config/systemd/user/pi-web.service` |
+| Windows | mục Run-key trong `HKCU` khởi chạy một trình khởi động ẩn trong `~/.config/pi-web/` |
 
 Để đặt token cho truy cập từ xa, hãy tạo `~/.config/pi-web/env`:
 
@@ -109,7 +108,7 @@ Lệnh `pi install npm:@ygncode/pi-web@beta` tự động thiết lập điều 
 PI_WEB_TOKEN=your-token-here
 ```
 
-Để biết thêm chi tiết (thiết lập thủ công, cổng tùy chỉnh, liên kết không phải loopback), xem [user-docs/install.md](user-docs/en/install.md).
+Để biết thêm chi tiết (thiết lập thủ công, cổng tùy chỉnh, bind không phải loopback), hãy xem [user-docs/install.md](user-docs/en/install.md).
 
 ## Phát triển
 
@@ -119,9 +118,9 @@ make check   # frontend test/build + Go test/vet
 make build   # setup if needed, build frontend, then build ./pi-web
 ```
 
-### Chạy build của riêng bạn
+### Chạy bản build của riêng bạn
 
-Để dùng mã nguồn mới nhất trước khi nó được phát hành, hãy chạy build của bản checkout này làm pi-web chính của bạn:
+Để sử dụng mã mới nhất trước khi được phát hành, hãy chạy bản build của bản checkout này làm pi-web chính của bạn:
 
 ```bash
 make dev-install     # build, swap it in for the installed binary, restart the pi-web service
@@ -129,4 +128,4 @@ make dev-status      # which binary is installed
 make dev-uninstall   # put the release binary back and restart
 ```
 
-Nó sử dụng cùng service, cổng, token và dữ liệu như bản cài đặt thông thường, nên URL Tailscale của bạn vẫn hoạt động. Phiên bản hiển thị dưới dạng build phát triển (ví dụ `v0.0.1-beta.40-3-gabc1234`), và bộ cập nhật trong ứng dụng sẽ không đụng đến các build phát triển. Lần `make dev-install` đầu tiên giữ lại binary bản phát hành dưới dạng `~/.pi/agent/bin/pi-web.release`. Sau này `pi install npm:@ygncode/pi-web@beta` (hoặc `/pi-web update`) sẽ đưa binary bản phát hành trở lại; chạy `make dev-install` lần nữa để chuyển về build của bạn.
+Nó sử dụng cùng dịch vụ, cổng, token và dữ liệu như bản cài đặt thông thường, nên URL Tailscale của bạn vẫn tiếp tục hoạt động. Phiên bản sẽ hiển thị dưới dạng bản build dev (ví dụ: `v0.0.1-beta.40-3-gabc1234`), và trình cập nhật trong ứng dụng sẽ không đụng đến các bản build dev. Lần chạy `make dev-install` đầu tiên sẽ giữ lại binary phát hành tại `~/.pi/agent/bin/pi-web.release`. Một lần chạy `pi install npm:@ygncode/pi-web@beta` sau đó (hoặc `/pi-web update`) sẽ đưa binary phát hành trở lại; hãy chạy lại `make dev-install` để chuyển về bản build của bạn.
