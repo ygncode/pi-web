@@ -127,6 +127,11 @@ describe('session search/filter UI', () => {
 
     expect(clearSearch).toHaveBeenCalled();
     expect(toggleThinking).toHaveBeenCalled();
+    expect(toggleToolOutputs).toHaveBeenCalledTimes(1);
+    jsdom.window.document.dispatchEvent(
+      new jsdom.window.KeyboardEvent('keydown', { key: 'p', metaKey: true }),
+    );
+    expect(toggleToolOutputs).toHaveBeenCalledTimes(1);
     expect(toggleToolsVisibility).toHaveBeenCalled();
     expect(toggleToolOutputs).toHaveBeenCalled();
   });

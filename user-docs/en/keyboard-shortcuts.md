@@ -24,6 +24,7 @@ These work when focus is **not** in an input, textarea, or contenteditable eleme
 | `⌘B` / `Ctrl+B` | Page-level | Toggle sidebar visibility |
 | `⌘K` / `Ctrl+K` | Page-level | Open session list palette |
 | `⌘T` / `Ctrl+T` | Page-level | New session |
+| `⌘P` / `Ctrl+P` | Page-level | Open the manage projects dialog |
 | `⌘/` / `Ctrl+/` | Page-level | Show the keyboard shortcuts modal |
 | `⌘,` / `Ctrl+,` | Page-level | Open settings |
 | `⌘⇧L` / `Ctrl+Shift+L` | Page-level | Cycle to the next theme (Dark → Light → Nord → Dracula → Custom → your own themes) |

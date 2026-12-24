@@ -79,6 +79,8 @@ export function setupSessionKeyboardShortcuts({
     if (isEditableTargetImpl(documentImpl.activeElement)) {
       return;
     }
+    // Leave Cmd/Ctrl chords such as Cmd+P (manage projects) to their own handlers.
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
 
     if (matchesAction('toggle-thinking', e)) {
       e.preventDefault();

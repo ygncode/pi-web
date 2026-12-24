@@ -31,6 +31,7 @@ export const KEY_ACTIONS = [
   { id: 'new-session', category: 'general', combo: 'mod+t' },
   { id: 'toggle-theme', category: 'general', combo: 'mod+shift+l' },
   { id: 'toggle-scratchpad', category: 'general', combo: 'mod+shift+n' },
+  { id: 'open-projects', category: 'general', combo: 'mod+p' },
   { id: 'open-shortcuts-help', category: 'general', combo: 'mod+/' },
   { id: 'open-settings', category: 'general', combo: 'mod+,' },
 
