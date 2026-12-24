@@ -106,13 +106,19 @@ test.describe("schedules (stubbed pi)", () => {
     await card2.locator('[data-testid="run-open"]').click();
     await expect(page).toHaveURL(/\/session\?id=/, { timeout: 15000 });
 
-    // Delete it (confirm() is auto-accepted).
+    // Delete it: Cancel in the confirm dialog keeps it, Delete removes it.
     await page.goto("/schedules");
-    page.on("dialog", (dialog) => dialog.accept());
     const card3 = page
       .locator('[data-testid="schedule-card"]')
       .filter({ hasText: name });
+    const confirm = page.getByRole("alertdialog");
     await card3.locator('[data-testid="schedule-delete"]').click();
+    await expect(confirm).toContainText(`Delete schedule “${name}”?`);
+    await confirm.getByRole("button", { name: "Cancel" }).click();
+    await expect(confirm).toBeHidden();
+    await expect(card3).toBeVisible();
+    await card3.locator('[data-testid="schedule-delete"]').click();
+    await confirm.getByRole("button", { name: "Delete" }).click();
     await expect(
       page.locator('[data-testid="schedule-card"]').filter({ hasText: name }),
     ).toHaveCount(0);
@@ -140,11 +146,14 @@ test.describe("schedules (stubbed pi)", () => {
 
     // Cleanup so the shared list doesn't accumulate across runs.
     await page.goto("/schedules");
-    page.on("dialog", (dialog) => dialog.accept());
     await page
       .locator('[data-testid="schedule-card"]')
       .filter({ hasText: name })
       .locator('[data-testid="schedule-delete"]')
       .click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click();
+    await expect(
+      page.locator('[data-testid="schedule-card"]').filter({ hasText: name }),
+    ).toHaveCount(0);
   });
 });

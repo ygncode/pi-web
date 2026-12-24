@@ -2,6 +2,7 @@
 export default {
   // ── Common ──
   'common.cancel': '取消',
+  'common.delete': '删除',
   'common.close': '关闭',
   'common.closeNamed': '关闭 {name}',
   'common.add': '添加',
@@ -78,6 +79,8 @@ export default {
   'schedules.openSession': '打开会话',
   'schedules.runStarted': '已开始…',
   'schedules.confirmDelete': '删除计划任务“{name}”吗？',
+  'schedules.confirmDeleteMessage':
+    '该计划任务及其运行历史将被删除。它已创建的会话会保留。此操作无法撤销。',
   'schedules.editorTitle': '计划任务编辑器',
   'schedules.editTitle': '编辑计划任务',
   'schedules.saving': '保存中…',
@@ -184,6 +187,9 @@ export default {
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
+  'session.confirmForkTitle': '从此消息派生分支？',
+  'session.confirmForkMessage':
+    '将打开一个新会话，包含截至并包括此消息的对话内容。当前会话保持不变。',
   'session.earlierMessages': '较早消息',
   'session.showingLatestMessages': '正在显示最新 {shown} / {total} 条消息。',
   'session.loadEarlierCount': '加载较早 {count} 条',
@@ -221,8 +227,9 @@ export default {
   'sidebar.unarchived': '已从归档恢复',
   'sidebar.deleted': '已删除',
   'sidebar.actionFailed': '操作失败',
-  'sidebar.confirmDeleteSession': '永久删除“{name}”？此操作无法撤销。',
-  'sidebar.confirmDeleteProject': '永久删除“{name}”中的所有会话？此操作无法撤销。',
+  'sidebar.confirmDeleteTitle': '删除“{name}”？',
+  'sidebar.confirmDeleteSession': '该会话及其整个对话将被永久删除，且无法撤销。',
+  'sidebar.confirmDeleteProject': '该项目中的所有会话都将被永久删除，且无法撤销。',
   'sidebar.archiveLoading': '正在加载归档…',
   'sidebar.archiveLoadFailed': '加载归档失败',
   'sidebar.archiveEmpty': '尚无归档内容。',

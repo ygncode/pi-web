@@ -2,6 +2,7 @@
 export default {
   // ── Common ──
   'common.cancel': 'Batal',
+  'common.delete': 'Padam',
   'common.close': 'Tutup',
   'common.closeNamed': 'Tutup {name}',
   'common.add': 'Tambah',
@@ -78,6 +79,8 @@ export default {
   'schedules.openSession': 'Buka sesi',
   'schedules.runStarted': 'Dimulakan…',
   'schedules.confirmDelete': 'Padam jadual “{name}”?',
+  'schedules.confirmDeleteMessage':
+    'Jadual dan sejarah jalanannya akan dipadam. Sesi yang telah dicipta akan dikekalkan. Tindakan ini tidak boleh dibatalkan.',
   'schedules.editorTitle': 'Editor jadual',
   'schedules.editTitle': 'Edit jadual',
   'schedules.saving': 'Menyimpan…',
@@ -184,6 +187,9 @@ export default {
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
+  'session.confirmForkTitle': 'Fork daripada mesej ini?',
+  'session.confirmForkMessage':
+    'Sesi baharu dibuka dengan perbualan sehingga dan termasuk mesej ini. Sesi ini kekal seperti sedia ada.',
   'session.earlierMessages': 'Mesej terdahulu',
   'session.showingLatestMessages': 'Memaparkan {shown} terkini daripada {total} mesej.',
   'session.loadEarlierCount': 'Muat {count} terdahulu',
@@ -221,10 +227,11 @@ export default {
   'sidebar.unarchived': 'Dipulihkan daripada arkib',
   'sidebar.deleted': 'Dipadamkan',
   'sidebar.actionFailed': 'Tindakan gagal',
+  'sidebar.confirmDeleteTitle': 'Padam “{name}”?',
   'sidebar.confirmDeleteSession':
-    'Padam "{name}" secara kekal? Tindakan ini tidak boleh dibuat asal.',
+    'Sesi dan keseluruhan perbualannya akan dipadamkan secara kekal. Ini tidak boleh dibuat asal.',
   'sidebar.confirmDeleteProject':
-    'Padam semua sesi dalam "{name}" secara kekal? Tindakan ini tidak boleh dibuat asal.',
+    'Setiap sesi dalam projek ini akan dipadamkan secara kekal. Ini tidak boleh dibuat asal.',
   'sidebar.archiveLoading': 'Memuatkan arkib…',
   'sidebar.archiveLoadFailed': 'Gagal memuatkan arkib',
   'sidebar.archiveEmpty': 'Belum ada yang diarkibkan.',

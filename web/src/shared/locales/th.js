@@ -2,6 +2,7 @@
 export default {
   // ── Common ──
   'common.cancel': 'ยกเลิก',
+  'common.delete': 'ลบ',
   'common.close': 'ปิด',
   'common.closeNamed': 'ปิด {name}',
   'common.add': 'เพิ่ม',
@@ -78,6 +79,8 @@ export default {
   'schedules.openSession': 'เปิดเซสชัน',
   'schedules.runStarted': 'เริ่มแล้ว…',
   'schedules.confirmDelete': 'ลบกำหนดการ “{name}” หรือไม่?',
+  'schedules.confirmDeleteMessage':
+    'กำหนดการและประวัติการเรียกใช้จะถูกลบ เซสชันที่สร้างไว้แล้วจะถูกเก็บไว้ การดำเนินการนี้ไม่สามารถย้อนกลับได้',
   'schedules.editorTitle': 'ตัวแก้ไขกำหนดการ',
   'schedules.editTitle': 'แก้ไขกำหนดการ',
   'schedules.saving': 'กำลังบันทึก…',
@@ -184,6 +187,9 @@ export default {
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
+  'session.confirmForkTitle': 'แยกเซสชันจากข้อความนี้หรือไม่?',
+  'session.confirmForkMessage':
+    'เซสชันใหม่จะเปิดขึ้นพร้อมบทสนทนาจนถึงและรวมข้อความนี้ เซสชันนี้ยังคงอยู่เหมือนเดิม',
   'session.earlierMessages': 'ข้อความก่อนหน้า',
   'session.showingLatestMessages': 'กำลังแสดง {shown} ล่าสุดจาก {total} ข้อความ',
   'session.loadEarlierCount': 'โหลดก่อนหน้า {count} รายการ',
@@ -221,10 +227,11 @@ export default {
   'sidebar.unarchived': 'กู้คืนจากคลังเก็บแล้ว',
   'sidebar.deleted': 'ลบแล้ว',
   'sidebar.actionFailed': 'การดำเนินการล้มเหลว',
+  'sidebar.confirmDeleteTitle': 'ลบ “{name}”?',
   'sidebar.confirmDeleteSession':
-    'ลบ "{name}" อย่างถาวรหรือไม่ การดำเนินการนี้ไม่สามารถย้อนกลับได้',
+    'เซสชันและบทสนทนาทั้งหมดจะถูกลบถาวร การกระทำนี้ไม่สามารถย้อนกลับได้',
   'sidebar.confirmDeleteProject':
-    'ลบทุกเซสชันใน "{name}" อย่างถาวรหรือไม่ การดำเนินการนี้ไม่สามารถย้อนกลับได้',
+    'ทุกเซสชันในโปรเจกต์นี้จะถูกลบถาวร การกระทำนี้ไม่สามารถย้อนกลับได้',
   'sidebar.archiveLoading': 'กำลังโหลดคลังเก็บ…',
   'sidebar.archiveLoadFailed': 'โหลดคลังเก็บไม่สำเร็จ',
   'sidebar.archiveEmpty': 'ยังไม่มีรายการที่เก็บถาวร',

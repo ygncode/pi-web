@@ -115,4 +115,50 @@ describe('wireSessionContentRuntime', () => {
     await vi.waitFor(() => expect(writeText).toHaveBeenCalledWith('Copy me'));
     dispose();
   });
+
+  function wireForkButton(confirmImpl, fetchImpl) {
+    document.body.innerHTML =
+      '<div id="messages"><button class="fork-btn" data-entry-id="e1">Fork</button></div><div id="command-menu-toast"></div>';
+    const windowImpl = Object.create(window, { fetch: { value: fetchImpl } });
+    return wireSessionContentRuntime({
+      windowImpl,
+      documentImpl: document,
+      model: { entries: [], header: {}, toolCallMap: new Map(), labelMap: new Map() },
+      sessionId: 's.jsonl',
+      contentRuntime: { afterRender: null },
+      applyLazyHighlighting: vi.fn(),
+      confirmImpl,
+    });
+  }
+
+  it('asks before forking and does nothing when cancelled', async () => {
+    const confirmImpl = vi.fn().mockResolvedValue(false);
+    const fetchImpl = vi.fn();
+    const { dispose } = wireForkButton(confirmImpl, fetchImpl);
+
+    document.querySelector('.fork-btn').click();
+    await vi.waitFor(() =>
+      expect(confirmImpl).toHaveBeenCalledWith({
+        title: 'Fork from this message?',
+        message:
+          'A new session opens with the conversation up to and including this message. This session stays as it is.',
+        confirmLabel: 'Fork',
+      }),
+    );
+    await Promise.resolve();
+    expect(fetchImpl).not.toHaveBeenCalled();
+    expect(document.querySelector('.fork-btn').disabled).toBe(false);
+    dispose();
+  });
+
+  it('forks from the entry once confirmed', async () => {
+    const fetchImpl = vi.fn().mockResolvedValue({ json: async () => ({ error: 'nope' }) });
+    const { dispose } = wireForkButton(vi.fn().mockResolvedValue(true), fetchImpl);
+
+    document.querySelector('.fork-btn').click();
+    await vi.waitFor(() => expect(fetchImpl).toHaveBeenCalledOnce());
+    expect(fetchImpl.mock.calls[0][0]).toBe('/api/fork-session?id=s.jsonl');
+    expect(JSON.parse(fetchImpl.mock.calls[0][1].body)).toEqual({ entryId: 'e1' });
+    dispose();
+  });
 });

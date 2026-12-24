@@ -36,6 +36,7 @@
     defaultFetchRecent,
   } from '../index/schedules.js';
   import { createAppEvents } from '../shared/app-events.js';
+  import { confirmDialog } from '../shared/confirm-dialog.svelte.js';
   import { readRouteCache, writeRouteCache } from '../shared/route-cache.js';
 
   // A revisit renders the previous visit's lists at once, then refreshes them.
@@ -290,12 +291,13 @@
   }
 
   async function remove(schedule) {
-    if (
-      typeof window !== 'undefined' &&
-      !window.confirm(t('schedules.confirmDelete', { name: schedule.name }))
-    ) {
-      return;
-    }
+    const confirmed = await confirmDialog({
+      title: t('schedules.confirmDelete', { name: schedule.name }),
+      message: t('schedules.confirmDeleteMessage'),
+      confirmLabel: t('common.delete'),
+      danger: true,
+    });
+    if (!confirmed) return;
     try {
       await defaultDeleteSchedule(schedule.id);
       if (expandedId === schedule.id) expandedId = '';

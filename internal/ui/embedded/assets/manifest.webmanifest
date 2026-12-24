@@ -1,6 +1,6 @@
 {
-  "name": "Pi Sessions",
-  "short_name": "Pi",
+  "name": "Pi Web",
+  "short_name": "Pi Web",
   "description": "Browse and chat with Pi/Claude Code sessions on your machine.",
   "start_url": "/",
   "scope": "/",

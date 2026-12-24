@@ -5,6 +5,7 @@
 // covers this tab when its stream is down.
 import { sessionIndex } from '../index/session-index.svelte.js';
 import { getJSON, postJSON } from '../shared/api.js';
+import { confirmDialog } from '../shared/confirm-dialog.svelte.js';
 import { t } from '../shared/i18n.js';
 import { navigate } from '../shared/navigation.js';
 import { showToast } from '../shared/toast.js';
@@ -52,13 +53,16 @@ export async function renameSessionRow(session, { windowImpl = window } = {}) {
 export async function runArchiveAction(
   action,
   { id = '', project = '', archived = false, name = '', leavesCurrent = false },
-  { windowImpl = window } = {},
+  { confirmImpl = confirmDialog } = {},
 ) {
   if (action === 'delete') {
-    const message = project
-      ? t('sidebar.confirmDeleteProject', { name })
-      : t('sidebar.confirmDeleteSession', { name });
-    if (!windowImpl.confirm(message)) return false;
+    const confirmed = await confirmImpl({
+      title: t('sidebar.confirmDeleteTitle', { name }),
+      message: project ? t('sidebar.confirmDeleteProject') : t('sidebar.confirmDeleteSession'),
+      confirmLabel: t('common.delete'),
+      danger: true,
+    });
+    if (!confirmed) return false;
   }
   try {
     await updateArchive(project ? { action, project, archived } : { action, id, archived });

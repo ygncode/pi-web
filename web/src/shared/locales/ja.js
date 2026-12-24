@@ -2,6 +2,7 @@
 export default {
   // ── Common ──
   'common.cancel': 'キャンセル',
+  'common.delete': '削除',
   'common.close': '閉じる',
   'common.closeNamed': '{name}を閉じる',
   'common.add': '追加',
@@ -80,6 +81,8 @@ export default {
   'schedules.openSession': 'セッションを開く',
   'schedules.runStarted': '開始しました…',
   'schedules.confirmDelete': 'スケジュール「{name}」を削除しますか？',
+  'schedules.confirmDeleteMessage':
+    'スケジュールとその実行履歴は削除されます。すでに作成済みのセッションは残ります。この操作は取り消せません。',
   'schedules.editorTitle': 'スケジュールエディター',
   'schedules.editTitle': 'スケジュールを編集',
   'schedules.saving': '保存中…',
@@ -186,6 +189,9 @@ export default {
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
+  'session.confirmForkTitle': 'このメッセージから分岐しますか？',
+  'session.confirmForkMessage':
+    'このメッセージまでの会話を含む新しいセッションが開きます。このセッションはそのまま残ります。',
   'session.earlierMessages': '以前のメッセージ',
   'session.showingLatestMessages': '最新 {shown} / {total} 件のメッセージを表示中。',
   'session.loadEarlierCount': '以前の {count} 件を読み込む',
@@ -223,9 +229,11 @@ export default {
   'sidebar.unarchived': 'アーカイブから復元',
   'sidebar.deleted': '削除済み',
   'sidebar.actionFailed': '操作に失敗しました',
-  'sidebar.confirmDeleteSession': '「{name}」を完全に削除しますか？この操作は元に戻せません。',
+  'sidebar.confirmDeleteTitle': '「{name}」を削除しますか？',
+  'sidebar.confirmDeleteSession':
+    'セッションとその会話全体は完全に削除されます。この操作は取り消せません。',
   'sidebar.confirmDeleteProject':
-    '「{name}」内のすべてのセッションを完全に削除しますか？この操作は元に戻せません。',
+    'このプロジェクトのすべてのセッションは完全に削除されます。この操作は取り消せません。',
   'sidebar.archiveLoading': 'アーカイブを読み込み中…',
   'sidebar.archiveLoadFailed': 'アーカイブの読み込みに失敗しました',
   'sidebar.archiveEmpty': 'まだアーカイブされたものはありません。',
