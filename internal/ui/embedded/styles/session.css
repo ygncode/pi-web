@@ -2588,6 +2588,11 @@
       gap: 3px;
     }
 
+    .sidebar-settings-link {
+      margin-left: auto;
+    }
+
+    .sidebar-settings-link,
     .sidebar-session-pagination button {
       width: 24px;
       height: 22px;
@@ -2603,6 +2608,8 @@
       transition: color 0.12s, background 0.12s, border-color 0.12s;
     }
 
+    .sidebar-settings-link:hover,
+    .sidebar-settings-link:focus-visible,
     .sidebar-session-pagination button:hover:not(:disabled),
     .sidebar-session-pagination button:focus-visible {
       color: var(--text);
