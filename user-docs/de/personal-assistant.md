@@ -1,16 +1,16 @@
 # pi-web als dein persönlicher Assistent
 
-pi-web ist nicht nur zum Programmieren da — du kannst es in einen **persönlichen KI-Assistenten** verwandeln, der auf deinem Computer lebt, so als hättest du dein eigenes OpenClaw oder Hermes.
+pi-web ist nicht nur zum Programmieren da — du kannst es in einen **persönlichen KI-Assistenten** verwandeln, der auf deinem Computer lebt, wie ein eigenes OpenClaw oder Hermes.
 
 ## So funktioniert es
 
-Du legst auf deinem Rechner einen eigenen Ordner an — dort lebt dein Assistent. Darin legst du eine Datei `APPEND_SYSTEM.md` ab, die festlegt, wer dein Assistent ist, was er weiß und wie er sich verhält. pi-web bietet dir eine schöne Chat-Oberfläche, um von jedem Gerät aus mit ihm zu sprechen.
+Du legst einen eigenen Ordner auf deinem Rechner an — dort lebt dein Assistent. Darin legst du eine `APPEND_SYSTEM.md`-Datei ab, die definiert, wer dein Assistent ist, was er weiß und wie er sich verhält. pi-web bietet dir eine schöne Chat-Oberfläche, um von jedem Gerät aus mit ihm zu sprechen.
 
 ## Schritt für Schritt
 
 ### 1. Erstelle deinen Assistenten-Ordner
 
-Wähle einen Ordner auf deinem Computer. Zum Beispiel:
+Wähle einen Ordner auf deinem Computer. Etwa so:
 
 ```
 ~/my-assistant/
@@ -18,7 +18,7 @@ Wähle einen Ordner auf deinem Computer. Zum Beispiel:
 
 ### 2. Definiere deinen Assistenten
 
-Erstelle in diesem Ordner eine Datei `APPEND_SYSTEM.md`. Hier teilst du pi mit, wer dein Assistent ist:
+Erstelle eine `APPEND_SYSTEM.md`-Datei in diesem Ordner. Hier sagst du pi, wer dein Assistent ist:
 
 ```markdown
 # My Personal Assistant
@@ -49,23 +49,23 @@ pi hängt dies automatisch an den System-Prompt jeder Unterhaltung an, sodass de
 
 ### 3. Starte eine Sitzung in diesem Ordner
 
-Erstelle in pi-web eine neue Sitzung, die auf `~/my-assistant/` zeigt (oder wie auch immer du sie genannt hast). Das war's — du sprichst mit deinem persönlichen Assistenten.
+Erstelle in pi-web eine neue Sitzung, die auf `~/my-assistant/` (oder wie du ihn genannt hast) zeigt. Das war's — schon sprichst du mit deinem persönlichen Assistenten.
 
-### 4. Nutze ihn von überall
+### 4. Nutze es von überall
 
-Installiere pi-web als PWA auf deinem Handy, Tablet oder Laptop. Dein Assistent ist immer da — frag ihn alles, jederzeit.
+Installiere pi-web als PWA auf deinem Smartphone, Tablet oder Laptop. Dein Assistent ist immer da — frag ihn alles, jederzeit.
 
 ## Ideen für deinen Assistenten
 
 | Rolle | Was du in APPEND_SYSTEM.md schreibst |
 |---|---|
-| 🧠 **Life-Coach** | Deine Ziele, Gewohnheiten, an denen du arbeitest, Journaling-Anregungen |
-| 🏠 **Haushaltsmanager** | Format der Einkaufsliste, Vorlieben der Familienmitglieder, Essensplanung |
-| 💼 **Arbeitsbuddy** | Deine Rolle, aktuelle Projekte, Format für Meeting-Notizen, Unternehmenskontext |
-| 📚 **Lernpartner** | Was du lernst, bevorzugter Erklärstil, Quiz-Modus |
-| ✍️ **Schreibassistent** | Dein Schreibstil, Tonvorlieben, gängige Formate, die du verwendest |
+| 🧠 **Life-Coach** | Deine Ziele, Gewohnheiten, an denen du arbeitest, Journaling-Fragen |
+| 🏠 **Hausmanager** | Format der Einkaufsliste, Vorlieben der Familienmitglieder, Essensplanung |
+| 💼 **Arbeits-Buddy** | Deine Rolle, aktuelle Projekte, Format für Meeting-Notizen, Unternehmenskontext |
+| 📚 **Lernpartner** | Was du gerade lernst, bevorzugter Erklärstil, Frag-mich-ab-Modus |
+| ✍️ **Schreibassistent** | Dein Schreibstil, Tonfall-Präferenzen, übliche Formate, die du verwendest |
 
-## Füge mehr Kontext hinzu
+## Mehr Kontext hinzufügen
 
 Du kannst alles in deinen Assistenten-Ordner legen, was pi nützlicher macht:
 
@@ -73,23 +73,26 @@ Du kannst alles in deinen Assistenten-Ordner legen, was pi nützlicher macht:
 - `context.md` — Hintergrundinformationen über dein Leben oder deine Arbeit
 - `projects.md` — aktuelle Projekte und ihr Status
 
-pi kann Dateien im Ordner lesen — je mehr Kontext du gibst, desto besser wird es.
+pi kann Dateien im Ordner lesen, je mehr Kontext du ihm gibst, desto besser wird er.
 
-## Lass pi-web Dinge erledigen
+## Bitte pi-web, Dinge zu erledigen
 
 Nach `pi install npm:@ygncode/pi-web@beta` können Sitzungen mit pi-web selbst sprechen.
-Probiere es aus:
+Probiere aus:
 
-- „Lege einen Zeitplan um 2 Uhr Singapur-Zeit an, um meinen Posteingang zusammenzufassen“
+- „Füge einen Zeitplan um 2 Uhr Singapur-Zeit hinzu, der meine Inbox zusammenfasst“
 - „Liste meine pi-web-Zeitpläne auf“
-- „Pausiere den Posteingangs-Zeitplan“
+- „Pausiere den Inbox-Zeitplan“
 - „Schreib das in die Notizen“
-- „Stelle pi-web auf den dunklen Modus um / schalte die automatische Titelvergabe aus“
+- „Stelle pi-web auf Dunkelmodus um / schalte die automatische Titelvergabe aus“
+- „Benenne diese Sitzung in ‚Inbox-Triage‘ um“
+- „Starte eine Sitzung in ~/blog und bitte sie, den Beitrag dieser Woche zu entwerfen“
+- „Füge ~/work/api als Projekt hinzu“
 
-Der mitgelieferte Skill **/skill:pi-web-schedule** macht daraus einen echten pi-web-Zeitplan (dieselben, die du unter `/schedules` bearbeitest). Jede Ausführung startet eine **neue** Sitzung, daher müssen die Anweisungen für sich allein stehen — „fasse ungelesene E-Mails in ~/inbox zusammen“ funktioniert; „mach weiter, wo wir aufgehört haben“ nicht.
+Der mitgelieferte **/skill:pi-web**-Skill erledigt diese Dinge über pi-webs eigene API, sodass das Ergebnis dasselbe ist wie im Browser. Ein Zeitplan, den er erstellt, ist ein echter pi-web-Zeitplan (dieselben, die du unter `/schedules` bearbeitest). Bei jeder Ausführung startet eine **neue** Sitzung, daher müssen die Anweisungen für sich allein stehen — „fasse ungelesene Mails in ~/inbox zusammen“ funktioniert; „mach weiter, wo wir aufgehört haben“ nicht.
 
-Zeitpläne laufen nur, während pi-web läuft.
+Zeitpläne laufen nur, solange pi-web läuft.
 
 ---
 
-> 💡 **Tipp:** Fang einfach an. Nur ein paar Zeilen darüber, wer du bist und wie sich der Assistent verhalten soll. Verbessere es mit der Zeit, wenn du merkst, was funktioniert.
+> 💡 **Tipp:** Fang einfach an. Nur ein paar Zeilen darüber, wer du bist und wie du möchtest, dass sich der Assistent verhält. Verbessere es mit der Zeit, während du lernst, was funktioniert.

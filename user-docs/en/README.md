@@ -82,8 +82,7 @@ Want more than coding? Turn it into a dedicated [personal assistant](personal-as
 | ⬆️ **In-app updates** | Check for a new version and update & restart from the session menu (desktop). |
 | ⌨️ **Keyboard shortcuts** | Vim-style navigation, quick actions — [full reference →](keyboard-shortcuts.md) |
 | 🤖 **Personal assistant** | Turn pi-web into your own AI assistant that lives on your computer — like OpenClaw or Hermes. [Set it up →](personal-assistant.md) |
-| 🗓️ **Talk to schedules** | From a pi session, say “add a schedule at 2am Singapore time to …” — `/skill:pi-web-schedule`. |
-| 📝 **Talk to notes & settings** | “Write this in the notes” (`/skill:pi-web-notes`) or “switch to dark mode” (`/skill:pi-web-settings`). |
+| 🗣️ **Talk to pi-web** | From a pi session, say “add a schedule at 2am Singapore time to …”, “rename this session”, “start a session in ~/blog and ask it to …”, “write this in the notes” or “switch to dark mode” — `/skill:pi-web`. |
 
 ---
 

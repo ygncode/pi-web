@@ -1,0 +1,668 @@
+#!/usr/bin/env python3
+"""Unit tests for pi_web.py. Uses a fake urlopen — does not start pi-web."""
+
+import io
+import json
+import sys
+import tempfile
+import unittest
+import urllib.error
+from pathlib import Path
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import pi_web
+
+
+class FakeResponse:
+    def __init__(self, body, status=200):
+        if isinstance(body, str):
+            body = body.encode()
+        self._body = body
+        self.status = status
+
+    def read(self):
+        return self._body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+
+class FakeHTTPError(urllib.error.HTTPError):
+    def __init__(self, code, body):
+        super().__init__("http://127.0.0.1/x", code, "err", hdrs=None, fp=io.BytesIO(body.encode()))
+
+
+class TestDiscover(unittest.TestCase):
+    def test_loopback_uses_state_port(self):
+        url = pi_web.discover_base_url(state={"port": "31416", "host": "100.64.0.1"})
+        self.assertEqual(url, "http://127.0.0.1:31416")
+
+    def test_missing_state_defaults_port(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            env = {"PI_CODING_AGENT_DIR": tmp}
+            url = pi_web.discover_base_url(env=env, homedir=tmp)
+            self.assertEqual(url, "http://127.0.0.1:31415")
+
+    def test_reads_state_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            env = {"PI_CODING_AGENT_DIR": tmp}
+            path = Path(tmp) / "pi-web" / "pi-web-state.json"
+            path.parent.mkdir()
+            path.write_text(json.dumps({"port": "9999", "host": "127.0.0.1"}))
+            url = pi_web.discover_base_url(env=env)
+            self.assertEqual(url, "http://127.0.0.1:9999")
+
+    def test_ignores_dev_state_filename(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            env = {"PI_CODING_AGENT_DIR": tmp}
+            web = Path(tmp) / "pi-web"
+            web.mkdir()
+            (web / "pi-web-state-dev.json").write_text(json.dumps({"port": "31416"}))
+            (web / "pi-web-state.json").write_text(json.dumps({"port": "31415"}))
+            url = pi_web.discover_base_url(env=env)
+            self.assertEqual(url, "http://127.0.0.1:31415")
+
+
+class TestToken(unittest.TestCase):
+    def test_env_wins(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            env_file = Path(tmp) / ".config" / "pi-web"
+            env_file.mkdir(parents=True)
+            (env_file / "env").write_text("PI_WEB_TOKEN=fromfile\n")
+            token = pi_web.read_token(env={"PI_WEB_TOKEN": "fromenv"}, homedir=tmp)
+            self.assertEqual(token, "fromenv")
+
+    def test_reads_env_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            env_file = Path(tmp) / ".config" / "pi-web"
+            env_file.mkdir(parents=True)
+            (env_file / "env").write_text("PATH=/bin\nPI_WEB_TOKEN=secret\n")
+            token = pi_web.read_token(env={}, homedir=tmp)
+            self.assertEqual(token, "secret")
+
+    def test_headers_use_x_pi_token_not_query(self):
+        headers = pi_web.request_headers("secret")
+        self.assertEqual(headers["X-Pi-Token"], "secret")
+        self.assertNotIn("token", headers.get("Accept", "").lower())
+
+
+class TestTimezoneAndCron(unittest.TestCase):
+    def test_sg_alias(self):
+        self.assertEqual(pi_web.resolve_timezone("sg"), "Asia/Singapore")
+        self.assertEqual(pi_web.resolve_timezone("SGT"), "Asia/Singapore")
+        self.assertEqual(pi_web.resolve_timezone("singapore"), "Asia/Singapore")
+
+    def test_iana_passthrough(self):
+        self.assertEqual(pi_web.resolve_timezone("Asia/Singapore"), "Asia/Singapore")
+
+    def test_empty_timezone(self):
+        self.assertEqual(pi_web.resolve_timezone(""), "")
+        self.assertEqual(pi_web.resolve_timezone(None), "")
+
+    def test_invalid_timezone(self):
+        with self.assertRaises(pi_web.CtlError) as ctx:
+            pi_web.resolve_timezone("not-a-zone")
+        self.assertIn("unknown timezone", str(ctx.exception))
+        self.assertIn("sg", str(ctx.exception))
+
+    def test_build_cron_matches_js(self):
+        self.assertEqual(pi_web.build_cron("manual"), "")
+        self.assertEqual(pi_web.build_cron("hourly", minute=30), "30 * * * *")
+        self.assertEqual(pi_web.build_cron("daily", minute=5, hour=9), "5 9 * * *")
+        self.assertEqual(pi_web.build_cron("weekdays", minute=0, hour=8), "0 8 * * 1-5")
+        self.assertEqual(pi_web.build_cron("weekly", minute=0, hour=17, weekday=5), "0 17 * * 5")
+        self.assertEqual(pi_web.build_cron("every-hours", every_hours=2), "0 */2 * * *")
+
+    def test_build_cron_clamps(self):
+        self.assertEqual(pi_web.build_cron("daily", minute=99, hour=40), "59 23 * * *")
+
+    def test_weekday_names(self):
+        self.assertEqual(pi_web.parse_weekday("mon"), 1)
+        self.assertEqual(pi_web.parse_weekday("Sunday"), 0)
+        self.assertEqual(pi_web.parse_weekday("5"), 5)
+
+    def test_default_name(self):
+        self.assertEqual(pi_web.default_name("Summarize inbox"), "Summarize inbox")
+        self.assertEqual(pi_web.default_name(""), "Scheduled task")
+        long_name = "x" * 80
+        self.assertEqual(len(pi_web.default_name(long_name)), 60)
+
+
+class TestClientRequest(unittest.TestCase):
+    def test_sends_token_header_not_query(self):
+        captured = []
+
+        def fake_urlopen(req, timeout=None):
+            captured.append(req)
+            return FakeResponse(json.dumps({"schedules": []}))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            env = {"PI_CODING_AGENT_DIR": tmp, "PI_WEB_TOKEN": "s3cret"}
+            client = pi_web.Client(env=env, homedir=tmp, urlopen=fake_urlopen)
+            client.request("GET", "/api/schedules")
+
+        req = captured[0]
+        self.assertEqual(req.full_url, "http://127.0.0.1:31415/api/schedules")
+        self.assertNotIn("token=", req.full_url)
+        sent = {k.lower(): v for k, v in req.header_items()}
+        self.assertEqual(sent.get("x-pi-token"), "s3cret")
+
+    def test_health_failure_message(self):
+        def fake_urlopen(req, timeout=None):
+            raise OSError("connection refused")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            env = {"PI_CODING_AGENT_DIR": tmp}
+            client = pi_web.Client(env=env, homedir=tmp, urlopen=fake_urlopen)
+            with self.assertRaises(pi_web.CtlError) as ctx:
+                client.ensure_running()
+        self.assertIn("not running", str(ctx.exception))
+        self.assertIn("/pi-web start", str(ctx.exception))
+
+    def test_api_error_uses_json_error_field(self):
+        def fake_urlopen(req, timeout=None):
+            raise FakeHTTPError(400, json.dumps({"error": "name is required"}))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            env = {"PI_CODING_AGENT_DIR": tmp}
+            client = pi_web.Client(env=env, homedir=tmp, urlopen=fake_urlopen)
+            with self.assertRaises(pi_web.CtlError) as ctx:
+                client.request("POST", "/api/schedules", {"name": ""})
+        self.assertEqual(str(ctx.exception), "name is required")
+
+
+class TestScheduleCommands(unittest.TestCase):
+    def setUp(self):
+        self.calls = []
+        self.responses = {}
+
+        def fake_urlopen(req, timeout=None):
+            self.calls.append((req.get_method(), req.full_url, req.data))
+            key = (req.get_method(), req.full_url.split("?", 1)[0])
+            body = self.responses.get(key) or self.responses.get(req.get_method())
+            if body is None:
+                body = {"ok": True}
+            return FakeResponse(json.dumps(body))
+
+        self.tmp = tempfile.TemporaryDirectory()
+        env = {"PI_CODING_AGENT_DIR": self.tmp.name}
+        self.client = pi_web.Client(env=env, homedir=self.tmp.name, urlopen=fake_urlopen)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_create_daily_sg(self):
+        self.responses["POST"] = {
+            "schedule": {
+                "id": "abc",
+                "name": "Inbox",
+                "cronExpr": "0 2 * * *",
+                "timezone": "Asia/Singapore",
+                "nextRunAt": "2026-09-18T18:00:00Z",
+            }
+        }
+        buf = io.StringIO()
+        args = pi_web.build_parser().parse_args(
+            [
+                "schedule",
+                "create",
+                "--name",
+                "Inbox",
+                "--instructions",
+                "Summarize inbox",
+                "--daily",
+                "--hour",
+                "2",
+                "--minute",
+                "0",
+                "--timezone",
+                "sg",
+                "--project",
+                "/tmp/assistant",
+            ]
+        )
+        with patch("sys.stdout", buf):
+            args.func(self.client, args)
+        method, url, data = self.calls[0]
+        self.assertEqual(method, "POST")
+        self.assertTrue(url.endswith("/api/schedules"))
+        payload = json.loads(data.decode())
+        self.assertEqual(payload["cronExpr"], "0 2 * * *")
+        self.assertEqual(payload["timezone"], "Asia/Singapore")
+        self.assertEqual(payload["projectPath"], "/tmp/assistant")
+        self.assertEqual(payload["name"], "Inbox")
+        self.assertIn("abc", buf.getvalue())
+
+    def test_create_defaults_name_from_instructions(self):
+        self.responses["POST"] = {"schedule": {"id": "x", "name": "Do the thing"}}
+        args = pi_web.build_parser().parse_args(
+            ["schedule", "create", "--instructions", "Do the thing", "--manual", "--project", "/p"]
+        )
+        with patch("sys.stdout", io.StringIO()):
+            args.func(self.client, args)
+        payload = json.loads(self.calls[0][2].decode())
+        self.assertEqual(payload["name"], "Do the thing")
+        self.assertEqual(payload["cronExpr"], "")
+
+    def test_delete_matches_by_name(self):
+        self.responses[("GET", "http://127.0.0.1:31415/api/schedules")] = {
+            "schedules": [{"id": "id-1", "name": "Inbox"}]
+        }
+        self.responses["DELETE"] = {"ok": True}
+        args = pi_web.build_parser().parse_args(["schedule", "delete", "Inbox"])
+        with patch("sys.stdout", io.StringIO()):
+            args.func(self.client, args)
+        methods = [c[0] for c in self.calls]
+        self.assertIn("DELETE", methods)
+        delete = [c for c in self.calls if c[0] == "DELETE"][0]
+        self.assertIn("id=id-1", delete[1])
+
+    def test_ambiguous_name(self):
+        self.responses[("GET", "http://127.0.0.1:31415/api/schedules")] = {
+            "schedules": [
+                {"id": "a", "name": "Inbox"},
+                {"id": "b", "name": "Inbox"},
+            ]
+        }
+        args = pi_web.build_parser().parse_args(["schedule", "get", "Inbox"])
+        with self.assertRaises(pi_web.CtlError) as ctx:
+            args.func(self.client, args)
+        self.assertIn("multiple schedules", str(ctx.exception))
+
+    def test_split_model(self):
+        self.assertEqual(pi_web.split_model("anthropic/claude"), ("anthropic", "claude"))
+        with self.assertRaises(pi_web.CtlError):
+            pi_web.split_model("claude")
+
+
+class TestNotesAndSettings(unittest.TestCase):
+    def test_notes_append_separator(self):
+        self.assertEqual(pi_web.notes_append_chunk("old", "new"), "\n\nnew")
+        self.assertEqual(pi_web.notes_append_chunk("", "new"), "new")
+        self.assertEqual(pi_web.notes_append_chunk("   ", "new"), "new")
+
+    def test_setting_aliases(self):
+        self.assertEqual(pi_web.resolve_setting_key("theme"), "pi-web-theme")
+        self.assertEqual(pi_web.resolve_setting_key("pi-web-theme"), "pi-web-theme")
+        self.assertEqual(pi_web.resolve_setting_key("home-view"), "pi-web:v1:home-view")
+        with self.assertRaises(pi_web.CtlError) as ctx:
+            pi_web.resolve_setting_key("nope")
+        self.assertIn("unknown setting", str(ctx.exception))
+
+    def test_bool_coerce(self):
+        self.assertEqual(pi_web.coerce_setting_value("pi-web:v1:auto-title:enabled", "off"), "false")
+        self.assertEqual(pi_web.coerce_setting_value("pi-web:v1:auto-title:enabled", "on"), "true")
+        self.assertEqual(pi_web.coerce_setting_value("pi-web-theme", "nord"), "nord")
+
+    def test_notes_append_posts_mode(self):
+        calls = []
+
+        def fake_urlopen(req, timeout=None):
+            calls.append((req.get_method(), req.full_url, req.data))
+            if req.get_method() == "GET":
+                return FakeResponse(json.dumps({"content": "existing"}))
+            return FakeResponse(json.dumps({"ok": True, "content": "existing\n\nmore"}))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            client = pi_web.Client(
+                env={"PI_CODING_AGENT_DIR": tmp},
+                homedir=tmp,
+                urlopen=fake_urlopen,
+            )
+            args = pi_web.build_parser().parse_args(
+                ["notes", "append", "--text", "more", "--project", "/p"]
+            )
+            with patch("sys.stdout", io.StringIO()):
+                args.func(client, args)
+        post = [c for c in calls if c[0] == "POST"][0]
+        payload = json.loads(post[2].decode())
+        self.assertEqual(payload["mode"], "append")
+        self.assertEqual(payload["content"], "\n\nmore")
+        self.assertEqual(payload["project"], "/p")
+
+    def test_settings_set_uses_alias(self):
+        calls = []
+
+        def fake_urlopen(req, timeout=None):
+            calls.append((req.get_method(), req.full_url, req.data))
+            return FakeResponse(json.dumps({"ok": True, "settings": {"pi-web-theme": "nord"}}))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            client = pi_web.Client(
+                env={"PI_CODING_AGENT_DIR": tmp},
+                homedir=tmp,
+                urlopen=fake_urlopen,
+            )
+            args = pi_web.build_parser().parse_args(["settings", "set", "theme", "nord"])
+            with patch("sys.stdout", io.StringIO()):
+                args.func(client, args)
+        payload = json.loads(calls[0][2].decode())
+        self.assertEqual(payload, {"settings": {"pi-web-theme": "nord"}})
+
+
+def summary(uuid, name):
+    return {"ID": f"2026-01-01T00-00-00.000Z_{uuid}.jsonl", "SessionUUID": uuid, "Name": name}
+
+
+class RoutedClientTestCase(unittest.TestCase):
+    """A Client whose urlopen answers from self.routes: (method, path) -> body or callable."""
+
+    def setUp(self):
+        self.calls = []
+        self.routes = {}
+
+        def fake_urlopen(req, timeout=None):
+            path = req.full_url.split("://", 1)[1].split("/", 1)[1]
+            path = "/" + path.split("?", 1)[0]
+            self.calls.append((req.get_method(), req.full_url, req.data, dict(req.header_items())))
+            body = self.routes.get((req.get_method(), path), {"ok": True})
+            if callable(body):
+                body = body()
+            return FakeResponse(body if isinstance(body, bytes) else json.dumps(body))
+
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.env = {
+            "PI_CODING_AGENT_DIR": self.tmp.name,
+            "PI_SESSION_FILE": "/agent/sessions/--p--/2026-01-01T00-00-00.000Z_cur.jsonl",
+        }
+        self.client = pi_web.Client(env=self.env, homedir=self.tmp.name, urlopen=fake_urlopen)
+
+    def run_cli(self, *argv):
+        args = pi_web.build_parser().parse_args(list(argv))
+        buf = io.StringIO()
+        with patch("sys.stdout", buf):
+            args.func(self.client, args)
+        return buf.getvalue()
+
+    def sent(self, method, path_part):
+        return [c for c in self.calls if c[0] == method and path_part in c[1]]
+
+
+class TestSessionResolution(RoutedClientTestCase):
+    def test_current_uses_session_file_env(self):
+        self.assertEqual(pi_web.resolve_session(self.client, "current"), "2026-01-01T00-00-00.000Z_cur.jsonl")
+        self.assertEqual(self.calls, [])
+
+    def test_current_without_env(self):
+        self.client.env = {}
+        with self.assertRaises(pi_web.CtlError) as ctx:
+            pi_web.resolve_session(self.client, "current")
+        self.assertIn("PI_SESSION_FILE", str(ctx.exception))
+
+    def test_jsonl_id_needs_no_lookup(self):
+        self.assertEqual(pi_web.resolve_session(self.client, "/some/dir/a.jsonl"), "a.jsonl")
+        self.assertEqual(self.calls, [])
+
+    def test_pick_session_precedence(self):
+        rows = [summary("aaaa1111", "Fix login"), summary("bbbb2222", "Fix login page"), summary("cccc3333", "Docs")]
+        cases = [
+            ("bbbb2222", "bbbb2222"),  # exact UUID
+            ("fix login", "aaaa1111"),  # exact name beats the longer partial match
+            ("cccc", "cccc3333"),  # UUID prefix
+            ("page", "bbbb2222"),  # name substring
+        ]
+        for token, want in cases:
+            with self.subTest(token=token):
+                self.assertIn(want, pi_web.pick_session(rows, token))
+
+    def test_pick_session_ambiguous_lists_candidates(self):
+        rows = [summary("aaaa1111", "Fix login"), summary("bbbb2222", "Fix logout")]
+        with self.assertRaises(pi_web.CtlError) as ctx:
+            pi_web.pick_session(rows, "fix")
+        self.assertIn("2 sessions match", str(ctx.exception))
+        self.assertIn("aaaa1111", str(ctx.exception))
+
+    def test_pick_session_not_found(self):
+        with self.assertRaises(pi_web.CtlError) as ctx:
+            pi_web.pick_session([summary("aaaa1111", "Docs")], "zzz")
+        self.assertIn("session not found", str(ctx.exception))
+
+    def test_name_lookup_queries_sessions(self):
+        self.routes[("GET", "/api/sessions")] = {"sessions": [summary("aaaa1111", "My Docs")]}
+        self.assertIn("aaaa1111", pi_web.resolve_session(self.client, "My Docs"))
+        self.assertIn("q=My+Docs", self.calls[0][1])
+
+    def test_archived_lookup_reads_archive(self):
+        self.routes[("GET", "/api/archive")] = {"projects": [{"sessions": [summary("dddd4444", "Old")]}]}
+        self.assertIn("dddd4444", pi_web.resolve_session(self.client, "Old", archived=True))
+
+
+class TestTranscript(unittest.TestCase):
+    def test_entry_lines(self):
+        def message(role, content):
+            return {"type": "message", "message": {"role": role, "content": content}}
+
+        tool_call = {"type": "toolCall", "name": "bash", "arguments": {"command": "ls"}}
+        cases = [
+            (message("user", [{"type": "text", "text": " hi "}]), {}, ["[user] hi"]),
+            (message("user", "plain"), {}, ["[user] plain"]),
+            (message("assistant", [{"type": "thinking", "thinking": "hm"}, tool_call]), {}, ["[tool] bash"]),
+            (message("assistant", [tool_call]), {"tools": True}, ['[tool] bash {"command": "ls"}']),
+            (message("toolResult", [{"type": "text", "text": "out"}]), {}, []),
+            (message("toolResult", [{"type": "text", "text": "out"}]), {"tools": True}, ["[toolResult] out"]),
+            (message("system", "prompt"), {}, []),
+            (message("user", [{"type": "image", "data": "x"}]), {}, ["[user] <image>"]),
+            ({"type": "session_info", "name": "New"}, {}, ["[renamed] New"]),
+            ({"type": "usage"}, {}, []),
+        ]
+        for entry, options, want in cases:
+            with self.subTest(entry=entry, options=options):
+                self.assertEqual(pi_web.entry_lines(entry, **options), want)
+
+    def test_entry_lines_clips(self):
+        entry = {"type": "message", "message": {"role": "user", "content": "x" * 50}}
+        (line,) = pi_web.entry_lines(entry, limit=10)
+        self.assertEqual(line, "[user] " + "x" * 10 + " … [40 more chars]")
+
+    def test_last_assistant_text(self):
+        entries = [
+            {"message": {"role": "assistant", "content": [{"type": "text", "text": "first"}]}},
+            {"message": {"role": "assistant", "content": [{"type": "toolCall", "name": "bash"}]}},
+            {"message": {"role": "toolResult", "content": [{"type": "text", "text": "out"}]}},
+        ]
+        self.assertEqual(pi_web.last_assistant_text(entries), "first")
+        self.assertEqual(pi_web.last_assistant_text([]), "")
+
+
+class TestMultipart(unittest.TestCase):
+    def test_fields_and_files(self):
+        body, content_type = pi_web.encode_multipart(
+            {"message": "héllo"}, [("images", 'a"b.png', "image/png", b"\x89PNG")]
+        )
+        boundary = content_type.split("boundary=")[1]
+        self.assertTrue(content_type.startswith("multipart/form-data; boundary="))
+        self.assertTrue(body.endswith(f"--{boundary}--\r\n".encode()))
+        self.assertIn('name="message"\r\n\r\nhéllo\r\n'.encode(), body)
+        self.assertIn(b'name="images"; filename="ab.png"\r\nContent-Type: image/png\r\n\r\n\x89PNG\r\n', body)
+
+
+class TestSessionCommands(RoutedClientTestCase):
+    SID = "2026-01-01T00-00-00.000Z_other.jsonl"
+
+    def test_rename_posts_name(self):
+        self.routes[("POST", "/api/rename-session")] = {"ok": True, "name": "New"}
+        self.run_cli("session", "rename", "current", "New")
+        (call,) = self.sent("POST", "/api/rename-session")
+        self.assertIn("id=2026-01-01T00-00-00.000Z_cur.jsonl", call[1])
+        self.assertEqual(json.loads(call[2]), {"name": "New"})
+
+    def test_new_names_and_starts_session(self):
+        self.routes[("POST", "/api/new-session")] = {"ok": True, "id": self.SID}
+        self.routes[("POST", "/api/rename-session")] = {"ok": True, "name": "Blog"}
+        out = json.loads(
+            self.run_cli("session", "new", "--project", "/tmp/blog", "--name", "Blog", "--model", "a/b", "--message", "go")
+        )
+        self.assertEqual(json.loads(self.sent("POST", "/api/new-session")[0][2]), {"path": "/tmp/blog"})
+        self.assertEqual(json.loads(self.sent("POST", "/api/set-model")[0][2]), {"provider": "a", "modelId": "b"})
+        chat = self.sent("POST", "/api/chat")[0]
+        self.assertIn(b'name="message"\r\n\r\ngo\r\n', chat[2])
+        self.assertEqual(out["name"], "Blog")
+        self.assertTrue(out["sent"])
+        self.assertIn("/session?id=", out["url"])
+
+    def test_send_is_multipart_and_does_not_wait(self):
+        self.routes[("POST", "/api/chat")] = {"ok": True, "status": "queued"}
+        out = json.loads(self.run_cli("session", "send", self.SID, "--message", "hello"))
+        (call,) = self.sent("POST", "/api/chat")
+        self.assertTrue(call[3]["Content-type"].startswith("multipart/form-data"))
+        self.assertEqual(out["status"], "queued")
+        self.assertEqual(self.sent("GET", "/api/worker-status"), [])
+
+    def test_send_requires_content(self):
+        with self.assertRaises(pi_web.CtlError):
+            self.run_cli("session", "send", self.SID)
+
+    def test_send_wait_refuses_current_session(self):
+        with self.assertRaises(pi_web.CtlError) as ctx:
+            self.run_cli("session", "send", "current", "--message", "x", "--wait")
+        self.assertIn("current session", str(ctx.exception))
+        self.assertEqual(self.sent("POST", "/api/chat"), [])
+
+    def test_send_wait_returns_reply_once_idle(self):
+        states = iter(["running", "running", "idle", "idle"])
+        totals = iter([2, 2, 3, 5, 5])
+        reply = {"message": {"role": "assistant", "content": [{"type": "text", "text": "done!"}]}}
+        windows = []
+
+        def session():
+            url = self.calls[-1][1]
+            if "count=0" in url:
+                return {"total": next(totals), "entries": []}
+            windows.append(url)
+            return {"entries": [reply]}
+
+        self.routes[("GET", "/api/worker-status")] = lambda: {"state": next(states)}
+        self.routes[("GET", "/api/session")] = session
+        with patch.object(pi_web, "_sleep", lambda _s: None):
+            out = json.loads(self.run_cli("session", "send", self.SID, "--message", "hi", "--wait"))
+        self.assertEqual(out["reply"], "done!")
+        self.assertEqual(out["status"], "done")
+        self.assertIn("from=2&count=3", windows[0])
+
+    def test_send_wait_times_out_while_running(self):
+        self.routes[("GET", "/api/worker-status")] = {"state": "running"}
+        self.routes[("GET", "/api/session")] = {"total": 2, "entries": []}
+        with patch.object(pi_web, "_sleep", lambda _s: None):
+            with self.assertRaises(pi_web.CtlError) as ctx:
+                self.run_cli("session", "send", self.SID, "--message", "hi", "--wait", "--timeout", "0")
+        self.assertIn("still running", str(ctx.exception))
+
+    def test_queue_add_posts_to_queue(self):
+        self.run_cli("queue", "add", "current", "--message", "later")
+        self.assertEqual(len(self.sent("POST", "/api/chat/queue")), 1)
+        self.assertEqual(self.sent("POST", "/api/chat?"), [])
+
+    def test_queue_pause_and_resume(self):
+        self.run_cli("queue", "pause", "current")
+        self.run_cli("queue", "resume", "current")
+        bodies = [json.loads(c[2]) for c in self.sent("PATCH", "/api/chat/queue")]
+        self.assertEqual(bodies, [{"paused": True}, {"paused": False}])
+
+    def test_read_prints_last_lines(self):
+        entries = [
+            {"type": "message", "message": {"role": "user", "content": f"m{i}"}} for i in range(5)
+        ]
+        self.routes[("GET", "/api/session")] = {"total": 5, "from": 0, "entries": entries}
+        out = self.run_cli("session", "read", "current", "--last", "2")
+        self.assertEqual(out, "[user] m3\n\n[user] m4\n")
+
+    def test_delete_requires_yes(self):
+        with self.assertRaises(pi_web.CtlError) as ctx:
+            self.run_cli("session", "delete", "current")
+        self.assertIn("--yes", str(ctx.exception))
+        self.assertEqual(self.calls, [])
+
+    def test_archive_actions(self):
+        cur = "2026-01-01T00-00-00.000Z_cur.jsonl"
+        self.run_cli("session", "archive", "current")
+        self.run_cli("session", "delete", cur, "--archived", "--yes")
+        bodies = [json.loads(c[2]) for c in self.sent("POST", "/api/archive")]
+        self.assertEqual(
+            bodies, [{"action": "archive", "id": cur}, {"action": "delete", "id": cur, "archived": True}]
+        )
+
+    def test_export_writes_raw_response(self):
+        self.routes[("GET", "/share")] = b"<html>\xff</html>"
+        target = str(Path(self.tmp.name) / "out.html")
+        out = json.loads(self.run_cli("session", "export", "current", "--output", target))
+        self.assertEqual(Path(target).read_bytes(), b"<html>\xff</html>")
+        self.assertEqual(out["bytes"], len(b"<html>\xff</html>"))
+        self.assertIn("preview=1", self.sent("GET", "/share")[0][1])
+
+
+class TestProjectAndServerCommands(RoutedClientTestCase):
+    def test_project_actions(self):
+        cases = [
+            (["project", "add", "/w/api"], {"action": "register", "path": "/w/api"}),
+            (["project", "disable", "/w/api"], {"action": "disable", "path": "/w/api"}),
+            (["project", "remove", "/w/api"], {"action": "remove", "path": "/w/api"}),
+            (["project", "enable-all"], {"action": "enable-all"}),
+            (["project", "filter", "off"], {"action": "disable-filter"}),
+        ]
+        for argv, want in cases:
+            with self.subTest(argv=argv):
+                self.calls.clear()
+                self.run_cli(*argv)
+                self.assertEqual(json.loads(self.sent("POST", "/api/projects")[0][2]), want)
+
+    def test_project_archive_and_guarded_delete(self):
+        self.run_cli("project", "archive", "/w/api")
+        self.assertEqual(json.loads(self.calls[0][2]), {"action": "archive", "project": "/w/api"})
+        with self.assertRaises(pi_web.CtlError):
+            self.run_cli("project", "delete", "/w/api")
+
+    def test_server_guards(self):
+        for action in ("update", "restart"):
+            with self.subTest(action=action):
+                with self.assertRaises(pi_web.CtlError):
+                    self.run_cli("server", action)
+        self.assertEqual(self.calls, [])
+        self.run_cli("server", "restart", "--yes")
+        self.assertEqual(len(self.sent("POST", "/api/restart")), 1)
+
+    def test_models_list_is_compact(self):
+        self.routes[("GET", "/api/models")] = {
+            "models": [{"provider": "anthropic", "id": "claude", "name": "Claude", "reasoning": True, "cost": {}}]
+        }
+        out = json.loads(self.run_cli("models", "list"))
+        self.assertEqual(
+            out["models"],
+            [{"model": "anthropic/claude", "name": "Claude", "reasoning": True, "contextWindow": None}],
+        )
+
+    def test_review_add_defaults_to_one_line(self):
+        self.run_cli("review", "add", "current", "--file", "a.go", "--line", "7", "--body", "why")
+        self.assertEqual(
+            json.loads(self.calls[0][2]),
+            {"file": "a.go", "startLine": 7, "endLine": 7, "side": "new", "body": "why"},
+        )
+
+    def test_api_passthrough(self):
+        self.routes[("PUT", "/api/thing")] = {"done": 1}
+        out = json.loads(self.run_cli("api", "put", "/api/thing?x=1", "--json", '{"a": 2}'))
+        self.assertEqual(out, {"done": 1})
+        self.assertEqual(json.loads(self.calls[0][2]), {"a": 2})
+        for argv in (["api", "GET", "api/thing"], ["api", "POST", "/api/thing", "--json", "{nope"]):
+            with self.subTest(argv=argv):
+                with self.assertRaises(pi_web.CtlError):
+                    self.run_cli(*argv)
+
+
+class TestMain(unittest.TestCase):
+    def test_ctl_error_exits_1(self):
+        class Boom:
+            def request(self, *args, **kwargs):
+                raise pi_web.CtlError("nope")
+
+        with patch("sys.stderr", io.StringIO()):
+            code = pi_web.main(["schedule", "list"], client=Boom())
+        self.assertEqual(code, 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

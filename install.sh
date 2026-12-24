@@ -220,7 +220,7 @@ install_binary() {
 # Missing source (standalone binary-only install) is a no-op — skills ship
 # with the npm package, not the GitHub release tarball.
 install_ctl() {
-  local src="${SRC_DIR}/.pi/skills/common/pi_web.py"
+  local src="${SRC_DIR}/.pi/skills/pi-web/scripts/pi_web.py"
   if [[ ! -f "$src" ]]; then
     return 0
   fi

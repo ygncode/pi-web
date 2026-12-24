@@ -121,7 +121,7 @@ function Install-Binary($src, $tag) {
 
 function Install-Ctl {
   if (-not $PSScriptRoot) { return }
-  $src = Join-Path $PSScriptRoot '.pi\skills\common\pi_web.py'
+  $src = Join-Path $PSScriptRoot '.pi\skills\pi-web\scripts\pi_web.py'
   if (-not (Test-Path $src)) { return }
   New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
   $py = Join-Path $InstallDir 'pi-web-ctl.py'

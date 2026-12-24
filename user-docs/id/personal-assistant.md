@@ -1,22 +1,22 @@
 # pi-web sebagai Asisten Pribadi Anda
 
-pi-web bukan hanya untuk coding — Anda bisa mengubahnya menjadi **asisten AI pribadi** yang tinggal di komputer Anda, seperti memiliki OpenClaw atau Hermes sendiri.
+pi-web bukan hanya untuk coding — Anda bisa mengubahnya menjadi **asisten AI pribadi** yang tinggal di komputer Anda, seperti memiliki OpenClaw atau Hermes milik Anda sendiri.
 
 ## Cara kerjanya
 
-Anda membuat folder khusus di mesin Anda — di situlah asisten Anda tinggal. Di dalamnya, Anda masukkan file `APPEND_SYSTEM.md` yang menentukan siapa asisten Anda, apa yang diketahuinya, dan bagaimana perilakunya. pi-web memberi Anda antarmuka chat yang indah untuk berbicara dengannya dari perangkat mana pun.
+Anda membuat folder khusus di mesin Anda — di situlah asisten Anda tinggal. Di dalamnya, Anda letakkan file `APPEND_SYSTEM.md` yang mendefinisikan siapa asisten Anda, apa yang diketahuinya, dan bagaimana ia berperilaku. pi-web memberi Anda antarmuka chat yang indah untuk berbicara dengannya dari perangkat mana pun.
 
 ## Langkah demi langkah
 
 ### 1. Buat folder asisten Anda
 
-Pilih sebuah folder di komputer Anda. Sesuatu seperti:
+Pilih folder di komputer Anda. Sesuatu seperti:
 
 ```
 ~/my-assistant/
 ```
 
-### 2. Tentukan asisten Anda
+### 2. Definisikan asisten Anda
 
 Buat file `APPEND_SYSTEM.md` di dalam folder tersebut. Di sinilah Anda memberi tahu pi siapa asisten Anda:
 
@@ -49,50 +49,54 @@ pi secara otomatis menambahkan ini ke system prompt setiap percakapan, sehingga 
 
 ### 3. Mulai sesi di folder tersebut
 
-Di pi-web, buat sesi baru yang diarahkan ke `~/my-assistant/` (atau nama apa pun yang Anda berikan). Itu saja — Anda sedang berbicara dengan asisten pribadi Anda.
+Di pi-web, buat sesi baru yang diarahkan ke `~/my-assistant/` (atau apa pun nama yang Anda berikan). Selesai — Anda sedang berbicara dengan asisten pribadi Anda.
 
 ### 4. Gunakan dari mana saja
 
-Instal pi-web sebagai PWA di ponsel, tablet, atau laptop Anda. Asisten Anda selalu ada — tanyakan apa saja, kapan saja.
+Pasang pi-web sebagai PWA di ponsel, tablet, atau laptop Anda. Asisten Anda selalu ada — tanyakan apa saja, kapan saja.
 
 ## Ide untuk asisten Anda
 
-| Peran | Yang dimasukkan ke APPEND_SYSTEM.md |
+| Peran | Apa yang ditaruh di APPEND_SYSTEM.md |
 |---|---|
-| 🧠 **Pelatih kehidupan** | Tujuan Anda, kebiasaan yang sedang Anda kembangkan, prompt jurnal |
+| 🧠 **Life coach** | Tujuan Anda, kebiasaan yang sedang Anda latih, prompt jurnal |
 | 🏠 **Manajer rumah** | Format daftar belanja, preferensi anggota keluarga, perencanaan menu |
-| 💼 **Teman kerja** | Peran Anda, proyek saat ini, format catatan rapat, konteks perusahaan |
-| 📚 **Teman belajar** | Yang sedang Anda pelajari, gaya penjelasan yang disukai, mode kuis |
+| 💼 **Rekan kerja** | Peran Anda, proyek saat ini, format catatan rapat, konteks perusahaan |
+| 📚 **Teman belajar** | Apa yang Anda pelajari, gaya penjelasan yang disukai, mode kuis saya |
 | ✍️ **Asisten menulis** | Gaya menulis Anda, preferensi nada, format umum yang Anda gunakan |
 
 ## Tambahkan lebih banyak konteks
 
-Anda bisa meletakkan apa pun di folder asisten Anda yang membantu pi menjadi lebih berguna:
+Anda bisa meletakkan apa saja di folder asisten Anda yang membantu pi menjadi lebih berguna:
 
 - `notes/` — file referensi yang bisa dibaca asisten Anda
-- `context.md` — informasi latar belakang tentang kehidupan atau pekerjaan Anda
+- `context.md` — informasi latar belakang tentang hidup atau pekerjaan Anda
 - `projects.md` — proyek saat ini dan statusnya
 
-pi dapat membaca file di folder tersebut, jadi semakin banyak konteks yang Anda berikan, semakin baik kinerjanya.
+pi bisa membaca file di folder tersebut, jadi semakin banyak konteks yang Anda berikan, semakin baik hasilnya.
 
 ## Minta pi-web melakukan berbagai hal
 
-Setelah `pi install npm:@ygncode/pi-web@beta`, sesi dapat berbicara langsung dengan pi-web.
+Setelah `pi install npm:@ygncode/pi-web@beta`, sesi bisa berbicara dengan pi-web itu sendiri.
 Coba:
 
-- "Tambahkan jadwal pukul 2 pagi waktu Singapura untuk merangkum inbox saya"
-- "Tampilkan jadwal pi-web saya"
-- "Jeda jadwal inbox"
-- "Tulis ini di catatan"
-- "Ganti pi-web ke mode gelap / matikan judul otomatis"
+- “Tambahkan jadwal pukul 2 pagi waktu Singapura untuk merangkum inbox saya”
+- “Daftar jadwal pi-web saya”
+- “Jeda jadwal inbox”
+- “Tulis ini di catatan”
+- “Ganti pi-web ke mode gelap / matikan auto-title”
+- “Ganti nama sesi ini menjadi ‘inbox triage’”
+- “Mulai sesi di ~/blog dan minta ia menulis draf postingan minggu ini”
+- “Tambahkan ~/work/api sebagai proyek”
 
-Skill bawaan **/skill:pi-web-schedule** mengubah itu menjadi jadwal pi-web yang nyata
-(sama seperti yang Anda edit di `/schedules`). Setiap pemicu memulai sesi **baru**,
-jadi instruksinya harus berdiri sendiri — "rangkum email yang belum dibaca di
-~/inbox" berhasil; "lanjutkan apa yang sedang kita kerjakan" tidak.
+Skill bawaan **/skill:pi-web** melakukan hal-hal ini melalui API pi-web sendiri, sehingga
+hasilnya sama seperti melakukannya di browser. Jadwal yang dibuatnya adalah
+jadwal pi-web sungguhan (sama seperti yang Anda edit di `/schedules`). Setiap pemanggilan memulai sesi **baru**,
+jadi instruksinya harus berdiri sendiri — “rangkum email belum dibaca di
+~/inbox” berhasil; “lanjutkan apa yang sedang kita kerjakan” tidak.
 
 Jadwal hanya berjalan selama pi-web berjalan.
 
 ---
 
-> 💡 **Tips:** Mulai dari yang sederhana. Cukup beberapa baris tentang siapa Anda dan bagaimana Anda ingin asisten itu berperilaku. Lakukan iterasi seiring waktu saat Anda belajar apa yang berhasil.
+> 💡 **Tips:** Mulai sederhana. Cukup beberapa baris tentang siapa Anda dan bagaimana Anda ingin asisten berperilaku. Iterasikan seiring waktu saat Anda belajar apa yang berhasil.

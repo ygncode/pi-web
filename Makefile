@@ -51,7 +51,7 @@ extension-test: root-setup
 	npm run test:extensions
 
 pi-web-ctl-test:
-	PYTHONDONTWRITEBYTECODE=1 python3 .pi/skills/common/test_pi_web.py
+	PYTHONDONTWRITEBYTECODE=1 python3 .pi/skills/pi-web/scripts/test_pi_web.py
 
 sync-locales-test:
 	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest scripts/test_sync_locales.py

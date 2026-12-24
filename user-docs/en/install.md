@@ -30,7 +30,7 @@
 - Download a session as JSONL
 - Share static snapshots as secret GitHub Gists
 - `/web`, `/remote`, `/refresh`, and `/pi-web` (`status`, `version`, `path`, `token`, `set-token`, `start`, `stop`, `restart`, `remote`, `update`) pi commands for opening sessions, remote QR, session sync, and managing the server and its token
-- `/skill:pi-web-schedule`, `/skill:pi-web-notes`, `/skill:pi-web-settings` (`pi-web-ctl`) so a session can manage schedules, the project scratchpad, and settings in natural language
+- `/skill:pi-web` (`pi-web-ctl`) so a session can drive pi-web in natural language: create, rename and message sessions, add projects, and manage schedules, the project scratchpad and settings
 
 ## Requirements
 

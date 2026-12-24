@@ -1,0 +1,1427 @@
+#!/usr/bin/env python3
+"""pi-web-ctl: call the local pi-web HTTP API from the pi-web skill.
+
+Covers sessions, chat, the chat queue, projects, the archive, schedules, notes,
+settings, annotations, review comments, btw side chats, models and the server
+itself; `api` reaches any endpoint without a dedicated command.
+
+Talks to 127.0.0.1 using the port in pi-web-state.json. Auth uses X-Pi-Token
+(never a ?token= query — that 302s and skips the API handler).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import mimetypes
+import os
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import uuid
+from pathlib import Path
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+DEFAULT_PORT = "31415"
+
+TZ_ALIASES = {
+    "sg": "Asia/Singapore",
+    "sgt": "Asia/Singapore",
+    "singapore": "Asia/Singapore",
+    "jst": "Asia/Tokyo",
+    "tokyo": "Asia/Tokyo",
+    "jp": "Asia/Tokyo",
+    "utc": "UTC",
+    "gmt": "UTC",
+    "pt": "America/Los_Angeles",
+    "pst": "America/Los_Angeles",
+    "pdt": "America/Los_Angeles",
+    "et": "America/New_York",
+    "est": "America/New_York",
+    "edt": "America/New_York",
+    "ct": "America/Chicago",
+    "cst": "America/Chicago",
+    "cdt": "America/Chicago",
+    "london": "Europe/London",
+    "uk": "Europe/London",
+    "bst": "Europe/London",
+}
+
+WEEKDAYS = {
+    "sun": 0,
+    "sunday": 0,
+    "mon": 1,
+    "monday": 1,
+    "tue": 2,
+    "tues": 2,
+    "tuesday": 2,
+    "wed": 3,
+    "wednesday": 3,
+    "thu": 4,
+    "thur": 4,
+    "thurs": 4,
+    "thursday": 4,
+    "fri": 5,
+    "friday": 5,
+    "sat": 6,
+    "saturday": 6,
+}
+
+
+SETTING_ALIASES = {
+    "theme": "pi-web-theme",
+    "language": "pi-web:v1:locale",
+    "locale": "pi-web:v1:locale",
+    "font-ui": "pi-web:v1:font-ui",
+    "font-content": "pi-web:v1:font-content",
+    "font-code": "pi-web:v1:font-code",
+    "font-ui-size": "pi-web:v1:font-ui-size",
+    "font-content-size": "pi-web:v1:font-content-size",
+    "spinner": "pi-sessions:spinner-style",
+    "notify-on-done": "pi-share:v1:notify-on-done",
+    "done-sound": "pi-share:v1:done-sound",
+    "layout": "pi-sessions:view-layout",
+    "home-view": "pi-web:v1:home-view",
+    "show-btw": "pi-web:v1:show-btw-in-index",
+    "cat": "pi-web:v1:cat:enabled",
+    "cat-focus": "pi-web:v1:cat:focus-min",
+    "cat-break": "pi-web:v1:cat:break-min",
+    "bedtime": "pi-web:v1:cat:bedtime",
+    "wakeup": "pi-web:v1:cat:wakeup",
+    "sleep-min": "pi-web:v1:cat:sleep-min",
+    "auto-title": "pi-web:v1:auto-title:enabled",
+    "auto-title-mode": "pi-web:v1:auto-title:mode",
+    "auto-title-model": "pi-web:v1:auto-title:model",
+    "artifacts": "pi-web:v1:artifacts:enabled",
+    "artifacts-include": "pi-web:v1:artifacts:include",
+    "thinking": "pi-web:v1:toggle:thinking",
+    "tools": "pi-web:v1:toggle:tools",
+    "tool-outputs": "pi-web:v1:toggle:tool-outputs",
+    "terminal-live": "pi-web:v1:terminal-live:enabled",
+}
+
+SETTING_KEYS = set(SETTING_ALIASES.values())
+BOOL_SETTING_KEYS = {
+    "pi-share:v1:notify-on-done",
+    "pi-web:v1:show-btw-in-index",
+    "pi-web:v1:cat:enabled",
+    "pi-web:v1:auto-title:enabled",
+    "pi-web:v1:artifacts:enabled",
+    "pi-web:v1:toggle:thinking",
+    "pi-web:v1:toggle:tools",
+    "pi-web:v1:toggle:tool-outputs",
+    "pi-web:v1:terminal-live:enabled",
+}
+
+
+class CtlError(Exception):
+    """User-facing CLI error; main() prints the message and exits 1."""
+
+
+def agent_dir(env=None, homedir=None):
+    env = os.environ if env is None else env
+    if env.get("PI_CODING_AGENT_DIR"):
+        return Path(env["PI_CODING_AGENT_DIR"]).expanduser()
+    home = Path.home() if homedir is None else Path(homedir)
+    return home / ".pi" / "agent"
+
+
+def state_path(env=None, homedir=None):
+    return agent_dir(env=env, homedir=homedir) / "pi-web" / "pi-web-state.json"
+
+
+def read_state(env=None, homedir=None):
+    path = state_path(env=env, homedir=homedir)
+    try:
+        return json.loads(path.read_text())
+    except FileNotFoundError:
+        return None
+    except (OSError, json.JSONDecodeError) as err:
+        raise CtlError(f"could not read {path}: {err}") from err
+
+
+def discover_base_url(env=None, homedir=None, state=None):
+    """Always loopback. State host is ignored so we never send the token off-box."""
+    if state is None:
+        state = read_state(env=env, homedir=homedir)
+    port = DEFAULT_PORT
+    if isinstance(state, dict) and str(state.get("port") or "").strip():
+        port = str(state["port"]).strip()
+    return f"http://127.0.0.1:{port}"
+
+
+def read_token(env=None, homedir=None):
+    env = os.environ if env is None else env
+    from_env = (env.get("PI_WEB_TOKEN") or "").strip()
+    if from_env:
+        return from_env
+    home = Path.home() if homedir is None else Path(homedir)
+    path = home / ".config" / "pi-web" / "env"
+    try:
+        raw = path.read_text()
+    except OSError:
+        return None
+    for line in raw.splitlines():
+        if line.startswith("PI_WEB_TOKEN="):
+            value = line.split("=", 1)[1].strip()
+            return value or None
+    return None
+
+
+def request_headers(token):
+    headers = {"Accept": "application/json"}
+    if token:
+        headers["X-Pi-Token"] = token
+    return headers
+
+
+def clamp_int(value, lo, hi, fallback):
+    try:
+        n = int(value)
+    except (TypeError, ValueError):
+        return fallback
+    return min(hi, max(lo, n))
+
+
+def parse_weekday(value):
+    if value is None or value == "":
+        return 1
+    key = str(value).strip().lower()
+    if key in WEEKDAYS:
+        return WEEKDAYS[key]
+    try:
+        n = int(key)
+    except ValueError as err:
+        raise CtlError(f"unknown weekday {value!r}; use sun-sat or 0-6") from err
+    if n < 0 or n > 6:
+        raise CtlError(f"weekday must be 0-6, got {value!r}")
+    return n
+
+
+def build_cron(frequency, hour=9, minute=0, weekday=1, every_hours=None):
+    """Match web/src/index/schedules.js buildCron, plus --every-hours."""
+    m = clamp_int(minute, 0, 59, 0)
+    h = clamp_int(hour, 0, 23, 9)
+    d = clamp_int(weekday, 0, 6, 1)
+    if frequency in (None, "", "manual"):
+        return ""
+    if frequency == "hourly":
+        return f"{m} * * * *"
+    if frequency == "daily":
+        return f"{m} {h} * * *"
+    if frequency == "weekdays":
+        return f"{m} {h} * * 1-5"
+    if frequency == "weekly":
+        return f"{m} {h} * * {d}"
+    if frequency == "every-hours":
+        n = clamp_int(every_hours, 1, 23, 1)
+        return f"{m} */{n} * * *"
+    raise CtlError(f"unknown frequency {frequency!r}")
+
+
+def resolve_timezone(value):
+    raw = (value or "").strip()
+    if not raw:
+        return ""
+    compact = raw.lower().replace(" ", "")
+    name = TZ_ALIASES.get(compact) or TZ_ALIASES.get(raw.lower()) or raw
+    try:
+        ZoneInfo(name)
+    except ZoneInfoNotFoundError as err:
+        aliases = ", ".join(sorted(set(TZ_ALIASES)))
+        raise CtlError(
+            f"unknown timezone {value!r}; use an IANA name or one of: {aliases}"
+        ) from err
+    except Exception as err:
+        # zoneinfo can raise other errors on some platforms for junk input.
+        raise CtlError(f"unknown timezone {value!r}: {err}") from err
+    return name
+
+
+def split_model(value):
+    raw = (value or "").strip()
+    if not raw:
+        return "", ""
+    if "/" not in raw:
+        raise CtlError("--model must be provider/id (example: anthropic/claude-sonnet-4-5)")
+    provider, model_id = raw.split("/", 1)
+    provider, model_id = provider.strip(), model_id.strip()
+    if not provider or not model_id:
+        raise CtlError("--model must be provider/id")
+    return provider, model_id
+
+
+def default_name(instructions):
+    line = (instructions or "").strip().splitlines()[0].strip() if instructions else ""
+    if not line:
+        return "Scheduled task"
+    if len(line) > 60:
+        return line[:57].rstrip() + "..."
+    return line
+
+
+def _url_has_token_query(url):
+    return "token=" in url.split("?", 1)[-1].lower() if "?" in url else False
+
+
+class Client:
+    def __init__(self, env=None, homedir=None, urlopen=urllib.request.urlopen, timeout=10):
+        self.env = os.environ if env is None else env
+        self.homedir = homedir
+        self.urlopen = urlopen
+        self.timeout = timeout
+        self.base_url = discover_base_url(env=self.env, homedir=self.homedir)
+        self.token = read_token(env=self.env, homedir=self.homedir)
+
+    def health_ok(self):
+        url = self.base_url + "/"
+        req = urllib.request.Request(url, method="GET")
+        try:
+            with self.urlopen(req, timeout=1) as resp:
+                return getattr(resp, "status", 200) in (200, 401, 403)
+        except urllib.error.HTTPError as err:
+            return err.code in (401, 403)
+        except OSError:
+            return False
+
+    def ensure_running(self):
+        if self.health_ok():
+            return
+        raise CtlError(
+            f"pi-web is not running (tried {self.base_url}). Start it with /pi-web start."
+        )
+
+    def request(self, method, path, body=None, *, data=None, content_type=None, timeout=None, raw=False):
+        """Send one API call. body is JSON-encoded; data + content_type send bytes as-is.
+
+        raw=True returns the response bytes (HTML export, JSONL download).
+        """
+        url = self.base_url + path
+        if _url_has_token_query(url):
+            raise CtlError("refusing to put the token in the query string")
+        headers = request_headers(self.token)
+        if body is not None:
+            data = json.dumps(body).encode()
+            content_type = "application/json"
+        if content_type:
+            headers["Content-Type"] = content_type
+        req = urllib.request.Request(url, data=data, headers=headers, method=method)
+        try:
+            with self.urlopen(req, timeout=timeout or self.timeout) as resp:
+                payload = resp.read()
+        except urllib.error.HTTPError as err:
+            raise CtlError(_api_error_message(err.read(), err)) from err
+        except OSError as err:
+            raise CtlError(f"request failed: {err}") from err
+        if raw:
+            return payload
+        if not payload:
+            return {}
+        try:
+            return json.loads(payload.decode())
+        except (json.JSONDecodeError, UnicodeDecodeError) as err:
+            raise CtlError(f"pi-web returned non-JSON: {payload[:200]!r}") from err
+
+
+def _api_error_message(raw, err):
+    text = raw.decode(errors="replace") if raw else ""
+    try:
+        payload = json.loads(text)
+        if isinstance(payload, dict) and payload.get("error"):
+            return str(payload["error"])
+    except json.JSONDecodeError:
+        pass
+    if text.strip():
+        return f"HTTP {err.code}: {text.strip()[:300]}"
+    return f"HTTP {err.code}"
+
+
+def emit(payload):
+    json.dump(payload, sys.stdout, indent=2)
+    sys.stdout.write("\n")
+
+
+def _resolve_schedule(client, token):
+    token = (token or "").strip()
+    if not token:
+        raise CtlError("schedule id or name is required")
+    data = client.request("GET", "/api/schedules")
+    items = data.get("schedules") or []
+    for sc in items:
+        if sc.get("id") == token:
+            return sc
+    matches = [sc for sc in items if (sc.get("name") or "").lower() == token.lower()]
+    if len(matches) == 1:
+        return matches[0]
+    if len(matches) > 1:
+        ids = ", ".join(sc.get("id", "") for sc in matches)
+        raise CtlError(f"multiple schedules named {token!r}; pass an id: {ids}")
+    raise CtlError(f"schedule not found: {token}")
+
+
+def _schedule_input(sc, **overrides):
+    body = {
+        "name": sc.get("name") or "",
+        "instructions": sc.get("instructions") or "",
+        "modelProvider": sc.get("modelProvider") or "",
+        "modelId": sc.get("modelId") or "",
+        "thinkingLevel": sc.get("thinkingLevel") or "",
+        "projectPath": sc.get("projectPath") or "",
+        "cronExpr": sc.get("cronExpr") or "",
+        "timezone": sc.get("timezone") or "",
+        "enabled": sc.get("enabled", True),
+    }
+    body.update(overrides)
+    return body
+
+
+def cmd_schedule_list(client, _args):
+    emit(client.request("GET", "/api/schedules"))
+
+
+def cmd_schedule_get(client, args):
+    sc = _resolve_schedule(client, args.target)
+    emit({"schedule": sc})
+
+
+def cmd_schedule_create(client, args):
+    instructions = args.instructions
+    if not (instructions or "").strip():
+        raise CtlError("--instructions is required")
+    cron_expr = args.cron
+    if cron_expr is None:
+        frequency = args.frequency
+        if args.every_hours is not None:
+            frequency = "every-hours"
+        elif frequency is None:
+            frequency = "manual"
+        cron_expr = build_cron(
+            frequency,
+            hour=args.hour,
+            minute=args.minute,
+            weekday=parse_weekday(args.weekday),
+            every_hours=args.every_hours,
+        )
+    timezone = resolve_timezone(args.timezone)
+    provider, model_id = split_model(args.model)
+    project = args.project if args.project is not None else os.getcwd()
+    name = (args.name or "").strip() or default_name(instructions)
+    body = {
+        "name": name,
+        "instructions": instructions,
+        "modelProvider": provider,
+        "modelId": model_id,
+        "thinkingLevel": (args.thinking or "").strip(),
+        "projectPath": project,
+        "cronExpr": cron_expr,
+        "timezone": timezone,
+        "enabled": not args.paused,
+    }
+    created = client.request("POST", "/api/schedules", body)
+    emit(created)
+
+
+def cmd_schedule_update(client, args):
+    sc = _resolve_schedule(client, args.target)
+    overrides = {}
+    if args.name:
+        overrides["name"] = args.name
+    if args.instructions:
+        overrides["instructions"] = args.instructions
+    if args.project is not None:
+        overrides["projectPath"] = args.project
+    if args.timezone is not None:
+        overrides["timezone"] = resolve_timezone(args.timezone)
+    if args.thinking is not None:
+        overrides["thinkingLevel"] = args.thinking
+    if args.model is not None:
+        provider, model_id = split_model(args.model)
+        overrides["modelProvider"] = provider
+        overrides["modelId"] = model_id
+    if args.cron is not None:
+        overrides["cronExpr"] = args.cron
+    elif args.frequency or args.every_hours is not None:
+        frequency = "every-hours" if args.every_hours is not None else args.frequency
+        overrides["cronExpr"] = build_cron(
+            frequency,
+            hour=args.hour,
+            minute=args.minute,
+            weekday=parse_weekday(args.weekday),
+            every_hours=args.every_hours,
+        )
+    if args.paused:
+        overrides["enabled"] = False
+    body = _schedule_input(sc, **overrides)
+    emit(client.request("POST", f"/api/schedule?id={sc['id']}", body))
+
+
+def cmd_schedule_delete(client, args):
+    sc = _resolve_schedule(client, args.target)
+    emit(client.request("DELETE", f"/api/schedule?id={sc['id']}"))
+
+
+def cmd_schedule_enable(client, args):
+    sc = _resolve_schedule(client, args.target)
+    body = _schedule_input(sc, enabled=True)
+    emit(client.request("POST", f"/api/schedule?id={sc['id']}", body))
+
+
+def cmd_schedule_disable(client, args):
+    sc = _resolve_schedule(client, args.target)
+    body = _schedule_input(sc, enabled=False)
+    emit(client.request("POST", f"/api/schedule?id={sc['id']}", body))
+
+
+def cmd_schedule_run(client, args):
+    sc = _resolve_schedule(client, args.target)
+    emit(client.request("POST", f"/api/schedule/run?id={sc['id']}", {}))
+
+
+def cmd_schedule_runs(client, args):
+    sc = _resolve_schedule(client, args.target)
+    emit(client.request("GET", f"/api/schedule/runs?id={sc['id']}"))
+
+
+def _project_path(args):
+    if args.project is not None:
+        return args.project
+    return os.getcwd()
+
+
+def notes_append_chunk(existing, text):
+    if (existing or "").strip() and text:
+        return "\n\n" + text
+    return text
+
+
+def cmd_notes_read(client, args):
+    project = _project_path(args)
+    emit(client.request("GET", "/api/scratchpad?project=" + urllib.parse.quote(project)))
+
+
+def cmd_notes_append(client, args):
+    project = _project_path(args)
+    text = args.text if args.text is not None else ""
+    existing = ""
+    try:
+        existing = (client.request("GET", "/api/scratchpad?project=" + urllib.parse.quote(project)).get("content") or "")
+    except CtlError:
+        pass
+    chunk = notes_append_chunk(existing, text)
+    emit(
+        client.request(
+            "POST",
+            "/api/scratchpad",
+            {"project": project, "content": chunk, "mode": "append"},
+        )
+    )
+
+
+def cmd_notes_replace(client, args):
+    project = _project_path(args)
+    emit(
+        client.request(
+            "POST",
+            "/api/scratchpad",
+            {"project": project, "content": args.text if args.text is not None else "", "mode": "replace"},
+        )
+    )
+
+
+def resolve_setting_key(alias):
+    raw = (alias or "").strip()
+    if not raw:
+        raise CtlError("setting name is required")
+    if raw in SETTING_ALIASES:
+        return SETTING_ALIASES[raw]
+    if raw in SETTING_KEYS:
+        return raw
+    aliases = ", ".join(sorted(SETTING_ALIASES))
+    raise CtlError(f"unknown setting {alias!r}; known aliases: {aliases}")
+
+
+def coerce_setting_value(key, value):
+    text = "" if value is None else str(value)
+    if key not in BOOL_SETTING_KEYS:
+        return text
+    lowered = text.strip().lower()
+    if lowered in ("1", "true", "on", "yes"):
+        return "true"
+    if lowered in ("0", "false", "off", "no"):
+        return "false"
+    raise CtlError(f"{key} expects on/off (got {value!r})")
+
+
+def cmd_settings_get(client, args):
+    data = client.request("GET", "/api/settings")
+    settings = data.get("settings") or {}
+    if args.key:
+        key = resolve_setting_key(args.key)
+        emit({"key": key, "value": settings.get(key, "")})
+        return
+    emit({"settings": settings, "aliases": SETTING_ALIASES})
+
+
+def cmd_settings_set(client, args):
+    key = resolve_setting_key(args.key)
+    value = coerce_setting_value(key, args.value)
+    emit(client.request("POST", "/api/settings", {"settings": {key: value}}))
+
+
+# How long `session send --wait` tolerates an idle session that wrote nothing
+# before deciding the message was dropped.
+SEND_STALL_SECONDS = 30
+_sleep = time.sleep
+
+
+def _query(path, **params):
+    pairs = {k: v for k, v in params.items() if v is not None and v != ""}
+    return path + ("?" + urllib.parse.urlencode(pairs) if pairs else "")
+
+
+def _abs_path(path):
+    return os.path.abspath(os.path.expanduser(path))
+
+
+def _require_yes(args, what):
+    if not args.yes:
+        raise CtlError(f"{what} cannot be undone from here; confirm with the user, then pass --yes")
+
+
+def current_session_id(env):
+    path = (env.get("PI_SESSION_FILE") or "").strip()
+    if not path:
+        raise CtlError("no current session (PI_SESSION_FILE is unset); pass a session id, UUID or name")
+    return os.path.basename(path)
+
+
+def pick_session(summaries, token):
+    """Match a UUID, a UUID prefix or a name; exact matches win over partial ones."""
+    lowered = token.lower()
+    tiers = (
+        lambda sm: (sm.get("SessionUUID") or "").lower() == lowered,
+        lambda sm: (sm.get("Name") or "").lower() == lowered,
+        lambda sm: len(lowered) >= 4 and (sm.get("SessionUUID") or "").lower().startswith(lowered),
+        lambda sm: lowered in (sm.get("Name") or "").lower(),
+    )
+    for matches in tiers:
+        hits = [sm for sm in summaries if matches(sm)]
+        if len(hits) == 1:
+            return hits[0]["ID"]
+        if hits:
+            shown = "; ".join(f"{sm.get('SessionUUID')} ({sm.get('Name') or 'unnamed'})" for sm in hits[:5])
+            raise CtlError(f"{len(hits)} sessions match {token!r}; pass a UUID: {shown}")
+    raise CtlError(
+        f"session not found: {token} (sessions in projects hidden by the project filter need the full .jsonl id)"
+    )
+
+
+def resolve_session(client, token, archived=False):
+    """Turn `current`, a .jsonl id, a UUID (prefix) or a name into the API's session id."""
+    token = (token or "").strip()
+    if not token:
+        raise CtlError("session is required: `current`, a session id, a UUID or a name")
+    if token in ("current", "."):
+        return current_session_id(client.env)
+    if token.endswith(".jsonl"):
+        return os.path.basename(token)
+    if archived:
+        projects = client.request("GET", "/api/archive").get("projects") or []
+        summaries = [sm for project in projects for sm in project.get("sessions") or []]
+    else:
+        summaries = client.request("GET", _query("/api/sessions", q=token)).get("sessions") or []
+    return pick_session(summaries, token)
+
+
+def session_url(client, session_id):
+    return client.base_url + _query("/session", id=session_id)
+
+
+def summary_row(sm):
+    model = sm.get("Model") or ""
+    if model and sm.get("ModelProvider"):
+        model = f"{sm['ModelProvider']}/{model}"
+    return {
+        "id": sm.get("ID"),
+        "uuid": sm.get("SessionUUID"),
+        "name": sm.get("Name") or "",
+        "project": sm.get("Project") or "",
+        "lastActivity": sm.get("LastActivity") or "",
+        "messages": sm.get("MessageCount", 0),
+        "model": model,
+    }
+
+
+def _clip(text, limit):
+    text = text.strip()
+    if limit and len(text) > limit:
+        return text[:limit].rstrip() + f" … [{len(text) - limit} more chars]"
+    return text
+
+
+def entry_lines(entry, limit=2000, tools=False):
+    """Render one session entry as transcript lines; entries with nothing to show yield []."""
+    if entry.get("type") == "session_info" and entry.get("name"):
+        return [f"[renamed] {entry['name']}"]
+    message = entry.get("message")
+    if entry.get("type") != "message" or not isinstance(message, dict):
+        return []
+    role = message.get("role") or ""
+    if role == "system" or (role == "toolResult" and not tools):
+        return []
+    content = message.get("content")
+    blocks = [{"type": "text", "text": content}] if isinstance(content, str) else content or []
+    lines = []
+    for block in blocks:
+        kind = block.get("type")
+        if kind == "text" and (block.get("text") or "").strip():
+            lines.append(f"[{role}] {_clip(block['text'], limit)}")
+        elif kind == "toolCall":
+            call = block.get("name") or "tool"
+            if tools:
+                call += " " + _clip(json.dumps(block.get("arguments"), ensure_ascii=False), limit)
+            lines.append(f"[tool] {call}")
+        elif kind == "image":
+            lines.append(f"[{role}] <image>")
+    return lines
+
+
+def last_assistant_text(entries):
+    for entry in reversed(entries):
+        message = entry.get("message")
+        if not isinstance(message, dict) or message.get("role") != "assistant":
+            continue
+        content = message.get("content")
+        if isinstance(content, str):
+            text = content
+        else:
+            text = "\n".join(b.get("text") or "" for b in content or [] if b.get("type") == "text")
+        if text.strip():
+            return text.strip()
+    return ""
+
+
+def encode_multipart(fields, files=()):
+    """fields: name -> text. files: (field, filename, mime type, bytes). Returns (body, content type)."""
+    boundary = "pi-web-ctl-" + uuid.uuid4().hex
+    parts = []
+    for name, value in fields.items():
+        parts.append(
+            f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"\r\n\r\n'.encode() + value.encode() + b"\r\n"
+        )
+    for field, filename, mime, data in files:
+        safe = filename.replace('"', "")
+        parts.append(
+            f'--{boundary}\r\nContent-Disposition: form-data; name="{field}"; filename="{safe}"\r\n'
+            f"Content-Type: {mime}\r\n\r\n".encode()
+            + data
+            + b"\r\n"
+        )
+    parts.append(f"--{boundary}--\r\n".encode())
+    return b"".join(parts), f"multipart/form-data; boundary={boundary}"
+
+
+def _message_text(args):
+    if args.message_file:
+        if args.message_file == "-":
+            return sys.stdin.read()
+        try:
+            return Path(args.message_file).read_text()
+        except OSError as err:
+            raise CtlError(f"could not read {args.message_file}: {err}") from err
+    return args.message or ""
+
+
+def _chat_form(args):
+    message = _message_text(args)
+    files = []
+    for path in args.image or []:
+        try:
+            data = Path(path).read_bytes()
+        except OSError as err:
+            raise CtlError(f"could not read image {path}: {err}") from err
+        mime = mimetypes.guess_type(path)[0] or "application/octet-stream"
+        files.append(("images", os.path.basename(path), mime, data))
+    if not message.strip() and not files:
+        raise CtlError("a message or an image is required (--message, --message-file or --image)")
+    return message, files
+
+
+def _session_total(client, session_id):
+    info = client.request("GET", _query("/api/session", id=session_id, **{"from": 0, "count": 0}))
+    return info.get("total", 0)
+
+
+def wait_for_reply(client, session_id, before_total, timeout):
+    """Block until the run that followed a send finishes; return the entries it wrote."""
+    start = time.monotonic()
+    while True:
+        running = client.request("GET", _query("/api/worker-status", id=session_id)).get("state") == "running"
+        total = _session_total(client, session_id)
+        if not running and total > before_total:
+            # A run can look idle for a moment between two turns; believe it
+            # only when a second look agrees.
+            _sleep(1)
+            still_running = client.request("GET", _query("/api/worker-status", id=session_id)).get("state") == "running"
+            if not still_running and _session_total(client, session_id) == total:
+                window = _query("/api/session", id=session_id, **{"from": before_total, "count": total - before_total})
+                return client.request("GET", window).get("entries") or []
+            continue
+        waited = time.monotonic() - start
+        if not running and waited >= SEND_STALL_SECONDS:
+            raise CtlError(f"the message was accepted but the session wrote nothing in {SEND_STALL_SECONDS}s")
+        if waited >= timeout:
+            raise CtlError(f"still running after {timeout}s; check `pi-web-ctl session status` later")
+        _sleep(1)
+
+
+def cmd_session_list(client, args):
+    project = _abs_path(args.project) if args.project else None
+    data = client.request(
+        "GET", _query("/api/sessions", project=project, q=args.query, limit=args.limit, offset=args.offset)
+    )
+    emit({"total": data.get("total", 0), "sessions": [summary_row(sm) for sm in data.get("sessions") or []]})
+
+
+def cmd_session_get(client, args):
+    sid = resolve_session(client, args.target)
+    info = client.request("GET", _query("/api/session", id=sid, **{"from": 0, "count": 0}))
+    info.pop("entries", None)
+    info.pop("hash", None)
+    info.update(id=sid, url=session_url(client, sid))
+    info["status"] = client.request("GET", _query("/api/worker-status", id=sid))
+    emit(info)
+
+
+def cmd_session_read(client, args):
+    sid = resolve_session(client, args.target)
+    if args.all:
+        data = client.request("GET", _query("/api/session", id=sid), timeout=60)
+    else:
+        # Most entries are tool results and bookkeeping, so over-fetch to end
+        # up with roughly --last visible lines.
+        count = max(args.last, 1) * 6
+        start = max(0, _session_total(client, sid) - count)
+        data = client.request("GET", _query("/api/session", id=sid, **{"from": start, "count": count}), timeout=60)
+    entries = data.get("entries") or []
+    if args.json:
+        emit({"id": sid, "from": data.get("from", 0), "total": data.get("total", 0), "entries": entries})
+        return
+    lines = [line for entry in entries for line in entry_lines(entry, args.max_chars, args.tools)]
+    if not args.all:
+        lines = lines[-args.last :]
+    sys.stdout.write("\n\n".join(lines) + "\n" if lines else "(no messages)\n")
+
+
+def cmd_session_new(client, args):
+    path = _abs_path(args.project) if args.project else os.getcwd()
+    body = {"path": path}
+    if args.like:
+        body["sourceSessionId"] = resolve_session(client, args.like)
+    sid = client.request("POST", "/api/new-session", body)["id"]
+    out = {"ok": True, "id": sid, "project": path, "url": session_url(client, sid)}
+    if args.name:
+        out["name"] = client.request("POST", _query("/api/rename-session", id=sid), {"name": args.name})["name"]
+    if args.model:
+        provider, model_id = split_model(args.model)
+        client.request("POST", _query("/api/set-model", id=sid), {"provider": provider, "modelId": model_id}, timeout=60)
+        out["model"] = args.model
+    if args.thinking:
+        level = client.request("POST", _query("/api/set-thinking-level", id=sid), {"level": args.thinking}, timeout=60)
+        out["thinkingLevel"] = level.get("thinkingLevel")
+    if args.message or args.message_file or args.image:
+        message, files = _chat_form(args)
+        data, content_type = encode_multipart({"message": message}, files)
+        client.request("POST", _query("/api/chat", id=sid), data=data, content_type=content_type, timeout=60)
+        out["sent"] = True
+    emit(out)
+
+
+def cmd_session_rename(client, args):
+    sid = resolve_session(client, args.target)
+    emit(client.request("POST", _query("/api/rename-session", id=sid), {"name": args.name}))
+
+
+def cmd_session_send(client, args):
+    sid = resolve_session(client, args.target)
+    message, files = _chat_form(args)
+    is_current = sid == os.path.basename((client.env.get("PI_SESSION_FILE") or "").strip())
+    if args.wait and is_current:
+        raise CtlError("--wait on the current session would wait for this very turn to end")
+    data, content_type = encode_multipart({"message": message}, files)
+    if args.queue:
+        emit(client.request("POST", _query("/api/chat/queue", id=sid), data=data, content_type=content_type, timeout=60))
+        return
+    before_total = _session_total(client, sid) if args.wait else 0
+    sent = client.request("POST", _query("/api/chat", id=sid), data=data, content_type=content_type, timeout=60)
+    sent.update(id=sid, url=session_url(client, sid))
+    if args.wait:
+        entries = wait_for_reply(client, sid, before_total, args.timeout)
+        sent.update(status="done", reply=last_assistant_text(entries))
+    emit(sent)
+
+
+def cmd_session_cancel(client, args):
+    sid = resolve_session(client, args.target)
+    emit(client.request("POST", _query("/api/chat/cancel", id=sid), {}))
+
+
+def cmd_session_status(client, args):
+    sid = resolve_session(client, args.target)
+    emit(client.request("GET", _query("/api/worker-status", id=sid)))
+
+
+def cmd_session_model(client, args):
+    sid = resolve_session(client, args.target)
+    provider, model_id = split_model(args.model)
+    emit(client.request("POST", _query("/api/set-model", id=sid), {"provider": provider, "modelId": model_id}, timeout=60))
+
+
+def cmd_session_thinking(client, args):
+    sid = resolve_session(client, args.target)
+    emit(client.request("POST", _query("/api/set-thinking-level", id=sid), {"level": args.level}, timeout=60))
+
+
+def cmd_session_commands(client, args):
+    sid = resolve_session(client, args.target)
+    emit(client.request("GET", _query("/api/commands", id=sid, load="1"), timeout=60))
+
+
+def cmd_session_fork(client, args):
+    sid = resolve_session(client, args.target)
+    forked = client.request("POST", _query("/api/fork-session", id=sid), {"entryId": args.entry})
+    forked["url"] = session_url(client, forked.get("id"))
+    emit(forked)
+
+
+def cmd_session_clone(client, args):
+    sid = resolve_session(client, args.target)
+    cloned = client.request("POST", _query("/api/clone-session", id=sid), {"leafId": args.leaf or ""})
+    cloned["url"] = session_url(client, cloned.get("id"))
+    emit(cloned)
+
+
+def cmd_session_label(client, args):
+    sid = resolve_session(client, args.target)
+    emit(client.request("POST", _query("/api/label-session", id=sid), {"entryId": args.entry, "label": args.label}))
+
+
+def cmd_session_archive(client, args):
+    sid = resolve_session(client, args.target)
+    emit(client.request("POST", "/api/archive", {"action": "archive", "id": sid}))
+
+
+def cmd_session_unarchive(client, args):
+    sid = resolve_session(client, args.target, archived=True)
+    emit(client.request("POST", "/api/archive", {"action": "unarchive", "id": sid}))
+
+
+def cmd_session_delete(client, args):
+    _require_yes(args, "deleting a session")
+    sid = resolve_session(client, args.target, archived=args.archived)
+    emit(client.request("POST", "/api/archive", {"action": "delete", "id": sid, "archived": args.archived}))
+
+
+def cmd_session_share(client, args):
+    sid = resolve_session(client, args.target)
+    emit(client.request("POST", _query("/share", id=sid), {}, timeout=120))
+
+
+def _write_download(path, payload):
+    try:
+        Path(path).write_bytes(payload)
+    except OSError as err:
+        raise CtlError(f"could not write {path}: {err}") from err
+    emit({"ok": True, "path": _abs_path(path), "bytes": len(payload)})
+
+
+def cmd_session_export(client, args):
+    sid = resolve_session(client, args.target)
+    _write_download(args.output, client.request("GET", _query("/share", id=sid, preview="1"), timeout=120, raw=True))
+
+
+def cmd_session_download(client, args):
+    sid = resolve_session(client, args.target)
+    _write_download(args.output, client.request("GET", _query("/api/session/raw", id=sid), timeout=120, raw=True))
+
+
+def cmd_session_git(client, args):
+    sid = resolve_session(client, args.target)
+    emit(client.request("GET", _query("/api/git/info", id=sid)))
+
+
+def cmd_session_diff(client, args):
+    sid = resolve_session(client, args.target)
+    emit(client.request("GET", _query("/api/git/diff", id=sid), timeout=60))
+
+
+def cmd_session_rename_branch(client, args):
+    sid = resolve_session(client, args.target)
+    emit(client.request("POST", _query("/api/git/rename-branch", id=sid), {"name": args.name}))
+
+
+def cmd_session_files(client, args):
+    sid = resolve_session(client, args.target)
+    emit(client.request("GET", _query("/api/files", id=sid, q=args.query)))
+
+
+def cmd_queue_list(client, args):
+    sid = resolve_session(client, args.target)
+    emit(client.request("GET", _query("/api/chat/queue", id=sid)))
+
+
+def cmd_queue_remove(client, args):
+    sid = resolve_session(client, args.target)
+    emit(client.request("DELETE", _query("/api/chat/queue", id=sid, position=args.position)))
+
+
+def cmd_queue_take(client, args):
+    sid = resolve_session(client, args.target)
+    taken = client.request("POST", _query("/api/chat/queue/take", id=sid, position=args.position), {})
+    # Image payloads are base64 blobs; the count is what a caller can act on.
+    taken["images"] = len(taken.get("images") or [])
+    emit(taken)
+
+
+def cmd_queue_pause(client, args):
+    sid = resolve_session(client, args.target)
+    emit(client.request("PATCH", _query("/api/chat/queue", id=sid), {"paused": args.paused}))
+
+
+def cmd_project_list(client, args):
+    filtered = "1" if args.filtered else None
+    emit(client.request("GET", _query("/api/projects", filtered=filtered, limit=args.limit, offset=args.offset)))
+
+
+def cmd_project_recent(client, _args):
+    emit(client.request("GET", "/api/recent-locations"))
+
+
+def cmd_project_update(client, args):
+    emit(client.request("POST", "/api/projects", {"action": args.project_action, "path": _abs_path(args.path)}))
+
+
+def cmd_project_bulk(client, args):
+    emit(client.request("POST", "/api/projects", {"action": args.project_action}))
+
+
+def cmd_project_filter(client, args):
+    emit(client.request("POST", "/api/projects", {"action": f"{'enable' if args.state == 'on' else 'disable'}-filter"}))
+
+
+def cmd_project_archive(client, args):
+    emit(client.request("POST", "/api/archive", {"action": args.archive_action, "project": _abs_path(args.path)}))
+
+
+def cmd_project_delete(client, args):
+    _require_yes(args, "deleting every session of a project")
+    body = {"action": "delete", "project": _abs_path(args.path), "archived": args.archived}
+    emit(client.request("POST", "/api/archive", body))
+
+
+def cmd_archive_list(client, _args):
+    data = client.request("GET", "/api/archive")
+    projects = [
+        {"path": p.get("path"), "sessions": [summary_row(sm) for sm in p.get("sessions") or []]}
+        for p in data.get("projects") or []
+    ]
+    emit({"total": data.get("total", 0), "projects": projects})
+
+
+def cmd_annotation_list(client, args):
+    sid = resolve_session(client, args.target)
+    emit(client.request("GET", _query("/api/annotations", session=sid)))
+
+
+def cmd_annotation_add(client, args):
+    sid = resolve_session(client, args.target)
+    body = {
+        "anchorId": args.anchor,
+        "startOffset": args.start,
+        "endOffset": args.end,
+        "kind": args.kind,
+        "text": args.text,
+        "original": args.original or "",
+    }
+    emit(client.request("POST", _query("/api/annotations", session=sid), body))
+
+
+def cmd_annotation_delete(client, args):
+    sid = resolve_session(client, args.target)
+    emit(client.request("DELETE", _query("/api/annotations", session=sid, id=args.id)))
+
+
+def cmd_review_list(client, args):
+    sid = resolve_session(client, args.target)
+    emit(client.request("GET", _query("/api/diff/reviews", session=sid)))
+
+
+def cmd_review_add(client, args):
+    sid = resolve_session(client, args.target)
+    end_line = args.end_line if args.end_line is not None else args.line
+    body = {"file": args.file, "startLine": args.line, "endLine": end_line, "side": args.side, "body": args.body}
+    emit(client.request("POST", _query("/api/diff/reviews", session=sid), body))
+
+
+def cmd_review_delete(client, args):
+    sid = resolve_session(client, args.target)
+    emit(client.request("DELETE", _query("/api/diff/reviews", session=sid, id=args.id)))
+
+
+def cmd_btw_get(client, args):
+    parent = resolve_session(client, args.parent) if args.parent else None
+    emit(client.request("GET", _query("/api/btw", parent=parent)))
+
+
+def cmd_btw_new(client, args):
+    body = {"path": _abs_path(args.project) if args.project else os.getcwd()}
+    if args.parent:
+        body["parent"] = resolve_session(client, args.parent)
+    emit(client.request("POST", "/api/btw/new", body))
+
+
+def cmd_models_list(client, args):
+    data = client.request("GET", _query("/api/models", refresh="1" if args.refresh else None), timeout=30)
+    if args.full:
+        emit(data)
+        return
+    rows = [
+        {
+            "model": f"{m.get('provider')}/{m.get('id')}",
+            "name": m.get("name") or "",
+            "reasoning": bool(m.get("reasoning")),
+            "contextWindow": m.get("contextWindow"),
+        }
+        for m in data.get("models") or []
+    ]
+    emit({"models": rows})
+
+
+def cmd_server_get(client, args):
+    emit(client.request("GET", args.server_path))
+
+
+def cmd_server_status(client, _args):
+    emit({"running": True, "url": client.base_url, "version": client.request("GET", "/api/version")})
+
+
+def cmd_server_check_update(client, _args):
+    emit(client.request("POST", "/api/check-update", {}, timeout=40))
+
+
+def cmd_server_update(client, args):
+    _require_yes(args, "updating pi-web")
+    emit(client.request("POST", "/api/update", {}, timeout=330))
+
+
+def cmd_server_restart(client, args):
+    _require_yes(args, "restarting pi-web (it stops every pi-web run, including this session's)")
+    emit(client.request("POST", "/api/restart", {}))
+
+
+def cmd_api(client, args):
+    if not args.path.startswith("/"):
+        raise CtlError("path must start with / (example: /api/sessions?limit=5)")
+    body = None
+    if args.json is not None:
+        try:
+            body = json.loads(args.json)
+        except json.JSONDecodeError as err:
+            raise CtlError(f"--json is not valid JSON: {err}") from err
+    payload = client.request(args.method.upper(), args.path, body, timeout=args.timeout, raw=True)
+    try:
+        emit(json.loads(payload.decode()))
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        sys.stdout.write(payload.decode(errors="replace"))
+
+
+def _add_schedule_write_flags(parser, *, for_update=False):
+    parser.add_argument("--name")
+    inst = parser.add_argument("--instructions")
+    if not for_update:
+        inst.required = True
+    parser.add_argument("--project", help="Project path (default: current directory)")
+    parser.add_argument("--timezone", help="IANA name or alias (sg, jst, utc, pt, et, …)")
+    parser.add_argument("--model", help="provider/id")
+    parser.add_argument("--thinking")
+    parser.add_argument("--hour", type=int, default=9)
+    parser.add_argument("--minute", type=int, default=0)
+    parser.add_argument("--weekday", default="mon", help="sun-sat or 0-6 (weekly)")
+    parser.add_argument("--paused", action="store_true", help="Create disabled / pause on update")
+    freq = parser.add_mutually_exclusive_group()
+    freq.add_argument("--daily", action="store_const", const="daily", dest="frequency")
+    freq.add_argument("--hourly", action="store_const", const="hourly", dest="frequency")
+    freq.add_argument("--weekdays", action="store_const", const="weekdays", dest="frequency")
+    freq.add_argument("--weekly", action="store_const", const="weekly", dest="frequency")
+    freq.add_argument("--manual", action="store_const", const="manual", dest="frequency")
+    freq.add_argument("--cron", help="Raw 5-field cron expression")
+    freq.add_argument("--every-hours", type=int, dest="every_hours")
+
+
+def build_parser():
+    parser = argparse.ArgumentParser(
+        prog="pi-web-ctl",
+        description="Call the local pi-web HTTP API: sessions, chat, projects, schedules, notes, settings and more.",
+    )
+    sub = parser.add_subparsers(dest="group", required=True)
+
+    sched = sub.add_parser("schedule", help="Create and manage pi-web schedules")
+    sched_sub = sched.add_subparsers(dest="action", required=True)
+
+    p = sched_sub.add_parser("list")
+    p.set_defaults(func=cmd_schedule_list)
+
+    p = sched_sub.add_parser("get")
+    p.add_argument("target", help="Schedule id or exact name")
+    p.set_defaults(func=cmd_schedule_get)
+
+    p = sched_sub.add_parser("create")
+    _add_schedule_write_flags(p)
+    p.set_defaults(func=cmd_schedule_create)
+
+    p = sched_sub.add_parser("update")
+    p.add_argument("target", help="Schedule id or exact name")
+    _add_schedule_write_flags(p, for_update=True)
+    p.set_defaults(func=cmd_schedule_update)
+
+    p = sched_sub.add_parser("delete")
+    p.add_argument("target")
+    p.set_defaults(func=cmd_schedule_delete)
+
+    p = sched_sub.add_parser("enable")
+    p.add_argument("target")
+    p.set_defaults(func=cmd_schedule_enable)
+
+    p = sched_sub.add_parser("disable")
+    p.add_argument("target")
+    p.set_defaults(func=cmd_schedule_disable)
+
+    p = sched_sub.add_parser("run")
+    p.add_argument("target")
+    p.set_defaults(func=cmd_schedule_run)
+
+    p = sched_sub.add_parser("runs")
+    p.add_argument("target")
+    p.set_defaults(func=cmd_schedule_runs)
+
+    notes = sub.add_parser("notes", help="Read or write the per-project scratchpad")
+    notes_sub = notes.add_subparsers(dest="action", required=True)
+    p = notes_sub.add_parser("read")
+    p.add_argument("--project")
+    p.set_defaults(func=cmd_notes_read)
+    p = notes_sub.add_parser("append")
+    p.add_argument("--text", required=True)
+    p.add_argument("--project")
+    p.set_defaults(func=cmd_notes_append)
+    p = notes_sub.add_parser("replace")
+    p.add_argument("--text", required=True)
+    p.add_argument("--project")
+    p.set_defaults(func=cmd_notes_replace)
+
+    settings = sub.add_parser("settings", help="Read or change pi-web settings")
+    settings_sub = settings.add_subparsers(dest="action", required=True)
+    p = settings_sub.add_parser("get")
+    p.add_argument("key", nargs="?", help="Alias or storage key")
+    p.set_defaults(func=cmd_settings_get)
+    p = settings_sub.add_parser("set")
+    p.add_argument("key")
+    p.add_argument("value")
+    p.set_defaults(func=cmd_settings_set)
+
+
+    session_help = "`current`, a .jsonl id, a UUID (or its first characters) or a session name"
+
+    def message_flags(p):
+        p.add_argument("--message", help="Prompt text")
+        p.add_argument("--message-file", help="Read the prompt from a file (- for stdin)")
+        p.add_argument("--image", action="append", help="Attach an image file (repeatable)")
+
+    def group(name, help_text):
+        return sub.add_parser(name, help=help_text).add_subparsers(dest="action", required=True)
+
+    def command(parent, name, func, help_text, target=True, **defaults):
+        p = parent.add_parser(name, help=help_text)
+        if target:
+            p.add_argument("target", help=session_help)
+        p.set_defaults(func=func, **defaults)
+        return p
+
+    session = group("session", "List, read, create, rename, chat with and manage sessions")
+    p = command(session, "list", cmd_session_list, "Sessions, most recently active first", target=False)
+    p.add_argument("--project", help="Only this project path (default: every project shown in the sidebar)")
+    p.add_argument("--query", help="Match name, project, model or UUID")
+    p.add_argument("--limit", type=int, default=20)
+    p.add_argument("--offset", type=int)
+    command(session, "get", cmd_session_get, "Name, project, model, entry count, run state and URL")
+    p = command(session, "read", cmd_session_read, "Print the conversation as text")
+    p.add_argument("--last", type=int, default=20, help="How many of the newest lines to show")
+    p.add_argument("--all", action="store_true", help="The whole session")
+    p.add_argument("--tools", action="store_true", help="Include tool arguments and tool results")
+    p.add_argument("--max-chars", type=int, default=2000, help="Clip each block (0 = no clipping)")
+    p.add_argument("--json", action="store_true", help="Raw entries")
+    p = command(session, "new", cmd_session_new, "Create a session, optionally named and started", target=False)
+    p.add_argument("--project", help="Working directory (default: current directory)")
+    p.add_argument("--name")
+    p.add_argument("--model", help="provider/id")
+    p.add_argument("--thinking", help="off, minimal, low, medium, high, xhigh")
+    p.add_argument("--like", metavar="SESSION", help="Copy model and thinking level from this session")
+    message_flags(p)
+    p = command(session, "rename", cmd_session_rename, "Set the session name")
+    p.add_argument("name")
+    p = command(session, "send", cmd_session_send, "Send a prompt to a session")
+    message_flags(p)
+    p.add_argument("--wait", action="store_true", help="Block until the run ends and print its reply")
+    p.add_argument("--timeout", type=int, default=600, help="Seconds --wait may take")
+    p.add_argument("--queue", action="store_true", help="Queue it behind the current run")
+    command(session, "cancel", cmd_session_cancel, "Stop the running turn")
+    command(session, "status", cmd_session_status, "Run state, model and thinking level")
+    p = command(session, "model", cmd_session_model, "Switch the model")
+    p.add_argument("model", help="provider/id")
+    p = command(session, "thinking", cmd_session_thinking, "Switch the thinking level")
+    p.add_argument("level")
+    command(session, "commands", cmd_session_commands, "Slash commands the session offers")
+    p = command(session, "fork", cmd_session_fork, "New session from the history up to one entry")
+    p.add_argument("--entry", required=True, help="Entry id to fork at")
+    p = command(session, "clone", cmd_session_clone, "New session with the same history")
+    p.add_argument("--leaf", help="Entry id ending the branch to copy (default: the last entry)")
+    p = command(session, "label", cmd_session_label, "Label (bookmark) an entry; an empty label clears it")
+    p.add_argument("--entry", required=True)
+    p.add_argument("--label", default="")
+    command(session, "archive", cmd_session_archive, "Move the session to the archive")
+    command(session, "unarchive", cmd_session_unarchive, "Restore an archived session")
+    p = command(session, "delete", cmd_session_delete, "Delete the session file permanently")
+    p.add_argument("--archived", action="store_true", help="The session is in the archive")
+    p.add_argument("--yes", action="store_true", help="Required: the user confirmed")
+    command(session, "share", cmd_session_share, "Publish a snapshot as a secret GitHub gist")
+    p = command(session, "export", cmd_session_export, "Save a static HTML snapshot")
+    p.add_argument("--output", required=True)
+    p = command(session, "download", cmd_session_download, "Save the raw JSONL")
+    p.add_argument("--output", required=True)
+    command(session, "git", cmd_session_git, "Branch and pull request of the session's directory")
+    command(session, "diff", cmd_session_diff, "Uncommitted diff of the session's directory")
+    p = command(session, "rename-branch", cmd_session_rename_branch, "Rename the checked-out git branch")
+    p.add_argument("name")
+    p = command(session, "files", cmd_session_files, "Files under the session's directory")
+    p.add_argument("--query", default="")
+
+    queue = group("queue", "Messages queued behind a session's current run")
+    command(queue, "list", cmd_queue_list, "Queued messages and the paused flag")
+    p = command(queue, "add", cmd_session_send, "Queue a message", queue=True, wait=False)
+    message_flags(p)
+    for name, func, help_text in (
+        ("remove", cmd_queue_remove, "Drop a queued message"),
+        ("take", cmd_queue_take, "Remove a queued message and print it"),
+    ):
+        p = command(queue, name, func, help_text)
+        p.add_argument("position", type=int)
+    command(queue, "pause", cmd_queue_pause, "Hold the queue", paused=True)
+    command(queue, "resume", cmd_queue_pause, "Release the queue", paused=False)
+
+    project = group("project", "Projects in the sidebar")
+    p = command(project, "list", cmd_project_list, "Projects with session counts and running sessions", target=False)
+    p.add_argument("--filtered", action="store_true", help="Only what the sidebar shows")
+    p.add_argument("--limit", type=int)
+    p.add_argument("--offset", type=int)
+    command(project, "recent", cmd_project_recent, "Recently used directories", target=False)
+    for name, action, help_text in (
+        ("add", "register", "Add a directory as a project, even before it has sessions"),
+        ("remove", "remove", "Forget a project (its sessions stay on disk)"),
+        ("enable", "enable", "Show a project in the sidebar"),
+        ("disable", "disable", "Hide a project from the sidebar"),
+    ):
+        p = command(project, name, cmd_project_update, help_text, target=False, project_action=action)
+        p.add_argument("path")
+    for name, help_text in (("enable-all", "Show every project"), ("disable-all", "Hide every project")):
+        command(project, name, cmd_project_bulk, help_text, target=False, project_action=name)
+    p = command(project, "filter", cmd_project_filter, "Turn the sidebar project filter on or off", target=False)
+    p.add_argument("state", choices=("on", "off"))
+    for name, help_text in (("archive", "Archive every session of a project"), ("unarchive", "Restore them")):
+        p = command(project, name, cmd_project_archive, help_text, target=False, archive_action=name)
+        p.add_argument("path")
+    p = command(project, "delete", cmd_project_delete, "Delete every session of a project", target=False)
+    p.add_argument("path")
+    p.add_argument("--archived", action="store_true", help="Delete the archived sessions")
+    p.add_argument("--yes", action="store_true", help="Required: the user confirmed")
+
+    archive = group("archive", "Archived sessions")
+    command(archive, "list", cmd_archive_list, "Archived sessions by project", target=False)
+
+    annotation = group("annotation", "Highlights and comments on a session transcript")
+    command(annotation, "list", cmd_annotation_list, "Annotations of a session")
+    p = command(annotation, "add", cmd_annotation_add, "Annotate a span of an entry")
+    p.add_argument("--anchor", required=True, help="Element id: entry-<entryId> or artifact-<id>")
+    p.add_argument("--start", type=int, required=True, help="Start character offset")
+    p.add_argument("--end", type=int, required=True, help="End character offset")
+    p.add_argument("--text", default="", help="The comment")
+    p.add_argument("--original", help="The highlighted text")
+    p.add_argument("--kind", default="comment")
+    p = command(annotation, "delete", cmd_annotation_delete, "Remove an annotation")
+    p.add_argument("id")
+
+    review = group("review", "Review comments on a session's working-tree diff")
+    command(review, "list", cmd_review_list, "Review comments of a session")
+    p = command(review, "add", cmd_review_add, "Comment on a line range of the diff")
+    p.add_argument("--file", required=True)
+    p.add_argument("--line", type=int, required=True)
+    p.add_argument("--end-line", type=int)
+    p.add_argument("--side", choices=("new", "old"), default="new")
+    p.add_argument("--body", required=True)
+    p = command(review, "delete", cmd_review_delete, "Remove a review comment")
+    p.add_argument("id")
+
+    btw = group("btw", "Side chats (btw)")
+    p = command(btw, "get", cmd_btw_get, "The active side chat of a session", target=False)
+    p.add_argument("--parent", metavar="SESSION")
+    p = command(btw, "new", cmd_btw_new, "Start a fresh side chat", target=False)
+    p.add_argument("--parent", metavar="SESSION")
+    p.add_argument("--project", help="Working directory (default: current directory)")
+
+    models = group("models", "Models pi can use")
+    p = command(models, "list", cmd_models_list, "Available models as provider/id", target=False)
+    p.add_argument("--refresh", action="store_true")
+    p.add_argument("--full", action="store_true", help="Every field pi reports")
+
+    server = group("server", "The pi-web server itself")
+    command(server, "status", cmd_server_status, "Address and version of the running server", target=False)
+    for name, path, help_text in (
+        ("version", "/api/version", "Installed and latest version"),
+        ("metrics", "/api/metrics", "Process and worker resource usage"),
+        ("sounds", "/api/sounds", "Available notification sounds"),
+    ):
+        command(server, name, cmd_server_get, help_text, target=False, server_path=path)
+    command(server, "check-update", cmd_server_check_update, "Look for a newer release now", target=False)
+    for name, func, help_text in (
+        ("update", cmd_server_update, "Install the latest release"),
+        ("restart", cmd_server_restart, "Restart the server"),
+    ):
+        p = command(server, name, func, help_text, target=False)
+        p.add_argument("--yes", action="store_true", help="Required: the user confirmed")
+
+    p = sub.add_parser("api", help="Call any endpoint directly")
+    p.add_argument("method", help="GET, POST, PUT, PATCH or DELETE")
+    p.add_argument("path", help="Path with its query, e.g. /api/sessions?limit=5")
+    p.add_argument("--json", help="JSON request body")
+    p.add_argument("--timeout", type=int, default=60)
+    p.set_defaults(func=cmd_api)
+
+    return parser
+
+
+def main(argv=None, client=None):
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    try:
+        if client is None:
+            client = Client()
+            client.ensure_running()
+        args.func(client, args)
+    except CtlError as err:
+        print(err, file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
