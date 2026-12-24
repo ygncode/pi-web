@@ -29,6 +29,17 @@ describe('SessionSidebarProjects', () => {
     expect(screen.getByText('2 / 2 projects')).toBeInTheDocument();
   });
 
+  it('opens settings from the footer', async () => {
+    const { index } = await twoProjects();
+    const pushState = vi.spyOn(window.history, 'pushState').mockImplementation(() => {});
+    render(SessionSidebarProjects, { props: { cwd: '/repo/a', index } });
+    const link = screen.getByRole('link', { name: 'Settings' });
+    expect(link).toHaveAttribute('href', '/settings');
+    await userEvent.click(link);
+    expect(pushState).toHaveBeenCalledWith({}, '', '/settings');
+    pushState.mockRestore();
+  });
+
   it('expands and collapses a project', async () => {
     const { index } = await twoProjects();
     render(SessionSidebarProjects, { props: { cwd: '/repo/a', index } });

@@ -9,6 +9,7 @@
     FolderOpen,
     Pencil,
     Plus,
+    Settings,
     Trash2,
   } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
@@ -334,5 +335,16 @@
 <SidebarArchive />
 
 <div class="tree-status">
-  {t('session.projectsStatus', { loaded: projects.length, total: projects.length })}
+  <span>
+    {t('session.projectsStatus', { loaded: projects.length, total: projects.length })}
+  </span>
+  <a
+    href="/settings"
+    class="sidebar-settings-link"
+    title={`${t('common.settings')} (⌘,)`}
+    aria-label={t('common.settings')}
+    onclick={(event) => handleNavClick(event, '/settings')}
+  >
+    {@html icon(Settings, { size: 14 })}
+  </a>
 </div>

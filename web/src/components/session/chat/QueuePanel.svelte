@@ -1,6 +1,15 @@
 <script>
   import { onMount } from 'svelte';
-  import { icon, Play, Pause, X, CornerDownRight, Layers, Image } from '../../../shared/icons.js';
+  import {
+    icon,
+    ArrowUp,
+    Play,
+    Pause,
+    X,
+    CornerDownRight,
+    Layers,
+    Image,
+  } from '../../../shared/icons.js';
   import { t } from '../../../shared/i18n.js';
 
   let { store } = $props();
@@ -232,9 +241,23 @@
           {#if item.kind === 'steer'}
             <span class="pi-queue-item-tag">{t('composer.steerTag')}</span>
           {/if}
+          {#if item.kind === 'queued'}
+            <button
+              type="button"
+              class="pi-queue-item-action pi-queue-item-send"
+              title={t('composer.queueSendNow')}
+              aria-label={t('composer.queueSendNow')}
+              onclick={(event) => {
+                event.stopPropagation();
+                store.actions.sendNow?.(item.id);
+              }}
+            >
+              {@html icon(ArrowUp, { size: 12 })}
+            </button>
+          {/if}
           <button
             type="button"
-            class="pi-queue-item-remove"
+            class="pi-queue-item-action pi-queue-item-remove"
             aria-label={t('composer.removeQueued')}
             onclick={(event) => {
               event.stopPropagation();

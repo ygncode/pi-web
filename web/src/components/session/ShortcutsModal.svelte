@@ -54,6 +54,12 @@
           keysWin: ['Enter'],
           note: t('shortcuts.noteInsideInput'),
         },
+        {
+          desc: t('shortcuts.steer'),
+          keys: ['⌃', '↩'],
+          keysWin: ['Ctrl', 'Enter'],
+          note: t('shortcuts.noteInsideInput'),
+        },
       ],
     },
     {

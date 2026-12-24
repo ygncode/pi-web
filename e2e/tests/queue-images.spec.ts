@@ -1,5 +1,5 @@
 import { test, expect, collapseScratchpad } from "../lib/test";
-import { buildSession, realWorkingDir, uniqueSessionName, writeSession } from "../lib/sessions";
+import { buildSession, realWorkingDir, uniqueSessionName, writeIdleSession } from "../lib/sessions";
 
 // Queued messages carry their images on the server (chat_queue_images), so an
 // image message survives a reload, drains with its images, and can still be
@@ -23,27 +23,27 @@ const GIF_NOTE = `image/gif/${GIF.length}`;
 test.describe("queue with images (stubbed pi)", () => {
   async function openRunningSession(page, sessionsDir, testInfo, prefix, slowMs) {
     const { entries } = buildSession({ cwd: realWorkingDir() });
-    const id = writeSession(sessionsDir, uniqueSessionName(testInfo, prefix), entries);
+    const id = writeIdleSession(sessionsDir, uniqueSessionName(testInfo, prefix), entries);
     await collapseScratchpad(page);
     await page.goto(`/session?id=${encodeURIComponent(id)}`);
     await expect(page.locator("#pi-chat-composer")).toHaveAttribute("data-chat-available", "true");
     const textarea = page.locator("#pi-chat-message");
     await textarea.fill(`task A [[slow:${slowMs}]]`);
     await page.locator("#pi-chat-send").click();
-    await expect(page.locator("#pi-chat-queue")).toBeVisible();
+    await expect(page.locator("#pi-chat-cancel")).toBeVisible();
     return textarea;
   }
 
   async function queueImageMessage(page, textarea, text, files) {
-    // The composer is empty after the send, so Queue starts disabled ...
+    // The composer is empty after the send, so the action button is Stop ...
     await expect(textarea).toHaveValue("");
-    await expect(page.locator("#pi-chat-queue")).toBeDisabled();
+    await expect(page.locator("#pi-chat-send")).toBeHidden();
     await page.locator("#pi-chat-images").setInputFiles(files);
     await expect(page.locator(".pi-chat-attachment img")).toHaveCount(files.length);
     // ... and attaching alone must enable it, so an image-only draft can be queued.
-    await expect(page.locator("#pi-chat-queue")).toBeEnabled();
+    await expect(page.locator("#pi-chat-send")).toBeEnabled();
     if (text) await textarea.fill(text);
-    await page.locator("#pi-chat-queue").click();
+    await page.locator("#pi-chat-send").click();
     const row = page.locator(".pi-queue-item");
     await expect(row).toHaveCount(1, { timeout: 15000 });
     // The composer hands the images to the queue; nothing lingers locally.
@@ -131,7 +131,7 @@ test.describe("queue with images (stubbed pi)", () => {
 
     const msg = `qimg-edit-${testInfo.workerIndex}-${Date.now()}`;
     await textarea.fill(msg);
-    await page.locator("#pi-chat-send").click();
+    await textarea.press("Control+Enter");
     await expect(page.locator("#messages")).toContainText(
       `Stub reply: ${msg} (images: ${PNG_NOTE})`,
       { timeout: 20000 },

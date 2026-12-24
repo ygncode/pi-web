@@ -51,6 +51,24 @@ describe('setupTextareaControls', () => {
     expect(mobileEnter.defaultPrevented).toBe(false);
   });
 
+  it('steers on Ctrl+Enter and Cmd+Enter instead of submitting', () => {
+    const parts = createParts();
+    const steerDraft = vi.fn();
+    setupTextareaControls({ ...parts, steerDraft });
+    for (const modifier of ['ctrlKey', 'metaKey']) {
+      const event = new KeyboardEvent('keydown', {
+        key: 'Enter',
+        [modifier]: true,
+        bubbles: true,
+        cancelable: true,
+      });
+      parts.textarea.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(true);
+    }
+    expect(steerDraft).toHaveBeenCalledTimes(2);
+    expect(parts.form.requestSubmit).not.toHaveBeenCalled();
+  });
+
   it('delegates palette keys before submit handling', () => {
     const parts = createParts();
     const slash = { handleKeydown: vi.fn(() => true) };

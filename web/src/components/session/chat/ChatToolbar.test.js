@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { tick } from 'svelte';
 import { cleanup, render } from '@testing-library/svelte';
 import ChatToolbar from './ChatToolbar.svelte';
 import { ChatToolbarState } from './chat-toolbar-state.svelte.js';
@@ -20,12 +21,24 @@ describe('ChatToolbar', () => {
     expect(document.getElementById('pi-chat-thinking-label').disabled).toBe(false);
     expect(document.getElementById('pi-chat-model-label').textContent).toBe('gpt-test');
     expect(document.getElementById('pi-chat-model-label').style.display).toBe('');
-    // Cancel + Queue surface only while a response is running; Send becomes Steer.
-    expect(document.getElementById('pi-chat-cancel').style.display).toBe('');
-    expect(document.getElementById('pi-chat-cancel').textContent).toBe('Cancel');
-    expect(document.getElementById('pi-chat-queue').style.display).toBe('');
-    expect(document.getElementById('pi-chat-queue').textContent).toBe('Queue');
-    expect(document.getElementById('pi-chat-send').textContent).toBe('Steer');
+  });
+
+  it('shows one action: stop while running, queue once there is a draft', async () => {
+    const toolbar = new ChatToolbarState();
+    toolbar.setStatus('running', 'running');
+    render(ChatToolbar, { props: { chatAvailable: true, toolbar } });
+    const cancel = document.getElementById('pi-chat-cancel');
+    const send = document.getElementById('pi-chat-send');
+
+    expect(cancel.style.display).toBe('');
+    expect(cancel.getAttribute('aria-label')).toBe('Cancel running response');
+    expect(send.style.display).toBe('none');
+
+    toolbar.setHasDraft(true);
+    await tick();
+    expect(cancel.style.display).toBe('none');
+    expect(send.style.display).toBe('');
+    expect(send.getAttribute('aria-label')).toMatch(/^Queue/);
   });
 
   it('falls back to defaults and hides controls when unavailable', () => {
@@ -48,8 +61,8 @@ describe('ChatToolbar', () => {
 
     expect(document.getElementById('pi-chat-status').textContent).toBe('idle');
     expect(document.getElementById('pi-chat-cancel').style.display).toBe('none');
-    expect(document.getElementById('pi-chat-queue').style.display).toBe('none');
-    expect(document.getElementById('pi-chat-send').textContent).toBe('Send');
+    expect(document.getElementById('pi-chat-send').style.display).toBe('');
+    expect(document.getElementById('pi-chat-send').getAttribute('aria-label')).toBe('Send');
   });
 
   it('explains on the cancel button when the run is outside pi-web', () => {

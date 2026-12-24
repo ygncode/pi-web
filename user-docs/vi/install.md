@@ -4,60 +4,60 @@
 
 ### Điều khiển từ xa
 
-- Tiếp tục bất kỳ phiên nào từ trình duyệt bằng văn bản hoặc tệp đính kèm hình ảnh
-- Điều hướng một phản hồi đang chạy bằng một tin nhắn tiếp theo, hoặc xếp hàng tin nhắn để gửi khi nó kết thúc
-- Bảng `/` cho các mẫu prompt và kỹ năng, tự động hoàn thành `@` cho tệp và thư mục trong dự án
-- Bắt đầu một phiên hoàn toàn mới cho bất kỳ đường dẫn dự án nào, ngay từ giao diện web
-- Chuyển đổi mô hình và bộ chọn mức suy nghĩ trong trình duyệt, theo từng phiên
-- Trạng thái worker theo từng phiên (nhàn rỗi / đang chạy / lỗi) với tự động phục hồi khi gặp sự cố
-- Nhiều phiên chạy song song — bắt đầu công việc trong một phiên, xem một phiên khác truyền dữ liệu
-- Các lịch chạy prompt theo hẹn giờ (`/schedules`), mỗi lần chạy trong một phiên mới
-- Các cuộc trò chuyện phụ nổi btw để hỏi nhanh bên cạnh một phiên
-- Xem lại diff git chưa commit, bình luận trên các dòng, và gửi bài xem lại cho pi
-- `PI_WEB_TOKEN` để phơi bày an toàn qua LAN — mặc định được yêu cầu cho bất kỳ bind không phải loopback nào được chỉ định rõ
+- Tiếp tục bất kỳ phiên nào từ trình duyệt, kèm tệp đính kèm dạng văn bản hoặc hình ảnh
+- Điều hướng phản hồi đang chạy bằng một tin nhắn tiếp theo, hoặc xếp tin nhắn vào hàng đợi để gửi khi phản hồi kết thúc
+- Bảng lệnh `/` cho mẫu prompt và skill, tự động hoàn thành `@` cho tệp và thư mục trong dự án
+- Bắt đầu một phiên hoàn toàn mới với bất kỳ đường dẫn dự án nào, ngay từ giao diện web
+- Chuyển đổi mô hình và chọn mức độ suy nghĩ ngay trong trình duyệt, theo từng phiên
+- Trạng thái worker theo từng phiên (rảnh / đang chạy / lỗi) với khả năng tự động khôi phục khi gặp sự cố
+- Nhiều phiên chạy song song — khởi động công việc ở phiên này, theo dõi phiên khác đang truyền trực tiếp
+- Lịch chạy prompt theo hẹn giờ (`/schedules`), mỗi lần chạy trong một phiên mới
+- Các cuộc trò chuyện phụ btw dạng cửa sổ nổi để hỏi nhanh bên cạnh một phiên
+- Xem lại git diff chưa commit, bình luận trên từng dòng và gửi bản đánh giá cho pi
+- `PI_WEB_TOKEN` để mở truy cập qua LAN an toàn — mặc định bắt buộc với mọi bind non-loopback được chỉ định rõ ràng
 
-### Đọc các phiên
+### Đọc phiên
 
-- Duyệt các phiên theo dự án, tìm kiếm theo tên, và điều hướng toàn bộ cây tin nhắn
-- Đổi tên phiên, và lưu trữ hoặc xóa phiên hoặc toàn bộ dự án, từ thanh bên
+- Duyệt phiên theo dự án, tìm kiếm theo tên và di chuyển trong toàn bộ cây tin nhắn
+- Đổi tên phiên, lưu trữ hoặc xóa phiên hay toàn bộ dự án, ngay từ thanh bên
 - Tự động đặt tiêu đề phiên
-- Tab Artifacts cho các tệp agent đã viết và các khối mã lớn hơn; ghi chú và chú thích trong cùng thanh bên
-- Cập nhật tăng dần trực tiếp khi pi vẫn đang chạy (qua fsnotify; độ trễ ~ms)
-- Chế độ theo dõi để theo dõi các phiên đang hoạt động
-- Liên kết sâu đến từng tin nhắn
-- Token, chi phí và mức sử dụng mô hình theo từng phiên
-- Thông báo âm thanh, trình duyệt và (qua HTTPS) đẩy khi phản hồi đã sẵn sàng
-- Tải xuống một phiên dưới dạng JSONL
+- Tab Artifacts cho các tệp do agent viết và các khối mã lớn; ghi chú và chú thích nằm trong cùng thanh bên
+- Cập nhật tăng dần trực tiếp trong khi pi vẫn đang chạy (qua fsnotify; độ trễ cỡ ~ms)
+- Chế độ theo dõi để bám theo các phiên đang hoạt động
+- Liên kết sâu đến từng tin nhắn riêng lẻ
+- Mức sử dụng token, chi phí và mô hình theo từng phiên
+- Thông báo bằng âm thanh, trình duyệt và (qua HTTPS) thông báo đẩy khi có phản hồi
+- Tải phiên xuống dưới dạng JSONL
 - Chia sẻ ảnh chụp tĩnh dưới dạng GitHub Gist bí mật
-- Các lệnh `/web`, `/remote`, `/refresh`, và `/pi-web` (`status`, `version`, `path`, `token`, `set-token`, `start`, `stop`, `restart`, `remote`, `update`) của pi để mở phiên, QR từ xa, đồng bộ phiên, và quản lý máy chủ cùng token của nó
-- `/skill:pi-web` (`pi-web-ctl`) để một phiên có thể điều khiển pi-web bằng ngôn ngữ tự nhiên: tạo, đổi tên và nhắn tin cho các phiên, thêm dự án, và quản lý lịch, sổ tay dự án và cài đặt
+- Các lệnh pi `/web`, `/remote`, `/refresh` và `/pi-web` (`status`, `version`, `path`, `token`, `set-token`, `start`, `stop`, `restart`, `remote`, `update`) để mở phiên, hiện mã QR truy cập từ xa, đồng bộ phiên, cũng như quản lý máy chủ và token của nó
+- `/skill:pi-web` (`pi-web-ctl`) để một phiên có thể điều khiển pi-web bằng ngôn ngữ tự nhiên: tạo, đổi tên và nhắn tin cho phiên, thêm dự án, cũng như quản lý lịch chạy, sổ ghi chú của dự án và cài đặt
 
 ## Yêu cầu
 
-- [Go](https://go.dev) 1.25+ (chỉ để build từ mã nguồn)
-- `pi` trên `PATH` của bạn để chat/chuyển đổi mô hình trong trình duyệt
+- [Go](https://go.dev) 1.25+ (chỉ khi build từ mã nguồn)
+- `pi` có trong `PATH` để trò chuyện/chuyển đổi mô hình trên trình duyệt
 - Tùy chọn: `gh` để chia sẻ
-- Trên Windows: pi cần một shell bash cho công cụ shell của nó — [Git for Windows](https://git-scm.com/download/win) là đủ (xem tài liệu Windows của pi)
+- Trên Windows: pi cần một bash shell cho công cụ shell của nó — [Git for Windows](https://git-scm.com/download/win) là đủ (xem tài liệu Windows của pi)
 
 ## Cài đặt
 
-### Gói Pi (khuyến nghị)
+### Gói pi (khuyến nghị)
 
 ```bash
 pi install npm:@ygncode/pi-web@beta
 ```
 
-Lệnh đơn này:
-- Cài đặt gói npm pi dưới thư mục gói của pi
+Chỉ một lệnh này sẽ:
+- Cài gói pi từ npm vào thư mục gói của pi
 - Chạy script `postinstall` của gói (`install.sh`, hoặc `install.ps1` trên Windows)
-- Tải xuống binary pi-web khớp với phiên bản gói và nền tảng của bạn từ GitHub Releases
+- Tải tệp nhị phân pi-web khớp với phiên bản gói và nền tảng của bạn từ GitHub Releases
 - Cài đặt nó vào `~/.pi/agent/bin/pi-web` (`pi-web.exe` trên Windows)
-- Thiết lập tự động khởi động khi đăng nhập (launchd trên macOS, systemd trên Linux, trình khởi chạy Run-key trên Windows)
-- Đăng ký các lệnh `/web`, `/remote`, `/refresh`, và `/pi-web` của pi (chạy `/pi-web help` để xem các lệnh con của nó, bao gồm `token` và `set-token`)
+- Thiết lập tự khởi động khi đăng nhập (launchd trên macOS, systemd trên Linux, trình khởi chạy qua khóa Run trên Windows)
+- Đăng ký các lệnh pi `/web`, `/remote`, `/refresh` và `/pi-web` (chạy `/pi-web help` để xem các lệnh con, bao gồm `token` và `set-token`)
 
-Tự động đặt tiêu đề phiên được tích hợp trong pi-web (không phải extension) và được cấu hình trên trang `/settings`. Nó được bật theo mặc định: pi-web tự động đặt tên các phiên bằng heuristic từ ngữ tích hợp miễn phí (không dùng AI), đặt lại tiêu đề sau mỗi tin nhắn mới. Bạn có thể chuyển sang đặt tiêu đề một lần cho mỗi phiên, và/hoặc chọn một mô hình để viết tiêu đề thông minh hơn thay vì heuristic.
+Tính năng tự động đặt tiêu đề phiên được tích hợp sẵn trong pi-web (không phải trong extension) và được cấu hình trên trang `/settings`. Tính năng này bật theo mặc định: pi-web tự động đặt tên phiên bằng một thuật toán heuristic từ ngữ tích hợp sẵn, miễn phí (không dùng AI), và đặt lại tiêu đề mỗi khi có tin nhắn mới. Bạn có thể chuyển sang chỉ đặt tiêu đề một lần cho mỗi phiên, và/hoặc chọn một mô hình để viết tiêu đề thông minh hơn thay cho heuristic.
 
-Trên Linux, tự động khởi động được cấu hình như một dịch vụ systemd của người dùng tại `~/.config/systemd/user/pi-web.service`. Trình cài đặt ghi lại `ExecStart` của nó thành đường dẫn binary thực tế đã cài đặt. Nếu Tailscale khả dụng khi chạy, pi-web xuất bản máy chủ localhost bằng Tailscale Serve HTTPS. Nếu systemd của người dùng không khả dụng, hãy chạy thủ công bằng `~/.pi/agent/bin/pi-web -o`.
+Trên Linux, tính năng tự khởi động được cấu hình dưới dạng dịch vụ systemd của người dùng tại `~/.config/systemd/user/pi-web.service`. Trình cài đặt ghi lại `ExecStart` của dịch vụ thành đường dẫn thực tế của tệp nhị phân đã cài. Nếu Tailscale khả dụng khi chạy, pi-web sẽ công bố máy chủ localhost qua HTTPS bằng Tailscale Serve. Nếu systemd của người dùng không khả dụng, hãy chạy thủ công bằng `~/.pi/agent/bin/pi-web -o`.
 
 Để chỉ cài đặt cho một dự án cụ thể (chia sẻ với nhóm của bạn qua `.pi/settings.json`):
 
@@ -65,9 +65,9 @@ Trên Linux, tự động khởi động được cấu hình như một dịch 
 pi install -l npm:@ygncode/pi-web@beta
 ```
 
-Sau đó khởi động lại pi (hoặc chạy `/reload`), và sử dụng `/web`, `/pi-web`, `/remote`, `/refresh`. Quản lý token truy cập của bạn bằng `/pi-web token` và `/pi-web set-token`.
+Sau đó khởi động lại pi (hoặc chạy `/reload`), rồi dùng `/web`, `/pi-web`, `/remote`, `/refresh`. Quản lý token truy cập của bạn bằng `/pi-web token` và `/pi-web set-token`.
 
-Nếu npm bị hủy với `ENOTEMPTY` khi đổi tên `@ygncode/pi-web`, hãy xóa các thư mục sao lưu ẩn cũ của npm và cài đặt lại kênh beta:
+Nếu npm dừng với lỗi `ENOTEMPTY` khi đổi tên `@ygncode/pi-web`, hãy xóa các thư mục sao lưu ẩn cũ của npm rồi cài lại kênh beta:
 
 ```bash
 rm -rf ~/.pi/agent/npm/node_modules/@ygncode/.pi-web-*
@@ -88,11 +88,11 @@ Windows (PowerShell):
 irm https://raw.githubusercontent.com/ygncode/pi-web/main/install.ps1 | iex
 ```
 
-Lệnh này tải xuống binary pi-web mới nhất, cài đặt nó vào `/usr/local/bin` (`~/.pi/agent/bin` trên Windows), và thiết lập tự động khởi động khi đăng nhập. Không cần Go, Node, hay pi.
+Lệnh này tải tệp nhị phân pi-web mới nhất, cài đặt vào `/usr/local/bin` (`~/.pi/agent/bin` trên Windows) và thiết lập tự khởi động khi đăng nhập. Không cần Go, Node hay pi.
 
-### Tải xuống binary
+### Tải tệp nhị phân
 
-Các binary dựng sẵn được đính kèm vào mỗi [GitHub Release](https://github.com/ygncode/pi-web/releases).
+Các tệp nhị phân dựng sẵn được đính kèm trong mỗi [GitHub Release](https://github.com/ygncode/pi-web/releases).
 
 ```bash
 # macOS (Apple Silicon)
@@ -120,7 +120,7 @@ irm -OutFile pi-web.exe https://github.com/ygncode/pi-web/releases/latest/downlo
 irm -OutFile pi-web.exe https://github.com/ygncode/pi-web/releases/latest/download/pi-web-windows-arm64.exe
 ```
 
-Sau đó di chuyển nó vào PATH của bạn:
+Sau đó chuyển nó vào PATH của bạn:
 
 ```bash
 cp pi-web ~/.pi/agent/bin/
@@ -139,27 +139,40 @@ make build   # builds the Vite bundle, then embeds it into the Go binary
 cp pi-web ~/.pi/agent/bin/
 ```
 
-Bundle frontend được nhúng bởi `web/assets_embed.go`, vì vậy `go build` cần `web/dist` tồn tại trước. `make build` thực hiện cả hai bước theo thứ tự; nếu bạn build thủ công, hãy chạy `npm --prefix web install && npm --prefix web run build` trước `go build ./cmd/pi-web`.
+Bundle frontend được nhúng bởi `web/assets_embed.go`, nên `go build` cần
+`web/dist` tồn tại trước. `make build` thực hiện cả hai bước theo đúng thứ tự; nếu bạn build
+thủ công, hãy chạy `npm --prefix web install && npm --prefix web run build` trước
+`go build ./cmd/pi-web`.
 
-### Phát triển song song với một bản cài đặt đang chạy
+### Phát triển song song với một phiên bản đã cài đặt
 
-Để bản cài đặt đang chạy trên cổng `31415`, sau đó khởi động bản checkout mã nguồn ở chế độ phát triển:
+Để phiên bản đã cài đặt tiếp tục chạy trên cổng `31415`, sau đó khởi động bản checkout
+mã nguồn ở chế độ phát triển:
 
 ```bash
 make dev
 ```
 
-Mở `http://127.0.0.1:31416`. `make dev` thiết lập môi trường phát triển nội bộ `PI_WEB_DEV=1`, vì vậy bản checkout mã nguồn chia sẻ phiên, cài đặt và dữ liệu SQLite với bản cài đặt trong khi vẫn giữ một khóa runtime và tệp trạng thái phát triển riêng. Các bản cài đặt thường và các bản khởi chạy thủ công không thay đổi và giữ hành vi một-phiên-bản gốc.
+Mở `http://127.0.0.1:31416`. `make dev` đặt môi trường phát triển nội bộ `PI_WEB_DEV=1`,
+nhờ đó bản checkout mã nguồn dùng chung phiên, cài đặt và
+dữ liệu SQLite với phiên bản đã cài đặt, đồng thời giữ khóa runtime và tệp trạng thái
+riêng cho việc phát triển. Các phiên bản được cài đặt thông thường và được khởi chạy thủ công
+không thay đổi và vẫn giữ hành vi chỉ chạy một phiên bản như ban đầu.
 
-Để ngăn công việc tự động trùng lặp, chế độ phát triển không chạy vòng lặp lịch, bộ xử lý hàng đợi chat, tự động đặt tiêu đề, hay thông báo đẩy. Các yêu cầu trực tiếp thực hiện qua giao diện phát triển vẫn hoạt động. Không điều khiển cùng một phiên chat từ cả hai bản cài đặt cùng lúc; mỗi tiến trình có trình quản lý worker RPC riêng.
+Để tránh trùng lặp công việc tự động, chế độ phát triển không chạy
+vòng lặp lịch, trình xử lý hàng đợi trò chuyện, tự động đặt tiêu đề hay thông báo đẩy. Các yêu cầu
+trực tiếp được thực hiện qua giao diện phát triển vẫn hoạt động. Không điều khiển cùng một
+phiên trò chuyện từ cả hai phiên bản cùng lúc; mỗi tiến trình có trình quản lý
+worker RPC riêng.
 
-`make dev` yêu cầu [Air](https://github.com/air-verse/air) để tải lại nóng Go:
+`make dev` yêu cầu [Air](https://github.com/air-verse/air) để hot reload Go:
 
 ```bash
 go install github.com/air-verse/air@latest
 ```
 
-`PI_WEB_DEV` là hạ tầng của harness phát triển, không phải chế độ đa-bản-cài đặt production được hỗ trợ.
+`PI_WEB_DEV` là cơ chế nội bộ phục vụ phát triển, không phải chế độ chạy nhiều phiên bản
+được hỗ trợ cho môi trường production.
 
 ## Gỡ cài đặt
 
@@ -167,14 +180,17 @@ go install github.com/air-verse/air@latest
 pi remove npm:@ygncode/pi-web@beta
 ```
 
-Lệnh này chạy script `preuninstall` của gói (`uninstall.sh`, hoặc `uninstall.ps1` trên Windows), dừng bản cài đặt đang chạy và xóa:
+Lệnh này chạy script `preuninstall` của gói (`uninstall.sh`, hoặc `uninstall.ps1`
+trên Windows), script này dừng phiên bản đang chạy và xóa:
 
-- binary pi-web (`~/.pi/agent/bin/pi-web`, hoặc `/usr/local/bin/pi-web` đối với bản cài đặt độc lập)
+- tệp nhị phân pi-web (`~/.pi/agent/bin/pi-web`, hoặc `/usr/local/bin/pi-web` với bản cài đặt độc lập)
 - tệp phiên bản (`~/.pi/agent/pi-web-version`)
 - tệp trạng thái runtime (`~/.pi/agent/pi-web/pi-web-state.json`)
-- cấu hình tự động khởi động (launchd plist trên macOS, systemd user service trên Linux, mục Run-key + script khởi chạy trên Windows)
+- cấu hình tự khởi động (plist launchd trên macOS, dịch vụ systemd của người dùng trên Linux, mục khóa Run + các script khởi chạy trên Windows)
 
-Dữ liệu của bạn được bảo toàn để lần cài đặt lại sau này tiếp tục từ nơi bạn đã dừng: `~/.pi/agent/pi-web.sqlite`, các tệp phiên của bạn dưới `~/.pi/agent/sessions/`, và `~/.config/pi-web/env` (bao gồm `PI_WEB_TOKEN`). Hãy xóa thủ công những thứ đó nếu bạn muốn bắt đầu lại từ đầu.
+Dữ liệu của bạn được giữ lại để lần cài đặt lại sau này tiếp tục từ nơi bạn đã dừng:
+`~/.pi/agent/pi-web.sqlite`, các tệp phiên của bạn trong `~/.pi/agent/sessions/`,
+và `~/.config/pi-web/env` (bao gồm `PI_WEB_TOKEN`). Hãy xóa chúng thủ công nếu bạn muốn bắt đầu lại từ đầu.
 
 ## Sử dụng
 
@@ -195,15 +211,15 @@ pi-web --host 127.0.0.1
 PI_WEB_TOKEN=$(openssl rand -hex 16) pi-web --host 192.168.1.50
 ```
 
-Theo mặc định, pi-web bind vào `127.0.0.1`. Nếu Tailscale đang chạy với MagicDNS **và `PI_WEB_TOKEN` được thiết lập**, pi-web cũng chạy `tailscale serve --bg --https=<port> http://127.0.0.1:<port>` và in URL tailnet HTTPS. Nếu không có token, pi-web chỉ giữ loopback và bỏ qua Tailscale Serve, để các peer trong tailnet không thể truy cập agent mà không xác thực. Bất kỳ bind không phải loopback nào được chỉ định rõ cũng yêu cầu `PI_WEB_TOKEN` được thiết lập; truyền `--insecure` để ghi đè cho việc kiểm thử cục bộ.
+Theo mặc định, pi-web bind vào `127.0.0.1`. Nếu Tailscale đang chạy với MagicDNS **và `PI_WEB_TOKEN` đã được đặt**, pi-web cũng chạy `tailscale serve --bg --https=<port> http://127.0.0.1:<port>` và in ra URL HTTPS của tailnet. Nếu không có token, pi-web chỉ hoạt động trên loopback và bỏ qua Tailscale Serve, nhờ đó các thiết bị khác trong tailnet không thể truy cập agent khi chưa xác thực. Mọi bind non-loopback được chỉ định rõ ràng cũng yêu cầu đặt `PI_WEB_TOKEN`; truyền `--insecure` để bỏ qua khi kiểm thử cục bộ.
 
 ## Truy cập từ xa
 
-Để pi-web lắng nghe cục bộ, sau đó sử dụng URL Tailscale HTTPS được in ra từ điện thoại hoặc máy tính xách tay của bạn trong tailnet.
+Để pi-web lắng nghe cục bộ, sau đó dùng URL HTTPS của Tailscale được in ra từ điện thoại hoặc laptop của bạn trong tailnet.
 
-Trên macOS, hãy cài đặt và mở Tailscale tương tác, phê duyệt lời nhắc quản trị viên, và đăng nhập. Sau đó chạy `/pi-web restart`, tiếp theo là `/remote`.
+Trên macOS, hãy cài đặt và mở Tailscale theo cách tương tác, chấp thuận yêu cầu quyền quản trị viên và đăng nhập. Sau đó chạy `/pi-web restart`, tiếp theo là `/remote`.
 
-Trên Linux, hãy cho phép người dùng của bạn quản lý Tailscale trước khi cài đặt/chạy pi-web, nếu không `tailscale serve` có thể yêu cầu sudo và tự động khởi động có thể thất bại:
+Trên Linux, hãy cho phép người dùng của bạn quản lý Tailscale trước khi cài đặt/chạy pi-web, nếu không `tailscale serve` có thể yêu cầu sudo và tính năng tự khởi động có thể thất bại:
 
 ```bash
 sudo tailscale set --operator=$USER
@@ -217,36 +233,36 @@ PI_WEB_TOKEN=$(openssl rand -hex 16) pi-web
 #    "Tailscale HTTPS" URL and enter the token once.
 ```
 
-> Theo mặc định, pi-web từ chối bind vào một địa chỉ không phải loopback trừ khi `PI_WEB_TOKEN` được thiết lập — nếu không, bất kỳ ai có thể truy cập địa chỉ được bind đều có thể xem các phiên và gửi hướng dẫn cho pi. Để ghi đè bảo vệ này cho việc kiểm thử mạng cục bộ, hãy truyền `--insecure`. **Không dùng `--insecure` trên Tailscale hoặc bất kỳ địa chỉ nào có thể truy cập từ bên ngoài máy của bạn.**
+> Theo mặc định, pi-web từ chối bind vào địa chỉ non-loopback trừ khi `PI_WEB_TOKEN` đã được đặt — nếu không, bất kỳ ai truy cập được địa chỉ đó đều có thể xem phiên và gửi chỉ dẫn cho pi. Để bỏ qua lớp bảo vệ này khi kiểm thử trong mạng cục bộ, hãy truyền `--insecure`. **Không dùng `--insecure` trên Tailscale hoặc bất kỳ địa chỉ nào có thể truy cập từ bên ngoài máy của bạn.**
 >
-> Client có thể truyền token qua header `Authorization: Bearer <token>`, header `X-Pi-Token`, hoặc một lần qua `?token=<token>` (hoặc lời nhắc đăng nhập). Khi token đến qua chuỗi truy vấn, pi-web đặt cookie `pi_token` và chuyển hướng đến cùng URL với token đã bị loại bỏ, để nó không tồn tại trong thanh địa chỉ hoặc lịch sử trình duyệt. Ưu tiên dạng header cho script và tự động hóa.
+> Client có thể truyền token qua header `Authorization: Bearer <token>`, header `X-Pi-Token`, hoặc một lần qua `?token=<token>` (hay lời nhắc đăng nhập). Khi token đến qua chuỗi truy vấn, pi-web đặt cookie `pi_token` và chuyển hướng đến cùng URL đó với token đã được loại bỏ, nhờ vậy token không lưu lại trên thanh địa chỉ hay trong lịch sử trình duyệt. Nên ưu tiên dạng header cho script và tự động hóa.
 
-## Chat trong trình duyệt
+## Trò chuyện trên trình duyệt
 
-Mở trang phiên và sử dụng hộp soạn ở cuối để tiếp tục chính phiên đó.
+Mở trang của một phiên và dùng khung soạn tin ở phía dưới để tiếp tục chính phiên đó.
 
-- `Enter` gửi, `Shift+Enter` chèn một dòng mới
-- Dán hình ảnh trực tiếp vào hộp soạn, hoặc chọn chúng bằng nút đính kèm
-- Bộ chọn mô hình và bộ chọn mức suy nghĩ nằm trong thanh công cụ của hộp soạn — các thay đổi được áp dụng ngay lập tức cho worker pi bên dưới
-- Trong khi pi đang làm việc, `Enter` điều hướng phản hồi hiện tại; nút Queue giữ một tin nhắn cho đến khi lần chạy kết thúc
-- Gõ `/` ở đầu tin nhắn cho các mẫu prompt và kỹ năng, hoặc `@` ở bất kỳ đâu cho một đường dẫn tệp hoặc thư mục
-- Mỗi phiên đang hoạt động có worker `pi --mode rpc` chuyên dụng riêng, vì vậy các phiên khác nhau không chặn nhau
+- `Enter` để gửi, `Shift+Enter` để chèn dòng mới
+- Dán hình ảnh trực tiếp vào khung soạn tin, hoặc chọn hình ảnh bằng nút đính kèm
+- Bộ chọn mô hình và bộ chọn mức độ suy nghĩ nằm trên thanh công cụ của khung soạn tin — thay đổi được áp dụng ngay cho worker pi bên dưới
+- Khi pi đang làm việc, `Enter` xếp tin nhắn vào hàng đợi cho đến khi lượt chạy kết thúc, còn `Ctrl+Enter` (hoặc `⌘Enter`) điều hướng phản hồi hiện tại. Trên điện thoại, hãy xếp tin nhắn vào hàng đợi rồi chạm vào mũi tên trên hàng của tin nhắn đó để điều hướng. Nút dừng sẽ hủy lượt chạy
+- Gõ `/` ở đầu tin nhắn để dùng mẫu prompt và skill, hoặc `@` ở bất kỳ đâu để chèn đường dẫn tệp hay thư mục
+- Mỗi phiên đang hoạt động có worker `pi --mode rpc` riêng, nên các phiên khác nhau không chặn lẫn nhau
 
 ## Chia sẻ phiên
 
-Mở menu hành động của phiên trên trang phiên và chọn **Share** để tạo một GitHub Gist bí mật.
+Mở menu thao tác phiên trên trang của phiên và chọn **Chia sẻ** để tạo một GitHub Gist bí mật.
 
 Yêu cầu:
-- `gh` đã được cài đặt
-- `gh auth login` đã hoàn tất
+- đã cài đặt `gh`
+- đã hoàn tất `gh auth login`
 
-Chia sẻ trả về:
-- URL gist bí mật
+Thao tác chia sẻ trả về:
+- URL của gist bí mật
 - URL xem trước tại `https://pi.dev/session/#<gistId>`
 
-Các gist được chia sẻ là ảnh chụp và không tự động cập nhật trực tiếp.
+Các gist đã chia sẻ là ảnh chụp tại một thời điểm và không cập nhật trực tiếp.
 
-## Tự động khởi động khi đăng nhập
+## Tự khởi động khi đăng nhập
 
 ### macOS
 
@@ -278,18 +294,18 @@ systemctl --user status pi-web.service
 journalctl --user -u pi-web.service -f
 ```
 
-> Để dịch vụ khởi động khi khởi động máy (trước khi đăng nhập), thay vào đó hãy sử dụng dịch vụ system:
-> sao chép `init/pi-web.service` vào `/etc/systemd/system/` và sử dụng `sudo systemctl`.
+> Để dịch vụ khởi động khi máy khởi động (trước khi đăng nhập), hãy dùng dịch vụ hệ thống thay thế:
+> sao chép `init/pi-web.service` vào `/etc/systemd/system/` và dùng `sudo systemctl`.
 
 ### Windows
 
-Trình cài đặt tự động cấu hình điều này, không cần quyền admin: một mục
-`pi-web` dưới `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`
-khởi chạy `~/.config/pi-web/pi-web-start.vbs` khi đăng nhập, thứ này khởi động binary
-ẩn (không có cửa sổ console) sau khi tải `~/.config/pi-web/env`
+Trình cài đặt tự động cấu hình việc này mà không cần quyền quản trị viên: một mục
+`pi-web` trong `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`
+khởi chạy `~/.config/pi-web/pi-web-start.vbs` khi đăng nhập, script này khởi động tệp nhị phân
+ở chế độ ẩn (không có cửa sổ console) sau khi nạp `~/.config/pi-web/env`
 (`PI_WEB_TOKEN`, `PATH`, ...).
 
-Để quản lý nó thủ công:
+Để quản lý thủ công:
 
 ```powershell
 # Start / stop
@@ -300,4 +316,6 @@ taskkill /IM pi-web.exe /F
 Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'pi-web'
 ```
 
-Không có giám sát dịch vụ trên Windows: nếu pi-web gặp sự cố, nó sẽ ở trạng thái tắt cho đến lần đăng nhập tiếp theo (launchd/systemd tự động khởi động lại nó trên các nền tảng khác).
+Trên Windows không có cơ chế giám sát dịch vụ: nếu pi-web gặp sự cố, nó sẽ ngừng hoạt động
+cho đến lần đăng nhập tiếp theo (launchd/systemd tự động khởi động lại nó trên các
+nền tảng khác).

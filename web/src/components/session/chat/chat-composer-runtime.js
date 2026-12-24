@@ -131,7 +131,6 @@ export function runChatComposer({
       attachmentList,
       sendButton,
       cancelButton,
-      queueButton,
       shell,
       expandButton,
     } = getComposerElements({ documentImpl: document, form });
@@ -149,14 +148,11 @@ export function runChatComposer({
       textarea,
       sendButton,
       getAttachments: () => attachments,
+      setHasDraft: toolbar.setHasDraft,
     });
-    // Attachment changes must refresh the Queue button too (set up below), so
-    // an image-only draft can be queued.
-    let updateQueueEnabled = () => {};
-    const updateSendEnabled = () => {
-      sendState.updateSendEnabled();
-      updateQueueEnabled();
-    };
+    const { updateSendEnabled } = sendState;
+    let submission = null;
+    let steerQueue = null;
 
     attachments = setupAttachmentManager({
       documentImpl: document,
@@ -173,6 +169,7 @@ export function runChatComposer({
       textarea,
       shell,
       form,
+      steerDraft: () => submission?.submitDraft({ steer: true }),
       isMobileTextInputMode,
       getSlashSelector: () => _slashSelectorApi,
       getMentionSelector: () => _mentionSelectorApi,
@@ -196,7 +193,7 @@ export function runChatComposer({
       setChatStatus(text, cls);
     }
 
-    const submission = setupChatSubmission({
+    submission = setupChatSubmission({
       windowImpl: window,
       form,
       textarea,
@@ -208,6 +205,9 @@ export function runChatComposer({
       setStatus,
       autoResizeTextarea,
       updateSendEnabled,
+      isRunning: () => toolbar.isRunning,
+      isExternalRun: () => toolbar.externalRun,
+      queueDraft: () => steerQueue?.enqueueFromComposer(),
       FormDataImpl: FormData,
       CustomEventImpl: CustomEvent,
     });
@@ -218,10 +218,9 @@ export function runChatComposer({
     });
     disposers.push(askQuestionHandlers.dispose);
 
-    const steerQueue = setupSteerQueue({
+    steerQueue = setupSteerQueue({
       windowImpl: window,
       store: queueStore,
-      queueButton,
       textarea,
       attachments,
       sendChatMessage: submission.sendChatMessage,
@@ -230,7 +229,6 @@ export function runChatComposer({
       queueApi,
       getLiveEntries,
     });
-    updateQueueEnabled = steerQueue.updateQueueEnabled;
     disposers.push(steerQueue.dispose);
 
     const workerStatus = setupWorkerStatusPolling({

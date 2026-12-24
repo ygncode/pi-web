@@ -244,7 +244,7 @@ Open a session page and use the composer at the bottom to continue that exact se
 - `Enter` sends, `Shift+Enter` inserts a newline
 - Paste images directly into the composer, or pick them with the attach button
 - The model picker and thinking-level selector live in the composer toolbar — changes apply to the underlying pi worker immediately
-- While pi is working, `Enter` steers the current response; the Queue button holds a message until the run ends
+- While pi is working, `Enter` queues a message until the run ends and `Ctrl+Enter` (or `⌘Enter`) steers the current response. On a phone, queue the message and tap the arrow on its row to steer. The stop button cancels the run
 - Type `/` at the start of a message for prompt templates and skills, or `@` anywhere for a file or folder path
 - Each active session gets its own dedicated `pi --mode rpc` worker, so different sessions don't block each other
 

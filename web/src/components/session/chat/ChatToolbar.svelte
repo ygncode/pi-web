@@ -1,5 +1,5 @@
 <script>
-  import { icon, Paperclip } from '../../../shared/icons.js';
+  import { icon, ArrowUp, Paperclip, Square } from '../../../shared/icons.js';
   import { t } from '../../../shared/i18n.js';
   import { ChatToolbarState } from './chat-toolbar-state.svelte.js';
   import ContextUsage from './ContextUsage.svelte';
@@ -9,6 +9,8 @@
   const statusText = $derived(
     toolbar.statusText || (chatAvailable ? t('composer.idle') : t('composer.unavailable')),
   );
+  const showStop = $derived(toolbar.isRunning && !toolbar.hasDraft);
+  const sendLabel = $derived(toolbar.isRunning ? t('composer.queueHint') : t('composer.send'));
 </script>
 
 <!-- eslint-disable svelte/no-at-html-tags -- trusted: Lucide icon SVG and rendered session markdown -->
@@ -49,25 +51,23 @@
     <button
       type="button"
       id="pi-chat-cancel"
-      class="pi-chat-cancel"
-      style:display={toolbar.isRunning ? '' : 'none'}
+      class="pi-chat-action pi-chat-cancel"
+      style:display={showStop ? '' : 'none'}
       title={toolbar.externalRun ? t('composer.cancelExternalRun') : t('composer.cancelRunning')}
       aria-label={toolbar.externalRun
         ? t('composer.cancelExternalRun')
         : t('composer.cancelRunning')}
       disabled={toolbar.statusText === 'cancelling' || !chatAvailable}
-      >{t('composer.cancel')}</button
+      >{@html icon(Square, { size: 10, strokeWidth: 3 })}</button
     >
     <button
-      type="button"
-      id="pi-chat-queue"
-      class="pi-chat-queue"
-      style:display={toolbar.isRunning ? '' : 'none'}
-      title={t('composer.queueHint')}
-      disabled>{t('composer.queue')}</button
-    >
-    <button type="submit" id="pi-chat-send" class="pi-chat-send" disabled
-      >{toolbar.isRunning ? t('composer.steer') : t('composer.send')}</button
+      type="submit"
+      id="pi-chat-send"
+      class="pi-chat-action pi-chat-send"
+      style:display={showStop ? 'none' : ''}
+      title={sendLabel}
+      aria-label={sendLabel}
+      disabled>{@html icon(ArrowUp, { size: 18 })}</button
     >
   </div>
 </div>

@@ -273,10 +273,8 @@ export default {
   // ── Chat composer ──
   'composer.placeholder': 'Sambung sesi pi ini…',
   'composer.send': 'Hantar',
-  'composer.steer': 'Pandu',
-  'composer.queue': 'Baris gilir',
-  'composer.queueHint': 'Beratur mesej ini untuk selepas respons semasa',
-  'composer.steering': 'Memandu respons semasa',
+  'composer.queueHint':
+    'Masukkan ke baris gilir untuk selepas respons semasa (Ctrl+Enter untuk memandu sekarang)',
   'composer.removeQueued': 'Buang mesej dalam baris gilir',
   'composer.queueActive': 'Baris gilir',
   'composer.queuePaused': 'Gilir dijeda',
@@ -548,7 +546,8 @@ export default {
   'shortcuts.focusInput': 'Fokus pada input sembang',
   'shortcuts.cycleThinking': 'Kitar mod pemikiran',
   'shortcuts.switchModel': 'Pilih/tukar model',
-  'shortcuts.submit': 'Hantar mesej',
+  'shortcuts.submit': 'Hantar mesej (dimasukkan ke baris gilir semasa pi sedang bekerja)',
+  'shortcuts.steer': 'Pandu respons semasa',
   'shortcuts.scrollDown': 'Tatal ke bawah',
   'shortcuts.scrollUp': 'Tatal ke atas',
   'shortcuts.scrollTop': 'Tatal ke atas sekali',

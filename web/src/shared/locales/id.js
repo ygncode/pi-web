@@ -274,10 +274,8 @@ export default {
   // ── Chat composer ──
   'composer.placeholder': 'Lanjutkan sesi pi ini…',
   'composer.send': 'Kirim',
-  'composer.steer': 'Arahkan',
-  'composer.queue': 'Antrekan',
-  'composer.queueHint': 'Antrekan pesan ini untuk setelah respons saat ini',
-  'composer.steering': 'Mengarahkan respons saat ini',
+  'composer.queueHint':
+    'Antrekan untuk dikirim setelah respons saat ini (Ctrl+Enter untuk mengarahkan sekarang)',
   'composer.removeQueued': 'Hapus pesan dalam antrean',
   'composer.queueActive': 'Antrean',
   'composer.queuePaused': 'Antrean dijeda',
@@ -548,7 +546,8 @@ export default {
   'shortcuts.focusInput': 'Fokus ke input obrolan',
   'shortcuts.cycleThinking': 'Ganti mode berpikir',
   'shortcuts.switchModel': 'Pilih/ganti model',
-  'shortcuts.submit': 'Kirim pesan',
+  'shortcuts.submit': 'Kirim pesan (masuk antrean saat pi sedang bekerja)',
+  'shortcuts.steer': 'Arahkan respons saat ini',
   'shortcuts.scrollDown': 'Gulir ke bawah',
   'shortcuts.scrollUp': 'Gulir ke atas',
   'shortcuts.scrollTop': 'Gulir ke atas',

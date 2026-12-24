@@ -25,6 +25,11 @@
     "@earendil-works/pi-coding-agent": "*",
     "@earendil-works/pi-tui": "*"
   },
+  "overrides": {
+    "@earendil-works/pi-coding-agent": {
+      "semver@7.8.5": "7.8.6"
+    }
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/ygncode/pi-web"

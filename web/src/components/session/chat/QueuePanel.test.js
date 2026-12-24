@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render } from '@testing-library/svelte';
 import QueuePanel from './QueuePanel.svelte';
 import { QueueStore } from './queue-store.svelte.js';
@@ -30,6 +30,20 @@ describe('QueuePanel', () => {
     expect(badge.getAttribute('aria-label')).toBe('Images attached: 2');
     expect(badge.querySelector('svg')).not.toBeNull();
     expect(rows[1].querySelector('.pi-queue-item-images')).toBeNull();
+  });
+
+  it('sends a queued row now from its button', async () => {
+    const store = storeWith([{ position: 1, message: 'hi', displayText: 'hi', imageCount: 0 }]);
+    await store.refresh();
+    store.pushSteer({ text: 'steered' });
+    store.actions.sendNow = vi.fn();
+    render(QueuePanel, { props: { store } });
+
+    const buttons = document.querySelectorAll('.pi-queue-item-send');
+    expect(buttons).toHaveLength(1);
+    buttons[0].click();
+    const queued = store.items.find((item) => item.kind === 'queued');
+    expect(store.actions.sendNow).toHaveBeenCalledWith(queued.id);
   });
 
   it('an image-only item shows just the badge, not the selected-text fallback', async () => {

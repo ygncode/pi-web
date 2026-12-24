@@ -275,10 +275,8 @@ export default {
   // ── Chat composer ──
   'composer.placeholder': 'ဤ pi ဆက်ရှင်ကို ဆက်လုပ်…',
   'composer.send': 'ပို့',
-  'composer.steer': 'ဦးတည်ပို့',
-  'composer.queue': 'တန်းစီ',
-  'composer.queueHint': 'ဤစာကို လက်ရှိတုံ့ပြန်မှုပြီးနောက် ပို့ရန် တန်းစီထားပါ',
-  'composer.steering': 'လက်ရှိတုံ့ပြန်မှုကို ဦးတည်ညွှန်ကြားနေသည်',
+  'composer.queueHint':
+    'လက်ရှိတုံ့ပြန်မှုပြီးမှ ပို့ရန် တန်းစီထားပါ (ယခုချက်ချင်း ဦးတည်ရန် Ctrl+Enter)',
   'composer.removeQueued': 'တန်းစီထားသော စာကို ဖယ်ရှားရန်',
   'composer.queueActive': 'တန်းစီ',
   'composer.queuePaused': 'တန်းစီရပ်ထား',
@@ -552,7 +550,8 @@ export default {
   'shortcuts.focusInput': 'ချတ်ထည့်သွင်းမှု အာရုံစိုက်',
   'shortcuts.cycleThinking': 'တွေးခေါ်မှု မုဒ် ပြောင်း',
   'shortcuts.switchModel': 'မော်ဒယ် ရွေး/ပြောင်း',
-  'shortcuts.submit': 'မက်ဆေ့ချ် ပို့',
+  'shortcuts.submit': 'စာပို့ရန် (pi အလုပ်လုပ်နေစဉ် တန်းစီထားမည်)',
+  'shortcuts.steer': 'လက်ရှိတုံ့ပြန်မှုကို ဦးတည်ရန်',
   'shortcuts.scrollDown': 'အောက်သို့ လှိမ့်',
   'shortcuts.scrollUp': 'အပေါ်သို့ လှိမ့်',
   'shortcuts.scrollTop': 'ထိပ်သို့ လှိမ့်',

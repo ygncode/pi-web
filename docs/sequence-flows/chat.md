@@ -234,8 +234,13 @@ Before an idle prompt, the worker compares the session file's size and mtime wit
 
 ### 11. Steering and Queuing
 
-While a response is running the composer stays enabled and the toolbar swaps the
-**Send** button for **Steer** plus a **Queue** button (`ChatToolbar.svelte`). A
+The composer shows one action button at a time (`ChatToolbar.svelte`): an arrow
+that sends, or, while a response is running, a spinning **stop** button. The
+composer stays enabled during a run, and typing or attaching something swaps
+stop back to the arrow (`ChatToolbarState.hasDraft`), which now queues. `Enter`
+does the same as the arrow; `Ctrl+Enter` / `⌘Enter` steers instead
+(`submitDraft` in `chat-submit.js`). Touch devices steer by queueing and tapping
+the arrow on the queued row. A
 docked panel (`QueuePanel.svelte`) sits above the composer card showing every
 pending message — queued and in-flight steers alike — with keyboard navigation,
 pause/resume, and per-row delete / send-now / edit actions.
@@ -252,7 +257,9 @@ pause/resume, and per-row delete / send-now / edit actions.
   worker transitions `running → idle`, the periodic 5-second tick fires, or a
   queue mutation arrives, the drainer pops the head item and feeds it to
   `chatSender.Send`. The browser is just a viewer; queues survive refreshes,
-  browser closes, and pi-web restarts. The drainer also waits while the
+  browser closes, and pi-web restarts. Sends that arrive before the worker is
+  running reach it in the order they arrived (`Manager.Send`), so a steer
+  cannot overtake the message that started the run. The drainer also waits while the
   session runs outside pi-web (a terminal `pi`), and `/api/chat` itself parks
   the message in this queue in that case (`202 {status:"queued",
   external:true}`), images included. See [web-to-terminal.md](./web-to-terminal.md).
@@ -269,7 +276,7 @@ pause/resume, and per-row delete / send-now / edit actions.
   browser gives the draft and its images back with a toast. Images are deleted
   with their item in every path (drain, take, delete, clear), in the same
   transaction.
-- **Send now / Edit** (↩ / **E** on a queued row) call
+- **Send now / Edit** (↩ or the row's arrow / **E** on a queued row) call
   `POST /api/chat/queue/take`, which atomically removes the item and returns it
   *with* its images. Send now re-sends it through `POST /api/chat`; Edit puts
   the text back in the textarea and the images back as composer attachments.
@@ -308,7 +315,9 @@ installs `sendNow` / `edit` / `resume` callbacks the panel calls back into. An
 `activeRun` flag — driven solely by the `pi-chat-message-sent` (→ true) and
 `pi-worker-done` (→ false) events — distinguishes the run-starting message
 from later steers, so the first message of a run and auto-dequeued messages
-are never mistaken for steers. Dismissed steers are browser-local and gone on
+are never mistaken for steers. Runs the page did not start are covered by the
+`steer` flag on `pi-chat-message-sent`, set when pi-web's worker is already
+running. Dismissed steers are browser-local and gone on
 reload; queued rows persist server-side until the drainer dispatches them or
 the user removes them.
 

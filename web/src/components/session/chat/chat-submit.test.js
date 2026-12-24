@@ -177,6 +177,40 @@ describe('chat submit', () => {
     expect(autoResizeTextarea).toHaveBeenCalled();
   });
 
+  it.each([
+    { draft: 'more', steer: false, queued: 1, sent: 0 },
+    { draft: 'more', steer: true, queued: 0, sent: 1 },
+    { draft: '', steer: false, queued: 0, sent: 0 },
+    { draft: '', steer: true, queued: 0, sent: 0 },
+  ])('while running, draft "$draft" steer=$steer', async ({ draft, steer, queued, sent }) => {
+    const { dom, form, textarea, sendButton, cancelButton } = setupDom();
+    textarea.value = draft;
+    const sendChat = vi.fn(async () => new Response('{"status":"queued"}', { status: 200 }));
+    const queueDraft = vi.fn();
+    const setStatus = vi.fn();
+    const submission = setupChatSubmission({
+      windowImpl: dom.window,
+      form,
+      textarea,
+      sendButton,
+      cancelButton,
+      attachments: createAttachments({ message: draft }),
+      chatApi: { sendChat, cancelChat: vi.fn() },
+      sessionId: 's1',
+      setStatus,
+      isRunning: () => true,
+      queueDraft,
+      FormDataImpl: dom.window.FormData,
+      CustomEventImpl: dom.window.CustomEvent,
+    });
+
+    await submission.submitDraft({ steer });
+
+    expect(queueDraft).toHaveBeenCalledTimes(queued);
+    expect(sendChat).toHaveBeenCalledTimes(sent);
+    expect(setStatus).not.toHaveBeenCalledWith(expect.anything(), 'error');
+  });
+
   it('rejects an empty draft without sending', async () => {
     const { dom, form, textarea, sendButton, cancelButton } = setupDom();
     const attachments = createAttachments({ message: '' });
