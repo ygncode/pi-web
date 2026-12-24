@@ -11,9 +11,11 @@ import { readSessionCache } from '../shared/route-cache.js';
 const inflight = new Map();
 const MAX_ENTRIES = 16;
 
+// Returns the in-flight request, or undefined when there is nothing to wait
+// for: a session viewed earlier opens from the route cache.
 export function prefetchSession(id, { fetchImpl = fetch } = {}) {
-  // A session viewed earlier opens from the route cache; no need to fetch it.
-  if (!id || inflight.has(id) || readSessionCache(id)) return;
+  if (!id || readSessionCache(id)) return undefined;
+  if (inflight.has(id)) return inflight.get(id);
   if (inflight.size >= MAX_ENTRIES) {
     const oldest = inflight.keys().next().value;
     if (oldest) inflight.delete(oldest);
@@ -36,6 +38,7 @@ export function prefetchSession(id, { fetchImpl = fetch } = {}) {
   // proper catcher when they read this back.
   promise.catch(() => {});
   inflight.set(id, promise);
+  return promise;
 }
 
 export function consumeSessionPrefetch(id) {

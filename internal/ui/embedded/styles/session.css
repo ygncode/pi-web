@@ -408,27 +408,12 @@
        its own snapshot so it holds still while the page content changes. */
     #sidebar { view-transition-name: pi-sidebar; }
 
-    /* Session → session: a quick cross-fade of the content, no slide, and the
-       sidebar is swapped in place without animating. */
-    html[data-pi-nav="session"]::view-transition-old(root) {
-      animation: pi-fade-out 0.12s ease both;
-    }
-    html[data-pi-nav="session"]::view-transition-new(root) {
-      animation: pi-fade-in 0.16s ease both;
-    }
-    html[data-pi-nav="session"]::view-transition-group(pi-sidebar),
-    html[data-pi-nav="session"]::view-transition-old(pi-sidebar),
-    html[data-pi-nav="session"]::view-transition-new(pi-sidebar) {
-      animation: none;
-    }
     html[data-pi-nav="route"]::view-transition-group(pi-sidebar),
     html[data-pi-nav="route"]::view-transition-old(pi-sidebar),
     html[data-pi-nav="route"]::view-transition-new(pi-sidebar) {
       animation-duration: 0.16s;
     }
 
-    @keyframes pi-fade-out { from { opacity: 1; } to { opacity: 0; } }
-    @keyframes pi-fade-in { from { opacity: 0; } to { opacity: 1; } }
 
     @keyframes spin { to { transform: rotate(360deg); } }
     .spinner { animation: spin 1s linear infinite; }
