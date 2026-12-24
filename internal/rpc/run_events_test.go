@@ -181,6 +181,72 @@ func TestSettledRunMarksOwnWritesAsSynced(t *testing.T) {
 	}
 }
 
+func TestOwnSettingChangesDoNotReloadSession(t *testing.T) {
+	const header = `{"type":"session","id":"s"}` + "\n"
+	for _, tc := range []struct {
+		name          string
+		externalWrite bool
+		want          []string
+	}{
+		{name: "own entries keep the file synced", want: []string{"set_model", "set_thinking_level", "prompt"}},
+		{name: "an earlier outside change still reloads", externalWrite: true, want: []string{"set_model", "set_thinking_level", "switch_session", "prompt"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "s.jsonl")
+			if err := os.WriteFile(path, []byte(header), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			appendEntry := func(line string) {
+				f, err := os.OpenFile(path, os.O_APPEND|os.O_WRONLY, 0)
+				if err != nil {
+					t.Error(err)
+					return
+				}
+				_, _ = f.WriteString(line + "\n")
+				_ = f.Close()
+			}
+			w, sent := scriptedWorker(t, path, func(cmd map[string]any) (string, bool) {
+				switch cmd["type"] {
+				case "set_model":
+					appendEntry(`{"type":"model_change","id":"m1","provider":"p","modelId":"m"}`)
+					return `{"provider":"p","id":"m"}`, true
+				case "set_thinking_level":
+					appendEntry(`{"type":"thinking_level_change","id":"t1","thinkingLevel":"high"}`)
+				case "get_state":
+					return `{"model":{"provider":"p","id":"m"}}`, true
+				}
+				return `{"disposition":"started"}`, true
+			})
+			w.markSynced()
+			if tc.externalWrite {
+				appendEntry(`{"type":"message","id":"outside"}`)
+			}
+			ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+			defer cancel()
+			if err := w.SetModel(ctx, "p", "m"); err != nil {
+				t.Fatal(err)
+			}
+			if err := w.SetThinkingLevel(ctx, "high"); err != nil {
+				t.Fatal(err)
+			}
+			if err := w.Prompt(ctx, chat.Request{Message: "hi"}); err != nil {
+				t.Fatal(err)
+			}
+			var got []string
+			for _, command := range sent() {
+				// SetModel also refreshes the thinking level in the background,
+				// so get_state lands at no fixed position.
+				if command != "get_state" {
+					got = append(got, command)
+				}
+			}
+			if !reflect.DeepEqual(got, tc.want) {
+				t.Fatalf("commands = %v, want %v", got, tc.want)
+			}
+		})
+	}
+}
+
 // scriptedWorker answers RPC commands with per-type responses and records the
 // commands it was sent. reply returns the "data" JSON and whether it succeeds.
 func scriptedWorker(t *testing.T, sessionPath string, reply func(cmd map[string]any) (string, bool)) (*piRPCWorker, func() []string) {

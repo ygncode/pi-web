@@ -222,6 +222,7 @@ func (w *piRPCWorker) Prompt(ctx context.Context, chat chat.Request) error {
 
 func (w *piRPCWorker) SetModel(ctx context.Context, provider, modelID string) error {
 	w.touch()
+	fileWasSynced := w.fileIsSynced()
 	id := w.nextID()
 	ch := make(chan response, 1)
 	w.mu.Lock()
@@ -273,6 +274,9 @@ func (w *piRPCWorker) SetModel(ctx context.Context, provider, modelID string) er
 		w.status.ModelName = m.Name
 		w.status.ModelProvider = m.Provider
 		w.mu.Unlock()
+		if fileWasSynced {
+			w.markSynced()
+		}
 		// Refresh thinking level after model switch
 		go w.refreshThinkingLevel()
 		return nil
@@ -284,7 +288,11 @@ func (w *piRPCWorker) SetModel(ctx context.Context, provider, modelID string) er
 
 func (w *piRPCWorker) SetThinkingLevel(ctx context.Context, level string) error {
 	w.touch()
+	fileWasSynced := w.fileIsSynced()
 	_, err := w.sendAndAwait(ctx, BuildSetThinkingLevelCommand(w.nextID(), level))
+	if err == nil && fileWasSynced {
+		w.markSynced()
+	}
 	return err
 }
 
