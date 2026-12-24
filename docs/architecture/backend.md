@@ -164,7 +164,7 @@ and serves the shared data, but does not run scheduling, queue draining,
 auto-titling, or push-delivery side effects.
 
 On `New`, the server opens (and migrates) a SQLite database at
-`~/.pi/agent/pi-web.sqlite` with eleven tables: `scratchpads` (per project path),
+`~/.pi/agent/pi-web.sqlite` with twelve tables: `scratchpads` (per project path),
 `settings` (server-backed user settings key/value), `project_prefs` (which
 projects are enabled), `app_settings` (the project-filter master switch, default
 off), `btw_sessions` (the btw scratch-chat registry), `annotations` (per-session
@@ -174,7 +174,7 @@ review notes keyed by session id; see `annotations.go`), `schedules` +
 `chat_queue_items` + `chat_queue_images` + `chat_queue_state` (queued
 messages, their image attachments, and per-session pause state; see
 `internal/chatqueue`). See `projects.go`, `settings.go`, `btw.go`,
-`schedules.go`, and `chat_queue.go`. The pool is capped to a single
+`schedules_api.go`, and `chat_queue.go`. The pool is capped to a single
 connection (`SetMaxOpenConns(1)`) so concurrent writers queue instead of failing
 with "database is locked". A `PushManager` (when configured) persists web-push
 subscriptions and VAPID keys under the agent dir.

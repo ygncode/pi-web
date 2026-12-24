@@ -14,8 +14,8 @@
     },
     {
       "icon": "🗂️",
-      "title": "Multi-session dashboard",
-      "details": "Kick off work in one session while watching another stream. Search across projects, filter by branch, find what you need fast."
+      "title": "Multi-session workspace",
+      "details": "Kick off work in one session while watching another stream. Browse by project, search by name, find what you need fast."
     },
     {
       "icon": "🔓",
@@ -30,7 +30,7 @@
     {
       "icon": "📤",
       "title": "Share your work",
-      "details": "Export sessions as static snapshots or secret GitHub Gists in one click."
+      "details": "Share a session as a static snapshot in a secret GitHub Gist, or download it as JSONL."
     },
     {
       "icon": "🏠",
