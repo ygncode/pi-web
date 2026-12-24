@@ -349,6 +349,9 @@ export default {
   'settings.appearance': '外観',
   'settings.theme': 'テーマ',
   'settings.themeHint': 'このインスタンスを指すすべてのブラウザに適用されます。',
+  'settings.greetings': '季節のあいさつ',
+  'settings.greetingsHint':
+    'お正月などの特別な日に、短いあいさつを表示します。一度だけ表示され、その後は邪魔になりません。',
   'settings.themeDark': 'ダーク',
   'settings.themeLight': 'ライト',
   'settings.themeCustom': 'カスタム',
@@ -650,6 +653,11 @@ export default {
   'onboarding.start': 'セッションを開始',
   'onboarding.recentFolders': '最近のフォルダー',
   'onboarding.hint': 'ターミナルで pi を使って開始したセッションもここに表示されます。',
+
+  // ── Seasonal greetings ──
+  'greeting.newYear.title': '{year}年、あけましておめでとうございます！',
+  'greeting.newYear.message': '良い仕事と良い休息に恵まれる一年になりますように。',
+  'greeting.dismissHint': '任意のキーを押すか、タップして続行',
 
   // ── Not found (404) ──
   'notFound.heading': 'このページは迷子になりました',

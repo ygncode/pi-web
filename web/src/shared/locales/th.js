@@ -347,6 +347,9 @@ export default {
   'settings.appearance': 'รูปลักษณ์',
   'settings.theme': 'ธีม',
   'settings.themeHint': 'ใช้กับทุกเบราว์เซอร์ที่ชี้มายังอินสแตนซ์นี้',
+  'settings.greetings': 'คำอวยพรตามเทศกาล',
+  'settings.greetingsHint':
+    'คำอวยพรสั้น ๆ ในวันพิเศษ เช่น วันปีใหม่ แสดงเพียงครั้งเดียวแล้วจะไม่รบกวนอีก',
   'settings.themeDark': 'มืด',
   'settings.themeLight': 'สว่าง',
   'settings.themeCustom': 'กำหนดเอง',
@@ -645,6 +648,11 @@ export default {
   'onboarding.start': 'เริ่มเซสชัน',
   'onboarding.recentFolders': 'โฟลเดอร์ล่าสุด',
   'onboarding.hint': 'เซสชันที่คุณเริ่มในเทอร์มินัลด้วย pi ก็จะแสดงที่นี่เช่นกัน',
+
+  // ── Seasonal greetings ──
+  'greeting.newYear.title': 'สวัสดีปีใหม่ {year}!',
+  'greeting.newYear.message': 'ขอให้เป็นปีที่ทำงานได้ดีและได้พักผ่อนอย่างเต็มที่',
+  'greeting.dismissHint': 'กดปุ่มใดก็ได้หรือแตะเพื่อดำเนินการต่อ',
 
   // ── Not found (404) ──
   'notFound.heading': 'หน้านี้หายไปแล้ว',

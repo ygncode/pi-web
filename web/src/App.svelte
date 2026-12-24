@@ -6,6 +6,7 @@
   import NotFoundPage from './routes/NotFoundPage.svelte';
   import VersionController from './components/shared/VersionController.svelte';
   import ConfirmDialog from './components/shared/ConfirmDialog.svelte';
+  import SeasonalGreeting from './components/shared/SeasonalGreeting.svelte';
   import { latestSessionUrl } from './index/home-view.js';
   import { interceptSpaLinkClick, routeViewKey } from './shared/navigation.js';
   import { createAppEvents } from './shared/app-events.js';
@@ -239,3 +240,4 @@
 
 <VersionController />
 <ConfirmDialog />
+<SeasonalGreeting />

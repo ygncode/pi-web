@@ -351,6 +351,9 @@ export default {
   'settings.appearance': 'Apparence',
   'settings.theme': 'Thème',
   'settings.themeHint': 'S’applique à tous les navigateurs pointant vers cette instance.',
+  'settings.greetings': 'Vœux saisonniers',
+  'settings.greetingsHint':
+    'Un petit mot les jours spéciaux, comme le Nouvel An. Affiché une seule fois, puis il s’efface.',
   'settings.themeDark': 'Sombre',
   'settings.themeLight': 'Clair',
   'settings.themeCustom': 'Personnalisé',
@@ -661,6 +664,11 @@ export default {
   'onboarding.recentFolders': 'Dossiers récents',
   'onboarding.hint':
     'Les sessions que vous démarrez dans le terminal avec pi apparaissent ici aussi.',
+
+  // ── Seasonal greetings ──
+  'greeting.newYear.title': 'Bonne année {year} !',
+  'greeting.newYear.message': 'Nous vous souhaitons une année de beau travail et de bon repos.',
+  'greeting.dismissHint': 'Appuyez sur une touche ou touchez l’écran pour continuer',
 
   // ── Not found (404) ──
   'notFound.heading': 'Cette page s’est égarée',

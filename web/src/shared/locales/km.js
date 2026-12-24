@@ -348,6 +348,9 @@ export default {
   'settings.appearance': 'រូបរាង',
   'settings.theme': 'ស្បែក',
   'settings.themeHint': 'អនុវត្តចំពោះកម្មវិធីរុករកគ្រប់ប្រភេទដែលចង្អុលមកកាន់វត្ថុនេះ។',
+  'settings.greetings': 'ពាក្យជូនពរតាមរដូវកាល',
+  'settings.greetingsHint':
+    'ពាក្យជូនពរខ្លីមួយនៅថ្ងៃពិសេសៗ ដូចជាថ្ងៃចូលឆ្នាំថ្មី។ បង្ហាញតែម្ដង រួចវានឹងបាត់ទៅដើម្បីកុំឱ្យរំខាន។',
   'settings.themeDark': 'ងងឹត',
   'settings.themeLight': 'ភ្លឺ',
   'settings.themeCustom': 'ផ្ទាល់ខ្លួន',
@@ -648,6 +651,12 @@ export default {
   'onboarding.start': 'ចាប់ផ្តើមសម័យ',
   'onboarding.recentFolders': 'ថតថ្មីៗ',
   'onboarding.hint': 'សម័យដែលអ្នកចាប់ផ្តើមក្នុង terminal ជាមួយ pi ក៏បង្ហាញនៅទីនេះដែរ។',
+
+  // ── Seasonal greetings ──
+  'greeting.newYear.title': 'រីករាយឆ្នាំថ្មី {year}!',
+  'greeting.newYear.message':
+    'សូមជូនពរឱ្យអ្នកមានមួយឆ្នាំដែលពោរពេញដោយការងារល្អ និងការសម្រាកគ្រប់គ្រាន់។',
+  'greeting.dismissHint': 'ចុចគ្រាប់ចុចណាមួយ ឬប៉ះ ដើម្បីបន្ត',
 
   // ── Not found (404) ──
   'notFound.heading': 'ទំព័រនេះបានវង្វេងបាត់',

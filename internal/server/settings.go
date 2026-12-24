@@ -73,6 +73,10 @@ var settingDefaults = map[string]string{
 	"pi-web:v1:toggle:tools":        "true",
 	"pi-web:v1:toggle:tool-outputs": "false",
 	settingTerminalLiveEnabled:      "true",
+	// Seasonal greetings (web/src/shared/seasonal-greeting.js): "seen" holds the
+	// id of the last greeting shown, so it is shown once and not per browser.
+	"pi-web:v1:greetings:enabled": "true",
+	"pi-web:v1:greetings:seen":    "",
 }
 
 // getSettings returns every server-backed setting: defaults overlaid with any

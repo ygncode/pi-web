@@ -348,6 +348,9 @@ export default {
   'settings.appearance': 'Penampilan',
   'settings.theme': 'Tema',
   'settings.themeHint': 'Terpakai untuk setiap pelayar yang menghala ke instance ini.',
+  'settings.greetings': 'Ucapan bermusim',
+  'settings.greetingsHint':
+    'Ucapan ringkas pada hari istimewa, seperti Tahun Baharu. Dipaparkan sekali sahaja, kemudian ia tidak lagi mengganggu.',
   'settings.themeDark': 'Gelap',
   'settings.themeLight': 'Cerah',
   'settings.themeCustom': 'Tersuai',
@@ -652,6 +655,12 @@ export default {
   'onboarding.start': 'Mulakan sesi',
   'onboarding.recentFolders': 'Folder terkini',
   'onboarding.hint': 'Sesi yang anda mulakan di terminal dengan pi juga akan muncul di sini.',
+
+  // ── Seasonal greetings ──
+  'greeting.newYear.title': 'Selamat Tahun Baharu {year}!',
+  'greeting.newYear.message':
+    'Semoga tahun anda dipenuhi kerja yang baik dan rehat yang secukupnya.',
+  'greeting.dismissHint': 'Tekan sebarang kekunci atau ketik untuk meneruskan',
 
   // ── Not found (404) ──
   'notFound.heading': 'Halaman ini telah hilang',

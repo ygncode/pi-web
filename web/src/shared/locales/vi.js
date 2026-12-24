@@ -347,6 +347,9 @@ export default {
   'settings.appearance': 'Giao diện',
   'settings.theme': 'Chủ đề',
   'settings.themeHint': 'Áp dụng cho mọi trình duyệt trỏ đến phiên bản này.',
+  'settings.greetings': 'Lời chúc theo mùa',
+  'settings.greetingsHint':
+    'Một lời chúc ngắn vào những ngày đặc biệt, chẳng hạn như Năm mới. Chỉ hiển thị một lần, rồi tự nhường chỗ cho bạn.',
   'settings.themeDark': 'Tối',
   'settings.themeLight': 'Sáng',
   'settings.themeCustom': 'Tùy chỉnh',
@@ -647,6 +650,11 @@ export default {
   'onboarding.start': 'Bắt đầu phiên',
   'onboarding.recentFolders': 'Thư mục gần đây',
   'onboarding.hint': 'Các phiên bạn bắt đầu trong terminal bằng pi cũng xuất hiện ở đây.',
+
+  // ── Seasonal greetings ──
+  'greeting.newYear.title': 'Chúc mừng năm mới {year}!',
+  'greeting.newYear.message': 'Chúc bạn một năm làm việc hiệu quả và nghỉ ngơi thật thoải mái.',
+  'greeting.dismissHint': 'Nhấn phím bất kỳ hoặc chạm để tiếp tục',
 
   // ── Not found (404) ──
   'notFound.heading': 'Trang này đã đi lạc',

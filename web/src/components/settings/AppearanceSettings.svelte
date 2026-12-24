@@ -6,7 +6,7 @@
   import { createAppEvents } from '../../shared/app-events.js';
   import { fetchThemes, listUserThemes, syncUserThemeLinks } from '../../shared/user-themes.js';
   import { applyFonts } from '../../shared/fonts.js';
-  import { valueFor } from '../../settings/settings-support.js';
+  import { boolFor, valueFor } from '../../settings/settings-support.js';
 
   let { settings = {}, onSave = () => {}, onSaved = () => {} } = $props();
   const FONT_KEYS = {
@@ -17,6 +17,8 @@
   const BUILTIN_FONTS = ['mono', 'system', 'sans', 'serif'];
   const uiSizeKey = 'pi-web:v1:font-ui-size';
   const contentSizeKey = 'pi-web:v1:font-content-size';
+  const greetingsKey = 'pi-web:v1:greetings:enabled';
+  let greetings = $derived(boolFor(settings, greetingsKey, true));
   let theme = $derived(valueFor(settings, 'pi-web-theme', 'dark'));
   let uiSize = $derived(valueFor(settings, uiSizeKey, '14'));
   let contentSize = $derived(valueFor(settings, contentSizeKey, '15'));
@@ -152,6 +154,23 @@
         ><option value="nord">Nord</option><option value="dracula">Dracula</option><option
           value="custom">{t('settings.themeCustom')}</option
         >{#each userThemes as name (name)}<option value={name}>{name}</option>{/each}</select
+      >
+    </div>
+  </div>
+  <div class="settings-row">
+    <div class="settings-row-label">
+      <span class="name">{t('settings.greetings')}</span><span class="hint"
+        >{t('settings.greetingsHint')}</span
+      >
+    </div>
+    <div class="settings-control">
+      <label class="settings-toggle"
+        ><input
+          type="checkbox"
+          data-setting={greetingsKey}
+          checked={greetings}
+          onchange={(e) => onSave(greetingsKey, e.currentTarget.checked ? 'true' : 'false')}
+        /><span class="slider"></span></label
       >
     </div>
   </div>

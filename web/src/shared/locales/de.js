@@ -349,6 +349,9 @@ export default {
   'settings.appearance': 'Erscheinungsbild',
   'settings.theme': 'Design',
   'settings.themeHint': 'Gilt für jeden Browser, der auf diese Instanz zeigt.',
+  'settings.greetings': 'Saisonale Grüße',
+  'settings.greetingsHint':
+    'Ein kurzer Gruß an besonderen Tagen wie Neujahr. Er wird einmal angezeigt und macht dann den Weg frei.',
   'settings.themeDark': 'Dunkel',
   'settings.themeLight': 'Hell',
   'settings.themeCustom': 'Benutzerdefiniert',
@@ -656,6 +659,11 @@ export default {
   'onboarding.start': 'Sitzung starten',
   'onboarding.recentFolders': 'Zuletzt verwendete Ordner',
   'onboarding.hint': 'Sitzungen, die du im Terminal mit pi startest, erscheinen hier ebenfalls.',
+
+  // ── Seasonal greetings ──
+  'greeting.newYear.title': 'Frohes neues Jahr {year}!',
+  'greeting.newYear.message': 'Wir wünschen dir ein Jahr voller guter Arbeit und guter Erholung.',
+  'greeting.dismissHint': 'Drücke eine beliebige Taste oder tippe, um fortzufahren',
 
   // ── Not found (404) ──
   'notFound.heading': 'Diese Seite ist verschwunden',
