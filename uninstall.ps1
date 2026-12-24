@@ -4,7 +4,6 @@
 #
 # Kept intact (survives uninstall — preserves data for reinstall):
 #   - ~/.pi/agent/pi-web.sqlite          (settings, scratchpads, project prefs)
-#   - ~/.pi/agent/pi-web-memory.sqlite   (memory skill data)
 #   - ~/.config/pi-web/env               (PI_WEB_TOKEN, PATH, etc.)
 #   - ~/.pi/agent/sessions/              (session files)
 
@@ -84,5 +83,5 @@ Remove-Item (Join-Path $ConfigDir 'pi-web-start.vbs') -Force -ErrorAction Silent
 Info 'Removed Windows auto-start (Run key + launcher)'
 
 Info 'pi-web service and binary removed.'
-Info 'Data preserved: ~/.pi/agent/pi-web.sqlite, ~/.pi/agent/pi-web-memory.sqlite, ~/.config/pi-web/env'
+Info 'Data preserved: ~/.pi/agent/pi-web.sqlite, ~/.config/pi-web/env'
 Write-Host ''
