@@ -5,6 +5,7 @@ export function setupTextareaControls({
   textarea,
   shell,
   form,
+  steerDraft = () => {},
   isMobileTextInputMode = () => false,
   getSlashSelector = () => null,
   getMentionSelector = () => null,
@@ -33,6 +34,11 @@ export function setupTextareaControls({
     if (getSlashSelector()?.handleKeydown?.(event)) return;
     if (getMentionSelector()?.handleKeydown?.(event)) return;
     if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+      if (event.ctrlKey || event.metaKey) {
+        event.preventDefault();
+        steerDraft();
+        return;
+      }
       if (isMobileTextInputMode()) return;
       event.preventDefault();
       form?.requestSubmit?.();

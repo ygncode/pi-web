@@ -273,10 +273,8 @@ export default {
   // ── Chat composer ──
   'composer.placeholder': 'បន្តវគ្គ pi នេះ…',
   'composer.send': 'ផ្ញើ',
-  'composer.steer': 'ដឹកនាំ',
-  'composer.queue': 'ជួរ',
-  'composer.queueHint': 'ដាក់សារនេះក្នុងជួរសម្រាប់ក្រោយការឆ្លើយតបបច្ចុប្បន្ន',
-  'composer.steering': 'កំពុងដឹកនាំការឆ្លើយតបបច្ចុប្បន្ន',
+  'composer.queueHint':
+    'ដាក់ក្នុងជួរសម្រាប់ក្រោយការឆ្លើយតបបច្ចុប្បន្ន (Ctrl+Enter ដើម្បីដឹកនាំឥឡូវ)',
   'composer.removeQueued': 'លុបសារក្នុងជួរ',
   'composer.queueActive': 'ជួរ',
   'composer.queuePaused': 'ជួរផ្អាក',
@@ -523,7 +521,8 @@ export default {
   'shortcuts.focusInput': 'ផ្ដោតលើប្រអប់បញ្ចូលជជែក',
   'shortcuts.cycleThinking': 'ប្ដូររបៀបគិត',
   'shortcuts.switchModel': 'ជ្រើស/ប្ដូរម៉ូដែល',
-  'shortcuts.submit': 'ផ្ញើសារ',
+  'shortcuts.submit': 'ផ្ញើសារ (ដាក់ក្នុងជួរពេល pi កំពុងធ្វើការ)',
+  'shortcuts.steer': 'ដឹកនាំការឆ្លើយតបបច្ចុប្បន្ន',
   'shortcuts.scrollDown': 'រំកិលចុះក្រោម',
   'shortcuts.scrollUp': 'រំកិលឡើងលើ',
   'shortcuts.scrollTop': 'រំកិលទៅលើគេ',

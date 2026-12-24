@@ -1,6 +1,7 @@
 package workers
 
 import (
+	"slices"
 	"context"
 	"errors"
 	"sync"
@@ -152,6 +153,59 @@ func TestManagerStatusReportsRunningWhileSendSpawnsWorker(t *testing.T) {
 	// mark is released — no observable idle dip.
 	if status := manager.Status("a.jsonl"); status.State != WorkerStateRunning {
 		t.Fatalf("status after prompt ack = %q, want running", status.State)
+	}
+}
+
+type recordingWorker struct {
+	fakeChatWorker
+	mu   sync.Mutex
+	sent []string
+}
+
+func (w *recordingWorker) Prompt(_ context.Context, req chat.Request) error {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	w.sent = append(w.sent, req.Message)
+	return nil
+}
+
+func TestManagerKeepsSendOrderWhileWorkerSpawns(t *testing.T) {
+	want := []string{"0", "1", "2", "3", "4", "5", "6", "7"}
+	for round := 0; round < 20; round++ {
+		worker := &recordingWorker{}
+		releaseSpawn := make(chan struct{})
+		manager := NewManager(func(string, string) (ChatWorker, error) {
+			<-releaseSpawn
+			return worker, nil
+		})
+		var wg sync.WaitGroup
+		for i, message := range want {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				if err := manager.Send(context.Background(), "a.jsonl", "/tmp/a.jsonl", chat.Request{Message: message}); err != nil {
+					t.Error(err)
+				}
+			}()
+			for {
+				manager.mu.Lock()
+				accepted := manager.pendingSends["a.jsonl"]
+				manager.mu.Unlock()
+				if accepted == i+1 {
+					break
+				}
+				time.Sleep(time.Millisecond)
+			}
+		}
+		close(releaseSpawn)
+		wg.Wait()
+		_ = manager.Close()
+		if !slices.Equal(worker.sent, want) {
+			t.Fatalf("prompts reached the worker as %v, want %v", worker.sent, want)
+		}
+		if len(manager.lastStartingSend) != 0 {
+			t.Fatalf("lastStartingSend not cleaned up: %v", manager.lastStartingSend)
+		}
 	}
 }
 

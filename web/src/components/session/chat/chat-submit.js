@@ -13,6 +13,9 @@ export function setupChatSubmission({
   setStatus = () => {},
   autoResizeTextarea = () => {},
   updateSendEnabled = () => {},
+  isRunning = () => false,
+  isExternalRun = () => false,
+  queueDraft = () => {},
   FormDataImpl = FormData,
   CustomEventImpl = CustomEvent,
   notify = (message) => showToast(message, { duration: 4000 }),
@@ -53,8 +56,11 @@ export function setupChatSubmission({
     for (const file of files) body.append('images', file);
     sendButton.dataset.sending = '1';
     sendButton.disabled = true;
+    const steer = isRunning() && !isExternalRun();
     setStatus('sending', 'running');
-    windowImpl.dispatchEvent(new CustomEventImpl('pi-chat-message-sent', { detail: { message } }));
+    windowImpl.dispatchEvent(
+      new CustomEventImpl('pi-chat-message-sent', { detail: { message, steer } }),
+    );
     try {
       const response = await chatApi.sendChat(sessionId, body);
       const data = await response.json();
@@ -77,14 +83,20 @@ export function setupChatSubmission({
     }
   }
 
-  form?.addEventListener('submit', async (event) => {
-    event.preventDefault();
+  // While a run is active the draft is queued for after it, unless the user asks
+  // to steer: then it is sent now and the server folds it into the active turn.
+  async function submitDraft({ steer = false } = {}) {
     const typed = textarea.value.trim();
     const filesToSend = attachments.files().slice();
     const textAttachmentsToSend = attachments.textAttachments().slice();
     const message = attachments.composeMessage(typed);
     if (!message && filesToSend.length === 0) {
+      if (isRunning()) return;
       setStatus('message or image required', 'error');
+      return;
+    }
+    if (isRunning() && !steer) {
+      queueDraft();
       return;
     }
 
@@ -102,9 +114,15 @@ export function setupChatSubmission({
       autoResizeTextarea();
       updateSendEnabled();
     }
+  }
+
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    void submitDraft();
   });
 
   return {
+    submitDraft,
     sendChatMessage,
     setRefreshWorkerStatus: (fn) => {
       refreshWorkerStatus = typeof fn === 'function' ? fn : async () => {};

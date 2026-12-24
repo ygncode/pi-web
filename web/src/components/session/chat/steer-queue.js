@@ -19,7 +19,8 @@
 //
 // `activeRun` is driven solely by the `pi-chat-message-sent` (-> true) and
 // `pi-worker-done` (-> false) events, so the first message of a run is never
-// mistaken for a steer.
+// mistaken for a steer. Runs this page did not start (drained from the queue,
+// or found after a reload) are covered by the event's own `steer` flag.
 import { showToast } from '../../../shared/toast.js';
 import { t } from '../../../shared/i18n.js';
 
@@ -38,7 +39,6 @@ function imagesToFiles(images = [], FileImpl = File) {
 export function setupSteerQueue({
   windowImpl = window,
   store,
-  queueButton,
   textarea,
   attachments = {
     files: () => [],
@@ -59,29 +59,19 @@ export function setupSteerQueue({
 
   let activeRun = false;
 
-  function hasContent() {
-    const typed = textarea ? textarea.value.trim() : '';
-    return typed.length > 0 || !!attachments.files?.().length;
-  }
-
-  function updateQueueEnabled() {
-    if (queueButton) queueButton.disabled = !hasContent();
-  }
-
   function enqueueFromComposer() {
     const typed = textarea ? textarea.value.trim() : '';
     const message = attachments.composeMessage(typed);
     const files = (attachments.files?.() || []).slice();
     const textAttachments = (attachments.textAttachments?.() || []).slice();
     if (!message && files.length === 0) return false;
-    // Clear the composer synchronously so a rapid second queue click can read
+    // Clear the composer synchronously so a rapid second submit can read
     // fresh content from the textarea before our POST round-trips. The store
     // mutation lands later when api.add resolves.
     if (textarea) textarea.value = '';
     attachments.clear?.();
     autoResizeTextarea();
     updateSendEnabled();
-    updateQueueEnabled();
     if (textarea && typeof textarea.focus === 'function') textarea.focus();
     return store.enqueueQueued({ message, displayText: typed, files }).catch((error) => {
       // Nothing was queued: hand the draft back (unless the user already
@@ -92,7 +82,6 @@ export function setupSteerQueue({
         attachments.restore?.({ files, textAttachments });
         autoResizeTextarea();
         updateSendEnabled();
-        updateQueueEnabled();
       }
       notify(t('composer.queueAddFailed', { error: error?.message || String(error) }));
       return null;
@@ -145,7 +134,6 @@ export function setupSteerQueue({
       textarea.value = taken.displayText || taken.message || '';
       autoResizeTextarea();
       updateSendEnabled();
-      updateQueueEnabled();
       if (typeof textarea.focus === 'function') textarea.focus();
     }
   }
@@ -158,7 +146,7 @@ export function setupSteerQueue({
 
   const onMessageSent = (event) => {
     const message = event?.detail?.message;
-    if (activeRun) {
+    if (activeRun || event?.detail?.steer) {
       store.pushSteer({ text: message });
     }
     activeRun = true;
@@ -250,17 +238,12 @@ export function setupSteerQueue({
   store.actions.edit = edit;
   store.actions.resume = resume;
 
-  queueButton?.addEventListener('click', enqueueFromComposer);
-  textarea?.addEventListener('input', updateQueueEnabled);
   windowImpl.addEventListener('pi-chat-message-sent', onMessageSent);
   windowImpl.addEventListener('pi-worker-done', onWorkerDone);
   windowImpl.addEventListener('pi-session-reload', reconcileSteersAgainstEntries);
 
-  updateQueueEnabled();
-
   return {
     enqueueFromComposer,
-    updateQueueEnabled,
     sendNow,
     edit,
     resume,

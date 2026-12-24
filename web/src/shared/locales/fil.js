@@ -275,10 +275,8 @@ export default {
   // ── Chat composer ──
   'composer.placeholder': 'Ipagpatuloy ang pi session na ito…',
   'composer.send': 'Ipadala',
-  'composer.steer': 'Patnubayan',
-  'composer.queue': 'Pila',
-  'composer.queueHint': 'Ipila ang mensaheng ito para sa pagkatapos ng kasalukuyang tugon',
-  'composer.steering': 'Pinapatnubayan ang kasalukuyang tugon',
+  'composer.queueHint':
+    'Ipila para pagkatapos ng kasalukuyang tugon (Ctrl+Enter para patnubayan ngayon)',
   'composer.removeQueued': 'Alisin ang nakapilang mensahe',
   'composer.queueActive': 'Pila',
   'composer.queuePaused': 'Nakahinto ang pila',
@@ -534,7 +532,8 @@ export default {
   'shortcuts.focusInput': 'I-focus ang chat input',
   'shortcuts.cycleThinking': 'I-cycle ang thinking mode',
   'shortcuts.switchModel': 'Pumili/magpalit ng model',
-  'shortcuts.submit': 'Ipadala ang mensahe',
+  'shortcuts.submit': 'Ipadala ang mensahe (ipipila habang gumagana ang pi)',
+  'shortcuts.steer': 'Patnubayan ang kasalukuyang tugon',
   'shortcuts.scrollDown': 'Mag-scroll pababa',
   'shortcuts.scrollUp': 'Mag-scroll pataas',
   'shortcuts.scrollTop': 'Mag-scroll sa itaas',

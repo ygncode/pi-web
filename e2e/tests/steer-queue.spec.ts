@@ -4,7 +4,7 @@ import {
   buildSession,
   realWorkingDir,
   uniqueSessionName,
-  writeSession,
+  writeIdleSession,
 } from "../lib/sessions";
 
 // Steer/queue lets the user send a follow-up while a response is still running.
@@ -31,7 +31,7 @@ test.describe("steer / queue (stubbed pi)", () => {
     const cwd = realWorkingDir();
     const { entries } = buildSession({ cwd });
     const name = uniqueSessionName(testInfo, prefix);
-    const id = writeSession(sessionsDir, name, entries);
+    const id = writeIdleSession(sessionsDir, name, entries);
 
     await collapseScratchpad(page);
     await page.goto(`/session?id=${encodeURIComponent(id)}`);
@@ -46,12 +46,46 @@ test.describe("steer / queue (stubbed pi)", () => {
     await textarea.fill(`task A [[slow:${slowMs}]]`);
     await page.locator("#pi-chat-send").click();
 
-    // While running, the Steer (send) and Queue buttons are available.
-    await expect(page.locator("#pi-chat-queue")).toBeVisible();
-    await expect(page.locator("#pi-chat-send")).toHaveText("Steer");
+    // While running with an empty composer, the action button is Stop.
+    await expect(page.locator("#pi-chat-cancel")).toBeVisible();
     return { textarea };
   }
 
+  test("the action button switches between stop and queue, and Enter queues", async ({
+    page,
+    sessionsDir,
+  }, testInfo) => {
+    const { textarea } = await openRunningSession(page, sessionsDir, testInfo, "action", {
+      slowMs: 30000,
+    });
+    const stop = page.locator("#pi-chat-cancel");
+    const send = page.locator("#pi-chat-send");
+    await expect(send).toBeHidden();
+
+    await textarea.fill("queued by the action button");
+    await expect(stop).toBeHidden();
+    await expect(send).toBeEnabled();
+    const touch = await page.evaluate(
+      () => matchMedia("(hover: none) and (pointer: coarse)").matches,
+    );
+    // Enter inserts a newline on touch devices, where the button submits.
+    if (touch) await send.click();
+    else await textarea.press("Enter");
+    const queuedRow = page.locator(".pi-queue-item:not(.pi-queue-item--steer)");
+    await expect(queuedRow).toHaveCount(1, { timeout: 15000 });
+    await expect(stop).toBeVisible();
+
+    // The row's button steers it into the active turn.
+    await queuedRow.locator(".pi-queue-item-send").click();
+    await expect(queuedRow).toHaveCount(0);
+    await expect(page.locator("#messages")).toContainText(
+      "Stub reply: queued by the action button",
+      { timeout: 20000 },
+    );
+    await expect(stop).toBeVisible();
+    await stop.click();
+    await expect(send).toBeVisible();
+  });
 
   test("steering shows a panel row and delivers the message", async ({
     page,
@@ -69,7 +103,7 @@ test.describe("steer / queue (stubbed pi)", () => {
     const steerMsg = `steer-${testInfo.workerIndex}-${Date.now()}`;
     const release = await suspendSteerChipCleanup(page);
     await textarea.fill(steerMsg);
-    await page.locator("#pi-chat-send").click();
+    await textarea.press("Control+Enter");
 
     // A steer row appears in the queue panel until the run picks it up.
     const steerRow = page.locator(".pi-queue-item.pi-queue-item--steer");
@@ -101,7 +135,7 @@ test.describe("steer / queue (stubbed pi)", () => {
     const steerMsg = `fast-steer-${testInfo.workerIndex}-${Date.now()}`;
     const release = await suspendSteerChipCleanup(page);
     await textarea.fill(steerMsg);
-    await page.locator("#pi-chat-send").click();
+    await textarea.press("Control+Enter");
 
     const steerRow = page.locator(".pi-queue-item.pi-queue-item--steer");
     await expect(steerRow).toContainText(steerMsg);
@@ -132,7 +166,7 @@ test.describe("steer / queue (stubbed pi)", () => {
     const steerMsg = `dismiss-${testInfo.workerIndex}-${Date.now()}`;
     const release = await suspendSteerChipCleanup(page);
     await textarea.fill(steerMsg);
-    await page.locator("#pi-chat-send").click();
+    await textarea.press("Control+Enter");
 
     const steerRow = page.locator(".pi-queue-item.pi-queue-item--steer");
     await expect(steerRow).toContainText(steerMsg);
@@ -155,9 +189,9 @@ test.describe("steer / queue (stubbed pi)", () => {
     const drop = `drop-${testInfo.workerIndex}-${Date.now()}`;
 
     await textarea.fill(keep);
-    await page.locator("#pi-chat-queue").click();
+    await page.locator("#pi-chat-send").click();
     await textarea.fill(drop);
-    await page.locator("#pi-chat-queue").click();
+    await page.locator("#pi-chat-send").click();
 
     // Queue rows are the non-steer rows in the panel.
     const queuedRows = page.locator(".pi-queue-item:not(.pi-queue-item--steer)");
@@ -197,7 +231,7 @@ test.describe("steer / queue (stubbed pi)", () => {
     // POST round-trip can take longer than the default 5s expect window.
     for (let i = 0; i < items.length; i++) {
       await textarea.fill(items[i]);
-      await page.locator("#pi-chat-queue").click();
+      await page.locator("#pi-chat-send").click();
       await expect(page.locator(".pi-queue-item")).toHaveCount(i + 1, { timeout: 15000 });
     }
     // Textarea is cleared by each Queue press; the panel auto-focuses the first
@@ -365,7 +399,7 @@ test.describe("steer / queue (stubbed pi)", () => {
       slowMs: 30000,
     });
     await textarea.fill("anywhere");
-    await page.locator("#pi-chat-queue").click();
+    await page.locator("#pi-chat-send").click();
 
     // The panel must render as a sibling outside .pi-chat-shell so it floats
     // above the composer card instead of being nested inside it.
@@ -399,7 +433,7 @@ test.describe("steer / queue (stubbed pi)", () => {
 
     const keep = `persist-${testInfo.workerIndex}-${Date.now()}`;
     await textarea.fill(keep);
-    await page.locator("#pi-chat-queue").click();
+    await page.locator("#pi-chat-send").click();
     // Wait for the POST round-trip to land the item before reaching for the
     // Pause button (which lives inside the now-visible panel header).
     await expect(page.locator(".pi-queue-item")).toHaveCount(1, { timeout: 15000 });
@@ -427,7 +461,7 @@ test.describe("steer / queue (stubbed pi)", () => {
     const cwd = realWorkingDir();
     const { entries } = buildSession({ cwd });
     const name = uniqueSessionName(testInfo, "close");
-    const id = writeSession(sessionsDir, name, entries);
+    const id = writeIdleSession(sessionsDir, name, entries);
 
     await page1.goto(`/session?id=${encodeURIComponent(id)}`);
     await expect(page1.locator("#pi-chat-composer")).toHaveAttribute("data-chat-available", "true");
@@ -436,13 +470,13 @@ test.describe("steer / queue (stubbed pi)", () => {
     // before we get a chance to see it from the second context.
     const msg = `close-${testInfo.workerIndex}-${Date.now()}`;
     await page1.locator("#pi-chat-message").fill(msg);
-    // Need a running state for the Queue button to appear — but we want the
+    // Drafts are only queued while a run is active — but we want the
     // queue to outlive a full browser close, so pause as soon as it's there.
     await page1.locator("#pi-chat-message").fill("task A [[slow:30000]]");
     await page1.locator("#pi-chat-send").click();
-    await expect(page1.locator("#pi-chat-queue")).toBeVisible();
+    await expect(page1.locator("#pi-chat-cancel")).toBeVisible();
     await page1.locator("#pi-chat-message").fill(msg);
-    await page1.locator("#pi-chat-queue").click();
+    await page1.locator("#pi-chat-send").click();
     await expect(page1.locator(".pi-queue-item")).toContainText(msg);
     await page1.getByRole("button", { name: /^Pause$/ }).click();
     await expect(page1.locator(".pi-queue-panel--paused")).toBeVisible();
@@ -468,7 +502,7 @@ test.describe("steer / queue (stubbed pi)", () => {
       slowMs: 30000,
     });
     await textarea.fill("hello");
-    await page.locator("#pi-chat-queue").click();
+    await page.locator("#pi-chat-send").click();
     const hint = page.locator(".pi-queue-status-saved");
     await expect(hint).toBeVisible();
   });
@@ -481,7 +515,7 @@ test.describe("steer / queue (stubbed pi)", () => {
 
     const msg = `paused-${testInfo.workerIndex}-${Date.now()}`;
     await textarea.fill(msg);
-    await page.locator("#pi-chat-queue").click();
+    await page.locator("#pi-chat-send").click();
 
     // Pause from the panel header.
     await page.getByRole("button", { name: /^Pause$/ }).click();

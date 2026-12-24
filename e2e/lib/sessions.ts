@@ -1,4 +1,4 @@
-import { appendFileSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, mkdtempSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { TestInfo } from "@playwright/test";
@@ -102,6 +102,17 @@ export function writeSession(sessionsDir: string, name: string, entries: unknown
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, name), entries.map((e) => JSON.stringify(e)).join("\n") + "\n");
   return name;
+}
+
+/**
+ * Write a session last modified a while ago. A just-written file counts as recent
+ * activity, so the composer would treat it as running and queue the first message.
+ */
+export function writeIdleSession(sessionsDir: string, name: string, entries: unknown[]): string {
+  const id = writeSession(sessionsDir, name, entries);
+  const minuteAgo = new Date(Date.now() - 60_000);
+  utimesSync(join(sessionsDir, "--home-user-demo-project--", name), minuteAgo, minuteAgo);
+  return id;
 }
 
 /** Append a single entry line to an existing session file. */
