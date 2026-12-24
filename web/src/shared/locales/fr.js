@@ -229,6 +229,7 @@ export default {
   'sidebar.unarchived': "Restauré depuis l'archive",
   'sidebar.deleted': 'Supprimé',
   'sidebar.actionFailed': "Échec de l'action",
+  'sidebar.someFailed': "{failed} sessions sur {total} n'ont pas pu être modifiées",
   'sidebar.confirmDeleteTitle': 'Supprimer « {name} » ?',
   'sidebar.confirmDeleteSession':
     'La session et toute sa conversation sont définitivement supprimées. Cette action est irréversible.',

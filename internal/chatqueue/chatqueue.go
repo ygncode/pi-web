@@ -399,8 +399,7 @@ func (s *Store) SessionsWithItems() ([]string, error) {
 	return ids, rows.Err()
 }
 
-// Clear drops everything for a session. Currently unused; intended for
-// session-fork / session-delete to keep the table tidy.
+// Clear drops everything for a session. Called when the session is deleted.
 func (s *Store) Clear(sessionID string) error {
 	if sessionID == "" {
 		return errors.New("sessionID is required")

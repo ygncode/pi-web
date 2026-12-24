@@ -18,6 +18,12 @@ import (
 
 var errSessionRunning = errors.New("session is running; stop it first")
 
+// archiveFailure is one session an archive action could not move or delete.
+type archiveFailure struct {
+	ID    string `json:"id"`
+	Error string `json:"error"`
+}
+
 type archivedProject struct {
 	Path         string                    `json:"path"`
 	SessionCount int                       `json:"sessionCount"`
@@ -66,6 +72,10 @@ func (s *Server) handleApiArchive(w http.ResponseWriter, r *http.Request) {
 // (id) or every session of one project (project). archived=true targets the
 // archive side for delete; archive always reads from sessions and unarchive
 // always reads from archives.
+//
+// A project action tries every session even when one fails: the response lists
+// the ones left behind in `failed`, and only a request that changed nothing
+// answers with an error.
 func (s *Server) handleUpdateArchive(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		Action   string `json:"action"`
@@ -111,6 +121,7 @@ func (s *Server) handleUpdateArchive(w http.ResponseWriter, r *http.Request) {
 	}
 
 	moved := 0
+	failed := make([]archiveFailure, 0)
 	for _, path := range paths {
 		id := filepath.Base(path)
 		s.closeSessionWorker(id)
@@ -120,8 +131,8 @@ func (s *Server) handleUpdateArchive(w http.ResponseWriter, r *http.Request) {
 			err = moveSessionFile(path, filepath.Join(toDir, filepath.Base(filepath.Dir(path)), id))
 		}
 		if err != nil {
-			writeJSONError(w, http.StatusInternalServerError, fmt.Sprintf("%s %s: %v", body.Action, id, err))
-			return
+			failed = append(failed, archiveFailure{ID: id, Error: err.Error()})
+			continue
 		}
 		// Drop the empty project dir so neither listing keeps a stale folder.
 		_ = os.Remove(filepath.Dir(path))
@@ -132,12 +143,19 @@ func (s *Server) handleUpdateArchive(w http.ResponseWriter, r *http.Request) {
 			s.archiveCache.Forget(id)
 		}
 		if body.Action == "delete" {
-			s.deleteBtwRow(id)
+			s.deleteSessionRows(id)
 		}
 		moved++
 	}
 
-	s.syncArchivedProjectPrefs(body.Action, body.Project, paths)
+	if moved == 0 {
+		writeJSONError(w, http.StatusInternalServerError, fmt.Sprintf("%s %s: %s", body.Action, failed[0].ID, failed[0].Error))
+		return
+	}
+	// A project that still holds live sessions keeps its place in the sidebar.
+	if len(failed) == 0 || body.Action == "unarchive" {
+		s.syncArchivedProjectPrefs(body.Action, body.Project, paths)
+	}
 	s.broadcast(globalSessID, "reload")
 	if body.Project != "" {
 		// The project's own entry changes too, and it may hold many sessions.
@@ -146,7 +164,22 @@ func (s *Server) handleUpdateArchive(w http.ResponseWriter, r *http.Request) {
 		s.publishSession(body.ID)
 	}
 	s.sendSessionIndexEvent("archive")
-	writeJSON(w, 0, map[string]any{"ok": true, "count": moved})
+	writeJSON(w, 0, map[string]any{"ok": true, "count": moved, "failed": failed})
+}
+
+// deleteSessionRows drops everything the app database keeps for a session whose
+// file was just deleted. Archiving keeps these rows, so they come back with the
+// session when it is restored.
+func (s *Server) deleteSessionRows(id string) {
+	s.deleteBtwRow(id)
+	if s.chatQueue != nil {
+		_ = s.chatQueue.Clear(id)
+	}
+	if s.db == nil {
+		return
+	}
+	_, _ = s.db.Exec("DELETE FROM annotations WHERE session_id = ?", id)
+	_, _ = s.db.Exec("DELETE FROM review_comments WHERE session_id = ?", id)
 }
 
 // archiveTargetPaths resolves the session file(s) an archive action touches
