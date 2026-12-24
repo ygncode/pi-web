@@ -229,6 +229,7 @@ export default {
   'sidebar.unarchived': 'မော်ကွန်းမှ ပြန်လည်ရယူပြီး',
   'sidebar.deleted': 'ဖျက်လိုက်ပြီ',
   'sidebar.actionFailed': 'လုပ်ဆောင်ချက် မအောင်မြင်ပါ',
+  'sidebar.someFailed': 'ဆက်ရှင် {total} ခုအနက် {failed} ခုကို ပြောင်းလဲ၍ မရပါ',
   'sidebar.confirmDeleteTitle': '“{name}” ကို ဖျက်မည်လား?',
   'sidebar.confirmDeleteSession':
     'ဆက်ရှင်နှင့် ၎င်း၏ စကားဝိုင်းတစ်ခုလုံးကို အပြီးအပိုင် ဖယ်ရှားလိုက်ပါမည်။ ၎င်းကို ပြန်ဖျက်၍ မရနိုင်ပါ။',

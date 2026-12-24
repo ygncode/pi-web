@@ -229,6 +229,7 @@ export default {
   'sidebar.unarchived': 'Restored from archive',
   'sidebar.deleted': 'Deleted',
   'sidebar.actionFailed': 'Action failed',
+  'sidebar.someFailed': '{failed} of {total} sessions could not be changed',
   'sidebar.confirmDeleteTitle': 'Delete “{name}”?',
   'sidebar.confirmDeleteSession':
     'The session and its whole conversation are removed for good. This can’t be undone.',

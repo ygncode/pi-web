@@ -229,6 +229,7 @@ export default {
   'sidebar.unarchived': 'アーカイブから復元',
   'sidebar.deleted': '削除済み',
   'sidebar.actionFailed': '操作に失敗しました',
+  'sidebar.someFailed': '{total}件中{failed}件のセッションを変更できませんでした',
   'sidebar.confirmDeleteTitle': '「{name}」を削除しますか？',
   'sidebar.confirmDeleteSession':
     'セッションとその会話全体は完全に削除されます。この操作は取り消せません。',

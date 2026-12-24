@@ -229,6 +229,7 @@ export default {
   'sidebar.unarchived': 'Restaurado desde el archivo',
   'sidebar.deleted': 'Eliminado',
   'sidebar.actionFailed': 'La acción falló',
+  'sidebar.someFailed': '{failed} de {total} sesiones no se pudieron cambiar',
   'sidebar.confirmDeleteTitle': '¿Eliminar “{name}”?',
   'sidebar.confirmDeleteSession':
     'La sesión y toda su conversación se eliminarán para siempre. Esto no se puede deshacer.',

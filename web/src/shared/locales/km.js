@@ -227,6 +227,7 @@ export default {
   'sidebar.unarchived': 'បានស្ដារពីបណ្ណសារ',
   'sidebar.deleted': 'បានលុប',
   'sidebar.actionFailed': 'សកម្មភាពបរាជ័យ',
+  'sidebar.someFailed': '{failed} ក្នុងចំណោម {total} សម័យមិនអាចផ្លាស់ប្ដូរបានទេ',
   'sidebar.confirmDeleteTitle': 'លុប “{name}”?',
   'sidebar.confirmDeleteSession':
     'សម័យ និងការសន្ទនាទាំងមូលរបស់វានឹងត្រូវបានលុបជាអចិន្ត្រៃយ៍។ វាមិនអាចត្រឡប់វិញបានទេ។',

@@ -92,13 +92,21 @@ func (s *Server) listReviewComments(sessionID string) ([]reviewComment, error) {
 // reapOrphanedReviewComments deletes review comments whose session no longer
 // exists. Comments live in the app DB keyed by session id and are never part of
 // the append-only JSONL, so a deleted session would otherwise leave them behind
-// forever. `all` must be the full, unfiltered session list.
+// forever. `all` must be the full, unfiltered session list. Archived sessions
+// still exist, so their comments are kept for when they are restored.
 func (s *Server) reapOrphanedReviewComments(all []sessions.SessionSummary) {
 	if s.db == nil {
 		return
 	}
-	existing := make(map[string]bool, len(all))
+	archived, err := s.loadArchivedSummaries()
+	if err != nil {
+		return
+	}
+	existing := make(map[string]bool, len(all)+len(archived))
 	for _, sum := range all {
+		existing[sum.ID] = true
+	}
+	for _, sum := range archived {
 		existing[sum.ID] = true
 	}
 	rows, err := s.db.Query("SELECT DISTINCT session_id FROM review_comments")

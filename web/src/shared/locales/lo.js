@@ -227,6 +227,7 @@ export default {
   'sidebar.unarchived': 'ກູ້ຄືນຈາກບ່ອນເກັບຖາວອນແລ້ວ',
   'sidebar.deleted': 'ລຶບແລ້ວ',
   'sidebar.actionFailed': 'ການກະທຳລົ້ມເຫຼວ',
+  'sidebar.someFailed': '{failed} ຈາກ {total} ເຊດຊັນ ບໍ່ສາມາດປ່ຽນແປງໄດ້',
   'sidebar.confirmDeleteTitle': 'ລຶບ “{name}”?',
   'sidebar.confirmDeleteSession':
     'ເຊດຊັນ ແລະ ການສົນທະນາທັງໝົດຂອງມັນຈະຖືກລຶບຢ່າງຖາວອນ. ການກະທຳນີ້ບໍ່ສາມາດກູ້ຄືນໄດ້.',
