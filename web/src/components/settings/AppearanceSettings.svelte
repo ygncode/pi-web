@@ -150,7 +150,8 @@
         ><option value="dark">{t('settings.themeDark')}</option><option value="light"
           >{t('settings.themeLight')}</option
         ><option value="nord">Nord</option><option value="dracula">Dracula</option><option
-          value="custom">{t('settings.themeCustom')}</option
+          value="christmas-2026">Christmas 2026</option
+        ><option value="custom">{t('settings.themeCustom')}</option
         >{#each userThemes as name (name)}<option value={name}>{name}</option>{/each}</select
       >
     </div>

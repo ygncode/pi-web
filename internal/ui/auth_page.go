@@ -34,7 +34,7 @@ func RenderAuthPrompt(w io.Writer, cookieTheme string) error {
 		ThemeBoot      template.HTML
 	}{
 		ServerTheme:    theme,
-		ThemeCss:       template.HTML("<style>\n" + liveThemeCss + "\n</style>"),
+		ThemeCss:       template.HTML("<style>\n" + liveThemeCss + "\n" + christmas2026Css + "\n</style>"),
 		UserThemeLinks: template.HTML(userThemeLinks()),
 		ThemeBoot:      liveThemeBootScript(),
 	}

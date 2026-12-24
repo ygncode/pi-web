@@ -21,6 +21,11 @@ var exportSessionTmpl = template.Must(template.New("export_session").Parse(expor
 //go:embed embedded/styles/theme.css
 var liveThemeCss string
 
+// christmas-2026 also restyles page elements, so it must come after every other
+// stylesheet that is inlined with it.
+//go:embed embedded/styles/christmas-2026.css
+var christmas2026Css string
+
 //go:embed embedded/styles/session.css
 var liveSessionCss string
 

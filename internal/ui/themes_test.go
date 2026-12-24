@@ -36,6 +36,7 @@ func TestValidUserThemeName(t *testing.T) {
 		"":                      false,
 		"dark":                  false,
 		"custom":                false,
+		"christmas-2026":        false,
 		"Ghosty":                false,
 		"-lead":                 false,
 		"with space":            false,
@@ -137,5 +138,25 @@ func TestExportThemeCSSCannotCloseItsStyleTag(t *testing.T) {
 	html := RenderExportSessionPage(exportTestSession(), "ghosty")
 	if strings.Contains(html, `</style><script>alert(1)`) {
 		t.Fatalf("theme CSS broke out of its <style> element")
+	}
+}
+
+func TestChristmas2026StylesFollowTheStylesTheyOverride(t *testing.T) {
+	var shell bytes.Buffer
+	if err := RenderAppShell(&shell, ""); err != nil {
+		t.Fatal(err)
+	}
+	pages := map[string]string{
+		"app shell": shell.String(),
+		"export":    RenderExportSessionPage(exportTestSession(), "christmas-2026"),
+	}
+	for page, html := range pages {
+		theme := strings.Index(html, christmas2026Css)
+		if theme < 0 || theme < strings.Index(html, liveSessionCss) {
+			t.Errorf("%s does not include the christmas-2026 stylesheet after session.css", page)
+		}
+	}
+	if !strings.Contains(pages["export"], "var defaultTheme = 'christmas-2026';") {
+		t.Errorf("export does not boot in christmas-2026")
 	}
 }

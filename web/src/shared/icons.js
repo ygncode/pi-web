@@ -63,6 +63,7 @@ import {
   Terminal,
   TextQuote,
   Trash2,
+  TreePine,
   X,
 } from 'lucide';
 
@@ -140,6 +141,7 @@ const THEME_ICONS = {
   light: Sun,
   nord: Snowflake,
   dracula: Ghost,
+  'christmas-2026': TreePine,
   custom: Settings,
 };
 
