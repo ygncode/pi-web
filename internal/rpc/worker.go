@@ -222,6 +222,7 @@ func (w *piRPCWorker) Prompt(ctx context.Context, chat chat.Request) error {
 
 func (w *piRPCWorker) SetModel(ctx context.Context, provider, modelID string) error {
 	w.touch()
+	fileWasSynced := w.fileIsSynced()
 	id := w.nextID()
 	ch := make(chan response, 1)
 	w.mu.Lock()
@@ -273,8 +274,15 @@ func (w *piRPCWorker) SetModel(ctx context.Context, provider, modelID string) er
 		w.status.ModelName = m.Name
 		w.status.ModelProvider = m.Provider
 		w.mu.Unlock()
-		// Refresh thinking level after model switch
-		go w.refreshThinkingLevel()
+		if fileWasSynced {
+			w.markSynced()
+		}
+		// The new model may clamp or carry its own thinking level. Read it
+		// before returning so callers see it and no stray get_state trails
+		// behind whatever they send next.
+		stateCtx, cancel := context.WithTimeout(ctx, 3*time.Second)
+		_, _ = w.GetState(stateCtx)
+		cancel()
 		return nil
 	case <-ctx.Done():
 		w.removePending(id)
@@ -284,7 +292,11 @@ func (w *piRPCWorker) SetModel(ctx context.Context, provider, modelID string) er
 
 func (w *piRPCWorker) SetThinkingLevel(ctx context.Context, level string) error {
 	w.touch()
+	fileWasSynced := w.fileIsSynced()
 	_, err := w.sendAndAwait(ctx, BuildSetThinkingLevelCommand(w.nextID(), level))
+	if err == nil && fileWasSynced {
+		w.markSynced()
+	}
 	return err
 }
 
@@ -392,12 +404,6 @@ func (w *piRPCWorker) GetCommands(ctx context.Context) ([]workers.SlashCommand, 
 		w.removePending(id)
 		return nil, ctx.Err()
 	}
-}
-
-func (w *piRPCWorker) refreshThinkingLevel() {
-	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
-	defer cancel()
-	_, _ = w.GetState(ctx)
 }
 
 func (w *piRPCWorker) Status() workers.WorkerStatus {

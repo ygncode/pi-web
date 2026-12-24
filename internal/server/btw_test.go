@@ -224,13 +224,13 @@ func TestReapOrphanedBtw(t *testing.T) {
 	s := &Server{db: db, sessionsDir: dir}
 
 	// Create a btw for an existing parent and one for a parent that is gone.
-	keepID, err := sessions.CreateSessionFileWithSettings(dir, dir, sessions.InitialSettings{})
+	keepID, err := sessions.CreateSessionFile(dir, dir)
 	if err != nil {
 		t.Fatal(err)
 	}
 	s.setBtwSessionID("alive-parent", keepID)
 
-	goneID, err := sessions.CreateSessionFileWithSettings(dir, dir, sessions.InitialSettings{})
+	goneID, err := sessions.CreateSessionFile(dir, dir)
 	if err != nil {
 		t.Fatal(err)
 	}

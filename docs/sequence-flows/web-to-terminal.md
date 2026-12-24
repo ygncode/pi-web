@@ -67,7 +67,7 @@ terminal pi            session-status/<id>        pi-web server              que
 | Where | What |
 |---|---|
 | `internal/rpc/run_events.go`, `worker.go` | `RunEvent` sink: `running` on `agent_start`, `running`+`tool` on `tool_execution_start`, `idle` on `agent_settled`. |
-| `internal/rpc/file_sync.go` | The worker stores the session file's size+mtime at spawn and at each `agent_settled`. `Prompt` (when not steering) sends `switch_session` first if the file changed. |
+| `internal/rpc/file_sync.go` | The worker stores the session file's size+mtime at spawn and at each `agent_settled`. `Prompt` (when not steering) sends `switch_session` first if the file changed. `SetModel` and `SetThinkingLevel` re-store the stamp after their own entry when the file matched before, so a model switch is not mistaken for an outside change: reloading a session that has no messages yet makes pi fall back to the default model. |
 | `internal/server/server.go` | `BroadcastRunEvent` → per-session SSE `event: run`. |
 | `internal/server/chat.go` | `runsOutsidePiWeb`: the terminal's `session-status` heartbeat says running and no pi-web worker runs the session. `/api/chat` queues the message (and its images) behind such a run. File activity alone (the 800 ms fallback that also lights the running indicator) never counts, because a just-written file has no run that would ever end and release the queue. Cancel's 409 still uses the broader check. |
 | `internal/server/watcher.go` (`noteOwnWrite`) | pi-web's own rename, label, and auto-title appends record the file's resulting modtime. The 800 ms "recent activity" fallback ignores a modtime pi-web wrote itself, so a web message sent right after a rename isn't queued as "running in a terminal". |

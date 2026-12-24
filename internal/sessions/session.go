@@ -845,13 +845,11 @@ func sessionHeaderCWD(path string) string {
 	return ""
 }
 
-type InitialSettings struct {
-	ModelProvider string
-	ModelID       string
-	ThinkingLevel string
-}
-
-func CreateSessionFileWithSettings(sessionsDir, path string, settings InitialSettings) (string, error) {
+// CreateSessionFile writes a new session file holding only the header. It
+// carries no model or thinking level: pi restores those from a session's
+// entries only once the session has messages, so an empty session always
+// starts on pi's defaults and anything else has to be set on its worker.
+func CreateSessionFile(sessionsDir, path string) (string, error) {
 	path = strings.TrimSpace(path)
 	if path == "" {
 		return "", errors.New("path is required")
@@ -902,51 +900,7 @@ func CreateSessionFileWithSettings(sessionsDir, path string, settings InitialSet
 	if err != nil {
 		return "", err
 	}
-	var fileData []byte
-	fileData = append(fileData, data...)
-	fileData = append(fileData, '\n')
-	var parentID any
-	if settings.ModelProvider != "" && settings.ModelID != "" {
-		entryID, err := randomEntryID()
-		if err != nil {
-			return "", err
-		}
-		line, err := json.Marshal(map[string]any{
-			"type":      "model_change",
-			"id":        entryID,
-			"parentId":  parentID,
-			"timestamp": rfc3339,
-			"provider":  settings.ModelProvider,
-			"modelId":   settings.ModelID,
-			"implicit":  true,
-		})
-		if err != nil {
-			return "", err
-		}
-		fileData = append(fileData, line...)
-		fileData = append(fileData, '\n')
-		parentID = entryID
-	}
-	if settings.ThinkingLevel != "" {
-		entryID, err := randomEntryID()
-		if err != nil {
-			return "", err
-		}
-		line, err := json.Marshal(map[string]any{
-			"type":          "thinking_level_change",
-			"id":            entryID,
-			"parentId":      parentID,
-			"timestamp":     rfc3339,
-			"thinkingLevel": settings.ThinkingLevel,
-			"implicit":      true,
-		})
-		if err != nil {
-			return "", err
-		}
-		fileData = append(fileData, line...)
-		fileData = append(fileData, '\n')
-	}
-	if err := os.WriteFile(filePath, fileData, 0644); err != nil {
+	if err := os.WriteFile(filePath, append(data, '\n'), 0644); err != nil {
 		return "", err
 	}
 	return filename, nil

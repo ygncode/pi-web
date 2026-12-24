@@ -55,9 +55,9 @@ the chat workers and SSE broadcast.
      │ when now >= next → fireSchedule() │                 │               │
      │── RecordRun(running) ────────────▶│                 │               │
      │── SetLastRun ────────────────────▶│                 │               │
-     │── CreateSessionFileWithSettings ───────────────────▶│               │
-     │   (project dir or home; implicit model/thinking     │               │
-     │    entries are not restored on an empty session)    │               │
+     │── CreateSessionFile ───────────────────────────────▶│               │
+     │   (project dir or home; header only, the model and  │               │
+     │    thinking level are set on the worker below)      │               │
      │◀── filename ──────────────────────────────────────│               │
      │── ResolveByID ────────────────────────────────────▶│               │
      │◀── session UUID + path ───────────│                 │               │

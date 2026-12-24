@@ -29,6 +29,19 @@ func (w *piRPCWorker) markSynced() {
 	w.mu.Unlock()
 }
 
+// fileIsSynced reports whether the session file still matches what the worker
+// last loaded or wrote. set_model and set_thinking_level append an entry of
+// the worker's own; when the file was in sync before, it still is afterwards.
+// Treating that entry as an outside change would reload the session, and pi
+// resets a session without messages to the default model on reload, undoing
+// the switch the user just made.
+func (w *piRPCWorker) fileIsSynced() bool {
+	current := statSessionFile(w.sessionPath)
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return current == w.syncedFile
+}
+
 // syncIfFileChanged reloads the session into the worker (RPC switch_session
 // on the same file) when the file changed since the worker last matched it.
 // pi never re-reads a loaded session, so without this a prompt after a
