@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import SidebarArchive from './SidebarArchive.svelte';
+import { loadedIndex } from '../../index/session-index.test-helpers.js';
 import { sidebarActions } from '../../session/sidebar-actions.svelte.js';
 
 function archivePayload() {
@@ -56,6 +57,19 @@ describe('SidebarArchive', () => {
         .getAllByRole('menuitem')
         .map((item) => item.textContent.trim()),
     ).toEqual(['Unarchive', 'Delete…']);
+  });
+
+  it('reloads an open archive when another tab changes it', async () => {
+    const { index, send } = await loadedIndex();
+    const fetchArchive = vi.fn().mockResolvedValue({ projects: [], total: 0 });
+    render(SidebarArchive, { props: { fetchArchive, index } });
+    await userEvent.click(screen.getByRole('button', { name: /Archive/ }));
+    await screen.findByText('Nothing archived yet.');
+
+    fetchArchive.mockResolvedValue(archivePayload());
+    send({ type: 'archive' });
+    expect(await screen.findByRole('button', { name: /old/ })).toBeInTheDocument();
+    expect(fetchArchive).toHaveBeenCalledTimes(2);
   });
 
   it('shows an empty state', async () => {

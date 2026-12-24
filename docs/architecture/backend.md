@@ -78,6 +78,7 @@ pi-web/
 │   │   ├── schedules_api.go    # /api/schedules + /api/schedule(/run|/runs) handlers
 │   │   ├── update.go           # /api/version, check-update, update, restart handlers
 │   │   ├── events.go           # SSE endpoint (/events)
+│   │   ├── session_index.go    # /api/session-index snapshot + `session-index` SSE changes
 │   │   ├── sse_format.go       # SSE event framing helper
 │   │   ├── share.go            # Share handler adapter
 │   │   ├── watcher.go          # fsnotify + polling file watcher
@@ -280,6 +281,7 @@ returns the worker to `idle` itself unless a run is already active.
 | `/api/session` | GET | `handleApiSession` | JSON session data (full, `paginate=1` tail plus `outline` stubs when cut, or `from`/`count` window; see [Large sessions](#large-sessions)). Entries omit `message.diagnostics` and content-block `thinkingSignature`/`textSignature`, which the browser never reads; the cached session and the stored file keep them |
 | `/api/session/raw` | GET | `handleApiSessionRaw` | The stored session file byte-for-byte (`application/x-ndjson`, attachment) — the live "Download JSONL" |
 | `/api/sessions` | GET | `handleApiSessions` | JSON list of session summaries |
+| `/api/session-index` | GET | `handleApiSessionIndex` | Snapshot behind the live session lists: `{epoch, seq, sessions, projects, filterEnabled}` |
 | `/api/chat` | POST | `handleChat` | Send chat message (multipart) |
 | `/api/chat/cancel` | POST | `handleCancelChat` | Abort the pi-web worker's run; `409 {external: true}` when the session is running outside pi-web (e.g. a terminal pi), leaving its status file alone |
 | `/api/chat/queue` | GET/POST/DELETE/PATCH | `handleChatQueue` | Per-session queued messages (JSON or multipart with images) + pause state (SQLite) |

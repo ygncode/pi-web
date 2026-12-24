@@ -1,9 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen, fireEvent } from '@testing-library/svelte';
-import CommandPalette, {
-  filterPaletteSessions,
-  normalizePaletteSession,
-} from './CommandPalette.svelte';
+import CommandPalette, { normalizePaletteSession } from './CommandPalette.svelte';
+import { loadedIndex, row } from '../../index/session-index.test-helpers.js';
 import {
   getSessionPaletteApi,
   openSessionPalette,
@@ -18,18 +16,17 @@ afterEach(() => {
 });
 
 describe('CommandPalette', () => {
-  it('normalizes and filters sessions', () => {
+  it('normalizes sessions', () => {
     const session = normalizePaletteSession({ ID: 'abc', Name: 'Fix bug', Project: '/repo' });
     expect(session.href).toBe('/session?id=abc');
-    expect(filterPaletteSessions([session], 'fix')).toHaveLength(1);
-    expect(filterPaletteSessions([session], 'missing')).toHaveLength(0);
   });
 
   it('opens through the window bridge and navigates a selected session', async () => {
+    const { index } = await loadedIndex({ sessions: [row('s1', 'Session one')] });
     const seen = [];
     render(CommandPalette, {
       props: {
-        loadSessions: async () => [{ id: 's1', name: 'Session one', model: 'm' }],
+        index,
         navigate: (url) => seen.push(url),
       },
     });
@@ -40,9 +37,10 @@ describe('CommandPalette', () => {
   });
 
   it('registers the explicit session palette runtime API', async () => {
+    const { index } = await loadedIndex({ sessions: [row('s1', 'Session one')] });
     render(CommandPalette, {
       props: {
-        loadSessions: async () => [{ id: 's1', name: 'Session one', model: 'm' }],
+        index,
       },
     });
     expect(getSessionPaletteApi()).toBeTruthy();
@@ -51,9 +49,10 @@ describe('CommandPalette', () => {
   });
 
   it('shows the configured running animation beside active sessions', async () => {
+    const { index } = await loadedIndex({ sessions: [row('s1', 'Session one')] });
     const { container } = render(CommandPalette, {
       props: {
-        loadSessions: async () => [{ id: 's1', name: 'Session one', model: 'm' }],
+        index,
         runningSessionIds: new Set(['s1']),
       },
     });
@@ -64,6 +63,26 @@ describe('CommandPalette', () => {
     expect(spinner).toBeTruthy();
     expect(spinner.textContent).not.toBe('');
     expect(spinner.style.fontFamily).toContain('runcat');
+  });
+
+  it('updates while open and keeps the selected session selected', async () => {
+    const { index, send } = await loadedIndex({ sessions: [row('s1', 'Ship one')] });
+    render(CommandPalette, { props: { index, getCwd: () => '/repo/a' } });
+    await openSessionPalette();
+    const input = document.getElementById('session-palette-search');
+    await fireEvent.input(input, { target: { value: 'ship' } });
+    await fireEvent.keyDown(window, { key: 'ArrowDown' });
+    expect(document.querySelector('.palette-result--selected').textContent).toContain('Ship one');
+
+    const later = '2026-02-01T00:00:00Z';
+    send({ type: 'upsert', session: row('s2', 'Ship two', '/repo/a', later) });
+    send({ type: 'upsert', session: row('s3', 'Unrelated', '/repo/a', later) });
+    send({ type: 'upsert', session: row('s4', 'Ship elsewhere', '/repo/b', later) });
+    await screen.findByText('Ship two');
+    expect(
+      [...document.querySelectorAll('.palette-result-title')].map((el) => el.textContent),
+    ).toEqual(['Ship two', 'Ship one']);
+    expect(document.querySelector('.palette-result--selected').textContent).toContain('Ship one');
   });
 
   it('only renders supported session actions', () => {

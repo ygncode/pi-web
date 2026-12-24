@@ -171,16 +171,17 @@ across devices. See `internal/server/projects.go`.
   index menu → **Manage Projects** (search, select/deselect-all, register, and the
   filter switch), backed by `GET/POST /api/projects`.
 - The session sidebar (Projects tab and the Sessions tab's project switcher)
-  requests `GET /api/projects?filtered=1`, which applies the same allowlist
-  server-side — except the current session's project, which is always included so
-  the project you are in never disappears. The Manage Projects modal omits the
-  param and keeps seeing every project.
+  applies the same allowlist in the browser, from the `enabled` and
+  `filterEnabled` values in the live session index — except the current session's
+  project, which is always included so the project you are in never disappears.
+  The Manage Projects modal keeps seeing every project.
 
 ## Archive
 
 Sessions and whole projects can be archived from the ⋮ menu on each row in the
 session sidebar (Projects and Sessions tabs), next to Rename (sessions only) and
-Delete. Archiving moves the `.jsonl` file from
+Delete. The project menu also has New, which starts a session in that project.
+Archiving moves the `.jsonl` file from
 `<agentDir>/sessions/<project-dir>/` to `<agentDir>/archives/<project-dir>/`;
 unarchiving moves it back. pi never reads `archives/`, so archived sessions drop
 out of every pi and pi-web listing. Delete asks for confirmation and removes

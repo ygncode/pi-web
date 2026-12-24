@@ -484,6 +484,7 @@ func (s *Server) handleRenameSession(w http.ResponseWriter, r *http.Request) {
 			s.recordModTime(resolved.Session.ID, info.ModTime(), info.Size())
 		}
 	}
+	s.publishSession(resolved.Session.ID)
 	s.broadcast(resolved.Session.ID, "reload")
 	writeJSON(w, 0, map[string]any{"ok": true, "name": name})
 }
