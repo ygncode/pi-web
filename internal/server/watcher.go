@@ -28,23 +28,30 @@ func (s *Server) watchFiles() {
 }
 
 func (s *Server) watchFilesPolling() {
+	s.scanForChanges()
 	ticker := time.NewTicker(1500 * time.Millisecond)
 	defer ticker.Stop()
 	for {
 		select {
 		case <-ticker.C:
-			s.scanForChanges()
+			for _, id := range s.scanForChanges() {
+				s.noteSessionChanged(id)
+			}
 		case <-s.stopCh:
 			return
 		}
 	}
 }
 
-func (s *Server) scanForChanges() {
+// scanForChanges returns the sessions created, written or removed since the
+// previous scan (on the first scan, all of them).
+func (s *Server) scanForChanges() []string {
 	entries, err := os.ReadDir(s.sessionsDir)
 	if err != nil {
-		return
+		return nil
 	}
+	var changed []string
+	seen := make(map[string]bool)
 	for _, e := range entries {
 		if !e.IsDir() {
 			continue
@@ -63,9 +70,23 @@ func (s *Server) scanForChanges() {
 			if err != nil {
 				continue
 			}
-			s.recordModTime(f.Name(), info.ModTime(), info.Size())
+			seen[f.Name()] = true
+			if s.recordModTime(f.Name(), info.ModTime(), info.Size()) {
+				changed = append(changed, f.Name())
+			}
 		}
 	}
+
+	s.fileModMu.Lock()
+	for id := range s.fileMod {
+		if !seen[id] {
+			delete(s.fileMod, id)
+			delete(s.fileSize, id)
+			changed = append(changed, id)
+		}
+	}
+	s.fileModMu.Unlock()
+	return changed
 }
 
 // fileStamp is a session file's modtime and size as pi-web last saw them.
@@ -95,8 +116,9 @@ func (s *Server) noteOwnWrite(sessID, path string) {
 // modtime with a different size. Two writes can share a modtime tick
 // (coarse filesystem timestamps) yet land in separate debounce windows; the
 // second would otherwise never reload. Shared between the polling and
-// fsnotify paths so file-mod accounting stays consistent.
-func (s *Server) recordModTime(sessID string, mod time.Time, size int64) {
+// fsnotify paths so file-mod accounting stays consistent. Reports whether the
+// file is new or changed.
+func (s *Server) recordModTime(sessID string, mod time.Time, size int64) bool {
 	s.fileModMu.Lock()
 	lastMod, known := s.fileMod[sessID]
 	lastSize, sizeKnown := s.fileSize[sessID]
@@ -107,7 +129,8 @@ func (s *Server) recordModTime(sessID string, mod time.Time, size int64) {
 	s.fileSize[sessID] = size
 	s.fileModMu.Unlock()
 	sameTickResize := sizeKnown && mod.Equal(lastMod) && size != lastSize
-	if known && (mod.After(lastMod) || sameTickResize) {
+	changed := known && (mod.After(lastMod) || sameTickResize)
+	if changed {
 		s.broadcast(sessID, "reload")
 		s.broadcast(globalSessID, "reload")
 		// Only the regular server runs auto-title side effects. Development mode
@@ -122,6 +145,7 @@ func (s *Server) recordModTime(sessID string, mod time.Time, size int64) {
 	// on the live mtime regardless of whether reload was emitted (e.g. the
 	// first observation of a brand-new session file).
 	s.recomputeAndBroadcastStatus(sessID)
+	return changed || !known
 }
 
 // watchFilesFsnotify uses kqueue/inotify to react to writes. Project subdirs
@@ -206,7 +230,15 @@ func (s *Server) handleFsEvent(w *fsnotify.Watcher, ev fsnotify.Event, deb *debo
 		}
 	}
 	if !strings.HasSuffix(ev.Name, ".jsonl") {
+		// A project folder moved away takes its sessions along without a
+		// per-file event.
+		if ev.Op&fsnotify.Rename != 0 && filepath.Dir(ev.Name) == filepath.Clean(s.sessionsDir) {
+			s.sendSessionIndexEvent("reset")
+		}
 		return
+	}
+	if ev.Op&(fsnotify.Remove|fsnotify.Rename) != 0 {
+		s.noteSessionChanged(filepath.Base(ev.Name))
 	}
 	if ev.Op&(fsnotify.Write|fsnotify.Create) == 0 {
 		return
@@ -215,11 +247,15 @@ func (s *Server) handleFsEvent(w *fsnotify.Watcher, ev fsnotify.Event, deb *debo
 		s.noteSessionFileCreated(ev.Name, deb)
 		return
 	}
+	// Not through the debouncer: it waits for a pause, which a session that
+	// writes constantly never gives it.
+	s.noteSessionChanged(filepath.Base(ev.Name))
 	deb.schedule(ev.Name)
 }
 
 func (s *Server) noteSessionFileCreated(path string, deb *debouncer) {
 	s.broadcast(globalSessID, "new-session")
+	s.noteSessionChanged(filepath.Base(path))
 	// Mark newly-created session files as known before the debounced stat.
 	// Otherwise a user can open a just-created empty session, send the first
 	// chat before the create event is recorded, and the first write is treated

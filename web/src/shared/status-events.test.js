@@ -93,6 +93,43 @@ describe('createStatusEvents', () => {
     expect(onDelta).not.toHaveBeenCalled();
   });
 
+  it('passes session index changes on', () => {
+    const onSessionIndex = vi.fn();
+    const sub = createStatusEvents({ EventSourceImpl: FakeEventSource, onSessionIndex });
+    sub.connect();
+    const es = FakeEventSource.instances[0];
+    es.emit('session-index', '{bad');
+    es.emit('session-index', JSON.stringify({ type: 'removed', id: 'a.jsonl', seq: 2 }));
+    expect(onSessionIndex).toHaveBeenCalledExactlyOnceWith({
+      type: 'removed',
+      id: 'a.jsonl',
+      seq: 2,
+    });
+    sub.cleanup();
+  });
+
+  it('reconnects a stream that went silent, but not one that is still talking', () => {
+    vi.useFakeTimers();
+    try {
+      const sub = createStatusEvents({ EventSourceImpl: FakeEventSource });
+      sub.connect();
+      vi.advanceTimersByTime(50000);
+      FakeEventSource.instances[0].emit('session-index', JSON.stringify({ type: 'hello' }));
+      vi.advanceTimersByTime(50000);
+      expect(FakeEventSource.instances).toHaveLength(1);
+
+      vi.advanceTimersByTime(30000);
+      expect(FakeEventSource.instances).toHaveLength(2);
+      expect(FakeEventSource.instances[0].close).toHaveBeenCalled();
+
+      sub.cleanup();
+      vi.advanceTimersByTime(300000);
+      expect(FakeEventSource.instances).toHaveLength(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('closes an existing stream before reconnecting and removes pagehide listener on cleanup', () => {
     const removeEventListener = vi.fn();
     const addEventListener = vi.fn();
