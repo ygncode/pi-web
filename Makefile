@@ -1,4 +1,4 @@
-.PHONY: build setup frontend-setup go-setup root-setup frontend-build frontend-test frontend-knip frontend-lint frontend-format-check extension-test memory-test pi-web-ctl-test sync-locales-test go-test install-test vet test check clean dev docs docs-dev release-patch release-minor release-major release-beta e2e e2e-setup dev-install dev-uninstall dev-status
+.PHONY: build setup frontend-setup go-setup root-setup frontend-build frontend-test frontend-knip frontend-lint frontend-format-check extension-test pi-web-ctl-test sync-locales-test go-test install-test vet test check clean dev docs docs-dev release-patch release-minor release-major release-beta e2e e2e-setup dev-install dev-uninstall dev-status
 
 BINARY ?= pi-web
 WEB_DIR := web
@@ -50,9 +50,6 @@ frontend-format-check: frontend-setup
 extension-test: root-setup
 	npm run test:extensions
 
-memory-test:
-	PYTHONDONTWRITEBYTECODE=1 python3 .pi/skills/memory/scripts/test_memory.py
-
 pi-web-ctl-test:
 	PYTHONDONTWRITEBYTECODE=1 python3 .pi/skills/common/test_pi_web.py
 
@@ -69,9 +66,9 @@ install-test:
 vet: go-setup
 	go vet ./...
 
-test: frontend-test extension-test memory-test pi-web-ctl-test sync-locales-test go-test install-test
+test: frontend-test extension-test pi-web-ctl-test sync-locales-test go-test install-test
 
-check: frontend-lint frontend-format-check frontend-knip frontend-test extension-test memory-test pi-web-ctl-test sync-locales-test frontend-build go-test install-test vet
+check: frontend-lint frontend-format-check frontend-knip frontend-test extension-test pi-web-ctl-test sync-locales-test frontend-build go-test install-test vet
 
 dev: frontend-setup go-setup
 	@echo "Starting secondary dev instance at http://127.0.0.1:31416 (frontend watcher + Go hot-reloader)..."

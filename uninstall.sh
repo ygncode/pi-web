@@ -7,7 +7,6 @@ set -euo pipefail
 #
 # Kept intact (survives uninstall → preserves data for reinstall):
 #   - ~/.pi/agent/pi-web.sqlite          (settings, scratchpads, project prefs)
-#   - ~/.pi/agent/pi-web-memory.sqlite   (memory skill data)
 #   - ~/.config/pi-web/env               (PI_WEB_TOKEN, PATH, etc.)
 #   - ~/.pi/agent/sessions/              (session files)
 
@@ -146,7 +145,7 @@ main() {
   esac
 
   info "pi-web service and binary removed."
-  info "Data preserved: ~/.pi/agent/pi-web.sqlite, ~/.pi/agent/pi-web-memory.sqlite, ~/.config/pi-web/env"
+  info "Data preserved: ~/.pi/agent/pi-web.sqlite, ~/.config/pi-web/env"
   echo ""
 }
 

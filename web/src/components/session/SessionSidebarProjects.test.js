@@ -101,6 +101,21 @@ describe('SessionSidebarProjects', () => {
     pushState.mockRestore();
   });
 
+  it('starts a new session from the project menu', async () => {
+    const { index } = await loadedIndex({ sessions: [row('o1', 'Other', '/repo/other')] });
+    const createSession = vi.fn().mockResolvedValue({ ok: true, id: 'fresh.jsonl' });
+    render(SessionSidebarProjects, { props: { cwd: '/repo/a', index, createSession } });
+
+    await userEvent.click(screen.getByRole('button', { name: 'More actions' }));
+    const items = screen.getAllByRole('menuitem');
+    expect(items.map((item) => item.textContent.trim())).toEqual(['New', 'Archive', 'Delete…']);
+    await userEvent.click(items[0]);
+
+    expect(createSession).toHaveBeenCalledWith('/repo/other');
+    await waitFor(() => expect(window.location.search).toBe('?id=fresh.jsonl'));
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  });
+
   it('keeps running and done indicators live', async () => {
     const { index } = await twoProjects();
     const runningSessionIds = new SvelteSet();

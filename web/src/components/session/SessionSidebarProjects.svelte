@@ -80,6 +80,12 @@
       });
     return [
       {
+        key: 'new',
+        label: t('session.new'),
+        icon: Plus,
+        onSelect: () => startSessionIn(project),
+      },
+      {
         key: 'archive',
         label: t('sidebar.archiveAction'),
         icon: Archive,
