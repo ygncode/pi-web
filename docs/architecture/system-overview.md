@@ -180,7 +180,8 @@ across devices. See `internal/server/projects.go`.
 
 Sessions and whole projects can be archived from the ⋮ menu on each row in the
 session sidebar (Projects and Sessions tabs), next to Rename (sessions only) and
-Delete. Archiving moves the `.jsonl` file from
+Delete. The project menu also has New, which starts a session in that project.
+Archiving moves the `.jsonl` file from
 `<agentDir>/sessions/<project-dir>/` to `<agentDir>/archives/<project-dir>/`;
 unarchiving moves it back. pi never reads `archives/`, so archived sessions drop
 out of every pi and pi-web listing. Delete asks for confirmation and removes
