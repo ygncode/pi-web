@@ -81,10 +81,12 @@ describe('setupSessionGlobals — keyboard shortcuts', () => {
     expect(toggle).toHaveBeenCalledOnce();
   });
 
-  it('Cmd+P opens the manage projects modal via the modal store', () => {
+  it('Cmd+P opens the manage projects modal, and closes it on a second press', () => {
     expect(sessionModals.projects).toBe(false);
     dispatchKey('p', { meta: true });
     expect(sessionModals.projects).toBe(true);
+    dispatchKey('p', { meta: true });
+    expect(sessionModals.projects).toBe(false);
   });
 
   it('Cmd+/ opens the shortcuts modal via the modal store', () => {

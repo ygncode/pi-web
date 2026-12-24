@@ -11,7 +11,7 @@ import * as sidebarApi from './ui/sidebar.js';
 import { openSessionPalette } from '../shared/command-palette-runtime.js';
 import { setupKeyboardNav } from '../shared/keyboard-nav.js';
 import { matchesAction } from '../shared/keybindings.js';
-import { openProjects, openShortcuts } from './session-modals.svelte.js';
+import { openShortcuts, toggleProjects } from './session-modals.svelte.js';
 import { sessionRuntime } from './session-runtime.js';
 import { toggleTheme, syncThemeIcons } from '../shared/theme.js';
 
@@ -99,11 +99,11 @@ export function setupSessionGlobals({ windowImpl, documentImpl }) {
     }
   });
 
-  // Cmd+P — manage projects modal (replaces the browser's print dialog)
+  // Cmd+P — toggle the manage projects modal (replaces the browser's print dialog)
   on(target, 'keydown', (e) => {
     if (matchesAction('open-projects', e)) {
       e.preventDefault();
-      openProjects();
+      toggleProjects();
     }
   });
 
