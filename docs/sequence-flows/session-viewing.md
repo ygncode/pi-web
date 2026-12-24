@@ -26,7 +26,7 @@ Browser ── GET /events?id=abc ──────▶ Server (SSE)
 
 1. The `<script id="pi-session-bootstrap">` payload the server embedded in the shell, when it is for this id. Only the first session load reads it (the element stays in the document), so a later in-app visit uses the newer cached state.
 2. The route cache (`readSessionCache`, see [Route cache](../architecture/frontend.md#route-cache)): the payload this SPA last held for the session. No network, and no loading indicator.
-3. A hover prefetch already in flight (`web/src/routes/session-prefetch.js`). Hovering a cached session starts none.
+3. A prefetch already in flight (`web/src/routes/session-prefetch.js`), started by hovering or touching a sidebar row, or by `SessionLayout.svelte` when a session switch begins. A cached session starts none.
 4. A fresh fetch:
 
 ```txt

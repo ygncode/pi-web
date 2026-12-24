@@ -28,8 +28,8 @@ describe('session-prefetch', () => {
       calls++;
       return { ok: true, json: async () => ({}) };
     };
-    prefetchSession('s.jsonl', { fetchImpl });
-    prefetchSession('s.jsonl', { fetchImpl });
+    const first = prefetchSession('s.jsonl', { fetchImpl });
+    expect(prefetchSession('s.jsonl', { fetchImpl })).toBe(first);
     expect(calls).toBe(1);
   });
 

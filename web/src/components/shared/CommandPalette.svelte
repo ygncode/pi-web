@@ -57,6 +57,7 @@
   } from '../../shared/command-palette-runtime.js';
   import { icon, X } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
+  import { navigate as spaNavigate } from '../../shared/navigation.js';
   import { createStatusEvents } from '../../shared/status-events.js';
   import { matchesSessionQuery, sessionIndex } from '../../index/session-index.svelte.js';
   import { getSpinnerConfig } from '../../session/live/chat-preview.js';
@@ -71,7 +72,7 @@
     onNewSession = null,
     runningSessionIds = null,
     clearOnClose = false,
-    navigate = null,
+    navigate = spaNavigate,
   } = $props();
 
   let overlayEl;
@@ -117,12 +118,6 @@
   function stopSpinner() {
     if (spinnerTimer) window.clearInterval(spinnerTimer);
     spinnerTimer = null;
-  }
-
-  function go(url) {
-    if (!url) return;
-    if (navigate) navigate(url);
-    else window.location.href = url;
   }
 
   function close() {
@@ -174,7 +169,7 @@
     const session = visibleSessions[index];
     if (!session) return;
     close();
-    go(session.href);
+    navigate(session.href);
   }
 
   function handleKeydown(e) {

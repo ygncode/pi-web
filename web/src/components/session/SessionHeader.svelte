@@ -11,7 +11,7 @@
   } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
   import { navigate, handleNavClick, backState } from '../../shared/navigation.js';
-  import { openProjects } from '../../session/session-modals.svelte.js';
+  import { sessionModals, toggleProjects } from '../../session/session-modals.svelte.js';
   import { syncTreeToggle, toggleSidebar } from '../../session/ui/sidebar.js';
   import { showToast } from '../../shared/toast.js';
   import { copyToClipboard } from '../../shared/clipboard.js';
@@ -123,7 +123,8 @@
       data-manage-projects-btn
       title={t('index.manageProjectsTitle')}
       aria-label={t('index.manageProjectsTitle')}
-      onclick={openProjects}
+      aria-expanded={sessionModals.projects}
+      onclick={toggleProjects}
       ><span class="session-header-projects-icon" aria-hidden="true"
         >{@html icon(FolderGit2, { size: 14 })}</span
       ><span class="session-header-projects-label">{t('index.manageProjects')}</span></button
