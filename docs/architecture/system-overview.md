@@ -185,7 +185,11 @@ Archiving moves the `.jsonl` file from
 `<agentDir>/sessions/<project-dir>/` to `<agentDir>/archives/<project-dir>/`;
 unarchiving moves it back. pi never reads `archives/`, so archived sessions drop
 out of every pi and pi-web listing. Delete asks for confirmation in the in-app `ConfirmDialog` and removes
-the file permanently. The Projects tab ends with an always-visible **Archive**
+the file permanently. It also removes what the app database holds for the session
+(queued messages, annotations, diff review comments); archiving keeps those so
+they return with the session. When a whole-project action cannot move or delete
+some of its sessions, the rest still go through and the sidebar says how many
+were left behind. The Projects tab ends with an always-visible **Archive**
 row (not subject to the project filter) that expands inline to the archived
 projects and sessions, each with Unarchive and Delete. See
 `internal/server/archive.go` and `web/src/session/sidebar-actions.svelte.js`.

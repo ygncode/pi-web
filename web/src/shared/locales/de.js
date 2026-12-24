@@ -228,6 +228,7 @@ export default {
   'sidebar.unarchived': 'Aus dem Archiv wiederhergestellt',
   'sidebar.deleted': 'Gelöscht',
   'sidebar.actionFailed': 'Aktion fehlgeschlagen',
+  'sidebar.someFailed': '{failed} von {total} Sitzungen konnten nicht geändert werden',
   'sidebar.confirmDeleteTitle': '„{name}“ löschen?',
   'sidebar.confirmDeleteSession':
     'Die Sitzung und ihre gesamte Unterhaltung werden endgültig entfernt. Dies kann nicht rückgängig gemacht werden.',

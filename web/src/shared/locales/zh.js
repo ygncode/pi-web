@@ -227,6 +227,7 @@ export default {
   'sidebar.unarchived': '已从归档恢复',
   'sidebar.deleted': '已删除',
   'sidebar.actionFailed': '操作失败',
+  'sidebar.someFailed': '{total} 个会话中有 {failed} 个无法更改',
   'sidebar.confirmDeleteTitle': '删除“{name}”？',
   'sidebar.confirmDeleteSession': '该会话及其整个对话将被永久删除，且无法撤销。',
   'sidebar.confirmDeleteProject': '该项目中的所有会话都将被永久删除，且无法撤销。',

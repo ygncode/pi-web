@@ -228,6 +228,7 @@ export default {
   'sidebar.unarchived': 'Dipulihkan dari arsip',
   'sidebar.deleted': 'Dihapus',
   'sidebar.actionFailed': 'Tindakan gagal',
+  'sidebar.someFailed': '{failed} dari {total} sesi tidak dapat diubah',
   'sidebar.confirmDeleteTitle': 'Hapus “{name}”?',
   'sidebar.confirmDeleteSession':
     'Sesi dan seluruh percakapannya akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.',

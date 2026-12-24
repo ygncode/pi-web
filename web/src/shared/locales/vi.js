@@ -227,6 +227,7 @@ export default {
   'sidebar.unarchived': 'Đã khôi phục từ lưu trữ',
   'sidebar.deleted': 'Đã xóa',
   'sidebar.actionFailed': 'Thao tác thất bại',
+  'sidebar.someFailed': '{failed} trong số {total} phiên không thể thay đổi',
   'sidebar.confirmDeleteTitle': 'Xóa “{name}”?',
   'sidebar.confirmDeleteSession':
     'Phiên và toàn bộ cuộc trò chuyện của nó sẽ bị xóa vĩnh viễn. Không thể hoàn tác.',

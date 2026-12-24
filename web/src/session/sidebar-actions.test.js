@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { sessionIndex } from '../index/session-index.svelte.js';
+import { setSessionTitle } from './session-title.svelte.js';
 import { runArchiveAction } from './sidebar-actions.svelte.js';
 
 function jsonResponse(body, ok = true) {
@@ -74,5 +75,30 @@ describe('runArchiveAction', () => {
     fetchMock.mockResolvedValue(jsonResponse({ error: 'session is running' }, false));
     expect(await runArchiveAction('archive', { id: 'a.jsonl' })).toBe(false);
     expect(refresh).not.toHaveBeenCalled();
+  });
+
+  it('says how many sessions a project action left behind', async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse({ ok: true, count: 2, failed: [{ id: 'a.jsonl', error: 'permission denied' }] }),
+    );
+    expect(await runArchiveAction('archive', { project: '/repo/x', name: 'x' })).toBe(true);
+    expect(document.getElementById('sidebar-action-toast').textContent).toBe(
+      '1 of 3 sessions could not be changed',
+    );
+    expect(refresh).toHaveBeenCalledOnce();
+  });
+
+  it('stays on the open session when it is one of those left behind', async () => {
+    const pushState = vi.spyOn(window.history, 'pushState');
+    setSessionTitle('Open', 'open.jsonl');
+    fetchMock.mockResolvedValue(
+      jsonResponse({ ok: true, count: 1, failed: [{ id: 'open.jsonl', error: 'busy' }] }),
+    );
+    await runArchiveAction('archive', { project: '/repo/x', name: 'x', leavesCurrent: true });
+    expect(pushState).not.toHaveBeenCalled();
+
+    fetchMock.mockResolvedValue(jsonResponse({ ok: true, count: 2, failed: [] }));
+    await runArchiveAction('archive', { project: '/repo/x', name: 'x', leavesCurrent: true });
+    expect(pushState).toHaveBeenCalledOnce();
   });
 });

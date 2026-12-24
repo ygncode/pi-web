@@ -229,6 +229,7 @@ export default {
   'sidebar.unarchived': 'Naibalik mula sa archive',
   'sidebar.deleted': 'Nabura',
   'sidebar.actionFailed': 'Nabigo ang aksyon',
+  'sidebar.someFailed': 'Hindi mabago ang {failed} sa {total} na session',
   'sidebar.confirmDeleteTitle': 'Burahin ang “{name}”?',
   'sidebar.confirmDeleteSession':
     'Ang session at ang buong pag-uusap nito ay tuluyang matatanggal. Hindi na ito maaaring bawiin.',

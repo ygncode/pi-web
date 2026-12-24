@@ -49,7 +49,8 @@ export async function renameSessionRow(session, { windowImpl = window } = {}) {
 // Runs archive / unarchive / delete for a session ({ id }) or a whole project
 // ({ project }). Delete always asks for confirmation first. `leavesCurrent`
 // says the open session is among the ones moving away, so the page leaves it.
-// Resolves true when the change was applied.
+// Resolves true when the change was applied, even if a project action left
+// some of its sessions behind.
 export async function runArchiveAction(
   action,
   { id = '', project = '', archived = false, name = '', leavesCurrent = false },
@@ -64,22 +65,31 @@ export async function runArchiveAction(
     });
     if (!confirmed) return false;
   }
+  let moved;
+  let failed;
   try {
-    await updateArchive(project ? { action, project, archived } : { action, id, archived });
+    const result = await updateArchive(
+      project ? { action, project, archived } : { action, id, archived },
+    );
+    moved = result?.count || 0;
+    failed = result?.failed || [];
   } catch (err) {
     toast(err?.message || t('sidebar.actionFailed'));
     return false;
   }
   toast(
-    t(
-      {
-        archive: 'sidebar.archived',
-        unarchive: 'sidebar.unarchived',
-        delete: 'sidebar.deleted',
-      }[action],
-    ),
+    failed.length
+      ? t('sidebar.someFailed', { failed: failed.length, total: moved + failed.length })
+      : t(
+          {
+            archive: 'sidebar.archived',
+            unarchive: 'sidebar.unarchived',
+            delete: 'sidebar.deleted',
+          }[action],
+        ),
   );
   sessionIndex.refresh();
-  if (action !== 'unarchive' && leavesCurrent) navigate('/');
+  const openSessionStayed = failed.some((session) => session.id === sessionTitle.id);
+  if (action !== 'unarchive' && leavesCurrent && !openSessionStayed) navigate('/');
   return true;
 }

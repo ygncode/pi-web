@@ -227,6 +227,7 @@ export default {
   'sidebar.unarchived': 'กู้คืนจากคลังเก็บแล้ว',
   'sidebar.deleted': 'ลบแล้ว',
   'sidebar.actionFailed': 'การดำเนินการล้มเหลว',
+  'sidebar.someFailed': '{failed} จาก {total} เซสชันไม่สามารถเปลี่ยนแปลงได้',
   'sidebar.confirmDeleteTitle': 'ลบ “{name}”?',
   'sidebar.confirmDeleteSession':
     'เซสชันและบทสนทนาทั้งหมดจะถูกลบถาวร การกระทำนี้ไม่สามารถย้อนกลับได้',

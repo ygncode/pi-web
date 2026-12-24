@@ -227,6 +227,7 @@ export default {
   'sidebar.unarchived': 'Dipulihkan daripada arkib',
   'sidebar.deleted': 'Dipadamkan',
   'sidebar.actionFailed': 'Tindakan gagal',
+  'sidebar.someFailed': '{failed} daripada {total} sesi tidak dapat diubah',
   'sidebar.confirmDeleteTitle': 'Padam “{name}”?',
   'sidebar.confirmDeleteSession':
     'Sesi dan keseluruhan perbualannya akan dipadamkan secara kekal. Ini tidak boleh dibuat asal.',
