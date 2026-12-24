@@ -74,12 +74,12 @@
   // pathname drives which page renders, and search drives the session id so
   // /session?id=A → ?id=B remounts <SessionPage> inside the persistent layout.
   //
-  // A change of view (routeViewKey) is applied inside a View Transition when
-  // the browser supports it and motion isn't reduced; `data-pi-nav` on <html>
-  // tells the CSS whether it is a route change or a subtler session→session
-  // switch. Navigations that keep the view (FullScreenSheet's same-URL
-  // back-button trap, Settings' ?section= sync, ?leafId= deep links) apply
-  // directly, without animating or touching scroll.
+  // A change of route is applied inside a View Transition when the browser
+  // supports it and motion isn't reduced; `data-pi-nav` on <html> marks it for
+  // the CSS. A session→session switch never animates: <SessionLayout> swaps
+  // the session in place once it has loaded. Navigations that keep the view
+  // (FullScreenSheet's same-URL back-button trap, Settings' ?section= sync,
+  // ?leafId= deep links) apply directly, without touching scroll either.
   //
   // Window scroll is restored by hand on back/forward: every history entry
   // carries a `__piNavKey`, and the outgoing entry's scrollY is kept per key.
@@ -138,12 +138,16 @@
           window.requestAnimationFrame(() => scrollWindowTo(restoredScrollY));
         }
       };
-      if (typeof doc.startViewTransition !== 'function' || prefersReducedMotion()) {
+      const sessionSwitch = path === '/session' && window.location.pathname === '/session';
+      if (
+        sessionSwitch ||
+        typeof doc.startViewTransition !== 'function' ||
+        prefersReducedMotion()
+      ) {
         updateView();
         return;
       }
-      const sessionSwitch = path === '/session' && window.location.pathname === '/session';
-      doc.documentElement.dataset.piNav = sessionSwitch ? 'session' : 'route';
+      doc.documentElement.dataset.piNav = 'route';
       const transition = doc.startViewTransition(updateView);
       activeTransition = transition;
       transition.finished

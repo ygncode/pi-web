@@ -208,6 +208,38 @@ describe('App', () => {
     }
   });
 
+  // A switch must not blank the page: the open session stays until the next
+  // one's payload has arrived, then the two swap in one step.
+  it('keeps the open session on screen while the next one loads', async () => {
+    const restore = stubSessionApi();
+    const respond = window.fetch;
+    let releaseB;
+    window.fetch = vi.fn(async (url) => {
+      if (String(url).includes('id=B')) await new Promise((resolve) => (releaseB = resolve));
+      return respond(url);
+    });
+    try {
+      document.body.innerHTML = '<div id="app"></div>';
+      window.history.pushState({}, '', '/session?id=A');
+      mounted = mountApp({ props: { path: '/session', search: '?id=A' } });
+      await vi.waitFor(() =>
+        expect(document.getElementById('messages')?.textContent).toContain('hello A'),
+      );
+
+      window.history.pushState({}, '', '/session?id=B');
+      flushSync();
+      await vi.waitFor(() => expect(releaseB).toBeTypeOf('function'));
+      expect(document.getElementById('messages')?.textContent).toContain('hello A');
+
+      releaseB();
+      await vi.waitFor(() =>
+        expect(document.getElementById('messages')?.textContent).toContain('hello B'),
+      );
+    } finally {
+      restore();
+    }
+  });
+
   // Listeners on the long-lived sidebar must be attached once per route visit,
   // not once per session, or they pile up with every switch.
   it('wires the persistent sidebar exactly once across session switches', async () => {
@@ -471,14 +503,14 @@ describe('App', () => {
       await vi.waitFor(() => expect(document.documentElement.dataset.piNav).toBeUndefined());
     });
 
-    it('marks session→session switches as the subtler transition', async () => {
+    it('switches session→session in place, without a view transition', async () => {
       const restoreApi = stubSessionApi();
       try {
         const start = stubViewTransition();
         mountAtPath('/session?id=A');
-        window.history.pushState({}, '', '/session?id=B');
-        expect(start).toHaveBeenCalledTimes(1);
-        expect(document.documentElement.dataset.piNav).toBe('session');
+        await openSession('B');
+        expect(start).not.toHaveBeenCalled();
+        expect(document.documentElement.dataset.piNav).toBeUndefined();
       } finally {
         restoreApi();
       }

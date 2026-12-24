@@ -10,6 +10,11 @@
   // SSE (running sessions and the live session index), and the manage-projects
   // sheet.
   //
+  // A switch keeps the open session on screen until the next one's payload has
+  // arrived or SWITCH_HOLD_MS passes (shownSessionId trails the sessionId
+  // prop), so the swap is a single frame with no blank state in between. The sidebar follows the prop
+  // and moves its selection at once.
+  //
   // "/" renders this layout with no sessionId only when there is no session to
   // open yet: <SessionOnboarding> stands in for <SessionPage> and the first
   // session created (here or elsewhere) replaces it.
@@ -30,9 +35,36 @@
   import { createStatusEvents } from '../shared/status-events.js';
   import { sessionIndex } from '../index/session-index.svelte.js';
   import { latestSessionUrl } from '../index/home-view.js';
+  import { prefetchSession } from './session-prefetch.js';
   import { t } from '../shared/i18n.js';
 
   let { sessionId = '' } = $props();
+
+  // How long a switch may keep the previous session on screen. A slower load
+  // switches anyway and shows <SessionPage>'s loading state, so a tap always
+  // gets a response and the outgoing session is never left interactive under
+  // the next one's URL for long.
+  const SWITCH_HOLD_MS = 300;
+
+  let shownSessionId = $state(untrack(() => sessionId));
+
+  $effect(() => {
+    const id = sessionId;
+    if (id === untrack(() => shownSessionId)) return;
+    const show = () => {
+      clearTimeout(holdTimer);
+      shownSessionId = id;
+    };
+    const holdTimer = setTimeout(show, SWITCH_HOLD_MS);
+    // A failed load still switches: <SessionPage> retries and reports it.
+    const pending = prefetchSession(id);
+    const showUnlessSuperseded = () => {
+      if (sessionId === id) show();
+    };
+    if (pending) pending.then(showUnlessSuperseded, showUnlessSuperseded);
+    else show();
+    return () => clearTimeout(holdTimer);
+  });
 
   // The sidebar's project context. Only known once a session payload loads, so
   // the previous session's cwd is kept until the next one reports its own.
@@ -190,8 +222,8 @@
       {unseenDoneSessionIds}
     />
   {/if}
-  {#if sessionId}
-    {#key sessionId}
+  {#if shownSessionId}
+    {#key shownSessionId}
       <SessionPage {runningSessionIds} {onSessionReady} {onSessionLeave} />
     {/key}
   {:else}
