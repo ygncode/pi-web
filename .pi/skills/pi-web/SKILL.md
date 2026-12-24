@@ -1,6 +1,6 @@
 ---
 name: pi-web
-description: Control pi-web from a session through its local API. Use when the user wants to list, find, read, create, rename, fork, clone, archive, delete, share or export sessions; send a prompt to another session or start one in another project; add, hide or remove projects; create or manage schedules, cron jobs and reminders; read or write the project notes (scratchpad); change pi-web settings such as theme, language, fonts or notifications; switch a session's model or thinking level; manage the chat queue, annotations or diff review comments; or check, update or restart pi-web. Slash command /skill:pi-web.
+description: Control pi-web from a session through its local API. Use when the user wants to list, find, read, create, rename, fork, clone, archive, delete, share or export sessions; send a prompt to another session or start one in another project; add, hide or remove projects; create or manage schedules, cron jobs and reminders; read or write the project notes (scratchpad); change pi-web settings such as theme, language, fonts or notifications; create, edit, remove or switch color themes; switch a session's model or thinking level; manage the chat queue, annotations or diff review comments; or check, update or restart pi-web. Slash command /skill:pi-web.
 ---
 
 # pi-web
@@ -109,6 +109,42 @@ pi-web-ctl settings set NAME VALUE    # e.g. theme dark, language ja, auto-title
 
 Names: theme, language, font-ui, font-content, font-code, font-ui-size, font-content-size, spinner, layout, home-view (`list` or `session`), notify-on-done, done-sound, auto-title, auto-title-mode, auto-title-model, artifacts, artifacts-include, thinking, tools, tool-outputs, terminal-live, show-btw, cat, cat-focus, cat-break, bedtime, wakeup, sleep-min. Booleans take on/off. Changes apply to open pi-web tabs at once. Report the new value.
 
+## Themes
+
+Built-in themes are dark, light, nord, dracula and custom (styled by the user's own `custom-themes.css`). The user can add any number of their own.
+
+```bash
+pi-web-ctl theme list                          # built-in themes, the user's themes, the active one
+pi-web-ctl theme use NAME                      # switch; same as `settings set theme NAME`, but checks the name
+pi-web-ctl theme add NAME --file FILE [--use]  # FILE is CSS; `-` reads stdin, or pass --css TEXT
+pi-web-ctl theme update NAME --file FILE       # replace the CSS of an existing theme
+pi-web-ctl theme get NAME                      # print a theme's CSS
+pi-web-ctl theme remove NAME --yes             # deletes its CSS file
+```
+
+- A name is lowercase letters, digits and hyphens, up to 32 characters, and not a built-in name.
+- The CSS must style `[data-theme="NAME"]` and set the color tokens below. A token left out keeps its Dark value, so a light theme needs all of them.
+- Never set `--line-height` in a theme: the session page needs it to stay a length (`18px`), and a unitless value collapses its spacing.
+- To write a theme: put the CSS in a temporary file, `theme add NAME --file FILE --use`, then tell the user it is on. Open tabs repaint at once. To adjust it, `theme get`, edit, `theme update`.
+- Do not edit files in the themes folder or `custom-themes.css` yourself.
+
+Color tokens, by what they paint:
+
+- Page and panels: `--body-bg`, `--surface`, `--surface-2`, `--container-bg`, `--info-bg`, `--code-bg`, `--bg`
+- Text: `--text`, `--text-soft`, `--muted`, `--gray`, `--dimGray`, `--darkGray`, `--toolOutput`, `--thinkingText`
+- Lines and borders: `--dim`, `--dim-2`, `--border`, `--borderAccent`, `--borderMuted`, `--border-accent`
+- Accent and status: `--accent`, `--accent-color`, `--danger`, `--success`, `--error`, `--warning`, `--bashMode`
+- Named colors: `--red`, `--green`, `--yellow`, `--blue`, `--cyan`
+- Selection and hover: `--selectedBg`, `--selected-bg`, `--hover`
+- Messages: `--userMessageBg`, `--userMessageText`, `--customMessageBg`, `--customMessageLabel`, `--customMessageText`, `--toolPendingBg`, `--toolSuccessBg`, `--toolErrorBg`
+- Markdown: `--mdHeading`, `--mdLink`, `--mdLinkUrl`, `--mdCode`, `--mdCodeBlock`, `--mdCodeBlockBorder`, `--mdQuote`, `--mdQuoteBorder`, `--mdHr`, `--mdListBullet`
+- Code: `--syntaxComment`, `--syntaxKeyword`, `--syntaxFunction`, `--syntaxVariable`, `--syntaxString`, `--syntaxNumber`, `--syntaxType`, `--syntaxOperator`, `--syntaxPunctuation`
+- Diffs: `--toolDiffAdded`, `--toolDiffRemoved`, `--toolDiffContext`
+- Thinking levels: `--thinkingOff`, `--thinkingMinimal`, `--thinkingLow`, `--thinkingMedium`, `--thinkingHigh`, `--thinkingXhigh`
+- Menus: `--pi-menu-bg`, `--pi-menu-border`, `--pi-menu-item-color`, `--pi-menu-item-hover-color`, `--pi-menu-muted-color`, `--pi-menu-accent-color`, `--pi-menu-hover-bg`
+
+Keep body text at 4.5:1 contrast or better against its background.
+
 ## Everything else
 
 ```bash
@@ -126,6 +162,6 @@ pi-web-ctl api METHOD /path?query [--json BODY]     # any endpoint without a com
 
 ## Rules
 
-- `session delete`, `project delete`, `server update` and `server restart` refuse to run without `--yes`. Pass it only after the user has confirmed that exact action. Restarting pi-web stops every run pi-web started, possibly including this session's.
+- `session delete`, `project delete`, `theme remove`, `server update` and `server restart` refuse to run without `--yes`. Pass it only after the user has confirmed that exact action. Restarting pi-web stops every run pi-web started, possibly including this session's.
 - Do not cancel, rename, archive or send prompts to sessions the user did not point you at.
 - After a change, say what changed. For a new session, give its name and URL.

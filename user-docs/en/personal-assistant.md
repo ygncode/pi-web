@@ -85,6 +85,7 @@ Try:
 - “Pause the inbox schedule”
 - “Write this down in the notes”
 - “Switch pi-web to dark mode / turn auto-title off”
+- “Make me a pi-web theme that looks like Solarized and switch to it”
 - “Rename this session to ‘inbox triage’”
 - “Start a session in ~/blog and ask it to draft this week's post”
 - “Add ~/work/api as a project”

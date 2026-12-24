@@ -134,6 +134,7 @@ export function setIconElement(el, node, opts = {}) {
 // Theme -> Lucide icon. Keep this in sync with the inlined theme-icon SVGs in
 // the boot script (internal/ui/live_page.go), which paints the icon before the
 // JS bundle loads — both must emit identical markup to avoid a swap on load.
+// A user theme has no icon of its own and shows the custom one.
 const THEME_ICONS = {
   dark: Moon,
   light: Sun,
@@ -144,11 +145,11 @@ const THEME_ICONS = {
 
 /** SVG markup string for a theme's indicator icon. */
 export function themeIcon(theme, opts = {}) {
-  return icon(THEME_ICONS[theme] || THEME_ICONS.dark, { size: 14, ...opts });
+  return icon(THEME_ICONS[theme] || THEME_ICONS.custom, { size: 14, ...opts });
 }
 
 export function setThemeIconElement(el, theme, opts = {}) {
-  setIconElement(el, THEME_ICONS[theme] || THEME_ICONS.dark, { size: 14, ...opts });
+  setIconElement(el, THEME_ICONS[theme] || THEME_ICONS.custom, { size: 14, ...opts });
 }
 
 export {

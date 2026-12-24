@@ -653,6 +653,79 @@ class TestProjectAndServerCommands(RoutedClientTestCase):
                     self.run_cli(*argv)
 
 
+class TestThemeCommands(RoutedClientTestCase):
+    THEMES = {"themes": ["ghosty"], "builtin": ["dark", "light", "nord", "dracula", "custom"], "active": "dark"}
+
+    def setUp(self):
+        super().setUp()
+        self.routes[("GET", "/api/themes")] = self.THEMES
+
+    def posted(self, path):
+        return [json.loads(call[2]) for call in self.sent("POST", path)]
+
+    def test_list_and_get(self):
+        self.assertEqual(json.loads(self.run_cli("theme", "list")), self.THEMES)
+        self.run_cli("theme", "get", "ghosty")
+        self.assertIn("/api/themes?name=ghosty", self.calls[-1][1])
+
+    def test_add_reads_css_file_and_creates(self):
+        css_file = Path(self.tmp.name) / "sea.css"
+        css_file.write_text('[data-theme="sea"] { --body-bg: #012; }')
+        self.run_cli("theme", "add", "sea", "--file", str(css_file))
+        self.assertEqual(
+            self.posted("/api/themes"),
+            [{"action": "save", "name": "sea", "css": '[data-theme="sea"] { --body-bg: #012; }', "create": True}],
+        )
+        self.assertEqual(self.posted("/api/settings"), [])
+
+    def test_add_reads_css_from_stdin(self):
+        with patch("sys.stdin", io.StringIO('[data-theme="sea"]{}')):
+            self.run_cli("theme", "add", "sea", "--file", "-")
+        self.assertEqual(self.posted("/api/themes")[0]["css"], '[data-theme="sea"]{}')
+
+    def test_update_overwrites_and_use_switches(self):
+        out = json.loads(self.run_cli("theme", "update", "ghosty", "--css", '[data-theme="ghosty"]{}', "--use"))
+        self.assertEqual(self.posted("/api/themes")[0]["create"], False)
+        self.assertEqual(self.posted("/api/settings"), [{"settings": {"pi-web-theme": "ghosty"}}])
+        self.assertEqual(out["active"], "ghosty")
+
+    def test_save_requires_css(self):
+        cases = (
+            ["theme", "add", "sea"],
+            ["theme", "update", "ghosty"],
+            ["theme", "add", "sea", "--file", str(Path(self.tmp.name) / "missing.css")],
+        )
+        for argv in cases:
+            with self.subTest(argv=argv):
+                with self.assertRaises(pi_web.CtlError):
+                    self.run_cli(*argv)
+        self.assertEqual(self.sent("POST", "/api/"), [])
+
+    def test_use_accepts_builtin_and_user_themes(self):
+        for name in ("nord", "ghosty"):
+            with self.subTest(name=name):
+                self.assertEqual(json.loads(self.run_cli("theme", "use", name)), {"ok": True, "active": name})
+        self.assertEqual(
+            self.posted("/api/settings"),
+            [{"settings": {"pi-web-theme": "nord"}}, {"settings": {"pi-web-theme": "ghosty"}}],
+        )
+
+    def test_use_rejects_unknown_theme(self):
+        with self.assertRaises(pi_web.CtlError) as ctx:
+            self.run_cli("theme", "use", "ghostty")
+        self.assertIn("unknown theme 'ghostty'", str(ctx.exception))
+        self.assertIn("ghosty", str(ctx.exception))
+        self.assertEqual(self.posted("/api/settings"), [])
+
+    def test_remove_requires_yes(self):
+        with self.assertRaises(pi_web.CtlError) as ctx:
+            self.run_cli("theme", "remove", "ghosty")
+        self.assertIn("--yes", str(ctx.exception))
+        self.assertEqual(self.sent("POST", "/api/themes"), [])
+        self.run_cli("theme", "remove", "ghosty", "--yes")
+        self.assertEqual(self.posted("/api/themes"), [{"action": "remove", "name": "ghosty"}])
+
+
 class TestMain(unittest.TestCase):
     def test_ctl_error_exits_1(self):
         class Boom:

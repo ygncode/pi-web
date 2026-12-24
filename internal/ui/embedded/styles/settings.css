@@ -331,7 +331,8 @@
   color: var(--danger, #e06c75);
 }
 
-/* MCP servers (user-level mcp.json editor). */
+/* MCP servers (user-level mcp.json editor). The list, form and status rules
+   are shared by the "Your themes" editor in Appearance. */
 .settings-mcp-path,
 .settings-mcp-summary {
   font-family: var(--font-mono, ui-monospace, monospace);

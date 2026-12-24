@@ -10,7 +10,7 @@ This document details the core design system for `pi-web`. The design system is 
 2. **Obsidian Dark by Default:** Provides a premium, high-contrast visual footprint that is comfortable for long hours of pairing.
 3. **Fully Semantic Visual Tokens:** No hardcoded hex values in CSS rules or component styles. Every color, border, padding, and layout attribute references semantic tokens. (Note: `<meta name="theme-color">` requires a literal color value and is the sole exception.)
 4. **Zero Compilation Overhead:** Themes are resolved purely at runtime by the browser, removing the need for server-side CSS precompilation.
-5. **Local Custom Themes:** Anyone can configure custom themes by adding a simple CSS stylesheet in their active configuration directory.
+5. **User Themes:** Anyone can add their own themes, from Settings, by dropping a CSS file into a folder, or by asking the agent.
 
 ---
 
@@ -36,43 +36,66 @@ This document details the core design system for `pi-web`. The design system is 
 
 ---
 
-## 3. Dynamic Custom Themes
+## 3. User Themes
 
-You can inject **your own themes** into `pi-web`!
+Users add as many themes of their own as they like. Each is one stylesheet, `~/.pi/agent/pi-web/themes/<name>.css`, that styles the selector `[data-theme="<name>"]`.
 
-### How It Works Under the Hood
-1. The server checks for the file `~/.pi/agent/pi-web/custom-themes.css` on every page request.
-2. If it exists, the Go server automatically appends a stylesheet link:
+### Three ways to add or remove one
+
+| Way | How |
+|---|---|
+| Settings | **Settings → Appearance → Your themes**: add, edit or remove a theme and switch to it. |
+| Folder | Put `<name>.css` in `~/.pi/agent/pi-web/themes/`, or delete it. It is picked up the next time a page loads. |
+| Agent | `pi-web-ctl theme add\|update\|remove\|use\|list\|get` through the `pi-web` skill. |
+
+Settings and the agent go through `GET/POST /api/themes`; all three end up as the same files.
+
+### Rules
+
+- **Name:** 1–32 lowercase letters, digits or hyphens, starting with a letter or digit, and not a built-in name (`dark`, `light`, `nord`, `dracula`, `custom`). The server uses the name in a file path, a URL, an HTML attribute and a script string, so nothing else is accepted (`ui.ValidUserThemeName`).
+- **CSS:** any CSS is accepted. The API only checks that it mentions `[data-theme="<name>"]`. A file put in the folder by hand is not checked at all.
+- **Do not set `--line-height`.** `session.css` defines it on `:root` as a length (`18px`) and uses it for padding, margins and gaps. A theme that sets a unitless value such as `1.5` overrides it and collapses the session page's spacing. The built-in blocks in `theme.css` do set `--line-height: 1.5`, but the `:root` rule in `session.css` comes later with the same specificity and wins. A user theme's stylesheet loads after both, so its value would win instead.
+
+### How it works under the hood
+
+1. On every page request the server lists the folder and links one stylesheet per theme, after `/custom-themes.css` and before the boot scripts:
    ```html
-   <link rel="stylesheet" href="/custom-themes.css">
+   <link rel="stylesheet" href="/themes/ghosty.css" data-user-theme="ghosty">
    ```
-3. You can define any theme block utilizing a `[data-theme="custom"]` (or any custom identifier) selector to override color schemes!
+   One file per link, not one combined file, so a theme can start with its own `@import` (web fonts).
+2. `/themes/<name>.css` is public, like `/custom-themes.css`: the login gate links it before the user authenticates. `/api/themes` requires auth.
+3. The theme toggle and the Settings menu read the theme list from those `<link data-user-theme>` elements, so no theme list is hardcoded for user themes.
+4. A save or remove broadcasts a `themes` SSE event (`{themes, changed}`) on `__all__`. Every open tab adds, drops or refetches the matching stylesheet (`web/src/shared/user-themes.js`), so a theme edit repaints live.
+5. Removing the active theme sets the theme back to `dark` and broadcasts `settings`.
+6. An export or shared snapshot embeds the CSS of the chosen theme in a `<style data-user-theme>` element, since it cannot link back to the server. Only the chosen theme is embedded.
+7. A user theme has no icon of its own and shows the Custom one.
 
-### Example: Setting Up a Custom Theme
-Create `~/.pi/agent/pi-web/custom-themes.css` and paste the following structure:
+### Example
 
 ```css
-[data-theme="custom"] {
+[data-theme="ghosty"] {
     /* ── Main Canvas ── */
-    --body-bg: #1e1e1e;
-    --surface: #252526;
-    --surface-2: #2d2d30;
-    --text: #d4d4d4;
-    --text-soft: #aaaaaa;
-    --dim: #3e3e42;
-    --accent: #007acc;
-    --border-accent: #007acc;
-    
+    --body-bg: #282c34;
+    --surface: #21252b;
+    --surface-2: #30353f;
+    --text: #ffffff;
+    --text-soft: #c5c8c6;
+    --dim: #434955;
+    --accent: #81a2be;
+    --border-accent: #81a2be;
+
     /* ── Syntax Overrides ── */
-    --syntaxKeyword: #569cd6;
-    --syntaxString: #ce9178;
-    --syntaxComment: #6a9955;
-    
-    /* ... you can override any design system token listed below! */
+    --syntaxKeyword: #b294bb;
+    --syntaxString: #b5bd68;
+    --syntaxComment: #969896;
+
+    /* ... any token left out keeps its Dark value */
 }
 ```
 
-Once saved, reload the page and pick **Custom** under **Settings → Appearance → Theme** (open Settings with `⌘,` / `Ctrl+,`, or from the session actions menu).
+### The legacy Custom theme
+
+Before user themes there was one slot: `~/.pi/agent/pi-web/custom-themes.css`, styling `[data-theme="custom"]` and picked as **Custom**. It still works unchanged, is still served at `/custom-themes.css`, and is embedded in exports when Custom is the chosen theme. New themes belong in the themes folder.
 
 ---
 

@@ -1121,6 +1121,61 @@ def cmd_server_restart(client, args):
     emit(client.request("POST", "/api/restart", {}))
 
 
+def _theme_css(args):
+    if args.file:
+        if args.file == "-":
+            return sys.stdin.read()
+        try:
+            return Path(args.file).read_text()
+        except OSError as err:
+            raise CtlError(f"could not read {args.file}: {err}") from err
+    if args.css:
+        return args.css
+    raise CtlError("theme CSS is required (--file FILE, --file - for stdin, or --css TEXT)")
+
+
+def _use_theme(client, name):
+    listed = client.request("GET", "/api/themes")
+    known = (listed.get("builtin") or []) + (listed.get("themes") or [])
+    if name not in known:
+        raise CtlError(f"unknown theme {name!r}; available: {', '.join(known)}")
+    client.request("POST", "/api/settings", {"settings": {"pi-web-theme": name}})
+    return name
+
+
+def cmd_theme_list(client, _args):
+    emit(client.request("GET", "/api/themes"))
+
+
+def cmd_theme_get(client, args):
+    emit(client.request("GET", _query("/api/themes", name=args.name)))
+
+
+def _save_theme(client, args, create):
+    body = {"action": "save", "name": args.name, "css": _theme_css(args), "create": create}
+    result = client.request("POST", "/api/themes", body)
+    if args.use:
+        result["active"] = _use_theme(client, args.name)
+    emit(result)
+
+
+def cmd_theme_add(client, args):
+    _save_theme(client, args, create=True)
+
+
+def cmd_theme_update(client, args):
+    _save_theme(client, args, create=False)
+
+
+def cmd_theme_remove(client, args):
+    _require_yes(args, f"removing the theme {args.name!r} (its CSS file is deleted)")
+    emit(client.request("POST", "/api/themes", {"action": "remove", "name": args.name}))
+
+
+def cmd_theme_use(client, args):
+    emit({"ok": True, "active": _use_theme(client, args.name)})
+
+
 def cmd_api(client, args):
     if not args.path.startswith("/"):
         raise CtlError("path must start with / (example: /api/sessions?limit=5)")
@@ -1398,6 +1453,31 @@ def build_parser():
     ):
         p = command(server, name, func, help_text, target=False)
         p.add_argument("--yes", action="store_true", help="Required: the user confirmed")
+
+    theme = sub.add_parser("theme", help="List, add, edit, remove and switch color themes")
+    theme_sub = theme.add_subparsers(dest="action", required=True)
+    p = theme_sub.add_parser("list", help="Built-in themes, your themes, and the active one")
+    p.set_defaults(func=cmd_theme_list)
+    p = theme_sub.add_parser("get", help="Print one of your themes' CSS")
+    p.add_argument("name")
+    p.set_defaults(func=cmd_theme_get)
+    for action, func, text in (
+        ("add", cmd_theme_add, "Add a new theme"),
+        ("update", cmd_theme_update, "Replace the CSS of one of your themes"),
+    ):
+        p = theme_sub.add_parser(action, help=text)
+        p.add_argument("name", help="Lowercase letters, digits and hyphens")
+        p.add_argument("--file", help="CSS file to read (- for stdin)")
+        p.add_argument("--css", help="CSS text")
+        p.add_argument("--use", action="store_true", help="Switch to the theme after saving")
+        p.set_defaults(func=func)
+    p = theme_sub.add_parser("remove", help="Delete one of your themes")
+    p.add_argument("name")
+    p.add_argument("--yes", action="store_true", help="Required: the user confirmed")
+    p.set_defaults(func=cmd_theme_remove)
+    p = theme_sub.add_parser("use", help="Switch to a built-in theme or one of yours")
+    p.add_argument("name")
+    p.set_defaults(func=cmd_theme_use)
 
     p = sub.add_parser("api", help="Call any endpoint directly")
     p.add_argument("method", help="GET, POST, PUT, PATCH or DELETE")

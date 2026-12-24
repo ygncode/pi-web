@@ -193,6 +193,7 @@ func renderLiveDocumentStart(data liveDocumentData) string {
 		b.WriteByte('\n')
 	}
 	b.WriteString("<link rel=\"stylesheet\" href=\"/custom-themes.css\">\n")
+	b.WriteString(userThemeLinks())
 	fontUI, fontContent, fontCode, fontUISize, fontContentSize := fontProvider()
 	b.WriteString("<style id=\"pi-web-fonts\">:root{--font-sans:")
 	b.WriteString(fontUI)
@@ -237,7 +238,16 @@ func themeBootScript(defaultTheme string) template.HTML {
 	return template.HTML(fmt.Sprintf(`<script>
 (function(){
   var STORAGE_KEY = 'pi-web-theme';
-  var themes = ['dark', 'light', 'nord', 'dracula', 'custom'];
+  // Built-ins, then the user's themes: one linked stylesheet each (a <style> in
+  // exports). Read on every toggle because themes can be added without a reload.
+  function themeList(){
+    var themes = ['dark', 'light', 'nord', 'dracula', 'custom'];
+    document.querySelectorAll('[data-user-theme]').forEach(function(el){
+      var name = el.getAttribute('data-user-theme');
+      if(themes.indexOf(name) === -1) themes.push(name);
+    });
+    return themes;
+  }
   function applyTheme(t){ document.documentElement.dataset.theme = t || 'dark'; }
   function currentTheme(){ return document.documentElement.dataset.theme || 'dark'; }
   // Lucide theme icons, inlined so the indicator is painted before the JS
@@ -251,7 +261,7 @@ func themeBootScript(defaultTheme string) template.HTML {
   };
   function updateBtn(){
     var t = currentTheme();
-    var iconSvg = themeIcons[t] || themeIcons.dark;
+    var iconSvg = themeIcons[t] || themeIcons.custom;
     document.querySelectorAll('[data-theme-icon]').forEach(function(el){ el.innerHTML = iconSvg; });
     document.querySelectorAll('[data-command-theme-icon]').forEach(function(el){ el.innerHTML = iconSvg; });
     var isWCO = (window.matchMedia && window.matchMedia('(display-mode: window-controls-overlay)').matches) || (navigator.windowControlsOverlay && navigator.windowControlsOverlay.visible);
@@ -270,6 +280,7 @@ func themeBootScript(defaultTheme string) template.HTML {
     if(meta) { meta.content = color; }
   }
   function toggleTheme(){
+    var themes = themeList();
     var idx = themes.indexOf(currentTheme());
     if(idx === -1) idx = 0;
     var next = themes[(idx + 1) %% themes.length];
