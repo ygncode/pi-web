@@ -275,6 +275,7 @@ func TestSessionIndexHelloOnConnectAndAfterDroppedEvents(t *testing.T) {
 func TestScanReportsChangedAndRemovedSessions(t *testing.T) {
 	s := newArchiveTestServer(t)
 	s.fileMod = map[string]time.Time{}
+	s.disableBackgroundJobs = true
 	if got := s.scanForChanges(); len(got) != 3 {
 		t.Fatalf("first scan = %v", got)
 	}

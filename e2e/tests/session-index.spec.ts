@@ -47,7 +47,13 @@ async function followOutsideSession(
   { baseURL, sessionsDir }: StartedServer,
 ) {
   const settings = await page.request.post(`${baseURL}/api/settings`, {
-    data: { settings: { "pi-web:v1:auto-title:enabled": "false" } },
+    data: {
+      settings: {
+        "pi-web:v1:auto-title:enabled": "false",
+        // Its bedtime overlay covers the page at night.
+        "pi-web:v1:cat:enabled": "false",
+      },
+    },
   });
   expect(settings.ok()).toBeTruthy();
   const cwd = realWorkingDir();
