@@ -22,10 +22,10 @@ pi-web is a beautiful web UI and PWA for [pi](https://pi.dev) — the open-sourc
 You're already deep in the flow with pi in your terminal. pi-web keeps that momentum going when you step away from your desk:
 
 - **Resume from anywhere** — continue a session from your phone, tablet, or another computer. No SSH, no Termius — just open your browser.
-- **Multi-session dashboard** — kick off work in one session while watching another stream. Search across projects, filter by branch, find what you need fast.
+- **Multi-session workspace** — kick off work in one session while watching another stream. Browse by project, search by name, find what you need fast.
 - **Open-source foundation** — pi is fully open source and provider-agnostic. You're not locked into a single model or vendor. pi-web is open source too.
 - **Safe remote access** — built-in token auth so you can expose it on your LAN or Tailscale without worry.
-- **Share your work** — export sessions as static snapshots or secret GitHub Gists in one click.
+- **Share your work** — share a session as a static snapshot in a secret GitHub Gist, or download it as JSONL.
 
 > Curious about the backstory? [Read why we built it →](why.md)
 
@@ -52,20 +52,33 @@ Want more than coding? Turn it into a dedicated [personal assistant](personal-as
 | | |
 |---|---|
 | 📱 **PWA** | Install pi-web as a Progressive Web App on desktop, phone, or tablet for a native feel. |
-| 🔄 **Continue sessions** | Pick up any conversation right where you left off — text, images, model switching, all from the browser. |
+| 🔄 **Continue sessions** | Pick up any conversation right where you left off — text, images, model and thinking-level switching, all from the browser. |
 | 🆕 **Start new sessions** | Create fresh sessions against any project path, straight from the web UI. |
 | 📡 **Live streaming** | Watch pi responses stream in real time with ~ms latency. Follow mode keeps you locked on the latest. |
-| 🌲 **Tree view** | Navigate pi's native message tree — see the full conversation structure, jump to any branch, and fork from any point. |
-| 🔀 **Fork sessions** | Fork a session from any message or even a specific tool call — explore different directions without losing your place. |
-| 🔍 **Browse & search** | Filter sessions across projects, search by name, navigate branches — your full session history at a glance. |
-| 🌿 **Git integration** | See the current branch and open a GitHub PR right from the session viewer. |
+| 🎯 **Steer & queue** | Send a follow-up while pi is still working to steer the current response, or queue messages (with images) to send when it finishes. Queued messages are kept on the server, so they still go out if you close the browser. |
+| ⚡ **Slash commands & @mentions** | Type `/` to pick a prompt template or skill, or `@` to autocomplete a file or folder from the project. |
+| ❓ **Question cards** | When pi asks a multiple-choice question, answer it by clicking an option. |
+| 🌲 **Tree view** | Navigate pi's native message tree in the Outline tab — see the full conversation structure, jump to any branch, filter it, and label the entries you want to find again. |
+| 🔀 **Fork & clone** | Fork a session from any message to explore a different direction without losing your place, or clone the whole session. |
+| 🔍 **Browse & search** | Browse sessions by project in the sidebar, search by name, or jump with `⌘K` — your full session history at a glance. Pick which projects show up from Manage Projects. |
+| 🗄️ **Rename, archive & delete** | Rename a session, and archive or delete a session or a whole project, from the sidebar. Archived sessions stay in the Archive section until you restore them. |
+| 🏷️ **Auto-titles** | Sessions name themselves. On by default with a free built-in heuristic; pick a model in Settings for smarter titles. |
+| 🌿 **Git integration** | See and rename the current branch, and ask pi to commit & push, open a draft PR, or merge it — right from the session viewer. |
+| 🧾 **Diff review** | Open the uncommitted working-tree diff (split or unified), leave comments on lines, and send the review to pi. |
+| 📦 **Artifacts** | Files pi wrote and larger code blocks, collected in a sidebar tab to read, copy, or download. HTML, SVG, and Markdown have a preview. |
 | 📝 **Scratchpad** | Jot down notes, todos, or quick thoughts alongside your sessions without switching apps. |
-| 💬 **Annotations** | Highlight and comment on any part of a session — great for code review, feedback, or bookmarking key moments. |
-| 🎨 **Themes & customization** | Switch between dark and light mode, tweak the UI to your liking — make pi-web feel like *yours*. |
+| 💬 **Annotations** | Highlight and comment on any part of a session or artifact, then send your notes to pi — great for code review, feedback, or bookmarking key moments. |
+| 🗨️ **btw chats** | Open a floating side chat for a quick question without disturbing the session you're in. |
+| 📊 **Usage & context** | See how full the context window is from the composer, and the session's token, cost, and per-model breakdown from the session menu. |
+| 🗓️ **Schedules** | Run a prompt on a timer — hourly, daily, weekdays, weekly, or a cron expression — from the `/schedules` page. Each run starts a new session. |
+| 🎨 **Themes & customization** | Dark, Light, Nord, Dracula, or your own custom theme. Choose the interface, content, and code fonts and their sizes, and set whether thinking and tool calls show by default — make pi-web feel like *yours*. |
 | 🌐 **Multi-language** | 14 built-in languages (English, Español, Français, Deutsch, 中文, 日本語, Bahasa Indonesia, Bahasa Melayu, Tiếng Việt, ไทย, Filipino, မြန်မာ, ភាសាខ្មែរ, ລາວ). Add your own custom language from Settings. |
 | 🐱 **Wellness & pomodoro** | Too much vibe coding isn't healthy. Built-in pomodoro timer with a cat companion and sleep reminders to keep you balanced. |
-| 📤 **Share & export** | Download JSONL, export static snapshots rendered with pi's native `pi.dev` look, or share as private GitHub Gists — all rendered client-side. |
-| 🔔 **Notification sounds** | Customizable notification chimes for session events — stay in the loop even when pi-web is in another tab. |
+| 📤 **Share & export** | Download a session as JSONL, or share a static snapshot as a secret GitHub Gist with a `pi.dev` preview link. Copy a link to any single message. |
+| 🔔 **Notifications** | A sound and a notification when a response is ready, with a choice of chimes — stay in the loop even when pi-web is in another tab. Over HTTPS you also get push notifications. |
+| 🌍 **Remote access** | Reach pi-web from any device on your tailnet over Tailscale HTTPS, protected by a token. `/remote` in pi shows a QR code to scan. |
+| 🖥️ **Terminal handoff** | Copy the `pi --session` command to resume a session in the terminal. A terminal pi on the same session shows pi-web's answer streaming live, and `/refresh` pulls in messages written from the browser. |
+| ⬆️ **In-app updates** | Check for a new version and update & restart from the session menu (desktop). |
 | ⌨️ **Keyboard shortcuts** | Vim-style navigation, quick actions — [full reference →](keyboard-shortcuts.md) |
 | 🤖 **Personal assistant** | Turn pi-web into your own AI assistant that lives on your computer — like OpenClaw or Hermes. [Set it up →](personal-assistant.md) |
 | 🗣️ **Talk to pi-web** | From a pi session, say “add a schedule at 2am Singapore time to …”, “rename this session”, “start a session in ~/blog and ask it to …”, “write this in the notes” or “switch to dark mode” — `/skill:pi-web`. |

@@ -142,12 +142,7 @@ func (s *Server) fireScheduleContext(ctx context.Context, sc schedules.Schedule)
 		path = home
 	}
 
-	settings := sessions.InitialSettings{
-		ModelProvider: sc.ModelProvider,
-		ModelID:       sc.ModelID,
-		ThinkingLevel: sc.ThinkingLevel,
-	}
-	filename, err := sessions.CreateSessionFileWithSettings(s.sessionsDir, path, settings)
+	filename, err := sessions.CreateSessionFile(s.sessionsDir, path)
 	if err != nil {
 		_ = s.schedules.FailRun(runID, err.Error())
 		return "", fmt.Errorf("create session: %w", err)
@@ -172,7 +167,7 @@ func (s *Server) fireScheduleContext(ctx context.Context, sc schedules.Schedule)
 		_ = s.schedules.FailRun(runID, err.Error())
 		return sessionID, fmt.Errorf("ensure worker: %w", err)
 	}
-	// Empty sessions skip history restore, so implicit file entries are ignored.
+	// An empty session starts on pi's defaults, so set the schedule's own.
 	if sc.ModelProvider != "" && sc.ModelID != "" {
 		if err := s.chatSender.SetModel(ctx, sessionID, resolved.Path, sc.ModelProvider, sc.ModelID); err != nil {
 			_ = s.schedules.FailRun(runID, err.Error())

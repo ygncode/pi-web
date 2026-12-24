@@ -1,6 +1,6 @@
 {
-  "text": "Controla remotamente tu agente de codificación pi",
-  "tagline": "Una hermosa interfaz web y PWA para pi — explora, lee y continúa tus sesiones de codificación con IA desde cualquier navegador, en cualquier dispositivo.",
+  "text": "Controla tu agente de programación pi en remoto",
+  "tagline": "Una interfaz web y PWA elegante para pi — navega, lee y continúa tus sesiones de programación con IA desde cualquier navegador, en cualquier dispositivo.",
   "actions": [
     {
       "theme": "brand",
@@ -22,17 +22,17 @@
     {
       "icon": "📱",
       "title": "Retoma desde cualquier lugar",
-      "details": "Continúa una sesión desde tu teléfono, tableta u otra computadora. Sin SSH, sin Termius — solo abre tu navegador."
+      "details": "Continúa una sesión desde tu teléfono, tablet u otra computadora. Sin SSH, sin Termius — solo abre tu navegador."
     },
     {
       "icon": "🗂️",
-      "title": "Panel de múltiples sesiones",
-      "details": "Inicia trabajo en una sesión mientras observas otra transmitiendo. Busca entre proyectos, filtra por rama, encuentra lo que necesitas rápido."
+      "title": "Espacio de trabajo multisesión",
+      "details": "Empieza a trabajar en una sesión mientras ves otra en directo. Navega por proyecto, busca por nombre y encuentra lo que necesitas rápido."
     },
     {
       "icon": "🔓",
-      "title": "Código abierto y compatible con cualquier modelo",
-      "details": "pi es completamente de código abierto e independiente del proveedor. Elige cualquier modelo, cambia cuando quieras — no estás atado a un proveedor."
+      "title": "Código abierto y agnóstico de modelo",
+      "details": "pi es completamente de código abierto y agnóstico de proveedor. Elige cualquier modelo y cambia cuando quieras — no estás atado a ningún proveedor."
     },
     {
       "icon": "🔒",
@@ -42,7 +42,7 @@
     {
       "icon": "📤",
       "title": "Comparte tu trabajo",
-      "details": "Exporta sesiones como instantáneas estáticas o Gists secretos de GitHub en un solo clic."
+      "details": "Comparte una sesión como instantánea estática en un Gist secreto de GitHub o descárgala como JSONL."
     },
     {
       "icon": "🏠",

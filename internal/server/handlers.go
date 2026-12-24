@@ -123,7 +123,7 @@ func (s *Server) handleApiForkSession(w http.ResponseWriter, r *http.Request) {
 	if s.chatSender != nil {
 		if resolved, err := sessions.ResolveByID(s.sessionsDir, id); err == nil {
 			s.startTask(func(ctx context.Context) {
-				s.initializeNewSessionWorker(ctx, resolved.Session.ID, resolved.Path, sessions.InitialSettings{})
+				s.initializeNewSessionWorker(ctx, resolved.Session.ID, resolved.Path, initialSettings{})
 			})
 		}
 	}
@@ -172,7 +172,7 @@ func (s *Server) handleApiCloneSession(w http.ResponseWriter, r *http.Request) {
 	if s.chatSender != nil {
 		if resolved, err := sessions.ResolveByID(s.sessionsDir, id); err == nil {
 			s.startTask(func(ctx context.Context) {
-				s.initializeNewSessionWorker(ctx, resolved.Session.ID, resolved.Path, sessions.InitialSettings{})
+				s.initializeNewSessionWorker(ctx, resolved.Session.ID, resolved.Path, initialSettings{})
 			})
 		}
 	}
@@ -420,7 +420,7 @@ func (s *Server) handleNewSession(w http.ResponseWriter, r *http.Request) {
 	}
 
 	settings := s.initialSettingsFromSource(r.Context(), body.SourceSessionID)
-	id, err := sessions.CreateSessionFileWithSettings(s.sessionsDir, body.Path, settings)
+	id, err := sessions.CreateSessionFile(s.sessionsDir, body.Path)
 	if err != nil {
 		writeJSONError(w, http.StatusInternalServerError, err.Error())
 		return

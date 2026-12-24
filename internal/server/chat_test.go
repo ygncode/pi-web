@@ -22,7 +22,9 @@ import (
 type fakeSender struct {
 	// Config fields below are set at construction (before the server starts any
 	// goroutine) and only read afterwards, so they need no locking.
-	state          workers.WorkerStatus
+	state workers.WorkerStatus
+	// stateBySession overrides state for the sessions it lists.
+	stateBySession map[string]workers.WorkerStatus
 	status         workers.WorkerStatus
 	getStateErr    error
 	ensureWorkerCh chan struct{}
@@ -100,6 +102,9 @@ func (f *fakeSender) GetState(ctx context.Context, sessionID string) (workers.Wo
 	f.mu.Unlock()
 	if f.getStateErr != nil {
 		return workers.WorkerStatus{}, f.getStateErr
+	}
+	if state, ok := f.stateBySession[sessionID]; ok {
+		return state, nil
 	}
 	if f.state.State != "" || f.state.ThinkingLevel != "" || f.state.Model != "" || f.state.ModelProvider != "" {
 		return f.state, nil
@@ -747,7 +752,13 @@ func TestHandleNewSessionPreinitializesWorker(t *testing.T) {
 func TestHandleNewSessionCopiesSourceModelAndThinking(t *testing.T) {
 	root := t.TempDir()
 	_ = writeSessionFile(t, root, "--tmp--source--", "source.jsonl")
-	fake := &fakeSender{state: workers.WorkerStatus{State: workers.WorkerStateIdle, ModelProvider: "openai", Model: "gpt-5", ThinkingLevel: "high"}}
+	fake := &fakeSender{
+		// What pi starts every empty session on.
+		state: workers.WorkerStatus{State: workers.WorkerStateIdle, ModelProvider: "anthropic", Model: "opus", ThinkingLevel: "medium"},
+		stateBySession: map[string]workers.WorkerStatus{
+			"source.jsonl": {State: workers.WorkerStateIdle, ModelProvider: "openai", Model: "gpt-5", ThinkingLevel: "high"},
+		},
+	}
 	s := &Server{sessionsDir: root, chatSender: fake}
 
 	projectPath := filepath.Join(root, "test-project")
@@ -769,23 +780,54 @@ func TestHandleNewSessionCopiesSourceModelAndThinking(t *testing.T) {
 	}
 
 	waitForCondition(t, time.Second, func() bool {
-		_, sessionID, _ := fake.ensureWorkerInfo()
-		return sessionID == id
+		return fake.modelSessionID() != "" && fake.thinkingSessionID() != ""
 	})
-	if modelID, thinkingID := fake.modelSessionID(), fake.thinkingSessionID(); modelID != "" || thinkingID != "" {
-		t.Fatalf("new session initialization should not append visible setting changes, got setModel=%q setThinking=%q", modelID, thinkingID)
+	fake.mu.Lock()
+	gotModel, gotThinking := fake.setModelProvider+"/"+fake.setModelID, fake.setThinkingLevel
+	fake.mu.Unlock()
+	if gotModel != "openai/gpt-5" || gotThinking != "high" {
+		t.Fatalf("new session worker got model %q thinking %q, want openai/gpt-5 and high", gotModel, gotThinking)
 	}
 	projectDir := filepath.Join(root, sessions.EncodeProjectName(projectPath))
 	data, err := os.ReadFile(filepath.Join(projectDir, id))
 	if err != nil {
 		t.Fatal(err)
 	}
-	content := string(data)
-	if !strings.Contains(content, `"type":"model_change"`) || !strings.Contains(content, `"implicit":true`) {
-		t.Fatalf("new session file missing implicit model setting: %s", content)
+	if lines := strings.Count(string(data), "\n"); lines != 1 {
+		t.Fatalf("new session file should hold only the header, the worker writes the settings: %s", data)
 	}
-	if !strings.Contains(content, `"type":"thinking_level_change"`) || !strings.Contains(content, `"thinkingLevel":"high"`) {
-		t.Fatalf("new session file missing implicit thinking setting: %s", content)
+}
+
+func TestInitializeNewSessionWorkerSetsOnlyWhatDiffers(t *testing.T) {
+	workerDefault := workers.WorkerStatus{State: workers.WorkerStateIdle, ModelProvider: "openai", Model: "gpt-5", ThinkingLevel: "medium"}
+	for _, tc := range []struct {
+		name         string
+		settings     initialSettings
+		wantModel    string
+		wantThinking string
+	}{
+		{name: "nothing inherited"},
+		{name: "same as the worker's defaults", settings: initialSettings{ModelProvider: "openai", ModelID: "gpt-5", ThinkingLevel: "medium"}},
+		{name: "other model", settings: initialSettings{ModelProvider: "anthropic", ModelID: "opus", ThinkingLevel: "medium"}, wantModel: "anthropic/opus"},
+		{name: "same model id from another provider", settings: initialSettings{ModelProvider: "proxy", ModelID: "gpt-5"}, wantModel: "proxy/gpt-5"},
+		{name: "other thinking level", settings: initialSettings{ModelProvider: "openai", ModelID: "gpt-5", ThinkingLevel: "high"}, wantThinking: "high"},
+		{name: "both", settings: initialSettings{ModelProvider: "anthropic", ModelID: "opus", ThinkingLevel: "high"}, wantModel: "anthropic/opus", wantThinking: "high"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			fake := &fakeSender{state: workerDefault}
+			s := &Server{chatSender: fake}
+			s.initializeNewSessionWorker(context.Background(), "new", "/tmp/new.jsonl", tc.settings)
+			if called, sessionID, _ := fake.ensureWorkerInfo(); !called || sessionID != "new" {
+				t.Fatalf("worker not started for the new session")
+			}
+			gotModel := ""
+			if fake.setModelSessionID != "" {
+				gotModel = fake.setModelProvider + "/" + fake.setModelID
+			}
+			if gotModel != tc.wantModel || fake.setThinkingLevel != tc.wantThinking {
+				t.Fatalf("set model %q thinking %q, want %q and %q", gotModel, fake.setThinkingLevel, tc.wantModel, tc.wantThinking)
+			}
+		})
 	}
 }
 

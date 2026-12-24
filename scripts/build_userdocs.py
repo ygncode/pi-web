@@ -7,10 +7,11 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-# Override with PI_USERDOCS_MODEL=provider/model (same idea as build_readmes.py).
-MODEL = os.environ.get("PI_USERDOCS_MODEL", "opencode-go/deepseek-v4-pro")
 DOCS_DIR = ROOT / "user-docs"
 EN_DIR = DOCS_DIR / "en"
+
+# Override with PI_USERDOCS_MODEL=provider/model (same idea as PI_README_MODEL in build_readmes.py).
+MODEL = os.environ.get("PI_USERDOCS_MODEL", "opencode-go/deepseek-v4-pro")
 
 DOCS = [
     "README",

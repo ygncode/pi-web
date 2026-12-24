@@ -81,7 +81,7 @@ After `pi install npm:@ygncode/pi-web@beta`, you get:
 | Command | What it does |
 |---------|--------------|
 | `/web` | Open the current session in your browser (SSH-aware: skips browser and shows URL only) |
-| `/pi-web` | Show status, version, start/stop/restart the server, or update |
+| `/pi-web` | Show status, version, or binary path; start/stop/restart the server; show or set the access token; update (`/pi-web help` lists the subcommands) |
 | `/remote` | Show a QR code and URL for remote access over Tailscale |
 | `/refresh` | Pull new messages written from remote browsers back into the terminal session |
 

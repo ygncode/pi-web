@@ -1,10 +1,10 @@
 {
-  "text": "I-remote-control ang iyong pi coding agent",
-  "tagline": "Isang magandang web UI at PWA para sa pi — mag-browse, magbasa, at magpatuloy ng iyong AI coding sessions mula sa kahit anong browser, sa kahit anong device.",
+  "text": "Kontrolin nang malayuan ang iyong pi coding agent",
+  "tagline": "Isang magandang web UI at PWA para sa pi — mag-browse, magbasa, at magpatuloy ng iyong mga AI coding session mula sa anumang browser, sa anumang device.",
   "actions": [
     {
       "theme": "brand",
-      "text": "Magsimula",
+      "text": "Simulan",
       "to": "guide"
     },
     {
@@ -22,32 +22,32 @@
     {
       "icon": "📱",
       "title": "Magpatuloy mula sa kahit saan",
-      "details": "Ipagpatuloy ang isang session mula sa iyong telepono, tablet, o ibang computer. Walang SSH, walang Termius — buksan lang ang iyong browser."
+      "details": "Ipagpatuloy ang isang session mula sa iyong phone, tablet, o ibang computer. Walang SSH, walang Termius — buksan lang ang iyong browser."
     },
     {
       "icon": "🗂️",
-      "title": "Multi-session dashboard",
-      "details": "Magsimula ng trabaho sa isang session habang pinapanood ang isa pang stream. Maghanap sa iba't ibang proyekto, i-filter ayon sa branch, hanapin ang kailangan mo nang mabilis."
+      "title": "Multi-session na workspace",
+      "details": "Simulan ang trabaho sa isang session habang pinapanood ang ibang stream. Mag-browse ayon sa proyekto, mag-search ayon sa pangalan, mabilis na hanapin ang kailangan mo."
     },
     {
       "icon": "🔓",
       "title": "Open-source at model-agnostic",
-      "details": "Ang pi ay ganap na open source at provider-agnostic. Pumili ng kahit anong modelo, magpalit kahit kailan mo gusto — hindi ka nakatali sa isang vendor."
+      "details": "Ang pi ay ganap na open source at provider-agnostic. Pumili ng anumang modelo, lumipat kahit kailan mo gusto — hindi ka nakakulong sa isang vendor."
     },
     {
       "icon": "🔒",
       "title": "Ligtas na remote access",
-      "details": "May built-in na token auth upang mailantad mo ito sa iyong LAN o sa pamamagitan ng Tailscale nang walang pag-aalala."
+      "details": "May built-in na token auth para mailantad mo ito sa iyong LAN o sa Tailscale nang walang pag-aalala."
     },
     {
       "icon": "📤",
-      "title": "Ibahagi ang iyong gawa",
-      "details": "I-export ang mga session bilang static snapshots o secret GitHub Gists sa isang click."
+      "title": "Ibahagi ang iyong trabaho",
+      "details": "Ibahagi ang isang session bilang static snapshot sa isang secret na GitHub Gist, o i-download ito bilang JSONL."
     },
     {
       "icon": "🏠",
       "title": "Ang iyong personal na AI workspace",
-      "details": "I-install ito tulad ng isang native PWA at gawin itong personal assistant na nakatira sa iyong machine."
+      "details": "I-install ito tulad ng native na PWA at gawin itong personal assistant na naninirahan sa iyong machine."
     }
   ]
 }

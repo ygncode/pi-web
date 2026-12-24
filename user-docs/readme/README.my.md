@@ -12,34 +12,33 @@
 
 </div>
 
----
 <div align="center">
 
-သင့် [pi](https://pi.dev) coding agent ကို သင့်ဖုန်း၊ တက်ဘလက် သို့မဟုတ် လက်ပ်တော့ကနေ မောင်းနှင်ပါ — သင့်ကွန်ရက်ပေါ်မှာ ဘယ်နေရာကမဆို၊ သို့မဟုတ် Tailscale ကတစ်ဆင့် အဝေးကနေ။
+သင့် [pi](https://pi.dev) coding agent ကို သင့်ဖုန်း၊ တက်ဘလက် သို့မဟုတ် လက်တော့ပ်မှ မောင်းနှင်ပါ — သင့်ကွန်ရက်ပေါ်ရှိ မည်သည့်နေရာမှမဆို၊ သို့မဟုတ် Tailscale မှတစ်ဆင့် အဝေးမှ။
 
-၎င်းဟာ PWA အပြည့်အဝ ဖြစ်တာကြောင့် မည်သည့်စက်ပစ္စည်းမှာမဆို native app တစ်ခုလို ထည့်သွင်းပြီး အသုံးပြုနိုင်ပါတယ်။ ၎င်းကို သင့်ကိုယ်ပိုင် AI workspace တစ်ခုလို့ သဘောထားနိုင်ပါတယ် — Claude ရဲ့ Cowork နဲ့တူပေမယ့် မတူညီတဲ့ မော်ဒယ်တွေနဲ့ — မော်ဒယ်တွေကြားမှာ စကားပြောခြင်း၊ သင့်ဖုန်းကနေ ကုဒ်ရေးခြင်း၊ ဒါမှမဟုတ် သင့်စက်ပေါ်မှာ ရှင်သန်နေတဲ့ [ကိုယ်ပိုင်လက်ထောက်](user-docs/en/personal-assistant.md) အဖြစ် ပြောင်းလဲပါ။
+၎င်းသည် အပြည့်အဝ PWA ဖြစ်သဖြင့် ထည့်သွင်းပြီး မည်သည့်စက်ပစ္စည်းတွင်မဆို native app ကဲ့သို့ အသုံးပြုနိုင်ပါသည်။ ၎င်းကို သင့်ကိုယ်ပိုင် AI အလုပ်ခွင်အဖြစ် စဉ်းစားပါ — Claude ၏ Cowork ကဲ့သို့ဖြစ်သော်လည်း မတူညီသော မော်ဒယ်များဖြင့် — မော်ဒယ်များအကြား စကားပြောပါ၊ သင့်ဖုန်းမှ ကုဒ်ရေးပါ၊ သို့မဟုတ် ၎င်းကို သင့်စက်ပေါ်တွင် နေထိုင်သော [ကိုယ်ပိုင်လက်ထောက်](user-docs/en/personal-assistant.md) အဖြစ် ပြောင်းလဲပါ။
 
-သင့်အတွက် ဖြစ်အောင်လုပ်ပါ: အပြင်အဆင်တွေနဲ့ ဖောင့်တွေကို ပြောင်းပါ၊ သင့်ကိုယ်ပိုင်ဘာသာစကားနဲ့လည်း အသုံးပြုပါ — pi-web ဟာ ဘာသာစကားများစွာနဲ့ ပါလာပြီး သင့်ကိုယ်ပိုင် ဘာသာစကားကိုလည်း ထည့်နိုင်ပါတယ်။ နောက်ထပ် အင်္ဂါရပ်တွေ လာနေဆဲပါ၊ ဒါပေမယ့် ပွစိပွစိ ဖြစ်မှာမဟုတ်ပါဘူး: သင်မလိုအပ်တဲ့ အရာတိုင်းကို settings ထဲမှာ ပိတ်ထားနိုင်ပါတယ်။
+သင့်ပုံစံဖြစ်အောင် လုပ်ပါ — theme နှင့် font များကို ပြောင်းပါ၊ သင့်ဘာသာစကားဖြင့် အသုံးပြုပါ — pi-web တွင် ဘာသာစကားများစွာ ပါရှိပြီး သင်ကိုယ်တိုင် ထပ်ထည့်နိုင်ပါသည်။ နောက်ထပ် အင်္ဂါရပ်များ လာမည်ဖြစ်သော်လည်း ၎င်းသည် ပိုလျှံကြီးထွားလာမည် မဟုတ်ပါ — သင်မလိုအပ်သည့် မည်သည့်အရာမဆို ဆက်တင်များတွင် ပိတ်ထားနိုင်ပါသည်။
 
 </div>
 
 > [!WARNING]
-> pi-web ဟာ လက်ရှိ **beta** အဆင့်မှာပဲ ရှိပါသေးတယ်။ အရာတွေ ပြောင်းလဲပြီး ပျက်စီးနိုင်ပါတယ်။
+> pi-web သည် လောလောဆယ် **beta** တွင် ရှိပါသည်။ အရာများ ပြောင်းလဲပြီး ပျက်စီးနိုင်ပါသည်။
 
 > [!TIP]
-> အသစ်ရောက်လာသူလား။ အင်္ဂါရပ်တွေ၊ ထည့်သွင်းနည်းအဆင့်တွေနဲ့ အကြံပြုချက်တွေရဲ့ အပြည့်အဝ ခရီးစဉ်အတွက် **[အသုံးပြုသူလမ်းညွှန်ကို ဖတ်ပါ →](user-docs/en/README.md)**။ ([အခြားဘာသာစကားများ →](../README.md))
+> ဤနေရာကို အသစ်ရောက်သူလား။ **[အသုံးပြုသူလမ်းညွှန်ကို ဖတ်ပါ →](user-docs/en/README.md)** အင်္ဂါရပ်များ၊ ထည့်သွင်းခြင်းအဆင့်များနှင့် အကြံပြုချက်များကို အပြည့်အစုံ ကြည့်ရှုရန်။ ([အခြားဘာသာစကားများ →](../README.md))
 
-## မျက်နှာပြင်ပုံများ
+## ဖန်သားပြင်ဓာတ်ပုံများ
 
 <div align="center">
   <img src="../assets/pi-web-desktop-screenshot.png" alt="Desktop" width="90%" /><br />
-  <em>ဒက်စတော့</em>
+  <em>ဒက်စ်တော့</em>
   <br /><br />
   <img src="../assets/pi-web-mobile-screenshot.png" alt="Mobile" width="90%" /><br />
   <em>မိုဘိုင်း</em>
 </div>
 
-## ဘယ်လို ချိတ်ဆက်အလုပ်လုပ်သလဲ
+## အစိတ်အပိုင်းများ မည်သို့ ပေါင်းစပ်ထားသည်
 
 ```
  pi (terminal)                 Browser (phone / tablet / laptop)
@@ -55,11 +54,11 @@
              chat worker)                           via MagicDNS)
 ```
 
-- **pi** ဟာ အလုပ်လုပ်နေစဉ်မှာ စကားပြောခန်း JSONL ကို `~/.pi/agent/sessions/` ထဲကို ရေးသားပါတယ်။
-- **pi-web** ဟာ အဲဒီဖိုင်တွေကို ဖတ်ပြီး၊ ဘရောက်ဆာမှာ ပြသကာ၊ SSE ကတစ်ဆင့် live updates တွေကို stream လုပ်ပေးတဲ့ Go server တစ်ခုဖြစ်ပါတယ်။
-- **pi --mode rpc** worker တွေဟာ ဘရောက်ဆာကနေ စတင်တဲ့ စကားပြောခန်းကို ကိုင်တွယ်ပါတယ် — session တစ်ခုလျှင် တစ်ခု၊ ၁၀ မိနစ် အသုံးမပြုဘဲနေရင် ရပ်ဆိုင်းပစ်ပါတယ်။
-- **fsnotify** ဟာ sessions directory ကို စောင့်ကြည့်ပြီး အထွက်အသစ်ထွက်တာနဲ့ မီလီစက္ကန့်အနည်းငယ်အတွင်း ဘရောက်ဆာက ပြန်တင်ပါတယ်။
-- **Tailscale Serve** ဟာ localhost server ကို သင့် tailnet ပေါ်မှာ HTTPS endpoint တစ်ခုအဖြစ် ထုတ်ပြန်ပေးပါတယ်။
+- **pi** သည် အလုပ်လုပ်နေစဉ် စကားပြောမှတ်တမ်း JSONL ကို `~/.pi/agent/sessions/` သို့ ရေးသားသည်။
+- **pi-web** သည် ထိုဖိုင်များကို ဖတ်ပြီး browser တွင် ဖော်ပြကာ SSE မှတစ်ဆင့် တိုက်ရိုက်မွမ်းမံမှုများကို stream လုပ်ပေးသော Go server ဖြစ်သည်။
+- **pi --mode rpc** worker များသည် browser မှ အစပြုသော စကားပြောမှုကို ကိုင်တွယ်သည် — session တစ်ခုလျှင် တစ်ခု၊ 10 မိနစ် idle ဖြစ်ပြီးနောက် ဖယ်ရှားခံရသည်။
+- **fsnotify** သည် sessions directory ကို စောင့်ကြည့်သဖြင့် output အသစ်ထွက်ပြီး မီလီစက္ကန့်ပိုင်းအတွင်း browser ပြန်လည် load ဖြစ်သည်။
+- **Tailscale Serve** သည် localhost server ကို သင့် tailnet ပေါ်ရှိ HTTPS endpoint အဖြစ် ထုတ်ပြန်ပေးသည်။
 
 ## ထည့်သွင်းခြင်း
 
@@ -67,51 +66,51 @@
 pi install npm:@ygncode/pi-web@beta
 ```
 
-ဒါပါပဲ — ၎င်းဟာ သင့်တော်တဲ့ binary ကို ဒေါင်းလုဒ်လုပ်ပြီး၊ auto-start ကို ပြင်ဆင်ကာ `/web`, `/pi-web`, `/remote` နဲ့ `/refresh` commands တွေကို မှတ်ပုံတင်ပေးပါတယ်။
+ဒါပဲ — ၎င်းသည် ကိုက်ညီသော binary ကို ဒေါင်းလုဒ်လုပ်ပြီး auto-start ကို စနစ်ထည့်ကာ `/web`၊ `/pi-web`၊ `/remote` နှင့် `/refresh` command များကို မှတ်ပုံတင်ပေးသည်။
 
-ထည့်သွင်းပြီးတာနဲ့ သင့်ဘရောက်ဆာမှာ `http://127.0.0.1:31415` ကို ဖွင့်ပါ။ pi ကနေ၊ လက်ရှိ session ကို သင့်ဘရောက်ဆာမှာ ချက်ချင်းဖွင့်ဖို့ `/web` ကို အသုံးပြုပါ။ သင့်စက်မှာ Tailscale အလုပ်လုပ်နေရင်၊ pi-web ဟာ သင့် tailnet ပေါ်မှာ HTTPS endpoint တစ်ခုကို အလိုအလျောက် ထုတ်ပြန်ပေးပါတယ် — သင့် tailnet ပေါ်က မည်သည့်စက်ပစ္စည်းအတွက်မဆို QR code နဲ့ URL ရဖို့ pi ကနေ `/remote` ကို အသုံးပြုပါ။
+ထည့်သွင်းပြီးပါက သင့် browser တွင် `http://127.0.0.1:31415` ကို ဖွင့်ပါ။ pi မှ `/web` ကို အသုံးပြုပြီး လက်ရှိ session ကို သင့် browser တွင် ချက်ချင်းဖွင့်နိုင်သည်။ သင့်စက်တွင် Tailscale လည်ပတ်နေပါက pi-web သည် သင့် tailnet ပေါ်တွင် HTTPS endpoint ကို အလိုအလျောက် ထုတ်ပြန်ပေးသည် — သင့် tailnet ပေါ်ရှိ မည်သည့်စက်အတွက်မဆို QR code နှင့် URL ရယူရန် pi မှ `/remote` ကို အသုံးပြုပါ။
 
-> **macOS အဝေးသုံးစွဲမှု:** Tailscale ကို interactive နည်းနဲ့ ထည့်သွင်းပြီး ဖွင့်ပါ၊ administrator prompt ကို အတည်ပြုကာ ဝင်ရောက်ပါ။ ထို့နောက် `/pi-web restart` ကို run ပြီး၊ နောက်မှာ `/remote` ကို run ပါ။
+> **macOS အဝေးမှအသုံးပြုခွင့်:** Tailscale ကို interactive ပုံစံဖြင့် ထည့်သွင်းဖွင့်ပါ၊ administrator prompt ကို အတည်ပြုပြီး sign in လုပ်ပါ။ ထို့နောက် `/pi-web restart` ကို run ပြီး၊ ဆက်လက်၍ `/remote` ကို run ပါ။
 
-လက်ဖြင့် ထည့်သွင်းခြင်း၊ binary ဒေါင်းလုဒ်များ သို့မဟုတ် source ကနေ build လုပ်ခြင်းအတွက် [user-docs/install.md](user-docs/en/install.md) ကို ကြည့်ပါ။
+ကိုယ်တိုင်ထည့်သွင်းခြင်း၊ binary ဒေါင်းလုဒ်လုပ်ခြင်း သို့မဟုတ် source မှ build လုပ်ခြင်းအတွက် [user-docs/install.md](user-docs/en/install.md) ကို ကြည့်ပါ။
 
-## Pi ပေါင်းစည်းမှု
+## Pi နှင့် ပေါင်းစပ်ခြင်း
 
-`pi install npm:@ygncode/pi-web@beta` ပြီးနောက် သင်ရရှိမှာက:
+`pi install npm:@ygncode/pi-web@beta` ပြီးနောက် သင်ရရှိမည်မှာ-
 
-| ကွန်မန့် | ဘာလုပ်ပေးသလဲ |
+| Command | လုပ်ဆောင်ချက် |
 |---------|--------------|
-| `/web` | လက်ရှိ session ကို သင့်ဘရောက်ဆာမှာ ဖွင့်ပါ (SSH-aware: ဘရောက်ဆာကို ကျော်ပြီး URL ကိုပဲ ပြသပါတယ်) |
-| `/pi-web` | အခြေအနေ၊ ဗားရှင်း၊ server ကို start/stop/restart လုပ်ခြင်း၊ သို့မဟုတ် update လုပ်ခြင်းကို ပြသပါ |
-| `/remote` | Tailscale ကတစ်ဆင့် အဝေးသုံးစွဲမှုအတွက် QR code နဲ့ URL ကို ပြသပါ |
-| `/refresh` | အဝေးဘရောက်ဆာတွေကနေ ရေးသားထားတဲ့ မက်ဆေ့ခ်ျအသစ်တွေကို terminal session ထဲကို ပြန်ဆွဲယူပါ |
+| `/web` | လက်ရှိ session ကို သင့် browser တွင် ဖွင့်ပါ (SSH-aware: browser ကို ကျော်ပြီး URL ကိုသာ ပြသည်) |
+| `/pi-web` | အခြေအနေ၊ ဗားရှင်း သို့မဟုတ် binary path ကို ပြပါ။ server ကို စတင်/ရပ်/ပြန်လည်စတင်ပါ။ access token ကို ပြ/သတ်မှတ်ပါ။ update လုပ်ပါ (`/pi-web help` တွင် subcommand များကို စာရင်းပြသည်) |
+| `/remote` | Tailscale မှတစ်ဆင့် အဝေးမှအသုံးပြုရန် QR code နှင့် URL ကို ပြပါ |
+| `/refresh` | အဝေး browser များမှ ရေးသားထားသော မက်ဆေ့ချ်အသစ်များကို terminal session ထဲသို့ ပြန်လည်ဆွဲယူပါ |
 
-Session **အလိုအလျောက် ခေါင်းစဉ်ပေးခြင်း (auto-titling)** ဟာ pi-web ကိုယ်တိုင်မှာ တည်ဆောက်ထားပြီး `/settings` စာမျက်နှာမှာ ပြင်ဆင်နိုင်ပါတယ်။ ၎င်းဟာ **မူလအားဖြင့် ဖွင့်ထားပြီး** session တွေကို အလိုအလျောက် အမည်ပေးပါတယ်။ သင်ရွေးချယ်နိုင်တာတွေက:
+Session **auto-titling** သည် pi-web ကိုယ်တွင်းတွင် ပါဝင်ပြီး `/settings` စာမျက်နှာတွင် ပြင်ဆင်သတ်မှတ်သည်။ ၎င်းသည် **မူလအားဖြင့် ဖွင့်ထားပြီး** session များကို အလိုအလျောက် အမည်ပေးသည်။ သင်ရွေးချယ်နိုင်သည်မှာ-
 
-- **ဘယ်အချိန်မှာ ခေါင်းစဉ်ပေးမလဲ** — session တစ်ခုလျှင် တစ်ကြိမ်၊ သို့မဟုတ် မက်ဆေ့ခ်ျအသစ်တိုင်းမှာ (မူလသတ်မှတ်ချက်)။
-- **ခေါင်းစဉ်ပေးတဲ့ မော်ဒယ်** — မူလအားဖြင့် အခမဲ့၊ ချက်ချင်းရလဒ်ထွက်တဲ့ **built-in word heuristic (AI မပါ)** ဖြစ်ပြီး၊ ပိုစမတ်ကျတဲ့ မော်ဒယ်ရေးတဲ့ ခေါင်းစဉ်တွေအတွက် မော်ဒယ်တစ်ခုကို ရွေးချယ်နိုင်ပါတယ် (ဥပမာ သေးငယ်/မြန်ဆန်တဲ့တစ်ခု)။
+- **အမည်ပေးမည့်အချိန်** — session တစ်ခုလျှင် တစ်ကြိမ်၊ သို့မဟုတ် မက်ဆေ့ချ်အသစ်တိုင်း (မူလသတ်မှတ်ချက်)။
+- **ခေါင်းစဉ်မော်ဒယ်** — မူလအားဖြင့် အခမဲ့ဖြစ်ပြီး ချက်ချင်းရသော **built-in word heuristic (AI မပါ)** ဖြစ်သည်၊ သို့မဟုတ် ပိုမိုထက်မြက်သော မော်ဒယ်ရေးသားသည့် ခေါင်းစဉ်များအတွက် မော်ဒယ်တစ်ခု (ဥပမာ သေးငယ်/မြန်သော မော်ဒယ်) ကို ရွေးပါ။
 
-ဒီ package ဟာ pi-web binary ကို `~/.pi/agent/bin/pi-web` မှာ ထည့်သွင်းပေးပြီး login လုပ်တဲ့အခါ auto-start ကိုလည်း ပြင်ဆင်ပေးပါတယ်။
+package သည် pi-web binary ကို `~/.pi/agent/bin/pi-web` သို့လည်း ထည့်သွင်းပြီး login ဝင်ချိန်တွင် အလိုအလျောက်စတင်မှုကို စနစ်ထည့်ပေးသည်။
 
-## Login လုပ်တဲ့အခါ Auto-Start
+## Login ဝင်ချိန် အလိုအလျောက်စတင်ခြင်း
 
-`pi install npm:@ygncode/pi-web@beta` command က ဒါကို အလိုအလျောက် ပြင်ဆင်ပေးပါတယ်:
+`pi install npm:@ygncode/pi-web@beta` command သည် ဤအရာကို အလိုအလျောက် စနစ်ထည့်ပေးသည်-
 
-| OS | ယန္တရား |
+| OS | နည်းလမ်း |
 |----|-----------|
-| macOS | `~/Library/LaunchAgents/com.pi-web.plist` တွင် launchd plist |
-| Linux | `~/.config/systemd/user/pi-web.service` တွင် systemd user service |
-| Windows | `~/.config/pi-web/` ထဲမှာ hidden starter တစ်ခုကို ဖွင့်တဲ့ `HKCU` Run-key entry |
+| macOS | `~/Library/LaunchAgents/com.pi-web.plist` ရှိ launchd plist |
+| Linux | `~/.config/systemd/user/pi-web.service` ရှိ systemd user service |
+| Windows | `~/.config/pi-web/` ရှိ hidden starter ကို စတင်ပေးသော `HKCU` Run-key entry |
 
-အဝေးသုံးစွဲမှုအတွက် token သတ်မှတ်ဖို့ `~/.config/pi-web/env` ကို ဖန်တီးပါ:
+အဝေးမှအသုံးပြုခွင့်အတွက် token သတ်မှတ်ရန် `~/.config/pi-web/env` ကို ဖန်တီးပါ-
 
 ```
 PI_WEB_TOKEN=your-token-here
 ```
 
-အသေးစိတ်အတွက် (လက်ဖြင့်ပြင်ဆင်ခြင်း၊ စိတ်ကြိုက် ports၊ non-loopback binds) [user-docs/install.md](user-docs/en/install.md) ကို ကြည့်ပါ။
+နောက်ထပ်အသေးစိတ်အချက်အလက်များ (ကိုယ်တိုင်စနစ်ထည့်ခြင်း၊ custom port များ၊ non-loopback bind များ) အတွက် [user-docs/install.md](user-docs/en/install.md) ကို ကြည့်ပါ။
 
-## ဖွံ့ဖြိုးရေး
+## ဖွံ့ဖြိုးတည်ဆောက်ခြင်း
 
 ```bash
 make setup   # install frontend deps and download Go modules
@@ -119,9 +118,9 @@ make check   # frontend test/build + Go test/vet
 make build   # setup if needed, build frontend, then build ./pi-web
 ```
 
-### သင့်ကိုယ်ပိုင် build ကို run ပါ
+### သင့်ကိုယ်ပိုင် build ကို run ခြင်း
 
-မထွက်သေးတဲ့ နောက်ဆုံးကုဒ်ကို အသုံးပြုဖို့၊ ဒီ checkout ရဲ့ build ကို သင့်အဓိက pi-web အဖြစ် run ပါ:
+ထွက်ရှိမည့်မတိုင်မီ နောက်ဆုံးပေါ် code ကို အသုံးပြုရန် ဤ checkout ၏ build ကို သင့်အဓိက pi-web အဖြစ် run ပါ-
 
 ```bash
 make dev-install     # build, swap it in for the installed binary, restart the pi-web service
@@ -129,4 +128,4 @@ make dev-status      # which binary is installed
 make dev-uninstall   # put the release binary back and restart
 ```
 
-၎င်းဟာ ပုံမှန် install နဲ့ တူညီတဲ့ service, port, token နဲ့ data ကို အသုံးပြုတာကြောင့် သင့် Tailscale URL ဟာ ဆက်အလုပ်လုပ်နေပါတယ်။ ဗားရှင်းဟာ dev build အဖြစ် ပြသပါတယ် (ဥပမာ `v0.0.1-beta.40-3-gabc1234`), ပြီးတော့ in-app updater ဟာ dev builds တွေကို မထိပါဘူး။ ပထမ `make dev-install` ဟာ release binary ကို `~/.pi/agent/bin/pi-web.release` အဖြစ် သိမ်းထားပါတယ်။ နောက်ပိုင်း `pi install npm:@ygncode/pi-web@beta` (သို့မဟုတ် `/pi-web update`) ဟာ release binary ကို ပြန်ထည့်ပေးပါတယ်; သင့် build ကို ပြန်ပြောင်းဖို့ `make dev-install` ကို ထပ်မံ run ပါ။
+၎င်းသည် ပုံမှန်ထည့်သွင်းမှုနှင့် တူညီသော service၊ port၊ token နှင့် data ကို အသုံးပြုသဖြင့် သင့် Tailscale URL ဆက်လက်အလုပ်လုပ်နေပါသည်။ ဗားရှင်းသည် dev build အဖြစ် ပြသမည် (ဥပမာ `v0.0.1-beta.40-3-gabc1234`)၊ ပြီးတော့ in-app updater သည် dev build များကို မထိဘဲ ထားသည်။ ပထမဆုံး `make dev-install` သည် release binary ကို `~/.pi/agent/bin/pi-web.release` အဖြစ် သိမ်းထားသည်။ နောက်ပိုင်း `pi install npm:@ygncode/pi-web@beta` (သို့မဟုတ် `/pi-web update`) က release binary ကို ပြန်လည်ထည့်ပေးမည်။ သင့် build သို့ ပြန်ပြောင်းရန် `make dev-install` ကို ထပ်မံ run ပါ။

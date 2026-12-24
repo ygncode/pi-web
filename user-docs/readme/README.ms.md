@@ -12,34 +12,33 @@
 
 </div>
 
----
 <div align="center">
 
-Kawal ejen pengekodan [pi](https://pi.dev) anda daripada telefon, tablet, atau komputer riba — di mana-mana sahaja pada rangkaian anda, atau dari jauh melalui Tailscale.
+Kendalikan agen pengekodan [pi](https://pi.dev) anda daripada telefon, tablet, atau komputer riba — di mana-mana sahaja dalam rangkaian anda, atau dari jauh melalui Tailscale.
 
-Ia ialah PWA penuh, jadi anda boleh memasangnya dan menggunakannya seperti aplikasi asli pada mana-mana peranti. Anggaplah ia sebagai ruang kerja AI peribadi anda sendiri — seperti Cowork milik Claude, tetapi dengan model yang berbeza — bersembang merentas model, menulis kod daripada telefon anda, atau jadikannya [pembantu peribadi](user-docs/en/personal-assistant.md) yang tinggal pada mesin anda.
+Ia PWA penuh, jadi anda boleh memasangnya dan menggunakannya seperti aplikasi asli pada mana-mana peranti. Anggap ia sebagai ruang kerja AI peribadi anda sendiri — seperti Cowork daripada Claude, tetapi dengan model-model berbeza — berbual merentas model, mengekod daripada telefon anda, atau menjadikannya [pembantu peribadi](user-docs/en/personal-assistant.md) yang tinggal pada mesin anda.
 
-Jadikannya milik anda: tukar tema dan fon, dan gunakannya dalam bahasa anda sendiri — pi-web disertakan dengan pelbagai bahasa dan anda boleh menambah bahasa anda sendiri. Lebih banyak ciri sedang dalam perjalanan, tetapi ia tidak akan menjadi sarat: apa-apa yang anda tidak perlukan boleh dimatikan dalam tetapan.
+Jadikan ia milik anda: tukar tema dan fon, dan gunakannya dalam bahasa anda sendiri — pi-web hadir dengan pelbagai bahasa dan anda boleh menambah bahasa anda sendiri. Lebih banyak ciri akan datang, tetapi ia tidak akan menjadi bengkak: apa-apa sahaja yang anda tidak perlukan boleh dimatikan dalam tetapan.
 
 </div>
 
 > [!WARNING]
-> pi-web kini dalam status **beta**. Perkara akan berubah dan rosak!
+> pi-web kini dalam **beta**. Perkara akan berubah dan rosak!
 
 > [!TIP]
-> Baru di sini? **[Baca panduan pengguna →](user-docs/en/README.md)** untuk lawatan penuh ciri, langkah pemasangan dan petua. ([Bahasa lain →](../README.md))
+> Baharu di sini? **[Baca panduan pengguna →](user-docs/en/README.md)** untuk lawatan penuh ciri, langkah pemasangan, dan petua. ([Bahasa lain →](../README.md))
 
 ## Tangkapan Skrin
 
 <div align="center">
   <img src="../assets/pi-web-desktop-screenshot.png" alt="Desktop" width="90%" /><br />
-  <em>Desktop</em>
+  <em>Komputer Riba</em>
   <br /><br />
   <img src="../assets/pi-web-mobile-screenshot.png" alt="Mobile" width="90%" /><br />
-  <em>Mudah alih</em>
+  <em>Mudah Alih</em>
 </div>
 
-## Bagaimana Ia Saling Berhubung
+## Bagaimana Ia Berfungsi Bersama
 
 ```
  pi (terminal)                 Browser (phone / tablet / laptop)
@@ -56,9 +55,9 @@ Jadikannya milik anda: tukar tema dan fon, dan gunakannya dalam bahasa anda send
 ```
 
 - **pi** menulis JSONL perbualan ke `~/.pi/agent/sessions/` semasa ia berfungsi.
-- **pi-web** ialah pelayan Go yang membaca fail tersebut, memaparkannya dalam pelayar, dan menstrim kemas kini langsung melalui SSE.
-- Pekerja **pi --mode rpc** mengendalikan perbualan yang dimulakan oleh pelayar — satu bagi setiap sesi, ditamatkan selepas 10 minit melahu.
-- **fsnotify** memantau direktori sesi supaya pelayar memuat semula dalam masa milisaat selepas output baharu.
+- **pi-web** ialah pelayan Go yang membaca fail-fail tersebut, memaparkannya dalam pelayar, dan menstrim kemas kini langsung melalui SSE.
+- **pi --mode rpc** pekerja mengendalikan sembang yang dimulakan oleh pelayar — satu bagi setiap sesi, disapu selepas 10 minit melahu.
+- **fsnotify** memantau direktori sesi supaya pelayar dimuat semula dalam beberapa milisaat selepas output baharu.
 - **Tailscale Serve** menerbitkan pelayan localhost sebagai titik akhir HTTPS pada tailnet anda.
 
 ## Pemasangan
@@ -67,13 +66,13 @@ Jadikannya milik anda: tukar tema dan fon, dan gunakannya dalam bahasa anda send
 pi install npm:@ygncode/pi-web@beta
 ```
 
-Itu sahaja — ia memuat turun binari yang sepadan, menyediakan auto-mula, dan mendaftarkan arahan `/web`, `/pi-web`, `/remote`, dan `/refresh`.
+Itu sahaja — ia memuat turun binari yang sepadan, menyediakan mula automatik, dan mendaftarkan arahan `/web`, `/pi-web`, `/remote`, dan `/refresh`.
 
-Setelah dipasang, buka `http://127.0.0.1:31415` dalam pelayar anda. Daripada pi, gunakan `/web` untuk membuka sesi semasa dalam pelayar anda serta-merta. Jika Tailscale berjalan pada mesin anda, pi-web menerbitkan titik akhir HTTPS secara automatik pada tailnet anda — gunakan `/remote` daripada pi untuk mendapatkan kod QR dan URL bagi mana-mana peranti pada tailnet anda.
+Sebaik sahaja dipasang, buka `http://127.0.0.1:31415` dalam pelayar anda. Daripada pi, gunakan `/web` untuk membuka sesi semasa dalam pelayar anda serta-merta. Jika Tailscale sedang berjalan pada mesin anda, pi-web secara automatik menerbitkan titik akhir HTTPS pada tailnet anda — gunakan `/remote` daripada pi untuk mendapatkan kod QR dan URL bagi mana-mana peranti pada tailnet anda.
 
-> **Akses jauh macOS:** Pasang dan buka Tailscale secara interaktif, luluskan gesaan pentadbir, dan daftar masuk. Kemudian jalankan `/pi-web restart`, diikuti dengan `/remote`.
+> **Akses jauh macOS:** Pasang dan buka Tailscale secara interaktif, luluskan gesaan pentadbir, dan log masuk. Kemudian jalankan `/pi-web restart`, diikuti dengan `/remote`.
 
-Untuk pemasangan manual, muat turun binari, atau membina daripada sumber, lihat [user-docs/install.md](user-docs/en/install.md).
+Untuk pemasangan manual, muat turun binari, atau bina daripada sumber, lihat [user-docs/install.md](user-docs/en/install.md).
 
 ## Integrasi Pi
 
@@ -81,35 +80,35 @@ Selepas `pi install npm:@ygncode/pi-web@beta`, anda mendapat:
 
 | Arahan | Fungsinya |
 |---------|--------------|
-| `/web` | Buka sesi semasa dalam pelayar anda (peka SSH: langkau pelayar dan paparkan URL sahaja) |
-| `/pi-web` | Paparkan status, versi, mula/henti/mula semula pelayan, atau kemas kini |
-| `/remote` | Paparkan kod QR dan URL untuk akses jauh melalui Tailscale |
-| `/refresh` | Tarik mesej baharu yang ditulis daripada pelayar jauh kembali ke dalam sesi terminal |
+| `/web` | Buka sesi semasa dalam pelayar anda (peka SSH: langkau pelayar dan tunjukkan URL sahaja) |
+| `/pi-web` | Tunjukkan status, versi, atau laluan binari; mula/henti/mulakan semula pelayan; tunjuk atau tetapkan token akses; kemas kini (`/pi-web help` menyenaraikan subarahan) |
+| `/remote` | Tunjukkan kod QR dan URL untuk akses jauh melalui Tailscale |
+| `/refresh` | Tarik mesej baharu yang ditulis daripada pelayar jauh kembali ke sesi terminal |
 
-**Auto-tajuk** sesi dibina ke dalam pi-web itu sendiri dan dikonfigurasikan pada halaman `/settings`. Ia **dihidupkan secara lalai** dan menamakan sesi secara automatik. Anda boleh memilih:
+**Pemberian tajuk automatik** sesi dibina ke dalam pi-web sendiri dan dikonfigurasikan pada halaman `/settings`. Ia **dihidupkan secara lalai** dan menamakan sesi secara automatik. Anda boleh memilih:
 
-- **Bila untuk menajuk** — sekali setiap sesi, atau pada setiap mesej baharu (lalai).
-- **Model tajuk** — **heuristik perkataan terbina dalam yang percuma dan pantas (tanpa AI)** secara lalai, atau pilih model (cth. yang kecil/pantas) untuk tajuk yang lebih pintar dan ditulis oleh model.
+- **Bila hendak memberi tajuk** — sekali bagi setiap sesi, atau pada setiap mesej baharu (lalai).
+- **Model tajuk** — **heuristik perkataan terbina dalam (tanpa AI)** yang percuma dan serta-merta secara lalai, atau pilih model (contohnya yang kecil/pantas) untuk tajuk yang lebih pintar dan ditulis oleh model.
 
-Pakej ini juga memasang binari pi-web ke `~/.pi/agent/bin/pi-web` dan menyediakan auto-mula semasa log masuk.
+Pakej ini juga memasang binari pi-web ke `~/.pi/agent/bin/pi-web` dan menyediakan mula automatik semasa log masuk.
 
-## Auto-Mula semasa Log Masuk
+## Mula Automatik Semasa Log Masuk
 
 Arahan `pi install npm:@ygncode/pi-web@beta` menyediakan ini secara automatik:
 
 | OS | Mekanisme |
 |----|-----------|
-| macOS | plist launchd di `~/Library/LaunchAgents/com.pi-web.plist` |
+| macOS | fail plist launchd di `~/Library/LaunchAgents/com.pi-web.plist` |
 | Linux | perkhidmatan pengguna systemd di `~/.config/systemd/user/pi-web.service` |
-| Windows | Entri Run-key `HKCU` yang melancarkan pemula tersembunyi dalam `~/.config/pi-web/` |
+| Windows | entri kunci Run `HKCU` yang melancarkan pemula tersembunyi di `~/.config/pi-web/` |
 
-Untuk menetapkan token untuk akses jauh, cipta `~/.config/pi-web/env`:
+Untuk menetapkan token bagi akses jauh, cipta `~/.config/pi-web/env`:
 
 ```
 PI_WEB_TOKEN=your-token-here
 ```
 
-Untuk butiran lanjut (persediaan manual, port tersuai, pengikatan bukan loopback), lihat [user-docs/install.md](user-docs/en/install.md).
+Untuk butiran lanjut (persediaan manual, port tersuai, ikatan bukan loopback), lihat [user-docs/install.md](user-docs/en/install.md).
 
 ## Pembangunan
 
@@ -121,7 +120,7 @@ make build   # setup if needed, build frontend, then build ./pi-web
 
 ### Jalankan binaan anda sendiri
 
-Untuk menggunakan kod terkini sebelum ia dikeluarkan, jalankan binaan daripada checkout ini sebagai pi-web utama anda:
+Untuk menggunakan kod terkini sebelum ia dikeluarkan, jalankan binaan checkout ini sebagai pi-web utama anda:
 
 ```bash
 make dev-install     # build, swap it in for the installed binary, restart the pi-web service
@@ -129,4 +128,4 @@ make dev-status      # which binary is installed
 make dev-uninstall   # put the release binary back and restart
 ```
 
-Ia menggunakan perkhidmatan, port, token dan data yang sama seperti pemasangan biasa, jadi URL Tailscale anda terus berfungsi. Versi dipaparkan sebagai binaan dev (contohnya `v0.0.1-beta.40-3-gabc1234`), dan pengemas kini dalam aplikasi tidak menyentuh binaan dev. `make dev-install` yang pertama mengekalkan binari keluaran sebagai `~/.pi/agent/bin/pi-web.release`. `pi install npm:@ygncode/pi-web@beta` kemudiannya (atau `/pi-web update`) memasang semula binari keluaran; jalankan `make dev-install` sekali lagi untuk kembali kepada binaan anda.
+Ia menggunakan perkhidmatan, port, token dan data yang sama seperti pemasangan biasa, jadi URL Tailscale anda terus berfungsi. Versi dipaparkan sebagai binaan pembangunan (contohnya `v0.0.1-beta.40-3-gabc1234`), dan pengemas kini dalam apl tidak mengusik binaan pembangunan. `make dev-install` pertama menyimpan binari keluaran sebagai `~/.pi/agent/bin/pi-web.release`. `pi install npm:@ygncode/pi-web@beta` kemudiannya (atau `/pi-web update`) meletakkan semula binari keluaran; jalankan `make dev-install` sekali lagi untuk bertukar kembali kepada binaan anda.

@@ -1,10 +1,10 @@
 {
-  "text": "Pilotez votre agent de codage pi à distance",
-  "tagline": "Une interface web et PWA magnifique pour pi — parcourez, lisez et poursuivez vos sessions de codage IA depuis n'importe quel navigateur, sur n'importe quel appareil.",
+  "text": "Pilotez à distance votre agent de codage pi",
+  "tagline": "Une belle interface web et PWA pour pi — parcourez, lisez et poursuivez vos sessions de codage IA depuis n'importe quel navigateur, sur n'importe quel appareil.",
   "actions": [
     {
       "theme": "brand",
-      "text": "Démarrer",
+      "text": "Commencer",
       "to": "guide"
     },
     {
@@ -22,32 +22,32 @@
     {
       "icon": "📱",
       "title": "Reprenez où que vous soyez",
-      "details": "Continuez une session depuis votre téléphone, tablette ou un autre ordinateur. Pas de SSH, pas de Termius — ouvrez simplement votre navigateur."
+      "details": "Poursuivez une session depuis votre téléphone, votre tablette ou un autre ordinateur. Pas de SSH, pas de Termius — ouvrez simplement votre navigateur."
     },
     {
       "icon": "🗂️",
-      "title": "Tableau de bord multi-sessions",
-      "details": "Lancez du travail dans une session tout en surveillant le flux d'une autre. Recherchez à travers les projets, filtrez par branche, trouvez rapidement ce dont vous avez besoin."
+      "title": "Espace de travail multi-sessions",
+      "details": "Lancez une tâche dans une session tout en suivant une autre en direct. Parcourez par projet, recherchez par nom, trouvez ce qu'il vous faut rapidement."
     },
     {
       "icon": "🔓",
-      "title": "Open source et indépendant des modèles",
-      "details": "pi est entièrement open source et indépendant des fournisseurs. Choisissez n'importe quel modèle, changez quand vous le souhaitez — vous n'êtes pas enfermé chez un fournisseur."
+      "title": "Open source et indépendant du modèle",
+      "details": "pi est entièrement open source et agnostique envers les fournisseurs. Choisissez n'importe quel modèle, changez quand vous voulez — vous n'êtes lié à aucun fournisseur."
     },
     {
       "icon": "🔒",
-      "title": "Accès distant sécurisé",
-      "details": "Authentification par jeton intégrée pour pouvoir l'exposer sur votre réseau local ou via Tailscale sans inquiétude."
+      "title": "Accès à distance sécurisé",
+      "details": "Authentification par jeton intégrée pour l'exposer sur votre réseau local ou via Tailscale en toute sérénité."
     },
     {
       "icon": "📤",
       "title": "Partagez votre travail",
-      "details": "Exportez vos sessions sous forme d'instantanés statiques ou de Gists GitHub secrets en un clic."
+      "details": "Partagez une session sous forme d'instantané statique dans un GitHub Gist secret, ou téléchargez-la en JSONL."
     },
     {
       "icon": "🏠",
       "title": "Votre espace de travail IA personnel",
-      "details": "Installez-le comme une PWA native et transformez-le en assistant personnel qui vit sur votre machine."
+      "details": "Installez-la comme une PWA native et transformez-la en assistant personnel qui vit sur votre machine."
     }
   ]
 }

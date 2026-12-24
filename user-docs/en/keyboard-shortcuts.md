@@ -26,8 +26,8 @@ These work when focus is **not** in an input, textarea, or contenteditable eleme
 | `⌘T` / `Ctrl+T` | Page-level | New session |
 | `⌘/` / `Ctrl+/` | Page-level | Show the keyboard shortcuts modal |
 | `⌘,` / `Ctrl+,` | Page-level | Open settings |
-| `⌘⇧L` / `Ctrl+Shift+L` | Page-level | Toggle system theme (light/dark) |
-| `⌘⇧N` / `Ctrl+Shift+N` | Page-level | Toggle scratchpad / notes sidebar |
+| `⌘⇧L` / `Ctrl+Shift+L` | Page-level | Cycle to the next theme (Dark → Light → Nord → Dracula → Custom) |
+| `⌘⇧N` / `Ctrl+Shift+N` | Page-level | Toggle the right sidebar (scratchpad, annotations, artifacts) |
 
 > `⌘K` and `⌘T` are also browser shortcuts (focus address bar / new tab). The browser may intercept them unless focus is inside a text input.
 
@@ -35,10 +35,32 @@ These work when focus is **not** in an input, textarea, or contenteditable eleme
 
 | Shortcut | Context | Action |
 |----------|---------|--------|
-| `Enter` | Chat textarea | Submit message |
+| `Enter` | Chat textarea | Submit message (steers the current response if pi is still working) |
 | `Shift+Enter` | Chat textarea | Insert newline |
 | `Shift+Tab` | Chat textarea | Cycle to next thinking level (`off` → `minimal` → … → `xhigh` → `off`) |
 | `Ctrl+I` / `Ctrl+L` | Chat textarea | Open model selector popup (type to filter, Enter to select, focus returns to textarea) |
+
+### Slash-command and @mention popups
+
+| Shortcut | Context | Action |
+|----------|---------|--------|
+| `/` | Start of the message | Open the prompt template / skill palette |
+| `@` | Anywhere in the message | Open file and folder autocomplete |
+| `ArrowUp` / `ArrowDown` | Popup open | Navigate the list |
+| `Enter` / `Tab` | Popup open | Insert the highlighted item |
+| `Escape` | Popup open | Close the popup |
+
+### Queued messages
+
+These work while the queue panel is showing and the chat textarea is empty (or focus is outside any input).
+
+| Shortcut | Action |
+|----------|--------|
+| `ArrowUp` / `ArrowDown` | Move between queued messages |
+| `Enter` | Send the highlighted queued message now |
+| `E` | Edit the highlighted queued message |
+| `Backspace` / `Delete` | Remove the highlighted message |
+| `Escape` | Leave the queue and return to the textarea |
 
 ### Entry visibility toggles
 
@@ -52,7 +74,7 @@ These work when focus is **not** in an input, textarea, or contenteditable eleme
 
 | Shortcut | Context | Action |
 |----------|---------|--------|
-| `Escape` | Page-level | Close any open palette, menu, or sheet |
+| `Escape` | Page-level | Close any open palette, menu, or sheet; clear the outline search |
 | `⌘K` / `Ctrl+K` | Page-level | Open session list palette |
 | `ArrowUp` / `ArrowDown` | Session list palette | Navigate session results |
 | `Enter` | Session list palette | Open the selected (or first) session |

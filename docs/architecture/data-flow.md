@@ -253,14 +253,15 @@ Browser POST /api/new-session
            ├──▶ Encode project name → create directory under sessionsDir
            │
            ├──▶ Generate UUID + timestamp → write fresh JSONL file
-           │         ├──▶ session header entry
-           │         └──▶ implicit model_change / thinking_level_change entries when copied
-           │              from the source session. These entries include normal entry `id`
-           │              and `parentId` fields so `pi --mode rpc switch_session` restores
-           │              the same initial model/thinking state.
+           │         └──▶ session header entry only
            │
-           ├──▶ Pre-initialize chat worker (EnsureWorker)
-           │         └──▶ So the session page can read default model/thinking level immediately
+           ├──▶ Pre-initialize chat worker (EnsureWorker), in the background
+           │         ├──▶ So the session page can read default model/thinking level immediately
+           │         └──▶ Copy the source session's model/thinking onto the worker with
+           │              SetModel / SetThinkingLevel, each only when it differs from what
+           │              the worker started on. pi starts a session without messages on
+           │              its defaults whatever the file says, so entries written into
+           │              the file would be ignored.
            │
            └──▶ Return {"ok": true, "id": <filename>}
 ```
