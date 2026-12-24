@@ -25,10 +25,6 @@ export function openModelUsage() {
   sessionModals.modelUsage = true;
 }
 
-export function openProjects() {
-  sessionModals.projects = true;
-}
-
 // The header control stays visible above the open sheet, so a second press
 // closes it.
 export function toggleProjects() {
