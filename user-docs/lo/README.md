@@ -54,7 +54,7 @@ pi-web ເປັນ PWA (Progressive Web App), ດັ່ງນັ້ນເຈົ
 | 📱 **PWA** | ຕິດຕັ້ງ pi-web ເປັນ Progressive Web App ໃນ desktop, ໂທລະສັບ, ຫຼື ແທັບເລັດ ເພື່ອຄວາມຮູ້ສຶກແບບ native. |
 | 🔄 **ສືບຕໍ່ session** | ສືບຕໍ່ການສົນທະນາຈາກຈຸດທີ່ເຈົ້າຢຸດໄວ້ — ຂໍ້ຄວາມ, ຮູບພາບ, ການສະຫຼັບ model, ທັງໝົດຈາກ browser. |
 | 🆕 **ເລີ່ມ session ໃໝ່** | ສ້າງ session ໃໝ່ກັບ project path ໃດກໍໄດ້, ໂດຍກົງຈາກ web UI. |
-| 📡 **Streaming ແບບ live** | ເບິ່ງຄຳຕອບຂອງ pi stream ແບບ real time ດ້ວຍ latency ~ms. Follow mode ຊ່ວຍໃຫ້ເຈົ້າຢູ່ກັບຂໍ້ຄວາມຫຼ້າສຸດຕະຫຼອດ. |
+| 📡 **Streaming ແບບ live** | ເບິ່ງຄຳຕອບຂອງ pi ໄຫຼມາແບບ real time ດ້ວຍ latency ~ms. Follow mode ຊ່ວຍໃຫ້ເຈົ້າຢູ່ກັບຂໍ້ຄວາມຫຼ້າສຸດຕະຫຼອດ. |
 | 🌲 **ມຸມມອງ Tree** | ເບິ່ງ message tree ພື້ນເມືອງຂອງ pi — ເຫັນໂຄງສ້າງການສົນທະນາທັງໝົດ, ໂດດໄປຍັງ branch ໃດກໍໄດ້, ແລະ fork ຈາກຈຸດໃດກໍໄດ້. |
 | 🔀 **Fork session** | Fork session ຈາກຂໍ້ຄວາມໃດກໍໄດ້ ຫຼື ແມ່ນແຕ່ tool call ສະເພາະ — ສຳຫຼວດທິດທາງທີ່ແຕກຕ່າງໂດຍບໍ່ເສຍຈຸດທີ່ເຈົ້າຢູ່. |
 | 🔍 **ເບິ່ງ ແລະ ຄົ້ນຫາ** | ກັ່ນກອງ session ຂ້າມ projects, ຄົ້ນຫາຕາມຊື່, ເບິ່ງ branches — ປະຫວັດ session ທັງໝົດຂອງເຈົ້າໃນພາບດຽວ. |
@@ -68,8 +68,7 @@ pi-web ເປັນ PWA (Progressive Web App), ດັ່ງນັ້ນເຈົ
 | 🔔 **ສຽງແຈ້ງເຕືອນ** | ສຽງແຈ້ງເຕືອນທີ່ປັບແຕ່ງໄດ້ສຳລັບ events ຂອງ session — ຮັບຮູ້ຄວາມເຄື່ອນໄຫວໄດ້ແມ້ແຕ່ pi-web ຢູ່ໃນ tab ອື່ນ. |
 | ⌨️ **ປຸ່ມລັດ keyboard** | ການນຳທາງແບບ Vim, ການກະທຳດ່ວນ — [ອ້າງອີງເຕັມ →](keyboard-shortcuts.md) |
 | 🤖 **ຜູ້ຊ່ວຍສ່ວນຕົວ** | ປ່ຽນ pi-web ໃຫ້ເປັນ AI assistant ຂອງເຈົ້າເອງ ທີ່ຢູ່ໃນຄອມພິວເຕີຂອງເຈົ້າ — ຄືກັບ OpenClaw ຫຼື Hermes. [ຕັ້ງຄ່າ →](personal-assistant.md) |
-| 🗓️ **ສົນທະນາກັບຕາຕະລາງ** | ຈາກ session ຂອງ pi, ເວົ້າວ່າ “ເພີ່ມ schedule ເວລາ 2 ໂມງເຊົ້າຕາມເວລາສິງກະໂປ ໃຫ້ …” — `/skill:pi-web-schedule`. |
-| 📝 **ສົນທະນາກັບ note ແລະ settings** | “ຂຽນສິ່ງນີ້ລົງໃນ note” (`/skill:pi-web-notes`) ຫຼື “ສະຫຼັບເປັນ dark mode” (`/skill:pi-web-settings`). |
+| 🗣️ **ສົນທະນາກັບ pi-web** | ຈາກ session ຂອງ pi, ເວົ້າວ່າ “ເພີ່ມ schedule ເວລາ 2 ໂມງເຊົ້າຕາມເວລາສິງກະໂປ ໃຫ້ …”, “ປ່ຽນຊື່ session ນີ້”, “ເລີ່ມ session ໃນ ~/blog ແລະ ຖາມມັນວ່າ …”, “ຂຽນສິ່ງນີ້ໃນ notes” ຫຼື “ສະຫຼັບເປັນ dark mode” — `/skill:pi-web`. |
 
 ---
 

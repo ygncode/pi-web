@@ -4,30 +4,30 @@
 
 ### Kontrol jarak jauh
 
-- Lanjutkan sesi apa pun dari browser dengan lampiran teks atau gambar
-- Mulai sesi yang benar-benar baru pada jalur proyek mana pun, langsung dari UI web
-- Penggantian model di dalam browser dan pemilih level berpikir, per sesi
+- Lanjutkan sesi mana pun dari browser dengan teks atau lampiran gambar
+- Mulai sesi yang benar-benar baru terhadap jalur proyek mana pun, langsung dari UI web
+- Penggantian model di browser dan pemilih tingkat berpikir, per sesi
 - Status worker per sesi (idle / running / error) dengan pemulihan otomatis saat crash
-- Beberapa sesi berjalan secara paralel — mulai pekerjaan di satu sesi, pantau aliran sesi lainnya
-- `PI_WEB_TOKEN` untuk eksposur LAN yang aman — wajib secara default untuk setiap bind non-loopback yang eksplisit
+- Beberapa sesi berjalan paralel — mulai pekerjaan di satu sesi, pantau aliran sesi lain
+- `PI_WEB_TOKEN` untuk eksposur LAN yang aman — diwajibkan secara default untuk bind non-loopback eksplisit apa pun
 
 ### Membaca sesi
 
-- Jelajahi sesi di berbagai proyek dengan filter, pencarian, dan navigasi branch penuh
-- Pembaruan inkremental langsung saat pi masih berjalan (melalui fsnotify; latensi ~ms)
-- Mode follow untuk mengikuti sesi aktif
-- Tautan langsung ke pesan individual
+- Jelajahi sesi lintas proyek dengan filter, pencarian, dan navigasi cabang penuh
+- Pembaruan inkremental langsung saat pi masih berjalan (via fsnotify; latensi ~ms)
+- Mode ikuti untuk mengikuti sesi aktif
+- Tautan mendalam ke pesan individual
 - Unduh sesi sebagai JSONL
-- Bagikan snapshot statis sebagai GitHub Gists rahasia
+- Bagikan cuplikan statis sebagai GitHub Gist rahasia
 - Ekstensi pi `/web`, `/remote`, `/refresh`, `/pi-web token`, dan `/pi-web set-token` untuk membuka sesi, QR jarak jauh, sinkronisasi sesi, dan pengelolaan token
-- `/skill:pi-web-schedule`, `/skill:pi-web-notes`, `/skill:pi-web-settings` (`pi-web-ctl`) sehingga sesi dapat mengelola jadwal, scratchpad proyek, dan pengaturan dalam bahasa alami
+- `/skill:pi-web` (`pi-web-ctl`) agar sesi dapat mengendalikan pi-web dalam bahasa alami: membuat, mengganti nama, dan mengirim pesan ke sesi, menambah proyek, serta mengelola jadwal, scratchpad proyek, dan pengaturan
 
 ## Persyaratan
 
-- [Go](https://go.dev) 1.25+ (hanya untuk build dari sumber)
+- [Go](https://go.dev) 1.25+ (hanya untuk membangun dari sumber)
 - `pi` di `PATH` Anda untuk chat browser/penggantian model
 - Opsional: `gh` untuk berbagi
-- Di Windows: pi memerlukan shell bash untuk tool shell-nya — [Git for Windows](https://git-scm.com/download/win) sudah cukup (lihat dokumen Windows pi)
+- Di Windows: pi membutuhkan shell bash untuk tool shell-nya — [Git for Windows](https://git-scm.com/download/win) sudah cukup (lihat dokumentasi Windows pi)
 
 ## Instalasi
 
@@ -38,27 +38,26 @@ pi install npm:@ygncode/pi-web@beta
 ```
 
 Perintah tunggal ini:
-
-- Menginstal paket pi npm di bawah direktori paket pi
+- Memasang paket npm pi di bawah direktori paket pi
 - Menjalankan skrip `postinstall` paket (`install.sh`, atau `install.ps1` di Windows)
-- Mengunduh biner pi-web yang cocok untuk versi paket dan platform Anda dari GitHub Releases
-- Menginstalnya ke `~/.pi/agent/bin/pi-web` (`pi-web.exe` di Windows)
-- Menyiapkan auto-start saat login (launchd di macOS, systemd di Linux, launcher Run-key di Windows)
+- Mengunduh biner pi-web yang cocok untuk versi paket Anda dan platform Anda dari GitHub Releases
+- Memasangnya ke `~/.pi/agent/bin/pi-web` (`pi-web.exe` di Windows)
+- Menyiapkan mulai otomatis saat login (launchd di macOS, systemd di Linux, peluncur Run-key di Windows)
 - Mendaftarkan perintah pi `/web`, `/remote`, `/refresh`, `/pi-web token`, dan `/pi-web set-token`
 
-Pemberian judul otomatis sesi sudah terpasang di pi-web (bukan ekstensi) dan dikonfigurasi di halaman `/settings`. Fitur ini aktif secara default: pi-web memberi nama sesi secara otomatis menggunakan heuristik kata bawaan yang gratis (tanpa AI), memberi judul ulang pada setiap pesan baru. Anda dapat beralih ke pemberian judul sekali per sesi, dan/atau memilih model untuk menulis judul yang lebih cerdas alih-alih heuristik.
+Penamaan otomatis sesi sudah tertanam di pi-web (bukan ekstensi) dan dikonfigurasi di halaman `/settings`. Fitur ini aktif secara default: pi-web menamai sesi secara otomatis menggunakan heuristik kata bawaan gratis (tanpa AI), memberi judul ulang pada setiap pesan baru. Anda dapat beralih ke penamaan sekali per sesi, dan/atau memilih model untuk menulis judul yang lebih pintar alih-alih heuristik.
 
-Di Linux, auto-start dikonfigurasi sebagai layanan systemd pengguna di `~/.config/systemd/user/pi-web.service`. Installer menulis ulang `ExecStart`-nya ke jalur biner yang benar-benar terinstal. Jika Tailscale tersedia saat runtime, pi-web memublikasikan server localhost dengan Tailscale Serve HTTPS. Jika systemd pengguna tidak tersedia, jalankan secara manual dengan `~/.pi/agent/bin/pi-web -o`.
+Di Linux, mulai otomatis dikonfigurasi sebagai layanan systemd pengguna di `~/.config/systemd/user/pi-web.service`. Pemasang menulis ulang `ExecStart`-nya ke jalur biner yang benar-benar terpasang. Jika Tailscale tersedia saat runtime, pi-web mempublikasikan server localhost dengan Tailscale Serve HTTPS. Jika systemd pengguna tidak tersedia, jalankan secara manual dengan `~/.pi/agent/bin/pi-web -o`.
 
-Untuk menginstal hanya pada proyek tertentu (dibagikan dengan tim Anda melalui `.pi/settings.json`):
+Untuk memasang hanya untuk proyek tertentu (dibagikan dengan tim Anda via `.pi/settings.json`):
 
 ```bash
 pi install -l npm:@ygncode/pi-web@beta
 ```
 
-Kemudian mulai ulang pi (atau jalankan `/reload`), dan gunakan `/web`, `/pi-web`, `/remote`, `/refresh`. Kelola token akses Anda dengan `/pi-web token` dan `/pi-web set-token`.
+Lalu mulai ulang pi (atau jalankan `/reload`), dan gunakan `/web`, `/pi-web`, `/remote`, `/refresh`. Kelola token akses Anda dengan `/pi-web token` dan `/pi-web set-token`.
 
-Jika npm dibatalkan dengan `ENOTEMPTY` saat mengganti nama `@ygncode/pi-web`, hapus direktori cadangan tersembunyi npm yang usang dan instal ulang kanal beta:
+Jika npm dibatalkan dengan `ENOTEMPTY` saat mengganti nama `@ygncode/pi-web`, hapus direktori cadangan tersembunyi usang npm dan pasang ulang kanal beta:
 
 ```bash
 rm -rf ~/.pi/agent/npm/node_modules/@ygncode/.pi-web-*
@@ -79,11 +78,11 @@ Windows (PowerShell):
 irm https://raw.githubusercontent.com/ygncode/pi-web/main/install.ps1 | iex
 ```
 
-Ini mengunduh biner pi-web terbaru, menginstalnya ke `/usr/local/bin` (`~/.pi/agent/bin` di Windows), dan menyiapkan auto-start saat login. Tidak memerlukan Go, Node, atau pi.
+Ini mengunduh biner pi-web terbaru, memasangnya ke `/usr/local/bin` (`~/.pi/agent/bin` di Windows), dan menyiapkan mulai otomatis saat login. Tidak memerlukan Go, Node, atau pi.
 
 ### Unduh biner
 
-Biner pra-bangun dilampirkan pada setiap [GitHub Release](https://github.com/ygncode/pi-web/releases).
+Biner siap pakai dilampirkan pada setiap [GitHub Release](https://github.com/ygncode/pi-web/releases).
 
 ```bash
 # macOS (Apple Silicon)
@@ -111,7 +110,7 @@ irm -OutFile pi-web.exe https://github.com/ygncode/pi-web/releases/latest/downlo
 irm -OutFile pi-web.exe https://github.com/ygncode/pi-web/releases/latest/download/pi-web-windows-arm64.exe
 ```
 
-Kemudian pindahkan ke PATH Anda:
+Lalu pindahkan ke `PATH` Anda:
 
 ```bash
 cp pi-web ~/.pi/agent/bin/
@@ -119,7 +118,7 @@ cp pi-web ~/.pi/agent/bin/
 sudo cp pi-web /usr/local/bin/
 ```
 
-### Build dari sumber
+### Bangun dari sumber
 
 ```bash
 git clone https://github.com/ygncode/pi-web.git
@@ -130,31 +129,19 @@ make build   # builds the Vite bundle, then embeds it into the Go binary
 cp pi-web ~/.pi/agent/bin/
 ```
 
-Bundel frontend disematkan oleh `web/assets_embed.go`, jadi `go build` memerlukan
-`web/dist` untuk ada terlebih dahulu. `make build` melakukan kedua langkah secara berurutan; jika Anda build
-secara manual, jalankan `npm --prefix web install && npm --prefix web run build` sebelum
-`go build ./cmd/pi-web`.
+Bundle frontend disematkan oleh `web/assets_embed.go`, jadi `go build` membutuhkan `web/dist` ada terlebih dahulu. `make build` melakukan kedua langkah secara berurutan; jika Anda membangun secara manual, jalankan `npm --prefix web install && npm --prefix web run build` sebelum `go build ./cmd/pi-web`.
 
-### Kembangkan berdampingan dengan instance terinstal
+### Kembangkan bersama instans yang terpasang
 
-Biarkan instance terinstal berjalan di port `31415`, lalu mulai checkout sumber
-dalam mode pengembangan:
+Biarkan instans yang terpasang berjalan di port `31415`, lalu mulai checkout sumber dalam mode pengembangan:
 
 ```bash
 make dev
 ```
 
-Buka `http://127.0.0.1:31416`. `make dev` mengatur lingkungan pengembangan internal `PI_WEB_DEV=1`,
-sehingga checkout sumber berbagi sesi, pengaturan, dan
-data SQLite dengan instance terinstal sambil mempertahankan lock runtime pengembangan
-dan file state yang terpisah. Instance terinstal biasa dan yang diluncurkan secara manual
-tidak berubah dan mempertahankan perilaku single-instance asli.
+Buka `http://127.0.0.1:31416`. `make dev` menyetel lingkungan pengembangan internal `PI_WEB_DEV=1`, sehingga checkout sumber berbagi sesi, pengaturan, dan data SQLite dengan instans yang terpasang sambil mempertahankan kunci runtime pengembangan dan berkas status yang terpisah. Instans yang terpasang secara reguler dan yang diluncurkan manual tidak berubah dan mempertahankan perilaku satu instans yang asli.
 
-Untuk mencegah pekerjaan otonom duplikat, mode pengembangan tidak menjalankan
-loop jadwal, penguras antrean chat, pemberian judul otomatis, atau notifikasi push. Permintaan
-langsung yang dibuat melalui UI pengembangan tetap berfungsi. Jangan mengendalikan
-sesi chat yang sama dari kedua instance sekaligus; setiap proses memiliki manajer worker RPC
-sendiri.
+Untuk mencegah pekerjaan otonom ganda, mode pengembangan tidak menjalankan loop jadwal, penguras antrean chat, penamaan otomatis, atau notifikasi push. Permintaan langsung yang dibuat melalui UI pengembangan tetap berfungsi. Jangan mengendalikan sesi chat yang sama dari kedua instans sekaligus; setiap proses memiliki manajer worker RPC sendiri.
 
 `make dev` memerlukan [Air](https://github.com/air-verse/air) untuk hot reload Go:
 
@@ -162,27 +149,24 @@ sendiri.
 go install github.com/air-verse/air@latest
 ```
 
-`PI_WEB_DEV` adalah infrastruktur harness pengembangan, bukan mode multi-instance
-produksi yang didukung.
+`PI_WEB_DEV` adalah perangkat harness pengembangan, bukan mode multi-instans produksi yang didukung.
 
-## Penghapusan instalasi
+## Uninstal
 
 ```bash
 pi remove npm:@ygncode/pi-web@beta
 ```
 
-Ini menjalankan skrip `preuninstall` paket (`uninstall.sh`, atau `uninstall.ps1`
-di Windows), yang menghentikan instance yang berjalan dan menghapus:
+Ini menjalankan skrip `preuninstall` paket (`uninstall.sh`, atau `uninstall.ps1` di Windows), yang menghentikan instans yang berjalan dan menghapus:
 
 - biner pi-web (`~/.pi/agent/bin/pi-web`, atau `/usr/local/bin/pi-web` untuk instalasi mandiri)
-- file versi (`~/.pi/agent/pi-web-version`)
-- file state runtime (`~/.pi/agent/pi-web/pi-web-state.json`)
-- konfigurasi auto-start (plist launchd di macOS, layanan pengguna systemd di Linux, entri Run-key + skrip launcher di Windows)
+- berkas versi (`~/.pi/agent/pi-web-version`)
+- berkas status runtime (`~/.pi/agent/pi-web/pi-web-state.json`)
+- konfigurasi mulai otomatis (plist launchd di macOS, layanan systemd pengguna di Linux, entri Run-key + skrip peluncur di Windows)
 
-Data Anda dipertahankan sehingga instalasi ulang nanti melanjutkan dari titik terakhir Anda:
-`~/.pi/agent/pi-web.sqlite`, `~/.pi/agent/pi-web-memory.sqlite`, file sesi Anda
-di bawah `~/.pi/agent/sessions/`, dan `~/.config/pi-web/env` (termasuk
-`PI_WEB_TOKEN`). Hapus semua itu secara manual jika Anda ingin mulai dari awal yang bersih.
+Data Anda dipertahankan sehingga pemasangan ulang berikutnya melanjutkan dari tempat Anda berhenti:
+`~/.pi/agent/pi-web.sqlite`, berkas sesi Anda di bawah `~/.pi/agent/sessions/`,
+dan `~/.config/pi-web/env` (termasuk `PI_WEB_TOKEN`). Hapus semuanya secara manual jika Anda menginginkan kondisi bersih.
 
 ## Penggunaan
 
@@ -203,15 +187,15 @@ pi-web --host 127.0.0.1
 PI_WEB_TOKEN=$(openssl rand -hex 16) pi-web --host 192.168.1.50
 ```
 
-Secara default, pi-web bind ke `127.0.0.1`. Jika Tailscale berjalan dengan MagicDNS **dan `PI_WEB_TOKEN` diatur**, pi-web juga menjalankan `tailscale serve --bg --https=<port> http://127.0.0.1:<port>` dan mencetak URL tailnet HTTPS. Tanpa token, pi-web tetap hanya loopback dan melewati Tailscale Serve, sehingga peer tailnet tidak dapat menjangkau agen tanpa autentikasi. Setiap bind non-loopback eksplisit juga memerlukan `PI_WEB_TOKEN` untuk diatur; berikan `--insecure` untuk menimpanya demi pengujian lokal.
+Secara default, pi-web mengikat ke `127.0.0.1`. Jika Tailscale berjalan dengan MagicDNS **dan `PI_WEB_TOKEN` disetel**, pi-web juga menjalankan `tailscale serve --bg --https=<port> http://127.0.0.1:<port>` dan mencetak URL tailnet HTTPS. Tanpa token, pi-web tetap hanya loopback dan melewati Tailscale Serve, sehingga rekan tailnet tidak dapat menjangkau agen tanpa autentikasi. Bind non-loopback eksplisit apa pun juga mengharuskan `PI_WEB_TOKEN` disetel; lewati `--insecure` untuk menimpanya bagi pengujian lokal.
 
 ## Akses Jarak Jauh
 
 Biarkan pi-web mendengarkan secara lokal, lalu gunakan URL Tailscale HTTPS yang dicetak dari ponsel atau laptop Anda di tailnet.
 
-Di macOS, instal dan buka Tailscale secara interaktif, setujui perintah administrator, lalu masuk. Kemudian jalankan `/pi-web restart`, diikuti `/remote`.
+Di macOS, pasang dan buka Tailscale secara interaktif, setujui prompt administrator, dan masuk. Kemudian jalankan `/pi-web restart`, dilanjutkan dengan `/remote`.
 
-Di Linux, izinkan pengguna Anda mengelola Tailscale sebelum menginstal/menjalankan pi-web, jika tidak `tailscale serve` mungkin memerlukan sudo dan auto-start bisa gagal:
+Di Linux, izinkan pengguna Anda mengelola Tailscale sebelum memasang/menjalankan pi-web, jika tidak `tailscale serve` mungkin memerlukan sudo dan mulai otomatis dapat gagal:
 
 ```bash
 sudo tailscale set --operator=$USER
@@ -225,36 +209,34 @@ PI_WEB_TOKEN=$(openssl rand -hex 16) pi-web
 #    "Tailscale HTTPS" URL and enter the token once.
 ```
 
-> Secara default, pi-web menolak untuk bind ke alamat non-loopback kecuali `PI_WEB_TOKEN` diatur — siapa pun yang dapat menjangkau alamat yang di-bind sebaliknya dapat melihat sesi dan mengirim instruksi ke pi. Untuk menimpa pengaman ini demi pengujian jaringan lokal, berikan `--insecure`. **Jangan gunakan `--insecure` di Tailscale atau alamat mana pun yang dapat dijangkau dari luar mesin Anda.**
+> Secara default, pi-web menolak untuk mengikat ke alamat non-loopback kecuali `PI_WEB_TOKEN` disetel — siapa pun yang dapat menjangkau alamat yang di-bind dapat melihat sesi dan mengirim instruksi ke pi. Untuk menimpa penjaga ini bagi pengujian jaringan lokal, lewati `--insecure`. **Jangan gunakan `--insecure` di Tailscale atau alamat apa pun yang dapat dijangkau dari luar mesin Anda.**
 >
-> Klien dapat meneruskan token melalui header `Authorization: Bearer <token>`, header `X-Pi-Token`, atau sekali melalui `?token=<token>` (atau prompt login). Saat token tiba melalui query string, pi-web menetapkan cookie `pi_token` dan mengalihkan ke URL yang sama dengan token yang dihapus, sehingga token tidak menetap di bilah alamat atau riwayat browser. Utamakan bentuk header untuk skrip dan otomatisasi.
+> Klien dapat memberikan token melalui header `Authorization: Bearer <token>`, header `X-Pi-Token`, atau sekali melalui `?token=<token>` (atau prompt login). Ketika token tiba melalui string kueri, pi-web menyetel cookie `pi_token` dan mengalihkan ke URL yang sama dengan token dihapus, sehingga tidak tertinggal di bilah alamat atau riwayat browser. Utamakan bentuk header untuk skrip dan otomasi.
 
 ## Chat Browser
 
-Buka halaman sesi dan gunakan composer di bagian bawah untuk melanjutkan sesi tersebut secara persis.
+Buka halaman sesi dan gunakan komposer di bagian bawah untuk melanjutkan sesi tersebut secara persis.
 
 - `Enter` mengirim, `Shift+Enter` menyisipkan baris baru
-- Seret-lepas atau tempel gambar langsung ke composer
-- Pemilih model dan pemilih level berpikir berada di header — perubahan langsung diterapkan ke worker pi yang mendasarinya
-- Setiap sesi aktif mendapatkan worker `pi --mode rpc` khusus sendiri, sehingga sesi yang berbeda tidak saling memblokir
+- Seret dan lepas atau tempel gambar langsung ke komposer
+- Pemilih model dan pemilih tingkat berpikir berada di header — perubahan langsung berlaku ke worker pi yang mendasarinya
+- Setiap sesi aktif mendapatkan worker `pi --mode rpc` khususnya sendiri, sehingga sesi yang berbeda tidak saling memblokir
 
 ## Berbagi Sesi
 
-Klik **Share** pada halaman sesi untuk membuat GitHub Gist rahasia.
+Klik **Bagikan** di halaman sesi untuk membuat GitHub Gist rahasia.
 
 Persyaratan:
-
-- `gh` terinstal
+- `gh` terpasang
 - `gh auth login` selesai
 
 Berbagi mengembalikan:
-
 - URL gist rahasia
 - URL pratinjau di `https://pi.dev/session/#<gistId>`
 
-Gist yang dibagikan adalah snapshot dan tidak diperbarui secara langsung.
+Gist yang dibagikan adalah cuplikan dan tidak memperbarui secara langsung.
 
-## Auto-Start saat Login
+## Mulai Otomatis saat Login
 
 ### macOS
 
@@ -286,16 +268,12 @@ systemctl --user status pi-web.service
 journalctl --user -u pi-web.service -f
 ```
 
-> Agar layanan dimulai saat boot (sebelum login), gunakan layanan sistem sebagai gantinya:
+> Agar layanan mulai saat boot (sebelum login), gunakan layanan sistem sebagai gantinya:
 > salin `init/pi-web.service` ke `/etc/systemd/system/` dan gunakan `sudo systemctl`.
 
 ### Windows
 
-Installer mengonfigurasi ini secara otomatis, tanpa memerlukan hak admin: entri
-`pi-web` di bawah `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`
-meluncurkan `~/.config/pi-web/pi-web-start.vbs` saat login, yang memulai biner
-secara tersembunyi (tanpa jendela konsol) setelah memuat `~/.config/pi-web/env`
-(`PI_WEB_TOKEN`, `PATH`, ...).
+Pemasang mengonfigurasi ini secara otomatis, tanpa memerlukan hak admin: entri `pi-web` di bawah `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` meluncurkan `~/.config/pi-web/pi-web-start.vbs` saat login, yang memulai biner secara tersembunyi (tanpa jendela konsol) setelah memuat `~/.config/pi-web/env` (`PI_WEB_TOKEN`, `PATH`, ...).
 
 Untuk mengelolanya secara manual:
 
@@ -308,6 +286,4 @@ taskkill /IM pi-web.exe /F
 Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'pi-web'
 ```
 
-Tidak ada supervisi layanan di Windows: jika pi-web crash, ia tetap mati
-hingga login berikutnya (launchd/systemd memulai ulang secara otomatis di
-platform lainnya).
+Tidak ada pengawasan layanan di Windows: jika pi-web crash, ia tetap mati hingga login berikutnya (launchd/systemd memulainya kembali secara otomatis di platform lain).

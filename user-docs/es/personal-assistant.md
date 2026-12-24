@@ -73,20 +73,23 @@ Puedes poner cualquier cosa en la carpeta de tu asistente que ayude a pi a ser m
 - `context.md` — información de contexto sobre tu vida o tu trabajo
 - `projects.md` — proyectos actuales y su estado
 
-pi puede leer los archivos de la carpeta, así que cuanta más información le des, mejor funcionará.
+pi puede leer archivos de la carpeta, así que cuanta más información le des, mejor funcionará.
 
 ## Pídele a pi-web que haga cosas
 
 Después de `pi install npm:@ygncode/pi-web@beta`, las sesiones pueden hablar con el propio pi-web.
 Prueba:
 
-- "Añade una programación a las 2 a. m. hora de Singapur para resumir mi bandeja de entrada"
-- "Lista mis programaciones de pi-web"
-- "Pausa la programación de la bandeja de entrada"
-- "Anota esto en las notas"
-- "Cambia pi-web al modo oscuro / desactiva el título automático"
+- “Añade una programación a las 2 a. m. hora de Singapur para resumir mi bandeja de entrada”
+- “Lista mis programaciones de pi-web”
+- “Pausa la programación de la bandeja de entrada”
+- “Anota esto en las notas”
+- “Cambia pi-web al modo oscuro / desactiva el título automático”
+- “Renombra esta sesión a ‘inbox triage’”
+- “Inicia una sesión en ~/blog y pídele que redacte la publicación de esta semana”
+- “Añade ~/work/api como proyecto”
 
-La skill incluida **/skill:pi-web-schedule** convierte eso en una programación real de pi-web (las mismas que editas en `/schedules`). Cada ejecución inicia una **nueva** sesión, así que las instrucciones deben ser autónomas — "resume el correo no leído en ~/inbox" funciona; "continúa con lo que estábamos haciendo" no.
+La skill **/skill:pi-web** incluida hace esto a través de la propia API de pi-web, así que el resultado es el mismo que hacerlo en el navegador. Una programación que crea es una programación real de pi-web (las mismas que editas en `/schedules`). Cada ejecución inicia una **nueva** sesión, así que las instrucciones deben ser autónomas — “resume el correo no leído en ~/inbox” funciona; “continúa con lo que estábamos haciendo” no.
 
 Las programaciones solo se ejecutan mientras pi-web esté en funcionamiento.
 

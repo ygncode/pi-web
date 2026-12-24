@@ -6,44 +6,44 @@
 
 </div>
 
-**Du überlegst, pi-web auszuprobieren? Nur zu — du wirst dich verlieben.**
+**Überlegst du, pi-web auszuprobieren? Trau dich — du wirst es lieben.**
 
-pi-web ist eine schöne Web-UI und PWA für [pi](https://pi.dev) — den Open-Source-KI-Coding-Agenten. Damit kannst du deine pi-Sitzungen von jedem Browser, auf jedem Gerät durchstöbern, lesen und fortsetzen — mit durchdachten Funktionen an jeder Ecke.
+pi-web ist eine schöne Web-UI und PWA für [pi](https://pi.dev) — den Open-Source-KI-Coding-Agenten. Du kannst deine pi-Sitzungen von jedem Browser aus auf jedem Gerät durchsuchen, lesen und fortsetzen – mit durchdachten Funktionen an jeder Stelle.
 
 **pi-web ist für zwei Arten von Menschen gemacht:**
 
-- 🧑‍💻 **Für Entwickler** — die im Terminal leben, aber Sitzungen vom Handy aus fortsetzen, an einen entfernten Server übergeben oder langlaufende Aufgaben von überall überwachen möchten.
-- ✨ **Für Nicht-Entwickler** — die einfach eine schöne KI-App wollen, die funktioniert. Öffnen, tippen, loslegen. Kein Terminal, kein SSH, keine Verwirrung. Wie die benutzerfreundlichsten KI-Tools, aber mit Modellwahl und Open-Source-Freiheit.
+- 🧑‍💻 **Für Entwickler** — die im Terminal leben, aber Sitzungen vom Handy aus fortsetzen, an einen Remote-Server übergeben oder lang laufende Aufgaben von überall aus überwachen möchten.
+- ✨ **Für Nicht-Entwickler** — die einfach nur eine schöne KI-App wollen, die funktioniert. Öffnen, tippen, loslegen. Kein Terminal, kein SSH, keine Verwirrung. Wie die benutzerfreundlichsten KI-Tools, aber mit Modellwahl und Open-Source-Freiheit.
 
 ---
 
 ## Warum pi-web?
 
-Du bist im Terminal bereits voll im Flow mit pi. pi-web erhält diese Dynamik, wenn du deinen Schreibtisch verlässt:
+Du steckst schon tief im Flow mit pi in deinem Terminal. pi-web hält den Schwung aufrecht, wenn du von deinem Schreibtisch aufstehst:
 
-- **Überall fortsetzen** — führe eine Sitzung von deinem Handy, Tablet oder einem anderen Computer weiter. Kein SSH, kein Termius — öffne einfach deinen Browser.
-- **Dashboard für mehrere Sitzungen** — starte Arbeit in einer Sitzung, während du eine andere beim Streamen beobachtest. Suche projektübergreifend, filtere nach Branch, finde schnell, was du brauchst.
+- **Von überall fortsetzen** — setze eine Sitzung von deinem Handy, Tablet oder einem anderen Computer fort. Kein SSH, kein Termius — öffne einfach deinen Browser.
+- **Multi-Session-Dashboard** — starte Arbeit in einer Sitzung, während du einen anderen Stream beobachtest. Durchsuche Projekte, filtere nach Branch und finde schnell, was du brauchst.
 - **Open-Source-Basis** — pi ist vollständig Open Source und anbieterunabhängig. Du bist nicht an ein einzelnes Modell oder einen Anbieter gebunden. pi-web ist ebenfalls Open Source.
-- **Sicherer Fernzugriff** — eingebaute Token-Authentifizierung, damit du es in deinem LAN oder über Tailscale ohne Bedenken freigeben kannst.
-- **Teile deine Arbeit** — exportiere Sitzungen als statische Snapshots oder geheime GitHub Gists mit einem Klick.
+- **Sicherer Fernzugriff** — integrierte Token-Authentifizierung, damit du es bedenkenlos in deinem LAN oder über Tailscale bereitstellen kannst.
+- **Teile deine Arbeit** — exportiere Sitzungen mit einem Klick als statische Snapshots oder geheime GitHub Gists.
 
 > Neugierig auf die Hintergrundgeschichte? [Lies, warum wir es gebaut haben →](why.md)
 
 ---
 
-## pi-web als dein persönlicher KI-Arbeitsbereich 🏠
+## pi-web als deinen persönlichen KI-Arbeitsbereich 🏠
 
-pi-web ist eine PWA (Progressive Web App), du kannst es also **wie eine native App installieren** — auf Desktop, Laptop, Handy oder Tablet, ganz ohne App Store. Auf dem Desktop öffnet es sich in einem eigenen Fenster ohne Browser-Chrome, sodass es wie eine echte Desktop-Anwendung aussieht und sich auch so anfühlt.
+pi-web ist eine PWA (Progressive Web App), sodass du **sie wie eine native App installieren kannst** — auf deinem Desktop, Laptop, Handy oder Tablet. Kein App Store nötig. Auf dem Desktop öffnet sie sich in einem eigenen Fenster ohne Browser-Oberfläche, sodass sie sich wie eine echte Desktop-Anwendung anfühlt.
 
-Stell es dir als **deinen eigenen Claude Cowork** vor — einen persönlichen KI-Arbeitsbereich, der auf deiner Maschine lebt — nur eben Open Source und modellunabhängig:
+Sieh es als **dein eigenes Claude Cowork** — einen persönlichen KI-Arbeitsbereich, der auf deinem Rechner lebt — nur eben Open Source und modellunabhängig:
 
-- **Du besitzt den Stack.** Wähle ein beliebiges Modell, wechsle wann immer du willst. Betreibe ein lokales Modell und deine Daten verlassen nie deine Maschine.
-- **Auch Nicht-Techniker können es nutzen.** Richte pi-web auf ihrem Rechner ein, zeig ihnen einmal, wie es funktioniert, und schon sind sie startklar. Deine Eltern, dein Partner, deine nicht-technischen Freunde — kein Terminal, kein SSH, nur eine vertraute Chat-Oberfläche.
-- **Ein Setup, viele Nutzer.** Installiere es auf deinem Desktop und teile deinen Bildschirm, oder stelle es in deinem Heimnetzwerk bereit und lass Familienmitglieder es auf ihren eigenen Geräten öffnen.
+- **Du besitzt den Stack.** Wähle ein beliebiges Modell und wechsle, wann du willst. Betreibe ein lokales Modell und deine Daten verlassen nie deinen Rechner.
+- **Auch Nicht-Techniker können es nutzen.** Richte pi-web auf ihrem Rechner ein, zeig ihnen einmal, wie es geht, und sie können loslegen. Deine Eltern, dein Partner, deine nicht-technischen Freunde — kein Terminal, kein SSH, nur eine vertraute Chat-Oberfläche.
+- **Eine Installation, viele Nutzer.** Installiere es auf deinem Desktop und teile deinen Bildschirm, oder stelle es in deinem Heimnetzwerk bereit, damit Familienmitglieder es auf ihren eigenen Geräten öffnen können.
 
-Willst du mehr als nur Coden? Mach daraus einen dedizierten [persönlichen Assistenten](personal-assistant.md), der weiß, wer du bist, und auf deiner Maschine lebt — wie dein eigener OpenClaw oder Hermes.
+Willst du mehr als nur Programmieren? Verwandle es in einen dedizierten [persönlichen Assistenten](personal-assistant.md), der weiß, wer du bist, und auf deinem Rechner lebt — wie dein eigenes OpenClaw oder Hermes.
 
-> 💡 **Profi-Tipp:** Installiere pi-web als PWA aus Chrome/Edge (klicke auf das Installations-Symbol in der Adressleiste) oder Safari (Teilen → Zum Dock hinzufügen). Es ist dann nicht mehr von einer nativen App zu unterscheiden.
+> 💡 **Profi-Tipp:** Installiere pi-web als PWA über Chrome/Edge (klicke auf das Installationssymbol in der Adressleiste) oder Safari (Teilen → Zum Dock hinzufügen). Sie ist dann nicht mehr von einer nativen App zu unterscheiden.
 
 ---
 
@@ -52,37 +52,36 @@ Willst du mehr als nur Coden? Mach daraus einen dedizierten [persönlichen Assis
 | | |
 |---|---|
 | 📱 **PWA** | Installiere pi-web als Progressive Web App auf Desktop, Handy oder Tablet für ein natives Gefühl. |
-| 🔄 **Sitzungen fortsetzen** | Nimm jede Unterhaltung genau dort wieder auf, wo du aufgehört hast — Text, Bilder, Modellwechsel, alles aus dem Browser. |
-| 🆕 **Neue Sitzungen starten** | Erstelle neue Sitzungen für beliebige Projektpfade, direkt aus der Web-UI. |
-| 📡 **Live-Streaming** | Sieh zu, wie pi-Antworten in Echtzeit mit ~ms Latenz streamen. Der Folgen-Modus hält dich am neuesten Stand. |
-| 🌲 **Baumansicht** | Navigiere durch pis nativen Nachrichtenbaum — sieh die gesamte Gesprächsstruktur, springe zu jedem Branch und forke von jedem Punkt aus. |
+| 🔄 **Sitzungen fortsetzen** | Setze jedes Gespräch genau dort fort, wo du aufgehört hast — Text, Bilder, Modellwechsel, alles direkt im Browser. |
+| 🆕 **Neue Sitzungen starten** | Erstelle neue Sitzungen für jeden Projektpfad direkt aus der Web-UI. |
+| 📡 **Live-Streaming** | Sieh zu, wie pi-Antworten in Echtzeit mit ~ms Latenz streamen. Der Folgemodus hält dich immer an der neuesten Stelle. |
+| 🌲 **Baumansicht** | Navigiere durch pis nativen Nachrichtenbaum — sieh die vollständige Gesprächsstruktur, springe zu jedem Zweig und forke von jedem Punkt aus. |
 | 🔀 **Sitzungen forken** | Forke eine Sitzung von jeder Nachricht oder sogar einem bestimmten Tool-Aufruf aus — erkunde verschiedene Richtungen, ohne deinen Platz zu verlieren. |
-| 🔍 **Stöbern & Suchen** | Filtere Sitzungen projektübergreifend, suche nach Name, navigiere durch Branches — deine gesamte Sitzungshistorie auf einen Blick. |
+| 🔍 **Durchsuchen & suchen** | Filtere Sitzungen projektübergreifend, suche nach Namen, navigiere durch Zweige — deine gesamte Sitzungshistorie auf einen Blick. |
 | 🌿 **Git-Integration** | Sieh den aktuellen Branch und öffne einen GitHub-PR direkt aus dem Sitzungs-Viewer. |
-| 📝 **Notizblock** | Halte Notizen, Todos oder schnelle Gedanken neben deinen Sitzungen fest, ohne die App zu wechseln. |
-| 💬 **Anmerkungen** | Markiere und kommentiere beliebige Teile einer Sitzung — ideal für Code-Review, Feedback oder das Festhalten wichtiger Momente. |
-| 🎨 **Themes & Anpassung** | Wechsle zwischen Dunkel- und Hellmodus, passe die UI nach deinem Geschmack an — mach pi-web zu *deinem*. |
-| 🌐 **Mehrsprachig** | 14 eingebaute Sprachen (English, Español, Français, Deutsch, 中文, 日本語, Bahasa Indonesia, Bahasa Melayu, Tiếng Việt, ไทย, Filipino, မြန်မာ, ភាសាខ្មែរ, ລາວ). Füge in den Einstellungen deine eigene Sprache hinzu. |
-| 🐱 **Wellness & pomodoro** | Zu viel Vibe-Coding ist nicht gesund. Eingebauter pomodoro-Timer mit Katzen-Begleiter und Schlaf-Erinnerungen, damit du im Gleichgewicht bleibst. |
-| 📤 **Teilen & Exportieren** | Lade JSONL herunter, exportiere statische Snapshots im nativen `pi.dev`-Look von pi oder teile sie als private GitHub Gists — alles clientseitig gerendert. |
-| 🔔 **Benachrichtigungstöne** | Anpassbare Benachrichtigungsklänge für Sitzungs-Ereignisse — bleib auf dem Laufenden, auch wenn pi-web in einem anderen Tab ist. |
-| ⌨️ **Tastenkürzel** | Navigation im Vim-Stil, Schnellaktionen — [vollständige Referenz →](keyboard-shortcuts.md) |
-| 🤖 **Persönlicher Assistent** | Mach pi-web zu deinem eigenen KI-Assistenten, der auf deinem Computer lebt — wie OpenClaw oder Hermes. [Einrichtung →](personal-assistant.md) |
-| 🗓️ **Mit Zeitplänen sprechen** | Sag in einer pi-Sitzung „Füge einen Zeitplan um 2 Uhr nachts Singapur-Zeit zu … hinzu" — `/skill:pi-web-schedule`. |
-| 📝 **Mit Notizen & Einstellungen sprechen** | „Schreib das in die Notizen" (`/skill:pi-web-notes`) oder „Wechsle in den Dunkelmodus" (`/skill:pi-web-settings`). |
+| 📝 **Notizblock** | Notiere Notizen, Todos oder schnelle Gedanken neben deinen Sitzungen, ohne die App zu wechseln. |
+| 💬 **Anmerkungen** | Markiere und kommentiere jeden Teil einer Sitzung — ideal für Code-Reviews, Feedback oder zum Merken wichtiger Momente. |
+| 🎨 **Themes & Anpassung** | Wechsle zwischen dunklem und hellem Modus, passe die UI nach deinen Wünschen an — mach pi-web zu *deinem*. |
+| 🌐 **Mehrsprachigkeit** | 14 integrierte Sprachen (English, Español, Français, Deutsch, 中文, 日本語, Bahasa Indonesia, Bahasa Melayu, Tiếng Việt, ไทย, Filipino, မြန်မာ, ភាសាខ្មែរ, ລາວ). Füge in den Einstellungen deine eigene Sprache hinzu. |
+| 🐱 **Wellness & pomodoro** | Zu viel Vibe-Coding ist nicht gesund. Integrierter pomodoro-Timer mit einer Katzenbegleitung und Schlaf-Erinnerungen, damit du im Gleichgewicht bleibst. |
+| 📤 **Teilen & exportieren** | Lade JSONL herunter, exportiere statische Snapshots im nativen `pi.dev`-Look von pi oder teile sie als private GitHub Gists — alles clientseitig gerendert. |
+| 🔔 **Benachrichtigungstöne** | Anpassbare Benachrichtigungstöne für Sitzungsereignisse — bleib auf dem Laufenden, auch wenn pi-web in einem anderen Tab ist. |
+| ⌨️ **Tastaturkürzel** | Vim-artige Navigation, Schnellaktionen — [vollständige Übersicht →](keyboard-shortcuts.md) |
+| 🤖 **Persönlicher Assistent** | Verwandle pi-web in deinen eigenen KI-Assistenten, der auf deinem Computer lebt — wie OpenClaw oder Hermes. [Jetzt einrichten →](personal-assistant.md) |
+| 🗣️ **Sprich mit pi-web** | Sage in einer pi-Sitzung „füge einen Zeitplan um 2 Uhr Singapur-Zeit hinzu für …“, „benenne diese Sitzung um“, „starte eine Sitzung in ~/blog und frag sie, …“, „schreib das in die Notizen“ oder „wechsle in den dunklen Modus“ — `/skill:pi-web`. |
 
 ---
 
 ## Schnellnavigation
 
-| Wenn du … suchst | Lies |
+| Wenn du suchst nach… | Lies |
 |---|---|
-| So installierst, konfigurierst und nutzt du pi-web | [install.md](install.md) |
-| pi-web als persönlicher Assistent nutzen | [personal-assistant.md](personal-assistant.md) |
-| Referenz der Tastenkürzel | [keyboard-shortcuts.md](keyboard-shortcuts.md) |
+| Wie du pi-web installierst, konfigurierst und nutzt | [install.md](install.md) |
+| pi-web als persönlichen Assistenten nutzen | [personal-assistant.md](personal-assistant.md) |
+| Übersicht der Tastaturkürzel | [keyboard-shortcuts.md](keyboard-shortcuts.md) |
 | Warum es pi-web gibt | [why.md](why.md) |
 | Was als Nächstes kommt | [roadmap.md](roadmap.md) |
-| Installationsprobleme? Lass dein LLM sie beheben — füge ihm den llm-debug.md-Link ein | [llm-debug.md](llm-debug.md) |
+| Probleme bei der Installation? Lass dein LLM es beheben — gib ihm den Link zu llm-debug.md | [llm-debug.md](llm-debug.md) |
 
 ---
 
@@ -94,18 +93,18 @@ Willst du mehr als nur Coden? Mach daraus einen dedizierten [persönlichen Assis
 
 ---
 
-## 💛 Sponsor
+## 💛 Unterstützen
 
-pi-web ist mit Liebe und vielen langen Nächten entstanden. Ich bezahle Coding-Pläne (Claude Code, OpenCode usw.) aus eigener Tasche, um dieses Projekt voranzubringen. Wenn pi-web dir nützlich war, würde deine Unterstützung mir die Welt bedeuten.
+pi-web ist mit Liebe und vielen langen Nächten gebaut. Ich bezahle Coding-Pläne (Claude Code, OpenCode usw.) aus eigener Tasche, um dieses Projekt voranzubringen. Wenn pi-web dir geholfen hat, würde mich deine Unterstützung riesig freuen.
 
-**Möglichkeiten zu helfen:**
+**So kannst du helfen:**
 
 - 💰 **[Auf GitHub sponsern](https://github.com/sponsors/setkyar)** — hilf mit, die Tools zu finanzieren, die das möglich machen
 - ☕ **[Spendier mir einen Kaffee](https://buymeacoffee.com/setkyar)** — jeder kleine Beitrag hilft
-- ⭐ **Gib dem Repo einen Stern** — es kostet nichts und hilft, dass mehr Menschen pi-web entdecken
-- 📢 **Teile es mit Freunden & Familie** — wenn du jemanden kennst, dem pi-web gefallen würde, schick es weiter
+- ⭐ **Gib dem Repo einen Stern** — kostet nichts und hilft mehr Leuten, pi-web zu entdecken
+- 📢 **Teile es mit Freunden & Familie** — wenn du jemanden kennst, der pi-web lieben würde, schick es weiter
 
-Kannst du nicht sponsern? Überhaupt kein Problem — ein Stern und ein Teilen bewirken schon viel. Danke, dass du hier bist. 🙏
+Kein Budget zum Sponsern? Kein Problem — ein Stern und ein Teilen helfen schon sehr. Danke, dass du hier bist. 🙏
 
 ---
 
