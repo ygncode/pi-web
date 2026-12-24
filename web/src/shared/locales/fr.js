@@ -275,10 +275,8 @@ export default {
   // ── Chat composer ──
   'composer.placeholder': 'Continuer cette session pi…',
   'composer.send': 'Envoyer',
-  'composer.steer': 'Orienter',
-  'composer.queue': 'Mettre en file',
-  'composer.queueHint': 'Mettre ce message en file pour après la réponse en cours',
-  'composer.steering': 'Orientation de la réponse en cours',
+  'composer.queueHint':
+    'Mettre en file pour après la réponse en cours (Ctrl+Enter pour orienter maintenant)',
   'composer.removeQueued': 'Supprimer le message en file',
   'composer.queueActive': 'File',
   'composer.queuePaused': 'File en pause',
@@ -533,7 +531,8 @@ export default {
   'shortcuts.focusInput': 'Mettre le focus sur le champ de chat',
   'shortcuts.cycleThinking': 'Changer le mode de réflexion',
   'shortcuts.switchModel': 'Choisir/changer de modèle',
-  'shortcuts.submit': 'Envoyer le message',
+  'shortcuts.submit': 'Envoyer le message (mis en file pendant que pi travaille)',
+  'shortcuts.steer': 'Orienter la réponse en cours',
   'shortcuts.scrollDown': 'Défiler vers le bas',
   'shortcuts.scrollUp': 'Défiler vers le haut',
   'shortcuts.scrollTop': 'Défiler en haut',

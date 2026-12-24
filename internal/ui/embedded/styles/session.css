@@ -2588,6 +2588,11 @@
       gap: 3px;
     }
 
+    .sidebar-settings-link {
+      margin-left: auto;
+    }
+
+    .sidebar-settings-link,
     .sidebar-session-pagination button {
       width: 24px;
       height: 22px;
@@ -2603,6 +2608,8 @@
       transition: color 0.12s, background 0.12s, border-color 0.12s;
     }
 
+    .sidebar-settings-link:hover,
+    .sidebar-settings-link:focus-visible,
     .sidebar-session-pagination button:hover:not(:disabled),
     .sidebar-session-pagination button:focus-visible {
       color: var(--text);
@@ -4971,7 +4978,7 @@
       margin-left: auto;
     }
 
-    .pi-chat-icon-button, .pi-chat-send, .pi-chat-remove, .pi-chat-cancel, .pi-chat-queue {
+    .pi-chat-icon-button, .pi-chat-remove {
       height: 25px;
       font-family: inherit;
       font-size: 11px;
@@ -4985,36 +4992,59 @@
     .pi-chat-icon-button { width: 27px; padding: 0; flex-shrink: 0; }
     .pi-chat-photo-button { display: inline-flex; align-items: center; justify-content: center; }
     .pi-chat-photo-button svg { width: 15px; height: 15px; fill: currentColor; }
-    .pi-chat-send {
-      padding: 4px 14px;
-      height: 26px;
-      flex-shrink: 0;
-      font-weight: 600;
-      color: var(--body-bg);
-      background: var(--accent);
-      border-color: var(--accent);
-      transition: opacity 0.15s, transform 0.05s, background 0.15s;
-    }
-    .pi-chat-send:hover:not(:disabled) {
-      color: var(--body-bg);
-      background: color-mix(in srgb, var(--accent) 90%, white);
-      border-color: color-mix(in srgb, var(--accent) 90%, white);
-    }
-    .pi-chat-send:active:not(:disabled) { transform: translateY(1px); }
-    .pi-chat-cancel { padding: 3px 9px; flex-shrink: 0; color: var(--warning); border-color: color-mix(in srgb, var(--warning) 55%, var(--dim)); }
-    .pi-chat-queue { padding: 3px 9px; flex-shrink: 0; }
 
-
-
-    .pi-chat-icon-button:hover, .pi-chat-remove:hover, .pi-chat-cancel:hover, .pi-chat-queue:hover:not(:disabled) {
+    .pi-chat-icon-button:hover, .pi-chat-remove:hover {
       color: var(--text);
       border-color: var(--borderMuted);
       background: var(--selectedBg);
     }
 
-    .pi-chat-icon-button:disabled, .pi-chat-send:disabled, .pi-chat-cancel:disabled, .pi-chat-queue:disabled {
+    .pi-chat-icon-button:disabled {
       opacity: 0.4;
       cursor: not-allowed;
+    }
+
+    /* The composer shows one action at a time: send/queue (arrow) or stop. */
+    .pi-chat-action {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      flex-shrink: 0;
+      color: var(--accent);
+      background: transparent;
+      border: 0;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: color 0.15s, background 0.15s;
+    }
+    .pi-chat-action:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--accent) 16%, transparent);
+    }
+    .pi-chat-action:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+    .pi-chat-action:disabled {
+      color: var(--muted);
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .pi-chat-cancel svg { fill: currentColor; }
+    .pi-chat-cancel::before {
+      content: '';
+      position: absolute;
+      inset: 2px;
+      border: 2px solid color-mix(in srgb, currentColor 25%, transparent);
+      border-top-color: currentColor;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pi-chat-cancel::before { animation: none; }
     }
 
     /* Extension status (ctx.ui.setStatus): a chip docked above the composer
@@ -5306,7 +5336,7 @@
       color: var(--accent);
     }
 
-    .pi-queue-item-remove {
+    .pi-queue-item-action {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -5320,7 +5350,7 @@
       flex-shrink: 0;
     }
 
-    .pi-queue-item-remove:hover {
+    .pi-queue-item-action:hover {
       background: color-mix(in srgb, var(--text) 10%, transparent);
       color: var(--text);
     }
@@ -5356,13 +5386,6 @@
       font-family: inherit;
       font-size: 10px;
     }
-    .pi-chat-send:disabled {
-      color: var(--muted);
-      background: transparent;
-      border-color: var(--dim);
-      font-weight: 500;
-    }
-
     .pi-chat-attachments {
       display: flex;
       flex-wrap: wrap;

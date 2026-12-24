@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createComposerSendState } from './composer-send-state.js';
 
 function renderComposer(value = '') {
@@ -39,6 +39,16 @@ describe('createComposerSendState', () => {
 
     expect(state.hasComposerContent()).toBe(true);
     expect(sendButton.disabled).toBe(false);
+  });
+
+  it('reports whether there is a draft', () => {
+    const { textarea, sendButton } = renderComposer('hello');
+    const setHasDraft = vi.fn();
+    const state = createComposerSendState({ textarea, sendButton, setHasDraft });
+    state.updateSendEnabled();
+    textarea.value = ' ';
+    state.updateSendEnabled();
+    expect(setHasDraft.mock.calls).toEqual([[true], [false]]);
   });
 
   it('disables send when there is no text or attachment', () => {

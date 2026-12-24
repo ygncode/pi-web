@@ -10,7 +10,7 @@ import {
   buildSession,
   realWorkingDir,
   uniqueSessionName,
-  writeSession,
+  writeIdleSession,
 } from "../lib/sessions";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -23,7 +23,7 @@ test.describe("@screenshots queue + steer panel @screenshots", () => {
     const cwd = realWorkingDir();
     const { entries } = buildSession({ cwd });
     const name = uniqueSessionName(testInfo, "shots");
-    const id = writeSession(sessionsDir, name, entries);
+    const id = writeIdleSession(sessionsDir, name, entries);
 
     await collapseScratchpad(page);
     await page.goto(`/session?id=${encodeURIComponent(id)}`);
@@ -36,8 +36,7 @@ test.describe("@screenshots queue + steer panel @screenshots", () => {
     // items out from under the screenshots.
     await textarea.fill("audit the cwd's tests and report findings [[slow:60000]]");
     await page.locator("#pi-chat-send").click();
-    await expect(page.locator("#pi-chat-queue")).toBeVisible();
-    await expect(page.locator("#pi-chat-send")).toHaveText("Steer");
+    await expect(page.locator("#pi-chat-cancel")).toBeVisible();
 
     // ── 1. Steer chip mid-flight ─────────────────────────────────────────────
     // The stub echoes the steer immediately. Suspend the browser-local cleanup
@@ -46,7 +45,7 @@ test.describe("@screenshots queue + steer panel @screenshots", () => {
     // chip from being removed before the assertion observes it.
     const releaseSteerCleanup = await suspendSteerChipCleanup(page);
     await textarea.fill("focus on the integration tests first");
-    await page.locator("#pi-chat-send").click();
+    await textarea.press("Control+Enter");
     await expect(page.locator(".pi-queue-item.pi-queue-item--steer")).toBeVisible();
     await composer.screenshot({
       path: path.join(SHOT_DIR, "01-steer-in-flight.png"),
@@ -67,7 +66,7 @@ test.describe("@screenshots queue + steer panel @screenshots", () => {
     ];
     for (let i = 0; i < queued.length; i++) {
       await textarea.fill(queued[i]);
-      await page.locator("#pi-chat-queue").click();
+      await page.locator("#pi-chat-send").click();
       await expect(page.locator(".pi-queue-item:not(.pi-queue-item--steer)")).toHaveCount(i + 1);
     }
     await composer.screenshot({

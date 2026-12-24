@@ -4,11 +4,9 @@ import { QueueStore } from './queue-store.svelte.js';
 
 function makeDom() {
   document.body.innerHTML = `
-    <button id="queue" type="button" disabled></button>
     <textarea id="textarea"></textarea>
   `;
   return {
-    queueButton: document.getElementById('queue'),
     textarea: document.getElementById('textarea'),
   };
 }
@@ -92,34 +90,14 @@ afterEach(() => {
 });
 
 describe('setupSteerQueue (server-backed)', () => {
-  it('queue button is disabled until the textarea has content', () => {
-    const { queueButton, textarea } = makeDom();
-    const store = new QueueStore();
-    setupSteerQueue({ store, queueButton, textarea });
-
-    expect(queueButton.disabled).toBe(true);
-    type(textarea, 'hello');
-    expect(queueButton.disabled).toBe(false);
-  });
-
-  it('updateQueueEnabled enables queue for an image-only draft', () => {
-    const { queueButton, textarea } = makeDom();
-    const attachments = makeAttachments();
-    const handle = setupSteerQueue({ store: new QueueStore(), queueButton, textarea, attachments });
-    expect(queueButton.disabled).toBe(true);
-    attachments.restore({ files: [pngFile('a.png')] });
-    handle.updateQueueEnabled();
-    expect(queueButton.disabled).toBe(false);
-  });
-
-  it('clicking queue POSTs to the api and adds the new row to the store', async () => {
-    const { queueButton, textarea } = makeDom();
+  it('queueing the draft POSTs to the api and adds the new row to the store', async () => {
+    const { textarea } = makeDom();
     const api = makeApi();
     const store = new QueueStore({ api });
-    setupSteerQueue({ store, queueButton, textarea, queueApi: api });
+    const handle = setupSteerQueue({ store, textarea, queueApi: api });
 
     type(textarea, 'hello');
-    queueButton.click();
+    handle.enqueueFromComposer();
     await new Promise((r) => setTimeout(r, 0));
     await new Promise((r) => setTimeout(r, 0));
 
@@ -130,9 +108,9 @@ describe('setupSteerQueue (server-backed)', () => {
   });
 
   it('subsequent sends during an active run produce steer rows in the store', () => {
-    const { queueButton, textarea } = makeDom();
+    const { textarea } = makeDom();
     const store = new QueueStore();
-    setupSteerQueue({ store, queueButton, textarea });
+    setupSteerQueue({ store, textarea });
 
     // First send: run starts. No steer.
     window.dispatchEvent(new CustomEvent('pi-chat-message-sent', { detail: { message: 'first' } }));
@@ -150,12 +128,22 @@ describe('setupSteerQueue (server-backed)', () => {
     expect(store.steerCount).toBe(0);
   });
 
+  it('shows a steer row for a run this page did not start', () => {
+    const { textarea } = makeDom();
+    const store = new QueueStore();
+    setupSteerQueue({ store, textarea });
+    window.dispatchEvent(
+      new CustomEvent('pi-chat-message-sent', { detail: { message: 'steer-msg', steer: true } }),
+    );
+    expect(store.steerCount).toBe(1);
+  });
+
   it('worker-done clears steer rows but does not auto-dispatch (server drainer handles that)', () => {
-    const { queueButton, textarea } = makeDom();
+    const { textarea } = makeDom();
     const api = makeApi();
     const store = new QueueStore({ api });
     const sendChatMessage = vi.fn(async () => true);
-    setupSteerQueue({ store, queueButton, textarea, sendChatMessage, queueApi: api });
+    setupSteerQueue({ store, textarea, sendChatMessage, queueApi: api });
 
     window.dispatchEvent(new CustomEvent('pi-chat-message-sent', { detail: { message: 'first' } }));
     window.dispatchEvent(new CustomEvent('pi-chat-message-sent', { detail: { message: 'steer' } }));
@@ -168,20 +156,19 @@ describe('setupSteerQueue (server-backed)', () => {
   });
 
   it('sendNow takes the row server-side, then dispatches via sendChatMessage', async () => {
-    const { queueButton, textarea } = makeDom();
+    const { textarea } = makeDom();
     const api = makeApi();
     const store = new QueueStore({ api });
     const sendChatMessage = vi.fn(async () => true);
     const handle = setupSteerQueue({
       store,
-      queueButton,
       textarea,
       sendChatMessage,
       queueApi: api,
     });
 
     type(textarea, 'queue-me');
-    queueButton.click();
+    handle.enqueueFromComposer();
     await flush();
     expect(store.queuedCount).toBe(1);
 
@@ -195,14 +182,14 @@ describe('setupSteerQueue (server-backed)', () => {
   });
 
   it('edit takes the row server-side and pops the text back into the textarea', async () => {
-    const { queueButton, textarea } = makeDom();
+    const { textarea } = makeDom();
     const api = makeApi();
     const store = new QueueStore({ api });
     const attachments = makeAttachments();
-    const handle = setupSteerQueue({ store, queueButton, textarea, queueApi: api, attachments });
+    const handle = setupSteerQueue({ store, textarea, queueApi: api, attachments });
 
     type(textarea, 'draft');
-    queueButton.click();
+    handle.enqueueFromComposer();
     await flush();
     expect(store.queuedCount).toBe(1);
 
@@ -214,15 +201,15 @@ describe('setupSteerQueue (server-backed)', () => {
   });
 
   it('queueing with images forwards the files instead of dropping them', async () => {
-    const { queueButton, textarea } = makeDom();
+    const { textarea } = makeDom();
     const api = makeApi();
     const store = new QueueStore({ api });
     const files = [pngFile('a.png'), pngFile('b.png')];
     const attachments = makeAttachments(files);
-    setupSteerQueue({ store, queueButton, textarea, queueApi: api, attachments });
+    const handle = setupSteerQueue({ store, textarea, queueApi: api, attachments });
 
     type(textarea, 'look');
-    queueButton.click();
+    handle.enqueueFromComposer();
     await flush();
 
     expect(api.add).toHaveBeenCalledWith('look', 'look', files);
@@ -231,13 +218,12 @@ describe('setupSteerQueue (server-backed)', () => {
   });
 
   it('queueing images without text is allowed', async () => {
-    const { queueButton, textarea } = makeDom();
+    const { textarea } = makeDom();
     const api = makeApi();
     const store = new QueueStore({ api });
     const files = [pngFile('only.png')];
     const handle = setupSteerQueue({
       store,
-      queueButton,
       textarea,
       queueApi: api,
       attachments: makeAttachments(files),
@@ -249,7 +235,7 @@ describe('setupSteerQueue (server-backed)', () => {
   });
 
   it('a failed queue POST restores the draft and its images and tells the user', async () => {
-    const { queueButton, textarea } = makeDom();
+    const { textarea } = makeDom();
     const api = makeApi();
     api.add.mockRejectedValueOnce(
       new Error('queued images for this session exceed the size limit'),
@@ -260,7 +246,6 @@ describe('setupSteerQueue (server-backed)', () => {
     const notify = vi.fn();
     const handle = setupSteerQueue({
       store,
-      queueButton,
       textarea,
       queueApi: api,
       attachments,
@@ -277,7 +262,7 @@ describe('setupSteerQueue (server-backed)', () => {
   });
 
   it('after a refresh, sendNow sends the server-held images of an image item', async () => {
-    const { queueButton, textarea } = makeDom();
+    const { textarea } = makeDom();
     // Hydrated from the server: the browser holds no File objects at all.
     const api = makeApi({
       items: [
@@ -301,7 +286,6 @@ describe('setupSteerQueue (server-backed)', () => {
     const sendChatMessage = vi.fn(async () => true);
     const handle = setupSteerQueue({
       store,
-      queueButton,
       textarea,
       queueApi: api,
       sendChatMessage,
@@ -316,7 +300,7 @@ describe('setupSteerQueue (server-backed)', () => {
   });
 
   it('after a refresh, edit restores the server-held images as composer attachments', async () => {
-    const { queueButton, textarea } = makeDom();
+    const { textarea } = makeDom();
     const api = makeApi({
       items: [
         {
@@ -331,7 +315,7 @@ describe('setupSteerQueue (server-backed)', () => {
     const store = new QueueStore({ api });
     await store.refresh();
     const attachments = makeAttachments();
-    const handle = setupSteerQueue({ store, queueButton, textarea, queueApi: api, attachments });
+    const handle = setupSteerQueue({ store, textarea, queueApi: api, attachments });
 
     await handle.edit(store.items[0].id);
 
@@ -344,7 +328,7 @@ describe('setupSteerQueue (server-backed)', () => {
   });
 
   it('sendNow does nothing when the drainer already took the row (no double send)', async () => {
-    const { queueButton, textarea } = makeDom();
+    const { textarea } = makeDom();
     const api = makeApi({ items: [{ position: 9, message: 'raced', displayText: 'raced' }] });
     const store = new QueueStore({ api });
     await store.refresh();
@@ -353,7 +337,6 @@ describe('setupSteerQueue (server-backed)', () => {
     const sendChatMessage = vi.fn(async () => true);
     const handle = setupSteerQueue({
       store,
-      queueButton,
       textarea,
       queueApi: api,
       sendChatMessage,
@@ -372,12 +355,11 @@ describe('setupSteerQueue (server-backed)', () => {
   });
 
   it('clears a steer chip when a matching user entry appears on session reload', () => {
-    const { queueButton, textarea } = makeDom();
+    const { textarea } = makeDom();
     const store = new QueueStore();
     const entries = [];
     setupSteerQueue({
       store,
-      queueButton,
       textarea,
       getLiveEntries: () => entries,
     });
@@ -401,12 +383,11 @@ describe('setupSteerQueue (server-backed)', () => {
   });
 
   it('FIFO-clears a steer chip when a new user entry lands but its text does not match', () => {
-    const { queueButton, textarea } = makeDom();
+    const { textarea } = makeDom();
     const store = new QueueStore();
     const entries = [];
     setupSteerQueue({
       store,
-      queueButton,
       textarea,
       getLiveEntries: () => entries,
     });
@@ -432,12 +413,11 @@ describe('setupSteerQueue (server-backed)', () => {
   });
 
   it('leaves the steer chip alone while no matching user entry has landed', () => {
-    const { queueButton, textarea } = makeDom();
+    const { textarea } = makeDom();
     const store = new QueueStore();
     const entries = [];
     setupSteerQueue({
       store,
-      queueButton,
       textarea,
       getLiveEntries: () => entries,
     });
@@ -452,10 +432,10 @@ describe('setupSteerQueue (server-backed)', () => {
   });
 
   it('resume PATCHes paused=false through the api', async () => {
-    const { queueButton, textarea } = makeDom();
+    const { textarea } = makeDom();
     const api = makeApi();
     const store = new QueueStore({ api });
-    const handle = setupSteerQueue({ store, queueButton, textarea, queueApi: api });
+    const handle = setupSteerQueue({ store, textarea, queueApi: api });
     await store.setPaused(true);
     api.setPaused.mockClear();
     await handle.resume();

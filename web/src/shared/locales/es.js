@@ -275,10 +275,8 @@ export default {
   // ── Chat composer ──
   'composer.placeholder': 'Continúa esta sesión de pi…',
   'composer.send': 'Enviar',
-  'composer.steer': 'Dirigir',
-  'composer.queue': 'En cola',
-  'composer.queueHint': 'Poner este mensaje en cola para después de la respuesta actual',
-  'composer.steering': 'Dirigiendo la respuesta actual',
+  'composer.queueHint':
+    'Poner en cola para después de la respuesta actual (Ctrl+Enter para dirigir ahora)',
   'composer.removeQueued': 'Eliminar mensaje en cola',
   'composer.queueActive': 'Cola',
   'composer.queuePaused': 'Cola pausada',
@@ -531,7 +529,8 @@ export default {
   'shortcuts.focusInput': 'Enfocar el campo de chat',
   'shortcuts.cycleThinking': 'Cambiar modo de pensamiento',
   'shortcuts.switchModel': 'Elegir/cambiar modelo',
-  'shortcuts.submit': 'Enviar mensaje',
+  'shortcuts.submit': 'Enviar mensaje (se pone en cola mientras pi está trabajando)',
+  'shortcuts.steer': 'Dirigir la respuesta actual',
   'shortcuts.scrollDown': 'Desplazar hacia abajo',
   'shortcuts.scrollUp': 'Desplazar hacia arriba',
   'shortcuts.scrollTop': 'Desplazar al inicio',

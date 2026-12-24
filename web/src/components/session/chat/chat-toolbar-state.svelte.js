@@ -22,6 +22,9 @@ export class ChatToolbarState {
   knownThinkingLevel = $state('');
   // Running outside pi-web (e.g. a terminal pi): shown, but not cancellable here.
   externalRun = $state(false);
+  // Text or attachments waiting in the composer: while a run is active this
+  // decides whether the action button stops the run or queues the draft.
+  hasDraft = $state(false);
 
   // Injected by the runtime once the context-usage controller exists.
   updateContextUsage = () => {};
@@ -40,6 +43,10 @@ export class ChatToolbarState {
 
   setExternalRun = (external) => {
     this.externalRun = !!external;
+  };
+
+  setHasDraft = (hasDraft) => {
+    this.hasDraft = !!hasDraft;
   };
 
   setThinkingLabel = (level) => {

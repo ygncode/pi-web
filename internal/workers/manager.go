@@ -99,6 +99,12 @@ type Manager struct {
 	// making status polls fire a spurious idle transition.
 	pendingSends map[string]int
 
+	// lastStartingSend is closed when the latest Send that arrived before the
+	// session's worker was running finishes. Such sends wait for each other:
+	// they would otherwise race through worker startup, letting a steer overtake
+	// the message that starts the run. Sends into a running worker don't wait.
+	lastStartingSend map[string]chan struct{}
+
 	idleTTL    time.Duration
 	reaperStop chan struct{}
 	reaperDone chan struct{}
@@ -122,13 +128,14 @@ func NewManager(factory Factory) *Manager {
 // idle TTL. A non-positive ttl disables reaping.
 func NewManagerWithTTL(factory Factory, ttl time.Duration) *Manager {
 	m := &Manager{
-		workers:      make(map[string]ChatWorker),
-		creating:     make(map[string]*createCall),
-		factory:      factory,
-		pendingSends: make(map[string]int),
-		idleTTL:      ttl,
-		reaperStop:   make(chan struct{}),
-		reaperDone:   make(chan struct{}),
+		workers:          make(map[string]ChatWorker),
+		creating:         make(map[string]*createCall),
+		factory:          factory,
+		pendingSends:     make(map[string]int),
+		lastStartingSend: make(map[string]chan struct{}),
+		idleTTL:          ttl,
+		reaperStop:       make(chan struct{}),
+		reaperDone:       make(chan struct{}),
 	}
 	if ttl > 0 {
 		go m.reapLoop()
@@ -182,6 +189,12 @@ func (m *Manager) reapOnce(now time.Time) {
 func (m *Manager) Send(ctx context.Context, sessionID, sessionPath string, chat chat.Request) error {
 	m.mu.Lock()
 	m.pendingSends[sessionID]++
+	var previous, done chan struct{}
+	if worker := m.workers[sessionID]; worker == nil || worker.Status().State != WorkerStateRunning {
+		previous = m.lastStartingSend[sessionID]
+		done = make(chan struct{})
+		m.lastStartingSend[sessionID] = done
+	}
 	m.mu.Unlock()
 	defer func() {
 		// By the time Prompt returns (acked), the worker itself reports
@@ -191,8 +204,21 @@ func (m *Manager) Send(ctx context.Context, sessionID, sessionPath string, chat 
 		if m.pendingSends[sessionID]--; m.pendingSends[sessionID] <= 0 {
 			delete(m.pendingSends, sessionID)
 		}
+		if done != nil {
+			close(done)
+			if m.lastStartingSend[sessionID] == done {
+				delete(m.lastStartingSend, sessionID)
+			}
+		}
 		m.mu.Unlock()
 	}()
+	if previous != nil {
+		select {
+		case <-previous:
+		case <-ctx.Done():
+			return ctx.Err()
+		}
+	}
 	worker, err := m.workerFor(sessionID, sessionPath)
 	if err != nil {
 		return err
