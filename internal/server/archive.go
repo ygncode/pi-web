@@ -139,6 +139,13 @@ func (s *Server) handleUpdateArchive(w http.ResponseWriter, r *http.Request) {
 
 	s.syncArchivedProjectPrefs(body.Action, body.Project, paths)
 	s.broadcast(globalSessID, "reload")
+	if body.Project != "" {
+		// The project's own entry changes too, and it may hold many sessions.
+		s.sendSessionIndexEvent("reset")
+	} else {
+		s.publishSession(body.ID)
+	}
+	s.sendSessionIndexEvent("archive")
 	writeJSON(w, 0, map[string]any{"ok": true, "count": moved})
 }
 

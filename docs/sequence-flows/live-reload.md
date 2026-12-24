@@ -4,10 +4,11 @@ pi-web pushes real-time updates to the browser via **Server-Sent Events (SSE)**.
 
 ## Overview
 
-There are two independent live-update mechanisms:
+There are three independent live-update mechanisms:
 
 1. **File Change Reload** — when a session JSONL file is modified, the session page fetches the entries appended since its loaded end (`/api/session?since=…&hash=…`, falling back to the full `/api/session`), reconciles canonical entries, and refreshes the visible/browser session title from the returned `name`
 2. **Running Status Updates** — when a session starts/stops running, the session sidebar updates its running markers in real-time
+3. **Session List Updates** — when a session is created, written, renamed, archived or deleted by anyone, every open tab's session lists change in place
 
 ## 1. File Change Reload
 
@@ -171,6 +172,7 @@ This catches cases where a signal goes stale (e.g., terminal process crashes wit
 |-------|-------|---------|---------|
 | `reload` | `sessID` | `"reload"` | Session file modified |
 | `new-session` | `__all__` | `"new-session"` | New `.jsonl` file created |
+| `session-index` | `__all__` | `{"type", "epoch", "seq", …}` | The session list changed, see [below](#3-session-list-updates) |
 | `status-snapshot` | `__all__` | `{"running": ["id1", "id2"]}` | Client connects to `/events?id=__all__` |
 | `status-delta` | `__all__` | `{"id": "abc", "running": true}` | Running status changes |
 | `chat-preview` | `sessID` | `{"content": "...", "done": false}` | Best-effort browser chat preview |
@@ -182,6 +184,7 @@ This catches cases where a signal goes stale (e.g., terminal process crashes wit
 ```js
 onSnapshot: ({ ids, statuses }) => /* refill runningSessionIds / runningSessionProjects */,
 onDelta: ({ id, running, project }) => /* add or drop one running session */,
+onSessionIndex: (change) => sessionIndex.applyChange(change),
 onMessage: (m) => { /* 'new-session' while on "/" (onboarding): open latestSessionUrl() */ }
 ```
 
@@ -215,6 +218,38 @@ Measured on a copy of that 1,007-line session (20 appends, one per update): 11.4
 
 The header stats (`<SessionInfoHeader>`) and the steer queue read the model, so they follow every reload, incremental or full; `pi-session-reload` is dispatched after the model has the entries.
 
+## 3. Session List Updates
+
+```
+ pi / tmux / other tab      Server                                   Every open tab
+        │                     │                                            │
+        │ writes .jsonl ─────▶│ noteSessionChanged(id)                     │
+        │                     │   50 ms, then at most once per second      │
+        │                     │ publishSession(id): re-read the summary,   │
+        │                     │   skip if nothing listed has changed       │
+        │                     │── session-index {upsert, seq: 8} ─────────▶│ seq 7 → 8: apply in place
+        │                     │                                            │
+        │                     │            (connection lost, seq → 11)     │
+        │                     │◀─────────────────────────────── reconnect ─│
+        │                     │── session-index {hello, seq: 11} ─────────▶│ 8 ≠ 11: missed something
+        │                     │◀──────────────── GET /api/session-index ───│
+        │                     │── snapshot at seq 11 ─────────────────────▶│ replace the list
+```
+
+| `type` | Extra fields | Sent when |
+|--------|--------------|-----------|
+| `hello` | | Client connects, every 25 s, and after a slow client had events dropped |
+| `upsert` | `session`, `projectEnabled` | A session was created or its listed fields changed |
+| `removed` | `id` | A session was deleted, archived, or turned out to be a hidden btw chat |
+| `archive` | | The archive changed |
+| `reset` | | Many rows may have changed (whole-project archive, Manage Projects, the btw visibility setting, a moved project folder) |
+
+- **Rate limit.** File activity sends at most one `upsert` per session per second, and less often when the file is slow to read (ten times the read time). The last write is always reported. Rename, auto-title, archive and delete skip the limit.
+- **No subscribers, no work.** With no tab connected the file isn't read; only `seq` advances, so the next tab to reconnect knows to reload.
+- **Ordering.** The snapshot reads `seq` before the files, so a change during the read is sent again as an event rather than lost. The client holds events that arrive during a load and applies them after it.
+
+Code: `internal/server/session_index.go`, `web/src/index/session-index.svelte.js`.
+
 ---
 
-**E2E coverage:** `e2e/tests/live-incremental.spec.ts` checks, by recording every `/api/session` request, that live updates on large and small sessions fetch only `?since` windows (never the whole session) and end identical to a fresh load; that a truncated + rewritten file falls back to a full reload and then goes incremental again; renames via `session_info`; the reconnect catch-up; appends during a stub-pi run; and that a finished preview's text never leaves the screen before its entry lands (the stub's `[[textend:MS]]` marker sends `text_end`, waits, then writes the message). `e2e/tests/live-reload.spec.ts` appends to a session file on disk and asserts the change surfaces in the browser via SSE. `e2e/tests/live-large-session.spec.ts` covers a session over the large-session threshold: the working cat staying up between the steps of a run (driven by the stub's `[[steps:N:MS]]` marker), and a held, older reload response that must not hide entries which arrived after it. `live-reload.spec.ts` appends right after page load, so it also covers the open catch-up (it was flaky, about 3 in 10, before the catch-up existed). See [docs/dev/e2e-testing.md](../dev/e2e-testing.md).
+**E2E coverage:** `e2e/tests/session-index.spec.ts` starts, renames and deletes sessions from outside the page, checks the Sessions tab, Projects tab and ⌘K, and checks that a busy session causes no list fetches. `e2e/tests/live-incremental.spec.ts` checks, by recording every `/api/session` request, that live updates on large and small sessions fetch only `?since` windows (never the whole session) and end identical to a fresh load; that a truncated + rewritten file falls back to a full reload and then goes incremental again; renames via `session_info`; the reconnect catch-up; appends during a stub-pi run; and that a finished preview's text never leaves the screen before its entry lands (the stub's `[[textend:MS]]` marker sends `text_end`, waits, then writes the message). `e2e/tests/live-reload.spec.ts` appends to a session file on disk and asserts the change surfaces in the browser via SSE. `e2e/tests/live-large-session.spec.ts` covers a session over the large-session threshold: the working cat staying up between the steps of a run (driven by the stub's `[[steps:N:MS]]` marker), and a held, older reload response that must not hide entries which arrived after it. `live-reload.spec.ts` appends right after page load, so it also covers the open catch-up (it was flaky, about 3 in 10, before the catch-up existed). See [docs/dev/e2e-testing.md](../dev/e2e-testing.md).

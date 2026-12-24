@@ -1,423 +1,165 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { SvelteSet } from 'svelte/reactivity';
 import SessionSidebarSessions from './SessionSidebarSessions.svelte';
-import { sessionTitle, setSessionTitle } from '../../session/session-title.svelte.js';
+import { loadedIndex, row } from '../../index/session-index.test-helpers.js';
+import { SessionIndex } from '../../index/session-index.svelte.js';
 
-describe('SessionSidebarSessions', () => {
-  it('loads sessions for the active project and highlights the current session', async () => {
-    const fetchSessions = vi.fn().mockResolvedValue({
-      sessions: [
-        {
-          ID: 'current.jsonl',
-          Name: 'Current work',
-          Project: '/repo/pi-web',
-          LastActivity: '2026-07-28T10:00:00Z',
-          ModelProvider: 'anthropic',
-          Model: 'sonnet',
-        },
-        {
-          ID: 'older.jsonl',
-          Name: 'Older work',
-          Project: '/repo/pi-web',
-          LastActivity: '2026-07-27T10:00:00Z',
-        },
-      ],
-    });
+const search = () => screen.getByRole('searchbox', { name: 'Search project sessions…' });
+const titles = () =>
+  [...document.querySelectorAll('.sidebar-session-title')].map((el) => el.textContent);
+const day = (n) => new Date(Date.UTC(2026, 0, n)).toISOString();
 
-    const { container } = render(SessionSidebarSessions, {
-      props: {
-        cwd: '/repo/pi-web',
-        currentSessionId: 'current.jsonl',
-        fetchSessions,
-        runningSessionIds: new Set(['current.jsonl']),
-      },
-    });
-
-    await waitFor(() =>
-      expect(fetchSessions).toHaveBeenCalledWith({
-        project: '/repo/pi-web',
-        limit: 20,
-        offset: 0,
-      }),
-    );
-    const current = await screen.findByRole('link', { name: /Current work/ });
-    expect(current).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByText('pi-web')).toBeInTheDocument();
-    expect(screen.getByText('anthropic/sonnet')).toBeInTheDocument();
-    const activeIndicator = container.querySelector('.sidebar-session-indicator');
-    expect(activeIndicator.textContent).not.toBe('');
-    expect(activeIndicator.style.fontFamily).toContain('runcat');
-    expect(activeIndicator).toHaveClass('sidebar-session-indicator--running');
+const twoProjects = () =>
+  loadedIndex({
+    sessions: [
+      row('a1', 'A one', '/repo/a'),
+      row('a2', 'A two', '/repo/a'),
+      row('b1', 'B one', '/repo/b'),
+    ],
   });
 
-  it("shows the open session's new title as soon as it is renamed or auto-titled", async () => {
-    sessionTitle.id = '';
-    sessionTitle.name = '';
-    const fetchSessions = vi.fn().mockResolvedValue({
+describe('SessionSidebarSessions', () => {
+  it('lists the active project and highlights the current session', async () => {
+    const { index } = await loadedIndex({
       sessions: [
-        {
-          ID: 'current.jsonl',
-          Name: '',
-          Project: '/repo/pi-web',
-          LastActivity: '2026-07-28T10:00:00Z',
-        },
-        {
-          ID: 'other.jsonl',
-          Name: 'Other work',
-          Project: '/repo/pi-web',
-          LastActivity: '2026-07-27T10:00:00Z',
-        },
+        { ...row('current', 'Current work'), modelProvider: 'anthropic', model: 'sonnet' },
+        row('elsewhere', 'Elsewhere', '/repo/b'),
       ],
     });
-
-    render(SessionSidebarSessions, {
-      props: { cwd: '/repo/pi-web', currentSessionId: 'current.jsonl', fetchSessions },
+    const { container } = render(SessionSidebarSessions, {
+      props: {
+        cwd: '/repo/a',
+        currentSessionId: 'current',
+        index,
+        runningSessionIds: new Set(['current']),
+      },
     });
-    expect(await screen.findByRole('link', { name: /current\.jsonl/ })).toBeInTheDocument();
-
-    setSessionTitle('Yo Explain Work', 'current.jsonl');
-
-    expect(await screen.findByRole('link', { name: /Yo Explain Work/ })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /Current work/ })).toHaveAttribute(
       'aria-current',
       'page',
     );
-    expect(screen.getByRole('link', { name: /Other work/ })).toBeInTheDocument();
-    sessionTitle.id = '';
-    sessionTitle.name = '';
+    expect(titles()).toEqual(['Current work']);
+    expect(screen.getByText('anthropic/sonnet')).toBeInTheDocument();
+    const indicator = container.querySelector('.sidebar-session-indicator');
+    expect(indicator.style.fontFamily).toContain('runcat');
+    expect(indicator).toHaveClass('sidebar-session-indicator--running');
   });
 
-  it('switches the sidebar to sessions from a selected project', async () => {
-    const user = userEvent.setup();
-    const fetchSessions = vi.fn(({ project }) =>
-      Promise.resolve({
-        sessions:
-          project === '/repo/other'
-            ? [{ id: 'other.jsonl', name: 'Other project work' }]
-            : [{ id: 'current.jsonl', name: 'Current project work' }],
-      }),
-    );
-    const fetchProjects = vi.fn().mockResolvedValue({
-      projects: [
-        { path: '/repo/pi-web', sessionCount: 1 },
-        { path: '/repo/other', sessionCount: 1 },
-      ],
-    });
+  it('shows loading and then the error when the index cannot load', async () => {
+    const index = new SessionIndex({ fetchSnapshot: () => Promise.reject(new Error('offline')) });
+    render(SessionSidebarSessions, { props: { cwd: '/repo/a', index } });
+    expect(screen.getByText('Loading sessions…')).toBeInTheDocument();
+    index.refresh();
+    expect(await screen.findByText('offline')).toBeInTheDocument();
+  });
 
-    render(SessionSidebarSessions, {
-      props: {
-        cwd: '/repo/pi-web',
-        currentSessionId: 'current.jsonl',
-        fetchSessions,
-        fetchProjects,
-      },
-    });
+  it('shows sessions started, renamed and removed elsewhere, keeping existing rows', async () => {
+    const { index, send } = await loadedIndex({ sessions: [row('one', 'One', '/repo/a', day(1))] });
+    render(SessionSidebarSessions, { props: { cwd: '/repo/a', currentSessionId: 'one', index } });
+    const one = screen.getByRole('link', { name: /One/ });
 
-    await screen.findByRole('link', { name: /Current project work/ });
-    await user.click(screen.getByRole('button', { name: /Current project pi-web/ }));
+    send({ type: 'upsert', session: row('two', 'Two', '/repo/a', day(2)) });
+    await waitFor(() => expect(titles()).toEqual(['Two', 'One']));
+    send({ type: 'upsert', session: row('one', 'One renamed', '/repo/a', day(1)) });
+    await waitFor(() => expect(titles()).toEqual(['Two', 'One renamed']));
+    expect(screen.getByRole('link', { name: /One renamed/ })).toBe(one);
+    expect(screen.getByText('1–2 / 2 sessions')).toBeInTheDocument();
 
-    expect(fetchProjects).toHaveBeenCalledOnce();
-    await user.type(screen.getByRole('searchbox', { name: 'Search projects…' }), 'other');
-    await user.click(screen.getByRole('button', { name: /other \/repo\/other/ }));
-
-    await waitFor(() =>
-      expect(fetchSessions).toHaveBeenCalledWith({
-        project: '/repo/other',
-        limit: 20,
-        offset: 0,
-      }),
-    );
-    expect(await screen.findByRole('link', { name: /Other project work/ })).toBeInTheDocument();
-    expect(screen.getByText('Browsing project')).toBeInTheDocument();
-    expect(screen.getByText('other')).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: /Current project work/ })).not.toBeInTheDocument();
+    send({ type: 'removed', id: 'two' });
+    await waitFor(() => expect(titles()).toEqual(['One renamed']));
   });
 
   it('groups sessions by recency', async () => {
-    const now = Date.now();
-    render(SessionSidebarSessions, {
-      props: {
-        cwd: '/repo',
-        fetchSessions: vi.fn().mockResolvedValue({
-          sessions: [
-            { id: 'today.jsonl', name: 'Work today', lastActivity: new Date(now).toISOString() },
-            {
-              id: 'older.jsonl',
-              name: 'Older work',
-              lastActivity: new Date(now - 40 * 86400000).toISOString(),
-            },
-          ],
-        }),
-      },
+    const { index } = await loadedIndex({
+      sessions: [
+        row('today', 'Work today', '/repo/a', new Date().toISOString()),
+        row('older', 'Older work', '/repo/a', new Date(Date.now() - 40 * 86400000).toISOString()),
+      ],
     });
-
-    expect(await screen.findByRole('heading', { name: /Today/ })).toBeInTheDocument();
+    render(SessionSidebarSessions, { props: { cwd: '/repo/a', index } });
+    expect(screen.getByRole('heading', { name: /Today/ })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /Older/ })).toBeInTheDocument();
   });
 
-  it('filters the loaded project sessions by title', async () => {
-    const user = userEvent.setup();
-    const fetchSessions = vi.fn(({ query }) =>
-      Promise.resolve({
-        sessions: query
-          ? [{ id: 'two.jsonl', name: 'Ship release' }]
-          : [
-              { id: 'one.jsonl', name: 'Fix sidebar' },
-              { id: 'two.jsonl', name: 'Ship release' },
-            ],
-        total: query ? 1 : 2,
-      }),
-    );
-    render(SessionSidebarSessions, {
-      props: {
-        cwd: '/repo',
-        fetchSessions,
-      },
+  it('searches, and only lets matching new sessions in', async () => {
+    const { index, send } = await loadedIndex({
+      sessions: [row('one', 'Fix sidebar'), row('two', 'Ship release', '/repo/a', day(1))],
     });
-
-    await screen.findByRole('link', { name: /Fix sidebar/ });
-    await user.type(screen.getByRole('searchbox', { name: 'Search project sessions…' }), 'ship');
-
-    await waitFor(() =>
-      expect(fetchSessions).toHaveBeenCalledWith({
-        project: '/repo',
-        limit: 20,
-        offset: 0,
-        query: 'ship',
-      }),
-    );
-    expect(await screen.findByRole('link', { name: /Ship release/ })).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: /Fix sidebar/ })).not.toBeInTheDocument();
+    render(SessionSidebarSessions, { props: { cwd: '/repo/a', index } });
+    await userEvent.type(search(), 'ship');
+    expect(titles()).toEqual(['Ship release']);
     expect(screen.queryByRole('heading')).not.toBeInTheDocument();
-    expect(screen.getByText('1–1 / 1 sessions')).toBeInTheDocument();
+
+    send({ type: 'upsert', session: row('three', 'Unrelated', '/repo/a', day(3)) });
+    send({ type: 'upsert', session: row('four', 'Ship again', '/repo/a', day(4)) });
+    await waitFor(() => expect(titles()).toEqual(['Ship again', 'Ship release']));
+    expect(search()).toHaveValue('ship');
   });
 
-  it('loads one page of sessions at a time', async () => {
-    const user = userEvent.setup();
-    const fetchSessions = vi.fn(({ offset }) =>
-      Promise.resolve({
-        sessions:
-          offset === 20
-            ? [{ id: 'last.jsonl', name: 'Last session' }]
-            : Array.from({ length: 20 }, (_, index) => ({
-                id: `${index}.jsonl`,
-                name: `Session ${index + 1}`,
-              })),
-        total: 21,
-      }),
-    );
+  it('stays on its page while sessions arrive, and leaves a page that empties', async () => {
+    const { index, send } = await loadedIndex({
+      sessions: Array.from({ length: 21 }, (_, i) => row(`s${i}`, `S${i}`, '/repo/a', day(i + 1))),
+    });
+    render(SessionSidebarSessions, { props: { cwd: '/repo/a', index } });
+    expect(screen.getByText('1–20 / 21 sessions')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Next sessions page' }));
+    expect(titles()).toEqual(['S0']);
 
+    send({ type: 'upsert', session: row('new', 'New', '/repo/a', day(30)) });
+    expect(await screen.findByText('21–22 / 22 sessions')).toBeInTheDocument();
+    expect(titles()).toEqual(['S1', 'S0']);
+
+    send({ type: 'removed', id: 's0' });
+    send({ type: 'removed', id: 's1' });
+    expect(await screen.findByText('1–20 / 20 sessions')).toBeInTheDocument();
+  });
+
+  it('browses another project and stays there when the open session changes', async () => {
+    const { index } = await twoProjects();
+    const props = { cwd: '/repo/a', currentSessionId: 'a1', index };
+    const { rerender } = render(SessionSidebarSessions, { props });
+    await userEvent.click(screen.getByRole('button', { name: /Current project a/ }));
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Search projects…' }), 'b');
+    await userEvent.click(screen.getByRole('button', { name: /b \/repo\/b/ }));
+    expect(titles()).toEqual(['B one']);
+    expect(screen.getByText('Browsing project')).toBeInTheDocument();
+
+    await rerender({ ...props, cwd: '/repo/c', currentSessionId: 'c1' });
+    expect(titles()).toEqual(['B one']);
+  });
+
+  it('follows the open session to its project and clears the search', async () => {
+    const { index } = await twoProjects();
+    const props = { cwd: '/repo/a', currentSessionId: 'a1', index };
+    const { rerender } = render(SessionSidebarSessions, { props });
+    await userEvent.type(search(), 'two');
+    await rerender({ ...props, cwd: '/repo/b', currentSessionId: 'b1' });
+    expect(titles()).toEqual(['B one']);
+    expect(search()).toHaveValue('');
+    expect(screen.getByRole('link', { name: /B one/ })).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('keeps running and done indicators live', async () => {
+    const { index } = await twoProjects();
+    const runningSessionIds = new SvelteSet();
+    const unseenDoneSessionIds = new SvelteSet();
     render(SessionSidebarSessions, {
       props: {
-        cwd: '/repo',
-        fetchSessions,
+        cwd: '/repo/a',
+        currentSessionId: 'a1',
+        index,
+        runningSessionIds,
+        unseenDoneSessionIds,
       },
     });
-
-    expect(await screen.findByText('1–20 / 21 sessions')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Next sessions page' }));
-
-    await waitFor(() =>
-      expect(fetchSessions).toHaveBeenCalledWith({
-        project: '/repo',
-        limit: 20,
-        offset: 20,
-      }),
-    );
-    expect(await screen.findByRole('link', { name: /Last session/ })).toBeInTheDocument();
-    expect(screen.getByText('21–21 / 21 sessions')).toBeInTheDocument();
-  });
-
-  describe('while mounted across session switches', () => {
-    function deferred() {
-      let resolve;
-      const promise = new Promise((done) => (resolve = done));
-      return { promise, resolve };
-    }
-
-    function sessionsByProject(extra = {}) {
-      return vi.fn(({ project }) =>
-        Promise.resolve(
-          extra[project] || {
-            sessions: [
-              { id: `${project}/one.jsonl`, name: `${project} one` },
-              { id: `${project}/two.jsonl`, name: `${project} two` },
-            ],
-            total: 2,
-          },
-        ),
-      );
-    }
-
-    it('moves the highlight without refetching when the session is already listed', async () => {
-      const fetchSessions = sessionsByProject();
-      const props = { cwd: '/repo/a', currentSessionId: '/repo/a/one.jsonl', fetchSessions };
-      const { rerender } = render(SessionSidebarSessions, { props });
-
-      expect(await screen.findByRole('link', { name: /\/repo\/a one/ })).toHaveAttribute(
-        'aria-current',
-        'page',
-      );
-      await rerender({ ...props, currentSessionId: '/repo/a/two.jsonl' });
-
-      expect(screen.getByRole('link', { name: /\/repo\/a two/ })).toHaveAttribute(
-        'aria-current',
-        'page',
-      );
-      expect(screen.getByRole('link', { name: /\/repo\/a one/ })).not.toHaveAttribute(
-        'aria-current',
-      );
-      expect(fetchSessions).toHaveBeenCalledOnce();
-    });
-
-    it('quietly refreshes to show a new session without blanking the list', async () => {
-      const refreshed = deferred();
-      const fetchSessions = vi
-        .fn()
-        .mockResolvedValueOnce({ sessions: [{ id: 'one.jsonl', name: 'First work' }], total: 1 })
-        .mockReturnValueOnce(refreshed.promise);
-      const props = { cwd: '/repo/a', currentSessionId: 'one.jsonl', fetchSessions };
-      const { rerender } = render(SessionSidebarSessions, { props });
-
-      await screen.findByRole('link', { name: /First work/ });
-      await rerender({ ...props, currentSessionId: 'new.jsonl' });
-
-      expect(fetchSessions).toHaveBeenCalledTimes(2);
-      expect(screen.getByRole('link', { name: /First work/ })).toBeInTheDocument();
-      expect(screen.queryByText('Loading sessions…')).not.toBeInTheDocument();
-
-      refreshed.resolve({
-        sessions: [
-          { id: 'new.jsonl', name: 'New work' },
-          { id: 'one.jsonl', name: 'First work' },
-        ],
-        total: 2,
-      });
-      expect(await screen.findByRole('link', { name: /New work/ })).toHaveAttribute(
-        'aria-current',
-        'page',
-      );
-    });
-
-    it('follows a cwd change when showing the previous current project', async () => {
-      const user = userEvent.setup();
-      const fetchSessions = sessionsByProject();
-      const props = { cwd: '/repo/a', currentSessionId: '/repo/a/one.jsonl', fetchSessions };
-      const { rerender } = render(SessionSidebarSessions, { props });
-
-      await screen.findByRole('link', { name: /\/repo\/a one/ });
-      await user.type(screen.getByRole('searchbox', { name: 'Search project sessions…' }), 'one');
-      await waitFor(() => expect(fetchSessions).toHaveBeenCalledTimes(2));
-
-      await rerender({ ...props, cwd: '/repo/b', currentSessionId: '/repo/b/two.jsonl' });
-
-      expect(await screen.findByRole('link', { name: /\/repo\/b two/ })).toHaveAttribute(
-        'aria-current',
-        'page',
-      );
-      expect(fetchSessions).toHaveBeenLastCalledWith({ project: '/repo/b', limit: 20, offset: 0 });
-      expect(screen.getByText('Current project')).toBeInTheDocument();
-      expect(screen.getByRole('searchbox', { name: 'Search project sessions…' })).toHaveValue('');
-    });
-
-    it('keeps a deliberately browsed project when cwd changes', async () => {
-      const user = userEvent.setup();
-      const fetchSessions = sessionsByProject();
-      const fetchProjects = vi.fn().mockResolvedValue({
-        projects: [{ path: '/repo/a' }, { path: '/repo/other' }],
-      });
-      const props = {
-        cwd: '/repo/a',
-        currentSessionId: '/repo/a/one.jsonl',
-        fetchSessions,
-        fetchProjects,
-      };
-      const { rerender } = render(SessionSidebarSessions, { props });
-
-      await screen.findByRole('link', { name: /\/repo\/a one/ });
-      await user.click(screen.getByRole('button', { name: /Current project a/ }));
-      await user.click(await screen.findByRole('button', { name: /other \/repo\/other/ }));
-      await screen.findByRole('link', { name: /\/repo\/other one/ });
-      const callsBeforeSwitch = fetchSessions.mock.calls.length;
-
-      await rerender({ ...props, cwd: '/repo/b', currentSessionId: '/repo/b/one.jsonl' });
-
-      expect(screen.getByRole('link', { name: /\/repo\/other one/ })).toBeInTheDocument();
-      expect(screen.getByText('Browsing project')).toBeInTheDocument();
-      expect(fetchSessions).toHaveBeenCalledTimes(callsBeforeSwitch);
-    });
-
-    it('ignores a slow response for an earlier cwd after rapid switches', async () => {
-      const slowB = deferred();
-      const fetchSessions = vi.fn(({ project }) =>
-        project === '/repo/b'
-          ? slowB.promise
-          : Promise.resolve({ sessions: [{ id: `${project}.jsonl`, name: `${project} work` }] }),
-      );
-      const props = { cwd: '/repo/a', currentSessionId: '/repo/a.jsonl', fetchSessions };
-      const { rerender } = render(SessionSidebarSessions, { props });
-
-      await screen.findByRole('link', { name: /\/repo\/a work/ });
-      await rerender({ ...props, cwd: '/repo/b', currentSessionId: '/repo/b.jsonl' });
-      await rerender({ ...props, cwd: '/repo/c', currentSessionId: '/repo/c.jsonl' });
-      expect(await screen.findByRole('link', { name: /\/repo\/c work/ })).toHaveAttribute(
-        'aria-current',
-        'page',
-      );
-
-      slowB.resolve({ sessions: [{ id: '/repo/b.jsonl', name: '/repo/b work' }] });
-      await slowB.promise;
-      await new Promise((resolve) => setTimeout(resolve, 0));
-
-      expect(screen.queryByRole('link', { name: /\/repo\/b work/ })).not.toBeInTheDocument();
-      expect(screen.getByRole('link', { name: /\/repo\/c work/ })).toBeInTheDocument();
-    });
-
-    it('keeps running indicators live when the running set changes or is replaced', async () => {
-      const runningSessionIds = new SvelteSet();
-      const props = {
-        cwd: '/repo/a',
-        currentSessionId: '/repo/a/one.jsonl',
-        fetchSessions: sessionsByProject(),
-        runningSessionIds,
-      };
-      const { rerender } = render(SessionSidebarSessions, { props });
-
-      const two = await screen.findByRole('link', { name: /\/repo\/a two/ });
-      expect(two.querySelector('[data-running-spinner]')).toBeNull();
-
-      runningSessionIds.add('/repo/a/two.jsonl');
-      await waitFor(() => expect(two.querySelector('[data-running-spinner]')).not.toBeNull());
-
-      await rerender({ ...props, runningSessionIds: new SvelteSet() });
-      expect(two.querySelector('[data-running-spinner]')).toBeNull();
-    });
-
-    it('shows a done cat for a finished session until it stops being unseen', async () => {
-      const runningSessionIds = new SvelteSet(['/repo/a/two.jsonl']);
-      const unseenDoneSessionIds = new SvelteSet();
-      render(SessionSidebarSessions, {
-        props: {
-          cwd: '/repo/a',
-          currentSessionId: '/repo/a/one.jsonl',
-          fetchSessions: sessionsByProject(),
-          runningSessionIds,
-          unseenDoneSessionIds,
-        },
-      });
-
-      const two = await screen.findByRole('link', { name: /\/repo\/a two/ });
-      expect(two.querySelector('[data-running-spinner]')).not.toBeNull();
-      expect(two.querySelector('[data-done-indicator]')).toBeNull();
-
-      runningSessionIds.delete('/repo/a/two.jsonl');
-      unseenDoneSessionIds.add('/repo/a/two.jsonl');
-      await waitFor(() => expect(two.querySelector('[data-done-indicator]')).not.toBeNull());
-      expect(two.querySelector('[data-running-spinner]')).toBeNull();
-
-      unseenDoneSessionIds.delete('/repo/a/two.jsonl');
-      await waitFor(() => expect(two.querySelector('[data-done-indicator]')).toBeNull());
-    });
+    const two = screen.getByRole('link', { name: /A two/ });
+    runningSessionIds.add('a2');
+    await waitFor(() => expect(two.querySelector('[data-running-spinner]')).not.toBeNull());
+    runningSessionIds.delete('a2');
+    unseenDoneSessionIds.add('a2');
+    await waitFor(() => expect(two.querySelector('[data-done-indicator]')).not.toBeNull());
+    expect(two.querySelector('[data-running-spinner]')).toBeNull();
   });
 });

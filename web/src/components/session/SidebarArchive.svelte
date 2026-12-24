@@ -11,6 +11,7 @@
   } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
   import { normalizeSession } from '../../index/sessions.js';
+  import { sessionIndex } from '../../index/session-index.svelte.js';
   import {
     fetchArchive as defaultFetchArchive,
     runArchiveAction,
@@ -21,7 +22,7 @@
   // Always-visible "Archive" row at the end of the Projects tab, independent
   // of the project filter. Expands inline to archived projects and their
   // sessions, each with Unarchive / Delete.
-  let { fetchArchive = defaultFetchArchive } = $props();
+  let { fetchArchive = defaultFetchArchive, index = sessionIndex } = $props();
 
   let loading = $state(false);
   let error = $state('');
@@ -60,7 +61,7 @@
   }
 
   $effect(() => {
-    void sidebarActions.revision;
+    void index.archiveRevision;
     if (sidebarActions.archiveExpanded) untrack(() => load());
   });
 

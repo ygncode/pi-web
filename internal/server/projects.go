@@ -324,12 +324,14 @@ func (s *Server) handleUpdateProject(w http.ResponseWriter, r *http.Request) {
 
 	if body.Action == "enable-filter" || body.Action == "disable-filter" {
 		s.setProjectFilterEnabled(body.Action == "enable-filter")
+		s.sendSessionIndexEvent("reset")
 		writeJSON(w, 0, map[string]any{"ok": true, "filterEnabled": s.projectFilterEnabled()})
 		return
 	}
 
 	if body.Action == "enable-all" || body.Action == "disable-all" {
 		s.setAllProjectsEnabled(body.Action == "enable-all")
+		s.sendSessionIndexEvent("reset")
 		writeJSON(w, 0, map[string]any{"ok": true})
 		return
 	}
@@ -373,6 +375,7 @@ func (s *Server) handleUpdateProject(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusInternalServerError, "failed to update project: "+err.Error())
 		return
 	}
+	s.sendSessionIndexEvent("reset")
 	writeJSON(w, 0, map[string]any{"ok": true, "path": path})
 }
 

@@ -249,6 +249,8 @@ func (s *Server) handleNewBtw(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.setBtwSessionID(body.Parent, id)
+	// The watcher may have listed the file before it was known to be a btw chat.
+	s.publishSession(id)
 
 	// Pre-warm a worker so the first chat message lands quickly, mirroring
 	// handleNewSession.

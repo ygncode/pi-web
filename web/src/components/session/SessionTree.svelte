@@ -6,7 +6,6 @@
   import { loadEntries } from '../../session/live/load-entries.js';
   import { onMount } from 'svelte';
   import { hideSidebar, setSidebarOpen, setupSidebarResize } from '../../session/ui/sidebar.js';
-  import { sidebarActions } from '../../session/sidebar-actions.svelte.js';
   import SessionSidebarProjects from './SessionSidebarProjects.svelte';
   import SessionSidebarSessions from './SessionSidebarSessions.svelte';
   import SessionTreeNodes from './SessionTreeNodes.svelte';
@@ -21,7 +20,6 @@
     runningSessionIds = null,
     runningSessionProjects = null,
     unseenDoneSessionIds = null,
-    projectsRevision = 0,
     fetchImpl = null,
   } = $props();
 
@@ -178,17 +176,13 @@
     hidden={activeTab !== 'projects'}
   >
     {#if projectsMounted}
-      <!-- Remounted whenever the manage-projects sheet changes the registry, so
-           the list reflects the new enabled set. -->
-      {#key `${projectsRevision}:${sidebarActions.remountRevision}`}
-        <SessionSidebarProjects
-          {cwd}
-          currentSessionId={sessionId}
-          {runningSessionIds}
-          {runningSessionProjects}
-          {unseenDoneSessionIds}
-        />
-      {/key}
+      <SessionSidebarProjects
+        {cwd}
+        currentSessionId={sessionId}
+        {runningSessionIds}
+        {runningSessionProjects}
+        {unseenDoneSessionIds}
+      />
     {/if}
   </div>
 
