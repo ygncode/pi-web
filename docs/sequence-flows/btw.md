@@ -48,7 +48,7 @@ CREATE TABLE IF NOT EXISTS btw_sessions (
 `handleNewBtw` body: `{ "path": "<cwd>", "parent": "<parent session id>" }`.
 
 1. Default `path` to the user's home directory when omitted.
-2. `CreateSessionFileWithSettings` writes a fresh JSONL session file.
+2. `CreateSessionFile` writes a fresh JSONL session file.
 3. `setBtwSessionID(parent, id)` records it as the active btw for that parent,
    **orphaning the prior active btw** in a single transaction (`active=0` for the
    parent, then upsert the new row `active=1`).
