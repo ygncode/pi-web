@@ -73,6 +73,7 @@ pi-web ແມ່ນ PWA (Progressive Web App), ດັ່ງນັ້ນເຈົ
 | 🗓️ **Schedules** | ຮັນ prompt ຕາມເວລາ — ທຸກຊົ່ວໂມງ, ທຸກມື້, ວັນເຮັດວຽກ, ທຸກອາທິດ ຫຼື cron expression — ຈາກໜ້າ `/schedules`. ແຕ່ລະຄັ້ງທີ່ຮັນຈະເລີ່ມ session ໃໝ່. |
 | 🎨 **Themes & customization** | Dark, Light, Nord, Dracula ຫຼື theme ຂອງເຈົ້າເອງ. ເລືອກ font ສຳລັບ interface, content ແລະ code ພ້ອມຂະໜາດ, ແລະຕັ້ງວ່າຈະສະແດງ thinking ແລະ tool calls ໂດຍຄ່າເລີ່ມຕົ້ນຫຼືບໍ່ — ເຮັດໃຫ້ pi-web ຮູ້ສຶກວ່າເປັນ *ຂອງເຈົ້າ*. |
 | 🌐 **Multi-language** | 14 ພາສາໃນຕົວ (English, Español, Français, Deutsch, 中文, 日本語, Bahasa Indonesia, Bahasa Melayu, Tiếng Việt, ไทย, Filipino, မြန်မာ, ភាសាខ្មែរ, ລາວ). ເພີ່ມພາສາຂອງເຈົ້າເອງຈາກ Settings. |
+| 🔌 **MCP servers** | ເພີ່ມ, ແກ້ໄຂ, ປິດໃຊ້ ຫຼື ລຶບ MCP server ທົ່ວໂລກຂອງເຈົ້າໄດ້ຈາກ Settings ແທນການແກ້ໄຂ `mcp.json` ດ້ວຍມື. ເຊສຊັນໃໝ່ຈະຮັບການປ່ຽນແປງ; ສົ່ງ `/reload` ໃນເຊສຊັນທີ່ກຳລັງເຮັດວຽກຢູ່ແລ້ວ. |
 | 🐱 **Wellness & pomodoro** | vibe coding ຫຼາຍເກີນໄປບໍ່ດີຕໍ່ສຸຂະພາບ. ມີ pomodoro timer ໃນຕົວ ພ້ອມເພື່ອນແມວ ແລະການເຕືອນນອນ ເພື່ອຮັກສາຄວາມສົມດຸນ. |
 | 📤 **Share & export** | ດາວໂຫຼດ session ເປັນ JSONL, ຫຼືແບ່ງປັນ static snapshot ເປັນ secret GitHub Gist ພ້ອມລິ້ງ preview `pi.dev`. ສຳເນົາລິ້ງຂອງຂໍ້ຄວາມໃດກໍໄດ້. |
 | 🔔 **Notifications** | ສຽງ ແລະ notification ເມື່ອການຕອບສະໜອງພ້ອມ, ພ້ອມທາງເລືອກສຽງ chime — ຢູ່ໃນ loop ສະເໝີເຖິງແມ່ນ pi-web ຢູ່ໃນ tab ອື່ນ. ຜ່ານ HTTPS ຍັງໄດ້ push notifications. |
