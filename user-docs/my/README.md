@@ -81,8 +81,7 @@ coding ထက်ပိုလိုချင်ပါသလား။ သင်မ
 | ⬆️ **In-app updates** | session menu မှ ဗားရှင်းအသစ်ကို စစ်ဆေးပြီး update လုပ်ကာ restart လုပ်ပါ (desktop)။ |
 | ⌨️ **Keyboard shortcuts** | Vim-style navigation၊ လျင်မြန်သော လုပ်ဆောင်ချက်များ — [အပြည့်အစုံ ကိုးကား →](keyboard-shortcuts.md) |
 | 🤖 **Personal assistant** | pi-web ကို သင့် computer ပေါ်တွင် နေထိုင်သော သင့်ကိုယ်ပိုင် AI assistant အဖြစ် ပြောင်းလဲပါ — OpenClaw သို့မဟုတ် Hermes ကဲ့သို့။ [Set up လုပ်ပါ →](personal-assistant.md) |
-| 🗓️ **Talk to schedules** | pi session တစ်ခုမှ “Singapore စံတော်ချိန် မနက် ၂ နာရီတွင် schedule တစ်ခု ထည့်ပါ …” ဟု ပြောပါ — `/skill:pi-web-schedule`။ |
-| 📝 **Talk to notes & settings** | “ဒါကို notes ထဲမှာ ရေးပါ” (`/skill:pi-web-notes`) သို့မဟုတ် “dark mode သို့ ပြောင်းပါ” (`/skill:pi-web-settings`)။ |
+| 🗣️ **pi-web နှင့် စကားပြောပါ** | pi session တစ်ခုမှ “Singapore စံတော်ချိန် မနက် ၂ နာရီတွင် schedule တစ်ခု ထည့်ပါ …”၊ “ဒီ session ကို rename လုပ်ပါ”၊ “~/blog ထဲတွင် session တစ်ခု စတင်ပြီး … လုပ်ခိုင်းပါ”၊ “ဒါကို notes ထဲမှာ ရေးပါ” သို့မဟုတ် “dark mode သို့ ပြောင်းပါ” ဟု ပြောပါ — `/skill:pi-web`။ |
 
 ---
 

@@ -6,44 +6,44 @@
 
 </div>
 
-**ກຳລັງຄິດຢາກລອງໃຊ້ pi-web ບໍ? ລອງເລີຍ — ເຈົ້າຈະຫຼົງຮັກມັນ.**
+**ກຳລັງຄິດຢາກລອງ pi-web ບໍ? ໃຊ້ເລີຍ — ເຈົ້າຈະຫຼົງຮັກມັນ.**
 
-pi-web ເປັນ web UI ແລະ PWA ທີ່ສວຍງາມສຳລັບ [pi](https://pi.dev) — AI coding agent ແບບ open source. ມັນຊ່ວຍໃຫ້ເຈົ້າເບິ່ງ, ອ່ານ ແລະ ສືບຕໍ່ session ຂອງ pi ຈາກ browser ໃດກໍໄດ້, ໃນອຸປະກອນໃດກໍໄດ້, ພ້ອມດ້ວຍຟີເຈີທີ່ຄິດມາຢ່າງດີໃນທຸກຈຸດ.
+pi-web ແມ່ນ web UI ແລະ PWA ທີ່ສວຍງາມສຳລັບ [pi](https://pi.dev) — AI coding agent ແບບ open-source. ມັນຊ່ວຍໃຫ້ເຈົ້າເບິ່ງ, ອ່ານ ແລະສືບຕໍ່ pi sessions ຂອງເຈົ້າໄດ້ຈາກທຸກ browser, ໃນທຸກອຸປະກອນ, ພ້ອມ features ທີ່ຄິດມາຢ່າງດີໃນທຸກຈຸດ.
 
 **pi-web ຖືກສ້າງຂຶ້ນສຳລັບຄົນສອງປະເພດ:**
 
-- 🧑‍💻 **ສຳລັບນັກພັດທະນາ** — ຄົນທີ່ຢູ່ກັບ terminal ແຕ່ຢາກສືບຕໍ່ session ຈາກມືຖື, ສົ່ງຕໍ່ໄປຍັງ server ໄລຍະໄກ, ຫຼື ຕິດຕາມວຽກທີ່ແລ່ນດົນໆ ຈາກທຸກບ່ອນ.
-- ✨ **ສຳລັບຄົນທີ່ບໍ່ແມ່ນນັກພັດທະນາ** — ຄົນທີ່ພຽງແຕ່ຢາກໄດ້ແອັບ AI ທີ່ສວຍງາມແລະໃຊ້ງານໄດ້. ເປີດມັນ, ພິມ, ໄປຕາມສະບາຍ. ບໍ່ມີ terminal, ບໍ່ມີ SSH, ບໍ່ມີຄວາມສັບສົນ. ຄືກັບເຄື່ອງມື AI ທີ່ເປັນມິດກັບຜູ້ໃຊ້ທີ່ສຸດ, ແຕ່ມີທາງເລືອກ model ແລະ ອິດສະລະພາບແບບ open source.
+- 🧑‍💻 **ສຳລັບ developers** — ຜູ້ທີ່ຢູ່ກັບ terminal ແຕ່ຕ້ອງການສືບຕໍ່ sessions ຈາກມືຖື, ສົ່ງຕໍ່ໄປ remote server ຫຼືຕິດຕາມວຽກທີ່ໃຊ້ເວລາດົນຈາກທຸກບ່ອນ.
+- ✨ **ສຳລັບຜູ້ບໍ່ແມ່ນ developers** — ຜູ້ທີ່ພຽງຢາກໄດ້ AI app ທີ່ສວຍງາມແລະໃຊ້ໄດ້ແທ້. ເປີດມັນ, ພິມ, ເຮັດວຽກ. ບໍ່ມີ terminal, ບໍ່ມີ SSH, ບໍ່ມີຄວາມສັບສົນ. ຄືກັບ AI tools ທີ່ເປັນມິດກັບຜູ້ໃຊ້ທີ່ສຸດ, ແຕ່ມີທາງເລືອກ model ແລະອິດສະລະພາບແບບ open-source.
 
 ---
 
 ## ເປັນຫຍັງຕ້ອງ pi-web?
 
-ເຈົ້າກຳລັງຢູ່ໃນຈັງຫວະການເຮັດວຽກກັບ pi ໃນ terminal ຂອງເຈົ້າແລ້ວ. pi-web ຊ່ວຍໃຫ້ຈັງຫວະນັ້ນສືບຕໍ່ໄປເມື່ອເຈົ້າກ້າວອອກຈາກໂຕະ:
+ເຈົ້າກຳລັງຢູ່ໃນ flow ກັບ pi ໃນ terminal ຂອງເຈົ້າແລ້ວ. pi-web ຮັກສາ momentum ນັ້ນໄວ້ເມື່ອເຈົ້າອອກຈາກໂຕະ:
 
-- **ສືບຕໍ່ຈາກທຸກບ່ອນ** — ສືບຕໍ່ session ຈາກໂທລະສັບ, ແທັບເລັດ, ຫຼື ຄອມພິວເຕີເຄື່ອງອື່ນ. ບໍ່ຕ້ອງ SSH, ບໍ່ຕ້ອງ Termius — ພຽງແຕ່ເປີດ browser ຂອງເຈົ້າ.
-- **ພື້ນທີ່ເຮັດວຽກຫຼາຍ session** — ເລີ່ມວຽກໃນ session ໜຶ່ງ ໃນຂະນະທີ່ເບິ່ງອີກ session ໜຶ່ງ stream. ເບິ່ງຕາມ project, ຄົ້ນຫາຕາມຊື່, ຊອກຫາສິ່ງທີ່ຕ້ອງການໄດ້ຢ່າງໄວວາ.
-- **ພື້ນຖານ open source** — pi ເປັນ open source ເຕັມຮູບແບບ ແລະ ບໍ່ຂຶ້ນກັບ provider ໃດໜຶ່ງ. ເຈົ້າບໍ່ຖືກລັອກໄວ້ກັບ model ຫຼື vendor ດຽວ. pi-web ກໍເປັນ open source ຄືກັນ.
-- **ການເຂົ້າເຖິງໄລຍະໄກທີ່ປອດໄພ** — ມີ token auth ໃນຕົວ ເພື່ອໃຫ້ເຈົ້າສາມາດເປີດເຜີຍມັນໃນ LAN ຫຼື Tailscale ໄດ້ໂດຍບໍ່ຕ້ອງກັງວົນ.
-- **ແບ່ງປັນວຽກຂອງເຈົ້າ** — ແບ່ງປັນ session ເປັນ snapshot ແບບ static ໃນ GitHub Gist ແບບລັບ, ຫຼື ດາວໂຫຼດເປັນ JSONL.
+- **ສືບຕໍ່ໄດ້ຈາກທຸກບ່ອນ** — ສືບຕໍ່ session ຈາກໂທລະສັບ, tablet ຫຼືຄອມພິວເຕີອື່ນ. ບໍ່ຕ້ອງ SSH, ບໍ່ຕ້ອງ Termius — ພຽງແຕ່ເປີດ browser.
+- **Workspace ຫຼາຍ session** — ເລີ່ມວຽກໃນ session ໜຶ່ງຂະນະທີ່ເບິ່ງອີກ stream ໜຶ່ງ. ເບິ່ງຕາມ project, ຄົ້ນຫາຕາມຊື່, ຊອກຫາສິ່ງທີ່ເຈົ້າຕ້ອງການໄດ້ໄວ.
+- **ພື້ນຖານ open-source** — pi ເປັນ open source ທັງໝົດ ແລະບໍ່ຜູກກັບ provider ໃດໜຶ່ງ. ເຈົ້າບໍ່ໄດ້ຖືກລັອກໃສ່ model ຫຼື vendor ດຽວ. pi-web ກໍເປັນ open source ຄືກັນ.
+- **ການເຂົ້າເຖິງທາງໄກທີ່ປອດໄພ** — ມີ token auth ໃນຕົວ ເພື່ອໃຫ້ເຈົ້າເປີດໃຊ້ໃນ LAN ຫຼື Tailscale ໄດ້ຢ່າງສະບາຍໃຈ.
+- **ແບ່ງປັນວຽກຂອງເຈົ້າ** — ແບ່ງປັນ session ເປັນ static snapshot ໃນ secret GitHub Gist, ຫຼືດາວໂຫຼດເປັນ JSONL.
 
-> ຢາກຮູ້ເບື້ອງຫຼັງບໍ? [ອ່ານວ່າເປັນຫຍັງເຮົາຈຶ່ງສ້າງມັນ →](why.md)
+> ຢາກຮູ້ເບື້ອງຫຼັງບໍ? [ອ່ານເປັນຫຍັງພວກເຮົາຈຶ່ງສ້າງມັນ →](why.md)
 
 ---
 
-## pi-web ເປັນພື້ນທີ່ເຮັດວຽກ AI ສ່ວນຕົວຂອງເຈົ້າ 🏠
+## pi-web ເປັນ personal AI workspace ຂອງເຈົ້າ 🏠
 
-pi-web ເປັນ PWA (Progressive Web App), ດັ່ງນັ້ນເຈົ້າສາມາດ **ຕິດຕັ້ງມັນຄືກັບແອັບພື້ນເມືອງ** ໃນ desktop, laptop, ໂທລະສັບ, ຫຼື ແທັບເລັດ — ບໍ່ຕ້ອງໃຊ້ app store. ໃນ desktop ມັນເປີດໃນ window ຂອງຕົວເອງໂດຍບໍ່ມີ browser chrome, ຈຶ່ງເບິ່ງແລະຮູ້ສຶກຄືກັບແອັບພລິເຄຊັນ desktop ແທ້ໆ.
+pi-web ແມ່ນ PWA (Progressive Web App), ດັ່ງນັ້ນເຈົ້າສາມາດ **ຕິດຕັ້ງມັນຄືກັບ native app** ໃນ desktop, laptop, ໂທລະສັບ ຫຼື tablet — ບໍ່ຕ້ອງການ app store. ໃນ desktop ມັນເປີດໃນໜ້າຕ່າງຂອງຕົວເອງໂດຍບໍ່ມີ browser chrome, ດັ່ງນັ້ນມັນເບິ່ງ ແລະຮູ້ສຶກຄືກັບ desktop application ແທ້ໆ.
 
-ຄິດວ່າມັນເປັນ **Claude Cowork ຂອງເຈົ້າເອງ** — ພື້ນທີ່ເຮັດວຽກ AI ສ່ວນຕົວທີ່ຢູ່ໃນເຄື່ອງຂອງເຈົ້າ — ແຕ່ມັນເປັນ open source ແລະ ບໍ່ຂຶ້ນກັບ model ໃດໜຶ່ງ:
+ຄິດວ່າມັນເປັນ **Claude Cowork ຂອງເຈົ້າເອງ** — personal AI workspace ທີ່ຢູ່ໃນເຄື່ອງຂອງເຈົ້າ — ແຕ່ວ່າມັນເປັນ open source ແລະບໍ່ຜູກກັບ model:
 
-- **ເຈົ້າເປັນເຈົ້າຂອງ stack.** ເລືອກ model ໃດກໍໄດ້, ສະຫຼັບຕອນໃດກໍໄດ້. ແລ່ນ model ແບບ local ແລ້ວຂໍ້ມູນຂອງເຈົ້າຈະບໍ່ອອກຈາກເຄື່ອງຂອງເຈົ້າເລີຍ.
-- **ຄົນທີ່ບໍ່ມີພື້ນຖານເຕັກນິກກໍໃຊ້ໄດ້.** ຕັ້ງ pi-web ໃນເຄື່ອງຂອງເຂົາເຈົ້າ, ສອນວິທີໃຊ້ເທື່ອດຽວ, ແລ້ວກໍໃຊ້ໄດ້ເລີຍ. ພໍ່ແມ່, ຄູ່ຮັກ, ໝູ່ທີ່ບໍ່ເກັ່ງເຕັກ — ບໍ່ມີ terminal, ບໍ່ມີ SSH, ພຽງແຕ່ chat interface ທີ່ຄຸ້ນເຄີຍ.
-- **ຕັ້ງເທື່ອດຽວ, ໃຊ້ໄດ້ຫຼາຍຄົນ.** ຕິດຕັ້ງໃນ desktop ຂອງເຈົ້າແລະແບ່ງໜ້າຈໍ, ຫຼື ເປີດເຜີຍໃນເຄືອຂ່າຍບ້ານ ແລະ ໃຫ້ສະມາຊິກຄອບຄົວເປີດໃນອຸປະກອນຂອງເຂົາເຈົ້າເອງ.
+- **ເຈົ້າເປັນເຈົ້າຂອງ stack.** ເລືອກ model ໃດກໍໄດ້, ສະຫຼັບໄດ້ທຸກເມື່ອທີ່ຕ້ອງການ. ຮັນ local model ແລ້ວຂໍ້ມູນຂອງເຈົ້າຈະບໍ່ອອກຈາກເຄື່ອງ.
+- **ຄົນທີ່ບໍ່ເກັ່ງເຕັກນິກກໍໃຊ້ໄດ້.** ຕິດຕັ້ງ pi-web ໃນເຄື່ອງຂອງເຂົາເຈົ້າ, ສອນວິທີໃຊ້ເທື່ອດຽວ, ແລ້ວກໍໃຊ້ໄດ້ເລີຍ. ພໍ່ແມ່ຂອງເຈົ້າ, ຄູ່ຮັກຂອງເຈົ້າ, ໝູ່ທີ່ບໍ່ເກັ່ງເຕັກ — ບໍ່ຕ້ອງ terminal, ບໍ່ຕ້ອງ SSH, ພຽງແຕ່ໜ້າຈໍ chat ທີ່ຄຸ້ນເຄີຍ.
+- **ຕິດຕັ້ງຄັ້ງດຽວ, ຫຼາຍຜູ້ໃຊ້.** ຕິດຕັ້ງໃນ desktop ຂອງເຈົ້າແລ້ວແບ່ງປັນໜ້າຈໍ, ຫຼືເປີດໃນ home network ແລ້ວໃຫ້ສະມາຊິກໃນຄອບຄົວເປີດໃນອຸປະກອນຂອງເຂົາເຈົ້າເອງ.
 
-ຢາກໄດ້ຫຼາຍກວ່າການຂຽນໂຄດບໍ? ປ່ຽນມັນໃຫ້ເປັນ [ຜູ້ຊ່ວຍສ່ວນຕົວ](personal-assistant.md) ທີ່ຮູ້ຈັກເຈົ້າ ແລະ ຢູ່ໃນເຄື່ອງຂອງເຈົ້າ — ຄືກັບ OpenClaw ຫຼື Hermes ຂອງເຈົ້າເອງ.
+ຢາກໄດ້ຫຼາຍກວ່າການ coding ບໍ? ປ່ຽນມັນໃຫ້ເປັນ [personal assistant](personal-assistant.md) ທີ່ຮູ້ຈັກເຈົ້າແລະຢູ່ໃນເຄື່ອງຂອງເຈົ້າ — ຄືກັບ OpenClaw ຫຼື Hermes ຂອງເຈົ້າເອງ.
 
-> 💡 **ເຄັດລັບ:** ຕິດຕັ້ງ pi-web ເປັນ PWA ຈາກ Chrome/Edge (ຄລິກໄອຄອນຕິດຕັ້ງໃນແຖບທີ່ຢູ່) ຫຼື Safari (Share → Add to Dock). ມັນຈະກາຍເປັນສິ່ງທີ່ແຍກບໍ່ອອກຈາກແອັບພື້ນເມືອງ.
+> 💡 **Pro tip:** ຕິດຕັ້ງ pi-web ເປັນ PWA ຈາກ Chrome/Edge (ກົດໄອຄອນ install ໃນ address bar) ຫຼື Safari (Share → Add to Dock). ມັນຈະແຍກບໍ່ອອກຈາກ native app ເລີຍ.
 
 ---
 
@@ -51,38 +51,37 @@ pi-web ເປັນ PWA (Progressive Web App), ດັ່ງນັ້ນເຈົ
 
 | | |
 |---|---|
-| 📱 **PWA** | ຕິດຕັ້ງ pi-web ເປັນ Progressive Web App ໃນ desktop, ໂທລະສັບ, ຫຼື ແທັບເລັດ ເພື່ອຄວາມຮູ້ສຶກແບບ native. |
-| 🔄 **ສືບຕໍ່ session** | ສືບຕໍ່ການສົນທະນາໃດກໍໄດ້ຈາກຈຸດທີ່ເຈົ້າຢຸດໄວ້ — ຂໍ້ຄວາມ, ຮູບພາບ, ການສະຫຼັບ model ແລະ ລະດັບຄວາມຄິດ, ທັງໝົດຈາກ browser. |
-| 🆕 **ເລີ່ມ session ໃໝ່** | ສ້າງ session ໃໝ່ກັບ project path ໃດກໍໄດ້, ໂດຍກົງຈາກ web UI. |
-| 📡 **Streaming ແບບ live** | ເບິ່ງຄຳຕອບຂອງ pi stream ແບບ real time ດ້ວຍ latency ~ms. Follow mode ຊ່ວຍໃຫ້ເຈົ້າຢູ່ກັບຂໍ້ຄວາມຫຼ້າສຸດຕະຫຼອດ. |
-| 🎯 **ຊີ້ນຳ & ຈັດຄິວ** | ສົ່ງຂໍ້ຄວາມຕໍ່ໄປຂະນະທີ່ pi ຍັງເຮັດວຽກຢູ່ ເພື່ອຊີ້ນຳຄຳຕອບປັດຈຸບັນ, ຫຼື ຈັດຄິວຂໍ້ຄວາມ (ພ້ອມຮູບພາບ) ໃຫ້ສົ່ງເມື່ອມັນເຮັດວຽກສຳເລັດ. ຂໍ້ຄວາມທີ່ຈັດຄິວໄວ້ຈະຖືກເກັບໄວ້ໃນ server, ດັ່ງນັ້ນມັນຈະສົ່ງອອກຢູ່ ແມ້ແຕ່ເຈົ້າປິດ browser. |
-| ⚡ **Slash commands & @mentions** | ພິມ `/` ເພື່ອເລືອກ prompt template ຫຼື skill, ຫຼື `@` ເພື່ອ autocomplete ໄຟລ໌ ຫຼື ໂຟນເດີຈາກ project. |
-| ❓ **Question cards** | ເມື່ອ pi ຖາມຄຳຖາມແບບຫຼາຍທາງເລືອກ, ຕອບໄດ້ໂດຍການຄລິກເລືອກຕົວເລືອກ. |
-| 🌲 **ມຸມມອງ Tree** | ນຳທາງ message tree ພື້ນເມືອງຂອງ pi ໃນ tab Outline — ເຫັນໂຄງສ້າງການສົນທະນາທັງໝົດ, ໂດດໄປຍັງ branch ໃດກໍໄດ້, ກັ່ນກອງມັນ, ແລະ ຕິດປ້າຍລາຍການທີ່ເຈົ້າຢາກຫາອີກເທື່ອໜຶ່ງ. |
-| 🔀 **Fork & clone** | Fork session ຈາກຂໍ້ຄວາມໃດກໍໄດ້ ເພື່ອສຳຫຼວດທິດທາງອື່ນໂດຍບໍ່ເສຍຈຸດທີ່ເຈົ້າຢູ່, ຫຼື clone session ທັງໝົດ. |
-| 🔍 **ເບິ່ງ & ຄົ້ນຫາ** | ເບິ່ງ session ຕາມ project ໃນ sidebar, ຄົ້ນຫາຕາມຊື່, ຫຼື ໂດດດ້ວຍ `⌘K` — ປະຫວັດ session ທັງໝົດຂອງເຈົ້າໃນພາບດຽວ. ເລືອກໄດ້ວ່າ project ໃດຈະສະແດງຈາກ Manage Projects. |
-| 🗄️ **ປ່ຽນຊື່, ເກັບໄວ້ & ລຶບ** | ປ່ຽນຊື່ session, ແລະ ເກັບໄວ້ ຫຼື ລຶບ session ຫຼື project ທັງໝົດ, ຈາກ sidebar. session ທີ່ເກັບໄວ້ຈະຢູ່ໃນພາກ Archive ຈົນກວ່າເຈົ້າຈະກູ້ຄືນມັນ. |
-| 🏷️ **ຊື່ອັດຕະໂນມັດ** | session ຕັ້ງຊື່ຕົວເອງ. ເປີດໃຊ້ຕາມຄ່າເລີ່ມຕົ້ນດ້ວຍ heuristic ໃນຕົວແບບຟຣີ; ເລືອກ model ໃນ Settings ເພື່ອຊື່ທີ່ສະຫຼາດຂຶ້ນ. |
-| 🌿 **ການເຊື່ອມຕໍ່ Git** | ເຫັນ ແລະ ປ່ຽນຊື່ branch ປັດຈຸບັນ, ແລະ ຂໍໃຫ້ pi commit & push, ເປີດ draft PR, ຫຼື merge — ໂດຍກົງຈາກ session viewer. |
-| 🧾 **Diff review** | ເປີດ diff ຂອງ working tree ທີ່ຍັງບໍ່ໄດ້ commit (split ຫຼື unified), ໃສ່ຄຳເຫັນໃນແຕ່ລະບັນທັດ, ແລະ ສົ່ງ review ໃຫ້ pi. |
-| 📦 **Artifacts** | ໄຟລ໌ທີ່ pi ຂຽນ ແລະ code block ຂະໜາດໃຫຍ່ກວ່າ, ລວມໄວ້ໃນ tab ຂອງ sidebar ເພື່ອອ່ານ, ສຳເນົາ, ຫຼື ດາວໂຫຼດ. HTML, SVG ແລະ Markdown ມີ preview. |
-| 📝 **Scratchpad** | ຂຽນ note, todo, ຫຼື ຄວາມຄິດໄວໆ ຄຽງຂ້າງ session ຂອງເຈົ້າ ໂດຍບໍ່ຕ້ອງສະຫຼັບແອັບ. |
-| 💬 **ການໝາຍບັນທຶກ** | ໄຮລາຍ ແລະ ໃສ່ຄຳເຫັນໃນສ່ວນໃດກໍໄດ້ຂອງ session ຫຼື artifact, ແລ້ວສົ່ງ note ຂອງເຈົ້າໃຫ້ pi — ດີສຳລັບການ review ໂຄດ, ໃຫ້ feedback, ຫຼື bookmark ຊ່ວງສຳຄັນ. |
-| 🗨️ **btw chats** | ເປີດ side chat ແບບລອຍ ສຳລັບຄຳຖາມດ່ວນໆ ໂດຍບໍ່ລົບກວນ session ທີ່ເຈົ້າຢູ່. |
-| 📊 **ການໃຊ້ງານ & context** | ເບິ່ງວ່າ context window ໃຊ້ໄປແລ້ວເທົ່າໃດຈາກ composer, ແລະ ເບິ່ງ token, ຄ່າໃຊ້ຈ່າຍ ແລະ ການແບ່ງຕາມ model ຂອງ session ຈາກ session menu. |
-| 🗓️ **Schedules** | ແລ່ນ prompt ຕາມເວລາ — ທຸກຊົ່ວໂມງ, ທຸກມື້, ວັນເຮັດວຽກ, ທຸກອາທິດ, ຫຼື cron expression — ຈາກໜ້າ `/schedules`. ແຕ່ລະການແລ່ນຈະເລີ່ມ session ໃໝ່. |
-| 🎨 **Theme ແລະ ການປັບແຕ່ງ** | Dark, Light, Nord, Dracula, ຫຼື theme ຂອງເຈົ້າເອງ. ເລືອກຟອນ interface, content ແລະ code ພ້ອມຂະໜາດ, ແລະ ກຳນົດວ່າ thinking ແລະ tool call ຈະສະແດງຕາມຄ່າເລີ່ມຕົ້ນ ຫຼື ບໍ່ — ເຮັດໃຫ້ pi-web ຮູ້ສຶກວ່າເປັນ *ຂອງເຈົ້າ*. |
-| 🌐 **ຫຼາຍພາສາ** | 14 ພາສາໃນຕົວ (English, Español, Français, Deutsch, 中文, 日本語, Bahasa Indonesia, Bahasa Melayu, Tiếng Việt, ไทย, Filipino, မြန်မာ, ភាសាខ្មែរ, ລາວ). ເພີ່ມພາສາຂອງເຈົ້າເອງໄດ້ຈາກ Settings. |
-| 🐱 **ສຸຂະພາບ ແລະ pomodoro** | vibe coding ຫຼາຍເກີນໄປບໍ່ດີຕໍ່ສຸຂະພາບ. ມີ pomodoro timer ໃນຕົວພ້ອມແມວຄູ່ໃຈ ແລະ ການເຕືອນໃຫ້ນອນ ເພື່ອໃຫ້ເຈົ້າມີຄວາມສົມດຸນ. |
-| 📤 **ແບ່ງປັນ & export** | ດາວໂຫຼດ session ເປັນ JSONL, ຫຼື ແບ່ງປັນ snapshot ແບບ static ເປັນ GitHub Gist ແບບລັບ ພ້ອມລິ້ງ preview ແບບ `pi.dev`. ສຳເນົາລິ້ງໄປຍັງຂໍ້ຄວາມໃດກໍໄດ້. |
-| 🔔 **ການແຈ້ງເຕືອນ** | ສຽງ ແລະ ການແຈ້ງເຕືອນເມື່ອຄຳຕອບພ້ອມ, ພ້ອມທາງເລືອກສຽງເຕືອນ — ຮັບຮູ້ຄວາມເຄື່ອນໄຫວໄດ້ ແມ້ແຕ່ pi-web ຢູ່ໃນ tab ອື່ນ. ຜ່ານ HTTPS ທ່ານຍັງໄດ້ຮັບ push notification ນຳ. |
-| 🌍 **ການເຂົ້າເຖິງໄລຍະໄກ** | ເຂົ້າເຖິງ pi-web ຈາກອຸປະກອນໃດກໍໄດ້ໃນ tailnet ຂອງເຈົ້າຜ່ານ Tailscale HTTPS, ປ້ອງກັນດ້ວຍ token. `/remote` ໃນ pi ຈະສະແດງລະຫັດ QR ໃຫ້ສະແກນ. |
-| 🖥️ **ສົ່ງຕໍ່ໄປ terminal** | ສຳເນົາຄຳສັ່ງ `pi --session` ເພື່ອສືບຕໍ່ session ໃນ terminal. pi ໃນ terminal ທີ່ໃຊ້ session ດຽວກັນຈະສະແດງຄຳຕອບຂອງ pi-web ແບບ stream ສົດໆ, ແລະ `/refresh` ຈະດຶງຂໍ້ຄວາມທີ່ຂຽນຈາກ browser ເຂົ້າມາ. |
-| ⬆️ **ການອັບເດດໃນແອັບ** | ກວດສອບເວີຊັນໃໝ່ ແລະ ອັບເດດ & ຣີສະຕາດຈາກ session menu (desktop). |
-| ⌨️ **ປຸ່ມລັດ keyboard** | ການນຳທາງແບບ Vim, ການກະທຳດ່ວນ — [ອ້າງອີງເຕັມ →](keyboard-shortcuts.md) |
-| 🤖 **ຜູ້ຊ່ວຍສ່ວນຕົວ** | ປ່ຽນ pi-web ໃຫ້ເປັນ AI assistant ຂອງເຈົ້າເອງ ທີ່ຢູ່ໃນຄອມພິວເຕີຂອງເຈົ້າ — ຄືກັບ OpenClaw ຫຼື Hermes. [ຕັ້ງຄ່າ →](personal-assistant.md) |
-| 🗓️ **ສົນທະນາກັບຕາຕະລາງ** | ຈາກ session ຂອງ pi, ເວົ້າວ່າ “ເພີ່ມ schedule ເວລາ 2 ໂມງເຊົ້າຕາມເວລາສິງກະໂປ ໃຫ້ …” — `/skill:pi-web-schedule`. |
-| 📝 **ສົນທະນາກັບ note ແລະ settings** | “ຂຽນສິ່ງນີ້ລົງໃນ note” (`/skill:pi-web-notes`) ຫຼື “ສະຫຼັບເປັນ dark mode” (`/skill:pi-web-settings`). |
+| 📱 **PWA** | ຕິດຕັ້ງ pi-web ເປັນ Progressive Web App ໃນ desktop, ໂທລະສັບ ຫຼື tablet ເພື່ອໃຫ້ຮູ້ສຶກຄື native. |
+| 🔄 **ສືບຕໍ່ sessions** | ກັບມາເຮັດການສົນທະນາໃດກໍໄດ້ຈາກຈຸດທີ່ເຈົ້າຢຸດໄວ້ — ຂໍ້ຄວາມ, ຮູບພາບ, ການສະຫຼັບ model ແລະ thinking-level, ທັງໝົດຈາກ browser. |
+| 🆕 **ເລີ່ມ session ໃໝ່** | ສ້າງ session ໃໝ່ສຳລັບ project path ໃດກໍໄດ້, ໂດຍກົງຈາກ web UI. |
+| 📡 **Live streaming** | ເບິ່ງການຕອບສະໜອງຂອງ pi streaming ແບບ real time ດ້ວຍ latency ~ms. Follow mode ຈະລັອກເຈົ້າໃຫ້ຢູ່ກັບຂໍ້ຄວາມລ່າສຸດ. |
+| 🎯 **Steer & queue** | ສົ່ງຂໍ້ຄວາມຕື່ມຂະນະທີ່ pi ຍັງເຮັດວຽກຢູ່ ເພື່ອ steer ການຕອບສະໜອງປັດຈຸບັນ, ຫຼື queue ຂໍ້ຄວາມ (ພ້ອມຮູບພາບ) ເພື່ອສົ່ງເມື່ອມັນເຮັດສຳເລັດ. ຂໍ້ຄວາມທີ່ queue ໄວ້ຈະຖືກເກັບໄວ້ໃນ server, ດັ່ງນັ້ນມັນຈະຍັງຖືກສົ່ງອອກເຖິງແມ່ນເຈົ້າປິດ browser. |
+| ⚡ **Slash commands & @mentions** | ພິມ `/` ເພື່ອເລືອກ prompt template ຫຼື skill, ຫຼື `@` ເພື່ອ autocomplete ໄຟລ໌ ຫຼື folder ຈາກ project. |
+| ❓ **Question cards** | ເມື່ອ pi ຖາມຄຳຖາມແບບຫຼາຍທາງເລືອກ, ຕອບໄດ້ໂດຍການຄລິກທາງເລືອກ. |
+| 🌲 **Tree view** | ເບິ່ງ message tree ພື້ນເມືອງຂອງ pi ໃນ Outline tab — ເບິ່ງໂຄງສ້າງການສົນທະນາທັງໝົດ, ກະໂດດໄປສາຂາໃດກໍໄດ້, ກັ່ນຕອງ, ແລະຕິດປ້າຍລາຍການທີ່ເຈົ້າຢາກຊອກຄືນ. |
+| 🔀 **Fork & clone** | Fork session ຈາກຂໍ້ຄວາມໃດກໍໄດ້ ເພື່ອສຳຫຼວດທິດທາງອື່ນໂດຍບໍ່ສູນເສຍຈຸດທີ່ເຈົ້າຢູ່, ຫຼື clone session ທັງໝົດ. |
+| 🔍 **Browse & search** | ເບິ່ງ session ຕາມ project ໃນ sidebar, ຄົ້ນຫາຕາມຊື່, ຫຼືກະໂດດດ້ວຍ `⌘K` — ເບິ່ງປະຫວັດ session ທັງໝົດຂອງເຈົ້າໃນບ່ອນດຽວ. ເລືອກວ່າ project ໃດຈະສະແດງຈາກ Manage Projects. |
+| 🗄️ **Rename, archive & delete** | ປ່ຽນຊື່ session, ແລະ archive ຫຼືລຶບ session ຫຼື project ທັງໝົດ, ຈາກ sidebar. Session ທີ່ archive ໄວ້ຈະຢູ່ໃນ Archive section ຈົນກວ່າເຈົ້າຈະ restore ມັນ. |
+| 🏷️ **Auto-titles** | Session ຕັ້ງຊື່ໂຕເອງ. ເປີດໃຊ້ໂດຍຄ່າເລີ່ມຕົ້ນດ້ວຍ heuristic ໃນຕົວທີ່ບໍ່ເສຍຄ່າ; ເລືອກ model ໃນ Settings ເພື່ອໃຫ້ຊື່ສະຫຼາດຂຶ້ນ. |
+| 🌿 **Git integration** | ເບິ່ງ ແລະປ່ຽນຊື່ branch ປັດຈຸບັນ, ແລະຂໍໃຫ້ pi commit & push, ເປີດ draft PR, ຫຼື merge ມັນ — ໂດຍກົງຈາກ session viewer. |
+| 🧾 **Diff review** | ເປີດ working-tree diff ທີ່ຍັງບໍ່ໄດ້ commit (split ຫຼື unified), ສະແດງຄຳເຫັນໃສ່ແຖວ, ແລະສົ່ງ review ໃຫ້ pi. |
+| 📦 **Artifacts** | ໄຟລ໌ທີ່ pi ຂຽນ ແລະ code block ຂະໜາດໃຫຍ່, ລວບລວມໄວ້ໃນ sidebar tab ເພື່ອອ່ານ, ສຳເນົາ ຫຼືດາວໂຫຼດ. HTML, SVG ແລະ Markdown ມີ preview. |
+| 📝 **Scratchpad** | ຂຽນບັນທຶກ, todos ຫຼືຄວາມຄິດສັ້ນໆ ຄຽງກັບ sessions ຂອງເຈົ້າໂດຍບໍ່ຕ້ອງສະຫຼັບ app. |
+| 💬 **Annotations** | Highlight ແລະສະແດງຄຳເຫັນໃສ່ສ່ວນໃດກໍໄດ້ຂອງ session ຫຼື artifact, ແລ້ວສົ່ງບັນທຶກຂອງເຈົ້າໃຫ້ pi — ດີສຳລັບ code review, feedback ຫຼື bookmark ຊ່ວງເວລາສຳຄັນ. |
+| 🗨️ **btw chats** | ເປີດ side chat ແບບລອຍ ສຳລັບຄຳຖາມດ່ວນໆ ໂດຍບໍ່ລົບກວນ session ທີ່ເຈົ້າກຳລັງຢູ່. |
+| 📊 **Usage & context** | ເບິ່ງວ່າ context window ເຕັມແຄ່ໃດຈາກ composer, ແລະ token, ຄ່າໃຊ້ຈ່າຍ ແລະການແບ່ງຕາມ model ຂອງ session ຈາກ session menu. |
+| 🗓️ **Schedules** | ຮັນ prompt ຕາມເວລາ — ທຸກຊົ່ວໂມງ, ທຸກມື້, ວັນເຮັດວຽກ, ທຸກອາທິດ ຫຼື cron expression — ຈາກໜ້າ `/schedules`. ແຕ່ລະຄັ້ງທີ່ຮັນຈະເລີ່ມ session ໃໝ່. |
+| 🎨 **Themes & customization** | Dark, Light, Nord, Dracula ຫຼື theme ຂອງເຈົ້າເອງ. ເລືອກ font ສຳລັບ interface, content ແລະ code ພ້ອມຂະໜາດ, ແລະຕັ້ງວ່າຈະສະແດງ thinking ແລະ tool calls ໂດຍຄ່າເລີ່ມຕົ້ນຫຼືບໍ່ — ເຮັດໃຫ້ pi-web ຮູ້ສຶກວ່າເປັນ *ຂອງເຈົ້າ*. |
+| 🌐 **Multi-language** | 14 ພາສາໃນຕົວ (English, Español, Français, Deutsch, 中文, 日本語, Bahasa Indonesia, Bahasa Melayu, Tiếng Việt, ไทย, Filipino, မြန်မာ, ភាសាខ្មែរ, ລາວ). ເພີ່ມພາສາຂອງເຈົ້າເອງຈາກ Settings. |
+| 🐱 **Wellness & pomodoro** | vibe coding ຫຼາຍເກີນໄປບໍ່ດີຕໍ່ສຸຂະພາບ. ມີ pomodoro timer ໃນຕົວ ພ້ອມເພື່ອນແມວ ແລະການເຕືອນນອນ ເພື່ອຮັກສາຄວາມສົມດຸນ. |
+| 📤 **Share & export** | ດາວໂຫຼດ session ເປັນ JSONL, ຫຼືແບ່ງປັນ static snapshot ເປັນ secret GitHub Gist ພ້ອມລິ້ງ preview `pi.dev`. ສຳເນົາລິ້ງຂອງຂໍ້ຄວາມໃດກໍໄດ້. |
+| 🔔 **Notifications** | ສຽງ ແລະ notification ເມື່ອການຕອບສະໜອງພ້ອມ, ພ້ອມທາງເລືອກສຽງ chime — ຢູ່ໃນ loop ສະເໝີເຖິງແມ່ນ pi-web ຢູ່ໃນ tab ອື່ນ. ຜ່ານ HTTPS ຍັງໄດ້ push notifications. |
+| 🌍 **Remote access** | ເຂົ້າເຖິງ pi-web ຈາກອຸປະກອນໃດກໍໄດ້ໃນ tailnet ຂອງເຈົ້າຜ່ານ Tailscale HTTPS, ປົກປ້ອງດ້ວຍ token. `/remote` ໃນ pi ຈະສະແດງ QR code ໃຫ້ສະແກນ. |
+| 🖥️ **Terminal handoff** | ສຳເນົາຄຳສັ່ງ `pi --session` ເພື່ອສືບຕໍ່ session ໃນ terminal. pi ໃນ terminal ທີ່ໃຊ້ session ດຽວກັນຈະສະແດງຄຳຕອບຂອງ pi-web streaming ແບບ live, ແລະ `/refresh` ຈະດຶງຂໍ້ຄວາມທີ່ຂຽນຈາກ browser ເຂົ້າມາ. |
+| ⬆️ **In-app updates** | ກວດຫາ version ໃໝ່ ແລະອັບເດດ & restart ຈາກ session menu (desktop). |
+| ⌨️ **Keyboard shortcuts** | ການນຳທາງແບບ Vim, quick actions — [ເອກະສານອ້າງອີງເຕັມ →](keyboard-shortcuts.md) |
+| 🤖 **Personal assistant** | ປ່ຽນ pi-web ໃຫ້ເປັນ AI assistant ຂອງເຈົ້າເອງທີ່ຢູ່ໃນຄອມພິວເຕີ — ຄືກັບ OpenClaw ຫຼື Hermes. [ຕັ້ງຄ່າມັນ →](personal-assistant.md) |
+| 🗣️ **ເວົ້າກັບ pi-web** | ຈາກ pi session, ເວົ້າວ່າ “ເພີ່ມ schedule ເວລາ 2am ເວລາສິງຄະໂປຣໃຫ້ …”, “ປ່ຽນຊື່ session ນີ້”, “ເລີ່ມ session ໃນ ~/blog ແລະຖາມມັນວ່າ …”, “ຂຽນສິ່ງນີ້ໃນ notes” ຫຼື “ສະຫຼັບໄປ dark mode” — `/skill:pi-web`. |
 
 ---
 
@@ -90,36 +89,36 @@ pi-web ເປັນ PWA (Progressive Web App), ດັ່ງນັ້ນເຈົ
 
 | ຖ້າເຈົ້າກຳລັງຊອກຫາ… | ອ່ານ |
 |---|---|
-| ວິທີຕິດຕັ້ງ, ຕັ້ງຄ່າ ແລະ ໃຊ້ pi-web | [install.md](install.md) |
-| ໃຊ້ pi-web ເປັນຜູ້ຊ່ວຍສ່ວນຕົວ | [personal-assistant.md](personal-assistant.md) |
-| ອ້າງອີງປຸ່ມລັດ keyboard | [keyboard-shortcuts.md](keyboard-shortcuts.md) |
-| ເປັນຫຍັງ pi-web ຈຶ່ງມີຢູ່ | [why.md](why.md) |
-| ມີຫຍັງຕໍ່ໄປ | [roadmap.md](roadmap.md) |
-| ມີປັນຫາຕິດຕັ້ງບໍ? ໃຫ້ LLM ຂອງເຈົ້າແກ້ໃຫ້ — ສົ່ງລິ້ງ llm-debug.md ໃຫ້ມັນ | [llm-debug.md](llm-debug.md) |
+| ວິທີຕິດຕັ້ງ, ຕັ້ງຄ່າ ແລະໃຊ້ pi-web | [install.md](install.md) |
+| ໃຊ້ pi-web ເປັນ personal assistant | [personal-assistant.md](personal-assistant.md) |
+| ເອກະສານອ້າງອີງ keyboard shortcuts | [keyboard-shortcuts.md](keyboard-shortcuts.md) |
+| ເປັນຫຍັງຈຶ່ງມີ pi-web | [why.md](why.md) |
+| ສິ່ງທີ່ຈະມາຕໍ່ໄປ | [roadmap.md](roadmap.md) |
+| ມີບັນຫາການຕິດຕັ້ງບໍ? ໃຫ້ LLM ຂອງເຈົ້າແກ້ — ວາງລິ້ງ llm-debug.md ໃຫ້ມັນ | [llm-debug.md](llm-debug.md) |
 
 ---
 
-## ພາບໜ້າຈໍ
+## ຮູບໜ້າຈໍ
 
-| ເດັສທັອບ | ມືຖື |
+| Desktop | ມືຖື |
 |---|---|
-| ![ເດັສທັອບ](../assets/pi-web-desktop-screenshot.png) | ![ມືຖື](../assets/pi-web-mobile-screenshot.png) |
+| ![ໜ້າຈໍ desktop](../assets/pi-web-desktop-screenshot.png) | ![ໜ້າຈໍມືຖື](../assets/pi-web-mobile-screenshot.png) |
 
 ---
 
 ## 💛 ສະໜັບສະໜູນ
 
-pi-web ຖືກສ້າງຂຶ້ນດ້ວຍຄວາມຮັກ ແລະ ຄືນທີ່ອົດນອນຫຼາຍຄືນ. ຂ້ອຍຈ່າຍຄ່າ coding plans (Claude Code, OpenCode, ແລະອື່ນໆ) ເອງ ເພື່ອໃຫ້ໂຄງການນີ້ກ້າວຕໍ່ໄປ. ຖ້າ pi-web ມີປະໂຫຍດຕໍ່ເຈົ້າ, ການສະໜັບສະໜູນຂອງເຈົ້າຈະມີຄວາມໝາຍຫຼາຍ.
+pi-web ຖືກສ້າງຂຶ້ນດ້ວຍຄວາມຮັກ ແລະຫຼາຍຄືນທີ່ຕ້ອງນອນດຶກ. ຂ້ອຍຈ່າຍຄ່າ coding plans (Claude Code, OpenCode ແລະອື່ນໆ) ຈາກກະເປົ໋າເອງ ເພື່ອຮັກສາໂຄງການນີ້ໃຫ້ກ້າວຕໍ່ໄປ. ຖ້າ pi-web ມີປະໂຫຍດກັບເຈົ້າ, ການສະໜັບສະໜູນຂອງເຈົ້າຈະມີຄ່າຫຼາຍທີ່ສຸດ.
 
-**ວິທີທີ່ຊ່ວຍໄດ້:**
+**ວິທີທີ່ຈະຊ່ວຍ:**
 
-- 💰 **[ສະໜັບສະໜູນທາງ GitHub](https://github.com/sponsors/setkyar)** — ຊ່ວຍຄ່າເຄື່ອງມືທີ່ເຮັດໃຫ້ສິ່ງນີ້ເປັນໄປໄດ້
-- ☕ **[ລ້ຽງກາເຟຂ້ອຍຈອກໜຶ່ງ](https://buymeacoffee.com/setkyar)** — ທຸກໆເລັກນ້ອຍກໍຊ່ວຍໄດ້
-- ⭐ **ກົດ Star repo** — ບໍ່ເສຍຄ່າຫຍັງ ແລະ ຊ່ວຍໃຫ້ຄົນຄົ້ນພົບ pi-web ຫຼາຍຂຶ້ນ
-- 📢 **ແບ່ງປັນໃຫ້ໝູ່ ແລະ ຄອບຄົວ** — ຖ້າເຈົ້າຮູ້ຈັກຄົນທີ່ຈະມັກ pi-web, ສົ່ງຕໍ່ໃຫ້ເຂົາເຈົ້າ
+- 💰 **[Sponsor on GitHub](https://github.com/sponsors/setkyar)** — ຊ່ວຍອອກຄ່າເຄື່ອງມືທີ່ເຮັດໃຫ້ສິ່ງນີ້ເປັນໄປໄດ້
+- ☕ **[Buy me a coffee](https://buymeacoffee.com/setkyar)** — ທຸກຢ່າງນ້ອຍໆກໍຊ່ວຍໄດ້
+- ⭐ **Star repo** — ບໍ່ເສຍຫຍັງເລີຍ ແລະຊ່ວຍໃຫ້ຄົນອື່ນຄົ້ນພົບ pi-web ຫຼາຍຂຶ້ນ
+- 📢 **ແບ່ງປັນກັບໝູ່ ແລະຄອບຄົວ** — ຖ້າເຈົ້າຮູ້ຈັກໃຜທີ່ຈະມັກ pi-web, ສົ່ງໃນຫາພວກເຂົາ
 
-ສະໜັບສະໜູນບໍ່ໄດ້ບໍ? ບໍ່ເປັນຫຍັງເລີຍ — ການກົດ star ແລະ ແບ່ງປັນກໍມີຄວາມໝາຍຫຼາຍແລ້ວ. ຂອບໃຈທີ່ຢູ່ທີ່ນີ້. 🙏
+ບໍ່ສາມາດ sponsor ໄດ້ເລີຍບໍ? ບໍ່ເປັນຫຍັງ — ການ star ແລະແບ່ງປັນກໍຊ່ວຍໄດ້ຫຼາຍ. ຂອບໃຈທີ່ຢູ່ນຳກັນ. 🙏
 
 ---
 
-ຂໍໃຫ້ມີຄວາມສຸກກັບການຂຽນໂຄດ! 🚀
+ຂໍໃຫ້ coding ມ່ວນ! 🚀
