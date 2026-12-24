@@ -73,6 +73,7 @@ Want more than coding? Turn it into a dedicated [personal assistant](personal-as
 | 🗓️ **Schedules** | Run a prompt on a timer — hourly, daily, weekdays, weekly, or a cron expression — from the `/schedules` page. Each run starts a new session. |
 | 🎨 **Themes & customization** | Dark, Light, Nord, Dracula, or your own custom theme. Choose the interface, content, and code fonts and their sizes, and set whether thinking and tool calls show by default — make pi-web feel like *yours*. |
 | 🌐 **Multi-language** | 14 built-in languages (English, Español, Français, Deutsch, 中文, 日本語, Bahasa Indonesia, Bahasa Melayu, Tiếng Việt, ไทย, Filipino, မြန်မာ, ភាសាខ្មែរ, ລາວ). Add your own custom language from Settings. |
+| 🔌 **MCP servers** | Add, edit, disable, or remove your global MCP servers from Settings instead of editing `mcp.json` by hand. New sessions pick up the change; send `/reload` in one that is already running. |
 | 🐱 **Wellness & pomodoro** | Too much vibe coding isn't healthy. Built-in pomodoro timer with a cat companion and sleep reminders to keep you balanced. |
 | 📤 **Share & export** | Download a session as JSONL, or share a static snapshot as a secret GitHub Gist with a `pi.dev` preview link. Copy a link to any single message. |
 | 🔔 **Notifications** | A sound and a notification when a response is ready, with a choice of chimes — stay in the loop even when pi-web is in another tab. Over HTTPS you also get push notifications. |

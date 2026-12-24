@@ -330,3 +330,86 @@
 .settings-custom-languages-status.is-error {
   color: var(--danger, #e06c75);
 }
+
+/* MCP servers (user-level mcp.json editor). */
+.settings-mcp-path,
+.settings-mcp-summary {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  overflow-wrap: anywhere;
+}
+.settings-mcp-server-label {
+  min-width: 0;
+}
+.settings-mcp-badge {
+  margin-left: 8px;
+  padding: 1px 7px;
+  border: 1px solid var(--dim);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.75em;
+  vertical-align: middle;
+}
+.settings-mcp-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.settings-mcp-actions .settings-link {
+  padding: 7px 9px;
+}
+.settings-link:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.settings-mcp-add {
+  gap: 6px;
+}
+.settings-mcp-status.is-error {
+  color: var(--danger, #e06c75);
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+/* A <form> is the first of its type, which would drop the row separator. */
+form.settings-row.settings-mcp-form {
+  gap: 14px;
+  border-top: 1px solid var(--dim);
+}
+.settings-mcp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: var(--text);
+}
+.settings-mcp-field .hint,
+.settings-mcp-form > .hint {
+  color: var(--muted);
+  font-size: 0.9em;
+}
+.settings-mcp-field input,
+.settings-mcp-field select,
+.settings-mcp-field textarea {
+  box-sizing: border-box;
+  width: 100%;
+  background: var(--input-bg, var(--surface-2));
+  color: var(--text);
+  border: 1px solid var(--dim);
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 1em;
+  font-family: inherit;
+}
+.settings-mcp-field textarea,
+.settings-mcp-field input[data-mcp-field="command"],
+.settings-mcp-field input[data-mcp-field="url"],
+.settings-mcp-field input[data-mcp-field="cwd"] {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.9em;
+}
+.settings-mcp-field textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+.settings-mcp-field input[readonly] {
+  opacity: 0.6;
+}

@@ -450,6 +450,54 @@ export default {
   'settings.catSleep': '睡眠リマインダー（分）',
   'settings.catSleepHint': '眠そうなネコがロックするまで留まる時間。',
 
+  'settings.mcpServers': 'MCP サーバー',
+  'settings.mcpIntro':
+    'Model Context Protocol サーバーは pi に追加のツールを提供します。これらはユーザーレベルのサーバーで、すべてのプロジェクトで利用できます。',
+  'settings.mcpApplyHint':
+    '変更は新しいセッションに適用されます。すでに実行中のセッションでは /reload を送信してください。',
+  'settings.mcpConfigError': 'このファイルは手動で修正されるまでここでは編集できません: {error}',
+  'settings.mcpEmpty': 'MCP サーバーはまだありません。',
+  'settings.mcpIncomplete': 'コマンドまたは URL がありません',
+  'settings.mcpAdd': 'サーバーを追加',
+  'settings.mcpAddTitle': 'MCP サーバーを追加',
+  'settings.mcpEditTitle': '「{name}」を編集',
+  'settings.mcpEdit': '編集',
+  'settings.mcpEditNamed': '{name} を編集',
+  'settings.mcpRemove': '削除',
+  'settings.mcpRemoveNamed': '{name} を削除',
+  'settings.mcpEnabled': '有効',
+  'settings.mcpEnabledNamed': '{name} を有効にする',
+  'settings.mcpConfirmRemove': 'MCP サーバー「{name}」を削除しますか？',
+  'settings.mcpConfirmRemoveMessage':
+    'そのエントリは mcp.json から削除されます。保存された OAuth サインインは保持されます。',
+  'settings.mcpName': '名前',
+  'settings.mcpNameHint': '英字、数字、_、- のみ使用できます。',
+  'settings.mcpTransport': 'タイプ',
+  'settings.mcpTransportStdio': 'ローカルコマンド（stdio）',
+  'settings.mcpTransportHttp': 'リモート URL（streamable HTTP）',
+  'settings.mcpCommand': 'コマンド',
+  'settings.mcpCommandHint':
+    'シェルのコマンドラインではなく、1 つの実行ファイルを指定します。引数は下に入力してください。',
+  'settings.mcpArgs': '引数',
+  'settings.mcpArgsHint': '1 行に 1 つの引数。',
+  'settings.mcpEnv': '環境変数',
+  'settings.mcpHeaders': 'ヘッダー',
+  'settings.mcpPairsHint':
+    '1 行に 1 つの KEY=VALUE。環境変数を読み取るには ${NAME} を使用します。保存されたリテラル値は ******** と表示されます。値を保持するにはそのままにしておいてください。',
+  'settings.mcpBadPair': 'KEY=VALUE が必要ですが、「{line}」が指定されました',
+  'settings.mcpCwd': '作業ディレクトリ',
+  'settings.mcpUrl': 'URL',
+  'settings.mcpUrlHint':
+    'streamable HTTP エンドポイント。通常は /mcp で終わります。レガシーの SSE エンドポイントはサポートされていません。',
+  'settings.mcpDescription': '説明',
+  'settings.mcpDescriptionHint':
+    'サーバーが提供する機能についての一文。pi がツールを見つけるのに役立ちます。',
+  'settings.mcpExposure': 'ツールの公開',
+  'settings.mcpExposureDefault': 'デフォルト（codemode）',
+  'settings.mcpExposureHint':
+    'codemode: スクリプトから呼び出されます。deferred: ツール検索で読み込まれます。direct: 常にモデルに宣言されます。hidden: 到達できません。',
+  'settings.mcpKeptFields': 'このエントリの他の設定はそのまま保持されます: {fields}',
+
   'settings.about': '概要',
   'settings.docs': 'ドキュメント',
   'settings.docsHint': 'pi-web のガイドとアーキテクチャドキュメント。',

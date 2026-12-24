@@ -64,6 +64,7 @@ pi-web/
 │   │   ├── diff.go             # /api/git/diff, /api/diff/reviews handlers
 │   │   ├── files.go            # /api/files handler + per-cwd file-walk cache
 │   │   ├── settings.go         # Server-backed user settings (/api/settings) + SPA shell helpers
+│   │   ├── mcp_servers.go      # /api/mcp-servers: edit pi's user-level <agentDir>/mcp.json (order-preserving, secrets masked)
 │   │   ├── btw.go              # btw scratch-chat registry: get/new + legacy migration (SQLite)
 │   │   ├── auto_title.go       # Auto-title sessions via OneShotPrompt; guards against clobbering user names
 │   │   ├── auto_title_heuristic.go # Heuristic fallback title from first user message
@@ -311,6 +312,7 @@ returns the worker to `idle` itself unless a run is already active.
 | `/api/scratchpad` | GET/POST | `handleGetScratchpad` / `handleSaveScratchpad` | Per-project scratchpad (SQLite) |
 | `/api/annotations` | GET/POST/DELETE | `handleAnnotations` | Per-session review annotations; mutations broadcast an `annotations` SSE snapshot (SQLite) |
 | `/api/settings` | GET/POST | `handleGetSettings` / `handleSaveSettings` | Server-backed user settings (SQLite) |
+| `/api/mcp-servers` | GET/POST | `handleGetMcpServers` / `handleUpdateMcpServers` | List and edit the user-level MCP servers in `<agentDir>/mcp.json`, the file pi reads. POST `{action: save\|remove\|set-enabled}`. See [MCP servers](#mcp-servers) |
 | `/api/btw` | GET | `handleGetBtw` | Resolve the btw scratch-chat session for a parent (SQLite) |
 | `/api/btw/new` | POST | `handleNewBtw` | Create a new btw scratch-chat session (SQLite) |
 | `/api/projects` | GET/POST | `handleApiProjects` / `handleUpdateProject` | List projects + filter state (`limit`/`offset`, optional `current` priority + `sessionLimit` bundled summaries, active session IDs per project, `filtered=1` to apply the enabled-projects allowlist with the current project always kept); enable/disable/register/remove, bulk enable-all/disable-all, enable-filter/disable-filter (SQLite) |
@@ -468,3 +470,14 @@ Three signals are OR'd together to determine if a session is "running":
 3. **Recent file activity**: JSONL file modtime within 800 ms
 
 Status changes are broadcast as SSE `status-delta` events to `__all__` subscribers. A 1-second sweeper periodically revalidates all known running sessions to clean up stale states.
+
+## MCP servers
+
+`mcp_servers.go` lets the Settings page edit `<agentDir>/mcp.json`, the user-level MCP configuration that pi (0.99+) reads. pi-web only edits the file. It does not connect to servers, sign in to OAuth servers, or touch a project's `.pi/mcp.json`; those stay with `pi mcp` and `/mcp`.
+
+- **The file is pi's and the user's.** It is parsed into an order-preserving object (`orderedJSON`), and a save rewrites only the keys the form owns (`mcpEditedFields`). Top-level keys such as `$schema` and `autoEnableCodemode`, other servers, and entry fields the form does not edit (`oauth`, `auth`, `toolExposure`, `timeout`, `protocol`) come back out unchanged and in place. `GET` names those entry fields in `keptFields`.
+- **Secrets are masked.** `env` and `headers` values reach the browser as `********` unless they are a `${NAME}` reference or a `!command`. A save that sends the mask back keeps the stored value, so editing a server never requires retyping a token and the API never returns one.
+- **An unparsable file is never rewritten.** `GET` returns `200` with `configError`, and every `POST` answers `409`, so a hand-edit with a syntax error is not replaced by an empty configuration.
+- **Writes** are serialized by `mcpConfigMu`, go through a temp file and rename, follow a symlinked `mcp.json` to its target, keep the mode of an existing file, and create a new one as `0600`.
+- **Validation mirrors pi:** names match `[A-Za-z0-9_-]+`, names that differ only in `-`/`_` collide, `transport` is `stdio` (needs `command`) or `http` (needs an http/https `url`), and exposure is one of `codemode`, `deferred`, `direct`, `hidden`. Changing transport drops the other transport's fields, including `oauth` and `auth` when moving to stdio.
+- **Running workers are not reloaded.** pi reads `mcp.json` when a session starts or on `/reload`, so the page tells the user that changes apply to new sessions.

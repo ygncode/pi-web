@@ -450,6 +450,55 @@ export default {
   'settings.catSleep': 'Peringatan tidur (minit)',
   'settings.catSleepHint': 'Berapa lama kucing yang mengantuk bertahan sebelum mengunci.',
 
+  'settings.mcpServers': 'Pelayan MCP',
+  'settings.mcpIntro':
+    'Pelayan Model Context Protocol memberikan pi alat tambahan. Ini ialah pelayan peringkat pengguna anda, tersedia dalam setiap projek.',
+  'settings.mcpApplyHint':
+    'Perubahan terpakai untuk sesi baharu. Dalam sesi yang sedang berjalan, hantar /reload.',
+  'settings.mcpConfigError':
+    'Fail ini tidak boleh disunting di sini sehingga ia dibetulkan secara manual: {error}',
+  'settings.mcpEmpty': 'Belum ada pelayan MCP.',
+  'settings.mcpIncomplete': 'Tiada arahan atau URL',
+  'settings.mcpAdd': 'Tambah pelayan',
+  'settings.mcpAddTitle': 'Tambah pelayan MCP',
+  'settings.mcpEditTitle': 'Sunting “{name}”',
+  'settings.mcpEdit': 'Sunting',
+  'settings.mcpEditNamed': 'Sunting {name}',
+  'settings.mcpRemove': 'Buang',
+  'settings.mcpRemoveNamed': 'Buang {name}',
+  'settings.mcpEnabled': 'Didayakan',
+  'settings.mcpEnabledNamed': 'Dayakan {name}',
+  'settings.mcpConfirmRemove': 'Buang pelayan MCP “{name}”?',
+  'settings.mcpConfirmRemoveMessage':
+    'Entrinya dipadam daripada mcp.json. Log masuk OAuth yang disimpan untuknya dikekalkan.',
+  'settings.mcpName': 'Nama',
+  'settings.mcpNameHint': 'Huruf, digit, _ dan - sahaja.',
+  'settings.mcpTransport': 'Jenis',
+  'settings.mcpTransportStdio': 'Arahan setempat (stdio)',
+  'settings.mcpTransportHttp': 'URL jauh (HTTP boleh strim)',
+  'settings.mcpCommand': 'Arahan',
+  'settings.mcpCommandHint':
+    'Satu boleh laksana, bukan baris arahan shell. Letakkan argumen di bawah.',
+  'settings.mcpArgs': 'Argumen',
+  'settings.mcpArgsHint': 'Satu argumen setiap baris.',
+  'settings.mcpEnv': 'Pemboleh ubah persekitaran',
+  'settings.mcpHeaders': 'Pengepala',
+  'settings.mcpPairsHint':
+    'Satu KEY=VALUE setiap baris. Gunakan ${NAME} untuk membaca pemboleh ubah persekitaran. Nilai literal yang disimpan ditunjukkan sebagai ********; biarkan ia di tempatnya untuk mengekalkan nilai.',
+  'settings.mcpBadPair': 'Dijangka KEY=VALUE, diterima “{line}”',
+  'settings.mcpCwd': 'Direktori kerja',
+  'settings.mcpUrl': 'URL',
+  'settings.mcpUrlHint':
+    'Titik akhir HTTP boleh strim, selalunya berakhir dengan /mcp. Titik akhir SSE lama tidak disokong.',
+  'settings.mcpDescription': 'Penerangan',
+  'settings.mcpDescriptionHint':
+    'Satu ayat tentang apa yang ditawarkan oleh pelayan. Membantu pi mencari alatnya.',
+  'settings.mcpExposure': 'Pendedahan alat',
+  'settings.mcpExposureDefault': 'Lalai (codemode)',
+  'settings.mcpExposureHint':
+    'codemode: dipanggil daripada skrip. deferred: dimuat oleh carian alat. direct: sentiasa diisytiharkan kepada model. hidden: tidak boleh dicapai.',
+  'settings.mcpKeptFields': 'Tetapan lain dalam entri ini dikekalkan seperti sedia ada: {fields}',
+
   'settings.about': 'Perihal',
   'settings.docs': 'Dokumentasi',
   'settings.docsHint': 'Panduan dan dokumen seni bina untuk pi-web.',
