@@ -253,6 +253,9 @@ func (s *Server) handleSaveSettings(w http.ResponseWriter, r *http.Request) {
 
 	out := s.getSettings()
 	s.notifySettingsChanged(out)
+	if _, ok := body.Settings[settingShowBtwInIndex]; ok {
+		s.sendSessionIndexEvent("reset")
+	}
 	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "settings": out})
 }
 

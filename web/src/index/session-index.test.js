@@ -1,0 +1,118 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { SessionIndex, matchesSessionQuery } from './session-index.svelte.js';
+import { loadedIndex, row } from './session-index.test-helpers.js';
+
+const ids = (sessions) => sessions.map((session) => session.id);
+const snapshot = (seq, sessions, epoch = 'e1') => ({ epoch, seq, sessions, projects: [] });
+
+afterEach(() => vi.useRealTimers());
+
+describe('SessionIndex', () => {
+  it('applies changes in place and keeps sessions sorted by activity', async () => {
+    const { index, send } = await loadedIndex({
+      sessions: [
+        row('old', 'Old', '/repo/a', '2026-01-01T00:00:00Z'),
+        row('new', 'New', '/repo/a', '2026-01-02T00:00:00Z'),
+      ],
+    });
+    expect(ids(index.sessionsIn('/repo/a'))).toEqual(['new', 'old']);
+
+    send({
+      type: 'upsert',
+      session: row('old', 'Renamed', '/repo/a', '2026-01-03T00:00:00Z'),
+    });
+    expect(ids(index.sessionsIn('/repo/a'))).toEqual(['old', 'new']);
+    expect(index.sessionsIn('/repo/a')[0].name).toBe('Renamed');
+
+    send({ type: 'removed', id: 'new' });
+    expect(ids(index.sessionsIn('/repo/a'))).toEqual(['old']);
+
+    const revision = index.archiveRevision;
+    send({ type: 'archive' });
+    expect(index.archiveRevision).toBe(revision + 1);
+  });
+
+  it('lists a project first seen in a change, unless the filter hides it', async () => {
+    for (const [filterEnabled, projectEnabled, listed] of [
+      [false, false, true],
+      [true, false, false],
+      [true, true, true],
+    ]) {
+      const { index, send } = await loadedIndex({ filterEnabled });
+      send({ type: 'upsert', session: row('x', 'X', '/repo/new'), projectEnabled });
+      expect(index.projects().length).toBe(listed ? 1 : 0);
+      expect(ids(index.allSessions())).toEqual(listed ? ['x'] : []);
+      expect(index.projects('/repo/new')).toMatchObject([{ path: '/repo/new', sessionCount: 1 }]);
+    }
+  });
+
+  it('reloads after a reconnect only when changes were missed', async () => {
+    const fetchSnapshot = vi
+      .fn()
+      .mockResolvedValueOnce(snapshot(5, [row('a')]))
+      .mockResolvedValueOnce(snapshot(9, [row('a'), row('b')]));
+    const index = new SessionIndex({ fetchSnapshot });
+    await index.refresh();
+
+    index.applyChange({ type: 'hello', epoch: 'e1', seq: 5 });
+    expect(fetchSnapshot).toHaveBeenCalledTimes(1);
+
+    index.applyChange({ type: 'hello', epoch: 'e1', seq: 9 });
+    await vi.waitFor(() => expect(index.sessionsIn('/repo/a')).toHaveLength(2));
+    expect(fetchSnapshot).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    ['a gap in the numbering', { type: 'removed', id: 'a', epoch: 'e1', seq: 3 }],
+    ['a restarted server', { type: 'hello', epoch: 'e2', seq: 1 }],
+    ['a reset', { type: 'reset', epoch: 'e1', seq: 2 }],
+  ])('reloads after %s', async (_, change) => {
+    const fetchSnapshot = vi.fn().mockResolvedValue(snapshot(1, [row('a')]));
+    const index = new SessionIndex({ fetchSnapshot });
+    await index.refresh();
+    index.applyChange(change);
+    expect(fetchSnapshot).toHaveBeenCalledTimes(2);
+  });
+
+  it('applies changes that arrive during a load, dropping those it already has', async () => {
+    let resolve;
+    const fetchSnapshot = vi.fn(() => new Promise((done) => (resolve = done)));
+    const index = new SessionIndex({ fetchSnapshot });
+    const loading = index.refresh();
+    index.applyChange({ type: 'removed', id: 'a', epoch: 'e1', seq: 4 });
+    index.applyChange({ type: 'upsert', session: row('c'), epoch: 'e1', seq: 5 });
+    resolve(snapshot(4, [row('b')]));
+    await loading;
+    expect(ids(index.sessionsIn('/repo/a')).sort()).toEqual(['b', 'c']);
+    expect(fetchSnapshot).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the list when a reload fails and retries once', async () => {
+    vi.useFakeTimers();
+    const fetchSnapshot = vi
+      .fn()
+      .mockResolvedValueOnce(snapshot(1, [row('a')]))
+      .mockRejectedValue(new Error('offline'));
+    const index = new SessionIndex({ fetchSnapshot });
+    await index.refresh();
+    await index.refresh();
+    expect(index.error).toBe('offline');
+    expect(ids(index.sessionsIn('/repo/a'))).toEqual(['a']);
+    await vi.advanceTimersByTimeAsync(60000);
+    expect(fetchSnapshot).toHaveBeenCalledTimes(3);
+  });
+
+  it('matches the fields the server search uses', () => {
+    const session = {
+      name: 'Fix bug',
+      project: '/repo',
+      model: 'opus',
+      modelProvider: 'anthropic',
+      sessionUUID: 'uu-1',
+    };
+    for (const query of ['FIX', '/repo', 'anthropic/opus', 'uu-1', '']) {
+      expect(matchesSessionQuery(session, query)).toBe(true);
+    }
+    expect(matchesSessionQuery(session, 'nope')).toBe(false);
+  });
+});

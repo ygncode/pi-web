@@ -1833,34 +1833,6 @@
       scrollbar-gutter: stable;
     }
 
-    .sidebar-project-load-more {
-      padding: 14px 8px 6px;
-      color: var(--muted);
-      font-size: 9.5px;
-      line-height: 14px;
-      text-align: center;
-    }
-
-    .sidebar-project-load-more--error {
-      width: 100%;
-      color: var(--error);
-      background: transparent;
-      border: 0;
-      font: inherit;
-      cursor: pointer;
-    }
-
-    .sidebar-project-load-more-retry {
-      margin-left: 5px;
-      color: var(--accent);
-      font-weight: 600;
-    }
-
-    .sidebar-project-load-more--error:hover .sidebar-project-load-more-retry,
-    .sidebar-project-load-more--error:focus-visible .sidebar-project-load-more-retry {
-      text-decoration: underline;
-    }
-
     .sidebar-project-group + .sidebar-project-group {
       margin-top: 6px;
     }

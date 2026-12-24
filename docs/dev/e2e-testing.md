@@ -91,6 +91,9 @@ or conflicting cases across every project:
 - `session-sidebar.spec.ts` runs its active-session and running-status coverage
   only on Desktop Chrome; those behaviors are viewport-agnostic, while mobile
   drawer behavior is already covered by `mobile-layout.spec.ts`.
+- `session-index.spec.ts` checks on desktop layouts that sessions and projects
+  created outside the browser appear in the sidebar and ⌘K without list fetches.
+  The fetch-counting case runs its own server.
 - `session-sidebar-persist.spec.ts` checks that the left sidebar survives a
   session switch: same `#sidebar` node, no "Loading projects", expanded project
   and scroll kept, highlight and outline follow the new session. It runs that

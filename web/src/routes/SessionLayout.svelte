@@ -7,8 +7,8 @@
   //
   // Owned here, once per route visit: body classes + stored sidebar layout, the
   // drawer overlay wiring, sessionRuntime.layout, the index-wide status
-  // SSE (running sessions), and the manage-projects sheet that refreshes the
-  // persistent PROJECTS tab.
+  // SSE (running sessions and the live session index), and the manage-projects
+  // sheet.
   //
   // "/" renders this layout with no sessionId only when there is no session to
   // open yet: <SessionOnboarding> stands in for <SessionPage> and the first
@@ -28,6 +28,7 @@
   import { sessionRuntime } from '../session/session-runtime.js';
   import { isMobileLayout, setSidebarOpen, setupSidebarOverlay } from '../session/ui/sidebar.js';
   import { createStatusEvents } from '../shared/status-events.js';
+  import { sessionIndex } from '../index/session-index.svelte.js';
   import { latestSessionUrl } from '../index/home-view.js';
   import { t } from '../shared/i18n.js';
 
@@ -104,6 +105,7 @@
           runningSessionProjects.delete(id);
         }
       },
+      onSessionIndex: (change) => sessionIndex.applyChange(change),
       // A first session started outside this tab (terminal, another browser)
       // ends onboarding.
       onMessage: async (message) => {
@@ -113,6 +115,7 @@
       },
     });
     statusEvents.connect();
+    if (!sessionIndex.loaded) sessionIndex.refresh();
 
     return () => {
       statusEvents.cleanup();
@@ -123,14 +126,11 @@
     };
   });
 
-  // Manage-projects sheet, opened from the per-session header. Enabling or
-  // disabling a project changes what the PROJECTS tab lists, so every
-  // successful update bumps projectsRevision, which remounts that list.
+  // Manage-projects sheet, opened from the per-session header.
   let projects = $state([]);
   let projectsFilterEnabled = $state(false);
   let projectsBusy = $state(false);
   let projectsError = $state('');
-  let projectsRevision = $state(0);
 
   async function refreshProjectsList() {
     projectsError = '';
@@ -151,7 +151,7 @@
     projectsError = '';
     try {
       await defaultUpdateProject(path, action);
-      projectsRevision += 1;
+      sessionIndex.refresh();
       await refreshProjectsList();
     } catch (error) {
       projectsError = error.message || t('index.failedUpdateProject');
@@ -188,7 +188,6 @@
       {runningSessionIds}
       {runningSessionProjects}
       {unseenDoneSessionIds}
-      {projectsRevision}
     />
   {/if}
   {#if sessionId}

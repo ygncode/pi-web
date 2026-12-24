@@ -127,6 +127,7 @@ func (s *Server) maybeAutoTitleContext(ctx context.Context, sessID string) {
 		return
 	}
 	s.noteOwnWrite(sessID, resolved.Path)
+	s.publishSession(sessID)
 	s.broadcast(sessID, "reload")
 	s.broadcast(globalSessID, "reload")
 }

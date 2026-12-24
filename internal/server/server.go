@@ -114,6 +114,9 @@ type Server struct {
 	// auto_title.go), grouped so each subsystem owns its own fields + lock.
 	metrics   metricsState
 	autoTitle autoTitleState
+
+	// index numbers live session-list changes (see session_index.go).
+	index sessionIndex
 }
 
 // metricsState backs the metrics dashboard. startedAt drives process uptime;
@@ -181,6 +184,7 @@ func New(deps Deps) (*Server, error) {
 		runInstall:            deps.RunInstall,
 		runRestart:            deps.RunRestart,
 		disableBackgroundJobs: deps.DisableBackgroundJobs,
+		index:                 sessionIndex{epoch: newSessionIndexEpoch()},
 		metrics: metricsState{
 			startedAt: now(),
 			cpuLast:   make(map[int]cpuMark),
@@ -378,6 +382,7 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("/api/settings", s.getPostHandler(s.handleGetSettings, s.handleSaveSettings))
 	mux.HandleFunc("/api/btw", s.auth.Wrap(s.handleGetBtw))
 	mux.HandleFunc("/api/btw/new", s.auth.Wrap(s.handleNewBtw))
+	mux.HandleFunc("/api/session-index", s.auth.Wrap(s.handleApiSessionIndex))
 	mux.HandleFunc("/api/schedules", s.auth.Wrap(s.handleApiSchedules))
 	mux.HandleFunc("/api/schedule", s.auth.Wrap(s.handleApiSchedule))
 	mux.HandleFunc("/api/schedule/run", s.auth.Wrap(s.handleApiScheduleRun))
@@ -425,6 +430,18 @@ type sseClient struct {
 	sessID string
 	mu     sync.Mutex
 	queued map[string]bool
+	missed bool // an event was dropped; handleEvents resends the snapshots
+}
+
+func (s *Server) hasClient(sessID string) bool {
+	s.clientsMu.RLock()
+	defer s.clientsMu.RUnlock()
+	for _, c := range s.clients {
+		if c.sessID == sessID {
+			return true
+		}
+	}
+	return false
 }
 
 func (s *Server) addClient(sessID string) *sseClient {
@@ -441,8 +458,8 @@ func (s *Server) addClient(sessID string) *sseClient {
 
 // eventKey returns a coalescing key for msg. Events with the same non-empty
 // key are deduplicated while pending in a client's channel; an empty key
-// means "always deliver, drop on full" (status events self-heal via the
-// reconnect snapshot).
+// means "always deliver, drop on full" (__all__ subscribers get fresh
+// snapshots once they catch up, see handleEvents).
 func eventKey(msg string) string {
 	switch msg {
 	case "reload":
@@ -509,8 +526,8 @@ func (s *Server) broadcast(sessID, msg string) {
 				c.queued[key] = true
 			}
 		default:
-			// dropped — only reachable for keyless events (e.g. status-delta);
-			// snapshot-on-reconnect recovers state for those.
+			// Dropped: only reachable for keyless events (e.g. status-delta).
+			c.missed = true
 		}
 		c.mu.Unlock()
 	}

@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"sort"
 	"strings"
+	"time"
 )
 
 func (s *Server) handleEvents(w http.ResponseWriter, r *http.Request) {
@@ -34,9 +35,12 @@ func (s *Server) handleEvents(w http.ResponseWriter, r *http.Request) {
 
 	if sessID == globalSessID {
 		s.writeStatusSnapshot(w)
+		s.writeSessionIndexHello(w)
 		flusher.Flush()
 	}
 
+	ticker := time.NewTicker(sessionIndexHelloInterval)
+	defer ticker.Stop()
 	for {
 		select {
 		case msg, open := <-client.ch:
@@ -55,7 +59,29 @@ func (s *Server) handleEvents(w http.ResponseWriter, r *http.Request) {
 			} else {
 				fmt.Fprintf(w, "data: %s\n\n", msg)
 			}
+			if sessID == globalSessID && len(client.ch) == 0 {
+				client.mu.Lock()
+				missed := client.missed
+				client.missed = false
+				client.mu.Unlock()
+				if missed {
+					s.writeStatusSnapshot(w)
+					s.writeSessionIndexHello(w)
+				}
+			}
 			flusher.Flush()
+		case <-ticker.C:
+			if sessID != globalSessID {
+				continue
+			}
+			// Read the position first: any event it counts is already in the
+			// channel, so an empty channel means the client has seen them all
+			// and an up-to-date tab won't refetch.
+			hello := s.sessionIndexHello()
+			if len(client.ch) == 0 {
+				fmt.Fprint(w, hello)
+				flusher.Flush()
+			}
 		case <-r.Context().Done():
 			return
 		}
