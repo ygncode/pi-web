@@ -7,6 +7,7 @@
 
 import { setIconElement, Loader } from '../shared/icons.js';
 import { t } from '../shared/i18n.js';
+import { confirmDialog } from '../shared/confirm-dialog.svelte.js';
 import { openLabel } from './session-modals.svelte.js';
 import { navigate } from '../shared/navigation.js';
 import { sessionRuntime } from './session-runtime.js';
@@ -32,6 +33,7 @@ export function wireSessionContentRuntime({
   sessionId = '',
   contentRuntime,
   applyLazyHighlighting,
+  confirmImpl = confirmDialog,
 }) {
   const target = windowImpl;
 
@@ -53,12 +55,13 @@ export function wireSessionContentRuntime({
   target.downloadSessionJson = () => downloadSessionFile(sessionId, { documentImpl });
 
   // Fork a new session starting at an entry.
-  const forkEntry = (entryId, btn) => {
-    if (
-      !target.confirm('Are you sure you want to fork a new session starting from this message?')
-    ) {
-      return;
-    }
+  const forkEntry = async (entryId, btn) => {
+    const confirmed = await confirmImpl({
+      title: t('session.confirmForkTitle'),
+      message: t('session.confirmForkMessage'),
+      confirmLabel: t('menu.fork'),
+    });
+    if (!confirmed) return;
     const originalChildren = Array.from(btn.childNodes).map((node) => node.cloneNode(true));
     const restoreButton = () =>
       btn.replaceChildren(...originalChildren.map((node) => node.cloneNode(true)));

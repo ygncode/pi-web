@@ -2,6 +2,7 @@
 export default {
   // ── Common ──
   'common.cancel': 'បោះបង់',
+  'common.delete': 'លុប',
   'common.close': 'បិទ',
   'common.closeNamed': 'បិទ {name}',
   'common.add': 'បន្ថែម',
@@ -78,6 +79,8 @@ export default {
   'schedules.openSession': 'បើកសម័យ',
   'schedules.runStarted': 'បានចាប់ផ្តើម…',
   'schedules.confirmDelete': 'លុបកាលវិភាគ “{name}” ឬ?',
+  'schedules.confirmDeleteMessage':
+    'កាលវិភាគ និងប្រវត្តិការដំណើរការរបស់វានឹងត្រូវលុបចេញ។ សម័យដែលវាបានបង្កើតរួចហើយនឹងត្រូវរក្សាទុក។ សកម្មភាពនេះមិនអាចត្រឡប់វិញបានទេ។',
   'schedules.editorTitle': 'កម្មវិធីកែសម្រួលកាលវិភាគ',
   'schedules.editTitle': 'កែសម្រួលកាលវិភាគ',
   'schedules.saving': 'កំពុងរក្សាទុក…',
@@ -184,6 +187,9 @@ export default {
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
+  'session.confirmForkTitle': 'បំបែកពីសារនេះឬ?',
+  'session.confirmForkMessage':
+    'សម័យថ្មីមួយនឹងបើកជាមួយការសន្ទនារហូតដល់ និងរួមទាំងសារនេះ។ សម័យនេះនឹងនៅដដែល។',
   'session.earlierMessages': 'សារមុនៗ',
   'session.showingLatestMessages': 'កំពុងបង្ហាញសារចុងក្រោយ {shown} ក្នុងចំណោម {total}។',
   'session.loadEarlierCount': 'ផ្ទុកមុននេះ {count}',
@@ -221,9 +227,11 @@ export default {
   'sidebar.unarchived': 'បានស្ដារពីបណ្ណសារ',
   'sidebar.deleted': 'បានលុប',
   'sidebar.actionFailed': 'សកម្មភាពបរាជ័យ',
-  'sidebar.confirmDeleteSession': 'លុប "{name}" ជាអចិន្ត្រៃយ៍? សកម្មភាពនេះមិនអាចត្រឡប់វិញបានទេ។',
+  'sidebar.confirmDeleteTitle': 'លុប “{name}”?',
+  'sidebar.confirmDeleteSession':
+    'សម័យ និងការសន្ទនាទាំងមូលរបស់វានឹងត្រូវបានលុបជាអចិន្ត្រៃយ៍។ វាមិនអាចត្រឡប់វិញបានទេ។',
   'sidebar.confirmDeleteProject':
-    'លុបរាល់វគ្គទាំងអស់ក្នុង "{name}" ជាអចិន្ត្រៃយ៍? សកម្មភាពនេះមិនអាចត្រឡប់វិញបានទេ។',
+    'រាល់សម័យនៅក្នុងគម្រោងនេះនឹងត្រូវបានលុបជាអចិន្ត្រៃយ៍។ វាមិនអាចត្រឡប់វិញបានទេ។',
   'sidebar.archiveLoading': 'កំពុងផ្ទុកបណ្ណសារ…',
   'sidebar.archiveLoadFailed': 'បរាជ័យក្នុងការផ្ទុកបណ្ណសារ',
   'sidebar.archiveEmpty': 'មិនទាន់មានអ្វីត្រូវបានទុកក្នុងបណ្ណសារនៅឡើយទេ។',

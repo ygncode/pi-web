@@ -556,5 +556,87 @@
 
 body.version-modal-open { overflow: hidden; }
 
+/* ── Confirm dialog (destructive actions) ──────────────────────────────── */
+.confirm-dialog-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2300;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+}
+
+.confirm-dialog {
+    width: 100%;
+    max-width: 420px;
+    padding: 24px;
+    background: var(--surface, #15151b);
+    border: 1px solid var(--pi-menu-border, #292a33);
+    border-radius: 4px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    color: var(--text, #e6e7eb);
+    font-family: var(--font-sans);
+}
+
+.confirm-dialog-title {
+    margin: 0 0 12px;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.confirm-dialog-message {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text-soft, #b7bbc4);
+}
+
+.confirm-dialog-actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.confirm-dialog-btn {
+    font-family: inherit;
+    font-size: 14px;
+    padding: 6px 10px;
+    border-radius: 3px;
+    cursor: pointer;
+    border: 1px solid var(--accent, #9cc7c0);
+    background: transparent;
+    color: var(--accent, #9cc7c0);
+}
+
+.confirm-dialog-btn.cancel:hover { background: var(--pi-menu-hover-bg, rgba(127, 127, 127, 0.12)); }
+
+.confirm-dialog-btn.confirm:not(.danger) {
+    background: var(--accent, #9cc7c0);
+    color: #0c0c10;
+    font-weight: 600;
+}
+
+.confirm-dialog-btn.confirm:not(.danger):hover { opacity: 0.9; }
+
+.confirm-dialog-btn.danger {
+    background: color-mix(in srgb, var(--danger, #ef767a) 65%, #000);
+    border-color: color-mix(in srgb, var(--danger, #ef767a) 65%, #000);
+    color: #fff;
+}
+
+.confirm-dialog-btn.danger:hover { background: color-mix(in srgb, var(--danger, #ef767a) 80%, #000); }
+
+.confirm-dialog-btn:focus-visible {
+    outline: 2px solid var(--accent, #9cc7c0);
+    outline-offset: 2px;
+}
+
 
 

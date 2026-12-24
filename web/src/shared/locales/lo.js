@@ -2,6 +2,7 @@
 export default {
   // ── Common ──
   'common.cancel': 'ຍົກເລີກ',
+  'common.delete': 'ລຶບ',
   'common.close': 'ປິດ',
   'common.closeNamed': 'ປິດ {name}',
   'common.add': 'ເພີ່ມ',
@@ -78,6 +79,8 @@ export default {
   'schedules.openSession': 'ເປີດເຊດຊັນ',
   'schedules.runStarted': 'ເລີ່ມແລ້ວ…',
   'schedules.confirmDelete': 'ລຶບຕາຕະລາງເວລາ “{name}” ບໍ?',
+  'schedules.confirmDeleteMessage':
+    'ຕາຕະລາງເວລາ ແລະ ປະຫວັດການເຮັດວຽກຂອງມັນຈະຖືກລຶບ. ເຊດຊັນທີ່ມັນສ້າງໄວ້ແລ້ວຈະຖືກເກັບໄວ້. ການກະທຳນີ້ບໍ່ສາມາດຍົກເລີກໄດ້.',
   'schedules.editorTitle': 'ໂປຣແກຣມແກ້ໄຂຕາຕະລາງເວລາ',
   'schedules.editTitle': 'ແກ້ໄຂຕາຕະລາງເວລາ',
   'schedules.saving': 'ກຳລັງບັນທຶກ…',
@@ -184,6 +187,9 @@ export default {
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
+  'session.confirmForkTitle': 'ແຍກສາຂາຈາກຂໍ້ຄວາມນີ້ບໍ?',
+  'session.confirmForkMessage':
+    'ເຊດຊັນໃໝ່ຈະເປີດຂຶ້ນພ້ອມກັບບົດສົນທະນາຈົນເຖິງ ແລະ ລວມເອົາຂໍ້ຄວາມນີ້. ເຊດຊັນນີ້ຈະຍັງຄົງຢູ່ຄືເດີມ.',
   'session.earlierMessages': 'ຂໍ້ຄວາມກ່ອນໜ້າ',
   'session.showingLatestMessages': 'ກຳລັງສະແດງ {shown} ລ່າສຸດຈາກ {total} ຂໍ້ຄວາມ.',
   'session.loadEarlierCount': 'ໂຫຼດ {count} ກ່ອນໜ້າ',
@@ -221,8 +227,11 @@ export default {
   'sidebar.unarchived': 'ກູ້ຄືນຈາກບ່ອນເກັບຖາວອນແລ້ວ',
   'sidebar.deleted': 'ລຶບແລ້ວ',
   'sidebar.actionFailed': 'ການກະທຳລົ້ມເຫຼວ',
-  'sidebar.confirmDeleteSession': 'ລຶບ "{name}" ຖາວອນບໍ? ບໍ່ສາມາດຍົກເລີກໄດ້.',
-  'sidebar.confirmDeleteProject': 'ລຶບທຸກເຊດຊັນໃນ "{name}" ຖາວອນບໍ? ບໍ່ສາມາດຍົກເລີກໄດ້.',
+  'sidebar.confirmDeleteTitle': 'ລຶບ “{name}”?',
+  'sidebar.confirmDeleteSession':
+    'ເຊດຊັນ ແລະ ການສົນທະນາທັງໝົດຂອງມັນຈະຖືກລຶບຢ່າງຖາວອນ. ການກະທຳນີ້ບໍ່ສາມາດກູ້ຄືນໄດ້.',
+  'sidebar.confirmDeleteProject':
+    'ທຸກເຊດຊັນໃນໂຄງການນີ້ຈະຖືກລຶບຢ່າງຖາວອນ. ການກະທຳນີ້ບໍ່ສາມາດກູ້ຄືນໄດ້.',
   'sidebar.archiveLoading': 'ກຳລັງໂຫຼດບ່ອນເກັບຖາວອນ…',
   'sidebar.archiveLoadFailed': 'ໂຫຼດບ່ອນເກັບຖາວອນບໍ່ສຳເລັດ',
   'sidebar.archiveEmpty': 'ຍັງບໍ່ມີຫຍັງຖືກເກັບຖາວອນ.',

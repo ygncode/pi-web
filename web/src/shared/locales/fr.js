@@ -2,6 +2,7 @@
 export default {
   // ── Common ──
   'common.cancel': 'Annuler',
+  'common.delete': 'Supprimer',
   'common.close': 'Fermer',
   'common.closeNamed': 'Fermer {name}',
   'common.add': 'Ajouter',
@@ -80,6 +81,8 @@ export default {
   'schedules.openSession': 'Ouvrir la session',
   'schedules.runStarted': 'Démarrée…',
   'schedules.confirmDelete': 'Supprimer la planification « {name} » ?',
+  'schedules.confirmDeleteMessage':
+    "La planification et son historique d'exécutions sont supprimés. Les sessions déjà créées sont conservées. Cette action est irréversible.",
   'schedules.editorTitle': 'Éditeur de planification',
   'schedules.editTitle': 'Modifier la planification',
   'schedules.saving': 'Enregistrement…',
@@ -186,6 +189,9 @@ export default {
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
+  'session.confirmForkTitle': 'Créer un embranchement à partir de ce message ?',
+  'session.confirmForkMessage':
+    "Une nouvelle session s'ouvre avec la conversation jusqu'à ce message inclus. Cette session reste inchangée.",
   'session.earlierMessages': 'Messages précédents',
   'session.showingLatestMessages': 'Affichage des {shown} derniers messages sur {total}.',
   'session.loadEarlierCount': 'Charger {count} précédents',
@@ -223,10 +229,11 @@ export default {
   'sidebar.unarchived': "Restauré depuis l'archive",
   'sidebar.deleted': 'Supprimé',
   'sidebar.actionFailed': "Échec de l'action",
+  'sidebar.confirmDeleteTitle': 'Supprimer « {name} » ?',
   'sidebar.confirmDeleteSession':
-    'Supprimer définitivement « {name} » ? Cette action est irréversible.',
+    'La session et toute sa conversation sont définitivement supprimées. Cette action est irréversible.',
   'sidebar.confirmDeleteProject':
-    'Supprimer définitivement toutes les sessions de « {name} » ? Cette action est irréversible.',
+    'Toutes les sessions de ce projet sont définitivement supprimées. Cette action est irréversible.',
   'sidebar.archiveLoading': "Chargement de l'archive…",
   'sidebar.archiveLoadFailed': "Échec du chargement de l'archive",
   'sidebar.archiveEmpty': "Rien n'est encore archivé.",

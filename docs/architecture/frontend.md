@@ -137,6 +137,7 @@ See [live-reload.md](../sequence-flows/live-reload.md#3-session-list-updates) fo
 - `web/src/shared/escape.js` — HTML escaping
 - `web/src/shared/theme.js` — theme toggle (dark/light/nord/dracula/custom)
 - `web/src/shared/version.js` — pure version formatting/changelog/fetch helpers; `VersionController.svelte` owns the update modal/status UI
+- `web/src/shared/confirm-dialog.svelte.js` — `confirmDialog({ title, message, confirmLabel, danger })` resolves true/false; `ConfirmDialog.svelte` (mounted once in `App.svelte`) renders the request. Used for session, project and schedule delete and for fork-from-message; nothing in the app calls the native `confirm()`
 - `web/src/shared/keybindings.js` — remappable keyboard-action registry (default combos for global, navigation, and composer shortcuts); `keyboard-nav.js` and the session globals consume it
 - `web/src/shared/keyboard-nav.js` — vim-style j/k/gg/G navigation
 - `web/src/components/shared/CommandPalette.svelte` — shared ⌘K session search palette

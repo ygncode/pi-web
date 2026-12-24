@@ -3,6 +3,7 @@
 export default {
   // ── Common ──
   'common.cancel': 'Cancel',
+  'common.delete': 'Delete',
   'common.close': 'Close',
   'common.closeNamed': 'Close {name}',
   'common.add': 'Add',
@@ -80,6 +81,8 @@ export default {
   'schedules.openSession': 'Open session',
   'schedules.runStarted': 'Started…',
   'schedules.confirmDelete': 'Delete schedule “{name}”?',
+  'schedules.confirmDeleteMessage':
+    'The schedule and its run history are removed. Sessions it already created are kept. This can’t be undone.',
   'schedules.editorTitle': 'Schedule editor',
   'schedules.editTitle': 'Edit schedule',
   'schedules.saving': 'Saving…',
@@ -186,6 +189,9 @@ export default {
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
+  'session.confirmForkTitle': 'Fork from this message?',
+  'session.confirmForkMessage':
+    'A new session opens with the conversation up to and including this message. This session stays as it is.',
   'session.earlierMessages': 'Earlier messages',
   'session.showingLatestMessages': 'Showing latest {shown} of {total} messages.',
   'session.loadEarlierCount': 'Load {count} earlier',
@@ -223,9 +229,11 @@ export default {
   'sidebar.unarchived': 'Restored from archive',
   'sidebar.deleted': 'Deleted',
   'sidebar.actionFailed': 'Action failed',
-  'sidebar.confirmDeleteSession': 'Permanently delete "{name}"? This cannot be undone.',
+  'sidebar.confirmDeleteTitle': 'Delete “{name}”?',
+  'sidebar.confirmDeleteSession':
+    'The session and its whole conversation are removed for good. This can’t be undone.',
   'sidebar.confirmDeleteProject':
-    'Permanently delete every session in "{name}"? This cannot be undone.',
+    'Every session in this project is removed for good. This can’t be undone.',
   'sidebar.archiveLoading': 'Loading archive…',
   'sidebar.archiveLoadFailed': 'Failed to load archive',
   'sidebar.archiveEmpty': 'Nothing archived yet.',

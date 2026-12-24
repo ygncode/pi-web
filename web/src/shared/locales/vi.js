@@ -2,6 +2,7 @@
 export default {
   // ── Common ──
   'common.cancel': 'Hủy',
+  'common.delete': 'Xóa',
   'common.close': 'Đóng',
   'common.closeNamed': 'Đóng {name}',
   'common.add': 'Thêm',
@@ -78,6 +79,8 @@ export default {
   'schedules.openSession': 'Mở phiên',
   'schedules.runStarted': 'Đã bắt đầu…',
   'schedules.confirmDelete': 'Xóa lịch trình “{name}”?',
+  'schedules.confirmDeleteMessage':
+    'Lịch trình và lịch sử chạy của nó sẽ bị xóa. Các phiên mà nó đã tạo vẫn được giữ. Không thể hoàn tác.',
   'schedules.editorTitle': 'Trình chỉnh sửa lịch trình',
   'schedules.editTitle': 'Chỉnh sửa lịch trình',
   'schedules.saving': 'Đang lưu…',
@@ -184,6 +187,9 @@ export default {
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
+  'session.confirmForkTitle': 'Phân nhánh từ tin nhắn này?',
+  'session.confirmForkMessage':
+    'Một phiên mới sẽ mở với cuộc trò chuyện tính đến và bao gồm tin nhắn này. Phiên hiện tại vẫn giữ nguyên.',
   'session.earlierMessages': 'Tin nhắn trước đó',
   'session.showingLatestMessages': 'Đang hiển thị {shown} mới nhất trong {total} tin nhắn.',
   'session.loadEarlierCount': 'Tải {count} trước đó',
@@ -221,8 +227,11 @@ export default {
   'sidebar.unarchived': 'Đã khôi phục từ lưu trữ',
   'sidebar.deleted': 'Đã xóa',
   'sidebar.actionFailed': 'Thao tác thất bại',
-  'sidebar.confirmDeleteSession': 'Xóa vĩnh viễn "{name}"? Không thể hoàn tác.',
-  'sidebar.confirmDeleteProject': 'Xóa vĩnh viễn mọi phiên trong "{name}"? Không thể hoàn tác.',
+  'sidebar.confirmDeleteTitle': 'Xóa “{name}”?',
+  'sidebar.confirmDeleteSession':
+    'Phiên và toàn bộ cuộc trò chuyện của nó sẽ bị xóa vĩnh viễn. Không thể hoàn tác.',
+  'sidebar.confirmDeleteProject':
+    'Mọi phiên trong dự án này sẽ bị xóa vĩnh viễn. Không thể hoàn tác.',
   'sidebar.archiveLoading': 'Đang tải lưu trữ…',
   'sidebar.archiveLoadFailed': 'Không tải được lưu trữ',
   'sidebar.archiveEmpty': 'Chưa có gì được lưu trữ.',

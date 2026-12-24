@@ -2,6 +2,7 @@
 export default {
   // ── Common ──
   'common.cancel': 'Abbrechen',
+  'common.delete': 'Löschen',
   'common.close': 'Schließen',
   'common.closeNamed': '{name} schließen',
   'common.add': 'Hinzufügen',
@@ -79,6 +80,8 @@ export default {
   'schedules.openSession': 'Sitzung öffnen',
   'schedules.runStarted': 'Gestartet…',
   'schedules.confirmDelete': 'Zeitplan „{name}“ löschen?',
+  'schedules.confirmDeleteMessage':
+    'Der Zeitplan und sein Ausführungsverlauf werden entfernt. Sitzungen, die er bereits erstellt hat, bleiben erhalten. Dies kann nicht rückgängig gemacht werden.',
   'schedules.editorTitle': 'Zeitplan-Editor',
   'schedules.editTitle': 'Zeitplan bearbeiten',
   'schedules.saving': 'Wird gespeichert…',
@@ -185,6 +188,9 @@ export default {
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
+  'session.confirmForkTitle': 'Von dieser Nachricht abzweigen?',
+  'session.confirmForkMessage':
+    'Eine neue Sitzung wird mit dem Gesprächsverlauf bis einschließlich dieser Nachricht geöffnet. Diese Sitzung bleibt unverändert.',
   'session.earlierMessages': 'Frühere Nachrichten',
   'session.showingLatestMessages': 'Zeige die neuesten {shown} von {total} Nachrichten.',
   'session.loadEarlierCount': '{count} frühere laden',
@@ -222,10 +228,11 @@ export default {
   'sidebar.unarchived': 'Aus dem Archiv wiederhergestellt',
   'sidebar.deleted': 'Gelöscht',
   'sidebar.actionFailed': 'Aktion fehlgeschlagen',
+  'sidebar.confirmDeleteTitle': '„{name}“ löschen?',
   'sidebar.confirmDeleteSession':
-    '"{name}" endgültig löschen? Dies kann nicht rückgängig gemacht werden.',
+    'Die Sitzung und ihre gesamte Unterhaltung werden endgültig entfernt. Dies kann nicht rückgängig gemacht werden.',
   'sidebar.confirmDeleteProject':
-    'Alle Sitzungen in "{name}" endgültig löschen? Dies kann nicht rückgängig gemacht werden.',
+    'Alle Sitzungen in diesem Projekt werden endgültig entfernt. Dies kann nicht rückgängig gemacht werden.',
   'sidebar.archiveLoading': 'Archiv wird geladen…',
   'sidebar.archiveLoadFailed': 'Archiv konnte nicht geladen werden',
   'sidebar.archiveEmpty': 'Noch nichts archiviert.',

@@ -2,6 +2,7 @@
 export default {
   // ── Common ──
   'common.cancel': 'ပယ်ဖျက်',
+  'common.delete': 'ဖျက်မည်',
   'common.close': 'ပိတ်',
   'common.closeNamed': '{name} ကိုပိတ်ရန်',
   'common.add': 'ထည့်',
@@ -80,6 +81,8 @@ export default {
   'schedules.openSession': 'session ဖွင့်ရန်',
   'schedules.runStarted': 'စတင်ပြီး…',
   'schedules.confirmDelete': 'အချိန်ဇယား “{name}” ကို ဖျက်မလား။',
+  'schedules.confirmDeleteMessage':
+    'အချိန်ဇယားနှင့် ၎င်း၏လည်ပတ်မှုမှတ်တမ်းကို ဖယ်ရှားလိုက်ပါသည်။ ၎င်းက ဖန်တီးပြီးသား session များကို ထားရှိသည်။ ဤလုပ်ဆောင်ချက်ကို ပြန်၍မရနိုင်ပါ။',
   'schedules.editorTitle': 'အချိန်ဇယား တည်းဖြတ်ကိရိယာ',
   'schedules.editTitle': 'အချိန်ဇယား တည်းဖြတ်ရန်',
   'schedules.saving': 'သိမ်းနေသည်…',
@@ -186,6 +189,9 @@ export default {
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
+  'session.confirmForkTitle': 'ဤမက်ဆေ့ချ်မှ ခွဲထွက်မလား။',
+  'session.confirmForkMessage':
+    'ဤမက်ဆေ့ချ်အထိနှင့် အပါအဝင် စကားပြောမှုနှင့်အတူ session အသစ်တစ်ခု ပွင့်လာသည်။ ဤ session သည် မူလအတိုင်း ဆက်ရှိနေသည်။',
   'session.earlierMessages': 'အစောပိုင်း မက်ဆေ့ချ်များ',
   'session.showingLatestMessages': 'မက်ဆေ့ချ် {total} ခုထဲမှ နောက်ဆုံး {shown} ခု ပြနေသည်။',
   'session.loadEarlierCount': 'အစောပိုင်း {count} ခု ဖွင့်ရန်',
@@ -223,9 +229,11 @@ export default {
   'sidebar.unarchived': 'မော်ကွန်းမှ ပြန်လည်ရယူပြီး',
   'sidebar.deleted': 'ဖျက်လိုက်ပြီ',
   'sidebar.actionFailed': 'လုပ်ဆောင်ချက် မအောင်မြင်ပါ',
-  'sidebar.confirmDeleteSession': '"{name}" ကို အပြီးအပိုင် ဖျက်မည်လား? ၎င်းကို ပြန်ပြင်မရနိုင်ပါ။',
+  'sidebar.confirmDeleteTitle': '“{name}” ကို ဖျက်မည်လား?',
+  'sidebar.confirmDeleteSession':
+    'ဆက်ရှင်နှင့် ၎င်း၏ စကားဝိုင်းတစ်ခုလုံးကို အပြီးအပိုင် ဖယ်ရှားလိုက်ပါမည်။ ၎င်းကို ပြန်ဖျက်၍ မရနိုင်ပါ။',
   'sidebar.confirmDeleteProject':
-    '"{name}" ရှိ ဆက်ရှင်အားလုံးကို အပြီးအပိုင် ဖျက်မည်လား? ၎င်းကို ပြန်ပြင်မရနိုင်ပါ။',
+    'ဤပရောဂျက်ရှိ ဆက်ရှင်တိုင်းကို အပြီးအပိုင် ဖယ်ရှားလိုက်ပါမည်။ ၎င်းကို ပြန်ဖျက်၍ မရနိုင်ပါ။',
   'sidebar.archiveLoading': 'မော်ကွန်း ဖွင့်နေသည်…',
   'sidebar.archiveLoadFailed': 'မော်ကွန်း ဖွင့်၍ မရပါ',
   'sidebar.archiveEmpty': 'မည်သည့်အရာမှ မော်ကွန်းမတင်ရသေးပါ။',
