@@ -4,7 +4,7 @@
 
   onMount(() => {
     const previousTitle = document.title;
-    document.title = `${t('notFound.heading')} — Pi Sessions`;
+    document.title = `${t('notFound.heading')} — Pi Web`;
     return () => {
       document.title = previousTitle;
     };

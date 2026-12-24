@@ -110,7 +110,7 @@
 
   onMount(() => {
     const previousTitle = document.title;
-    document.title = `${t('settings.title')} — Pi Sessions`;
+    document.title = `${t('settings.title')} — Pi Web`;
 
     try {
       const ref = document.referrer;
