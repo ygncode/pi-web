@@ -24,6 +24,7 @@
           keys: ['⌘', '⇧', 'L'],
           keysWin: ['Ctrl', 'Shift', 'L'],
         },
+        { desc: t('index.manageProjectsTitle'), keys: ['⌘', 'P'], keysWin: ['Ctrl', 'P'] },
         { desc: t('shortcuts.toggleHelp'), keys: ['⌘', '/'], keysWin: ['Ctrl', '/'] },
       ],
     },
