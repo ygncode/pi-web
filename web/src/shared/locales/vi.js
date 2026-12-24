@@ -80,6 +80,8 @@ export default {
   'schedules.openSession': 'Mở phiên',
   'schedules.runStarted': 'Đã bắt đầu…',
   'schedules.confirmDelete': 'Xóa lịch trình “{name}”?',
+  'schedules.confirmDeleteMessage':
+    'Lịch trình và lịch sử chạy của nó sẽ bị xóa. Các phiên mà nó đã tạo vẫn được giữ. Không thể hoàn tác.',
   'schedules.editorTitle': 'Trình chỉnh sửa lịch trình',
   'schedules.editTitle': 'Chỉnh sửa lịch trình',
   'schedules.saving': 'Đang lưu…',
@@ -190,6 +192,9 @@ export default {
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
+  'session.confirmForkTitle': 'Phân nhánh từ tin nhắn này?',
+  'session.confirmForkMessage':
+    'Một phiên mới sẽ mở với cuộc trò chuyện tính đến và bao gồm tin nhắn này. Phiên hiện tại vẫn giữ nguyên.',
   'session.earlierMessages': 'Tin nhắn trước đó',
   'session.showingLatestMessages': 'Đang hiển thị {shown} mới nhất trong {total} tin nhắn.',
   'session.loadEarlierCount': 'Tải {count} trước đó',

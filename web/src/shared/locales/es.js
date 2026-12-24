@@ -82,6 +82,8 @@ export default {
   'schedules.openSession': 'Abrir sesión',
   'schedules.runStarted': 'Iniciada…',
   'schedules.confirmDelete': '¿Eliminar la programación “{name}”?',
+  'schedules.confirmDeleteMessage':
+    'La programación y su historial de ejecuciones se eliminan. Las sesiones que ya creó se conservan. Esto no se puede deshacer.',
   'schedules.editorTitle': 'Editor de programaciones',
   'schedules.editTitle': 'Editar programación',
   'schedules.saving': 'Guardando…',
@@ -192,6 +194,9 @@ export default {
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
+  'session.confirmForkTitle': '¿Bifurcar desde este mensaje?',
+  'session.confirmForkMessage':
+    'Se abre una nueva sesión con la conversación hasta este mensaje inclusive. Esta sesión se mantiene tal como está.',
   'session.earlierMessages': 'Mensajes anteriores',
   'session.showingLatestMessages': 'Mostrando los últimos {shown} de {total} mensajes.',
   'session.loadEarlierCount': 'Cargar {count} anteriores',

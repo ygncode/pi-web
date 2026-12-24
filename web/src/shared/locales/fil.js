@@ -82,6 +82,8 @@ export default {
   'schedules.openSession': 'Buksan ang session',
   'schedules.runStarted': 'Nagsimula…',
   'schedules.confirmDelete': 'Tanggalin ang iskedyul na “{name}”?',
+  'schedules.confirmDeleteMessage':
+    'Matatanggal ang iskedyul at ang kasaysayan ng mga takbo nito. Mananatili ang mga session na nagawa na nito. Hindi na ito maaaring bawiin.',
   'schedules.editorTitle': 'Editor ng iskedyul',
   'schedules.editTitle': 'I-edit ang iskedyul',
   'schedules.saving': 'Sine-save…',
@@ -192,6 +194,9 @@ export default {
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
+  'session.confirmForkTitle': 'Mag-fork mula sa mensaheng ito?',
+  'session.confirmForkMessage':
+    'Magbubukas ng bagong session na may pag-uusap hanggang sa at kasama ang mensaheng ito. Mananatiling gaya ng dati ang session na ito.',
   'session.earlierMessages': 'Mas naunang mga mensahe',
   'session.showingLatestMessages': 'Ipinapakita ang pinakabagong {shown} sa {total} mensahe.',
   'session.loadEarlierCount': 'Mag-load ng {count} nauna',

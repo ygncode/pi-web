@@ -82,6 +82,8 @@ export default {
   'schedules.openSession': 'セッションを開く',
   'schedules.runStarted': '開始しました…',
   'schedules.confirmDelete': 'スケジュール「{name}」を削除しますか？',
+  'schedules.confirmDeleteMessage':
+    'スケジュールとその実行履歴は削除されます。すでに作成済みのセッションは残ります。この操作は取り消せません。',
   'schedules.editorTitle': 'スケジュールエディター',
   'schedules.editTitle': 'スケジュールを編集',
   'schedules.saving': '保存中…',
@@ -192,6 +194,9 @@ export default {
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
+  'session.confirmForkTitle': 'このメッセージから分岐しますか？',
+  'session.confirmForkMessage':
+    'このメッセージまでの会話を含む新しいセッションが開きます。このセッションはそのまま残ります。',
   'session.earlierMessages': '以前のメッセージ',
   'session.showingLatestMessages': '最新 {shown} / {total} 件のメッセージを表示中。',
   'session.loadEarlierCount': '以前の {count} 件を読み込む',

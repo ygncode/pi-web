@@ -80,6 +80,8 @@ export default {
   'schedules.openSession': 'เปิดเซสชัน',
   'schedules.runStarted': 'เริ่มแล้ว…',
   'schedules.confirmDelete': 'ลบกำหนดการ “{name}” หรือไม่?',
+  'schedules.confirmDeleteMessage':
+    'กำหนดการและประวัติการเรียกใช้จะถูกลบ เซสชันที่สร้างไว้แล้วจะถูกเก็บไว้ การดำเนินการนี้ไม่สามารถย้อนกลับได้',
   'schedules.editorTitle': 'ตัวแก้ไขกำหนดการ',
   'schedules.editTitle': 'แก้ไขกำหนดการ',
   'schedules.saving': 'กำลังบันทึก…',
@@ -190,6 +192,9 @@ export default {
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
+  'session.confirmForkTitle': 'แยกเซสชันจากข้อความนี้หรือไม่?',
+  'session.confirmForkMessage':
+    'เซสชันใหม่จะเปิดขึ้นพร้อมบทสนทนาจนถึงและรวมข้อความนี้ เซสชันนี้ยังคงอยู่เหมือนเดิม',
   'session.earlierMessages': 'ข้อความก่อนหน้า',
   'session.showingLatestMessages': 'กำลังแสดง {shown} ล่าสุดจาก {total} ข้อความ',
   'session.loadEarlierCount': 'โหลดก่อนหน้า {count} รายการ',

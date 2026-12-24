@@ -82,6 +82,8 @@ export default {
   'schedules.openSession': 'session ဖွင့်ရန်',
   'schedules.runStarted': 'စတင်ပြီး…',
   'schedules.confirmDelete': 'အချိန်ဇယား “{name}” ကို ဖျက်မလား။',
+  'schedules.confirmDeleteMessage':
+    'အချိန်ဇယားနှင့် ၎င်း၏လည်ပတ်မှုမှတ်တမ်းကို ဖယ်ရှားလိုက်ပါသည်။ ၎င်းက ဖန်တီးပြီးသား session များကို ထားရှိသည်။ ဤလုပ်ဆောင်ချက်ကို ပြန်၍မရနိုင်ပါ။',
   'schedules.editorTitle': 'အချိန်ဇယား တည်းဖြတ်ကိရိယာ',
   'schedules.editTitle': 'အချိန်ဇယား တည်းဖြတ်ရန်',
   'schedules.saving': 'သိမ်းနေသည်…',
@@ -192,6 +194,9 @@ export default {
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
+  'session.confirmForkTitle': 'ဤမက်ဆေ့ချ်မှ ခွဲထွက်မလား။',
+  'session.confirmForkMessage':
+    'ဤမက်ဆေ့ချ်အထိနှင့် အပါအဝင် စကားပြောမှုနှင့်အတူ session အသစ်တစ်ခု ပွင့်လာသည်။ ဤ session သည် မူလအတိုင်း ဆက်ရှိနေသည်။',
   'session.earlierMessages': 'အစောပိုင်း မက်ဆေ့ချ်များ',
   'session.showingLatestMessages': 'မက်ဆေ့ချ် {total} ခုထဲမှ နောက်ဆုံး {shown} ခု ပြနေသည်။',
   'session.loadEarlierCount': 'အစောပိုင်း {count} ခု ဖွင့်ရန်',

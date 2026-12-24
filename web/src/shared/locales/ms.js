@@ -80,6 +80,8 @@ export default {
   'schedules.openSession': 'Buka sesi',
   'schedules.runStarted': 'Dimulakan…',
   'schedules.confirmDelete': 'Padam jadual “{name}”?',
+  'schedules.confirmDeleteMessage':
+    'Jadual dan sejarah jalanannya akan dipadam. Sesi yang telah dicipta akan dikekalkan. Tindakan ini tidak boleh dibatalkan.',
   'schedules.editorTitle': 'Editor jadual',
   'schedules.editTitle': 'Edit jadual',
   'schedules.saving': 'Menyimpan…',
@@ -190,6 +192,9 @@ export default {
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
+  'session.confirmForkTitle': 'Fork daripada mesej ini?',
+  'session.confirmForkMessage':
+    'Sesi baharu dibuka dengan perbualan sehingga dan termasuk mesej ini. Sesi ini kekal seperti sedia ada.',
   'session.earlierMessages': 'Mesej terdahulu',
   'session.showingLatestMessages': 'Memaparkan {shown} terkini daripada {total} mesej.',
   'session.loadEarlierCount': 'Muat {count} terdahulu',

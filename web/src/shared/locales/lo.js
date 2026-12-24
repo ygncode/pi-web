@@ -80,6 +80,8 @@ export default {
   'schedules.openSession': 'ເປີດເຊດຊັນ',
   'schedules.runStarted': 'ເລີ່ມແລ້ວ…',
   'schedules.confirmDelete': 'ລຶບຕາຕະລາງເວລາ “{name}” ບໍ?',
+  'schedules.confirmDeleteMessage':
+    'ຕາຕະລາງເວລາ ແລະ ປະຫວັດການເຮັດວຽກຂອງມັນຈະຖືກລຶບ. ເຊດຊັນທີ່ມັນສ້າງໄວ້ແລ້ວຈະຖືກເກັບໄວ້. ການກະທຳນີ້ບໍ່ສາມາດຍົກເລີກໄດ້.',
   'schedules.editorTitle': 'ໂປຣແກຣມແກ້ໄຂຕາຕະລາງເວລາ',
   'schedules.editTitle': 'ແກ້ໄຂຕາຕະລາງເວລາ',
   'schedules.saving': 'ກຳລັງບັນທຶກ…',
@@ -190,6 +192,9 @@ export default {
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
+  'session.confirmForkTitle': 'ແຍກສາຂາຈາກຂໍ້ຄວາມນີ້ບໍ?',
+  'session.confirmForkMessage':
+    'ເຊດຊັນໃໝ່ຈະເປີດຂຶ້ນພ້ອມກັບບົດສົນທະນາຈົນເຖິງ ແລະ ລວມເອົາຂໍ້ຄວາມນີ້. ເຊດຊັນນີ້ຈະຍັງຄົງຢູ່ຄືເດີມ.',
   'session.earlierMessages': 'ຂໍ້ຄວາມກ່ອນໜ້າ',
   'session.showingLatestMessages': 'ກຳລັງສະແດງ {shown} ລ່າສຸດຈາກ {total} ຂໍ້ຄວາມ.',
   'session.loadEarlierCount': 'ໂຫຼດ {count} ກ່ອນໜ້າ',

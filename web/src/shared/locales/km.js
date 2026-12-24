@@ -80,6 +80,8 @@ export default {
   'schedules.openSession': 'បើកសម័យ',
   'schedules.runStarted': 'បានចាប់ផ្តើម…',
   'schedules.confirmDelete': 'លុបកាលវិភាគ “{name}” ឬ?',
+  'schedules.confirmDeleteMessage':
+    'កាលវិភាគ និងប្រវត្តិការដំណើរការរបស់វានឹងត្រូវលុបចេញ។ សម័យដែលវាបានបង្កើតរួចហើយនឹងត្រូវរក្សាទុក។ សកម្មភាពនេះមិនអាចត្រឡប់វិញបានទេ។',
   'schedules.editorTitle': 'កម្មវិធីកែសម្រួលកាលវិភាគ',
   'schedules.editTitle': 'កែសម្រួលកាលវិភាគ',
   'schedules.saving': 'កំពុងរក្សាទុក…',
@@ -190,6 +192,9 @@ export default {
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
+  'session.confirmForkTitle': 'បំបែកពីសារនេះឬ?',
+  'session.confirmForkMessage':
+    'សម័យថ្មីមួយនឹងបើកជាមួយការសន្ទនារហូតដល់ និងរួមទាំងសារនេះ។ សម័យនេះនឹងនៅដដែល។',
   'session.earlierMessages': 'សារមុនៗ',
   'session.showingLatestMessages': 'កំពុងបង្ហាញសារចុងក្រោយ {shown} ក្នុងចំណោម {total}។',
   'session.loadEarlierCount': 'ផ្ទុកមុននេះ {count}',

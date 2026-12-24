@@ -617,6 +617,14 @@ body.version-modal-open { overflow: hidden; }
 
 .confirm-dialog-btn.cancel:hover { background: var(--pi-menu-hover-bg, rgba(127, 127, 127, 0.12)); }
 
+.confirm-dialog-btn.confirm:not(.danger) {
+    background: var(--accent, #9cc7c0);
+    color: #0c0c10;
+    font-weight: 600;
+}
+
+.confirm-dialog-btn.confirm:not(.danger):hover { opacity: 0.9; }
+
 .confirm-dialog-btn.danger {
     background: color-mix(in srgb, var(--danger, #ef767a) 65%, #000);
     border-color: color-mix(in srgb, var(--danger, #ef767a) 65%, #000);

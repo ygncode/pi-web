@@ -82,6 +82,8 @@ export default {
   'schedules.openSession': 'Open session',
   'schedules.runStarted': 'Started…',
   'schedules.confirmDelete': 'Delete schedule “{name}”?',
+  'schedules.confirmDeleteMessage':
+    'The schedule and its run history are removed. Sessions it already created are kept. This can’t be undone.',
   'schedules.editorTitle': 'Schedule editor',
   'schedules.editTitle': 'Edit schedule',
   'schedules.saving': 'Saving…',
@@ -192,6 +194,9 @@ export default {
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
+  'session.confirmForkTitle': 'Fork from this message?',
+  'session.confirmForkMessage':
+    'A new session opens with the conversation up to and including this message. This session stays as it is.',
   'session.earlierMessages': 'Earlier messages',
   'session.showingLatestMessages': 'Showing latest {shown} of {total} messages.',
   'session.loadEarlierCount': 'Load {count} earlier',

@@ -81,6 +81,8 @@ export default {
   'schedules.openSession': 'Buka sesi',
   'schedules.runStarted': 'Dimulai…',
   'schedules.confirmDelete': 'Hapus jadwal “{name}”?',
+  'schedules.confirmDeleteMessage':
+    'Jadwal dan riwayat jalannya dihapus. Sesi yang sudah dibuatnya tetap dipertahankan. Ini tidak dapat dibatalkan.',
   'schedules.editorTitle': 'Editor jadwal',
   'schedules.editTitle': 'Edit jadwal',
   'schedules.saving': 'Menyimpan…',
@@ -191,6 +193,9 @@ export default {
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
+  'session.confirmForkTitle': 'Fork dari pesan ini?',
+  'session.confirmForkMessage':
+    'Sesi baru terbuka dengan percakapan sampai dan termasuk pesan ini. Sesi ini tetap seperti adanya.',
   'session.earlierMessages': 'Pesan sebelumnya',
   'session.showingLatestMessages': 'Menampilkan {shown} terbaru dari {total} pesan.',
   'session.loadEarlierCount': 'Muat {count} sebelumnya',
