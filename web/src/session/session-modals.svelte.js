@@ -29,6 +29,12 @@ export function openProjects() {
   sessionModals.projects = true;
 }
 
+// The header control stays visible above the open sheet, so a second press
+// closes it.
+export function toggleProjects() {
+  sessionModals.projects = !sessionModals.projects;
+}
+
 // Returns false (and does not open) when there are no user messages to fork
 // from, so the command menu can surface a toast.
 export function openFork({ entries = [], onSelect = null } = {}) {
