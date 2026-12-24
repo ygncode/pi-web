@@ -48,7 +48,7 @@
 
   onMount(() => {
     const previousTitle = document.title;
-    document.title = 'pi-web';
+    document.title = 'Pi Web';
     syncTreeToggle();
     fetchRecent()
       .then((response) => (recent = (response?.locations || []).slice(0, 10)))

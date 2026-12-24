@@ -160,7 +160,7 @@ func Main(version string) {
 			}
 		}
 	}
-	fmt.Printf("Pi Sessions Viewer -> %s\n", url)
+	fmt.Printf("Pi Web -> %s\n", url)
 	if tailscaleURL != "" {
 		fmt.Printf("Tailscale HTTPS -> %s\n", tailscaleURL)
 	}
