@@ -85,9 +85,13 @@ Try:
 - “Pause the inbox schedule”
 - “Write this down in the notes”
 - “Switch pi-web to dark mode / turn auto-title off”
+- “Rename this session to ‘inbox triage’”
+- “Start a session in ~/blog and ask it to draft this week's post”
+- “Add ~/work/api as a project”
 
-The bundled **/skill:pi-web-schedule** skill turns that into a real pi-web
-schedule (same ones you edit at `/schedules`). Each firing starts a **new**
+The bundled **/skill:pi-web** skill does these through pi-web's own API, so
+the result is the same as doing it in the browser. A schedule it creates is a
+real pi-web schedule (same ones you edit at `/schedules`). Each firing starts a **new**
 session, so the instructions have to stand alone — “summarize unread mail in
 ~/inbox” works; “continue what we were doing” does not.
 
