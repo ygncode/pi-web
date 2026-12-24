@@ -75,6 +75,7 @@ pi-web is a local HTTP server that lets you browse and interact with your pi cod
 │   GET  /events        →  handleEvents        (SSE)                       │
 │   GET  /api/recent-locations → handleRecentLocations                     │
 │   GET  /custom-themes.css → handleCustomThemes                           │
+│   GET  /themes/<name>.css  /  GET/POST /api/themes  (user themes)        │
 │   /api/push/{vapid,subscribe,unsubscribe}  (web-push, optional)         │
 │   /api/{version,check-update,update,restart} (self-update, optional)    │
 │   GET  /metrics / /api/metrics → worker metrics dashboard (gopsutil)    │
@@ -146,7 +147,8 @@ name, while pi-web itself continues listening only on localhost.
 └── pi-web/
     ├── pi-web-state.json       ← regular server state + lock
     ├── pi-web-state-dev.json   ← development state + lock (while running)
-    ├── custom-themes.css       ← optional user custom theme
+    ├── custom-themes.css       ← optional legacy "Custom" theme
+    ├── themes/<name>.css       ← user themes, one file each
     ├── vapid.json          ← web-push VAPID keys (when push enabled)
     └── push-subs.json      ← web-push subscriptions (when push enabled)
 ```

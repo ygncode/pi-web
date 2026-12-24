@@ -111,6 +111,8 @@ func Main(version string) {
 	}
 
 	ui.SetThemeProvider(srv.ThemeSetting)
+	ui.SetUserThemesProvider(srv.UserThemes)
+	ui.SetThemeCSSProvider(srv.ThemeCSS)
 	ui.SetFontProvider(srv.FontStyles)
 	ui.SetLocaleProvider(srv.LocaleSettings)
 

@@ -236,16 +236,11 @@ func (s *Server) handleSaveSettings(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	now := time.Now()
 	for key, value := range body.Settings {
 		if _, ok := settingDefaults[key]; !ok {
 			continue // ignore unknown keys
 		}
-		_, err := s.db.Exec(`INSERT INTO settings (key, value, updated_at)
-			VALUES (?, ?, ?)
-			ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=excluded.updated_at`,
-			key, value, now)
-		if err != nil {
+		if err := s.storeSetting(key, value); err != nil {
 			writeJSONError(w, http.StatusInternalServerError, "failed to save settings: "+err.Error())
 			return
 		}
@@ -257,6 +252,14 @@ func (s *Server) handleSaveSettings(w http.ResponseWriter, r *http.Request) {
 		s.sendSessionIndexEvent("reset")
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "settings": out})
+}
+
+func (s *Server) storeSetting(key, value string) error {
+	_, err := s.db.Exec(`INSERT INTO settings (key, value, updated_at)
+		VALUES (?, ?, ?)
+		ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=excluded.updated_at`,
+		key, value, time.Now())
+	return err
 }
 
 func (s *Server) notifySettingsChanged(settings map[string]string) {

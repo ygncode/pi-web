@@ -75,6 +75,73 @@ test.describe("settings page", () => {
       .toBe("rgb(1, 2, 3)");
   });
 
+  // Themes and the theme setting live in one server-side store, so this runs
+  // on a single project to keep it from racing the other projects.
+  test("adds, applies and removes a user theme", async ({ page }, testInfo) => {
+    test.skip(
+      testInfo.project.name !== "Desktop Chrome",
+      "user themes are stored server-side; run once",
+    );
+    const name = "e2e-sea";
+    const row = page.locator(`[data-user-theme-row="${name}"]`);
+    const select = page.locator('[data-setting="pi-web-theme"]');
+    const themesSaved = () =>
+      page.waitForResponse(
+        (r) =>
+          r.url().includes("/api/themes") && r.request().method() === "POST",
+      );
+
+    await page.goto("/settings");
+    await openSection(page, "appearance");
+    await page.locator("[data-user-theme-add]").click();
+    await page.locator('[data-user-theme-field="name"]').fill(name);
+    await page
+      .locator('[data-user-theme-field="css"]')
+      .fill(`[data-theme="${name}"] { --body-bg: rgb(7, 8, 9); }`);
+    const added = themesSaved();
+    await page.locator("[data-user-theme-save]").click();
+    expect((await added).ok()).toBeTruthy();
+
+    // The new theme is listed, offered in the menu, and its stylesheet is live
+    // without a reload.
+    await expect(row).toBeVisible();
+    await expect(select.locator(`option[value="${name}"]`)).toHaveCount(1);
+    const css = await page.request.get(`/themes/${name}.css`);
+    expect(css.headers()["content-type"]).toContain("text/css");
+
+    await row.locator("[data-user-theme-use]").click();
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.dataset.theme))
+      .toBe(name);
+    await expect
+      .poll(() =>
+        page.evaluate(() => getComputedStyle(document.body).backgroundColor),
+      )
+      .toBe("rgb(7, 8, 9)");
+
+    // A reload boots straight into the user theme: the server links its
+    // stylesheet before the boot script runs.
+    await page.reload();
+    await openSection(page, "appearance");
+    await expect(select).toHaveValue(name);
+    await expect
+      .poll(() =>
+        page.evaluate(() => getComputedStyle(document.body).backgroundColor),
+      )
+      .toBe("rgb(7, 8, 9)");
+
+    // Removing the active theme falls back to Dark and drops its stylesheet.
+    const removed = themesSaved();
+    await row.locator("[data-user-theme-remove]").click();
+    await page.locator(".confirm-dialog-btn.confirm").click();
+    expect((await removed).ok()).toBeTruthy();
+    await expect(row).toHaveCount(0);
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.dataset.theme))
+      .toBe("dark");
+    expect((await page.request.get(`/themes/${name}.css`)).status()).toBe(404);
+  });
+
   // Settings persist in one global server-side store; running this on all 7
   // projects in parallel would race on the same key. Persistence is
   // browser-independent, so verify it on a single project.

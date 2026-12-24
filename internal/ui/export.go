@@ -5,6 +5,7 @@ import (
 	_ "embed"
 	"html/template"
 	"log"
+	"slices"
 	"strings"
 
 	"pi-web/internal/sessions"
@@ -28,13 +29,18 @@ var exportJs string
 // renderExportSessionPage renders a self-contained HTML snapshot suitable for
 // GitHub Gist sharing. All JS is inlined and server-dependent chrome (buttons,
 // chat composer) is stripped.
-// sanitizeTheme returns the theme name if it is one of the recognised built-in
-// values, or "dark" as a safe default. This prevents a user-controlled cookie
-// value from being interpolated verbatim into the export <script> block.
+// sanitizeTheme returns the theme name if it is a built-in theme or a user
+// theme whose stylesheet exists, or "dark" as a safe default. This prevents a
+// user-controlled cookie value from being interpolated verbatim into the export
+// <script> block.
 func sanitizeTheme(t string) string {
-	switch t {
-	case "dark", "light", "nord", "dracula", "custom":
+	if slices.Contains(BuiltinThemes, t) {
 		return t
+	}
+	if ValidUserThemeName(t) {
+		if _, ok := themeCSSProvider(t); ok {
+			return t
+		}
 	}
 	return "dark"
 }
@@ -42,7 +48,8 @@ func sanitizeTheme(t string) string {
 func RenderExportSessionPage(session sessions.Session, theme string) string {
 	dataBase64, css, bodyAttrs := prepareSessionPageData(session, liveThemeCss+"\n"+liveSessionCss)
 
-	styles := "<style>\n" + css + "\n</style>"
+	theme = sanitizeTheme(theme)
+	styles := "<style>\n" + css + "\n</style>" + exportThemeStyle(theme)
 	inlineScript := "<script>\n" + markedJs + "\n</script>\n<script>\n" + hljsJs + "\n</script>\n<script>\n" + exportJs + "\n</script>"
 
 	data := struct {
@@ -55,7 +62,7 @@ func RenderExportSessionPage(session sessions.Session, theme string) string {
 	}{
 		Title:             session.Name,
 		LiveDocumentStart: renderExportDocumentStart(session.Name, styles, bodyAttrs),
-		ThemeBoot:         exportThemeBootScript(sanitizeTheme(theme)),
+		ThemeBoot:         exportThemeBootScript(theme),
 		SessionData:       template.JS(dataBase64),
 		SessionScript:     template.HTML(inlineScript),
 		LiveDocumentEnd:   template.HTML("</body>\n</html>"),

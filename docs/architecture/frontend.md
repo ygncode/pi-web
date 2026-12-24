@@ -58,6 +58,7 @@ Revisited pages render instantly from an in-memory route cache, then refresh in 
 Navigation destroys the page component, so `web/src/shared/route-cache.js` keeps each page's last state in a module-level `Map` for the SPA's lifetime (never localStorage). It is stale-while-revalidate: a page seeds its `$state` from the cache synchronously at component init, so the first frame shows the previous visit's content with no loading state (window scroll restoration on back/forward needs that content in place), then runs its usual fetch silently and writes the fresh state back on unmount.
 
 - The MCP Servers section (`components/settings/McpServersSettings.svelte`, requests in `settings/mcp-servers.js`) is not a key/value setting: it reads and writes pi's user-level `mcp.json` through `/api/mcp-servers`, so it is not in localStorage, the route cache, or the `settings` SSE event. It loads when the section opens.
+- "Your themes" in Appearance (`components/settings/UserThemesSettings.svelte`, requests in `shared/user-themes.js`) is not a key/value setting either: it lists, adds, edits and removes the stylesheets behind `/api/themes`. The theme menu and the toggle take their user themes from the page's `<link data-user-theme>` elements. `App.svelte` subscribes to the `themes` SSE event on every route, so a theme saved anywhere repaints open tabs without a reload. See [design-system.md](../design/design-system.md#3-user-themes).
 - `SettingsPage` caches the last server settings; localStorage values override them, since other pages write through localStorage.
 - `SchedulesPage` caches `schedules`, `models` and `recent`, and refreshes with `refresh({ silent: true })`.
 - Session payloads use `readSessionCache`/`writeSessionCache`, which keep the 12 most recently used sessions (payloads can be large). The entry is the raw `/api/session` reply, refreshed on unmount with the live model's entries, outline, `total`, `from`, `hash` and title. Load order is in [Viewing a session](../sequence-flows/session-viewing.md#2-session-route-data). A cached payload may be stale. `LiveReload`'s catch-up on stream open (`catchUpSessionReload`) compares its `total`/`hash` with the file and reloads when they differ.
@@ -131,12 +132,13 @@ See [live-reload.md](../sequence-flows/live-reload.md#3-session-list-updates) fo
 
 - `web/src/shared/api.js` — JSON fetch helpers
 - `web/src/shared/status-events.js` — index-wide `__all__` SSE lifecycle, including reopening a silent stream
-- `web/src/shared/app-events.js` — named `/events` subscriptions (schedules, scratchpad,
+- `web/src/shared/app-events.js` — named `/events` subscriptions (schedules, scratchpad, themes,
   settings) multiplexed onto one EventSource per topic, so extra consumers do not eat
   the browser's six-connection-per-host budget
 - `web/src/shared/storage.js` — localStorage helpers
 - `web/src/shared/escape.js` — HTML escaping
-- `web/src/shared/theme.js` — theme toggle (dark/light/nord/dracula/custom)
+- `web/src/shared/theme.js` — theme toggle (dark/light/nord/dracula/custom, then the user's themes)
+- `web/src/shared/user-themes.js` — user themes: `/api/themes` client, and keeping the page's `<link data-user-theme>` stylesheets in step with the `themes` SSE event
 - `web/src/shared/version.js` — pure version formatting/changelog/fetch helpers; `VersionController.svelte` owns the update modal/status UI
 - `web/src/shared/confirm-dialog.svelte.js` — `confirmDialog({ title, message, confirmLabel, danger })` resolves true/false; `ConfirmDialog.svelte` (mounted once in `App.svelte`) renders the request. Used for session, project and schedule delete and for fork-from-message; nothing in the app calls the native `confirm()`
 - `web/src/shared/keybindings.js` — remappable keyboard-action registry (default combos for global, navigation, and composer shortcuts); `keyboard-nav.js` and the session globals consume it
@@ -158,6 +160,7 @@ See [live-reload.md](../sequence-flows/live-reload.md#3-session-list-updates) fo
 | Menu CSS | `internal/ui/embedded/styles/menu.css` | inlined in SPA shell |
 | Palette CSS | `internal/ui/embedded/styles/palette.css` | inlined in SPA shell |
 | Custom themes | `~/.pi/agent/pi-web/custom-themes.css` (optional) | `/custom-themes.css` |
+| User themes | `~/.pi/agent/pi-web/themes/<name>.css` | `/themes/<name>.css`, one `<link data-user-theme>` each |
 | PWA manifest | `internal/ui/embedded/assets/manifest.webmanifest` | `/manifest.webmanifest` |
 | Service worker | `internal/ui/embedded/assets/sw.js` | `/sw.js` |
 | Icons | `internal/ui/embedded/assets/icon.svg` etc. | `/icon.svg`, `/icon-maskable.svg`, `/pi-logo.svg` |
@@ -166,4 +169,4 @@ See [live-reload.md](../sequence-flows/live-reload.md#3-session-list-updates) fo
 
 ## Theme System
 
-The live SPA shell uses `theme.css`, `index.css`, `settings.css`, `schedules.css`, `session.css`, `menu.css`, and `palette.css` from `internal/ui/embedded/styles/`. They are inlined into the shell (there are no standalone CSS routes; only `/custom-themes.css` is served). Svelte components must not use scoped `<style>` blocks: the export bundle compiles with `emitCss: false`, so scoped CSS would diverge between live and export. `web/src/no-scoped-styles.test.js` enforces this. The shell still injects the server-backed theme and font variables before the app starts so first paint matches the installed PWA theme without a flash. It also sets `<html lang>` to the saved locale and embeds `<script id="pi-web-settings-boot" type="application/json">` with the `pi-web:v1:locale` and `pi-web:v1:custom-languages` values (via `ui.SetLocaleProvider` → `Server.LocaleSettings`), so the SPA can seed i18n before mount even on a fresh origin with empty localStorage. The export/share snapshot uses its own document start and never includes it.
+The live SPA shell uses `theme.css`, `index.css`, `settings.css`, `schedules.css`, `session.css`, `menu.css`, and `palette.css` from `internal/ui/embedded/styles/`. They are inlined into the shell (the only standalone CSS routes are the user's own: `/custom-themes.css` and `/themes/<name>.css`, see [design-system.md](../design/design-system.md)). Svelte components must not use scoped `<style>` blocks: the export bundle compiles with `emitCss: false`, so scoped CSS would diverge between live and export. `web/src/no-scoped-styles.test.js` enforces this. The shell still injects the server-backed theme and font variables before the app starts so first paint matches the installed PWA theme without a flash. It also sets `<html lang>` to the saved locale and embeds `<script id="pi-web-settings-boot" type="application/json">` with the `pi-web:v1:locale` and `pi-web:v1:custom-languages` values (via `ui.SetLocaleProvider` → `Server.LocaleSettings`), so the SPA can seed i18n before mount even on a fresh origin with empty localStorage. The export/share snapshot uses its own document start and never includes it.

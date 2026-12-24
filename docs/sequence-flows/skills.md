@@ -44,6 +44,7 @@ Read ~/.pi/agent/pi-web/pi-web-state.json   (regular file, not *-dev.json)
 | `schedule` | `/api/schedules`, `/api/schedule`, `/api/schedule/run`, `/api/schedule/runs` |
 | `notes` | `/api/scratchpad` |
 | `settings` | `/api/settings` |
+| `theme` | `/api/themes`, `/api/settings` (to switch) |
 | `annotation` | `/api/annotations` |
 | `review` | `/api/diff/reviews` |
 | `btw` | `/api/btw`, `/api/btw/new` |

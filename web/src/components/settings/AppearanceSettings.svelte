@@ -1,6 +1,10 @@
 <script>
   import { t } from '../../shared/i18n.js';
-  import { applyTheme } from '../../shared/theme.js';
+  import { onMount } from 'svelte';
+  import UserThemesSettings from './UserThemesSettings.svelte';
+  import { applyTheme, paintThemeBackground } from '../../shared/theme.js';
+  import { createAppEvents } from '../../shared/app-events.js';
+  import { fetchThemes, listUserThemes, syncUserThemeLinks } from '../../shared/user-themes.js';
   import { applyFonts } from '../../shared/fonts.js';
   import { valueFor } from '../../settings/settings-support.js';
 
@@ -16,7 +20,32 @@
   let theme = $derived(valueFor(settings, 'pi-web-theme', 'dark'));
   let uiSize = $derived(valueFor(settings, uiSizeKey, '14'));
   let contentSize = $derived(valueFor(settings, contentSizeKey, '15'));
+  // Seeded from the stylesheets the server linked, so the menu is right before
+  // /api/themes answers.
+  let userThemes = $state(listUserThemes(document));
+  let userThemesDir = $state('');
   let detectedFonts = $state([]);
+
+  function applyThemeList(data) {
+    if (!Array.isArray(data?.themes)) return;
+    userThemes = data.themes;
+    if (data.dir) userThemesDir = data.dir;
+    // Covers a theme file the user put in the folder since this page loaded.
+    syncUserThemeLinks(document, data.themes, {
+      onLoad: () => paintThemeBackground(window, document),
+    });
+  }
+
+  onMount(() => {
+    fetchThemes()
+      .then(applyThemeList)
+      .catch(() => {});
+    const themeEvents = createAppEvents({ event: 'themes', onEvent: applyThemeList });
+    try {
+      themeEvents.connect();
+    } catch {}
+    return () => themeEvents.cleanup();
+  });
   // User explicitly picked "Custom…" for a kind, so the text field shows even
   // before a family is committed (auto-detected custom families don't need it).
   let manualCustom = $state({ ui: false, content: false, code: false });
@@ -122,7 +151,7 @@
           >{t('settings.themeLight')}</option
         ><option value="nord">Nord</option><option value="dracula">Dracula</option><option
           value="custom">{t('settings.themeCustom')}</option
-        ></select
+        >{#each userThemes as name (name)}<option value={name}>{name}</option>{/each}</select
       >
     </div>
   </div>
@@ -204,4 +233,12 @@
       </div>
     {/if}
   {/each}
+  <UserThemesSettings
+    themes={userThemes}
+    dir={userThemesDir}
+    activeTheme={theme}
+    onThemes={applyThemeList}
+    onUse={commitTheme}
+    {onSaved}
+  />
 </section>

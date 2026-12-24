@@ -376,6 +376,8 @@ func (s *Server) Register(mux *http.ServeMux) {
 	// correctly before the user authenticates. Contents are non-secret color
 	// variables only.
 	mux.HandleFunc("/custom-themes.css", s.handleCustomThemes)
+	mux.HandleFunc("/themes/", s.handleUserThemeCSS)
+	mux.HandleFunc("/api/themes", s.getPostHandler(s.handleGetThemes, s.handleUpdateThemes))
 	mux.HandleFunc("/api/scratchpad", s.getPostHandler(s.handleGetScratchpad, s.handleSaveScratchpad))
 	mux.HandleFunc("/api/chat/queue", s.auth.Wrap(s.handleChatQueue))
 	mux.HandleFunc("/api/chat/queue/take", s.auth.Wrap(s.handleChatQueueTake))

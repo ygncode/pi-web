@@ -208,8 +208,9 @@ func TestSanitizeTheme(t *testing.T) {
 		}
 	}
 
-	// Anything outside the allowlist must return "dark" to prevent
-	// user-controlled cookie values from being injected into the export <script>.
+	// Anything that is neither built in nor an existing user theme must return
+	// "dark" to prevent user-controlled cookie values from being injected into
+	// the export <script>.
 	malicious := []string{
 		"'; alert(1); //",
 		"dark\"; alert(1); //",

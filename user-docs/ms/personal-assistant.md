@@ -1,24 +1,24 @@
 # pi-web sebagai Pembantu Peribadi Anda
 
-pi-web bukan sekadar untuk pengekodan — anda boleh menjadikannya **pembantu AI peribadi** yang hidup pada komputer anda, seperti mempunyai OpenClaw atau Hermes anda sendiri.
+pi-web bukan sekadar untuk pengaturcaraan — anda boleh menjadikannya **pembantu AI peribadi** yang berada dalam komputer anda, seperti memiliki OpenClaw atau Hermes anda sendiri.
 
 ## Cara ia berfungsi
 
-Anda mencipta folder khusus pada mesin anda — di situlah pembantu anda tinggal. Di dalamnya, anda letakkan fail `APPEND_SYSTEM.md` yang menetapkan siapa pembantu anda, apa yang ia tahu, dan bagaimana ia bertindak. pi-web memberikan anda antara muka sembang yang cantik untuk bercakap dengannya dari mana-mana peranti.
+Anda mencipta satu folder khas pada mesin anda — di situlah pembantu anda tinggal. Di dalamnya, anda letakkan fail `APPEND_SYSTEM.md` yang menentukan siapa pembantu anda, apa yang diketahuinya, dan bagaimana ia berkelakuan. pi-web memberi anda antara muka sembang yang cantik untuk berbual dengannya dari mana-mana peranti.
 
 ## Langkah demi langkah
 
 ### 1. Cipta folder pembantu anda
 
-Pilih folder pada komputer anda. Sesuatu seperti:
+Pilih satu folder pada komputer anda. Contohnya:
 
 ```
 ~/my-assistant/
 ```
 
-### 2. Tetapkan pembantu anda
+### 2. Tentukan pembantu anda
 
-Cipta fail `APPEND_SYSTEM.md` di dalam folder itu. Di sinilah anda memberitahu pi siapa pembantu anda:
+Cipta fail `APPEND_SYSTEM.md` di dalam folder tersebut. Di sinilah anda memberitahu pi siapa pembantu anda:
 
 ```markdown
 # My Personal Assistant
@@ -45,25 +45,25 @@ You are Jarvis, my personal AI assistant. You help me with:
 - Proactively remind me of things I asked you to track
 ```
 
-pi secara automatik menambahkan ini pada prompt sistem setiap perbualan, jadi pembantu anda sentiasa tahu siapa anda dan cara membantu.
+pi secara automatik menambahkan kandungan ini pada gesaan sistem setiap perbualan, jadi pembantu anda sentiasa tahu siapa anda dan cara untuk membantu.
 
-### 3. Mulakan sesi dalam folder itu
+### 3. Mulakan sesi dalam folder tersebut
 
-Dalam pi-web, cipta sesi baharu yang ditujukan kepada `~/my-assistant/` (atau apa sahaja nama yang anda berikan). Itu sahaja — anda sedang bercakap dengan pembantu peribadi anda.
+Dalam pi-web, cipta sesi baharu yang menghala ke `~/my-assistant/` (atau apa sahaja nama yang anda berikan). Itu sahaja — anda sedang berbual dengan pembantu peribadi anda.
 
-### 4. Gunakan dari mana-mana
+### 4. Gunakannya dari mana-mana
 
-Pasang pi-web sebagai PWA pada telefon, tablet, atau komputer riba anda. Pembantu anda sentiasa ada — tanya apa sahaja, bila-bila masa.
+Pasang pi-web sebagai PWA pada telefon, tablet, atau komputer riba anda. Pembantu anda sentiasa ada — tanyalah apa sahaja, bila-bila masa.
 
 ## Idea untuk pembantu anda
 
 | Peranan | Apa yang perlu diletakkan dalam APPEND_SYSTEM.md |
 |---|---|
-| 🧠 **Jurulatih hidup** | Matlamat anda, tabiat yang sedang anda usahakan, soalan jurnal |
-| 🏠 **Pengurus rumah** | Format senarai barang dapur, keutamaan ahli keluarga, perancangan makan |
+| 🧠 **Jurulatih kehidupan** | Matlamat anda, tabiat yang sedang anda bina, gesaan untuk menulis jurnal |
+| 🏠 **Pengurus rumah** | Format senarai barang dapur, keutamaan ahli keluarga, perancangan hidangan |
 | 💼 **Rakan kerja** | Peranan anda, projek semasa, format nota mesyuarat, konteks syarikat |
-| 📚 **Rakan belajar** | Apa yang anda sedang pelajari, gaya penerangan pilihan, mod uji saya |
-| ✍️ **Pembantu penulisan** | Gaya penulisan anda, keutamaan nada, format biasa yang anda gunakan |
+| 📚 **Rakan belajar** | Apa yang sedang anda pelajari, gaya penerangan pilihan, mod kuiz saya |
+| ✍️ **Pembantu penulisan** | Gaya penulisan anda, nada pilihan, format biasa yang anda gunakan |
 
 ## Tambah lebih banyak konteks
 
@@ -73,30 +73,31 @@ Anda boleh meletakkan apa sahaja dalam folder pembantu anda yang membantu pi men
 - `context.md` — maklumat latar belakang tentang kehidupan atau kerja anda
 - `projects.md` — projek semasa dan statusnya
 
-pi boleh membaca fail dalam folder itu, jadi semakin banyak konteks yang anda berikan, semakin baik hasilnya.
+pi boleh membaca fail dalam folder tersebut, jadi semakin banyak konteks yang anda berikan, semakin baik hasilnya.
 
 ## Minta pi-web melakukan sesuatu
 
-Selepas `pi install npm:@ygncode/pi-web@beta`, sesi boleh bercakap dengan pi-web sendiri.
+Selepas `pi install npm:@ygncode/pi-web@beta`, sesi boleh berhubung dengan pi-web itu sendiri.
 Cuba:
 
-- “Tambah jadual pada 2 pagi waktu Singapura untuk meringkaskan peti masuk saya”
+- “Tambah jadual pada pukul 2 pagi waktu Singapura untuk meringkaskan peti masuk saya”
 - “Senaraikan jadual pi-web saya”
 - “Jeda jadual peti masuk”
-- “Tulis ini dalam nota”
+- “Tulis perkara ini dalam nota”
 - “Tukar pi-web kepada mod gelap / matikan tajuk automatik”
-- “Namakan semula sesi ini kepada ‘pengasingan peti masuk’”
-- “Mulakan sesi dalam ~/blog dan minta ia mendraf siaran minggu ini”
+- “Buatkan saya tema pi-web yang kelihatan seperti Solarized dan tukar kepada tema itu”
+- “Namakan semula sesi ini kepada ‘saringan peti masuk’”
+- “Mulakan sesi dalam ~/blog dan minta ia mendraf hantaran minggu ini”
 - “Tambah ~/work/api sebagai projek”
 
-Kemahiran **/skill:pi-web** yang dibundel melakukan perkara ini melalui API pi-web sendiri, jadi
-hasilnya sama seperti melakukannya dalam pelayar. Jadual yang diciptanya ialah
-jadual pi-web sebenar (yang sama anda edit di `/schedules`). Setiap pencetusan memulakan sesi
-**baharu**, jadi arahan mesti berdiri sendiri — “ringkaskan mel yang belum dibaca dalam
-~/inbox” berkesan; “sambung apa yang kita lakukan tadi” tidak.
+Kemahiran **/skill:pi-web** yang disertakan melakukan semua ini melalui API pi-web sendiri, jadi
+hasilnya sama seperti anda melakukannya dalam pelayar. Jadual yang diciptanya ialah
+jadual pi-web yang sebenar (sama seperti yang anda sunting di `/schedules`). Setiap kali dicetuskan, sesi **baharu**
+dimulakan, jadi arahannya mesti boleh difahami dengan sendirinya — “ringkaskan mel yang belum dibaca dalam
+~/inbox” akan berfungsi; “sambung apa yang kita buat tadi” tidak.
 
 Jadual hanya berjalan semasa pi-web sedang berjalan.
 
 ---
 
-> 💡 **Petua:** Mulakan dengan mudah. Hanya beberapa baris tentang siapa anda dan bagaimana anda mahu pembantu itu bertindak. Perbaiki dari semasa ke semasa apabila anda belajar apa yang berkesan.
+> 💡 **Petua:** Mulakan dengan mudah. Cukup beberapa baris tentang siapa anda dan bagaimana anda mahu pembantu itu berkelakuan. Perbaiki dari semasa ke semasa sambil anda mengetahui apa yang berkesan.

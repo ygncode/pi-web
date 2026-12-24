@@ -8,6 +8,9 @@
   import ConfirmDialog from './components/shared/ConfirmDialog.svelte';
   import { latestSessionUrl } from './index/home-view.js';
   import { interceptSpaLinkClick, routeViewKey } from './shared/navigation.js';
+  import { createAppEvents } from './shared/app-events.js';
+  import { paintThemeBackground } from './shared/theme.js';
+  import { syncUserThemeLinks } from './shared/user-themes.js';
 
   let {
     path: initialPath = typeof window !== 'undefined' ? window.location.pathname : '/',
@@ -185,11 +188,26 @@
     const previousScrollRestoration = history.scrollRestoration;
     history.scrollRestoration = 'manual';
 
+    // A theme added, edited or removed anywhere (Settings, another tab, the
+    // pi-web skill) updates this tab's stylesheets without a reload.
+    const themeEvents = createAppEvents({
+      event: 'themes',
+      onEvent: (payload) =>
+        syncUserThemeLinks(doc, payload?.themes, {
+          changed: payload?.changed,
+          onLoad: () => paintThemeBackground(window, doc),
+        }),
+    });
+    try {
+      themeEvents.connect();
+    } catch {}
+
     const onDocumentClick = (event) => interceptSpaLinkClick(event, { windowImpl: window });
     window.addEventListener('popstate', syncPath);
     window.addEventListener('pi:locationchange', syncPath);
     doc.addEventListener('click', onDocumentClick);
     return () => {
+      themeEvents.cleanup();
       window.removeEventListener('popstate', syncPath);
       window.removeEventListener('pi:locationchange', syncPath);
       doc.removeEventListener('click', onDocumentClick);

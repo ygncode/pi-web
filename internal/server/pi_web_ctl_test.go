@@ -256,6 +256,37 @@ func TestPiWebCtlAgainstServer(t *testing.T) {
 		}
 	})
 
+	t.Run("adds, switches, edits and removes a theme", func(t *testing.T) {
+		cssFile := filepath.Join(t.TempDir(), "sea.css")
+		if err := os.WriteFile(cssFile, []byte(`[data-theme="sea"] { --body-bg: #012345; }`), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		added := ctl.json("theme", "add", "sea", "--file", cssFile, "--use")
+		if added["active"] != "sea" || len(added["themes"].([]any)) != 1 {
+			t.Fatalf("theme add = %#v", added)
+		}
+		if got := ctl.json("settings", "get", "theme")["value"]; got != "sea" {
+			t.Fatalf("theme setting after add --use = %v", got)
+		}
+		if out, err := ctl.run("theme", "add", "sea", "--file", cssFile); err == nil || !strings.Contains(out, "already exists") {
+			t.Fatalf("adding a theme twice: err %v, out %q", err, out)
+		}
+		ctl.json("theme", "update", "sea", "--css", `[data-theme="sea"] { --body-bg: #543210; }`)
+		if got := ctl.json("theme", "get", "sea")["css"].(string); !strings.Contains(got, "#543210") {
+			t.Fatalf("theme get after update = %q", got)
+		}
+		if out, err := ctl.run("theme", "use", "nope"); err == nil || !strings.Contains(out, "unknown theme") {
+			t.Fatalf("using an unknown theme: err %v, out %q", err, out)
+		}
+		if out, err := ctl.run("theme", "remove", "sea"); err == nil || !strings.Contains(out, "--yes") {
+			t.Fatalf("remove without --yes: err %v, out %q", err, out)
+		}
+		removed := ctl.json("theme", "remove", "sea", "--yes")
+		if len(removed["themes"].([]any)) != 0 || removed["active"] != "dark" {
+			t.Fatalf("theme remove = %#v", removed)
+		}
+	})
+
 	t.Run("archives, restores and deletes", func(t *testing.T) {
 		created := ctl.json("session", "new", "--project", projectDir, "--name", "Disposable")
 		id := created["id"].(string)

@@ -34,7 +34,7 @@ The Go shell intentionally preserves the current PWA-first boot path:
 - theme boot before first paint
 - Window Controls Overlay boot
 - manifest/icons/mobile-web-app metadata
-- custom themes stylesheet
+- custom themes stylesheet and one stylesheet per user theme
 - server-backed font variables
 - service worker registration
 - Vite hashed SPA asset from `web/dist/.vite/manifest.json`
@@ -55,7 +55,7 @@ The live SPA shell inlines the core CSS needed by all migrated routes:
 - `styles/menu.css`
 - `styles/palette.css`
 
-The inlined CSS is the only delivery path for these files: `internal/ui/pwa.go` serves just the manifest, service worker, icons, and `cat.webm`. The one standalone stylesheet route is `/custom-themes.css` (user CSS).
+The inlined CSS is the only delivery path for these files: `internal/ui/pwa.go` serves just the manifest, service worker, icons, and `cat.webm`. The only standalone stylesheet routes are the user's own CSS: `/custom-themes.css` and `/themes/<name>.css`.
 
 The pre-auth token prompt is not part of the SPA shell: the auth middleware renders the standalone `embedded/auth.html` page (`internal/ui/auth_page.go`).
 
