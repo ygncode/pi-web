@@ -449,6 +449,55 @@ export default {
   'settings.catSleep': 'Pengingat tidur (menit)',
   'settings.catSleepHint': 'Berapa lama kucing yang mengantuk bertahan sebelum mengunci.',
 
+  'settings.mcpServers': 'Server MCP',
+  'settings.mcpIntro':
+    'Server Model Context Protocol memberi pi alat tambahan. Ini adalah server level pengguna Anda, tersedia di setiap proyek.',
+  'settings.mcpApplyHint':
+    'Perubahan berlaku untuk sesi baru. Pada sesi yang sudah berjalan, kirim /reload.',
+  'settings.mcpConfigError':
+    'File ini tidak dapat diedit di sini sampai diperbaiki secara manual: {error}',
+  'settings.mcpEmpty': 'Belum ada server MCP.',
+  'settings.mcpIncomplete': 'Tidak ada perintah atau URL',
+  'settings.mcpAdd': 'Tambah server',
+  'settings.mcpAddTitle': 'Tambah server MCP',
+  'settings.mcpEditTitle': 'Ubah “{name}”',
+  'settings.mcpEdit': 'Ubah',
+  'settings.mcpEditNamed': 'Ubah {name}',
+  'settings.mcpRemove': 'Hapus',
+  'settings.mcpRemoveNamed': 'Hapus {name}',
+  'settings.mcpEnabled': 'Diaktifkan',
+  'settings.mcpEnabledNamed': 'Aktifkan {name}',
+  'settings.mcpConfirmRemove': 'Hapus server MCP “{name}”?',
+  'settings.mcpConfirmRemoveMessage':
+    'Entrinya dihapus dari mcp.json. Masuk OAuth yang tersimpan untuknya tetap disimpan.',
+  'settings.mcpName': 'Nama',
+  'settings.mcpNameHint': 'Hanya huruf, angka, _ dan -.',
+  'settings.mcpTransport': 'Tipe',
+  'settings.mcpTransportStdio': 'Perintah lokal (stdio)',
+  'settings.mcpTransportHttp': 'URL jarak jauh (HTTP streamable)',
+  'settings.mcpCommand': 'Perintah',
+  'settings.mcpCommandHint':
+    'Satu file yang dapat dieksekusi, bukan baris perintah shell. Letakkan argumen di bawah.',
+  'settings.mcpArgs': 'Argumen',
+  'settings.mcpArgsHint': 'Satu argumen per baris.',
+  'settings.mcpEnv': 'Variabel lingkungan',
+  'settings.mcpHeaders': 'Header',
+  'settings.mcpPairsHint':
+    'Satu KEY=VALUE per baris. Gunakan ${NAME} untuk membaca variabel lingkungan. Nilai literal yang tersimpan ditampilkan sebagai ********; biarkan seperti itu untuk mempertahankan nilainya.',
+  'settings.mcpBadPair': 'Diharapkan KEY=VALUE, ditemukan “{line}”',
+  'settings.mcpCwd': 'Direktori kerja',
+  'settings.mcpUrl': 'URL',
+  'settings.mcpUrlHint':
+    'Endpoint HTTP streamable, sering berakhiran /mcp. Endpoint SSE lama tidak didukung.',
+  'settings.mcpDescription': 'Deskripsi',
+  'settings.mcpDescriptionHint':
+    'Satu kalimat tentang apa yang ditawarkan server. Membantu pi menemukan alatnya.',
+  'settings.mcpExposure': 'Eksposur alat',
+  'settings.mcpExposureDefault': 'Bawaan (codemode)',
+  'settings.mcpExposureHint':
+    'codemode: dipanggil dari skrip. deferred: dimuat oleh pencarian alat. direct: selalu dideklarasikan ke model. hidden: tidak dapat dijangkau.',
+  'settings.mcpKeptFields': 'Pengaturan lain dalam entri ini dipertahankan apa adanya: {fields}',
+
   'settings.about': 'Tentang',
   'settings.docs': 'Dokumentasi',
   'settings.docsHint': 'Panduan dan dokumentasi arsitektur untuk pi-web.',

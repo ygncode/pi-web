@@ -446,6 +446,53 @@ export default {
   'settings.catSleep': 'เตือนการนอน (นาที)',
   'settings.catSleepHint': 'แมวง่วงนอนอยู่นานแค่ไหนก่อนล็อก',
 
+  'settings.mcpServers': 'เซิร์ฟเวอร์ MCP',
+  'settings.mcpIntro':
+    'เซิร์ฟเวอร์ Model Context Protocol ให้เครื่องมือเพิ่มเติมแก่ pi นี่คือเซิร์ฟเวอร์ระดับผู้ใช้ของคุณ ซึ่งใช้งานได้ในทุกโปรเจกต์',
+  'settings.mcpApplyHint':
+    'การเปลี่ยนแปลงมีผลกับเซสชันใหม่ ในเซสชันที่ทำงานอยู่แล้ว ให้ส่ง /reload',
+  'settings.mcpConfigError': 'ไฟล์นี้ไม่สามารถแก้ไขได้ที่นี่จนกว่าจะแก้ด้วยมือ: {error}',
+  'settings.mcpEmpty': 'ยังไม่มีเซิร์ฟเวอร์ MCP',
+  'settings.mcpIncomplete': 'ไม่มีคำสั่งหรือ URL',
+  'settings.mcpAdd': 'เพิ่มเซิร์ฟเวอร์',
+  'settings.mcpAddTitle': 'เพิ่มเซิร์ฟเวอร์ MCP',
+  'settings.mcpEditTitle': 'แก้ไข “{name}”',
+  'settings.mcpEdit': 'แก้ไข',
+  'settings.mcpEditNamed': 'แก้ไข {name}',
+  'settings.mcpRemove': 'ลบ',
+  'settings.mcpRemoveNamed': 'ลบ {name}',
+  'settings.mcpEnabled': 'เปิดใช้งาน',
+  'settings.mcpEnabledNamed': 'เปิดใช้งาน {name}',
+  'settings.mcpConfirmRemove': 'ลบเซิร์ฟเวอร์ MCP “{name}”?',
+  'settings.mcpConfirmRemoveMessage':
+    'รายการของมันจะถูกลบออกจาก mcp.json การเข้าสู่ระบบ OAuth ที่เก็บไว้สำหรับมันจะถูกเก็บไว้',
+  'settings.mcpName': 'ชื่อ',
+  'settings.mcpNameHint': 'เฉพาะตัวอักษร ตัวเลข _ และ - เท่านั้น',
+  'settings.mcpTransport': 'ประเภท',
+  'settings.mcpTransportStdio': 'คำสั่งในเครื่อง (stdio)',
+  'settings.mcpTransportHttp': 'URL ระยะไกล (streamable HTTP)',
+  'settings.mcpCommand': 'คำสั่ง',
+  'settings.mcpCommandHint':
+    'ไฟล์ปฏิบัติการเดียว ไม่ใช่บรรทัดคำสั่งของเชลล์ ใส่อาร์กิวเมนต์ด้านล่าง',
+  'settings.mcpArgs': 'อาร์กิวเมนต์',
+  'settings.mcpArgsHint': 'หนึ่งอาร์กิวเมนต์ต่อบรรทัด',
+  'settings.mcpEnv': 'ตัวแปรสภาพแวดล้อม',
+  'settings.mcpHeaders': 'ส่วนหัว',
+  'settings.mcpPairsHint':
+    'หนึ่ง KEY=VALUE ต่อบรรทัด ใช้ ${NAME} เพื่ออ่านตัวแปรสภาพแวดล้อม ค่าที่บันทึกไว้จะแสดงเป็น ********; ปล่อยไว้เช่นนั้นเพื่อคงค่าเดิม',
+  'settings.mcpBadPair': 'คาดว่าเป็น KEY=VALUE แต่ได้ “{line}”',
+  'settings.mcpCwd': 'ไดเรกทอรีทำงาน',
+  'settings.mcpUrl': 'URL',
+  'settings.mcpUrlHint': 'ปลายทาง streamable HTTP มักลงท้ายด้วย /mcp ไม่รองรับปลายทาง SSE แบบเดิม',
+  'settings.mcpDescription': 'คำอธิบาย',
+  'settings.mcpDescriptionHint':
+    'หนึ่งประโยคว่าเซิร์ฟเวอร์นี้ให้อะไร ช่วยให้ pi ค้นหาเครื่องมือของมันได้',
+  'settings.mcpExposure': 'การเปิดเผยเครื่องมือ',
+  'settings.mcpExposureDefault': 'ค่าเริ่มต้น (codemode)',
+  'settings.mcpExposureHint':
+    'codemode: เรียกจากสคริปต์ deferred: โหลดโดยการค้นหาเครื่องมือ direct: ประกาศให้โมเดลเสมอ hidden: เข้าถึงไม่ได้',
+  'settings.mcpKeptFields': 'การตั้งค่าอื่นในรายการนี้จะถูกเก็บไว้เหมือนเดิม: {fields}',
+
   'settings.about': 'เกี่ยวกับ',
   'settings.docs': 'เอกสาร',
   'settings.docsHint': 'คู่มือและเอกสารสถาปัตยกรรมสำหรับ pi-web',
