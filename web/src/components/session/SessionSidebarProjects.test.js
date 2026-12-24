@@ -330,6 +330,26 @@ describe('SessionSidebarProjects', () => {
     pushState.mockRestore();
   });
 
+  it('starts a new session from the project menu', async () => {
+    const user = userEvent.setup();
+    const fetchProjects = vi.fn().mockResolvedValue({
+      projects: [{ path: '/repo/other', sessionCount: 2 }],
+    });
+    const createSession = vi.fn().mockResolvedValue({ ok: true, id: 'fresh.jsonl' });
+    render(SessionSidebarProjects, {
+      props: { cwd: '/repo/pi-web', fetchProjects, fetchSessions: vi.fn(), createSession },
+    });
+
+    await user.click(await screen.findByRole('button', { name: 'More actions' }));
+    const items = screen.getAllByRole('menuitem');
+    expect(items.map((item) => item.textContent.trim())).toEqual(['New', 'Archive', 'Delete…']);
+    await user.click(items[0]);
+
+    expect(createSession).toHaveBeenCalledWith('/repo/other');
+    await waitFor(() => expect(window.location.search).toBe('?id=fresh.jsonl'));
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  });
+
   it('keeps the empty project in place and re-enables the button when creating fails', async () => {
     const fetchProjects = vi.fn().mockResolvedValue({
       projects: [{ path: '/repo/empty', sessionCount: 0 }],
