@@ -188,8 +188,8 @@ func TestOwnSettingChangesDoNotReloadSession(t *testing.T) {
 		externalWrite bool
 		want          []string
 	}{
-		{name: "own entries keep the file synced", want: []string{"set_model", "set_thinking_level", "prompt"}},
-		{name: "an earlier outside change still reloads", externalWrite: true, want: []string{"set_model", "set_thinking_level", "switch_session", "prompt"}},
+		{name: "own entries keep the file synced", want: []string{"set_model", "get_state", "set_thinking_level", "prompt"}},
+		{name: "an earlier outside change still reloads", externalWrite: true, want: []string{"set_model", "get_state", "set_thinking_level", "switch_session", "get_state", "prompt"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			path := filepath.Join(t.TempDir(), "s.jsonl")
@@ -232,15 +232,7 @@ func TestOwnSettingChangesDoNotReloadSession(t *testing.T) {
 			if err := w.Prompt(ctx, chat.Request{Message: "hi"}); err != nil {
 				t.Fatal(err)
 			}
-			var got []string
-			for _, command := range sent() {
-				// SetModel also refreshes the thinking level in the background,
-				// so get_state lands at no fixed position.
-				if command != "get_state" {
-					got = append(got, command)
-				}
-			}
-			if !reflect.DeepEqual(got, tc.want) {
+			if got := sent(); !reflect.DeepEqual(got, tc.want) {
 				t.Fatalf("commands = %v, want %v", got, tc.want)
 			}
 		})
@@ -316,6 +308,9 @@ func TestSwitchSessionRestoresModelAnExtensionProviderLost(t *testing.T) {
 			w, sent := scriptedWorker(t, path, func(cmd map[string]any) (string, bool) {
 				switch cmd["type"] {
 				case "get_state":
+					if setCalls > tc.readyAfter {
+						return `{"model":{"id":"faux-1","provider":"faux"}}`, true
+					}
 					return `{"model":{"id":"x","provider":"` + tc.stateModel + `"}}`, true
 				case "set_model":
 					setCalls++
@@ -339,8 +334,16 @@ func TestSwitchSessionRestoresModelAnExtensionProviderLost(t *testing.T) {
 			if err := w.Prompt(ctx, chat.Request{Message: "hi"}); err != nil {
 				t.Fatal(err)
 			}
-			if got := sent(); got[len(got)-1] != "prompt" {
-				t.Fatalf("prompt must come last, after any restore: %v", got)
+			want := []string{"switch_session", "get_state"}
+			if tc.wantSetCall {
+				for range tc.readyAfter + 1 {
+					want = append(want, "set_model")
+				}
+				want = append(want, "get_state")
+			}
+			want = append(want, "prompt")
+			if got := sent(); !reflect.DeepEqual(got, want) {
+				t.Fatalf("commands = %v, want %v", got, want)
 			}
 			if got := setCalls > 0; got != tc.wantSetCall {
 				t.Fatalf("set_model called = %v, want %v (commands %v)", got, tc.wantSetCall, sent())

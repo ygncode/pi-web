@@ -277,8 +277,12 @@ func (w *piRPCWorker) SetModel(ctx context.Context, provider, modelID string) er
 		if fileWasSynced {
 			w.markSynced()
 		}
-		// Refresh thinking level after model switch
-		go w.refreshThinkingLevel()
+		// The new model may clamp or carry its own thinking level. Read it
+		// before returning so callers see it and no stray get_state trails
+		// behind whatever they send next.
+		stateCtx, cancel := context.WithTimeout(ctx, 3*time.Second)
+		_, _ = w.GetState(stateCtx)
+		cancel()
 		return nil
 	case <-ctx.Done():
 		w.removePending(id)
@@ -400,12 +404,6 @@ func (w *piRPCWorker) GetCommands(ctx context.Context) ([]workers.SlashCommand, 
 		w.removePending(id)
 		return nil, ctx.Err()
 	}
-}
-
-func (w *piRPCWorker) refreshThinkingLevel() {
-	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
-	defer cancel()
-	_, _ = w.GetState(ctx)
 }
 
 func (w *piRPCWorker) Status() workers.WorkerStatus {
