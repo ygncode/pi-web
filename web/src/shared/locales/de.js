@@ -450,6 +450,55 @@ export default {
   'settings.catSleep': 'Schlaferinnerung (Minuten)',
   'settings.catSleepHint': 'Wie lange die schläfrige Katze bleibt, bevor sie sperrt.',
 
+  'settings.mcpServers': 'MCP-Server',
+  'settings.mcpIntro':
+    'Model Context Protocol-Server geben pi zusätzliche Tools. Dies sind deine Server auf Benutzerebene, verfügbar in jedem Projekt.',
+  'settings.mcpApplyHint':
+    'Änderungen gelten für neue Sitzungen. Sende in einer bereits laufenden Sitzung /reload.',
+  'settings.mcpConfigError':
+    'Diese Datei kann hier erst bearbeitet werden, wenn sie von Hand korrigiert wurde: {error}',
+  'settings.mcpEmpty': 'Noch keine MCP-Server.',
+  'settings.mcpIncomplete': 'Kein Befehl oder keine URL',
+  'settings.mcpAdd': 'Server hinzufügen',
+  'settings.mcpAddTitle': 'MCP-Server hinzufügen',
+  'settings.mcpEditTitle': '„{name}“ bearbeiten',
+  'settings.mcpEdit': 'Bearbeiten',
+  'settings.mcpEditNamed': '{name} bearbeiten',
+  'settings.mcpRemove': 'Entfernen',
+  'settings.mcpRemoveNamed': '{name} entfernen',
+  'settings.mcpEnabled': 'Aktiviert',
+  'settings.mcpEnabledNamed': '{name} aktivieren',
+  'settings.mcpConfirmRemove': 'MCP-Server „{name}“ entfernen?',
+  'settings.mcpConfirmRemoveMessage':
+    'Sein Eintrag wird aus mcp.json gelöscht. Eine gespeicherte OAuth-Anmeldung dafür bleibt erhalten.',
+  'settings.mcpName': 'Name',
+  'settings.mcpNameHint': 'Nur Buchstaben, Ziffern, _ und -.',
+  'settings.mcpTransport': 'Typ',
+  'settings.mcpTransportStdio': 'Lokaler Befehl (stdio)',
+  'settings.mcpTransportHttp': 'Entfernte URL (Streamable HTTP)',
+  'settings.mcpCommand': 'Befehl',
+  'settings.mcpCommandHint':
+    'Eine ausführbare Datei, keine Shell-Befehlszeile. Argumente unten angeben.',
+  'settings.mcpArgs': 'Argumente',
+  'settings.mcpArgsHint': 'Ein Argument pro Zeile.',
+  'settings.mcpEnv': 'Umgebungsvariablen',
+  'settings.mcpHeaders': 'Header',
+  'settings.mcpPairsHint':
+    'Ein KEY=VALUE pro Zeile. Verwende ${NAME}, um eine Umgebungsvariable zu lesen. Gespeicherte Werte werden als ******** angezeigt; lasse dies unverändert, um den Wert zu behalten.',
+  'settings.mcpBadPair': 'KEY=VALUE erwartet, „{line}“ erhalten',
+  'settings.mcpCwd': 'Arbeitsverzeichnis',
+  'settings.mcpUrl': 'URL',
+  'settings.mcpUrlHint':
+    'Der Streamable-HTTP-Endpunkt, oft mit der Endung /mcp. Legacy-SSE-Endpunkte werden nicht unterstützt.',
+  'settings.mcpDescription': 'Beschreibung',
+  'settings.mcpDescriptionHint':
+    'Ein Satz darüber, was der Server bietet. Hilft pi, seine Tools zu finden.',
+  'settings.mcpExposure': 'Tool-Sichtbarkeit',
+  'settings.mcpExposureDefault': 'Standard (codemode)',
+  'settings.mcpExposureHint':
+    'codemode: aus Skripten aufgerufen. deferred: durch die Tool-Suche geladen. direct: dem Modell immer deklariert. hidden: nicht erreichbar.',
+  'settings.mcpKeptFields': 'Andere Einstellungen in diesem Eintrag bleiben unverändert: {fields}',
+
   'settings.about': 'Über',
   'settings.docs': 'Dokumentation',
   'settings.docsHint': 'Anleitungen und Architekturdokumentation für pi-web.',

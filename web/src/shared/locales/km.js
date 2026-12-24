@@ -445,6 +445,55 @@ export default {
   'settings.catSleep': 'ការរំលឹកគេង (នាទី)',
   'settings.catSleepHint': 'ឆ្មាងងុយគេងនៅរយៈពេលប៉ុន្មានមុនពេលចាក់សោ។',
 
+  'settings.mcpServers': 'ម៉ាស៊ីនមេ MCP',
+  'settings.mcpIntro':
+    'ម៉ាស៊ីនមេ Model Context Protocol ផ្តល់ឱ្យ pi នូវឧបករណ៍បន្ថែម។ ទាំងនេះជាម៉ាស៊ីនមេកម្រិតអ្នកប្រើប្រាស់របស់អ្នក ដែលមាននៅក្នុងគម្រោងនីមួយៗ។',
+  'settings.mcpApplyHint':
+    'ការផ្លាស់ប្តូរអនុវត្តចំពោះសម័យថ្មី។ នៅក្នុងសម័យដែលកំពុងដំណើរការរួចហើយ សូមផ្ញើ /reload។',
+  'settings.mcpConfigError':
+    'ឯកសារនេះមិនអាចកែសម្រួលនៅទីនេះបានទេ រហូតដល់វាត្រូវបានជួសជុលដោយដៃ៖ {error}',
+  'settings.mcpEmpty': 'មិនទាន់មានម៉ាស៊ីនមេ MCP នៅឡើយទេ។',
+  'settings.mcpIncomplete': 'គ្មានពាក្យបញ្ជា ឬ URL',
+  'settings.mcpAdd': 'បន្ថែមម៉ាស៊ីនមេ',
+  'settings.mcpAddTitle': 'បន្ថែមម៉ាស៊ីនមេ MCP',
+  'settings.mcpEditTitle': 'កែសម្រួល “{name}”',
+  'settings.mcpEdit': 'កែសម្រួល',
+  'settings.mcpEditNamed': 'កែសម្រួល {name}',
+  'settings.mcpRemove': 'លុបចេញ',
+  'settings.mcpRemoveNamed': 'លុប {name}',
+  'settings.mcpEnabled': 'បានបើក',
+  'settings.mcpEnabledNamed': 'បើក {name}',
+  'settings.mcpConfirmRemove': 'លុបម៉ាស៊ីនមេ MCP “{name}”?',
+  'settings.mcpConfirmRemoveMessage':
+    'ធាតុរបស់វាត្រូវបានលុបចេញពី mcp.json។ ការចូល OAuth ដែលបានរក្សាទុកសម្រាប់វាត្រូវបានរក្សាទុក។',
+  'settings.mcpName': 'ឈ្មោះ',
+  'settings.mcpNameHint': 'តែអក្សរ លេខ _ និង - ប៉ុណ្ណោះ។',
+  'settings.mcpTransport': 'ប្រភេទ',
+  'settings.mcpTransportStdio': 'ពាក្យបញ្ជាក្នុងមូលដ្ឋាន (stdio)',
+  'settings.mcpTransportHttp': 'URL ពីចម្ងាយ (streamable HTTP)',
+  'settings.mcpCommand': 'ពាក្យបញ្ជា',
+  'settings.mcpCommandHint':
+    'កម្មវិធីប្រតិបត្តិមួយ មិនមែនបន្ទាត់ពាក្យបញ្ជា shell ទេ។ ដាក់អាគុយម៉ង់ខាងក្រោម។',
+  'settings.mcpArgs': 'អាគុយម៉ង់',
+  'settings.mcpArgsHint': 'អាគុយម៉ង់មួយក្នុងមួយបន្ទាត់។',
+  'settings.mcpEnv': 'អថេរបរិស្ថាន',
+  'settings.mcpHeaders': 'បឋមកថា',
+  'settings.mcpPairsHint':
+    'មួយ KEY=VALUE ក្នុងមួយបន្ទាត់។ ប្រើ ${NAME} ដើម្បីអានអថេរបរិស្ថាន។ តម្លៃព្យញ្ជនៈដែលបានរក្សាទុកត្រូវបានបង្ហាញជា ********; ទុកវានៅនឹងកន្លែងដើម្បីរក្សាតម្លៃ។',
+  'settings.mcpBadPair': 'រំពឹងថា KEY=VALUE ប៉ុន្តែបានទទួល “{line}”',
+  'settings.mcpCwd': 'ថតធ្វើការ',
+  'settings.mcpUrl': 'URL',
+  'settings.mcpUrlHint':
+    'ចំណុចបញ្ចប់ streamable HTTP ជារឿយៗបញ្ចប់ដោយ /mcp។ ចំណុចបញ្ចប់ SSE ចាស់មិនត្រូវបានគាំទ្រទេ។',
+  'settings.mcpDescription': 'ការពិពណ៌នា',
+  'settings.mcpDescriptionHint':
+    'ប្រយោគមួយអំពីអ្វីដែលម៉ាស៊ីនមេផ្តល់ជូន។ ជួយឱ្យ pi រកឃើញឧបករណ៍របស់វា។',
+  'settings.mcpExposure': 'ការបង្ហាញឧបករណ៍',
+  'settings.mcpExposureDefault': 'លំនាំដើម (codemode)',
+  'settings.mcpExposureHint':
+    'codemode: ហៅចេញពីស្គ្រីប។ deferred: ផ្ទុកដោយការស្វែងរកឧបករណ៍។ direct: តែងតែប្រកាសទៅកាន់ម៉ូដែល។ hidden: មិនអាចទៅដល់បាន។',
+  'settings.mcpKeptFields': 'ការកំណត់ផ្សេងទៀតនៅក្នុងធាតុនេះត្រូវបានរក្សាទុកដូចដើម៖ {fields}',
+
   'settings.about': 'អំពី',
   'settings.docs': 'ឯកសារ',
   'settings.docsHint': 'មគ្គុទេសក៍ និងឯកសារស្ថាបត្យកម្មសម្រាប់ pi-web។',

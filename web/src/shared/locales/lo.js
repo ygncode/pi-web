@@ -446,6 +446,54 @@ export default {
   'settings.catSleep': 'ການເຕືອນໃຫ້ນອນ (ນາທີ)',
   'settings.catSleepHint': 'ແມວທີ່ເຫງົານອນຢູ່ດົນປານໃດກ່ອນລັອກ.',
 
+  'settings.mcpServers': 'MCP ເຊີບເວີ',
+  'settings.mcpIntro':
+    'ເຊີບເວີ Model Context Protocol ໃຫ້ເຄື່ອງມືເພີ່ມເຕີມແກ່ pi. ເຫຼົ່ານີ້ແມ່ນເຊີບເວີລະດັບຜູ້ໃຊ້ຂອງທ່ານ, ມີໃຫ້ໃນທຸກໆໂຄງການ.',
+  'settings.mcpApplyHint':
+    'ການປ່ຽນແປງນຳໃຊ້ກັບ session ໃໝ່. ໃນ session ທີ່ກຳລັງເຮັດວຽກຢູ່, ໃຫ້ສົ່ງ /reload.',
+  'settings.mcpConfigError': 'ໄຟລ໌ນີ້ບໍ່ສາມາດແກ້ໄຂຢູ່ນີ້ໄດ້ ຈົນກວ່າຈະຖືກແກ້ໄຂດ້ວຍມື: {error}',
+  'settings.mcpEmpty': 'ຍັງບໍ່ມີ MCP ເຊີບເວີ.',
+  'settings.mcpIncomplete': 'ບໍ່ມີຄຳສັ່ງ ຫຼື URL',
+  'settings.mcpAdd': 'ເພີ່ມເຊີບເວີ',
+  'settings.mcpAddTitle': 'ເພີ່ມ MCP ເຊີບເວີ',
+  'settings.mcpEditTitle': 'ແກ້ໄຂ “{name}”',
+  'settings.mcpEdit': 'ແກ້ໄຂ',
+  'settings.mcpEditNamed': 'ແກ້ໄຂ {name}',
+  'settings.mcpRemove': 'ລຶບ',
+  'settings.mcpRemoveNamed': 'ລຶບ {name}',
+  'settings.mcpEnabled': 'ເປີດໃຊ້',
+  'settings.mcpEnabledNamed': 'ເປີດໃຊ້ {name}',
+  'settings.mcpConfirmRemove': 'ລຶບ MCP ເຊີບເວີ “{name}” ບໍ?',
+  'settings.mcpConfirmRemoveMessage':
+    'ລາຍການຂອງມັນຈະຖືກລຶບອອກຈາກ mcp.json. ການເຂົ້າສູ່ລະບົບ OAuth ທີ່ບັນທຶກໄວ້ຈະຖືກເກັບໄວ້.',
+  'settings.mcpName': 'ຊື່',
+  'settings.mcpNameHint': 'ພຽງຕົວອັກສອນ, ຕົວເລກ, _ ແລະ - ເທົ່ານັ້ນ.',
+  'settings.mcpTransport': 'ປະເພດ',
+  'settings.mcpTransportStdio': 'ຄຳສັ່ງທ້ອງຖິ່ນ (stdio)',
+  'settings.mcpTransportHttp': 'URL ໄລຍະໄກ (streamable HTTP)',
+  'settings.mcpCommand': 'ຄຳສັ່ງ',
+  'settings.mcpCommandHint':
+    'ໜຶ່ງໄຟລ໌ທີ່ປະຕິບັດໄດ້, ບໍ່ແມ່ນເສັ້ນຄຳສັ່ງ shell. ໃສ່ອາກິວເມັນຢູ່ລຸ່ມນີ້.',
+  'settings.mcpArgs': 'ອາກິວເມັນ',
+  'settings.mcpArgsHint': 'ໜຶ່ງອາກິວເມັນຕໍ່ໜຶ່ງແຖວ.',
+  'settings.mcpEnv': 'ຕົວແປສະພາບແວດລ້ອມ',
+  'settings.mcpHeaders': 'ສ່ວນຫົວ',
+  'settings.mcpPairsHint':
+    'ໜຶ່ງ KEY=VALUE ຕໍ່ໜຶ່ງແຖວ. ໃຊ້ ${NAME} ເພື່ອອ່ານຕົວແປສະພາບແວດລ້ອມ. ຄ່າທີ່ບັນທຶກໄວ້ແບບຂໍ້ຄວາມຈະສະແດງເປັນ ********; ປ່ອຍມັນໄວ້ເພື່ອຮັກສາຄ່າ.',
+  'settings.mcpBadPair': 'ຄາດວ່າຈະເປັນ KEY=VALUE, ໄດ້ຮັບ “{line}”',
+  'settings.mcpCwd': 'ໄດເຣັກທໍຣີການເຮັດວຽກ',
+  'settings.mcpUrl': 'URL',
+  'settings.mcpUrlHint':
+    'ຈຸດສິ້ນສຸດ HTTP ແບບ streamable, ມັກລົງທ້າຍດ້ວຍ /mcp. ຈຸດສິ້ນສຸດແບບ SSE ເກົ່າບໍ່ຖືກຮອງຮັບ.',
+  'settings.mcpDescription': 'ຄຳອະທິບາຍ',
+  'settings.mcpDescriptionHint':
+    'ໜຶ່ງປະໂຫຍກກ່ຽວກັບສິ່ງທີ່ເຊີບເວີມອບໃຫ້. ຊ່ວຍໃຫ້ pi ຊອກຫາເຄື່ອງມືຂອງມັນ.',
+  'settings.mcpExposure': 'ການເປີດເຜີຍເຄື່ອງມື',
+  'settings.mcpExposureDefault': 'ຄ່າເລີ່ມຕົ້ນ (codemode)',
+  'settings.mcpExposureHint':
+    'codemode: ເອີ້ນຈາກສະຄຣິບ. deferred: ໂຫຼດໂດຍການຄົ້ນຫາເຄື່ອງມື. direct: ປະກາດໃຫ້ໂມເດວສະເໝີ. hidden: ເຂົ້າເຖິງບໍ່ໄດ້.',
+  'settings.mcpKeptFields': 'ການຕັ້ງຄ່າອື່ນໆໃນລາຍການນີ້ຖືກເກັບໄວ້ດັ່ງເດີມ: {fields}',
+
   'settings.about': 'ກ່ຽວກັບ',
   'settings.docs': 'ເອກະສານ',
   'settings.docsHint': 'ຄູ່ມື ແລະ ເອກະສານສະຖາປັດຕະຍະກຳສຳລັບ pi-web.',

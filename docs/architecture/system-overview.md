@@ -68,6 +68,7 @@ pi-web is a local HTTP server that lets you browse and interact with your pi cod
 │   GET/POST/DELETE /api/annotations → review annotations (SQLite, SSE)    │
 │   GET/POST /api/schedules /api/schedule(/run|/runs) → schedules (SQLite) │
 │   GET/POST /api/settings → user settings (SQLite, write-through cache)   │
+│   GET/POST /api/mcp-servers → pi's user-level mcp.json (file)            │
 │   GET/POST /api/projects → project visibility prefs (SQLite)             │
 │   GET  /api/sounds  /  GET /sounds/…   (notification sounds)             │
 │   POST /share         →  handleShare         (GitHub Gist)               │

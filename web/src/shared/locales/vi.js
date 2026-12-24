@@ -446,6 +446,55 @@ export default {
   'settings.catSleep': 'Nhắc ngủ (phút)',
   'settings.catSleepHint': 'Con mèo buồn ngủ ở lại bao lâu trước khi khóa.',
 
+  'settings.mcpServers': 'Máy chủ MCP',
+  'settings.mcpIntro':
+    'Máy chủ Model Context Protocol cung cấp cho pi thêm công cụ. Đây là các máy chủ cấp người dùng của bạn, khả dụng trong mọi dự án.',
+  'settings.mcpApplyHint':
+    'Thay đổi áp dụng cho các phiên mới. Trong phiên đang chạy, hãy gửi /reload.',
+  'settings.mcpConfigError':
+    'Không thể chỉnh sửa tệp này tại đây cho đến khi nó được sửa thủ công: {error}',
+  'settings.mcpEmpty': 'Chưa có máy chủ MCP nào.',
+  'settings.mcpIncomplete': 'Chưa có lệnh hoặc URL',
+  'settings.mcpAdd': 'Thêm máy chủ',
+  'settings.mcpAddTitle': 'Thêm máy chủ MCP',
+  'settings.mcpEditTitle': 'Chỉnh sửa “{name}”',
+  'settings.mcpEdit': 'Chỉnh sửa',
+  'settings.mcpEditNamed': 'Chỉnh sửa {name}',
+  'settings.mcpRemove': 'Xóa',
+  'settings.mcpRemoveNamed': 'Xóa {name}',
+  'settings.mcpEnabled': 'Đã bật',
+  'settings.mcpEnabledNamed': 'Bật {name}',
+  'settings.mcpConfirmRemove': 'Xóa máy chủ MCP “{name}”?',
+  'settings.mcpConfirmRemoveMessage':
+    'Mục nhập của nó sẽ bị xóa khỏi mcp.json. Thông tin đăng nhập OAuth đã lưu cho nó được giữ lại.',
+  'settings.mcpName': 'Tên',
+  'settings.mcpNameHint': 'Chỉ gồm chữ cái, chữ số, _ và -.',
+  'settings.mcpTransport': 'Loại',
+  'settings.mcpTransportStdio': 'Lệnh cục bộ (stdio)',
+  'settings.mcpTransportHttp': 'URL từ xa (HTTP streaming)',
+  'settings.mcpCommand': 'Lệnh',
+  'settings.mcpCommandHint':
+    'Một tệp thực thi, không phải dòng lệnh shell. Đặt các đối số bên dưới.',
+  'settings.mcpArgs': 'Đối số',
+  'settings.mcpArgsHint': 'Mỗi dòng một đối số.',
+  'settings.mcpEnv': 'Biến môi trường',
+  'settings.mcpHeaders': 'Tiêu đề',
+  'settings.mcpPairsHint':
+    'Mỗi dòng một KEY=VALUE. Dùng ${NAME} để đọc một biến môi trường. Các giá trị đã lưu theo nghĩa đen được hiển thị dưới dạng ********; giữ nguyên để bảo toàn giá trị.',
+  'settings.mcpBadPair': 'Cần KEY=VALUE, nhận được “{line}”',
+  'settings.mcpCwd': 'Thư mục làm việc',
+  'settings.mcpUrl': 'URL',
+  'settings.mcpUrlHint':
+    'Điểm cuối HTTP streaming, thường kết thúc bằng /mcp. Các điểm cuối SSE cũ không được hỗ trợ.',
+  'settings.mcpDescription': 'Mô tả',
+  'settings.mcpDescriptionHint':
+    'Một câu mô tả những gì máy chủ cung cấp. Giúp pi tìm các công cụ của nó.',
+  'settings.mcpExposure': 'Mức hiển thị công cụ',
+  'settings.mcpExposureDefault': 'Mặc định (codemode)',
+  'settings.mcpExposureHint':
+    'codemode: được gọi từ script. deferred: tải qua tìm kiếm công cụ. direct: luôn khai báo cho mô hình. hidden: không thể truy cập.',
+  'settings.mcpKeptFields': 'Các cài đặt khác trong mục nhập này được giữ nguyên: {fields}',
+
   'settings.about': 'Giới thiệu',
   'settings.docs': 'Tài liệu',
   'settings.docsHint': 'Hướng dẫn và tài liệu kiến trúc cho pi-web.',

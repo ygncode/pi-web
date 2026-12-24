@@ -516,3 +516,60 @@ test.describe("settings page", () => {
     await expect(page.locator(".session-header-title")).toHaveText("Settings");
   });
 });
+
+// MCP servers: the section edits <agentDir>/mcp.json, the file pi reads. The
+// server name is unique per project because all three share one agent dir.
+test.describe("mcp servers", () => {
+  test("adds, disables and removes a server in mcp.json", async ({
+    page,
+  }, testInfo) => {
+    const state = JSON.parse(readFileSync(STATE_FILE, "utf8")) as ServerState;
+    const readServers = () =>
+      JSON.parse(readFileSync(join(state.agentDir, "mcp.json"), "utf8"))
+        .mcpServers;
+    const name = `e2e-${testInfo.project.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+    const row = page.locator(`[data-mcp-server="${name}"]`);
+
+    await page.goto("/settings?section=mcpServers");
+    await page.locator("[data-mcp-add]").click();
+    await page.locator('[data-mcp-field="name"]').fill(name);
+    await page.locator('[data-mcp-field="transport"]').selectOption("http");
+    await page
+      .locator('[data-mcp-field="url"]')
+      .fill("https://example.com/mcp");
+    await page
+      .locator('[data-mcp-field="headers"]')
+      .fill("Authorization=Bearer secret-token");
+    await page.locator("[data-mcp-save]").click();
+
+    await expect(row).toContainText("https://example.com/mcp");
+    expect(readServers()[name]).toEqual({
+      url: "https://example.com/mcp",
+      headers: { Authorization: "Bearer secret-token" },
+    });
+
+    // A reload shows the saved header masked, never the token.
+    await page.reload();
+    await row.locator("[data-mcp-edit]").click();
+    await expect(page.locator('[data-mcp-field="headers"]')).toHaveValue(
+      "Authorization=********",
+    );
+    await page.locator("[data-mcp-cancel]").click();
+
+    await row.locator(".settings-toggle").click();
+    await expect
+      .poll(() => readServers()[name]?.enabled)
+      .toBe(false);
+    expect(readServers()[name].headers.Authorization).toBe(
+      "Bearer secret-token",
+    );
+
+    await row.locator("[data-mcp-remove]").click();
+    await page
+      .getByRole("alertdialog")
+      .getByRole("button", { name: "Remove" })
+      .click();
+    await expect(row).toHaveCount(0);
+    expect(readServers()[name]).toBeUndefined();
+  });
+});

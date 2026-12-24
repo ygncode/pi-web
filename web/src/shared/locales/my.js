@@ -452,6 +452,54 @@ export default {
   'settings.catSleep': 'အိပ်ရန် သတိပေးချက် (မိနစ်)',
   'settings.catSleepHint': 'အိပ်ငိုက်နေသော ကြောင် လော့ခ်မချမီ မည်မျှကြာ ဆက်နေသည်။',
 
+  'settings.mcpServers': 'MCP ဆာဗာများ',
+  'settings.mcpIntro':
+    'Model Context Protocol ဆာဗာများသည် pi ကို အပိုကိရိယာများ ပေးသည်။ ၎င်းတို့သည် သင့် user-level ဆာဗာများဖြစ်ပြီး ပရောဂျက်တိုင်းတွင် ရနိုင်သည်။',
+  'settings.mcpApplyHint':
+    'ပြောင်းလဲမှုများသည် session အသစ်များတွင် သက်ရောက်သည်။ လည်ပတ်နေပြီးသား session တစ်ခုတွင် /reload ကို ပို့ပါ။',
+  'settings.mcpConfigError': 'ဤဖိုင်ကို ကိုယ်တိုင်မပြင်မချင်း ဤနေရာတွင် တည်းဖြတ်၍ မရပါ: {error}',
+  'settings.mcpEmpty': 'MCP ဆာဗာ မရှိသေးပါ။',
+  'settings.mcpIncomplete': 'command သို့မဟုတ် URL မရှိပါ',
+  'settings.mcpAdd': 'ဆာဗာ ထည့်ရန်',
+  'settings.mcpAddTitle': 'MCP ဆာဗာ ထည့်ရန်',
+  'settings.mcpEditTitle': '“{name}” ကို တည်းဖြတ်ရန်',
+  'settings.mcpEdit': 'တည်းဖြတ်ရန်',
+  'settings.mcpEditNamed': '{name} ကို တည်းဖြတ်ရန်',
+  'settings.mcpRemove': 'ဖယ်ရှားရန်',
+  'settings.mcpRemoveNamed': '{name} ကို ဖယ်ရှားရန်',
+  'settings.mcpEnabled': 'ဖွင့်ထားသည်',
+  'settings.mcpEnabledNamed': '{name} ကို ဖွင့်ရန်',
+  'settings.mcpConfirmRemove': 'MCP ဆာဗာ “{name}” ကို ဖယ်ရှားမလား။',
+  'settings.mcpConfirmRemoveMessage':
+    '၎င်း၏ entry ကို mcp.json မှ ဖျက်ပစ်သည်။ ၎င်းအတွက် သိမ်းထားသော OAuth sign-in ကို ထားရှိသည်။',
+  'settings.mcpName': 'အမည်',
+  'settings.mcpNameHint': 'စာလုံးများ၊ ဂဏန်းများ၊ _ နှင့် - သာ။',
+  'settings.mcpTransport': 'အမျိုးအစား',
+  'settings.mcpTransportStdio': 'စက်တွင်း command (stdio)',
+  'settings.mcpTransportHttp': 'အဝေးမှ URL (streamable HTTP)',
+  'settings.mcpCommand': 'Command',
+  'settings.mcpCommandHint':
+    'shell command line မဟုတ်ဘဲ executable တစ်ခုတည်း။ argument များကို အောက်တွင် ထည့်ပါ။',
+  'settings.mcpArgs': 'Argument များ',
+  'settings.mcpArgsHint': 'စာကြောင်းတစ်ကြောင်းလျှင် argument တစ်ခု။',
+  'settings.mcpEnv': 'Environment variable များ',
+  'settings.mcpHeaders': 'Header များ',
+  'settings.mcpPairsHint':
+    'စာကြောင်းတစ်ကြောင်းလျှင် KEY=VALUE တစ်ခု။ environment variable တစ်ခုကို ဖတ်ရန် ${NAME} ကို အသုံးပြုပါ။ သိမ်းထားသော literal တန်ဖိုးများကို ******** အဖြစ် ပြသည်; တန်ဖိုးကို ဆက်ထိန်းရန် ၎င်းကို ထားရှိပါ။',
+  'settings.mcpBadPair': 'KEY=VALUE ကို မျှော်လင့်ထားသော်လည်း “{line}” ကို ရရှိသည်',
+  'settings.mcpCwd': 'အလုပ်လုပ်ရာ ဖိုလ်ဒါ',
+  'settings.mcpUrl': 'URL',
+  'settings.mcpUrlHint':
+    'streamable HTTP endpoint ဖြစ်ပြီး များသောအားဖြင့် /mcp ဖြင့် အဆုံးသတ်သည်။ Legacy SSE endpoint များကို မထောက်ပံ့ပါ။',
+  'settings.mcpDescription': 'ဖော်ပြချက်',
+  'settings.mcpDescriptionHint':
+    'ဆာဗာက ပေးသော အရာနှင့် ပတ်သက်၍ ဝါကျတစ်ကြောင်း။ pi က ၎င်း၏ ကိရိယာများကို ရှာတွေ့ရန် ကူညီသည်။',
+  'settings.mcpExposure': 'ကိရိယာ ဖော်ထုတ်မှု',
+  'settings.mcpExposureDefault': 'မူရင်း (codemode)',
+  'settings.mcpExposureHint':
+    'codemode: script များမှ ခေါ်ဆိုသည်။ deferred: tool search ဖြင့် တင်ဆောင်သည်။ direct: model သို့ အမြဲ ကြေညာသည်။ hidden: မရောက်ရှိနိုင်ပါ။',
+  'settings.mcpKeptFields': 'ဤ entry ရှိ အခြားဆက်တင်များကို ယခုအတိုင်း ထားရှိသည်: {fields}',
+
   'settings.about': 'အကြောင်း',
   'settings.docs': 'စာရွက်စာတမ်း',
   'settings.docsHint': 'pi-web အတွက် လမ်းညွှန်များနှင့် ဗိသုကာ စာရွက်စာတမ်းများ။',

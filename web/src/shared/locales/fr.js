@@ -453,6 +453,56 @@ export default {
   'settings.catSleep': 'Rappel de sommeil (minutes)',
   'settings.catSleepHint': 'Combien de temps le chat somnolent reste avant de verrouiller.',
 
+  'settings.mcpServers': 'Serveurs MCP',
+  'settings.mcpIntro':
+    'Les serveurs Model Context Protocol donnent des outils supplémentaires à pi. Ce sont vos serveurs de niveau utilisateur, disponibles dans chaque projet.',
+  'settings.mcpApplyHint':
+    'Les modifications s’appliquent aux nouvelles sessions. Dans une session déjà en cours, envoyez /reload.',
+  'settings.mcpConfigError':
+    'Ce fichier ne peut pas être modifié ici tant qu’il n’a pas été corrigé à la main : {error}',
+  'settings.mcpEmpty': 'Aucun serveur MCP pour l’instant.',
+  'settings.mcpIncomplete': 'Aucune commande ni URL',
+  'settings.mcpAdd': 'Ajouter un serveur',
+  'settings.mcpAddTitle': 'Ajouter un serveur MCP',
+  'settings.mcpEditTitle': 'Modifier « {name} »',
+  'settings.mcpEdit': 'Modifier',
+  'settings.mcpEditNamed': 'Modifier {name}',
+  'settings.mcpRemove': 'Supprimer',
+  'settings.mcpRemoveNamed': 'Supprimer {name}',
+  'settings.mcpEnabled': 'Activé',
+  'settings.mcpEnabledNamed': 'Activer {name}',
+  'settings.mcpConfirmRemove': 'Supprimer le serveur MCP « {name} » ?',
+  'settings.mcpConfirmRemoveMessage':
+    'Son entrée est supprimée de mcp.json. Une connexion OAuth enregistrée pour lui est conservée.',
+  'settings.mcpName': 'Nom',
+  'settings.mcpNameHint': 'Lettres, chiffres, _ et - uniquement.',
+  'settings.mcpTransport': 'Type',
+  'settings.mcpTransportStdio': 'Commande locale (stdio)',
+  'settings.mcpTransportHttp': 'URL distante (HTTP diffusé en continu)',
+  'settings.mcpCommand': 'Commande',
+  'settings.mcpCommandHint':
+    'Un exécutable unique, pas une ligne de commande shell. Mettez les arguments ci-dessous.',
+  'settings.mcpArgs': 'Arguments',
+  'settings.mcpArgsHint': 'Un argument par ligne.',
+  'settings.mcpEnv': 'Variables d’environnement',
+  'settings.mcpHeaders': 'En-têtes',
+  'settings.mcpPairsHint':
+    'Une paire CLÉ=VALEUR par ligne. Utilisez ${NAME} pour lire une variable d’environnement. Les valeurs littérales enregistrées sont affichées sous forme de ******** ; laissez-les en place pour conserver la valeur.',
+  'settings.mcpBadPair': 'CLÉ=VALEUR attendu, « {line} » reçu',
+  'settings.mcpCwd': 'Répertoire de travail',
+  'settings.mcpUrl': 'URL',
+  'settings.mcpUrlHint':
+    'Le point de terminaison HTTP diffusé en continu, se terminant souvent par /mcp. Les anciens points de terminaison SSE ne sont pas pris en charge.',
+  'settings.mcpDescription': 'Description',
+  'settings.mcpDescriptionHint':
+    'Une phrase sur ce que propose le serveur. Aide pi à trouver ses outils.',
+  'settings.mcpExposure': 'Exposition des outils',
+  'settings.mcpExposureDefault': 'Par défaut (codemode)',
+  'settings.mcpExposureHint':
+    'codemode : appelé depuis les scripts. deferred : chargé par la recherche d’outils. direct : toujours déclaré au modèle. hidden : inaccessible.',
+  'settings.mcpKeptFields':
+    'Les autres paramètres de cette entrée sont conservés tels quels : {fields}',
+
   'settings.about': 'À propos',
   'settings.docs': 'Documentation',
   'settings.docsHint': 'Guides et documentation d’architecture de pi-web.',

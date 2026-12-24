@@ -454,6 +454,56 @@ export default {
   'settings.catSleep': 'Paalala sa pagtulog (minuto)',
   'settings.catSleepHint': 'Gaano katagal nananatili ang inaantok na pusa bago mag-lock.',
 
+  'settings.mcpServers': 'Mga MCP Server',
+  'settings.mcpIntro':
+    'Ang mga server ng Model Context Protocol ay nagbibigay ng karagdagang tool sa pi. Ito ang iyong mga user-level server, available sa bawat project.',
+  'settings.mcpApplyHint':
+    'Nalalapat ang mga pagbabago sa mga bagong session. Sa isang session na tumatakbo na, i-type ang /reload.',
+  'settings.mcpConfigError':
+    "Hindi ma-e-edit ang file na ito dito hangga't hindi ito inaayos nang manual: {error}",
+  'settings.mcpEmpty': 'Wala pang MCP server.',
+  'settings.mcpIncomplete': 'Walang command o URL',
+  'settings.mcpAdd': 'Magdagdag ng server',
+  'settings.mcpAddTitle': 'Magdagdag ng MCP server',
+  'settings.mcpEditTitle': 'I-edit ang “{name}”',
+  'settings.mcpEdit': 'I-edit',
+  'settings.mcpEditNamed': 'I-edit ang {name}',
+  'settings.mcpRemove': 'Alisin',
+  'settings.mcpRemoveNamed': 'Alisin ang {name}',
+  'settings.mcpEnabled': 'Naka-enable',
+  'settings.mcpEnabledNamed': 'I-enable ang {name}',
+  'settings.mcpConfirmRemove': 'Alisin ang MCP server “{name}”?',
+  'settings.mcpConfirmRemoveMessage':
+    'Made-delete ang entry nito mula sa mcp.json. Ang naka-store na OAuth sign-in para dito ay itinatago.',
+  'settings.mcpName': 'Pangalan',
+  'settings.mcpNameHint': 'Mga titik, numero, _ at - lamang.',
+  'settings.mcpTransport': 'Uri',
+  'settings.mcpTransportStdio': 'Lokal na command (stdio)',
+  'settings.mcpTransportHttp': 'Malayong URL (streamable HTTP)',
+  'settings.mcpCommand': 'Command',
+  'settings.mcpCommandHint':
+    'Isang executable, hindi shell command line. Ilagay ang mga argument sa ibaba.',
+  'settings.mcpArgs': 'Mga Argumento',
+  'settings.mcpArgsHint': 'Isang argumento bawat linya.',
+  'settings.mcpEnv': 'Mga environment variable',
+  'settings.mcpHeaders': 'Mga Header',
+  'settings.mcpPairsHint':
+    'Isang KEY=VALUE bawat linya. Gamitin ang ${NAME} para basahin ang isang environment variable. Ang mga naka-save na literal value ay ipinapakita bilang ********; iwanan ito upang mapanatili ang value.',
+  'settings.mcpBadPair': 'Inaasahan ang KEY=VALUE, nakuha ang “{line}”',
+  'settings.mcpCwd': 'Working directory',
+  'settings.mcpUrl': 'URL',
+  'settings.mcpUrlHint':
+    'Ang streamable HTTP endpoint, kadalasang nagtatapos sa /mcp. Hindi suportado ang mga legacy SSE endpoint.',
+  'settings.mcpDescription': 'Paglalarawan',
+  'settings.mcpDescriptionHint':
+    'Isang pangungusap tungkol sa inaalok ng server. Tumutulong para mahanap ng pi ang mga tool nito.',
+  'settings.mcpExposure': 'Exposure ng tool',
+  'settings.mcpExposureDefault': 'Default (codemode)',
+  'settings.mcpExposureHint':
+    'codemode: tinatawag mula sa mga script. deferred: nilo-load sa pamamagitan ng tool search. direct: laging idineklara sa model. hidden: hindi maaabot.',
+  'settings.mcpKeptFields':
+    'Ang ibang setting sa entry na ito ay pinapanatili gaya ng dati: {fields}',
+
   'settings.about': 'Tungkol',
   'settings.docs': 'Dokumentasyon',
   'settings.docsHint': 'Mga gabay at dokumento ng arkitektura para sa pi-web.',

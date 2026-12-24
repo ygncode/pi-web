@@ -453,6 +453,55 @@ export default {
   'settings.catSleep': 'Recordatorio de sueño (minutos)',
   'settings.catSleepHint': 'Cuánto tiempo permanece el gato somnoliento antes de bloquear.',
 
+  'settings.mcpServers': 'Servidores MCP',
+  'settings.mcpIntro':
+    'Los servidores del Model Context Protocol dan a pi herramientas adicionales. Son tus servidores a nivel de usuario, disponibles en todos los proyectos.',
+  'settings.mcpApplyHint':
+    'Los cambios se aplican a las sesiones nuevas. En una sesión ya en marcha, envía /reload.',
+  'settings.mcpConfigError':
+    'Este archivo no se puede editar aquí hasta que se corrija a mano: {error}',
+  'settings.mcpEmpty': 'Aún no hay servidores MCP.',
+  'settings.mcpIncomplete': 'Sin comando ni URL',
+  'settings.mcpAdd': 'Añadir servidor',
+  'settings.mcpAddTitle': 'Añadir servidor MCP',
+  'settings.mcpEditTitle': 'Editar “{name}”',
+  'settings.mcpEdit': 'Editar',
+  'settings.mcpEditNamed': 'Editar {name}',
+  'settings.mcpRemove': 'Quitar',
+  'settings.mcpRemoveNamed': 'Quitar {name}',
+  'settings.mcpEnabled': 'Activado',
+  'settings.mcpEnabledNamed': 'Activar {name}',
+  'settings.mcpConfirmRemove': '¿Quitar el servidor MCP “{name}”?',
+  'settings.mcpConfirmRemoveMessage':
+    'Su entrada se elimina de mcp.json. Se conserva un inicio de sesión OAuth guardado para él.',
+  'settings.mcpName': 'Nombre',
+  'settings.mcpNameHint': 'Solo letras, dígitos, _ y -.',
+  'settings.mcpTransport': 'Tipo',
+  'settings.mcpTransportStdio': 'Comando local (stdio)',
+  'settings.mcpTransportHttp': 'URL remota (HTTP streamable)',
+  'settings.mcpCommand': 'Comando',
+  'settings.mcpCommandHint':
+    'Un solo ejecutable, no una línea de comandos de shell. Pon los argumentos abajo.',
+  'settings.mcpArgs': 'Argumentos',
+  'settings.mcpArgsHint': 'Un argumento por línea.',
+  'settings.mcpEnv': 'Variables de entorno',
+  'settings.mcpHeaders': 'Cabeceras',
+  'settings.mcpPairsHint':
+    'Un KEY=VALUE por línea. Usa ${NAME} para leer una variable de entorno. Los valores guardados literales se muestran como ********; déjalo así para conservar el valor.',
+  'settings.mcpBadPair': 'Se esperaba KEY=VALUE, se obtuvo “{line}”',
+  'settings.mcpCwd': 'Directorio de trabajo',
+  'settings.mcpUrl': 'URL',
+  'settings.mcpUrlHint':
+    'El endpoint HTTP streamable, a menudo terminado en /mcp. Los endpoints SSE heredados no son compatibles.',
+  'settings.mcpDescription': 'Descripción',
+  'settings.mcpDescriptionHint':
+    'Una frase sobre lo que ofrece el servidor. Ayuda a pi a encontrar sus herramientas.',
+  'settings.mcpExposure': 'Exposición de herramientas',
+  'settings.mcpExposureDefault': 'Por defecto (codemode)',
+  'settings.mcpExposureHint':
+    'codemode: se llama desde scripts. deferred: se carga mediante búsqueda de herramientas. direct: se declara siempre al modelo. hidden: inaccesible.',
+  'settings.mcpKeptFields': 'Los demás ajustes de esta entrada se conservan tal cual: {fields}',
+
   'settings.about': 'Acerca de',
   'settings.docs': 'Documentación',
   'settings.docsHint': 'Guías y documentación de arquitectura de pi-web.',
