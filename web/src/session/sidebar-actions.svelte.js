@@ -1,12 +1,9 @@
 // Rename / archive / unarchive / delete for the left-sidebar session and
 // project rows. Archived sessions move from <agentDir>/sessions to
 // <agentDir>/archives (same project-dir layout) through /api/archive.
-//
-// `sidebarActions.revision` bumps after every change so each sidebar list can
-// refresh itself; `remountRevision` bumps only when sessions come back from the
-// archive, since restored rows need a fresh paged project list. Until then the
-// removed/renamed collections let every list hide or retitle rows at once.
-import { SvelteMap, SvelteSet } from 'svelte/reactivity';
+// Every open tab hears about the change over SSE; the refresh after each action
+// covers this tab when its stream is down.
+import { sessionIndex } from '../index/session-index.svelte.js';
 import { getJSON, postJSON } from '../shared/api.js';
 import { confirmDialog } from '../shared/confirm-dialog.svelte.js';
 import { t } from '../shared/i18n.js';
@@ -15,10 +12,7 @@ import { showToast } from '../shared/toast.js';
 import { renameSession } from './session-menu-actions.js';
 import { sessionTitle, setSessionTitle } from './session-title.svelte.js';
 
-export const sidebarActions = $state({ revision: 0, remountRevision: 0, archiveExpanded: false });
-export const removedSessionIds = new SvelteSet();
-export const removedProjects = new SvelteSet();
-export const renamedSessions = new SvelteMap();
+export const sidebarActions = $state({ archiveExpanded: false });
 
 export function fetchArchive() {
   return getJSON('/api/archive');
@@ -42,9 +36,8 @@ export async function renameSessionRow(session, { windowImpl = window } = {}) {
   try {
     const data = await renameSession(session.id, trimmed);
     const saved = data?.name || trimmed;
-    renamedSessions.set(session.id, saved);
     if (session.id === sessionTitle.id) setSessionTitle(saved, session.id);
-    sidebarActions.revision += 1;
+    sessionIndex.refresh();
     toast(t('menu.renamed'));
     return saved;
   } catch (err) {
@@ -86,15 +79,7 @@ export async function runArchiveAction(
       }[action],
     ),
   );
-  if (action === 'unarchive') {
-    removedSessionIds.clear();
-    removedProjects.clear();
-    sidebarActions.remountRevision += 1;
-  } else if (!archived) {
-    if (project) removedProjects.add(project);
-    else removedSessionIds.add(id);
-  }
-  sidebarActions.revision += 1;
+  sessionIndex.refresh();
   if (action !== 'unarchive' && leavesCurrent) navigate('/');
   return true;
 }

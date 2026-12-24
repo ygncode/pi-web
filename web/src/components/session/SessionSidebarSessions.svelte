@@ -15,58 +15,38 @@
   import { t } from '../../shared/i18n.js';
   import { handleNavClick } from '../../shared/navigation.js';
   import {
-    defaultFetchProjects,
-    defaultFetchSessions,
     formatRelativeTime,
     groupSessionsByDate,
-    normalizeSession,
     sessionModelLabel,
     sessionsCountLabel,
   } from '../../index/sessions.js';
+  import { matchesSessionQuery, sessionIndex } from '../../index/session-index.svelte.js';
   import { prefetchSession } from '../../routes/session-prefetch.js';
   import { getSpinnerConfig } from '../../session/live/chat-preview.js';
   import { sessionRuntime } from '../../session/session-runtime.js';
-  import { sessionTitle } from '../../session/session-title.svelte.js';
-  import {
-    renamedSessions,
-    renameSessionRow,
-    runArchiveAction,
-    sidebarActions,
-  } from '../../session/sidebar-actions.svelte.js';
+  import { renameSessionRow, runArchiveAction } from '../../session/sidebar-actions.svelte.js';
   import RowMenu from './RowMenu.svelte';
 
   let {
     cwd = '',
     currentSessionId = '',
-    fetchSessions = defaultFetchSessions,
-    fetchProjects = defaultFetchProjects,
+    index = sessionIndex,
     runningSessionIds = null,
     unseenDoneSessionIds = null,
   } = $props();
 
-  let sessions = $state([]);
-  let totalSessions = $state(0);
-  let projectSessionCount = $state(0);
   let currentPage = $state(0);
   let query = $state('');
-  let loading = $state(true);
-  let error = $state('');
   let now = $state(Date.now());
   let spinnerChar = $state('');
   let spinnerStyle = $state('');
   let selectedProject = $state(untrack(() => cwd));
-  let projects = $state([]);
   let projectsOpen = $state(false);
-  let projectsLoading = $state(false);
-  let projectsError = $state('');
   let projectQuery = $state('');
   let projectSwitcherEl = $state(null);
   let projectSearchEl = $state(null);
   let sessionListEl = $state(null);
-  let sessionLoadGeneration = 0;
-  let sessionSearchTimer = null;
   let syncedCwd = untrack(() => cwd);
-  let syncedSessionId = untrack(() => currentSessionId);
 
   const pageSize = 20;
   const activeSessionCat = getSpinnerConfig(null);
@@ -74,7 +54,23 @@
   const projectName = $derived(
     selectedProject.split(/[\\/]/).filter(Boolean).at(-1) || selectedProject,
   );
+  const projectSessions = $derived(index.sessionsIn(selectedProject));
+  const matchingSessions = $derived(
+    query.trim()
+      ? projectSessions.filter((session) => matchesSessionQuery(session, query))
+      : projectSessions,
+  );
+  const totalSessions = $derived(matchingSessions.length);
+  // Sessions can leave while the last page is open.
+  const pageIndex = $derived(
+    Math.min(currentPage, Math.max(0, Math.ceil(totalSessions / pageSize) - 1)),
+  );
+  const sessions = $derived(
+    matchingSessions.slice(pageIndex * pageSize, (pageIndex + 1) * pageSize),
+  );
   const filteredProjects = $derived.by(() => {
+    if (!projectsOpen) return [];
+    const projects = index.projects(cwd);
     const normalizedQuery = projectQuery.trim().toLowerCase();
     if (!normalizedQuery) return projects;
     return projects.filter((project) =>
@@ -84,10 +80,10 @@
     );
   });
   const groupedSessions = $derived(groupSessionsByDate(sessions, now));
-  const pageStart = $derived(totalSessions && sessions.length ? currentPage * pageSize + 1 : 0);
+  const pageStart = $derived(totalSessions && sessions.length ? pageIndex * pageSize + 1 : 0);
   const pageEnd = $derived(pageStart ? pageStart + sessions.length - 1 : 0);
-  const hasPreviousPage = $derived(currentPage > 0);
-  const hasNextPage = $derived((currentPage + 1) * pageSize < totalSessions);
+  const hasPreviousPage = $derived(pageIndex > 0);
+  const hasNextPage = $derived((pageIndex + 1) * pageSize < totalSessions);
 
   const dateBucketKeys = {
     today: 'index.dateToday',
@@ -105,20 +101,11 @@
     return !!runningSessionIds?.has(sessionId);
   }
 
-  function sessionLabel(session) {
-    return (
-      (session.id === sessionTitle.id && sessionTitle.name) ||
-      renamedSessions.get(session.id) ||
-      session.name ||
-      session.id
-    );
-  }
-
   function sessionItems(session) {
     const action = (kind) =>
       runArchiveAction(kind, {
         id: session.id,
-        name: sessionLabel(session),
+        name: session.name,
         leavesCurrent: session.id === currentSessionId,
       });
     return [
@@ -126,7 +113,7 @@
         key: 'rename',
         label: t('sidebar.rename'),
         icon: Pencil,
-        onSelect: () => renameSessionRow({ ...session, name: sessionLabel(session) }),
+        onSelect: () => renameSessionRow(session),
       },
       {
         key: 'archive',
@@ -145,128 +132,43 @@
     ];
   }
 
-  // Refresh the current page quietly after any sidebar archive/delete/unarchive
-  // so counts and pagination stay correct.
-  let seenActionRevision = untrack(() => sidebarActions.revision);
-  $effect(() => {
-    const revision = sidebarActions.revision;
-    if (revision === seenActionRevision) return;
-    seenActionRevision = revision;
-    untrack(() => {
-      if (!selectedProject) return;
-      const pageIndex = sessions.length <= 1 && currentPage > 0 ? currentPage - 1 : currentPage;
-      loadProjectSessions(selectedProject, { pageIndex, quiet: true });
-    });
-  });
-
-  async function loadProjectSessions(
-    project,
-    { pageIndex = currentPage, searchQuery = query.trim(), quiet = false } = {},
-  ) {
-    const generation = ++sessionLoadGeneration;
-    if (!quiet) {
-      loading = true;
-      error = '';
-    }
-    try {
-      const response = await fetchSessions({
-        project,
-        limit: pageSize,
-        offset: pageIndex * pageSize,
-        ...(searchQuery ? { query: searchQuery } : {}),
-      });
-      if (generation !== sessionLoadGeneration) return;
-      sessions = (response.sessions || []).map(normalizeSession);
-      totalSessions = response.total ?? sessions.length;
-      if (!searchQuery) projectSessionCount = totalSessions;
-      currentPage = pageIndex;
-      error = '';
-      if (quiet) return;
-      await tick();
-      sessionListEl?.scrollTo?.({ top: 0 });
-    } catch (err) {
-      if (generation !== sessionLoadGeneration || quiet) return;
-      sessions = [];
-      totalSessions = 0;
-      if (!searchQuery) projectSessionCount = 0;
-      error = err?.message || t('session.sessionsLoadFailed');
-    } finally {
-      if (generation === sessionLoadGeneration) loading = false;
-    }
+  function showPage(nextPage) {
+    currentPage = nextPage;
+    sessionListEl?.scrollTo?.({ top: 0 });
   }
 
   async function openProjectSwitcher() {
     projectsOpen = true;
-    projectsLoading = true;
-    projectsError = '';
     projectQuery = '';
     await tick();
     projectSearchEl?.focus();
-    try {
-      const response = await fetchProjects({ filtered: true });
-      projects = Array.isArray(response.projects) ? response.projects : [];
-    } catch (err) {
-      projects = [];
-      projectsError = err?.message || t('index.failedLoadProjects');
-    } finally {
-      projectsLoading = false;
-    }
   }
 
   function selectProject(project) {
     projectsOpen = false;
     if (!project || project === selectedProject) return;
-    if (sessionSearchTimer) clearTimeout(sessionSearchTimer);
     query = '';
     selectedProject = project;
-    loadProjectSessions(project, { pageIndex: 0, searchQuery: '' });
+    showPage(0);
   }
 
   function onSessionSearch(event) {
     query = event.currentTarget.value;
-    if (sessionSearchTimer) clearTimeout(sessionSearchTimer);
-    sessionSearchTimer = setTimeout(() => {
-      sessionSearchTimer = null;
-      loadProjectSessions(selectedProject, { pageIndex: 0, searchQuery: query.trim() });
-    }, 250);
+    showPage(0);
   }
 
-  function changePage(offset) {
-    const pageIndex = currentPage + offset;
-    if (pageIndex < 0 || pageIndex * pageSize >= totalSessions) return;
-    loadProjectSessions(selectedProject, { pageIndex });
-  }
-
-  function followCurrentSession() {
+  // Follow the open session to its project, unless the user is browsing another
+  // one. The query was typed for the previous project, so it is cleared.
+  $effect(() => {
     const previousCwd = syncedCwd;
+    if (cwd === previousCwd) return;
     syncedCwd = cwd;
-    syncedSessionId = currentSessionId;
-    if (cwd !== previousCwd) {
+    untrack(() => {
       if (selectedProject !== previousCwd) return;
-      // The query was typed against the previous project's sessions, so following
-      // to the new project starts unfiltered rather than re-running a stale search.
-      if (sessionSearchTimer) clearTimeout(sessionSearchTimer);
-      sessionSearchTimer = null;
       query = '';
       selectedProject = cwd;
-      if (cwd) loadProjectSessions(cwd, { pageIndex: 0, searchQuery: '' });
-      else {
-        sessionLoadGeneration += 1;
-        sessions = [];
-        totalSessions = 0;
-        projectSessionCount = 0;
-        loading = false;
-      }
-      return;
-    }
-    const sessionIsListed = sessions.some((session) => session.id === currentSessionId);
-    if (selectedProject !== cwd || !currentSessionId || sessionIsListed || loading) return;
-    loadProjectSessions(selectedProject, { quiet: true });
-  }
-
-  $effect(() => {
-    if (cwd === syncedCwd && currentSessionId === syncedSessionId) return;
-    untrack(() => followCurrentSession());
+      showPage(0);
+    });
   });
 
   $effect(() => {
@@ -306,14 +208,10 @@
       }
     };
 
-    if (selectedProject) loadProjectSessions(selectedProject, { pageIndex: 0, searchQuery: '' });
-    else loading = false;
     document.addEventListener('click', onDocumentClick);
     document.addEventListener('keydown', onDocumentKeydown);
 
     return () => {
-      sessionLoadGeneration += 1;
-      if (sessionSearchTimer) clearTimeout(sessionSearchTimer);
       clearInterval(timer);
       document.removeEventListener('click', onDocumentClick);
       document.removeEventListener('keydown', onDocumentKeydown);
@@ -344,11 +242,11 @@
           >
           <span class="sidebar-project-name">{projectName}</span>
         </span>
-        {#if !loading && !error}
+        {#if index.loaded}
           <span
             class="sidebar-project-count"
-            title={sessionsCountLabel(projectSessionCount)}
-            aria-label={sessionsCountLabel(projectSessionCount)}>{projectSessionCount}</span
+            title={sessionsCountLabel(projectSessions.length)}
+            aria-label={sessionsCountLabel(projectSessions.length)}>{projectSessions.length}</span
           >
         {/if}
         <span class="sidebar-project-chevron">{@html icon(ChevronDown, { size: 13 })}</span>
@@ -372,12 +270,8 @@
             />
           </label>
           <div class="sidebar-project-options">
-            {#if projectsLoading}
+            {#if !index.loaded}
               <div class="sidebar-project-state">{t('session.loadingProjects')}</div>
-            {:else if projectsError}
-              <div class="sidebar-project-state sidebar-project-state--error">
-                {projectsError}
-              </div>
             {:else if filteredProjects.length === 0}
               <div class="sidebar-project-state">
                 {projectQuery.trim() ? t('index.noProjectsMatch') : t('index.noProjectsFound')}
@@ -423,15 +317,15 @@
   </label>
 </div>
 
-<div class="sidebar-session-list" aria-live="polite" bind:this={sessionListEl}>
-  {#if loading}
-    <div class="sidebar-session-state">{t('index.loadingSessions')}</div>
-  {:else if error}
-    <div class="sidebar-session-state sidebar-session-state--error">{error}</div>
-  {:else if !selectedProject}
+<div class="sidebar-session-list" bind:this={sessionListEl}>
+  {#if !selectedProject}
     <div class="sidebar-session-state">
       {currentSessionId ? t('session.projectUnavailable') : t('index.noSessionsYet')}
     </div>
+  {:else if !index.loaded && index.error}
+    <div class="sidebar-session-state sidebar-session-state--error">{index.error}</div>
+  {:else if !index.loaded}
+    <div class="sidebar-session-state">{t('index.loadingSessions')}</div>
   {:else if sessions.length === 0}
     <div class="sidebar-session-state">
       {query.trim() ? t('session.noMatchingProjectSessions') : t('session.noProjectSessions')}
@@ -462,7 +356,7 @@
             >
               <span class="sidebar-session-copy">
                 <span class="sidebar-session-heading">
-                  <span class="sidebar-session-title">{sessionLabel(session)}</span>
+                  <span class="sidebar-session-title">{session.name}</span>
                   {#if activeSession}
                     <span
                       class="sidebar-session-indicator"
@@ -521,8 +415,8 @@
       type="button"
       title={t('session.previousSessionsPage')}
       aria-label={t('session.previousSessionsPage')}
-      disabled={loading || !hasPreviousPage}
-      onclick={() => changePage(-1)}
+      disabled={!hasPreviousPage}
+      onclick={() => showPage(pageIndex - 1)}
     >
       {@html icon(ChevronLeft, { size: 13 })}
     </button>
@@ -530,8 +424,8 @@
       type="button"
       title={t('session.nextSessionsPage')}
       aria-label={t('session.nextSessionsPage')}
-      disabled={loading || !hasNextPage}
-      onclick={() => changePage(1)}
+      disabled={!hasNextPage}
+      onclick={() => showPage(pageIndex + 1)}
     >
       {@html icon(ChevronRight, { size: 13 })}
     </button>
