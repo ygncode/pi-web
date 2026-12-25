@@ -27,6 +27,8 @@ type WorkerStatus struct {
 	// ExtensionStatuses are the footer lines extensions publish with
 	// ctx.ui.setStatus(key, text), sorted by key like pi's own footer.
 	ExtensionStatuses []ExtensionStatus `json:"extensionStatuses,omitempty"`
+	// Compaction is the compaction in progress or the outcome of the last one.
+	Compaction *Compaction `json:"compaction,omitempty"`
 }
 
 // ExtensionStatus is one ctx.ui.setStatus entry, with terminal escapes removed.
