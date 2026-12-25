@@ -121,7 +121,7 @@ func (w *piRPCWorker) Compact(ctx context.Context, customInstructions string) (w
 		outcome = workers.Compaction{State: workers.CompactionCancelled, Reason: outcome.Reason, StartedAt: outcome.StartedAt, FinishedAt: outcome.FinishedAt}
 	}
 	w.manualCompaction = nil
-	w.compaction = &outcome
+	w.setCompactionLocked(outcome)
 	w.mu.Unlock()
 	close(finished)
 	w.touch()
@@ -206,6 +206,13 @@ func (w *piRPCWorker) piStillCompacting(ctx context.Context) bool {
 	return state.IsCompacting
 }
 
+func (w *piRPCWorker) setCompactionLocked(compaction workers.Compaction) {
+	w.compaction = &compaction
+	if compaction.State == workers.CompactionDone {
+		w.lastCompacted = &compaction
+	}
+}
+
 func (w *piRPCWorker) compactionRunningLocked() bool {
 	return w.manualCompaction != nil || (w.compaction != nil && w.compaction.State == workers.CompactionRunning)
 }
@@ -257,7 +264,7 @@ func (w *piRPCWorker) handleCompactionEvent(eventType, line string) {
 		next.FinishedAt = unixMillis()
 	}
 	next.Reason = event.Reason
-	w.compaction = &next
+	w.setCompactionLocked(next)
 	w.mu.Unlock()
 	w.emitCompaction(next)
 }

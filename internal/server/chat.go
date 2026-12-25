@@ -277,6 +277,7 @@ func (s *Server) handleWorkerStatus(w http.ResponseWriter, r *http.Request) {
 		workerStatus := s.chatSender.Status(sessionID)
 		status.ExtensionStatuses = workerStatus.ExtensionStatuses
 		status.Compaction = workerStatus.Compaction
+		status.LastCompacted = workerStatus.LastCompacted
 	}
 	writeJSON(w, 0, status)
 }

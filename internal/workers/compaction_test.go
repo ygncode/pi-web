@@ -121,6 +121,22 @@ func TestStartCompactionRunsOnTheSessionWorker(t *testing.T) {
 	if status.State != WorkerStateIdle || status.Compaction == nil || status.Compaction.State != CompactionDone {
 		t.Fatalf("status afterwards = %+v", status)
 	}
+	// A later failure replaces the outcome but not what is known about the context.
+	run, err = manager.StartCompaction("a.jsonl", "/tmp/a.jsonl", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	go func() { done <- run(context.Background()) }()
+	waitStarted(t, worker.started)
+	worker.release <- Compaction{State: CompactionFailed, Kind: CompactionAlreadyCompacted, Error: "Already compacted"}
+	<-done
+	status = manager.Status("a.jsonl")
+	if status.Compaction.State != CompactionFailed {
+		t.Fatalf("compaction = %+v, want the failure", status.Compaction)
+	}
+	if status.LastCompacted == nil || status.LastCompacted.EstimatedTokensAfter != 300 {
+		t.Fatalf("lastCompacted = %+v, want the earlier success", status.LastCompacted)
+	}
 }
 
 func TestStartCompactionRefusals(t *testing.T) {

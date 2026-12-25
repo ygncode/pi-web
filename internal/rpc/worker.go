@@ -58,6 +58,8 @@ type piRPCWorker struct {
 	dismissedStatusText map[string]string
 	// compaction is the compaction in progress or how the last one ended.
 	compaction *workers.Compaction
+	// lastCompacted is the last compaction that succeeded (see WorkerStatus).
+	lastCompacted *workers.Compaction
 	// manualCompaction is non-nil while Compact is in flight and is closed
 	// when it returns.
 	manualCompaction chan struct{}
@@ -462,6 +464,10 @@ func (w *piRPCWorker) Status() workers.WorkerStatus {
 	if w.compaction != nil {
 		compaction := *w.compaction
 		s.Compaction = &compaction
+	}
+	if w.lastCompacted != nil {
+		lastCompacted := *w.lastCompacted
+		s.LastCompacted = &lastCompacted
 	}
 	// A manual compaction has no agent_start/agent_settled of its own. While
 	// one runs the session is busy all the same: not reapable, not open to

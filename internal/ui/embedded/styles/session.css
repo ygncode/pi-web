@@ -6930,11 +6930,83 @@
     .pi-chat-context-popover .pi-popover-close {
       font-size: 14px;
       color: var(--muted);
+      background: none;
+      border: 0;
       cursor: pointer;
       line-height: 1;
       padding: 2px;
       margin-top: -3px;
       transition: color 0.1s;
+    }
+
+    .pi-chat-context-usage:focus-visible,
+    .pi-chat-context-popover .pi-popover-close:focus-visible,
+    .pi-chat-context-popover .pi-popover-compact:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .pi-chat-context-popover .pi-popover-compact {
+      width: 100%;
+      min-height: 30px;
+      margin-top: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--dim));
+      border-radius: 7px;
+      background: color-mix(in srgb, var(--accent) 12%, transparent);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pi-chat-context-popover .pi-popover-compact:hover:not([aria-disabled='true']) {
+      background: color-mix(in srgb, var(--accent) 20%, transparent);
+      border-color: var(--accent);
+    }
+
+    .pi-chat-context-popover .pi-popover-compact[aria-disabled='true'] {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .pi-chat-context-popover .pi-popover-compact.busy {
+      opacity: 1;
+      cursor: progress;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .pi-chat-context-popover .pi-popover-compact .spinner { animation: none; }
+    }
+
+    .pi-chat-context-popover .pi-popover-compact-hint {
+      margin: 6px 0 0;
+      font-size: 10px;
+      line-height: 1.35;
+      color: var(--muted);
+    }
+
+    /* Touch: the capsule keeps its size in the toolbar, so extend its hit
+       area instead; the popover's own controls get a full-size target. */
+    @media (hover: none) and (pointer: coarse) {
+      .pi-chat-context-usage::after {
+        content: '';
+        position: absolute;
+        inset: -12px -6px;
+      }
+      .pi-chat-context-popover .pi-popover-compact {
+        min-height: 44px;
+        font-size: 13px;
+      }
+      .pi-chat-context-popover .pi-popover-close {
+        padding: 10px;
+        margin: -10px -8px -8px 0;
+      }
     }
 
     .pi-chat-context-popover .pi-popover-close:hover {

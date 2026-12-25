@@ -237,12 +237,19 @@ func TestCompactFailureLeavesWorkerUsable(t *testing.T) {
 		{name: "cancelled by an extension", piError: "Compaction cancelled", wantState: workers.CompactionCancelled},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			compactions := 0
 			p := newFakePi(t, func(cmd map[string]any) piReply {
 				if cmd["type"] == "compact" {
+					if compactions++; compactions == 1 {
+						return piReply{data: compactResultJSON}
+					}
 					return piReply{err: tc.piError}
 				}
 				return piReply{data: `{"disposition":"started"}`}
 			})
+			if first, err := p.w.Compact(context.Background(), ""); err != nil || first.State != workers.CompactionDone {
+				t.Fatalf("first compaction = %+v, %v", first, err)
+			}
 			got, err := p.w.Compact(context.Background(), "")
 			if err != nil {
 				t.Fatal(err)
@@ -252,6 +259,11 @@ func TestCompactFailureLeavesWorkerUsable(t *testing.T) {
 			}
 			if status := p.w.Status(); status.State != workers.WorkerStateIdle {
 				t.Fatalf("status = %+v, want idle", status)
+			}
+			// The estimate from the compaction that did succeed is still the
+			// best description of the context.
+			if last := p.w.Status().LastCompacted; last == nil || last.EstimatedTokensAfter != 32000 {
+				t.Fatalf("lastCompacted = %+v, want the earlier success kept", last)
 			}
 			if err := p.w.Prompt(context.Background(), chat.Request{Message: "still works"}); err != nil {
 				t.Fatalf("prompt after a failed compaction: %v", err)

@@ -29,6 +29,10 @@ type WorkerStatus struct {
 	ExtensionStatuses []ExtensionStatus `json:"extensionStatuses,omitempty"`
 	// Compaction is the compaction in progress or the outcome of the last one.
 	Compaction *Compaction `json:"compaction,omitempty"`
+	// LastCompacted is the last compaction that succeeded. It carries pi's
+	// estimate of the context afterwards, which a later failed or cancelled
+	// attempt must not erase.
+	LastCompacted *Compaction `json:"lastCompacted,omitempty"`
 }
 
 // ExtensionStatus is one ctx.ui.setStatus entry, with terminal escapes removed.
@@ -115,6 +119,7 @@ type Manager struct {
 	// lastCompaction is how each session's last manual compaction ended, for
 	// outcomes no worker remembers: the worker failed to start or was replaced.
 	lastCompaction map[string]Compaction
+	lastCompacted  map[string]Compaction
 
 	idleTTL    time.Duration
 	reaperStop chan struct{}
@@ -147,6 +152,7 @@ func NewManagerWithTTL(factory Factory, ttl time.Duration) *Manager {
 		compacting:       make(map[string]Compaction),
 		cancelCompaction: make(map[string]context.CancelFunc),
 		lastCompaction:   make(map[string]Compaction),
+		lastCompacted:    make(map[string]Compaction),
 		idleTTL:          ttl,
 		reaperStop:       make(chan struct{}),
 		reaperDone:       make(chan struct{}),
@@ -296,7 +302,11 @@ func (m *Manager) Status(sessionID string) WorkerStatus {
 	m.mu.Lock()
 	reserved, compacting := m.compacting[sessionID]
 	last, remembered := m.lastCompaction[sessionID]
+	lastCompacted, compactedBefore := m.lastCompacted[sessionID]
 	m.mu.Unlock()
+	if status.LastCompacted == nil && compactedBefore {
+		status.LastCompacted = &lastCompacted
+	}
 	switch {
 	case compacting:
 		if status.State != WorkerStateError {
@@ -446,6 +456,9 @@ func (m *Manager) StartCompaction(sessionID, sessionPath, customInstructions str
 		delete(m.compacting, sessionID)
 		delete(m.cancelCompaction, sessionID)
 		m.lastCompaction[sessionID] = outcome
+		if outcome.State == CompactionDone {
+			m.lastCompacted[sessionID] = outcome
+		}
 		m.mu.Unlock()
 		return outcome
 	}, nil
@@ -461,6 +474,10 @@ func (m *Manager) compact(ctx context.Context, sessionID, sessionPath, customIns
 	worker, err := m.workerFor(sessionID, sessionPath)
 	if err != nil {
 		return failed(err)
+	}
+	if ctx.Err() != nil {
+		// Stopped while the worker was starting: pi is never asked.
+		return Compaction{State: CompactionCancelled}
 	}
 	compactor, ok := worker.(compactor)
 	if !ok {
@@ -486,6 +503,7 @@ func (m *Manager) CloseWorker(sessionID string) error {
 	worker := m.workers[sessionID]
 	delete(m.workers, sessionID)
 	delete(m.lastCompaction, sessionID)
+	delete(m.lastCompacted, sessionID)
 	m.mu.Unlock()
 	if worker == nil {
 		return nil
