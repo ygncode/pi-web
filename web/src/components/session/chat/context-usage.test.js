@@ -101,6 +101,36 @@ describe('context usage helpers', () => {
     expect(usage.contextTokens).toBe(1800);
   });
 
+  it('stops at a compaction: what was measured before it no longer describes the context', () => {
+    const compaction = {
+      type: 'compaction',
+      id: 'c1',
+      firstKeptEntryId: 'k1',
+      tokensBefore: 91000,
+      summary: 'S',
+    };
+    const usage = collectContextUsage([
+      { type: 'message', message: { role: 'assistant', usage: { input: 90000, output: 1000 } } },
+      compaction,
+      { type: 'message', message: { role: 'user', content: 'next' } },
+    ]);
+
+    expect(usage.totalIOTokens).toBe(91000);
+    expect(usage.contextTokens).toBe(0);
+    expect(usage.compaction).toBe(compaction);
+  });
+
+  it('uses the response measured after a compaction', () => {
+    const usage = collectContextUsage([
+      { type: 'message', message: { role: 'assistant', usage: { totalTokens: 90000 } } },
+      { type: 'compaction', id: 'c1', firstKeptEntryId: 'k1', tokensBefore: 90000 },
+      { type: 'message', message: { role: 'assistant', usage: { totalTokens: 31000 } } },
+    ]);
+
+    expect(usage.contextTokens).toBe(31000);
+    expect(usage.compaction).toBeNull();
+  });
+
   it('ignores a streaming assistant entry that has no measured usage yet', () => {
     const usage = collectContextUsage([
       {
@@ -150,6 +180,106 @@ describe('updateContextUsage', () => {
     expect(document.getElementById('pi-popover-val-total').textContent).toBe('4.3k');
     expect(document.querySelector('.pi-popover-used').textContent).toBe('1.8k');
     expect(document.querySelector('.pi-popover-limit').textContent).toBe('128k');
+  });
+
+  describe('right after a compaction', () => {
+    const before = {
+      type: 'message',
+      id: 'a1',
+      message: { role: 'assistant', usage: { totalTokens: 100000 } },
+    };
+    const compaction = {
+      type: 'compaction',
+      id: 'c1',
+      firstKeptEntryId: 'k1',
+      tokensBefore: 100000,
+      summary: 'S',
+    };
+    const piResult = {
+      firstKeptEntryId: 'k1',
+      tokensBefore: 100000,
+      estimatedTokensAfter: 32000,
+    };
+    const show = (entries, lastCompacted, previous = null) =>
+      updateContextUsage({
+        documentImpl: document,
+        knownModelLabel: 'gpt-4o @ openai',
+        entries,
+        lastCompacted,
+        previous,
+      });
+    const ring = () => document.querySelector('.pi-context-text').textContent;
+    const used = () => document.querySelector('.pi-popover-used').textContent;
+
+    it("shows pi's estimate, marked approximate", () => {
+      renderDom();
+      show([before, compaction], piResult);
+
+      expect(ring()).toBe('~25%');
+      expect(used()).toBe('~32.0k');
+      expect(document.querySelector('.pi-context-fill').getAttribute('stroke-dasharray')).toBe(
+        '25, 100',
+      );
+      expect(document.getElementById('pi-chat-context-usage').getAttribute('title')).toContain(
+        "pi's estimate",
+      );
+    });
+
+    it.each([
+      ['the worker no longer remembers (reaped, or pi-web restarted)', null],
+      ['pi gave no estimate', { ...piResult, estimatedTokensAfter: 0 }],
+      [
+        'the remembered result is for an earlier compaction',
+        { ...piResult, firstKeptEntryId: 'other' },
+      ],
+    ])('shows "?" when %s, never the stale number', (_name, lastCompacted) => {
+      renderDom();
+      // The snapshot from before the compaction must not leak back in either.
+      show([before, compaction], lastCompacted, { contextTokens: 100000, limit: 128000 });
+
+      expect(ring()).toBe('?');
+      expect(used()).toBe('?');
+      expect(document.querySelector('.pi-context-fill').getAttribute('stroke-dasharray')).toBe(
+        '0, 100',
+      );
+      expect(document.getElementById('pi-chat-context-usage').style.display).toBe('inline-flex');
+    });
+
+    it('does not carry the estimate into the next half-written response', () => {
+      renderDom();
+      const afterCompaction = show([before, compaction], piResult);
+      const streaming = {
+        type: 'message',
+        message: { role: 'assistant', usage: { input: 0, output: 0 } },
+      };
+      show([before, compaction, streaming], piResult, afterCompaction);
+      expect(ring()).toBe('~25%');
+
+      // The worker forgot meanwhile: still not the pre-compaction number.
+      show([before, compaction, streaming], null, afterCompaction);
+      expect(ring()).toBe('?');
+    });
+
+    it('goes back to the measured number with the next response', () => {
+      renderDom();
+      const measured = {
+        type: 'message',
+        message: { role: 'assistant', usage: { totalTokens: 40000 } },
+      };
+      show([before, compaction, measured], piResult);
+
+      expect(ring()).toBe('31%');
+      expect(used()).toBe('40.0k');
+    });
+
+    it('works on a tail-loaded session whose compaction is the only loaded entry', () => {
+      renderDom();
+      show([compaction], piResult);
+      expect(ring()).toBe('~25%');
+
+      show([compaction], null);
+      expect(ring()).toBe('?');
+    });
   });
 
   it('repositions the popover when visible', () => {

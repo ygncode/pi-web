@@ -327,6 +327,30 @@ export default {
   'composer.queuedBehindExternalRun':
     'อยู่ในคิว: เซสชันนี้กำลังทำงานในเทอร์มินัล ข้อความของคุณจะถูกส่งเมื่อการทำงานนั้นเสร็จสิ้น',
   'composer.contextDetails': 'คลิกเพื่อดูรายละเอียด',
+  'composer.contextUsageAria': 'การใช้บริบท แสดงรายละเอียด',
+  'composer.contextUnknownAfterCompaction':
+    'ไม่ทราบขนาดบริบททันทีหลังการบีบอัด จะวัดอีกครั้งเมื่อมีการตอบกลับครั้งถัดไป',
+  'composer.contextEstimatedAfterCompaction':
+    'ประมาณ {used} จาก {limit} โทเค็นหลังการบีบอัด (ค่าประมาณจาก pi) จะวัดอีกครั้งเมื่อมีการตอบกลับครั้งถัดไป',
+  'composer.compact': 'บีบอัดบริบท',
+  'composer.compacting': 'กำลังบีบอัด…',
+  'composer.compactingStatus': 'กำลังบีบอัด',
+  'composer.compactStarted': 'กำลังบีบอัดบริบท…',
+  'composer.compactDone': 'บีบอัดบริบทแล้ว',
+  'composer.compactDoneWithSizes': 'บีบอัดบริบทแล้ว: {before} → ~{after} โทเค็น',
+  'composer.compactNothing': 'ยังไม่มีอะไรให้บีบอัด: เซสชันนี้มีขนาดเล็กเกินไป',
+  'composer.compactAlready': 'บีบอัดแล้ว: ไม่มีอะไรใหม่ตั้งแต่การบีบอัดครั้งล่าสุด',
+  'composer.compactTimedOut': 'การบีบอัดใช้เวลานานเกินไปและถูกหยุด',
+  'composer.compactCancelled': 'ยกเลิกการบีบอัดแล้ว',
+  'composer.compactFailed': 'บีบอัดไม่สำเร็จ: {error}',
+  'composer.compactNoDetail': 'ไม่มีรายละเอียด',
+  'composer.compactBlockedRunning': 'รอให้การตอบกลับปัจจุบันเสร็จสิ้น แล้วจึงบีบอัด',
+  'composer.compactBlockedExternal':
+    'เซสชันนี้กำลังทำงานในเทอร์มินัล ให้บีบอัดที่นั่น หรือรอให้การทำงานสิ้นสุด',
+  'composer.cancelCompaction': 'ยกเลิกการบีบอัด',
+  'composer.compactCannotCancel':
+    'pi เวอร์ชันนี้ไม่สามารถยกเลิกการบีบอัดได้ (ต้องใช้ pi 0.85.0 ขึ้นไป) การบีบอัดจะเสร็จสิ้นเอง',
+  'composer.queuedBehindCompaction': 'เข้าคิวแล้ว: ข้อความของคุณจะถูกส่งเมื่อการบีบอัดเสร็จสิ้น',
   'composer.pathCopied': 'คัดลอกพาธแล้ว',
 
   // ── Share / export ──

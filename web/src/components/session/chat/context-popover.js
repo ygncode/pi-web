@@ -2,6 +2,7 @@ export function setupContextPopover({
   documentImpl = document,
   windowImpl = window,
   updateContextUsage = () => {},
+  onCompact = () => {},
 } = {}) {
   const usageCapsule = documentImpl.getElementById('pi-chat-context-usage');
   const popover = documentImpl.getElementById('pi-chat-context-popover');
@@ -31,40 +32,51 @@ export function setupContextPopover({
     }
   }
 
-  if (!usageCapsule || !popover) return { position };
+  if (!usageCapsule || !popover) return { position, isOpen: () => false, show: () => false };
 
-  const hide = () => {
+  const isOpen = () => popover.style.display !== 'none';
+
+  // `returnFocus` puts the keyboard back where it was when the popover is
+  // dismissed from inside it; clicking elsewhere leaves focus where it went.
+  let returnFocusTo = null;
+  const hide = ({ returnFocus = false } = {}) => {
+    const target = returnFocus ? returnFocusTo || usageCapsule : null;
     popover.style.display = 'none';
+    usageCapsule.setAttribute('aria-expanded', 'false');
+    returnFocusTo = null;
+    target?.focus?.();
   };
+
+  // Reports whether the popover is showing. A hidden capsule means there is
+  // no usage to show yet, so there is nothing to anchor the popover to.
   const show = () => {
+    if (usageCapsule.style.display === 'none') return false;
+    if (!isOpen()) returnFocusTo = documentImpl.activeElement;
     popover.style.display = 'block';
+    usageCapsule.setAttribute('aria-expanded', 'true');
     updateContextUsage();
     position();
+    return true;
   };
 
   const onCapsuleClick = (event) => {
-    if (event.target.closest('#pi-chat-context-popover')) {
-      event.stopPropagation();
-      return;
-    }
-    if (event.target.closest('.pi-popover-close')) {
-      hide();
-      event.stopPropagation();
-      return;
-    }
     event.preventDefault();
     event.stopPropagation();
-    if (popover.style.display !== 'none') hide();
+    if (isOpen()) hide();
     else show();
   };
 
   const onPopoverClick = (event) => {
-    if (event.target.closest('.pi-popover-close')) hide();
+    // Handled here rather than on the button: this listener stops the click
+    // from reaching the document (which would close the popover), and with
+    // it any handler Svelte delegates to the root.
+    if (event.target.closest('.pi-popover-close')) hide({ returnFocus: true });
+    else if (event.target.closest('#pi-chat-compact')) onCompact();
     event.stopPropagation();
   };
 
   const onDocumentClick = (event) => {
-    if (popover.style.display === 'none') return;
+    if (!isOpen()) return;
     if (
       !event.target.closest('#pi-chat-context-usage') &&
       !event.target.closest('#pi-chat-context-popover')
@@ -73,20 +85,33 @@ export function setupContextPopover({
     }
   };
 
+  const onKeydown = (event) => {
+    if (event.key !== 'Escape' || !isOpen()) return;
+    event.preventDefault();
+    event.stopPropagation();
+    hide({ returnFocus: true });
+  };
+
   const onResize = () => {
-    if (popover.style.display !== 'none') position();
+    if (isOpen()) position();
   };
 
   usageCapsule.addEventListener('click', onCapsuleClick);
+  usageCapsule.addEventListener('keydown', onKeydown);
   popover.addEventListener('click', onPopoverClick);
+  popover.addEventListener('keydown', onKeydown);
   documentImpl.addEventListener('click', onDocumentClick);
   windowImpl.addEventListener?.('resize', onResize, { passive: true });
 
   return {
     position,
+    isOpen,
+    show,
     dispose: () => {
       usageCapsule.removeEventListener('click', onCapsuleClick);
+      usageCapsule.removeEventListener('keydown', onKeydown);
       popover.removeEventListener('click', onPopoverClick);
+      popover.removeEventListener('keydown', onKeydown);
       documentImpl.removeEventListener('click', onDocumentClick);
       windowImpl.removeEventListener?.('resize', onResize, { passive: true });
     },

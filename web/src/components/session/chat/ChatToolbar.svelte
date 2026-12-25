@@ -11,6 +11,11 @@
   );
   const showStop = $derived(toolbar.isRunning && !toolbar.hasDraft);
   const sendLabel = $derived(toolbar.isRunning ? t('composer.queueHint') : t('composer.send'));
+  const stopLabel = $derived.by(() => {
+    if (toolbar.externalRun) return t('composer.cancelExternalRun');
+    if (toolbar.isCompacting) return t('composer.cancelCompaction');
+    return t('composer.cancelRunning');
+  });
 </script>
 
 <!-- eslint-disable svelte/no-at-html-tags -- trusted: Lucide icon SVG and rendered session markdown -->
@@ -53,10 +58,8 @@
       id="pi-chat-cancel"
       class="pi-chat-action pi-chat-cancel"
       style:display={showStop ? '' : 'none'}
-      title={toolbar.externalRun ? t('composer.cancelExternalRun') : t('composer.cancelRunning')}
-      aria-label={toolbar.externalRun
-        ? t('composer.cancelExternalRun')
-        : t('composer.cancelRunning')}
+      title={stopLabel}
+      aria-label={stopLabel}
       disabled={toolbar.statusText === 'cancelling' || !chatAvailable}
       >{@html icon(Square, { size: 10, strokeWidth: 3 })}</button
     >

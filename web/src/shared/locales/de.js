@@ -329,6 +329,33 @@ export default {
   'composer.queuedBehindExternalRun':
     'Eingereiht: Diese Sitzung läuft in einem Terminal. Deine Nachricht wird gesendet, wenn dieser Lauf endet.',
   'composer.contextDetails': 'Für Details klicken',
+  'composer.contextUsageAria': 'Kontextnutzung, Details anzeigen',
+  'composer.contextUnknownAfterCompaction':
+    'Die Kontextgröße ist direkt nach einer Komprimierung unbekannt. Sie wird mit der nächsten Antwort erneut gemessen.',
+  'composer.contextEstimatedAfterCompaction':
+    'Nach der Komprimierung etwa {used} von {limit} Tokens (Schätzung von pi). Wird mit der nächsten Antwort erneut gemessen.',
+  'composer.compact': 'Kontext komprimieren',
+  'composer.compacting': 'Wird komprimiert…',
+  'composer.compactingStatus': 'wird komprimiert',
+  'composer.compactStarted': 'Kontext wird komprimiert…',
+  'composer.compactDone': 'Kontext komprimiert',
+  'composer.compactDoneWithSizes': 'Kontext komprimiert: {before} → ~{after} Tokens',
+  'composer.compactNothing': 'Noch nichts zu komprimieren: Diese Sitzung ist zu klein',
+  'composer.compactAlready':
+    'Bereits komprimiert: Seit der letzten Komprimierung gibt es nichts Neues',
+  'composer.compactTimedOut': 'Die Komprimierung hat zu lange gedauert und wurde gestoppt',
+  'composer.compactCancelled': 'Komprimierung abgebrochen',
+  'composer.compactFailed': 'Komprimierung fehlgeschlagen: {error}',
+  'composer.compactNoDetail': 'keine Details',
+  'composer.compactBlockedRunning':
+    'Warten Sie, bis die aktuelle Antwort fertig ist, und komprimieren Sie dann.',
+  'composer.compactBlockedExternal':
+    'Diese Sitzung läuft in einem Terminal. Komprimieren Sie sie dort oder warten Sie, bis der Lauf endet.',
+  'composer.cancelCompaction': 'Komprimierung abbrechen',
+  'composer.compactCannotCancel':
+    'Diese pi-Version kann eine Komprimierung nicht abbrechen (erforderlich ist pi 0.85.0 oder neuer). Sie wird von selbst abgeschlossen.',
+  'composer.queuedBehindCompaction':
+    'Eingereiht: Ihre Nachricht wird gesendet, sobald die Komprimierung abgeschlossen ist.',
   'composer.pathCopied': 'Pfad kopiert',
 
   // ── Share / export ──

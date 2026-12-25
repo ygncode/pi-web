@@ -327,6 +327,30 @@ export default {
   'composer.queuedBehindExternalRun':
     'ຄິວ: ເຊດຊັນນີ້ກຳລັງເຮັດວຽກຢູ່ໃນເທີມິນອລ. ຂໍ້ຄວາມຂອງທ່ານຈະຖືກສົ່ງເມື່ອການເຮັດວຽກນັ້ນສິ້ນສຸດ.',
   'composer.contextDetails': 'ຄລິກເພື່ອເບິ່ງລາຍລະອຽດ',
+  'composer.contextUsageAria': 'ການໃຊ້ບໍລິບົດ, ສະແດງລາຍລະອຽດ',
+  'composer.contextUnknownAfterCompaction':
+    'ບໍ່ຮູ້ຂະໜາດບໍລິບົດທັນທີຫຼັງການຫຍໍ້. ຈະວັດແທກອີກຄັ້ງເມື່ອມີການຕອບກັບຄັ້ງຕໍ່ໄປ.',
+  'composer.contextEstimatedAfterCompaction':
+    'ປະມານ {used} ຈາກ {limit} ໂທເຄັນຫຼັງການຫຍໍ້ (ຄ່າປະເມີນຂອງ pi). ຈະວັດແທກອີກຄັ້ງເມື່ອມີການຕອບກັບຄັ້ງຕໍ່ໄປ.',
+  'composer.compact': 'ຫຍໍ້ບໍລິບົດ',
+  'composer.compacting': 'ກຳລັງຫຍໍ້…',
+  'composer.compactingStatus': 'ກຳລັງຫຍໍ້',
+  'composer.compactStarted': 'ກຳລັງຫຍໍ້ບໍລິບົດ…',
+  'composer.compactDone': 'ຫຍໍ້ບໍລິບົດແລ້ວ',
+  'composer.compactDoneWithSizes': 'ຫຍໍ້ບໍລິບົດແລ້ວ: {before} → ~{after} ໂທເຄັນ',
+  'composer.compactNothing': 'ຍັງບໍ່ມີຫຍັງໃຫ້ຫຍໍ້: ເຊດຊັນນີ້ສັ້ນເກີນໄປ',
+  'composer.compactAlready': 'ຫຍໍ້ແລ້ວ: ບໍ່ມີສິ່ງໃໝ່ນັບຈາກການຫຍໍ້ຄັ້ງລ່າສຸດ',
+  'composer.compactTimedOut': 'ການຫຍໍ້ໃຊ້ເວລາດົນເກີນໄປ ແລະຖືກຢຸດແລ້ວ',
+  'composer.compactCancelled': 'ຍົກເລີກການຫຍໍ້ແລ້ວ',
+  'composer.compactFailed': 'ຫຍໍ້ບໍ່ສຳເລັດ: {error}',
+  'composer.compactNoDetail': 'ບໍ່ມີລາຍລະອຽດ',
+  'composer.compactBlockedRunning': 'ລໍຖ້າໃຫ້ການຕອບກັບປັດຈຸບັນສິ້ນສຸດກ່ອນ ແລ້ວຈຶ່ງຫຍໍ້.',
+  'composer.compactBlockedExternal':
+    'ເຊດຊັນນີ້ກຳລັງເຮັດວຽກຢູ່ໃນເທີມິນັລ. ຫຍໍ້ມັນຢູ່ທີ່ນັ້ນ ຫຼືລໍຖ້າໃຫ້ການເຮັດວຽກນັ້ນສິ້ນສຸດ.',
+  'composer.cancelCompaction': 'ຍົກເລີກການຫຍໍ້',
+  'composer.compactCannotCancel':
+    'pi ເວີຊັນນີ້ບໍ່ສາມາດຍົກເລີກການຫຍໍ້ໄດ້ (ຕ້ອງໃຊ້ pi 0.85.0 ຫຼືໃໝ່ກວ່າ). ມັນຈະສິ້ນສຸດເອງ.',
+  'composer.queuedBehindCompaction': 'ເຂົ້າຄິວແລ້ວ: ຂໍ້ຄວາມຂອງທ່ານຈະຖືກສົ່ງເມື່ອການຫຍໍ້ສຳເລັດ.',
   'composer.pathCopied': 'ສຳເນົາ path ແລ້ວ',
 
   // ── Share / export ──

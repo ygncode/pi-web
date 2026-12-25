@@ -331,6 +331,33 @@ export default {
   'composer.queuedBehindExternalRun':
     'တန်းစီထားသည်- ဤဆက်ရှင်ကို terminal တွင် လုပ်ဆောင်နေသည်။ ထိုလုပ်ဆောင်မှုပြီးဆုံးသောအခါ သင့်စာကို ပို့ပေးပါမည်။',
   'composer.contextDetails': 'အသေးစိတ်အတွက် နှိပ်ပါ',
+  'composer.contextUsageAria': 'Context အသုံးပြုမှု၊ အသေးစိတ်ပြရန်',
+  'composer.contextUnknownAfterCompaction':
+    'compaction ပြီးပြီးချင်း Context အရွယ်အစားကို မသိနိုင်ပါ။ နောက်တုံ့ပြန်မှုတွင် ထပ်မံတိုင်းတာပါမည်။',
+  'composer.contextEstimatedAfterCompaction':
+    'compaction ပြီးနောက် token {limit} ထဲမှ {used} ခန့် (pi ၏ ခန့်မှန်းချက်)။ နောက်တုံ့ပြန်မှုတွင် ထပ်မံတိုင်းတာပါမည်။',
+  'composer.compact': 'Context ကို ကျစ်လျစ်အောင်လုပ်ရန်',
+  'composer.compacting': 'ကျစ်လျစ်အောင် လုပ်နေသည်…',
+  'composer.compactingStatus': 'ကျစ်လျစ်အောင် လုပ်နေသည်',
+  'composer.compactStarted': 'Context ကို ကျစ်လျစ်အောင် လုပ်နေသည်…',
+  'composer.compactDone': 'Context ကို ကျစ်လျစ်အောင် လုပ်ပြီးပါပြီ',
+  'composer.compactDoneWithSizes':
+    'Context ကို ကျစ်လျစ်အောင် လုပ်ပြီးပါပြီ: {before} → ~{after} token',
+  'composer.compactNothing': 'ကျစ်လျစ်အောင် လုပ်စရာ မရှိသေးပါ: ဤဆက်ရှင်သည် သေးငယ်လွန်းသည်',
+  'composer.compactAlready': 'ကျစ်လျစ်အောင် လုပ်ပြီးပါပြီ: နောက်ဆုံးလုပ်ပြီးကတည်းက အသစ်မရှိပါ',
+  'composer.compactTimedOut': 'ကျစ်လျစ်အောင် လုပ်ခြင်း အချိန်ကြာလွန်းသဖြင့် ရပ်လိုက်ပါပြီ',
+  'composer.compactCancelled': 'ကျစ်လျစ်အောင် လုပ်ခြင်းကို ပယ်ဖျက်လိုက်ပါပြီ',
+  'composer.compactFailed': 'ကျစ်လျစ်အောင် လုပ်ခြင်း မအောင်မြင်ပါ: {error}',
+  'composer.compactNoDetail': 'အသေးစိတ် မရှိပါ',
+  'composer.compactBlockedRunning':
+    'ကျစ်လျစ်အောင် မလုပ်မီ လက်ရှိတုံ့ပြန်မှု ပြီးဆုံးသည်အထိ စောင့်ပါ။',
+  'composer.compactBlockedExternal':
+    'ဤဆက်ရှင်သည် terminal တွင် လုပ်ဆောင်နေသည်။ ထိုနေရာတွင် ကျစ်လျစ်အောင် လုပ်ပါ၊ သို့မဟုတ် လုပ်ဆောင်မှု ပြီးဆုံးသည့်အခါ လုပ်ပါ။',
+  'composer.cancelCompaction': 'ကျစ်လျစ်အောင် လုပ်ခြင်းကို ပယ်ဖျက်ရန်',
+  'composer.compactCannotCancel':
+    'ဤ pi ဗားရှင်းတွင် ကျစ်လျစ်အောင် လုပ်ခြင်းကို ပယ်ဖျက်၍ မရပါ (pi 0.85.0 သို့မဟုတ် ပိုသစ်သောဗားရှင်း လိုအပ်သည်)။ အလိုအလျောက် ပြီးဆုံးပါမည်။',
+  'composer.queuedBehindCompaction':
+    'တန်းစီထားပါပြီ: ကျစ်လျစ်အောင် လုပ်ခြင်းပြီးဆုံးသောအခါ သင့်စာကို ပို့ပါမည်။',
   'composer.pathCopied': 'လမ်းကြောင်း ကူးယူပြီး',
 
   // ── Share / export ──

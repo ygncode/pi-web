@@ -328,6 +328,31 @@ export default {
   'composer.queuedBehindExternalRun':
     'Digilir: sesi ini sedang berjalan dalam terminal. Mesej anda dihantar apabila larian itu tamat.',
   'composer.contextDetails': 'Klik untuk butiran',
+  'composer.contextUsageAria': 'Penggunaan konteks, tunjukkan butiran',
+  'composer.contextUnknownAfterCompaction':
+    'Saiz konteks tidak diketahui sejurus selepas pemadatan. Saiz akan diukur semula dengan respons seterusnya.',
+  'composer.contextEstimatedAfterCompaction':
+    'Kira-kira {used} daripada {limit} token selepas pemadatan (anggaran pi). Diukur semula dengan respons seterusnya.',
+  'composer.compact': 'Padatkan konteks',
+  'composer.compacting': 'Sedang memadatkan…',
+  'composer.compactingStatus': 'sedang memadatkan',
+  'composer.compactStarted': 'Sedang memadatkan konteks…',
+  'composer.compactDone': 'Konteks dipadatkan',
+  'composer.compactDoneWithSizes': 'Konteks dipadatkan: {before} → ~{after} token',
+  'composer.compactNothing': 'Tiada apa-apa untuk dipadatkan lagi: sesi ini terlalu kecil',
+  'composer.compactAlready': 'Sudah dipadatkan: tiada perubahan baharu sejak pemadatan terakhir',
+  'composer.compactTimedOut': 'Pemadatan mengambil masa terlalu lama lalu dihentikan',
+  'composer.compactCancelled': 'Pemadatan dibatalkan',
+  'composer.compactFailed': 'Pemadatan gagal: {error}',
+  'composer.compactNoDetail': 'tiada butiran',
+  'composer.compactBlockedRunning': 'Tunggu sehingga respons semasa selesai, kemudian padatkan.',
+  'composer.compactBlockedExternal':
+    'Sesi ini sedang berjalan dalam terminal. Padatkannya di sana atau selepas proses itu tamat.',
+  'composer.cancelCompaction': 'Batalkan pemadatan',
+  'composer.compactCannotCancel':
+    'Versi pi ini tidak boleh membatalkan pemadatan (memerlukan pi 0.85.0 atau lebih baharu). Pemadatan akan selesai sendiri.',
+  'composer.queuedBehindCompaction':
+    'Dalam baris gilir: mesej anda akan dihantar apabila pemadatan selesai.',
   'composer.pathCopied': 'Laluan disalin',
 
   // ── Share / export ──

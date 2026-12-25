@@ -223,12 +223,24 @@ describe('CompactionState', () => {
       expect(notify).toHaveBeenCalledWith('Compaction cancelled');
     });
 
-    it('does not toast compactions pi ran by itself', () => {
+    it('does not treat a compaction pi runs inside a response as a manual one', () => {
       const { state, notify } = setup();
       state.applyStatus(null);
       state.applyStatus({ state: 'running', reason: 'threshold' });
+      expect(state.isCompacting).toBe(false);
       state.applyStatus({ ...done, reason: 'threshold' });
       expect(notify).not.toHaveBeenCalled();
+    });
+
+    it('keeps the last successful compaction apart from a later failed attempt', () => {
+      const { state } = setup();
+      state.applyStatus(done, done);
+      state.applyStatus(
+        { state: 'failed', kind: 'already_compacted', reason: 'manual', finishedAt: 2000 },
+        done,
+      );
+      expect(state.latest.state).toBe('failed');
+      expect(state.lastCompacted).toEqual(done);
     });
 
     it('lets the worker going away clear a compaction that was running', () => {

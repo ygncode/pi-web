@@ -1,5 +1,6 @@
 import { showToast } from '../../../shared/toast.js';
 import { t } from '../../../shared/i18n.js';
+import { COMPACTING_STATUS_CLASS } from './chat-toolbar-state.svelte.js';
 
 export function setupChatSubmission({
   windowImpl = window,
@@ -15,6 +16,7 @@ export function setupChatSubmission({
   updateSendEnabled = () => {},
   isRunning = () => false,
   isExternalRun = () => false,
+  isCompacting = () => false,
   queueDraft = () => {},
   FormDataImpl = FormData,
   CustomEventImpl = CustomEvent,
@@ -32,6 +34,13 @@ export function setupChatSubmission({
         if (data.external) {
           notify(t('composer.cancelExternalRun'));
           setStatus('running', 'running');
+          refreshWorkerStatus();
+          return;
+        }
+        if (data.compacting) {
+          // pi before 0.85.0 cannot cancel a compaction: it is still running.
+          notify(t('composer.compactCannotCancel'));
+          setStatus(t('composer.compactingStatus'), COMPACTING_STATUS_CLASS);
           refreshWorkerStatus();
           return;
         }
@@ -56,11 +65,17 @@ export function setupChatSubmission({
     for (const file of files) body.append('images', file);
     sendButton.dataset.sending = '1';
     sendButton.disabled = true;
+    // pi takes no prompts while it compacts, so the server queues the message
+    // for afterwards: it is neither a steer nor the start of a run, and the
+    // queue panel shows it instead of a pending bubble.
+    const heldForCompaction = isCompacting();
     const steer = isRunning() && !isExternalRun();
     setStatus('sending', 'running');
-    windowImpl.dispatchEvent(
-      new CustomEventImpl('pi-chat-message-sent', { detail: { message, steer } }),
-    );
+    if (!heldForCompaction) {
+      windowImpl.dispatchEvent(
+        new CustomEventImpl('pi-chat-message-sent', { detail: { message, steer } }),
+      );
+    }
     try {
       const response = await chatApi.sendChat(sessionId, body);
       const data = await response.json();
@@ -70,6 +85,10 @@ export function setupChatSubmission({
         // A terminal pi is running this session, so the server parked the
         // message in the chat queue instead of sending it now.
         notify(t('composer.queuedBehindExternalRun'));
+        windowImpl.dispatchEvent(new CustomEventImpl('pi-chat-message-queued'));
+      }
+      if (data.compacting) {
+        notify(t('composer.queuedBehindCompaction'));
         windowImpl.dispatchEvent(new CustomEventImpl('pi-chat-message-queued'));
       }
       return true;

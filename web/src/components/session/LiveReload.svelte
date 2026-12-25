@@ -129,7 +129,9 @@
     function clearChatPreview({ assistantLanded = true } = {}) {
       const statusEl = documentImpl.getElementById('pi-chat-status');
       settleChatPreviewState(CHAT_PREVIEW_STATE, {
-        running: !!statusEl?.classList.contains('running'),
+        // A compaction keeps the session busy without writing a response.
+        running:
+          !!statusEl?.classList.contains('running') && !statusEl.classList.contains('compacting'),
         assistantLanded,
         documentImpl,
         windowImpl,

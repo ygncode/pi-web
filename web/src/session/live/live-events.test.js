@@ -197,6 +197,24 @@ describe('live events', () => {
     expect(onReload).not.toHaveBeenCalled();
   });
 
+  it("turns the server's compaction event into a window event the composer refreshes on", () => {
+    const eventSource = { addEventListener: vi.fn() };
+    const windowImpl = new EventTarget();
+    const heard = vi.fn();
+    windowImpl.addEventListener('pi-compaction-event', heard);
+    const onReload = vi.fn();
+    wireSessionEvents({ eventSource, onReload, windowImpl, CustomEventImpl: Event });
+
+    const handler = eventSource.addEventListener.mock.calls.find(
+      ([name]) => name === 'compaction',
+    )[1];
+    handler({ data: '{"state":"running","reason":"manual"}' });
+
+    expect(heard).toHaveBeenCalledTimes(1);
+    // The entry itself arrives through the ordinary reload, not this event.
+    expect(onReload).not.toHaveBeenCalled();
+  });
+
   it('reconciles on a chat-preview done (covers a dropped first-write reload)', () => {
     const eventSource = { addEventListener: vi.fn() };
     const onReload = vi.fn();

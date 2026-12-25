@@ -331,6 +331,31 @@ export default {
   'composer.queuedBehindExternalRun':
     'En cola: esta sesión se está ejecutando en una terminal. Tu mensaje se enviará cuando termine esa ejecución.',
   'composer.contextDetails': 'Clic para ver detalles',
+  'composer.contextUsageAria': 'Uso del contexto, mostrar detalles',
+  'composer.contextUnknownAfterCompaction':
+    'El tamaño del contexto se desconoce justo después de compactarlo. Se volverá a medir con la siguiente respuesta.',
+  'composer.contextEstimatedAfterCompaction':
+    'Aproximadamente {used} de {limit} tokens después de compactar (estimación de pi). Se volverá a medir con la siguiente respuesta.',
+  'composer.compact': 'Compactar contexto',
+  'composer.compacting': 'Compactando…',
+  'composer.compactingStatus': 'compactando',
+  'composer.compactStarted': 'Compactando contexto…',
+  'composer.compactDone': 'Contexto compactado',
+  'composer.compactDoneWithSizes': 'Contexto compactado: {before} → ~{after} tokens',
+  'composer.compactNothing': 'Aún no hay nada que compactar: esta sesión es demasiado pequeña',
+  'composer.compactAlready': 'Ya está compactado: no hay nada nuevo desde la última compactación',
+  'composer.compactTimedOut': 'La compactación tardó demasiado y se detuvo',
+  'composer.compactCancelled': 'Compactación cancelada',
+  'composer.compactFailed': 'Error al compactar: {error}',
+  'composer.compactNoDetail': 'sin detalles',
+  'composer.compactBlockedRunning': 'Espera a que termine la respuesta actual y luego compacta.',
+  'composer.compactBlockedExternal':
+    'Esta sesión se está ejecutando en una terminal. Compacta allí o espera a que termine la ejecución.',
+  'composer.cancelCompaction': 'Cancelar compactación',
+  'composer.compactCannotCancel':
+    'Esta versión de pi no puede cancelar una compactación (se necesita pi 0.85.0 o posterior). Terminará por sí sola.',
+  'composer.queuedBehindCompaction':
+    'En cola: tu mensaje se enviará cuando termine la compactación.',
   'composer.pathCopied': 'Ruta copiada',
 
   // ── Share / export ──

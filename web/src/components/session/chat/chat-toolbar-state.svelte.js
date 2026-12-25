@@ -1,6 +1,6 @@
 export function isRunningStatus(text, cls) {
   return (
-    cls === 'running' ||
+    String(cls).split(' ').includes('running') ||
     text === 'running' ||
     text === 'sending' ||
     text === 'queued' ||
@@ -8,6 +8,11 @@ export function isRunningStatus(text, cls) {
     text === 'cancelling'
   );
 }
+
+// Status class while a manual compaction runs: the session is busy ("running":
+// the stop button shows, Enter queues), but no response is being written, so
+// the message pane shows no working preview for it.
+export const COMPACTING_STATUS_CLASS = 'running compacting';
 
 // Reactive toolbar state shared between the live runtime (chat-composer-runtime.js)
 // and the declarative <ChatToolbar>. The runtime mutates these fields; the
@@ -30,6 +35,8 @@ export class ChatToolbarState {
   updateContextUsage = () => {};
 
   isRunning = $derived(isRunningStatus(this.statusText, this.statusClass));
+  // Busy with a manual compaction rather than a response (see COMPACTING_STATUS_CLASS).
+  isCompacting = $derived(this.statusClass.split(' ').includes('compacting'));
 
   setStatus = (text, cls = '') => {
     this.statusText = text;

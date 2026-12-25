@@ -328,6 +328,30 @@ export default {
   'composer.queuedBehindExternalRun':
     'ដាក់ក្នុងជួរ៖ វគ្គនេះកំពុងដំណើរការក្នុងស្ថានីយ។ សាររបស់អ្នកនឹងផ្ញើនៅពេលដំណើរការនោះបញ្ចប់។',
   'composer.contextDetails': 'ចុចសម្រាប់ព័ត៌មានលម្អិត',
+  'composer.contextUsageAria': 'ការប្រើប្រាស់បរិបទ បង្ហាញព័ត៌មានលម្អិត',
+  'composer.contextUnknownAfterCompaction':
+    'មិនស្គាល់ទំហំបរិបទភ្លាមៗក្រោយការបង្រួមទេ។ វានឹងត្រូវវាស់ម្ដងទៀតជាមួយការឆ្លើយតបបន្ទាប់។',
+  'composer.contextEstimatedAfterCompaction':
+    'ប្រហែល {used} ក្នុងចំណោម {limit} ថូខឹន ក្រោយការបង្រួម (ការប៉ាន់ស្មានរបស់ pi)។ វានឹងត្រូវវាស់ម្ដងទៀតជាមួយការឆ្លើយតបបន្ទាប់។',
+  'composer.compact': 'បង្រួមបរិបទ',
+  'composer.compacting': 'កំពុងបង្រួម…',
+  'composer.compactingStatus': 'កំពុងបង្រួម',
+  'composer.compactStarted': 'កំពុងបង្រួមបរិបទ…',
+  'composer.compactDone': 'បានបង្រួមបរិបទ',
+  'composer.compactDoneWithSizes': 'បានបង្រួមបរិបទ៖ {before} → ប្រហែល {after} ថូខឹន',
+  'composer.compactNothing': 'មិនទាន់មានអ្វីត្រូវបង្រួមទេ៖ វគ្គនេះតូចពេក',
+  'composer.compactAlready': 'បានបង្រួមរួចហើយ៖ មិនមានអ្វីថ្មីទេចាប់តាំងពីការបង្រួមលើកមុន',
+  'composer.compactTimedOut': 'ការបង្រួមចំណាយពេលយូរពេក ហើយត្រូវបានបញ្ឈប់',
+  'composer.compactCancelled': 'បានបោះបង់ការបង្រួម',
+  'composer.compactFailed': 'ការបង្រួមបានបរាជ័យ៖ {error}',
+  'composer.compactNoDetail': 'គ្មានព័ត៌មានលម្អិត',
+  'composer.compactBlockedRunning': 'រង់ចាំឱ្យការឆ្លើយតបបច្ចុប្បន្នបញ្ចប់សិន រួចបង្រួម។',
+  'composer.compactBlockedExternal':
+    'វគ្គនេះកំពុងដំណើរការក្នុងស្ថានីយ។ បង្រួមវានៅទីនោះ ឬរង់ចាំឱ្យដំណើរការនោះបញ្ចប់សិន។',
+  'composer.cancelCompaction': 'បោះបង់ការបង្រួម',
+  'composer.compactCannotCancel':
+    'កំណែ pi នេះមិនអាចបោះបង់ការបង្រួមបានទេ (ត្រូវការ pi 0.85.0 ឬថ្មីជាងនេះ)។ វានឹងបញ្ចប់ដោយខ្លួនឯង។',
+  'composer.queuedBehindCompaction': 'បានដាក់ក្នុងជួរ៖ សាររបស់អ្នកនឹងត្រូវផ្ញើពេលការបង្រួមបញ្ចប់។',
   'composer.pathCopied': 'បានចម្លងផ្លូវ',
 
   // ── Share / export ──

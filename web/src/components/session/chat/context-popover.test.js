@@ -9,9 +9,11 @@ function renderDom() {
   document.body.innerHTML = `
     <div class="pi-chat-shell">
       <button id="pi-chat-context-usage">usage</button>
+      <textarea id="pi-chat-message"></textarea>
       <div id="pi-chat-context-popover" style="display:none">
         <button class="pi-popover-close"></button>
         <div class="pi-popover-arrow"></div>
+        <button id="pi-chat-compact"><span>Compact context</span></button>
       </div>
     </div>
   `;
@@ -66,6 +68,71 @@ describe('setupContextPopover', () => {
     document.getElementById('pi-chat-context-usage').click();
     document.body.click();
     expect(popover.style.display).toBe('none');
+  });
+
+  it('tells assistive tech whether the popover is open', () => {
+    renderDom();
+    setupContextPopover({ documentImpl: document, windowImpl: window });
+    const capsule = document.getElementById('pi-chat-context-usage');
+
+    capsule.click();
+    expect(capsule.getAttribute('aria-expanded')).toBe('true');
+    capsule.click();
+    expect(capsule.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('runs the compact action from the button without closing the popover', () => {
+    renderDom();
+    const onCompact = vi.fn();
+    setupContextPopover({ documentImpl: document, windowImpl: window, onCompact });
+    const popover = document.getElementById('pi-chat-context-popover');
+    document.getElementById('pi-chat-context-usage').click();
+
+    // The click lands on the label inside the button.
+    document.querySelector('#pi-chat-compact span').click();
+
+    expect(onCompact).toHaveBeenCalledTimes(1);
+    expect(popover.style.display).toBe('block');
+  });
+
+  it('closes on Escape and gives focus back to where it was', () => {
+    renderDom();
+    const controller = setupContextPopover({ documentImpl: document, windowImpl: window });
+    const popover = document.getElementById('pi-chat-context-popover');
+    const textarea = document.getElementById('pi-chat-message');
+    textarea.focus();
+
+    expect(controller.show()).toBe(true);
+    document.getElementById('pi-chat-compact').focus();
+    const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    document.getElementById('pi-chat-compact').dispatchEvent(escape);
+
+    expect(popover.style.display).toBe('none');
+    expect(escape.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(textarea);
+    expect(controller.isOpen()).toBe(false);
+  });
+
+  it('leaves focus alone when a click elsewhere closes it', () => {
+    renderDom();
+    const controller = setupContextPopover({ documentImpl: document, windowImpl: window });
+    const textarea = document.getElementById('pi-chat-message');
+    controller.show();
+    textarea.focus();
+
+    document.body.click();
+
+    expect(controller.isOpen()).toBe(false);
+    expect(document.activeElement).toBe(textarea);
+  });
+
+  it('does not open while there is no usage to show', () => {
+    renderDom();
+    const controller = setupContextPopover({ documentImpl: document, windowImpl: window });
+    document.getElementById('pi-chat-context-usage').style.display = 'none';
+
+    expect(controller.show()).toBe(false);
+    expect(controller.isOpen()).toBe(false);
   });
 
   it('repositions while visible on resize', () => {

@@ -50,6 +50,7 @@ export function runChatComposer({
   extensionStatusStore = null,
   queueApi = null,
   getLiveEntries = null,
+  compaction = null,
 } = {}) {
   const document = documentImpl;
   const window = windowImpl;
@@ -72,6 +73,7 @@ export function runChatComposer({
     chatApi,
     getKnownModelLabel: () => toolbar.knownModelLabel,
     positionPopover: () => positionPopover(),
+    getLastCompacted: () => compaction?.lastCompacted || null,
   });
   const updateContextUsage = () => contextUsage.update();
   toolbar.updateContextUsage = updateContextUsage;
@@ -201,6 +203,7 @@ export function runChatComposer({
       updateSendEnabled,
       isRunning: () => toolbar.isRunning,
       isExternalRun: () => toolbar.externalRun,
+      isCompacting: () => !!compaction?.isCompacting,
       queueDraft: () => steerQueue?.enqueueFromComposer(),
       FormDataImpl: FormData,
       CustomEventImpl: CustomEvent,
@@ -239,6 +242,7 @@ export function runChatComposer({
       setKnownThinkingLevel: toolbar.setKnownThinkingLevel,
       setExternalRun: toolbar.setExternalRun,
       setExtensionStatuses: extensionStatusStore?.replace,
+      setCompaction: compaction?.applyStatus,
       getWorkerModelUpdate: () => onWorkerModelUpdate,
       setIntervalImpl: setInterval,
       clearIntervalImpl,
@@ -246,6 +250,7 @@ export function runChatComposer({
     });
     disposers.push(workerStatus.dispose);
     submission.setRefreshWorkerStatus(workerStatus.refresh);
+    compaction?.setRefreshStatus(workerStatus.refresh);
 
     // Focus the message textarea on page load so the user can start typing immediately.
     if (textarea && typeof textarea.focus === 'function') {
@@ -256,6 +261,7 @@ export function runChatComposer({
       documentImpl: document,
       windowImpl: window,
       updateContextUsage,
+      onCompact: () => void compaction?.request(),
     });
     disposers.push(contextPopover.dispose);
     positionPopover = contextPopover.position;

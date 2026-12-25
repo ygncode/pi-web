@@ -279,6 +279,15 @@ export function wireSessionEvents({
       } catch (_) {}
     }
   });
+  // 'compaction' is fired when a compaction starts or ends, from any tab or
+  // by pi itself. The composer refreshes /api/worker-status on it.
+  eventSource.addEventListener('compaction', () => {
+    if (windowImpl && CustomEventImpl) {
+      try {
+        windowImpl.dispatchEvent(new CustomEventImpl('pi-compaction-event'));
+      } catch (_) {}
+    }
+  });
   eventSource.onerror = onError;
   return eventSource;
 }

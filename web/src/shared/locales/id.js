@@ -329,6 +329,31 @@ export default {
   'composer.queuedBehindExternalRun':
     'Dalam antrean: sesi ini sedang berjalan di terminal. Pesan Anda akan terkirim saat proses tersebut selesai.',
   'composer.contextDetails': 'Klik untuk detail',
+  'composer.contextUsageAria': 'Penggunaan konteks, tampilkan detail',
+  'composer.contextUnknownAfterCompaction':
+    'Ukuran konteks tidak diketahui tepat setelah pemadatan. Ukurannya akan diukur lagi pada respons berikutnya.',
+  'composer.contextEstimatedAfterCompaction':
+    'Sekitar {used} dari {limit} token setelah pemadatan (perkiraan pi). Diukur lagi pada respons berikutnya.',
+  'composer.compact': 'Padatkan konteks',
+  'composer.compacting': 'Memadatkan…',
+  'composer.compactingStatus': 'memadatkan',
+  'composer.compactStarted': 'Memadatkan konteks…',
+  'composer.compactDone': 'Konteks dipadatkan',
+  'composer.compactDoneWithSizes': 'Konteks dipadatkan: {before} → ~{after} token',
+  'composer.compactNothing': 'Belum ada yang bisa dipadatkan: sesi ini terlalu kecil',
+  'composer.compactAlready': 'Sudah dipadatkan: tidak ada yang baru sejak pemadatan terakhir',
+  'composer.compactTimedOut': 'Pemadatan memakan waktu terlalu lama dan dihentikan',
+  'composer.compactCancelled': 'Pemadatan dibatalkan',
+  'composer.compactFailed': 'Pemadatan gagal: {error}',
+  'composer.compactNoDetail': 'tanpa detail',
+  'composer.compactBlockedRunning': 'Tunggu hingga respons saat ini selesai, lalu padatkan.',
+  'composer.compactBlockedExternal':
+    'Sesi ini berjalan di terminal. Padatkan di sana, atau setelah proses itu selesai.',
+  'composer.cancelCompaction': 'Batalkan pemadatan',
+  'composer.compactCannotCancel':
+    'Versi pi ini tidak dapat membatalkan pemadatan (memerlukan pi 0.85.0 atau lebih baru). Pemadatan akan selesai dengan sendirinya.',
+  'composer.queuedBehindCompaction':
+    'Dalam antrean: pesan Anda akan dikirim setelah pemadatan selesai.',
   'composer.pathCopied': 'Path disalin',
 
   // ── Share / export ──

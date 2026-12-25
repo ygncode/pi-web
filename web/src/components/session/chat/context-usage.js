@@ -1,3 +1,5 @@
+import { t } from '../../../shared/i18n.js';
+
 export function buildContextWindows(models = []) {
   const windows = {};
   (models || []).forEach((model) => {
@@ -78,9 +80,17 @@ export function collectContextUsage(entries = []) {
     }
   });
 
+  // The newest measured response says how full the context is, unless a
+  // compaction came after it: that replaced most of what the response
+  // measured, and nothing has measured the context since.
   let contextTokens = 0;
+  let compaction = null;
   for (let i = entries.length - 1; i >= 0; i -= 1) {
     const entry = entries[i];
+    if (entry?.type === 'compaction') {
+      compaction = entry;
+      break;
+    }
     if (entry?.type !== 'message' || !entry.message) continue;
     const msg = entry.message;
     if (msg.role !== 'assistant' || !msg.usage) continue;
@@ -106,7 +116,19 @@ export function collectContextUsage(entries = []) {
     cacheWriteTokens,
     totalIOTokens: inputTokens + outputTokens + cacheReadTokens + cacheWriteTokens,
     contextTokens,
+    compaction,
   };
+}
+
+// pi's own estimate of the context right after a compaction. It is only in
+// the worker's memory (not in the session file), so it is used only when it
+// belongs to this compaction entry; otherwise the size is unknown.
+export function estimateAfterCompaction(entry, lastCompacted) {
+  if (!entry || !lastCompacted) return 0;
+  const sameCompaction =
+    lastCompacted.firstKeptEntryId === entry.firstKeptEntryId &&
+    lastCompacted.tokensBefore === entry.tokensBefore;
+  return sameCompaction ? lastCompacted.estimatedTokensAfter || 0 : 0;
 }
 
 function splitModelLabel(label = '') {
@@ -115,7 +137,7 @@ function splitModelLabel(label = '') {
   return { modelName, providerName };
 }
 
-function formatTokensDetail(n) {
+export function formatTokensDetail(n) {
   if (n >= 1000000) return (n / 1000000).toFixed(1) + 'M';
   if (n >= 1000) return (n / 1000).toFixed(1) + 'k';
   return n.toLocaleString();
@@ -138,14 +160,21 @@ export function updateContextUsage({
   contextWindows = {},
   positionPopover = () => {},
   previous = null,
+  lastCompacted = null,
 } = {}) {
   const el = documentImpl.getElementById('pi-chat-context-usage');
   if (!el) return previous;
 
   const usage = collectContextUsage(entries);
-  const contextTokens =
-    usage.contextTokens > 0 ? usage.contextTokens : previous?.contextTokens || 0;
-  if (contextTokens <= 0 && usage.totalIOTokens <= 0) {
+  // Right after a compaction the last measured number is stale. Show pi's
+  // estimate when there is one and "?" when there is not; never the old value.
+  const afterCompaction = !!usage.compaction;
+  const estimate = estimateAfterCompaction(usage.compaction, lastCompacted);
+  const unknown = afterCompaction && estimate <= 0;
+  const approximate = afterCompaction && estimate > 0;
+  let contextTokens = usage.contextTokens > 0 ? usage.contextTokens : previous?.contextTokens || 0;
+  if (afterCompaction) contextTokens = estimate;
+  if (!afterCompaction && contextTokens <= 0 && usage.totalIOTokens <= 0) {
     el.style.display = 'none';
     return previous;
   }
@@ -156,18 +185,24 @@ export function updateContextUsage({
       ? previous.limit
       : getModelContextLimit(modelName, providerName, contextWindows);
   const percent = Math.min(100, Math.max(0, Math.round((contextTokens / limit) * 100)));
+  const approx = approximate ? '~' : '';
 
   const fillPath = el.querySelector('.pi-context-fill');
   const textSpan = el.querySelector('.pi-context-text');
 
   if (fillPath) fillPath.setAttribute('stroke-dasharray', `${percent}, 100`);
-  if (textSpan) textSpan.textContent = `${percent}%`;
+  if (textSpan) textSpan.textContent = unknown ? '?' : `${approx}${percent}%`;
 
   const formatNumber = (num) => num.toLocaleString();
-  el.setAttribute(
-    'title',
-    `Click for details (${formatNumber(contextTokens)} / ${formatNumber(limit)} tokens used in context)`,
-  );
+  let title = `Click for details (${formatNumber(contextTokens)} / ${formatNumber(limit)} tokens used in context)`;
+  if (unknown) title = t('composer.contextUnknownAfterCompaction');
+  if (approximate) {
+    title = t('composer.contextEstimatedAfterCompaction', {
+      used: formatNumber(contextTokens),
+      limit: formatNumber(limit),
+    });
+  }
+  el.setAttribute('title', title);
 
   el.classList.remove('warning', 'danger');
   if (percent >= 90) el.classList.add('danger');
@@ -190,7 +225,9 @@ export function updateContextUsage({
   if (valOutput) valOutput.textContent = formatTokensDetail(usage.outputTokens);
   if (valTotal) valTotal.textContent = formatTokensDetail(usage.totalIOTokens);
 
-  if (usedSpan) usedSpan.textContent = formatTokensDetail(contextTokens);
+  if (usedSpan) {
+    usedSpan.textContent = unknown ? '?' : approx + formatTokensDetail(contextTokens);
+  }
   if (limitSpan) limitSpan.textContent = formatLimit(limit);
   if (popoverBar) popoverBar.style.width = `${percent}%`;
 
@@ -206,7 +243,9 @@ export function updateContextUsage({
 
   el.style.display = 'inline-flex';
 
-  return { contextTokens, limit };
+  // Nothing measured is carried across a compaction: the snapshot's number
+  // must never come back as the fallback for a later half-written entry.
+  return { contextTokens: afterCompaction ? 0 : contextTokens, limit };
 }
 
 export function createContextUsageController({
@@ -215,6 +254,7 @@ export function createContextUsageController({
   chatApi,
   getKnownModelLabel = () => '',
   positionPopover = () => {},
+  getLastCompacted = () => null,
 } = {}) {
   let contextWindows = {};
   let modelsPending = false;
@@ -228,6 +268,7 @@ export function createContextUsageController({
       contextWindows,
       positionPopover,
       previous: lastShown,
+      lastCompacted: getLastCompacted(),
     });
   };
 

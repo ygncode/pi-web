@@ -106,6 +106,85 @@ describe('chat submit', () => {
     expect(attachments.restore).not.toHaveBeenCalled();
   });
 
+  it('queues a message sent while the session compacts, without a pending bubble or a steer', async () => {
+    const { dom, form, textarea, sendButton, cancelButton } = setupDom();
+    textarea.value = 'after the compaction';
+    const attachments = createAttachments({ message: 'after the compaction' });
+    const sendChat = vi.fn(() =>
+      Promise.resolve(
+        new Response('{"ok":true,"status":"queued","compacting":true}', { status: 202 }),
+      ),
+    );
+    const notify = vi.fn();
+    const sent = vi.fn();
+    const queued = vi.fn();
+    dom.window.addEventListener('pi-chat-message-sent', sent);
+    dom.window.addEventListener('pi-chat-message-queued', queued);
+
+    const submission = setupChatSubmission({
+      windowImpl: dom.window,
+      form,
+      textarea,
+      sendButton,
+      cancelButton,
+      attachments,
+      chatApi: { sendChat, cancelChat: vi.fn() },
+      sessionId: 's1',
+      autoResizeTextarea: vi.fn(),
+      isRunning: () => true,
+      isCompacting: () => true,
+      FormDataImpl: dom.window.FormData,
+      CustomEventImpl: dom.window.CustomEvent,
+      notify,
+    });
+
+    // Steering is the path that sends straight away while the session is busy.
+    await submission.submitDraft({ steer: true });
+
+    expect(sendChat).toHaveBeenCalledTimes(1);
+    expect(sent).not.toHaveBeenCalled();
+    expect(queued).toHaveBeenCalledTimes(1);
+    expect(notify).toHaveBeenCalledWith('Queued: your message sends when the compaction finishes.');
+    expect(textarea.value).toBe('');
+    expect(attachments.restore).not.toHaveBeenCalled();
+  });
+
+  it('says so when this pi cannot cancel a compaction, and keeps showing it', async () => {
+    const { dom, form, textarea, sendButton, cancelButton } = setupDom();
+    const cancelChat = vi.fn(() =>
+      Promise.resolve(
+        new Response('{"error":"needs pi 0.85.0 or newer","compacting":true}', { status: 409 }),
+      ),
+    );
+    const setStatus = vi.fn();
+    const notify = vi.fn();
+    const refresh = vi.fn();
+    const submission = setupChatSubmission({
+      windowImpl: dom.window,
+      form,
+      textarea,
+      sendButton,
+      cancelButton,
+      attachments: createAttachments(),
+      chatApi: { sendChat: vi.fn(), cancelChat },
+      sessionId: 's1',
+      setStatus,
+      notify,
+      FormDataImpl: dom.window.FormData,
+      CustomEventImpl: dom.window.CustomEvent,
+    });
+    submission.setRefreshWorkerStatus(refresh);
+
+    cancelButton.click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(notify).toHaveBeenCalledWith(expect.stringContaining('0.85.0'));
+    expect(setStatus).toHaveBeenLastCalledWith('compacting', 'running compacting');
+    expect(setStatus).not.toHaveBeenCalledWith('idle', '');
+    expect(refresh).toHaveBeenCalled();
+    expect(cancelButton.disabled).toBe(false);
+  });
+
   it('does not report a terminal queue for ordinary sends', async () => {
     const { dom, form, textarea, sendButton, cancelButton } = setupDom();
     textarea.value = 'now';

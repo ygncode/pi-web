@@ -39,6 +39,8 @@ function refusalMessage(reason, fallback) {
 export class CompactionState {
   // The server's compaction object for this session, or null.
   latest = $state(null);
+  // The last compaction that succeeded: it holds pi's estimate of the context.
+  lastCompacted = null;
   requesting = $state(false);
   // Text for the polite live region: what just started or how it ended.
   announcement = $state('');
@@ -67,7 +69,10 @@ export class CompactionState {
     this.#notify = notify;
   }
 
-  isCompacting = $derived(this.requesting || this.latest?.state === 'running');
+  // A compaction somebody asked for is running: the session takes no prompts.
+  isCompacting = $derived(
+    this.requesting || (this.latest?.state === 'running' && this.latest.reason === 'manual'),
+  );
 
   // Why compaction cannot start right now: '' when it can.
   blockedReason = $derived.by(() => {
@@ -90,7 +95,8 @@ export class CompactionState {
   };
 
   // Fed by every worker-status poll.
-  applyStatus = (compaction) => {
+  applyStatus = (compaction, lastCompacted = null) => {
+    this.lastCompacted = lastCompacted || null;
     const next = compaction || null;
     const finishedAt = next?.finishedAt || 0;
     const firstStatus = this.#seenFinishedAt === null;

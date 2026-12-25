@@ -327,6 +327,31 @@ export default {
   'composer.queuedBehindExternalRun':
     'Đã xếp hàng: phiên này đang chạy trong terminal. Tin nhắn của bạn sẽ được gửi khi phiên chạy đó kết thúc.',
   'composer.contextDetails': 'Nhấp để xem chi tiết',
+  'composer.contextUsageAria': 'Mức sử dụng ngữ cảnh, hiển thị chi tiết',
+  'composer.contextUnknownAfterCompaction':
+    'Kích thước ngữ cảnh chưa xác định ngay sau khi rút gọn. Kích thước sẽ được đo lại trong phản hồi tiếp theo.',
+  'composer.contextEstimatedAfterCompaction':
+    'Khoảng {used} trên {limit} token sau khi rút gọn (ước tính của pi). Sẽ được đo lại trong phản hồi tiếp theo.',
+  'composer.compact': 'Rút gọn ngữ cảnh',
+  'composer.compacting': 'Đang rút gọn…',
+  'composer.compactingStatus': 'đang rút gọn',
+  'composer.compactStarted': 'Đang rút gọn ngữ cảnh…',
+  'composer.compactDone': 'Đã rút gọn ngữ cảnh',
+  'composer.compactDoneWithSizes': 'Đã rút gọn ngữ cảnh: {before} → ~{after} token',
+  'composer.compactNothing': 'Chưa có gì để rút gọn: phiên này quá ngắn',
+  'composer.compactAlready': 'Đã rút gọn: không có gì mới kể từ lần rút gọn trước',
+  'composer.compactTimedOut': 'Rút gọn mất quá nhiều thời gian và đã bị dừng',
+  'composer.compactCancelled': 'Đã hủy rút gọn',
+  'composer.compactFailed': 'Rút gọn thất bại: {error}',
+  'composer.compactNoDetail': 'không có chi tiết',
+  'composer.compactBlockedRunning': 'Hãy đợi phản hồi hiện tại hoàn tất, rồi rút gọn.',
+  'composer.compactBlockedExternal':
+    'Phiên này đang chạy trong terminal. Hãy rút gọn tại đó hoặc đợi phiên chạy xong.',
+  'composer.cancelCompaction': 'Hủy rút gọn',
+  'composer.compactCannotCancel':
+    'Phiên bản pi này không thể hủy thao tác rút gọn (cần pi 0.85.0 trở lên). Thao tác sẽ tự hoàn tất.',
+  'composer.queuedBehindCompaction':
+    'Đã xếp hàng: tin nhắn sẽ được gửi khi thao tác rút gọn hoàn tất.',
   'composer.pathCopied': 'Đã sao chép đường dẫn',
 
   // ── Share / export ──
