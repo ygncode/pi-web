@@ -288,9 +288,9 @@ test.describe("two machines", () => {
     await expect(titles).toBeChecked();
   });
 
-  // Known problem: a remote page holds three event streams, and browsers allow
-  // six HTTP/1.1 connections per host across all tabs, so the second tab stalls.
-  test.fixme("two tabs on the remote both load and send", async ({ page, context }) => {
+  // Browsers allow six HTTP/1.1 connections per host, shared by all tabs, and
+  // each open event stream holds one: two per tab leaves room for requests.
+  test("two tabs on the remote both load and send", async ({ page, context }) => {
     await addRemote(machines);
     await openRemoteSession(page);
     const second = await context.newPage();
