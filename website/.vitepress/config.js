@@ -40,6 +40,13 @@ export default defineConfig({
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/pi-web/assets/icon.svg' }],
     ['meta', { name: 'theme-color', content: '#282a36' }],
+    [
+      'meta',
+      {
+        name: 'google-site-verification',
+        content: 'c14CQIsjj6ztiCuJAnNA17yy_g-KZoR0xmZ82pTEgEg',
+      },
+    ],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:site_name', content: 'pi-web' }],
