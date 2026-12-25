@@ -24,9 +24,10 @@ focus သည် input၊ textarea သို့မဟုတ် contenteditable el
 | `⌘B` / `Ctrl+B` | စာမျက်နှာအဆင့် | sidebar ကို ဖော်ရန်/ဝှက်ရန် |
 | `⌘K` / `Ctrl+K` | စာမျက်နှာအဆင့် | session စာရင်း palette ကို ဖွင့်ရန် |
 | `⌘T` / `Ctrl+T` | စာမျက်နှာအဆင့် | session အသစ် |
+| `⌘P` / `Ctrl+P` | စာမျက်နှာအဆင့် | project စီမံခန့်ခွဲမှု dialog ကို ဖွင့်/ပိတ်ရန် |
 | `⌘/` / `Ctrl+/` | စာမျက်နှာအဆင့် | ကီးဘုတ် ဖြတ်လမ်းများ modal ကို ပြရန် |
 | `⌘,` / `Ctrl+,` | စာမျက်နှာအဆင့် | ဆက်တင်များ ဖွင့်ရန် |
-| `⌘⇧L` / `Ctrl+Shift+L` | စာမျက်နှာအဆင့် | နောက် theme သို့ ပြောင်းရန် (Dark → Light → Nord → Dracula → Custom → သင့်ကိုယ်ပိုင် theme များ) |
+| `⌘⇧L` / `Ctrl+Shift+L` | စာမျက်နှာအဆင့် | နောက် theme သို့ ပြောင်းရန် (Dark → Light → Nord → Dracula → Christmas 2026 → New Year 2027 → Custom → သင့်ကိုယ်ပိုင် theme များ) |
 | `⌘⇧N` / `Ctrl+Shift+N` | စာမျက်နှာအဆင့် | ညာဘက် sidebar (scratchpad၊ annotations၊ artifacts) ကို ဖွင့်ရန်/ပိတ်ရန် |
 
 > `⌘K` နှင့် `⌘T` တို့သည် browser ဖြတ်လမ်းများလည်း ဖြစ်ပါသည် (address bar ကို focus လုပ်ခြင်း / tab အသစ်)။ focus သည် text input ထဲတွင် မရှိပါက browser က ၎င်းတို့ကို ကြားဖြတ်ယူနိုင်ပါသည်။

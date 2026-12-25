@@ -24,9 +24,10 @@ Gumagana ang mga ito kapag ang focus ay **wala** sa isang input, textarea, o con
 | `⌘B` / `Ctrl+B` | Buong pahina | Ipakita o itago ang sidebar |
 | `⌘K` / `Ctrl+K` | Buong pahina | Buksan ang palette ng listahan ng session |
 | `⌘T` / `Ctrl+T` | Buong pahina | Bagong session |
+| `⌘P` / `Ctrl+P` | Buong pahina | Buksan o isara ang dialog ng pamamahala ng mga proyekto |
 | `⌘/` / `Ctrl+/` | Buong pahina | Ipakita ang modal ng mga keyboard shortcut |
 | `⌘,` / `Ctrl+,` | Buong pahina | Buksan ang mga setting |
-| `⌘⇧L` / `Ctrl+Shift+L` | Buong pahina | Lumipat sa susunod na tema (Dark → Light → Nord → Dracula → Custom → sarili mong mga tema) |
+| `⌘⇧L` / `Ctrl+Shift+L` | Buong pahina | Lumipat sa susunod na tema (Dark → Light → Nord → Dracula → Christmas 2026 → New Year 2027 → Custom → sarili mong mga tema) |
 | `⌘⇧N` / `Ctrl+Shift+N` | Buong pahina | Ipakita o itago ang kanang sidebar (scratchpad, mga anotasyon, mga artifact) |
 
 > Ang `⌘K` at `⌘T` ay mga shortcut din ng browser (i-focus ang address bar / bagong tab). Maaaring saluhin ng browser ang mga ito maliban kung ang focus ay nasa loob ng isang text input.

@@ -24,9 +24,10 @@ Ils fonctionnent lorsque le focus n'est **pas** dans un input, un textarea ou un
 | `⌘B` / `Ctrl+B` | Toute la page | Afficher ou masquer la barre latérale |
 | `⌘K` / `Ctrl+K` | Toute la page | Ouvrir la palette de la liste des sessions |
 | `⌘T` / `Ctrl+T` | Toute la page | Nouvelle session |
+| `⌘P` / `Ctrl+P` | Toute la page | Ouvrir ou fermer la boîte de dialogue de gestion des projets |
 | `⌘/` / `Ctrl+/` | Toute la page | Afficher la fenêtre modale des raccourcis clavier |
 | `⌘,` / `Ctrl+,` | Toute la page | Ouvrir les paramètres |
-| `⌘⇧L` / `Ctrl+Shift+L` | Toute la page | Passer au thème suivant (Dark → Light → Nord → Dracula → Custom → vos propres thèmes) |
+| `⌘⇧L` / `Ctrl+Shift+L` | Toute la page | Passer au thème suivant (Dark → Light → Nord → Dracula → Christmas 2026 → New Year 2027 → Custom → vos propres thèmes) |
 | `⌘⇧N` / `Ctrl+Shift+N` | Toute la page | Afficher ou masquer la barre latérale droite (bloc-notes, annotations, artefacts) |
 
 > `⌘K` et `⌘T` sont aussi des raccourcis du navigateur (focus sur la barre d'adresse / nouvel onglet). Le navigateur peut les intercepter, sauf si le focus se trouve dans un champ de texte.

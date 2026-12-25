@@ -24,9 +24,10 @@ Funcionan cuando el foco **no** está en un input, un textarea ni un elemento co
 | `⌘B` / `Ctrl+B` | Toda la página | Mostrar u ocultar la barra lateral |
 | `⌘K` / `Ctrl+K` | Toda la página | Abrir la paleta de lista de sesiones |
 | `⌘T` / `Ctrl+T` | Toda la página | Nueva sesión |
+| `⌘P` / `Ctrl+P` | Toda la página | Abrir o cerrar el diálogo de gestión de proyectos |
 | `⌘/` / `Ctrl+/` | Toda la página | Mostrar el modal de atajos de teclado |
 | `⌘,` / `Ctrl+,` | Toda la página | Abrir los ajustes |
-| `⌘⇧L` / `Ctrl+Shift+L` | Toda la página | Pasar al siguiente tema (Dark → Light → Nord → Dracula → Custom → tus propios temas) |
+| `⌘⇧L` / `Ctrl+Shift+L` | Toda la página | Pasar al siguiente tema (Dark → Light → Nord → Dracula → Christmas 2026 → New Year 2027 → Custom → tus propios temas) |
 | `⌘⇧N` / `Ctrl+Shift+N` | Toda la página | Mostrar u ocultar la barra lateral derecha (bloc de notas, anotaciones, artefactos) |
 
 > `⌘K` y `⌘T` también son atajos del navegador (enfocar la barra de direcciones / nueva pestaña). El navegador puede interceptarlos a menos que el foco esté dentro de un campo de texto.
