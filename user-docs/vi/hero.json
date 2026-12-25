@@ -1,6 +1,6 @@
 {
-  "text": "Điều khiển từ xa trình viết mã pi của bạn",
-  "tagline": "Giao diện web đẹp mắt và PWA cho pi — duyệt, đọc và tiếp tục các phiên viết mã AI của bạn từ bất kỳ trình duyệt nào, trên bất kỳ thiết bị nào.",
+  "text": "Điều khiển từ xa tác tử lập trình pi của bạn",
+  "tagline": "Giao diện web và PWA tuyệt đẹp cho pi — duyệt, đọc và tiếp tục các phiên lập trình AI của bạn từ mọi trình duyệt, trên mọi thiết bị.",
   "actions": [
     {
       "theme": "brand",
@@ -21,33 +21,33 @@
   "features": [
     {
       "icon": "📱",
-      "title": "Tiếp tục từ mọi nơi",
-      "details": "Tiếp tục một phiên từ điện thoại, máy tính bảng hoặc máy tính khác. Không cần SSH, không cần Termius — chỉ cần mở trình duyệt."
+      "title": "Tiếp tục từ bất cứ đâu",
+      "details": "Tiếp tục phiên làm việc từ điện thoại, máy tính bảng hoặc một máy tính khác. Không cần SSH, không cần Termius — chỉ cần mở trình duyệt."
     },
     {
       "icon": "🗂️",
       "title": "Không gian làm việc đa phiên",
-      "details": "Bắt đầu công việc trong một phiên trong khi theo dõi luồng khác. Duyệt theo dự án, tìm theo tên, tìm thấy những gì bạn cần thật nhanh."
+      "details": "Khởi chạy công việc trong một phiên trong khi theo dõi phiên khác đang truyền trực tiếp. Duyệt theo dự án, tìm theo tên, nhanh chóng tìm thấy thứ bạn cần."
     },
     {
       "icon": "🔓",
       "title": "Mã nguồn mở & không phụ thuộc mô hình",
-      "details": "pi hoàn toàn mã nguồn mở và không phụ thuộc nhà cung cấp. Chọn bất kỳ mô hình nào, chuyển đổi khi bạn muốn — bạn không bị ràng buộc vào một nhà cung cấp."
+      "details": "pi hoàn toàn là mã nguồn mở và không phụ thuộc nhà cung cấp. Chọn bất kỳ mô hình nào, chuyển đổi bất cứ khi nào bạn muốn — bạn không bị ràng buộc với một nhà cung cấp nào."
     },
     {
       "icon": "🔒",
       "title": "Truy cập từ xa an toàn",
-      "details": "Xác thực bằng token tích hợp sẵn để bạn có thể công khai nó trên mạng LAN hoặc qua Tailscale mà không cần lo lắng."
+      "details": "Tích hợp sẵn xác thực bằng token để bạn có thể mở truy cập trên mạng LAN hoặc qua Tailscale mà không phải lo lắng."
     },
     {
       "icon": "📤",
-      "title": "Chia sẻ công việc của bạn",
-      "details": "Chia sẻ một phiên dưới dạng ảnh chụp tĩnh trong một GitHub Gist bí mật, hoặc tải xuống dưới dạng JSONL."
+      "title": "Lưu giữ các phiên của bạn",
+      "details": "Tải xuống bất kỳ phiên nào dưới dạng JSONL."
     },
     {
       "icon": "🏠",
       "title": "Không gian làm việc AI cá nhân của bạn",
-      "details": "Cài đặt nó như một PWA gốc và biến nó thành trợ lý cá nhân sống trên máy của bạn."
+      "details": "Cài đặt như một PWA gốc và biến nó thành trợ lý cá nhân hoạt động ngay trên máy của bạn."
     }
   ]
 }
