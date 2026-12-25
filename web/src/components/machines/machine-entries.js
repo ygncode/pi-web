@@ -4,7 +4,7 @@ import { currentMachineName, machinesStore } from '../../shared/machines-store.s
 
 // Machine names stay hidden until there is more than one machine to tell apart.
 export function hasSeveralMachines() {
-  return !!currentMachineId() || machinesStore.machines.length > 0;
+  return !!currentMachineId() || machinesStore.machines?.length > 0;
 }
 
 // Every machine this page can switch to, the hub (id '') first. Until the list
@@ -14,9 +14,9 @@ export function machineEntries() {
   const remotes =
     currentId && !machinesStore.loaded
       ? [{ id: currentId, name: currentMachineName(), status: '' }]
-      : machinesStore.machines;
+      : machinesStore.machines || [];
   return [
-    { id: '', name: machinesStore.self.name || t('machines.thisMachine'), status: 'ready' },
+    { id: '', name: machinesStore.self?.name || t('machines.thisMachine'), status: 'ready' },
     ...remotes,
   ].map(({ id, name, status }) => ({ id, name, status, current: id === currentId }));
 }

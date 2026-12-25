@@ -71,6 +71,31 @@ describe('MachinesSettings', () => {
     expect(requests.map(({ body }) => body)).toEqual([renamed, { ...renamed, token: 'new-token' }]);
   });
 
+  it('tests a saved machine with its saved token', async () => {
+    const { requests } = await renderLoaded([pirc], () => jsonResponse({ status: 'ready' }));
+    await fireEvent.click(q('[data-machine-edit]'));
+    expect(q('[data-machine-test]').disabled).toBe(false);
+    await fireEvent.click(q('[data-machine-test]'));
+    await waitFor(() => expect(q('[data-machine-test-result]').textContent).toContain('Ready'));
+    expect(requests[0].body).toEqual({ url: pirc.url, token: '' });
+  });
+
+  it('asks for the token again when the URL changes', async () => {
+    await renderLoaded([pirc]);
+    const keepHint = 'Leave empty to keep the current token.';
+    await fireEvent.click(q('[data-machine-edit]'));
+    expect(q('[data-machine-form]').textContent).toContain(keepHint);
+    await type('url', 'https://other.x.ts.net');
+    expect(field('token').required).toBe(true);
+    expect(q('[data-machine-form]').textContent).not.toContain(keepHint);
+    expect(q('[data-machine-test]').disabled).toBe(true);
+    await type('token', 'secret');
+    expect(q('[data-machine-test]').disabled).toBe(false);
+    await type('token', '');
+    await type('url', pirc.url);
+    expect(field('token').required).toBe(false);
+  });
+
   it('keeps the form and shows the error when saving fails', async () => {
     const { onSaved } = await renderLoaded([], () => jsonResponse({ error: 'bad url' }, 400));
     await fireEvent.click(q('[data-machine-add-button]'));

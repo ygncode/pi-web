@@ -18,6 +18,8 @@
   // null = list only; otherwise the form being edited. `id` is the machine under
   // edit, or '' while adding one. Tokens are write-only, so it starts empty.
   let form = $state(null);
+  // The saved token only works for the saved URL.
+  const usesSavedToken = $derived(!!form?.id && form.url.trim() === form.savedUrl);
   let testing = $state(false);
   let testResult = $state(null);
   // Raised whenever the form changes, so a slow test never reports on a URL or
@@ -148,8 +150,13 @@
           title={t('machines.edit', { name: machine.name })}
           disabled={busy}
           onclick={() =>
-            showForm({ id: machine.id, name: machine.name, url: machine.url, token: '' })}
-          >{@html icon(Pencil, { size: 14 })}</button
+            showForm({
+              id: machine.id,
+              name: machine.name,
+              url: machine.url,
+              savedUrl: machine.url,
+              token: '',
+            })}>{@html icon(Pencil, { size: 14 })}</button
         >
         <button
           type="button"
@@ -208,11 +215,11 @@
           data-machine-field="token"
           bind:value={form.token}
           oninput={resetTest}
-          required={!form.id}
+          required={!usesSavedToken}
           autocomplete="new-password"
         />
         <span class="hint">{t('machines.tokenHint')}</span>
-        {#if form.id}<span class="hint">{t('machines.tokenKeep')}</span>{/if}
+        {#if usesSavedToken}<span class="hint">{t('machines.tokenKeep')}</span>{/if}
       </label>
       <label class="settings-mcp-field">
         <span>{t('machines.name')}</span>
@@ -240,7 +247,7 @@
           type="button"
           class="btn-secondary"
           data-machine-test
-          disabled={testing || !form.url.trim() || !form.token.trim()}
+          disabled={testing || !form.url.trim() || !(usesSavedToken || form.token.trim())}
           onclick={testConnection}>{t(testing ? 'machines.testing' : 'machines.test')}</button
         >
         <button

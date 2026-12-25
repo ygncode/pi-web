@@ -62,8 +62,12 @@
   import { createStatusEvents } from '../../shared/status-events.js';
   import { matchesSessionQuery, sessionIndex } from '../../index/session-index.svelte.js';
   import { getSpinnerConfig } from '../../session/live/chat-preview.js';
-  import { machinesStore, refreshMachines } from '../../shared/machines-store.svelte.js';
-  import { machineEntries, machineStatusLabel } from '../machines/machine-entries.js';
+  import { refreshMachines } from '../../shared/machines-store.svelte.js';
+  import {
+    hasSeveralMachines,
+    machineEntries,
+    machineStatusLabel,
+  } from '../machines/machine-entries.js';
 
   let {
     limit = 8,
@@ -164,7 +168,7 @@
     onOpen?.();
     cwd = getCwd?.() || '';
     open = true;
-    if (machinesStore.machines.length > 0) refreshMachines();
+    if (hasSeveralMachines()) refreshMachines();
     startSpinner();
     document.body?.classList.add('pi-palette-open');
     await tick();

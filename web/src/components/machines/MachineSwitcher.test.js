@@ -37,6 +37,16 @@ describe('MachineSwitcher', () => {
     expect(button()).toBeNull();
   });
 
+  it('survives a reply without a machine list', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => jsonResponse({})),
+    );
+    render(MachineSwitcher);
+    await waitFor(() => expect(machinesStore.loaded).toBe(true));
+    expect(button()).toBeNull();
+  });
+
   it('links to every machine with full page loads', async () => {
     setMachines([pirc]);
     await openMenu();
