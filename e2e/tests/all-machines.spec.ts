@@ -32,8 +32,7 @@ const REMOTE_SESSION = "on-remote.jsonl";
 const TWIN = "twin.jsonl";
 const ALL = "All machines";
 
-// Remove `.fixme` once every part of the view is merged.
-test.describe.fixme("all machines", () => {
+test.describe("all machines", () => {
   let machines: TwoMachines;
   let cwd: string;
   let hubName: string;

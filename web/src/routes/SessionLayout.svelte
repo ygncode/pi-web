@@ -33,11 +33,10 @@
   import { isMobileLayout, setSidebarOpen, setupSidebarOverlay } from '../session/ui/sidebar.js';
   import { createStatusEvents } from '../shared/status-events.js';
   import { sessionIndex } from '../index/session-index.svelte.js';
-  import { showsAllMachines, syncOtherMachines } from '../index/other-machines.svelte.js';
+  import { startOtherMachines } from '../index/other-machines.svelte.js';
   import { latestSessionUrl } from '../index/home-view.js';
   import { prefetchSession } from './session-prefetch.js';
   import { routePath } from '../shared/machine.js';
-  import { machinesStore } from '../shared/machines-store.svelte.js';
 
   let { sessionId = '' } = $props();
 
@@ -149,21 +148,17 @@
       },
     });
     statusEvents.connect();
+    const stopOtherMachines = startOtherMachines();
     if (!sessionIndex.loaded) sessionIndex.refresh();
 
     return () => {
       statusEvents.cleanup();
+      stopOtherMachines();
       sessionRuntime.layout = null;
       disposeOverlay();
       setSidebarOpen(false, { documentImpl: document });
       disposeBodyClasses();
     };
-  });
-
-  // Every other machine's lists, for the "All machines" view.
-  $effect(() => {
-    void [showsAllMachines(), machinesStore.self, machinesStore.machines];
-    untrack(syncOtherMachines);
   });
 
   // Manage-projects sheet, opened from the per-session header.
