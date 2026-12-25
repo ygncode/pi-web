@@ -241,6 +241,9 @@ function appSources(dir = srcRoot) {
       if (entry.isDirectory()) return appSources(full);
       if (!/\.(js|svelte)$/.test(file) || /\.test(-helpers)?\.js$/.test(file)) return {};
       if (file === 'shared/machine.js') return {};
+      // Its '/settings' default is only for the static export, which must not
+      // contain machine URLs. The live app passes openSettings, built with pageUrl.
+      if (file === 'shared/keyboard-nav.js') return {};
       return { [file]: fs.readFileSync(full, 'utf8') };
     }),
   );
