@@ -1,6 +1,6 @@
 {
-  "text": "Steuere deinen pi-Coding-Agent aus der Ferne",
-  "tagline": "Eine schöne Web-UI und PWA für pi — durchsuche, lies und setze deine KI-Coding-Sitzungen von jedem Browser auf jedem Gerät fort.",
+  "text": "Steuere deinen pi Coding-Agenten aus der Ferne",
+  "tagline": "Eine schöne Web-Oberfläche und PWA für pi — durchsuche, lies und setze deine KI-Coding-Sitzungen in jedem Browser und auf jedem Gerät fort.",
   "actions": [
     {
       "theme": "brand",
@@ -21,33 +21,33 @@
   "features": [
     {
       "icon": "📱",
-      "title": "Von überall fortsetzen",
-      "details": "Setze eine Sitzung von deinem Handy, Tablet oder einem anderen Computer fort. Kein SSH, kein Termius — öffne einfach deinen Browser."
+      "title": "Von überall weitermachen",
+      "details": "Setze eine Sitzung auf deinem Smartphone, Tablet oder einem anderen Computer fort. Kein SSH, kein Termius — öffne einfach deinen Browser."
     },
     {
       "icon": "🗂️",
-      "title": "Multi-Session-Arbeitsbereich",
-      "details": "Starte Arbeit in einer Sitzung, während du einen anderen Stream beobachtest. Durchsuche nach Projekt, suche nach Namen und finde schnell, was du brauchst."
+      "title": "Arbeitsbereich für mehrere Sitzungen",
+      "details": "Starte die Arbeit in einer Sitzung, während du eine andere live mitverfolgst. Stöbere nach Projekt, suche nach Namen und finde schnell, was du brauchst."
     },
     {
       "icon": "🔓",
       "title": "Open Source & modellunabhängig",
-      "details": "pi ist vollständig Open Source und anbieterunabhängig. Wähle ein beliebiges Modell und wechsle, wann immer du willst — du bist an keinen Anbieter gebunden."
+      "details": "pi ist vollständig Open Source und anbieterunabhängig. Wähle ein beliebiges Modell und wechsle, wann immer du möchtest — du bist an keinen Anbieter gebunden."
     },
     {
       "icon": "🔒",
       "title": "Sicherer Fernzugriff",
-      "details": "Integrierte Token-Authentifizierung, damit du es in deinem LAN oder über Tailscale ohne Sorgen bereitstellen kannst."
+      "details": "Integrierte Token-Authentifizierung, damit du es unbesorgt in deinem LAN oder über Tailscale bereitstellen kannst."
     },
     {
       "icon": "📤",
-      "title": "Teile deine Arbeit",
-      "details": "Teile eine Sitzung als statischen Snapshot in einem geheimen GitHub Gist oder lade sie als JSONL herunter."
+      "title": "Behalte deine Sitzungen",
+      "details": "Lade jede Sitzung als JSONL herunter."
     },
     {
       "icon": "🏠",
       "title": "Dein persönlicher KI-Arbeitsbereich",
-      "details": "Installiere es wie eine native PWA und verwandle es in einen persönlichen Assistenten, der auf deinem Rechner lebt."
+      "details": "Installiere es wie eine native PWA und mach daraus einen persönlichen Assistenten, der auf deinem Rechner zu Hause ist."
     }
   ]
 }

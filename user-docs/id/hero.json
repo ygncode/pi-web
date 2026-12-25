@@ -9,7 +9,7 @@
     },
     {
       "theme": "alt",
-      "text": "Pasang",
+      "text": "Instal",
       "to": "install"
     },
     {
@@ -27,27 +27,27 @@
     {
       "icon": "🗂️",
       "title": "Ruang kerja multi-sesi",
-      "details": "Mulai pekerjaan di satu sesi sambil memantau aliran lain. Jelajahi berdasarkan proyek, cari berdasarkan nama, temukan yang Anda butuhkan dengan cepat."
+      "details": "Mulai pekerjaan di satu sesi sambil memantau stream sesi lain. Jelajahi per proyek, cari berdasarkan nama, temukan yang Anda butuhkan dengan cepat."
     },
     {
       "icon": "🔓",
-      "title": "Sumber terbuka & tidak terikat model",
-      "details": "pi sepenuhnya sumber terbuka dan tidak terikat penyedia. Pilih model apa pun, ganti kapan pun Anda mau — Anda tidak terkunci pada satu vendor."
+      "title": "Open source & tidak terikat model",
+      "details": "pi sepenuhnya open source dan tidak terikat penyedia. Pilih model apa pun, ganti kapan pun Anda mau — Anda tidak terkunci pada satu vendor."
     },
     {
       "icon": "🔒",
       "title": "Akses jarak jauh yang aman",
-      "details": "Autentikasi token bawaan sehingga Anda dapat mengeksposnya di LAN atau melalui Tailscale tanpa khawatir."
+      "details": "Autentikasi token bawaan sehingga Anda dapat membukanya di LAN atau melalui Tailscale tanpa khawatir."
     },
     {
       "icon": "📤",
-      "title": "Bagikan karya Anda",
-      "details": "Bagikan sesi sebagai snapshot statis di GitHub Gist rahasia, atau unduh sebagai JSONL."
+      "title": "Simpan sesi Anda",
+      "details": "Unduh sesi apa pun sebagai JSONL."
     },
     {
       "icon": "🏠",
       "title": "Ruang kerja AI pribadi Anda",
-      "details": "Pasang seperti PWA native dan ubah menjadi asisten pribadi yang tinggal di mesin Anda."
+      "details": "Instal layaknya PWA native dan jadikan asisten pribadi yang hidup di mesin Anda."
     }
   ]
 }
