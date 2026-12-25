@@ -103,8 +103,8 @@ describe('SidebarArchive', () => {
     expect(await within(group('')).findByRole('button', { name: /old/ })).toBeInTheDocument();
     expect(await within(group('pirc')).findByText('Pi RC did not answer')).toBeInTheDocument();
     expect(fetchArchive.mock.calls).toEqual([[''], ['pirc']]);
-    // The total would miss a machine.
-    expect(toggle.textContent.trim()).toBe('Archive');
+    // Counts the machines that can answer.
+    expect(toggle.textContent.trim()).toBe('Archive 2');
   });
 
   it('does not load a machine whose group is collapsed', async () => {
@@ -119,6 +119,9 @@ describe('SidebarArchive', () => {
     render(SidebarArchive, { props: { fetchArchive, index } });
     await userEvent.click(screen.getByRole('button', { name: /^Archive/ }));
     expect(fetchArchive.mock.calls).toEqual([['']]);
+    // The total would miss a machine.
+    const toggle = screen.getByRole('button', { name: /^Archive/ });
+    expect(toggle.textContent.trim()).toBe('Archive');
     await userEvent.click(screen.getByRole('button', { name: /Pi RC/ }));
     expect(fetchArchive).toHaveBeenLastCalledWith('pirc');
   });

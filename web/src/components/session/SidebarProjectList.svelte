@@ -26,6 +26,8 @@
   let {
     machineId,
     index,
+    // Its heading already says why nothing could be loaded.
+    unavailable = false,
     createSession,
     cwd = '',
     currentSessionId = '',
@@ -195,7 +197,9 @@
 <!-- eslint-disable svelte/no-at-html-tags -- trusted: Lucide icon SVG -->
 
 {#if !index.loaded && index.error}
-  <div class="sidebar-session-state sidebar-session-state--error">{index.error}</div>
+  {#if !unavailable}
+    <div class="sidebar-session-state sidebar-session-state--error">{index.error}</div>
+  {/if}
 {:else if !index.loaded}
   <div class="sidebar-session-state">{t('session.loadingProjects')}</div>
 {:else if projects.length === 0}
