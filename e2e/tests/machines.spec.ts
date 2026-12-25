@@ -28,12 +28,12 @@ import { realWorkingDir } from "../lib/sessions";
 // tests stop servers and compare every session file.
 //
 // fixme until the proxy, registry, frontend and interface are merged: change
-// `test.describe.fixme` to `test.describe` then.
+// `test.describe` to `test.describe` then.
 
 const HUB_SESSION = "on-hub.jsonl";
 const REMOTE_SESSION = "on-remote.jsonl";
 
-test.describe.fixme("two machines", () => {
+test.describe("two machines", () => {
   let machines: TwoMachines;
   // The same path on both machines, as with a repo cloned to the same place.
   let cwd: string;

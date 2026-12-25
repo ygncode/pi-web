@@ -313,8 +313,7 @@ describe('the URL check', () => {
   });
 });
 
-// Skipped until the frontend conversion is merged.
-it.skip('every URL in the live app names the right machine', () => {
+it('every URL in the live app names the right machine', () => {
   expect(findProblems(appSources())).toEqual([]);
   // Parsing every source file is slow on a busy computer.
 }, 30_000);
