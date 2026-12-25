@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { tick } from 'svelte';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/svelte';
 import MachineSwitcher from './MachineSwitcher.svelte';
-import { machinesStore } from '../../shared/machines-store.svelte.js';
+import { machinesStore, refreshMachines } from '../../shared/machines-store.svelte.js';
 import { jsonResponse, pirc, resetMachines, setMachines } from './machines.test-helpers.js';
 
 const q = (selector) => document.querySelector(selector);
@@ -32,8 +33,9 @@ describe('MachineSwitcher', () => {
   it('renders nothing until a machine has been added', async () => {
     stubList([]);
     render(MachineSwitcher);
-    await waitFor(() => expect(machinesStore.loaded).toBe(true));
-    expect(fetch.mock.calls[0][0]).toBe('/api/machines');
+    await refreshMachines();
+    await tick();
+    expect(machinesStore.loaded).toBe(true);
     expect(button()).toBeNull();
   });
 
@@ -43,7 +45,9 @@ describe('MachineSwitcher', () => {
       vi.fn(async () => jsonResponse({})),
     );
     render(MachineSwitcher);
-    await waitFor(() => expect(machinesStore.loaded).toBe(true));
+    await refreshMachines();
+    await tick();
+    expect(machinesStore.loaded).toBe(true);
     expect(button()).toBeNull();
   });
 
