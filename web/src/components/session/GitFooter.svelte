@@ -76,7 +76,8 @@
       if (typeof textarea.focus === 'function') textarea.focus();
     }
     function openUrl(url) {
-      if (url && typeof windowImpl.open === 'function') windowImpl.open(url, '_blank', 'noopener');
+      if (/^https?:\/\//i.test(url) && typeof windowImpl.open === 'function')
+        windowImpl.open(url, '_blank', 'noopener');
     }
 
     // Each action is { label, run, external? }. `external` actions open a URL in

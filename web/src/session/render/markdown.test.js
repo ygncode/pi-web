@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Marked } from 'marked';
 import hljs from 'highlight.js';
+import { escapeHtml } from './session-format.js';
 import { configureSessionMarkdown, safeMarkedParse, strictStrikethroughRegex } from './markdown.js';
 
 describe('session markdown', () => {
@@ -24,6 +25,41 @@ describe('session markdown', () => {
     expect(safeMarkedParse('<script>alert(1)</script>', { marked: instance })).toContain(
       '&lt;script&gt;',
     );
+  });
+
+  it.each([
+    ['raw HTML', '<img src=x onerror="alert(1)">'],
+    ['an image URL', '![x](</nope" onerror="alert(1)>)'],
+    ['an image alt text', '![x" onerror="alert(1)](/nope)'],
+    ['a link URL', '[x](</nope" onclick="alert(1)>)'],
+    ['a link title', `[x](/nope '" onclick="alert(1)')`],
+    ['a code language', '```x"onclick="alert(1)\ncode\n```'],
+    ['a tab in the scheme', '[x](<java\tscript:alert(1)>)'],
+    ['a control character before the scheme', '[x](<\u0001javascript:alert(1)>)'],
+    ['an encoded scheme', '[x](&#106;avascript:alert(1))'],
+  ])('cannot run script through %s', (_, text) => {
+    const instance = new Marked();
+    configureSessionMarkdown({ marked: instance, hljs: null, escapeHtml });
+    const host = document.createElement('div');
+    host.innerHTML = safeMarkedParse(text, { marked: instance });
+    for (const element of host.querySelectorAll('*')) {
+      expect(element.getAttributeNames().filter((name) => name.startsWith('on'))).toEqual([]);
+      expect(element.protocol).not.toBe('javascript:');
+    }
+  });
+
+  it('keeps ordinary links', () => {
+    const instance = new Marked();
+    configureSessionMarkdown({ marked: instance, hljs: null, escapeHtml });
+    const html = safeMarkedParse('[a](https://x.dev/?a=1&b=2) [b](docs/a.md)', {
+      marked: instance,
+    });
+    const host = document.createElement('div');
+    host.innerHTML = html;
+    expect([...host.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([
+      'https://x.dev/?a=1&b=2',
+      'docs/a.md',
+    ]);
   });
 
   it('renders code blocks through highlight.js wrapper', () => {

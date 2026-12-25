@@ -62,7 +62,7 @@
       try {
         return safeMarkedParse(text, { marked });
       } catch {
-        return escapeHtml(text, { documentImpl });
+        return escapeHtml(text);
       }
     };
 

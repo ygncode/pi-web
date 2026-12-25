@@ -78,7 +78,7 @@
       // pi has folded the steer into the conversation.
       getLiveEntries: () => (model ? model.entries : []),
       navigateTo: runtime.navigateTo,
-      escapeHtml: (text) => escapeHtml(text, { documentImpl: document }),
+      escapeHtml,
       chatApi,
       FormDataImpl: target.FormData,
       CustomEventImpl: target.CustomEvent,

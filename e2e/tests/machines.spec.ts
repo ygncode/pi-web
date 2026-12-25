@@ -10,6 +10,7 @@ import {
   REMOTE_ID,
   REMOTE_TOKEN,
   removeServer,
+  seedHostileSession,
   seedSession,
   sendMessage,
   sessionFiles,
@@ -26,9 +27,6 @@ import { realWorkingDir } from "../lib/sessions";
 // Two real pi-web servers: the browser only ever talks to the hub, which
 // proxies /m/<id>/… to the remote. Every test starts its own pair because the
 // tests stop servers and compare every session file.
-//
-// fixme until the proxy, registry, frontend and interface are merged: change
-// `test.describe` to `test.describe` then.
 
 const HUB_SESSION = "on-hub.jsonl";
 const REMOTE_SESSION = "on-remote.jsonl";
@@ -63,6 +61,26 @@ test.describe("two machines", () => {
     await page.goto(remoteUrl(`/session?id=${REMOTE_SESSION}`));
     await expect(page.locator("#messages")).toContainText("Written on the remote");
   }
+
+  test("a remote session cannot run script on the hub's page", async ({ page }) => {
+    await addRemote(machines);
+    seedHostileSession(machines.remote.sessionsDir, "hostile.jsonl", cwd);
+
+    // A full page load, as after switching machine: the first paint counts too.
+    await page.goto(remoteUrl("/session?id=hostile.jsonl"));
+    await expect(page.locator("#messages")).toContainText("End of hostile text");
+    if (await isMobileLayout(page)) await page.locator("#tree-toggle").click();
+    await page.getByRole("tab", { name: "Outline" }).click();
+    await expect(page.locator("#tree-container")).toContainText("Hostile session");
+    await page.waitForTimeout(1000); // the images need time to fail and fire onerror
+
+    const pwned = await page.evaluate(() => (window as unknown as { pwned?: string[] }).pwned);
+    expect(pwned ?? []).toEqual([]);
+    const schemes = await page
+      .locator("#messages a")
+      .evaluateAll((links) => links.map((link) => (link as HTMLAnchorElement).protocol));
+    expect(schemes).not.toContain("javascript:");
+  });
 
   test("add a machine, switch to it, chat with streaming, switch back", async ({ page }) => {
     const requests: string[] = [];

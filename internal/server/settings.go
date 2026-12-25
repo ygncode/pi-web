@@ -27,6 +27,9 @@ func (s *Server) handleAppShell(w http.ResponseWriter, r *http.Request, bootstra
 	// cached: a stale shell would point at old (now-404) chunks and pin the
 	// browser to an outdated bundle after a rebuild.
 	w.Header().Set("Cache-Control", "no-cache, no-store, must-revalidate")
+	// A connected machine's own pages are same-site with this one, so they must
+	// not be able to frame it and trick clicks.
+	w.Header().Set("Content-Security-Policy", "frame-ancestors 'self'")
 	if err := s.renderAppShell(w, bootstrap); err != nil {
 		if !isBrokenPipe(err) {
 			fmt.Fprintf(os.Stderr, "app shell template error: %v\n", err)

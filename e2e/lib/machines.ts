@@ -112,6 +112,45 @@ export function seedSession(sessionsDir: string, id: string, cwd: string, title:
   return id;
 }
 
+/**
+ * Writes a session whose content tries to run script in the page showing it.
+ * Each payload that runs adds its name to `window.pwned`.
+ */
+export function seedHostileSession(sessionsDir: string, id: string, cwd: string): string {
+  seedSession(sessionsDir, id, cwd, "Hostile session");
+  const file = join(sessionsDir, `--${cwd.replace(/^\//, "").replaceAll("/", "-")}--`, id);
+  const run = (name: string) => `(window.pwned=window.pwned||[]).push('${name}')`;
+  const image = (name: string) => `<img src=/nope onerror="${run(name)}">`;
+  const parentId = JSON.parse(readFileSync(file, "utf8").trim().split("\n").at(-1)!).id;
+  const timestamp = new Date().toISOString();
+  const message = (entryId: string, parent: string, body: object) => ({
+    type: "message",
+    id: entryId,
+    parentId: parent,
+    timestamp,
+    message: { timestamp: Date.now(), ...body },
+  });
+  const text = [
+    image("raw-html"),
+    `![x](</nope" onerror="${run("image-url")}" x=">)`,
+    "[tab link](<java\tscript:void(0)>)",
+    "End of hostile text",
+  ].join("\n\n");
+  const entries = [
+    message("hostile-text", parentId, { role: "assistant", content: [{ type: "text", text }] }),
+    message("hostile-tool", "hostile-text", {
+      role: "toolResult",
+      toolCallId: "missing",
+      toolName: image("tool-name"),
+      content: [{ type: "text", text: "done" }],
+    }),
+  ];
+  writeFileSync(file, entries.map((entry) => JSON.stringify(entry)).join("\n") + "\n", {
+    flag: "a",
+  });
+  return id;
+}
+
 /** Every session file of a server with its content, to prove nothing was written. */
 export function sessionFiles(server: StartedServer): Record<string, string> {
   return Object.fromEntries(

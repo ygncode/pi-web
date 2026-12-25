@@ -1,3 +1,13 @@
+<script module>
+  import { marked } from 'marked';
+  import { configureSessionMarkdown } from '../session/render/markdown.js';
+  import { escapeHtml } from '../session/render/session-format.js';
+
+  // Before any session renders: marked passes raw HTML through until this runs,
+  // and a session can hold anything, including from another machine.
+  configureSessionMarkdown({ marked, hljs: null, escapeHtml });
+</script>
+
 <script>
   import { onMount, tick } from 'svelte';
   import SessionShell from '../components/session/SessionShell.svelte';

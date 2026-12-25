@@ -38,17 +38,15 @@ export function wireSessionContentRuntime({
 }) {
   const target = windowImpl;
 
-  const escape = (text) => escapeHtml(text, { documentImpl });
   const sessionFormat = {
     shortenPath,
     formatToolCall,
-    escapeHtml: escape,
+    escapeHtml,
     truncate,
     getTreeNodeDisplayHtml: (entry, label) =>
       getTreeNodeDisplayHtml(entry, label, {
         extractContent,
         toolCallMap: model.toolCallMap,
-        escapeHtmlImpl: escape,
       }),
   };
 

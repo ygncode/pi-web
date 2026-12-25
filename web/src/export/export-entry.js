@@ -85,13 +85,12 @@ export function runExportApp({ target = window } = {}) {
   const sessionFormat = {
     shortenPath,
     formatToolCall,
-    escapeHtml: (text) => escapeHtml(text, { documentImpl }),
+    escapeHtml,
     truncate,
     getTreeNodeDisplayHtml: (entry, label) =>
       getTreeNodeDisplayHtmlForState(entry, label, {
         extractContent,
         toolCallMap: dataModel.toolCallMap,
-        escapeHtmlImpl: (text) => escapeHtml(text, { documentImpl }),
       }),
   };
 
