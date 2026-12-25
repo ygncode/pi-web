@@ -14,7 +14,7 @@
   } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
   import { handleNavClick } from '../../shared/navigation.js';
-  import { pageUrl } from '../../shared/machine.js';
+  import { currentMachineId, pageUrl } from '../../shared/machine.js';
   import {
     formatRelativeTime,
     groupSessionsByDate,
@@ -22,10 +22,13 @@
     sessionsCountLabel,
   } from '../../index/sessions.js';
   import { matchesSessionQuery, sessionIndex } from '../../index/session-index.svelte.js';
+  import { showsAllMachines } from '../../index/other-machines.svelte.js';
   import { prefetchSession } from '../../routes/session-prefetch.js';
   import { getSpinnerConfig } from '../../session/live/chat-preview.js';
   import { sessionRuntime } from '../../session/session-runtime.js';
   import { renameSessionRow, runArchiveAction } from '../../session/sidebar-actions.svelte.js';
+  import MachineLabel from '../machines/MachineLabel.svelte';
+  import { listedMachines } from '../machines/machine-entries.js';
   import RowMenu from './RowMenu.svelte';
 
   let {
@@ -41,7 +44,7 @@
   let now = $state(Date.now());
   let spinnerChar = $state('');
   let spinnerStyle = $state('');
-  let selectedProject = $state(untrack(() => cwd));
+  let selection = $state(untrack(() => ({ machineId: currentMachineId(), project: cwd })));
   let projectsOpen = $state(false);
   let projectQuery = $state('');
   let projectSwitcherEl = $state(null);
@@ -52,10 +55,18 @@
   const pageSize = 20;
   const activeSessionCat = getSpinnerConfig(null);
   const activeSessionCatStyle = `font-family:${activeSessionCat.fontFamily}`;
+  const machines = $derived(listedMachines(index));
+  const grouped = $derived(showsAllMachines());
+  // Another machine's project is out of reach once that machine is not listed.
+  const browsedMachine = $derived(machines.find(({ id }) => id === selection.machineId));
+  const machine = $derived(browsedMachine || machines[0]);
+  const selectedProject = $derived(browsedMachine ? selection.project : cwd);
+  const inCurrentProject = $derived(!!machine.current && selectedProject === cwd);
+  const runningIds = $derived(machine.current ? runningSessionIds : machine.running);
   const projectName = $derived(
     selectedProject.split(/[\\/]/).filter(Boolean).at(-1) || selectedProject,
   );
-  const projectSessions = $derived(index.sessionsIn(selectedProject));
+  const projectSessions = $derived(machine.index.sessionsIn(selectedProject));
   const matchingSessions = $derived(
     query.trim()
       ? projectSessions.filter((session) => matchesSessionQuery(session, query))
@@ -69,16 +80,22 @@
   const sessions = $derived(
     matchingSessions.slice(pageIndex * pageSize, (pageIndex + 1) * pageSize),
   );
-  const filteredProjects = $derived.by(() => {
+  const projectGroups = $derived.by(() => {
     if (!projectsOpen) return [];
-    const projects = index.projects(cwd);
     const normalizedQuery = projectQuery.trim().toLowerCase();
-    if (!normalizedQuery) return projects;
-    return projects.filter((project) =>
-      String(project.path || '')
-        .toLowerCase()
-        .includes(normalizedQuery),
-    );
+    return machines
+      .map((machine) => ({
+        machine,
+        projects: machine.index.projects(machine.current ? cwd : '').filter((project) =>
+          String(project.path || '')
+            .toLowerCase()
+            .includes(normalizedQuery),
+        ),
+      }))
+      .filter(
+        ({ machine, projects }) =>
+          !grouped || !normalizedQuery || projects.length > 0 || !machine.index.loaded,
+      );
   });
   const groupedSessions = $derived(groupSessionsByDate(sessions, now));
   const pageStart = $derived(totalSessions && sessions.length ? pageIndex * pageSize + 1 : 0);
@@ -95,26 +112,28 @@
   };
 
   function startPrefetch(sessionId) {
-    if (sessionId) prefetchSession(sessionId);
+    if (sessionId && machine.current) prefetchSession(sessionId);
   }
 
   function isRunning(sessionId) {
-    return !!runningSessionIds?.has(sessionId);
+    return !!runningIds?.has(sessionId);
   }
 
   function sessionItems(session) {
+    const machineId = machine.id;
     const action = (kind) =>
       runArchiveAction(kind, {
+        machineId,
         id: session.id,
         name: session.name,
-        leavesCurrent: session.id === currentSessionId,
+        leavesCurrent: !!machine.current && session.id === currentSessionId,
       });
     return [
       {
         key: 'rename',
         label: t('sidebar.rename'),
         icon: Pencil,
-        onSelect: () => renameSessionRow(session),
+        onSelect: () => renameSessionRow(session, { machineId }),
       },
       {
         key: 'archive',
@@ -145,11 +164,15 @@
     projectSearchEl?.focus();
   }
 
-  function selectProject(project) {
+  function isSelected(machineId, project) {
+    return machineId === machine.id && project === selectedProject;
+  }
+
+  function selectProject(machineId, project) {
     projectsOpen = false;
-    if (!project || project === selectedProject) return;
+    if (!project || isSelected(machineId, project)) return;
     query = '';
-    selectedProject = project;
+    selection = { machineId, project };
     showPage(0);
   }
 
@@ -165,15 +188,15 @@
     if (cwd === previousCwd) return;
     syncedCwd = cwd;
     untrack(() => {
-      if (selectedProject !== previousCwd) return;
+      if (selection.machineId !== currentMachineId() || selection.project !== previousCwd) return;
       query = '';
-      selectedProject = cwd;
+      selection.project = cwd;
       showPage(0);
     });
   });
 
   $effect(() => {
-    if (!runningSessionIds?.size) {
+    if (!runningIds?.size) {
       spinnerChar = '';
       spinnerStyle = '';
       return;
@@ -223,7 +246,7 @@
 <!-- eslint-disable svelte/no-at-html-tags -- trusted: Lucide icon SVG -->
 
 <div class="sidebar-session-controls">
-  {#if cwd}
+  {#if cwd || grouped}
     <div class="sidebar-project-switcher" bind:this={projectSwitcherEl}>
       <button
         type="button"
@@ -236,14 +259,16 @@
       >
         <span class="sidebar-project-icon">{@html icon(FolderGit2, { size: 15 })}</span>
         <span class="sidebar-project-copy">
-          <span class="sidebar-project-label"
-            >{t(
-              selectedProject === cwd ? 'session.currentProject' : 'session.browsingProject',
-            )}</span
-          >
-          <span class="sidebar-project-name">{projectName}</span>
+          {#if selectedProject}
+            <span class="sidebar-project-label"
+              >{t(
+                inCurrentProject ? 'session.currentProject' : 'session.browsingProject',
+              )}{#if grouped}{` · ${machine.name}`}{/if}</span
+            >
+          {/if}
+          <span class="sidebar-project-name">{projectName || t('session.switchProject')}</span>
         </span>
-        {#if index.loaded}
+        {#if machine.index.loaded && selectedProject}
           <span
             class="sidebar-project-count"
             title={sessionsCountLabel(projectSessions.length)}
@@ -271,35 +296,52 @@
             />
           </label>
           <div class="sidebar-project-options">
-            {#if !index.loaded}
-              <div class="sidebar-project-state">{t('session.loadingProjects')}</div>
-            {:else if filteredProjects.length === 0}
-              <div class="sidebar-project-state">
-                {projectQuery.trim() ? t('index.noProjectsMatch') : t('index.noProjectsFound')}
+            {#each projectGroups as group (group.machine.id)}
+              <div data-machine-projects={group.machine.id}>
+                {#if grouped}
+                  <div class="sidebar-machine-heading">
+                    <MachineLabel name={group.machine.name} status={group.machine.status} />
+                  </div>
+                {/if}
+                {#if !group.machine.index.loaded}
+                  <div class="sidebar-project-state">
+                    {(grouped && group.machine.index.error) || t('session.loadingProjects')}
+                  </div>
+                {:else}
+                  {#each group.projects as project (project.path)}
+                    {@const name =
+                      project.path.split(/[\\/]/).filter(Boolean).at(-1) || project.path}
+                    {@const selected = isSelected(group.machine.id, project.path)}
+                    <button
+                      type="button"
+                      class="sidebar-project-option"
+                      class:active={selected}
+                      title={project.path}
+                      onclick={() => selectProject(group.machine.id, project.path)}
+                    >
+                      <span class="sidebar-project-option-copy">
+                        <span class="sidebar-project-option-name">{name}</span>
+                        <span class="sidebar-project-option-path">{project.path}</span>
+                      </span>
+                      <span class="sidebar-project-option-count">{project.sessionCount || 0}</span>
+                      {#if selected}
+                        <span class="sidebar-project-option-check"
+                          >{@html icon(Check, { size: 13 })}</span
+                        >
+                      {/if}
+                    </button>
+                  {:else}
+                    <div class="sidebar-project-state">
+                      {projectQuery.trim()
+                        ? t('index.noProjectsMatch')
+                        : t('index.noProjectsFound')}
+                    </div>
+                  {/each}
+                {/if}
               </div>
             {:else}
-              {#each filteredProjects as project (project.path)}
-                {@const name = project.path.split(/[\\/]/).filter(Boolean).at(-1) || project.path}
-                <button
-                  type="button"
-                  class="sidebar-project-option"
-                  class:active={project.path === selectedProject}
-                  title={project.path}
-                  onclick={() => selectProject(project.path)}
-                >
-                  <span class="sidebar-project-option-copy">
-                    <span class="sidebar-project-option-name">{name}</span>
-                    <span class="sidebar-project-option-path">{project.path}</span>
-                  </span>
-                  <span class="sidebar-project-option-count">{project.sessionCount || 0}</span>
-                  {#if project.path === selectedProject}
-                    <span class="sidebar-project-option-check"
-                      >{@html icon(Check, { size: 13 })}</span
-                    >
-                  {/if}
-                </button>
-              {/each}
-            {/if}
+              <div class="sidebar-project-state">{t('index.noProjectsMatch')}</div>
+            {/each}
           </div>
         </div>
       {/if}
@@ -323,9 +365,9 @@
     <div class="sidebar-session-state">
       {currentSessionId ? t('session.projectUnavailable') : t('index.noSessionsYet')}
     </div>
-  {:else if !index.loaded && index.error}
-    <div class="sidebar-session-state sidebar-session-state--error">{index.error}</div>
-  {:else if !index.loaded}
+  {:else if !machine.index.loaded && machine.index.error}
+    <div class="sidebar-session-state sidebar-session-state--error">{machine.index.error}</div>
+  {:else if !machine.index.loaded}
     <div class="sidebar-session-state">{t('index.loadingSessions')}</div>
   {:else if sessions.length === 0}
     <div class="sidebar-session-state">
@@ -340,9 +382,9 @@
             <span class="sidebar-session-group-count">{group.sessions.length}</span>
           </h2>
         {/if}
-        {#each group.sessions as session (session.id)}
-          {@const href = pageUrl(`/session?id=${encodeURIComponent(session.id)}`)}
-          {@const activeSession = selectedProject === cwd && session.id === currentSessionId}
+        {#each group.sessions as session (`${machine.id}/${session.id}`)}
+          {@const href = pageUrl(`/session?id=${encodeURIComponent(session.id)}`, machine.id)}
+          {@const activeSession = inCurrentProject && session.id === currentSessionId}
           <div class="sidebar-row-with-menu">
             <a
               class="sidebar-session-row"
