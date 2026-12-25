@@ -3,16 +3,21 @@ package server
 import (
 	"bufio"
 	"bytes"
+	"compress/gzip"
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"io"
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
+	"net/http/httptrace"
+	"net/textproto"
 	"os"
 	"path/filepath"
 	"regexp"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -30,6 +35,9 @@ const (
 func startPiWeb(t *testing.T, token string, sender ChatSender) (*Server, *httptest.Server) {
 	t.Helper()
 	dir := t.TempDir()
+	if err := os.Mkdir(filepath.Join(dir, "sessions"), 0o755); err != nil {
+		t.Fatal(err)
+	}
 	s, err := New(Deps{
 		AgentDir:            dir,
 		SessionsDir:         filepath.Join(dir, "sessions"),
@@ -38,7 +46,11 @@ func startPiWeb(t *testing.T, token string, sender ChatSender) (*Server, *httpte
 		Cache:               sessions.NewCache(),
 		RenderExportSession: func(sessions.Session, string) string { return "<script>remote</script>" },
 		RenderAppShell: func(w io.Writer, bootstrap string) error {
-			_, err := io.WriteString(w, "shell of "+token+bootstrap)
+			label := "remote"
+			if token == hubToken {
+				label = "hub"
+			}
+			_, err := io.WriteString(w, "shell of "+label+bootstrap)
 			return err
 		},
 		Models:                func(context.Context, bool) (json.RawMessage, error) { return json.RawMessage(`{"models":[]}`), nil },
@@ -110,7 +122,7 @@ func TestMachineEventsStreamImmediatelyAndCloseWithTheBrowser(t *testing.T) {
 	remote, remoteSrv := startPiWeb(t, remoteToken, nil)
 	_, hubSrv := startHub(t, remoteSrv.URL)
 
-	ctx, disconnect := context.WithCancel(context.Background())
+	ctx, disconnect := context.WithTimeout(t.Context(), 10*time.Second)
 	defer disconnect()
 	res, err := http.DefaultClient.Do(browserRequest(t, ctx, http.MethodGet, hubSrv.URL+"/m/pirc/events?id=sess", nil))
 	if err != nil {
@@ -126,7 +138,11 @@ func TestMachineEventsStreamImmediatelyAndCloseWithTheBrowser(t *testing.T) {
 		defer close(lines)
 		for scanner := bufio.NewScanner(res.Body); scanner.Scan(); {
 			if scanner.Text() != "" {
-				lines <- scanner.Text()
+				select {
+				case lines <- scanner.Text():
+				case <-ctx.Done():
+					return
+				}
 			}
 		}
 	}()
@@ -180,15 +196,16 @@ func TestMachineChatUploadReachesTheRemoteOnly(t *testing.T) {
 	if sender.chat.Message != "hello pirc" || len(sender.chat.Images) != 1 || sender.chat.Images[0].MimeType != "image/png" {
 		t.Fatalf("remote got message %q with %d images", sender.chat.Message, len(sender.chat.Images))
 	}
+	image, err := base64.StdEncoding.DecodeString(sender.chat.Images[0].Data)
+	if err != nil || !bytes.Equal(image, png) {
+		t.Fatalf("remote got %d image bytes, want %d unmodified bytes: %v", len(image), len(png), err)
+	}
 }
 
 func TestMachineSettingsAreSavedOnTheRemote(t *testing.T) {
 	remote, remoteSrv := startPiWeb(t, remoteToken, nil)
 	hub, hubSrv := startHub(t, remoteSrv.URL)
-	var key string
-	for key = range settingDefaults {
-		break
-	}
+	const key = settingAutoTitleModel
 
 	req := browserRequest(t, t.Context(), http.MethodPost, hubSrv.URL+"/m/pirc/api/settings", strings.NewReader(`{"settings":{"`+key+`":"changed"}}`))
 	req.Header.Set("Content-Type", "application/json")
@@ -201,6 +218,13 @@ func TestMachineSettingsAreSavedOnTheRemote(t *testing.T) {
 	if got := hub.getSetting(key, ""); got == "changed" {
 		t.Fatalf("the hub's %s changed too", key)
 	}
+	get := browserRequest(t, t.Context(), http.MethodGet, req.URL.String(), nil)
+	get.Header.Set("Accept-Encoding", "identity")
+	res, body := do(t, get)
+	var got struct{ Settings map[string]string }
+	if err := json.Unmarshal([]byte(body), &got); err != nil || res.StatusCode != http.StatusOK || got.Settings[key] != "changed" {
+		t.Fatalf("GET settings = %d %q (%v), want remote setting", res.StatusCode, body, err)
+	}
 }
 
 func TestMachinePagesUseTheHubShell(t *testing.T) {
@@ -209,7 +233,7 @@ func TestMachinePagesUseTheHubShell(t *testing.T) {
 
 	for _, path := range []string{"/m/pirc", "/m/pirc/", "/m/pirc/session?id=x", "/m/pirc/settings", "/m/pirc/schedules", "/m/gone/session"} {
 		res, body := do(t, browserRequest(t, t.Context(), http.MethodGet, hubSrv.URL+path, nil))
-		if res.StatusCode != http.StatusOK || body != "shell of "+hubToken {
+		if res.StatusCode != http.StatusOK || body != "shell of hub" {
 			t.Errorf("GET %s = %d %q, want the hub's shell", path, res.StatusCode, body)
 		}
 	}
@@ -217,7 +241,7 @@ func TestMachinePagesUseTheHubShell(t *testing.T) {
 
 func TestMachineRequestsNeedTheHubLogin(t *testing.T) {
 	_, remoteSrv := startPiWeb(t, remoteToken, nil)
-	_, hubSrv := startHub(t, remoteSrv.URL)
+	hub, hubSrv := startHub(t, remoteSrv.URL)
 
 	res, err := http.Get(hubSrv.URL + "/m/pirc/api/settings")
 	if err != nil {
@@ -232,6 +256,99 @@ func TestMachineRequestsNeedTheHubLogin(t *testing.T) {
 	req.Header.Set("Origin", "https://evil.example")
 	if res, _ := do(t, req); res.StatusCode != http.StatusForbidden {
 		t.Fatalf("cross-origin write = %d, want 403", res.StatusCode)
+	}
+
+	// Simulate a hub started without a token while its registry still exists.
+	tokenless := &Server{auth: auth.New(""), machines: hub.machines}
+	mux := http.NewServeMux()
+	tokenless.Register(mux)
+	rec := httptest.NewRecorder()
+	mux.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "http://127.0.0.1/m/pirc/api/settings", nil))
+	if rec.Code != http.StatusNotFound || !strings.Contains(rec.Body.String(), machines.CodeUnknown) {
+		t.Fatalf("tokenless hub = %d %s, want unknown machine", rec.Code, rec.Body)
+	}
+}
+
+func TestMachineProxyRefusesNonCanonicalAndExcludedRequests(t *testing.T) {
+	var calls atomic.Int32
+	remote := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		calls.Add(1)
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	defer remote.Close()
+	_, hub := startHub(t, remote.URL)
+	for _, tt := range []struct {
+		method, path string
+		wantRedirect string
+	}{
+		{"GET", "/m/pirc/api/not-an-endpoint", ""},
+		{"GET", "/m/pirc/api%2fsession", ""},
+		{"GET", "/m/pirc%2fapi/session", ""},
+		{"GET", "/m/pirc/%61pi/session", ""},
+		{"GET", "/m/pirc/api/%2e%2e/api/session", ""},
+		{"GET", "/m/pirc/api%252fsettings", ""},
+		{"GET", "/m/pirc/m/remote/api/settings", ""},
+		{"GET", "/m/pirc/api/settings/", ""},
+		{"GET", "/m/pirc/themes/", ""},
+		{"GET", "/m/pirc/share?id=x&preview=1", ""},
+		{"HEAD", "/m/pirc/events?id=x", ""},
+		{"OPTIONS", "/m/pirc/api/settings", ""},
+		// ServeMux redirects literal dirty paths before invoking /m/.
+		// The client must get a hub redirect, not an upstream round trip.
+		{"POST", "/m/pirc/../../api/update", "/api/update"},
+		{"GET", "/m/pirc//api/session", "/m/pirc/api/session"},
+	} {
+		res, body := do(t, browserRequest(t, t.Context(), tt.method, hub.URL+tt.path, nil))
+		if tt.wantRedirect != "" {
+			if res.StatusCode < 300 || res.StatusCode >= 400 || res.Header.Get("Location") != tt.wantRedirect {
+				t.Errorf("%s %s: status=%d Location=%q, want redirect to %q", tt.method, tt.path, res.StatusCode, res.Header.Get("Location"), tt.wantRedirect)
+			}
+		} else if res.StatusCode != http.StatusForbidden {
+			t.Errorf("%s %s: status=%d body=%q, want 403", tt.method, tt.path, res.StatusCode, body)
+		}
+		if got := calls.Load(); got != 0 {
+			t.Fatalf("%s %s: saw %d requests upstream", tt.method, tt.path, got)
+		}
+	}
+}
+
+func TestMachineProxyPreservesGzipWithoutLeakingEarlyHints(t *testing.T) {
+	payload := `{"data":"` + strings.Repeat("response", 1024) + `"}`
+	remote := httptest.NewServer(CompressResponses(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Link", `</not-a-hub-route>; rel=preload`)
+		w.WriteHeader(http.StatusEarlyHints)
+		w.Header().Del("Link")
+		if r.Header.Get("Accept-Encoding") != "gzip, br" {
+			t.Error("remote did not receive the browser's accepted encodings")
+		}
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("Trailer", "Set-Cookie")
+		io.WriteString(w, payload)
+		w.Header().Set("Set-Cookie", "fixture=trailer")
+	})))
+	defer remote.Close()
+	_, hub := startHub(t, remote.URL)
+	trace := &httptrace.ClientTrace{Got1xxResponse: func(code int, _ textproto.MIMEHeader) error {
+		t.Errorf("unexpected interim status %d", code)
+		return nil
+	}}
+	ctx := httptrace.WithClientTrace(t.Context(), trace)
+	req := browserRequest(t, ctx, http.MethodGet, hub.URL+"/m/pirc/api/settings", nil)
+	res, body := do(t, req)
+	if res.StatusCode != http.StatusOK || res.Header.Get("Content-Encoding") != "gzip" {
+		t.Fatalf("status=%d encoding=%q, want 200 and gzip", res.StatusCode, res.Header.Get("Content-Encoding"))
+	}
+	if len(res.Trailer) != 0 || res.Header.Get("Set-Cookie") != "" {
+		t.Fatal("upstream trailers must not reach the browser")
+	}
+	reader, err := gzip.NewReader(strings.NewReader(body))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer reader.Close()
+	decoded, err := io.ReadAll(reader)
+	if err != nil || string(decoded) != payload {
+		t.Fatalf("expected original JSON after exactly one decode: length=%d error=%v", len(decoded), err)
 	}
 }
 
@@ -250,9 +367,9 @@ func TestEveryRouteIsForwardedOrRefused(t *testing.T) {
 		hubOwned[path] = true
 	}
 
-	reached := false
+	var reached atomic.Bool
 	remoteSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		reached = true
+		reached.Store(true)
 		writeJSON(w, 0, map[string]any{})
 	}))
 	defer remoteSrv.Close()
@@ -268,17 +385,17 @@ func TestEveryRouteIsForwardedOrRefused(t *testing.T) {
 		for _, match := range registration.FindAllStringSubmatch(string(source), -1) {
 			routes++
 			path := match[1]
-			reached = false
+			reached.Store(false)
 			// POST, because GET serves pages from the hub and /events is GET-only.
 			method := http.MethodPost
 			if path == "/events" {
 				method = http.MethodGet
 			}
 			res, _ := do(t, browserRequest(t, t.Context(), method, hubSrv.URL+"/m/pirc"+path, nil))
-			if hubOwned[path] && (reached || res.StatusCode != http.StatusForbidden) {
-				t.Errorf("%s belongs to the hub, but got %d (reached remote: %v)", path, res.StatusCode, reached)
+			if hubOwned[path] && (reached.Load() || res.StatusCode != http.StatusForbidden) {
+				t.Errorf("%s belongs to the hub, but got %d (reached remote: %v)", path, res.StatusCode, reached.Load())
 			}
-			if !hubOwned[path] && !reached {
+			if !hubOwned[path] && !reached.Load() {
 				t.Errorf("%s is neither forwarded nor listed as the hub's: got %d", path, res.StatusCode)
 			}
 		}

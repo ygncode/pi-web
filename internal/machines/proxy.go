@@ -2,12 +2,12 @@ package machines
 
 import (
 	"errors"
-	"fmt"
 	"mime"
 	"net"
 	"net/http"
 	"net/http/httputil"
 	"net/url"
+	"os"
 	"strings"
 	"time"
 
@@ -69,7 +69,7 @@ var forwardedPaths = map[string]bool{
 var (
 	forwardedRequestHeaders  = []string{"Content-Type", "Accept-Encoding"}
 	forwardedResponseHeaders = []string{
-		"Allow", "Cache-Control", "Content-Disposition", "Content-Encoding", "Content-Length", "Vary",
+		"Allow", "Content-Disposition", "Content-Encoding", "Content-Length", "Vary",
 	}
 )
 
@@ -83,38 +83,67 @@ var allowedResponseTypes = map[string]bool{
 
 var errTokenRejected = errors.New("the machine rejected its token")
 
-// remoteTransport is shared so connections are reused across requests. There
-// is no response timeout because /events stays open and some writes are slow;
-// a machine that disappears is noticed by the ping and keep-alive checks.
+// There is no overall timeout because /events stays open and some writes are
+// slow; a machine that disappears is noticed by the ping and keep-alive checks.
+var remoteDialer = &net.Dialer{
+	Timeout:         5 * time.Second,
+	KeepAliveConfig: net.KeepAliveConfig{Enable: true, Idle: 15 * time.Second, Interval: 5 * time.Second, Count: 3},
+}
+
 var remoteTransport = &http.Transport{
-	DialContext: (&net.Dialer{
-		Timeout:         5 * time.Second,
-		KeepAliveConfig: net.KeepAliveConfig{Enable: true, Idle: 15 * time.Second, Interval: 5 * time.Second, Count: 3},
-	}).DialContext,
+	DialContext:         remoteDialer.DialContext,
 	TLSHandshakeTimeout: 5 * time.Second,
 	ForceAttemptHTTP2:   true,
 	HTTP2:               &http.HTTP2Config{SendPingTimeout: 15 * time.Second, PingTimeout: 10 * time.Second},
 	MaxIdleConnsPerHost: 16,
-	// Below pi-web's own 120s, so a write rarely meets a connection the
-	// remote is closing.
-	IdleConnTimeout: 60 * time.Second,
+	IdleConnTimeout:     60 * time.Second,
 	// Bodies pass through as the remote encoded them.
 	DisableCompression: true,
+}
+
+// The HTTP/1 transport won't retry a failed request on a fresh connection.
+// Use a separate non-pooled transport for writes, since replaying a mutation
+// (especially a chat prompt) would be worse than reporting a network error.
+var remoteWriteTransport = &http.Transport{
+	DialContext:         remoteDialer.DialContext,
+	TLSHandshakeTimeout: 5 * time.Second,
+	DisableKeepAlives:   true,
+	DisableCompression:  true,
+}
+
+type machineRoundTripper struct{}
+
+func (machineRoundTripper) RoundTrip(req *http.Request) (*http.Response, error) {
+	transport := remoteTransport
+	if req.Method != http.MethodGet && req.Method != http.MethodHead {
+		transport = remoteWriteTransport
+	}
+	res, err := transport.RoundTrip(req)
+	if err != nil {
+		return nil, err
+	}
+	// The transport can fill in trailers while reading the body. Only the
+	// transport's own response sees them, not the browser's copy.
+	return &http.Response{
+		StatusCode: res.StatusCode, Header: res.Header, Body: res.Body,
+		ContentLength: res.ContentLength,
+	}, nil
 }
 
 // NewProxy serves /m/<id>/api/…, /m/<id>/events and /m/<id>/share from the
 // machine's own pi-web.
 func NewProxy(lookup Lookup) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		id, rest, _ := strings.Cut(strings.TrimPrefix(r.URL.Path, "/m/"), "/")
+		machinePath, hasPrefix := strings.CutPrefix(r.URL.Path, "/m/")
+		id, rest, _ := strings.Cut(machinePath, "/")
 		path := "/" + rest
 		// Forwarded paths need no escaping, so RawPath is only set when someone
 		// is disguising one.
-		if r.URL.RawPath != "" || !forwardedPaths[path] || !methodForwarded(path, r.Method) {
+		if !hasPrefix || r.URL.RawPath != "" || !forwardedPaths[path] || !methodForwarded(path, r.Method) {
 			writeProxyError(w, http.StatusForbidden, CodePathForbidden, "this request cannot be sent to another machine")
 			return
 		}
-		if !ValidID(id) {
+		if lookup == nil || !ValidID(id) {
 			writeProxyError(w, http.StatusNotFound, CodeUnknown, "unknown machine")
 			return
 		}
@@ -124,8 +153,8 @@ func NewProxy(lookup Lookup) http.Handler {
 			return
 		}
 		target, err := url.Parse(machine.URL)
-		if err != nil || target.Host == "" {
-			writeProxyError(w, http.StatusBadGateway, CodeOffline, machine.Name+" has an invalid URL")
+		if err != nil || !eligibleProxyTarget(target) {
+			writeProxyError(w, http.StatusBadGateway, CodeOffline, "machine URL is invalid")
 			return
 		}
 		if r.ContentLength > chat.DefaultMaxRequestBytes {
@@ -134,32 +163,47 @@ func NewProxy(lookup Lookup) http.Handler {
 		}
 		r.Body = http.MaxBytesReader(w, r.Body, chat.DefaultMaxRequestBytes)
 
+		// ReverseProxy already flushes SSE and length-unknown responses immediately.
 		proxy := &httputil.ReverseProxy{
-			Transport:     remoteTransport,
-			FlushInterval: -1,
+			Transport: machineRoundTripper{},
 			Rewrite: func(pr *httputil.ProxyRequest) {
 				query := pr.In.URL.Query()
 				query.Del("token")
 				pr.Out.URL = &url.URL{Scheme: target.Scheme, Host: target.Host, Path: path, RawQuery: query.Encode()}
 				pr.Out.Host = target.Host
-				pr.Out.Header = pickHeaders(pr.In.Header, forwardedRequestHeaders)
+				pr.Out.Header = pickHeaders(pr.Out.Header, forwardedRequestHeaders)
+				pr.Out.Trailer = nil
 				pr.Out.Header.Set("Authorization", "Bearer "+machine.Token)
 			},
 			ModifyResponse: checkResponse,
-			ErrorHandler: func(w http.ResponseWriter, _ *http.Request, err error) {
+			ErrorHandler: func(w http.ResponseWriter, req *http.Request, err error) {
+				if req.Context().Err() != nil {
+					return
+				}
 				var tooLarge *http.MaxBytesError
 				switch {
 				case errors.As(err, &tooLarge):
 					writeRequestTooLarge(w)
 				case errors.Is(err, errTokenRejected):
-					writeProxyError(w, http.StatusBadGateway, CodeUnauthorized, machine.Name+" rejected its token")
+					writeProxyError(w, http.StatusBadGateway, CodeUnauthorized, "machine token rejected")
 				default:
-					writeProxyError(w, http.StatusBadGateway, CodeOffline, fmt.Sprintf("no answer from %s: %v", machine.Name, err))
+					writeProxyError(w, http.StatusBadGateway, CodeOffline, "could not reach machine or its response was invalid")
 				}
 			},
 		}
 		proxy.ServeHTTP(finalResponseWriter{w}, r)
 	})
+}
+
+// Only ever send tokens to TLS tailnet hosts, or to the opt-in loopback
+// test fixture. This also covers registry entries edited outside the API.
+func eligibleProxyTarget(target *url.URL) bool {
+	if target.User != nil || target.Hostname() == "" || target.Opaque != "" {
+		return false
+	}
+	host := strings.ToLower(target.Hostname())
+	return target.Scheme == "https" && strings.HasSuffix(host, ".ts.net") ||
+		target.Scheme == "http" && host == "127.0.0.1" && os.Getenv(AllowLoopbackEnv) == "1"
 }
 
 func methodForwarded(path, method string) bool {
@@ -183,22 +227,30 @@ func checkResponse(res *http.Response) error {
 	switch {
 	case res.StatusCode == http.StatusUnauthorized:
 		return errTokenRejected
-	case res.StatusCode == http.StatusBadGateway:
-		// Tailscale Serve answers this when pi-web itself is not running.
-		return errors.New("pi-web is not running there")
-	case res.StatusCode < 200 || res.StatusCode >= 300 && res.StatusCode < 400:
-		return fmt.Errorf("unexpected status %d", res.StatusCode)
+	case res.StatusCode < 200 || res.StatusCode >= 300 && res.StatusCode < 400 || res.StatusCode == http.StatusBadGateway:
+		// Tailscale Serve gives a 502 when pi-web isn't running. Forwarded
+		// pi-web handlers must not use 502 for application-level failures.
+		return errors.New("unexpected remote status")
 	}
 	contentType := res.Header.Get("Content-Type")
 	if contentType == "" {
 		// Left empty, net/http would sniff the body and could call it HTML.
 		contentType = "application/octet-stream"
-	} else if mediaType, _, err := mime.ParseMediaType(contentType); err != nil || !allowedResponseTypes[mediaType] {
-		return fmt.Errorf("unexpected content type %q", contentType)
+	} else {
+		mediaType, _, err := mime.ParseMediaType(contentType)
+		if err != nil || !allowedResponseTypes[mediaType] {
+			return errors.New("unexpected remote content type")
+		}
+		contentType = mediaType
+		if mediaType == "text/plain" {
+			contentType += "; charset=utf-8"
+		}
 	}
 	res.Header = pickHeaders(res.Header, forwardedResponseHeaders)
 	res.Header.Set("Content-Type", contentType)
 	res.Header.Set("X-Content-Type-Options", "nosniff")
+	res.Header.Set("Cache-Control", "no-store")
+	res.Header.Set("Content-Security-Policy", "sandbox allow-downloads; default-src 'none'")
 	return nil
 }
 
@@ -225,9 +277,12 @@ func (w finalResponseWriter) WriteHeader(status int) {
 func (w finalResponseWriter) Unwrap() http.ResponseWriter { return w.ResponseWriter }
 
 func writeProxyError(w http.ResponseWriter, status int, code, message string) {
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	w.Header().Set("Cache-Control", "no-store")
 	render.WriteJSON(w, status, map[string]any{"error": message, "code": code})
 }
 
 func writeRequestTooLarge(w http.ResponseWriter) {
+	w.Header().Set("X-Content-Type-Options", "nosniff")
 	render.WriteJSONError(w, http.StatusRequestEntityTooLarge, "request body is too large")
 }
