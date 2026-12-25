@@ -105,6 +105,7 @@ func Main(version string) {
 		Models: func(ctx context.Context, refresh bool) (json.RawMessage, error) {
 			return defaultModelsCache.get(ctx, refresh)
 		},
+		TailscaleDNS:          tailscaleSelfDNS,
 		Updater:               versionChecker,
 		RunInstall:            runInstall,
 		RunRestart:            runRestart,
