@@ -24,7 +24,6 @@
   import SessionOnboarding from '../components/session/SessionOnboarding.svelte';
   import SessionTree from '../components/session/SessionTree.svelte';
   import ProjectsModal from '../components/index/ProjectsModal.svelte';
-  import { defaultFetchProjects, defaultUpdateProject } from '../index/sessions.js';
   import {
     applySessionPageBodyClasses,
     applyStoredSessionLayout,
@@ -39,7 +38,6 @@
   import { prefetchSession } from './session-prefetch.js';
   import { routePath } from '../shared/machine.js';
   import { machinesStore } from '../shared/machines-store.svelte.js';
-  import { t } from '../shared/i18n.js';
 
   let { sessionId = '' } = $props();
 
@@ -169,43 +167,9 @@
   });
 
   // Manage-projects sheet, opened from the per-session header.
-  let projects = $state([]);
-  let projectsFilterEnabled = $state(false);
-  let projectsBusy = $state(false);
-  let projectsError = $state('');
-
-  async function refreshProjectsList() {
-    projectsError = '';
-    projectsBusy = true;
-    try {
-      const response = await defaultFetchProjects();
-      projects = Array.isArray(response.projects) ? response.projects : [];
-      projectsFilterEnabled = !!response.filterEnabled;
-    } catch (error) {
-      projectsError = error.message || t('index.failedLoadProjects');
-    } finally {
-      projectsBusy = false;
-    }
-  }
-
-  async function updateProject(path, action) {
-    projectsBusy = true;
-    projectsError = '';
-    try {
-      await defaultUpdateProject(path, action);
-      sessionIndex.refresh();
-      await refreshProjectsList();
-    } catch (error) {
-      projectsError = error.message || t('index.failedUpdateProject');
-    } finally {
-      projectsBusy = false;
-    }
-  }
-
   $effect(() => {
     if (!sessionModals.projects) return;
     document.body.classList.add('modal-sheet-open');
-    refreshProjectsList();
     const onKey = (e) => {
       if (e.key !== 'Escape') return;
       e.preventDefault();
@@ -241,16 +205,4 @@
   {/if}
 </div>
 
-<ProjectsModal
-  open={sessionModals.projects}
-  {projects}
-  filterEnabled={projectsFilterEnabled}
-  error={projectsError}
-  busy={projectsBusy}
-  onClose={() => (sessionModals.projects = false)}
-  onToggleProject={(path, enabled) => updateProject(path, enabled ? 'enable' : 'disable')}
-  onToggleAll={(enabled) => updateProject('', enabled ? 'enable-all' : 'disable-all')}
-  onToggleFilter={(enabled) => updateProject('', enabled ? 'enable-filter' : 'disable-filter')}
-  onRegister={(path) => updateProject(path, 'register')}
-  onRemove={(path) => updateProject(path, 'remove')}
-/>
+<ProjectsModal open={sessionModals.projects} onClose={() => (sessionModals.projects = false)} />
