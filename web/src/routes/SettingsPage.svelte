@@ -5,6 +5,7 @@
   import ArtifactSettings from '../components/settings/ArtifactSettings.svelte';
   import CatGatekeeperSettings from '../components/settings/CatGatekeeperSettings.svelte';
   import LanguageSettings from '../components/settings/LanguageSettings.svelte';
+  import MachinesSettings from '../components/machines/MachinesSettings.svelte';
   import McpServersSettings from '../components/settings/McpServersSettings.svelte';
   import NotificationSettings from '../components/settings/NotificationSettings.svelte';
   import SessionDisplayDefaultsSettings from '../components/settings/SessionDisplayDefaultsSettings.svelte';
@@ -227,6 +228,8 @@
       <CatGatekeeperSettings {settings} onSave={saveSetting} />
     {:else if activeSection === 'mcpServers'}
       <McpServersSettings onSaved={flashSaved} />
+    {:else if activeSection === 'machines'}
+      <MachinesSettings onSaved={flashSaved} />
     {:else if activeSection === 'about'}
       <AboutSettings />
     {/if}

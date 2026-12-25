@@ -4,6 +4,7 @@
   import SettingsPage from './routes/SettingsPage.svelte';
   import SchedulesPage from './routes/SchedulesPage.svelte';
   import NotFoundPage from './routes/NotFoundPage.svelte';
+  import MachineUnavailable from './components/machines/MachineUnavailable.svelte';
   import VersionController from './components/shared/VersionController.svelte';
   import ConfirmDialog from './components/shared/ConfirmDialog.svelte';
   import SeasonalGreeting from './components/shared/SeasonalGreeting.svelte';
@@ -30,6 +31,9 @@
   // Within-session navigation never changes the id, so this stays stable while
   // reading a session.
   const sessionId = $derived(new URLSearchParams(search).get('id') || '');
+
+  // Set to the proxy's error code when this page's machine cannot be used.
+  let machineErrorCode = $state('');
 
   // Where the app was before the latest navigation, and whether that navigation
   // pushed a new history entry (vs. Back/Forward or a replace).
@@ -224,7 +228,9 @@
   });
 </script>
 
-{#if path === '/'}
+{#if machineErrorCode}
+  <MachineUnavailable code={machineErrorCode} onRetry={() => window.location.reload()} />
+{:else if path === '/'}
   {#if !redirectingHome}
     <SessionLayout sessionId="" />
   {/if}

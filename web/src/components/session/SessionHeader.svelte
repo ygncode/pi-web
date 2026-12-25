@@ -15,6 +15,7 @@
   import { syncTreeToggle, toggleSidebar } from '../../session/ui/sidebar.js';
   import { showToast } from '../../shared/toast.js';
   import { copyToClipboard } from '../../shared/clipboard.js';
+  import MachineSwitcher from '../machines/MachineSwitcher.svelte';
   import { sessionTitle, setSessionTitle } from '../../session/session-title.svelte.js';
   let { title = 'Session', cwd = '', sessionId = '', sessionUUID = '' } = $props();
 
@@ -129,6 +130,7 @@
         >{@html icon(FolderGit2, { size: 14 })}</span
       ><span class="session-header-projects-label">{t('index.manageProjects')}</span></button
     >
+    <MachineSwitcher />
   </div>
   <span class="session-header-title" id="session-header-title">{sessionTitle.name || title}</span>
   <div class="session-header-right">

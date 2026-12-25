@@ -19,6 +19,7 @@ import (
 	"pi-web/internal/agentdir"
 	"pi-web/internal/auth"
 	"pi-web/internal/chatqueue"
+	"pi-web/internal/machines"
 	"pi-web/internal/render"
 	"pi-web/internal/rpc"
 	"pi-web/internal/schedules"
@@ -101,6 +102,7 @@ type Server struct {
 	schedules             *schedules.Store
 	chatQueue             *chatqueue.Store
 	queueDrainer          *queueDrainer
+	machines              *machines.Registry
 	updater               *updater.Checker
 	runInstall            func(ctx context.Context) error
 	runRestart            func() error
@@ -183,6 +185,7 @@ func New(deps Deps) (*Server, error) {
 		db:                    db,
 		schedules:             schedules.NewStore(db),
 		chatQueue:             chatqueue.NewStore(db),
+		machines:              machines.NewRegistry(filepath.Join(agentdir.WebDir(agentDir), "machines.json")),
 		updater:               deps.Updater,
 		runInstall:            deps.RunInstall,
 		runRestart:            deps.RunRestart,
@@ -387,6 +390,10 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("/api/annotations", s.auth.Wrap(s.handleAnnotations))
 	mux.HandleFunc("/api/settings", s.getPostHandler(s.handleGetSettings, s.handleSaveSettings))
 	mux.HandleFunc("/api/mcp-servers", s.getPostHandler(s.handleGetMcpServers, s.handleUpdateMcpServers))
+	mux.HandleFunc("/m/", s.auth.Wrap(s.handleMachine))
+	mux.HandleFunc("/api/machines", s.auth.Wrap(s.handleMachines))
+	mux.HandleFunc("/api/machines/test", s.auth.Wrap(s.handleTestMachine))
+	mux.HandleFunc("/api/machine-info", s.auth.Wrap(s.handleMachineInfo))
 	mux.HandleFunc("/api/btw", s.auth.Wrap(s.handleGetBtw))
 	mux.HandleFunc("/api/btw/new", s.auth.Wrap(s.handleNewBtw))
 	mux.HandleFunc("/api/session-index", s.auth.Wrap(s.handleApiSessionIndex))
