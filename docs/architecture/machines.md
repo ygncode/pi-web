@@ -96,7 +96,10 @@ update and restart. `/api/settings` is split by key in `settings-store.js`:
 
 | Hub | Selected machine |
 |---|---|
-| Theme, fonts, language, sounds, cat, greetings, display toggles | Auto-title and artifact settings |
+| Theme, fonts, language, sounds, cat, greetings, display toggles, artifact filters | Auto-title, live terminal replies, btw chats in the sidebar |
+
+A key belongs to the machine when its server acts on it. Machine-owned values are
+also cached per machine in localStorage (`settingStorageKey()`).
 
 A forgotten `apiUrl()` does not fail. It silently uses the hub instead of the
 machine on screen. `web/src/shared/machine-urls.test.js` guards against that: it
