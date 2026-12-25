@@ -420,6 +420,25 @@ form.settings-row.settings-mcp-form {
 .settings-row-label .machine-security-note {
   color: var(--text);
 }
+/* The machine form in its own sheet, opened from the machine menu. */
+.add-machine-sheet .add-machine-intro {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.add-machine-sheet .machine-security-note {
+  color: var(--text);
+}
+.add-machine-sheet form.settings-row.settings-mcp-form {
+  margin-top: 16px;
+  padding: 0;
+  border-top: 0;
+  font-size: 13px;
+}
+.add-machine-sheet .settings-custom-languages-actions {
+  flex-wrap: wrap;
+}
 .machine-status {
   display: flex;
   align-items: center;

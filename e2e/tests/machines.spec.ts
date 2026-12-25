@@ -125,6 +125,35 @@ test.describe("two machines", () => {
     expect(list).not.toContain(REMOTE_TOKEN);
   });
 
+  test("Add machine opens a sheet over the open session", async ({ page }) => {
+    await addRemote(machines);
+    await openRemoteSession(page);
+    const url = page.url();
+    await page.locator("#pi-chat-message").fill("unsent draft");
+    await switcher(page).click();
+    await page.locator("[data-machine-add]").click();
+    const sheet = page.getByRole("dialog", { name: "Add machine" });
+    await expect(sheet.getByLabel("Tailscale URL")).toBeInViewport();
+    await expect(sheet.getByRole("button", { name: "Save" })).toBeInViewport();
+
+    // A second name for the same server is refused, and the form stays.
+    await sheet.getByLabel("Tailscale URL").fill(machines.remote.baseURL);
+    await sheet.getByLabel("Token").fill(REMOTE_TOKEN);
+    await sheet.getByRole("button", { name: "Test connection" }).click();
+    await expect(sheet.locator("[data-machine-test-result]")).toContainText("Ready");
+    await sheet.getByRole("button", { name: "Save" }).click();
+    await expect(sheet.locator("[data-machine-error]")).toContainText("already in the list");
+
+    await sheet.getByLabel("Tailscale URL").fill("http://127.0.0.1:9");
+    await sheet.getByLabel("Name").fill("work");
+    await sheet.getByRole("button", { name: "Save" }).click();
+    await expect(sheet).toHaveCount(0);
+    expect(page.url()).toBe(url);
+    await expect(page.locator("#pi-chat-message")).toHaveValue("unsent draft");
+    await switcher(page).click();
+    await expect(machineOption(page, "work")).toContainText("Offline");
+  });
+
   function remoteFile(): string {
     const file = Object.keys(sessionFiles(machines.remote)).find((f) => f.endsWith(REMOTE_SESSION));
     return file!;

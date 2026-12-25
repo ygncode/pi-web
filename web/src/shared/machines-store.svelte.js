@@ -4,6 +4,9 @@ import { currentMachineId } from './machine.js';
 // The hub's machines, from GET /api/machines (always the hub's own API).
 export const machinesStore = $state({ self: { name: '' }, machines: [], loaded: false, error: '' });
 
+// Whether the "Add machine" sheet is open.
+export const addMachineSheet = $state({ open: false });
+
 export async function refreshMachines({ fetchMachines = () => getJSON('/api/machines') } = {}) {
   try {
     const { self, machines } = await fetchMachines();

@@ -2,13 +2,17 @@
   // Header button and menu for choosing a machine. Takes no props: it reads
   // machinesStore, which App.svelte loads, and renders nothing until a machine
   // has been added. Opening the menu refreshes the statuses.
-  // Entries are plain links marked rel="external", so the SPA router leaves them
+  // Machines are plain links marked rel="external", so the SPA router leaves them
   // alone: switching machine is a full page load.
   import { tick } from 'svelte';
   import { icon, Check, ChevronDown, Plus } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
   import { pageUrl } from '../../shared/machine.js';
-  import { machinesStore, refreshMachines } from '../../shared/machines-store.svelte.js';
+  import {
+    addMachineSheet,
+    machinesStore,
+    refreshMachines,
+  } from '../../shared/machines-store.svelte.js';
   import {
     hasSeveralMachines,
     machineEntries,
@@ -49,8 +53,13 @@
     } else open = false;
   }
 
+  function addMachine() {
+    closeAndRefocus();
+    addMachineSheet.open = true;
+  }
+
   function onMenuKeydown(event) {
-    const links = [...menuEl.querySelectorAll('a')];
+    const links = [...menuEl.querySelectorAll('[role^="menuitem"]')];
     const focused = links.indexOf(document.activeElement);
     const target = {
       ArrowDown: links[(focused + 1) % links.length],
@@ -158,18 +167,17 @@
           {t('machines.loadFailed', { error: machinesStore.error })}
         </div>
       {/if}
-      <a
+      <button
+        type="button"
         class="row-menu-item machine-menu-item"
-        href={pageUrl('/settings?section=machines', '')}
-        rel="external"
         role="menuitem"
         tabindex="-1"
         data-machine-add
-        onclick={() => (open = false)}
+        onclick={addMachine}
       >
         <span class="machine-menu-check">{@html icon(Plus, { size: 14 })}</span>
         <span>{t('machines.add')}…</span>
-      </a>
+      </button>
     </div>
   {/if}
 {/if}

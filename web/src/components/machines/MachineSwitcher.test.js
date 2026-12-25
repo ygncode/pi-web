@@ -1,8 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { tick } from 'svelte';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/svelte';
+import AddMachineSheet from './AddMachineSheet.svelte';
 import MachineSwitcher from './MachineSwitcher.svelte';
-import { machinesStore, refreshMachines } from '../../shared/machines-store.svelte.js';
+import {
+  addMachineSheet,
+  machinesStore,
+  refreshMachines,
+} from '../../shared/machines-store.svelte.js';
 import { jsonResponse, pirc, resetMachines, setMachines } from './machines.test-helpers.js';
 
 const q = (selector) => document.querySelector(selector);
@@ -25,6 +30,7 @@ async function openMenu() {
 beforeEach(() => stubList([pirc]));
 afterEach(() => {
   cleanup();
+  addMachineSheet.open = false;
   resetMachines();
   vi.unstubAllGlobals();
 });
@@ -58,7 +64,6 @@ describe('MachineSwitcher', () => {
     expect(option('').getAttribute('aria-checked')).toBe('true');
     expect(option('pirc').getAttribute('href')).toBe('/m/pirc/');
     expect(option('pirc').getAttribute('aria-checked')).toBe('false');
-    expect(q('[data-machine-add]').getAttribute('href')).toBe('/settings?section=machines');
     for (const link of document.querySelectorAll('[role="menu"] a'))
       expect(link.getAttribute('rel')).toBe('external');
     expect(fetch).toHaveBeenCalledTimes(1);
@@ -112,6 +117,30 @@ describe('MachineSwitcher', () => {
     await fireEvent.keyDown(document.activeElement, { key: 'Escape' });
     expect(q('[role="menu"]')).toBeNull();
     expect(document.activeElement).toBe(button());
+  });
+
+  it('adds a machine in a sheet, without leaving the page', async () => {
+    window.history.replaceState({}, '', '/m/pirc/session?id=a');
+    setMachines([pirc]);
+    render(AddMachineSheet);
+    await openMenu();
+    await fireEvent.click(q('[data-machine-add]'));
+    expect(q('[role="menu"]')).toBeNull();
+    await waitFor(() => expect(q('[role="dialog"] [data-machine-form]')).not.toBeNull());
+    expect(q('[role="dialog"]').textContent).toContain('can run commands');
+
+    fetch.mockClear();
+    const type = (name, value) =>
+      fireEvent.input(q(`[data-machine-field="${name}"]`), { target: { value } });
+    await type('url', 'https://work.x.ts.net');
+    await type('token', 'secret');
+    await fireEvent.submit(q('[data-machine-form]'));
+    await waitFor(() => expect(addMachineSheet.open).toBe(false));
+    expect(fetch.mock.calls.map(([url, init]) => [url, init?.method || 'GET'])).toEqual([
+      ['/api/machines', 'POST'],
+      ['/api/machines', 'GET'],
+    ]);
+    expect(window.location.pathname).toBe('/m/pirc/session');
   });
 
   it('closes without loading when the current machine is chosen', async () => {
