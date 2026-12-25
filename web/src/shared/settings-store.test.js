@@ -238,6 +238,60 @@ describe('hydrateSettings', () => {
     expect(storage.getItem('pi-sessions:spinner-style')).toBe('x');
   });
 
+  describe('when a setting changes while the request is in flight', () => {
+    const enabled = 'pi-web:v1:artifacts:enabled';
+    const theme = 'pi-web-theme';
+
+    function hydrateWithHeldReply(storage) {
+      let reply;
+      const fetchImpl = vi.fn((_url, init) =>
+        init.method === 'POST'
+          ? Promise.resolve(Response.json({}))
+          : new Promise((resolve) => (reply = resolve)),
+      );
+      configureSettingsSync({ fetchImpl });
+      const hydrated = hydrateSettings({ storage });
+      return (settings) => {
+        reply(Response.json({ settings }));
+        return hydrated;
+      };
+    }
+
+    it.each([
+      ['this tab', (storage) => writeSetting(enabled, 'false', { storage })],
+      ['another tab', (storage) => storage.setItem(enabled, 'false')],
+    ])('keeps the value saved by %s over the older reply', async (_name, save) => {
+      const storage = fakeStorage();
+      storage.setItem(enabled, 'true');
+      storage.setItem(theme, 'dark');
+      const reply = hydrateWithHeldReply(storage);
+      save(storage);
+      await expect(reply({ [enabled]: 'true', [theme]: 'nord' })).resolves.toEqual({
+        [enabled]: 'false',
+        [theme]: 'nord',
+      });
+      expect(storage.getItem(enabled)).toBe('false');
+      expect(storage.getItem(theme)).toBe('nord');
+    });
+
+    it('keeps a value saved before anything was cached', async () => {
+      const storage = fakeStorage();
+      const reply = hydrateWithHeldReply(storage);
+      writeSetting(enabled, 'false', { storage });
+      await reply({ [enabled]: 'true' });
+      expect(storage.getItem(enabled)).toBe('false');
+    });
+
+    it('takes the reply when the cached value was cleared', async () => {
+      const storage = fakeStorage();
+      storage.setItem(enabled, 'false');
+      const reply = hydrateWithHeldReply(storage);
+      storage.removeItem(enabled);
+      await reply({ [enabled]: 'true' });
+      expect(storage.getItem(enabled)).toBe('true');
+    });
+  });
+
   it('returns null and leaves storage untouched on failure', async () => {
     const storage = fakeStorage();
     const fetchImpl = vi.fn(() => Promise.resolve({ ok: false }));

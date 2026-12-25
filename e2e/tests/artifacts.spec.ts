@@ -1,4 +1,6 @@
+import { rmSync } from "node:fs";
 import { test, expect } from "../lib/test";
+import { startServer, stopServerAndWait } from "../lib/server";
 import { buildSession, uniqueSessionName, writeSession } from "../lib/sessions";
 
 /**
@@ -373,30 +375,43 @@ test.describe("artifacts panel", () => {
     await expect(page.locator("#right-tab-scratchpad")).toHaveClass(/active/);
   });
 
+  // Runs on a private pi-web: the change is saved server-wide and would hide the
+  // Artifacts tab from specs running in parallel on the shared one.
   test("reflects a setting change from another tab live (no reload)", async ({
     page,
     context,
-    sessionsDir,
   }, testInfo) => {
-    const name = uniqueSessionName(testInfo, "art");
-    const id = writeSession(sessionsDir, name, sessionWithArtifacts());
+    const server = await startServer(`agent-artifacts-${testInfo.workerIndex}`);
+    try {
+      const seeded = await page.request.post(`${server.baseURL}/api/settings`, {
+        data: { settings: { "pi-web:v1:cat:enabled": "false" } },
+      });
+      expect(seeded.ok()).toBe(true);
+      const name = uniqueSessionName(testInfo, "art");
+      const id = writeSession(server.sessionsDir, name, sessionWithArtifacts());
 
-    await page.goto(`/session?id=${encodeURIComponent(id)}`);
-    const collapsed = await page.evaluate(() =>
-      document.body.classList.contains("right-sidebar-collapsed"),
-    );
-    if (collapsed) await page.locator("#toggle-right-sidebar-btn").click();
-    await expect(page.locator("#right-tab-artifacts")).toBeVisible();
+      await page.goto(`${server.baseURL}/session?id=${encodeURIComponent(id)}`);
+      const collapsed = await page.evaluate(() =>
+        document.body.classList.contains("right-sidebar-collapsed"),
+      );
+      if (collapsed) await page.locator("#toggle-right-sidebar-btn").click();
+      await expect(page.locator("#right-tab-artifacts")).toBeVisible();
 
-    // A second tab in the same context flips the setting; the shared-localStorage
-    // write fires a `storage` event in the open session, which re-runs the filter.
-    const other = await context.newPage();
-    await other.goto("/");
-    await other.evaluate(() =>
-      localStorage.setItem("pi-web:v1:artifacts:enabled", "false"),
-    );
+      // A second tab in the same context flips the setting; the shared-localStorage
+      // write fires a `storage` event in the open session, which re-runs the filter.
+      const other = await context.newPage();
+      await other.goto(`${server.baseURL}/settings?section=artifacts`);
+      await other
+        .locator(".settings-toggle", {
+          has: other.locator('[data-setting="pi-web:v1:artifacts:enabled"]'),
+        })
+        .click();
 
-    await expect(page.locator("#right-tab-artifacts")).toBeHidden();
-    await other.close();
+      await expect(page.locator("#right-tab-artifacts")).toBeHidden();
+      await other.close();
+    } finally {
+      await stopServerAndWait(server);
+      rmSync(server.agentDir, { recursive: true, force: true });
+    }
   });
 });
