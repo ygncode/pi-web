@@ -107,6 +107,9 @@ or conflicting cases across every project:
   and scroll kept, highlight and outline follow the new session. It runs that
   case on desktop layouts and the drawer-closing case on mobile layouts.
 
+- `session-delete-confirm.spec.ts` drives the sidebar row menu on desktop
+  layouts only; the mobile drawer uses the same components.
+
 Each intentional skip carries a reason string, visible with
 `npx playwright test --reporter=list`. Any failure remains unexpected.
 
@@ -258,5 +261,9 @@ image OS and the `e2e/package-lock.json` hash, so changing either invalidates it
    `collapseScratchpad(page)` before `goto` (see chat/mobile specs).
 4. For anything that writes to a session, create a per-test file via
    `e2e/lib/sessions.ts`; never mutate the committed fixtures.
+5. A file written by `writeSession` counts as **running** for about a second
+   (the server's recent-activity window): its page then refetches and scrolls
+   when it turns idle, and the server refuses to archive or delete it (409).
+   Use `writeIdleSession` unless the test is about that running state.
 
 Keep this doc in sync when specs, fixtures, or the project matrix change.
