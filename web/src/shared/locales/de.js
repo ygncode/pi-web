@@ -702,6 +702,8 @@ export default {
   'machines.thisMachine': 'Dieser Rechner',
   'machines.connected': 'Verbundene Rechner',
   'machines.switch': 'Rechner wechseln',
+  'machines.all': 'Alle Rechner',
+  'machines.choose': 'Rechner',
   'machines.current': 'Aktueller Rechner: {name}',
   'machines.runningOn': 'Läuft auf {name}',
   'machines.projectsOn': 'Projekte auf {name}',

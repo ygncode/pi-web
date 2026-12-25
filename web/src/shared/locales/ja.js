@@ -696,6 +696,8 @@ export default {
   'machines.thisMachine': 'このマシン',
   'machines.connected': '接続済みのマシン',
   'machines.switch': 'マシンを切り替え',
+  'machines.all': 'すべてのマシン',
+  'machines.choose': 'マシン',
   'machines.current': '現在のマシン: {name}',
   'machines.runningOn': '{name} で実行中',
   'machines.projectsOn': '{name} のプロジェクト',

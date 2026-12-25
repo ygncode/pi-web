@@ -32,20 +32,20 @@ export function showAllMachines(on) {
 
 // Whether lists should cover every machine: chosen, and there is more than one.
 export function showsAllMachines() {
-  return otherMachines.on && machinesStore.machines.length > 0;
+  // A reply without a list leaves `machines` undefined.
+  return otherMachines.on && machinesStore.machines?.length > 0;
 }
 
 // Brings `machines` in line with machinesStore, keeping loaded lists.
 export function syncOtherMachines() {
   const currentId = currentMachineId();
-  const known = new Map(otherMachines.machines.map((machine) => [machine.id, machine]));
   const wanted = showsAllMachines()
     ? [{ id: '', name: machinesStore.self.name, status: 'ready' }, ...machinesStore.machines]
     : [];
   otherMachines.machines = wanted
     .filter(({ id }) => id !== currentId)
     .map(({ id, name, status }) => {
-      const machine = known.get(id);
+      const machine = otherMachines.machines.find((known) => known.id === id);
       if (machine) return Object.assign(machine, { name, status });
       const index = new SessionIndex({
         fetchSnapshot: () => getJSON(apiUrl('/api/session-index', id)),

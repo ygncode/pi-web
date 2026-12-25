@@ -696,6 +696,8 @@ export default {
   'machines.thisMachine': 'Mesin ini',
   'machines.connected': 'Mesin terhubung',
   'machines.switch': 'Ganti mesin',
+  'machines.all': 'Semua mesin',
+  'machines.choose': 'Mesin',
   'machines.current': 'Mesin saat ini: {name}',
   'machines.runningOn': 'Berjalan di {name}',
   'machines.projectsOn': 'Proyek di {name}',

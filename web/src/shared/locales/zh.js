@@ -662,6 +662,8 @@ export default {
   'machines.thisMachine': '本机',
   'machines.connected': '已连接的机器',
   'machines.switch': '切换机器',
+  'machines.all': '所有机器',
+  'machines.choose': '机器',
   'machines.current': '当前机器：{name}',
   'machines.runningOn': '正在 {name} 上运行',
   'machines.projectsOn': '{name} 上的项目',

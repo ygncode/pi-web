@@ -704,6 +704,8 @@ export default {
   'machines.thisMachine': 'ဤစက်',
   'machines.connected': 'ချိတ်ဆက်ထားသော စက်များ',
   'machines.switch': 'စက်ပြောင်းရန်',
+  'machines.all': 'စက်အားလုံး',
+  'machines.choose': 'စက်',
   'machines.current': 'လက်ရှိစက်: {name}',
   'machines.runningOn': '{name} တွင် လုပ်ဆောင်နေသည်',
   'machines.projectsOn': '{name} ရှိ ပရောဂျက်များ',

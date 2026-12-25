@@ -689,6 +689,8 @@ export default {
   'machines.thisMachine': 'Máy này',
   'machines.connected': 'Các máy đã kết nối',
   'machines.switch': 'Chuyển máy',
+  'machines.all': 'Tất cả các máy',
+  'machines.choose': 'Máy',
   'machines.current': 'Máy hiện tại: {name}',
   'machines.runningOn': 'Đang chạy trên {name}',
   'machines.projectsOn': 'Dự án trên {name}',

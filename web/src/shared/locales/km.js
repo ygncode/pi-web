@@ -690,6 +690,8 @@ export default {
   'machines.thisMachine': 'ម៉ាស៊ីននេះ',
   'machines.connected': 'ម៉ាស៊ីនដែលបានភ្ជាប់',
   'machines.switch': 'ប្តូរម៉ាស៊ីន',
+  'machines.all': 'ម៉ាស៊ីនទាំងអស់',
+  'machines.choose': 'ម៉ាស៊ីន',
   'machines.current': 'ម៉ាស៊ីនបច្ចុប្បន្ន៖ {name}',
   'machines.runningOn': 'កំពុងដំណើរការនៅលើ {name}',
   'machines.projectsOn': 'គម្រោងនៅលើ {name}',

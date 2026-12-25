@@ -683,6 +683,8 @@ export default {
   'machines.thisMachine': 'เครื่องนี้',
   'machines.connected': 'เครื่องที่เชื่อมต่อ',
   'machines.switch': 'สลับเครื่อง',
+  'machines.all': 'ทุกเครื่อง',
+  'machines.choose': 'เครื่อง',
   'machines.current': 'เครื่องปัจจุบัน: {name}',
   'machines.runningOn': 'กำลังทำงานบน {name}',
   'machines.projectsOn': 'โปรเจกต์บน {name}',

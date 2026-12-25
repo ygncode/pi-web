@@ -705,6 +705,8 @@ export default {
   'machines.thisMachine': 'Cette machine',
   'machines.connected': 'Machines connectées',
   'machines.switch': 'Changer de machine',
+  'machines.all': 'Toutes les machines',
+  'machines.choose': 'Machine',
   'machines.current': 'Machine actuelle : {name}',
   'machines.runningOn': 'En cours d’exécution sur {name}',
   'machines.projectsOn': 'Projets sur {name}',

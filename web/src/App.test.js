@@ -1,6 +1,7 @@
 import { describe, expect, it, beforeEach, afterEach, afterAll, vi } from 'vitest';
 import { flushSync, unmount } from 'svelte';
 import { mountApp } from './main.js';
+import { showAllMachines } from './index/other-machines.svelte.js';
 import { sessionIndex } from './index/session-index.svelte.js';
 
 // Mounting the app in jsdom is CPU-bound: the first session mount of the file
@@ -464,6 +465,7 @@ describe('App', () => {
       // Destroy the app before changing machines, as a real navigation does.
       if (mounted) unmount(mounted);
       mounted = null;
+      showAllMachines(true);
       vi.unstubAllGlobals();
       window.history.replaceState({}, '', '/');
     });
@@ -476,6 +478,7 @@ describe('App', () => {
     }
 
     it('opens the remote latest session and uses remote session APIs and streams', async () => {
+      showAllMachines(false); // the view of every machine also loads the hub's list
       mountRemote();
       await vi.waitFor(() => {
         expect(window.location.pathname + window.location.search).toBe(

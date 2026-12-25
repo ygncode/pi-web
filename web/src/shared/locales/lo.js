@@ -685,6 +685,8 @@ export default {
   'machines.thisMachine': 'ເຄື່ອງນີ້',
   'machines.connected': 'ເຄື່ອງທີ່ເຊື່ອມຕໍ່',
   'machines.switch': 'ສະຫຼັບເຄື່ອງ',
+  'machines.all': 'ທຸກເຄື່ອງ',
+  'machines.choose': 'ເຄື່ອງ',
   'machines.current': 'ເຄື່ອງປັດຈຸບັນ: {name}',
   'machines.runningOn': 'ກຳລັງແລ່ນຢູ່ {name}',
   'machines.projectsOn': 'ໂປຣເຈັກໃນ {name}',

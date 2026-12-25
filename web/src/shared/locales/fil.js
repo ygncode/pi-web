@@ -706,6 +706,8 @@ export default {
   'machines.thisMachine': 'Ang machine na ito',
   'machines.connected': 'Mga nakakonektang machine',
   'machines.switch': 'Lumipat ng machine',
+  'machines.all': 'Lahat ng machine',
+  'machines.choose': 'Machine',
   'machines.current': 'Kasalukuyang machine: {name}',
   'machines.runningOn': 'Tumatakbo sa {name}',
   'machines.projectsOn': 'Mga proyekto sa {name}',
