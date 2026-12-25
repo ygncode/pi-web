@@ -9,6 +9,7 @@ import * as toggleStateApi from '../ui/toggle-state.js';
 import { configureSettingsSync, hydrateSettings } from '../../shared/settings-store.js';
 import { applyRemoteSettings, reloadIfLanguageChanged } from '../../shared/settings-live.js';
 import { createAppEvents } from '../../shared/app-events.js';
+import { machineStorageKey } from '../../shared/storage.js';
 import { getSessionRuntime } from '../session-runtime-context.js';
 import { loadEntries } from '../live/load-entries.js';
 
@@ -82,6 +83,7 @@ export function startSessionPageRuntime({
     windowImpl,
     storage: windowImpl.localStorage,
     sessionId,
+    toggleStorageKey: machineStorageKey(toggleStateApi.TOGGLE_STATE_STORAGE_KEY),
     marked,
     hljs: null,
     escapeHtml: sessionFormat.escapeHtml,

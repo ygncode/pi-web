@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   cancelChat,
   chatUrl,
@@ -13,11 +13,13 @@ import {
 } from './chat-api.js';
 
 describe('chat api helpers', () => {
+  afterEach(() => window.history.replaceState({}, '', '/'));
   it('builds encoded session URLs', () => {
     expect(chatUrl('/api/chat', 'session 1.jsonl')).toBe('/api/chat?id=session%201.jsonl');
   });
 
-  it('wraps chat endpoints', async () => {
+  it.each(['', '/m/pirc'])('wraps chat endpoints under %s', async (prefix) => {
+    window.history.replaceState({}, '', `${prefix}/session?id=s.jsonl`);
     const fetchImpl = vi.fn(() => Promise.resolve(new Response('{}')));
     const body = new FormData();
 
@@ -28,16 +30,21 @@ describe('chat api helpers', () => {
     await setModel('s.jsonl', { provider: 'p', modelId: 'm' }, { fetchImpl });
     await setThinkingLevel('s.jsonl', 'medium', { fetchImpl });
 
-    expect(fetchImpl).toHaveBeenNthCalledWith(1, '/api/chat?id=s.jsonl', { method: 'POST', body });
-    expect(fetchImpl).toHaveBeenNthCalledWith(2, '/api/chat/cancel?id=s.jsonl', { method: 'POST' });
-    expect(fetchImpl).toHaveBeenNthCalledWith(3, '/api/worker-status?id=s.jsonl');
-    expect(fetchImpl).toHaveBeenNthCalledWith(4, '/api/models');
-    expect(fetchImpl).toHaveBeenNthCalledWith(5, '/api/set-model?id=s.jsonl', {
+    expect(fetchImpl).toHaveBeenNthCalledWith(1, `${prefix}/api/chat?id=s.jsonl`, {
+      method: 'POST',
+      body,
+    });
+    expect(fetchImpl).toHaveBeenNthCalledWith(2, `${prefix}/api/chat/cancel?id=s.jsonl`, {
+      method: 'POST',
+    });
+    expect(fetchImpl).toHaveBeenNthCalledWith(3, `${prefix}/api/worker-status?id=s.jsonl`);
+    expect(fetchImpl).toHaveBeenNthCalledWith(4, `${prefix}/api/models`);
+    expect(fetchImpl).toHaveBeenNthCalledWith(5, `${prefix}/api/set-model?id=s.jsonl`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ provider: 'p', modelId: 'm' }),
     });
-    expect(fetchImpl).toHaveBeenNthCalledWith(6, '/api/set-thinking-level?id=s.jsonl', {
+    expect(fetchImpl).toHaveBeenNthCalledWith(6, `${prefix}/api/set-thinking-level?id=s.jsonl`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ level: 'medium' }),

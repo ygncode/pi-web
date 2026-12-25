@@ -36,6 +36,7 @@
   import { sessionIndex } from '../index/session-index.svelte.js';
   import { latestSessionUrl } from '../index/home-view.js';
   import { prefetchSession } from './session-prefetch.js';
+  import { routePath } from '../shared/machine.js';
   import { t } from '../shared/i18n.js';
 
   let { sessionId = '' } = $props();
@@ -141,9 +142,10 @@
       // A first session started outside this tab (terminal, another browser)
       // ends onboarding.
       onMessage: async (message) => {
-        if (message !== 'new-session' || window.location.pathname !== '/') return;
+        if (message !== 'new-session' || routePath(window.location.pathname) !== '/') return;
         const target = await latestSessionUrl().catch(() => '');
-        if (target && window.location.pathname === '/') window.history.replaceState({}, '', target);
+        if (target && routePath(window.location.pathname) === '/')
+          window.history.replaceState({}, '', target);
       },
     });
     statusEvents.connect();

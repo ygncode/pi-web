@@ -31,6 +31,48 @@ describe('navigate', () => {
     expect(windowImpl.history.pushState).toHaveBeenCalledWith({}, '', '/session?id=abc');
   });
 
+  it('uses SPA history only while staying on the current machine', () => {
+    const windowImpl = {
+      location: {
+        ...new URL('https://hub.example/m/pirc/session?id=A'),
+        href: 'https://hub.example/m/pirc/session?id=A',
+        origin: 'https://hub.example',
+        pathname: '/m/pirc/session',
+        assign: vi.fn(),
+      },
+      history: { pushState: vi.fn() },
+    };
+    navigate('/m/pirc/session?id=B', { windowImpl });
+    navigate('/m/work/', { windowImpl });
+    navigate('/', { windowImpl });
+    expect(windowImpl.history.pushState).toHaveBeenCalledExactlyOnceWith(
+      {},
+      '',
+      '/m/pirc/session?id=B',
+    );
+    expect(windowImpl.location.assign.mock.calls).toEqual([['/m/work/'], ['/']]);
+  });
+
+  it.each([
+    ['/m/pirc/settings', true],
+    ['/m/work/', false],
+    ['/settings', false],
+    ['/m/pirc/api/session?id=a', false],
+  ])('only intercepts same-machine app links: %s', (href, expected) => {
+    const anchor = document.createElement('a');
+    anchor.setAttribute('href', href);
+    expect(
+      isSpaRouteLink(anchor, {
+        origin: 'https://hub.example',
+        currentUrl: 'https://hub.example/m/pirc/session?id=A',
+      }),
+    ).toBe(expected);
+  });
+
+  it('keys remote sessions on the id like hub sessions', () => {
+    expect(routeViewKey('/m/pirc/session', '?id=A&leafId=leaf')).toBe('/m/pirc/session?id=A');
+  });
+
   it('ignores empty urls', () => {
     const windowImpl = makeWindow();
     navigate('', { windowImpl });

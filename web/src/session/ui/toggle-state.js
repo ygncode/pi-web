@@ -23,9 +23,9 @@ function readBoolSetting(storage, key, fallback) {
 // object at this key (one shared override for every session); that shape is
 // discarded here so the configured Session Display defaults apply going
 // forward instead of being shadowed by a stale global toggle.
-function readSessionMap(storage) {
+function readSessionMap(storage, storageKey) {
   try {
-    const raw = storage?.getItem(TOGGLE_STATE_STORAGE_KEY);
+    const raw = storage?.getItem(storageKey);
     if (!raw) return {};
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== 'object') return {};
@@ -52,13 +52,17 @@ function readSessionMap(storage) {
 //    open the SAME session it remembers their last choice. Other sessions are
 //    not affected, so changing a default in /settings takes effect everywhere
 //    the user hasn't explicitly overridden it.
-export function loadToggleState({ sessionId = '', storage = globalThis.localStorage } = {}) {
+export function loadToggleState({
+  sessionId = '',
+  storage = globalThis.localStorage,
+  storageKey = TOGGLE_STATE_STORAGE_KEY,
+} = {}) {
   const state = { ...toggleStateDefaults };
   for (const [stateKey, settingKey] of Object.entries(TOGGLE_DEFAULT_SETTING_KEYS)) {
     state[stateKey] = readBoolSetting(storage, settingKey, state[stateKey]);
   }
   if (!sessionId) return state;
-  const saved = readSessionMap(storage)[sessionId];
+  const saved = readSessionMap(storage, storageKey)[sessionId];
   if (saved && typeof saved === 'object') {
     if (typeof saved.thinkingExpanded === 'boolean')
       state.thinkingExpanded = saved.thinkingExpanded;
@@ -69,16 +73,19 @@ export function loadToggleState({ sessionId = '', storage = globalThis.localStor
   return state;
 }
 
-export function saveToggleState(state, { sessionId = '', storage = globalThis.localStorage } = {}) {
+export function saveToggleState(
+  state,
+  { sessionId = '', storage = globalThis.localStorage, storageKey = TOGGLE_STATE_STORAGE_KEY } = {},
+) {
   if (!sessionId) return;
   try {
-    const map = readSessionMap(storage);
+    const map = readSessionMap(storage, storageKey);
     map[sessionId] = {
       thinkingExpanded: state.thinkingExpanded,
       toolsVisible: state.toolsVisible,
       toolOutputsExpanded: state.toolOutputsExpanded,
     };
-    storage?.setItem(TOGGLE_STATE_STORAGE_KEY, JSON.stringify(map));
+    storage?.setItem(storageKey, JSON.stringify(map));
   } catch (_) {}
 }
 
@@ -137,12 +144,13 @@ export function createToggleController({
   documentImpl = document,
   storage = globalThis.localStorage,
   sessionId = '',
-  initialState = loadToggleState({ sessionId, storage }),
+  storageKey,
+  initialState = loadToggleState({ sessionId, storage, storageKey }),
 } = {}) {
   const state = initialState;
   const applyToNode = (node) => applyToggleStateToNode(node, state);
   const syncButtons = () => syncToggleButtons(documentImpl, state);
-  const save = () => saveToggleState(state, { sessionId, storage });
+  const save = () => saveToggleState(state, { sessionId, storage, storageKey });
   const toggle = (key) => {
     state[key] = !state[key];
     save();
@@ -176,7 +184,7 @@ export function createToggleController({
     // toggle keys in localStorage yet) catches up to the user's configured
     // defaults instead of being stuck on toggleStateDefaults.
     reload() {
-      const next = loadToggleState({ sessionId, storage });
+      const next = loadToggleState({ sessionId, storage, storageKey });
       state.thinkingExpanded = next.thinkingExpanded;
       state.toolsVisible = next.toolsVisible;
       state.toolOutputsExpanded = next.toolOutputsExpanded;

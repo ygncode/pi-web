@@ -5,6 +5,8 @@
 // Returns how many entries were added. Entries at or past model.from are dropped,
 // so overlapping requests (two clicks, or a live reload landing first) can't
 // duplicate what is already loaded.
+import { apiUrl } from '../../shared/machine.js';
+
 export async function loadEntries({
   model,
   sessionId,
@@ -12,7 +14,9 @@ export async function loadEntries({
   count,
   fetchImpl = window.fetch.bind(window),
 }) {
-  const url = `/api/session?id=${encodeURIComponent(sessionId)}&from=${from}&count=${count}`;
+  const url = apiUrl(
+    `/api/session?id=${encodeURIComponent(sessionId)}&from=${from}&count=${count}`,
+  );
   const res = await fetchImpl(url);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const payload = await res.json();

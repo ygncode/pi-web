@@ -1,7 +1,9 @@
+import { apiUrl } from '../shared/machine.js';
 import { reloadIfLanguageChanged } from '../shared/settings-live.js';
 import {
   configureSettingsSync,
   hydrateSettings,
+  settingStorageKey,
   writeSetting,
   writeSettingAsync,
 } from '../shared/settings-store.js';
@@ -18,7 +20,7 @@ export async function loadSettings({ windowImpl = window } = {}) {
 export function valueFor(settings, key, fallback = '', { storage = localStorage } = {}) {
   if (settings && key in settings) return settings[key];
   try {
-    const stored = storage?.getItem(key);
+    const stored = storage?.getItem(settingStorageKey(key));
     if (stored != null) return stored;
   } catch {}
   return fallback;
@@ -39,7 +41,9 @@ export function persistSettingAsync(key, value, { storage = localStorage } = {})
 export async function fetchModelGroups({ fetchImpl = fetch } = {}) {
   let models;
   try {
-    const resp = await fetchImpl('/api/models', { headers: { Accept: 'application/json' } });
+    const resp = await fetchImpl(apiUrl('/api/models'), {
+      headers: { Accept: 'application/json' },
+    });
     if (!resp.ok) return [];
     const data = await resp.json();
     models = Array.isArray(data?.models) ? data.models : null;
