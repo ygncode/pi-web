@@ -49,57 +49,102 @@ describe('createAppEvents', () => {
     window.localStorage.clear();
   });
 
-  it('separates hub and machine streams and never applies the other owner’s settings', () => {
-    window.history.replaceState({}, '', '/m/pirc/session?id=s');
-    const win = fakeWindow();
-    const settings = subscribe('settings', (payload) => applyRemoteSettings(payload), win);
-    const onThemes = vi.fn();
-    const onScratchpad = vi.fn();
-    const onSessionIndex = vi.fn();
-    const themes = subscribe('themes', onThemes, win);
-    const scratchpad = subscribe('scratchpad', onScratchpad, win);
-    const sessionIndex = subscribe('session-index', onSessionIndex, win);
-    const [hub, remote] = FakeEventSource.instances;
-    expect(FakeEventSource.instances.map((es) => es.url)).toEqual([
-      '/events?id=__all__',
-      '/m/pirc/events?id=__all__',
-    ]);
+  describe('on a page of another machine', () => {
     const autoTitle = 'pi-web:v1:auto-title:enabled';
     const artifacts = 'pi-web:v1:artifacts:enabled';
-    hub.emit(
-      'settings',
-      JSON.stringify({
-        settings: { 'pi-web-theme': 'light', [autoTitle]: 'hub', [artifacts]: 'true' },
-      }),
-    );
-    remote.emit(
-      'settings',
-      JSON.stringify({
-        settings: { 'pi-web-theme': 'dark', [autoTitle]: 'remote', [artifacts]: 'false' },
-      }),
-    );
-    expect(readStoredSettings()).toEqual({
-      'pi-web-theme': 'light',
-      [autoTitle]: 'remote',
-      [artifacts]: 'true',
+    let win;
+    let subs;
+    let hubReplies;
+
+    beforeEach(() => {
+      window.history.replaceState({}, '', '/m/pirc/session?id=s');
+      win = Object.assign(fakeWindow(), {
+        document: Object.assign(fakeWindow(), { visibilityState: 'visible' }),
+      });
+      subs = [];
+      hubReplies = {
+        '/api/settings': {
+          settings: { 'pi-web-theme': 'light', [autoTitle]: 'hub', [artifacts]: 'true' },
+        },
+        '/api/themes': { themes: ['sea'], active: 'light' },
+      };
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async (url) =>
+          hubReplies[url]
+            ? Response.json(hubReplies[url])
+            : Response.json({ error: 'down' }, { status: 500 }),
+        ),
+      );
     });
 
-    remote.emit('themes', '{}');
-    hub.emit('scratchpad', '{}');
-    hub.emit('session-index', '{}');
-    expect(onThemes).not.toHaveBeenCalled();
-    expect(onScratchpad).not.toHaveBeenCalled();
-    expect(onSessionIndex).not.toHaveBeenCalled();
-    hub.emit('themes', '{"themes":[]}');
-    remote.emit('scratchpad', '{"project":"/repo"}');
-    remote.emit('session-index', '{"type":"reset"}');
-    expect(onThemes).toHaveBeenCalledWith({ themes: [] });
-    expect(onScratchpad).toHaveBeenCalledWith({ project: '/repo' });
-    expect(onSessionIndex).toHaveBeenCalledWith({ type: 'reset' });
+    afterEach(() => {
+      for (const sub of subs) sub.cleanup();
+      vi.unstubAllGlobals();
+    });
 
-    for (const sub of [settings, themes, scratchpad, sessionIndex]) sub.cleanup();
-    expect(hub.close).toHaveBeenCalledOnce();
-    expect(remote.close).toHaveBeenCalledOnce();
+    const listen = (event, onEvent) => subs.push(subscribe(event, onEvent, win));
+    const show = (visibilityState = 'visible') => {
+      win.document.visibilityState = visibilityState;
+      win.document.fire('visibilitychange');
+    };
+
+    it('opens one stream, to the machine, and never to the hub', () => {
+      const onScratchpad = vi.fn();
+      listen('settings', (payload) => applyRemoteSettings(payload));
+      listen('themes', vi.fn());
+      listen('scratchpad', onScratchpad);
+      expect(FakeEventSource.instances.map((es) => es.url)).toEqual(['/m/pirc/events?id=__all__']);
+      FakeEventSource.instances[0].emit('scratchpad', '{"project":"/repo"}');
+      expect(onScratchpad).toHaveBeenCalledWith({ project: '/repo' });
+      expect(fetch).not.toHaveBeenCalled();
+    });
+
+    it('takes each setting only from its owner, the hub’s when the page is shown again', async () => {
+      listen('settings', (payload) => applyRemoteSettings(payload));
+      FakeEventSource.instances[0].emit(
+        'settings',
+        JSON.stringify({
+          settings: { 'pi-web-theme': 'dark', [autoTitle]: 'remote', [artifacts]: 'false' },
+        }),
+      );
+      expect(readStoredSettings()).toEqual({ [autoTitle]: 'remote' });
+
+      show('hidden');
+      expect(fetch).not.toHaveBeenCalled();
+      show();
+      await vi.waitFor(() =>
+        expect(readStoredSettings()).toEqual({
+          'pi-web-theme': 'light',
+          [autoTitle]: 'remote',
+          [artifacts]: 'true',
+        }),
+      );
+      expect(fetch.mock.calls.map(([url]) => url)).toEqual(['/api/settings']);
+    });
+
+    it('takes themes from the hub only, when the page is shown again', async () => {
+      const onThemes = vi.fn();
+      listen('themes', onThemes);
+      expect(FakeEventSource.instances).toEqual([]);
+      show();
+      await vi.waitFor(() => expect(onThemes).toHaveBeenCalledWith(hubReplies['/api/themes']));
+    });
+
+    it('changes nothing when the hub cannot be reached, or after cleanup', async () => {
+      const onEvent = vi.fn();
+      listen('settings', onEvent);
+      listen('themes', onEvent);
+      hubReplies = {};
+      show();
+      await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
+      await new Promise((resolve) => setTimeout(resolve));
+      expect(onEvent).not.toHaveBeenCalled();
+
+      for (const sub of subs) sub.cleanup();
+      show();
+      expect(fetch).toHaveBeenCalledTimes(2);
+    });
   });
 
   it('subscribes to __all__ and forwards parsed payloads', () => {

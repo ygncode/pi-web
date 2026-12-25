@@ -39,6 +39,8 @@ Browser routes served by the SPA shell:
 
 An unrecognized browser path renders `NotFoundPage.svelte`. There is **no SPA login route**: when `PI_WEB_TOKEN` is set and a request is unauthenticated, the auth middleware replies with the standalone Go-rendered token prompt (`internal/ui/auth_page.go` + `internal/ui/embedded/auth.html`) before the SPA ever loads.
 
+The same pages exist under `/m/<id>/…`, where they use another machine. Machine-owned requests go through `apiUrl()` and page links through `pageUrl()` from `web/src/shared/machine.js`; see [machines.md](machines.md#frontend).
+
 API, SSE, PWA, sound, and static asset routes remain server-handled and are not intercepted by the SPA fallback.
 
 ### In-app navigation
@@ -132,6 +134,7 @@ See [live-reload.md](../sequence-flows/live-reload.md#3-session-list-updates) fo
 ## Shared Frontend Modules
 
 - `web/src/shared/api.js` — JSON fetch helpers
+- `web/src/shared/machine.js` — which machine the page belongs to, and `apiUrl()`/`pageUrl()` for URLs on it; `machines-store.svelte.js` holds the hub's list of machines
 - `web/src/shared/status-events.js` — index-wide `__all__` SSE lifecycle, including reopening a silent stream
 - `web/src/shared/app-events.js` — named `/events` subscriptions (schedules, scratchpad, themes,
   settings) multiplexed onto one EventSource per topic, so extra consumers do not eat

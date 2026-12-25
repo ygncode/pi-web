@@ -489,14 +489,10 @@ describe('App', () => {
       expect(requests).toContain('/api/machines');
       expect(requests).toContain('/api/settings');
       expect(requests).not.toContain('/api/session-index');
-      expect(streams.map(({ url }) => url)).toEqual(
-        expect.arrayContaining([
-          '/events?id=__all__',
-          '/m/pirc/events?id=__all__',
-          '/m/pirc/events?id=pirc-one',
-        ]),
+      // No stream to the hub: browsers allow six connections per host.
+      expect(new Set(streams.map(({ url }) => url))).toEqual(
+        new Set(['/m/pirc/events?id=__all__', '/m/pirc/events?id=pirc-one']),
       );
-      expect(streams.map(({ url }) => url)).not.toContain('/events?id=pirc-one');
     });
 
     it('keeps display overrides for identical remote and hub session IDs separate', async () => {

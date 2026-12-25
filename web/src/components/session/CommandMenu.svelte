@@ -70,8 +70,20 @@
       icon: Send,
       label: 'common.telegram',
     },
-    { kind: 'link', href: '/schedules', icon: CalendarClock, label: 'schedules.navTitle' },
-    { kind: 'link', href: '/settings', icon: Settings, label: 'common.settings', kbd: '⌘,' },
+    {
+      kind: 'link',
+      href: pageUrl('/schedules'),
+      hasBackButton: true,
+      icon: CalendarClock,
+      label: 'schedules.navTitle',
+    },
+    {
+      kind: 'link',
+      href: pageUrl('/settings'),
+      icon: Settings,
+      label: 'common.settings',
+      kbd: '⌘,',
+    },
     { kind: 'version', action: 'version', icon: Tag, label: 'common.version', desktopOnly: true },
   ];
 
@@ -292,18 +304,14 @@
         {#if item.kind === 'link'}
           <a
             class={itemClass}
-            href={item.external ? item.href : pageUrl(item.href)}
+            href={item.href}
             role="menuitem"
             target={item.external ? '_blank' : undefined}
             rel={item.external ? 'noreferrer' : undefined}
             onclick={(event) => {
               if (item.external) return;
               closeMenu();
-              handleNavClick(
-                event,
-                pageUrl(item.href),
-                item.href === '/schedules' ? { state: backState() } : {},
-              );
+              handleNavClick(event, item.href, item.hasBackButton ? { state: backState() } : {});
             }}
             >{@render label(item)}{#if desktop && item.kbd}<kbd>{item.kbd}</kbd>{/if}</a
           >

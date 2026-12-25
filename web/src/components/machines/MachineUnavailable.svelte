@@ -2,6 +2,7 @@
   // Full-page state for a machine that cannot be used. `code` is the proxy's
   // error code: machine_unknown, machine_offline or machine_unauthorized.
   import { t } from '../../shared/i18n.js';
+  import { pageUrl } from '../../shared/machine.js';
   import MachineSwitcher from './MachineSwitcher.svelte';
   import { viewedMachineName } from './machine-entries.js';
 
@@ -53,11 +54,11 @@
       >
       <a
         class={buttonClass('settings')}
-        href="/settings?section=machines"
+        href={pageUrl('/settings?section=machines', '')}
         rel="external"
         data-machine-settings>{t('machines.openSettings')}</a
       >
-      <a class={buttonClass('back')} href="/" rel="external" data-machine-back
+      <a class={buttonClass('back')} href={pageUrl('/', '')} rel="external" data-machine-back
         >{t('machines.backToThis')}</a
       >
     </div>

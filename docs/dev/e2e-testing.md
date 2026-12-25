@@ -107,6 +107,7 @@ or conflicting cases across every project:
   and scroll kept, highlight and outline follow the new session. It runs that
   case on desktop layouts and the drawer-closing case on mobile layouts.
 
+- `machines.spec.ts` skips its write check on mobile layouts, for the same reason.
 - `session-delete-confirm.spec.ts` drives the sidebar row menu on desktop
   layouts only; the mobile drawer uses the same components.
 
@@ -127,6 +128,27 @@ Each intentional skip carries a reason string, visible with
 The base fixture in `e2e/lib/test.ts` reads that file to set each test's
 `baseURL` and to expose `sessionsDir` to mutating specs. `global-teardown.ts`
 kills the server and removes the temp dir.
+
+### Two machines
+
+`e2e/lib/machines.ts` starts a hub and a remote for
+[several machines](../architecture/machines.md), each with its own port, agent
+dir, token and stub `pi`:
+
+- `startTwoMachines(name, { hub, remote })` starts the pair; the callbacks seed
+  each sessions dir before its server reads it. The hub gets
+  `PI_WEB_MACHINES_ALLOW_LOOPBACK=1`, because the remote is on `127.0.0.1`.
+- `addRemote()` adds the remote through the hub's API; `signIn()` gives the
+  browser the hub's token. It never gets the remote's.
+- `sessionFiles(server)` returns every session file with its content. Compare it
+  before and after to prove that a server was not written to.
+- To take a machine offline and back, use `stopServerAndWait()`, then
+  `launchServer(agentDir, port, …)` with the same port.
+
+`machines.spec.ts` starts a new pair for every test, because the tests stop
+servers and compare files. It is `test.describe.fixme` until every part of the
+feature is merged. `one-machine.spec.ts` checks that pi-web is unchanged when no
+machine has been added.
 
 ## Fixtures (sanitized real sessions)
 
@@ -155,6 +177,8 @@ keys, so `e2e/lib/stub-pi/pi` answers the line-delimited JSON protocol:
 
 - `switch_session` → remembers the session file path.
 - `get_state` / `set_model` / `set_thinking_level` / `abort` → acknowledge.
+- `get_available_models` → no models, as when pi has no provider login, or one when
+  the server was started with `STUB_PI_MODELS=1`.
 - `prompt` → acks with `disposition` `started` (or `queued` for a steer), then
   appends a user turn + a deterministic
   `Stub reply: <prompt>` assistant turn to the session JSONL (like real pi owns

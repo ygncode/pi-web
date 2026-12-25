@@ -6,7 +6,7 @@
   import { confirmDialog } from '../../shared/confirm-dialog.svelte.js';
   import { t } from '../../shared/i18n.js';
   import { icon, Pencil, Plus, Trash2 } from '../../shared/icons.js';
-  import { currentMachineId } from '../../shared/machine.js';
+  import { currentMachineId, pageUrl } from '../../shared/machine.js';
   import { machinesStore, refreshMachines } from '../../shared/machines-store.svelte.js';
   import { machineStatusLabel } from './machine-entries.js';
 
@@ -104,7 +104,7 @@
       getJSON(url, { fetchImpl: (input, init) => fetch(input, { ...init, method: 'DELETE' }) });
     if (!(await mutate(deleteMachine))) return;
     if (machine.id === currentMachineId()) {
-      openPage('/settings?section=machines');
+      openPage(pageUrl('/settings?section=machines', ''));
       return;
     }
     if (form?.id === machine.id) showForm(null);

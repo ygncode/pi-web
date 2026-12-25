@@ -174,4 +174,26 @@ describe('UserThemesSettings', () => {
 
     await waitFor(() => expect(onUse).toHaveBeenCalledWith('dark'));
   });
+
+  it.each([
+    ['/m/pirc/settings', true],
+    ['/settings', false],
+  ])('on %s, reloading an edited stylesheet itself is %s', async (path, reloads) => {
+    window.history.replaceState({}, '', path);
+    const link = document.createElement('link');
+    link.dataset.userTheme = 'sea';
+    document.head.appendChild(link);
+    try {
+      stubApi({ css: { sea: 'old' }, replies: [{ themes: ['sea'] }] });
+      mount({ themes: ['sea'] });
+      await fireEvent.click(q('[data-user-theme-edit]'));
+      await waitFor(() => expect(field('css')).not.toBeNull());
+      await fireEvent.submit(q('[data-user-theme-form]'));
+      await waitFor(() => expect(q('[data-user-theme-form]')).toBeNull());
+      expect(!!q('link[href^="/themes/sea.css?v="]')).toBe(reloads);
+    } finally {
+      document.head.querySelectorAll('link').forEach((el) => el.remove());
+      window.history.replaceState({}, '', '/');
+    }
+  });
 });

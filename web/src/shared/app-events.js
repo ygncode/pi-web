@@ -1,11 +1,14 @@
-import { apiUrl } from './machine.js';
+import { getJSON } from './api.js';
+import { apiUrl, currentMachineId } from './machine.js';
 import { settingsForOwner } from './settings-store.js';
+import { fetchThemes } from './user-themes.js';
 
 // Shared subscriptions for named SSE events. Consumers share one EventSource
 // per URL (machine and topic): browsers cap parallel
 // HTTP/1.1 connections per host at six, and a session tab already holds the
 // per-session stream, so a stream per consumer starves fetches once a couple of
-// tabs are open.
+// tabs are open. For the same reason a page on another machine opens no stream
+// to the hub: it fetches the hub's settings and themes when it is shown again.
 function parseJSON(data) {
   try {
     return JSON.parse(data);
@@ -87,6 +90,26 @@ function unbindPageLifecycle(entry) {
   entry.pageshowHandler = null;
 }
 
+function onPageShown(windowImpl, load, onPayload) {
+  const documentImpl = windowImpl?.document;
+  let active = true;
+  const refresh = async () => {
+    if (documentImpl.visibilityState !== 'visible') return;
+    let payload;
+    try {
+      payload = await load();
+    } catch {
+      return; // Keep what the page has; the next return tries again.
+    }
+    if (active) onPayload(payload);
+  };
+  documentImpl?.addEventListener('visibilitychange', refresh);
+  return () => {
+    active = false;
+    documentImpl?.removeEventListener('visibilitychange', refresh);
+  };
+}
+
 /**
  * Subscribe to one named SSE event on the shared `/events` stream for `topic`.
  * `reconnect` reopens the shared stream if a caller's heartbeat went stale.
@@ -100,6 +123,7 @@ export function createAppEvents({
   refreshOnConnect = false,
 } = {}) {
   const subscriptions = new Map();
+  let stopHubRefresh = null;
 
   function subscribe(url, remote, onPayload) {
     const topics = topicsFor(EventSourceImpl);
@@ -130,28 +154,26 @@ export function createAppEvents({
   }
 
   function connect() {
-    if (subscriptions.size || !EventSourceImpl || !event) return;
-    const hubUrl = `/events?id=${encodeURIComponent(topic)}`;
-    const machineUrl = apiUrl(hubUrl);
-    const remote = machineUrl !== hubUrl;
-    if (event === 'themes') {
-      subscribe(hubUrl, false, onEvent);
-    } else if (event === 'settings' && remote) {
-      for (const [url, owner] of [
-        [hubUrl, 'hub'],
-        [machineUrl, 'machine'],
-      ]) {
-        subscribe(url, owner === 'machine', (payload) => {
-          const settings = settingsForOwner(payload?.settings, owner);
-          if (settings) onEvent({ ...payload, settings });
-        });
-      }
+    if (subscriptions.size || stopHubRefresh || !EventSourceImpl || !event) return;
+    const remote = !!currentMachineId();
+    const url = apiUrl(`/events?id=${encodeURIComponent(topic)}`);
+    if (remote && event === 'themes') {
+      stopHubRefresh = onPageShown(windowImpl, fetchThemes, onEvent);
+    } else if (remote && event === 'settings') {
+      const settingsOf = (owner) => (payload) => {
+        const settings = settingsForOwner(payload?.settings, owner);
+        if (settings) onEvent({ ...payload, settings });
+      };
+      subscribe(url, remote, settingsOf('machine'));
+      stopHubRefresh = onPageShown(windowImpl, () => getJSON('/api/settings'), settingsOf('hub'));
     } else {
-      subscribe(machineUrl, remote, onEvent);
+      subscribe(url, remote, onEvent);
     }
   }
 
   function cleanup() {
+    stopHubRefresh?.();
+    stopHubRefresh = null;
     const topics = streamsByImpl.get(EventSourceImpl);
     if (!topics) return;
     for (const [url, onPayload] of subscriptions) {

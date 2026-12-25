@@ -40,6 +40,7 @@ pi-web/
 │   │   └── chatqueue.go        # SQLite-backed per-session chat queue (items + images + paused state)
 │   ├── files/
 │   │   └── files.go            # Bounded read-only dir listing for @mention autocomplete
+│   ├── machines/               # Other machines this pi-web can use: registry, status check, proxy
 │   ├── render/
 │   │   ├── assets.go           # Vite manifest parsing helpers
 │   │   └── json.go             # WriteJSON / WriteJSONError helpers
@@ -67,6 +68,8 @@ pi-web/
 │   │   ├── diff.go             # /api/git/diff, /api/diff/reviews handlers
 │   │   ├── files.go            # /api/files handler + per-cwd file-walk cache
 │   │   ├── settings.go         # Server-backed user settings (/api/settings) + SPA shell helpers
+│   │   ├── machine_proxy.go    # /m/<id>/…: SPA shell for pages, proxy for data
+│   │   ├── machines_api.go     # /api/machines, /api/machines/test, /api/machine-info
 │   │   ├── mcp_servers.go      # /api/mcp-servers: edit pi's user-level <agentDir>/mcp.json (order-preserving, secrets masked)
 │   │   ├── btw.go              # btw scratch-chat registry: get/new + legacy migration (SQLite)
 │   │   ├── auto_title.go       # Auto-title sessions via OneShotPrompt; guards against clobbering user names
@@ -332,6 +335,10 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/api/annotations` | GET/POST/DELETE | `handleAnnotations` | Per-session review annotations; mutations broadcast an `annotations` SSE snapshot (SQLite) |
 | `/api/settings` | GET/POST | `handleGetSettings` / `handleSaveSettings` | Server-backed user settings (SQLite) |
 | `/api/mcp-servers` | GET/POST | `handleGetMcpServers` / `handleUpdateMcpServers` | List and edit the user-level MCP servers in `<agentDir>/mcp.json`, the file pi reads. POST `{action: save\|remove\|set-enabled}`. See [MCP servers](#mcp-servers) |
+| `/api/machines` | GET/POST/DELETE | `handleMachines` | List the hub's machines with their status, add or update one, remove one. Tokens are never returned. See [machines.md](machines.md) |
+| `/api/machines/test` | POST | `handleTestMachine` | Check a URL and token without saving them |
+| `/api/machine-info` | GET | `handleMachineInfo` | What a hub needs to know about this pi-web: `{apiVersion, version, hostname, piReady}` |
+| `/m/<id>/…` | any | `handleMachine` | The SPA shell for pages; `/api/…`, `/events` and `/share` are proxied to that machine |
 | `/api/btw` | GET | `handleGetBtw` | Resolve the btw scratch-chat session for a parent (SQLite) |
 | `/api/btw/new` | POST | `handleNewBtw` | Create a new btw scratch-chat session (SQLite) |
 | `/api/projects` | GET/POST | `handleApiProjects` / `handleUpdateProject` | List projects + filter state (`limit`/`offset`, optional `current` priority + `sessionLimit` bundled summaries, active session IDs per project, `filtered=1` to apply the enabled-projects allowlist with the current project always kept); enable/disable/register/remove, bulk enable-all/disable-all, enable-filter/disable-filter (SQLite) |

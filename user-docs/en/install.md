@@ -237,6 +237,39 @@ PI_WEB_TOKEN=$(openssl rand -hex 16) pi-web
 >
 > Clients can pass the token via the `Authorization: Bearer <token>` header, the `X-Pi-Token` header, or once via `?token=<token>` (or the login prompt). When the token arrives through the query string, pi-web sets a `pi_token` cookie and redirects to the same URL with the token stripped, so it does not linger in the address bar or browser history. Prefer the header form for scripts and automation.
 
+## Use Your Other Machines
+
+One pi-web can show and continue the pi sessions on your other machines, for example a desktop and a home server. You open pi-web on one machine, and it connects to the others over Tailscale. Each machine keeps its own sessions, repos, tools and model login.
+
+> **Security:** anyone who can use this pi-web can run commands on every machine you add to it. Only add machines you own, keep both tokens secret, and add them to a pi-web you trust as much as the machines themselves. Access is one-way: the machine you add cannot use this one.
+
+**On each machine you want to add:**
+
+1. Install pi and log in to a model provider.
+2. Install Tailscale and join the same tailnet.
+3. Install pi-web. It must be a version that has **Settings → Machines**.
+4. Find its URL with `/pi-web status` and its token with `/pi-web token`, both from inside pi. The URL looks like `https://machine.tailnet.ts.net:31415`.
+
+**On the machine you open pi-web on:**
+
+1. Make sure it has a token too. pi-web refuses to add machines without one. Set it with `/pi-web set-token <token>`.
+2. Open **Settings → Machines** and choose **Add machine**.
+3. Enter the Tailscale URL and the other machine's token, choose **Test connection**, then save.
+
+The header now has a button with the current machine's name. Everything on the page belongs to that machine: projects, sessions, files, git, schedules, notes, models and MCP servers. Your theme, fonts, language and sounds stay the same on all of them. You can have different machines open in different tabs. To keep several session tabs open at once, use the Tailscale HTTPS URL: over `http://127.0.0.1` a third one can stop loading.
+
+| Status | What to do |
+|---|---|
+| Ready | Nothing |
+| Offline | Check that the machine is on, connected to Tailscale and running pi-web |
+| Token rejected | Its token has changed. Edit the machine and enter the new one |
+| Needs a pi-web update | Update pi-web on that machine |
+| pi has no usable model | Log in to a model provider in pi on that machine |
+
+Removing a machine only takes it off the list; its sessions stay where they are. To revoke access, for example after losing a laptop, change `PI_WEB_TOKEN` on the machines that were added to it.
+
+The tokens you enter are stored in `~/.pi/agent/pi-web/machines.json`, readable only by your user.
+
 ## Browser Chat
 
 Open a session page and use the composer at the bottom to continue that exact session.
