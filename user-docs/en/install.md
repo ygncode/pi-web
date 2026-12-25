@@ -35,7 +35,7 @@
 
 - [Go](https://go.dev) 1.25+ (only for building from source)
 - `pi` on your `PATH` for browser chat/model switching
-- Optional: `gh` for sharing
+- Optional: `gh` to show and open pull requests
 - On Windows: pi needs a bash shell for its shell tool — [Git for Windows](https://git-scm.com/download/win) is enough (see pi's Windows docs)
 
 ## Install
