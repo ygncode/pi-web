@@ -70,7 +70,9 @@ all its machines. `page` is the page's own machine, empty for the hub.
 - Events of the page's own machine keep their names and data, as on `/events?id=__all__`.
 - Events of the others arrive as `machine-event` with data `{machine, event, data}`.
   Only `status-snapshot`, `status-delta` and `session-index` are passed on.
-- `event: "connection"` with data `{online}` says whether a machine's stream is up.
+- The hub adds `machine-event`s of its own: `event: "connection"` with data
+  `{online}` says whether a machine's stream is up. A remote page's own machine
+  gets them too.
 - It follows the proxy's rules: the stored token, a re-checked URL, no redirects,
   and nothing from other machines when the hub has no token.
 - A lost machine is retried after 1 second, then less often, up to every 10. One
@@ -166,6 +168,8 @@ stream holds one. A session page always holds two:
 |---|---|---|
 | View off, or no machines | `/events?id=__all__` of the page's machine | `/events?id=<session>` of the page's machine |
 | View on | `/api/machines/events?page=<id>` | The same |
+
+Settings and Schedules always use the plain `/events` stream.
 
 The merged stream **replaces** the `__all__` stream; `streamAllMachines()` in
 `app-events.js` swaps it. Never add a third: two tabs would then hold all six
