@@ -76,7 +76,7 @@ For manual installs, binary downloads, or building from source, see [user-docs/i
 
 ## Several Machines
 
-One pi-web can also use the pi sessions on your other machines over Tailscale: add them under **Settings → Machines**, then switch between them from the header. See [how to set it up](user-docs/en/install.md#use-your-other-machines).
+One pi-web can also use the pi sessions on your other machines over Tailscale: add them under **Settings → Machines**, then see the projects and sessions of all of them in one sidebar, or pick one from the header. See [how to set it up](user-docs/en/install.md#use-your-other-machines).
 
 > [!WARNING]
 > Anyone who can use a pi-web can run commands on every machine added to it.

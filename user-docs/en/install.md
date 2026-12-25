@@ -255,12 +255,20 @@ One pi-web can show and continue the pi sessions on your other machines, for exa
 2. Open **Settings → Machines** and choose **Add machine**.
 3. Enter the Tailscale URL and the other machine's token, choose **Test connection**, then save.
 
-The header now has a button with the current machine's name. Everything on the page belongs to that machine: projects, sessions, files, git, schedules, notes, models and MCP servers. Your theme, fonts, language and sounds stay the same on all of them. You can have different machines open in different tabs. To keep several session tabs open at once, use the Tailscale HTTPS URL: over `http://127.0.0.1` a third one can stop loading.
+The header now has a machine button. It starts on **All machines**, which shows everything in one place:
+
+- The sidebar lists every machine's projects and sessions, grouped by machine.
+- **Manage Projects** has a **Machine** menu to choose which machine you are changing.
+- Search (`⌘K`) finds sessions on every machine once you type.
+
+To see one machine at a time, choose it from the header button. pi-web remembers your choice in this browser.
+
+Each session still runs on its own machine, and the message box shows which one. The session's files, git, notes, models and MCP servers belong to that machine, and so do the schedules you open from it. Your theme, fonts, language and sounds stay the same on all of them. You can have sessions from different machines open in different tabs. To keep several session tabs open at once, use the Tailscale HTTPS URL: over `http://127.0.0.1` a third one can stop loading.
 
 | Status | What to do |
 |---|---|
 | Ready | Nothing |
-| Offline | Check that the machine is on, connected to Tailscale and running pi-web |
+| Offline | The other machines keep working. Check that the machine is on, connected to Tailscale and running pi-web |
 | Token rejected | Its token has changed. Edit the machine and enter the new one |
 | Needs a pi-web update | Update pi-web on that machine |
 | pi has no usable model | Log in to a model provider in pi on that machine |
