@@ -246,6 +246,20 @@ test.describe.fixme("two machines", () => {
     await openRemoteSession(page);
   });
 
+  test("a machine whose pi has no model says so", async ({ page }) => {
+    await addRemote(machines);
+    const port = Number(new URL(machines.remote.baseURL).port);
+    await stopServerAndWait(machines.remote);
+    machines.remote = await launchServer(machines.remote.agentDir, port, {
+      token: REMOTE_TOKEN,
+      env: { STUB_PI_NO_MODELS: "1" },
+    });
+    await page.goto(hubUrl("/settings?section=machines"));
+    await expect(page.locator(`[data-machine-row="${REMOTE_ID}"]`)).toContainText(
+      "pi has no usable model",
+    );
+  });
+
   test("a machine that is not in the list is reported as unknown", async ({ page }) => {
     await page.goto(hubUrl("/m/nowhere/"));
     await expect(unavailable(page, "machine_unknown")).toBeVisible();
