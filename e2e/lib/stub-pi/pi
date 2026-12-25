@@ -11,8 +11,11 @@
 //     events. The browser picks up the reply via the fsnotify->SSE reload path.
 //     A prompt carrying images gets " (images: <mime>/<decoded bytes>, …)"
 //     appended to its reply so specs can assert exactly what pi received.
+//   - compact: behaves like pi 1.11's `compact` rpc command (see handleCompact).
 
 import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import readline from "node:readline";
 
 let sessionPath = "";
@@ -127,6 +130,54 @@ function runTextEnd(userText, reply, textEndMs) {
   }, 300);
 }
 
+// A "[[autocompact]]" marker makes the run compact by itself before it
+// answers, as real pi does when the context passes its threshold: inside the
+// run (between agent_start and agent_settled), reason "threshold". The
+// compaction lasts until the compactReleasePath() file exists; the answer
+// follows 2.5 s later.
+function parseAutoCompact(raw) {
+  const m = /\s*\[\[autocompact\]\]\s*/.exec(raw);
+  if (!m) return { text: raw, autoCompact: false };
+  return { text: (raw.slice(0, m.index) + raw.slice(m.index + m[0].length)).trim(), autoCompact: true };
+}
+
+function runAutoCompact(userText, reply) {
+  const before = sessionEntries();
+  const user = messageEntry("user", userText, lastEntryId());
+  appendEntry(user.entry);
+  send({ type: "compaction_start", reason: "threshold" });
+  const compactThenAnswer = () => {
+    if (!fs.existsSync(compactReleasePath())) {
+      activeRunTimer = setTimeout(compactThenAnswer, 50);
+      return;
+    }
+    const tokensBefore = contextTokens(before);
+    const result = {
+      summary: "Stub automatic summary.",
+      firstKeptEntryId: user.id,
+      tokensBefore,
+      estimatedTokensAfter: Math.ceil(tokensBefore / 4),
+      details: { readFiles: [], modifiedFiles: [] },
+    };
+    const { estimatedTokensAfter, ...persisted } = result;
+    const compactionId = nextId();
+    appendEntry({ type: "compaction", id: compactionId, parentId: user.id, timestamp: new Date().toISOString(), ...persisted, fromHook: false });
+    send({ type: "compaction_end", reason: "threshold", result, aborted: false, willRetry: false });
+    send({ type: "message_update", assistantMessageEvent: { type: "text_delta", text: "working…" } });
+    // Keep answering for a moment, so the end of the compaction and the end
+    // of the run are seen apart.
+    activeRunTimer = setTimeout(() => {
+      appendEntry(messageEntry("assistant", reply, compactionId).entry);
+      send({ type: "message_end" });
+      send({ type: "turn_end" });
+      send({ type: "agent_end" });
+      activeRunTimer = null;
+      send({ type: "agent_settled" });
+    }, 2500);
+  };
+  activeRunTimer = setTimeout(compactThenAnswer, 50);
+}
+
 function runSteps(userText, reply, steps, stepMs) {
   const user = messageEntry("user", userText, lastEntryId());
   appendEntry(user.entry);
@@ -171,7 +222,8 @@ function handlePrompt(cmd) {
   const raw = typeof cmd.message === "string" ? cmd.message : JSON.stringify(cmd.message ?? "");
   const { text: stepText, steps, stepMs } = parseSteps(raw);
   const { text: textEndText, textEndMs } = parseTextEnd(stepText);
-  const { text: userText, delay } = parseDelay(textEndText);
+  const { text: autoText, autoCompact } = parseAutoCompact(textEndText);
+  const { text: userText, delay } = parseDelay(autoText);
   const images = Array.isArray(cmd.images) ? cmd.images : [];
   const imageNote = images.length
     ? ` (images: ${images.map((img) => `${img.mimeType}/${Buffer.from(img.data || "", "base64").length}`).join(", ")})`
@@ -191,6 +243,11 @@ function handlePrompt(cmd) {
 
   if (steps > 0) {
     runSteps(userText, reply, steps, stepMs);
+    return;
+  }
+
+  if (autoCompact) {
+    runAutoCompact(userText, reply);
     return;
   }
 
@@ -225,6 +282,155 @@ function handlePrompt(cmd) {
   }, 30);
 }
 
+// ── compact ────────────────────────────────────────────────────────────────
+// Mirrors what real pi (checked against 1.11.0 with a faux provider) does for
+// the `compact` rpc command, because pi-web's handling depends on the details:
+//
+//   - compaction_start / compaction_end events, and NO agent_start or
+//     agent_settled: a manual compaction is not an agent run.
+//   - the command is answered only when the compaction is over; a failure is
+//     an error response ("Nothing to compact (session too small)", "Already
+//     compacted", "Compaction cancelled"), not a dead process.
+//   - on success one `compaction` entry is appended to the session file.
+//     estimatedTokensAfter is in the response and the event, not in the file.
+//   - while it runs, `prompt` is rejected, a second `compact` cancels the
+//     first and starts over, and `abort` cancels it.
+//   - a compact during a run aborts that run first.
+//
+// A "[[compact:…]]" marker makes the next compaction misbehave. It is read
+// from the custom instructions, else from the newest one in the session file
+// (so a spec can seed it in a user message and then use the plain button):
+//   [[compact:slow:MS]]   take MS ms (default 150)
+//   [[compact:held]]      run until the file compactReleasePath() names
+//                         exists, so a spec decides when it ends instead of
+//                         racing a timer on a loaded machine
+//   [[compact:fail:TEXT]] fail with TEXT as the error
+//   [[compact:nothing]]   fail with pi's "Nothing to compact" message
+//   [[compact:hang]]      never answer, and ignore abort (a wedged pi)
+//   [[compact:deaf]]      like held, and acknowledge abort without stopping
+//                         (pi before 0.85.0 cannot cancel a compaction)
+//   [[compact:crash]]     exit mid-compaction
+let compaction = null; // { id, timer, deaf }
+
+function sessionEntries() {
+  try {
+    return fs
+      .readFileSync(sessionPath, "utf8")
+      .split("\n")
+      .filter((l) => l.trim())
+      .map((l) => JSON.parse(l));
+  } catch {
+    return [];
+  }
+}
+
+function compactMarker(instructions, entries) {
+  const pattern = /\[\[compact:(slow|held|fail|nothing|hang|deaf|crash)(?::([^\]]*))?\]\]/g;
+  const fromInstructions = [...String(instructions || "").matchAll(pattern)].pop();
+  if (fromInstructions) return { kind: fromInstructions[1], arg: fromInstructions[2] || "" };
+  const fromFile = [...JSON.stringify(entries).matchAll(pattern)].pop();
+  return fromFile ? { kind: fromFile[1], arg: fromFile[2] || "" } : { kind: "slow", arg: "150" };
+}
+
+// Keep in sync with releaseCompaction() in e2e/tests/compact.spec.ts.
+function compactReleasePath() {
+  return path.join(os.tmpdir(), `${path.basename(sessionPath)}.compact-release`);
+}
+
+function contextTokens(entries) {
+  for (let i = entries.length - 1; i >= 0; i--) {
+    const usage = entries[i]?.message?.role === "assistant" && entries[i].message.usage;
+    if (usage?.totalTokens > 0) return usage.totalTokens;
+  }
+  return Math.ceil(JSON.stringify(entries).length / 4);
+}
+
+function failCompaction(id, message, aborted = false) {
+  const end = { type: "compaction_end", reason: "manual", aborted, willRetry: false };
+  if (!aborted) end.errorMessage = `Compaction failed: ${message}`;
+  send(end);
+  send({ type: "response", id, command: "compact", success: false, error: message });
+}
+
+function cancelCompaction() {
+  if (!compaction) return;
+  clearTimeout(compaction.timer);
+  const { id } = compaction;
+  compaction = null;
+  failCompaction(id, "Compaction cancelled", true);
+}
+
+function handleCompact(cmd) {
+  // Real pi aborts whatever is running before it compacts.
+  if (activeRunTimer !== null) {
+    clearTimeout(activeRunTimer);
+    activeRunTimer = null;
+    send({ type: "agent_end" });
+    send({ type: "agent_settled", aborted: true });
+  }
+  cancelCompaction();
+  send({ type: "compaction_start", reason: "manual" });
+
+  const entries = sessionEntries();
+  const conversation = entries.filter((e) => e.type === "message" || e.type === "compaction");
+  const marker = compactMarker(cmd.customInstructions, entries);
+  if (conversation.at(-1)?.type === "compaction") {
+    failCompaction(cmd.id, "Already compacted");
+    return;
+  }
+  if (marker.kind === "nothing" || conversation.length === 0) {
+    failCompaction(cmd.id, "Nothing to compact (session too small)");
+    return;
+  }
+  if (marker.kind === "fail") {
+    failCompaction(cmd.id, marker.arg || "stub compaction failure");
+    return;
+  }
+  if (marker.kind === "hang") {
+    compaction = { id: cmd.id, timer: null, hang: true };
+    return;
+  }
+  if (marker.kind === "crash") {
+    setTimeout(() => process.exit(1), 100);
+    compaction = { id: cmd.id, timer: null };
+    return;
+  }
+
+  const finish = () => {
+    compaction = null;
+    const tokensBefore = contextTokens(entries);
+    const result = {
+      summary: `Stub summary of ${conversation.length} entries.` +
+        (cmd.customInstructions ? ` Instructions: ${cmd.customInstructions}` : ""),
+      firstKeptEntryId: conversation.at(-1).id,
+      tokensBefore,
+      estimatedTokensAfter: Math.ceil(tokensBefore / 4),
+      usage: { input: 10, output: 5, cacheRead: 0, cacheWrite: 0, totalTokens: 15 },
+      details: { readFiles: [], modifiedFiles: [] },
+    };
+    const { estimatedTokensAfter, ...persisted } = result;
+    appendEntry({
+      type: "compaction",
+      id: nextId(),
+      parentId: lastEntryId(),
+      timestamp: new Date().toISOString(),
+      ...persisted,
+      fromHook: false,
+    });
+    send({ type: "compaction_end", reason: "manual", result, aborted: false, willRetry: false });
+    respond(cmd.id, "compact", result);
+  };
+  if (marker.kind === "held" || marker.kind === "deaf") {
+    const poll = () => {
+      if (fs.existsSync(compactReleasePath())) finish();
+      else compaction.timer = setTimeout(poll, 50);
+    };
+    compaction = { id: cmd.id, timer: setTimeout(poll, 50), deaf: marker.kind === "deaf" };
+    return;
+  }
+  compaction = { id: cmd.id, timer: setTimeout(finish, Number(marker.arg) || 150) };
+}
+
 function handle(cmd) {
   switch (cmd.type) {
     case "switch_session":
@@ -232,7 +438,7 @@ function handle(cmd) {
       respond(cmd.id, "switch_session", {});
       break;
     case "get_state":
-      respond(cmd.id, "get_state", { thinkingLevel, model });
+      respond(cmd.id, "get_state", { thinkingLevel, model, isCompacting: compaction !== null });
       break;
     case "set_model":
       model = { id: cmd.modelId, name: cmd.modelId, provider: cmd.provider };
@@ -243,6 +449,8 @@ function handle(cmd) {
       respond(cmd.id, "set_thinking_level", { thinkingLevel });
       break;
     case "abort":
+      if (compaction?.hang) return; // wedged: no answer to anything
+      if (compaction && !compaction.deaf) cancelCompaction();
       if (activeRunTimer !== null) {
         clearTimeout(activeRunTimer);
         activeRunTimer = null;
@@ -255,7 +463,20 @@ function handle(cmd) {
       respond(cmd.id, "get_commands", { commands: COMMANDS });
       break;
     case "prompt":
+      if (compaction) {
+        send({
+          type: "response",
+          id: cmd.id,
+          command: "prompt",
+          success: false,
+          error: "Cannot submit a prompt while compaction is in progress. Wait for compaction to finish and retry.",
+        });
+        break;
+      }
       handlePrompt(cmd);
+      break;
+    case "compact":
+      handleCompact(cmd);
       break;
     default:
       if (cmd.id) respond(cmd.id, cmd.type || "unknown", {});
