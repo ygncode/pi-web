@@ -32,7 +32,7 @@ const posts = () =>
   fetch.mock.calls
     .filter(([, init]) => init?.method === 'POST')
     .map(([url, { body }]) => [url, JSON.parse(body)]);
-const choose = (id) => fireEvent.change(q('[data-projects-machine]'), { target: { value: id } });
+const choose = (id) => fireEvent.change(q('#projectsMachine'), { target: { value: id } });
 function deferred() {
   let resolve;
   const promise = new Promise((done) => (resolve = done));
@@ -69,7 +69,7 @@ it('without the all view shows only the page machine', async () => {
   showAllMachines(false);
   render(ProjectsModal, { open: true });
   await waitFor(() => expect(paths()).toEqual(['/repo/a', '/repo/b']));
-  expect(q('[data-projects-machine]')).toBeNull();
+  expect(q('#projectsMachine')).toBeNull();
   expect(fetch.mock.calls.map(([url]) => url)).toEqual(['/api/projects']);
 });
 
@@ -77,13 +77,13 @@ it('starts on the page machine and goes back to it when reopened', async () => {
   window.history.replaceState({}, '', '/m/pirc/');
   const { rerender } = render(ProjectsModal, { open: true });
   await waitFor(() => expect(paths()).toEqual(['/repo/a', '/remote']));
-  expect(q('[data-projects-machine]').value).toBe('pirc');
+  expect(q('#projectsMachine').value).toBe('pirc');
   await choose('');
   await waitFor(() => expect(paths()).toEqual(['/repo/a', '/repo/b']));
   await rerender({ open: false });
   await rerender({ open: true });
   await waitFor(() => expect(paths()).toEqual(['/repo/a', '/remote']));
-  expect(q('[data-projects-machine]').value).toBe('pirc');
+  expect(q('#projectsMachine').value).toBe('pirc');
 });
 
 it('sends every change to the chosen machine and refreshes only its index', async () => {

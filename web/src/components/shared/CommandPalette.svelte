@@ -354,7 +354,6 @@
           type="button"
           class="palette-result"
           class:palette-result--selected={i === selectedIndex}
-          data-palette-session-machine={showsAllMachines() ? session.machineId : undefined}
           bind:this={resultButtons[i]}
           onclick={() => selectVisible(i)}
         >
@@ -369,7 +368,9 @@
               >
             {/if}
             {#if session.machineLabel}
-              <span class="palette-result-machine">{session.machineLabel}</span>
+              <span class="palette-result-machine" data-palette-session-machine
+                >{session.machineLabel}</span
+              >
             {/if}
           </span>
           <span class="palette-result-meta">{session.meta}</span>

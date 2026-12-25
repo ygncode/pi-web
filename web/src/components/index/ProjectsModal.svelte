@@ -166,11 +166,7 @@
     {#if choices.length > 0}
       <div class="projects-machine">
         <label for="projectsMachine">{t('machines.choose')}</label>
-        <select
-          id="projectsMachine"
-          data-projects-machine
-          bind:value={() => machineId, (id) => (chosenId = id)}
-        >
+        <select id="projectsMachine" bind:value={() => machineId, (id) => (chosenId = id)}>
           {#each choices as { id, name, status } (id)}
             <option value={id}
               >{status === 'ready' ? name : `${name} (${machineStatusLabel(status)})`}</option
