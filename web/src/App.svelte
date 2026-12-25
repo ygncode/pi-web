@@ -229,7 +229,9 @@
     checkMachine = () => {
       if (!remote || !active) return;
       if (probe) return probe;
-      probe = machineErrorFromProbe({ signal: AbortSignal.timeout?.(5000) })
+      // Longer than the proxy's 5s connect and 5s TLS limits: giving up first
+      // would hide its machine_offline answer for a machine that is asleep.
+      probe = machineErrorFromProbe({ signal: AbortSignal.timeout?.(12_000) })
         .then((code) => {
           if (!active) return;
           if (code !== null) machineErrorCode = code;
