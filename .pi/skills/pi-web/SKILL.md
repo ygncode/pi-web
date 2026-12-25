@@ -1,6 +1,6 @@
 ---
 name: pi-web
-description: Control pi-web from a session through its local API. Use when the user wants to list, find, read, create, rename, fork, clone, archive, delete or download sessions; send a prompt to another session or start one in another project; add, hide or remove projects; create or manage schedules, cron jobs and reminders; read or write the project notes (scratchpad); change pi-web settings such as theme, language, fonts or notifications; create, edit, remove or switch color themes; switch a session's model or thinking level; manage the chat queue, annotations or diff review comments; or check, update or restart pi-web. Slash command /skill:pi-web.
+description: Control pi-web from a session through its local API. Use when the user wants to list, find, read, create, rename, fork, clone, archive, delete or download sessions; send a prompt to another session or start one in another project; add, hide or remove projects; create or manage schedules, cron jobs and reminders; read or write the project notes (scratchpad); change pi-web settings such as theme, language, fonts or notifications; create, edit, remove or switch color themes; switch a session's model or thinking level; manage the chat queue, annotations or diff review comments; check, update or restart pi-web; or do any of this on the user's other machines, such as "start a session on pirc" or "what is running on all my machines", and list, add or remove those machines. Slash command /skill:pi-web.
 ---
 
 # pi-web
@@ -25,6 +25,32 @@ Wherever a command takes `SESSION`, pass one of:
 - the full `.jsonl` id that `session list` prints
 
 Several matches are an error that lists the candidates; pick one by UUID. Sessions in projects hidden from the sidebar are found only by their full `.jsonl` id (`session list --project PATH` shows them).
+
+## Other machines
+
+This pi-web can use the pi-web on the user's other machines. `--machine NAME` runs a command there, and works anywhere in the command:
+
+```bash
+pi-web-ctl machine list                        # name, id, url, status, version; `this` marks this computer
+pi-web-ctl session list --machine pirc
+pi-web-ctl session list --machine all          # every machine; also `project list`
+pi-web-ctl session new --machine pirc --project /home/me/app --message TEXT
+```
+
+- `NAME` is a name or id from `machine list`. Without `--machine`, a command stays on this computer.
+- With `--machine all`, `errors` names the machines that did not answer. Tell the user about them. For what is running everywhere, use `project list --machine all`: `runningSessionIds` lists running sessions.
+- `current` does not exist on another machine. `--project` is required there for `session new`, `schedule create`, `notes` and `btw new`: an absolute path on that machine. A quoted `'~/app'` also works for `session new`.
+- Access is one-way: a session on another machine cannot message back to this one. Do not ask it to report here; read it from here with `session status` or `session read`, or use `session send --wait`.
+- Themes, `server` and most settings belong to this pi-web and refuse `--machine`. A machine has its own `auto-title`, `auto-title-mode`, `auto-title-model`, `terminal-live` and `show-btw`.
+
+```bash
+pi-web-ctl machine test NAME
+pi-web-ctl machine add --url https://pirc.tailnet.ts.net [--name NAME] --token-file FILE   # `-` reads stdin
+pi-web-ctl machine rename NAME NEWNAME
+pi-web-ctl machine remove NAME --yes           # its sessions stay on it
+```
+
+Add or remove a machine only when the user asked for it: adding one lets this pi-web run commands there. The token is that machine's `PI_WEB_TOKEN`. Have the user put it in a file; never ask for it in the chat, read it or print it. `machine add` saves the machine even when the check fails, so report the `status` it prints.
 
 ## Sessions
 
@@ -162,6 +188,6 @@ pi-web-ctl api METHOD /path?query [--json BODY]     # any endpoint without a com
 
 ## Rules
 
-- `session delete`, `project delete`, `theme remove`, `server update` and `server restart` refuse to run without `--yes`. Pass it only after the user has confirmed that exact action. Restarting pi-web stops every run pi-web started, possibly including this session's.
+- `session delete`, `project delete`, `theme remove`, `machine remove`, `server update` and `server restart` refuse to run without `--yes`. Pass it only after the user has confirmed that exact action. Restarting pi-web stops every run pi-web started, possibly including this session's.
 - Do not cancel, rename, archive or send prompts to sessions the user did not point you at.
 - After a change, say what changed. For a new session, give its name and URL.

@@ -7,20 +7,29 @@ itself; `api` reaches any endpoint without a dedicated command.
 
 Talks to 127.0.0.1 using the port in pi-web-state.json. Auth uses X-Pi-Token
 (never a ?token= query — that 302s and skips the API handler).
+
+--machine sends a command to another machine through this pi-web's
+/m/<id>/ proxy, so only this pi-web's own token is ever used.
 """
 
 from __future__ import annotations
 
 import argparse
+import copy
+import http.client
 import json
 import mimetypes
+import ntpath
 import os
+import posixpath
+import re
 import sys
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
+from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -118,8 +127,27 @@ BOOL_SETTING_KEYS = {
 }
 
 
+# MACHINE_SETTING_KEYS in web/src/shared/settings-store.js: the settings a
+# machine's own server acts on. The rest belong to the pi-web in the browser.
+MACHINE_SETTING_KEYS = {
+    "pi-web:v1:auto-title:enabled",
+    "pi-web:v1:auto-title:mode",
+    "pi-web:v1:auto-title:model",
+    "pi-web:v1:terminal-live:enabled",
+    "pi-web:v1:show-btw-in-index",
+}
+
+UNUSABLE_MACHINE_STATUS = {
+    "offline": "is offline, not on Tailscale, or its pi-web is not running",
+    "unauthorized": "rejected its saved token; enter the new one in pi-web's settings",
+    "outdated": "runs a pi-web version this one cannot work with; update pi-web there",
+}
+
+
 class CtlError(Exception):
     """User-facing CLI error; main() prints the message and exits 1."""
+
+    http_status = None
 
 
 def agent_dir(env=None, homedir=None):
@@ -276,6 +304,40 @@ class Client:
         self.timeout = timeout
         self.base_url = discover_base_url(env=self.env, homedir=self.homedir)
         self.token = read_token(env=self.env, homedir=self.homedir)
+        self.machine = None  # the other machine requests go to; None is this computer
+        self.all_machines = None  # every machine, for --machine all
+
+    def list_machines(self):
+        """This computer (id None) first, then the machines added to its pi-web."""
+        try:
+            data = self.request("GET", "/api/machines")
+        except CtlError as err:
+            if err.http_status != 404:
+                raise
+            raise CtlError("using several machines needs a newer pi-web; update this one first") from err
+        this = {"id": None, "name": data["self"]["name"], "url": self.base_url, "this": True}
+        return [this] + [{**machine, "this": False} for machine in data["machines"]]
+
+    def on_machine(self, machine):
+        """A client whose requests go to one entry of list_machines()."""
+        if machine["this"]:
+            return self
+        problem = UNUSABLE_MACHINE_STATUS.get(machine.get("status"))
+        if problem:
+            raise CtlError(f"{machine['name']} {problem}")
+        client = copy.copy(self)
+        client.machine = machine
+        return client
+
+    def route(self, path):
+        """Put a page or API path under /m/<id> when it belongs to another machine."""
+        if self.machine is None:
+            return path
+        pathname = path.split("?", 1)[0]
+        # The server would redirect /m/<id>/../… to this pi-web's own data.
+        if posixpath.normpath(pathname) != pathname:
+            raise CtlError(f"not a plain path: {pathname}")
+        return f"/m/{self.machine['id']}{path}"
 
     def health_ok(self):
         url = self.base_url + "/"
@@ -300,7 +362,8 @@ class Client:
 
         raw=True returns the response bytes (JSONL download).
         """
-        url = self.base_url + path
+        url = self.base_url + self.route(path)
+        where = f"{self.machine['name']}: " if self.machine else ""
         if _url_has_token_query(url):
             raise CtlError("refusing to put the token in the query string")
         headers = request_headers(self.token)
@@ -314,9 +377,11 @@ class Client:
             with self.urlopen(req, timeout=timeout or self.timeout) as resp:
                 payload = resp.read()
         except urllib.error.HTTPError as err:
-            raise CtlError(_api_error_message(err.read(), err)) from err
-        except OSError as err:
-            raise CtlError(f"request failed: {err}") from err
+            failure = CtlError(where + _api_error_message(err.read(), err))
+            failure.http_status = err.code
+            raise failure from err
+        except (OSError, http.client.HTTPException) as err:
+            raise CtlError(f"{where}request failed: {err}") from err
         if raw:
             return payload
         if not payload:
@@ -324,7 +389,7 @@ class Client:
         try:
             return json.loads(payload.decode())
         except (json.JSONDecodeError, UnicodeDecodeError) as err:
-            raise CtlError(f"pi-web returned non-JSON: {payload[:200]!r}") from err
+            raise CtlError(f"{where}pi-web returned non-JSON: {payload[:200]!r}") from err
 
 
 def _api_error_message(raw, err):
@@ -343,6 +408,87 @@ def _api_error_message(raw, err):
 def emit(payload):
     json.dump(payload, sys.stdout, indent=2)
     sys.stdout.write("\n")
+
+
+def find_machine(machines, name):
+    """The one entry whose id or name is `name`; "this" is this computer."""
+    wanted = name.strip().casefold()
+    hits = [
+        m
+        for m in machines
+        if wanted in ((m["id"] or "").casefold(), m["name"].casefold()) or (m["this"] and wanted == "this")
+    ]
+    if len(hits) == 1:
+        return hits[0]
+    shown = ", ".join(f"{m['name']} ({'this computer' if m['this'] else 'id ' + m['id']})" for m in hits or machines)
+    if hits:
+        raise CtlError(f"{name!r} matches several machines; use a name or id only one of them has: {shown}")
+    raise CtlError(f"unknown machine {name!r}; known machines: {shown or 'none'}")
+
+
+def select_machine(client, args):
+    """Apply --machine: the client the command should run with."""
+    machines = client.list_machines()
+    if args.machine.strip().casefold() == "all":
+        if args.group not in ("session", "project") or args.action != "list":
+            raise CtlError("--machine all only works with `session list` and `project list`; name one machine")
+        client = copy.copy(client)
+        client.all_machines = machines
+        return client
+    machine = find_machine(machines, args.machine)
+    if not machine["this"]:
+        if args.group in ("theme", "server", "machine"):
+            raise CtlError(
+                f"`{args.group}` commands are about this pi-web and cannot run on {machine['name']}; drop --machine"
+            )
+        if args.group == "settings" and args.key and resolve_setting_key(args.key) not in MACHINE_SETTING_KEYS:
+            own = ", ".join(sorted(alias for alias, key in SETTING_ALIASES.items() if key in MACHINE_SETTING_KEYS))
+            raise CtlError(
+                f"{args.key} belongs to this pi-web, not to {machine['name']}; drop --machine. "
+                f"Settings of another machine: {own}"
+            )
+    return client.on_machine(machine)
+
+
+def merge_lists(client, args, fetch, sort_key):
+    """Merge fetch(client, limit) -> (total, items) from every machine into one page.
+
+    Returns {total, items, errors}, errors only when a machine did not answer.
+    """
+    limited = args.limit is not None and args.limit > 0
+    start = max(args.offset or 0, 0) if limited else 0
+    end = start + args.limit if limited else None
+    merged = {"total": 0, "items": []}
+    errors = []
+    for machine in client.all_machines:
+        try:
+            total, items = fetch(client.on_machine(machine), end)
+        except CtlError as err:
+            errors.append({"machine": machine["name"], "error": str(err)})
+            continue
+        merged["total"] += total
+        merged["items"] += [{"machine": machine["name"], **item} for item in items]
+    merged["items"] = sorted(merged["items"], key=sort_key)[start:end]
+    if errors:
+        merged["errors"] = errors
+    return merged
+
+
+def machine_path(path, where, home_ok=False):
+    """Check a path on another machine, where this computer's cwd and home mean nothing.
+
+    home_ok: the endpoint expands a leading ~/ itself.
+    """
+    path = (path or "").strip()
+    if not path:
+        raise CtlError(f"--project is required with --machine: give an absolute path on {where}")
+    if home_ok and path.startswith("~/"):
+        return path
+    if posixpath.isabs(path):
+        return posixpath.normpath(path)
+    if ntpath.splitdrive(path)[0] and ntpath.isabs(path):
+        return ntpath.normpath(path)
+    raise CtlError(f"{path!r} must be an absolute path on {where}")
 
 
 def _resolve_schedule(client, token):
@@ -408,7 +554,7 @@ def cmd_schedule_create(client, args):
         )
     timezone = resolve_timezone(args.timezone)
     provider, model_id = split_model(args.model)
-    project = args.project if args.project is not None else os.getcwd()
+    project = _project_path(client, args)
     name = (args.name or "").strip() or default_name(instructions)
     body = {
         "name": name,
@@ -433,7 +579,7 @@ def cmd_schedule_update(client, args):
     if args.instructions:
         overrides["instructions"] = args.instructions
     if args.project is not None:
-        overrides["projectPath"] = args.project
+        overrides["projectPath"] = _project_path(client, args)
     if args.timezone is not None:
         overrides["timezone"] = resolve_timezone(args.timezone)
     if args.thinking is not None:
@@ -486,7 +632,9 @@ def cmd_schedule_runs(client, args):
     emit(client.request("GET", f"/api/schedule/runs?id={sc['id']}"))
 
 
-def _project_path(args):
+def _project_path(client, args):
+    if client.machine:
+        return machine_path(args.project, client.machine["name"])
     if args.project is not None:
         return args.project
     return os.getcwd()
@@ -499,12 +647,12 @@ def notes_append_chunk(existing, text):
 
 
 def cmd_notes_read(client, args):
-    project = _project_path(args)
+    project = _project_path(client, args)
     emit(client.request("GET", "/api/scratchpad?project=" + urllib.parse.quote(project)))
 
 
 def cmd_notes_append(client, args):
-    project = _project_path(args)
+    project = _project_path(client, args)
     text = args.text if args.text is not None else ""
     existing = ""
     try:
@@ -522,7 +670,7 @@ def cmd_notes_append(client, args):
 
 
 def cmd_notes_replace(client, args):
-    project = _project_path(args)
+    project = _project_path(client, args)
     emit(
         client.request(
             "POST",
@@ -563,7 +711,11 @@ def cmd_settings_get(client, args):
         key = resolve_setting_key(args.key)
         emit({"key": key, "value": settings.get(key, "")})
         return
-    emit({"settings": settings, "aliases": SETTING_ALIASES})
+    aliases = SETTING_ALIASES
+    if client.machine:
+        settings = {key: value for key, value in settings.items() if key in MACHINE_SETTING_KEYS}
+        aliases = {alias: key for alias, key in aliases.items() if key in MACHINE_SETTING_KEYS}
+    emit({"settings": settings, "aliases": aliases})
 
 
 def cmd_settings_set(client, args):
@@ -585,6 +737,12 @@ def _query(path, **params):
 
 def _abs_path(path):
     return os.path.abspath(os.path.expanduser(path))
+
+
+def _abs_project(client, path, home_ok=False):
+    if client.machine:
+        return machine_path(path, client.machine["name"], home_ok)
+    return _abs_path(path) if path else os.getcwd()
 
 
 def _require_yes(args, what):
@@ -626,6 +784,8 @@ def resolve_session(client, token, archived=False):
     if not token:
         raise CtlError("session is required: `current`, a session id, a UUID or a name")
     if token in ("current", "."):
+        if client.machine:
+            raise CtlError(f"`{token}` is the session you are in, which is not on {client.machine['name']}")
         return current_session_id(client.env)
     if token.endswith(".jsonl"):
         return os.path.basename(token)
@@ -638,7 +798,7 @@ def resolve_session(client, token, archived=False):
 
 
 def session_url(client, session_id):
-    return client.base_url + _query("/session", id=session_id)
+    return client.base_url + client.route(_query("/session", id=session_id))
 
 
 def summary_row(sm):
@@ -779,12 +939,32 @@ def wait_for_reply(client, session_id, before_total, timeout):
         _sleep(1)
 
 
+def _newest_first(row):
+    # fromisoformat only accepts Z and any number of decimals from Python 3.11 on.
+    parts = re.fullmatch(r"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)(\.\d+)?(Z|[+-]\d\d:\d\d)", row["lastActivity"])
+    if not parts:
+        return float("inf")
+    seconds, fraction, zone = parts.groups()
+    try:
+        return -(datetime.fromisoformat(seconds + zone.replace("Z", "+00:00")).timestamp() + float(fraction or 0))
+    except ValueError:
+        return float("inf")
+
+
 def cmd_session_list(client, args):
-    project = _abs_path(args.project) if args.project else None
-    data = client.request(
-        "GET", _query("/api/sessions", project=project, q=args.query, limit=args.limit, offset=args.offset)
-    )
-    emit({"total": data.get("total", 0), "sessions": [summary_row(sm) for sm in data.get("sessions") or []]})
+    def fetch(client, project, limit, offset=None):
+        data = client.request("GET", _query("/api/sessions", project=project, q=args.query, limit=limit, offset=offset))
+        return data.get("total", 0), [summary_row(sm) for sm in data.get("sessions") or []]
+
+    if client.all_machines:
+        project = machine_path(args.project, "every machine") if args.project else None
+        merged = merge_lists(client, args, lambda one, limit: fetch(one, project, limit), _newest_first)
+        merged["sessions"] = merged.pop("items")
+        emit(merged)
+        return
+    project = _abs_project(client, args.project) if args.project else None
+    total, rows = fetch(client, project, args.limit, args.offset)
+    emit({"total": total, "sessions": rows})
 
 
 def cmd_session_get(client, args):
@@ -818,7 +998,7 @@ def cmd_session_read(client, args):
 
 
 def cmd_session_new(client, args):
-    path = _abs_path(args.project) if args.project else os.getcwd()
+    path = _abs_project(client, args.project, home_ok=True)
     body = {"path": path}
     if args.like:
         body["sourceSessionId"] = resolve_session(client, args.like)
@@ -849,7 +1029,7 @@ def cmd_session_rename(client, args):
 def cmd_session_send(client, args):
     sid = resolve_session(client, args.target)
     message, files = _chat_form(args)
-    is_current = sid == os.path.basename((client.env.get("PI_SESSION_FILE") or "").strip())
+    is_current = client.machine is None and sid == os.path.basename((client.env.get("PI_SESSION_FILE") or "").strip())
     if args.wait and is_current:
         raise CtlError("--wait on the current session would wait for this very turn to end")
     data, content_type = encode_multipart({"message": message}, files)
@@ -860,7 +1040,13 @@ def cmd_session_send(client, args):
     sent = client.request("POST", _query("/api/chat", id=sid), data=data, content_type=content_type, timeout=60)
     sent.update(id=sid, url=session_url(client, sid))
     if args.wait:
-        entries = wait_for_reply(client, sid, before_total, args.timeout)
+        try:
+            entries = wait_for_reply(client, sid, before_total, args.timeout)
+        except CtlError as err:
+            if client.machine is None:
+                raise
+            # A lost connection must not look like a message that was never sent.
+            raise CtlError(f"the message was sent, so do not send it again, but there is no reply yet: {err}") from err
         sent.update(status="done", reply=last_assistant_text(entries))
     emit(sent)
 
@@ -990,6 +1176,16 @@ def cmd_queue_pause(client, args):
 
 def cmd_project_list(client, args):
     filtered = "1" if args.filtered else None
+    if client.all_machines:
+
+        def fetch(one, limit):
+            data = one.request("GET", _query("/api/projects", filtered=filtered, limit=limit))
+            return data.get("total", 0), data.get("projects") or []
+
+        merged = merge_lists(client, args, fetch, lambda p: (-p["sessionCount"], p["path"]))
+        merged["projects"] = merged.pop("items")
+        emit(merged)
+        return
     emit(client.request("GET", _query("/api/projects", filtered=filtered, limit=args.limit, offset=args.offset)))
 
 
@@ -998,7 +1194,8 @@ def cmd_project_recent(client, _args):
 
 
 def cmd_project_update(client, args):
-    emit(client.request("POST", "/api/projects", {"action": args.project_action, "path": _abs_path(args.path)}))
+    path = _abs_project(client, args.path, home_ok=args.project_action == "register")
+    emit(client.request("POST", "/api/projects", {"action": args.project_action, "path": path}))
 
 
 def cmd_project_bulk(client, args):
@@ -1010,12 +1207,12 @@ def cmd_project_filter(client, args):
 
 
 def cmd_project_archive(client, args):
-    emit(client.request("POST", "/api/archive", {"action": args.archive_action, "project": _abs_path(args.path)}))
+    emit(client.request("POST", "/api/archive", {"action": args.archive_action, "project": _abs_project(client, args.path)}))
 
 
 def cmd_project_delete(client, args):
     _require_yes(args, "deleting every session of a project")
-    body = {"action": "delete", "project": _abs_path(args.path), "archived": args.archived}
+    body = {"action": "delete", "project": _abs_project(client, args.path), "archived": args.archived}
     emit(client.request("POST", "/api/archive", body))
 
 
@@ -1074,7 +1271,7 @@ def cmd_btw_get(client, args):
 
 
 def cmd_btw_new(client, args):
-    body = {"path": _abs_path(args.project) if args.project else os.getcwd()}
+    body = {"path": _abs_project(client, args.project, home_ok=True)}
     if args.parent:
         body["parent"] = resolve_session(client, args.parent)
     emit(client.request("POST", "/api/btw/new", body))
@@ -1117,6 +1314,68 @@ def cmd_server_update(client, args):
 def cmd_server_restart(client, args):
     _require_yes(args, "restarting pi-web (it stops every pi-web run, including this session's)")
     emit(client.request("POST", "/api/restart", {}))
+
+
+def cmd_machine_list(client, _args):
+    machines = client.list_machines()
+    info = client.request("GET", "/api/machine-info")
+    machines[0].update(status="ready" if info.get("piReady") else "pi_not_ready", version=info.get("version"))
+    emit({"machines": machines})
+
+
+def _added_machines(client):
+    return [machine for machine in client.list_machines() if not machine["this"]]
+
+
+def cmd_machine_test(client, args):
+    machine = find_machine(_added_machines(client), args.target)
+    # Without a token the server uses the one it saved for this URL.
+    result = client.request("POST", "/api/machines/test", {"url": machine["url"], "token": ""})
+    emit({"id": machine["id"], "name": machine["name"], **result})
+
+
+def _read_machine_token(path):
+    # Neither error may repeat the value: someone could pass the token itself.
+    try:
+        token = (sys.stdin.read() if path == "-" else Path(path).read_text()).strip()
+    except (OSError, ValueError):
+        raise CtlError("could not read the token file; --token-file takes a path, or - for stdin") from None
+    if not token:
+        raise CtlError("the token file is empty")
+    return token
+
+
+def _check_machine_name(name, others):
+    wanted = name.strip().casefold()
+    if not wanted:
+        raise CtlError("the name is empty")
+    taken = {"all", "this"} | {(m["id"] or "").casefold() for m in others} | {m["name"].casefold() for m in others}
+    if wanted in taken:
+        raise CtlError(f"{name!r} already means something to --machine; choose another name")
+
+
+def cmd_machine_add(client, args):
+    machines = client.list_machines()
+    if args.name is not None:
+        _check_machine_name(args.name, machines)
+    token = _read_machine_token(args.token_file)
+    check = client.request("POST", "/api/machines/test", {"url": args.url, "token": token})
+    saved = client.request("POST", "/api/machines", {"url": args.url, "name": args.name or "", "token": token})
+    emit({"ok": True, **saved, "status": check.get("status"), "version": check.get("version")})
+
+
+def cmd_machine_rename(client, args):
+    machines = client.list_machines()
+    machine = find_machine([m for m in machines if not m["this"]], args.target)
+    _check_machine_name(args.name, [m for m in machines if m is not machine])
+    emit({"ok": True, **client.request("POST", "/api/machines", {"id": machine["id"], "name": args.name})})
+
+
+def cmd_machine_remove(client, args):
+    _require_yes(args, "removing a machine (its token is forgotten; its sessions stay on it)")
+    machine = find_machine(_added_machines(client), args.target)
+    client.request("DELETE", _query("/api/machines", id=machine["id"]))
+    emit({"ok": True, "removed": machine["name"]})
 
 
 def _theme_css(args):
@@ -1195,7 +1454,7 @@ def _add_schedule_write_flags(parser, *, for_update=False):
     inst = parser.add_argument("--instructions")
     if not for_update:
         inst.required = True
-    parser.add_argument("--project", help="Project path (default: current directory)")
+    parser.add_argument("--project", help="Project path (default: current directory; required on another machine)")
     parser.add_argument("--timezone", help="IANA name or alias (sg, jst, utc, pt, et, …)")
     parser.add_argument("--model", help="provider/id")
     parser.add_argument("--thinking")
@@ -1261,16 +1520,17 @@ def build_parser():
 
     notes = sub.add_parser("notes", help="Read or write the per-project scratchpad")
     notes_sub = notes.add_subparsers(dest="action", required=True)
+    notes_project_help = "Project path (default: current directory; required on another machine)"
     p = notes_sub.add_parser("read")
-    p.add_argument("--project")
+    p.add_argument("--project", help=notes_project_help)
     p.set_defaults(func=cmd_notes_read)
     p = notes_sub.add_parser("append")
     p.add_argument("--text", required=True)
-    p.add_argument("--project")
+    p.add_argument("--project", help=notes_project_help)
     p.set_defaults(func=cmd_notes_append)
     p = notes_sub.add_parser("replace")
     p.add_argument("--text", required=True)
-    p.add_argument("--project")
+    p.add_argument("--project", help=notes_project_help)
     p.set_defaults(func=cmd_notes_replace)
 
     settings = sub.add_parser("settings", help="Read or change pi-web settings")
@@ -1315,7 +1575,7 @@ def build_parser():
     p.add_argument("--max-chars", type=int, default=2000, help="Clip each block (0 = no clipping)")
     p.add_argument("--json", action="store_true", help="Raw entries")
     p = command(session, "new", cmd_session_new, "Create a session, optionally named and started", target=False)
-    p.add_argument("--project", help="Working directory (default: current directory)")
+    p.add_argument("--project", help="Working directory (default: current directory; required on another machine)")
     p.add_argument("--name")
     p.add_argument("--model", help="provider/id")
     p.add_argument("--thinking", help="off, minimal, low, medium, high, xhigh")
@@ -1428,12 +1688,27 @@ def build_parser():
     p.add_argument("--parent", metavar="SESSION")
     p = command(btw, "new", cmd_btw_new, "Start a fresh side chat", target=False)
     p.add_argument("--parent", metavar="SESSION")
-    p.add_argument("--project", help="Working directory (default: current directory)")
+    p.add_argument("--project", help="Working directory (default: current directory; required on another machine)")
 
     models = group("models", "Models pi can use")
     p = command(models, "list", cmd_models_list, "Available models as provider/id", target=False)
     p.add_argument("--refresh", action="store_true")
     p.add_argument("--full", action="store_true", help="Every field pi reports")
+
+    machine = group("machine", "The other machines this pi-web can use")
+    command(machine, "list", cmd_machine_list, "This computer and the added machines, with status", target=False)
+    p = command(machine, "test", cmd_machine_test, "Check the connection to a machine", target=False)
+    p.add_argument("target", metavar="NAME", help="Name or id")
+    p = command(machine, "add", cmd_machine_add, "Let this pi-web use another machine", target=False)
+    p.add_argument("--url", required=True, help="https://machine.tailnet.ts.net[:port]")
+    p.add_argument("--name", help="Default: its Tailscale name")
+    p.add_argument("--token-file", required=True, help="File holding that machine's PI_WEB_TOKEN (- for stdin)")
+    p = command(machine, "rename", cmd_machine_rename, "Change a machine's name; its id stays", target=False)
+    p.add_argument("target", metavar="NAME", help="Name or id")
+    p.add_argument("name", metavar="NEWNAME")
+    p = command(machine, "remove", cmd_machine_remove, "Forget a machine; its sessions stay on it", target=False)
+    p.add_argument("target", metavar="NAME", help="Name or id")
+    p.add_argument("--yes", action="store_true", help="Required: the user confirmed")
 
     server = group("server", "The pi-web server itself")
     command(server, "status", cmd_server_status, "Address and version of the running server", target=False)
@@ -1483,7 +1758,19 @@ def build_parser():
     p.add_argument("--timeout", type=int, default=60)
     p.set_defaults(func=cmd_api)
 
+    machine_help = "Run on this machine (name or id); `all` with `session list` and `project list`"
+    parser.add_argument("--machine", metavar="NAME", help=machine_help)
+    _add_machine_option_below(parser, machine_help)
     return parser
+
+
+def _add_machine_option_below(parser, help_text):
+    for action in parser._actions:
+        if isinstance(action, argparse._SubParsersAction):
+            for subparser in action.choices.values():
+                # SUPPRESS: an option not given here must not erase one given earlier.
+                subparser.add_argument("--machine", metavar="NAME", default=argparse.SUPPRESS, help=help_text)
+                _add_machine_option_below(subparser, help_text)
 
 
 def main(argv=None, client=None):
@@ -1493,6 +1780,8 @@ def main(argv=None, client=None):
         if client is None:
             client = Client()
             client.ensure_running()
+        if args.machine is not None:
+            client = select_machine(client, args)
         args.func(client, args)
     except CtlError as err:
         print(err, file=sys.stderr)

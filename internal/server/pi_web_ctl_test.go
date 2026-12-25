@@ -27,6 +27,9 @@ type replyingSender struct {
 }
 
 func (r replyingSender) Send(ctx context.Context, sessionID, sessionPath string, req chat.Request) error {
+	r.mu.Lock()
+	r.chat = req
+	r.mu.Unlock()
 	reply := `{"type":"message","id":"bbbbbbbb","parentId":"aaaaaaaa","timestamp":"2026-05-06T00:00:02.000Z","message":{"role":"assistant","content":[{"type":"text","text":"echo: ` + req.Message + `"}]}}` + "\n"
 	f, err := os.OpenFile(sessionPath, os.O_APPEND|os.O_WRONLY, 0o644)
 	if err != nil {
@@ -66,10 +69,10 @@ func (c piWebCtl) json(args ...string) map[string]any {
 	return payload
 }
 
-// TestPiWebCtlAgainstServer runs the pi-web skill's CLI against a real server,
-// so a handler that changes its request or response shape breaks here instead
-// of in a user's session.
-func TestPiWebCtlAgainstServer(t *testing.T) {
+// newPiWebCtl returns the CLI set up for the pi-web at serverURL, running inside
+// the session at sessionFile.
+func newPiWebCtl(t *testing.T, agentDir, serverURL, token, workDir, sessionFile string) piWebCtl {
+	t.Helper()
 	if runtime.GOOS == "windows" {
 		t.Skip("covered on unix; the CLI's own unit tests run everywhere")
 	}
@@ -81,7 +84,37 @@ func TestPiWebCtlAgainstServer(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	parsed, err := url.Parse(serverURL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stateDir := filepath.Join(agentDir, "pi-web")
+	if err := os.MkdirAll(stateDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	state := `{"port":"` + parsed.Port() + `"}`
+	if err := os.WriteFile(filepath.Join(stateDir, "pi-web-state.json"), []byte(state), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	return piWebCtl{
+		t:       t,
+		python:  python,
+		script:  script,
+		workDir: workDir,
+		env: []string{
+			"PATH=" + os.Getenv("PATH"),
+			"HOME=" + t.TempDir(),
+			"PI_CODING_AGENT_DIR=" + agentDir,
+			"PI_WEB_TOKEN=" + token,
+			"PI_SESSION_FILE=" + sessionFile,
+		},
+	}
+}
 
+// TestPiWebCtlAgainstServer runs the pi-web skill's CLI against a real server,
+// so a handler that changes its request or response shape breaks here instead
+// of in a user's session.
+func TestPiWebCtlAgainstServer(t *testing.T) {
 	agentDir := t.TempDir()
 	sessionsDir := filepath.Join(agentDir, "sessions")
 	writeSessionFile(t, sessionsDir, "test-project", "2026-05-06T00-00-00.000Z_11111111-2222-3333-4444-555555555555.jsonl")
@@ -108,32 +141,7 @@ func TestPiWebCtlAgainstServer(t *testing.T) {
 	srv := httptest.NewServer(mux)
 	t.Cleanup(srv.Close)
 
-	serverURL, err := url.Parse(srv.URL)
-	if err != nil {
-		t.Fatal(err)
-	}
-	stateDir := filepath.Join(agentDir, "pi-web")
-	if err := os.MkdirAll(stateDir, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	state := `{"port":"` + serverURL.Port() + `"}`
-	if err := os.WriteFile(filepath.Join(stateDir, "pi-web-state.json"), []byte(state), 0o644); err != nil {
-		t.Fatal(err)
-	}
-
-	ctl := piWebCtl{
-		t:       t,
-		python:  python,
-		script:  script,
-		workDir: projectDir,
-		env: []string{
-			"PATH=" + os.Getenv("PATH"),
-			"HOME=" + t.TempDir(),
-			"PI_CODING_AGENT_DIR=" + agentDir,
-			"PI_WEB_TOKEN=s3cret",
-			"PI_SESSION_FILE=" + filepath.Join(sessionsDir, "test-project", existing),
-		},
-	}
+	ctl := newPiWebCtl(t, agentDir, srv.URL, "s3cret", projectDir, filepath.Join(sessionsDir, "test-project", existing))
 
 	t.Run("lists and resolves sessions", func(t *testing.T) {
 		listed := ctl.json("session", "list")
@@ -296,5 +304,131 @@ func TestPiWebCtlAgainstServer(t *testing.T) {
 		if out, err := ctl.run("session", "get", id); err == nil {
 			t.Fatalf("deleted session still resolves: %s", out)
 		}
+	})
+}
+
+// TestPiWebCtlOnAnotherMachine runs the CLI against a hub whose machine "pirc"
+// is a second real server.
+func TestPiWebCtlOnAnotherMachine(t *testing.T) {
+	sender := replyingSender{&fakeSender{}}
+	remote, remoteSrv := startPiWeb(t, remoteToken, sender)
+	hub, hubSrv := startHub(t, remoteSrv.URL)
+	const hubSession = "2026-05-06T00-00-00.000Z_11111111-2222-3333-4444-555555555555.jsonl"
+	hubSessionFile := writeSessionFile(t, hub.sessionsDir, "hub-project", hubSession)
+	ctl := newPiWebCtl(t, hub.agentDir, hubSrv.URL, hubToken, t.TempDir(), hubSessionFile)
+
+	remoteProject := t.TempDir()
+	created := ctl.json("--machine", "PIRC", "session", "new", "--project", remoteProject, "--name", "Far")
+	id, _ := created["id"].(string)
+	pageURL := hubSrv.URL + "/m/pirc/session?id=" + id
+
+	fails := func(t *testing.T, want string, args ...string) {
+		t.Helper()
+		if out, err := ctl.run(args...); err == nil || !strings.Contains(out, want) {
+			t.Errorf("pi-web-ctl %s: err %v, out %q, want an error with %q", strings.Join(args, " "), err, out, want)
+		}
+	}
+
+	t.Run("creates a session there only", func(t *testing.T) {
+		if created["url"] != pageURL {
+			t.Fatalf("url = %v, want %s", created["url"], pageURL)
+		}
+		if _, err := sessions.ResolveByID(remote.sessionsDir, id); err != nil {
+			t.Fatalf("not on the remote: %v", err)
+		}
+		if _, err := sessions.ResolveByID(hub.sessionsDir, id); err == nil {
+			t.Fatal("the session was created on the hub too")
+		}
+		fails(t, "--project is required", "session", "new", "--machine", "pirc")
+		fails(t, "not on pirc", "session", "get", "current", "--machine", "pirc")
+	})
+
+	t.Run("sends an image, waits, queues and downloads", func(t *testing.T) {
+		image := filepath.Join(t.TempDir(), "a.png")
+		if err := os.WriteFile(image, []byte("\x89PNG\r\n\x1a\nbytes"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		sent := ctl.json("session", "send", "Far", "--message", "ping", "--image", image, "--wait", "--timeout", "20", "--machine", "pirc")
+		if sent["reply"] != "echo: ping" || sent["url"] != pageURL {
+			t.Fatalf("session send --wait = %#v", sent)
+		}
+		sender.mu.Lock()
+		images := len(sender.chat.Images)
+		sender.mu.Unlock()
+		if images != 1 {
+			t.Fatalf("the remote got %d images, want 1", images)
+		}
+
+		ctl.json("session", "send", id, "--message", "later", "--queue", "--machine", "pirc")
+		if items := ctl.json("queue", "list", id, "--machine", "pirc")["items"].([]any); len(items) != 1 {
+			t.Fatalf("queue list = %#v", items)
+		}
+
+		raw := filepath.Join(t.TempDir(), "far.jsonl")
+		ctl.json("session", "download", id, "--output", raw, "--machine", "pirc")
+		if data, _ := os.ReadFile(raw); !strings.Contains(string(data), "echo: ping") {
+			t.Fatalf("download wrote %q", data)
+		}
+	})
+
+	t.Run("keeps notes, schedules and settings there", func(t *testing.T) {
+		ctl.json("notes", "append", "--text", "remember", "--project", remoteProject, "--machine", "pirc")
+		if got, _ := remote.lookupScratchpad(remoteProject); got != "remember" {
+			t.Fatalf("remote note = %q", got)
+		}
+		ctl.json("schedule", "create", "--instructions", "check", "--project", remoteProject, "--machine", "pirc")
+		if here, there := ctl.json("schedule", "list"), ctl.json("schedule", "list", "--machine", "pirc"); len(here["schedules"].([]any)) != 0 || len(there["schedules"].([]any)) != 1 {
+			t.Fatalf("schedules here %#v, there %#v", here, there)
+		}
+		ctl.json("settings", "set", "auto-title-model", "a/b", "--machine", "pirc")
+		if here, there := hub.getSetting(settingAutoTitleModel, ""), remote.getSetting(settingAutoTitleModel, ""); here != "" || there != "a/b" {
+			t.Fatalf("auto-title-model here %q, there %q", here, there)
+		}
+		fails(t, "drop --machine", "settings", "set", "theme", "nord", "--machine", "pirc")
+		fails(t, "cannot be sent to another machine", "api", "POST", "/api/restart", "--machine", "pirc")
+	})
+
+	t.Run("adds, renames and removes a machine, and lists past an offline one", func(t *testing.T) {
+		gone, goneSrv := startPiWeb(t, "gone-secret", nil)
+		tokenFile := filepath.Join(t.TempDir(), "token")
+		if err := os.WriteFile(tokenFile, []byte("gone-secret\n"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		out, err := ctl.run("machine", "add", "--url", goneSrv.URL, "--name", "Attic", "--token-file", tokenFile)
+		if err != nil || strings.Contains(out, "gone-secret") || !strings.Contains(out, `"status": "pi_not_ready"`) {
+			t.Fatalf("machine add: err %v, out %s", err, out)
+		}
+		writeSessionFile(t, gone.sessionsDir, "attic", "2026-05-06T00-00-00.000Z_attic.jsonl")
+		if got := ctl.json("session", "list", "--machine", "attic"); got["total"] != float64(1) {
+			t.Fatalf("session list on the added machine = %#v", got)
+		}
+		if got := ctl.json("machine", "rename", "attic", "Cellar"); got["id"] != "attic" || got["name"] != "Cellar" {
+			t.Fatalf("machine rename = %#v", got)
+		}
+		if got := ctl.json("machine", "test", "cellar"); got["status"] != "pi_not_ready" {
+			t.Fatalf("machine test = %#v", got)
+		}
+		goneSrv.Close()
+
+		listed := ctl.json("session", "list", "--machine", "all")
+		rows := listed["sessions"].([]any)
+		failed := listed["errors"].([]any)
+		if len(rows) != 2 || rows[0].(map[string]any)["machine"] != "pirc" || rows[1].(map[string]any)["id"] != hubSession {
+			t.Fatalf("sessions of all machines = %#v", rows)
+		}
+		if len(failed) != 1 || failed[0].(map[string]any)["machine"] != "Cellar" {
+			t.Fatalf("errors = %#v", failed)
+		}
+		if got := ctl.json("project", "list", "--machine", "all", "--limit", "1"); len(got["projects"].([]any)) != 1 || got["total"] != float64(2) {
+			t.Fatalf("projects of all machines = %#v", got)
+		}
+
+		fails(t, "--yes", "machine", "remove", "cellar")
+		ctl.json("machine", "remove", "cellar", "--yes")
+		out, err = ctl.run("machine", "list")
+		if err != nil || strings.Contains(out, "Cellar") || strings.Contains(out, remoteToken) || !strings.Contains(out, `"this": true`) {
+			t.Fatalf("machine list: err %v, out %s", err, out)
+		}
+		fails(t, "known machines", "session", "list", "--machine", "cellar")
 	})
 }
