@@ -1,88 +1,91 @@
-# ကီးဘုတ် ဖြတ်လမ်းများ
+# ကီးဘုတ်ဖြတ်လမ်းများ
 
 ## Session စာမျက်နှာ (`/session?id=...`)
 
-pi-web (`/`) ကို ဖွင့်လိုက်လျှင် သင်၏ နောက်ဆုံး session သို့ တိုက်ရိုက် ရောက်သွားသောကြောင့် ဤဖြတ်လမ်းများကို နေရာတိုင်းတွင် အသုံးပြုရပါသည်။
+pi-web (`/`) ကိုဖွင့်လိုက်သည်နှင့် နောက်ဆုံးအသုံးပြုခဲ့သော session သို့ တန်းရောက်သွားသောကြောင့်၊ ဤဖြတ်လမ်းများကို နေရာတိုင်းတွင် အသုံးပြုနိုင်သည်။
 
-### စာမျက်နှာ scroll လုပ်ခြင်း (vim ပုံစံ)
+### စာမျက်နှာလှိမ့်ခြင်း (vim ပုံစံ)
 
-focus သည် input၊ textarea သို့မဟုတ် contenteditable element ထဲတွင် **မရှိ**သည့်အခါ ဤဖြတ်လမ်းများ အလုပ်လုပ်ပါသည်။
+focus သည် input၊ textarea သို့မဟုတ် contenteditable element တစ်ခုထဲတွင် **မရှိသည့်အခါ** ဤဖြတ်လမ်းများ အလုပ်လုပ်သည်။
 
-| ဖြတ်လမ်း | လုပ်ဆောင်ချက် |
+| Shortcut | လုပ်ဆောင်ချက် |
 |----------|--------|
-| `j` | အောက်သို့ 300px scroll လုပ်ရန် |
-| `k` | အပေါ်သို့ 300px scroll လုပ်ရန် |
-| `g g` | စာမျက်နှာ ထိပ်ဆုံးသို့ scroll လုပ်ရန် |
-| `G` (Shift+G) | စာမျက်နှာ အောက်ဆုံးသို့ scroll လုပ်ရန် |
-| `I` (Shift+I) | chat composer textarea ကို focus လုပ်ရန် |
-| `Escape` | j/k ဖြင့် လှုပ်ရှားနိုင်ရန် လက်ရှိ input မှ focus ဖယ်ရန် |
+| `j` | 300px အောက်သို့ လှိမ့်ရန် |
+| `k` | 300px အပေါ်သို့ လှိမ့်ရန် |
+| `g g` | စာမျက်နှာ၏ အပေါ်ဆုံးသို့ လှိမ့်ရန် |
+| `G` (Shift+G) | စာမျက်နှာ၏ အောက်ဆုံးသို့ လှိမ့်ရန် |
+| `I` (Shift+I) | chat ရေးသားရန် textarea ကို focus လုပ်ရန် |
+| `Escape` | လက်ရှိ input မှ focus ကိုဖယ်ပြီး j/k ဖြင့် လမ်းညွှန်နိုင်ရန် |
 
-### Sidebar နှင့် လမ်းညွှန်ခြင်း
+### Sidebar နှင့် လမ်းညွှန်မှု
 
-| ဖြတ်လမ်း | အခြေအနေ | လုပ်ဆောင်ချက် |
+| Shortcut | Context | လုပ်ဆောင်ချက် |
 |----------|---------|--------|
-| `⌘B` / `Ctrl+B` | စာမျက်နှာအဆင့် | sidebar ကို ဖော်ရန်/ဝှက်ရန် |
-| `⌘K` / `Ctrl+K` | စာမျက်နှာအဆင့် | session စာရင်း palette ကို ဖွင့်ရန် |
-| `⌘T` / `Ctrl+T` | စာမျက်နှာအဆင့် | session အသစ် |
-| `⌘P` / `Ctrl+P` | စာမျက်နှာအဆင့် | project စီမံခန့်ခွဲမှု dialog ကို ဖွင့်/ပိတ်ရန် |
-| `⌘/` / `Ctrl+/` | စာမျက်နှာအဆင့် | ကီးဘုတ် ဖြတ်လမ်းများ modal ကို ပြရန် |
-| `⌘,` / `Ctrl+,` | စာမျက်နှာအဆင့် | ဆက်တင်များ ဖွင့်ရန် |
-| `⌘⇧L` / `Ctrl+Shift+L` | စာမျက်နှာအဆင့် | နောက် theme သို့ ပြောင်းရန် (Dark → Light → Nord → Dracula → Christmas 2026 → New Year 2027 → Custom → သင့်ကိုယ်ပိုင် theme များ) |
-| `⌘⇧N` / `Ctrl+Shift+N` | စာမျက်နှာအဆင့် | ညာဘက် sidebar (scratchpad၊ annotations၊ artifacts) ကို ဖွင့်ရန်/ပိတ်ရန် |
+| `⌘B` / `Ctrl+B` | စာမျက်နှာအဆင့် | sidebar ကို ပြ/ဖျောက်ရန် |
+| `⌘K` / `Ctrl+K` | စာမျက်နှာအဆင့် | session စာရင်း palette ကိုဖွင့်ရန် |
+| `⌘T` / `Ctrl+T` | စာမျက်နှာအဆင့် | session အသစ်ဖန်တီးရန် |
+| `⌘P` / `Ctrl+P` | စာမျက်နှာအဆင့် | project စီမံခန့်ခွဲမှု dialog ကိုဖွင့်/ပိတ်ရန် |
+| `⌘/` / `Ctrl+/` | စာမျက်နှာအဆင့် | ကီးဘုတ်ဖြတ်လမ်းများ modal ကိုပြရန် |
+| `⌘,` / `Ctrl+,` | စာမျက်နှာအဆင့် | ဆက်တင်များကိုဖွင့်ရန် |
+| `⌘⇧L` / `Ctrl+Shift+L` | စာမျက်နှာအဆင့် | နောက် theme သို့ပြောင်းရန် (Dark → Light → Nord → Dracula → Christmas 2026 → New Year 2027 → Custom → ကိုယ်ပိုင် theme များ) |
+| `⌘⇧N` / `Ctrl+Shift+N` | စာမျက်နှာအဆင့် | ညာဘက် sidebar (scratchpad၊ annotations၊ artifacts) ကို ပြ/ဖျောက်ရန် |
 
-> `⌘K` နှင့် `⌘T` တို့သည် browser ဖြတ်လမ်းများလည်း ဖြစ်ပါသည် (address bar ကို focus လုပ်ခြင်း / tab အသစ်)။ focus သည် text input ထဲတွင် မရှိပါက browser က ၎င်းတို့ကို ကြားဖြတ်ယူနိုင်ပါသည်။
+> `⌘K` နှင့် `⌘T` တို့သည် browser ဖြတ်လမ်းများလည်းဖြစ်သည် (လိပ်စာဘားကို focus လုပ်ရန် / tab အသစ်ဖွင့်ရန်)။ စာသားထည့်သွင်းရာတွင် focus မရှိပါက browser က ၎င်းတို့ကို ကြားဖြတ်အသုံးပြုနိုင်သည်။
 
-### Chat composer
+### Chat ရေးသားရန်နေရာ
 
-| ဖြတ်လမ်း | အခြေအနေ | လုပ်ဆောင်ချက် |
+| Shortcut | Context | လုပ်ဆောင်ချက် |
 |----------|---------|--------|
-| `Enter` | Chat textarea | message ပို့ရန် (pi အလုပ်လုပ်နေဆဲဖြစ်ပါက queue ထဲ ထည့်ထားမည်) |
-| `Ctrl+Enter` / `⌘Enter` | Chat textarea | ဤ message ဖြင့် လက်ရှိ တုံ့ပြန်မှုကို လမ်းကြောင်းပြောင်းပေးရန် |
-| `Shift+Enter` | Chat textarea | စာကြောင်းအသစ် ထည့်ရန် |
-| `Shift+Tab` | Chat textarea | နောက် thinking level သို့ ပြောင်းရန် (`off` → `minimal` → … → `xhigh` → `off`) |
-| `Ctrl+I` / `Ctrl+L` | Chat textarea | model ရွေးချယ်ရေး popup ကို ဖွင့်ရန် (စာရိုက်၍ စစ်ထုတ်ပါ၊ Enter ဖြင့် ရွေးပါ၊ focus သည် textarea သို့ ပြန်ရောက်မည်) |
+| `Enter` | Chat textarea | မက်ဆေ့ချ်ပို့ရန် (pi အလုပ်လုပ်နေဆဲဖြစ်ပါက queue ထဲထည့်မည်) |
+| `Ctrl+Enter` / `⌘Enter` | Chat textarea | ဤမက်ဆေ့ချ်ဖြင့် လက်ရှိတုံ့ပြန်မှုကို ဦးတည်ပြောင်းလဲရန် |
+| `Shift+Enter` | Chat textarea | စာကြောင်းအသစ်ထည့်ရန် |
+| `Shift+Tab` | Chat textarea | နောက် thinking level သို့ပြောင်းရန် (`off` → `minimal` → … → `xhigh` → `off`) |
+| `Ctrl+I` | Chat textarea | model ရွေးချယ်ရန် popup ကိုဖွင့်ရန် (စစ်ထုတ်ရန် စာရိုက်ပါ၊ ရွေးရန် Enter နှိပ်ပါ၊ focus သည် textarea သို့ပြန်ရောက်မည်) |
+| `Ctrl+L` | Chat textarea | **Compact context** ကိုရွေးထားသော context popover ကိုဖွင့်ရန်။ `Enter` ဖြင့် compact လုပ်ပြီး `Escape` ဖြင့် textarea သို့ပြန်သွားရန် |
+
+> macOS တွင်လည်း `Ctrl+L` သည် `Ctrl` ဖြစ်သည်။ `⌘L` ကတော့ browser ၏ လိပ်စာဘားအတွက်ဖြစ်သည်။ Compact လုပ်ခြင်း မပါဝင်မီက `Ctrl+L` သည် model selector အတွက် ဒုတိယဖြတ်လမ်းဖြစ်ခဲ့သည်။
 
 ### Slash-command နှင့် @mention popup များ
 
-| ဖြတ်လမ်း | အခြေအနေ | လုပ်ဆောင်ချက် |
+| Shortcut | Context | လုပ်ဆောင်ချက် |
 |----------|---------|--------|
-| `/` | message ၏ အစ | prompt template / skill palette ကို ဖွင့်ရန် |
-| `@` | message အတွင်း မည်သည့်နေရာမဆို | ဖိုင်နှင့် folder autocomplete ကို ဖွင့်ရန် |
-| `ArrowUp` / `ArrowDown` | Popup ပွင့်နေချိန် | စာရင်းအတွင်း ရွှေ့ရန် |
-| `Enter` / `Tab` | Popup ပွင့်နေချိန် | highlight လုပ်ထားသော item ကို ထည့်ရန် |
-| `Escape` | Popup ပွင့်နေချိန် | popup ကို ပိတ်ရန် |
+| `/` | မက်ဆေ့ချ်အစ | prompt template / skill palette ကိုဖွင့်ရန်။ `/compact` ဖြင့် context ကို compact လုပ်ပြီး၊ ၎င်းနောက်ရှိ စာသားက အကျဉ်းချုပ်တွင် ဘာကိုထိန်းသိမ်းရမည်ကို pi အားညွှန်ပြသည် |
+| `@` | မက်ဆေ့ချ်နေရာတိုင်း | ဖိုင်နှင့် folder အလိုအလျောက်ဖြည့်စွက်မှုကိုဖွင့်ရန် |
+| `ArrowUp` / `ArrowDown` | Popup ဖွင့်ထားစဉ် | စာရင်းအတွင်း ရွှေ့ရန် |
+| `Enter` / `Tab` | Popup ဖွင့်ထားစဉ် | မီးမောင်းထိုးပြထားသည့်အရာကို ထည့်ရန် |
+| `Escape` | Popup ဖွင့်ထားစဉ် | popup ကိုပိတ်ရန် |
 
-### Queue ထဲရှိ message များ
+### Queue ထဲရှိ မက်ဆေ့ချ်များ
 
-queue panel ပေါ်နေပြီး chat textarea ဗလာဖြစ်နေသည့်အခါ (သို့မဟုတ် focus သည် input အားလုံး၏ အပြင်ဘက်တွင် ရှိသည့်အခါ) ဤဖြတ်လမ်းများ အလုပ်လုပ်ပါသည်။
+queue panel ကိုပြထားပြီး chat textarea ဗလာဖြစ်နေချိန် (သို့မဟုတ် focus သည် input တစ်ခုခုအပြင်ဘက်တွင်ရှိချိန်) ဤဖြတ်လမ်းများ အလုပ်လုပ်သည်။
 
-| ဖြတ်လမ်း | လုပ်ဆောင်ချက် |
+| Shortcut | လုပ်ဆောင်ချက် |
 |----------|--------|
-| `ArrowUp` / `ArrowDown` | queue ထဲရှိ message များအကြား ရွှေ့ရန် |
-| `Enter` | highlight လုပ်ထားသော queue message ကို ယခုပင် ပို့ရန် |
-| `E` | highlight လုပ်ထားသော queue message ကို ပြင်ဆင်ရန် |
-| `Backspace` / `Delete` | highlight လုပ်ထားသော message ကို ဖယ်ရှားရန် |
-| `Escape` | queue မှ ထွက်ပြီး textarea သို့ ပြန်သွားရန် |
+| `ArrowUp` / `ArrowDown` | queue ထဲရှိ မက်ဆေ့ချ်များအကြား ရွှေ့ရန် |
+| `Enter` | မီးမောင်းထိုးပြထားသည့် queue မက်ဆေ့ချ်ကို ယခုချက်ချင်းပို့ရန် |
+| `E` | မီးမောင်းထိုးပြထားသည့် queue မက်ဆေ့ချ်ကို တည်းဖြတ်ရန် |
+| `Backspace` / `Delete` | မီးမောင်းထိုးပြထားသည့် မက်ဆေ့ချ်ကို ဖယ်ရှားရန် |
+| `Escape` | queue မှထွက်ပြီး textarea သို့ပြန်သွားရန် |
 
-### Entry ဖော်ပြမှု ဖွင့်/ပိတ်ခြင်း
+### Entry မြင်နိုင်မှုကို ပြ/ဖျောက်ခြင်း
 
-| ဖြတ်လမ်း | အခြေအနေ | လုပ်ဆောင်ချက် |
+| Shortcut | Context | လုပ်ဆောင်ချက် |
 |----------|---------|--------|
-| `t` | focus သည် input/textarea ထဲတွင် **မရှိ**သည့်အခါ | thinking ဖော်ပြမှုကို ဖွင့်ရန်/ပိတ်ရန် |
-| `o` | focus သည် input/textarea ထဲတွင် **မရှိ**သည့်အခါ | tools ဖော်ပြမှုကို ဖွင့်ရန်/ပိတ်ရန် |
-| `p` | focus သည် input/textarea ထဲတွင် **မရှိ**သည့်အခါ | tool output များကို ဖွင့်ရန်/ပိတ်ရန် |
+| `t` | focus သည် input/textarea ထဲတွင် **မရှိသည့်အခါ** | thinking မြင်နိုင်မှုကို ပြ/ဖျောက်ရန် |
+| `o` | focus သည် input/textarea ထဲတွင် **မရှိသည့်အခါ** | tools မြင်နိုင်မှုကို ပြ/ဖျောက်ရန် |
+| `p` | focus သည် input/textarea ထဲတွင် **မရှိသည့်အခါ** | tool outputs ကို ပြ/ဖျောက်ရန် |
 
 ### Palette၊ menu နှင့် sheet များ
 
-| ဖြတ်လမ်း | အခြေအနေ | လုပ်ဆောင်ချက် |
+| Shortcut | Context | လုပ်ဆောင်ချက် |
 |----------|---------|--------|
-| `Escape` | စာမျက်နှာအဆင့် | ဖွင့်ထားသော palette၊ menu သို့မဟုတ် sheet ကို ပိတ်ရန်၊ outline ရှာဖွေမှုကို ရှင်းရန် |
-| `⌘K` / `Ctrl+K` | စာမျက်နှာအဆင့် | session စာရင်း palette ကို ဖွင့်ရန် |
+| `Escape` | စာမျက်နှာအဆင့် | ဖွင့်ထားသည့် palette၊ menu သို့မဟုတ် sheet တစ်ခုခုကိုပိတ်ပြီး outline ရှာဖွေမှုကိုရှင်းရန် |
+| `⌘K` / `Ctrl+K` | စာမျက်နှာအဆင့် | session စာရင်း palette ကိုဖွင့်ရန် |
 | `ArrowUp` / `ArrowDown` | Session စာရင်း palette | session ရလဒ်များအတွင်း ရွှေ့ရန် |
-| `Enter` | Session စာရင်း palette | ရွေးထားသော (သို့မဟုတ် ပထမဆုံး) session ကို ဖွင့်ရန် |
-| `ArrowUp` / `ArrowDown` | Model ရွေးချယ်ရေး popup | model စာရင်းအတွင်း ရွှေ့ရန် |
-| `Enter` | Model ရွေးချယ်ရေး popup | highlight လုပ်ထားသော model ကို ရွေးရန် |
-| `ArrowUp` / `ArrowDown` | Fork modal | message များအတွင်း ရွှေ့ရန် |
-| `Enter` | Fork modal | highlight လုပ်ထားသော message မှ fork လုပ်ရန် |
-| `Tab` | မျက်နှာပြင်အပြည့် sheet | sheet အတွင်း focus ကို လှည့်ပတ်ရွှေ့ရန် |
-| `Escape` | မျက်နှာပြင်အပြည့် sheet | sheet ကို ပိတ်ရန် |
+| `Enter` | Session စာရင်း palette | ရွေးထားသည့် (သို့မဟုတ် ပထမ) session ကိုဖွင့်ရန် |
+| `ArrowUp` / `ArrowDown` | Model selector popup | model စာရင်းအတွင်း ရွှေ့ရန် |
+| `Enter` | Model selector popup | မီးမောင်းထိုးပြထားသည့် model ကိုရွေးရန် |
+| `ArrowUp` / `ArrowDown` | Fork modal | မက်ဆေ့ချ်များအတွင်း ရွှေ့ရန် |
+| `Enter` | Fork modal | မီးမောင်းထိုးပြထားသည့် မက်ဆေ့ချ်မှ fork လုပ်ရန် |
+| `Tab` | မျက်နှာပြင်အပြည့် sheet | sheet အတွင်း focus ကို အလှည့်ကျရွှေ့ရန် |
+| `Escape` | မျက်နှာပြင်အပြည့် sheet | sheet ကိုပိတ်ရန် |

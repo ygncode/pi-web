@@ -2,11 +2,11 @@
 
 ## Halaman sesi (`/session?id=...`)
 
-Membuka pi-web (`/`) membawa anda terus ke sesi terkini, jadi inilah pintasan yang anda gunakan di mana-mana.
+Membuka pi-web (`/`) terus membawa anda ke sesi terkini, jadi pintasan ini boleh digunakan di mana-mana.
 
-### Menatal halaman (gaya vim)
+### Tatal halaman (gaya vim)
 
-Pintasan ini berfungsi apabila fokus **tidak** berada dalam elemen input, textarea atau contenteditable.
+Pintasan ini berfungsi apabila fokus **bukan** pada elemen input, textarea atau contenteditable.
 
 | Pintasan | Tindakan |
 |----------|--------|
@@ -14,8 +14,8 @@ Pintasan ini berfungsi apabila fokus **tidak** berada dalam elemen input, textar
 | `k` | Tatal ke atas 300px |
 | `g g` | Tatal ke bahagian atas halaman |
 | `G` (Shift+G) | Tatal ke bahagian bawah halaman |
-| `I` (Shift+I) | Fokus pada textarea penggubah sembang |
-| `Escape` | Alih fokus daripada input aktif supaya navigasi j/k berfungsi |
+| `I` (Shift+I) | Fokuskan textarea penggubah sembang |
+| `Escape` | Alih keluar fokus daripada input aktif supaya navigasi j/k berfungsi |
 
 ### Bar sisi & navigasi
 
@@ -25,64 +25,67 @@ Pintasan ini berfungsi apabila fokus **tidak** berada dalam elemen input, textar
 | `⌘K` / `Ctrl+K` | Peringkat halaman | Buka palet senarai sesi |
 | `⌘T` / `Ctrl+T` | Peringkat halaman | Sesi baharu |
 | `⌘P` / `Ctrl+P` | Peringkat halaman | Buka atau tutup dialog urus projek |
-| `⌘/` / `Ctrl+/` | Peringkat halaman | Tunjukkan modal pintasan papan kekunci |
+| `⌘/` / `Ctrl+/` | Peringkat halaman | Paparkan modal pintasan papan kekunci |
 | `⌘,` / `Ctrl+,` | Peringkat halaman | Buka tetapan |
 | `⌘⇧L` / `Ctrl+Shift+L` | Peringkat halaman | Beralih ke tema seterusnya (Dark → Light → Nord → Dracula → Christmas 2026 → New Year 2027 → Custom → tema anda sendiri) |
 | `⌘⇧N` / `Ctrl+Shift+N` | Peringkat halaman | Togol bar sisi kanan (pad conteng, anotasi, artifak) |
 
-> `⌘K` dan `⌘T` juga merupakan pintasan pelayar (fokus bar alamat / tab baharu). Pelayar mungkin memintasnya kecuali fokus berada dalam input teks.
+> `⌘K` dan `⌘T` juga merupakan pintasan pelayar (fokus pada bar alamat / tab baharu). Pelayar mungkin memintasnya melainkan fokus berada dalam input teks.
 
 ### Penggubah sembang
 
 | Pintasan | Konteks | Tindakan |
 |----------|---------|--------|
-| `Enter` | Textarea sembang | Hantar mesej (dimasukkan ke dalam giliran jika pi masih bekerja) |
+| `Enter` | Textarea sembang | Hantar mesej (masukkan ke dalam baris gilir jika pi masih bekerja) |
 | `Ctrl+Enter` / `⌘Enter` | Textarea sembang | Pandu respons semasa dengan mesej ini |
-| `Shift+Enter` | Textarea sembang | Masukkan baris baharu |
+| `Shift+Enter` | Textarea sembang | Sisip baris baharu |
 | `Shift+Tab` | Textarea sembang | Beralih ke tahap pemikiran seterusnya (`off` → `minimal` → … → `xhigh` → `off`) |
-| `Ctrl+I` / `Ctrl+L` | Textarea sembang | Buka tetingkap timbul pemilih model (taip untuk menapis, Enter untuk memilih, fokus kembali ke textarea) |
+| `Ctrl+I` | Textarea sembang | Buka pop timbul pemilih model (taip untuk menapis, Enter untuk memilih, fokus kembali ke textarea) |
+| `Ctrl+L` | Textarea sembang | Buka pop timbul konteks dengan **Konteks padat** dipilih. `Enter` memadatkan konteks, `Escape` kembali ke textarea |
 
-### Tetingkap timbul arahan slash dan @mention
+> `Ctrl+L` menggunakan `Ctrl` juga pada macOS; `⌘L` kekal sebagai pintasan bar alamat pelayar. Sebelum ciri pemadatan diperkenalkan, `Ctrl+L` ialah pintasan kedua untuk pemilih model.
+
+### Pop timbul arahan slash dan @mention
 
 | Pintasan | Konteks | Tindakan |
 |----------|---------|--------|
-| `/` | Permulaan mesej | Buka palet templat prompt / kemahiran |
-| `@` | Di mana-mana dalam mesej | Buka autolengkap fail dan folder |
-| `ArrowUp` / `ArrowDown` | Tetingkap timbul terbuka | Navigasi senarai |
-| `Enter` / `Tab` | Tetingkap timbul terbuka | Masukkan item yang diserlahkan |
-| `Escape` | Tetingkap timbul terbuka | Tutup tetingkap timbul |
+| `/` | Permulaan mesej | Buka palet templat prompt / kemahiran. `/compact` memadatkan konteks; teks selepasnya memberitahu pi perkara yang perlu dikekalkan dalam ringkasan |
+| `@` | Di mana-mana dalam mesej | Buka pelengkapan automatik fail dan folder |
+| `ArrowUp` / `ArrowDown` | Pop timbul terbuka | Navigasi senarai |
+| `Enter` / `Tab` | Pop timbul terbuka | Sisipkan item yang diserlahkan |
+| `Escape` | Pop timbul terbuka | Tutup pop timbul |
 
-### Mesej dalam giliran
+### Mesej dalam baris gilir
 
-Pintasan ini berfungsi semasa panel giliran dipaparkan dan textarea sembang kosong (atau fokus berada di luar mana-mana input).
+Pintasan ini berfungsi apabila panel baris gilir dipaparkan dan textarea sembang kosong (atau fokus berada di luar sebarang input).
 
 | Pintasan | Tindakan |
 |----------|--------|
-| `ArrowUp` / `ArrowDown` | Bergerak antara mesej dalam giliran |
-| `Enter` | Hantar mesej giliran yang diserlahkan sekarang |
-| `E` | Edit mesej giliran yang diserlahkan |
+| `ArrowUp` / `ArrowDown` | Beralih antara mesej dalam baris gilir |
+| `Enter` | Hantar mesej dalam baris gilir yang diserlahkan sekarang |
+| `E` | Edit mesej dalam baris gilir yang diserlahkan |
 | `Backspace` / `Delete` | Buang mesej yang diserlahkan |
-| `Escape` | Keluar daripada giliran dan kembali ke textarea |
+| `Escape` | Keluar dari baris gilir dan kembali ke textarea |
 
 ### Togol keterlihatan entri
 
 | Pintasan | Konteks | Tindakan |
 |----------|---------|--------|
-| `t` | Apabila fokus **tidak** berada dalam input/textarea | Togol keterlihatan pemikiran |
-| `o` | Apabila fokus **tidak** berada dalam input/textarea | Togol keterlihatan alat |
-| `p` | Apabila fokus **tidak** berada dalam input/textarea | Togol output alat |
+| `t` | Apabila fokus **bukan** pada input/textarea | Togol keterlihatan pemikiran |
+| `o` | Apabila fokus **bukan** pada input/textarea | Togol keterlihatan alat |
+| `p` | Apabila fokus **bukan** pada input/textarea | Togol output alat |
 
 ### Palet, menu & helaian
 
 | Pintasan | Konteks | Tindakan |
 |----------|---------|--------|
-| `Escape` | Peringkat halaman | Tutup sebarang palet, menu atau helaian yang terbuka; kosongkan carian rangka |
+| `Escape` | Peringkat halaman | Tutup mana-mana palet, menu atau helaian yang terbuka; kosongkan carian rangka |
 | `⌘K` / `Ctrl+K` | Peringkat halaman | Buka palet senarai sesi |
 | `ArrowUp` / `ArrowDown` | Palet senarai sesi | Navigasi hasil sesi |
-| `Enter` | Palet senarai sesi | Buka sesi yang dipilih (atau yang pertama) |
-| `ArrowUp` / `ArrowDown` | Tetingkap timbul pemilih model | Navigasi senarai model |
-| `Enter` | Tetingkap timbul pemilih model | Pilih model yang diserlahkan |
+| `Enter` | Palet senarai sesi | Buka sesi yang dipilih (atau sesi pertama) |
+| `ArrowUp` / `ArrowDown` | Pop timbul pemilih model | Navigasi senarai model |
+| `Enter` | Pop timbul pemilih model | Pilih model yang diserlahkan |
 | `ArrowUp` / `ArrowDown` | Modal fork | Navigasi mesej |
 | `Enter` | Modal fork | Fork daripada mesej yang diserlahkan |
-| `Tab` | Helaian skrin penuh | Kitar fokus dalam helaian |
+| `Tab` | Helaian skrin penuh | Beralih fokus dalam helaian |
 | `Escape` | Helaian skrin penuh | Tutup helaian |
