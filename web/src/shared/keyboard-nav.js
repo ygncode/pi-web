@@ -1,4 +1,3 @@
-import { navigate } from './navigation.js';
 import { matchesAction } from './keybindings.js';
 
 const SCROLL_AMOUNT = 300;
@@ -50,6 +49,7 @@ export function setupKeyboardNav({
   setTimeoutImpl = setTimeout,
   clearTimeoutImpl = clearTimeout,
   focusSelector = '#pi-chat-message',
+  openSettings = () => windowImpl.history.pushState({}, '', '/settings'),
 } = {}) {
   let ggTimer = null;
 
@@ -87,7 +87,7 @@ export function setupKeyboardNav({
   documentImpl.addEventListener('keydown', (e) => {
     if (matchesAction('open-settings', e)) {
       e.preventDefault();
-      navigate('/settings', { windowImpl });
+      openSettings();
     }
   });
 

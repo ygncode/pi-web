@@ -1,3 +1,10 @@
+import { currentMachineId } from './machine.js';
+
+// Keep the original key on the hub so existing tabs retain their preferences.
+export function machineStorageKey(key, machineId = currentMachineId()) {
+  return machineId ? `pi-web:machine:${machineId}:${key}` : key;
+}
+
 export function loadJSON(key, fallback) {
   try {
     const raw = localStorage.getItem(key);

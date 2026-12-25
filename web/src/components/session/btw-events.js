@@ -1,5 +1,7 @@
+import { apiUrl } from '../../shared/machine.js';
+
 export function createBtwEventSource(topic, { EventSourceImpl = EventSource } = {}) {
-  return new EventSourceImpl('/events?id=' + encodeURIComponent(topic));
+  return new EventSourceImpl(apiUrl('/events?id=' + encodeURIComponent(topic)));
 }
 
 export function setupBtwSessionEvents({

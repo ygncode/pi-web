@@ -1,3 +1,25 @@
+import { apiUrl } from './machine.js';
+
+// EventSource does not expose HTTP response bodies. Probe a normal endpoint
+// and recognize only the proxy's error codes, not a session's 404 or hub 401.
+export async function machineErrorFromProbe({ fetchImpl = fetch, signal } = {}) {
+  try {
+    const response = await fetchImpl(apiUrl('/api/machine-info'), {
+      headers: { Accept: 'application/json' },
+      cache: 'no-store',
+      signal,
+    });
+    if (response.ok) return '';
+    const { code } = await response.json();
+    if (response.status === 404 && code === 'machine_unknown') return code;
+    if (response.status === 502 && ['machine_offline', 'machine_unauthorized'].includes(code))
+      return code;
+  } catch {
+    // An interrupted request doesn't tell us whether the remote or hub is down.
+  }
+  return null;
+}
+
 async function parseJSONResponse(response) {
   let payload;
   try {

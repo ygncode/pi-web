@@ -3,10 +3,12 @@
 // <agentDir>/archives (same project-dir layout) through /api/archive.
 // Every open tab hears about the change over SSE; the refresh after each action
 // covers this tab when its stream is down.
+import { apiUrl, currentMachineId, pageUrl } from '../shared/machine.js';
 import { sessionIndex } from '../index/session-index.svelte.js';
 import { getJSON, postJSON } from '../shared/api.js';
 import { confirmDialog } from '../shared/confirm-dialog.svelte.js';
 import { t } from '../shared/i18n.js';
+import { currentMachineName, machinesStore } from '../shared/machines-store.svelte.js';
 import { navigate } from '../shared/navigation.js';
 import { showToast } from '../shared/toast.js';
 import { renameSession } from './session-menu-actions.js';
@@ -15,11 +17,11 @@ import { sessionTitle, setSessionTitle } from './session-title.svelte.js';
 export const sidebarActions = $state({ archiveExpanded: false });
 
 export function fetchArchive() {
-  return getJSON('/api/archive');
+  return getJSON(apiUrl('/api/archive'));
 }
 
 export function updateArchive(body) {
-  return postJSON('/api/archive', body);
+  return postJSON(apiUrl('/api/archive'), body);
 }
 
 function toast(message) {
@@ -57,9 +59,13 @@ export async function runArchiveAction(
   { confirmImpl = confirmDialog } = {},
 ) {
   if (action === 'delete') {
+    const message = project ? t('sidebar.confirmDeleteProject') : t('sidebar.confirmDeleteSession');
+    const showMachine = currentMachineId() || machinesStore.machines.length > 0;
     const confirmed = await confirmImpl({
       title: t('sidebar.confirmDeleteTitle', { name }),
-      message: project ? t('sidebar.confirmDeleteProject') : t('sidebar.confirmDeleteSession'),
+      message: showMachine
+        ? `${t('machines.confirmDeleteOn', { name: currentMachineName() })} ${message}`
+        : message,
       confirmLabel: t('common.delete'),
       danger: true,
     });
@@ -90,6 +96,6 @@ export async function runArchiveAction(
   );
   sessionIndex.refresh();
   const openSessionStayed = failed.some((session) => session.id === sessionTitle.id);
-  if (action !== 'unarchive' && leavesCurrent && !openSessionStayed) navigate('/');
+  if (action !== 'unarchive' && leavesCurrent && !openSessionStayed) navigate(pageUrl('/'));
   return true;
 }

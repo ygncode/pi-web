@@ -6,6 +6,7 @@
 // the next number is applied in place, anything else means changes were missed
 // (reconnect, server restart, dropped event) and the snapshot is loaded again.
 /* eslint-disable svelte/prefer-svelte-reactivity -- these Maps are replaced, never mutated, and held in $state.raw */
+import { apiUrl } from '../shared/machine.js';
 import { getJSON } from '../shared/api.js';
 import { activityMs, normalizeSession } from './sessions.js';
 
@@ -56,7 +57,7 @@ export class SessionIndex {
     return groups;
   });
 
-  constructor({ fetchSnapshot = () => getJSON('/api/session-index') } = {}) {
+  constructor({ fetchSnapshot = () => getJSON(apiUrl('/api/session-index')) } = {}) {
     this.#fetchSnapshot = fetchSnapshot;
   }
 

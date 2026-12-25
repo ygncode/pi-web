@@ -14,6 +14,7 @@ import (
 	"os"
 	"path/filepath"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"pi-web/internal/agentdir"
@@ -50,6 +51,9 @@ type Deps struct {
 	// instead of serving the cached list.
 	Models func(ctx context.Context, refresh bool) (json.RawMessage, error)
 	Now    func() time.Time
+	// TailscaleDNS returns this machine's MagicDNS name. Optional; without it
+	// the machine is named after its OS hostname.
+	TailscaleDNS func(ctx context.Context) (string, error)
 	// Updater reports current/latest version + changelog. Optional; when nil
 	// the version endpoints are not registered.
 	Updater *updater.Checker
@@ -103,6 +107,9 @@ type Server struct {
 	chatQueue             *chatqueue.Store
 	queueDrainer          *queueDrainer
 	machines              *machines.Registry
+	tailscaleDNS          func(ctx context.Context) (string, error)
+	tailscaleName         atomic.Pointer[string] // first label of tailscaleDNS, once known
+	piReady               atomic.Bool            // last answer of hasUsableModel
 	updater               *updater.Checker
 	runInstall            func(ctx context.Context) error
 	runRestart            func() error
@@ -186,6 +193,7 @@ func New(deps Deps) (*Server, error) {
 		schedules:             schedules.NewStore(db),
 		chatQueue:             chatqueue.NewStore(db),
 		machines:              machines.NewRegistry(filepath.Join(agentdir.WebDir(agentDir), "machines.json")),
+		tailscaleDNS:          deps.TailscaleDNS,
 		updater:               deps.Updater,
 		runInstall:            deps.RunInstall,
 		runRestart:            deps.RunRestart,

@@ -414,3 +414,18 @@ form.settings-row.settings-mcp-form {
 .settings-mcp-field input[readonly] {
   opacity: 0.6;
 }
+.machine-security-note {
+  margin-top: 6px;
+}
+.settings-row-label .machine-security-note {
+  color: var(--text);
+}
+.machine-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9em;
+}
+.machine-status:empty {
+  display: none;
+}

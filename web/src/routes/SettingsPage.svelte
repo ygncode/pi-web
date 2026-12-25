@@ -13,16 +13,17 @@
   import SessionTitleSettings from '../components/settings/SessionTitleSettings.svelte';
   import { t } from '../shared/i18n.js';
   import { navigate } from '../shared/navigation.js';
+  import { pageUrl, routePath } from '../shared/machine.js';
   import { loadSettings, persistSetting } from '../settings/settings-support.js';
   import { createAppEvents } from '../shared/app-events.js';
   import { applyRemoteSettings } from '../shared/settings-live.js';
-  import { SERVER_SETTING_KEYS } from '../shared/settings-store.js';
+  import { readStoredSettings } from '../shared/settings-store.js';
   import { readRouteCache, writeRouteCache } from '../shared/route-cache.js';
 
   // Seed from the last server reply (it also holds keys localStorage never
   // mirrors) so a revisit shows real values, not defaults that then jump.
   // localStorage wins: other pages write through it, so it is never older.
-  let settings = $state({ ...readRouteCache('settings'), ...storedSettings() });
+  let settings = $state({ ...readRouteCache('settings'), ...readStoredSettings() });
   let savedVisible = $state(false);
   let savedTimer = null;
 
@@ -36,6 +37,7 @@
     { id: 'notifications', labelKey: 'settings.notifications' },
     { id: 'catGatekeeper', labelKey: 'settings.catGatekeeper' },
     { id: 'mcpServers', labelKey: 'settings.mcpServers' },
+    { id: 'machines', labelKey: 'machines.title' },
     { id: 'about', labelKey: 'settings.about' },
   ];
   const sectionIds = new Set(sections.map((s) => s.id));
@@ -48,17 +50,6 @@
   const activeLabel = $derived(
     t(sections.find((s) => s.id === activeSection)?.labelKey || 'settings.title'),
   );
-
-  function storedSettings() {
-    const stored = {};
-    for (const key of SERVER_SETTING_KEYS) {
-      try {
-        const value = localStorage.getItem(key);
-        if (value != null) stored[key] = value;
-      } catch {}
-    }
-    return stored;
-  }
 
   function sectionFromUrl(win) {
     try {
@@ -93,7 +84,7 @@
     if (cameFromApp && window.history && window.history.length > 1) {
       window.history.back();
     } else {
-      navigate('/');
+      navigate(pageUrl('/'));
     }
   }
 
@@ -120,7 +111,7 @@
       cameFromApp =
         !!ref &&
         new URL(ref).origin === window.location.origin &&
-        new URL(ref).pathname !== '/settings';
+        routePath(new URL(ref).pathname) !== '/settings';
     } catch {
       cameFromApp = false;
     }
@@ -176,7 +167,7 @@
         {t('settings.title')}
       </button>
     {:else}
-      <a class="session-header-back" href="/" onclick={onHomeBack}>
+      <a class="session-header-back" href={pageUrl('/')} onclick={onHomeBack}>
         <span>←</span>
         {cameFromApp ? t('common.back') : t('session.back')}
       </a>

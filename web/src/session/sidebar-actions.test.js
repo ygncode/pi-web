@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { sessionIndex } from '../index/session-index.svelte.js';
 import { setSessionTitle } from './session-title.svelte.js';
+import { machinesStore } from '../shared/machines-store.svelte.js';
 import { runArchiveAction } from './sidebar-actions.svelte.js';
 
 function jsonResponse(body, ok = true) {
@@ -69,6 +70,23 @@ describe('runArchiveAction', () => {
       archived: false,
     });
     expect(refresh).toHaveBeenCalledOnce();
+  });
+
+  it('names the machine before deleting and sends the write to that machine', async () => {
+    const previous = machinesStore.machines;
+    machinesStore.machines = [{ id: 'pirc', name: 'Pi RC' }];
+    window.history.replaceState({}, '', '/m/pirc/session?id=a');
+    try {
+      const confirmImpl = vi.fn().mockResolvedValue(true);
+      await expect(
+        runArchiveAction('delete', { id: 'a', name: 'A' }, { confirmImpl }),
+      ).resolves.toBe(true);
+      expect(confirmImpl.mock.calls[0][0].message).toMatch(/^On Pi RC:/);
+      expect(fetchMock.mock.calls[0][0]).toBe('/m/pirc/api/archive');
+    } finally {
+      machinesStore.machines = previous;
+      window.history.replaceState({}, '', '/');
+    }
   });
 
   it('changes nothing when the server refuses', async () => {

@@ -14,6 +14,7 @@
   } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
   import { handleNavClick } from '../../shared/navigation.js';
+  import { pageUrl } from '../../shared/machine.js';
   import {
     formatRelativeTime,
     groupSessionsByDate,
@@ -340,7 +341,7 @@
           </h2>
         {/if}
         {#each group.sessions as session (session.id)}
-          {@const href = `/session?id=${encodeURIComponent(session.id)}`}
+          {@const href = pageUrl(`/session?id=${encodeURIComponent(session.id)}`)}
           {@const activeSession = selectedProject === cwd && session.id === currentSessionId}
           <div class="sidebar-row-with-menu">
             <a

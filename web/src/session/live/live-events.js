@@ -1,3 +1,4 @@
+import { apiUrl } from '../../shared/machine.js';
 import {
   incrementalUrl,
   liveCursor,
@@ -6,7 +7,7 @@ import {
 } from './live-incremental.js';
 
 export function createSessionEventSource(sessionId, { EventSourceImpl = EventSource } = {}) {
-  return new EventSourceImpl('/events?id=' + encodeURIComponent(sessionId));
+  return new EventSourceImpl(apiUrl('/events?id=' + encodeURIComponent(sessionId)));
 }
 
 // Runs at most one reload at a time, plus one queued follow-up for every trigger
@@ -54,7 +55,7 @@ export async function catchUpSessionReload({
   reload,
   fetchImpl = fetch,
 } = {}) {
-  const url = `/api/session?id=${encodeURIComponent(sessionId)}&from=${knownCount}&count=0`;
+  const url = apiUrl(`/api/session?id=${encodeURIComponent(sessionId)}&from=${knownCount}&count=0`);
   const response = await fetchImpl(url);
   if (!response.ok) return reload();
   const data = await response.json();
@@ -119,7 +120,7 @@ export async function handleSessionReload({
       : null;
   const incremental = data !== null;
   if (!data) {
-    const response = await fetchImpl('/api/session?id=' + encodeURIComponent(sessionId));
+    const response = await fetchImpl(apiUrl('/api/session?id=' + encodeURIComponent(sessionId)));
     // An error body has no entries; reconciling it would empty the page.
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     data = await response.json();

@@ -1,4 +1,5 @@
 <script>
+  import { pageUrl } from '../shared/machine.js';
   import { onMount } from 'svelte';
   import { t } from '../shared/i18n.js';
 
@@ -25,6 +26,6 @@
     <p class="not-found-code">404</p>
     <h1 class="not-found-heading">{t('notFound.heading')}</h1>
     <p class="not-found-message">{t('notFound.message')}</p>
-    <a class="btn-primary not-found-home" href="/">{t('notFound.back')}</a>
+    <a class="btn-primary not-found-home" href={pageUrl('/')}>{t('notFound.back')}</a>
   </div>
 </section>

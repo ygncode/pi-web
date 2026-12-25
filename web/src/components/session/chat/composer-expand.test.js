@@ -30,6 +30,30 @@ describe('setupComposerExpansion', () => {
     expect(parts.expandButton.getAttribute('aria-label')).toBe('Collapse composer');
   });
 
+  it('isolates expansion for the same session ID on different machines', () => {
+    const storage = createStorage([['pi-chat:composer-expanded:abc', '1']]);
+    window.history.replaceState({}, '', '/m/pirc/session?id=abc');
+    try {
+      const pirc = createParts();
+      setupComposerExpansion({ sessionId: 'abc', ...pirc, storage });
+      expect(pirc.shell.classList.contains('expanded')).toBe(false);
+      pirc.expandButton.click();
+
+      window.history.replaceState({}, '', '/m/work/session?id=abc');
+      const work = createParts();
+      setupComposerExpansion({ sessionId: 'abc', ...work, storage });
+      expect(work.shell.classList.contains('expanded')).toBe(false);
+
+      window.history.replaceState({}, '', '/m/pirc/session?id=abc');
+      const reopened = createParts();
+      setupComposerExpansion({ sessionId: 'abc', ...reopened, storage });
+      expect(reopened.shell.classList.contains('expanded')).toBe(true);
+      expect(storage.values.get('pi-chat:composer-expanded:abc')).toBe('1');
+    } finally {
+      window.history.replaceState({}, '', '/');
+    }
+  });
+
   it('toggles and persists state on click', () => {
     const parts = createParts();
     const storage = createStorage();
