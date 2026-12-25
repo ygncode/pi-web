@@ -1,6 +1,18 @@
-import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest';
+import { describe, expect, it, beforeEach, afterEach, afterAll, vi } from 'vitest';
 import { flushSync, unmount } from 'svelte';
 import { mountApp } from './main.js';
+
+// Mounting the app in jsdom is CPU-bound: the first session mount of the file
+// takes about 0.4s on an idle machine and several seconds on a busy one. The
+// defaults (1s per vi.waitFor, 5s per test) only fit the idle case.
+vi.setConfig({ testTimeout: 60_000 });
+const waitForWithDefaultTimeout = vi.waitFor;
+vi.waitFor = (callback, options = { timeout: 20_000 }) =>
+  waitForWithDefaultTimeout(callback, options);
+afterAll(() => {
+  vi.waitFor = waitForWithDefaultTimeout;
+  vi.resetConfig();
+});
 
 let mounted;
 
