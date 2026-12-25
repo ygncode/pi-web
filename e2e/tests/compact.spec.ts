@@ -623,6 +623,8 @@ test.describe("compact context (stubbed pi)", () => {
     const popover = await openPopover(page);
     const button = page.locator("#pi-chat-compact");
     await expect(button).toBeVisible();
+    // The popover scales in; measure it at rest.
+    await popover.evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)));
 
     const viewport = page.viewportSize()!;
     for (const locator of [popover, button]) {
