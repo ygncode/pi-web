@@ -463,6 +463,14 @@ export default {
   'settings.terminalLiveHint':
     'Khi một phiên cũng đang mở trong terminal pi trên máy này, hiển thị phản hồi của pi-web đang phát trực tiếp phía trên ô nhập liệu. Có hiệu lực vào lần tiếp theo terminal mở phiên đó.',
 
+  'settings.systemUsage': 'Hiển thị mức sử dụng CPU và bộ nhớ',
+  'settings.systemUsageHint':
+    'Bên dưới ô nhập tin nhắn, dành cho máy đang chạy phiên. Cập nhật mỗi 2 giây.',
+
+  'usage.cpu': 'CPU',
+  'usage.memory': 'RAM',
+  'usage.title': 'CPU và bộ nhớ đang dùng trên {name}',
+
   'settings.artifacts': 'Tạo phẩm',
   'settings.showArtifacts': 'Hiện bảng Tạo phẩm',
   'settings.showArtifactsHint':

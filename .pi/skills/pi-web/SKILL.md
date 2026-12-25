@@ -133,7 +133,7 @@ pi-web-ctl settings get [NAME]
 pi-web-ctl settings set NAME VALUE    # e.g. theme dark, language ja, auto-title off
 ```
 
-Names: theme, language, font-ui, font-content, font-code, font-ui-size, font-content-size, spinner, layout, home-view (`list` or `session`), notify-on-done, done-sound, auto-title, auto-title-mode, auto-title-model, artifacts, artifacts-include, thinking, tools, tool-outputs, terminal-live, greetings, show-btw, cat, cat-focus, cat-break, bedtime, wakeup, sleep-min. Booleans take on/off. Changes apply to open pi-web tabs at once. Report the new value.
+Names: theme, language, font-ui, font-content, font-code, font-ui-size, font-content-size, spinner, layout, home-view (`list` or `session`), notify-on-done, done-sound, auto-title, auto-title-mode, auto-title-model, artifacts, artifacts-include, thinking, tools, tool-outputs, terminal-live, system-usage, greetings, show-btw, cat, cat-focus, cat-break, bedtime, wakeup, sleep-min. Booleans take on/off. Changes apply to open pi-web tabs at once. Report the new value.
 
 ## Themes
 

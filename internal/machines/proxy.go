@@ -59,6 +59,7 @@ var forwardedPaths = map[string]bool{
 	"/api/set-model":                true,
 	"/api/set-thinking-level":       true,
 	"/api/settings":                 true,
+	"/api/system-usage":             true,
 	"/api/worker-status":            true,
 }
 

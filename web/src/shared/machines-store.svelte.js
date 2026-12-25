@@ -23,6 +23,6 @@ export async function refreshMachines({ fetchMachines = () => getJSON('/api/mach
 // has loaded.
 export function currentMachineName() {
   const id = currentMachineId();
-  if (!id) return machinesStore.self.name;
-  return machinesStore.machines.find((machine) => machine.id === id)?.name || id;
+  if (!id) return machinesStore.self?.name || '';
+  return machinesStore.machines?.find((machine) => machine.id === id)?.name || id;
 }

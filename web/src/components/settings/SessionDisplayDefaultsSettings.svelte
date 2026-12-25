@@ -1,6 +1,7 @@
 <script>
   import { t } from '../../shared/i18n.js';
   import { boolFor } from '../../settings/settings-support.js';
+  import { SYSTEM_USAGE_KEY } from '../session/SystemUsage.svelte';
   import { TOGGLE_DEFAULT_SETTING_KEYS } from '../../session/ui/toggle-state.js';
 
   let { settings = {}, onSave = () => {} } = $props();
@@ -14,6 +15,7 @@
   let toolsVisible = $derived(boolFor(settings, toolsKey, true));
   let toolOutputsExpanded = $derived(boolFor(settings, toolOutputsKey, false));
   let terminalLive = $derived(boolFor(settings, terminalLiveKey, true));
+  let systemUsage = $derived(boolFor(settings, SYSTEM_USAGE_KEY, true));
 
   function save(settingKey, checked) {
     onSave(settingKey, checked ? 'true' : 'false');
@@ -87,6 +89,23 @@
           data-setting={terminalLiveKey}
           checked={terminalLive}
           onchange={(e) => save(terminalLiveKey, e.currentTarget.checked)}
+        /><span class="slider"></span></label
+      >
+    </div>
+  </div>
+  <div class="settings-row">
+    <div class="settings-row-label">
+      <span class="name">{t('settings.systemUsage')}</span><span class="hint"
+        >{t('settings.systemUsageHint')}</span
+      >
+    </div>
+    <div class="settings-control">
+      <label class="settings-toggle"
+        ><input
+          type="checkbox"
+          data-setting={SYSTEM_USAGE_KEY}
+          checked={systemUsage}
+          onchange={(e) => save(SYSTEM_USAGE_KEY, e.currentTarget.checked)}
         /><span class="slider"></span></label
       >
     </div>
