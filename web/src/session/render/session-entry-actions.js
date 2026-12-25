@@ -4,6 +4,7 @@
 // rendering — the live content runtime + export wire them to the delegated
 // copy/download controls.
 
+import { apiUrl } from '../../shared/machine.js';
 import { setIconElement, Check } from '../../shared/icons.js';
 import { copyToClipboard as writeClipboard } from '../../shared/clipboard.js';
 
@@ -11,7 +12,7 @@ import { copyToClipboard as writeClipboard } from '../../shared/clipboard.js';
 // fields /api/session strips for the browser (diagnostics, signatures).
 export function downloadSessionFile(sessionId, { documentImpl = document } = {}) {
   const a = documentImpl.createElement('a');
-  a.href = `/api/session/raw?id=${encodeURIComponent(sessionId)}`;
+  a.href = apiUrl(`/api/session/raw?id=${encodeURIComponent(sessionId)}`);
   a.download = sessionId;
   documentImpl.body.appendChild(a);
   a.click();

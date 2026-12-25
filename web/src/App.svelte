@@ -8,6 +8,9 @@
   import VersionController from './components/shared/VersionController.svelte';
   import ConfirmDialog from './components/shared/ConfirmDialog.svelte';
   import SeasonalGreeting from './components/shared/SeasonalGreeting.svelte';
+  import { machineErrorFromProbe } from './shared/api.js';
+  import { currentMachineId, routePath } from './shared/machine.js';
+  import { refreshMachines } from './shared/machines-store.svelte.js';
   import { latestSessionUrl } from './index/home-view.js';
   import { interceptSpaLinkClick, routeViewKey } from './shared/navigation.js';
   import { createAppEvents } from './shared/app-events.js';
@@ -24,6 +27,8 @@
   // re-read on mount.
   let path = $state(untrack(() => initialPath));
   let search = $state(untrack(() => initialSearch));
+  const route = $derived(routePath(path));
+  const remote = !!currentMachineId();
 
   // A session→session navigation (same pathname, different ?id=) keeps the
   // persistent <SessionLayout> (and its sidebar) mounted; the layout keys its
@@ -34,6 +39,10 @@
 
   // Set to the proxy's error code when this page's machine cannot be used.
   let machineErrorCode = $state('');
+  // Don't mount remote routes before the first availability check. Once they
+  // have rendered, preserve them through an outage (e.g. an unsent draft).
+  let canRenderRemote = $state(false);
+  let checkMachine = () => {};
 
   // Where the app was before the latest navigation, and whether that navigation
   // pushed a new history entry (vs. Back/Forward or a replace).
@@ -46,16 +55,18 @@
   // the server, which already redirected if there was one; in-app navigation
   // to "/" (Back button, "Sessions" links) is swapped for the latest session
   // before anything renders.
-  const redirectingHome = $derived(path === '/' && navigatedInApp && !homeRedirectFailed);
+  const redirectingHome = $derived(
+    route === '/' && (navigatedInApp || remote) && !homeRedirectFailed,
+  );
 
   $effect(() => {
-    if (!redirectingHome) return;
+    if (!redirectingHome || (remote && (!canRenderRemote || machineErrorCode))) return;
     const cameFrom = previousUrl;
     const pushed = lastNavigationPushed;
     let cancelled = false;
     latestSessionUrl()
       .then((target) => {
-        if (cancelled || window.location.pathname !== '/') return;
+        if (cancelled || routePath(window.location.pathname) !== '/') return;
         if (!target) {
           homeRedirectFailed = true;
           return;
@@ -109,7 +120,7 @@
     const applyLocation = () => {
       path = window.location.pathname;
       search = window.location.search;
-      if (path !== '/') homeRedirectFailed = false;
+      if (routePath(path) !== '/') homeRedirectFailed = false;
     };
 
     const syncPath = (event) => {
@@ -143,7 +154,8 @@
           window.requestAnimationFrame(() => scrollWindowTo(restoredScrollY));
         }
       };
-      const sessionSwitch = path === '/session' && window.location.pathname === '/session';
+      const sessionSwitch =
+        route === '/session' && routePath(window.location.pathname) === '/session';
       if (
         sessionSwitch ||
         typeof doc.startViewTransition !== 'function' ||
@@ -211,11 +223,42 @@
       themeEvents.connect();
     } catch {}
 
+    refreshMachines();
+    let active = true;
+    let probe = null;
+    checkMachine = () => {
+      if (!remote || !active) return;
+      if (probe) return probe;
+      probe = machineErrorFromProbe({ signal: AbortSignal.timeout?.(5000) })
+        .then((code) => {
+          if (!active) return;
+          if (code !== null) machineErrorCode = code;
+          if (!machineErrorCode) canRenderRemote = true;
+        })
+        .finally(() => (probe = null));
+      return probe;
+    };
+    // Subscribe to remote stream errors even on routes without a session.
+    // An HTTP error ends EventSource's own retries, so probe separately.
+    const machineEvents = remote
+      ? createAppEvents({ event: 'error', onEvent: checkMachine })
+      : null;
+    checkMachine();
+    machineEvents?.connect();
+    const retryTimer = remote
+      ? setInterval(() => {
+          if (machineErrorCode) checkMachine();
+        }, 5000)
+      : null;
+
     const onDocumentClick = (event) => interceptSpaLinkClick(event, { windowImpl: window });
     window.addEventListener('popstate', syncPath);
     window.addEventListener('pi:locationchange', syncPath);
     doc.addEventListener('click', onDocumentClick);
     return () => {
+      active = false;
+      clearInterval(retryTimer);
+      machineEvents?.cleanup();
       themeEvents.cleanup();
       window.removeEventListener('popstate', syncPath);
       window.removeEventListener('pi:locationchange', syncPath);
@@ -228,20 +271,31 @@
   });
 </script>
 
-{#if machineErrorCode}
-  <MachineUnavailable code={machineErrorCode} onRetry={() => window.location.reload()} />
-{:else if path === '/'}
-  {#if !redirectingHome}
-    <SessionLayout sessionId="" />
+{#snippet renderRoute()}
+  {#if route === '/'}
+    {#if !redirectingHome}
+      <SessionLayout sessionId="" />
+    {/if}
+  {:else if route === '/session'}
+    <SessionLayout {sessionId} />
+  {:else if route === '/settings'}
+    <SettingsPage />
+  {:else if route === '/schedules'}
+    <SchedulesPage />
+  {:else}
+    <NotFoundPage />
   {/if}
-{:else if path === '/session'}
-  <SessionLayout {sessionId} />
-{:else if path === '/settings'}
-  <SettingsPage />
-{:else if path === '/schedules'}
-  <SchedulesPage />
-{:else}
-  <NotFoundPage />
+{/snippet}
+
+{#if machineErrorCode}
+  <MachineUnavailable code={machineErrorCode} onRetry={() => checkMachine()} />
+{/if}
+{#if !remote}
+  {@render renderRoute()}
+{:else if canRenderRemote}
+  <div style:display={machineErrorCode ? 'none' : 'contents'}>
+    {@render renderRoute()}
+  </div>
 {/if}
 
 <VersionController />

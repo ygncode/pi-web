@@ -1,10 +1,10 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { createStatusEvents } from './status-events.js';
+import { createAppEvents } from './app-events.js';
 
 class FakeEventSource {
   constructor(url) {
     this.url = url;
-    this.onmessage = null;
     this.listeners = {};
     this.close = vi.fn();
     FakeEventSource.instances.push(this);
@@ -14,10 +14,6 @@ class FakeEventSource {
   }
   emit(name, data) {
     const event = { data };
-    if (name === 'message') {
-      this.onmessage?.(event);
-      return;
-    }
     for (const fn of this.listeners[name] || []) fn(event);
   }
 }
@@ -76,6 +72,7 @@ describe('createStatusEvents', () => {
       project: '/repo',
     });
     expect(onMessage).toHaveBeenCalledWith('new-session');
+    sub.cleanup();
   });
 
   it('ignores malformed payloads and invalid delta shapes', () => {
@@ -91,6 +88,34 @@ describe('createStatusEvents', () => {
 
     expect(onSnapshot).not.toHaveBeenCalled();
     expect(onDelta).not.toHaveBeenCalled();
+    sub.cleanup();
+  });
+
+  it('shares the machine stream and asks for a fresh snapshot when joining an open stream', () => {
+    window.history.replaceState({}, '', '/m/pirc/');
+    const schedules = createAppEvents({ event: 'schedules', EventSourceImpl: FakeEventSource });
+    const onSnapshot = vi.fn();
+    const status = createStatusEvents({ EventSourceImpl: FakeEventSource, onSnapshot });
+    try {
+      schedules.connect();
+      const [first] = FakeEventSource.instances;
+      first.readyState = 1;
+      status.connect();
+      expect(first.close).toHaveBeenCalledOnce();
+      expect(FakeEventSource.instances.map((es) => es.url)).toEqual([
+        '/m/pirc/events?id=__all__',
+        '/m/pirc/events?id=__all__',
+      ]);
+      const [, reopened] = FakeEventSource.instances;
+      reopened.emit('status-snapshot', '{"running":["remote-session"]}');
+      expect(onSnapshot).toHaveBeenCalledExactlyOnceWith({ ids: ['remote-session'], statuses: {} });
+      status.cleanup();
+      expect(reopened.close).not.toHaveBeenCalled();
+    } finally {
+      status.cleanup();
+      schedules.cleanup();
+      window.history.replaceState({}, '', '/');
+    }
   });
 
   it('passes session index changes on', () => {

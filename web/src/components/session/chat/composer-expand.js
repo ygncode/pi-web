@@ -1,3 +1,5 @@
+import { machineStorageKey } from '../../../shared/storage.js';
+
 export function setupComposerExpansion({
   sessionId = '',
   shell,
@@ -6,7 +8,7 @@ export function setupComposerExpansion({
   storage,
   onHeightChange = () => {},
 } = {}) {
-  const storageKey = 'pi-chat:composer-expanded:' + (sessionId || 'default');
+  const storageKey = machineStorageKey('pi-chat:composer-expanded:' + (sessionId || 'default'));
 
   function apply(expanded) {
     if (!shell) return;

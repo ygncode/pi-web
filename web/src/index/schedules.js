@@ -1,3 +1,4 @@
+import { apiUrl } from '../shared/machine.js';
 import { getJSON, postJSON } from '../shared/api.js';
 
 // Frequency presets the editor offers. 'custom' surfaces a raw cron field;
@@ -91,22 +92,22 @@ export function describeFrequency(schedule, tr) {
 }
 
 export function defaultFetchSchedules() {
-  return getJSON('/api/schedules');
+  return getJSON(apiUrl('/api/schedules'));
 }
 export function defaultFetchScheduleRuns(id) {
-  return getJSON('/api/schedule/runs?id=' + encodeURIComponent(id));
+  return getJSON(apiUrl('/api/schedule/runs?id=' + encodeURIComponent(id)));
 }
 export function defaultCreateSchedule(payload) {
-  return postJSON('/api/schedules', payload);
+  return postJSON(apiUrl('/api/schedules'), payload);
 }
 export function defaultUpdateSchedule(id, payload) {
-  return postJSON('/api/schedule?id=' + encodeURIComponent(id), payload);
+  return postJSON(apiUrl('/api/schedule?id=' + encodeURIComponent(id)), payload);
 }
 export function defaultRunSchedule(id) {
-  return postJSON('/api/schedule/run?id=' + encodeURIComponent(id), {});
+  return postJSON(apiUrl('/api/schedule/run?id=' + encodeURIComponent(id)), {});
 }
 export async function defaultDeleteSchedule(id, { fetchImpl = fetch } = {}) {
-  const response = await fetchImpl('/api/schedule?id=' + encodeURIComponent(id), {
+  const response = await fetchImpl(apiUrl('/api/schedule?id=' + encodeURIComponent(id)), {
     method: 'DELETE',
     headers: { Accept: 'application/json' },
   });
@@ -123,10 +124,10 @@ export async function defaultDeleteSchedule(id, { fetchImpl = fetch } = {}) {
   return response.json();
 }
 export function defaultFetchModels() {
-  return getJSON('/api/models');
+  return getJSON(apiUrl('/api/models'));
 }
 export function defaultFetchRecent() {
-  return getJSON('/api/recent-locations');
+  return getJSON(apiUrl('/api/recent-locations'));
 }
 
 // guessTimezone returns the browser's IANA timezone, falling back to ''.

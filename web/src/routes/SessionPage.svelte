@@ -15,6 +15,7 @@
   import { resetSessionRuntimeContext } from '../session/session-runtime-context.js';
   import { sessionTitle } from '../session/session-title.svelte.js';
   import { writeSessionCache } from '../shared/route-cache.js';
+  import { pageUrl } from '../shared/machine.js';
   import { t } from '../shared/i18n.js';
 
   // Rebuilt for every session (keyed on ?id= inside the persistent
@@ -149,7 +150,7 @@
     {#if error}
       <div class="session-loading session-loading--error">
         <h1>{error}</h1>
-        <p><a href="/">{t('session.backToSessions')}</a></p>
+        <p><a href={pageUrl('/')}>{t('session.backToSessions')}</a></p>
       </div>
     {:else if showLoading}
       <div class="session-loading" role="status" aria-live="polite">

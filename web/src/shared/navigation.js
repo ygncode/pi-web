@@ -4,6 +4,8 @@
 // navigates between SPA routes (e.g. the sessions index → a session view)
 // without a full page reload.
 
+import { currentMachineId, routePath } from './machine.js';
+
 function resolveWindow(windowImpl) {
   if (windowImpl) return windowImpl;
   return typeof window !== 'undefined' ? window : undefined;
@@ -15,6 +17,17 @@ function resolveWindow(windowImpl) {
 export function navigate(url, { windowImpl, state } = {}) {
   const win = resolveWindow(windowImpl);
   if (!url || !win) return;
+  if (win.location?.href) {
+    const target = new URL(url, win.location.href);
+    if (
+      target.origin !== win.location.origin ||
+      currentMachineId({ windowImpl: { location: target } }) !==
+        currentMachineId({ windowImpl: win })
+    ) {
+      win.location.assign(url);
+      return;
+    }
+  }
   win.history.pushState(state || {}, '', url);
 }
 
@@ -60,10 +73,15 @@ export function isSpaRouteLink(anchor, { origin, currentUrl } = {}) {
   } catch {
     return false;
   }
-  if (url.origin !== origin || !SPA_ROUTES.has(url.pathname)) return false;
-  if (url.hash && currentUrl) {
+  if (url.origin !== origin || !SPA_ROUTES.has(routePath(url.pathname))) return false;
+  if (currentUrl) {
     const here = new URL(currentUrl);
-    if (here.pathname === url.pathname && here.search === url.search) return false;
+    if (
+      currentMachineId({ windowImpl: { location: here } }) !==
+      currentMachineId({ windowImpl: { location: url } })
+    )
+      return false;
+    if (url.hash && here.pathname === url.pathname && here.search === url.search) return false;
   }
   return true;
 }
@@ -89,6 +107,6 @@ export function interceptSpaLinkClick(event, { windowImpl } = {}) {
 // /session. Navigations that keep it (query-only replaceState, FullScreenSheet's
 // same-URL push) neither animate nor touch the scroll position.
 export function routeViewKey(pathname, search) {
-  if (pathname !== '/session') return pathname;
+  if (routePath(pathname) !== '/session') return pathname;
   return `${pathname}?id=${new URLSearchParams(search).get('id') || ''}`;
 }

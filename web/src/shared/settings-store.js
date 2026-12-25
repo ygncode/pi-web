@@ -1,3 +1,6 @@
+import { apiUrl, currentMachineId } from './machine.js';
+import { machineStorageKey } from './storage.js';
+
 /**
  * Write-through cache for server-backed user settings.
  *
@@ -20,11 +23,13 @@ export const SERVER_SETTING_KEYS = [
   'pi-web:v1:custom-languages',
   'pi-web:v1:font-ui',
   'pi-web:v1:font-content',
+  'pi-web:v1:font-code',
   'pi-web:v1:font-ui-size',
   'pi-web:v1:font-content-size',
   'pi-sessions:spinner-style',
   'pi-share:v1:notify-on-done',
   'pi-share:v1:done-sound',
+  'pi-web:v1:show-btw-in-index',
   'pi-web:v1:cat:enabled',
   'pi-web:v1:cat:focus-min',
   'pi-web:v1:cat:break-min',
@@ -43,6 +48,48 @@ export const SERVER_SETTING_KEYS = [
   'pi-web:v1:greetings:enabled',
   'pi-web:v1:greetings:seen',
 ];
+
+// These affect server behavior. The rest (including browser-side artifact
+// filters) belong to the hub.
+const MACHINE_SETTING_KEYS = new Set([
+  'pi-web:v1:auto-title:enabled',
+  'pi-web:v1:auto-title:mode',
+  'pi-web:v1:auto-title:model',
+  'pi-web:v1:terminal-live:enabled',
+  'pi-web:v1:show-btw-in-index',
+]);
+const SETTINGS_URL = '/api/settings';
+
+export function settingsForOwner(settings, owner = 'all') {
+  if (!settings || typeof settings !== 'object' || Array.isArray(settings)) return null;
+  if (owner === 'all') return settings;
+  return Object.fromEntries(
+    SERVER_SETTING_KEYS.filter(
+      (key) => MACHINE_SETTING_KEYS.has(key) === (owner === 'machine') && settings[key] != null,
+    ).map((key) => [key, settings[key]]),
+  );
+}
+
+export function settingStorageKey(key) {
+  return MACHINE_SETTING_KEYS.has(key) ? machineStorageKey(key) : key;
+}
+
+export function readStoredSettings({ storage = defaultStorage() } = {}) {
+  const settings = {};
+  for (const key of SERVER_SETTING_KEYS) {
+    try {
+      const value = storage?.getItem(settingStorageKey(key));
+      if (value != null) settings[key] = value;
+    } catch {
+      // Storage may be unavailable.
+    }
+  }
+  return settings;
+}
+
+function settingsUrl(key) {
+  return MACHINE_SETTING_KEYS.has(key) ? apiUrl(SETTINGS_URL) : SETTINGS_URL;
+}
 
 // Network sync is disabled until a page entrypoint configures it. This keeps
 // unit tests (which exercise the pure setters with a fake storage) free of
@@ -65,18 +112,18 @@ function defaultStorage() {
   }
 }
 
-function postSettings(settings) {
-  return syncFetch('/api/settings', {
+function postSettings(url, settings) {
+  return syncFetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify({ settings }),
   });
 }
 
-function postSettingsInBackground(settings) {
+function postSettingsInBackground(url, settings) {
   if (!syncFetch) return;
   try {
-    const p = postSettings(settings);
+    const p = postSettings(url, settings);
     if (p && typeof p.catch === 'function') p.catch(() => {});
   } catch {
     // best-effort; localStorage already holds the value
@@ -88,15 +135,7 @@ function postSettingsInBackground(settings) {
  * it to the server. Unknown keys are written locally but not synced.
  */
 export function writeSetting(key, value, { storage = defaultStorage() } = {}) {
-  const str = String(value);
-  try {
-    storage?.setItem(key, str);
-  } catch {
-    // ignore quota/availability errors
-  }
-  if (SERVER_SETTING_KEYS.includes(key)) {
-    postSettingsInBackground({ [key]: str });
-  }
+  writeSettings({ [key]: value }, { storage });
 }
 
 /**
@@ -109,33 +148,37 @@ export function writeSetting(key, value, { storage = defaultStorage() } = {}) {
 export async function writeSettingAsync(key, value, { storage = defaultStorage() } = {}) {
   const str = String(value);
   if (syncFetch && SERVER_SETTING_KEYS.includes(key)) {
-    const resp = await postSettings({ [key]: str });
+    const resp = await postSettings(settingsUrl(key), { [key]: str });
     if (!resp?.ok) throw new Error(`saving ${key} failed: HTTP ${resp?.status}`);
     const data = await resp.json();
     if (data?.settings?.[key] !== str) throw new Error(`saving ${key} failed: not persisted`);
   }
   try {
-    storage?.setItem(key, str);
+    storage?.setItem(settingStorageKey(key), str);
   } catch {
     // ignore quota/availability errors
   }
 }
 
 /**
- * Write several settings at once (single POST).
+ * Write several settings at once (one POST per destination).
  */
 export function writeSettings(values, { storage = defaultStorage() } = {}) {
-  const toSync = {};
+  const byUrl = new Map();
   for (const [key, value] of Object.entries(values || {})) {
     const str = String(value);
     try {
-      storage?.setItem(key, str);
+      storage?.setItem(settingStorageKey(key), str);
     } catch {
       // ignore
     }
-    if (SERVER_SETTING_KEYS.includes(key)) toSync[key] = str;
+    if (SERVER_SETTING_KEYS.includes(key)) {
+      const url = settingsUrl(key);
+      if (!byUrl.has(url)) byUrl.set(url, {});
+      byUrl.get(url)[key] = str;
+    }
   }
-  if (Object.keys(toSync).length > 0) postSettingsInBackground(toSync);
+  for (const [url, settings] of byUrl) postSettingsInBackground(url, settings);
 }
 
 export function applySettingsFromServer(settings, { storage = defaultStorage() } = {}) {
@@ -143,7 +186,7 @@ export function applySettingsFromServer(settings, { storage = defaultStorage() }
   for (const key of SERVER_SETTING_KEYS) {
     if (key in settings && settings[key] != null) {
       try {
-        storage?.setItem(key, String(settings[key]));
+        storage?.setItem(settingStorageKey(key), String(settings[key]));
       } catch {
         // ignore
       }
@@ -160,14 +203,22 @@ export function applySettingsFromServer(settings, { storage = defaultStorage() }
  */
 export async function hydrateSettings({ fetchImpl = syncFetch, storage = defaultStorage() } = {}) {
   if (!fetchImpl) return null;
-  try {
-    const resp = await fetchImpl('/api/settings', { headers: { Accept: 'application/json' } });
-    if (!resp.ok) return null;
-    const data = await resp.json();
-    const settings = data && data.settings ? data.settings : null;
-    if (!settings) return null;
-    return applySettingsFromServer(settings, { storage });
-  } catch {
-    return null;
+  async function load(url, owner) {
+    try {
+      const resp = await fetchImpl(url, { headers: { Accept: 'application/json' } });
+      if (!resp.ok) return null;
+      const data = await resp.json();
+      const settings = settingsForOwner(data?.settings, owner);
+      return applySettingsFromServer(settings, { storage });
+    } catch {
+      return null;
+    }
   }
+
+  if (!currentMachineId()) return load(SETTINGS_URL, 'all');
+  const [hub, machine] = await Promise.all([
+    load(SETTINGS_URL, 'hub'),
+    load(apiUrl(SETTINGS_URL), 'machine'),
+  ]);
+  return hub || machine ? { ...hub, ...machine } : null;
 }

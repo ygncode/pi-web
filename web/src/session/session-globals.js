@@ -10,6 +10,8 @@ import * as doneNotifier from './chat/done-notifier.js';
 import * as sidebarApi from './ui/sidebar.js';
 import { openSessionPalette } from '../shared/command-palette-runtime.js';
 import { setupKeyboardNav } from '../shared/keyboard-nav.js';
+import { currentMachineId, pageUrl } from '../shared/machine.js';
+import { navigate } from '../shared/navigation.js';
 import { matchesAction } from '../shared/keybindings.js';
 import { openShortcuts, toggleProjects } from './session-modals.svelte.js';
 import { sessionRuntime } from './session-runtime.js';
@@ -36,7 +38,14 @@ export function setupSessionGlobals({ windowImpl, documentImpl }) {
     doneNotifier.notifyDone({ documentImpl, windowImpl: target });
   });
 
-  setupKeyboardNav({ windowImpl: target, documentImpl });
+  setupKeyboardNav({
+    windowImpl: target,
+    documentImpl,
+    openSettings: () =>
+      navigate(pageUrl('/settings', currentMachineId({ windowImpl: target })), {
+        windowImpl: target,
+      }),
+  });
 
   // Session list palette (Cmd+K / "List Sessions" menu item). The Svelte
   // <CommandPalette> component owns the palette and registers its API in

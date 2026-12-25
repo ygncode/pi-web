@@ -1,6 +1,7 @@
 <script>
   import { onMount } from 'svelte';
-  import { navigate } from '../shared/navigation.js';
+  import { pageUrl } from '../shared/machine.js';
+  import { handleNavClick, navigate } from '../shared/navigation.js';
   import { t } from '../shared/i18n.js';
   import FullScreenSheet from '../components/session/FullScreenSheet.svelte';
   import {
@@ -283,7 +284,7 @@
     try {
       const data = await defaultRunSchedule(schedule.id);
       if (data && data.sessionId) {
-        navigate('/session?id=' + encodeURIComponent(data.sessionId));
+        navigate(pageUrl('/session?id=' + encodeURIComponent(data.sessionId)));
       }
     } catch (err) {
       loadError = err.message || String(err);
@@ -342,20 +343,15 @@
   const backHref =
     typeof window !== 'undefined' && typeof window.history.state?.back === 'string'
       ? window.history.state.back
-      : '/';
+      : pageUrl('/');
 </script>
 
 <!-- eslint-disable svelte/no-at-html-tags -- trusted: Lucide icon SVG from icons.js -->
 
 <div class="session-header-bar">
   <div class="session-header-left">
-    <a
-      href={backHref}
-      class="session-header-back"
-      onclick={(e) => {
-        e.preventDefault();
-        navigate(backHref);
-      }}><span>←</span> {backHref === '/' ? t('session.back') : t('common.back')}</a
+    <a href={backHref} class="session-header-back" onclick={(e) => handleNavClick(e, backHref)}
+      ><span>←</span> {backHref === pageUrl('/') ? t('session.back') : t('common.back')}</a
     >
   </div>
   <span class="session-header-title">{t('schedules.title')}</span>
@@ -503,7 +499,7 @@
                           class="sched-link"
                           data-testid="run-open"
                           onclick={() =>
-                            navigate('/session?id=' + encodeURIComponent(run.sessionId))}
+                            navigate(pageUrl('/session?id=' + encodeURIComponent(run.sessionId)))}
                         >
                           <span class="sched-ico" aria-hidden="true"
                             >{@html icon(ExternalLink, { size: 13 })}</span
