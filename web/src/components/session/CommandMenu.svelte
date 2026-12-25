@@ -26,6 +26,7 @@
   import * as sidebarApi from '../../session/ui/sidebar.js';
   import { applyVersionStatus, openVersionModal } from '../../shared/version.js';
   import { navigate, handleNavClick, backState } from '../../shared/navigation.js';
+  import { pageUrl } from '../../shared/machine.js';
   import { openSessionPalette } from '../../shared/command-palette-runtime.js';
   import { openModelUsage, openFork, openDiff } from '../../session/session-modals.svelte.js';
   import { showToast } from '../../shared/toast.js';
@@ -191,7 +192,7 @@
               const onSelect = (entryId) => {
                 forkSession(sessionId, entryId)
                   .then((data) => {
-                    if (data.id) navigate('/session?id=' + encodeURIComponent(data.id));
+                    if (data.id) navigate(pageUrl('/session?id=' + encodeURIComponent(data.id)));
                     else toast(data.error || t('menu.forkFailed'));
                   })
                   .catch(() => toast(t('menu.forkFailed')));
@@ -206,7 +207,7 @@
           closeMenu();
           cloneSession(sessionId)
             .then((data) => {
-              if (data.id) navigate('/session?id=' + encodeURIComponent(data.id));
+              if (data.id) navigate(pageUrl('/session?id=' + encodeURIComponent(data.id)));
               else toast(data.error || t('menu.cloneFailed'));
             })
             .catch(() => toast(t('menu.cloneFailed')));
@@ -291,7 +292,7 @@
         {#if item.kind === 'link'}
           <a
             class={itemClass}
-            href={item.href}
+            href={item.external ? item.href : pageUrl(item.href)}
             role="menuitem"
             target={item.external ? '_blank' : undefined}
             rel={item.external ? 'noreferrer' : undefined}
@@ -300,7 +301,7 @@
               closeMenu();
               handleNavClick(
                 event,
-                item.href,
+                pageUrl(item.href),
                 item.href === '/schedules' ? { state: backState() } : {},
               );
             }}

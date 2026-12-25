@@ -14,6 +14,7 @@
   } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
   import { handleNavClick, navigate } from '../../shared/navigation.js';
+  import { pageUrl } from '../../shared/machine.js';
   import { showToast } from '../../shared/toast.js';
   import { defaultCreateSession } from '../../index/sessions.js';
   import { sessionIndex } from '../../index/session-index.svelte.js';
@@ -166,7 +167,7 @@
       const response = await createSession(project.path);
       if (response?.id) {
         if (sessionRuntime.layout?.isMobileLayout?.()) sessionRuntime.layout?.closeSidebar?.();
-        navigate('/session?id=' + encodeURIComponent(response.id));
+        navigate(pageUrl('/session?id=' + encodeURIComponent(response.id)));
         return;
       }
       showToast(response?.error || t('index.failedCreateSession'), {
@@ -268,7 +269,7 @@
           >
             {#each shownSessions(project) as session (session.id)}
               {@const activeSession = session.id === currentSessionId}
-              {@const href = `/session?id=${encodeURIComponent(session.id)}`}
+              {@const href = pageUrl(`/session?id=${encodeURIComponent(session.id)}`)}
               <div class="sidebar-row-with-menu">
                 <a
                   class="sidebar-project-session"
@@ -339,11 +340,11 @@
     {t('session.projectsStatus', { loaded: projects.length, total: projects.length })}
   </span>
   <a
-    href="/settings"
+    href={pageUrl('/settings')}
     class="sidebar-settings-link"
     title={`${t('common.settings')} (⌘,)`}
     aria-label={t('common.settings')}
-    onclick={(event) => handleNavClick(event, '/settings')}
+    onclick={(event) => handleNavClick(event, pageUrl('/settings'))}
   >
     {@html icon(Settings, { size: 14 })}
   </a>

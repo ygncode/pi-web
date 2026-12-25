@@ -6,8 +6,10 @@
   import { icon, CalendarClock, FolderGit2, PanelLeft, Settings } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
   import { navigate, handleNavClick, backState } from '../../shared/navigation.js';
+  import { pageUrl } from '../../shared/machine.js';
   import { sessionModals, toggleProjects } from '../../session/session-modals.svelte.js';
   import { syncTreeToggle, toggleSidebar } from '../../session/ui/sidebar.js';
+  import MachineSwitcher from '../machines/MachineSwitcher.svelte';
   import { defaultCreateSession, defaultFetchRecent } from '../../index/sessions.js';
 
   let { fetchRecent = defaultFetchRecent, createSession = defaultCreateSession } = $props();
@@ -35,7 +37,7 @@
     try {
       const response = await createSession(trimmed);
       if (response?.ok && response.id) {
-        navigate('/session?id=' + encodeURIComponent(response.id));
+        navigate(pageUrl('/session?id=' + encodeURIComponent(response.id)));
         return;
       }
       error = response?.error || t('index.failedCreateSession');
@@ -84,27 +86,28 @@
         >{@html icon(FolderGit2, { size: 14 })}</span
       ><span class="session-header-projects-label">{t('index.manageProjects')}</span></button
     >
+    <MachineSwitcher />
   </div>
   <span class="session-header-title">pi-web</span>
   <div class="session-header-right">
     <a
-      href="/schedules"
+      href={pageUrl('/schedules')}
       class="session-header-schedules"
       data-schedules-btn
       title={t('schedules.navTitle')}
       aria-label={t('schedules.navTitle')}
-      onclick={(event) => handleNavClick(event, '/schedules', { state: backState() })}
+      onclick={(event) => handleNavClick(event, pageUrl('/schedules'), { state: backState() })}
       ><span class="session-header-schedules-icon" aria-hidden="true"
         >{@html icon(CalendarClock, { size: 14 })}</span
       ><span class="session-header-schedules-label">{t('schedules.navTitle')}</span></a
     >
     <a
-      href="/settings"
+      href={pageUrl('/settings')}
       class="session-header-actions"
       data-settings-link
       title={`${t('common.settings')} (⌘,)`}
       aria-label={t('common.settings')}
-      onclick={(event) => handleNavClick(event, '/settings')}
+      onclick={(event) => handleNavClick(event, pageUrl('/settings'))}
       >{@html icon(Settings, { size: 15 })}</a
     >
   </div>

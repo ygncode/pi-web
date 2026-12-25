@@ -1,6 +1,7 @@
 <script>
   import { t } from '../../shared/i18n.js';
   import { sessionsCountLabel } from '../../index/sessions.js';
+  import { hasSeveralMachines, viewedMachineName } from '../machines/machine-entries.js';
 
   let {
     open = false,
@@ -17,6 +18,11 @@
   } = $props();
 
   let query = $state('');
+  const title = $derived(
+    hasSeveralMachines()
+      ? t('machines.projectsOn', { name: viewedMachineName() })
+      : t('index.manageProjectsTitle'),
+  );
   let addPath = $state('');
 
   const visibleProjects = $derived(
@@ -58,10 +64,10 @@
         onclick={onClose}
       >
         <span aria-hidden="true">←</span>
-        <span>{t('index.manageProjectsTitle')}</span>
+        <span>{title}</span>
       </button>
     </div>
-    <h2>{t('index.manageProjectsTitle')}</h2>
+    <h2>{title}</h2>
     <label class="projects-filter-switch">
       <span class="projects-filter-text">
         <span class="projects-filter-title">{t('index.filterProjects')}</span>
