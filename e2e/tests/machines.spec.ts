@@ -6,6 +6,7 @@ import {
   api,
   HUB_TOKEN,
   machineOption,
+  openStreams,
   REMOTE_ENV,
   REMOTE_ID,
   REMOTE_TOKEN,
@@ -14,11 +15,13 @@ import {
   seedSession,
   sendMessage,
   sessionFiles,
+  showOneMachine,
   signIn,
   startTwoMachines,
   switcher,
   switchMachine,
   unavailable,
+  watchStreams,
   type TwoMachines,
 } from "../lib/machines";
 import { launchServer, stopServerAndWait } from "../lib/server";
@@ -26,7 +29,8 @@ import { realWorkingDir } from "../lib/sessions";
 
 // Two real pi-web servers: the browser only ever talks to the hub, which
 // proxies /m/<id>/… to the remote. Every test starts its own pair because the
-// tests stop servers and compare every session file.
+// tests stop servers and compare every session file. The view of all machines at
+// once has its own spec, all-machines.spec.ts.
 
 const HUB_SESSION = "on-hub.jsonl";
 const REMOTE_SESSION = "on-remote.jsonl";
@@ -161,6 +165,7 @@ test.describe("two machines", () => {
 
   test("the same project path on both machines stays separate", async ({ page }) => {
     await addRemote(machines);
+    await showOneMachine(page); // all machines at once lists both on purpose
     await api(machines.hub, HUB_TOKEN, "/api/scratchpad", {
       body: { project: cwd, content: "hub notes" },
     });
@@ -351,10 +356,24 @@ test.describe("two machines", () => {
     await expect(page.locator("#messages")).toContainText("Stub reply: from the first tab");
   });
 
+  test("a page holds two event streams", async ({ page }) => {
+    await addRemote(machines);
+    await showOneMachine(page);
+    await watchStreams(page);
+    await openRemoteSession(page);
+    const remoteStreams = ["__all__", REMOTE_SESSION].map((id) => `/m/${REMOTE_ID}/events?id=${id}`);
+    await expect.poll(() => openStreams(page)).toEqual(remoteStreams);
+    await page.goto(hubUrl(`/session?id=${HUB_SESSION}`));
+    await expect(page.locator("#messages")).toContainText("Written on the hub");
+    const hubStreams = ["__all__", HUB_SESSION].map((id) => `/events?id=${id}`);
+    await expect.poll(() => openStreams(page)).toEqual(hubStreams);
+  });
+
   for (const width of [320, 390]) {
     test(`the switcher fits a ${width}px phone`, async ({ page }) => {
       await page.setViewportSize({ width, height: 740 });
       await addRemote(machines);
+      await showOneMachine(page); // the button then names the machine
       await openRemoteSession(page);
       await expect(switcher(page)).toContainText(REMOTE_ID);
       const button = (await switcher(page).boundingBox())!;

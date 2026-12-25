@@ -44,6 +44,7 @@ pi-web/
 │   │   ├── registry.go         # machines.json: the list and its tokens (mode 0600)
 │   │   ├── url.go              # Accepts only https://*.ts.net (loopback for tests)
 │   │   ├── check.go            # Status checks through /api/machine-info
+│   │   ├── events.go           # Reads a machine's __all__ events, reconnecting
 │   │   └── proxy.go            # Forwards allowed paths to a machine
 │   ├── render/
 │   │   ├── assets.go           # Vite manifest parsing helpers
@@ -73,6 +74,7 @@ pi-web/
 │   │   ├── files.go            # /api/files handler + per-cwd file-walk cache
 │   │   ├── settings.go         # Server-backed user settings (/api/settings) + SPA shell helpers
 │   │   ├── machine_proxy.go    # /m/<id>/…: SPA shell for pages, proxy for data
+│   │   ├── machine_events.go   # /api/machines/events: every machine's __all__ events in one stream
 │   │   ├── machines_api.go     # /api/machines, /api/machines/test, /api/machine-info
 │   │   ├── mcp_servers.go      # /api/mcp-servers: edit pi's user-level <agentDir>/mcp.json (order-preserving, secrets masked)
 │   │   ├── btw.go              # btw scratch-chat registry: get/new + legacy migration (SQLite)
@@ -332,6 +334,7 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/api/mcp-servers` | GET/POST | `handleGetMcpServers` / `handleUpdateMcpServers` | List and edit the user-level MCP servers in `<agentDir>/mcp.json`, the file pi reads. POST `{action: save\|remove\|set-enabled}`. See [MCP servers](#mcp-servers) |
 | `/api/machines` | GET/POST/DELETE | `handleMachines` | List the hub's machines with their status, add or update one, remove one. Tokens are never returned. See [machines.md](machines.md) |
 | `/api/machines/test` | POST | `handleTestMachine` | Check a URL and token without saving them |
+| `/api/machines/events` | GET | `handleMachineEvents` | SSE stream with the `__all__` events of this pi-web and all its machines; `?page=<id>` names the page's own machine. See [machines.md](machines.md#backend) |
 | `/api/machine-info` | GET | `handleMachineInfo` | What a hub needs to know about this pi-web: `{apiVersion, version, hostname, piReady}` |
 | `/m/<id>/…` | any | `handleMachine` | The SPA shell for pages; `/api/…` and `/events` are proxied to that machine |
 | `/api/btw` | GET | `handleGetBtw` | Resolve the btw scratch-chat session for a parent (SQLite) |
@@ -479,6 +482,8 @@ The server maintains a slice of `sseClient` structs. Each client subscribes to a
 
 - `__all__` — the session layout subscribes here (running sidebar markers; `new-session` ends first-session onboarding); receives `new-session`, `status-snapshot`, `status-delta`
 - Specific session ID — session page subscribes here; receives `reload` when the file changes, `chat-preview` during streaming, `run` when a pi-web worker run starts/changes tool/settles (used by a terminal `pi`, see [web-to-terminal.md](../sequence-flows/web-to-terminal.md)), `compaction` when a compaction starts or ends (the page then refreshes `/api/worker-status`), and `annotations` (a full annotation snapshot) whenever a note is created/deleted for that session
+
+While the "All machines" view is on, a page uses `/api/machines/events` in place of `/events?id=__all__`; the hub's own part of it is an ordinary `__all__` client.
 
 Broadcasting is fire-and-forget with a buffered channel (16). If the client is slow, keyless events are dropped rather than blocking. Duplicate `reload` and `new-session` events are coalesced per-client while pending.
 

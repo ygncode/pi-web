@@ -107,7 +107,8 @@ or conflicting cases across every project:
   and scroll kept, highlight and outline follow the new session. It runs that
   case on desktop layouts and the drawer-closing case on mobile layouts.
 
-- `machines.spec.ts` skips its write check on mobile layouts, for the same reason.
+- `machines.spec.ts` and `all-machines.spec.ts` skip their checks that use a row
+  menu on mobile layouts: the drawer has the same components.
 - `session-delete-confirm.spec.ts` drives the sidebar row menu on desktop
   layouts only; the mobile drawer uses the same components.
 
@@ -145,9 +146,16 @@ dir, token and stub `pi`:
 - To take a machine offline and back, use `stopServerAndWait()`, then
   `launchServer(agentDir, port, …)` with the same port.
 
-`machines.spec.ts` starts a new pair for every test, because the tests stop
-servers and compare files. It is `test.describe.fixme` until every part of the
-feature is merged. `one-machine.spec.ts` checks that pi-web is unchanged when no
+- `startRun()` starts a run on a server without a browser. Use `[[steps:N:MS]]` to
+  see it as running: the server announces a run when the session file is written,
+  and `[[slow:MS]]` writes nothing until it ends.
+- `showOneMachine()` turns the "All machines" view off, which is on by default.
+- `watchStreams()` and `openStreams()` list the event streams a page holds.
+
+`machines.spec.ts` and `all-machines.spec.ts` start a new pair for every test,
+because the tests stop servers and compare files. `all-machines.spec.ts` covers
+the view of all machines at once; it is `test.describe.fixme` until every part of
+that view is merged. `one-machine.spec.ts` checks that pi-web is unchanged when no
 machine has been added.
 
 ## Fixtures (sanitized real sessions)
