@@ -4,6 +4,7 @@
 |---|---|
 | How to install, configure, and use pi-web | [../user-docs/en/install.md](../user-docs/en/install.md) |
 | How the system is built (packages, data flow, frontend/backend) | [architecture/](architecture/) |
+| How one pi-web uses the sessions on other machines | [architecture/machines.md](architecture/machines.md) |
 | What happens at runtime (startup, chat, live reload, sharing) | [sequence-flows/](sequence-flows/) |
 | Frontend build details (templates vs. web, export design) | [dev/](dev/) |
 | Design system (themes, CSS tokens, custom themes) | [design/design-system.md](design/design-system.md) |

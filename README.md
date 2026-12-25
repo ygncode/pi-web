@@ -74,6 +74,13 @@ Once installed, open `http://127.0.0.1:31415` in your browser. From pi, use `/we
 
 For manual installs, binary downloads, or building from source, see [user-docs/install.md](user-docs/en/install.md).
 
+## Several Machines
+
+One pi-web can also use the pi sessions on your other machines over Tailscale: add them under **Settings → Machines**, then switch between them from the header. See [how to set it up](user-docs/en/install.md#use-your-other-machines).
+
+> [!WARNING]
+> Anyone who can use a pi-web can run commands on every machine added to it.
+
 ## Pi Integration
 
 After `pi install npm:@ygncode/pi-web@beta`, you get:

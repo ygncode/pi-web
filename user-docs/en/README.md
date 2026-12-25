@@ -79,6 +79,7 @@ Want more than coding? Turn it into a dedicated [personal assistant](personal-as
 | 📤 **Share & export** | Download a session as JSONL, or share a static snapshot as a secret GitHub Gist with a `pi.dev` preview link. Copy a link to any single message. |
 | 🔔 **Notifications** | A sound and a notification when a response is ready, with a choice of chimes — stay in the loop even when pi-web is in another tab. Over HTTPS you also get push notifications. |
 | 🌍 **Remote access** | Reach pi-web from any device on your tailnet over Tailscale HTTPS, protected by a token. `/remote` in pi shows a QR code to scan. |
+| 🗄️ **Several machines** | Use the pi sessions on your other machines from one pi-web, and switch between them from the header. [Set it up →](install.md#use-your-other-machines) |
 | 🖥️ **Terminal handoff** | Copy the `pi --session` command to resume a session in the terminal. A terminal pi on the same session shows pi-web's answer streaming live, and `/refresh` pulls in messages written from the browser. |
 | ⬆️ **In-app updates** | Check for a new version and update & restart from the session menu (desktop). |
 | ⌨️ **Keyboard shortcuts** | Vim-style navigation, quick actions — [full reference →](keyboard-shortcuts.md) |

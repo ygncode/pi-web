@@ -10,6 +10,7 @@ This directory contains the architecture documentation for **pi-web**, a local w
 | [backend.md](./backend.md) | Go backend: packages, responsibilities, and key types |
 | [frontend.md](./frontend.md) | Frontend architecture: Svelte SPA, Vite build, embedded shell, and static export |
 | [data-flow.md](./data-flow.md) | Session file format, data model, and storage layout |
+| [machines.md](./machines.md) | Using the sessions on your other machines from one pi-web |
 
 ## Architecture at a Glance
 
