@@ -40,7 +40,12 @@ pi-web/
 │   │   └── chatqueue.go        # SQLite-backed per-session chat queue (items + images + paused state)
 │   ├── files/
 │   │   └── files.go            # Bounded read-only dir listing for @mention autocomplete
-│   ├── machines/               # Other machines this pi-web can use: registry, status check, proxy
+│   ├── machines/               # Other machines this pi-web can use
+│   │   ├── machines.go         # Machine type, statuses, error codes, id rules
+│   │   ├── registry.go         # machines.json: the list and its tokens (mode 0600)
+│   │   ├── url.go              # Accepts only https://*.ts.net (loopback for tests)
+│   │   ├── check.go            # Status checks through /api/machine-info
+│   │   └── proxy.go            # Forwards allowed paths to a machine
 │   ├── render/
 │   │   ├── assets.go           # Vite manifest parsing helpers
 │   │   └── json.go             # WriteJSON / WriteJSONError helpers

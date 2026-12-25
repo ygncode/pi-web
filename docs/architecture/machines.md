@@ -46,9 +46,9 @@ pi-web answers about itself.
 | Endpoint | Shape |
 |---|---|
 | `GET /api/machines` | `{self: {name}, machines: [{id, name, url, status, version}]}` |
-| `POST /api/machines` | `{id?, name?, url, token?}`. With `id` it updates; an omitted token is kept |
+| `POST /api/machines` | `{id?, name?, url, token?}`. With `id` it updates; an omitted token is kept, unless the URL changes: that needs the token again (400) |
 | `DELETE /api/machines?id=…` | `{ok: true}` |
-| `POST /api/machines/test` | `{url, token}` → `{status, version, hostname}` |
+| `POST /api/machines/test` | `{url, token}` → `{status, version, hostname}`. An empty token uses the saved one, only for exactly that machine's saved URL |
 | `GET /api/machine-info` | `{apiVersion, version, hostname, piReady}` |
 
 | `status` | Meaning |
@@ -57,7 +57,7 @@ pi-web answers about itself.
 | `offline` | No answer: off, not on Tailscale, or pi-web is stopped |
 | `unauthorized` | It rejected the stored token |
 | `outdated` | No `/api/machine-info`, or another `apiVersion` |
-| `pi_not_ready` | Connected, but pi has no usable model there |
+| `pi_not_ready` | Connected, but pi has no usable model there. Also shown briefly until pi first answers |
 
 Raise `machines.APIVersion` when a hub can no longer work with older remotes.
 
