@@ -870,6 +870,12 @@ def cmd_session_cancel(client, args):
     emit(client.request("POST", _query("/api/chat/cancel", id=sid), {}))
 
 
+def cmd_session_compact(client, args):
+    sid = resolve_session(client, args.target)
+    body = {"customInstructions": args.instructions or ""}
+    emit(client.request("POST", _query("/api/compact", id=sid), body))
+
+
 def cmd_session_status(client, args):
     sid = resolve_session(client, args.target)
     emit(client.request("GET", _query("/api/worker-status", id=sid)))
@@ -1333,6 +1339,8 @@ def build_parser():
     p.add_argument("--timeout", type=int, default=600, help="Seconds --wait may take")
     p.add_argument("--queue", action="store_true", help="Queue it behind the current run")
     command(session, "cancel", cmd_session_cancel, "Stop the running turn")
+    p = command(session, "compact", cmd_session_compact, "Compact the session's context")
+    p.add_argument("--instructions", help="What the summary should keep")
     command(session, "status", cmd_session_status, "Run state, model and thinking level")
     p = command(session, "model", cmd_session_model, "Switch the model")
     p.add_argument("model", help="provider/id")
