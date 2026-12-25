@@ -107,6 +107,9 @@ parses the live app and reports any machine-owned URL or page link that skips th
 helpers, and any hub-owned URL that uses them. An endpoint it doesn't know counts
 as machine-owned.
 
+`pi-web-ctl --machine` follows the same split; see
+[skills.md](../sequence-flows/skills.md#another-machine).
+
 **Event streams.** Browsers allow six HTTP/1.1 connections per host across all
 tabs, and every event stream holds one. So a page on another machine opens only
 that machine's streams, two on a session page, and none to the hub. Instead,
