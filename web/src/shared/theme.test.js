@@ -66,11 +66,11 @@ describe('theme helpers', () => {
     expect(documentImpl.documentElement.style.backgroundColor).toBe('#111116');
   });
 
-  it('cycles from dracula to custom', () => {
+  it('cycles from 2027-new-year to custom', () => {
     const storage = fakeStorage();
     const documentImpl = fakeDocument();
     const windowImpl = { localStorage: storage, navigator: {} };
-    documentImpl.documentElement.dataset.theme = 'dracula';
+    documentImpl.documentElement.dataset.theme = '2027-new-year';
 
     toggleTheme(windowImpl, documentImpl);
 

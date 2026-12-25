@@ -8,7 +8,7 @@ import (
 
 // BuiltinThemes are the themes pi-web ships. "custom" is styled by the user's
 // custom-themes.css; every other theme the user adds is a user theme.
-var BuiltinThemes = []string{"dark", "light", "nord", "dracula", "custom"}
+var BuiltinThemes = []string{"dark", "light", "nord", "dracula", "christmas-2026", "2027-new-year", "custom"}
 
 var userThemeNamePattern = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,31}$`)
 
