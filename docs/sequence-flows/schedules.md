@@ -110,8 +110,7 @@ schedules page refetches. Agents can create schedules via `/skill:pi-web`
 
 ## Push notifications
 
-Scheduled runs reuse the web-push subsystem ([share.md](./share.md) covers VAPID
-setup). On the running→idle transition, `recomputeAndBroadcastStatus` checks
+Scheduled runs reuse the web-push subsystem. On the running→idle transition, `recomputeAndBroadcastStatus` checks
 whether the session was schedule-created; if so it sends `NotifyScheduleDone`
 (payload `type: "schedule-done"`) instead of the generic `session-done`. The
 service worker (`internal/ui/embedded/assets/sw.js`) shows `schedule-done`

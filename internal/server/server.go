@@ -40,13 +40,12 @@ const globalSessID = "__all__"
 // list (which depends on a process-wide cache), and the chat sender (which
 // owns rpc workers).
 type Deps struct {
-	AgentDir            string
-	SessionsDir         string
-	Auth                *auth.Middleware
-	ChatSender          ChatSender
-	Cache               *sessions.Cache
-	RenderExportSession func(s sessions.Session, theme string) string
-	RenderAppShell      func(w io.Writer, bootstrap string) error
+	AgentDir       string
+	SessionsDir    string
+	Auth           *auth.Middleware
+	ChatSender     ChatSender
+	Cache          *sessions.Cache
+	RenderAppShell func(w io.Writer, bootstrap string) error
 	// Models returns pi's get_available_models payload; refresh asks pi again
 	// instead of serving the cached list.
 	Models func(ctx context.Context, refresh bool) (json.RawMessage, error)
@@ -83,9 +82,7 @@ type Server struct {
 	cache                 *sessions.Cache
 	archiveCache          *sessions.Cache
 	auth                  *auth.Middleware
-	shareRunner           shareCmdRunner
 	now                   func() time.Time
-	renderExportSession   func(s sessions.Session, theme string) string
 	renderAppShell        func(w io.Writer, bootstrap string) error
 	models                func(ctx context.Context, refresh bool) (json.RawMessage, error)
 	lastKnown             map[string]struct{} // session ids currently broadcast as running
@@ -182,7 +179,6 @@ func New(deps Deps) (*Server, error) {
 		archiveCache:          sessions.NewCache(),
 		auth:                  deps.Auth,
 		now:                   now,
-		renderExportSession:   deps.RenderExportSession,
 		renderAppShell:        deps.RenderAppShell,
 		models:                deps.Models,
 		lastKnown:             make(map[string]struct{}),
@@ -371,7 +367,6 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("/api/worker-status", s.auth.Wrap(s.handleWorkerStatus))
 	mux.HandleFunc("/api/extension-status/dismiss", s.auth.Wrap(s.handleDismissExtensionStatus))
 	mux.HandleFunc("/api/commands", s.auth.Wrap(s.handleCommands))
-	mux.HandleFunc("/share", s.auth.Wrap(s.handleShare))
 	mux.HandleFunc("/events", s.auth.Wrap(s.handleEvents))
 	mux.HandleFunc("/api/new-session", s.auth.Wrap(s.handleNewSession))
 	mux.HandleFunc("/api/fork-session", s.auth.Wrap(s.handleApiForkSession))

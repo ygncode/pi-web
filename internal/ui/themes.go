@@ -20,8 +20,7 @@ func ValidUserThemeName(name string) bool {
 
 // seasonalThemeCSS holds the built-in themes that also decorate the page. Their
 // stylesheets are heavy (inline SVG artwork), so no page inlines them: a live
-// page links /themes/<name>.css for the active theme only, and an export embeds
-// the chosen one. They restyle page elements, so they must come after every
+// page links /themes/<name>.css for the active theme only. They restyle page elements, so they must come after every
 // other built-in stylesheet.
 var seasonalThemeCSS = map[string]string{
 	"christmas-2026": christmas2026Css,
@@ -53,17 +52,6 @@ func SetUserThemesProvider(fn func() []string) {
 	}
 }
 
-var themeCSSProvider = func(string) (string, bool) { return "", false }
-
-// SetThemeCSSProvider installs the function that reads the stylesheet of a
-// theme that is not compiled in ("custom" or a user theme), so exports can
-// embed it.
-func SetThemeCSSProvider(fn func(name string) (string, bool)) {
-	if fn != nil {
-		themeCSSProvider = fn
-	}
-}
-
 // userThemeLinks links each user theme as its own stylesheet, so a theme may
 // start with its own @import (web fonts) the way custom-themes.css can.
 func userThemeLinks() string {
@@ -75,24 +63,4 @@ func userThemeLinks() string {
 		b.WriteString(`<link rel="stylesheet" href="/themes/` + name + `.css" data-user-theme="` + name + `">` + "\n")
 	}
 	return b.String()
-}
-
-var styleCloseTag = regexp.MustCompile(`(?i)</style`)
-
-// exportThemeStyle embeds the stylesheet of a seasonal, "custom" or user theme
-// in an export, which cannot link back to the server.
-func exportThemeStyle(theme string) string {
-	if css, ok := seasonalThemeCSS[theme]; ok {
-		return "\n<style data-builtin-theme=\"" + theme + "\">\n" + css + "\n</style>"
-	}
-	css, ok := themeCSSProvider(theme)
-	if !ok {
-		return ""
-	}
-	css = styleCloseTag.ReplaceAllString(css, `<\/style`)
-	attr := ""
-	if ValidUserThemeName(theme) {
-		attr = ` data-user-theme="` + theme + `"`
-	}
-	return "\n<style" + attr + ">\n" + css + "\n</style>"
 }

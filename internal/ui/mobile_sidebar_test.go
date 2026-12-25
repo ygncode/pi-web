@@ -8,8 +8,8 @@ import (
 
 // Mobile sidebar close-on-navigate is implemented in the shared sidebar module
 // plus the tree node-click handler. After the tree-renderer.js -> Svelte
-// <SessionTreeNodes> migration, that handler lives in SessionTree.svelte (live)
-// and export-entry.js (static export). Assert against the source.
+// <SessionTreeNodes> migration, that handler lives in SessionTree.svelte.
+// Assert against the source.
 func TestMobileSidebarClosesWhenNavigatingTree(t *testing.T) {
 	sidebarSrc, err := os.ReadFile(repoPath("web/src/session/ui/sidebar.js"))
 	if err != nil {
@@ -18,10 +18,6 @@ func TestMobileSidebarClosesWhenNavigatingTree(t *testing.T) {
 	liveTreeSrc, err := os.ReadFile(repoPath("web/src/components/session/SessionTree.svelte"))
 	if err != nil {
 		t.Fatalf("read SessionTree.svelte: %v", err)
-	}
-	exportSrc, err := os.ReadFile(repoPath("web/src/export/export-entry.js"))
-	if err != nil {
-		t.Fatalf("read export-entry.js: %v", err)
 	}
 	sidebarChecks := []string{
 		"export function setSidebarOpen(open, { documentImpl = document } = {}) {",
@@ -35,20 +31,17 @@ func TestMobileSidebarClosesWhenNavigatingTree(t *testing.T) {
 	if !strings.Contains(string(liveTreeSrc), "sessionRuntime.layout?.closeSidebar") {
 		t.Fatal("SessionTree.svelte missing mobile close-on-navigate; sidebar can remain stuck over chat")
 	}
-	if !strings.Contains(string(exportSrc), "ui.closeSidebar()") {
-		t.Fatal("export-entry.js missing mobile close-on-navigate; sidebar can remain stuck over chat")
-	}
 }
 
 func TestMobileSessionActionsStayAtTopAndHideBehindSidebar(t *testing.T) {
 	checks := []string{
-		`class="session-header-bar export-only"`,
+		`class="session-header-bar"`,
 		"@media (max-width: 900px)",
 		".session-header-bar {",
 		"position: fixed;",
 		"top: 0;",
 	}
-	combined := liveSessionCss + exportSessionHtml + exportJs
+	combined := liveSessionCss + readSrc(t, "web/src/components/session/SessionHeader.svelte")
 	for _, check := range checks {
 		if !strings.Contains(combined, check) {
 			t.Fatalf("mobile action UI missing %q", check)
@@ -77,7 +70,7 @@ func TestMobileSessionActionsDoNotCoverHeaderToggleButtons(t *testing.T) {
 		"data-action=\"toggle-thinking\"",
 		"data-action=\"toggle-tools\"",
 	}
-	combined := liveSessionCss + exportJs
+	combined := liveSessionCss + readSrc(t, "web/src/components/session/SessionInfoHeader.svelte")
 	for _, check := range checks {
 		if !strings.Contains(combined, check) {
 			t.Fatalf("mobile session header controls missing %q; fixed session actions can cover toggle buttons", check)

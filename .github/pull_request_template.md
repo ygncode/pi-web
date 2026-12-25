@@ -23,18 +23,6 @@ Closes #
 - [ ] `test` — adding or updating tests
 - [ ] `chore` — build, tooling, or maintenance
 
-## Live vs. Export
-
-<!--
-If this PR touches session rendering, remember pi-web has two render paths
-(see AGENTS.md): the live app and the static export/Gist snapshot.
--->
-
-- [ ] Not applicable — this PR doesn't touch session rendering
-- [ ] Considered both the live app and the export snapshot
-- [ ] Kept `internal/ui/embedded/` in sync with `web/src/session/` changes
-- [ ] No live-only chrome (Vite scripts, active composer, SSE/API) leaked into export
-
 ## Testing
 
 - [ ] `make check` passes (test + build + vet)

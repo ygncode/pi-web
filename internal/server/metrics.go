@@ -114,6 +114,7 @@ func (s *Server) registerPprof(mux *http.ServeMux) {
 // /api/metrics authenticate automatically via the auth cookie.
 func (s *Server) handleMetricsPage(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Header().Set("Content-Security-Policy", "frame-ancestors 'self'")
 	_, _ = w.Write(metricsDashboardHTML)
 }
 

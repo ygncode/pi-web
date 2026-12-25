@@ -201,7 +201,6 @@ export default {
   // ── Session command menu ──
   'menu.searchSessions': 'Cari Sesi',
   'menu.rename': 'Namakan semula',
-  'menu.share': 'Kongsi',
   'menu.fork': 'Fork',
   'menu.clone': 'Klon',
   'menu.resumeTerminal': 'Sambung melalui Terminal',
@@ -367,19 +366,6 @@ export default {
   'composer.queuedBehindCompaction':
     'Dalam baris gilir: mesej anda akan dihantar apabila pemadatan selesai.',
   'composer.pathCopied': 'Laluan disalin',
-
-  // ── Share / export ──
-  'share.copiedSuffix': '{label} disalin',
-  'share.defaultTitle': 'Kongsi sesi',
-  'share.failedTitle': 'Perkongsian Gagal',
-  'share.successTitle': 'Sesi Dikongsi',
-  'share.gistUrlLabel': 'URL Gist',
-  'share.previewUrlLabel': 'URL Pratonton',
-  'share.copyGist': 'Salin Gist',
-  'share.copyPreview': 'Salin Pratonton',
-  'share.gistLabel': 'Gist',
-  'share.previewLabel': 'Pratonton',
-  'share.networkError': 'Ralat rangkaian',
 
   // ── Settings ──
   'settings.title': 'Tetapan',

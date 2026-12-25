@@ -203,7 +203,6 @@ export default {
   // ── Session command menu ──
   'menu.searchSessions': 'Search Sessions',
   'menu.rename': 'Rename',
-  'menu.share': 'Share',
   'menu.fork': 'Fork',
   'menu.clone': 'Clone',
   'menu.resumeTerminal': 'Resume via Terminal',
@@ -366,19 +365,6 @@ export default {
     'This pi version cannot cancel a compaction (it needs pi 0.85.0 or newer). It will finish on its own.',
   'composer.queuedBehindCompaction': 'Queued: your message sends when the compaction finishes.',
   'composer.pathCopied': 'Path copied',
-
-  // ── Share / export ──
-  'share.copiedSuffix': '{label} copied',
-  'share.defaultTitle': 'Share session',
-  'share.failedTitle': 'Share Failed',
-  'share.successTitle': 'Session Shared',
-  'share.gistUrlLabel': 'Gist URL',
-  'share.previewUrlLabel': 'Preview URL',
-  'share.copyGist': 'Copy Gist',
-  'share.copyPreview': 'Copy Preview',
-  'share.gistLabel': 'Gist',
-  'share.previewLabel': 'Preview',
-  'share.networkError': 'Network error',
 
   // ── Settings ──
   'settings.title': 'Settings',

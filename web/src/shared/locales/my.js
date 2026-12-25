@@ -203,7 +203,6 @@ export default {
   // ── Session command menu ──
   'menu.searchSessions': 'ဆက်ရှင်များ ရှာဖွေ',
   'menu.rename': 'အမည်ပြောင်း',
-  'menu.share': 'မျှဝေ',
   'menu.fork': 'Fork',
   'menu.clone': 'Clone',
   'menu.resumeTerminal': 'Terminal မှ ဆက်လုပ်',
@@ -373,19 +372,6 @@ export default {
   'composer.queuedBehindCompaction':
     'တန်းစီထားပါပြီ: ကျစ်လျစ်အောင် လုပ်ခြင်းပြီးဆုံးသောအခါ သင့်စာကို ပို့ပါမည်။',
   'composer.pathCopied': 'လမ်းကြောင်း ကူးယူပြီး',
-
-  // ── Share / export ──
-  'share.copiedSuffix': '{label} ကူးယူပြီး',
-  'share.defaultTitle': 'ဆက်ရှင်ကို မျှဝေရန်',
-  'share.failedTitle': 'မျှဝေခြင်း မအောင်မြင်ပါ',
-  'share.successTitle': 'ဆက်ရှင်ကို မျှဝေပြီးပါပြီ',
-  'share.gistUrlLabel': 'Gist URL',
-  'share.previewUrlLabel': 'အစမ်းကြည့် URL',
-  'share.copyGist': 'Gist ကို ကူးယူရန်',
-  'share.copyPreview': 'အစမ်းကြည့်ကို ကူးယူရန်',
-  'share.gistLabel': 'Gist',
-  'share.previewLabel': 'အစမ်းကြည့်',
-  'share.networkError': 'ကွန်ရက် အမှား',
 
   // ── Settings ──
   'settings.title': 'ဆက်တင်များ',

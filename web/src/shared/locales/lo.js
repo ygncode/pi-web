@@ -201,7 +201,6 @@ export default {
   // ── Session command menu ──
   'menu.searchSessions': 'ຄົ້ນຫາເຊດຊັນ',
   'menu.rename': 'ປ່ຽນຊື່',
-  'menu.share': 'ແບ່ງປັນ',
   'menu.fork': 'Fork',
   'menu.clone': 'ໂຄລນ',
   'menu.resumeTerminal': 'ສືບຕໍ່ຜ່ານ Terminal',
@@ -363,19 +362,6 @@ export default {
     'pi ເວີຊັນນີ້ບໍ່ສາມາດຍົກເລີກການຫຍໍ້ໄດ້ (ຕ້ອງໃຊ້ pi 0.85.0 ຫຼືໃໝ່ກວ່າ). ມັນຈະສິ້ນສຸດເອງ.',
   'composer.queuedBehindCompaction': 'ເຂົ້າຄິວແລ້ວ: ຂໍ້ຄວາມຂອງທ່ານຈະຖືກສົ່ງເມື່ອການຫຍໍ້ສຳເລັດ.',
   'composer.pathCopied': 'ສຳເນົາ path ແລ້ວ',
-
-  // ── Share / export ──
-  'share.copiedSuffix': 'ສຳເນົາ {label} ແລ້ວ',
-  'share.defaultTitle': 'ແບ່ງປັນເຊດຊັນ',
-  'share.failedTitle': 'ການແບ່ງປັນລົ້ມເຫລວ',
-  'share.successTitle': 'ແບ່ງປັນເຊດຊັນແລ້ວ',
-  'share.gistUrlLabel': 'URL Gist',
-  'share.previewUrlLabel': 'URL ສະແດງຕົວຢ່າງ',
-  'share.copyGist': 'ສຳເນົາ Gist',
-  'share.copyPreview': 'ສຳເນົາຕົວຢ່າງ',
-  'share.gistLabel': 'Gist',
-  'share.previewLabel': 'ສະແດງຕົວຢ່າງ',
-  'share.networkError': 'ຂໍ້ຜິດພາດເຄືອຂ່າຍ',
 
   // ── Settings ──
   'settings.title': 'ການຕັ້ງຄ່າ',

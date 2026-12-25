@@ -1,6 +1,6 @@
 // Loads a window of earlier full entries ([from, from + count) in file order)
 // and puts them in front of what the model already has. Shared by Load earlier,
-// outline click-to-load and deep links. Live-only: the export embeds every entry.
+// outline click-to-load and deep links.
 //
 // Returns how many entries were added. Entries at or past model.from are dropped,
 // so overlapping requests (two clicks, or a live reload landing first) can't

@@ -201,7 +201,6 @@ export default {
   // ── Session command menu ──
   'menu.searchSessions': '搜索会话',
   'menu.rename': '重命名',
-  'menu.share': '分享',
   'menu.fork': '派生',
   'menu.clone': '克隆',
   'menu.resumeTerminal': '在终端中恢复',
@@ -355,19 +354,6 @@ export default {
     '此 pi 版本无法取消压缩（需要 pi 0.85.0 或更高版本）。压缩会自行完成。',
   'composer.queuedBehindCompaction': '已排队：压缩完成后会发送你的消息。',
   'composer.pathCopied': '已复制路径',
-
-  // ── Share / export ──
-  'share.copiedSuffix': '已复制{label}',
-  'share.defaultTitle': '分享会话',
-  'share.failedTitle': '分享失败',
-  'share.successTitle': '会话已分享',
-  'share.gistUrlLabel': 'Gist URL',
-  'share.previewUrlLabel': '预览 URL',
-  'share.copyGist': '复制 Gist',
-  'share.copyPreview': '复制预览',
-  'share.gistLabel': 'Gist',
-  'share.previewLabel': '预览',
-  'share.networkError': '网络错误',
 
   // ── Settings ──
   'settings.title': '设置',

@@ -27,10 +27,9 @@ pi-web/
 │   │   ├── app_script.go       # SPA Vite module URL path + script tag
 │   │   ├── session_page.go     # Session page data prep (bootstrap base64 + CSS)
 │   │   ├── live_page.go        # Shared live document head + theme/font providers
-│   │   ├── export.go           # Static export renderer
 │   │   ├── auth_page.go        # Auth/token entry page
 │   │   ├── pwa.go              # PWA routes: manifest, sw.js, icons, css, cat.webm
-│   │   └── embedded/     # Embedded HTML/CSS/assets (shells, styles, export/)
+│   │   └── embedded/     # Embedded HTML/CSS/assets (shells, styles)
 │   ├── auth/
 │   │   └── auth.go             # Token-based HTTP middleware
 │   ├── chat/
@@ -88,7 +87,6 @@ pi-web/
 │   │   ├── events.go           # SSE endpoint (/events)
 │   │   ├── session_index.go    # /api/session-index snapshot + `session-index` SSE changes
 │   │   ├── sse_format.go       # SSE event framing helper
-│   │   ├── share.go            # Share handler adapter
 │   │   ├── watcher.go          # fsnotify + polling file watcher
 │   │   ├── status.go           # Running-status computation logic
 │   │   ├── status_sweeper.go   # Periodic status revalidation
@@ -100,15 +98,10 @@ pi-web/
 │   │   └── lookup.go           # Resolve session by ID
 │   ├── schedules/
 │   │   └── schedule.go         # Schedule/Run structs, SQLite store, cron next-fire (robfig/cron)
-│   ├── share/
-│   │   └── share.go            # GitHub Gist creation logic
 │   └── workers/
 │       ├── manager.go          # ChatWorker lifecycle: create, cache, reap
 │       └── compaction.go       # Compaction state/outcome type and its errors
 ```
-
-> The embedded standalone export bundle lives at `internal/ui/embedded/export/`
-> (`app/*.js` + `vendor/`), **not** at `internal/ui/export/`.
 
 ## Key Types
 
@@ -127,9 +120,7 @@ type Server struct {
     chatSender    ChatSender      // workers.Manager
     cache         *sessions.Cache // modtime-aware parse cache
     auth          *auth.Middleware
-    shareRunner   shareCmdRunner  // overridable in tests
     now           func() time.Time
-    renderExportSession func(s sessions.Session, theme string) string
     renderAppShell      func(w io.Writer, bootstrap string) error
     models              func(ctx context.Context) (json.RawMessage, error)
     lastKnown     map[string]struct{} // sessions currently broadcast as running
@@ -165,7 +156,7 @@ type Server struct {
 ```
 
 `Deps` (passed to `New`) supplies everything wired from `internal/app`: the
-`RenderExportSession` and `RenderAppShell` renderers, `Models`, `Cache`, `Auth`,
+`RenderAppShell` renderer, `Models`, `Cache`, `Auth`,
 `ChatSender`, plus the optional `Updater`, `RunInstall`, and `RunRestart`. When
 `Updater` is nil the version/update routes are not registered; when
 `RunInstall`/`RunRestart` are nil the corresponding endpoints respond `503`.
@@ -318,7 +309,6 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/metrics` | GET | `handleMetricsPage` | Worker metrics dashboard (self-contained HTML) |
 | `/api/metrics` | GET | `handleMetrics` | JSON snapshot: process + per-worker CPU/RSS (gopsutil); see `docs/dev/metrics-dashboard.md` |
 | `/api/debug/pprof/` | GET | `pprof.Index` (+ cmdline/profile/symbol/trace) | Go runtime profiler, auth-gated (`/api`-stripped before Index) |
-| `/share` | POST | `handleShare` | Create private GitHub Gist |
 | `/events` | GET | `handleEvents` | SSE stream |
 | `/api/new-session` | POST | `handleNewSession` | Create new session file |
 | `/api/fork-session` | POST | `handleApiForkSession` | Fork a session into a new file |
@@ -338,7 +328,7 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/api/machines` | GET/POST/DELETE | `handleMachines` | List the hub's machines with their status, add or update one, remove one. Tokens are never returned. See [machines.md](machines.md) |
 | `/api/machines/test` | POST | `handleTestMachine` | Check a URL and token without saving them |
 | `/api/machine-info` | GET | `handleMachineInfo` | What a hub needs to know about this pi-web: `{apiVersion, version, hostname, piReady}` |
-| `/m/<id>/…` | any | `handleMachine` | The SPA shell for pages; `/api/…`, `/events` and `/share` are proxied to that machine |
+| `/m/<id>/…` | any | `handleMachine` | The SPA shell for pages; `/api/…` and `/events` are proxied to that machine |
 | `/api/btw` | GET | `handleGetBtw` | Resolve the btw scratch-chat session for a parent (SQLite) |
 | `/api/btw/new` | POST | `handleNewBtw` | Create a new btw scratch-chat session (SQLite) |
 | `/api/projects` | GET/POST | `handleApiProjects` / `handleUpdateProject` | List projects + filter state (`limit`/`offset`, optional `current` priority + `sessionLimit` bundled summaries, active session IDs per project, `filtered=1` to apply the enabled-projects allowlist with the current project always kept); enable/disable/register/remove, bulk enable-all/disable-all, enable-filter/disable-filter (SQLite) |
@@ -391,9 +381,7 @@ summary. Other entry types are copied as-is. Stubs are fresh maps, so the
 shared cached session is never mutated.
 
 `from`/`count` windows and the full (no-parameter) mode never include
-`outline`. The static export/share snapshot (`prepareSessionPageData`) ignores
-both constants and always embeds every entry, because it has no server to load
-more from.
+`outline`.
 
 ## Auth Flow
 

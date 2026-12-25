@@ -3,7 +3,7 @@
 // after each (re)render; this supplies that afterRender hook (toggle state +
 // lazy highlight), the per-message copy/fork/label delegated handler, and the
 // download-JSONL action (streams the stored file from /api/session/raw). Also
-// builds the sessionFormat object setupSessionUi needs. Live-only — the static export wires its own afterRender in export-entry.
+// builds the sessionFormat object setupSessionUi needs.
 
 import { apiUrl, pageUrl, currentMachineId } from '../shared/machine.js';
 import { setIconElement, Loader } from '../shared/icons.js';

@@ -1,46 +1,19 @@
 import { matchesAction } from '../../shared/keybindings.js';
 
-// `listen: false` skips the DOM listeners for hosts whose outline controls are
-// Svelte-driven (the live persistent sidebar); the returned clear helper still
-// works against #tree-search.
+// The outline's search and filter controls are Svelte-driven; this clears them.
 export function setupSessionSearchAndFilters({
   documentImpl = document,
   getLeafId,
   setSearchQuery,
-  setFilterMode,
-  forceTreeRerender,
   navigateTo,
-  listen = true,
 } = {}) {
-  const searchInput = documentImpl.getElementById('tree-search');
-  const filterButtons = listen ? [...documentImpl.querySelectorAll('.filter-btn')] : [];
-  const onSearchInput = (e) => {
-    setSearchQuery(e.target.value);
-    forceTreeRerender();
-  };
-  const onFilterClick = (e) => {
-    const btn = e.currentTarget;
-    filterButtons.forEach((b) => b.classList.remove('active'));
-    btn.classList.add('active');
-    setFilterMode(btn.dataset.filter);
-    forceTreeRerender();
-  };
-
-  if (listen) searchInput?.addEventListener('input', onSearchInput);
-  filterButtons.forEach((btn) => btn.addEventListener('click', onFilterClick));
-
   return {
     clearAndNavigateBottom() {
+      const searchInput = documentImpl.getElementById('tree-search');
       const hasQuery = searchInput && searchInput.value;
       if (searchInput) searchInput.value = '';
       setSearchQuery('');
-      if (hasQuery) {
-        navigateTo(getLeafId(), 'bottom');
-      }
-    },
-    dispose() {
-      if (listen) searchInput?.removeEventListener('input', onSearchInput);
-      filterButtons.forEach((btn) => btn.removeEventListener('click', onFilterClick));
+      if (hasQuery) navigateTo(getLeafId(), 'bottom');
     },
   };
 }

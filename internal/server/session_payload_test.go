@@ -217,12 +217,11 @@ func TestHandleApiSessionRaw_RequiresAuth(t *testing.T) {
 	root := t.TempDir()
 	writeSessionWithStrippedFields(t, root)
 	s, err := New(Deps{
-		AgentDir:            t.TempDir(),
-		SessionsDir:         root,
-		Auth:                auth.New("secret"),
-		Cache:               sessions.NewCache(),
-		RenderExportSession: func(s sessions.Session, theme string) string { return "" },
-		Models:              func(ctx context.Context, refresh bool) (json.RawMessage, error) { return nil, nil },
+		AgentDir:    t.TempDir(),
+		SessionsDir: root,
+		Auth:        auth.New("secret"),
+		Cache:       sessions.NewCache(),
+		Models:      func(ctx context.Context, refresh bool) (json.RawMessage, error) { return nil, nil },
 	})
 	if err != nil {
 		t.Fatalf("New: %v", err)

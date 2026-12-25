@@ -134,7 +134,7 @@ describe('isSpaRouteLink', () => {
   });
 
   it.each([
-    ['server route', { href: '/share/abc' }],
+    ['server route', { href: '/metrics/abc' }],
     ['metrics', { href: '/metrics' }],
     ['api', { href: '/api/sessions' }],
     ['asset', { href: '/cat.webm' }],

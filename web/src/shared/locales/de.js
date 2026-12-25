@@ -202,7 +202,6 @@ export default {
   // ── Session command menu ──
   'menu.searchSessions': 'Sitzungen suchen',
   'menu.rename': 'Umbenennen',
-  'menu.share': 'Teilen',
   'menu.fork': 'Forken',
   'menu.clone': 'Klonen',
   'menu.resumeTerminal': 'Im Terminal fortsetzen',
@@ -371,19 +370,6 @@ export default {
   'composer.queuedBehindCompaction':
     'Eingereiht: Ihre Nachricht wird gesendet, sobald die Komprimierung abgeschlossen ist.',
   'composer.pathCopied': 'Pfad kopiert',
-
-  // ── Share / export ──
-  'share.copiedSuffix': '{label} kopiert',
-  'share.defaultTitle': 'Sitzung teilen',
-  'share.failedTitle': 'Teilen fehlgeschlagen',
-  'share.successTitle': 'Sitzung geteilt',
-  'share.gistUrlLabel': 'Gist-URL',
-  'share.previewUrlLabel': 'Vorschau-URL',
-  'share.copyGist': 'Gist kopieren',
-  'share.copyPreview': 'Vorschau kopieren',
-  'share.gistLabel': 'Gist',
-  'share.previewLabel': 'Vorschau',
-  'share.networkError': 'Netzwerkfehler',
 
   // ── Settings ──
   'settings.title': 'Einstellungen',

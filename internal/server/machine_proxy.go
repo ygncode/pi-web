@@ -31,7 +31,7 @@ func isMachinePage(method, rest string) bool {
 	}
 	// Not pages, although they look like one: the proxy forwards or refuses them.
 	switch first, _, _ := strings.Cut(rest, "/"); first {
-	case "events", "share", "metrics", "m", "themes", "sounds", "static", "debug":
+	case "events", "metrics", "m", "themes", "sounds", "static", "debug":
 		return false
 	}
 	return isSPABrowserPath(&http.Request{Method: method, URL: &url.URL{Path: "/" + rest}})

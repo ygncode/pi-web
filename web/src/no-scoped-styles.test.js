@@ -5,8 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { parse } from 'svelte/compiler';
 
 // All CSS lives in internal/ui/embedded/styles/*.css. Svelte-scoped <style>
-// blocks are not supported: the export bundle compiles with emitCss:false, so
-// scoped styles would silently diverge between the live app and the export.
+// blocks are not supported: Go inlines those stylesheets into the app shell.
 const srcRoot = path.dirname(fileURLToPath(import.meta.url));
 
 function svelteFiles(dir) {

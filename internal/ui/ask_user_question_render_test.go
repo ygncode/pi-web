@@ -6,9 +6,7 @@ import (
 )
 
 // These tests assert that the ask_user_question tool renders via the dedicated
-// <AskQuestion> component (dispatched from <ToolCall>), shared by the live app
-// and the static export. The source is the single source of truth (the export
-// bundle is minified), so we check the component source.
+// <AskQuestion> component (dispatched from <ToolCall>).
 func readAskQuestionSrc(t *testing.T) string {
 	t.Helper()
 	return readSrc(t, "web/src/components/session/ToolCall.svelte") +

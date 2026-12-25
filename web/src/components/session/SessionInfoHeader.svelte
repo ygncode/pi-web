@@ -1,6 +1,5 @@
 <script>
-  // The in-content session header card (#header-container). Reactive, live-safe
-  // (no SSE/fetch) → used by both the live app and the static export. Markup
+  // The in-content session header card (#header-container). Markup
   // mirrors the old session-header-renderer.js so CSS + the toggle controller
   // (which binds the data-action buttons) keep working. See
   // docs/dev/svelte-migration-plan.md (Phase 2).

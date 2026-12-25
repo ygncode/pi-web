@@ -1,5 +1,5 @@
 // Lucide icons (https://lucide.dev — ISC license). pi-web renders icon data to
-// an SVG *string* for Svelte markup ({@html icon(...)}) and export snapshots.
+// an SVG *string* for Svelte markup ({@html icon(...)}).
 // Live utility modules that need to swap an icon imperatively can use
 // setIconElement(), which builds an SVG node and replaces children without
 // string-based view rendering.
@@ -55,7 +55,6 @@ import {
   Search,
   Send,
   Settings,
-  Share2,
   Snowflake,
   Square,
   SquarePen,
@@ -205,7 +204,6 @@ export {
   Search,
   Send,
   Settings,
-  Share2,
   Snowflake,
   Square,
   SquarePen,

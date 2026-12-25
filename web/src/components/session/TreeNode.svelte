@@ -1,7 +1,5 @@
 <script>
-  // One row in the session tree sidebar. Pure presentational + live-safe (no
-  // SSE/fetch/live-only imports) so it can be used by BOTH the live app and the
-  // static export. Keeps the established tree-node markup so existing CSS and
+  // One row in the session tree sidebar. Keeps the established tree-node markup so existing CSS and
   // e2e selectors keep working:
   //
   //   <div class="tree-node [in-path] [active]" data-id=…>
@@ -10,8 +8,8 @@
   //     <span class="tree-content">…html…</span>
   //   </div>
   //
-  // `loading` (live only: the entry's full content is being fetched) swaps the
-  // marker for a spinner; the export never sets it.
+  // `loading` (the entry's full content is being fetched) swaps the
+  // marker for a spinner.
   import { icon, Loader } from '../../shared/icons.js';
 
   let {

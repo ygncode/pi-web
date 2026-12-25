@@ -201,7 +201,6 @@ export default {
   // ── Session command menu ──
   'menu.searchSessions': 'ស្វែងរកវគ្គ',
   'menu.rename': 'ប្ដូរឈ្មោះ',
-  'menu.share': 'ចែករំលែក',
   'menu.fork': 'Fork',
   'menu.clone': 'ចម្លង',
   'menu.resumeTerminal': 'បន្តតាមរយៈ Terminal',
@@ -365,19 +364,6 @@ export default {
     'កំណែ pi នេះមិនអាចបោះបង់ការបង្រួមបានទេ (ត្រូវការ pi 0.85.0 ឬថ្មីជាងនេះ)។ វានឹងបញ្ចប់ដោយខ្លួនឯង។',
   'composer.queuedBehindCompaction': 'បានដាក់ក្នុងជួរ៖ សាររបស់អ្នកនឹងត្រូវផ្ញើពេលការបង្រួមបញ្ចប់។',
   'composer.pathCopied': 'បានចម្លងផ្លូវ',
-
-  // ── Share / export ──
-  'share.copiedSuffix': 'បានចម្លង {label}',
-  'share.defaultTitle': 'ចែករំលែកវគ្គ',
-  'share.failedTitle': 'ការចែករំលែកបានបរាជ័យ',
-  'share.successTitle': 'បានចែករំលែកវគ្គ',
-  'share.gistUrlLabel': 'URL Gist',
-  'share.previewUrlLabel': 'URL មើលជាមុន',
-  'share.copyGist': 'ចម្លង Gist',
-  'share.copyPreview': 'ចម្លងការមើលជាមុន',
-  'share.gistLabel': 'Gist',
-  'share.previewLabel': 'មើលជាមុន',
-  'share.networkError': 'កំហុសបណ្ដាញ',
 
   // ── Settings ──
   'settings.title': 'ការកំណត់',

@@ -298,7 +298,7 @@ class Client:
     def request(self, method, path, body=None, *, data=None, content_type=None, timeout=None, raw=False):
         """Send one API call. body is JSON-encoded; data + content_type send bytes as-is.
 
-        raw=True returns the response bytes (HTML export, JSONL download).
+        raw=True returns the response bytes (JSONL download).
         """
         url = self.base_url + path
         if _url_has_token_query(url):
@@ -932,22 +932,12 @@ def cmd_session_delete(client, args):
     emit(client.request("POST", "/api/archive", {"action": "delete", "id": sid, "archived": args.archived}))
 
 
-def cmd_session_share(client, args):
-    sid = resolve_session(client, args.target)
-    emit(client.request("POST", _query("/share", id=sid), {}, timeout=120))
-
-
 def _write_download(path, payload):
     try:
         Path(path).write_bytes(payload)
     except OSError as err:
         raise CtlError(f"could not write {path}: {err}") from err
     emit({"ok": True, "path": _abs_path(path), "bytes": len(payload)})
-
-
-def cmd_session_export(client, args):
-    sid = resolve_session(client, args.target)
-    _write_download(args.output, client.request("GET", _query("/share", id=sid, preview="1"), timeout=120, raw=True))
 
 
 def cmd_session_download(client, args):
@@ -1359,9 +1349,6 @@ def build_parser():
     p = command(session, "delete", cmd_session_delete, "Delete the session file permanently")
     p.add_argument("--archived", action="store_true", help="The session is in the archive")
     p.add_argument("--yes", action="store_true", help="Required: the user confirmed")
-    command(session, "share", cmd_session_share, "Publish a snapshot as a secret GitHub gist")
-    p = command(session, "export", cmd_session_export, "Save a static HTML snapshot")
-    p.add_argument("--output", required=True)
     p = command(session, "download", cmd_session_download, "Save the raw JSONL")
     p.add_argument("--output", required=True)
     command(session, "git", cmd_session_git, "Branch and pull request of the session's directory")

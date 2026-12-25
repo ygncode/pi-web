@@ -106,7 +106,6 @@
   >
   <button id="resume-btn" title="Copy pi --session command to clipboard">Terminal</button>
   <button id="new-btn" title="New Session">Session</button>
-  <button id="share-btn" title="Share session as GitHub Gist">Share</button>
 </div>
 
 <div class="session-header-bar">

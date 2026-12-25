@@ -202,7 +202,6 @@ export default {
   // ── Session command menu ──
   'menu.searchSessions': 'Cari Sesi',
   'menu.rename': 'Ganti nama',
-  'menu.share': 'Bagikan',
   'menu.fork': 'Fork',
   'menu.clone': 'Klon',
   'menu.resumeTerminal': 'Lanjutkan via Terminal',
@@ -368,19 +367,6 @@ export default {
   'composer.queuedBehindCompaction':
     'Dalam antrean: pesan Anda akan dikirim setelah pemadatan selesai.',
   'composer.pathCopied': 'Path disalin',
-
-  // ── Share / export ──
-  'share.copiedSuffix': '{label} disalin',
-  'share.defaultTitle': 'Bagikan sesi',
-  'share.failedTitle': 'Gagal Membagikan',
-  'share.successTitle': 'Sesi Dibagikan',
-  'share.gistUrlLabel': 'URL Gist',
-  'share.previewUrlLabel': 'URL Pratinjau',
-  'share.copyGist': 'Salin Gist',
-  'share.copyPreview': 'Salin Pratinjau',
-  'share.gistLabel': 'Gist',
-  'share.previewLabel': 'Pratinjau',
-  'share.networkError': 'Kesalahan jaringan',
 
   // ── Settings ──
   'settings.title': 'Pengaturan',

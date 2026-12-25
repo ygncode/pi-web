@@ -88,7 +88,7 @@ Security: `filepath.Base(id) != id` prevents path traversal.
 
 With `paginate=1` (and in the bootstrap embedded in the `/session` HTML), a session with more than 200 entries (`PI_WEB_LARGE_SESSION_THRESHOLD`) returns only its last 150 entries (`PI_WEB_LARGE_SESSION_TAIL_ENTRIES`), with `from` set to where that tail starts. Such a cut response also carries `outline`: one lightweight stub per entry of the whole session, in file order (`outline.length === total`), marked `"stub": true`. The tree, filters, search and stats stay complete while only the tail is fully loaded. See [Large sessions](../architecture/backend.md#large-sessions) for the stub shape.
 
-`from`/`count` returns an entry window and never an `outline`. The Svelte route and `load-earlier` UI use it to prepend older entries. The full mode (no parameters) returns every entry and no `outline`, as does the static export.
+`from`/`count` returns an entry window and never an `outline`. The Svelte route and `load-earlier` UI use it to prepend older entries. The full mode (no parameters) returns every entry and no `outline`.
 
 In every mode (and in the bootstrap embedded in the `/session` HTML), entries omit `message.diagnostics` (pi's full request record, repeated every turn) and the `thinkingSignature`/`textSignature` on `message.content[]` blocks. The UI never reads them and they are most of a long session's bytes. `browserEntries` (`internal/server/session_payload.go`) copies only the entry, message, and content blocks it changes, so the shared cached session keeps them.
 

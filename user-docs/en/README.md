@@ -25,7 +25,7 @@ You're already deep in the flow with pi in your terminal. pi-web keeps that mome
 - **Multi-session workspace** — kick off work in one session while watching another stream. Browse by project, search by name, find what you need fast.
 - **Open-source foundation** — pi is fully open source and provider-agnostic. You're not locked into a single model or vendor. pi-web is open source too.
 - **Safe remote access** — built-in token auth so you can expose it on your LAN or Tailscale without worry.
-- **Share your work** — share a session as a static snapshot in a secret GitHub Gist, or download it as JSONL.
+- **Keep your sessions** — download any session as JSONL.
 
 > Curious about the backstory? [Read why we built it →](why.md)
 
@@ -76,7 +76,7 @@ Want more than coding? Turn it into a dedicated [personal assistant](personal-as
 | 🌐 **Multi-language** | 14 built-in languages (English, Español, Français, Deutsch, 中文, 日本語, Bahasa Indonesia, Bahasa Melayu, Tiếng Việt, ไทย, Filipino, မြန်မာ, ភាសាខ្មែរ, ລາວ). Add your own custom language from Settings. |
 | 🔌 **MCP servers** | Add, edit, disable, or remove your global MCP servers from Settings instead of editing `mcp.json` by hand. New sessions pick up the change; send `/reload` in one that is already running. |
 | 🐱 **Wellness & pomodoro** | Too much vibe coding isn't healthy. Built-in pomodoro timer with a cat companion and sleep reminders to keep you balanced. |
-| 📤 **Share & export** | Download a session as JSONL, or share a static snapshot as a secret GitHub Gist with a `pi.dev` preview link. Copy a link to any single message. |
+| 📤 **Export** | Download a session as JSONL. Copy a link to any single message. |
 | 🔔 **Notifications** | A sound and a notification when a response is ready, with a choice of chimes — stay in the loop even when pi-web is in another tab. Over HTTPS you also get push notifications. |
 | 🌍 **Remote access** | Reach pi-web from any device on your tailnet over Tailscale HTTPS, protected by a token. `/remote` in pi shows a QR code to scan. |
 | 🗄️ **Several machines** | Use the pi sessions on your other machines from one pi-web, and switch between them from the header. [Set it up →](install.md#use-your-other-machines) |
