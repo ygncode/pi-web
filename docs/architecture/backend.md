@@ -74,7 +74,7 @@ pi-web/
 │   │   ├── projects.go         # Project visibility prefs: list/toggle/register + index filtering (SQLite)
 │   │   ├── archive.go          # /api/archive: archive/unarchive/delete sessions or whole projects (moves files between sessions/ and archives/)
 │   │   ├── sound.go            # /api/sounds + /sounds/ asset serving
-│   │   ├── themes.go           # User themes: /api/themes + /themes/<name>.css over <agentDir>/pi-web/themes/
+│   │   ├── themes.go           # User themes: /api/themes + /themes/<name>.css over <agentDir>/pi-web/themes/; also serves the seasonal built-in themes
 │   │   ├── push.go             # PushManager: VAPID, subscribe/unsubscribe, NotifyDone, NotifyScheduleDone
 │   │   ├── scheduler.go        # Cron tick loop + fireSchedule runner (creates a session, sends instructions)
 │   │   ├── schedules_api.go    # /api/schedules + /api/schedule(/run|/runs) handlers
@@ -321,7 +321,7 @@ returns the worker to `idle` itself unless a run is already active.
 | `/api/sounds` | GET | `handleApiSounds` | List available notification sounds |
 | `/sounds/` | GET | `handleSounds` | Serve a sound asset (no auth) |
 | `/custom-themes.css` | GET | `handleCustomThemes` | User custom theme CSS |
-| `/themes/<name>.css` | GET | `handleUserThemeCSS` | One user theme's stylesheet from `<agentDir>/pi-web/themes/` (no auth: the login gate links it) |
+| `/themes/<name>.css` | GET | `handleUserThemeCSS` | One user theme's stylesheet from `<agentDir>/pi-web/themes/`, or a seasonal built-in theme's (`christmas-2026`, `2027-new-year`) from the binary, with an `ETag` (no auth: the login gate links it) |
 | `/api/themes` | GET/POST | `handleGetThemes` / `handleUpdateThemes` | List user themes (`{themes, builtin, active, dir}`), or one theme's CSS with `?name=`; `{action: save\|remove, name, css, create}` writes or deletes `<name>.css`. Broadcasts a `themes` SSE event; removing the active theme resets `pi-web-theme` to `dark` |
 | `/api/push/vapid` | GET | `handleVapid` | VAPID public key (when push enabled) |
 | `/api/push/subscribe` | POST | `handleSubscribe` | Register a web-push subscription |

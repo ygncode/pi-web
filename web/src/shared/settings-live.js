@@ -1,6 +1,7 @@
 import { applyFonts } from './fonts.js';
 import { CUSTOM_LANGUAGES_KEY, DEFAULT_LOCALE, LOCALE_KEY, mountedLanguage } from './i18n.js';
 import { applySettingsFromServer } from './settings-store.js';
+import { showTheme } from './theme.js';
 
 const reloadWindow = (win) => win?.location?.reload?.();
 
@@ -45,7 +46,7 @@ export function applyRemoteSettings(
 
   const theme = applied['pi-web-theme'];
   if (theme && documentImpl?.documentElement) {
-    documentImpl.documentElement.dataset.theme = theme;
+    showTheme(windowImpl ?? globalThis, documentImpl, theme);
     try {
       documentImpl.cookie = `pi-web-theme=${theme};path=/;SameSite=Lax;max-age=31536000`;
     } catch {

@@ -27,10 +27,6 @@ var christmas2026Css string
 //go:embed embedded/styles/2027-new-year.css
 var newYear2027Css string
 
-// The seasonal themes also restyle page elements, so their CSS must come after
-// every other stylesheet that is inlined with it.
-var seasonalThemesCss = christmas2026Css + "\n" + newYear2027Css
-
 //go:embed embedded/styles/session.css
 var liveSessionCss string
 

@@ -84,8 +84,7 @@ export function setupSessionGlobals({ windowImpl, documentImpl }) {
       if (matchesAction('toggle-theme', e)) {
         e.preventDefault();
         e.stopPropagation();
-        toggleTheme(target, documentImpl);
-        syncThemeIcons(documentImpl);
+        toggleTheme(target, documentImpl, () => syncThemeIcons(documentImpl));
       }
     },
     { capture: true },

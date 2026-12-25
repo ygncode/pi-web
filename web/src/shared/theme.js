@@ -64,27 +64,77 @@ export function paintThemeBackground(windowImpl, documentImpl) {
   try {
     documentImpl.documentElement.style.backgroundColor = color;
   } catch (e) {}
-  const meta = documentImpl.querySelector('meta[name="theme-color"]');
+  const meta = documentImpl.querySelector?.('meta[name="theme-color"]');
   if (meta) meta.content = color;
 }
 
-export function applyTheme(windowImpl, documentImpl, next) {
+// Built-in themes that also decorate the page. Their stylesheets are heavy, so
+// the page only has the active one: the server links it, and a switch to one
+// fetches it here. Mirrors seasonalThemeCSS in internal/ui/themes.go.
+const SEASONAL_THEMES = ['christmas-2026', '2027-new-year'];
+
+// The theme each document was last asked to show. A stylesheet that finishes
+// loading after the user moved on to another theme must not switch back to it.
+const wantedThemes = new WeakMap();
+
+/**
+ * Switch the page to `theme`. A seasonal theme whose stylesheet is not in the
+ * document yet is fetched first and applied once it has loaded, so the page
+ * never shows the theme half-styled; until then the current theme stays.
+ * `onApplied` runs once the theme is on the page.
+ */
+export function showTheme(windowImpl, documentImpl, theme, onApplied = () => {}) {
+  wantedThemes.set(documentImpl, theme);
+  const apply = () => {
+    if (wantedThemes.get(documentImpl) !== theme) return;
+    documentImpl.documentElement.dataset.theme = theme;
+    paintThemeBackground(windowImpl, documentImpl);
+    onApplied();
+  };
+  if (!SEASONAL_THEMES.includes(theme) || !documentImpl.head) {
+    apply();
+    return;
+  }
+  let stylesheet = documentImpl.querySelector(`[data-builtin-theme="${theme}"]`);
+  if (!stylesheet) {
+    stylesheet = documentImpl.createElement('link');
+    stylesheet.rel = 'stylesheet';
+    stylesheet.href = `/themes/${theme}.css`;
+    stylesheet.dataset.builtinTheme = theme;
+    // Marks a stylesheet that is in the document but has no rules yet. The
+    // one the server links blocks rendering, so it never carries this.
+    stylesheet.dataset.loading = '';
+    const loading = stylesheet;
+    loading.addEventListener('load', () => delete loading.dataset.loading);
+    // Without its stylesheet the theme would fall back to Dark's colors.
+    loading.addEventListener('error', () => loading.remove());
+    // Before the user's themes: a later stylesheet wins, as it did when this
+    // CSS was inlined in the shell.
+    const firstUserStylesheet = documentImpl.querySelector(
+      'link[href="/custom-themes.css"], link[data-user-theme]',
+    );
+    documentImpl.head.insertBefore(loading, firstUserStylesheet);
+  }
+  if ('loading' in stylesheet.dataset) stylesheet.addEventListener('load', apply);
+  else apply();
+}
+
+export function applyTheme(windowImpl, documentImpl, next, onApplied) {
   next = next || 'dark';
-  documentImpl.documentElement.dataset.theme = next;
   writeSetting('pi-web-theme', next, { storage: windowImpl.localStorage });
   try {
     documentImpl.cookie = 'pi-web-theme=' + next + ';path=/;SameSite=Lax;max-age=31536000';
   } catch (e) {}
-  paintThemeBackground(windowImpl, documentImpl);
+  showTheme(windowImpl, documentImpl, next, onApplied);
 }
 
-export function toggleTheme(windowImpl, documentImpl) {
+export function toggleTheme(windowImpl, documentImpl, onApplied) {
   const themes = [...BUILTIN_THEMES, ...listUserThemes(documentImpl)];
   const current = documentImpl.documentElement.dataset.theme || 'dark';
   let idx = themes.indexOf(current);
   if (idx === -1) idx = 0;
   const next = themes[(idx + 1) % themes.length];
-  applyTheme(windowImpl, documentImpl, next);
+  applyTheme(windowImpl, documentImpl, next, onApplied);
 }
 
 export function syncThemeIcons(documentImpl) {

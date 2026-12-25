@@ -55,6 +55,21 @@ describe('applyRemoteSettings', () => {
     expect(reload).not.toHaveBeenCalled();
   });
 
+  it('fetches a seasonal theme chosen in another tab before switching to it', () => {
+    const doc = document.implementation.createHTMLDocument('live');
+    doc.documentElement.dataset.theme = 'dark';
+    applyRemoteSettings(
+      { settings: { 'pi-web-theme': '2027-new-year', 'pi-web:v1:locale': 'en' } },
+      { storage: fakeStorage(), documentImpl: doc, windowImpl: {}, mounted: mountedEn },
+    );
+    const link = doc.querySelector('link[data-builtin-theme="2027-new-year"]');
+    expect(link.getAttribute('href')).toBe('/themes/2027-new-year.css');
+    expect(doc.documentElement.dataset.theme).toBe('dark');
+
+    link.dispatchEvent(new Event('load'));
+    expect(doc.documentElement.dataset.theme).toBe('2027-new-year');
+  });
+
   it('reloads when locale changes, matching the Settings language picker', () => {
     const storage = fakeStorage({ 'pi-web:v1:locale': 'en' });
     const reload = vi.fn();
