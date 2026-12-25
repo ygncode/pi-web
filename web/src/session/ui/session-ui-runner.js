@@ -5,7 +5,6 @@ export function setupSessionUi({
   windowImpl = window,
   storage = localStorage,
   sessionId = '',
-  toggleStorageKey,
   marked,
   hljs,
   escapeHtml,
@@ -52,7 +51,6 @@ export function setupSessionUi({
     documentImpl,
     storage,
     sessionId,
-    storageKey: toggleStorageKey,
   });
   // Registered so the message-pane afterRender hook (live content-runtime +
   // export-entry) can re-apply persisted collapse/toggle state to new nodes.

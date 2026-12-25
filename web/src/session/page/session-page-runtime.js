@@ -9,7 +9,7 @@ import * as toggleStateApi from '../ui/toggle-state.js';
 import { configureSettingsSync, hydrateSettings } from '../../shared/settings-store.js';
 import { applyRemoteSettings, reloadIfLanguageChanged } from '../../shared/settings-live.js';
 import { createAppEvents } from '../../shared/app-events.js';
-import { machineStorageKey } from '../../shared/storage.js';
+import { currentMachineId } from '../../shared/machine.js';
 import { getSessionRuntime } from '../session-runtime-context.js';
 import { loadEntries } from '../live/load-entries.js';
 
@@ -78,12 +78,14 @@ export function startSessionPageRuntime({
   });
   const { sessionFormat } = contentWiring;
 
+  const machineId = currentMachineId({ windowImpl });
   const ui = setupSessionUi({
     documentImpl,
     windowImpl,
     storage: windowImpl.localStorage,
-    sessionId,
-    toggleStorageKey: machineStorageKey(toggleStateApi.TOGGLE_STATE_STORAGE_KEY),
+    // setupSessionUi uses the ID only as a key in the persisted toggle map.
+    // A JSON tuple can't collide with an unqualified .jsonl session ID.
+    sessionId: machineId ? JSON.stringify([machineId, sessionId]) : sessionId,
     marked,
     hljs: null,
     escapeHtml: sessionFormat.escapeHtml,

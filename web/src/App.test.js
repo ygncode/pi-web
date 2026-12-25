@@ -499,6 +499,28 @@ describe('App', () => {
       expect(streams.map(({ url }) => url)).not.toContain('/events?id=pirc-one');
     });
 
+    it('keeps display overrides for identical remote and hub session IDs separate', async () => {
+      const stateKey = 'pi.sessionDetail.toggleState';
+      const previous = localStorage.getItem(stateKey);
+      const hubState = { thinkingExpanded: false };
+      localStorage.setItem(stateKey, JSON.stringify({ 'pirc-one': hubState }));
+      try {
+        mountRemote('/m/pirc/session?id=pirc-one');
+        const toggle = await vi.waitFor(() => {
+          const button = document.querySelector('[data-action="toggle-thinking"]');
+          expect(button?.getAttribute('aria-pressed')).toBe('true');
+          return button;
+        });
+        toggle.click();
+        const saved = JSON.parse(localStorage.getItem(stateKey));
+        expect(saved['pirc-one']).toEqual(hubState);
+        expect(saved[JSON.stringify(['pirc', 'pirc-one'])].thinkingExpanded).toBe(false);
+      } finally {
+        if (previous == null) localStorage.removeItem(stateKey);
+        else localStorage.setItem(stateKey, previous);
+      }
+    });
+
     it('opens onboarding on an empty remote', async () => {
       sessions = [];
       mountRemote();
