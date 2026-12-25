@@ -98,9 +98,9 @@ export function defaultFetchRecent() {
 export function defaultCreateSession(path) {
   return postJSON(apiUrl('/api/new-session'), { path });
 }
-export function defaultFetchProjects() {
-  return getJSON(apiUrl('/api/projects'));
+export function defaultFetchProjects(machineId) {
+  return getJSON(apiUrl('/api/projects', machineId));
 }
-export function defaultUpdateProject(path, action) {
-  return postJSON(apiUrl('/api/projects'), { path, action });
+export function defaultUpdateProject(path, action, machineId) {
+  return postJSON(apiUrl('/api/projects', machineId), { path, action });
 }
