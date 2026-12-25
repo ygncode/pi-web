@@ -1,41 +1,41 @@
 # Pag-install at Paggamit
 
-## Mga Tampok
+## Mga Feature
 
 ### Remote control
 
-- Ipagpatuloy ang anumang session mula sa browser gamit ang text o mga larawang attachment
+- Ipagpatuloy ang anumang session mula sa browser gamit ang text o mga kalakip na larawan
 - Gabayan ang tumatakbong tugon gamit ang follow-up, o ipila ang mga mensaheng ipapadala kapag natapos ito
-- `/` palette para sa mga prompt template at skill, `@` autocomplete para sa mga file at folder sa proyekto
-- Magsimula ng bagong session para sa anumang path ng proyekto, direkta mula sa web UI
-- Pagpapalit ng model at pagpili ng antas ng pag-iisip sa loob ng browser, bawat session
-- Status ng worker bawat session (idle / running / error) na may awtomatikong pagbawi kapag nag-crash
-- Sabay-sabay na tumatakbo ang maraming session — magsimula ng trabaho sa isa, panoorin ang pag-stream ng iba
+- `/` palette para sa mga prompt template at skill, `@` autocomplete para sa mga file at folder sa project
+- Magsimula ng bagong-bagong session sa anumang project path, direkta mula sa web UI
+- Pagpapalit ng model at pagpili ng thinking level sa loob ng browser, bawat session
+- Status ng worker bawat session (idle / tumatakbo / error) na may awtomatikong pag-recover kapag nag-crash
+- Sabay-sabay na tumatakbo ang maraming session — magsimula ng trabaho sa isa, panoorin ang stream ng iba
 - Mga schedule na nagpapatakbo ng prompt ayon sa timer (`/schedules`), bawat takbo ay nasa bagong session
-- Mga lumulutang na btw side chat para sa mabibilis na tanong sa tabi ng isang session
-- Suriin ang hindi pa naka-commit na git diff, magkomento sa mga linya, at ipadala ang review sa pi
-- `PI_WEB_TOKEN` para sa ligtas na paglalantad sa LAN — kinakailangan bilang default para sa anumang tahasang non-loopback bind
+- Mga lumulutang na btw side chat para sa mabibilis na tanong katabi ng isang session
+- Suriin ang hindi pa nako-commit na git diff, magkomento sa mga linya, at ipadala ang review sa pi
+- `PI_WEB_TOKEN` para sa ligtas na paglantad sa LAN — kinakailangan bilang default para sa anumang tahasang non-loopback bind
 
 ### Pagbabasa ng mga session
 
-- Mag-browse ng mga session ayon sa proyekto, maghanap ayon sa pangalan, at mag-navigate sa buong message tree
-- Palitan ang pangalan ng mga session, at i-archive o burahin ang mga session o buong proyekto, mula sa sidebar
-- Awtomatikong mga pamagat ng session
-- Tab na Artifacts para sa mga file na isinulat ng agent at mas malalaking code block; mga tala at anotasyon sa parehong sidebar
-- Live na incremental na mga update habang tumatakbo pa ang pi (sa pamamagitan ng fsnotify; ~ms na latency)
+- Mag-browse ng mga session ayon sa project, maghanap ayon sa pangalan, at mag-navigate sa buong message tree
+- Palitan ang pangalan ng mga session, at i-archive o burahin ang mga session o buong project, mula sa sidebar
+- Mga awtomatikong pamagat ng session
+- Artifacts tab para sa mga file na isinulat ng agent at mas malalaking code block; mga note at annotation sa parehong sidebar
+- Mga live na incremental update habang tumatakbo pa ang pi (sa pamamagitan ng fsnotify; ~ms na latency)
 - Follow mode para sa pagsubaybay sa mga aktibong session
 - Mga deep link sa mga indibidwal na mensahe
 - Paggamit ng token, gastos, at model bawat session
-- Tunog, browser, at (sa HTTPS) push na mga notification kapag handa na ang tugon
-- I-download ang session bilang JSONL
-- Magbahagi ng mga static snapshot bilang mga lihim na GitHub Gist
+- Mga notification na may tunog, sa browser, at (sa HTTPS) push kapag handa na ang tugon
+- I-download ang isang session bilang JSONL
+- Ibahagi ang mga static snapshot bilang mga lihim na GitHub Gist
 - `/web`, `/remote`, `/refresh`, at `/pi-web` (`status`, `version`, `path`, `token`, `set-token`, `start`, `stop`, `restart`, `remote`, `update`) na mga pi command para sa pagbubukas ng mga session, remote QR, pag-sync ng session, at pamamahala sa server at sa token nito
-- `/skill:pi-web` (`pi-web-ctl`) upang mapatakbo ng isang session ang pi-web gamit ang natural na wika: gumawa, magpalit ng pangalan at magpadala ng mensahe sa mga session, magdagdag ng mga proyekto, at pamahalaan ang mga schedule, ang scratchpad ng proyekto at ang mga setting
+- `/skill:pi-web` (`pi-web-ctl`) para mapatakbo ng isang session ang pi-web gamit ang natural na wika: gumawa, magpalit ng pangalan at magpadala ng mensahe sa mga session, magdagdag ng mga project, at pamahalaan ang mga schedule, ang scratchpad ng project at mga setting
 
 ## Mga Kinakailangan
 
 - [Go](https://go.dev) 1.25+ (para lamang sa pag-build mula sa source)
-- `pi` sa iyong `PATH` para sa chat sa browser/pagpapalit ng model
+- `pi` sa iyong `PATH` para sa browser chat/pagpapalit ng model
 - Opsyonal: `gh` para sa pagbabahagi
 - Sa Windows: kailangan ng pi ng bash shell para sa shell tool nito — sapat na ang [Git for Windows](https://git-scm.com/download/win) (tingnan ang Windows docs ng pi)
 
@@ -47,19 +47,19 @@
 pi install npm:@ygncode/pi-web@beta
 ```
 
-Ang iisang command na ito ay:
+Ang nag-iisang command na ito ay:
 - Nag-i-install ng npm pi package sa ilalim ng package directory ng pi
 - Nagpapatakbo ng `postinstall` script ng package (`install.sh`, o `install.ps1` sa Windows)
-- Nagda-download ng katugmang pi-web binary para sa bersyon ng iyong package at platform mula sa GitHub Releases
+- Nagda-download ng tugmang pi-web binary para sa bersyon ng iyong package at platform mula sa GitHub Releases
 - Nag-i-install nito sa `~/.pi/agent/bin/pi-web` (`pi-web.exe` sa Windows)
 - Nagse-set up ng auto-start sa pag-login (launchd sa macOS, systemd sa Linux, isang Run-key launcher sa Windows)
 - Nagrerehistro ng mga pi command na `/web`, `/remote`, `/refresh`, at `/pi-web` (patakbuhin ang `/pi-web help` para sa mga subcommand nito, kabilang ang `token` at `set-token`)
 
-Ang awtomatikong pagpapamagat ng session ay nakapaloob sa pi-web (hindi sa extension) at kino-configure sa page na `/settings`. Naka-on ito bilang default: awtomatikong pinapangalanan ng pi-web ang mga session gamit ang libreng built-in na word heuristic (walang AI), at muling nagpapamagat sa bawat bagong mensahe. Maaari kang lumipat sa isang beses na pagpapamagat bawat session, at/o pumili ng model na susulat ng mas matatalinong pamagat sa halip na ang heuristic.
+Ang awtomatikong pagpapamagat ng session ay nakapaloob sa pi-web (hindi sa extension) at kino-configure sa `/settings` page. Naka-on ito bilang default: awtomatikong pinapangalanan ng pi-web ang mga session gamit ang libreng built-in na word heuristic (walang AI), at muling pinapamagatan sa bawat bagong mensahe. Maaari kang lumipat sa pagpapamagat nang isang beses bawat session, at/o pumili ng model na susulat ng mas matatalinong pamagat sa halip na ang heuristic.
 
-Sa Linux, ang auto-start ay naka-configure bilang user systemd service sa `~/.config/systemd/user/pi-web.service`. Isinusulat muli ng installer ang `ExecStart` nito sa aktuwal na path ng naka-install na binary. Kung available ang Tailscale sa runtime, inilalathala ng pi-web ang localhost server gamit ang Tailscale Serve HTTPS. Kung hindi available ang user systemd, patakbuhin ito nang manu-mano gamit ang `~/.pi/agent/bin/pi-web -o`.
+Sa Linux, ang auto-start ay kino-configure bilang user systemd service sa `~/.config/systemd/user/pi-web.service`. Isinusulat muli ng installer ang `ExecStart` nito patungo sa aktuwal na path ng na-install na binary. Kung available ang Tailscale sa runtime, inilalathala ng pi-web ang localhost server gamit ang Tailscale Serve HTTPS. Kung hindi available ang user systemd, patakbuhin ito nang mano-mano gamit ang `~/.pi/agent/bin/pi-web -o`.
 
-Upang mag-install para lamang sa isang partikular na proyekto (ibinabahagi sa iyong team sa pamamagitan ng `.pi/settings.json`):
+Para mag-install lamang para sa isang partikular na project (ibinabahagi sa iyong team sa pamamagitan ng `.pi/settings.json`):
 
 ```bash
 pi install -l npm:@ygncode/pi-web@beta
@@ -67,7 +67,7 @@ pi install -l npm:@ygncode/pi-web@beta
 
 Pagkatapos ay i-restart ang pi (o patakbuhin ang `/reload`), at gamitin ang `/web`, `/pi-web`, `/remote`, `/refresh`. Pamahalaan ang iyong access token gamit ang `/pi-web token` at `/pi-web set-token`.
 
-Kung huminto ang npm dahil sa `ENOTEMPTY` habang pinapalitan ang pangalan ng `@ygncode/pi-web`, alisin ang mga luma at nakatagong backup directory ng npm at muling i-install ang beta channel:
+Kung huminto ang npm na may `ENOTEMPTY` habang pinapalitan ang pangalan ng `@ygncode/pi-web`, alisin ang mga luma at nakatagong backup directory ng npm at i-install muli ang beta channel:
 
 ```bash
 rm -rf ~/.pi/agent/npm/node_modules/@ygncode/.pi-web-*
@@ -88,11 +88,11 @@ Windows (PowerShell):
 irm https://raw.githubusercontent.com/ygncode/pi-web/main/install.ps1 | iex
 ```
 
-Dina-download nito ang pinakabagong pi-web binary, ini-install ito sa `/usr/local/bin` (`~/.pi/agent/bin` sa Windows), at nagse-set up ng auto-start sa pag-login. Hindi kailangan ng Go, Node, o pi.
+Dina-download nito ang pinakabagong pi-web binary, ini-install ito sa `/usr/local/bin` (`~/.pi/agent/bin` sa Windows), at sine-set up ang auto-start sa pag-login. Hindi kailangan ng Go, Node, o pi.
 
-### Mag-download ng binary
+### I-download ang binary
 
-Naka-attach ang mga pre-built na binary sa bawat [GitHub Release](https://github.com/ygncode/pi-web/releases).
+Ang mga pre-built na binary ay nakalakip sa bawat [GitHub Release](https://github.com/ygncode/pi-web/releases).
 
 ```bash
 # macOS (Apple Silicon)
@@ -139,39 +139,39 @@ make build   # builds the Vite bundle, then embeds it into the Go binary
 cp pi-web ~/.pi/agent/bin/
 ```
 
-Ang frontend bundle ay ini-embed ng `web/assets_embed.go`, kaya kailangan ng `go build` na
-umiiral muna ang `web/dist`. Ginagawa ng `make build` ang dalawang hakbang nang sunud-sunod; kung nagbi-build ka
-nang manu-mano, patakbuhin ang `npm --prefix web install && npm --prefix web run build` bago ang
+Ang frontend bundle ay ine-embed ng `web/assets_embed.go`, kaya kailangan ng `go build` na
+umiiral muna ang `web/dist`. Ginagawa ng `make build` ang dalawang hakbang nang sunod; kung magbi-build ka
+nang mano-mano, patakbuhin ang `npm --prefix web install && npm --prefix web run build` bago ang
 `go build ./cmd/pi-web`.
 
 ### Mag-develop kasabay ng naka-install na instance
 
-Hayaang tumakbo ang naka-install na instance sa port `31415`, pagkatapos ay simulan ang source
+Hayaang tumatakbo ang naka-install na instance sa port `31415`, pagkatapos ay simulan ang source
 checkout sa development mode:
 
 ```bash
 make dev
 ```
 
-Buksan ang `http://127.0.0.1:31416`. Itinatakda ng `make dev` ang internal na `PI_WEB_DEV=1`
+Buksan ang `http://127.0.0.1:31416`. Itinatakda ng `make dev` ang panloob na `PI_WEB_DEV=1`
 development environment, kaya ibinabahagi ng source checkout ang mga session, setting, at
-SQLite data sa naka-install na instance habang pinapanatili ang hiwalay na development
-runtime lock at state file. Ang mga karaniwang naka-install at manu-manong inilunsad na instance
-ay hindi nababago at nananatili ang orihinal na single-instance na gawi.
+SQLite data sa naka-install na instance habang pinananatili ang hiwalay na development
+runtime lock at state file. Ang mga karaniwang naka-install at mano-manong inilunsad na instance
+ay hindi nagbabago at nananatili sa orihinal na single-instance na gawi.
 
-Upang maiwasan ang dobleng autonomous na trabaho, hindi pinapatakbo ng development mode ang
-schedule loop, chat-queue drainer, awtomatikong pagpapamagat, o mga push notification. Gumagana pa rin ang mga direktang
-request na ginawa sa pamamagitan ng development UI. Huwag patakbuhin ang parehong
+Para maiwasan ang dobleng autonomous na gawain, hindi pinapatakbo ng development mode ang
+schedule loop, chat-queue drainer, awtomatikong pagpapamagat, o mga push notification. Gumagana pa rin
+ang mga direktang request na ginawa sa pamamagitan ng development UI. Huwag patakbuhin ang parehong
 chat session mula sa dalawang instance nang sabay; may sariling RPC worker
 manager ang bawat process.
 
-Kailangan ng `make dev` ang [Air](https://github.com/air-verse/air) para sa Go hot reload:
+Kinakailangan ng `make dev` ang [Air](https://github.com/air-verse/air) para sa Go hot reload:
 
 ```bash
 go install github.com/air-verse/air@latest
 ```
 
-Ang `PI_WEB_DEV` ay panloob na mekanismo ng development harness, hindi isang suportadong production
+Ang `PI_WEB_DEV` ay panloob na bahagi ng development harness, hindi isang suportadong production
 multi-instance mode.
 
 ## Pag-uninstall
@@ -183,14 +183,14 @@ pi remove npm:@ygncode/pi-web@beta
 Pinapatakbo nito ang `preuninstall` script ng package (`uninstall.sh`, o `uninstall.ps1`
 sa Windows), na humihinto sa tumatakbong instance at nag-aalis ng:
 
-- pi-web binary (`~/.pi/agent/bin/pi-web`, o `/usr/local/bin/pi-web` para sa mga standalone na install)
-- version file (`~/.pi/agent/pi-web-version`)
-- runtime state file (`~/.pi/agent/pi-web/pi-web-state.json`)
-- auto-start config (launchd plist sa macOS, systemd user service sa Linux, Run-key entry + mga launcher script sa Windows)
+- ang pi-web binary (`~/.pi/agent/bin/pi-web`, o `/usr/local/bin/pi-web` para sa mga standalone na install)
+- ang version file (`~/.pi/agent/pi-web-version`)
+- ang runtime state file (`~/.pi/agent/pi-web/pi-web-state.json`)
+- ang auto-start config (launchd plist sa macOS, systemd user service sa Linux, Run-key entry + mga launcher script sa Windows)
 
-Pinapanatili ang iyong data upang makapagpatuloy ka kung saan ka huminto sa muling pag-install:
+Pinananatili ang iyong data para ang muling pag-install sa hinaharap ay magpatuloy kung saan ka huminto:
 `~/.pi/agent/pi-web.sqlite`, ang iyong mga session file sa ilalim ng `~/.pi/agent/sessions/`,
-at `~/.config/pi-web/env` (kabilang ang `PI_WEB_TOKEN`). Alisin ang mga iyon nang manu-mano kung gusto mong magsimula nang malinis.
+at `~/.config/pi-web/env` (kabilang ang `PI_WEB_TOKEN`). Alisin ang mga iyon nang mano-mano kung gusto mo ng malinis na simula.
 
 ## Paggamit
 
@@ -211,15 +211,15 @@ pi-web --host 127.0.0.1
 PI_WEB_TOKEN=$(openssl rand -hex 16) pi-web --host 192.168.1.50
 ```
 
-Bilang default, nagba-bind ang pi-web sa `127.0.0.1`. Kung tumatakbo ang Tailscale na may MagicDNS **at nakatakda ang `PI_WEB_TOKEN`**, pinapatakbo rin ng pi-web ang `tailscale serve --bg --https=<port> http://127.0.0.1:<port>` at ipinapakita ang HTTPS tailnet URL. Kung walang token, nananatiling loopback-only ang pi-web at nilalaktawan ang Tailscale Serve, kaya hindi maaabot ng mga tailnet peer ang agent nang walang authentication. Kinakailangan ding nakatakda ang `PI_WEB_TOKEN` para sa anumang tahasang non-loopback bind; ipasa ang `--insecure` upang i-override ito para sa lokal na pagsubok.
+Bilang default, nagba-bind ang pi-web sa `127.0.0.1`. Kung tumatakbo ang Tailscale na may MagicDNS **at nakatakda ang `PI_WEB_TOKEN`**, pinapatakbo rin ng pi-web ang `tailscale serve --bg --https=<port> http://127.0.0.1:<port>` at ipini-print ang HTTPS tailnet URL. Kung walang token, nananatiling loopback-only ang pi-web at nilalaktawan ang Tailscale Serve, kaya hindi maaabot ng mga tailnet peer ang agent nang walang authentication. Kinakailangan ding nakatakda ang `PI_WEB_TOKEN` para sa anumang tahasang non-loopback bind; ipasa ang `--insecure` para i-override ito sa lokal na pagsubok.
 
 ## Remote Access
 
-Hayaang nakikinig ang pi-web nang lokal, pagkatapos ay gamitin ang ipinakitang Tailscale HTTPS URL mula sa iyong telepono o laptop sa tailnet.
+Hayaang nakikinig ang pi-web nang lokal, pagkatapos ay gamitin ang na-print na Tailscale HTTPS URL mula sa iyong telepono o laptop sa tailnet.
 
-Sa macOS, i-install at buksan ang Tailscale nang interactive, aprubahan ang prompt ng administrator, at mag-sign in. Pagkatapos ay patakbuhin ang `/pi-web restart`, na susundan ng `/remote`.
+Sa macOS, i-install at buksan ang Tailscale nang interactive, aprubahan ang prompt ng administrator, at mag-sign in. Pagkatapos ay patakbuhin ang `/pi-web restart`, kasunod ang `/remote`.
 
-Sa Linux, pahintulutan ang iyong user na pamahalaan ang Tailscale bago i-install/patakbuhin ang pi-web, kung hindi ay maaaring mangailangan ng sudo ang `tailscale serve` at maaaring mabigo ang auto-start:
+Sa Linux, payagan ang iyong user na pamahalaan ang Tailscale bago i-install/patakbuhin ang pi-web, kung hindi ay maaaring mangailangan ng sudo ang `tailscale serve` at maaaring mabigo ang auto-start:
 
 ```bash
 sudo tailscale set --operator=$USER
@@ -233,34 +233,67 @@ PI_WEB_TOKEN=$(openssl rand -hex 16) pi-web
 #    "Tailscale HTTPS" URL and enter the token once.
 ```
 
-> Bilang default, tumatanggi ang pi-web na mag-bind sa isang non-loopback address maliban kung nakatakda ang `PI_WEB_TOKEN` — kung hindi, maaaring tingnan ng sinumang nakakaabot sa naka-bind na address ang mga session at magpadala ng mga tagubilin sa pi. Upang i-override ang proteksiyong ito para sa pagsubok sa lokal na network, ipasa ang `--insecure`. **Huwag gamitin ang `--insecure` sa Tailscale o anumang address na naaabot mula sa labas ng iyong makina.**
+> Bilang default, tumatanggi ang pi-web na mag-bind sa non-loopback address maliban kung nakatakda ang `PI_WEB_TOKEN` — kung hindi, sinumang makaaabot sa naka-bind na address ay maaaring tumingin ng mga session at magpadala ng mga tagubilin sa pi. Para i-override ang proteksyong ito sa pagsubok sa lokal na network, ipasa ang `--insecure`. **Huwag gamitin ang `--insecure` sa Tailscale o sa anumang address na naaabot mula sa labas ng iyong machine.**
 >
-> Maaaring ipasa ng mga client ang token sa pamamagitan ng `Authorization: Bearer <token>` header, `X-Pi-Token` header, o isang beses sa pamamagitan ng `?token=<token>` (o sa login prompt). Kapag dumating ang token sa query string, nagtatakda ang pi-web ng `pi_token` cookie at nagre-redirect sa parehong URL na inalisan ng token, upang hindi ito manatili sa address bar o history ng browser. Mas mainam ang header para sa mga script at automation.
+> Maaaring ipasa ng mga client ang token sa pamamagitan ng `Authorization: Bearer <token>` header, ng `X-Pi-Token` header, o nang isang beses sa pamamagitan ng `?token=<token>` (o ng login prompt). Kapag dumating ang token sa pamamagitan ng query string, nagtatakda ang pi-web ng `pi_token` cookie at nagre-redirect sa parehong URL na inalis na ang token, para hindi ito manatili sa address bar o sa history ng browser. Mas mainam ang paraang header para sa mga script at automation.
 
-## Chat sa Browser
+## Gamitin ang Iba Mo Pang Machine
 
-Magbukas ng session page at gamitin ang composer sa ibaba upang ipagpatuloy ang mismong session na iyon.
+Kayang ipakita at ipagpatuloy ng isang pi-web ang mga pi session sa iba mo pang machine, halimbawa isang desktop at isang home server. Binubuksan mo ang pi-web sa isang machine, at kumokonekta ito sa iba sa pamamagitan ng Tailscale. Pinananatili ng bawat machine ang sarili nitong mga session, repo, tool at model login.
+
+> **Seguridad:** sinumang makagagamit ng pi-web na ito ay makapagpapatakbo ng mga command sa bawat machine na idinagdag mo rito. Magdagdag lamang ng mga machine na pag-aari mo, panatilihing lihim ang parehong token, at idagdag ang mga ito sa isang pi-web na pinagkakatiwalaan mo gaya ng sa mga machine mismo. One-way ang access: hindi magagamit ng machine na idinagdag mo ang machine na ito.
+
+**Sa bawat machine na gusto mong idagdag:**
+
+1. I-install ang pi at mag-log in sa isang model provider.
+2. I-install ang Tailscale at sumali sa parehong tailnet.
+3. I-install ang pi-web. Dapat itong bersyon na may **Settings → Machines**.
+4. Hanapin ang URL nito gamit ang `/pi-web status` at ang token nito gamit ang `/pi-web token`, parehong mula sa loob ng pi. Gamitin ang `remote:` URL, at huwag isama ang `?token=` at lahat ng kasunod nito. Dapat ganito ang hitsura nito: `https://machine.tailnet.ts.net:31415`.
+
+**Sa machine kung saan mo binubuksan ang pi-web:**
+
+1. Tiyaking may token din ito. Tumatanggi ang pi-web na magdagdag ng mga machine kung wala nito. Kung walang ipinapakita ang `/pi-web token`, magtakda ng isa gamit ang `/pi-web set-token <token>`, pagkatapos ay patakbuhin ang `/pi-web restart`. Ihihinto ng pag-restart ang anumang tumatakbong session.
+2. Buksan ang **Settings → Machines** at piliin ang **Add machine**.
+3. Ilagay ang Tailscale URL at ang token ng kabilang machine, piliin ang **Test connection**, pagkatapos ay i-save.
+
+Mayroon na ngayong button sa header na may pangalan ng kasalukuyang machine. Lahat ng nasa page ay pag-aari ng machine na iyon: mga project, session, file, git, schedule, note, model at MCP server. Nananatiling pareho sa lahat ng ito ang iyong theme, mga font, wika at mga tunog. Maaari kang magbukas ng iba't ibang machine sa iba't ibang tab. Para mapanatiling bukas ang ilang session tab nang sabay-sabay, gamitin ang Tailscale HTTPS URL: sa `http://127.0.0.1`, maaaring huminto sa pag-load ang ikatlo.
+
+| Status | Ano ang gagawin |
+|---|---|
+| Handa | Wala |
+| Offline | Tingnan kung naka-on ang machine, nakakonekta sa Tailscale at pinapatakbo ang pi-web |
+| Tinanggihan ang token | Nagbago ang token nito. I-edit ang machine at ilagay ang bago |
+| Kailangan ng pi-web update | I-update ang pi-web sa machine na iyon |
+| Walang magagamit na model ang pi | Mag-log in sa isang model provider sa pi sa machine na iyon |
+
+Ang pag-alis ng machine ay nag-aalis lamang nito sa listahan; mananatili ang mga session nito kung nasaan ang mga ito. Para bawiin ang access, halimbawa pagkatapos mawalan ng laptop, palitan ang `PI_WEB_TOKEN` sa mga machine na idinagdag dito, pagkatapos ay i-restart ang pi-web sa bawat isa sa mga ito.
+
+Ang mga token na inilalagay mo ay naka-store sa `~/.pi/agent/pi-web/machines.json`, na nababasa lamang ng iyong user.
+
+## Browser Chat
+
+Magbukas ng session page at gamitin ang composer sa ibaba para ipagpatuloy ang mismong session na iyon.
 
 - Nagpapadala ang `Enter`, naglalagay ng bagong linya ang `Shift+Enter`
 - Direktang mag-paste ng mga larawan sa composer, o piliin ang mga ito gamit ang attach button
-- Nasa toolbar ng composer ang model picker at ang pagpili ng antas ng pag-iisip — agad na inilalapat ang mga pagbabago sa pinagbabatayang pi worker
-- Habang gumagana ang pi, ipinipila ng `Enter` ang mensahe hanggang matapos ang run at ginagabayan ng `Ctrl+Enter` (o `⌘Enter`) ang kasalukuyang tugon. Sa telepono, ipila ang mensahe at i-tap ang arrow sa row nito upang gumabay. Kinakansela ng stop button ang run
+- Nasa toolbar ng composer ang model picker at thinking-level selector — agad na inilalapat ang mga pagbabago sa pinagbabatayang pi worker
+- Habang gumagana ang pi, ipinipila ng `Enter` ang mensahe hanggang matapos ang takbo at ginagabayan ng `Ctrl+Enter` (o `⌘Enter`) ang kasalukuyang tugon. Sa telepono, ipila ang mensahe at i-tap ang arrow sa row nito para gumabay. Kinakansela ng stop button ang takbo
 - I-type ang `/` sa simula ng mensahe para sa mga prompt template at skill, o `@` kahit saan para sa path ng file o folder
 - May sariling nakalaang `pi --mode rpc` worker ang bawat aktibong session, kaya hindi hinaharangan ng magkakaibang session ang isa't isa
 
 ## Pagbabahagi ng mga Session
 
-Buksan ang menu ng mga aksyon ng session sa isang session page at piliin ang **Share** upang gumawa ng lihim na GitHub Gist.
+Buksan ang session actions menu sa isang session page at piliin ang **Share** para gumawa ng lihim na GitHub Gist.
 
 Mga kinakailangan:
-- naka-install ang `gh`
-- nakumpleto ang `gh auth login`
+- Naka-install ang `gh`
+- Nakumpleto ang `gh auth login`
 
 Ibinabalik ng pagbabahagi ang:
-- lihim na gist URL
-- preview URL sa `https://pi.dev/session/#<gistId>`
+- ang URL ng lihim na gist
+- isang preview URL sa `https://pi.dev/session/#<gistId>`
 
-Ang mga ibinahaging gist ay mga snapshot at hindi live na nag-a-update.
+Ang mga ibinahaging gist ay mga snapshot at hindi nag-a-update nang live.
 
 ## Auto-Start sa Pag-login
 
@@ -294,7 +327,7 @@ systemctl --user status pi-web.service
 journalctl --user -u pi-web.service -f
 ```
 
-> Upang magsimula ang service sa pag-boot (bago mag-login), gumamit na lang ng system service:
+> Para magsimula ang service sa pag-boot (bago mag-login), gumamit na lang ng system service:
 > kopyahin ang `init/pi-web.service` sa `/etc/systemd/system/` at gamitin ang `sudo systemctl`.
 
 ### Windows
@@ -302,10 +335,10 @@ journalctl --user -u pi-web.service -f
 Awtomatiko itong kino-configure ng installer, nang hindi nangangailangan ng admin rights: isang
 `pi-web` entry sa ilalim ng `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`
 ang naglulunsad ng `~/.config/pi-web/pi-web-start.vbs` sa pag-login, na nagsisimula sa binary
-nang nakatago (walang console window) matapos i-load ang `~/.config/pi-web/env`
+nang nakatago (walang console window) pagkatapos i-load ang `~/.config/pi-web/env`
 (`PI_WEB_TOKEN`, `PATH`, ...).
 
-Upang pamahalaan ito nang manu-mano:
+Para pamahalaan ito nang mano-mano:
 
 ```powershell
 # Start / stop

@@ -14,19 +14,19 @@
 
 <div align="center">
 
-Controla tu agente de programación [pi](https://pi.dev) desde tu teléfono, tableta o portátil — en cualquier lugar de tu red, o de forma remota a través de Tailscale.
+Maneja tu agente de programación [pi](https://pi.dev) desde tu teléfono, tableta o portátil, en cualquier lugar de tu red o de forma remota a través de Tailscale.
 
-Es una PWA completa, así que puedes instalarla y usarla como una app nativa en cualquier dispositivo. Piénsalo como tu propio espacio de trabajo de IA personal — como Cowork de Claude, pero con distintos modelos — chatea entre modelos, programa desde tu teléfono o conviértelo en un [asistente personal](user-docs/en/personal-assistant.md) que vive en tu máquina.
+Es una PWA completa, así que puedes instalarla y usarla como una aplicación nativa en cualquier dispositivo. Piensa en ella como tu propio espacio de trabajo personal con IA, como Cowork de Claude pero con distintos modelos: chatea con varios modelos, programa desde tu teléfono o conviértela en un [asistente personal](../en/personal-assistant.md) que vive en tu máquina.
 
-Hazlo tuyo: cambia de tema y fuentes, y úsalo en tu propio idioma — pi-web viene con varios idiomas y puedes añadir el tuyo. Se están preparando más funciones, pero no se volverá inflado: todo lo que no necesites se puede desactivar en la configuración.
+Hazla tuya: cambia de tema y de fuente, y úsala en tu propio idioma; pi-web incluye varios idiomas y puedes añadir el tuyo. Hay más funciones en camino, pero no se volverá pesada: todo lo que no necesites se puede desactivar en los ajustes.
 
 </div>
 
 > [!WARNING]
-> pi-web está actualmente en **beta**. ¡Las cosas cambiarán y se romperán!
+> pi-web está actualmente en **beta**. ¡Habrá cambios y cosas que dejen de funcionar!
 
 > [!TIP]
-> ¿Eres nuevo aquí? **[Lee la guía de usuario →](user-docs/en/README.md)** para un recorrido completo por las funciones, los pasos de instalación y los consejos. ([Otros idiomas →](../README.md))
+> ¿Es tu primera vez aquí? **[Lee la guía de usuario →](../en/README.md)** para ver un recorrido completo por las funciones, los pasos de instalación y consejos. ([Otros idiomas →](../README.md))
 
 ## Capturas de pantalla
 
@@ -55,10 +55,10 @@ Hazlo tuyo: cambia de tema y fuentes, y úsalo en tu propio idioma — pi-web vi
 ```
 
 - **pi** escribe la conversación en JSONL en `~/.pi/agent/sessions/` mientras trabaja.
-- **pi-web** es un servidor en Go que lee esos archivos, los renderiza en el navegador y transmite actualizaciones en vivo vía SSE.
-- Los workers de **pi --mode rpc** gestionan el chat iniciado desde el navegador — uno por sesión, reciclados tras 10 min de inactividad.
-- **fsnotify** vigila el directorio de sesiones para que el navegador se recargue en milisegundos cuando hay nueva salida.
-- **Tailscale Serve** publica el servidor localhost como un endpoint HTTPS en tu tailnet.
+- **pi-web** es un servidor en Go que lee esos archivos, los muestra en el navegador y transmite actualizaciones en vivo mediante SSE.
+- Los workers de **pi --mode rpc** gestionan el chat iniciado desde el navegador: uno por sesión, eliminado tras 10 min de inactividad.
+- **fsnotify** vigila el directorio de sesiones para que el navegador se recargue a los pocos milisegundos de haber nueva salida.
+- **Tailscale Serve** publica el servidor de localhost como un endpoint HTTPS en tu tailnet.
 
 ## Instalación
 
@@ -66,29 +66,36 @@ Hazlo tuyo: cambia de tema y fuentes, y úsalo en tu propio idioma — pi-web vi
 pi install npm:@ygncode/pi-web@beta
 ```
 
-Eso es todo — descarga el binario correspondiente, configura el inicio automático y registra los comandos `/web`, `/pi-web`, `/remote` y `/refresh`.
+Eso es todo: descarga el binario adecuado, configura el inicio automático y registra los comandos `/web`, `/pi-web`, `/remote` y `/refresh`.
 
-Una vez instalado, abre `http://127.0.0.1:31415` en tu navegador. Desde pi, usa `/web` para abrir la sesión actual en tu navegador al instante. Si Tailscale está en ejecución en tu máquina, pi-web publica automáticamente un endpoint HTTPS en tu tailnet — usa `/remote` desde pi para obtener un código QR y una URL para cualquier dispositivo de tu tailnet.
+Una vez instalado, abre `http://127.0.0.1:31415` en tu navegador. Desde pi, usa `/web` para abrir al instante la sesión actual en tu navegador. Si Tailscale se está ejecutando en tu máquina, pi-web publica automáticamente un endpoint HTTPS en tu tailnet; usa `/remote` desde pi para obtener un código QR y una URL para cualquier dispositivo de tu tailnet.
 
-> **Acceso remoto en macOS:** Instala y abre Tailscale de forma interactiva, aprueba el aviso del administrador e inicia sesión. Después ejecuta `/pi-web restart` y, luego, `/remote`.
+> **Acceso remoto en macOS:** Instala y abre Tailscale de forma interactiva, aprueba la solicitud de administrador e inicia sesión. Después ejecuta `/pi-web restart`, seguido de `/remote`.
 
-Para instalaciones manuales, descargas de binarios o compilación desde el código fuente, consulta [user-docs/install.md](user-docs/en/install.md).
+Para instalaciones manuales, descargas de binarios o compilación desde el código fuente, consulta [user-docs/install.md](../en/install.md).
 
-## Integración con Pi
+## Varias máquinas
+
+Un mismo pi-web también puede usar las sesiones de pi de tus otras máquinas a través de Tailscale: añádelas en **Ajustes → Máquinas** y luego cambia entre ellas desde el encabezado. Consulta [cómo configurarlo](../en/install.md#use-your-other-machines).
+
+> [!WARNING]
+> Cualquiera que pueda usar un pi-web puede ejecutar comandos en todas las máquinas añadidas a él.
+
+## Integración con pi
 
 Después de `pi install npm:@ygncode/pi-web@beta`, obtienes:
 
 | Comando | Qué hace |
 |---------|--------------|
-| `/web` | Abre la sesión actual en tu navegador (consciente de SSH: omite el navegador y muestra solo la URL) |
-| `/pi-web` | Muestra el estado, la versión o la ruta del binario; inicia/detiene/reinicia el servidor; muestra o establece el token de acceso; actualiza (`/pi-web help` lista los subcomandos) |
+| `/web` | Abre la sesión actual en tu navegador (detecta SSH: omite el navegador y solo muestra la URL) |
+| `/pi-web` | Muestra el estado, la versión o la ruta del binario; inicia, detiene o reinicia el servidor; muestra o establece el token de acceso; actualiza (`/pi-web help` enumera los subcomandos) |
 | `/remote` | Muestra un código QR y una URL para el acceso remoto a través de Tailscale |
-| `/refresh` | Trae los mensajes nuevos escritos desde navegadores remotos de vuelta a la sesión de terminal |
+| `/refresh` | Trae de vuelta a la sesión de la terminal los mensajes nuevos escritos desde navegadores remotos |
 
-El **título automático** de sesiones está integrado en pi-web y se configura en la página `/settings`. Está **activado por defecto** y nombra las sesiones automáticamente. Puedes elegir:
+El **titulado automático** de sesiones está integrado en el propio pi-web y se configura en la página `/settings`. Está **activado de forma predeterminada** y asigna nombres a las sesiones automáticamente. Puedes elegir:
 
-- **Cuándo titular** — una vez por sesión, o en cada mensaje nuevo (por defecto).
-- **Modelo de título** — una **heurística de palabras integrada (sin IA)** gratuita e instantánea por defecto, o elige un modelo (p. ej., uno pequeño/rápido) para títulos más inteligentes escritos por un modelo.
+- **Cuándo titular**: una vez por sesión o con cada mensaje nuevo (la opción predeterminada).
+- **Modelo para los títulos**: de forma predeterminada, una **heurística de palabras integrada (sin IA)**, gratuita e instantánea; o elige un modelo (p. ej., uno pequeño y rápido) para obtener títulos más inteligentes, escritos por el modelo.
 
 El paquete también instala el binario de pi-web en `~/.pi/agent/bin/pi-web` y configura el inicio automático al iniciar sesión.
 
@@ -98,17 +105,17 @@ El comando `pi install npm:@ygncode/pi-web@beta` lo configura automáticamente:
 
 | SO | Mecanismo |
 |----|-----------|
-| macOS | launchd plist en `~/Library/LaunchAgents/com.pi-web.plist` |
+| macOS | plist de launchd en `~/Library/LaunchAgents/com.pi-web.plist` |
 | Linux | servicio de usuario de systemd en `~/.config/systemd/user/pi-web.service` |
-| Windows | entrada de clave Run en `HKCU` que lanza un iniciador oculto en `~/.config/pi-web/` |
+| Windows | entrada en la clave Run de `HKCU` que ejecuta un iniciador oculto en `~/.config/pi-web/` |
 
-Para establecer un token de acceso remoto, crea `~/.config/pi-web/env`:
+Para establecer un token para el acceso remoto, crea `~/.config/pi-web/env`:
 
 ```
 PI_WEB_TOKEN=your-token-here
 ```
 
-Para más detalles (configuración manual, puertos personalizados, enlaces que no son loopback), consulta [user-docs/install.md](user-docs/en/install.md).
+Para más detalles (configuración manual, puertos personalizados, escucha en direcciones que no sean de loopback), consulta [user-docs/install.md](../en/install.md).
 
 ## Desarrollo
 
@@ -128,4 +135,4 @@ make dev-status      # which binary is installed
 make dev-uninstall   # put the release binary back and restart
 ```
 
-Usa el mismo servicio, puerto, token y datos que la instalación normal, así que tu URL de Tailscale seguirá funcionando. La versión se muestra como una compilación de desarrollo (por ejemplo, `v0.0.1-beta.40-3-gabc1234`), y el actualizador integrado en la app no toca las compilaciones de desarrollo. El primer `make dev-install` guarda el binario de la versión publicada como `~/.pi/agent/bin/pi-web.release`. Un `pi install npm:@ygncode/pi-web@beta` posterior (o `/pi-web update`) vuelve a colocar un binario de la versión publicada; ejecuta `make dev-install` de nuevo para volver a tu compilación.
+Usa el mismo servicio, puerto, token y datos que la instalación normal, así que tu URL de Tailscale sigue funcionando. La versión aparece como una compilación de desarrollo (por ejemplo, `v0.0.1-beta.40-3-gabc1234`), y el actualizador integrado en la aplicación no toca las compilaciones de desarrollo. El primer `make dev-install` conserva el binario publicado como `~/.pi/agent/bin/pi-web.release`. Un `pi install npm:@ygncode/pi-web@beta` posterior (o `/pi-web update`) vuelve a colocar un binario publicado; ejecuta `make dev-install` de nuevo para volver a tu compilación.
