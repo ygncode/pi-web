@@ -8,6 +8,8 @@ import { buildSession } from "./sessions";
 export const HUB_TOKEN = "e2e-hub-token";
 export const REMOTE_TOKEN = "e2e-remote-token";
 export const REMOTE_ID = "pirc";
+/** Gives the remote's stub pi a model; without one its status is "pi_not_ready". */
+export const REMOTE_ENV = { STUB_PI_MODELS: "1" };
 
 export interface TwoMachines {
   hub: StartedServer;
@@ -62,6 +64,7 @@ export async function startTwoMachines(
   try {
     const remote = await startQuietServer(`agent-${name}-remote`, {
       token: REMOTE_TOKEN,
+      env: REMOTE_ENV,
       prepare: prepare.remote,
     });
     return { hub, remote };

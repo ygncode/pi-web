@@ -177,8 +177,8 @@ keys, so `e2e/lib/stub-pi/pi` answers the line-delimited JSON protocol:
 
 - `switch_session` → remembers the session file path.
 - `get_state` / `set_model` / `set_thinking_level` / `abort` → acknowledge.
-- `get_available_models` → one model, or none when the server was started with
-  `STUB_PI_NO_MODELS=1`, as when pi has no provider login.
+- `get_available_models` → no models, as when pi has no provider login, or one when
+  the server was started with `STUB_PI_MODELS=1`.
 - `prompt` → acks with `disposition` `started` (or `queued` for a steer), then
   appends a user turn + a deterministic
   `Stub reply: <prompt>` assistant turn to the session JSONL (like real pi owns

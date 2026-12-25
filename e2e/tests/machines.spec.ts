@@ -6,6 +6,7 @@ import {
   api,
   HUB_TOKEN,
   machineOption,
+  REMOTE_ENV,
   REMOTE_ID,
   REMOTE_TOKEN,
   removeServer,
@@ -221,7 +222,10 @@ test.describe.fixme("two machines", () => {
     await machineOption(page, REMOTE_ID).click();
     await expect(unavailable(page, "machine_offline")).toBeVisible();
 
-    machines.remote = await launchServer(machines.remote.agentDir, port, { token: REMOTE_TOKEN });
+    machines.remote = await launchServer(machines.remote.agentDir, port, {
+      token: REMOTE_TOKEN,
+      env: REMOTE_ENV,
+    });
     // The page notices by itself; no click on Try again.
     await expect(page.locator("#messages")).toContainText("Written on the remote", {
       timeout: 20_000,
@@ -252,7 +256,6 @@ test.describe.fixme("two machines", () => {
     await stopServerAndWait(machines.remote);
     machines.remote = await launchServer(machines.remote.agentDir, port, {
       token: REMOTE_TOKEN,
-      env: { STUB_PI_NO_MODELS: "1" },
     });
     await page.goto(hubUrl("/settings?section=machines"));
     await expect(page.locator(`[data-machine-row="${REMOTE_ID}"]`)).toContainText(
