@@ -137,8 +137,14 @@ func (w *piRPCWorker) runCompaction(ctx context.Context, customInstructions stri
 		return compactionFailure(err.Error())
 	}
 	w.restoreModelIfLost(ctx)
-	res, err := w.sendAndAwait(ctx, BuildCompactCommand(w.nextID(), customInstructions))
+	// Reloading and restoring the model can take seconds, and a stop in that
+	// time had nothing in pi to abort. The check and the write share the
+	// lock Abort takes to record the stop, so a stop is either seen here or
+	// its abort reaches pi after the compact command.
+	res, err := w.sendCompactUnlessCancelled(ctx, customInstructions)
 	switch {
+	case errors.Is(err, errCompactionCancelledBeforeStart):
+		return workers.Compaction{State: workers.CompactionCancelled}
 	case err == nil:
 		var result compactionResult
 		_ = json.Unmarshal(res.Data, &result)
@@ -158,6 +164,42 @@ func (w *piRPCWorker) runCompaction(ctx context.Context, customInstructions stri
 	}
 }
 
+var errCompactionCancelledBeforeStart = errors.New("compaction cancelled before it started")
+
+func (w *piRPCWorker) sendCompactUnlessCancelled(ctx context.Context, customInstructions string) (response, error) {
+	id := w.nextID()
+	ch := make(chan response, 1)
+	w.mu.Lock()
+	if w.compactionCancelRequested {
+		w.mu.Unlock()
+		return response{}, errCompactionCancelledBeforeStart
+	}
+	w.pending[id] = ch
+	w.writeMu.Lock()
+	err := WriteCommand(w.stdin, BuildCompactCommand(id, customInstructions))
+	w.writeMu.Unlock()
+	w.mu.Unlock()
+	if err != nil {
+		w.removePending(id)
+		return response{}, err
+	}
+	return w.await(ctx, id, ch)
+}
+
+// errStoppedUnresponsivePi is the worker's error once it has killed a pi
+// that stopped answering.
+var errStoppedUnresponsivePi = errors.New("pi stopped answering during a compaction and was stopped")
+
+// stopProcess kills pi and marks the worker broken at once. The exit is
+// noticed only when pi's output pipes close, and a child process pi left
+// behind can hold them open long after pi is gone. Until then the worker
+// would still report idle: the queue drainer would hand it the next message,
+// which would be written to a closed pipe and lost.
+func (w *piRPCWorker) stopProcess() {
+	w.setError(errStoppedUnresponsivePi)
+	_ = w.Close()
+}
+
 // stopUnansweredCompaction aborts a compaction whose command got no answer.
 // A pi that does not confirm the abort, or that keeps compacting anyway, is
 // stopped: the manager replaces the worker on the next use, so the session
@@ -166,7 +208,7 @@ func (w *piRPCWorker) stopUnansweredCompaction() {
 	ctx, cancel := context.WithTimeout(context.Background(), abortAckTimeout)
 	defer cancel()
 	if _, err := w.sendAndAwait(ctx, BuildAbortCommand(w.nextID())); err != nil || w.piStillCompacting(ctx) {
-		_ = w.Close()
+		w.stopProcess()
 	}
 }
 
@@ -180,7 +222,8 @@ func (w *piRPCWorker) abortCompaction(ctx context.Context) error {
 		}
 		// pi is not answering at all. Stopping the process is the only way
 		// left to give the session back.
-		return w.Close()
+		w.stopProcess()
+		return nil
 	}
 	if w.piStillCompacting(ackCtx) {
 		w.mu.Lock()

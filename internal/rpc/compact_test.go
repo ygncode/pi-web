@@ -670,3 +670,50 @@ func TestCompactCommandIsNeverWrittenAsAPrompt(t *testing.T) {
 		t.Fatalf("an ordinary message was refused: %v", err)
 	}
 }
+
+// Before it sends `compact`, Compact may reload a session that changed
+// outside pi-web and restore its model, which can take seconds. A stop in
+// that window must stop the compaction, not be acknowledged and then ignored.
+func TestAbortBeforeCompactIsSentCancelsIt(t *testing.T) {
+	reloading := make(chan struct{})
+	release := make(chan struct{})
+	p := newFakePi(t, func(cmd map[string]any) piReply {
+		if cmd["type"] == "switch_session" {
+			close(reloading)
+			<-release
+		}
+		if cmd["type"] == "compact" {
+			return piReply{data: compactResultJSON}
+		}
+		return piReply{data: `{"model":{"id":"m","provider":"p"},"isCompacting":false}`}
+	})
+	f, _ := os.OpenFile(p.w.sessionPath, os.O_APPEND|os.O_WRONLY, 0)
+	_, _ = f.WriteString(`{"type":"message","id":"from-terminal"}` + "\n")
+	_ = f.Close()
+	outcome := make(chan workers.Compaction, 1)
+	go func() {
+		got, _ := p.w.Compact(context.Background(), "")
+		outcome <- got
+	}()
+	<-reloading
+	if err := p.w.Abort(context.Background()); err != nil {
+		t.Fatalf("abort: %v", err)
+	}
+	close(release)
+	select {
+	case got := <-outcome:
+		if got.State != workers.CompactionCancelled {
+			t.Fatalf("outcome = %+v, want cancelled", got)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("the compaction did not end after the stop")
+	}
+	for _, sent := range p.commands() {
+		if sent == "compact" {
+			t.Fatalf("commands = %v: compact was sent after the stop", p.commands())
+		}
+	}
+	if state := p.w.Status().State; state != workers.WorkerStateIdle {
+		t.Fatalf("state = %q, want idle", state)
+	}
+}

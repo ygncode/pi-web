@@ -578,6 +578,10 @@ func (w *piRPCWorker) sendAndAwait(ctx context.Context, cmd map[string]any) (res
 		return response{}, err
 	}
 
+	return w.await(ctx, id, ch)
+}
+
+func (w *piRPCWorker) await(ctx context.Context, id string, ch chan response) (response, error) {
 	select {
 	case res := <-ch:
 		if !res.Success {
