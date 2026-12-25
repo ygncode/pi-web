@@ -19,11 +19,7 @@ import (
 	"pi-web/internal/updater"
 )
 
-const (
-	hubToken    = "hub-token"
-	remoteToken = "remote-secret"
-	oneModel    = `{"models":[{"id":"m","provider":"p"}]}`
-)
+const oneModel = `{"models":[{"id":"m","provider":"p"}]}`
 
 func modelsReturning(payload string, err error) func(context.Context, bool) (json.RawMessage, error) {
 	return func(context.Context, bool) (json.RawMessage, error) { return json.RawMessage(payload), err }
