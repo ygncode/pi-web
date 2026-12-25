@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   SERVER_SETTING_KEYS,
@@ -9,6 +10,25 @@ import {
   hydrateSettings,
   applySettingsFromServer,
 } from './settings-store.js';
+
+it('mirrors every server-backed setting', () => {
+  const readServerFile = (file) => readFileSync(`../internal/server/${file}`, 'utf8');
+  const source = readServerFile('settings.go');
+  const defaults = source.match(/var settingDefaults = map\[string\]string\{([\s\S]*?)\n\}/)[1];
+  const constants = Object.fromEntries(
+    Array.from(
+      (source + readServerFile('auto_title.go')).matchAll(
+        /^\s*(?:const )?(setting\w+)\s*=\s*"([^"]+)"/gm,
+      ),
+      ([, name, key]) => [name, key],
+    ),
+  );
+  const keys = Array.from(
+    defaults.matchAll(/^\s*(?:"([^"]+)"|(setting\w+)):\s*"/gm),
+    ([, literal, constant]) => literal || constants[constant],
+  );
+  expect([...SERVER_SETTING_KEYS].sort()).toEqual(keys.sort());
+});
 
 function fakeStorage() {
   const map = new Map();
