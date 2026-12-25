@@ -200,16 +200,26 @@ export function applySettingsFromServer(settings, { storage = defaultStorage() }
  * Call once on page load. Resolves to the settings object (or null on failure).
  * Writes are done directly to storage (not via writeSetting) so hydration does
  * not echo the values straight back to the server.
+ *
+ * A setting saved while the request is in flight, by this tab or another one,
+ * is newer than the reply, so it is kept and returned instead of the reply's.
  */
 export async function hydrateSettings({ fetchImpl = syncFetch, storage = defaultStorage() } = {}) {
   if (!fetchImpl) return null;
+  const storedAtRequest = readStoredSettings({ storage });
   async function load(url, owner) {
     try {
       const resp = await fetchImpl(url, { headers: { Accept: 'application/json' } });
       if (!resp.ok) return null;
       const data = await resp.json();
       const settings = settingsForOwner(data?.settings, owner);
-      return applySettingsFromServer(settings, { storage });
+      if (!settings) return null;
+      const savedSinceRequest = Object.fromEntries(
+        Object.entries(readStoredSettings({ storage })).filter(
+          ([key, value]) => key in settings && value !== storedAtRequest[key],
+        ),
+      );
+      return applySettingsFromServer({ ...settings, ...savedSinceRequest }, { storage });
     } catch {
       return null;
     }
