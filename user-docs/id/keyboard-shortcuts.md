@@ -24,9 +24,10 @@ Pintasan ini berfungsi ketika fokus **tidak** berada di elemen input, textarea, 
 | `⌘B` / `Ctrl+B` | Tingkat halaman | Tampilkan/sembunyikan sidebar |
 | `⌘K` / `Ctrl+K` | Tingkat halaman | Buka palet daftar sesi |
 | `⌘T` / `Ctrl+T` | Tingkat halaman | Sesi baru |
+| `⌘P` / `Ctrl+P` | Tingkat halaman | Buka atau tutup dialog kelola proyek |
 | `⌘/` / `Ctrl+/` | Tingkat halaman | Tampilkan modal pintasan keyboard |
 | `⌘,` / `Ctrl+,` | Tingkat halaman | Buka pengaturan |
-| `⌘⇧L` / `Ctrl+Shift+L` | Tingkat halaman | Beralih ke tema berikutnya (Dark → Light → Nord → Dracula → Custom → tema buatan Anda sendiri) |
+| `⌘⇧L` / `Ctrl+Shift+L` | Tingkat halaman | Beralih ke tema berikutnya (Dark → Light → Nord → Dracula → Christmas 2026 → New Year 2027 → Custom → tema buatan Anda sendiri) |
 | `⌘⇧N` / `Ctrl+Shift+N` | Tingkat halaman | Tampilkan/sembunyikan sidebar kanan (scratchpad, anotasi, artefak) |
 
 > `⌘K` dan `⌘T` juga merupakan pintasan browser (fokus ke bilah alamat / tab baru). Browser mungkin mengambil alih pintasan tersebut kecuali fokus berada di dalam input teks.

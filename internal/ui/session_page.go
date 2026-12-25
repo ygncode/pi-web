@@ -21,6 +21,12 @@ var exportSessionTmpl = template.Must(template.New("export_session").Parse(expor
 //go:embed embedded/styles/theme.css
 var liveThemeCss string
 
+//go:embed embedded/styles/christmas-2026.css
+var christmas2026Css string
+
+//go:embed embedded/styles/2027-new-year.css
+var newYear2027Css string
+
 //go:embed embedded/styles/session.css
 var liveSessionCss string
 

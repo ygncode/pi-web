@@ -10,26 +10,14 @@ function setupDom(url = 'http://localhost/session?id=url-session') {
 }
 
 describe('chat selector loaders', () => {
-  it('resolves session id from URL before form data', () => {
+  it('takes the session id from the composer form, not the URL', () => {
     const dom = setupDom('http://localhost/session?id=url-session');
-    expect(
-      chatSessionId({
-        documentImpl: dom.window.document,
-        locationImpl: dom.window.location,
-        URLSearchParamsImpl: dom.window.URLSearchParams,
-      }),
-    ).toBe('url-session');
+    expect(chatSessionId({ documentImpl: dom.window.document })).toBe('form-session');
   });
 
-  it('falls back to composer dataset for session id', () => {
-    const dom = setupDom('http://localhost/session');
-    expect(
-      chatSessionId({
-        documentImpl: dom.window.document,
-        locationImpl: dom.window.location,
-        URLSearchParamsImpl: dom.window.URLSearchParams,
-      }),
-    ).toBe('form-session');
+  it('has no session id without a composer form', () => {
+    const dom = new JSDOM('<body></body>', { url: 'http://localhost/session?id=url-session' });
+    expect(chatSessionId({ documentImpl: dom.window.document })).toBe('');
   });
 
   it('passes explicit dependencies to selector setup functions', () => {
@@ -60,8 +48,6 @@ describe('chat selector loaders', () => {
     const loaders = createChatSelectorLoaders({
       documentImpl: dom.window.document,
       windowImpl: dom.window,
-      locationImpl: dom.window.location,
-      URLSearchParamsImpl: dom.window.URLSearchParams,
       entries,
       chatApi,
       escapeHtml,
@@ -84,7 +70,7 @@ describe('chat selector loaders', () => {
     expect(loaders.loadModelSelector()).toBe(modelApi);
     expect(setupModelSelector.mock.calls[0][0]).toMatchObject({
       documentImpl: dom.window.document,
-      sessionId: 'url-session',
+      sessionId: 'form-session',
       entries,
       chatApi,
       escapeHtml,
@@ -101,7 +87,7 @@ describe('chat selector loaders', () => {
     expect(thinkingOpts).toMatchObject({
       documentImpl: dom.window.document,
       windowImpl: dom.window,
-      sessionId: 'url-session',
+      sessionId: 'form-session',
       entries,
       chatApi,
       setThinkingLabel,
@@ -114,7 +100,7 @@ describe('chat selector loaders', () => {
     expect(loaders.loadSlashSelector()).toBe(slashApi);
     expect(setupSlashCommands.mock.calls[0][0]).toMatchObject({
       documentImpl: dom.window.document,
-      sessionId: 'url-session',
+      sessionId: 'form-session',
       chatApi,
       escapeHtml,
     });
@@ -123,7 +109,7 @@ describe('chat selector loaders', () => {
     expect(setupMentionAutocomplete.mock.calls[0][0]).toMatchObject({
       documentImpl: dom.window.document,
       windowImpl: dom.window,
-      sessionId: 'url-session',
+      sessionId: 'form-session',
       chatApi,
       escapeHtml,
     });
@@ -134,8 +120,6 @@ describe('chat selector loaders', () => {
     const loaders = createChatSelectorLoaders({
       documentImpl: dom.window.document,
       windowImpl: dom.window,
-      locationImpl: dom.window.location,
-      URLSearchParamsImpl: dom.window.URLSearchParams,
       modelSelector: { setupModelSelector: vi.fn() },
       thinkingSelector: { setupThinkingLevelSelector: vi.fn() },
       slashSelector: null,

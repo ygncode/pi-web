@@ -12,6 +12,7 @@ import (
 
 	"pi-web/internal/auth"
 	"pi-web/internal/sessions"
+	"pi-web/internal/ui"
 )
 
 func themesMux(t *testing.T, token string) (*Server, *http.ServeMux) {
@@ -235,6 +236,47 @@ func TestThemeCSSReadsLegacyCustomFile(t *testing.T) {
 	for _, name := range []string{"dark", "../custom-themes", "missing"} {
 		if _, ok := s.ThemeCSS(name); ok {
 			t.Errorf("ThemeCSS(%q) = ok, want not found", name)
+		}
+	}
+}
+
+func TestSeasonalThemeCSSIsServedPubliclyAndRevalidates(t *testing.T) {
+	// A token is set: the route must stay public, since the login gate links it.
+	s, mux := themesMux(t, "secret")
+	for _, name := range []string{"christmas-2026", "2027-new-year"} {
+		want, ok := ui.SeasonalThemeCSS(name)
+		if !ok {
+			t.Fatalf("no seasonal stylesheet for %s", name)
+		}
+		rec := themesRequest(mux, http.MethodGet, "/themes/"+name+".css", "")
+		if rec.Code != http.StatusOK || rec.Body.String() != want {
+			t.Fatalf("GET /themes/%s.css = %d, %d bytes; want 200 and the built-in stylesheet", name, rec.Code, rec.Body.Len())
+		}
+		if got := rec.Header().Get("Content-Type"); got != "text/css; charset=utf-8" {
+			t.Errorf("%s Content-Type = %q", name, got)
+		}
+		etag := rec.Header().Get("ETag")
+		if etag == "" || rec.Header().Get("Cache-Control") != "no-cache" {
+			t.Fatalf("%s is not revalidatable: ETag %q, Cache-Control %q", name, etag, rec.Header().Get("Cache-Control"))
+		}
+
+		req := httptest.NewRequest(http.MethodGet, "http://localhost/themes/"+name+".css", nil)
+		req.Header.Set("If-None-Match", etag)
+		again := httptest.NewRecorder()
+		mux.ServeHTTP(again, req)
+		if again.Code != http.StatusNotModified || again.Body.Len() != 0 {
+			t.Errorf("%s revalidation = %d with %d bytes, want 304 and no body", name, again.Code, again.Body.Len())
+		}
+
+		// A file of the same name in the user's folder never shadows the built-in.
+		if err := os.MkdirAll(s.userThemesDir(), 0755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(s.userThemePath(name), []byte("body{}"), 0644); err != nil {
+			t.Fatal(err)
+		}
+		if rec := themesRequest(mux, http.MethodGet, "/themes/"+name+".css", ""); rec.Body.String() != want {
+			t.Errorf("a user file shadowed the built-in %s stylesheet", name)
 		}
 	}
 }

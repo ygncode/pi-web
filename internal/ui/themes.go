@@ -8,7 +8,7 @@ import (
 
 // BuiltinThemes are the themes pi-web ships. "custom" is styled by the user's
 // custom-themes.css; every other theme the user adds is a user theme.
-var BuiltinThemes = []string{"dark", "light", "nord", "dracula", "custom"}
+var BuiltinThemes = []string{"dark", "light", "nord", "dracula", "christmas-2026", "2027-new-year", "custom"}
 
 var userThemeNamePattern = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,31}$`)
 
@@ -16,6 +16,31 @@ var userThemeNamePattern = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,31}$`)
 // keeps the name safe to place in a URL, an HTML attribute and a script string.
 func ValidUserThemeName(name string) bool {
 	return userThemeNamePattern.MatchString(name) && !slices.Contains(BuiltinThemes, name)
+}
+
+// seasonalThemeCSS holds the built-in themes that also decorate the page. Their
+// stylesheets are heavy (inline SVG artwork), so no page inlines them: a live
+// page links /themes/<name>.css for the active theme only, and an export embeds
+// the chosen one. They restyle page elements, so they must come after every
+// other built-in stylesheet.
+var seasonalThemeCSS = map[string]string{
+	"christmas-2026": christmas2026Css,
+	"2027-new-year":  newYear2027Css,
+}
+
+// SeasonalThemeCSS returns the stylesheet of a seasonal built-in theme.
+func SeasonalThemeCSS(name string) (string, bool) {
+	css, ok := seasonalThemeCSS[name]
+	return css, ok
+}
+
+// seasonalThemeLink links the active theme's stylesheet when it is a seasonal
+// one. It blocks rendering, so the first paint already has the theme.
+func seasonalThemeLink(theme string) string {
+	if _, ok := seasonalThemeCSS[theme]; !ok {
+		return ""
+	}
+	return `<link rel="stylesheet" href="/themes/` + theme + `.css" data-builtin-theme="` + theme + `">` + "\n"
 }
 
 var userThemesProvider = func() []string { return nil }
@@ -54,9 +79,12 @@ func userThemeLinks() string {
 
 var styleCloseTag = regexp.MustCompile(`(?i)</style`)
 
-// exportThemeStyle embeds the stylesheet of a "custom" or user theme in an
-// export, which cannot link back to the server.
+// exportThemeStyle embeds the stylesheet of a seasonal, "custom" or user theme
+// in an export, which cannot link back to the server.
 func exportThemeStyle(theme string) string {
+	if css, ok := seasonalThemeCSS[theme]; ok {
+		return "\n<style data-builtin-theme=\"" + theme + "\">\n" + css + "\n</style>"
+	}
 	css, ok := themeCSSProvider(theme)
 	if !ok {
 		return ""

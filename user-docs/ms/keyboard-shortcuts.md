@@ -24,9 +24,10 @@ Pintasan ini berfungsi apabila fokus **tidak** berada dalam elemen input, textar
 | `⌘B` / `Ctrl+B` | Peringkat halaman | Togol keterlihatan bar sisi |
 | `⌘K` / `Ctrl+K` | Peringkat halaman | Buka palet senarai sesi |
 | `⌘T` / `Ctrl+T` | Peringkat halaman | Sesi baharu |
+| `⌘P` / `Ctrl+P` | Peringkat halaman | Buka atau tutup dialog urus projek |
 | `⌘/` / `Ctrl+/` | Peringkat halaman | Tunjukkan modal pintasan papan kekunci |
 | `⌘,` / `Ctrl+,` | Peringkat halaman | Buka tetapan |
-| `⌘⇧L` / `Ctrl+Shift+L` | Peringkat halaman | Beralih ke tema seterusnya (Dark → Light → Nord → Dracula → Custom → tema anda sendiri) |
+| `⌘⇧L` / `Ctrl+Shift+L` | Peringkat halaman | Beralih ke tema seterusnya (Dark → Light → Nord → Dracula → Christmas 2026 → New Year 2027 → Custom → tema anda sendiri) |
 | `⌘⇧N` / `Ctrl+Shift+N` | Peringkat halaman | Togol bar sisi kanan (pad conteng, anotasi, artifak) |
 
 > `⌘K` dan `⌘T` juga merupakan pintasan pelayar (fokus bar alamat / tab baharu). Pelayar mungkin memintasnya kecuali fokus berada dalam input teks.

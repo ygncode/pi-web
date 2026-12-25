@@ -240,6 +240,99 @@ describe('App', () => {
     }
   });
 
+  // While the next session loads, the URL already names it but the previous
+  // session is still the one on screen, so that is where a message must go.
+  it('sends a message typed during a switch to the session still on screen', async () => {
+    const restore = stubSessionApi();
+    const respond = window.fetch;
+    const chatUrls = [];
+    let releaseB;
+    window.fetch = vi.fn(async (url) => {
+      if (String(url).startsWith('/api/chat?')) {
+        chatUrls.push(String(url));
+        return new Response(JSON.stringify({ status: 'queued' }), { status: 200 });
+      }
+      if (String(url).includes('/api/session?id=B')) {
+        await new Promise((resolve) => (releaseB = resolve));
+      }
+      return respond(url);
+    });
+    try {
+      document.body.innerHTML = '<div id="app"></div>';
+      window.history.pushState({}, '', '/session?id=A');
+      mounted = mountApp({ props: { path: '/session', search: '?id=A' } });
+      await vi.waitFor(() =>
+        expect(document.getElementById('messages')?.textContent).toContain('hello A'),
+      );
+
+      window.history.pushState({}, '', '/session?id=B');
+      flushSync();
+      await vi.waitFor(() => expect(releaseB).toBeTypeOf('function'));
+      expect(window.location.search).toBe('?id=B');
+
+      const form = document.getElementById('pi-chat-composer');
+      form.querySelector('textarea[name="message"]').value = 'for the session I can see';
+      form.dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
+      await vi.waitFor(() => expect(chatUrls).toHaveLength(1));
+      expect(chatUrls[0]).toBe('/api/chat?id=A');
+      releaseB();
+    } finally {
+      restore();
+    }
+  });
+
+  // A slow session can finish loading after the URL has moved on to the next
+  // one. It must still wire itself to its own id, not the URL's.
+  it('wires a late-loading session to its own id, not the one in the URL', async () => {
+    const restore = stubSessionApi();
+    const respond = window.fetch;
+    const release = {};
+    window.fetch = vi.fn(async (url) => {
+      const held = String(url).match(/\/api\/session\?id=([BC])&paginate/);
+      if (held) await new Promise((resolve) => (release[held[1]] = resolve));
+      return respond(url);
+    });
+    const sessionStreams = [];
+    vi.stubGlobal(
+      'EventSource',
+      class {
+        constructor(url) {
+          const topic = new URL(url, 'http://localhost').searchParams.get('id');
+          if (['A', 'B', 'C'].includes(topic)) sessionStreams.push(topic);
+        }
+        addEventListener() {}
+        close() {}
+      },
+    );
+    try {
+      document.body.innerHTML = '<div id="app"></div>';
+      window.history.pushState({}, '', '/session?id=A');
+      mounted = mountApp({ props: { path: '/session', search: '?id=A' } });
+      await vi.waitFor(() =>
+        expect(document.getElementById('messages')?.textContent).toContain('hello A'),
+      );
+
+      // B is slow: the hold runs out and its page mounts still loading.
+      window.history.pushState({}, '', '/session?id=B');
+      flushSync();
+      await vi.waitFor(() => expect(document.getElementById('messages')).toBeNull());
+
+      // The user moves on to C; B's payload lands while C is being held.
+      window.history.pushState({}, '', '/session?id=C');
+      flushSync();
+      await vi.waitFor(() => expect(release.C).toBeTypeOf('function'));
+      release.B();
+      await vi.waitFor(() =>
+        expect(document.getElementById('messages')?.textContent).toContain('hello B'),
+      );
+      expect(window.location.search).toBe('?id=C');
+      expect(sessionStreams).toEqual(['A', 'B']);
+      release.C();
+    } finally {
+      restore();
+    }
+  });
+
   // Listeners on the long-lived sidebar must be attached once per route visit,
   // not once per session, or they pile up with every switch.
   it('wires the persistent sidebar exactly once across session switches', async () => {

@@ -28,15 +28,17 @@ func RenderAuthPrompt(w io.Writer, cookieTheme string) error {
 		theme = themeProvider()
 	}
 	data := struct {
-		ServerTheme    string
-		ThemeCss       template.HTML
-		UserThemeLinks template.HTML
-		ThemeBoot      template.HTML
+		ServerTheme       string
+		ThemeCss          template.HTML
+		SeasonalThemeLink template.HTML
+		UserThemeLinks    template.HTML
+		ThemeBoot         template.HTML
 	}{
-		ServerTheme:    theme,
-		ThemeCss:       template.HTML("<style>\n" + liveThemeCss + "\n</style>"),
-		UserThemeLinks: template.HTML(userThemeLinks()),
-		ThemeBoot:      liveThemeBootScript(),
+		ServerTheme:       theme,
+		ThemeCss:          template.HTML("<style>\n" + liveThemeCss + "\n</style>"),
+		SeasonalThemeLink: template.HTML(seasonalThemeLink(theme)),
+		UserThemeLinks:    template.HTML(userThemeLinks()),
+		ThemeBoot:         liveThemeBootScript(),
 	}
 	var buf bytes.Buffer
 	if err := authTmpl.Execute(&buf, data); err != nil {

@@ -1,0 +1,199 @@
+/* Christmas 2026: evergreen night with falling snow, string lights and candy canes. */
+[data-theme="christmas-2026"] {
+    /* Page and panels */
+    --body-bg: #0f1f1a;
+    --surface: #152a23;
+    --surface-2: #1e3830;
+    --container-bg: var(--surface);
+    --info-bg: #2f2f1c;
+    --code-bg: #0a1713;
+    --bg: var(--body-bg);
+
+    /* Text */
+    --text: #f6f3ea;
+    --text-soft: #dcdfd3;
+    --muted: #9db5a8;
+    --gray: #c9d3ca;
+    --dimGray: #9db5a8;
+    --darkGray: #6f877b;
+    --toolOutput: #d0d9d0;
+    --thinkingText: #a9beb2;
+
+    /* Lines and borders */
+    --dim: #31503f;
+    --dim-2: #1b332a;
+    --border: #d9b25f;
+    --borderAccent: #e9c46a;
+    --borderMuted: #31503f;
+    --border-accent: #e9c46a;
+
+    /* Accent and status */
+    --accent: #e9c46a;
+    --accent-color: #e9c46a;
+    --danger: #ff9189;
+    --success: #7fcf8f;
+    --error: #ff9189;
+    --warning: #f2b45c;
+    --bashMode: #7fcf8f;
+
+    --red: #ff9189;
+    --green: #7fcf8f;
+    --yellow: #e9c46a;
+    --blue: #9cc8e6;
+    --cyan: #8ed6c8;
+
+    /* Selection and hover */
+    --selectedBg: #28483c;
+    --selected-bg: #28483c;
+    --hover: color-mix(in srgb, var(--selectedBg) 50%, transparent);
+
+    /* Messages */
+    --userMessageBg: #5a1f28;
+    --userMessageText: #fff6ec;
+    --customMessageBg: #33301d;
+    --customMessageLabel: #e9c46a;
+    --customMessageText: #f6f3ea;
+    --toolPendingBg: #1a312a;
+    --toolSuccessBg: #17362a;
+    --toolErrorBg: #3b2023;
+
+    /* Markdown */
+    --mdHeading: #e9c46a;
+    --mdLink: #9cc8e6;
+    --mdLinkUrl: #9db5a8;
+    --mdCode: #f4a6a0;
+    --mdCodeBlock: #dcdfd3;
+    --mdCodeBlockBorder: #31503f;
+    --mdQuote: #c9d3ca;
+    --mdQuoteBorder: #c8434f;
+    --mdHr: #31503f;
+    --mdListBullet: #ff9189;
+
+    /* Code */
+    --syntaxComment: #8aa396;
+    --syntaxKeyword: #ff8f87;
+    --syntaxFunction: #e9c46a;
+    --syntaxVariable: #f6f3ea;
+    --syntaxString: #8fd69d;
+    --syntaxNumber: #f2b45c;
+    --syntaxType: #9cc8e6;
+    --syntaxOperator: #8ed6c8;
+    --syntaxPunctuation: #c9d3ca;
+
+    /* Diffs */
+    --toolDiffAdded: #7fcf8f;
+    --toolDiffRemoved: #ff8f87;
+    --toolDiffContext: #9db5a8;
+
+    /* Thinking levels */
+    --thinkingOff: #6f877b;
+    --thinkingMinimal: #9db5a8;
+    --thinkingLow: #7fcf8f;
+    --thinkingMedium: #9cc8e6;
+    --thinkingHigh: #e9c46a;
+    --thinkingXhigh: #ff9189;
+
+    /* Menus */
+    --pi-menu-bg: var(--surface);
+    --pi-menu-border: var(--dim);
+    --pi-menu-item-color: var(--text-soft);
+    --pi-menu-item-hover-color: var(--text);
+    --pi-menu-muted-color: var(--muted);
+    --pi-menu-accent-color: var(--accent);
+    --pi-menu-hover-bg: var(--surface-2);
+}
+
+/* Falling snow, behind the messages */
+[data-theme="christmas-2026"] .content-container { background: radial-gradient(ellipse at 50% 0, #1d4034, var(--body-bg) 65%); }
+[data-theme="christmas-2026"] #content { background: transparent; }
+[data-theme="christmas-2026"] .content-container::before {
+    content: ""; position: absolute; inset: -400px 0 0; z-index: -1; pointer-events: none; opacity: .5;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='125' cy='160' r='1.3' opacity='0.57'/%3E%3Ccircle cx='84' cy='51' r='1.3' opacity='0.57'/%3E%3Ccircle cx='153' cy='35' r='1.5' opacity='0.65'/%3E%3Ccircle cx='146' cy='93' r='2.4' opacity='0.49'/%3E%3Ccircle cx='18' cy='333' r='2.3' opacity='0.79'/%3E%3Ccircle cx='104' cy='89' r='1.6' opacity='0.69'/%3E%3Ccircle cx='379' cy='195' r='1.3' opacity='0.68'/%3E%3Ccircle cx='348' cy='203' r='1.9' opacity='0.45'/%3E%3Ccircle cx='247' cy='148' r='1.3' opacity='0.86'/%3E%3C/g%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='123' cy='161' r='0.7' opacity='0.43'/%3E%3Ccircle cx='178' cy='6' r='0.7' opacity='0.61'/%3E%3Ccircle cx='159' cy='25' r='0.7' opacity='0.87'/%3E%3Ccircle cx='184' cy='15' r='0.9' opacity='0.44'/%3E%3Ccircle cx='120' cy='190' r='0.8' opacity='0.44'/%3E%3Ccircle cx='18' cy='33' r='0.6' opacity='0.83'/%3E%3Ccircle cx='156' cy='21' r='1.0' opacity='0.56'/%3E%3Ccircle cx='31' cy='79' r='0.6' opacity='0.47'/%3E%3Ccircle cx='112' cy='27' r='1.0' opacity='0.85'/%3E%3Ccircle cx='106' cy='76' r='0.7' opacity='0.37'/%3E%3Ccircle cx='186' cy='6' r='1.0' opacity='0.38'/%3E%3Ccircle cx='101' cy='130' r='0.6' opacity='0.48'/%3E%3Ccircle cx='193' cy='33' r='1.1' opacity='0.35'/%3E%3Ccircle cx='153' cy='55' r='1.0' opacity='0.46'/%3E%3C/g%3E%3C/svg%3E");
+    animation: xmas-snow 24s linear infinite;
+}
+@keyframes xmas-snow { to { transform: translateY(400px); } }
+
+/* String lights under the header */
+[data-theme="christmas-2026"] .content-container::after {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 32px; z-index: 2; pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='32'%3E%3Cpath d='M0 2Q80 24 160 2' fill='none' stroke='%23476b59' stroke-width='1.5'/%3E%3Cg transform='translate%2820 8%29'%3E%3Ccircle cy='7' r='9' fill='%23ff6b6b' opacity='.2'/%3E%3Crect x='-2' y='-1' width='4' height='4' fill='%236f877b'/%3E%3Cellipse cy='7' rx='3.5' ry='5' fill='%23ff6b6b'/%3E%3C/g%3E%3Cg transform='translate%2860 13%29'%3E%3Ccircle cy='7' r='9' fill='%23ffd166' opacity='.2'/%3E%3Crect x='-2' y='-1' width='4' height='4' fill='%236f877b'/%3E%3Cellipse cy='7' rx='3.5' ry='5' fill='%23ffd166'/%3E%3C/g%3E%3Cg transform='translate%28100 13%29'%3E%3Ccircle cy='7' r='9' fill='%236fdc8c' opacity='.2'/%3E%3Crect x='-2' y='-1' width='4' height='4' fill='%236f877b'/%3E%3Cellipse cy='7' rx='3.5' ry='5' fill='%236fdc8c'/%3E%3C/g%3E%3Cg transform='translate%28140 8%29'%3E%3Ccircle cy='7' r='9' fill='%237cc4ff' opacity='.2'/%3E%3Crect x='-2' y='-1' width='4' height='4' fill='%236f877b'/%3E%3Cellipse cy='7' rx='3.5' ry='5' fill='%237cc4ff'/%3E%3C/g%3E%3C/svg%3E") repeat-x 50% 0;
+    animation: xmas-glow 3.5s ease-in-out infinite alternate;
+}
+@keyframes xmas-glow { from { opacity: .65; } to { opacity: 1; } }
+
+/* Your messages: cranberry wrapping with a candy-cane edge */
+[data-theme="christmas-2026"] .user-message {
+    background: linear-gradient(120deg, #6b222d, #4a1822); border-left-color: transparent; border-radius: 10px;
+    box-shadow: 0 4px 16px rgb(0 0 0 / .3); padding-left: 24px;
+}
+[data-theme="christmas-2026"] .user-message::before {
+    content: ""; position: absolute; left: -3px; top: 0; bottom: 0; width: 8px; border-radius: 10px 0 0 10px; pointer-events: none;
+    background: repeating-linear-gradient(135deg, #fff6ec 0 7px, #d63f4c 7px 14px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-theme="christmas-2026"] .content-container::before, [data-theme="christmas-2026"] .content-container::after { animation: none; }
+}
+@media print {
+    [data-theme="christmas-2026"] .content-container::before, [data-theme="christmas-2026"] .content-container::after { display: none; }
+}
+
+/* Sidebars: a snowy pine forest behind the lists and notes */
+[data-theme="christmas-2026"] .sidebar-panel, [data-theme="christmas-2026"] .right-sidebar-pane {
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='150'%3E%3Cpath d='M0 104Q105 70 210 104T420 104V150H0z' fill='%231a382e'/%3E%3Cpath d='M118 60L128 81H108z' fill='%231f4437'/%3E%3Cpath d='M118 60l3.8 8.0q-3.8 -2.0 -7.5 0z' fill='%234d7263'/%3E%3Cpath d='M118 72L132 93H104z' fill='%231f4437'/%3E%3Cpath d='M118 72l5.3 8.0q-5.3 -2.0 -10.6 0z' fill='%234d7263'/%3E%3Cpath d='M118 84L136 105H100z' fill='%231f4437'/%3E%3Cpath d='M118 84l6.8 8.0q-6.8 -2.0 -13.7 0z' fill='%234d7263'/%3E%3Cpath d='M180 70L189 89H171z' fill='%231c3d32'/%3E%3Cpath d='M180 70l3.5 7.4q-3.5 -1.8 -6.9 0z' fill='%234d7263'/%3E%3Cpath d='M180 81L193 100H167z' fill='%231c3d32'/%3E%3Cpath d='M180 81l4.9 7.4q-4.9 -1.8 -9.8 0z' fill='%234d7263'/%3E%3Cpath d='M180 92L197 111H163z' fill='%231c3d32'/%3E%3Cpath d='M180 92l6.3 7.4q-6.3 -1.8 -12.6 0z' fill='%234d7263'/%3E%3Cpath d='M262 48L276 77H248z' fill='%231f4437'/%3E%3Cpath d='M262 48l5.3 11.2q-5.3 -2.8 -10.5 0z' fill='%234d7263'/%3E%3Cpath d='M262 65L282 94H242z' fill='%231f4437'/%3E%3Cpath d='M262 65l7.4 11.2q-7.4 -2.8 -14.8 0z' fill='%234d7263'/%3E%3Cpath d='M262 82L287 111H237z' fill='%231f4437'/%3E%3Cpath d='M262 82l9.6 11.2q-9.6 -2.8 -19.2 0z' fill='%234d7263'/%3E%3Cpath d='M302 78L311 96H293z' fill='%231c3d32'/%3E%3Cpath d='M302 78l3.3 7.0q-3.3 -1.8 -6.6 0z' fill='%234d7263'/%3E%3Cpath d='M302 89L314 107H290z' fill='%231c3d32'/%3E%3Cpath d='M302 89l4.7 7.0q-4.7 -1.8 -9.3 0z' fill='%234d7263'/%3E%3Cpath d='M302 99L318 118H286z' fill='%231c3d32'/%3E%3Cpath d='M302 99l6.0 7.0q-6.0 -1.8 -12.0 0z' fill='%234d7263'/%3E%3Cpath d='M382 64L392 85H372z' fill='%231f4437'/%3E%3Cpath d='M382 64l3.8 8.0q-3.8 -2.0 -7.5 0z' fill='%234d7263'/%3E%3Cpath d='M382 76L396 97H368z' fill='%231f4437'/%3E%3Cpath d='M382 76l5.3 8.0q-5.3 -2.0 -10.6 0z' fill='%234d7263'/%3E%3Cpath d='M382 88L400 109H364z' fill='%231f4437'/%3E%3Cpath d='M382 88l6.8 8.0q-6.8 -2.0 -13.7 0z' fill='%234d7263'/%3E%3Cpath d='M0 122Q105 138 210 122T420 122V150H0z' fill='%23203e34'/%3E%3C/svg%3E") left bottom / 420px 150px repeat-x,
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='100' cy='200' r='0.8' opacity='0.18'/%3E%3Ccircle cx='242' cy='227' r='1.1' opacity='0.38'/%3E%3Ccircle cx='125' cy='14' r='1.1' opacity='0.18'/%3E%3Ccircle cx='82' cy='148' r='1.1' opacity='0.18'/%3E%3Ccircle cx='154' cy='223' r='0.8' opacity='0.38'/%3E%3Ccircle cx='179' cy='190' r='0.8' opacity='0.38'/%3E%3Ccircle cx='250' cy='207' r='1.5' opacity='0.28'/%3E%3Ccircle cx='215' cy='239' r='0.8' opacity='0.38'/%3E%3Ccircle cx='95' cy='135' r='1.1' opacity='0.38'/%3E%3Ccircle cx='30' cy='230' r='1.5' opacity='0.38'/%3E%3Ccircle cx='29' cy='157' r='1.5' opacity='0.28'/%3E%3Ccircle cx='110' cy='94' r='0.8' opacity='0.38'/%3E%3Ccircle cx='45' cy='162' r='1.1' opacity='0.18'/%3E%3Ccircle cx='22' cy='107' r='1.5' opacity='0.18'/%3E%3Ccircle cx='135' cy='166' r='0.8' opacity='0.38'/%3E%3Ccircle cx='228' cy='251' r='0.8' opacity='0.38'/%3E%3Ccircle cx='48' cy='23' r='1.5' opacity='0.18'/%3E%3Ccircle cx='201' cy='112' r='1.5' opacity='0.28'/%3E%3Ccircle cx='115' cy='209' r='1.1' opacity='0.38'/%3E%3Ccircle cx='133' cy='171' r='1.1' opacity='0.28'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 260px 260px,
+        linear-gradient(#132b23, #0e1c17);
+}
+[data-theme="christmas-2026"] .sidebar-session-controls { background: transparent; }
+
+/* Sidebars: candy-cane ribbon under the tabs */
+[data-theme="christmas-2026"] .sidebar-tabbar, [data-theme="christmas-2026"] .right-sidebar-header {
+    background: repeating-linear-gradient(135deg, #fff6ec 0 6px, #d63f4c 6px 12px) left bottom / 100% 3px no-repeat, var(--chrome-bg);
+}
+
+/* Sidebars: cranberry for the open tab and the open session */
+[data-theme="christmas-2026"] .sidebar-tab.active, [data-theme="christmas-2026"] .right-sidebar-tab.active { background: #5a1f28; border-color: #8f3540; color: #fff6ec; }
+[data-theme="christmas-2026"] .sidebar-project-session--active, [data-theme="christmas-2026"] .sidebar-project-session--active:hover {
+    background: repeating-linear-gradient(135deg, #fff6ec 0 6px, #d63f4c 6px 12px) left / 5px 100% no-repeat, linear-gradient(120deg, #6b222d, #4a1822);
+    color: #fff6ec; padding-left: 14px;
+}
+
+/* Top bar: snow settled along the edge. The ends stay --body-bg, the color the
+   installed app paints behind the window buttons. */
+:root[data-theme="christmas-2026"] .session-header-bar.session-header-bar {
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='9'%3E%3Cpath d='M0 5Q30 1 62 5T120 4T182 5T240 5V9H0z' fill='%238fb0a4'/%3E%3Cpath d='M0 7Q30 3 62 7T120 6T182 7T240 7V9H0z' fill='%23e6efe9'/%3E%3C/svg%3E") left bottom / 240px 9px repeat-x,
+        linear-gradient(90deg, var(--body-bg) 12%, transparent 30% 70%, var(--body-bg) 88%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='100' cy='200' r='0.8' opacity='0.18'/%3E%3Ccircle cx='242' cy='227' r='1.1' opacity='0.38'/%3E%3Ccircle cx='125' cy='14' r='1.1' opacity='0.18'/%3E%3Ccircle cx='82' cy='148' r='1.1' opacity='0.18'/%3E%3Ccircle cx='154' cy='223' r='0.8' opacity='0.38'/%3E%3Ccircle cx='179' cy='190' r='0.8' opacity='0.38'/%3E%3Ccircle cx='250' cy='207' r='1.5' opacity='0.28'/%3E%3Ccircle cx='215' cy='239' r='0.8' opacity='0.38'/%3E%3Ccircle cx='95' cy='135' r='1.1' opacity='0.38'/%3E%3Ccircle cx='30' cy='230' r='1.5' opacity='0.38'/%3E%3Ccircle cx='29' cy='157' r='1.5' opacity='0.28'/%3E%3Ccircle cx='110' cy='94' r='0.8' opacity='0.38'/%3E%3Ccircle cx='45' cy='162' r='1.1' opacity='0.18'/%3E%3Ccircle cx='22' cy='107' r='1.5' opacity='0.18'/%3E%3Ccircle cx='135' cy='166' r='0.8' opacity='0.38'/%3E%3Ccircle cx='228' cy='251' r='0.8' opacity='0.38'/%3E%3Ccircle cx='48' cy='23' r='1.5' opacity='0.18'/%3E%3Ccircle cx='201' cy='112' r='1.5' opacity='0.28'/%3E%3Ccircle cx='115' cy='209' r='1.1' opacity='0.38'/%3E%3Ccircle cx='133' cy='171' r='1.1' opacity='0.28'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 260px 260px,
+        linear-gradient(#1d4034, #1d4034);
+    border-bottom-color: #e6efe9;
+}
+
+/* Message box: an evergreen card with a snow cap and small pines */
+[data-theme="christmas-2026"] { --input-bg: #17302a; }
+[data-theme="christmas-2026"] .pi-chat-composer { background: transparent; }
+[data-theme="christmas-2026"] .pi-chat-shell {
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='230' height='80'%3E%3Cpath d='M60 36L68 54H52z' fill='%231f4437'/%3E%3Cpath d='M60 36l3.2 6.7q-3.2 -1.7 -6.3 0z' fill='%234d7263'/%3E%3Cpath d='M60 46L72 64H48z' fill='%231f4437'/%3E%3Cpath d='M60 46l4.5 6.7q-4.5 -1.7 -8.9 0z' fill='%234d7263'/%3E%3Cpath d='M60 56L75 74H45z' fill='%231f4437'/%3E%3Cpath d='M60 56l5.7 6.7q-5.7 -1.7 -11.5 0z' fill='%234d7263'/%3E%3Cpath d='M104 17L116 43H92z' fill='%2323493c'/%3E%3Cpath d='M104 17l4.7 9.9q-4.7 -2.5 -9.3 0z' fill='%234d7263'/%3E%3Cpath d='M104 32L121 58H87z' fill='%2323493c'/%3E%3Cpath d='M104 32l6.6 9.9q-6.6 -2.5 -13.1 0z' fill='%234d7263'/%3E%3Cpath d='M104 47L126 73H82z' fill='%2323493c'/%3E%3Cpath d='M104 47l8.5 9.9q-8.5 -2.5 -17.0 0z' fill='%234d7263'/%3E%3Cpath d='M146 42L153 57H139z' fill='%231f4437'/%3E%3Cpath d='M146 42l2.7 5.8q-2.7 -1.4 -5.4 0z' fill='%234d7263'/%3E%3Cpath d='M146 51L156 66H136z' fill='%231f4437'/%3E%3Cpath d='M146 51l3.8 5.8q-3.8 -1.4 -7.6 0z' fill='%234d7263'/%3E%3Cpath d='M146 59L159 74H133z' fill='%231f4437'/%3E%3Cpath d='M146 59l4.9 5.8q-4.9 -1.4 -9.8 0z' fill='%234d7263'/%3E%3Cpath d='M186 27L196 49H176z' fill='%2323493c'/%3E%3Cpath d='M186 27l3.9 8.3q-3.9 -2.1 -7.8 0z' fill='%234d7263'/%3E%3Cpath d='M186 39L201 61H171z' fill='%2323493c'/%3E%3Cpath d='M186 39l5.5 8.3q-5.5 -2.1 -11.0 0z' fill='%234d7263'/%3E%3Cpath d='M186 52L205 74H167z' fill='%2323493c'/%3E%3Cpath d='M186 52l7.1 8.3q-7.1 -2.1 -14.2 0z' fill='%234d7263'/%3E%3C/svg%3E") right 10px bottom 38px / 230px 80px no-repeat,
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='100' cy='200' r='0.8' opacity='0.18'/%3E%3Ccircle cx='242' cy='227' r='1.1' opacity='0.38'/%3E%3Ccircle cx='125' cy='14' r='1.1' opacity='0.18'/%3E%3Ccircle cx='82' cy='148' r='1.1' opacity='0.18'/%3E%3Ccircle cx='154' cy='223' r='0.8' opacity='0.38'/%3E%3Ccircle cx='179' cy='190' r='0.8' opacity='0.38'/%3E%3Ccircle cx='250' cy='207' r='1.5' opacity='0.28'/%3E%3Ccircle cx='215' cy='239' r='0.8' opacity='0.38'/%3E%3Ccircle cx='95' cy='135' r='1.1' opacity='0.38'/%3E%3Ccircle cx='30' cy='230' r='1.5' opacity='0.38'/%3E%3Ccircle cx='29' cy='157' r='1.5' opacity='0.28'/%3E%3Ccircle cx='110' cy='94' r='0.8' opacity='0.38'/%3E%3Ccircle cx='45' cy='162' r='1.1' opacity='0.18'/%3E%3Ccircle cx='22' cy='107' r='1.5' opacity='0.18'/%3E%3Ccircle cx='135' cy='166' r='0.8' opacity='0.38'/%3E%3Ccircle cx='228' cy='251' r='0.8' opacity='0.38'/%3E%3Ccircle cx='48' cy='23' r='1.5' opacity='0.18'/%3E%3Ccircle cx='201' cy='112' r='1.5' opacity='0.28'/%3E%3Ccircle cx='115' cy='209' r='1.1' opacity='0.38'/%3E%3Ccircle cx='133' cy='171' r='1.1' opacity='0.28'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 260px 260px,
+        linear-gradient(#1b3a30, #142a23);
+    border-color: #3d6350;
+}
+[data-theme="christmas-2026"] .pi-chat-shell:focus-within { border-color: #e9c46a; box-shadow: 0 0 0 1px rgb(233 196 106 / .25), 0 4px 22px rgb(233 196 106 / .12); }
+[data-theme="christmas-2026"] .pi-chat-shell::before {
+    content: ""; position: absolute; top: -4px; left: 4px; right: 4px; height: 16px; border-radius: 8px 8px 0 0; pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='16'%3E%3Cpath d='M0 3Q60 0 120 3T240 3V8.5C229 8.5 229 12.5 218 12.5C207 12.5 207 7.5 196 7.5C184 7.5 184 11.5 172 11.5C159 11.5 159 8.5 146 8.5C133 8.5 133 14.5 120 14.5C108 14.5 108 7.5 96 7.5C83 7.5 83 11.5 70 11.5C57 11.5 57 8.5 44 8.5C33 8.5 33 13.5 22 13.5C11 13.5 11 8.5 0 8.5z' fill='%238fb0a4'/%3E%3Cpath d='M0 3Q60 0 120 3T240 3V7C229 7 229 11 218 11C207 11 207 6 196 6C184 6 184 10 172 10C159 10 159 7 146 7C133 7 133 13 120 13C108 13 108 6 96 6C83 6 83 10 70 10C57 10 57 7 44 7C33 7 33 12 22 12C11 12 11 7 0 7z' fill='%23e6efe9'/%3E%3C/svg%3E") 0 0 / 240px 16px repeat-x;
+}
+[data-theme="christmas-2026"] .pi-chat-cwd-bar { padding-top: 12px; }
+[data-theme="christmas-2026"] .pi-chat-expand-button { top: 13px; }
+[data-theme="christmas-2026"] .pi-chat-cwd, [data-theme="christmas-2026"] .pi-chat-focus-shortcut { opacity: 1; }
+[data-theme="christmas-2026"] #pi-chat-message::placeholder { color: var(--muted); opacity: 1; }
+[data-theme="christmas-2026"] .pi-chat-send:not(:disabled) { background: #e9c46a; color: #0f1f1a; }
+[data-theme="christmas-2026"] .pi-chat-send:hover:not(:disabled) { background: #f4d78c; }
+
+/* Bottom bar: candy-cane ribbon and a cranberry commit button */
+[data-theme="christmas-2026"] .pi-git-bar { background: repeating-linear-gradient(135deg, #fff6ec 0 6px, #d63f4c 6px 12px) left top / 100% 3px no-repeat, var(--chrome-bg); border-top-color: transparent; }
+[data-theme="christmas-2026"] .pi-git-primary, [data-theme="christmas-2026"] .pi-git-caret { background: #5a1f28; border-color: #8f3540; color: #fff6ec; }
+[data-theme="christmas-2026"] .pi-git-primary:hover, [data-theme="christmas-2026"] .pi-git-caret:hover, [data-theme="christmas-2026"] .pi-git-caret[aria-expanded="true"] { background: #74303a; border-color: #b04a56; color: #fff6ec; }
+
+/* Phones with a notch: the header grows by the inset, so hang the lights below it */
+[data-theme="christmas-2026"] .content-container::after { top: env(safe-area-inset-top, 0px); }
+@media (max-width: 900px) { [data-theme="christmas-2026"] .pi-git-bar { padding-top: 7px; } }

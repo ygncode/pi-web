@@ -24,7 +24,6 @@
   } from '../../session/live/chat-preview.js';
   import {
     catchUpSessionReload,
-    getSessionIdFromLocation,
     handleSessionReload,
     serializeReloads,
   } from '../../session/live/live-events.js';
@@ -34,6 +33,10 @@
   import { sessionRuntime } from '../../session/session-runtime.js';
   import { getSessionRuntime } from '../../session/session-runtime-context.js';
   import { setSessionTitle } from '../../session/session-title.svelte.js';
+
+  // The session this view was built for. Not read from the URL, which names
+  // the next session while a switch is still loading it.
+  let { sessionId = '' } = $props();
 
   onMount(() => {
     const documentImpl = document;
@@ -118,7 +121,7 @@
       setSessionTitle(name, sessId);
     }
 
-    const sessId = getSessionIdFromLocation({ locationImpl: windowImpl.location });
+    const sessId = sessionId;
 
     // ── Streaming chat preview ─────────────────────────────────────────────────
     const CHAT_PREVIEW_STATE = { chatPreviewEl: null, pendingUserEl: null };

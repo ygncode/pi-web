@@ -55,7 +55,7 @@ The live SPA shell inlines the core CSS needed by all migrated routes:
 - `styles/menu.css`
 - `styles/palette.css`
 
-The inlined CSS is the only delivery path for these files: `internal/ui/pwa.go` serves just the manifest, service worker, icons, and `cat.webm`. The only standalone stylesheet routes are the user's own CSS: `/custom-themes.css` and `/themes/<name>.css`.
+The inlined CSS is the only delivery path for these files: `internal/ui/pwa.go` serves just the manifest, service worker, icons, and `cat.webm`. The only standalone stylesheet routes are `/custom-themes.css` and `/themes/<name>.css`: the user's own CSS, and the two seasonal built-in themes (`christmas-2026.css`, `2027-new-year.css`), which are too heavy to inline and are linked only while active.
 
 The pre-auth token prompt is not part of the SPA shell: the auth middleware renders the standalone `embedded/auth.html` page (`internal/ui/auth_page.go`).
 

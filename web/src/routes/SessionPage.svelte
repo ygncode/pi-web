@@ -56,6 +56,9 @@
     // The raw /api/session reply this view was built from; on leave it is
     // cached with the live model's newer entries so a revisit opens current.
     let loadedData = null;
+    // Read once: by the time a slow load resolves, the URL may already name
+    // the next session.
+    const locationSearch = window.location.search;
 
     // Avoid flashing the loading text on fast (localhost) loads: only reveal the
     // indicator if the fetch is still pending after a short delay.
@@ -66,7 +69,7 @@
     (async () => {
       try {
         const state = await loadSessionPageState({
-          locationSearch: window.location.search,
+          locationSearch,
           fetchImpl: window.fetch.bind(window),
         });
         if (!active) return;
@@ -84,7 +87,7 @@
         hydrateSessionModel({
           sessionModel,
           payloadBase64,
-          locationSearch: window.location.search,
+          locationSearch,
           windowImpl: window,
         });
         createLiveSessionRuntime({ sessionModel, contentRuntime, documentImpl: document });

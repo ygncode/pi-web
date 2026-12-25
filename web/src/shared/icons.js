@@ -64,6 +64,7 @@ import {
   Terminal,
   TextQuote,
   Trash2,
+  TreePine,
   X,
 } from 'lucide';
 
@@ -141,6 +142,8 @@ const THEME_ICONS = {
   light: Sun,
   nord: Snowflake,
   dracula: Ghost,
+  'christmas-2026': TreePine,
+  '2027-new-year': PartyPopper,
   custom: Settings,
 };
 

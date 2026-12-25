@@ -43,7 +43,13 @@ export function downloadSessionJson({
 // Build a shareable URL for a message: base?gistId&leafId=<leaf>&targetId=<entry>.
 export function buildShareUrl(
   entryId,
-  { documentImpl = document, windowImpl = window, getCurrentLeafId = () => '', URLImpl = URL } = {},
+  {
+    documentImpl = document,
+    windowImpl = window,
+    getCurrentLeafId = () => '',
+    URLImpl = URL,
+    sessionId = '',
+  } = {},
 ) {
   const baseUrlMeta = documentImpl.querySelector('meta[name="pi-share-base-url"]');
   const baseUrl = baseUrlMeta ? baseUrlMeta.content : windowImpl.location.href.split('?')[0];
@@ -53,8 +59,10 @@ export function buildShareUrl(
   const gistId = Array.from(url.searchParams.keys()).find((k) => !url.searchParams.get(k));
 
   const params = new URLSearchParams();
-  const sessionId = url.searchParams.get('id');
-  if (sessionId) params.set('id', sessionId);
+  // The live view passes its own session; the URL names the next one while a
+  // switch is still loading it.
+  const id = sessionId || url.searchParams.get('id');
+  if (id) params.set('id', id);
   params.set('leafId', getCurrentLeafId());
   params.set('targetId', entryId);
 
