@@ -103,9 +103,26 @@ describe('matchesAction', () => {
     expect(matchesAction('open-shortcuts-help', ev('/', { metaKey: true }))).toBe(true);
   });
 
-  it('honors alias bindings (Ctrl+L still opens the model selector)', () => {
+  it('Ctrl+I opens the model selector and Ctrl+L compacts; neither does the other', () => {
     expect(matchesAction('open-model-selector', ev('i', { ctrlKey: true }))).toBe(true);
-    expect(matchesAction('open-model-selector', ev('l', { ctrlKey: true }))).toBe(true);
+    expect(matchesAction('open-model-selector', ev('l', { ctrlKey: true }))).toBe(false);
+    expect(matchesAction('compact-context', ev('l', { ctrlKey: true }))).toBe(true);
+    expect(matchesAction('compact-context', ev('L', { ctrlKey: true }))).toBe(true);
+    expect(matchesAction('compact-context', ev('i', { ctrlKey: true }))).toBe(false);
+  });
+
+  it('leaves the browser and theme shortcuts on L alone', () => {
+    // ⌘L: the address bar on macOS.
+    expect(matchesAction('compact-context', ev('l', { metaKey: true }))).toBe(false);
+    // ⌘⇧L / Ctrl+Shift+L: toggle theme.
+    expect(matchesAction('compact-context', ev('L', { ctrlKey: true, shiftKey: true }))).toBe(
+      false,
+    );
+    expect(matchesAction('toggle-theme', ev('L', { ctrlKey: true, shiftKey: true }))).toBe(true);
+    expect(matchesAction('toggle-theme', ev('l', { ctrlKey: true }))).toBe(false);
+    // Alt+Ctrl+L and a bare L are not it either.
+    expect(matchesAction('compact-context', ev('l', { ctrlKey: true, altKey: true }))).toBe(false);
+    expect(matchesAction('compact-context', ev('l'))).toBe(false);
   });
 
   it('matches plain-key toggles on the key alone', () => {

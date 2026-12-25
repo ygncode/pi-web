@@ -361,6 +361,8 @@ export default {
     'အကြောင်းအရာကို အကျဉ်းချုပ်ပါ။ အကျဉ်းချုပ်တွင် မည်သည့်အရာများကို ထိန်းသိမ်းရမည်ကို ညွှန်ကြားချက်များ ထည့်ပါ။',
   'composer.compactNoImages':
     '/compact ဖြင့် ပုံများကို ထည့်သွင်းပို့ဆောင်၍ မရပါ။ ၎င်းတို့ကို ဖယ်ရှားပါ၊ သို့မဟုတ် အရင်ပို့ပါ။',
+  'composer.compactShortcutUnavailable':
+    'ပြသရန် context အသုံးပြုမှု မရှိသေးပါ။ မည်သို့ပင်ဖြစ်စေ ချုံ့ရန် /compact ဟု ရိုက်ထည့်ပါ။',
   'composer.cancelCompaction': 'ကျစ်လျစ်အောင် လုပ်ခြင်းကို ပယ်ဖျက်ရန်',
   'composer.compactCannotCancel':
     'ဤ pi ဗားရှင်းတွင် ကျစ်လျစ်အောင် လုပ်ခြင်းကို ပယ်ဖျက်၍ မရပါ (pi 0.85.0 သို့မဟုတ် ပိုသစ်သောဗားရှင်း လိုအပ်သည်)။ အလိုအလျောက် ပြီးဆုံးပါမည်။',
@@ -588,6 +590,7 @@ export default {
   'shortcuts.focusInput': 'ချတ်ထည့်သွင်းမှု အာရုံစိုက်',
   'shortcuts.cycleThinking': 'တွေးခေါ်မှု မုဒ် ပြောင်း',
   'shortcuts.switchModel': 'မော်ဒယ် ရွေး/ပြောင်း',
+  'shortcuts.compact': 'context ကို ချုံ့ရန် (Enter ဖြင့် အတည်ပြုပါ)',
   'shortcuts.submit': 'စာပို့ရန် (pi အလုပ်လုပ်နေစဉ် တန်းစီထားမည်)',
   'shortcuts.steer': 'လက်ရှိတုံ့ပြန်မှုကို ဦးတည်ရန်',
   'shortcuts.scrollDown': 'အောက်သို့ လှိမ့်',

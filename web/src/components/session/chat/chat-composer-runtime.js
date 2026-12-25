@@ -25,6 +25,8 @@ import { setupChatSubmission } from './chat-submit.js';
 import { setupSteerQueue } from './steer-queue.js';
 import { QueueStore } from './queue-store.svelte.js';
 import { createChatSelectorLoaders } from './selector-loaders.js';
+import { showToast } from '../../../shared/toast.js';
+import { t } from '../../../shared/i18n.js';
 
 export function runChatComposer({
   documentImpl = document,
@@ -67,6 +69,7 @@ export function runChatComposer({
   let onWorkerModelUpdate = null;
   let currentModelForThinking = null;
   let positionPopover = () => {};
+  let confirmCompactInPopover = () => false;
   const contextUsage = createContextUsageController({
     documentImpl: document,
     entries,
@@ -171,6 +174,7 @@ export function runChatComposer({
       getMentionSelector: () => _mentionSelectorApi,
       getThinkingSelector: () => _thinkingSelectorApi,
       getModelSelector: () => _modelSelectorApi,
+      compactShortcut,
       updateSendEnabled,
       updateComposerHeight: updateComposerHeightVar,
     });
@@ -187,6 +191,16 @@ export function runChatComposer({
 
     function setStatus(text, cls) {
       setChatStatus(text, cls);
+    }
+
+    // Ctrl+L opens the popover with the Compact button focused; Enter
+    // confirms. It does not compact on the key press alone: a compaction
+    // costs a model call and cannot be undone, and pi's terminal uses the
+    // same keys for the model selector, so a stray press must be harmless.
+    function compactShortcut() {
+      if (!compaction || confirmCompactInPopover()) return;
+      // No usage recorded yet, so there is no popover to open.
+      showToast(t('composer.compactShortcutUnavailable'), { duration: 4000 });
     }
 
     submission = setupChatSubmission({
@@ -262,10 +276,16 @@ export function runChatComposer({
       documentImpl: document,
       windowImpl: window,
       updateContextUsage,
-      onCompact: () => void compaction?.request(),
+      // Blocked (say, a response is running): keep the popover and its reason.
+      onCompact: () => {
+        if (compaction?.blockedReason) return false;
+        void compaction?.request();
+        return true;
+      },
     });
     disposers.push(contextPopover.dispose);
     positionPopover = contextPopover.position;
+    confirmCompactInPopover = contextPopover.confirmCompact;
 
     return true;
   }

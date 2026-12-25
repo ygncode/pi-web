@@ -40,7 +40,10 @@ These work when focus is **not** in an input, textarea, or contenteditable eleme
 | `Ctrl+Enter` / `⌘Enter` | Chat textarea | Steer the current response with this message |
 | `Shift+Enter` | Chat textarea | Insert newline |
 | `Shift+Tab` | Chat textarea | Cycle to next thinking level (`off` → `minimal` → … → `xhigh` → `off`) |
-| `Ctrl+I` / `Ctrl+L` | Chat textarea | Open model selector popup (type to filter, Enter to select, focus returns to textarea) |
+| `Ctrl+I` | Chat textarea | Open model selector popup (type to filter, Enter to select, focus returns to textarea) |
+| `Ctrl+L` | Chat textarea | Open the context popover with **Compact context** selected. `Enter` compacts, `Escape` goes back to the textarea |
+
+> `Ctrl+L` is `Ctrl` on macOS too; `⌘L` stays the browser's address bar. Before compaction arrived, `Ctrl+L` was a second shortcut for the model selector.
 
 ### Slash-command and @mention popups
 

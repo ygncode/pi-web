@@ -6984,6 +6984,22 @@
       .pi-chat-context-popover .pi-popover-compact .spinner { animation: none; }
     }
 
+    .pi-chat-context-popover .pi-popover-compact-key {
+      margin-left: 2px;
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: color-mix(in srgb, var(--dim) 30%, transparent);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 9px;
+      font-weight: 500;
+    }
+
+    /* No keyboard to press it with. */
+    @media (hover: none) and (pointer: coarse) {
+      .pi-chat-context-popover .pi-popover-compact-key { display: none; }
+    }
+
     .pi-chat-context-popover .pi-popover-compact-hint {
       margin: 6px 0 0;
       font-size: 10px;

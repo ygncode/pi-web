@@ -357,6 +357,8 @@ export default {
     'Ringkas konteks. Tambahkan instruksi tentang hal-hal yang perlu dipertahankan dalam ringkasan.',
   'composer.compactNoImages':
     '/compact tidak dapat menyertakan gambar. Hapus gambar, atau kirim terlebih dahulu.',
+  'composer.compactShortcutUnavailable':
+    'Belum ada penggunaan konteks untuk ditampilkan. Ketik /compact untuk tetap meringkas.',
   'composer.cancelCompaction': 'Batalkan pemadatan',
   'composer.compactCannotCancel':
     'Versi pi ini tidak dapat membatalkan pemadatan (memerlukan pi 0.85.0 atau lebih baru). Pemadatan akan selesai dengan sendirinya.',
@@ -582,6 +584,7 @@ export default {
   'shortcuts.focusInput': 'Fokus ke input obrolan',
   'shortcuts.cycleThinking': 'Ganti mode berpikir',
   'shortcuts.switchModel': 'Pilih/ganti model',
+  'shortcuts.compact': 'Ringkas konteks (Enter untuk mengonfirmasi)',
   'shortcuts.submit': 'Kirim pesan (masuk antrean saat pi sedang bekerja)',
   'shortcuts.steer': 'Arahkan respons saat ini',
   'shortcuts.scrollDown': 'Gulir ke bawah',

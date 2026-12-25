@@ -99,6 +99,7 @@ async function clickCompact(page: Page) {
 
 const status = (page: Page) => page.locator("#pi-chat-status");
 const toast = (page: Page) => page.locator("#compaction-toast");
+const compactLabel = (page: Page) => page.locator("#pi-chat-compact .pi-popover-compact-label");
 const ring = (page: Page) => page.locator("#pi-chat-context-usage .pi-context-text");
 
 test.describe("compact context (stubbed pi)", () => {
@@ -115,14 +116,14 @@ test.describe("compact context (stubbed pi)", () => {
 
     const popover = await openPopover(page);
     const button = page.locator("#pi-chat-compact");
-    await expect(button).toHaveText("Compact context");
+    await expect(compactLabel(page)).toHaveText("Compact context");
     await expect(button).toHaveAttribute("aria-disabled", "false");
     await button.click();
 
     await expect(toast(page)).toHaveText("Context compacted: 64.0k → ~16.0k tokens", { timeout: 20000 });
     await expect(page.locator(".compaction")).toContainText("Compacted from 64,000 tokens");
     await expect(status(page)).toHaveText("idle");
-    await expect(button).toHaveText("Compact context");
+    await expect(compactLabel(page)).toHaveText("Compact context");
 
     // pi's estimate (16k of the 200k window the worker now reports), marked
     // approximate; not the 64k measured before.
@@ -164,7 +165,7 @@ test.describe("compact context (stubbed pi)", () => {
     }
     await openPopover(other);
     const otherButton = other.locator("#pi-chat-compact");
-    await expect(otherButton).toHaveText("Compacting…");
+    await expect(compactLabel(other)).toHaveText("Compacting…");
     await expect(otherButton).toHaveAttribute("aria-disabled", "true");
     // Pressing it anyway must not make pi cancel the running compaction.
     await otherButton.click({ force: true });
@@ -552,7 +553,7 @@ test.describe("compact context (stubbed pi)", () => {
     // Not the moment for a manual one.
     await openPopover(page);
     await expect(page.locator("#pi-chat-compact")).toHaveAttribute("aria-disabled", "true");
-    await expect(page.locator("#pi-chat-compact")).toHaveText("Compact context");
+    await expect(compactLabel(page)).toHaveText("Compact context");
 
     // The compaction ends while the response goes on.
     releaseCompaction(id);
@@ -567,6 +568,54 @@ test.describe("compact context (stubbed pi)", () => {
     await expect(status(page)).toHaveText("idle", { timeout: 15000 });
     await expect(page.locator("#pi-chat-compact")).toHaveAttribute("aria-disabled", "false");
     expect(compactionsIn(sessionsDir, id)).toHaveLength(1);
+  });
+
+  test("Ctrl+L opens the popover on Compact; Enter confirms, Escape backs out", async ({
+    page,
+    sessionsDir,
+  }, testInfo) => {
+    const { id } = await newSession(page, sessionsDir, testInfo, "compact-key");
+    test.skip(
+      await page.evaluate(() => window.matchMedia("(hover: none) and (pointer: coarse)").matches),
+      "keyboard shortcut: not on touch devices",
+    );
+    const textarea = page.locator("#pi-chat-message");
+    const popover = page.locator("#pi-chat-context-popover");
+    const button = page.locator("#pi-chat-compact");
+    const modelPopup = page.locator("#pi-chat-model-popup");
+    await textarea.fill("my draft");
+
+    // Ctrl, on every platform: ⌘L stays the browser's address bar on macOS.
+    await textarea.press("Control+l");
+    await expect(popover).toBeVisible();
+    await expect(button).toBeFocused();
+    await expect(button.locator("kbd")).toHaveText("Ctrl+L");
+    // It does not compact by itself, does not open the model selector (its
+    // old meaning), and the page is still the page (the browser did not take
+    // the keys for its address bar).
+    await expect(status(page)).toHaveText("idle");
+    await expect(modelPopup).toBeHidden();
+    expect(compactionsIn(sessionsDir, id)).toHaveLength(0);
+
+    await page.keyboard.press("Escape");
+    await expect(popover).toBeHidden();
+    await expect(textarea).toBeFocused();
+    expect(compactionsIn(sessionsDir, id)).toHaveLength(0);
+
+    await textarea.press("Control+l");
+    await expect(button).toBeFocused();
+    await page.keyboard.press("Enter");
+
+    await expect(toast(page)).toHaveText("Context compacted: 64.0k → ~16.0k tokens", { timeout: 20000 });
+    await expect(popover).toBeHidden();
+    await expect(textarea).toBeFocused();
+    await expect(textarea).toHaveValue("my draft");
+    expect(compactionsIn(sessionsDir, id)).toHaveLength(1);
+    expect(userTexts(sessionsDir, id)).toEqual(["Initial prompt."]);
+
+    // The model selector keeps Ctrl+I.
+    await textarea.press("Control+i");
+    await expect(modelPopup).toBeVisible();
   });
 
   test("the popover and its button fit and work at this viewport", async ({ page, sessionsDir }, testInfo) => {

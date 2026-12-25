@@ -347,6 +347,7 @@ export default {
   'composer.autoCompactFailed': '自动压缩失败：{error}',
   'composer.compactCommandDescription': '压缩上下文。添加指示，说明摘要应保留哪些内容。',
   'composer.compactNoImages': '/compact 无法携带图片。请移除图片，或先发送图片。',
+  'composer.compactShortcutUnavailable': '暂无上下文用量可显示。输入 /compact 仍可压缩上下文。',
   'composer.cancelCompaction': '取消压缩',
   'composer.compactCannotCancel':
     '此 pi 版本无法取消压缩（需要 pi 0.85.0 或更高版本）。压缩会自行完成。',
@@ -556,6 +557,7 @@ export default {
   'shortcuts.focusInput': '聚焦聊天输入框',
   'shortcuts.cycleThinking': '切换思考模式',
   'shortcuts.switchModel': '选择/切换模型',
+  'shortcuts.compact': '压缩上下文（按 Enter 确认）',
   'shortcuts.submit': '提交消息(pi 工作时会排队)',
   'shortcuts.steer': '引导当前响应',
   'shortcuts.scrollDown': '向下滚动',

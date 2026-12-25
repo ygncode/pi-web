@@ -355,6 +355,8 @@ export default {
   'composer.compactCommandDescription':
     'បង្រួមបរិបទ។ បន្ថែមការណែនាំដើម្បីប្រាប់ថាតើសេចក្ដីសង្ខេបគួររក្សាទុកអ្វីខ្លះ។',
   'composer.compactNoImages': '/compact មិនអាចបញ្ចូលរូបភាពបានទេ។ សូមលុបរូបភាពចេញ ឬផ្ញើវាជាមុន។',
+  'composer.compactShortcutUnavailable':
+    'មិនទាន់មានការប្រើប្រាស់បរិបទដើម្បីបង្ហាញទេ។ វាយ /compact ដើម្បីបង្រួម ទោះជាយ៉ាងណាក៏ដោយ។',
   'composer.cancelCompaction': 'បោះបង់ការបង្រួម',
   'composer.compactCannotCancel':
     'កំណែ pi នេះមិនអាចបោះបង់ការបង្រួមបានទេ (ត្រូវការ pi 0.85.0 ឬថ្មីជាងនេះ)។ វានឹងបញ្ចប់ដោយខ្លួនឯង។',
@@ -576,6 +578,7 @@ export default {
   'shortcuts.focusInput': 'ផ្ដោតលើប្រអប់បញ្ចូលជជែក',
   'shortcuts.cycleThinking': 'ប្ដូររបៀបគិត',
   'shortcuts.switchModel': 'ជ្រើស/ប្ដូរម៉ូដែល',
+  'shortcuts.compact': 'បង្រួមបរិបទ (Enter ដើម្បីបញ្ជាក់)',
   'shortcuts.submit': 'ផ្ញើសារ (ដាក់ក្នុងជួរពេល pi កំពុងធ្វើការ)',
   'shortcuts.steer': 'ដឹកនាំការឆ្លើយតបបច្ចុប្បន្ន',
   'shortcuts.scrollDown': 'រំកិលចុះក្រោម',

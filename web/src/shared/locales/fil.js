@@ -359,6 +359,8 @@ export default {
     'I-compact ang konteksto. Magdagdag ng mga tagubilin kung ano ang dapat panatilihin ng buod.',
   'composer.compactNoImages':
     'Hindi makapagdala ng mga larawan ang /compact. Alisin ang mga ito, o ipadala muna.',
+  'composer.compactShortcutUnavailable':
+    'Wala pang paggamit ng context na maipapakita. I-type ang /compact para mag-compact pa rin.',
   'composer.cancelCompaction': 'Kanselahin ang pag-compact',
   'composer.compactCannotCancel':
     'Hindi kayang kanselahin ng bersyong ito ng pi ang pag-compact (kailangan nito ng pi 0.85.0 o mas bago). Matatapos ito nang kusa.',
@@ -589,6 +591,7 @@ export default {
   'shortcuts.focusInput': 'I-focus ang chat input',
   'shortcuts.cycleThinking': 'I-cycle ang thinking mode',
   'shortcuts.switchModel': 'Pumili/magpalit ng model',
+  'shortcuts.compact': 'I-compact ang context (kinukumpirma gamit ang Enter)',
   'shortcuts.submit': 'Ipadala ang mensahe (ipipila habang gumagana ang pi)',
   'shortcuts.steer': 'Patnubayan ang kasalukuyang tugon',
   'shortcuts.scrollDown': 'Mag-scroll pababa',

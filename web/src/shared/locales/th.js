@@ -352,6 +352,8 @@ export default {
   'composer.autoCompactFailed': 'ย่อบริบทอัตโนมัติไม่สำเร็จ: {error}',
   'composer.compactCommandDescription': 'ย่อบริบท เพิ่มคำแนะนำเพื่อระบุว่าสรุปควรเก็บอะไรไว้',
   'composer.compactNoImages': '/compact ไม่สามารถแนบรูปภาพได้ ลบรูปภาพออกหรือส่งรูปภาพก่อน',
+  'composer.compactShortcutUnavailable':
+    'ยังไม่มีการใช้งานบริบทให้แสดง พิมพ์ /compact เพื่อย่อบริบทต่อไป',
   'composer.cancelCompaction': 'ยกเลิกการบีบอัด',
   'composer.compactCannotCancel':
     'pi เวอร์ชันนี้ไม่สามารถยกเลิกการบีบอัดได้ (ต้องใช้ pi 0.85.0 ขึ้นไป) การบีบอัดจะเสร็จสิ้นเอง',
@@ -571,6 +573,7 @@ export default {
   'shortcuts.focusInput': 'โฟกัสช่องป้อนแชท',
   'shortcuts.cycleThinking': 'สลับโหมดการคิด',
   'shortcuts.switchModel': 'เลือก/สลับโมเดล',
+  'shortcuts.compact': 'ย่อบริบท (Enter เพื่อยืนยัน)',
   'shortcuts.submit': 'ส่งข้อความ (เข้าคิวขณะที่ pi กำลังทำงาน)',
   'shortcuts.steer': 'ชี้นำการตอบกลับปัจจุบัน',
   'shortcuts.scrollDown': 'เลื่อนลง',

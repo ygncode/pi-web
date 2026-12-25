@@ -32,18 +32,23 @@ export function setupContextPopover({
     }
   }
 
-  if (!usageCapsule || !popover) return { position, isOpen: () => false, show: () => false };
+  if (!usageCapsule || !popover) {
+    return { position, isOpen: () => false, show: () => false, confirmCompact: () => false };
+  }
 
   const isOpen = () => popover.style.display !== 'none';
 
   // `returnFocus` puts the keyboard back where it was when the popover is
   // dismissed from inside it; clicking elsewhere leaves focus where it went.
   let returnFocusTo = null;
+  // Opened only to confirm a compaction: confirming closes it again.
+  let confirming = false;
   const hide = ({ returnFocus = false } = {}) => {
     const target = returnFocus ? returnFocusTo || usageCapsule : null;
     popover.style.display = 'none';
     usageCapsule.setAttribute('aria-expanded', 'false');
     returnFocusTo = null;
+    confirming = false;
     target?.focus?.();
   };
 
@@ -71,7 +76,11 @@ export function setupContextPopover({
     // from reaching the document (which would close the popover), and with
     // it any handler Svelte delegates to the root.
     if (event.target.closest('.pi-popover-close')) hide({ returnFocus: true });
-    else if (event.target.closest('#pi-chat-compact')) onCompact();
+    else if (event.target.closest('#pi-chat-compact')) {
+      // false = it could not start; the popover stays to show why.
+      const started = onCompact() !== false;
+      if (confirming && started) hide({ returnFocus: true });
+    }
     event.stopPropagation();
   };
 
@@ -103,10 +112,20 @@ export function setupContextPopover({
   documentImpl.addEventListener('click', onDocumentClick);
   windowImpl.addEventListener?.('resize', onResize, { passive: true });
 
+  // Opens the popover with the Compact button focused, so Enter compacts and
+  // Escape backs out to where the keyboard was. Reports whether it opened.
+  const confirmCompact = () => {
+    if (!show()) return false;
+    confirming = true;
+    popover.querySelector('#pi-chat-compact')?.focus();
+    return true;
+  };
+
   return {
     position,
     isOpen,
     show,
+    confirmCompact,
     dispose: () => {
       usageCapsule.removeEventListener('click', onCapsuleClick);
       usageCapsule.removeEventListener('keydown', onKeydown);

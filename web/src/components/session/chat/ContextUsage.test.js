@@ -11,7 +11,13 @@ function renderPopover() {
   const toolbar = new ChatToolbarState();
   const compaction = new CompactionState({ toolbar, notify: () => {} });
   render(ContextUsage, { props: { popover: true, compaction } });
-  return { toolbar, compaction, button: () => document.getElementById('pi-chat-compact') };
+  return {
+    toolbar,
+    compaction,
+    button: () => document.getElementById('pi-chat-compact'),
+    label: () => document.querySelector('#pi-chat-compact .pi-popover-compact-label').textContent,
+    shortcutHint: () => document.querySelector('#pi-chat-compact kbd'),
+  };
 }
 
 describe('ContextUsage', () => {
@@ -58,29 +64,32 @@ describe('ContextUsage', () => {
   });
 
   it('offers Compact context when the session is idle', () => {
-    const { button } = renderPopover();
+    const { button, label, shortcutHint } = renderPopover();
 
     expect(button().tagName).toBe('BUTTON');
-    expect(button().textContent.trim()).toBe('Compact context');
+    expect(label()).toBe('Compact context');
+    expect(shortcutHint().textContent).toBe('Ctrl+L');
+    expect(button().getAttribute('aria-keyshortcuts')).toBe('Control+L');
     expect(button().getAttribute('aria-disabled')).toBe('false');
     expect(button().classList.contains('busy')).toBe(false);
     expect(document.getElementById('pi-chat-compact-hint')).toBeNull();
   });
 
   it('shows the compaction in progress, from whichever tab started it', () => {
-    const { compaction, button } = renderPopover();
+    const { compaction, button, label, shortcutHint } = renderPopover();
 
     compaction.applyStatus({ state: 'running', reason: 'manual' });
     flushSync();
 
-    expect(button().textContent.trim()).toBe('Compacting…');
+    expect(label()).toBe('Compacting…');
+    expect(shortcutHint()).toBeNull();
     expect(button().getAttribute('aria-disabled')).toBe('true');
     expect(button().classList.contains('busy')).toBe(true);
     expect(button().querySelector('svg')).toBeTruthy();
 
     compaction.applyStatus({ state: 'done', reason: 'manual', finishedAt: 5 });
     flushSync();
-    expect(button().textContent.trim()).toBe('Compact context');
+    expect(label()).toBe('Compact context');
     expect(button().getAttribute('aria-disabled')).toBe('false');
   });
 

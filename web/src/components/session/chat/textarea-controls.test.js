@@ -82,6 +82,34 @@ describe('setupTextareaControls', () => {
     expect(parts.form.requestSubmit).not.toHaveBeenCalled();
   });
 
+  it('Ctrl+L runs the compact shortcut and nothing else', () => {
+    const parts = createParts();
+    const model = { open: vi.fn() };
+    const compactShortcut = vi.fn();
+    setupTextareaControls({ ...parts, getModelSelector: () => model, compactShortcut });
+    const press = (init) => {
+      const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init });
+      parts.textarea.dispatchEvent(event);
+      return event;
+    };
+
+    const ctrlL = press({ key: 'l', ctrlKey: true });
+    expect(compactShortcut).toHaveBeenCalledTimes(1);
+    expect(ctrlL.defaultPrevented).toBe(true); // not the browser's address bar
+    expect(model.open).not.toHaveBeenCalled();
+    expect(parts.form.requestSubmit).not.toHaveBeenCalled();
+
+    // ⌘L is left to the browser.
+    const cmdL = press({ key: 'l', metaKey: true });
+    expect(cmdL.defaultPrevented).toBe(false);
+    expect(compactShortcut).toHaveBeenCalledTimes(1);
+
+    const ctrlI = press({ key: 'i', ctrlKey: true });
+    expect(model.open).toHaveBeenCalledTimes(1);
+    expect(ctrlI.defaultPrevented).toBe(true);
+    expect(compactShortcut).toHaveBeenCalledTimes(1);
+  });
+
   it('handles thinking and model shortcuts', () => {
     const parts = createParts();
     const thinking = { cycle: vi.fn() };
@@ -102,14 +130,14 @@ describe('setupTextareaControls', () => {
     expect(thinking.cycle).toHaveBeenCalled();
     expect(tab.defaultPrevented).toBe(true);
 
-    const ctrlL = new KeyboardEvent('keydown', {
-      key: 'l',
+    const ctrlI = new KeyboardEvent('keydown', {
+      key: 'i',
       ctrlKey: true,
       bubbles: true,
       cancelable: true,
     });
-    parts.textarea.dispatchEvent(ctrlL);
+    parts.textarea.dispatchEvent(ctrlI);
     expect(model.open).toHaveBeenCalled();
-    expect(ctrlL.defaultPrevented).toBe(true);
+    expect(ctrlI.defaultPrevented).toBe(true);
   });
 });

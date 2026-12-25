@@ -356,6 +356,8 @@ export default {
   'composer.compactCommandDescription':
     'Compact the context. Add instructions to say what the summary should keep.',
   'composer.compactNoImages': '/compact cannot carry images. Remove them, or send them first.',
+  'composer.compactShortcutUnavailable':
+    'No context usage to show yet. Type /compact to compact anyway.',
   'composer.cancelCompaction': 'Cancel compaction',
   'composer.compactCannotCancel':
     'This pi version cannot cancel a compaction (it needs pi 0.85.0 or newer). It will finish on its own.',
@@ -574,6 +576,7 @@ export default {
   'shortcuts.focusInput': 'Focus chat input',
   'shortcuts.cycleThinking': 'Cycle thinking mode',
   'shortcuts.switchModel': 'Choose/switch model',
+  'shortcuts.compact': 'Compact context (Enter confirms)',
   'shortcuts.submit': 'Submit message (queues while pi is working)',
   'shortcuts.steer': 'Steer the current response',
   'shortcuts.scrollDown': 'Scroll down',

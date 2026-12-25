@@ -356,6 +356,8 @@ export default {
     'Padatkan konteks. Tambahkan arahan tentang perkara yang perlu dikekalkan dalam ringkasan.',
   'composer.compactNoImages':
     '/compact tidak boleh membawa imej. Buang imej tersebut atau hantarkannya dahulu.',
+  'composer.compactShortcutUnavailable':
+    'Belum ada penggunaan konteks untuk dipaparkan. Taip /compact untuk memadatkan juga.',
   'composer.cancelCompaction': 'Batalkan pemadatan',
   'composer.compactCannotCancel':
     'Versi pi ini tidak boleh membatalkan pemadatan (memerlukan pi 0.85.0 atau lebih baharu). Pemadatan akan selesai sendiri.',
@@ -582,6 +584,7 @@ export default {
   'shortcuts.focusInput': 'Fokus pada input sembang',
   'shortcuts.cycleThinking': 'Kitar mod pemikiran',
   'shortcuts.switchModel': 'Pilih/tukar model',
+  'shortcuts.compact': 'Padatkan konteks (Enter untuk mengesahkan)',
   'shortcuts.submit': 'Hantar mesej (dimasukkan ke baris gilir semasa pi sedang bekerja)',
   'shortcuts.steer': 'Pandu respons semasa',
   'shortcuts.scrollDown': 'Tatal ke bawah',

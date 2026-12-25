@@ -360,6 +360,8 @@ export default {
     'コンテキストを圧縮します。要約に残す内容の指示を追加できます。',
   'composer.compactNoImages':
     '/compact では画像を送信できません。画像を削除するか、先に送信してください。',
+  'composer.compactShortcutUnavailable':
+    '表示できるコンテキスト使用量はまだありません。コンパクト化するには /compact と入力してください。',
   'composer.cancelCompaction': 'コンパクションをキャンセル',
   'composer.compactCannotCancel':
     'この pi のバージョンではコンパクションをキャンセルできません（pi 0.85.0 以降が必要です）。完了までお待ちください。',
@@ -583,6 +585,7 @@ export default {
   'shortcuts.focusInput': 'チャット入力欄にフォーカス',
   'shortcuts.cycleThinking': '思考モードを切り替え',
   'shortcuts.switchModel': 'モデルを選択/切り替え',
+  'shortcuts.compact': 'コンテキストをコンパクト化（Enter で確定）',
   'shortcuts.submit': 'メッセージを送信(pi の作業中はキューに追加)',
   'shortcuts.steer': '現在の応答を誘導',
   'shortcuts.scrollDown': '下にスクロール',

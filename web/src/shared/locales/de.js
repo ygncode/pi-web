@@ -359,6 +359,8 @@ export default {
     'Kontext komprimieren. Fügen Sie Anweisungen hinzu, was die Zusammenfassung beibehalten soll.',
   'composer.compactNoImages':
     '/compact kann keine Bilder übertragen. Entfernen Sie sie oder senden Sie sie zuerst.',
+  'composer.compactShortcutUnavailable':
+    'Noch keine Kontextnutzung anzuzeigen. Geben Sie /compact ein, um trotzdem zu komprimieren.',
   'composer.cancelCompaction': 'Komprimierung abbrechen',
   'composer.compactCannotCancel':
     'Diese pi-Version kann eine Komprimierung nicht abbrechen (erforderlich ist pi 0.85.0 oder neuer). Sie wird von selbst abgeschlossen.',
@@ -585,6 +587,7 @@ export default {
   'shortcuts.focusInput': 'Chat-Eingabe fokussieren',
   'shortcuts.cycleThinking': 'Denkmodus wechseln',
   'shortcuts.switchModel': 'Modell wählen/wechseln',
+  'shortcuts.compact': 'Kontext komprimieren (Enter bestätigt)',
   'shortcuts.submit': 'Nachricht senden (wird eingereiht, während pi arbeitet)',
   'shortcuts.steer': 'Die aktuelle Antwort lenken',
   'shortcuts.scrollDown': 'Nach unten scrollen',

@@ -354,6 +354,8 @@ export default {
     'Thu gọn ngữ cảnh. Thêm hướng dẫn để nêu rõ những gì bản tóm tắt cần giữ lại.',
   'composer.compactNoImages':
     '/compact không thể gửi kèm hình ảnh. Hãy xóa chúng hoặc gửi chúng trước.',
+  'composer.compactShortcutUnavailable':
+    'Chưa có mức sử dụng ngữ cảnh nào để hiển thị. Nhập /compact để thu gọn dù vậy.',
   'composer.cancelCompaction': 'Hủy rút gọn',
   'composer.compactCannotCancel':
     'Phiên bản pi này không thể hủy thao tác rút gọn (cần pi 0.85.0 trở lên). Thao tác sẽ tự hoàn tất.',
@@ -577,6 +579,7 @@ export default {
   'shortcuts.focusInput': 'Tập trung vào ô nhập trò chuyện',
   'shortcuts.cycleThinking': 'Chuyển chế độ suy nghĩ',
   'shortcuts.switchModel': 'Chọn/đổi mô hình',
+  'shortcuts.compact': 'Thu gọn ngữ cảnh (Enter để xác nhận)',
   'shortcuts.submit': 'Gửi tin nhắn (xếp vào hàng đợi khi pi đang làm việc)',
   'shortcuts.steer': 'Định hướng phản hồi hiện tại',
   'shortcuts.scrollDown': 'Cuộn xuống',

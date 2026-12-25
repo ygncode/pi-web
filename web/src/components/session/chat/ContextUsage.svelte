@@ -91,10 +91,16 @@
           class="pi-popover-compact"
           class:busy={compacting}
           aria-disabled={compactBlocked}
+          aria-keyshortcuts="Control+L"
           aria-describedby={compaction.blockedHint ? 'pi-chat-compact-hint' : undefined}
         >
           {#if compacting}{@html icon(Loader, { size: 12, class: 'spinner' })}{/if}
-          <span>{compacting ? t('composer.compacting') : t('composer.compact')}</span>
+          <span class="pi-popover-compact-label"
+            >{compacting ? t('composer.compacting') : t('composer.compact')}</span
+          >
+          {#if !compacting && !compactBlocked}<kbd class="pi-popover-compact-key" aria-hidden="true"
+              >Ctrl+L</kbd
+            >{/if}
         </button>
         {#if compaction.blockedHint}
           <p id="pi-chat-compact-hint" class="pi-popover-compact-hint">{compaction.blockedHint}</p>

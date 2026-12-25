@@ -358,6 +358,8 @@ export default {
   'composer.compactCommandDescription':
     'Compacta el contexto. Añade instrucciones para indicar qué debe conservar el resumen.',
   'composer.compactNoImages': '/compact no puede incluir imágenes. Elimínalas o envíalas primero.',
+  'composer.compactShortcutUnavailable':
+    'Aún no hay uso de contexto que mostrar. Escribe /compact para compactar de todos modos.',
   'composer.cancelCompaction': 'Cancelar compactación',
   'composer.compactCannotCancel':
     'Esta versión de pi no puede cancelar una compactación (se necesita pi 0.85.0 o posterior). Terminará por sí sola.',
@@ -584,6 +586,7 @@ export default {
   'shortcuts.focusInput': 'Enfocar el campo de chat',
   'shortcuts.cycleThinking': 'Cambiar modo de pensamiento',
   'shortcuts.switchModel': 'Elegir/cambiar modelo',
+  'shortcuts.compact': 'Compactar el contexto (Enter confirma)',
   'shortcuts.submit': 'Enviar mensaje (se pone en cola mientras pi está trabajando)',
   'shortcuts.steer': 'Dirigir la respuesta actual',
   'shortcuts.scrollDown': 'Desplazar hacia abajo',

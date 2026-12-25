@@ -359,6 +359,8 @@ export default {
     'Compacter le contexte. Ajoutez des instructions pour préciser ce que le résumé doit conserver.',
   'composer.compactNoImages':
     '/compact ne peut pas contenir d’images. Supprimez-les ou envoyez-les d’abord.',
+  'composer.compactShortcutUnavailable':
+    'Aucune utilisation du contexte à afficher pour le moment. Saisissez /compact pour compacter quand même.',
   'composer.cancelCompaction': 'Annuler la compaction',
   'composer.compactCannotCancel':
     "Cette version de pi ne peut pas annuler une compaction (pi 0.85.0 ou ultérieur est nécessaire). Elle se terminera d'elle-même.",
@@ -589,6 +591,7 @@ export default {
   'shortcuts.focusInput': 'Mettre le focus sur le champ de chat',
   'shortcuts.cycleThinking': 'Changer le mode de réflexion',
   'shortcuts.switchModel': 'Choisir/changer de modèle',
+  'shortcuts.compact': 'Compacter le contexte (Enter pour confirmer)',
   'shortcuts.submit': 'Envoyer le message (mis en file pendant que pi travaille)',
   'shortcuts.steer': 'Orienter la réponse en cours',
   'shortcuts.scrollDown': 'Défiler vers le bas',
