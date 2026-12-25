@@ -11,6 +11,7 @@
   import { onMount, untrack } from 'svelte';
   import { escapeHtml } from '../../session/render/session-format.js';
   import { getSessionRuntime } from '../../session/session-runtime-context.js';
+  import { hasSeveralMachines, viewedMachineName } from '../machines/machine-entries.js';
   import * as chatApi from '../../session/chat/chat-api.js';
   import GitFooter from './GitFooter.svelte';
   import ChatExpandButton from './chat/ChatExpandButton.svelte';
@@ -125,7 +126,10 @@
   <div class="pi-chat-shell">
     <ChatExpandButton {chatAvailable} />
     {#if cwd}<div class="pi-chat-toolbar pi-chat-cwd-bar">
-        <span class="pi-chat-cwd" title={t('composer.copyPath')} data-cwd={cwd}>cwd: {cwd}</span
+        {#if hasSeveralMachines()}<span class="pi-chat-machine" data-composer-machine
+            >{t('machines.runningOn', { name: viewedMachineName() })}</span
+          >{/if}<span class="pi-chat-cwd" title={t('composer.copyPath')} data-cwd={cwd}
+          >cwd: {cwd}</span
         ><span class="pi-chat-focus-shortcut">{t('composer.focusShortcut')}</span>
       </div>{/if}
     {#if !chatAvailable}<div class="pi-chat-disabled-notice">{chatDisabledReason}</div>{/if}

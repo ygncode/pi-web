@@ -124,6 +124,19 @@ body.pi-palette-open { overflow: hidden; }
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+.palette-machines {
+    max-height: 132px;
+    padding: 0 6px 6px;
+    flex-shrink: 0;
+    overflow-y: auto;
+}
+.palette-machine {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    text-decoration: none;
+}
 .palette-empty { padding: 10px; color: var(--muted); }
 .palette-section-title {
     border-top: 1px solid var(--dim);

@@ -2903,7 +2903,8 @@
 
     .session-header-new,
     .session-header-schedules,
-    .session-header-projects {
+    .session-header-projects,
+    .session-header-machine {
       height: 24px;
       padding: 0 9px 0 7px;
       font-size: 11px;
@@ -2936,7 +2937,8 @@
     }
 
     .session-header-schedules,
-    .session-header-projects {
+    .session-header-projects,
+    .session-header-machine {
       background: color-mix(in srgb, var(--surface) 54%, transparent);
       color: var(--muted);
       border: 1px solid color-mix(in srgb, var(--dim) 76%, transparent);
@@ -2945,7 +2947,8 @@
     }
 
     /* Sits in the left group, which already supplies its own gap. */
-    .session-header-projects {
+    .session-header-projects,
+    .session-header-machine {
       margin-right: 0;
     }
 
@@ -2959,10 +2962,116 @@
     .session-header-schedules:hover,
     .session-header-schedules:active,
     .session-header-projects:hover,
-    .session-header-projects:active {
+    .session-header-projects:active,
+    .session-header-machine:hover,
+    .session-header-machine:active,
+    .session-header-machine[aria-expanded="true"] {
       color: var(--text);
       background: var(--pi-menu-bg);
       border-color: var(--pi-menu-border);
+    }
+
+    .session-header-machine {
+      gap: 6px;
+      min-width: 44px;
+      max-width: 180px;
+      flex-shrink: 1;
+    }
+
+    .session-header-machine-name {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .session-header-machine-chevron {
+      display: inline-flex;
+      flex-shrink: 0;
+    }
+
+    /* The wider left group would run under the centred title, so with a machine
+       button the title takes the space between the groups, as on phones. */
+    .session-header-bar:has(.session-header-machine) .session-header-left {
+      min-width: 0;
+      flex-shrink: 0;
+    }
+    .session-header-bar:has(.session-header-machine) .session-header-title {
+      position: static;
+      transform: none;
+      flex: 1 1 auto;
+      min-width: 0;
+      max-width: none;
+      margin: 0 8px;
+      text-align: center;
+    }
+
+    /* Always shown next to the status in words, so colour is never the only cue. */
+    .machine-dot {
+      width: 7px;
+      height: 7px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+    .machine-dot[data-status="ready"] { background: var(--success); }
+    .machine-dot:is([data-status="unauthorized"], [data-status="outdated"], [data-status="pi_not_ready"]) {
+      background: var(--warning);
+    }
+
+    /* Opaque: the header's own backdrop-filter stops a blur here from working. */
+    .machine-menu {
+      min-width: 230px;
+      max-width: min(340px, calc(100vw - 16px));
+      max-height: calc(100vh - 72px);
+      overflow-y: auto;
+      background: var(--pi-menu-bg);
+    }
+    .machine-menu:focus { outline: none; }
+    .machine-menu-heading {
+      padding: 5px 10px 3px;
+      color: var(--pi-menu-muted-color);
+      font-size: 11px;
+    }
+    .machine-menu-item { text-decoration: none; }
+    .machine-menu-check {
+      width: 14px;
+      display: inline-flex;
+      flex-shrink: 0;
+    }
+    .machine-menu-name {
+      min-width: 0;
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .machine-menu-status {
+      flex-shrink: 0;
+      color: var(--pi-menu-muted-color);
+      font-size: 11px;
+    }
+    .machine-menu-error {
+      padding: 7px 10px;
+      color: var(--danger);
+      font-size: 11px;
+      overflow-wrap: anywhere;
+    }
+    @media (hover: none) {
+      .machine-menu-item { min-height: 44px; }
+    }
+
+    .machine-unavailable-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 22px;
+    }
+    .machine-unavailable-actions > * {
+      font: inherit;
+      font-size: 13px;
+      text-decoration: none;
     }
 
     .session-header-shortcuts-help {
@@ -3005,6 +3114,16 @@
       .session-header-new-label,
       .session-header-schedules-label,
       .session-header-projects-label {
+        display: none;
+      }
+
+      .session-header-machine {
+        height: 28px;
+        padding: 0 7px;
+        max-width: 96px;
+      }
+
+      .session-header-machine-chevron {
         display: none;
       }
 
@@ -4946,6 +5065,15 @@
       border-top: none;
     }
     .pi-chat-cwd { color: var(--muted); opacity: 0.85; }
+    .pi-chat-machine {
+      max-width: 45%;
+      flex-shrink: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text-soft);
+      font-size: 11px;
+    }
 
     .pi-chat-toolbar-left {
       display: flex;

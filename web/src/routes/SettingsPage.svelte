@@ -13,6 +13,7 @@
   import SessionTitleSettings from '../components/settings/SessionTitleSettings.svelte';
   import { t } from '../shared/i18n.js';
   import { navigate } from '../shared/navigation.js';
+  import { pageUrl, routePath } from '../shared/machine.js';
   import { loadSettings, persistSetting } from '../settings/settings-support.js';
   import { createAppEvents } from '../shared/app-events.js';
   import { applyRemoteSettings } from '../shared/settings-live.js';
@@ -36,6 +37,7 @@
     { id: 'notifications', labelKey: 'settings.notifications' },
     { id: 'catGatekeeper', labelKey: 'settings.catGatekeeper' },
     { id: 'mcpServers', labelKey: 'settings.mcpServers' },
+    { id: 'machines', labelKey: 'machines.title' },
     { id: 'about', labelKey: 'settings.about' },
   ];
   const sectionIds = new Set(sections.map((s) => s.id));
@@ -93,7 +95,7 @@
     if (cameFromApp && window.history && window.history.length > 1) {
       window.history.back();
     } else {
-      navigate('/');
+      navigate(pageUrl('/'));
     }
   }
 
@@ -120,7 +122,7 @@
       cameFromApp =
         !!ref &&
         new URL(ref).origin === window.location.origin &&
-        new URL(ref).pathname !== '/settings';
+        routePath(new URL(ref).pathname) !== '/settings';
     } catch {
       cameFromApp = false;
     }
@@ -176,7 +178,7 @@
         {t('settings.title')}
       </button>
     {:else}
-      <a class="session-header-back" href="/" onclick={onHomeBack}>
+      <a class="session-header-back" href={pageUrl('/')} onclick={onHomeBack}>
         <span>←</span>
         {cameFromApp ? t('common.back') : t('session.back')}
       </a>

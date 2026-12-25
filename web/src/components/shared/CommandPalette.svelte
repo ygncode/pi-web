@@ -1,5 +1,6 @@
 <script module>
   import { getSessionRuntime } from '../../session/session-runtime-context.js';
+  import { pageUrl } from '../../shared/machine.js';
 
   function sessionTitle(session) {
     return session.title || session.Name || session.name || session.ID || session.id || 'Session';
@@ -12,7 +13,7 @@
   function sessionHref(session) {
     return (
       session.href ||
-      (sessionId(session) ? '/session?id=' + encodeURIComponent(sessionId(session)) : '')
+      (sessionId(session) ? pageUrl('/session?id=' + encodeURIComponent(sessionId(session))) : '')
     );
   }
 
@@ -61,6 +62,8 @@
   import { createStatusEvents } from '../../shared/status-events.js';
   import { matchesSessionQuery, sessionIndex } from '../../index/session-index.svelte.js';
   import { getSpinnerConfig } from '../../session/live/chat-preview.js';
+  import { machinesStore, refreshMachines } from '../../shared/machines-store.svelte.js';
+  import { machineEntries, machineStatusLabel } from '../machines/machine-entries.js';
 
   let {
     limit = 8,
@@ -81,8 +84,8 @@
   let open = $state(false);
   let query = $state('');
   let cwd = $state('');
-  // By id, so a live update never moves the selection to another session.
-  let selectedId = $state('');
+  // By key, so a live update never moves the selection to another result.
+  let selectedKey = $state('');
   let spinnerChar = $state('');
   let spinnerStyle = $state('');
   let spinnerTimer = null;
@@ -96,8 +99,24 @@
       .slice(0, limit)
       .map(normalizePaletteSession);
   });
-  const selectedIndex = $derived(visibleSessions.findIndex(({ id }) => id === selectedId));
+  const visibleMachines = $derived(
+    open
+      ? machineEntries().filter(
+          ({ name, current }) =>
+            !current && name.toLowerCase().includes(query.trim().toLowerCase()),
+        )
+      : [],
+  );
+  const resultKeys = $derived([
+    ...visibleSessions.map(({ id }) => id),
+    ...visibleMachines.map(machineKey),
+  ]);
+  const selectedIndex = $derived(resultKeys.indexOf(selectedKey));
   const effectiveRunningSessionIds = $derived(runningSessionIds || observedRunningSessionIds);
+
+  function machineKey({ id }) {
+    return `machine:${id}`;
+  }
 
   function isRunning(session) {
     return effectiveRunningSessionIds.has(session.id);
@@ -124,7 +143,7 @@
     if (!open) return;
     open = false;
     stopSpinner();
-    selectedId = '';
+    selectedKey = '';
     if (clearOnClose) query = '';
     document.body?.classList.remove('pi-palette-open');
     onClose?.();
@@ -145,6 +164,7 @@
     onOpen?.();
     cwd = getCwd?.() || '';
     open = true;
+    if (machinesStore.machines.length > 0) refreshMachines();
     startSpinner();
     document.body?.classList.add('pi-palette-open');
     await tick();
@@ -157,11 +177,11 @@
 
   function handleInput() {
     onQueryChange?.(query);
-    selectedId = '';
+    selectedKey = '';
   }
 
   function select(position) {
-    selectedId = visibleSessions[position]?.id || '';
+    selectedKey = resultKeys[position] || '';
     resultButtons[position]?.scrollIntoView?.({ block: 'nearest' });
   }
 
@@ -188,7 +208,7 @@
       return;
     }
     if (!shouldHandle) return;
-    const last = visibleSessions.length - 1;
+    const last = resultKeys.length - 1;
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       select(Math.min(selectedIndex + 1, last));
@@ -197,7 +217,7 @@
     if (e.key === 'ArrowUp') {
       e.preventDefault();
       if (selectedIndex === 0) {
-        selectedId = '';
+        selectedKey = '';
         inputEl?.focus();
       } else select(selectedIndex === -1 ? last : selectedIndex - 1);
       return;
@@ -207,6 +227,9 @@
       if (visibleSessions[index]) {
         e.preventDefault();
         selectVisible(index);
+      } else if (resultKeys[index]) {
+        e.preventDefault();
+        resultButtons[index].click();
       }
     }
   }
@@ -320,6 +343,27 @@
         {/each}
       {/if}
     </div>
+    {#if visibleMachines.length > 0}
+      <div class="palette-section-title">{t('machines.switch')}</div>
+      <div class="palette-machines">
+        {#each visibleMachines as machine, i (machine.id)}
+          {@const position = visibleSessions.length + i}
+          <a
+            class="palette-result palette-machine"
+            class:palette-result--selected={position === selectedIndex}
+            href={pageUrl('/', machine.id)}
+            rel="external"
+            data-palette-machine={machine.id}
+            bind:this={resultButtons[position]}
+            onclick={close}
+          >
+            <span class="machine-dot" data-status={machine.status}></span>
+            <span class="palette-result-title">{machine.name}</span>
+            <span class="machine-menu-status">{machineStatusLabel(machine.status)}</span>
+          </a>
+        {/each}
+      </div>
+    {/if}
     <div class="palette-section-title">{t('palette.actions')}</div>
     <button class="palette-action" type="button" data-new-session-btn onclick={startNewSession}
       >{t('palette.newSession')}</button
