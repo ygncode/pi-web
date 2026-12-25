@@ -107,6 +107,17 @@ parses the live app and reports any machine-owned URL or page link that skips th
 helpers, and any hub-owned URL that uses them. An endpoint it doesn't know counts
 as machine-owned.
 
+**Event streams.** Browsers allow six HTTP/1.1 connections per host across all
+tabs, and every event stream holds one. So a page on another machine opens only
+that machine's streams, two on a session page, and none to the hub. Instead,
+`app-events.js` fetches the hub's settings and theme list whenever the page
+becomes visible again, and applies them like a live event. A theme or language
+changed elsewhere therefore shows on returning to the tab. If the CSS of an
+existing theme is edited elsewhere, the page shows it after a reload.
+
+Over plain HTTP a third session tab still stalls, on the hub's own pages too. The
+Tailscale HTTPS URL uses HTTP/2, which does not have this limit.
+
 The static export has no server and no machines.
 
 ## Security

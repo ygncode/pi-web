@@ -256,7 +256,7 @@ One pi-web can show and continue the pi sessions on your other machines, for exa
 2. Open **Settings → Machines** and choose **Add machine**.
 3. Enter the Tailscale URL and the other machine's token, choose **Test connection**, then save.
 
-The header now has a button with the current machine's name. Everything on the page belongs to that machine: projects, sessions, files, git, schedules, notes, models and MCP servers. Your theme, fonts, language and sounds stay the same on all of them. You can have different machines open in different tabs.
+The header now has a button with the current machine's name. Everything on the page belongs to that machine: projects, sessions, files, git, schedules, notes, models and MCP servers. Your theme, fonts, language and sounds stay the same on all of them. You can have different machines open in different tabs. To keep several session tabs open at once, use the Tailscale HTTPS URL: over `http://127.0.0.1` a third one can stop loading.
 
 | Status | What to do |
 |---|---|

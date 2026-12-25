@@ -2,7 +2,7 @@
   import { t } from '../../shared/i18n.js';
   import { onMount } from 'svelte';
   import UserThemesSettings from './UserThemesSettings.svelte';
-  import { applyTheme, paintThemeBackground } from '../../shared/theme.js';
+  import { switchToTheme, paintThemeBackground } from '../../shared/theme.js';
   import { createAppEvents } from '../../shared/app-events.js';
   import { fetchThemes, listUserThemes, syncUserThemeLinks } from '../../shared/user-themes.js';
   import { applyFonts } from '../../shared/fonts.js';
@@ -80,8 +80,8 @@
   }
 
   function commitTheme(value) {
-    applyTheme(window, document, value);
-    onSaved();
+    onSave('pi-web-theme', value);
+    switchToTheme(window, document, value);
   }
 
   function commitSize(kind, value) {

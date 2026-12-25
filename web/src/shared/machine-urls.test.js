@@ -181,20 +181,12 @@ function findProblems(sources) {
       if (!kind || (kind === 'home' && !isLink(parents, node))) continue;
       found.push({ node, url, kind, use: useOf(file, node) });
     }
-    // app-events.js carries both hub events (themes) and the machine's.
-    const servesBoth =
-      file === 'shared/app-events.js' &&
-      found.some(({ url, use }) => url.startsWith('/events') && ['wrapped', 'both'].includes(use));
     for (const { node, url, kind, use } of found) {
       const line = source.slice(0, node.start - (file.endsWith('.svelte') ? 0 : 8)).split('\n');
       const at = `${file}:${line.length} ${url}`;
       if (kind === 'hub' && ['wrapped', 'both'].includes(use))
         problems.push(`${at} (hub-owned, keep it plain)`);
-      if (
-        kind !== 'hub' &&
-        ['plain', 'both'].includes(use) &&
-        !(servesBoth && url.startsWith('/events'))
-      ) {
+      if (kind !== 'hub' && ['plain', 'both'].includes(use)) {
         problems.push(`${at} (needs ${kind === 'machine' ? 'apiUrl' : 'pageUrl'})`);
       }
     }
@@ -311,15 +303,6 @@ describe('the URL check', () => {
     expect(findProblems({ 'a.js': `fetch(apiUrl('/api/themes'));` })).toEqual([
       'a.js:1 /api/themes (hub-owned, keep it plain)',
     ]);
-  });
-
-  it('lets app-events.js use both event streams, but not only the hub one', () => {
-    const plain = `open('/events?id=a');`;
-    expect(findProblems({ 'shared/app-events.js': plain })).toHaveLength(1);
-    const both = `${plain}\nopen(apiUrl('/events?id=a'));`;
-    expect(findProblems({ 'shared/app-events.js': both })).toEqual([]);
-    const shared = `const url = '/events?id=a';\nopen(url);\nopen(apiUrl(url));`;
-    expect(findProblems({ 'shared/app-events.js': shared })).toEqual([]);
   });
 });
 

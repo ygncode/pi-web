@@ -2,11 +2,14 @@
   import { t } from '../../shared/i18n.js';
   import { icon, Pencil, Plus, Trash2 } from '../../shared/icons.js';
   import { confirmDialog } from '../../shared/confirm-dialog.svelte.js';
+  import { currentMachineId } from '../../shared/machine.js';
+  import { paintThemeBackground } from '../../shared/theme.js';
   import {
     fetchThemeCss,
     removeTheme,
     saveTheme,
     starterThemeCss,
+    syncUserThemeLinks,
     USER_THEME_NAME_PATTERN,
   } from '../../shared/user-themes.js';
 
@@ -68,7 +71,17 @@
   async function submitForm(e) {
     e.preventDefault();
     const name = form.name.trim();
-    if (await mutate(() => saveTheme(name, form.css, { create: !form.original }))) form = null;
+    const data = await mutate(() => saveTheme(name, form.css, { create: !form.original }));
+    if (!data) return;
+    // On the hub the `themes` event reloads an edited stylesheet; pages on
+    // another machine do not get that event.
+    if (form.original && currentMachineId()) {
+      syncUserThemeLinks(document, data.themes, {
+        changed: name,
+        onLoad: () => paintThemeBackground(window, document),
+      });
+    }
+    form = null;
   }
 
   async function remove(name) {

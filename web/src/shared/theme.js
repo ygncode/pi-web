@@ -122,6 +122,11 @@ export function showTheme(windowImpl, documentImpl, theme, onApplied = () => {})
 export function applyTheme(windowImpl, documentImpl, next, onApplied) {
   next = next || 'dark';
   writeSetting('pi-web-theme', next, { storage: windowImpl.localStorage });
+  switchToTheme(windowImpl, documentImpl, next, onApplied);
+}
+
+/** applyTheme for a caller that saves the setting itself. */
+export function switchToTheme(windowImpl, documentImpl, next, onApplied) {
   try {
     documentImpl.cookie = 'pi-web-theme=' + next + ';path=/;SameSite=Lax;max-age=31536000';
   } catch (e) {}
