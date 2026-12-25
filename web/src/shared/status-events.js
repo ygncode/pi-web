@@ -1,6 +1,6 @@
 import { createAppEvents } from './app-events.js';
 
-function normalizeRunning(payload) {
+export function normalizeRunning(payload) {
   if (!Array.isArray(payload?.running)) return null;
   return {
     ids: payload.running,
@@ -8,7 +8,7 @@ function normalizeRunning(payload) {
   };
 }
 
-function normalizeDelta(payload) {
+export function normalizeDelta(payload) {
   if (!payload || typeof payload.id !== 'string') return null;
   return {
     id: payload.id,
@@ -50,6 +50,8 @@ export function createStatusEvents({
       if (data) onSessionIndex(data);
     },
     message: onMessage,
+    // Another machine's event also proves that the stream is alive.
+    'machine-event': () => {},
   };
   const subscriptions = Object.entries(onEvent).map(([event, handle]) =>
     createAppEvents({

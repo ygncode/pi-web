@@ -246,8 +246,20 @@
     const machineEvents = remote
       ? createAppEvents({ event: 'error', onEvent: checkMachine })
       : null;
+    // The stream of all machines stays open when this one goes offline, and
+    // reports it instead.
+    const connectionEvents = remote
+      ? createAppEvents({
+          event: 'machine-event',
+          onEvent: (payload) => {
+            if (payload?.machine !== currentMachineId() || payload.event !== 'connection') return;
+            if (!payload.data.online || machineErrorCode) checkMachine();
+          },
+        })
+      : null;
     checkMachine();
     machineEvents?.connect();
+    connectionEvents?.connect();
     const retryTimer = remote
       ? setInterval(() => {
           if (machineErrorCode) checkMachine();
@@ -262,6 +274,7 @@
       active = false;
       clearInterval(retryTimer);
       machineEvents?.cleanup();
+      connectionEvents?.cleanup();
       themeEvents.cleanup();
       window.removeEventListener('popstate', syncPath);
       window.removeEventListener('pi:locationchange', syncPath);
