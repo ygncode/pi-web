@@ -1,4 +1,5 @@
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
+import { randomInt } from "node:crypto";
 import { createServer } from "node:net";
 import { cpSync, existsSync, mkdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
@@ -7,21 +8,25 @@ import { BINARY, FIXTURES_SESSIONS, REPO_ROOT, TMP_DIR } from "./paths";
 /** Directory holding the stub `pi` binary, prepended to PATH so chat works without real pi. */
 const STUB_PI_DIR = join(REPO_ROOT, "e2e", "lib", "stub-pi");
 
-export async function findFreePort(): Promise<number> {
-  return new Promise((resolve, reject) => {
+function canListen(port: number): Promise<boolean> {
+  return new Promise((resolve) => {
     const srv = createServer();
-    srv.unref();
-    srv.on("error", reject);
-    srv.listen(0, "127.0.0.1", () => {
-      const addr = srv.address();
-      if (addr && typeof addr === "object") {
-        const { port } = addr;
-        srv.close(() => resolve(port));
-      } else {
-        srv.close(() => reject(new Error("could not determine free port")));
-      }
-    });
+    srv.on("error", () => resolve(false));
+    srv.listen(port, "127.0.0.1", () => srv.close(() => resolve(true)));
   });
+}
+
+/**
+ * A random port below the range the OS hands out itself. Asking the OS (port 0)
+ * can give the same port to two workers before either server has bound it, or
+ * give a stopped server's port away before the spec brings it back.
+ */
+export async function findFreePort(): Promise<number> {
+  for (let attempt = 0; attempt < 50; attempt++) {
+    const port = randomInt(20_000, 30_000);
+    if (await canListen(port)) return port;
+  }
+  throw new Error("could not find a free port");
 }
 
 /** Build the binary only if it is missing. CI is expected to `make build` beforehand. */
