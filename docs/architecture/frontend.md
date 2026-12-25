@@ -138,7 +138,7 @@ See [live-reload.md](../sequence-flows/live-reload.md#3-session-list-updates) fo
   the browser's six-connection-per-host budget
 - `web/src/shared/storage.js` — localStorage helpers
 - `web/src/shared/escape.js` — HTML escaping
-- `web/src/shared/theme.js` — theme toggle (dark/light/nord/dracula/christmas-2026/2027-new-year/custom, then the user's themes)
+- `web/src/shared/theme.js` — theme toggle (dark/light/nord/dracula/christmas-2026/2027-new-year/custom, then the user's themes); `showTheme()` fetches a seasonal theme's stylesheet before switching to it
 - `web/src/shared/user-themes.js` — user themes: `/api/themes` client, and keeping the page's `<link data-user-theme>` stylesheets in step with the `themes` SSE event
 - `web/src/shared/version.js` — pure version formatting/changelog/fetch helpers; `VersionController.svelte` owns the update modal/status UI
 - `web/src/shared/confirm-dialog.svelte.js` — `confirmDialog({ title, message, confirmLabel, danger })` resolves true/false; `ConfirmDialog.svelte` (mounted once in `App.svelte`) renders the request. Used for session, project and schedule delete and for fork-from-message; nothing in the app calls the native `confirm()`
@@ -158,7 +158,7 @@ See [live-reload.md](../sequence-flows/live-reload.md#3-session-list-updates) fo
 | Settings CSS | `internal/ui/embedded/styles/settings.css` | inlined in SPA shell |
 | Schedules CSS | `internal/ui/embedded/styles/schedules.css` | inlined in SPA shell |
 | Session CSS | `internal/ui/embedded/styles/session.css` | inlined in SPA shell + export |
-| Seasonal theme CSS | `internal/ui/embedded/styles/christmas-2026.css`, `2027-new-year.css` | inlined last in SPA shell + export + login gate |
+| Seasonal theme CSS | `internal/ui/embedded/styles/christmas-2026.css`, `2027-new-year.css` | `/themes/<name>.css`, linked only while that theme is active; embedded in an export that uses it |
 | Menu CSS | `internal/ui/embedded/styles/menu.css` | inlined in SPA shell |
 | Palette CSS | `internal/ui/embedded/styles/palette.css` | inlined in SPA shell |
 | Custom themes | `~/.pi/agent/pi-web/custom-themes.css` (optional) | `/custom-themes.css` |
@@ -171,4 +171,4 @@ See [live-reload.md](../sequence-flows/live-reload.md#3-session-list-updates) fo
 
 ## Theme System
 
-The live SPA shell uses `theme.css`, `index.css`, `settings.css`, `schedules.css`, `session.css`, `menu.css`, `palette.css`, `christmas-2026.css`, and `2027-new-year.css` from `internal/ui/embedded/styles/`. They are inlined into the shell (the only standalone CSS routes are the user's own: `/custom-themes.css` and `/themes/<name>.css`, see [design-system.md](../design/design-system.md)). Svelte components must not use scoped `<style>` blocks: the export bundle compiles with `emitCss: false`, so scoped CSS would diverge between live and export. `web/src/no-scoped-styles.test.js` enforces this. The shell still injects the server-backed theme and font variables before the app starts so first paint matches the installed PWA theme without a flash. It also sets `<html lang>` to the saved locale and embeds `<script id="pi-web-settings-boot" type="application/json">` with the `pi-web:v1:locale` and `pi-web:v1:custom-languages` values (via `ui.SetLocaleProvider` → `Server.LocaleSettings`), so the SPA can seed i18n before mount even on a fresh origin with empty localStorage. The export/share snapshot uses its own document start and never includes it.
+The live SPA shell uses `theme.css`, `index.css`, `settings.css`, `schedules.css`, `session.css`, `menu.css`, and `palette.css` from `internal/ui/embedded/styles/`. They are inlined into the shell. The standalone CSS routes are the user's own, `/custom-themes.css` and `/themes/<name>.css`, plus the two seasonal built-in themes, which are also served at `/themes/<name>.css` and linked only while active (see [design-system.md](../design/design-system.md)). Svelte components must not use scoped `<style>` blocks: the export bundle compiles with `emitCss: false`, so scoped CSS would diverge between live and export. `web/src/no-scoped-styles.test.js` enforces this. The shell still injects the server-backed theme and font variables before the app starts so first paint matches the installed PWA theme without a flash. It also sets `<html lang>` to the saved locale and embeds `<script id="pi-web-settings-boot" type="application/json">` with the `pi-web:v1:locale` and `pi-web:v1:custom-languages` values (via `ui.SetLocaleProvider` → `Server.LocaleSettings`), so the SPA can seed i18n before mount even on a fresh origin with empty localStorage. The export/share snapshot uses its own document start and never includes it.

@@ -36,11 +36,24 @@ This document details the core design system for `pi-web`. The design system is 
 
 ### E. Christmas 2026 (`[data-theme="christmas-2026"]`)
 - **Theme Color:** `#0f1f1a`
-- **Contrast Style:** Evergreen night with gold accents (`#e9c46a`) and cranberry messages. Unlike the others it also decorates the page (falling snow, string lights, candy-cane ribbons, pines), so it lives in its own stylesheet, `christmas-2026.css`, inlined after every other one. Its animations stop under `prefers-reduced-motion`.
+- **Contrast Style:** Evergreen night with gold accents (`#e9c46a`) and cranberry messages. Unlike the others it also decorates the page (falling snow, string lights, candy-cane ribbons, pines), so it lives in its own stylesheet, `christmas-2026.css`. Its animations stop under `prefers-reduced-motion`.
 
 ### F. New Year 2027 (`[data-theme="2027-new-year"]`)
 - **Theme Color:** `#0b0e23`
-- **Contrast Style:** Midnight blue with gold foil accents (`#f2c66d`) and royal purple messages. It decorates the page too (starry sky, city skyline, gold foil buttons) and lives in `2027-new-year.css`, inlined last like Christmas 2026. Nothing loops behind the text: fireworks play once when the page opens and once each time a run starts (keyed off `.pi-chat-status.running`). That motion is CSS on still images, because a browser plays an SVG image's own animation once and never restarts it.
+- **Contrast Style:** Midnight blue with gold foil accents (`#f2c66d`) and royal purple messages. It decorates the page too (starry sky, city skyline, gold foil buttons) and lives in `2027-new-year.css`. Nothing loops behind the text: fireworks play once when the page opens and once each time a run starts (keyed off `.pi-chat-status.running`). That motion is CSS on still images, because a browser plays an SVG image's own animation once and never restarts it.
+
+### How the two seasonal themes are loaded
+
+Their stylesheets are heavy (19 KB and 54 KB, mostly inline SVG artwork), so no page inlines them. A page pays for one only while that theme is in use:
+
+1. **Page load.** When the saved theme is a seasonal one, the server links its stylesheet in `<head>`, after the built-in styles and before the user's (`ui.seasonalThemeLink`):
+   ```html
+   <link rel="stylesheet" href="/themes/2027-new-year.css" data-builtin-theme="2027-new-year">
+   ```
+   A stylesheet link blocks rendering, so the first paint, and every reload, already has the theme. The login gate links it the same way, from the theme cookie. On any other theme nothing is linked and nothing is fetched.
+2. **Serving.** `/themes/<name>.css` serves both user themes and these two (`ui.SeasonalThemeCSS`). The built-in ones carry an `ETag` and `Cache-Control: no-cache`, so a reload revalidates and gets a `304`, not the artwork again. The built-in name always wins over a user file of the same name.
+3. **Switching.** `showTheme()` in `web/src/shared/theme.js` adds the `<link>` when a seasonal theme is picked and sets `data-theme` only once it has loaded, so the page never shows the theme half-styled; the previous theme stays until then. The Settings menu, the theme shortcut and a theme change arriving over SSE from another tab all go through it. A stylesheet that fails to load is removed and the theme is not applied.
+4. **Export.** An export or shared snapshot cannot link back to the server, so it embeds the chosen seasonal theme in `<style data-builtin-theme>`, and only that one. Its theme toggle offers a seasonal theme only when that element is present.
 
 ---
 

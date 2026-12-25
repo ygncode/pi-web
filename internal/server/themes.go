@@ -1,11 +1,14 @@
 package server
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"net/http"
 	"os"
 	"path/filepath"
 	"sort"
 	"strings"
+	"time"
 
 	"pi-web/internal/agentdir"
 	"pi-web/internal/ui"
@@ -68,10 +71,15 @@ func (s *Server) notifyThemesChanged(changed string) {
 	}
 }
 
-// handleUserThemeCSS serves /themes/<name>.css. Public like /custom-themes.css:
-// the login gate links it before the user authenticates.
+// handleUserThemeCSS serves /themes/<name>.css: a seasonal built-in theme, or
+// one of the user's. Public like /custom-themes.css: the login gate links it
+// before the user authenticates.
 func (s *Server) handleUserThemeCSS(w http.ResponseWriter, r *http.Request) {
 	name, isCSS := strings.CutSuffix(strings.TrimPrefix(r.URL.Path, "/themes/"), ".css")
+	if css, ok := ui.SeasonalThemeCSS(name); isCSS && ok {
+		serveSeasonalThemeCSS(w, r, css)
+		return
+	}
 	if !isCSS || !ui.ValidUserThemeName(name) {
 		http.NotFound(w, r)
 		return
@@ -84,6 +92,17 @@ func (s *Server) handleUserThemeCSS(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/css; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-cache, no-store, must-revalidate")
 	_, _ = w.Write(css)
+}
+
+// serveSeasonalThemeCSS serves a stylesheet compiled into pi-web. It only
+// changes with the binary, so the browser revalidates it against an ETag and a
+// reload costs a 304, not the artwork again.
+func serveSeasonalThemeCSS(w http.ResponseWriter, r *http.Request, css string) {
+	sum := sha256.Sum256([]byte(css))
+	w.Header().Set("Content-Type", "text/css; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-cache")
+	w.Header().Set("ETag", `W/"`+hex.EncodeToString(sum[:8])+`"`)
+	http.ServeContent(w, r, "", time.Time{}, strings.NewReader(css))
 }
 
 func (s *Server) writeThemeList(w http.ResponseWriter) {

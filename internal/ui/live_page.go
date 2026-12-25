@@ -161,6 +161,7 @@ func renderLiveDocumentStart(data liveDocumentData) string {
 	if !persisted {
 		locale = "en"
 	}
+	theme := themeProvider()
 	var b strings.Builder
 	b.WriteString("<!DOCTYPE html>\n<html lang=\"")
 	b.WriteString(htmlLang(locale))
@@ -182,7 +183,7 @@ func renderLiveDocumentStart(data liveDocumentData) string {
 	b.WriteString("<meta name=\"apple-mobile-web-app-status-bar-style\" content=\"black-translucent\">\n")
 	b.WriteString("<meta name=\"apple-mobile-web-app-title\" content=\"Pi Web\">\n")
 	b.WriteString("<meta name=\"pi-web-theme\" content=\"")
-	b.WriteString(template.HTMLEscapeString(themeProvider()))
+	b.WriteString(template.HTMLEscapeString(theme))
 	b.WriteString("\">\n")
 	if persisted {
 		b.WriteString(settingsBootScript(locale, customLanguages))
@@ -192,6 +193,7 @@ func renderLiveDocumentStart(data liveDocumentData) string {
 		b.WriteString(string(data.Styles))
 		b.WriteByte('\n')
 	}
+	b.WriteString(seasonalThemeLink(theme))
 	b.WriteString("<link rel=\"stylesheet\" href=\"/custom-themes.css\">\n")
 	b.WriteString(userThemeLinks())
 	fontUI, fontContent, fontCode, fontUISize, fontContentSize := fontProvider()
@@ -240,8 +242,14 @@ func themeBootScript(defaultTheme string) template.HTML {
   var STORAGE_KEY = 'pi-web-theme';
   // Built-ins, then the user's themes: one linked stylesheet each (a <style> in
   // exports). Read on every toggle because themes can be added without a reload.
+  // A seasonal theme is offered only when its stylesheet is in the document: a
+  // live page links the active one, an export embeds the chosen one.
   function themeList(){
-    var themes = ['dark', 'light', 'nord', 'dracula', 'christmas-2026', '2027-new-year', 'custom'];
+    var themes = ['dark', 'light', 'nord', 'dracula'];
+    ['christmas-2026', '2027-new-year'].forEach(function(name){
+      if(document.querySelector('[data-builtin-theme="' + name + '"]')) themes.push(name);
+    });
+    themes.push('custom');
     document.querySelectorAll('[data-user-theme]').forEach(function(el){
       var name = el.getAttribute('data-user-theme');
       if(themes.indexOf(name) === -1) themes.push(name);
