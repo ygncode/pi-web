@@ -196,7 +196,15 @@ func NewPiWorkerWithStream(sessionPath string, sinks WorkerSinks) (workers.ChatW
 	return worker, nil
 }
 
+// ErrCompactAsPrompt refuses "/compact" as a prompt. pi's prompt path does
+// not know the command, so the model would get it as text; callers compact
+// through Compact instead. This is the last line: nothing gets past it.
+var ErrCompactAsPrompt = errors.New("/compact is not a prompt; use the compact command")
+
 func (w *piRPCWorker) Prompt(ctx context.Context, chat chat.Request) error {
+	if isCompactCommand(chat.Message) {
+		return ErrCompactAsPrompt
+	}
 	w.touch()
 	w.mu.Lock()
 	if w.manualCompactionRunningLocked() {

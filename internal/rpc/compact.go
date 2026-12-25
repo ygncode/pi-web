@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"pi-web/internal/chat"
 	"pi-web/internal/workers"
 )
 
@@ -66,6 +67,11 @@ func (r compactionResult) outcome() workers.Compaction {
 		EstimatedTokensAfter: r.EstimatedTokensAfter,
 		FirstKeptEntryID:     r.FirstKeptEntryID,
 	}
+}
+
+func isCompactCommand(message string) bool {
+	_, ok := chat.CompactCommand(message)
+	return ok
 }
 
 func unixMillis() int64 { return time.Now().UnixMilli() }

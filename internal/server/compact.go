@@ -1,0 +1,211 @@
+package server
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"net/http"
+	"os"
+	"strings"
+	"time"
+
+	"pi-web/internal/chat"
+	"pi-web/internal/sessions"
+	"pi-web/internal/workers"
+)
+
+// defaultCompactTimeout bounds one compaction. pi summarises with the
+// session's model and retries transient provider errors itself, so a large
+// context can take minutes; past this the compaction is aborted so the
+// session never stays busy behind a pi that stopped answering.
+const defaultCompactTimeout = 10 * time.Minute
+
+var errSessionRunsOutsidePiWeb = errors.New("this session is running outside pi-web; compact it once that run has finished")
+var errCompactWithImages = errors.New("/compact cannot carry images")
+
+// Reasons a compaction was not started, for the browser to act on.
+const (
+	compactBlockedRunning    = "running"
+	compactBlockedCompacting = "compacting"
+	compactBlockedExternal   = "external"
+)
+
+// startCompaction reserves the session and compacts it in the background.
+// A nil error means the compaction was accepted; how it ends is reported
+// through /api/worker-status and the `compaction` SSE event.
+func (s *Server) startCompaction(sessionID, sessionPath, customInstructions string) error {
+	if s.chatSender == nil {
+		return errors.New("chat unavailable")
+	}
+	// A terminal pi holds its own copy of the session tree; compacting from
+	// pi-web's worker at the same time would branch the session.
+	if s.runsOutsidePiWeb(sessionID) {
+		return errSessionRunsOutsidePiWeb
+	}
+	run, err := s.chatSender.StartCompaction(sessionID, sessionPath, customInstructions)
+	if err != nil {
+		return err
+	}
+	s.markCompactionOnly(sessionID)
+	timeout := s.compactTimeout
+	if timeout <= 0 {
+		timeout = defaultCompactTimeout
+	}
+	finish := func(ctx context.Context) {
+		outcome := run(ctx)
+		if outcome.State == workers.CompactionFailed {
+			fmt.Fprintf(os.Stderr, "compact failed for %s: %s\n", sessionID, outcome.Error)
+		}
+		// The running-to-idle change this reports also wakes the queue
+		// drainer for the messages that were sent while it ran.
+		s.BroadcastCompaction(sessionID, outcome)
+		s.broadcast(sessionID, "reload")
+	}
+	if !s.startTask(func(taskCtx context.Context) {
+		ctx, cancel := context.WithTimeout(taskCtx, timeout)
+		defer cancel()
+		finish(ctx)
+	}) {
+		// Shutting down: release the reservation without asking pi.
+		cancelled, cancel := context.WithCancel(context.Background())
+		cancel()
+		finish(cancelled)
+		return errors.New("server is shutting down")
+	}
+	s.recomputeAndBroadcastStatus(sessionID)
+	return nil
+}
+
+// BroadcastCompaction tells the session's open tabs that its compaction
+// state changed, so they refresh /api/worker-status now instead of on the
+// next poll. The event is only a nudge: a dropped one costs a poll interval.
+func (s *Server) BroadcastCompaction(sessionID string, compaction workers.Compaction) {
+	if sessionID == "" || sessionID == globalSessID {
+		return
+	}
+	if msg, err := formatSSEJSONEvent("compaction", compaction); err == nil {
+		s.broadcast(sessionID, msg)
+	}
+	s.recomputeAndBroadcastStatus(sessionID)
+}
+
+func manualCompactionRunning(status workers.WorkerStatus) bool {
+	return status.Compaction != nil &&
+		status.Compaction.State == workers.CompactionRunning &&
+		status.Compaction.Reason == workers.CompactionReasonManual
+}
+
+// markCompactionOnly notes that the session's current busy period began as a
+// manual compaction. noteRunningKind clears it once anything else runs. A
+// session still counted as running from a response that just finished keeps
+// that response's notification.
+func (s *Server) markCompactionOnly(sessionID string) {
+	s.lastKnownMu.Lock()
+	defer s.lastKnownMu.Unlock()
+	if _, alreadyRunning := s.lastKnown[sessionID]; alreadyRunning {
+		return
+	}
+	if s.compactionOnly == nil {
+		s.compactionOnly = make(map[string]bool)
+	}
+	s.compactionOnly[sessionID] = true
+}
+
+// noteRunningKind is called whenever a session is seen running. A busy
+// period stays "compaction only" while a manual compaction is all that runs.
+func (s *Server) noteRunningKind(sessionID string) {
+	if s.chatSender != nil && manualCompactionRunning(s.chatSender.Status(sessionID)) {
+		return
+	}
+	s.lastKnownMu.Lock()
+	delete(s.compactionOnly, sessionID)
+	s.lastKnownMu.Unlock()
+}
+
+// endedCompactionOnly reports, once, whether the busy period that just ended
+// was only a manual compaction: no response became ready, so there is
+// nothing to notify about.
+func (s *Server) endedCompactionOnly(sessionID string) bool {
+	s.lastKnownMu.Lock()
+	defer s.lastKnownMu.Unlock()
+	only := s.compactionOnly[sessionID]
+	delete(s.compactionOnly, sessionID)
+	return only
+}
+
+func writeCompactRefused(w http.ResponseWriter, err error) {
+	payload := map[string]any{"error": err.Error()}
+	status := http.StatusConflict
+	switch {
+	case errors.Is(err, workers.ErrCompacting):
+		payload["reason"] = compactBlockedCompacting
+	case errors.Is(err, workers.ErrWorkerBusy):
+		payload["reason"] = compactBlockedRunning
+	case errors.Is(err, errSessionRunsOutsidePiWeb):
+		payload["reason"] = compactBlockedExternal
+	default:
+		status = http.StatusServiceUnavailable
+	}
+	writeJSON(w, status, payload)
+}
+
+// handleCompact starts a manual compaction: 202 once accepted, 409 with a
+// reason when the session is busy.
+func (s *Server) handleCompact(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeJSONError(w, http.StatusMethodNotAllowed, "method not allowed")
+		return
+	}
+	resolved, err := sessions.ResolveByID(s.sessionsDir, r.URL.Query().Get("id"))
+	if resolveOrWriteError(w, err) {
+		return
+	}
+	if !resolved.Session.ChatAvailable {
+		writeJSONError(w, http.StatusConflict, resolved.Session.ChatDisabledReason)
+		return
+	}
+	var body struct {
+		CustomInstructions string `json:"customInstructions"`
+	}
+	// The body is optional: a plain POST compacts without instructions.
+	if r.ContentLength != 0 && !decodeJSONBody(w, r, &body) {
+		return
+	}
+	if err := s.startCompaction(resolved.Session.ID, resolved.Path, strings.TrimSpace(body.CustomInstructions)); err != nil {
+		writeCompactRefused(w, err)
+		return
+	}
+	writeJSON(w, http.StatusAccepted, map[string]any{"ok": true, "status": "compacting"})
+}
+
+// compactInsteadOfChat handles a chat message that is the /compact command.
+// Reports whether it wrote the response.
+func (s *Server) compactInsteadOfChat(w http.ResponseWriter, sessionID, sessionPath string, chatReq chat.Request) bool {
+	instructions, ok := chat.CompactCommand(chatReq.Message)
+	if !ok {
+		return false
+	}
+	if len(chatReq.Images) > 0 {
+		writeJSONError(w, http.StatusBadRequest, errCompactWithImages.Error())
+		return true
+	}
+	if err := s.startCompaction(sessionID, sessionPath, instructions); err != nil {
+		writeCompactRefused(w, err)
+		return true
+	}
+	writeJSON(w, http.StatusAccepted, map[string]any{"ok": true, "status": "compacting"})
+	return true
+}
+
+// queueBehindCompaction parks a message in the chat queue while the session
+// compacts; pi rejects prompts until it is done. The drainer sends it then.
+func (s *Server) queueBehindCompaction(sessionID string, chatReq chat.Request) error {
+	if s.chatQueue == nil {
+		return errors.New("chat queue unavailable")
+	}
+	if _, err := s.chatQueue.Add(sessionID, chatReq.Message, chatReq.Message, chatReq.Images); err != nil {
+		return err
+	}
+	s.notifyQueueChanged(sessionID)
+	return nil
+}

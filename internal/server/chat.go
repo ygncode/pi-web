@@ -21,6 +21,9 @@ type ChatSender interface {
 	SetModel(ctx context.Context, sessionID, sessionPath, provider, modelID string) error
 	SetThinkingLevel(ctx context.Context, sessionID, sessionPath, level string) error
 	Abort(ctx context.Context, sessionID string) error
+	// StartCompaction reserves the session for a manual compaction and
+	// returns the function that runs it to the end (see workers.Manager).
+	StartCompaction(sessionID, sessionPath, customInstructions string) (run func(context.Context) workers.Compaction, err error)
 	GetState(ctx context.Context, sessionID string) (workers.WorkerStatus, error)
 	GetCommands(ctx context.Context, sessionID string) ([]workers.SlashCommand, bool, error)
 	Status(sessionID string) workers.WorkerStatus
@@ -52,12 +55,28 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 	}
 	sessionID := resolved.Session.ID
 	sessionPath := resolved.Path
+	if s.compactInsteadOfChat(w, sessionID, sessionPath, chatReq) {
+		return
+	}
 	if s.runsOutsidePiWeb(sessionID) {
 		s.queueBehindExternalRun(w, sessionID, chatReq)
 		return
 	}
+	if manualCompactionRunning(s.chatSender.Status(sessionID)) {
+		if err := s.queueBehindCompaction(sessionID, chatReq); err != nil {
+			s.writeQueueAddError(w, err)
+			return
+		}
+		writeJSON(w, http.StatusAccepted, map[string]any{"ok": true, "status": "queued", "compacting": true})
+		return
+	}
 	if !s.startTask(func(ctx context.Context) {
-		if err := s.chatSender.Send(ctx, sessionID, sessionPath, chatReq); err != nil && !errors.Is(err, context.Canceled) {
+		err := s.chatSender.Send(ctx, sessionID, sessionPath, chatReq)
+		if errors.Is(err, workers.ErrCompacting) {
+			// A compaction started between the check above and the send.
+			err = s.queueBehindCompaction(sessionID, chatReq)
+		}
+		if err != nil && !errors.Is(err, context.Canceled) {
 			fmt.Fprintf(os.Stderr, "chat send failed for %s: %v\n", sessionID, err)
 		}
 	}) {
@@ -165,6 +184,12 @@ func (s *Server) handleCancelChat(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := s.chatSender.Abort(r.Context(), resolved.Session.ID); err != nil {
+		if errors.Is(err, workers.ErrCompactionNotCancelled) {
+			// pi before 0.85.0: the compaction keeps running. Say so instead
+			// of showing a session that looks stopped.
+			writeJSON(w, http.StatusConflict, map[string]any{"error": err.Error(), "compacting": true})
+			return
+		}
 		writeJSONError(w, http.StatusInternalServerError, err.Error())
 		return
 	}
@@ -203,16 +228,24 @@ func (s *Server) queueBehindExternalRun(w http.ResponseWriter, sessionID string,
 	}
 	// Images wait in the queue with the message and go out with it.
 	_, err := s.chatQueue.Add(sessionID, chatReq.Message, chatReq.Message, chatReq.Images)
-	switch {
-	case errors.Is(err, chatqueue.ErrQueuedImagesTooLarge):
+	if errors.Is(err, chatqueue.ErrQueuedImagesTooLarge) {
 		writeJSON(w, http.StatusRequestEntityTooLarge, map[string]any{"error": err.Error(), "external": true})
 		return
-	case err != nil:
-		writeJSONError(w, http.StatusInternalServerError, "add queue item: "+err.Error())
+	}
+	if err != nil {
+		s.writeQueueAddError(w, err)
 		return
 	}
 	s.notifyQueueChanged(sessionID)
 	writeJSON(w, http.StatusAccepted, map[string]any{"ok": true, "status": "queued", "external": true})
+}
+
+func (s *Server) writeQueueAddError(w http.ResponseWriter, err error) {
+	if errors.Is(err, chatqueue.ErrQueuedImagesTooLarge) {
+		writeJSONError(w, http.StatusRequestEntityTooLarge, err.Error())
+		return
+	}
+	writeJSONError(w, http.StatusInternalServerError, "add queue item: "+err.Error())
 }
 
 func (s *Server) piWebRunsSession(sessionID string) bool {
@@ -241,7 +274,9 @@ func (s *Server) handleWorkerStatus(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if s.chatSender != nil {
-		status.ExtensionStatuses = s.chatSender.Status(sessionID).ExtensionStatuses
+		workerStatus := s.chatSender.Status(sessionID)
+		status.ExtensionStatuses = workerStatus.ExtensionStatuses
+		status.Compaction = workerStatus.Compaction
 	}
 	writeJSON(w, 0, status)
 }

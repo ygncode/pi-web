@@ -32,6 +32,9 @@ type fakeSender struct {
 	commands       []workers.SlashCommand
 	commandsReady  bool
 	commandsErr    error
+	compactErr     error
+	compactOutcome workers.Compaction
+	abortErr       error
 
 	// mu guards every field below it. handleNewSession (and friends) initialize
 	// workers on a background goroutine, so the sender methods run concurrently
@@ -52,6 +55,7 @@ type fakeSender struct {
 	getCommandsCalls        int
 	abortCalls              int
 	dismissedStatusKeys     []string
+	compactions             []string
 }
 
 func (f *fakeSender) Send(ctx context.Context, sessionID, sessionPath string, chat chat.Request) error {
@@ -87,7 +91,29 @@ func (f *fakeSender) Abort(ctx context.Context, sessionID string) error {
 	f.mu.Lock()
 	f.abortCalls++
 	f.mu.Unlock()
-	return nil
+	return f.abortErr
+}
+
+// StartCompaction records the request; the returned run reports compactOutcome.
+func (f *fakeSender) StartCompaction(sessionID, sessionPath, customInstructions string) (func(context.Context) workers.Compaction, error) {
+	if f.compactErr != nil {
+		return nil, f.compactErr
+	}
+	f.mu.Lock()
+	f.compactions = append(f.compactions, customInstructions)
+	f.mu.Unlock()
+	return func(context.Context) workers.Compaction {
+		if f.compactOutcome.State == "" {
+			return workers.Compaction{State: workers.CompactionDone}
+		}
+		return f.compactOutcome
+	}, nil
+}
+
+func (f *fakeSender) compactionRequests() []string {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return append([]string(nil), f.compactions...)
 }
 
 func (f *fakeSender) aborts() int {
@@ -120,7 +146,7 @@ func (f *fakeSender) GetCommands(ctx context.Context, sessionID string) ([]worke
 }
 
 func (f *fakeSender) Status(sessionID string) workers.WorkerStatus {
-	if f.status.State != "" || f.status.ThinkingLevel != "" || f.status.Model != "" || f.status.ModelProvider != "" || len(f.status.ExtensionStatuses) > 0 {
+	if f.status.State != "" || f.status.ThinkingLevel != "" || f.status.Model != "" || f.status.ModelProvider != "" || len(f.status.ExtensionStatuses) > 0 || f.status.Compaction != nil {
 		return f.status
 	}
 	return workers.WorkerStatus{State: workers.WorkerStateIdle}

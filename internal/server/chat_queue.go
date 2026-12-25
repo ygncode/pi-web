@@ -103,6 +103,10 @@ func (s *Server) handleChatQueuePost(w http.ResponseWriter, r *http.Request) {
 	if strings.TrimSpace(displayText) == "" {
 		displayText = message
 	}
+	if _, isCompact := chat.CompactCommand(message); isCompact && len(images) > 0 {
+		writeJSONError(w, http.StatusBadRequest, errCompactWithImages.Error())
+		return
+	}
 	item, err := s.chatQueue.Add(sessionID, message, displayText, images)
 	switch {
 	case errors.Is(err, chatqueue.ErrQueuedImagesTooLarge):

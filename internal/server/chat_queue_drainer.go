@@ -5,9 +5,11 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"sync"
 	"time"
 
 	"pi-web/internal/chat"
+	"pi-web/internal/chatqueue"
 	"pi-web/internal/sessions"
 	"pi-web/internal/workers"
 )
@@ -41,6 +43,14 @@ type queueDrainer struct {
 	// on it. The dispatch goroutine will continue in the background; we just
 	// stop blocking the drainer loop on it.
 	dispatchTimeout time.Duration
+
+	// dispatching holds the sessions whose popped item is on its way to the
+	// worker. The send runs on its own goroutine and the session only reports
+	// running once that goroutine reaches the worker manager, so without this
+	// a second wake-up in between pops the next item too, and the two race:
+	// they can arrive in the wrong order, the later one as a steer.
+	dispatchMu  sync.Mutex
+	dispatching map[string]bool
 }
 
 func newQueueDrainer(s *Server) *queueDrainer {
@@ -52,6 +62,7 @@ func newQueueDrainer(s *Server) *queueDrainer {
 		tickPeriod:      5 * time.Second,
 		nowFn:           time.Now,
 		dispatchTimeout: 30 * time.Second,
+		dispatching:     make(map[string]bool),
 	}
 }
 
@@ -110,6 +121,32 @@ func (d *queueDrainer) drainAll() {
 	}
 }
 
+func (d *queueDrainer) isDispatching(sessionID string) bool {
+	d.dispatchMu.Lock()
+	defer d.dispatchMu.Unlock()
+	return d.dispatching[sessionID]
+}
+
+func (d *queueDrainer) setDispatching(sessionID string, dispatching bool) {
+	d.dispatchMu.Lock()
+	defer d.dispatchMu.Unlock()
+	if dispatching {
+		d.dispatching[sessionID] = true
+		return
+	}
+	delete(d.dispatching, sessionID)
+}
+
+// restore puts an item pi never received back at its place in the queue.
+func (d *queueDrainer) restore(item chatqueue.Item, cause error) {
+	if err := d.server.chatQueue.Restore(item); err != nil {
+		fmt.Fprintf(os.Stderr, "queue drainer: restore %s position %d after %q failed: %v\n",
+			item.SessionID, item.Position, cause, err)
+		return
+	}
+	d.server.notifyQueueChanged(item.SessionID)
+}
+
 func (d *queueDrainer) drainSession(sessionID string) {
 	if sessionID == "" {
 		return
@@ -129,7 +166,7 @@ func (d *queueDrainer) drainSession(sessionID string) {
 	// process (a terminal pi) is running it, skip — we'll come back on the
 	// next idle transition (or tick).
 	status := d.server.chatSender.Status(sessionID)
-	if status.State == workers.WorkerStateRunning || d.server.runsOutsidePiWeb(sessionID) {
+	if status.State == workers.WorkerStateRunning || d.server.runsOutsidePiWeb(sessionID) || d.isDispatching(sessionID) {
 		return
 	}
 	// Resolve the on-disk path so chatSender can spawn the worker if needed.
@@ -153,15 +190,37 @@ func (d *queueDrainer) drainSession(sessionID string) {
 		return
 	}
 	req := chat.Request{Message: item.Message, Images: item.Images}
-	d.server.startTask(func(taskCtx context.Context) {
-		ctx, cancel := context.WithTimeout(taskCtx, d.dispatchTimeout)
-		defer cancel()
-		if err := d.server.chatSender.Send(ctx, sessionID, resolved.Path, req); err != nil && !errors.Is(err, context.Canceled) {
-			fmt.Fprintf(os.Stderr,
-				"queue drainer: Send %s position %d failed: %v\n",
-				sessionID, item.Position, err)
+	if instructions, isCompact := chat.CompactCommand(item.Message); isCompact {
+		// A queued "/compact" compacts when its turn comes. Sent as a prompt
+		// it would reach the model as text.
+		if err := d.server.startCompaction(sessionID, resolved.Path, instructions); err != nil {
+			d.restore(item, err)
 		}
-	})
+	} else {
+		d.setDispatching(sessionID, true)
+		started := d.server.startTask(func(taskCtx context.Context) {
+			defer d.setDispatching(sessionID, false)
+			ctx, cancel := context.WithTimeout(taskCtx, d.dispatchTimeout)
+			defer cancel()
+			err := d.server.chatSender.Send(ctx, sessionID, resolved.Path, req)
+			if errors.Is(err, workers.ErrCompacting) {
+				// A compaction got in first. pi never saw the message, so it
+				// goes back to its place and is sent once the compaction ends.
+				d.restore(item, err)
+				return
+			}
+			if err != nil && !errors.Is(err, context.Canceled) {
+				fmt.Fprintf(os.Stderr,
+					"queue drainer: Send %s position %d failed: %v\n",
+					sessionID, item.Position, err)
+			}
+		})
+		if !started {
+			// Shutting down: the item was never sent, keep it for next start.
+			d.setDispatching(sessionID, false)
+			d.restore(item, errors.New("server is shutting down"))
+		}
+	}
 	if msg, err := formatSSEJSONEvent("queue", map[string]any{"sessionId": sessionID}); err == nil {
 		d.server.broadcast(sessionID, msg)
 	}

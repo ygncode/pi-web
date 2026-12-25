@@ -86,6 +86,11 @@ func Main(version string) {
 					srv.BroadcastRunEvent(sessionID, event)
 				}
 			},
+			Compaction: func(compaction workers.Compaction) {
+				if srv != nil {
+					srv.BroadcastCompaction(sessionID, compaction)
+				}
+			},
 		})
 	})
 	var srvErr error

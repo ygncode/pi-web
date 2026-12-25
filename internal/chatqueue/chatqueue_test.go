@@ -173,3 +173,30 @@ func TestRemoveMissingIsNoop(t *testing.T) {
 		t.Fatalf("remove missing should be no-op, got %v", err)
 	}
 }
+
+func TestRestoreReturnsItemToItsPlace(t *testing.T) {
+	s := newTestStore(t)
+	for _, message := range []string{"one", "two", "three"} {
+		if _, err := s.Add("sess-1", message, message, nil); err != nil {
+			t.Fatal(err)
+		}
+	}
+	item, ok, err := s.PopHead("sess-1")
+	if err != nil || !ok {
+		t.Fatalf("PopHead: %v %v", ok, err)
+	}
+	if err := s.Restore(item); err != nil {
+		t.Fatalf("Restore: %v", err)
+	}
+	snap, _ := s.List("sess-1")
+	if len(snap.Items) != 3 || snap.Items[0].Message != "one" || snap.Items[0].Position != item.Position {
+		t.Fatalf("items = %+v, want one back at the head", snap.Items)
+	}
+	// Restoring twice must not duplicate the message.
+	if err := s.Restore(item); err == nil {
+		t.Fatal("second Restore succeeded; the item would be delivered twice")
+	}
+	if added, _ := s.Add("sess-1", "four", "four", nil); added.Position <= snap.Items[2].Position {
+		t.Fatalf("position %d reused after a restore", added.Position)
+	}
+}

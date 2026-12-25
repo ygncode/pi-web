@@ -353,6 +353,37 @@ func (s *Store) take(sessionID, selectItem string, args ...any) (Item, bool, err
 	return item, true, nil
 }
 
+// Restore puts back an item that was taken off the queue but could not be
+// delivered, at its original position and with its images. Positions are
+// never reused, so the item returns to its place in the order.
+func (s *Store) Restore(item Item) error {
+	if item.SessionID == "" {
+		return errors.New("sessionID is required")
+	}
+	tx, err := s.db.Begin()
+	if err != nil {
+		return fmt.Errorf("begin tx: %w", err)
+	}
+	defer tx.Rollback()
+	if _, err := tx.Exec(
+		`INSERT INTO chat_queue_items (session_id, position, message, display_text, created_at)
+		 VALUES (?, ?, ?, ?, ?)`,
+		item.SessionID, item.Position, item.Message, item.DisplayText, item.CreatedAt,
+	); err != nil {
+		return fmt.Errorf("restore item: %w", err)
+	}
+	for idx, img := range item.Images {
+		if _, err := tx.Exec(
+			`INSERT INTO chat_queue_images (session_id, position, idx, mime_type, data)
+			 VALUES (?, ?, ?, ?, ?)`,
+			item.SessionID, item.Position, idx, img.MimeType, img.Data,
+		); err != nil {
+			return fmt.Errorf("restore image: %w", err)
+		}
+	}
+	return tx.Commit()
+}
+
 // SetPaused writes the per-session paused flag. paused=false with no items
 // effectively clears any saved state, but we keep the row anyway for simplicity.
 func (s *Store) SetPaused(sessionID string, paused bool) error {

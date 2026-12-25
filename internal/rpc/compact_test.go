@@ -637,3 +637,24 @@ func TestPromptAllowedDuringAutomaticCompaction(t *testing.T) {
 		t.Fatalf("steer during automatic compaction: %v", err)
 	}
 }
+
+// The last line of defence for every caller of Prompt (chat, queue drainer,
+// schedules): pi would hand "/compact" to the model as text.
+func TestCompactCommandIsNeverWrittenAsAPrompt(t *testing.T) {
+	for _, message := range []string{"/compact", "  /compact  ", "/compact keep the plan", "/compact\nkeep the plan"} {
+		p := newFakePi(t, func(map[string]any) piReply { return piReply{data: `{"disposition":"started"}`} })
+		if err := p.w.Prompt(context.Background(), chat.Request{Message: message}); !errors.Is(err, ErrCompactAsPrompt) {
+			t.Fatalf("Prompt(%q) err = %v, want ErrCompactAsPrompt", message, err)
+		}
+		if sent := p.commands(); len(sent) != 0 {
+			t.Fatalf("Prompt(%q) wrote %v to pi", message, sent)
+		}
+		if state := p.w.Status().State; state != workers.WorkerStateIdle {
+			t.Fatalf("Prompt(%q) left the worker %q", message, state)
+		}
+	}
+	p := newFakePi(t, func(map[string]any) piReply { return piReply{data: `{"disposition":"started"}`} })
+	if err := p.w.Prompt(context.Background(), chat.Request{Message: "/compactor is a word"}); err != nil {
+		t.Fatalf("an ordinary message was refused: %v", err)
+	}
+}
