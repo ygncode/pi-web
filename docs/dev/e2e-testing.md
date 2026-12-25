@@ -88,6 +88,9 @@ or conflicting cases across every project:
   active breakpoint.
 - The server-side persistence case in `settings.spec.ts` runs only on Desktop
   Chrome because all projects share one global settings store.
+- The user-theme case in `settings.spec.ts` runs only on Desktop Chrome and on
+  its own server: the theme setting is server-wide and open tabs follow it
+  live, and the custom-stylesheet case changes it from every project.
 - `session-sidebar.spec.ts` runs its active-session and running-status coverage
   only on Desktop Chrome; those behaviors are viewport-agnostic, while mobile
   drawer behavior is already covered by `mobile-layout.spec.ts`.

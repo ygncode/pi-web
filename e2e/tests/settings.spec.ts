@@ -1,7 +1,8 @@
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test, expect, openFixtureSession } from "../lib/test";
 import { STATE_FILE, type ServerState } from "../lib/paths";
+import { startServer, stopServer } from "../lib/server";
 
 function writeCustomThemeFixture() {
   const state = JSON.parse(readFileSync(STATE_FILE, "utf8")) as ServerState;
@@ -75,13 +76,28 @@ test.describe("settings page", () => {
       .toBe("rgb(1, 2, 3)");
   });
 
-  // Themes and the theme setting live in one server-side store, so this runs
-  // on a single project to keep it from racing the other projects.
+  // The theme setting is one server-wide value that every open tab follows
+  // live. On the shared server the custom-stylesheet test above sets it to
+  // "custom" from all seven projects, which would switch this page's theme
+  // mid-test, so this runs once against a private server.
   test("adds, applies and removes a user theme", async ({ page }, testInfo) => {
     test.skip(
       testInfo.project.name !== "Desktop Chrome",
       "user themes are stored server-side; run once",
     );
+    const server = await startServer("agent-user-theme");
+    try {
+      await addApplyAndRemoveUserTheme(page, server.baseURL);
+    } finally {
+      stopServer(server.child.pid!);
+      rmSync(server.agentDir, { recursive: true, force: true });
+    }
+  });
+
+  async function addApplyAndRemoveUserTheme(
+    page: import("@playwright/test").Page,
+    baseURL: string,
+  ) {
     const name = "e2e-sea";
     const row = page.locator(`[data-user-theme-row="${name}"]`);
     const select = page.locator('[data-setting="pi-web-theme"]');
@@ -91,7 +107,7 @@ test.describe("settings page", () => {
           r.url().includes("/api/themes") && r.request().method() === "POST",
       );
 
-    await page.goto("/settings");
+    await page.goto(`${baseURL}/settings`);
     await openSection(page, "appearance");
     await page.locator("[data-user-theme-add]").click();
     await page.locator('[data-user-theme-field="name"]').fill(name);
@@ -106,7 +122,7 @@ test.describe("settings page", () => {
     // without a reload.
     await expect(row).toBeVisible();
     await expect(select.locator(`option[value="${name}"]`)).toHaveCount(1);
-    const css = await page.request.get(`/themes/${name}.css`);
+    const css = await page.request.get(`${baseURL}/themes/${name}.css`);
     expect(css.headers()["content-type"]).toContain("text/css");
 
     await row.locator("[data-user-theme-use]").click();
@@ -139,8 +155,10 @@ test.describe("settings page", () => {
     await expect
       .poll(() => page.evaluate(() => document.documentElement.dataset.theme))
       .toBe("dark");
-    expect((await page.request.get(`/themes/${name}.css`)).status()).toBe(404);
-  });
+    expect(
+      (await page.request.get(`${baseURL}/themes/${name}.css`)).status(),
+    ).toBe(404);
+  }
 
   // Settings persist in one global server-side store; running this on all 7
   // projects in parallel would race on the same key. Persistence is
