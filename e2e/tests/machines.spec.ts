@@ -38,6 +38,9 @@ test.describe("two machines", () => {
   // The same path on both machines, as with a repo cloned to the same place.
   let cwd: string;
 
+  // Two servers and several page loads take 15-20 seconds on an idle computer.
+  test.describe.configure({ timeout: 90_000 });
+
   test.beforeEach(async ({ page }, testInfo) => {
     cwd = realWorkingDir();
     machines = await startTwoMachines(`two-${testInfo.workerIndex}`, {
