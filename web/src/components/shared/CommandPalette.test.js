@@ -154,9 +154,14 @@ describe('CommandPalette with every machine shown', () => {
     expect(titles()).toEqual(['Ship there', 'Ship here', 'Ship hidden', 'Ship old']);
     expect(
       [...document.querySelectorAll('.palette-results .palette-result')].map(
-        (el) => el.querySelector('[data-palette-session-machine]')?.textContent,
+        (el) => el.querySelector('.palette-result-machine')?.textContent,
       ),
     ).toEqual(['Pi RC', undefined, undefined, 'Pi RC']);
+    expect(
+      [...document.querySelectorAll('.palette-result[data-palette-session-machine]')].map(
+        (el) => el.dataset.paletteSessionMachine,
+      ),
+    ).toEqual(['pirc', '', '', 'pirc']);
     await fireEvent.click(screen.getByText('Ship there'));
     expect(navigate).toHaveBeenCalledWith('/m/pirc/session?id=same');
   });
@@ -210,5 +215,6 @@ describe('CommandPalette with every machine shown', () => {
     await open();
     await search('ship');
     expect(titles()).toEqual(['Ship here', 'Ship hidden']);
+    expect(document.querySelector('[data-palette-session-machine]')).toBeNull();
   });
 });
