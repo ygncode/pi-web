@@ -112,7 +112,8 @@ function findProblems(sources) {
     return !!wrappedParams.get(fn)?.has(index);
   };
 
-  // 'wrapped', 'ignored' (a comparison or a lookup table) or 'plain'.
+  // 'wrapped', 'plain', 'both' (a variable used in both ways) or 'ignored' (a
+  // comparison or a lookup table).
   const useOf = (file, start) => {
     const { nodes, parents } = files.get(file);
     let node = start;
@@ -141,7 +142,8 @@ function findProblems(sources) {
               isReference(parents.get(other), other),
           )
           .map((other) => useOf(file, other));
-        return uses.length > 0 && uses.every((use) => use !== 'plain') ? 'wrapped' : 'plain';
+        if (!uses.some((use) => use === 'wrapped' || use === 'both')) return 'plain';
+        return uses.includes('plain') || uses.includes('both') ? 'both' : 'wrapped';
       }
       if (FUNCTIONS.has(parent.type) || parent.type.endsWith('Statement')) return 'plain';
     }
@@ -182,12 +184,17 @@ function findProblems(sources) {
     // app-events.js carries both hub events (themes) and the machine's.
     const servesBoth =
       file === 'shared/app-events.js' &&
-      found.some(({ url, use }) => url.startsWith('/events') && use === 'wrapped');
+      found.some(({ url, use }) => url.startsWith('/events') && ['wrapped', 'both'].includes(use));
     for (const { node, url, kind, use } of found) {
       const line = source.slice(0, node.start - (file.endsWith('.svelte') ? 0 : 8)).split('\n');
       const at = `${file}:${line.length} ${url}`;
-      if (kind === 'hub' && use === 'wrapped') problems.push(`${at} (hub-owned, keep it plain)`);
-      if (kind !== 'hub' && use === 'plain' && !(servesBoth && url.startsWith('/events'))) {
+      if (kind === 'hub' && ['wrapped', 'both'].includes(use))
+        problems.push(`${at} (hub-owned, keep it plain)`);
+      if (
+        kind !== 'hub' &&
+        ['plain', 'both'].includes(use) &&
+        !(servesBoth && url.startsWith('/events'))
+      ) {
         problems.push(`${at} (needs ${kind === 'machine' ? 'apiUrl' : 'pageUrl'})`);
       }
     }
@@ -240,7 +247,7 @@ function appSources(dir = srcRoot) {
       // navigation.js keeps their links on the current machine.
       if (file === 'shared/locales') return {};
       if (entry.isDirectory()) return appSources(full);
-      if (!/\.(js|svelte)$/.test(file) || file.endsWith('.test.js')) return {};
+      if (!/\.(js|svelte)$/.test(file) || /\.test(-helpers)?\.js$/.test(file)) return {};
       if (file === 'shared/machine.js') return {};
       return { [file]: fs.readFileSync(full, 'utf8') };
     }),
@@ -255,6 +262,7 @@ describe('the URL check', () => {
     ['an endpoint nobody listed', `getJSON('/api/brand-new');`],
     ['a constant', `const ENDPOINT = '/api/mcp-servers';\ngetJSON(ENDPOINT);`],
     ['a variable', `function f() { const url = a ? '/api/models' : b; return fetch(url); }`],
+    ['a variable wrapped only once', `const u = '/events?id=a'; open(u); open(apiUrl(u));`],
     ['a helper that does not wrap', `const g = (p) => fetch(p); g('/api/chat');`],
     ['a page', `navigate('/session?id=' + id);`],
     ['home', `navigate('/');`],
@@ -310,6 +318,8 @@ describe('the URL check', () => {
     expect(findProblems({ 'shared/app-events.js': plain })).toHaveLength(1);
     const both = `${plain}\nopen(apiUrl('/events?id=a'));`;
     expect(findProblems({ 'shared/app-events.js': both })).toEqual([]);
+    const shared = `const url = '/events?id=a';\nopen(url);\nopen(apiUrl(url));`;
+    expect(findProblems({ 'shared/app-events.js': shared })).toEqual([]);
   });
 });
 
