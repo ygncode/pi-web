@@ -40,8 +40,8 @@ func newTestModelsCache(clock *fakeClock, results ...any) (*modelsCache, *int) {
 
 func providersIn(t *testing.T, data json.RawMessage) int {
 	t.Helper()
-	n := countProviders(data)
-	if n < 0 {
+	n := len(providersOf(data))
+	if n == 0 {
 		t.Fatalf("unparseable payload: %s", data)
 	}
 	return n
@@ -128,7 +128,7 @@ func TestModelsCacheReturnsErrorWithNothingCached(t *testing.T) {
 
 func TestModelsCacheRefreshFetchesAgainAndAcceptsNewProviders(t *testing.T) {
 	clock := &fakeClock{t: time.Unix(0, 0)}
-	c, calls := newTestModelsCache(clock, modelsPayload("a"), modelsPayload("a", "b"), modelsPayload("a"))
+	c, calls := newTestModelsCache(clock, modelsPayload("a"), modelsPayload("a", "b"), modelsPayload("a"), modelsPayload("a", "b"))
 
 	if _, err := c.get(context.Background(), false); err != nil {
 		t.Fatal(err)
@@ -141,7 +141,7 @@ func TestModelsCacheRefreshFetchesAgainAndAcceptsNewProviders(t *testing.T) {
 		t.Fatalf("fetches = %d, providers = %d; want a forced fetch adding the new provider", *calls, providersIn(t, got))
 	}
 
-	// A forced fetch that comes back with fewer providers still doesn't win.
+	// One short answer to a forced fetch doesn't win: pi is asked again.
 	got, err = c.get(context.Background(), true)
 	if err != nil {
 		t.Fatal(err)
@@ -149,4 +149,45 @@ func TestModelsCacheRefreshFetchesAgainAndAcceptsNewProviders(t *testing.T) {
 	if providersIn(t, got) != 2 {
 		t.Fatalf("providers = %d after a partial forced fetch, want 2", providersIn(t, got))
 	}
+}
+
+// Removing a provider (or replacing several with one) must reach the picker.
+func TestModelsCacheAcceptsAShorterListPiRepeats(t *testing.T) {
+	before := modelsPayload("deepseek", "openai-codex", "opencode-go")
+	after := modelsPayload("claude-code")
+
+	t.Run("on one refresh", func(t *testing.T) {
+		clock := &fakeClock{t: time.Unix(0, 0)}
+		c, calls := newTestModelsCache(clock, before, after, after)
+		if _, err := c.get(context.Background(), false); err != nil {
+			t.Fatal(err)
+		}
+		got, err := c.get(context.Background(), true)
+		if err != nil || string(got) != string(after) || *calls != 3 {
+			t.Fatalf("got %s, %v after %d fetches; want the shorter list after 3", got, err, *calls)
+		}
+	})
+
+	t.Run("without a refresh, after the retry delay", func(t *testing.T) {
+		clock := &fakeClock{t: time.Unix(0, 0)}
+		c, _ := newTestModelsCache(clock, before, after, after)
+		for i, want := range []json.RawMessage{before, before, after} {
+			got, err := c.get(context.Background(), false)
+			if err != nil || string(got) != string(want) {
+				t.Fatalf("get %d = %s, %v; want %s", i, got, err, want)
+			}
+			clock.advance(modelsCacheTTL + time.Second)
+		}
+	})
+
+	t.Run("but never an empty one", func(t *testing.T) {
+		clock := &fakeClock{t: time.Unix(0, 0)}
+		c, _ := newTestModelsCache(clock, before, modelsPayload(), modelsPayload())
+		if _, err := c.get(context.Background(), false); err != nil {
+			t.Fatal(err)
+		}
+		if got, err := c.get(context.Background(), true); err != nil || string(got) != string(before) {
+			t.Fatalf("got %s, %v; want the last good list", got, err)
+		}
+	})
 }

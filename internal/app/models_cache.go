@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"encoding/json"
+	"slices"
 	"sync"
 	"time"
 
@@ -19,14 +20,15 @@ const modelsCacheTTL = 5 * time.Minute
 // extension provider fails to register in that one subprocess. Serving that
 // list would make those models disappear from the picker until the next
 // fetch, so an incomplete list is not cached: the last good list keeps being
-// served, and pi is asked again after this shorter delay.
+// served, and pi is asked again after this shorter delay. When pi then names
+// the same providers again, the user really removed one, and the list is cached.
 const modelsIncompleteRetry = 30 * time.Second
 
 type modelsCacheEntry struct {
 	data json.RawMessage
 	at   time.Time
-	// providers is the number of distinct providers in data.
-	providers int
+	// providers are the distinct providers in data, sorted.
+	providers []string
 }
 
 type modelsCache struct {
@@ -38,6 +40,8 @@ type modelsCache struct {
 	// retryAt, when set, is when a list kept after an incomplete fetch may be
 	// checked again (sooner than the TTL).
 	retryAt time.Time
+	// shorter holds the providers of the last answer rejected as incomplete.
+	shorter []string
 	// fetch enumerates models; tests replace it.
 	fetch func(ctx context.Context) (json.RawMessage, error)
 	now   func() time.Time
@@ -49,27 +53,28 @@ func fetchModelsFromPi(ctx context.Context) (json.RawMessage, error) {
 
 var defaultModelsCache = &modelsCache{fetch: fetchModelsFromPi, now: time.Now}
 
-// countProviders returns the number of distinct providers in a
-// get_available_models payload, or -1 when it cannot be parsed.
-func countProviders(data json.RawMessage) int {
+// providersOf returns the distinct providers in a get_available_models
+// payload, sorted, or nil when it cannot be parsed.
+func providersOf(data json.RawMessage) []string {
 	var payload struct {
 		Models []struct {
 			Provider string `json:"provider"`
 		} `json:"models"`
 	}
 	if json.Unmarshal(data, &payload) != nil {
-		return -1
+		return nil
 	}
-	providers := make(map[string]bool)
+	providers := make([]string, 0, len(payload.Models))
 	for _, m := range payload.Models {
-		providers[m.Provider] = true
+		providers = append(providers, m.Provider)
 	}
-	return len(providers)
+	slices.Sort(providers)
+	return slices.Compact(providers)
 }
 
 // get returns the cached list while it is fresh. With force it always asks pi
-// again (the model picker's refresh button); an incomplete answer still never
-// replaces a fuller cached list.
+// again (the model picker's refresh button), and asks a second time at once when
+// the answer has fewer providers, so one refresh is enough after removing one.
 func (c *modelsCache) get(ctx context.Context, force bool) (json.RawMessage, error) {
 	c.mu.Lock()
 	now := c.now()
@@ -97,11 +102,20 @@ func (c *modelsCache) get(ctx context.Context, force bool) (json.RawMessage, err
 
 	// Use a background context so a cancelled caller doesn't kill the shared
 	// subprocess for everyone else; cap it ourselves.
-	fetchCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	data, err := c.fetch(fetchCtx)
-	cancel()
+	fetch := func() (json.RawMessage, error) {
+		fetchCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		return c.fetch(fetchCtx)
+	}
+	data, err := fetch()
 
 	c.mu.Lock()
+	if force && err == nil && c.incomplete(data) {
+		c.shorter = providersOf(data)
+		c.mu.Unlock()
+		data, err = fetch()
+		c.mu.Lock()
+	}
 	now = c.now()
 	switch {
 	case err != nil:
@@ -110,12 +124,14 @@ func (c *modelsCache) get(ctx context.Context, force bool) (json.RawMessage, err
 			data, err = c.entry.data, nil
 			c.retryAt = now.Add(modelsIncompleteRetry)
 		}
-	case c.entry != nil && countProviders(data) < c.entry.providers:
+	case c.incomplete(data):
+		c.shorter = providersOf(data)
 		data = c.entry.data
 		c.retryAt = now.Add(modelsIncompleteRetry)
 	default:
-		c.entry = &modelsCacheEntry{data: data, at: now, providers: countProviders(data)}
+		c.entry = &modelsCacheEntry{data: data, at: now, providers: providersOf(data)}
 		c.retryAt = time.Time{}
+		c.shorter = nil
 	}
 	c.pendRes, c.pendErr = data, err
 	c.pending = nil
@@ -130,6 +146,17 @@ func (c *modelsCache) get(ctx context.Context, force bool) (json.RawMessage, err
 		return nil, ctx.Err()
 	}
 	return data, nil
+}
+
+// incomplete reports whether data has fewer providers than the cached list and
+// pi has not given that same answer the time before. Call with mu held.
+func (c *modelsCache) incomplete(data json.RawMessage) bool {
+	if c.entry == nil {
+		return false
+	}
+	providers := providersOf(data)
+	return len(providers) < len(c.entry.providers) &&
+		(len(providers) == 0 || !slices.Equal(providers, c.shorter))
 }
 
 // fresh reports whether the cached list can be served without asking pi. A
