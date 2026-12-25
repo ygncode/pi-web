@@ -1,32 +1,32 @@
 # Instalación y uso
 
-## Funcionalidades
+## Características
 
 ### Control remoto
 
 - Continúa cualquier sesión desde el navegador con texto o imágenes adjuntas
 - Reorienta una respuesta en curso con un mensaje de seguimiento, o pon mensajes en cola para enviarlos cuando termine
-- Paleta `/` para plantillas de prompts y skills, autocompletado `@` para archivos y carpetas del proyecto
-- Inicia una sesión completamente nueva en la ruta de cualquier proyecto, directamente desde la interfaz web
+- Paleta `/` para plantillas de prompts y skills, y autocompletado con `@` para archivos y carpetas del proyecto
+- Inicia una sesión completamente nueva en cualquier ruta de proyecto, directamente desde la interfaz web
 - Cambio de modelo y selector de nivel de razonamiento en el navegador, por sesión
-- Estado del worker por sesión (inactivo / en ejecución / error) con recuperación automática tras un fallo
-- Varias sesiones se ejecutan en paralelo: pon en marcha el trabajo en una y observa la salida de otra en directo
+- Estado del worker por sesión (inactivo / en ejecución / error) con recuperación automática ante fallos
+- Varias sesiones se ejecutan en paralelo: pon en marcha un trabajo en una y observa la salida de otra en vivo
 - Programaciones que ejecutan un prompt de forma periódica (`/schedules`), cada ejecución en una sesión nueva
 - Chats laterales flotantes btw para preguntas rápidas junto a una sesión
 - Revisa el diff de git sin confirmar, comenta líneas y envía la revisión a pi
-- `PI_WEB_TOKEN` para una exposición segura en la LAN: obligatorio por defecto para cualquier enlace explícito que no sea de loopback
+- `PI_WEB_TOKEN` para una exposición segura en la LAN: obligatorio de forma predeterminada para cualquier enlace explícito que no sea de loopback
 
 ### Lectura de sesiones
 
-- Explora las sesiones por proyecto, busca por nombre y navega por el árbol completo de mensajes
+- Explora las sesiones por proyecto, búscalas por nombre y navega por el árbol completo de mensajes
 - Renombra sesiones, y archiva o elimina sesiones o proyectos enteros, desde la barra lateral
 - Títulos de sesión automáticos
 - Pestaña de artefactos para los archivos que escribió el agente y los bloques de código más grandes; notas y anotaciones en la misma barra lateral
-- Actualizaciones incrementales en directo mientras pi sigue en ejecución (mediante fsnotify; latencia de ~ms)
-- Modo de seguimiento para seguir en directo las sesiones activas
+- Actualizaciones incrementales en vivo mientras pi sigue ejecutándose (mediante fsnotify; latencia de ~ms)
+- Modo de seguimiento para seguir en vivo las sesiones activas
 - Enlaces directos a mensajes individuales
 - Uso de tokens, coste y modelo por sesión
-- Notificaciones sonoras, del navegador y (mediante HTTPS) push cuando una respuesta está lista
+- Notificaciones sonoras, del navegador y (a través de HTTPS) push cuando una respuesta está lista
 - Descarga una sesión como JSONL
 - Comparte instantáneas estáticas como Gists secretos de GitHub
 - Comandos de pi `/web`, `/remote`, `/refresh` y `/pi-web` (`status`, `version`, `path`, `token`, `set-token`, `start`, `stop`, `restart`, `remote`, `update`) para abrir sesiones, mostrar el QR remoto, sincronizar sesiones y gestionar el servidor y su token
@@ -35,7 +35,7 @@
 ## Requisitos
 
 - [Go](https://go.dev) 1.25+ (solo para compilar desde el código fuente)
-- `pi` en tu `PATH` para el chat en el navegador y el cambio de modelo
+- `pi` en tu `PATH` para el chat y el cambio de modelo desde el navegador
 - Opcional: `gh` para compartir
 - En Windows: pi necesita un shell bash para su herramienta de shell; [Git for Windows](https://git-scm.com/download/win) es suficiente (consulta la documentación de pi para Windows)
 
@@ -52,12 +52,12 @@ Este único comando:
 - Ejecuta el script `postinstall` del paquete (`install.sh`, o `install.ps1` en Windows)
 - Descarga desde GitHub Releases el binario de pi-web correspondiente a la versión de tu paquete y a tu plataforma
 - Lo instala en `~/.pi/agent/bin/pi-web` (`pi-web.exe` en Windows)
-- Configura el inicio automático al iniciar sesión (launchd en macOS, systemd en Linux, un lanzador mediante clave Run en Windows)
+- Configura el inicio automático al iniciar sesión (launchd en macOS, systemd en Linux, un lanzador mediante la clave Run en Windows)
 - Registra los comandos de pi `/web`, `/remote`, `/refresh` y `/pi-web` (ejecuta `/pi-web help` para ver sus subcomandos, incluidos `token` y `set-token`)
 
-La asignación automática de títulos a las sesiones está integrada en pi-web (no en la extensión) y se configura en la página `/settings`. Está activada por defecto: pi-web nombra las sesiones automáticamente mediante una heurística de palabras integrada y gratuita (sin IA), y actualiza el título con cada mensaje nuevo. Puedes cambiar para que el título se asigne una sola vez por sesión, y/o elegir un modelo que escriba títulos más inteligentes en lugar de la heurística.
+La asignación automática de títulos a las sesiones está integrada en pi-web (no en la extensión) y se configura en la página `/settings`. Está activada de forma predeterminada: pi-web nombra las sesiones automáticamente mediante una heurística de palabras integrada y gratuita (sin IA), y actualiza el título con cada mensaje nuevo. Puedes cambiar para que el título se asigne una sola vez por sesión, o elegir un modelo que escriba títulos más inteligentes en lugar de la heurística, o ambas cosas.
 
-En Linux, el inicio automático se configura como un servicio de usuario de systemd en `~/.config/systemd/user/pi-web.service`. El instalador reescribe su `ExecStart` con la ruta real del binario instalado. Si Tailscale está disponible en tiempo de ejecución, pi-web publica el servidor de localhost con HTTPS de Tailscale Serve. Si systemd de usuario no está disponible, ejecútalo manualmente con `~/.pi/agent/bin/pi-web -o`.
+En Linux, el inicio automático se configura como un servicio de usuario de systemd en `~/.config/systemd/user/pi-web.service`. El instalador reescribe su `ExecStart` con la ruta real del binario instalado. Si Tailscale está disponible en tiempo de ejecución, pi-web publica el servidor de localhost con HTTPS de Tailscale Serve. Si el systemd de usuario no está disponible, ejecútalo manualmente con `~/.pi/agent/bin/pi-web -o`.
 
 Para instalarlo solo en un proyecto concreto (compartido con tu equipo mediante `.pi/settings.json`):
 
@@ -120,7 +120,7 @@ irm -OutFile pi-web.exe https://github.com/ygncode/pi-web/releases/latest/downlo
 irm -OutFile pi-web.exe https://github.com/ygncode/pi-web/releases/latest/download/pi-web-windows-arm64.exe
 ```
 
-Después muévelo a tu PATH:
+Después, muévelo a tu PATH:
 
 ```bash
 cp pi-web ~/.pi/agent/bin/
@@ -140,23 +140,23 @@ cp pi-web ~/.pi/agent/bin/
 ```
 
 El bundle del frontend se incrusta mediante `web/assets_embed.go`, por lo que `go build` necesita
-que `web/dist` exista previamente. `make build` realiza ambos pasos en orden; si compilas
+que `web/dist` exista antes. `make build` realiza ambos pasos en orden; si compilas
 a mano, ejecuta `npm --prefix web install && npm --prefix web run build` antes de
 `go build ./cmd/pi-web`.
 
 ### Desarrollar junto a una instancia instalada
 
-Deja la instancia instalada en ejecución en el puerto `31415` y luego inicia la copia
-del código fuente en modo de desarrollo:
+Deja la instancia instalada ejecutándose en el puerto `31415` y luego inicia la copia
+de trabajo del código fuente en modo de desarrollo:
 
 ```bash
 make dev
 ```
 
 Abre `http://127.0.0.1:31416`. `make dev` establece el entorno de desarrollo interno
-`PI_WEB_DEV=1`, de modo que la copia del código fuente comparte sesiones, ajustes y
-datos de SQLite con la instancia instalada, pero mantiene separados el bloqueo de ejecución
-y el archivo de estado de desarrollo. Las instancias instaladas normales y las iniciadas manualmente
+`PI_WEB_DEV=1`, de modo que la copia de trabajo comparte las sesiones, los ajustes y
+los datos de SQLite con la instancia instalada, pero mantiene separados el bloqueo de
+ejecución y el archivo de estado de desarrollo. Las instancias instaladas normalmente y las iniciadas a mano
 no cambian y conservan el comportamiento original de instancia única.
 
 Para evitar trabajo autónomo duplicado, el modo de desarrollo no ejecuta el
@@ -171,8 +171,8 @@ workers RPC.
 go install github.com/air-verse/air@latest
 ```
 
-`PI_WEB_DEV` es infraestructura interna de desarrollo, no un modo multiinstancia
-compatible para producción.
+`PI_WEB_DEV` es infraestructura interna del entorno de desarrollo, no un modo
+multiinstancia compatible con producción.
 
 ## Desinstalación
 
@@ -186,7 +186,7 @@ en Windows), que detiene la instancia en ejecución y elimina:
 - el binario de pi-web (`~/.pi/agent/bin/pi-web`, o `/usr/local/bin/pi-web` en instalaciones independientes)
 - el archivo de versión (`~/.pi/agent/pi-web-version`)
 - el archivo de estado de ejecución (`~/.pi/agent/pi-web/pi-web-state.json`)
-- la configuración de inicio automático (plist de launchd en macOS, servicio de usuario de systemd en Linux, entrada de la clave Run + scripts de lanzamiento en Windows)
+- la configuración de inicio automático (plist de launchd en macOS, servicio de usuario de systemd en Linux, entrada de la clave Run + scripts del lanzador en Windows)
 
 Tus datos se conservan para que una reinstalación posterior continúe donde lo dejaste:
 `~/.pi/agent/pi-web.sqlite`, tus archivos de sesión en `~/.pi/agent/sessions/`
@@ -211,11 +211,11 @@ pi-web --host 127.0.0.1
 PI_WEB_TOKEN=$(openssl rand -hex 16) pi-web --host 192.168.1.50
 ```
 
-Por defecto, pi-web se enlaza a `127.0.0.1`. Si Tailscale está en ejecución con MagicDNS **y `PI_WEB_TOKEN` está definido**, pi-web también ejecuta `tailscale serve --bg --https=<port> http://127.0.0.1:<port>` y muestra la URL HTTPS de la tailnet. Sin un token, pi-web permanece solo en loopback y omite Tailscale Serve, de modo que los demás dispositivos de la tailnet no pueden acceder al agente sin autenticarse. Cualquier enlace explícito que no sea de loopback también requiere que `PI_WEB_TOKEN` esté definido; usa `--insecure` para omitir este requisito en pruebas locales.
+De forma predeterminada, pi-web se enlaza a `127.0.0.1`. Si Tailscale se está ejecutando con MagicDNS **y `PI_WEB_TOKEN` está definido**, pi-web también ejecuta `tailscale serve --bg --https=<port> http://127.0.0.1:<port>` e imprime la URL HTTPS de la tailnet. Sin un token, pi-web se limita a loopback y omite Tailscale Serve, de modo que los demás dispositivos de la tailnet no puedan acceder al agente sin autenticarse. Cualquier enlace explícito que no sea de loopback también requiere que `PI_WEB_TOKEN` esté definido; usa `--insecure` para omitir este requisito en pruebas locales.
 
 ## Acceso remoto
 
-Deja pi-web escuchando localmente y luego usa la URL HTTPS de Tailscale mostrada desde tu teléfono o portátil en la tailnet.
+Deja pi-web escuchando localmente y usa la URL HTTPS de Tailscale que imprime desde tu teléfono o portátil en la tailnet.
 
 En macOS, instala y abre Tailscale de forma interactiva, aprueba la solicitud de administrador e inicia sesión. Después ejecuta `/pi-web restart`, seguido de `/remote`.
 
@@ -233,20 +233,53 @@ PI_WEB_TOKEN=$(openssl rand -hex 16) pi-web
 #    "Tailscale HTTPS" URL and enter the token once.
 ```
 
-> Por defecto, pi-web se niega a enlazarse a una dirección que no sea de loopback a menos que `PI_WEB_TOKEN` esté definido; de lo contrario, cualquiera que pueda acceder a la dirección enlazada podría ver las sesiones y enviar instrucciones a pi. Para omitir esta protección en pruebas de red local, usa `--insecure`. **No uses `--insecure` en Tailscale ni en ninguna dirección accesible desde fuera de tu máquina.**
+> De forma predeterminada, pi-web se niega a enlazarse a una dirección que no sea de loopback a menos que `PI_WEB_TOKEN` esté definido; de lo contrario, cualquiera que pudiera acceder a la dirección enlazada podría ver las sesiones y enviar instrucciones a pi. Para anular esta protección en pruebas de red local, usa `--insecure`. **No uses `--insecure` en Tailscale ni en ninguna dirección accesible desde fuera de tu máquina.**
 >
-> Los clientes pueden enviar el token mediante la cabecera `Authorization: Bearer <token>`, la cabecera `X-Pi-Token`, o una sola vez mediante `?token=<token>` (o la solicitud de inicio de sesión). Cuando el token llega a través de la cadena de consulta, pi-web establece una cookie `pi_token` y redirige a la misma URL sin el token, para que no permanezca en la barra de direcciones ni en el historial del navegador. Es preferible usar la cabecera en scripts y automatizaciones.
+> Los clientes pueden pasar el token mediante la cabecera `Authorization: Bearer <token>`, la cabecera `X-Pi-Token` o una sola vez con `?token=<token>` (o en la pantalla de inicio de sesión). Cuando el token llega en la cadena de consulta, pi-web establece una cookie `pi_token` y redirige a la misma URL sin el token, para que no permanezca en la barra de direcciones ni en el historial del navegador. Es preferible usar la cabecera en scripts y automatizaciones.
+
+## Usa tus otras máquinas
+
+Un solo pi-web puede mostrar y continuar las sesiones de pi de tus otras máquinas, por ejemplo un ordenador de escritorio y un servidor doméstico. Abres pi-web en una máquina y esta se conecta a las demás a través de Tailscale. Cada máquina conserva sus propias sesiones, repositorios, herramientas e inicio de sesión del modelo.
+
+> **Seguridad:** cualquiera que pueda usar este pi-web puede ejecutar comandos en todas las máquinas que le añadas. Añade solo máquinas que sean tuyas, mantén ambos tokens en secreto y añádelas a un pi-web en el que confíes tanto como en las propias máquinas. El acceso es unidireccional: la máquina que añades no puede usar esta.
+
+**En cada máquina que quieras añadir:**
+
+1. Instala pi e inicia sesión en un proveedor de modelos.
+2. Instala Tailscale y únete a la misma tailnet.
+3. Instala pi-web. Debe ser una versión que tenga **Ajustes → Máquinas**.
+4. Busca su URL con `/pi-web status` y su token con `/pi-web token`, ambos desde dentro de pi. Usa la URL de `remote:` y omite `?token=` y todo lo que venga después. Debería tener este aspecto: `https://machine.tailnet.ts.net:31415`.
+
+**En la máquina en la que abres pi-web:**
+
+1. Asegúrate de que también tenga un token. pi-web se niega a añadir máquinas si no lo tiene. Si `/pi-web token` no muestra ninguno, define uno con `/pi-web set-token <token>` y luego ejecuta `/pi-web restart`. Al reiniciar se detienen las sesiones que estén en ejecución.
+2. Abre **Ajustes → Máquinas** y elige **Añadir máquina**.
+3. Introduce la URL de Tailscale y el token de la otra máquina, elige **Probar conexión** y luego guarda.
+
+Ahora la cabecera tiene un botón con el nombre de la máquina actual. Todo lo que hay en la página pertenece a esa máquina: proyectos, sesiones, archivos, git, programaciones, notas, modelos y servidores MCP. Tu tema, fuentes, idioma y sonidos se mantienen iguales en todas. Puedes tener distintas máquinas abiertas en pestañas diferentes. Para mantener varias pestañas de sesión abiertas a la vez, usa la URL HTTPS de Tailscale: con `http://127.0.0.1`, una tercera pestaña puede dejar de cargar.
+
+| Estado | Qué hacer |
+|---|---|
+| Lista | Nada |
+| Sin conexión | Comprueba que la máquina esté encendida, conectada a Tailscale y ejecutando pi-web |
+| Token rechazado | Su token ha cambiado. Edita la máquina e introduce el nuevo |
+| Necesita una actualización de pi-web | Actualiza pi-web en esa máquina |
+| pi no tiene ningún modelo utilizable | Inicia sesión en un proveedor de modelos en pi en esa máquina |
+
+Eliminar una máquina solo la quita de la lista; sus sesiones permanecen donde están. Para revocar el acceso, por ejemplo tras perder un portátil, cambia `PI_WEB_TOKEN` en las máquinas que se habían añadido a él y luego reinicia pi-web en cada una de ellas.
+
+Los tokens que introduces se guardan en `~/.pi/agent/pi-web/machines.json`, que solo tu usuario puede leer.
 
 ## Chat en el navegador
 
 Abre la página de una sesión y usa el editor de mensajes de la parte inferior para continuar esa misma sesión.
 
 - `Enter` envía, `Shift+Enter` inserta un salto de línea
-- Pega imágenes directamente en el editor de mensajes, o selecciónalas con el botón de adjuntar
-- El selector de modelo y el selector de nivel de razonamiento están en la barra de herramientas del editor de mensajes; los cambios se aplican de inmediato al worker de pi subyacente
-- Mientras pi está trabajando, `Enter` pone un mensaje en cola hasta que termine la ejecución y `Ctrl+Enter` (o `⌘Enter`) reorienta la respuesta actual. En un teléfono, pon el mensaje en cola y toca la flecha de su fila para reorientar la respuesta. El botón de detener cancela la ejecución
-- Escribe `/` al principio de un mensaje para ver plantillas de prompts y skills, o `@` en cualquier lugar para la ruta de un archivo o carpeta
-- Cada sesión activa tiene su propio worker `pi --mode rpc` dedicado, por lo que las distintas sesiones no se bloquean entre sí
+- Pega imágenes directamente en el editor de mensajes o selecciónalas con el botón de adjuntar
+- El selector de modelo y el de nivel de razonamiento están en la barra de herramientas del editor de mensajes; los cambios se aplican de inmediato al worker de pi subyacente
+- Mientras pi trabaja, `Enter` pone un mensaje en cola hasta que termine la ejecución y `Ctrl+Enter` (o `⌘Enter`) reorienta la respuesta actual. En un teléfono, pon el mensaje en cola y toca la flecha de su fila para reorientar. El botón de detener cancela la ejecución
+- Escribe `/` al principio de un mensaje para ver las plantillas de prompts y las skills, o `@` en cualquier lugar para insertar la ruta de un archivo o una carpeta
+- Cada sesión activa obtiene su propio worker dedicado `pi --mode rpc`, por lo que las distintas sesiones no se bloquean entre sí
 
 ## Compartir sesiones
 
@@ -257,10 +290,10 @@ Requisitos:
 - `gh auth login` completado
 
 Al compartir se obtiene:
-- la URL del Gist secreto
+- la URL del gist secreto
 - una URL de vista previa en `https://pi.dev/session/#<gistId>`
 
-Los Gists compartidos son instantáneas y no se actualizan en directo.
+Los gists compartidos son instantáneas y no se actualizan en vivo.
 
 ## Inicio automático al iniciar sesión
 
@@ -294,12 +327,12 @@ systemctl --user status pi-web.service
 journalctl --user -u pi-web.service -f
 ```
 
-> Para que el servicio se inicie al arrancar el equipo (antes de iniciar sesión), usa en su lugar un servicio del sistema:
+> Para que el servicio se inicie con el arranque del sistema (antes de iniciar sesión), usa en su lugar un servicio del sistema:
 > copia `init/pi-web.service` en `/etc/systemd/system/` y usa `sudo systemctl`.
 
 ### Windows
 
-El instalador configura esto automáticamente, sin necesidad de permisos de administrador: una
+El instalador lo configura automáticamente, sin necesidad de permisos de administrador: una
 entrada `pi-web` en `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`
 ejecuta `~/.config/pi-web/pi-web-start.vbs` al iniciar sesión, que inicia el binario
 oculto (sin ventana de consola) tras cargar `~/.config/pi-web/env`
