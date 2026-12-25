@@ -1,3 +1,4 @@
+import { otherMachines, showsAllMachines } from '../../index/other-machines.svelte.js';
 import { t } from '../../shared/i18n.js';
 import { currentMachineId } from '../../shared/machine.js';
 import { currentMachineName, machinesStore } from '../../shared/machines-store.svelte.js';
@@ -27,4 +28,16 @@ export function viewedMachineName() {
 
 export function machineStatusLabel(status) {
   return t(status ? `machines.status.${status}` : 'machines.checking');
+}
+
+// Machines whose lists the sidebar shows, with the page's own (`current`) first.
+// `index` is the page's own session index.
+export function listedMachines(index) {
+  const own = machineEntries().find((entry) => entry.current) || {
+    id: currentMachineId(),
+    name: viewedMachineName(),
+    status: '',
+    current: true,
+  };
+  return [{ ...own, index }, ...(showsAllMachines() ? otherMachines.machines : [])];
 }

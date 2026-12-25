@@ -2,10 +2,12 @@
   // Header button and menu for choosing a machine. Takes no props: it reads
   // machinesStore, which App.svelte loads, and renders nothing until a machine
   // has been added. Opening the menu refreshes the statuses.
+  // "All machines" stays on the page and only changes what the lists cover.
   // Machines are plain links marked rel="external", so the SPA router leaves them
   // alone: switching machine is a full page load.
   import { tick } from 'svelte';
   import { icon, Check, ChevronDown, Plus } from '../../shared/icons.js';
+  import { showAllMachines, showsAllMachines } from '../../index/other-machines.svelte.js';
   import { t } from '../../shared/i18n.js';
   import { pageUrl } from '../../shared/machine.js';
   import {
@@ -28,6 +30,7 @@
   const entries = $derived(machineEntries());
   const hub = $derived(entries[0]);
   const remotes = $derived(entries.slice(1));
+  const showsAll = $derived(showsAllMachines());
   const currentStatus = $derived(entries.find((entry) => entry.current)?.status || '');
   const currentName = $derived(viewedMachineName());
 
@@ -38,7 +41,9 @@
     const rect = buttonEl.getBoundingClientRect();
     const left = Math.max(8, Math.min(rect.left, window.innerWidth - menuEl.offsetWidth - 8));
     position = `top:${rect.bottom + 4}px;left:${left}px`;
-    (menuEl.querySelector('[aria-checked="true"]') || menuEl.querySelector('a')).focus();
+    (
+      menuEl.querySelector('[aria-checked="true"]') || menuEl.querySelector('[role^="menuitem"]')
+    ).focus();
   }
 
   function closeAndRefocus() {
@@ -46,7 +51,13 @@
     buttonEl?.focus();
   }
 
+  function chooseAll() {
+    showAllMachines(true);
+    closeAndRefocus();
+  }
+
   function choose(event, entry) {
+    showAllMachines(false);
     if (entry.current) {
       event.preventDefault();
       closeAndRefocus();
@@ -101,19 +112,20 @@
 <!-- eslint-disable svelte/no-at-html-tags -- trusted: Lucide icon SVG -->
 
 {#snippet machineLink(entry)}
+  {@const checked = entry.current && !showsAll}
   <a
     class="row-menu-item machine-menu-item"
     href={pageUrl('/', entry.id)}
     rel="external"
     role="menuitemradio"
-    aria-checked={entry.current}
+    aria-checked={checked}
     tabindex="-1"
     data-machine-option={entry.id}
     data-machine-status={entry.id ? entry.status : undefined}
     onclick={(event) => choose(event, entry)}
   >
     <span class="machine-menu-check"
-      >{#if entry.current}{@html icon(Check, { size: 14 })}{/if}</span
+      >{#if checked}{@html icon(Check, { size: 14 })}{/if}</span
     >
     <span class="machine-dot" data-status={entry.status}></span>
     <span class="machine-menu-name">{entry.name}</span>
@@ -128,13 +140,15 @@
     data-machine-switcher
     bind:this={buttonEl}
     title={t('machines.switch')}
-    aria-label={`${t('machines.current', { name: currentName })} (${machineStatusLabel(currentStatus)})`}
+    aria-label={showsAll
+      ? t('machines.all')
+      : `${t('machines.current', { name: currentName })} (${machineStatusLabel(currentStatus)})`}
     aria-haspopup="menu"
     aria-expanded={open}
     onclick={() => (open ? (open = false) : openMenu())}
   >
-    <span class="machine-dot" data-status={currentStatus}></span>
-    <span class="session-header-machine-name">{currentName}</span>
+    {#if !showsAll}<span class="machine-dot" data-status={currentStatus}></span>{/if}
+    <span class="session-header-machine-name">{showsAll ? t('machines.all') : currentName}</span>
     <span class="session-header-machine-chevron">{@html icon(ChevronDown, { size: 12 })}</span>
   </button>
 
@@ -148,6 +162,21 @@
       style={position}
       onkeydown={onMenuKeydown}
     >
+      <button
+        type="button"
+        class="row-menu-item machine-menu-item"
+        role="menuitemradio"
+        aria-checked={showsAll}
+        tabindex="-1"
+        data-machine-all
+        onclick={chooseAll}
+      >
+        <span class="machine-menu-check"
+          >{#if showsAll}{@html icon(Check, { size: 14 })}{/if}</span
+        >
+        <span class="machine-menu-name">{t('machines.all')}</span>
+      </button>
+      <div class="row-menu-divider" role="separator"></div>
       <div role="group" aria-label={t('machines.thisMachine')}>
         <div class="machine-menu-heading" aria-hidden="true">{t('machines.thisMachine')}</div>
         {@render machineLink(hub)}
