@@ -347,6 +347,9 @@ export default {
   'composer.compactBlockedRunning': 'ລໍຖ້າໃຫ້ການຕອບກັບປັດຈຸບັນສິ້ນສຸດກ່ອນ ແລ້ວຈຶ່ງຫຍໍ້.',
   'composer.compactBlockedExternal':
     'ເຊດຊັນນີ້ກຳລັງເຮັດວຽກຢູ່ໃນເທີມິນັລ. ຫຍໍ້ມັນຢູ່ທີ່ນັ້ນ ຫຼືລໍຖ້າໃຫ້ການເຮັດວຽກນັ້ນສິ້ນສຸດ.',
+  'composer.autoCompactDone': 'pi ໄດ້ຫຍໍ້ບໍລິບົດອັດຕະໂນມັດ',
+  'composer.autoCompactDoneWithSizes': 'pi ໄດ້ຫຍໍ້ບໍລິບົດອັດຕະໂນມັດ: {before} → ~{after} tokens',
+  'composer.autoCompactFailed': 'ຫຍໍ້ບໍລິບົດອັດຕະໂນມັດບໍ່ສຳເລັດ: {error}',
   'composer.compactCommandDescription':
     'ຫຍໍ້ບໍລິບົດ. ເພີ່ມຄຳແນະນຳເພື່ອລະບຸວ່າສະຫຼຸບຄວນເກັບຫຍັງໄວ້.',
   'composer.compactNoImages': '/compact ບໍ່ສາມາດສົ່ງຮູບພາບໄປນຳໄດ້. ລຶບຮູບພາບອອກ ຫຼືສົ່ງຮູບພາບກ່ອນ.',

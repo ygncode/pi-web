@@ -351,6 +351,10 @@ export default {
   'composer.compactBlockedRunning': 'Attendez la fin de la réponse en cours, puis compactez.',
   'composer.compactBlockedExternal':
     "Cette session s'exécute dans un terminal. Compactez-la depuis le terminal ou attendez la fin de l'exécution.",
+  'composer.autoCompactDone': 'pi a compacté le contexte automatiquement',
+  'composer.autoCompactDoneWithSizes':
+    'pi a compacté le contexte automatiquement : {before} → ~{after} jetons',
+  'composer.autoCompactFailed': 'Échec de la compaction automatique : {error}',
   'composer.compactCommandDescription':
     'Compacter le contexte. Ajoutez des instructions pour préciser ce que le résumé doit conserver.',
   'composer.compactNoImages':

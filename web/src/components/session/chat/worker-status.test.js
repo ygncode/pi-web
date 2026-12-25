@@ -162,12 +162,17 @@ describe('setupWorkerStatusPolling', () => {
       expect(events).toEqual(['pi-worker-running', 'pi-worker-done']);
     });
 
-    it('keeps the running label for a compaction pi runs inside a response', async () => {
+    it('labels a compaction pi runs inside a response, which stays an ordinary run', async () => {
       const { events, setStatus, controller } = poll([
         { state: 'running', compaction: { state: 'running', reason: 'threshold' } },
+        { state: 'running', compaction: { state: 'done', reason: 'threshold', finishedAt: 3 } },
         { state: 'idle', compaction: { state: 'done', reason: 'threshold', finishedAt: 3 } },
       ]);
       await tick();
+      // The label says what pi is doing; the class is the plain running one,
+      // so the working preview stays and stop cancels the response.
+      expect(setStatus).toHaveBeenLastCalledWith('compacting', 'running');
+      await controller.refresh();
       expect(setStatus).toHaveBeenLastCalledWith('running', 'running');
       await controller.refresh();
       expect(events).toEqual(['pi-worker-running', 'pi-worker-done']);

@@ -351,6 +351,10 @@ export default {
   'composer.compactBlockedRunning': 'Espera a que termine la respuesta actual y luego compacta.',
   'composer.compactBlockedExternal':
     'Esta sesión se está ejecutando en una terminal. Compacta allí o espera a que termine la ejecución.',
+  'composer.autoCompactDone': 'pi compactó el contexto automáticamente',
+  'composer.autoCompactDoneWithSizes':
+    'pi compactó el contexto automáticamente: {before} → ~{after} tokens',
+  'composer.autoCompactFailed': 'Error en la compactación automática: {error}',
   'composer.compactCommandDescription':
     'Compacta el contexto. Añade instrucciones para indicar qué debe conservar el resumen.',
   'composer.compactNoImages': '/compact no puede incluir imágenes. Elimínalas o envíalas primero.',

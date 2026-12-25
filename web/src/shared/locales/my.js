@@ -353,6 +353,10 @@ export default {
     'ကျစ်လျစ်အောင် မလုပ်မီ လက်ရှိတုံ့ပြန်မှု ပြီးဆုံးသည်အထိ စောင့်ပါ။',
   'composer.compactBlockedExternal':
     'ဤဆက်ရှင်သည် terminal တွင် လုပ်ဆောင်နေသည်။ ထိုနေရာတွင် ကျစ်လျစ်အောင် လုပ်ပါ၊ သို့မဟုတ် လုပ်ဆောင်မှု ပြီးဆုံးသည့်အခါ လုပ်ပါ။',
+  'composer.autoCompactDone': 'pi က context ကို အလိုအလျောက် ချုံ့လိုက်သည်',
+  'composer.autoCompactDoneWithSizes':
+    'pi က context ကို အလိုအလျောက် ချုံ့လိုက်သည်: {before} → ~{after} tokens',
+  'composer.autoCompactFailed': 'အလိုအလျောက် ချုံ့ခြင်း မအောင်မြင်ပါ: {error}',
   'composer.compactCommandDescription':
     'အကြောင်းအရာကို အကျဉ်းချုပ်ပါ။ အကျဉ်းချုပ်တွင် မည်သည့်အရာများကို ထိန်းသိမ်းရမည်ကို ညွှန်ကြားချက်များ ထည့်ပါ။',
   'composer.compactNoImages':

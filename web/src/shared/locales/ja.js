@@ -352,6 +352,10 @@ export default {
     '現在の応答が終わるまで待ってから、コンパクションしてください。',
   'composer.compactBlockedExternal':
     'このセッションはターミナルで実行中です。ターミナルでコンパクションするか、実行が終わるまでお待ちください。',
+  'composer.autoCompactDone': 'pi がコンテキストを自動で圧縮しました',
+  'composer.autoCompactDoneWithSizes':
+    'pi がコンテキストを自動で圧縮しました: {before} → 約{after}トークン',
+  'composer.autoCompactFailed': '自動圧縮に失敗しました: {error}',
   'composer.compactCommandDescription':
     'コンテキストを圧縮します。要約に残す内容の指示を追加できます。',
   'composer.compactNoImages':

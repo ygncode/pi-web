@@ -50,8 +50,12 @@ export function setupWorkerStatusPolling({
       const compacting =
         data.compaction?.state === 'running' && data.compaction.reason === 'manual';
       if (data.state === 'running') {
+        // pi also compacts by itself in the middle of a response (context
+        // nearly full, or overflowed). That is still a response in progress:
+        // same label, but the ordinary running state.
+        const autoCompacting = data.compaction?.state === 'running' && !compacting;
         if (compacting) setStatus(t('composer.compactingStatus'), COMPACTING_STATUS_CLASS);
-        else setStatus('running', 'running');
+        else setStatus(autoCompacting ? t('composer.compactingStatus') : 'running', 'running');
       }
       if (data.state === 'idle') setStatus('idle', '');
       if (data.state === 'error') setStatus(data.error || 'worker error', 'error');

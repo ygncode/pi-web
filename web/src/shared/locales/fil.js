@@ -351,6 +351,10 @@ export default {
   'composer.compactBlockedRunning': 'Hintaying matapos ang kasalukuyang tugon, saka i-compact.',
   'composer.compactBlockedExternal':
     'Tumatakbo ang session na ito sa terminal. I-compact ito roon, o hintaying matapos ang pagtakbo.',
+  'composer.autoCompactDone': 'Awtomatikong pinaikli ng pi ang konteksto',
+  'composer.autoCompactDoneWithSizes':
+    'Awtomatikong pinaikli ng pi ang konteksto: {before} → ~{after} token',
+  'composer.autoCompactFailed': 'Nabigo ang awtomatikong pagpapaikli: {error}',
   'composer.compactCommandDescription':
     'I-compact ang konteksto. Magdagdag ng mga tagubilin kung ano ang dapat panatilihin ng buod.',
   'composer.compactNoImages':

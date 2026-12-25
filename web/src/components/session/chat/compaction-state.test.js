@@ -58,6 +58,27 @@ describe('compactionOutcomeMessage', () => {
       'Compaction failed: pi said so',
     ],
     ['a failure without a message', { state: 'failed' }, 'Compaction failed: no details'],
+    [
+      'automatic, done',
+      { state: 'done', reason: 'threshold', tokensBefore: 190000, estimatedTokensAfter: 40000 },
+      'pi compacted the context automatically: 190.0k → ~40.0k tokens',
+    ],
+    [
+      'automatic, done without sizes',
+      { state: 'done', reason: 'overflow' },
+      'pi compacted the context automatically',
+    ],
+    [
+      'automatic, failed',
+      {
+        state: 'failed',
+        reason: 'overflow',
+        kind: 'error',
+        error: 'Context overflow recovery failed: 500',
+      },
+      'Automatic compaction failed: Context overflow recovery failed: 500',
+    ],
+    ['automatic, aborted with the response', { state: 'cancelled', reason: 'threshold' }, ''],
     ['still running', { state: 'running' }, ''],
     ['nothing', null, ''],
   ])('%s', (_name, compaction, message) => {
@@ -223,12 +244,24 @@ describe('CompactionState', () => {
       expect(notify).toHaveBeenCalledWith('Compaction cancelled');
     });
 
-    it('does not treat a compaction pi runs inside a response as a manual one', () => {
+    it('reports a compaction pi ran inside a response, without treating it as a manual one', () => {
       const { state, notify } = setup();
       state.applyStatus(null);
       state.applyStatus({ state: 'running', reason: 'threshold' });
+      // The response is what is running: messages steer it as usual.
       expect(state.isCompacting).toBe(false);
       state.applyStatus({ ...done, reason: 'threshold' });
+      expect(notify).toHaveBeenCalledTimes(1);
+      expect(notify).toHaveBeenCalledWith(
+        'pi compacted the context automatically: 90.0k → ~20.0k tokens',
+      );
+    });
+
+    it('says nothing when an automatic compaction is aborted with its response', () => {
+      const { state, notify } = setup();
+      state.applyStatus(null);
+      state.applyStatus({ state: 'running', reason: 'threshold' });
+      state.applyStatus({ state: 'cancelled', reason: 'threshold', finishedAt: 7 });
       expect(notify).not.toHaveBeenCalled();
     });
 

@@ -348,6 +348,10 @@ export default {
   'composer.compactBlockedRunning': 'រង់ចាំឱ្យការឆ្លើយតបបច្ចុប្បន្នបញ្ចប់សិន រួចបង្រួម។',
   'composer.compactBlockedExternal':
     'វគ្គនេះកំពុងដំណើរការក្នុងស្ថានីយ។ បង្រួមវានៅទីនោះ ឬរង់ចាំឱ្យដំណើរការនោះបញ្ចប់សិន។',
+  'composer.autoCompactDone': 'pi បានបង្រួមបរិបទដោយស្វ័យប្រវត្តិ',
+  'composer.autoCompactDoneWithSizes':
+    'pi បានបង្រួមបរិបទដោយស្វ័យប្រវត្តិ៖ {before} → ប្រហែល {after} ថូខឹន',
+  'composer.autoCompactFailed': 'ការបង្រួមដោយស្វ័យប្រវត្តិបរាជ័យ៖ {error}',
   'composer.compactCommandDescription':
     'បង្រួមបរិបទ។ បន្ថែមការណែនាំដើម្បីប្រាប់ថាតើសេចក្ដីសង្ខេបគួររក្សាទុកអ្វីខ្លះ។',
   'composer.compactNoImages': '/compact មិនអាចបញ្ចូលរូបភាពបានទេ។ សូមលុបរូបភាពចេញ ឬផ្ញើវាជាមុន។',

@@ -348,6 +348,10 @@ export default {
   'composer.compactBlockedRunning': 'Tunggu sehingga respons semasa selesai, kemudian padatkan.',
   'composer.compactBlockedExternal':
     'Sesi ini sedang berjalan dalam terminal. Padatkannya di sana atau selepas proses itu tamat.',
+  'composer.autoCompactDone': 'pi memadatkan konteks secara automatik',
+  'composer.autoCompactDoneWithSizes':
+    'pi memadatkan konteks secara automatik: {before} → ~{after} token',
+  'composer.autoCompactFailed': 'Pemadatan automatik gagal: {error}',
   'composer.compactCommandDescription':
     'Padatkan konteks. Tambahkan arahan tentang perkara yang perlu dikekalkan dalam ringkasan.',
   'composer.compactNoImages':

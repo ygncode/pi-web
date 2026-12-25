@@ -347,6 +347,9 @@ export default {
   'composer.compactBlockedRunning': 'รอให้การตอบกลับปัจจุบันเสร็จสิ้น แล้วจึงบีบอัด',
   'composer.compactBlockedExternal':
     'เซสชันนี้กำลังทำงานในเทอร์มินัล ให้บีบอัดที่นั่น หรือรอให้การทำงานสิ้นสุด',
+  'composer.autoCompactDone': 'pi ย่อบริบทให้อัตโนมัติแล้ว',
+  'composer.autoCompactDoneWithSizes': 'pi ย่อบริบทให้อัตโนมัติแล้ว: {before} → ~{after} โทเค็น',
+  'composer.autoCompactFailed': 'ย่อบริบทอัตโนมัติไม่สำเร็จ: {error}',
   'composer.compactCommandDescription': 'ย่อบริบท เพิ่มคำแนะนำเพื่อระบุว่าสรุปควรเก็บอะไรไว้',
   'composer.compactNoImages': '/compact ไม่สามารถแนบรูปภาพได้ ลบรูปภาพออกหรือส่งรูปภาพก่อน',
   'composer.cancelCompaction': 'ยกเลิกการบีบอัด',

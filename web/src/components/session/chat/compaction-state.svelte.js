@@ -11,6 +11,7 @@ import { formatTokensDetail } from './context-usage.js';
 // stable classification; an unrecognised failure shows pi's message as is.
 export function compactionOutcomeMessage(compaction) {
   if (!compaction) return '';
+  if (compaction.reason && compaction.reason !== 'manual') return autoCompactionMessage(compaction);
   if (compaction.state === 'cancelled') return t('composer.compactCancelled');
   if (compaction.state === 'done') {
     if (!(compaction.tokensBefore > 0) || !(compaction.estimatedTokensAfter > 0)) {
@@ -26,6 +27,26 @@ export function compactionOutcomeMessage(compaction) {
   if (compaction.kind === 'already_compacted') return t('composer.compactAlready');
   if (compaction.kind === 'timed_out') return t('composer.compactTimedOut');
   return t('composer.compactFailed', { error: compaction.error || t('composer.compactNoDetail') });
+}
+
+// pi compacted by itself during a response. Nobody asked, so only what
+// changes something for the user is said: the context shrank, or it could not.
+function autoCompactionMessage(compaction) {
+  if (compaction.state === 'done') {
+    if (!(compaction.tokensBefore > 0) || !(compaction.estimatedTokensAfter > 0)) {
+      return t('composer.autoCompactDone');
+    }
+    return t('composer.autoCompactDoneWithSizes', {
+      before: formatTokensDetail(compaction.tokensBefore),
+      after: formatTokensDetail(compaction.estimatedTokensAfter),
+    });
+  }
+  if (compaction.state === 'failed') {
+    return t('composer.autoCompactFailed', {
+      error: compaction.error || t('composer.compactNoDetail'),
+    });
+  }
+  return '';
 }
 
 function refusalMessage(reason, fallback) {
@@ -103,7 +124,7 @@ export class CompactionState {
     const justFinished = !firstStatus && finishedAt > 0 && finishedAt !== this.#seenFinishedAt;
     if (firstStatus || finishedAt > 0) this.#seenFinishedAt = finishedAt;
     this.latest = next;
-    if (justFinished && next.reason === 'manual') this.#say(compactionOutcomeMessage(next));
+    if (justFinished) this.#say(compactionOutcomeMessage(next));
   };
 
   // Starts a manual compaction. Resolves true when one is now running for

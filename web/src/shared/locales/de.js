@@ -351,6 +351,10 @@ export default {
     'Warten Sie, bis die aktuelle Antwort fertig ist, und komprimieren Sie dann.',
   'composer.compactBlockedExternal':
     'Diese Sitzung läuft in einem Terminal. Komprimieren Sie sie dort oder warten Sie, bis der Lauf endet.',
+  'composer.autoCompactDone': 'pi hat den Kontext automatisch komprimiert',
+  'composer.autoCompactDoneWithSizes':
+    'pi hat den Kontext automatisch komprimiert: {before} → ~{after} Tokens',
+  'composer.autoCompactFailed': 'Automatische Komprimierung fehlgeschlagen: {error}',
   'composer.compactCommandDescription':
     'Kontext komprimieren. Fügen Sie Anweisungen hinzu, was die Zusammenfassung beibehalten soll.',
   'composer.compactNoImages':
