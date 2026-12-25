@@ -474,6 +474,14 @@ export default {
   'settings.terminalLiveHint':
     'Quand une session est aussi ouverte dans un pi de terminal sur cette machine, afficher la réponse de pi-web en streaming au-dessus de sa zone de saisie. Prend effet la prochaine fois que le terminal ouvre la session.',
 
+  'settings.systemUsage': 'Afficher l’utilisation du CPU et de la mémoire',
+  'settings.systemUsageHint':
+    'Sous la zone de message, pour la machine sur laquelle la session s’exécute. Mise à jour toutes les 2 secondes.',
+
+  'usage.cpu': 'CPU',
+  'usage.memory': 'MÉM',
+  'usage.title': 'CPU et mémoire utilisés sur {name}',
+
   'settings.artifacts': 'Artefacts',
   'settings.showArtifacts': 'Afficher le panneau Artefacts',
   'settings.showArtifactsHint':

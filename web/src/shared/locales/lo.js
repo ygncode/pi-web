@@ -461,6 +461,14 @@ export default {
   'settings.terminalLiveHint':
     'ເມື່ອເຊດຊັນຍັງເປີດຢູ່ໃນ pi ແບບເທີມິນອລເທິງເຄື່ອງນີ້, ສະແດງຄຳຕອບຂອງ pi-web ແບບສະຕຣີມຢູ່ເທິງກ່ອງປ້ອນຂໍ້ມູນຂອງມັນ. ຈະມີຜົນໃນຄັ້ງຕໍ່ໄປທີ່ເທີມິນອລເປີດເຊດຊັນ.',
 
+  'settings.systemUsage': 'ສະແດງການໃຊ້ CPU ແລະ ໜ່ວຍຄວາມຈຳ',
+  'settings.systemUsageHint':
+    'ຢູ່ລຸ່ມກ່ອງຂໍ້ຄວາມ, ສຳລັບເຄື່ອງທີ່ເຊສຊັນກຳລັງເຮັດວຽກຢູ່. ອັບເດດທຸກໆ 2 ວິນາທີ.',
+
+  'usage.cpu': 'CPU',
+  'usage.memory': 'ໜ່ວຍຄວາມຈຳ',
+  'usage.title': 'CPU ແລະ ໜ່ວຍຄວາມຈຳທີ່ກຳລັງໃຊ້ຢູ່ໃນ {name}',
+
   'settings.artifacts': 'ອາທິແຟັກ',
   'settings.showArtifacts': 'ສະແດງແຜງອາທິແຟັກ',
   'settings.showArtifactsHint':

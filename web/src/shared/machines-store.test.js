@@ -14,6 +14,13 @@ it('names the current machine', async () => {
   expect(currentMachineName()).toBe('mini');
 });
 
+it('survives a reply without names or a list', async () => {
+  await refreshMachines({ fetchMachines: async () => ({}) });
+  expect(currentMachineName()).toBe('');
+  window.history.replaceState({}, '', '/m/pirc/');
+  expect(currentMachineName()).toBe('pirc');
+});
+
 it('keeps the last list when a refresh fails', async () => {
   await refreshMachines({ fetchMachines: async () => ({ self: { name: 'mini' }, machines }) });
   await refreshMachines({ fetchMachines: () => Promise.reject(new Error('down')) });

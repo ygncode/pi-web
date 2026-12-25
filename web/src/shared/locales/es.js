@@ -470,6 +470,14 @@ export default {
   'settings.terminalLiveHint':
     'Cuando una sesión también esté abierta en un pi de terminal en esta máquina, muestra la respuesta de pi-web transmitiéndose encima de su caja de entrada. Se aplica la próxima vez que la terminal abra la sesión.',
 
+  'settings.systemUsage': 'Mostrar uso de CPU y memoria',
+  'settings.systemUsageHint':
+    'Debajo del cuadro de mensaje, para la máquina en la que se ejecuta la sesión. Se actualiza cada 2 segundos.',
+
+  'usage.cpu': 'CPU',
+  'usage.memory': 'RAM',
+  'usage.title': 'CPU y memoria en uso en {name}',
+
   'settings.artifacts': 'Artefactos',
   'settings.showArtifacts': 'Mostrar el panel de artefactos',
   'settings.showArtifactsHint':

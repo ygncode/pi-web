@@ -4509,6 +4509,16 @@
       margin-left: auto;
     }
 
+    .pi-system-usage {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .pi-system-usage-icon { display: inline-flex; }
+
     .pi-git-pr {
       position: relative;
       flex-shrink: 0;
