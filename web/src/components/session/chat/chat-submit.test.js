@@ -185,6 +185,109 @@ describe('chat submit', () => {
     expect(cancelButton.disabled).toBe(false);
   });
 
+  describe('/compact typed in the composer', () => {
+    function setupCompact({ running = false, files = [], compacted = true, draft } = {}) {
+      const { dom, form, textarea, sendButton, cancelButton } = setupDom();
+      textarea.value = draft;
+      const attachments = createAttachments({ message: draft.trim(), files });
+      const sendChat = vi.fn(async () => new Response('{"status":"queued"}', { status: 200 }));
+      const requestCompaction = vi.fn(async () => compacted);
+      const queueDraft = vi.fn();
+      const notify = vi.fn();
+      const sent = vi.fn();
+      dom.window.addEventListener('pi-chat-message-sent', sent);
+      const submission = setupChatSubmission({
+        windowImpl: dom.window,
+        form,
+        textarea,
+        sendButton,
+        cancelButton,
+        attachments,
+        chatApi: { sendChat, cancelChat: vi.fn() },
+        sessionId: 's1',
+        autoResizeTextarea: vi.fn(),
+        isRunning: () => running,
+        requestCompaction,
+        queueDraft,
+        notify,
+        FormDataImpl: dom.window.FormData,
+        CustomEventImpl: dom.window.CustomEvent,
+      });
+      return { submission, textarea, sendChat, requestCompaction, queueDraft, notify, sent };
+    }
+
+    it.each([
+      ['/compact', ''],
+      ['/compact keep the migration plan', 'keep the migration plan'],
+      ['  /compact\nkeep the plan  ', 'keep the plan'],
+    ])('%j compacts instead of sending a message', async (draft, instructions) => {
+      const c = setupCompact({ draft });
+      await c.submission.submitDraft();
+
+      expect(c.requestCompaction).toHaveBeenCalledWith(instructions);
+      // Never to the model, and no pending bubble showing "/compact" as a message.
+      expect(c.sendChat).not.toHaveBeenCalled();
+      expect(c.sent).not.toHaveBeenCalled();
+      expect(c.textarea.value).toBe('');
+    });
+
+    it('keeps the draft when the compaction was refused', async () => {
+      const c = setupCompact({ draft: '/compact keep the plan', compacted: false });
+      await c.submission.submitDraft();
+
+      expect(c.sendChat).not.toHaveBeenCalled();
+      expect(c.textarea.value).toBe('/compact keep the plan');
+    });
+
+    it('queues it behind a running response, like any other draft', async () => {
+      const c = setupCompact({ draft: '/compact', running: true });
+      await c.submission.submitDraft();
+
+      expect(c.queueDraft).toHaveBeenCalledTimes(1);
+      expect(c.requestCompaction).not.toHaveBeenCalled();
+      expect(c.sendChat).not.toHaveBeenCalled();
+    });
+
+    it('compacts when a queued "/compact" row is sent now', async () => {
+      const c = setupCompact({ draft: '' });
+      expect(await c.submission.sendChatMessage('/compact keep the plan', [])).toBe(true);
+
+      expect(c.requestCompaction).toHaveBeenCalledWith('keep the plan');
+      expect(c.sendChat).not.toHaveBeenCalled();
+      expect(c.sent).not.toHaveBeenCalled();
+    });
+
+    it('asks for it now on Ctrl+Enter during a response; it is never steered in as text', async () => {
+      const c = setupCompact({ draft: '/compact', running: true, compacted: false });
+      await c.submission.submitDraft({ steer: true });
+
+      expect(c.requestCompaction).toHaveBeenCalledWith('');
+      expect(c.sendChat).not.toHaveBeenCalled();
+      expect(c.textarea.value).toBe('/compact');
+    });
+
+    it('refuses images instead of dropping them', async () => {
+      const c = setupCompact({ draft: '/compact', files: [{ name: 'a.png' }] });
+      await c.submission.submitDraft();
+
+      expect(c.notify).toHaveBeenCalledWith(expect.stringContaining('cannot carry images'));
+      expect(c.requestCompaction).not.toHaveBeenCalled();
+      expect(c.sendChat).not.toHaveBeenCalled();
+      expect(c.textarea.value).toBe('/compact');
+    });
+
+    it.each(['/compactor', 'please /compact', '/skill:compact'])(
+      '%j is an ordinary message',
+      async (draft) => {
+        const c = setupCompact({ draft });
+        await c.submission.submitDraft();
+
+        expect(c.requestCompaction).not.toHaveBeenCalled();
+        expect(c.sendChat).toHaveBeenCalledTimes(1);
+      },
+    );
+  });
+
   it('does not report a terminal queue for ordinary sends', async () => {
     const { dom, form, textarea, sendButton, cancelButton } = setupDom();
     textarea.value = 'now';

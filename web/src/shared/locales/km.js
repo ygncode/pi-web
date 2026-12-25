@@ -348,6 +348,9 @@ export default {
   'composer.compactBlockedRunning': 'រង់ចាំឱ្យការឆ្លើយតបបច្ចុប្បន្នបញ្ចប់សិន រួចបង្រួម។',
   'composer.compactBlockedExternal':
     'វគ្គនេះកំពុងដំណើរការក្នុងស្ថានីយ។ បង្រួមវានៅទីនោះ ឬរង់ចាំឱ្យដំណើរការនោះបញ្ចប់សិន។',
+  'composer.compactCommandDescription':
+    'បង្រួមបរិបទ។ បន្ថែមការណែនាំដើម្បីប្រាប់ថាតើសេចក្ដីសង្ខេបគួររក្សាទុកអ្វីខ្លះ។',
+  'composer.compactNoImages': '/compact មិនអាចបញ្ចូលរូបភាពបានទេ។ សូមលុបរូបភាពចេញ ឬផ្ញើវាជាមុន។',
   'composer.cancelCompaction': 'បោះបង់ការបង្រួម',
   'composer.compactCannotCancel':
     'កំណែ pi នេះមិនអាចបោះបង់ការបង្រួមបានទេ (ត្រូវការ pi 0.85.0 ឬថ្មីជាងនេះ)។ វានឹងបញ្ចប់ដោយខ្លួនឯង។',

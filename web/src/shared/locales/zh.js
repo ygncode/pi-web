@@ -342,6 +342,8 @@ export default {
   'composer.compactNoDetail': '无详细信息',
   'composer.compactBlockedRunning': '请等待当前响应结束，然后再压缩。',
   'composer.compactBlockedExternal': '此会话正在终端中运行。请在那里压缩，或等运行结束后再压缩。',
+  'composer.compactCommandDescription': '压缩上下文。添加指示，说明摘要应保留哪些内容。',
+  'composer.compactNoImages': '/compact 无法携带图片。请移除图片，或先发送图片。',
   'composer.cancelCompaction': '取消压缩',
   'composer.compactCannotCancel':
     '此 pi 版本无法取消压缩（需要 pi 0.85.0 或更高版本）。压缩会自行完成。',

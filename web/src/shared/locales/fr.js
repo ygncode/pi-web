@@ -351,6 +351,10 @@ export default {
   'composer.compactBlockedRunning': 'Attendez la fin de la réponse en cours, puis compactez.',
   'composer.compactBlockedExternal':
     "Cette session s'exécute dans un terminal. Compactez-la depuis le terminal ou attendez la fin de l'exécution.",
+  'composer.compactCommandDescription':
+    'Compacter le contexte. Ajoutez des instructions pour préciser ce que le résumé doit conserver.',
+  'composer.compactNoImages':
+    '/compact ne peut pas contenir d’images. Supprimez-les ou envoyez-les d’abord.',
   'composer.cancelCompaction': 'Annuler la compaction',
   'composer.compactCannotCancel':
     "Cette version de pi ne peut pas annuler une compaction (pi 0.85.0 ou ultérieur est nécessaire). Elle se terminera d'elle-même.",

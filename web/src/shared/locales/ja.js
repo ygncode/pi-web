@@ -352,6 +352,10 @@ export default {
     '現在の応答が終わるまで待ってから、コンパクションしてください。',
   'composer.compactBlockedExternal':
     'このセッションはターミナルで実行中です。ターミナルでコンパクションするか、実行が終わるまでお待ちください。',
+  'composer.compactCommandDescription':
+    'コンテキストを圧縮します。要約に残す内容の指示を追加できます。',
+  'composer.compactNoImages':
+    '/compact では画像を送信できません。画像を削除するか、先に送信してください。',
   'composer.cancelCompaction': 'コンパクションをキャンセル',
   'composer.compactCannotCancel':
     'この pi のバージョンではコンパクションをキャンセルできません（pi 0.85.0 以降が必要です）。完了までお待ちください。',

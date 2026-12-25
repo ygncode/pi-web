@@ -351,6 +351,10 @@ export default {
     'Warten Sie, bis die aktuelle Antwort fertig ist, und komprimieren Sie dann.',
   'composer.compactBlockedExternal':
     'Diese Sitzung läuft in einem Terminal. Komprimieren Sie sie dort oder warten Sie, bis der Lauf endet.',
+  'composer.compactCommandDescription':
+    'Kontext komprimieren. Fügen Sie Anweisungen hinzu, was die Zusammenfassung beibehalten soll.',
+  'composer.compactNoImages':
+    '/compact kann keine Bilder übertragen. Entfernen Sie sie oder senden Sie sie zuerst.',
   'composer.cancelCompaction': 'Komprimierung abbrechen',
   'composer.compactCannotCancel':
     'Diese pi-Version kann eine Komprimierung nicht abbrechen (erforderlich ist pi 0.85.0 oder neuer). Sie wird von selbst abgeschlossen.',

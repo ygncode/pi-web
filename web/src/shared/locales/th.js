@@ -347,6 +347,8 @@ export default {
   'composer.compactBlockedRunning': 'รอให้การตอบกลับปัจจุบันเสร็จสิ้น แล้วจึงบีบอัด',
   'composer.compactBlockedExternal':
     'เซสชันนี้กำลังทำงานในเทอร์มินัล ให้บีบอัดที่นั่น หรือรอให้การทำงานสิ้นสุด',
+  'composer.compactCommandDescription': 'ย่อบริบท เพิ่มคำแนะนำเพื่อระบุว่าสรุปควรเก็บอะไรไว้',
+  'composer.compactNoImages': '/compact ไม่สามารถแนบรูปภาพได้ ลบรูปภาพออกหรือส่งรูปภาพก่อน',
   'composer.cancelCompaction': 'ยกเลิกการบีบอัด',
   'composer.compactCannotCancel':
     'pi เวอร์ชันนี้ไม่สามารถยกเลิกการบีบอัดได้ (ต้องใช้ pi 0.85.0 ขึ้นไป) การบีบอัดจะเสร็จสิ้นเอง',

@@ -38,10 +38,11 @@ test.describe("slash-command palette (stubbed pi)", () => {
     const popup = page.locator("#pi-chat-slash-popup");
     await expect(popup).toBeVisible();
 
-    // Two of the three stub commands reach the palette: the extension command
-    // (btw) is excluded.
+    // pi-web's own /compact, plus two of the three stub commands: the
+    // extension command (btw) is excluded.
     const items = page.locator(".slash-item");
-    await expect(items).toHaveCount(2);
+    await expect(items).toHaveCount(3);
+    await expect(page.locator('.slash-item[data-insert="compact"]')).toBeVisible();
     await expect(page.locator('.slash-item[data-insert="workon"]')).toBeVisible();
     await expect(
       page.locator('.slash-item[data-insert="skill:memory"]'),
@@ -56,7 +57,7 @@ test.describe("slash-command palette (stubbed pi)", () => {
     const textarea = await openSessionWithChat(page, sessionsDir, testInfo);
 
     await textarea.fill("/");
-    await expect(page.locator(".slash-item")).toHaveCount(2);
+    await expect(page.locator(".slash-item")).toHaveCount(3);
 
     await textarea.fill("/sk");
     const items = page.locator(".slash-item");
@@ -87,7 +88,7 @@ test.describe("slash-command palette (stubbed pi)", () => {
     const textarea = await openSessionWithChat(page, sessionsDir, testInfo);
 
     await textarea.fill("/");
-    await expect(page.locator(".slash-item")).toHaveCount(2);
+    await expect(page.locator(".slash-item")).toHaveCount(3);
 
     await page.locator('.slash-item[data-insert="workon"]').click();
 

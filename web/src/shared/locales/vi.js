@@ -347,6 +347,10 @@ export default {
   'composer.compactBlockedRunning': 'Hãy đợi phản hồi hiện tại hoàn tất, rồi rút gọn.',
   'composer.compactBlockedExternal':
     'Phiên này đang chạy trong terminal. Hãy rút gọn tại đó hoặc đợi phiên chạy xong.',
+  'composer.compactCommandDescription':
+    'Thu gọn ngữ cảnh. Thêm hướng dẫn để nêu rõ những gì bản tóm tắt cần giữ lại.',
+  'composer.compactNoImages':
+    '/compact không thể gửi kèm hình ảnh. Hãy xóa chúng hoặc gửi chúng trước.',
   'composer.cancelCompaction': 'Hủy rút gọn',
   'composer.compactCannotCancel':
     'Phiên bản pi này không thể hủy thao tác rút gọn (cần pi 0.85.0 trở lên). Thao tác sẽ tự hoàn tất.',

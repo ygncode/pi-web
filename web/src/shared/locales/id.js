@@ -349,6 +349,10 @@ export default {
   'composer.compactBlockedRunning': 'Tunggu hingga respons saat ini selesai, lalu padatkan.',
   'composer.compactBlockedExternal':
     'Sesi ini berjalan di terminal. Padatkan di sana, atau setelah proses itu selesai.',
+  'composer.compactCommandDescription':
+    'Ringkas konteks. Tambahkan instruksi tentang hal-hal yang perlu dipertahankan dalam ringkasan.',
+  'composer.compactNoImages':
+    '/compact tidak dapat menyertakan gambar. Hapus gambar, atau kirim terlebih dahulu.',
   'composer.cancelCompaction': 'Batalkan pemadatan',
   'composer.compactCannotCancel':
     'Versi pi ini tidak dapat membatalkan pemadatan (memerlukan pi 0.85.0 atau lebih baru). Pemadatan akan selesai dengan sendirinya.',

@@ -1,6 +1,7 @@
 import { showToast } from '../../../shared/toast.js';
 import { t } from '../../../shared/i18n.js';
 import { COMPACTING_STATUS_CLASS } from './chat-toolbar-state.svelte.js';
+import { parseCompactCommand } from './slash-command.js';
 
 export function setupChatSubmission({
   windowImpl = window,
@@ -17,6 +18,7 @@ export function setupChatSubmission({
   isRunning = () => false,
   isExternalRun = () => false,
   isCompacting = () => false,
+  requestCompaction = async () => false,
   queueDraft = () => {},
   FormDataImpl = FormData,
   CustomEventImpl = CustomEvent,
@@ -55,10 +57,22 @@ export function setupChatSubmission({
     });
   }
 
+  // Every send from this page goes through here: the composer, "send now" on
+  // a queued row, and question answers.
   async function sendChatMessage(message, files = attachments.files()) {
     if (!message && files.length === 0) {
       setStatus('message or image required', 'error');
       return false;
+    }
+    // "/compact [instructions]" compacts. It is never sent as a message: pi
+    // would hand the text to the model. No pending bubble either.
+    const compactCommand = parseCompactCommand(message);
+    if (compactCommand) {
+      if (files.length > 0) {
+        notify(t('composer.compactNoImages'));
+        return false;
+      }
+      return requestCompaction(compactCommand.customInstructions);
     }
     const body = new FormDataImpl();
     body.set('message', message);

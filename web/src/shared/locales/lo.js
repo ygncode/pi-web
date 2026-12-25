@@ -347,6 +347,9 @@ export default {
   'composer.compactBlockedRunning': 'ລໍຖ້າໃຫ້ການຕອບກັບປັດຈຸບັນສິ້ນສຸດກ່ອນ ແລ້ວຈຶ່ງຫຍໍ້.',
   'composer.compactBlockedExternal':
     'ເຊດຊັນນີ້ກຳລັງເຮັດວຽກຢູ່ໃນເທີມິນັລ. ຫຍໍ້ມັນຢູ່ທີ່ນັ້ນ ຫຼືລໍຖ້າໃຫ້ການເຮັດວຽກນັ້ນສິ້ນສຸດ.',
+  'composer.compactCommandDescription':
+    'ຫຍໍ້ບໍລິບົດ. ເພີ່ມຄຳແນະນຳເພື່ອລະບຸວ່າສະຫຼຸບຄວນເກັບຫຍັງໄວ້.',
+  'composer.compactNoImages': '/compact ບໍ່ສາມາດສົ່ງຮູບພາບໄປນຳໄດ້. ລຶບຮູບພາບອອກ ຫຼືສົ່ງຮູບພາບກ່ອນ.',
   'composer.cancelCompaction': 'ຍົກເລີກການຫຍໍ້',
   'composer.compactCannotCancel':
     'pi ເວີຊັນນີ້ບໍ່ສາມາດຍົກເລີກການຫຍໍ້ໄດ້ (ຕ້ອງໃຊ້ pi 0.85.0 ຫຼືໃໝ່ກວ່າ). ມັນຈະສິ້ນສຸດເອງ.',

@@ -351,6 +351,10 @@ export default {
   'composer.compactBlockedRunning': 'Hintaying matapos ang kasalukuyang tugon, saka i-compact.',
   'composer.compactBlockedExternal':
     'Tumatakbo ang session na ito sa terminal. I-compact ito roon, o hintaying matapos ang pagtakbo.',
+  'composer.compactCommandDescription':
+    'I-compact ang konteksto. Magdagdag ng mga tagubilin kung ano ang dapat panatilihin ng buod.',
+  'composer.compactNoImages':
+    'Hindi makapagdala ng mga larawan ang /compact. Alisin ang mga ito, o ipadala muna.',
   'composer.cancelCompaction': 'Kanselahin ang pag-compact',
   'composer.compactCannotCancel':
     'Hindi kayang kanselahin ng bersyong ito ng pi ang pag-compact (kailangan nito ng pi 0.85.0 o mas bago). Matatapos ito nang kusa.',
