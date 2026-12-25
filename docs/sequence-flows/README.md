@@ -7,6 +7,7 @@ This directory documents the key runtime sequences in pi-web.
 | [server-startup.md](./server-startup.md) | From `main()` to listening on the network |
 | [session-viewing.md](./session-viewing.md) | Loading and rendering a session page |
 | [chat.md](./chat.md) | Sending a chat message via the web UI |
+| [compaction.md](./compaction.md) | Compacting a session's context: the popover button, `/compact`, and what keeps the session usable |
 | [live-reload.md](./live-reload.md) | How file changes propagate to the browser |
 | [web-to-terminal.md](./web-to-terminal.md) | Showing pi-web runs live in a terminal `pi` on the same session, and keeping one writer at a time |
 | [artifacts.md](./artifacts.md) | Detecting (path-keyed/edit-aware), rendering, and sandbox-previewing artifacts |

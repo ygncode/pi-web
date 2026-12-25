@@ -19,7 +19,7 @@ Sessions are stored as **JSONL** files (one JSON object per line):
 {"type":"tool_call","timestamp":"2026-01-15T10:30:06Z","tool":"bash","command":"ls -la"}
 {"type":"tool_result","timestamp":"2026-01-15T10:30:07Z","tool":"bash","output":"..."}
 {"type":"branch_summary","timestamp":"2026-01-15T10:35:00Z","branch":"main","summary":"..."}
-{"type":"compaction","timestamp":"2026-01-15T10:40:00Z","before":"...","after":"..."}
+{"type":"compaction","id":"f6g7h8i9","parentId":"e5f6g7h8","timestamp":"2026-01-15T10:40:00Z","summary":"## Goal\n...","firstKeptEntryId":"c3d4e5f6","tokensBefore":150000,"details":{"readFiles":[],"modifiedFiles":[]},"usage":{"input":32000,"output":1200,"totalTokens":33200},"fromHook":false,"systemMessage":{"role":"system","content":"..."}}
 ```
 
 ### Entry Types
@@ -33,7 +33,7 @@ Sessions are stored as **JSONL** files (one JSON object per line):
 | `tool_result` | Tool execution result |
 | `bash` / `bash_output` | Shell command and its output |
 | `branch_summary` | Summary of work on a git branch |
-| `compaction` | Conversation history was compacted |
+| `compaction` | Conversation history was compacted: `summary` replaces everything before `firstKeptEntryId` in the model's context; `tokensBefore` is the context size it replaced. The earlier entries stay in the file. pi's estimate of the size afterwards is not stored |
 | `model_change` | Model switched mid-session |
 | `thinking_level_change` | Thinking level changed mid-session |
 | `diff` | Code diff output from edit/tool operations |
@@ -163,6 +163,27 @@ Browser POST /api/chat?id=<id>
            │
            └──▶ Return {"ok": true, "status": "queued"}
 ```
+
+## Data Flow: Compact Context
+
+```
+Browser POST /api/compact?id=<id>   {"customInstructions": "..."}  (optional)
+           │
+           ▼
+    server.handleCompact
+           │
+           ├──▶ sessions.ResolveByID → Session + Path (409 when chat is disabled)
+           ├──▶ runsOutsidePiWeb? → 409 {reason: "external"}
+           ├──▶ workers.Manager.StartCompaction → reserve the session
+           │         └──▶ running → 409 {reason: "running"}; compacting → 409 {reason: "compacting"}
+           ├──▶ startTask (server-owned, 10 min timeout)
+           │         └──▶ worker.Compact → pi `compact` RPC → pi appends the `compaction` entry
+           │               └──▶ outcome → `compaction` SSE + `reload`; status running→idle kicks the queue drainer
+           └──▶ Return 202 {"ok": true, "status": "compacting"}
+```
+
+`POST /api/chat` with the message `/compact [instructions]` takes the same
+path instead of sending a prompt. See [compaction.md](../sequence-flows/compaction.md).
 
 ## Data Flow: Rename Session
 

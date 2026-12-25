@@ -37,7 +37,7 @@ Read ~/.pi/agent/pi-web/pi-web-state.json   (regular file, not *-dev.json)
 
 | Group | API |
 |---|---|
-| `session` | `/api/sessions`, `/api/session`, `/api/session/raw`, `/api/new-session`, `/api/rename-session`, `/api/label-session`, `/api/fork-session`, `/api/clone-session`, `/api/chat`, `/api/chat/cancel`, `/api/worker-status`, `/api/set-model`, `/api/set-thinking-level`, `/api/commands`, `/api/archive`, `/share`, `/api/git/*`, `/api/files` |
+| `session` | `/api/sessions`, `/api/session`, `/api/session/raw`, `/api/new-session`, `/api/rename-session`, `/api/label-session`, `/api/fork-session`, `/api/clone-session`, `/api/chat`, `/api/chat/cancel`, `/api/compact`, `/api/worker-status`, `/api/set-model`, `/api/set-thinking-level`, `/api/commands`, `/api/archive`, `/share`, `/api/git/*`, `/api/files` |
 | `queue` | `/api/chat/queue`, `/api/chat/queue/take` |
 | `project` | `/api/projects`, `/api/recent-locations`, `/api/archive` |
 | `archive` | `/api/archive` |

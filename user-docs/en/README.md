@@ -56,7 +56,7 @@ Want more than coding? Turn it into a dedicated [personal assistant](personal-as
 | 🆕 **Start new sessions** | Create fresh sessions against any project path, straight from the web UI. |
 | 📡 **Live streaming** | Watch pi responses stream in real time with ~ms latency. Follow mode keeps you locked on the latest. |
 | 🎯 **Steer & queue** | Send a follow-up while pi is still working to steer the current response, or queue messages (with images) to send when it finishes. Queued messages are kept on the server, so they still go out if you close the browser. |
-| ⚡ **Slash commands & @mentions** | Type `/` to pick a prompt template or skill, or `@` to autocomplete a file or folder from the project. |
+| ⚡ **Slash commands & @mentions** | Type `/` to pick a prompt template or skill, or `@` to autocomplete a file or folder from the project. `/compact` compacts the context; add instructions after it to say what the summary should keep. |
 | ❓ **Question cards** | When pi asks a multiple-choice question, answer it by clicking an option. |
 | 🌲 **Tree view** | Navigate pi's native message tree in the Outline tab — see the full conversation structure, jump to any branch, filter it, and label the entries you want to find again. |
 | 🔀 **Fork & clone** | Fork a session from any message to explore a different direction without losing your place, or clone the whole session. |
@@ -69,7 +69,7 @@ Want more than coding? Turn it into a dedicated [personal assistant](personal-as
 | 📝 **Scratchpad** | Jot down notes, todos, or quick thoughts alongside your sessions without switching apps. |
 | 💬 **Annotations** | Highlight and comment on any part of a session or artifact, then send your notes to pi — great for code review, feedback, or bookmarking key moments. |
 | 🗨️ **btw chats** | Open a floating side chat for a quick question without disturbing the session you're in. |
-| 📊 **Usage & context** | See how full the context window is from the composer, and the session's token, cost, and per-model breakdown from the session menu. |
+| 📊 **Usage & context** | See how full the context window is from the composer, and the session's token, cost, and per-model breakdown from the session menu. Click the context ring and choose **Compact context** to summarize older messages and free up room; pi also does this by itself when the context is nearly full. |
 | 🗓️ **Schedules** | Run a prompt on a timer — hourly, daily, weekdays, weekly, or a cron expression — from the `/schedules` page. Each run starts a new session. |
 | 🎨 **Themes & customization** | Dark, Light, Nord, Dracula, Christmas 2026, New Year 2027, or themes of your own: add as many as you like from Settings, by dropping a CSS file into a folder, or by asking pi to make one. Choose the interface, content, and code fonts and their sizes, and set whether thinking and tool calls show by default — make pi-web feel like *yours*. |
 | 🎉 **Seasonal greetings** | A short greeting on New Year, shown once and gone in a few seconds. Turn it off in Settings → Appearance. |

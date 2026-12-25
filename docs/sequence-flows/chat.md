@@ -213,6 +213,7 @@ worker liveness, so backoff and silent tools remain protected from idle reaping.
 | Unsupported image type | 415 `{"error": "only image attachments are supported"}` |
 | Session not found | 404 `{"error": "not found"}` |
 | Chat disabled | 409 `{"error": "This session can be viewed, but chat is disabled because its working directory no longer exists."}` |
+| `/compact` while the session is busy | 409 `{"error": "…", "reason": "running" \| "compacting" \| "external"}` |
 | RPC failure | 500 `{"error": "…"}` |
 
 ### 8. Worker Lifecycle
@@ -224,9 +225,11 @@ tool work. Model and abort acknowledgements do not settle a run.
 
 Before an idle prompt, the worker compares the session file's size and mtime with the state it last matched (spawn or `agent_settled`) and sends `switch_session` first when another process appended entries, so the new prompt is parented after them rather than branching. See [web-to-terminal.md](./web-to-terminal.md).
 
+A message that is the `/compact` command is not sent as a prompt: `/api/chat` starts a compaction and answers `202 {"status": "compacting"}`. A message sent while the session compacts is parked in the chat queue (`202 {"status": "queued", "compacting": true}`) and sent when the compaction ends, because pi rejects prompts until then. See [compaction.md](./compaction.md).
+
 ### 9. Cancelling a Chat
 
-`POST /api/chat/cancel?id=<id>` aborts the running worker, removes the terminal's session-status file, broadcasts a `reload` event, and returns `{"ok": true, "status": "cancelled"}`.
+`POST /api/chat/cancel?id=<id>` aborts the running worker, removes the terminal's session-status file, broadcasts a `reload` event, and returns `{"ok": true, "status": "cancelled"}`. The same request cancels a manual compaction; on a pi older than 0.85.0, which cannot, it answers `409 {"compacting": true}` and the compaction finishes on its own.
 
 ### 10. Model Switch Side Effect
 
@@ -256,7 +259,10 @@ pause/resume, and per-row delete / send-now / edit actions.
   (`internal/server/chat_queue_drainer.go`) watches every session: whenever a
   worker transitions `running → idle`, the periodic 5-second tick fires, or a
   queue mutation arrives, the drainer pops the head item and feeds it to
-  `chatSender.Send`. The browser is just a viewer; queues survive refreshes,
+  `chatSender.Send` (a queued `/compact` starts a compaction instead). It
+  dispatches one item per session at a time: until a popped item has reached
+  the worker, further wake-ups for that session do nothing, so two queued
+  messages cannot race each other to the worker. The browser is just a viewer; queues survive refreshes,
   browser closes, and pi-web restarts. Sends that arrive before the worker is
   running reach it in the order they arrived (`Manager.Send`), so a steer
   cannot overtake the message that started the run. The drainer also waits while the
@@ -323,7 +329,7 @@ the user removes them.
 
 ---
 
-**E2E coverage:** `e2e/tests/chat.spec.ts` drives this flow end-to-end with a stub `pi` worker (`e2e/lib/stub-pi/pi`); `e2e/tests/steer-queue.spec.ts` covers the steer/queue flow; `e2e/tests/queue-images.spec.ts` covers queued image messages across a reload. See [docs/dev/e2e-testing.md](../dev/e2e-testing.md).
+**E2E coverage:** `e2e/tests/chat.spec.ts` drives this flow end-to-end with a stub `pi` worker (`e2e/lib/stub-pi/pi`); `e2e/tests/steer-queue.spec.ts` covers the steer/queue flow; `e2e/tests/queue-images.spec.ts` covers queued image messages across a reload; `e2e/tests/compact.spec.ts` covers compaction, including messages sent during one. See [docs/dev/e2e-testing.md](../dev/e2e-testing.md).
 
 ### 12. Extension Status Lines
 
