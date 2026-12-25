@@ -39,9 +39,30 @@ function attachDispatcher(entry, event) {
   });
 }
 
+// Whether the __all__ stream also carries the other machines' events, as
+// `machine-event`. Set by other-machines.svelte.js, which this file must not
+// import: it subscribes here.
+let allMachines = false;
+
+/** Swaps the open __all__ stream in place; its subscribers stay. */
+export function streamAllMachines(on) {
+  if (allMachines === on) return;
+  allMachines = on;
+  for (const [EventSourceImpl, topics] of streamsByImpl) {
+    for (const [url, entry] of topics) {
+      if (entry.topic !== '__all__' || !entry.stream) continue;
+      closeStream(entry);
+      openStream(EventSourceImpl, url, entry);
+    }
+  }
+}
+
 function openStream(EventSourceImpl, url, entry) {
   if (!entry.stream) {
-    const stream = (entry.stream = new EventSourceImpl(url));
+    const merged = allMachines && entry.topic === '__all__';
+    const stream = (entry.stream = new EventSourceImpl(
+      merged ? `/api/machines/events?page=${currentMachineId()}` : url,
+    ));
     entry.attached = new Set();
     bindPageLifecycle(EventSourceImpl, url, entry);
     if (entry.remote) {
@@ -134,6 +155,7 @@ export function createAppEvents({
         attached: new Set(),
         listeners: new Map(),
         windowImpl,
+        topic,
         remote,
         retry: null,
         pagehideHandler: null,
