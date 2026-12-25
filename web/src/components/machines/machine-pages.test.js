@@ -6,6 +6,7 @@ import { loadedIndex, row } from '../../index/session-index.test-helpers.js';
 import SettingsPage from '../../routes/SettingsPage.svelte';
 import { openSessionPalette } from '../../shared/command-palette-runtime.js';
 import ProjectsModal from '../index/ProjectsModal.svelte';
+import ArtifactPanel from '../session/ArtifactPanel.svelte';
 import BtwPopup from '../session/BtwPopup.svelte';
 import ChatComposer from '../session/ChatComposer.svelte';
 import CommandMenu from '../session/CommandMenu.svelte';
@@ -15,6 +16,7 @@ import SessionSidebarProjects from '../session/SessionSidebarProjects.svelte';
 import SessionSidebarSessions from '../session/SessionSidebarSessions.svelte';
 import ShareDialog from '../session/ShareDialog.svelte';
 import CommandPalette from '../shared/CommandPalette.svelte';
+import { sessionRuntime } from '../../session/session-runtime.js';
 import { jsonResponse, pirc, resetMachines, setMachines } from './machines.test-helpers.js';
 
 const q = (selector) => document.querySelector(selector);
@@ -101,6 +103,12 @@ describe('on another machine', () => {
     render(BtwPopup, { cwd: '/tmp', parentId: 'a' });
     await fireEvent.click(q('#pi-btw-button'));
     expect(fetch.mock.calls[0][0]).toBe('/m/pirc/api/btw?parent=a');
+  });
+
+  it('the hidden-artifacts hint links to its settings', async () => {
+    render(ArtifactPanel, { highlight: () => null });
+    sessionRuntime.artifacts.setArtifacts([], { hiddenCount: 2 });
+    await waitFor(() => expect(hrefs()).toEqual(['/m/pirc/settings']));
   });
 
   it('names the machine in Manage Projects', () => {

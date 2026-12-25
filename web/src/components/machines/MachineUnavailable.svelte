@@ -7,6 +7,18 @@
 
   let { code, onRetry } = $props();
 
+  let retrying = $state(false);
+
+  async function retry() {
+    if (retrying) return;
+    retrying = true;
+    try {
+      await onRetry();
+    } finally {
+      retrying = false;
+    }
+  }
+
   const messages = {
     machine_unknown: { key: 'unknown', primary: 'back' },
     machine_unauthorized: { key: 'unauthorized', primary: 'settings' },
@@ -32,8 +44,12 @@
     <h1 class="not-found-heading">{title}</h1>
     <p class="not-found-message">{t(`machines.${message.key}Message`)}</p>
     <div class="machine-unavailable-actions">
-      <button type="button" class={buttonClass('retry')} data-machine-retry onclick={onRetry}
-        >{t('machines.retry')}</button
+      <button
+        type="button"
+        class={buttonClass('retry')}
+        data-machine-retry
+        aria-busy={retrying}
+        onclick={retry}>{t(retrying ? 'machines.checking' : 'machines.retry')}</button
       >
       <a
         class={buttonClass('settings')}

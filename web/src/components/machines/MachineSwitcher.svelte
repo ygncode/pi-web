@@ -1,9 +1,10 @@
 <script>
   // Header button and menu for choosing a machine. Takes no props: it reads
-  // machinesStore and renders nothing until a machine has been added.
+  // machinesStore, which App.svelte loads, and renders nothing until a machine
+  // has been added. Opening the menu refreshes the statuses.
   // Entries are plain links marked rel="external", so the SPA router leaves them
   // alone: switching machine is a full page load.
-  import { onMount, tick } from 'svelte';
+  import { tick } from 'svelte';
   import { icon, Check, ChevronDown, Plus } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
   import { pageUrl } from '../../shared/machine.js';
@@ -25,10 +26,6 @@
   const remotes = $derived(entries.slice(1));
   const currentStatus = $derived(entries.find((entry) => entry.current)?.status || '');
   const currentName = $derived(viewedMachineName());
-
-  onMount(() => {
-    if (!machinesStore.loaded) refreshMachines();
-  });
 
   async function openMenu() {
     refreshMachines();
