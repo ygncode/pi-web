@@ -351,6 +351,9 @@ export default {
   'settings.appearance': 'Apariencia',
   'settings.theme': 'Tema',
   'settings.themeHint': 'Se aplica a todos los navegadores que apunten a esta instancia.',
+  'settings.greetings': 'Saludos de temporada',
+  'settings.greetingsHint':
+    'Un breve saludo en días especiales, como Año Nuevo. Se muestra una sola vez y luego se quita de en medio.',
   'settings.themeDark': 'Oscuro',
   'settings.themeLight': 'Claro',
   'settings.themeCustom': 'Personalizado',
@@ -655,6 +658,11 @@ export default {
   'onboarding.start': 'Iniciar sesión',
   'onboarding.recentFolders': 'Carpetas recientes',
   'onboarding.hint': 'Las sesiones que inicias en la terminal con pi también aparecen aquí.',
+
+  // ── Seasonal greetings ──
+  'greeting.newYear.title': '¡Feliz Año Nuevo {year}!',
+  'greeting.newYear.message': 'Te deseamos un año de buen trabajo y buen descanso.',
+  'greeting.dismissHint': 'Pulsa cualquier tecla o toca para continuar',
 
   // ── Not found (404) ──
   'notFound.heading': 'Esta página se perdió',

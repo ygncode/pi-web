@@ -351,6 +351,9 @@ export default {
   'settings.appearance': 'အသွင်အပြင်',
   'settings.theme': 'အပြင်အဆင်',
   'settings.themeHint': 'ဤအင်စတန့်သို့ ညွှန်ထားသော ဘရောက်ဇာတိုင်းတွင် သက်ရောက်သည်။',
+  'settings.greetings': 'ရာသီအလိုက် နှုတ်ခွန်းဆက်စကားများ',
+  'settings.greetingsHint':
+    'နှစ်သစ်ကူးကဲ့သို့ အထူးနေ့များတွင် ပြသသော နှုတ်ခွန်းဆက်စကား အတို။ တစ်ကြိမ်သာ ပြပြီးနောက် ဖယ်ပေးသွားမည်။',
   'settings.themeDark': 'အမှောင်',
   'settings.themeLight': 'အလင်း',
   'settings.themeCustom': 'စိတ်ကြိုက်',
@@ -657,6 +660,12 @@ export default {
   'onboarding.start': 'ဆက်ရှင် စတင်ပါ',
   'onboarding.recentFolders': 'လတ်တလော ဖိုလ်ဒါများ',
   'onboarding.hint': 'တာမီနယ်တွင် pi ဖြင့် စတင်သော ဆက်ရှင်များသည် ဤနေရာတွင်လည်း ပေါ်လာသည်။',
+
+  // ── Seasonal greetings ──
+  'greeting.newYear.title': '{year} နှစ်သစ်မှာ ပျော်ရွှင်ပါစေ!',
+  'greeting.newYear.message':
+    'ကောင်းမွန်သော အလုပ်နှင့် ကောင်းမွန်သော အနားယူခြင်းများ ပြည့်စုံသည့် နှစ်တစ်နှစ် ဖြစ်ပါစေ။',
+  'greeting.dismissHint': 'ဆက်လက်လုပ်ဆောင်ရန် မည်သည့်ခလုတ်ကိုမဆို နှိပ်ပါ သို့မဟုတ် တို့ပါ',
 
   // ── Not found (404) ──
   'notFound.heading': 'ဤစာမျက်နှာ ပျောက်သွားပါပြီ',

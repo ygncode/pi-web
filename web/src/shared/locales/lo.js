@@ -347,6 +347,9 @@ export default {
   'settings.appearance': 'ຮູບລັກສະນະ',
   'settings.theme': 'ຮູບແບບ',
   'settings.themeHint': 'ນຳໃຊ້ກັບທຸກໆ ບຣາວເຊີ ທີ່ຊີ້ມາທີ່ instance ນີ້.',
+  'settings.greetings': 'ຄຳອວຍພອນຕາມເທດສະການ',
+  'settings.greetingsHint':
+    'ຄຳອວຍພອນສັ້ນໆ ໃນວັນພິເສດ ເຊັ່ນ ວັນປີໃໝ່. ສະແດງຄັ້ງດຽວ ແລ້ວກໍຫຼີກທາງໃຫ້.',
   'settings.themeDark': 'ມືດ',
   'settings.themeLight': 'ສະຫວ່າງ',
   'settings.themeCustom': 'ກຳນົດເອງ',
@@ -646,6 +649,11 @@ export default {
   'onboarding.start': 'ເລີ່ມເຊສຊັນ',
   'onboarding.recentFolders': 'ໂຟນເດີລ່າສຸດ',
   'onboarding.hint': 'ເຊສຊັນທີ່ເຈົ້າເລີ່ມໃນ terminal ດ້ວຍ pi ກໍມາສະແດງຢູ່ນີ້ຄືກັນ.',
+
+  // ── Seasonal greetings ──
+  'greeting.newYear.title': 'ສະບາຍດີປີໃໝ່ {year}!',
+  'greeting.newYear.message': 'ຂໍໃຫ້ທ່ານມີປີແຫ່ງການເຮັດວຽກທີ່ດີ ແລະ ການພັກຜ່ອນທີ່ດີ.',
+  'greeting.dismissHint': 'ກົດປຸ່ມໃດກໍໄດ້ ຫຼື ແຕະເພື່ອສືບຕໍ່',
 
   // ── Not found (404) ──
   'notFound.heading': 'ໜ້ານີ້ຫຼົງທາງໄປແລ້ວ',

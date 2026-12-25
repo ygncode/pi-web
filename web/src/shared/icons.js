@@ -196,6 +196,7 @@ export {
   PanelLeft,
   PanelLeftClose,
   Paperclip,
+  PartyPopper,
   Pause,
   Pencil,
   Play,

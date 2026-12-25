@@ -351,6 +351,9 @@ export default {
   'settings.appearance': 'Hitsura',
   'settings.theme': 'Tema',
   'settings.themeHint': 'Nalalapat sa bawat browser na nakaturo sa instance na ito.',
+  'settings.greetings': 'Mga pana-panahong pagbati',
+  'settings.greetingsHint':
+    'Isang maikling pagbati sa mga espesyal na araw, gaya ng Bagong Taon. Ipinapakita nang isang beses, pagkatapos ay tumatabi na.',
   'settings.themeDark': 'Madilim',
   'settings.themeLight': 'Maliwanag',
   'settings.themeCustom': 'Custom',
@@ -661,6 +664,12 @@ export default {
   'onboarding.recentFolders': 'Mga kamakailang folder',
   'onboarding.hint':
     'Ang mga session na sinisimulan mo sa terminal gamit ang pi ay lumalabas din dito.',
+
+  // ── Seasonal greetings ──
+  'greeting.newYear.title': 'Manigong Bagong Taon {year}!',
+  'greeting.newYear.message':
+    'Hangad namin sa iyo ang isang taon ng mahusay na trabaho at mahusay na pahinga.',
+  'greeting.dismissHint': 'Pindutin ang kahit anong key o i-tap para magpatuloy',
 
   // ── Not found (404) ──
   'notFound.heading': 'Naligaw ang pahinang ito',

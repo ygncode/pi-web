@@ -349,6 +349,9 @@ export default {
   'settings.appearance': 'Appearance',
   'settings.theme': 'Theme',
   'settings.themeHint': 'Applies to every browser pointed at this instance.',
+  'settings.greetings': 'Seasonal greetings',
+  'settings.greetingsHint':
+    'A short greeting on special days, such as New Year. Shown once, then it gets out of the way.',
   'settings.themeDark': 'Dark',
   'settings.themeLight': 'Light',
   'settings.themeCustom': 'Custom',
@@ -646,6 +649,11 @@ export default {
   'onboarding.start': 'Start session',
   'onboarding.recentFolders': 'Recent folders',
   'onboarding.hint': 'Sessions you start in the terminal with pi show up here too.',
+
+  // ── Seasonal greetings ──
+  'greeting.newYear.title': 'Happy New Year {year}!',
+  'greeting.newYear.message': 'Wishing you a year of good work and good rest.',
+  'greeting.dismissHint': 'Press any key or tap to continue',
 
   // ── Not found (404) ──
   'notFound.heading': 'This page wandered off',

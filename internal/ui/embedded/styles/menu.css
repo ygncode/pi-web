@@ -638,5 +638,95 @@ body.version-modal-open { overflow: hidden; }
     outline-offset: 2px;
 }
 
+/* ── Seasonal greeting (one-time, never blocks the page) ───────────────── */
+.seasonal-greeting {
+    position: fixed;
+    inset: 0;
+    z-index: 2250;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    pointer-events: none;
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0.3) 70%);
+    animation: seasonal-greeting-in 0.5s ease-out both;
+}
+@keyframes seasonal-greeting-in {
+    from { opacity: 0; }
+}
 
+.seasonal-greeting-sky {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+}
 
+.seasonal-greeting-burst {
+    position: absolute;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    fill: currentColor;
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linecap: round;
+    opacity: 0;
+    animation: seasonal-greeting-burst 2.6s ease-out infinite;
+}
+@keyframes seasonal-greeting-burst {
+    0% { transform: scale(0.05); opacity: 0; }
+    8% { opacity: 1; }
+    55% { transform: scale(1); opacity: 1; }
+    100% { transform: translateY(18px) scale(1.1); opacity: 0; }
+}
+
+.seasonal-greeting-card {
+    position: relative;
+    max-width: 420px;
+    padding: 26px 30px;
+    text-align: center;
+    color: var(--text, #e6e7eb);
+    background: color-mix(in srgb, var(--surface, #15151b) 90%, transparent);
+    border: 1px solid var(--accent, #9cc7c0);
+    border-radius: 14px;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    animation: seasonal-greeting-card 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+@keyframes seasonal-greeting-card {
+    from { transform: translateY(14px) scale(0.94); opacity: 0; }
+}
+
+.seasonal-greeting-icon {
+    display: inline-flex;
+    color: var(--accent, #9cc7c0);
+}
+
+.seasonal-greeting-title {
+    margin-top: 8px;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.seasonal-greeting-message {
+    margin-top: 8px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text-soft, #b7bbc4);
+}
+
+.seasonal-greeting-hint {
+    margin-top: 16px;
+    font-size: 11px;
+    color: var(--muted, #858a96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .seasonal-greeting-sky { display: none; }
+    .seasonal-greeting,
+    .seasonal-greeting-card { animation: none; }
+}
+@media print {
+    .seasonal-greeting { display: none; }
+}

@@ -344,6 +344,8 @@ export default {
   'settings.appearance': '外观',
   'settings.theme': '主题',
   'settings.themeHint': '适用于指向此实例的每个浏览器。',
+  'settings.greetings': '节日问候',
+  'settings.greetingsHint': '在新年等特别日子显示简短的问候。只显示一次，之后便不再打扰你。',
   'settings.themeDark': '深色',
   'settings.themeLight': '浅色',
   'settings.themeCustom': '自定义',
@@ -629,6 +631,11 @@ export default {
   'onboarding.start': '开始会话',
   'onboarding.recentFolders': '最近的文件夹',
   'onboarding.hint': '你在终端用 pi 启动的会话也会显示在这里。',
+
+  // ── Seasonal greetings ──
+  'greeting.newYear.title': '{year} 年新年快乐！',
+  'greeting.newYear.message': '愿你新的一年工作顺利，也能好好休息。',
+  'greeting.dismissHint': '按任意键或轻点以继续',
 
   // ── Not found (404) ──
   'notFound.heading': '这个页面走丢了',
