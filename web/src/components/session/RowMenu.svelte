@@ -51,15 +51,21 @@
       buttonEl?.focus();
     };
     const close = () => (open = false);
+    // The menu is position:fixed next to the button, so only a scroll that
+    // moves the button leaves it misplaced. Other panes scroll on their own
+    // (the message list follows a running session) and must not close it.
+    const onScroll = (event) => {
+      if (event.target.contains?.(buttonEl)) close();
+    };
     document.addEventListener('pointerdown', onPointerDown, true);
     document.addEventListener('keydown', onKeydown);
     window.addEventListener('resize', close);
-    document.addEventListener('scroll', close, true);
+    document.addEventListener('scroll', onScroll, true);
     return () => {
       document.removeEventListener('pointerdown', onPointerDown, true);
       document.removeEventListener('keydown', onKeydown);
       window.removeEventListener('resize', close);
-      document.removeEventListener('scroll', close, true);
+      document.removeEventListener('scroll', onScroll, true);
     };
   });
 </script>
