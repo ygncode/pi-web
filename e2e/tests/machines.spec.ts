@@ -233,6 +233,96 @@ test.describe("two machines", () => {
     await expect(unavailable(page, "machine_offline")).toHaveCount(0);
   });
 
+  test("an outage in the middle of a session keeps the draft", async ({ page }) => {
+    await addRemote(machines);
+    await openRemoteSession(page);
+    const draft = page.locator("#pi-chat-message");
+    await draft.fill("not sent yet");
+    const port = Number(new URL(machines.remote.baseURL).port);
+    await stopServerAndWait(machines.remote);
+    await expect(unavailable(page, "machine_offline")).toBeVisible({ timeout: 15_000 });
+    await expect(draft).toBeHidden();
+
+    machines.remote = await launchServer(machines.remote.agentDir, port, {
+      token: REMOTE_TOKEN,
+      env: REMOTE_ENV,
+    });
+    await expect(unavailable(page, "machine_offline")).toHaveCount(0, { timeout: 20_000 });
+    await expect(draft).toHaveValue("not sent yet");
+    await page.locator("#pi-chat-send").click();
+    await expect(page.locator("#messages")).toContainText("Stub reply: not sent yet", {
+      timeout: 20_000,
+    });
+  });
+
+  test("hub and machine settings stay on their own server", async ({ page }) => {
+    await addRemote(machines);
+    const read = async (server: "hub" | "remote") => {
+      const token = server === "hub" ? HUB_TOKEN : REMOTE_TOKEN;
+      const { settings } = await (await api(machines[server], token, "/api/settings")).json();
+      return { theme: settings["pi-web-theme"], titles: settings["pi-web:v1:auto-title:enabled"] };
+    };
+    expect(await read("hub")).toEqual({ theme: "dark", titles: "false" });
+    expect(await read("remote")).toEqual({ theme: "dark", titles: "false" });
+
+    await page.goto(remoteUrl("/settings?section=appearance"));
+    await page.locator("[data-setting-theme]").selectOption("nord");
+    await expect.poll(() => read("hub")).toEqual({ theme: "nord", titles: "false" });
+    await page.goto(remoteUrl("/settings?section=sessionTitles"));
+    const titles = page.locator('[data-setting="pi-web:v1:auto-title:enabled"]');
+    await expect(titles).not.toBeChecked();
+    await titles.dispatchEvent("click");
+    await expect.poll(() => read("remote")).toEqual({ theme: "dark", titles: "true" });
+    expect(await read("hub")).toEqual({ theme: "nord", titles: "false" });
+
+    // The other way round: the hub's page shows and changes only the hub's.
+    await page.goto(hubUrl("/settings?section=sessionTitles"));
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "nord");
+    await expect(titles).not.toBeChecked();
+    await titles.dispatchEvent("click");
+    await expect.poll(() => read("hub")).toEqual({ theme: "nord", titles: "true" });
+    await titles.dispatchEvent("click");
+    await expect.poll(() => read("hub")).toEqual({ theme: "nord", titles: "false" });
+    expect(await read("remote")).toEqual({ theme: "dark", titles: "true" });
+    await page.goto(remoteUrl("/settings?section=sessionTitles"));
+    await expect(titles).toBeChecked();
+  });
+
+  // Known problem: a remote page holds three event streams, and browsers allow
+  // six HTTP/1.1 connections per host across all tabs, so the second tab stalls.
+  test.fixme("two tabs on the remote both load and send", async ({ page, context }) => {
+    await addRemote(machines);
+    await openRemoteSession(page);
+    const second = await context.newPage();
+    await openRemoteSession(second);
+    await sendMessage(second, "from the second tab");
+    await expect(second.locator("#messages")).toContainText("Stub reply: from the second tab");
+    await sendMessage(page, "from the first tab");
+    await expect(page.locator("#messages")).toContainText("Stub reply: from the first tab");
+  });
+
+  for (const width of [320, 390]) {
+    test(`the switcher fits a ${width}px phone`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 740 });
+      await addRemote(machines);
+      await openRemoteSession(page);
+      await expect(switcher(page)).toContainText(REMOTE_ID);
+      const button = (await switcher(page).boundingBox())!;
+      const title = page.locator(".session-header-title");
+      if (await title.isVisible()) {
+        const box = (await title.boundingBox())!;
+        expect(box.x).toBeGreaterThanOrEqual(button.x + button.width);
+      }
+      await switcher(page).click();
+      const menu = (await page.locator(".machine-menu").boundingBox())!;
+      expect(menu.x).toBeGreaterThanOrEqual(0);
+      expect(menu.x + menu.width).toBeLessThanOrEqual(width);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      await machineOption(page, "").click();
+      await expect(page.locator("#messages")).toContainText("Written on the hub");
+    });
+  }
+
   test("a rejected token is not mistaken for a hub login", async ({ page }) => {
     const id = await addRemote(machines, "wrong-token");
     await page.goto(remoteUrl(`/session?id=${REMOTE_SESSION}`));
