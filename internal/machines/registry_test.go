@@ -60,10 +60,11 @@ func TestSavedFileIsPrivate(t *testing.T) {
 func TestSaveUpdatesOnlyGivenFields(t *testing.T) {
 	base := Machine{ID: "a", Name: "a", URL: "https://a.t.ts.net", Token: "old"}
 	for name, tc := range map[string]struct{ input, want Machine }{
-		"name":  {Machine{ID: "a", Name: "Büro"}, Machine{"a", "Büro", base.URL, "old"}},
-		"url":   {Machine{ID: "a", URL: "https://b.t.ts.net"}, Machine{"a", "a", "https://b.t.ts.net", "old"}},
-		"token": {Machine{ID: "a", Token: "new"}, Machine{"a", "a", base.URL, "new"}},
-		"same":  {Machine{ID: "a", URL: base.URL}, base},
+		"name":                 {Machine{ID: "a", Name: "Büro"}, Machine{"a", "Büro", base.URL, "old"}},
+		"url":                  {Machine{ID: "a", URL: "https://b.t.ts.net", Token: "new"}, Machine{"a", "a", "https://b.t.ts.net", "new"}},
+		"token":                {Machine{ID: "a", Token: "new"}, Machine{"a", "a", base.URL, "new"}},
+		"same":                 {Machine{ID: "a", URL: base.URL}, base},
+		"same once normalized": {Machine{ID: "a", URL: "https://A.t.ts.net:443/"}, base},
 	} {
 		t.Run(name, func(t *testing.T) {
 			r := newTestRegistry(t)
@@ -75,6 +76,25 @@ func TestSaveUpdatesOnlyGivenFields(t *testing.T) {
 				t.Fatalf("list = %+v", list)
 			}
 		})
+	}
+}
+
+func TestSaveNeedsTokenAgainForNewURL(t *testing.T) {
+	r := newTestRegistry(t)
+	mustSave(t, r, Machine{URL: "https://a.t.ts.net", Token: "hush"})
+	before, err := os.ReadFile(r.path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, url := range []string{"https://b.t.ts.net", "https://a.t.ts.net:31415"} {
+		_, err := r.Save(Machine{ID: "a", Name: "renamed", URL: url, Token: " "})
+		var inputError InputError
+		if !errors.As(err, &inputError) || !strings.Contains(err.Error(), "token") || strings.Contains(err.Error(), "hush") {
+			t.Fatalf("Save with %s = %v", url, err)
+		}
+	}
+	if after, err := os.ReadFile(r.path); err != nil || string(after) != string(before) {
+		t.Fatalf("file changed (%v)", err)
 	}
 }
 

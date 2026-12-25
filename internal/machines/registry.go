@@ -58,7 +58,8 @@ func (r *Registry) Lookup(id string) (Machine, bool) {
 }
 
 // Save adds input when it has no ID, and otherwise updates that machine,
-// keeping every field input leaves empty. It returns the stored machine.
+// keeping every field input leaves empty. A new URL needs the token again, so a
+// saved token never reaches another address. It returns the stored machine.
 func (r *Registry) Save(input Machine) (Machine, error) {
 	input.Name = strings.TrimSpace(input.Name)
 	input.Token = strings.TrimSpace(input.Token)
@@ -105,6 +106,9 @@ func (r *Registry) Save(input Machine) (Machine, error) {
 	i := slices.IndexFunc(list, func(m Machine) bool { return m.ID == input.ID })
 	if i < 0 {
 		return Machine{}, ErrUnknownMachine
+	}
+	if input.URL != "" && input.URL != list[i].URL && input.Token == "" {
+		return Machine{}, InputError("enter the token again to change the url")
 	}
 	if input.Name != "" {
 		list[i].Name = input.Name
