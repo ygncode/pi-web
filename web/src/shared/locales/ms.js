@@ -356,6 +356,9 @@ export default {
     'Padatkan konteks. Tambahkan arahan tentang perkara yang perlu dikekalkan dalam ringkasan.',
   'composer.compactNoImages':
     '/compact tidak boleh membawa imej. Buang imej tersebut atau hantarkannya dahulu.',
+  'composer.compactNoAttachments':
+    '/compact tidak boleh membawa teks yang dipilih. Buang lampiran itu atau hantar dahulu.',
+  'composer.compactAlreadyRunning': 'Pemadatan sedang dijalankan. Cuba lagi apabila selesai.',
   'composer.compactShortcutUnavailable':
     'Belum ada penggunaan konteks untuk dipaparkan. Taip /compact untuk memadatkan juga.',
   'composer.cancelCompaction': 'Batalkan pemadatan',

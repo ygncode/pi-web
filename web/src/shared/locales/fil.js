@@ -359,6 +359,10 @@ export default {
     'I-compact ang konteksto. Magdagdag ng mga tagubilin kung ano ang dapat panatilihin ng buod.',
   'composer.compactNoImages':
     'Hindi makapagdala ng mga larawan ang /compact. Alisin ang mga ito, o ipadala muna.',
+  'composer.compactNoAttachments':
+    '/compact ay hindi makapagsama ng napiling teksto. Alisin ang attachment o ipadala muna ito.',
+  'composer.compactAlreadyRunning':
+    'May isinasagawa nang pag-compact. Subukan muli kapag tapos na ito.',
   'composer.compactShortcutUnavailable':
     'Wala pang paggamit ng context na maipapakita. I-type ang /compact para mag-compact pa rin.',
   'composer.cancelCompaction': 'Kanselahin ang pag-compact',

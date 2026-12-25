@@ -356,6 +356,9 @@ export default {
   'composer.compactCommandDescription':
     'Compact the context. Add instructions to say what the summary should keep.',
   'composer.compactNoImages': '/compact cannot carry images. Remove them, or send them first.',
+  'composer.compactNoAttachments':
+    '/compact cannot carry selected text. Remove the attachment, or send it first.',
+  'composer.compactAlreadyRunning': 'A compaction is already running. Try again when it finishes.',
   'composer.compactShortcutUnavailable':
     'No context usage to show yet. Type /compact to compact anyway.',
   'composer.cancelCompaction': 'Cancel compaction',

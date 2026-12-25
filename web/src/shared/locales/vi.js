@@ -354,6 +354,9 @@ export default {
     'Thu gọn ngữ cảnh. Thêm hướng dẫn để nêu rõ những gì bản tóm tắt cần giữ lại.',
   'composer.compactNoImages':
     '/compact không thể gửi kèm hình ảnh. Hãy xóa chúng hoặc gửi chúng trước.',
+  'composer.compactNoAttachments':
+    '/compact không thể mang theo văn bản đã chọn. Hãy xóa tệp đính kèm hoặc gửi trước.',
+  'composer.compactAlreadyRunning': 'Đang có một lần thu gọn chạy. Hãy thử lại khi hoàn tất.',
   'composer.compactShortcutUnavailable':
     'Chưa có mức sử dụng ngữ cảnh nào để hiển thị. Nhập /compact để thu gọn dù vậy.',
   'composer.cancelCompaction': 'Hủy rút gọn',

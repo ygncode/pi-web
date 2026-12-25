@@ -116,6 +116,22 @@ describe('CompactionState', () => {
     expect(notify).toHaveBeenCalledWith(state.blockedHint);
   });
 
+  it('has a reason to give for each way it is blocked, and none when free', () => {
+    const { state, toolbar } = setup();
+    expect(state.blockedMessage).toBe('');
+
+    toolbar.setStatus('running', 'running');
+    flushSync();
+    expect(state.blockedMessage).toBe('Wait for the current response to finish, then compact.');
+
+    toolbar.setStatus('idle', '');
+    state.applyStatus({ state: 'running', reason: 'manual' });
+    flushSync();
+    expect(state.blockedMessage).toBe(
+      'A compaction is already running. Try again when it finishes.',
+    );
+  });
+
   it('is unavailable on a view-only session, and never asks the server', async () => {
     const compactSession = vi.fn();
     const notify = vi.fn();

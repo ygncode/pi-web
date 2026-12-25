@@ -357,6 +357,9 @@ export default {
     'Ringkas konteks. Tambahkan instruksi tentang hal-hal yang perlu dipertahankan dalam ringkasan.',
   'composer.compactNoImages':
     '/compact tidak dapat menyertakan gambar. Hapus gambar, atau kirim terlebih dahulu.',
+  'composer.compactNoAttachments':
+    '/compact tidak dapat menyertakan teks yang dipilih. Hapus lampiran, atau kirim terlebih dahulu.',
+  'composer.compactAlreadyRunning': 'Pemadatan sedang berlangsung. Coba lagi setelah selesai.',
   'composer.compactShortcutUnavailable':
     'Belum ada penggunaan konteks untuk ditampilkan. Ketik /compact untuk tetap meringkas.',
   'composer.cancelCompaction': 'Batalkan pemadatan',

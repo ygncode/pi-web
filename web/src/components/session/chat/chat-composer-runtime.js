@@ -240,6 +240,7 @@ export function runChatComposer({
       updateSendEnabled,
       queueApi,
       getLiveEntries,
+      compactBlocked: () => compaction?.blockedMessage || '',
     });
     disposers.push(steerQueue.dispose);
 

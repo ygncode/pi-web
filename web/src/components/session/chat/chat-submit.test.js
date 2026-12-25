@@ -186,10 +186,21 @@ describe('chat submit', () => {
   });
 
   describe('/compact typed in the composer', () => {
-    function setupCompact({ running = false, files = [], compacted = true, draft } = {}) {
+    function setupCompact({
+      running = false,
+      files = [],
+      textAttachments = [],
+      composed,
+      compacted = true,
+      draft,
+    } = {}) {
       const { dom, form, textarea, sendButton, cancelButton } = setupDom();
       textarea.value = draft;
-      const attachments = createAttachments({ message: draft.trim(), files });
+      const attachments = createAttachments({
+        message: composed ?? draft.trim(),
+        files,
+        textAttachments,
+      });
       const sendChat = vi.fn(async () => new Response('{"status":"queued"}', { status: 200 }));
       const requestCompaction = vi.fn(async () => compacted);
       const queueDraft = vi.fn();
@@ -213,7 +224,16 @@ describe('chat submit', () => {
         FormDataImpl: dom.window.FormData,
         CustomEventImpl: dom.window.CustomEvent,
       });
-      return { submission, textarea, sendChat, requestCompaction, queueDraft, notify, sent };
+      return {
+        submission,
+        textarea,
+        attachments,
+        sendChat,
+        requestCompaction,
+        queueDraft,
+        notify,
+        sent,
+      };
     }
 
     it.each([
@@ -274,6 +294,42 @@ describe('chat submit', () => {
       expect(c.requestCompaction).not.toHaveBeenCalled();
       expect(c.sendChat).not.toHaveBeenCalled();
       expect(c.textarea.value).toBe('/compact');
+    });
+
+    // A text attachment is quoted in front of what was typed, so the composed
+    // message no longer starts with "/compact" and nothing downstream would
+    // recognise it: the model would get the quote and the command as text.
+    it.each([false, true])(
+      'refuses a selected-text attachment instead of sending it all to the model (running: %s)',
+      async (running) => {
+        const c = setupCompact({
+          draft: '/compact keep the API notes',
+          running,
+          textAttachments: [{ original: 'some code', note: '' }],
+          composed: '> some code\n\n/compact keep the API notes',
+        });
+        await c.submission.submitDraft();
+
+        expect(c.notify).toHaveBeenCalledWith(expect.stringContaining('cannot carry'));
+        expect(c.sendChat).not.toHaveBeenCalled();
+        expect(c.queueDraft).not.toHaveBeenCalled();
+        expect(c.requestCompaction).not.toHaveBeenCalled();
+        // Draft and attachment stay for the user to sort out.
+        expect(c.textarea.value).toBe('/compact keep the API notes');
+        expect(c.attachments.clear).not.toHaveBeenCalled();
+      },
+    );
+
+    it('an ordinary message with a selected-text attachment is sent as before', async () => {
+      const c = setupCompact({
+        draft: 'explain this',
+        textAttachments: [{ original: 'some code', note: '' }],
+        composed: '> some code\n\nexplain this',
+      });
+      await c.submission.submitDraft();
+
+      expect(c.sendChat).toHaveBeenCalledTimes(1);
+      expect(c.sendChat.mock.calls[0][1].get('message')).toBe('> some code\n\nexplain this');
     });
 
     it.each(['/compactor', 'please /compact', '/skill:compact'])(

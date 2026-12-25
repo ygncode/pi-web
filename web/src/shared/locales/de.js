@@ -359,6 +359,10 @@ export default {
     'Kontext komprimieren. Fügen Sie Anweisungen hinzu, was die Zusammenfassung beibehalten soll.',
   'composer.compactNoImages':
     '/compact kann keine Bilder übertragen. Entfernen Sie sie oder senden Sie sie zuerst.',
+  'composer.compactNoAttachments':
+    '/compact kann keinen ausgewählten Text enthalten. Entfernen Sie den Anhang oder senden Sie ihn zuerst.',
+  'composer.compactAlreadyRunning':
+    'Eine Komprimierung läuft bereits. Versuchen Sie es erneut, wenn sie abgeschlossen ist.',
   'composer.compactShortcutUnavailable':
     'Noch keine Kontextnutzung anzuzeigen. Geben Sie /compact ein, um trotzdem zu komprimieren.',
   'composer.cancelCompaction': 'Komprimierung abbrechen',

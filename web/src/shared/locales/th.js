@@ -352,6 +352,9 @@ export default {
   'composer.autoCompactFailed': 'ย่อบริบทอัตโนมัติไม่สำเร็จ: {error}',
   'composer.compactCommandDescription': 'ย่อบริบท เพิ่มคำแนะนำเพื่อระบุว่าสรุปควรเก็บอะไรไว้',
   'composer.compactNoImages': '/compact ไม่สามารถแนบรูปภาพได้ ลบรูปภาพออกหรือส่งรูปภาพก่อน',
+  'composer.compactNoAttachments':
+    '/compact ไม่สามารถแนบข้อความที่เลือกไว้ได้ ลบไฟล์แนบหรือส่งก่อน',
+  'composer.compactAlreadyRunning': 'กำลังย่อเซสชันอยู่แล้ว ลองอีกครั้งเมื่อเสร็จแล้ว',
   'composer.compactShortcutUnavailable':
     'ยังไม่มีการใช้งานบริบทให้แสดง พิมพ์ /compact เพื่อย่อบริบทต่อไป',
   'composer.cancelCompaction': 'ยกเลิกการบีบอัด',

@@ -111,6 +111,13 @@ export class CompactionState {
     return '';
   });
 
+  // For actions elsewhere that would start a compaction (send-now on a queued
+  // "/compact"): why it cannot start right now, '' when it can.
+  blockedMessage = $derived.by(() => {
+    if (this.blockedReason === 'compacting') return t('composer.compactAlreadyRunning');
+    return this.blockedHint;
+  });
+
   setRefreshStatus = (refresh) => {
     this.#refreshStatus = typeof refresh === 'function' ? refresh : () => {};
   };

@@ -122,8 +122,9 @@ The compaction entry is one appended line, so it arrives through the incremental
 | Composer, session idle | Compacts. No message, no pending bubble. |
 | Composer, response running, Enter | Queued like any draft. The drainer compacts when its turn comes. |
 | Composer, response running, Ctrl+Enter | Asked for now, refused with the reason. Never steered in as text. |
-| With images attached | Refused ("/compact cannot carry images"). |
-| Queued row, "send now" | Compacts. |
+| With images or selected text attached | Refused ("/compact cannot carry …"). Selected text is quoted in front of what was typed, so the composed message would no longer be recognised as the command. |
+| Queued row, "send now", session idle | Compacts. |
+| Queued row, "send now", while a response or a compaction runs | Stays in the queue, with a toast saying why. It compacts when its turn comes. |
 | `POST /api/chat`, `POST /api/chat/queue` from a script | Compacts (`202 compacting`), or `409` with a reason. |
 
 The slash palette lists `/compact` under "pi-web", before pi has answered with its own commands.
@@ -143,14 +144,15 @@ The stop button calls `POST /api/chat/cancel`, as for a run.
 
 - pi 0.85.0 or newer: `abort` cancels the compaction. Outcome `cancelled`.
 - Older pi: `abort` answers success but pi keeps compacting. The worker asks `get_state`, sees `isCompacting`, and the cancel request answers `409 {"compacting": true}`. The browser shows "This pi version cannot cancel a compaction (it needs pi 0.85.0 or newer). It will finish on its own." and keeps showing the compaction. It then ends normally.
-- pi does not answer the abort within 5 s: the worker process is stopped. Outcome `cancelled`; the next use starts a fresh worker.
+- pi does not answer the abort within 5 s: the worker process is stopped and the worker marked broken at once (`stopProcess`). Outcome `cancelled`; the next use starts a fresh worker.
+- Stop pressed before `compact` has been sent (the worker is still reloading a session that changed outside pi-web, or restoring its model): the command is never sent. Outcome `cancelled`.
 - The worker is still starting (pi has not been asked yet): the reservation is dropped. Outcome `cancelled`.
 
 ## Never stuck
 
 | What goes wrong | What happens |
 |---|---|
-| pi never answers `compact` | After 10 minutes (`defaultCompactTimeout`) the worker sends `abort`. Outcome `failed`, kind `timed_out`. If pi does not confirm, or is still compacting, the process is stopped. |
+| pi never answers `compact` | After 10 minutes (`defaultCompactTimeout`) the worker sends `abort`. Outcome `failed`, kind `timed_out`. If pi does not confirm, or is still compacting, the process is stopped and the worker is marked broken in the same step. It must not wait for the exit to be noticed: that comes from pi's output pipes closing, which a child process of pi can delay, and until then an `idle`-looking worker would be handed the queued messages and lose them. |
 | pi dies mid-compaction | The pending command fails. Outcome `failed` with the process error. The worker is in `error`, so the next use replaces it. |
 | The worker cannot start | Outcome `failed` with the reason; the reservation is released. |
 | The browser tab closes | Nothing: the compaction is server-owned work (`startTask`), not tied to the request. |

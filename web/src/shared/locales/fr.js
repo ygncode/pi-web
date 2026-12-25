@@ -359,6 +359,10 @@ export default {
     'Compacter le contexte. Ajoutez des instructions pour préciser ce que le résumé doit conserver.',
   'composer.compactNoImages':
     '/compact ne peut pas contenir d’images. Supprimez-les ou envoyez-les d’abord.',
+  'composer.compactNoAttachments':
+    '/compact ne peut pas inclure de texte sélectionné. Supprimez la pièce jointe ou envoyez-la d’abord.',
+  'composer.compactAlreadyRunning':
+    'Une compaction est déjà en cours. Réessayez lorsqu’elle sera terminée.',
   'composer.compactShortcutUnavailable':
     'Aucune utilisation du contexte à afficher pour le moment. Saisissez /compact pour compacter quand même.',
   'composer.cancelCompaction': 'Annuler la compaction',

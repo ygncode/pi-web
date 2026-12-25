@@ -353,6 +353,9 @@ export default {
   'composer.compactCommandDescription':
     'ຫຍໍ້ບໍລິບົດ. ເພີ່ມຄຳແນະນຳເພື່ອລະບຸວ່າສະຫຼຸບຄວນເກັບຫຍັງໄວ້.',
   'composer.compactNoImages': '/compact ບໍ່ສາມາດສົ່ງຮູບພາບໄປນຳໄດ້. ລຶບຮູບພາບອອກ ຫຼືສົ່ງຮູບພາບກ່ອນ.',
+  'composer.compactNoAttachments':
+    '/compact ບໍ່ສາມາດນຳເອົາຂໍ້ຄວາມທີ່ເລືອກໄວ້ໄປນຳໄດ້. ລຶບໄຟລ໌ແນບອອກ ຫຼືສົ່ງມັນກ່ອນ.',
+  'composer.compactAlreadyRunning': 'ກຳລັງຫຍໍ້ບໍລິບົດຢູ່ແລ້ວ. ລອງອີກຄັ້ງເມື່ອສຳເລັດ.',
   'composer.compactShortcutUnavailable':
     'ຍັງບໍ່ມີການໃຊ້ຄອນເທັກສ໌ໃຫ້ສະແດງ. ພິມ /compact ເພື່ອຫຍໍ້ຄອນເທັກສ໌ຢູ່ດີ.',
   'composer.cancelCompaction': 'ຍົກເລີກການຫຍໍ້',

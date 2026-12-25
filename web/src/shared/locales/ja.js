@@ -360,6 +360,9 @@ export default {
     'コンテキストを圧縮します。要約に残す内容の指示を追加できます。',
   'composer.compactNoImages':
     '/compact では画像を送信できません。画像を削除するか、先に送信してください。',
+  'composer.compactNoAttachments':
+    '/compact では選択したテキストを送信できません。添付ファイルを削除するか、先に送信してください。',
+  'composer.compactAlreadyRunning': '圧縮はすでに実行中です。完了してからもう一度お試しください。',
   'composer.compactShortcutUnavailable':
     '表示できるコンテキスト使用量はまだありません。コンパクト化するには /compact と入力してください。',
   'composer.cancelCompaction': 'コンパクションをキャンセル',

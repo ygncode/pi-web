@@ -358,6 +358,10 @@ export default {
   'composer.compactCommandDescription':
     'Compacta el contexto. Añade instrucciones para indicar qué debe conservar el resumen.',
   'composer.compactNoImages': '/compact no puede incluir imágenes. Elimínalas o envíalas primero.',
+  'composer.compactNoAttachments':
+    '/compact no puede incluir texto seleccionado. Elimina el adjunto o envíalo primero.',
+  'composer.compactAlreadyRunning':
+    'Ya hay una compactación en curso. Inténtalo de nuevo cuando termine.',
   'composer.compactShortcutUnavailable':
     'Aún no hay uso de contexto que mostrar. Escribe /compact para compactar de todos modos.',
   'composer.cancelCompaction': 'Cancelar compactación',

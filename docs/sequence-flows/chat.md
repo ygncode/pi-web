@@ -294,7 +294,9 @@ pause/resume, and per-row delete / send-now / edit actions.
   `chat_queue_state.paused`, so it persists across tabs and reloads. The
   drainer skips paused sessions; resuming PATCHes `paused=false` and kicks the
   drainer to pick up the next item if the worker is idle.
-- **Keyboard** (document-level, only when textarea is empty): ↑↓ navigate, ⌫
+- **Keyboard** (document-level, only when textarea is empty, and never when
+  the key was pressed on a button, a link or inside a dialog, which keep
+  their own Enter and Escape): ↑↓ navigate, ⌫
   delete the focused row, ↩ send the focused queued message now (skip-ahead),
   **E** pop the focused queued message back into the textarea for editing, Esc
   blur the panel.

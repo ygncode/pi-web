@@ -355,6 +355,9 @@ export default {
   'composer.compactCommandDescription':
     'បង្រួមបរិបទ។ បន្ថែមការណែនាំដើម្បីប្រាប់ថាតើសេចក្ដីសង្ខេបគួររក្សាទុកអ្វីខ្លះ។',
   'composer.compactNoImages': '/compact មិនអាចបញ្ចូលរូបភាពបានទេ។ សូមលុបរូបភាពចេញ ឬផ្ញើវាជាមុន។',
+  'composer.compactNoAttachments':
+    '/compact មិនអាចបញ្ចូលអត្ថបទដែលបានជ្រើសរើសបានទេ។ លុបឯកសារភ្ជាប់ ឬផ្ញើវាជាមុនសិន។',
+  'composer.compactAlreadyRunning': 'ការបង្រួមកំពុងដំណើរការរួចហើយ។ សូមព្យាយាមម្ដងទៀតនៅពេលវាបញ្ចប់។',
   'composer.compactShortcutUnavailable':
     'មិនទាន់មានការប្រើប្រាស់បរិបទដើម្បីបង្ហាញទេ។ វាយ /compact ដើម្បីបង្រួម ទោះជាយ៉ាងណាក៏ដោយ។',
   'composer.cancelCompaction': 'បោះបង់ការបង្រួម',

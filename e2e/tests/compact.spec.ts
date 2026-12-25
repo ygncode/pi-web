@@ -618,6 +618,106 @@ test.describe("compact context (stubbed pi)", () => {
     await expect(modelPopup).toBeVisible();
   });
 
+  test("with a message held in a paused queue, Ctrl+L then Enter compacts and leaves the message alone", async ({
+    page,
+    sessionsDir,
+  }, testInfo) => {
+    const { id } = await newSession(page, sessionsDir, testInfo, "compact-held");
+    test.skip(
+      await page.evaluate(() => window.matchMedia("(hover: none) and (pointer: coarse)").matches),
+      "keyboard shortcut: not on touch devices",
+    );
+    const url = `/api/chat/queue?id=${encodeURIComponent(id)}`;
+    // Paused first, so the drainer never sends it: a held message.
+    expect((await page.request.patch(url, { data: { paused: true } })).ok()).toBe(true);
+    expect((await page.request.post(url, { data: { message: "held for later" } })).status()).toBe(201);
+    await expect(page.locator(".pi-queue-item")).toHaveCount(1);
+    // The panel selects its first row by itself and takes Enter page-wide.
+    await expect(page.locator(".pi-queue-item--focused")).toHaveCount(1);
+
+    const textarea = page.locator("#pi-chat-message");
+    const popover = page.locator("#pi-chat-context-popover");
+    await textarea.fill("my draft");
+
+    // Escape belongs to the popover while focus is in it.
+    await textarea.press("Control+l");
+    await expect(page.locator("#pi-chat-compact")).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(popover).toBeHidden();
+    await expect(textarea).toBeFocused();
+    await expect(page.locator(".pi-queue-item--focused")).toHaveCount(1);
+
+    await textarea.press("Control+l");
+    await expect(page.locator("#pi-chat-compact")).toBeFocused();
+    await page.keyboard.press("Enter");
+
+    await expect(toast(page)).toHaveText("Context compacted: 64.0k → ~16.0k tokens", { timeout: 20000 });
+    expect(compactionsIn(sessionsDir, id)).toHaveLength(1);
+    // The held message is still held: not sent, not removed.
+    expect(userTexts(sessionsDir, id)).toEqual(["Initial prompt."]);
+    await expect(page.locator(".pi-queue-item")).toHaveCount(1);
+    await expect(page.locator(".pi-queue-item-text")).toHaveText("held for later");
+    await expect(page.locator("#messages")).not.toContainText("Stub reply");
+
+    // The panel's own keys still work from the empty textarea.
+    await textarea.fill("");
+    await textarea.press("Enter");
+    await expect(page.locator("#messages")).toContainText("Stub reply: held for later", { timeout: 20000 });
+  });
+
+  test("send now on a queued /compact during a response keeps it in the queue", async ({
+    page,
+    sessionsDir,
+  }, testInfo) => {
+    const { id } = await newSession(page, sessionsDir, testInfo, "compact-sendnow");
+    await send(page, "long task [[slow:30000]]");
+    await expect(status(page)).toHaveText("running", { timeout: 10000 });
+    await send(page, "/compact keep the long task");
+    const row = page.locator(".pi-queue-item");
+    await expect(row).toHaveCount(1);
+
+    await row.locator(".pi-queue-item-send").click();
+
+    await expect(page.locator("#app-toast")).toHaveText("Wait for the current response to finish, then compact.");
+    // Still there, on the server too, with its instructions.
+    await expect(row.locator(".pi-queue-item-text")).toHaveText("/compact keep the long task");
+    const queue = await (await page.request.get(`/api/chat/queue?id=${encodeURIComponent(id)}`)).json();
+    expect(queue.items.map((item: any) => item.message)).toEqual(["/compact keep the long task"]);
+    expect(compactionsIn(sessionsDir, id)).toHaveLength(0);
+
+    // When the response ends it compacts, with those instructions.
+    await page.locator("#pi-chat-cancel").click();
+    await expect(page.locator(".compaction")).toBeVisible({ timeout: 30000 });
+    expect(compactionsIn(sessionsDir, id)[0].summary).toContain("Instructions: keep the long task");
+    await expect(row).toHaveCount(0);
+    // Never as text to the model.
+    expect(userTexts(sessionsDir, id).some((text) => text.includes("/compact"))).toBe(false);
+  });
+
+  test("/compact with selected text attached is refused, not sent to the model", async ({
+    page,
+    sessionsDir,
+  }, testInfo) => {
+    const { id } = await newSession(page, sessionsDir, testInfo, "compact-attach");
+    await page.evaluate(() =>
+      window.dispatchEvent(
+        new CustomEvent("pi-chat-attach-text", { detail: { original: "some quoted code", note: "" } }),
+      ),
+    );
+    await expect(page.locator("#pi-chat-attachments")).not.toBeEmpty();
+    const textarea = page.locator("#pi-chat-message");
+    await textarea.fill("/compact keep the API notes");
+    await page.locator("#pi-chat-send").click();
+
+    await expect(page.locator("#app-toast")).toContainText("/compact cannot carry selected text");
+    await expect(textarea).toHaveValue("/compact keep the API notes");
+    await expect(page.locator("#pi-chat-attachments")).not.toBeEmpty();
+    await expect(status(page)).toHaveText("idle");
+    expect(userTexts(sessionsDir, id)).toEqual(["Initial prompt."]);
+    expect(compactionsIn(sessionsDir, id)).toHaveLength(0);
+    await expect(page.locator("#messages")).not.toContainText("Stub reply");
+  });
+
   test("the popover and its button fit and work at this viewport", async ({ page, sessionsDir }, testInfo) => {
     await newSession(page, sessionsDir, testInfo, "compact-fit");
     const popover = await openPopover(page);

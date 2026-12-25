@@ -347,6 +347,8 @@ export default {
   'composer.autoCompactFailed': '自动压缩失败：{error}',
   'composer.compactCommandDescription': '压缩上下文。添加指示，说明摘要应保留哪些内容。',
   'composer.compactNoImages': '/compact 无法携带图片。请移除图片，或先发送图片。',
+  'composer.compactNoAttachments': '/compact 无法携带选中的文本。请移除附件，或先发送附件。',
+  'composer.compactAlreadyRunning': '正在进行压缩。请等其完成后重试。',
   'composer.compactShortcutUnavailable': '暂无上下文用量可显示。输入 /compact 仍可压缩上下文。',
   'composer.cancelCompaction': '取消压缩',
   'composer.compactCannotCancel':

@@ -122,6 +122,13 @@ export function setupChatSubmission({
     const typed = textarea.value.trim();
     const filesToSend = attachments.files().slice();
     const textAttachmentsToSend = attachments.textAttachments().slice();
+    // Checked on what was typed, before attachments are composed in: quoted
+    // text goes in front, and "> quote … /compact" is no longer recognised as
+    // the command by anything downstream, so the model would get all of it.
+    if (parseCompactCommand(typed) && textAttachmentsToSend.length > 0) {
+      notify(t('composer.compactNoAttachments'));
+      return;
+    }
     const message = attachments.composeMessage(typed);
     if (!message && filesToSend.length === 0) {
       if (isRunning()) return;
