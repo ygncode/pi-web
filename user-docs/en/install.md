@@ -248,11 +248,11 @@ One pi-web can show and continue the pi sessions on your other machines, for exa
 1. Install pi and log in to a model provider.
 2. Install Tailscale and join the same tailnet.
 3. Install pi-web. It must be a version that has **Settings → Machines**.
-4. Find its URL with `/pi-web status` and its token with `/pi-web token`, both from inside pi. The URL looks like `https://machine.tailnet.ts.net:31415`.
+4. Find its URL with `/pi-web status` and its token with `/pi-web token`, both from inside pi. Use the `remote:` URL, and leave out `?token=` and everything after it. It should look like `https://machine.tailnet.ts.net:31415`.
 
 **On the machine you open pi-web on:**
 
-1. Make sure it has a token too. pi-web refuses to add machines without one. Set it with `/pi-web set-token <token>`.
+1. Make sure it has a token too. pi-web refuses to add machines without one. If `/pi-web token` shows none, set one with `/pi-web set-token <token>`, then run `/pi-web restart`. Restarting stops any sessions that are running.
 2. Open **Settings → Machines** and choose **Add machine**.
 3. Enter the Tailscale URL and the other machine's token, choose **Test connection**, then save.
 
@@ -266,7 +266,7 @@ The header now has a button with the current machine's name. Everything on the p
 | Needs a pi-web update | Update pi-web on that machine |
 | pi has no usable model | Log in to a model provider in pi on that machine |
 
-Removing a machine only takes it off the list; its sessions stay where they are. To revoke access, for example after losing a laptop, change `PI_WEB_TOKEN` on the machines that were added to it.
+Removing a machine only takes it off the list; its sessions stay where they are. To revoke access, for example after losing a laptop, change `PI_WEB_TOKEN` on the machines that were added to it, then restart pi-web on each of them.
 
 The tokens you enter are stored in `~/.pi/agent/pi-web/machines.json`, readable only by your user.
 
