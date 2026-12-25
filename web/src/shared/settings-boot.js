@@ -1,5 +1,6 @@
 import { CUSTOM_LANGUAGES_KEY, LOCALE_KEY, seedLanguage } from './i18n.js';
-import { applySettingsFromServer } from './settings-store.js';
+import { currentMachineId } from './machine.js';
+import { applySettingsFromServer, settingsForOwner } from './settings-store.js';
 
 export const SETTINGS_BOOT_ID = 'pi-web-settings-boot';
 
@@ -22,7 +23,10 @@ export function applySettingsBoot({ documentImpl = globalThis.document, storage 
     return null;
   }
   if (!settings || typeof settings !== 'object' || Array.isArray(settings)) return null;
-  const applied = applySettingsFromServer(settings, { storage });
+  const applied = applySettingsFromServer(
+    settingsForOwner(settings, currentMachineId() ? 'hub' : 'all'),
+    { storage },
+  );
   seedLanguage({ locale: settings[LOCALE_KEY], customLanguages: settings[CUSTOM_LANGUAGES_KEY] });
   return applied;
 }

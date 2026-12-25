@@ -1,5 +1,7 @@
-import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import { createAppEvents } from './app-events.js';
+import { applyRemoteSettings } from './settings-live.js';
+import { readStoredSettings } from './settings-store.js';
 
 class FakeEventSource {
   constructor(url) {
@@ -42,6 +44,64 @@ describe('createAppEvents', () => {
     FakeEventSource.instances = [];
   });
 
+  afterEach(() => {
+    window.history.replaceState({}, '', '/');
+    window.localStorage.clear();
+  });
+
+  it('separates hub and machine streams and never applies the other owner’s settings', () => {
+    window.history.replaceState({}, '', '/m/pirc/session?id=s');
+    const win = fakeWindow();
+    const settings = subscribe('settings', (payload) => applyRemoteSettings(payload), win);
+    const onThemes = vi.fn();
+    const onScratchpad = vi.fn();
+    const onSessionIndex = vi.fn();
+    const themes = subscribe('themes', onThemes, win);
+    const scratchpad = subscribe('scratchpad', onScratchpad, win);
+    const sessionIndex = subscribe('session-index', onSessionIndex, win);
+    const [hub, remote] = FakeEventSource.instances;
+    expect(FakeEventSource.instances.map((es) => es.url)).toEqual([
+      '/events?id=__all__',
+      '/m/pirc/events?id=__all__',
+    ]);
+    const autoTitle = 'pi-web:v1:auto-title:enabled';
+    const artifacts = 'pi-web:v1:artifacts:enabled';
+    hub.emit(
+      'settings',
+      JSON.stringify({
+        settings: { 'pi-web-theme': 'light', [autoTitle]: 'hub', [artifacts]: 'true' },
+      }),
+    );
+    remote.emit(
+      'settings',
+      JSON.stringify({
+        settings: { 'pi-web-theme': 'dark', [autoTitle]: 'remote', [artifacts]: 'false' },
+      }),
+    );
+    expect(readStoredSettings()).toEqual({
+      'pi-web-theme': 'light',
+      [autoTitle]: 'remote',
+      [artifacts]: 'true',
+    });
+
+    remote.emit('themes', '{}');
+    hub.emit('scratchpad', '{}');
+    hub.emit('session-index', '{}');
+    expect(onThemes).not.toHaveBeenCalled();
+    expect(onScratchpad).not.toHaveBeenCalled();
+    expect(onSessionIndex).not.toHaveBeenCalled();
+    hub.emit('themes', '{"themes":[]}');
+    remote.emit('scratchpad', '{"project":"/repo"}');
+    remote.emit('session-index', '{"type":"reset"}');
+    expect(onThemes).toHaveBeenCalledWith({ themes: [] });
+    expect(onScratchpad).toHaveBeenCalledWith({ project: '/repo' });
+    expect(onSessionIndex).toHaveBeenCalledWith({ type: 'reset' });
+
+    for (const sub of [settings, themes, scratchpad, sessionIndex]) sub.cleanup();
+    expect(hub.close).toHaveBeenCalledOnce();
+    expect(remote.close).toHaveBeenCalledOnce();
+  });
+
   it('subscribes to __all__ and forwards parsed payloads', () => {
     const onEvent = vi.fn();
     const sub = subscribe('schedules', onEvent);
@@ -80,6 +140,32 @@ describe('createAppEvents', () => {
 
     scratchpad.cleanup();
     expect(es.close).toHaveBeenCalled();
+  });
+
+  it('reopens a remote stream closed by a proxy error, even without native retry', () => {
+    vi.useFakeTimers();
+    window.history.replaceState({}, '', '/m/pirc/');
+    const sub = subscribe('schedules', vi.fn());
+    try {
+      const [stream] = FakeEventSource.instances;
+      stream.readyState = 0;
+      stream.emit('error');
+      vi.advanceTimersByTime(5000);
+      expect(FakeEventSource.instances).toHaveLength(1);
+
+      stream.readyState = 2;
+      stream.emit('error');
+      stream.emit('error');
+      vi.advanceTimersByTime(5000);
+      expect(FakeEventSource.instances.map((es) => es.url)).toEqual([
+        '/m/pirc/events?id=__all__',
+        '/m/pirc/events?id=__all__',
+      ]);
+      expect(stream.close).toHaveBeenCalledOnce();
+    } finally {
+      sub.cleanup();
+      vi.useRealTimers();
+    }
   });
 
   it('drops the stream on pagehide and reconnects on pageshow', () => {
