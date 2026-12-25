@@ -17,10 +17,14 @@
 
   const totals = $state({});
   const machines = $derived(listedMachines(index));
-  // Only shown once it covers every machine.
+  // Only shown once it covers every machine that can answer. One that cannot says
+  // so in its own heading.
+  const counted = $derived(
+    machines.filter((machine) => machine.current || machine.status === 'ready'),
+  );
   const total = $derived(
-    machines.every((machine) => totals[machine.id] != null)
-      ? machines.reduce((sum, machine) => sum + totals[machine.id], 0)
+    counted.every((machine) => totals[machine.id] != null)
+      ? counted.reduce((sum, machine) => sum + totals[machine.id], 0)
       : null,
   );
 

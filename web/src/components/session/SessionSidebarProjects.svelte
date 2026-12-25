@@ -69,6 +69,7 @@
       <SidebarProjectList
         machineId={machine.id}
         index={machine.index}
+        unavailable={!machine.current && machine.status !== 'ready'}
         {createSession}
         cwd={machine.current ? cwd : ''}
         currentSessionId={machine.current ? currentSessionId : ''}

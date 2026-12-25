@@ -248,8 +248,20 @@ describe('SessionSidebarProjects with every machine', () => {
     ];
     render(SessionSidebarProjects, { props: { cwd: '/repo/a', index } });
     expect(heading('pirc').textContent).toContain('Offline');
-    expect(group('pirc').textContent).toContain('no answer');
+    // The heading says it; the proxy's own words would only repeat it.
+    expect(group('pirc').textContent).not.toContain('no answer');
     expect(screen.getByRole('link', { name: 'Hub one' })).toBeInTheDocument();
+  });
+
+  it('shows why the list of a reachable machine cannot load', async () => {
+    const { index } = await twoMachines();
+    const broken = new SessionIndex({ fetchSnapshot: () => Promise.reject(new Error('bad file')) });
+    await broken.refresh();
+    otherMachines.machines = [
+      { id: 'pirc', name: 'Pi RC', status: 'ready', index: broken, running: new SvelteMap() },
+    ];
+    render(SessionSidebarProjects, { props: { cwd: '/repo/a', index } });
+    expect(group('pirc').textContent).toContain('bad file');
   });
 
   it('starts a session on the machine of its project', async () => {
