@@ -16,7 +16,7 @@
 
 在手机、平板或笔记本电脑上操控你的 [pi](https://pi.dev) 编程智能体——无论是在你网络中的任何位置，还是通过 Tailscale 远程访问。
 
-它是一个完整的 PWA，因此你可以在任何设备上安装它，并像原生应用一样使用。你可以把它看作自己的个人 AI 工作空间——类似 Claude 的 Cowork，但可以使用不同的模型——与各种模型聊天、在手机上写代码，或者把它变成一个常驻在你机器上的[个人助理](user-docs/en/personal-assistant.md)。
+它是一个完整的 PWA，因此你可以在任何设备上安装它，并像原生应用一样使用。你可以把它看作自己的个人 AI 工作空间——类似 Claude 的 Cowork，但可以使用不同的模型——与各种模型聊天、在手机上写代码，或者把它变成一个常驻在你机器上的[个人助理](../en/personal-assistant.md)。
 
 打造属于你的风格：切换主题和字体，并使用你自己的语言——pi-web 内置多种语言，你也可以添加自己的语言。更多功能正在路上，但它不会变得臃肿：任何你不需要的功能都可以在设置中关闭。
 
@@ -26,7 +26,7 @@
 > pi-web 目前处于 **beta** 阶段。功能会有变动，也难免会出问题！
 
 > [!TIP]
-> 初次使用？**[阅读用户指南 →](user-docs/en/README.md)**，全面了解功能、安装步骤和使用技巧。（[其他语言 →](../README.md)）
+> 初次使用？**[阅读用户指南 →](../en/README.md)**，全面了解功能、安装步骤和使用技巧。（[其他语言 →](../README.md)）
 
 ## 截图
 
@@ -72,11 +72,11 @@ pi install npm:@ygncode/pi-web@beta
 
 > **macOS 远程访问：** 以交互方式安装并打开 Tailscale，批准管理员提示，然后登录。接着运行 `/pi-web restart`，再运行 `/remote`。
 
-如需手动安装、下载二进制文件或从源码构建，请参阅 [user-docs/install.md](user-docs/en/install.md)。
+如需手动安装、下载二进制文件或从源码构建，请参阅 [user-docs/install.md](../en/install.md)。
 
 ## 多台机器
 
-一个 pi-web 还可以通过 Tailscale 使用你其他机器上的 pi 会话：在 **设置 → 机器** 中添加它们，然后从顶部栏切换。请参阅[设置方法](user-docs/en/install.md#use-your-other-machines)。
+一个 pi-web 还可以通过 Tailscale 使用你其他机器上的 pi 会话：在 **设置 → 机器** 中添加它们，然后从顶部栏切换。请参阅[设置方法](../en/install.md#use-your-other-machines)。
 
 > [!WARNING]
 > 任何能够使用某个 pi-web 的人，都可以在添加到其中的每台机器上运行命令。
@@ -115,7 +115,7 @@ pi install npm:@ygncode/pi-web@beta
 PI_WEB_TOKEN=your-token-here
 ```
 
-更多详情（手动设置、自定义端口、非环回地址绑定），请参阅 [user-docs/install.md](user-docs/en/install.md)。
+更多详情（手动设置、自定义端口、非环回地址绑定），请参阅 [user-docs/install.md](../en/install.md)。
 
 ## 开发
 

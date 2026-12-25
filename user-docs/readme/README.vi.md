@@ -16,7 +16,7 @@
 
 Điều khiển agent lập trình [pi](https://pi.dev) của bạn từ điện thoại, máy tính bảng hoặc laptop — ở bất cứ đâu trong mạng của bạn, hoặc từ xa qua Tailscale.
 
-Đây là một PWA hoàn chỉnh, nên bạn có thể cài đặt và dùng nó như ứng dụng gốc trên mọi thiết bị. Hãy xem nó như không gian làm việc AI của riêng bạn — giống Cowork của Claude, nhưng với nhiều model khác nhau — trò chuyện với nhiều model, viết code từ điện thoại, hoặc biến nó thành một [trợ lý cá nhân](user-docs/en/personal-assistant.md) sống ngay trên máy của bạn.
+Đây là một PWA hoàn chỉnh, nên bạn có thể cài đặt và dùng nó như ứng dụng gốc trên mọi thiết bị. Hãy xem nó như không gian làm việc AI của riêng bạn — giống Cowork của Claude, nhưng với nhiều model khác nhau — trò chuyện với nhiều model, viết code từ điện thoại, hoặc biến nó thành một [trợ lý cá nhân](../en/personal-assistant.md) sống ngay trên máy của bạn.
 
 Tùy biến theo ý bạn: đổi giao diện và phông chữ, và sử dụng bằng ngôn ngữ của chính bạn — pi-web có sẵn nhiều ngôn ngữ và bạn có thể thêm ngôn ngữ của mình. Nhiều tính năng khác đang được phát triển, nhưng nó sẽ không trở nên cồng kềnh: bất cứ thứ gì bạn không cần đều có thể tắt trong phần cài đặt.
 
@@ -26,7 +26,7 @@ Tùy biến theo ý bạn: đổi giao diện và phông chữ, và sử dụng 
 > pi-web hiện đang ở giai đoạn **beta**. Mọi thứ sẽ còn thay đổi và có thể bị hỏng!
 
 > [!TIP]
-> Bạn mới đến đây? **[Đọc hướng dẫn sử dụng →](user-docs/en/README.md)** để tìm hiểu đầy đủ về các tính năng, các bước cài đặt và mẹo sử dụng. ([Ngôn ngữ khác →](../README.md))
+> Bạn mới đến đây? **[Đọc hướng dẫn sử dụng →](../en/README.md)** để tìm hiểu đầy đủ về các tính năng, các bước cài đặt và mẹo sử dụng. ([Ngôn ngữ khác →](../README.md))
 
 ## Ảnh chụp màn hình
 
@@ -72,11 +72,11 @@ Sau khi cài đặt, mở `http://127.0.0.1:31415` trong trình duyệt. Từ pi
 
 > **Truy cập từ xa trên macOS:** Cài đặt và mở Tailscale theo cách tương tác, chấp thuận yêu cầu quyền quản trị viên và đăng nhập. Sau đó chạy `/pi-web restart`, rồi chạy `/remote`.
 
-Để cài đặt thủ công, tải tệp nhị phân hoặc build từ mã nguồn, xem [user-docs/install.md](user-docs/en/install.md).
+Để cài đặt thủ công, tải tệp nhị phân hoặc build từ mã nguồn, xem [user-docs/install.md](../en/install.md).
 
 ## Nhiều máy
 
-Một pi-web cũng có thể dùng các phiên pi trên những máy khác của bạn qua Tailscale: thêm chúng trong **Settings → Machines**, rồi chuyển đổi giữa các máy từ thanh đầu trang. Xem [cách thiết lập](user-docs/en/install.md#use-your-other-machines).
+Một pi-web cũng có thể dùng các phiên pi trên những máy khác của bạn qua Tailscale: thêm chúng trong **Settings → Machines**, rồi chuyển đổi giữa các máy từ thanh đầu trang. Xem [cách thiết lập](../en/install.md#use-your-other-machines).
 
 > [!WARNING]
 > Bất kỳ ai dùng được một pi-web đều có thể chạy lệnh trên mọi máy đã được thêm vào đó.
@@ -115,7 +115,7 @@ Lệnh `pi install npm:@ygncode/pi-web@beta` tự động thiết lập việc n
 PI_WEB_TOKEN=your-token-here
 ```
 
-Để biết thêm chi tiết (thiết lập thủ công, cổng tùy chỉnh, bind ngoài loopback), xem [user-docs/install.md](user-docs/en/install.md).
+Để biết thêm chi tiết (thiết lập thủ công, cổng tùy chỉnh, bind ngoài loopback), xem [user-docs/install.md](../en/install.md).
 
 ## Phát triển
 

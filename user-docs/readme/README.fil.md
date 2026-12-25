@@ -16,7 +16,7 @@
 
 Patakbuhin ang iyong [pi](https://pi.dev) coding agent mula sa iyong telepono, tablet, o laptop — saanman sa iyong network, o nang malayuan gamit ang Tailscale.
 
-Isa itong ganap na PWA, kaya maaari mo itong i-install at gamitin na parang native app sa anumang device. Isipin mo itong sarili mong personal na AI workspace — parang Cowork ng Claude, pero may iba't ibang modelo — makipag-chat gamit ang iba't ibang modelo, mag-code mula sa iyong telepono, o gawin itong [personal na assistant](user-docs/en/personal-assistant.md) na nakatira sa iyong machine.
+Isa itong ganap na PWA, kaya maaari mo itong i-install at gamitin na parang native app sa anumang device. Isipin mo itong sarili mong personal na AI workspace — parang Cowork ng Claude, pero may iba't ibang modelo — makipag-chat gamit ang iba't ibang modelo, mag-code mula sa iyong telepono, o gawin itong [personal na assistant](../en/personal-assistant.md) na nakatira sa iyong machine.
 
 Iangkop ito sa iyo: magpalit ng mga tema at font, at gamitin ito sa sarili mong wika — may kasama nang maraming wika ang pi-web at maaari kang magdagdag ng sarili mo. Marami pang feature ang paparating, pero hindi ito magiging bloated: anumang hindi mo kailangan ay maaaring i-off sa settings.
 
@@ -26,7 +26,7 @@ Iangkop ito sa iyo: magpalit ng mga tema at font, at gamitin ito sa sarili mong 
 > Ang pi-web ay kasalukuyang nasa **beta**. May mga magbabago at masisira!
 
 > [!TIP]
-> Bago ka ba rito? **[Basahin ang gabay ng user →](user-docs/en/README.md)** para sa kumpletong paglilibot sa mga feature, mga hakbang sa pag-install, at mga tip. ([Iba pang wika →](../README.md))
+> Bago ka ba rito? **[Basahin ang gabay ng user →](../en/README.md)** para sa kumpletong paglilibot sa mga feature, mga hakbang sa pag-install, at mga tip. ([Iba pang wika →](../README.md))
 
 ## Mga Screenshot
 
@@ -72,11 +72,11 @@ Kapag na-install na, buksan ang `http://127.0.0.1:31415` sa iyong browser. Mula 
 
 > **Malayuang access sa macOS:** I-install at buksan ang Tailscale nang interactive, aprubahan ang prompt ng administrator, at mag-sign in. Pagkatapos ay patakbuhin ang `/pi-web restart`, na susundan ng `/remote`.
 
-Para sa mga manu-manong pag-install, pag-download ng binary, o pag-build mula sa source, tingnan ang [user-docs/install.md](user-docs/en/install.md).
+Para sa mga manu-manong pag-install, pag-download ng binary, o pag-build mula sa source, tingnan ang [user-docs/install.md](../en/install.md).
 
 ## Maraming Machine
 
-Magagamit din ng isang pi-web ang mga pi session sa iba mo pang machine gamit ang Tailscale: idagdag ang mga ito sa ilalim ng **Settings → Machines**, pagkatapos ay magpalipat-lipat sa mga ito mula sa header. Tingnan [kung paano ito i-set up](user-docs/en/install.md#use-your-other-machines).
+Magagamit din ng isang pi-web ang mga pi session sa iba mo pang machine gamit ang Tailscale: idagdag ang mga ito sa ilalim ng **Settings → Machines**, pagkatapos ay magpalipat-lipat sa mga ito mula sa header. Tingnan [kung paano ito i-set up](../en/install.md#use-your-other-machines).
 
 > [!WARNING]
 > Sinumang nakakagamit ng isang pi-web ay maaaring magpatakbo ng mga command sa bawat machine na idinagdag dito.
@@ -115,7 +115,7 @@ Para magtakda ng token para sa malayuang access, gawin ang `~/.config/pi-web/env
 PI_WEB_TOKEN=your-token-here
 ```
 
-Para sa higit pang detalye (manu-manong setup, mga custom na port, mga non-loopback bind), tingnan ang [user-docs/install.md](user-docs/en/install.md).
+Para sa higit pang detalye (manu-manong setup, mga custom na port, mga non-loopback bind), tingnan ang [user-docs/install.md](../en/install.md).
 
 ## Development
 

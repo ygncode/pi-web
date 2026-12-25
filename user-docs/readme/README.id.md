@@ -16,7 +16,7 @@
 
 Kendalikan agen coding [pi](https://pi.dev) Anda dari ponsel, tablet, atau laptop — di mana saja dalam jaringan Anda, atau dari jarak jauh melalui Tailscale.
 
-Ini adalah PWA penuh, jadi Anda dapat memasangnya dan menggunakannya seperti aplikasi native di perangkat apa pun. Anggap saja ini ruang kerja AI pribadi Anda — seperti Cowork milik Claude, tetapi dengan berbagai model — mengobrol dengan beragam model, menulis kode dari ponsel, atau mengubahnya menjadi [asisten pribadi](user-docs/en/personal-assistant.md) yang hidup di mesin Anda.
+Ini adalah PWA penuh, jadi Anda dapat memasangnya dan menggunakannya seperti aplikasi native di perangkat apa pun. Anggap saja ini ruang kerja AI pribadi Anda — seperti Cowork milik Claude, tetapi dengan berbagai model — mengobrol dengan beragam model, menulis kode dari ponsel, atau mengubahnya menjadi [asisten pribadi](../en/personal-assistant.md) yang hidup di mesin Anda.
 
 Jadikan milik Anda: ganti tema dan font, serta gunakan dalam bahasa Anda sendiri — pi-web hadir dengan banyak bahasa dan Anda dapat menambahkan bahasa sendiri. Lebih banyak fitur sedang disiapkan, tetapi pi-web tidak akan menjadi gemuk: apa pun yang tidak Anda perlukan dapat dimatikan di pengaturan.
 
@@ -26,7 +26,7 @@ Jadikan milik Anda: ganti tema dan font, serta gunakan dalam bahasa Anda sendiri
 > pi-web saat ini masih dalam tahap **beta**. Akan ada hal yang berubah dan rusak!
 
 > [!TIP]
-> Baru di sini? **[Baca panduan pengguna →](user-docs/en/README.md)** untuk tur lengkap tentang fitur, langkah pemasangan, dan tips. ([Bahasa lain →](../README.md))
+> Baru di sini? **[Baca panduan pengguna →](../en/README.md)** untuk tur lengkap tentang fitur, langkah pemasangan, dan tips. ([Bahasa lain →](../README.md))
 
 ## Tangkapan Layar
 
@@ -72,11 +72,11 @@ Setelah terpasang, buka `http://127.0.0.1:31415` di browser Anda. Dari pi, gunak
 
 > **Akses jarak jauh macOS:** Pasang dan buka Tailscale secara interaktif, setujui permintaan administrator, lalu masuk. Kemudian jalankan `/pi-web restart`, diikuti dengan `/remote`.
 
-Untuk pemasangan manual, unduhan binary, atau membangun dari kode sumber, lihat [user-docs/install.md](user-docs/en/install.md).
+Untuk pemasangan manual, unduhan binary, atau membangun dari kode sumber, lihat [user-docs/install.md](../en/install.md).
 
 ## Beberapa Mesin
 
-Satu pi-web juga dapat menggunakan sesi pi di mesin Anda yang lain melalui Tailscale: tambahkan mesin tersebut di **Settings → Machines**, lalu beralih antarmesin dari header. Lihat [cara menyiapkannya](user-docs/en/install.md#use-your-other-machines).
+Satu pi-web juga dapat menggunakan sesi pi di mesin Anda yang lain melalui Tailscale: tambahkan mesin tersebut di **Settings → Machines**, lalu beralih antarmesin dari header. Lihat [cara menyiapkannya](../en/install.md#use-your-other-machines).
 
 > [!WARNING]
 > Siapa pun yang dapat menggunakan suatu pi-web dapat menjalankan perintah di setiap mesin yang ditambahkan ke dalamnya.
@@ -115,7 +115,7 @@ Untuk mengatur token bagi akses jarak jauh, buat `~/.config/pi-web/env`:
 PI_WEB_TOKEN=your-token-here
 ```
 
-Untuk detail lebih lanjut (penyiapan manual, port khusus, bind non-loopback), lihat [user-docs/install.md](user-docs/en/install.md).
+Untuk detail lebih lanjut (penyiapan manual, port khusus, bind non-loopback), lihat [user-docs/install.md](../en/install.md).
 
 ## Pengembangan
 

@@ -16,7 +16,7 @@
 
 Maneja tu agente de programación [pi](https://pi.dev) desde tu teléfono, tableta o portátil, en cualquier lugar de tu red o de forma remota a través de Tailscale.
 
-Es una PWA completa, así que puedes instalarla y usarla como una aplicación nativa en cualquier dispositivo. Piensa en ella como tu propio espacio de trabajo personal con IA, como Cowork de Claude pero con distintos modelos: chatea con varios modelos, programa desde tu teléfono o conviértela en un [asistente personal](user-docs/en/personal-assistant.md) que vive en tu máquina.
+Es una PWA completa, así que puedes instalarla y usarla como una aplicación nativa en cualquier dispositivo. Piensa en ella como tu propio espacio de trabajo personal con IA, como Cowork de Claude pero con distintos modelos: chatea con varios modelos, programa desde tu teléfono o conviértela en un [asistente personal](../en/personal-assistant.md) que vive en tu máquina.
 
 Hazla tuya: cambia de tema y de fuente, y úsala en tu propio idioma; pi-web incluye varios idiomas y puedes añadir el tuyo. Hay más funciones en camino, pero no se volverá pesada: todo lo que no necesites se puede desactivar en los ajustes.
 
@@ -26,7 +26,7 @@ Hazla tuya: cambia de tema y de fuente, y úsala en tu propio idioma; pi-web inc
 > pi-web está actualmente en **beta**. ¡Habrá cambios y cosas que dejen de funcionar!
 
 > [!TIP]
-> ¿Es tu primera vez aquí? **[Lee la guía de usuario →](user-docs/en/README.md)** para ver un recorrido completo por las funciones, los pasos de instalación y consejos. ([Otros idiomas →](../README.md))
+> ¿Es tu primera vez aquí? **[Lee la guía de usuario →](../en/README.md)** para ver un recorrido completo por las funciones, los pasos de instalación y consejos. ([Otros idiomas →](../README.md))
 
 ## Capturas de pantalla
 
@@ -72,11 +72,11 @@ Una vez instalado, abre `http://127.0.0.1:31415` en tu navegador. Desde pi, usa 
 
 > **Acceso remoto en macOS:** Instala y abre Tailscale de forma interactiva, aprueba la solicitud de administrador e inicia sesión. Después ejecuta `/pi-web restart`, seguido de `/remote`.
 
-Para instalaciones manuales, descargas de binarios o compilación desde el código fuente, consulta [user-docs/install.md](user-docs/en/install.md).
+Para instalaciones manuales, descargas de binarios o compilación desde el código fuente, consulta [user-docs/install.md](../en/install.md).
 
 ## Varias máquinas
 
-Un mismo pi-web también puede usar las sesiones de pi de tus otras máquinas a través de Tailscale: añádelas en **Ajustes → Máquinas** y luego cambia entre ellas desde el encabezado. Consulta [cómo configurarlo](user-docs/en/install.md#use-your-other-machines).
+Un mismo pi-web también puede usar las sesiones de pi de tus otras máquinas a través de Tailscale: añádelas en **Ajustes → Máquinas** y luego cambia entre ellas desde el encabezado. Consulta [cómo configurarlo](../en/install.md#use-your-other-machines).
 
 > [!WARNING]
 > Cualquiera que pueda usar un pi-web puede ejecutar comandos en todas las máquinas añadidas a él.
@@ -115,7 +115,7 @@ Para establecer un token para el acceso remoto, crea `~/.config/pi-web/env`:
 PI_WEB_TOKEN=your-token-here
 ```
 
-Para más detalles (configuración manual, puertos personalizados, escucha en direcciones que no sean de loopback), consulta [user-docs/install.md](user-docs/en/install.md).
+Para más detalles (configuración manual, puertos personalizados, escucha en direcciones que no sean de loopback), consulta [user-docs/install.md](../en/install.md).
 
 ## Desarrollo
 
