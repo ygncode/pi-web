@@ -261,6 +261,8 @@ The header now has a machine button. It starts on **All machines**, which shows 
 - **Manage Projects** has a **Machine** menu to choose which machine you are changing.
 - Search (`⌘K`) finds sessions on every machine once you type.
 
+The bar below the message box shows how much CPU and memory the session's machine is using. You can turn it off under **Settings → Session Display**.
+
 To see one machine at a time, choose it from the header button. pi-web remembers your choice in this browser.
 
 Each session still runs on its own machine, and the message box shows which one. The session's files, git, notes, models and MCP servers belong to that machine, and so do the schedules you open from it. Your theme, fonts, language and sounds stay the same on all of them. You can have sessions from different machines open in different tabs. To keep several session tabs open at once, use the Tailscale HTTPS URL: over `http://127.0.0.1` a third one can stop loading.

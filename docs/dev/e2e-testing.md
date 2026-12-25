@@ -154,8 +154,7 @@ dir, token and stub `pi`:
 
 `machines.spec.ts` and `all-machines.spec.ts` start a new pair for every test,
 because the tests stop servers and compare files. `all-machines.spec.ts` covers
-the view of all machines at once; it is `test.describe.fixme` until every part of
-that view is merged. `one-machine.spec.ts` checks that pi-web is unchanged when no
+the view of all machines at once. `one-machine.spec.ts` checks that pi-web is unchanged when no
 machine has been added.
 
 ## Fixtures (sanitized real sessions)
