@@ -7,10 +7,32 @@ import { listUserThemes } from './user-themes.js';
 // background-color on <html> before first paint; applyTheme must update that
 // same inline style on a live theme switch, otherwise the page surround keeps
 // the previous theme's color until the next reload.
-const BODY_BGS = { dark: '#111116', light: '#f6f5f2', nord: '#2e3440', dracula: '#282a36' };
-const CHROME_BGS = { dark: '#0f0f14', light: '#ddddda', nord: '#292f3a', dracula: '#242631' };
+const BODY_BGS = {
+  dark: '#111116',
+  light: '#f6f5f2',
+  nord: '#2e3440',
+  dracula: '#282a36',
+  'christmas-2026': '#0f1f1a',
+  '2027-new-year': '#0b0e23',
+};
+const CHROME_BGS = {
+  dark: '#0f0f14',
+  light: '#ddddda',
+  nord: '#292f3a',
+  dracula: '#242631',
+  'christmas-2026': '#0f1f1a',
+  '2027-new-year': '#0b0e23',
+};
 
-export const BUILTIN_THEMES = ['dark', 'light', 'nord', 'dracula', 'custom'];
+export const BUILTIN_THEMES = [
+  'dark',
+  'light',
+  'nord',
+  'dracula',
+  'christmas-2026',
+  '2027-new-year',
+  'custom',
+];
 
 function readThemeBg(windowImpl, documentImpl) {
   try {

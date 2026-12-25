@@ -11,7 +11,7 @@ pi-web is a local HTTP server that lets you browse and interact with your pi cod
 | Backend | Go 1.25+ |
 | Frontend (live app) | Svelte 5 SPA (`web/src/main.js` → `App.svelte`), built by Vite; the session viewer is fully component-driven over a reactive `SessionDataModel`. Go serves a single embedded shell (`internal/ui/embedded/app.html`) + injects bootstrap data |
 | Static export | Go `html/template` (`internal/ui/embedded/share-session.html`) + inlined `export.js`/CSS, built from the same `web/src/session/` modules (self-contained Gist) |
-| Styling | Custom CSS (multi-theme: dark/light/nord/dracula/custom) |
+| Styling | Custom CSS (multi-theme: dark/light/nord/dracula/christmas-2026/2027-new-year/custom) |
 | Live Updates | Server-Sent Events (SSE) |
 | Chat RPC | JSONL over stdin/stdout via `pi --mode rpc` |
 | Session Storage | JSONL files on disk; pi-web creates new session files and only appends metadata (`session_info` for rename/auto-title, `label` for entry labels) |

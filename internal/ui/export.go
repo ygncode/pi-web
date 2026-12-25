@@ -46,7 +46,7 @@ func sanitizeTheme(t string) string {
 }
 
 func RenderExportSessionPage(session sessions.Session, theme string) string {
-	dataBase64, css, bodyAttrs := prepareSessionPageData(session, liveThemeCss+"\n"+liveSessionCss)
+	dataBase64, css, bodyAttrs := prepareSessionPageData(session, liveThemeCss+"\n"+liveSessionCss+"\n"+seasonalThemesCss)
 
 	theme = sanitizeTheme(theme)
 	styles := "<style>\n" + css + "\n</style>" + exportThemeStyle(theme)
