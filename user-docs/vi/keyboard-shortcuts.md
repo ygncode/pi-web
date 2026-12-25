@@ -24,9 +24,10 @@ Các phím này hoạt động khi tiêu điểm **không** nằm trong ô nhậ
 | `⌘B` / `Ctrl+B` | Toàn trang | Ẩn/hiện thanh bên |
 | `⌘K` / `Ctrl+K` | Toàn trang | Mở bảng danh sách phiên |
 | `⌘T` / `Ctrl+T` | Toàn trang | Phiên mới |
+| `⌘P` / `Ctrl+P` | Toàn trang | Mở hoặc đóng hộp thoại quản lý dự án |
 | `⌘/` / `Ctrl+/` | Toàn trang | Hiện hộp thoại phím tắt |
 | `⌘,` / `Ctrl+,` | Toàn trang | Mở cài đặt |
-| `⌘⇧L` / `Ctrl+Shift+L` | Toàn trang | Chuyển sang giao diện màu tiếp theo (Tối → Sáng → Nord → Dracula → Tùy chỉnh → các giao diện màu của riêng bạn) |
+| `⌘⇧L` / `Ctrl+Shift+L` | Toàn trang | Chuyển sang giao diện màu tiếp theo (Tối → Sáng → Nord → Dracula → Christmas 2026 → New Year 2027 → Tùy chỉnh → các giao diện màu của riêng bạn) |
 | `⌘⇧N` / `Ctrl+Shift+N` | Toàn trang | Ẩn/hiện thanh bên phải (bảng nháp, chú thích, artifact) |
 
 > `⌘K` và `⌘T` cũng là phím tắt của trình duyệt (chuyển đến thanh địa chỉ / thẻ mới). Trình duyệt có thể chiếm các phím này trừ khi tiêu điểm đang nằm trong một ô nhập văn bản.

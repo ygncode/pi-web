@@ -24,9 +24,10 @@ Diese funktionieren, wenn der Fokus **nicht** auf einem Input, einer Textarea od
 | `⌘B` / `Ctrl+B` | Seitenebene | Seitenleiste ein-/ausblenden |
 | `⌘K` / `Ctrl+K` | Seitenebene | Palette mit der Sitzungsliste öffnen |
 | `⌘T` / `Ctrl+T` | Seitenebene | Neue Sitzung |
+| `⌘P` / `Ctrl+P` | Seitenebene | Dialog zur Projektverwaltung öffnen oder schließen |
 | `⌘/` / `Ctrl+/` | Seitenebene | Dialog mit den Tastenkürzeln anzeigen |
 | `⌘,` / `Ctrl+,` | Seitenebene | Einstellungen öffnen |
-| `⌘⇧L` / `Ctrl+Shift+L` | Seitenebene | Zum nächsten Theme wechseln (Dark → Light → Nord → Dracula → Custom → deine eigenen Themes) |
+| `⌘⇧L` / `Ctrl+Shift+L` | Seitenebene | Zum nächsten Theme wechseln (Dark → Light → Nord → Dracula → Christmas 2026 → New Year 2027 → Custom → deine eigenen Themes) |
 | `⌘⇧N` / `Ctrl+Shift+N` | Seitenebene | Rechte Seitenleiste ein-/ausblenden (Notizblock, Anmerkungen, Artefakte) |
 
 > `⌘K` und `⌘T` sind auch Browser-Tastenkürzel (Adressleiste fokussieren / neuer Tab). Der Browser fängt sie möglicherweise ab, sofern der Fokus nicht in einem Texteingabefeld liegt.
