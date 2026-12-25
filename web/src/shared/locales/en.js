@@ -463,6 +463,14 @@ export default {
   'settings.terminalLiveHint':
     "When a session is also open in a terminal pi on this machine, show pi-web's answer streaming above its input box. Takes effect the next time the terminal opens the session.",
 
+  'settings.systemUsage': 'Show CPU and memory use',
+  'settings.systemUsageHint':
+    'Below the message box, for the machine the session runs on. Updates every 2 seconds.',
+
+  'usage.cpu': 'CPU',
+  'usage.memory': 'MEM',
+  'usage.title': 'CPU and memory in use on {name}',
+
   'settings.artifacts': 'Artifacts',
   'settings.showArtifacts': 'Show Artifacts panel',
   'settings.showArtifactsHint':
@@ -687,6 +695,8 @@ export default {
   'machines.thisMachine': 'This machine',
   'machines.connected': 'Connected machines',
   'machines.switch': 'Switch machine',
+  'machines.all': 'All machines',
+  'machines.choose': 'Machine',
   'machines.current': 'Current machine: {name}',
   'machines.runningOn': 'Running on {name}',
   'machines.projectsOn': 'Projects on {name}',

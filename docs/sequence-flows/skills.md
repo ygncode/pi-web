@@ -49,12 +49,48 @@ Read ~/.pi/agent/pi-web/pi-web-state.json   (regular file, not *-dev.json)
 | `review` | `/api/diff/reviews` |
 | `btw` | `/api/btw`, `/api/btw/new` |
 | `models` | `/api/models` |
+| `machine` | `/api/machines`, `/api/machines/test`, `/api/machine-info` |
 | `server` | `/api/version`, `/api/check-update`, `/api/update`, `/api/restart`, `/api/metrics`, `/api/sounds` |
 | `api` | any path, for endpoints without a command |
 
 Not wrapped: `/events` (SSE stream), `/api/push/*` (needs a browser push
 subscription), `/api/extension-status/dismiss` and `/api/debug/pprof/*`. `api`
 still reaches the JSON ones.
+
+## Another machine
+
+`--machine NAME` runs a command on a machine added to this pi-web (see
+[machines.md](../architecture/machines.md)). It is accepted before the group,
+after it and after the action.
+
+```
+pi-web-ctl session list --machine pirc
+     │
+     ├── GET /api/machines                  name or id → id, and its status
+     └── GET /m/pirc/api/sessions           this pi-web's token; the proxy adds pirc's
+```
+
+- `select_machine()` picks the machine, and `Client.route()` is the only place
+  that adds `/m/<id>`. A command passes plain `/api/…` paths and works on every
+  machine. Printed session URLs go through `route()` too.
+- The machine's id or name matches in any case. This computer's own name and
+  `this` stay local. A machine that is offline, outdated or rejects its token is
+  refused before the command runs.
+- `--machine all` is for `session list` and `project list`. Each machine is asked
+  for its first `offset + limit` items; the CLI merges, sorts and cuts them. A
+  machine that fails is named in `errors` instead of failing the command.
+- `theme`, `server`, `machine` and the settings of this pi-web refuse another
+  machine. `MACHINE_SETTING_KEYS` lists the settings a machine owns; a unit test
+  compares it with `web/src/shared/settings-store.js`.
+- This computer's session, working directory and home mean nothing there, so
+  `current` is refused, and `--project` is required and must be absolute.
+  `session new`, `btw new` and `project add` also accept `~/…`, which the machine
+  expands.
+- Without `--machine`, nothing asks for the machine list. A pi-web without
+  `/api/machines` answers 404, reported as needing a newer pi-web.
+
+`machine add` reads the token from a file or stdin, never from an argument, and
+no command prints one.
 
 ## Naming a session
 
@@ -76,7 +112,8 @@ idle and has grown, and prints the last assistant text of the new entries.
 
 ## Guard rails
 
-`session delete`, `project delete`, `server update` and `server restart` exit
+`session delete`, `project delete`, `theme remove`, `machine remove`,
+`server update` and `server restart` exit
 with an error unless `--yes` is passed; the skill tells the agent to pass it
 only after the user confirmed.
 
@@ -86,7 +123,8 @@ only after the user confirmed.
   tests with a fake `urlopen`.
 - `internal/server/pi_web_ctl_test.go`: runs the real CLI against a real
   `Server` behind `httptest`, so a handler that changes its request or
-  response shape fails there. Skipped when `python3` is missing.
+  response shape fails there. `TestPiWebCtlOnAnotherMachine` does the same with a
+  hub and a second server. Skipped when `python3` is missing.
 
 If the server is down the CLI exits with “pi-web is not running. Start it with
 `/pi-web start`.” Schedules cannot fire unless the server is up anyway.

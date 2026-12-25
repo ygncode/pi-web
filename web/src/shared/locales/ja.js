@@ -470,6 +470,14 @@ export default {
   'settings.terminalLiveHint':
     'このマシンのターミナル pi でもセッションを開いている場合、pi-web の回答のストリーミングをその入力欄の上に表示します。次回ターミナルがセッションを開いたときに有効になります。',
 
+  'settings.systemUsage': 'CPU とメモリの使用状況を表示',
+  'settings.systemUsageHint':
+    'セッションを実行しているマシンの使用状況を、メッセージ入力欄の下に表示します。2 秒ごとに更新されます。',
+
+  'usage.cpu': 'CPU',
+  'usage.memory': 'メモリ',
+  'usage.title': '{name} の CPU とメモリの使用状況',
+
   'settings.artifacts': 'アーティファクト',
   'settings.showArtifacts': 'アーティファクトパネルを表示',
   'settings.showArtifactsHint':
@@ -696,6 +704,8 @@ export default {
   'machines.thisMachine': 'このマシン',
   'machines.connected': '接続済みのマシン',
   'machines.switch': 'マシンを切り替え',
+  'machines.all': 'すべてのマシン',
+  'machines.choose': 'マシン',
   'machines.current': '現在のマシン: {name}',
   'machines.runningOn': '{name} で実行中',
   'machines.projectsOn': '{name} のプロジェクト',

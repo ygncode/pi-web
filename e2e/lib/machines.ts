@@ -151,6 +151,23 @@ export function seedHostileSession(sessionsDir: string, id: string, cwd: string)
   return id;
 }
 
+/** Starts a run without a browser. Stub pi markers such as [[steps:N:MS]] work. */
+export async function startRun(
+  server: StartedServer,
+  token: string,
+  sessionId: string,
+  message: string,
+): Promise<void> {
+  const body = new FormData();
+  body.set("message", message);
+  const response = await fetch(`${server.baseURL}/api/chat?id=${sessionId}`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    body,
+  });
+  expect(response.ok, await response.text()).toBe(true);
+}
+
 /** Every session file of a server with its content, to prove nothing was written. */
 export function sessionFiles(server: StartedServer): Record<string, string> {
   return Object.fromEntries(
@@ -158,6 +175,35 @@ export function sessionFiles(server: StartedServer): Record<string, string> {
       .filter((file) => file.endsWith(".jsonl"))
       .sort()
       .map((file) => [file, readFileSync(join(server.sessionsDir, file), "utf8")]),
+  );
+}
+
+/** Loads pages with the "All machines" view off. Call it before page.goto(). */
+export async function showOneMachine(page: Page): Promise<void> {
+  await page.addInitScript(() => localStorage.setItem("pi-web:v1:machines:all-view", "false"));
+}
+
+/** Records the page's event streams for openStreams(). Call it before page.goto(). */
+export async function watchStreams(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const streams: EventSource[] = [];
+    window.EventSource = class extends EventSource {
+      constructor(url: string | URL, options?: EventSourceInit) {
+        super(url, options);
+        streams.push(this);
+      }
+    };
+    Object.assign(window, { e2eStreams: streams });
+  });
+}
+
+/** Path and query of every event stream the page holds; each takes a connection. */
+export async function openStreams(page: Page): Promise<string[]> {
+  return page.evaluate(() =>
+    (window as unknown as { e2eStreams: EventSource[] }).e2eStreams
+      .filter((stream) => stream.readyState !== EventSource.CLOSED)
+      .map((stream) => new URL(stream.url).pathname + new URL(stream.url).search)
+      .sort(),
   );
 }
 

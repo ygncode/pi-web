@@ -22,6 +22,7 @@
   import { onMount } from 'svelte';
   import { icon, ChevronDown, ExternalLink } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
+  import SystemUsage from './SystemUsage.svelte';
   import * as defaultGitApi from '../../session/chat/git-api.js';
 
   // The branch indicator + smart git action control beneath the chat composer.
@@ -275,6 +276,7 @@
     />
   </div>
   <div class="pi-git-right">
+    <SystemUsage />
     <button type="button" class="pi-git-pr-button pi-btw-button" id="pi-btw-button" title="btw"
       >btw</button
     >

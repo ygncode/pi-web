@@ -121,8 +121,9 @@ type Server struct {
 
 	// Metrics dashboard (see metrics.go) and auto-title bookkeeping (see
 	// auto_title.go), grouped so each subsystem owns its own fields + lock.
-	metrics   metricsState
-	autoTitle autoTitleState
+	metrics     metricsState
+	systemUsage systemUsageMeter
+	autoTitle   autoTitleState
 
 	// index numbers live session-list changes (see session_index.go).
 	index sessionIndex
@@ -396,6 +397,7 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("/m/", s.auth.Wrap(s.handleMachine))
 	mux.HandleFunc("/api/machines", s.auth.Wrap(s.handleMachines))
 	mux.HandleFunc("/api/machines/test", s.auth.Wrap(s.handleTestMachine))
+	mux.HandleFunc("/api/machines/events", s.auth.Wrap(s.handleMachineEvents))
 	mux.HandleFunc("/api/machine-info", s.auth.Wrap(s.handleMachineInfo))
 	mux.HandleFunc("/api/btw", s.auth.Wrap(s.handleGetBtw))
 	mux.HandleFunc("/api/btw/new", s.auth.Wrap(s.handleNewBtw))
@@ -405,6 +407,7 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("/api/schedule/run", s.auth.Wrap(s.handleApiScheduleRun))
 	mux.HandleFunc("/api/schedule/runs", s.auth.Wrap(s.handleApiScheduleRuns))
 	mux.HandleFunc("/metrics", s.auth.Wrap(s.handleMetricsPage))
+	mux.HandleFunc("/api/system-usage", s.auth.Wrap(s.handleSystemUsage))
 	mux.HandleFunc("/api/metrics", s.auth.Wrap(s.handleMetrics))
 	s.registerPprof(mux)
 	if s.push != nil {

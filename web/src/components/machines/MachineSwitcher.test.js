@@ -8,6 +8,7 @@ import {
   machinesStore,
   refreshMachines,
 } from '../../shared/machines-store.svelte.js';
+import { otherMachines, showAllMachines } from '../../index/other-machines.svelte.js';
 import { jsonResponse, pirc, resetMachines, setMachines } from './machines.test-helpers.js';
 
 const q = (selector) => document.querySelector(selector);
@@ -27,7 +28,10 @@ async function openMenu() {
   await waitFor(() => expect(document.activeElement.getAttribute('role')).toBe('menuitemradio'));
 }
 
-beforeEach(() => stubList([pirc]));
+beforeEach(() => {
+  stubList([pirc]);
+  showAllMachines(false);
+});
 afterEach(() => {
   cleanup();
   addMachineSheet.open = false;
@@ -111,7 +115,7 @@ describe('MachineSwitcher', () => {
     await fireEvent.keyDown(document.activeElement, { key: 'End' });
     expect(document.activeElement).toBe(q('[data-machine-add]'));
     await fireEvent.keyDown(document.activeElement, { key: 'ArrowDown' });
-    expect(document.activeElement).toBe(option(''));
+    expect(document.activeElement).toBe(q('[data-machine-all]'));
     await fireEvent.keyDown(document.activeElement, { key: 'ArrowUp' });
     expect(document.activeElement).toBe(q('[data-machine-add]'));
     await fireEvent.keyDown(document.activeElement, { key: 'Escape' });
@@ -148,5 +152,27 @@ describe('MachineSwitcher', () => {
     await openMenu();
     expect(await fireEvent.click(option(''))).toBe(false);
     expect(q('[role="menu"]')).toBeNull();
+  });
+
+  it('switches between all machines and one', async () => {
+    setMachines([pirc]);
+    await openMenu();
+    const all = () => q('[data-machine-all]');
+    expect(q('[role^="menuitem"]')).toBe(all());
+    expect(all().getAttribute('aria-checked')).toBe('false');
+    await fireEvent.click(all());
+    expect(q('[role="menu"]')).toBeNull();
+    expect(otherMachines.on).toBe(true);
+    expect(button().textContent.trim()).toBe('All machines');
+    expect(button().getAttribute('aria-label')).toBe('All machines');
+
+    await fireEvent.click(button());
+    await waitFor(() => expect(document.activeElement).toBe(all()));
+    const checked = [...document.querySelectorAll('[aria-checked="true"]')];
+    expect(checked).toEqual([all()]);
+
+    await fireEvent.click(option(''));
+    expect(otherMachines.on).toBe(false);
+    expect(button().textContent).toContain('mini');
   });
 });

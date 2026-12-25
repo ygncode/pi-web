@@ -18,7 +18,8 @@ behaves as if this feature did not exist.
 - **No chaining.** A hub does not forward `/m/…`, so a remote's own machines stay out of reach.
 - **Access is one-way.** Adding `pirc` to `mini` gives `pirc` nothing on `mini`.
 - **Each machine owns its work:** pi, model login, repos, sessions, schedules and SQLite data stay there.
-- **One machine per page.** Switching is a full page load, so caches, stores and SSE streams need no machine key.
+- **One machine per page.** A page's session, composer, files and settings belong to the machine in its URL. Opening a session on another machine is a full page load, so those caches and stores need no machine key.
+- **Lists can cover every machine.** See [All machines](#all-machines). There, the same path or session id on two machines is two different things: always key by machine id plus path or id.
 
 ## URLs
 
@@ -49,6 +50,7 @@ pi-web answers about itself.
 | `POST /api/machines` | `{id?, name?, url, token?}`. With `id` it updates; an omitted token is kept, unless the URL changes: that needs the token again (400) |
 | `DELETE /api/machines?id=…` | `{ok: true}` |
 | `POST /api/machines/test` | `{url, token}` → `{status, version, hostname}`. An empty token uses the saved one, only for exactly that machine's saved URL |
+| `GET /api/machines/events?page=…` | SSE, see below |
 | `GET /api/machine-info` | `{apiVersion, version, hostname, piReady}` |
 
 | `status` | Meaning |
@@ -60,6 +62,20 @@ pi-web answers about itself.
 | `pi_not_ready` | Connected, but pi has no usable model there. Also shown briefly until pi first answers |
 
 Raise `machines.APIVersion` when a hub can no longer work with older remotes.
+
+**Merged events.** `GET /api/machines/events?page=<id>` (`machine_events.go`,
+`machines/events.go`) is one SSE stream with the `__all__` events of the hub and
+all its machines. `page` is the page's own machine, empty for the hub.
+
+- Events of the page's own machine keep their names and data, as on `/events?id=__all__`.
+- Events of the others arrive as `machine-event` with data `{machine, event, data}`.
+  Only `status-snapshot`, `status-delta` and `session-index` are passed on.
+- `event: "connection"` with data `{online}` says whether a machine's stream is up.
+- It follows the proxy's rules: the stored token, a re-checked URL, no redirects,
+  and nothing from other machines when the hub has no token.
+- A lost machine is retried after 1 second, then less often, up to every 10. One
+  that says nothing for 60 seconds counts as lost. The others are not affected.
+- Machines added, changed or removed are noticed within 2 seconds.
 
 **Proxy.** It runs behind the hub's own auth and origin check, and then:
 
@@ -87,9 +103,11 @@ Requests it cannot forward answer `{error, code}`:
 
 | Function | Use |
 |---|---|
-| `apiUrl(path)` | Data the machine owns: `/api/…`, `/events` |
+| `apiUrl(path, machineId?)` | Data the machine owns: `/api/…`, `/events` |
 | `pageUrl(path, machineId?)` | Links to pages |
 | `routePath(pathname)` | The app route behind `/m/<id>/…` |
+
+Without `machineId` both use the page's own machine. `''` is the hub.
 
 Hub-owned calls keep plain URLs: `/api/machines`, themes, sounds, push, version,
 update and restart. `/api/settings` is split by key in `settings-store.js`:
@@ -107,9 +125,53 @@ parses the live app and reports any machine-owned URL or page link that skips th
 helpers, and any hub-owned URL that uses them. An endpoint it doesn't know counts
 as machine-owned.
 
-**Event streams.** Browsers allow six HTTP/1.1 connections per host across all
-tabs, and every event stream holds one. So a page on another machine opens only
-that machine's streams, two on a session page, and none to the hub. Instead,
+`pi-web-ctl --machine` follows the same split; see
+[skills.md](../sequence-flows/skills.md#another-machine).
+
+### All machines
+
+With at least one machine added, the machine menu starts with **All machines**. It
+is on by default. The choice is kept per browser in localStorage
+(`pi-web:v1:machines:all-view`). Choosing it keeps the page open; choosing a
+machine turns it off and opens that machine.
+
+`web/src/index/other-machines.svelte.js` holds the state:
+
+| Name | Meaning |
+|---|---|
+| `showsAllMachines()` | Whether lists cover every machine: the view is on and a machine has been added |
+| `otherMachines.machines` | Every machine except the page's own: `{id, name, status, index, running}` |
+| `startOtherMachines()` | Keeps that list current; `SessionLayout` runs it |
+
+The page's own list stays in `sessionIndex`. With the view off, or without
+machines, nothing is loaded from other machines.
+
+| Place | While the view is on |
+|---|---|
+| Projects tab and archive | One collapsible group per machine, the page's own first |
+| Sessions tab | The project picker lists every machine's projects |
+| Manage Projects | A chooser picks the machine that is shown and changed |
+| ⌘K | A typed query searches every machine; an empty one stays in the open project |
+
+Actions on a row go to that row's machine, and a delete confirmation names it.
+Sessions on another machine are not prefetched. An offline machine keeps its
+group, with its status in words.
+
+### Event streams
+
+Browsers allow six HTTP/1.1 connections per host across all tabs, and every event
+stream holds one. A session page always holds two:
+
+| Page | Stream for lists and status | Stream for the open session |
+|---|---|---|
+| View off, or no machines | `/events?id=__all__` of the page's machine | `/events?id=<session>` of the page's machine |
+| View on | `/api/machines/events?page=<id>` | The same |
+
+The merged stream **replaces** the `__all__` stream; `streamAllMachines()` in
+`app-events.js` swaps it. Never add a third: two tabs would then hold all six
+connections, and neither could load or send anything.
+
+A page on another machine gets no settings or theme events from the hub. Instead,
 `app-events.js` fetches the hub's settings and theme list whenever the page
 becomes visible again, and applies them like a live event. A theme or language
 changed elsewhere therefore shows on returning to the tab. If the CSS of an
@@ -135,5 +197,5 @@ the token on that machine.
 ## Tests
 
 - Go: next to the code in `internal/machines/` and `internal/server/`.
-- E2E: `machines.spec.ts` runs two real servers, and `one-machine.spec.ts` checks
+- E2E: `machines.spec.ts` and `all-machines.spec.ts` run two real servers, and `one-machine.spec.ts` checks
   that nothing changes without machines. See [e2e-testing.md](../dev/e2e-testing.md#two-machines).

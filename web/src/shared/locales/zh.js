@@ -446,6 +446,13 @@ export default {
   'settings.terminalLiveHint':
     '当同一会话也在此机器的终端 pi 中打开时，在其输入框上方显示 pi-web 的回复流。下次终端打开该会话时生效。',
 
+  'settings.systemUsage': '显示 CPU 和内存使用情况',
+  'settings.systemUsageHint': '显示在消息框下方，针对会话所在的机器。每 2 秒更新一次。',
+
+  'usage.cpu': 'CPU',
+  'usage.memory': '内存',
+  'usage.title': '{name} 的 CPU 和内存使用情况',
+
   'settings.artifacts': '产物',
   'settings.showArtifacts': '显示产物面板',
   'settings.showArtifactsHint':
@@ -662,6 +669,8 @@ export default {
   'machines.thisMachine': '本机',
   'machines.connected': '已连接的机器',
   'machines.switch': '切换机器',
+  'machines.all': '所有机器',
+  'machines.choose': '机器',
   'machines.current': '当前机器：{name}',
   'machines.runningOn': '正在 {name} 上运行',
   'machines.projectsOn': '{name} 上的项目',

@@ -459,6 +459,14 @@ export default {
   'settings.terminalLiveHint':
     'เมื่อเซสชันเปิดอยู่ในเทอร์มินัล pi บนเครื่องนี้ด้วย ให้แสดงคำตอบของ pi-web แบบสตรีมเหนือช่องป้อนข้อมูล มีผลเมื่อเทอร์มินัลเปิดเซสชันครั้งถัดไป',
 
+  'settings.systemUsage': 'แสดงการใช้งาน CPU และหน่วยความจำ',
+  'settings.systemUsageHint':
+    'แสดงใต้กล่องข้อความ สำหรับเครื่องที่เซสชันทำงานอยู่ อัปเดตทุก 2 วินาที',
+
+  'usage.cpu': 'CPU',
+  'usage.memory': 'แรม',
+  'usage.title': 'CPU และหน่วยความจำที่ใช้งานอยู่บน {name}',
+
   'settings.artifacts': 'อาร์ติแฟกต์',
   'settings.showArtifacts': 'แสดงแผงอาร์ติแฟกต์',
   'settings.showArtifactsHint':
@@ -683,6 +691,8 @@ export default {
   'machines.thisMachine': 'เครื่องนี้',
   'machines.connected': 'เครื่องที่เชื่อมต่อ',
   'machines.switch': 'สลับเครื่อง',
+  'machines.all': 'ทุกเครื่อง',
+  'machines.choose': 'เครื่อง',
   'machines.current': 'เครื่องปัจจุบัน: {name}',
   'machines.runningOn': 'กำลังทำงานบน {name}',
   'machines.projectsOn': 'โปรเจกต์บน {name}',

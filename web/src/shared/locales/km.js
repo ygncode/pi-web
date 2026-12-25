@@ -462,6 +462,14 @@ export default {
   'settings.terminalLiveHint':
     'នៅពេលវគ្គមួយក៏បើកក្នុង pi ស្ថានីយនៅលើម៉ាស៊ីននេះដែរ បង្ហាញការផ្សាយចម្លើយរបស់ pi-web ខាងលើប្រអប់បញ្ចូលរបស់វា។ មានប្រសិទ្ធភាពនៅពេលបន្ទាប់ដែលស្ថានីយបើកវគ្គនោះ។',
 
+  'settings.systemUsage': 'បង្ហាញការប្រើប្រាស់ CPU និងអង្គចងចាំ',
+  'settings.systemUsageHint':
+    'នៅខាងក្រោមប្រអប់សារ សម្រាប់ម៉ាស៊ីនដែលសម័យកំពុងដំណើរការ។ ធ្វើបច្ចុប្បន្នភាពរៀងរាល់ 2 វិនាទីម្ដង។',
+
+  'usage.cpu': 'CPU',
+  'usage.memory': 'មេម៉ូរី',
+  'usage.title': 'CPU និងអង្គចងចាំដែលកំពុងប្រើនៅលើ {name}',
+
   'settings.artifacts': 'អាទីហ្វាក់',
   'settings.showArtifacts': 'បង្ហាញផ្ទាំងអាទីហ្វាក់',
   'settings.showArtifactsHint':
@@ -690,6 +698,8 @@ export default {
   'machines.thisMachine': 'ម៉ាស៊ីននេះ',
   'machines.connected': 'ម៉ាស៊ីនដែលបានភ្ជាប់',
   'machines.switch': 'ប្តូរម៉ាស៊ីន',
+  'machines.all': 'ម៉ាស៊ីនទាំងអស់',
+  'machines.choose': 'ម៉ាស៊ីន',
   'machines.current': 'ម៉ាស៊ីនបច្ចុប្បន្ន៖ {name}',
   'machines.runningOn': 'កំពុងដំណើរការនៅលើ {name}',
   'machines.projectsOn': 'គម្រោងនៅលើ {name}',

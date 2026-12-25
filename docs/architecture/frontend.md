@@ -39,7 +39,7 @@ Browser routes served by the SPA shell:
 
 An unrecognized browser path renders `NotFoundPage.svelte`. There is **no SPA login route**: when `PI_WEB_TOKEN` is set and a request is unauthenticated, the auth middleware replies with the standalone Go-rendered token prompt (`internal/ui/auth_page.go` + `internal/ui/embedded/auth.html`) before the SPA ever loads.
 
-The same pages exist under `/m/<id>/…`, where they use another machine. Machine-owned requests go through `apiUrl()` and page links through `pageUrl()` from `web/src/shared/machine.js`; see [machines.md](machines.md#frontend).
+The same pages exist under `/m/<id>/…`, where they use another machine. Machine-owned requests go through `apiUrl()` and page links through `pageUrl()` from `web/src/shared/machine.js`; see [machines.md](machines.md#frontend). With machines added, the sidebar, Manage Projects and ⌘K can list all of them at once; see [All machines](machines.md#all-machines).
 
 API, SSE, PWA, sound, and static asset routes remain server-handled and are not intercepted by the SPA fallback.
 
@@ -108,11 +108,11 @@ The session route listens to `/events?id=<sessionId>` via `web/src/session/live/
 - `chat-preview` streaming preview updates
 - annotation snapshots
 
-`SessionLayout` listens to `/events?id=__all__` for `new-session`, `status-snapshot`, `status-delta` and `session-index`.
+`SessionLayout` listens to `/events?id=__all__` for `new-session`, `status-snapshot`, `status-delta` and `session-index`. While all machines are shown, `/api/machines/events` replaces that stream and also carries the other machines' events, so a page still holds two streams.
 
 ## Live session index
 
-`web/src/index/session-index.svelte.js` holds the one client-side copy of the session list. The Sessions tab, Projects tab and ⌘K palette derive their rows from it, so a change shows in all of them at once, sorted by activity, with no spinner and without touching scroll position, open folders, page or search.
+`web/src/index/session-index.svelte.js` holds the one client-side copy of the page's machine's session list. `other-machines.svelte.js` holds one more `SessionIndex` per other machine while all machines are shown. The Sessions tab, Projects tab and ⌘K palette derive their rows from it, so a change shows in all of them at once, sorted by activity, with no spinner and without touching scroll position, open folders, page or search.
 
 - It loads `/api/session-index` once: one small row per session, every known project, and whether the project filter is on.
 - `session-index` SSE events are then applied in place. Each carries the server's `epoch` and `seq`. The next number is applied; a gap, a new epoch (server restart) or a `reset` reloads the snapshot; an already-seen number is ignored.

@@ -21,7 +21,7 @@ function watchMachineRequests(page: Page): string[] {
   const requests: string[] = [];
   page.on("request", (request) => {
     const { pathname } = new URL(request.url());
-    if (pathname.startsWith("/m/")) requests.push(pathname);
+    if (pathname.startsWith("/m/") || pathname === "/api/machines/events") requests.push(pathname);
   });
   return requests;
 }
@@ -56,6 +56,7 @@ test.describe("one machine", () => {
     const header = page.locator(".session-header-left");
     await expect(header.locator("button:visible, a:visible")).toHaveCount(2);
     await expect(switcher(page)).toHaveCount(0);
+    await expect(page.locator(".sidebar-machine-heading")).toHaveCount(0);
 
     await page.goto(`${server.baseURL}/schedules`);
     await expect(page).toHaveURL(`${server.baseURL}/schedules`);

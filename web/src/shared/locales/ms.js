@@ -467,6 +467,14 @@ export default {
   'settings.terminalLiveHint':
     'Apabila sesi juga dibuka dalam terminal pi pada mesin ini, paparkan strim jawapan pi-web di atas kotak inputnya. Berkuat kuasa pada kali seterusnya terminal membuka sesi.',
 
+  'settings.systemUsage': 'Tunjukkan penggunaan CPU dan memori',
+  'settings.systemUsageHint':
+    'Di bawah kotak mesej, untuk mesin tempat sesi dijalankan. Dikemas kini setiap 2 saat.',
+
+  'usage.cpu': 'CPU',
+  'usage.memory': 'Memori',
+  'usage.title': 'CPU dan memori yang sedang digunakan pada {name}',
+
   'settings.artifacts': 'Artifak',
   'settings.showArtifacts': 'Tunjukkan panel Artifak',
   'settings.showArtifactsHint':
@@ -696,6 +704,8 @@ export default {
   'machines.thisMachine': 'Mesin ini',
   'machines.connected': 'Mesin yang disambungkan',
   'machines.switch': 'Tukar mesin',
+  'machines.all': 'Semua mesin',
+  'machines.choose': 'Mesin',
   'machines.current': 'Mesin semasa: {name}',
   'machines.runningOn': 'Berjalan pada {name}',
   'machines.projectsOn': 'Projek pada {name}',

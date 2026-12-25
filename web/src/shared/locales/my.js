@@ -475,6 +475,14 @@ export default {
   'settings.terminalLiveHint':
     'ဤစက်ပေါ်ရှိ terminal pi တွင် ဆက်ရှင်တစ်ခုကိုလည်း ဖွင့်ထားသောအခါ၊ pi-web ၏ အဖြေကို ၎င်း၏ ထည့်သွင်းအကွက်အထက်တွင် ဆက်တိုက်ပြသပါ။ terminal က ဆက်ရှင်ကို နောက်တစ်ကြိမ် ဖွင့်သည့်အခါမှ အကျိုးသက်ရောက်ပါမည်။',
 
+  'settings.systemUsage': 'CPU နှင့် memory အသုံးပြုမှုကို ပြရန်',
+  'settings.systemUsageHint':
+    'စက်ရှင် လည်ပတ်နေသော စက်၏ အသုံးပြုမှုကို မက်ဆေ့ချ်အကွက် အောက်တွင် ပြသည်။ ၂ စက္ကန့်တိုင်း အပ်ဒိတ်လုပ်သည်။',
+
+  'usage.cpu': 'CPU',
+  'usage.memory': 'မှတ်ဉာဏ်',
+  'usage.title': '{name} တွင် အသုံးပြုနေသော CPU နှင့် memory',
+
   'settings.artifacts': 'အာတိဖက်များ',
   'settings.showArtifacts': 'အာတိဖက် အကန့် ပြ',
   'settings.showArtifactsHint':
@@ -704,6 +712,8 @@ export default {
   'machines.thisMachine': 'ဤစက်',
   'machines.connected': 'ချိတ်ဆက်ထားသော စက်များ',
   'machines.switch': 'စက်ပြောင်းရန်',
+  'machines.all': 'စက်အားလုံး',
+  'machines.choose': 'စက်',
   'machines.current': 'လက်ရှိစက်: {name}',
   'machines.runningOn': '{name} တွင် လုပ်ဆောင်နေသည်',
   'machines.projectsOn': '{name} ရှိ ပရောဂျက်များ',

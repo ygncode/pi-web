@@ -1,6 +1,7 @@
 import { describe, expect, it, beforeEach, afterEach, afterAll, vi } from 'vitest';
 import { flushSync, unmount } from 'svelte';
 import { mountApp } from './main.js';
+import { showAllMachines } from './index/other-machines.svelte.js';
 import { sessionIndex } from './index/session-index.svelte.js';
 
 // Mounting the app in jsdom is CPU-bound: the first session mount of the file
@@ -464,9 +465,14 @@ describe('App', () => {
       // Destroy the app before changing machines, as a real navigation does.
       if (mounted) unmount(mounted);
       mounted = null;
+      showAllMachines(true);
       vi.unstubAllGlobals();
       window.history.replaceState({}, '', '/');
     });
+
+    // The page's open __all__ stream: its own, or the one of all machines.
+    const allStream = () =>
+      streams.findLast(({ url }) => /^\/m\/pirc\/events\?id=__all__$|^\/api\/machines\//.test(url));
 
     function mountRemote(path = '/m/pirc/') {
       window.history.replaceState({}, '', path);
@@ -476,6 +482,7 @@ describe('App', () => {
     }
 
     it('opens the remote latest session and uses remote session APIs and streams', async () => {
+      showAllMachines(false); // the view of every machine also loads the hub's list
       mountRemote();
       await vi.waitFor(() => {
         expect(window.location.pathname + window.location.search).toBe(
@@ -517,6 +524,31 @@ describe('App', () => {
       }
     });
 
+    it('shows and leaves the offline screen on the connection events of the merged stream', async () => {
+      mountRemote('/m/pirc/session?id=pirc-one');
+      await vi.waitFor(() => expect(document.getElementById('pi-chat-message')).toBeTruthy());
+      const report = (machine, online) =>
+        allStream().events.dispatchEvent(
+          new MessageEvent('machine-event', {
+            data: JSON.stringify({ machine, event: 'connection', data: { online } }),
+          }),
+        );
+      const probes = () =>
+        fetchImpl.mock.calls.filter(([url]) => url === '/m/pirc/api/machine-info').length;
+      const before = probes();
+      report('work', false);
+      report('pirc', true);
+      expect(probes()).toBe(before);
+
+      machineCode = 'machine_offline';
+      report('pirc', false);
+      const screen = () => document.querySelector('[data-machine-unavailable]');
+      await vi.waitFor(() => expect(screen()).toBeTruthy());
+      machineCode = '';
+      report('pirc', true);
+      await vi.waitFor(() => expect(screen()).toBeNull());
+    });
+
     it('opens onboarding on an empty remote', async () => {
       sessions = [];
       mountRemote();
@@ -549,9 +581,7 @@ describe('App', () => {
       });
       textarea.value = 'unsent draft';
       machineCode = 'machine_offline';
-      streams
-        .find(({ url }) => url === '/m/pirc/events?id=__all__')
-        .events.dispatchEvent(new Event('error'));
+      allStream().events.dispatchEvent(new Event('error'));
       const unavailable = await vi.waitFor(() => {
         const screen = document.querySelector('[data-machine-unavailable="machine_offline"]');
         expect(screen).toBeTruthy();

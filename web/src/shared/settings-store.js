@@ -45,6 +45,7 @@ export const SERVER_SETTING_KEYS = [
   'pi-web:v1:toggle:tools',
   'pi-web:v1:toggle:tool-outputs',
   'pi-web:v1:terminal-live:enabled',
+  'pi-web:v1:system-usage:enabled',
   'pi-web:v1:greetings:enabled',
   'pi-web:v1:greetings:seen',
 ];

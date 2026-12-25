@@ -1615,6 +1615,9 @@
     }
 
     .sidebar-project-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
       color: color-mix(in srgb, var(--text) 48%, transparent);
       font-size: 8px;
       line-height: 11px;
@@ -1816,6 +1819,63 @@
       flex: 1;
       overflow-y: auto;
       scrollbar-gutter: stable;
+    }
+
+    /* One machine's part of a list, while every machine is listed. */
+    .sidebar-machine-group--labelled + .sidebar-machine-group--labelled {
+      margin-top: 8px;
+    }
+
+    .sidebar-machine-group--labelled .sidebar-session-state,
+    .sidebar-project-options .sidebar-machine-heading + .sidebar-project-state {
+      padding: 8px 14px;
+    }
+
+    .sidebar-machine-heading {
+      width: 100%;
+      min-width: 0;
+      min-height: 28px;
+      padding: 4px 8px 4px 4px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--text-soft);
+      background: transparent;
+      border: 0;
+      border-radius: 5px;
+      font: inherit;
+      text-align: left;
+    }
+
+    button.sidebar-machine-heading { cursor: pointer; }
+    button.sidebar-machine-heading:hover {
+      color: var(--text);
+      background: var(--hover);
+    }
+    button.sidebar-machine-heading:focus-visible {
+      outline: 1px solid var(--accent);
+      outline-offset: -1px;
+    }
+    @media (hover: none) {
+      button.sidebar-machine-heading { min-height: 44px; }
+    }
+
+    .sidebar-machine-name {
+      min-width: 0;
+      flex: 1;
+      overflow: hidden;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 16px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .sidebar-machine-status {
+      flex-shrink: 0;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 16px;
     }
 
     .sidebar-project-group + .sidebar-project-group {
@@ -3006,7 +3066,7 @@
       text-align: center;
     }
 
-    /* Always shown next to the status in words, so colour is never the only cue. */
+    /* Any status but ready is also shown in words, so colour is never the only cue. */
     .machine-dot {
       width: 7px;
       height: 7px;
@@ -4508,6 +4568,16 @@
       /* Stay pinned right even when the branch cluster is hidden (non-git cwd). */
       margin-left: auto;
     }
+
+    .pi-system-usage {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .pi-system-usage-icon { display: inline-flex; }
 
     .pi-git-pr {
       position: relative;

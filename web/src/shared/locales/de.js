@@ -470,6 +470,14 @@ export default {
   'settings.terminalLiveHint':
     'Wenn eine Sitzung auf diesem Rechner auch in einem Terminal-pi geöffnet ist, zeige die Antwort von pi-web als Stream über dessen Eingabefeld an. Wird wirksam, wenn das Terminal die Sitzung das nächste Mal öffnet.',
 
+  'settings.systemUsage': 'CPU- und Speicherauslastung anzeigen',
+  'settings.systemUsageHint':
+    'Unter dem Nachrichtenfeld, für den Rechner, auf dem die Sitzung läuft. Wird alle 2 Sekunden aktualisiert.',
+
+  'usage.cpu': 'CPU',
+  'usage.memory': 'RAM',
+  'usage.title': 'CPU- und Speicherauslastung auf {name}',
+
   'settings.artifacts': 'Artefakte',
   'settings.showArtifacts': 'Artefakte-Panel anzeigen',
   'settings.showArtifactsHint':
@@ -702,6 +710,8 @@ export default {
   'machines.thisMachine': 'Dieser Rechner',
   'machines.connected': 'Verbundene Rechner',
   'machines.switch': 'Rechner wechseln',
+  'machines.all': 'Alle Rechner',
+  'machines.choose': 'Rechner',
   'machines.current': 'Aktueller Rechner: {name}',
   'machines.runningOn': 'Läuft auf {name}',
   'machines.projectsOn': 'Projekte auf {name}',

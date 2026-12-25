@@ -473,6 +473,14 @@ export default {
   'settings.terminalLiveHint':
     'Kapag nakabukas din ang isang session sa terminal pi sa makinang ito, ipakita ang streaming na tugon ng pi-web sa itaas ng input box nito. Magkakabisa sa susunod na buksan ng terminal ang session.',
 
+  'settings.systemUsage': 'Ipakita ang paggamit ng CPU at memory',
+  'settings.systemUsageHint':
+    'Sa ibaba ng kahon ng mensahe, para sa machine kung saan tumatakbo ang session. Nag-a-update bawat 2 segundo.',
+
+  'usage.cpu': 'CPU',
+  'usage.memory': 'MEM',
+  'usage.title': 'Ginagamit na CPU at memory sa {name}',
+
   'settings.artifacts': 'Mga Artifact',
   'settings.showArtifacts': 'Ipakita ang panel ng Artifact',
   'settings.showArtifactsHint':
@@ -706,6 +714,8 @@ export default {
   'machines.thisMachine': 'Ang machine na ito',
   'machines.connected': 'Mga nakakonektang machine',
   'machines.switch': 'Lumipat ng machine',
+  'machines.all': 'Lahat ng machine',
+  'machines.choose': 'Machine',
   'machines.current': 'Kasalukuyang machine: {name}',
   'machines.runningOn': 'Tumatakbo sa {name}',
   'machines.projectsOn': 'Mga proyekto sa {name}',
