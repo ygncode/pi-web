@@ -29,7 +29,6 @@ import { createChatSelectorLoaders } from './selector-loaders.js';
 export function runChatComposer({
   documentImpl = document,
   windowImpl = window,
-  locationImpl = windowImpl.location,
   localEntries = [],
   leafId = '',
   urlTargetId = '',
@@ -43,7 +42,6 @@ export function runChatComposer({
   slashSelector = { setupSlashCommands },
   mentionSelector = { setupMentionAutocomplete },
   FormDataImpl = FormData,
-  URLSearchParamsImpl = URLSearchParams,
   CustomEventImpl = CustomEvent,
   setIntervalImpl = setInterval,
   clearIntervalImpl = clearInterval,
@@ -55,7 +53,6 @@ export function runChatComposer({
 } = {}) {
   const document = documentImpl;
   const window = windowImpl;
-  const location = locationImpl;
   const entries = localEntries;
   const __piChatApi = chatApi;
   const __piChatSelectors = chatSelectors;
@@ -64,7 +61,6 @@ export function runChatComposer({
   const __piSlashSelector = slashSelector;
   const __piMentionSelector = mentionSelector;
   const FormData = FormDataImpl;
-  const URLSearchParams = URLSearchParamsImpl;
   const CustomEvent = CustomEventImpl;
   const setInterval = setIntervalImpl;
   let onWorkerModelUpdate = null;
@@ -92,8 +88,6 @@ export function runChatComposer({
   const selectorLoaders = createChatSelectorLoaders({
     documentImpl: document,
     windowImpl: window,
-    locationImpl: location,
-    URLSearchParamsImpl: URLSearchParams,
     entries,
     chatApi: __piChatApi,
     escapeHtml,

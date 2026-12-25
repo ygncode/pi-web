@@ -152,6 +152,7 @@ export function wireSessionContentRuntime({
         windowImpl: target,
         getCurrentLeafId: () => model.currentLeafId,
         URLImpl: target.URL,
+        sessionId,
       });
       copyToClipboard(url, copyBtn, { documentImpl, navigatorImpl: target.navigator });
       return;

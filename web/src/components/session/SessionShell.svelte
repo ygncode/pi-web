@@ -122,7 +122,7 @@
 
 <!-- Live reload (SSE) mounts before <ChatComposer> so its optimistic
      "message sent" listener is attached before the user can send. -->
-<LiveReload />
+<LiveReload {sessionId} />
 
 <!-- Rendered inside <SessionLayout>'s #app, after the persistent sidebar: the
      content column and right sidebar are flex children; everything else here is

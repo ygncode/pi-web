@@ -64,7 +64,6 @@
     const disposeChatComposer = runChatComposer({
       documentImpl: document,
       windowImpl: target,
-      locationImpl: target.location,
       localEntries: model?.entries || [],
       leafId: model?.leafId || '',
       urlTargetId: model?.urlTargetId || '',
@@ -77,7 +76,6 @@
       escapeHtml: (text) => escapeHtml(text, { documentImpl: document }),
       chatApi,
       FormDataImpl: target.FormData,
-      URLSearchParamsImpl: target.URLSearchParams,
       CustomEventImpl: target.CustomEvent,
       setIntervalImpl: target.setInterval.bind(target),
       clearIntervalImpl: target.clearInterval.bind(target),
