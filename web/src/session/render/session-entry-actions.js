@@ -20,45 +20,12 @@ export function downloadSessionFile(sessionId, { documentImpl = document } = {})
 }
 
 // Export download (no server): rebuild JSONL from the embedded header + entries.
-export function downloadSessionJson({
-  entries = [],
-  header = null,
-  documentImpl = document,
-  URLImpl = URL,
-  BlobImpl = Blob,
-} = {}) {
-  const lines = [];
-  if (header) lines.push(JSON.stringify({ type: 'header', ...header }));
-  for (const entry of entries) lines.push(JSON.stringify(entry));
-  const blob = new BlobImpl([lines.join('\n')], { type: 'application/x-ndjson' });
-  const url = URLImpl.createObjectURL(blob);
-  const a = documentImpl.createElement('a');
-  a.href = url;
-  a.download = `${header?.id || 'session'}.jsonl`;
-  documentImpl.body.appendChild(a);
-  a.click();
-  documentImpl.body.removeChild(a);
-  URLImpl.revokeObjectURL(url);
-}
-
-// Build a shareable URL for a message: base?gistId&leafId=<leaf>&targetId=<entry>.
+// Build a link to a message: ?id=<session>&leafId=<leaf>&targetId=<entry>.
 export function buildShareUrl(
   entryId,
-  {
-    documentImpl = document,
-    windowImpl = window,
-    getCurrentLeafId = () => '',
-    URLImpl = URL,
-    sessionId = '',
-  } = {},
+  { windowImpl = window, getCurrentLeafId = () => '', URLImpl = URL, sessionId = '' } = {},
 ) {
-  const baseUrlMeta = documentImpl.querySelector('meta[name="pi-share-base-url"]');
-  const baseUrl = baseUrlMeta ? baseUrlMeta.content : windowImpl.location.href.split('?')[0];
-
   const url = new URLImpl(windowImpl.location.href);
-  // The gist id is the first query param without a value (e.g. ?abc123).
-  const gistId = Array.from(url.searchParams.keys()).find((k) => !url.searchParams.get(k));
-
   const params = new URLSearchParams();
   // The live view passes its own session; the URL names the next one while a
   // switch is still loading it.
@@ -67,8 +34,7 @@ export function buildShareUrl(
   params.set('leafId', getCurrentLeafId());
   params.set('targetId', entryId);
 
-  if (baseUrlMeta) return `${baseUrl}&${params.toString()}`;
-  url.search = gistId ? `?${gistId}&${params.toString()}` : `?${params.toString()}`;
+  url.search = params.toString();
   return url.toString();
 }
 

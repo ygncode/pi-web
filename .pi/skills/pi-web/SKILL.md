@@ -1,6 +1,6 @@
 ---
 name: pi-web
-description: Control pi-web from a session through its local API. Use when the user wants to list, find, read, create, rename, fork, clone, archive, delete, share or export sessions; send a prompt to another session or start one in another project; add, hide or remove projects; create or manage schedules, cron jobs and reminders; read or write the project notes (scratchpad); change pi-web settings such as theme, language, fonts or notifications; create, edit, remove or switch color themes; switch a session's model or thinking level; manage the chat queue, annotations or diff review comments; or check, update or restart pi-web. Slash command /skill:pi-web.
+description: Control pi-web from a session through its local API. Use when the user wants to list, find, read, create, rename, fork, clone, archive, delete or download sessions; send a prompt to another session or start one in another project; add, hide or remove projects; create or manage schedules, cron jobs and reminders; read or write the project notes (scratchpad); change pi-web settings such as theme, language, fonts or notifications; create, edit, remove or switch color themes; switch a session's model or thinking level; manage the chat queue, annotations or diff review comments; or check, update or restart pi-web. Slash command /skill:pi-web.
 ---
 
 # pi-web
@@ -44,8 +44,6 @@ pi-web-ctl session fork SESSION --entry ENTRY_ID
 pi-web-ctl session clone SESSION
 pi-web-ctl session archive|unarchive SESSION
 pi-web-ctl session delete SESSION --yes        # permanent
-pi-web-ctl session share SESSION               # secret GitHub gist, needs `gh` logged in
-pi-web-ctl session export SESSION --output FILE.html
 pi-web-ctl session download SESSION --output FILE.jsonl
 ```
 

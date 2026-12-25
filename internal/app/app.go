@@ -95,13 +95,12 @@ func Main(version string) {
 	})
 	var srvErr error
 	srv, srvErr = server.New(server.Deps{
-		AgentDir:            agentDir,
-		SessionsDir:         sessionsDir,
-		Auth:                authMiddleware,
-		ChatSender:          manager,
-		Cache:               sessions.NewCache(),
-		RenderExportSession: ui.RenderExportSessionPage,
-		RenderAppShell:      ui.RenderAppShell,
+		AgentDir:       agentDir,
+		SessionsDir:    sessionsDir,
+		Auth:           authMiddleware,
+		ChatSender:     manager,
+		Cache:          sessions.NewCache(),
+		RenderAppShell: ui.RenderAppShell,
 		Models: func(ctx context.Context, refresh bool) (json.RawMessage, error) {
 			return defaultModelsCache.get(ctx, refresh)
 		},
@@ -118,7 +117,6 @@ func Main(version string) {
 
 	ui.SetThemeProvider(srv.ThemeSetting)
 	ui.SetUserThemesProvider(srv.UserThemes)
-	ui.SetThemeCSSProvider(srv.ThemeCSS)
 	ui.SetFontProvider(srv.FontStyles)
 	ui.SetLocaleProvider(srv.LocaleSettings)
 

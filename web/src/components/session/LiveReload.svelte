@@ -4,8 +4,7 @@
   // Svelte <SessionContent> owns #messages and re-renders from the model, so this
   // never patches the message DOM (reactive-only): on reload it reconciles the
   // model through the session runtime context and only tracks brand-new ids for the
-  // follow/scroll/highlight decisions. Live-only: never imported by the static
-  // export bundle.
+  // follow/scroll/highlight decisions.
   //
   // The old live-reload runner has been split between this component and focused
   // live-only helpers in session/live/: connection/reconnect lifecycle, reload

@@ -846,7 +846,7 @@ describe('App', () => {
       ['modified click', { href: '/settings' }, { metaKey: true }],
       ['target=_blank', { href: '/settings', target: '_blank' }, {}],
       ['cross-origin', { href: 'https://example.com/settings' }, {}],
-      ['/share', { href: '/share/abc' }, {}],
+      ['/metrics', { href: '/metrics/abc' }, {}],
       ['/metrics', { href: '/metrics' }, {}],
       ['/api', { href: '/api/sessions' }, {}],
     ])('leaves %s links to the browser', (_label, attrs, init) => {

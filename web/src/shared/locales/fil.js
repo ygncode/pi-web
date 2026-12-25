@@ -203,7 +203,6 @@ export default {
   // ── Session command menu ──
   'menu.searchSessions': 'Maghanap ng Session',
   'menu.rename': 'Palitan ang pangalan',
-  'menu.share': 'Ibahagi',
   'menu.fork': 'Fork',
   'menu.clone': 'I-clone',
   'menu.resumeTerminal': 'Ipagpatuloy sa Terminal',
@@ -371,19 +370,6 @@ export default {
   'composer.queuedBehindCompaction':
     'Nakapila: ipapadala ang mensahe mo kapag natapos ang pag-compact.',
   'composer.pathCopied': 'Nakopya ang path',
-
-  // ── Share / export ──
-  'share.copiedSuffix': 'Nakopya ang {label}',
-  'share.defaultTitle': 'Ibahagi ang session',
-  'share.failedTitle': 'Nabigo ang Pagbabahagi',
-  'share.successTitle': 'Naibahagi ang Session',
-  'share.gistUrlLabel': 'URL ng Gist',
-  'share.previewUrlLabel': 'URL ng Preview',
-  'share.copyGist': 'Kopyahin ang Gist',
-  'share.copyPreview': 'Kopyahin ang Preview',
-  'share.gistLabel': 'Gist',
-  'share.previewLabel': 'Preview',
-  'share.networkError': 'Error sa network',
 
   // ── Settings ──
   'settings.title': 'Mga Setting',

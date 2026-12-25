@@ -19,12 +19,11 @@ func themesMux(t *testing.T, token string) (*Server, *http.ServeMux) {
 	t.Helper()
 	dir := t.TempDir()
 	s, err := New(Deps{
-		AgentDir:            dir,
-		SessionsDir:         dir,
-		Auth:                auth.New(token),
-		Cache:               sessions.NewCache(),
-		RenderExportSession: func(sessions.Session, string) string { return "" },
-		Models:              func(context.Context, bool) (json.RawMessage, error) { return nil, nil },
+		AgentDir:    dir,
+		SessionsDir: dir,
+		Auth:        auth.New(token),
+		Cache:       sessions.NewCache(),
+		Models:      func(context.Context, bool) (json.RawMessage, error) { return nil, nil },
 	})
 	if err != nil {
 		t.Fatalf("New: %v", err)

@@ -111,6 +111,7 @@ func (a *Middleware) Wrap(h http.HandlerFunc) http.HandlerFunc {
 					return
 				}
 				w.Header().Set("Content-Type", "text/html; charset=utf-8")
+				w.Header().Set("Content-Security-Policy", "frame-ancestors 'self'")
 				w.WriteHeader(http.StatusUnauthorized)
 				themeCookie := ""
 				if c, err := r.Cookie("pi-web-theme"); err == nil {

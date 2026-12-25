@@ -16,7 +16,6 @@
   import LabelModal from './LabelModal.svelte';
   import DiffModal from './DiffModal.svelte';
   import LoadEarlier from './LoadEarlier.svelte';
-  import ShareDialog from './ShareDialog.svelte';
   import {
     sessionModals,
     hasDiffUrlParam,
@@ -160,7 +159,6 @@
 />
 <DiffModal bind:open={sessionModals.diff.open} sessionId={sessionModals.diff.sessionId} />
 
-<ShareDialog {sessionId} />
 <CatGatekeeper />
 <BtwPopup {cwd} parentId={sessionId} />
 <svelte:element this={"script"} id="session-data" type="application/json" bind:this={dataEl}

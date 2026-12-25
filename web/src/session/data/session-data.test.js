@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  buildSessionLookups,
-  createSessionDataModel,
-  decodeBase64JSON,
-  getSessionSearchParams,
-} from './session-data.js';
+import { buildSessionLookups, createSessionDataModel, decodeBase64JSON } from './session-data.js';
 
 function b64(value) {
   return Buffer.from(JSON.stringify(value), 'utf8').toString('base64');
@@ -56,18 +51,5 @@ describe('session data helpers', () => {
     expect(model.defaultLeafId).toBe('default');
     expect(model.leafId).toBe('linked');
     expect(model.urlTargetId).toBe('t1');
-  });
-
-  it('reads injected iframe params before window location params', () => {
-    const doc = document.implementation.createHTMLDocument('test');
-    const meta = doc.createElement('meta');
-    meta.setAttribute('name', 'pi-url-params');
-    meta.setAttribute('content', 'leafId=injected');
-    doc.head.appendChild(meta);
-    const params = getSessionSearchParams({
-      documentImpl: doc,
-      windowImpl: { location: { search: '?leafId=window' } },
-    });
-    expect(params.get('leafId')).toBe('injected');
   });
 });

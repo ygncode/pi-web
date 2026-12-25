@@ -173,36 +173,6 @@ export function toggleSidebar({
   syncTreeToggle({ documentImpl });
 }
 
-export function setupSidebarCollapse({
-  documentImpl = document,
-  windowImpl = window,
-  storage = globalThis.localStorage,
-} = {}) {
-  const env = { documentImpl, windowImpl, storage };
-  const collapsed = loadSidebarCollapsed({ storage });
-  if (!isMobileLayout({ windowImpl })) {
-    setSidebarCollapsed(collapsed, { documentImpl, windowImpl });
-  }
-
-  const onHamburger = () => showSidebar(env);
-  const onHide = () => hideSidebar(env);
-  const onClose = () => setSidebarOpen(false, { documentImpl });
-  const onTreeToggle = () => toggleSidebar(env);
-  const listeners = [
-    [documentImpl.getElementById('hamburger'), onHamburger],
-    [documentImpl.getElementById('hide-sidebar'), onHide],
-    [documentImpl.getElementById('sidebar-close'), onClose],
-    [documentImpl.getElementById('tree-toggle'), onTreeToggle],
-  ].filter(([element]) => element);
-  for (const [element, handler] of listeners) element.addEventListener('click', handler);
-
-  syncTreeToggle({ documentImpl });
-
-  return () => {
-    for (const [element, handler] of listeners) element.removeEventListener('click', handler);
-  };
-}
-
 export function setupSidebarResize({
   documentImpl = document,
   windowImpl = window,

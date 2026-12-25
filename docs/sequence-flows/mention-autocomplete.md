@@ -5,8 +5,7 @@ session's working directory (`cwd`). It mirrors the slash-command palette but is
 anchored to any `@` at a token boundary (not just position 0), and its entries
 come from the filesystem rather than from pi's loaded commands.
 
-This is a **live-only** feature: it needs the running server and the session's
-real `cwd`. It is never part of the export/Gist snapshot (which has no composer).
+It needs the session's real `cwd`.
 
 ## Components
 

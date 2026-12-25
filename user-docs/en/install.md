@@ -28,7 +28,6 @@
 - Per-session token, cost, and model usage
 - Sound, browser, and (over HTTPS) push notifications when a response is ready
 - Download a session as JSONL
-- Share static snapshots as secret GitHub Gists
 - `/web`, `/remote`, `/refresh`, and `/pi-web` (`status`, `version`, `path`, `token`, `set-token`, `start`, `stop`, `restart`, `remote`, `update`) pi commands for opening sessions, remote QR, session sync, and managing the server and its token
 - `/skill:pi-web` (`pi-web-ctl`) so a session can drive pi-web in natural language: create, rename and message sessions, add projects, and manage schedules, the project scratchpad and settings
 
@@ -280,20 +279,6 @@ Open a session page and use the composer at the bottom to continue that exact se
 - While pi is working, `Enter` queues a message until the run ends and `Ctrl+Enter` (or `⌘Enter`) steers the current response. On a phone, queue the message and tap the arrow on its row to steer. The stop button cancels the run
 - Type `/` at the start of a message for prompt templates and skills, or `@` anywhere for a file or folder path
 - Each active session gets its own dedicated `pi --mode rpc` worker, so different sessions don't block each other
-
-## Sharing Sessions
-
-Open the session actions menu on a session page and choose **Share** to create a secret GitHub Gist.
-
-Requirements:
-- `gh` installed
-- `gh auth login` completed
-
-Sharing returns:
-- the secret gist URL
-- a preview URL at `https://pi.dev/session/#<gistId>`
-
-Shared gists are snapshots and do not live-update.
 
 ## Auto-Start on Login
 

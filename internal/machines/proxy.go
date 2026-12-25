@@ -21,7 +21,6 @@ import (
 // remote's own /m/, so machines never chain.
 var forwardedPaths = map[string]bool{
 	"/events":                       true,
-	"/share":                        true,
 	"/api/annotations":              true,
 	"/api/archive":                  true,
 	"/api/btw":                      true,
@@ -131,7 +130,7 @@ func (machineRoundTripper) RoundTrip(req *http.Request) (*http.Response, error) 
 	}, nil
 }
 
-// NewProxy serves /m/<id>/api/…, /m/<id>/events and /m/<id>/share from the
+// NewProxy serves /m/<id>/api/… and /m/<id>/events from the
 // machine's own pi-web.
 func NewProxy(lookup Lookup) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -208,12 +207,8 @@ func eligibleProxyTarget(target *url.URL) bool {
 }
 
 func methodForwarded(path, method string) bool {
-	switch path {
-	case "/events":
+	if path == "/events" {
 		return method == http.MethodGet
-	case "/share":
-		// GET is the export preview: HTML and scripts from the remote.
-		return method == http.MethodPost
 	}
 	switch method {
 	case http.MethodGet, http.MethodHead, http.MethodPost, http.MethodPut, http.MethodPatch, http.MethodDelete:

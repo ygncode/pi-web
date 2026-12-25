@@ -2,7 +2,7 @@
   // Session actions menu — Svelte port of live/command-menu.js. Renders the
   // desktop popover + mobile panel (+ the session-list <CommandPalette>) and, in
   // onMount, wires open/close + the action dispatch. Several actions delegate to
-  // shared live runtime helpers or click hidden relay buttons (share/new/terminal).
+  // shared live runtime helpers or click hidden relay buttons (new/terminal).
   import { onMount } from 'svelte';
   import CommandPalette from '../shared/CommandPalette.svelte';
   import { t } from '../../shared/i18n.js';
@@ -10,7 +10,6 @@
     icon,
     Search,
     Pencil,
-    Share2,
     GitFork,
     Copy,
     Terminal,
@@ -51,7 +50,6 @@
   const primaryItems = [
     { action: 'list-sessions', icon: Search, label: 'menu.searchSessions', kbd: '⌘K' },
     { action: 'rename', icon: Pencil, label: 'menu.rename' },
-    { action: 'share', icon: Share2, label: 'menu.share' },
     { action: 'fork', icon: GitFork, label: 'menu.fork' },
     { action: 'clone', icon: Copy, label: 'menu.clone' },
     { action: 'terminal', icon: Terminal, label: 'menu.resumeTerminal' },
@@ -158,10 +156,6 @@
 
     function handleAction(action) {
       switch (action) {
-        case 'share':
-          clickHidden('share-btn');
-          closeMenu();
-          break;
         case 'list-sessions':
           closeMenu();
           openSessionPalette();

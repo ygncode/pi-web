@@ -201,7 +201,6 @@ export default {
   // ── Session command menu ──
   'menu.searchSessions': 'ค้นหาเซสชัน',
   'menu.rename': 'เปลี่ยนชื่อ',
-  'menu.share': 'แชร์',
   'menu.fork': 'ฟอร์ก',
   'menu.clone': 'โคลน',
   'menu.resumeTerminal': 'ดำเนินการต่อผ่านเทอร์มินัล',
@@ -362,19 +361,6 @@ export default {
     'pi เวอร์ชันนี้ไม่สามารถยกเลิกการบีบอัดได้ (ต้องใช้ pi 0.85.0 ขึ้นไป) การบีบอัดจะเสร็จสิ้นเอง',
   'composer.queuedBehindCompaction': 'เข้าคิวแล้ว: ข้อความของคุณจะถูกส่งเมื่อการบีบอัดเสร็จสิ้น',
   'composer.pathCopied': 'คัดลอกพาธแล้ว',
-
-  // ── Share / export ──
-  'share.copiedSuffix': 'คัดลอก{label}แล้ว',
-  'share.defaultTitle': 'แชร์เซสชัน',
-  'share.failedTitle': 'แชร์ไม่สำเร็จ',
-  'share.successTitle': 'แชร์เซสชันแล้ว',
-  'share.gistUrlLabel': 'URL ของ Gist',
-  'share.previewUrlLabel': 'URL ตัวอย่าง',
-  'share.copyGist': 'คัดลอก Gist',
-  'share.copyPreview': 'คัดลอกตัวอย่าง',
-  'share.gistLabel': 'Gist',
-  'share.previewLabel': 'ตัวอย่าง',
-  'share.networkError': 'ข้อผิดพลาดเครือข่าย',
 
   // ── Settings ──
   'settings.title': 'การตั้งค่า',

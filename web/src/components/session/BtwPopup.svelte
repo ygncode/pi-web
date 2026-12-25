@@ -2,8 +2,7 @@
   // The "btw" floating, draggable, resizable scratch-chat opened from the git
   // bar (#pi-btw-button, in <ChatComposer>). Its own per-parent btw session is
   // persisted server-side and synced over SSE. The transcript renders reactively;
-  // drag/resize/SSE/status-polling/submit stay imperative. Live-only — never in
-  // the export bundle. See docs/sequence-flows/btw.md.
+  // drag/resize/SSE/status-polling/submit stay imperative.  See docs/sequence-flows/btw.md.
   import { onMount } from 'svelte';
   import { getSpinnerConfig } from '../../session/live/chat-preview.js';
   import { t } from '../../shared/i18n.js';

@@ -26,7 +26,7 @@ behaves as if this feature did not exist.
 |---|---|
 | `/session?id=…`, `/api/…`, `/events` | The hub, for its own sessions |
 | `/m/<id>/session?id=…` and other pages | The hub's SPA shell |
-| `/m/<id>/api/…`, `/m/<id>/events`, `/m/<id>/share` | The machine, through the proxy |
+| `/m/<id>/api/…`, `/m/<id>/events` | The machine, through the proxy |
 
 `<id>` is lowercase letters, digits and hyphens, and never changes once created.
 
@@ -87,7 +87,7 @@ Requests it cannot forward answer `{error, code}`:
 
 | Function | Use |
 |---|---|
-| `apiUrl(path)` | Data the machine owns: `/api/…`, `/events`, `/share` |
+| `apiUrl(path)` | Data the machine owns: `/api/…`, `/events` |
 | `pageUrl(path, machineId?)` | Links to pages |
 | `routePath(pathname)` | The app route behind `/m/<id>/…` |
 
@@ -118,7 +118,7 @@ existing theme is edited elsewhere, the page shows it after a reload.
 Over plain HTTP a third session tab still stalls, on the hub's own pages too. The
 Tailscale HTTPS URL uses HTTP/2, which does not have this limit.
 
-The static export has no server and no machines.
+
 
 ## Security
 

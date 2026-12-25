@@ -1,7 +1,5 @@
 // Page-global wiring for the live session view. Called once by <SessionPage>
-// after the model + navigateTo are ready. Everything here is live-only
-// (notifications/clipboard/keyboard/mobile viewport) and never runs in the
-// static export.
+// after the model + navigateTo are ready.
 //
 // Covers: done-notifier, keyboard navigation, global keyboard shortcuts, and
 // the mobile visual-viewport / scroll-lock handlers.

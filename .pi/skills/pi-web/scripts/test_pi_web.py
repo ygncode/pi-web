@@ -598,14 +598,6 @@ class TestSessionCommands(RoutedClientTestCase):
             bodies, [{"action": "archive", "id": cur}, {"action": "delete", "id": cur, "archived": True}]
         )
 
-    def test_export_writes_raw_response(self):
-        self.routes[("GET", "/share")] = b"<html>\xff</html>"
-        target = str(Path(self.tmp.name) / "out.html")
-        out = json.loads(self.run_cli("session", "export", "current", "--output", target))
-        self.assertEqual(Path(target).read_bytes(), b"<html>\xff</html>")
-        self.assertEqual(out["bytes"], len(b"<html>\xff</html>"))
-        self.assertIn("preview=1", self.sent("GET", "/share")[0][1])
-
 
 class TestProjectAndServerCommands(RoutedClientTestCase):
     def test_project_actions(self):

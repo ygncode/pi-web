@@ -12,7 +12,7 @@ export function pageUrl(path, machineId = currentMachineId()) {
   return machineId ? `/m/${machineId}${path}` : path;
 }
 
-// Same for /api, /events and /share. Only for data the machine owns; the hub's
+// Same for /api and /events. Only for data the machine owns; the hub's
 // own data (themes, sounds, push, version, /api/machines) keeps its plain URL.
 export function apiUrl(path) {
   return pageUrl(path);

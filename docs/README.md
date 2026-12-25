@@ -6,7 +6,7 @@
 | How the system is built (packages, data flow, frontend/backend) | [architecture/](architecture/) |
 | How one pi-web uses the sessions on other machines | [architecture/machines.md](architecture/machines.md) |
 | What happens at runtime (startup, chat, live reload, sharing) | [sequence-flows/](sequence-flows/) |
-| Frontend build details (templates vs. web, export design) | [dev/](dev/) |
+| Frontend build details (templates vs. web) | [dev/](dev/) |
 | Design system (themes, CSS tokens, custom themes) | [design/design-system.md](design/design-system.md) |
 | Worker metrics dashboard | [dev/metrics-dashboard.md](dev/metrics-dashboard.md) |
 | End-to-end browser testing (Playwright) | [dev/e2e-testing.md](dev/e2e-testing.md) |

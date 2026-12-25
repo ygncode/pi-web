@@ -8,8 +8,7 @@ import (
 
 // Toggle-state behavior is owned by the shared modules (toggle-state.js,
 // session-ui-runner.js) plus the header markup (SessionInfoHeader.svelte) and
-// session CSS. Live and static export both reuse these, so assert against the
-// source rather than the minified export bundle.
+// session CSS.
 func readSrc(t *testing.T, rel string) string {
 	t.Helper()
 	data, err := os.ReadFile(repoPath(rel))
@@ -99,8 +98,7 @@ func TestNavigationReappliesCurrentToggleStateAfterRenderingMessages(t *testing.
 }
 
 func TestLiveReloadEntriesInheritCurrentToggleState(t *testing.T) {
-	// A single shared applyToggleStateToNode hook is reused by the controller and
-	// static export. Live reload no longer patches the DOM (the reactive model +
+	// Live reload no longer patches the DOM (the reactive model +
 	// <SessionContent>'s afterRender re-apply toggle state — see
 	// TestNavigationReappliesCurrentToggleStateAfterRenderingMessages), so only
 	// the shared hook's existence is asserted here.
@@ -129,7 +127,7 @@ func TestLiveReloadRendererUsesToggleableThinkingAndToolMarkup(t *testing.T) {
 	entrySrc := readSrc(t, "web/src/components/session/SessionEntry.svelte")
 	outputSrc := readSrc(t, "web/src/components/session/ToolOutput.svelte")
 	srcChecks := map[string][]string{
-		entrySrc: {`thinking-block`, `Thinking ...`},
+		entrySrc:  {`thinking-block`, `Thinking ...`},
 		outputSrc: {`tool-output expandable`, `output-preview`, `output-full`},
 	}
 	for src, checks := range srcChecks {

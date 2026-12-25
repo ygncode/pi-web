@@ -97,17 +97,12 @@ export function startSessionPageRuntime({
     setSearchQuery: (value) => {
       model.searchQuery = value;
     },
-    setFilterMode: (value) => {
-      model.filterMode = value;
-    },
-    forceTreeRerender: () => {},
     navigateTo,
-    sidebarControls: false,
   });
 
   ui.attachHeaderHandlers();
   // Catch up the toggle state to whatever the server returned, once it lands.
-  // hydrated may be null when fetch isn't configured (export bundle / tests).
+  // hydrated may be null when fetch isn't configured (tests).
   hydrated?.then?.((settings) => {
     if (reloadIfLanguageChanged(settings, { windowImpl })) return;
     if (settings) ui.toggleController.reload();

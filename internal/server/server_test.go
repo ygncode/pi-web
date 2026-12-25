@@ -19,12 +19,11 @@ func newTestServer(t *testing.T) *Server {
 	t.Helper()
 	dir := t.TempDir()
 	s, err := New(Deps{
-		AgentDir:            dir,
-		SessionsDir:         dir,
-		Auth:                auth.New(""),
-		Cache:               sessions.NewCache(),
-		RenderExportSession: func(s sessions.Session, theme string) string { return "" },
-		Models:              func(ctx context.Context, refresh bool) (json.RawMessage, error) { return nil, nil },
+		AgentDir:    dir,
+		SessionsDir: dir,
+		Auth:        auth.New(""),
+		Cache:       sessions.NewCache(),
+		Models:      func(ctx context.Context, refresh bool) (json.RawMessage, error) { return nil, nil },
 	})
 	if err != nil {
 		t.Fatalf("New: %v", err)
@@ -83,12 +82,11 @@ func TestCustomThemesPublicWhenAuthEnabled(t *testing.T) {
 	// the route must stay reachable without a token even when auth is on.
 	dir := t.TempDir()
 	s, err := New(Deps{
-		AgentDir:            dir,
-		SessionsDir:         dir,
-		Auth:                auth.New("secret"),
-		Cache:               sessions.NewCache(),
-		RenderExportSession: func(s sessions.Session, theme string) string { return "" },
-		Models:              func(ctx context.Context, refresh bool) (json.RawMessage, error) { return nil, nil },
+		AgentDir:    dir,
+		SessionsDir: dir,
+		Auth:        auth.New("secret"),
+		Cache:       sessions.NewCache(),
+		Models:      func(ctx context.Context, refresh bool) (json.RawMessage, error) { return nil, nil },
 	})
 	if err != nil {
 		t.Fatalf("New: %v", err)

@@ -201,7 +201,6 @@ export default {
   // ── Session command menu ──
   'menu.searchSessions': 'Tìm phiên',
   'menu.rename': 'Đổi tên',
-  'menu.share': 'Chia sẻ',
   'menu.fork': 'Fork',
   'menu.clone': 'Sao chép',
   'menu.resumeTerminal': 'Tiếp tục qua Terminal',
@@ -365,19 +364,6 @@ export default {
   'composer.queuedBehindCompaction':
     'Đã xếp hàng: tin nhắn sẽ được gửi khi thao tác rút gọn hoàn tất.',
   'composer.pathCopied': 'Đã sao chép đường dẫn',
-
-  // ── Share / export ──
-  'share.copiedSuffix': 'Đã sao chép {label}',
-  'share.defaultTitle': 'Chia sẻ phiên',
-  'share.failedTitle': 'Chia sẻ thất bại',
-  'share.successTitle': 'Đã chia sẻ phiên',
-  'share.gistUrlLabel': 'URL Gist',
-  'share.previewUrlLabel': 'URL xem trước',
-  'share.copyGist': 'Sao chép Gist',
-  'share.copyPreview': 'Sao chép bản xem trước',
-  'share.gistLabel': 'Gist',
-  'share.previewLabel': 'Xem trước',
-  'share.networkError': 'Lỗi mạng',
 
   // ── Settings ──
   'settings.title': 'Cài đặt',

@@ -236,7 +236,7 @@ func filterSummariesByQuery(summaries []sessions.SessionSummary, query string) [
 
 // paginateSummaries returns summaries[offset:offset+limit] when limit parses as
 // a positive int. A missing or invalid limit returns the full slice so existing
-// callers (and the export) keep receiving every session.
+// callers keep receiving every session.
 func paginateSummaries(summaries []sessions.SessionSummary, offsetStr, limitStr string) []sessions.SessionSummary {
 	limit, err := strconv.Atoi(limitStr)
 	if err != nil || limit <= 0 {

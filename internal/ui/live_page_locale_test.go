@@ -5,8 +5,6 @@ import (
 	"regexp"
 	"strings"
 	"testing"
-
-	"pi-web/internal/sessions"
 )
 
 var settingsBootPattern = regexp.MustCompile(`<script id="pi-web-settings-boot" type="application/json">(.*?)</script>`)
@@ -107,7 +105,7 @@ func TestLiveDocumentStartInjectsLocaleSettings(t *testing.T) {
 	}
 }
 
-func TestLocaleSettingsReachAppShellButNotExport(t *testing.T) {
+func TestLocaleSettingsReachAppShell(t *testing.T) {
 	withLocaleProvider(t, "de", "", true)
 
 	var shell strings.Builder
@@ -116,11 +114,5 @@ func TestLocaleSettingsReachAppShellButNotExport(t *testing.T) {
 	}
 	if !strings.Contains(shell.String(), `<html lang="de">`) || !strings.Contains(shell.String(), `id="pi-web-settings-boot"`) {
 		t.Fatalf("app shell missing locale injection:\n%s", shell.String())
-	}
-
-	session := sessions.Session{SessionSummary: sessions.SessionSummary{ID: "s.jsonl", Filename: "s.jsonl"}, Entries: []map[string]any{{"id": "aaaaaaaa"}}}
-	export := RenderExportSessionPage(session, "dark")
-	if strings.Contains(export, "pi-web-settings-boot") {
-		t.Fatalf("export snapshot must not include the live settings boot script")
 	}
 }

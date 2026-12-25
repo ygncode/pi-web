@@ -203,7 +203,6 @@ export default {
   // ── Session command menu ──
   'menu.searchSessions': 'セッションを検索',
   'menu.rename': '名前を変更',
-  'menu.share': '共有',
   'menu.fork': 'フォーク',
   'menu.clone': 'クローン',
   'menu.resumeTerminal': 'ターミナルで再開',
@@ -371,19 +370,6 @@ export default {
   'composer.queuedBehindCompaction':
     'キューに追加しました: コンパクションが終わるとメッセージが送信されます。',
   'composer.pathCopied': 'パスをコピーしました',
-
-  // ── Share / export ──
-  'share.copiedSuffix': '{label}をコピーしました',
-  'share.defaultTitle': 'セッションを共有',
-  'share.failedTitle': '共有に失敗しました',
-  'share.successTitle': 'セッションを共有しました',
-  'share.gistUrlLabel': 'Gist URL',
-  'share.previewUrlLabel': 'プレビューURL',
-  'share.copyGist': 'Gistをコピー',
-  'share.copyPreview': 'プレビューをコピー',
-  'share.gistLabel': 'Gist',
-  'share.previewLabel': 'プレビュー',
-  'share.networkError': 'ネットワークエラー',
 
   // ── Settings ──
   'settings.title': '設定',

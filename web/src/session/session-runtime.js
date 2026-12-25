@@ -7,8 +7,7 @@
 //
 // There is one session viewer at a time, so a module singleton suffices;
 // resetSessionRuntime() clears it when <SessionPage> unmounts so SPA re-entry
-// never sees a stale handle. Kept dependency-free so it stays safe to pull into
-// the server-less export bundle (via session-ui-runner).
+// never sees a stale handle.
 export const sessionRuntime = {
   annotations: null, // { setAnnotations, reapply, refresh }
   artifacts: null, // { setArtifacts, selectArtifact, getArtifact, getCount, ... }

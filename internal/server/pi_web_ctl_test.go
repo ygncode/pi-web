@@ -89,12 +89,11 @@ func TestPiWebCtlAgainstServer(t *testing.T) {
 	projectDir := filepath.Join(sessionsDir, "cwd")
 
 	s, err := New(Deps{
-		AgentDir:            agentDir,
-		SessionsDir:         sessionsDir,
-		Auth:                auth.New("s3cret"),
-		ChatSender:          replyingSender{&fakeSender{}},
-		Cache:               sessions.NewCache(),
-		RenderExportSession: func(sessions.Session, string) string { return "<html>snapshot</html>" },
+		AgentDir:    agentDir,
+		SessionsDir: sessionsDir,
+		Auth:        auth.New("s3cret"),
+		ChatSender:  replyingSender{&fakeSender{}},
+		Cache:       sessions.NewCache(),
 		Models: func(context.Context, bool) (json.RawMessage, error) {
 			return json.RawMessage(`{"models":[{"provider":"anthropic","id":"claude","name":"Claude","reasoning":true}]}`), nil
 		},
@@ -230,12 +229,7 @@ func TestPiWebCtlAgainstServer(t *testing.T) {
 		ctl.json("review", "delete", "current", comment["id"].(string))
 	})
 
-	t.Run("exports and downloads", func(t *testing.T) {
-		html := filepath.Join(t.TempDir(), "snapshot.html")
-		ctl.json("session", "export", "current", "--output", html)
-		if data, _ := os.ReadFile(html); string(data) != "<html>snapshot</html>" {
-			t.Fatalf("export wrote %q", data)
-		}
+	t.Run("downloads", func(t *testing.T) {
 		raw := filepath.Join(t.TempDir(), "session.jsonl")
 		ctl.json("session", "download", "current", "--output", raw)
 		if data, _ := os.ReadFile(raw); !strings.Contains(string(data), `"type":"session"`) {

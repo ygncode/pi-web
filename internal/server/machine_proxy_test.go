@@ -39,12 +39,11 @@ func startPiWeb(t *testing.T, token string, sender ChatSender) (*Server, *httpte
 		t.Fatal(err)
 	}
 	s, err := New(Deps{
-		AgentDir:            dir,
-		SessionsDir:         filepath.Join(dir, "sessions"),
-		Auth:                auth.New(token),
-		ChatSender:          sender,
-		Cache:               sessions.NewCache(),
-		RenderExportSession: func(sessions.Session, string) string { return "<script>remote</script>" },
+		AgentDir:    dir,
+		SessionsDir: filepath.Join(dir, "sessions"),
+		Auth:        auth.New(token),
+		ChatSender:  sender,
+		Cache:       sessions.NewCache(),
 		RenderAppShell: func(w io.Writer, bootstrap string) error {
 			label := "remote"
 			if token == hubToken {
@@ -290,7 +289,6 @@ func TestMachineProxyRefusesNonCanonicalAndExcludedRequests(t *testing.T) {
 		{"GET", "/m/pirc/m/remote/api/settings", ""},
 		{"GET", "/m/pirc/api/settings/", ""},
 		{"GET", "/m/pirc/themes/", ""},
-		{"GET", "/m/pirc/share?id=x&preview=1", ""},
 		{"HEAD", "/m/pirc/events?id=x", ""},
 		{"OPTIONS", "/m/pirc/api/settings", ""},
 		// ServeMux redirects literal dirty paths before invoking /m/.

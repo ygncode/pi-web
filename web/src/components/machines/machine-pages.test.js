@@ -14,7 +14,6 @@ import SessionHeader from '../session/SessionHeader.svelte';
 import SessionOnboarding from '../session/SessionOnboarding.svelte';
 import SessionSidebarProjects from '../session/SessionSidebarProjects.svelte';
 import SessionSidebarSessions from '../session/SessionSidebarSessions.svelte';
-import ShareDialog from '../session/ShareDialog.svelte';
 import CommandPalette from '../shared/CommandPalette.svelte';
 import { sessionRuntime } from '../../session/session-runtime.js';
 import { jsonResponse, pirc, resetMachines, setMachines } from './machines.test-helpers.js';
@@ -82,13 +81,6 @@ describe('on another machine', () => {
     expect(q('a[href="https://t.me/"], a[target="_blank"]').getAttribute('href')).toMatch(
       /^https:/,
     );
-  });
-
-  it('shares from there', async () => {
-    document.body.innerHTML = '<button id="share-btn"></button>';
-    render(ShareDialog, { sessionId: 'a' });
-    await fireEvent.click(q('#share-btn'));
-    expect(fetch).toHaveBeenCalledWith('/m/pirc/share?id=a', { method: 'POST' });
   });
 
   it('btw chats there', async () => {

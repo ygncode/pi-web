@@ -203,7 +203,6 @@ export default {
   // ── Session command menu ──
   'menu.searchSessions': 'Buscar sesiones',
   'menu.rename': 'Renombrar',
-  'menu.share': 'Compartir',
   'menu.fork': 'Bifurcar',
   'menu.clone': 'Clonar',
   'menu.resumeTerminal': 'Reanudar en terminal',
@@ -370,19 +369,6 @@ export default {
   'composer.queuedBehindCompaction':
     'En cola: tu mensaje se enviará cuando termine la compactación.',
   'composer.pathCopied': 'Ruta copiada',
-
-  // ── Share / export ──
-  'share.copiedSuffix': '{label} copiado',
-  'share.defaultTitle': 'Compartir sesión',
-  'share.failedTitle': 'Error al compartir',
-  'share.successTitle': 'Sesión compartida',
-  'share.gistUrlLabel': 'URL del Gist',
-  'share.previewUrlLabel': 'URL de vista previa',
-  'share.copyGist': 'Copiar Gist',
-  'share.copyPreview': 'Copiar vista previa',
-  'share.gistLabel': 'Gist',
-  'share.previewLabel': 'Vista previa',
-  'share.networkError': 'Error de red',
 
   // ── Settings ──
   'settings.title': 'Ajustes',

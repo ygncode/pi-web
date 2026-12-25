@@ -5,7 +5,6 @@
   // composer image attachments (.pi-chat-attachment-preview). A document-level
   // delegated listener catches clicks on those images wherever they render
   // (message pane, composer); clicking the overlay or pressing Escape closes it.
-  // Shared (live + export) — no SSE/chat/fetch, safe in the static snapshot.
   const ZOOMABLE_SELECTOR = '.message-image, .pi-chat-attachment-preview';
 
   let open = $state(false);
