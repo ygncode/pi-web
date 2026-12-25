@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render } from '@testing-library/svelte';
+import { flushSync } from 'svelte';
 import QueuePanel from './QueuePanel.svelte';
 import { QueueStore } from './queue-store.svelte.js';
 
@@ -15,6 +16,97 @@ function storeWith(items) {
 }
 
 describe('QueuePanel', () => {
+  // The panel listens on the whole document so its keys work without
+  // clicking it first. A focused control elsewhere must keep its own keys.
+  describe('page-wide keys', () => {
+    async function setup() {
+      const store = storeWith([{ position: 1, message: 'held', displayText: 'held' }]);
+      await store.refresh();
+      store.actions.sendNow = vi.fn();
+      store.actions.edit = vi.fn();
+      const removeById = vi.spyOn(store, 'removeById');
+      document.body.insertAdjacentHTML(
+        'beforeend',
+        `<div id="host">
+           <form id="pi-chat-composer"><textarea id="pi-chat-message"></textarea></form>
+           <button id="outside-button">Compact context</button>
+           <div role="dialog"><span id="in-dialog" tabindex="0">text</span></div>
+           <a id="a-link" href="#x">link</a>
+           <p id="plain" tabindex="-1">page</p>
+         </div>`,
+      );
+      render(QueuePanel, { props: { store } });
+      flushSync();
+      const press = (target, key) => {
+        const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+        target.dispatchEvent(event);
+        return event;
+      };
+      return { store, removeById, press, el: (id) => document.getElementById(id) };
+    }
+    afterEach(() => document.getElementById('host')?.remove());
+
+    it('selects the first row by itself', async () => {
+      const { store } = await setup();
+      expect(store.focusIndex).toBe(0);
+    });
+
+    it.each(['Enter', 'Escape', 'Backspace', 'Delete', 'e', 'ArrowDown'])(
+      'leaves %s to a focused button outside the panel',
+      async (key) => {
+        const { store, removeById, press, el } = await setup();
+        const event = press(el('outside-button'), key);
+
+        expect(event.defaultPrevented).toBe(false);
+        expect(store.actions.sendNow).not.toHaveBeenCalled();
+        expect(store.actions.edit).not.toHaveBeenCalled();
+        expect(removeById).not.toHaveBeenCalled();
+        expect(store.focusIndex).toBe(0);
+      },
+    );
+
+    it.each(['Enter', 'Escape'])('leaves %s to an open dialog', async (key) => {
+      const { store, press, el } = await setup();
+      const event = press(el('in-dialog'), key);
+
+      expect(event.defaultPrevented).toBe(false);
+      expect(store.actions.sendNow).not.toHaveBeenCalled();
+      expect(store.focusIndex).toBe(0);
+    });
+
+    it('leaves Enter to a focused link', async () => {
+      const { store, press, el } = await setup();
+      expect(press(el('a-link'), 'Enter').defaultPrevented).toBe(false);
+      expect(store.actions.sendNow).not.toHaveBeenCalled();
+    });
+
+    it('still sends the selected row on Enter from the empty textarea and from the page', async () => {
+      const { store, press, el } = await setup();
+      const id = store.items[0].id;
+
+      expect(press(el('pi-chat-message'), 'Enter').defaultPrevented).toBe(true);
+      expect(press(el('plain'), 'Enter').defaultPrevented).toBe(true);
+      expect(press(document.body, 'Enter').defaultPrevented).toBe(true);
+      expect(store.actions.sendNow).toHaveBeenCalledTimes(3);
+      expect(store.actions.sendNow).toHaveBeenCalledWith(id);
+    });
+
+    it('still leaves the panel on Escape from the textarea', async () => {
+      const { store, press, el } = await setup();
+      expect(press(el('pi-chat-message'), 'Escape').defaultPrevented).toBe(true);
+      expect(store.focusIndex).toBe(-1);
+    });
+
+    it("keeps its own buttons' keys working: Enter on a row's send button is that button's", async () => {
+      const { store, press } = await setup();
+      const sendButton = document.querySelector('.pi-queue-item-send');
+      expect(press(sendButton, 'Enter').defaultPrevented).toBe(false);
+      // The browser turns that Enter into a click, which sends once.
+      sendButton.click();
+      expect(store.actions.sendNow).toHaveBeenCalledTimes(1);
+    });
+  });
+
   it('shows an image count on queued items that carry images', async () => {
     const store = storeWith([
       { position: 1, message: 'pic', displayText: 'pic', imageCount: 2 },

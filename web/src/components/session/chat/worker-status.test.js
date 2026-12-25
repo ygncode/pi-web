@@ -101,6 +101,94 @@ describe('setupWorkerStatusPolling', () => {
     expect(events).toEqual(['pi-worker-done']);
   });
 
+  describe('compaction', () => {
+    const compacting = { state: 'running', compaction: { state: 'running', reason: 'manual' } };
+    const result = { state: 'done', reason: 'manual', estimatedTokensAfter: 300, finishedAt: 9 };
+    const done = { state: 'idle', compaction: result, lastCompacted: result };
+
+    function poll(statuses) {
+      const events = [];
+      const windowImpl = new EventTarget();
+      for (const type of ['pi-worker-running', 'pi-worker-done']) {
+        windowImpl.addEventListener(type, (event) =>
+          events.push(event.detail?.compactionOnly ? `${type} (compaction only)` : type),
+        );
+      }
+      const getWorkerStatus = vi.fn();
+      for (const status of statuses) getWorkerStatus.mockResolvedValueOnce(response(status));
+      const setStatus = vi.fn();
+      const setCompaction = vi.fn();
+      const controller = setupWorkerStatusPolling({
+        windowImpl,
+        chatApi: { getWorkerStatus },
+        setStatus,
+        setCompaction,
+        setIntervalImpl: () => {},
+        CustomEventImpl: CustomEvent,
+      });
+      return { events, windowImpl, controller, setStatus, setCompaction, getWorkerStatus };
+    }
+
+    it('labels the session compacting and forwards the compaction to the composer', async () => {
+      const { controller, setStatus, setCompaction } = poll([compacting, done]);
+      await tick();
+      expect(setStatus).toHaveBeenLastCalledWith('compacting', 'running compacting');
+      expect(setCompaction).toHaveBeenLastCalledWith(compacting.compaction, null);
+
+      await controller.refresh();
+      expect(setStatus).toHaveBeenLastCalledWith('idle', '');
+      expect(setCompaction).toHaveBeenLastCalledWith(done.compaction, done.lastCompacted);
+    });
+
+    it('clears the compaction when the worker reports none', async () => {
+      const { setCompaction } = poll([{ state: 'idle' }]);
+      await tick();
+      expect(setCompaction).toHaveBeenLastCalledWith(null, null);
+    });
+
+    it('shows no working preview for a compaction and marks its end as compaction-only', async () => {
+      const { events, controller } = poll([compacting, done]);
+      await tick();
+      await controller.refresh();
+      expect(events).toEqual(['pi-worker-done (compaction only)']);
+    });
+
+    it('a message that runs straight after the compaction is an ordinary run', async () => {
+      const { events, controller } = poll([compacting, { state: 'running' }, { state: 'idle' }]);
+      await tick();
+      await controller.refresh();
+      expect(events).toEqual(['pi-worker-running']);
+      await controller.refresh();
+      expect(events).toEqual(['pi-worker-running', 'pi-worker-done']);
+    });
+
+    it('labels a compaction pi runs inside a response, which stays an ordinary run', async () => {
+      const { events, setStatus, controller } = poll([
+        { state: 'running', compaction: { state: 'running', reason: 'threshold' } },
+        { state: 'running', compaction: { state: 'done', reason: 'threshold', finishedAt: 3 } },
+        { state: 'idle', compaction: { state: 'done', reason: 'threshold', finishedAt: 3 } },
+      ]);
+      await tick();
+      // The label says what pi is doing; the class is the plain running one,
+      // so the working preview stays and stop cancels the response.
+      expect(setStatus).toHaveBeenLastCalledWith('compacting', 'running');
+      await controller.refresh();
+      expect(setStatus).toHaveBeenLastCalledWith('running', 'running');
+      await controller.refresh();
+      expect(events).toEqual(['pi-worker-running', 'pi-worker-done']);
+    });
+
+    it('refreshes at once when the server announces a compaction change', async () => {
+      const { windowImpl, getWorkerStatus } = poll([{ state: 'idle' }, compacting]);
+      await tick();
+      expect(getWorkerStatus).toHaveBeenCalledTimes(1);
+
+      windowImpl.dispatchEvent(new Event('pi-compaction-event'));
+      await tick();
+      expect(getWorkerStatus).toHaveBeenCalledTimes(2);
+    });
+  });
+
   it('dispatches pi-worker-running when a run is already in progress on load', async () => {
     const events = [];
     const windowImpl = new EventTarget();

@@ -6,6 +6,7 @@ import {
   getFiles,
   getWorkerStatus,
   listModels,
+  compactSession,
   sendChat,
   setModel,
   setThinkingLevel,
@@ -41,6 +42,20 @@ describe('chat api helpers', () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ level: 'medium' }),
     });
+  });
+
+  it('posts a compaction to its own endpoint, never as a chat message', async () => {
+    const fetchImpl = vi.fn(() => Promise.resolve(new Response('{}', { status: 202 })));
+
+    await compactSession('s 1.jsonl', { customInstructions: 'keep the plan' }, { fetchImpl });
+    await compactSession('s 1.jsonl', {}, { fetchImpl });
+
+    expect(fetchImpl).toHaveBeenNthCalledWith(1, '/api/compact?id=s%201.jsonl', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{"customInstructions":"keep the plan"}',
+    });
+    expect(fetchImpl.mock.calls[1][1].body).toBe('{"customInstructions":""}');
   });
 
   it('builds command URLs with and without load', async () => {

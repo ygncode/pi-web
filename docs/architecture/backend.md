@@ -34,7 +34,8 @@ pi-web/
 │   ├── auth/
 │   │   └── auth.go             # Token-based HTTP middleware
 │   ├── chat/
-│   │   └── request.go          # Multipart chat request parser (text + images)
+│   │   ├── request.go          # Multipart chat request parser (text + images)
+│   │   └── compact.go          # CompactCommand: recognises "/compact [instructions]"
 │   ├── chatqueue/
 │   │   └── chatqueue.go        # SQLite-backed per-session chat queue (items + images + paused state)
 │   ├── files/
@@ -49,6 +50,7 @@ pi-web/
 │   ├── rpc/
 │   │   ├── client.go           # JSONL RPC command builders
 │   │   ├── worker.go           # pi --mode rpc subprocess worker
+│   │   ├── compact.go          # Compact command, abort during compaction, pi failure text → kind
 │   │   ├── stream.go           # SSE chat-preview stream accumulator
 │   │   ├── prompt.go           # OneShotPrompt: spawn pi for a single prompt (auto-title)
 │   │   └── oneshot.go          # One-shot RPC for model enumeration
@@ -59,6 +61,7 @@ pi-web/
 │   │   ├── chat.go             # Chat, set-model, set-thinking, worker-status, commands handlers
 │   │   ├── chat_queue.go       # /api/chat/queue handler (list/add/delete/pause) + /api/chat/queue/take
 │   │   ├── chat_queue_drainer.go # Autonomous queue dispatcher (running → idle, 5s tick, mutation kick)
+│   │   ├── compact.go          # /api/compact, startCompaction, compaction SSE event
 │   │   ├── new_session.go      # New-session creation logic
 │   │   ├── git.go              # /api/git/info, /api/git/rename-branch handlers
 │   │   ├── diff.go             # /api/git/diff, /api/diff/reviews handlers
@@ -97,7 +100,8 @@ pi-web/
 │   ├── share/
 │   │   └── share.go            # GitHub Gist creation logic
 │   └── workers/
-│       └── manager.go          # ChatWorker lifecycle: create, cache, reap
+│       ├── manager.go          # ChatWorker lifecycle: create, cache, reap
+│       └── compaction.go       # Compaction state/outcome type and its errors
 ```
 
 > The embedded standalone export bundle lives at `internal/ui/embedded/export/`
@@ -223,6 +227,8 @@ type Manager struct {
     creating     map[string]*createCall // single-flight: coalesce concurrent creates per session
     factory      Factory                // (sessionID, sessionPath) → ChatWorker
     pendingSends map[string]int         // accepted Sends not yet acked; keeps Status from dipping to idle
+    compacting   map[string]Compaction  // sessions reserved for a manual compaction (single-flight)
+    lastCompacted map[string]Compaction // last successful compaction per session
     idleTTL      time.Duration          // default 10m
     reaperStop   chan struct{}
     reaperDone   chan struct{}
@@ -261,6 +267,9 @@ type piRPCWorker struct {
     streamPreview        *streamPreviewAccumulator
     extensionStatuses    map[string]workers.ExtensionStatus // ctx.ui.setStatus lines by key
     dismissedStatusText  map[string]string // cleared text by key; hidden until it changes
+    compaction           *workers.Compaction // in progress, or how the last one ended
+    lastCompacted        *workers.Compaction // last one that succeeded (pi's size estimate)
+    manualCompaction     chan struct{}       // non-nil while Compact is in flight
 }
 ```
 
@@ -272,6 +281,14 @@ abort acknowledgements do not settle runs; late lifecycle events do not clear
 process errors. The one prompt that never settles is an extension command: Pi
 acknowledges it with `disposition: "handled"` and starts no run, so `Prompt`
 returns the worker to `idle` itself unless a run is already active.
+
+A manual compaction is the other thing that never settles: Pi emits
+`compaction_start`/`compaction_end` for it but no `agent_start` or
+`agent_settled`. `Compact` therefore reports the worker `running` by itself
+for the duration and always gives the state back, whether Pi answers, fails,
+never answers or dies. Cancelling a compaction needs Pi 0.85.0 or newer; on an
+older Pi the cancel request says so and the compaction finishes on its own.
+See [compaction.md](../sequence-flows/compaction.md).
 
 ## HTTP Handler Map
 
@@ -285,13 +302,14 @@ returns the worker to `idle` itself unless a run is already active.
 | `/api/sessions` | GET | `handleApiSessions` | JSON list of session summaries |
 | `/api/session-index` | GET | `handleApiSessionIndex` | Snapshot behind the live session lists: `{epoch, seq, sessions, projects, filterEnabled}` |
 | `/api/chat` | POST | `handleChat` | Send chat message (multipart) |
-| `/api/chat/cancel` | POST | `handleCancelChat` | Abort the pi-web worker's run; `409 {external: true}` when the session is running outside pi-web (e.g. a terminal pi), leaving its status file alone |
+| `/api/chat/cancel` | POST | `handleCancelChat` | Abort the pi-web worker's run or manual compaction; `409 {external: true}` when the session is running outside pi-web (e.g. a terminal pi), leaving its status file alone; `409 {compacting: true}` when this pi cannot cancel a compaction |
+| `/api/compact` | POST | `handleCompact` | Start a manual context compaction (optional `{customInstructions}`): `202` once accepted, `409 {reason: running\|compacting\|external}` when the session is busy. See [compaction.md](../sequence-flows/compaction.md) |
 | `/api/chat/queue` | GET/POST/DELETE/PATCH | `handleChatQueue` | Per-session queued messages (JSON or multipart with images) + pause state (SQLite) |
 | `/api/chat/queue/take` | POST | `handleChatQueueTake` | Atomically remove one queued item and return it with its images (send now / edit) |
 | `/api/set-model` | POST | `handleSetModel` | Change model for session |
 | `/api/set-thinking-level` | POST | `handleSetThinkingLevel` | Change thinking level |
 | `/api/models` | GET | `handleAvailableModels` | List available AI models |
-| `/api/worker-status` | GET | `handleWorkerStatus` | Get worker state for session; `external: true` when it is running but not through a pi-web worker; `extensionStatuses` lists the worker's `ctx.ui.setStatus` lines |
+| `/api/worker-status` | GET | `handleWorkerStatus` | Get worker state for session; `external: true` when it is running but not through a pi-web worker; `extensionStatuses` lists the worker's `ctx.ui.setStatus` lines; `compaction` is the compaction in progress or how the last one ended, `lastCompacted` the last successful one |
 | `/api/extension-status/dismiss` | POST | `handleDismissExtensionStatus` | Hide one extension status line (`{key}`) or all of them (`{}`) until its text changes |
 | `/api/commands` | GET | `handleCommands` | List slash commands exposed by the session worker |
 | `/metrics` | GET | `handleMetricsPage` | Worker metrics dashboard (self-contained HTML) |
@@ -460,7 +478,7 @@ it must outlive the response that initiates shutdown.
 The server maintains a slice of `sseClient` structs. Each client subscribes to a `sessID`:
 
 - `__all__` — the session layout subscribes here (running sidebar markers; `new-session` ends first-session onboarding); receives `new-session`, `status-snapshot`, `status-delta`
-- Specific session ID — session page subscribes here; receives `reload` when the file changes, `chat-preview` during streaming, `run` when a pi-web worker run starts/changes tool/settles (used by a terminal `pi`, see [web-to-terminal.md](../sequence-flows/web-to-terminal.md)), and `annotations` (a full annotation snapshot) whenever a note is created/deleted for that session
+- Specific session ID — session page subscribes here; receives `reload` when the file changes, `chat-preview` during streaming, `run` when a pi-web worker run starts/changes tool/settles (used by a terminal `pi`, see [web-to-terminal.md](../sequence-flows/web-to-terminal.md)), `compaction` when a compaction starts or ends (the page then refreshes `/api/worker-status`), and `annotations` (a full annotation snapshot) whenever a note is created/deleted for that session
 
 Broadcasting is fire-and-forget with a buffered channel (16). If the client is slow, keyless events are dropped rather than blocking. Duplicate `reload` and `new-session` events are coalesced per-client while pending.
 
@@ -469,7 +487,7 @@ Broadcasting is fire-and-forget with a buffered channel (16). If the client is s
 Three signals are OR'd together to determine if a session is "running":
 
 1. **session-status file** (`~/.pi/agent/session-status/<id>`): written by the pi-web extension (`.pi/extensions/lib/session-status.ts`) in every pi that is not a pi-web rpc worker. `running` at `agent_start`, refreshed every 3 s, `idle` at `agent_settled`, removed at `session_shutdown`; files untouched for an hour are pruned at `session_start`. A `running` older than the 10 s TTL counts as idle, so a crashed terminal expires on its own
-2. **In-process chat worker**: `chatSender.Status(id).State == running`
+2. **In-process chat worker**: `chatSender.Status(id).State == running` (a manual compaction counts, from the moment it is accepted)
 3. **Recent file activity**: JSONL file modtime within 800 ms
 
 Status changes are broadcast as SSE `status-delta` events to `__all__` subscribers. A 1-second sweeper periodically revalidates all known running sessions to clean up stale states.

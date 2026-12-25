@@ -443,7 +443,7 @@ describe('chat composer runner', () => {
     expect(event.defaultPrevented).toBe(true);
   });
 
-  it('Ctrl+L in the textarea opens the model selector', () => {
+  it('Ctrl+I in the textarea opens the model selector; Ctrl+L no longer does', () => {
     const dom = new JSDOM(
       '<body><form id="pi-chat-composer" data-chat-available="true" data-session-id="s1"><textarea id="pi-chat-message"></textarea><input id="pi-chat-images"><button id="pi-chat-attach"></button><div id="pi-chat-attachments"></div><button id="pi-chat-send"></button><span id="pi-chat-status"></span></form></body>',
     );
@@ -460,16 +460,22 @@ describe('chat composer runner', () => {
     });
     dom.window.document.dispatchEvent(new dom.window.Event('DOMContentLoaded'));
 
-    const event = new dom.window.KeyboardEvent('keydown', {
-      key: 'l',
-      ctrlKey: true,
-      bubbles: true,
-      cancelable: true,
-    });
-    dom.window.document.getElementById('pi-chat-message').dispatchEvent(event);
+    const press = (key) => {
+      const event = new dom.window.KeyboardEvent('keydown', {
+        key,
+        ctrlKey: true,
+        bubbles: true,
+        cancelable: true,
+      });
+      dom.window.document.getElementById('pi-chat-message').dispatchEvent(event);
+      return event;
+    };
 
+    press('l');
+    expect(open).not.toHaveBeenCalled();
+
+    expect(press('i').defaultPrevented).toBe(true);
     expect(open).toHaveBeenCalledTimes(1);
-    expect(event.defaultPrevented).toBe(true);
   });
 
   it('updates circular context usage based on entries and active model', () => {

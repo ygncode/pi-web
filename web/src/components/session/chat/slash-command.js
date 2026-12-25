@@ -7,11 +7,34 @@
 // trigger is deliberately anchored to position 0. A slash mid-message, such as
 // in a file path, never opens the palette.
 
-const SOURCE_ORDER = ['prompt', 'skill'];
+import { t } from '../../../shared/i18n.js';
+
+const SOURCE_ORDER = ['pi-web', 'prompt', 'skill'];
 const SOURCE_LABELS = {
+  'pi-web': 'pi-web',
   prompt: 'Prompts',
   skill: 'Skills',
 };
+
+// Commands pi-web carries out itself instead of sending them to pi as a
+// prompt. pi's rpc prompt path does not know its built-in commands, so
+// "/compact" sent as a message would reach the model as text.
+function builtinCommands() {
+  return [
+    { name: 'compact', description: t('composer.compactCommandDescription'), source: 'pi-web' },
+  ];
+}
+
+// Recognises "/compact" and "/compact <instructions>" (any whitespace after
+// the command, so instructions may start on the next line). Returns null for
+// anything else. The server applies the same rule (chat.CompactCommand).
+export function parseCompactCommand(message) {
+  const text = typeof message === 'string' ? message.trim() : '';
+  if (!text.startsWith('/compact')) return null;
+  const rest = text.slice('/compact'.length);
+  if (rest && !/^\s/.test(rest)) return null;
+  return { customInstructions: rest.trim() };
+}
 
 // Only prompt templates and skills expand into a normal agent turn over the
 // headless RPC worker. Extension commands drive pi's TUI via
@@ -66,9 +89,12 @@ export function renderCommandList(
   commands,
   { query = '', escapeHtml = String, loading = false } = {},
 ) {
-  if (loading) return '<div class="slash-empty">Loading commands...</div>';
   const filtered = filterCommands(commands, query);
-  if (filtered.length === 0) return '<div class="slash-empty">No commands match</div>';
+  if (filtered.length === 0) {
+    return loading
+      ? '<div class="slash-empty">Loading commands...</div>'
+      : '<div class="slash-empty">No commands match</div>';
+  }
 
   let html = '';
   groupCommands(filtered).forEach((group) => {
@@ -82,6 +108,7 @@ export function renderCommandList(
         `<span class="slash-item-name">/${escapeHtml(name)}</span>${descHtml}</button>`;
     });
   });
+  if (loading) html += '<div class="slash-empty">Loading commands...</div>';
   return html;
 }
 
@@ -96,7 +123,8 @@ export function setupSlashCommands({
   const list = documentImpl.getElementById('pi-chat-slash-list');
   if (!textarea || !popup || !list) return { handleKeydown: () => false };
 
-  let allCommands = [];
+  // Built-in commands are there at once; pi's own are added once loaded.
+  let allCommands = builtinCommands();
   let loaded = false;
   let loading = false;
   let trigger = null;
@@ -136,10 +164,10 @@ export function setupSlashCommands({
         .getCommands(sessionId, { load: true })
         .then((res) => (res.ok ? res.json() : Promise.reject(new Error('commands error'))))
         .then((data) => {
-          allCommands = (data.commands || []).filter(isPaletteCommand);
+          allCommands = [...builtinCommands(), ...(data.commands || []).filter(isPaletteCommand)];
         })
         .catch(() => {
-          allCommands = [];
+          allCommands = builtinCommands();
         })
         .finally(() => {
           loaded = true;

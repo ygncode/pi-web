@@ -331,6 +331,45 @@ export default {
   'composer.queuedBehindExternalRun':
     'Nakapila: tumatakbo ang session na ito sa isang terminal. Ipapadala ang mensahe mo kapag natapos ang takbong iyon.',
   'composer.contextDetails': 'I-click para sa mga detalye',
+  'composer.contextUsageAria': 'Paggamit ng konteksto, ipakita ang mga detalye',
+  'composer.contextUnknownAfterCompaction':
+    'Hindi alam ang laki ng konteksto kaagad pagkatapos itong i-compact. Muli itong susukatin sa susunod na tugon.',
+  'composer.contextEstimatedAfterCompaction':
+    'Humigit-kumulang {used} sa {limit} token pagkatapos i-compact (tantiya ng pi). Muling susukatin sa susunod na tugon.',
+  'composer.compact': 'I-compact ang konteksto',
+  'composer.compacting': 'Ini-compact…',
+  'composer.compactingStatus': 'ini-compact',
+  'composer.compactStarted': 'Ini-compact ang konteksto…',
+  'composer.compactDone': 'Na-compact na ang konteksto',
+  'composer.compactDoneWithSizes': 'Na-compact na ang konteksto: {before} → ~{after} token',
+  'composer.compactNothing': 'Wala pang dapat i-compact: masyadong maliit ang session na ito',
+  'composer.compactAlready': 'Na-compact na: walang bago mula noong huling pag-compact',
+  'composer.compactTimedOut': 'Masyadong nagtagal ang pag-compact kaya itinigil ito',
+  'composer.compactCancelled': 'Kinansela ang pag-compact',
+  'composer.compactFailed': 'Hindi na-compact: {error}',
+  'composer.compactNoDetail': 'walang detalye',
+  'composer.compactBlockedRunning': 'Hintaying matapos ang kasalukuyang tugon, saka i-compact.',
+  'composer.compactBlockedExternal':
+    'Tumatakbo ang session na ito sa terminal. I-compact ito roon, o hintaying matapos ang pagtakbo.',
+  'composer.autoCompactDone': 'Awtomatikong pinaikli ng pi ang konteksto',
+  'composer.autoCompactDoneWithSizes':
+    'Awtomatikong pinaikli ng pi ang konteksto: {before} → ~{after} token',
+  'composer.autoCompactFailed': 'Nabigo ang awtomatikong pagpapaikli: {error}',
+  'composer.compactCommandDescription':
+    'I-compact ang konteksto. Magdagdag ng mga tagubilin kung ano ang dapat panatilihin ng buod.',
+  'composer.compactNoImages':
+    'Hindi makapagdala ng mga larawan ang /compact. Alisin ang mga ito, o ipadala muna.',
+  'composer.compactNoAttachments':
+    '/compact ay hindi makapagsama ng napiling teksto. Alisin ang attachment o ipadala muna ito.',
+  'composer.compactAlreadyRunning':
+    'May isinasagawa nang pag-compact. Subukan muli kapag tapos na ito.',
+  'composer.compactShortcutUnavailable':
+    'Wala pang paggamit ng context na maipapakita. I-type ang /compact para mag-compact pa rin.',
+  'composer.cancelCompaction': 'Kanselahin ang pag-compact',
+  'composer.compactCannotCancel':
+    'Hindi kayang kanselahin ng bersyong ito ng pi ang pag-compact (kailangan nito ng pi 0.85.0 o mas bago). Matatapos ito nang kusa.',
+  'composer.queuedBehindCompaction':
+    'Nakapila: ipapadala ang mensahe mo kapag natapos ang pag-compact.',
   'composer.pathCopied': 'Nakopya ang path',
 
   // ── Share / export ──
@@ -556,6 +595,7 @@ export default {
   'shortcuts.focusInput': 'I-focus ang chat input',
   'shortcuts.cycleThinking': 'I-cycle ang thinking mode',
   'shortcuts.switchModel': 'Pumili/magpalit ng model',
+  'shortcuts.compact': 'I-compact ang context (kinukumpirma gamit ang Enter)',
   'shortcuts.submit': 'Ipadala ang mensahe (ipipila habang gumagana ang pi)',
   'shortcuts.steer': 'Patnubayan ang kasalukuyang tugon',
   'shortcuts.scrollDown': 'Mag-scroll pababa',

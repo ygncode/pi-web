@@ -327,6 +327,40 @@ export default {
   'composer.queuedBehindExternalRun':
     'อยู่ในคิว: เซสชันนี้กำลังทำงานในเทอร์มินัล ข้อความของคุณจะถูกส่งเมื่อการทำงานนั้นเสร็จสิ้น',
   'composer.contextDetails': 'คลิกเพื่อดูรายละเอียด',
+  'composer.contextUsageAria': 'การใช้บริบท แสดงรายละเอียด',
+  'composer.contextUnknownAfterCompaction':
+    'ไม่ทราบขนาดบริบททันทีหลังการบีบอัด จะวัดอีกครั้งเมื่อมีการตอบกลับครั้งถัดไป',
+  'composer.contextEstimatedAfterCompaction':
+    'ประมาณ {used} จาก {limit} โทเค็นหลังการบีบอัด (ค่าประมาณจาก pi) จะวัดอีกครั้งเมื่อมีการตอบกลับครั้งถัดไป',
+  'composer.compact': 'บีบอัดบริบท',
+  'composer.compacting': 'กำลังบีบอัด…',
+  'composer.compactingStatus': 'กำลังบีบอัด',
+  'composer.compactStarted': 'กำลังบีบอัดบริบท…',
+  'composer.compactDone': 'บีบอัดบริบทแล้ว',
+  'composer.compactDoneWithSizes': 'บีบอัดบริบทแล้ว: {before} → ~{after} โทเค็น',
+  'composer.compactNothing': 'ยังไม่มีอะไรให้บีบอัด: เซสชันนี้มีขนาดเล็กเกินไป',
+  'composer.compactAlready': 'บีบอัดแล้ว: ไม่มีอะไรใหม่ตั้งแต่การบีบอัดครั้งล่าสุด',
+  'composer.compactTimedOut': 'การบีบอัดใช้เวลานานเกินไปและถูกหยุด',
+  'composer.compactCancelled': 'ยกเลิกการบีบอัดแล้ว',
+  'composer.compactFailed': 'บีบอัดไม่สำเร็จ: {error}',
+  'composer.compactNoDetail': 'ไม่มีรายละเอียด',
+  'composer.compactBlockedRunning': 'รอให้การตอบกลับปัจจุบันเสร็จสิ้น แล้วจึงบีบอัด',
+  'composer.compactBlockedExternal':
+    'เซสชันนี้กำลังทำงานในเทอร์มินัล ให้บีบอัดที่นั่น หรือรอให้การทำงานสิ้นสุด',
+  'composer.autoCompactDone': 'pi ย่อบริบทให้อัตโนมัติแล้ว',
+  'composer.autoCompactDoneWithSizes': 'pi ย่อบริบทให้อัตโนมัติแล้ว: {before} → ~{after} โทเค็น',
+  'composer.autoCompactFailed': 'ย่อบริบทอัตโนมัติไม่สำเร็จ: {error}',
+  'composer.compactCommandDescription': 'ย่อบริบท เพิ่มคำแนะนำเพื่อระบุว่าสรุปควรเก็บอะไรไว้',
+  'composer.compactNoImages': '/compact ไม่สามารถแนบรูปภาพได้ ลบรูปภาพออกหรือส่งรูปภาพก่อน',
+  'composer.compactNoAttachments':
+    '/compact ไม่สามารถแนบข้อความที่เลือกไว้ได้ ลบไฟล์แนบหรือส่งก่อน',
+  'composer.compactAlreadyRunning': 'กำลังย่อเซสชันอยู่แล้ว ลองอีกครั้งเมื่อเสร็จแล้ว',
+  'composer.compactShortcutUnavailable':
+    'ยังไม่มีการใช้งานบริบทให้แสดง พิมพ์ /compact เพื่อย่อบริบทต่อไป',
+  'composer.cancelCompaction': 'ยกเลิกการบีบอัด',
+  'composer.compactCannotCancel':
+    'pi เวอร์ชันนี้ไม่สามารถยกเลิกการบีบอัดได้ (ต้องใช้ pi 0.85.0 ขึ้นไป) การบีบอัดจะเสร็จสิ้นเอง',
+  'composer.queuedBehindCompaction': 'เข้าคิวแล้ว: ข้อความของคุณจะถูกส่งเมื่อการบีบอัดเสร็จสิ้น',
   'composer.pathCopied': 'คัดลอกพาธแล้ว',
 
   // ── Share / export ──
@@ -542,6 +576,7 @@ export default {
   'shortcuts.focusInput': 'โฟกัสช่องป้อนแชท',
   'shortcuts.cycleThinking': 'สลับโหมดการคิด',
   'shortcuts.switchModel': 'เลือก/สลับโมเดล',
+  'shortcuts.compact': 'ย่อบริบท (Enter เพื่อยืนยัน)',
   'shortcuts.submit': 'ส่งข้อความ (เข้าคิวขณะที่ pi กำลังทำงาน)',
   'shortcuts.steer': 'ชี้นำการตอบกลับปัจจุบัน',
   'shortcuts.scrollDown': 'เลื่อนลง',

@@ -27,6 +27,12 @@ type WorkerStatus struct {
 	// ExtensionStatuses are the footer lines extensions publish with
 	// ctx.ui.setStatus(key, text), sorted by key like pi's own footer.
 	ExtensionStatuses []ExtensionStatus `json:"extensionStatuses,omitempty"`
+	// Compaction is the compaction in progress or the outcome of the last one.
+	Compaction *Compaction `json:"compaction,omitempty"`
+	// LastCompacted is the last compaction that succeeded. It carries pi's
+	// estimate of the context afterwards, which a later failed or cancelled
+	// attempt must not erase.
+	LastCompacted *Compaction `json:"lastCompacted,omitempty"`
 }
 
 // ExtensionStatus is one ctx.ui.setStatus entry, with terminal escapes removed.
@@ -105,6 +111,16 @@ type Manager struct {
 	// the message that starts the run. Sends into a running worker don't wait.
 	lastStartingSend map[string]chan struct{}
 
+	// compacting holds the sessions with a manual compaction reserved or in
+	// flight, from before their worker exists until the compaction returns.
+	compacting map[string]Compaction
+	// cancelCompaction stops a reserved compaction that has not reached pi.
+	cancelCompaction map[string]context.CancelFunc
+	// lastCompaction is how each session's last manual compaction ended, for
+	// outcomes no worker remembers: the worker failed to start or was replaced.
+	lastCompaction map[string]Compaction
+	lastCompacted  map[string]Compaction
+
 	idleTTL    time.Duration
 	reaperStop chan struct{}
 	reaperDone chan struct{}
@@ -133,6 +149,10 @@ func NewManagerWithTTL(factory Factory, ttl time.Duration) *Manager {
 		factory:          factory,
 		pendingSends:     make(map[string]int),
 		lastStartingSend: make(map[string]chan struct{}),
+		compacting:       make(map[string]Compaction),
+		cancelCompaction: make(map[string]context.CancelFunc),
+		lastCompaction:   make(map[string]Compaction),
+		lastCompacted:    make(map[string]Compaction),
 		idleTTL:          ttl,
 		reaperStop:       make(chan struct{}),
 		reaperDone:       make(chan struct{}),
@@ -188,6 +208,10 @@ func (m *Manager) reapOnce(now time.Time) {
 
 func (m *Manager) Send(ctx context.Context, sessionID, sessionPath string, chat chat.Request) error {
 	m.mu.Lock()
+	if _, compacting := m.compacting[sessionID]; compacting {
+		m.mu.Unlock()
+		return ErrCompacting
+	}
 	m.pendingSends[sessionID]++
 	var previous, done chan struct{}
 	if worker := m.workers[sessionID]; worker == nil || worker.Status().State != WorkerStateRunning {
@@ -253,7 +277,7 @@ func (m *Manager) Snapshot() []WorkerSnapshot {
 	return out
 }
 
-func (m *Manager) Status(sessionID string) WorkerStatus {
+func (m *Manager) workerStatus(sessionID string) WorkerStatus {
 	m.mu.Lock()
 	pending := m.pendingSends[sessionID] > 0
 	worker := m.workers[sessionID]
@@ -267,6 +291,32 @@ func (m *Manager) Status(sessionID string) WorkerStatus {
 	status := worker.Status()
 	if pending && status.State == WorkerStateIdle {
 		status.State = WorkerStateRunning
+	}
+	return status
+}
+
+// Status reports the worker's state. A reserved compaction counts as running
+// from the moment it is accepted, before its worker exists.
+func (m *Manager) Status(sessionID string) WorkerStatus {
+	status := m.workerStatus(sessionID)
+	m.mu.Lock()
+	reserved, compacting := m.compacting[sessionID]
+	last, remembered := m.lastCompaction[sessionID]
+	lastCompacted, compactedBefore := m.lastCompacted[sessionID]
+	m.mu.Unlock()
+	if status.LastCompacted == nil && compactedBefore {
+		status.LastCompacted = &lastCompacted
+	}
+	switch {
+	case compacting:
+		if status.State != WorkerStateError {
+			status.State = WorkerStateRunning
+		}
+		if status.Compaction == nil || status.Compaction.State != CompactionRunning {
+			status.Compaction = &reserved
+		}
+	case status.Compaction == nil && remembered:
+		status.Compaction = &last
 	}
 	return status
 }
@@ -328,11 +378,117 @@ func (m *Manager) GetCommands(ctx context.Context, sessionID string) (cmds []Sla
 func (m *Manager) Abort(ctx context.Context, sessionID string) error {
 	m.mu.Lock()
 	worker := m.workers[sessionID]
+	cancelCompaction := m.cancelCompaction[sessionID]
 	m.mu.Unlock()
+	if cancelCompaction != nil && !workerIsCompacting(worker) {
+		// Reserved, but pi has not been asked yet (the worker is still
+		// starting): there is nothing to abort in pi, so stop it here.
+		cancelCompaction()
+		return nil
+	}
 	if worker == nil {
 		return nil
 	}
 	return worker.Abort(ctx)
+}
+
+func workerIsCompacting(worker ChatWorker) bool {
+	if worker == nil {
+		return false
+	}
+	compaction := worker.Status().Compaction
+	return compaction != nil && compaction.State == CompactionRunning
+}
+
+// compactor is implemented by workers that can run pi's compact command.
+type compactor interface {
+	Compact(ctx context.Context, customInstructions string) (Compaction, error)
+}
+
+// StartCompaction reserves the session for a manual compaction and returns
+// the function that runs it. The reservation is what makes compaction
+// single-flight: pi would cancel a running compaction to start a second one,
+// and abort a run to compact. From here until run returns the session reports
+// running and refuses Sends, so no message can reach pi mid-compaction.
+//
+// run must be called exactly once. It blocks until the compaction is over
+// and reports how it ended; failing to start the worker is a failure too.
+func (m *Manager) StartCompaction(sessionID, sessionPath, customInstructions string) (run func(context.Context) Compaction, err error) {
+	m.mu.Lock()
+	if _, compacting := m.compacting[sessionID]; compacting {
+		m.mu.Unlock()
+		return nil, ErrCompacting
+	}
+	if worker := m.workers[sessionID]; worker != nil {
+		status := worker.Status()
+		if status.Compaction != nil && status.Compaction.State == CompactionRunning && status.Compaction.Reason == CompactionReasonManual {
+			m.mu.Unlock()
+			return nil, ErrCompacting
+		}
+		if status.State == WorkerStateRunning {
+			m.mu.Unlock()
+			return nil, ErrWorkerBusy
+		}
+	}
+	if m.pendingSends[sessionID] > 0 {
+		m.mu.Unlock()
+		return nil, ErrWorkerBusy
+	}
+	started := time.Now().UnixMilli()
+	m.compacting[sessionID] = Compaction{State: CompactionRunning, Reason: CompactionReasonManual, StartedAt: started}
+	m.mu.Unlock()
+
+	return func(ctx context.Context) Compaction {
+		ctx, cancel := context.WithCancel(ctx)
+		defer cancel()
+		m.mu.Lock()
+		m.cancelCompaction[sessionID] = cancel
+		m.mu.Unlock()
+		outcome := m.compact(ctx, sessionID, sessionPath, customInstructions)
+		outcome.Reason = CompactionReasonManual
+		if outcome.StartedAt == 0 {
+			outcome.StartedAt = started
+		}
+		if outcome.FinishedAt == 0 {
+			outcome.FinishedAt = time.Now().UnixMilli()
+		}
+		m.mu.Lock()
+		delete(m.compacting, sessionID)
+		delete(m.cancelCompaction, sessionID)
+		m.lastCompaction[sessionID] = outcome
+		if outcome.State == CompactionDone {
+			m.lastCompacted[sessionID] = outcome
+		}
+		m.mu.Unlock()
+		return outcome
+	}, nil
+}
+
+func (m *Manager) compact(ctx context.Context, sessionID, sessionPath, customInstructions string) Compaction {
+	failed := func(err error) Compaction {
+		return Compaction{State: CompactionFailed, Kind: CompactionError, Error: err.Error()}
+	}
+	if err := ctx.Err(); err != nil {
+		return Compaction{State: CompactionCancelled}
+	}
+	worker, err := m.workerFor(sessionID, sessionPath)
+	if err != nil {
+		return failed(err)
+	}
+	if ctx.Err() != nil {
+		// Stopped while the worker was starting: pi is never asked.
+		return Compaction{State: CompactionCancelled}
+	}
+	compactor, ok := worker.(compactor)
+	if !ok {
+		return failed(errors.New("this worker cannot compact"))
+	}
+	outcome, err := compactor.Compact(ctx, customInstructions)
+	if err != nil {
+		// The worker turned out to be busy with something pi started itself.
+		return failed(err)
+	}
+	return outcome
 }
 
 func (m *Manager) EnsureWorker(ctx context.Context, sessionID, sessionPath string) error {
@@ -346,6 +502,8 @@ func (m *Manager) CloseWorker(sessionID string) error {
 	m.mu.Lock()
 	worker := m.workers[sessionID]
 	delete(m.workers, sessionID)
+	delete(m.lastCompaction, sessionID)
+	delete(m.lastCompacted, sessionID)
 	m.mu.Unlock()
 	if worker == nil {
 		return nil

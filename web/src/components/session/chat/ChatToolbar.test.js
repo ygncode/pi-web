@@ -23,6 +23,23 @@ describe('ChatToolbar', () => {
     expect(document.getElementById('pi-chat-model-label').style.display).toBe('');
   });
 
+  it('names the stop button for what it stops', async () => {
+    const toolbar = new ChatToolbarState();
+    toolbar.setStatus('compacting', 'running compacting');
+    render(ChatToolbar, { props: { chatAvailable: true, toolbar } });
+    const cancel = document.getElementById('pi-chat-cancel');
+
+    expect(cancel.style.display).toBe('');
+    expect(cancel.getAttribute('aria-label')).toBe('Cancel compaction');
+    expect(document.getElementById('pi-chat-status').className).toBe(
+      'pi-chat-status running compacting',
+    );
+
+    toolbar.setStatus('running', 'running');
+    await tick();
+    expect(cancel.getAttribute('aria-label')).toBe('Cancel running response');
+  });
+
   it('shows one action: stop while running, queue once there is a draft', async () => {
     const toolbar = new ChatToolbarState();
     toolbar.setStatus('running', 'running');

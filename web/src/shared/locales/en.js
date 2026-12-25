@@ -329,6 +329,42 @@ export default {
   'composer.queuedBehindExternalRun':
     'Queued: this session is running in a terminal. Your message sends when that run finishes.',
   'composer.contextDetails': 'Click for details',
+  'composer.contextUsageAria': 'Context usage, show details',
+  'composer.contextUnknownAfterCompaction':
+    'Context size is unknown right after a compaction. It is measured again with the next response.',
+  'composer.contextEstimatedAfterCompaction':
+    "About {used} of {limit} tokens after compaction (pi's estimate). Measured again with the next response.",
+  'composer.compact': 'Compact context',
+  'composer.compacting': 'Compacting…',
+  'composer.compactingStatus': 'compacting',
+  'composer.compactStarted': 'Compacting context…',
+  'composer.compactDone': 'Context compacted',
+  'composer.compactDoneWithSizes': 'Context compacted: {before} → ~{after} tokens',
+  'composer.compactNothing': 'Nothing to compact yet: this session is too small',
+  'composer.compactAlready': 'Already compacted: nothing new since the last compaction',
+  'composer.compactTimedOut': 'Compaction took too long and was stopped',
+  'composer.compactCancelled': 'Compaction cancelled',
+  'composer.compactFailed': 'Compaction failed: {error}',
+  'composer.compactNoDetail': 'no details',
+  'composer.compactBlockedRunning': 'Wait for the current response to finish, then compact.',
+  'composer.compactBlockedExternal':
+    'This session is running in a terminal. Compact it there, or when that run ends.',
+  'composer.autoCompactDone': 'pi compacted the context automatically',
+  'composer.autoCompactDoneWithSizes':
+    'pi compacted the context automatically: {before} → ~{after} tokens',
+  'composer.autoCompactFailed': 'Automatic compaction failed: {error}',
+  'composer.compactCommandDescription':
+    'Compact the context. Add instructions to say what the summary should keep.',
+  'composer.compactNoImages': '/compact cannot carry images. Remove them, or send them first.',
+  'composer.compactNoAttachments':
+    '/compact cannot carry selected text. Remove the attachment, or send it first.',
+  'composer.compactAlreadyRunning': 'A compaction is already running. Try again when it finishes.',
+  'composer.compactShortcutUnavailable':
+    'No context usage to show yet. Type /compact to compact anyway.',
+  'composer.cancelCompaction': 'Cancel compaction',
+  'composer.compactCannotCancel':
+    'This pi version cannot cancel a compaction (it needs pi 0.85.0 or newer). It will finish on its own.',
+  'composer.queuedBehindCompaction': 'Queued: your message sends when the compaction finishes.',
   'composer.pathCopied': 'Path copied',
 
   // ── Share / export ──
@@ -543,6 +579,7 @@ export default {
   'shortcuts.focusInput': 'Focus chat input',
   'shortcuts.cycleThinking': 'Cycle thinking mode',
   'shortcuts.switchModel': 'Choose/switch model',
+  'shortcuts.compact': 'Compact context (Enter confirms)',
   'shortcuts.submit': 'Submit message (queues while pi is working)',
   'shortcuts.steer': 'Steer the current response',
   'shortcuts.scrollDown': 'Scroll down',

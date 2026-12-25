@@ -329,6 +329,47 @@ export default {
   'composer.queuedBehindExternalRun':
     'キュー待ち: このセッションはターミナルで実行中です。その実行が終了するとメッセージが送信されます。',
   'composer.contextDetails': 'クリックして詳細を表示',
+  'composer.contextUsageAria': 'コンテキスト使用量、詳細を表示',
+  'composer.contextUnknownAfterCompaction':
+    'コンパクション直後はコンテキストサイズが不明です。次の応答で再計測されます。',
+  'composer.contextEstimatedAfterCompaction':
+    'コンパクション後は約 {used} / {limit} トークンです（pi の推定値）。次の応答で再計測されます。',
+  'composer.compact': 'コンテキストをコンパクション',
+  'composer.compacting': 'コンパクション中…',
+  'composer.compactingStatus': 'コンパクション中',
+  'composer.compactStarted': 'コンテキストをコンパクション中…',
+  'composer.compactDone': 'コンテキストをコンパクションしました',
+  'composer.compactDoneWithSizes':
+    'コンテキストをコンパクションしました: {before} → 約 {after} トークン',
+  'composer.compactNothing': 'コンパクションする内容がありません: このセッションはまだ小さすぎます',
+  'composer.compactAlready':
+    'すでにコンパクション済みです: 前回のコンパクション以降に新しい内容はありません',
+  'composer.compactTimedOut': 'コンパクションが長引いたため停止しました',
+  'composer.compactCancelled': 'コンパクションをキャンセルしました',
+  'composer.compactFailed': 'コンパクションに失敗しました: {error}',
+  'composer.compactNoDetail': '詳細なし',
+  'composer.compactBlockedRunning':
+    '現在の応答が終わるまで待ってから、コンパクションしてください。',
+  'composer.compactBlockedExternal':
+    'このセッションはターミナルで実行中です。ターミナルでコンパクションするか、実行が終わるまでお待ちください。',
+  'composer.autoCompactDone': 'pi がコンテキストを自動で圧縮しました',
+  'composer.autoCompactDoneWithSizes':
+    'pi がコンテキストを自動で圧縮しました: {before} → 約{after}トークン',
+  'composer.autoCompactFailed': '自動圧縮に失敗しました: {error}',
+  'composer.compactCommandDescription':
+    'コンテキストを圧縮します。要約に残す内容の指示を追加できます。',
+  'composer.compactNoImages':
+    '/compact では画像を送信できません。画像を削除するか、先に送信してください。',
+  'composer.compactNoAttachments':
+    '/compact では選択したテキストを送信できません。添付ファイルを削除するか、先に送信してください。',
+  'composer.compactAlreadyRunning': '圧縮はすでに実行中です。完了してからもう一度お試しください。',
+  'composer.compactShortcutUnavailable':
+    '表示できるコンテキスト使用量はまだありません。コンパクト化するには /compact と入力してください。',
+  'composer.cancelCompaction': 'コンパクションをキャンセル',
+  'composer.compactCannotCancel':
+    'この pi のバージョンではコンパクションをキャンセルできません（pi 0.85.0 以降が必要です）。完了までお待ちください。',
+  'composer.queuedBehindCompaction':
+    'キューに追加しました: コンパクションが終わるとメッセージが送信されます。',
   'composer.pathCopied': 'パスをコピーしました',
 
   // ── Share / export ──
@@ -547,6 +588,7 @@ export default {
   'shortcuts.focusInput': 'チャット入力欄にフォーカス',
   'shortcuts.cycleThinking': '思考モードを切り替え',
   'shortcuts.switchModel': 'モデルを選択/切り替え',
+  'shortcuts.compact': 'コンテキストをコンパクト化（Enter で確定）',
   'shortcuts.submit': 'メッセージを送信(pi の作業中はキューに追加)',
   'shortcuts.steer': '現在の応答を誘導',
   'shortcuts.scrollDown': '下にスクロール',

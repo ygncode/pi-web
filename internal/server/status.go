@@ -79,6 +79,9 @@ func (s *Server) recomputeAndBroadcastStatus(sessionID string) {
 		return
 	}
 	now := s.computeRunningStatus(sessionID)
+	if now {
+		s.noteRunningKind(sessionID)
+	}
 
 	s.lastKnownMu.Lock()
 	_, was := s.lastKnown[sessionID]
@@ -100,7 +103,9 @@ func (s *Server) recomputeAndBroadcastStatus(sessionID string) {
 	// clients learn the response is ready even when the tab is closed
 	// or the device is locked. Scheduled runs get a schedule-specific push
 	// (shown even in the foreground) instead of the generic one.
-	if was && !now && s.push != nil && !s.disableBackgroundJobs {
+	// A busy period that was only a manual compaction produced no response.
+	compactionOnly := was && !now && s.endedCompactionOnly(sessionID)
+	if was && !now && !compactionOnly && s.push != nil && !s.disableBackgroundJobs {
 		if name, ok := s.scheduleNameForSession(sessionID); ok {
 			s.startTask(func(context.Context) {
 				s.push.NotifyScheduleDone(name, sessionID)

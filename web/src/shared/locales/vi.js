@@ -327,6 +327,43 @@ export default {
   'composer.queuedBehindExternalRun':
     'Đã xếp hàng: phiên này đang chạy trong terminal. Tin nhắn của bạn sẽ được gửi khi phiên chạy đó kết thúc.',
   'composer.contextDetails': 'Nhấp để xem chi tiết',
+  'composer.contextUsageAria': 'Mức sử dụng ngữ cảnh, hiển thị chi tiết',
+  'composer.contextUnknownAfterCompaction':
+    'Kích thước ngữ cảnh chưa xác định ngay sau khi rút gọn. Kích thước sẽ được đo lại trong phản hồi tiếp theo.',
+  'composer.contextEstimatedAfterCompaction':
+    'Khoảng {used} trên {limit} token sau khi rút gọn (ước tính của pi). Sẽ được đo lại trong phản hồi tiếp theo.',
+  'composer.compact': 'Rút gọn ngữ cảnh',
+  'composer.compacting': 'Đang rút gọn…',
+  'composer.compactingStatus': 'đang rút gọn',
+  'composer.compactStarted': 'Đang rút gọn ngữ cảnh…',
+  'composer.compactDone': 'Đã rút gọn ngữ cảnh',
+  'composer.compactDoneWithSizes': 'Đã rút gọn ngữ cảnh: {before} → ~{after} token',
+  'composer.compactNothing': 'Chưa có gì để rút gọn: phiên này quá ngắn',
+  'composer.compactAlready': 'Đã rút gọn: không có gì mới kể từ lần rút gọn trước',
+  'composer.compactTimedOut': 'Rút gọn mất quá nhiều thời gian và đã bị dừng',
+  'composer.compactCancelled': 'Đã hủy rút gọn',
+  'composer.compactFailed': 'Rút gọn thất bại: {error}',
+  'composer.compactNoDetail': 'không có chi tiết',
+  'composer.compactBlockedRunning': 'Hãy đợi phản hồi hiện tại hoàn tất, rồi rút gọn.',
+  'composer.compactBlockedExternal':
+    'Phiên này đang chạy trong terminal. Hãy rút gọn tại đó hoặc đợi phiên chạy xong.',
+  'composer.autoCompactDone': 'pi đã tự động rút gọn ngữ cảnh',
+  'composer.autoCompactDoneWithSizes': 'pi đã tự động rút gọn ngữ cảnh: {before} → ~{after} token',
+  'composer.autoCompactFailed': 'Tự động rút gọn không thành công: {error}',
+  'composer.compactCommandDescription':
+    'Thu gọn ngữ cảnh. Thêm hướng dẫn để nêu rõ những gì bản tóm tắt cần giữ lại.',
+  'composer.compactNoImages':
+    '/compact không thể gửi kèm hình ảnh. Hãy xóa chúng hoặc gửi chúng trước.',
+  'composer.compactNoAttachments':
+    '/compact không thể mang theo văn bản đã chọn. Hãy xóa tệp đính kèm hoặc gửi trước.',
+  'composer.compactAlreadyRunning': 'Đang có một lần thu gọn chạy. Hãy thử lại khi hoàn tất.',
+  'composer.compactShortcutUnavailable':
+    'Chưa có mức sử dụng ngữ cảnh nào để hiển thị. Nhập /compact để thu gọn dù vậy.',
+  'composer.cancelCompaction': 'Hủy rút gọn',
+  'composer.compactCannotCancel':
+    'Phiên bản pi này không thể hủy thao tác rút gọn (cần pi 0.85.0 trở lên). Thao tác sẽ tự hoàn tất.',
+  'composer.queuedBehindCompaction':
+    'Đã xếp hàng: tin nhắn sẽ được gửi khi thao tác rút gọn hoàn tất.',
   'composer.pathCopied': 'Đã sao chép đường dẫn',
 
   // ── Share / export ──
@@ -545,6 +582,7 @@ export default {
   'shortcuts.focusInput': 'Tập trung vào ô nhập trò chuyện',
   'shortcuts.cycleThinking': 'Chuyển chế độ suy nghĩ',
   'shortcuts.switchModel': 'Chọn/đổi mô hình',
+  'shortcuts.compact': 'Thu gọn ngữ cảnh (Enter để xác nhận)',
   'shortcuts.submit': 'Gửi tin nhắn (xếp vào hàng đợi khi pi đang làm việc)',
   'shortcuts.steer': 'Định hướng phản hồi hiện tại',
   'shortcuts.scrollDown': 'Cuộn xuống',

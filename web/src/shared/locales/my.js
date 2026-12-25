@@ -331,6 +331,47 @@ export default {
   'composer.queuedBehindExternalRun':
     'တန်းစီထားသည်- ဤဆက်ရှင်ကို terminal တွင် လုပ်ဆောင်နေသည်။ ထိုလုပ်ဆောင်မှုပြီးဆုံးသောအခါ သင့်စာကို ပို့ပေးပါမည်။',
   'composer.contextDetails': 'အသေးစိတ်အတွက် နှိပ်ပါ',
+  'composer.contextUsageAria': 'Context အသုံးပြုမှု၊ အသေးစိတ်ပြရန်',
+  'composer.contextUnknownAfterCompaction':
+    'compaction ပြီးပြီးချင်း Context အရွယ်အစားကို မသိနိုင်ပါ။ နောက်တုံ့ပြန်မှုတွင် ထပ်မံတိုင်းတာပါမည်။',
+  'composer.contextEstimatedAfterCompaction':
+    'compaction ပြီးနောက် token {limit} ထဲမှ {used} ခန့် (pi ၏ ခန့်မှန်းချက်)။ နောက်တုံ့ပြန်မှုတွင် ထပ်မံတိုင်းတာပါမည်။',
+  'composer.compact': 'Context ကို ကျစ်လျစ်အောင်လုပ်ရန်',
+  'composer.compacting': 'ကျစ်လျစ်အောင် လုပ်နေသည်…',
+  'composer.compactingStatus': 'ကျစ်လျစ်အောင် လုပ်နေသည်',
+  'composer.compactStarted': 'Context ကို ကျစ်လျစ်အောင် လုပ်နေသည်…',
+  'composer.compactDone': 'Context ကို ကျစ်လျစ်အောင် လုပ်ပြီးပါပြီ',
+  'composer.compactDoneWithSizes':
+    'Context ကို ကျစ်လျစ်အောင် လုပ်ပြီးပါပြီ: {before} → ~{after} token',
+  'composer.compactNothing': 'ကျစ်လျစ်အောင် လုပ်စရာ မရှိသေးပါ: ဤဆက်ရှင်သည် သေးငယ်လွန်းသည်',
+  'composer.compactAlready': 'ကျစ်လျစ်အောင် လုပ်ပြီးပါပြီ: နောက်ဆုံးလုပ်ပြီးကတည်းက အသစ်မရှိပါ',
+  'composer.compactTimedOut': 'ကျစ်လျစ်အောင် လုပ်ခြင်း အချိန်ကြာလွန်းသဖြင့် ရပ်လိုက်ပါပြီ',
+  'composer.compactCancelled': 'ကျစ်လျစ်အောင် လုပ်ခြင်းကို ပယ်ဖျက်လိုက်ပါပြီ',
+  'composer.compactFailed': 'ကျစ်လျစ်အောင် လုပ်ခြင်း မအောင်မြင်ပါ: {error}',
+  'composer.compactNoDetail': 'အသေးစိတ် မရှိပါ',
+  'composer.compactBlockedRunning':
+    'ကျစ်လျစ်အောင် မလုပ်မီ လက်ရှိတုံ့ပြန်မှု ပြီးဆုံးသည်အထိ စောင့်ပါ။',
+  'composer.compactBlockedExternal':
+    'ဤဆက်ရှင်သည် terminal တွင် လုပ်ဆောင်နေသည်။ ထိုနေရာတွင် ကျစ်လျစ်အောင် လုပ်ပါ၊ သို့မဟုတ် လုပ်ဆောင်မှု ပြီးဆုံးသည့်အခါ လုပ်ပါ။',
+  'composer.autoCompactDone': 'pi က context ကို အလိုအလျောက် ချုံ့လိုက်သည်',
+  'composer.autoCompactDoneWithSizes':
+    'pi က context ကို အလိုအလျောက် ချုံ့လိုက်သည်: {before} → ~{after} tokens',
+  'composer.autoCompactFailed': 'အလိုအလျောက် ချုံ့ခြင်း မအောင်မြင်ပါ: {error}',
+  'composer.compactCommandDescription':
+    'အကြောင်းအရာကို အကျဉ်းချုပ်ပါ။ အကျဉ်းချုပ်တွင် မည်သည့်အရာများကို ထိန်းသိမ်းရမည်ကို ညွှန်ကြားချက်များ ထည့်ပါ။',
+  'composer.compactNoImages':
+    '/compact ဖြင့် ပုံများကို ထည့်သွင်းပို့ဆောင်၍ မရပါ။ ၎င်းတို့ကို ဖယ်ရှားပါ၊ သို့မဟုတ် အရင်ပို့ပါ။',
+  'composer.compactNoAttachments':
+    '/compact သည် ရွေးထားသောစာသားကို ထည့်မပို့နိုင်ပါ။ ပူးတွဲဖိုင်ကို ဖယ်ရှားပါ၊ သို့မဟုတ် အရင်ပို့ပါ။',
+  'composer.compactAlreadyRunning':
+    'ကျစ်လျစ်အောင် လုပ်ဆောင်မှုတစ်ခု လုပ်ဆောင်နေပြီးဖြစ်သည်။ ပြီးဆုံးသောအခါ ထပ်ကြိုးစားပါ။',
+  'composer.compactShortcutUnavailable':
+    'ပြသရန် context အသုံးပြုမှု မရှိသေးပါ။ မည်သို့ပင်ဖြစ်စေ ချုံ့ရန် /compact ဟု ရိုက်ထည့်ပါ။',
+  'composer.cancelCompaction': 'ကျစ်လျစ်အောင် လုပ်ခြင်းကို ပယ်ဖျက်ရန်',
+  'composer.compactCannotCancel':
+    'ဤ pi ဗားရှင်းတွင် ကျစ်လျစ်အောင် လုပ်ခြင်းကို ပယ်ဖျက်၍ မရပါ (pi 0.85.0 သို့မဟုတ် ပိုသစ်သောဗားရှင်း လိုအပ်သည်)။ အလိုအလျောက် ပြီးဆုံးပါမည်။',
+  'composer.queuedBehindCompaction':
+    'တန်းစီထားပါပြီ: ကျစ်လျစ်အောင် လုပ်ခြင်းပြီးဆုံးသောအခါ သင့်စာကို ပို့ပါမည်။',
   'composer.pathCopied': 'လမ်းကြောင်း ကူးယူပြီး',
 
   // ── Share / export ──
@@ -553,6 +594,7 @@ export default {
   'shortcuts.focusInput': 'ချတ်ထည့်သွင်းမှု အာရုံစိုက်',
   'shortcuts.cycleThinking': 'တွေးခေါ်မှု မုဒ် ပြောင်း',
   'shortcuts.switchModel': 'မော်ဒယ် ရွေး/ပြောင်း',
+  'shortcuts.compact': 'context ကို ချုံ့ရန် (Enter ဖြင့် အတည်ပြုပါ)',
   'shortcuts.submit': 'စာပို့ရန် (pi အလုပ်လုပ်နေစဉ် တန်းစီထားမည်)',
   'shortcuts.steer': 'လက်ရှိတုံ့ပြန်မှုကို ဦးတည်ရန်',
   'shortcuts.scrollDown': 'အောက်သို့ လှိမ့်',

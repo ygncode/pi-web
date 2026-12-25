@@ -1,65 +1,68 @@
 # Mga Keyboard Shortcut
 
-## Pahina ng session (`/session?id=...`)
+## Pahina ng Session (`/session?id=...`)
 
-Kapag binuksan mo ang pi-web (`/`), dederetso ito sa pinakabago mong session, kaya ito ang mga shortcut na gagamitin mo saanman.
+Kapag binuksan ang pi-web (`/`), direkta itong pupunta sa pinakabago mong session, kaya magagamit mo ang mga shortcut na ito saanman.
 
-### Pag-scroll ng pahina (istilong Vim)
+### Pag-scroll sa pahina (estilong vim)
 
-Gumagana ang mga ito kapag ang focus ay **wala** sa isang input, textarea, o contenteditable na elemento.
+Gumagana ang mga ito kapag **wala** sa input, textarea, o contenteditable element ang focus.
 
 | Shortcut | Aksyon |
 |----------|--------|
 | `j` | Mag-scroll pababa nang 300px |
 | `k` | Mag-scroll pataas nang 300px |
-| `g g` | Mag-scroll sa itaas ng pahina |
-| `G` (Shift+G) | Mag-scroll sa ibaba ng pahina |
-| `I` (Shift+I) | I-focus ang textarea ng chat composer |
-| `Escape` | Alisin ang focus sa aktibong input para gumana ang pag-navigate gamit ang j/k |
+| `g g` | Mag-scroll sa pinakataas ng pahina |
+| `G` (Shift+G) | Mag-scroll sa pinakailalim ng pahina |
+| `I` (Shift+I) | Ilipat ang focus sa textarea ng chat composer |
+| `Escape` | Alisin ang focus sa aktibong input para gumana ang j/k navigation |
 
-### Sidebar at pag-navigate
+### Sidebar at navigation
 
 | Shortcut | Konteksto | Aksyon |
-|----------|---------|--------|
-| `⌘B` / `Ctrl+B` | Buong pahina | Ipakita o itago ang sidebar |
-| `⌘K` / `Ctrl+K` | Buong pahina | Buksan ang palette ng listahan ng session |
-| `⌘T` / `Ctrl+T` | Buong pahina | Bagong session |
-| `⌘P` / `Ctrl+P` | Buong pahina | Buksan o isara ang dialog ng pamamahala ng mga proyekto |
-| `⌘/` / `Ctrl+/` | Buong pahina | Ipakita ang modal ng mga keyboard shortcut |
-| `⌘,` / `Ctrl+,` | Buong pahina | Buksan ang mga setting |
-| `⌘⇧L` / `Ctrl+Shift+L` | Buong pahina | Lumipat sa susunod na tema (Dark → Light → Nord → Dracula → Christmas 2026 → New Year 2027 → Custom → sarili mong mga tema) |
-| `⌘⇧N` / `Ctrl+Shift+N` | Buong pahina | Ipakita o itago ang kanang sidebar (scratchpad, mga anotasyon, mga artifact) |
+|---------|---------|--------|
+| `⌘B` / `Ctrl+B` | Antas ng pahina | Ipakita o itago ang sidebar |
+| `⌘K` / `Ctrl+K` | Antas ng pahina | Buksan ang palette ng listahan ng session |
+| `⌘T` / `Ctrl+T` | Antas ng pahina | Bagong session |
+| `⌘P` / `Ctrl+P` | Antas ng pahina | Buksan o isara ang dialog ng pamamahala ng mga proyekto |
+| `⌘/` / `Ctrl+/` | Antas ng pahina | Ipakita ang modal ng mga keyboard shortcut |
+| `⌘,` / `Ctrl+,` | Antas ng pahina | Buksan ang mga setting |
+| `⌘⇧L` / `Ctrl+Shift+L` | Antas ng pahina | Lumipat sa susunod na tema (Dark → Light → Nord → Dracula → Christmas 2026 → New Year 2027 → Custom → sarili mong mga tema) |
+| `⌘⇧N` / `Ctrl+Shift+N` | Antas ng pahina | Ipakita o itago ang kanang sidebar (scratchpad, mga anotasyon, artifact) |
 
-> Ang `⌘K` at `⌘T` ay mga shortcut din ng browser (i-focus ang address bar / bagong tab). Maaaring saluhin ng browser ang mga ito maliban kung ang focus ay nasa loob ng isang text input.
+> Shortcut din sa browser ang `⌘K` at `⌘T` (pag-focus sa address bar / bagong tab). Maaaring saluhin ng browser ang mga ito maliban kung nasa loob ng text input ang focus.
 
 ### Chat composer
 
 | Shortcut | Konteksto | Aksyon |
-|----------|---------|--------|
-| `Enter` | Textarea ng chat | Ipadala ang mensahe (ipinipila ito kung nagtatrabaho pa ang pi) |
-| `Ctrl+Enter` / `⌘Enter` | Textarea ng chat | Gabayan ang kasalukuyang tugon gamit ang mensaheng ito |
-| `Shift+Enter` | Textarea ng chat | Maglagay ng bagong linya |
-| `Shift+Tab` | Textarea ng chat | Lumipat sa susunod na antas ng pag-iisip (`off` → `minimal` → … → `xhigh` → `off`) |
-| `Ctrl+I` / `Ctrl+L` | Textarea ng chat | Buksan ang popup ng pagpili ng model (mag-type para mag-filter, Enter para pumili, babalik ang focus sa textarea) |
+|---------|---------|--------|
+| `Enter` | Chat textarea | Isumite ang mensahe (ilalagay ito sa pila kung gumagana pa si pi) |
+| `Ctrl+Enter` / `⌘Enter` | Chat textarea | Gabayan ang kasalukuyang tugon gamit ang mensaheng ito |
+| `Shift+Enter` | Chat textarea | Maglagay ng bagong linya |
+| `Shift+Tab` | Chat textarea | Lumipat sa susunod na antas ng pag-iisip (`off` → `minimal` → … → `xhigh` → `off`) |
+| `Ctrl+I` | Chat textarea | Buksan ang popup ng pagpili ng modelo (mag-type para mag-filter, Enter para pumili, babalik ang focus sa textarea) |
+| `Ctrl+L` | Chat textarea | Buksan ang context popover na napili ang **Compact context**. Pindutin ang `Enter` para i-compact, o `Escape` para bumalik sa textarea |
 
-### Mga popup ng slash-command at @mention
+> `Ctrl` pa rin ang `Ctrl+L` sa macOS; mananatiling para sa address bar ng browser ang `⌘L`. Bago dumating ang compaction, pangalawang shortcut para sa pagpili ng modelo ang `Ctrl+L`.
+
+### Mga popup ng slash command at @mention
 
 | Shortcut | Konteksto | Aksyon |
-|----------|---------|--------|
-| `/` | Simula ng mensahe | Buksan ang palette ng prompt template / skill |
-| `@` | Kahit saan sa mensahe | Buksan ang autocomplete ng file at folder |
+|---------|---------|--------|
+| `/` | Simula ng mensahe | Buksan ang palette ng prompt template / skill. Kino-compact ng `/compact` ang context; sinasabi ng kasunod na teksto kay pi kung ano ang dapat panatilihin sa buod |
+| `@` | Kahit saan sa mensahe | Buksan ang autocomplete ng mga file at folder |
 | `ArrowUp` / `ArrowDown` | Bukas ang popup | Mag-navigate sa listahan |
 | `Enter` / `Tab` | Bukas ang popup | Ipasok ang naka-highlight na item |
 | `Escape` | Bukas ang popup | Isara ang popup |
 
 ### Mga nakapilang mensahe
 
-Gumagana ang mga ito habang nakikita ang panel ng pila at walang laman ang textarea ng chat (o ang focus ay nasa labas ng anumang input).
+Gumagana ang mga ito habang ipinapakita ang panel ng pila at walang laman ang chat textarea (o nasa labas ng anumang input ang focus).
 
 | Shortcut | Aksyon |
 |----------|--------|
 | `ArrowUp` / `ArrowDown` | Lumipat sa pagitan ng mga nakapilang mensahe |
-| `Enter` | Ipadala na ngayon ang naka-highlight na nakapilang mensahe |
+| `Enter` | Ipadala agad ang naka-highlight na nakapilang mensahe |
 | `E` | I-edit ang naka-highlight na nakapilang mensahe |
 | `Backspace` / `Delete` | Alisin ang naka-highlight na mensahe |
 | `Escape` | Umalis sa pila at bumalik sa textarea |
@@ -67,22 +70,22 @@ Gumagana ang mga ito habang nakikita ang panel ng pila at walang laman ang texta
 ### Mga toggle ng visibility ng entry
 
 | Shortcut | Konteksto | Aksyon |
-|----------|---------|--------|
-| `t` | Kapag ang focus ay **wala** sa isang input/textarea | Ipakita o itago ang pag-iisip |
-| `o` | Kapag ang focus ay **wala** sa isang input/textarea | Ipakita o itago ang mga tool |
-| `p` | Kapag ang focus ay **wala** sa isang input/textarea | Ipakita o itago ang mga output ng tool |
+|---------|---------|--------|
+| `t` | Kapag **wala** sa input/textarea ang focus | Ipakita o itago ang pag-iisip |
+| `o` | Kapag **wala** sa input/textarea ang focus | Ipakita o itago ang mga tool |
+| `p` | Kapag **wala** sa input/textarea ang focus | Ipakita o itago ang mga output ng tool |
 
 ### Mga palette, menu at sheet
 
 | Shortcut | Konteksto | Aksyon |
-|----------|---------|--------|
-| `Escape` | Buong pahina | Isara ang anumang bukas na palette, menu, o sheet; burahin ang paghahanap sa outline |
-| `⌘K` / `Ctrl+K` | Buong pahina | Buksan ang palette ng listahan ng session |
-| `ArrowUp` / `ArrowDown` | Palette ng listahan ng session | Mag-navigate sa mga resultang session |
-| `Enter` | Palette ng listahan ng session | Buksan ang napiling (o unang) session |
-| `ArrowUp` / `ArrowDown` | Popup ng pagpili ng model | Mag-navigate sa listahan ng model |
-| `Enter` | Popup ng pagpili ng model | Piliin ang naka-highlight na model |
+|---------|---------|--------|
+| `Escape` | Antas ng pahina | Isara ang anumang bukas na palette, menu, o sheet; burahin ang paghahanap sa outline |
+| `⌘K` / `Ctrl+K` | Antas ng pahina | Buksan ang palette ng listahan ng session |
+| `ArrowUp` / `ArrowDown` | Palette ng listahan ng session | Mag-navigate sa mga resulta ng session |
+| `Enter` | Palette ng listahan ng session | Buksan ang napili (o unang) session |
+| `ArrowUp` / `ArrowDown` | Popup ng pagpili ng modelo | Mag-navigate sa listahan ng mga modelo |
+| `Enter` | Popup ng pagpili ng modelo | Piliin ang naka-highlight na modelo |
 | `ArrowUp` / `ArrowDown` | Modal ng fork | Mag-navigate sa mga mensahe |
 | `Enter` | Modal ng fork | Mag-fork mula sa naka-highlight na mensahe |
-| `Tab` | Full-screen na sheet | Paikutin ang focus sa loob ng sheet |
-| `Escape` | Full-screen na sheet | Isara ang sheet |
+| `Tab` | Full-screen sheet | Ilipat ang focus sa loob ng sheet |
+| `Escape` | Full-screen sheet | Isara ang sheet |

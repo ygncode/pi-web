@@ -30,7 +30,9 @@ export function setupSessionGlobals({ windowImpl, documentImpl }) {
   // Done-notifier (desktop notification + app badge when a worker finishes).
   doneNotifier.setupDoneNotifyToggle({ documentImpl, windowImpl: target });
   doneNotifier.setupAppBadgeClearing({ documentImpl, windowImpl: target });
-  on(target, 'pi-worker-done', () => {
+  on(target, 'pi-worker-done', (event) => {
+    // A session that was busy only compacting has no response to announce.
+    if (event?.detail?.compactionOnly) return;
     doneNotifier.notifyDone({ documentImpl, windowImpl: target });
   });
 

@@ -23,6 +23,7 @@
 // or found after a reload) are covered by the event's own `steer` flag.
 import { showToast } from '../../../shared/toast.js';
 import { t } from '../../../shared/i18n.js';
+import { parseCompactCommand } from './slash-command.js';
 
 function imagesToFiles(images = [], FileImpl = File) {
   return images.map((image, index) => {
@@ -52,6 +53,8 @@ export function setupSteerQueue({
   updateSendEnabled = () => {},
   queueApi = null,
   getLiveEntries = null,
+  // Why a compaction cannot start right now ('' when it can).
+  compactBlocked = () => '',
   notify = (message) => showToast(message, { duration: 4000 }),
   FileImpl = File,
 } = {}) {
@@ -114,9 +117,34 @@ export function setupSteerQueue({
   async function sendNow(id) {
     const focused = store.items.find((it) => it.id === id);
     if (!focused || focused.kind !== 'queued') return;
+    // A queued "/compact …" cannot be steered into a response: it compacts or
+    // it waits. Leave the row where it is while it cannot start, rather than
+    // taking it off the server and then having nothing to run.
+    const isCompact = parseCompactCommand(focused.text) !== null;
+    if (isCompact) {
+      const reason = compactBlocked();
+      if (reason) {
+        notify(reason);
+        return;
+      }
+    }
     const taken = await takeQueued(focused);
     if (!taken) return;
-    void sendChatMessage(taken.message, taken.files);
+    if (!isCompact) {
+      void sendChatMessage(taken.message, taken.files);
+      return;
+    }
+    // Refused after all (the server saw something this tab had not yet):
+    // the row is already off the server, so queue it again.
+    if (!(await sendChatMessage(taken.message, taken.files))) {
+      await store
+        .enqueueQueued({
+          message: taken.message,
+          displayText: taken.displayText,
+          files: taken.files,
+        })
+        .catch(() => {});
+    }
   }
 
   async function edit(id) {

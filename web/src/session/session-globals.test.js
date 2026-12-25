@@ -54,6 +54,26 @@ describe('setupSessionGlobals — keyboard shortcuts', () => {
     setSessionPaletteApi(null);
   });
 
+  it('plays the done sound for a finished response but not for a compaction', () => {
+    localStorage.setItem('pi-share:v1:notify-on-done', 'true');
+    const played = [];
+    const OriginalAudio = window.Audio;
+    window.Audio = function (src) {
+      played.push(src);
+      return { play: () => Promise.resolve(), volume: 0 };
+    };
+    try {
+      window.dispatchEvent(new CustomEvent('pi-worker-done', { detail: { compactionOnly: true } }));
+      expect(played).toEqual([]);
+
+      window.dispatchEvent(new CustomEvent('pi-worker-done', { detail: {} }));
+      expect(played).toHaveLength(1);
+    } finally {
+      window.Audio = OriginalAudio;
+      localStorage.removeItem('pi-share:v1:notify-on-done');
+    }
+  });
+
   it('Cmd+K calls the Svelte command-palette runtime when present', () => {
     const open = vi.fn();
     setSessionPaletteApi({ open });

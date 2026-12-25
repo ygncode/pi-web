@@ -3,6 +3,7 @@ import {
   filterCommands,
   groupCommands,
   isPaletteCommand,
+  parseCompactCommand,
   parseSlashTrigger,
   renderCommandList,
   setupSlashCommands,
@@ -32,6 +33,37 @@ describe('parseSlashTrigger', () => {
     expect(parseSlashTrigger('hello /skill', 12)).toBeNull();
     expect(parseSlashTrigger('src/foo', 7)).toBeNull();
     expect(parseSlashTrigger('', 0)).toBeNull();
+  });
+});
+
+describe('parseCompactCommand', () => {
+  it.each([
+    ['/compact', ''],
+    ['  /compact  ', ''],
+    ['/compact keep the API decisions', 'keep the API decisions'],
+    ['/compact   padded  ', 'padded'],
+    ['/compact\nfocus on the tests\nand the plan', 'focus on the tests\nand the plan'],
+    ['/compact\tfocus', 'focus'],
+  ])('%j compacts with instructions %j', (message, customInstructions) => {
+    expect(parseCompactCommand(message)).toEqual({ customInstructions });
+  });
+
+  // The same table as internal/chat/compact_test.go: both sides must agree,
+  // or one of them would let the text through to the model.
+  it.each([
+    '/compactor',
+    '/compact-all',
+    '/compact:now',
+    '/Compact',
+    'please /compact',
+    '/ compact',
+    '//compact',
+    '/skill:compact',
+    '',
+    null,
+    undefined,
+  ])('%j is not the command', (message) => {
+    expect(parseCompactCommand(message)).toBeNull();
   });
 });
 
@@ -147,8 +179,39 @@ describe('setupSlashCommands controller', () => {
     // btw is an extension command and must be filtered out: only the prompt
     // and skill commands run an agent turn and reach the palette.
     const items = document.querySelectorAll('.slash-item');
-    expect(items).toHaveLength(2);
-    expect([...items].some((el) => el.dataset.insert === 'btw')).toBe(false);
+    expect([...items].map((item) => item.dataset.insert)).toEqual([
+      'compact',
+      'workon',
+      'skill:memory',
+    ]);
+    el.remove();
+  });
+
+  it('offers /compact at once, before pi has answered, and when pi has no commands', async () => {
+    const el = createDom();
+    let answer;
+    const getCommands = vi.fn(() => new Promise((resolve) => (answer = resolve)));
+    setupSlashCommands({ documentImpl: document, sessionId: 's', chatApi: { getCommands } });
+    const textarea = document.getElementById('pi-chat-message');
+
+    typeSlash(textarea, '/');
+    const names = () => [...document.querySelectorAll('.slash-item')].map((i) => i.dataset.insert);
+    expect(names()).toEqual(['compact']);
+    expect(document.querySelector('.slash-group').textContent).toBe('pi-web');
+    expect(document.querySelector('.slash-item-desc').textContent).toContain('Compact the context');
+
+    answer({ ok: false });
+    await flush();
+    expect(names()).toEqual(['compact']);
+    el.remove();
+  });
+
+  it('completes /compact from the palette, ready for instructions', async () => {
+    const { el, api, textarea } = setup();
+    typeSlash(textarea, '/comp');
+    await flush();
+    expect(api.handleKeydown(new KeyboardEvent('keydown', { key: 'Enter' }))).toBe(true);
+    expect(textarea.value).toBe('/compact ');
     el.remove();
   });
 

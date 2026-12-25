@@ -1,3 +1,6 @@
+import { t } from '../../../shared/i18n.js';
+import { COMPACTING_STATUS_CLASS } from './chat-toolbar-state.svelte.js';
+
 export function setupWorkerStatusPolling({
   windowImpl = window,
   chatApi,
@@ -12,6 +15,7 @@ export function setupWorkerStatusPolling({
   setKnownThinkingLevel = () => {},
   setExternalRun = () => {},
   setExtensionStatuses = () => {},
+  setCompaction = () => {},
   getWorkerModelUpdate = () => null,
   setIntervalImpl = windowImpl.setInterval?.bind(windowImpl),
   clearIntervalImpl = windowImpl.clearInterval?.bind(windowImpl),
@@ -21,6 +25,9 @@ export function setupWorkerStatusPolling({
   let inflight = false;
   let pending = false;
   let lastWorkerState = null;
+  // Whether the current busy period has included an agent run. A manual
+  // compaction makes the session busy without one.
+  let runSeen = false;
 
   async function refresh() {
     if (inflight) {
@@ -40,14 +47,26 @@ export function setupWorkerStatusPolling({
         : '';
       if (apiModelLabel) setKnownModelLabel(apiModelLabel);
       if (data.thinkingLevel) setKnownThinkingLevel(data.thinkingLevel);
-      if (data.state === 'running') setStatus('running', 'running');
+      const compacting =
+        data.compaction?.state === 'running' && data.compaction.reason === 'manual';
+      if (data.state === 'running') {
+        // pi also compacts by itself in the middle of a response (context
+        // nearly full, or overflowed). That is still a response in progress:
+        // same label, but the ordinary running state.
+        const autoCompacting = data.compaction?.state === 'running' && !compacting;
+        if (compacting) setStatus(t('composer.compactingStatus'), COMPACTING_STATUS_CLASS);
+        else setStatus(autoCompacting ? t('composer.compactingStatus') : 'running', 'running');
+      }
       if (data.state === 'idle') setStatus('idle', '');
       if (data.state === 'error') setStatus(data.error || 'worker error', 'error');
       setExternalRun(data.state === 'running' && !!data.external);
       setExtensionStatuses(data.extensionStatuses || []);
+      setCompaction(data.compaction || null, data.lastCompacted || null);
       // Includes the first poll after page load, so a run started outside this
       // tab (or one in progress across a reload) still gets its working preview.
-      if (lastWorkerState !== 'running' && data.state === 'running') {
+      // A compaction is not a response: no working preview for it.
+      if (data.state === 'running' && !compacting && !runSeen) {
+        runSeen = true;
         try {
           windowImpl.dispatchEvent(new CustomEventImpl('pi-worker-running'));
         } catch {
@@ -55,12 +74,16 @@ export function setupWorkerStatusPolling({
         }
       }
       if (lastWorkerState === 'running' && data.state === 'idle') {
+        // compactionOnly: the session was busy, but no response was produced,
+        // so there is nothing to announce as ready.
+        const detail = { compactionOnly: !runSeen };
         try {
-          windowImpl.dispatchEvent(new CustomEventImpl('pi-worker-done'));
+          windowImpl.dispatchEvent(new CustomEventImpl('pi-worker-done', { detail }));
         } catch {
           // Some tests/environments may not support constructing events.
         }
       }
+      if (data.state && data.state !== 'running') runSeen = false;
       if (data.state) lastWorkerState = data.state;
       setModelLabel(getKnownModelLabel());
       setThinkingLabel(getKnownThinkingLevel());
@@ -89,12 +112,16 @@ export function setupWorkerStatusPolling({
     updateContextUsage();
   };
   windowImpl.addEventListener?.('pi-session-reload', onSessionReload);
+  // The server says a compaction started or ended: look now, not at the next poll.
+  const onCompactionEvent = () => void refresh();
+  windowImpl.addEventListener?.('pi-compaction-event', onCompactionEvent);
 
   return {
     refresh,
     dispose: () => {
       if (pollTimer != null) clearIntervalImpl?.(pollTimer);
       windowImpl.removeEventListener?.('pi-session-reload', onSessionReload);
+      windowImpl.removeEventListener?.('pi-compaction-event', onCompactionEvent);
     },
   };
 }

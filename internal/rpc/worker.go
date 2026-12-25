@@ -56,6 +56,21 @@ type piRPCWorker struct {
 	// republish the same line often (on every tool call or timer tick), so a
 	// cleared line stays hidden until its text actually changes.
 	dismissedStatusText map[string]string
+	// compaction is the compaction in progress or how the last one ended.
+	compaction *workers.Compaction
+	// lastCompacted is the last compaction that succeeded (see WorkerStatus).
+	lastCompacted *workers.Compaction
+	// manualCompaction is non-nil while Compact is in flight and is closed
+	// when it returns.
+	manualCompaction chan struct{}
+	// compactionCancelRequested records that the user stopped the manual
+	// compaction, so its failure is reported as a cancellation.
+	compactionCancelRequested bool
+	compactionSink            CompactionSink
+	// promptsStarting counts prompts between their compaction check and the
+	// moment the worker reports running, so a compaction cannot slip in
+	// between and have pi reject the prompt.
+	promptsStarting int
 }
 
 func (w *piRPCWorker) touch() {
@@ -127,8 +142,9 @@ func sessionHeaderCWD(sessionPath string) string {
 
 // WorkerSinks receives live events from a worker. Either sink may be nil.
 type WorkerSinks struct {
-	Stream StreamEventSink
-	Run    RunEventSink
+	Stream     StreamEventSink
+	Run        RunEventSink
+	Compaction CompactionSink
 }
 
 func NewPiWorkerWithStream(sessionPath string, sinks WorkerSinks) (workers.ChatWorker, error) {
@@ -158,6 +174,8 @@ func NewPiWorkerWithStream(sessionPath string, sinks WorkerSinks) (workers.ChatW
 		streamSink:    sinks.Stream,
 		streamPreview: &streamPreviewAccumulator{},
 		runSink:       sinks.Run,
+
+		compactionSink: sinks.Compaction,
 	}
 	if err := cmd.Start(); err != nil {
 		return nil, err
@@ -180,13 +198,32 @@ func NewPiWorkerWithStream(sessionPath string, sinks WorkerSinks) (workers.ChatW
 	return worker, nil
 }
 
+// ErrCompactAsPrompt refuses "/compact" as a prompt. pi's prompt path does
+// not know the command, so the model would get it as text; callers compact
+// through Compact instead. This is the last line: nothing gets past it.
+var ErrCompactAsPrompt = errors.New("/compact is not a prompt; use the compact command")
+
 func (w *piRPCWorker) Prompt(ctx context.Context, chat chat.Request) error {
+	if isCompactCommand(chat.Message) {
+		return ErrCompactAsPrompt
+	}
 	w.touch()
 	w.mu.Lock()
+	if w.manualCompactionRunningLocked() {
+		// pi rejects prompts during a manual compaction. Refusing here, before
+		// anything is written, keeps the worker healthy and lets the caller
+		// hold the message until the compaction is over.
+		w.mu.Unlock()
+		return workers.ErrCompacting
+	}
 	streaming := w.status.State == workers.WorkerStateRunning
+	w.promptsStarting++
 	w.mu.Unlock()
 	if !streaming {
 		if err := w.syncIfFileChanged(ctx); err != nil {
+			w.mu.Lock()
+			w.promptsStarting--
+			w.mu.Unlock()
 			return err
 		}
 		// Only here, right before pi-web writes anyway: set_model appends a
@@ -194,6 +231,7 @@ func (w *piRPCWorker) Prompt(ctx context.Context, chat chat.Request) error {
 		w.restoreModelIfLost(ctx)
 	}
 	w.mu.Lock()
+	w.promptsStarting--
 	w.status = workers.WorkerStatus{State: workers.WorkerStateRunning}
 	w.mu.Unlock()
 	id := w.nextID()
@@ -302,6 +340,15 @@ func (w *piRPCWorker) SetThinkingLevel(ctx context.Context, level string) error 
 
 func (w *piRPCWorker) Abort(ctx context.Context) error {
 	w.touch()
+	w.mu.Lock()
+	compacting := w.manualCompaction != nil
+	if compacting {
+		w.compactionCancelRequested = true
+	}
+	w.mu.Unlock()
+	if compacting {
+		return w.abortCompaction(ctx)
+	}
 	_, err := w.sendAndAwait(ctx, BuildAbortCommand(w.nextID()))
 	return err
 }
@@ -414,6 +461,20 @@ func (w *piRPCWorker) Status() workers.WorkerStatus {
 	s.ModelProvider = w.currentProvider
 	s.ThinkingLevel = w.currentThinkingLevel
 	s.ExtensionStatuses = w.extensionStatusesLocked()
+	if w.compaction != nil {
+		compaction := *w.compaction
+		s.Compaction = &compaction
+	}
+	if w.lastCompacted != nil {
+		lastCompacted := *w.lastCompacted
+		s.LastCompacted = &lastCompacted
+	}
+	// A manual compaction has no agent_start/agent_settled of its own. While
+	// one runs the session is busy all the same: not reapable, not open to
+	// queued messages, and shown as running.
+	if s.State == workers.WorkerStateIdle && w.compactionRunningLocked() {
+		s.State = workers.WorkerStateRunning
+	}
 	return s
 }
 
@@ -517,6 +578,10 @@ func (w *piRPCWorker) sendAndAwait(ctx context.Context, cmd map[string]any) (res
 		return response{}, err
 	}
 
+	return w.await(ctx, id, ch)
+}
+
+func (w *piRPCWorker) await(ctx context.Context, id string, ch chan response) (response, error) {
 	select {
 	case res := <-ch:
 		if !res.Success {
@@ -613,7 +678,10 @@ func (w *piRPCWorker) handleRPCLine(line string) {
 		// in-memory tree matches the file. (A terminal is refused while a
 		// pi-web run is active, so it cannot have written meanwhile.)
 		w.markSynced()
+		w.forgetUnfinishedCompaction()
 		w.emitRun(RunEvent{State: RunStateIdle})
+	case "compaction_start", "compaction_end":
+		w.handleCompactionEvent(meta.Type, line)
 	case "thinking_level_changed":
 		if meta.Level != "" {
 			w.mu.Lock()
@@ -663,6 +731,11 @@ func (w *piRPCWorker) setError(err error) {
 	defer w.mu.Unlock()
 	if w.status.State != workers.WorkerStateError {
 		w.status = workers.WorkerStatus{State: workers.WorkerStateError, Error: err.Error()}
+	}
+	if w.manualCompaction == nil && w.compaction != nil && w.compaction.State == workers.CompactionRunning {
+		failed := compactionFailure(err.Error())
+		failed.Reason, failed.StartedAt, failed.FinishedAt = w.compaction.Reason, w.compaction.StartedAt, unixMillis()
+		w.compaction = &failed
 	}
 	for id, ch := range w.pending {
 		delete(w.pending, id)

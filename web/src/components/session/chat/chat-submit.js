@@ -1,5 +1,7 @@
 import { showToast } from '../../../shared/toast.js';
 import { t } from '../../../shared/i18n.js';
+import { COMPACTING_STATUS_CLASS } from './chat-toolbar-state.svelte.js';
+import { parseCompactCommand } from './slash-command.js';
 
 export function setupChatSubmission({
   windowImpl = window,
@@ -15,6 +17,8 @@ export function setupChatSubmission({
   updateSendEnabled = () => {},
   isRunning = () => false,
   isExternalRun = () => false,
+  isCompacting = () => false,
+  requestCompaction = async () => false,
   queueDraft = () => {},
   FormDataImpl = FormData,
   CustomEventImpl = CustomEvent,
@@ -35,6 +39,13 @@ export function setupChatSubmission({
           refreshWorkerStatus();
           return;
         }
+        if (data.compacting) {
+          // pi before 0.85.0 cannot cancel a compaction: it is still running.
+          notify(t('composer.compactCannotCancel'));
+          setStatus(t('composer.compactingStatus'), COMPACTING_STATUS_CLASS);
+          refreshWorkerStatus();
+          return;
+        }
         if (!response.ok) throw new Error(data.error || 'cancel failed');
         setStatus('idle', '');
         refreshWorkerStatus();
@@ -46,21 +57,39 @@ export function setupChatSubmission({
     });
   }
 
+  // Every send from this page goes through here: the composer, "send now" on
+  // a queued row, and question answers.
   async function sendChatMessage(message, files = attachments.files()) {
     if (!message && files.length === 0) {
       setStatus('message or image required', 'error');
       return false;
+    }
+    // "/compact [instructions]" compacts. It is never sent as a message: pi
+    // would hand the text to the model. No pending bubble either.
+    const compactCommand = parseCompactCommand(message);
+    if (compactCommand) {
+      if (files.length > 0) {
+        notify(t('composer.compactNoImages'));
+        return false;
+      }
+      return requestCompaction(compactCommand.customInstructions);
     }
     const body = new FormDataImpl();
     body.set('message', message);
     for (const file of files) body.append('images', file);
     sendButton.dataset.sending = '1';
     sendButton.disabled = true;
+    // pi takes no prompts while it compacts, so the server queues the message
+    // for afterwards: it is neither a steer nor the start of a run, and the
+    // queue panel shows it instead of a pending bubble.
+    const heldForCompaction = isCompacting();
     const steer = isRunning() && !isExternalRun();
     setStatus('sending', 'running');
-    windowImpl.dispatchEvent(
-      new CustomEventImpl('pi-chat-message-sent', { detail: { message, steer } }),
-    );
+    if (!heldForCompaction) {
+      windowImpl.dispatchEvent(
+        new CustomEventImpl('pi-chat-message-sent', { detail: { message, steer } }),
+      );
+    }
     try {
       const response = await chatApi.sendChat(sessionId, body);
       const data = await response.json();
@@ -70,6 +99,10 @@ export function setupChatSubmission({
         // A terminal pi is running this session, so the server parked the
         // message in the chat queue instead of sending it now.
         notify(t('composer.queuedBehindExternalRun'));
+        windowImpl.dispatchEvent(new CustomEventImpl('pi-chat-message-queued'));
+      }
+      if (data.compacting) {
+        notify(t('composer.queuedBehindCompaction'));
         windowImpl.dispatchEvent(new CustomEventImpl('pi-chat-message-queued'));
       }
       return true;
@@ -89,6 +122,13 @@ export function setupChatSubmission({
     const typed = textarea.value.trim();
     const filesToSend = attachments.files().slice();
     const textAttachmentsToSend = attachments.textAttachments().slice();
+    // Checked on what was typed, before attachments are composed in: quoted
+    // text goes in front, and "> quote … /compact" is no longer recognised as
+    // the command by anything downstream, so the model would get all of it.
+    if (parseCompactCommand(typed) && textAttachmentsToSend.length > 0) {
+      notify(t('composer.compactNoAttachments'));
+      return;
+    }
     const message = attachments.composeMessage(typed);
     if (!message && filesToSend.length === 0) {
       if (isRunning()) return;

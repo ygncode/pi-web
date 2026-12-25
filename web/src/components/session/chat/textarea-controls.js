@@ -11,6 +11,7 @@ export function setupTextareaControls({
   getMentionSelector = () => null,
   getThinkingSelector = () => null,
   getModelSelector = () => null,
+  compactShortcut = () => {},
   updateSendEnabled = () => {},
   updateComposerHeight = () => {},
 } = {}) {
@@ -50,6 +51,10 @@ export function setupTextareaControls({
     if (matchesAction('open-model-selector', event)) {
       event.preventDefault();
       getModelSelector()?.open?.();
+    }
+    if (matchesAction('compact-context', event)) {
+      event.preventDefault();
+      compactShortcut();
     }
   };
 

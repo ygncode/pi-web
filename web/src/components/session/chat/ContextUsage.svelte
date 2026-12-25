@@ -1,20 +1,28 @@
 <script>
   import { t } from '../../../shared/i18n.js';
-  import { icon, X } from '../../../shared/icons.js';
+  import { icon, Loader, X } from '../../../shared/icons.js';
 
-  let { popover = false } = $props();
+  let { popover = false, compaction = null } = $props();
+
+  const compacting = $derived(!!compaction?.isCompacting);
+  const compactBlocked = $derived(!!compaction?.blockedReason);
 </script>
 
 <!-- eslint-disable svelte/no-at-html-tags -- trusted: Lucide icon SVG and rendered session markdown -->
 
 {#if !popover}
-  <div
+  <button
+    type="button"
     id="pi-chat-context-usage"
     class="pi-chat-context-usage"
     style="display: none"
     title={t('composer.contextDetails')}
+    aria-label={t('composer.contextUsageAria')}
+    aria-haspopup="dialog"
+    aria-expanded="false"
+    aria-controls="pi-chat-context-popover"
   >
-    <svg class="pi-context-circle" viewBox="0 0 36 36">
+    <svg class="pi-context-circle" viewBox="0 0 36 36" aria-hidden="true">
       <path
         class="pi-context-bg"
         d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
@@ -26,13 +34,21 @@
       />
     </svg>
     <span class="pi-context-text">0%</span>
-  </div>
+  </button>
 {:else}
-  <div id="pi-chat-context-popover" class="pi-chat-context-popover" style="display: none;">
+  <div
+    id="pi-chat-context-popover"
+    class="pi-chat-context-popover"
+    style="display: none;"
+    role="dialog"
+    aria-labelledby="pi-chat-context-popover-title"
+  >
     <div class="pi-popover-arrow"></div>
     <div class="pi-popover-header">
-      <span class="pi-popover-title">Context</span>
-      <span class="pi-popover-close">{@html icon(X, { size: 13 })}</span>
+      <span class="pi-popover-title" id="pi-chat-context-popover-title">Context</span>
+      <button type="button" class="pi-popover-close" aria-label={t('common.close')}
+        >{@html icon(X, { size: 13 })}</button
+      >
     </div>
     <div class="pi-popover-body">
       <div class="pi-popover-hero">
@@ -66,6 +82,30 @@
           <span class="pi-row-value" id="pi-popover-val-total">0</span>
         </div>
       </div>
+      {#if compaction}
+        <!-- aria-disabled, not disabled: the button keeps focus while it is
+             busy, and a screen reader can still reach it to hear why. -->
+        <button
+          type="button"
+          id="pi-chat-compact"
+          class="pi-popover-compact"
+          class:busy={compacting}
+          aria-disabled={compactBlocked}
+          aria-keyshortcuts="Control+L"
+          aria-describedby={compaction.blockedHint ? 'pi-chat-compact-hint' : undefined}
+        >
+          {#if compacting}{@html icon(Loader, { size: 12, class: 'spinner' })}{/if}
+          <span class="pi-popover-compact-label"
+            >{compacting ? t('composer.compacting') : t('composer.compact')}</span
+          >
+          {#if !compacting && !compactBlocked}<kbd class="pi-popover-compact-key" aria-hidden="true"
+              >Ctrl+L</kbd
+            >{/if}
+        </button>
+        {#if compaction.blockedHint}
+          <p id="pi-chat-compact-hint" class="pi-popover-compact-hint">{compaction.blockedHint}</p>
+        {/if}
+      {/if}
     </div>
   </div>
 {/if}

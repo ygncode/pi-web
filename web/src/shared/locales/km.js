@@ -328,6 +328,42 @@ export default {
   'composer.queuedBehindExternalRun':
     'ដាក់ក្នុងជួរ៖ វគ្គនេះកំពុងដំណើរការក្នុងស្ថានីយ។ សាររបស់អ្នកនឹងផ្ញើនៅពេលដំណើរការនោះបញ្ចប់។',
   'composer.contextDetails': 'ចុចសម្រាប់ព័ត៌មានលម្អិត',
+  'composer.contextUsageAria': 'ការប្រើប្រាស់បរិបទ បង្ហាញព័ត៌មានលម្អិត',
+  'composer.contextUnknownAfterCompaction':
+    'មិនស្គាល់ទំហំបរិបទភ្លាមៗក្រោយការបង្រួមទេ។ វានឹងត្រូវវាស់ម្ដងទៀតជាមួយការឆ្លើយតបបន្ទាប់។',
+  'composer.contextEstimatedAfterCompaction':
+    'ប្រហែល {used} ក្នុងចំណោម {limit} ថូខឹន ក្រោយការបង្រួម (ការប៉ាន់ស្មានរបស់ pi)។ វានឹងត្រូវវាស់ម្ដងទៀតជាមួយការឆ្លើយតបបន្ទាប់។',
+  'composer.compact': 'បង្រួមបរិបទ',
+  'composer.compacting': 'កំពុងបង្រួម…',
+  'composer.compactingStatus': 'កំពុងបង្រួម',
+  'composer.compactStarted': 'កំពុងបង្រួមបរិបទ…',
+  'composer.compactDone': 'បានបង្រួមបរិបទ',
+  'composer.compactDoneWithSizes': 'បានបង្រួមបរិបទ៖ {before} → ប្រហែល {after} ថូខឹន',
+  'composer.compactNothing': 'មិនទាន់មានអ្វីត្រូវបង្រួមទេ៖ វគ្គនេះតូចពេក',
+  'composer.compactAlready': 'បានបង្រួមរួចហើយ៖ មិនមានអ្វីថ្មីទេចាប់តាំងពីការបង្រួមលើកមុន',
+  'composer.compactTimedOut': 'ការបង្រួមចំណាយពេលយូរពេក ហើយត្រូវបានបញ្ឈប់',
+  'composer.compactCancelled': 'បានបោះបង់ការបង្រួម',
+  'composer.compactFailed': 'ការបង្រួមបានបរាជ័យ៖ {error}',
+  'composer.compactNoDetail': 'គ្មានព័ត៌មានលម្អិត',
+  'composer.compactBlockedRunning': 'រង់ចាំឱ្យការឆ្លើយតបបច្ចុប្បន្នបញ្ចប់សិន រួចបង្រួម។',
+  'composer.compactBlockedExternal':
+    'វគ្គនេះកំពុងដំណើរការក្នុងស្ថានីយ។ បង្រួមវានៅទីនោះ ឬរង់ចាំឱ្យដំណើរការនោះបញ្ចប់សិន។',
+  'composer.autoCompactDone': 'pi បានបង្រួមបរិបទដោយស្វ័យប្រវត្តិ',
+  'composer.autoCompactDoneWithSizes':
+    'pi បានបង្រួមបរិបទដោយស្វ័យប្រវត្តិ៖ {before} → ប្រហែល {after} ថូខឹន',
+  'composer.autoCompactFailed': 'ការបង្រួមដោយស្វ័យប្រវត្តិបរាជ័យ៖ {error}',
+  'composer.compactCommandDescription':
+    'បង្រួមបរិបទ។ បន្ថែមការណែនាំដើម្បីប្រាប់ថាតើសេចក្ដីសង្ខេបគួររក្សាទុកអ្វីខ្លះ។',
+  'composer.compactNoImages': '/compact មិនអាចបញ្ចូលរូបភាពបានទេ។ សូមលុបរូបភាពចេញ ឬផ្ញើវាជាមុន។',
+  'composer.compactNoAttachments':
+    '/compact មិនអាចបញ្ចូលអត្ថបទដែលបានជ្រើសរើសបានទេ។ លុបឯកសារភ្ជាប់ ឬផ្ញើវាជាមុនសិន។',
+  'composer.compactAlreadyRunning': 'ការបង្រួមកំពុងដំណើរការរួចហើយ។ សូមព្យាយាមម្ដងទៀតនៅពេលវាបញ្ចប់។',
+  'composer.compactShortcutUnavailable':
+    'មិនទាន់មានការប្រើប្រាស់បរិបទដើម្បីបង្ហាញទេ។ វាយ /compact ដើម្បីបង្រួម ទោះជាយ៉ាងណាក៏ដោយ។',
+  'composer.cancelCompaction': 'បោះបង់ការបង្រួម',
+  'composer.compactCannotCancel':
+    'កំណែ pi នេះមិនអាចបោះបង់ការបង្រួមបានទេ (ត្រូវការ pi 0.85.0 ឬថ្មីជាងនេះ)។ វានឹងបញ្ចប់ដោយខ្លួនឯង។',
+  'composer.queuedBehindCompaction': 'បានដាក់ក្នុងជួរ៖ សាររបស់អ្នកនឹងត្រូវផ្ញើពេលការបង្រួមបញ្ចប់។',
   'composer.pathCopied': 'បានចម្លងផ្លូវ',
 
   // ── Share / export ──
@@ -545,6 +581,7 @@ export default {
   'shortcuts.focusInput': 'ផ្ដោតលើប្រអប់បញ្ចូលជជែក',
   'shortcuts.cycleThinking': 'ប្ដូររបៀបគិត',
   'shortcuts.switchModel': 'ជ្រើស/ប្ដូរម៉ូដែល',
+  'shortcuts.compact': 'បង្រួមបរិបទ (Enter ដើម្បីបញ្ជាក់)',
   'shortcuts.submit': 'ផ្ញើសារ (ដាក់ក្នុងជួរពេល pi កំពុងធ្វើការ)',
   'shortcuts.steer': 'ដឹកនាំការឆ្លើយតបបច្ចុប្បន្ន',
   'shortcuts.scrollDown': 'រំកិលចុះក្រោម',

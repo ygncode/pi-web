@@ -97,6 +97,11 @@ or conflicting cases across every project:
 - `session-index.spec.ts` checks on desktop layouts that sessions and projects
   created outside the browser appear in the sidebar and ⌘K without list fetches.
   The fetch-counting case runs its own server.
+- `compact.spec.ts` runs on every project against the shared server: all its
+  state is per session and each test writes its own session file. Its
+  two-tab case opens the second tab in a second browser context, because two
+  session pages in one context hold six event streams, which is every
+  connection a browser allows to one HTTP/1.1 host.
 - `session-sidebar-persist.spec.ts` checks that the left sidebar survives a
   session switch: same `#sidebar` node, no "Loading projects", expanded project
   and scroll kept, highlight and outline follow the new session. It runs that
@@ -164,6 +169,29 @@ result), and `[[textend:MS]]` sends `text_end`, keeps the message open MS ms,
 then writes the entry and sends `message_end` (real pi's order when a tool call
 follows the text; `live-incremental.spec.ts` uses it for the preview blink).
 
+- `compact` → what real pi does (checked against pi 1.11): `compaction_start` /
+  `compaction_end` events and **no** `agent_start`/`agent_settled`, the
+  command answered only at the end, one `compaction` entry appended to the
+  session file (`estimatedTokensAfter` only in the response and the event),
+  `prompt` rejected meanwhile, a second `compact` cancelling the first, and
+  `abort` cancelling it. pi's own error texts are used for failures.
+
+`[[compact:…]]` markers change the next compaction. They are read from the
+custom instructions, else from the newest marker anywhere in the session file,
+so a spec can seed one in a user message and then use the plain button:
+`[[compact:slow:MS]]`, `[[compact:held]]`, `[[compact:fail:TEXT]]`,
+`[[compact:nothing]]`, `[[compact:hang]]` (answers nothing, not even `abort`),
+`[[compact:deaf]]` (acknowledges `abort` but keeps compacting, like pi before
+0.85.0) and `[[compact:crash]]` (exits mid-compaction). A prompt with
+`[[autocompact]]` compacts by itself inside its run, with reason `threshold`,
+as pi does when the context is nearly full.
+
+`held`, `deaf` and `autocompact` compactions do not end on a timer: they run
+until the spec creates a release file (`releaseCompaction(id)` in
+`compact.spec.ts`). A spec that asserts on the middle of a compaction should
+use these, so that a slow machine cannot let the compaction finish before the
+assertion runs.
+
 Steers share the active run's settlement. Aborting cancels the pending reply
 before settlement, so no delayed file writes or stream events outlive the run.
 
@@ -173,6 +201,27 @@ the real protocol in `internal/rpc/client.go`.
 
 Note: chat is disabled ("View only") when a session's `cwd` doesn't exist on
 disk, so chat specs build sessions with a real temp `cwd` (`realWorkingDir()`).
+
+## Compaction check (real pi)
+
+The stub's `compact` is a description of pi's behaviour, and descriptions go
+stale. `e2e/compaction/run.mjs` runs the same flow against the real `pi`, with
+answers from pi-ai's faux provider (no API keys, no network). Like the
+terminal handoff check it needs `pi` on PATH and is not part of the Playwright
+suite or `make check`:
+
+```bash
+make build && node e2e/compaction/run.mjs   # --keep leaves the temp dir
+```
+
+It starts the built binary on a free port with a temp agent dir and its own
+token, and checks over HTTP: a typed `/compact` compacts and never reaches the
+model, `/api/compact` writes one `compaction` entry and reports pi's estimate,
+a second request during a compaction is refused, a message sent during one is
+delivered once afterwards, "already compacted" and "nothing to compact" are
+classified, a compaction is refused during a run, and cancel stops one. It
+never touches `~/.pi` or a running pi-web. Run it when pi's compaction or RPC
+behaviour may have changed.
 
 ## Terminal handoff check (real pi + tmux)
 

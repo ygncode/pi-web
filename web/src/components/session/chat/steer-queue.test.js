@@ -181,6 +181,84 @@ describe('setupSteerQueue (server-backed)', () => {
     expect(store.queuedCount).toBe(0);
   });
 
+  // "Send now" on a queued "/compact …" asks for a compaction. When that
+  // cannot start (a response is running), the row must stay: taking it off
+  // the server first lost the instructions the user typed.
+  describe('send now on a queued /compact', () => {
+    async function queued(text, { compactBlocked, sendResult = true } = {}) {
+      const { textarea } = makeDom();
+      const api = makeApi();
+      const store = new QueueStore({ api });
+      const sendChatMessage = vi.fn(async () => sendResult);
+      const notify = vi.fn();
+      const handle = setupSteerQueue({
+        store,
+        textarea,
+        sendChatMessage,
+        queueApi: api,
+        compactBlocked,
+        notify,
+      });
+      type(textarea, text);
+      handle.enqueueFromComposer();
+      await flush();
+      return { api, store, sendChatMessage, notify, handle, id: store.items[0].id };
+    }
+
+    it.each([
+      ['a response is running', 'Wait for the current response to finish, then compact.'],
+      ['a compaction is already running', 'Already compacting.'],
+    ])('keeps the row and says why while %s', async (_name, reason) => {
+      const q = await queued('/compact keep the plan', { compactBlocked: () => reason });
+
+      await q.handle.sendNow(q.id);
+
+      expect(q.api.take).not.toHaveBeenCalled();
+      expect(q.sendChatMessage).not.toHaveBeenCalled();
+      expect(q.store.queuedCount).toBe(1);
+      expect(q.store.items[0].text).toBe('/compact keep the plan');
+      expect(q.notify).toHaveBeenCalledWith(reason);
+    });
+
+    it('takes the row and compacts when nothing blocks it', async () => {
+      const q = await queued('/compact keep the plan', { compactBlocked: () => '' });
+
+      await q.handle.sendNow(q.id);
+
+      expect(q.api.take).toHaveBeenCalledTimes(1);
+      expect(q.sendChatMessage).toHaveBeenCalledWith('/compact keep the plan', []);
+      expect(q.store.queuedCount).toBe(0);
+    });
+
+    it('puts the row back when the compaction is refused after all', async () => {
+      // Refused by the server in the moment between the check and the request.
+      const q = await queued('/compact keep the plan', {
+        compactBlocked: () => '',
+        sendResult: false,
+      });
+
+      await q.handle.sendNow(q.id);
+      await flush();
+
+      expect(q.store.queuedCount).toBe(1);
+      expect(q.store.items[0].text).toBe('/compact keep the plan');
+      expect(q.api.add).toHaveBeenLastCalledWith(
+        '/compact keep the plan',
+        '/compact keep the plan',
+        [],
+      );
+    });
+
+    it('does not hold back an ordinary message while a response is running', async () => {
+      const q = await queued('steer with this', { compactBlocked: () => 'busy' });
+
+      await q.handle.sendNow(q.id);
+
+      expect(q.sendChatMessage).toHaveBeenCalledWith('steer with this', []);
+      expect(q.store.queuedCount).toBe(0);
+    });
+  });
+
   it('edit takes the row server-side and pops the text back into the textarea', async () => {
     const { textarea } = makeDom();
     const api = makeApi();

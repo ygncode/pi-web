@@ -23,6 +23,7 @@
   import { ChatToolbarState } from './chat/chat-toolbar-state.svelte.js';
   import { QueueStore } from './chat/queue-store.svelte.js';
   import { ExtensionStatusStore } from './chat/extension-status-store.svelte.js';
+  import { CompactionState } from './chat/compaction-state.svelte.js';
   import { createQueueApi } from './chat/queue-api.js';
 
   let {
@@ -51,6 +52,9 @@
   );
   const queueStore = new QueueStore({ api: queueApi });
   const extensionStatusStore = new ExtensionStatusStore({ sessionId: untrack(() => sessionId) });
+  const compaction = untrack(
+    () => new CompactionState({ sessionId, chatApi, toolbar, chatAvailable }),
+  );
 
   // The composer runtime lives in <script module> (runChatComposer). It reads the
   // shared model + navigateTo (owned by SessionPage runtime context) at mount —
@@ -83,6 +87,7 @@
       queueStore,
       extensionStatusStore,
       queueApi,
+      compaction,
     });
 
     // Initial hydration from the server-side queue + subscribe to SSE 'queue'
@@ -134,7 +139,8 @@
     <div id="pi-chat-attachments" class="pi-chat-attachments"></div>
     <ChatSelectorPopups />
     <ChatToolbar {chatAvailable} {toolbar} {modelLabel} />
-    <ContextUsage popover />
+    <ContextUsage popover {compaction} />
+    <div class="sr-only" role="status" aria-live="polite">{compaction.announcement}</div>
   </div>
   <TextAttachmentModal />
   <GitFooter {sessionId} />

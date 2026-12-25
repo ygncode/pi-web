@@ -331,6 +331,45 @@ export default {
   'composer.queuedBehindExternalRun':
     "Mis en file : cette session s'exécute dans un terminal. Votre message sera envoyé à la fin de cette exécution.",
   'composer.contextDetails': 'Cliquer pour les détails',
+  'composer.contextUsageAria': 'Utilisation du contexte, afficher les détails',
+  'composer.contextUnknownAfterCompaction':
+    'La taille du contexte est inconnue juste après une compaction. Elle sera mesurée à nouveau à la prochaine réponse.',
+  'composer.contextEstimatedAfterCompaction':
+    'Environ {used} sur {limit} jetons après compaction (estimation de pi). Mesure à nouveau à la prochaine réponse.',
+  'composer.compact': 'Compacter le contexte',
+  'composer.compacting': 'Compaction en cours…',
+  'composer.compactingStatus': 'compaction en cours',
+  'composer.compactStarted': 'Compaction du contexte…',
+  'composer.compactDone': 'Contexte compacté',
+  'composer.compactDoneWithSizes': 'Contexte compacté : {before} → ~{after} jetons',
+  'composer.compactNothing': 'Rien à compacter pour le moment : cette session est trop courte',
+  'composer.compactAlready': 'Déjà compacté : rien de nouveau depuis la dernière compaction',
+  'composer.compactTimedOut': 'La compaction a pris trop de temps et a été arrêtée',
+  'composer.compactCancelled': 'Compaction annulée',
+  'composer.compactFailed': 'Échec de la compaction : {error}',
+  'composer.compactNoDetail': 'aucun détail',
+  'composer.compactBlockedRunning': 'Attendez la fin de la réponse en cours, puis compactez.',
+  'composer.compactBlockedExternal':
+    "Cette session s'exécute dans un terminal. Compactez-la depuis le terminal ou attendez la fin de l'exécution.",
+  'composer.autoCompactDone': 'pi a compacté le contexte automatiquement',
+  'composer.autoCompactDoneWithSizes':
+    'pi a compacté le contexte automatiquement : {before} → ~{after} jetons',
+  'composer.autoCompactFailed': 'Échec de la compaction automatique : {error}',
+  'composer.compactCommandDescription':
+    'Compacter le contexte. Ajoutez des instructions pour préciser ce que le résumé doit conserver.',
+  'composer.compactNoImages':
+    '/compact ne peut pas contenir d’images. Supprimez-les ou envoyez-les d’abord.',
+  'composer.compactNoAttachments':
+    '/compact ne peut pas inclure de texte sélectionné. Supprimez la pièce jointe ou envoyez-la d’abord.',
+  'composer.compactAlreadyRunning':
+    'Une compaction est déjà en cours. Réessayez lorsqu’elle sera terminée.',
+  'composer.compactShortcutUnavailable':
+    'Aucune utilisation du contexte à afficher pour le moment. Saisissez /compact pour compacter quand même.',
+  'composer.cancelCompaction': 'Annuler la compaction',
+  'composer.compactCannotCancel':
+    "Cette version de pi ne peut pas annuler une compaction (pi 0.85.0 ou ultérieur est nécessaire). Elle se terminera d'elle-même.",
+  'composer.queuedBehindCompaction':
+    'En file : votre message sera envoyé à la fin de la compaction.',
   'composer.pathCopied': 'Chemin copié',
 
   // ── Share / export ──
@@ -556,6 +595,7 @@ export default {
   'shortcuts.focusInput': 'Mettre le focus sur le champ de chat',
   'shortcuts.cycleThinking': 'Changer le mode de réflexion',
   'shortcuts.switchModel': 'Choisir/changer de modèle',
+  'shortcuts.compact': 'Compacter le contexte (Enter pour confirmer)',
   'shortcuts.submit': 'Envoyer le message (mis en file pendant que pi travaille)',
   'shortcuts.steer': 'Orienter la réponse en cours',
   'shortcuts.scrollDown': 'Défiler vers le bas',

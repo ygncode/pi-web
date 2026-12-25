@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -56,6 +57,23 @@ func TestBuildGetCommandsCommand(t *testing.T) {
 	cmd := BuildGetCommandsCommand("req-7")
 	if cmd["id"] != "req-7" || cmd["type"] != "get_commands" {
 		t.Fatalf("cmd = %#v", cmd)
+	}
+}
+
+func TestBuildCompactCommand(t *testing.T) {
+	for _, tc := range []struct {
+		name         string
+		instructions string
+		want         map[string]any
+	}{
+		{name: "plain", want: map[string]any{"id": "req-8", "type": "compact"}},
+		{name: "with instructions", instructions: "keep the API decisions", want: map[string]any{"id": "req-8", "type": "compact", "customInstructions": "keep the API decisions"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := BuildCompactCommand("req-8", tc.instructions); !reflect.DeepEqual(got, tc.want) {
+				t.Fatalf("cmd = %#v, want %#v", got, tc.want)
+			}
+		})
 	}
 }
 

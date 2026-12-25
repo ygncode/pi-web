@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ChatToolbarState, isRunningStatus } from './chat-toolbar-state.svelte.js';
+import {
+  ChatToolbarState,
+  COMPACTING_STATUS_CLASS,
+  isRunningStatus,
+} from './chat-toolbar-state.svelte.js';
 
 describe('chat toolbar state', () => {
   it('detects statuses that should expose cancel', () => {
@@ -20,6 +24,18 @@ describe('chat toolbar state', () => {
     expect(toolbar.statusText).toBe('idle');
     expect(toolbar.statusClass).toBe('');
     expect(toolbar.isRunning).toBe(false);
+  });
+
+  it('counts a compaction as busy, and can tell it from a response', () => {
+    const toolbar = new ChatToolbarState();
+
+    toolbar.setStatus('compacting', COMPACTING_STATUS_CLASS);
+    expect(toolbar.isRunning).toBe(true);
+    expect(toolbar.isCompacting).toBe(true);
+
+    toolbar.setStatus('running', 'running');
+    expect(toolbar.isRunning).toBe(true);
+    expect(toolbar.isCompacting).toBe(false);
   });
 
   it('updates model label and refreshes context usage', () => {

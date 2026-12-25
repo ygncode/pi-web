@@ -513,6 +513,18 @@ class TestSessionCommands(RoutedClientTestCase):
         self.assertEqual(out["status"], "queued")
         self.assertEqual(self.sent("GET", "/api/worker-status"), [])
 
+    def test_compact_posts_to_its_own_endpoint(self):
+        self.routes[("POST", "/api/compact")] = {"ok": True, "status": "compacting"}
+        out = json.loads(self.run_cli("session", "compact", self.SID, "--instructions", "keep the plan"))
+        (call,) = self.sent("POST", "/api/compact")
+        self.assertEqual(json.loads(call[2]), {"customInstructions": "keep the plan"})
+        self.assertEqual(out["status"], "compacting")
+        # Never as a chat message: pi would hand "/compact" to the model.
+        self.assertEqual(self.sent("POST", "/api/chat"), [])
+
+        self.run_cli("session", "compact", self.SID)
+        self.assertEqual(json.loads(self.sent("POST", "/api/compact")[1][2]), {"customInstructions": ""})
+
     def test_send_requires_content(self):
         with self.assertRaises(pi_web.CtlError):
             self.run_cli("session", "send", self.SID)

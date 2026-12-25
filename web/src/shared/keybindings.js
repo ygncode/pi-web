@@ -52,9 +52,10 @@ export const KEY_ACTIONS = [
 
   // Composer
   { id: 'cycle-thinking-level', category: 'composer', combo: 'shift+tab' },
-  // Historically opened by Ctrl+I or Ctrl+L; both remain until the settings UI
-  // lets users pick one.
-  { id: 'open-model-selector', category: 'composer', combo: 'ctrl+i', aliases: ['ctrl+l'] },
+  { id: 'open-model-selector', category: 'composer', combo: 'ctrl+i' },
+  // `ctrl`, not `mod`: ⌘L is the browser's address bar on macOS and stays so.
+  // (Ctrl+L used to be a second binding for the model selector.)
+  { id: 'compact-context', category: 'composer', combo: 'ctrl+l' },
 ];
 
 const ACTIONS_BY_ID = new Map(KEY_ACTIONS.map((a) => [a.id, a]));

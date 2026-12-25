@@ -10,6 +10,21 @@ export function sendChat(sessionId, body, { fetchImpl = fetch } = {}) {
   return fetchImpl(chatUrl('/api/chat', sessionId), { method: 'POST', body });
 }
 
+// Compaction is its own endpoint: "/compact" sent as a chat message would
+// reach the model as text. 202 = accepted; 409 carries a `reason`
+// ("running", "compacting", "external").
+export function compactSession(
+  sessionId,
+  { customInstructions = '' } = {},
+  { fetchImpl = fetch } = {},
+) {
+  return fetchImpl(chatUrl('/api/compact', sessionId), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ customInstructions }),
+  });
+}
+
 export function getWorkerStatus(sessionId, { fetchImpl = fetch } = {}) {
   return fetchImpl(chatUrl('/api/worker-status', sessionId));
 }

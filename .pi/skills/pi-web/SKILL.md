@@ -36,7 +36,8 @@ pi-web-ctl session new [--project PATH] [--name NAME] [--model provider/id] [--t
 pi-web-ctl session rename SESSION "New name"
 pi-web-ctl session send SESSION --message TEXT [--image FILE] [--wait] [--queue]
 pi-web-ctl session status SESSION              # running or idle, model, thinking level
-pi-web-ctl session cancel SESSION              # stop the running turn
+pi-web-ctl session cancel SESSION              # stop the running turn (or a compaction)
+pi-web-ctl session compact SESSION [--instructions TEXT]   # compact the context
 pi-web-ctl session model SESSION provider/id   # ids come from `pi-web-ctl models list`
 pi-web-ctl session thinking SESSION LEVEL      # off, minimal, low, medium, high, xhigh
 pi-web-ctl session fork SESSION --entry ENTRY_ID
@@ -53,6 +54,7 @@ pi-web-ctl session download SESSION --output FILE.jsonl
 - `session send --wait` blocks until the run ends and prints its reply (`--timeout` seconds, default 600). Without `--wait` it returns as soon as the prompt is accepted.
 - A prompt sent to another session starts with none of this conversation. Write it to stand alone. For long prompts use `--message-file FILE` (`-` reads stdin).
 - `session send --queue` (same as `queue add`) holds the message until the session's current run ends.
+- `session compact` returns once the compaction is accepted. It is refused while the session is running (`reason: running`) or already compacting. `session status` shows it under `compaction` (`state`: `running`, `done`, `failed`, `cancelled`). Do not compact `current`: that is your own session, mid-turn.
 - Never use `session send current --wait`: it would wait for your own turn. To leave yourself a follow-up, use `--queue`.
 - Entry ids for `fork`, `label` and annotations come from `session read SESSION --json`.
 - Also: `session commands`, `label`, `git`, `diff`, `rename-branch`, `files`.

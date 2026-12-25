@@ -72,7 +72,16 @@
     return !!target.isContentEditable;
   }
 
+  // A focused button or link, or anything inside an open dialog, has its own
+  // meaning for Enter, Escape and the rest. Without this, Enter on a focused
+  // button elsewhere on the page sent the selected queued message instead of
+  // pressing the button, and Escape never reached the dialog.
+  function belongsToAnotherControl(target) {
+    return !!target?.closest?.('button, a[href], [role="dialog"]');
+  }
+
   function shouldHandleShortcut(target, key) {
+    if (belongsToAnotherControl(target)) return false;
     if (key === 'Escape') return true;
     const composer = document.getElementById('pi-chat-composer');
     if (target && composer?.contains(target) && target.id === 'pi-chat-message') {
