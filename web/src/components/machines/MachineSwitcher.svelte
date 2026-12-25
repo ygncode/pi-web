@@ -160,7 +160,7 @@
       {/if}
       <a
         class="row-menu-item machine-menu-item"
-        href="/settings?section=machines"
+        href={pageUrl('/settings?section=machines', '')}
         rel="external"
         role="menuitem"
         tabindex="-1"

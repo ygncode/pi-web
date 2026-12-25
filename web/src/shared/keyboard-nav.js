@@ -1,4 +1,5 @@
 import { matchesAction } from './keybindings.js';
+import { currentMachineId, pageUrl } from './machine.js';
 
 const SCROLL_AMOUNT = 300;
 const GG_TIMEOUT = 500; // ms window for double-tap 'gg'
@@ -49,7 +50,8 @@ export function setupKeyboardNav({
   setTimeoutImpl = setTimeout,
   clearTimeoutImpl = clearTimeout,
   focusSelector = '#pi-chat-message',
-  openSettings = () => windowImpl.history.pushState({}, '', '/settings'),
+  openSettings = () =>
+    windowImpl.history.pushState({}, '', pageUrl('/settings', currentMachineId({ windowImpl }))),
 } = {}) {
   let ggTimer = null;
 
