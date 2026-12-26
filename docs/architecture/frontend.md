@@ -64,7 +64,7 @@ Navigation destroys the page component, so `web/src/shared/route-cache.js` keeps
 - "Your themes" in Appearance (`components/settings/UserThemesSettings.svelte`, requests in `shared/user-themes.js`) is not a key/value setting either: it lists, adds, edits and removes the stylesheets behind `/api/themes`. The theme menu and the toggle take their user themes from the page's `<link data-user-theme>` elements. `App.svelte` subscribes to the `themes` SSE event on every route, so a theme saved anywhere repaints open tabs without a reload. See [design-system.md](../design/design-system.md#3-user-themes).
 - `SettingsPage` caches the last server settings; localStorage values override them, since other pages write through localStorage.
 - `hydrateSettings()` keeps any setting whose localStorage value changed while its request was in flight (saved by this tab or another one): that value is newer than the reply.
-- `SchedulesPage` caches `schedules`, `models` and `recent`, and refreshes with `refresh({ silent: true })`.
+- `SchedulesPanel` caches the schedules, and the models and folders for its editor, by machine id, and refreshes them silently.
 - Session payloads use `readSessionCache`/`writeSessionCache`, which keep the 12 most recently used sessions (payloads can be large). The entry is the raw `/api/session` reply, refreshed on unmount with the live model's entries, outline, `total`, `from`, `hash` and title. Load order is in [Viewing a session](../sequence-flows/session-viewing.md#2-session-route-data). A cached payload may be stale. `LiveReload`'s catch-up on stream open (`catchUpSessionReload`) compares its `total`/`hash` with the file and reloads when they differ.
 
 ## First-session onboarding

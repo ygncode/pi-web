@@ -150,7 +150,7 @@ in localStorage (`settingStorageKey()`).
 - API helpers for these sections take `machineId` as an optional last argument. Without it they use the page's own machine.
 - **A form never saves one machine's values on another.** Replies that arrive after switching machine are ignored.
 - A machine that is not reachable shows its status in words and cannot be edited. The others still work.
-- `/schedules` and Settings → Schedules both render `components/schedules/SchedulesPanel.svelte`, which lists every machine's schedules.
+- `/schedules` and Settings → Schedules both render `components/schedules/SchedulesPanel.svelte`, which lists every machine's schedules. Only the page's own machine sends live updates there; the others are loaded again every 30 seconds and when the page becomes visible.
 
 ### All machines
 
@@ -218,9 +218,9 @@ or `PI_WEB_HEADLESS=1` starts the same binary without them:
 - Nothing changes on the hub: it always serves its own pages for `/m/<id>/…`.
 - `/api/machine-info` reports `"headless": true`.
 
-Headless saves little memory, because pages are only served on request. What it
-removes is a second place to sign in. pi's own terminal interface still works on
-the machine.
+It removes a second place to sign in. pi's own terminal interface still works on
+the machine. The state file has `headless` too, so `/pi-web status` and
+`pi-web-ctl` do not print page URLs that lead nowhere.
 
 ## Security
 

@@ -332,7 +332,7 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/api/scratchpad` | GET/POST | `handleGetScratchpad` / `handleSaveScratchpad` | Per-project scratchpad (SQLite) |
 | `/api/annotations` | GET/POST/DELETE | `handleAnnotations` | Per-session review annotations; mutations broadcast an `annotations` SSE snapshot (SQLite) |
 | `/api/settings` | GET/POST | `handleGetSettings` / `handleSaveSettings` | Server-backed user settings (SQLite) |
-| `/api/default-model` | GET/POST | `handleDefaultModel` | The model and thinking level pi starts new sessions with, in `<agentDir>/settings.json`: `{provider, modelId, thinkingLevel}`, `''` for what is not set. See [Default model](#default-model) |
+| `/api/default-model` | GET/POST | `handleGetDefaultModel` / `handleSaveDefaultModel` | The model and thinking level pi starts new sessions with, in `<agentDir>/settings.json`: `{provider, modelId, thinkingLevel}`, `''` for what is not set. See [Default model](#default-model) |
 | `/api/mcp-servers` | GET/POST | `handleGetMcpServers` / `handleUpdateMcpServers` | List and edit the user-level MCP servers in `<agentDir>/mcp.json`, the file pi reads. POST `{action: save\|remove\|set-enabled}`. See [MCP servers](#mcp-servers) |
 | `/api/machines` | GET/POST/DELETE | `handleMachines` | List the hub's machines with their status, add or update one, remove one. Tokens are never returned. See [machines.md](machines.md) |
 | `/api/machines/test` | POST | `handleTestMachine` | Check a URL and token without saving them |
@@ -505,7 +505,8 @@ Status changes are broadcast as SSE `status-delta` events to `__all__` subscribe
 
 - `POST` takes the same shape as `GET` and answers with the saved values. An omitted field is unchanged and `''` removes the value.
 - `provider` and `modelId` must be sent together, because one without the other names no model.
-- Errors are `{error}`.
+- Reading and writing take pi's own lock (`settings.json.lock`), because pi rewrites the file in place. A lock held for more than 2 seconds answers `503`.
+- A file that is not valid JSON is never rewritten: `409`. All errors are `{error}`.
 - The hub forwards it, so Settings can change it on every machine.
 
 ## MCP servers
