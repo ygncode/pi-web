@@ -166,6 +166,46 @@ func TestMachineEventsStreamImmediatelyAndCloseWithTheBrowser(t *testing.T) {
 	eventually(t, "the remote stream to close", func() bool { return !remote.hasClient("sess") })
 }
 
+func TestEndStreamsEndsEveryKindOfEventStream(t *testing.T) {
+	_, remoteSrv := startPiWeb(t, remoteToken, nil)
+	hub, hubSrv := startHub(t, remoteSrv.URL)
+
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	open := func(path string) *http.Response {
+		t.Helper()
+		res, err := http.DefaultClient.Do(browserRequest(t, ctx, http.MethodGet, hubSrv.URL+path, nil))
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { res.Body.Close() })
+		if res.StatusCode != http.StatusOK {
+			t.Fatalf("%s = %d", path, res.StatusCode)
+		}
+		return res
+	}
+	paths := []string{
+		"/events?id=__all__", "/events?id=sess",
+		"/api/machines/events?page=", "/api/machines/events?page=pirc",
+		"/m/pirc/events?id=__all__", "/m/pirc/events?id=sess",
+	}
+	var streams []*http.Response
+	for _, path := range paths {
+		streams = append(streams, open(path))
+	}
+	hub.EndStreams()
+	// One that was on its way when the server began to stop.
+	paths = append(paths, "/events?id=late")
+	streams = append(streams, open("/events?id=late"))
+
+	for i, stream := range streams {
+		_, _ = io.Copy(io.Discard, stream.Body)
+		if ctx.Err() != nil {
+			t.Fatalf("%s did not end", paths[i])
+		}
+	}
+}
+
 func TestMachineChatUploadReachesTheRemoteOnly(t *testing.T) {
 	sender := &fakeSender{sendCh: make(chan struct{}, 1)}
 	remote, remoteSrv := startPiWeb(t, remoteToken, sender)

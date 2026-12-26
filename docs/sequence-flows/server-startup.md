@@ -194,7 +194,11 @@ warmModelsCache() // async goroutine
 
 Spawns `pi --mode rpc` once to fetch the model list, so the first session page load doesn't wait.
 
-### 10. Listen
+### 10. Serve
+
+The address was bound with `net.Listen` before step 8, so a port in use stops the
+start before `Pi Web -> <url>` is printed and before the state file is written.
+The E2E suite relies on that line to know that the server owns its port.
 
 ```go
 httpServer := &http.Server{
@@ -203,9 +207,9 @@ httpServer := &http.Server{
     ReadHeaderTimeout: 10 * time.Second,
     IdleTimeout:       120 * time.Second,
 }
-httpServer.ListenAndServe()
+httpServer.Serve(listener)
 ```
 
-Blocks until interrupted. On `SIGINT`/`SIGTERM` the server logs `shutting down: received <signal>`, performs a graceful shutdown (5s timeout), and calls `srv.Shutdown()` to stop background goroutines.
+Blocks until interrupted. On `SIGINT`/`SIGTERM` the server logs `shutting down: received <signal>`, performs a graceful shutdown (5s timeout), and calls `srv.Shutdown()` to stop background goroutines. Only ordinary requests are waited for: `newHTTPServer` ends the event streams at once (`srv.EndStreams`) and closes connections that never carried a request.
 
 It then exits `128+signum` (`130` for `SIGINT`, `143` for `SIGTERM`) rather than `0`, so a supervisor can tell a kill from a voluntary quit — exiting `0` on `SIGTERM` is what made the restart storm in #112 read as a clean exit in launchd's `last exit code`. `init/pi-web.service` sets `SuccessExitStatus=130 143` so systemd still treats those as a clean stop.
