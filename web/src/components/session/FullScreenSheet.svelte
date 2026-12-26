@@ -155,8 +155,9 @@
       // first focusable control. Focusing a button shows :focus-visible after
       // any keyboard-mode trigger (e.g. opening via URL after Cmd-R refresh),
       // which surfaces a stray focus ring on the back arrow. The focus trap
-      // still works — Tab moves into the contained focusables.
-      panelEl?.focus();
+      // still works — Tab moves into the contained focusables. A field that is
+      // already in use keeps the focus, or what is typed next would be lost.
+      if (!panelEl?.contains(document.activeElement)) panelEl?.focus();
     });
   }
 
