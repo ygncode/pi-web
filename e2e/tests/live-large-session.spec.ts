@@ -1,4 +1,4 @@
-import { writeFileSync } from "node:fs";
+import { utimesSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { releaseRun } from "../lib/chat";
 import { test, expect, collapseScratchpad } from "../lib/test";
@@ -43,6 +43,10 @@ function writeLargeSession(sessionsDir: string, name: string, cwd: string) {
   // Same subdir writeSession() uses: the watcher already watches it.
   const file = join(sessionsDir, "--home-user-demo-project--", name);
   writeFileSync(file, entries.map((e) => JSON.stringify(e)).join("\n") + "\n");
+  // Idle from the start: a file just written counts as running, and the page
+  // reloads when that ends, which the race test would take for its own reload.
+  const minuteAgo = new Date(Date.now() - 60_000);
+  utimesSync(file, minuteAgo, minuteAgo);
   return { id: name, lastId: parentId as string };
 }
 

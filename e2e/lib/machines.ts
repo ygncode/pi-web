@@ -180,12 +180,17 @@ export async function startRun(
 
 /** Every session file of a server with its content, to prove nothing was written. */
 export function sessionFiles(server: StartedServer): Record<string, string> {
-  return Object.fromEntries(
-    readdirSync(server.sessionsDir, { recursive: true, encoding: "utf8" })
-      .filter((file) => file.endsWith(".jsonl"))
-      .sort()
-      .map((file) => [file, readFileSync(join(server.sessionsDir, file), "utf8")]),
-  );
+  const files: Record<string, string> = {};
+  for (const file of readdirSync(server.sessionsDir, { recursive: true, encoding: "utf8" }).sort()) {
+    if (!file.endsWith(".jsonl")) continue;
+    try {
+      files[file] = readFileSync(join(server.sessionsDir, file), "utf8");
+    } catch (err) {
+      // The server can delete a file between the listing and the read.
+      if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
+    }
+  }
+  return files;
 }
 
 /** Loads pages with the "All machines" view off. Call it before page.goto(). */
