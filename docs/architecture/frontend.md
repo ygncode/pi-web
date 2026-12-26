@@ -34,12 +34,12 @@ Browser routes served by the SPA shell:
 
 - `/` always opens the most recently active session; there is no sessions list page. `handleIndex` redirects full page loads to the latest session the sidebar would list (enabled projects, btw chats hidden unless shown), and `App.svelte` swaps in-app navigation to `/` (Back button, Settings/Schedules/404 back links) for that session via `latestSessionUrl()` in `web/src/index/home-view.js`, replacing the history entry (or stepping back when it was pushed from that same session). With no session yet, `/` renders `SessionLayout` with an empty `sessionId`, which shows `SessionOnboarding.svelte` (see [First-session onboarding](#first-session-onboarding)).
 - `/session?id=…` → `web/src/routes/SessionLayout.svelte` + `SessionPage.svelte`
-- `/schedules` → `web/src/routes/SchedulesPage.svelte`
-- `/settings` → `web/src/routes/SettingsPage.svelte`
+- `/schedules` → `web/src/routes/SchedulesPage.svelte`, which renders `components/schedules/SchedulesPanel.svelte`; so does Settings → Schedules
+- `/settings` → `web/src/routes/SettingsPage.svelte`; `?section=<id>` opens a section, e.g. `appearance`, `defaultModel`, `schedules` or `machineOptions`
 
 An unrecognized browser path renders `NotFoundPage.svelte`. There is **no SPA login route**: when `PI_WEB_TOKEN` is set and a request is unauthenticated, the auth middleware replies with the standalone Go-rendered token prompt (`internal/ui/auth_page.go` + `internal/ui/embedded/auth.html`) before the SPA ever loads.
 
-The same pages exist under `/m/<id>/…`, where they use another machine. Machine-owned requests go through `apiUrl()` and page links through `pageUrl()` from `web/src/shared/machine.js`; see [machines.md](machines.md#frontend). With machines added, the sidebar, Manage Projects and ⌘K can list all of them at once; see [All machines](machines.md#all-machines).
+The same pages exist under `/m/<id>/…`, where they use another machine. Machine-owned requests go through `apiUrl()` and page links through `pageUrl()` from `web/src/shared/machine.js`; see [machines.md](machines.md#frontend). With machines added, the sidebar, Manage Projects and ⌘K can list all of them at once; see [All machines](machines.md#all-machines). Settings and Schedules always cover every machine; see [Settings and schedules](machines.md#settings-and-schedules).
 
 API, SSE, PWA, sound, and static asset routes remain server-handled and are not intercepted by the SPA fallback.
 

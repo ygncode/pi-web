@@ -265,7 +265,20 @@ The bar below the message box shows how much CPU and memory the session's machin
 
 To see one machine at a time, choose it from the header button. pi-web remembers your choice in this browser.
 
-Each session still runs on its own machine, and the message box shows which one. The session's files, git, notes, models and MCP servers belong to that machine, and so do the schedules you open from it. Your theme, fonts, language and sounds stay the same on all of them. You can have sessions from different machines open in different tabs. To keep several session tabs open at once, use the Tailscale HTTPS URL: over `http://127.0.0.1` a third one can stop loading.
+Each session still runs on its own machine, and the message box shows which one. The session's files, git, notes, models and MCP servers belong to that machine, and so do its schedules. Your theme, fonts, language and sounds stay the same on all of them. You can have sessions from different machines open in different tabs. To keep several session tabs open at once, use the Tailscale HTTPS URL: over `http://127.0.0.1` a third one can stop loading.
+
+### Settings for several machines
+
+**Settings** on the pi-web you open manages all of your machines.
+
+- **One set for all machines:** theme, fonts, language, sounds, notifications and what sessions show. Change it once and it applies to every machine's sessions.
+- **Separate for each machine:** default model, MCP servers, schedules, session titles and a few other options. These sections have a **Machine** menu at the top. Choose a machine there, then change its settings.
+
+The **Schedules** page lists the schedules of every machine. Each one runs on the machine it belongs to, and only while pi-web is running there.
+
+You cannot change a machine's settings while it is offline. The others keep working.
+
+### Machine status
 
 | Status | What to do |
 |---|---|
@@ -278,6 +291,28 @@ Each session still runs on its own machine, and the message box shows which one.
 Removing a machine only takes it off the list; its sessions stay where they are. To revoke access, for example after losing a laptop, change `PI_WEB_TOKEN` on the machines that were added to it, then restart pi-web on each of them.
 
 The tokens you enter are stored in `~/.pi/agent/pi-web/machines.json`, readable only by your user.
+
+### Headless: a machine without its own web pages
+
+If you only use a machine through another pi-web, you can turn off its own web pages. This is called headless mode. It is the same pi-web: sessions, schedules and settings work as before, but only from the pi-web the machine is added to. The machine's own address shows no pages and no login form.
+
+Add the machine to your main pi-web first and check that its status is **Ready**.
+
+**Turn it on.** On the machine that should have no pages:
+
+1. Add this line to `~/.config/pi-web/env`:
+
+   ```
+   PI_WEB_HEADLESS=1
+   ```
+
+2. Run `/pi-web restart` in pi. This stops the sessions that are running on that machine.
+
+**Turn it off.** Remove the line, then run `/pi-web restart` again.
+
+If you start pi-web by hand, use `pi-web --headless` instead.
+
+> While a machine is headless and your main pi-web is off, you cannot reach that machine from a browser. You can still use pi in its terminal.
 
 ## Browser Chat
 

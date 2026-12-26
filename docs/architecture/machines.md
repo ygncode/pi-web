@@ -18,7 +18,8 @@ behaves as if this feature did not exist.
 - **No chaining.** A hub does not forward `/m/…`, so a remote's own machines stay out of reach.
 - **Access is one-way.** Adding `pirc` to `mini` gives `pirc` nothing on `mini`.
 - **Each machine owns its work:** pi, model login, repos, sessions, schedules and SQLite data stay there.
-- **One machine per page.** A page's session, composer, files and settings belong to the machine in its URL. Opening a session on another machine is a full page load, so those caches and stores need no machine key.
+- **One machine per page.** A page's session, composer and files belong to the machine in its URL. Opening a session on another machine is a full page load, so those caches and stores need no machine key.
+- **Settings and Schedules cover every machine.** See [Settings and schedules](#settings-and-schedules).
 - **Lists can cover every machine.** See [All machines](#all-machines). There, the same path or session id on two machines is two different things: always key by machine id plus path or id.
 
 ## URLs
@@ -51,7 +52,7 @@ pi-web answers about itself.
 | `DELETE /api/machines?id=…` | `{ok: true}` |
 | `POST /api/machines/test` | `{url, token}` → `{status, version, hostname}`. An empty token uses the saved one, only for exactly that machine's saved URL |
 | `GET /api/machines/events?page=…` | SSE, see below |
-| `GET /api/machine-info` | `{apiVersion, version, hostname, piReady}` |
+| `GET /api/machine-info` | `{apiVersion, version, hostname, piReady, headless}` |
 
 | `status` | Meaning |
 |---|---|
@@ -62,6 +63,9 @@ pi-web answers about itself.
 | `pi_not_ready` | Connected, but pi has no usable model there. Also shown briefly until pi first answers |
 
 Raise `machines.APIVersion` when a hub can no longer work with older remotes.
+
+`headless` is information only: older machines leave it out, and `apiVersion` did
+not change for it.
 
 **Merged events.** `GET /api/machines/events?page=<id>` (`machine_events.go`,
 `machines/events.go`) is one SSE stream with the `__all__` events of the hub and
@@ -83,7 +87,7 @@ all its machines. `page` is the page's own machine, empty for the hub.
 
 - forwards only listed paths. `/m/`, `/api/machines`, themes, sounds, push,
   version, update, restart, metrics and debug are refused. **A new machine-owned
-  endpoint must be added to that list.**
+  endpoint must be added to that list.** `/api/default-model` is on it.
 - removes the browser's credentials and origin headers and any `token` query
   parameter, and adds the machine's token.
 - drops `Set-Cookie`, refuses redirects, and sets `nosniff`.
@@ -112,14 +116,7 @@ Requests it cannot forward answer `{error, code}`:
 Without `machineId` both use the page's own machine. `''` is the hub.
 
 Hub-owned calls keep plain URLs: `/api/machines`, themes, sounds, push, version,
-update and restart. `/api/settings` is split by key in `settings-store.js`:
-
-| Hub | Selected machine |
-|---|---|
-| Theme, fonts, language, sounds, cat, greetings, display toggles, artifact filters | Auto-title, live terminal replies, btw chats in the sidebar |
-
-A key belongs to the machine when its server acts on it. Machine-owned values are
-also cached per machine in localStorage (`settingStorageKey()`).
+update and restart.
 
 A forgotten `apiUrl()` does not fail. It silently uses the hub instead of the
 machine on screen. `web/src/shared/machine-urls.test.js` guards against that: it
@@ -129,6 +126,30 @@ as machine-owned.
 
 `pi-web-ctl --machine` follows the same split; see
 [skills.md](../sequence-flows/skills.md#another-machine).
+
+### Settings and schedules
+
+The hub's Settings page manages every machine. Who owns a setting decides where
+it is shown and saved:
+
+| Owner | Settings | Stored |
+|---|---|---|
+| Hub, one set for all machines | Theme, fonts, language, sounds, notifications, cat, greetings, display toggles, artifact filters | `/api/settings` on the hub |
+| Each machine | Session titles, live terminal replies, btw chats in the sidebar | `/api/settings` on that machine |
+| Each machine | Default model and thinking level | pi's `settings.json`, through `/api/default-model` |
+| Each machine | MCP servers | pi's `mcp.json`, through `/api/mcp-servers` |
+| Each machine | Schedules | That machine's SQLite, through `/api/schedules` |
+
+A key in `/api/settings` belongs to the machine when its server acts on it;
+`settings-store.js` has the list. Machine-owned values are also cached per machine
+in localStorage (`settingStorageKey()`).
+
+- Per-machine sections have a machine chooser at the top. It starts on the page's own machine.
+- With one machine there is no chooser, group heading or machine label.
+- API helpers for these sections take `machineId` as an optional last argument. Without it they use the page's own machine.
+- **A form never saves one machine's values on another.** Replies that arrive after switching machine are ignored.
+- A machine that is not reachable shows its status in words and cannot be edited. The others still work.
+- `/schedules` and Settings → Schedules both render `components/schedules/SchedulesPanel.svelte`, which lists every machine's schedules.
 
 ### All machines
 
@@ -169,7 +190,7 @@ stream holds one. A session page always holds two:
 | View off, or no machines | `/events?id=__all__` of the page's machine | `/events?id=<session>` of the page's machine |
 | View on | `/api/machines/events?page=<id>` | The same |
 
-Settings and Schedules always use the plain `/events` stream.
+Settings and Schedules always use the plain `/events` stream, never one per machine.
 
 The merged stream **replaces** the `__all__` stream; `streamAllMachines()` in
 `app-events.js` swaps it. Never add a third: two tabs would then hold all six
@@ -184,7 +205,19 @@ existing theme is edited elsewhere, the page shows it after a reload.
 Over plain HTTP a third session tab still stalls, on the hub's own pages too. The
 Tailscale HTTPS URL uses HTTP/2, which does not have this limit.
 
+## Headless
 
+A machine that is only used through a hub does not need web pages. `--headless`
+or `PI_WEB_HEADLESS=1` starts the same binary without them:
+
+- Pages, the login form and the frontend's files are not served.
+- `/api/…` and `/events` work as before, with the same token. Schedules, session titles and everything else on the server keep running.
+- Nothing changes on the hub: it always serves its own pages for `/m/<id>/…`.
+- `/api/machine-info` reports `"headless": true`.
+
+Headless saves little memory, because pages are only served on request. What it
+removes is a second place to sign in. pi's own terminal interface still works on
+the machine.
 
 ## Security
 
@@ -202,4 +235,4 @@ the token on that machine.
 
 - Go: next to the code in `internal/machines/` and `internal/server/`.
 - E2E: `machines.spec.ts` and `all-machines.spec.ts` run two real servers, and `one-machine.spec.ts` checks
-  that nothing changes without machines. See [e2e-testing.md](../dev/e2e-testing.md#two-machines).
+  that nothing changes without machines. `machine-settings.spec.ts` covers settings and schedules per machine, and `headless.spec.ts` a remote without pages. See [e2e-testing.md](../dev/e2e-testing.md#two-machines).
