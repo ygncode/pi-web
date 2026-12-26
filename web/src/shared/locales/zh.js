@@ -446,6 +446,17 @@ export default {
   'settings.terminalLiveHint':
     '当同一会话也在此机器的终端 pi 中打开时，在其输入框上方显示 pi-web 的回复流。下次终端打开该会话时生效。',
 
+  'settings.groupShared': '所有机器',
+  'settings.groupPerMachine': '按机器设置',
+  'settings.machineOptions': '其他机器选项',
+  'settings.machineUnavailable': '目前无法更改这些设置：{status}。',
+  'settings.machineLoadFailed': '无法从 {name} 加载设置：{error}',
+  'settings.machineSaveFailed': '无法在 {name} 上保存：{error}',
+  'settings.defaultModel': '默认模型',
+  'settings.defaultModelHint': '此机器上的新会话将以该模型启动。',
+  'settings.defaultThinking': '默认思考级别',
+  'settings.defaultThinkingHint': '在模型支持时使用。',
+  'settings.piDefault': 'pi 自身的默认值',
   'settings.systemUsage': '显示 CPU 和内存使用情况',
   'settings.systemUsageHint': '显示在消息框下方，针对会话所在的机器。每 2 秒更新一次。',
 

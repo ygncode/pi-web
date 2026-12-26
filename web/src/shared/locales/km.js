@@ -462,6 +462,17 @@ export default {
   'settings.terminalLiveHint':
     'នៅពេលវគ្គមួយក៏បើកក្នុង pi ស្ថានីយនៅលើម៉ាស៊ីននេះដែរ បង្ហាញការផ្សាយចម្លើយរបស់ pi-web ខាងលើប្រអប់បញ្ចូលរបស់វា។ មានប្រសិទ្ធភាពនៅពេលបន្ទាប់ដែលស្ថានីយបើកវគ្គនោះ។',
 
+  'settings.groupShared': 'ម៉ាស៊ីនទាំងអស់',
+  'settings.groupPerMachine': 'តាមម៉ាស៊ីននីមួយៗ',
+  'settings.machineOptions': 'ជម្រើសម៉ាស៊ីនផ្សេងទៀត',
+  'settings.machineUnavailable': 'មិនអាចប្ដូរការកំណត់ទាំងនេះនៅពេលនេះបានទេ៖ {status}។',
+  'settings.machineLoadFailed': 'មិនអាចផ្ទុកការកំណត់ពី {name} បានទេ៖ {error}',
+  'settings.machineSaveFailed': 'មិនអាចរក្សាទុកនៅលើ {name} បានទេ៖ {error}',
+  'settings.defaultModel': 'ម៉ូដែលលំនាំដើម',
+  'settings.defaultModelHint': 'សម័យថ្មីនៅលើម៉ាស៊ីននេះចាប់ផ្ដើមដោយប្រើម៉ូដែលនេះ។',
+  'settings.defaultThinking': 'កម្រិតនៃការគិតលំនាំដើម',
+  'settings.defaultThinkingHint': 'ប្រើនៅពេលម៉ូដែលគាំទ្រវា។',
+  'settings.piDefault': 'លំនាំដើមរបស់ pi ផ្ទាល់',
   'settings.systemUsage': 'បង្ហាញការប្រើប្រាស់ CPU និងអង្គចងចាំ',
   'settings.systemUsageHint':
     'នៅខាងក្រោមប្រអប់សារ សម្រាប់ម៉ាស៊ីនដែលសម័យកំពុងដំណើរការ។ ធ្វើបច្ចុប្បន្នភាពរៀងរាល់ 2 វិនាទីម្ដង។',

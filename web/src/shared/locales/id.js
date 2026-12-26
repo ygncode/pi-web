@@ -467,6 +467,17 @@ export default {
   'settings.terminalLiveHint':
     'Saat sebuah sesi juga terbuka di terminal pi di mesin ini, tampilkan jawaban pi-web yang mengalir di atas kotak masukannya. Berlaku saat terminal membuka sesi tersebut berikutnya.',
 
+  'settings.groupShared': 'Semua mesin',
+  'settings.groupPerMachine': 'Per mesin',
+  'settings.machineOptions': 'Opsi mesin lainnya',
+  'settings.machineUnavailable': 'Tidak dapat mengubah pengaturan ini sekarang: {status}.',
+  'settings.machineLoadFailed': 'Tidak dapat memuat pengaturan dari {name}: {error}',
+  'settings.machineSaveFailed': 'Tidak dapat menyimpan di {name}: {error}',
+  'settings.defaultModel': 'Model default',
+  'settings.defaultModelHint': 'Sesi baru di mesin ini dimulai dengan model tersebut.',
+  'settings.defaultThinking': 'Tingkat pemikiran default',
+  'settings.defaultThinkingHint': 'Digunakan jika model mendukungnya.',
+  'settings.piDefault': 'Default bawaan pi',
   'settings.systemUsage': 'Tampilkan penggunaan CPU dan memori',
   'settings.systemUsageHint':
     'Di bawah kotak pesan, untuk mesin tempat sesi berjalan. Diperbarui setiap 2 detik.',

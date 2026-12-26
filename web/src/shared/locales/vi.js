@@ -463,6 +463,17 @@ export default {
   'settings.terminalLiveHint':
     'Khi một phiên cũng đang mở trong terminal pi trên máy này, hiển thị phản hồi của pi-web đang phát trực tiếp phía trên ô nhập liệu. Có hiệu lực vào lần tiếp theo terminal mở phiên đó.',
 
+  'settings.groupShared': 'Tất cả các máy',
+  'settings.groupPerMachine': 'Theo từng máy',
+  'settings.machineOptions': 'Tùy chọn máy khác',
+  'settings.machineUnavailable': 'Hiện không thể thay đổi các cài đặt này: {status}.',
+  'settings.machineLoadFailed': 'Không thể tải cài đặt từ {name}: {error}',
+  'settings.machineSaveFailed': 'Không thể lưu trên {name}: {error}',
+  'settings.defaultModel': 'Mô hình mặc định',
+  'settings.defaultModelHint': 'Các phiên mới trên máy này sẽ bắt đầu với mô hình đó.',
+  'settings.defaultThinking': 'Mức suy nghĩ mặc định',
+  'settings.defaultThinkingHint': 'Được dùng khi mô hình hỗ trợ.',
+  'settings.piDefault': 'Mặc định của chính pi',
   'settings.systemUsage': 'Hiển thị mức sử dụng CPU và bộ nhớ',
   'settings.systemUsageHint':
     'Bên dưới ô nhập tin nhắn, dành cho máy đang chạy phiên. Cập nhật mỗi 2 giây.',

@@ -470,6 +470,18 @@ export default {
   'settings.terminalLiveHint':
     'Wenn eine Sitzung auf diesem Rechner auch in einem Terminal-pi geöffnet ist, zeige die Antwort von pi-web als Stream über dessen Eingabefeld an. Wird wirksam, wenn das Terminal die Sitzung das nächste Mal öffnet.',
 
+  'settings.groupShared': 'Alle Rechner',
+  'settings.groupPerMachine': 'Pro Rechner',
+  'settings.machineOptions': 'Weitere Rechneroptionen',
+  'settings.machineUnavailable':
+    'Diese Einstellungen können gerade nicht geändert werden: {status}.',
+  'settings.machineLoadFailed': 'Einstellungen von {name} konnten nicht geladen werden: {error}',
+  'settings.machineSaveFailed': 'Speichern auf {name} fehlgeschlagen: {error}',
+  'settings.defaultModel': 'Standardmodell',
+  'settings.defaultModelHint': 'Neue Sitzungen auf diesem Rechner starten damit.',
+  'settings.defaultThinking': 'Standard-Denkstufe',
+  'settings.defaultThinkingHint': 'Wird verwendet, wenn das Modell sie unterstützt.',
+  'settings.piDefault': 'Eigener Standard von pi',
   'settings.systemUsage': 'CPU- und Speicherauslastung anzeigen',
   'settings.systemUsageHint':
     'Unter dem Nachrichtenfeld, für den Rechner, auf dem die Sitzung läuft. Wird alle 2 Sekunden aktualisiert.',
