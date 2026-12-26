@@ -458,7 +458,7 @@
   .sched-fab {
     display: flex;
   }
-  .schedules-header-new {
+  .session-header-right .schedules-header-new {
     display: none;
   }
 }
