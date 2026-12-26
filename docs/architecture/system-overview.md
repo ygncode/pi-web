@@ -207,7 +207,7 @@ projects and sessions, each with Unarchive and Delete. See
 7. Register routes on `http.ServeMux`
 8. Load Vite manifest and register static assets
 9. Optionally configure Tailscale Serve HTTPS for localhost
-10. Write and lock the regular state file, or `pi-web-state-dev.json` in development mode
+10. Bind the address, print it, then write and lock the regular state file, or `pi-web-state-dev.json` in development mode
 11. Optionally open browser
 12. Warm models cache (async)
 13. Start `http.Server` with timeouts; graceful shutdown on `SIGINT`/`SIGTERM`

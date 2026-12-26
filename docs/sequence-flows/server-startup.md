@@ -194,7 +194,11 @@ warmModelsCache() // async goroutine
 
 Spawns `pi --mode rpc` once to fetch the model list, so the first session page load doesn't wait.
 
-### 10. Listen
+### 10. Serve
+
+The address was bound with `net.Listen` before step 8, so a port in use stops the
+start before `Pi Web -> <url>` is printed and before the state file is written.
+The E2E suite relies on that line to know that the server owns its port.
 
 ```go
 httpServer := &http.Server{
@@ -203,7 +207,7 @@ httpServer := &http.Server{
     ReadHeaderTimeout: 10 * time.Second,
     IdleTimeout:       120 * time.Second,
 }
-httpServer.ListenAndServe()
+httpServer.Serve(listener)
 ```
 
 Blocks until interrupted. On `SIGINT`/`SIGTERM` the server logs `shutting down: received <signal>`, performs a graceful shutdown (5s timeout), and calls `srv.Shutdown()` to stop background goroutines. Only ordinary requests are waited for: `newHTTPServer` ends the event streams at once (`srv.EndStreams`) and closes connections that never carried a request.
