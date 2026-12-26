@@ -1,6 +1,6 @@
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { randomInt } from "node:crypto";
-import { createServer } from "node:net";
+import { createServer, type Server } from "node:net";
 import { cpSync, existsSync, mkdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { BINARY, FIXTURES_SESSIONS, REPO_ROOT, TMP_DIR } from "./paths";
@@ -8,32 +8,49 @@ import { BINARY, FIXTURES_SESSIONS, REPO_ROOT, TMP_DIR } from "./paths";
 /** Directory holding the stub `pi` binary, prepended to PATH so chat works without real pi. */
 const STUB_PI_DIR = join(REPO_ROOT, "e2e", "lib", "stub-pi");
 
-function canListen(port: number): Promise<boolean> {
+// 20000-24999, each with a lock port 5000 above it. All of them are below the range
+// the OS hands out itself, and below 31415, where the developer's own pi-web runs.
+const FIRST_PORT = 20_000;
+const PORT_COUNT = 5_000;
+const portLocks = new Map<number, Server>();
+
+/** Resolves to undefined when the port is taken. */
+function listen(port: number): Promise<Server | undefined> {
   return new Promise((resolve) => {
     const srv = createServer();
-    srv.on("error", () => resolve(false));
-    srv.listen(port, "127.0.0.1", () => srv.close(() => resolve(true)));
+    srv.on("error", () => resolve(undefined));
+    srv.listen(port, "127.0.0.1", () => resolve(srv));
   });
 }
 
 /**
- * Each worker takes ports from its own block, because a spec may stop a server
- * and expect to get its port back: another worker must not take it meanwhile.
+ * A free port that stays reserved until releasePort(), also while its server is
+ * stopped, so that no other worker or test run takes it before a spec brings the
+ * server back. Listening on the lock port is the reservation: only one process
+ * can, and the OS ends it with the process, however that dies.
  */
-const PORTS_PER_WORKER = 500;
-const firstPort = 20_000 + (Number(process.env.TEST_PARALLEL_INDEX ?? 0) % 20) * PORTS_PER_WORKER;
-let portsTaken = randomInt(PORTS_PER_WORKER);
-
-/**
- * The next free port of this worker's block, below the range the OS hands out
- * itself. Going round the block keeps the latest ports from being used again.
- */
-export async function findFreePort(): Promise<number> {
-  for (let attempt = 0; attempt < PORTS_PER_WORKER; attempt++) {
-    const port = firstPort + (portsTaken++ % PORTS_PER_WORKER);
-    if (await canListen(port)) return port;
+export async function reservePort(): Promise<number> {
+  for (let attempt = 0; attempt < 200; attempt++) {
+    const port = FIRST_PORT + randomInt(PORT_COUNT);
+    const lock = await listen(port + PORT_COUNT);
+    if (!lock) continue;
+    const probe = await listen(port);
+    if (probe) {
+      await new Promise((resolve) => probe.close(resolve));
+      lock.unref();
+      portLocks.set(port, lock);
+      return port;
+    }
+    lock.close();
   }
   throw new Error("could not find a free port");
+}
+
+/** For when a server will not come back. */
+export function releasePort({ baseURL }: StartedServer): void {
+  const port = Number(new URL(baseURL).port);
+  portLocks.get(port)?.close();
+  portLocks.delete(port);
 }
 
 /** Build the binary only if it is missing. CI is expected to `make build` beforehand. */
@@ -59,26 +76,28 @@ export function seedAgentDir(
   return { agentDir, sessionsDir };
 }
 
-async function waitForReady(
-  baseURL: string,
-  child: ChildProcess,
-  timeoutMs = 15000,
-): Promise<void> {
-  const deadline = Date.now() + timeoutMs;
-  let lastErr: unknown;
-  while (Date.now() < deadline) {
-    if (child.exitCode !== null || child.signalCode !== null) {
-      throw new Error(`server for ${baseURL} exited: ${child.exitCode ?? child.signalCode}`);
-    }
-    try {
-      const res = await fetch(baseURL + "/", { redirect: "manual" });
-      if (res.status > 0) return;
-    } catch (err) {
-      lastErr = err;
-    }
-    await new Promise((r) => setTimeout(r, 10));
-  }
-  throw new Error(`server did not become ready at ${baseURL}: ${String(lastErr)}`);
+/**
+ * Waits until `child` prints its address, which it does once the port is its
+ * own. An answer from the port would not tell whose server it is.
+ */
+function waitForReady(baseURL: string, child: ChildProcess, timeoutMs = 15000): Promise<void> {
+  return new Promise((resolve, reject) => {
+    let output = "";
+    const fail = (reason: string) => {
+      clearTimeout(timer);
+      reject(new Error(`server for ${baseURL} ${reason}:\n${output}`));
+    };
+    const timer = setTimeout(() => fail("did not become ready"), timeoutMs);
+    child.stdout?.on("data", (data) => {
+      output += data;
+      if (!output.includes(`Pi Web -> ${baseURL}\n`)) return;
+      clearTimeout(timer);
+      resolve();
+    });
+    child.stderr?.on("data", (data) => (output += data));
+    // "close" and not "exit": by then all output has arrived.
+    child.once("close", (code, signal) => fail(`exited (${code ?? signal})`));
+  });
 }
 
 export interface ServerOptions {
@@ -110,7 +129,7 @@ export async function startServer(
 ): Promise<StartedServer> {
   const { agentDir, sessionsDir } = seedAgentDir(name, { withFixtures });
   prepare?.(sessionsDir);
-  return launchServer(agentDir, await findFreePort(), options);
+  return launchServer(agentDir, await reservePort(), options);
 }
 
 /** Start pi-web on an existing agent dir and port, e.g. to bring a stopped one back. */
@@ -120,8 +139,6 @@ export async function launchServer(
   { token = "", env = {} }: Pick<ServerOptions, "token" | "env"> = {},
 ): Promise<StartedServer> {
   ensureBinary();
-  // Otherwise waitForReady() would take the other server's answer for ours.
-  if (!(await canListen(port))) throw new Error(`port ${port} is already in use`);
   const sessionsDir = join(agentDir, "sessions");
   const baseURL = `http://127.0.0.1:${port}`;
 
@@ -149,6 +166,7 @@ export async function launchServer(
   child.stderr?.on("data", (d) => process.stderr.write(`[pi-web] ${d}`));
 
   await waitForReady(baseURL, child);
+  await fetch(baseURL, { redirect: "manual" }); // connects at once, answered when it serves
   return { baseURL, agentDir, sessionsDir, child };
 }
 

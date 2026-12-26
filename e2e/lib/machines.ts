@@ -1,7 +1,7 @@
 import { mkdirSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, type Page } from "@playwright/test";
-import { startServer, stopServerAndWait, type ServerOptions, type StartedServer } from "./server";
+import { releasePort, startServer, stopServerAndWait, type ServerOptions, type StartedServer } from "./server";
 import { buildSession } from "./sessions";
 
 /** A hub and a remote on this computer, each with its own agent dir and token. */
@@ -86,6 +86,7 @@ export async function removeTwoMachines(machines: TwoMachines | undefined): Prom
 export async function removeServer(server: StartedServer | undefined): Promise<void> {
   if (!server) return;
   await stopServerAndWait(server);
+  releasePort(server);
   rmSync(server.agentDir, { recursive: true, force: true });
 }
 
