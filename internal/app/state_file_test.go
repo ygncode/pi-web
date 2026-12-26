@@ -26,13 +26,13 @@ func TestStateFileName(t *testing.T) {
 
 func TestDevelopmentStateFileCanCoexistWithRegularServer(t *testing.T) {
 	tmp := t.TempDir()
-	primaryPath, primaryFile, err := writeStateFile(tmp, false, "127.0.0.1", "31415", false, "")
+	primaryPath, primaryFile, err := writeStateFile(tmp, false, false, "127.0.0.1", "31415", false, "")
 	if err != nil {
 		t.Fatalf("write regular state: %v", err)
 	}
 	defer primaryFile.Close()
 
-	devPath, devFile, err := writeStateFile(tmp, true, "127.0.0.1", "31416", false, "")
+	devPath, devFile, err := writeStateFile(tmp, true, false, "127.0.0.1", "31416", false, "")
 	if err != nil {
 		t.Fatalf("write dev state: %v", err)
 	}
@@ -41,7 +41,7 @@ func TestDevelopmentStateFileCanCoexistWithRegularServer(t *testing.T) {
 	if primaryPath == devPath {
 		t.Fatalf("regular and development state paths are both %q", primaryPath)
 	}
-	if _, duplicateFile, err := writeStateFile(tmp, true, "127.0.0.1", "31417", false, ""); err == nil {
+	if _, duplicateFile, err := writeStateFile(tmp, true, false, "127.0.0.1", "31417", false, ""); err == nil {
 		duplicateFile.Close()
 		t.Fatal("second dev instance should fail while the first dev lock is held")
 	}

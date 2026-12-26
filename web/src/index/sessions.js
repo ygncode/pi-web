@@ -1,3 +1,4 @@
+import { apiUrl } from '../shared/machine.js';
 import { getJSON, postJSON } from '../shared/api.js';
 import { t } from '../shared/i18n.js';
 
@@ -89,17 +90,17 @@ export function defaultFetchSessions({ limit, offset, query, project } = {}) {
   if (query) params.set('q', query);
   if (project) params.set('project', project);
   const qs = params.toString();
-  return getJSON('/api/sessions' + (qs ? '?' + qs : ''));
+  return getJSON(apiUrl('/api/sessions' + (qs ? '?' + qs : '')));
 }
 export function defaultFetchRecent() {
-  return getJSON('/api/recent-locations');
+  return getJSON(apiUrl('/api/recent-locations'));
 }
 export function defaultCreateSession(path) {
-  return postJSON('/api/new-session', { path });
+  return postJSON(apiUrl('/api/new-session'), { path });
 }
-export function defaultFetchProjects() {
-  return getJSON('/api/projects');
+export function defaultFetchProjects(machineId) {
+  return getJSON(apiUrl('/api/projects', machineId));
 }
-export function defaultUpdateProject(path, action) {
-  return postJSON('/api/projects', { path, action });
+export function defaultUpdateProject(path, action, machineId) {
+  return postJSON(apiUrl('/api/projects', machineId), { path, action });
 }

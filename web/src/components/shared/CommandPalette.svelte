@@ -1,5 +1,6 @@
 <script module>
   import { getSessionRuntime } from '../../session/session-runtime-context.js';
+  import { currentMachineId, pageUrl } from '../../shared/machine.js';
 
   function sessionTitle(session) {
     return session.title || session.Name || session.name || session.ID || session.id || 'Session';
@@ -12,7 +13,9 @@
   function sessionHref(session) {
     return (
       session.href ||
-      (sessionId(session) ? '/session?id=' + encodeURIComponent(sessionId(session)) : '')
+      (sessionId(session)
+        ? pageUrl('/session?id=' + encodeURIComponent(sessionId(session)), session.machineId)
+        : '')
     );
   }
 
@@ -60,7 +63,14 @@
   import { navigate as spaNavigate } from '../../shared/navigation.js';
   import { createStatusEvents } from '../../shared/status-events.js';
   import { matchesSessionQuery, sessionIndex } from '../../index/session-index.svelte.js';
+  import { otherMachines, showsAllMachines } from '../../index/other-machines.svelte.js';
   import { getSpinnerConfig } from '../../session/live/chat-preview.js';
+  import { refreshMachines } from '../../shared/machines-store.svelte.js';
+  import {
+    hasSeveralMachines,
+    machineEntries,
+    machineStatusLabel,
+  } from '../machines/machine-entries.js';
 
   let {
     limit = 8,
@@ -81,26 +91,65 @@
   let open = $state(false);
   let query = $state('');
   let cwd = $state('');
-  // By id, so a live update never moves the selection to another session.
-  let selectedId = $state('');
+  // By key, so a live update never moves the selection to another result.
+  let selectedKey = $state('');
   let spinnerChar = $state('');
   let spinnerStyle = $state('');
   let spinnerTimer = null;
   const observedRunningSessionIds = new SvelteSet();
 
+  // With every machine shown, only the empty query stays in the open project.
+  const searchesAll = $derived(showsAllMachines() && (!cwd || query.trim() !== ''));
+  const searchedMachines = $derived(searchesAll ? otherMachines.machines : []);
   const visibleSessions = $derived.by(() => {
     if (!open) return [];
-    const sessions = cwd ? index.sessionsIn(cwd) : index.allSessions();
-    return sessions
-      .filter((session) => matchesSessionQuery(session, query))
-      .slice(0, limit)
-      .map(normalizePaletteSession);
+    const rowsOf = (sessions, machineId, runningIds, machineLabel = '') =>
+      sessions
+        .filter((session) => matchesSessionQuery(session, query))
+        .map((session) => ({
+          ...session,
+          key: `session:${machineId}:${session.id}`,
+          machineId,
+          machineLabel,
+          runningIds,
+        }));
+    let own = index.allSessions();
+    if (cwd && !searchesAll) own = index.sessionsIn(cwd);
+    // The open project is searched even when the projects filter hides it.
+    else if (cwd) own = index.projects(cwd).flatMap(({ path }) => index.sessionsIn(path));
+    const rows = rowsOf(own, currentMachineId(), effectiveRunningSessionIds);
+    if (searchesAll) {
+      for (const { id, name, status, index: sessions, running } of searchedMachines) {
+        const label = status === 'ready' ? name : `${name} · ${machineStatusLabel(status)}`;
+        rows.push(...rowsOf(sessions.allSessions(), id, running, label));
+      }
+      rows.sort((a, b) => b.activityMs - a.activityMs || 0);
+    }
+    return rows.slice(0, limit).map(normalizePaletteSession);
   });
-  const selectedIndex = $derived(visibleSessions.findIndex(({ id }) => id === selectedId));
+  const visibleMachines = $derived(
+    open
+      ? machineEntries().filter(
+          ({ name, current }) =>
+            !current && name.toLowerCase().includes(query.trim().toLowerCase()),
+        )
+      : [],
+  );
+  const resultKeys = $derived([
+    ...visibleSessions.map(({ key }) => key),
+    ...visibleMachines.map(machineKey),
+  ]);
+  const selectedIndex = $derived(resultKeys.indexOf(selectedKey));
   const effectiveRunningSessionIds = $derived(runningSessionIds || observedRunningSessionIds);
 
-  function isRunning(session) {
-    return effectiveRunningSessionIds.has(session.id);
+  function machineKey({ id }) {
+    return `machine:${id}`;
+  }
+
+  // Why a machine's sessions are missing from the results.
+  function missingReason({ status, index }) {
+    if (status !== 'ready') return machineStatusLabel(status);
+    return t(index.error ? 'palette.failedLoadSessions' : 'index.loadingSessions');
   }
 
   function startSpinner() {
@@ -124,7 +173,7 @@
     if (!open) return;
     open = false;
     stopSpinner();
-    selectedId = '';
+    selectedKey = '';
     if (clearOnClose) query = '';
     document.body?.classList.remove('pi-palette-open');
     onClose?.();
@@ -145,6 +194,7 @@
     onOpen?.();
     cwd = getCwd?.() || '';
     open = true;
+    if (hasSeveralMachines()) refreshMachines();
     startSpinner();
     document.body?.classList.add('pi-palette-open');
     await tick();
@@ -157,11 +207,11 @@
 
   function handleInput() {
     onQueryChange?.(query);
-    selectedId = '';
+    selectedKey = '';
   }
 
   function select(position) {
-    selectedId = visibleSessions[position]?.id || '';
+    selectedKey = resultKeys[position] || '';
     resultButtons[position]?.scrollIntoView?.({ block: 'nearest' });
   }
 
@@ -188,7 +238,7 @@
       return;
     }
     if (!shouldHandle) return;
-    const last = visibleSessions.length - 1;
+    const last = resultKeys.length - 1;
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       select(Math.min(selectedIndex + 1, last));
@@ -197,7 +247,7 @@
     if (e.key === 'ArrowUp') {
       e.preventDefault();
       if (selectedIndex === 0) {
-        selectedId = '';
+        selectedKey = '';
         inputEl?.focus();
       } else select(selectedIndex === -1 ? last : selectedIndex - 1);
       return;
@@ -207,6 +257,9 @@
       if (visibleSessions[index]) {
         e.preventDefault();
         selectVisible(index);
+      } else if (resultKeys[index]) {
+        e.preventDefault();
+        resultButtons[index].click();
       }
     }
   }
@@ -295,31 +348,63 @@
         </div>
       {:else if visibleSessions.length === 0}
         <div class="palette-empty">{t('palette.noSessionsFound')}</div>
-      {:else}
-        {#each visibleSessions as session, i (session.id)}
-          <button
-            type="button"
-            class="palette-result"
-            class:palette-result--selected={i === selectedIndex}
-            bind:this={resultButtons[i]}
-            onclick={() => selectVisible(i)}
-          >
-            <span class="palette-result-heading">
-              <span class="palette-result-title">{session.title}</span>
-              {#if isRunning(session)}
-                <span
-                  class="palette-running-spinner"
-                  data-running-spinner
-                  aria-label={t('index.active')}
-                  style={spinnerStyle}>{spinnerChar}</span
-                >
-              {/if}
-            </span>
-            <span class="palette-result-meta">{session.meta}</span>
-          </button>
-        {/each}
       {/if}
+      {#each visibleSessions as session, i (session.key)}
+        <button
+          type="button"
+          class="palette-result"
+          class:palette-result--selected={i === selectedIndex}
+          bind:this={resultButtons[i]}
+          onclick={() => selectVisible(i)}
+        >
+          <span class="palette-result-heading">
+            <span class="palette-result-title">{session.title}</span>
+            {#if session.runningIds.has(session.id)}
+              <span
+                class="palette-running-spinner"
+                data-running-spinner
+                aria-label={t('index.active')}
+                style={spinnerStyle}>{spinnerChar}</span
+              >
+            {/if}
+            {#if session.machineLabel}
+              <span class="palette-result-machine" data-palette-session-machine
+                >{session.machineLabel}</span
+              >
+            {/if}
+          </span>
+          <span class="palette-result-meta">{session.meta}</span>
+        </button>
+      {/each}
+      {#each searchedMachines.filter((machine) => !machine.index.loaded) as machine (machine.id)}
+        <div class="palette-missing-machine" data-palette-missing-machine={machine.id}>
+          <span class="machine-dot" data-status={machine.status}></span>
+          <span class="palette-missing-machine-name">{machine.name}</span>
+          <span>{missingReason(machine)}</span>
+        </div>
+      {/each}
     </div>
+    {#if visibleMachines.length > 0}
+      <div class="palette-section-title">{t('machines.switch')}</div>
+      <div class="palette-machines">
+        {#each visibleMachines as machine, i (machine.id)}
+          {@const position = visibleSessions.length + i}
+          <a
+            class="palette-result palette-machine"
+            class:palette-result--selected={position === selectedIndex}
+            href={pageUrl('/', machine.id)}
+            rel="external"
+            data-palette-machine={machine.id}
+            bind:this={resultButtons[position]}
+            onclick={close}
+          >
+            <span class="machine-dot" data-status={machine.status}></span>
+            <span class="palette-result-title">{machine.name}</span>
+            <span class="machine-menu-status">{machineStatusLabel(machine.status)}</span>
+          </a>
+        {/each}
+      </div>
+    {/if}
     <div class="palette-section-title">{t('palette.actions')}</div>
     <button class="palette-action" type="button" data-new-session-btn onclick={startNewSession}
       >{t('palette.newSession')}</button

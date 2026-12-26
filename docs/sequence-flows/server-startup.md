@@ -122,7 +122,6 @@ srv, err := server.New(server.Deps{
     }),
     Cache:               sessions.NewCache(),
     RenderAppShell:      ui.RenderAppShell,
-    RenderExportSession: ui.RenderExportSessionPage,
     Models:                func(ctx context.Context) (json.RawMessage, error) { … },
     DisableBackgroundJobs: developmentMode,
 })

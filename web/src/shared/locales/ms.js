@@ -201,7 +201,6 @@ export default {
   // ── Session command menu ──
   'menu.searchSessions': 'Cari Sesi',
   'menu.rename': 'Namakan semula',
-  'menu.share': 'Kongsi',
   'menu.fork': 'Fork',
   'menu.clone': 'Klon',
   'menu.resumeTerminal': 'Sambung melalui Terminal',
@@ -368,19 +367,6 @@ export default {
     'Dalam baris gilir: mesej anda akan dihantar apabila pemadatan selesai.',
   'composer.pathCopied': 'Laluan disalin',
 
-  // ── Share / export ──
-  'share.copiedSuffix': '{label} disalin',
-  'share.defaultTitle': 'Kongsi sesi',
-  'share.failedTitle': 'Perkongsian Gagal',
-  'share.successTitle': 'Sesi Dikongsi',
-  'share.gistUrlLabel': 'URL Gist',
-  'share.previewUrlLabel': 'URL Pratonton',
-  'share.copyGist': 'Salin Gist',
-  'share.copyPreview': 'Salin Pratonton',
-  'share.gistLabel': 'Gist',
-  'share.previewLabel': 'Pratonton',
-  'share.networkError': 'Ralat rangkaian',
-
   // ── Settings ──
   'settings.title': 'Tetapan',
   'settings.appearance': 'Penampilan',
@@ -480,6 +466,25 @@ export default {
   'settings.terminalLive': 'Papar larian pi-web secara langsung dalam terminal',
   'settings.terminalLiveHint':
     'Apabila sesi juga dibuka dalam terminal pi pada mesin ini, paparkan strim jawapan pi-web di atas kotak inputnya. Berkuat kuasa pada kali seterusnya terminal membuka sesi.',
+
+  'settings.groupShared': 'Semua mesin',
+  'settings.groupPerMachine': 'Setiap mesin',
+  'settings.machineOptions': 'Pilihan mesin lain',
+  'settings.machineUnavailable': 'Tetapan ini tidak dapat diubah sekarang: {status}.',
+  'settings.machineLoadFailed': 'Tidak dapat memuatkan tetapan daripada {name}: {error}',
+  'settings.machineSaveFailed': 'Tidak dapat menyimpan pada {name}: {error}',
+  'settings.defaultModel': 'Model lalai',
+  'settings.defaultModelHint': 'Sesi baharu pada mesin ini bermula dengan model ini.',
+  'settings.defaultThinking': 'Tahap pemikiran lalai',
+  'settings.defaultThinkingHint': 'Digunakan apabila model menyokongnya.',
+  'settings.piDefault': 'lalai pi sendiri',
+  'settings.systemUsage': 'Tunjukkan penggunaan CPU dan memori',
+  'settings.systemUsageHint':
+    'Di bawah kotak mesej, untuk mesin tempat sesi dijalankan. Dikemas kini setiap 2 saat.',
+
+  'usage.cpu': 'CPU',
+  'usage.memory': 'Memori',
+  'usage.title': 'CPU dan memori yang sedang digunakan pada {name}',
 
   'settings.artifacts': 'Artifak',
   'settings.showArtifacts': 'Tunjukkan panel Artifak',
@@ -700,6 +705,55 @@ export default {
   'greeting.newYear.message':
     'Semoga tahun anda dipenuhi kerja yang baik dan rehat yang secukupnya.',
   'greeting.dismissHint': 'Tekan sebarang kekunci atau ketik untuk meneruskan',
+
+  // ── Machines ──
+  'machines.title': 'Mesin',
+  'machines.intro':
+    'Gunakan sesi pi pada mesin anda yang lain dari sini. Setiap satu memerlukan pi dan pi-web, pada tailnet yang sama.',
+  'machines.securityNote':
+    'Sesiapa yang boleh menggunakan pi-web ini boleh menjalankan arahan pada setiap mesin yang anda tambah.',
+  'machines.thisMachine': 'Mesin ini',
+  'machines.connected': 'Mesin yang disambungkan',
+  'machines.switch': 'Tukar mesin',
+  'machines.all': 'Semua mesin',
+  'machines.choose': 'Mesin',
+  'machines.current': 'Mesin semasa: {name}',
+  'machines.runningOn': 'Berjalan pada {name}',
+  'machines.projectsOn': 'Projek pada {name}',
+  'machines.confirmDeleteOn': 'Pada {name}:',
+  'machines.empty': 'Belum ada mesin ditambah.',
+  'machines.add': 'Tambah mesin',
+  'machines.edit': 'Edit {name}',
+  'machines.remove': 'Alih keluar {name}',
+  'machines.confirmRemove': 'Alih keluar {name}?',
+  'machines.confirmRemoveMessage':
+    'Ini hanya mengalih keluarnya daripada senarai ini. Sesinya kekal di sana. Untuk membatalkan akses, tukar tokennya pada mesin tersebut.',
+  'machines.name': 'Nama',
+  'machines.url': 'URL Tailscale',
+  'machines.urlPlaceholder': 'https://machine.tailnet.ts.net:31415',
+  'machines.token': 'Token',
+  'machines.tokenHint': 'PI_WEB_TOKEN daripada ~/.config/pi-web/env pada mesin tersebut.',
+  'machines.tokenKeep': 'Biarkan kosong untuk mengekalkan token semasa.',
+  'machines.test': 'Uji sambungan',
+  'machines.testing': 'Menguji…',
+  'machines.checking': 'Menyemak…',
+  'machines.saveFailed': 'Tidak dapat menyimpan mesin: {error}',
+  'machines.loadFailed': 'Tidak dapat memuatkan mesin: {error}',
+  'machines.status.ready': 'Sedia',
+  'machines.status.offline': 'Luar talian',
+  'machines.status.unauthorized': 'Token ditolak',
+  'machines.status.outdated': 'Memerlukan kemas kini pi-web',
+  'machines.status.pi_not_ready': 'pi tiada model yang boleh digunakan',
+  'machines.offlineTitle': '{name} berada di luar talian',
+  'machines.offlineMessage':
+    'Pastikan ia dihidupkan, disambungkan ke Tailscale dan menjalankan pi-web.',
+  'machines.unauthorizedTitle': '{name} menolak tokennya',
+  'machines.unauthorizedMessage': 'Gantikan token di Tetapan → Mesin.',
+  'machines.unknownTitle': 'Mesin tidak ditemui',
+  'machines.unknownMessage': 'Ia mungkin telah dialih keluar daripada pi-web ini.',
+  'machines.retry': 'Cuba lagi',
+  'machines.backToThis': 'Kembali ke mesin ini',
+  'machines.openSettings': 'Buka tetapan mesin',
 
   // ── Not found (404) ──
   'notFound.heading': 'Halaman ini telah hilang',

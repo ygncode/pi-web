@@ -28,6 +28,7 @@ import (
 const defaultPort = "31415"
 const tokenEnvVar = "PI_WEB_TOKEN"
 const developmentEnvVar = "PI_WEB_DEV"
+const headlessEnvVar = "PI_WEB_HEADLESS"
 
 // Main runs the pi-web application. version is supplied by cmd/pi-web so
 // release builds can set it with -ldflags "-X main.version=...".
@@ -36,6 +37,7 @@ func Main(version string) {
 	hostOverride := flag.String("host", "", "host/IP to bind; defaults to 127.0.0.1")
 	open := flag.Bool("o", false, "auto-open browser")
 	insecure := flag.Bool("insecure", false, "allow non-loopback bind without "+tokenEnvVar+" (DANGEROUS)")
+	headless := flag.Bool("headless", os.Getenv(headlessEnvVar) == "1", "serve no web pages, only what another pi-web needs to use this machine (also "+headlessEnvVar+"=1)")
 	showVersion := flag.Bool("version", false, "print version and exit")
 	flag.Parse()
 
@@ -43,11 +45,20 @@ func Main(version string) {
 		fmt.Println(version)
 		os.Exit(0)
 	}
+	token := os.Getenv(tokenEnvVar)
+	if *headless {
+		if err := checkHeadless(token, *open); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+	}
 	developmentMode := os.Getenv(developmentEnvVar) == "1"
 
 	agentDir := agentdir.Path()
-	if err := seedSoundsDir(agentDir); err != nil {
-		fmt.Fprintf(os.Stderr, "failed to seed sounds directory: %v\n", err)
+	if !*headless {
+		if err := seedSoundsDir(agentDir); err != nil {
+			fmt.Fprintf(os.Stderr, "failed to seed sounds directory: %v\n", err)
+		}
 	}
 	sessionsDir := filepath.Join(agentDir, "sessions")
 	if _, err := os.Stat(sessionsDir); os.IsNotExist(err) {
@@ -56,7 +67,6 @@ func Main(version string) {
 	}
 
 	bindHost := chooseBindHost(*hostOverride)
-	token := os.Getenv(tokenEnvVar)
 	tokenRequired := token == "" && !isLoopbackHost(bindHost) && !*insecure
 	if tokenRequired {
 		fmt.Fprintf(os.Stderr,
@@ -95,47 +105,31 @@ func Main(version string) {
 	})
 	var srvErr error
 	srv, srvErr = server.New(server.Deps{
-		AgentDir:            agentDir,
-		SessionsDir:         sessionsDir,
-		Auth:                authMiddleware,
-		ChatSender:          manager,
-		Cache:               sessions.NewCache(),
-		RenderExportSession: ui.RenderExportSessionPage,
-		RenderAppShell:      ui.RenderAppShell,
+		AgentDir:       agentDir,
+		SessionsDir:    sessionsDir,
+		Auth:           authMiddleware,
+		ChatSender:     manager,
+		Cache:          sessions.NewCache(),
+		RenderAppShell: ui.RenderAppShell,
 		Models: func(ctx context.Context, refresh bool) (json.RawMessage, error) {
 			return defaultModelsCache.get(ctx, refresh)
 		},
+		TailscaleDNS:          tailscaleSelfDNS,
 		Updater:               versionChecker,
 		RunInstall:            runInstall,
 		RunRestart:            runRestart,
 		DisableBackgroundJobs: developmentMode,
+		Headless:              *headless,
 	})
 	if srvErr != nil {
 		fmt.Fprintf(os.Stderr, "failed to initialize server: %v\n", srvErr)
 		os.Exit(1)
 	}
 
-	ui.SetThemeProvider(srv.ThemeSetting)
-	ui.SetUserThemesProvider(srv.UserThemes)
-	ui.SetThemeCSSProvider(srv.ThemeCSS)
-	ui.SetFontProvider(srv.FontStyles)
-	ui.SetLocaleProvider(srv.LocaleSettings)
-
 	mux := http.NewServeMux()
 	srv.Register(mux)
-	ui.RegisterPWAHandlers(mux)
-	dfs := web.DistFS()
-	if scripts, err := frontend.LoadScripts(dfs, frontend.AppEntry); err == nil {
-		for _, script := range scripts {
-			if script.Entry == frontend.AppEntry {
-				ui.SetAppScriptPath(script.Path)
-			}
-			mux.HandleFunc(script.Path, frontend.ServeJS(script.JS, true))
-		}
-		// Serve all other hashed assets (lazy chunks, runtime) from the embed FS.
-		mux.HandleFunc("/static/assets/", frontend.ServeStaticAssets(dfs))
-	} else {
-		fmt.Fprintf(os.Stderr, "WARNING: failed to load Vite frontend scripts: %v (frontend JS will be unavailable)\n", err)
+	if !*headless {
+		registerWebAssets(mux, srv)
 	}
 
 	addr := net.JoinHostPort(bindHost, *port)
@@ -172,6 +166,9 @@ func Main(version string) {
 		fmt.Printf("Tailscale HTTPS -> %s\n", tailscaleURL)
 	}
 	fmt.Printf("Serving from: %s\n", sessionsDir)
+	if *headless {
+		fmt.Println(headlessNotice(tailscaleURL))
+	}
 	if developmentMode {
 		fmt.Println("Development mode: autonomous jobs disabled")
 	}
@@ -181,7 +178,7 @@ func Main(version string) {
 		fmt.Printf("Auth: disabled — set %s to require a token for access.\n", tokenEnvVar)
 	}
 
-	stateFilePath, stateFile, err := writeStateFile(agentDir, developmentMode, bindHost, *port, tailscaleServe, tailscaleURL)
+	stateFilePath, stateFile, err := writeStateFile(agentDir, developmentMode, *headless, bindHost, *port, tailscaleServe, tailscaleURL)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "%v\n", err)
 		os.Exit(1)
@@ -252,4 +249,28 @@ func Main(version string) {
 	// ErrServerClosed only reaches here via the signal handler above, which is
 	// the sole Shutdown caller; wait so cleanup is not cut short by exiting.
 	os.Exit(<-shutdownCode)
+}
+
+// registerWebAssets installs what the pages load and connects them to the
+// server's settings.
+func registerWebAssets(mux *http.ServeMux, srv *server.Server) {
+	ui.SetThemeProvider(srv.ThemeSetting)
+	ui.SetUserThemesProvider(srv.UserThemes)
+	ui.SetFontProvider(srv.FontStyles)
+	ui.SetLocaleProvider(srv.LocaleSettings)
+
+	ui.RegisterPWAHandlers(mux)
+	dfs := web.DistFS()
+	if scripts, err := frontend.LoadScripts(dfs, frontend.AppEntry); err == nil {
+		for _, script := range scripts {
+			if script.Entry == frontend.AppEntry {
+				ui.SetAppScriptPath(script.Path)
+			}
+			mux.HandleFunc(script.Path, frontend.ServeJS(script.JS, true))
+		}
+		// Serve all other hashed assets (lazy chunks, runtime) from the embed FS.
+		mux.HandleFunc("/static/assets/", frontend.ServeStaticAssets(dfs))
+	} else {
+		fmt.Fprintf(os.Stderr, "WARNING: failed to load Vite frontend scripts: %v (frontend JS will be unavailable)\n", err)
+	}
 }

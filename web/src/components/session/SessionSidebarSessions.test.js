@@ -1,9 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
-import { SvelteSet } from 'svelte/reactivity';
+import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 import SessionSidebarSessions from './SessionSidebarSessions.svelte';
 import { loadedIndex, row } from '../../index/session-index.test-helpers.js';
+import { otherMachines, showAllMachines } from '../../index/other-machines.svelte.js';
+import { pirc, resetMachines, setMachines } from '../machines/machines.test-helpers.js';
 import { SessionIndex } from '../../index/session-index.svelte.js';
 
 const search = () => screen.getByRole('searchbox', { name: 'Search project sessions…' });
@@ -161,5 +163,56 @@ describe('SessionSidebarSessions', () => {
     unseenDoneSessionIds.add('a2');
     await waitFor(() => expect(two.querySelector('[data-done-indicator]')).not.toBeNull());
     expect(two.querySelector('[data-running-spinner]')).toBeNull();
+  });
+});
+
+describe('SessionSidebarSessions with every machine', () => {
+  const machineProjects = (id) => document.querySelector(`[data-machine-projects="${id}"]`);
+  const picker = () => document.querySelector('.sidebar-project');
+
+  async function renderTwoMachines(props = {}) {
+    const { index } = await loadedIndex({ sessions: [row('a1', 'Hub one')] });
+    const { index: remote } = await loadedIndex({ sessions: [row('a1', 'Remote one')] });
+    const running = new SvelteMap([['a1', '/repo/a']]);
+    setMachines([pirc]);
+    otherMachines.machines = [
+      { id: 'pirc', name: 'Pi RC', status: 'offline', index: remote, running },
+    ];
+    render(SessionSidebarSessions, {
+      props: { cwd: '/repo/a', currentSessionId: 'a1', index, ...props },
+    });
+  }
+
+  afterEach(() => {
+    otherMachines.machines = [];
+    showAllMachines(true);
+    resetMachines();
+  });
+
+  it("shows another machine's sessions for the same path", async () => {
+    await renderTwoMachines();
+    expect(picker().textContent).toContain('mini');
+    await userEvent.click(picker());
+    expect(machineProjects('').querySelector('.active')).not.toBeNull();
+    expect(machineProjects('pirc').querySelector('.active')).toBeNull();
+    expect(machineProjects('pirc').textContent).toContain('Offline');
+
+    await userEvent.click(machineProjects('pirc').querySelector('button'));
+    expect(titles()).toEqual(['Remote one']);
+    expect(picker().textContent).toContain('Browsing project · Pi RC');
+    const link = screen.getByRole('link', { name: /Remote one/ });
+    expect(link).toHaveAttribute('href', '/m/pirc/session?id=a1');
+    expect(link).not.toHaveAttribute('aria-current');
+    expect(link.querySelector('[data-running-spinner]')).not.toBeNull();
+
+    showAllMachines(false);
+    await waitFor(() => expect(titles()).toEqual(['Hub one']));
+  });
+
+  it('can pick a project before any session is open', async () => {
+    await renderTwoMachines({ cwd: '', currentSessionId: '' });
+    await userEvent.click(picker());
+    await userEvent.click(machineProjects('pirc').querySelector('button'));
+    expect(titles()).toEqual(['Remote one']);
   });
 });

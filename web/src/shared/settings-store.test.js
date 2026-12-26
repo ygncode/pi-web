@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   SERVER_SETTING_KEYS,
@@ -7,8 +8,29 @@ import {
   writeSettings,
   writeSettingAsync,
   hydrateSettings,
+  readStoredSettings,
+  settingStorageKey,
   applySettingsFromServer,
 } from './settings-store.js';
+
+it('mirrors every server-backed setting', () => {
+  const readServerFile = (file) => readFileSync(`../internal/server/${file}`, 'utf8');
+  const source = readServerFile('settings.go');
+  const defaults = source.match(/var settingDefaults = map\[string\]string\{([\s\S]*?)\n\}/)[1];
+  const constants = Object.fromEntries(
+    Array.from(
+      (source + readServerFile('auto_title.go')).matchAll(
+        /^\s*(?:const )?(setting\w+)\s*=\s*"([^"]+)"/gm,
+      ),
+      ([, name, key]) => [name, key],
+    ),
+  );
+  const keys = Array.from(
+    defaults.matchAll(/^\s*(?:"([^"]+)"|(setting\w+)):\s*"/gm),
+    ([, literal, constant]) => literal || constants[constant],
+  );
+  expect([...SERVER_SETTING_KEYS].sort()).toEqual(keys.sort());
+});
 
 function fakeStorage() {
   const map = new Map();
@@ -22,6 +44,81 @@ function fakeStorage() {
 
 afterEach(() => {
   resetSettingsSyncForTests();
+  window.history.replaceState({}, '', '/');
+});
+
+describe('settings on a remote page', () => {
+  const autoTitle = 'pi-web:v1:auto-title:enabled';
+  const artifacts = 'pi-web:v1:artifacts:include';
+  const theme = 'pi-web-theme';
+
+  it('hydrates each setting only from its owner and leaves hub machine values untouched', async () => {
+    const storage = fakeStorage();
+    storage.setItem(autoTitle, 'hub-only');
+    window.history.replaceState({}, '', '/m/pirc/settings');
+    expect(readStoredSettings({ storage })[autoTitle]).toBeUndefined();
+    const fetchImpl = vi.fn(async (url) => ({
+      ok: true,
+      json: async () => ({
+        settings:
+          url === '/api/settings'
+            ? { [theme]: 'light', [autoTitle]: 'hub-only', [artifacts]: '*.md' }
+            : { [theme]: 'dark', [autoTitle]: 'remote-only', [artifacts]: '*.html' },
+      }),
+    }));
+    await expect(hydrateSettings({ fetchImpl, storage })).resolves.toEqual({
+      [theme]: 'light',
+      [autoTitle]: 'remote-only',
+      [artifacts]: '*.md',
+    });
+    expect(fetchImpl.mock.calls.map(([url]) => url)).toEqual([
+      '/api/settings',
+      '/m/pirc/api/settings',
+    ]);
+    expect(readStoredSettings({ storage })).toEqual({
+      [theme]: 'light',
+      [autoTitle]: 'remote-only',
+      [artifacts]: '*.md',
+    });
+    expect(storage.getItem(settingStorageKey(autoTitle))).toBe('remote-only');
+    expect(storage.getItem(autoTitle)).toBe('hub-only');
+    window.history.replaceState({}, '', '/settings');
+    expect(readStoredSettings({ storage })[autoTitle]).toBe('hub-only');
+    writeSetting(autoTitle, 'changed-on-hub', { storage });
+    window.history.replaceState({}, '', '/m/pirc/settings');
+    expect(readStoredSettings({ storage })[autoTitle]).toBe('remote-only');
+  });
+
+  it('keeps hub settings usable when the remote request fails', async () => {
+    window.history.replaceState({}, '', '/m/pirc/settings');
+    const storage = fakeStorage();
+    const fetchImpl = vi.fn(async (url) => {
+      if (url !== '/api/settings') throw new Error('offline');
+      return Response.json({ settings: { [theme]: 'light', [autoTitle]: 'true' } });
+    });
+    await expect(hydrateSettings({ fetchImpl, storage })).resolves.toEqual({ [theme]: 'light' });
+    expect(readStoredSettings({ storage })).toEqual({ [theme]: 'light' });
+  });
+
+  it('writes mixed batches and awaited single keys only to their owners', async () => {
+    window.history.replaceState({}, '', '/m/pirc/settings');
+    const storage = fakeStorage();
+    const fetchImpl = vi.fn(async (_url, init) => Response.json(JSON.parse(init.body)));
+    configureSettingsSync({ fetchImpl });
+    writeSettings({ [theme]: 'light', [autoTitle]: 'false', [artifacts]: '*.md' }, { storage });
+    await writeSettingAsync(autoTitle, 'true', { storage });
+    await writeSettingAsync(theme, 'dark', { storage });
+    expect(
+      fetchImpl.mock.calls.map(([url, init]) => [url, JSON.parse(init.body).settings]),
+    ).toEqual([
+      ['/api/settings', { [theme]: 'light', [artifacts]: '*.md' }],
+      ['/m/pirc/api/settings', { [autoTitle]: 'false' }],
+      ['/m/pirc/api/settings', { [autoTitle]: 'true' }],
+      ['/api/settings', { [theme]: 'dark' }],
+    ]);
+    expect(storage.getItem(autoTitle)).toBeNull();
+    expect(readStoredSettings({ storage })[autoTitle]).toBe('true');
+  });
 });
 
 describe('writeSetting', () => {
@@ -139,6 +236,60 @@ describe('hydrateSettings', () => {
     expect(result['pi-web-theme']).toBe('nord');
     expect(storage.getItem('pi-web-theme')).toBe('nord');
     expect(storage.getItem('pi-sessions:spinner-style')).toBe('x');
+  });
+
+  describe('when a setting changes while the request is in flight', () => {
+    const enabled = 'pi-web:v1:artifacts:enabled';
+    const theme = 'pi-web-theme';
+
+    function hydrateWithHeldReply(storage) {
+      let reply;
+      const fetchImpl = vi.fn((_url, init) =>
+        init.method === 'POST'
+          ? Promise.resolve(Response.json({}))
+          : new Promise((resolve) => (reply = resolve)),
+      );
+      configureSettingsSync({ fetchImpl });
+      const hydrated = hydrateSettings({ storage });
+      return (settings) => {
+        reply(Response.json({ settings }));
+        return hydrated;
+      };
+    }
+
+    it.each([
+      ['this tab', (storage) => writeSetting(enabled, 'false', { storage })],
+      ['another tab', (storage) => storage.setItem(enabled, 'false')],
+    ])('keeps the value saved by %s over the older reply', async (_name, save) => {
+      const storage = fakeStorage();
+      storage.setItem(enabled, 'true');
+      storage.setItem(theme, 'dark');
+      const reply = hydrateWithHeldReply(storage);
+      save(storage);
+      await expect(reply({ [enabled]: 'true', [theme]: 'nord' })).resolves.toEqual({
+        [enabled]: 'false',
+        [theme]: 'nord',
+      });
+      expect(storage.getItem(enabled)).toBe('false');
+      expect(storage.getItem(theme)).toBe('nord');
+    });
+
+    it('keeps a value saved before anything was cached', async () => {
+      const storage = fakeStorage();
+      const reply = hydrateWithHeldReply(storage);
+      writeSetting(enabled, 'false', { storage });
+      await reply({ [enabled]: 'true' });
+      expect(storage.getItem(enabled)).toBe('false');
+    });
+
+    it('takes the reply when the cached value was cleared', async () => {
+      const storage = fakeStorage();
+      storage.setItem(enabled, 'false');
+      const reply = hydrateWithHeldReply(storage);
+      storage.removeItem(enabled);
+      await reply({ [enabled]: 'true' });
+      expect(storage.getItem(enabled)).toBe('true');
+    });
   });
 
   it('returns null and leaves storage untouched on failure', async () => {

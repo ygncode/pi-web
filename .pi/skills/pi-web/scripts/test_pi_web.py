@@ -3,6 +3,7 @@
 
 import io
 import json
+import re
 import sys
 import tempfile
 import unittest
@@ -598,14 +599,6 @@ class TestSessionCommands(RoutedClientTestCase):
             bodies, [{"action": "archive", "id": cur}, {"action": "delete", "id": cur, "archived": True}]
         )
 
-    def test_export_writes_raw_response(self):
-        self.routes[("GET", "/share")] = b"<html>\xff</html>"
-        target = str(Path(self.tmp.name) / "out.html")
-        out = json.loads(self.run_cli("session", "export", "current", "--output", target))
-        self.assertEqual(Path(target).read_bytes(), b"<html>\xff</html>")
-        self.assertEqual(out["bytes"], len(b"<html>\xff</html>"))
-        self.assertIn("preview=1", self.sent("GET", "/share")[0][1])
-
 
 class TestProjectAndServerCommands(RoutedClientTestCase):
     def test_project_actions(self):
@@ -646,6 +639,32 @@ class TestProjectAndServerCommands(RoutedClientTestCase):
             out["models"],
             [{"model": "anthropic/claude", "name": "Claude", "reasoning": True, "contextWindow": None}],
         )
+
+    def test_default_model_set_sends_only_what_was_given(self):
+        for argv, want in (
+            (["p/family/m"], {"provider": "p", "modelId": "family/m"}),
+            (["--thinking", "high"], {"thinkingLevel": "high"}),
+            (["p/m", "--thinking", ""], {"provider": "p", "modelId": "m", "thinkingLevel": ""}),
+            ([""], {"provider": "", "modelId": ""}),
+        ):
+            with self.subTest(argv=argv):
+                self.calls.clear()
+                self.run_cli("default-model", "set", *argv)
+                self.assertEqual([json.loads(c[2]) for c in self.sent("POST", "/api/default-model")], [want])
+        for argv in ([], ["no-provider"]):
+            self.calls.clear()
+            with self.assertRaises(pi_web.CtlError):
+                self.run_cli("default-model", "set", *argv)
+            self.assertEqual(self.calls, [])
+
+    def test_headless_server_has_no_session_url(self):
+        state = Path(self.tmp.name) / "pi-web" / "pi-web-state.json"
+        state.parent.mkdir()
+        state.write_text(json.dumps({"port": "9999", "headless": True}))
+        client = pi_web.Client(env=self.env, homedir=self.tmp.name)
+        self.assertEqual(client.base_url, "http://127.0.0.1:9999")
+        self.assertIsNone(pi_web.session_url(client, "x.jsonl"))
+        self.assertIn("/session?id=x.jsonl", pi_web.session_url(self.client, "x.jsonl"))
 
     def test_review_add_defaults_to_one_line(self):
         self.run_cli("review", "add", "current", "--file", "a.go", "--line", "7", "--body", "why")
@@ -736,6 +755,261 @@ class TestThemeCommands(RoutedClientTestCase):
         self.assertEqual(self.sent("POST", "/api/themes"), [])
         self.run_cli("theme", "remove", "ghosty", "--yes")
         self.assertEqual(self.posted("/api/themes"), [{"action": "remove", "name": "ghosty"}])
+
+
+class TestMachines(RoutedClientTestCase):
+    SID = "2026-01-01T00-00-00.000Z_far.jsonl"
+    TOKEN = "remote-s3cret"
+
+    def setUp(self):
+        super().setUp()
+        self.machines = [
+            {"id": "pirc", "name": "Pi RC", "url": "https://pirc.x.ts.net", "status": "ready", "version": "2.0"},
+            {"id": "laptop", "name": "laptop", "url": "https://laptop.x.ts.net", "status": "offline", "version": ""},
+        ]
+        self.routes[("GET", "/api/machines")] = lambda: {"self": {"name": "mini"}, "machines": self.machines}
+
+    def main(self, *argv, stdin=""):
+        self.calls.clear()
+        out, err = io.StringIO(), io.StringIO()
+        with patch("sys.stdout", out), patch("sys.stderr", err), patch("sys.stdin", io.StringIO(stdin)):
+            code = pi_web.main(list(argv), client=self.client)
+        return code, out.getvalue(), err.getvalue()
+
+    def ok(self, *argv, **kwargs):
+        code, out, err = self.main(*argv, **kwargs)
+        self.assertEqual(code, 0, err)
+        return json.loads(out)
+
+    def refused(self, *argv, **kwargs):
+        """The error of a command that must fail before asking for more than the machine list."""
+        code, out, err = self.main(*argv, **kwargs)
+        self.assertEqual((code, out), (1, ""))
+        self.assertEqual([c for c in self.calls if not c[1].endswith("/api/machines")], [])
+        return err
+
+    def paths(self):
+        return [c[1].split("31415", 1)[1] for c in self.calls]
+
+    def test_option_works_in_every_position_by_id_or_name(self):
+        for argv in (
+            ["--machine", "pirc", "models", "list"],
+            ["models", "--machine", "PIRC", "list"],
+            ["models", "list", "--machine", "pi rc"],
+        ):
+            with self.subTest(argv=argv):
+                self.ok(*argv)
+                self.assertEqual(self.paths(), ["/api/machines", "/m/pirc/api/models"])
+
+    def test_this_and_own_name_are_local(self):
+        for name in ("this", "Mini"):
+            with self.subTest(name=name):
+                self.ok("models", "list", "--machine", name)
+                self.assertEqual(self.paths(), ["/api/machines", "/api/models"])
+
+    def test_without_the_option_nothing_asks_for_machines(self):
+        self.ok("models", "list")
+        self.assertEqual(self.paths(), ["/api/models"])
+
+    def test_every_machine_owned_group_is_routed(self):
+        for argv in (
+            ["session", "status", self.SID],
+            ["project", "list"],
+            ["archive", "list"],
+            ["schedule", "list"],
+            ["notes", "read", "--project", "/w"],
+            ["queue", "list", self.SID],
+            ["annotation", "list", self.SID],
+            ["review", "list", self.SID],
+            ["btw", "get"],
+            ["default-model", "get"],
+            ["default-model", "set", "p/m"],
+            ["api", "GET", "/api/files?id=x"],
+            ["settings", "get", "auto-title"],
+        ):
+            with self.subTest(argv=argv):
+                self.ok(*argv, "--machine", "pirc")
+                self.assertTrue(all(p.startswith("/m/pirc/api/") for p in self.paths()[1:]), self.paths())
+                self.assertGreater(len(self.calls), 1)
+
+    def test_unknown_ambiguous_and_unusable_machines(self):
+        err = self.refused("session", "list", "--machine", "nope")
+        for want in ("unknown machine 'nope'", "mini", "Pi RC", "pirc", "laptop"):
+            self.assertIn(want, err)
+        self.assertIn("laptop is offline", self.refused("session", "list", "--machine", "laptop"))
+        self.machines[1]["name"] = "MINI"
+        self.assertIn("several machines", self.refused("session", "list", "--machine", "mini"))
+        self.ok("session", "list", "--machine", "this")
+
+    def test_older_pi_web(self):
+        def missing():
+            raise FakeHTTPError(404, "404 page not found")
+
+        self.routes[("GET", "/api/machines")] = missing
+        for argv in (["session", "list", "--machine", "pirc"], ["machine", "list"]):
+            with self.subTest(argv=argv):
+                self.assertIn("needs a newer pi-web", self.refused(*argv))
+        self.ok("session", "list")
+
+    def test_all_is_only_for_the_two_lists(self):
+        for argv in (["session", "status", self.SID], ["schedule", "list"], ["archive", "list"], ["server", "status"]):
+            with self.subTest(argv=argv):
+                self.assertIn("--machine all only works", self.refused(*argv, "--machine", "all"))
+
+    def test_all_sessions_are_merged_sorted_and_limited(self):
+        def row(name, activity):
+            return {"ID": name, "Name": name, "LastActivity": activity}
+
+        self.routes[("GET", "/api/sessions")] = {
+            "total": 5,
+            "sessions": [row("b", "2026-01-02T10:00:00Z"), row("d", "2026-01-02T08:00:00Z"), row("bad", "2026-99-99T00:00:00Z")],
+        }
+        self.routes[("GET", "/m/pirc/api/sessions")] = {
+            "total": 7,
+            # Newest although its text sorts lower, then half a second after b.
+            "sessions": [row("a", "2026-01-02T09:00:00-05:00"), row("a2", "2026-01-02T10:00:00.500Z")],
+        }
+        got = self.ok("session", "list", "--machine", "all", "--limit", "3", "--offset", "1")
+        self.assertEqual([(s["id"], s["machine"]) for s in got["sessions"]], [("a2", "Pi RC"), ("b", "mini"), ("d", "mini")])
+        self.assertEqual(got["total"], 12)
+        self.assertEqual([e["machine"] for e in got["errors"]], ["laptop"])
+        self.assertTrue(all("limit=4" in p and "offset" not in p for p in self.paths()[1:]))
+        everything = self.ok("session", "list", "--machine", "all")
+        self.assertEqual(everything["sessions"][-1]["id"], "bad")
+
+    def test_all_survives_a_machine_that_fails_midway(self):
+        def broken():
+            raise FakeHTTPError(502, json.dumps({"error": "could not reach machine", "code": "machine_offline"}))
+
+        self.machines.pop()
+        self.routes[("GET", "/api/projects")] = {"total": 1, "projects": [{"path": "/z", "sessionCount": 1}]}
+        self.routes[("GET", "/m/pirc/api/projects")] = {
+            "total": 2,
+            "projects": [{"path": "/big", "sessionCount": 9}, {"path": "/a", "sessionCount": 1}],
+        }
+        got = self.ok("project", "list", "--machine", "all")
+        self.assertEqual([p["path"] for p in got["projects"]], ["/big", "/a", "/z"])
+        self.assertNotIn("errors", got)
+        self.routes[("GET", "/m/pirc/api/projects")] = broken
+        got = self.ok("project", "list", "--machine", "all")
+        self.assertEqual([p["machine"] for p in got["projects"]], ["mini"])
+        self.assertEqual(got["errors"], [{"machine": "Pi RC", "error": "Pi RC: could not reach machine"}])
+
+    def test_hub_commands_refuse_another_machine(self):
+        for argv in (
+            ["theme", "list"],
+            ["server", "restart", "--yes"],
+            ["machine", "list"],
+            ["settings", "set", "theme", "nord"],
+            ["settings", "get", "language"],
+        ):
+            with self.subTest(argv=argv):
+                self.assertIn("drop --machine", self.refused(*argv, "--machine", "pirc"))
+        self.ok("settings", "set", "theme", "nord", "--machine", "this")
+
+    def test_machine_settings(self):
+        self.ok("settings", "set", "show-btw", "on", "--machine", "pirc")
+        self.assertEqual(self.paths()[1], "/m/pirc/api/settings")
+        self.assertEqual(json.loads(self.calls[1][2]), {"settings": {"pi-web:v1:show-btw-in-index": "true"}})
+        self.routes[("GET", "/m/pirc/api/settings")] = {
+            "settings": {"pi-web-theme": "nord", "pi-web:v1:auto-title:mode": "once"}
+        }
+        got = self.ok("settings", "get", "--machine", "pirc")
+        self.assertEqual(got["settings"], {"pi-web:v1:auto-title:mode": "once"})
+        self.assertNotIn("theme", got["aliases"])
+
+    def test_machine_setting_keys_match_the_frontend(self):
+        store = Path(__file__).resolve().parents[4] / "web" / "src" / "shared" / "settings-store.js"
+        block = re.search(r"MACHINE_SETTING_KEYS = new Set\(\[(.*?)\]\)", store.read_text(), re.S).group(1)
+        self.assertEqual(set(re.findall(r"'([^']+)'", block)), pi_web.MACHINE_SETTING_KEYS)
+
+    def test_current_is_refused(self):
+        for argv in (["session", "read", "current"], ["queue", "list", "."], ["btw", "get", "--parent", "current"]):
+            with self.subTest(argv=argv):
+                self.assertIn("not on Pi RC", self.refused(*argv, "--machine", "pirc"))
+
+    def test_project_is_required_and_absolute(self):
+        commands = (
+            ["session", "new"],
+            ["schedule", "create", "--instructions", "x"],
+            ["notes", "read"],
+            ["notes", "append", "--text", "x"],
+            ["notes", "replace", "--text", "x"],
+            ["btw", "new"],
+        )
+        for argv in commands:
+            with self.subTest(argv=argv):
+                self.assertIn("--project is required", self.refused(*argv, "--machine", "pirc"))
+                err = self.refused(*argv, "--machine", "pirc", "--project", "relative/dir")
+                self.assertIn("absolute path on Pi RC", err)
+        self.assertIn("absolute path", self.refused("project", "delete", "dir", "--yes", "--machine", "pirc"))
+
+    def test_home_is_expanded_by_the_machine(self):
+        self.routes[("POST", "/m/pirc/api/new-session")] = {"id": self.SID}
+        self.ok("session", "new", "--project", "~/blog", "--machine", "pirc")
+        self.assertEqual(json.loads(self.calls[1][2]), {"path": "~/blog"})
+
+    def test_urls_point_at_the_machine_page(self):
+        self.routes[("POST", "/m/pirc/api/new-session")] = {"id": self.SID}
+        want = f"http://127.0.0.1:31415/m/pirc/session?id={self.SID}"
+        self.assertEqual(self.ok("session", "new", "--project", "/w", "--machine", "pirc")["url"], want)
+        self.assertEqual(self.ok("session", "get", self.SID, "--machine", "pirc")["url"], want)
+
+    def test_failure_while_waiting_says_the_message_was_sent(self):
+        def lost():
+            raise FakeHTTPError(502, json.dumps({"error": "could not reach machine"}))
+
+        self.routes[("GET", "/m/pirc/api/worker-status")] = lost
+        code, _, err = self.main("session", "send", self.SID, "--message", "x", "--wait", "--machine", "pirc")
+        self.assertEqual(code, 1)
+        self.assertIn("do not send it again", err)
+        self.assertEqual(len(self.sent("POST", "/m/pirc/api/chat")), 1)
+
+    def test_api_path_cannot_leave_the_machine(self):
+        for path in ("/../../api/restart", "/api/../../../api/restart", "/api/./x"):
+            with self.subTest(path=path):
+                self.assertIn("not a plain path", self.refused("api", "POST", path, "--machine", "pirc"))
+
+    def test_machine_list_and_test(self):
+        self.routes[("GET", "/api/machine-info")] = {"version": "3.0", "piReady": True}
+        listed = self.ok("machine", "list")["machines"]
+        self.assertEqual([(m["name"], m["this"], m["status"]) for m in listed],
+                         [("mini", True, "ready"), ("Pi RC", False, "ready"), ("laptop", False, "offline")])
+        self.assertEqual(listed[0]["version"], "3.0")
+        self.routes[("POST", "/api/machines/test")] = {"status": "ready", "version": "2.0", "hostname": "pirc"}
+        self.assertEqual(self.ok("machine", "test", "pirc")["status"], "ready")
+        self.assertEqual(json.loads(self.calls[1][2]), {"url": "https://pirc.x.ts.net", "token": ""})
+
+    def test_machine_add_reads_the_token_and_never_prints_it(self):
+        self.routes[("POST", "/api/machines")] = {"id": "box", "name": "box", "url": "https://box.x.ts.net"}
+        self.routes[("POST", "/api/machines/test")] = {"status": "ready", "version": "2.0", "hostname": "box"}
+        token_file = Path(self.tmp.name) / "token"
+        token_file.write_text(self.TOKEN + "\n")
+        for source, stdin in ((str(token_file), ""), ("-", self.TOKEN)):
+            with self.subTest(source=source):
+                got = self.ok("machine", "add", "--url", "https://box.x.ts.net", "--token-file", source, stdin=stdin)
+                self.assertEqual(got["status"], "ready")
+                self.assertNotIn(self.TOKEN, json.dumps(got))
+                self.assertEqual(json.loads(self.calls[-1][2])["token"], self.TOKEN)
+
+    def test_machine_add_does_not_take_or_echo_a_token_argument(self):
+        for option in ("--token-file", "--token"):
+            with self.subTest(option=option):
+                err = self.refused("machine", "add", "--url", "https://box.x.ts.net", option, self.TOKEN)
+                self.assertIn("could not read the token file", err)
+                self.assertNotIn(self.TOKEN, err)
+        self.assertIn("empty", self.refused("machine", "add", "--url", "https://x.ts.net", "--token-file", "-"))
+
+    def test_machine_rename_and_remove(self):
+        self.ok("machine", "rename", "pirc", "Work")
+        self.assertEqual(json.loads(self.calls[1][2]), {"id": "pirc", "name": "Work"})
+        for name in ("all", "This", "MINI", "laptop", " "):
+            with self.subTest(name=name):
+                self.refused("machine", "rename", "pirc", name)
+        self.assertIn("--yes", self.refused("machine", "remove", "pirc"))
+        self.assertIn("unknown machine", self.refused("machine", "remove", "mini", "--yes"))
+        self.ok("machine", "remove", "Pi RC", "--yes")
+        self.assertEqual(self.sent("DELETE", "/api/machines")[0][1].split("?")[1], "id=pirc")
 
 
 class TestMain(unittest.TestCase):

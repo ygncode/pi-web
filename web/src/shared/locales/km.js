@@ -201,7 +201,6 @@ export default {
   // ── Session command menu ──
   'menu.searchSessions': 'ស្វែងរកវគ្គ',
   'menu.rename': 'ប្ដូរឈ្មោះ',
-  'menu.share': 'ចែករំលែក',
   'menu.fork': 'Fork',
   'menu.clone': 'ចម្លង',
   'menu.resumeTerminal': 'បន្តតាមរយៈ Terminal',
@@ -366,19 +365,6 @@ export default {
   'composer.queuedBehindCompaction': 'បានដាក់ក្នុងជួរ៖ សាររបស់អ្នកនឹងត្រូវផ្ញើពេលការបង្រួមបញ្ចប់។',
   'composer.pathCopied': 'បានចម្លងផ្លូវ',
 
-  // ── Share / export ──
-  'share.copiedSuffix': 'បានចម្លង {label}',
-  'share.defaultTitle': 'ចែករំលែកវគ្គ',
-  'share.failedTitle': 'ការចែករំលែកបានបរាជ័យ',
-  'share.successTitle': 'បានចែករំលែកវគ្គ',
-  'share.gistUrlLabel': 'URL Gist',
-  'share.previewUrlLabel': 'URL មើលជាមុន',
-  'share.copyGist': 'ចម្លង Gist',
-  'share.copyPreview': 'ចម្លងការមើលជាមុន',
-  'share.gistLabel': 'Gist',
-  'share.previewLabel': 'មើលជាមុន',
-  'share.networkError': 'កំហុសបណ្ដាញ',
-
   // ── Settings ──
   'settings.title': 'ការកំណត់',
   'settings.appearance': 'រូបរាង',
@@ -475,6 +461,25 @@ export default {
   'settings.terminalLive': 'បង្ហាញការដំណើរការ pi-web ផ្ទាល់ក្នុងស្ថានីយ',
   'settings.terminalLiveHint':
     'នៅពេលវគ្គមួយក៏បើកក្នុង pi ស្ថានីយនៅលើម៉ាស៊ីននេះដែរ បង្ហាញការផ្សាយចម្លើយរបស់ pi-web ខាងលើប្រអប់បញ្ចូលរបស់វា។ មានប្រសិទ្ធភាពនៅពេលបន្ទាប់ដែលស្ថានីយបើកវគ្គនោះ។',
+
+  'settings.groupShared': 'ម៉ាស៊ីនទាំងអស់',
+  'settings.groupPerMachine': 'តាមម៉ាស៊ីននីមួយៗ',
+  'settings.machineOptions': 'ជម្រើសម៉ាស៊ីនផ្សេងទៀត',
+  'settings.machineUnavailable': 'មិនអាចប្ដូរការកំណត់ទាំងនេះនៅពេលនេះបានទេ៖ {status}។',
+  'settings.machineLoadFailed': 'មិនអាចផ្ទុកការកំណត់ពី {name} បានទេ៖ {error}',
+  'settings.machineSaveFailed': 'មិនអាចរក្សាទុកនៅលើ {name} បានទេ៖ {error}',
+  'settings.defaultModel': 'ម៉ូដែលលំនាំដើម',
+  'settings.defaultModelHint': 'សម័យថ្មីនៅលើម៉ាស៊ីននេះចាប់ផ្ដើមដោយប្រើម៉ូដែលនេះ។',
+  'settings.defaultThinking': 'កម្រិតនៃការគិតលំនាំដើម',
+  'settings.defaultThinkingHint': 'ប្រើនៅពេលម៉ូដែលគាំទ្រវា។',
+  'settings.piDefault': 'លំនាំដើមរបស់ pi ផ្ទាល់',
+  'settings.systemUsage': 'បង្ហាញការប្រើប្រាស់ CPU និងអង្គចងចាំ',
+  'settings.systemUsageHint':
+    'នៅខាងក្រោមប្រអប់សារ សម្រាប់ម៉ាស៊ីនដែលសម័យកំពុងដំណើរការ។ ធ្វើបច្ចុប្បន្នភាពរៀងរាល់ 2 វិនាទីម្ដង។',
+
+  'usage.cpu': 'CPU',
+  'usage.memory': 'មេម៉ូរី',
+  'usage.title': 'CPU និងអង្គចងចាំដែលកំពុងប្រើនៅលើ {name}',
 
   'settings.artifacts': 'អាទីហ្វាក់',
   'settings.showArtifacts': 'បង្ហាញផ្ទាំងអាទីហ្វាក់',
@@ -694,6 +699,54 @@ export default {
   'greeting.newYear.message':
     'សូមជូនពរឱ្យអ្នកមានមួយឆ្នាំដែលពោរពេញដោយការងារល្អ និងការសម្រាកគ្រប់គ្រាន់។',
   'greeting.dismissHint': 'ចុចគ្រាប់ចុចណាមួយ ឬប៉ះ ដើម្បីបន្ត',
+
+  // ── Machines ──
+  'machines.title': 'ម៉ាស៊ីន',
+  'machines.intro':
+    'ប្រើសម័យ pi នៅលើម៉ាស៊ីនផ្សេងទៀតរបស់អ្នកពីទីនេះ។ ម៉ាស៊ីននីមួយៗត្រូវមាន pi និង pi-web ហើយស្ថិតនៅលើ tailnet តែមួយ។',
+  'machines.securityNote':
+    'អ្នកណាក៏ដោយដែលអាចប្រើ pi-web នេះ អាចដំណើរការពាក្យបញ្ជានៅលើគ្រប់ម៉ាស៊ីនដែលអ្នកបន្ថែម។',
+  'machines.thisMachine': 'ម៉ាស៊ីននេះ',
+  'machines.connected': 'ម៉ាស៊ីនដែលបានភ្ជាប់',
+  'machines.switch': 'ប្តូរម៉ាស៊ីន',
+  'machines.all': 'ម៉ាស៊ីនទាំងអស់',
+  'machines.choose': 'ម៉ាស៊ីន',
+  'machines.current': 'ម៉ាស៊ីនបច្ចុប្បន្ន៖ {name}',
+  'machines.runningOn': 'កំពុងដំណើរការនៅលើ {name}',
+  'machines.projectsOn': 'គម្រោងនៅលើ {name}',
+  'machines.confirmDeleteOn': 'នៅលើ {name}៖',
+  'machines.empty': 'មិនទាន់មានម៉ាស៊ីនដែលបានបន្ថែមនៅឡើយទេ។',
+  'machines.add': 'បន្ថែមម៉ាស៊ីន',
+  'machines.edit': 'កែសម្រួល {name}',
+  'machines.remove': 'ដក {name} ចេញ',
+  'machines.confirmRemove': 'ដក {name} ចេញឬ?',
+  'machines.confirmRemoveMessage':
+    'វាគ្រាន់តែដកម៉ាស៊ីននេះចេញពីបញ្ជីនេះប៉ុណ្ណោះ។ សម័យរបស់វានៅតែមាននៅលើម៉ាស៊ីននោះ។ ដើម្បីដកហូតសិទ្ធិចូលប្រើ សូមប្តូរថូខឹនរបស់វានៅលើម៉ាស៊ីននោះ។',
+  'machines.name': 'ឈ្មោះ',
+  'machines.url': 'URL របស់ Tailscale',
+  'machines.urlPlaceholder': 'https://machine.tailnet.ts.net:31415',
+  'machines.token': 'ថូខឹន',
+  'machines.tokenHint': 'PI_WEB_TOKEN ពី ~/.config/pi-web/env នៅលើម៉ាស៊ីននោះ។',
+  'machines.tokenKeep': 'ទុកឱ្យនៅទទេ ដើម្បីរក្សាថូខឹនបច្ចុប្បន្ន។',
+  'machines.test': 'សាកល្បងការតភ្ជាប់',
+  'machines.testing': 'កំពុងសាកល្បង…',
+  'machines.checking': 'កំពុងពិនិត្យ…',
+  'machines.saveFailed': 'មិនអាចរក្សាទុកម៉ាស៊ីនបានទេ៖ {error}',
+  'machines.loadFailed': 'មិនអាចផ្ទុកបញ្ជីម៉ាស៊ីនបានទេ៖ {error}',
+  'machines.status.ready': 'រួចរាល់',
+  'machines.status.offline': 'ក្រៅបណ្តាញ',
+  'machines.status.unauthorized': 'ថូខឹនត្រូវបានបដិសេធ',
+  'machines.status.outdated': 'ត្រូវធ្វើបច្ចុប្បន្នភាព pi-web',
+  'machines.status.pi_not_ready': 'pi មិនមានម៉ូដែលដែលអាចប្រើបានទេ',
+  'machines.offlineTitle': '{name} នៅក្រៅបណ្តាញ',
+  'machines.offlineMessage': 'សូមពិនិត្យថាវាបានបើក បានភ្ជាប់ទៅ Tailscale និងកំពុងដំណើរការ pi-web។',
+  'machines.unauthorizedTitle': '{name} បានបដិសេធថូខឹនរបស់វា',
+  'machines.unauthorizedMessage': 'សូមប្តូរថូខឹននៅក្នុង ការកំណត់ → ម៉ាស៊ីន។',
+  'machines.unknownTitle': 'រកមិនឃើញម៉ាស៊ីន',
+  'machines.unknownMessage': 'វាប្រហែលជាត្រូវបានដកចេញពី pi-web នេះហើយ។',
+  'machines.retry': 'ព្យាយាមម្តងទៀត',
+  'machines.backToThis': 'ត្រឡប់ទៅម៉ាស៊ីននេះ',
+  'machines.openSettings': 'បើកការកំណត់ម៉ាស៊ីន',
 
   // ── Not found (404) ──
   'notFound.heading': 'ទំព័រនេះបានវង្វេងបាត់',

@@ -58,7 +58,7 @@ def rewrite_paths(body: str) -> str:
     body = body.replace("(user-docs/personal-assistant.md)", "(../personal-assistant.md)")
     body = body.replace("(user-docs/README.md)", "(../README.md)")
     body = body.replace('src="user-docs/assets/', 'src="../assets/')
-    body = body.replace("(user-docs/install.md)", "(../install.md)")
+    body = body.replace("(user-docs/en/", "(../en/")
     return body
 
 

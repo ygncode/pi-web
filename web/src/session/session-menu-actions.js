@@ -2,14 +2,19 @@
 // the component keeps only UI orchestration (open/close, toast, navigate) and
 // these stay unit-testable in isolation.
 
-const sessionUrl = (path, id) => `${path}?id=${encodeURIComponent(id)}`;
+import { apiUrl } from '../shared/machine.js';
 
-export async function renameSession(sessionId, name, { fetchImpl = fetch } = {}) {
-  const res = await fetchImpl('/api/rename-session?id=' + encodeURIComponent(sessionId), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name }),
-  });
+const sessionUrl = (path, id) => apiUrl(`${path}?id=${encodeURIComponent(id)}`);
+
+export async function renameSession(sessionId, name, { fetchImpl = fetch, machineId } = {}) {
+  const res = await fetchImpl(
+    apiUrl('/api/rename-session?id=' + encodeURIComponent(sessionId), machineId),
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name }),
+    },
+  );
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || 'rename failed');
   return data;

@@ -203,7 +203,6 @@ export default {
   // ── Session command menu ──
   'menu.searchSessions': 'Rechercher des sessions',
   'menu.rename': 'Renommer',
-  'menu.share': 'Partager',
   'menu.fork': 'Dupliquer',
   'menu.clone': 'Cloner',
   'menu.resumeTerminal': 'Reprendre dans le terminal',
@@ -372,19 +371,6 @@ export default {
     'En file : votre message sera envoyé à la fin de la compaction.',
   'composer.pathCopied': 'Chemin copié',
 
-  // ── Share / export ──
-  'share.copiedSuffix': '{label} copié',
-  'share.defaultTitle': 'Partager la session',
-  'share.failedTitle': 'Échec du partage',
-  'share.successTitle': 'Session partagée',
-  'share.gistUrlLabel': 'URL du Gist',
-  'share.previewUrlLabel': "URL de l'aperçu",
-  'share.copyGist': 'Copier le Gist',
-  'share.copyPreview': "Copier l'aperçu",
-  'share.gistLabel': 'Gist',
-  'share.previewLabel': 'Aperçu',
-  'share.networkError': 'Erreur réseau',
-
   // ── Settings ──
   'settings.title': 'Paramètres',
   'settings.appearance': 'Apparence',
@@ -487,6 +473,25 @@ export default {
   'settings.terminalLive': 'Afficher les exécutions de pi-web en direct dans le terminal',
   'settings.terminalLiveHint':
     'Quand une session est aussi ouverte dans un pi de terminal sur cette machine, afficher la réponse de pi-web en streaming au-dessus de sa zone de saisie. Prend effet la prochaine fois que le terminal ouvre la session.',
+
+  'settings.groupShared': 'Toutes les machines',
+  'settings.groupPerMachine': 'Par machine',
+  'settings.machineOptions': 'Autres options de la machine',
+  'settings.machineUnavailable': 'Impossible de modifier ces paramètres pour le moment : {status}.',
+  'settings.machineLoadFailed': 'Impossible de charger les paramètres depuis {name} : {error}',
+  'settings.machineSaveFailed': 'Impossible d’enregistrer sur {name} : {error}',
+  'settings.defaultModel': 'Modèle par défaut',
+  'settings.defaultModelHint': 'Les nouvelles sessions sur cette machine démarrent avec ce modèle.',
+  'settings.defaultThinking': 'Niveau de réflexion par défaut',
+  'settings.defaultThinkingHint': 'Utilisé lorsque le modèle le prend en charge.',
+  'settings.piDefault': 'valeur par défaut de pi',
+  'settings.systemUsage': 'Afficher l’utilisation du CPU et de la mémoire',
+  'settings.systemUsageHint':
+    'Sous la zone de message, pour la machine sur laquelle la session s’exécute. Mise à jour toutes les 2 secondes.',
+
+  'usage.cpu': 'CPU',
+  'usage.memory': 'MÉM',
+  'usage.title': 'CPU et mémoire utilisés sur {name}',
 
   'settings.artifacts': 'Artefacts',
   'settings.showArtifacts': 'Afficher le panneau Artefacts',
@@ -709,6 +714,55 @@ export default {
   'greeting.newYear.title': 'Bonne année {year} !',
   'greeting.newYear.message': 'Nous vous souhaitons une année de beau travail et de bon repos.',
   'greeting.dismissHint': 'Appuyez sur une touche ou touchez l’écran pour continuer',
+
+  // ── Machines ──
+  'machines.title': 'Machines',
+  'machines.intro':
+    'Utilisez ici les sessions pi de vos autres machines. Chacune doit disposer de pi et de pi-web, sur le même tailnet.',
+  'machines.securityNote':
+    'Toute personne ayant accès à ce pi-web peut exécuter des commandes sur chaque machine que vous ajoutez.',
+  'machines.thisMachine': 'Cette machine',
+  'machines.connected': 'Machines connectées',
+  'machines.switch': 'Changer de machine',
+  'machines.all': 'Toutes les machines',
+  'machines.choose': 'Machine',
+  'machines.current': 'Machine actuelle : {name}',
+  'machines.runningOn': 'En cours d’exécution sur {name}',
+  'machines.projectsOn': 'Projets sur {name}',
+  'machines.confirmDeleteOn': 'Sur {name} :',
+  'machines.empty': 'Aucune machine ajoutée pour l’instant.',
+  'machines.add': 'Ajouter une machine',
+  'machines.edit': 'Modifier {name}',
+  'machines.remove': 'Retirer {name}',
+  'machines.confirmRemove': 'Retirer {name} ?',
+  'machines.confirmRemoveMessage':
+    'La machine est seulement retirée de cette liste. Ses sessions y restent. Pour révoquer l’accès, changez le jeton sur cette machine.',
+  'machines.name': 'Nom',
+  'machines.url': 'URL Tailscale',
+  'machines.urlPlaceholder': 'https://machine.tailnet.ts.net:31415',
+  'machines.token': 'Jeton',
+  'machines.tokenHint': 'PI_WEB_TOKEN dans ~/.config/pi-web/env sur cette machine.',
+  'machines.tokenKeep': 'Laissez vide pour conserver le jeton actuel.',
+  'machines.test': 'Tester la connexion',
+  'machines.testing': 'Test en cours…',
+  'machines.checking': 'Vérification…',
+  'machines.saveFailed': 'Impossible d’enregistrer la machine : {error}',
+  'machines.loadFailed': 'Impossible de charger les machines : {error}',
+  'machines.status.ready': 'Prête',
+  'machines.status.offline': 'Hors ligne',
+  'machines.status.unauthorized': 'Jeton refusé',
+  'machines.status.outdated': 'Mise à jour de pi-web requise',
+  'machines.status.pi_not_ready': 'pi n’a aucun modèle utilisable',
+  'machines.offlineTitle': '{name} est hors ligne',
+  'machines.offlineMessage':
+    'Vérifiez qu’elle est allumée, connectée à Tailscale et que pi-web y est lancé.',
+  'machines.unauthorizedTitle': '{name} a refusé son jeton',
+  'machines.unauthorizedMessage': 'Remplacez le jeton dans Paramètres → Machines.',
+  'machines.unknownTitle': 'Machine introuvable',
+  'machines.unknownMessage': 'Elle a peut-être été retirée de ce pi-web.',
+  'machines.retry': 'Réessayer',
+  'machines.backToThis': 'Revenir à cette machine',
+  'machines.openSettings': 'Ouvrir les paramètres des machines',
 
   // ── Not found (404) ──
   'notFound.heading': 'Cette page s’est égarée',

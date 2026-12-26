@@ -159,12 +159,6 @@ On mobile the sidebar is a full-screen overlay, so sending fires the layer's
 only) before the composer is focused, so the filled composer is actually visible
 and ready to type into.
 
-## Live-only
-
-Like artifacts, the annotation layer mounts only on the live session page
-(`IsLive`). Exported Gist snapshots have no annotation host, server, or SSE, so
-the layer is a no-op there.
-
 ---
 
 **E2E coverage:** `e2e/tests/annotations.spec.ts` annotates a transcript message

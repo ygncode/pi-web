@@ -194,34 +194,36 @@ describe('setupKeyboardNav', () => {
     expect(escapeCall).toBeTruthy();
   });
 
-  it('navigates to /settings on Cmd+, (and Ctrl+,)', () => {
+  it('opens settings on Cmd+, (and Ctrl+,)', () => {
     const doc = createMockDocument();
     const win = createMockWindow();
+    const openSettings = vi.fn();
 
-    setupKeyboardNav({ windowImpl: win, documentImpl: doc });
+    setupKeyboardNav({ windowImpl: win, documentImpl: doc, openSettings });
 
     const e1 = doc._dispatch('keydown', { key: ',', metaKey: true });
-    expect(win.history.pushState).toHaveBeenCalledWith({}, '', '/settings');
+    expect(openSettings).toHaveBeenCalledTimes(1);
     expect(e1.preventDefault).toHaveBeenCalled();
 
-    win.history.pushState.mockClear();
+    openSettings.mockClear();
     doc._dispatch('keydown', { key: ',', ctrlKey: true });
-    expect(win.history.pushState).toHaveBeenCalledWith({}, '', '/settings');
+    expect(openSettings).toHaveBeenCalledTimes(1);
   });
 
   it('tolerates Shift on layouts where "," is a shifted key', () => {
     const doc = createMockDocument();
     const win = createMockWindow();
+    const openSettings = vi.fn();
 
-    setupKeyboardNav({ windowImpl: win, documentImpl: doc });
+    setupKeyboardNav({ windowImpl: win, documentImpl: doc, openSettings });
 
     // On a US layout Cmd+Shift+, produces '<' — must not navigate.
     doc._dispatch('keydown', { key: '<', metaKey: true, shiftKey: true });
-    expect(win.history.pushState).not.toHaveBeenCalled();
+    expect(openSettings).not.toHaveBeenCalled();
 
     // On layouts where typing ',' itself requires Shift, the chord works.
     doc._dispatch('keydown', { key: ',', metaKey: true, shiftKey: true });
-    expect(win.history.pushState).toHaveBeenCalledWith({}, '', '/settings');
+    expect(openSettings).toHaveBeenCalledTimes(1);
   });
 
   it('scrolls down on j', () => {

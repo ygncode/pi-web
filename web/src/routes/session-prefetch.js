@@ -6,6 +6,7 @@
 // holds Promises, never the resolved payload, so a hit fed straight from the
 // network is still fresh by the time the route mounts.
 
+import { apiUrl } from '../shared/machine.js';
 import { readSessionCache } from '../shared/route-cache.js';
 
 const inflight = new Map();
@@ -20,7 +21,7 @@ export function prefetchSession(id, { fetchImpl = fetch } = {}) {
     const oldest = inflight.keys().next().value;
     if (oldest) inflight.delete(oldest);
   }
-  const promise = fetchImpl(`/api/session?id=${encodeURIComponent(id)}&paginate=1`, {
+  const promise = fetchImpl(apiUrl(`/api/session?id=${encodeURIComponent(id)}&paginate=1`), {
     headers: { Accept: 'application/json' },
   })
     .then((resp) => {

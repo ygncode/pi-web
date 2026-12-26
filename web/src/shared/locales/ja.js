@@ -203,7 +203,6 @@ export default {
   // ── Session command menu ──
   'menu.searchSessions': 'セッションを検索',
   'menu.rename': '名前を変更',
-  'menu.share': '共有',
   'menu.fork': 'フォーク',
   'menu.clone': 'クローン',
   'menu.resumeTerminal': 'ターミナルで再開',
@@ -372,19 +371,6 @@ export default {
     'キューに追加しました: コンパクションが終わるとメッセージが送信されます。',
   'composer.pathCopied': 'パスをコピーしました',
 
-  // ── Share / export ──
-  'share.copiedSuffix': '{label}をコピーしました',
-  'share.defaultTitle': 'セッションを共有',
-  'share.failedTitle': '共有に失敗しました',
-  'share.successTitle': 'セッションを共有しました',
-  'share.gistUrlLabel': 'Gist URL',
-  'share.previewUrlLabel': 'プレビューURL',
-  'share.copyGist': 'Gistをコピー',
-  'share.copyPreview': 'プレビューをコピー',
-  'share.gistLabel': 'Gist',
-  'share.previewLabel': 'プレビュー',
-  'share.networkError': 'ネットワークエラー',
-
   // ── Settings ──
   'settings.title': '設定',
   'settings.appearance': '外観',
@@ -483,6 +469,25 @@ export default {
   'settings.terminalLive': 'pi-web の実行をターミナルにライブ表示',
   'settings.terminalLiveHint':
     'このマシンのターミナル pi でもセッションを開いている場合、pi-web の回答のストリーミングをその入力欄の上に表示します。次回ターミナルがセッションを開いたときに有効になります。',
+
+  'settings.groupShared': 'すべてのマシン',
+  'settings.groupPerMachine': 'マシンごと',
+  'settings.machineOptions': 'その他のマシンのオプション',
+  'settings.machineUnavailable': '現在これらの設定は変更できません: {status}。',
+  'settings.machineLoadFailed': '{name} から設定を読み込めませんでした: {error}',
+  'settings.machineSaveFailed': '{name} に保存できませんでした: {error}',
+  'settings.defaultModel': 'デフォルトのモデル',
+  'settings.defaultModelHint': 'このマシンの新しいセッションは、このモデルで開始されます。',
+  'settings.defaultThinking': 'デフォルトの思考レベル',
+  'settings.defaultThinkingHint': 'モデルが対応している場合に使用されます。',
+  'settings.piDefault': 'pi 自体のデフォルト',
+  'settings.systemUsage': 'CPU とメモリの使用状況を表示',
+  'settings.systemUsageHint':
+    'セッションを実行しているマシンの使用状況を、メッセージ入力欄の下に表示します。2 秒ごとに更新されます。',
+
+  'usage.cpu': 'CPU',
+  'usage.memory': 'メモリ',
+  'usage.title': '{name} の CPU とメモリの使用状況',
 
   'settings.artifacts': 'アーティファクト',
   'settings.showArtifacts': 'アーティファクトパネルを表示',
@@ -700,6 +705,55 @@ export default {
   'greeting.newYear.title': '{year}年、あけましておめでとうございます！',
   'greeting.newYear.message': '良い仕事と良い休息に恵まれる一年になりますように。',
   'greeting.dismissHint': '任意のキーを押すか、タップして続行',
+
+  // ── Machines ──
+  'machines.title': 'マシン',
+  'machines.intro':
+    '他のマシン上の pi セッションをここから利用できます。各マシンには pi と pi-web が必要で、同じ tailnet に接続している必要があります。',
+  'machines.securityNote':
+    'この pi-web を使える人は誰でも、追加したすべてのマシンでコマンドを実行できます。',
+  'machines.thisMachine': 'このマシン',
+  'machines.connected': '接続済みのマシン',
+  'machines.switch': 'マシンを切り替え',
+  'machines.all': 'すべてのマシン',
+  'machines.choose': 'マシン',
+  'machines.current': '現在のマシン: {name}',
+  'machines.runningOn': '{name} で実行中',
+  'machines.projectsOn': '{name} のプロジェクト',
+  'machines.confirmDeleteOn': '{name} 上:',
+  'machines.empty': 'マシンはまだ追加されていません。',
+  'machines.add': 'マシンを追加',
+  'machines.edit': '{name} を編集',
+  'machines.remove': '{name} を削除',
+  'machines.confirmRemove': '{name} を削除しますか？',
+  'machines.confirmRemoveMessage':
+    'この一覧から削除されるだけで、セッションはそのマシンに残ります。アクセスを取り消すには、そのマシンでトークンを変更してください。',
+  'machines.name': '名前',
+  'machines.url': 'Tailscale の URL',
+  'machines.urlPlaceholder': 'https://machine.tailnet.ts.net:31415',
+  'machines.token': 'トークン',
+  'machines.tokenHint': 'そのマシンの ~/.config/pi-web/env にある PI_WEB_TOKEN です。',
+  'machines.tokenKeep': '現在のトークンを維持する場合は空のままにしてください。',
+  'machines.test': '接続をテスト',
+  'machines.testing': 'テスト中…',
+  'machines.checking': '確認中…',
+  'machines.saveFailed': 'マシンを保存できませんでした: {error}',
+  'machines.loadFailed': 'マシンを読み込めませんでした: {error}',
+  'machines.status.ready': '準備完了',
+  'machines.status.offline': 'オフライン',
+  'machines.status.unauthorized': 'トークンが拒否されました',
+  'machines.status.outdated': 'pi-web の更新が必要です',
+  'machines.status.pi_not_ready': 'pi に使用可能なモデルがありません',
+  'machines.offlineTitle': '{name} はオフラインです',
+  'machines.offlineMessage':
+    '電源が入っていて、Tailscale に接続され、pi-web が実行中であることを確認してください。',
+  'machines.unauthorizedTitle': '{name} がトークンを拒否しました',
+  'machines.unauthorizedMessage': '設定 → マシン でトークンを置き換えてください。',
+  'machines.unknownTitle': 'マシンが見つかりません',
+  'machines.unknownMessage': 'この pi-web から削除された可能性があります。',
+  'machines.retry': '再試行',
+  'machines.backToThis': 'このマシンに戻る',
+  'machines.openSettings': 'マシン設定を開く',
 
   // ── Not found (404) ──
   'notFound.heading': 'このページは迷子になりました',

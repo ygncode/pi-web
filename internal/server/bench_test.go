@@ -47,11 +47,10 @@ func newBenchServer(b *testing.B, numSessions, messagesPerSession int) (*Server,
 	}
 
 	srv, err := New(Deps{
-		AgentDir:            dir,
-		SessionsDir:         dir,
-		Auth:                auth.New(""),
-		Cache:               sessions.NewCache(),
-		RenderExportSession: func(s sessions.Session, theme string) string { return "" },
+		AgentDir:    dir,
+		SessionsDir: dir,
+		Auth:        auth.New(""),
+		Cache:       sessions.NewCache(),
 		RenderAppShell: func(w io.Writer, bootstrap string) error {
 			_, err := w.Write([]byte("<html><body>spa</body></html>"))
 			return err

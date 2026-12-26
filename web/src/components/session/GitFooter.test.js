@@ -36,6 +36,25 @@ describe('GitFooter', () => {
     expect(id('pi-git-pr').hidden).toBe(true);
   });
 
+  it.each([
+    ['https://github.com/o/r/pull/1', 1],
+    ['javascript:alert(1)', 0],
+  ])('opening the PR link %s calls window.open %i time(s)', async (prUrl, calls) => {
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    renderFooter({
+      getGitInfo: vi.fn().mockResolvedValue({
+        isRepo: true,
+        branch: 'feature/x',
+        isDefault: false,
+        hasChanges: false,
+        prUrl,
+      }),
+    });
+    await flush();
+    id('pi-git-primary').click();
+    expect(open).toHaveBeenCalledTimes(calls);
+  });
+
   it('feature branch, no PR -> primary Create PR (commit+push+create), only manual under the caret', async () => {
     renderFooter({
       getGitInfo: vi.fn().mockResolvedValue({

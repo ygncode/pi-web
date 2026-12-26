@@ -1,4 +1,3 @@
-import { navigate } from './navigation.js';
 import { matchesAction } from './keybindings.js';
 
 const SCROLL_AMOUNT = 300;
@@ -50,6 +49,7 @@ export function setupKeyboardNav({
   setTimeoutImpl = setTimeout,
   clearTimeoutImpl = clearTimeout,
   focusSelector = '#pi-chat-message',
+  openSettings,
 } = {}) {
   let ggTimer = null;
 
@@ -65,7 +65,7 @@ export function setupKeyboardNav({
         // Don't steal Escape from popups / modals / overlays.
         if (
           active.closest?.(
-            '.pi-chat-model-popup, .pi-chat-thinking-popup, [role="menu"], [role="dialog"], .command-menu-popover, .mobile-command-panel, .share-overlay-backdrop, .mobile-command-backdrop, #commandPalette, #sessionPalette, .model-selector-dropdown, .modal-overlay, .modal',
+            '.pi-chat-model-popup, .pi-chat-thinking-popup, [role="menu"], [role="dialog"], .command-menu-popover, .mobile-command-panel, .mobile-command-backdrop, #commandPalette, #sessionPalette, .model-selector-dropdown, .modal-overlay, .modal',
           )
         )
           return;
@@ -87,7 +87,7 @@ export function setupKeyboardNav({
   documentImpl.addEventListener('keydown', (e) => {
     if (matchesAction('open-settings', e)) {
       e.preventDefault();
-      navigate('/settings', { windowImpl });
+      openSettings();
     }
   });
 

@@ -203,7 +203,6 @@ export default {
   // ── Session command menu ──
   'menu.searchSessions': 'Search Sessions',
   'menu.rename': 'Rename',
-  'menu.share': 'Share',
   'menu.fork': 'Fork',
   'menu.clone': 'Clone',
   'menu.resumeTerminal': 'Resume via Terminal',
@@ -367,19 +366,6 @@ export default {
   'composer.queuedBehindCompaction': 'Queued: your message sends when the compaction finishes.',
   'composer.pathCopied': 'Path copied',
 
-  // ── Share / export ──
-  'share.copiedSuffix': '{label} copied',
-  'share.defaultTitle': 'Share session',
-  'share.failedTitle': 'Share Failed',
-  'share.successTitle': 'Session Shared',
-  'share.gistUrlLabel': 'Gist URL',
-  'share.previewUrlLabel': 'Preview URL',
-  'share.copyGist': 'Copy Gist',
-  'share.copyPreview': 'Copy Preview',
-  'share.gistLabel': 'Gist',
-  'share.previewLabel': 'Preview',
-  'share.networkError': 'Network error',
-
   // ── Settings ──
   'settings.title': 'Settings',
   'settings.appearance': 'Appearance',
@@ -476,6 +462,25 @@ export default {
   'settings.terminalLive': 'Show pi-web runs live in the terminal',
   'settings.terminalLiveHint':
     "When a session is also open in a terminal pi on this machine, show pi-web's answer streaming above its input box. Takes effect the next time the terminal opens the session.",
+
+  'settings.groupShared': 'All machines',
+  'settings.groupPerMachine': 'Per machine',
+  'settings.machineOptions': 'Other machine options',
+  'settings.machineUnavailable': "Can't change these settings now: {status}.",
+  'settings.machineLoadFailed': 'Could not load settings from {name}: {error}',
+  'settings.machineSaveFailed': 'Could not save on {name}: {error}',
+  'settings.defaultModel': 'Default model',
+  'settings.defaultModelHint': 'New sessions on this machine start with it.',
+  'settings.defaultThinking': 'Default thinking level',
+  'settings.defaultThinkingHint': 'Used when the model supports it.',
+  'settings.piDefault': "pi's own default",
+  'settings.systemUsage': 'Show CPU and memory use',
+  'settings.systemUsageHint':
+    'Below the message box, for the machine the session runs on. Updates every 2 seconds.',
+
+  'usage.cpu': 'CPU',
+  'usage.memory': 'MEM',
+  'usage.title': 'CPU and memory in use on {name}',
 
   'settings.artifacts': 'Artifacts',
   'settings.showArtifacts': 'Show Artifacts panel',
@@ -691,6 +696,54 @@ export default {
   'greeting.newYear.title': 'Happy New Year {year}!',
   'greeting.newYear.message': 'Wishing you a year of good work and good rest.',
   'greeting.dismissHint': 'Press any key or tap to continue',
+
+  // ── Machines ──
+  'machines.title': 'Machines',
+  'machines.intro':
+    'Use the pi sessions on your other machines from here. Each one needs pi and pi-web, on the same tailnet.',
+  'machines.securityNote':
+    'Anyone who can use this pi-web can run commands on every machine you add.',
+  'machines.thisMachine': 'This machine',
+  'machines.connected': 'Connected machines',
+  'machines.switch': 'Switch machine',
+  'machines.all': 'All machines',
+  'machines.choose': 'Machine',
+  'machines.current': 'Current machine: {name}',
+  'machines.runningOn': 'Running on {name}',
+  'machines.projectsOn': 'Projects on {name}',
+  'machines.confirmDeleteOn': 'On {name}:',
+  'machines.empty': 'No machines added yet.',
+  'machines.add': 'Add machine',
+  'machines.edit': 'Edit {name}',
+  'machines.remove': 'Remove {name}',
+  'machines.confirmRemove': 'Remove {name}?',
+  'machines.confirmRemoveMessage':
+    'This only removes it from this list. Its sessions stay there. To revoke access, change its token on that machine.',
+  'machines.name': 'Name',
+  'machines.url': 'Tailscale URL',
+  'machines.urlPlaceholder': 'https://machine.tailnet.ts.net:31415',
+  'machines.token': 'Token',
+  'machines.tokenHint': 'PI_WEB_TOKEN from ~/.config/pi-web/env on that machine.',
+  'machines.tokenKeep': 'Leave empty to keep the current token.',
+  'machines.test': 'Test connection',
+  'machines.testing': 'Testing…',
+  'machines.checking': 'Checking…',
+  'machines.saveFailed': 'Could not save the machine: {error}',
+  'machines.loadFailed': 'Could not load machines: {error}',
+  'machines.status.ready': 'Ready',
+  'machines.status.offline': 'Offline',
+  'machines.status.unauthorized': 'Token rejected',
+  'machines.status.outdated': 'Needs a pi-web update',
+  'machines.status.pi_not_ready': 'pi has no usable model',
+  'machines.offlineTitle': '{name} is offline',
+  'machines.offlineMessage': 'Check that it is on, connected to Tailscale and running pi-web.',
+  'machines.unauthorizedTitle': '{name} rejected its token',
+  'machines.unauthorizedMessage': 'Replace the token in Settings → Machines.',
+  'machines.unknownTitle': 'Machine not found',
+  'machines.unknownMessage': 'It may have been removed from this pi-web.',
+  'machines.retry': 'Try again',
+  'machines.backToThis': 'Back to this machine',
+  'machines.openSettings': 'Open machine settings',
 
   // ── Not found (404) ──
   'notFound.heading': 'This page wandered off',

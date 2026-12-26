@@ -29,8 +29,8 @@
     },
     {
       "icon": "📤",
-      "title": "Share your work",
-      "details": "Share a session as a static snapshot in a secret GitHub Gist, or download it as JSONL."
+      "title": "Keep your sessions",
+      "details": "Download any session as JSONL."
     },
     {
       "icon": "🏠",

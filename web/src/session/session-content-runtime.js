@@ -3,8 +3,9 @@
 // after each (re)render; this supplies that afterRender hook (toggle state +
 // lazy highlight), the per-message copy/fork/label delegated handler, and the
 // download-JSONL action (streams the stored file from /api/session/raw). Also
-// builds the sessionFormat object setupSessionUi needs. Live-only — the static export wires its own afterRender in export-entry.
+// builds the sessionFormat object setupSessionUi needs.
 
+import { apiUrl, pageUrl, currentMachineId } from '../shared/machine.js';
 import { setIconElement, Loader } from '../shared/icons.js';
 import { t } from '../shared/i18n.js';
 import { confirmDialog } from '../shared/confirm-dialog.svelte.js';
@@ -37,17 +38,15 @@ export function wireSessionContentRuntime({
 }) {
   const target = windowImpl;
 
-  const escape = (text) => escapeHtml(text, { documentImpl });
   const sessionFormat = {
     shortenPath,
     formatToolCall,
-    escapeHtml: escape,
+    escapeHtml,
     truncate,
     getTreeNodeDisplayHtml: (entry, label) =>
       getTreeNodeDisplayHtml(entry, label, {
         extractContent,
         toolCallMap: model.toolCallMap,
-        escapeHtmlImpl: escape,
       }),
   };
 
@@ -69,7 +68,7 @@ export function wireSessionContentRuntime({
     btn.disabled = true;
 
     target
-      .fetch(`/api/fork-session?id=${encodeURIComponent(sessionId)}`, {
+      .fetch(apiUrl(`/api/fork-session?id=${encodeURIComponent(sessionId)}`), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ entryId }),
@@ -77,7 +76,13 @@ export function wireSessionContentRuntime({
       .then((res) => res.json())
       .then((data) => {
         if (data.id) {
-          navigate('/session?id=' + encodeURIComponent(data.id), { windowImpl: target });
+          navigate(
+            pageUrl(
+              '/session?id=' + encodeURIComponent(data.id),
+              currentMachineId({ windowImpl: target }),
+            ),
+            { windowImpl: target },
+          );
         } else {
           restoreButton();
           btn.disabled = false;
@@ -106,7 +111,7 @@ export function wireSessionContentRuntime({
       currentLabel: model.labelMap.get(entryId) || '',
       onSave: ({ entryId: id, label }) => {
         target
-          .fetch(`/api/label-session?id=${encodeURIComponent(sessionId)}`, {
+          .fetch(apiUrl(`/api/label-session?id=${encodeURIComponent(sessionId)}`), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ entryId: id, label }),

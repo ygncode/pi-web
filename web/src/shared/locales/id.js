@@ -202,7 +202,6 @@ export default {
   // ── Session command menu ──
   'menu.searchSessions': 'Cari Sesi',
   'menu.rename': 'Ganti nama',
-  'menu.share': 'Bagikan',
   'menu.fork': 'Fork',
   'menu.clone': 'Klon',
   'menu.resumeTerminal': 'Lanjutkan via Terminal',
@@ -369,19 +368,6 @@ export default {
     'Dalam antrean: pesan Anda akan dikirim setelah pemadatan selesai.',
   'composer.pathCopied': 'Path disalin',
 
-  // ── Share / export ──
-  'share.copiedSuffix': '{label} disalin',
-  'share.defaultTitle': 'Bagikan sesi',
-  'share.failedTitle': 'Gagal Membagikan',
-  'share.successTitle': 'Sesi Dibagikan',
-  'share.gistUrlLabel': 'URL Gist',
-  'share.previewUrlLabel': 'URL Pratinjau',
-  'share.copyGist': 'Salin Gist',
-  'share.copyPreview': 'Salin Pratinjau',
-  'share.gistLabel': 'Gist',
-  'share.previewLabel': 'Pratinjau',
-  'share.networkError': 'Kesalahan jaringan',
-
   // ── Settings ──
   'settings.title': 'Pengaturan',
   'settings.appearance': 'Tampilan',
@@ -480,6 +466,25 @@ export default {
   'settings.terminalLive': 'Tampilkan proses pi-web secara langsung di terminal',
   'settings.terminalLiveHint':
     'Saat sebuah sesi juga terbuka di terminal pi di mesin ini, tampilkan jawaban pi-web yang mengalir di atas kotak masukannya. Berlaku saat terminal membuka sesi tersebut berikutnya.',
+
+  'settings.groupShared': 'Semua mesin',
+  'settings.groupPerMachine': 'Per mesin',
+  'settings.machineOptions': 'Opsi mesin lainnya',
+  'settings.machineUnavailable': 'Tidak dapat mengubah pengaturan ini sekarang: {status}.',
+  'settings.machineLoadFailed': 'Tidak dapat memuat pengaturan dari {name}: {error}',
+  'settings.machineSaveFailed': 'Tidak dapat menyimpan di {name}: {error}',
+  'settings.defaultModel': 'Model default',
+  'settings.defaultModelHint': 'Sesi baru di mesin ini dimulai dengan model tersebut.',
+  'settings.defaultThinking': 'Tingkat pemikiran default',
+  'settings.defaultThinkingHint': 'Digunakan jika model mendukungnya.',
+  'settings.piDefault': 'Default bawaan pi',
+  'settings.systemUsage': 'Tampilkan penggunaan CPU dan memori',
+  'settings.systemUsageHint':
+    'Di bawah kotak pesan, untuk mesin tempat sesi berjalan. Diperbarui setiap 2 detik.',
+
+  'usage.cpu': 'CPU',
+  'usage.memory': 'Memori',
+  'usage.title': 'CPU dan memori yang digunakan di {name}',
 
   'settings.artifacts': 'Artefak',
   'settings.showArtifacts': 'Tampilkan panel Artefak',
@@ -700,6 +705,55 @@ export default {
   'greeting.newYear.message':
     'Semoga setahun ke depan penuh dengan karya yang baik dan istirahat yang cukup.',
   'greeting.dismissHint': 'Tekan tombol apa saja atau ketuk untuk melanjutkan',
+
+  // ── Machines ──
+  'machines.title': 'Mesin',
+  'machines.intro':
+    'Gunakan sesi pi di mesin Anda yang lain dari sini. Setiap mesin memerlukan pi dan pi-web, di tailnet yang sama.',
+  'machines.securityNote':
+    'Siapa pun yang dapat menggunakan pi-web ini dapat menjalankan perintah di setiap mesin yang Anda tambahkan.',
+  'machines.thisMachine': 'Mesin ini',
+  'machines.connected': 'Mesin terhubung',
+  'machines.switch': 'Ganti mesin',
+  'machines.all': 'Semua mesin',
+  'machines.choose': 'Mesin',
+  'machines.current': 'Mesin saat ini: {name}',
+  'machines.runningOn': 'Berjalan di {name}',
+  'machines.projectsOn': 'Proyek di {name}',
+  'machines.confirmDeleteOn': 'Di {name}:',
+  'machines.empty': 'Belum ada mesin yang ditambahkan.',
+  'machines.add': 'Tambah mesin',
+  'machines.edit': 'Edit {name}',
+  'machines.remove': 'Hapus {name}',
+  'machines.confirmRemove': 'Hapus {name}?',
+  'machines.confirmRemoveMessage':
+    'Ini hanya menghapusnya dari daftar ini. Sesinya tetap ada di sana. Untuk mencabut akses, ganti token di mesin tersebut.',
+  'machines.name': 'Nama',
+  'machines.url': 'URL Tailscale',
+  'machines.urlPlaceholder': 'https://machine.tailnet.ts.net:31415',
+  'machines.token': 'Token',
+  'machines.tokenHint': 'PI_WEB_TOKEN dari ~/.config/pi-web/env di mesin tersebut.',
+  'machines.tokenKeep': 'Biarkan kosong untuk mempertahankan token saat ini.',
+  'machines.test': 'Uji koneksi',
+  'machines.testing': 'Menguji…',
+  'machines.checking': 'Memeriksa…',
+  'machines.saveFailed': 'Tidak dapat menyimpan mesin: {error}',
+  'machines.loadFailed': 'Tidak dapat memuat mesin: {error}',
+  'machines.status.ready': 'Siap',
+  'machines.status.offline': 'Luring',
+  'machines.status.unauthorized': 'Token ditolak',
+  'machines.status.outdated': 'Perlu pembaruan pi-web',
+  'machines.status.pi_not_ready': 'pi tidak memiliki model yang dapat digunakan',
+  'machines.offlineTitle': '{name} sedang offline',
+  'machines.offlineMessage':
+    'Pastikan mesin menyala, terhubung ke Tailscale, dan menjalankan pi-web.',
+  'machines.unauthorizedTitle': '{name} menolak tokennya',
+  'machines.unauthorizedMessage': 'Ganti token di Pengaturan → Mesin.',
+  'machines.unknownTitle': 'Mesin tidak ditemukan',
+  'machines.unknownMessage': 'Mesin ini mungkin telah dihapus dari pi-web ini.',
+  'machines.retry': 'Coba lagi',
+  'machines.backToThis': 'Kembali ke mesin ini',
+  'machines.openSettings': 'Buka pengaturan mesin',
 
   // ── Not found (404) ──
   'notFound.heading': 'Halaman ini tersesat',

@@ -1615,6 +1615,9 @@
     }
 
     .sidebar-project-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
       color: color-mix(in srgb, var(--text) 48%, transparent);
       font-size: 8px;
       line-height: 11px;
@@ -1816,6 +1819,63 @@
       flex: 1;
       overflow-y: auto;
       scrollbar-gutter: stable;
+    }
+
+    /* One machine's part of a list, while every machine is listed. */
+    .sidebar-machine-group--labelled + .sidebar-machine-group--labelled {
+      margin-top: 8px;
+    }
+
+    .sidebar-machine-group--labelled .sidebar-session-state,
+    .sidebar-project-options .sidebar-machine-heading + .sidebar-project-state {
+      padding: 8px 14px;
+    }
+
+    .sidebar-machine-heading {
+      width: 100%;
+      min-width: 0;
+      min-height: 28px;
+      padding: 4px 8px 4px 4px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--text-soft);
+      background: transparent;
+      border: 0;
+      border-radius: 5px;
+      font: inherit;
+      text-align: left;
+    }
+
+    button.sidebar-machine-heading { cursor: pointer; }
+    button.sidebar-machine-heading:hover {
+      color: var(--text);
+      background: var(--hover);
+    }
+    button.sidebar-machine-heading:focus-visible {
+      outline: 1px solid var(--accent);
+      outline-offset: -1px;
+    }
+    @media (hover: none) {
+      button.sidebar-machine-heading { min-height: 44px; }
+    }
+
+    .sidebar-machine-name {
+      min-width: 0;
+      flex: 1;
+      overflow: hidden;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 16px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .sidebar-machine-status {
+      flex-shrink: 0;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 16px;
     }
 
     .sidebar-project-group + .sidebar-project-group {
@@ -2903,7 +2963,8 @@
 
     .session-header-new,
     .session-header-schedules,
-    .session-header-projects {
+    .session-header-projects,
+    .session-header-machine {
       height: 24px;
       padding: 0 9px 0 7px;
       font-size: 11px;
@@ -2936,7 +2997,8 @@
     }
 
     .session-header-schedules,
-    .session-header-projects {
+    .session-header-projects,
+    .session-header-machine {
       background: color-mix(in srgb, var(--surface) 54%, transparent);
       color: var(--muted);
       border: 1px solid color-mix(in srgb, var(--dim) 76%, transparent);
@@ -2945,7 +3007,8 @@
     }
 
     /* Sits in the left group, which already supplies its own gap. */
-    .session-header-projects {
+    .session-header-projects,
+    .session-header-machine {
       margin-right: 0;
     }
 
@@ -2959,10 +3022,116 @@
     .session-header-schedules:hover,
     .session-header-schedules:active,
     .session-header-projects:hover,
-    .session-header-projects:active {
+    .session-header-projects:active,
+    .session-header-machine:hover,
+    .session-header-machine:active,
+    .session-header-machine[aria-expanded="true"] {
       color: var(--text);
       background: var(--pi-menu-bg);
       border-color: var(--pi-menu-border);
+    }
+
+    .session-header-machine {
+      gap: 6px;
+      min-width: 44px;
+      max-width: 180px;
+      flex-shrink: 1;
+    }
+
+    .session-header-machine-name {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .session-header-machine-chevron {
+      display: inline-flex;
+      flex-shrink: 0;
+    }
+
+    /* The wider left group would run under the centred title, so with a machine
+       button the title takes the space between the groups, as on phones. */
+    .session-header-bar:has(.session-header-machine) .session-header-left {
+      min-width: 0;
+      flex-shrink: 0;
+    }
+    .session-header-bar:has(.session-header-machine) .session-header-title {
+      position: static;
+      transform: none;
+      flex: 1 1 auto;
+      min-width: 0;
+      max-width: none;
+      margin: 0 8px;
+      text-align: center;
+    }
+
+    /* Any status but ready is also shown in words, so colour is never the only cue. */
+    .machine-dot {
+      width: 7px;
+      height: 7px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+    .machine-dot[data-status="ready"] { background: var(--success); }
+    .machine-dot:is([data-status="unauthorized"], [data-status="outdated"], [data-status="pi_not_ready"]) {
+      background: var(--warning);
+    }
+
+    /* Opaque: the header's own backdrop-filter stops a blur here from working. */
+    .machine-menu {
+      min-width: 230px;
+      max-width: min(340px, calc(100vw - 16px));
+      max-height: calc(100vh - 72px);
+      overflow-y: auto;
+      background: var(--pi-menu-bg);
+    }
+    .machine-menu:focus { outline: none; }
+    .machine-menu-heading {
+      padding: 5px 10px 3px;
+      color: var(--pi-menu-muted-color);
+      font-size: 11px;
+    }
+    .machine-menu-item { text-decoration: none; }
+    .machine-menu-check {
+      width: 14px;
+      display: inline-flex;
+      flex-shrink: 0;
+    }
+    .machine-menu-name {
+      min-width: 0;
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .machine-menu-status {
+      flex-shrink: 0;
+      color: var(--pi-menu-muted-color);
+      font-size: 11px;
+    }
+    .machine-menu-error {
+      padding: 7px 10px;
+      color: var(--danger);
+      font-size: 11px;
+      overflow-wrap: anywhere;
+    }
+    @media (hover: none) {
+      .machine-menu-item { min-height: 44px; }
+    }
+
+    .machine-unavailable-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 22px;
+    }
+    .machine-unavailable-actions > * {
+      font: inherit;
+      font-size: 13px;
+      text-decoration: none;
     }
 
     .session-header-shortcuts-help {
@@ -3005,6 +3174,16 @@
       .session-header-new-label,
       .session-header-schedules-label,
       .session-header-projects-label {
+        display: none;
+      }
+
+      .session-header-machine {
+        height: 28px;
+        padding: 0 7px;
+        max-width: 96px;
+      }
+
+      .session-header-machine-chevron {
         display: none;
       }
 
@@ -4390,6 +4569,16 @@
       margin-left: auto;
     }
 
+    .pi-system-usage {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .pi-system-usage-icon { display: inline-flex; }
+
     .pi-git-pr {
       position: relative;
       flex-shrink: 0;
@@ -4946,6 +5135,23 @@
       border-top: none;
     }
     .pi-chat-cwd { color: var(--muted); opacity: 0.85; }
+    /* Beside a machine name the hint gives way instead of wrapping. */
+    .pi-chat-machine ~ .pi-chat-focus-shortcut {
+      min-width: 0;
+      flex-shrink: 100;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .pi-chat-machine {
+      max-width: 75%;
+      flex-shrink: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text-soft);
+      font-size: 11px;
+    }
 
     .pi-chat-toolbar-left {
       display: flex;
@@ -5688,119 +5894,7 @@
     .thinking-level-item.selected.thinking-xhigh,
     .thinking-level-item:hover.thinking-xhigh { color: var(--thinkingXhigh); }
 
-    /* Share overlay */
-    .share-overlay-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 300;
-      background: rgba(0, 0, 0, 0.6);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .share-dialog {
-      background: var(--container-bg);
-      border: 1px solid var(--dim);
-      border-radius: 4px;
-      padding: calc(var(--line-height) * 2);
-      max-width: 500px;
-      width: 90%;
-      font-family: inherit;
-    }
-
-    .share-dialog.error {
-      border-color: var(--error);
-      max-width: 400px;
-    }
-
-    .share-dialog h3 {
-      margin: 0 0 var(--line-height);
-      font-size: 12px;
-      color: var(--border-accent);
-    }
-
-    .share-dialog.error h3 {
-      color: var(--error);
-    }
-
-    .share-field {
-      margin-bottom: var(--line-height);
-    }
-
-    .share-field label {
-      display: block;
-      font-size: 11px;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    .share-url-input {
-      width: 100%;
-      padding: 4px 8px;
-      font-size: 11px;
-      font-family: inherit;
-      background: var(--body-bg);
-      color: var(--text);
-      border: 1px solid var(--dim);
-      border-radius: 3px;
-      cursor: pointer;
-    }
-
-    .share-actions {
-      display: flex;
-      gap: 8px;
-      justify-content: flex-end;
-    }
-
-    .share-btn-primary {
-      padding: 4px 10px;
-      font-size: 11px;
-      font-family: inherit;
-      background: var(--accent);
-      color: var(--body-bg);
-      border: none;
-      border-radius: 3px;
-      cursor: pointer;
-      transition: filter 0.1s ease, transform 0.1s ease;
-    }
-    .share-btn-primary:hover {
-      filter: brightness(1.12);
-    }
-    .share-btn-primary:active {
-      filter: brightness(0.78);
-      transform: scale(0.96);
-    }
-
-    .share-btn-secondary {
-      padding: 4px 10px;
-      font-size: 11px;
-      font-family: inherit;
-      background: var(--container-bg);
-      color: var(--text);
-      border: 1px solid var(--dim);
-      border-radius: 3px;
-      cursor: pointer;
-      transition: background 0.1s ease, border-color 0.1s ease, transform 0.1s ease;
-    }
-    .share-btn-secondary:hover {
-      background: var(--selectedBg);
-      border-color: var(--borderMuted);
-    }
-    .share-btn-secondary:active {
-      background: var(--selectedBg);
-      border-color: var(--text);
-      transform: scale(0.96);
-    }
-
-    .share-error-message {
-      font-size: 11px;
-      color: var(--text);
-      margin: 0 0 var(--line-height);
-      white-space: pre-wrap;
-    }
-
-    /* Toast notices (share copy, resume copy) */
+    /* Toast notices (resume copy) */
     .toast-notice {
       position: fixed;
       top: 8px;

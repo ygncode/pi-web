@@ -203,7 +203,6 @@ export default {
   // ── Session command menu ──
   'menu.searchSessions': 'ဆက်ရှင်များ ရှာဖွေ',
   'menu.rename': 'အမည်ပြောင်း',
-  'menu.share': 'မျှဝေ',
   'menu.fork': 'Fork',
   'menu.clone': 'Clone',
   'menu.resumeTerminal': 'Terminal မှ ဆက်လုပ်',
@@ -374,19 +373,6 @@ export default {
     'တန်းစီထားပါပြီ: ကျစ်လျစ်အောင် လုပ်ခြင်းပြီးဆုံးသောအခါ သင့်စာကို ပို့ပါမည်။',
   'composer.pathCopied': 'လမ်းကြောင်း ကူးယူပြီး',
 
-  // ── Share / export ──
-  'share.copiedSuffix': '{label} ကူးယူပြီး',
-  'share.defaultTitle': 'ဆက်ရှင်ကို မျှဝေရန်',
-  'share.failedTitle': 'မျှဝေခြင်း မအောင်မြင်ပါ',
-  'share.successTitle': 'ဆက်ရှင်ကို မျှဝေပြီးပါပြီ',
-  'share.gistUrlLabel': 'Gist URL',
-  'share.previewUrlLabel': 'အစမ်းကြည့် URL',
-  'share.copyGist': 'Gist ကို ကူးယူရန်',
-  'share.copyPreview': 'အစမ်းကြည့်ကို ကူးယူရန်',
-  'share.gistLabel': 'Gist',
-  'share.previewLabel': 'အစမ်းကြည့်',
-  'share.networkError': 'ကွန်ရက် အမှား',
-
   // ── Settings ──
   'settings.title': 'ဆက်တင်များ',
   'settings.appearance': 'အသွင်အပြင်',
@@ -488,6 +474,25 @@ export default {
   'settings.terminalLive': 'pi-web ၏ လုပ်ဆောင်မှုများကို terminal တွင် တိုက်ရိုက်ပြပါ',
   'settings.terminalLiveHint':
     'ဤစက်ပေါ်ရှိ terminal pi တွင် ဆက်ရှင်တစ်ခုကိုလည်း ဖွင့်ထားသောအခါ၊ pi-web ၏ အဖြေကို ၎င်း၏ ထည့်သွင်းအကွက်အထက်တွင် ဆက်တိုက်ပြသပါ။ terminal က ဆက်ရှင်ကို နောက်တစ်ကြိမ် ဖွင့်သည့်အခါမှ အကျိုးသက်ရောက်ပါမည်။',
+
+  'settings.groupShared': 'စက်အားလုံး',
+  'settings.groupPerMachine': 'စက်တစ်ခုချင်းစီ',
+  'settings.machineOptions': 'အခြား စက် ရွေးချယ်စရာများ',
+  'settings.machineUnavailable': 'ဤဆက်တင်များကို ယခု ပြောင်းလဲ၍မရပါ- {status}။',
+  'settings.machineLoadFailed': '{name} မှ ဆက်တင်များကို ဖွင့်၍မရပါ- {error}',
+  'settings.machineSaveFailed': '{name} တွင် သိမ်းဆည်း၍မရပါ- {error}',
+  'settings.defaultModel': 'မူလ မော်ဒယ်',
+  'settings.defaultModelHint': 'ဤစက်ရှိ ဆက်ရှင်အသစ်များသည် ၎င်းဖြင့် စတင်သည်။',
+  'settings.defaultThinking': 'မူလ စဉ်းစားမှု အဆင့်',
+  'settings.defaultThinkingHint': 'မော်ဒယ်က ပံ့ပိုးသောအခါ အသုံးပြုသည်။',
+  'settings.piDefault': 'pi ၏ ကိုယ်ပိုင် မူလသတ်မှတ်ချက်',
+  'settings.systemUsage': 'CPU နှင့် memory အသုံးပြုမှုကို ပြရန်',
+  'settings.systemUsageHint':
+    'စက်ရှင် လည်ပတ်နေသော စက်၏ အသုံးပြုမှုကို မက်ဆေ့ချ်အကွက် အောက်တွင် ပြသည်။ ၂ စက္ကန့်တိုင်း အပ်ဒိတ်လုပ်သည်။',
+
+  'usage.cpu': 'CPU',
+  'usage.memory': 'မှတ်ဉာဏ်',
+  'usage.title': '{name} တွင် အသုံးပြုနေသော CPU နှင့် memory',
 
   'settings.artifacts': 'အာတိဖက်များ',
   'settings.showArtifacts': 'အာတိဖက် အကန့် ပြ',
@@ -708,6 +713,55 @@ export default {
   'greeting.newYear.message':
     'ကောင်းမွန်သော အလုပ်နှင့် ကောင်းမွန်သော အနားယူခြင်းများ ပြည့်စုံသည့် နှစ်တစ်နှစ် ဖြစ်ပါစေ။',
   'greeting.dismissHint': 'ဆက်လက်လုပ်ဆောင်ရန် မည်သည့်ခလုတ်ကိုမဆို နှိပ်ပါ သို့မဟုတ် တို့ပါ',
+
+  // ── Machines ──
+  'machines.title': 'စက်များ',
+  'machines.intro':
+    'သင့်အခြားစက်များရှိ pi session များကို ဤနေရာမှ အသုံးပြုပါ။ စက်တစ်ခုစီတွင် pi နှင့် pi-web ရှိရမည်ဖြစ်ပြီး tailnet တစ်ခုတည်းတွင် ရှိရပါမည်။',
+  'machines.securityNote':
+    'ဤ pi-web ကို အသုံးပြုနိုင်သူ မည်သူမဆို သင်ထည့်ထားသော စက်တိုင်းတွင် command များ run နိုင်ပါသည်။',
+  'machines.thisMachine': 'ဤစက်',
+  'machines.connected': 'ချိတ်ဆက်ထားသော စက်များ',
+  'machines.switch': 'စက်ပြောင်းရန်',
+  'machines.all': 'စက်အားလုံး',
+  'machines.choose': 'စက်',
+  'machines.current': 'လက်ရှိစက်: {name}',
+  'machines.runningOn': '{name} တွင် လုပ်ဆောင်နေသည်',
+  'machines.projectsOn': '{name} ရှိ ပရောဂျက်များ',
+  'machines.confirmDeleteOn': '{name} တွင်:',
+  'machines.empty': 'စက်များ မထည့်ရသေးပါ။',
+  'machines.add': 'စက်ထည့်ရန်',
+  'machines.edit': '{name} ကို ပြင်ဆင်ရန်',
+  'machines.remove': '{name} ကို ဖယ်ရှားရန်',
+  'machines.confirmRemove': '{name} ကို ဖယ်ရှားမလား?',
+  'machines.confirmRemoveMessage':
+    'ဤစာရင်းမှသာ ဖယ်ရှားခြင်းဖြစ်သည်။ ၎င်း၏ session များသည် ထိုစက်တွင် ဆက်ရှိနေပါမည်။ အသုံးပြုခွင့်ကို ရုပ်သိမ်းရန် ထိုစက်ရှိ token ကို ပြောင်းပါ။',
+  'machines.name': 'အမည်',
+  'machines.url': 'Tailscale URL လိပ်စာ',
+  'machines.urlPlaceholder': 'https://machine.tailnet.ts.net:31415',
+  'machines.token': 'တိုကင်',
+  'machines.tokenHint': 'ထိုစက်ရှိ ~/.config/pi-web/env ထဲမှ PI_WEB_TOKEN။',
+  'machines.tokenKeep': 'လက်ရှိ token ကို ဆက်သုံးရန် ဗလာထားပါ။',
+  'machines.test': 'ချိတ်ဆက်မှုကို စမ်းသပ်ရန်',
+  'machines.testing': 'စမ်းသပ်နေသည်…',
+  'machines.checking': 'စစ်ဆေးနေသည်…',
+  'machines.saveFailed': 'စက်ကို သိမ်းဆည်း၍မရပါ: {error}',
+  'machines.loadFailed': 'စက်များကို ဖွင့်ယူ၍မရပါ: {error}',
+  'machines.status.ready': 'အသင့်ဖြစ်ပါပြီ',
+  'machines.status.offline': 'အော့ဖ်လိုင်း',
+  'machines.status.unauthorized': 'Token ကို ငြင်းပယ်ခဲ့သည်',
+  'machines.status.outdated': 'pi-web ကို အပ်ဒိတ်လုပ်ရန် လိုအပ်သည်',
+  'machines.status.pi_not_ready': 'pi တွင် အသုံးပြုနိုင်သော မော်ဒယ် မရှိပါ',
+  'machines.offlineTitle': '{name} သည် အော့ဖ်လိုင်းဖြစ်နေသည်',
+  'machines.offlineMessage':
+    'စက်ဖွင့်ထားကြောင်း၊ Tailscale သို့ ချိတ်ဆက်ထားကြောင်းနှင့် pi-web လုပ်ဆောင်နေကြောင်း စစ်ဆေးပါ။',
+  'machines.unauthorizedTitle': '{name} က ၎င်း၏ token ကို ငြင်းပယ်ခဲ့သည်',
+  'machines.unauthorizedMessage': 'ဆက်တင်များ → စက်များ တွင် token ကို အစားထိုးပါ။',
+  'machines.unknownTitle': 'စက်ကို ရှာမတွေ့ပါ',
+  'machines.unknownMessage': 'ဤ pi-web မှ ဖယ်ရှားထားခြင်း ဖြစ်နိုင်ပါသည်။',
+  'machines.retry': 'ထပ်စမ်းကြည့်ရန်',
+  'machines.backToThis': 'ဤစက်သို့ ပြန်သွားရန်',
+  'machines.openSettings': 'စက်ဆက်တင်များကို ဖွင့်ရန်',
 
   // ── Not found (404) ──
   'notFound.heading': 'ဤစာမျက်နှာ ပျောက်သွားပါပြီ',

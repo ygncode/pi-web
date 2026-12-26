@@ -26,6 +26,9 @@ func TestSPAFallbackServesBrowserRoutesButNotAPIsOrAssets(t *testing.T) {
 		if rec.Code != http.StatusOK || rec.Body.String() != "spa shell" {
 			t.Fatalf("GET %s = (%d, %q), want SPA shell", path, rec.Code, rec.Body.String())
 		}
+		if got := rec.Header().Get("Content-Security-Policy"); got != "frame-ancestors 'self'" {
+			t.Fatalf("GET %s: Content-Security-Policy = %q", path, got)
+		}
 	}
 
 	for _, path := range []string{"/api/unknown", "/static/assets/missing.js", "/missing.js", "/sounds/missing.mp3"} {

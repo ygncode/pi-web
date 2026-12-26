@@ -1,6 +1,8 @@
 import { describe, expect, it, beforeEach, afterEach, afterAll, vi } from 'vitest';
 import { flushSync, unmount } from 'svelte';
 import { mountApp } from './main.js';
+import { showAllMachines } from './index/other-machines.svelte.js';
+import { sessionIndex } from './index/session-index.svelte.js';
 
 // Mounting the app in jsdom is CPU-bound: the first session mount of the file
 // takes about 0.4s on an idle machine and several seconds on a busy one. The
@@ -411,6 +413,191 @@ describe('App', () => {
     }
   });
 
+  describe('remote routes', () => {
+    const streams = [];
+    let machineCode;
+    let sessions;
+    let fetchImpl;
+
+    beforeEach(() => {
+      streams.length = 0;
+      sessionIndex.loaded = false;
+      machineCode = '';
+      sessions = [{ id: 'pirc-one' }];
+      fetchImpl = vi.fn(async (url) => {
+        if (url === '/api/machines') {
+          return Response.json({
+            self: { name: 'mini' },
+            machines: [{ id: 'pirc', name: 'Pi RC' }],
+          });
+        }
+        if (url === '/m/pirc/api/machine-info') {
+          return machineCode
+            ? Response.json(
+                { code: machineCode },
+                { status: machineCode === 'machine_unknown' ? 404 : 502 },
+              )
+            : Response.json({ apiVersion: 1, piReady: true });
+        }
+        if (url === '/m/pirc/api/sessions?limit=1') return Response.json({ sessions });
+        const id = url.match(/^\/m\/pirc\/api\/session\?id=([^&]+)/)?.[1];
+        if (id) return Response.json(sessionPayload(decodeURIComponent(id)));
+        return Response.json({});
+      });
+      vi.stubGlobal('fetch', fetchImpl);
+      vi.stubGlobal(
+        'EventSource',
+        class {
+          constructor(url) {
+            this.url = url;
+            this.events = new EventTarget();
+            streams.push(this);
+          }
+          addEventListener(...args) {
+            this.events.addEventListener(...args);
+          }
+          close() {}
+        },
+      );
+    });
+
+    afterEach(() => {
+      // Destroy the app before changing machines, as a real navigation does.
+      if (mounted) unmount(mounted);
+      mounted = null;
+      showAllMachines(true);
+      vi.unstubAllGlobals();
+      window.history.replaceState({}, '', '/');
+    });
+
+    // The page's open __all__ stream: its own, or the one of all machines.
+    const allStream = () =>
+      streams.findLast(({ url }) => /^\/m\/pirc\/events\?id=__all__$|^\/api\/machines\//.test(url));
+
+    function mountRemote(path = '/m/pirc/') {
+      window.history.replaceState({}, '', path);
+      document.body.innerHTML = '<div id="spa-root"></div>';
+      mounted = mountApp();
+      flushSync();
+    }
+
+    it('opens the remote latest session and uses remote session APIs and streams', async () => {
+      showAllMachines(false); // the view of every machine also loads the hub's list
+      mountRemote();
+      await vi.waitFor(() => {
+        expect(window.location.pathname + window.location.search).toBe(
+          '/m/pirc/session?id=pirc-one',
+        );
+        expect(document.getElementById('messages')?.textContent).toContain('hello pirc-one');
+      });
+      const requests = fetchImpl.mock.calls.map(([url]) => url);
+      expect(requests).toContain('/m/pirc/api/session?id=pirc-one&paginate=1');
+      expect(requests).toContain('/m/pirc/api/session-index');
+      expect(requests).toContain('/api/machines');
+      expect(requests).toContain('/api/settings');
+      expect(requests).not.toContain('/api/session-index');
+      // No stream to the hub: browsers allow six connections per host.
+      expect(new Set(streams.map(({ url }) => url))).toEqual(
+        new Set(['/m/pirc/events?id=__all__', '/m/pirc/events?id=pirc-one']),
+      );
+    });
+
+    it('keeps display overrides for identical remote and hub session IDs separate', async () => {
+      const stateKey = 'pi.sessionDetail.toggleState';
+      const previous = localStorage.getItem(stateKey);
+      const hubState = { thinkingExpanded: false };
+      localStorage.setItem(stateKey, JSON.stringify({ 'pirc-one': hubState }));
+      try {
+        mountRemote('/m/pirc/session?id=pirc-one');
+        const toggle = await vi.waitFor(() => {
+          const button = document.querySelector('[data-action="toggle-thinking"]');
+          expect(button?.getAttribute('aria-pressed')).toBe('true');
+          return button;
+        });
+        toggle.click();
+        const saved = JSON.parse(localStorage.getItem(stateKey));
+        expect(saved['pirc-one']).toEqual(hubState);
+        expect(saved[JSON.stringify(['pirc', 'pirc-one'])].thinkingExpanded).toBe(false);
+      } finally {
+        if (previous == null) localStorage.removeItem(stateKey);
+        else localStorage.setItem(stateKey, previous);
+      }
+    });
+
+    it('shows and leaves the offline screen on the connection events of the merged stream', async () => {
+      mountRemote('/m/pirc/session?id=pirc-one');
+      await vi.waitFor(() => expect(document.getElementById('pi-chat-message')).toBeTruthy());
+      const report = (machine, online) =>
+        allStream().events.dispatchEvent(
+          new MessageEvent('machine-event', {
+            data: JSON.stringify({ machine, event: 'connection', data: { online } }),
+          }),
+        );
+      const probes = () =>
+        fetchImpl.mock.calls.filter(([url]) => url === '/m/pirc/api/machine-info').length;
+      const before = probes();
+      report('work', false);
+      report('pirc', true);
+      expect(probes()).toBe(before);
+
+      machineCode = 'machine_offline';
+      report('pirc', false);
+      const screen = () => document.querySelector('[data-machine-unavailable]');
+      await vi.waitFor(() => expect(screen()).toBeTruthy());
+      machineCode = '';
+      report('pirc', true);
+      await vi.waitFor(() => expect(screen()).toBeNull());
+    });
+
+    it('opens onboarding on an empty remote', async () => {
+      sessions = [];
+      mountRemote();
+      await vi.waitFor(() =>
+        expect(document.querySelector('[data-session-onboarding]')).toBeTruthy(),
+      );
+      expect(window.location.pathname).toBe('/m/pirc/');
+    });
+
+    it.each(['machine_offline', 'machine_unauthorized', 'machine_unknown'])(
+      'shows the %s proxy error on a direct load',
+      async (code) => {
+        machineCode = code;
+        mountRemote('/m/pirc/session?id=pirc-one');
+        await vi.waitFor(() =>
+          expect(document.querySelector(`[data-machine-unavailable="${code}"]`)).toBeTruthy(),
+        );
+        expect(fetchImpl.mock.calls.some(([url]) => url.startsWith('/m/pirc/api/session?'))).toBe(
+          false,
+        );
+      },
+    );
+
+    it('probes on a stream error and preserves the open session through recovery', async () => {
+      mountRemote('/m/pirc/session?id=pirc-one');
+      const textarea = await vi.waitFor(() => {
+        const input = document.getElementById('pi-chat-message');
+        expect(input).toBeTruthy();
+        return input;
+      });
+      textarea.value = 'unsent draft';
+      machineCode = 'machine_offline';
+      allStream().events.dispatchEvent(new Event('error'));
+      const unavailable = await vi.waitFor(() => {
+        const screen = document.querySelector('[data-machine-unavailable="machine_offline"]');
+        expect(screen).toBeTruthy();
+        return screen;
+      });
+
+      machineCode = '';
+      (unavailable.querySelector('[data-machine-retry]') || unavailable).click();
+      await vi.waitFor(() =>
+        expect(document.querySelector('[data-machine-unavailable]')).toBeNull(),
+      );
+      expect(document.getElementById('pi-chat-message')).toBe(textarea);
+      expect(textarea.value).toBe('unsent draft');
+    });
+  });
+
   it('does not remount SessionPage when the id is unchanged', () => {
     const fetchSpy = vi.fn(() => Promise.reject(new Error('stub')));
     const origFetch = window.fetch;
@@ -689,7 +876,7 @@ describe('App', () => {
       ['modified click', { href: '/settings' }, { metaKey: true }],
       ['target=_blank', { href: '/settings', target: '_blank' }, {}],
       ['cross-origin', { href: 'https://example.com/settings' }, {}],
-      ['/share', { href: '/share/abc' }, {}],
+      ['/metrics', { href: '/metrics/abc' }, {}],
       ['/metrics', { href: '/metrics' }, {}],
       ['/api', { href: '/api/sessions' }, {}],
     ])('leaves %s links to the browser', (_label, attrs, init) => {

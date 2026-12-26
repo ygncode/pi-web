@@ -51,13 +51,10 @@ export function formatToolCall(name, args = {}) {
   }
 }
 
-export function escapeHtml(text, { documentImpl = globalThis.document } = {}) {
-  if (documentImpl?.createElement) {
-    const div = documentImpl.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
-  }
-  return String(text)
+// Escapes quotes too: callers put the result inside attributes, which a DOM
+// textContent/innerHTML round trip would not make safe.
+export function escapeHtml(text) {
+  return String(text ?? '')
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;')
@@ -119,13 +116,16 @@ export function getTreeNodeDisplayHtml(
             labelHtml +
             `<span class="tree-role-tool">${escapeHtmlImpl(formatToolCall(toolCall.name, toolCall.arguments))}</span>`
           );
-        return labelHtml + `<span class="tree-role-tool">[${msg.toolName || 'tool'}]</span>`;
+        return (
+          labelHtml +
+          `<span class="tree-role-tool">[${escapeHtmlImpl(msg.toolName || 'tool')}]</span>`
+        );
       }
       if (msg.role === 'bashExecution') {
         const cmd = truncate(normalize(msg.command || ''));
         return labelHtml + `<span class="tree-role-tool">[bash]:</span> ${escapeHtmlImpl(cmd)}`;
       }
-      return labelHtml + `<span class="tree-muted">[${msg.role}]</span>`;
+      return labelHtml + `<span class="tree-muted">[${escapeHtmlImpl(msg.role)}]</span>`;
     }
     case 'compaction':
       return (
@@ -147,10 +147,15 @@ export function getTreeNodeDisplayHtml(
       );
     }
     case 'model_change':
-      return labelHtml + `<span class="tree-muted">[model: ${entry.modelId}]</span>`;
+      return (
+        labelHtml + `<span class="tree-muted">[model: ${escapeHtmlImpl(entry.modelId)}]</span>`
+      );
     case 'thinking_level_change':
-      return labelHtml + `<span class="tree-muted">[thinking: ${entry.thinkingLevel}]</span>`;
+      return (
+        labelHtml +
+        `<span class="tree-muted">[thinking: ${escapeHtmlImpl(entry.thinkingLevel)}]</span>`
+      );
     default:
-      return labelHtml + `<span class="tree-muted">[${entry.type}]</span>`;
+      return labelHtml + `<span class="tree-muted">[${escapeHtmlImpl(entry.type)}]</span>`;
   }
 }

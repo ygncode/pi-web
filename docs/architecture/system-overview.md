@@ -10,7 +10,6 @@ pi-web is a local HTTP server that lets you browse and interact with your pi cod
 |-------|------------|
 | Backend | Go 1.25+ |
 | Frontend (live app) | Svelte 5 SPA (`web/src/main.js` → `App.svelte`), built by Vite; the session viewer is fully component-driven over a reactive `SessionDataModel`. Go serves a single embedded shell (`internal/ui/embedded/app.html`) + injects bootstrap data |
-| Static export | Go `html/template` (`internal/ui/embedded/share-session.html`) + inlined `export.js`/CSS, built from the same `web/src/session/` modules (self-contained Gist) |
 | Styling | Custom CSS (multi-theme: dark/light/nord/dracula/christmas-2026/2027-new-year/custom) |
 | Live Updates | Server-Sent Events (SSE) |
 | Chat RPC | JSONL over stdin/stdout via `pi --mode rpc` |
@@ -71,7 +70,6 @@ pi-web is a local HTTP server that lets you browse and interact with your pi cod
 │   GET/POST /api/mcp-servers → pi's user-level mcp.json (file)            │
 │   GET/POST /api/projects → project visibility prefs (SQLite)             │
 │   GET  /api/sounds  /  GET /sounds/…   (notification sounds)             │
-│   POST /share         →  handleShare         (GitHub Gist)               │
 │   GET  /events        →  handleEvents        (SSE)                       │
 │   GET  /api/recent-locations → handleRecentLocations                     │
 │   GET  /custom-themes.css → handleCustomThemes                           │
@@ -79,6 +77,7 @@ pi-web is a local HTTP server that lets you browse and interact with your pi cod
 │   /api/push/{vapid,subscribe,unsubscribe}  (web-push, optional)         │
 │   /api/{version,check-update,update,restart} (self-update, optional)    │
 │   GET  /metrics / /api/metrics → worker metrics dashboard (gopsutil)    │
+│   /api/machines, /api/machine-info, /m/<id>/… → other machines (proxy)   │
 │   PWA: /manifest.webmanifest, /sw.js, /icon.svg, /cat.webm, …           │
 │   GET  /static/…      →  embedded Vite assets                            │
 │                                                                           │
@@ -103,7 +102,6 @@ pi-web is a local HTTP server that lets you browse and interact with your pi cod
    │                    External Processes                             │
    │                                                                   │
    │   pi --mode rpc          (per-session chat worker subprocess)     │
-   │   gh gist create         (share session as private gist)          │
    │                                                                   │
    └──────────────────────────────────────────────────────────────────┘
 ```
@@ -147,6 +145,7 @@ name, while pi-web itself continues listening only on localhost.
 └── pi-web/
     ├── pi-web-state.json       ← regular server state + lock
     ├── pi-web-state-dev.json   ← development state + lock (while running)
+    ├── machines.json           ← other machines and their tokens, mode 0600 (when added)
     ├── custom-themes.css       ← optional legacy "Custom" theme
     ├── themes/<name>.css       ← user themes, one file each
     ├── vapid.json          ← web-push VAPID keys (when push enabled)

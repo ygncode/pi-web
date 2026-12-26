@@ -103,15 +103,17 @@ that elapsed while the process was down are **skipped** rather than replayed.
 | GET | `/api/schedule/runs?id=` | run log |
 
 The `/schedules` page itself is the SPA shell (served by the catch-all index
-route); the Svelte router renders `SchedulesPage.svelte`. Create/update/delete
+route); the Svelte router renders `SchedulesPage.svelte`, which shows
+`SchedulesPanel.svelte`. Settings → Schedules shows the same panel. With other
+machines added it lists the schedules of all of them; each one is stored, run and
+changed on its own machine. Create/update/delete
 (and run-now) broadcast an SSE `schedules` event on `__all__` so an open
 schedules page refetches. Agents can create schedules via `/skill:pi-web`
 (`pi-web-ctl`); see [skills.md](./skills.md).
 
 ## Push notifications
 
-Scheduled runs reuse the web-push subsystem ([share.md](./share.md) covers VAPID
-setup). On the running→idle transition, `recomputeAndBroadcastStatus` checks
+Scheduled runs reuse the web-push subsystem. On the running→idle transition, `recomputeAndBroadcastStatus` checks
 whether the session was schedule-created; if so it sends `NotifyScheduleDone`
 (payload `type: "schedule-done"`) instead of the generic `session-done`. The
 service worker (`internal/ui/embedded/assets/sw.js`) shows `schedule-done`

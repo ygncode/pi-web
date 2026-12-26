@@ -6,9 +6,6 @@ fenced code blocks. They are **derived from the transcript at render time** — 
 a new message type the agent emits — so the registry is pure and re-runs on every
 session reload.
 
-Artifacts are **live-only**: the panel host exists only on the live session page
-(`IsLive`), never in exported Gist snapshots.
-
 Frontend modules (`web/src/session/artifacts/`):
 
 - `artifact-registry.js` — pure, DOM-free detection → an array of descriptors
@@ -158,16 +155,6 @@ The annotation layer registers the artifact panel host as a scope, so selecting
 text in an artifact's source works exactly like annotating a transcript message
 (offsets are measured against the `<pre>`'s text content). See
 [annotations.md](./annotations.md).
-
-## Live vs. export
-
-| | Live (`/session`) | Export (Gist) |
-|---|---|---|
-| Artifacts host (`#artifact-panel-host`) | rendered (`IsLive`) | absent |
-| Panel + registry | active, refreshes over SSE | not mounted (no-op) |
-
-**Never** inject the artifacts panel into the export output — it depends on a
-live backend. See [docs/dev/templates-vs-web.md](../dev/templates-vs-web.md).
 
 ---
 

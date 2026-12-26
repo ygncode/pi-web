@@ -76,25 +76,19 @@ describe('SessionDataModel', () => {
     const m = model();
     expect(m.byId.has('leaf2')).toBe(false);
 
-    m.applyLiveUpdate({
-      entries: [
-        ...entries,
-        {
-          id: 'leaf2',
-          parentId: 'leaf',
-          timestamp: '2026-01-01T00:04:00Z',
-          type: 'message',
-          message: { role: 'assistant', content: 'widgets are great' },
-        },
-      ],
-      header: { cwd: '/x' },
-      leafId: 'leaf2',
-    });
+    m.reconcile([
+      ...entries,
+      {
+        id: 'leaf2',
+        parentId: 'leaf',
+        timestamp: '2026-01-01T00:04:00Z',
+        type: 'message',
+        message: { role: 'assistant', content: 'widgets are great' },
+      },
+    ]);
 
     expect(m.byId.has('leaf2')).toBe(true);
     expect(m.nodeMap.get('leaf').children.map((n) => n.entry.id)).toEqual(['leaf2']);
-    // view state preserved across a live update (we were on 'leaf')
-    expect(m.currentLeafId).toBe('leaf');
   });
 
   it('reconcile() merges new entries in place and advances the active leaf', () => {

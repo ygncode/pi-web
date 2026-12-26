@@ -1,5 +1,4 @@
-// Pure session statistics + token formatting, shared by the live app and the
-// static export. Extracted from session-header-renderer.js during the Svelte
+// Pure session statistics + token formatting. Extracted from session-header-renderer.js during the Svelte
 // migration so the header card can be a component while the math stays a
 // framework-free, unit-tested function. See docs/dev/svelte-migration-plan.md.
 

@@ -14,19 +14,19 @@
 
 <div align="center">
 
-在手机上、平板上或笔记本电脑上驾驭你的 [pi](https://pi.dev) 编程智能体——无论身处网络中的哪个位置，还是通过 Tailscale 远程连接。
+在手机、平板或笔记本电脑上驱动你的 [pi](https://pi.dev) 编程智能体——在你网络中的任何位置,或通过 Tailscale 远程访问。
 
-它是一个完整的 PWA，因此你可以安装它，并在任何设备上像原生应用一样使用。可以把它当作你自己的个人 AI 工作区——类似 Claude 的 Cowork，但支持不同的模型——跨模型聊天、用手机写代码，或者把它变成一台驻留在你机器上的[个人助理](user-docs/en/personal-assistant.md)。
+它是一个完整的 PWA,因此你可以在任何设备上安装它,并像原生应用一样使用。你可以把它看作自己的个人 AI 工作空间——类似 Claude 的 Cowork,但可以使用不同的模型——跨模型聊天、用手机写代码,或者把它变成常驻在你机器上的[个人助理](../en/personal-assistant.md)。
 
-让它为你所用：切换主题和字体，用你自己的语言使用它——pi-web 内置多种语言，你也可以添加自己的语言。更多功能即将到来，但它不会变得臃肿：任何你不需要的功能都可以在设置中关闭。
+打造属于你的样子:切换主题和字体,并使用你自己的语言——pi-web 内置多种语言,你也可以添加自己的语言。更多功能正在开发中,但它不会变得臃肿:任何你不需要的功能都可以在设置中关闭。
 
 </div>
 
 > [!WARNING]
-> pi-web 目前处于 **beta** 阶段。功能会变动，也可能出现问题！
+> pi-web 目前处于 **beta** 阶段。功能会发生变化,也可能出现故障!
 
 > [!TIP]
-> 新用户？**[阅读用户指南 →](user-docs/en/README.md)** 了解完整的功能介绍、安装步骤和技巧。（[其他语言 →](../README.md)）
+> 初次使用?**[阅读用户指南 →](../en/README.md)**,全面了解功能、安装步骤和使用技巧。([其他语言 →](../README.md))
 
 ## 截图
 
@@ -54,11 +54,11 @@
              chat worker)                           via MagicDNS)
 ```
 
-- **pi** 在运行时会把对话 JSONL 写入 `~/.pi/agent/sessions/`。
-- **pi-web** 是一个 Go 服务器，它读取这些文件、在浏览器中渲染它们，并通过 SSE 流式推送实时更新。
-- **pi --mode rpc** worker 负责处理浏览器发起的聊天——每个会话一个，空闲 10 分钟后回收。
-- **fsnotify** 监视 sessions 目录，因此浏览器会在新输出产生后的几毫秒内重新加载。
-- **Tailscale Serve** 将 localhost 服务器发布为 tailnet 上的 HTTPS 端点。
+- **pi** 在工作时将对话 JSONL 写入 `~/.pi/agent/sessions/`。
+- **pi-web** 是一个 Go 服务器,负责读取这些文件、在浏览器中渲染,并通过 SSE 流式推送实时更新。
+- **pi --mode rpc** 工作进程处理从浏览器发起的聊天——每个会话一个,空闲 10 分钟后回收。
+- **fsnotify** 监视会话目录,使浏览器在有新输出后的几毫秒内重新加载。
+- **Tailscale Serve** 将 localhost 服务器发布为你 tailnet 上的 HTTPS 端点。
 
 ## 安装
 
@@ -66,49 +66,56 @@
 pi install npm:@ygncode/pi-web@beta
 ```
 
-这样就完成了——它会下载匹配的二进制文件、设置自启动，并注册 `/web`、`/pi-web`、`/remote` 和 `/refresh` 命令。
+就这么简单——它会下载匹配的二进制文件、设置自动启动,并注册 `/web`、`/pi-web`、`/remote` 和 `/refresh` 命令。
 
-安装完成后，在浏览器中打开 `http://127.0.0.1:31415`。在 pi 中可以使用 `/web` 立即在浏览器中打开当前会话。如果你的机器上正在运行 Tailscale，pi-web 会自动在你的 tailnet 上发布一个 HTTPS 端点——在 pi 中使用 `/remote` 获取 QR 码和 URL，供 tailnet 中的任意设备使用。
+安装完成后,在浏览器中打开 `http://127.0.0.1:31415`。在 pi 中,使用 `/web` 即可立即在浏览器中打开当前会话。如果你的机器上正在运行 Tailscale,pi-web 会自动在你的 tailnet 上发布一个 HTTPS 端点——在 pi 中使用 `/remote` 获取 QR 码和 URL,供 tailnet 上的任何设备使用。
 
-> **macOS 远程访问：** 以交互方式安装并打开 Tailscale，批准管理员授权提示，然后登录。接着运行 `/pi-web restart`，再运行 `/remote`。
+> **macOS 远程访问:** 以交互方式安装并打开 Tailscale,批准管理员提示,然后登录。接着运行 `/pi-web restart`,再运行 `/remote`。
 
-如需手动安装、下载二进制文件或从源码构建，请参阅 [user-docs/install.md](user-docs/en/install.md)。
+如需手动安装、下载二进制文件或从源代码构建,请参阅 [user-docs/install.md](../en/install.md)。
+
+## 多台机器
+
+一个 pi-web 还可以通过 Tailscale 使用你其他机器上的 pi 会话:在 **设置 → 机器** 中添加它们,然后在同一个侧边栏中查看所有机器的项目和会话,或从顶部栏中选择其中一台。该 pi-web 上的 **设置** 可管理所有这些机器。请参阅[设置方法](../en/install.md#use-your-other-machines)。
+
+> [!WARNING]
+> 任何能够使用某个 pi-web 的人,都可以在添加到其中的每台机器上运行命令。
 
 ## Pi 集成
 
-执行 `pi install npm:@ygncode/pi-web@beta` 后，你将获得：
+运行 `pi install npm:@ygncode/pi-web@beta` 后,你将获得:
 
-| Command | What it does |
+| 命令 | 功能 |
 |---------|--------------|
-| `/web` | 在浏览器中打开当前会话（感知 SSH：跳过浏览器，仅显示 URL） |
-| `/pi-web` | 显示状态、版本或二进制文件路径；启动/停止/重启服务器；显示或设置访问令牌；更新（`/pi-web help` 列出子命令） |
+| `/web` | 在浏览器中打开当前会话(可识别 SSH:跳过浏览器,仅显示 URL) |
+| `/pi-web` | 显示状态、版本或二进制文件路径;启动/停止/重启服务器;显示或设置访问令牌;更新(`/pi-web help` 会列出子命令) |
 | `/remote` | 显示用于通过 Tailscale 远程访问的 QR 码和 URL |
-| `/refresh` | 将远程浏览器写入的新消息拉回终端会话 |
+| `/refresh` | 将从远程浏览器写入的新消息拉取回终端会话 |
 
-会话**自动标题**功能内置于 pi-web 本身，并在 `/settings` 页面配置。它**默认开启**，会自动为会话命名。你可以选择：
+会话**自动命名**功能内置于 pi-web 本身,可在 `/settings` 页面上配置。它**默认开启**,会自动为会话命名。你可以选择:
 
-- **何时生成标题** —— 每个会话一次，或每条新消息都生成（默认）。
-- **标题模型** —— 默认使用免费的、即时的**内置词语启发式规则（无 AI）**，也可以选择一个模型（例如一个小的/快的模型）来生成更聪明、由模型撰写的标题。
+- **命名时机** — 每个会话一次,或在每条新消息时(默认)。
+- **命名模型** — 默认使用免费、即时的**内置词语启发式算法(无 AI)**,也可以选择一个模型(例如小型/快速模型),以获得更智能的、由模型撰写的标题。
 
-该包还会把 pi-web 二进制文件安装到 `~/.pi/agent/bin/pi-web`，并设置登录时自启动。
+该软件包还会将 pi-web 二进制文件安装到 `~/.pi/agent/bin/pi-web`,并设置登录时自动启动。
 
 ## 登录时自动启动
 
-`pi install npm:@ygncode/pi-web@beta` 命令会自动完成这项设置：
+`pi install npm:@ygncode/pi-web@beta` 命令会自动完成以下设置:
 
-| OS | Mechanism |
+| 操作系统 | 机制 |
 |----|-----------|
 | macOS | 位于 `~/Library/LaunchAgents/com.pi-web.plist` 的 launchd plist |
 | Linux | 位于 `~/.config/systemd/user/pi-web.service` 的 systemd 用户服务 |
-| Windows | `HKCU` Run 键条目，启动 `~/.config/pi-web/` 中的隐藏启动器 |
+| Windows | `HKCU` Run 键条目,用于启动 `~/.config/pi-web/` 中的隐藏启动器 |
 
-要为远程访问设置令牌，请创建 `~/.config/pi-web/env`：
+要为远程访问设置令牌,请创建 `~/.config/pi-web/env`:
 
 ```
 PI_WEB_TOKEN=your-token-here
 ```
 
-更多细节（手动设置、自定义端口、非回环绑定）请参阅 [user-docs/install.md](user-docs/en/install.md)。
+更多详细信息(手动设置、自定义端口、非回环地址绑定),请参阅 [user-docs/install.md](../en/install.md)。
 
 ## 开发
 
@@ -118,9 +125,9 @@ make check   # frontend test/build + Go test/vet
 make build   # setup if needed, build frontend, then build ./pi-web
 ```
 
-### 运行你自己的构建
+### 运行你自己的构建版本
 
-要在代码正式发布前使用最新代码，可以把本检出目录的构建作为你的主要 pi-web 使用：
+要在最新代码发布之前使用它,可将此检出目录的构建版本作为你的主 pi-web 运行:
 
 ```bash
 make dev-install     # build, swap it in for the installed binary, restart the pi-web service
@@ -128,4 +135,4 @@ make dev-status      # which binary is installed
 make dev-uninstall   # put the release binary back and restart
 ```
 
-它使用与常规安装相同的服务、端口、令牌和数据，因此你的 Tailscale URL 会继续有效。版本会显示为开发构建（例如 `v0.0.1-beta.40-3-gabc1234`），并且应用内更新器不会改动开发构建。第一次执行 `make dev-install` 时，会把发布版二进制文件保留为 `~/.pi/agent/bin/pi-web.release`。之后执行 `pi install npm:@ygncode/pi-web@beta`（或 `/pi-web update`）会重新放回发布版二进制文件；再次运行 `make dev-install` 即可切换回你的构建。
+它使用与正常安装相同的服务、端口、令牌和数据,因此你的 Tailscale URL 可以继续使用。版本会显示为开发构建(例如 `v0.0.1-beta.40-3-gabc1234`),应用内更新程序不会改动开发构建。首次运行 `make dev-install` 时,会将发布版二进制文件保留为 `~/.pi/agent/bin/pi-web.release`。之后运行 `pi install npm:@ygncode/pi-web@beta`(或 `/pi-web update`)会重新换回发布版二进制文件;再次运行 `make dev-install` 即可切换回你的构建版本。

@@ -1,6 +1,13 @@
 export const strictStrikethroughRegex =
   /^(~~)(?=[^\s~])((?:\\.|[^\\])*?(?:\\.|[^\s~\\]))\1(?=[^~]|$)/;
 
+// Browsers ignore control characters and whitespace around and inside a scheme,
+// so "java\tscript:" still runs.
+function isScriptUrl(href) {
+  // eslint-disable-next-line no-control-regex
+  return /^(javascript|vbscript|data):/i.test(href.replace(/[\u0000-\u0020\u007f-\u00a0]/g, ''));
+}
+
 export function configureSessionMarkdown({ marked, hljs, escapeHtml }) {
   marked.use({
     breaks: true,
@@ -26,7 +33,7 @@ export function configureSessionMarkdown({ marked, hljs, escapeHtml }) {
     renderer: {
       link(token) {
         const href = (token.href || '').trim();
-        if (/^\s*(javascript|vbscript|data):/i.test(href)) {
+        if (isScriptUrl(href)) {
           return this.parser.parseInline(token.tokens);
         }
         let out = '<a href="' + escapeHtml(href) + '"';
@@ -38,7 +45,7 @@ export function configureSessionMarkdown({ marked, hljs, escapeHtml }) {
       },
       image(token) {
         const href = (token.href || '').trim();
-        if (/^\s*(javascript|vbscript|data):/i.test(href)) {
+        if (isScriptUrl(href)) {
           return escapeHtml(token.text || '');
         }
         let out = '<img src="' + escapeHtml(href) + '" alt="' + escapeHtml(token.text || '') + '"';

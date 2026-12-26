@@ -28,7 +28,6 @@
 - Per-session token, cost, and model usage
 - Sound, browser, and (over HTTPS) push notifications when a response is ready
 - Download a session as JSONL
-- Share static snapshots as secret GitHub Gists
 - `/web`, `/remote`, `/refresh`, and `/pi-web` (`status`, `version`, `path`, `token`, `set-token`, `start`, `stop`, `restart`, `remote`, `update`) pi commands for opening sessions, remote QR, session sync, and managing the server and its token
 - `/skill:pi-web` (`pi-web-ctl`) so a session can drive pi-web in natural language: create, rename and message sessions, add projects, and manage schedules, the project scratchpad and settings
 
@@ -36,7 +35,7 @@
 
 - [Go](https://go.dev) 1.25+ (only for building from source)
 - `pi` on your `PATH` for browser chat/model switching
-- Optional: `gh` for sharing
+- Optional: `gh` to show and open pull requests
 - On Windows: pi needs a bash shell for its shell tool — [Git for Windows](https://git-scm.com/download/win) is enough (see pi's Windows docs)
 
 ## Install
@@ -237,6 +236,84 @@ PI_WEB_TOKEN=$(openssl rand -hex 16) pi-web
 >
 > Clients can pass the token via the `Authorization: Bearer <token>` header, the `X-Pi-Token` header, or once via `?token=<token>` (or the login prompt). When the token arrives through the query string, pi-web sets a `pi_token` cookie and redirects to the same URL with the token stripped, so it does not linger in the address bar or browser history. Prefer the header form for scripts and automation.
 
+## Use Your Other Machines
+
+One pi-web can show and continue the pi sessions on your other machines, for example a desktop and a home server. You open pi-web on one machine, and it connects to the others over Tailscale. Each machine keeps its own sessions, repos, tools and model login.
+
+> **Security:** anyone who can use this pi-web can run commands on every machine you add to it. Only add machines you own, keep both tokens secret, and add them to a pi-web you trust as much as the machines themselves. Access is one-way: the machine you add cannot use this one.
+
+**On each machine you want to add:**
+
+1. Install pi and log in to a model provider.
+2. Install Tailscale and join the same tailnet.
+3. Install pi-web. It must be a version that has **Settings → Machines**.
+4. Find its URL with `/pi-web status` and its token with `/pi-web token`, both from inside pi. Use the `remote:` URL, and leave out `?token=` and everything after it. It should look like `https://machine.tailnet.ts.net:31415`.
+
+**On the machine you open pi-web on:**
+
+1. Make sure it has a token too. pi-web refuses to add machines without one. If `/pi-web token` shows none, set one with `/pi-web set-token <token>`, then run `/pi-web restart`. Restarting stops any sessions that are running.
+2. Open **Settings → Machines** and choose **Add machine**.
+3. Enter the Tailscale URL and the other machine's token, choose **Test connection**, then save.
+
+The header now has a machine button. It starts on **All machines**, which shows everything in one place:
+
+- The sidebar lists every machine's projects and sessions, grouped by machine.
+- **Manage Projects** has a **Machine** menu to choose which machine you are changing.
+- Search (`⌘K`) finds sessions on every machine once you type.
+
+The bar below the message box shows how much CPU and memory the session's machine is using. You can turn it off under **Settings → Session Display**.
+
+To see one machine at a time, choose it from the header button. pi-web remembers your choice in this browser.
+
+Each session still runs on its own machine, and the message box shows which one. The session's files, git, notes, models and MCP servers belong to that machine, and so do its schedules. Your theme, fonts, language and sounds stay the same on all of them. You can have sessions from different machines open in different tabs. To keep several session tabs open at once, use the Tailscale HTTPS URL: over `http://127.0.0.1` a third one can stop loading.
+
+### Settings for several machines
+
+**Settings** on the pi-web you open manages all of your machines.
+
+- **One set for all machines:** theme, fonts, language, sounds, notifications and what sessions show. Change it once and it applies to every machine's sessions.
+- **Separate for each machine:** default model, MCP servers, schedules, session titles and a few other options. Choose a machine at the top of the section, then change its settings. **Schedules** lists all machines at once.
+
+The **Schedules** page lists the schedules of every machine. Each one runs on the machine it belongs to, and only while pi-web is running there.
+
+You cannot change a machine's settings while it is offline. The others keep working.
+
+### Machine status
+
+| Status | What to do |
+|---|---|
+| Ready | Nothing |
+| Offline | The other machines keep working. Check that the machine is on, connected to Tailscale and running pi-web |
+| Token rejected | Its token has changed. Edit the machine and enter the new one |
+| Needs a pi-web update | Update pi-web on that machine |
+| pi has no usable model | Log in to a model provider in pi on that machine |
+
+Removing a machine only takes it off the list; its sessions stay where they are. To revoke access, for example after losing a laptop, change `PI_WEB_TOKEN` on the machines that were added to it, then restart pi-web on each of them.
+
+The tokens you enter are stored in `~/.pi/agent/pi-web/machines.json`, readable only by your user.
+
+### Headless: a machine without its own web pages
+
+If you only use a machine through another pi-web, you can turn off its own web pages. This is called headless mode. It is the same pi-web: sessions, schedules and settings work as before, but only from the pi-web the machine is added to. The machine's own address shows no pages and no login form.
+
+Add the machine to your main pi-web first and check that its status is **Ready**.
+
+**Turn it on.** On the machine that should have no pages:
+
+1. Add this line to `~/.config/pi-web/env`:
+
+   ```
+   PI_WEB_HEADLESS=1
+   ```
+
+2. Run `/pi-web restart` in pi. This stops the sessions that are running on that machine.
+
+**Turn it off.** Remove the line, then run `/pi-web restart` again.
+
+If you start pi-web by hand, use `pi-web --headless` instead. Headless mode needs a token: pi-web does not start without one.
+
+> While a machine is headless and your main pi-web is off, you cannot reach that machine from a browser. You can still use pi in its terminal.
+
 ## Browser Chat
 
 Open a session page and use the composer at the bottom to continue that exact session.
@@ -247,20 +324,6 @@ Open a session page and use the composer at the bottom to continue that exact se
 - While pi is working, `Enter` queues a message until the run ends and `Ctrl+Enter` (or `⌘Enter`) steers the current response. On a phone, queue the message and tap the arrow on its row to steer. The stop button cancels the run
 - Type `/` at the start of a message for prompt templates and skills, or `@` anywhere for a file or folder path
 - Each active session gets its own dedicated `pi --mode rpc` worker, so different sessions don't block each other
-
-## Sharing Sessions
-
-Open the session actions menu on a session page and choose **Share** to create a secret GitHub Gist.
-
-Requirements:
-- `gh` installed
-- `gh auth login` completed
-
-Sharing returns:
-- the secret gist URL
-- a preview URL at `https://pi.dev/session/#<gistId>`
-
-Shared gists are snapshots and do not live-update.
 
 ## Auto-Start on Login
 

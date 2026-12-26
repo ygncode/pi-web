@@ -202,7 +202,6 @@ export default {
   // ── Session command menu ──
   'menu.searchSessions': 'Sitzungen suchen',
   'menu.rename': 'Umbenennen',
-  'menu.share': 'Teilen',
   'menu.fork': 'Forken',
   'menu.clone': 'Klonen',
   'menu.resumeTerminal': 'Im Terminal fortsetzen',
@@ -372,19 +371,6 @@ export default {
     'Eingereiht: Ihre Nachricht wird gesendet, sobald die Komprimierung abgeschlossen ist.',
   'composer.pathCopied': 'Pfad kopiert',
 
-  // ── Share / export ──
-  'share.copiedSuffix': '{label} kopiert',
-  'share.defaultTitle': 'Sitzung teilen',
-  'share.failedTitle': 'Teilen fehlgeschlagen',
-  'share.successTitle': 'Sitzung geteilt',
-  'share.gistUrlLabel': 'Gist-URL',
-  'share.previewUrlLabel': 'Vorschau-URL',
-  'share.copyGist': 'Gist kopieren',
-  'share.copyPreview': 'Vorschau kopieren',
-  'share.gistLabel': 'Gist',
-  'share.previewLabel': 'Vorschau',
-  'share.networkError': 'Netzwerkfehler',
-
   // ── Settings ──
   'settings.title': 'Einstellungen',
   'settings.appearance': 'Erscheinungsbild',
@@ -483,6 +469,26 @@ export default {
   'settings.terminalLive': 'pi-web-Läufe live im Terminal anzeigen',
   'settings.terminalLiveHint':
     'Wenn eine Sitzung auf diesem Rechner auch in einem Terminal-pi geöffnet ist, zeige die Antwort von pi-web als Stream über dessen Eingabefeld an. Wird wirksam, wenn das Terminal die Sitzung das nächste Mal öffnet.',
+
+  'settings.groupShared': 'Alle Rechner',
+  'settings.groupPerMachine': 'Pro Rechner',
+  'settings.machineOptions': 'Weitere Rechneroptionen',
+  'settings.machineUnavailable':
+    'Diese Einstellungen können gerade nicht geändert werden: {status}.',
+  'settings.machineLoadFailed': 'Einstellungen von {name} konnten nicht geladen werden: {error}',
+  'settings.machineSaveFailed': 'Speichern auf {name} fehlgeschlagen: {error}',
+  'settings.defaultModel': 'Standardmodell',
+  'settings.defaultModelHint': 'Neue Sitzungen auf diesem Rechner starten damit.',
+  'settings.defaultThinking': 'Standard-Denkstufe',
+  'settings.defaultThinkingHint': 'Wird verwendet, wenn das Modell sie unterstützt.',
+  'settings.piDefault': 'Eigener Standard von pi',
+  'settings.systemUsage': 'CPU- und Speicherauslastung anzeigen',
+  'settings.systemUsageHint':
+    'Unter dem Nachrichtenfeld, für den Rechner, auf dem die Sitzung läuft. Wird alle 2 Sekunden aktualisiert.',
+
+  'usage.cpu': 'CPU',
+  'usage.memory': 'RAM',
+  'usage.title': 'CPU- und Speicherauslastung auf {name}',
 
   'settings.artifacts': 'Artefakte',
   'settings.showArtifacts': 'Artefakte-Panel anzeigen',
@@ -706,6 +712,55 @@ export default {
   'greeting.newYear.title': 'Frohes neues Jahr {year}!',
   'greeting.newYear.message': 'Wir wünschen dir ein Jahr voller guter Arbeit und guter Erholung.',
   'greeting.dismissHint': 'Drücke eine beliebige Taste oder tippe, um fortzufahren',
+
+  // ── Machines ──
+  'machines.title': 'Rechner',
+  'machines.intro':
+    'Nutze die pi-Sitzungen auf deinen anderen Rechnern von hier aus. Auf jedem müssen pi und pi-web installiert sein, und alle müssen sich im selben Tailnet befinden.',
+  'machines.securityNote':
+    'Wer dieses pi-web nutzen kann, kann auf jedem hinzugefügten Rechner Befehle ausführen.',
+  'machines.thisMachine': 'Dieser Rechner',
+  'machines.connected': 'Verbundene Rechner',
+  'machines.switch': 'Rechner wechseln',
+  'machines.all': 'Alle Rechner',
+  'machines.choose': 'Rechner',
+  'machines.current': 'Aktueller Rechner: {name}',
+  'machines.runningOn': 'Läuft auf {name}',
+  'machines.projectsOn': 'Projekte auf {name}',
+  'machines.confirmDeleteOn': 'Auf {name}:',
+  'machines.empty': 'Noch keine Rechner hinzugefügt.',
+  'machines.add': 'Rechner hinzufügen',
+  'machines.edit': '{name} bearbeiten',
+  'machines.remove': '{name} entfernen',
+  'machines.confirmRemove': '{name} entfernen?',
+  'machines.confirmRemoveMessage':
+    'Der Rechner wird nur aus dieser Liste entfernt. Seine Sitzungen bleiben dort erhalten. Um den Zugriff zu widerrufen, ändere das Token auf dem betreffenden Rechner.',
+  'machines.name': 'Name',
+  'machines.url': 'Tailscale-URL',
+  'machines.urlPlaceholder': 'https://machine.tailnet.ts.net:31415',
+  'machines.token': 'Token',
+  'machines.tokenHint': 'PI_WEB_TOKEN aus ~/.config/pi-web/env auf dem betreffenden Rechner.',
+  'machines.tokenKeep': 'Leer lassen, um das aktuelle Token beizubehalten.',
+  'machines.test': 'Verbindung testen',
+  'machines.testing': 'Wird getestet…',
+  'machines.checking': 'Wird geprüft…',
+  'machines.saveFailed': 'Rechner konnte nicht gespeichert werden: {error}',
+  'machines.loadFailed': 'Rechner konnten nicht geladen werden: {error}',
+  'machines.status.ready': 'Bereit',
+  'machines.status.offline': 'Offline',
+  'machines.status.unauthorized': 'Token abgelehnt',
+  'machines.status.outdated': 'pi-web-Update erforderlich',
+  'machines.status.pi_not_ready': 'pi hat kein nutzbares Modell',
+  'machines.offlineTitle': '{name} ist offline',
+  'machines.offlineMessage':
+    'Prüfe, ob der Rechner eingeschaltet und mit Tailscale verbunden ist und ob pi-web darauf läuft.',
+  'machines.unauthorizedTitle': '{name} hat das Token abgelehnt',
+  'machines.unauthorizedMessage': 'Ersetze das Token unter Einstellungen → Rechner.',
+  'machines.unknownTitle': 'Rechner nicht gefunden',
+  'machines.unknownMessage': 'Möglicherweise wurde er aus diesem pi-web entfernt.',
+  'machines.retry': 'Erneut versuchen',
+  'machines.backToThis': 'Zurück zu diesem Rechner',
+  'machines.openSettings': 'Rechnereinstellungen öffnen',
 
   // ── Not found (404) ──
   'notFound.heading': 'Diese Seite ist verschwunden',

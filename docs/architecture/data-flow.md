@@ -129,8 +129,7 @@ Browser GET /api/session?id=<id>
 
 "Download JSONL" in the live app navigates to `GET /api/session/raw?id=<id>`,
 which streams the stored file unchanged, so the download keeps the fields the
-browser payload omits. The static export has no server and rebuilds the file
-from its embedded entries.
+browser payload omits.
 
 ## Data Flow: Chat Message
 
@@ -232,29 +231,6 @@ Editor saves session file
            └──▶ fetch /api/session?since=<loaded end>&hash=<prefix hash>
                 │   (reset / error / mismatch → full /api/session)
                 └──▶ append/upsert canonical entries and settle preview
-```
-
-## Data Flow: Share to Gist
-
-```
-Browser POST /share?id=<id>
-           │
-           ▼
-    server.handleShare
-           │
-           ├──▶ share.FindGh → locate `gh` CLI
-           │
-           ├──▶ gh auth status → verify login
-           │
-           ├──▶ deps.Resolve(id) → find matching session
-           │
-           ├──▶ renderExportSessionPage(session)  (no live chrome)
-           │
-           ├──▶ Write to temp file
-           │
-           ├──▶ gh gist create --public=false <tmpfile>
-           │
-           └──▶ Return {gistUrl, gistId, previewUrl}
 ```
 
 ## Data Flow: Create New Session

@@ -1,10 +1,10 @@
 {
-  "text": "Kawal agen pengekodan pi anda dari jauh",
-  "tagline": "UI web dan PWA yang cantik untuk pi — layari, baca dan teruskan sesi pengekodan AI anda dari mana-mana pelayar, pada mana-mana peranti.",
+  "text": "Kawal ejen pengekodan pi anda dari jauh",
+  "tagline": "UI web dan PWA yang cantik untuk pi — semak imbas, baca dan sambung sesi pengekodan AI anda dari mana-mana pelayar, pada mana-mana peranti.",
   "actions": [
     {
       "theme": "brand",
-      "text": "Mula",
+      "text": "Mulakan",
       "to": "guide"
     },
     {
@@ -21,33 +21,33 @@
   "features": [
     {
       "icon": "📱",
-      "title": "Sambung dari mana-mana",
-      "details": "Teruskan sesi dari telefon, tablet atau komputer lain anda. Tiada SSH, tiada Termius — cukup buka pelayar anda."
+      "title": "Sambung semula dari mana-mana sahaja",
+      "details": "Teruskan sesi dari telefon, tablet atau komputer lain anda. Tanpa SSH, tanpa Termius — buka sahaja pelayar anda."
     },
     {
       "icon": "🗂️",
       "title": "Ruang kerja berbilang sesi",
-      "details": "Mulakan kerja dalam satu sesi sambil memantau aliran lain. Layari mengikut projek, cari mengikut nama, temui apa yang anda perlukan dengan pantas."
+      "details": "Mulakan kerja dalam satu sesi sambil memantau sesi lain distrim. Semak imbas mengikut projek, cari mengikut nama, dan temui apa yang anda perlukan dengan pantas."
     },
     {
       "icon": "🔓",
       "title": "Sumber terbuka & tidak terikat pada model",
-      "details": "pi adalah sumber terbuka sepenuhnya dan tidak terikat pada penyedia. Pilih mana-mana model, tukar bila-bila masa anda suka — anda tidak terikat pada satu vendor."
+      "details": "pi ialah sumber terbuka sepenuhnya dan tidak terikat pada mana-mana penyedia. Pilih mana-mana model, tukar bila-bila masa anda suka — anda tidak terikat pada satu vendor."
     },
     {
       "icon": "🔒",
       "title": "Akses jauh yang selamat",
-      "details": "Pengesahan token terbina dalam supaya anda boleh mendedahkannya pada LAN atau melalui Tailscale tanpa risau."
+      "details": "Pengesahan token terbina dalam supaya anda boleh mendedahkannya pada LAN anda atau melalui Tailscale tanpa rasa bimbang."
     },
     {
       "icon": "📤",
-      "title": "Kongsi hasil kerja anda",
-      "details": "Kongsi sesi sebagai syot kilat statik dalam Gist GitHub rahsia, atau muat turun sebagai JSONL."
+      "title": "Simpan sesi anda",
+      "details": "Muat turun mana-mana sesi sebagai JSONL."
     },
     {
       "icon": "🏠",
       "title": "Ruang kerja AI peribadi anda",
-      "details": "Pasangnya seperti PWA asli dan jadikannya pembantu peribadi yang tinggal pada mesin anda."
+      "details": "Pasangkannya seperti PWA natif dan jadikannya pembantu peribadi yang berada pada mesin anda."
     }
   ]
 }

@@ -3,7 +3,6 @@
   // decomposition of the former renderEntry()). {@html} is used only for markdown
   // (safeMarkedParse) — everything else is escaped Svelte template. The wrapper
   // keeps its `entry-<id>` anchor so annotation offsets + scroll/toggle survive.
-  // Shared by the live app and the static export (model passed as a prop).
   import { marked } from 'marked';
   import { icon, Copy, GitFork, Link2, Tag } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
@@ -14,8 +13,7 @@
 
   // `live` (passed from <SessionContent>) gates the fork/label/copy-message
   // buttons, whose click handlers only the live app wires; copy-link is always
-  // shown. The static export passes
-  // false. (Replaces the former renderForkButton/renderLabelButton isLive check —
+  // shown. (Replaces the former renderForkButton/renderLabelButton isLive check —
   // a prop, not a DOM probe, since entries mount before the composer.)
   let { entry, model = null, live = false } = $props();
 

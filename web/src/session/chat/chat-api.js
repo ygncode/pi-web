@@ -1,5 +1,7 @@
+import { apiUrl } from '../../shared/machine.js';
+
 export function chatUrl(path, sessionId) {
-  return `${path}?id=${encodeURIComponent(sessionId)}`;
+  return apiUrl(`${path}?id=${encodeURIComponent(sessionId)}`);
 }
 
 export function cancelChat(sessionId, { fetchImpl = fetch } = {}) {
@@ -30,7 +32,7 @@ export function getWorkerStatus(sessionId, { fetchImpl = fetch } = {}) {
 }
 
 export function listModels({ fetchImpl = fetch, refresh = false } = {}) {
-  return fetchImpl(refresh ? '/api/models?refresh=1' : '/api/models');
+  return fetchImpl(apiUrl(refresh ? '/api/models?refresh=1' : '/api/models'));
 }
 
 export function getCommands(sessionId, { load = false } = {}, { fetchImpl = fetch } = {}) {

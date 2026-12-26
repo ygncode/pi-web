@@ -1,7 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { sessionIndex } from '../index/session-index.svelte.js';
-import { setSessionTitle } from './session-title.svelte.js';
-import { runArchiveAction } from './sidebar-actions.svelte.js';
+import { sessionTitle, setSessionTitle } from './session-title.svelte.js';
+import { machinesStore } from '../shared/machines-store.svelte.js';
+import { otherMachines } from '../index/other-machines.svelte.js';
+import { renameSessionRow, runArchiveAction } from './sidebar-actions.svelte.js';
 
 function jsonResponse(body, ok = true) {
   return { ok, status: ok ? 200 : 409, json: async () => body };
@@ -71,6 +73,23 @@ describe('runArchiveAction', () => {
     expect(refresh).toHaveBeenCalledOnce();
   });
 
+  it('names the machine before deleting and sends the write to that machine', async () => {
+    const previous = machinesStore.machines;
+    machinesStore.machines = [{ id: 'pirc', name: 'Pi RC' }];
+    window.history.replaceState({}, '', '/m/pirc/session?id=a');
+    try {
+      const confirmImpl = vi.fn().mockResolvedValue(true);
+      await expect(
+        runArchiveAction('delete', { id: 'a', name: 'A' }, { confirmImpl }),
+      ).resolves.toBe(true);
+      expect(confirmImpl.mock.calls[0][0].message).toMatch(/^On Pi RC:/);
+      expect(fetchMock.mock.calls[0][0]).toBe('/m/pirc/api/archive');
+    } finally {
+      machinesStore.machines = previous;
+      window.history.replaceState({}, '', '/');
+    }
+  });
+
   it('changes nothing when the server refuses', async () => {
     fetchMock.mockResolvedValue(jsonResponse({ error: 'session is running' }, false));
     expect(await runArchiveAction('archive', { id: 'a.jsonl' })).toBe(false);
@@ -100,5 +119,32 @@ describe('runArchiveAction', () => {
     fetchMock.mockResolvedValue(jsonResponse({ ok: true, count: 2, failed: [] }));
     await runArchiveAction('archive', { project: '/repo/x', name: 'x', leavesCurrent: true });
     expect(pushState).toHaveBeenCalledOnce();
+  });
+
+  it("acts on another machine's session without touching the open one", async () => {
+    const remote = { refresh: vi.fn() };
+    otherMachines.machines = [{ id: 'pirc', name: 'Pi RC', index: remote }];
+    const previous = machinesStore.machines;
+    machinesStore.machines = [{ id: 'pirc', name: 'Pi RC' }];
+    // The same id is open on this machine.
+    setSessionTitle('Open here', 'a');
+    try {
+      const confirmImpl = vi.fn().mockResolvedValue(true);
+      await runArchiveAction('delete', { machineId: 'pirc', id: 'a', name: 'A' }, { confirmImpl });
+      expect(confirmImpl.mock.calls[0][0].message).toMatch(/^On Pi RC:/);
+      expect(fetchMock.mock.calls[0][0]).toBe('/m/pirc/api/archive');
+
+      fetchMock.mockResolvedValue(jsonResponse({ name: 'New' }));
+      const windowImpl = { prompt: vi.fn(() => 'New') };
+      await renameSessionRow({ id: 'a', name: 'Over there' }, { machineId: 'pirc', windowImpl });
+      expect(windowImpl.prompt.mock.calls[0][1]).toBe('Over there');
+      expect(fetchMock.mock.calls[1][0]).toBe('/m/pirc/api/rename-session?id=a');
+      expect(sessionTitle.name).toBe('Open here');
+      expect(remote.refresh).toHaveBeenCalledTimes(2);
+      expect(refresh).not.toHaveBeenCalled();
+    } finally {
+      otherMachines.machines = [];
+      machinesStore.machines = previous;
+    }
   });
 });

@@ -2,7 +2,7 @@
   // Session actions menu — Svelte port of live/command-menu.js. Renders the
   // desktop popover + mobile panel (+ the session-list <CommandPalette>) and, in
   // onMount, wires open/close + the action dispatch. Several actions delegate to
-  // shared live runtime helpers or click hidden relay buttons (share/new/terminal).
+  // shared live runtime helpers or click hidden relay buttons (new/terminal).
   import { onMount } from 'svelte';
   import CommandPalette from '../shared/CommandPalette.svelte';
   import { t } from '../../shared/i18n.js';
@@ -10,7 +10,6 @@
     icon,
     Search,
     Pencil,
-    Share2,
     GitFork,
     Copy,
     Terminal,
@@ -26,6 +25,7 @@
   import * as sidebarApi from '../../session/ui/sidebar.js';
   import { applyVersionStatus, openVersionModal } from '../../shared/version.js';
   import { navigate, handleNavClick, backState } from '../../shared/navigation.js';
+  import { pageUrl } from '../../shared/machine.js';
   import { openSessionPalette } from '../../shared/command-palette-runtime.js';
   import { openModelUsage, openFork, openDiff } from '../../session/session-modals.svelte.js';
   import { showToast } from '../../shared/toast.js';
@@ -50,7 +50,6 @@
   const primaryItems = [
     { action: 'list-sessions', icon: Search, label: 'menu.searchSessions', kbd: '⌘K' },
     { action: 'rename', icon: Pencil, label: 'menu.rename' },
-    { action: 'share', icon: Share2, label: 'menu.share' },
     { action: 'fork', icon: GitFork, label: 'menu.fork' },
     { action: 'clone', icon: Copy, label: 'menu.clone' },
     { action: 'terminal', icon: Terminal, label: 'menu.resumeTerminal' },
@@ -69,8 +68,20 @@
       icon: Send,
       label: 'common.telegram',
     },
-    { kind: 'link', href: '/schedules', icon: CalendarClock, label: 'schedules.navTitle' },
-    { kind: 'link', href: '/settings', icon: Settings, label: 'common.settings', kbd: '⌘,' },
+    {
+      kind: 'link',
+      href: pageUrl('/schedules'),
+      hasBackButton: true,
+      icon: CalendarClock,
+      label: 'schedules.navTitle',
+    },
+    {
+      kind: 'link',
+      href: pageUrl('/settings'),
+      icon: Settings,
+      label: 'common.settings',
+      kbd: '⌘,',
+    },
     { kind: 'version', action: 'version', icon: Tag, label: 'common.version', desktopOnly: true },
   ];
 
@@ -145,10 +156,6 @@
 
     function handleAction(action) {
       switch (action) {
-        case 'share':
-          clickHidden('share-btn');
-          closeMenu();
-          break;
         case 'list-sessions':
           closeMenu();
           openSessionPalette();
@@ -191,7 +198,7 @@
               const onSelect = (entryId) => {
                 forkSession(sessionId, entryId)
                   .then((data) => {
-                    if (data.id) navigate('/session?id=' + encodeURIComponent(data.id));
+                    if (data.id) navigate(pageUrl('/session?id=' + encodeURIComponent(data.id)));
                     else toast(data.error || t('menu.forkFailed'));
                   })
                   .catch(() => toast(t('menu.forkFailed')));
@@ -206,7 +213,7 @@
           closeMenu();
           cloneSession(sessionId)
             .then((data) => {
-              if (data.id) navigate('/session?id=' + encodeURIComponent(data.id));
+              if (data.id) navigate(pageUrl('/session?id=' + encodeURIComponent(data.id)));
               else toast(data.error || t('menu.cloneFailed'));
             })
             .catch(() => toast(t('menu.cloneFailed')));
@@ -298,11 +305,7 @@
             onclick={(event) => {
               if (item.external) return;
               closeMenu();
-              handleNavClick(
-                event,
-                item.href,
-                item.href === '/schedules' ? { state: backState() } : {},
-              );
+              handleNavClick(event, item.href, item.hasBackButton ? { state: backState() } : {});
             }}
             >{@render label(item)}{#if desktop && item.kbd}<kbd>{item.kbd}</kbd>{/if}</a
           >

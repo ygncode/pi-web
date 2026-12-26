@@ -91,3 +91,22 @@ describe('SettingsPage route cache', () => {
     expect(document.querySelector('.settings-pane select').value).toBe('custom');
   });
 });
+
+it('marks a chosen user theme as active without waiting for an event', async () => {
+  window.history.replaceState({}, '', '/m/pirc/settings');
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url) => Response.json(url === '/api/themes' ? { themes: ['sea'] } : {})),
+  );
+  render(SettingsPage);
+  const use = await vi.waitFor(() => {
+    const button = document.querySelector('[data-user-theme-use]');
+    expect(button).not.toBeNull();
+    return button;
+  });
+  await fireEvent.click(use);
+  expect(document.querySelector('[data-user-theme-active]')).not.toBeNull();
+  expect(document.documentElement.dataset.theme).toBe('sea');
+  expect(localStorage.getItem('pi-web-theme')).toBe('sea');
+  delete document.documentElement.dataset.theme;
+});

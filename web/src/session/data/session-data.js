@@ -16,22 +16,6 @@ export function decodeBase64JSON(
   return JSON.parse(new TextDecoderImpl('utf-8').decode(bytes));
 }
 
-export function readSessionPayload({ documentImpl = document, atobImpl = globalThis.atob } = {}) {
-  const el = documentImpl.getElementById('session-data');
-  if (!el) {
-    throw new Error('missing #session-data element');
-  }
-  return decodeBase64JSON(el.textContent || '', { atobImpl });
-}
-
-export function getSessionSearchParams({ documentImpl = document, windowImpl = window } = {}) {
-  const injectedParams = documentImpl.querySelector('meta[name="pi-url-params"]');
-  const searchString = injectedParams
-    ? injectedParams.content
-    : (windowImpl.location?.search || '').replace(/^\?/, '');
-  return new URLSearchParams(searchString);
-}
-
 export function buildSessionLookups(entries = []) {
   const byId = new Map();
   const toolCallMap = new Map();
@@ -96,10 +80,4 @@ export function createSessionDataModel(payload, params = new URLSearchParams()) 
     hash: typeof payload?.hash === 'string' ? payload.hash : '',
     ...buildSessionLookups(entries),
   };
-}
-
-export function loadSessionData(options = {}) {
-  const payload = readSessionPayload(options);
-  const params = getSessionSearchParams(options);
-  return createSessionDataModel(payload, params);
 }

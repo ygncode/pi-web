@@ -22,6 +22,7 @@
   import { onMount } from 'svelte';
   import { icon, ChevronDown, ExternalLink } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
+  import SystemUsage from './SystemUsage.svelte';
   import * as defaultGitApi from '../../session/chat/git-api.js';
 
   // The branch indicator + smart git action control beneath the chat composer.
@@ -76,7 +77,8 @@
       if (typeof textarea.focus === 'function') textarea.focus();
     }
     function openUrl(url) {
-      if (url && typeof windowImpl.open === 'function') windowImpl.open(url, '_blank', 'noopener');
+      if (/^https?:\/\//i.test(url) && typeof windowImpl.open === 'function')
+        windowImpl.open(url, '_blank', 'noopener');
     }
 
     // Each action is { label, run, external? }. `external` actions open a URL in
@@ -274,6 +276,7 @@
     />
   </div>
   <div class="pi-git-right">
+    <SystemUsage />
     <button type="button" class="pi-git-pr-button pi-btw-button" id="pi-btw-button" title="btw"
       >btw</button
     >

@@ -263,12 +263,12 @@
 [data-theme="2027-new-year"] .pi-chat-cancel { color: #ff97ad; }
 
 /* Quiet buttons: a soft glass look that warms to gold on hover */
-[data-theme="2027-new-year"] :is(.session-header-schedules, .session-header-projects, .session-header-shortcuts-help, .pi-chat-icon-button, .pi-ext-status-chip, .right-sidebar-btn, .hide-sidebar, .filter-btn:not(.active), .btn-secondary, .pi-git-pr-button:not(.pi-git-primary, .pi-git-caret)) {
+[data-theme="2027-new-year"] :is(.session-header-schedules, .session-header-projects, .session-header-machine, .session-header-shortcuts-help, .pi-chat-icon-button, .pi-ext-status-chip, .right-sidebar-btn, .hide-sidebar, .filter-btn:not(.active), .btn-secondary, .pi-git-pr-button:not(.pi-git-primary, .pi-git-caret)) {
     background: linear-gradient(rgb(255 255 255 / .07), rgb(255 255 255 / .02)), #161b44;
     border-color: #4a5090;
     transition: color .15s, border-color .15s, box-shadow .2s, transform .12s;
 }
-[data-theme="2027-new-year"] :is(.session-header-schedules, .session-header-projects, .session-header-shortcuts-help, .pi-chat-icon-button, .pi-ext-status-chip, .right-sidebar-btn, .hide-sidebar, .filter-btn:not(.active), .btn-secondary, .pi-git-pr-button:not(.pi-git-primary, .pi-git-caret)):hover {
+[data-theme="2027-new-year"] :is(.session-header-schedules, .session-header-projects, .session-header-machine, .session-header-shortcuts-help, .pi-chat-icon-button, .pi-ext-status-chip, .right-sidebar-btn, .hide-sidebar, .filter-btn:not(.active), .btn-secondary, .pi-git-pr-button:not(.pi-git-primary, .pi-git-caret)):hover {
     background: linear-gradient(rgb(242 198 109 / .16), rgb(242 198 109 / .05)), #161b44;
     border-color: #f2c66d; color: #fff3c4;
     box-shadow: 0 0 14px rgb(242 198 109 / .22);

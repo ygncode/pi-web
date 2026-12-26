@@ -9,7 +9,9 @@
 // truncated or rewritten, a different file under the same id, a malformed or
 // inconsistent reply) makes the caller fall back to a full reload.
 //
-// Everything here is pure: no fetch, no DOM, no model mutation.
+import { apiUrl } from '../../shared/machine.js';
+
+// No fetch or model mutation here.
 
 // The page's append cursor, or null when the loaded state can't vouch for an
 // incremental fetch (no fingerprint yet, or the loaded entries don't reach the
@@ -24,9 +26,9 @@ export function liveCursor({ entries, from, total, hash } = {}) {
 
 export function incrementalUrl(sessionId, cursor, { withOutline = false } = {}) {
   const outline = withOutline ? '&outline=1' : '';
-  return (
+  return apiUrl(
     `/api/session?id=${encodeURIComponent(sessionId)}` +
-    `&since=${cursor.end}&hash=${encodeURIComponent(cursor.hash)}${outline}`
+      `&since=${cursor.end}&hash=${encodeURIComponent(cursor.hash)}${outline}`,
   );
 }
 

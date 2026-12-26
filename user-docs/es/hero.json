@@ -1,10 +1,10 @@
 {
-  "text": "Controla tu agente de programación pi en remoto",
-  "tagline": "Una interfaz web y PWA elegante para pi — navega, lee y continúa tus sesiones de programación con IA desde cualquier navegador, en cualquier dispositivo.",
+  "text": "Controla a distancia tu agente de programación pi",
+  "tagline": "Una interfaz web y PWA elegante para pi — explora, lee y continúa tus sesiones de programación con IA desde cualquier navegador, en cualquier dispositivo.",
   "actions": [
     {
       "theme": "brand",
-      "text": "Comenzar",
+      "text": "Empezar",
       "to": "guide"
     },
     {
@@ -22,17 +22,17 @@
     {
       "icon": "📱",
       "title": "Retoma desde cualquier lugar",
-      "details": "Continúa una sesión desde tu teléfono, tablet u otra computadora. Sin SSH, sin Termius — solo abre tu navegador."
+      "details": "Continúa una sesión desde tu teléfono, tableta u otro ordenador. Sin SSH, sin Termius — solo abre tu navegador."
     },
     {
       "icon": "🗂️",
       "title": "Espacio de trabajo multisesión",
-      "details": "Empieza a trabajar en una sesión mientras ves otra en directo. Navega por proyecto, busca por nombre y encuentra lo que necesitas rápido."
+      "details": "Pon en marcha una tarea en una sesión mientras ves otra transmitirse en vivo. Explora por proyecto, busca por nombre y encuentra rápido lo que necesitas."
     },
     {
       "icon": "🔓",
-      "title": "Código abierto y agnóstico de modelo",
-      "details": "pi es completamente de código abierto y agnóstico de proveedor. Elige cualquier modelo y cambia cuando quieras — no estás atado a ningún proveedor."
+      "title": "Código abierto e independiente del modelo",
+      "details": "pi es totalmente de código abierto e independiente del proveedor. Elige cualquier modelo y cambia cuando quieras — no dependes de un único proveedor."
     },
     {
       "icon": "🔒",
@@ -41,12 +41,12 @@
     },
     {
       "icon": "📤",
-      "title": "Comparte tu trabajo",
-      "details": "Comparte una sesión como instantánea estática en un Gist secreto de GitHub o descárgala como JSONL."
+      "title": "Conserva tus sesiones",
+      "details": "Descarga cualquier sesión como JSONL."
     },
     {
       "icon": "🏠",
-      "title": "Tu espacio de trabajo personal de IA",
+      "title": "Tu espacio de trabajo personal con IA",
       "details": "Instálalo como una PWA nativa y conviértelo en un asistente personal que vive en tu máquina."
     }
   ]

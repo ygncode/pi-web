@@ -8,8 +8,9 @@ This directory contains the architecture documentation for **pi-web**, a local w
 |----------|-------------|
 | [system-overview.md](./system-overview.md) | High-level system architecture, component diagram, and tech stack |
 | [backend.md](./backend.md) | Go backend: packages, responsibilities, and key types |
-| [frontend.md](./frontend.md) | Frontend architecture: Svelte SPA, Vite build, embedded shell, and static export |
+| [frontend.md](./frontend.md) | Frontend architecture: Svelte SPA, Vite build and embedded shell |
 | [data-flow.md](./data-flow.md) | Session file format, data model, and storage layout |
+| [machines.md](./machines.md) | Using the sessions on your other machines from one pi-web |
 
 ## Architecture at a Glance
 
@@ -31,8 +32,8 @@ This directory contains the architecture documentation for **pi-web**, a local w
 │  │Middleware  │ │  (server)  │ │ (events)   │ │ (fsnotify/poll)  │  │
 │  └────────────┘ └────────────┘ └────────────┘ └──────────────────┘  │
 │  ┌────────────┐ ┌────────────┐ ┌────────────┐ ┌──────────────────┐  │
-│  │  Sessions  │ │  Workers   │ │   RPC      │ │  Share (gh)      │  │
-│  │  (cache)   │ │  (manager) │ │  (pi CLI)  │ │  (gist create)   │  │
+│  │  Sessions  │ │  Workers   │ │   RPC      │ │  Machines        │  │
+│  │  (cache)   │ │  (manager) │ │  (pi CLI)  │ │  (proxy)         │  │
 │  └────────────┘ └────────────┘ └────────────┘ └──────────────────┘  │
 └─────────────────────────────────────────────────────────────────────┘
                                   │
@@ -52,6 +53,6 @@ This directory contains the architecture documentation for **pi-web**, a local w
 
 3. **Chat via RPC workers**: Each session gets a dedicated `pi --mode rpc` subprocess. Workers are cached and reaped after 10 minutes of idle time.
 
-4. **Single Svelte SPA + static export**: All live browser routes (`/`, `/session`, `/settings`, `/schedules`) are Svelte 5 components built by Vite and served by one embedded shell (`internal/ui/embedded/app.html`). Sharing/export renders a separate self-contained snapshot (`internal/ui/export.go`). The pre-auth token prompt is the only other HTML page, rendered by the Go auth middleware.
+4. **Single Svelte SPA**: All live browser routes (`/`, `/session`, `/settings`, `/schedules`) are Svelte 5 components built by Vite and served by one embedded shell (`internal/ui/embedded/app.html`). The pre-auth token prompt is the only other HTML page, rendered by the Go auth middleware.
 
 5. **Security**: Token-based auth (`PI_WEB_TOKEN`) is required when binding to non-loopback addresses (e.g., Tailscale).

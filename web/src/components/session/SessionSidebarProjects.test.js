@@ -1,9 +1,15 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 import userEvent from '@testing-library/user-event';
 import SessionSidebarProjects from './SessionSidebarProjects.svelte';
 import { loadedIndex, row } from '../../index/session-index.test-helpers.js';
+import { otherMachines, showAllMachines } from '../../index/other-machines.svelte.js';
+import { SessionIndex } from '../../index/session-index.svelte.js';
+import { prefetchSession } from '../../routes/session-prefetch.js';
+import { pirc, resetMachines, setMachines } from '../machines/machines.test-helpers.js';
+
+vi.mock('../../routes/session-prefetch.js', () => ({ prefetchSession: vi.fn() }));
 
 const day = (n) => new Date(Date.UTC(2026, 0, n)).toISOString();
 const headings = () =>
@@ -107,7 +113,7 @@ describe('SessionSidebarProjects', () => {
     expect(pushState).not.toHaveBeenCalled();
 
     await userEvent.click(start);
-    expect(createSession).toHaveBeenLastCalledWith('/repo/empty');
+    expect(createSession).toHaveBeenLastCalledWith('/repo/empty', '');
     await waitFor(() => expect(pushState).toHaveBeenCalledWith({}, '', '/session?id=fresh.jsonl'));
     pushState.mockRestore();
   });
@@ -122,7 +128,7 @@ describe('SessionSidebarProjects', () => {
     expect(items.map((item) => item.textContent.trim())).toEqual(['New', 'Archive', 'Delete…']);
     await userEvent.click(items[0]);
 
-    expect(createSession).toHaveBeenCalledWith('/repo/other');
+    expect(createSession).toHaveBeenCalledWith('/repo/other', '');
     await waitFor(() => expect(window.location.search).toBe('?id=fresh.jsonl'));
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
   });
@@ -154,5 +160,126 @@ describe('SessionSidebarProjects', () => {
     unseenDoneSessionIds.add('b1');
     await waitFor(() => expect(link.querySelector('[data-done-indicator]')).not.toBeNull());
     expect(button.querySelector('[data-project-running-spinner]')).toBeNull();
+  });
+});
+
+describe('SessionSidebarProjects with every machine', () => {
+  const group = (id) => document.querySelector(`[data-machine-group="${id}"]`);
+  const heading = (id) => group(id).querySelector('.sidebar-machine-heading');
+
+  // The same project path and session id on both machines.
+  async function twoMachines() {
+    const { index } = await loadedIndex({ sessions: [row('a1', 'Hub one')] });
+    const { index: remote } = await loadedIndex({
+      sessions: [row('a1', 'Remote one'), row('a2', 'Remote two')],
+    });
+    const running = new SvelteMap();
+    setMachines([pirc]);
+    otherMachines.machines = [
+      { id: 'pirc', name: 'Pi RC', status: 'ready', index: remote, running },
+    ];
+    return { index, running };
+  }
+
+  afterEach(() => {
+    otherMachines.machines = [];
+    showAllMachines(true);
+    resetMachines();
+    localStorage.clear();
+    vi.clearAllMocks();
+  });
+
+  it('keeps the same path and id on two machines apart', async () => {
+    const { index } = await twoMachines();
+    render(SessionSidebarProjects, { props: { cwd: '/repo/a', currentSessionId: 'a1', index } });
+    expect(
+      [...document.querySelectorAll('.sidebar-projects-list .sidebar-machine-name')].map(
+        (el) => el.textContent,
+      ),
+    ).toEqual(['mini', 'Pi RC']);
+    expect(screen.getByText('2 / 2 projects')).toBeInTheDocument();
+    // Only the open session's own project starts expanded.
+    expect(screen.getAllByRole('link', { name: /one/ })).toHaveLength(1);
+
+    await userEvent.click(within(group('pirc')).getByRole('button', { name: /^a/ }));
+    const link = within(group('pirc')).getByRole('link', { name: 'Remote one' });
+    expect(link).toHaveAttribute('href', '/m/pirc/session?id=a1');
+    expect(link).not.toHaveAttribute('aria-current');
+    expect(screen.getByRole('link', { name: 'Hub one' })).toHaveAttribute('aria-current', 'page');
+
+    await userEvent.hover(link);
+    expect(prefetchSession).not.toHaveBeenCalled();
+    await userEvent.hover(screen.getByRole('link', { name: 'Hub one' }));
+    expect(prefetchSession).toHaveBeenCalledWith('a1');
+  });
+
+  it('shows what runs on another machine, on its heading when collapsed', async () => {
+    const { index, running } = await twoMachines();
+    render(SessionSidebarProjects, { props: { cwd: '/repo/a', index } });
+    running.set('a1', '/repo/a');
+    await waitFor(() =>
+      expect(group('pirc').querySelector('[data-project-running-spinner]').textContent).not.toBe(
+        '',
+      ),
+    );
+    expect(group('').querySelector('[data-project-running-spinner]')).toBeNull();
+    expect(group('pirc').querySelector('[data-machine-running-spinner]')).toBeNull();
+    await userEvent.click(heading('pirc'));
+    expect(group('pirc').querySelector('[data-machine-running-spinner]')).not.toBeNull();
+  });
+
+  it('remembers collapsed machines', async () => {
+    const { index } = await twoMachines();
+    const { unmount } = render(SessionSidebarProjects, { props: { cwd: '/repo/a', index } });
+    await userEvent.click(heading('pirc'));
+    expect(heading('pirc')).toHaveAttribute('aria-expanded', 'false');
+    unmount();
+    render(SessionSidebarProjects, { props: { cwd: '/repo/a', index } });
+    expect(heading('pirc')).toHaveAttribute('aria-expanded', 'false');
+    expect(heading('')).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('keeps an offline machine listed without affecting the others', async () => {
+    const { index } = await twoMachines();
+    const down = new SessionIndex({ fetchSnapshot: () => Promise.reject(new Error('no answer')) });
+    await down.refresh();
+    otherMachines.machines = [
+      { id: 'pirc', name: 'Pi RC', status: 'offline', index: down, running: new SvelteMap() },
+    ];
+    render(SessionSidebarProjects, { props: { cwd: '/repo/a', index } });
+    expect(heading('pirc').textContent).toContain('Offline');
+    // The heading says it; the proxy's own words would only repeat it.
+    expect(group('pirc').textContent).not.toContain('no answer');
+    expect(screen.getByRole('link', { name: 'Hub one' })).toBeInTheDocument();
+  });
+
+  it('shows why the list of a reachable machine cannot load', async () => {
+    const { index } = await twoMachines();
+    const broken = new SessionIndex({ fetchSnapshot: () => Promise.reject(new Error('bad file')) });
+    await broken.refresh();
+    otherMachines.machines = [
+      { id: 'pirc', name: 'Pi RC', status: 'ready', index: broken, running: new SvelteMap() },
+    ];
+    render(SessionSidebarProjects, { props: { cwd: '/repo/a', index } });
+    expect(group('pirc').textContent).toContain('bad file');
+  });
+
+  it('starts a session on the machine of its project', async () => {
+    const { index } = await twoMachines();
+    const createSession = vi.fn().mockResolvedValue({ error: 'stop here' });
+    render(SessionSidebarProjects, { props: { cwd: '/repo/a', index, createSession } });
+    await userEvent.click(within(group('pirc')).getByRole('button', { name: 'More actions' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'New' }));
+    expect(createSession).toHaveBeenCalledWith('/repo/a', 'pirc');
+  });
+
+  it('shows no machine headings when the view is off', async () => {
+    const { index } = await twoMachines();
+    showAllMachines(false);
+    localStorage.setItem('pi-web:v1:machines:projects-collapsed:', 'true');
+    render(SessionSidebarProjects, { props: { cwd: '/repo/a', index } });
+    expect(document.querySelector('.sidebar-machine-heading')).toBeNull();
+    expect(headings()).toEqual(['a']);
+    expect(screen.getByRole('link', { name: 'Hub one' })).toBeVisible();
   });
 });

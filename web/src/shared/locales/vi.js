@@ -201,7 +201,6 @@ export default {
   // ── Session command menu ──
   'menu.searchSessions': 'Tìm phiên',
   'menu.rename': 'Đổi tên',
-  'menu.share': 'Chia sẻ',
   'menu.fork': 'Fork',
   'menu.clone': 'Sao chép',
   'menu.resumeTerminal': 'Tiếp tục qua Terminal',
@@ -366,19 +365,6 @@ export default {
     'Đã xếp hàng: tin nhắn sẽ được gửi khi thao tác rút gọn hoàn tất.',
   'composer.pathCopied': 'Đã sao chép đường dẫn',
 
-  // ── Share / export ──
-  'share.copiedSuffix': 'Đã sao chép {label}',
-  'share.defaultTitle': 'Chia sẻ phiên',
-  'share.failedTitle': 'Chia sẻ thất bại',
-  'share.successTitle': 'Đã chia sẻ phiên',
-  'share.gistUrlLabel': 'URL Gist',
-  'share.previewUrlLabel': 'URL xem trước',
-  'share.copyGist': 'Sao chép Gist',
-  'share.copyPreview': 'Sao chép bản xem trước',
-  'share.gistLabel': 'Gist',
-  'share.previewLabel': 'Xem trước',
-  'share.networkError': 'Lỗi mạng',
-
   // ── Settings ──
   'settings.title': 'Cài đặt',
   'settings.appearance': 'Giao diện',
@@ -476,6 +462,25 @@ export default {
   'settings.terminalLive': 'Hiển thị phiên chạy pi-web trực tiếp trong terminal',
   'settings.terminalLiveHint':
     'Khi một phiên cũng đang mở trong terminal pi trên máy này, hiển thị phản hồi của pi-web đang phát trực tiếp phía trên ô nhập liệu. Có hiệu lực vào lần tiếp theo terminal mở phiên đó.',
+
+  'settings.groupShared': 'Tất cả các máy',
+  'settings.groupPerMachine': 'Theo từng máy',
+  'settings.machineOptions': 'Tùy chọn máy khác',
+  'settings.machineUnavailable': 'Hiện không thể thay đổi các cài đặt này: {status}.',
+  'settings.machineLoadFailed': 'Không thể tải cài đặt từ {name}: {error}',
+  'settings.machineSaveFailed': 'Không thể lưu trên {name}: {error}',
+  'settings.defaultModel': 'Mô hình mặc định',
+  'settings.defaultModelHint': 'Các phiên mới trên máy này sẽ bắt đầu với mô hình đó.',
+  'settings.defaultThinking': 'Mức suy nghĩ mặc định',
+  'settings.defaultThinkingHint': 'Được dùng khi mô hình hỗ trợ.',
+  'settings.piDefault': 'Mặc định của chính pi',
+  'settings.systemUsage': 'Hiển thị mức sử dụng CPU và bộ nhớ',
+  'settings.systemUsageHint':
+    'Bên dưới ô nhập tin nhắn, dành cho máy đang chạy phiên. Cập nhật mỗi 2 giây.',
+
+  'usage.cpu': 'CPU',
+  'usage.memory': 'RAM',
+  'usage.title': 'CPU và bộ nhớ đang dùng trên {name}',
 
   'settings.artifacts': 'Tạo phẩm',
   'settings.showArtifacts': 'Hiện bảng Tạo phẩm',
@@ -693,6 +698,55 @@ export default {
   'greeting.newYear.title': 'Chúc mừng năm mới {year}!',
   'greeting.newYear.message': 'Chúc bạn một năm làm việc hiệu quả và nghỉ ngơi thật thoải mái.',
   'greeting.dismissHint': 'Nhấn phím bất kỳ hoặc chạm để tiếp tục',
+
+  // ── Machines ──
+  'machines.title': 'Máy',
+  'machines.intro':
+    'Dùng các phiên pi trên những máy khác của bạn ngay từ đây. Mỗi máy cần có pi và pi-web, và cùng nằm trong một tailnet.',
+  'machines.securityNote':
+    'Bất kỳ ai dùng được pi-web này đều có thể chạy lệnh trên mọi máy bạn thêm vào.',
+  'machines.thisMachine': 'Máy này',
+  'machines.connected': 'Các máy đã kết nối',
+  'machines.switch': 'Chuyển máy',
+  'machines.all': 'Tất cả các máy',
+  'machines.choose': 'Máy',
+  'machines.current': 'Máy hiện tại: {name}',
+  'machines.runningOn': 'Đang chạy trên {name}',
+  'machines.projectsOn': 'Dự án trên {name}',
+  'machines.confirmDeleteOn': 'Trên {name}:',
+  'machines.empty': 'Chưa thêm máy nào.',
+  'machines.add': 'Thêm máy',
+  'machines.edit': 'Chỉnh sửa {name}',
+  'machines.remove': 'Gỡ {name}',
+  'machines.confirmRemove': 'Gỡ {name}?',
+  'machines.confirmRemoveMessage':
+    'Thao tác này chỉ gỡ máy khỏi danh sách này. Các phiên trên máy đó vẫn được giữ nguyên. Để thu hồi quyền truy cập, hãy đổi token trên máy đó.',
+  'machines.name': 'Tên',
+  'machines.url': 'URL Tailscale',
+  'machines.urlPlaceholder': 'https://machine.tailnet.ts.net:31415',
+  'machines.token': 'Mã token',
+  'machines.tokenHint': 'PI_WEB_TOKEN trong ~/.config/pi-web/env trên máy đó.',
+  'machines.tokenKeep': 'Để trống để giữ token hiện tại.',
+  'machines.test': 'Kiểm tra kết nối',
+  'machines.testing': 'Đang kiểm tra kết nối…',
+  'machines.checking': 'Đang kiểm tra…',
+  'machines.saveFailed': 'Không thể lưu máy: {error}',
+  'machines.loadFailed': 'Không thể tải danh sách máy: {error}',
+  'machines.status.ready': 'Sẵn sàng',
+  'machines.status.offline': 'Ngoại tuyến',
+  'machines.status.unauthorized': 'Token bị từ chối',
+  'machines.status.outdated': 'Cần cập nhật pi-web',
+  'machines.status.pi_not_ready': 'pi không có mô hình nào dùng được',
+  'machines.offlineTitle': '{name} đang ngoại tuyến',
+  'machines.offlineMessage':
+    'Hãy kiểm tra xem máy đã bật, đã kết nối Tailscale và đang chạy pi-web chưa.',
+  'machines.unauthorizedTitle': '{name} đã từ chối token',
+  'machines.unauthorizedMessage': 'Thay token trong Cài đặt → Máy.',
+  'machines.unknownTitle': 'Không tìm thấy máy',
+  'machines.unknownMessage': 'Máy có thể đã bị gỡ khỏi pi-web này.',
+  'machines.retry': 'Thử lại',
+  'machines.backToThis': 'Quay lại máy này',
+  'machines.openSettings': 'Mở cài đặt máy',
 
   // ── Not found (404) ──
   'notFound.heading': 'Trang này đã đi lạc',

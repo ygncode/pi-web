@@ -18,6 +18,7 @@ type Middleware struct {
 	allowedHostsMu sync.RWMutex
 	allowedHosts   map[string]struct{}
 	allowAnyHost   bool
+	headerOnly     bool
 }
 
 func New(token string) *Middleware {
@@ -50,6 +51,12 @@ func (a *Middleware) AllowAnyHost() {
 	a.allowedHostsMu.Unlock()
 }
 
+// RequireHeaderToken accepts the token only from a request header and turns the
+// browser login (prompt, cookie, redirects) off. Call it before serving.
+func (a *Middleware) RequireHeaderToken() {
+	a.headerOnly = true
+}
+
 // Wrap returns a handler that enforces the token check when auth is enabled.
 //
 // Token sources (checked in order): for browser POSTs, form body first;
@@ -76,6 +83,14 @@ func (a *Middleware) Wrap(h http.HandlerFunc) http.HandlerFunc {
 			h(w, r)
 			return
 		}
+		if a.headerOnly {
+			if !a.matches(headerToken(r)) {
+				http.Error(w, "unauthorized: this pi-web is headless and is used from another pi-web", http.StatusUnauthorized)
+				return
+			}
+			h(w, r)
+			return
+		}
 
 		got := ""
 		fromQuery := false
@@ -96,7 +111,7 @@ func (a *Middleware) Wrap(h http.HandlerFunc) http.HandlerFunc {
 			got, fromQuery = ExtractToken(r)
 		}
 
-		if subtle.ConstantTimeCompare([]byte(got), []byte(a.token)) != 1 {
+		if !a.matches(got) {
 			if strings.Contains(r.Header.Get("Accept"), "text/html") {
 				// Invalid login attempt — redirect with error flag so
 				// the prompt shows "Invalid token".
@@ -111,6 +126,7 @@ func (a *Middleware) Wrap(h http.HandlerFunc) http.HandlerFunc {
 					return
 				}
 				w.Header().Set("Content-Type", "text/html; charset=utf-8")
+				w.Header().Set("Content-Security-Policy", "frame-ancestors 'self'")
 				w.WriteHeader(http.StatusUnauthorized)
 				themeCookie := ""
 				if c, err := r.Cookie("pi-web-theme"); err == nil {
@@ -148,6 +164,10 @@ func (a *Middleware) Wrap(h http.HandlerFunc) http.HandlerFunc {
 
 		h(w, r)
 	}
+}
+
+func (a *Middleware) matches(token string) bool {
+	return subtle.ConstantTimeCompare([]byte(token), []byte(a.token)) == 1
 }
 
 func (a *Middleware) allowsTokenlessHost(rawHost string) bool {
@@ -257,14 +277,18 @@ func ExtractToken(r *http.Request) (string, bool) {
 	if t := r.URL.Query().Get("token"); t != "" {
 		return t, true
 	}
-	if h := r.Header.Get("Authorization"); strings.HasPrefix(h, "Bearer ") {
-		return strings.TrimPrefix(h, "Bearer "), false
-	}
-	if h := r.Header.Get("X-Pi-Token"); h != "" {
-		return h, false
+	if t := headerToken(r); t != "" {
+		return t, false
 	}
 	if c, err := r.Cookie(TokenCookieName); err == nil {
 		return c.Value, false
 	}
 	return "", false
+}
+
+func headerToken(r *http.Request) string {
+	if h := r.Header.Get("Authorization"); strings.HasPrefix(h, "Bearer ") {
+		return strings.TrimPrefix(h, "Bearer ")
+	}
+	return r.Header.Get("X-Pi-Token")
 }

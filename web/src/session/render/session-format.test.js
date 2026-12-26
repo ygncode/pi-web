@@ -22,7 +22,20 @@ describe('session format helpers', () => {
 
   it('escapes and truncates strings', () => {
     expect(escapeHtml('<x>')).toBe('&lt;x&gt;');
+    expect(escapeHtml(`"'&`)).toBe('&quot;&#39;&amp;');
+    expect(escapeHtml(null)).toBe('');
     expect(truncate('abcdef', 3)).toBe('abc...');
+  });
+
+  const hostile = '<img src=x onerror=alert(1)>';
+  it.each([
+    ['tool name', { type: 'message', message: { role: 'toolResult', toolName: hostile } }],
+    ['role', { type: 'message', message: { role: hostile } }],
+    ['model', { type: 'model_change', modelId: hostile }],
+    ['thinking level', { type: 'thinking_level_change', thinkingLevel: hostile }],
+    ['entry type', { type: hostile }],
+  ])('escapes the %s in the outline', (_, entry) => {
+    expect(getTreeNodeDisplayHtml(entry, '', { extractContent })).not.toContain('<img');
   });
 
   it('renders tree display html for messages and tool results', () => {

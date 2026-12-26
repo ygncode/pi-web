@@ -1,6 +1,6 @@
 # Frontend Architecture
 
-pi-web uses a single Vite-built Svelte SPA embedded into the Go binary, plus a separate self-contained static export path.
+pi-web uses a single Vite-built Svelte SPA embedded into the Go binary.
 
 ## Vite App Frontend
 
@@ -26,7 +26,7 @@ At startup, `internal/frontend/assets.go` + `web/assets_embed.go` reads `.vite/m
 
 The live app is hosted by `internal/ui/embedded/app.html`, rendered by `internal/ui/spa_page.go`. The shell preserves the PWA contract: viewport/no-zoom metadata, theme boot, Window Controls Overlay boot, font variables, custom themes, the server-backed locale (`<html lang>` plus the `#pi-web-settings-boot` JSON script), and service-worker registration.
 
-The shell also injects `<script id="pi-web-settings-boot" type="application/json">` with the server-saved locale and custom languages. Before mounting, `web/src/main.js` calls `applySettingsBoot()` (`web/src/shared/settings-boot.js`), which writes those values into localStorage and seeds i18n from the payload itself (`seedLanguage()`), so the first render uses the saved language even on a fresh origin or when storage writes fail. No network request is involved. Without a DB (`Server.LocaleSettings` reports `ok=false`) nothing is persisted, so the shell omits the boot script and keeps `<html lang="en">`, leaving the browser's local choice in place. The export bundle does not use this.
+The shell also injects `<script id="pi-web-settings-boot" type="application/json">` with the server-saved locale and custom languages. Before mounting, `web/src/main.js` calls `applySettingsBoot()` (`web/src/shared/settings-boot.js`), which writes those values into localStorage and seeds i18n from the payload itself (`seedLanguage()`), so the first render uses the saved language even on a fresh origin or when storage writes fail. No network request is involved. Without a DB (`Server.LocaleSettings` reports `ok=false`) nothing is persisted, so the shell omits the boot script and keeps `<html lang="en">`, leaving the browser's local choice in place.
 
 Because the boot tag overwrites localStorage, the language picker and custom-languages save (`LanguageSettings.svelte`) await a successful `POST /api/settings` (`writeSettingAsync`, which also requires the response's `settings` to echo the saved value) before reloading; on failure they stay on the page and show an error. i18n remembers the locale and custom-languages values it was mounted with (`mountedLanguage()`); settings hydration and settings SSE events call `reloadIfLanguageChanged()` (`web/src/shared/settings-live.js`), which reloads once when the server value differs from those, even if storage already holds the new value. An empty locale compares as `en` on both sides; unknown codes compare raw, so neither loops. `resetI18n()` also restores built-in locales that a custom language had overridden.
 
@@ -34,10 +34,12 @@ Browser routes served by the SPA shell:
 
 - `/` always opens the most recently active session; there is no sessions list page. `handleIndex` redirects full page loads to the latest session the sidebar would list (enabled projects, btw chats hidden unless shown), and `App.svelte` swaps in-app navigation to `/` (Back button, Settings/Schedules/404 back links) for that session via `latestSessionUrl()` in `web/src/index/home-view.js`, replacing the history entry (or stepping back when it was pushed from that same session). With no session yet, `/` renders `SessionLayout` with an empty `sessionId`, which shows `SessionOnboarding.svelte` (see [First-session onboarding](#first-session-onboarding)).
 - `/session?id=…` → `web/src/routes/SessionLayout.svelte` + `SessionPage.svelte`
-- `/schedules` → `web/src/routes/SchedulesPage.svelte`
-- `/settings` → `web/src/routes/SettingsPage.svelte`
+- `/schedules` → `web/src/routes/SchedulesPage.svelte`, which renders `components/schedules/SchedulesPanel.svelte`; so does Settings → Schedules
+- `/settings` → `web/src/routes/SettingsPage.svelte`; `?section=<id>` opens a section, e.g. `appearance`, `defaultModel`, `schedules` or `machineOptions`
 
 An unrecognized browser path renders `NotFoundPage.svelte`. There is **no SPA login route**: when `PI_WEB_TOKEN` is set and a request is unauthenticated, the auth middleware replies with the standalone Go-rendered token prompt (`internal/ui/auth_page.go` + `internal/ui/embedded/auth.html`) before the SPA ever loads.
+
+The same pages exist under `/m/<id>/…`, where they use another machine. Machine-owned requests go through `apiUrl()` and page links through `pageUrl()` from `web/src/shared/machine.js`; see [machines.md](machines.md#frontend). With machines added, the sidebar, Manage Projects and ⌘K can list all of them at once; see [All machines](machines.md#all-machines). Settings and Schedules always cover every machine; see [Settings and schedules](machines.md#settings-and-schedules).
 
 API, SSE, PWA, sound, and static asset routes remain server-handled and are not intercepted by the SPA fallback.
 
@@ -47,7 +49,7 @@ API, SSE, PWA, sound, and static asset routes remain server-handled and are not 
 
 - **View transitions.** `routeViewKey()` in `navigation.js` names the view a URL renders: the pathname, plus `?id=` on `/session`. When the pathname changes and `document.startViewTransition` exists, `syncPath` applies the new route inside `startViewTransition(async () => { …; await tick(); })` and sets `<html data-pi-nav="route">` while it runs. Otherwise (jsdom, older browsers, `prefers-reduced-motion: reduce`) it updates directly. Route changes reuse the short `pi-page-out`/`pi-page-in` root animation that `@view-transition { navigation: auto; }` already applies to real reloads; `session.css` gives `#sidebar` `view-transition-name: pi-sidebar` so it has its own snapshot. Navigations that keep the key are applied without a transition: FullScreenSheet's same-URL back-button trap, Settings' `?section=` sync, and session `?leafId=` deep links. Reduced motion turns every view-transition animation off (`theme.css`, `session.css`).
 - **Session switches.** A session→session navigation (`?id=` change) never animates. `SessionLayout.svelte` keeps the open `<SessionPage>` mounted until the next session's payload is ready (route cache hit, or the `prefetchSession()` request settling), then rekeys it, so the swap is one frame with no blank header or loading state. The hold is capped at `SWITCH_HOLD_MS` (300ms); a slower load switches anyway and shows the loading state. The sidebar follows the URL and moves its selection immediately. Because the URL names the next session before the view catches up, nothing inside a `<SessionPage>` reads its session id from `location`: the page reads `location.search` once at mount, and the live stream (`LiveReload`), the composer and its selectors, and the copy-link action all take the `sessionId` the page loaded.
-- **Delegated link handling.** One `click` listener on `document` (added in `App.svelte` `onMount`, removed on destroy) calls `interceptSpaLinkClick()`. It turns primary, unmodified clicks on same-origin `<a>` links to an SPA route (`/`, `/session`, `/settings`, `/schedules`, checked by the pure `isSpaRouteLink()`) into `navigate()` calls. Links with `target` other than `_self`, `download`, `rel="external"`, same-page hash links, and server routes (`/share`, `/metrics`, `/api/…`, assets) keep normal browser behaviour. So do events that are already `defaultPrevented`, which is how `handleNavClick` callers opt out. Bare links such as the 404 page's `<a href="/">`, the session error state and links inside `{@html}` translated strings are covered by this handler.
+- **Delegated link handling.** One `click` listener on `document` (added in `App.svelte` `onMount`, removed on destroy) calls `interceptSpaLinkClick()`. It turns primary, unmodified clicks on same-origin `<a>` links to an SPA route (`/`, `/session`, `/settings`, `/schedules`, checked by the pure `isSpaRouteLink()`) into `navigate()` calls. Links with `target` other than `_self`, `download`, `rel="external"`, same-page hash links, and server routes (`/metrics`, `/api/…`, assets) keep normal browser behaviour. So do events that are already `defaultPrevented`, which is how `handleNavClick` callers opt out. Bare links such as the 404 page's `<a href="/">`, the session error state and links inside `{@html}` translated strings are covered by this handler.
 - **Scroll restoration.** `history.scrollRestoration` is `manual`. The wrapped `pushState`/`replaceState` give every entry a `__piNavKey`, merged into its state so other fields such as `{ back }` are kept. The initial entry is tagged with the unwrapped `replaceState`. Before a push or popstate, the outgoing entry's `window.scrollY` is saved under its key. When the view changes, a push scrolls to the top, and Back/Forward restores the saved value after `await tick()`, then again on the next animation frame. Only the window scroll is managed this way. The session content scroller has its own logic.
 
 Revisited pages render instantly from an in-memory route cache, then refresh in the background (see [Route cache](#route-cache)).
@@ -61,7 +63,8 @@ Navigation destroys the page component, so `web/src/shared/route-cache.js` keeps
 - The MCP Servers section (`components/settings/McpServersSettings.svelte`, requests in `settings/mcp-servers.js`) is not a key/value setting: it reads and writes pi's user-level `mcp.json` through `/api/mcp-servers`, so it is not in localStorage, the route cache, or the `settings` SSE event. It loads when the section opens.
 - "Your themes" in Appearance (`components/settings/UserThemesSettings.svelte`, requests in `shared/user-themes.js`) is not a key/value setting either: it lists, adds, edits and removes the stylesheets behind `/api/themes`. The theme menu and the toggle take their user themes from the page's `<link data-user-theme>` elements. `App.svelte` subscribes to the `themes` SSE event on every route, so a theme saved anywhere repaints open tabs without a reload. See [design-system.md](../design/design-system.md#3-user-themes).
 - `SettingsPage` caches the last server settings; localStorage values override them, since other pages write through localStorage.
-- `SchedulesPage` caches `schedules`, `models` and `recent`, and refreshes with `refresh({ silent: true })`.
+- `hydrateSettings()` keeps any setting whose localStorage value changed while its request was in flight (saved by this tab or another one): that value is newer than the reply.
+- `SchedulesPanel` caches the schedules, and the models and folders for its editor, by machine id, and refreshes them silently.
 - Session payloads use `readSessionCache`/`writeSessionCache`, which keep the 12 most recently used sessions (payloads can be large). The entry is the raw `/api/session` reply, refreshed on unmount with the live model's entries, outline, `total`, `from`, `hash` and title. Load order is in [Viewing a session](../sequence-flows/session-viewing.md#2-session-route-data). A cached payload may be stale. `LiveReload`'s catch-up on stream open (`catchUpSessionReload`) compares its `total`/`hash` with the file and reloads when they differ.
 
 ## First-session onboarding
@@ -83,11 +86,11 @@ The route is split into a **persistent layout** and a **per-session page**, so t
 The message pane is rendered by Svelte components (no string-building renderer): `SessionContent` → `SessionEntry` → `ToolCall` → `ToolOutput`/`AskQuestion`, with `{@html}` used only for markdown + pre-rendered ANSI tool output. Other session UI components: `SessionLayout` (route), `SessionTree`/`SessionSidebarProjects`/`SessionSidebarSessions`/`SessionTreeNodes`/`TreeNode`, `SessionInfoHeader`, `SessionHeader`, `RightSidebar` (+ `ArtifactPanel`, `AnnotationLayer`), `ChatComposer` (+ `ChatToolbar`/`QueuePanel`/`ExtensionStatusBar`/`ContextUsage`/`GitFooter`; `ContextUsage` is the context ring and its popover with the **Compact context** action, see [compaction.md](../sequence-flows/compaction.md)), `LiveReload`, `LoadEarlier`, `CommandMenu`, `ImageModal`, the modals (`ShortcutsModal`/`ModelUsageModal`/`ForkModal`/`LabelModal`/`DiffModal`/`ShareDialog`), `BtwPopup`, `CatGatekeeper`. The left sidebar tabs between projects, sessions in one selected project, and the active session's message outline. All session lists read one live store and fetch nothing themselves (see [Live session index](#live-session-index)). The Projects tab lists every project with the current one first; an expanded folder shows five sessions and five more each time its list is scrolled to the end. Project rows show the shared animated running indicator when any child session is active. The Sessions project card opens a searchable project switcher; selecting a project reloads only that tab's session list and leaves the viewed session unchanged. The Sessions tab pages the store 20 at a time and searches it on name, project, model and session UUID. Project and session rows in the Projects and Sessions tabs carry a ⋮ `RowMenu` (Rename for sessions, Archive, Delete…), driven by `web/src/session/sidebar-actions.svelte.js`; the Projects tab ends with the always-visible `SidebarArchive` section that lists `/api/archive` inline with Unarchive/Delete. All three tabs end with a matching count footer; the Projects footer also links to `/settings`, and the Sessions footer also owns the previous/next page controls. The old runners/renderers have been replaced by Svelte components plus focused helpers: `web/src/session/` holds the reactive model, pure helpers, live-only helpers, and a few shared utilities:
 
 - `data/` — payload decoding + the reactive `SessionDataModel` (`session-data.svelte.js`, the single source of truth: entries/lookups/tree/active-path/view-state, `reconcile()`)
-- `tree/`, `render/`, `navigation/` — **pure** tree/format/markdown/navigation helpers consumed by the Svelte components (and the export). The message renderer is now `<SessionEntry>`/`<ToolCall>`; `render/` keeps `session-format`, `markdown`, `entry-format`, `session-entry-actions` (download/share/copy)
+- `tree/`, `render/`, `navigation/` — **pure** tree/format/markdown/navigation helpers consumed by the Svelte components. The message renderer is now `<SessionEntry>`/`<ToolCall>`; `render/` keeps `session-format`, `markdown`, `entry-format`, `session-entry-actions` (download/copy link)
 - `session-globals.js`, `session-content-runtime.js`, `lazy-highlight.js` — the relocated live glue (see above)
 - `chat/` — **pure/shared helpers**: `chat-api` + `git-api` (fetch wrappers), `chat-selectors` (pure model/thinking helpers), `diff-api` + `diff-review` (diff modal data + review comments), `done-notifier` (shared notification/sound/push util, also used by the settings page). Live composer DOM helpers live under `web/src/components/session/chat/`, wired together by `chat-composer-runtime.js` (`runChatComposer`, mounted by `<ChatComposer>`).
 - `live/` — live-only helpers used by `<LiveReload>`: `live-connection.js` (SSE connection/reconnect lifecycle), `live-events.js` (SSE/reload primitives), `live-scroll.js` (low-level scroll primitives), `live-follow.js` (`createFollowScrollController` — follow-mode decision state + follow button), `live-incremental.js` (pure planning/merging for append-only live updates, see [Live reload](../sequence-flows/live-reload.md)), and `chat-preview.js` (streaming-preview helper, also used by `<BtwPopup>`), and `load-entries.js` (the one loader for earlier entries, see [Long sessions](#long-sessions-outline-stubs-and-loading-on-demand))
-- `ui/` — sidebar/search/toggle/session-ui-runner helpers used by `setupSessionUi`, `SessionLayout`/`SessionTree` and `RightSidebar`. The setup helpers return disposers. `setupSessionUi({ sidebarControls })` wires the sidebar chrome itself only for the static export (default `true`). The live app passes `false` because the persistent layout owns that chrome.
+- `ui/` — sidebar/search/toggle/session-ui-runner helpers used by `setupSessionUi`, `SessionLayout`/`SessionTree` and `RightSidebar`. The setup helpers return disposers. The persistent layout owns the sidebar chrome, so `setupSessionUi` leaves it alone.
 - `artifacts/`, `annotations/` — pure registries/filters/ranges + the fetch API wrappers; the panels themselves are `ArtifactPanel.svelte`/`AnnotationLayer.svelte`
 - `cat-gatekeeper/` — pure timer/storage logic behind `CatGatekeeper.svelte`
 
@@ -97,17 +100,6 @@ A long session's payload holds only the newest entries in full (`entries`, start
 
 The index + settings Phase 4 migration is complete: those routes are Svelte-orchestrated too, with only pure/API helpers left outside components.
 
-## Static / Share Export
-
-Export/share remains separate and self-contained. `web/src/export/export-entry.js` builds `internal/ui/embedded/export/export.js`, which is inlined by `internal/ui/export.go` with vendored `marked` and `highlight.js` assets.
-
-Export rules:
-
-- no Go server dependency
-- no live SSE/chat imports
-- no `/static/assets/...` dependency
-- reusable rendering helpers may be shared with the live app when they are side-effect-free
-
 ## Live Reload
 
 The session route listens to `/events?id=<sessionId>` via `web/src/session/live/` helpers for:
@@ -116,11 +108,11 @@ The session route listens to `/events?id=<sessionId>` via `web/src/session/live/
 - `chat-preview` streaming preview updates
 - annotation snapshots
 
-`SessionLayout` listens to `/events?id=__all__` for `new-session`, `status-snapshot`, `status-delta` and `session-index`.
+`SessionLayout` listens to `/events?id=__all__` for `new-session`, `status-snapshot`, `status-delta` and `session-index`. While all machines are shown, `/api/machines/events` replaces that stream and also carries the other machines' events, so a page still holds two streams.
 
 ## Live session index
 
-`web/src/index/session-index.svelte.js` holds the one client-side copy of the session list. The Sessions tab, Projects tab and ⌘K palette derive their rows from it, so a change shows in all of them at once, sorted by activity, with no spinner and without touching scroll position, open folders, page or search.
+`web/src/index/session-index.svelte.js` holds the one client-side copy of the page's machine's session list. `other-machines.svelte.js` holds one more `SessionIndex` per other machine while all machines are shown. The Sessions tab, Projects tab and ⌘K palette derive their rows from it, so a change shows in all of them at once, sorted by activity, with no spinner and without touching scroll position, open folders, page or search.
 
 - It loads `/api/session-index` once: one small row per session, every known project, and whether the project filter is on.
 - `session-index` SSE events are then applied in place. Each carries the server's `epoch` and `seq`. The next number is applied; a gap, a new epoch (server restart) or a `reset` reloads the snapshot; an already-seen number is ignored.
@@ -132,6 +124,7 @@ See [live-reload.md](../sequence-flows/live-reload.md#3-session-list-updates) fo
 ## Shared Frontend Modules
 
 - `web/src/shared/api.js` — JSON fetch helpers
+- `web/src/shared/machine.js` — which machine the page belongs to, and `apiUrl()`/`pageUrl()` for URLs on it; `machines-store.svelte.js` holds the hub's list of machines
 - `web/src/shared/status-events.js` — index-wide `__all__` SSE lifecycle, including reopening a silent stream
 - `web/src/shared/app-events.js` — named `/events` subscriptions (schedules, scratchpad, themes,
   settings) multiplexed onto one EventSource per topic, so extra consumers do not eat
@@ -153,13 +146,12 @@ See [live-reload.md](../sequence-flows/live-reload.md#3-session-list-updates) fo
 |-------|--------|-------------|
 | Vite SPA bundle | `web/dist/assets/app-*.js` | `/static/assets/app-*.js` |
 | Vite lazy chunks | `web/dist/assets/*.js` | `/static/assets/*.js` |
-| Static export JS | `internal/ui/embedded/export/export.js` + vendors | inline in exported HTML |
-| Theme CSS | `internal/ui/embedded/styles/theme.css` | inlined in SPA shell + export |
+| Theme CSS | `internal/ui/embedded/styles/theme.css` | inlined in SPA shell |
 | Index CSS | `internal/ui/embedded/styles/index.css` | inlined in SPA shell |
 | Settings CSS | `internal/ui/embedded/styles/settings.css` | inlined in SPA shell |
 | Schedules CSS | `internal/ui/embedded/styles/schedules.css` | inlined in SPA shell |
-| Session CSS | `internal/ui/embedded/styles/session.css` | inlined in SPA shell + export |
-| Seasonal theme CSS | `internal/ui/embedded/styles/christmas-2026.css`, `2027-new-year.css` | `/themes/<name>.css`, linked only while that theme is active; embedded in an export that uses it |
+| Session CSS | `internal/ui/embedded/styles/session.css` | inlined in SPA shell |
+| Seasonal theme CSS | `internal/ui/embedded/styles/christmas-2026.css`, `2027-new-year.css` | `/themes/<name>.css`, linked only while that theme is active |
 | Menu CSS | `internal/ui/embedded/styles/menu.css` | inlined in SPA shell |
 | Palette CSS | `internal/ui/embedded/styles/palette.css` | inlined in SPA shell |
 | Custom themes | `~/.pi/agent/pi-web/custom-themes.css` (optional) | `/custom-themes.css` |
@@ -172,4 +164,4 @@ See [live-reload.md](../sequence-flows/live-reload.md#3-session-list-updates) fo
 
 ## Theme System
 
-The live SPA shell uses `theme.css`, `index.css`, `settings.css`, `schedules.css`, `session.css`, `menu.css`, and `palette.css` from `internal/ui/embedded/styles/`. They are inlined into the shell. The standalone CSS routes are the user's own, `/custom-themes.css` and `/themes/<name>.css`, plus the two seasonal built-in themes, which are also served at `/themes/<name>.css` and linked only while active (see [design-system.md](../design/design-system.md)). Svelte components must not use scoped `<style>` blocks: the export bundle compiles with `emitCss: false`, so scoped CSS would diverge between live and export. `web/src/no-scoped-styles.test.js` enforces this. The shell still injects the server-backed theme and font variables before the app starts so first paint matches the installed PWA theme without a flash. It also sets `<html lang>` to the saved locale and embeds `<script id="pi-web-settings-boot" type="application/json">` with the `pi-web:v1:locale` and `pi-web:v1:custom-languages` values (via `ui.SetLocaleProvider` → `Server.LocaleSettings`), so the SPA can seed i18n before mount even on a fresh origin with empty localStorage. The export/share snapshot uses its own document start and never includes it.
+The live SPA shell uses `theme.css`, `index.css`, `settings.css`, `schedules.css`, `session.css`, `menu.css`, and `palette.css` from `internal/ui/embedded/styles/`. They are inlined into the shell. The standalone CSS routes are the user's own, `/custom-themes.css` and `/themes/<name>.css`, plus the two seasonal built-in themes, which are also served at `/themes/<name>.css` and linked only while active (see [design-system.md](../design/design-system.md)). Svelte components must not use scoped `<style>` blocks: all CSS lives in those inlined stylesheets. `web/src/no-scoped-styles.test.js` enforces this. The shell still injects the server-backed theme and font variables before the app starts so first paint matches the installed PWA theme without a flash. It also sets `<html lang>` to the saved locale and embeds `<script id="pi-web-settings-boot" type="application/json">` with the `pi-web:v1:locale` and `pi-web:v1:custom-languages` values (via `ui.SetLocaleProvider` → `Server.LocaleSettings`), so the SPA can seed i18n before mount even on a fresh origin with empty localStorage.

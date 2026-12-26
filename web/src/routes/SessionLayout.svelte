@@ -24,7 +24,6 @@
   import SessionOnboarding from '../components/session/SessionOnboarding.svelte';
   import SessionTree from '../components/session/SessionTree.svelte';
   import ProjectsModal from '../components/index/ProjectsModal.svelte';
-  import { defaultFetchProjects, defaultUpdateProject } from '../index/sessions.js';
   import {
     applySessionPageBodyClasses,
     applyStoredSessionLayout,
@@ -34,9 +33,10 @@
   import { isMobileLayout, setSidebarOpen, setupSidebarOverlay } from '../session/ui/sidebar.js';
   import { createStatusEvents } from '../shared/status-events.js';
   import { sessionIndex } from '../index/session-index.svelte.js';
+  import { startOtherMachines } from '../index/other-machines.svelte.js';
   import { latestSessionUrl } from '../index/home-view.js';
   import { prefetchSession } from './session-prefetch.js';
-  import { t } from '../shared/i18n.js';
+  import { routePath } from '../shared/machine.js';
 
   let { sessionId = '' } = $props();
 
@@ -141,16 +141,19 @@
       // A first session started outside this tab (terminal, another browser)
       // ends onboarding.
       onMessage: async (message) => {
-        if (message !== 'new-session' || window.location.pathname !== '/') return;
+        if (message !== 'new-session' || routePath(window.location.pathname) !== '/') return;
         const target = await latestSessionUrl().catch(() => '');
-        if (target && window.location.pathname === '/') window.history.replaceState({}, '', target);
+        if (target && routePath(window.location.pathname) === '/')
+          window.history.replaceState({}, '', target);
       },
     });
     statusEvents.connect();
+    const stopOtherMachines = startOtherMachines();
     if (!sessionIndex.loaded) sessionIndex.refresh();
 
     return () => {
       statusEvents.cleanup();
+      stopOtherMachines();
       sessionRuntime.layout = null;
       disposeOverlay();
       setSidebarOpen(false, { documentImpl: document });
@@ -159,43 +162,9 @@
   });
 
   // Manage-projects sheet, opened from the per-session header.
-  let projects = $state([]);
-  let projectsFilterEnabled = $state(false);
-  let projectsBusy = $state(false);
-  let projectsError = $state('');
-
-  async function refreshProjectsList() {
-    projectsError = '';
-    projectsBusy = true;
-    try {
-      const response = await defaultFetchProjects();
-      projects = Array.isArray(response.projects) ? response.projects : [];
-      projectsFilterEnabled = !!response.filterEnabled;
-    } catch (error) {
-      projectsError = error.message || t('index.failedLoadProjects');
-    } finally {
-      projectsBusy = false;
-    }
-  }
-
-  async function updateProject(path, action) {
-    projectsBusy = true;
-    projectsError = '';
-    try {
-      await defaultUpdateProject(path, action);
-      sessionIndex.refresh();
-      await refreshProjectsList();
-    } catch (error) {
-      projectsError = error.message || t('index.failedUpdateProject');
-    } finally {
-      projectsBusy = false;
-    }
-  }
-
   $effect(() => {
     if (!sessionModals.projects) return;
     document.body.classList.add('modal-sheet-open');
-    refreshProjectsList();
     const onKey = (e) => {
       if (e.key !== 'Escape') return;
       e.preventDefault();
@@ -231,16 +200,4 @@
   {/if}
 </div>
 
-<ProjectsModal
-  open={sessionModals.projects}
-  {projects}
-  filterEnabled={projectsFilterEnabled}
-  error={projectsError}
-  busy={projectsBusy}
-  onClose={() => (sessionModals.projects = false)}
-  onToggleProject={(path, enabled) => updateProject(path, enabled ? 'enable' : 'disable')}
-  onToggleAll={(enabled) => updateProject('', enabled ? 'enable-all' : 'disable-all')}
-  onToggleFilter={(enabled) => updateProject('', enabled ? 'enable-filter' : 'disable-filter')}
-  onRegister={(path) => updateProject(path, 'register')}
-  onRemove={(path) => updateProject(path, 'remove')}
-/>
+<ProjectsModal open={sessionModals.projects} onClose={() => (sessionModals.projects = false)} />

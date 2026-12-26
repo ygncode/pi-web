@@ -11,10 +11,12 @@
   } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
   import { navigate, handleNavClick, backState } from '../../shared/navigation.js';
+  import { apiUrl, pageUrl } from '../../shared/machine.js';
   import { sessionModals, toggleProjects } from '../../session/session-modals.svelte.js';
   import { syncTreeToggle, toggleSidebar } from '../../session/ui/sidebar.js';
   import { showToast } from '../../shared/toast.js';
   import { copyToClipboard } from '../../shared/clipboard.js';
+  import MachineSwitcher from '../machines/MachineSwitcher.svelte';
   import { sessionTitle, setSessionTitle } from '../../session/session-title.svelte.js';
   let { title = 'Session', cwd = '', sessionId = '', sessionUUID = '' } = $props();
 
@@ -62,7 +64,7 @@
       newBtn.innerHTML = '<span class="working-dots"></span>';
       newBtn.disabled = true;
       try {
-        const response = await fetch('/api/new-session', {
+        const response = await fetch(apiUrl('/api/new-session'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ path: cwd, sourceSessionId: sessionId }),
@@ -71,7 +73,7 @@
         if (data.error) {
           newSessionToast(data.error || 'Failed to create session');
         } else if (data.id) {
-          navigate('/session?id=' + encodeURIComponent(data.id));
+          navigate(pageUrl('/session?id=' + encodeURIComponent(data.id)));
           return;
         } else {
           newSessionToast('Failed to create session');
@@ -104,7 +106,6 @@
   >
   <button id="resume-btn" title="Copy pi --session command to clipboard">Terminal</button>
   <button id="new-btn" title="New Session">Session</button>
-  <button id="share-btn" title="Share session as GitHub Gist">Share</button>
 </div>
 
 <div class="session-header-bar">
@@ -129,16 +130,17 @@
         >{@html icon(FolderGit2, { size: 14 })}</span
       ><span class="session-header-projects-label">{t('index.manageProjects')}</span></button
     >
+    <MachineSwitcher />
   </div>
   <span class="session-header-title" id="session-header-title">{sessionTitle.name || title}</span>
   <div class="session-header-right">
     <a
-      href="/schedules"
+      href={pageUrl('/schedules')}
       class="session-header-schedules"
       data-schedules-btn
       title={t('schedules.navTitle')}
       aria-label={t('schedules.navTitle')}
-      onclick={(event) => handleNavClick(event, '/schedules', { state: backState() })}
+      onclick={(event) => handleNavClick(event, pageUrl('/schedules'), { state: backState() })}
       ><span class="session-header-schedules-icon" aria-hidden="true"
         >{@html icon(CalendarClock, { size: 14 })}</span
       ><span class="session-header-schedules-label">{t('schedules.navTitle')}</span></a

@@ -1,5 +1,27 @@
 import { describe, expect, it, vi } from 'vitest';
-import { getJSON, postJSON } from './api.js';
+import { getJSON, machineErrorFromProbe, postJSON } from './api.js';
+
+describe('machine availability probe', () => {
+  it.each([
+    [404, 'machine_unknown', 'machine_unknown'],
+    [502, 'machine_offline', 'machine_offline'],
+    [502, 'machine_unauthorized', 'machine_unauthorized'],
+    [404, undefined, null],
+    [401, undefined, null],
+    [403, 'machine_path_forbidden', null],
+    [502, undefined, null],
+    [200, undefined, ''],
+  ])('distinguishes HTTP %s with code %s', async (status, code, expected) => {
+    window.history.replaceState({}, '', '/m/pirc/');
+    try {
+      const fetchImpl = vi.fn(async () => Response.json({ code }, { status }));
+      await expect(machineErrorFromProbe({ fetchImpl })).resolves.toBe(expected);
+      expect(fetchImpl.mock.calls[0][0]).toBe('/m/pirc/api/machine-info');
+    } finally {
+      window.history.replaceState({}, '', '/');
+    }
+  });
+});
 
 describe('api helpers', () => {
   it('returns parsed JSON for a successful GET', async () => {

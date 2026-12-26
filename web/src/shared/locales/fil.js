@@ -203,7 +203,6 @@ export default {
   // ── Session command menu ──
   'menu.searchSessions': 'Maghanap ng Session',
   'menu.rename': 'Palitan ang pangalan',
-  'menu.share': 'Ibahagi',
   'menu.fork': 'Fork',
   'menu.clone': 'I-clone',
   'menu.resumeTerminal': 'Ipagpatuloy sa Terminal',
@@ -372,19 +371,6 @@ export default {
     'Nakapila: ipapadala ang mensahe mo kapag natapos ang pag-compact.',
   'composer.pathCopied': 'Nakopya ang path',
 
-  // ── Share / export ──
-  'share.copiedSuffix': 'Nakopya ang {label}',
-  'share.defaultTitle': 'Ibahagi ang session',
-  'share.failedTitle': 'Nabigo ang Pagbabahagi',
-  'share.successTitle': 'Naibahagi ang Session',
-  'share.gistUrlLabel': 'URL ng Gist',
-  'share.previewUrlLabel': 'URL ng Preview',
-  'share.copyGist': 'Kopyahin ang Gist',
-  'share.copyPreview': 'Kopyahin ang Preview',
-  'share.gistLabel': 'Gist',
-  'share.previewLabel': 'Preview',
-  'share.networkError': 'Error sa network',
-
   // ── Settings ──
   'settings.title': 'Mga Setting',
   'settings.appearance': 'Hitsura',
@@ -486,6 +472,25 @@ export default {
   'settings.terminalLive': 'Ipakita nang live ang mga pagtakbo ng pi-web sa terminal',
   'settings.terminalLiveHint':
     'Kapag nakabukas din ang isang session sa terminal pi sa makinang ito, ipakita ang streaming na tugon ng pi-web sa itaas ng input box nito. Magkakabisa sa susunod na buksan ng terminal ang session.',
+
+  'settings.groupShared': 'Lahat ng machine',
+  'settings.groupPerMachine': 'Bawat machine',
+  'settings.machineOptions': 'Iba pang opsyon sa machine',
+  'settings.machineUnavailable': 'Hindi mababago ang mga setting na ito ngayon: {status}.',
+  'settings.machineLoadFailed': 'Hindi ma-load ang mga setting mula sa {name}: {error}',
+  'settings.machineSaveFailed': 'Hindi ma-save sa {name}: {error}',
+  'settings.defaultModel': 'Default na model',
+  'settings.defaultModelHint': 'Dito nagsisimula ang mga bagong session sa machine na ito.',
+  'settings.defaultThinking': 'Default na antas ng pag-iisip',
+  'settings.defaultThinkingHint': 'Ginagamit kapag sinusuportahan ito ng model.',
+  'settings.piDefault': 'sariling default ng pi',
+  'settings.systemUsage': 'Ipakita ang paggamit ng CPU at memory',
+  'settings.systemUsageHint':
+    'Sa ibaba ng kahon ng mensahe, para sa machine kung saan tumatakbo ang session. Nag-a-update bawat 2 segundo.',
+
+  'usage.cpu': 'CPU',
+  'usage.memory': 'MEM',
+  'usage.title': 'Ginagamit na CPU at memory sa {name}',
 
   'settings.artifacts': 'Mga Artifact',
   'settings.showArtifacts': 'Ipakita ang panel ng Artifact',
@@ -710,6 +715,55 @@ export default {
   'greeting.newYear.message':
     'Hangad namin sa iyo ang isang taon ng mahusay na trabaho at mahusay na pahinga.',
   'greeting.dismissHint': 'Pindutin ang kahit anong key o i-tap para magpatuloy',
+
+  // ── Machines ──
+  'machines.title': 'Mga Machine',
+  'machines.intro':
+    'Gamitin mula rito ang mga pi session sa iba mo pang machine. Kailangan ng bawat isa ang pi at pi-web, at dapat nasa iisang tailnet.',
+  'machines.securityNote':
+    'Ang sinumang makakagamit ng pi-web na ito ay makakapagpatakbo ng mga command sa bawat machine na idaragdag mo.',
+  'machines.thisMachine': 'Ang machine na ito',
+  'machines.connected': 'Mga nakakonektang machine',
+  'machines.switch': 'Lumipat ng machine',
+  'machines.all': 'Lahat ng machine',
+  'machines.choose': 'Machine',
+  'machines.current': 'Kasalukuyang machine: {name}',
+  'machines.runningOn': 'Tumatakbo sa {name}',
+  'machines.projectsOn': 'Mga proyekto sa {name}',
+  'machines.confirmDeleteOn': 'Sa {name}:',
+  'machines.empty': 'Wala pang naidagdag na machine.',
+  'machines.add': 'Magdagdag ng machine',
+  'machines.edit': 'I-edit ang {name}',
+  'machines.remove': 'Alisin ang {name}',
+  'machines.confirmRemove': 'Alisin ang {name}?',
+  'machines.confirmRemoveMessage':
+    'Aalisin lang ito sa listahang ito. Mananatili roon ang mga session nito. Para bawiin ang access, palitan ang token nito sa machine na iyon.',
+  'machines.name': 'Pangalan',
+  'machines.url': 'URL ng Tailscale',
+  'machines.urlPlaceholder': 'https://machine.tailnet.ts.net:31415',
+  'machines.token': 'Token',
+  'machines.tokenHint': 'PI_WEB_TOKEN mula sa ~/.config/pi-web/env sa machine na iyon.',
+  'machines.tokenKeep': 'Iwanang walang laman para panatilihin ang kasalukuyang token.',
+  'machines.test': 'Subukan ang koneksyon',
+  'machines.testing': 'Sinusubukan…',
+  'machines.checking': 'Sinusuri…',
+  'machines.saveFailed': 'Hindi ma-save ang machine: {error}',
+  'machines.loadFailed': 'Hindi ma-load ang mga machine: {error}',
+  'machines.status.ready': 'Handa na',
+  'machines.status.offline': 'Offline',
+  'machines.status.unauthorized': 'Tinanggihan ang token',
+  'machines.status.outdated': 'Kailangang i-update ang pi-web',
+  'machines.status.pi_not_ready': 'Walang magagamit na model ang pi',
+  'machines.offlineTitle': 'Offline ang {name}',
+  'machines.offlineMessage':
+    'Tiyaking naka-on ito, nakakonekta sa Tailscale, at pinapatakbo ang pi-web.',
+  'machines.unauthorizedTitle': 'Tinanggihan ng {name} ang token nito',
+  'machines.unauthorizedMessage': 'Palitan ang token sa Mga Setting → Mga Machine.',
+  'machines.unknownTitle': 'Hindi nahanap ang machine',
+  'machines.unknownMessage': 'Maaaring inalis na ito sa pi-web na ito.',
+  'machines.retry': 'Subukan ulit',
+  'machines.backToThis': 'Bumalik sa machine na ito',
+  'machines.openSettings': 'Buksan ang mga setting ng machine',
 
   // ── Not found (404) ──
   'notFound.heading': 'Naligaw ang pahinang ito',

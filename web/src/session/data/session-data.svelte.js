@@ -4,8 +4,8 @@
 // data-shape-compatible replacement for the plain model produced by
 // createSessionDataModel() (session-data.js): it exposes the same fields
 // (entries, header, byId, toolCallMap, labelMap, leafId, urlTargetId,
-// systemPrompt, tools, renderedTools, total/from/truncated, outline) so live components
-// and the static export can share session render helpers without field changes,
+// systemPrompt, tools, renderedTools, total/from/truncated, outline) so components
+// can share session render helpers without field changes,
 // while also being reactive so Svelte views update automatically.
 //
 // Key reactivity rules:
@@ -29,8 +29,7 @@
 // stub never reaches the message pane. toolCallMap/labelMap are filled from the
 // merged list (the tree needs labels and tool calls of unloaded entries too).
 //
-// It deliberately holds no rendering/DOM/SSE/fetch logic, so it is safe to
-// import from both the live app and the static export bundle.
+// It deliberately holds no rendering/DOM/SSE/fetch logic.
 
 import { SvelteMap } from 'svelte/reactivity';
 import { buildSessionLookups } from './session-data.js';
@@ -121,7 +120,7 @@ export class SessionDataModel {
   );
 
   constructor(data) {
-    if (data) this.#hydrate(data);
+    if (data) this.load(data);
   }
 
   // Build a reactive model straight from an embedded payload + URL params.
@@ -153,16 +152,6 @@ export class SessionDataModel {
   // Initial / full load: reset data + view state from a payload-shaped object
   // (as produced by createSessionDataModel or fromPayload's argument).
   load(data) {
-    this.#hydrate(data);
-  }
-
-  // Replace data in place, preserving view state. Used by the static export and
-  // standalone consumers; the live app's reload path uses reconcile() below.
-  applyLiveUpdate(data) {
-    this.#hydrate(data, { preserveView: true });
-  }
-
-  #hydrate(data, { preserveView = false } = {}) {
     this.outline = Array.isArray(data.outline) ? data.outline : null;
     const from = Number.isInteger(data.from) ? data.from : 0;
     this.entries = stitchOrphanRoots(
@@ -184,12 +173,8 @@ export class SessionDataModel {
 
     this.leafId = data.leafId ?? data.defaultLeafId ?? '';
 
-    if (!preserveView) {
-      this.currentLeafId = this.leafId;
-      this.currentTargetId = data.urlTargetId || this.currentLeafId;
-    } else if (this.currentLeafId && !this.byId.has(this.currentLeafId)) {
-      this.currentLeafId = this.leafId || this.currentLeafId;
-    }
+    this.currentLeafId = this.leafId;
+    this.currentTargetId = data.urlTargetId || this.currentLeafId;
   }
 
   // Refill the stable lookup maps in place, keeping their object identity for

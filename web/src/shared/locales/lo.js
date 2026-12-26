@@ -201,7 +201,6 @@ export default {
   // ── Session command menu ──
   'menu.searchSessions': 'ຄົ້ນຫາເຊດຊັນ',
   'menu.rename': 'ປ່ຽນຊື່',
-  'menu.share': 'ແບ່ງປັນ',
   'menu.fork': 'Fork',
   'menu.clone': 'ໂຄລນ',
   'menu.resumeTerminal': 'ສືບຕໍ່ຜ່ານ Terminal',
@@ -364,19 +363,6 @@ export default {
   'composer.queuedBehindCompaction': 'ເຂົ້າຄິວແລ້ວ: ຂໍ້ຄວາມຂອງທ່ານຈະຖືກສົ່ງເມື່ອການຫຍໍ້ສຳເລັດ.',
   'composer.pathCopied': 'ສຳເນົາ path ແລ້ວ',
 
-  // ── Share / export ──
-  'share.copiedSuffix': 'ສຳເນົາ {label} ແລ້ວ',
-  'share.defaultTitle': 'ແບ່ງປັນເຊດຊັນ',
-  'share.failedTitle': 'ການແບ່ງປັນລົ້ມເຫລວ',
-  'share.successTitle': 'ແບ່ງປັນເຊດຊັນແລ້ວ',
-  'share.gistUrlLabel': 'URL Gist',
-  'share.previewUrlLabel': 'URL ສະແດງຕົວຢ່າງ',
-  'share.copyGist': 'ສຳເນົາ Gist',
-  'share.copyPreview': 'ສຳເນົາຕົວຢ່າງ',
-  'share.gistLabel': 'Gist',
-  'share.previewLabel': 'ສະແດງຕົວຢ່າງ',
-  'share.networkError': 'ຂໍ້ຜິດພາດເຄືອຂ່າຍ',
-
   // ── Settings ──
   'settings.title': 'ການຕັ້ງຄ່າ',
   'settings.appearance': 'ຮູບລັກສະນະ',
@@ -474,6 +460,25 @@ export default {
   'settings.terminalLive': 'ສະແດງການເຮັດວຽກຂອງ pi-web ແບບສົດໆໃນເທີມິນອລ',
   'settings.terminalLiveHint':
     'ເມື່ອເຊດຊັນຍັງເປີດຢູ່ໃນ pi ແບບເທີມິນອລເທິງເຄື່ອງນີ້, ສະແດງຄຳຕອບຂອງ pi-web ແບບສະຕຣີມຢູ່ເທິງກ່ອງປ້ອນຂໍ້ມູນຂອງມັນ. ຈະມີຜົນໃນຄັ້ງຕໍ່ໄປທີ່ເທີມິນອລເປີດເຊດຊັນ.',
+
+  'settings.groupShared': 'ທຸກເຄື່ອງ',
+  'settings.groupPerMachine': 'ແຍກຕາມເຄື່ອງ',
+  'settings.machineOptions': 'ຕົວເລືອກອື່ນໆຂອງເຄື່ອງ',
+  'settings.machineUnavailable': 'ບໍ່ສາມາດປ່ຽນການຕັ້ງຄ່າເຫຼົ່ານີ້ໄດ້ໃນຕອນນີ້: {status}.',
+  'settings.machineLoadFailed': 'ບໍ່ສາມາດໂຫຼດການຕັ້ງຄ່າຈາກ {name} ໄດ້: {error}',
+  'settings.machineSaveFailed': 'ບໍ່ສາມາດບັນທຶກໃນ {name} ໄດ້: {error}',
+  'settings.defaultModel': 'ໂມເດລເລີ່ມຕົ້ນ',
+  'settings.defaultModelHint': 'ເຊສຊັນໃໝ່ໃນເຄື່ອງນີ້ຈະເລີ່ມຕົ້ນດ້ວຍໂມເດລນີ້.',
+  'settings.defaultThinking': 'ລະດັບການຄິດເລີ່ມຕົ້ນ',
+  'settings.defaultThinkingHint': 'ໃຊ້ເມື່ອໂມເດລຮອງຮັບ.',
+  'settings.piDefault': 'ຄ່າເລີ່ມຕົ້ນຂອງ pi ເອງ',
+  'settings.systemUsage': 'ສະແດງການໃຊ້ CPU ແລະ ໜ່ວຍຄວາມຈຳ',
+  'settings.systemUsageHint':
+    'ຢູ່ລຸ່ມກ່ອງຂໍ້ຄວາມ, ສຳລັບເຄື່ອງທີ່ເຊສຊັນກຳລັງເຮັດວຽກຢູ່. ອັບເດດທຸກໆ 2 ວິນາທີ.',
+
+  'usage.cpu': 'CPU',
+  'usage.memory': 'ໜ່ວຍຄວາມຈຳ',
+  'usage.title': 'CPU ແລະ ໜ່ວຍຄວາມຈຳທີ່ກຳລັງໃຊ້ຢູ່ໃນ {name}',
 
   'settings.artifacts': 'ອາທິແຟັກ',
   'settings.showArtifacts': 'ສະແດງແຜງອາທິແຟັກ',
@@ -690,6 +695,54 @@ export default {
   'greeting.newYear.title': 'ສະບາຍດີປີໃໝ່ {year}!',
   'greeting.newYear.message': 'ຂໍໃຫ້ທ່ານມີປີແຫ່ງການເຮັດວຽກທີ່ດີ ແລະ ການພັກຜ່ອນທີ່ດີ.',
   'greeting.dismissHint': 'ກົດປຸ່ມໃດກໍໄດ້ ຫຼື ແຕະເພື່ອສືບຕໍ່',
+
+  // ── Machines ──
+  'machines.title': 'ເຄື່ອງ',
+  'machines.intro':
+    'ໃຊ້ເຊດຊັນ pi ໃນເຄື່ອງອື່ນຂອງທ່ານຈາກບ່ອນນີ້. ແຕ່ລະເຄື່ອງຕ້ອງມີ pi ແລະ pi-web ແລະ ຢູ່ໃນ tailnet ດຽວກັນ.',
+  'machines.securityNote': 'ທຸກຄົນທີ່ໃຊ້ pi-web ນີ້ໄດ້ ສາມາດແລ່ນຄຳສັ່ງໃນທຸກເຄື່ອງທີ່ທ່ານເພີ່ມ.',
+  'machines.thisMachine': 'ເຄື່ອງນີ້',
+  'machines.connected': 'ເຄື່ອງທີ່ເຊື່ອມຕໍ່',
+  'machines.switch': 'ສະຫຼັບເຄື່ອງ',
+  'machines.all': 'ທຸກເຄື່ອງ',
+  'machines.choose': 'ເຄື່ອງ',
+  'machines.current': 'ເຄື່ອງປັດຈຸບັນ: {name}',
+  'machines.runningOn': 'ກຳລັງແລ່ນຢູ່ {name}',
+  'machines.projectsOn': 'ໂປຣເຈັກໃນ {name}',
+  'machines.confirmDeleteOn': 'ໃນ {name}:',
+  'machines.empty': 'ຍັງບໍ່ໄດ້ເພີ່ມເຄື່ອງເທື່ອ.',
+  'machines.add': 'ເພີ່ມເຄື່ອງ',
+  'machines.edit': 'ແກ້ໄຂ {name}',
+  'machines.remove': 'ເອົາ {name} ອອກ',
+  'machines.confirmRemove': 'ເອົາ {name} ອອກບໍ?',
+  'machines.confirmRemoveMessage':
+    'ນີ້ຈະເອົາເຄື່ອງອອກຈາກລາຍການນີ້ເທົ່ານັ້ນ. ເຊດຊັນຂອງມັນຍັງຢູ່ໃນເຄື່ອງນັ້ນ. ເພື່ອຖອນສິດການເຂົ້າເຖິງ, ໃຫ້ປ່ຽນໂທເຄັນຢູ່ໃນເຄື່ອງນັ້ນ.',
+  'machines.name': 'ຊື່',
+  'machines.url': 'URL ຂອງ Tailscale',
+  'machines.urlPlaceholder': 'https://machine.tailnet.ts.net:31415',
+  'machines.token': 'ໂທເຄັນ',
+  'machines.tokenHint': 'PI_WEB_TOKEN ຈາກ ~/.config/pi-web/env ໃນເຄື່ອງນັ້ນ.',
+  'machines.tokenKeep': 'ປະຫວ່າງໄວ້ເພື່ອໃຊ້ໂທເຄັນປັດຈຸບັນຕໍ່ໄປ.',
+  'machines.test': 'ທົດສອບການເຊື່ອມຕໍ່',
+  'machines.testing': 'ກຳລັງທົດສອບ…',
+  'machines.checking': 'ກຳລັງກວດສອບ…',
+  'machines.saveFailed': 'ບໍ່ສາມາດບັນທຶກເຄື່ອງໄດ້: {error}',
+  'machines.loadFailed': 'ບໍ່ສາມາດໂຫຼດລາຍການເຄື່ອງໄດ້: {error}',
+  'machines.status.ready': 'ພ້ອມ',
+  'machines.status.offline': 'ອອບລາຍ',
+  'machines.status.unauthorized': 'ໂທເຄັນຖືກປະຕິເສດ',
+  'machines.status.outdated': 'ຕ້ອງອັບເດດ pi-web',
+  'machines.status.pi_not_ready': 'pi ບໍ່ມີໂມເດລທີ່ໃຊ້ໄດ້',
+  'machines.offlineTitle': '{name} ອອບລາຍຢູ່',
+  'machines.offlineMessage':
+    'ກວດເບິ່ງວ່າເຄື່ອງເປີດຢູ່, ເຊື່ອມຕໍ່ກັບ Tailscale ແລະ ກຳລັງແລ່ນ pi-web.',
+  'machines.unauthorizedTitle': '{name} ປະຕິເສດໂທເຄັນຂອງມັນ',
+  'machines.unauthorizedMessage': 'ປ່ຽນໂທເຄັນໃໝ່ໃນ ການຕັ້ງຄ່າ → ເຄື່ອງ.',
+  'machines.unknownTitle': 'ບໍ່ພົບເຄື່ອງ',
+  'machines.unknownMessage': 'ມັນອາດຖືກເອົາອອກຈາກ pi-web ນີ້ແລ້ວ.',
+  'machines.retry': 'ລອງໃໝ່',
+  'machines.backToThis': 'ກັບໄປເຄື່ອງນີ້',
+  'machines.openSettings': 'ເປີດການຕັ້ງຄ່າເຄື່ອງ',
 
   // ── Not found (404) ──
   'notFound.heading': 'ໜ້ານີ້ຫຼົງທາງໄປແລ້ວ',

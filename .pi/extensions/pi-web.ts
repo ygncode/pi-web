@@ -45,8 +45,12 @@ interface PiWebState {
   host: string;
   tailscale: boolean;
   tailscaleUrl?: string;
+  headless?: boolean;
   startedAt: string;
 }
+
+const HEADLESS_MESSAGE =
+  "This pi-web is headless: it has no web pages. Open this machine from the pi-web it was added to.";
 
 function agentDir(): string {
   const env = process.env["PI_CODING_AGENT_DIR"];
@@ -61,6 +65,7 @@ async function detectHostPort(
   port: string;
   tailscale: boolean;
   tailscaleUrl?: string;
+  headless?: boolean;
 } | null> {
   // 1. Try pidfile (new path first, then old for migration compat)
   const candidates = [
@@ -84,6 +89,7 @@ async function detectHostPort(
         port: state.port,
         tailscale: state.tailscale,
         tailscaleUrl: state.tailscaleUrl,
+        headless: state.headless,
       };
     } catch {
       // try next candidate
@@ -323,6 +329,12 @@ if [ -n "$token" ]; then
   /usr/libexec/PlistBuddy -c "Set :EnvironmentVariables:PI_WEB_TOKEN $token" "$plist" 2>/dev/null || \
     /usr/libexec/PlistBuddy -c "Add :EnvironmentVariables:PI_WEB_TOKEN string $token" "$plist"
   launchctl setenv PI_WEB_TOKEN "$token" 2>/dev/null || true
+fi
+headless="$(awk -F= '$1 == "PI_WEB_HEADLESS" { sub(/^[^=]*=/, ""); print; exit }' "$env_file" 2>/dev/null || true)"
+/usr/libexec/PlistBuddy -c "Delete :EnvironmentVariables:PI_WEB_HEADLESS" "$plist" 2>/dev/null || true
+if [ -n "$headless" ]; then
+  /usr/libexec/PlistBuddy -c "Add :EnvironmentVariables dict" "$plist" 2>/dev/null || true
+  /usr/libexec/PlistBuddy -c "Add :EnvironmentVariables:PI_WEB_HEADLESS string $headless" "$plist"
 fi
 launchctl bootout "gui/$(id -u)" "$plist" 2>/dev/null || launchctl unload "$plist" 2>/dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$plist" 2>/dev/null || launchctl load "$plist"
@@ -724,6 +736,12 @@ async function showRemoteAccess(
     return;
   }
 
+  // Read again: pi-web may only have started just now.
+  if ((await detectHostPort(pi))?.headless) {
+    ctx.ui.notify(HEADLESS_MESSAGE, "info");
+    return;
+  }
+
   const detectedTailscaleUrl =
     tailscaleUrl || (await detectTailscaleHttpsUrl(pi, port));
   if (!tailscale && !detectedTailscaleUrl) {
@@ -989,6 +1007,10 @@ export default function (pi: ExtensionAPI) {
       }
 
       if (subcommand === "start") {
+        if (running && detected?.headless) {
+          ctx.ui.notify(`pi-web already running. ${HEADLESS_MESSAGE}`, "info");
+          return;
+        }
         if (running) {
           const lines = [`pi-web already running at ${withToken(`http://${host}:${port}`)}`];
           if (tailscaleUrl) lines.push(`remote: ${withToken(tailscaleUrl)}`);
@@ -1004,6 +1026,10 @@ export default function (pi: ExtensionAPI) {
               started = true;
               break;
             }
+          }
+          if (started && (await detectHostPort(pi))?.headless) {
+            ctx.ui.notify(`Started pi-web. ${HEADLESS_MESSAGE}`, "success");
+            return;
           }
           const remoteURL = await detectTailscaleHttpsUrl(pi, port);
           const lines = [
@@ -1039,6 +1065,10 @@ export default function (pi: ExtensionAPI) {
               restarted = true;
               break;
             }
+          }
+          if (restarted && (await detectHostPort(pi))?.headless) {
+            ctx.ui.notify(`Restarted pi-web. ${HEADLESS_MESSAGE}`, "success");
+            return;
           }
           const remoteURL = await detectTailscaleHttpsUrl(pi, port);
           const lines = [
@@ -1130,8 +1160,17 @@ export default function (pi: ExtensionAPI) {
       const lines = [
         `binary: ${bin || "not found (~/.pi/agent/bin/pi-web, /usr/local/bin/pi-web)"}`,
         `status: ${running ? "running" : "not responding"}`,
-        `local: ${withToken(`http://${host}:${port}`)}`,
       ];
+      if (detected?.headless) {
+        lines.push(`port: ${port}`);
+        if (tailscaleUrl) lines.push(`address for another pi-web: ${tailscaleUrl}`);
+        lines.push(HEADLESS_MESSAGE);
+        ctx.ui.notify(lines.join("\n"), running ? "info" : "warning");
+        return;
+      }
+      lines.push(
+        `local: ${withToken(`http://${host}:${port}`)}`,
+      );
       if (tailscaleUrl) lines.push(`remote: ${withToken(tailscaleUrl)}`);
       if (detected?.tailscaleUrl && detected.tailscaleUrl !== tailscaleUrl)
         lines.push(`state remote: ${withToken(detected.tailscaleUrl)}`);
@@ -1174,6 +1213,10 @@ export default function (pi: ExtensionAPI) {
         host = refreshed.host;
         port = refreshed.port;
         tailscaleUrl = refreshed.tailscaleUrl || tailscaleUrl;
+      }
+      if (refreshed?.headless) {
+        ctx.ui.notify(HEADLESS_MESSAGE, "info");
+        return;
       }
       if (!tailscaleUrl) {
         tailscaleUrl = await detectTailscaleHttpsUrl(pi, port) || undefined;

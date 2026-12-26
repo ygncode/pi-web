@@ -1,0 +1,38 @@
+package server
+
+import (
+	"net/http"
+	"net/url"
+	"strings"
+
+	"pi-web/internal/machines"
+)
+
+// handleMachine serves /m/<id>/…: the hub's own SPA shell for pages, and the
+// machine's pi-web for data.
+func (s *Server) handleMachine(w http.ResponseWriter, r *http.Request) {
+	id, rest, _ := strings.Cut(strings.TrimPrefix(r.URL.Path, "/m/"), "/")
+	if machines.ValidID(id) && r.URL.EscapedPath() == r.URL.Path && isMachinePage(r.Method, rest) {
+		s.handleAppShell(w, r, "")
+		return
+	}
+	// A registry from a previous boot must not enable remote access after
+	// the hub's token has been removed.
+	var lookup machines.Lookup
+	if s.machines != nil && s.auth.Enabled() {
+		lookup = s.machines.Lookup
+	}
+	machines.NewProxy(lookup).ServeHTTP(w, r)
+}
+
+func isMachinePage(method, rest string) bool {
+	if rest == "" {
+		return method == http.MethodGet || method == http.MethodHead
+	}
+	// Not pages, although they look like one: the proxy forwards or refuses them.
+	switch first, _, _ := strings.Cut(rest, "/"); first {
+	case "events", "metrics", "m", "themes", "sounds", "static", "debug":
+		return false
+	}
+	return isSPABrowserPath(&http.Request{Method: method, URL: &url.URL{Path: "/" + rest}})
+}

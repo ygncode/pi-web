@@ -2,6 +2,8 @@
 // quota, token speed, ...). Worker-status polling replaces the list; the popup
 // dismisses lines through the server so every browser on the session agrees.
 // Dismissing only hides a line, until the extension publishes different text.
+import { apiUrl } from '../../../shared/machine.js';
+
 export class ExtensionStatusStore {
   statuses = $state([]);
 
@@ -20,7 +22,7 @@ export class ExtensionStatusStore {
     this.statuses = key ? previous.filter((status) => status.key !== key) : [];
     try {
       const response = await this.fetchImpl(
-        `/api/extension-status/dismiss?id=${encodeURIComponent(this.sessionId)}`,
+        apiUrl(`/api/extension-status/dismiss?id=${encodeURIComponent(this.sessionId)}`),
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },

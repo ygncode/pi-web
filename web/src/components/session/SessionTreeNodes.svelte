@@ -5,7 +5,7 @@
   // model's entries / filter / active path change.
   import { getSessionModel } from '../../session/session-context.js';
   import { buildTreePrefix } from '../../session/tree/session-tree.js';
-  import { getTreeNodeDisplayHtml, escapeHtml } from '../../session/render/session-format.js';
+  import { getTreeNodeDisplayHtml } from '../../session/render/session-format.js';
   import { extractContent } from '../../session/tree/session-filter.js';
   import TreeNode from './TreeNode.svelte';
 
@@ -21,7 +21,6 @@
     getTreeNodeDisplayHtml(flatNode.node.entry, flatNode.node.label, {
       extractContent,
       toolCallMap: model.toolCallMap,
-      escapeHtmlImpl: (text) => escapeHtml(text, { documentImpl: document }),
     });
 
   // Clicking a node navigates to the NEWEST leaf under it, while the clicked

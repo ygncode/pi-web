@@ -13,9 +13,11 @@
 // "best-effort" behaviour (the UI shows an error toast but the panel stays
 // usable).
 
+import { apiUrl } from '../../../shared/machine.js';
+
 export function createQueueApi({ sessionId, fetchImpl = fetch } = {}) {
   if (!sessionId) throw new Error('createQueueApi: sessionId is required');
-  const base = `/api/chat/queue?id=${encodeURIComponent(sessionId)}`;
+  const base = apiUrl(`/api/chat/queue?id=${encodeURIComponent(sessionId)}`);
 
   async function readJSON(resp) {
     if (!resp.ok) {
@@ -54,7 +56,9 @@ export function createQueueApi({ sessionId, fetchImpl = fetch } = {}) {
       );
     },
     async take(position) {
-      const url = `/api/chat/queue/take?id=${encodeURIComponent(sessionId)}&position=${encodeURIComponent(position)}`;
+      const url = apiUrl(
+        `/api/chat/queue/take?id=${encodeURIComponent(sessionId)}&position=${encodeURIComponent(position)}`,
+      );
       return readJSON(
         await fetchImpl(url, { method: 'POST', headers: { Accept: 'application/json' } }),
       );
