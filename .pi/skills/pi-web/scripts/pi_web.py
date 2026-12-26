@@ -304,7 +304,9 @@ class Client:
         self.homedir = homedir
         self.urlopen = urlopen
         self.timeout = timeout
-        self.base_url = discover_base_url(env=self.env, homedir=self.homedir)
+        state = read_state(env=self.env, homedir=self.homedir) or {}
+        self.base_url = discover_base_url(state=state)
+        self.headless = bool(state.get("headless"))
         self.token = read_token(env=self.env, homedir=self.homedir)
         self.machine = None  # the other machine requests go to; None is this computer
         self.all_machines = None  # every machine, for --machine all
@@ -800,6 +802,8 @@ def resolve_session(client, token, archived=False):
 
 
 def session_url(client, session_id):
+    if client.headless:
+        return None  # it has no pages to link to
     return client.base_url + client.route(_query("/session", id=session_id))
 
 
@@ -1296,6 +1300,21 @@ def cmd_models_list(client, args):
     emit({"models": rows})
 
 
+def cmd_default_model_get(client, _args):
+    emit(client.request("GET", "/api/default-model"))
+
+
+def cmd_default_model_set(client, args):
+    if args.model is None and args.thinking is None:
+        raise CtlError("nothing to set: give provider/id, --thinking LEVEL or both")
+    body = {}
+    if args.model is not None:
+        body["provider"], body["modelId"] = split_model(args.model)
+    if args.thinking is not None:
+        body["thinkingLevel"] = args.thinking
+    emit(client.request("POST", "/api/default-model", body))
+
+
 def cmd_server_get(client, args):
     emit(client.request("GET", args.server_path))
 
@@ -1696,6 +1715,12 @@ def build_parser():
     p = command(models, "list", cmd_models_list, "Available models as provider/id", target=False)
     p.add_argument("--refresh", action="store_true")
     p.add_argument("--full", action="store_true", help="Every field pi reports")
+
+    default_model = group("default-model", "The model and thinking level pi starts new sessions with")
+    command(default_model, "get", cmd_default_model_get, "The saved defaults; empty means not set", target=False)
+    p = command(default_model, "set", cmd_default_model_set, "Change the defaults", target=False)
+    p.add_argument("model", nargs="?", help='provider/id; "" removes the default')
+    p.add_argument("--thinking", help='off, minimal, low, medium, high, xhigh, max; "" removes the default')
 
     machine = group("machine", "The other machines this pi-web can use")
     command(machine, "list", cmd_machine_list, "This computer and the added machines, with status", target=False)

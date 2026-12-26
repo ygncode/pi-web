@@ -166,20 +166,24 @@ func (c *mcpConfigFile) entry(name string) *orderedJSON {
 	return newOrderedJSON()
 }
 
-// save replaces the file atomically. It writes through a symlink (dotfile
-// setups) instead of replacing it, and keeps the mode of an existing file. A
-// new file is private because header and env values are often credentials.
 func (c *mcpConfigFile) save() error {
 	c.root.set("mcpServers", c.servers.encode())
+	return c.root.writeFile(c.path)
+}
+
+// writeFile replaces the file at path atomically. It writes through a symlink
+// (dotfile setups) instead of replacing it, and keeps the mode of an existing
+// file. A new file is private because pi's config can hold credentials.
+func (o *orderedJSON) writeFile(path string) error {
 	var out bytes.Buffer
-	if err := json.Indent(&out, c.root.encode(), "", "  "); err != nil {
+	if err := json.Indent(&out, o.encode(), "", "  "); err != nil {
 		return err
 	}
 	out.WriteByte('\n')
 
-	target := c.path
+	target := path
 	mode := os.FileMode(0600)
-	if resolved, err := filepath.EvalSymlinks(c.path); err == nil {
+	if resolved, err := filepath.EvalSymlinks(path); err == nil {
 		target = resolved
 		if info, err := os.Stat(target); err == nil {
 			mode = info.Mode().Perm()
@@ -188,7 +192,7 @@ func (c *mcpConfigFile) save() error {
 	if err := os.MkdirAll(filepath.Dir(target), 0755); err != nil {
 		return err
 	}
-	tmp, err := os.CreateTemp(filepath.Dir(target), ".mcp-*.json")
+	tmp, err := os.CreateTemp(filepath.Dir(target), ".pi-web-*.json")
 	if err != nil {
 		return err
 	}

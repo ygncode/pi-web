@@ -41,7 +41,7 @@ vi.mock('node:fs', async (importOriginal) => {
   };
 });
 
-import {
+import piWebExtension, {
   isTailscaleHost,
   isSSH,
   normalizeCommandArgs,
@@ -266,5 +266,66 @@ describe('token helpers', () => {
       mode: 0o600,
     });
     expect(chmodSync).toHaveBeenCalledWith(path, 0o600);
+  });
+});
+
+// ── headless ───────────────────────────────────────────────────────
+describe('commands that open a page', () => {
+  const root = `${process.cwd()}/.tmp-test-headless-${process.pid}`;
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    rmSync(root, { recursive: true, force: true });
+  });
+
+  async function run(command: string, args: string, headless: boolean) {
+    mkdirSync(`${root}/pi-web`, { recursive: true });
+    writeFileSync(
+      `${root}/pi-web/pi-web-state.json`,
+      JSON.stringify({
+        pid: process.pid,
+        host: '127.0.0.1',
+        port: '1',
+        tailscaleUrl: 'https://pirc.x.ts.net',
+        headless,
+      }),
+    );
+    vi.stubEnv('PI_CODING_AGENT_DIR', root);
+    vi.stubEnv('PI_WEB_TOKEN', 'test-token');
+    vi.stubEnv('SSH_TTY', '/dev/pts/0');
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('unauthorized', { status: 401 })));
+    const commands: Record<string, any> = {};
+    const exec = vi.fn(async () => ({ stdout: '', stderr: '' }));
+    piWebExtension({
+      exec,
+      on: vi.fn(),
+      registerFlag: vi.fn(),
+      registerCommand: (name: string, options: any) => (commands[name] = options),
+    } as any);
+    const notify = vi.fn();
+    await commands[command].handler(args, {
+      hasUI: false,
+      ui: { notify },
+      sessionManager: { getSessionFile: () => '/s/a.jsonl', getCwd: () => root },
+    });
+    return notify.mock.calls.map(([text]) => text).join('\n');
+  }
+
+  it.each([
+    ['web', ''],
+    ['remote', ''],
+    ['pi-web', 'remote'],
+    ['pi-web', 'start'],
+    ['pi-web', 'status'],
+  ])('/%s %s says a headless pi-web has no pages', async (command, args) => {
+    const shown = await run(command, args, true);
+    expect(shown).toContain('headless');
+    expect(shown).not.toContain('test-token');
+    expect(shown).not.toContain('/session?id=');
+  });
+
+  it('/web still gives the session URL otherwise', async () => {
+    expect(await run('web', '', false)).toContain('https://pirc.x.ts.net/session?id=a.jsonl');
   });
 });
