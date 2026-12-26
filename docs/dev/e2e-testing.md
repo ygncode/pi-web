@@ -205,6 +205,14 @@ result), and `[[textend:MS]]` sends `text_end`, keeps the message open MS ms,
 then writes the entry and sends `message_end` (real pi's order when a tool call
 follows the text; `live-incremental.spec.ts` uses it for the preview blink).
 
+Write `held` instead of the time (`[[slow:held]]`, `[[steps:3:held]]`,
+`[[textend:held]]`) and the run waits until the spec calls `releaseRun(id)`
+(`e2e/lib/chat.ts`). Each call releases one stage, so assert on a stage before
+releasing the next. Prefer this over a time whenever the test needs the run to
+end or move on: it takes no longer than the test does, and a slow machine cannot
+end the run early. A long time (`[[slow:30000]]`) is fine for a run the test
+never waits for.
+
 - `compact` → what real pi does (checked against pi 1.11): `compaction_start` /
   `compaction_end` events and **no** `agent_start`/`agent_settled`, the
   command answered only at the end, one `compaction` entry appended to the
@@ -220,7 +228,8 @@ so a spec can seed one in a user message and then use the plain button:
 `[[compact:deaf]]` (acknowledges `abort` but keeps compacting, like pi before
 0.85.0) and `[[compact:crash]]` (exits mid-compaction). A prompt with
 `[[autocompact]]` compacts by itself inside its run, with reason `threshold`,
-as pi does when the context is nearly full.
+as pi does when the context is nearly full; its answer then waits for
+`releaseRun(id)`.
 
 `held`, `deaf` and `autocompact` compactions do not end on a timer: they run
 until the spec creates a release file (`releaseCompaction(id)` in

@@ -181,20 +181,21 @@ describe('live events', () => {
     expect(onError).toHaveBeenCalled();
   });
 
-  it("ignores the terminal-only 'run' event: no reload, no catch-up", () => {
-    // pi-web's worker also broadcasts `event: run` on the session topic for a
-    // terminal pi. The page must not treat it as a change; only 'reload' (and
-    // chat-preview done) reconcile.
+  it("never reloads or catches up on a 'run' event", () => {
     const eventSource = { addEventListener: vi.fn() };
     const onReload = vi.fn();
-    wireSessionEvents({ eventSource, onReload, onChatPreview: vi.fn() });
-    const named = eventSource.addEventListener.mock.calls.map(([name]) => name);
-    expect(named).not.toContain('run');
-    // A named SSE event never reaches onmessage; even if a proxy flattened it,
-    // its payload is not 'reload'.
-    eventSource.onmessage({ data: JSON.stringify({ state: 'running', tool: 'bash' }) });
-    eventSource.onmessage({ data: JSON.stringify({ state: 'idle' }) });
+    const onOpen = vi.fn();
+    const windowImpl = new EventTarget();
+    wireSessionEvents({ eventSource, onReload, onOpen, windowImpl, CustomEventImpl: Event });
+    const handler = eventSource.addEventListener.mock.calls.find(([name]) => name === 'run')[1];
+    const events = [{ state: 'running' }, { state: 'running', tool: 'bash' }, { state: 'idle' }];
+    for (const event of events) {
+      handler({ data: JSON.stringify(event) });
+      // Even if a proxy flattened it to an unnamed event, its payload is not 'reload'.
+      eventSource.onmessage({ data: JSON.stringify(event) });
+    }
     expect(onReload).not.toHaveBeenCalled();
+    expect(onOpen).not.toHaveBeenCalled();
   });
 
   it("turns the server's compaction event into a window event the composer refreshes on", () => {
@@ -212,6 +213,23 @@ describe('live events', () => {
 
     expect(heard).toHaveBeenCalledTimes(1);
     // The entry itself arrives through the ordinary reload, not this event.
+    expect(onReload).not.toHaveBeenCalled();
+  });
+
+  it('turns the start and end of a run, but not its tools, into a window event', () => {
+    const eventSource = { addEventListener: vi.fn() };
+    const windowImpl = new EventTarget();
+    const heard = vi.fn();
+    windowImpl.addEventListener('pi-run-event', heard);
+    const onReload = vi.fn();
+    wireSessionEvents({ eventSource, onReload, windowImpl, CustomEventImpl: Event });
+    const handler = eventSource.addEventListener.mock.calls.find(([name]) => name === 'run')[1];
+
+    handler({ data: '{"state":"running"}' });
+    handler({ data: '{"state":"running","tool":"bash"}' });
+    handler({ data: '{"state":"idle"}' });
+
+    expect(heard).toHaveBeenCalledTimes(2);
     expect(onReload).not.toHaveBeenCalled();
   });
 

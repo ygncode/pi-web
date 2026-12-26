@@ -553,7 +553,9 @@ func (s *Server) BroadcastChatPreview(sessionID string, preview rpc.StreamPrevie
 }
 
 // BroadcastRunEvent tells per-session subscribers (a terminal pi with the
-// pi-web extension) that a pi-web run started, switched tool, or settled.
+// pi-web extension, an open tab) that a pi-web run started, switched tool, or
+// settled. It also updates the running status, so a run's end wakes the queue
+// drainer at once, even for a run no file write had announced.
 func (s *Server) BroadcastRunEvent(sessionID string, event rpc.RunEvent) {
 	if sessionID == "" || sessionID == globalSessID {
 		return
@@ -563,6 +565,7 @@ func (s *Server) BroadcastRunEvent(sessionID string, event rpc.RunEvent) {
 		return
 	}
 	s.broadcast(sessionID, msg)
+	s.recomputeAndBroadcastStatus(sessionID)
 }
 
 func (s *Server) broadcast(sessID, msg string) {

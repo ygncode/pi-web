@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Page, TestInfo } from "@playwright/test";
+import { releaseRun } from "../lib/chat";
 import { test, expect, collapseScratchpad } from "../lib/test";
 import {
   appendEntry,
@@ -491,12 +492,14 @@ test.describe("compact context (stubbed pi)", () => {
     sessionsDir,
   }, testInfo) => {
     const { id } = await newSession(page, sessionsDir, testInfo, "compact-queued");
-    await send(page, "long task [[slow:12000]]");
+    await send(page, "long task [[slow:held]]");
     await expect(status(page)).toHaveText("running", { timeout: 10000 });
 
     await send(page, "/compact keep the long task");
     await expect(page.locator(".pi-queue-panel")).toContainText("/compact keep the long task");
+    expect(compactionsIn(sessionsDir, id)).toHaveLength(0);
 
+    releaseRun(id);
     await expect(page.locator(".compaction")).toBeVisible({ timeout: 30000 });
     await expect(page.locator(".pi-queue-panel")).toHaveCount(0);
     await expect(status(page)).toHaveText("idle", { timeout: 15000 });
@@ -564,6 +567,7 @@ test.describe("compact context (stubbed pi)", () => {
     await expect(page.locator(".compaction")).toContainText("Compacted from 64,000 tokens");
     await expect(ring(page)).toHaveText("~8%");
 
+    releaseRun(id);
     await expect(page.locator("#messages")).toContainText("Stub reply: big task", { timeout: 20000 });
     await expect(status(page)).toHaveText("idle", { timeout: 15000 });
     await expect(page.locator("#pi-chat-compact")).toHaveAttribute("aria-disabled", "false");

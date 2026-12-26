@@ -21,7 +21,7 @@ import (
 // Wake-up paths:
 //
 //   - kick(sessionID): called by the chat-queue HTTP handlers and by the
-//     status sweeper when a worker transitions to idle. Cheap and immediate.
+//     running-to-idle transition when a run settles. Cheap and immediate.
 //   - periodic tick: a safety net that catches sessions whose kick was
 //     dropped (the kick channel is bounded) or that ended up paused-then-
 //     unpaused via another tab.
@@ -213,6 +213,12 @@ func (d *queueDrainer) drainSession(sessionID string) {
 				fmt.Fprintf(os.Stderr,
 					"queue drainer: Send %s position %d failed: %v\n",
 					sessionID, item.Position, err)
+			}
+			if err == nil {
+				// A short run can settle before Send returns, and its wake-up
+				// is skipped while dispatching, so look again now.
+				d.setDispatching(sessionID, false)
+				d.kick(sessionID)
 			}
 		})
 		if !started {

@@ -178,12 +178,12 @@ describe('setupWorkerStatusPolling', () => {
       expect(events).toEqual(['pi-worker-running', 'pi-worker-done']);
     });
 
-    it('refreshes at once when the server announces a compaction change', async () => {
+    it.each(['pi-compaction-event', 'pi-run-event'])('refreshes at once on %s', async (type) => {
       const { windowImpl, getWorkerStatus } = poll([{ state: 'idle' }, compacting]);
       await tick();
       expect(getWorkerStatus).toHaveBeenCalledTimes(1);
 
-      windowImpl.dispatchEvent(new Event('pi-compaction-event'));
+      windowImpl.dispatchEvent(new Event(type));
       await tick();
       expect(getWorkerStatus).toHaveBeenCalledTimes(2);
     });
