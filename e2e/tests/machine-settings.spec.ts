@@ -11,6 +11,7 @@ import {
   REMOTE_ID,
   REMOTE_TOKEN,
   removeServer,
+  removeTwoMachines,
   signIn,
   startQuietServer,
   startTwoMachines,
@@ -98,8 +99,7 @@ test.describe("settings of several machines", () => {
   });
 
   test.afterEach(async () => {
-    await removeServer(machines?.hub);
-    await removeServer(machines?.remote);
+    await removeTwoMachines(machines);
   });
 
   const hubUrl = (path: string) => machines.hub.baseURL + path;

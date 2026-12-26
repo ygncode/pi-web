@@ -1,7 +1,7 @@
 import { test, expect, collapseScratchpad } from "../lib/test";
 import {
   addRemote,
-  removeServer,
+  removeTwoMachines,
   seedSession,
   signIn,
   startTwoMachines,
@@ -25,8 +25,7 @@ test.describe("CPU and memory beside btw", () => {
   });
 
   test.afterEach(async () => {
-    await removeServer(machines?.hub);
-    await removeServer(machines?.remote);
+    await removeTwoMachines(machines);
   });
 
   test("shows the session's machine, refreshes, and can be turned off", async ({

@@ -11,7 +11,7 @@ import {
   REMOTE_ENV,
   REMOTE_ID,
   REMOTE_TOKEN,
-  removeServer,
+  removeTwoMachines,
   seedSession,
   sendMessage,
   sessionFiles,
@@ -67,8 +67,7 @@ test.describe("all machines", () => {
   });
 
   test.afterEach(async () => {
-    await removeServer(machines?.hub);
-    await removeServer(machines?.remote);
+    await removeTwoMachines(machines);
   });
 
   const sessionPath = (machine: string, id: string) =>

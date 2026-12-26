@@ -9,7 +9,7 @@ import {
   HUB_TOKEN,
   REMOTE_ID,
   REMOTE_TOKEN,
-  removeServer,
+  removeTwoMachines,
   seedSession,
   sendMessage,
   sessionFiles,
@@ -42,8 +42,7 @@ test.describe("a headless remote", () => {
   });
 
   test.afterEach(async () => {
-    await removeServer(machines?.hub);
-    await removeServer(machines?.remote);
+    await removeTwoMachines(machines);
   });
 
   test("is used fully through the hub", async ({ page }) => {

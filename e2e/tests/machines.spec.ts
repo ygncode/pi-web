@@ -12,7 +12,7 @@ import {
   REMOTE_ENV,
   REMOTE_ID,
   REMOTE_TOKEN,
-  removeServer,
+  removeTwoMachines,
   seedHostileSession,
   seedSession,
   sendMessage,
@@ -57,8 +57,7 @@ test.describe("two machines", () => {
   });
 
   test.afterEach(async () => {
-    await removeServer(machines?.hub);
-    await removeServer(machines?.remote);
+    await removeTwoMachines(machines);
   });
 
   const hubUrl = (path: string) => machines.hub.baseURL + path;
