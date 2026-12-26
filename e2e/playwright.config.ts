@@ -7,8 +7,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,
-  workers: isCI ? 2 : undefined,
-  reporter: isCI ? [["html", { open: "never" }], ["list"]] : [["list"]],
+  workers: isCI ? 4 : undefined,
+  reporter: isCI ? [["blob"], ["list"]] : [["list"]],
   globalSetup: "./global-setup.ts",
   globalTeardown: "./global-teardown.ts",
   use: {
