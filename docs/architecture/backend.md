@@ -463,7 +463,7 @@ The decision is made on the first 1 KB of body, or at `WriteHeader` when the
 headers already rule compression out. Anything not compressed passes through
 unbuffered. Passed through untouched: `HEAD` and `Range` requests, 204/206/304
 responses, bodies under 1 KB, other types (`text/event-stream`, images, audio),
-and responses that already set `Content-Encoding`, such as the pre-gzipped
+and responses that already set `Content-Encoding`, such as the already gzipped
 `/static/assets/` files. The wrapper implements `http.Flusher`. Flushing
 before the decision commits the response uncompressed, so SSE streams and
 `/api/restart` reach the client immediately.
