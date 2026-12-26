@@ -9,9 +9,11 @@ import (
 func TestSystemUsageMeter(t *testing.T) {
 	readings := []systemReading{
 		{busy: 100, total: 1000, memoryPercent: 50},
-		{busy: 110, total: 1040, memoryPercent: 60}, // 10 of 40 seconds busy
+		{busy: 101, total: 1002, memoryPercent: 51}, // 1 of 2 seconds busy
+		{busy: 111, total: 1042, memoryPercent: 60}, // 10 of 40 seconds busy
 		{busy: 500, total: 9000, memoryPercent: 70},
-		{busy: 100, total: 100, memoryPercent: 80}, // counters went back
+		{busy: 503, total: 9004, memoryPercent: 71}, // 3 of 4 seconds busy
+		{busy: 100, total: 100, memoryPercent: 80},  // counters went back
 	}
 	reads := 0
 	m := &systemUsageMeter{read: func(context.Context) (systemReading, error) {
@@ -26,11 +28,11 @@ func TestSystemUsageMeter(t *testing.T) {
 		mem   float64
 		reads int
 	}{
-		{"first reading has no CPU yet", 0, -1, 50, 1},
-		{"second reading compares", 2 * time.Second, 25, 60, 2},
-		{"another tab shares the reading", 2100 * time.Millisecond, 25, 60, 2},
-		{"a stale baseline starts over", time.Minute, -1, 70, 3},
-		{"counters that went back start over", time.Minute + 2*time.Second, -1, 80, 4},
+		{"the first request samples CPU", 0, 50, 51, 2},
+		{"second reading compares", 2 * time.Second, 25, 60, 3},
+		{"another tab shares the reading", 2100 * time.Millisecond, 25, 60, 3},
+		{"a stale baseline is sampled again", time.Minute, 75, 71, 5},
+		{"counters that went back give no CPU", time.Minute + 2*time.Second, -1, 80, 6},
 	} {
 		got, err := m.get(context.Background(), start.Add(step.at))
 		if err != nil {
