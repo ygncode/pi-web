@@ -2,20 +2,23 @@
   import { onMount } from 'svelte';
   import { t } from '../../shared/i18n.js';
   import { boolFor, fetchModelGroups, valueFor } from '../../settings/settings-support.js';
+  import ModelSelect from './ModelSelect.svelte';
 
-  let { settings = {}, onSave = () => {} } = $props();
+  // `storage` is null for another machine: this page's cache isn't its values.
+  let { settings = {}, storage = undefined, machineId = undefined, onSave = () => {} } = $props();
   const enabledKey = 'pi-web:v1:auto-title:enabled';
   const modeKey = 'pi-web:v1:auto-title:mode';
   const modelKey = 'pi-web:v1:auto-title:model';
-  let enabled = $derived(boolFor(settings, enabledKey, false));
-  let mode = $derived(valueFor(settings, modeKey, 'once'));
-  let model = $derived(valueFor(settings, modelKey, ''));
+  let enabled = $derived(boolFor(settings, enabledKey, false, { storage }));
+  let mode = $derived(valueFor(settings, modeKey, 'once', { storage }));
+  let model = $derived(valueFor(settings, modelKey, '', { storage }));
   let modelGroups = $state([]);
 
   onMount(() => {
-    fetchModelGroups({ fetchImpl: window.fetch.bind(window) }).then((groups) => {
-      modelGroups = groups;
-    });
+    fetchModelGroups({ machineId }).then(
+      (groups) => (modelGroups = groups),
+      () => {},
+    );
   });
 </script>
 
@@ -62,21 +65,14 @@
       >
     </div>
     <div class="settings-control">
-      <select
+      <ModelSelect
         data-setting={modelKey}
         data-auto-title-model
         value={model}
-        onchange={(e) => onSave(modelKey, e.currentTarget.value)}
-      >
-        <option value="">{t('settings.titleBuiltin')}</option>
-        {#each modelGroups as group (group.provider)}
-          <optgroup label={group.provider}>
-            {#each group.models as option (option.value)}
-              <option value={option.value}>{option.name}</option>
-            {/each}
-          </optgroup>
-        {/each}
-      </select>
+        groups={modelGroups}
+        emptyLabel={t('settings.titleBuiltin')}
+        onChange={(value) => onSave(modelKey, value)}
+      />
     </div>
   </div>
 </section>
