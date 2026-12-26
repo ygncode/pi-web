@@ -14,19 +14,19 @@
 
 <div align="center">
 
-Kendalikan ejen pengekodan [pi](https://pi.dev) anda dari telefon, tablet atau komputer riba — di mana-mana dalam rangkaian anda, atau dari jauh melalui Tailscale.
+Kendalikan ejen pengekodan [pi](https://pi.dev) anda dari telefon, tablet atau komputer riba — di mana-mana sahaja dalam rangkaian anda, atau dari jauh melalui Tailscale.
 
-Ia ialah PWA penuh, jadi anda boleh memasangnya dan menggunakannya seperti aplikasi natif pada mana-mana peranti. Anggaplah ia sebagai ruang kerja AI peribadi anda sendiri — seperti Cowork daripada Claude, tetapi dengan model yang berbeza — bersembang merentas model, menulis kod dari telefon, atau menjadikannya [pembantu peribadi](../en/personal-assistant.md) yang tinggal di mesin anda.
+Ia ialah PWA penuh, jadi anda boleh memasangnya dan menggunakannya seperti aplikasi natif pada mana-mana peranti. Anggap ia sebagai ruang kerja AI peribadi anda sendiri — seperti Cowork daripada Claude, tetapi dengan model yang berbeza — bersembang merentas model, menulis kod dari telefon, atau menjadikannya [pembantu peribadi](../en/personal-assistant.md) yang tinggal di mesin anda.
 
-Jadikan ia milik anda: tukar tema dan fon, dan gunakannya dalam bahasa anda sendiri — pi-web disertakan dengan pelbagai bahasa dan anda boleh menambah bahasa anda sendiri. Lebih banyak ciri sedang dalam perjalanan, tetapi ia tidak akan menjadi sarat: apa-apa yang anda tidak perlukan boleh dimatikan dalam tetapan.
+Jadikan ia milik anda: tukar tema dan fon, serta gunakannya dalam bahasa anda sendiri — pi-web disertakan dengan pelbagai bahasa dan anda boleh menambah bahasa anda sendiri. Lebih banyak ciri akan datang, tetapi ia tidak akan menjadi sarat: apa-apa yang anda tidak perlukan boleh dimatikan dalam tetapan.
 
 </div>
 
 > [!WARNING]
-> pi-web kini dalam peringkat **beta**. Ada perkara yang akan berubah dan rosak!
+> pi-web kini dalam peringkat **beta**. Akan ada perkara yang berubah dan rosak!
 
 > [!TIP]
-> Baru di sini? **[Baca panduan pengguna →](../en/README.md)** untuk jelajah penuh ciri-ciri, langkah pemasangan dan petua. ([Bahasa lain →](../README.md))
+> Baru di sini? **[Baca panduan pengguna →](../en/README.md)** untuk lawatan penuh ciri-ciri, langkah pemasangan dan petua. ([Bahasa lain →](../README.md))
 
 ## Tangkapan Skrin
 
@@ -54,7 +54,7 @@ Jadikan ia milik anda: tukar tema dan fon, dan gunakannya dalam bahasa anda send
              chat worker)                           via MagicDNS)
 ```
 
-- **pi** menulis JSONL perbualan ke `~/.pi/agent/sessions/` semasa ia bekerja.
+- **pi** menulis perbualan JSONL ke `~/.pi/agent/sessions/` semasa ia bekerja.
 - **pi-web** ialah pelayan Go yang membaca fail tersebut, memaparkannya dalam pelayar, dan menstrim kemas kini langsung melalui SSE.
 - Pekerja **pi --mode rpc** mengendalikan sembang yang dimulakan dari pelayar — satu bagi setiap sesi, ditamatkan selepas 10 minit melahu.
 - **fsnotify** memantau direktori sesi supaya pelayar dimuat semula dalam beberapa milisaat selepas ada output baharu.
@@ -72,14 +72,14 @@ Setelah dipasang, buka `http://127.0.0.1:31415` dalam pelayar anda. Dari pi, gun
 
 > **Akses jauh macOS:** Pasang dan buka Tailscale secara interaktif, luluskan gesaan pentadbir, dan log masuk. Kemudian jalankan `/pi-web restart`, diikuti dengan `/remote`.
 
-Untuk pemasangan manual, muat turun binari, atau membina daripada kod sumber, lihat [user-docs/install.md](../en/install.md).
+Untuk pemasangan manual, muat turun binari, atau membina daripada sumber, lihat [user-docs/install.md](../en/install.md).
 
 ## Beberapa Mesin
 
-Satu pi-web juga boleh menggunakan sesi pi pada mesin anda yang lain melalui Tailscale: tambahkannya di bawah **Tetapan → Mesin**, kemudian lihat projek dan sesi kesemuanya dalam satu bar sisi, atau pilih satu daripada pengepala. Lihat [cara menyediakannya](../en/install.md#use-your-other-machines).
+Satu pi-web juga boleh menggunakan sesi pi pada mesin anda yang lain melalui Tailscale: tambahkannya di bawah **Tetapan → Mesin**, kemudian lihat projek dan sesi kesemuanya dalam satu bar sisi, atau pilih satu daripada pengepala. **Tetapan** pada pi-web itu mengurus kesemuanya. Lihat [cara menyediakannya](../en/install.md#use-your-other-machines).
 
 > [!WARNING]
-> Sesiapa yang boleh menggunakan pi-web boleh menjalankan perintah pada setiap mesin yang ditambahkan kepadanya.
+> Sesiapa yang boleh menggunakan sesuatu pi-web boleh menjalankan perintah pada setiap mesin yang ditambahkan kepadanya.
 
 ## Integrasi Pi
 
@@ -87,15 +87,15 @@ Selepas `pi install npm:@ygncode/pi-web@beta`, anda mendapat:
 
 | Perintah | Fungsinya |
 |---------|--------------|
-| `/web` | Buka sesi semasa dalam pelayar anda (peka SSH: melangkau pelayar dan memaparkan URL sahaja) |
+| `/web` | Buka sesi semasa dalam pelayar anda (peka SSH: melangkau pelayar dan hanya memaparkan URL) |
 | `/pi-web` | Paparkan status, versi atau laluan binari; mulakan/hentikan/mulakan semula pelayan; paparkan atau tetapkan token akses; kemas kini (`/pi-web help` menyenaraikan subperintah) |
 | `/remote` | Paparkan kod QR dan URL untuk akses jauh melalui Tailscale |
 | `/refresh` | Tarik mesej baharu yang ditulis dari pelayar jauh kembali ke dalam sesi terminal |
 
-**Penjudulan automatik** sesi terbina dalam pi-web sendiri dan dikonfigurasikan pada halaman `/settings`. Ia **dihidupkan secara lalai** dan menamakan sesi secara automatik. Anda boleh memilih:
+**Penajukan automatik** sesi terbina dalam pi-web itu sendiri dan dikonfigurasikan pada halaman `/settings`. Ia **dihidupkan secara lalai** dan menamakan sesi secara automatik. Anda boleh memilih:
 
-- **Bila untuk memberi judul** — sekali bagi setiap sesi, atau pada setiap mesej baharu (lalai).
-- **Model judul** — **heuristik perkataan terbina dalam (tanpa AI)** yang percuma dan serta-merta secara lalai, atau pilih model (cth. yang kecil/pantas) untuk judul yang lebih pintar dan ditulis oleh model.
+- **Bila hendak menajukkan** — sekali bagi setiap sesi, atau pada setiap mesej baharu (lalai).
+- **Model tajuk** — **heuristik perkataan terbina dalam (tanpa AI)** yang percuma dan serta-merta secara lalai, atau pilih model (cth. model yang kecil/pantas) untuk tajuk yang lebih pintar dan ditulis oleh model.
 
 Pakej ini juga memasang binari pi-web ke `~/.pi/agent/bin/pi-web` dan menyediakan permulaan automatik semasa log masuk.
 
@@ -135,4 +135,4 @@ make dev-status      # which binary is installed
 make dev-uninstall   # put the release binary back and restart
 ```
 
-Ia menggunakan perkhidmatan, port, token dan data yang sama seperti pemasangan biasa, jadi URL Tailscale anda terus berfungsi. Versi dipaparkan sebagai binaan pembangunan (contohnya `v0.0.1-beta.40-3-gabc1234`), dan pengemas kini dalam aplikasi tidak mengusik binaan pembangunan. `make dev-install` yang pertama menyimpan binari keluaran sebagai `~/.pi/agent/bin/pi-web.release`. `pi install npm:@ygncode/pi-web@beta` (atau `/pi-web update`) yang dijalankan kemudian akan mengembalikan binari keluaran; jalankan `make dev-install` sekali lagi untuk bertukar kembali kepada binaan anda.
+Ia menggunakan perkhidmatan, port, token dan data yang sama seperti pemasangan biasa, jadi URL Tailscale anda terus berfungsi. Versi dipaparkan sebagai binaan pembangunan (contohnya `v0.0.1-beta.40-3-gabc1234`), dan pengemas kini dalam aplikasi tidak menyentuh binaan pembangunan. `make dev-install` yang pertama menyimpan binari keluaran sebagai `~/.pi/agent/bin/pi-web.release`. `pi install npm:@ygncode/pi-web@beta` (atau `/pi-web update`) yang dijalankan kemudian akan meletakkan semula binari keluaran; jalankan `make dev-install` sekali lagi untuk beralih kembali kepada binaan anda.
