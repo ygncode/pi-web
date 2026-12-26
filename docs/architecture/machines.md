@@ -144,7 +144,8 @@ A key in `/api/settings` belongs to the machine when its server acts on it;
 `settings-store.js` has the list. Machine-owned values are also cached per machine
 in localStorage (`settingStorageKey()`).
 
-- Per-machine sections have a machine chooser at the top. It starts on the page's own machine.
+- Per-machine sections have a machine chooser at the top. It starts on the page's own machine; another choice is kept in the URL (`?section=mcpServers&machine=pirc`, empty for the hub).
+- `MachineSection.svelte` shows a section for one machine and is mounted again for another one, so nothing typed or loaded carries over. Another machine's values are never written to this page's cache.
 - With one machine there is no chooser, group heading or machine label.
 - API helpers for these sections take `machineId` as an optional last argument. Without it they use the page's own machine.
 - **A form never saves one machine's values on another.** Replies that arrive after switching machine are ignored.
@@ -210,7 +211,9 @@ Tailscale HTTPS URL uses HTTP/2, which does not have this limit.
 A machine that is only used through a hub does not need web pages. `--headless`
 or `PI_WEB_HEADLESS=1` starts the same binary without them:
 
-- Pages, the login form and the frontend's files are not served.
+- Pages, the login form, themes, sounds and push notifications are not served. Every other path answers 404 in plain text.
+- It does not start without `PI_WEB_TOKEN`, and accepts the token only in a header (`Authorization: Bearer` or `X-Pi-Token`), as a hub sends it. Cookies and `?token=` are ignored.
+- It is not a hub: `/m/…` and `/api/machines` answer 403.
 - `/api/…` and `/events` work as before, with the same token. Schedules, session titles and everything else on the server keep running.
 - Nothing changes on the hub: it always serves its own pages for `/m/<id>/…`.
 - `/api/machine-info` reports `"headless": true`.

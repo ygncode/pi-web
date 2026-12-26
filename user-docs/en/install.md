@@ -272,7 +272,7 @@ Each session still runs on its own machine, and the message box shows which one.
 **Settings** on the pi-web you open manages all of your machines.
 
 - **One set for all machines:** theme, fonts, language, sounds, notifications and what sessions show. Change it once and it applies to every machine's sessions.
-- **Separate for each machine:** default model, MCP servers, schedules, session titles and a few other options. These sections have a **Machine** menu at the top. Choose a machine there, then change its settings.
+- **Separate for each machine:** default model, MCP servers, schedules, session titles and a few other options. Choose a machine at the top of the section, then change its settings. **Schedules** lists all machines at once.
 
 The **Schedules** page lists the schedules of every machine. Each one runs on the machine it belongs to, and only while pi-web is running there.
 
@@ -310,7 +310,7 @@ Add the machine to your main pi-web first and check that its status is **Ready**
 
 **Turn it off.** Remove the line, then run `/pi-web restart` again.
 
-If you start pi-web by hand, use `pi-web --headless` instead.
+If you start pi-web by hand, use `pi-web --headless` instead. Headless mode needs a token: pi-web does not start without one.
 
 > While a machine is headless and your main pi-web is off, you cannot reach that machine from a browser. You can still use pi in its terminal.
 

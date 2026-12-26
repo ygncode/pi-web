@@ -31,8 +31,9 @@ const TERMINAL_LIVE = "pi-web:v1:terminal-live:enabled";
 const PER_MACHINE_SECTIONS = ["defaultModel", "mcpServers", "sessionTitles", "machineOptions"];
 
 const pane = (page: Page) => page.locator(".settings-pane");
-const chooser = (page: Page) =>
-  pane(page).getByRole("combobox", { name: "Machine", exact: true });
+const chooser = (page: Page) => pane(page).getByRole("group", { name: "Machine", exact: true });
+const machineRadio = (page: Page, id: string) =>
+  chooser(page).locator(`[data-settings-machine="${id}"]`);
 const modelSelect = (page: Page) =>
   pane(page).getByRole("combobox", { name: "Default model", exact: true });
 const thinkingSelect = (page: Page) =>
@@ -113,8 +114,8 @@ test.describe("settings of several machines", () => {
 
   async function openSection(page: Page, section: string, machine: Machine = "hub") {
     await page.goto(hubUrl(`/settings?section=${section}`));
-    await expect(chooser(page)).toHaveValue("");
-    if (machine === "remote") await chooser(page).selectOption(REMOTE_ID);
+    await expect(machineRadio(page, "")).toBeChecked();
+    if (machine === "remote") await machineRadio(page, REMOTE_ID).check();
   }
 
   /** Runs `change` for each machine in turn; the other must stay exactly as it was. */
@@ -209,7 +210,7 @@ test.describe("settings of several machines", () => {
     await openSection(page, "mcpServers");
     await page.getByRole("button", { name: "Add server" }).click();
     await page.locator('[data-mcp-field="name"]').fill("only-for-the-hub");
-    await chooser(page).selectOption(REMOTE_ID);
+    await machineRadio(page, REMOTE_ID).check();
     await expect(page.locator('[data-mcp-server="remote-server"]')).toBeVisible();
     await expect(page.locator("[data-mcp-form]")).toHaveCount(0);
     expect(await dataOf("hub")).toEqual(before.hub);
@@ -237,16 +238,16 @@ test.describe("settings of several machines", () => {
   test("the chooser starts on the page's machine and survives a reload", async ({ page }) => {
     for (const section of PER_MACHINE_SECTIONS) {
       await page.goto(hubUrl(`/settings?section=${section}`));
-      await expect(chooser(page), section).toHaveValue("");
-      await expect(chooser(page).locator("option:checked")).toHaveText(hubName);
+      await expect(chooser(page).getByRole("radio"), section).toHaveCount(2);
+      await expect(chooser(page).getByRole("radio", { name: hubName }), section).toBeChecked();
       await page.goto(remoteUrl(`/settings?section=${section}`));
-      await expect(chooser(page), section).toHaveValue(REMOTE_ID);
+      await expect(machineRadio(page, REMOTE_ID), section).toBeChecked();
     }
 
     await openSection(page, "mcpServers", "remote");
     await expect(page.locator('[data-mcp-server="remote-server"]')).toBeVisible();
     await page.reload();
-    await expect(chooser(page)).toHaveValue(REMOTE_ID);
+    await expect(machineRadio(page, REMOTE_ID)).toBeChecked();
     await expect(page.locator('[data-mcp-server="remote-server"]')).toBeVisible();
     await expect(page.locator('[data-mcp-server="hub-server"]')).toHaveCount(0);
   });
@@ -274,18 +275,16 @@ test.describe("settings of several machines", () => {
         pane(page).getByText("Can't change these settings now: Offline."),
         section,
       ).toBeVisible();
-      // Whatever is still shown for it cannot be changed.
-      const controls = pane(page).locator("input, select, button, textarea");
-      for (const control of await controls.all()) {
-        if (await control.evaluate((el, id) => (el as HTMLSelectElement).value === id, REMOTE_ID)) {
-          continue; // the chooser itself
-        }
-        await expect(control, section).toBeDisabled();
-      }
+      // Nothing is left to edit: only the chooser and Try again.
+      await expect(
+        pane(page).locator("input:not([type=radio]), select, textarea"),
+        section,
+      ).toHaveCount(0);
+      await expect(pane(page).getByRole("button"), section).toHaveText(["Try again"]);
     }
 
     await openSection(page, "defaultModel", "remote");
-    await chooser(page).selectOption("");
+    await machineRadio(page, "").check();
     await modelSelect(page).selectOption({ label: HUB_MODEL });
     await expect
       .poll(() => readJson(machines.hub, "settings.json").defaultModel)
@@ -344,7 +343,7 @@ test.describe("settings of several machines", () => {
             .click();
           const editor = page.getByRole("dialog", { name: "New schedule" });
           await editor
-            .getByLabel("Machine", { exact: true })
+            .getByRole("combobox", { name: "Machine", exact: true })
             .selectOption(machine === "hub" ? "" : REMOTE_ID);
           await editor.getByTestId("schedule-name").fill(name);
           await editor.getByTestId("schedule-instructions").fill("Say hello");
@@ -406,7 +405,7 @@ test.describe("settings of one machine", () => {
     await card(page, "Only job").getByRole("button", { name: "Edit" }).click();
     const editor = page.getByRole("dialog", { name: "Edit schedule" });
     await expect(editor.getByTestId("schedule-name")).toHaveValue("Only job");
-    await expect(editor.getByLabel("Machine", { exact: true })).toHaveCount(0);
+    await expect(editor.getByRole("combobox", { name: "Machine", exact: true })).toHaveCount(0);
   });
 
   test("the default model is saved", async ({ page }) => {
