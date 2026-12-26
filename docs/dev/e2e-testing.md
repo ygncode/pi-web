@@ -277,16 +277,23 @@ tmux session, with answers from pi-ai's faux provider. It never touches
 
 ## CI
 
-The `e2e` job in `.github/workflows/ci.yml`: `npm ci` →
-`playwright install --with-deps chromium firefox webkit` → `make build` →
-`npx playwright test`. The HTML report + traces upload as artifacts on failure
-(`trace: on-first-retry`, `retries: 1` in CI).
+Three jobs in `.github/workflows/ci.yml`:
 
-The job runs on a pinned `ubuntu-24.04` runner rather than `ubuntu-latest`:
-Playwright only installs browsers on OS versions it knows, so a runner image
-bump can break the job until `@playwright/test` catches up. Move the runner and
-the Playwright version together. The browser cache key includes the runner
-image OS and the `e2e/package-lock.json` hash, so changing either invalidates it.
+1. `E2E build` runs `make build` once and passes the binary on as an artifact.
+2. `E2E shard N` runs `npx playwright test --shard=N/<total>` with 4 workers in the
+   Playwright container image, which has the browsers and their OS libraries. The
+   number of shards is the length of the `shard` list in the matrix.
+3. `E2E (Playwright)` succeeds only if every shard did. It is the one status to
+   look at. When a shard fails, it merges the shard reports into one HTML report
+   with traces, the `playwright-report` artifact (`trace: on-first-retry`,
+   `retries: 1` in CI).
+
+The image tag must have the same version as `@playwright/test` in
+`e2e/package-lock.json`: change them together.
+
+Standard runners come with different CPU models, and two runs of the same commit
+can differ by a quarter in test time. Each shard prints its CPU model; compare it
+before you read a change in duration as a speed-up or a regression.
 
 ## Adding a test
 
