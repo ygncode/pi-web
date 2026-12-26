@@ -10,6 +10,7 @@ import (
 	"path"
 	"strconv"
 	"strings"
+	"sync"
 
 	"pi-web/internal/render"
 )
@@ -108,7 +109,7 @@ func gzipJS(js string) []byte {
 
 type staticAsset struct {
 	raw         []byte
-	compressed  []byte
+	compressed  func() []byte // nil when not worth compressing
 	contentType string
 }
 
@@ -148,9 +149,9 @@ func assetTypeFor(name string) assetType {
 
 // ServeStaticAssets serves hashed Vite chunks (lazy hljs chunk, rolldown
 // runtime, any emitted CSS/fonts/wasm) from the embed FS with a Content-Type
-// matching the file extension. Compressible assets are gzipped at startup.
+// matching the file extension. A compressible asset is gzipped once, on its first
+// request: doing all of them here would hold up every start.
 func ServeStaticAssets(dfs fs.FS) http.HandlerFunc {
-	// Pre-load and compress all assets at startup.
 	cache := make(map[string]staticAsset)
 	entries, _ := fs.ReadDir(dfs, "assets")
 	for _, e := range entries {
@@ -164,7 +165,7 @@ func ServeStaticAssets(dfs fs.FS) http.HandlerFunc {
 		kind := assetTypeFor(e.Name())
 		asset := staticAsset{raw: raw, contentType: kind.contentType}
 		if kind.compressible {
-			asset.compressed = gzipJS(string(raw))
+			asset.compressed = sync.OnceValue(func() []byte { return gzipJS(string(raw)) })
 		}
 		cache[e.Name()] = asset
 	}
@@ -189,7 +190,7 @@ func ServeStaticAssets(dfs fs.FS) http.HandlerFunc {
 		w.Header().Set("Vary", "Accept-Encoding")
 		if acceptsGzip(r.Header.Get("Accept-Encoding")) {
 			w.Header().Set("Content-Encoding", "gzip")
-			_, _ = w.Write(asset.compressed)
+			_, _ = w.Write(asset.compressed())
 		} else {
 			_, _ = w.Write(asset.raw)
 		}
@@ -229,7 +230,7 @@ func acceptsGzip(acceptEncoding string) bool {
 
 func ServeJS(js string, immutable bool) http.HandlerFunc {
 	raw := []byte(js)
-	compressed := gzipJS(js)
+	compressed := sync.OnceValue(func() []byte { return gzipJS(js) })
 	return func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/javascript; charset=utf-8")
 		if immutable {
@@ -240,7 +241,7 @@ func ServeJS(js string, immutable bool) http.HandlerFunc {
 		w.Header().Set("Vary", "Accept-Encoding")
 		if acceptsGzip(r.Header.Get("Accept-Encoding")) {
 			w.Header().Set("Content-Encoding", "gzip")
-			_, _ = w.Write(compressed)
+			_, _ = w.Write(compressed())
 		} else {
 			_, _ = w.Write(raw)
 		}
