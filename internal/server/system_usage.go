@@ -17,10 +17,12 @@ const (
 	systemUsageMinInterval = time.Second
 	// An older baseline would average CPU over a time nobody was looking.
 	systemUsageMaxInterval = 10 * time.Second
+	// Without a usable baseline, CPU is measured over this time instead.
+	systemUsageSample = 250 * time.Millisecond
 )
 
-// systemUsage is how busy the whole machine is, 0-100. CPUPercent is nil until
-// there are two readings to compare.
+// systemUsage is how busy the whole machine is, 0-100. CPUPercent is nil when
+// two readings cannot be compared.
 type systemUsage struct {
 	CPUPercent    *float64 `json:"cpuPercent"`
 	MemoryPercent float64  `json:"memoryPercent"`
@@ -73,8 +75,19 @@ func (m *systemUsageMeter) get(ctx context.Context, now time.Time) (systemUsage,
 	if err != nil {
 		return systemUsage{}, err
 	}
+	if m.at.IsZero() || since < 0 || since > systemUsageMaxInterval {
+		m.last = reading
+		select {
+		case <-time.After(systemUsageSample):
+		case <-ctx.Done():
+			return systemUsage{}, ctx.Err()
+		}
+		if reading, err = read(ctx); err != nil {
+			return systemUsage{}, err
+		}
+	}
 	usage := systemUsage{MemoryPercent: reading.memoryPercent}
-	if elapsed := reading.total - m.last.total; !m.at.IsZero() && since >= 0 && since <= systemUsageMaxInterval && elapsed > 0 {
+	if elapsed := reading.total - m.last.total; elapsed > 0 {
 		percent := math.Min(100, math.Max(0, (reading.busy-m.last.busy)/elapsed*100))
 		usage.CPUPercent = &percent
 	}
