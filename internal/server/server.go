@@ -307,11 +307,22 @@ func initDB(agentDir string) (*sql.DB, error) {
 		{"chat_queue_images table", chatqueue.ImagesTableDDL},
 		{"chat_queue_state table", chatqueue.StateTableDDL},
 	}
+	// One transaction, because every commit waits for the disk. IMMEDIATE, so that
+	// busy_timeout applies when another pi-web is writing. The pool has a single
+	// connection, so all of these run on it.
+	if _, err := db.Exec(`BEGIN IMMEDIATE`); err != nil {
+		db.Close()
+		return nil, fmt.Errorf("begin schema: %w", err)
+	}
 	for _, s := range schema {
 		if _, err := db.Exec(s.stmt); err != nil {
 			db.Close()
 			return nil, fmt.Errorf("create %s: %w", s.name, err)
 		}
+	}
+	if _, err := db.Exec(`COMMIT`); err != nil {
+		db.Close()
+		return nil, fmt.Errorf("commit schema: %w", err)
 	}
 	migrateLegacyBtwSession(db)
 	return db, nil
