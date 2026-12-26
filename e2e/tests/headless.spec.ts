@@ -15,7 +15,7 @@ import {
   startTwoMachines,
   type TwoMachines,
 } from "../lib/machines";
-import { realWorkingDir } from "../lib/sessions";
+import { realWorkingDir, releaseRun } from "../lib/sessions";
 
 // A headless remote serves no web pages of its own; the hub still uses all of it.
 
@@ -48,9 +48,11 @@ test.describe("a headless remote", () => {
 
     await page.goto(remoteUrl(`/session?id=${SESSION}`));
     await expect(page.locator("#messages")).toContainText("Written on the headless remote");
-    await sendMessage(page, "hello headless [[textend:2000]]");
+    await sendMessage(page, "hello headless [[textend:held]]");
     // The preview comes over the event stream, before the reply is in the file.
     await expect(page.locator("#chat-preview-stream")).toContainText("Stub reply: hello headless");
+    expect(Object.values(sessionFiles(machines.remote)).join()).not.toContain("Stub reply");
+    releaseRun(machines.remote.agentDir, SESSION);
     await expect(page.locator("#chat-preview-stream")).toHaveCount(0, { timeout: 20_000 });
     await expect(page.locator("#messages")).toContainText("Stub reply: hello headless");
     expect(Object.values(sessionFiles(machines.remote)).join()).toContain("Stub reply: hello headless");

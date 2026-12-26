@@ -123,3 +123,8 @@ export function appendEntry(sessionsDir: string, name: string, entry: unknown): 
   const dir = join(sessionsDir, "--home-user-demo-project--");
   appendFileSync(join(dir, name), JSON.stringify(entry) + "\n");
 }
+
+/** Ends a run started with [[textend:held]]. */
+export function releaseRun(agentDir: string, sessionId: string): void {
+  writeFileSync(join(agentDir, `${sessionId}.run-release`), "");
+}

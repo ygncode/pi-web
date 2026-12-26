@@ -38,12 +38,18 @@ test.describe("CPU and memory beside btw", () => {
       if (pathname.endsWith("/api/system-usage")) asked.push(pathname);
     });
     const usage = page.locator("[data-system-usage]");
+    await page.clock.install(); // to skip the 2 seconds between refreshes
 
     await page.goto(`${machines.hub.baseURL}/m/pirc/session?id=on-remote.jsonl`);
     await expect(usage).toHaveText(/CPU \d+%\s+MEM \d+%/, { timeout: 10_000 });
     await expect(usage).toHaveAttribute("title", /pirc/);
     await expect(usage).toBeInViewport({ ratio: 1 });
-    await expect.poll(() => asked.length, { timeout: 10_000 }).toBeGreaterThan(2);
+    await expect
+      .poll(async () => {
+        await page.clock.runFor(2000);
+        return asked.length;
+      })
+      .toBeGreaterThan(2);
     expect(new Set(asked)).toEqual(new Set(["/m/pirc/api/system-usage"]));
     // Nothing in the bar may overlap or push the page wider.
     const box = (await usage.boundingBox())!;
@@ -70,7 +76,9 @@ test.describe("CPU and memory beside btw", () => {
     asked.length = 0;
     await page.goto(`${machines.hub.baseURL}/m/pirc/session?id=on-remote.jsonl`);
     await expect(page.locator("#messages")).toContainText("Written on the remote");
-    await page.waitForTimeout(2500); // longer than one refresh
+    await page.clock.runFor(10_000); // several refreshes
+    // A request made meanwhile would have been seen before this one.
+    await page.evaluate(() => fetch("/api/machine-info"));
     await expect(usage).toHaveCount(0);
     expect(asked).toEqual([]);
   });

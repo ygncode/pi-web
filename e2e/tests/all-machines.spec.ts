@@ -21,7 +21,7 @@ import {
   type TwoMachines,
 } from "../lib/machines";
 import { launchServer, stopServerAndWait } from "../lib/server";
-import { realWorkingDir } from "../lib/sessions";
+import { realWorkingDir, releaseRun } from "../lib/sessions";
 
 // "All machines", on by default once a machine is added: one page lists the
 // projects and sessions of every machine. machines.spec.ts covers the rest.
@@ -201,7 +201,13 @@ test.describe("all machines", () => {
     await openSidebar(page);
     await expandProject(page, REMOTE_ID);
     await row(page, REMOTE_ID, TWIN).hover();
-    await page.waitForTimeout(500); // a prefetch would start on hover
+    // Hovering a session of the page's own machine does prefetch it, so by then
+    // the remote one would have been requested too.
+    const prefetch = page.waitForRequest((request) =>
+      request.url().startsWith(machines.hub.baseURL + `/api/session?id=${TWIN}`),
+    );
+    await row(page, "", TWIN).hover();
+    await prefetch;
     expect(remoteSessionLoads).toEqual([]);
 
     await row(page, REMOTE_ID, TWIN).click();
@@ -313,12 +319,13 @@ test.describe("all machines", () => {
 
     // Not [[slow:…]]: it writes nothing until it ends, and only a write makes
     // the server announce a run.
-    await startRun(machines.remote, REMOTE_TOKEN, TWIN, "work [[steps:6:1000]]");
+    await startRun(machines.remote, REMOTE_TOKEN, TWIN, "work [[textend:held]]");
     await expect(spinner(REMOTE_ID)).toBeVisible();
     await expect(
       group(page, REMOTE_ID).locator("[data-project-running-spinner]").first(),
     ).toBeVisible();
     await expect(spinner("")).toHaveCount(0);
+    releaseRun(machines.remote.agentDir, TWIN);
     await expect(spinner(REMOTE_ID)).toHaveCount(0, { timeout: 20_000 });
 
     await api(machines.remote, REMOTE_TOKEN, `/api/rename-session?id=${TWIN}`, {

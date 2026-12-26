@@ -366,10 +366,17 @@ test.describe("settings of several machines", () => {
 
   test("Settings and Schedules open no stream per machine", async ({ page }) => {
     await watchStreams(page);
-    for (const path of ["/schedules", "/settings?section=schedules", "/settings?section=defaultModel"]) {
+    await page.clock.install();
+    for (const { path, remote } of [
+      { path: "/schedules", remote: page.getByRole("heading", { name: REMOTE_ID }) },
+      { path: "/settings?section=schedules", remote: page.getByRole("heading", { name: REMOTE_ID }) },
+      { path: "/settings?section=defaultModel", remote: machineRadio(page, REMOTE_ID) },
+    ]) {
       await page.goto(hubUrl(path));
       await expect.poll(() => openStreams(page)).toContain("/events?id=__all__");
-      await page.waitForTimeout(500); // time for a stream too many to open
+      // A stream too many could open once the machines are listed, or on a timer.
+      await expect(remote).toBeVisible();
+      await page.clock.runFor(30_000);
       expect((await openStreams(page)).length, path).toBeLessThanOrEqual(2);
     }
   });
