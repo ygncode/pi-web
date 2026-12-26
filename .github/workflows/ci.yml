@@ -1,99 +1,13 @@
-name: CI timing experiment
+name: CI setup experiment
 on:
   push:
-    branches: ['e2e-speed-ci-exp']
+    branches: ['e2e-speed-ci-setup']
 permissions:
   contents: read
 concurrency:
   group: ci-exp-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  workers:
-    name: w${{ matrix.workers }} rep${{ matrix.rep }}
-    runs-on: ubuntu-24.04
-    strategy:
-      fail-fast: false
-      matrix:
-        workers: [2, 3, 4, 6, 8]
-        rep: [1, 2]
-    steps:
-      - uses: actions/checkout@v6
-      - run: nproc; free -m; lscpu | head -25; df -h / /dev/shm
-      - uses: actions/setup-go@v6
-        with: { go-version-file: go.mod }
-      - uses: actions/setup-node@v6
-        with: { node-version: '20', cache: npm, cache-dependency-path: e2e/package-lock.json }
-      - run: npm ci
-        working-directory: e2e
-      - id: img
-        run: echo "os=${ImageOS:-unknown}" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache/restore@v5
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.img.outputs.os }}-${{ hashFiles('e2e/package-lock.json') }}
-      - run: npx playwright install --with-deps chromium firefox webkit
-        working-directory: e2e
-      - run: make build
-      - name: Run
-        working-directory: e2e
-        run: |
-          ./exp/cpu.sh > cpu.txt & sampler=$!
-          PROF_OUT=$PWD/prof.json npx playwright test --workers=${{ matrix.workers }} --reporter=./exp/rep.cjs,list > out.txt 2>&1; code=$?
-          kill $sampler
-          tail -60 out.txt; exit $code
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: w${{ matrix.workers }}-r${{ matrix.rep }}
-          path: |
-            e2e/prof.json
-            e2e/cpu.txt
-            e2e/out.txt
-
-  setup-apt:
-    name: setup ${{ matrix.variant }}
-    runs-on: ubuntu-24.04
-    strategy:
-      fail-fast: false
-      matrix:
-        variant: [default, noman, norecommends]
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
-        with: { node-version: '20', cache: npm, cache-dependency-path: e2e/package-lock.json }
-      - run: npm ci
-        working-directory: e2e
-      - id: img
-        run: echo "os=${ImageOS:-unknown}" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache/restore@v5
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.img.outputs.os }}-${{ hashFiles('e2e/package-lock.json') }}
-      - if: matrix.variant != 'default'
-        run: |
-          echo 'set man-db/auto-update false' | sudo debconf-communicate
-          sudo rm -f /var/lib/man-db/auto-update
-          echo 'force-unsafe-io' | sudo tee /etc/dpkg/dpkg.cfg.d/unsafe-io
-      - if: matrix.variant != 'norecommends'
-        name: DEPS
-        run: npx playwright install-deps chromium firefox webkit
-        working-directory: e2e
-      - if: matrix.variant == 'norecommends'
-        name: DEPS (dry-run list, webkit)
-        working-directory: e2e
-        run: |
-          npx playwright install-deps --dry-run chromium firefox webkit
-          pkgs=$(npx playwright install-deps --dry-run chromium firefox webkit | grep -oP 'no-install-recommends \K[^"]*')
-          missing=$(for p in $pkgs; do dpkg -s $p >/dev/null 2>&1 || echo $p; done)
-          echo missing: $missing
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends --no-upgrade $missing | tail -5
-      - name: Build
-        run: make build
-      - name: Smoke
-        working-directory: e2e
-        run: npx playwright test tests/version.spec.ts tests/bootstrap.spec.ts
-
   build:
     runs-on: ubuntu-24.04
     steps:
@@ -106,10 +20,10 @@ jobs:
       - uses: actions/upload-artifact@v7
         with: { name: pi-web-binary, path: pi-web, compression-level: 1 }
 
-  setup-container:
-    name: setup container
+  container-artifact:
     needs: build
     runs-on: ubuntu-24.04
+    strategy: { fail-fast: false, matrix: { rep: [1, 2, 3] } }
     container:
       image: mcr.microsoft.com/playwright:v1.66.0-noble
       options: --ipc=host --init
@@ -117,12 +31,59 @@ jobs:
       HOME: /root
     steps:
       - uses: actions/checkout@v6
-      - run: node --version; python3 --version; which git make
+      - run: node --version; python3 --version; git --version; id; fc-list | wc -l
       - run: npm ci
         working-directory: e2e
       - uses: actions/download-artifact@v8
         with: { name: pi-web-binary }
       - run: chmod +x pi-web
+      - name: Smoke
+        working-directory: e2e
+        run: npx playwright test tests/version.spec.ts tests/bootstrap.spec.ts
+
+  container-build:
+    runs-on: ubuntu-24.04
+    strategy: { fail-fast: false, matrix: { rep: [1, 2, 3] } }
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.0-noble
+      options: --ipc=host --init
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
+        with: { go-version-file: go.mod }
+      - run: npm ci
+        working-directory: e2e
+      - run: npm ci && npm run build
+        working-directory: web
+      - run: git config --global --add safe.directory "$PWD" && go build -o pi-web ./cmd/pi-web
+      - name: Smoke
+        working-directory: e2e
+        run: npx playwright test tests/version.spec.ts tests/bootstrap.spec.ts
+
+  parallel-setup:
+    runs-on: ubuntu-24.04
+    strategy: { fail-fast: false, matrix: { rep: [1, 2, 3] } }
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
+        with: { go-version-file: go.mod }
+      - uses: actions/setup-node@v6
+        with: { node-version: '20', cache: npm, cache-dependency-path: e2e/package-lock.json }
+      - id: img
+        run: echo "os=${ImageOS:-unknown}" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v5
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.img.outputs.os }}-${{ hashFiles('e2e/package-lock.json') }}
+      - run: npm ci
+        working-directory: e2e
+      - name: deps and build together
+        run: |
+          make build > build.log 2>&1 & build=$!
+          (cd e2e && npx playwright install-deps chromium firefox webkit >/dev/null)
+          wait $build
       - name: Smoke
         working-directory: e2e
         run: npx playwright test tests/version.spec.ts tests/bootstrap.spec.ts
