@@ -448,7 +448,9 @@ test.describe("incremental live updates", () => {
         __seen: boolean;
         __stop: boolean;
         __reloads: number;
+        __frames: number;
       };
+      w.__frames = 0;
       w.__reloads = 0;
       window.addEventListener("pi-session-reload", () => (w.__reloads += 1));
       w.__gaps = 0;
@@ -459,6 +461,7 @@ test.describe("incremental live updates", () => {
         const visible = (document.querySelector("#messages")?.textContent || "").includes(text);
         if (visible) w.__seen = true;
         else if (w.__seen) w.__gaps += 1;
+        w.__frames += 1;
         requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
@@ -467,6 +470,13 @@ test.describe("incremental live updates", () => {
     await page.locator("#pi-chat-message").fill("Explain it [[textend:held]]");
     await page.locator("#pi-chat-send").click();
     const reloads = () => page.evaluate(() => (window as unknown as { __reloads: number }).__reloads);
+    // A busy browser can go without a frame for longer than a stage of this test
+    // takes, so give the sampler above frames to look at before moving on.
+    const sampleFrames = async () => {
+      const frames = () => page.evaluate(() => (window as unknown as { __frames: number }).__frames);
+      const sampled = await frames();
+      await expect.poll(frames, { timeout: 15000 }).toBeGreaterThan(sampled + 2);
+    };
     // The reload for the user's own entry is over before the reply starts, so
     // the next one is the one the finished preview triggers.
     await expect(page.locator(`#messages-list [id^="entry-"]`, { hasText: "Explain it" })).toHaveCount(1, {
@@ -481,6 +491,7 @@ test.describe("incremental live updates", () => {
     await expect(preview).toHaveClass(/done/);
     // The entry is not written yet; the done reload has come and gone.
     await expect.poll(reloads, { timeout: 15000 }).toBeGreaterThan(before);
+    await sampleFrames();
     await expect(preview).toContainText(reply);
     await expect(page.locator(`#messages-list [id^="entry-"]`, { hasText: reply })).toHaveCount(0);
 
@@ -490,6 +501,7 @@ test.describe("incremental live updates", () => {
     releaseRun(file.id);
     await expect(page.locator("#pi-chat-status")).toHaveText("idle", { timeout: 15000 });
     await expect(preview).toHaveCount(0);
+    await sampleFrames();
 
     const result = await page.evaluate(() => {
       const w = window as unknown as { __gaps: number; __seen: boolean; __stop: boolean };
