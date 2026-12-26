@@ -285,16 +285,18 @@ Three jobs in `.github/workflows/ci.yml`:
 2. `E2E shard N` runs `npx playwright test --shard=N/<total>` with 4 workers in the
    Playwright container image, which has the browsers and their OS libraries. The
    number of shards is the length of the `shard` list in the matrix.
-3. `E2E (Playwright)` succeeds only if every shard did. It is the one status to
-   look at. When a shard fails, it merges the shard reports into one HTML report
-   with traces, the `playwright-report` artifact (`trace: on-first-retry`,
-   `retries: 1` in CI).
+3. `E2E (Playwright)` succeeds only if every shard did: a failed, cancelled or
+   skipped shard fails it. It is the one status to look at. It merges the shard
+   reports into one HTML report with traces, the `playwright-report` artifact
+   (`trace: on-first-retry`), and its summary page lists every failed and flaky
+   test. CI retries a failed test once, so look there for tests that only passed
+   on the second try.
 
-The image tag must have the same version as `@playwright/test` in
-`e2e/package-lock.json`: change them together.
+The image tag is read from `@playwright/test` in `e2e/package-lock.json`, so the
+browsers always match the installed Playwright version.
 
 Standard runners come with different CPU models, and two runs of the same commit
-can differ by a quarter in test time. Each shard prints its CPU model; compare it
+can differ by a quarter in test time. The jobs print their CPU model; compare it
 before you read a change in duration as a speed-up or a regression.
 
 ## Adding a test

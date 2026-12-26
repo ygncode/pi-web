@@ -81,9 +81,20 @@ jobs:
   e2e-build:
     name: E2E build
     runs-on: ubuntu-24.04
+    outputs:
+      playwright-version: ${{ steps.playwright.outputs.version }}
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+
+      - name: Log CPU model
+        run: grep -m1 'model name' /proc/cpuinfo
+
+      - name: Read locked Playwright version
+        id: playwright
+        run: |
+          version=$(jq -er '.packages["node_modules/@playwright/test"].version' e2e/package-lock.json)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Set up Go
         uses: actions/setup-go@v6
@@ -106,16 +117,18 @@ jobs:
           name: pi-web-binary
           path: pi-web
           compression-level: 1
-          retention-days: 1
+          retention-days: 7
+          overwrite: true
 
   e2e-shard:
     name: E2E shard ${{ matrix.shard }}
     needs: e2e-build
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     container:
-      # Has the browsers and their OS libraries. Keep the version equal to
-      # @playwright/test in e2e/package-lock.json.
-      image: mcr.microsoft.com/playwright:v1.66.0-noble
+      # Has the browsers and their OS libraries. The tag follows the lockfile,
+      # because each Playwright version only starts its own browser builds.
+      image: mcr.microsoft.com/playwright:v${{ needs.e2e-build.outputs.playwright-version }}-noble
       options: --ipc=host --init
     env:
       # Firefox refuses to start as root when HOME belongs to another user.
@@ -127,6 +140,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+
+      - name: Log CPU model
+        run: grep -m1 'model name' /proc/cpuinfo
 
       - name: Install e2e dependencies
         working-directory: e2e
@@ -142,9 +158,7 @@ jobs:
 
       - name: Run Playwright tests
         working-directory: e2e
-        run: |
-          grep -m1 'model name' /proc/cpuinfo
-          npx playwright test --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+        run: npx playwright test --shard=${{ matrix.shard }}/${{ strategy.job-total }}
 
       - name: Upload shard report
         if: ${{ !cancelled() }}
@@ -152,7 +166,8 @@ jobs:
         with:
           name: blob-report-${{ matrix.shard }}
           path: e2e/blob-report
-          retention-days: 1
+          retention-days: 7
+          overwrite: true
 
   # The one status to look at (or to require in branch protection).
   e2e:
@@ -161,33 +176,38 @@ jobs:
     needs: [e2e-build, e2e-shard]
     runs-on: ubuntu-24.04
     steps:
+      - name: Check that every shard passed
+        run: |
+          echo "build: ${{ needs.e2e-build.result }}, shards: ${{ needs.e2e-shard.result }}"
+          test "${{ needs.e2e-shard.result }}" = success
+
       - name: Checkout
-        if: ${{ needs.e2e-shard.result == 'failure' }}
+        if: ${{ !cancelled() && needs.e2e-build.result == 'success' }}
         uses: actions/checkout@v6
 
       - name: Download shard reports
-        if: ${{ needs.e2e-shard.result == 'failure' }}
+        if: ${{ !cancelled() && needs.e2e-build.result == 'success' }}
         uses: actions/download-artifact@v8
         with:
           pattern: blob-report-*
           path: e2e/blob-reports
           merge-multiple: true
 
+      # The summary lists flaky tests, so that a retry does not hide them.
       - name: Merge shard reports
-        if: ${{ needs.e2e-shard.result == 'failure' }}
+        if: ${{ !cancelled() && needs.e2e-build.result == 'success' }}
         working-directory: e2e
         run: |
           npm ci
-          npx playwright merge-reports --reporter=html,list ./blob-reports
+          npx playwright merge-reports --reporter=html,github ./blob-reports
+          npx playwright merge-reports --reporter=json ./blob-reports > report.json
+          node scripts/ci-summary.mjs report.json >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload Playwright report
-        if: ${{ needs.e2e-shard.result == 'failure' }}
+        if: ${{ !cancelled() && needs.e2e-build.result == 'success' }}
         uses: actions/upload-artifact@v7
         with:
           name: playwright-report
           path: e2e/playwright-report
           retention-days: 7
-
-      - name: Check that every shard passed
-        if: ${{ always() }}
-        run: test "${{ needs.e2e-shard.result }}" = success
+          overwrite: true
