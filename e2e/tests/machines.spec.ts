@@ -1,5 +1,7 @@
+import { randomUUID } from "node:crypto";
 import { basename } from "node:path";
 import type { Page } from "@playwright/test";
+import { releaseRun } from "../lib/chat";
 import { test, expect, collapseScratchpad, isMobileLayout } from "../lib/test";
 import {
   addRemote,
@@ -10,7 +12,7 @@ import {
   REMOTE_ENV,
   REMOTE_ID,
   REMOTE_TOKEN,
-  removeServer,
+  removeTwoMachines,
   seedHostileSession,
   seedSession,
   sendMessage,
@@ -33,7 +35,8 @@ import { realWorkingDir } from "../lib/sessions";
 // once has its own spec, all-machines.spec.ts.
 
 const HUB_SESSION = "on-hub.jsonl";
-const REMOTE_SESSION = "on-remote.jsonl";
+// Unique, because releaseRun() finds a held run by its session id alone.
+const REMOTE_SESSION = `on-remote-${randomUUID()}.jsonl`;
 
 test.describe("two machines", () => {
   let machines: TwoMachines;
@@ -54,8 +57,7 @@ test.describe("two machines", () => {
   });
 
   test.afterEach(async () => {
-    await removeServer(machines?.hub);
-    await removeServer(machines?.remote);
+    await removeTwoMachines(machines);
   });
 
   const hubUrl = (path: string) => machines.hub.baseURL + path;
@@ -76,7 +78,16 @@ test.describe("two machines", () => {
     if (await isMobileLayout(page)) await page.locator("#tree-toggle").click();
     await page.getByRole("tab", { name: "Outline" }).click();
     await expect(page.locator("#tree-container")).toContainText("Hostile session");
-    await page.waitForTimeout(1000); // the images need time to fail and fire onerror
+    // Every image on the page, then one more with the same URL, had time to fail.
+    await page.evaluate(async () => {
+      const failed = (image: HTMLImageElement) =>
+        new Promise((resolve) => image.addEventListener("error", resolve));
+      await Promise.all([...document.images].filter((image) => !image.complete).map(failed));
+      const last = new Image();
+      const lastFailed = failed(last);
+      last.src = "/nope";
+      await lastFailed;
+    });
 
     const pwned = await page.evaluate(() => (window as unknown as { pwned?: string[] }).pwned);
     expect(pwned ?? []).toEqual([]);
@@ -108,9 +119,14 @@ test.describe("two machines", () => {
 
     // The preview must arrive while the run is still open: a proxy that buffers
     // the event stream would only show the final entry.
-    await sendMessage(page, "hello remote [[textend:3000]]");
+    await sendMessage(page, "hello remote [[textend:held]]");
+    await expect(page.locator("#pi-chat-status")).toHaveText("running");
+    releaseRun(REMOTE_SESSION);
     await expect(page.locator("#chat-preview-stream")).toContainText("Stub reply: hello remote");
     expect(sessionFiles(machines.remote)[remoteFile()]).not.toContain("Stub reply");
+    releaseRun(REMOTE_SESSION);
+    await expect.poll(() => sessionFiles(machines.remote)[remoteFile()]).toContain("Stub reply");
+    releaseRun(REMOTE_SESSION);
     await expect(page.locator("#chat-preview-stream")).toHaveCount(0, { timeout: 20_000 });
     await expect(page.locator("#messages")).toContainText("Stub reply: hello remote");
 
@@ -233,8 +249,13 @@ test.describe("two machines", () => {
     await expect.poll(() => Object.keys(sessionFiles(machines.remote)).length).toBe(2);
 
     // Deleting names the machine, because the same project may exist on both.
-    // A session counts as running for a moment after a write.
-    await page.waitForTimeout(1500);
+    // A session counts as running for a moment after a write, and is then kept.
+    await expect
+      .poll(async () => {
+        const path = `/api/worker-status?id=${REMOTE_SESSION}`;
+        return (await (await api(machines.remote, REMOTE_TOKEN, path)).json()).state;
+      })
+      .toBe("idle");
     await rowMenu(REMOTE_SESSION, "Delete…");
     const dialog = page.getByRole("alertdialog");
     await expect(dialog).toContainText(REMOTE_ID);
@@ -261,6 +282,7 @@ test.describe("two machines", () => {
   });
 
   test("the remote goes offline and comes back", async ({ page }) => {
+    await page.clock.install();
     await addRemote(machines);
     await openRemoteSession(page);
     const port = Number(new URL(machines.remote.baseURL).port);
@@ -281,10 +303,9 @@ test.describe("two machines", () => {
       token: REMOTE_TOKEN,
       env: REMOTE_ENV,
     });
-    // The page notices by itself; no click on Try again.
-    await expect(page.locator("#messages")).toContainText("Written on the remote", {
-      timeout: 20_000,
-    });
+    // The page notices by itself within 5 seconds; no click on Try again.
+    await page.clock.runFor(5000);
+    await expect(page.locator("#messages")).toContainText("Written on the remote");
     await expect(unavailable(page, "machine_offline")).toHaveCount(0);
   });
 

@@ -1,11 +1,13 @@
 package server
 
 import (
+	"strings"
 	"sync"
 	"testing"
 	"time"
 
 	"pi-web/internal/chatqueue"
+	"pi-web/internal/rpc"
 	"pi-web/internal/workers"
 )
 
@@ -141,4 +143,72 @@ func TestDrainerKickIsNonBlocking(t *testing.T) {
 	case <-time.After(2 * time.Second):
 		t.Fatalf("kick should never block")
 	}
+}
+
+// The sweeper and the drainer's tick are not running here: only the run event
+// can wake the drainer.
+func TestRunEventsWakeTheDrainerWhenTheRunSettles(t *testing.T) {
+	fake := &fakeSender{status: workers.WorkerStatus{State: workers.WorkerStateRunning, Model: "m"}}
+	s, d, id := newDrainerServer(t, fake)
+	s.lastKnown = make(map[string]struct{})
+
+	s.BroadcastRunEvent(id, rpc.RunEvent{State: rpc.RunStateRunning})
+	if len(d.kickCh) != 0 {
+		t.Fatal("a starting run must not wake the drainer")
+	}
+
+	fake.status.State = workers.WorkerStateIdle
+	s.BroadcastRunEvent(id, rpc.RunEvent{State: rpc.RunStateIdle})
+	select {
+	case kicked := <-d.kickCh:
+		if kicked != id {
+			t.Fatalf("kicked %q, want %q", kicked, id)
+		}
+	default:
+		t.Fatal("a settled run must wake the drainer")
+	}
+}
+
+func TestDrainerLooksAgainAfterDispatch(t *testing.T) {
+	fake := &fakeSender{sendCh: make(chan struct{}, 2)}
+	s, d, id := newDrainerServer(t, fake)
+	s.chatQueue.Add(id, "alpha", "alpha", nil)
+
+	d.drainSession(id)
+
+	select {
+	case <-d.kickCh:
+	case <-time.After(2 * time.Second):
+		t.Fatal("expected a wake-up once the item was handed over")
+	}
+	if d.isDispatching(id) {
+		t.Fatal("still dispatching: the wake-up would be skipped")
+	}
+}
+
+// A run that writes nothing until its end has no file change to announce it:
+// only its run events tell the sidebars that it started and ended.
+func TestRunEventsAnnounceASilentRunToEveryTab(t *testing.T) {
+	fake := &fakeSender{status: workers.WorkerStatus{State: workers.WorkerStateRunning}}
+	s, _, id := newDrainerServer(t, fake)
+	s.lastKnown = make(map[string]struct{})
+	client := s.addClient(globalSessID)
+	defer s.removeClient(client)
+
+	expectDelta := func(running string) {
+		t.Helper()
+		select {
+		case msg := <-client.ch:
+			if !strings.HasPrefix(msg, "event: status-delta\n") || !strings.Contains(msg, `"running":`+running) {
+				t.Fatalf("got %q, want a status-delta with running %s", msg, running)
+			}
+		default:
+			t.Fatalf("no status-delta with running %s", running)
+		}
+	}
+	s.BroadcastRunEvent(id, rpc.RunEvent{State: rpc.RunStateRunning})
+	expectDelta("true")
+	fake.status.State = workers.WorkerStateIdle
+	s.BroadcastRunEvent(id, rpc.RunEvent{State: rpc.RunStateIdle})
+	expectDelta("false")
 }

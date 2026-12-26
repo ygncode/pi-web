@@ -1,3 +1,4 @@
+import { releaseRun } from "../lib/chat";
 import { test, expect, collapseScratchpad } from "../lib/test";
 import { buildSession, realWorkingDir, uniqueSessionName, writeIdleSession } from "../lib/sessions";
 
@@ -31,7 +32,7 @@ test.describe("queue with images (stubbed pi)", () => {
     await textarea.fill(`task A [[slow:${slowMs}]]`);
     await page.locator("#pi-chat-send").click();
     await expect(page.locator("#pi-chat-cancel")).toBeVisible();
-    return textarea;
+    return { textarea, id };
   }
 
   async function queueImageMessage(page, textarea, text, files) {
@@ -71,7 +72,7 @@ test.describe("queue with images (stubbed pi)", () => {
     page,
     sessionsDir,
   }, testInfo) => {
-    const textarea = await openRunningSession(page, sessionsDir, testInfo, "qimg-drain", 3000);
+    const { textarea, id } = await openRunningSession(page, sessionsDir, testInfo, "qimg-drain", "held");
     const msg = `qimg-drain-${testInfo.workerIndex}-${Date.now()}`;
     await queueImageMessage(page, textarea, msg, [
       { name: "a.png", mimeType: "image/png", buffer: PNG },
@@ -80,6 +81,7 @@ test.describe("queue with images (stubbed pi)", () => {
 
     await reloadAndSeeBadge(page, msg, 2);
     // Let the first run finish, then resume: the drainer sends the item.
+    releaseRun(id);
     await expect(page.locator("#messages")).toContainText("Stub reply: task A", { timeout: 20000 });
     await page.getByRole("button", { name: /^Resume$/ }).click();
     await expect(page.locator("#messages")).toContainText(
@@ -93,7 +95,7 @@ test.describe("queue with images (stubbed pi)", () => {
     page,
     sessionsDir,
   }, testInfo) => {
-    const textarea = await openRunningSession(page, sessionsDir, testInfo, "qimg-now", 30000);
+    const { textarea } = await openRunningSession(page, sessionsDir, testInfo, "qimg-now", 30000);
     const msg = `qimg-now-${testInfo.workerIndex}-${Date.now()}`;
     await queueImageMessage(page, textarea, msg, [
       { name: "a.gif", mimeType: "image/gif", buffer: GIF },
@@ -115,7 +117,7 @@ test.describe("queue with images (stubbed pi)", () => {
     page,
     sessionsDir,
   }, testInfo) => {
-    const textarea = await openRunningSession(page, sessionsDir, testInfo, "qimg-edit", 30000);
+    const { textarea } = await openRunningSession(page, sessionsDir, testInfo, "qimg-edit", 30000);
     await queueImageMessage(page, textarea, "", [
       { name: "a.png", mimeType: "image/png", buffer: PNG },
     ]);

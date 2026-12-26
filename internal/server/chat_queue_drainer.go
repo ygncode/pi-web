@@ -21,7 +21,7 @@ import (
 // Wake-up paths:
 //
 //   - kick(sessionID): called by the chat-queue HTTP handlers and by the
-//     status sweeper when a worker transitions to idle. Cheap and immediate.
+//     running-to-idle transition when a run settles. Cheap and immediate.
 //   - periodic tick: a safety net that catches sessions whose kick was
 //     dropped (the kick channel is bounded) or that ended up paused-then-
 //     unpaused via another tab.
@@ -199,7 +199,15 @@ func (d *queueDrainer) drainSession(sessionID string) {
 	} else {
 		d.setDispatching(sessionID, true)
 		started := d.server.startTask(func(taskCtx context.Context) {
-			defer d.setDispatching(sessionID, false)
+			sent := false
+			defer func() {
+				d.setDispatching(sessionID, false)
+				if sent {
+					// A short run can settle before Send returns, and its wake-up
+					// is skipped while dispatching, so look again now.
+					d.kick(sessionID)
+				}
+			}()
 			ctx, cancel := context.WithTimeout(taskCtx, d.dispatchTimeout)
 			defer cancel()
 			err := d.server.chatSender.Send(ctx, sessionID, resolved.Path, req)
@@ -214,6 +222,7 @@ func (d *queueDrainer) drainSession(sessionID string) {
 					"queue drainer: Send %s position %d failed: %v\n",
 					sessionID, item.Position, err)
 			}
+			sent = err == nil
 		})
 		if !started {
 			// Shutting down: the item was never sent, keep it for next start.

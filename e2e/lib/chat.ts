@@ -1,4 +1,16 @@
+import { writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import type { Page } from "@playwright/test";
+
+/**
+ * Let a "held" stub-pi run ("[[slow:held]]", "[[steps:N:held]]", …) go on to
+ * its next stage (see runReleasePath in the stub). Each call releases one
+ * stage: assert on that stage before releasing the next.
+ */
+export function releaseRun(id: string) {
+  writeFileSync(join(tmpdir(), `${id}.run-release`), "");
+}
 
 /**
  * Suspend the browser-local cleanup that removes steer chips when the session
