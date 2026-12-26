@@ -121,7 +121,7 @@ Each intentional skip carries a reason string, visible with
 
 1. Ensures `./pi-web` exists (CI builds it first; locally `make build` if missing).
 2. Creates a temp `PI_CODING_AGENT_DIR` and copies `e2e/fixtures/sessions/` into it.
-3. Picks a free port and starts `pi-web -host 127.0.0.1` (the `-host` flag skips
+3. Reserves a free port (`reservePort()`) and starts `pi-web -host 127.0.0.1` (the `-host` flag skips
    Tailscale auto-serve; auth is disabled).
 4. Prepends `e2e/lib/stub-pi/` to `PATH` so chat spawns the stub, never real pi.
 5. Writes `{ baseURL, sessionsDir, agentDir, pid }` to `e2e/.tmp/server.json`.
@@ -139,13 +139,15 @@ dir, token and stub `pi`:
 - `startTwoMachines(name, { hub, remote })` starts the pair; the callbacks seed
   each sessions dir before its server reads it. The hub gets
   `PI_WEB_MACHINES_ALLOW_LOOPBACK=1`, because the remote is on `127.0.0.1`. A third
-  argument adds environment variables per server.
+  argument adds environment variables per server. `removeTwoMachines()` stops both.
 - `addRemote()` adds the remote through the hub's API; `signIn()` gives the
   browser the hub's token. It never gets the remote's.
 - `sessionFiles(server)` returns every session file with its content. Compare it
   before and after to prove that a server was not written to.
 - To take a machine offline and back, use `stopServerAndWait()`, then
-  `launchServer(agentDir, port, …)` with the same port.
+  `launchServer(agentDir, port, …)` with the same port. The port stays reserved
+  meanwhile, for other workers and other runs on the computer too, and
+  `launchServer` fails if it is in use anyway (`test-server.spec.ts`).
 
 - `startRun()` starts a run on a server without a browser. Use `[[steps:N:MS]]` to
   see it as running: the server announces a run when the session file is written,

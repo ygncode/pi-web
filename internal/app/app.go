@@ -161,6 +161,12 @@ func Main(version string) {
 			}
 		}
 	}
+	// Before anything is announced: the address may belong to another program.
+	listener, err := net.Listen("tcp", addr)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "server error: %v\n", err)
+		os.Exit(1)
+	}
 	fmt.Printf("Pi Web -> %s\n", url)
 	if tailscaleURL != "" {
 		fmt.Printf("Tailscale HTTPS -> %s\n", tailscaleURL)
@@ -235,7 +241,7 @@ func Main(version string) {
 		shutdownCode <- code
 	}()
 
-	serveErr := httpServer.ListenAndServe()
+	serveErr := httpServer.Serve(listener)
 	if serveErr != nil && serveErr != http.ErrServerClosed {
 		fmt.Fprintf(os.Stderr, "server error: %v\n", serveErr)
 		os.Exit(1)

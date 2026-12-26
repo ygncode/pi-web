@@ -1,7 +1,7 @@
 import { mkdirSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, type Page } from "@playwright/test";
-import { startServer, stopServerAndWait, type ServerOptions, type StartedServer } from "./server";
+import { releasePort, startServer, stopServerAndWait, type ServerOptions, type StartedServer } from "./server";
 import { buildSession } from "./sessions";
 
 /** A hub and a remote on this computer, each with its own agent dir and token. */
@@ -57,27 +57,36 @@ export async function startTwoMachines(
   prepare: { hub?: (sessionsDir: string) => void; remote?: (sessionsDir: string) => void } = {},
   env: { hub?: Record<string, string>; remote?: Record<string, string> } = {},
 ): Promise<TwoMachines> {
-  const hub = await startQuietServer(`agent-${name}-hub`, {
-    token: HUB_TOKEN,
-    env: { PI_WEB_MACHINES_ALLOW_LOOPBACK: "1", ...env.hub },
-    prepare: prepare.hub,
-  });
-  try {
-    const remote = await startQuietServer(`agent-${name}-remote`, {
+  const [hub, remote] = await Promise.allSettled([
+    startQuietServer(`agent-${name}-hub`, {
+      token: HUB_TOKEN,
+      env: { PI_WEB_MACHINES_ALLOW_LOOPBACK: "1", ...env.hub },
+      prepare: prepare.hub,
+    }),
+    startQuietServer(`agent-${name}-remote`, {
       token: REMOTE_TOKEN,
       env: { ...REMOTE_ENV, ...env.remote },
       prepare: prepare.remote,
-    });
-    return { hub, remote };
-  } catch (err) {
-    await removeServer(hub);
-    throw err;
+    }),
+  ]);
+  if (hub.status === "fulfilled" && remote.status === "fulfilled") {
+    return { hub: hub.value, remote: remote.value };
   }
+  for (const server of [hub, remote]) {
+    if (server.status === "fulfilled") await removeServer(server.value);
+  }
+  throw hub.status === "rejected" ? hub.reason : (remote as PromiseRejectedResult).reason;
+}
+
+/** Stops both servers at once. Takes undefined, for when starting them failed. */
+export async function removeTwoMachines(machines: TwoMachines | undefined): Promise<void> {
+  await Promise.all([removeServer(machines?.hub), removeServer(machines?.remote)]);
 }
 
 export async function removeServer(server: StartedServer | undefined): Promise<void> {
   if (!server) return;
   await stopServerAndWait(server);
+  releasePort(server);
   rmSync(server.agentDir, { recursive: true, force: true });
 }
 
