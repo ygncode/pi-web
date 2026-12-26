@@ -1,4 +1,4 @@
-import { apiUrl } from '../shared/machine.js';
+import { apiUrl, currentMachineId } from '../shared/machine.js';
 import { getJSON, postJSON } from '../shared/api.js';
 
 // Frequency presets the editor offers. 'custom' surfaces a raw cron field;
@@ -91,26 +91,41 @@ export function describeFrequency(schedule, tr) {
   }
 }
 
-export function defaultFetchSchedules() {
-  return getJSON(apiUrl('/api/schedules'));
-}
-export function defaultFetchScheduleRuns(id) {
-  return getJSON(apiUrl('/api/schedule/runs?id=' + encodeURIComponent(id)));
-}
-export function defaultCreateSchedule(payload) {
-  return postJSON(apiUrl('/api/schedules'), payload);
-}
-export function defaultUpdateSchedule(id, payload) {
-  return postJSON(apiUrl('/api/schedule?id=' + encodeURIComponent(id)), payload);
-}
-export function defaultRunSchedule(id) {
-  return postJSON(apiUrl('/api/schedule/run?id=' + encodeURIComponent(id)), {});
-}
-export async function defaultDeleteSchedule(id, { fetchImpl = fetch } = {}) {
-  const response = await fetchImpl(apiUrl('/api/schedule?id=' + encodeURIComponent(id)), {
-    method: 'DELETE',
-    headers: { Accept: 'application/json' },
+const OTHER_MACHINE_TIMEOUT_MS = 20_000;
+
+// The proxy never gives up on a connected machine, so a stuck one would hold
+// more of the browser's few connections with every refresh.
+function getFrom(path, machineId = currentMachineId()) {
+  if (machineId === currentMachineId()) return getJSON(apiUrl(path, machineId));
+  const signal = AbortSignal.timeout?.(OTHER_MACHINE_TIMEOUT_MS);
+  return getJSON(apiUrl(path, machineId), {
+    fetchImpl: (url, init) => fetch(url, { ...init, signal }),
   });
+}
+
+export function defaultFetchSchedules(machineId) {
+  return getFrom('/api/schedules', machineId);
+}
+export function defaultFetchScheduleRuns(id, machineId) {
+  return getFrom('/api/schedule/runs?id=' + encodeURIComponent(id), machineId);
+}
+export function defaultCreateSchedule(payload, machineId) {
+  return postJSON(apiUrl('/api/schedules', machineId), payload);
+}
+export function defaultUpdateSchedule(id, payload, machineId) {
+  return postJSON(apiUrl('/api/schedule?id=' + encodeURIComponent(id), machineId), payload);
+}
+export function defaultRunSchedule(id, machineId) {
+  return postJSON(apiUrl('/api/schedule/run?id=' + encodeURIComponent(id), machineId), {});
+}
+export async function defaultDeleteSchedule(id, { fetchImpl = fetch, machineId } = {}) {
+  const response = await fetchImpl(
+    apiUrl('/api/schedule?id=' + encodeURIComponent(id), machineId),
+    {
+      method: 'DELETE',
+      headers: { Accept: 'application/json' },
+    },
+  );
   if (!response.ok) {
     let message = `HTTP ${response.status}`;
     try {
@@ -123,11 +138,11 @@ export async function defaultDeleteSchedule(id, { fetchImpl = fetch } = {}) {
   }
   return response.json();
 }
-export function defaultFetchModels() {
-  return getJSON(apiUrl('/api/models'));
+export function defaultFetchModels(machineId) {
+  return getFrom('/api/models', machineId);
 }
-export function defaultFetchRecent() {
-  return getJSON(apiUrl('/api/recent-locations'));
+export function defaultFetchRecent(machineId) {
+  return getFrom('/api/recent-locations', machineId);
 }
 
 // guessTimezone returns the browser's IANA timezone, falling back to ''.
