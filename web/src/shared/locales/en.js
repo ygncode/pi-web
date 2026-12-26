@@ -463,6 +463,17 @@ export default {
   'settings.terminalLiveHint':
     "When a session is also open in a terminal pi on this machine, show pi-web's answer streaming above its input box. Takes effect the next time the terminal opens the session.",
 
+  'settings.groupShared': 'All machines',
+  'settings.groupPerMachine': 'Per machine',
+  'settings.machineOptions': 'Other machine options',
+  'settings.machineUnavailable': "Can't change these settings now: {status}.",
+  'settings.machineLoadFailed': 'Could not load settings from {name}: {error}',
+  'settings.machineSaveFailed': 'Could not save on {name}: {error}',
+  'settings.defaultModel': 'Default model',
+  'settings.defaultModelHint': 'New sessions on this machine start with it.',
+  'settings.defaultThinking': 'Default thinking level',
+  'settings.defaultThinkingHint': 'Used when the model supports it.',
+  'settings.piDefault': "pi's own default",
   'settings.systemUsage': 'Show CPU and memory use',
   'settings.systemUsageHint':
     'Below the message box, for the machine the session runs on. Updates every 2 seconds.',
