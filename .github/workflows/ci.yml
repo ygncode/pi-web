@@ -31,7 +31,7 @@ jobs:
       HOME: /root
     steps:
       - uses: actions/checkout@v6
-      - run: node --version; python3 --version; git --version; id; fc-list | wc -l
+      - run: node --version; git --version; id; fc-list | wc -l; which fc-match && fc-match sans-serif && fc-match monospace; true
       - run: npm ci
         working-directory: e2e
       - uses: actions/download-artifact@v8
@@ -41,34 +41,12 @@ jobs:
         working-directory: e2e
         run: npx playwright test tests/version.spec.ts tests/bootstrap.spec.ts
 
-  container-build:
-    runs-on: ubuntu-24.04
-    strategy: { fail-fast: false, matrix: { rep: [1, 2, 3] } }
-    container:
-      image: mcr.microsoft.com/playwright:v1.66.0-noble
-      options: --ipc=host --init
-    env:
-      HOME: /root
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-go@v6
-        with: { go-version-file: go.mod }
-      - run: npm ci
-        working-directory: e2e
-      - run: npm ci && npm run build
-        working-directory: web
-      - run: git config --global --add safe.directory "$PWD" && go build -o pi-web ./cmd/pi-web
-      - name: Smoke
-        working-directory: e2e
-        run: npx playwright test tests/version.spec.ts tests/bootstrap.spec.ts
-
-  parallel-setup:
+  apt-lean:
+    needs: build
     runs-on: ubuntu-24.04
     strategy: { fail-fast: false, matrix: { rep: [1, 2, 3] } }
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/setup-go@v6
-        with: { go-version-file: go.mod }
       - uses: actions/setup-node@v6
         with: { node-version: '20', cache: npm, cache-dependency-path: e2e/package-lock.json }
       - id: img
@@ -77,13 +55,16 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.img.outputs.os }}-${{ hashFiles('e2e/package-lock.json') }}
+      - uses: actions/download-artifact@v8
+        with: { name: pi-web-binary }
+      - run: chmod +x pi-web
       - run: npm ci
         working-directory: e2e
-      - name: deps and build together
-        run: |
-          make build > build.log 2>&1 & build=$!
-          (cd e2e && npx playwright install-deps chromium firefox webkit >/dev/null)
-          wait $build
+      - run: npx playwright install-deps --dry-run chromium firefox webkit
+        working-directory: e2e
+      - name: DEPS
+        working-directory: e2e
+        run: npx playwright install-deps chromium firefox webkit > /dev/null; fc-match sans-serif; fc-match monospace
       - name: Smoke
         working-directory: e2e
         run: npx playwright test tests/version.spec.ts tests/bootstrap.spec.ts
