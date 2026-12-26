@@ -315,7 +315,8 @@ topic; `live-events.js` translates it to a `pi-queue-event` window event that
 `ChatComposer.svelte` listens for and re-fetches the queue from. That keeps
 multi-tab and drainer-driven changes (auto-dequeue, etc.) in sync without
 polling. An event that lands during a re-fetch causes one more, since the
-running one may have read the queue before that change.
+running one may have read the queue before that change. It also re-fetches
+each time the event stream opens, for changes made while it was not open.
 
 State lives in `web/src/components/session/chat/queue-store.svelte.js` (a
 Svelte 5 `$state` class with `items`, `paused`, `focusIndex`). The runtime glue
