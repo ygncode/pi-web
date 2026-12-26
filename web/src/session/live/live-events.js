@@ -289,6 +289,17 @@ export function wireSessionEvents({
       } catch (_) {}
     }
   });
+  // 'run' is fired when a pi-web run starts, moves to a tool, or settles. A
+  // start or end makes the composer refresh /api/worker-status at once.
+  eventSource.addEventListener('run', (event) => {
+    if (!windowImpl || !CustomEventImpl) return;
+    try {
+      if (JSON.parse(event.data).tool) return;
+      windowImpl.dispatchEvent(new CustomEventImpl('pi-run-event'));
+    } catch (error) {
+      onError(error);
+    }
+  });
   eventSource.onerror = onError;
   return eventSource;
 }
