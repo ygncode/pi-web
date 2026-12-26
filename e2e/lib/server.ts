@@ -16,19 +16,21 @@ function canListen(port: number): Promise<boolean> {
   });
 }
 
-/** Two servers starting together must not get the same port. */
-const usedPorts = new Set<number>();
+/**
+ * Each worker takes ports from its own block, because a spec may stop a server
+ * and expect to get its port back: another worker must not take it meanwhile.
+ */
+const PORTS_PER_WORKER = 500;
+const firstPort = 20_000 + (Number(process.env.TEST_PARALLEL_INDEX ?? 0) % 20) * PORTS_PER_WORKER;
+let portsTaken = randomInt(PORTS_PER_WORKER);
 
 /**
- * A random port below the range the OS hands out itself. Asking the OS (port 0)
- * can give the same port to two workers before either server has bound it, or
- * give a stopped server's port away before the spec brings it back.
+ * The next free port of this worker's block, below the range the OS hands out
+ * itself. Going round the block keeps the latest ports from being used again.
  */
 export async function findFreePort(): Promise<number> {
-  for (let attempt = 0; attempt < 50; attempt++) {
-    const port = randomInt(20_000, 30_000);
-    if (usedPorts.has(port)) continue;
-    usedPorts.add(port);
+  for (let attempt = 0; attempt < PORTS_PER_WORKER; attempt++) {
+    const port = firstPort + (portsTaken++ % PORTS_PER_WORKER);
     if (await canListen(port)) return port;
   }
   throw new Error("could not find a free port");
@@ -118,6 +120,8 @@ export async function launchServer(
   { token = "", env = {} }: Pick<ServerOptions, "token" | "env"> = {},
 ): Promise<StartedServer> {
   ensureBinary();
+  // Otherwise waitForReady() would take the other server's answer for ours.
+  if (!(await canListen(port))) throw new Error(`port ${port} is already in use`);
   const sessionsDir = join(agentDir, "sessions");
   const baseURL = `http://127.0.0.1:${port}`;
 
