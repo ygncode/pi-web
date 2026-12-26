@@ -1,6 +1,7 @@
 package server
 
 import (
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -183,4 +184,31 @@ func TestDrainerLooksAgainAfterDispatch(t *testing.T) {
 	if d.isDispatching(id) {
 		t.Fatal("still dispatching: the wake-up would be skipped")
 	}
+}
+
+// A run that writes nothing until its end has no file change to announce it:
+// only its run events tell the sidebars that it started and ended.
+func TestRunEventsAnnounceASilentRunToEveryTab(t *testing.T) {
+	fake := &fakeSender{status: workers.WorkerStatus{State: workers.WorkerStateRunning}}
+	s, _, id := newDrainerServer(t, fake)
+	s.lastKnown = make(map[string]struct{})
+	client := s.addClient(globalSessID)
+	defer s.removeClient(client)
+
+	expectDelta := func(running string) {
+		t.Helper()
+		select {
+		case msg := <-client.ch:
+			if !strings.HasPrefix(msg, "event: status-delta\n") || !strings.Contains(msg, `"running":`+running) {
+				t.Fatalf("got %q, want a status-delta with running %s", msg, running)
+			}
+		default:
+			t.Fatalf("no status-delta with running %s", running)
+		}
+	}
+	s.BroadcastRunEvent(id, rpc.RunEvent{State: rpc.RunStateRunning})
+	expectDelta("true")
+	fake.status.State = workers.WorkerStateIdle
+	s.BroadcastRunEvent(id, rpc.RunEvent{State: rpc.RunStateIdle})
+	expectDelta("false")
 }

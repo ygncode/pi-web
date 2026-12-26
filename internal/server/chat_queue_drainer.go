@@ -199,7 +199,15 @@ func (d *queueDrainer) drainSession(sessionID string) {
 	} else {
 		d.setDispatching(sessionID, true)
 		started := d.server.startTask(func(taskCtx context.Context) {
-			defer d.setDispatching(sessionID, false)
+			sent := false
+			defer func() {
+				d.setDispatching(sessionID, false)
+				if sent {
+					// A short run can settle before Send returns, and its wake-up
+					// is skipped while dispatching, so look again now.
+					d.kick(sessionID)
+				}
+			}()
 			ctx, cancel := context.WithTimeout(taskCtx, d.dispatchTimeout)
 			defer cancel()
 			err := d.server.chatSender.Send(ctx, sessionID, resolved.Path, req)
@@ -214,12 +222,7 @@ func (d *queueDrainer) drainSession(sessionID string) {
 					"queue drainer: Send %s position %d failed: %v\n",
 					sessionID, item.Position, err)
 			}
-			if err == nil {
-				// A short run can settle before Send returns, and its wake-up
-				// is skipped while dispatching, so look again now.
-				d.setDispatching(sessionID, false)
-				d.kick(sessionID)
-			}
+			sent = err == nil
 		})
 		if !started {
 			// Shutting down: the item was never sent, keep it for next start.
