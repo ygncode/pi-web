@@ -57,22 +57,30 @@ export async function startTwoMachines(
   prepare: { hub?: (sessionsDir: string) => void; remote?: (sessionsDir: string) => void } = {},
   env: { hub?: Record<string, string>; remote?: Record<string, string> } = {},
 ): Promise<TwoMachines> {
-  const hub = await startQuietServer(`agent-${name}-hub`, {
-    token: HUB_TOKEN,
-    env: { PI_WEB_MACHINES_ALLOW_LOOPBACK: "1", ...env.hub },
-    prepare: prepare.hub,
-  });
-  try {
-    const remote = await startQuietServer(`agent-${name}-remote`, {
+  const [hub, remote] = await Promise.allSettled([
+    startQuietServer(`agent-${name}-hub`, {
+      token: HUB_TOKEN,
+      env: { PI_WEB_MACHINES_ALLOW_LOOPBACK: "1", ...env.hub },
+      prepare: prepare.hub,
+    }),
+    startQuietServer(`agent-${name}-remote`, {
       token: REMOTE_TOKEN,
       env: { ...REMOTE_ENV, ...env.remote },
       prepare: prepare.remote,
-    });
-    return { hub, remote };
-  } catch (err) {
-    await removeServer(hub);
-    throw err;
+    }),
+  ]);
+  if (hub.status === "fulfilled" && remote.status === "fulfilled") {
+    return { hub: hub.value, remote: remote.value };
   }
+  for (const server of [hub, remote]) {
+    if (server.status === "fulfilled") await removeServer(server.value);
+  }
+  throw hub.status === "rejected" ? hub.reason : (remote as PromiseRejectedResult).reason;
+}
+
+/** Stops both servers at once. Takes undefined, for when starting them failed. */
+export async function removeTwoMachines(machines: TwoMachines | undefined): Promise<void> {
+  await Promise.all([removeServer(machines?.hub), removeServer(machines?.remote)]);
 }
 
 export async function removeServer(server: StartedServer | undefined): Promise<void> {
