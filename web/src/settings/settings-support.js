@@ -1,8 +1,11 @@
+import { getJSON, postJSON } from '../shared/api.js';
+import { t } from '../shared/i18n.js';
 import { apiUrl } from '../shared/machine.js';
 import { reloadIfLanguageChanged } from '../shared/settings-live.js';
 import {
   configureSettingsSync,
   hydrateSettings,
+  settingsForOwner,
   settingStorageKey,
   writeSetting,
   writeSettingAsync,
@@ -18,7 +21,7 @@ export async function loadSettings({ windowImpl = window } = {}) {
 }
 
 export function valueFor(settings, key, fallback = '', { storage = localStorage } = {}) {
-  if (settings && key in settings) return settings[key];
+  if (settings?.[key] !== undefined) return settings[key];
   try {
     const stored = storage?.getItem(settingStorageKey(key));
     if (stored != null) return stored;
@@ -38,19 +41,35 @@ export function persistSettingAsync(key, value, { storage = localStorage } = {})
   return writeSettingAsync(key, value, { storage });
 }
 
-export async function fetchModelGroups({ fetchImpl = fetch } = {}) {
-  let models;
-  try {
-    const resp = await fetchImpl(apiUrl('/api/models'), {
-      headers: { Accept: 'application/json' },
-    });
-    if (!resp.ok) return [];
-    const data = await resp.json();
-    models = Array.isArray(data?.models) ? data.models : null;
-  } catch {
-    return [];
-  }
-  if (!models?.length) return [];
+// Settings of a machine other than the page's own. They never touch this page's
+// localStorage cache.
+export async function fetchMachineSettings(machineId, opts) {
+  const data = await getJSON(apiUrl('/api/settings', machineId), opts);
+  const settings = settingsForOwner(data?.settings, 'machine');
+  if (!settings) throw new Error('invalid settings response');
+  return settings;
+}
+
+/** Rejects unless the machine confirms the value. */
+export async function saveMachineSetting(key, value, machineId, opts) {
+  const data = await postJSON(
+    apiUrl('/api/settings', machineId),
+    { settings: { [key]: value } },
+    opts,
+  );
+  if (data?.settings?.[key] !== value) throw new Error('not persisted');
+}
+
+// An older pi-web answers an endpoint it doesn't have with a plain 404.
+export function machineLoadError(name, err) {
+  const error = err.message === 'HTTP 404' ? t('machines.status.outdated') : err.message;
+  return t('settings.machineLoadFailed', { name, error });
+}
+
+/** Rejects when the list cannot be loaded. */
+export async function fetchModelGroups({ fetchImpl = fetch, machineId } = {}) {
+  const data = await getJSON(apiUrl('/api/models', machineId), { fetchImpl });
+  const models = Array.isArray(data?.models) ? data.models : [];
   const byProvider = new Map();
   for (const m of models) {
     const id = m.id || m.modelId || '';
