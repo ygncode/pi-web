@@ -389,17 +389,24 @@ test.describe("settings of one machine", () => {
 
   test("no chooser, heading or machine label", async ({ page }) => {
     const { self } = await (await api(server, "", "/api/machines")).json();
+    // Labels could only appear once the page has the list of machines.
+    const openWithMachines = async (path: string) => {
+      const listed = page.waitForResponse(`${server.baseURL}/api/machines`);
+      await page.goto(server.baseURL + path);
+      await (await listed).finished();
+    };
     for (const section of [...PER_MACHINE_SECTIONS, "schedules", "appearance"]) {
-      await page.goto(`${server.baseURL}/settings?section=${section}`);
-      await expect(pane(page)).toBeVisible();
-      await expect(pane(page).locator(".settings-section, .schedules-panel, [data-schedules-panel]").first()).toBeVisible();
+      await openWithMachines(`/settings?section=${section}`);
+      await expect(
+        pane(page).locator(".settings-section, [data-schedules-panel]").first(),
+      ).toBeVisible();
       await expect(chooser(page), section).toHaveCount(0);
       for (const text of [self.name, "This machine", "All machines", "Per machine"]) {
         await expect(page.getByText(text, { exact: true }), `${section}: ${text}`).toHaveCount(0);
       }
     }
 
-    await page.goto(`${server.baseURL}/schedules`);
+    await openWithMachines("/schedules");
     await expect(card(page, "Only job")).toBeVisible();
     await expect(page.getByText(self.name, { exact: true })).toHaveCount(0);
     await card(page, "Only job").getByRole("button", { name: "Edit" }).click();
