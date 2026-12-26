@@ -1,44 +1,44 @@
-# တပ်ဆင်ခြင်းနှင့် အသုံးပြုခြင်း
+# ထည့်သွင်းခြင်းနှင့် အသုံးပြုခြင်း
 
 ## လုပ်ဆောင်ချက်များ
 
 ### အဝေးမှ ထိန်းချုပ်ခြင်း
 
-- မည်သည့် session ကိုမဆို browser မှ စာသား သို့မဟုတ် ပုံ ပူးတွဲဖိုင်များဖြင့် ဆက်လက်လုပ်ဆောင်နိုင်သည်
-- ဖြေကြားနေဆဲ တုံ့ပြန်မှုကို နောက်ဆက်တွဲ message ဖြင့် လမ်းကြောင်းပြောင်းနိုင်သည်၊ သို့မဟုတ် ပြီးဆုံးချိန်တွင် ပို့ရန် message များကို တန်းစီထားနိုင်သည်
-- prompt template များနှင့် skill များအတွက် `/` palette၊ project အတွင်းရှိ ဖိုင်နှင့် folder များအတွက် `@` autocomplete
-- web UI မှ တိုက်ရိုက် မည်သည့် project path တွင်မဆို session အသစ် စတင်နိုင်သည်
-- session တစ်ခုချင်းစီအလိုက် browser အတွင်း model ပြောင်းလဲခြင်းနှင့် thinking-level ရွေးချယ်ခြင်း
+- မည်သည့် session ကိုမဆို browser မှ စာသား သို့မဟုတ် ပုံ ပူးတွဲဖိုင်များဖြင့် ဆက်လုပ်နိုင်သည်
+- ဖြေကြားနေဆဲ response ကို နောက်ဆက်တွဲ message ဖြင့် လမ်းကြောင်းပြောင်းနိုင်သည်၊ သို့မဟုတ် ပြီးသွားသည့်အခါ ပို့ရန် message များကို တန်းစီထားနိုင်သည်
+- prompt template များနှင့် skill များအတွက် `/` palette၊ project ထဲရှိ ဖိုင်နှင့် folder များအတွက် `@` autocomplete
+- မည်သည့် project path အတွက်မဆို session အသစ်ကို web UI မှ တိုက်ရိုက် စတင်နိုင်သည်
+- session တစ်ခုချင်းစီအလိုက် browser ထဲတွင် model ပြောင်းခြင်းနှင့် thinking level ရွေးချယ်ခြင်း
 - session တစ်ခုချင်းစီ၏ worker အခြေအနေ (idle / running / error) ကို ပြသပြီး crash ဖြစ်ပါက အလိုအလျောက် ပြန်လည်ကောင်းမွန်စေသည်
-- session အများအပြားကို တစ်ပြိုင်နက် လုပ်ဆောင်နိုင်သည် — တစ်ခုတွင် အလုပ်စတင်ထားပြီး အခြားတစ်ခု၏ stream ကို ကြည့်နိုင်သည်
-- အချိန်ဇယားအတိုင်း prompt ကို run ပေးသော schedule များ (`/schedules`)၊ run တစ်ကြိမ်စီသည် session အသစ်တွင် ဖြစ်သည်
+- session များစွာကို တစ်ပြိုင်နက် run နိုင်သည် — တစ်ခုတွင် အလုပ်စခိုင်းထားပြီး အခြားတစ်ခု stream ဖြစ်နေသည်ကို ကြည့်နိုင်သည်
+- သတ်မှတ်ချိန်အလိုက် prompt ကို run ပေးသော schedule များ (`/schedules`)၊ run တိုင်းကို session အသစ်တစ်ခုတွင် လုပ်ဆောင်သည်
 - session ဘေးတွင် အမြန်မေးခွန်းများ မေးရန် floating btw side chat များ
-- commit မလုပ်ရသေးသော git diff ကို စစ်ဆေးပြီး လိုင်းများတွင် မှတ်ချက်ပေးကာ review ကို pi ထံ ပို့နိုင်သည်
-- LAN တွင် ဘေးကင်းစွာ ဖွင့်ပေးနိုင်ရန် `PI_WEB_TOKEN` — loopback မဟုတ်သော bind ကို အတိအလင်း သတ်မှတ်တိုင်း မူလအတိုင်း လိုအပ်သည်
+- commit မလုပ်ရသေးသော git diff ကို သုံးသပ်ပြီး စာကြောင်းများတွင် မှတ်ချက်ပေးကာ review ကို pi ထံ ပို့နိုင်သည်
+- LAN တွင် ဘေးကင်းစွာ ဖွင့်ထားနိုင်ရန် `PI_WEB_TOKEN` — loopback မဟုတ်သော bind ကို အတိအလင်း သတ်မှတ်တိုင်း မူရင်းအတိုင်း လိုအပ်သည်
 
-### Session များကို ဖတ်ရှုခြင်း
+### Session များ ဖတ်ရှုခြင်း
 
-- session များကို project အလိုက် ကြည့်ရှုခြင်း၊ အမည်ဖြင့် ရှာဖွေခြင်းနှင့် message tree အပြည့်အစုံကို လမ်းညွှန်ကြည့်ရှုခြင်း
-- sidebar မှ session များကို အမည်ပြောင်းခြင်း၊ session များ သို့မဟုတ် project တစ်ခုလုံးကို archive လုပ်ခြင်း သို့မဟုတ် ဖျက်ခြင်း
-- အလိုအလျောက် session ခေါင်းစဉ်များ
-- agent ရေးသားခဲ့သော ဖိုင်များနှင့် ပိုကြီးသော code block များအတွက် Artifacts tab၊ တူညီသော sidebar တွင် မှတ်စုများနှင့် annotation များ
-- pi အလုပ်လုပ်နေဆဲတွင် တိုက်ရိုက် အပိုင်းလိုက် update များ (fsnotify မှတစ်ဆင့်၊ ~ms latency)
-- လုပ်ဆောင်နေဆဲ session များကို လိုက်ကြည့်ရန် Follow mode
-- message တစ်ခုချင်းစီသို့ deep link များ
+- session များကို project အလိုက် ကြည့်ရှုနိုင်၊ အမည်ဖြင့် ရှာဖွေနိုင်ပြီး message tree တစ်ခုလုံးကို လှည့်လည်ကြည့်ရှုနိုင်သည်
+- sidebar မှ session များကို အမည်ပြောင်းနိုင်ပြီး session များ သို့မဟုတ် project တစ်ခုလုံးကို archive လုပ်နိုင် သို့မဟုတ် ဖျက်နိုင်သည်
+- session ခေါင်းစဉ်များကို အလိုအလျောက် ပေးသည်
+- agent ရေးခဲ့သော ဖိုင်များနှင့် ပိုကြီးသော code block များအတွက် Artifacts tab၊ မှတ်စုများနှင့် annotation များကိုလည်း ထို sidebar တွင်ပင် တွေ့နိုင်သည်
+- pi အလုပ်လုပ်နေဆဲတွင် တိုက်ရိုက် တိုးမြှင့် update များ (fsnotify မှတစ်ဆင့်၊ ~ms latency)
+- အလုပ်လုပ်နေသော session များကို နောက်ဆုံးအထိ လိုက်ကြည့်ရန် follow mode
+- message တစ်ခုချင်းစီသို့ တိုက်ရိုက်ရောက်သော deep link များ
 - session တစ်ခုချင်းစီ၏ token၊ ကုန်ကျစရိတ်နှင့် model အသုံးပြုမှု
-- တုံ့ပြန်မှု အဆင်သင့်ဖြစ်ချိန်တွင် အသံ၊ browser နှင့် (HTTPS မှတစ်ဆင့်) push အသိပေးချက်များ
+- response အဆင်သင့်ဖြစ်သည့်အခါ အသံ၊ browser နှင့် (HTTPS မှတစ်ဆင့်) push အသိပေးချက်များ
 - session ကို JSONL အဖြစ် download လုပ်နိုင်သည်
-- session များ ဖွင့်ခြင်း၊ အဝေးမှ ဝင်ရန် QR၊ session sync နှင့် server နှင့် ၎င်း၏ token ကို စီမံခြင်းတို့အတွက် `/web`၊ `/remote`၊ `/refresh` နှင့် `/pi-web` (`status`, `version`, `path`, `token`, `set-token`, `start`, `stop`, `restart`, `remote`, `update`) pi command များ
-- session တစ်ခုက pi-web ကို သဘာဝဘာသာစကားဖြင့် ထိန်းချုပ်နိုင်ရန် `/skill:pi-web` (`pi-web-ctl`) — session များ ဖန်တီးခြင်း၊ အမည်ပြောင်းခြင်းနှင့် message ပို့ခြင်း၊ project များ ထည့်ခြင်း၊ schedule များ၊ project scratchpad နှင့် setting များကို စီမံခြင်း
+- session များဖွင့်ရန်၊ အဝေးသုံး QR ပြရန်၊ session sync လုပ်ရန်နှင့် server နှင့် ၎င်း၏ token ကို စီမံရန် `/web`, `/remote`, `/refresh` နှင့် `/pi-web` (`status`, `version`, `path`, `token`, `set-token`, `start`, `stop`, `restart`, `remote`, `update`) pi command များ
+- session တစ်ခုက pi-web ကို သာမန်ဘာသာစကားဖြင့် ထိန်းချုပ်နိုင်ရန် `/skill:pi-web` (`pi-web-ctl`) — session များ ဖန်တီးခြင်း၊ အမည်ပြောင်းခြင်းနှင့် message ပို့ခြင်း၊ project များ ထည့်ခြင်း၊ schedule များ၊ project scratchpad နှင့် setting များကို စီမံခြင်း
 
 ## လိုအပ်ချက်များ
 
 - [Go](https://go.dev) 1.25+ (source မှ build လုပ်ရန်အတွက်သာ)
-- browser chat/model ပြောင်းလဲခြင်းအတွက် သင့် `PATH` ပေါ်တွင် `pi` ရှိရမည်
-- ရွေးချယ်နိုင်သည်- pull request များကို ပြသရန်နှင့် ဖွင့်ရန် `gh`
-- Windows တွင်- pi ၏ shell tool အတွက် bash shell လိုအပ်သည် — [Git for Windows](https://git-scm.com/download/win) ဖြင့် လုံလောက်သည် (pi ၏ Windows docs ကို ကြည့်ပါ)
+- browser chat/model ပြောင်းခြင်းအတွက် သင့် `PATH` ပေါ်တွင် `pi` ရှိရမည်
+- မဖြစ်မနေမဟုတ်: pull request များကို ပြသရန်နှင့် ဖွင့်ရန် `gh`
+- Windows တွင်: pi ၏ shell tool အတွက် bash shell လိုအပ်သည် — [Git for Windows](https://git-scm.com/download/win) ရှိလျှင် လုံလောက်သည် (pi ၏ Windows docs ကို ကြည့်ပါ)
 
-## တပ်ဆင်ခြင်း
+## ထည့်သွင်းခြင်း
 
 ### Pi package (အကြံပြုထားသည်)
 
@@ -46,34 +46,34 @@
 pi install npm:@ygncode/pi-web@beta
 ```
 
-ဤ command တစ်ခုတည်းက-
-- npm pi package ကို pi ၏ package directory အောက်တွင် တပ်ဆင်သည်
-- package ၏ `postinstall` script (`install.sh`၊ Windows တွင် `install.ps1`) ကို run သည်
-- သင့် package version နှင့် platform နှင့် ကိုက်ညီသော pi-web binary ကို GitHub Releases မှ download လုပ်သည်
-- ၎င်းကို `~/.pi/agent/bin/pi-web` (Windows တွင် `pi-web.exe`) သို့ တပ်ဆင်သည်
-- login ဝင်ချိန်တွင် အလိုအလျောက် စတင်ရန် ပြင်ဆင်ပေးသည် (macOS တွင် launchd၊ Linux တွင် systemd၊ Windows တွင် Run-key launcher)
-- `/web`၊ `/remote`၊ `/refresh` နှင့် `/pi-web` pi command များကို မှတ်ပုံတင်သည် (`token` နှင့် `set-token` အပါအဝင် subcommand များအတွက် `/pi-web help` ကို run ပါ)
+ဤ command တစ်ခုတည်းက:
+- pi ၏ package directory အောက်တွင် npm pi package ကို ထည့်သွင်းသည်
+- package ၏ `postinstall` script (`install.sh` သို့မဟုတ် Windows တွင် `install.ps1`) ကို run သည်
+- သင့် package version နှင့် platform အတွက် ကိုက်ညီသော pi-web binary ကို GitHub Releases မှ download လုပ်သည်
+- ၎င်းကို `~/.pi/agent/bin/pi-web` (Windows တွင် `pi-web.exe`) သို့ ထည့်သွင်းသည်
+- login ဝင်ချိန်တွင် အလိုအလျောက် စတင်ရန် သတ်မှတ်ပေးသည် (macOS တွင် launchd၊ Linux တွင် systemd၊ Windows တွင် Run-key launcher)
+- `/web`, `/remote`, `/refresh` နှင့် `/pi-web` pi command များကို မှတ်ပုံတင်ပေးသည် (`token` နှင့် `set-token` အပါအဝင် subcommand များကို ကြည့်ရန် `/pi-web help` ကို run ပါ)
 
-Session ခေါင်းစဉ် အလိုအလျောက်ပေးခြင်းသည် pi-web တွင် ပါဝင်ပြီးဖြစ်ကာ (extension တွင် မဟုတ်ပါ) `/settings` စာမျက်နှာတွင် ပြင်ဆင်သတ်မှတ်နိုင်သည်။ မူလအတိုင်း ဖွင့်ထားသည်- pi-web သည် အခမဲ့ built-in word heuristic (AI မပါ) ကို သုံးကာ session များကို အလိုအလျောက် အမည်ပေးပြီး message အသစ်တိုင်းတွင် ခေါင်းစဉ်ကို ပြန်လည်ပေးသည်။ session တစ်ခုလျှင် တစ်ကြိမ်သာ ခေါင်းစဉ်ပေးရန် ပြောင်းနိုင်သည်၊ heuristic အစား ပိုကောင်းသော ခေါင်းစဉ်များ ရေးရန် model တစ်ခုကိုလည်း ရွေးနိုင်သည်။
+Session ခေါင်းစဉ် အလိုအလျောက်ပေးခြင်းသည် (extension တွင်မဟုတ်ဘဲ) pi-web ထဲတွင် ပါဝင်ပြီး `/settings` စာမျက်နှာတွင် ပြင်ဆင်သတ်မှတ်နိုင်သည်။ မူရင်းအတိုင်း ဖွင့်ထားသည်: pi-web သည် အခမဲ့ပါဝင်ပြီးသား စကားလုံးအခြေပြု heuristic (AI မသုံးပါ) ဖြင့် session များကို အလိုအလျောက် အမည်ပေးပြီး message အသစ်တိုင်းတွင် ခေါင်းစဉ်ကို ပြန်ပေးသည်။ session တစ်ခုလျှင် တစ်ကြိမ်သာ ခေါင်းစဉ်ပေးရန် ပြောင်းနိုင်သည်၊ ထို့ပြင် သို့မဟုတ် ထိုအစား heuristic နေရာတွင် ပိုကောင်းသော ခေါင်းစဉ်များ ရေးရန် model တစ်ခုကို ရွေးနိုင်သည်။
 
-Linux တွင် အလိုအလျောက်စတင်ခြင်းကို `~/.config/systemd/user/pi-web.service` ရှိ user systemd service အဖြစ် ပြင်ဆင်ထားသည်။ installer က ၎င်း၏ `ExecStart` ကို အမှန်တကယ် တပ်ဆင်ထားသော binary path သို့ ပြန်ရေးပေးသည်။ run နေချိန်တွင် Tailscale ရရှိနိုင်ပါက pi-web သည် localhost server ကို Tailscale Serve HTTPS ဖြင့် ထုတ်လွှင့်ပေးသည်။ user systemd မရရှိနိုင်ပါက `~/.pi/agent/bin/pi-web -o` ဖြင့် ကိုယ်တိုင် run ပါ။
+Linux တွင် အလိုအလျောက် စတင်ခြင်းကို `~/.config/systemd/user/pi-web.service` ရှိ user systemd service အဖြစ် သတ်မှတ်ထားသည်။ installer သည် ၎င်း၏ `ExecStart` ကို အမှန်တကယ် ထည့်သွင်းထားသော binary path သို့ ပြန်ရေးပေးသည်။ run ချိန်တွင် Tailscale ရရှိနိုင်ပါက pi-web သည် localhost server ကို Tailscale Serve HTTPS ဖြင့် ထုတ်လွှင့်ပေးသည်။ user systemd မရရှိနိုင်ပါက `~/.pi/agent/bin/pi-web -o` ဖြင့် ကိုယ်တိုင် run ပါ။
 
-သီးခြား project တစ်ခုအတွက်သာ တပ်ဆင်ရန် (`.pi/settings.json` မှတစ်ဆင့် သင့်အဖွဲ့နှင့် မျှဝေထားသည်)-
+project တစ်ခုတည်းအတွက်သာ ထည့်သွင်းရန် (`.pi/settings.json` မှတစ်ဆင့် သင့်အဖွဲ့နှင့် မျှဝေသည်):
 
 ```bash
 pi install -l npm:@ygncode/pi-web@beta
 ```
 
-ထို့နောက် pi ကို ပြန်လည်စတင်ပါ (သို့မဟုတ် `/reload` ကို run ပါ)၊ ပြီးလျှင် `/web`၊ `/pi-web`၊ `/remote`၊ `/refresh` ကို အသုံးပြုပါ။ သင့် access token ကို `/pi-web token` နှင့် `/pi-web set-token` ဖြင့် စီမံပါ။
+ထို့နောက် pi ကို ပြန်စပါ (သို့မဟုတ် `/reload` ကို run ပါ)၊ ပြီးလျှင် `/web`, `/pi-web`, `/remote`, `/refresh` ကို အသုံးပြုပါ။ သင့် access token ကို `/pi-web token` နှင့် `/pi-web set-token` ဖြင့် စီမံပါ။
 
-`@ygncode/pi-web` ကို အမည်ပြောင်းနေစဉ် npm သည် `ENOTEMPTY` ဖြင့် ရပ်သွားပါက npm ၏ ကျန်နေသော hidden backup directory များကို ဖယ်ရှားပြီး beta channel ကို ပြန်လည်တပ်ဆင်ပါ-
+`@ygncode/pi-web` ကို အမည်ပြောင်းစဉ် npm သည် `ENOTEMPTY` ဖြင့် ရပ်သွားပါက npm ၏ ကျန်နေသော hidden backup directory အဟောင်းများကို ဖယ်ရှားပြီး beta channel ကို ပြန်ထည့်သွင်းပါ:
 
 ```bash
 rm -rf ~/.pi/agent/npm/node_modules/@ygncode/.pi-web-*
 pi install npm:@ygncode/pi-web@beta
 ```
 
-### အမြန်တပ်ဆင်ခြင်း (build tool များ မလိုအပ်ပါ)
+### အမြန်ထည့်သွင်းခြင်း (build tool များ မလိုပါ)
 
 macOS / Linux:
 
@@ -87,11 +87,11 @@ Windows (PowerShell):
 irm https://raw.githubusercontent.com/ygncode/pi-web/main/install.ps1 | iex
 ```
 
-ဤသည်က နောက်ဆုံးထွက် pi-web binary ကို download လုပ်ပြီး `/usr/local/bin` (Windows တွင် `~/.pi/agent/bin`) သို့ တပ်ဆင်ကာ login ဝင်ချိန်တွင် အလိုအလျောက်စတင်ရန် ပြင်ဆင်ပေးသည်။ Go၊ Node သို့မဟုတ် pi မလိုအပ်ပါ။
+ဤသည်က နောက်ဆုံးထွက် pi-web binary ကို download လုပ်ပြီး `/usr/local/bin` (Windows တွင် `~/.pi/agent/bin`) သို့ ထည့်သွင်းကာ login ဝင်ချိန်တွင် အလိုအလျောက် စတင်ရန် သတ်မှတ်ပေးသည်။ Go၊ Node သို့မဟုတ် pi မလိုအပ်ပါ။
 
 ### Binary ကို download လုပ်ခြင်း
 
-ကြိုတင် build လုပ်ထားသော binary များကို [GitHub Release](https://github.com/ygncode/pi-web/releases) တစ်ခုစီတွင် ပူးတွဲထားသည်။
+ကြိုတင် build လုပ်ထားသော binary များကို [GitHub Release](https://github.com/ygncode/pi-web/releases) တစ်ခုချင်းစီတွင် ပူးတွဲထားသည်။
 
 ```bash
 # macOS (Apple Silicon)
@@ -119,7 +119,7 @@ irm -OutFile pi-web.exe https://github.com/ygncode/pi-web/releases/latest/downlo
 irm -OutFile pi-web.exe https://github.com/ygncode/pi-web/releases/latest/download/pi-web-windows-arm64.exe
 ```
 
-ထို့နောက် ၎င်းကို သင့် PATH သို့ ရွှေ့ပါ-
+ထို့နောက် ၎င်းကို သင့် PATH သို့ ရွှေ့ပါ:
 
 ```bash
 cp pi-web ~/.pi/agent/bin/
@@ -138,15 +138,15 @@ make build   # builds the Vite bundle, then embeds it into the Go binary
 cp pi-web ~/.pi/agent/bin/
 ```
 
-frontend bundle ကို `web/assets_embed.go` က embed လုပ်ထားသောကြောင့် `go build` အတွက်
-`web/dist` ကြိုတင်ရှိနေရန် လိုအပ်သည်။ `make build` က အဆင့်နှစ်ခုလုံးကို အစဉ်လိုက် လုပ်ဆောင်ပေးသည်။ ကိုယ်တိုင်
-build လုပ်ပါက `go build ./cmd/pi-web` မတိုင်မီ
-`npm --prefix web install && npm --prefix web run build` ကို run ပါ။
+frontend bundle ကို `web/assets_embed.go` က embed လုပ်ထားသောကြောင့် `go build` မလုပ်မီ
+`web/dist` ရှိနေရန် လိုအပ်သည်။ `make build` သည် အဆင့်နှစ်ခုလုံးကို အစဉ်လိုက် လုပ်ဆောင်ပေးသည်။ ကိုယ်တိုင် build လုပ်ပါက
+`go build ./cmd/pi-web` မတိုင်မီ `npm --prefix web install && npm --prefix web run build` ကို
+run ပါ။
 
-### တပ်ဆင်ထားသော instance နှင့်အတူ develop လုပ်ခြင်း
+### ထည့်သွင်းထားသော instance နှင့် ယှဉ်တွဲ၍ develop လုပ်ခြင်း
 
-တပ်ဆင်ထားသော instance ကို port `31415` တွင် ဆက်လက် run ထားပြီး source
-checkout ကို development mode ဖြင့် စတင်ပါ-
+ထည့်သွင်းထားသော instance ကို port `31415` တွင် ဆက် run ထားပြီး source
+checkout ကို development mode ဖြင့် စတင်ပါ:
 
 ```bash
 make dev
@@ -154,23 +154,23 @@ make dev
 
 `http://127.0.0.1:31416` ကို ဖွင့်ပါ။ `make dev` သည် အတွင်းပိုင်းသုံး `PI_WEB_DEV=1`
 development environment ကို သတ်မှတ်ပေးသောကြောင့် source checkout သည် session များ၊ setting များနှင့်
-SQLite data ကို တပ်ဆင်ထားသော instance နှင့် မျှဝေသုံးစွဲပြီး development အတွက် runtime lock နှင့်
-state ဖိုင်ကို သီးခြားထားရှိသည်။ ပုံမှန် တပ်ဆင်ထားသော instance များနှင့် ကိုယ်တိုင် စတင်ထားသော instance များသည်
-မပြောင်းလဲဘဲ မူလ single-instance အပြုအမူကို ဆက်လက်ထိန်းသိမ်းထားသည်။
+SQLite data ကို ထည့်သွင်းထားသော instance နှင့် မျှသုံးပြီး development
+runtime lock နှင့် state file ကိုမူ သီးခြားထားရှိသည်။ ပုံမှန်ထည့်သွင်းထားသော instance များနှင့် ကိုယ်တိုင်ဖွင့်ထားသော instance များမှာ
+မပြောင်းလဲဘဲ မူလ single-instance အပြုအမူအတိုင်း ရှိနေသည်။
 
-အလိုအလျောက် လုပ်ဆောင်မှုများ ထပ်နေခြင်းကို ကာကွယ်ရန် development mode သည်
-schedule loop၊ chat-queue drainer၊ auto-titling သို့မဟုတ် push အသိပေးချက်များကို မ run ပါ။ development UI မှတစ်ဆင့်
-တိုက်ရိုက်ပြုလုပ်သော request များမှာ ဆက်လက်အလုပ်လုပ်သည်။ တူညီသော
-chat session ကို instance နှစ်ခုလုံးမှ တစ်ပြိုင်နက် မထိန်းချုပ်ပါနှင့်။ process တစ်ခုစီတွင် ကိုယ်ပိုင် RPC worker
+အလိုအလျောက်လုပ်ငန်းများ နှစ်ထပ်မဖြစ်စေရန် development mode သည်
+schedule loop၊ chat-queue drainer၊ ခေါင်းစဉ်အလိုအလျောက်ပေးခြင်း သို့မဟုတ် push အသိပေးချက်များကို မ run ပါ။ development UI မှ
+တိုက်ရိုက်ပြုလုပ်သော request များမှာမူ အလုပ်လုပ်ဆဲဖြစ်သည်။ chat session တစ်ခုတည်းကို
+instance နှစ်ခုလုံးမှ တစ်ပြိုင်နက် မထိန်းချုပ်ပါနှင့်။ process တစ်ခုချင်းစီတွင် ကိုယ်ပိုင် RPC worker
 manager ရှိသည်။
 
-`make dev` သည် Go hot reload အတွက် [Air](https://github.com/air-verse/air) လိုအပ်သည်-
+`make dev` သည် Go hot reload အတွက် [Air](https://github.com/air-verse/air) လိုအပ်သည်:
 
 ```bash
 go install github.com/air-verse/air@latest
 ```
 
-`PI_WEB_DEV` သည် development harness အတွင်းပိုင်း ချိတ်ဆက်မှုသာဖြစ်ပြီး ပံ့ပိုးထားသော production
+`PI_WEB_DEV` သည် development harness ၏ အတွင်းပိုင်းအစိတ်အပိုင်းသာဖြစ်ပြီး production အတွက် ပံ့ပိုးထားသော
 multi-instance mode မဟုတ်ပါ။
 
 ## ဖယ်ရှားခြင်း
@@ -179,15 +179,15 @@ multi-instance mode မဟုတ်ပါ။
 pi remove npm:@ygncode/pi-web@beta
 ```
 
-ဤသည်က package ၏ `preuninstall` script (`uninstall.sh`၊ Windows တွင် `uninstall.ps1`)
-ကို run ပြီး လုပ်ဆောင်နေသော instance ကို ရပ်ကာ အောက်ပါတို့ကို ဖယ်ရှားသည်-
+ဤသည်က package ၏ `preuninstall` script (`uninstall.sh` သို့မဟုတ် Windows တွင် `uninstall.ps1`)
+ကို run ပြီး၊ ၎င်းက run နေသော instance ကို ရပ်ကာ အောက်ပါတို့ကို ဖယ်ရှားသည်:
 
-- pi-web binary (`~/.pi/agent/bin/pi-web`၊ သို့မဟုတ် standalone တပ်ဆင်မှုများအတွက် `/usr/local/bin/pi-web`)
+- pi-web binary (`~/.pi/agent/bin/pi-web` သို့မဟုတ် သီးခြားထည့်သွင်းမှုများအတွက် `/usr/local/bin/pi-web`)
 - version ဖိုင် (`~/.pi/agent/pi-web-version`)
 - runtime state ဖိုင် (`~/.pi/agent/pi-web/pi-web-state.json`)
-- အလိုအလျောက်စတင်ရန် config (macOS တွင် launchd plist၊ Linux တွင် systemd user service၊ Windows တွင် Run-key entry + launcher script များ)
+- အလိုအလျောက် စတင်ရန် config (macOS တွင် launchd plist၊ Linux တွင် systemd user service၊ Windows တွင် Run-key entry နှင့် launcher script များ)
 
-နောက်မှ ပြန်လည်တပ်ဆင်ပါက ရပ်ခဲ့သည့်နေရာမှ ဆက်လုပ်နိုင်ရန် သင့် data ကို ထိန်းသိမ်းထားသည်-
+နောက်ပိုင်း ပြန်ထည့်သွင်းသည့်အခါ ရပ်ခဲ့သည့်နေရာမှ ဆက်နိုင်ရန် သင့် data ကို ထိန်းသိမ်းထားသည်:
 `~/.pi/agent/pi-web.sqlite`၊ `~/.pi/agent/sessions/` အောက်ရှိ သင့် session ဖိုင်များ
 နှင့် `~/.config/pi-web/env` (`PI_WEB_TOKEN` အပါအဝင်)။ အစမှ ပြန်စလိုပါက ၎င်းတို့ကို ကိုယ်တိုင် ဖယ်ရှားပါ။
 
@@ -210,15 +210,15 @@ pi-web --host 127.0.0.1
 PI_WEB_TOKEN=$(openssl rand -hex 16) pi-web --host 192.168.1.50
 ```
 
-မူလအတိုင်း pi-web သည် `127.0.0.1` သို့ bind လုပ်သည်။ Tailscale သည် MagicDNS ဖြင့် run နေပြီး **`PI_WEB_TOKEN` ကိုလည်း သတ်မှတ်ထားပါက** pi-web သည် `tailscale serve --bg --https=<port> http://127.0.0.1:<port>` ကိုပါ run ပြီး HTTPS tailnet URL ကို ပြသပေးသည်။ token မရှိပါက pi-web သည် loopback တွင်သာ နေပြီး Tailscale Serve ကို ကျော်သွားသောကြောင့် tailnet peer များသည် authentication မပါဘဲ agent ထံ မရောက်နိုင်ပါ။ loopback မဟုတ်သော bind ကို အတိအလင်း သတ်မှတ်တိုင်း `PI_WEB_TOKEN` ကိုလည်း သတ်မှတ်ထားရန် လိုအပ်သည်။ local စမ်းသပ်မှုအတွက် ဤကန့်သတ်ချက်ကို ကျော်ရန် `--insecure` ကို ထည့်ပါ။
+မူရင်းအတိုင်း pi-web သည် `127.0.0.1` တွင် bind လုပ်သည်။ Tailscale ကို MagicDNS ဖြင့် run ထားပြီး **`PI_WEB_TOKEN` ကိုလည်း သတ်မှတ်ထားပါက** pi-web သည် `tailscale serve --bg --https=<port> http://127.0.0.1:<port>` ကိုပါ run ပြီး HTTPS tailnet URL ကို ပုံနှိပ်ပြသည်။ token မရှိပါက pi-web သည် loopback တွင်သာ ဆက်ရှိပြီး Tailscale Serve ကို ကျော်သွားသောကြောင့် tailnet ရှိ အခြားစက်များက authentication မရှိဘဲ agent ကို မဝင်ရောက်နိုင်ပါ။ loopback မဟုတ်သော bind ကို အတိအလင်း သတ်မှတ်တိုင်းလည်း `PI_WEB_TOKEN` ကို သတ်မှတ်ထားရမည်။ local စမ်းသပ်မှုအတွက် ၎င်းကို ကျော်လိုပါက `--insecure` ကို ထည့်ပါ။
 
 ## အဝေးမှ ဝင်ရောက်ခြင်း
 
-pi-web ကို local တွင်သာ listen လုပ်ထားစေပြီး tailnet ပေါ်ရှိ သင့်ဖုန်း သို့မဟုတ် laptop မှ ပြသထားသော Tailscale HTTPS URL ကို အသုံးပြုပါ။
+pi-web ကို local တွင် နားထောင်နေစေပြီး tailnet ပေါ်ရှိ သင့်ဖုန်း သို့မဟုတ် laptop မှ ပုံနှိပ်ပြထားသော Tailscale HTTPS URL ကို အသုံးပြုပါ။
 
-macOS တွင် Tailscale ကို ကိုယ်တိုင် တပ်ဆင်ဖွင့်ပြီး administrator prompt ကို ခွင့်ပြုကာ sign in ဝင်ပါ။ ထို့နောက် `/pi-web restart` ကို run ပြီး `/remote` ကို ဆက် run ပါ။
+macOS တွင် Tailscale ကို ကိုယ်တိုင် ထည့်သွင်းပြီး ဖွင့်ပါ၊ administrator ခွင့်ပြုချက်တောင်းခံမှုကို အတည်ပြုပြီး sign in ဝင်ပါ။ ထို့နောက် `/pi-web restart` ကို run ပြီး `/remote` ကို ဆက် run ပါ။
 
-Linux တွင် pi-web ကို မတပ်ဆင်မီ/မ run မီ သင့် user ကို Tailscale စီမံခွင့် ပေးပါ၊ သို့မဟုတ်ပါက `tailscale serve` သည် sudo လိုအပ်နိုင်ပြီး အလိုအလျောက်စတင်ခြင်း မအောင်မြင်နိုင်ပါ-
+Linux တွင် pi-web ကို မထည့်သွင်းမီ/မ run မီ သင့် user ကို Tailscale စီမံခွင့် ပေးပါ။ သို့မဟုတ်ပါက `tailscale serve` သည် sudo လိုအပ်နိုင်ပြီး အလိုအလျောက် စတင်ခြင်း မအောင်မြင်နိုင်ပါ:
 
 ```bash
 sudo tailscale set --operator=$USER
@@ -232,65 +232,100 @@ PI_WEB_TOKEN=$(openssl rand -hex 16) pi-web
 #    "Tailscale HTTPS" URL and enter the token once.
 ```
 
-> မူလအတိုင်း `PI_WEB_TOKEN` ကို မသတ်မှတ်ထားပါက pi-web သည် loopback မဟုတ်သော address သို့ bind လုပ်ရန် ငြင်းဆန်သည် — သို့မဟုတ်ပါက bind လုပ်ထားသော address သို့ ရောက်နိုင်သူ မည်သူမဆို session များကို ကြည့်နိုင်ပြီး pi ထံ ညွှန်ကြားချက်များ ပို့နိုင်မည်ဖြစ်သည်။ local network စမ်းသပ်မှုအတွက် ဤအကာအကွယ်ကို ကျော်ရန် `--insecure` ကို ထည့်ပါ။ **`--insecure` ကို Tailscale သို့မဟုတ် သင့်စက်ပြင်ပမှ ရောက်နိုင်သော မည်သည့် address တွင်မျှ မသုံးပါနှင့်။**
+> မူရင်းအတိုင်း `PI_WEB_TOKEN` ကို မသတ်မှတ်ထားပါက pi-web သည် loopback မဟုတ်သော address တွင် bind လုပ်ရန် ငြင်းဆိုသည် — သို့မဟုတ်ပါက ထို address ကို ဝင်ရောက်နိုင်သူ မည်သူမဆို session များကို ကြည့်နိုင်ပြီး pi ထံ ညွှန်ကြားချက်များ ပို့နိုင်မည်ဖြစ်သည်။ local network စမ်းသပ်မှုအတွက် ဤအကာအကွယ်ကို ကျော်လိုပါက `--insecure` ကို ထည့်ပါ။ **Tailscale ပေါ်တွင် သို့မဟုတ် သင့်စက်ပြင်ပမှ ဝင်ရောက်နိုင်သော မည်သည့် address တွင်မဆို `--insecure` ကို မသုံးပါနှင့်။**
 >
-> client များသည် token ကို `Authorization: Bearer <token>` header၊ `X-Pi-Token` header မှတစ်ဆင့် သို့မဟုတ် `?token=<token>` (သို့မဟုတ် login prompt) မှတစ်ဆင့် တစ်ကြိမ် ပေးပို့နိုင်သည်။ token သည် query string မှတစ်ဆင့် ရောက်လာပါက pi-web သည် `pi_token` cookie ကို သတ်မှတ်ပြီး token ဖယ်ထုတ်ထားသော တူညီသည့် URL သို့ redirect လုပ်သောကြောင့် ၎င်းသည် address bar သို့မဟုတ် browser history တွင် ကျန်မနေပါ။ script များနှင့် automation အတွက် header ပုံစံကို ဦးစားပေးသုံးပါ။
+> Client များသည် token ကို `Authorization: Bearer <token>` header၊ `X-Pi-Token` header သို့မဟုတ် `?token=<token>` (သို့မဟုတ် login prompt) မှတစ်ဆင့် တစ်ကြိမ် ပေးပို့နိုင်သည်။ token သည် query string မှတစ်ဆင့် ရောက်လာပါက pi-web သည် `pi_token` cookie ကို သတ်မှတ်ပြီး token ဖယ်ထားသော URL တူသို့ redirect လုပ်သောကြောင့် address bar သို့မဟုတ် browser history တွင် မကျန်ရစ်ပါ။ script များနှင့် automation အတွက် header ပုံစံကို ဦးစားပေး သုံးပါ။
 
 ## သင့်အခြားစက်များကို အသုံးပြုခြင်း
 
-pi-web တစ်ခုတည်းက သင့်အခြားစက်များ (ဥပမာ desktop နှင့် home server) ပေါ်ရှိ pi session များကို ပြသပြီး ဆက်လက်လုပ်ဆောင်နိုင်သည်။ စက်တစ်လုံးတွင် pi-web ကို ဖွင့်လိုက်လျှင် ၎င်းက အခြားစက်များသို့ Tailscale မှတစ်ဆင့် ချိတ်ဆက်သည်။ စက်တစ်လုံးစီသည် ကိုယ်ပိုင် session များ၊ repo များ၊ tool များနှင့် model login ကို ဆက်လက်ထားရှိသည်။
+pi-web တစ်ခုတည်းက သင့်အခြားစက်များပေါ်ရှိ pi session များကို ပြသပြီး ဆက်လုပ်နိုင်သည်၊ ဥပမာ desktop တစ်လုံးနှင့် home server တစ်လုံး။ စက်တစ်လုံးတွင် pi-web ကို ဖွင့်လိုက်လျှင် ၎င်းက အခြားစက်များသို့ Tailscale မှတစ်ဆင့် ချိတ်ဆက်သည်။ စက်တစ်လုံးချင်းစီသည် ကိုယ်ပိုင် session များ၊ repo များ၊ tool များနှင့် model login ကို ထိန်းသိမ်းထားသည်။
 
-> **လုံခြုံရေး-** ဤ pi-web ကို အသုံးပြုနိုင်သူ မည်သူမဆို ၎င်းတွင် သင်ထည့်ထားသော စက်တိုင်းပေါ်တွင် command များ run နိုင်သည်။ သင်ပိုင်ဆိုင်သော စက်များကိုသာ ထည့်ပါ၊ token နှစ်ခုလုံးကို လျှို့ဝှက်ထားပါ၊ ထိုစက်များကို စက်များကိုယ်တိုင်ကဲ့သို့ပင် သင်ယုံကြည်ရသော pi-web တွင်သာ ထည့်ပါ။ ဝင်ရောက်ခွင့်သည် တစ်ဖက်သတ်ဖြစ်သည်- သင်ထည့်လိုက်သော စက်က ဤစက်ကို အသုံးမပြုနိုင်ပါ။
+> **လုံခြုံရေး:** ဤ pi-web ကို အသုံးပြုနိုင်သူ မည်သူမဆို သင်ထည့်ထားသော စက်တိုင်းတွင် command များ run နိုင်သည်။ သင်ပိုင်ဆိုင်သော စက်များကိုသာ ထည့်ပါ၊ token နှစ်ခုလုံးကို လျှို့ဝှက်ထားပါ၊ ထိုစက်များကို ယုံကြည်သလောက် ယုံကြည်ရသော pi-web တွင်သာ ထည့်ပါ။ ဝင်ရောက်ခွင့်သည် တစ်ဖက်သတ်ဖြစ်သည်: သင်ထည့်လိုက်သော စက်က ဤစက်ကို အသုံးမပြုနိုင်ပါ။
 
-**သင်ထည့်လိုသော စက်တစ်လုံးစီတွင်-**
+**ထည့်လိုသော စက်တစ်လုံးချင်းစီတွင်:**
 
-1. pi ကို တပ်ဆင်ပြီး model provider တစ်ခုသို့ login ဝင်ပါ။
-2. Tailscale ကို တပ်ဆင်ပြီး တူညီသော tailnet သို့ ဝင်ပါ။
-3. pi-web ကို တပ်ဆင်ပါ။ **Settings → Machines** ပါဝင်သော version ဖြစ်ရမည်။
-4. pi အတွင်းမှ `/pi-web status` ဖြင့် ၎င်း၏ URL ကိုလည်းကောင်း၊ `/pi-web token` ဖြင့် ၎င်း၏ token ကိုလည်းကောင်း ရှာပါ။ `remote:` URL ကို သုံးပြီး `?token=` နှင့် ၎င်းနောက်ရှိ အရာအားလုံးကို ချန်ထားပါ။ `https://machine.tailnet.ts.net:31415` ကဲ့သို့ ဖြစ်သင့်သည်။
+1. pi ကို ထည့်သွင်းပြီး model provider တစ်ခုသို့ login ဝင်ပါ။
+2. Tailscale ကို ထည့်သွင်းပြီး တူညီသော tailnet သို့ ဝင်ပါ။
+3. pi-web ကို ထည့်သွင်းပါ။ **Settings → Machines** ပါသော version ဖြစ်ရမည်။
+4. ၎င်း၏ URL ကို `/pi-web status` ဖြင့်လည်းကောင်း၊ token ကို `/pi-web token` ဖြင့်လည်းကောင်း pi ထဲမှ ရှာပါ။ `remote:` URL ကို သုံးပြီး `?token=` နှင့် ၎င်းနောက်ရှိ အရာအားလုံးကို ချန်ထားပါ။ `https://machine.tailnet.ts.net:31415` ကဲ့သို့ ဖြစ်သင့်သည်။
 
-**သင် pi-web ကို ဖွင့်သည့် စက်တွင်-**
+**pi-web ကို ဖွင့်သည့် စက်တွင်:**
 
-1. ၎င်းတွင်လည်း token ရှိကြောင်း သေချာပါစေ။ token မရှိပါက pi-web သည် စက်များ ထည့်ရန် ငြင်းဆန်သည်။ `/pi-web token` က token မရှိကြောင်း ပြပါက `/pi-web set-token <token>` ဖြင့် သတ်မှတ်ပြီး `/pi-web restart` ကို run ပါ။ ပြန်လည်စတင်ခြင်းသည် လုပ်ဆောင်နေသော session များကို ရပ်စေသည်။
+1. ၎င်းတွင်လည်း token ရှိကြောင်း သေချာပါစေ။ token မရှိပါက pi-web သည် စက်များထည့်ရန် ငြင်းဆိုသည်။ `/pi-web token` က မရှိကြောင်း ပြပါက `/pi-web set-token <token>` ဖြင့် သတ်မှတ်ပြီး `/pi-web restart` ကို run ပါ။ ပြန်စခြင်းသည် run နေသော session များကို ရပ်စေသည်။
 2. **Settings → Machines** ကို ဖွင့်ပြီး **Add machine** ကို ရွေးပါ။
-3. Tailscale URL နှင့် အခြားစက်၏ token ကို ထည့်ပါ၊ **Test connection** ကို ရွေးပြီးနောက် သိမ်းဆည်းပါ။
+3. Tailscale URL နှင့် အခြားစက်၏ token ကို ထည့်ပြီး **Test connection** ကို ရွေးကာ သိမ်းပါ။
 
-ယခု header တွင် စက်ခလုတ်တစ်ခု ပေါ်လာမည်။ ၎င်းသည် **All machines** ဖြင့် စတင်ပြီး အရာအားလုံးကို တစ်နေရာတည်းတွင် ပြသည်-
+ယခု header တွင် စက်ရွေးခလုတ် ရှိလာပြီဖြစ်သည်။ အစတွင် **All machines** ဖြစ်ပြီး အရာအားလုံးကို တစ်နေရာတည်းတွင် ပြသည်:
 
 - sidebar သည် စက်တိုင်း၏ project များနှင့် session များကို စက်အလိုက် အုပ်စုဖွဲ့၍ ပြသည်။
-- **Manage Projects** တွင် သင်ပြောင်းလဲနေသော စက်ကို ရွေးရန် **Machine** menu ရှိသည်။
-- ရှာဖွေခြင်း (`⌘K`) သည် သင်စာရိုက်လိုက်သည်နှင့် စက်တိုင်းပေါ်ရှိ session များကို ရှာပေးသည်။
+- **Manage Projects** တွင် မည်သည့်စက်ကို ပြောင်းလဲမည်ကို ရွေးရန် **Machine** menu ရှိသည်။
+- စာရိုက်လိုက်သည်နှင့် ရှာဖွေမှု (`⌘K`) က စက်တိုင်းရှိ session များကို ရှာပေးသည်။
 
-message box အောက်ရှိ bar သည် session ၏ စက်က CPU နှင့် memory မည်မျှ သုံးနေသည်ကို ပြသည်။ ၎င်းကို **Settings → Session Display** အောက်တွင် ပိတ်နိုင်သည်။
+message box အောက်ရှိ bar သည် session ၏ စက်က CPU နှင့် memory မည်မျှ သုံးနေသည်ကို ပြသည်။ ၎င်းကို **Settings → Session Display** တွင် ပိတ်နိုင်သည်။
 
-စက်တစ်လုံးချင်းစီကို ကြည့်ရန် header ခလုတ်မှ ရွေးပါ။ pi-web သည် သင့်ရွေးချယ်မှုကို ဤ browser တွင် မှတ်ထားသည်။
+စက်တစ်လုံးချင်း ကြည့်လိုပါက header ခလုတ်မှ ရွေးပါ။ pi-web သည် သင့်ရွေးချယ်မှုကို ဤ browser တွင် မှတ်ထားသည်။
 
-session တစ်ခုစီသည် ၎င်း၏ ကိုယ်ပိုင်စက်ပေါ်တွင်သာ ဆက်လက် run ပြီး message box က မည်သည့်စက်ဖြစ်ကြောင်း ပြသည်။ session ၏ ဖိုင်များ၊ git၊ မှတ်စုများ၊ model များနှင့် MCP server များသည် ထိုစက်နှင့် သက်ဆိုင်ပြီး ၎င်းမှ သင်ဖွင့်သော schedule များလည်း ထိုနည်းတူဖြစ်သည်။ သင့် theme၊ font များ၊ ဘာသာစကားနှင့် အသံများသည် စက်အားလုံးတွင် အတူတူပင် ဖြစ်သည်။ စက်အမျိုးမျိုးမှ session များကို tab အမျိုးမျိုးတွင် ဖွင့်ထားနိုင်သည်။ session tab အများအပြားကို တစ်ပြိုင်နက် ဖွင့်ထားရန် Tailscale HTTPS URL ကို သုံးပါ- `http://127.0.0.1` မှတစ်ဆင့်ဆိုလျှင် တတိယမြောက် tab သည် load မလုပ်တော့ခြင်း ဖြစ်နိုင်သည်။
+session တစ်ခုချင်းစီသည် ၎င်း၏ ကိုယ်ပိုင်စက်ပေါ်တွင်ပင် run ပြီး message box က မည်သည့်စက်ဖြစ်သည်ကို ပြသည်။ session ၏ ဖိုင်များ၊ git၊ မှတ်စုများ၊ model များနှင့် MCP server များသည် ထိုစက်နှင့် သက်ဆိုင်ပြီး ၎င်း၏ schedule များလည်း ထိုနည်းတူဖြစ်သည်။ သင့် theme၊ font များ၊ ဘာသာစကားနှင့် အသံများမှာမူ စက်အားလုံးတွင် အတူတူဖြစ်သည်။ မတူညီသော စက်များမှ session များကို tab အသီးသီးတွင် ဖွင့်ထားနိုင်သည်။ session tab များစွာကို တစ်ပြိုင်နက် ဖွင့်ထားရန် Tailscale HTTPS URL ကို သုံးပါ: `http://127.0.0.1` မှတစ်ဆင့်ဆိုပါက တတိယ tab သည် load မဖြစ်တော့ဘဲ ရပ်နေနိုင်သည်။
+
+### စက်များစွာအတွက် setting များ
+
+သင်ဖွင့်ထားသော pi-web ရှိ **Settings** က သင့်စက်အားလုံးကို စီမံသည်။
+
+- **စက်အားလုံးအတွက် တစ်စုံတည်း:** theme၊ font များ၊ ဘာသာစကား၊ အသံများ၊ အသိပေးချက်များနှင့် session များတွင် ပြသမည့်အရာများ။ တစ်ကြိမ်ပြောင်းရုံဖြင့် စက်တိုင်း၏ session များတွင် သက်ရောက်သည်။
+- **စက်တစ်လုံးချင်းစီအတွက် သီးခြား:** မူရင်း model၊ MCP server များ၊ schedule များ၊ session ခေါင်းစဉ်များနှင့် အခြားရွေးချယ်စရာအချို့။ section ၏ ထိပ်တွင် စက်တစ်လုံးကို ရွေးပြီး ၎င်း၏ setting များကို ပြောင်းပါ။ **Schedules** သည် စက်အားလုံးကို တစ်ပြိုင်နက် ပြသည်။
+
+**Schedules** စာမျက်နှာသည် စက်တိုင်း၏ schedule များကို ပြသည်။ schedule တစ်ခုချင်းစီသည် ၎င်းပိုင်ဆိုင်ရာ စက်ပေါ်တွင် run ပြီး ထိုစက်တွင် pi-web run နေချိန်၌သာ အလုပ်လုပ်သည်။
+
+စက်တစ်လုံး offline ဖြစ်နေချိန်တွင် ၎င်း၏ setting များကို ပြောင်း၍မရပါ။ ကျန်စက်များမှာ ဆက်အလုပ်လုပ်သည်။
+
+### စက်အခြေအနေ
 
 | အခြေအနေ | လုပ်ဆောင်ရန် |
 |---|---|
 | Ready | ဘာမှ လုပ်ရန်မလိုပါ |
-| Offline | အခြားစက်များ ဆက်လက်အလုပ်လုပ်သည်။ ထိုစက် ဖွင့်ထားခြင်း၊ Tailscale သို့ ချိတ်ဆက်ထားခြင်းနှင့် pi-web run နေခြင်း ရှိမရှိ စစ်ဆေးပါ |
+| Offline | ကျန်စက်များ ဆက်အလုပ်လုပ်သည်။ ထိုစက် ဖွင့်ထားခြင်း၊ Tailscale နှင့် ချိတ်ဆက်ထားခြင်းနှင့် pi-web run နေခြင်း ရှိမရှိ စစ်ဆေးပါ |
 | Token rejected | ၎င်း၏ token ပြောင်းသွားပြီ။ စက်ကို edit လုပ်ပြီး token အသစ်ကို ထည့်ပါ |
-| Needs a pi-web update | ထိုစက်ပေါ်ရှိ pi-web ကို update လုပ်ပါ |
-| pi has no usable model | ထိုစက်ပေါ်ရှိ pi တွင် model provider တစ်ခုသို့ login ဝင်ပါ |
+| Needs a pi-web update | ထိုစက်တွင် pi-web ကို update လုပ်ပါ |
+| pi has no usable model | ထိုစက်ရှိ pi တွင် model provider တစ်ခုသို့ login ဝင်ပါ |
 
-စက်တစ်လုံးကို ဖယ်ရှားခြင်းသည် စာရင်းမှသာ ဖယ်ထုတ်ခြင်းဖြစ်ပြီး ၎င်း၏ session များသည် မူလနေရာတွင်ပင် ရှိနေသည်။ ဝင်ရောက်ခွင့်ကို ရုပ်သိမ်းရန် (ဥပမာ laptop ပျောက်ဆုံးပြီးနောက်) ၎င်းတွင် ထည့်ထားခဲ့သော စက်များပေါ်ရှိ `PI_WEB_TOKEN` ကို ပြောင်းပြီး ထိုစက်တစ်လုံးစီတွင် pi-web ကို ပြန်လည်စတင်ပါ။
+စက်တစ်လုံးကို ဖယ်ရှားခြင်းသည် ၎င်းကို စာရင်းမှသာ ဖယ်ထုတ်ခြင်းဖြစ်ပြီး ၎င်း၏ session များမှာ မူလနေရာတွင် ဆက်ရှိနေသည်။ ဝင်ရောက်ခွင့်ကို ရုပ်သိမ်းရန်၊ ဥပမာ laptop ပျောက်ဆုံးသွားပါက၊ ၎င်းတွင် ထည့်ထားခဲ့သော စက်များပေါ်ရှိ `PI_WEB_TOKEN` ကို ပြောင်းပြီး စက်တစ်လုံးချင်းစီတွင် pi-web ကို ပြန်စပါ။
 
-သင်ထည့်သော token များကို `~/.pi/agent/pi-web/machines.json` တွင် သိမ်းဆည်းထားပြီး သင့် user သာ ဖတ်နိုင်သည်။
+သင်ထည့်သော token များကို `~/.pi/agent/pi-web/machines.json` တွင် သိမ်းထားပြီး သင့် user ကသာ ဖတ်နိုင်သည်။
+
+### Headless: ကိုယ်ပိုင် web စာမျက်နှာများ မရှိသော စက်
+
+စက်တစ်လုံးကို အခြား pi-web မှတစ်ဆင့်သာ အသုံးပြုပါက ၎င်း၏ ကိုယ်ပိုင် web စာမျက်နှာများကို ပိတ်ထားနိုင်သည်။ ၎င်းကို headless mode ဟု ခေါ်သည်။ pi-web မှာ အတူတူပင်ဖြစ်သည်: session များ၊ schedule များနှင့် setting များသည် ယခင်အတိုင်း အလုပ်လုပ်သော်လည်း ထိုစက်ကို ထည့်ထားသော pi-web မှသာ သုံးနိုင်သည်။ စက်၏ ကိုယ်ပိုင် address သည် စာမျက်နှာများနှင့် login form ကို မပြပါ။
+
+ဦးစွာ စက်ကို သင့်အဓိက pi-web တွင် ထည့်ပြီး ၎င်း၏ အခြေအနေ **Ready** ဖြစ်ကြောင်း စစ်ဆေးပါ။
+
+**ဖွင့်ရန်။** စာမျက်နှာများ မရှိစေလိုသော စက်တွင်:
+
+1. ဤစာကြောင်းကို `~/.config/pi-web/env` တွင် ထည့်ပါ:
+
+   ```
+   PI_WEB_HEADLESS=1
+   ```
+
+2. pi ထဲတွင် `/pi-web restart` ကို run ပါ။ ၎င်းသည် ထိုစက်ပေါ်တွင် run နေသော session များကို ရပ်စေသည်။
+
+**ပိတ်ရန်။** ထိုစာကြောင်းကို ဖယ်ရှားပြီး `/pi-web restart` ကို ထပ် run ပါ။
+
+pi-web ကို ကိုယ်တိုင် စတင်ပါက ထိုအစား `pi-web --headless` ကို သုံးပါ။ Headless mode သည် token လိုအပ်သည်: token မရှိပါက pi-web မစတင်ပါ။
+
+> စက်တစ်လုံးသည် headless ဖြစ်နေပြီး သင့်အဓိက pi-web ပိတ်ထားချိန်တွင် ထိုစက်ကို browser မှ ဝင်ရောက်၍မရပါ။ ၎င်း၏ terminal တွင်မူ pi ကို ဆက်သုံးနိုင်သည်။
 
 ## Browser Chat
 
-session စာမျက်နှာတစ်ခုကို ဖွင့်ပြီး ထို session ကိုပင် ဆက်လက်လုပ်ဆောင်ရန် အောက်ခြေရှိ composer ကို သုံးပါ။
+session စာမျက်နှာတစ်ခုကို ဖွင့်ပြီး ထို session ကိုပင် ဆက်လုပ်ရန် အောက်ခြေရှိ composer ကို အသုံးပြုပါ။
 
-- `Enter` က ပို့ပြီး `Shift+Enter` က လိုင်းအသစ် ထည့်သည်
-- ပုံများကို composer ထဲသို့ တိုက်ရိုက် paste လုပ်ပါ၊ သို့မဟုတ် attach ခလုတ်ဖြင့် ရွေးပါ
-- model picker နှင့် thinking-level selector တို့သည် composer toolbar တွင် ရှိသည် — ပြောင်းလဲမှုများသည် နောက်ကွယ်ရှိ pi worker တွင် ချက်ချင်း သက်ရောက်သည်
-- pi အလုပ်လုပ်နေစဉ် `Enter` က run ပြီးဆုံးသည်အထိ message ကို တန်းစီထားပြီး `Ctrl+Enter` (သို့မဟုတ် `⌘Enter`) က လက်ရှိတုံ့ပြန်မှုကို လမ်းကြောင်းပြောင်းပေးသည်။ ဖုန်းတွင် message ကို တန်းစီထားပြီး လမ်းကြောင်းပြောင်းရန် ၎င်း၏ အတန်းရှိ မြှားကို နှိပ်ပါ။ stop ခလုတ်က run ကို ပယ်ဖျက်သည်
-- prompt template များနှင့် skill များအတွက် message အစတွင် `/` ကို ရိုက်ပါ၊ ဖိုင် သို့မဟုတ် folder path အတွက် မည်သည့်နေရာတွင်မဆို `@` ကို ရိုက်ပါ
-- လုပ်ဆောင်နေသော session တစ်ခုစီတွင် ကိုယ်ပိုင် သီးသန့် `pi --mode rpc` worker ရှိသောကြောင့် မတူညီသော session များသည် တစ်ခုကိုတစ်ခု မပိတ်ဆို့ပါ
+- `Enter` က ပို့ပြီး `Shift+Enter` က စာကြောင်းအသစ် ထည့်သည်
+- ပုံများကို composer ထဲသို့ တိုက်ရိုက် paste လုပ်ပါ သို့မဟုတ် ပူးတွဲခလုတ်ဖြင့် ရွေးပါ
+- model ရွေးချယ်စရာနှင့် thinking level ရွေးချယ်စရာသည် composer toolbar တွင် ရှိသည် — ပြောင်းလဲမှုများသည် နောက်ကွယ်ရှိ pi worker တွင် ချက်ချင်း သက်ရောက်သည်
+- pi အလုပ်လုပ်နေစဉ် `Enter` က run ပြီးဆုံးသည်အထိ message ကို တန်းစီထားပြီး `Ctrl+Enter` (သို့မဟုတ် `⌘Enter`) က လက်ရှိ response ကို လမ်းကြောင်းပြောင်းသည်။ ဖုန်းပေါ်တွင် message ကို တန်းစီထားပြီး လမ်းကြောင်းပြောင်းရန် ၎င်း၏ အတန်းရှိ မြှားကို နှိပ်ပါ။ ရပ်ရန်ခလုတ်က run ကို ပယ်ဖျက်သည်
+- prompt template များနှင့် skill များအတွက် message ၏ အစတွင် `/` ကို ရိုက်ပါ သို့မဟုတ် ဖိုင် သို့မဟုတ် folder path အတွက် မည်သည့်နေရာတွင်မဆို `@` ကို ရိုက်ပါ
+- အလုပ်လုပ်နေသော session တစ်ခုချင်းစီသည် သီးသန့် `pi --mode rpc` worker ကိုယ်စီ ရရှိသောကြောင့် session များ အချင်းချင်း မပိတ်ဆို့ပါ
 
-## Login ဝင်ချိန်တွင် အလိုအလျောက်စတင်ခြင်း
+## Login ဝင်ချိန်တွင် အလိုအလျောက် စတင်ခြင်း
 
 ### macOS
 
@@ -322,18 +357,18 @@ systemctl --user status pi-web.service
 journalctl --user -u pi-web.service -f
 ```
 
-> service ကို boot တက်ချိန်တွင် (login မဝင်မီ) စတင်စေလိုပါက system service ကို အစားထိုးသုံးပါ-
+> service ကို boot တက်ချိန် (login မဝင်မီ) တွင် စတင်စေလိုပါက ထိုအစား system service ကို သုံးပါ:
 > `init/pi-web.service` ကို `/etc/systemd/system/` သို့ copy ကူးပြီး `sudo systemctl` ကို သုံးပါ။
 
 ### Windows
 
-installer က admin ခွင့်ပြုချက် မလိုဘဲ ဤအရာကို အလိုအလျောက် ပြင်ဆင်ပေးသည်-
+installer သည် admin ခွင့်ပြုချက် မလိုဘဲ ၎င်းကို အလိုအလျောက် သတ်မှတ်ပေးသည်:
 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` အောက်ရှိ `pi-web` entry က
-login ဝင်ချိန်တွင် `~/.config/pi-web/pi-web-start.vbs` ကို ဖွင့်ပြီး ၎င်းက `~/.config/pi-web/env`
+login ဝင်ချိန်တွင် `~/.config/pi-web/pi-web-start.vbs` ကို ဖွင့်ပြီး၊ ၎င်းက `~/.config/pi-web/env`
 (`PI_WEB_TOKEN`, `PATH`, ...) ကို load လုပ်ပြီးနောက် binary ကို
-ဖျောက်ထားသည့်ပုံစံဖြင့် (console window မပါဘဲ) စတင်သည်။
+ဖျောက်ထားလျက် (console window မပေါ်ဘဲ) စတင်သည်။
 
-ကိုယ်တိုင် စီမံရန်-
+ကိုယ်တိုင် စီမံရန်:
 
 ```powershell
 # Start / stop
@@ -344,6 +379,6 @@ taskkill /IM pi-web.exe /F
 Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'pi-web'
 ```
 
-Windows တွင် service ကြီးကြပ်မှု မရှိပါ- pi-web crash ဖြစ်ပါက နောက်တစ်ကြိမ် login ဝင်သည်အထိ
-ရပ်နေမည်ဖြစ်သည် (အခြား platform များတွင် launchd/systemd က ၎င်းကို အလိုအလျောက်
-ပြန်လည်စတင်ပေးသည်)။
+Windows တွင် service ကို စောင့်ကြည့်ထိန်းသိမ်းပေးခြင်း မရှိပါ: pi-web crash ဖြစ်ပါက
+နောက်တစ်ကြိမ် login ဝင်သည်အထိ ရပ်နေမည် (အခြား platform များတွင် launchd/systemd က ၎င်းကို အလိုအလျောက်
+ပြန်စပေးသည်)။

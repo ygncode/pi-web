@@ -14,16 +14,16 @@
 
 <div align="center">
 
-Kendalikan agen coding [pi](https://pi.dev) Anda dari ponsel, tablet, atau laptop — di mana saja dalam jaringan Anda, atau dari jarak jauh melalui Tailscale.
+Kendalikan agen coding [pi](https://pi.dev) Anda dari ponsel, tablet, atau laptop — di mana pun dalam jaringan Anda, atau dari jarak jauh melalui Tailscale.
 
-Ini adalah PWA penuh, jadi Anda bisa memasangnya dan menggunakannya seperti aplikasi native di perangkat apa pun. Anggap saja ini ruang kerja AI pribadi Anda — seperti Cowork milik Claude, tetapi dengan berbagai model — mengobrol lintas model, menulis kode dari ponsel, atau menjadikannya [asisten pribadi](../en/personal-assistant.md) yang hidup di mesin Anda.
+Ini adalah PWA lengkap, jadi Anda bisa memasangnya dan menggunakannya seperti aplikasi native di perangkat apa pun. Anggap saja sebagai ruang kerja AI pribadi Anda — seperti Cowork milik Claude, tetapi dengan berbagai model — mengobrol lintas model, menulis kode dari ponsel, atau menjadikannya [asisten pribadi](../en/personal-assistant.md) yang hidup di mesin Anda.
 
-Jadikan milik Anda: ganti tema dan font, serta gunakan dalam bahasa Anda sendiri — pi-web hadir dengan banyak bahasa dan Anda bisa menambahkan bahasa sendiri. Lebih banyak fitur sedang disiapkan, tetapi pi-web tidak akan menjadi gemuk: apa pun yang tidak Anda perlukan bisa dimatikan di pengaturan.
+Sesuaikan dengan selera Anda: ganti tema dan font, serta gunakan dalam bahasa Anda sendiri — pi-web hadir dengan banyak bahasa dan Anda bisa menambahkan bahasa Anda sendiri. Lebih banyak fitur sedang disiapkan, tetapi pi-web tidak akan menjadi gemuk: apa pun yang tidak Anda perlukan bisa dimatikan di pengaturan.
 
 </div>
 
 > [!WARNING]
-> pi-web saat ini masih dalam tahap **beta**. Akan ada hal-hal yang berubah dan rusak!
+> pi-web saat ini masih dalam tahap **beta**. Akan ada hal yang berubah dan rusak!
 
 > [!TIP]
 > Baru di sini? **[Baca panduan pengguna →](../en/README.md)** untuk tur lengkap fitur, langkah instalasi, dan tips. ([Bahasa lain →](../README.md))
@@ -35,10 +35,10 @@ Jadikan milik Anda: ganti tema dan font, serta gunakan dalam bahasa Anda sendiri
   <em>Desktop</em>
   <br /><br />
   <img src="../assets/pi-web-mobile-screenshot.png" alt="Mobile" width="90%" /><br />
-  <em>Ponsel</em>
+  <em>Seluler</em>
 </div>
 
-## Bagaimana Semuanya Terhubung
+## Cara Semuanya Saling Terhubung
 
 ```
  pi (terminal)                 Browser (phone / tablet / laptop)
@@ -54,7 +54,7 @@ Jadikan milik Anda: ganti tema dan font, serta gunakan dalam bahasa Anda sendiri
              chat worker)                           via MagicDNS)
 ```
 
-- **pi** menulis percakapan JSONL ke `~/.pi/agent/sessions/` selagi bekerja.
+- **pi** menulis JSONL percakapan ke `~/.pi/agent/sessions/` selama bekerja.
 - **pi-web** adalah server Go yang membaca file-file tersebut, merendernya di browser, dan mengalirkan pembaruan langsung melalui SSE.
 - Worker **pi --mode rpc** menangani chat yang dimulai dari browser — satu per sesi, dihentikan setelah 10 menit menganggur.
 - **fsnotify** memantau direktori sesi sehingga browser memuat ulang dalam hitungan milidetik setelah ada output baru.
@@ -68,18 +68,18 @@ pi install npm:@ygncode/pi-web@beta
 
 Itu saja — perintah ini mengunduh binary yang sesuai, menyiapkan mulai otomatis, dan mendaftarkan perintah `/web`, `/pi-web`, `/remote`, dan `/refresh`.
 
-Setelah terpasang, buka `http://127.0.0.1:31415` di browser Anda. Dari pi, gunakan `/web` untuk langsung membuka sesi saat ini di browser. Jika Tailscale berjalan di mesin Anda, pi-web otomatis memublikasikan endpoint HTTPS di tailnet Anda — gunakan `/remote` dari pi untuk mendapatkan kode QR dan URL bagi perangkat apa pun di tailnet Anda.
+Setelah terpasang, buka `http://127.0.0.1:31415` di browser Anda. Dari pi, gunakan `/web` untuk langsung membuka sesi saat ini di browser. Jika Tailscale berjalan di mesin Anda, pi-web secara otomatis memublikasikan endpoint HTTPS di tailnet Anda — gunakan `/remote` dari pi untuk mendapatkan kode QR dan URL bagi perangkat apa pun di tailnet Anda.
 
 > **Akses jarak jauh macOS:** Pasang dan buka Tailscale secara interaktif, setujui permintaan administrator, lalu masuk. Kemudian jalankan `/pi-web restart`, diikuti dengan `/remote`.
 
-Untuk instalasi manual, unduhan binary, atau build dari kode sumber, lihat [user-docs/install.md](../en/install.md).
+Untuk instalasi manual, unduhan binary, atau membangun dari kode sumber, lihat [user-docs/install.md](../en/install.md).
 
 ## Beberapa Mesin
 
-Satu pi-web juga bisa menggunakan sesi pi di mesin Anda yang lain melalui Tailscale: tambahkan mesin tersebut di **Pengaturan → Mesin**, lalu lihat proyek dan sesi dari semuanya dalam satu sidebar, atau pilih salah satu dari header. Lihat [cara menyiapkannya](../en/install.md#use-your-other-machines).
+Satu pi-web juga bisa menggunakan sesi pi di mesin Anda yang lain melalui Tailscale: tambahkan mesin tersebut di **Pengaturan → Mesin**, lalu lihat proyek dan sesi dari semuanya dalam satu sidebar, atau pilih salah satu dari header. **Pengaturan** di pi-web tersebut mengelola semuanya. Lihat [cara menyiapkannya](../en/install.md#use-your-other-machines).
 
 > [!WARNING]
-> Siapa pun yang bisa menggunakan sebuah pi-web dapat menjalankan perintah di setiap mesin yang ditambahkan ke dalamnya.
+> Siapa pun yang dapat menggunakan sebuah pi-web dapat menjalankan perintah di setiap mesin yang ditambahkan ke dalamnya.
 
 ## Integrasi Pi
 
@@ -107,9 +107,9 @@ Perintah `pi install npm:@ygncode/pi-web@beta` menyiapkan ini secara otomatis:
 |----|-----------|
 | macOS | plist launchd di `~/Library/LaunchAgents/com.pi-web.plist` |
 | Linux | layanan pengguna systemd di `~/.config/systemd/user/pi-web.service` |
-| Windows | entri Run-key `HKCU` yang meluncurkan starter tersembunyi di `~/.config/pi-web/` |
+| Windows | entri Run-key `HKCU` yang menjalankan starter tersembunyi di `~/.config/pi-web/` |
 
-Untuk mengatur token akses jarak jauh, buat `~/.config/pi-web/env`:
+Untuk mengatur token bagi akses jarak jauh, buat `~/.config/pi-web/env`:
 
 ```
 PI_WEB_TOKEN=your-token-here
