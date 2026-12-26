@@ -202,13 +202,7 @@ func Main(version string) {
 
 	warmModelsCache()
 
-	httpServer := &http.Server{
-		Addr:              addr,
-		Handler:           server.CompressResponses(mux),
-		ReadHeaderTimeout: 10 * time.Second,
-		IdleTimeout:       120 * time.Second,
-		// WriteTimeout intentionally 0 — SSE streams are long-lived.
-	}
+	httpServer := newHTTPServer(addr, server.CompressResponses(mux), srv.EndStreams)
 
 	// signal.NotifyContext would hide which signal arrived, and returning
 	// normally afterwards made a SIGTERM kill indistinguishable from a clean
