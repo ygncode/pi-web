@@ -32,6 +32,7 @@ var forwardedPaths = map[string]bool{
 	"/api/clone-session":            true,
 	"/api/commands":                 true,
 	"/api/compact":                  true,
+	"/api/default-model":            true,
 	"/api/diff/reviews":             true,
 	"/api/extension-status/dismiss": true,
 	"/api/files":                    true,

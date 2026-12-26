@@ -161,7 +161,7 @@ func (s *Server) handleMachineInfo(w http.ResponseWriter, r *http.Request) {
 	case <-ctx.Done():
 	}
 
-	info := machines.Info{APIVersion: machines.APIVersion, Hostname: hostname, PiReady: s.piReady.Load()}
+	info := machines.Info{APIVersion: machines.APIVersion, Hostname: hostname, PiReady: s.piReady.Load(), Headless: s.headless}
 	if s.updater != nil {
 		info.Version = s.updater.Info().Current
 	}

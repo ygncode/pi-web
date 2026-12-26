@@ -640,6 +640,32 @@ class TestProjectAndServerCommands(RoutedClientTestCase):
             [{"model": "anthropic/claude", "name": "Claude", "reasoning": True, "contextWindow": None}],
         )
 
+    def test_default_model_set_sends_only_what_was_given(self):
+        for argv, want in (
+            (["p/family/m"], {"provider": "p", "modelId": "family/m"}),
+            (["--thinking", "high"], {"thinkingLevel": "high"}),
+            (["p/m", "--thinking", ""], {"provider": "p", "modelId": "m", "thinkingLevel": ""}),
+            ([""], {"provider": "", "modelId": ""}),
+        ):
+            with self.subTest(argv=argv):
+                self.calls.clear()
+                self.run_cli("default-model", "set", *argv)
+                self.assertEqual([json.loads(c[2]) for c in self.sent("POST", "/api/default-model")], [want])
+        for argv in ([], ["no-provider"]):
+            self.calls.clear()
+            with self.assertRaises(pi_web.CtlError):
+                self.run_cli("default-model", "set", *argv)
+            self.assertEqual(self.calls, [])
+
+    def test_headless_server_has_no_session_url(self):
+        state = Path(self.tmp.name) / "pi-web" / "pi-web-state.json"
+        state.parent.mkdir()
+        state.write_text(json.dumps({"port": "9999", "headless": True}))
+        client = pi_web.Client(env=self.env, homedir=self.tmp.name)
+        self.assertEqual(client.base_url, "http://127.0.0.1:9999")
+        self.assertIsNone(pi_web.session_url(client, "x.jsonl"))
+        self.assertIn("/session?id=x.jsonl", pi_web.session_url(self.client, "x.jsonl"))
+
     def test_review_add_defaults_to_one_line(self):
         self.run_cli("review", "add", "current", "--file", "a.go", "--line", "7", "--body", "why")
         self.assertEqual(
@@ -796,6 +822,8 @@ class TestMachines(RoutedClientTestCase):
             ["annotation", "list", self.SID],
             ["review", "list", self.SID],
             ["btw", "get"],
+            ["default-model", "get"],
+            ["default-model", "set", "p/m"],
             ["api", "GET", "/api/files?id=x"],
             ["settings", "get", "auto-title"],
         ):

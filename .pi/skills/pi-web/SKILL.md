@@ -1,6 +1,6 @@
 ---
 name: pi-web
-description: Control pi-web from a session through its local API. Use when the user wants to list, find, read, create, rename, fork, clone, archive, delete or download sessions; send a prompt to another session or start one in another project; add, hide or remove projects; create or manage schedules, cron jobs and reminders; read or write the project notes (scratchpad); change pi-web settings such as theme, language, fonts or notifications; create, edit, remove or switch color themes; switch a session's model or thinking level; manage the chat queue, annotations or diff review comments; check, update or restart pi-web; or do any of this on the user's other machines, such as "start a session on pirc" or "what is running on all my machines", and list, add or remove those machines. Slash command /skill:pi-web.
+description: Control pi-web from a session through its local API. Use when the user wants to list, find, read, create, rename, fork, clone, archive, delete or download sessions; send a prompt to another session or start one in another project; add, hide or remove projects; create or manage schedules, cron jobs and reminders; read or write the project notes (scratchpad); change pi-web settings such as theme, language, fonts or notifications; create, edit, remove or switch color themes; switch a session's model or thinking level; change the default model for new sessions; manage the chat queue, annotations or diff review comments; check, update or restart pi-web; or do any of this on the user's other machines, such as "start a session on pirc" or "what is running on all my machines", and list, add or remove those machines. Slash command /skill:pi-web.
 ---
 
 # pi-web
@@ -49,6 +49,8 @@ pi-web-ctl machine add --url https://pirc.tailnet.ts.net [--name NAME] --token-f
 pi-web-ctl machine rename NAME NEWNAME
 pi-web-ctl machine remove NAME --yes           # its sessions stay on it
 ```
+
+A machine can run pi-web **headless** (`pi-web --headless`, or `PI_WEB_HEADLESS=1` in `~/.config/pi-web/env` and a restart): it has no web pages and is used only from another pi-web. `pi-web-ctl` works on it, but `url` is null there, it has no themes, and it cannot use other machines itself.
 
 Add or remove a machine only when the user asked for it: adding one lets this pi-web run commands there. The token is that machine's `PI_WEB_TOKEN`. Have the user put it in a file; never ask for it in the chat, read it or print it. `machine add` saves the machine even when the check fails, so report the `status` it prints.
 
@@ -134,6 +136,19 @@ pi-web-ctl settings set NAME VALUE    # e.g. theme dark, language ja, auto-title
 ```
 
 Names: theme, language, font-ui, font-content, font-code, font-ui-size, font-content-size, spinner, layout, home-view (`list` or `session`), notify-on-done, done-sound, auto-title, auto-title-mode, auto-title-model, artifacts, artifacts-include, thinking, tools, tool-outputs, terminal-live, system-usage, greetings, show-btw, cat, cat-focus, cat-break, bedtime, wakeup, sleep-min. Booleans take on/off. Changes apply to open pi-web tabs at once. Report the new value.
+
+## Default model
+
+The model and thinking level pi starts new sessions with, in the terminal and in pi-web. Each machine has its own.
+
+```bash
+pi-web-ctl default-model get [--machine NAME]
+pi-web-ctl default-model set provider/id [--thinking LEVEL] [--machine NAME]
+pi-web-ctl default-model set --thinking high     # keeps the model
+pi-web-ctl default-model set ""                  # removes the default model; pi then chooses
+```
+
+Levels: off, minimal, low, medium, high, xhigh, max. Model ids come from `models list`, with the same `--machine`. Running sessions keep their model.
 
 ## Themes
 

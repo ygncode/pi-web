@@ -19,6 +19,8 @@ type Info struct {
 	Version    string `json:"version"`
 	Hostname   string `json:"hostname"`
 	PiReady    bool   `json:"piReady"`
+	// Headless means the machine serves no web pages of its own.
+	Headless bool `json:"headless"`
 }
 
 // CheckResult is what a hub learned about a machine. Version and Hostname are
