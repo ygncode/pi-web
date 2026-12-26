@@ -49,6 +49,7 @@ Read ~/.pi/agent/pi-web/pi-web-state.json   (regular file, not *-dev.json)
 | `review` | `/api/diff/reviews` |
 | `btw` | `/api/btw`, `/api/btw/new` |
 | `models` | `/api/models` |
+| `default-model` | `/api/default-model` |
 | `machine` | `/api/machines`, `/api/machines/test`, `/api/machine-info` |
 | `server` | `/api/version`, `/api/check-update`, `/api/update`, `/api/restart`, `/api/metrics`, `/api/sounds` |
 | `api` | any path, for endpoints without a command |

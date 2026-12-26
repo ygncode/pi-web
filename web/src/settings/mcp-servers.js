@@ -3,20 +3,24 @@ import { apiUrl } from '../shared/machine.js';
 
 const ENDPOINT = '/api/mcp-servers';
 
-export function fetchMcpServers(opts) {
-  return getJSON(apiUrl(ENDPOINT), opts);
+export function fetchMcpServers({ machineId, ...opts } = {}) {
+  return getJSON(apiUrl(ENDPOINT, machineId), opts);
 }
 
-export function saveMcpServer(server, { create = false, ...opts } = {}) {
-  return postJSON(apiUrl(ENDPOINT), { action: 'save', create, server }, opts);
+export function saveMcpServer(server, { create = false, machineId, ...opts } = {}) {
+  return postJSON(apiUrl(ENDPOINT, machineId), { action: 'save', create, server }, opts);
 }
 
-export function removeMcpServer(name, opts) {
-  return postJSON(apiUrl(ENDPOINT), { action: 'remove', name }, opts);
+export function removeMcpServer(name, { machineId, ...opts } = {}) {
+  return postJSON(apiUrl(ENDPOINT, machineId), { action: 'remove', name }, opts);
 }
 
-export function setMcpServerEnabled(name, enabled, opts) {
-  return postJSON(apiUrl(ENDPOINT), { action: 'set-enabled', name, server: { enabled } }, opts);
+export function setMcpServerEnabled(name, enabled, { machineId, ...opts } = {}) {
+  return postJSON(
+    apiUrl(ENDPOINT, machineId),
+    { action: 'set-enabled', name, server: { enabled } },
+    opts,
+  );
 }
 
 // Env and headers are edited as one KEY=VALUE per line. Only the first "="

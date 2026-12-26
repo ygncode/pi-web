@@ -474,6 +474,17 @@ export default {
   'settings.terminalLiveHint':
     'Quand une session est aussi ouverte dans un pi de terminal sur cette machine, afficher la réponse de pi-web en streaming au-dessus de sa zone de saisie. Prend effet la prochaine fois que le terminal ouvre la session.',
 
+  'settings.groupShared': 'Toutes les machines',
+  'settings.groupPerMachine': 'Par machine',
+  'settings.machineOptions': 'Autres options de la machine',
+  'settings.machineUnavailable': 'Impossible de modifier ces paramètres pour le moment : {status}.',
+  'settings.machineLoadFailed': 'Impossible de charger les paramètres depuis {name} : {error}',
+  'settings.machineSaveFailed': 'Impossible d’enregistrer sur {name} : {error}',
+  'settings.defaultModel': 'Modèle par défaut',
+  'settings.defaultModelHint': 'Les nouvelles sessions sur cette machine démarrent avec ce modèle.',
+  'settings.defaultThinking': 'Niveau de réflexion par défaut',
+  'settings.defaultThinkingHint': 'Utilisé lorsque le modèle le prend en charge.',
+  'settings.piDefault': 'valeur par défaut de pi',
   'settings.systemUsage': 'Afficher l’utilisation du CPU et de la mémoire',
   'settings.systemUsageHint':
     'Sous la zone de message, pour la machine sur laquelle la session s’exécute. Mise à jour toutes les 2 secondes.',

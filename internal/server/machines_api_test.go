@@ -215,7 +215,7 @@ func TestMachineInfo(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			mux, _ := newMachinesMux(t, hubToken, tc.change)
 			code, got := callHub(t, mux, http.MethodGet, "/api/machine-info", "")
-			if code != 200 || len(got) != 4 || got["apiVersion"] != 1.0 || got["version"] != "1.2.3" ||
+			if code != 200 || len(got) != 5 || got["apiVersion"] != 1.0 || got["version"] != "1.2.3" ||
 				got["hostname"] != tc.hostname || got["piReady"] != tc.piReady {
 				t.Fatalf("%d %v", code, got)
 			}

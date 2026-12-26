@@ -65,6 +65,8 @@ type Deps struct {
 	// DisableBackgroundJobs keeps the development server from duplicating the
 	// installed server's scheduler, queue drainer, auto-titles, and pushes.
 	DisableBackgroundJobs bool
+	// Headless serves only the API, for a machine used through a hub.
+	Headless bool
 }
 
 // Server holds runtime state — connected SSE clients and last-seen modtimes
@@ -113,6 +115,7 @@ type Server struct {
 	updateMu              sync.Mutex // serializes install/restart operations
 	mcpConfigMu           sync.Mutex // serializes read-modify-write of <agentDir>/mcp.json
 	disableBackgroundJobs bool
+	headless              bool
 
 	// fileWalk caches bounded directory listings per cwd for the @mention
 	// autocomplete so rapid keystrokes reuse a single filesystem walk.
@@ -195,6 +198,7 @@ func New(deps Deps) (*Server, error) {
 		runInstall:            deps.RunInstall,
 		runRestart:            deps.RunRestart,
 		disableBackgroundJobs: deps.DisableBackgroundJobs,
+		headless:              deps.Headless,
 		index:                 sessionIndex{epoch: newSessionIndexEpoch()},
 		metrics: metricsState{
 			startedAt: now(),
@@ -209,7 +213,11 @@ func New(deps Deps) (*Server, error) {
 	}
 	s.schedules.Now = now
 	s.chatQueue.Now = now
-	if pm, err := NewPushManager(agentDir); err != nil {
+	if s.headless {
+		// No push either: browsers subscribed before the switch would get
+		// links to pages that are gone.
+		s.auth.RequireHeaderToken()
+	} else if pm, err := NewPushManager(agentDir); err != nil {
 		fmt.Fprintf(os.Stderr, "push notifications unavailable: %v\n", err)
 	} else {
 		s.push = pm
@@ -353,9 +361,6 @@ func (s *Server) startTask(task func(context.Context)) bool {
 // Register installs every HTTP handler on mux, wrapped with the auth
 // middleware from Deps.
 func (s *Server) Register(mux *http.ServeMux) {
-	mux.HandleFunc("/", s.auth.Wrap(s.handleIndex))
-	mux.HandleFunc("/session", s.auth.Wrap(s.handleSession))
-	mux.HandleFunc("/settings", s.auth.Wrap(s.handleSettingsPage))
 	mux.HandleFunc("/api/session", s.auth.Wrap(s.handleApiSession))
 	mux.HandleFunc("/api/session/raw", s.auth.Wrap(s.handleApiSessionRaw))
 	mux.HandleFunc("/api/sessions", s.auth.Wrap(s.handleApiSessions))
@@ -382,22 +387,13 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("/api/git/rename-branch", s.auth.Wrap(s.handleGitRenameBranch))
 	mux.HandleFunc("/api/git/diff", s.auth.Wrap(s.handleGitDiff))
 	mux.HandleFunc("/api/diff/reviews", s.auth.Wrap(s.handleReviewComments))
-	// Public (no auth): the login gate needs the custom palette to theme
-	// correctly before the user authenticates. Contents are non-secret color
-	// variables only.
-	mux.HandleFunc("/custom-themes.css", s.handleCustomThemes)
-	mux.HandleFunc("/themes/", s.handleUserThemeCSS)
-	mux.HandleFunc("/api/themes", s.getPostHandler(s.handleGetThemes, s.handleUpdateThemes))
 	mux.HandleFunc("/api/scratchpad", s.getPostHandler(s.handleGetScratchpad, s.handleSaveScratchpad))
 	mux.HandleFunc("/api/chat/queue", s.auth.Wrap(s.handleChatQueue))
 	mux.HandleFunc("/api/chat/queue/take", s.auth.Wrap(s.handleChatQueueTake))
 	mux.HandleFunc("/api/annotations", s.auth.Wrap(s.handleAnnotations))
 	mux.HandleFunc("/api/settings", s.getPostHandler(s.handleGetSettings, s.handleSaveSettings))
 	mux.HandleFunc("/api/mcp-servers", s.getPostHandler(s.handleGetMcpServers, s.handleUpdateMcpServers))
-	mux.HandleFunc("/m/", s.auth.Wrap(s.handleMachine))
-	mux.HandleFunc("/api/machines", s.auth.Wrap(s.handleMachines))
-	mux.HandleFunc("/api/machines/test", s.auth.Wrap(s.handleTestMachine))
-	mux.HandleFunc("/api/machines/events", s.auth.Wrap(s.handleMachineEvents))
+	mux.HandleFunc("/api/default-model", s.getPostHandler(s.handleGetDefaultModel, s.handleSaveDefaultModel))
 	mux.HandleFunc("/api/machine-info", s.auth.Wrap(s.handleMachineInfo))
 	mux.HandleFunc("/api/btw", s.auth.Wrap(s.handleGetBtw))
 	mux.HandleFunc("/api/btw/new", s.auth.Wrap(s.handleNewBtw))
@@ -406,21 +402,44 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("/api/schedule", s.auth.Wrap(s.handleApiSchedule))
 	mux.HandleFunc("/api/schedule/run", s.auth.Wrap(s.handleApiScheduleRun))
 	mux.HandleFunc("/api/schedule/runs", s.auth.Wrap(s.handleApiScheduleRuns))
-	mux.HandleFunc("/metrics", s.auth.Wrap(s.handleMetricsPage))
 	mux.HandleFunc("/api/system-usage", s.auth.Wrap(s.handleSystemUsage))
 	mux.HandleFunc("/api/metrics", s.auth.Wrap(s.handleMetrics))
-	s.registerPprof(mux)
-	if s.push != nil {
-		s.push.Register(mux, s.auth.Wrap)
-	}
-	mux.HandleFunc("/api/sounds", s.auth.Wrap(s.handleApiSounds))
-	mux.HandleFunc("/sounds/", s.handleSounds)
 	if s.updater != nil {
 		mux.HandleFunc("/api/version", s.auth.Wrap(s.handleVersion))
 		mux.HandleFunc("/api/check-update", s.auth.Wrap(s.handleCheckUpdate))
 		mux.HandleFunc("/api/update", s.auth.Wrap(s.handleUpdate))
 		mux.HandleFunc("/api/restart", s.auth.Wrap(s.handleRestart))
 	}
+	if s.headless {
+		s.registerHeadless(mux)
+	} else {
+		s.registerWeb(mux)
+	}
+}
+
+// registerWeb installs what only a pi-web with its own pages has: the pages,
+// what they load, and control of other machines.
+func (s *Server) registerWeb(mux *http.ServeMux) {
+	mux.HandleFunc("/", s.auth.Wrap(s.handleIndex))
+	mux.HandleFunc("/session", s.auth.Wrap(s.handleSession))
+	mux.HandleFunc("/settings", s.auth.Wrap(s.handleSettingsPage))
+	// Public (no auth): the login gate needs the custom palette to theme
+	// correctly before the user authenticates. Contents are non-secret color
+	// variables only.
+	mux.HandleFunc("/custom-themes.css", s.handleCustomThemes)
+	mux.HandleFunc("/themes/", s.handleUserThemeCSS)
+	mux.HandleFunc("/api/themes", s.getPostHandler(s.handleGetThemes, s.handleUpdateThemes))
+	mux.HandleFunc("/m/", s.auth.Wrap(s.handleMachine))
+	mux.HandleFunc("/api/machines", s.auth.Wrap(s.handleMachines))
+	mux.HandleFunc("/api/machines/test", s.auth.Wrap(s.handleTestMachine))
+	mux.HandleFunc("/api/machines/events", s.auth.Wrap(s.handleMachineEvents))
+	mux.HandleFunc("/metrics", s.auth.Wrap(s.handleMetricsPage))
+	s.registerPprof(mux)
+	if s.push != nil {
+		s.push.Register(mux, s.auth.Wrap)
+	}
+	mux.HandleFunc("/api/sounds", s.auth.Wrap(s.handleApiSounds))
+	mux.HandleFunc("/sounds/", s.handleSounds)
 }
 
 // getPostHandler routes GET to get and POST to post, each wrapped with auth,

@@ -459,6 +459,17 @@ export default {
   'settings.terminalLiveHint':
     'เมื่อเซสชันเปิดอยู่ในเทอร์มินัล pi บนเครื่องนี้ด้วย ให้แสดงคำตอบของ pi-web แบบสตรีมเหนือช่องป้อนข้อมูล มีผลเมื่อเทอร์มินัลเปิดเซสชันครั้งถัดไป',
 
+  'settings.groupShared': 'ทุกเครื่อง',
+  'settings.groupPerMachine': 'แยกตามเครื่อง',
+  'settings.machineOptions': 'ตัวเลือกอื่นของเครื่อง',
+  'settings.machineUnavailable': 'ไม่สามารถเปลี่ยนการตั้งค่าเหล่านี้ได้ในขณะนี้: {status}',
+  'settings.machineLoadFailed': 'ไม่สามารถโหลดการตั้งค่าจาก {name}: {error}',
+  'settings.machineSaveFailed': 'ไม่สามารถบันทึกบน {name}: {error}',
+  'settings.defaultModel': 'โมเดลเริ่มต้น',
+  'settings.defaultModelHint': 'เซสชันใหม่บนเครื่องนี้จะเริ่มด้วยโมเดลนี้',
+  'settings.defaultThinking': 'ระดับการคิดเริ่มต้น',
+  'settings.defaultThinkingHint': 'ใช้เมื่อโมเดลรองรับ',
+  'settings.piDefault': 'ค่าเริ่มต้นของ pi เอง',
   'settings.systemUsage': 'แสดงการใช้งาน CPU และหน่วยความจำ',
   'settings.systemUsageHint':
     'แสดงใต้กล่องข้อความ สำหรับเครื่องที่เซสชันทำงานอยู่ อัปเดตทุก 2 วินาที',

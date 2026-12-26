@@ -1,8 +1,10 @@
 <script>
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { t } from '../../shared/i18n.js';
   import { icon, Pencil, Plus, Trash2 } from '../../shared/icons.js';
   import { confirmDialog } from '../../shared/confirm-dialog.svelte.js';
+  import { hasSeveralMachines } from '../machines/machine-entries.js';
+  import { machineLoadError } from '../../settings/settings-support.js';
   import {
     fetchMcpServers,
     linesToList,
@@ -13,7 +15,12 @@
     textToPairs,
   } from '../../settings/mcp-servers.js';
 
-  let { onSaved = () => {} } = $props();
+  let { machineId = undefined, machineName = '', onSaved = () => {} } = $props();
+
+  // Fixed for this form's lifetime: a prop read after an await could already be
+  // the next machine. The page remounts the form for another machine.
+  const target = untrack(() => ({ machineId }));
+  const namesMachine = $derived(machineName && hasSeveralMachines());
 
   const exposures = ['codemode', 'deferred', 'direct', 'hidden'];
 
@@ -34,13 +41,13 @@
   }
 
   onMount(() => {
-    fetchMcpServers()
-      .then(applyResponse)
-      .catch((err) => {
-        error = err.message;
-      })
-      .finally(() => {
+    fetchMcpServers(target)
+      .then((data) => {
+        applyResponse(data);
         loaded = true;
+      })
+      .catch((err) => {
+        error = namesMachine ? machineLoadError(machineName, err) : err.message;
       });
   });
 
@@ -91,7 +98,9 @@
       onSaved();
       return true;
     } catch (err) {
-      error = err.message;
+      error = namesMachine
+        ? t('settings.machineSaveFailed', { name: machineName, error: err.message })
+        : err.message;
       return false;
     } finally {
       busy = false;
@@ -116,17 +125,21 @@
         ? { command: form.command, args: linesToList(form.args), env: parsed.pairs, cwd: form.cwd }
         : { url: form.url, headers: parsed.pairs }),
     };
-    if (await mutate(() => saveMcpServer(server, { create: !form.original }))) form = null;
+    if (await mutate(() => saveMcpServer(server, { create: !form.original, ...target })))
+      form = null;
   }
 
   async function remove(server) {
+    const message = t('settings.mcpConfirmRemoveMessage');
     const confirmed = await confirmDialog({
       title: t('settings.mcpConfirmRemove', { name: server.name }),
-      message: t('settings.mcpConfirmRemoveMessage'),
+      message: namesMachine
+        ? `${t('machines.confirmDeleteOn', { name: machineName })} ${message}`
+        : message,
       confirmLabel: t('settings.mcpRemove'),
       danger: true,
     });
-    if (confirmed) await mutate(() => removeMcpServer(server.name));
+    if (confirmed) await mutate(() => removeMcpServer(server.name, target));
   }
 
   function summary(server) {
@@ -176,7 +189,7 @@
             disabled={busy}
             onchange={(e) => {
               const input = e.currentTarget;
-              mutate(() => setMcpServerEnabled(server.name, input.checked)).then((ok) => {
+              mutate(() => setMcpServerEnabled(server.name, input.checked, target)).then((ok) => {
                 if (!ok) input.checked = server.enabled;
               });
             }}

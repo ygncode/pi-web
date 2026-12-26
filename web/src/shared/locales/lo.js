@@ -461,6 +461,17 @@ export default {
   'settings.terminalLiveHint':
     'ເມື່ອເຊດຊັນຍັງເປີດຢູ່ໃນ pi ແບບເທີມິນອລເທິງເຄື່ອງນີ້, ສະແດງຄຳຕອບຂອງ pi-web ແບບສະຕຣີມຢູ່ເທິງກ່ອງປ້ອນຂໍ້ມູນຂອງມັນ. ຈະມີຜົນໃນຄັ້ງຕໍ່ໄປທີ່ເທີມິນອລເປີດເຊດຊັນ.',
 
+  'settings.groupShared': 'ທຸກເຄື່ອງ',
+  'settings.groupPerMachine': 'ແຍກຕາມເຄື່ອງ',
+  'settings.machineOptions': 'ຕົວເລືອກອື່ນໆຂອງເຄື່ອງ',
+  'settings.machineUnavailable': 'ບໍ່ສາມາດປ່ຽນການຕັ້ງຄ່າເຫຼົ່ານີ້ໄດ້ໃນຕອນນີ້: {status}.',
+  'settings.machineLoadFailed': 'ບໍ່ສາມາດໂຫຼດການຕັ້ງຄ່າຈາກ {name} ໄດ້: {error}',
+  'settings.machineSaveFailed': 'ບໍ່ສາມາດບັນທຶກໃນ {name} ໄດ້: {error}',
+  'settings.defaultModel': 'ໂມເດລເລີ່ມຕົ້ນ',
+  'settings.defaultModelHint': 'ເຊສຊັນໃໝ່ໃນເຄື່ອງນີ້ຈະເລີ່ມຕົ້ນດ້ວຍໂມເດລນີ້.',
+  'settings.defaultThinking': 'ລະດັບການຄິດເລີ່ມຕົ້ນ',
+  'settings.defaultThinkingHint': 'ໃຊ້ເມື່ອໂມເດລຮອງຮັບ.',
+  'settings.piDefault': 'ຄ່າເລີ່ມຕົ້ນຂອງ pi ເອງ',
   'settings.systemUsage': 'ສະແດງການໃຊ້ CPU ແລະ ໜ່ວຍຄວາມຈຳ',
   'settings.systemUsageHint':
     'ຢູ່ລຸ່ມກ່ອງຂໍ້ຄວາມ, ສຳລັບເຄື່ອງທີ່ເຊສຊັນກຳລັງເຮັດວຽກຢູ່. ອັບເດດທຸກໆ 2 ວິນາທີ.',

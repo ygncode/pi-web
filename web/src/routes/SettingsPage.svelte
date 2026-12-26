@@ -6,14 +6,17 @@
   import CatGatekeeperSettings from '../components/settings/CatGatekeeperSettings.svelte';
   import LanguageSettings from '../components/settings/LanguageSettings.svelte';
   import MachinesSettings from '../components/machines/MachinesSettings.svelte';
-  import McpServersSettings from '../components/settings/McpServersSettings.svelte';
+  import MachineChooser from '../components/settings/MachineChooser.svelte';
+  import MachineSection from '../components/settings/MachineSection.svelte';
   import NotificationSettings from '../components/settings/NotificationSettings.svelte';
   import SessionDisplayDefaultsSettings from '../components/settings/SessionDisplayDefaultsSettings.svelte';
   import SessionsListSettings from '../components/settings/SessionsListSettings.svelte';
-  import SessionTitleSettings from '../components/settings/SessionTitleSettings.svelte';
+  import SchedulesPanel from '../components/schedules/SchedulesPanel.svelte';
+  import { hasSeveralMachines, machineEntries } from '../components/machines/machine-entries.js';
   import { t } from '../shared/i18n.js';
   import { navigate } from '../shared/navigation.js';
-  import { pageUrl, routePath } from '../shared/machine.js';
+  import { currentMachineId, pageUrl, routePath } from '../shared/machine.js';
+  import { machinesStore, refreshMachines } from '../shared/machines-store.svelte.js';
   import { loadSettings, persistSetting } from '../settings/settings-support.js';
   import { createAppEvents } from '../shared/app-events.js';
   import { applyRemoteSettings } from '../shared/settings-live.js';
@@ -27,22 +30,49 @@
   let savedVisible = $state(false);
   let savedTimer = null;
 
-  const sections = [
+  const sharedSections = [
     { id: 'appearance', labelKey: 'settings.appearance' },
     { id: 'language', labelKey: 'settings.language' },
     { id: 'sessionsList', labelKey: 'settings.sessionsList' },
-    { id: 'sessionTitles', labelKey: 'settings.sessionTitles' },
     { id: 'sessionDisplay', labelKey: 'settings.sessionDisplay' },
     { id: 'artifacts', labelKey: 'settings.artifacts' },
     { id: 'notifications', labelKey: 'settings.notifications' },
     { id: 'catGatekeeper', labelKey: 'settings.catGatekeeper' },
-    { id: 'mcpServers', labelKey: 'settings.mcpServers' },
     { id: 'machines', labelKey: 'machines.title' },
     { id: 'about', labelKey: 'settings.about' },
+  ];
+  const machineSections = [
+    { id: 'defaultModel', labelKey: 'settings.defaultModel' },
+    { id: 'mcpServers', labelKey: 'settings.mcpServers' },
+    { id: 'schedules', labelKey: 'schedules.title' },
+    { id: 'sessionTitles', labelKey: 'settings.sessionTitles' },
+    { id: 'machineOptions', labelKey: 'settings.machineOptions' },
+  ];
+  const sections = [...sharedSections, ...machineSections];
+  const groups = [
+    { id: 'shared', labelKey: 'settings.groupShared', sections: sharedSections },
+    { id: 'machine', labelKey: 'settings.groupPerMachine', sections: machineSections },
   ];
   const sectionIds = new Set(sections.map((s) => s.id));
 
   let activeSection = $state('appearance');
+  // The machine the per-machine sections show. '' is the hub.
+  let machineId = $state(
+    new URLSearchParams(window.location.search).get('machine') ?? currentMachineId(),
+  );
+  const machines = $derived(machineEntries());
+  // Undefined while the list that may hold the chosen machine is loading.
+  const machine = $derived(
+    machines.find(({ id }) => id === machineId) ||
+      (machinesStore.loaded || machinesStore.error
+        ? machines.find(({ current }) => current) || {
+            id: currentMachineId(),
+            name: currentMachineId(),
+            status: '',
+            current: true,
+          }
+        : undefined),
+  );
   let isMobile = $state(false);
   let mobileShowingPane = $state(false);
   let cameFromApp = $state(false);
@@ -60,16 +90,36 @@
     }
   }
 
-  function syncSectionUrl(win, id) {
+  function syncUrl() {
+    const machineQuery =
+      machineId === currentMachineId() ? '' : `&machine=${encodeURIComponent(machineId)}`;
     try {
-      win.history.replaceState(win.history.state, '', `${win.location.pathname}?section=${id}`);
+      window.history.replaceState(
+        window.history.state,
+        '',
+        `${window.location.pathname}?section=${activeSection}${machineQuery}`,
+      );
     } catch {}
+  }
+
+  // Statuses may be old by the time another machine or section is opened.
+  function refreshStatuses() {
+    if (hasSeveralMachines() && machineSections.some(({ id }) => id === activeSection)) {
+      refreshMachines();
+    }
+  }
+
+  function selectMachine(id) {
+    machineId = id;
+    syncUrl();
+    refreshStatuses();
   }
 
   function selectSection(id) {
     activeSection = id;
     if (isMobile) mobileShowingPane = true;
-    syncSectionUrl(window, id);
+    syncUrl();
+    refreshStatuses();
   }
 
   function backToList() {
@@ -130,6 +180,9 @@
       if (isMobile) mobileShowingPane = true;
     }
 
+    // The Machines section loads the list itself.
+    if (activeSection !== 'machines') refreshMachines();
+
     loadSettings({ windowImpl: window })
       .then((loaded) => {
         settings = { ...settings, ...loaded };
@@ -185,18 +238,23 @@
   class:settings-page-mobile-pane={isMobile && mobileShowingPane}
 >
   <nav class="settings-sidebar" aria-label={t('settings.title')}>
-    {#each sections as section (section.id)}
-      <button
-        type="button"
-        class="settings-sidebar-item"
-        class:active={activeSection === section.id}
-        data-settings-nav={section.id}
-        aria-current={activeSection === section.id ? 'page' : undefined}
-        onclick={() => selectSection(section.id)}
-      >
-        <span>{t(section.labelKey)}</span>
-        <span class="settings-sidebar-chev" aria-hidden="true">›</span>
-      </button>
+    {#each groups as group (group.id)}
+      {#if hasSeveralMachines()}
+        <h2 class="settings-sidebar-heading" data-settings-group={group.id}>{t(group.labelKey)}</h2>
+      {/if}
+      {#each group.sections as section (section.id)}
+        <button
+          type="button"
+          class="settings-sidebar-item"
+          class:active={activeSection === section.id}
+          data-settings-nav={section.id}
+          aria-current={activeSection === section.id ? 'page' : undefined}
+          onclick={() => selectSection(section.id)}
+        >
+          <span>{t(section.labelKey)}</span>
+          <span class="settings-sidebar-chev" aria-hidden="true">›</span>
+        </button>
+      {/each}
     {/each}
   </nav>
 
@@ -207,8 +265,6 @@
       <LanguageSettings {settings} />
     {:else if activeSection === 'sessionsList'}
       <SessionsListSettings {settings} onSave={saveSetting} />
-    {:else if activeSection === 'sessionTitles'}
-      <SessionTitleSettings {settings} onSave={saveSetting} />
     {:else if activeSection === 'sessionDisplay'}
       <SessionDisplayDefaultsSettings {settings} onSave={saveSetting} />
     {:else if activeSection === 'artifacts'}
@@ -217,12 +273,29 @@
       <NotificationSettings {settings} onSave={saveSetting} onSaved={flashSaved} />
     {:else if activeSection === 'catGatekeeper'}
       <CatGatekeeperSettings {settings} onSave={saveSetting} />
-    {:else if activeSection === 'mcpServers'}
-      <McpServersSettings onSaved={flashSaved} />
     {:else if activeSection === 'machines'}
       <MachinesSettings onSaved={flashSaved} />
     {:else if activeSection === 'about'}
       <AboutSettings />
+    {:else if activeSection === 'schedules'}
+      <SchedulesPanel />
+    {:else}
+      {#if hasSeveralMachines()}
+        <MachineChooser {machines} value={machine?.id ?? machineId} onChange={selectMachine} />
+      {/if}
+      {#if machine}
+        {#key `${activeSection} ${machine.id}`}
+          <MachineSection
+            section={activeSection}
+            {machine}
+            {settings}
+            onSave={saveSetting}
+            onSaved={flashSaved}
+          />
+        {/key}
+      {:else}
+        <p class="settings-machine-loading" role="status">{t('machines.checking')}</p>
+      {/if}
     {/if}
   </div>
 

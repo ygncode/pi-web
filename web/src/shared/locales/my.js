@@ -475,6 +475,17 @@ export default {
   'settings.terminalLiveHint':
     'ဤစက်ပေါ်ရှိ terminal pi တွင် ဆက်ရှင်တစ်ခုကိုလည်း ဖွင့်ထားသောအခါ၊ pi-web ၏ အဖြေကို ၎င်း၏ ထည့်သွင်းအကွက်အထက်တွင် ဆက်တိုက်ပြသပါ။ terminal က ဆက်ရှင်ကို နောက်တစ်ကြိမ် ဖွင့်သည့်အခါမှ အကျိုးသက်ရောက်ပါမည်။',
 
+  'settings.groupShared': 'စက်အားလုံး',
+  'settings.groupPerMachine': 'စက်တစ်ခုချင်းစီ',
+  'settings.machineOptions': 'အခြား စက် ရွေးချယ်စရာများ',
+  'settings.machineUnavailable': 'ဤဆက်တင်များကို ယခု ပြောင်းလဲ၍မရပါ- {status}။',
+  'settings.machineLoadFailed': '{name} မှ ဆက်တင်များကို ဖွင့်၍မရပါ- {error}',
+  'settings.machineSaveFailed': '{name} တွင် သိမ်းဆည်း၍မရပါ- {error}',
+  'settings.defaultModel': 'မူလ မော်ဒယ်',
+  'settings.defaultModelHint': 'ဤစက်ရှိ ဆက်ရှင်အသစ်များသည် ၎င်းဖြင့် စတင်သည်။',
+  'settings.defaultThinking': 'မူလ စဉ်းစားမှု အဆင့်',
+  'settings.defaultThinkingHint': 'မော်ဒယ်က ပံ့ပိုးသောအခါ အသုံးပြုသည်။',
+  'settings.piDefault': 'pi ၏ ကိုယ်ပိုင် မူလသတ်မှတ်ချက်',
   'settings.systemUsage': 'CPU နှင့် memory အသုံးပြုမှုကို ပြရန်',
   'settings.systemUsageHint':
     'စက်ရှင် လည်ပတ်နေသော စက်၏ အသုံးပြုမှုကို မက်ဆေ့ချ်အကွက် အောက်တွင် ပြသည်။ ၂ စက္ကန့်တိုင်း အပ်ဒိတ်လုပ်သည်။',

@@ -467,6 +467,17 @@ export default {
   'settings.terminalLiveHint':
     'Apabila sesi juga dibuka dalam terminal pi pada mesin ini, paparkan strim jawapan pi-web di atas kotak inputnya. Berkuat kuasa pada kali seterusnya terminal membuka sesi.',
 
+  'settings.groupShared': 'Semua mesin',
+  'settings.groupPerMachine': 'Setiap mesin',
+  'settings.machineOptions': 'Pilihan mesin lain',
+  'settings.machineUnavailable': 'Tetapan ini tidak dapat diubah sekarang: {status}.',
+  'settings.machineLoadFailed': 'Tidak dapat memuatkan tetapan daripada {name}: {error}',
+  'settings.machineSaveFailed': 'Tidak dapat menyimpan pada {name}: {error}',
+  'settings.defaultModel': 'Model lalai',
+  'settings.defaultModelHint': 'Sesi baharu pada mesin ini bermula dengan model ini.',
+  'settings.defaultThinking': 'Tahap pemikiran lalai',
+  'settings.defaultThinkingHint': 'Digunakan apabila model menyokongnya.',
+  'settings.piDefault': 'lalai pi sendiri',
   'settings.systemUsage': 'Tunjukkan penggunaan CPU dan memori',
   'settings.systemUsageHint':
     'Di bawah kotak mesej, untuk mesin tempat sesi dijalankan. Dikemas kini setiap 2 saat.',

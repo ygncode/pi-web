@@ -20,7 +20,13 @@ import path from "node:path";
 import readline from "node:readline";
 
 let sessionPath = "";
-const MODEL = { id: "claude-opus-4-7", name: "Opus", provider: "anthropic" };
+// STUB_PI_MODELS=1 offers this model; any other value is the id and name of the
+// one model to offer, so that two machines can offer different ones.
+const ownModel = process.env.STUB_PI_MODELS;
+const MODEL =
+  ownModel && ownModel !== "1"
+    ? { id: ownModel, name: ownModel, provider: "anthropic" }
+    : { id: "claude-opus-4-7", name: "Opus", provider: "anthropic" };
 let model = MODEL;
 let thinkingLevel = "medium";
 let idSeq = 0;

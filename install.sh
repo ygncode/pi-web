@@ -281,7 +281,7 @@ setup_macos() {
     while IFS='=' read -r key value; do
       [[ -z "$key" || "$key" == \#* ]] && continue
       case "$key" in
-        PI_WEB_TOKEN|PI_CODING_AGENT_DIR|PATH) ;;
+        PI_WEB_TOKEN|PI_WEB_HEADLESS|PI_CODING_AGENT_DIR|PATH) ;;
         *) continue ;;
       esac
       value="$(printf '%s' "$value" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g; s/"/\&quot;/g')"

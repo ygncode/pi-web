@@ -473,6 +473,17 @@ export default {
   'settings.terminalLiveHint':
     'Kapag nakabukas din ang isang session sa terminal pi sa makinang ito, ipakita ang streaming na tugon ng pi-web sa itaas ng input box nito. Magkakabisa sa susunod na buksan ng terminal ang session.',
 
+  'settings.groupShared': 'Lahat ng machine',
+  'settings.groupPerMachine': 'Bawat machine',
+  'settings.machineOptions': 'Iba pang opsyon sa machine',
+  'settings.machineUnavailable': 'Hindi mababago ang mga setting na ito ngayon: {status}.',
+  'settings.machineLoadFailed': 'Hindi ma-load ang mga setting mula sa {name}: {error}',
+  'settings.machineSaveFailed': 'Hindi ma-save sa {name}: {error}',
+  'settings.defaultModel': 'Default na model',
+  'settings.defaultModelHint': 'Dito nagsisimula ang mga bagong session sa machine na ito.',
+  'settings.defaultThinking': 'Default na antas ng pag-iisip',
+  'settings.defaultThinkingHint': 'Ginagamit kapag sinusuportahan ito ng model.',
+  'settings.piDefault': 'sariling default ng pi',
   'settings.systemUsage': 'Ipakita ang paggamit ng CPU at memory',
   'settings.systemUsageHint':
     'Sa ibaba ng kahon ng mensahe, para sa machine kung saan tumatakbo ang session. Nag-a-update bawat 2 segundo.',

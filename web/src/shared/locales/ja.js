@@ -470,6 +470,17 @@ export default {
   'settings.terminalLiveHint':
     'このマシンのターミナル pi でもセッションを開いている場合、pi-web の回答のストリーミングをその入力欄の上に表示します。次回ターミナルがセッションを開いたときに有効になります。',
 
+  'settings.groupShared': 'すべてのマシン',
+  'settings.groupPerMachine': 'マシンごと',
+  'settings.machineOptions': 'その他のマシンのオプション',
+  'settings.machineUnavailable': '現在これらの設定は変更できません: {status}。',
+  'settings.machineLoadFailed': '{name} から設定を読み込めませんでした: {error}',
+  'settings.machineSaveFailed': '{name} に保存できませんでした: {error}',
+  'settings.defaultModel': 'デフォルトのモデル',
+  'settings.defaultModelHint': 'このマシンの新しいセッションは、このモデルで開始されます。',
+  'settings.defaultThinking': 'デフォルトの思考レベル',
+  'settings.defaultThinkingHint': 'モデルが対応している場合に使用されます。',
+  'settings.piDefault': 'pi 自体のデフォルト',
   'settings.systemUsage': 'CPU とメモリの使用状況を表示',
   'settings.systemUsageHint':
     'セッションを実行しているマシンの使用状況を、メッセージ入力欄の下に表示します。2 秒ごとに更新されます。',
