@@ -1,13 +1,40 @@
 /* Schedules page + editor. The live SPA shell inlines this via appStylesheets()
    (spa_page.go); Svelte component <style> blocks are NOT loaded in the live app,
    so all schedules styling lives here. Selectors are namespaced under
-   .schedules-page / .schedule-editor to avoid colliding with global classes
+   .schedules-panel / .schedule-editor to avoid colliding with global classes
    such as the chat model picker's .model-item. */
 
 .schedules-page {
   max-width: 880px;
   margin: 0 auto;
   padding: calc(52px + env(safe-area-inset-top) + 24px) 20px 80px;
+}
+
+/* The panel is also shown inside Settings, where it has its own New button. */
+.schedules-panel-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 16px;
+}
+.schedule-machine + .schedule-machine {
+  margin-top: 28px;
+}
+.schedule-machine-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0 0 12px;
+  color: var(--text);
+}
+.schedule-machine-heading .sidebar-machine-name {
+  flex: 0 1 auto;
+  font-size: 14px;
+  line-height: 20px;
+}
+.schedule-machine-heading .sidebar-machine-status {
+  font-size: 12px;
+  font-weight: 400;
 }
 
 .sched-ico {
@@ -17,7 +44,7 @@
 }
 
 /* ── Buttons (shared by page + editor) ── */
-.schedules-page .sched-btn,
+.schedules-panel .sched-btn,
 .schedule-editor .sched-btn {
   display: inline-flex;
   align-items: center;
@@ -35,58 +62,58 @@
   white-space: nowrap;
   transition: color 0.12s, background 0.12s, border-color 0.12s;
 }
-.schedules-page .sched-btn:hover,
+.schedules-panel .sched-btn:hover,
 .schedule-editor .sched-btn:hover {
   color: var(--text);
   background: var(--surface-2);
   border-color: var(--dim);
 }
-.schedules-page .sched-btn.active {
+.schedules-panel .sched-btn.active {
   color: var(--text);
   background: var(--surface-2);
   border-color: var(--accent);
 }
-.schedules-page .sched-btn-primary,
+.schedules-panel .sched-btn-primary,
 .schedule-editor .sched-btn-primary {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--body-bg);
   font-weight: 600;
 }
-.schedules-page .sched-btn-primary:hover,
+.schedules-panel .sched-btn-primary:hover,
 .schedule-editor .sched-btn-primary:hover {
   background: color-mix(in srgb, var(--accent) 88%, #fff);
   border-color: color-mix(in srgb, var(--accent) 88%, #fff);
   color: var(--body-bg);
 }
-.schedules-page .sched-btn-accent {
+.schedules-panel .sched-btn-accent {
   color: var(--accent);
   border-color: color-mix(in srgb, var(--accent) 55%, transparent);
   background: color-mix(in srgb, var(--accent) 12%, transparent);
 }
-.schedules-page .sched-btn-accent:hover {
+.schedules-panel .sched-btn-accent:hover {
   color: var(--accent);
   background: color-mix(in srgb, var(--accent) 22%, transparent);
   border-color: var(--accent);
 }
-.schedules-page .sched-btn-danger:hover {
+.schedules-panel .sched-btn-danger:hover {
   color: var(--danger, var(--red));
   background: color-mix(in srgb, var(--danger, #c0392b) 16%, transparent);
   border-color: color-mix(in srgb, var(--danger, #c0392b) 55%, transparent);
 }
-.schedules-page .sched-btn:disabled,
+.schedules-panel .sched-btn:disabled,
 .schedule-editor .sched-btn:disabled {
   opacity: 0.55;
   cursor: default;
 }
 
 /* ── Helpers ── */
-.schedules-page .sched-muted,
+.schedules-panel .sched-muted,
 .schedule-editor .sched-muted {
   color: var(--muted);
   font-size: 13px;
 }
-.schedules-page .sched-error,
+.schedules-panel .sched-error,
 .schedule-editor .sched-error {
   color: var(--danger, var(--red, #c0392b));
   font-size: 13px;
@@ -94,7 +121,7 @@
 }
 
 /* ── Empty state ── */
-.schedules-page .sched-empty {
+.schedules-panel .sched-empty {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -104,22 +131,22 @@
   border: 1px dashed color-mix(in srgb, var(--dim) 70%, transparent);
   border-radius: 14px;
 }
-.schedules-page .sched-empty-icon {
+.schedules-panel .sched-empty-icon {
   color: color-mix(in srgb, var(--muted) 70%, transparent);
   margin-bottom: 4px;
 }
-.schedules-page .sched-empty-title {
+.schedules-panel .sched-empty-title {
   margin: 0;
   font-size: 15px;
   font-weight: 600;
   color: var(--text);
 }
-.schedules-page .sched-empty .sched-btn {
+.schedules-panel .sched-empty .sched-btn {
   margin-top: 12px;
 }
 
 /* ── Cards ── */
-.schedules-page .schedule-list {
+.schedules-panel .schedule-list {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -127,34 +154,34 @@
   flex-direction: column;
   gap: 12px;
 }
-.schedules-page .schedule-card {
+.schedules-panel .schedule-card {
   border: 1px solid color-mix(in srgb, var(--dim) 72%, transparent);
   border-radius: 12px;
   padding: 16px 18px;
   background: color-mix(in srgb, var(--surface) 40%, transparent);
   transition: border-color 0.12s, background 0.12s;
 }
-.schedules-page .schedule-card:hover {
+.schedules-panel .schedule-card:hover {
   border-color: color-mix(in srgb, var(--dim) 100%, transparent);
   background: color-mix(in srgb, var(--surface) 58%, transparent);
 }
-.schedules-page .schedule-card.disabled {
+.schedules-panel .schedule-card.disabled {
   opacity: 0.62;
 }
-.schedules-page .schedule-card-head {
+.schedules-panel .schedule-card-head {
   margin-bottom: 14px;
 }
-.schedules-page .schedule-title-row {
+.schedules-panel .schedule-title-row {
   display: flex;
   align-items: center;
   gap: 10px;
 }
-.schedules-page .schedule-name {
+.schedules-panel .schedule-name {
   font-size: 15px;
   font-weight: 600;
   color: var(--text);
 }
-.schedules-page .schedule-pill {
+.schedules-panel .schedule-pill {
   font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
@@ -163,15 +190,15 @@
   border-radius: 999px;
   line-height: 1.4;
 }
-.schedules-page .schedule-pill[data-state='active'] {
+.schedules-panel .schedule-pill[data-state='active'] {
   color: var(--success, var(--green, #2e9e5b));
   background: color-mix(in srgb, var(--success, #2e9e5b) 16%, transparent);
 }
-.schedules-page .schedule-pill[data-state='paused'] {
+.schedules-panel .schedule-pill[data-state='paused'] {
   color: var(--muted);
   background: color-mix(in srgb, var(--muted) 16%, transparent);
 }
-.schedules-page .schedule-meta {
+.schedules-panel .schedule-meta {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -180,20 +207,20 @@
   font-size: 13px;
   color: var(--text-soft);
 }
-.schedules-page .schedule-cadence {
+.schedules-panel .schedule-cadence {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   color: var(--text);
 }
-.schedules-page .schedule-cadence .sched-ico {
+.schedules-panel .schedule-cadence .sched-ico {
   color: var(--accent);
 }
-.schedules-page .schedule-tz {
+.schedules-panel .schedule-tz {
   color: var(--muted);
   font-weight: normal;
 }
-.schedules-page .schedule-tag {
+.schedules-panel .schedule-tag {
   padding: 2px 8px;
   border-radius: 6px;
   background: color-mix(in srgb, var(--surface) 60%, transparent);
@@ -201,26 +228,26 @@
   font-size: 12px;
   color: var(--muted);
 }
-.schedules-page .schedule-path {
+.schedules-panel .schedule-path {
   margin-top: 8px;
   font-family: var(--font-code, monospace);
   font-size: 12px;
   color: var(--muted);
   word-break: break-all;
 }
-.schedules-page .schedule-actions {
+.schedules-panel .schedule-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
 /* ── Run log ── */
-.schedules-page .run-log {
+.schedules-panel .run-log {
   margin-top: 16px;
   padding-top: 14px;
   border-top: 1px solid color-mix(in srgb, var(--dim) 60%, transparent);
 }
-.schedules-page .run-log ul {
+.schedules-panel .run-log ul {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -228,22 +255,22 @@
   flex-direction: column;
   gap: 8px;
 }
-.schedules-page .run-row {
+.schedules-panel .run-row {
   display: flex;
   align-items: center;
   gap: 14px;
   font-size: 13px;
 }
-.schedules-page .run-time {
+.schedules-panel .run-time {
   min-width: 168px;
   font-family: var(--font-code, monospace);
   font-size: 12px;
   color: var(--text-soft);
 }
-.schedules-page .run-status.error {
+.schedules-panel .run-status.error {
   color: var(--danger, var(--red, #c0392b));
 }
-.schedules-page .sched-link,
+.schedules-panel .sched-link,
 .schedule-editor .sched-link {
   display: inline-flex;
   align-items: center;
@@ -256,7 +283,7 @@
   font-size: 13px;
   padding: 0;
 }
-.schedules-page .sched-link:hover {
+.schedules-panel .sched-link:hover {
   text-decoration: underline;
 }
 
@@ -421,10 +448,10 @@
   .schedules-page {
     padding: calc(52px + env(safe-area-inset-top) + 16px) 14px 96px;
   }
-  .schedules-page .run-time {
+  .schedules-panel .run-time {
     min-width: 0;
   }
-  .schedules-page .schedule-actions .sched-btn {
+  .schedules-panel .schedule-actions .sched-btn {
     flex: 1;
     justify-content: center;
   }
