@@ -16,6 +16,9 @@ function canListen(port: number): Promise<boolean> {
   });
 }
 
+/** Two servers starting together must not get the same port. */
+const usedPorts = new Set<number>();
+
 /**
  * A random port below the range the OS hands out itself. Asking the OS (port 0)
  * can give the same port to two workers before either server has bound it, or
@@ -24,6 +27,8 @@ function canListen(port: number): Promise<boolean> {
 export async function findFreePort(): Promise<number> {
   for (let attempt = 0; attempt < 50; attempt++) {
     const port = randomInt(20_000, 30_000);
+    if (usedPorts.has(port)) continue;
+    usedPorts.add(port);
     if (await canListen(port)) return port;
   }
   throw new Error("could not find a free port");
@@ -52,17 +57,24 @@ export function seedAgentDir(
   return { agentDir, sessionsDir };
 }
 
-async function waitForReady(baseURL: string, timeoutMs = 15000): Promise<void> {
+async function waitForReady(
+  baseURL: string,
+  child: ChildProcess,
+  timeoutMs = 15000,
+): Promise<void> {
   const deadline = Date.now() + timeoutMs;
   let lastErr: unknown;
   while (Date.now() < deadline) {
+    if (child.exitCode !== null || child.signalCode !== null) {
+      throw new Error(`server for ${baseURL} exited: ${child.exitCode ?? child.signalCode}`);
+    }
     try {
       const res = await fetch(baseURL + "/", { redirect: "manual" });
       if (res.status > 0) return;
     } catch (err) {
       lastErr = err;
     }
-    await new Promise((r) => setTimeout(r, 150));
+    await new Promise((r) => setTimeout(r, 10));
   }
   throw new Error(`server did not become ready at ${baseURL}: ${String(lastErr)}`);
 }
@@ -132,7 +144,7 @@ export async function launchServer(
   child.stdout?.on("data", (d) => process.stdout.write(`[pi-web] ${d}`));
   child.stderr?.on("data", (d) => process.stderr.write(`[pi-web] ${d}`));
 
-  await waitForReady(baseURL);
+  await waitForReady(baseURL, child);
   return { baseURL, agentDir, sessionsDir, child };
 }
 

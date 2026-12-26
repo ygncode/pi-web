@@ -139,7 +139,7 @@ dir, token and stub `pi`:
 - `startTwoMachines(name, { hub, remote })` starts the pair; the callbacks seed
   each sessions dir before its server reads it. The hub gets
   `PI_WEB_MACHINES_ALLOW_LOOPBACK=1`, because the remote is on `127.0.0.1`. A third
-  argument adds environment variables per server.
+  argument adds environment variables per server. `removeTwoMachines()` stops both.
 - `addRemote()` adds the remote through the hub's API; `signIn()` gives the
   browser the hub's token. It never gets the remote's.
 - `sessionFiles(server)` returns every session file with its content. Compare it
