@@ -16,16 +16,9 @@ export default defineConfig({
       input: {
         app: resolve(__dirname, 'src/main.js'),
       },
-      output: {
-        manualChunks(id) {
-          if (id.includes('highlight.js')) return 'hljs';
-          // NOTE: do NOT force @pierre/diffs / shiki into a single manual chunk.
-          // The dynamic import('@pierre/diffs') already splits it off, and shiki
-          // lazy-loads individual language grammars as separate chunks. Grouping
-          // them all here inlines every grammar into one ~10 MB blob that stalls
-          // the diff modal on slow/remote links.
-        },
-      },
+      // No manualChunks: naming a chunk for a lazily imported package (highlight.js,
+      // @pierre/diffs, shiki) can pull shared helpers into it, and then every page
+      // loads the whole chunk before it renders. import() already splits them.
     },
   },
 });
