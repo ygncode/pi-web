@@ -1,5 +1,7 @@
+import { randomUUID } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { releaseRun } from "../lib/chat";
 import { test, expect, collapseScratchpad } from "../lib/test";
 import {
   addRemote,
@@ -15,11 +17,12 @@ import {
   startTwoMachines,
   type TwoMachines,
 } from "../lib/machines";
-import { realWorkingDir, releaseRun } from "../lib/sessions";
+import { realWorkingDir } from "../lib/sessions";
 
 // A headless remote serves no web pages of its own; the hub still uses all of it.
 
-const SESSION = "on-headless.jsonl";
+// Unique, because releaseRun() finds a held run by its session id alone.
+const SESSION = `on-headless-${randomUUID()}.jsonl`;
 
 test.describe("a headless remote", () => {
   let machines: TwoMachines;
@@ -49,13 +52,17 @@ test.describe("a headless remote", () => {
     await page.goto(remoteUrl(`/session?id=${SESSION}`));
     await expect(page.locator("#messages")).toContainText("Written on the headless remote");
     await sendMessage(page, "hello headless [[textend:held]]");
+    await expect(page.locator("#pi-chat-status")).toHaveText("running");
+    releaseRun(SESSION);
     // The preview comes over the event stream, before the reply is in the file.
     await expect(page.locator("#chat-preview-stream")).toContainText("Stub reply: hello headless");
-    expect(Object.values(sessionFiles(machines.remote)).join()).not.toContain("Stub reply");
-    releaseRun(machines.remote.agentDir, SESSION);
+    const remoteFiles = () => Object.values(sessionFiles(machines.remote)).join();
+    expect(remoteFiles()).not.toContain("Stub reply");
+    releaseRun(SESSION);
+    await expect.poll(remoteFiles).toContain("Stub reply: hello headless");
+    releaseRun(SESSION);
     await expect(page.locator("#chat-preview-stream")).toHaveCount(0, { timeout: 20_000 });
     await expect(page.locator("#messages")).toContainText("Stub reply: hello headless");
-    expect(Object.values(sessionFiles(machines.remote)).join()).toContain("Stub reply: hello headless");
 
     await page.goto(remoteUrl("/settings?section=defaultModel"));
     await page

@@ -1,5 +1,7 @@
+import { randomUUID } from "node:crypto";
 import { basename } from "node:path";
 import type { Page } from "@playwright/test";
+import { releaseRun } from "../lib/chat";
 import { test, expect, collapseScratchpad, isMobileLayout } from "../lib/test";
 import {
   addRemote,
@@ -25,7 +27,7 @@ import {
   type TwoMachines,
 } from "../lib/machines";
 import { launchServer, stopServerAndWait } from "../lib/server";
-import { realWorkingDir, releaseRun } from "../lib/sessions";
+import { realWorkingDir } from "../lib/sessions";
 
 // Two real pi-web servers: the browser only ever talks to the hub, which
 // proxies /m/<id>/… to the remote. Every test starts its own pair because the
@@ -33,7 +35,8 @@ import { realWorkingDir, releaseRun } from "../lib/sessions";
 // once has its own spec, all-machines.spec.ts.
 
 const HUB_SESSION = "on-hub.jsonl";
-const REMOTE_SESSION = "on-remote.jsonl";
+// Unique, because releaseRun() finds a held run by its session id alone.
+const REMOTE_SESSION = `on-remote-${randomUUID()}.jsonl`;
 
 test.describe("two machines", () => {
   let machines: TwoMachines;
@@ -118,9 +121,13 @@ test.describe("two machines", () => {
     // The preview must arrive while the run is still open: a proxy that buffers
     // the event stream would only show the final entry.
     await sendMessage(page, "hello remote [[textend:held]]");
+    await expect(page.locator("#pi-chat-status")).toHaveText("running");
+    releaseRun(REMOTE_SESSION);
     await expect(page.locator("#chat-preview-stream")).toContainText("Stub reply: hello remote");
     expect(sessionFiles(machines.remote)[remoteFile()]).not.toContain("Stub reply");
-    releaseRun(machines.remote.agentDir, REMOTE_SESSION);
+    releaseRun(REMOTE_SESSION);
+    await expect.poll(() => sessionFiles(machines.remote)[remoteFile()]).toContain("Stub reply");
+    releaseRun(REMOTE_SESSION);
     await expect(page.locator("#chat-preview-stream")).toHaveCount(0, { timeout: 20_000 });
     await expect(page.locator("#messages")).toContainText("Stub reply: hello remote");
 

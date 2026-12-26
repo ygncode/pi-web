@@ -1,4 +1,6 @@
+import { randomUUID } from "node:crypto";
 import type { Page } from "@playwright/test";
+import { releaseRun } from "../lib/chat";
 import { test, expect, collapseScratchpad, isMobileLayout } from "../lib/test";
 import {
   addRemote,
@@ -21,7 +23,7 @@ import {
   type TwoMachines,
 } from "../lib/machines";
 import { launchServer, stopServerAndWait } from "../lib/server";
-import { realWorkingDir, releaseRun } from "../lib/sessions";
+import { realWorkingDir } from "../lib/sessions";
 
 // "All machines", on by default once a machine is added: one page lists the
 // projects and sessions of every machine. machines.spec.ts covers the rest.
@@ -29,7 +31,8 @@ import { realWorkingDir, releaseRun } from "../lib/sessions";
 const HUB_SESSION = "on-hub.jsonl";
 const REMOTE_SESSION = "on-remote.jsonl";
 // The same id and project path on both machines, yet two different sessions.
-const TWIN = "twin.jsonl";
+// Unique, because releaseRun() finds a held run by its session id alone.
+const TWIN = `twin-${randomUUID()}.jsonl`;
 const ALL = "All machines";
 
 test.describe("all machines", () => {
@@ -319,13 +322,13 @@ test.describe("all machines", () => {
 
     // Not [[slow:…]]: it writes nothing until it ends, and only a write makes
     // the server announce a run.
-    await startRun(machines.remote, REMOTE_TOKEN, TWIN, "work [[textend:held]]");
+    await startRun(machines.remote, REMOTE_TOKEN, TWIN, "work [[steps:1:held]]");
     await expect(spinner(REMOTE_ID)).toBeVisible();
     await expect(
       group(page, REMOTE_ID).locator("[data-project-running-spinner]").first(),
     ).toBeVisible();
     await expect(spinner("")).toHaveCount(0);
-    releaseRun(machines.remote.agentDir, TWIN);
+    releaseRun(TWIN);
     await expect(spinner(REMOTE_ID)).toHaveCount(0, { timeout: 20_000 });
 
     await api(machines.remote, REMOTE_TOKEN, `/api/rename-session?id=${TWIN}`, {

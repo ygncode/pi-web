@@ -204,9 +204,6 @@ Markers in the prompt change the timing: `[[slow:MS]]` holds the run open,
 result), and `[[textend:MS]]` sends `text_end`, keeps the message open MS ms,
 then writes the entry and sends `message_end` (real pi's order when a tool call
 follows the text; `live-incremental.spec.ts` uses it for the preview blink).
-`[[textend:held]]` keeps the message open until the spec calls `releaseRun()`
-(`e2e/lib/sessions.ts`) and then ends the run at once. Prefer it over a timer when
-a spec asserts on the middle of a run.
 
 - `compact` → what real pi does (checked against pi 1.11): `compaction_start` /
   `compaction_end` events and **no** `agent_start`/`agent_settled`, the

@@ -112,35 +112,19 @@ function parseSteps(raw) {
 // tool call after its text: stream the text and send text_end (the browser
 // gets a finished `done` preview), keep the message open for MS ms (tool-call
 // arguments streaming), and only then write the entry and send message_end.
-// "[[textend:held]]" keeps it open until the spec calls releaseRun(), and then
-// ends the run at once.
 function parseTextEnd(raw) {
-  const m = /\s*\[\[textend:(\d+|held)\]\]\s*/.exec(raw);
-  if (!m) return { text: raw, textEndMs: 0, held: false };
-  return {
-    text: (raw.slice(0, m.index) + raw.slice(m.index + m[0].length)).trim(),
-    textEndMs: Number(m[1]) || 0,
-    held: m[1] === "held",
-  };
+  const m = /\s*\[\[textend:(\d+)\]\]\s*/.exec(raw);
+  if (!m) return { text: raw, textEndMs: 0 };
+  return { text: (raw.slice(0, m.index) + raw.slice(m.index + m[0].length)).trim(), textEndMs: Number(m[1]) };
 }
 
-// Keep in sync with releaseRun() in e2e/lib/sessions.ts.
-function runReleasePath() {
-  return path.join(process.env.PI_CODING_AGENT_DIR, `${path.basename(sessionPath)}.run-release`);
-}
-
-function runTextEnd(userText, reply, textEndMs, held) {
+function runTextEnd(userText, reply, textEndMs) {
   const user = messageEntry("user", userText, lastEntryId());
   appendEntry(user.entry);
   activeRunTimer = setTimeout(() => {
     send({ type: "message_update", assistantMessageEvent: { type: "text_delta", delta: reply } });
     send({ type: "message_update", assistantMessageEvent: { type: "text_end", content: reply } });
-    const finish = () => {
-      if (held && !fs.existsSync(runReleasePath())) {
-        activeRunTimer = setTimeout(finish, 50);
-        return;
-      }
-      if (held) fs.rmSync(runReleasePath());
+    activeRunTimer = setTimeout(() => {
       appendEntry(messageEntry("assistant", reply, user.id).entry);
       send({ type: "message_end" });
       // The run keeps going for a moment (the tool runs) before it settles.
@@ -149,9 +133,8 @@ function runTextEnd(userText, reply, textEndMs, held) {
         send({ type: "agent_end" });
         activeRunTimer = null;
         send({ type: "agent_settled" });
-      }, held ? 0 : 1500);
-    };
-    activeRunTimer = setTimeout(finish, textEndMs);
+      }, 1500);
+    }, textEndMs);
   }, 300);
 }
 
@@ -246,7 +229,7 @@ function handlePrompt(cmd) {
 
   const raw = typeof cmd.message === "string" ? cmd.message : JSON.stringify(cmd.message ?? "");
   const { text: stepText, steps, stepMs } = parseSteps(raw);
-  const { text: textEndText, textEndMs, held } = parseTextEnd(stepText);
+  const { text: textEndText, textEndMs } = parseTextEnd(stepText);
   const { text: autoText, autoCompact } = parseAutoCompact(textEndText);
   const { text: userText, delay } = parseDelay(autoText);
   const images = Array.isArray(cmd.images) ? cmd.images : [];
@@ -276,8 +259,8 @@ function handlePrompt(cmd) {
     return;
   }
 
-  if (textEndMs > 0 || held) {
-    runTextEnd(userText, reply, textEndMs, held);
+  if (textEndMs > 0) {
+    runTextEnd(userText, reply, textEndMs);
     return;
   }
 
