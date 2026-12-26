@@ -451,6 +451,36 @@ test.describe("steer / queue (stubbed pi)", () => {
     await expect(page.locator(".pi-queue-panel--paused")).toBeVisible();
   });
 
+  test.describe("before the event stream is open", () => {
+    // In WebKit a service-worker-controlled page skips page.route.
+    test.use({ serviceWorkers: "block" });
+
+    test("a message queued elsewhere still shows", async ({ page, sessionsDir }, testInfo) => {
+      const { entries } = buildSession({ cwd: realWorkingDir() });
+      const id = writeIdleSession(sessionsDir, uniqueSessionName(testInfo, "late-stream"), entries);
+      let openStream = () => {};
+      const streamHeld = new Promise<void>((resolve) => (openStream = resolve));
+      await page.route(
+        (url) => url.pathname === "/events" && url.searchParams.get("id") === id,
+        async (route) => {
+          await streamHeld;
+          await route.continue();
+        },
+      );
+      const queue = `/api/chat/queue?id=${encodeURIComponent(id)}`;
+      await collapseScratchpad(page);
+      const firstRead = page.waitForResponse((response) => response.url().endsWith(queue));
+      await page.goto(`/session?id=${encodeURIComponent(id)}`);
+      await (await firstRead).finished();
+
+      // Paused, so the drainer leaves it in the queue.
+      expect((await page.request.patch(queue, { data: { paused: true } })).ok()).toBe(true);
+      expect((await page.request.post(queue, { data: { message: "from elsewhere" } })).status()).toBe(201);
+      openStream();
+      await expect(page.locator(".pi-queue-item")).toContainText("from elsewhere");
+    });
+  });
+
   test("queue survives a full browser close + new context (server-backed, all storage cleared)", async ({
     browser,
     sessionsDir,

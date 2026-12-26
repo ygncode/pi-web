@@ -216,6 +216,24 @@ describe('live events', () => {
     expect(onReload).not.toHaveBeenCalled();
   });
 
+  it('refreshes the queue each time the stream opens, for changes made while it was not', () => {
+    const eventSource = { addEventListener: vi.fn() };
+    const windowImpl = new EventTarget();
+    const heard = vi.fn();
+    windowImpl.addEventListener('pi-queue-event', heard);
+    wireSessionEvents({
+      eventSource,
+      onReload: vi.fn(),
+      onOpen: vi.fn(),
+      windowImpl,
+      CustomEventImpl: Event,
+    });
+
+    eventSource.onopen({});
+    eventSource.onopen({});
+    expect(heard).toHaveBeenCalledTimes(2);
+  });
+
   it('turns the start and end of a run, but not its tools, into a window event', () => {
     const eventSource = { addEventListener: vi.fn() };
     const windowImpl = new EventTarget();
@@ -267,9 +285,9 @@ describe('live events', () => {
 
     eventSource.onopen({ type: 'open' });
     expect(onReload).toHaveBeenCalledTimes(1);
-    expect(dispatched).toEqual([]);
+    expect(dispatched).toEqual(['pi-queue-event']);
     finishReload();
-    await vi.waitFor(() => expect(dispatched).toEqual(['pi-session-reload']));
+    await vi.waitFor(() => expect(dispatched).toEqual(['pi-queue-event', 'pi-session-reload']));
   });
 
   it('dispatches pi-session-reload window event on reload', () => {
