@@ -332,11 +332,12 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/api/scratchpad` | GET/POST | `handleGetScratchpad` / `handleSaveScratchpad` | Per-project scratchpad (SQLite) |
 | `/api/annotations` | GET/POST/DELETE | `handleAnnotations` | Per-session review annotations; mutations broadcast an `annotations` SSE snapshot (SQLite) |
 | `/api/settings` | GET/POST | `handleGetSettings` / `handleSaveSettings` | Server-backed user settings (SQLite) |
+| `/api/default-model` | GET/POST | `handleGetDefaultModel` / `handleSaveDefaultModel` | The model and thinking level pi starts new sessions with, in `<agentDir>/settings.json`: `{provider, modelId, thinkingLevel}`, `''` for what is not set. See [Default model](#default-model) |
 | `/api/mcp-servers` | GET/POST | `handleGetMcpServers` / `handleUpdateMcpServers` | List and edit the user-level MCP servers in `<agentDir>/mcp.json`, the file pi reads. POST `{action: save\|remove\|set-enabled}`. See [MCP servers](#mcp-servers) |
 | `/api/machines` | GET/POST/DELETE | `handleMachines` | List the hub's machines with their status, add or update one, remove one. Tokens are never returned. See [machines.md](machines.md) |
 | `/api/machines/test` | POST | `handleTestMachine` | Check a URL and token without saving them |
 | `/api/machines/events` | GET | `handleMachineEvents` | SSE stream with the `__all__` events of this pi-web and all its machines; `?page=<id>` names the page's own machine. See [machines.md](machines.md#backend) |
-| `/api/machine-info` | GET | `handleMachineInfo` | What a hub needs to know about this pi-web: `{apiVersion, version, hostname, piReady}` |
+| `/api/machine-info` | GET | `handleMachineInfo` | What a hub needs to know about this pi-web: `{apiVersion, version, hostname, piReady, headless}` |
 | `/m/<id>/…` | any | `handleMachine` | The SPA shell for pages; `/api/…` and `/events` are proxied to that machine |
 | `/api/btw` | GET | `handleGetBtw` | Resolve the btw scratch-chat session for a parent (SQLite) |
 | `/api/btw/new` | POST | `handleNewBtw` | Create a new btw scratch-chat session (SQLite) |
@@ -497,6 +498,16 @@ Three signals are OR'd together to determine if a session is "running":
 3. **Recent file activity**: JSONL file modtime within 800 ms
 
 Status changes are broadcast as SSE `status-delta` events to `__all__` subscribers. A 1-second sweeper periodically revalidates all known running sessions to clean up stale states.
+
+## Default model
+
+`/api/default-model` reads and writes three keys of pi's own `<agentDir>/settings.json`: `defaultProvider`, `defaultModel` and `defaultThinkingLevel`. Everything else in the file is left as it is.
+
+- `POST` takes the same shape as `GET` and answers with the saved values. An omitted field is unchanged and `''` removes the value.
+- `provider` and `modelId` must be sent together, because one without the other names no model.
+- Reading and writing take pi's own lock (`settings.json.lock`), because pi rewrites the file in place. A lock held for more than 2 seconds answers `503`.
+- A file that is not valid JSON is never rewritten: `409`. All errors are `{error}`.
+- The hub forwards it, so Settings can change it on every machine.
 
 ## MCP servers
 

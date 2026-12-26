@@ -34,12 +34,12 @@ Browser routes served by the SPA shell:
 
 - `/` always opens the most recently active session; there is no sessions list page. `handleIndex` redirects full page loads to the latest session the sidebar would list (enabled projects, btw chats hidden unless shown), and `App.svelte` swaps in-app navigation to `/` (Back button, Settings/Schedules/404 back links) for that session via `latestSessionUrl()` in `web/src/index/home-view.js`, replacing the history entry (or stepping back when it was pushed from that same session). With no session yet, `/` renders `SessionLayout` with an empty `sessionId`, which shows `SessionOnboarding.svelte` (see [First-session onboarding](#first-session-onboarding)).
 - `/session?id=…` → `web/src/routes/SessionLayout.svelte` + `SessionPage.svelte`
-- `/schedules` → `web/src/routes/SchedulesPage.svelte`
-- `/settings` → `web/src/routes/SettingsPage.svelte`
+- `/schedules` → `web/src/routes/SchedulesPage.svelte`, which renders `components/schedules/SchedulesPanel.svelte`; so does Settings → Schedules
+- `/settings` → `web/src/routes/SettingsPage.svelte`; `?section=<id>` opens a section, e.g. `appearance`, `defaultModel`, `schedules` or `machineOptions`
 
 An unrecognized browser path renders `NotFoundPage.svelte`. There is **no SPA login route**: when `PI_WEB_TOKEN` is set and a request is unauthenticated, the auth middleware replies with the standalone Go-rendered token prompt (`internal/ui/auth_page.go` + `internal/ui/embedded/auth.html`) before the SPA ever loads.
 
-The same pages exist under `/m/<id>/…`, where they use another machine. Machine-owned requests go through `apiUrl()` and page links through `pageUrl()` from `web/src/shared/machine.js`; see [machines.md](machines.md#frontend). With machines added, the sidebar, Manage Projects and ⌘K can list all of them at once; see [All machines](machines.md#all-machines).
+The same pages exist under `/m/<id>/…`, where they use another machine. Machine-owned requests go through `apiUrl()` and page links through `pageUrl()` from `web/src/shared/machine.js`; see [machines.md](machines.md#frontend). With machines added, the sidebar, Manage Projects and ⌘K can list all of them at once; see [All machines](machines.md#all-machines). Settings and Schedules always cover every machine; see [Settings and schedules](machines.md#settings-and-schedules).
 
 API, SSE, PWA, sound, and static asset routes remain server-handled and are not intercepted by the SPA fallback.
 
@@ -64,7 +64,7 @@ Navigation destroys the page component, so `web/src/shared/route-cache.js` keeps
 - "Your themes" in Appearance (`components/settings/UserThemesSettings.svelte`, requests in `shared/user-themes.js`) is not a key/value setting either: it lists, adds, edits and removes the stylesheets behind `/api/themes`. The theme menu and the toggle take their user themes from the page's `<link data-user-theme>` elements. `App.svelte` subscribes to the `themes` SSE event on every route, so a theme saved anywhere repaints open tabs without a reload. See [design-system.md](../design/design-system.md#3-user-themes).
 - `SettingsPage` caches the last server settings; localStorage values override them, since other pages write through localStorage.
 - `hydrateSettings()` keeps any setting whose localStorage value changed while its request was in flight (saved by this tab or another one): that value is newer than the reply.
-- `SchedulesPage` caches `schedules`, `models` and `recent`, and refreshes with `refresh({ silent: true })`.
+- `SchedulesPanel` caches the schedules, and the models and folders for its editor, by machine id, and refreshes them silently.
 - Session payloads use `readSessionCache`/`writeSessionCache`, which keep the 12 most recently used sessions (payloads can be large). The entry is the raw `/api/session` reply, refreshed on unmount with the live model's entries, outline, `total`, `from`, `hash` and title. Load order is in [Viewing a session](../sequence-flows/session-viewing.md#2-session-route-data). A cached payload may be stale. `LiveReload`'s catch-up on stream open (`catchUpSessionReload`) compares its `total`/`hash` with the file and reloads when they differ.
 
 ## First-session onboarding

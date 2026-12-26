@@ -55,16 +55,17 @@ export async function startQuietServer(
 export async function startTwoMachines(
   name: string,
   prepare: { hub?: (sessionsDir: string) => void; remote?: (sessionsDir: string) => void } = {},
+  env: { hub?: Record<string, string>; remote?: Record<string, string> } = {},
 ): Promise<TwoMachines> {
   const hub = await startQuietServer(`agent-${name}-hub`, {
     token: HUB_TOKEN,
-    env: { PI_WEB_MACHINES_ALLOW_LOOPBACK: "1" },
+    env: { PI_WEB_MACHINES_ALLOW_LOOPBACK: "1", ...env.hub },
     prepare: prepare.hub,
   });
   try {
     const remote = await startQuietServer(`agent-${name}-remote`, {
       token: REMOTE_TOKEN,
-      env: REMOTE_ENV,
+      env: { ...REMOTE_ENV, ...env.remote },
       prepare: prepare.remote,
     });
     return { hub, remote };

@@ -138,7 +138,8 @@ dir, token and stub `pi`:
 
 - `startTwoMachines(name, { hub, remote })` starts the pair; the callbacks seed
   each sessions dir before its server reads it. The hub gets
-  `PI_WEB_MACHINES_ALLOW_LOOPBACK=1`, because the remote is on `127.0.0.1`.
+  `PI_WEB_MACHINES_ALLOW_LOOPBACK=1`, because the remote is on `127.0.0.1`. A third
+  argument adds environment variables per server.
 - `addRemote()` adds the remote through the hub's API; `signIn()` gives the
   browser the hub's token. It never gets the remote's.
 - `sessionFiles(server)` returns every session file with its content. Compare it
@@ -154,7 +155,10 @@ dir, token and stub `pi`:
 
 `machines.spec.ts` and `all-machines.spec.ts` start a new pair for every test,
 because the tests stop servers and compare files. `all-machines.spec.ts` covers
-the view of all machines at once. `one-machine.spec.ts` checks that pi-web is unchanged when no
+the view of all machines at once. `machine-settings.spec.ts` checks that the
+per-machine settings and schedules change only the chosen machine, by comparing the
+files of both agent dirs. `headless.spec.ts` starts the remote with
+`PI_WEB_HEADLESS=1` and uses it through the hub only. `one-machine.spec.ts` checks that pi-web is unchanged when no
 machine has been added.
 
 ## Fixtures (sanitized real sessions)
@@ -185,7 +189,8 @@ keys, so `e2e/lib/stub-pi/pi` answers the line-delimited JSON protocol:
 - `switch_session` → remembers the session file path.
 - `get_state` / `set_model` / `set_thinking_level` / `abort` → acknowledge.
 - `get_available_models` → no models, as when pi has no provider login, or one when
-  the server was started with `STUB_PI_MODELS=1`.
+  the server was started with `STUB_PI_MODELS=1`. Any other value is the id of the
+  one model to offer, so that two machines can offer different ones.
 - `prompt` → acks with `disposition` `started` (or `queued` for a steer), then
   appends a user turn + a deterministic
   `Stub reply: <prompt>` assistant turn to the session JSONL (like real pi owns
