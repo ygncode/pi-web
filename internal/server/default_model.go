@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"time"
 )
@@ -145,9 +146,11 @@ func lockPiFile(path string) (unlock func(), err error) {
 	for deadline := time.Now().Add(piLockWait); ; time.Sleep(piLockRetry) {
 		err := os.Mkdir(lock, 0755)
 		if err == nil {
-			return func() { _ = os.Remove(lock) }, nil
+			return func() { removePiLock(lock) }, nil
 		}
-		if !errors.Is(err, os.ErrExist) {
+		// Windows denies access to a directory that is still being deleted.
+		deleting := runtime.GOOS == "windows" && errors.Is(err, os.ErrPermission)
+		if !deleting && !errors.Is(err, os.ErrExist) {
 			return nil, err
 		}
 		if info, err := os.Stat(lock); err == nil && time.Since(info.ModTime()) > piLockStale {
@@ -155,6 +158,22 @@ func lockPiFile(path string) (unlock func(), err error) {
 		}
 		if time.Now().After(deadline) {
 			return nil, errPiSettingsBusy
+		}
+	}
+}
+
+// removePiLock tries again when the delete fails: on Windows another program,
+// such as a virus scanner, can hold the directory open for a moment. A lock left
+// behind would block pi and pi-web until it is stale.
+func removePiLock(lock string) {
+	for deadline := time.Now().Add(piLockWait); ; time.Sleep(piLockRetry) {
+		err := os.Remove(lock)
+		if err == nil || errors.Is(err, os.ErrNotExist) {
+			return
+		}
+		if time.Now().After(deadline) {
+			fmt.Fprintf(os.Stderr, "could not release pi's settings lock: %v\n", err)
+			return
 		}
 	}
 }

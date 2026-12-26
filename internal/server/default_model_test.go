@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"runtime"
 	"sync"
 	"testing"
 	"time"
@@ -78,7 +79,8 @@ func TestDefaultModel(t *testing.T) {
 			if string(data) != want || (want == "") != errors.Is(err, os.ErrNotExist) {
 				t.Errorf("file is %q (%v), want %q", data, err, want)
 			}
-			if info, err := os.Stat(path); err == nil && tc.file != "" && info.Mode().Perm() != 0640 {
+			// Windows has no Unix permission bits.
+			if info, err := os.Stat(path); runtime.GOOS != "windows" && err == nil && tc.file != "" && info.Mode().Perm() != 0640 {
 				t.Errorf("mode became %v", info.Mode())
 			}
 			if _, err := os.Stat(path + ".lock"); !errors.Is(err, os.ErrNotExist) {
@@ -138,6 +140,31 @@ func TestDefaultModelLock(t *testing.T) {
 				t.Fatalf("a lock someone holds must stay, ours must go: %v", err)
 			}
 		})
+	}
+}
+
+func TestRemovePiLockTriesAgain(t *testing.T) {
+	lock := filepath.Join(t.TempDir(), "settings.json.lock")
+	// A directory with a file in it cannot be removed, like one in use on Windows.
+	blocker := filepath.Join(lock, "in-use")
+	if err := os.Mkdir(lock, 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(blocker, nil, 0600); err != nil {
+		t.Fatal(err)
+	}
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		removePiLock(lock)
+	}()
+	time.Sleep(3 * piLockRetry)
+	if err := os.Remove(blocker); err != nil {
+		t.Fatal(err)
+	}
+	<-done
+	if _, err := os.Stat(lock); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("lock left behind: %v", err)
 	}
 }
 
