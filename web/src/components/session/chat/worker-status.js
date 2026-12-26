@@ -112,16 +112,19 @@ export function setupWorkerStatusPolling({
     updateContextUsage();
   };
   windowImpl.addEventListener?.('pi-session-reload', onSessionReload);
-  // The server says a compaction started or ended: look now, not at the next poll.
-  const onCompactionEvent = () => void refresh();
-  windowImpl.addEventListener?.('pi-compaction-event', onCompactionEvent);
+  // The server says a run or a compaction started or ended: look now, not at
+  // the next poll.
+  const onServerEvent = () => void refresh();
+  windowImpl.addEventListener?.('pi-run-event', onServerEvent);
+  windowImpl.addEventListener?.('pi-compaction-event', onServerEvent);
 
   return {
     refresh,
     dispose: () => {
       if (pollTimer != null) clearIntervalImpl?.(pollTimer);
       windowImpl.removeEventListener?.('pi-session-reload', onSessionReload);
-      windowImpl.removeEventListener?.('pi-compaction-event', onCompactionEvent);
+      windowImpl.removeEventListener?.('pi-run-event', onServerEvent);
+      windowImpl.removeEventListener?.('pi-compaction-event', onServerEvent);
     },
   };
 }

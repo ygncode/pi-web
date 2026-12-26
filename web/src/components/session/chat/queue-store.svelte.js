@@ -14,6 +14,8 @@
 // runtime glue (steer-queue.js) wraps these for the user-facing actions
 // (enqueue, sendNow, edit, resume, remove).
 
+import { serializeReloads } from '../../../session/live/live-events.js';
+
 export class QueueStore {
   items = $state([]);
   paused = $state(false);
@@ -27,7 +29,6 @@ export class QueueStore {
 
   #api = null;
   #steerSeq = 0;
-  #pendingRefresh = false;
 
   /** @param {{ api?: { list, add, take, remove, setPaused }|null }} [opts] */
   constructor({ api = null } = {}) {
@@ -60,23 +61,17 @@ export class QueueStore {
 
   /** Pull the latest snapshot from the server, replacing the queued portion
    *  of `items` and the paused flag. Steers (browser-only) are preserved.
-   *  Concurrent callers share the in-flight Promise so they all see the same
-   *  resolved state without firing duplicate GETs. */
-  refresh = () => {
-    if (!this.#api) return Promise.resolve();
-    if (this.#pendingRefresh) return this.#pendingRefresh;
-    this.#pendingRefresh = (async () => {
-      try {
-        const snapshot = await this.#api.list();
-        this.#mergeServerSnapshot(snapshot);
-      } catch {
-        /* network errors are non-fatal — next refresh tries again. */
-      } finally {
-        this.#pendingRefresh = false;
-      }
-    })();
-    return this.#pendingRefresh;
-  };
+   *  One GET at a time; calls that land during one share a single follow-up,
+   *  because the running GET may have read the queue before the change they
+   *  are about. The promise settles once a GET made after the call is in. */
+  refresh = serializeReloads(async () => {
+    if (!this.#api) return;
+    try {
+      this.#mergeServerSnapshot(await this.#api.list());
+    } catch {
+      /* network errors are non-fatal — next refresh tries again. */
+    }
+  });
 
   #mergeServerSnapshot(snapshot) {
     const serverItems = Array.isArray(snapshot?.items) ? snapshot.items : [];
@@ -98,18 +93,11 @@ export class QueueStore {
 
   /** Append a server-side queued item (with any image files). Returns the
    *  canonical item, or null without an api; a failed POST rejects so the
-   *  caller can give the draft back to the user. We do a fresh list() after POST instead of awaiting `refresh()`
-   *  — refresh's in-flight-promise coalescing would otherwise hand us back a
-   *  snapshot taken *before* our insert if another refresh was already
-   *  in-flight (very easy to hit during rapid double-queue clicks). */
+   *  caller can give the draft back to the user. */
   enqueueQueued = async ({ message, displayText, files = [] } = {}) => {
     if (!this.#api) return null;
     const item = await this.#api.add(message, displayText, files);
-    try {
-      this.#mergeServerSnapshot(await this.#api.list());
-    } catch {
-      /* the item is queued; the next SSE refresh shows it. */
-    }
+    await this.refresh();
     return {
       id: `q-${item.position}`,
       kind: 'queued',

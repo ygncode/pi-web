@@ -87,24 +87,53 @@ function messageEntry(role, text, parentId) {
 // NNNN ms before settling, giving steer/queue e2e tests a window to
 // interact while a response is in flight. The marker is stripped from the text
 // written to the session.
+//
+// "held" instead of a number, here and in the markers below, waits until the
+// spec calls releaseRun(id) (e2e/lib/chat.ts), so the spec decides when the
+// next stage starts instead of racing a timer on a loaded machine.
 let activeRunTimer = null;
 
+// Keep in sync with releaseRun() in e2e/lib/chat.ts.
+function runReleasePath() {
+  return path.join(os.tmpdir(), `${path.basename(sessionPath)}.run-release`);
+}
+
+const parseWait = (wait) => (wait === "held" ? wait : Number(wait));
+
+// Runs `next` after `wait` ms, or once the spec releases the run. Each release
+// is used up by one stage.
+function nextStage(wait, next) {
+  if (wait !== "held") {
+    activeRunTimer = setTimeout(next, wait);
+    return;
+  }
+  const poll = () => {
+    if (!fs.existsSync(runReleasePath())) {
+      activeRunTimer = setTimeout(poll, 20);
+      return;
+    }
+    fs.unlinkSync(runReleasePath());
+    next();
+  };
+  activeRunTimer = setTimeout(poll, 20);
+}
+
 function parseDelay(raw) {
-  const m = /\s*\[\[slow:(\d+)\]\]\s*/.exec(raw);
+  const m = /\s*\[\[slow:(\d+|held)\]\]\s*/.exec(raw);
   if (!m) return { text: raw, delay: 0 };
-  return { text: (raw.slice(0, m.index) + raw.slice(m.index + m[0].length)).trim(), delay: Number(m[1]) };
+  return { text: (raw.slice(0, m.index) + raw.slice(m.index + m[0].length)).trim(), delay: parseWait(m[1]) };
 }
 
 // A "[[steps:N:MS]]" marker runs the prompt like a real agent loop: N steps,
 // MS ms apart, each streaming a text block that completes (a `done` preview)
 // and writing an assistant entry + its tool result, then the final reply.
 function parseSteps(raw) {
-  const m = /\s*\[\[steps:(\d+):(\d+)\]\]\s*/.exec(raw);
+  const m = /\s*\[\[steps:(\d+):(\d+|held)\]\]\s*/.exec(raw);
   if (!m) return { text: raw, steps: 0, stepMs: 0 };
   return {
     text: (raw.slice(0, m.index) + raw.slice(m.index + m[0].length)).trim(),
     steps: Number(m[1]),
-    stepMs: Number(m[2]),
+    stepMs: parseWait(m[2]),
   };
 }
 
@@ -112,37 +141,40 @@ function parseSteps(raw) {
 // tool call after its text: stream the text and send text_end (the browser
 // gets a finished `done` preview), keep the message open for MS ms (tool-call
 // arguments streaming), and only then write the entry and send message_end.
+// "[[textend:held]]" waits for a release before the text, before the entry, and
+// before the run settles.
 function parseTextEnd(raw) {
-  const m = /\s*\[\[textend:(\d+)\]\]\s*/.exec(raw);
+  const m = /\s*\[\[textend:(\d+|held)\]\]\s*/.exec(raw);
   if (!m) return { text: raw, textEndMs: 0 };
-  return { text: (raw.slice(0, m.index) + raw.slice(m.index + m[0].length)).trim(), textEndMs: Number(m[1]) };
+  return { text: (raw.slice(0, m.index) + raw.slice(m.index + m[0].length)).trim(), textEndMs: parseWait(m[1]) };
 }
 
 function runTextEnd(userText, reply, textEndMs) {
   const user = messageEntry("user", userText, lastEntryId());
   appendEntry(user.entry);
-  activeRunTimer = setTimeout(() => {
+  const held = textEndMs === "held";
+  nextStage(held ? "held" : 300, () => {
     send({ type: "message_update", assistantMessageEvent: { type: "text_delta", delta: reply } });
     send({ type: "message_update", assistantMessageEvent: { type: "text_end", content: reply } });
-    activeRunTimer = setTimeout(() => {
+    nextStage(textEndMs, () => {
       appendEntry(messageEntry("assistant", reply, user.id).entry);
       send({ type: "message_end" });
       // The run keeps going for a moment (the tool runs) before it settles.
-      activeRunTimer = setTimeout(() => {
+      nextStage(held ? "held" : 1500, () => {
         send({ type: "turn_end" });
         send({ type: "agent_end" });
         activeRunTimer = null;
         send({ type: "agent_settled" });
-      }, 1500);
-    }, textEndMs);
-  }, 300);
+      });
+    });
+  });
 }
 
 // A "[[autocompact]]" marker makes the run compact by itself before it
 // answers, as real pi does when the context passes its threshold: inside the
 // run (between agent_start and agent_settled), reason "threshold". The
 // compaction lasts until the compactReleasePath() file exists; the answer
-// follows 2.5 s later.
+// follows once the spec calls releaseRun(id).
 function parseAutoCompact(raw) {
   const m = /\s*\[\[autocompact\]\]\s*/.exec(raw);
   if (!m) return { text: raw, autoCompact: false };
@@ -172,16 +204,16 @@ function runAutoCompact(userText, reply) {
     appendEntry({ type: "compaction", id: compactionId, parentId: user.id, timestamp: new Date().toISOString(), ...persisted, fromHook: false });
     send({ type: "compaction_end", reason: "threshold", result, aborted: false, willRetry: false });
     send({ type: "message_update", assistantMessageEvent: { type: "text_delta", text: "working…" } });
-    // Keep answering for a moment, so the end of the compaction and the end
-    // of the run are seen apart.
-    activeRunTimer = setTimeout(() => {
+    // Released separately, so the end of the compaction and the end of the run
+    // are seen apart.
+    nextStage("held", () => {
       appendEntry(messageEntry("assistant", reply, compactionId).entry);
       send({ type: "message_end" });
       send({ type: "turn_end" });
       send({ type: "agent_end" });
       activeRunTimer = null;
       send({ type: "agent_settled" });
-    }, 2500);
+    });
   };
   activeRunTimer = setTimeout(compactThenAnswer, 50);
 }
@@ -203,7 +235,7 @@ function runSteps(userText, reply, steps, stepMs) {
       appendEntry(result.entry);
       parentId = result.id;
       step += 1;
-      activeRunTimer = setTimeout(next, stepMs);
+      nextStage(stepMs, next);
       return;
     }
     appendEntry(messageEntry("assistant", reply, parentId).entry);
@@ -259,21 +291,21 @@ function handlePrompt(cmd) {
     return;
   }
 
-  if (textEndMs > 0) {
+  if (textEndMs !== 0) {
     runTextEnd(userText, reply, textEndMs);
     return;
   }
 
-  if (delay > 0) {
+  if (delay !== 0) {
     send({ type: "message_update", assistantMessageEvent: { type: "text_delta", text: "working…" } });
-    activeRunTimer = setTimeout(() => {
+    nextStage(delay, () => {
       writeTurn(userText, reply);
       send({ type: "message_end" });
       send({ type: "turn_end" });
       send({ type: "agent_end" });
       activeRunTimer = null;
       send({ type: "agent_settled" });
-    }, delay);
+    });
     return;
   }
 

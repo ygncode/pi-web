@@ -124,6 +124,8 @@
 
     // ── Streaming chat preview ─────────────────────────────────────────────────
     const CHAT_PREVIEW_STATE = { chatPreviewEl: null, pendingUserEl: null };
+    // Whether the preview on screen belongs to a run that has ended.
+    let previewRunEnded = false;
 
     function clearChatPreview({ assistantLanded = true } = {}) {
       const statusEl = documentImpl.getElementById('pi-chat-status');
@@ -148,6 +150,7 @@
       finishChatPreviewState(CHAT_PREVIEW_STATE);
     }
     function renderChatPreview(payload) {
+      previewRunEnded = false;
       return renderChatPreviewState(payload, CHAT_PREVIEW_STATE, {
         documentImpl,
         windowImpl,
@@ -158,6 +161,7 @@
       });
     }
     function renderPendingChat(message) {
+      previewRunEnded = false;
       return renderPendingChatState(message, CHAT_PREVIEW_STATE, {
         documentImpl,
         windowImpl,
@@ -193,7 +197,13 @@
       }),
     );
 
+    // The status can turn "running" only after this run's text already finished
+    // streaming. That text stays until its entry lands; a preview left over
+    // from the previous run gives way to the working cat.
     on(windowImpl, 'pi-worker-running', () => {
+      const leftOver = previewRunEnded;
+      previewRunEnded = false;
+      if (CHAT_PREVIEW_STATE.chatPreviewEl && !leftOver) return;
       renderWorkingChatState(CHAT_PREVIEW_STATE, {
         documentImpl,
         windowImpl,
@@ -204,6 +214,7 @@
     });
 
     on(windowImpl, 'pi-worker-done', () => {
+      previewRunEnded = true;
       // If the final filesystem reload is missed/delayed, don't leave the
       // streaming preview "working"; proactively reconcile from /api/session.
       finishChatPreview();
