@@ -394,6 +394,41 @@ test.describe("incremental live updates", () => {
     await expectMatchesFreshLoad(page, file.id);
   });
 
+  test("a finished preview stays when the first running status arrives after it", async ({ page, sessionsDir }, testInfo) => {
+    const file = writeSession(sessionsDir, uniqueSessionName(testInfo, "li-late-status"), 6, realWorkingDir());
+    await collapseScratchpad(page);
+    await open(page, file.id);
+    await expect(page.locator("#pi-chat-composer")).toHaveAttribute("data-chat-available", "true");
+    await expect(page.locator("#pi-chat-status")).toHaveText("idle", { timeout: 15000 });
+
+    let answerStatus = () => {};
+    const statusHeld = new Promise<void>((resolve) => (answerStatus = resolve));
+    await page.route(
+      (url) => url.pathname === "/api/worker-status",
+      async (route) => {
+        await statusHeld;
+        await route.continue();
+      },
+    );
+    await page.locator("#pi-chat-message").fill("Explain it [[textend:held]]");
+    await page.locator("#pi-chat-send").click();
+    releaseRun(file.id);
+    const reply = "Stub reply: Explain it";
+    const preview = page.locator("#chat-preview-stream");
+    await expect(preview).toContainText(reply, { timeout: 15000 });
+    await expect(preview).toHaveClass(/done/);
+
+    answerStatus();
+    await expect(page.locator("#pi-chat-status")).toHaveText("running", { timeout: 15000 });
+    await expect(preview).toContainText(reply);
+    await expect(page.locator(`#messages-list [id^="entry-"]`, { hasText: reply })).toHaveCount(0);
+
+    releaseRun(file.id);
+    await expect(page.locator(`#messages-list [id^="entry-"]`, { hasText: reply })).toHaveCount(1, { timeout: 15000 });
+    releaseRun(file.id);
+    await expect(preview).toHaveCount(0, { timeout: 15000 });
+  });
+
   // The blink: pi sends text_end before writing the message (it writes at
   // message_end, after the tool call streams). The `done` preview triggers a
   // reload that finds nothing new; the finished text must stay on screen until
