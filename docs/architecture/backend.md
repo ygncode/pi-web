@@ -478,6 +478,10 @@ the long-running watchers/drainers, waits for all accepted work, and only then
 closes SQLite. The service restart trigger is intentionally detached because
 it must outlive the response that initiates shutdown.
 
+Handlers of event streams are wrapped in `endingStream`, so `EndStreams` can end
+them when the HTTP server shuts down. Wrap a new stream too, or every stop waits
+for its 5 s deadline.
+
 ## SSE Broadcasting
 
 The server maintains a slice of `sseClient` structs. Each client subscribes to a `sessID`:

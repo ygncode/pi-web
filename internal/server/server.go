@@ -101,6 +101,8 @@ type Server struct {
 	taskCtx               context.Context
 	taskCancel            context.CancelFunc
 	stopping              bool
+	streamCtx             context.Context // done once endStreams is called
+	endStreams            context.CancelFunc
 	db                    *sql.DB
 	schedules             *schedules.Store
 	chatQueue             *chatqueue.Store
@@ -172,6 +174,7 @@ func New(deps Deps) (*Server, error) {
 	}
 
 	taskCtx, taskCancel := context.WithCancel(context.Background())
+	streamCtx, endStreams := context.WithCancel(context.Background())
 	s := &Server{
 		agentDir:              agentDir,
 		sessionsDir:           deps.SessionsDir,
@@ -189,6 +192,8 @@ func New(deps Deps) (*Server, error) {
 		stopCh:                make(chan struct{}),
 		taskCtx:               taskCtx,
 		taskCancel:            taskCancel,
+		streamCtx:             streamCtx,
+		endStreams:            endStreams,
 		db:                    db,
 		schedules:             schedules.NewStore(db),
 		chatQueue:             chatqueue.NewStore(db),
@@ -335,6 +340,20 @@ func (s *Server) Shutdown() {
 	})
 }
 
+// EndStreams ends every open event stream, and any opened later. A stream has no
+// end of its own, so http.Server.Shutdown would wait for it until its deadline.
+func (s *Server) EndStreams() { s.endStreams() }
+
+// endingStream makes EndStreams end the requests of handler.
+func (s *Server) endingStream(handler http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ctx, cancel := context.WithCancel(r.Context())
+		defer cancel()
+		defer context.AfterFunc(s.streamCtx, cancel)()
+		handler(w, r.WithContext(ctx))
+	}
+}
+
 // startTask starts side-effecting background work owned by the server. Shutdown
 // prevents new tasks, cancels the shared context, and waits for accepted tasks
 // before closing SQLite.
@@ -373,7 +392,7 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("/api/worker-status", s.auth.Wrap(s.handleWorkerStatus))
 	mux.HandleFunc("/api/extension-status/dismiss", s.auth.Wrap(s.handleDismissExtensionStatus))
 	mux.HandleFunc("/api/commands", s.auth.Wrap(s.handleCommands))
-	mux.HandleFunc("/events", s.auth.Wrap(s.handleEvents))
+	mux.HandleFunc("/events", s.auth.Wrap(s.endingStream(s.handleEvents)))
 	mux.HandleFunc("/api/new-session", s.auth.Wrap(s.handleNewSession))
 	mux.HandleFunc("/api/fork-session", s.auth.Wrap(s.handleApiForkSession))
 	mux.HandleFunc("/api/clone-session", s.auth.Wrap(s.handleApiCloneSession))
@@ -432,7 +451,7 @@ func (s *Server) registerWeb(mux *http.ServeMux) {
 	mux.HandleFunc("/m/", s.auth.Wrap(s.handleMachine))
 	mux.HandleFunc("/api/machines", s.auth.Wrap(s.handleMachines))
 	mux.HandleFunc("/api/machines/test", s.auth.Wrap(s.handleTestMachine))
-	mux.HandleFunc("/api/machines/events", s.auth.Wrap(s.handleMachineEvents))
+	mux.HandleFunc("/api/machines/events", s.auth.Wrap(s.endingStream(s.handleMachineEvents)))
 	mux.HandleFunc("/metrics", s.auth.Wrap(s.handleMetricsPage))
 	s.registerPprof(mux)
 	if s.push != nil {
