@@ -320,7 +320,6 @@ describe('createScratchpadController', () => {
       if (waiting.length > 1) waiting.reverse();
       await answerNext();
       second.type(' two');
-      second.leave();
       await settle();
       await answerAll();
       expect(stored).toContain('old');
@@ -612,7 +611,6 @@ describe('createScratchpadController', () => {
       expect(stored).toBe('old one two');
       expect(second.statusEl.textContent).toBe('Saved');
       expect(posts()).toEqual(['old one', 'old one two']);
-      second.leave();
     });
 
     it('sends what leaving queued, and nothing after that', async () => {
@@ -626,4 +624,36 @@ describe('createScratchpadController', () => {
       expect(posts()).toEqual(['old one', 'old one']);
     });
   });
+});
+
+it('does not go on loading notes for a page that is gone', async () => {
+  vi.useFakeTimers();
+  try {
+    const fetchImpl = vi.fn(async () => new Response('', { status: 502 }));
+    const open = (projectPath) => {
+      const textarea = document.createElement('textarea');
+      const controller = createScratchpadController({
+        projectPath,
+        machineId: '',
+        textarea,
+        fetchImpl,
+      });
+      return { textarea, controller, leave: controller.bind() };
+    };
+    // Left while the next try is waiting.
+    const waiting = open('/waiting');
+    await waiting.controller.load();
+    waiting.leave();
+    // Left while the load that will fail is under way, with something typed.
+    const underWay = open('/under-way');
+    const loading = underWay.controller.load();
+    underWay.textarea.value = 'typed';
+    underWay.leave();
+    await loading;
+    const calls = fetchImpl.mock.calls.length;
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(fetchImpl).toHaveBeenCalledTimes(calls);
+  } finally {
+    vi.useRealTimers();
+  }
 });
