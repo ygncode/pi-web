@@ -667,6 +667,18 @@ class TestProjectAndServerCommands(RoutedClientTestCase):
         self.assertIsNone(pi_web.session_url(client, "x.jsonl"))
         self.assertIn("/session?id=x.jsonl", pi_web.session_url(self.client, "x.jsonl"))
 
+    def test_session_url_uses_the_address_other_devices_can_open(self):
+        state = Path(self.tmp.name) / "pi-web" / "pi-web-state.json"
+        state.parent.mkdir()
+        state.write_text(json.dumps({"port": "9999", "tailscaleUrl": "https://mini.tail1.ts.net:9999"}))
+        client = pi_web.Client(env=self.env, homedir=self.tmp.name)
+        self.assertEqual(client.base_url, "http://127.0.0.1:9999")
+        self.assertEqual(pi_web.session_url(client, "x.jsonl"), "https://mini.tail1.ts.net:9999/session?id=x.jsonl")
+        client.machine = {"id": "pirc"}
+        self.assertEqual(
+            pi_web.session_url(client, "x.jsonl"), "https://mini.tail1.ts.net:9999/m/pirc/session?id=x.jsonl"
+        )
+
     def test_review_add_defaults_to_one_line(self):
         self.run_cli("review", "add", "current", "--file", "a.go", "--line", "7", "--body", "why")
         self.assertEqual(

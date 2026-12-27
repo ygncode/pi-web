@@ -12,6 +12,7 @@ type liveDocumentData struct {
 	Preload   template.HTML
 	Styles    template.HTML
 	BodyAttrs template.HTMLAttr
+	Addresses []string
 }
 
 // themeProvider returns the server-persisted theme so it can be injected into
@@ -185,6 +186,11 @@ func renderLiveDocumentStart(data liveDocumentData) string {
 	b.WriteString("<meta name=\"pi-web-theme\" content=\"")
 	b.WriteString(template.HTMLEscapeString(theme))
 	b.WriteString("\">\n")
+	if len(data.Addresses) > 0 {
+		b.WriteString("<meta name=\"pi-web-addresses\" content=\"")
+		b.WriteString(template.HTMLEscapeString(strings.Join(data.Addresses, " ")))
+		b.WriteString("\">\n")
+	}
 	if persisted {
 		b.WriteString(settingsBootScript(locale, customLanguages))
 		b.WriteByte('\n')

@@ -22,3 +22,15 @@ func isLoopbackHost(host string) bool {
 	}
 	return false
 }
+
+// ownAddresses lists the origins that lead to this server and to nothing else.
+func ownAddresses(bindHost, port, tailscaleURL string) []string {
+	if ip := net.ParseIP(bindHost); bindHost == "" || (ip != nil && ip.IsUnspecified()) {
+		bindHost = "127.0.0.1"
+	}
+	addresses := []string{"http://" + net.JoinHostPort(bindHost, port)}
+	if tailscaleURL != "" {
+		addresses = append(addresses, tailscaleURL)
+	}
+	return addresses
+}

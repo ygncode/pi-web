@@ -12,6 +12,14 @@ var appTmplStr string
 
 var appTmpl = template.Must(template.New("app").Parse(appTmplStr))
 
+var ownAddresses []string
+
+// SetOwnAddresses tells pages which origins are this pi-web, so that a link to a
+// session written with another of them opens in the page. Call it before serving.
+func SetOwnAddresses(origins []string) {
+	ownAddresses = origins
+}
+
 func appStylesheets() template.HTML {
 	return template.HTML("<style>\n" + liveThemeCss + "\n" + indexCSS + "\n" + settingsCSS + "\n" + schedulesCSS + "\n" + liveSessionCss + "\n" + liveMenuCss + "\n" + livePaletteCss + "\n</style>")
 }
@@ -40,9 +48,10 @@ func RenderAppShell(w io.Writer, bootstrap string) error {
 		LiveDocumentEnd   template.HTML
 	}{
 		LiveDocumentStart: template.HTML(renderLiveDocumentStart(liveDocumentData{
-			Title:   "pi-web",
-			Preload: preload,
-			Styles:  appStylesheets(),
+			Title:     "pi-web",
+			Preload:   preload,
+			Styles:    appStylesheets(),
+			Addresses: ownAddresses,
 		})),
 		ThemeBoot:       liveThemeBootScript(),
 		Bootstrap:       bootstrapTag,

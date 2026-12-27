@@ -110,6 +110,13 @@ tools), a UUID or its first characters, and a name. Anything that is not a
 matches win over partial ones, and several matches are an error listing the
 candidates. Archived sessions are looked up in `/api/archive`.
 
+## Session links
+
+`session_url()` prints the Tailscale address from the state file (`tailscaleUrl`),
+which works on the user's other devices and in a terminal, and the loopback one
+without it. Requests always go to loopback. pi-web opens both forms in place, see
+[Links to sessions in messages](../architecture/frontend.md#links-to-sessions-in-messages).
+
 ## Sending a prompt and waiting
 
 `session send` posts the same multipart form the composer does (`message`,

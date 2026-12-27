@@ -24,6 +24,9 @@
   import { getSessionRuntime } from '../../session/session-runtime-context.js';
   import { createAnnotationApi } from '../../session/annotations/annotation-api.js';
   import { addressNamesSession } from '../../session/session-address.js';
+  import { openEntry } from '../../session/navigation/open-entry.js';
+  import { watchSessionLinks } from '../../session/session-links.js';
+  import { machinesStore } from '../../shared/machines-store.svelte.js';
   import { viewMachine } from '../../shared/view-machine.svelte.js';
   import { sessionRuntime } from '../../session/session-runtime.js';
   import { onDestroy, onMount, untrack } from 'svelte';
@@ -113,6 +116,27 @@
     window.addEventListener('pi-session-reload', onReload);
     return () => window.removeEventListener('pi-session-reload', onReload);
   });
+
+  onMount(() =>
+    watchSessionLinks({
+      machineId,
+      getMachines: () => machinesStore.machines || [],
+      // The router keeps this page for a link to its own session.
+      openHere: (target) => {
+        if (target.machineId !== machineId || target.id !== sessionId) return false;
+        if (!addressNamesSession({ sessionId, machineId })) return false;
+        openEntry({
+          model: sessionModel,
+          sessionId,
+          machineId,
+          leafId: target.leafId,
+          targetId: target.targetId,
+          navigateTo: runtime.navigateTo,
+        });
+        return true;
+      },
+    }),
+  );
 
   // Restore the diff sheet from `?diff=open` on first load. Must seed
   // sessionModals.diff before the sync $effect runs, or that effect would see

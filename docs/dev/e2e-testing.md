@@ -185,7 +185,8 @@ pair for every test, because the tests stop servers and compare files. `all-mach
 the view of all machines at once. `machine-settings.spec.ts` checks that the
 per-machine settings and schedules change only the chosen machine, by comparing the
 files of both agent dirs. `headless.spec.ts` starts the remote with
-`PI_WEB_HEADLESS=1` and uses it through the hub only. `one-machine.spec.ts` checks that pi-web is unchanged when no
+`PI_WEB_HEADLESS=1` and uses it through the hub only. `session-links.spec.ts` opens the hub as
+`localhost`, so that a link to `127.0.0.1` is another origin, as it is on another device. `one-machine.spec.ts` checks that pi-web is unchanged when no
 machine has been added.
 
 `machine-update.spec.ts` updates machines from Settings. The one test binary cannot come

@@ -37,3 +37,18 @@ func TestAppShellPreservesPWAContract(t *testing.T) {
 		}
 	}
 }
+
+func TestAppShellNamesOwnAddresses(t *testing.T) {
+	old := ownAddresses
+	defer func() { ownAddresses = old }()
+	SetOwnAddresses([]string{"http://127.0.0.1:31415", `https://x.ts.net"><script>`})
+
+	var b strings.Builder
+	if err := RenderAppShell(&b, ""); err != nil {
+		t.Fatalf("RenderAppShell: %v", err)
+	}
+	want := `<meta name="pi-web-addresses" content="http://127.0.0.1:31415 https://x.ts.net&#34;&gt;&lt;script&gt;">`
+	if !strings.Contains(b.String(), want) {
+		t.Fatalf("app shell missing %q", want)
+	}
+}

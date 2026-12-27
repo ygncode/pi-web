@@ -308,6 +308,8 @@ class Client:
         self.timeout = timeout
         state = read_state(env=self.env, homedir=self.homedir) or {}
         self.base_url = discover_base_url(state=state)
+        # For links only. Requests stay on loopback, so the token never leaves this computer.
+        self.link_base = str(state.get("tailscaleUrl") or "").rstrip("/") or self.base_url
         self.headless = bool(state.get("headless"))
         self.token = read_token(env=self.env, homedir=self.homedir)
         self.machine = None  # the other machine requests go to; None is this computer
@@ -814,7 +816,7 @@ def resolve_session(client, token, archived=False):
 def session_url(client, session_id):
     if client.headless:
         return None  # it has no pages to link to
-    return client.base_url + client.route(_query("/session", id=session_id))
+    return client.link_base + client.route(_query("/session", id=session_id))
 
 
 def summary_row(sm):
