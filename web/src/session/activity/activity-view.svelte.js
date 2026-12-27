@@ -2,6 +2,7 @@
 // Steps panel shows. The panel is a tab of the right sidebar, or a sheet at 900px
 // and below.
 import { SvelteSet } from 'svelte/reactivity';
+import { isTreeMetadata } from '../tree/session-tree.js';
 import { sessionRuntime } from '../session-runtime.js';
 import { squash } from '../annotations/annotation-range.js';
 import { buildRows, indexToolResults, keepUnchangedRows, resultText } from './activity-rows.js';
@@ -37,12 +38,17 @@ export class ActivityView {
   panelElement = $state.raw(null);
 
   #results = $derived(indexToolResults(this.#model.entries));
+  #newestEntryId = $derived(this.#model.entries.findLast((entry) => !isTreeMetadata(entry))?.id);
   rows = $derived.by(() => {
     if (!this.enabled) return [];
+    const path = this.#model.activePath;
+    // The agent works on the branch with the newest entry, which may not be this one.
+    const isWorkedOn = path.some((entry) => entry.id === this.#newestEntryId);
     const isOver = this.hasNewerContent && this.runState === 'running';
-    const rows = buildRows(this.#model.activePath, {
+    const runState = isOver ? 'unknown' : this.runState;
+    const rows = buildRows(path, {
       results: this.#results,
-      runState: isOver ? 'unknown' : this.runState,
+      runState: isWorkedOn ? runState : 'idle',
     });
     this.#previousRows = keepUnchangedRows(this.#previousRows, rows);
     return this.#previousRows;

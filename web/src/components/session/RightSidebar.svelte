@@ -108,6 +108,10 @@
     else collapseSidebar();
   }
 
+  $effect(() => {
+    if (activity?.enabled) untrack(noteStepsVisibility);
+  });
+
   onMount(() => {
     if (!activity || !window.matchMedia) return undefined;
     const query = window.matchMedia(NARROW_QUERY);

@@ -132,6 +132,14 @@ describe('status', () => {
     expect(rowsOf(entries, 'running').map((row) => row.live)).toEqual([false, undefined, true]);
   });
 
+  it('keeps a call running when a question or a model change follows it', () => {
+    const question = call('q', 'ask_user_question', {});
+    const [first] = rowsOf([assistant('a', [call('1'), question])], 'running');
+    expect([first.live, first.steps[0].status]).toEqual([true, 'running']);
+    const changed = [assistant('a', [call('1')]), { type: 'model_change', id: 'm' }];
+    expect(statuses(rowsOf(changed, 'running'))).toEqual(['running']);
+  });
+
   it('counts calls of a message the user stopped as cancelled', () => {
     const rows = rowsOf([assistant('a', [call('1')], { stopReason: 'aborted' })]);
     expect(statuses(rows)).toEqual(['cancelled']);

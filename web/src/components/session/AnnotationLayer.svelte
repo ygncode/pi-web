@@ -293,7 +293,10 @@
   $effect(() => {
     if (!api || !hasScopes) return;
     if (window.MutationObserver && !observer) {
-      observer = new window.MutationObserver(() => {
+      observer = new window.MutationObserver((records) => {
+        // Timers and spinners redraw their text many times a second.
+        const isTicking = ({ target }) => target.closest?.('.activity-line, .preview-label');
+        if (records.every(isTicking)) return;
         if (window.requestAnimationFrame) window.requestAnimationFrame(reapply);
         else reapply();
       });
