@@ -335,6 +335,7 @@ export default {
   'activity.failed': '失敗',
   'activity.cancelled': 'キャンセル',
   'activity.interrupted': '中断',
+  'activity.noResult': '結果なし',
   'activity.timedOut': 'タイムアウト',
   'activity.exitCode': '終了コード {code}',
   'activity.milliseconds': '{count}ミリ秒',

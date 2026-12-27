@@ -332,6 +332,7 @@ export default {
   'activity.failed': 'thất bại',
   'activity.cancelled': 'đã hủy',
   'activity.interrupted': 'bị gián đoạn',
+  'activity.noResult': 'không có kết quả',
   'activity.timedOut': 'hết thời gian chờ',
   'activity.exitCode': 'mã thoát {code}',
   'activity.milliseconds': '{count}ms',

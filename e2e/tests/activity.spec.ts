@@ -850,6 +850,8 @@ test("a run of another pi-web on the same files is never called failed", async (
     await expect(summaries(page)).toHaveText("Ran 1 command · 2 steps");
     await page.waitForTimeout(3000);
     await expect(summaries(page)).toHaveText("Ran 1 command · 2 steps");
+    await openSteps(page);
+    await expect(steps(page).nth(1).locator(".step-failure")).toHaveText("no result");
     releaseRun(id);
     await expect(page.locator("#messages")).toContainText("Stub reply: Do it", { timeout: 15000 });
     expect((await seen.jsonValue()).filter((text) => text.includes("failed"))).toEqual([]);

@@ -153,8 +153,9 @@ export function stepPreview(step) {
   return toolOf(step.call.name).preview(step);
 }
 
-/** How a step that did not succeed ended; '' for any other. */
+/** How a step without success ended, as far as known; '' for any other. */
 export function stepFailure(step) {
+  if (step.status === 'unknown') return t('activity.noResult');
   if (step.status === 'cancelled') return t('activity.cancelled');
   if (step.status === 'interrupted') return t('activity.interrupted');
   if (step.status !== 'failed') return '';

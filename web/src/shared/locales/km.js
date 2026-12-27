@@ -332,6 +332,7 @@ export default {
   'activity.failed': 'បរាជ័យ',
   'activity.cancelled': 'បានបោះបង់',
   'activity.interrupted': 'បានផ្អាកកណ្ដាលទី',
+  'activity.noResult': 'គ្មានលទ្ធផល',
   'activity.timedOut': 'អស់ពេល',
   'activity.exitCode': 'កូដចេញ {code}',
   'activity.milliseconds': '{count} មីលីវិនាទី',

@@ -335,6 +335,7 @@ export default {
   'activity.failed': 'nabigo',
   'activity.cancelled': 'kinansela',
   'activity.interrupted': 'naantala',
+  'activity.noResult': 'walang resulta',
   'activity.timedOut': 'nag-time out',
   'activity.exitCode': 'lumabas nang {code}',
   'activity.milliseconds': '{count}ms',

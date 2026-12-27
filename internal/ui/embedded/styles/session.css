@@ -3832,7 +3832,7 @@
 
     .step[data-status="failed"] .step-icon,
     .step[data-status="interrupted"] .step-icon { color: var(--error); }
-    .step[data-status="cancelled"] .step-failure { color: var(--muted); }
+    .step:is([data-status="cancelled"], [data-status="unknown"]) .step-failure { color: var(--muted); }
     .step[data-status="running"] .step-icon {
       color: var(--accent);
       animation: step-running 1.6s ease-in-out infinite;

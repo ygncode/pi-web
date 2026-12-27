@@ -335,6 +335,7 @@ export default {
   'activity.failed': 'မအောင်မြင်',
   'activity.cancelled': 'ပယ်ဖျက်ထား',
   'activity.interrupted': 'ကြားဖြတ်ခံရ',
+  'activity.noResult': 'ရလဒ် မရှိ',
   'activity.timedOut': 'အချိန်ကုန်သွား',
   'activity.exitCode': 'ထွက်ကုဒ် {code}',
   'activity.milliseconds': '{count} မီလီစက္ကန့်',

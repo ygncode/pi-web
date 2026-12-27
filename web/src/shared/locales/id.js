@@ -333,6 +333,7 @@ export default {
   'activity.failed': 'gagal',
   'activity.cancelled': 'dibatalkan',
   'activity.interrupted': 'terputus',
+  'activity.noResult': 'tidak ada hasil',
   'activity.timedOut': 'waktu habis',
   'activity.exitCode': 'kode keluar {code}',
   'activity.milliseconds': '{count} md',

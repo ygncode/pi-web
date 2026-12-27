@@ -154,6 +154,8 @@ describe('steps', () => {
     expect(failed('Command exited with code 1\nbut went on')).toBe('failed');
     expect(stepFailure(bash('x', { status: 'cancelled' }))).toBe('cancelled');
     expect(stepFailure(bash('x', { status: 'interrupted' }))).toBe('interrupted');
+    expect(stepFailure(bash('x', { status: 'unknown' }))).toBe('no result');
+    expect(line(bash('x', { status: 'unknown' }))).toBe('Ran 1 command · 1 step');
     expect(stepFailure(bash())).toBe('');
   });
 

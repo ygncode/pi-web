@@ -29,7 +29,7 @@ stays in the chat, because it waits for the user. An entry with text keeps its
 A step is `running`, `done`, `failed`, `interrupted` (no result, run known to be over),
 `cancelled` (stopped by the user, not counted as failed), `waiting` (was running
 when the page last heard of it) or `unknown` (no result, and nothing says whether it still
-runs; not counted as failed). Only the last run of the path can
+runs; the step says "no result" and is not counted as failed). Only the last run of the path can
 be live.
 
 That pi-web knows of no run does not prove that a call was interrupted: another

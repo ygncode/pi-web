@@ -332,6 +332,7 @@ export default {
   'activity.failed': 'ล้มเหลว',
   'activity.cancelled': 'ยกเลิกแล้ว',
   'activity.interrupted': 'ถูกขัดจังหวะ',
+  'activity.noResult': 'ไม่มีผลลัพธ์',
   'activity.timedOut': 'หมดเวลา',
   'activity.exitCode': 'รหัสออก {code}',
   'activity.milliseconds': '{count} มิลลิวินาที',

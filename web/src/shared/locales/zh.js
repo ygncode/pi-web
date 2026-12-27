@@ -330,6 +330,7 @@ export default {
   'activity.failed': '失败',
   'activity.cancelled': '已取消',
   'activity.interrupted': '已中断',
+  'activity.noResult': '无结果',
   'activity.timedOut': '已超时',
   'activity.exitCode': '退出码 {code}',
   'activity.milliseconds': '{count}毫秒',

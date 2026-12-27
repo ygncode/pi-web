@@ -332,6 +332,7 @@ export default {
   'activity.failed': 'ບໍ່ສຳເລັດ',
   'activity.cancelled': 'ຍົກເລີກແລ້ວ',
   'activity.interrupted': 'ຖືກຂັດຈັງຫວະ',
+  'activity.noResult': 'ບໍ່ມີຜົນລັບ',
   'activity.timedOut': 'ໝົດເວລາ',
   'activity.exitCode': 'ລະຫັດອອກ {code}',
   'activity.milliseconds': '{count} ມິລລິວິນາທີ',
