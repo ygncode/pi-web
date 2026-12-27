@@ -6950,7 +6950,10 @@
       transition: stroke-dasharray 0.3s ease;
     }
 
+    /* The text is redrawn on every status poll. WebKit drops a click whose
+       pressed text node was replaced, so the button itself takes the press. */
     .pi-chat-context-usage .pi-context-text {
+      pointer-events: none;
       font-weight: 600;
       font-size: 9.5px;
       line-height: 1;
