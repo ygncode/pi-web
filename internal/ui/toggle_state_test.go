@@ -60,12 +60,12 @@ func TestToolsVisibilityAndOutputExpansionAreSeparateStates(t *testing.T) {
 		"el.style.display = state.toolsVisible ? '' : 'none';",
 		"node.querySelectorAll('.tool-output.expandable').forEach((el) => {",
 		"el.classList.toggle('expanded', state.toolOutputsExpanded);",
-		"toggleToolsVisibility: () => toggle('toolsVisible'),",
+		"toggleToolsVisibility: () => toggleOutsideActivityView('toolsVisible'),",
 		// toggleToolOutputs no-ops when tools are hidden so the P shortcut and a
 		// disabled-button click stay quiet (output blocks are inside the hidden
 		// .tool-execution wrapper, so there's nothing to expand or collapse).
 		"if (!state.toolsVisible) return;",
-		"toggle('toolOutputsExpanded');",
+		"toggleOutsideActivityView('toolOutputsExpanded');",
 	}
 	for _, check := range checks {
 		if !strings.Contains(src, check) {
@@ -106,7 +106,7 @@ func TestLiveReloadEntriesInheritCurrentToggleState(t *testing.T) {
 	runnerSrc := readSrc(t, "web/src/session/ui/session-ui-runner.js")
 	hookChecks := map[string][]string{
 		toggleSrc: {
-			"export function applyToggleStateToNode(node, state) {",
+			"export function applyToggleStateToNode(node, toggleState) {",
 			"const applyToNode = (node) => applyToggleStateToNode(node, state);",
 		},
 		runnerSrc: {"sessionRuntime.toggleState = toggleController;"},

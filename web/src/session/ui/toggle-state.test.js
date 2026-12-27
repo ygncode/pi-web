@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { JSDOM } from 'jsdom';
 import {
   applyToggleStateToNode,
@@ -27,6 +27,7 @@ function makeStorage(initial = {}) {
 describe('toggle state helpers', () => {
   it('returns the hardcoded defaults when nothing is stored', () => {
     expect(loadToggleState({ storage: makeStorage() })).toEqual({
+      activityView: true,
       thinkingExpanded: true,
       toolsVisible: true,
       toolOutputsExpanded: false,
@@ -40,6 +41,7 @@ describe('toggle state helpers', () => {
       // toolsVisible left unset → falls back to hardcoded default (true).
     });
     expect(loadToggleState({ storage })).toEqual({
+      activityView: true,
       thinkingExpanded: false,
       toolsVisible: true,
       toolOutputsExpanded: true,
@@ -54,12 +56,14 @@ describe('toggle state helpers', () => {
       }),
     });
     expect(loadToggleState({ sessionId: 'sess-a', storage })).toEqual({
+      activityView: true,
       thinkingExpanded: true,
       toolsVisible: true,
       toolOutputsExpanded: false,
     });
     // Another session has no override, so the configured default applies.
     expect(loadToggleState({ sessionId: 'sess-b', storage })).toEqual({
+      activityView: true,
       thinkingExpanded: false,
       toolsVisible: true,
       toolOutputsExpanded: false,
@@ -78,6 +82,7 @@ describe('toggle state helpers', () => {
       }),
     });
     expect(loadToggleState({ sessionId: 'sess-a', storage })).toEqual({
+      activityView: true,
       thinkingExpanded: true,
       toolsVisible: true,
       toolOutputsExpanded: false,
@@ -87,11 +92,17 @@ describe('toggle state helpers', () => {
   it('saves state under the session id; no-ops without one', () => {
     const storage = makeStorage();
     saveToggleState(
-      { thinkingExpanded: false, toolsVisible: true, toolOutputsExpanded: true },
+      {
+        activityView: false,
+        thinkingExpanded: false,
+        toolsVisible: true,
+        toolOutputsExpanded: true,
+      },
       { sessionId: 'sess-a', storage },
     );
     expect(JSON.parse(storage.getItem(TOGGLE_STATE_STORAGE_KEY))).toEqual({
       'sess-a': {
+        activityView: false,
         thinkingExpanded: false,
         toolsVisible: true,
         toolOutputsExpanded: true,
@@ -100,16 +111,23 @@ describe('toggle state helpers', () => {
 
     // Saving for a different session preserves the first one's entry.
     saveToggleState(
-      { thinkingExpanded: true, toolsVisible: false, toolOutputsExpanded: false },
+      {
+        activityView: true,
+        thinkingExpanded: true,
+        toolsVisible: false,
+        toolOutputsExpanded: false,
+      },
       { sessionId: 'sess-b', storage },
     );
     expect(JSON.parse(storage.getItem(TOGGLE_STATE_STORAGE_KEY))).toEqual({
       'sess-a': {
+        activityView: false,
         thinkingExpanded: false,
         toolsVisible: true,
         toolOutputsExpanded: true,
       },
       'sess-b': {
+        activityView: true,
         thinkingExpanded: true,
         toolsVisible: false,
         toolOutputsExpanded: false,
@@ -238,14 +256,14 @@ describe('toggle state helpers', () => {
         `<button data-action="toggle-tools"></button>` +
         `<button data-action="toggle-tool-output"></button>`,
     );
-    const storage = makeStorage();
+    const storage = makeStorage({ [TOGGLE_DEFAULT_SETTING_KEYS.activityView]: 'false' });
     const controller = createToggleController({
       documentImpl: dom.window.document,
       storage,
       sessionId: 'sess-a',
     });
     controller.attachHeaderHandlers();
-    // Initial state matches hardcoded defaults (true/true/false).
+    // The other three start from their hardcoded defaults (true/true/false).
     expect(controller.thinkingExpanded).toBe(true);
     expect(
       dom.window.document
@@ -275,7 +293,7 @@ describe('toggle state helpers', () => {
     const dom = new JSDOM(
       `<button data-action="toggle-thinking"></button><div class="thinking-text"></div><div class="thinking-collapsed"></div>`,
     );
-    const storage = makeStorage();
+    const storage = makeStorage({ [TOGGLE_DEFAULT_SETTING_KEYS.activityView]: 'false' });
     const controller = createToggleController({
       documentImpl: dom.window.document,
       storage,
@@ -288,6 +306,7 @@ describe('toggle state helpers', () => {
     expect(controller.thinkingExpanded).toBe(false);
     expect(JSON.parse(storage.getItem(TOGGLE_STATE_STORAGE_KEY))).toEqual({
       'sess-a': {
+        activityView: false,
         thinkingExpanded: false,
         toolsVisible: true,
         toolOutputsExpanded: false,
@@ -296,9 +315,116 @@ describe('toggle state helpers', () => {
 
     // A fresh load for a different session ignores sess-a's override.
     expect(loadToggleState({ sessionId: 'sess-b', storage })).toEqual({
+      activityView: false,
       thinkingExpanded: true,
       toolsVisible: true,
       toolOutputsExpanded: false,
+    });
+  });
+
+  describe('activity view', () => {
+    const buttonsHtml = ['activity', 'thinking', 'tools', 'tool-output']
+      .map((name) => `<button data-action="toggle-${name}"></button>`)
+      .join('');
+    const button = (dom, name) =>
+      dom.window.document.querySelector(`[data-action="toggle-${name}"]`);
+    const setup = (initial = {}) => {
+      const dom = new JSDOM(
+        `${buttonsHtml}<div class="thinking-text"></div><div class="thinking-collapsed"></div>` +
+          `<div class="tool-execution"></div><div class="tool-call-collapsed"></div>` +
+          `<div class="tool-output expandable"></div>`,
+      );
+      const storage = makeStorage(initial);
+      const onActivityView = vi.fn();
+      const controller = createToggleController({
+        documentImpl: dom.window.document,
+        storage,
+        sessionId: 'sess-a',
+        onActivityView,
+      });
+      controller.attachHeaderHandlers();
+      return { dom, storage, controller, onActivityView };
+    };
+    const oldViewChoice = {
+      thinkingExpanded: false,
+      toolsVisible: false,
+      toolOutputsExpanded: true,
+    };
+
+    it('follows the configured default, also for sessions saved before it existed', () => {
+      const saved = { [TOGGLE_STATE_STORAGE_KEY]: JSON.stringify({ 'sess-a': oldViewChoice }) };
+      const load = (initial) =>
+        loadToggleState({ sessionId: 'sess-a', storage: makeStorage(initial) });
+      expect(load(saved)).toEqual({ activityView: true, ...oldViewChoice });
+      expect(load({ ...saved, [TOGGLE_DEFAULT_SETTING_KEYS.activityView]: 'false' })).toEqual({
+        activityView: false,
+        ...oldViewChoice,
+      });
+    });
+
+    it('a session keeps its own choice over the configured default', () => {
+      const storage = makeStorage({
+        [TOGGLE_STATE_STORAGE_KEY]: JSON.stringify({ 'sess-a': { activityView: false } }),
+      });
+      expect(loadToggleState({ sessionId: 'sess-a', storage }).activityView).toBe(false);
+      expect(loadToggleState({ sessionId: 'sess-b', storage }).activityView).toBe(true);
+    });
+
+    it('overrides the other three without changing them, and gives them back', () => {
+      const { dom, storage, controller } = setup({
+        [TOGGLE_STATE_STORAGE_KEY]: JSON.stringify({ 'sess-a': oldViewChoice }),
+      });
+      const find = (selector) => dom.window.document.querySelector(selector);
+      controller.applyToNode(dom.window.document);
+      expect(find('.thinking-text').style.display).toBe('');
+      expect(find('.thinking-collapsed').style.display).toBe('none');
+      expect(find('.tool-execution').style.display).toBe('');
+      expect(find('.tool-call-collapsed').style.display).toBe('none');
+      expect(find('.tool-output').classList.contains('expanded')).toBe(false);
+
+      button(dom, 'activity').click();
+      expect(find('.thinking-text').style.display).toBe('none');
+      expect(find('.tool-execution').style.display).toBe('none');
+      expect(find('.tool-output').classList.contains('expanded')).toBe(true);
+      expect(JSON.parse(storage.getItem(TOGGLE_STATE_STORAGE_KEY))['sess-a']).toEqual({
+        activityView: false,
+        ...oldViewChoice,
+      });
+    });
+
+    it('hides the other three buttons and makes their actions do nothing', () => {
+      const { dom, storage, controller } = setup();
+      const hidden = () =>
+        ['activity', 'thinking', 'tools', 'tool-output'].map((name) => button(dom, name).hidden);
+      expect(hidden()).toEqual([false, true, true, true]);
+      expect(button(dom, 'activity').getAttribute('aria-pressed')).toBe('true');
+
+      const before = { ...controller.state };
+      controller.toggleThinking();
+      controller.toggleToolsVisibility();
+      controller.toggleToolOutputs();
+      expect(controller.state).toEqual(before);
+      expect(storage.getItem(TOGGLE_STATE_STORAGE_KEY)).toBeNull();
+
+      controller.toggleActivityView();
+      expect(hidden()).toEqual([false, false, false, false]);
+      expect(button(dom, 'activity').getAttribute('aria-pressed')).toBe('false');
+      controller.toggleThinking();
+      expect(controller.thinkingExpanded).toBe(false);
+    });
+
+    it('reports changes from the toggle and from reload, but not an unchanged reload', () => {
+      const { storage, controller, onActivityView } = setup();
+      controller.reload();
+      expect(onActivityView).not.toHaveBeenCalled();
+
+      storage.setItem(TOGGLE_DEFAULT_SETTING_KEYS.activityView, 'false');
+      controller.reload();
+      expect(onActivityView.mock.calls).toEqual([[false]]);
+      expect(controller.activityView).toBe(false);
+
+      controller.toggleActivityView();
+      expect(onActivityView.mock.calls).toEqual([[false], [true]]);
     });
   });
 });

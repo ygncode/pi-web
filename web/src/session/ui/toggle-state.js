@@ -1,10 +1,12 @@
 export const TOGGLE_STATE_STORAGE_KEY = 'pi.sessionDetail.toggleState';
 export const TOGGLE_DEFAULT_SETTING_KEYS = {
+  activityView: 'pi-web:v1:toggle:activity',
   thinkingExpanded: 'pi-web:v1:toggle:thinking',
   toolsVisible: 'pi-web:v1:toggle:tools',
   toolOutputsExpanded: 'pi-web:v1:toggle:tool-outputs',
 };
 export const toggleStateDefaults = {
+  activityView: true,
   thinkingExpanded: true,
   toolsVisible: true,
   toolOutputsExpanded: false,
@@ -60,6 +62,9 @@ export function loadToggleState({ sessionId = '', storage = globalThis.localStor
   if (!sessionId) return state;
   const saved = readSessionMap(storage)[sessionId];
   if (saved && typeof saved === 'object') {
+    // Records saved before the activity view existed have no activityView, so
+    // the configured default applies to those sessions.
+    if (typeof saved.activityView === 'boolean') state.activityView = saved.activityView;
     if (typeof saved.thinkingExpanded === 'boolean')
       state.thinkingExpanded = saved.thinkingExpanded;
     if (typeof saved.toolsVisible === 'boolean') state.toolsVisible = saved.toolsVisible;
@@ -74,6 +79,7 @@ export function saveToggleState(state, { sessionId = '', storage = globalThis.lo
   try {
     const map = readSessionMap(storage);
     map[sessionId] = {
+      activityView: state.activityView,
       thinkingExpanded: state.thinkingExpanded,
       toolsVisible: state.toolsVisible,
       toolOutputsExpanded: state.toolOutputsExpanded,
@@ -82,8 +88,17 @@ export function saveToggleState(state, { sessionId = '', storage = globalThis.lo
   } catch (_) {}
 }
 
-export function applyToggleStateToNode(node, state) {
+// The activity view replaces the other three toggles: while it is on, nodes are
+// rendered as if they had these values. The stored values stay untouched, so
+// turning the activity view off brings the user's own choice back.
+function effectiveToggleState(state) {
+  if (!state.activityView) return state;
+  return { ...state, thinkingExpanded: true, toolsVisible: true, toolOutputsExpanded: false };
+}
+
+export function applyToggleStateToNode(node, toggleState) {
   if (!node) return;
+  const state = effectiveToggleState(toggleState);
   node.querySelectorAll('.thinking-text').forEach((el) => {
     el.style.display = state.thinkingExpanded ? '' : 'none';
   });
@@ -112,13 +127,16 @@ export function applyToggleStateToNode(node, state) {
 }
 
 export function syncToggleButtons(documentImpl, state) {
+  const activityBtn = documentImpl.querySelector('[data-action="toggle-activity"]');
   const buttons = [
+    [activityBtn, state.activityView],
     [documentImpl.querySelector('[data-action="toggle-thinking"]'), state.thinkingExpanded],
     [documentImpl.querySelector('[data-action="toggle-tools"]'), state.toolsVisible],
     [documentImpl.querySelector('[data-action="toggle-tool-output"]'), state.toolOutputsExpanded],
   ];
   buttons.forEach(([btn, isActive]) => {
     if (!btn) return;
+    if (btn !== activityBtn) btn.hidden = !!state.activityView;
     btn.classList.toggle('active', isActive);
     btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
   });
@@ -138,6 +156,7 @@ export function createToggleController({
   storage = globalThis.localStorage,
   sessionId = '',
   initialState = loadToggleState({ sessionId, storage }),
+  onActivityView = () => {},
 } = {}) {
   const state = initialState;
   const applyToNode = (node) => applyToggleStateToNode(node, state);
@@ -149,9 +168,17 @@ export function createToggleController({
     applyToNode(documentImpl);
     syncButtons();
   };
+  // The activity view ignores the other three toggles, so their buttons and
+  // keyboard shortcuts do nothing while it is on.
+  const toggleOutsideActivityView = (key) => {
+    if (!state.activityView) toggle(key);
+  };
 
   return {
     state,
+    get activityView() {
+      return state.activityView;
+    },
     get thinkingExpanded() {
       return state.thinkingExpanded;
     },
@@ -163,13 +190,17 @@ export function createToggleController({
     },
     applyToNode,
     syncButtons,
-    toggleThinking: () => toggle('thinkingExpanded'),
-    toggleToolsVisibility: () => toggle('toolsVisible'),
+    toggleActivityView: () => {
+      toggle('activityView');
+      onActivityView(state.activityView);
+    },
+    toggleThinking: () => toggleOutsideActivityView('thinkingExpanded'),
+    toggleToolsVisibility: () => toggleOutsideActivityView('toolsVisible'),
     toggleToolOutputs: () => {
       // Hidden tool calls have no visible output to expand or collapse — no-op
       // so the P shortcut and a disabled button click both stay quiet.
       if (!state.toolsVisible) return;
-      toggle('toolOutputsExpanded');
+      toggleOutsideActivityView('toolOutputsExpanded');
     },
     // Re-read storage and re-apply. Used by the session runtime once
     // hydrateSettings() resolves so a cold-cache first paint (no server-backed
@@ -177,13 +208,19 @@ export function createToggleController({
     // defaults instead of being stuck on toggleStateDefaults.
     reload() {
       const next = loadToggleState({ sessionId, storage });
+      const activityViewChanged = state.activityView !== next.activityView;
+      state.activityView = next.activityView;
       state.thinkingExpanded = next.thinkingExpanded;
       state.toolsVisible = next.toolsVisible;
       state.toolOutputsExpanded = next.toolOutputsExpanded;
       applyToNode(documentImpl);
       syncButtons();
+      if (activityViewChanged) onActivityView(state.activityView);
     },
     attachHeaderHandlers() {
+      documentImpl
+        .querySelector('[data-action="toggle-activity"]')
+        ?.addEventListener('click', this.toggleActivityView);
       documentImpl
         .querySelector('[data-action="toggle-thinking"]')
         ?.addEventListener('click', this.toggleThinking);
