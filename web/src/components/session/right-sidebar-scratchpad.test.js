@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createScratchpadController } from './right-sidebar-scratchpad.js';
 
 function renderScratchpad(value = '') {
@@ -174,6 +174,7 @@ describe('createScratchpadController', () => {
       return {
         textarea,
         controller,
+        fetchImpl,
         saved,
         answer: (content) => answer(Response.json({ content })),
       };
@@ -193,10 +194,12 @@ describe('createScratchpadController', () => {
     });
 
     it('takes a live event during the load for the notes, not for typing', async () => {
-      const { textarea, controller, saved, answer } = setup();
+      const { textarea, controller, saved, answer, fetchImpl } = setup();
       const loading = controller.load();
       controller.applyRemote('saved by the previous session');
       answer('older');
+      await vi.waitFor(() => expect(fetchImpl).toHaveBeenCalledTimes(2));
+      answer('saved by the previous session');
       await loading;
       expect(textarea.value).toBe('saved by the previous session');
       controller.bind()();
@@ -256,6 +259,184 @@ describe('createScratchpadController', () => {
       await loading;
       expect(textarea.value).toBe('older notes\ntyped first');
       expect(saved()).toEqual([['/m/pirc/api/scratchpad', 'older notes\ntyped first']]);
+    });
+  });
+
+  // A small server, whose replies and live events the test lets through.
+  describe('one page after another', () => {
+    let stored;
+    let waiting;
+    const settle = async () => {
+      for (let i = 0; i < 20; i += 1) await Promise.resolve();
+    };
+    const fetchImpl = (url, init) =>
+      new Promise((resolve) => {
+        waiting.push(() => {
+          if (init) stored = JSON.parse(init.body).content;
+          const content = stored;
+          resolve({ ok: true, json: async () => ({ content }) });
+        });
+      });
+    const answerNext = async () => {
+      waiting.shift()();
+      await settle();
+    };
+    const answerAll = async () => {
+      while (waiting.length) await answerNext();
+    };
+    const openPage = () => {
+      const textarea = document.createElement('textarea');
+      const controller = createScratchpadController({
+        projectPath: '/one-after-another',
+        machineId: '',
+        textarea,
+        fetchImpl,
+      });
+      const leave = controller.bind();
+      void controller.load();
+      const type = (text) => {
+        textarea.value += text;
+        textarea.dispatchEvent(new Event('input'));
+      };
+      return { controller, leave, textarea, type };
+    };
+
+    beforeEach(() => {
+      stored = 'old';
+      waiting = [];
+    });
+
+    it('keeps text typed on a page that was left before its notes had loaded', async () => {
+      const first = openPage();
+      await settle();
+      first.type('one');
+      first.leave();
+      const second = openPage();
+      await settle();
+      // Both requests are answered in the worst order: the next page's first.
+      if (waiting.length > 1) waiting.reverse();
+      await answerNext();
+      second.type(' two');
+      second.leave();
+      await settle();
+      await answerAll();
+      expect(stored).toContain('old');
+      expect(stored).toContain('one');
+      expect(stored).toContain('two');
+      expect(stored.match(/one/g)).toHaveLength(1);
+    });
+
+    it('a load that hangs does not hold up the next page when nothing was typed', async () => {
+      const first = openPage();
+      await settle();
+      first.leave();
+      const second = openPage();
+      await settle();
+      expect(waiting).toHaveLength(2);
+      waiting.pop()();
+      await settle();
+      expect(second.textarea.value).toBe('old');
+    });
+
+    describe('when loading the notes again fails', () => {
+      const setup = async () => {
+        const requests = [];
+        const textarea = document.createElement('textarea');
+        const controller = createScratchpadController({
+          projectPath: '/fails-again',
+          machineId: '',
+          textarea,
+          fetchImpl: (url, init) =>
+            new Promise((resolve) => {
+              requests.push({
+                saved: init && JSON.parse(init.body).content,
+                answer: (content) => resolve(Response.json({ content })),
+                fail: () => resolve(new Response('', { status: 502 })),
+              });
+            }),
+          setTimeoutImpl: (callback) => callback(),
+        });
+        textarea.value = 'notes';
+        controller.adoptCurrentValue();
+        const leave = controller.bind();
+        void controller.load();
+        await vi.waitFor(() => expect(requests).toHaveLength(1));
+        return { requests, textarea, controller, leave };
+      };
+
+      it.each(['staying', 'leaving'])('saves what was typed meanwhile, %s', async (then) => {
+        const { requests, textarea, leave } = await setup();
+        textarea.value = 'notes, and more';
+        if (then === 'staying') textarea.dispatchEvent(new Event('input'));
+        else leave();
+        requests[0].fail();
+        await vi.waitFor(() => expect(requests).toHaveLength(2));
+        expect(requests[1].saved).toBe('notes, and more');
+        requests[1].answer('notes, and more');
+        await settle();
+        if (then === 'staying') leave();
+      });
+
+      it('shows a live event that came meanwhile', async () => {
+        const { requests, textarea, controller, leave } = await setup();
+        controller.applyRemote('changed elsewhere');
+        requests[0].fail();
+        await vi.waitFor(() => expect(textarea.value).toBe('changed elsewhere'));
+        leave();
+        await settle();
+        expect(requests).toHaveLength(1);
+      });
+
+      it('shows it also when only the check after it fails', async () => {
+        const { requests, textarea, controller, leave } = await setup();
+        controller.applyRemote('changed elsewhere');
+        requests[0].answer('notes');
+        await vi.waitFor(() => expect(requests).toHaveLength(2));
+        requests[1].fail();
+        await vi.waitFor(() => expect(textarea.value).toBe('changed elsewhere'));
+        leave();
+      });
+    });
+
+    it('does not repeat notes that a live event showed after a failed load', async () => {
+      const textarea = document.createElement('textarea');
+      let up = false;
+      const flaky = async (url, init) => {
+        if (!up) return new Response('', { status: 502 });
+        if (init) stored = JSON.parse(init.body).content;
+        return Response.json({ content: stored });
+      };
+      const controller = createScratchpadController({
+        projectPath: '/one-after-another',
+        machineId: '',
+        textarea,
+        fetchImpl: flaky,
+        setTimeoutImpl: (callback) => callback(),
+      });
+      const leave = controller.bind();
+      await controller.load();
+      up = true;
+      controller.applyRemote('old');
+      textarea.value += ' new';
+      textarea.dispatchEvent(new Event('input'));
+      leave();
+      await vi.waitFor(() => expect(stored).toBe('old new'));
+      await settle();
+      expect(stored).toBe('old new');
+    });
+
+    it('does not take a late live event for newer than the server', async () => {
+      stored = 'one two';
+      const page = openPage();
+      await settle();
+      page.controller.applyRemote('one');
+      await answerAll();
+      expect(page.textarea.value).toBe('one two');
+      page.type(' three');
+      page.leave();
+      await settle();
+      await answerAll();
+      expect(stored).toBe('one two three');
     });
   });
 });
