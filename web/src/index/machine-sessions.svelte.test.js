@@ -1,4 +1,6 @@
+/* global $effect, $derived */
 import { afterEach, expect, it, vi } from 'vitest';
+import { flushSync } from 'svelte';
 import { machineSessions, resetMachineSessionsForTests } from './machine-sessions.svelte.js';
 import { raiseMachineGeneration } from '../shared/machine-generation.svelte.js';
 import { row } from './session-index.test-helpers.js';
@@ -21,6 +23,33 @@ it('loads each machine from itself, whatever the address bar names', async () =>
   await Promise.all([machineSessions('').index.refresh(), machineSessions('pirc').index.refresh()]);
   expect(machineSessions('').index.session('s').name).toBe('Hub');
   expect(machineSessions('pirc').index.session('s').name).toBe('RC');
+});
+
+it('keeps a list updating after the component that first asked for it is gone', async () => {
+  const lists = { '/api/session-index': [row('a')] };
+  serve(lists);
+  // What a component shows of the list; the result unmounts it.
+  const showCount = (onCount) =>
+    $effect.root(() => {
+      const count = $derived(machineSessions('').index.sessionsIn('/repo/a').length);
+      $effect(() => onCount(count));
+    });
+
+  const unmountFirst = showCount(() => {});
+  flushSync();
+  unmountFirst();
+
+  let shown;
+  const unmountSecond = showCount((count) => (shown = count));
+  await machineSessions('').index.refresh();
+  flushSync();
+  expect(shown).toBe(1);
+
+  lists['/api/session-index'] = [row('a'), row('b')];
+  await machineSessions('').index.refresh();
+  flushSync();
+  expect(shown).toBe(2);
+  unmountSecond();
 });
 
 it('marks a run that ended while its session was not open, on its own machine only', () => {
