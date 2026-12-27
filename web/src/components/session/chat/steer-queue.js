@@ -12,7 +12,9 @@
 //     the server-side queue, kept in sync by SSE 'queue' events.
 //   - sendNow / edit: both atomically take the queued row off the server
 //     (POST /api/chat/queue/take) before acting on it — send via /api/chat
-//     (sendNow) or put back into the composer (edit). The take returns the
+//     (sendNow) or put back into the composer (edit), in front of anything typed
+//     there. If the user has left the session meanwhile, `returnDraft` keeps
+//     the text for the next visit; so does a send that fails. The take returns the
 //     row's images, so both work after a reload when the browser no longer
 //     holds the original files. If the take finds nothing, the drainer already
 //     dispatched the row and we do nothing rather than send it twice.
@@ -23,6 +25,7 @@
 // or found after a reload) are covered by the event's own `steer` flag.
 import { showToast } from '../../../shared/toast.js';
 import { t } from '../../../shared/i18n.js';
+import { addDraftToComposer } from './draft-store.js';
 import { parseCompactCommand } from './slash-command.js';
 
 function imagesToFiles(images = [], FileImpl = File) {
@@ -57,6 +60,9 @@ export function setupSteerQueue({
   compactBlocked = () => '',
   notify = (message) => showToast(message, { duration: 4000 }),
   FileImpl = File,
+  // Takes back content that was not sent, also after this composer is gone.
+  returnDraft = (draft) =>
+    addDraftToComposer(draft, { textarea, attachments, autoResizeTextarea, updateSendEnabled }),
 } = {}) {
   if (!store) throw new Error('setupSteerQueue: store is required');
 
@@ -77,15 +83,7 @@ export function setupSteerQueue({
     updateSendEnabled();
     if (textarea && typeof textarea.focus === 'function') textarea.focus();
     return store.enqueueQueued({ message, displayText: typed, files }).catch((error) => {
-      // Nothing was queued: hand the draft back (unless the user already
-      // started a new one) so attached images are never silently lost.
-      const composerEmpty = !(textarea?.value || '').trim() && !attachments.files?.().length;
-      if (composerEmpty) {
-        if (textarea) textarea.value = typed;
-        attachments.restore?.({ files, textAttachments });
-        autoResizeTextarea();
-        updateSendEnabled();
-      }
+      returnDraft({ text: typed, files, textAttachments });
       notify(t('composer.queueAddFailed', { error: error?.message || String(error) }));
       return null;
     });
@@ -130,20 +128,19 @@ export function setupSteerQueue({
     }
     const taken = await takeQueued(focused);
     if (!taken) return;
-    if (!isCompact) {
-      void sendChatMessage(taken.message, taken.files);
-      return;
-    }
-    // Refused after all (the server saw something this tab had not yet):
-    // the row is already off the server, so queue it again.
-    if (!(await sendChatMessage(taken.message, taken.files))) {
+    if (await sendChatMessage(taken.message, taken.files)) return;
+    // Not sent, and the row is already off the server.
+    const unsent = { text: taken.message, files: taken.files };
+    if (!isCompact) returnDraft(unsent);
+    else {
+      // Refused after all (the server saw something this tab had not yet).
       await store
         .enqueueQueued({
           message: taken.message,
           displayText: taken.displayText,
           files: taken.files,
         })
-        .catch(() => {});
+        .catch(() => returnDraft(unsent));
     }
   }
 
@@ -152,18 +149,9 @@ export function setupSteerQueue({
     if (!focused || focused.kind !== 'queued') return;
     const taken = await takeQueued(focused);
     if (!taken) return;
-    if (taken.files.length > 0) {
-      attachments.restore?.({
-        files: [...(attachments.files?.() || []), ...taken.files],
-        textAttachments: attachments.textAttachments?.() || [],
-      });
-    }
-    if (textarea) {
-      textarea.value = taken.displayText || taken.message || '';
-      autoResizeTextarea();
-      updateSendEnabled();
-      if (typeof textarea.focus === 'function') textarea.focus();
-    }
+    // The message, not displayText: that one leaves out quoted text.
+    returnDraft({ text: taken.message || taken.displayText, files: taken.files });
+    textarea?.focus?.();
   }
 
   async function resume() {

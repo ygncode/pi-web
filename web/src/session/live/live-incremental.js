@@ -24,11 +24,12 @@ export function liveCursor({ entries, from, total, hash } = {}) {
   return { end, hash };
 }
 
-export function incrementalUrl(sessionId, cursor, { withOutline = false } = {}) {
+export function incrementalUrl(sessionId, cursor, { machineId, withOutline = false } = {}) {
   const outline = withOutline ? '&outline=1' : '';
   return apiUrl(
     `/api/session?id=${encodeURIComponent(sessionId)}` +
       `&since=${cursor.end}&hash=${encodeURIComponent(cursor.hash)}${outline}`,
+    machineId,
   );
 }
 

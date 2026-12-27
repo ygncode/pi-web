@@ -10,12 +10,14 @@ import { apiUrl } from '../../shared/machine.js';
 export async function loadEntries({
   model,
   sessionId,
+  machineId,
   from,
   count,
   fetchImpl = window.fetch.bind(window),
 }) {
   const url = apiUrl(
     `/api/session?id=${encodeURIComponent(sessionId)}&from=${from}&count=${count}`,
+    machineId,
   );
   const res = await fetchImpl(url);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);

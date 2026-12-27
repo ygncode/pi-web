@@ -7,8 +7,9 @@ import { apiUrl } from '../../../shared/machine.js';
 export class ExtensionStatusStore {
   statuses = $state([]);
 
-  constructor({ sessionId = '', fetchImpl = globalThis.fetch?.bind(globalThis) } = {}) {
+  constructor({ sessionId = '', machineId, fetchImpl = globalThis.fetch?.bind(globalThis) } = {}) {
     this.sessionId = sessionId;
+    this.machineId = machineId;
     this.fetchImpl = fetchImpl;
   }
 
@@ -22,7 +23,10 @@ export class ExtensionStatusStore {
     this.statuses = key ? previous.filter((status) => status.key !== key) : [];
     try {
       const response = await this.fetchImpl(
-        apiUrl(`/api/extension-status/dismiss?id=${encodeURIComponent(this.sessionId)}`),
+        apiUrl(
+          `/api/extension-status/dismiss?id=${encodeURIComponent(this.sessionId)}`,
+          this.machineId,
+        ),
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },

@@ -1,7 +1,12 @@
 import { apiUrl } from '../../shared/machine.js';
 
+// Saves under way, per machine and project. Shared, because the next session
+// of the same project loads its notes while the previous one still saves them.
+const saves = new Map();
+
 export function createScratchpadController({
   projectPath = '',
+  machineId,
   textarea,
   statusEl,
   fetchImpl = fetch,
@@ -10,6 +15,8 @@ export function createScratchpadController({
   saveDelayMs = 1000,
 } = {}) {
   let saveTimer = null;
+  let loading = false;
+  const savesKey = JSON.stringify([machineId, projectPath]);
   let lastSaved = textarea ? textarea.value : '';
 
   function setStatus(text, cls) {
@@ -20,9 +27,12 @@ export function createScratchpadController({
 
   async function load() {
     if (!projectPath || !textarea) return;
+    if (isDirty()) return save();
+    loading = true;
     try {
+      if (saves.has(savesKey)) await saves.get(savesKey);
       const res = await fetchImpl(
-        apiUrl(`/api/scratchpad?project=${encodeURIComponent(projectPath)}`),
+        apiUrl(`/api/scratchpad?project=${encodeURIComponent(projectPath)}`, machineId),
       );
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
@@ -32,16 +42,28 @@ export function createScratchpadController({
       setStatus('Saved', 'saved');
     } catch {
       setStatus('Load failed', '');
+    } finally {
+      loading = false;
     }
   }
 
-  async function save() {
-    if (!projectPath || !textarea) return;
+  // One request at a time: a slower, older one must not land last.
+  function save() {
+    const saving = (saves.get(savesKey) || Promise.resolve()).then(saveNow).finally(() => {
+      if (saves.get(savesKey) === saving) saves.delete(savesKey);
+    });
+    saves.set(savesKey, saving);
+    return saving;
+  }
+
+  async function saveNow() {
+    // A save replaces the whole scratchpad, so not before it has been loaded.
+    if (!projectPath || !textarea || loading) return;
     const content = textarea.value;
     if (content === lastSaved) return;
     setStatus('Saving…', 'saving');
     try {
-      const res = await fetchImpl(apiUrl('/api/scratchpad'), {
+      const res = await fetchImpl(apiUrl('/api/scratchpad', machineId), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ project: projectPath, content }),
@@ -86,6 +108,7 @@ export function createScratchpadController({
     return () => {
       textarea?.removeEventListener('input', onInput);
       clearTimeoutImpl(saveTimer);
+      void save();
     };
   }
 
