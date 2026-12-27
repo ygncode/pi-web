@@ -91,6 +91,9 @@ or conflicting cases across every project:
 - The user-theme case in `settings.spec.ts` runs only on Desktop Chrome and on
   its own server: the theme setting is server-wide and open tabs follow it
   live, and the custom-stylesheet case changes it from every project.
+- The "session display defaults" cases in `settings.spec.ts` run only on Desktop
+  Chrome and on their own server: they switch the activity view off server-wide,
+  and open pages follow that live.
 - `session-sidebar.spec.ts` runs its active-session and running-status coverage
   only on Desktop Chrome; those behaviors are viewport-agnostic, while mobile
   drawer behavior is already covered by `mobile-layout.spec.ts`.
