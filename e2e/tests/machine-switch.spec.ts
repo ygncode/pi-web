@@ -14,8 +14,10 @@ import {
   seedSession,
   sendMessage,
   sessionFiles,
+  machineOption,
   showOneMachine,
   signIn,
+  startRun,
   startTwoMachines,
   streamPeak,
   switcher,
@@ -26,7 +28,7 @@ import {
   type TwoMachines,
 } from "../lib/machines";
 import { launchServer, stopServerAndWait } from "../lib/server";
-import { buildSession, realWorkingDir } from "../lib/sessions";
+import { assistantTextEntry, buildSession, realWorkingDir } from "../lib/sessions";
 
 // Moving between machines changes the view in place. Without a reload to clean
 // up, a reply, timer or dialog of the machine being left could act on the one
@@ -834,6 +836,33 @@ test.describe("switching machine in place", () => {
     await expectNoReload();
   });
 
+  /** Records what every frame shows from now on; the result returns the different ones. */
+  async function recordFrames(page: Page) {
+    await page.evaluate(() => {
+      const frames = new Set<string>();
+      Object.assign(window, { e2eFrames: frames });
+      const box = (selector: string) => {
+        const rect = document.querySelector(selector)?.getBoundingClientRect();
+        return rect ? [rect.x, rect.y, rect.width, rect.height].map(Math.round).join() : "gone";
+      };
+      const look = () => {
+        const parts = {
+          header: box(".session-header-bar"),
+          sidebar: box("#sidebar"),
+          content: box("#content-container"),
+          composer: box("#pi-chat-composer"),
+          messages: document.querySelector("#messages")?.textContent?.trim() ? "shown" : "blank",
+          list: document.querySelector(".sidebar-projects-list a") ? "shown" : "blank",
+        };
+        frames.add(JSON.stringify(parts));
+        requestAnimationFrame(look);
+      };
+      look();
+    });
+    return () =>
+      page.evaluate(() => [...(window as unknown as { e2eFrames: Set<string> }).e2eFrames]);
+  }
+
   // ── Steady frames ────────────────────────────────────────────────────────
 
   for (const view of ["all machines", "one machine"]) {
@@ -850,35 +879,180 @@ test.describe("switching machine in place", () => {
         ).toHaveCount(2);
       };
       await goTo("remote");
-      await page.evaluate(() => {
-        const frames = new Set<string>();
-        Object.assign(window, { e2eFrames: frames });
-        const box = (selector: string) => {
-          const rect = document.querySelector(selector)?.getBoundingClientRect();
-          return rect ? [rect.x, rect.y, rect.width, rect.height].map(Math.round).join() : "gone";
-        };
-        const look = () => {
-          const parts = {
-            header: box(".session-header-bar"),
-            sidebar: box("#sidebar"),
-            content: box("#content-container"),
-            composer: box("#pi-chat-composer"),
-            messages: document.querySelector("#messages")?.textContent?.trim() ? "shown" : "blank",
-            list: document.querySelector(".sidebar-projects-list a") ? "shown" : "blank",
-          };
-          frames.add(JSON.stringify(parts));
-          requestAnimationFrame(look);
-        };
-        look();
-      });
+      const recorded = await recordFrames(page);
       for (const machine of ["hub", "remote", "hub"] as const) await goTo(machine);
-      const frames = await page.evaluate(() => [
-        ...(window as unknown as { e2eFrames: Set<string> }).e2eFrames,
-      ]);
+      const frames = await recorded();
       expect(frames).toHaveLength(1);
       expect(frames[0]).not.toMatch(/blank|gone/);
     });
   }
+
+  test("a machine's list is there on the first visit through the menu", async ({ page }) => {
+    await addRemote(machines);
+    await showOneMachine(page);
+    await open(page, "hub");
+    const listed = page.waitForResponse(url(`${PREFIX.remote}/api/session-index`));
+    await switcher(page).click();
+    await (await listed).finished();
+    const recorded = await recordFrames(page);
+    await machineOption(page, REMOTE_ID).click();
+    await expectOpen(page, "remote");
+    await expect(sidebarLink(page, "remote")).toHaveCount(await isMobileLayout(page) ? 0 : 1);
+    expect((await recorded()).filter((frame) => /blank|gone/.test(frame))).toEqual([]);
+  });
+
+  // ── Scroll positions ─────────────────────────────────────────────────────
+
+  for (const view of ["all machines", "one machine"]) {
+    test(`the sidebar keeps its scroll position, showing ${view}`, async ({ page }) => {
+      await addRemote(machines);
+      for (const machine of MACHINES) {
+        for (let i = 0; i < 25; i++) {
+          await post(machine, "/api/projects", { path: realWorkingDir(), action: "register" });
+        }
+      }
+      if (view === "one machine") await showOneMachine(page);
+      await open(page, "hub");
+      const list = page.locator(".sidebar-projects-list");
+      const headings = (machine: Machine) =>
+        list.locator(`[data-machine-group="${ID[machine]}"] .sidebar-project-heading`);
+      const scrollTop = () => list.evaluate((element) => element.scrollTop);
+      const scrollTo = (top: number) =>
+        list.evaluate((element, value) => {
+          const scrolled = new Promise((resolve) =>
+            element.addEventListener("scroll", resolve, { once: true }),
+          );
+          element.scrollTop = value;
+          return scrolled.then(() => {});
+        }, top);
+      await expect(headings("hub")).toHaveCount(26);
+      await scrollTo(200);
+      await push(page, sessionPath("remote"));
+      await expectOpen(page, "remote");
+      await expect(headings("remote")).toHaveCount(26);
+      if (view === "all machines") {
+        expect(await scrollTop()).toBe(200);
+      } else {
+        // Its own list, so its own position.
+        expect(await scrollTop()).toBe(0);
+        await scrollTo(90);
+      }
+      await push(page, sessionPath("hub"));
+      await expectOpen(page, "hub");
+      await expect.poll(scrollTop).toBe(200);
+      await push(page, sessionPath("remote"));
+      await expectOpen(page, "remote");
+      await expect.poll(scrollTop).toBe(view === "all machines" ? 200 : 90);
+    });
+  }
+
+  test.describe("the place in a long session", () => {
+    const LONG = "long.jsonl";
+    let lines: string[];
+
+    test.beforeEach(async ({ page }) => {
+      await addRemote(machines);
+      // The same entry ids on both machines: only the machine tells them apart.
+      const { entries, lastId } = buildSession({ cwd });
+      const all: unknown[] = entries;
+      lines = [];
+      let parentId = lastId;
+      for (let i = 0; i < 30; i++) {
+        const { id, entry } = assistantTextEntry(parentId, `Line ${i}. ${"More words. ".repeat(40)}`);
+        all.push(entry);
+        lines.push(id);
+        parentId = id;
+      }
+      for (const machine of MACHINES) {
+        seedSession(machines[machine].sessionsDir, LONG, cwd, `Long on the ${machine}`, all);
+      }
+      await page.goto(url(sessionPath("hub", LONG)));
+      await expect(messages(page)).toContainText("Long on the hub");
+      await expect.poll(() => fromBottom(page)).toBeLessThan(5);
+    });
+
+    const goTo = async (page: Page, machine: Machine, id = LONG, query = "") => {
+      await push(page, sessionPath(machine, id) + query);
+      if (id === LONG) await expect(messages(page)).toContainText(`Long on the ${machine}`);
+      else await expectOpen(page, machine, id);
+    };
+    const fromBottom = (page: Page) =>
+      page.locator("#content").evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight);
+    /** How far line `index` is from the top of the content. */
+    const lineTop = (page: Page, index: number) =>
+      page.evaluate((id) => {
+        const top = (selector: string) =>
+          document.querySelector(selector)!.getBoundingClientRect().top;
+        return Math.round(top(`#entry-${id}`) - top("#content"));
+      }, lines[index]);
+    const readAt = async (page: Page, index: number) => {
+      const distance = await lineTop(page, index);
+      await page.locator("#content").evaluate(async (el, by) => {
+        el.scrollTop += by + 20;
+        // The page notes the place in the frame after the scroll event.
+        for (let i = 0; i < 3; i++) await new Promise((resolve) => requestAnimationFrame(resolve));
+      }, distance);
+      expect(await lineTop(page, index)).toBe(-20);
+    };
+    const expectAt = async (page: Page, index: number) => {
+      await expect
+        .poll(async () => Math.abs((await lineTop(page, index)) + 20))
+        .toBeLessThanOrEqual(2);
+    };
+
+    test("is kept per machine and session", async ({ page }) => {
+      await readAt(page, 5);
+      await goTo(page, "remote");
+      await expect.poll(() => fromBottom(page)).toBeLessThan(5);
+      await readAt(page, 12);
+      await goTo(page, "hub");
+      await expectAt(page, 5);
+      await goTo(page, "remote");
+      await expectAt(page, 12);
+      // Also between two sessions of one machine.
+      await goTo(page, "remote", OTHER.remote);
+      await goTo(page, "remote");
+      await expectAt(page, 12);
+    });
+
+    test("does not move for a run while the user is away, or after", async ({ page }) => {
+      await readAt(page, 5);
+      await goTo(page, "remote");
+      await startRun(machines.hub, HUB_TOKEN, LONG, "written meanwhile");
+      await expect
+        .poll(() => Object.values(sessionFiles(machines.hub)).join())
+        .toContain("Stub reply: written meanwhile");
+      await goTo(page, "hub");
+      await expect(messages(page)).toContainText("Stub reply: written meanwhile");
+      await expectAt(page, 5);
+      await startRun(machines.hub, HUB_TOKEN, LONG, "written while reading");
+      await expect(messages(page)).toContainText("Stub reply: written while reading");
+      await expectAt(page, 5);
+    });
+
+    test("is the newest message for a user who was at the bottom", async ({ page }) => {
+      await readAt(page, 5);
+      await page.locator("#content").evaluate((el) => (el.scrollTop = el.scrollHeight));
+      await expect.poll(() => fromBottom(page)).toBeLessThan(5);
+      await goTo(page, "remote");
+      await startRun(machines.hub, HUB_TOKEN, LONG, "written meanwhile");
+      await expect
+        .poll(() => Object.values(sessionFiles(machines.hub)).join())
+        .toContain("Stub reply: written meanwhile");
+      await goTo(page, "hub");
+      await expect(messages(page).getByText("Stub reply: written meanwhile")).toBeInViewport();
+      await startRun(machines.hub, HUB_TOKEN, LONG, "written while watching");
+      await expect(messages(page).getByText("Stub reply: written while watching")).toBeInViewport();
+    });
+
+    test("gives way to a link to a message", async ({ page }) => {
+      await readAt(page, 5);
+      await goTo(page, "remote");
+      await goTo(page, "hub", LONG, `&leafId=${lines.at(-1)}&targetId=${lines[20]}`);
+      await expect(page.locator(`#entry-${lines[20]}`)).toBeInViewport({ ratio: 0.5 });
+      await expect(page.locator(`#entry-${lines[5]}`)).not.toBeInViewport();
+    });
+  });
 
   // ── 6. Streams ───────────────────────────────────────────────────────────
 
