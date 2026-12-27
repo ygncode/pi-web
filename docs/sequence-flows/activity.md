@@ -68,3 +68,11 @@ nothing and their saved values stay.
 Add an entry to `TOOLS` in `step-words.js` with `icon`, `running`, `done`, `preview`
 and `summary`, and its texts to `en.js`. Every phrase is a whole translated string;
 never join English fragments.
+
+## Look
+
+A run is a block as wide as its words, 8px below the text it belongs to and a full
+line above what follows. A run of only thoughts leads to the text after it, so there
+the distances are the other way round. In this view the time of a message stands at
+the right of its first line instead of on a line of its own. The rules are in
+`session.css` under "Activity view" and use the theme's own colors.

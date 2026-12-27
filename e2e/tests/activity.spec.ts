@@ -799,10 +799,11 @@ test.describe("beside other things on the page", () => {
     const { session } = shortRun(realWorkingDir());
     await open(page, write(sessionsDir, testInfo, session));
     test.skip(await isMobileLayout(page), "btw window is desktop-oriented; the sheet is modal");
+    // First the steps: the btw window floats over the chat and can cover the line.
+    await openSteps(page);
     await page.locator("#pi-btw-button").click();
     const btw = page.locator(".pi-btw-window");
     await expect(btw).toBeVisible();
-    await openSteps(page);
     // A click that lands elsewhere fails, so neither covers the other's controls.
     await toggle(steps(page).first()).click();
     await expect(steps(page).first().locator(".step-body")).toBeVisible();
