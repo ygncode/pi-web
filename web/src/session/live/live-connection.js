@@ -11,6 +11,7 @@ export function setupSessionLiveConnection({
   documentImpl = document,
   windowImpl = window,
   sessionId,
+  machineId,
   createEventSource = createSessionEventSource,
   wireEvents = wireSessionEvents,
   onReload = () => {},
@@ -25,6 +26,7 @@ export function setupSessionLiveConnection({
   let eventSource = null;
   let reconnectTimer = null;
   let reconnectAttempt = 0;
+  let disposed = false;
 
   function closeEventSource() {
     try {
@@ -41,7 +43,10 @@ export function setupSessionLiveConnection({
   function connect() {
     clearReconnectTimer();
     closeEventSource();
-    eventSource = createEventSource(sessionId, { EventSourceImpl: windowImpl.EventSource });
+    eventSource = createEventSource(sessionId, {
+      machineId,
+      EventSourceImpl: windowImpl.EventSource,
+    });
     wireEvents({
       eventSource,
       onReload,
@@ -53,6 +58,7 @@ export function setupSessionLiveConnection({
         if (!eventSource || eventSource.readyState !== EVENT_SOURCE_CLOSED) return;
         scheduleReconnect();
       },
+      isActive: () => !disposed,
       windowImpl,
       CustomEventImpl: windowImpl.CustomEvent,
     });
@@ -97,6 +103,7 @@ export function setupSessionLiveConnection({
     scheduleReconnect,
     currentEventSource: () => eventSource,
     dispose: () => {
+      disposed = true;
       clearReconnectTimer();
       closeEventSource();
       documentImpl.removeEventListener('visibilitychange', onVisibilityChange);

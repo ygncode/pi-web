@@ -6,8 +6,11 @@ import {
   planIncrementalUpdate,
 } from './live-incremental.js';
 
-export function createSessionEventSource(sessionId, { EventSourceImpl = EventSource } = {}) {
-  return new EventSourceImpl(apiUrl('/events?id=' + encodeURIComponent(sessionId)));
+export function createSessionEventSource(
+  sessionId,
+  { machineId, EventSourceImpl = EventSource } = {},
+) {
+  return new EventSourceImpl(apiUrl('/events?id=' + encodeURIComponent(sessionId), machineId));
 }
 
 // Runs at most one reload at a time, plus one queued follow-up for every trigger
@@ -50,12 +53,16 @@ export function serializeReloads(reload) {
 // file rewritten to the same length.
 export async function catchUpSessionReload({
   sessionId,
+  machineId,
   knownCount,
   knownHash = '',
   reload,
   fetchImpl = fetch,
 } = {}) {
-  const url = apiUrl(`/api/session?id=${encodeURIComponent(sessionId)}&from=${knownCount}&count=0`);
+  const url = apiUrl(
+    `/api/session?id=${encodeURIComponent(sessionId)}&from=${knownCount}&count=0`,
+    machineId,
+  );
   const response = await fetchImpl(url);
   if (!response.ok) return reload();
   const data = await response.json();
@@ -67,14 +74,14 @@ export async function catchUpSessionReload({
 // Fetches only what was appended since the loaded end. Resolves to the merged
 // payload (shaped like a full /api/session reply for the loaded range), or
 // null when the incremental assumption doesn't hold and a full reload is due.
-async function fetchIncrementalReload({ sessionId, fetchImpl, getLoaded }) {
+async function fetchIncrementalReload({ sessionId, machineId, fetchImpl, getLoaded }) {
   const requested = getLoaded();
   const cursor = liveCursor(requested);
   if (!cursor) return null;
   const withOutline = Array.isArray(requested.outline);
   let data;
   try {
-    const response = await fetchImpl(incrementalUrl(sessionId, cursor, { withOutline }));
+    const response = await fetchImpl(incrementalUrl(sessionId, cursor, { machineId, withOutline }));
     if (!response.ok) return null;
     data = await response.json();
   } catch {
@@ -94,6 +101,7 @@ async function fetchIncrementalReload({ sessionId, fetchImpl, getLoaded }) {
 
 export async function handleSessionReload({
   sessionId,
+  machineId,
   fetchImpl = fetch,
   entryState,
   clearChatPreview = () => {},
@@ -113,17 +121,23 @@ export async function handleSessionReload({
   // When given, the reload fetches only appended entries and falls back to the
   // full fetch whenever that can't be proven equivalent.
   getLoaded = null,
+  // False once the page is gone: a late reply must not touch the next one.
+  isActive = () => true,
 } = {}) {
   let data =
     typeof getLoaded === 'function'
-      ? await fetchIncrementalReload({ sessionId, fetchImpl, getLoaded })
+      ? await fetchIncrementalReload({ sessionId, machineId, fetchImpl, getLoaded })
       : null;
+  if (!isActive()) return null;
   const incremental = data !== null;
   if (!data) {
-    const response = await fetchImpl(apiUrl('/api/session?id=' + encodeURIComponent(sessionId)));
+    const response = await fetchImpl(
+      apiUrl('/api/session?id=' + encodeURIComponent(sessionId), machineId),
+    );
     // An error body has no entries; reconciling it would empty the page.
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     data = await response.json();
+    if (!isActive()) return null;
   }
   const entries = data.entries || [];
   onReloaded({ ...data, entries });
@@ -205,11 +219,12 @@ export function wireSessionEvents({
   onChatPreview,
   onAnnotations = null,
   onError = () => {},
+  isActive = () => true,
   windowImpl = typeof window !== 'undefined' ? window : null,
   CustomEventImpl = typeof CustomEvent !== 'undefined' ? CustomEvent : null,
 } = {}) {
   const dispatchReloadedEvent = () => {
-    if (!windowImpl || !CustomEventImpl) return;
+    if (!windowImpl || !CustomEventImpl || !isActive()) return;
     try {
       windowImpl.dispatchEvent(new CustomEventImpl('pi-session-reload'));
     } catch (_) {}
