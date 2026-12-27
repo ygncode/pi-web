@@ -202,7 +202,7 @@
     const { index } = sessions;
     // Again when the machine comes back. While it is away the list says why.
     void unavailable;
-    if (!untrack(() => index.loaded)) index.refresh();
+    if (!untrack(() => index.loaded)) index.load();
   });
 
   onMount(() => {
