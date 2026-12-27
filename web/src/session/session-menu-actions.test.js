@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   cloneSession,
   forkSession,
@@ -53,5 +53,27 @@ describe('session-menu-actions', () => {
       expect.objectContaining({ method: 'POST' }),
     );
     expect(data).toEqual({ id: 'clone.jsonl' });
+  });
+});
+
+describe('session-menu-actions after the address moved to another machine', () => {
+  afterEach(() => window.history.replaceState({}, '', '/'));
+
+  it.each([
+    ['', ''],
+    ['mini', '/m/mini'],
+  ])('stays on machine "%s"', async (machineId, prefix) => {
+    window.history.pushState({}, '', '/m/pirc/session?id=s.jsonl');
+    const fetchImpl = vi.fn(() => Promise.resolve(jsonResponse({})));
+    await renameSession('s.jsonl', 'New', { fetchImpl, machineId });
+    await loadForkEntries('s.jsonl', { fetchImpl, machineId });
+    await forkSession('s.jsonl', 'e1', { fetchImpl, machineId });
+    await cloneSession('s.jsonl', { fetchImpl, machineId });
+    expect(fetchImpl.mock.calls.map(([url]) => url)).toEqual([
+      `${prefix}/api/rename-session?id=s.jsonl`,
+      `${prefix}/api/session?id=s.jsonl`,
+      `${prefix}/api/fork-session?id=s.jsonl`,
+      `${prefix}/api/clone-session?id=s.jsonl`,
+    ]);
   });
 });
