@@ -162,7 +162,9 @@ dir, token and stub `pi`:
 - `hold(page, matches, what)` (`e2e/lib/hold.ts`) stops one request until the spec
   calls `release()`: after the server handled it (`"reply"`), before it leaves the
   browser (`"request"`), or to fail it (`"failure"`). Use it instead of a delay to
-  let a reply arrive after a switch.
+  let a reply arrive after a switch. The spec needs
+  `test.use({ serviceWorkers: "block" })`: on WebKit the service worker hides
+  requests from `page.route()`.
 
 `machine-switch.spec.ts` covers moving between machines without a reload. Both
 machines hold the same session: same id, project path and entry ids. A request sent
@@ -173,8 +175,8 @@ page sent to it. Tests in "leaving the … for the …" run in both directions. 
 action that writes to a machine needs a test there: hold its reply, switch, release,
 check `guard()`.
 
-These three start a new pair for every test, because the tests stop servers and
-compare files. `all-machines.spec.ts` covers
+`machine-switch.spec.ts`, `machines.spec.ts` and `all-machines.spec.ts` start a new
+pair for every test, because the tests stop servers and compare files. `all-machines.spec.ts` covers
 the view of all machines at once. `machine-settings.spec.ts` checks that the
 per-machine settings and schedules change only the chosen machine, by comparing the
 files of both agent dirs. `headless.spec.ts` starts the remote with
