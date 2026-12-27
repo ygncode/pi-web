@@ -135,4 +135,28 @@ describe('createFollowScrollController', () => {
     fire('scroll');
     expect(controller.isFollowing()).toBe(true);
   });
+
+  it('takes its button with it and stops scrolling when disposed', () => {
+    vi.useFakeTimers();
+    const dom = new JSDOM('<body></body>');
+    const { document: documentImpl } = dom.window;
+    dom.window.scrollTo = vi.fn();
+    const frames = [];
+    const controller = createFollowScrollController({
+      documentImpl,
+      windowImpl: dom.window,
+      requestAnimationFrameImpl: (callback) => frames.push(callback),
+      setTimeoutImpl: setTimeout,
+    });
+    dom.window.setTimeout = setTimeout;
+    controller.showFollowButton();
+    controller.scrollAfterLayout(false);
+    dom.window.scrollTo.mockClear();
+    controller.dispose();
+    frames.forEach((run) => run());
+    vi.runAllTimers();
+    vi.useRealTimers();
+    expect(documentImpl.querySelector('.follow-button')).toBeNull();
+    expect(dom.window.scrollTo).not.toHaveBeenCalled();
+  });
 });
