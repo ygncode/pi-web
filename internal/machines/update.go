@@ -81,14 +81,31 @@ type Remote struct{ Machine Machine }
 
 // Version is what the machine knows without asking the release registry.
 func (r Remote) Version(ctx context.Context) (Release, error) {
-	var release Release
-	return release, r.call(ctx, versionTimeout, http.MethodGet, "/api/version", &release)
+	return r.release(ctx, versionTimeout, http.MethodGet, "/api/version")
 }
 
 // CheckUpdate makes the machine look for a new release now.
 func (r Remote) CheckUpdate(ctx context.Context) (Release, error) {
+	return r.release(ctx, checkUpdateTimeout, http.MethodPost, "/api/check-update")
+}
+
+// Both are shown to the user and stored, so nothing else may pass for one.
+var (
+	versionText = regexp.MustCompile(`^[0-9A-Za-z.+-]{0,100}$`)
+	sessionID   = regexp.MustCompile(`^[^\x00-\x1f\x7f]{1,255}$`)
+)
+
+func (r Remote) release(ctx context.Context, timeout time.Duration, method, path string) (Release, error) {
 	var release Release
-	return release, r.call(ctx, checkUpdateTimeout, http.MethodPost, "/api/check-update", &release)
+	if err := r.call(ctx, timeout, method, path, &release); err != nil {
+		return Release{}, err
+	}
+	for _, version := range []string{release.Current, release.Latest} {
+		if !versionText.MatchString(version) || r.Machine.Token != "" && strings.Contains(version, r.Machine.Token) {
+			return Release{}, ErrUnsupported
+		}
+	}
+	return release, nil
 }
 
 func (r Remote) Process(ctx context.Context) (Process, error) {
@@ -111,6 +128,9 @@ func (r Remote) Process(ctx context.Context) (Process, error) {
 	process := Process{PID: metrics.Process.PID, Uptime: metrics.Process.Uptime}
 	for _, worker := range metrics.Workers {
 		if worker.State == "running" {
+			if !sessionID.MatchString(worker.SessionID) {
+				return Process{}, ErrUnsupported
+			}
 			process.RunningSessions = append(process.RunningSessions, worker.SessionID)
 		}
 	}
@@ -169,10 +189,11 @@ func (r Remote) call(ctx context.Context, timeout time.Duration, method, path st
 		Error string `json:"error"`
 	}
 	if json.Unmarshal(body, &refused) == nil && refused.Error != "" {
+		message := terminalCodes.ReplaceAllString(refused.Error, "")
 		if r.Machine.Token != "" {
-			refused.Error = strings.ReplaceAll(refused.Error, r.Machine.Token, "…")
+			message = strings.ReplaceAll(message, r.Machine.Token, "…")
 		}
-		return NewRefusedError(refused.Error)
+		return NewRefusedError(message)
 	}
 	// Tailscale Serve answers 502, without JSON, while pi-web is stopped.
 	return ErrOffline

@@ -63,8 +63,8 @@ type Deps struct {
 	// takes over. Optional; when nil /api/restart responds 503.
 	RunRestart func() error
 	// CanRestart reports whether a service starts pi-web again after RunRestart.
-	// Optional; when nil that is unknown.
-	CanRestart func() bool
+	// Optional; nil or an error means that is unknown.
+	CanRestart func() (bool, error)
 	// DisableBackgroundJobs keeps the development server from duplicating the
 	// installed server's scheduler, queue drainer, auto-titles, and pushes.
 	DisableBackgroundJobs bool
@@ -117,8 +117,7 @@ type Server struct {
 	updater               *updater.Checker
 	runInstall            func(ctx context.Context) error
 	runRestart            func() error
-	canRestart            func() bool
-	knownRestartable      atomic.Bool
+	canRestart            func() (bool, error)
 	updateMu              sync.Mutex // serializes installs
 	machineUpdate         machineUpdateState
 	mcpConfigMu           sync.Mutex // serializes read-modify-write of <agentDir>/mcp.json
@@ -228,11 +227,6 @@ func New(deps Deps) (*Server, error) {
 	// over its update.
 	if !s.disableBackgroundJobs {
 		s.machineUpdate.path = filepath.Join(agentdir.WebDir(agentDir), "machine-update.json")
-		current := ""
-		if s.updater != nil {
-			current = s.updater.Info().Current
-		}
-		s.machineUpdate.resume(current, now())
 	}
 	s.schedules.Now = now
 	s.chatQueue.Now = now

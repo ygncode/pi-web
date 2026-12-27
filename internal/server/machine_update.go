@@ -86,6 +86,8 @@ type machineUpdateState struct {
 	mu   sync.Mutex
 	run  *machineUpdate
 	path string // empty: kept in memory only
+	// restarting is set while this pi-web restarts on its own, not for a run.
+	restarting bool
 	// How long a machine may take to come back, and how often it is asked.
 	returnLimit time.Duration
 	returnPoll  time.Duration
@@ -97,13 +99,27 @@ func (u *machineUpdateState) active() bool {
 	return u.run != nil && u.run.FinishedAt.IsZero()
 }
 
+// beginRestart refuses a restart that would end a run halfway, and keeps a run
+// from starting in a process that is about to end.
+func (u *machineUpdateState) beginRestart() bool {
+	u.mu.Lock()
+	defer u.mu.Unlock()
+	if u.run != nil && u.run.FinishedAt.IsZero() {
+		return false
+	}
+	u.restarting = true
+	return true
+}
+
+func (u *machineUpdateState) restartFailed() {
+	u.mu.Lock()
+	defer u.mu.Unlock()
+	u.restarting = false
+}
+
 func (u *machineUpdateState) snapshot() *machineUpdate {
 	u.mu.Lock()
 	defer u.mu.Unlock()
-	return u.snapshotLocked()
-}
-
-func (u *machineUpdateState) snapshotLocked() *machineUpdate {
 	if u.run == nil {
 		return nil
 	}
@@ -112,11 +128,11 @@ func (u *machineUpdateState) snapshotLocked() *machineUpdate {
 	return &run
 }
 
-// begin makes run the current one unless another is active.
+// begin makes run the current one unless another is active or pi-web restarts.
 func (u *machineUpdateState) begin(run *machineUpdate) (started bool, err error) {
 	u.mu.Lock()
 	defer u.mu.Unlock()
-	if u.run != nil && u.run.FinishedAt.IsZero() {
+	if u.restarting || u.run != nil && u.run.FinishedAt.IsZero() {
 		return false, nil
 	}
 	previous := u.run
@@ -159,6 +175,19 @@ func (u *machineUpdateState) saveLocked() error {
 		return err
 	}
 	return os.Rename(tmp.Name(), u.path)
+}
+
+// ResumeMachineUpdate completes the record of an update that restarted this
+// pi-web. Call it once nothing else can be running on the same files.
+func (s *Server) ResumeMachineUpdate() {
+	if s.machineUpdate.path == "" {
+		return
+	}
+	current := ""
+	if s.updater != nil {
+		current = s.updater.Info().Current
+	}
+	s.machineUpdate.resume(current, s.now())
 }
 
 // resume loads the last run. One that was still going ended with the previous
@@ -465,7 +494,7 @@ func (s *Server) startMachineUpdate(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) writeUpdateConflict(w http.ResponseWriter) {
 	writeJSON(w, http.StatusConflict, map[string]any{
-		"error": "an update is already running", "update": s.machineUpdate.snapshot(),
+		"error": "an update is already running, or this pi-web is restarting", "update": s.machineUpdate.snapshot(),
 	})
 }
 

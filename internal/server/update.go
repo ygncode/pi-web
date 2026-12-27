@@ -2,7 +2,9 @@ package server
 
 import (
 	"context"
+	"fmt"
 	"net/http"
+	"os"
 	"time"
 
 	"pi-web/internal/updater"
@@ -48,9 +50,10 @@ func (s *Server) restartable() *bool {
 	if s.canRestart == nil {
 		return nil
 	}
-	// Only a yes is final: a no can also be a service manager that was too slow.
-	canRestart := s.knownRestartable.Load() || s.canRestart()
-	s.knownRestartable.Store(canRestart)
+	canRestart, err := s.canRestart()
+	if err != nil {
+		return nil
+	}
 	return &canRestart
 }
 
@@ -105,7 +108,7 @@ func (s *Server) handleRestart(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusServiceUnavailable, "restart is not available")
 		return
 	}
-	if s.machineUpdate.active() {
+	if !s.machineUpdate.beginRestart() {
 		writeJSONError(w, http.StatusConflict, "an update of your machines is running")
 		return
 	}
@@ -116,6 +119,9 @@ func (s *Server) handleRestart(w http.ResponseWriter, r *http.Request) {
 	// Give the response a moment to reach the client before we tear down.
 	go func() {
 		time.Sleep(300 * time.Millisecond)
-		_ = s.runRestart()
+		if err := s.runRestart(); err != nil {
+			fmt.Fprintf(os.Stderr, "restart failed: %v\n", err)
+			s.machineUpdate.restartFailed()
+		}
 	}()
 }

@@ -1402,7 +1402,7 @@ def _follow_update(client, run):
                 print(f"{machine['name']}: {step}", file=sys.stderr, flush=True)
         _sleep(UPDATE_POLL_SECONDS)
         try:
-            run = client.request("GET", "/api/machines/update")["update"]
+            latest = client.request("GET", "/api/machines/update")["update"]
             lost_at = None
         except CtlError as err:
             lost_at = lost_at or time.monotonic()
@@ -1410,6 +1410,10 @@ def _follow_update(client, run):
                 raise CtlError(
                     "this pi-web did not come back; start it, then run `pi-web-ctl server update-status`"
                 ) from err
+            continue
+        if not latest:
+            raise CtlError("this pi-web has no record of the update any more; check the versions")
+        run = latest
     return run
 
 
@@ -1432,7 +1436,9 @@ def _update_machines(client, args):
     }
     if any(unasked.values()):
         shown = "; ".join(f"{name}: {', '.join(sessions)}" for name, sessions in unasked.items() if sessions)
-        running = ",".join(session for v in targets for session in v["runningSessions"])
+        running = ",".join(
+            session for v in targets if v.get("canRestart") is not False for session in v["runningSessions"]
+        )
         raise CtlError(
             f"nothing was updated: updating restarts pi-web, which stops these running sessions: {shown}. "
             f"Tell the user, and only after they agreed add --stop-sessions {running}"
@@ -1444,7 +1450,18 @@ def _update_machines(client, args):
             file=sys.stderr,
             flush=True,
         )
-    body = {"machines": [{"id": v["id"], "stopSessions": agreed} for v in targets]}
+    # Agreeing to stop a session on one machine says nothing about another's.
+    body = {
+        "machines": [
+            {
+                "id": v["id"],
+                "stopSessions": []
+                if v.get("canRestart") is False
+                else [session for session in v["runningSessions"] if session in agreed],
+            }
+            for v in targets
+        ]
+    }
     try:
         run = client.request("POST", "/api/machines/update", body, timeout=30)["update"]
     except CtlError as err:

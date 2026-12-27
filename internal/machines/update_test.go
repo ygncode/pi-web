@@ -25,6 +25,7 @@ func TestRemoteAnswers(t *testing.T) {
 		{"Tailscale Serve without pi-web", 502, "bad gateway", ErrOffline},
 		{"redirect", 302, "", ErrOffline},
 		{"its own error", 500, `{"error":"update failed: \u001b[31mno space\u001b[0m"}`, RefusedError("update failed: no space")},
+		{"token split by an escape code", 500, `{"error":"bad fixture-\u001b[0mremote-token"}`, RefusedError("bad …")},
 		{"echoed token", 500, `{"error":"bad fixture-remote-token"}`, RefusedError("bad …")},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -100,5 +101,29 @@ func TestProcessReplacedBy(t *testing.T) {
 		if got := before.ReplacedBy(tc.later); got != tc.want {
 			t.Errorf("ReplacedBy(%+v) = %v", tc.later, got)
 		}
+	}
+}
+
+func TestRemoteRefusesOddAnswers(t *testing.T) {
+	t.Setenv(AllowLoopbackEnv, "1")
+	for _, body := range []string{
+		`{"current":"` + strings.Repeat("9", 200) + `"}`,
+		`{"current":"<b>1</b>"}`,
+		`{"current":"1.0","latest":"` + fixtureToken + `"}`,
+		`{"process":{"pid":1},"workers":[{"state":"running","session_id":""}]}`,
+		`{"process":{"pid":1},"workers":[{"state":"running","session_id":"a\u001b[2Jb"}]}`,
+	} {
+		remote := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { io.WriteString(w, body) }))
+		machine := Remote{Machine{URL: remote.URL, Token: fixtureToken}}
+		var err error
+		if strings.Contains(body, "process") {
+			_, err = machine.Process(t.Context())
+		} else {
+			_, err = machine.Version(t.Context())
+		}
+		if !errors.Is(err, ErrUnsupported) {
+			t.Errorf("%.60s: err = %v", body, err)
+		}
+		remote.Close()
 	}
 }

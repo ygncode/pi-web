@@ -292,7 +292,7 @@ You cannot change a machine's settings while it is offline. The others keep work
 
 **Settings → Machines** shows the version of every machine, including the one you are on. **Check for updates** looks for a new release. **Update** updates one machine, and **Update all** updates every machine that needs it. You can close the page meanwhile.
 
-- pi-web restarts on each machine after its update. **This stops the sessions pi-web is running there**, and pi-web lists how many before you confirm. A session that starts after that is not stopped: the machine then keeps running the old version, and you can update it again later.
+- pi-web restarts on each machine after its update. **This stops the sessions pi-web is running there**, and pi-web lists how many before you confirm. If another session starts there before the restart, pi-web does not restart: the machine keeps running the old version, and you can update it again later. A message sent in the last seconds before a restart can still be lost, so avoid starting work on a machine while it updates.
 - **Update all** updates the other machines first and the one you are on last. If one fails, it stops there and shows what went wrong.
 - Machines that are off, reject their token or run a development build are left out.
 - If you started pi-web by hand on a machine, nothing can start it again after the update. pi-web then installs the update and asks you to restart it there. Version beta.45 and older cannot detect this: pi-web stops there, and you have to start it again.

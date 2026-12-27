@@ -7,6 +7,9 @@ import { cleanVersion } from '../../shared/version.js';
 const POLL_MS = 1500;
 // Longer than the hub takes to restart, also on a slow computer.
 const HUB_RETURN_MS = 180_000;
+const POLL_TIMEOUT_MS = 10_000;
+// The hub waits up to 35 seconds for a machine to look for a release.
+const VERSIONS_TIMEOUT_MS = 60_000;
 const SHOW_RESULT_MS = 60 * 60_000;
 const SUCCESSFUL = new Set(['updated', 'up_to_date']);
 
@@ -41,7 +44,12 @@ export class MachineUpdates {
     this.checking = true;
     try {
       const { machines } = await getJSON('/api/machines/versions', {
-        fetchImpl: (url, init) => fetch(url, check ? { ...init, method: 'POST' } : init),
+        fetchImpl: (url, init) =>
+          fetch(url, {
+            ...init,
+            method: check ? 'POST' : 'GET',
+            signal: AbortSignal.timeout(VERSIONS_TIMEOUT_MS),
+          }),
       });
       this.versions = machines;
       this.error = '';
@@ -61,17 +69,26 @@ export class MachineUpdates {
   // `machines` are the versions the user was shown when confirming.
   async update(machines) {
     this.error = '';
-    const response = await fetch('/api/machines/update', {
-      method: 'POST',
-      headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        machines: machines.map(({ id, runningSessions }) => ({
-          id,
-          stopSessions: runningSessions,
-        })),
-      }),
-    });
-    const { update, error } = await response.json();
+    let response, update, error;
+    try {
+      response = await fetch('/api/machines/update', {
+        method: 'POST',
+        headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          machines: machines.map(({ id, runningSessions, canRestart }) => ({
+            id,
+            // The warning names no sessions where nothing will be restarted.
+            stopSessions: canRestart === false ? [] : runningSessions,
+          })),
+        }),
+      });
+      ({ update, error } = await response.json());
+    } catch (err) {
+      // The answer was lost, but the update may have started. Never ask twice.
+      await this.#follow();
+      if (!this.active) throw err;
+      return;
+    }
     // 409: another tab was faster, so follow its update.
     if (update && (response.ok || response.status === 409)) this.run = update;
     if (!response.ok && !this.active) throw new Error(error || `HTTP ${response.status}`);
@@ -89,7 +106,11 @@ export class MachineUpdates {
     const wasActive = this.active;
     const finishedBefore = this.#finishedCount();
     try {
-      this.run = (await getJSON('/api/machines/update')).update;
+      const { update } = await getJSON('/api/machines/update', {
+        fetchImpl: (url, init) =>
+          fetch(url, { ...init, signal: AbortSignal.timeout(POLL_TIMEOUT_MS) }),
+      });
+      this.run = update;
     } catch {
       // Expected while the hub itself restarts.
       const since = lostSince || Date.now();
@@ -120,15 +141,20 @@ export class MachineUpdates {
   progress(id) {
     const machine = this.run?.machines.find((entry) => entry.id === id);
     if (!machine) return null;
-    const values = { version: cleanVersion(machine.to), current: cleanVersion(machine.version) };
+    // A machine can come back with a release even newer than the one expected.
+    const installed = machine.result === 'updated' && machine.version;
+    const values = {
+      version: cleanVersion(installed || machine.to),
+      current: cleanVersion(machine.version),
+    };
     if (machine.state !== 'done') {
       return { text: t(`machines.updateStep.${machine.state}`, values), busy: true };
     }
     if (!this.active) {
       const isOld = Date.now() - Date.parse(this.run.finishedAt) > SHOW_RESULT_MS;
       // It can come back, or be restarted by hand, after the update gave up.
-      const current = this.version(id)?.current;
-      const solved = machine.to && cleanVersion(current) === cleanVersion(machine.to);
+      const version = this.version(id);
+      const solved = !!version?.latest && !version.hasUpdate && !version.isDev && !version.error;
       if (isOld || (solved && !SUCCESSFUL.has(machine.result))) return null;
     }
     const key =

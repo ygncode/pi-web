@@ -124,7 +124,7 @@ also update an `outdated` machine. **Keep these working for older hubs too.**
 `/api/machines/versions` answers `{machines: [{id, name, current, latest, hasUpdate,
 isDev, canRestart, runningSessions, error}]}`, this pi-web first with the id `''`.
 
-- `canRestart` is whether pi-web's service runs that process. Versions up to beta.45 leave it out.
+- `canRestart` is whether pi-web's service runs that process. It is left out by versions up to beta.45, and when the service manager does not answer.
 - `runningSessions` are the sessions a restart would stop: those pi-web runs itself, not those in a terminal.
 - `error` is one of the results below. The version can be known all the same.
 
@@ -162,7 +162,14 @@ exits after 5 seconds and stays off. `app/service_status.go` compares the servic
 with its own to find out. For versions that do not report it, the confirmation warns,
 and the result is `no_return`.
 
-A session that starts between step 4 and the restart, well under a second, is stopped.
+**A session can still be stopped without a warning** when it starts between step 4 and
+the restart, which is well under a second. Up to beta.45 `/api/metrics` also misses a
+message whose pi process is still starting, which takes up to a few seconds: if step 4
+falls in that time, the restart stops it. Those versions only report it in
+`/api/worker-status`, one session at a time, which the hub does not ask for.
+
+**While this pi-web restarts by itself** (`/api/restart`), no update can start, because
+the process would end halfway.
 
 ## Frontend
 

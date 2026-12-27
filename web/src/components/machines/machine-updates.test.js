@@ -63,6 +63,7 @@ afterEach(() => {
   settleConfirm(false);
   resetMachines();
   vi.useRealTimers();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
@@ -155,6 +156,9 @@ describe('confirming', () => {
     await fireEvent.click(updateButton('pirc'));
     await waitFor(() => expect(message()).toContain('restart pi-web there yourself'));
     expect(message()).not.toContain('will be stopped');
+    settleConfirm(true);
+    await waitFor(() => expect(posts).toHaveLength(1));
+    expect(posts[0].body.machines).toEqual([{ id: 'pirc', stopSessions: [] }]);
   });
 
   it('lists the order of "Update all" and what it leaves out', async () => {
@@ -217,6 +221,23 @@ describe('progress', () => {
     expect(q('[data-machine-error]')).toBeNull();
   });
 
+  it('follows an update whose answer was lost, without asking again', async () => {
+    await open();
+    answer = () => {
+      run = runOf({ id: 'pirc', state: 'installing', to: release.latest });
+      throw new TypeError('Failed to fetch');
+    };
+    await fireEvent.click(updateButton('pirc'));
+    await waitFor(() => expect(confirmRequest.current).not.toBeNull());
+    settleConfirm(true);
+    await waitFor(() => expect(resultOf('pirc').textContent).toContain('Installing'));
+    expect(q('[data-machine-error]')).toBeNull();
+    run = finished({ id: 'pirc', result: 'updated', version: 'v0.0.1-beta.100' });
+    await nextPoll();
+    await waitFor(() => expect(resultOf('pirc').textContent).toBe('Updated to v0.0.1-beta.100.'));
+    expect(posts).toHaveLength(1);
+  });
+
   it('reports an update that could not start', async () => {
     await open();
     answer = () => jsonResponse({ error: 'disk full' }, 500);
@@ -246,12 +267,25 @@ describe('progress', () => {
     expect(reload).toHaveBeenCalledOnce();
   });
 
-  it('says so when the hub does not come back', async () => {
+  it.each(['refuses', 'never answers'])('says so when the hub %s', async (how) => {
     run = runOf({ id: '', state: 'restarting', to: release.latest });
     await open();
     await waitFor(() => expect(resultOf('').textContent).toBe('Restarting…'));
     hubDown = true;
-    await vi.advanceTimersByTimeAsync(190_000);
+    if (how === 'never answers') {
+      vi.spyOn(AbortSignal, 'timeout').mockImplementation((ms) => {
+        const controller = new AbortController();
+        setTimeout(() => controller.abort(), ms);
+        return controller.signal;
+      });
+      fetch.mockImplementation(
+        (_, { signal }) =>
+          new Promise((_, reject) => {
+            signal.addEventListener('abort', () => reject(signal.reason));
+          }),
+      );
+    }
+    await vi.advanceTimersByTimeAsync(210_000);
     expect(q('[data-machine-versions-error]').textContent).toContain('did not come back');
   });
 });
@@ -278,7 +312,7 @@ describe('results after a reload', () => {
 
   it('drops a failure once the machine runs the new version', async () => {
     run = finished({ id: 'pirc', result: 'no_return' });
-    versions[1] = { ...versions[1], current: 'v0.0.1-beta.99', hasUpdate: false };
+    versions[1] = { ...versions[1], current: 'v0.0.1-beta.100', hasUpdate: false };
     await open();
     await waitFor(() => expect(row('pirc').textContent).toContain('Up to date'));
     expect(resultOf('pirc').textContent).toBe('');

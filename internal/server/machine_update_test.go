@@ -193,7 +193,8 @@ func startUpdateHub(t *testing.T, deps Deps) *updateHub {
 		t.Fatal(err)
 	}
 	t.Cleanup(s.Shutdown)
-	s.machineUpdate.returnLimit, s.machineUpdate.returnPoll = 300*time.Millisecond, 5*time.Millisecond
+	s.machineUpdate.returnLimit, s.machineUpdate.returnPoll = 30*time.Second, 5*time.Millisecond
+	s.ResumeMachineUpdate()
 	mux := http.NewServeMux()
 	s.Register(mux)
 	return &updateHub{s, mux, deps}
@@ -207,7 +208,7 @@ func (h *updateHub) begin(t *testing.T, body string) (int, map[string]any) {
 // finish waits for the run and returns "id=result" per machine, in run order.
 func (h *updateHub) finish(t *testing.T) ([]string, *machineUpdate) {
 	t.Helper()
-	deadline := time.Now().Add(5 * time.Second)
+	deadline := time.Now().Add(40 * time.Second)
 	for h.machineUpdate.active() {
 		if time.Now().After(deadline) {
 			t.Fatalf("still running: %+v", h.machineUpdate.snapshot())
@@ -291,6 +292,9 @@ func TestMachineUpdateResults(t *testing.T) {
 				tc.change(remote)
 			}
 			hub := newUpdateHub(t, nil, map[string]string{"pirc": remote.start(t)})
+			if tc.want == resultNoReturn || tc.want == resultNotRestarted {
+				hub.machineUpdate.returnLimit = 200 * time.Millisecond
+			}
 			if code, got := hub.begin(t, `{"machines":[{"id":"pirc"`+tc.confirm+`}]}`); code != 202 {
 				t.Fatalf("%d %v", code, got)
 			}
@@ -362,6 +366,7 @@ func TestMachineUpdateStopsAfterAFailure(t *testing.T) {
 	broken, fine := newUpdatableRemote(), newUpdatableRemote()
 	broken.onRestart = func(r *updatableRemote) { r.down = true }
 	hub := newUpdateHub(t, nil, map[string]string{"a": broken.start(t), "b": fine.start(t)})
+	hub.machineUpdate.returnLimit = 200 * time.Millisecond
 	hub.begin(t, `{"machines":[{"id":""},{"id":"a"},{"id":"b"}]}`)
 	if results, _ := hub.finish(t); !slices.Equal(results, []string{"a=no_return", "b=not_started", "=not_started"}) {
 		t.Errorf("results %v", results)
@@ -379,7 +384,7 @@ func TestMachineUpdateOfTheHubAlone(t *testing.T) {
 	}{
 		{"install fails", func(d *Deps) { d.RunInstall = func(context.Context) error { return errors.New("npm broke") } }, resultInstallFailed},
 		{"restart fails", func(d *Deps) { d.RunRestart = func() error { return errors.New("no systemd") } }, resultRestartFailed},
-		{"no service", func(d *Deps) { d.CanRestart = func() bool { return false } }, resultRestartNeeded},
+		{"no service", func(d *Deps) { d.CanRestart = func() (bool, error) { return false, nil } }, resultRestartNeeded},
 		{"development build", func(d *Deps) { d.Updater = updater.New("dev") }, resultDevBuild},
 		{"running session", func(d *Deps) {
 			d.ChatSender = runningSender{&fakeSender{}, func() []string { return []string{"mine.jsonl"} }}
@@ -507,7 +512,7 @@ func TestMachineVersions(t *testing.T) {
 	rejected.token = "changed"
 	dev.isDev, dev.current = true, "dev"
 	hub := newUpdateHub(t, func(d *Deps) {
-		d.CanRestart = func() bool { return true }
+		d.CanRestart = func() (bool, error) { return true, nil }
 		d.ChatSender = runningSender{&fakeSender{}, func() []string { return []string{"mine.jsonl"} }}
 	}, map[string]string{"busy": busy.start(t), "rejected": rejected.start(t), "dev": dev.start(t), "off": "http://127.0.0.1:1"})
 
@@ -571,7 +576,7 @@ func TestMachineUpdateOfARealServer(t *testing.T) {
 			AgentDir: dir, SessionsDir: dir, Auth: auth.New(remoteToken), Cache: sessions.NewCache(), Headless: true,
 			Updater:    updater.New(version),
 			RunInstall: func(context.Context) error { installs++; return nil },
-			CanRestart: func() bool { return true },
+			CanRestart: func() (bool, error) { return true, nil },
 			RunRestart: func() error {
 				boot(newRelease)
 				return nil
@@ -599,10 +604,62 @@ func TestMachineUpdateOfARealServer(t *testing.T) {
 	t.Cleanup(srv.Close)
 
 	hub := newUpdateHub(t, nil, map[string]string{"pirc": srv.URL})
-	hub.machineUpdate.returnLimit = 4 * time.Second
 	hub.begin(t, `{"machines":[{"id":"pirc"}]}`)
 	results, run := hub.finish(t)
 	if results[0] != "pirc=updated" || run.Machines[0].Version != newRelease || installs != 1 {
 		t.Errorf("%+v, %d installs", run.Machines[0], installs)
+	}
+}
+
+func TestMachineUpdateDoesNotStartWhileThisPiWebRestarts(t *testing.T) {
+	remote := newUpdatableRemote()
+	restarted := make(chan struct{})
+	hub := newUpdateHub(t, func(d *Deps) {
+		d.RunRestart = func() error { close(restarted); return nil }
+	}, map[string]string{"pirc": remote.start(t)})
+	if code, _ := callHub(t, hub.mux, http.MethodPost, "/api/restart", ""); code != 200 {
+		t.Fatalf("restart = %d", code)
+	}
+	if code, _ := hub.begin(t, `{"machines":[{"id":"pirc"}]}`); code != http.StatusConflict {
+		t.Errorf("begin = %d before the restart command ran", code)
+	}
+	<-restarted
+	if code, _ := hub.begin(t, `{"machines":[{"id":"pirc"}]}`); code != http.StatusConflict {
+		t.Errorf("begin = %d after the restart command ran", code)
+	}
+	hub.machineUpdate.restartFailed()
+	if code, _ := hub.begin(t, `{"machines":[{"id":"pirc"}]}`); code != 202 {
+		t.Errorf("begin = %d after a failed restart", code)
+	}
+	hub.finish(t)
+}
+
+func TestMachineUpdateSecondLaunchLeavesTheRecordAlone(t *testing.T) {
+	remote := newUpdatableRemote()
+	installing, release := make(chan struct{}), make(chan struct{})
+	remote.onInstall = func(*updatableRemote) { close(installing); <-release }
+	hub := newUpdateHub(t, nil, map[string]string{"pirc": remote.start(t)})
+	hub.begin(t, `{"machines":[{"id":"pirc"}]}`)
+	<-installing
+	before, _ := os.ReadFile(hub.machineUpdate.path)
+	// A second pi-web gets this far before it finds its port taken.
+	second, err := New(hub.deps)
+	if err != nil {
+		t.Fatal(err)
+	}
+	second.Shutdown()
+	if after, _ := os.ReadFile(hub.machineUpdate.path); string(after) != string(before) {
+		t.Errorf("the record changed from %s to %s", before, after)
+	}
+	close(release)
+	hub.finish(t)
+}
+
+func TestVersionLeavesOutAnUnknownServiceState(t *testing.T) {
+	s := &Server{updater: updater.New("1.0.0"), canRestart: func() (bool, error) { return false, context.DeadlineExceeded }}
+	w := httptest.NewRecorder()
+	s.handleVersion(w, httptest.NewRequest(http.MethodGet, "/api/version", nil))
+	if strings.Contains(w.Body.String(), "canRestart") {
+		t.Errorf("got %s", w.Body)
 	}
 }

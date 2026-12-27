@@ -17,21 +17,26 @@ var launchdPID = regexp.MustCompile(`"PID" = (\d+);`)
 
 // runsAsService reports whether the service that runRestart restarts is what
 // runs this process. If not, a restart ends pi-web and nothing starts it again.
-func runsAsService() bool {
+// It fails when the service manager does not answer in time.
+func runsAsService() (bool, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), serviceQueryTimeout)
 	defer cancel()
+	var isService bool
 	switch runtime.GOOS {
 	case "linux":
 		out, err := exec.CommandContext(ctx, "systemctl", "--user", "show", "pi-web.service", "--property=MainPID", "--value").Output()
-		return err == nil && strings.TrimSpace(string(out)) == strconv.Itoa(os.Getpid())
+		isService = err == nil && strings.TrimSpace(string(out)) == strconv.Itoa(os.Getpid())
 	case "darwin":
 		out, err := exec.CommandContext(ctx, "launchctl", "list", "com.pi-web").Output()
-		return err == nil && launchdListHasPID(string(out), os.Getpid())
+		isService = err == nil && launchdListHasPID(string(out), os.Getpid())
 	case "windows":
 		// The restart helper starts the program itself.
-		return true
+		isService = true
 	}
-	return false
+	if !isService && ctx.Err() != nil {
+		return false, ctx.Err()
+	}
+	return isService, nil
 }
 
 func launchdListHasPID(list string, pid int) bool {

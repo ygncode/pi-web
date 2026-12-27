@@ -1085,6 +1085,22 @@ class TestMachineUpdate(MachinesTestCase):
         self.ok("server", "update", "--machine", "pirc", "--yes", "--stop-sessions", "a.jsonl,b.jsonl")
         self.assertEqual(self.body(), {"machines": [{"id": "pirc", "stopSessions": ["a.jsonl", "b.jsonl"]}]})
 
+    def test_consent_is_per_machine_and_only_for_named_sessions(self):
+        self.versions[0].update(canRestart=False, runningSessions=["hidden.jsonl"])
+        self.versions[1]["runningSessions"] = ["a.jsonl"]
+        err = self.main("server", "update", "--machine", "all", "--yes")[2]
+        self.assertIn("--stop-sessions a.jsonl\n", err)
+        self.assertNotIn("hidden.jsonl", err)
+        self.runs = [self.run_of(True, pirc="updated")]
+        self.ok("server", "update", "--machine", "all", "--yes", "--stop-sessions", "a.jsonl")
+        self.assertEqual([m["stopSessions"] for m in self.body()["machines"]], [[], ["a.jsonl"]])
+
+    def test_lost_record(self):
+        self.runs = [self.run_of(pirc="waiting"), None]
+        code, _, err = self.main("server", "update", "--machine", "pirc", "--yes")
+        self.assertEqual(code, 1)
+        self.assertIn("no record", err)
+
     def test_a_failure_is_an_error_that_still_prints_every_result(self):
         self.runs = [self.run_of(True, pirc="no_return", hub="not_started")]
         code, out, err = self.main("server", "update", "--machine", "all", "--yes")
