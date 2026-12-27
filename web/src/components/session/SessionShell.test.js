@@ -28,7 +28,7 @@ beforeEach(async () => {
     ),
   );
   window.history.replaceState({}, '', '/m/mini/session?id=s.jsonl');
-  render(SessionPage);
+  render(SessionPage, { props: { machineId: 'mini', sessionId: 's.jsonl' } });
   await vi.waitFor(() => expect(document.getElementById('messages')).not.toBeNull());
 });
 

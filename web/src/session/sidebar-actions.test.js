@@ -109,7 +109,7 @@ describe('runArchiveAction', () => {
 
   it('stays on the open session when it is one of those left behind', async () => {
     const pushState = vi.spyOn(window.history, 'pushState');
-    setSessionTitle('Open', 'open.jsonl');
+    machineSessions('').open('open.jsonl');
     fetchMock.mockResolvedValue(
       jsonResponse({ ok: true, count: 1, failed: [{ id: 'open.jsonl', error: 'busy' }] }),
     );

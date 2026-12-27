@@ -14,6 +14,7 @@ describe('session-entry-actions', () => {
       windowImpl: window,
       getCurrentLeafId: () => 'leaf',
       URLImpl: window.URL,
+      machineId: '',
     });
     expect(url).toContain('leafId=leaf');
     expect(url).toContain('targetId=target');
@@ -26,6 +27,7 @@ describe('session-entry-actions', () => {
       windowImpl: window,
       getCurrentLeafId: () => 'leaf',
       URLImpl: window.URL,
+      machineId: '',
     });
     expect(url).toContain('id=s');
     expect(url).toContain('leafId=leaf');
@@ -39,6 +41,7 @@ describe('session-entry-actions', () => {
       windowImpl: window,
       getCurrentLeafId: () => 'leaf',
       URLImpl: window.URL,
+      machineId: '',
       sessionId: 'shown',
     });
     expect(new window.URL(url).searchParams.get('id')).toBe('shown');
