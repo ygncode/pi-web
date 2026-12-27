@@ -38,7 +38,7 @@ describe('LoadEarlier', () => {
         { from: 1 },
       ),
     );
-    expect(navigateTo).toHaveBeenCalledWith('new', 'target', 'new');
+    expect(navigateTo).toHaveBeenCalledWith('new', 'target', 'new', { openSteps: false });
     expect(model.from).toBe(1);
     expect(model.truncated).toBe(true);
   });

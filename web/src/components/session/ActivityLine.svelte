@@ -60,7 +60,7 @@
   >
     {#if summary}
       <span class="activity-summary"
-        >{summary.work}{#if summary.steps}{' · '}{summary.steps}{/if}{#if summary.failed}{' · '}<span
+        >{summary.work}{#if summary.steps}&nbsp;· {summary.steps}{/if}{#if summary.failed}&nbsp;· <span
             class="activity-failed">{summary.failed}</span
           >{/if}</span
       >

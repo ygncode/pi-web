@@ -3630,6 +3630,11 @@
       cursor: pointer;
     }
 
+    /* The timer and the spinner redraw their text all the time. WebKit drops a
+       click whose pressed text node was replaced, so the button takes the press. */
+    .activity-line > *,
+    .step-toggle > * { pointer-events: none; }
+
     .activity-line:hover { background: var(--hover); }
     .activity-line[aria-expanded="true"] {
       background: var(--selectedBg);
@@ -3851,7 +3856,10 @@
       opacity: 1;
     }
 
-    .steps-sheet-title { font-weight: 600; }
+    .pi-sheet-panel.pi-sheet-mobile.steps-sheet-panel {
+      height: 88svh;
+      border-radius: 14px 14px 0 0;
+    }
     .steps-sheet-panel .steps-panel { font-size: 13px; }
 
     @media (prefers-reduced-motion: reduce) {

@@ -16,8 +16,8 @@ describe('wireSessionContentRuntime', () => {
     document.body.innerHTML =
       '<div id="messages"><button class="label-btn" data-entry-id="e1"></button></div>';
     const previousDownload = vi.fn();
-    const add = vi.spyOn(document.getElementById('messages'), 'addEventListener');
-    const remove = vi.spyOn(document.getElementById('messages'), 'removeEventListener');
+    const add = vi.spyOn(document, 'addEventListener');
+    const remove = vi.spyOn(document, 'removeEventListener');
     window.downloadSessionJson = previousDownload;
 
     const { dispose } = wireSessionContentRuntime({

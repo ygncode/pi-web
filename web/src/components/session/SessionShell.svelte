@@ -172,10 +172,8 @@
     }
   }
   title={t('activity.stepsTitle')}
-  showBack={false}
   panelClass="steps-sheet-panel"
 >
-  <div class="steps-sheet-title" aria-hidden="true">{t('activity.stepsTitle')}</div>
   <StepsPanel {activity} />
 </FullScreenSheet>
 <ImageModal />
