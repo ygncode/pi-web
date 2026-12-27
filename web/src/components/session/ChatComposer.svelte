@@ -71,7 +71,8 @@
     const { statusText, statusClass, isRunning, isCompacting } = toolbar;
     const isKnown = statusText && (statusText === 'idle' || !statusClass.includes('error'));
     const state = isRunning && !isCompacting ? 'running' : isKnown ? 'idle' : 'unknown';
-    sessionRuntime.activity?.setRunState(chatAvailable ? state : 'idle');
+    const shownState = chatAvailable ? state : 'idle';
+    untrack(() => sessionRuntime.activity?.setRunState(shownState));
   });
 
   // The composer runtime lives in <script module> (runChatComposer). It reads the

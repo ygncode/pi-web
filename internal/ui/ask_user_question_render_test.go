@@ -16,8 +16,7 @@ func readAskQuestionSrc(t *testing.T) string {
 func TestAskUserQuestionToolHasDedicatedRenderer(t *testing.T) {
 	src := readAskQuestionSrc(t)
 	jsChecks := []string{
-		"'ask_user_question'",
-		"'pi_web_ask_user_question'",
+		"isQuestionTool(call.name)",
 		"<AskQuestion",
 	}
 	for _, check := range jsChecks {

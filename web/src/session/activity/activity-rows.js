@@ -112,18 +112,23 @@ function assistantRows(entry, results, addStep, addEntry) {
   if (!shown && (stopReason === 'aborted' || stopReason === 'error')) addEntry(entry);
 }
 
-function finishRun(steps, { live, unknown }) {
-  const openStatus = live ? 'running' : unknown ? 'waiting' : 'interrupted';
-  const finished = steps.map((step) =>
-    step.status === 'open' ? { ...step, status: openStatus } : step,
-  );
+const OPEN_STATUS = { running: 'running', unknown: 'waiting', idle: 'interrupted' };
+
+// Only calls of the newest message can still run, also when a question or a model
+// change follows them in the chat.
+function finishRun(steps, { isLast, newestMessageId, runState }) {
+  const finished = steps.map((step) => {
+    if (step.status !== 'open') return step;
+    const status = OPEN_STATUS[step.entryId === newestMessageId ? runState : 'idle'];
+    return { ...step, status };
+  });
   const ends = finished.map((step) => step.endedAt).filter((end) => end !== undefined);
   const { startedAt } = finished[0];
   return {
     kind: 'activity',
     id: finished[0].id,
     steps: finished,
-    live,
+    live: (isLast && runState === 'running') || finished.some(({ status }) => status === 'running'),
     startedAt,
     durationMs: ends.length ? span(startedAt, Math.max(...ends)) : undefined,
   };
@@ -135,14 +140,18 @@ function finishRun(steps, { live, unknown }) {
  */
 export function buildRows(path, { results = new Map(), runState = 'idle' } = {}) {
   const rows = [];
+  const newestMessageId = path.findLast((entry) =>
+    ['user', 'assistant'].includes(entry?.message?.role),
+  )?.id;
   let steps = [];
-  const endRun = (state = {}) => {
-    if (steps.length) rows.push(finishRun(steps, { live: false, unknown: false, ...state }));
+  const endRun = (isLast = false) => {
+    if (steps.length) rows.push(finishRun(steps, { isLast, newestMessageId, runState }));
     steps = [];
   };
   const stepIds = new Set();
   const addStep = (step) => {
-    const id = stepIds.has(step.id) ? `${step.id}:${step.entryId}` : step.id;
+    let { id } = step;
+    while (stepIds.has(id)) id += `:${step.entryId}`;
     stepIds.add(id);
     steps.push(id === step.id ? step : { ...step, id });
   };
@@ -155,7 +164,7 @@ export function buildRows(path, { results = new Map(), runState = 'idle' } = {})
       assistantRows(entry, results, addStep, addEntry);
     else if (isVisibleEntry(entry)) addEntry(entry);
   }
-  endRun({ live: runState === 'running', unknown: runState === 'unknown' });
+  endRun(true);
   return rows;
 }
 

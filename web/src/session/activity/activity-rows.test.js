@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildRows, indexToolResults, keepUnchangedRows } from './activity-rows.js';
+import { buildRows, indexToolResults, isQuestionTool, keepUnchangedRows } from './activity-rows.js';
 
 const at = (second) => new Date(Date.UTC(2026, 0, 1, 10, 0, second)).toISOString();
 const ms = (second) => Date.parse(at(second));
@@ -100,6 +100,16 @@ describe('grouping', () => {
   });
 });
 
+it('keeps step ids apart when one message uses an id twice', () => {
+  const [run] = rowsOf([assistant('a', [call('x'), call('x'), call('x')])]);
+  expect(new Set(run.steps.map((step) => step.id)).size).toBe(3);
+});
+
+it.each(['ask_user_question', 'pi_web_ask_user_question', 'ask_question'])(
+  'treats %s as a question',
+  (name) => expect(isQuestionTool(name)).toBe(true),
+);
+
 it('gives a call its own result when a model uses an id again', () => {
   const rows = rowsOf([
     assistant('a', [call('call_0')]),
@@ -130,6 +140,14 @@ describe('status', () => {
     expect(statuses(rowsOf(entries, 'unknown'))).toEqual(['interrupted', 'waiting']);
     expect(statuses(rowsOf(entries, 'idle'))).toEqual(['interrupted', 'interrupted']);
     expect(rowsOf(entries, 'running').map((row) => row.live)).toEqual([false, undefined, true]);
+  });
+
+  it('keeps a call running when a question or a model change follows it', () => {
+    const question = call('q', 'ask_user_question', {});
+    const [first] = rowsOf([assistant('a', [call('1'), question])], 'running');
+    expect([first.live, first.steps[0].status]).toEqual([true, 'running']);
+    const changed = [assistant('a', [call('1')]), { type: 'model_change', id: 'm' }];
+    expect(statuses(rowsOf(changed, 'running'))).toEqual(['running']);
   });
 
   it('counts calls of a message the user stopped as cancelled', () => {

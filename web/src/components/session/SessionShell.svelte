@@ -86,6 +86,8 @@
       sessionRuntime.artifacts?.selectArtifact(artifactId);
     },
     onCreate: () => {
+      // The sheet shows the marked text itself.
+      if (activity.isNarrow && activity.isOpen) return;
       sessionRuntime.rightSidebar?.open();
       sessionRuntime.rightSidebar?.activateTab('notes');
     },

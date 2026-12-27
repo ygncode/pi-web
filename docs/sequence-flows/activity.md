@@ -29,8 +29,9 @@ stays in the chat, because it waits for the user. An entry with text keeps its
 A step is `running`, `done`, `failed`, `interrupted` (no result, run over),
 `cancelled` (stopped by the user, not counted as failed) or `waiting` (no result,
 and whether the session still runs is not known). Only the last run of the path can
-be live. When a run ends, calls without a result wait 1.5 s before they count as
-interrupted, because the last results can arrive after the news that it ended.
+be live. When a run ends, calls without a result wait for the reload that follows
+(`confirmRunEnd()`, at most 10 s) before they count as interrupted, because the last
+results can arrive after the news that it ended.
 
 ## Times
 
@@ -48,7 +49,11 @@ only finds the line (loading earlier messages, the reading position).
 Annotations are stored as an entry id with offsets into the old view's text. In the
 Steps panel, `data-anchor-id` names the entry an element shows. `locateAnnotation()`
 uses the stored offsets only where they lead to the annotated text and searches for
-the text otherwise.
+the text otherwise. When the text occurs several times in the entry, that marks the
+first one, because the offsets do not say in which view they were made.
+
+A link to a call names its result entry. A thought has no entry of its own: a link to
+a thought in a message with text leads to that message.
 
 ## Setting
 

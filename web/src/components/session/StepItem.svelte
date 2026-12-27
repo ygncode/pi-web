@@ -63,7 +63,7 @@
         <button
           type="button"
           class="copy-link-btn"
-          data-entry-id={step.entryId}
+          data-entry-id={step.resultEntryId || step.entryId}
           title={t('activity.copyLink')}
           aria-label={t('activity.copyLink')}>{@html icon(Link2, { size: 14 })}</button
         >

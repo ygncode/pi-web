@@ -52,6 +52,7 @@ const isSearch = (step) =>
   SEARCH_COMMAND.test(commandOf(step)) && !FIND_THAT_ACTS.test(commandOf(step));
 
 const EXIT_CODE = /(?:^|\n)Command exited with code (\d+)\s*$/;
+const STATUS_LINE = /^Command (exited with code|timed out after|aborted)\b/;
 const TIMED_OUT = /(?:^|\n)Command timed out after [^\n]*$/;
 
 function distinctFiles(steps) {
@@ -134,7 +135,8 @@ export function stepTitle(step) {
 
 export function stepPreview(step) {
   if (step.kind === 'thought') return firstLine(step.text).replace(/\*\*|^#+\s*/g, '');
-  if (step.status === 'failed') return firstLine(resultText(step.result));
+  if (step.status === 'failed' || step.status === 'cancelled')
+    return lines(resultText(step.result)).find((line) => !STATUS_LINE.test(line)) || '';
   return toolOf(step.call.name).preview(step);
 }
 
@@ -175,8 +177,9 @@ export function runSummary({ steps }) {
   };
 }
 
-/** The step a running run is at; undefined while the model is working on the next one. */
-export const currentStep = ({ steps }) => steps.find((step) => step.status === 'running');
+/** The call a run is at, or was at when last heard of; undefined between two calls. */
+export const currentStep = ({ steps }) =>
+  steps.find((step) => step.kind === 'call' && !isOver(step));
 
 export function formatDuration(ms) {
   if (ms < 1000) return t('activity.milliseconds', { count: Math.round(ms) });

@@ -3637,10 +3637,11 @@
 
     .activity-line:hover { background: var(--hover); }
     .activity-line[aria-expanded="true"] {
-      background: var(--selectedBg);
-      border-color: var(--dim);
+      background: color-mix(in srgb, var(--selectedBg) 20%, transparent);
+      border-color: var(--accent);
       color: var(--text);
     }
+    .activity-line[aria-expanded="true"] .activity-time { color: var(--text); }
 
     .activity-line:focus-visible,
     .step-toggle:focus-visible {

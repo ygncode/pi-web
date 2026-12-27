@@ -108,6 +108,10 @@
     else collapseSidebar();
   }
 
+  $effect(() => {
+    if (activity?.enabled) untrack(noteStepsVisibility);
+  });
+
   onMount(() => {
     if (!activity || !window.matchMedia) return undefined;
     const query = window.matchMedia(NARROW_QUERY);
@@ -164,6 +168,8 @@
       collapse: collapseSidebar,
       showSteps,
       hideSteps,
+      // A sidebar the user opened stays when the activity view is turned off.
+      undoShowSteps: () => beforeSteps && hideSteps(),
       activateTab,
     };
 

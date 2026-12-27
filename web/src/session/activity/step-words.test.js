@@ -115,6 +115,8 @@ describe('steps', () => {
     const output = '\nfirst\nlast\n\n';
     expect(stepPreview(bash('x', { output }))).toBe('last');
     expect(stepPreview(bash('x', { output, status: 'failed' }))).toBe('first');
+    const silent = 'Command exited with code 1';
+    expect(stepPreview(bash('x', { output: silent, status: 'failed' }))).toBe('');
     expect(stepPreview(thought)).toBe('Checking the login');
   });
 

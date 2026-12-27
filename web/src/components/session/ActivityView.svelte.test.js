@@ -1,5 +1,6 @@
+/* global $state, $effect */
 import { cleanup, fireEvent, render } from '@testing-library/svelte';
-import { flushSync } from 'svelte';
+import { flushSync, untrack } from 'svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SessionDataModel } from '../../session/data/session-data.svelte.js';
 import { ActivityView } from '../../session/activity/activity-view.svelte.js';
@@ -73,9 +74,39 @@ describe('activity view', () => {
     const status = () => activity.rows.at(-1).steps.at(-1).status;
     expect(status()).toBe('running');
     activity.setRunState('idle');
+    // Told again, as by the next status poll.
+    activity.setRunState('idle');
     expect(status()).toBe('waiting');
-    vi.advanceTimersByTime(1500);
+    vi.advanceTimersByTime(10_000);
     expect(status()).toBe('interrupted');
+  });
+
+  it('waits for the reload after a run, also when an effect reports the state', () => {
+    const { activity } = show([asked, working], 'running');
+    const status = () => activity.rows.at(-1).steps.at(-1).status;
+    let state = $state('running');
+    const stop = $effect.root(() => {
+      $effect(() => {
+        const shownState = state;
+        untrack(() => activity.setRunState(shownState));
+      });
+    });
+    flushSync();
+    state = 'idle';
+    flushSync();
+    expect(status()).toBe('waiting');
+    activity.confirmRunEnd();
+    expect(status()).toBe('interrupted');
+    stop();
+  });
+
+  it('keeps the current step, without a timer, while the state is not known', () => {
+    const { activity, line } = show([asked, working], 'running');
+    activity.setRunState('unknown');
+    flushSync();
+    expect(line().querySelector('.activity-summary').textContent).toBe('Running npm test');
+    expect(line().querySelector('.activity-time').textContent).toBe('');
+    expect(line().querySelector('.activity-spinner')).toBeNull();
   });
 
   it('is not live while the agent writes an answer', () => {
