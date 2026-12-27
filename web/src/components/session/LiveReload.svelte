@@ -191,7 +191,10 @@
         updateTitle,
         isFollowing,
         isAtBottom,
-        scrollAfterLayout,
+        // Firefox: content removed during a smooth scroll moves the page up twice, so
+        // the new reply ends below the edge. The preview is removed soon.
+        scrollAfterLayout: (smooth) =>
+          scrollAfterLayout(smooth && !CHAT_PREVIEW_STATE.chatPreviewEl),
         incrementPending,
         showFollowButton,
         // Live updates fetch only what was appended past the loaded end and
