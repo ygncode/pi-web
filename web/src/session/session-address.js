@@ -12,6 +12,6 @@ export function addressNamesSession({ sessionId, machineId, windowImpl = window 
 }
 
 // Whether the address is still the start page of this machine.
-export function addressIsHome(machineId, { windowImpl = window } = {}) {
-  return windowImpl.location.pathname.replace(/\/$/, '') + '/' === pageUrl('/', machineId);
+export function addressIsHome(machineId) {
+  return window.location.pathname.replace(/\/$/, '') + '/' === pageUrl('/', machineId);
 }

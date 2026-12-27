@@ -8,8 +8,8 @@ const positions = new Map();
 const keyOf = (machineId, sessionId) => `${machineId}/${sessionId}`;
 const AT_BOTTOM_PX = 80;
 
-export function watchReadingPosition({ machineId, sessionId, documentImpl = document }) {
-  const content = documentImpl.getElementById('content');
+export function watchReadingPosition({ machineId, sessionId }) {
+  const content = document.getElementById('content');
   if (!content) return () => {};
   const key = keyOf(machineId, sessionId);
   let frame = 0;
@@ -37,10 +37,10 @@ export function watchReadingPosition({ machineId, sessionId, documentImpl = docu
 }
 
 /** Returns whether there was a place to go back to. */
-export function restoreReadingPosition({ machineId, sessionId, documentImpl = document }) {
+export function restoreReadingPosition({ machineId, sessionId }) {
   const position = positions.get(keyOf(machineId, sessionId));
-  const content = documentImpl.getElementById('content');
-  const entry = position && documentImpl.getElementById(position.id);
+  const content = document.getElementById('content');
+  const entry = position && document.getElementById(position.id);
   if (!content || !entry) return false;
   const top = entry.getBoundingClientRect().top - content.getBoundingClientRect().top;
   content.scrollTop += top - position.offset;

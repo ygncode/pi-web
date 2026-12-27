@@ -135,13 +135,8 @@
         if (dataEl) dataEl.textContent = payloadBase64;
         // A link to an entry wins over where the user was reading.
         const linked = sessionModel.urlLeafId || sessionModel.urlTargetId;
-        const restored =
-          !linked && restoreReadingPosition({ machineId, sessionId, documentImpl: document });
-        stopWatchingPosition = watchReadingPosition({
-          machineId,
-          sessionId,
-          documentImpl: document,
-        });
+        const restored = !linked && restoreReadingPosition({ machineId, sessionId });
+        stopWatchingPosition = watchReadingPosition({ machineId, sessionId });
         disposeRuntime = startSessionPageRuntime({
           sessionId,
           machineId,

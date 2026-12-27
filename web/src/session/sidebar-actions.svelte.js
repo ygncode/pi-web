@@ -20,10 +20,6 @@ import { sessionTitle, setSessionTitle } from './session-title.svelte.js';
 
 export const sidebarActions = $state({ archiveExpanded: false });
 
-export function createSessionOn(path, machineId) {
-  return postJSON(apiUrl('/api/new-session', machineId), { path });
-}
-
 export function fetchArchive(machineId) {
   return getJSON(apiUrl('/api/archive', machineId));
 }

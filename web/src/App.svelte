@@ -60,7 +60,7 @@
 
   // A session→session navigation (same pathname, different ?id=) keeps the
   // persistent <SessionLayout> (and its sidebar) mounted; the layout keys its
-  // per-session <SessionPage> on this, which reads ?id= only at mount.
+  // <SessionPage> on this and the machine.
   // Within-session navigation never changes the id, so this stays stable while
   // reading a session.
   const sessionId = $derived(new URLSearchParams(search).get('id') || '');
@@ -196,11 +196,9 @@
 
   // A machine that was removed, or now has another address, may be a different
   // computer. Nothing remembered about the old one may show under its id.
-
   let knownUrls = new Map();
   $effect(() => {
     if (!machinesStore.loaded) return;
-
     const urls = new Map((machinesStore.machines || []).map(({ id, url }) => [id, url]));
     let replaced = false;
     untrack(() => {

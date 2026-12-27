@@ -3,9 +3,9 @@
 // background and writes the fresh state back. Lives for the SPA's lifetime only
 // (never persisted).
 //
-// Page keys ('sessions', 'settings', 'schedules') are a fixed set. Session
-// payloads get one key per machine and viewed session and can be large, so they live in a
-// separate map that keeps only the most recently used MAX_SESSIONS.
+// There are few page keys: 'schedules', and 'settings:<machine>' per machine.
+// Session payloads get one key per machine and viewed session and can be large, so
+// they live in a separate map that keeps only the most recently used MAX_SESSIONS.
 
 const MAX_SESSIONS = 12;
 const pages = new Map();
