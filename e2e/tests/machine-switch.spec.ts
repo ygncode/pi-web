@@ -56,6 +56,9 @@ const PNG = Buffer.from(
   "base64",
 );
 
+// On WebKit the service worker hides requests from page.route(), which hold() needs.
+test.use({ serviceWorkers: "block" });
+
 test.describe("switching machine in place", () => {
   let machines: TwoMachines;
   let cwd: string;
@@ -232,9 +235,8 @@ test.describe("switching machine in place", () => {
     };
   }
 
-  const request =
-    (method: string, machine: Machine, path: string, query = "") =>
-    (candidate: Request) => {
+  const request = (method: string, machine: Machine, path: string, query = "") => {
+    const matches = (candidate: Request) => {
       const { pathname, search } = new URL(candidate.url());
       return (
         candidate.method() === method &&
@@ -242,6 +244,10 @@ test.describe("switching machine in place", () => {
         search.startsWith(query)
       );
     };
+    // What hold() prints when nothing matches.
+    matches.toString = () => `${method} ${PREFIX[machine]}${path}${query}`;
+    return matches;
+  };
 
   // ── 1. No reload ─────────────────────────────────────────────────────────
 
@@ -897,7 +903,8 @@ test.describe("switching machine in place", () => {
     const recorded = await recordFrames(page);
     await machineOption(page, REMOTE_ID).click();
     await expectOpen(page, "remote");
-    await expect(sidebarLink(page, "remote")).toHaveCount(await isMobileLayout(page) ? 0 : 1);
+    await showSidebar(page);
+    await expect(sidebarLink(page, "remote")).toBeInViewport();
     expect((await recorded()).filter((frame) => /blank|gone/.test(frame))).toEqual([]);
   });
 
