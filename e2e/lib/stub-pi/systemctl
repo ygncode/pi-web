@@ -1,0 +1,4 @@
+#!/bin/sh
+# Stands in for systemctl on every test server's PATH, so that no test can
+# restart the developer's own pi-web. It does nothing and reports no service.
+exit 1

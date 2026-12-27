@@ -250,8 +250,8 @@ func (m *Manager) Send(ctx context.Context, sessionID, sessionPath string, chat 
 	return worker.Prompt(ctx, chat)
 }
 
-// Snapshot returns a point-in-time view of every live worker, for the metrics
-// dashboard. It does not spawn workers and never blocks on the workers
+// Snapshot returns a point-in-time view of every live worker, and of sessions
+// whose worker is still starting, for the metrics dashboard and for updates. It does not spawn workers and never blocks on the workers
 // themselves beyond reading their cached status.
 func (m *Manager) Snapshot() []WorkerSnapshot {
 	now := time.Now()
@@ -260,6 +260,9 @@ func (m *Manager) Snapshot() []WorkerSnapshot {
 	out := make([]WorkerSnapshot, 0, len(m.workers))
 	for id, w := range m.workers {
 		st := w.Status()
+		if st.State == WorkerStateIdle && m.startingLocked(id) {
+			st.State = WorkerStateRunning
+		}
 		snap := WorkerSnapshot{
 			SessionID: id,
 			State:     st.State,
@@ -274,7 +277,24 @@ func (m *Manager) Snapshot() []WorkerSnapshot {
 		}
 		out = append(out, snap)
 	}
+	for id := range m.pendingSends {
+		if m.workers[id] == nil {
+			out = append(out, WorkerSnapshot{SessionID: id, State: WorkerStateRunning})
+		}
+	}
+	for id := range m.compacting {
+		if m.workers[id] == nil {
+			out = append(out, WorkerSnapshot{SessionID: id, State: WorkerStateRunning})
+		}
+	}
 	return out
+}
+
+// startingLocked reports whether work was accepted for a session that its
+// worker does not show yet.
+func (m *Manager) startingLocked(sessionID string) bool {
+	_, compacting := m.compacting[sessionID]
+	return compacting || m.pendingSends[sessionID] > 0
 }
 
 func (m *Manager) workerStatus(sessionID string) WorkerStatus {

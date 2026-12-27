@@ -244,6 +244,11 @@ func githubToken() string {
 	return os.Getenv("GITHUB_TOKEN")
 }
 
+// Newer reports whether version a is a later release than b.
+func Newer(a, b string) bool {
+	return compareSemver(a, b) > 0
+}
+
 // compareSemver compares two semver strings (optionally "v"-prefixed, with an
 // optional prerelease suffix like "-beta.24"). It returns -1, 0, or 1.
 // A release version outranks any prerelease with the same core (per semver).

@@ -482,3 +482,23 @@ func TestEnsureWorkerCreatesWorkerWithoutSendingMessage(t *testing.T) {
 		t.Fatalf("status = %q, want idle", status.State)
 	}
 }
+
+func TestManagerSnapshotShowsASessionWhoseWorkerIsStarting(t *testing.T) {
+	starting, release := make(chan struct{}), make(chan struct{})
+	manager := NewManager(func(string, string) (ChatWorker, error) {
+		close(starting)
+		<-release
+		return &fakeChatWorker{}, nil
+	})
+	sent := make(chan error, 1)
+	go func() { sent <- manager.Send(context.Background(), "a.jsonl", "/tmp/a.jsonl", chat.Request{Message: "hi"}) }()
+	<-starting
+	snaps := manager.Snapshot()
+	if len(snaps) != 1 || snaps[0].SessionID != "a.jsonl" || snaps[0].State != WorkerStateRunning {
+		t.Errorf("Snapshot() = %#v, want a.jsonl running", snaps)
+	}
+	close(release)
+	if err := <-sent; err != nil {
+		t.Fatal(err)
+	}
+}

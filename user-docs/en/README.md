@@ -81,7 +81,7 @@ Want more than coding? Turn it into a dedicated [personal assistant](personal-as
 | 🌍 **Remote access** | Reach pi-web from any device on your tailnet over Tailscale HTTPS, protected by a token. `/remote` in pi shows a QR code to scan. |
 | 🗄️ **Several machines** | Use the pi sessions on your other machines from one pi-web, all in one sidebar or one machine at a time. [Set it up →](install.md#use-your-other-machines) |
 | 🖥️ **Terminal handoff** | Copy the `pi --session` command to resume a session in the terminal. A terminal pi on the same session shows pi-web's answer streaming live, and `/refresh` pulls in messages written from the browser. |
-| ⬆️ **In-app updates** | Check for a new version and update & restart from the session menu (desktop). |
+| ⬆️ **In-app updates** | Check for a new version and update & restart from the session menu (desktop), or update pi-web on [all your machines](install.md#update-pi-web-on-your-machines) at once. |
 | ⌨️ **Keyboard shortcuts** | Vim-style navigation, quick actions — [full reference →](keyboard-shortcuts.md) |
 | 🤖 **Personal assistant** | Turn pi-web into your own AI assistant that lives on your computer — like OpenClaw or Hermes. [Set it up →](personal-assistant.md) |
 | 🗣️ **Talk to pi-web** | From a pi session, say “add a schedule at 2am Singapore time to …”, “rename this session”, “start a session in ~/blog and ask it to …”, “write this in the notes” or “switch to dark mode” — `/skill:pi-web`. |

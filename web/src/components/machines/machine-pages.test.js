@@ -30,13 +30,14 @@ beforeEach(() => {
   }));
   vi.stubGlobal(
     'fetch',
-    vi.fn(async (url) =>
-      jsonResponse(
-        String(url) === '/api/machines'
-          ? { self: { name: 'mini' }, machines: [pirc] }
-          : { id: 'new.jsonl' },
-      ),
-    ),
+    vi.fn(async (url) => {
+      if (url === '/api/machines/versions') return jsonResponse({ machines: [] });
+      if (url === '/api/machines/update') return jsonResponse({ update: null });
+      if (String(url) === '/api/machines') {
+        return jsonResponse({ self: { name: 'mini' }, machines: [pirc] });
+      }
+      return jsonResponse({ id: 'new.jsonl' });
+    }),
   );
 });
 afterEach(() => {

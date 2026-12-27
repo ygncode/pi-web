@@ -25,6 +25,10 @@ const inPlaceUpdateEnv = "PI_WEB_INPLACE_UPDATE"
 func installCmd(ctx context.Context) *exec.Cmd {
 	cmd := exec.CommandContext(ctx, "pi", "install", installPackage)
 	cmd.Env = append(os.Environ(), inPlaceUpdateEnv+"=1")
+	// npm runs below pi and holds its output open, so ending pi alone would
+	// neither stop the install nor let runInstall return.
+	killWithChildren(cmd)
+	cmd.WaitDelay = 5 * time.Second
 	return cmd
 }
 
