@@ -113,6 +113,8 @@ or conflicting cases across every project:
 - `machines.spec.ts`, `all-machines.spec.ts` and `machine-switch.spec.ts` skip their
   checks that use a row menu on mobile layouts: the drawer has the same components.
   `machine-switch.spec.ts` also skips the btw window there.
+- `activity.spec.ts` rotates only the iPads, which cross the breakpoint, tests the
+  btw window on desktop layouts, and skips its keyboard case on Desktop Firefox.
 - `composer-keyboard.spec.ts` skips Desktop Firefox: only iOS lays its keyboard
   over the page, and every iOS browser is WebKit.
 - `session-delete-confirm.spec.ts` drives the sidebar row menu on desktop

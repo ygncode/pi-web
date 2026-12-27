@@ -17,6 +17,7 @@ import {
   toggle,
 } from "../lib/activity";
 import { releaseRun } from "../lib/chat";
+import { hold } from "../lib/hold";
 import { fakeVisualViewport, setVisualViewport } from "../lib/keyboard";
 import { realWorkingDir, uniqueSessionName, writeIdleSession } from "../lib/sessions";
 import { collapseScratchpad, expect, isMobileLayout, openSessionOutline, test } from "../lib/test";
@@ -276,6 +277,34 @@ test.describe("the Steps panel", () => {
     await expect.poll(() => image.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBe(1);
   });
 
+  test("Escape closes a zoomed image, not the panel", async ({ page, sessionsDir }, testInfo) => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"><rect width="200" height="100" fill="teal"/></svg>';
+    const session = activitySession();
+    const read = call("read", { path: "docs/box.svg" });
+    session.assistant([read]);
+    session.result(read, [{ type: "image", data: Buffer.from(svg).toString("base64"), mimeType: "image/svg+xml" }]);
+    await open(page, write(sessionsDir, testInfo, session));
+    await openSteps(page);
+    await toggle(steps(page).first()).click();
+    await steps(page).first().locator(".step-image").click();
+    const zoomed = page.locator("#image-modal");
+    await expect(zoomed).toHaveClass(/open/);
+    // Above the sheet, not behind it.
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          Boolean(document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest("#image-modal")),
+        ),
+      )
+      .toBe(true);
+    await page.keyboard.press("Escape");
+    await expect(zoomed).not.toHaveClass(/open/);
+    // Longer than the sheet's closing animation.
+    await page.waitForTimeout(500);
+    await expectOpen(page, lines(page).first());
+    await expect(steps(page).first().locator(".step-body")).toBeVisible();
+  });
+
   test("has label, fork and copy-link buttons in a step", async ({ page, sessionsDir }, testInfo) => {
     const { session, thinking } = shortRun(realWorkingDir());
     await page.addInitScript(() => {
@@ -333,6 +362,33 @@ test.describe("ways to a hidden step", () => {
     await open(page, id, `&leafId=${session.lastId()}&targetId=${firstResult}`);
     await expectAtStep(page, 1);
     await expect(steps(page).nth(1).locator(".step-body")).toContainText("12 tests passed");
+  });
+
+  test("a copied link to the second call of a message opens that step", async ({ page, sessionsDir }, testInfo) => {
+    const session = activitySession();
+    const [first, second] = [bash("npm test"), bash("npm run lint")];
+    session.assistant([thought("Both at once."), first, second]);
+    session.result(first, "12 tests passed");
+    session.result(second, "no problems");
+    session.assistant([text(FILLER)]);
+    await page.addInitScript(() => {
+      const copied: string[] = [];
+      Object.assign(window, { copied });
+      Object.defineProperty(navigator, "clipboard", {
+        value: { writeText: async (value: string) => void copied.push(value) },
+      });
+    });
+    await open(page, write(sessionsDir, testInfo, session));
+    await openSteps(page);
+    await toggle(steps(page).nth(2)).click();
+    await steps(page).nth(2).locator(".step-actions .copy-link-btn").click();
+    const copied = () => page.evaluate(() => (window as unknown as { copied: string[] }).copied);
+    await expect.poll(copied).toHaveLength(1);
+
+    await page.goto((await copied())[0]);
+    await expectAtStep(page, 2);
+    await expect(steps(page).nth(2).locator(".step-body")).toContainText("no problems");
+    await expect(panel(page).locator('.step-toggle[aria-expanded="true"]')).toHaveCount(1);
   });
 
   test("a click in the outline opens the panel there", async ({ page, sessionsDir }, testInfo) => {
@@ -514,9 +570,37 @@ test.describe("a live run", () => {
     expect(await place()).toEqual(reading);
   });
 
-  test.describe("without a connection", () => {
+  test.describe("with a slow or lost connection", () => {
     // On WebKit the service worker hides requests from page.route().
     test.use({ serviceWorkers: "block" });
+
+    test("never shows a call as failed while its result is on the way", async ({ page, sessionsDir }, testInfo) => {
+      const id = await start(page, sessionsDir, testInfo, "Do it [[tools:1:held]]");
+      await expect(live(page).locator(".activity-summary")).toHaveText("Running npm run step-1", { timeout: 15000 });
+      await page.evaluate(() => {
+        const shown: string[] = [];
+        Object.assign(window, { shownLines: shown });
+        const messages = document.getElementById("messages")!;
+        const note = () => {
+          const text = messages.querySelector(".activity-summary")?.textContent ?? "(no line)";
+          const line = text.replace(/\s+/g, " ").trim();
+          if (shown.at(-1) !== line) shown.push(line);
+        };
+        note();
+        new MutationObserver(note).observe(messages, { childList: true, subtree: true, characterData: true });
+      });
+      const reload = await hold(page, (request) => new URL(request.url()).pathname === "/api/session");
+      releaseRun(id);
+      await reload.arrived;
+      await expect(page.locator("#pi-chat-status")).toHaveText("idle", { timeout: 15000 });
+      // Several status polls later the result has still not come.
+      await page.waitForTimeout(4000);
+      await expect(summaries(page)).toHaveText("Running npm run step-1");
+      await reload.release();
+      await expect(summaries(page)).toHaveText("Ran 1 command · 2 steps", { timeout: 15000 });
+      const shown = await page.evaluate(() => (window as unknown as { shownLines: string[] }).shownLines);
+      expect(shown).toEqual(["Running npm run step-1", "Ran 1 command · 2 steps"]);
+    });
 
     test("claims nothing is running, and catches up afterwards", async ({ page, sessionsDir }, testInfo) => {
       await page.addInitScript(() => {
@@ -661,8 +745,9 @@ test.describe("beside other things on the page", () => {
 
     for (let i = 0; i < 3; i++) {
       await rotate();
-      // A sheet stays until its closing animation is over.
-      await expect(page.locator(".steps-panel")).toHaveCount(1);
+      // The old place goes: a sheet once its closing animation is over.
+      const oldPlace = (await isMobileLayout(page)) ? "#right-pane-steps" : ".steps-sheet-panel";
+      await expect(page.locator(oldPlace)).toHaveCount(0);
       await expectOpen(page, lines(page).first());
       await expect(steps(page).nth(1).locator(".step-body")).toContainText("12 tests passed");
       await expect(page).toHaveURL(new RegExp(encodeURIComponent(id)));
