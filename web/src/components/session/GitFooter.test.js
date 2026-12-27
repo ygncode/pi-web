@@ -174,7 +174,32 @@ describe('GitFooter', () => {
     input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
     await flush();
 
-    expect(renameBranch).toHaveBeenCalledWith('s', 'renamed');
+    expect(renameBranch).toHaveBeenCalledWith('s', 'renamed', { machineId: '' });
     expect(id('pi-git-branch-name').textContent).toBe('renamed');
   });
+});
+
+it('renames the branch on its own machine after the address moved to another one', async () => {
+  window.history.replaceState({}, '', '/session?id=s');
+  const fetchImpl = vi.fn(async (url) =>
+    Response.json(
+      url.includes('/api/git/info') ? { isRepo: true, branch: 'old', isDefault: false } : {},
+    ),
+  );
+  vi.stubGlobal('fetch', fetchImpl);
+  render(GitFooter, { props: { sessionId: 's' } });
+  await vi.waitFor(() => expect(id('pi-git-branch-name').textContent).toBe('old'));
+  window.history.pushState({}, '', '/m/pirc/session?id=s');
+  fetchImpl.mockClear();
+
+  id('pi-git-branch-edit').click();
+  id('pi-git-branch-input').value = 'renamed';
+  id('pi-git-branch-input').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+  const gitUrls = () =>
+    fetchImpl.mock.calls.map(([url]) => url).filter((url) => url.includes('/api/git/'));
+  await vi.waitFor(() =>
+    expect(gitUrls()).toEqual(['/api/git/rename-branch?id=s', '/api/git/info?id=s']),
+  );
+  vi.unstubAllGlobals();
+  window.history.replaceState({}, '', '/');
 });

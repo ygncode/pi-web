@@ -22,6 +22,7 @@
   import { onMount } from 'svelte';
   import { icon, ChevronDown, ExternalLink } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
+  import { viewMachine } from '../../shared/view-machine.svelte.js';
   import SystemUsage from './SystemUsage.svelte';
   import * as defaultGitApi from '../../session/chat/git-api.js';
 
@@ -29,6 +30,7 @@
   // The bar stays visible (even outside a git repo) because it also hosts the
   // always-available btw button. gitApi is injectable for tests.
   let { sessionId = '', gitApi = defaultGitApi } = $props();
+  const machineId = viewMachine();
 
   onMount(() => {
     const documentImpl = document;
@@ -36,6 +38,7 @@
     const bar = documentImpl.getElementById('pi-git-bar');
     if (!bar || !gitApi) return;
 
+    let unmounted = false;
     const cleanups = [];
     const on = (host, type, handler, opts) => {
       host.addEventListener(type, handler, opts);
@@ -151,7 +154,7 @@
 
     function refresh() {
       return gitApi
-        .getGitInfo(sessionId)
+        .getGitInfo(sessionId, { machineId })
         .then(applyInfo)
         .catch(() => {});
     }
@@ -179,8 +182,9 @@
         return;
       }
       gitApi
-        .renameBranch(sessionId, next)
+        .renameBranch(sessionId, next, { machineId })
         .then(() => {
+          if (unmounted) return;
           closeEditor();
           return refresh();
         })
@@ -249,6 +253,7 @@
     refresh();
 
     return () => {
+      unmounted = true;
       for (const fn of cleanups) fn();
     };
   });
