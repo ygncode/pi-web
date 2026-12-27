@@ -2081,6 +2081,11 @@
       min-width: 0;
     }
 
+    /* Room for the menu button, so it never covers the cat or the spinner. */
+    .sidebar-row-with-menu > a {
+      padding-right: 32px;
+    }
+
     .row-menu-button {
       width: 24px;
       height: 24px;
@@ -2103,7 +2108,6 @@
       top: 50%;
       right: 4px;
       transform: translateY(-50%);
-      background: color-mix(in srgb, var(--chrome-bg) 85%, transparent);
     }
 
     .sidebar-project-row:hover > .row-menu-button,
