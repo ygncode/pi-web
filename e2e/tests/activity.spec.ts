@@ -1,0 +1,585 @@
+import type { Page, TestInfo } from "@playwright/test";
+import {
+  activitySession,
+  bash,
+  call,
+  expectClosed,
+  expectOpen,
+  lines,
+  openSteps,
+  panel,
+  steps,
+  summaries,
+  text,
+  thought,
+  toggle,
+} from "../lib/activity";
+import { releaseRun } from "../lib/chat";
+import { fakeVisualViewport, setVisualViewport } from "../lib/keyboard";
+import { realWorkingDir, uniqueSessionName, writeIdleSession } from "../lib/sessions";
+import { collapseScratchpad, expect, isMobileLayout, openSessionOutline, test } from "../lib/test";
+
+// The activity view: each run of thoughts and tool calls is one line in the chat,
+// and its steps are in the Steps panel. Expected texts are the English wording.
+
+type Session = ReturnType<typeof activitySession>;
+const PNG =
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+const FILLER = Array.from({ length: 40 }, (_, i) => `Filler paragraph ${i}.`).join("\n\n");
+
+const write = (sessionsDir: string, testInfo: TestInfo, session: Session) =>
+  writeIdleSession(sessionsDir, uniqueSessionName(testInfo, "activity"), session.entries);
+
+async function open(page: Page, id: string, query = "") {
+  await collapseScratchpad(page);
+  await page.goto(`/session?id=${encodeURIComponent(id)}${query}`);
+  await expect(page.locator("#messages")).toContainText("Initial prompt.");
+}
+
+/** One finished run of a thought and two commands, with a text after it. */
+function shortRun(cwd?: string) {
+  const session = activitySession(cwd);
+  const [first, second] = [bash("npm test"), bash("npm run lint")];
+  const thinking = session.assistant([thought("Run the checks."), first]);
+  const firstResult = session.result(first, "12 tests passed");
+  session.assistant([second]);
+  session.result(second, "no problems");
+  const answer = session.assistant([text("All checks pass.")]);
+  return { session, thinking, firstResult, answer };
+}
+
+test.describe("the line in the chat", () => {
+  test("sums up a run, with singular and plural", async ({ page, sessionsDir }, testInfo) => {
+    const session = activitySession();
+    const many = [
+      bash("npm test"),
+      call("read", { path: "src/a.ts" }),
+      bash("npm run lint"),
+      call("read", { path: "src/b.ts" }),
+      call("read", { path: "src/a.ts" }),
+    ];
+    for (const each of many) {
+      session.assistant([thought("Next."), each]);
+      session.result(each);
+    }
+    session.assistant([text("First answer.")]);
+    const one = bash("ls");
+    session.assistant([one]);
+    session.result(one);
+    session.assistant([text("Second answer.")]);
+    await open(page, write(sessionsDir, testInfo, session));
+
+    await expect(summaries(page)).toHaveText([
+      "Ran 2 commands, read 2 files · 10 steps",
+      "Ran 1 command · 1 step",
+    ]);
+    // The steps themselves are not in the chat.
+    await expect(page.locator("#messages .tool-execution, #messages .thinking-block")).toHaveCount(0);
+  });
+
+  test("text between calls ends a run, and keeps its entry", async ({ page, sessionsDir }, testInfo) => {
+    const session = activitySession();
+    const [first, second] = [bash("npm test"), bash("npm run build")];
+    const onlySteps = session.assistant([first]);
+    session.result(first);
+    const withText = session.assistant([text("Now the build."), second]);
+    session.result(second);
+    await open(page, write(sessionsDir, testInfo, session));
+
+    await expect(summaries(page)).toHaveText(["Ran 1 command · 1 step", "Ran 1 command · 1 step"]);
+    await expect(page.locator(`#entry-${withText}`)).toHaveText(/Now the build\./);
+    await expect(page.locator(`#entry-${onlySteps}`)).toHaveCount(0);
+    const tops = await page.evaluate((id) => {
+      const top = (el: Element) => el.getBoundingClientRect().top;
+      const [before, after] = [...document.querySelectorAll("#messages .activity-line")].map(top);
+      return [before, top(document.getElementById(`entry-${id}`)!), after];
+    }, withText);
+    expect(tops).toEqual([...tops].sort((a, b) => a - b));
+  });
+
+  test("tells failed, cancelled and interrupted calls apart", async ({ page, sessionsDir }, testInfo) => {
+    const session = activitySession();
+    const [failed, cancelled, lost] = [bash("npm test"), bash("sleep 60"), bash("npm start")];
+    session.assistant([failed]);
+    session.result(failed, "1 test failed\n\nCommand exited with code 2", { isError: true });
+    session.assistant([cancelled]);
+    session.result(cancelled, "Command aborted", { isError: true });
+    session.assistant([lost]);
+    session.user("Are you still there?");
+    await open(page, write(sessionsDir, testInfo, session));
+
+    await expect(summaries(page)).toHaveText("Ran 3 commands · 3 steps · 2 failed");
+    await expect(page.locator(".activity-failed")).toHaveText("2 failed");
+    await openSteps(page);
+    for (const [index, status, label] of [
+      [0, "failed", "exit 2"],
+      [1, "cancelled", "cancelled"],
+      [2, "interrupted", "interrupted"],
+    ] as const) {
+      await expect(steps(page).nth(index)).toHaveAttribute("data-status", status);
+      await expect(steps(page).nth(index).locator(".step-failure")).toHaveText(label);
+    }
+  });
+
+  test("names thoughts alone, and tools it does not know", async ({ page, sessionsDir }, testInfo) => {
+    const session = activitySession();
+    session.assistant([thought("Only a thought."), text("An answer.")]);
+    for (let i = 0; i < 3; i++) {
+      const fetched = call("web_fetch", { url: `https://example.com/${i}` });
+      session.assistant([fetched]);
+      session.result(fetched, `page ${i}`);
+    }
+    await open(page, write(sessionsDir, testInfo, session));
+
+    await expect(summaries(page)).toHaveText(["Thought", "Used web_fetch 3 times · 3 steps"]);
+    await openSteps(page, lines(page).nth(1));
+    await toggle(steps(page).first()).click();
+    await expect(steps(page).first().locator(".step-body")).toContainText("https://example.com/0");
+    await expect(steps(page).first().locator(".step-body")).toContainText("page 0");
+  });
+
+  test("a question stays in the chat and ends the run", async ({ page, sessionsDir }, testInfo) => {
+    const session = activitySession();
+    const [before, after] = [bash("ls"), bash("pwd")];
+    const question = call("ask_user_question", {
+      questions: [{ question: "Which colour?", options: [{ label: "Red" }, { label: "Blue" }] }],
+    });
+    session.assistant([before]);
+    session.result(before);
+    session.assistant([question]);
+    session.result(question, "Blue");
+    session.assistant([after]);
+    session.result(after);
+    await open(page, write(sessionsDir, testInfo, session));
+
+    await expect(page.locator("#messages .ask-question-tool")).toBeVisible();
+    await expect(page.locator("#messages .ask-question-tool")).toContainText("Which colour?");
+    await expect(summaries(page)).toHaveText(["Ran 1 command · 1 step", "Ran 1 command · 1 step"]);
+  });
+});
+
+test.describe("the Steps panel", () => {
+  test("opens and closes with the mouse, where the layout has it", async ({ page, sessionsDir }, testInfo) => {
+    const { session } = shortRun();
+    await open(page, write(sessionsDir, testInfo, session));
+    await expectClosed(page);
+    await openSteps(page);
+    await expect(steps(page)).toHaveCount(3);
+
+    if (await isMobileLayout(page)) {
+      await expect(page.locator("#right-tab-steps")).toHaveCount(0);
+      await page.locator(".steps-sheet-panel .pi-sheet-close-x").click();
+    } else {
+      await expect(page.locator(".steps-sheet-panel")).toHaveCount(0);
+      await expect(page.locator("#right-tab-steps")).toHaveAttribute("aria-selected", "true");
+      await lines(page).first().click();
+    }
+    await expectClosed(page);
+  });
+
+  test("works with the keyboard", async ({ page, sessionsDir }, testInfo) => {
+    const { session } = shortRun();
+    await open(page, write(sessionsDir, testInfo, session));
+    const line = lines(page).first();
+    await line.focus();
+    await page.keyboard.press("Enter");
+    await expectOpen(page, line);
+
+    const step = toggle(steps(page).first());
+    await step.focus();
+    await page.keyboard.press("Space");
+    await expect(step).toHaveAttribute("aria-expanded", "true");
+    await expect(steps(page).first().locator(".step-body")).toContainText("Run the checks.");
+    await page.keyboard.press("Enter");
+    await expect(step).toHaveAttribute("aria-expanded", "false");
+    await expect(steps(page).first().locator(".step-body")).toHaveCount(0);
+
+    if (await isMobileLayout(page)) {
+      await page.keyboard.press("Escape");
+      await expectClosed(page);
+      await expect(line).toBeFocused();
+    } else {
+      await line.focus();
+      await page.keyboard.press("Space");
+      await expectClosed(page);
+    }
+  });
+
+  test("shows long output on demand, and copies all of it", async ({ page, sessionsDir }, testInfo) => {
+    const output = Array.from({ length: 300 }, (_, i) => `output line ${i}`).join("\n");
+    const session = activitySession();
+    const long = bash("npm run report");
+    session.assistant([long]);
+    session.result(long, output);
+    await page.addInitScript(() => {
+      const copied: string[] = [];
+      Object.assign(window, { copied });
+      Object.defineProperty(navigator, "clipboard", {
+        value: { writeText: async (value: string) => void copied.push(value) },
+      });
+    });
+    await open(page, write(sessionsDir, testInfo, session));
+    await openSteps(page);
+    await toggle(steps(page).first()).click();
+
+    const body = steps(page).first().locator(".step-body");
+    const code = body.locator(".step-code").last();
+    const height = () => code.evaluate((el) => el.getBoundingClientRect().height);
+    const clipped = await height();
+    await expect(body.locator(".step-show-all")).toHaveText("Show all 300 lines");
+    await body.locator(".step-show-all").click();
+    await expect.poll(height).toBeGreaterThan(clipped * 3);
+    await expect(code).toContainText("output line 299");
+
+    await body.locator(".step-copy").last().click();
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as { copied: string[] }).copied))
+      .toEqual([output]);
+  });
+
+  test("shows HTML in the output as text", async ({ page, sessionsDir }, testInfo) => {
+    const html = `<img src="/nope" onerror="window.pwned = true"><b class="injected">bold</b>`;
+    const session = activitySession();
+    const calls = [bash(html), call("web_fetch", { url: html })];
+    for (const each of calls) {
+      session.assistant([thought(html), each]);
+      session.result(each, html);
+    }
+    await open(page, write(sessionsDir, testInfo, session));
+    await openSteps(page);
+    for (let i = 0; i < 4; i++) {
+      await toggle(steps(page).nth(i)).click();
+      await expect(steps(page).nth(i).locator(".step-body")).toContainText('<b class="injected">');
+    }
+    await expect(page.locator(".injected, img[src='/nope']")).toHaveCount(0);
+    expect(await page.evaluate(() => "pwned" in window)).toBe(false);
+  });
+
+  test("shows a diff and an image", async ({ page, sessionsDir }, testInfo) => {
+    const session = activitySession();
+    const edit = call("edit", { path: "src/a.ts", edits: [{ oldText: "old", newText: "new" }] });
+    const read = call("read", { path: "docs/dot.png" });
+    session.assistant([edit]);
+    session.result(edit, "Replaced 1 block.", { details: { diff: "-1 old\n+1 new\n 2 same" } });
+    session.assistant([read]);
+    session.result(read, [text("Read image file"), { type: "image", data: PNG, mimeType: "image/png" }]);
+    await open(page, write(sessionsDir, testInfo, session));
+    await openSteps(page);
+
+    await toggle(steps(page).nth(0)).click();
+    await expect(steps(page).nth(0).locator(".diff-added")).toHaveText(/\+1 new/);
+    await expect(steps(page).nth(0).locator(".diff-removed")).toHaveText(/-1 old/);
+    await toggle(steps(page).nth(1)).click();
+    const image = steps(page).nth(1).locator(".step-image");
+    await expect.poll(() => image.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBe(1);
+  });
+
+  test("has label, fork and copy-link buttons in a step", async ({ page, sessionsDir }, testInfo) => {
+    const { session, thinking } = shortRun(realWorkingDir());
+    await page.addInitScript(() => {
+      const copied: string[] = [];
+      Object.assign(window, { copied });
+      Object.defineProperty(navigator, "clipboard", {
+        value: { writeText: async (value: string) => void copied.push(value) },
+      });
+    });
+    const id = write(sessionsDir, testInfo, session);
+    await open(page, id);
+    await openSteps(page);
+    await toggle(steps(page).first()).click();
+    const actions = steps(page).first().locator(".step-actions");
+
+    await actions.locator(".copy-link-btn").click();
+    const copied = () => page.evaluate(() => (window as unknown as { copied: string[] }).copied);
+    await expect.poll(copied).toHaveLength(1);
+    const link = new URL((await copied())[0]);
+    expect(link.searchParams.get("id")).toBe(id);
+    expect(link.searchParams.get("targetId")).toBe(thinking);
+
+    const labelled = page.waitForRequest((request) => request.url().includes("/api/label-session"));
+    await actions.locator(".label-btn").click();
+    await page.locator("#label-modal-input").fill("Checks");
+    await page.locator(".label-modal-save").click();
+    expect((await labelled).postDataJSON()).toEqual({ entryId: thinking, label: "Checks" });
+
+    const forked = page.waitForRequest((request) => request.url().includes("/api/fork-session"));
+    await actions.locator(".fork-btn").click();
+    await page.getByRole("button", { name: "Fork", exact: true }).click();
+    expect((await forked).postDataJSON()).toEqual({ entryId: thinking });
+    await expect(page).not.toHaveURL(new RegExp(encodeURIComponent(id)));
+  });
+});
+
+test.describe("ways to a hidden step", () => {
+  function longSession() {
+    const run = shortRun();
+    run.session.assistant([text(FILLER)]);
+    return run;
+  }
+  const expectAtStep = async (page: Page, index: number) => {
+    const line = lines(page).first();
+    await expectOpen(page, line);
+    await expect(toggle(steps(page).nth(index))).toHaveAttribute("aria-expanded", "true");
+    await expect(steps(page).nth(index)).toBeInViewport();
+    // On a phone the sheet covers the chat, but the line is scrolled to behind it.
+    await expect(line).toBeInViewport();
+  };
+
+  test("a link to it opens the panel there", async ({ page, sessionsDir }, testInfo) => {
+    const { session, firstResult } = longSession();
+    const id = write(sessionsDir, testInfo, session);
+    await open(page, id, `&leafId=${session.lastId()}&targetId=${firstResult}`);
+    await expectAtStep(page, 1);
+    await expect(steps(page).nth(1).locator(".step-body")).toContainText("12 tests passed");
+  });
+
+  test("a click in the outline opens the panel there", async ({ page, sessionsDir }, testInfo) => {
+    const { session, firstResult } = longSession();
+    await open(page, write(sessionsDir, testInfo, session));
+    await expectClosed(page);
+    if (await isMobileLayout(page)) {
+      await page.locator("#tree-toggle").dispatchEvent("click");
+      await expect(page.locator("#sidebar")).toHaveClass(/open/);
+    }
+    await openSessionOutline(page);
+    await page.locator(`#tree-container .tree-node[data-id="${firstResult}"]`).click();
+    await expectAtStep(page, 1);
+  });
+
+  test("a note on it opens the panel there", async ({ page, sessionsDir }, testInfo) => {
+    const { session, firstResult } = longSession();
+    const id = write(sessionsDir, testInfo, session);
+    const saved = await page.request.post(`/api/annotations?session=${encodeURIComponent(id)}`, {
+      data: {
+        anchorId: `entry-${firstResult}`,
+        startOffset: 0,
+        endOffset: 15,
+        kind: "comment",
+        text: "check this",
+        original: "12 tests passed",
+      },
+    });
+    expect(saved.ok(), await saved.text()).toBe(true);
+    await open(page, id);
+    await expect(page.locator("#annotation-tab-count")).toHaveText("1");
+    await page.locator("#toggle-right-sidebar-btn").click();
+    await page.locator("#right-tab-notes").click();
+    await page.locator(".annotation-item .annotation-note").click();
+    await expectAtStep(page, 1);
+  });
+});
+
+test("loading earlier messages does not open the panel", async ({ page, sessionsDir }, testInfo) => {
+  // The server sends the last 50 entries of more than 100 (lib/server.ts).
+  const session = activitySession();
+  for (let i = 0; i < 80; i++) {
+    const each = bash(`echo ${i}`);
+    session.assistant([each]);
+    session.result(each, `${i}`);
+  }
+  session.assistant([text("Done with all of them.")]);
+  const id = write(sessionsDir, testInfo, session);
+  await collapseScratchpad(page);
+  await page.goto(`/session?id=${encodeURIComponent(id)}`);
+  await expect(page.locator("#messages")).toContainText("Done with all of them.");
+  await expect(summaries(page)).not.toHaveText("Ran 80 commands · 80 steps");
+
+  await page.locator("#load-earlier-banner .load-earlier-button").click();
+  await expect(summaries(page)).toHaveText("Ran 80 commands · 80 steps", { timeout: 15000 });
+  await expect(page.locator("#load-earlier-banner")).toHaveCount(0);
+  await expectClosed(page);
+});
+
+test.describe("a live run", () => {
+  async function start(page: Page, sessionsDir: string, testInfo: TestInfo, prompt: string) {
+    const id = write(sessionsDir, testInfo, activitySession(realWorkingDir()));
+    await open(page, id);
+    await expect(page.locator("#pi-chat-composer")).toHaveAttribute("data-chat-available", "true");
+    await page.locator("#pi-chat-message").fill(prompt);
+    await page.locator("#pi-chat-send").click();
+    return id;
+  }
+  const live = (page: Page) => page.locator("#messages .activity[data-live]");
+
+  test("shows the current step and a timer, then the summary", async ({ page, sessionsDir }, testInfo) => {
+    const id = await start(page, sessionsDir, testInfo, "Do it [[tools:2:held]]");
+    await expect(live(page).locator(".activity-summary")).toHaveText("Running npm run step-1", { timeout: 15000 });
+    await expect(live(page).locator(".activity-thought")).toHaveText("Thought 1 about Do it");
+    const time = live(page).locator(".activity-time");
+    await expect(time).toHaveText(/^\d+s$/);
+    const shown = await time.textContent();
+    await expect(time).not.toHaveText(shown!, { timeout: 5000 });
+
+    releaseRun(id);
+    await expect(live(page).locator(".activity-summary")).toHaveText("Reading part-2.js", { timeout: 15000 });
+    await expect(live(page).locator(".activity-thought")).toHaveText("Thought 2 about Do it");
+    releaseRun(id);
+    await expect(summaries(page)).toHaveText("Ran 1 command, read 1 file · 4 steps", { timeout: 15000 });
+    await expect(live(page)).toHaveCount(0);
+    await expect(page.locator(".activity-thought")).toHaveCount(0);
+    await expect(page.locator("#messages")).toContainText("Stub reply: Do it");
+  });
+
+  test("the open panel grows with it", async ({ page, sessionsDir }, testInfo) => {
+    const id = await start(page, sessionsDir, testInfo, "Do it [[tools:3:held]]");
+    await expect(live(page)).toBeVisible({ timeout: 15000 });
+    await openSteps(page);
+    await expect(steps(page)).toHaveCount(2);
+    await expect(steps(page).nth(1)).toHaveAttribute("data-status", "running");
+    await toggle(steps(page).nth(1)).click();
+
+    releaseRun(id);
+    await expect(steps(page)).toHaveCount(4, { timeout: 15000 });
+    await expect(steps(page).nth(1)).toHaveAttribute("data-status", "done");
+    // Still expanded, and now with its output.
+    await expect(steps(page).nth(1).locator(".step-body")).toContainText("Output of step 1");
+    releaseRun(id);
+    await expect(steps(page)).toHaveCount(6, { timeout: 15000 });
+    releaseRun(id);
+    await expect(live(page)).toHaveCount(0, { timeout: 15000 });
+    await expectOpen(page, lines(page).first());
+    await expect(panel(page).locator('.step:not([data-status="done"])')).toHaveCount(0);
+  });
+
+  test("cancelling it leaves nothing running", async ({ page, sessionsDir }, testInfo) => {
+    await start(page, sessionsDir, testInfo, "Do it [[tools:2:held]]");
+    await expect(live(page)).toBeVisible({ timeout: 15000 });
+    await page.locator("#pi-chat-cancel").click();
+    await expect(page.locator("#pi-chat-status")).toHaveText("idle", { timeout: 15000 });
+    await expect(live(page)).toHaveCount(0);
+    await openSteps(page);
+    await expect(steps(page)).toHaveCount(2);
+    await expect(panel(page).locator('[data-status="running"], [data-status="waiting"]')).toHaveCount(0);
+  });
+
+  test("shows no moving indicator with reduced motion", async ({ page, sessionsDir }, testInfo) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await start(page, sessionsDir, testInfo, "Do it [[tools:1:held]]");
+    await expect(live(page)).toBeVisible({ timeout: 15000 });
+    const changes = await live(page).evaluate(async (el) => {
+      const time = el.querySelector(".activity-time")!;
+      let count = 0;
+      const observer = new MutationObserver((records) => {
+        count += records.filter(({ target }) => !time.contains(target)).length;
+      });
+      observer.observe(el, { childList: true, subtree: true, characterData: true, attributes: true });
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      observer.disconnect();
+      const moving = el.getAnimations({ subtree: true }).filter((a) => a.playState === "running");
+      return count + moving.length;
+    });
+    expect(changes).toBe(0);
+  });
+});
+
+test.describe("the reading position", () => {
+  /** Runs and texts in turn, long enough to scroll. */
+  function longSession() {
+    const session = activitySession();
+    const texts: string[] = [];
+    for (let i = 0; i < 20; i++) {
+      const each = bash(`echo ${i}`);
+      session.assistant([thought(`Thought ${i}. ${"More words. ".repeat(60)}`), each]);
+      session.result(each, `${i}`);
+      texts.push(session.assistant([text(`Answer ${i}. ${"More words. ".repeat(60)}`)]));
+    }
+    return { session, texts };
+  }
+  const topOf = (page: Page, entryId: string) =>
+    page.evaluate((id) => {
+      const top = (el: Element) => el.getBoundingClientRect().top;
+      return Math.round(top(document.getElementById(`entry-${id}`)!) - top(document.getElementById("content")!));
+    }, entryId);
+  const readAt = async (page: Page, entryId: string) => {
+    const distance = await topOf(page, entryId);
+    await page.locator("#content").evaluate(async (el, by) => {
+      el.scrollTop += by + 20;
+      // The page notes the place in the frame after the scroll event.
+      for (let i = 0; i < 3; i++) await new Promise((resolve) => requestAnimationFrame(resolve));
+    }, distance);
+    expect(await topOf(page, entryId)).toBe(-20);
+  };
+  const expectAt = (page: Page, entryId: string) =>
+    expect.poll(async () => Math.abs((await topOf(page, entryId)) + 20)).toBeLessThanOrEqual(2);
+  const atBottom = (page: Page) =>
+    expect
+      .poll(() => page.locator("#content").evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight))
+      .toBeLessThan(5);
+
+  test("is kept when another session was shown", async ({ page, sessionsDir }, testInfo) => {
+    const { session, texts } = longSession();
+    const id = write(sessionsDir, testInfo, session);
+    const other = write(sessionsDir, testInfo, shortRun().session);
+    await open(page, id);
+    await atBottom(page);
+    await readAt(page, texts[8]);
+    const go = (to: string) =>
+      page.evaluate((target) => history.pushState({}, "", target), `/session?id=${encodeURIComponent(to)}`);
+    await go(other);
+    await expect(page.locator("#messages")).toContainText("All checks pass.");
+    await go(id);
+    await expect(page.locator(`#entry-${texts[8]}`)).toBeVisible();
+    await expectAt(page, texts[8]);
+  });
+
+  test("is kept when the view is switched off with the key, and on again", async ({ page, sessionsDir }, testInfo) => {
+    const { session, texts } = longSession();
+    await open(page, write(sessionsDir, testInfo, session));
+    await atBottom(page);
+    await readAt(page, texts[8]);
+    await page.keyboard.press("a");
+    await expect(page.locator("#messages .tool-execution")).toHaveCount(20);
+    await expect(lines(page)).toHaveCount(0);
+    await expectAt(page, texts[8]);
+    await page.keyboard.press("a");
+    await expect(lines(page)).toHaveCount(20);
+    await expect(page.locator("#messages .tool-execution")).toHaveCount(0);
+    await expectAt(page, texts[8]);
+  });
+});
+
+test.describe("beside other things on the page", () => {
+  test("the panel stays above the on-screen keyboard", async ({ page, sessionsDir }, testInfo) => {
+    test.skip(
+      testInfo.project.name === "Desktop Firefox",
+      "no Firefox with an overlaying keyboard: iOS browsers are all WebKit",
+    );
+    const session = activitySession(realWorkingDir());
+    for (let i = 0; i < 40; i++) {
+      const each = bash(`echo ${i}`);
+      session.assistant([each]);
+      session.result(each, `${i}`);
+    }
+    await fakeVisualViewport(page);
+    await open(page, write(sessionsDir, testInfo, session));
+    await openSteps(page);
+    const height = Math.round((await page.evaluate(() => document.documentElement.clientHeight)) * 0.47);
+    await setVisualViewport(page, { height });
+    // The last step can be scrolled to where the keyboard does not cover it.
+    await expect(async () => {
+      await panel(page).evaluate((el) => (el.scrollTop = el.scrollHeight));
+      const box = (await steps(page).last().boundingBox())!;
+      expect(box.y).toBeGreaterThanOrEqual(0);
+      expect(box.y + box.height).toBeLessThanOrEqual(height + 1);
+    }).toPass({ timeout: 5000 });
+  });
+
+  test("the panel and the btw window can be used together", async ({ page, sessionsDir }, testInfo) => {
+    const { session } = shortRun(realWorkingDir());
+    await open(page, write(sessionsDir, testInfo, session));
+    test.skip(await isMobileLayout(page), "btw window is desktop-oriented; the sheet is modal");
+    await page.locator("#pi-btw-button").click();
+    const btw = page.locator(".pi-btw-window");
+    await expect(btw).toBeVisible();
+    await openSteps(page);
+    // A click that lands elsewhere fails, so neither covers the other's controls.
+    await toggle(steps(page).first()).click();
+    await expect(steps(page).first().locator(".step-body")).toBeVisible();
+    await btw.locator("#pi-btw-input").click();
+    await expect(btw.locator("#pi-btw-input")).toBeFocused();
+    await expectOpen(page, lines(page).first());
+    await btw.locator(".pi-btw-close").click();
+    await expect(btw).toBeHidden();
+    await expectOpen(page, lines(page).first());
+  });
+});

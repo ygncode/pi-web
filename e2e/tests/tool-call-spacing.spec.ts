@@ -1,3 +1,4 @@
+import { turnActivityViewOff } from "../lib/activity";
 import { test, expect } from "../lib/test";
 import { uniqueSessionName, writeSession } from "../lib/sessions";
 
@@ -53,6 +54,7 @@ test("assistant text and consecutive tool calls keep their spacing", async ({
     result("r2", "r1", "t2"),
   ];
   const id = writeSession(sessionsDir, uniqueSessionName(testInfo, "spacing"), entries);
+  await turnActivityViewOff(page);
   await page.goto(`/session?id=${encodeURIComponent(id)}`);
 
   const tools = page.locator("#messages .tool-execution");
