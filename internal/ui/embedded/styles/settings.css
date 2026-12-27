@@ -448,6 +448,21 @@ form.settings-row.settings-mcp-form {
 .machine-status:empty {
   display: none;
 }
+.settings-row-label .machine-status {
+  flex-wrap: wrap;
+}
+.settings-row-label .machine-update-available {
+  color: var(--accent);
+}
+.machine-update-result {
+  color: var(--text-soft);
+  font-size: 0.9em;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.machine-update-result.is-error {
+  color: var(--danger, #e06c75);
+}
 
 /* Per-machine sections: menu headings and the machine chooser. */
 .settings-sidebar-heading {

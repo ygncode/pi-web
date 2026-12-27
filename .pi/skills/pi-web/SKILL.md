@@ -41,7 +41,7 @@ pi-web-ctl session new --machine pirc --project /home/me/app --message TEXT
 - With `--machine all`, `errors` names the machines that did not answer. Tell the user about them. For what is running everywhere, use `project list --machine all`: `runningSessionIds` lists running sessions.
 - `current` does not exist on another machine. `--project` is required there for `session new`, `schedule create`, `notes` and `btw new`: an absolute path on that machine. A quoted `'~/app'` also works for `session new`.
 - Access is one-way: a session on another machine cannot message back to this one. Do not ask it to report here; read it from here with `session status` or `session read`, or use `session send --wait`.
-- Themes, `server` and most settings belong to this pi-web and refuse `--machine`. A machine has its own `auto-title`, `auto-title-mode`, `auto-title-model`, `terminal-live` and `show-btw`.
+- Themes, most settings and `server` (except updates, see [Updating pi-web](#updating-pi-web)) belong to this pi-web and refuse `--machine`. A machine has its own `auto-title`, `auto-title-mode`, `auto-title-model`, `terminal-live` and `show-btw`.
 
 ```bash
 pi-web-ctl machine test NAME
@@ -196,10 +196,24 @@ pi-web-ctl review list|add|delete SESSION ...       # comments on the session's 
 pi-web-ctl btw get|new [--parent SESSION]           # side chats
 pi-web-ctl models list
 pi-web-ctl server status|version|metrics|sounds|check-update
-pi-web-ctl server update --yes
 pi-web-ctl server restart --yes
 pi-web-ctl api METHOD /path?query [--json BODY]     # any endpoint without a command
 ```
+
+## Updating pi-web
+
+```bash
+pi-web-ctl server check-update --machine all     # versions, updates and running sessions everywhere
+pi-web-ctl server update --machine NAME --yes    # one machine; `this` is this computer
+pi-web-ctl server update --machine all --yes     # the others first, this one last; stops at a failure
+pi-web-ctl server update-status                  # how the last update went, or how far it is
+```
+
+- Updating restarts pi-web on that machine and stops its running sessions. Check first, tell the user which machines and sessions are affected and pass on every `note`, then ask.
+- With sessions running it refuses and lists their ids. After the user agreed to stop them, add `--stop-sessions ID,ID` with exactly the ids they agreed to. Never add an id that turned up later without asking again.
+- It waits until each machine is back and reports the new version, which takes minutes. Run it with a timeout of at least 10 minutes. Report every machine's `result` and `note`, and what is in `skipped`.
+- Updating this computer can end your own session, if pi-web runs it. Tell the user before, and that Settings → Machines or `server update-status` shows the results.
+- `server update --yes` without `--machine` only installs the update on this computer; it needs `server restart --yes` afterwards.
 
 ## Rules
 

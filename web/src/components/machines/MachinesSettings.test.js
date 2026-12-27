@@ -21,6 +21,8 @@ async function renderLoaded(machines, reply = () => jsonResponse({ ok: true })) 
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url, init = {}) => {
+      if (url === '/api/machines/versions') return jsonResponse({ machines: [] });
+      if (url === '/api/machines/update') return jsonResponse({ update: null });
       if (!init.method) return jsonResponse({ self: { name: 'mini' }, machines });
       requests.push({ url, method: init.method, body: init.body && JSON.parse(init.body) });
       return reply(url);
@@ -53,7 +55,7 @@ describe('MachinesSettings', () => {
       },
     ]);
     expect(onSaved).toHaveBeenCalledOnce();
-    expect(fetch.mock.calls.at(-1)[0]).toBe('/api/machines');
+    expect(fetch.mock.calls.filter(([url]) => url === '/api/machines')).toHaveLength(3);
   });
 
   it('renames without touching the token, and replaces it when typed', async () => {

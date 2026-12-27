@@ -757,7 +757,7 @@ class TestThemeCommands(RoutedClientTestCase):
         self.assertEqual(self.posted("/api/themes"), [{"action": "remove", "name": "ghosty"}])
 
 
-class TestMachines(RoutedClientTestCase):
+class MachinesTestCase(RoutedClientTestCase):
     SID = "2026-01-01T00-00-00.000Z_far.jsonl"
     TOKEN = "remote-s3cret"
 
@@ -791,6 +791,8 @@ class TestMachines(RoutedClientTestCase):
     def paths(self):
         return [c[1].split("31415", 1)[1] for c in self.calls]
 
+
+class TestMachines(MachinesTestCase):
     def test_option_works_in_every_position_by_id_or_name(self):
         for argv in (
             ["--machine", "pirc", "models", "list"],
@@ -1010,6 +1012,115 @@ class TestMachines(RoutedClientTestCase):
         self.assertIn("unknown machine", self.refused("machine", "remove", "mini", "--yes"))
         self.ok("machine", "remove", "Pi RC", "--yes")
         self.assertEqual(self.sent("DELETE", "/api/machines")[0][1].split("?")[1], "id=pirc")
+
+
+class TestMachineUpdate(MachinesTestCase):
+    """`server update` and `check-update` with --machine."""
+
+    def setUp(self):
+        super().setUp()
+        self.versions = [
+            {"id": "", "name": "mini", "current": "44", "latest": "45", "hasUpdate": True, "canRestart": True, "runningSessions": []},
+            {"id": "pirc", "name": "Pi RC", "current": "44", "latest": "45", "hasUpdate": True, "runningSessions": []},
+            {"id": "laptop", "name": "laptop", "runningSessions": [], "error": "offline"},
+        ]
+        self.runs = []
+        self.routes[("POST", "/api/machines/versions")] = lambda: {"machines": self.versions}
+        self.routes[("POST", "/api/machines/update")] = lambda: {"update": self.runs.pop(0)}
+        self.routes[("GET", "/api/machines/update")] = self.next_run
+        sleeper = patch.object(pi_web, "_sleep", lambda _s: None)
+        sleeper.start()
+        self.addCleanup(sleeper.stop)
+
+    def next_run(self):
+        run = self.runs.pop(0)
+        if isinstance(run, Exception):
+            raise run
+        return {"update": run}
+
+    @staticmethod
+    def run_of(finished=False, **results):
+        machines = [
+            {"id": id, "name": id, "stopSessions": ["x"], **({"state": "done", "result": result} if finished else {"state": result})}
+            for id, result in results.items()
+        ]
+        return {"machines": machines, **({"finishedAt": "now"} if finished else {})}
+
+    def body(self):
+        return json.loads(self.sent("POST", "/api/machines/update")[0][2])
+
+    def test_needs_yes(self):
+        self.assertIn("--yes", self.refused("server", "update", "--machine", "pirc"))
+
+    def test_updates_one_machine_through_this_pi_web(self):
+        self.runs = [self.run_of(pirc="waiting"), self.run_of(pirc="installing"), self.run_of(True, pirc="updated")]
+        code, out, err = self.main("server", "update", "--machine", "PI RC", "--yes")
+        self.assertEqual(code, 0, err)
+        self.assertEqual(self.body(), {"machines": [{"id": "pirc", "stopSessions": []}]})
+        self.assertEqual(json.loads(out)["machines"], [{"id": "pirc", "name": "pirc", "state": "done", "result": "updated"}])
+        self.assertIn("pirc: installing", err)
+        self.assertEqual([p for p in self.paths() if p.startswith("/m/")], [])
+        self.assertEqual(self.sent("POST", "/api/update"), [])
+
+    def test_all_names_what_it_skips_and_survives_the_hub_restarting(self):
+        down = urllib.error.URLError("refused")
+        self.runs = [self.run_of(pirc="waiting"), down, down, self.run_of(True, pirc="updated", hub="updated")]
+        code, out, err = self.main("server", "update", "--machine", "all", "--yes")
+        self.assertEqual(code, 0, err)
+        self.assertEqual([m["id"] for m in self.body()["machines"]], ["", "pirc"])
+        self.assertIn("update-status", err)
+        skipped = json.loads(out)["skipped"]
+        self.assertEqual([m["name"] for m in skipped], ["laptop"])
+        self.assertIn("no answer", skipped[0]["note"])
+
+    def test_running_sessions_need_consent_by_id(self):
+        self.versions[1]["runningSessions"] = ["a.jsonl", "b.jsonl"]
+        for given in ([], ["--stop-sessions", "a.jsonl"]):
+            with self.subTest(given=given):
+                code, out, err = self.main("server", "update", "--machine", "pirc", "--yes", *given)
+                self.assertEqual((code, out), (1, ""))
+                self.assertIn("--stop-sessions a.jsonl,b.jsonl", err)
+                self.assertEqual(self.sent("POST", "/api/machines/update"), [])
+        self.runs = [self.run_of(True, pirc="updated")]
+        self.ok("server", "update", "--machine", "pirc", "--yes", "--stop-sessions", "a.jsonl,b.jsonl")
+        self.assertEqual(self.body(), {"machines": [{"id": "pirc", "stopSessions": ["a.jsonl", "b.jsonl"]}]})
+
+    def test_a_failure_is_an_error_that_still_prints_every_result(self):
+        self.runs = [self.run_of(True, pirc="no_return", hub="not_started")]
+        code, out, err = self.main("server", "update", "--machine", "all", "--yes")
+        self.assertEqual(code, 1)
+        self.assertIn("did not come back", json.loads(out)["machines"][0]["note"])
+        self.assertIn("not updated: pirc, hub", err)
+
+    def test_nothing_to_update(self):
+        self.versions[1].update(current="45", hasUpdate=False)
+        self.assertEqual(self.ok("server", "update", "--machine", "pirc", "--yes")["machines"], [])
+        code, _, err = self.main("server", "update", "--machine", "laptop", "--yes")
+        self.assertEqual(code, 1)
+        self.assertIn("laptop: not updated: no answer", err)
+        self.assertEqual(self.sent("POST", "/api/machines/update"), [])
+
+    def test_check_update(self):
+        got = self.ok("server", "check-update", "--machine", "all")["machines"]
+        self.assertEqual([m["name"] for m in got], ["mini", "Pi RC", "laptop"])
+        self.assertNotIn("note", got[0])
+        self.assertIn("cannot tell whether a service", got[1]["note"])
+
+    def test_update_status(self):
+        self.runs = [None, self.run_of(True, pirc="old_version")]
+        self.assertEqual(self.ok("server", "update-status"), {"update": None})
+        self.assertIn("still runs the old version", self.ok("server", "update-status")["update"]["machines"][0]["note"])
+
+    def test_already_running_and_older_pi_web(self):
+        def fail(status, message):
+            def answer():
+                raise FakeHTTPError(status, json.dumps({"error": message}))
+            return answer
+
+        self.routes[("POST", "/api/machines/update")] = fail(409, "an update is already running")
+        self.assertIn("update-status", self.main("server", "update", "--machine", "pirc", "--yes")[2])
+        self.routes[("POST", "/api/machines/versions")] = fail(404, "not found")
+        self.assertIn("update this one first", self.main("server", "update", "--machine", "pirc", "--yes")[2])
 
 
 class TestMain(unittest.TestCase):

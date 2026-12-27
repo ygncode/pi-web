@@ -285,8 +285,19 @@ You cannot change a machine's settings while it is offline. The others keep work
 | Ready | Nothing |
 | Offline | The other machines keep working. Check that the machine is on, connected to Tailscale and running pi-web |
 | Token rejected | Its token has changed. Edit the machine and enter the new one |
-| Needs a pi-web update | Update pi-web on that machine |
+| Needs a pi-web update | Update it from here, see below |
 | pi has no usable model | Log in to a model provider in pi on that machine |
+
+### Update pi-web on your machines
+
+**Settings → Machines** shows the version of every machine, including the one you are on. **Check for updates** looks for a new release. **Update** updates one machine, and **Update all** updates every machine that needs it. You can close the page meanwhile.
+
+- pi-web restarts on each machine after its update. **This stops the sessions pi-web is running there**, and pi-web lists how many before you confirm. A session that starts after that is not stopped: the machine then keeps running the old version, and you can update it again later.
+- **Update all** updates the other machines first and the one you are on last. If one fails, it stops there and shows what went wrong.
+- Machines that are off, reject their token or run a development build are left out.
+- If you started pi-web by hand on a machine, nothing can start it again after the update. pi-web then installs the update and asks you to restart it there. Version beta.45 and older cannot detect this: pi-web stops there, and you have to start it again.
+
+You can also ask pi, for example "update pi-web on all my machines".
 
 Removing a machine only takes it off the list; its sessions stay where they are. To revoke access, for example after losing a laptop, change `PI_WEB_TOKEN` on the machines that were added to it, then restart pi-web on each of them.
 

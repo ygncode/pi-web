@@ -118,6 +118,7 @@ func Main(version string) {
 		Updater:               versionChecker,
 		RunInstall:            runInstall,
 		RunRestart:            runRestart,
+		CanRestart:            runsAsService,
 		DisableBackgroundJobs: developmentMode,
 		Headless:              *headless,
 	})
