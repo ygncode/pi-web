@@ -1,4 +1,9 @@
+import { t } from '../../shared/i18n.js';
 import { apiUrl } from '../../shared/machine.js';
+
+// Requests wait for each other, so one that never answers must not hold up the rest.
+const REQUEST_LIMIT_MS = 20_000;
+const LOAD_RETRY_MS = 10_000;
 
 // The last request per machine and project; the next one waits for it. Shared,
 // because the next session of the same project opens while the previous one may
@@ -27,6 +32,8 @@ export function createScratchpadController({
   isCurrent = () => true,
 } = {}) {
   let saveTimer = null;
+  let retryTimer = null;
+  let left = false;
   let loading = false;
   let everLoaded = false;
   // The last live event that came during a load, as { content }.
@@ -42,21 +49,44 @@ export function createScratchpadController({
     statusEl.className = `scratchpad-status ${cls || ''}`.trim();
   }
 
+  // Fails after the limit, also while the body is read.
+  async function request(url, init) {
+    const controller = new AbortController();
+    const limit = setTimeout(() => controller.abort(), REQUEST_LIMIT_MS);
+    try {
+      const res = await fetchImpl(url, { ...init, signal: controller.signal });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    } finally {
+      clearTimeout(limit);
+    }
+  }
+
+  // Only loads are tried again by themselves. A save could replace what somebody
+  // else wrote meanwhile, so unsaved text waits for the next key press or leaving;
+  // load() would save it.
+  function loadAgainLater() {
+    clearTimeout(retryTimer);
+    if (left) return;
+    retryTimer = setTimeout(() => {
+      if (!everLoaded || !isDirty()) void load();
+    }, LOAD_RETRY_MS);
+  }
+
   function load() {
     if (!projectPath || !textarea || loading) return Promise.resolve();
     if (everLoaded && isDirty()) return save();
     loading = true;
     announced = null;
+    if (!everLoaded) setStatus(t('session.loadingEarlier'), '');
     const before = everLoaded ? textarea.value : lastSaved;
     return afterLastRequest(requestKey, () => Promise.race([loadNow(before), givenUp]));
   }
 
   async function fetchNotes() {
-    const res = await fetchImpl(
+    const data = await request(
       apiUrl(`/api/scratchpad?project=${encodeURIComponent(projectPath)}`, machineId),
     );
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
     return data.content ?? '';
   }
 
@@ -81,6 +111,7 @@ export function createScratchpadController({
       setStatus('Load failed', '');
       loading = false;
       if (announced) applyRemote(announced.content);
+      loadAgainLater();
     } finally {
       loading = false;
     }
@@ -97,12 +128,11 @@ export function createScratchpadController({
     if (content === lastSaved) return;
     setStatus('Saving…', 'saving');
     try {
-      const res = await fetchImpl(apiUrl('/api/scratchpad', machineId), {
+      await request(apiUrl('/api/scratchpad', machineId), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ project: projectPath, content }),
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       lastSaved = content;
       setStatus('Saved', 'saved');
     } catch {
@@ -145,6 +175,8 @@ export function createScratchpadController({
     return () => {
       textarea?.removeEventListener('input', onInput);
       clearTimeoutImpl(saveTimer);
+      clearTimeout(retryTimer);
+      left = true;
       if (isDirty()) void (everLoaded ? save() : load());
       // Nobody waits for these notes any more, so the next page must not either.
       else giveUpLoading();

@@ -36,7 +36,9 @@ describe('createScratchpadController', () => {
     await scratchpad.save();
 
     expect(fetchImpl).toHaveBeenCalledTimes(1);
-    expect(fetchImpl).toHaveBeenCalledWith('/api/scratchpad?project=%2Fproj%20a');
+    expect(fetchImpl).toHaveBeenCalledWith('/api/scratchpad?project=%2Fproj%20a', {
+      signal: expect.any(AbortSignal),
+    });
     expect(textarea.value).toBe('server notes');
     expect(statusEl.textContent).toBe('Saved');
     expect(statusEl.className).toBe('scratchpad-status saved');
@@ -63,6 +65,7 @@ describe('createScratchpadController', () => {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ project: '/proj', content: 'changed' }),
+      signal: expect.any(AbortSignal),
     });
     expect(statusEl.textContent).toBe('Saved');
     expect(statusEl.className).toBe('scratchpad-status saved');
@@ -272,7 +275,7 @@ describe('createScratchpadController', () => {
     const fetchImpl = (url, init) =>
       new Promise((resolve) => {
         waiting.push(() => {
-          if (init) stored = JSON.parse(init.body).content;
+          if (init?.body) stored = JSON.parse(init.body).content;
           const content = stored;
           resolve({ ok: true, json: async () => ({ content }) });
         });
@@ -349,7 +352,7 @@ describe('createScratchpadController', () => {
           fetchImpl: (url, init) =>
             new Promise((resolve) => {
               requests.push({
-                saved: init && JSON.parse(init.body).content,
+                saved: init?.body && JSON.parse(init.body).content,
                 answer: (content) => resolve(Response.json({ content })),
                 fail: () => resolve(new Response('', { status: 502 })),
               });
@@ -403,7 +406,7 @@ describe('createScratchpadController', () => {
       let up = false;
       const flaky = async (url, init) => {
         if (!up) return new Response('', { status: 502 });
-        if (init) stored = JSON.parse(init.body).content;
+        if (init?.body) stored = JSON.parse(init.body).content;
         return Response.json({ content: stored });
       };
       const controller = createScratchpadController({
@@ -437,6 +440,190 @@ describe('createScratchpadController', () => {
       await settle();
       await answerAll();
       expect(stored).toBe('one two three');
+    });
+  });
+
+  describe('a request that never answers', () => {
+    let stored;
+    let requests;
+    let project = 0;
+    const settle = () => vi.advanceTimersByTimeAsync(0);
+    const seconds = (n) => vi.advanceTimersByTimeAsync(n * 1000);
+    const posts = () => requests.filter(({ body }) => body).map(({ body }) => body.content);
+
+    // Answers at once, unless `hang` says so. Like fetch, it gives up on the signal.
+    let hang;
+    let offline;
+    const fetchImpl = (url, { body, signal } = {}) => {
+      const request = { url, body: body && JSON.parse(body) };
+      requests.push(request);
+      if (offline) return Promise.reject(new TypeError('offline'));
+      if (!hang(request)) {
+        if (request.body) stored = request.body.content;
+        return Promise.resolve(Response.json({ content: stored }));
+      }
+      return new Promise((resolve, reject) => {
+        signal?.addEventListener('abort', () => reject(signal.reason));
+      });
+    };
+    const openPage = (options) => {
+      const textarea = document.createElement('textarea');
+      const statusEl = document.createElement('span');
+      const controller = createScratchpadController({
+        projectPath: `/hangs-${project}`,
+        machineId: '',
+        textarea,
+        statusEl,
+        fetchImpl,
+        ...options,
+      });
+      const leave = controller.bind();
+      void controller.load();
+      const type = (text) => {
+        textarea.value += text;
+        textarea.dispatchEvent(new Event('input'));
+      };
+      return { controller, leave, textarea, statusEl, type };
+    };
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+      project += 1;
+      stored = 'old';
+      requests = [];
+      hang = () => false;
+      offline = false;
+    });
+    afterEach(() => vi.useRealTimers());
+
+    it('sends newer text that waits as soon as a save that hangs is given up', async () => {
+      const page = openPage();
+      await settle();
+      hang = ({ body }) => !!body;
+      page.type(' one');
+      await seconds(1);
+      page.type(' two');
+      await seconds(5);
+      expect(posts()).toEqual(['old one']);
+      hang = () => false;
+      await seconds(15);
+      expect(posts()).toEqual(['old one', 'old one two']);
+      expect(stored).toBe('old one two');
+      expect(page.statusEl.textContent).toBe('Saved');
+      page.leave();
+    });
+
+    it.each(['the next key press', 'leaving'])(
+      'keeps text unsaved after a save that hangs, and sends it with %s',
+      async (then) => {
+        const page = openPage();
+        await settle();
+        hang = ({ body }) => !!body;
+        page.type(' one');
+        await seconds(22);
+        expect(page.statusEl.textContent).toBe('Save failed');
+        expect(page.textarea.value).toBe('old one');
+        hang = () => false;
+        await seconds(60);
+        expect(posts()).toEqual(['old one']);
+        if (then === 'leaving') page.leave();
+        else page.type('!');
+        await seconds(1);
+        expect(stored).toBe(then === 'leaving' ? 'old one' : 'old one!');
+        if (then !== 'leaving') page.leave();
+      },
+    );
+
+    it('does not replace a change made elsewhere after a failed save', async () => {
+      const page = openPage();
+      await settle();
+      hang = ({ body }) => !!body;
+      page.type(' one');
+      await seconds(22);
+      hang = () => false;
+      stored = 'changed elsewhere';
+      page.controller.applyRemote(stored);
+      const sent = requests.length;
+      await seconds(60);
+      expect(requests).toHaveLength(sent);
+      expect(stored).toBe('changed elsewhere');
+    });
+
+    it('nor does the retry of a load that had failed before that save', async () => {
+      const page = openPage();
+      await settle();
+      hang = () => true;
+      void page.controller.load();
+      await seconds(21);
+      expect(page.statusEl.textContent).toBe('Load failed');
+      offline = true;
+      page.type(' one');
+      await seconds(2);
+      expect(page.statusEl.textContent).toBe('Save failed');
+      offline = false;
+      hang = () => false;
+      stored = 'changed elsewhere';
+      await seconds(60);
+      expect(posts()).toEqual(['old one']);
+      expect(stored).toBe('changed elsewhere');
+    });
+
+    it('a retried load saves nothing when nobody typed', async () => {
+      hang = () => true;
+      const page = openPage();
+      await seconds(21);
+      hang = () => false;
+      await seconds(60);
+      expect(page.textarea.value).toBe('old');
+      expect(posts()).toEqual([]);
+      page.leave();
+    });
+
+    it('loads again after a load that hangs, and only then says "Saved"', async () => {
+      hang = () => true;
+      const page = openPage();
+      await seconds(5);
+      expect(page.statusEl.textContent).toBe('Loading…');
+      page.type('typed');
+      await seconds(16);
+      expect(page.statusEl.textContent).toBe('Load failed');
+      hang = () => false;
+      await seconds(10);
+      expect(page.textarea.value).toBe('old\ntyped');
+      expect(stored).toBe('old\ntyped');
+      expect(page.statusEl.textContent).toBe('Saved');
+      page.leave();
+    });
+
+    it('the next page gets the full text when the first of two saves hangs', async () => {
+      const first = openPage();
+      await settle();
+      hang = ({ body }) => body?.content === 'old one';
+      first.type(' one');
+      await seconds(1.5);
+      first.type(' two');
+      await seconds(3);
+      first.leave();
+      const second = openPage();
+      await seconds(5);
+      expect(second.statusEl.textContent).toBe('Loading…');
+      await seconds(15);
+      expect(second.textarea.value).toBe('old one two');
+      expect(stored).toBe('old one two');
+      expect(second.statusEl.textContent).toBe('Saved');
+      expect(posts()).toEqual(['old one', 'old one two']);
+      second.leave();
+    });
+
+    it('sends what leaving queued, and nothing after that', async () => {
+      const page = openPage();
+      await settle();
+      hang = ({ body }) => !!body;
+      page.type(' one');
+      await seconds(2);
+      page.leave();
+      await seconds(120);
+      expect(posts()).toEqual(['old one', 'old one']);
     });
   });
 });
