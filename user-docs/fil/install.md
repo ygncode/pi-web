@@ -397,3 +397,23 @@ Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' 
 Walang service supervision sa Windows: kung mag-crash ang pi-web, mananatili itong patay
 hanggang sa susunod na pag-login (awtomatiko itong nire-restart ng launchd/systemd sa ibang
 mga platform).
+
+## Pag-troubleshoot
+
+### Gumagana ang isang provider sa terminal, pero wala ang mga model nito sa pi-web
+
+Malamang na kinukuha ng provider ang login nito mula sa isang variable na itinakda mo sa `~/.zshrc` o `~/.bashrc`. Hindi binabasa ng pi-web na nagsisimula sa pag-login ang mga file na iyon. Ilagay rin ang variable sa `~/.config/pi-web/env`.
+
+Halimbawa, kung nagla-log in ang Claude Code gamit ang `CLAUDE_CODE_OAUTH_TOKEN`:
+
+1. Idagdag ang linyang ito sa `~/.config/pi-web/env`, nang walang `export` at walang mga panipi:
+
+   ```
+   CLAUDE_CODE_OAUTH_TOKEN=your-token-here
+   ```
+
+2. Patakbuhin ang `/pi-web restart` sa pi. Ihihinto nito ang mga session na pinapatakbo ng pi-web.
+
+Lalabas na ang mga model sa model picker. Kung papalitan mo ang token sa ibang pagkakataon, palitan din ito sa file na ito, at mag-restart ulit.
+
+Sa macOS, kailangan nito ng bersyong mas bago sa beta.45. Kung mano-mano mong sinisimulan ang pi-web sa macOS o Linux, hindi nito binabasa ang file na ito: ginagamit nito ang mga variable ng terminal kung saan mo ito sinimulan.

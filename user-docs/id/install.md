@@ -393,3 +393,23 @@ Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' 
 Tidak ada pengawasan layanan di Windows: jika pi-web crash, ia tetap mati
 sampai login berikutnya (launchd/systemd memulai ulangnya secara otomatis di platform
 lain).
+
+## Pemecahan Masalah
+
+### Provider berfungsi di terminal, tetapi modelnya tidak muncul di pi-web
+
+Provider tersebut kemungkinan mendapatkan login dari variabel yang Anda atur di `~/.zshrc` atau `~/.bashrc`. pi-web yang dimulai saat login tidak membaca file-file tersebut. Masukkan juga variabel itu ke `~/.config/pi-web/env`.
+
+Misalnya, jika Claude Code login dengan `CLAUDE_CODE_OAUTH_TOKEN`:
+
+1. Tambahkan baris ini ke `~/.config/pi-web/env`, tanpa `export` dan tanpa tanda kutip:
+
+   ```
+   CLAUDE_CODE_OAUTH_TOKEN=your-token-here
+   ```
+
+2. Jalankan `/pi-web restart` di pi. Ini akan menghentikan sesi yang sedang dijalankan pi-web.
+
+Model-model tersebut kemudian muncul di pemilih model. Jika nanti Anda mengganti token, ganti juga di file ini, lalu mulai ulang lagi.
+
+Di macOS, ini memerlukan versi yang lebih baru dari beta.45. Jika Anda memulai pi-web secara manual di macOS atau Linux, pi-web tidak membaca file ini: pi-web menggunakan variabel dari terminal tempat Anda memulainya.

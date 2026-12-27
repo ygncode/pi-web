@@ -401,3 +401,23 @@ Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' 
 Unter Windows gibt es keine Dienstüberwachung: Wenn pi-web abstürzt, bleibt es
 bis zur nächsten Anmeldung beendet (auf den anderen Plattformen starten
 launchd/systemd es automatisch neu).
+
+## Fehlerbehebung
+
+### Ein Provider funktioniert im Terminal, aber seine Modelle fehlen in pi-web
+
+Der Provider bezieht seine Anmeldedaten vermutlich aus einer Variable, die du in `~/.zshrc` oder `~/.bashrc` gesetzt hast. Das pi-web, das bei der Anmeldung startet, liest diese Dateien nicht. Trage die Variable zusätzlich in `~/.config/pi-web/env` ein.
+
+Wenn sich zum Beispiel Claude Code mit `CLAUDE_CODE_OAUTH_TOKEN` anmeldet:
+
+1. Füge diese Zeile in `~/.config/pi-web/env` ein, ohne `export` und ohne Anführungszeichen:
+
+   ```
+   CLAUDE_CODE_OAUTH_TOKEN=your-token-here
+   ```
+
+2. Führe `/pi-web restart` in pi aus. Dadurch werden die Sitzungen beendet, die pi-web gerade ausführt.
+
+Die Modelle erscheinen dann in der Modellauswahl. Wenn du das Token später änderst, ändere es auch in dieser Datei und starte erneut neu.
+
+Unter macOS ist dafür eine neuere Version als beta.45 erforderlich. Wenn du pi-web unter macOS oder Linux von Hand startest, liest es diese Datei nicht: Es verwendet die Variablen des Terminals, aus dem du es startest.
