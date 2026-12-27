@@ -1,7 +1,14 @@
 import { rmSync } from "node:fs";
 import { test, expect } from "../lib/test";
 import { startServer, stopServerAndWait } from "../lib/server";
-import { buildSession, uniqueSessionName, writeSession } from "../lib/sessions";
+import {
+  appendEntry,
+  assistantTextEntry,
+  buildSession,
+  uniqueSessionName,
+  writeIdleSession,
+  writeSession,
+} from "../lib/sessions";
 
 /**
  * Build a session whose assistant turn produces two artifacts:
@@ -182,6 +189,39 @@ test.describe("artifacts panel", () => {
     // Exactly one previewable artifact (the html block) carries the badge.
     await expect(page.locator(".artifact-list-item .artifact-badge")).toHaveCount(1);
   });
+
+  // WebKit sends no click when the text node that was pressed is replaced
+  // before the mouse button is released, and every new entry redraws the
+  // count. These hold the button down across a redraw.
+  for (const redraw of ["the same number", "a new number"]) {
+    test(`a click on the tab count is not lost when it is redrawn with ${redraw} during it`, async ({
+      page,
+      sessionsDir,
+    }, testInfo) => {
+      const entries = sessionWithArtifacts();
+      const id = writeIdleSession(sessionsDir, uniqueSessionName(testInfo, "art-redraw"), entries);
+
+      await page.goto(`/session?id=${encodeURIComponent(id)}`);
+      await openArtifactsTab(page);
+      await page.locator("#right-tab-scratchpad").click();
+      await expect(page.locator("#right-pane-artifacts")).toBeHidden();
+
+      const count = page.locator("#artifact-tab-count");
+      await expect(count).toHaveText("2");
+      await count.scrollIntoViewIfNeeded();
+      const box = (await count.boundingBox())!;
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.mouse.down();
+      const snippet = redraw === "a new number" ? "\n\n```html\n<b>More</b>\n```" : "";
+      const { entry } = assistantTextEntry(entries.at(-1)!.id!, `Another reply.${snippet}`);
+      appendEntry(sessionsDir, id, entry);
+      await expect(page.locator("#messages")).toContainText("Another reply.");
+      await expect(count).toHaveText(snippet ? "3" : "2");
+      await page.mouse.up();
+
+      await expect(page.locator("#right-pane-artifacts")).toBeVisible();
+    });
+  }
 
   test("selecting an artifact shows its source", async ({
     page,

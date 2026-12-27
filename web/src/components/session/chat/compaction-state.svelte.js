@@ -129,8 +129,10 @@ export class CompactionState {
     const next = compaction || null;
     const finishedAt = next?.finishedAt || 0;
     const firstStatus = this.#seenFinishedAt === null;
-    const justFinished = !firstStatus && finishedAt > 0 && finishedAt !== this.#seenFinishedAt;
-    if (firstStatus || finishedAt > 0) this.#seenFinishedAt = finishedAt;
+    // Newer, not just different: once the idle worker is reaped the server is
+    // back to the last manual outcome, which can be older than one seen here.
+    const justFinished = !firstStatus && finishedAt > this.#seenFinishedAt;
+    if (firstStatus || justFinished) this.#seenFinishedAt = finishedAt;
     this.latest = next;
     if (justFinished) this.#say(compactionOutcomeMessage(next));
   };

@@ -160,5 +160,6 @@ text in an artifact's source works exactly like annotating a transcript message
 
 **E2E coverage:** `e2e/tests/artifacts.spec.ts` covers listing (write + fenced
 block), selecting source, the sandboxed HTML preview, inline Markdown preview, a
-`bash mv` rename collapsing to one card, downloads, and the help (?) modal. See
+`bash mv` rename collapsing to one card, downloads, the help (?) modal, and a click
+on the tab count while it is redrawn. See
 [docs/dev/e2e-testing.md](../dev/e2e-testing.md).
