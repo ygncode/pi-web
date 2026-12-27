@@ -42,6 +42,7 @@ export function isComposerPopupOpen(documentImpl = document) {
  * 5. <kbd>I</kbd> (shift+i) focuses the main input box (chat composer).
  *
  * All scrolls use instant (no animation) for snappy vim-like feel.
+ * Returns a function that removes the listeners.
  */
 export function setupKeyboardNav({
   windowImpl = window,
@@ -52,6 +53,8 @@ export function setupKeyboardNav({
   openSettings,
 } = {}) {
   let ggTimer = null;
+  const listeners = new AbortController();
+  const { signal } = listeners;
 
   // Capture phase so Escape blurs the main input *before* bubble-phase
   // handlers see the event — but only when the user isn't inside a popup
@@ -79,19 +82,23 @@ export function setupKeyboardNav({
         active.blur();
       }
     },
-    { capture: true },
+    { capture: true, signal },
   );
 
   // Cmd/Ctrl+, opens the global settings page (standard macOS preferences
   // shortcut). Works regardless of focus, like a native app.
-  documentImpl.addEventListener('keydown', (e) => {
-    if (matchesAction('open-settings', e)) {
-      e.preventDefault();
-      openSettings();
-    }
-  });
+  documentImpl.addEventListener(
+    'keydown',
+    (e) => {
+      if (matchesAction('open-settings', e)) {
+        e.preventDefault();
+        openSettings();
+      }
+    },
+    { signal },
+  );
 
-  documentImpl.addEventListener('keydown', (e) => {
+  const onNavigationKey = (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (isEditableTarget(documentImpl.activeElement)) return;
 
@@ -157,5 +164,11 @@ export function setupKeyboardNav({
       const el = documentImpl.querySelector(focusSelector);
       if (el) el.focus();
     }
-  });
+  };
+  documentImpl.addEventListener('keydown', onNavigationKey, { signal });
+
+  return () => {
+    listeners.abort();
+    clearTimeoutImpl(ggTimer);
+  };
 }
