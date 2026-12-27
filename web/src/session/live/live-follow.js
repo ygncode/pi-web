@@ -142,6 +142,7 @@ export function createFollowScrollController({
     scrollAfterLayout,
     dispose: () => {
       for (const fn of cleanups) fn();
+      hideFollowButton();
     },
   };
 }

@@ -7501,6 +7501,15 @@
       margin-bottom: var(--keyboard-inset);
     }
 
+    /* A long draft leaves less room than the button needs. It then overlaps the
+       top edge of the composer instead of going behind the header. */
+    html.pi-keyboard-open .follow-button {
+      bottom: min(
+        calc(var(--pi-chat-composer-height, 120px) + 16px),
+        calc(var(--viewport-height) - 92px - env(safe-area-inset-top))
+      );
+    }
+
     /* The queue gives way first and then the message box, so that the composer
        always fits and leaves the transcript a strip to scroll in. */
     html.pi-keyboard-open .pi-chat-composer {

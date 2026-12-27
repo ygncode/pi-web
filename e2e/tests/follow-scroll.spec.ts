@@ -1,8 +1,10 @@
-import { test, expect, collapseScratchpad } from "../lib/test";
+import { test, expect, collapseScratchpad, isMobileLayout } from "../lib/test";
 import {
   assistantTextEntry,
   buildSession,
+  realWorkingDir,
   uniqueSessionName,
+  writeIdleSession,
   writeSession,
 } from "../lib/sessions";
 
@@ -117,5 +119,35 @@ test.describe("follow scroll", () => {
     await expect
       .poll(() => content.evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight))
       .toBeLessThan(80);
+  });
+
+  test("the button of a session does not stay behind in the next one", async ({
+    page,
+    sessionsDir,
+  }, testInfo) => {
+    const cwd = realWorkingDir();
+    const write = (prefix: string) => {
+      const { entries, lastId } = buildSession({ cwd });
+      const tall = Array.from({ length: 80 }, (_, i) => `${prefix} line ${i}.`).join("\n\n");
+      entries.push(assistantTextEntry(lastId, tall).entry);
+      return writeIdleSession(sessionsDir, uniqueSessionName(testInfo, prefix), entries);
+    };
+    const [first, second] = [write("first"), write("second")];
+    await page.addInitScript(() => localStorage.setItem("pi-web:v1:left-sidebar-tab", "sessions"));
+    await collapseScratchpad(page);
+    await page.goto(`/session?id=${encodeURIComponent(first)}`);
+    await expect(page.locator("#messages")).toContainText("first line 79.");
+    await expect(async () => {
+      await page.locator("#content").evaluate((el) => (el.scrollTop = el.scrollHeight / 2));
+      await expect(page.locator(".follow-button.visible")).toBeVisible({ timeout: 1000 });
+    }).toPass({ timeout: 15000 });
+
+    if (await isMobileLayout(page)) await page.locator("#tree-toggle").dispatchEvent("click");
+    await page
+      .locator(`#sidebar-sessions-panel a[href="/session?id=${encodeURIComponent(second)}"]`)
+      .click();
+    await expect(page.locator("#messages")).toContainText("second line 79.");
+    // The next session opens at its end, where there is nothing to scroll to.
+    await expect(page.locator(".follow-button")).toHaveCount(0);
   });
 });

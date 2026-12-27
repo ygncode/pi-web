@@ -98,6 +98,29 @@ test.describe("on-screen keyboard", () => {
     await expect.poll(() => shellHeight(page)).toBe(atRest);
   });
 
+  test("the scroll-to-bottom button stays in view, also above a long draft", async ({
+    page,
+    sessionsDir,
+  }, testInfo) => {
+    await openSession(page, sessionsDir, testInfo);
+    const visible = await openKeyboard(page);
+    const content = page.locator("#content");
+    const button = page.locator(".follow-button.visible");
+    const header = (await page.locator(".session-header-bar").boundingBox())!;
+
+    for (const lines of [1, 30]) {
+      await page.locator("#pi-chat-message").fill(Array(lines).fill("line").join("\n"));
+      await expect(async () => {
+        await content.evaluate((el) => (el.scrollTop = el.scrollHeight / 2));
+        await expect(button).toBeVisible({ timeout: 1000 });
+      }).toPass({ timeout: 15000 });
+      await expectWithin(button, { top: header.y + header.height, bottom: visible.bottom });
+      // Fails when something covers it.
+      await button.click();
+      await expect(page.locator(".follow-button")).toHaveCount(0);
+    }
+  });
+
   test("composer follows a pan, a rotation and the hardware keyboard bar", async ({
     page,
     sessionsDir,
