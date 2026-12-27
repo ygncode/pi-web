@@ -431,3 +431,32 @@ describe('live events', () => {
     expect(onReload).not.toHaveBeenCalled();
   });
 });
+
+describe('catchUpSessionReload when the session is not found', () => {
+  const ask = async (response) => {
+    const onGone = vi.fn();
+    const reload = vi.fn();
+    await catchUpSessionReload({
+      sessionId: 's',
+      machineId: 'pirc',
+      knownCount: 1,
+      reload,
+      onGone,
+      fetchImpl: async () => response,
+    });
+    return { gone: onGone.mock.calls.length, reloads: reload.mock.calls.length };
+  };
+
+  it.each([
+    ['pi-web says so', Response.json({ error: 'session not found' }, { status: 404 }), true],
+    [
+      'the hub does not know the machine',
+      Response.json({ error: 'x', code: 'machine_unknown' }, { status: 404 }),
+      false,
+    ],
+    ['something else answers', new Response('Not Found', { status: 404 }), false],
+    ['the server fails', Response.json({ error: 'x' }, { status: 500 }), false],
+  ])('%s', async (_, response, isGone) => {
+    expect(await ask(response)).toEqual({ gone: isGone ? 1 : 0, reloads: isGone ? 0 : 1 });
+  });
+});

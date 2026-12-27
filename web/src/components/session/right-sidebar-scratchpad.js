@@ -13,10 +13,14 @@ export function createScratchpadController({
   setTimeoutImpl = setTimeout,
   clearTimeoutImpl = clearTimeout,
   saveDelayMs = 1000,
+  // False once another computer answers under this machine's id.
+  isCurrent = () => true,
 } = {}) {
   let saveTimer = null;
   let loading = false;
   let everLoaded = false;
+  // A live event during a load: newer than its reply.
+  let newer = null;
   const savesKey = JSON.stringify([machineId, projectPath]);
   let lastSaved = textarea ? textarea.value : '';
 
@@ -28,9 +32,11 @@ export function createScratchpadController({
 
   async function load() {
     if (!projectPath || !textarea) return;
-    if (isDirty()) return save();
+    if (loading) return;
+    if (everLoaded && isDirty()) return save();
     loading = true;
-    const before = textarea.value;
+    newer = null;
+    const before = everLoaded ? textarea.value : lastSaved;
     let typedMeanwhile = false;
     try {
       if (saves.has(savesKey)) await saves.get(savesKey);
@@ -39,7 +45,7 @@ export function createScratchpadController({
       );
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
-      const content = data.content ?? '';
+      const content = newer ?? data.content ?? '';
       typedMeanwhile = textarea.value !== before;
       if (!typedMeanwhile) textarea.value = content;
       // Typed before the notes were ever shown: add to them, never replace them.
@@ -66,7 +72,7 @@ export function createScratchpadController({
 
   async function saveNow() {
     // A save replaces the whole scratchpad, so not before it has been loaded.
-    if (!projectPath || !textarea || loading) return;
+    if (!projectPath || !textarea || loading || !isCurrent()) return;
     const content = textarea.value;
     if (content === lastSaved) return;
     setStatus('Saving…', 'saving');
@@ -87,7 +93,7 @@ export function createScratchpadController({
   function onInput() {
     setStatus('Saving…', 'saving');
     clearTimeoutImpl(saveTimer);
-    saveTimer = setTimeoutImpl(save, saveDelayMs);
+    saveTimer = setTimeoutImpl(() => (everLoaded ? save() : load()), saveDelayMs);
   }
 
   function adoptCurrentValue() {
@@ -101,7 +107,8 @@ export function createScratchpadController({
 
   function applyRemote(content) {
     if (!textarea) return false;
-    if (isDirty()) return false;
+    if (loading) newer = content ?? '';
+    if (loading || isDirty()) return false;
     const next = content ?? '';
     // Our own debounced save echoes back over SSE; reassigning value would
     // move the caret for no reason.
@@ -117,7 +124,7 @@ export function createScratchpadController({
     return () => {
       textarea?.removeEventListener('input', onInput);
       clearTimeoutImpl(saveTimer);
-      void save();
+      void (everLoaded ? save() : isDirty() && load());
     };
   }
 

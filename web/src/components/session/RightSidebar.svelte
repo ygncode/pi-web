@@ -6,6 +6,7 @@
   import AnnotationLayer from './AnnotationLayer.svelte';
   import { sessionRuntime } from '../../session/session-runtime.js';
   import { createScratchpadController } from './right-sidebar-scratchpad.js';
+  import { machineGeneration } from '../../shared/machine-generation.svelte.js';
   import { viewMachine } from '../../shared/view-machine.svelte.js';
   import { createAppEvents } from '../../shared/app-events.js';
 
@@ -13,6 +14,7 @@
   // During teardown the prop already holds the next session's project.
   const notesProject = untrack(() => projectPath);
   const machineId = viewMachine();
+  const generation = untrack(() => machineGeneration(machineId));
 
   const RIGHT_SIDEBAR_COLLAPSED_KEY = 'pi-web:v1:right-sidebar-collapsed';
   const RIGHT_SIDEBAR_WIDTH_KEY = 'pi-web:v1:right-sidebar-width';
@@ -133,6 +135,7 @@
       textarea,
       statusEl,
       fetchImpl: fetch,
+      isCurrent: () => machineGeneration(machineId) === generation,
     });
     loadScratchpad = scratchpadController.load;
     if (textarea) cleanups.push(scratchpadController.bind());

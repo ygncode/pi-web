@@ -109,15 +109,16 @@ export function startOtherMachines({ EventSourceImpl = globalThis.EventSource } 
   let streamedFrom;
 
   function update(show, pageMachine) {
-    const known = otherMachines.machines.map(({ id }) => id);
+    const known = otherMachines.machines.map(({ index }) => index);
     syncOtherMachines();
     streamAllMachines(show);
     const moved = pageMachine !== streamedFrom;
     streamedFrom = pageMachine;
     if (!show || moved) events.cleanup();
     if (show && (moved || !streaming)) events.connect();
-    // Snapshots sent before a new machine was listed here had nowhere to go.
-    else if (otherMachines.machines.some(({ id }) => !known.includes(id))) events.reconnect();
+    // Snapshots sent before a new machine (or a new computer under a known id) was
+    // listed here had nowhere to go.
+    else if (otherMachines.machines.some(({ index }) => !known.includes(index))) events.reconnect();
     streaming = show;
   }
 

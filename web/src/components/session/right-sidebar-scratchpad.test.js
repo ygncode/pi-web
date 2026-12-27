@@ -192,6 +192,62 @@ describe('createScratchpadController', () => {
       expect(saved()).toEqual([['/m/pirc/api/scratchpad', 'notes, and more']]);
     });
 
+    it('takes a live event during the load for the notes, not for typing', async () => {
+      const { textarea, controller, saved, answer } = setup();
+      const loading = controller.load();
+      controller.applyRemote('saved by the previous session');
+      answer('older');
+      await loading;
+      expect(textarea.value).toBe('saved by the previous session');
+      controller.bind()();
+      await controller.save();
+      expect(saved()).toEqual([]);
+    });
+
+    it('after a failed load, loads again before saving what was typed', async () => {
+      const textarea = document.createElement('textarea');
+      const calls = [];
+      let up = false;
+      const fetchImpl = vi.fn(async (url, init) => {
+        if (init?.method === 'POST') calls.push(JSON.parse(init.body).content);
+        return up ? Response.json({ content: 'precious' }) : new Response('', { status: 502 });
+      });
+      const controller = createScratchpadController({
+        projectPath: '/repo',
+        machineId: '',
+        textarea,
+        fetchImpl,
+        setTimeoutImpl: (callback) => callback(),
+      });
+      const leave = controller.bind();
+      await controller.load();
+      up = true;
+      textarea.value = 'x';
+      textarea.dispatchEvent(new Event('input'));
+      await vi.waitFor(() => expect(calls).toEqual(['precious\nx']));
+      leave();
+    });
+
+    it('saves nothing to another computer that took over the id', async () => {
+      let current = true;
+      const textarea = document.createElement('textarea');
+      const fetchImpl = vi.fn(async () => Response.json({ content: '' }));
+      const controller = createScratchpadController({
+        projectPath: '/repo',
+        machineId: 'pirc',
+        textarea,
+        fetchImpl,
+        isCurrent: () => current,
+      });
+      controller.adoptCurrentValue();
+      const leave = controller.bind();
+      textarea.value = 'for the old computer';
+      current = false;
+      leave();
+      await controller.save();
+      expect(fetchImpl).not.toHaveBeenCalled();
+    });
+
     it('does not replace notes that were never shown', async () => {
       const { textarea, controller, saved, answer } = setup();
       const loading = controller.load();

@@ -35,7 +35,7 @@
   import { startOtherMachines } from '../index/other-machines.svelte.js';
   import { latestSessionUrl } from '../index/home-view.js';
   import { prefetchSession } from './session-prefetch.js';
-  import { pageUrl } from '../shared/machine.js';
+  import { addressIsHome } from '../session/session-address.js';
   import { machineGeneration } from '../shared/machine-generation.svelte.js';
 
   let {
@@ -134,7 +134,6 @@
   $effect(() => {
     const id = machineId;
     const here = sessions;
-    const isAtHome = () => window.location.pathname === pageUrl('/', id);
     const statusEvents = createStatusEvents({
       machineId: id,
       onSnapshot: (snapshot) => here.applySnapshot(snapshot),
@@ -143,9 +142,9 @@
       // A first session started outside this tab (terminal, another browser)
       // ends onboarding.
       onMessage: async (message) => {
-        if (message !== 'new-session' || !isAtHome()) return;
+        if (message !== 'new-session' || !addressIsHome(id)) return;
         const target = await latestSessionUrl(id).catch(() => '');
-        if (target && isAtHome()) window.history.replaceState({}, '', target);
+        if (target && addressIsHome(id)) window.history.replaceState({}, '', target);
       },
     });
     statusEvents.connect();

@@ -121,6 +121,7 @@
           onSessionGone: () => {
             if (!active) return;
             loadedData = null;
+            onSessionLeave(sessionModel);
             forgetSessionCache(machineId, sessionId);
             error = t('session.notFound');
           },
