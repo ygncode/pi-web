@@ -1,8 +1,11 @@
-import { test, expect } from "../lib/test";
+import { test, expect, collapseScratchpad } from "../lib/test";
 import {
+  appendEntry,
+  assistantTextEntry,
   buildSession,
   realWorkingDir,
   uniqueSessionName,
+  writeIdleSession,
   writeSession,
 } from "../lib/sessions";
 
@@ -56,4 +59,44 @@ test.describe("context usage popover", () => {
     await capsule.click();
     await expect(popover).toBeHidden();
   });
+
+  // WebKit sends no click when the text node that was pressed is replaced
+  // before the mouse button is released, and every status poll redraws the
+  // ring. These hold the button down across a redraw.
+  for (const redraw of ["the same number", "a new number"]) {
+    test(`a click is not lost when the ring is redrawn with ${redraw} during it`, async ({
+      page,
+      sessionsDir,
+    }, testInfo) => {
+      const { entries, lastId } = buildSession({ cwd: realWorkingDir() });
+      const assistant = entries.find((e: any) => e?.message?.role === "assistant") as any;
+      assistant.message.usage = { input: 63800, output: 200, totalTokens: 64000 };
+      const id = writeIdleSession(sessionsDir, uniqueSessionName(testInfo, "ctx-redraw"), entries);
+
+      await collapseScratchpad(page);
+      await page.goto(`/session?id=${encodeURIComponent(id)}`);
+      await expect(page.locator("#pi-chat-status")).toHaveText("idle");
+      const text = page.locator("#pi-chat-context-usage .pi-context-text");
+      await expect(text).toBeVisible();
+      const before = await text.textContent();
+
+      const box = (await text.boundingBox())!;
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.mouse.down();
+      if (redraw === "a new number") {
+        const { entry } = assistantTextEntry(lastId, "More context.");
+        Object.assign(entry.message, { usage: { input: 99800, output: 200, totalTokens: 100000 } });
+        appendEntry(sessionsDir, id, entry);
+        await expect(text).not.toHaveText(before!);
+      } else {
+        // Polls do not overlap: once the second starts, the first has been drawn.
+        await page.waitForRequest(/\/api\/worker-status/);
+        await page.waitForRequest(/\/api\/worker-status/);
+        await expect(text).toHaveText(before!);
+      }
+      await page.mouse.up();
+
+      await expect(page.locator("#pi-chat-context-popover")).toBeVisible();
+    });
+  }
 });
