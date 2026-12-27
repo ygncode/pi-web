@@ -23,6 +23,21 @@ describe('live scroll helpers', () => {
     expect(dom.window.document.body.contains(btn)).toBe(false);
   });
 
+  it('goes by the transcript when the window is reported shorter than the page', () => {
+    const { document } = new JSDOM('<body><main id="content"></main></body>').window;
+    const content = document.getElementById('content');
+    const define = (el, name, value) => Object.defineProperty(el, name, { value });
+    define(document.documentElement, 'scrollHeight', 768);
+    define(content, 'scrollHeight', 5000);
+    define(content, 'clientHeight', 500);
+    const windowImpl = { scrollY: 0, innerHeight: 744 };
+
+    content.scrollTop = 3000;
+    expect(isAtBottom({ documentImpl: document, windowImpl })).toBe(false);
+    content.scrollTop = 4500;
+    expect(isAtBottom({ documentImpl: document, windowImpl })).toBe(true);
+  });
+
   it('scrolls window to bottom', () => {
     const dom = new JSDOM('<body><main id="content"></main></body>');
     const scrollTo = vi.fn();

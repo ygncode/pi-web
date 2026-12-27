@@ -141,6 +141,19 @@ See [live-reload.md](../sequence-flows/live-reload.md#3-session-list-updates) fo
 - `web/src/shared/keyboard-nav.js` — vim-style j/k/gg/G navigation
 - `web/src/components/shared/CommandPalette.svelte` — shared ⌘K session search palette
 
+## On-screen Keyboard
+
+iOS and iPadOS lay the keyboard over the page: the layout viewport and `100vh` keep their size and only `visualViewport` shrinks and pans. `setupSessionGlobals` (`web/src/session/session-globals.js`) therefore publishes the visible part on `<html>` while a session page is open:
+
+| Name | Meaning |
+|---|---|
+| `.pi-keyboard-open` | something covers the bottom of the page: the keyboard, or the bar shown for a hardware keyboard |
+| `--viewport-height` | height of the visible part, with pinch zoom taken out |
+| `--viewport-offset-top` | how far the visible part is panned down; 0 without a keyboard |
+| `--keyboard-inset` | height covered at the bottom; 0 without a keyboard |
+
+The rules are in the "On-screen keyboard" section at the end of `session.css` and apply at every width. The breakpoint at 900px says nothing about the keyboard: an iPad in landscape gets the desktop layout. A new `position: fixed` element that sits at the bottom or holds a text field belongs in that section. Pinch zoom never sets the class.
+
 ## Static Assets
 
 | Asset | Source | Served From |

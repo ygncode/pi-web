@@ -1,8 +1,10 @@
-import { test, expect, collapseScratchpad } from "../lib/test";
+import { test, expect, collapseScratchpad, isMobileLayout } from "../lib/test";
 import {
   assistantTextEntry,
   buildSession,
+  realWorkingDir,
   uniqueSessionName,
+  writeIdleSession,
   writeSession,
 } from "../lib/sessions";
 
@@ -85,5 +87,67 @@ test.describe("follow scroll", () => {
         return c ? c.scrollHeight - c.scrollTop - c.clientHeight < 80 : false;
       }),
     ).toBe(true);
+  });
+
+  test("scrolling up shows the button although the window is reported shorter than the page", async ({
+    page,
+    sessionsDir,
+  }, testInfo) => {
+    const { entries, lastId } = buildSession();
+    const tall = Array.from({ length: 80 }, (_, i) => `Filler line ${i}.`).join("\n\n");
+    entries.push(assistantTextEntry(lastId, tall).entry);
+    const id = writeSession(sessionsDir, uniqueSessionName(testInfo, "follow-short"), entries);
+    // What an iPad can report; the button then never appeared.
+    await page.addInitScript(() =>
+      Object.defineProperty(window, "innerHeight", {
+        get: () => document.documentElement.clientHeight - 24,
+      }),
+    );
+    await collapseScratchpad(page);
+    await page.goto(`/session?id=${encodeURIComponent(id)}`);
+    await expect(page.locator("#messages")).toContainText("Filler line 79.");
+
+    const content = page.locator("#content");
+    const button = page.locator(".follow-button.visible");
+    // Repeated: the page may still be scrolling down to the end by itself.
+    await expect(async () => {
+      await content.evaluate((el) => (el.scrollTop = el.scrollHeight / 2));
+      await expect(button).toBeVisible({ timeout: 1000 });
+    }).toPass({ timeout: 15000 });
+    await button.click();
+    await expect(page.locator(".follow-button")).toHaveCount(0);
+    await expect
+      .poll(() => content.evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight))
+      .toBeLessThan(80);
+  });
+
+  test("the button of a session does not stay behind in the next one", async ({
+    page,
+    sessionsDir,
+  }, testInfo) => {
+    const cwd = realWorkingDir();
+    const write = (prefix: string) => {
+      const { entries, lastId } = buildSession({ cwd });
+      const tall = Array.from({ length: 80 }, (_, i) => `${prefix} line ${i}.`).join("\n\n");
+      entries.push(assistantTextEntry(lastId, tall).entry);
+      return writeIdleSession(sessionsDir, uniqueSessionName(testInfo, prefix), entries);
+    };
+    const [first, second] = [write("first"), write("second")];
+    await page.addInitScript(() => localStorage.setItem("pi-web:v1:left-sidebar-tab", "sessions"));
+    await collapseScratchpad(page);
+    await page.goto(`/session?id=${encodeURIComponent(first)}`);
+    await expect(page.locator("#messages")).toContainText("first line 79.");
+    await expect(async () => {
+      await page.locator("#content").evaluate((el) => (el.scrollTop = el.scrollHeight / 2));
+      await expect(page.locator(".follow-button.visible")).toBeVisible({ timeout: 1000 });
+    }).toPass({ timeout: 15000 });
+
+    if (await isMobileLayout(page)) await page.locator("#tree-toggle").dispatchEvent("click");
+    await page
+      .locator(`#sidebar-sessions-panel a[href="/session?id=${encodeURIComponent(second)}"]`)
+      .click();
+    await expect(page.locator("#messages")).toContainText("second line 79.");
+    // The next session opens at its end, where there is nothing to scroll to.
+    await expect(page.locator(".follow-button")).toHaveCount(0);
   });
 });

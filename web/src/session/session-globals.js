@@ -15,6 +15,10 @@ import { openShortcuts, toggleProjects } from './session-modals.svelte.js';
 import { sessionRuntime } from './session-runtime.js';
 import { toggleTheme, syncThemeIcons } from '../shared/theme.js';
 
+// The bar iPadOS shows for a hardware keyboard is about 55px high. Anything much
+// smaller is rounding in what the browser reports while zoomed.
+const MIN_KEYBOARD_HEIGHT_PX = 20;
+
 export function setupSessionGlobals({ windowImpl, documentImpl, sessionId, machineId }) {
   const target = windowImpl;
 
@@ -141,19 +145,36 @@ export function setupSessionGlobals({ windowImpl, documentImpl, sessionId, machi
     });
   }
 
-  // Visual Viewport handling — keep the fixed top header in view when the mobile
-  // virtual keyboard opens.
+  // iOS lays the on-screen keyboard over the page: only the visual viewport
+  // shrinks, and it can pan. Publish the part that stays visible, so the layout
+  // fits above the keyboard (see "On-screen keyboard" in session.css).
   if (target.visualViewport) {
+    const root = documentImpl.documentElement;
     const handleVisualViewportChange = () => {
-      const height = target.visualViewport.height;
-      documentImpl.documentElement.style.setProperty('--viewport-height', `${height}px`);
-      const offsetTop = Math.max(0, target.visualViewport.offsetTop);
+      const { height, scale = 1, offsetTop } = target.visualViewport;
+      // Pinch zoom divides the height by the scale; only a keyboard changes this.
+      const visibleHeight = height * scale;
+      const covered = root.clientHeight - visibleHeight;
+      const keyboardOpen = covered >= MIN_KEYBOARD_HEIGHT_PX;
+      // Zoomed in, the offset is where the user looks, not a shift of the page.
+      const pan = keyboardOpen && scale < 1.01 ? Math.min(Math.max(0, offsetTop), covered) : 0;
+      root.classList.toggle('pi-keyboard-open', keyboardOpen);
+      root.style.setProperty('--viewport-height', `${visibleHeight}px`);
+      root.style.setProperty('--viewport-offset-top', `${pan}px`);
+      root.style.setProperty('--keyboard-inset', `${keyboardOpen ? covered - pan : 0}px`);
       const header = documentImpl.querySelector('.session-header-bar');
-      if (header) header.style.transform = `translateY(${offsetTop}px)`;
+      if (header) header.style.transform = `translateY(${Math.max(0, offsetTop)}px)`;
     };
     on(target.visualViewport, 'resize', handleVisualViewportChange);
     on(target.visualViewport, 'scroll', handleVisualViewportChange);
+    on(target, 'resize', handleVisualViewportChange);
     handleVisualViewportChange();
+    cleanups.push(() => {
+      if (!root.classList.contains('pi-keyboard-open')) return;
+      root.classList.remove('pi-keyboard-open');
+      for (const name of ['--viewport-height', '--viewport-offset-top', '--keyboard-inset'])
+        root.style.removeProperty(name);
+    });
   }
 
   // Prevent the mobile browser from auto-scrolling the layout viewport when the
