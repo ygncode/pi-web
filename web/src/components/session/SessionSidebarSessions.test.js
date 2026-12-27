@@ -57,6 +57,18 @@ describe('SessionSidebarSessions', () => {
     expect(await screen.findByText('offline')).toBeInTheDocument();
   });
 
+  it('does not claim that there are no sessions before the list has arrived', async () => {
+    let answer;
+    const index = new SessionIndex({ fetchSnapshot: () => new Promise((done) => (answer = done)) });
+    const loading = index.refresh();
+    render(SessionSidebarSessions, { props: { index } });
+    expect(screen.queryByText('No sessions yet')).toBeNull();
+    expect(screen.getByText('Loading sessions…')).toBeInTheDocument();
+    answer({ epoch: 'e1', seq: 0, sessions: [], projects: [] });
+    await loading;
+    expect(await screen.findByText('No sessions yet')).toBeInTheDocument();
+  });
+
   it('shows sessions started, renamed and removed elsewhere, keeping existing rows', async () => {
     const { index, send } = await loadedIndex({ sessions: [row('one', 'One', '/repo/a', day(1))] });
     render(SessionSidebarSessions, { props: { cwd: '/repo/a', currentSessionId: 'one', index } });

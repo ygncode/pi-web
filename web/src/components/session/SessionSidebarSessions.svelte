@@ -381,7 +381,7 @@
 </div>
 
 <div class="sidebar-session-list" bind:this={sessionListEl}>
-  {#if !selectedProject}
+  {#if !selectedProject && machine.index.loaded}
     <div class="sidebar-session-state">
       {currentSessionId ? t('session.projectUnavailable') : t('index.noSessionsYet')}
     </div>
