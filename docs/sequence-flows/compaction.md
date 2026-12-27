@@ -74,7 +74,7 @@ While a manual compaction runs the session's `state` is `running`. That one fact
 
 The poll is the source of truth. The per-session SSE event `compaction` (payload: the same object) only makes tabs poll at once; SSE drops events for slow clients, and a dropped one costs a poll interval (1.5 s).
 
-Both fields live in memory (the worker, and the manager for outcomes no worker remembers). They are gone when the idle worker is reaped or pi-web restarts.
+Both fields live in memory (the worker, and the manager for outcomes no worker remembers). What only the worker knew (automatic compactions) is gone when it is reaped; the manager's memory of manual ones is gone when pi-web restarts.
 
 ### pi's English error text
 
@@ -95,7 +95,7 @@ pi reports compaction failures as prose. `piCompactionFailures` in `internal/rpc
 | Failed | `idle` | **Compact context** | Toast "Compaction failed: <pi's message>" |
 | Nothing to compact / already compacted / timed out / cancelled | `idle` | **Compact context** | A toast saying so |
 
-An outcome is announced once, in each tab that saw it happen. A tab opened afterwards stays quiet about it. Start and outcome also go to a polite live region.
+An outcome is announced once, in each tab that saw it happen. A tab opened afterwards stays quiet about it. Only an outcome with a newer `finishedAt` than the last one seen counts: once the idle worker is reaped, `compaction` goes back to the last manual outcome, which can be older than an automatic one already announced. Start and outcome also go to a polite live region.
 
 The status class while a manual compaction runs is `running compacting` (`COMPACTING_STATUS_CLASS`): `running` keeps the stop button and queueing, `compacting` tells `LiveReload` not to show the working cat.
 

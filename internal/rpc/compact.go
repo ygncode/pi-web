@@ -43,9 +43,14 @@ func classifyCompactionFailure(message string) (workers.CompactionState, workers
 }
 
 // compactionFailure builds the outcome for a failure message. pi prefixes the
-// message in its events but not in the command response.
+// message in its events but not in the command response. The two prefixes
+// dropped here only repeat what pi-web's own text says; "Context overflow
+// recovery failed:" stays, because it names the cause.
 func compactionFailure(message string) workers.Compaction {
-	message = strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(message), "Compaction failed:"))
+	message = strings.TrimSpace(message)
+	message = strings.TrimPrefix(message, "Compaction failed:")
+	message = strings.TrimPrefix(message, "Auto-compaction failed:")
+	message = strings.TrimSpace(message)
 	state, kind := classifyCompactionFailure(message)
 	outcome := workers.Compaction{State: state, Kind: kind}
 	if state == workers.CompactionFailed {
