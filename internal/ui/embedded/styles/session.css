@@ -3666,7 +3666,7 @@
     .step-object { font-family: var(--font-code); }
     /* --error alone is too weak for small text in some themes. */
     .activity-failed,
-    .step-failure { color: color-mix(in srgb, var(--error) 65%, var(--text)); }
+    .step-failure { color: color-mix(in srgb, var(--error) 55%, var(--text)); }
     .activity-spinner {
       flex: none;
       color: var(--accent);
