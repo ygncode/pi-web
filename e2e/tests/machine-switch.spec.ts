@@ -331,7 +331,10 @@ test.describe("switching machine in place", () => {
         await chooseFromRowMenu(await expandProject(page, to), "New");
         await expect.poll(() => Object.keys(sessionFiles(machines[to])).length).toBe(3);
         const created = Object.keys(sessionFiles(machines[to])).find((file) => !before.includes(file))!;
-        await expect(page).toHaveURL(url(sessionPath(to, created.split("/").at(-1)!)));
+        const id = created.split("/").at(-1)!;
+        await expect(page).toHaveURL(url(sessionPath(to, id)));
+        // The address changes first; the previous composer stays a moment.
+        await expect(page.locator("#pi-chat-composer")).toHaveAttribute("data-session-id", id);
         await sendMessage(page, "first words");
         await expect(messages(page)).toContainText("Stub reply: first words", { timeout: 20_000 });
         await expectNoReload();
