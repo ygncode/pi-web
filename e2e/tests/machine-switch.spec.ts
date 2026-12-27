@@ -933,12 +933,13 @@ test.describe("switching machine in place", () => {
           return scrolled.then(() => {});
         }, top);
       await expect(headings("hub")).toHaveCount(26);
-      await scrollTo(200);
+      // Less than the shortest viewport can scroll.
+      await scrollTo(150);
       await push(page, sessionPath("remote"));
       await expectOpen(page, "remote");
       await expect(headings("remote")).toHaveCount(26);
       if (view === "all machines") {
-        expect(await scrollTop()).toBe(200);
+        expect(await scrollTop()).toBe(150);
       } else {
         // Its own list, so its own position.
         expect(await scrollTop()).toBe(0);
@@ -946,10 +947,10 @@ test.describe("switching machine in place", () => {
       }
       await push(page, sessionPath("hub"));
       await expectOpen(page, "hub");
-      await expect.poll(scrollTop).toBe(200);
+      await expect.poll(scrollTop).toBe(150);
       await push(page, sessionPath("remote"));
       await expectOpen(page, "remote");
-      await expect.poll(scrollTop).toBe(view === "all machines" ? 200 : 90);
+      await expect.poll(scrollTop).toBe(view === "all machines" ? 150 : 90);
     });
   }
 
