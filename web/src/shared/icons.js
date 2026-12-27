@@ -27,6 +27,8 @@ import {
   EllipsisVertical,
   ExternalLink,
   FileDiff,
+  FilePlus,
+  FileText,
   Folder,
   FolderGit2,
   FolderOpen,
@@ -57,6 +59,7 @@ import {
   Send,
   Settings,
   Snowflake,
+  Sparkles,
   Square,
   SquarePen,
   Sun,
@@ -65,6 +68,7 @@ import {
   TextQuote,
   Trash2,
   TreePine,
+  Wrench,
   X,
 } from 'lucide';
 
@@ -177,6 +181,8 @@ export {
   EllipsisVertical,
   ExternalLink,
   FileDiff,
+  FilePlus,
+  FileText,
   Folder,
   FolderGit2,
   FolderOpen,
@@ -207,6 +213,7 @@ export {
   Send,
   Settings,
   Snowflake,
+  Sparkles,
   Square,
   SquarePen,
   Sun,
@@ -214,5 +221,6 @@ export {
   Terminal,
   TextQuote,
   Trash2,
+  Wrench,
   X,
 };

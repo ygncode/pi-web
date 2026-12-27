@@ -6,6 +6,7 @@
   // the `entry-<resultId>` anchor so annotations + scroll still work.
   import { shortenPath } from '../../session/render/session-format.js';
   import { getLanguageFromPath, str } from '../../session/render/entry-format.js';
+  import { isQuestionTool } from '../../session/activity/activity-rows.js';
   import ToolOutput, { toggleExpanded } from './ToolOutput.svelte';
   import AskQuestion from './AskQuestion.svelte';
 
@@ -39,11 +40,7 @@
 
   // read/write/edit/ls share a file-path arg; compute it once.
   const filePath = $derived(str(args.file_path ?? args.path));
-  const isAskQuestion = $derived(
-    call.name === 'ask_user_question' ||
-      call.name === 'pi_web_ask_user_question' ||
-      call.name === 'ask_question',
-  );
+  const isAskQuestion = $derived(isQuestionTool(call.name));
 </script>
 
 <!-- eslint-disable svelte/no-at-html-tags -- trusted: Lucide icon SVG and rendered session markdown -->

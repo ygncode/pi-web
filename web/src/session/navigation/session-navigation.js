@@ -9,9 +9,11 @@ export function createSessionNavigator({
   documentImpl = document,
   renderTree = () => {},
   onNavigate = () => {},
+  // The element that stands for an entry the page does not show itself.
+  findHiddenEntry = () => null,
   setTimeoutImpl = (fn, delay = 0) => setTimeout(fn, delay),
 } = {}) {
-  function navigateTo(targetId, scrollMode = 'target', scrollToEntryId = null) {
+  function navigateTo(targetId, scrollMode = 'target', scrollToEntryId = null, { openSteps = true } = {}) {
     // Updating the model's active leaf/target re-derives the path; <SessionContent>
     // re-renders #messages reactively. renderTree keeps the sidebar view state in
     // sync (filter/active highlight).
@@ -27,7 +29,9 @@ export function createSessionNavigator({
         content.scrollTop = content.scrollHeight;
       } else if (scrollMode === 'target') {
         const scrollTargetId = scrollToEntryId || targetId;
-        const targetEl = documentImpl.getElementById(`entry-${scrollTargetId}`);
+        const targetEl =
+          documentImpl.getElementById(`entry-${scrollTargetId}`) ||
+          findHiddenEntry(scrollTargetId, { openSteps });
         if (targetEl) {
           targetEl.scrollIntoView?.({ block: 'center' });
           if (scrollToEntryId) {

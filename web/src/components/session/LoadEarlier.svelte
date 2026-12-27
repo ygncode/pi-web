@@ -39,7 +39,9 @@
         fetchImpl: effectiveFetch,
       });
       if (added > 0 && !unmounted)
-        navigateTo?.(model.leafId, anchorId ? 'target' : 'bottom', anchorId || null);
+        navigateTo?.(model.leafId, anchorId ? 'target' : 'bottom', anchorId || null, {
+          openSteps: false,
+        });
     } catch (err) {
       error = err?.message || String(err);
     } finally {

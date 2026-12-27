@@ -1,11 +1,11 @@
 <script>
   import { onMount } from 'svelte';
 
-  // Click-to-zoom overlay for inline transcript images (.message-image) and
+  // Click-to-zoom overlay for transcript images (.message-image, .step-image) and
   // composer image attachments (.pi-chat-attachment-preview). A document-level
   // delegated listener catches clicks on those images wherever they render
   // (message pane, composer); clicking the overlay or pressing Escape closes it.
-  const ZOOMABLE_SELECTOR = '.message-image, .pi-chat-attachment-preview';
+  const ZOOMABLE_SELECTOR = '.message-image, .step-image, .pi-chat-attachment-preview';
 
   let open = $state(false);
   // null (not '') so the bound <img> drops its src attribute when closed.

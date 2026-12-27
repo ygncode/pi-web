@@ -6,15 +6,23 @@
   // re-apply toggle state, lazy-highlight pending code, and scroll — concerns the
   // imperative layer still owns.
   import { getSessionModel } from '../../session/session-context.js';
+  import ActivityLine from './ActivityLine.svelte';
   import SessionEntry from './SessionEntry.svelte';
 
-  let { model = getSessionModel(), afterRender = null, live = false } = $props();
+  // With an enabled `activity`, thoughts and tool calls show as one line per run.
+  let {
+    model = getSessionModel(),
+    activity = null,
+    afterRender = null,
+    live = false,
+  } = $props();
 
   let containerEl = $state(null);
 
   // Re-run post-render side effects whenever the rendered path changes.
   $effect(() => {
-    model.activePath;
+    if (activity?.enabled) activity.rows;
+    else model.activePath;
     if (containerEl && typeof afterRender === 'function') {
       afterRender(containerEl);
     }
@@ -22,7 +30,21 @@
 </script>
 
 <div id="messages-list" class="messages-list" bind:this={containerEl}>
-  {#each model.activePath as entry (entry.id)}
-    <SessionEntry {entry} {model} {live} />
-  {/each}
+  {#if activity?.enabled}
+    {#each activity.rows as row (row.id)}
+      {#if row.kind === 'activity'}
+        <ActivityLine
+          run={row}
+          isOpen={activity.openRun === row}
+          onToggle={(run) => activity.toggleRun(run)}
+        />
+      {:else}
+        <SessionEntry entry={row.entry} {model} {live} hidesSteps />
+      {/if}
+    {/each}
+  {:else}
+    {#each model.activePath as entry (entry.id)}
+      <SessionEntry {entry} {model} {live} />
+    {/each}
+  {/if}
 </div>

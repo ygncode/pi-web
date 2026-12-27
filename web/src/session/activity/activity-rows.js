@@ -1,0 +1,183 @@
+// Turns the entries of the open path into what the activity view shows: entries
+// that stay in the chat, and runs of agent work (thoughts and tool calls) that
+// become one line each. Pure; the wording is in step-words.js.
+
+const QUESTION_TOOLS = new Set(['ask_user_question', 'pi_web_ask_user_question', 'ask_question']);
+export const isQuestionTool = (name) => QUESTION_TOOLS.has(name);
+
+const ABORTED = /(^|\n)(Command|Operation) aborted\.?\s*$/;
+
+export function resultText(result) {
+  if (!Array.isArray(result?.content)) return '';
+  return result.content
+    .filter((block) => block?.type === 'text')
+    .map((block) => block.text)
+    .join('\n');
+}
+
+const resultKey = (entryId, callId) => `${entryId}\n${callId}`;
+
+/** Result entries by the message and id of their call: some models use an id again in a later message. */
+export function indexToolResults(entries) {
+  const results = new Map();
+  const askedIn = new Map();
+  for (const entry of entries) {
+    if (entry?.type !== 'message') continue;
+    const { role, content, toolCallId } = entry.message || {};
+    if (role === 'assistant' && Array.isArray(content)) {
+      for (const block of content) if (block?.type === 'toolCall') askedIn.set(block.id, entry.id);
+    } else if (role === 'toolResult' && askedIn.has(toolCallId)) {
+      results.set(resultKey(askedIn.get(toolCallId), toolCallId), entry);
+    }
+  }
+  return results;
+}
+
+const isVisibleBlock = (block) =>
+  (block?.type === 'text' && block.text?.trim()) ||
+  (block?.type === 'toolCall' && isQuestionTool(block.name));
+
+function isVisibleEntry(entry) {
+  switch (entry?.type) {
+    case 'message':
+      return entry.message?.role === 'user' || entry.message?.role === 'bashExecution';
+    case 'model_change':
+      return !entry.implicit;
+    case 'custom_message':
+      return Boolean(entry.display);
+    default:
+      return entry?.type === 'compaction' || entry?.type === 'branch_summary';
+  }
+}
+
+const time = (value) => {
+  const ms = typeof value === 'number' ? value : Date.parse(value);
+  return Number.isFinite(ms) ? ms : undefined;
+};
+
+const span = (from, to) => (from !== undefined && to >= from ? to - from : undefined);
+
+function callStep(entry, call, resultEntry, isOnlyCall) {
+  const result = resultEntry?.message;
+  const startedAt = time(entry.timestamp);
+  const endedAt = time(result?.timestamp);
+  let status = 'open';
+  if (result) status = 'done';
+  if (result?.isError) status = ABORTED.test(resultText(result)) ? 'cancelled' : 'failed';
+  if (!result && entry.message.stopReason === 'aborted') status = 'cancelled';
+  if (!result && entry.message.stopReason === 'error') status = 'interrupted';
+  return {
+    id: `call:${call.id}`,
+    kind: 'call',
+    entryId: entry.id,
+    resultEntryId: resultEntry?.id,
+    call,
+    result,
+    status,
+    startedAt,
+    endedAt,
+    // pi writes the message when its calls start, so older files, which have no
+    // durationMs, give the time of a call that ran alone. Calls that ran together
+    // may have waited for each other.
+    durationMs: result?.durationMs ?? (isOnlyCall ? span(startedAt, endedAt) : undefined),
+  };
+}
+
+function assistantRows(entry, results, addStep, addEntry) {
+  const { content, stopReason, timestamp } = entry.message;
+  const blocks = Array.isArray(content) ? content : [];
+  const callCount = blocks.filter((block) => block?.type === 'toolCall').length;
+  const hasText = blocks.some((block) => block?.type === 'text' && block.text?.trim());
+  let shown = false;
+  blocks.forEach((block, index) => {
+    if (isVisibleBlock(block)) {
+      if (!shown) addEntry(entry);
+      shown = true;
+    } else if (block?.type === 'thinking' && block.thinking?.trim()) {
+      addStep({
+        id: `thought:${entry.id}:${index}`,
+        kind: 'thought',
+        entryId: entry.id,
+        text: block.thinking,
+        status: 'done',
+        startedAt: time(timestamp),
+        // The file has one time for the whole message, so where a thought ended
+        // is not known once text follows.
+        endedAt: hasText ? undefined : time(entry.timestamp),
+      });
+    } else if (block?.type === 'toolCall') {
+      addStep(callStep(entry, block, results.get(resultKey(entry.id, block.id)), callCount === 1));
+    }
+  });
+  if (!shown && (stopReason === 'aborted' || stopReason === 'error')) addEntry(entry);
+}
+
+function finishRun(steps, { live, unknown }) {
+  const openStatus = live ? 'running' : unknown ? 'waiting' : 'interrupted';
+  const finished = steps.map((step) =>
+    step.status === 'open' ? { ...step, status: openStatus } : step,
+  );
+  const ends = finished.map((step) => step.endedAt).filter((end) => end !== undefined);
+  const { startedAt } = finished[0];
+  return {
+    kind: 'activity',
+    id: finished[0].id,
+    steps: finished,
+    live,
+    startedAt,
+    durationMs: ends.length ? span(startedAt, Math.max(...ends)) : undefined,
+  };
+}
+
+/**
+ * `runState` is about the end of the path: 'running' (the agent works on it),
+ * 'idle', or 'unknown' (not told yet, or the connection dropped).
+ */
+export function buildRows(path, { results = new Map(), runState = 'idle' } = {}) {
+  const rows = [];
+  let steps = [];
+  const endRun = (state = {}) => {
+    if (steps.length) rows.push(finishRun(steps, { live: false, unknown: false, ...state }));
+    steps = [];
+  };
+  const stepIds = new Set();
+  const addStep = (step) => {
+    const id = stepIds.has(step.id) ? `${step.id}:${step.entryId}` : step.id;
+    stepIds.add(id);
+    steps.push(id === step.id ? step : { ...step, id });
+  };
+  const addEntry = (entry) => {
+    endRun();
+    rows.push({ kind: 'entry', id: entry.id, entry });
+  };
+  for (const entry of path) {
+    if (entry?.type === 'message' && entry.message?.role === 'assistant')
+      assistantRows(entry, results, addStep, addEntry);
+    else if (isVisibleEntry(entry)) addEntry(entry);
+  }
+  endRun({ live: runState === 'running', unknown: runState === 'unknown' });
+  return rows;
+}
+
+const sameStep = (a, b) =>
+  a.id === b.id &&
+  a.status === b.status &&
+  a.text === b.text &&
+  a.result === b.result &&
+  a.call === b.call;
+
+function sameRow(a, b) {
+  if (a?.kind !== b.kind) return false;
+  if (a.kind === 'entry') return a.entry === b.entry;
+  return (
+    a.live === b.live &&
+    a.steps.length === b.steps.length &&
+    a.steps.every((step, index) => sameStep(step, b.steps[index]))
+  );
+}
+
+/** `next`, with every unchanged row of `previous` kept, so that only changed lines render. */
+export function keepUnchangedRows(previous, next) {
+  const byId = new Map(previous.map((row) => [row.id, row]));
+  return next.map((row) => (sameRow(byId.get(row.id), row) ? byId.get(row.id) : row));
+}
