@@ -73,10 +73,11 @@ const fileTool = (icon, running, done, summary) => ({
   summary: (steps) => counted(summary, distinctFiles(steps)),
 });
 
-function lineRange({ offset, limit } = {}) {
-  if (offset === undefined && limit === undefined) return '';
-  const from = offset ?? 1;
-  return `:${from}${limit === undefined ? '' : `-${from + limit - 1}`}`;
+function lineRange(args) {
+  const { offset, limit } = args || {};
+  if (!Number.isFinite(offset) && !Number.isFinite(limit)) return '';
+  const from = Number.isFinite(offset) ? offset : 1;
+  return `:${from}${Number.isFinite(limit) ? `-${from + limit - 1}` : ''}`;
 }
 
 const searchTool = {

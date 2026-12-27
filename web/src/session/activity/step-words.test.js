@@ -129,6 +129,22 @@ describe('steps', () => {
     expect(stepPreview(thought)).toBe('Checking the login');
   });
 
+  it('leaves terminal codes out of a preview', () => {
+    const output = '\x1b]0;title\x07\x1b[1;32m✓ 12 passed\x1b[0m\x1b[K';
+    expect(stepPreview(bash('x', { output }))).toBe('✓ 12 passed');
+    expect(stepPreview(bash('x', { output: 'a[0] [32m' }))).toBe('a[0] [32m');
+  });
+
+  it.each([
+    [{}, 'a.js'],
+    [{ limit: null, offset: null }, 'a.js'],
+    [{ offset: 5, limit: null }, 'a.js:5'],
+    [{ limit: 20 }, 'a.js:1-20'],
+    [{ offset: 5, limit: 20 }, 'a.js:5-24'],
+  ])('previews a read with %o as %s', (range, preview) => {
+    expect(stepPreview(step('read', { path: 'a.js', ...range }))).toBe(preview);
+  });
+
   it('says how a step failed', () => {
     const failed = (output) => stepFailure(bash('x', { output, status: 'failed' }));
     expect(failed('no\n\nCommand exited with code 127')).toBe('exit 127');
