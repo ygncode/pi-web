@@ -128,3 +128,34 @@ describe('applyHighlights', () => {
     expect(doc.querySelectorAll('mark.pi-annotation')).toHaveLength(1);
   });
 });
+
+describe('the same annotation in different views', () => {
+  const annotation = {
+    id: 'n',
+    anchorId: 'entry-a',
+    original: 'npm test',
+    startOffset: 6,
+    endOffset: 14,
+  };
+  const marks = (html) => {
+    document.body.innerHTML = `<div id="scope">${html}</div>`;
+    applyHighlights(document.getElementById('scope'), [annotation]);
+    return [...document.querySelectorAll('mark')].map((mark) => mark.textContent);
+  };
+
+  it('finds the text in a step, also when it is broken differently', () => {
+    expect(marks('<div data-anchor-id="entry-a">Command npm\n  test</div>')).toEqual([
+      'npm\n  test',
+    ]);
+  });
+
+  it('marks nothing in the chat when the text is in a hidden step', () => {
+    expect(marks('<div id="entry-a" data-hides-steps="true">An answer, long enough</div>')).toEqual(
+      [],
+    );
+  });
+
+  it('trusts the stored offsets for a whole entry', () => {
+    expect(marks('<div id="entry-a">01234 changed!</div>')).toEqual(['changed!']);
+  });
+});
