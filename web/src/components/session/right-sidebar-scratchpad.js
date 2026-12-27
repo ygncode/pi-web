@@ -3,7 +3,7 @@ import { apiUrl } from '../../shared/machine.js';
 
 // Requests wait for each other, so one that never answers must not hold up the rest.
 const REQUEST_LIMIT_MS = 20_000;
-const RETRY_MS = 10_000;
+const LOAD_RETRY_MS = 10_000;
 
 // The last request per machine and project; the next one waits for it. Shared,
 // because the next session of the same project opens while the previous one may
@@ -62,9 +62,15 @@ export function createScratchpadController({
     }
   }
 
-  function tryAgainLater(action) {
+  // Only loads are tried again by themselves. A save could replace what somebody
+  // else wrote meanwhile, so unsaved text waits for the next key press or leaving;
+  // load() would save it.
+  function loadAgainLater() {
     clearTimeout(retryTimer);
-    if (!left) retryTimer = setTimeout(action, RETRY_MS);
+    if (left) return;
+    retryTimer = setTimeout(() => {
+      if (!everLoaded || !isDirty()) void load();
+    }, LOAD_RETRY_MS);
   }
 
   function load() {
@@ -105,7 +111,7 @@ export function createScratchpadController({
       setStatus('Load failed', '');
       loading = false;
       if (announced) applyRemote(announced.content);
-      tryAgainLater(load);
+      loadAgainLater();
     } finally {
       loading = false;
     }
@@ -131,7 +137,6 @@ export function createScratchpadController({
       setStatus('Saved', 'saved');
     } catch {
       setStatus('Save failed', '');
-      tryAgainLater(save);
     }
   }
 

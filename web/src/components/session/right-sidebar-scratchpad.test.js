@@ -453,9 +453,11 @@ describe('createScratchpadController', () => {
 
     // Answers at once, unless `hang` says so. Like fetch, it gives up on the signal.
     let hang;
+    let offline;
     const fetchImpl = (url, { body, signal } = {}) => {
       const request = { url, body: body && JSON.parse(body) };
       requests.push(request);
+      if (offline) return Promise.reject(new TypeError('offline'));
       if (!hang(request)) {
         if (request.body) stored = request.body.content;
         return Promise.resolve(Response.json({ content: stored }));
@@ -490,10 +492,11 @@ describe('createScratchpadController', () => {
       stored = 'old';
       requests = [];
       hang = () => false;
+      offline = false;
     });
     afterEach(() => vi.useRealTimers());
 
-    it('sends the text again after a save that hangs, without another key press', async () => {
+    it('sends newer text that waits as soon as a save that hangs is given up', async () => {
       const page = openPage();
       await settle();
       hang = ({ body }) => !!body;
@@ -510,21 +513,69 @@ describe('createScratchpadController', () => {
       page.leave();
     });
 
-    it('goes on trying while the text is unsaved, and stops once it is', async () => {
+    it.each(['the next key press', 'leaving'])(
+      'keeps text unsaved after a save that hangs, and sends it with %s',
+      async (then) => {
+        const page = openPage();
+        await settle();
+        hang = ({ body }) => !!body;
+        page.type(' one');
+        await seconds(22);
+        expect(page.statusEl.textContent).toBe('Save failed');
+        expect(page.textarea.value).toBe('old one');
+        hang = () => false;
+        await seconds(60);
+        expect(posts()).toEqual(['old one']);
+        if (then === 'leaving') page.leave();
+        else page.type('!');
+        await seconds(1);
+        expect(stored).toBe(then === 'leaving' ? 'old one' : 'old one!');
+        if (then !== 'leaving') page.leave();
+      },
+    );
+
+    it('does not replace a change made elsewhere after a failed save', async () => {
       const page = openPage();
       await settle();
       hang = ({ body }) => !!body;
       page.type(' one');
       await seconds(22);
-      expect(page.statusEl.textContent).toBe('Save failed');
-      await seconds(60);
-      expect(posts().length).toBeGreaterThan(1);
       hang = () => false;
-      await seconds(40);
-      expect(stored).toBe('old one');
+      stored = 'changed elsewhere';
+      page.controller.applyRemote(stored);
       const sent = requests.length;
-      await seconds(120);
+      await seconds(60);
       expect(requests).toHaveLength(sent);
+      expect(stored).toBe('changed elsewhere');
+    });
+
+    it('nor does the retry of a load that had failed before that save', async () => {
+      const page = openPage();
+      await settle();
+      hang = () => true;
+      void page.controller.load();
+      await seconds(21);
+      expect(page.statusEl.textContent).toBe('Load failed');
+      offline = true;
+      page.type(' one');
+      await seconds(2);
+      expect(page.statusEl.textContent).toBe('Save failed');
+      offline = false;
+      hang = () => false;
+      stored = 'changed elsewhere';
+      await seconds(60);
+      expect(posts()).toEqual(['old one']);
+      expect(stored).toBe('changed elsewhere');
+    });
+
+    it('a retried load saves nothing when nobody typed', async () => {
+      hang = () => true;
+      const page = openPage();
+      await seconds(21);
+      hang = () => false;
+      await seconds(60);
+      expect(page.textarea.value).toBe('old');
+      expect(posts()).toEqual([]);
       page.leave();
     });
 
