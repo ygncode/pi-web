@@ -44,12 +44,14 @@ describe('session search/filter UI', () => {
   it('wires keyboard shortcuts outside editable targets', () => {
     const jsdom = new JSDOM('<body><p tabindex="0"></p></body>');
     const clearSearch = vi.fn();
+    const toggleActivityView = vi.fn();
     const toggleThinking = vi.fn();
     const toggleToolsVisibility = vi.fn();
     const toggleToolOutputs = vi.fn();
     setupSessionKeyboardShortcuts({
       documentImpl: jsdom.window.document,
       clearSearch,
+      toggleActivityView,
       toggleThinking,
       toggleToolsVisibility,
       toggleToolOutputs,
@@ -63,6 +65,13 @@ describe('session search/filter UI', () => {
     jsdom.window.document.dispatchEvent(new jsdom.window.KeyboardEvent('keydown', { key: 'p' }));
 
     expect(clearSearch).toHaveBeenCalled();
+    expect(toggleActivityView).not.toHaveBeenCalled();
+    jsdom.window.document.dispatchEvent(new jsdom.window.KeyboardEvent('keydown', { key: 'a' }));
+    // Cmd/Ctrl+A stays the browser's select all.
+    jsdom.window.document.dispatchEvent(
+      new jsdom.window.KeyboardEvent('keydown', { key: 'a', ctrlKey: true }),
+    );
+    expect(toggleActivityView).toHaveBeenCalledTimes(1);
     expect(toggleThinking).toHaveBeenCalled();
     expect(toggleToolOutputs).toHaveBeenCalledTimes(1);
     jsdom.window.document.dispatchEvent(
@@ -79,6 +88,7 @@ describe('session search/filter UI', () => {
     const dispose = setupSessionKeyboardShortcuts({
       documentImpl: jsdom.window.document,
       clearSearch,
+      toggleActivityView: vi.fn(),
       toggleThinking: vi.fn(),
       toggleToolsVisibility: vi.fn(),
       toggleToolOutputs: vi.fn(),

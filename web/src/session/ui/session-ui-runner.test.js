@@ -52,6 +52,21 @@ describe('session UI runner', () => {
     ui.dispose();
   });
 
+  it('switches the activity view with the A key and tells the host', () => {
+    const dom = new JSDOM(RUNNER_DOM);
+    const onActivityView = vi.fn();
+    const ui = runUi(dom, { onActivityView });
+    const press = () =>
+      dom.window.document.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'a' }));
+
+    press();
+    press();
+    expect(onActivityView.mock.calls).toEqual([[false], [true]]);
+    ui.dispose();
+    press();
+    expect(onActivityView).toHaveBeenCalledTimes(2);
+  });
+
   it('sets up markdown, sidebar, and toggles', () => {
     const dom = new JSDOM(
       '<body><button id="hamburger"></button><div id="sidebar"></div><div id="sidebar-overlay"></div><div id="sidebar-resizer"></div><button id="hide-sidebar" class="hide-sidebar"></button><input id="tree-search"><button class="filter-btn" data-filter="all"></button></body>',

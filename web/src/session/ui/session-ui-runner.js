@@ -15,6 +15,7 @@ export function setupSessionUi({
   getLeafId,
   setSearchQuery,
   navigateTo,
+  onActivityView,
 } = {}) {
   markdownApi.configureSessionMarkdown({ marked, hljs, escapeHtml });
   const safeMarkedParse = (text) => markdownApi.safeMarkedParse(text, { marked });
@@ -32,12 +33,14 @@ export function setupSessionUi({
     documentImpl,
     storage,
     sessionId,
+    onActivityView,
   });
   // Registered so the message-pane afterRender hook (session-content-runtime)
   // can re-apply persisted collapse/toggle state to new nodes.
   sessionRuntime.toggleState = toggleController;
 
   const attachHeaderHandlers = () => toggleController.attachHeaderHandlers();
+  const toggleActivityView = () => toggleController.toggleActivityView();
   const toggleThinking = () => toggleController.toggleThinking();
   const toggleToolsVisibility = () => toggleController.toggleToolsVisibility();
   const toggleToolOutputs = () => toggleController.toggleToolOutputs();
@@ -45,6 +48,7 @@ export function setupSessionUi({
   const disposeShortcuts = searchFiltersApi.setupSessionKeyboardShortcuts({
     documentImpl,
     clearSearch: () => searchFilterControls.clearAndNavigateBottom(),
+    toggleActivityView,
     toggleThinking,
     toggleToolsVisibility,
     toggleToolOutputs,

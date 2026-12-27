@@ -128,6 +128,7 @@ describe('matchesAction', () => {
   it('matches plain-key toggles on the key alone', () => {
     // Their handler owns the editable/modifier guard, so plain keys match
     // regardless of modifiers — preserving the prior t/o/p behavior.
+    expect(matchesAction('toggle-activity', ev('a'))).toBe(true);
     expect(matchesAction('toggle-thinking', ev('t'))).toBe(true);
     expect(matchesAction('toggle-thinking', ev('T', { shiftKey: true }))).toBe(true);
   });

@@ -145,6 +145,9 @@ export default {
   'session.shortcuts': 'Show keyboard shortcuts',
   'session.toggleScratchpad': 'Toggle scratchpad',
   'session.actions': 'Session actions',
+  'session.activityView': 'Activity',
+  'session.activityViewTitle': 'Turn the activity view on or off (A)',
+  'session.activityViewHelp': 'A activity view on/off',
   'session.loading': 'Loading session…',
   'session.notFound': 'Session not found',
   'session.loadFailed': 'Failed to load session',
@@ -450,6 +453,10 @@ export default {
   'settings.titleBuiltin': 'Built-in heuristic (no AI)',
 
   'settings.sessionDisplay': 'Session Display',
+  'settings.activityView': 'Activity view',
+  'settings.activityViewHint':
+    'Shows each run of thoughts and tool calls as one line in the chat. Click the line to see the steps.',
+  'settings.activityViewNote': 'While this is on, the next three settings have no effect.',
   'settings.thinkingExpanded': 'Show thinking by default',
   'settings.thinkingExpandedHint':
     'When on, model reasoning is expanded as sessions load. You can still toggle it per session from the header.',
