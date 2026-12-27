@@ -1,6 +1,7 @@
 import { apiUrl } from '../shared/machine.js';
 import { decodeBase64JSON } from '../session/data/session-data.js';
 import { t } from '../shared/i18n.js';
+import { machineGeneration } from '../shared/machine-generation.svelte.js';
 import { readSessionCache, writeSessionCache } from '../shared/route-cache.js';
 import { consumeSessionPrefetch } from './session-prefetch.js';
 
@@ -153,8 +154,9 @@ export async function loadSessionPageState({
   TextDecoderImpl,
 } = {}) {
   if (!sessionId) throw new Error(t('session.missingId'));
+  const generation = machineGeneration(machineId);
   const build = (data, scratchpad = '') => {
-    writeSessionCache(machineId, sessionId, data);
+    if (machineGeneration(machineId) === generation) writeSessionCache(machineId, sessionId, data);
     return {
       ...buildSessionPageState({ sessionId, data, scratchpad, btoaImpl, TextEncoderImpl }),
       data,

@@ -42,7 +42,7 @@
 
   let creatingSessionIn = $state('');
   // Kept with the machine: this list is rebuilt when the sidebar shows another one.
-  const { expandedProjects } = untrack(() => machineSessions(machineId));
+  const expandedProjects = $derived(machineSessions(machineId).expandedProjects);
   // How many sessions each project shows; scrolling its list shows more.
   const shownSessionCounts = new SvelteMap();
 

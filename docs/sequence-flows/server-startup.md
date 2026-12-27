@@ -58,6 +58,22 @@ This document traces the execution from `go run ./cmd/pi-web` to the first HTTP 
 
 ## Step-by-Step
 
+### 0. Environment file
+
+A pi-web that runs as a service gets every variable in `~/.config/pi-web/env`, and passes them on to the pi processes it starts:
+
+| OS | Who reads the file |
+|---|---|
+| Linux | systemd, `EnvironmentFile=` in `init/pi-web.service` |
+| macOS | pi-web itself, first thing in `Main` (`internal/app/env_file.go`), when launchd is its parent process |
+| Windows | the launcher that `install.ps1` writes; it takes values literally, without quoting |
+
+The macOS parser follows systemd's syntax: quotes and backslashes work, a `#` after a value belongs to the value, `$NAME` is not expanded, and a line with `export` is ignored. The file wins over variables that are already set. Ignored lines are logged by number, never with their content. The launchd plist holds no copies of the values; `/pi-web restart` and the restart in `internal/app/update.go` remove those that older versions made.
+
+A pi-web started by hand does not read the file on macOS or Linux.
+
+Package-level variables are initialized before `Main`, so a setting read there (`PI_WEB_LARGE_SESSION_*`) does not see the file on macOS.
+
 ### 1. CLI Flag Parsing
 
 ```go

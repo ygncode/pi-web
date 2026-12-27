@@ -166,7 +166,6 @@ describe('MachineSwitcher', () => {
     await fireEvent.click(option(''));
     expect(pushState).toHaveBeenLastCalledWith({}, '', '/session?id=hub-one');
     pushState.mockRestore();
-    machineSessions('').reset();
   });
 
   it('leaves this tab alone when a machine is opened in a new one', async () => {

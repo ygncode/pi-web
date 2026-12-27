@@ -32,7 +32,7 @@ function loadServiceWorker({ clients = [] } = {}) {
     },
   };
   const code = readFileSync(resolve(process.cwd(), '../internal/ui/embedded/assets/sw.js'), 'utf8');
-  vm.runInNewContext(code, { self }, { filename: 'internal/ui/embedded/assets/sw.js' });
+  vm.runInNewContext(code, { self, URL }, { filename: 'internal/ui/embedded/assets/sw.js' });
   return { listeners, notifications, badge };
 }
 
@@ -120,5 +120,23 @@ describe('push service worker notifications', () => {
     await Promise.all(waits);
 
     expect(badge.cleared).toBe(1);
+  });
+
+  it('focuses the tab of this pi-web, not the same session id on another machine', async () => {
+    const focused = [];
+    const tab = (url) => ({ url, focus: async () => focused.push(url) });
+    const { listeners } = loadServiceWorker({
+      clients: [
+        tab('http://localhost/m/pirc/session?id=s1'),
+        tab('http://localhost/session?id=s1&leafId=x'),
+      ],
+    });
+    const waits = [];
+    listeners.notificationclick({
+      notification: { close() {}, data: { sessionId: 's1' } },
+      waitUntil: (promise) => waits.push(promise),
+    });
+    await Promise.all(waits);
+    expect(focused).toEqual(['http://localhost/session?id=s1&leafId=x']);
   });
 });

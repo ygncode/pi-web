@@ -55,6 +55,12 @@ export function prefetchSessionSoon(machineId, id, delayMs = 80) {
   return () => clearTimeout(timer);
 }
 
+export function forgetMachinePrefetches(machineId) {
+  for (const key of [...inflight.keys()]) {
+    if (key.startsWith(keyOf(machineId, ''))) inflight.delete(key);
+  }
+}
+
 export function resetSessionPrefetch() {
   inflight.clear();
 }

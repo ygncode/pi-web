@@ -1,24 +1,14 @@
 <script>
   import { onDestroy, onMount } from 'svelte';
-  import {
-    icon,
-    CalendarClock,
-    FolderGit2,
-    PanelLeft,
-    Plus,
-    SquarePen,
-    MoreHorizontal,
-  } from '../../shared/icons.js';
+  import { icon, CalendarClock, Plus, SquarePen, MoreHorizontal } from '../../shared/icons.js';
   import { claimTitle } from '../../shared/document-title.js';
   import { t } from '../../shared/i18n.js';
   import { navigate, handleNavClick, backState } from '../../shared/navigation.js';
   import { apiUrl, pageUrl } from '../../shared/machine.js';
   import { viewMachine } from '../../shared/view-machine.svelte.js';
-  import { sessionModals, toggleProjects } from '../../session/session-modals.svelte.js';
-  import { syncTreeToggle, toggleSidebar } from '../../session/ui/sidebar.js';
   import { showToast } from '../../shared/toast.js';
   import { copyToClipboard } from '../../shared/clipboard.js';
-  import MachineSwitcher from '../machines/MachineSwitcher.svelte';
+  import SessionHeaderLeft from './SessionHeaderLeft.svelte';
   import { addressNamesSession } from '../../session/session-address.js';
   import { sessionTitle, setSessionTitle } from '../../session/session-title.svelte.js';
   let { title = 'Session', cwd = '', sessionId = '', sessionUUID = '' } = $props();
@@ -92,9 +82,6 @@
       newBtn.disabled = false;
     };
 
-    // The sidebar outlives this header; reflect its current collapsed state.
-    syncTreeToggle();
-
     resumeBtn?.addEventListener('click', onResume);
     newBtn?.addEventListener('click', onNew);
     return () => {
@@ -117,29 +104,7 @@
 </div>
 
 <div class="session-header-bar">
-  <div class="session-header-left">
-    <button
-      id="tree-toggle"
-      class="session-header-actions session-header-tree-toggle"
-      title={t('session.toggleTree')}
-      aria-label={t('session.toggleTree')}
-      aria-pressed="true"
-      onclick={() => toggleSidebar()}>{@html icon(PanelLeft, { size: 14 })}</button
-    >
-    <button
-      type="button"
-      class="session-header-projects"
-      data-manage-projects-btn
-      title={t('index.manageProjectsTitle')}
-      aria-label={t('index.manageProjectsTitle')}
-      aria-expanded={sessionModals.projects}
-      onclick={toggleProjects}
-      ><span class="session-header-projects-icon" aria-hidden="true"
-        >{@html icon(FolderGit2, { size: 14 })}</span
-      ><span class="session-header-projects-label">{t('index.manageProjects')}</span></button
-    >
-    <MachineSwitcher />
-  </div>
+  <SessionHeaderLeft />
   <span class="session-header-title" id="session-header-title">{sessionTitle.name || title}</span>
   <div class="session-header-right">
     <a

@@ -39,7 +39,8 @@
     try {
       const response = await createSession(trimmed, machineId);
       if (response?.ok && response.id) {
-        if (mounted) {
+        // Still here, also not on the way to another page.
+        if (mounted && window.location.pathname === pageUrl('/', machineId)) {
           navigate(pageUrl('/session?id=' + encodeURIComponent(response.id), machineId));
         }
         return;

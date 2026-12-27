@@ -57,6 +57,8 @@ export async function catchUpSessionReload({
   knownCount,
   knownHash = '',
   reload,
+  // The session does not exist any more. Without it a 404 reloads like any error.
+  onGone = null,
   fetchImpl = fetch,
 } = {}) {
   const url = apiUrl(
@@ -64,6 +66,11 @@ export async function catchUpSessionReload({
     machineId,
   );
   const response = await fetchImpl(url);
+  if (response.status === 404 && onGone) {
+    // The hub also answers 404, with a code, when it does not know the machine.
+    const { code } = await response.json().catch(() => ({}));
+    if (!code) return onGone();
+  }
   if (!response.ok) return reload();
   const data = await response.json();
   const rewritten = Boolean(knownHash) && typeof data?.hash === 'string' && data.hash !== knownHash;

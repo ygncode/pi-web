@@ -273,25 +273,8 @@ setup_macos() {
 
   info "pi-web will listen on localhost; if Tailscale is running, it will publish HTTPS with Tailscale Serve."
 
-  # Pass the generated environment to launchd. This includes PI_WEB_TOKEN and
-  # PATH so pi-web can find `pi` when serving browser chat requests.
-  local env_file="${HOME}/.config/pi-web/env"
-  if [[ -f "$env_file" ]]; then
-    local env_xml=""
-    while IFS='=' read -r key value; do
-      [[ -z "$key" || "$key" == \#* ]] && continue
-      case "$key" in
-        PI_WEB_TOKEN|PI_WEB_HEADLESS|PI_CODING_AGENT_DIR|PATH) ;;
-        *) continue ;;
-      esac
-      value="$(printf '%s' "$value" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g; s/"/\&quot;/g')"
-      env_xml="${env_xml}        <key>${key}</key>\n        <string>${value}</string>\n"
-    done < "$env_file"
-
-    if [[ -n "$env_xml" ]]; then
-      perl -0pi -e "s|</dict>\s*</plist>|    <key>EnvironmentVariables</key>\n    <dict>\n${env_xml}    </dict>\n</dict>\n</plist>|" "$generated"
-    fi
-  fi
+  # The environment is not copied into the plist: pi-web reads
+  # ~/.config/pi-web/env itself (see internal/app/env_file.go).
 
   # Check if plist changed
   if [[ -f "$plist_dst" ]]; then

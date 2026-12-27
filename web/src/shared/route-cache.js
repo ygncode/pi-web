@@ -39,6 +39,10 @@ export function writeSessionCache(machineId, id, data) {
   if (sessions.size > MAX_SESSIONS) sessions.delete(sessions.keys().next().value);
 }
 
+export function forgetSessionCache(machineId, id) {
+  sessions.delete(sessionKey(machineId, id));
+}
+
 export function forgetMachineSessionCache(machineId) {
   for (const key of [...sessions.keys()]) {
     if (key.startsWith(sessionKey(machineId, ''))) sessions.delete(key);

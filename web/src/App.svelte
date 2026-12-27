@@ -14,7 +14,8 @@
   import { currentMachineId, routePath } from './shared/machine.js';
   import { machinesStore, refreshMachines } from './shared/machines-store.svelte.js';
   import { setPageMachine } from './shared/view-machine.svelte.js';
-  import { machineSessions } from './index/machine-sessions.svelte.js';
+  import { raiseMachineGeneration } from './shared/machine-generation.svelte.js';
+  import { forgetMachinePrefetches } from './routes/session-prefetch.js';
   import { syncOtherMachines } from './index/other-machines.svelte.js';
   import { forgetMachineSessionCache } from './shared/route-cache.js';
   import { settleConfirm } from './shared/confirm-dialog.svelte.js';
@@ -95,6 +96,8 @@
     const done = machineErrorFromProbe(id, { signal: AbortSignal.timeout?.(12_000) }).then(
       (code) => {
         if (probe?.done === done) probe = null;
+        // A lookup for "/" that failed while it was away is worth another try.
+        if (code === '' && machineErrorCode && id === machineId) homeRedirectFailed = false;
         if (code !== null) machineErrors.set(id, code);
         if (!code) openedMachines.add(id);
       },
@@ -202,11 +205,13 @@
     untrack(() => {
       for (const [id, url] of knownUrls) {
         if (urls.get(id) === url) continue;
-        machineSessions(id).reset();
+        raiseMachineGeneration(id);
         forgetMachineSessionCache(id);
+        forgetMachinePrefetches(id);
       }
     });
     knownUrls = urls;
+    untrack(syncOtherMachines);
   });
 
   const showsSession = (somePath) => ['/', '/session'].includes(routePath(somePath));

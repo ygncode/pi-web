@@ -227,14 +227,19 @@
       triggerReload();
     });
 
+    // Only when the page opens: it may show what this tab remembered.
+    let opened = false;
     const liveConnection = setupSessionLiveConnection({
       documentImpl,
       windowImpl,
       sessionId: sessId,
       machineId,
       onReload: triggerReload,
-      onOpen: () =>
-        catchUpSessionReload({
+      onOpen: () => {
+        const onGone = opened ? null : runtime.onSessionGone;
+        opened = true;
+        return catchUpSessionReload({
+          onGone,
           sessionId: sessId,
           machineId,
           // Loaded entries are a contiguous tail starting at model.from.
@@ -249,7 +254,8 @@
           fetchImpl,
         }).catch((err) => {
           console.error('Live catch-up failed:', err);
-        }),
+        });
+      },
       onChatPreview: renderChatPreview,
       onAnnotations: (list) => sessionRuntime.annotations?.setAnnotations(list),
     });

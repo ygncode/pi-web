@@ -138,6 +138,7 @@
     if (textarea) cleanups.push(scratchpadController.bind());
     const scratchpadEvents = createAppEvents({
       event: 'scratchpad',
+      machineId,
       onEvent: (payload) => {
         if (!payload || payload.project !== notesProject) return;
         scratchpadController.applyRemote(payload.content ?? '');

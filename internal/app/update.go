@@ -117,14 +117,15 @@ func windowsRestartScript() string {
 		os.Getpid(), psQuote(launcher), psQuote(`"`+launcher+`"`), psQuote(exe))
 }
 
-// darwinRestartScript mirrors the extension's `/pi-web restart`: re-bootstrap
-// the launchd job, preserving the PI_WEB_TOKEN from the env file, then kick it.
+// darwinRestartScript is the same as in the extension's `/pi-web restart`: load
+// the launchd job again and start it. pi-web reads ~/.config/pi-web/env itself
+// (see loadEnvFile), so the script only removes copies that older versions made.
 const darwinRestartScript = `plist="$HOME/Library/LaunchAgents/com.pi-web.plist"
 if [ ! -f "$plist" ]; then exit 127; fi
-env_file="$HOME/.config/pi-web/env"
-token="$(awk -F= '$1 == "PI_WEB_TOKEN" { sub(/^[^=]*=/, ""); print; exit }' "$env_file" 2>/dev/null || true)"
-if [ -n "$token" ]; then
-  launchctl setenv PI_WEB_TOKEN "$token" 2>/dev/null || true
+/usr/libexec/PlistBuddy -c "Delete :EnvironmentVariables:PI_WEB_HEADLESS" "$plist" 2>/dev/null || true
+if grep -q '^PI_WEB_TOKEN=.' "$HOME/.config/pi-web/env" 2>/dev/null; then
+  /usr/libexec/PlistBuddy -c "Delete :EnvironmentVariables:PI_WEB_TOKEN" "$plist" 2>/dev/null || true
+  launchctl unsetenv PI_WEB_TOKEN 2>/dev/null || true
 fi
 launchctl bootout "gui/$(id -u)" "$plist" 2>/dev/null || launchctl unload "$plist" 2>/dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$plist" 2>/dev/null || launchctl load "$plist"

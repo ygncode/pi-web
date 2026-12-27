@@ -16,6 +16,7 @@ export function createScratchpadController({
 } = {}) {
   let saveTimer = null;
   let loading = false;
+  let everLoaded = false;
   const savesKey = JSON.stringify([machineId, projectPath]);
   let lastSaved = textarea ? textarea.value : '';
 
@@ -29,6 +30,8 @@ export function createScratchpadController({
     if (!projectPath || !textarea) return;
     if (isDirty()) return save();
     loading = true;
+    const before = textarea.value;
+    let typedMeanwhile = false;
     try {
       if (saves.has(savesKey)) await saves.get(savesKey);
       const res = await fetchImpl(
@@ -37,14 +40,19 @@ export function createScratchpadController({
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       const content = data.content ?? '';
-      textarea.value = content;
+      typedMeanwhile = textarea.value !== before;
+      if (!typedMeanwhile) textarea.value = content;
+      // Typed before the notes were ever shown: add to them, never replace them.
+      else if (!everLoaded && content) textarea.value = `${content}\n${textarea.value}`;
       lastSaved = content;
-      setStatus('Saved', 'saved');
+      everLoaded = true;
+      if (!typedMeanwhile) setStatus('Saved', 'saved');
     } catch {
       setStatus('Load failed', '');
     } finally {
       loading = false;
     }
+    if (typedMeanwhile) await save();
   }
 
   // One request at a time: a slower, older one must not land last.
@@ -83,6 +91,7 @@ export function createScratchpadController({
   }
 
   function adoptCurrentValue() {
+    everLoaded = true;
     if (textarea) lastSaved = textarea.value;
   }
 
