@@ -249,9 +249,19 @@ export function setupSlashCommands({
     insert(item.dataset.insert || '');
   });
 
-  documentImpl.addEventListener('click', (event) => {
+  const onDocumentClick = (event) => {
     if (isOpen() && !popup.contains(event.target) && event.target !== textarea) close();
-  });
+  };
+  documentImpl.addEventListener('click', onDocumentClick);
 
-  return { handleKeydown, open, close, isOpen, refresh };
+  return {
+    handleKeydown,
+    open,
+    close,
+    isOpen,
+    refresh,
+    dispose: () => {
+      documentImpl.removeEventListener('click', onDocumentClick);
+    },
+  };
 }

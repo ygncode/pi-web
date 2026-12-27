@@ -1,25 +1,21 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import {
-  cancelChat,
-  chatUrl,
-  getCommands,
-  getFiles,
-  getWorkerStatus,
-  listModels,
-  compactSession,
-  sendChat,
-  setModel,
-  setThinkingLevel,
-} from './chat-api.js';
+import { chatUrl, createChatApi } from './chat-api.js';
+
+const { compactSession, getCommands, getFiles, listModels } = createChatApi({ machineId: '' });
 
 describe('chat api helpers', () => {
   afterEach(() => window.history.replaceState({}, '', '/'));
   it('builds encoded session URLs', () => {
-    expect(chatUrl('/api/chat', 'session 1.jsonl')).toBe('/api/chat?id=session%201.jsonl');
+    expect(chatUrl('/api/chat', 'session 1.jsonl', '')).toBe('/api/chat?id=session%201.jsonl');
   });
 
-  it.each(['', '/m/pirc'])('wraps chat endpoints under %s', async (prefix) => {
-    window.history.replaceState({}, '', `${prefix}/session?id=s.jsonl`);
+  it.each([
+    ['', ''],
+    ['/m/pirc', 'pirc'],
+  ])('wraps chat endpoints under "%s", whatever the address says', async (prefix, machineId) => {
+    window.history.replaceState({}, '', '/m/other/session?id=s.jsonl');
+    const { cancelChat, getWorkerStatus, listModels, sendChat, setModel, setThinkingLevel } =
+      createChatApi({ machineId });
     const fetchImpl = vi.fn(() => Promise.resolve(new Response('{}')));
     const body = new FormData();
 

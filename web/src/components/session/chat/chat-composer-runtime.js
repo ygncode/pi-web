@@ -21,6 +21,7 @@ import { createComposerSendState } from './composer-send-state.js';
 import { getComposerStorage } from './composer-storage.js';
 import { navigateInitialChatLeaf } from './initial-navigation.js';
 import { ChatToolbarState } from './chat-toolbar-state.svelte.js';
+import { addDraftToComposer, openDraft, returnDraft } from './draft-store.js';
 import { setupChatSubmission } from './chat-submit.js';
 import { setupSteerQueue } from './steer-queue.js';
 import { QueueStore } from './queue-store.svelte.js';
@@ -38,6 +39,7 @@ export function runChatComposer({
   navigateTo = () => {},
   escapeHtml = (text) => String(text),
   chatApi,
+  machineId,
   chatSelectors = { THINKING_LEVELS },
   modelSelector = { setupModelSelector },
   thinkingSelector = { setupThinkingLevelSelector },
@@ -116,7 +118,7 @@ export function runChatComposer({
     setKnownThinkingLevel: toolbar.setKnownThinkingLevel,
   });
 
-  const disposers = [];
+  const disposers = [contextUsage.dispose, () => compaction?.dispose?.()];
 
   function setupPiChatComposer() {
     const form = document.getElementById('pi-chat-composer');
@@ -134,11 +136,13 @@ export function runChatComposer({
       expandButton,
     } = getComposerElements({ documentImpl: document, form });
 
-    const { update: updateComposerHeightVar } = setupComposerHeightVar({
-      documentImpl: document,
-      windowImpl: window,
-      form,
-    });
+    const { update: updateComposerHeightVar, dispose: disposeComposerHeight } =
+      setupComposerHeightVar({
+        documentImpl: document,
+        windowImpl: window,
+        form,
+      });
+    disposers.push(disposeComposerHeight);
 
     // Expand/collapse the composer for larger typing area. State persists
     // per-session in localStorage.
@@ -182,11 +186,25 @@ export function runChatComposer({
 
     setupComposerExpansion({
       sessionId,
+      machineId,
       shell,
       expandButton,
       textarea,
       storage: getComposerStorage({ windowImpl: window }),
       onHeightChange: updateComposerHeightVar,
+    });
+
+    const draftOwner = { machineId, sessionId };
+    const closeDraft = openDraft(draftOwner, (draft) =>
+      addDraftToComposer(draft, { textarea, attachments, autoResizeTextarea, updateSendEnabled }),
+    );
+    disposers.push(() => {
+      closeDraft({
+        text: textarea?.value || '',
+        files: attachments.files(),
+        textAttachments: attachments.textAttachments(),
+      });
+      attachments.dispose();
     });
 
     function setStatus(text, cls) {
@@ -220,9 +238,12 @@ export function runChatComposer({
       isCompacting: () => !!compaction?.isCompacting,
       requestCompaction: (instructions) => compaction?.request(instructions) ?? false,
       queueDraft: () => steerQueue?.enqueueFromComposer(),
+      returnDraft: (draft) => returnDraft(draftOwner, draft),
       FormDataImpl: FormData,
       CustomEventImpl: CustomEvent,
     });
+
+    disposers.push(submission.dispose);
 
     const askQuestionHandlers = setupAskQuestionHandlers({
       documentImpl: document,
@@ -241,6 +262,7 @@ export function runChatComposer({
       queueApi,
       getLiveEntries,
       compactBlocked: () => compaction?.blockedMessage || '',
+      returnDraft: (draft) => returnDraft(draftOwner, draft),
     });
     disposers.push(steerQueue.dispose);
 
@@ -304,6 +326,14 @@ export function runChatComposer({
     _thinkingSelectorApi = selectorLoaders.loadThinkingSelector();
     _slashSelectorApi = selectorLoaders.loadSlashSelector();
     _mentionSelectorApi = selectorLoaders.loadMentionSelector();
+    for (const selector of [
+      _modelSelectorApi,
+      _thinkingSelectorApi,
+      _slashSelectorApi,
+      _mentionSelectorApi,
+    ]) {
+      disposers.push(() => selector?.dispose?.());
+    }
   }
 
   if (document.readyState === 'loading') {
