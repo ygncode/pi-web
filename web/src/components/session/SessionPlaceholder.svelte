@@ -1,7 +1,8 @@
 <script>
   // Header and content column while a session loads or cannot be shown. The header
   // keeps its place and stays usable; the title is the one the sidebar knows.
-  import { onMount } from 'svelte';
+  import { onDestroy, onMount } from 'svelte';
+  import { claimTitle } from '../../shared/document-title.js';
   import { t } from '../../shared/i18n.js';
   import { machineSessions } from '../../index/machine-sessions.svelte.js';
   import SessionHeaderLeft from './SessionHeaderLeft.svelte';
@@ -9,6 +10,10 @@
   let { machineId = '', sessionId = '', children } = $props();
 
   const title = $derived(machineSessions(machineId).index.session(sessionId)?.name || '');
+
+  const pageTitle = claimTitle();
+  $effect(() => pageTitle.set(title));
+  onDestroy(pageTitle.release);
 
   // Avoid flashing the indicator on fast loads.
   let slow = $state(false);

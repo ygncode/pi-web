@@ -58,10 +58,17 @@ export function machineStartUrl(machineId) {
   return pageUrl(sessionId ? `/session?id=${encodeURIComponent(sessionId)}` : '/', machineId);
 }
 
+// One small list per machine, only from machines that can answer.
+export async function loadMachineList({ id, status, current }) {
+  if (current || !['ready', 'pi_not_ready'].includes(status)) return false;
+  const { index } = machineSessions(id);
+  if (!index.loaded) await index.refresh();
+  return true;
+}
+
 // The user is about to open this machine: fetch what it will show first.
-export async function prepareMachine({ id, status, current }) {
-  if (current || !['ready', 'pi_not_ready'].includes(status)) return;
-  const sessions = machineSessions(id);
-  if (!sessions.index.loaded) await sessions.index.refresh();
-  prefetchSession(id, sessions.startSessionId());
+export async function prepareMachine(entry) {
+  if (await loadMachineList(entry)) {
+    prefetchSession(entry.id, machineSessions(entry.id).startSessionId());
+  }
 }

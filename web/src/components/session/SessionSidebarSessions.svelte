@@ -14,6 +14,7 @@
   } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
   import { handleNavClick } from '../../shared/navigation.js';
+  import { keepScroll } from '../../shared/keep-scroll.svelte.js';
   import { pageUrl } from '../../shared/machine.js';
   import { pageMachineId } from '../../shared/view-machine.svelte.js';
   import {
@@ -161,6 +162,11 @@
       },
     ];
   }
+
+  keepScroll(
+    () => sessionListEl,
+    () => `${machine.id}/${selectedProject}`,
+  );
 
   function showPage(nextPage) {
     currentPage = nextPage;

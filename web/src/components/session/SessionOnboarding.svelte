@@ -4,6 +4,7 @@
   // conversation. Once a session exists, "/" opens the latest one instead.
   import { onMount, tick } from 'svelte';
   import { icon, CalendarClock, Settings } from '../../shared/icons.js';
+  import { claimTitle } from '../../shared/document-title.js';
   import { t } from '../../shared/i18n.js';
   import { navigate, handleNavClick, backState } from '../../shared/navigation.js';
   import { pageUrl } from '../../shared/machine.js';
@@ -52,15 +53,14 @@
   }
 
   onMount(() => {
-    const previousTitle = document.title;
-    document.title = 'Pi Web';
+    const pageTitle = claimTitle('Pi Web');
     fetchRecent(machineId)
       .then((response) => (recent = (response?.locations || []).slice(0, 10)))
       .catch(() => {});
     pathInput?.focus();
     return () => {
       mounted = false;
-      document.title = previousTitle;
+      pageTitle.release();
     };
   });
 </script>

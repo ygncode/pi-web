@@ -18,6 +18,10 @@
     hydrateSessionModel,
     createLiveSessionRuntime,
   } from '../session/page/session-page-model.js';
+  import {
+    restoreReadingPosition,
+    watchReadingPosition,
+  } from '../session/page/reading-position.js';
   import { startSessionPageRuntime } from '../session/page/session-page-runtime.js';
   import { setSessionModel } from '../session/session-context.js';
   import { resetSessionModals } from '../session/session-modals.svelte.js';
@@ -73,12 +77,12 @@
   let dataEl = $state(null);
 
   onMount(() => {
-    const previousTitle = document.title;
     let active = true;
     let disposeRuntime = null;
     // The raw /api/session reply this view was built from; on leave it is
     // cached with the live model's newer entries so a revisit opens current.
     let loadedData = null;
+    let stopWatchingPosition = () => {};
     // For ?leafId= and ?targetId=. The URL may already name the next session.
     const urlSessionId = new URLSearchParams(window.location.search).get('id') || '';
     const locationSearch =
@@ -95,7 +99,6 @@
         loadedData = state.data;
         sessionUUID = state.sessionUUID;
         title = state.title;
-        document.title = title;
         cwd = state.cwd;
         scratchpad = state.scratchpad;
         payloadBase64 = state.payloadBase64;
@@ -116,9 +119,19 @@
         // Svelte does not interpolate mustache tags inside a <script> raw-text
         // element, so the embedded session payload must be assigned directly.
         if (dataEl) dataEl.textContent = payloadBase64;
+        // A link to an entry wins over where the user was reading.
+        const linked = sessionModel.urlLeafId || sessionModel.urlTargetId;
+        const restored =
+          !linked && restoreReadingPosition({ machineId, sessionId, documentImpl: document });
+        stopWatchingPosition = watchReadingPosition({
+          machineId,
+          sessionId,
+          documentImpl: document,
+        });
         disposeRuntime = startSessionPageRuntime({
           sessionId,
           machineId,
+          keepScroll: restored,
           applyLazyHighlighting,
           windowImpl: window,
           documentImpl: document,
@@ -152,12 +165,12 @@
             loadedData.name,
         });
       }
+      stopWatchingPosition();
       disposeRuntime?.();
       onSessionLeave(sessionModel);
       resetSessionModals();
       resetSessionRuntime();
       resetSessionRuntimeContext();
-      document.title = previousTitle;
     };
   });
 </script>

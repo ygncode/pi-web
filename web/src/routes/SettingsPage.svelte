@@ -13,6 +13,7 @@
   import SessionsListSettings from '../components/settings/SessionsListSettings.svelte';
   import SchedulesPanel from '../components/schedules/SchedulesPanel.svelte';
   import { hasSeveralMachines, machineEntries } from '../components/machines/machine-entries.js';
+  import { claimTitle } from '../shared/document-title.js';
   import { t } from '../shared/i18n.js';
   import { navigate } from '../shared/navigation.js';
   import { pageUrl, routePath } from '../shared/machine.js';
@@ -158,8 +159,7 @@
   }
 
   onMount(() => {
-    const previousTitle = document.title;
-    document.title = `${t('settings.title')} — Pi Web`;
+    const pageTitle = claimTitle(`${t('settings.title')} — Pi Web`);
 
     try {
       const ref = document.referrer;
@@ -211,7 +211,7 @@
     } catch {}
     return () => {
       writeRouteCache(cacheKey, $state.snapshot(settings));
-      document.title = previousTitle;
+      pageTitle.release();
       clearTimeout(savedTimer);
       mq?.removeEventListener('change', updateMobile);
       settingsEvents.cleanup?.();

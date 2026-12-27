@@ -3,6 +3,8 @@
   import { t } from '../../shared/i18n.js';
   import { handleNavClick } from '../../shared/navigation.js';
   import { pageUrl } from '../../shared/machine.js';
+  import { showsAllMachines } from '../../index/other-machines.svelte.js';
+  import { keepScroll } from '../../shared/keep-scroll.svelte.js';
   import { pageMachineId } from '../../shared/view-machine.svelte.js';
   import { getSpinnerConfig } from '../../session/live/chat-preview.js';
   import { createSessionOn } from '../../session/sidebar-actions.svelte.js';
@@ -20,6 +22,12 @@
     runningSessionProjects = null,
     unseenDoneSessionIds = null,
   } = $props();
+
+  let listEl = $state(null);
+  keepScroll(
+    () => listEl,
+    () => (showsAllMachines() ? 'all' : pageMachineId()),
+  );
 
   let spinnerChar = $state('');
   let spinnerStyle = $state('');
@@ -56,7 +64,7 @@
 
 <!-- eslint-disable svelte/no-at-html-tags -- trusted: Lucide icon SVG -->
 
-<div class="sidebar-projects-list">
+<div class="sidebar-projects-list" bind:this={listEl}>
   {#each machines as machine (machine.id)}
     {@const running = machine.current ? runningSessionIds : machine.running}
     <SidebarMachineGroup

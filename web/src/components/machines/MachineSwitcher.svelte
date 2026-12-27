@@ -19,6 +19,7 @@
     hasSeveralMachines,
     machineEntries,
     machineStartUrl,
+    loadMachineList,
     prepareMachine,
     machineStatusLabel,
     viewedMachineName,
@@ -38,6 +39,8 @@
 
   async function openMenu() {
     refreshMachines();
+    // So that the sidebar is not empty when one of them is chosen.
+    for (const entry of entries) loadMachineList(entry);
     open = true;
     await tick();
     const rect = buttonEl.getBoundingClientRect();

@@ -8,7 +8,10 @@ import {
   machinesStore,
   refreshMachines,
 } from '../../shared/machines-store.svelte.js';
-import { machineSessions } from '../../index/machine-sessions.svelte.js';
+import {
+  machineSessions,
+  resetMachineSessionsForTests,
+} from '../../index/machine-sessions.svelte.js';
 import { otherMachines, showAllMachines } from '../../index/other-machines.svelte.js';
 import { jsonResponse, pirc, resetMachines, setMachines } from './machines.test-helpers.js';
 
@@ -35,6 +38,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
+  resetMachineSessionsForTests();
   addMachineSheet.open = false;
   resetMachines();
   vi.unstubAllGlobals();
@@ -69,7 +73,10 @@ describe('MachineSwitcher', () => {
     expect(option('').getAttribute('aria-checked')).toBe('true');
     expect(option('pirc').getAttribute('href')).toBe('/m/pirc/');
     expect(option('pirc').getAttribute('aria-checked')).toBe('false');
-    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual([
+      '/api/machines',
+      '/m/pirc/api/session-index',
+    ]);
   });
 
   it('keeps "This machine" on the hub while viewing another machine', async () => {

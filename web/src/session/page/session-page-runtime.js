@@ -23,6 +23,8 @@ export async function navigateInitially({
   navigateTo,
   fetchImpl,
   isDisposed = () => false,
+  // The page already shows the place where the user was reading.
+  keepScroll = false,
 }) {
   const leafId = model.currentLeafId;
   const targetId = model.urlTargetId || null;
@@ -51,13 +53,14 @@ export async function navigateInitially({
     // Reconciling moved the leaf to its newest descendant; the link wins.
     model.leafId = leafId;
   }
-  navigateTo(leafId, targetId ? 'target' : 'bottom', targetId);
+  navigateTo(leafId, keepScroll ? 'none' : targetId ? 'target' : 'bottom', targetId);
 }
 
 export function startSessionPageRuntime({
   sessionId,
   machineId,
   applyLazyHighlighting,
+  keepScroll = false,
   windowImpl = window,
   documentImpl = document,
   runtime = getSessionRuntime(),
@@ -124,6 +127,7 @@ export function startSessionPageRuntime({
     navigateTo,
     fetchImpl: windowImpl.fetch?.bind(windowImpl),
     isDisposed: () => disposed,
+    keepScroll,
   });
 
   const disposeGlobals = setupSessionGlobals({ windowImpl, documentImpl, sessionId, machineId });

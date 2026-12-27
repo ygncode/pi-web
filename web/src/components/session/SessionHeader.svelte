@@ -1,5 +1,5 @@
 <script>
-  import { onMount } from 'svelte';
+  import { onDestroy, onMount } from 'svelte';
   import {
     icon,
     CalendarClock,
@@ -9,6 +9,7 @@
     SquarePen,
     MoreHorizontal,
   } from '../../shared/icons.js';
+  import { claimTitle } from '../../shared/document-title.js';
   import { t } from '../../shared/i18n.js';
   import { navigate, handleNavClick, backState } from '../../shared/navigation.js';
   import { apiUrl, pageUrl } from '../../shared/machine.js';
@@ -27,9 +28,9 @@
   // renames/auto-titling update the store, which this component renders and
   // mirrors into document.title.
   $effect(() => setSessionTitle(title, sessionId, machineId));
-  $effect(() => {
-    if (sessionTitle.name) document.title = sessionTitle.name;
-  });
+  const pageTitle = claimTitle();
+  $effect(() => pageTitle.set(sessionTitle.name));
+  onDestroy(pageTitle.release);
 
   // Resume ("Terminal") + New Session behavior, absorbed from the former
   // live/resume-button.js and live/new-session-button.js (Svelte migration

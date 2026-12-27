@@ -1,6 +1,7 @@
 <script>
   // In place of the content of a machine that cannot be used. `code` is the proxy's
   // error code: machine_unknown, machine_offline or machine_unauthorized.
+  import { claimTitle } from '../../shared/document-title.js';
   import { t } from '../../shared/i18n.js';
   import { pageUrl } from '../../shared/machine.js';
   import { handleNavClick } from '../../shared/navigation.js';
@@ -30,9 +31,8 @@
   const buttonClass = (action) => (action === message.primary ? 'btn-primary' : 'btn-secondary');
 
   $effect(() => {
-    const previousTitle = document.title;
-    document.title = `${title} — Pi Web`;
-    return () => (document.title = previousTitle);
+    const pageTitle = claimTitle(`${title} — Pi Web`, { covers: true });
+    return pageTitle.release;
   });
 </script>
 
