@@ -763,6 +763,62 @@ export default {
   'machines.retry': 'Réessayer',
   'machines.backToThis': 'Revenir à cette machine',
   'machines.openSettings': 'Ouvrir les paramètres des machines',
+  'machines.updates': 'Mises à jour',
+  'machines.updatesHint': 'Installez ici la dernière version de pi-web sur vos machines.',
+  'machines.updateAvailable': 'Mise à jour disponible : {version}',
+  'machines.upToDate': 'À jour',
+  'machines.devBuild': 'Version de développement',
+  'machines.versionsFailed': 'Impossible de charger les versions : {error}',
+  'machines.update': 'Mettre à jour',
+  'machines.updateMachine': 'Mettre à jour {name}',
+  'machines.updateAll': 'Tout mettre à jour',
+  'machines.confirmUpdate': 'Mettre à jour pi-web sur {name} ?',
+  'machines.confirmUpdateAll': 'Mettre à jour pi-web sur ces machines ?',
+  'machines.confirmOrder':
+    'Dans cet ordre : {names}. En cas d’échec sur l’une d’elles, les suivantes ne sont pas mises à jour.',
+  'machines.confirmRestart': 'pi-web redémarre après la mise à jour.',
+  'machines.confirmSessions': 'Sessions en cours qui seront arrêtées sur {name} : {count}.',
+  'machines.confirmNoService':
+    'Aucun service n’exécute pi-web sur {names}. La mise à jour est installée, mais vous devrez y redémarrer pi-web vous-même.',
+  'machines.confirmServiceUnknown':
+    'Si vous avez démarré pi-web à la main sur {names}, il reste arrêté après la mise à jour jusqu’à ce que vous l’y redémarriez. La version installée là-bas ne permet pas de le savoir.',
+  'machines.confirmSkipped': 'Non mis à jour : {name} ({reason}).',
+  'machines.updateStep.waiting': 'En attente de mise à jour',
+  'machines.updateStep.checking': 'Recherche de mises à jour…',
+  'machines.updateStep.installing': 'Installation de {version}…',
+  'machines.updateStep.restarting': 'Redémarrage…',
+  'machines.updateResult.updated': 'Mis à jour vers {version}.',
+  'machines.updateResult.up_to_date': 'Déjà à jour.',
+  'machines.updateResult.restart_needed':
+    '{version} est installée. Redémarrez pi-web sur cette machine pour l’utiliser : aucun service ne l’y relancerait.',
+  'machines.updateResult.offline': 'Non mis à jour : la machine n’a pas répondu.',
+  'machines.updateResult.unauthorized': 'La machine a refusé son jeton.',
+  'machines.updateResult.unsupported':
+    'La version de pi-web sur cette machine est trop ancienne pour être mise à jour d’ici. Mettez-la à jour directement sur la machine.',
+  'machines.updateResult.removed': 'Non mis à jour : la machine a été retirée de la liste.',
+  'machines.updateResult.dev_build':
+    'Non mis à jour : la machine exécute une version de développement.',
+  'machines.updateResult.check_failed':
+    'Non mis à jour : la machine n’a pas pu rechercher de mises à jour.',
+  'machines.updateResult.sessions_running':
+    'Non mis à jour : une session y a démarré entre-temps. Relancez la mise à jour pour l’arrêter.',
+  'machines.updateResult.sessions_running_installed':
+    '{version} est installée, mais pi-web n’a pas été redémarré : une session y a démarré entre-temps. Relancez la mise à jour pour l’arrêter.',
+  'machines.updateResult.install_failed': 'La mise à jour n’a pas pu être installée.',
+  'machines.updateResult.connection_lost':
+    'La connexion a été perdue pendant la mise à jour. La nouvelle version est peut-être installée, mais pi-web n’a pas été redémarré.',
+  'machines.updateResult.restart_failed': '{version} est installée, mais le redémarrage a échoué.',
+  'machines.updateResult.not_restarted':
+    '{version} est installée, mais pi-web n’a pas redémarré. L’ancienne version est toujours en cours d’exécution.',
+  'machines.updateResult.no_return':
+    'pi-web n’est pas revenu après le redémarrage. Démarrez-le sur cette machine.',
+  'machines.updateResult.old_version':
+    'pi-web a redémarré, mais exécute toujours {current}. Une autre copie de pi-web est peut-être installée sur cette machine.',
+  'machines.updateResult.interrupted':
+    'La mise à jour a été interrompue parce que ce pi-web s’est arrêté. Recherchez les mises à jour pour voir la version installée là-bas.',
+  'machines.updateResult.not_started': 'Non mis à jour, car une machine précédente a échoué.',
+  'machines.updateLost':
+    'Ce pi-web n’est pas revenu. Démarrez-le sur sa machine, puis rechargez la page.',
 
   // ── Not found (404) ──
   'notFound.heading': 'Cette page s’est égarée',

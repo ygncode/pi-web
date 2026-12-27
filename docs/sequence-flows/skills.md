@@ -51,7 +51,7 @@ Read ~/.pi/agent/pi-web/pi-web-state.json   (regular file, not *-dev.json)
 | `models` | `/api/models` |
 | `default-model` | `/api/default-model` |
 | `machine` | `/api/machines`, `/api/machines/test`, `/api/machine-info` |
-| `server` | `/api/version`, `/api/check-update`, `/api/update`, `/api/restart`, `/api/metrics`, `/api/sounds` |
+| `server` | `/api/version`, `/api/check-update`, `/api/update`, `/api/restart`, `/api/machines/versions`, `/api/machines/update`, `/api/metrics`, `/api/sounds` |
 | `api` | any path, for endpoints without a command |
 
 Not wrapped: `/events` (SSE stream), `/api/push/*` (needs a browser push
@@ -80,7 +80,15 @@ pi-web-ctl session list --machine pirc
 - `--machine all` is for `session list` and `project list`. Each machine is asked
   for its first `offset + limit` items; the CLI merges, sorts and cuts them. A
   machine that fails is named in `errors` instead of failing the command.
-- `theme`, `server`, `machine` and the settings of this pi-web refuse another
+- `server update` and `server check-update` with `--machine NAME` or `all` do not go
+  through `/m/<id>`: this pi-web does the update, see
+  [Updates](../architecture/machines.md#updates). `select_machine()` only passes on
+  which machines are meant, so an `outdated` one works too. Running sessions are an
+  error that lists their ids; `--stop-sessions ID,ID` agrees to stop exactly those.
+  The command follows the update, also while this pi-web restarts, prints every
+  machine's result and exits 1 if one failed. `server update-status` prints the last
+  one, for when the restart ended the session that ran the command.
+- `theme`, other `server` commands, `machine` and the settings of this pi-web refuse another
   machine. `MACHINE_SETTING_KEYS` lists the settings a machine owns; a unit test
   compares it with `web/src/shared/settings-store.js`.
 - This computer's session, working directory and home mean nothing there, so

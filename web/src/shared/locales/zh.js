@@ -718,6 +718,56 @@ export default {
   'machines.retry': '重试',
   'machines.backToThis': '返回本机',
   'machines.openSettings': '打开机器设置',
+  'machines.updates': '更新',
+  'machines.updatesHint': '在这里为你的机器安装最新版 pi-web。',
+  'machines.updateAvailable': '有可用更新：{version}',
+  'machines.upToDate': '已是最新版本',
+  'machines.devBuild': '开发版本',
+  'machines.versionsFailed': '无法加载版本信息：{error}',
+  'machines.update': '更新',
+  'machines.updateMachine': '更新 {name}',
+  'machines.updateAll': '全部更新',
+  'machines.confirmUpdate': '更新 {name} 上的 pi-web？',
+  'machines.confirmUpdateAll': '更新这些机器上的 pi-web？',
+  'machines.confirmOrder': '按以下顺序更新：{names}。如果其中一台失败，其余机器将不会更新。',
+  'machines.confirmRestart': '更新后 pi-web 会重启。',
+  'machines.confirmSessions': '{name} 上将被停止的运行中会话数：{count}。',
+  'machines.confirmNoService':
+    '{names} 上没有运行 pi-web 的服务。更新会被安装，但你需要自行在那里重启 pi-web。',
+  'machines.confirmServiceUnknown':
+    '如果你是在 {names} 上手动启动 pi-web 的，那么更新后它会保持关闭，直到你在那里重新启动它。那里的版本无法判断这一点。',
+  'machines.confirmSkipped': '不更新：{name}（{reason}）。',
+  'machines.updateStep.waiting': '等待更新',
+  'machines.updateStep.checking': '正在检查更新…',
+  'machines.updateStep.installing': '正在安装 {version}…',
+  'machines.updateStep.restarting': '正在重启…',
+  'machines.updateResult.updated': '已更新到 {version}。',
+  'machines.updateResult.up_to_date': '已是最新版本。',
+  'machines.updateResult.restart_needed':
+    '{version} 已安装。请在那台机器上重启 pi-web 以使用新版本：那里没有服务会重新启动它。',
+  'machines.updateResult.offline': '未更新：该机器没有响应。',
+  'machines.updateResult.unauthorized': '该机器拒绝了其令牌。',
+  'machines.updateResult.unsupported':
+    '那里的 pi-web 版本过旧，无法从这里更新。请在那台机器上更新。',
+  'machines.updateResult.removed': '未更新：该机器已从列表中移除。',
+  'machines.updateResult.dev_build': '未更新：它运行的是开发版本。',
+  'machines.updateResult.check_failed': '未更新：它无法检查更新。',
+  'machines.updateResult.sessions_running':
+    '未更新：在此期间那里启动了一个会话。再次更新即可将其停止。',
+  'machines.updateResult.sessions_running_installed':
+    '{version} 已安装，但 pi-web 未重启：在此期间那里启动了一个会话。再次更新即可将其停止。',
+  'machines.updateResult.install_failed': '无法安装更新。',
+  'machines.updateResult.connection_lost':
+    '更新过程中连接中断。新版本可能已安装，但 pi-web 未重启。',
+  'machines.updateResult.restart_failed': '{version} 已安装，但重启失败。',
+  'machines.updateResult.not_restarted': '{version} 已安装，但 pi-web 没有重启，仍在运行旧版本。',
+  'machines.updateResult.no_return': 'pi-web 重启后未恢复运行。请在那台机器上启动它。',
+  'machines.updateResult.old_version':
+    'pi-web 已重启，但仍在运行 {current}。那里可能安装了另一份 pi-web。',
+  'machines.updateResult.interrupted':
+    '由于此 pi-web 已停止，更新被中断。请检查更新以查看那里的版本。',
+  'machines.updateResult.not_started': '未更新，因为之前的某台机器更新失败。',
+  'machines.updateLost': '此 pi-web 未恢复运行。请在其所在机器上启动它，然后重新加载页面。',
 
   // ── Not found (404) ──
   'notFound.heading': '这个页面走丢了',

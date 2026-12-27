@@ -310,6 +310,7 @@ class Client:
         self.token = read_token(env=self.env, homedir=self.homedir)
         self.machine = None  # the other machine requests go to; None is this computer
         self.all_machines = None  # every machine, for --machine all
+        self.update_targets = None  # machines `server update` and `check-update` are about
 
     def list_machines(self):
         """This computer (id None) first, then the machines added to its pi-web."""
@@ -433,9 +434,16 @@ def find_machine(machines, name):
 def select_machine(client, args):
     """Apply --machine: the client the command should run with."""
     machines = client.list_machines()
-    if args.machine.strip().casefold() == "all":
+    every = args.machine.strip().casefold() == "all"
+    if args.group == "server" and args.action in ("update", "check-update"):
+        # This pi-web does these for the others, also for one too old for --machine.
+        client = copy.copy(client)
+        client.update_targets = machines if every else [find_machine(machines, args.machine)]
+        return client
+    if every:
         if args.group not in ("session", "project") or args.action != "list":
-            raise CtlError("--machine all only works with `session list` and `project list`; name one machine")
+            raise CtlError("--machine all only works with `session list`, `project list`, `server update` and "
+                "`server check-update`; name one machine")
         client = copy.copy(client)
         client.all_machines = machines
         return client
@@ -1323,12 +1331,167 @@ def cmd_server_status(client, _args):
     emit({"running": True, "url": client.base_url, "version": client.request("GET", "/api/version")})
 
 
+# Results after which a machine needs nothing more, or only what `note` says.
+UPDATE_OK = ("updated", "up_to_date", "restart_needed")
+UPDATE_RESULTS = {
+    "restart_needed": "installed; restart pi-web there by hand, because no service would start it again",
+    "offline": "not updated: no answer from the machine",
+    "unauthorized": "the machine rejected its saved token",
+    "unsupported": "pi-web there is too old to be updated from here; update it on that machine",
+    "removed": "not updated: no longer in the machine list",
+    "dev_build": "not updated: it runs a development build",
+    "check_failed": "it could not check for updates",
+    "sessions_running": "a session started there meanwhile, so pi-web was not restarted; "
+    "`installed` says whether the new version is installed",
+    "install_failed": "the update could not be installed",
+    "connection_lost": "the connection was lost; the new version may be installed, but pi-web was not restarted",
+    "restart_failed": "installed, but the restart failed",
+    "not_restarted": "installed, but pi-web did not restart and still runs the old version",
+    "no_return": "pi-web did not come back after the restart; start it on that machine",
+    "old_version": "restarted, but still runs the old version; another copy may be installed there",
+    "interrupted": "interrupted because this pi-web stopped; check the version there",
+    "not_started": "not updated, because an earlier machine failed",
+}
+SERVICE_UNKNOWN = (
+    "this version cannot tell whether a service runs it; if pi-web was started by hand there, "
+    "it stays off after the update until someone starts it on that machine"
+)
+UPDATE_POLL_SECONDS = 2
+HUB_RETURN_SECONDS = 180
+
+
+def _target_versions(client):
+    """What the chosen machines run, after each looked for a new release."""
+    try:
+        listed = client.request("POST", "/api/machines/versions", {}, timeout=60)["machines"]
+    except CtlError as err:
+        if err.http_status not in (404, 405):
+            raise
+        raise CtlError("updating other machines needs a newer pi-web; update this one first") from err
+    ids = {machine["id"] or "" for machine in client.update_targets}
+    versions = [version for version in listed if version["id"] in ids]
+    for version in versions:
+        if version.get("hasUpdate") and "canRestart" not in version:
+            version["note"] = SERVICE_UNKNOWN
+        elif version.get("canRestart") is False:
+            version["note"] = "no service runs pi-web there; after an update it has to be restarted by hand"
+        if version.get("error"):
+            version["note"] = UPDATE_RESULTS.get(version["error"], version["error"])
+    return versions
+
+
+def _with_notes(run):
+    machines = []
+    for machine in run["machines"]:
+        machine = {key: value for key, value in machine.items() if key != "stopSessions"}
+        if machine.get("result") in UPDATE_RESULTS:
+            machine["note"] = UPDATE_RESULTS[machine["result"]]
+        machines.append(machine)
+    return {**run, "machines": machines}
+
+
+def _follow_update(client, run):
+    """Wait for an update to end, also while this pi-web restarts."""
+    shown = {}
+    lost_at = None
+    while not run.get("finishedAt"):
+        for machine in run["machines"]:
+            step = machine.get("result") or machine["state"]
+            if step != "waiting" and shown.get(machine["id"]) != step:
+                shown[machine["id"]] = step
+                print(f"{machine['name']}: {step}", file=sys.stderr, flush=True)
+        _sleep(UPDATE_POLL_SECONDS)
+        try:
+            latest = client.request("GET", "/api/machines/update")["update"]
+            lost_at = None
+        except CtlError as err:
+            lost_at = lost_at or time.monotonic()
+            if time.monotonic() - lost_at > HUB_RETURN_SECONDS:
+                raise CtlError(
+                    "this pi-web did not come back; start it, then run `pi-web-ctl server update-status`"
+                ) from err
+            continue
+        if not latest:
+            raise CtlError("this pi-web has no record of the update any more; check the versions")
+        run = latest
+    return run
+
+
+def _update_machines(client, args):
+    versions = _target_versions(client)
+    usable = [v for v in versions if v.get("error") not in ("offline", "unauthorized", "unsupported")]
+    targets = [v for v in usable if v.get("hasUpdate") and not v.get("isDev")]
+    skipped = [v for v in versions if v not in targets]
+    if not targets:
+        emit({"machines": [], "skipped": skipped})
+        problems = [f"{v['name']}: {v['note']}" for v in skipped if v.get("error")]
+        if problems:
+            raise CtlError("nothing was updated. " + "; ".join(problems))
+        return
+    agreed = [session for session in (args.stop_sessions or "").split(",") if session]
+    unasked = {
+        v["name"]: [session for session in v["runningSessions"] if session not in agreed]
+        for v in targets
+        if v.get("canRestart") is not False
+    }
+    if any(unasked.values()):
+        shown = "; ".join(f"{name}: {', '.join(sessions)}" for name, sessions in unasked.items() if sessions)
+        running = ",".join(
+            session for v in targets if v.get("canRestart") is not False for session in v["runningSessions"]
+        )
+        raise CtlError(
+            f"nothing was updated: updating restarts pi-web, which stops these running sessions: {shown}. "
+            f"Tell the user, and only after they agreed add --stop-sessions {running}"
+        )
+    if any(v["id"] == "" for v in targets):
+        print(
+            "This pi-web goes last and restarts. If that ends this command, "
+            "`pi-web-ctl server update-status` shows how every machine went.",
+            file=sys.stderr,
+            flush=True,
+        )
+    # Agreeing to stop a session on one machine says nothing about another's.
+    body = {
+        "machines": [
+            {
+                "id": v["id"],
+                "stopSessions": []
+                if v.get("canRestart") is False
+                else [session for session in v["runningSessions"] if session in agreed],
+            }
+            for v in targets
+        ]
+    }
+    try:
+        run = client.request("POST", "/api/machines/update", body, timeout=30)["update"]
+    except CtlError as err:
+        if err.http_status == 409:
+            raise CtlError(f"{err}; follow it with `pi-web-ctl server update-status`") from err
+        raise
+    run = _follow_update(client, run)
+    emit({**_with_notes(run), "skipped": skipped})
+    failed = [m["name"] for m in run["machines"] if m["result"] not in UPDATE_OK]
+    if failed:
+        raise CtlError(f"not updated: {', '.join(failed)}; see `note` and `error` above")
+
+
+def cmd_server_update_status(client, _args):
+    run = client.request("GET", "/api/machines/update")["update"]
+    emit({"update": _with_notes(run) if run else None})
+
+
 def cmd_server_check_update(client, _args):
+    if client.update_targets:
+        emit({"machines": _target_versions(client)})
+        return
     emit(client.request("POST", "/api/check-update", {}, timeout=40))
 
 
 def cmd_server_update(client, args):
     _require_yes(args, "updating pi-web")
+    if client.update_targets:
+        _update_machines(client, args)
+        return
     emit(client.request("POST", "/api/update", {}, timeout=330))
 
 
@@ -1752,6 +1915,13 @@ def build_parser():
     ):
         p = command(server, name, func, help_text, target=False)
         p.add_argument("--yes", action="store_true", help="Required: the user confirmed")
+        if name == "update":
+            p.add_argument(
+                "--stop-sessions",
+                metavar="ID,ID",
+                help="With --machine: ids of the running sessions the user agreed to stop",
+            )
+    command(server, "update-status", cmd_server_update_status, "How the last update of machines went", target=False)
 
     theme = sub.add_parser("theme", help="List, add, edit, remove and switch color themes")
     theme_sub = theme.add_subparsers(dest="action", required=True)
@@ -1785,7 +1955,7 @@ def build_parser():
     p.add_argument("--timeout", type=int, default=60)
     p.set_defaults(func=cmd_api)
 
-    machine_help = "Run on this machine (name or id); `all` with `session list` and `project list`"
+    machine_help = "Run on this machine (name or id); `all` with `session list`, `project list`, `server update` and `server check-update`"
     parser.add_argument("--machine", metavar="NAME", help=machine_help)
     _add_machine_option_below(parser, machine_help)
     return parser

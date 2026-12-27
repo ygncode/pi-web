@@ -118,6 +118,13 @@ func (s *Server) handleMetricsPage(w http.ResponseWriter, r *http.Request) {
 	_, _ = w.Write(metricsDashboardHTML)
 }
 
+func (s *Server) workerSnapshots() []workers.WorkerSnapshot {
+	if snapshotter, ok := s.chatSender.(workerSnapshotter); ok {
+		return snapshotter.Snapshot()
+	}
+	return nil
+}
+
 // handleMetrics returns a non-blocking snapshot of process- and worker-level
 // resource usage for the dashboard.
 func (s *Server) handleMetrics(w http.ResponseWriter, r *http.Request) {
@@ -146,10 +153,7 @@ func (s *Server) handleMetrics(w http.ResponseWriter, r *http.Request) {
 		Workers: []workerMetrics{},
 	}
 
-	var snaps []workers.WorkerSnapshot
-	if snapr, ok := s.chatSender.(workerSnapshotter); ok {
-		snaps = snapr.Snapshot()
-	}
+	snaps := s.workerSnapshots()
 
 	sampler := s.metrics.sampler
 	if sampler == nil {

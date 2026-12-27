@@ -1,0 +1,653 @@
+package server
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"net/http"
+	"os"
+	"path/filepath"
+	"slices"
+	"sync"
+	"time"
+
+	"pi-web/internal/machines"
+	"pi-web/internal/updater"
+	"pi-web/internal/workers"
+)
+
+const (
+	defaultMachineReturnLimit = 2 * time.Minute
+	defaultMachineReturnPoll  = 1500 * time.Millisecond
+)
+
+// Steps of one machine's update.
+const (
+	updateWaiting    = "waiting"
+	updateChecking   = "checking"
+	updateInstalling = "installing"
+	updateRestarting = "restarting"
+	updateDone       = "done"
+)
+
+// How one machine's update ended.
+const (
+	resultUpdated       = "updated"
+	resultUpToDate      = "up_to_date"
+	resultRestartNeeded = "restart_needed" // installed; no service would start it again
+
+	resultOffline         = "offline"
+	resultUnauthorized    = "unauthorized"
+	resultUnsupported     = "unsupported"
+	resultRemoved         = "removed"
+	resultDevBuild        = "dev_build"
+	resultCheckFailed     = "check_failed"
+	resultSessionsRunning = "sessions_running" // not confirmed; see Installed
+	resultInstallFailed   = "install_failed"
+	resultConnectionLost  = "connection_lost"
+	resultRestartFailed   = "restart_failed"
+	resultNotRestarted    = "not_restarted"
+	resultNoReturn        = "no_return"
+	resultOldVersion      = "old_version"
+	resultInterrupted     = "interrupted"
+	resultNotStarted      = "not_started"
+)
+
+// updateContinues lists the results after which the next machine is updated.
+var updateContinues = map[string]bool{
+	resultUpdated: true, resultUpToDate: true, resultRestartNeeded: true,
+}
+
+// machineUpdate is one run over one or more machines. It is stored, because
+// updating this pi-web ends the process that runs it.
+type machineUpdate struct {
+	StartedAt  time.Time             `json:"startedAt"`
+	FinishedAt time.Time             `json:"finishedAt,omitzero"`
+	Machines   []machineUpdateStatus `json:"machines"`
+}
+
+type machineUpdateStatus struct {
+	ID     string `json:"id"` // empty for this pi-web
+	Name   string `json:"name"`
+	State  string `json:"state"`
+	Result string `json:"result,omitempty"`
+	From   string `json:"from,omitempty"`
+	To     string `json:"to,omitempty"`
+	// Version is what the machine reported after its restart.
+	Version   string `json:"version,omitempty"`
+	Installed bool   `json:"installed,omitempty"`
+	Error     string `json:"error,omitempty"`
+	// StopSessions are the running sessions the user agreed to stop.
+	StopSessions []string `json:"stopSessions,omitempty"`
+}
+
+// machineUpdateState holds the current or last run.
+type machineUpdateState struct {
+	mu   sync.Mutex
+	run  *machineUpdate
+	path string // empty: kept in memory only
+	// restarting is set while this pi-web restarts on its own, not for a run.
+	restarting bool
+	// How long a machine may take to come back, and how often it is asked.
+	returnLimit time.Duration
+	returnPoll  time.Duration
+}
+
+func (u *machineUpdateState) active() bool {
+	u.mu.Lock()
+	defer u.mu.Unlock()
+	return u.run != nil && u.run.FinishedAt.IsZero()
+}
+
+// beginRestart refuses a restart that would end a run halfway, and keeps a run
+// from starting in a process that is about to end.
+func (u *machineUpdateState) beginRestart() bool {
+	u.mu.Lock()
+	defer u.mu.Unlock()
+	if u.run != nil && u.run.FinishedAt.IsZero() {
+		return false
+	}
+	u.restarting = true
+	return true
+}
+
+func (u *machineUpdateState) restartFailed() {
+	u.mu.Lock()
+	defer u.mu.Unlock()
+	u.restarting = false
+}
+
+func (u *machineUpdateState) snapshot() *machineUpdate {
+	u.mu.Lock()
+	defer u.mu.Unlock()
+	if u.run == nil {
+		return nil
+	}
+	run := *u.run
+	run.Machines = slices.Clone(run.Machines)
+	return &run
+}
+
+// begin makes run the current one unless another is active or pi-web restarts.
+func (u *machineUpdateState) begin(run *machineUpdate) (started bool, err error) {
+	u.mu.Lock()
+	defer u.mu.Unlock()
+	if u.restarting || u.run != nil && u.run.FinishedAt.IsZero() {
+		return false, nil
+	}
+	previous := u.run
+	u.run = run
+	if err := u.saveLocked(); err != nil {
+		u.run = previous
+		return false, err
+	}
+	return true, nil
+}
+
+func (u *machineUpdateState) change(edit func(run *machineUpdate)) error {
+	u.mu.Lock()
+	defer u.mu.Unlock()
+	edit(u.run)
+	return u.saveLocked()
+}
+
+func (u *machineUpdateState) saveLocked() error {
+	if u.path == "" {
+		return nil
+	}
+	data, err := json.Marshal(u.run)
+	if err != nil {
+		return err
+	}
+	if err := os.MkdirAll(filepath.Dir(u.path), 0o755); err != nil {
+		return err
+	}
+	tmp, err := os.CreateTemp(filepath.Dir(u.path), ".machine-update-*.tmp")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(tmp.Name())
+	if _, err := tmp.Write(data); err != nil {
+		tmp.Close()
+		return err
+	}
+	if err := tmp.Close(); err != nil {
+		return err
+	}
+	return os.Rename(tmp.Name(), u.path)
+}
+
+// ResumeMachineUpdate completes the record of an update that restarted this
+// pi-web. Call it once nothing else can be running on the same files.
+func (s *Server) ResumeMachineUpdate() {
+	if s.machineUpdate.path == "" {
+		return
+	}
+	current := ""
+	if s.updater != nil {
+		current = s.updater.Info().Current
+	}
+	s.machineUpdate.resume(current, s.now())
+}
+
+// resume loads the last run. One that was still going ended with the previous
+// process: either this pi-web restarted to finish its own update, or something
+// else stopped it.
+func (u *machineUpdateState) resume(currentVersion string, now time.Time) {
+	u.mu.Lock()
+	defer u.mu.Unlock()
+	data, err := os.ReadFile(u.path)
+	if err != nil {
+		return
+	}
+	var run machineUpdate
+	if json.Unmarshal(data, &run) != nil {
+		return
+	}
+	u.run = &run
+	if !run.FinishedAt.IsZero() {
+		return
+	}
+	for i := range run.Machines {
+		status := &run.Machines[i]
+		switch {
+		case status.State == updateDone:
+			continue
+		case status.State == updateWaiting:
+			status.Result = resultNotStarted
+		case status.ID == "" && status.State == updateRestarting:
+			status.Version = currentVersion
+			status.Result = resultUpdated
+			if updater.Newer(status.To, currentVersion) {
+				status.Result = resultOldVersion
+			}
+		default:
+			status.Result = resultInterrupted
+		}
+		status.State = updateDone
+	}
+	run.FinishedAt = now
+	_ = u.saveLocked()
+}
+
+// updateTarget is a pi-web that can be updated: a machine, or this one.
+type updateTarget interface {
+	Version(ctx context.Context) (machines.Release, error)
+	CheckUpdate(ctx context.Context) (machines.Release, error)
+	Process(ctx context.Context) (machines.Process, error)
+	Install(ctx context.Context) error
+	Restart(ctx context.Context) error
+}
+
+// thisPiWeb is the hub as an updateTarget.
+type thisPiWeb struct{ s *Server }
+
+func (t thisPiWeb) Version(context.Context) (machines.Release, error) {
+	if t.s.updater == nil {
+		return machines.Release{}, machines.ErrUnsupported
+	}
+	return t.release(t.s.updater.Info()), nil
+}
+
+func (t thisPiWeb) CheckUpdate(ctx context.Context) (machines.Release, error) {
+	if t.s.updater == nil {
+		return machines.Release{}, machines.ErrUnsupported
+	}
+	info, err := t.s.updater.Check(ctx)
+	if err != nil {
+		return machines.Release{}, machines.NewRefusedError("could not check for updates: " + err.Error())
+	}
+	return t.release(info), nil
+}
+
+func (t thisPiWeb) release(info updater.Info) machines.Release {
+	return machines.Release{
+		Current: info.Current, Latest: info.Latest, HasUpdate: info.HasUpdate, IsDev: info.IsDev,
+		CanRestart: t.s.restartable(),
+	}
+}
+
+func (t thisPiWeb) Process(context.Context) (machines.Process, error) {
+	process := machines.Process{PID: os.Getpid(), Uptime: t.s.now().Sub(t.s.metrics.startedAt).Seconds()}
+	for _, worker := range t.s.workerSnapshots() {
+		if worker.State == workers.WorkerStateRunning {
+			process.RunningSessions = append(process.RunningSessions, worker.SessionID)
+		}
+	}
+	return process, nil
+}
+
+func (t thisPiWeb) Install(ctx context.Context) error {
+	if t.s.runInstall == nil {
+		return machines.ErrUnsupported
+	}
+	if err := t.s.installUpdate(ctx); err != nil {
+		return machines.NewRefusedError(err.Error())
+	}
+	return nil
+}
+
+func (t thisPiWeb) Restart(context.Context) error {
+	if t.s.runRestart == nil {
+		return machines.ErrUnsupported
+	}
+	if err := t.s.runRestart(); err != nil {
+		return machines.NewRefusedError(err.Error())
+	}
+	return nil
+}
+
+// reachableMachines is empty without a token on this pi-web: a machine list
+// from before the token was removed must not give access to those machines.
+func (s *Server) reachableMachines() ([]machines.Machine, error) {
+	if !s.auth.Enabled() {
+		return nil, nil
+	}
+	return s.machines.List()
+}
+
+// machineVersion is a machine in GET /api/machines/versions.
+type machineVersion struct {
+	ID   string `json:"id"` // empty for this pi-web
+	Name string `json:"name"`
+	machines.Release
+	// RunningSessions are the sessions a restart would stop.
+	RunningSessions []string `json:"runningSessions"`
+	// Error is a result code. Current can be known all the same.
+	Error string `json:"error,omitempty"`
+}
+
+// handleMachineVersions reports the version of this pi-web and every machine.
+// POST looks for a new release first.
+func (s *Server) handleMachineVersions(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet && r.Method != http.MethodPost {
+		w.Header().Set("Allow", "GET, POST")
+		writeJSONError(w, http.StatusMethodNotAllowed, "method not allowed")
+		return
+	}
+	list, err := s.reachableMachines()
+	if err != nil {
+		writeMachineError(w, err)
+		return
+	}
+	versions := make([]machineVersion, len(list)+1)
+	var asked sync.WaitGroup
+	ask := func(i int, id, name string, target updateTarget) {
+		asked.Go(func() {
+			versions[i] = readMachineVersion(r.Context(), target, r.Method == http.MethodPost)
+			versions[i].ID, versions[i].Name = id, name
+		})
+	}
+	ask(0, "", s.machineName(r.Context()), thisPiWeb{s})
+	for i, machine := range list {
+		ask(i+1, machine.ID, machine.Name, machines.Remote{Machine: machine})
+	}
+	asked.Wait()
+
+	// Every machine looks for releases on its own schedule. What this pi-web
+	// found also counts for the others, but not the other way round.
+	latest := versions[0].Latest
+	for i := range versions {
+		version := &versions[i]
+		if version.Current != "" && !version.IsDev && updater.Newer(latest, version.Current) {
+			version.HasUpdate = true
+			if !updater.Newer(version.Latest, latest) {
+				version.Latest = latest
+			}
+		}
+	}
+	writeJSON(w, 0, map[string]any{"machines": versions})
+}
+
+func readMachineVersion(ctx context.Context, target updateTarget, checkNow bool) machineVersion {
+	version := machineVersion{RunningSessions: []string{}}
+	checkError := ""
+	var err error
+	if checkNow {
+		version.Release, err = target.CheckUpdate(ctx)
+		var refused machines.RefusedError
+		if errors.As(err, &refused) {
+			checkError = resultCheckFailed
+		}
+	}
+	if !checkNow || checkError != "" {
+		version.Release, err = target.Version(ctx)
+	}
+	if err == nil {
+		var process machines.Process
+		if process, err = target.Process(ctx); process.RunningSessions != nil {
+			version.RunningSessions = process.RunningSessions
+		}
+	}
+	if err != nil {
+		version.Error = updateErrorResult(err, resultOffline)
+	} else {
+		version.Error = checkError
+	}
+	return version
+}
+
+// updateErrorResult names a failed request. refused is used when the machine
+// answered with an error of its own.
+func updateErrorResult(err error, refused string) string {
+	switch {
+	case errors.Is(err, machines.ErrOffline):
+		return resultOffline
+	case errors.Is(err, machines.ErrUnauthorized):
+		return resultUnauthorized
+	case errors.Is(err, machines.ErrUnsupported):
+		return resultUnsupported
+	}
+	return refused
+}
+
+// handleMachineUpdate starts an update of the listed machines (POST) and
+// reports the current or last one (GET).
+func (s *Server) handleMachineUpdate(w http.ResponseWriter, r *http.Request) {
+	switch r.Method {
+	case http.MethodGet:
+		writeJSON(w, 0, map[string]any{"update": s.machineUpdate.snapshot()})
+	case http.MethodPost:
+		s.startMachineUpdate(w, r)
+	default:
+		w.Header().Set("Allow", "GET, POST")
+		writeJSONError(w, http.StatusMethodNotAllowed, "method not allowed")
+	}
+}
+
+func (s *Server) startMachineUpdate(w http.ResponseWriter, r *http.Request) {
+	var input struct {
+		Machines []struct {
+			ID           *string  `json:"id"`
+			StopSessions []string `json:"stopSessions"`
+		} `json:"machines"`
+	}
+	if !decodeJSONBody(w, r, &input) {
+		return
+	}
+	list, err := s.reachableMachines()
+	if err != nil {
+		writeMachineError(w, err)
+		return
+	}
+	names := map[string]string{"": s.machineName(r.Context())}
+	for _, machine := range list {
+		names[machine.ID] = machine.Name
+	}
+	run := &machineUpdate{StartedAt: s.now()}
+	for _, machine := range input.Machines {
+		// A missing id must not mean this pi-web by accident.
+		if machine.ID == nil {
+			writeJSONError(w, http.StatusBadRequest, "every machine needs an id; it is empty for this pi-web")
+			return
+		}
+		name, known := names[*machine.ID]
+		if !known {
+			writeMachineError(w, machines.ErrUnknownMachine)
+			return
+		}
+		if slices.ContainsFunc(run.Machines, func(m machineUpdateStatus) bool { return m.ID == *machine.ID }) {
+			writeJSONError(w, http.StatusBadRequest, "a machine is listed twice")
+			return
+		}
+		run.Machines = append(run.Machines, machineUpdateStatus{
+			ID: *machine.ID, Name: name, State: updateWaiting, StopSessions: machine.StopSessions,
+		})
+	}
+	if len(run.Machines) == 0 {
+		writeJSONError(w, http.StatusBadRequest, "name at least one machine")
+		return
+	}
+	// This pi-web goes last: its restart ends the run.
+	slices.SortStableFunc(run.Machines, func(a, b machineUpdateStatus) int {
+		switch {
+		case a.ID != "" && b.ID == "":
+			return -1
+		case a.ID == "" && b.ID != "":
+			return 1
+		}
+		return 0
+	})
+
+	// An update started from the version window ends in a restart of its own.
+	if !s.updateMu.TryLock() {
+		s.writeUpdateConflict(w)
+		return
+	}
+	started, err := s.machineUpdate.begin(run)
+	s.updateMu.Unlock()
+	if err != nil {
+		writeJSONError(w, http.StatusInternalServerError, "could not save the update: "+err.Error())
+		return
+	}
+	if !started {
+		s.writeUpdateConflict(w)
+		return
+	}
+	snapshot := s.machineUpdate.snapshot()
+	if !s.startTask(s.runMachineUpdate) {
+		writeJSONError(w, http.StatusServiceUnavailable, "pi-web is shutting down")
+		return
+	}
+	writeJSON(w, http.StatusAccepted, map[string]any{"update": snapshot})
+}
+
+func (s *Server) writeUpdateConflict(w http.ResponseWriter) {
+	writeJSON(w, http.StatusConflict, map[string]any{
+		"error": "an update is already running, or this pi-web is restarting", "update": s.machineUpdate.snapshot(),
+	})
+}
+
+// runMachineUpdate updates one machine after the other. It returns early when
+// this pi-web stops; the next process then completes the record in resume.
+func (s *Server) runMachineUpdate(ctx context.Context) {
+	failed := false
+	for i, machine := range s.machineUpdate.snapshot().Machines {
+		status := machine
+		if failed {
+			status.Result = resultNotStarted
+		} else {
+			s.updateMachine(ctx, &status, func() error {
+				return s.machineUpdate.change(func(run *machineUpdate) { run.Machines[i] = status })
+			})
+			if ctx.Err() != nil || status.Result == "" {
+				return
+			}
+			failed = !updateContinues[status.Result]
+		}
+		status.State = updateDone
+		_ = s.machineUpdate.change(func(run *machineUpdate) { run.Machines[i] = status })
+	}
+	_ = s.machineUpdate.change(func(run *machineUpdate) { run.FinishedAt = s.now() })
+}
+
+// updateMachine sets status.Result, or leaves it empty when this pi-web is about
+// to restart into its new version. save publishes status after each step.
+func (s *Server) updateMachine(ctx context.Context, status *machineUpdateStatus, save func() error) {
+	fail := func(err error, refused string) {
+		status.Result = updateErrorResult(err, refused)
+		var message machines.RefusedError
+		if errors.As(err, &message) {
+			status.Error = string(message)
+		}
+	}
+	isThis := status.ID == ""
+	var target updateTarget = thisPiWeb{s}
+	if !isThis {
+		machine, known := s.machines.Lookup(status.ID)
+		if !known {
+			status.Result = resultRemoved
+			return
+		}
+		target = machines.Remote{Machine: machine}
+	}
+
+	status.State = updateChecking
+	_ = save()
+	release, err := target.CheckUpdate(ctx)
+	if err != nil {
+		fail(err, resultCheckFailed)
+		return
+	}
+	status.From, status.To = release.Current, release.Latest
+	switch {
+	case release.IsDev:
+		status.Result = resultDevBuild
+		return
+	case !release.HasUpdate:
+		status.Result = resultUpToDate
+		return
+	}
+	process, err := target.Process(ctx)
+	if err != nil {
+		fail(err, resultOffline)
+		return
+	}
+	if hasOther(process.RunningSessions, status.StopSessions) {
+		status.Result = resultSessionsRunning
+		return
+	}
+
+	status.State = updateInstalling
+	_ = save()
+	if err := target.Install(ctx); err != nil {
+		if fail(err, resultInstallFailed); status.Result == resultOffline {
+			status.Result = resultConnectionLost
+		}
+		return
+	}
+	status.Installed = true
+	if release.CanRestart != nil && !*release.CanRestart {
+		status.Result = resultRestartNeeded
+		return
+	}
+
+	// The install can take minutes, so look again at what the restart stops.
+	process, err = target.Process(ctx)
+	if err != nil {
+		if fail(err, resultConnectionLost); status.Result == resultOffline {
+			status.Result = resultConnectionLost
+		}
+		return
+	}
+	if hasOther(process.RunningSessions, status.StopSessions) {
+		status.Result = resultSessionsRunning
+		return
+	}
+	status.State = updateRestarting
+	if err := save(); err != nil && isThis {
+		// Without the record nobody could tell how the update went.
+		status.Result, status.Error = resultRestartFailed, err.Error()
+		return
+	}
+	err = target.Restart(ctx)
+	if isThis && err == nil {
+		return
+	}
+	// A lost answer does not say whether the restart began, so only an answer
+	// that refuses it is a failure.
+	if err != nil && (isThis || !errors.Is(err, machines.ErrOffline)) {
+		fail(err, resultRestartFailed)
+		return
+	}
+	status.Result, status.Version = s.awaitMachine(ctx, target, process, status.To)
+}
+
+func hasOther(running, confirmed []string) bool {
+	return slices.ContainsFunc(running, func(id string) bool { return !slices.Contains(confirmed, id) })
+}
+
+// awaitMachine waits until a new process answers and checks its version.
+func (s *Server) awaitMachine(ctx context.Context, target updateTarget, before machines.Process, want string) (result, version string) {
+	result = resultNoReturn
+	deadline := time.Now().Add(s.machineUpdate.returnLimit)
+	for time.Now().Before(deadline) {
+		select {
+		case <-ctx.Done():
+			return result, ""
+		case <-time.After(s.machineUpdate.returnPoll):
+		}
+		process, err := target.Process(ctx)
+		if errors.Is(err, machines.ErrUnauthorized) {
+			return resultUnauthorized, ""
+		}
+		if err != nil {
+			result = resultNoReturn
+			continue
+		}
+		if !before.ReplacedBy(process) {
+			result = resultNotRestarted
+			continue
+		}
+		release, err := target.Version(ctx)
+		if err != nil {
+			result = resultNoReturn
+			continue
+		}
+		if updater.Newer(want, release.Current) {
+			return resultOldVersion, release.Current
+		}
+		return resultUpdated, release.Current
+	}
+	return result, ""
+}

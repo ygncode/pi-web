@@ -747,6 +747,60 @@ export default {
   'machines.retry': 'Thử lại',
   'machines.backToThis': 'Quay lại máy này',
   'machines.openSettings': 'Mở cài đặt máy',
+  'machines.updates': 'Cập nhật',
+  'machines.updatesHint': 'Cài đặt pi-web mới nhất trên các máy của bạn ngay từ đây.',
+  'machines.updateAvailable': 'Có bản cập nhật: {version}',
+  'machines.upToDate': 'Đã là bản mới nhất',
+  'machines.devBuild': 'Bản dựng phát triển',
+  'machines.versionsFailed': 'Không thể tải thông tin phiên bản: {error}',
+  'machines.update': 'Cập nhật',
+  'machines.updateMachine': 'Cập nhật {name}',
+  'machines.updateAll': 'Cập nhật tất cả',
+  'machines.confirmUpdate': 'Cập nhật pi-web trên {name}?',
+  'machines.confirmUpdateAll': 'Cập nhật pi-web trên các máy này?',
+  'machines.confirmOrder':
+    'Theo thứ tự: {names}. Nếu một máy thất bại, các máy còn lại sẽ không được cập nhật.',
+  'machines.confirmRestart': 'pi-web sẽ khởi động lại sau khi cập nhật.',
+  'machines.confirmSessions': 'Số phiên đang chạy sẽ bị dừng trên {name}: {count}.',
+  'machines.confirmNoService':
+    'Không có dịch vụ nào chạy pi-web trên {names}. Bản cập nhật sẽ được cài đặt, nhưng bạn phải tự khởi động lại pi-web ở đó.',
+  'machines.confirmServiceUnknown':
+    'Nếu bạn đã khởi động pi-web theo cách thủ công trên {names}, pi-web sẽ không chạy lại sau khi cập nhật cho đến khi bạn khởi động lại nó ở đó. Phiên bản trên đó không thể xác định được điều này.',
+  'machines.confirmSkipped': 'Không cập nhật: {name} ({reason}).',
+  'machines.updateStep.waiting': 'Đang chờ cập nhật',
+  'machines.updateStep.checking': 'Đang kiểm tra bản cập nhật…',
+  'machines.updateStep.installing': 'Đang cài đặt {version}…',
+  'machines.updateStep.restarting': 'Đang khởi động lại…',
+  'machines.updateResult.updated': 'Đã cập nhật lên {version}.',
+  'machines.updateResult.up_to_date': 'Đã là bản mới nhất.',
+  'machines.updateResult.restart_needed':
+    'Đã cài đặt {version}. Hãy khởi động lại pi-web trên máy đó để dùng bản này: không có dịch vụ nào ở đó sẽ khởi động lại nó.',
+  'machines.updateResult.offline': 'Không cập nhật: máy không phản hồi.',
+  'machines.updateResult.unauthorized': 'Máy đã từ chối token của nó.',
+  'machines.updateResult.unsupported':
+    'pi-web ở đó quá cũ nên không thể cập nhật từ đây. Hãy cập nhật trên máy đó.',
+  'machines.updateResult.removed': 'Không cập nhật: máy đã bị gỡ khỏi danh sách.',
+  'machines.updateResult.dev_build': 'Không cập nhật: máy đang chạy bản dựng phát triển.',
+  'machines.updateResult.check_failed': 'Không cập nhật: máy không thể kiểm tra bản cập nhật.',
+  'machines.updateResult.sessions_running':
+    'Không cập nhật: trong lúc đó đã có một phiên được bắt đầu ở đó. Cập nhật lại để dừng phiên đó.',
+  'machines.updateResult.sessions_running_installed':
+    'Đã cài đặt {version}, nhưng pi-web chưa được khởi động lại: trong lúc đó đã có một phiên được bắt đầu ở đó. Cập nhật lại để dừng phiên đó.',
+  'machines.updateResult.install_failed': 'Không thể cài đặt bản cập nhật.',
+  'machines.updateResult.connection_lost':
+    'Mất kết nối trong khi cập nhật. Phiên bản mới có thể đã được cài đặt, nhưng pi-web chưa được khởi động lại.',
+  'machines.updateResult.restart_failed': 'Đã cài đặt {version}, nhưng khởi động lại thất bại.',
+  'machines.updateResult.not_restarted':
+    'Đã cài đặt {version}, nhưng pi-web không khởi động lại. Nó vẫn đang chạy phiên bản cũ.',
+  'machines.updateResult.no_return':
+    'pi-web không hoạt động trở lại sau khi khởi động lại. Hãy khởi động nó trên máy đó.',
+  'machines.updateResult.old_version':
+    'pi-web đã khởi động lại nhưng vẫn chạy {current}. Có thể ở đó đang cài một bản pi-web khác.',
+  'machines.updateResult.interrupted':
+    'Quá trình cập nhật bị gián đoạn vì pi-web này đã dừng. Kiểm tra bản cập nhật để xem phiên bản ở đó.',
+  'machines.updateResult.not_started': 'Không cập nhật vì một máy trước đó đã thất bại.',
+  'machines.updateLost':
+    'pi-web này không hoạt động trở lại. Hãy khởi động nó trên máy của nó, rồi tải lại trang.',
 
   // ── Not found (404) ──
   'notFound.heading': 'Trang này đã đi lạc',

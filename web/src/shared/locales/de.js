@@ -761,6 +761,64 @@ export default {
   'machines.retry': 'Erneut versuchen',
   'machines.backToThis': 'Zurück zu diesem Rechner',
   'machines.openSettings': 'Rechnereinstellungen öffnen',
+  'machines.updates': 'Updates',
+  'machines.updatesHint':
+    'Installiere von hier aus die neueste Version von pi-web auf deinen Rechnern.',
+  'machines.updateAvailable': 'Update verfügbar: {version}',
+  'machines.upToDate': 'Auf dem neuesten Stand',
+  'machines.devBuild': 'Entwicklungs-Build',
+  'machines.versionsFailed': 'Versionen konnten nicht geladen werden: {error}',
+  'machines.update': 'Aktualisieren',
+  'machines.updateMachine': '{name} aktualisieren',
+  'machines.updateAll': 'Alle aktualisieren',
+  'machines.confirmUpdate': 'pi-web auf {name} aktualisieren?',
+  'machines.confirmUpdateAll': 'pi-web auf diesen Rechnern aktualisieren?',
+  'machines.confirmOrder':
+    'In dieser Reihenfolge: {names}. Wenn einer fehlschlägt, werden die übrigen nicht aktualisiert.',
+  'machines.confirmRestart': 'pi-web wird nach dem Update neu gestartet.',
+  'machines.confirmSessions': 'Laufende Sitzungen, die auf {name} beendet werden: {count}.',
+  'machines.confirmNoService':
+    'Auf {names} wird pi-web von keinem Dienst ausgeführt. Das Update wird installiert, aber du musst pi-web dort selbst neu starten.',
+  'machines.confirmServiceUnknown':
+    'Falls du pi-web auf {names} von Hand gestartet hast, bleibt es nach dem Update aus, bis du es dort erneut startest. Die dortige Version kann das nicht erkennen.',
+  'machines.confirmSkipped': 'Nicht aktualisiert: {name} ({reason}).',
+  'machines.updateStep.waiting': 'Wartet auf das Update',
+  'machines.updateStep.checking': 'Suche nach Updates…',
+  'machines.updateStep.installing': '{version} wird installiert…',
+  'machines.updateStep.restarting': 'Neustart…',
+  'machines.updateResult.updated': 'Auf {version} aktualisiert.',
+  'machines.updateResult.up_to_date': 'Bereits auf dem neuesten Stand.',
+  'machines.updateResult.restart_needed':
+    '{version} ist installiert. Starte pi-web auf dem betreffenden Rechner neu, um die Version zu nutzen: Dort würde kein Dienst pi-web wieder starten.',
+  'machines.updateResult.offline': 'Nicht aktualisiert: Der Rechner hat nicht geantwortet.',
+  'machines.updateResult.unauthorized': 'Der Rechner hat sein Token abgelehnt.',
+  'machines.updateResult.unsupported':
+    'pi-web ist dort zu alt, um von hier aus aktualisiert zu werden. Aktualisiere es auf dem betreffenden Rechner.',
+  'machines.updateResult.removed': 'Nicht aktualisiert: Der Rechner wurde aus der Liste entfernt.',
+  'machines.updateResult.dev_build': 'Nicht aktualisiert: Dort läuft ein Entwicklungs-Build.',
+  'machines.updateResult.check_failed':
+    'Nicht aktualisiert: Der Rechner konnte nicht nach Updates suchen.',
+  'machines.updateResult.sessions_running':
+    'Nicht aktualisiert: Inzwischen wurde dort eine Sitzung gestartet. Aktualisiere erneut, um sie zu beenden.',
+  'machines.updateResult.sessions_running_installed':
+    '{version} ist installiert, aber pi-web wurde nicht neu gestartet: Inzwischen wurde dort eine Sitzung gestartet. Aktualisiere erneut, um sie zu beenden.',
+  'machines.updateResult.install_failed': 'Das Update konnte nicht installiert werden.',
+  'machines.updateResult.connection_lost':
+    'Die Verbindung wurde während des Updates unterbrochen. Möglicherweise ist die neue Version installiert, aber pi-web wurde nicht neu gestartet.',
+  'machines.updateResult.restart_failed':
+    '{version} ist installiert, aber der Neustart ist fehlgeschlagen.',
+  'machines.updateResult.not_restarted':
+    '{version} ist installiert, aber pi-web wurde nicht neu gestartet. Es läuft noch die alte Version.',
+  'machines.updateResult.no_return':
+    'pi-web ist nach dem Neustart nicht zurückgekehrt. Starte es auf dem betreffenden Rechner.',
+  'machines.updateResult.old_version':
+    'pi-web wurde neu gestartet, aber es läuft noch {current}. Möglicherweise ist dort eine weitere Kopie von pi-web installiert.',
+  'machines.updateResult.interrupted':
+    'Das Update wurde unterbrochen, weil dieses pi-web beendet wurde. Suche nach Updates, um die dortige Version zu sehen.',
+  'machines.updateResult.not_started':
+    'Nicht aktualisiert, weil ein vorheriger Rechner fehlgeschlagen ist.',
+  'machines.updateLost':
+    'Dieses pi-web ist nicht zurückgekehrt. Starte es auf seinem Rechner und lade dann die Seite neu.',
 
   // ── Not found (404) ──
   'notFound.heading': 'Diese Seite ist verschwunden',

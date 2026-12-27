@@ -118,6 +118,7 @@ func Main(version string) {
 		Updater:               versionChecker,
 		RunInstall:            runInstall,
 		RunRestart:            runRestart,
+		CanRestart:            runsAsService,
 		DisableBackgroundJobs: developmentMode,
 		Headless:              *headless,
 	})
@@ -198,6 +199,7 @@ func Main(version string) {
 		_ = stateFile.Close()
 	}
 	defer releaseStateFile()
+	srv.ResumeMachineUpdate()
 
 	if *open {
 		go func() {

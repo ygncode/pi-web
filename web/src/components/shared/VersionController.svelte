@@ -103,10 +103,11 @@
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
       setStatus(t('version.restarting'), 'info');
-      effectiveFetch('/api/restart', {
+      const restart = await effectiveFetch('/api/restart', {
         method: 'POST',
         headers: { Accept: 'application/json' },
-      }).catch(() => {});
+      }).catch(() => null); // the restart can cut off its own answer
+      if (restart?.status === 409) throw new Error((await restart.json()).error);
       awaitReconnect();
     } catch (err) {
       setStatus(t('version.updateFailed', { error: err?.message || String(err) }), 'error');

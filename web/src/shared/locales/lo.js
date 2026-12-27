@@ -743,6 +743,58 @@ export default {
   'machines.retry': 'ລອງໃໝ່',
   'machines.backToThis': 'ກັບໄປເຄື່ອງນີ້',
   'machines.openSettings': 'ເປີດການຕັ້ງຄ່າເຄື່ອງ',
+  'machines.updates': 'ການອັບເດດ',
+  'machines.updatesHint': 'ຕິດຕັ້ງ pi-web ລຸ້ນຫຼ້າສຸດໃນເຄື່ອງຂອງທ່ານຈາກບ່ອນນີ້.',
+  'machines.updateAvailable': 'ມີອັບເດດ: {version}',
+  'machines.upToDate': 'ເປັນລຸ້ນຫຼ້າສຸດແລ້ວ',
+  'machines.devBuild': 'ລຸ້ນສຳລັບການພັດທະນາ',
+  'machines.versionsFailed': 'ບໍ່ສາມາດໂຫຼດຂໍ້ມູນລຸ້ນໄດ້: {error}',
+  'machines.update': 'ອັບເດດ',
+  'machines.updateMachine': 'ອັບເດດ {name}',
+  'machines.updateAll': 'ອັບເດດທັງໝົດ',
+  'machines.confirmUpdate': 'ອັບເດດ pi-web ໃນ {name} ບໍ?',
+  'machines.confirmUpdateAll': 'ອັບເດດ pi-web ໃນເຄື່ອງເຫຼົ່ານີ້ບໍ?',
+  'machines.confirmOrder':
+    'ຕາມລຳດັບນີ້: {names}. ຖ້າເຄື່ອງໃດລົ້ມເຫຼວ ເຄື່ອງທີ່ເຫຼືອຈະບໍ່ຖືກອັບເດດ.',
+  'machines.confirmRestart': 'pi-web ຈະເລີ່ມໃໝ່ຫຼັງຈາກອັບເດດ.',
+  'machines.confirmSessions': 'ເຊດຊັນທີ່ກຳລັງແລ່ນຢູ່ ເຊິ່ງຈະຖືກຢຸດໃນ {name}: {count}.',
+  'machines.confirmNoService':
+    'ບໍ່ມີເຊີວິສທີ່ແລ່ນ pi-web ໃນ {names}. ການອັບເດດຈະຖືກຕິດຕັ້ງ ແຕ່ທ່ານຕ້ອງເລີ່ມ pi-web ໃໝ່ຢູ່ທີ່ນັ້ນດ້ວຍຕົນເອງ.',
+  'machines.confirmServiceUnknown':
+    'ຖ້າທ່ານເລີ່ມ pi-web ດ້ວຍຕົນເອງໃນ {names} ມັນຈະປິດຢູ່ຫຼັງຈາກອັບເດດ ຈົນກວ່າທ່ານຈະເລີ່ມມັນອີກຄັ້ງຢູ່ທີ່ນັ້ນ. ລຸ້ນທີ່ຢູ່ທີ່ນັ້ນບໍ່ສາມາດບອກໄດ້.',
+  'machines.confirmSkipped': 'ບໍ່ໄດ້ອັບເດດ: {name} ({reason}).',
+  'machines.updateStep.waiting': 'ກຳລັງລໍຖ້າອັບເດດ',
+  'machines.updateStep.checking': 'ກຳລັງກວດຫາອັບເດດ…',
+  'machines.updateStep.installing': 'ກຳລັງຕິດຕັ້ງ {version}…',
+  'machines.updateStep.restarting': 'ກຳລັງເລີ່ມໃໝ່…',
+  'machines.updateResult.updated': 'ອັບເດດເປັນ {version} ແລ້ວ.',
+  'machines.updateResult.up_to_date': 'ເປັນລຸ້ນຫຼ້າສຸດຢູ່ແລ້ວ.',
+  'machines.updateResult.restart_needed':
+    'ຕິດຕັ້ງ {version} ແລ້ວ. ໃຫ້ເລີ່ມ pi-web ໃໝ່ໃນເຄື່ອງນັ້ນເພື່ອໃຊ້ງານ: ບໍ່ມີເຊີວິສຢູ່ທີ່ນັ້ນທີ່ຈະເລີ່ມມັນອີກຄັ້ງ.',
+  'machines.updateResult.offline': 'ບໍ່ໄດ້ອັບເດດ: ເຄື່ອງບໍ່ຕອບກັບ.',
+  'machines.updateResult.unauthorized': 'ເຄື່ອງປະຕິເສດໂທເຄັນຂອງມັນ.',
+  'machines.updateResult.unsupported':
+    'pi-web ຢູ່ທີ່ນັ້ນເກົ່າເກີນໄປທີ່ຈະອັບເດດຈາກບ່ອນນີ້. ໃຫ້ອັບເດດໃນເຄື່ອງນັ້ນ.',
+  'machines.updateResult.removed': 'ບໍ່ໄດ້ອັບເດດ: ເຄື່ອງຖືກເອົາອອກຈາກລາຍການແລ້ວ.',
+  'machines.updateResult.dev_build': 'ບໍ່ໄດ້ອັບເດດ: ເຄື່ອງນີ້ແລ່ນລຸ້ນສຳລັບການພັດທະນາ.',
+  'machines.updateResult.check_failed': 'ບໍ່ໄດ້ອັບເດດ: ເຄື່ອງບໍ່ສາມາດກວດຫາອັບເດດໄດ້.',
+  'machines.updateResult.sessions_running':
+    'ບໍ່ໄດ້ອັບເດດ: ມີເຊດຊັນເລີ່ມຢູ່ທີ່ນັ້ນໃນລະຫວ່າງນັ້ນ. ອັບເດດອີກຄັ້ງເພື່ອຢຸດມັນ.',
+  'machines.updateResult.sessions_running_installed':
+    'ຕິດຕັ້ງ {version} ແລ້ວ ແຕ່ pi-web ບໍ່ໄດ້ເລີ່ມໃໝ່: ມີເຊດຊັນເລີ່ມຢູ່ທີ່ນັ້ນໃນລະຫວ່າງນັ້ນ. ອັບເດດອີກຄັ້ງເພື່ອຢຸດມັນ.',
+  'machines.updateResult.install_failed': 'ບໍ່ສາມາດຕິດຕັ້ງອັບເດດໄດ້.',
+  'machines.updateResult.connection_lost':
+    'ການເຊື່ອມຕໍ່ຂາດໃນລະຫວ່າງການອັບເດດ. ລຸ້ນໃໝ່ອາດຖືກຕິດຕັ້ງແລ້ວ ແຕ່ pi-web ບໍ່ໄດ້ເລີ່ມໃໝ່.',
+  'machines.updateResult.restart_failed': 'ຕິດຕັ້ງ {version} ແລ້ວ ແຕ່ການເລີ່ມໃໝ່ລົ້ມເຫຼວ.',
+  'machines.updateResult.not_restarted':
+    'ຕິດຕັ້ງ {version} ແລ້ວ ແຕ່ pi-web ບໍ່ໄດ້ເລີ່ມໃໝ່. ມັນຍັງແລ່ນລຸ້ນເກົ່າຢູ່.',
+  'machines.updateResult.no_return': 'pi-web ບໍ່ກັບຄືນມາຫຼັງຈາກເລີ່ມໃໝ່. ໃຫ້ເລີ່ມມັນໃນເຄື່ອງນັ້ນ.',
+  'machines.updateResult.old_version':
+    'pi-web ເລີ່ມໃໝ່ແລ້ວ ແຕ່ຍັງແລ່ນ {current}. ອາດມີ pi-web ອີກສຳເນົາໜຶ່ງຕິດຕັ້ງຢູ່ທີ່ນັ້ນ.',
+  'machines.updateResult.interrupted':
+    'ການອັບເດດຖືກຂັດຈັງຫວະ ເພາະ pi-web ນີ້ຢຸດເຮັດວຽກ. ກວດຫາອັບເດດເພື່ອເບິ່ງລຸ້ນທີ່ຢູ່ທີ່ນັ້ນ.',
+  'machines.updateResult.not_started': 'ບໍ່ໄດ້ອັບເດດ ເພາະເຄື່ອງກ່ອນໜ້ານີ້ລົ້ມເຫຼວ.',
+  'machines.updateLost': 'pi-web ນີ້ບໍ່ກັບຄືນມາ. ໃຫ້ເລີ່ມມັນໃນເຄື່ອງຂອງມັນ ແລ້ວໂຫຼດໜ້ານີ້ຄືນໃໝ່.',
 
   // ── Not found (404) ──
   'notFound.heading': 'ໜ້ານີ້ຫຼົງທາງໄປແລ້ວ',

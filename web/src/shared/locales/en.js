@@ -744,6 +744,59 @@ export default {
   'machines.retry': 'Try again',
   'machines.backToThis': 'Back to this machine',
   'machines.openSettings': 'Open machine settings',
+  'machines.updates': 'Updates',
+  'machines.updatesHint': 'Install the latest pi-web on your machines from here.',
+  'machines.updateAvailable': 'Update available: {version}',
+  'machines.upToDate': 'Up to date',
+  'machines.devBuild': 'Development build',
+  'machines.versionsFailed': 'Could not load versions: {error}',
+  'machines.update': 'Update',
+  'machines.updateMachine': 'Update {name}',
+  'machines.updateAll': 'Update all',
+  'machines.confirmUpdate': 'Update pi-web on {name}?',
+  'machines.confirmUpdateAll': 'Update pi-web on these machines?',
+  'machines.confirmOrder': 'In this order: {names}. If one fails, the rest are not updated.',
+  'machines.confirmRestart': 'pi-web restarts after the update.',
+  'machines.confirmSessions': 'Running sessions that will be stopped on {name}: {count}.',
+  'machines.confirmNoService':
+    'No service runs pi-web on {names}. The update is installed, but you have to restart pi-web there yourself.',
+  'machines.confirmServiceUnknown':
+    'If you started pi-web by hand on {names}, it stays off after the update until you start it again there. The version there cannot tell.',
+  'machines.confirmSkipped': 'Not updated: {name} ({reason}).',
+  'machines.updateStep.waiting': 'Waiting to update',
+  'machines.updateStep.checking': 'Checking for updates…',
+  'machines.updateStep.installing': 'Installing {version}…',
+  'machines.updateStep.restarting': 'Restarting…',
+  'machines.updateResult.updated': 'Updated to {version}.',
+  'machines.updateResult.up_to_date': 'Already up to date.',
+  'machines.updateResult.restart_needed':
+    '{version} is installed. Restart pi-web on that machine to use it: no service there would start it again.',
+  'machines.updateResult.offline': 'Not updated: the machine did not answer.',
+  'machines.updateResult.unauthorized': 'The machine rejected its token.',
+  'machines.updateResult.unsupported':
+    'pi-web there is too old to be updated from here. Update it on that machine.',
+  'machines.updateResult.removed': 'Not updated: the machine was removed from the list.',
+  'machines.updateResult.dev_build': 'Not updated: it runs a development build.',
+  'machines.updateResult.check_failed': 'Not updated: it could not check for updates.',
+  'machines.updateResult.sessions_running':
+    'Not updated: a session started there meanwhile. Update again to stop it.',
+  'machines.updateResult.sessions_running_installed':
+    '{version} is installed, but pi-web was not restarted: a session started there meanwhile. Update again to stop it.',
+  'machines.updateResult.install_failed': 'The update could not be installed.',
+  'machines.updateResult.connection_lost':
+    'The connection was lost during the update. The new version may be installed, but pi-web was not restarted.',
+  'machines.updateResult.restart_failed': '{version} is installed, but the restart failed.',
+  'machines.updateResult.not_restarted':
+    '{version} is installed, but pi-web did not restart. It still runs the old version.',
+  'machines.updateResult.no_return':
+    'pi-web did not come back after the restart. Start it on that machine.',
+  'machines.updateResult.old_version':
+    'pi-web restarted, but still runs {current}. Another copy of pi-web may be installed there.',
+  'machines.updateResult.interrupted':
+    'The update was interrupted because this pi-web stopped. Check for updates to see the version there.',
+  'machines.updateResult.not_started': 'Not updated, because an earlier machine failed.',
+  'machines.updateLost':
+    'This pi-web did not come back. Start it on its machine, then reload the page.',
 
   // ── Not found (404) ──
   'notFound.heading': 'This page wandered off',
