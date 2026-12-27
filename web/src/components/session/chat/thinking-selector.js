@@ -58,7 +58,7 @@ export function setupThinkingLevelSelector({
     let left = rect.right - minW;
     if (left < 4) left = 4;
     if (left + minW > windowImpl.innerWidth - 4) left = windowImpl.innerWidth - minW - 4;
-    thinkingPopup.style.bottom = windowImpl.innerHeight - rect.top + 4 + 'px';
+    thinkingPopup.style.bottom = documentImpl.documentElement.clientHeight - rect.top + 4 + 'px';
     thinkingPopup.style.left = left + 'px';
     thinkingPopup.style.right = '';
   }

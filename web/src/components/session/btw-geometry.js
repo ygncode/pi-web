@@ -87,6 +87,8 @@ export function persistBtwResize(
   if (!windowImpl.ResizeObserver) return null;
   let raf = 0;
   const observer = new windowImpl.ResizeObserver(() => {
+    // The on-screen keyboard caps the height for as long as it is open.
+    if (root.ownerDocument.documentElement.classList.contains('pi-keyboard-open')) return;
     if (raf) windowImpl.cancelAnimationFrame?.(raf);
     raf = windowImpl.requestAnimationFrame
       ? windowImpl.requestAnimationFrame(() =>

@@ -109,6 +109,8 @@ or conflicting cases across every project:
 
 - `machines.spec.ts` and `all-machines.spec.ts` skip their checks that use a row
   menu on mobile layouts: the drawer has the same components.
+- `composer-keyboard.spec.ts` skips Desktop Firefox: only iOS lays its keyboard
+  over the page, and every iOS browser is WebKit.
 - `session-delete-confirm.spec.ts` drives the sidebar row menu on desktop
   layouts only; the mobile drawer uses the same components.
 
@@ -344,5 +346,10 @@ before you read a change in duration as a speed-up or a regression.
    (the server's recent-activity window): its page then refetches and scrolls
    when it turns idle, and the server refuses to archive or delete it (409).
    Use `writeIdleSession` unless the test is about that running state.
+
+6. Playwright cannot open an on-screen keyboard. `fakeVisualViewport(page)` (before
+   `goto`) and `setVisualViewport(page, { height, offsetTop, scale })` from
+   `e2e/lib/keyboard.ts` report one to the page the way iOS does, so the real
+   handler runs. Setting `--viewport-height` by hand would skip it.
 
 Keep this doc in sync when specs, fixtures, or the project matrix change.
