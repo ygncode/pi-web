@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
-import { createAppEvents } from './app-events.js';
+import { createAppEvents, streamAllMachines, streamMachine } from './app-events.js';
 import { applyRemoteSettings } from './settings-live.js';
 import { readStoredSettings } from './settings-store.js';
 
@@ -144,6 +144,53 @@ describe('createAppEvents', () => {
       for (const sub of subs) sub.cleanup();
       show();
       expect(fetch).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  describe('moving to another machine', () => {
+    const open = () =>
+      FakeEventSource.instances.filter((es) => !es.close.mock.calls.length).map((es) => es.url);
+    const on = (machineId) => {
+      const sub = createAppEvents({
+        event: 'scratchpad',
+        machineId,
+        EventSourceImpl: FakeEventSource,
+        windowImpl: fakeWindow(),
+      });
+      sub.connect();
+      return sub;
+    };
+
+    afterEach(() => {
+      streamAllMachines(false);
+      streamMachine(null);
+    });
+
+    it('never holds the streams of two machines', () => {
+      streamMachine('');
+      const leaving = on('');
+      expect(open()).toEqual(['/events?id=__all__']);
+
+      streamMachine('pirc');
+      expect(open()).toEqual([]);
+      const arriving = on('pirc');
+      expect(open()).toEqual(['/m/pirc/events?id=__all__']);
+
+      // The page on its way out neither reopens its stream nor closes the new one.
+      leaving.reconnect();
+      streamAllMachines(true);
+      expect(open()).toEqual(['/api/machines/events?page=pirc']);
+      leaving.cleanup();
+      expect(open()).toEqual(['/api/machines/events?page=pirc']);
+
+      // Back before the new page was gone.
+      const back = on('');
+      expect(open()).toEqual(['/api/machines/events?page=pirc']);
+      streamMachine('');
+      expect(open()).toEqual(['/api/machines/events?page=']);
+      arriving.cleanup();
+      back.cleanup();
+      expect(open()).toEqual([]);
     });
   });
 
