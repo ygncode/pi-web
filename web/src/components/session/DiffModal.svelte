@@ -439,7 +439,7 @@
     }
     const sheet = document.createElement('div');
     sheet.style.cssText =
-      'position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));' +
+      'position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px) + var(--keyboard-inset,0px));' +
       'z-index:1000;padding:12px;border-radius:8px;display:flex;flex-direction:column;gap:8px;' +
       'border:1px solid var(--border,#444);background:var(--surface-2,#191920);' +
       'color:var(--text,#e6e7eb);font-size:14px;line-height:1.4;' +
