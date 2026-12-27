@@ -69,6 +69,97 @@ describe('setupTextareaControls', () => {
     expect(parts.form.requestSubmit).not.toHaveBeenCalled();
   });
 
+  describe('a held Enter', () => {
+    function setup({ touch = false, slash = null } = {}) {
+      const parts = createParts();
+      const steerDraft = vi.fn();
+      setupTextareaControls({
+        ...parts,
+        steerDraft,
+        isMobileTextInputMode: () => touch,
+        getSlashSelector: () => slash,
+      });
+      // Reports whether the browser would go on to insert a newline.
+      const enter = (init = {}) =>
+        parts.textarea.dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true, ...init }),
+        );
+      return { ...parts, steerDraft, enter };
+    }
+
+    it.each([
+      ['desktop', {}],
+      ['touch', { touch: true }],
+      ['desktop with Shift', { init: { shiftKey: true } }],
+    ])('does nothing when it was pressed elsewhere (%s)', (_name, { touch, init }) => {
+      const { enter, form } = setup({ touch });
+      expect(enter({ repeat: true, ...init })).toBe(false);
+      expect(form.requestSubmit).not.toHaveBeenCalled();
+    });
+
+    it('sends once, and the next press sends again', () => {
+      const { enter, form } = setup();
+      enter();
+      enter({ repeat: true });
+      expect(form.requestSubmit).toHaveBeenCalledTimes(1);
+      enter();
+      expect(form.requestSubmit).toHaveBeenCalledTimes(2);
+    });
+
+    it.each([
+      ['desktop', false],
+      ['touch device with a keyboard', true],
+    ])('steers once with Ctrl or Cmd (%s)', (_name, touch) => {
+      const { enter, steerDraft } = setup({ touch });
+      enter({ ctrlKey: true });
+      enter({ ctrlKey: true, repeat: true });
+      enter({ metaKey: true, repeat: true });
+      expect(steerDraft).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([
+      ['Shift+Enter', {}, { shiftKey: true }],
+      ['Enter on touch devices', { touch: true }, {}],
+    ])('keeps repeating newlines begun here: %s', (_name, options, init) => {
+      const { enter, form } = setup(options);
+      expect(enter(init)).toBe(true);
+      expect(enter({ ...init, repeat: true })).toBe(true);
+      expect(form.requestSubmit).not.toHaveBeenCalled();
+    });
+
+    it('does not send when Shift is let go first', () => {
+      const { enter, form } = setup();
+      enter({ shiftKey: true });
+      expect(enter({ repeat: true })).toBe(false);
+      expect(form.requestSubmit).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['blur', () => new FocusEvent('blur')],
+      ['keyup', () => new KeyboardEvent('keyup', { key: 'Enter' })],
+    ])('forgets an earlier newline on %s', (_name, createEvent) => {
+      const { enter, textarea } = setup({ touch: true });
+      enter();
+      textarea.dispatchEvent(createEvent());
+      expect(enter({ repeat: true })).toBe(false);
+    });
+
+    it('is left to the IME while composing', () => {
+      const { enter, form } = setup();
+      expect(enter({ isComposing: true })).toBe(true);
+      expect(enter({ isComposing: true, repeat: true })).toBe(true);
+      expect(form.requestSubmit).not.toHaveBeenCalled();
+    });
+
+    it('that picked a palette item adds no newline on touch devices', () => {
+      const slash = { handleKeydown: vi.fn(() => true) };
+      const { enter } = setup({ touch: true, slash });
+      enter();
+      expect(enter({ repeat: true })).toBe(false);
+      expect(slash.handleKeydown).toHaveBeenCalledTimes(1);
+    });
+  });
+
   it('delegates palette keys before submit handling', () => {
     const parts = createParts();
     const slash = { handleKeydown: vi.fn(() => true) };
