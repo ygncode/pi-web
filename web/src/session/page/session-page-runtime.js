@@ -126,7 +126,7 @@ export function startSessionPageRuntime({
     isDisposed: () => disposed,
   });
 
-  const disposeGlobals = setupSessionGlobals({ windowImpl, documentImpl, machineId });
+  const disposeGlobals = setupSessionGlobals({ windowImpl, documentImpl, sessionId, machineId });
   const settingsEvents = createAppEvents({
     event: 'settings',
     machineId,

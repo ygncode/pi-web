@@ -15,7 +15,7 @@ import { openShortcuts, toggleProjects } from './session-modals.svelte.js';
 import { sessionRuntime } from './session-runtime.js';
 import { toggleTheme, syncThemeIcons } from '../shared/theme.js';
 
-export function setupSessionGlobals({ windowImpl, documentImpl, machineId }) {
+export function setupSessionGlobals({ windowImpl, documentImpl, sessionId, machineId }) {
   const target = windowImpl;
 
   // Track the listeners we add directly so the SPA can tear them down on
@@ -31,8 +31,10 @@ export function setupSessionGlobals({ windowImpl, documentImpl, machineId }) {
   doneNotifier.setupDoneNotifyToggle({ documentImpl, windowImpl: target });
   cleanups.push(doneNotifier.setupAppBadgeClearing({ documentImpl, windowImpl: target }));
   on(target, 'pi-worker-done', (event) => {
+    const finished = { sessionId, machineId, ...event?.detail };
+    if (finished.sessionId !== sessionId || finished.machineId !== machineId) return;
     // A session that was busy only compacting has no response to announce.
-    if (event?.detail?.compactionOnly) return;
+    if (finished.compactionOnly) return;
     doneNotifier.notifyDone({ documentImpl, windowImpl: target });
   });
 
