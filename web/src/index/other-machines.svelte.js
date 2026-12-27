@@ -53,7 +53,7 @@ export function syncOtherMachines() {
       const { index, running, unseenDone } = machineSessions(id);
       if (machine?.index === index) return Object.assign(machine, { name, status });
       // A list from an earlier visit is brought up to date by the stream's hello.
-      if (!index.loaded) index.refresh();
+      if (!index.loaded) index.load();
       return { id, name, status, index, running, unseenDone };
     });
 }

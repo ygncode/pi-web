@@ -62,13 +62,14 @@ export function machineStartUrl(machineId) {
 export async function loadMachineList({ id, status, current }) {
   if (current || !['ready', 'pi_not_ready'].includes(status)) return false;
   const { index } = machineSessions(id);
-  if (!index.loaded) await index.refresh();
+  if (!index.loaded) await index.load();
   return true;
 }
 
 // The user is about to open this machine: fetch what it will show first.
 export async function prepareMachine(entry) {
-  if (await loadMachineList(entry)) {
+  // Once the user is there, the page itself asks for its session.
+  if ((await loadMachineList(entry)) && entry.id !== pageMachineId()) {
     prefetchSession(entry.id, machineSessions(entry.id).startSessionId());
   }
 }

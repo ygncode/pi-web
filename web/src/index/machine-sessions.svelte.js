@@ -59,7 +59,7 @@ class MachineSessions {
   // here, else the most recent. '' when that is not known without asking.
   startSessionId() {
     const known = !this.index.loaded || this.index.session(this.lastSessionId);
-    return (known && this.lastSessionId) || this.index.allSessions()[0]?.id || '';
+    return (known && this.lastSessionId) || this.index.newestSession()?.id || '';
   }
 }
 
