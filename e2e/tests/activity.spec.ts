@@ -871,3 +871,125 @@ test("the key A works after a click on a line", async ({ page, sessionsDir }, te
   await expect(lines(page)).toHaveCount(0);
   await expect(page.locator("#messages .tool-execution").first()).toBeVisible();
 });
+
+test.describe("the buttons of a message", () => {
+  const LONG = "The redirect went to the wrong place, so I'm checking the gallery link before I give it to you, and then the others.";
+  const KINDS: Record<string, string> = {
+    "long text": LONG,
+    "very short text": "Ok.",
+    heading: `## ${LONG}\n\nMore text.`,
+    list: `- ${LONG}\n- Second point`,
+    "numbered list": `1. ${LONG}\n2. Second point`,
+    code: "```js\nconst redirect = 'a long line of code that reaches the right edge of the message and goes on';\n```",
+    table: `| Page | Where the link of the page leads to |\n|---|---|\n| gallery | the wrong place, not the right one |`,
+    quote: `> ${LONG}`,
+    "a long word": `https://example.com/${"gallery".repeat(12)}`,
+    "last message": LONG,
+  };
+
+  async function checkButtons(page: Page, ids: string[]) {
+    for (const [index, kind] of Object.keys(KINDS).entries()) {
+      const message = page.locator(`#entry-${ids[index]}`);
+      await message.scrollIntoViewIfNeeded();
+      const measure = () =>
+        message.evaluate((el) => {
+          const list = document.getElementById("messages")!;
+          const origin = list.getBoundingClientRect();
+          const box = ({ left, top, right, bottom }: DOMRect) => ({
+            left: left - origin.left,
+            top: top - origin.top,
+            right: right - origin.left,
+            bottom: bottom - origin.top,
+          });
+          const texts: (ReturnType<typeof box> & { text: string })[] = [];
+          const walker = document.createTreeWalker(list, NodeFilter.SHOW_TEXT);
+          while (walker.nextNode()) {
+            const node = walker.currentNode;
+            if (!node.nodeValue!.trim() || getComputedStyle(node.parentElement!).visibility === "hidden") continue;
+            // What a code block or table cuts off at its edge is not on the page.
+            const scroller = node.parentElement!.closest("pre, table")?.getBoundingClientRect();
+            const range = document.createRange();
+            range.selectNodeContents(node);
+            for (const rect of range.getClientRects()) {
+              const right = Math.min(rect.right, scroller?.right ?? Infinity);
+              const visible = new DOMRect(rect.left, rect.top, right - rect.left, rect.height);
+              texts.push({ ...box(visible), text: node.nodeValue!.trim().slice(0, 40) });
+            }
+          }
+          const shown = [...el.querySelectorAll(":scope > button")].filter((b) => getComputedStyle(b).opacity === "1");
+          const buttons = shown.map((b) => box(b.getBoundingClientRect()));
+          const covered = texts.filter((t) =>
+            buttons.some(
+              (b) => t.left < b.right - 0.5 && t.right > b.left + 0.5 && t.top < b.bottom - 0.5 && t.bottom > b.top + 0.5,
+            ),
+          );
+          return { count: buttons.length, covered: covered.map(({ text }) => text), height: list.scrollHeight, layout: [...el.children].map((c) => box(c.getBoundingClientRect())) };
+        });
+      await page.locator("#session-header-title").hover();
+      await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+      await expect.poll(async () => (await measure()).count, kind).toBe(0);
+      const before = await measure();
+      const check = async (how: string) => {
+        await expect.poll(async () => (await measure()).count, `${kind}, ${how}`).toBe(4);
+        const { covered, height, layout } = await measure();
+        expect({ kind, how, covered }).toEqual({ kind, how, covered: [] });
+        expect({ kind, how, height, layout }).toEqual({ kind, how, height: before.height, layout: before.layout });
+      };
+      await message.locator(".assistant-text").hover();
+      await check("pointer");
+      await page.locator("#session-header-title").hover();
+      await expect.poll(async () => (await measure()).count, kind).toBe(0);
+      // Moved with a key, so that the browser shows the focus.
+      await message.locator(".fork-btn").focus();
+      await page.keyboard.press("Tab");
+      await expect(message.locator(".label-btn")).toBeFocused();
+      await check("keyboard");
+    }
+  }
+
+  test("a tap on the time shows them and presses none", async ({ page, sessionsDir, hasTouch }, testInfo) => {
+    test.skip(!hasTouch, "needs a touch screen");
+    const session = activitySession();
+    const ids = [LONG, "Ok."].map((value) => session.assistant([text(value)]));
+    await open(page, write(sessionsDir, testInfo, session));
+    for (const id of ids) {
+      const message = page.locator(`#entry-${id}`);
+      const place = (await message.locator(".assistant-text").boundingBox())!;
+      const slot = (await message.locator(".message-timestamp").boundingBox())!;
+      // Where the last button is about to be.
+      await page.touchscreen.tap(slot.x + slot.width - 8, slot.y + slot.height / 2);
+      await expect(message.locator(".copy-link-btn")).toHaveCSS("opacity", "1");
+      expect(await message.locator(".assistant-text").boundingBox()).toEqual(place);
+      await expect(message.locator(".copied")).toHaveCount(0);
+      const button = (await message.locator(".copy-link-btn").boundingBox())!;
+      await page.touchscreen.tap(button.x + button.width / 2, button.y + button.height / 2);
+      await expect(message.locator(".copy-link-btn")).toHaveClass(/copied/);
+    }
+  });
+
+  test("cover no text and move nothing", async ({ page, sessionsDir }, testInfo) => {
+    test.slow();
+    const session = activitySession();
+    const ids = Object.values(KINDS).map((value) => session.assistant([text(value)]));
+    await open(page, write(sessionsDir, testInfo, session));
+    await checkButtons(page, ids);
+  });
+
+  test("cover no text between short runs, also beside the panel", async ({ page, sessionsDir }, testInfo) => {
+    test.slow();
+    const session = activitySession();
+    const ids = Object.values(KINDS).map((value, index) => {
+      if (index) {
+        const each = bash(`npm run part-${index} -- --with=a-long-argument`);
+        session.assistant([each]);
+        session.result(each);
+      } else {
+        session.assistant([thought("Fine.")]);
+      }
+      return session.assistant([text(value)]);
+    });
+    await open(page, write(sessionsDir, testInfo, session));
+    if (!(await isMobileLayout(page))) await openSteps(page);
+    await checkButtons(page, ids);
+  });
+});

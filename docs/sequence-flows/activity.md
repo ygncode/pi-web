@@ -80,5 +80,7 @@ never join English fragments.
 A run is a block as wide as its words, 8px below the text it belongs to and a full
 line above what follows. A run of only thoughts leads to the text after it, so there
 the distances are the other way round. In this view the time of a message stands at
-the right of its first line instead of on a line of its own. The rules are in
+the right of its first line instead of on a line of its own. Its place is always wide enough
+for the message's four buttons, which replace it while they show, so they cover no
+text and move nothing. The rules are in
 `session.css` under "Activity view" and use the theme's own colors.

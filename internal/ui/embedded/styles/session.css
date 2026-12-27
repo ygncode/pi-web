@@ -3665,20 +3665,55 @@
       background: color-mix(in srgb, var(--selectedBg) 40%, transparent);
     }
 
-    /* Short texts between runs: the time needs no row of its own. */
-    .assistant-message[data-hides-steps] { display: flow-root; }
+    /* Short texts between runs: the time needs no row of its own. It stands in a
+       slot at the end of the first line, which the text leaves free. The slot has
+       room for the buttons that take its place, so they cover nothing. */
+    .assistant-message[data-hides-steps] {
+      --action-width: 20px;
+      --action-gap: 2px;
+      display: flow-root;
+    }
     .assistant-message[data-hides-steps] > .message-timestamp:has(+ .assistant-text) {
       float: right;
+      box-sizing: border-box;
+      min-width: calc(4 * var(--action-width) + 3 * var(--action-gap));
+      height: var(--line-height);
       margin-inline: 12px var(--line-height);
       padding: 0;
+      line-height: var(--line-height);
+      text-align: end;
+      white-space: nowrap;
     }
     /* These would be squeezed beside the time. */
     .assistant-message[data-hides-steps] > .message-timestamp + .assistant-text > :is(pre, table):first-child {
       clear: right;
     }
-    /* Over the first line, where the time is. */
-    .assistant-message[data-hides-steps] > button { top: -5px; }
-    .assistant-message[data-hides-steps]:hover > .message-timestamp:has(+ .assistant-text) { visibility: hidden; }
+    .assistant-message[data-hides-steps] > button {
+      --actions-after: 0;
+      top: 0;
+      right: calc(var(--line-height) + var(--actions-after) * (var(--action-width) + var(--action-gap)));
+      width: var(--action-width);
+      height: var(--line-height);
+      padding: 0;
+    }
+    .assistant-message[data-hides-steps] > .copy-message-btn { --actions-after: 1; }
+    .assistant-message[data-hides-steps] > .label-btn { --actions-after: 2; }
+    .assistant-message[data-hides-steps] > .fork-btn { --actions-after: 3; }
+    .assistant-message[data-hides-steps]:has(> button:focus-visible) > button { opacity: 1; }
+    .assistant-message[data-hides-steps]:is(:hover, :has(> button:focus-visible)) > .message-timestamp:has(+ .assistant-text) {
+      visibility: hidden;
+    }
+    @media (hover: none) {
+      .assistant-message[data-hides-steps] { --action-width: 24px; }
+      /* A first tap shows the buttons and must not press one of them; see also
+         onEntryAction() in session-content-runtime.js. */
+      .assistant-message[data-hides-steps]:not(:hover) > button { pointer-events: none; }
+      .assistant-message[data-hides-steps] > button::after {
+        content: '';
+        position: absolute;
+        inset: -8px -1px;
+      }
+    }
 
     /* The timer and the spinner redraw their text all the time. WebKit drops a
        click whose pressed text node was replaced, so the button takes the press. */
