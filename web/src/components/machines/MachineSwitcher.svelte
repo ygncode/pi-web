@@ -2,14 +2,14 @@
   // Header button and menu for choosing a machine. Takes no props: it reads
   // machinesStore, which App.svelte loads, and renders nothing until a machine
   // has been added. Opening the menu refreshes the statuses.
-  // "All machines" stays on the page and only changes what the lists cover.
-  // Machines are plain links marked rel="external", so the SPA router leaves them
-  // alone: switching machine is a full page load.
+  // "All machines" only changes what the lists cover. Choosing a machine opens the
+  // session last open there, or its newest one.
   import { tick } from 'svelte';
   import { icon, Check, ChevronDown, Plus } from '../../shared/icons.js';
   import { showAllMachines, showsAllMachines } from '../../index/other-machines.svelte.js';
   import { t } from '../../shared/i18n.js';
   import { pageUrl } from '../../shared/machine.js';
+  import { handleNavClick } from '../../shared/navigation.js';
   import {
     addMachineSheet,
     machinesStore,
@@ -18,6 +18,8 @@
   import {
     hasSeveralMachines,
     machineEntries,
+    machineStartUrl,
+    prepareMachine,
     machineStatusLabel,
     viewedMachineName,
   } from './machine-entries.js';
@@ -57,11 +59,16 @@
   }
 
   function choose(event, entry) {
+    // A new tab leaves this one as it is.
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     showAllMachines(false);
     if (entry.current) {
       event.preventDefault();
       closeAndRefocus();
-    } else open = false;
+      return;
+    }
+    open = false;
+    handleNavClick(event, machineStartUrl(entry.id));
   }
 
   function addMachine() {
@@ -116,13 +123,14 @@
   <a
     class="row-menu-item machine-menu-item"
     href={pageUrl('/', entry.id)}
-    rel="external"
     role="menuitemradio"
     aria-checked={checked}
     tabindex="-1"
     data-machine-option={entry.id}
     data-machine-status={entry.id ? entry.status : undefined}
     onclick={(event) => choose(event, entry)}
+    onpointerenter={() => prepareMachine(entry)}
+    onpointerdown={() => prepareMachine(entry)}
   >
     <span class="machine-menu-check"
       >{#if checked}{@html icon(Check, { size: 14 })}{/if}</span

@@ -6,10 +6,14 @@ import SessionSidebarProjects from './SessionSidebarProjects.svelte';
 import { loadedIndex, row } from '../../index/session-index.test-helpers.js';
 import { otherMachines, showAllMachines } from '../../index/other-machines.svelte.js';
 import { SessionIndex } from '../../index/session-index.svelte.js';
-import { prefetchSession } from '../../routes/session-prefetch.js';
+import { prefetchSession, prefetchSessionSoon } from '../../routes/session-prefetch.js';
+import { machineSessions } from '../../index/machine-sessions.svelte.js';
 import { pirc, resetMachines, setMachines } from '../machines/machines.test-helpers.js';
 
-vi.mock('../../routes/session-prefetch.js', () => ({ prefetchSession: vi.fn() }));
+vi.mock('../../routes/session-prefetch.js', () => ({
+  prefetchSession: vi.fn(),
+  prefetchSessionSoon: vi.fn(() => () => {}),
+}));
 
 const day = (n) => new Date(Date.UTC(2026, 0, n)).toISOString();
 const headings = () =>
@@ -23,6 +27,11 @@ const twoProjects = () =>
       row('b2', 'B two', '/repo/b', day(1)),
     ],
   });
+
+// Open folders are remembered per machine for the life of the page.
+afterEach(() => {
+  for (const id of ['', 'pirc']) machineSessions(id).reset();
+});
 
 describe('SessionSidebarProjects', () => {
   it('puts the current project first and expands only it', async () => {
@@ -209,8 +218,9 @@ describe('SessionSidebarProjects with every machine', () => {
 
     await userEvent.hover(link);
     expect(prefetchSession).not.toHaveBeenCalled();
+    expect(prefetchSessionSoon).toHaveBeenCalledExactlyOnceWith('pirc', 'a1');
     await userEvent.hover(screen.getByRole('link', { name: 'Hub one' }));
-    expect(prefetchSession).toHaveBeenCalledWith('a1');
+    expect(prefetchSession).toHaveBeenCalledWith('', 'a1');
   });
 
   it('shows what runs on another machine, on its heading when collapsed', async () => {

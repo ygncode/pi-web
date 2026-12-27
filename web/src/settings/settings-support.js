@@ -11,11 +11,11 @@ import {
   writeSettingAsync,
 } from '../shared/settings-store.js';
 
-export async function loadSettings({ windowImpl = window } = {}) {
+export async function loadSettings({ windowImpl = window, machineId } = {}) {
   const fetchImpl = windowImpl.fetch ? windowImpl.fetch.bind(windowImpl) : undefined;
   configureSettingsSync({ fetchImpl });
   const storage = windowImpl.localStorage;
-  const settings = await hydrateSettings({ fetchImpl, storage });
+  const settings = await hydrateSettings({ fetchImpl, storage, machineId });
   reloadIfLanguageChanged(settings, { windowImpl });
   return settings || {};
 }
@@ -33,8 +33,8 @@ export function boolFor(settings, key, fallback = false, opts = {}) {
   return String(valueFor(settings, key, fallback ? 'true' : 'false', opts)) === 'true';
 }
 
-export function persistSetting(key, value, { storage = localStorage } = {}) {
-  writeSetting(key, value, { storage });
+export function persistSetting(key, value, { storage = localStorage, machineId } = {}) {
+  writeSetting(key, value, { storage, machineId });
 }
 
 export function persistSettingAsync(key, value, { storage = localStorage } = {}) {

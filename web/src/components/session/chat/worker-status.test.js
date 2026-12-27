@@ -309,4 +309,29 @@ describe('setupWorkerStatusPolling', () => {
     expect(clearIntervalImpl).toHaveBeenCalledWith(42);
     expect(getWorkerStatus.mock.calls.length).toBe(callsBeforeDispose);
   });
+
+  it('says which machine and session finished', async () => {
+    const windowImpl = new EventTarget();
+    const done = vi.fn();
+    windowImpl.addEventListener('pi-worker-done', done);
+    const getWorkerStatus = vi
+      .fn()
+      .mockResolvedValueOnce(response({ state: 'running' }))
+      .mockResolvedValueOnce(response({ state: 'idle' }));
+    const controller = setupWorkerStatusPolling({
+      windowImpl,
+      sessionId: 's',
+      machineId: 'pirc',
+      chatApi: { getWorkerStatus },
+      setIntervalImpl: () => {},
+      CustomEventImpl: CustomEvent,
+    });
+    await tick();
+    await controller.refresh();
+    expect(done.mock.calls[0][0].detail).toEqual({
+      machineId: 'pirc',
+      sessionId: 's',
+      compactionOnly: false,
+    });
+  });
 });

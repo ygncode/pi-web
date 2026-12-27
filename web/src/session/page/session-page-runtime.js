@@ -9,7 +9,6 @@ import * as toggleStateApi from '../ui/toggle-state.js';
 import { configureSettingsSync, hydrateSettings } from '../../shared/settings-store.js';
 import { applyRemoteSettings, reloadIfLanguageChanged } from '../../shared/settings-live.js';
 import { createAppEvents } from '../../shared/app-events.js';
-import { currentMachineId } from '../../shared/machine.js';
 import { getSessionRuntime } from '../session-runtime-context.js';
 import { loadEntries } from '../live/load-entries.js';
 
@@ -20,6 +19,7 @@ import { loadEntries } from '../live/load-entries.js';
 export async function navigateInitially({
   model,
   sessionId,
+  machineId,
   navigateTo,
   fetchImpl,
   isDisposed = () => false,
@@ -34,7 +34,14 @@ export async function navigateInitially({
   const from = linksOutsideLoaded ? model.firstUnloadedIndex(leafId, targetId || leafId) : -1;
   if (from >= 0 && from < model.from) {
     try {
-      await loadEntries({ model, sessionId, from, count: model.from - from, fetchImpl });
+      await loadEntries({
+        model,
+        sessionId,
+        machineId,
+        from,
+        count: model.from - from,
+        fetchImpl,
+      });
     } catch {
       if (isDisposed()) return;
       navigateTo(model.byId.has(leafId) ? leafId : model.entries.at(-1)?.id, 'bottom');
@@ -49,6 +56,7 @@ export async function navigateInitially({
 
 export function startSessionPageRuntime({
   sessionId,
+  machineId,
   applyLazyHighlighting,
   windowImpl = window,
   documentImpl = document,
@@ -56,6 +64,7 @@ export function startSessionPageRuntime({
 } = {}) {
   const model = runtime.model;
   const navigateTo = runtime.navigateTo;
+  let disposed = false;
 
   configureSettingsSync({
     fetchImpl: windowImpl.fetch ? windowImpl.fetch.bind(windowImpl) : undefined,
@@ -65,7 +74,7 @@ export function startSessionPageRuntime({
   // yet), so they'd otherwise be stuck on toggleStateDefaults; once hydration
   // lands we call toggleController.reload() to pick up the user's configured
   // defaults and re-apply them to the already-rendered DOM.
-  const hydrated = hydrateSettings({ storage: windowImpl.localStorage });
+  const hydrated = hydrateSettings({ storage: windowImpl.localStorage, machineId });
   windowImpl.marked = windowImpl.marked || marked;
 
   const contentWiring = wireSessionContentRuntime({
@@ -73,12 +82,12 @@ export function startSessionPageRuntime({
     documentImpl,
     model,
     sessionId,
+    machineId,
     contentRuntime: runtime.contentRuntime,
     applyLazyHighlighting,
   });
   const { sessionFormat } = contentWiring;
 
-  const machineId = currentMachineId({ windowImpl });
   const ui = setupSessionUi({
     documentImpl,
     windowImpl,
@@ -104,26 +113,29 @@ export function startSessionPageRuntime({
   // Catch up the toggle state to whatever the server returned, once it lands.
   // hydrated may be null when fetch isn't configured (tests).
   hydrated?.then?.((settings) => {
+    if (disposed) return;
     if (reloadIfLanguageChanged(settings, { windowImpl })) return;
     if (settings) ui.toggleController.reload();
   });
-  let disposed = false;
   navigateInitially({
     model,
     sessionId,
+    machineId,
     navigateTo,
     fetchImpl: windowImpl.fetch?.bind(windowImpl),
     isDisposed: () => disposed,
   });
 
-  const disposeGlobals = setupSessionGlobals({ windowImpl, documentImpl });
+  const disposeGlobals = setupSessionGlobals({ windowImpl, documentImpl, sessionId, machineId });
   const settingsEvents = createAppEvents({
     event: 'settings',
+    machineId,
     EventSourceImpl: windowImpl.EventSource,
     windowImpl,
     onEvent: (payload) => {
       applyRemoteSettings(payload, {
         storage: windowImpl.localStorage,
+        machineId,
         documentImpl,
         windowImpl,
       });

@@ -1,5 +1,6 @@
 <script>
   import { onMount, tick, untrack } from 'svelte';
+  import { SvelteMap, SvelteSet } from 'svelte/reactivity';
   import SessionLayout from './routes/SessionLayout.svelte';
   import SettingsPage from './routes/SettingsPage.svelte';
   import SchedulesPage from './routes/SchedulesPage.svelte';
@@ -11,10 +12,16 @@
   import SeasonalGreeting from './components/shared/SeasonalGreeting.svelte';
   import { machineErrorFromProbe } from './shared/api.js';
   import { currentMachineId, routePath } from './shared/machine.js';
-  import { refreshMachines } from './shared/machines-store.svelte.js';
+  import { machinesStore, refreshMachines } from './shared/machines-store.svelte.js';
+  import { setPageMachine } from './shared/view-machine.svelte.js';
+  import { machineSessions } from './index/machine-sessions.svelte.js';
+  import { syncOtherMachines } from './index/other-machines.svelte.js';
+  import { forgetMachineSessionCache } from './shared/route-cache.js';
+  import { settleConfirm } from './shared/confirm-dialog.svelte.js';
+  import MachineSwitcher from './components/machines/MachineSwitcher.svelte';
   import { latestSessionUrl } from './index/home-view.js';
   import { interceptSpaLinkClick, routeViewKey } from './shared/navigation.js';
-  import { createAppEvents } from './shared/app-events.js';
+  import { createAppEvents, streamMachine } from './shared/app-events.js';
   import { paintThemeBackground } from './shared/theme.js';
   import { syncUserThemeLinks } from './shared/user-themes.js';
 
@@ -29,7 +36,26 @@
   let path = $state(untrack(() => initialPath));
   let search = $state(untrack(() => initialSearch));
   const route = $derived(routePath(path));
-  const remote = !!currentMachineId();
+  // The machine of the page. Everything that follows it changes in this one step,
+  // before anything renders: the lists, their stream and an open question.
+  let machineId = $state(untrack(() => machineOf(initialPath)));
+  setPageMachine(untrack(() => machineId));
+  streamMachine(untrack(() => machineId));
+
+  function machineOf(pathname) {
+    return currentMachineId({ windowImpl: { location: { pathname } } });
+  }
+
+  function moveToMachine(id) {
+    if (id === machineId) return;
+    settleConfirm(false);
+    machineErrors.delete(id);
+    homeRedirectFailed = false;
+    machineId = id;
+    setPageMachine(id);
+    syncOtherMachines();
+    streamMachine(id);
+  }
 
   // A session→session navigation (same pathname, different ?id=) keeps the
   // persistent <SessionLayout> (and its sidebar) mounted; the layout keys its
@@ -38,12 +64,44 @@
   // reading a session.
   const sessionId = $derived(new URLSearchParams(search).get('id') || '');
 
-  // Set to the proxy's error code when this page's machine cannot be used.
-  let machineErrorCode = $state('');
-  // Don't mount remote routes before the first availability check. Once they
-  // have rendered, preserve them through an outage (e.g. an unsent draft).
-  let canRenderRemote = $state(false);
-  let checkMachine = () => {};
+  // The proxy's error code per machine that cannot be used; '' once it answered.
+  const machineErrors = new SvelteMap();
+  const STATUS_ERRORS = { offline: 'machine_offline', unauthorized: 'machine_unauthorized' };
+  const listedStatus = $derived(
+    machinesStore.machines?.find((machine) => machine.id === machineId)?.status,
+  );
+  // Until this machine has answered, the hub's last word on it is shown.
+  const machineErrorCode = $derived(
+    machineId ? (machineErrors.get(machineId) ?? STATUS_ERRORS[listedStatus] ?? '') : '',
+  );
+  // Machines that were usable once. Their pages stay mounted through an outage,
+  // which keeps an unsent draft. Nothing is requested from the others before the
+  // first check.
+  const openedMachines = new SvelteSet(['']);
+  const machineReady = $derived(
+    openedMachines.has(machineId) || ['ready', 'pi_not_ready'].includes(listedStatus),
+  );
+  $effect(() => {
+    if (machineReady) openedMachines.add(machineId);
+  });
+  let probe = null;
+
+  function checkMachine() {
+    const id = machineId;
+    if (!id) return undefined;
+    if (probe?.id === id) return probe.done;
+    // Longer than the proxy's 5s connect and 5s TLS limits: giving up first
+    // would hide its machine_offline answer for a machine that is asleep.
+    const done = machineErrorFromProbe(id, { signal: AbortSignal.timeout?.(12_000) }).then(
+      (code) => {
+        if (probe?.done === done) probe = null;
+        if (code !== null) machineErrors.set(id, code);
+        if (!code) openedMachines.add(id);
+      },
+    );
+    probe = { id, done };
+    return done;
+  }
 
   // Where the app was before the latest navigation, and whether that navigation
   // pushed a new history entry (vs. Back/Forward or a replace).
@@ -57,15 +115,16 @@
   // to "/" (Back button, "Sessions" links) is swapped for the latest session
   // before anything renders.
   const redirectingHome = $derived(
-    route === '/' && (navigatedInApp || remote) && !homeRedirectFailed,
+    route === '/' && (navigatedInApp || !!machineId) && !homeRedirectFailed,
   );
 
   $effect(() => {
-    if (!redirectingHome || (remote && (!canRenderRemote || machineErrorCode))) return;
+    const id = machineId;
+    if (!redirectingHome || !machineReady || machineErrorCode) return;
     const cameFrom = previousUrl;
     const pushed = lastNavigationPushed;
     let cancelled = false;
-    latestSessionUrl()
+    latestSessionUrl(id)
       .then((target) => {
         if (cancelled || routePath(window.location.pathname) !== '/') return;
         if (!target) {
@@ -84,6 +143,73 @@
       cancelled = true;
     };
   });
+
+  // The page's machine answers for itself, and again while it does not. An HTTP
+  // error ends EventSource's own retries, so a stream error is a reason to ask.
+  // The stream of all machines stays open when this one goes offline, and
+  // reports it instead.
+  $effect(() => {
+    const id = machineId;
+    if (!id) return;
+    untrack(checkMachine);
+    const events = [
+      createAppEvents({ event: 'error', machineId: id, onEvent: checkMachine }),
+      createAppEvents({
+        event: 'machine-event',
+        machineId: id,
+        onEvent: (payload) => {
+          if (payload?.machine !== id || payload.event !== 'connection') return;
+          if (!payload.data.online || machineErrorCode) checkMachine();
+        },
+      }),
+    ];
+    for (const subscription of events) subscription.connect();
+    return () => events.forEach((subscription) => subscription.cleanup());
+  });
+
+  $effect(() => {
+    if (!machineErrorCode) return;
+    const retryTimer = setInterval(checkMachine, 5000);
+    return () => clearInterval(retryTimer);
+  });
+
+  // A theme added, edited or removed anywhere (Settings, another tab, the
+  // pi-web skill) updates this tab's stylesheets without a reload.
+  $effect(() => {
+    const themeEvents = createAppEvents({
+      event: 'themes',
+      machineId,
+      onEvent: (payload) =>
+        syncUserThemeLinks(document, payload?.themes, {
+          changed: payload?.changed,
+          onLoad: () => paintThemeBackground(window, document),
+        }),
+    });
+    try {
+      themeEvents.connect();
+    } catch {}
+    return () => themeEvents.cleanup();
+  });
+
+  // A machine that was removed, or now has another address, may be a different
+  // computer. Nothing remembered about the old one may show under its id.
+
+  let knownUrls = new Map();
+  $effect(() => {
+    if (!machinesStore.loaded) return;
+
+    const urls = new Map((machinesStore.machines || []).map(({ id, url }) => [id, url]));
+    untrack(() => {
+      for (const [id, url] of knownUrls) {
+        if (urls.get(id) === url) continue;
+        machineSessions(id).reset();
+        forgetMachineSessionCache(id);
+      }
+    });
+    knownUrls = urls;
+  });
+
+  const showsSession = (somePath) => ['/', '/session'].includes(routePath(somePath));
 
   // Make in-app history navigation swap views without a full reload. popstate
   // covers back/forward; pushState/replaceState don't emit a native event, so
@@ -119,6 +245,7 @@
       !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
     const applyLocation = () => {
+      moveToMachine(machineOf(window.location.pathname));
       path = window.location.pathname;
       search = window.location.search;
       if (routePath(path) !== '/') homeRedirectFailed = false;
@@ -155,8 +282,7 @@
           window.requestAnimationFrame(() => scrollWindowTo(restoredScrollY));
         }
       };
-      const sessionSwitch =
-        route === '/session' && routePath(window.location.pathname) === '/session';
+      const sessionSwitch = showsSession(path) && showsSession(window.location.pathname);
       if (
         sessionSwitch ||
         typeof doc.startViewTransition !== 'function' ||
@@ -210,72 +336,12 @@
     const previousScrollRestoration = history.scrollRestoration;
     history.scrollRestoration = 'manual';
 
-    // A theme added, edited or removed anywhere (Settings, another tab, the
-    // pi-web skill) updates this tab's stylesheets without a reload.
-    const themeEvents = createAppEvents({
-      event: 'themes',
-      onEvent: (payload) =>
-        syncUserThemeLinks(doc, payload?.themes, {
-          changed: payload?.changed,
-          onLoad: () => paintThemeBackground(window, doc),
-        }),
-    });
-    try {
-      themeEvents.connect();
-    } catch {}
-
     refreshMachines();
-    let active = true;
-    let probe = null;
-    checkMachine = () => {
-      if (!remote || !active) return;
-      if (probe) return probe;
-      // Longer than the proxy's 5s connect and 5s TLS limits: giving up first
-      // would hide its machine_offline answer for a machine that is asleep.
-      probe = machineErrorFromProbe({ signal: AbortSignal.timeout?.(12_000) })
-        .then((code) => {
-          if (!active) return;
-          if (code !== null) machineErrorCode = code;
-          if (!machineErrorCode) canRenderRemote = true;
-        })
-        .finally(() => (probe = null));
-      return probe;
-    };
-    // Subscribe to remote stream errors even on routes without a session.
-    // An HTTP error ends EventSource's own retries, so probe separately.
-    const machineEvents = remote
-      ? createAppEvents({ event: 'error', onEvent: checkMachine })
-      : null;
-    // The stream of all machines stays open when this one goes offline, and
-    // reports it instead.
-    const connectionEvents = remote
-      ? createAppEvents({
-          event: 'machine-event',
-          onEvent: (payload) => {
-            if (payload?.machine !== currentMachineId() || payload.event !== 'connection') return;
-            if (!payload.data.online || machineErrorCode) checkMachine();
-          },
-        })
-      : null;
-    checkMachine();
-    machineEvents?.connect();
-    connectionEvents?.connect();
-    const retryTimer = remote
-      ? setInterval(() => {
-          if (machineErrorCode) checkMachine();
-        }, 5000)
-      : null;
-
     const onDocumentClick = (event) => interceptSpaLinkClick(event, { windowImpl: window });
     window.addEventListener('popstate', syncPath);
     window.addEventListener('pi:locationchange', syncPath);
     doc.addEventListener('click', onDocumentClick);
     return () => {
-      active = false;
-      clearInterval(retryTimer);
-      machineEvents?.cleanup();
-      connectionEvents?.cleanup();
-      themeEvents.cleanup();
       window.removeEventListener('popstate', syncPath);
       window.removeEventListener('pi:locationchange', syncPath);
       doc.removeEventListener('click', onDocumentClick);
@@ -283,35 +349,41 @@
       if (history.pushState?.__piOriginal === originalPush) history.pushState = originalPush;
       if (history.replaceState?.__piOriginal === originalReplace)
         history.replaceState = originalReplace;
+      setPageMachine(null);
+      streamMachine(null);
     };
   });
 </script>
 
-{#snippet renderRoute()}
-  {#if route === '/'}
-    {#if !redirectingHome}
-      <SessionLayout sessionId="" />
-    {/if}
-  {:else if route === '/session'}
-    <SessionLayout {sessionId} />
-  {:else if route === '/settings'}
-    <SettingsPage />
-  {:else if route === '/schedules'}
-    <SchedulesPage />
-  {:else}
-    <NotFoundPage />
+{#if showsSession(path)}
+  <!-- One instance for every machine, so the sidebar and header stay put. -->
+  <SessionLayout
+    {machineId}
+    sessionId={route === '/session' ? sessionId : ''}
+    waiting={redirectingHome || !machineReady}
+    unavailable={machineErrorCode}
+    onRetry={checkMachine}
+  />
+{:else}
+  {#if machineErrorCode}
+    <div class="session-header-bar">
+      <div class="session-header-left"><MachineSwitcher /></div>
+    </div>
+    <MachineUnavailable code={machineErrorCode} onRetry={checkMachine} />
   {/if}
-{/snippet}
-
-{#if machineErrorCode}
-  <MachineUnavailable code={machineErrorCode} onRetry={() => checkMachine()} />
-{/if}
-{#if !remote}
-  {@render renderRoute()}
-{:else if canRenderRemote}
-  <div style:display={machineErrorCode ? 'none' : 'contents'}>
-    {@render renderRoute()}
-  </div>
+  {#if machineReady}
+    <div style:display={machineErrorCode ? 'none' : 'contents'}>
+      {#key machineId}
+        {#if route === '/settings'}
+          <SettingsPage />
+        {:else if route === '/schedules'}
+          <SchedulesPage />
+        {:else}
+          <NotFoundPage />
+        {/if}
+      {/key}
+    </div>
+  {/if}
 {/if}
 
 <VersionController />

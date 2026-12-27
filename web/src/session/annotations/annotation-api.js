@@ -4,8 +4,8 @@
  */
 import { apiUrl } from '../../shared/machine.js';
 
-export function createAnnotationApi({ sessionId, fetchImpl = fetch } = {}) {
-  const base = apiUrl(`/api/annotations?session=${encodeURIComponent(sessionId)}`);
+export function createAnnotationApi({ sessionId, machineId, fetchImpl = fetch } = {}) {
+  const base = apiUrl(`/api/annotations?session=${encodeURIComponent(sessionId)}`, machineId);
 
   async function list() {
     const res = await fetchImpl(base);

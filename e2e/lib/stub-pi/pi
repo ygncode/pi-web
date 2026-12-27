@@ -528,6 +528,12 @@ function handle(cmd) {
   }
 }
 
+// "Update pi-web" runs `pi install`. Tests that need one bring their own stub.
+if (process.argv[2] === "install") {
+  console.error("the stub pi installs nothing");
+  process.exit(1);
+}
+
 const rl = readline.createInterface({ input: process.stdin });
 rl.on("line", (line) => {
   const trimmed = line.trim();

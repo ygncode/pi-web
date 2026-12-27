@@ -1,14 +1,18 @@
 <script>
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { icon, CircleHelp, Maximize2, X } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
   import ArtifactPanel from './ArtifactPanel.svelte';
   import AnnotationLayer from './AnnotationLayer.svelte';
   import { sessionRuntime } from '../../session/session-runtime.js';
   import { createScratchpadController } from './right-sidebar-scratchpad.js';
+  import { viewMachine } from '../../shared/view-machine.svelte.js';
   import { createAppEvents } from '../../shared/app-events.js';
 
   let { scratchpad = '', projectPath = '', annotationConfig = {} } = $props();
+  // During teardown the prop already holds the next session's project.
+  const notesProject = untrack(() => projectPath);
+  const machineId = viewMachine();
 
   const RIGHT_SIDEBAR_COLLAPSED_KEY = 'pi-web:v1:right-sidebar-collapsed';
   const RIGHT_SIDEBAR_WIDTH_KEY = 'pi-web:v1:right-sidebar-width';
@@ -124,7 +128,8 @@
 
     // ── Scratchpad load/save ─────────────────────────────────────────────────
     const scratchpadController = createScratchpadController({
-      projectPath,
+      projectPath: notesProject,
+      machineId,
       textarea,
       statusEl,
       fetchImpl: fetch,
@@ -134,7 +139,7 @@
     const scratchpadEvents = createAppEvents({
       event: 'scratchpad',
       onEvent: (payload) => {
-        if (!payload || payload.project !== projectPath) return;
+        if (!payload || payload.project !== notesProject) return;
         scratchpadController.applyRemote(payload.content ?? '');
       },
     });
@@ -238,7 +243,7 @@
     // critical path), so fetch it here instead.
     const savedWidth = loadWidth();
     if (savedWidth !== null) applyWidth(savedWidth);
-    if (textarea && !textarea.value && projectPath) {
+    if (textarea && !textarea.value && notesProject) {
       scratchpadController.load();
     } else {
       scratchpadController.adoptCurrentValue();

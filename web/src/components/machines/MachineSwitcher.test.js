@@ -8,6 +8,7 @@ import {
   machinesStore,
   refreshMachines,
 } from '../../shared/machines-store.svelte.js';
+import { machineSessions } from '../../index/machine-sessions.svelte.js';
 import { otherMachines, showAllMachines } from '../../index/other-machines.svelte.js';
 import { jsonResponse, pirc, resetMachines, setMachines } from './machines.test-helpers.js';
 
@@ -61,15 +62,13 @@ describe('MachineSwitcher', () => {
     expect(button()).toBeNull();
   });
 
-  it('links to every machine with full page loads', async () => {
+  it('links to every machine', async () => {
     setMachines([pirc]);
     await openMenu();
     expect(option('').getAttribute('href')).toBe('/');
     expect(option('').getAttribute('aria-checked')).toBe('true');
     expect(option('pirc').getAttribute('href')).toBe('/m/pirc/');
     expect(option('pirc').getAttribute('aria-checked')).toBe('false');
-    for (const link of document.querySelectorAll('[role="menu"] a'))
-      expect(link.getAttribute('rel')).toBe('external');
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 
@@ -145,6 +144,33 @@ describe('MachineSwitcher', () => {
       ['/api/machines', 'GET'],
     ]);
     expect(window.location.pathname).toBe('/m/pirc/session');
+  });
+
+  it('opens another machine in place, at the session last open there', async () => {
+    const pushState = vi.spyOn(window.history, 'pushState');
+    setMachines([pirc]);
+    await openMenu();
+    expect(await fireEvent.click(option('pirc'))).toBe(false);
+    expect(pushState).toHaveBeenLastCalledWith({}, '', '/m/pirc/');
+
+    machineSessions('').open('hub-one');
+    await tick();
+    await fireEvent.click(button());
+    await fireEvent.click(option(''));
+    expect(pushState).toHaveBeenLastCalledWith({}, '', '/session?id=hub-one');
+    pushState.mockRestore();
+    machineSessions('').reset();
+  });
+
+  it('leaves this tab alone when a machine is opened in a new one', async () => {
+    showAllMachines(true);
+    setMachines([pirc]);
+    await openMenu();
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true });
+    option('pirc').addEventListener('click', (event) => event.preventDefault(), { once: true });
+    option('pirc').dispatchEvent(click);
+    expect(otherMachines.on).toBe(true);
+    expect(window.location.pathname).toBe('/');
   });
 
   it('closes without loading when the current machine is chosen', async () => {

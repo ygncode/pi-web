@@ -12,7 +12,8 @@
   import { escapeHtml } from '../../session/render/session-format.js';
   import { getSessionRuntime } from '../../session/session-runtime-context.js';
   import { hasSeveralMachines, viewedMachineName } from '../machines/machine-entries.js';
-  import * as chatApi from '../../session/chat/chat-api.js';
+  import { createChatApi } from '../../session/chat/chat-api.js';
+  import { viewMachine } from '../../shared/view-machine.svelte.js';
   import GitFooter from './GitFooter.svelte';
   import ChatExpandButton from './chat/ChatExpandButton.svelte';
   import ChatSelectorPopups from './chat/ChatSelectorPopups.svelte';
@@ -35,6 +36,10 @@
     modelLabel = '',
   } = $props();
 
+  const machineId = viewMachine();
+  const machineName = $derived(viewedMachineName(machineId));
+  const chatApi = createChatApi({ machineId });
+
   // Reactive toolbar state owned here so the live runtime can mutate it while
   // <ChatToolbar> renders from it.
   const toolbar = new ChatToolbarState();
@@ -47,12 +52,16 @@
     sessionId
       ? createQueueApi({
           sessionId,
+          machineId,
           fetchImpl: typeof window !== 'undefined' ? window.fetch.bind(window) : undefined,
         })
       : null,
   );
   const queueStore = new QueueStore({ api: queueApi });
-  const extensionStatusStore = new ExtensionStatusStore({ sessionId: untrack(() => sessionId) });
+  const extensionStatusStore = new ExtensionStatusStore({
+    sessionId: untrack(() => sessionId),
+    machineId,
+  });
   const compaction = untrack(
     () => new CompactionState({ sessionId, chatApi, toolbar, chatAvailable }),
   );
@@ -80,6 +89,7 @@
       navigateTo: runtime.navigateTo,
       escapeHtml,
       chatApi,
+      machineId,
       FormDataImpl: target.FormData,
       CustomEventImpl: target.CustomEvent,
       setIntervalImpl: target.setInterval.bind(target),
@@ -126,8 +136,8 @@
   <div class="pi-chat-shell">
     <ChatExpandButton {chatAvailable} />
     {#if cwd}<div class="pi-chat-toolbar pi-chat-cwd-bar">
-        {#if hasSeveralMachines()}<span class="pi-chat-machine" data-composer-machine
-            >{t('machines.runningOn', { name: viewedMachineName() })}</span
+        {#if machineId || hasSeveralMachines()}<span class="pi-chat-machine" data-composer-machine
+            >{t('machines.runningOn', { name: machineName })}</span
           >{/if}<span class="pi-chat-cwd" title={t('composer.copyPath')} data-cwd={cwd}
           >cwd: {cwd}</span
         ><span class="pi-chat-focus-shortcut">{t('composer.focusShortcut')}</span>

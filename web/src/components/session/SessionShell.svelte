@@ -23,6 +23,8 @@
   } from '../../session/session-modals.svelte.js';
   import { getSessionRuntime } from '../../session/session-runtime-context.js';
   import { createAnnotationApi } from '../../session/annotations/annotation-api.js';
+  import { addressNamesSession } from '../../session/session-address.js';
+  import { viewMachine } from '../../shared/view-machine.svelte.js';
   import { sessionRuntime } from '../../session/session-runtime.js';
   import { onMount } from 'svelte';
 
@@ -42,6 +44,7 @@
     dataEl = $bindable(null),
   } = $props();
 
+  const machineId = viewMachine();
   const runtime = getSessionRuntime();
 
   // Annotation config, supplied as props to <AnnotationLayer> (via <RightSidebar>)
@@ -52,7 +55,9 @@
   let annotationCountEl = $state(null);
 
   const annotationApi = $derived(
-    sessionId ? createAnnotationApi({ sessionId, fetchImpl: window.fetch.bind(window) }) : null,
+    sessionId
+      ? createAnnotationApi({ sessionId, machineId, fetchImpl: window.fetch.bind(window) })
+      : null,
   );
 
   const annotationConfig = $derived({
@@ -100,7 +105,7 @@
   $effect(() => {
     if (diffRestored || !sessionId) return;
     diffRestored = true;
-    if (hasDiffUrlParam()) {
+    if (addressNamesSession({ sessionId, machineId }) && hasDiffUrlParam()) {
       sessionModals.diff.sessionId = sessionId;
       sessionModals.diff.open = true;
     }
@@ -111,7 +116,8 @@
   // Submit review), since they all flip sessionModals.diff.open.
   $effect(() => {
     if (!diffRestored) return;
-    syncDiffUrlParam(sessionModals.diff.open);
+    const { open } = sessionModals.diff;
+    if (addressNamesSession({ sessionId, machineId })) syncDiffUrlParam(open);
   });
 </script>
 

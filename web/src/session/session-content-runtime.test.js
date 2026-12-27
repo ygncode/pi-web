@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { wireSessionContentRuntime } from './session-content-runtime.js';
-import { resetSessionModals } from './session-modals.svelte.js';
+import { confirmRequest, settleConfirm } from '../shared/confirm-dialog.svelte.js';
+import { resetSessionModals, sessionModals } from './session-modals.svelte.js';
 import { resetSessionRuntime } from './session-runtime.js';
 
 describe('wireSessionContentRuntime', () => {
@@ -160,5 +161,104 @@ describe('wireSessionContentRuntime', () => {
     expect(fetchImpl.mock.calls[0][0]).toBe('/api/fork-session?id=s.jsonl');
     expect(JSON.parse(fetchImpl.mock.calls[0][1].body)).toEqual({ entryId: 'e1' });
     dispose();
+  });
+});
+
+// Both machines have the session s.jsonl. The page belongs to "mini"; the
+// address has already moved on to "pirc".
+describe('wireSessionContentRuntime after the address moved to another machine', () => {
+  let runtime;
+  let pageWindow;
+  let fetchImpl;
+  const model = { labelMap: new Map(), byId: new Map(), currentLeafId: 'leaf' };
+  const moveToOtherMachine = () => window.history.pushState({}, '', '/m/pirc/session?id=s.jsonl');
+  const urls = () => fetchImpl.mock.calls.map(([url]) => url);
+
+  function wire() {
+    window.history.replaceState({}, '', '/m/mini/session?id=s.jsonl');
+    document.body.innerHTML = `<div id="messages">
+      <button class="fork-btn" data-entry-id="e1">Fork</button>
+      <button class="label-btn" data-entry-id="e1"></button>
+    </div>`;
+    pageWindow = Object.create(window, { fetch: { value: fetchImpl } });
+    runtime = wireSessionContentRuntime({
+      windowImpl: pageWindow,
+      documentImpl: document,
+      model,
+      sessionId: 's.jsonl',
+      machineId: 'mini',
+      applyLazyHighlighting: vi.fn(),
+    });
+  }
+
+  afterEach(() => {
+    runtime.dispose();
+    settleConfirm(false);
+    resetSessionModals();
+    document.body.innerHTML = '';
+    window.history.replaceState({}, '', '/');
+  });
+
+  it('forks on its own machine and leaves the user where they are', async () => {
+    fetchImpl = vi.fn(async () => Response.json({ id: 'fork.jsonl' }));
+    wire();
+    const button = document.querySelector('.fork-btn');
+    button.click();
+    moveToOtherMachine();
+    settleConfirm(true);
+    await vi.waitFor(() => expect(urls()).toEqual(['/m/mini/api/fork-session?id=s.jsonl']));
+    await vi.waitFor(() => expect(button.disabled).toBe(false));
+    expect(window.location.href).toContain('/m/pirc/session?id=s.jsonl');
+  });
+
+  it('opens the fork when the user stayed', async () => {
+    fetchImpl = vi.fn(async () => Response.json({ id: 'fork.jsonl' }));
+    wire();
+    document.querySelector('.fork-btn').click();
+    settleConfirm(true);
+    await vi.waitFor(() => expect(window.location.href).toContain('/m/mini/session?id=fork.jsonl'));
+  });
+
+  it('answers an open fork question with no when the page goes away', async () => {
+    fetchImpl = vi.fn();
+    wire();
+    document.querySelector('.fork-btn').click();
+    expect(confirmRequest.current).not.toBeNull();
+    moveToOtherMachine();
+    runtime.dispose();
+    expect(confirmRequest.current).toBeNull();
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it('leaves a question it did not ask open', () => {
+    fetchImpl = vi.fn();
+    wire();
+    confirmRequest.current = { title: 'Delete session?' };
+    runtime.dispose();
+    expect(confirmRequest.current).not.toBeNull();
+  });
+
+  it('labels the entry on its own machine', async () => {
+    fetchImpl = vi.fn(async () => Response.json({}));
+    wire();
+    document.querySelector('.label-btn').click();
+    moveToOtherMachine();
+    sessionModals.label.onSave({ entryId: 'e1', label: 'mark' });
+    await vi.waitFor(() => expect(model.labelMap.get('e1')).toBe('mark'));
+    expect(urls()).toEqual(['/m/mini/api/label-session?id=s.jsonl']);
+  });
+
+  it('downloads the file from its own machine', () => {
+    fetchImpl = vi.fn();
+    wire();
+    moveToOtherMachine();
+    let href = '';
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function () {
+      href = this.getAttribute('href');
+    });
+    pageWindow.downloadSessionJson();
+    click.mockRestore();
+    expect(href).toBe('/m/mini/api/session/raw?id=s.jsonl');
   });
 });

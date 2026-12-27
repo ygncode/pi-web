@@ -754,6 +754,63 @@ export default {
   'machines.retry': 'Cuba lagi',
   'machines.backToThis': 'Kembali ke mesin ini',
   'machines.openSettings': 'Buka tetapan mesin',
+  'machines.updates': 'Kemas kini',
+  'machines.updatesHint': 'Pasang pi-web terkini pada mesin anda dari sini.',
+  'machines.updateAvailable': 'Kemas kini tersedia: {version}',
+  'machines.upToDate': 'Terkini',
+  'machines.devBuild': 'Binaan pembangunan',
+  'machines.versionsFailed': 'Tidak dapat memuatkan versi: {error}',
+  'machines.update': 'Kemas kini',
+  'machines.updateMachine': 'Kemas kini {name}',
+  'machines.updateAll': 'Kemas kini semua',
+  'machines.confirmUpdate': 'Kemas kini pi-web pada {name}?',
+  'machines.confirmUpdateAll': 'Kemas kini pi-web pada mesin-mesin ini?',
+  'machines.confirmOrder':
+    'Mengikut urutan ini: {names}. Jika satu gagal, yang selebihnya tidak dikemas kini.',
+  'machines.confirmRestart': 'pi-web akan dimulakan semula selepas kemas kini.',
+  'machines.confirmSessions':
+    'Sesi yang sedang berjalan yang akan dihentikan pada {name}: {count}.',
+  'machines.confirmNoService':
+    'Tiada perkhidmatan menjalankan pi-web pada {names}. Kemas kini akan dipasang, tetapi anda perlu memulakan semula pi-web di sana sendiri.',
+  'machines.confirmServiceUnknown':
+    'Jika anda memulakan pi-web secara manual pada {names}, ia akan kekal tidak berjalan selepas kemas kini sehingga anda memulakannya semula di sana. Versi di sana tidak dapat memastikannya.',
+  'machines.confirmSkipped': 'Tidak dikemas kini: {name} ({reason}).',
+  'machines.updateStep.waiting': 'Menunggu untuk dikemas kini',
+  'machines.updateStep.checking': 'Menyemak kemas kini…',
+  'machines.updateStep.installing': 'Memasang {version}…',
+  'machines.updateStep.restarting': 'Memulakan semula…',
+  'machines.updateResult.updated': 'Dikemas kini kepada {version}.',
+  'machines.updateResult.up_to_date': 'Sudah terkini.',
+  'machines.updateResult.restart_needed':
+    '{version} telah dipasang. Mulakan semula pi-web pada mesin tersebut untuk menggunakannya: tiada perkhidmatan di sana yang akan memulakannya semula.',
+  'machines.updateResult.offline': 'Tidak dikemas kini: mesin tidak memberi respons.',
+  'machines.updateResult.unauthorized': 'Mesin menolak tokennya.',
+  'machines.updateResult.unsupported':
+    'pi-web di sana terlalu lama untuk dikemas kini dari sini. Kemas kininya pada mesin tersebut.',
+  'machines.updateResult.removed':
+    'Tidak dikemas kini: mesin telah dialih keluar daripada senarai.',
+  'machines.updateResult.dev_build': 'Tidak dikemas kini: ia menjalankan binaan pembangunan.',
+  'machines.updateResult.check_failed': 'Tidak dikemas kini: ia tidak dapat menyemak kemas kini.',
+  'machines.updateResult.sessions_running':
+    'Tidak dikemas kini: satu sesi telah dimulakan di sana sementara itu. Kemas kini sekali lagi untuk menghentikannya.',
+  'machines.updateResult.sessions_running_installed':
+    '{version} telah dipasang, tetapi pi-web tidak dimulakan semula: satu sesi telah dimulakan di sana sementara itu. Kemas kini sekali lagi untuk menghentikannya.',
+  'machines.updateResult.install_failed': 'Kemas kini tidak dapat dipasang.',
+  'machines.updateResult.connection_lost':
+    'Sambungan terputus semasa kemas kini. Versi baharu mungkin telah dipasang, tetapi pi-web tidak dimulakan semula.',
+  'machines.updateResult.restart_failed':
+    '{version} telah dipasang, tetapi permulaan semula gagal.',
+  'machines.updateResult.not_restarted':
+    '{version} telah dipasang, tetapi pi-web tidak dimulakan semula. Ia masih menjalankan versi lama.',
+  'machines.updateResult.no_return':
+    'pi-web tidak kembali selepas dimulakan semula. Mulakannya pada mesin tersebut.',
+  'machines.updateResult.old_version':
+    'pi-web telah dimulakan semula, tetapi masih menjalankan {current}. Satu lagi salinan pi-web mungkin dipasang di sana.',
+  'machines.updateResult.interrupted':
+    'Kemas kini terganggu kerana pi-web ini berhenti. Semak kemas kini untuk melihat versi di sana.',
+  'machines.updateResult.not_started': 'Tidak dikemas kini kerana mesin sebelumnya gagal.',
+  'machines.updateLost':
+    'pi-web ini tidak kembali. Mulakannya pada mesinnya, kemudian muat semula halaman.',
 
   // ── Not found (404) ──
   'notFound.heading': 'Halaman ini telah hilang',

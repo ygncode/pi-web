@@ -17,9 +17,17 @@ const VIEW_MACHINE = Symbol('pi:view-machine');
 
 // Null until the router has set it; then the address bar is the answer.
 let pageMachine = $state.raw(null);
+// The machine this tab was opened on. Lists start with it and keep that order, so
+// that nothing moves under the pointer when the user goes to another machine.
+let firstMachine = null;
 
 export function setPageMachine(machineId) {
+  if (pageMachine === null || machineId === null) firstMachine = machineId;
   pageMachine = machineId;
+}
+
+export function firstMachineId() {
+  return firstMachine ?? currentMachineId();
 }
 
 export function pageMachineId() {

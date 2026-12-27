@@ -25,6 +25,21 @@ const respond = (entries, status = 200) =>
   vi.fn(async () => new Response(JSON.stringify({ entries }), { status }));
 
 describe('loadEntries', () => {
+  it('asks its own machine after the address moved to another one', async () => {
+    window.history.pushState({}, '', '/m/pirc/session?id=s.jsonl');
+    const fetchImpl = respond(all.slice(1, 4));
+    await loadEntries({
+      model: cutModel(),
+      sessionId: 's.jsonl',
+      machineId: '',
+      from: 1,
+      count: 3,
+      fetchImpl,
+    });
+    window.history.replaceState({}, '', '/');
+    expect(fetchImpl).toHaveBeenCalledWith('/api/session?id=s.jsonl&from=1&count=3');
+  });
+
   it('requests the window and puts the earlier entries before the loaded ones', async () => {
     const model = cutModel();
     const fetchImpl = respond(all.slice(1, 4));

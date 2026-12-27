@@ -26,9 +26,11 @@
   import { applyVersionStatus, openVersionModal } from '../../shared/version.js';
   import { navigate, handleNavClick, backState } from '../../shared/navigation.js';
   import { pageUrl } from '../../shared/machine.js';
+  import { viewMachine } from '../../shared/view-machine.svelte.js';
   import { openSessionPalette } from '../../shared/command-palette-runtime.js';
   import { openModelUsage, openFork, openDiff } from '../../session/session-modals.svelte.js';
   import { showToast } from '../../shared/toast.js';
+  import { addressNamesSession } from '../../session/session-address.js';
   import { sessionTitle, setSessionTitle } from '../../session/session-title.svelte.js';
   import { USER_DOCS_URL, TELEGRAM_INVITE_URL } from '../../shared/links.js';
   import {
@@ -39,6 +41,7 @@
   } from '../../session/session-menu-actions.js';
 
   let { sessionId = '', runningSessionIds = null } = $props();
+  const machineId = viewMachine();
 
   // Close animations must outlast the matching CSS transitions before the panel
   // is display:none'd (see command-menu styles).
@@ -70,14 +73,14 @@
     },
     {
       kind: 'link',
-      href: pageUrl('/schedules'),
+      href: pageUrl('/schedules', machineId),
       hasBackButton: true,
       icon: CalendarClock,
       label: 'schedules.navTitle',
     },
     {
       kind: 'link',
-      href: pageUrl('/settings'),
+      href: pageUrl('/settings', machineId),
       icon: Settings,
       label: 'common.settings',
       kbd: '⌘,',
@@ -106,6 +109,11 @@
     if (!menuBtn) return;
 
     let open = false;
+    let unmounted = false;
+    const isStillHere = () => !unmounted && addressNamesSession({ sessionId, machineId });
+    const openCreatedSession = (id) => {
+      if (isStillHere()) navigate(pageUrl('/session?id=' + encodeURIComponent(id), machineId));
+    };
 
     const openMobilePanel = () => {
       if (!mobileBackdrop || !mobilePanel) return;
@@ -183,9 +191,10 @@
           const trimmed = next ? next.trim() : '';
           closeMenu();
           if (!trimmed || trimmed === current) break;
-          renameSession(sessionId, trimmed)
+          renameSession(sessionId, trimmed, { machineId })
             .then((data) => {
-              setSessionTitle((data && data.name) || trimmed, sessionId);
+              if (unmounted) return;
+              setSessionTitle((data && data.name) || trimmed, sessionId, machineId);
               toast(t('menu.renamed'));
             })
             .catch(() => toast(t('git.renameFailed')));
@@ -193,12 +202,13 @@
         }
         case 'fork': {
           closeMenu();
-          loadForkEntries(sessionId)
+          loadForkEntries(sessionId, { machineId })
             .then((entries) => {
+              if (!isStillHere()) return;
               const onSelect = (entryId) => {
-                forkSession(sessionId, entryId)
+                forkSession(sessionId, entryId, { machineId })
                   .then((data) => {
-                    if (data.id) navigate(pageUrl('/session?id=' + encodeURIComponent(data.id)));
+                    if (data.id) openCreatedSession(data.id);
                     else toast(data.error || t('menu.forkFailed'));
                   })
                   .catch(() => toast(t('menu.forkFailed')));
@@ -206,14 +216,16 @@
               const opened = openFork({ entries, onSelect });
               if (opened === false) toast(t('menu.noUserMessagesToFork'));
             })
-            .catch(() => toast(t('menu.loadMessagesFailed')));
+            .catch(() => {
+              if (isStillHere()) toast(t('menu.loadMessagesFailed'));
+            });
           break;
         }
         case 'clone': {
           closeMenu();
-          cloneSession(sessionId)
+          cloneSession(sessionId, { machineId })
             .then((data) => {
-              if (data.id) navigate(pageUrl('/session?id=' + encodeURIComponent(data.id)));
+              if (data.id) openCreatedSession(data.id);
               else toast(data.error || t('menu.cloneFailed'));
             })
             .catch(() => toast(t('menu.cloneFailed')));
@@ -268,6 +280,7 @@
     containers.forEach((c) => c.addEventListener('click', onContainerClick));
 
     return () => {
+      unmounted = true;
       closeMenu = () => {};
       menuBtn.removeEventListener('click', onMenuBtnClick);
       mobileBackdrop?.removeEventListener('click', hideMenu);

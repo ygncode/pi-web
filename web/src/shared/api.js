@@ -2,9 +2,9 @@ import { apiUrl } from './machine.js';
 
 // EventSource does not expose HTTP response bodies. Probe a normal endpoint
 // and recognize only the proxy's error codes, not a session's 404 or hub 401.
-export async function machineErrorFromProbe({ fetchImpl = fetch, signal } = {}) {
+export async function machineErrorFromProbe(machineId, { fetchImpl = fetch, signal } = {}) {
   try {
-    const response = await fetchImpl(apiUrl('/api/machine-info'), {
+    const response = await fetchImpl(apiUrl('/api/machine-info', machineId), {
       headers: { Accept: 'application/json' },
       cache: 'no-store',
       signal,

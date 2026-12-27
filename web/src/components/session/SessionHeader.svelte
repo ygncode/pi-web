@@ -12,18 +12,21 @@
   import { t } from '../../shared/i18n.js';
   import { navigate, handleNavClick, backState } from '../../shared/navigation.js';
   import { apiUrl, pageUrl } from '../../shared/machine.js';
+  import { viewMachine } from '../../shared/view-machine.svelte.js';
   import { sessionModals, toggleProjects } from '../../session/session-modals.svelte.js';
   import { syncTreeToggle, toggleSidebar } from '../../session/ui/sidebar.js';
   import { showToast } from '../../shared/toast.js';
   import { copyToClipboard } from '../../shared/clipboard.js';
   import MachineSwitcher from '../machines/MachineSwitcher.svelte';
+  import { addressNamesSession } from '../../session/session-address.js';
   import { sessionTitle, setSessionTitle } from '../../session/session-title.svelte.js';
   let { title = 'Session', cwd = '', sessionId = '', sessionUUID = '' } = $props();
+  const machineId = viewMachine();
 
   // The title prop seeds the shared store (and re-seeds it on session switch);
   // renames/auto-titling update the store, which this component renders and
   // mirrors into document.title.
-  $effect(() => setSessionTitle(title, sessionId));
+  $effect(() => setSessionTitle(title, sessionId, machineId));
   $effect(() => {
     if (sessionTitle.name) document.title = sessionTitle.name;
   });
@@ -47,6 +50,7 @@
   onMount(() => {
     const resumeBtn = document.getElementById('resume-btn');
     const newBtn = document.getElementById('new-btn');
+    let unmounted = false;
 
     const onResume = () => {
       const resumeSessionArg = sessionUUID || sessionId;
@@ -64,7 +68,7 @@
       newBtn.innerHTML = '<span class="working-dots"></span>';
       newBtn.disabled = true;
       try {
-        const response = await fetch(apiUrl('/api/new-session'), {
+        const response = await fetch(apiUrl('/api/new-session', machineId), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ path: cwd, sourceSessionId: sessionId }),
@@ -73,8 +77,10 @@
         if (data.error) {
           newSessionToast(data.error || 'Failed to create session');
         } else if (data.id) {
-          navigate(pageUrl('/session?id=' + encodeURIComponent(data.id)));
-          return;
+          if (!unmounted && addressNamesSession({ sessionId, machineId })) {
+            navigate(pageUrl('/session?id=' + encodeURIComponent(data.id), machineId));
+            return;
+          }
         } else {
           newSessionToast('Failed to create session');
         }
@@ -91,6 +97,7 @@
     resumeBtn?.addEventListener('click', onResume);
     newBtn?.addEventListener('click', onNew);
     return () => {
+      unmounted = true;
       resumeBtn?.removeEventListener('click', onResume);
       newBtn?.removeEventListener('click', onNew);
     };
@@ -135,12 +142,13 @@
   <span class="session-header-title" id="session-header-title">{sessionTitle.name || title}</span>
   <div class="session-header-right">
     <a
-      href={pageUrl('/schedules')}
+      href={pageUrl('/schedules', machineId)}
       class="session-header-schedules"
       data-schedules-btn
       title={t('schedules.navTitle')}
       aria-label={t('schedules.navTitle')}
-      onclick={(event) => handleNavClick(event, pageUrl('/schedules'), { state: backState() })}
+      onclick={(event) =>
+        handleNavClick(event, pageUrl('/schedules', machineId), { state: backState() })}
       ><span class="session-header-schedules-icon" aria-hidden="true"
         >{@html icon(CalendarClock, { size: 14 })}</span
       ><span class="session-header-schedules-label">{t('schedules.navTitle')}</span></a

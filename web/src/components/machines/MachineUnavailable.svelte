@@ -1,10 +1,10 @@
 <script>
-  // Full-page state for a machine that cannot be used. `code` is the proxy's
+  // In place of the content of a machine that cannot be used. `code` is the proxy's
   // error code: machine_unknown, machine_offline or machine_unauthorized.
   import { t } from '../../shared/i18n.js';
   import { pageUrl } from '../../shared/machine.js';
-  import MachineSwitcher from './MachineSwitcher.svelte';
-  import { viewedMachineName } from './machine-entries.js';
+  import { handleNavClick } from '../../shared/navigation.js';
+  import { machineStartUrl, viewedMachineName } from './machine-entries.js';
 
   let { code, onRetry } = $props();
 
@@ -36,10 +36,6 @@
   });
 </script>
 
-<div class="session-header-bar">
-  <div class="session-header-left"><MachineSwitcher /></div>
-</div>
-
 <main class="not-found" data-machine-unavailable={code}>
   <div class="not-found-inner">
     <h1 class="not-found-heading">{title}</h1>
@@ -55,10 +51,13 @@
       <a
         class={buttonClass('settings')}
         href={pageUrl('/settings?section=machines', '')}
-        rel="external"
         data-machine-settings>{t('machines.openSettings')}</a
       >
-      <a class={buttonClass('back')} href={pageUrl('/', '')} rel="external" data-machine-back
+      <a
+        class={buttonClass('back')}
+        href={pageUrl('/', '')}
+        data-machine-back
+        onclick={(event) => handleNavClick(event, machineStartUrl(''))}
         >{t('machines.backToThis')}</a
       >
     </div>

@@ -754,6 +754,62 @@ export default {
   'machines.retry': '再試行',
   'machines.backToThis': 'このマシンに戻る',
   'machines.openSettings': 'マシン設定を開く',
+  'machines.updates': 'アップデート',
+  'machines.updatesHint': 'ここから各マシンに最新の pi-web をインストールできます。',
+  'machines.updateAvailable': 'アップデートがあります: {version}',
+  'machines.upToDate': '最新です',
+  'machines.devBuild': '開発ビルド',
+  'machines.versionsFailed': 'バージョンを読み込めませんでした: {error}',
+  'machines.update': 'アップデート',
+  'machines.updateMachine': '{name} をアップデート',
+  'machines.updateAll': 'すべてアップデート',
+  'machines.confirmUpdate': '{name} の pi-web をアップデートしますか？',
+  'machines.confirmUpdateAll': 'これらのマシンの pi-web をアップデートしますか？',
+  'machines.confirmOrder':
+    '次の順に実行します: {names}。いずれかが失敗した場合、残りはアップデートされません。',
+  'machines.confirmRestart': 'アップデート後に pi-web が再起動します。',
+  'machines.confirmSessions': '{name} で停止される実行中のセッション: {count}。',
+  'machines.confirmNoService':
+    '{names} には pi-web を実行するサービスがありません。アップデートはインストールされますが、そのマシンで pi-web を手動で再起動する必要があります。',
+  'machines.confirmServiceUnknown':
+    '{names} で pi-web を手動で起動した場合、アップデート後はそのマシンで再び起動するまで停止したままになります。そこにあるバージョンでは、これを判別できません。',
+  'machines.confirmSkipped': 'アップデート対象外: {name}（{reason}）。',
+  'machines.updateStep.waiting': 'アップデート待機中',
+  'machines.updateStep.checking': 'アップデートを確認中…',
+  'machines.updateStep.installing': '{version} をインストール中…',
+  'machines.updateStep.restarting': '再起動中…',
+  'machines.updateResult.updated': '{version} にアップデートしました。',
+  'machines.updateResult.up_to_date': 'すでに最新です。',
+  'machines.updateResult.restart_needed':
+    '{version} をインストールしました。pi-web を再び起動するサービスがそのマシンにないため、使用するにはそのマシンで pi-web を再起動してください。',
+  'machines.updateResult.offline': 'アップデートされませんでした: マシンが応答しませんでした。',
+  'machines.updateResult.unauthorized': 'マシンがトークンを拒否しました。',
+  'machines.updateResult.unsupported':
+    'そのマシンの pi-web は古すぎるため、ここからはアップデートできません。そのマシン上でアップデートしてください。',
+  'machines.updateResult.removed': 'アップデートされませんでした: マシンが一覧から削除されました。',
+  'machines.updateResult.dev_build': 'アップデートされませんでした: 開発ビルドが実行されています。',
+  'machines.updateResult.check_failed':
+    'アップデートされませんでした: アップデートを確認できませんでした。',
+  'machines.updateResult.sessions_running':
+    'アップデートされませんでした: その間にそのマシンでセッションが開始されました。停止するには、もう一度アップデートしてください。',
+  'machines.updateResult.sessions_running_installed':
+    '{version} はインストールされましたが、pi-web は再起動されませんでした: その間にそのマシンでセッションが開始されました。停止するには、もう一度アップデートしてください。',
+  'machines.updateResult.install_failed': 'アップデートをインストールできませんでした。',
+  'machines.updateResult.connection_lost':
+    'アップデート中に接続が失われました。新しいバージョンはインストールされている可能性がありますが、pi-web は再起動されていません。',
+  'machines.updateResult.restart_failed':
+    '{version} はインストールされましたが、再起動に失敗しました。',
+  'machines.updateResult.not_restarted':
+    '{version} はインストールされましたが、pi-web は再起動しませんでした。まだ古いバージョンが実行されています。',
+  'machines.updateResult.no_return':
+    '再起動後、pi-web が復帰しませんでした。そのマシンで起動してください。',
+  'machines.updateResult.old_version':
+    'pi-web は再起動しましたが、まだ {current} が実行されています。そのマシンに別の pi-web がインストールされている可能性があります。',
+  'machines.updateResult.interrupted':
+    'この pi-web が停止したため、アップデートが中断されました。そのマシンのバージョンを確認するには、アップデートを確認してください。',
+  'machines.updateResult.not_started': '先のマシンで失敗したため、アップデートされませんでした。',
+  'machines.updateLost':
+    'この pi-web が復帰しませんでした。そのマシンで起動してから、ページを再読み込みしてください。',
 
   // ── Not found (404) ──
   'notFound.heading': 'このページは迷子になりました',

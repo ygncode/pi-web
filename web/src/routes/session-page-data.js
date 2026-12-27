@@ -1,4 +1,4 @@
-import { apiUrl, currentMachineId } from '../shared/machine.js';
+import { apiUrl } from '../shared/machine.js';
 import { decodeBase64JSON } from '../session/data/session-data.js';
 import { t } from '../shared/i18n.js';
 import { readSessionCache, writeSessionCache } from '../shared/route-cache.js';
@@ -66,11 +66,11 @@ export function firstMessageStub(entries = []) {
   return `<div class="user-message" aria-hidden="true"><div class="markdown-content"><p>${text}</p></div></div>`;
 }
 
-export async function loadScratchpad(projectPath, { fetchImpl = fetch } = {}) {
+export async function loadScratchpad(projectPath, { machineId, fetchImpl = fetch } = {}) {
   if (!projectPath) return '';
   try {
     const resp = await fetchImpl(
-      apiUrl(`/api/scratchpad?project=${encodeURIComponent(projectPath)}`),
+      apiUrl(`/api/scratchpad?project=${encodeURIComponent(projectPath)}`, machineId),
       {
         headers: { Accept: 'application/json' },
       },
@@ -143,7 +143,8 @@ export function buildSessionPageState({
 // when it grew or was rewritten. The returned `data` is the raw /api/session
 // reply, which the caller writes back to the cache when the session unmounts.
 export async function loadSessionPageState({
-  locationSearch = '',
+  machineId,
+  sessionId = '',
   fetchImpl = fetch,
   btoaImpl,
   TextEncoderImpl,
@@ -151,11 +152,9 @@ export async function loadSessionPageState({
   atobImpl,
   TextDecoderImpl,
 } = {}) {
-  const params = new URLSearchParams(locationSearch);
-  const sessionId = params.get('id') || '';
   if (!sessionId) throw new Error(t('session.missingId'));
   const build = (data, scratchpad = '') => {
-    writeSessionCache(sessionId, data);
+    writeSessionCache(machineId, sessionId, data);
     return {
       ...buildSessionPageState({ sessionId, data, scratchpad, btoaImpl, TextEncoderImpl }),
       data,
@@ -163,9 +162,7 @@ export async function loadSessionPageState({
   };
 
   // Prefer the payload embedded in the page shell — no fetch on first paint.
-  const boot = currentMachineId()
-    ? null
-    : readSessionBootstrap({ documentImpl, atobImpl, TextDecoderImpl });
+  const boot = machineId ? null : readSessionBootstrap({ documentImpl, atobImpl, TextDecoderImpl });
   if (boot && boot.id === sessionId && boot.data) {
     consumedBootstrap = (documentImpl || document).getElementById('pi-session-bootstrap');
     return build(boot.data, boot.scratchpad || '');
@@ -175,8 +172,8 @@ export async function loadSessionPageState({
   // it instead of starting a duplicate request. A rejected prefetch falls
   // through to a fresh fetch so a transient failure doesn't poison the view.
   // A cache hit wins and drops the prefetch, which a later visit must not reuse.
-  const prefetched = consumeSessionPrefetch(sessionId);
-  const cached = readSessionCache(sessionId);
+  const prefetched = consumeSessionPrefetch(machineId, sessionId);
+  const cached = readSessionCache(machineId, sessionId);
   if (cached) {
     prefetched?.catch(() => {});
     return build(cached);
@@ -191,7 +188,7 @@ export async function loadSessionPageState({
   }
   if (!data) {
     const resp = await fetchImpl(
-      apiUrl(`/api/session?id=${encodeURIComponent(sessionId)}&paginate=1`),
+      apiUrl(`/api/session?id=${encodeURIComponent(sessionId)}&paginate=1`, machineId),
       {
         headers: { Accept: 'application/json' },
       },

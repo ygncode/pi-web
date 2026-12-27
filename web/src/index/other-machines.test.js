@@ -1,5 +1,6 @@
 import { flushSync } from 'svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { resetMachineSessionsForTests } from './machine-sessions.svelte.js';
 import { machinesStore } from '../shared/machines-store.svelte.js';
 import { createStatusEvents } from '../shared/status-events.js';
 import {
@@ -13,6 +14,7 @@ afterEach(() => {
   machinesStore.machines = [];
   showAllMachines(true);
   syncOtherMachines();
+  resetMachineSessionsForTests();
   window.history.replaceState({}, '', '/');
   vi.unstubAllGlobals();
 });

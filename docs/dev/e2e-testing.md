@@ -181,6 +181,14 @@ files of both agent dirs. `headless.spec.ts` starts the remote with
 `PI_WEB_HEADLESS=1` and uses it through the hub only. `one-machine.spec.ts` checks that pi-web is unchanged when no
 machine has been added.
 
+`machine-update.spec.ts` updates machines from Settings. The one test binary cannot come
+back as a newer version, so its machines are `UpdatableMachine`s
+(`e2e/lib/updatable-machine.ts`), which answer an update's requests and install nothing.
+
+The stub dir also has a `systemctl` and a `launchctl` that do nothing, and the stub `pi`
+refuses `pi install`. A test server can therefore never update or restart the
+developer's own pi-web.
+
 ## Fixtures (sanitized real sessions)
 
 Read-only specs assert against committed fixtures in `e2e/fixtures/sessions/`,
@@ -287,6 +295,21 @@ delivered once afterwards, "already compacted" and "nothing to compact" are
 classified, a compaction is refused during a run, and cancel stops one. It
 never touches `~/.pi` or a running pi-web. Run it when pi's compaction or RPC
 behaviour may have changed.
+
+## Machine update check (real releases)
+
+`e2e/machine-update/run.mjs` updates machines that run the released beta.44 and beta.45
+binaries from this checkout's build, in a browser and with `pi-web-ctl`, including the
+hub's own restart and machines without a service. Run it when the update requests or
+`/api/version`, `/api/metrics`, `/api/update` or `/api/restart` change:
+
+```bash
+make build && node e2e/machine-update/run.mjs   # --shots DIR saves screenshots
+```
+
+Linux only; it needs `go`, `gh` and `openssl`. It installs nothing real: every server has
+its own HOME, agent dir and PATH, on which `pi install` copies a binary and `systemctl`
+asks the script. The release registry is a local server. Not part of `make check` or CI.
 
 ## Terminal handoff check (real pi + tmux)
 

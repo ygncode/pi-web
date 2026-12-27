@@ -1,13 +1,11 @@
 // The "All machines" view: the session lists of every machine except the one
-// this page belongs to, which stays in `sessionIndex`.
+// this page belongs to.
 import { untrack } from 'svelte';
-import { SvelteMap } from 'svelte/reactivity';
-import { getJSON } from '../shared/api.js';
 import { createAppEvents, streamAllMachines } from '../shared/app-events.js';
-import { apiUrl, currentMachineId } from '../shared/machine.js';
 import { machinesStore, refreshMachines } from '../shared/machines-store.svelte.js';
 import { normalizeDelta, normalizeRunning } from '../shared/status-events.js';
-import { SessionIndex } from './session-index.svelte.js';
+import { pageMachineId } from '../shared/view-machine.svelte.js';
+import { machineSessions } from './machine-sessions.svelte.js';
 
 const ALL_VIEW_KEY = 'pi-web:v1:machines:all-view';
 
@@ -39,9 +37,11 @@ export function showsAllMachines() {
   return otherMachines.on && machinesStore.machines?.length > 0;
 }
 
-// Brings `machines` in line with machinesStore, keeping loaded lists.
+// Brings `machines` in line with machinesStore and the page's machine. The router
+// calls it in the same step as it changes that machine, so that no machine is ever
+// listed twice or missing.
 export function syncOtherMachines() {
-  const currentId = currentMachineId();
+  const currentId = pageMachineId();
   const wanted = showsAllMachines()
     ? [{ id: '', name: machinesStore.self.name, status: 'ready' }, ...machinesStore.machines]
     : [];
@@ -50,11 +50,10 @@ export function syncOtherMachines() {
     .map(({ id, name, status }) => {
       const machine = otherMachines.machines.find((known) => known.id === id);
       if (machine) return Object.assign(machine, { name, status });
-      const index = new SessionIndex({
-        fetchSnapshot: () => getJSON(apiUrl('/api/session-index', id)),
-      });
-      index.refresh();
-      return { id, name, status, index, running: new SvelteMap() };
+      const { index, running, unseenDone } = machineSessions(id);
+      // A list from an earlier visit is brought up to date by the stream's hello.
+      if (!index.loaded) index.refresh();
+      return { id, name, status, index, running, unseenDone };
     });
 }
 
@@ -90,16 +89,11 @@ function applyMachineEvent(payload) {
   if (event === 'session-index' && data) machine.index.applyChange(data);
   if (event === 'status-snapshot') {
     const snapshot = normalizeRunning(data);
-    if (!snapshot) return;
-    machine.running.clear();
-    for (const sessionId of snapshot.ids) {
-      machine.running.set(sessionId, snapshot.statuses[sessionId]?.project || '');
-    }
+    if (snapshot) machineSessions(id).applySnapshot(snapshot);
   }
   if (event === 'status-delta') {
     const delta = normalizeDelta(data);
-    if (delta?.running) machine.running.set(delta.id, delta.project);
-    else if (delta) machine.running.delete(delta.id);
+    if (delta) machineSessions(id).applyDelta(delta);
   }
 }
 
@@ -112,13 +106,16 @@ export function startOtherMachines({ EventSourceImpl = globalThis.EventSource } 
     onEvent: applyMachineEvent,
   });
   let streaming = false;
+  let streamedFrom;
 
-  function update(show) {
+  function update(show, pageMachine) {
     const known = otherMachines.machines.map(({ id }) => id);
     syncOtherMachines();
     streamAllMachines(show);
-    if (!show) events.cleanup();
-    else if (!streaming) events.connect();
+    const moved = pageMachine !== streamedFrom;
+    streamedFrom = pageMachine;
+    if (!show || moved) events.cleanup();
+    if (show && (moved || !streaming)) events.connect();
     // Snapshots sent before a new machine was listed here had nowhere to go.
     else if (otherMachines.machines.some(({ id }) => !known.includes(id))) events.reconnect();
     streaming = show;
@@ -128,7 +125,8 @@ export function startOtherMachines({ EventSourceImpl = globalThis.EventSource } 
     $effect(() => {
       void [machinesStore.self, machinesStore.machines];
       const show = !!showsAllMachines();
-      untrack(() => update(show));
+      const pageMachine = pageMachineId();
+      untrack(() => update(show, pageMachine));
     });
   });
   return () => {

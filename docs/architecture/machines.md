@@ -52,6 +52,8 @@ pi-web answers about itself.
 | `DELETE /api/machines?id=…` | `{ok: true}` |
 | `POST /api/machines/test` | `{url, token}` → `{status, version, hostname}`. An empty token uses the saved one, only for exactly that machine's saved URL |
 | `GET /api/machines/events?page=…` | SSE, see below |
+| `GET`, `POST /api/machines/versions` | The version of this pi-web and every machine, see [Updates](#updates). `POST` looks for a new release first |
+| `GET`, `POST /api/machines/update` | The current or last update, or start one, see [Updates](#updates) |
 | `GET /api/machine-info` | `{apiVersion, version, hostname, piReady, headless}` |
 
 | `status` | Meaning |
@@ -102,6 +104,72 @@ Requests it cannot forward answer `{error, code}`:
 | `machine_path_forbidden` | 403 |
 | `machine_offline` | 502 |
 | `machine_unauthorized` | 502, so it isn't mistaken for an expired hub login |
+
+## Updates
+
+Settings → Machines and `pi-web-ctl server update --machine` update pi-web on every
+machine. The hub runs the update as a background job (`server/machine_update.go`)
+and calls each machine itself (`machines/update.go`).
+
+**The proxy still refuses version, update and restart.** The job is narrower: it can
+only install the latest release and restart, one machine at a time, after the checks
+below. It also has to outlive the page, whose connection ends when the hub restarts.
+It follows the proxy's rules: the stored token, a re-checked URL, no redirects, and a
+write is never sent twice.
+
+A machine needs no new code for this. The hub uses `/api/check-update`, `/api/update`,
+`/api/restart`, `/api/version` and `/api/metrics`, which exist since beta.30. So it can
+also update an `outdated` machine. **Keep these working for older hubs too.**
+
+`/api/machines/versions` answers `{machines: [{id, name, current, latest, hasUpdate,
+isDev, canRestart, runningSessions, error}]}`, this pi-web first with the id `''`.
+
+- `canRestart` is whether pi-web's service runs that process. It is left out by versions up to beta.45, and when the service manager does not answer.
+- `runningSessions` are the sessions a restart would stop: those pi-web runs itself, not those in a terminal.
+- `error` is one of the results below. The version can be known all the same.
+
+`POST /api/machines/update` takes `{machines: [{id, stopSessions}]}` and answers 202
+with the run, or 409 with the current one: only one runs at a time, and the hub's own
+`/api/update` and `/api/restart` are refused meanwhile. `stopSessions` are the running
+sessions the user agreed to stop.
+
+For each machine, with this pi-web always last:
+
+1. Check for a release. Stop here if it is up to date or a development build.
+2. Compare the running sessions with `stopSessions`.
+3. Install.
+4. Compare again, because an install can take minutes. A session nobody agreed to stop means no restart.
+5. Restart, and wait up to 2 minutes for **another process** (PID or uptime) that reports the new version.
+
+| `result` | Meaning | Next machine |
+|---|---|---|
+| `updated`, `up_to_date` | It runs the release | Yes |
+| `restart_needed` | Installed. No service would start it again, so it was not restarted | Yes |
+| `offline`, `unauthorized`, `unsupported`, `removed`, `dev_build`, `check_failed` | Nothing was installed. `unauthorized` can also come after the restart | No |
+| `sessions_running` | See step 2 and 4; `installed` tells them apart | No |
+| `install_failed`, `connection_lost`, `restart_failed` | It still runs the old version; `error` has its message | No |
+| `not_restarted`, `no_return`, `old_version` | The restart did not lead to the new version | No |
+| `interrupted` | The hub stopped during this machine's update | No |
+| `not_started` | An earlier machine failed | |
+
+**The hub's own restart** ends the job. The run is therefore saved after every step, in
+`~/.pi/agent/pi-web/machine-update.json` and without tokens. The next process compares
+its version with the one expected and completes the record. The page polls until then
+and reloads itself.
+
+**Without a service** nothing starts pi-web again after `/api/restart`: the process
+exits after 5 seconds and stays off. `app/service_status.go` compares the service's PID
+with its own to find out. For versions that do not report it, the confirmation warns,
+and the result is `no_return`.
+
+**A session can still be stopped without a warning** when it starts between step 4 and
+the restart, which is well under a second. Up to beta.45 `/api/metrics` also misses a
+message whose pi process is still starting, which takes up to a few seconds: if step 4
+falls in that time, the restart stops it. Those versions only report it in
+`/api/worker-status`, one session at a time, which the hub does not ask for.
+
+**While this pi-web restarts by itself** (`/api/restart`), no update can start, because
+the process would end halfway.
 
 ## Frontend
 
@@ -238,4 +306,4 @@ the token on that machine.
 
 - Go: next to the code in `internal/machines/` and `internal/server/`.
 - E2E: `machines.spec.ts` and `all-machines.spec.ts` run two real servers, and `one-machine.spec.ts` checks
-  that nothing changes without machines. `machine-settings.spec.ts` covers settings and schedules per machine, and `headless.spec.ts` a remote without pages. See [e2e-testing.md](../dev/e2e-testing.md#two-machines).
+  that nothing changes without machines. `machine-settings.spec.ts` covers settings and schedules per machine, and `headless.spec.ts` a remote without pages. `machine-update.spec.ts` updates machines from Settings, and `e2e/machine-update/run.mjs` does it with real older releases. See [e2e-testing.md](../dev/e2e-testing.md#two-machines).

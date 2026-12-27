@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { sessionIndex } from '../index/session-index.svelte.js';
+import { machineSessions } from '../index/machine-sessions.svelte.js';
 import { sessionTitle, setSessionTitle } from './session-title.svelte.js';
 import { machinesStore } from '../shared/machines-store.svelte.js';
 import { otherMachines } from '../index/other-machines.svelte.js';
@@ -16,7 +16,7 @@ describe('runArchiveAction', () => {
   beforeEach(() => {
     fetchMock = vi.fn().mockResolvedValue(jsonResponse({ ok: true, count: 1 }));
     vi.stubGlobal('fetch', fetchMock);
-    refresh = vi.spyOn(sessionIndex, 'refresh').mockResolvedValue();
+    refresh = vi.spyOn(machineSessions('').index, 'refresh').mockResolvedValue();
   });
 
   afterEach(() => {
@@ -121,8 +121,27 @@ describe('runArchiveAction', () => {
     expect(pushState).toHaveBeenCalledOnce();
   });
 
+  it('leaves the user alone who opened something else while it ran', async () => {
+    const pushState = vi.spyOn(window.history, 'pushState');
+    for (const moveOn of [
+      () => machineSessions('').open('next'),
+      () => window.history.replaceState({}, '', '/m/pirc/session?id=a'),
+    ]) {
+      window.history.replaceState({}, '', '/session?id=a');
+      machineSessions('').open('a');
+      fetchMock.mockImplementation(async () => {
+        moveOn();
+        return jsonResponse({ ok: true, count: 1 });
+      });
+      await runArchiveAction('archive', { id: 'a', name: 'A', leavesCurrent: true });
+      expect(pushState).not.toHaveBeenCalled();
+    }
+    window.history.replaceState({}, '', '/');
+  });
+
   it("acts on another machine's session without touching the open one", async () => {
-    const remote = { refresh: vi.fn() };
+    const remote = machineSessions('pirc').index;
+    vi.spyOn(remote, 'refresh').mockResolvedValue();
     otherMachines.machines = [{ id: 'pirc', name: 'Pi RC', index: remote }];
     const previous = machinesStore.machines;
     machinesStore.machines = [{ id: 'pirc', name: 'Pi RC' }];

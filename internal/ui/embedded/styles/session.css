@@ -458,6 +458,19 @@
     .session-loading--error p { margin-top: 4px; }
     .session-loading--error a { color: var(--accent); }
 
+    /* The page's machine cannot be used: the notice takes the place of the
+       session, which stays mounted so that an unsent draft survives. */
+    #app.machine-unavailable > .content-container,
+    #app.machine-unavailable > #right-sidebar,
+    #app.machine-unavailable > #right-sidebar-resizer {
+      display: none;
+    }
+    #app > .not-found {
+      flex: 1;
+      min-width: 0;
+      background: var(--body-bg);
+    }
+
     /* First-session onboarding (SessionOnboarding.svelte): "/" before any
        session exists, in the content column beside the persistent sidebar. */
     .session-onboarding {

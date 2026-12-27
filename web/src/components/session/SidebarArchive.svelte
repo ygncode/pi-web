@@ -1,7 +1,6 @@
 <script>
   import { icon, Archive, ChevronRight } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
-  import { sessionIndex } from '../../index/session-index.svelte.js';
   import {
     fetchArchive as defaultFetchArchive,
     sidebarActions,
@@ -13,7 +12,7 @@
   // Always-visible "Archive" row at the end of the Projects tab, independent
   // of the project filter. Expands inline to archived projects and their
   // sessions, each with Unarchive / Delete.
-  let { fetchArchive = defaultFetchArchive, index = sessionIndex } = $props();
+  let { fetchArchive = defaultFetchArchive, index = null } = $props();
 
   const totals = $state({});
   const machines = $derived(listedMachines(index));

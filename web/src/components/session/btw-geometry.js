@@ -89,9 +89,11 @@ export function persistBtwResize(
   const observer = new windowImpl.ResizeObserver(() => {
     if (raf) windowImpl.cancelAnimationFrame?.(raf);
     raf = windowImpl.requestAnimationFrame
-      ? windowImpl.requestAnimationFrame(() =>
-          saveGeometry({ width: root.offsetWidth, height: root.offsetHeight }),
-        )
+      ? windowImpl.requestAnimationFrame(() => {
+          // A closed or removed window measures 0 × 0.
+          if (!root.offsetWidth) return;
+          saveGeometry({ width: root.offsetWidth, height: root.offsetHeight });
+        })
       : 0;
   });
   observer.observe(root);

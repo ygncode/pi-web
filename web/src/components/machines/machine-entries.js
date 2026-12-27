@@ -1,17 +1,20 @@
+import { machineSessions } from '../../index/machine-sessions.svelte.js';
 import { otherMachines, showsAllMachines } from '../../index/other-machines.svelte.js';
+import { prefetchSession } from '../../routes/session-prefetch.js';
 import { t } from '../../shared/i18n.js';
-import { currentMachineId } from '../../shared/machine.js';
+import { pageUrl } from '../../shared/machine.js';
 import { currentMachineName, machinesStore } from '../../shared/machines-store.svelte.js';
+import { firstMachineId, pageMachineId } from '../../shared/view-machine.svelte.js';
 
 // Machine names stay hidden until there is more than one machine to tell apart.
 export function hasSeveralMachines() {
-  return !!currentMachineId() || machinesStore.machines?.length > 0;
+  return !!pageMachineId() || machinesStore.machines?.length > 0;
 }
 
 // Every machine this page can switch to, the hub (id '') first. Until the list
 // has loaded, the machine being viewed is listed without a status.
 export function machineEntries() {
-  const currentId = currentMachineId();
+  const currentId = pageMachineId();
   const remotes =
     currentId && !machinesStore.loaded
       ? [{ id: currentId, name: currentMachineName(), status: '' }]
@@ -22,22 +25,43 @@ export function machineEntries() {
   ].map(({ id, name, status }) => ({ id, name, status, current: id === currentId }));
 }
 
-export function viewedMachineName() {
-  return currentMachineName() || t('machines.thisMachine');
+export function viewedMachineName(machineId = pageMachineId()) {
+  return currentMachineName(machineId) || t('machines.thisMachine');
 }
 
 export function machineStatusLabel(status) {
   return t(status ? `machines.status.${status}` : 'machines.checking');
 }
 
-// Machines whose lists the sidebar shows, with the page's own (`current`) first.
-// `index` is the page's own session index.
-export function listedMachines(index) {
+// Machines whose lists the sidebar shows. `current` marks the page's own; the
+// order stays the same when that changes.
+export function listedMachines(ownIndex = null) {
+  const id = pageMachineId();
   const own = machineEntries().find((entry) => entry.current) || {
-    id: currentMachineId(),
+    id,
     name: viewedMachineName(),
     status: '',
     current: true,
   };
-  return [{ ...own, index }, ...(showsAllMachines() ? otherMachines.machines : [])];
+  const listed = [
+    { ...own, index: ownIndex || machineSessions(id).index },
+    ...(showsAllMachines() ? otherMachines.machines : []),
+  ];
+  const order = [firstMachineId(), '', ...(machinesStore.machines || []).map((m) => m.id)];
+  return listed.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+}
+
+// Where choosing a machine leads: the session last open there or its newest one,
+// without asking when that is known.
+export function machineStartUrl(machineId) {
+  const sessionId = machineSessions(machineId).startSessionId();
+  return pageUrl(sessionId ? `/session?id=${encodeURIComponent(sessionId)}` : '/', machineId);
+}
+
+// The user is about to open this machine: fetch what it will show first.
+export async function prepareMachine({ id, status, current }) {
+  if (current || !['ready', 'pi_not_ready'].includes(status)) return;
+  const sessions = machineSessions(id);
+  if (!sessions.index.loaded) await sessions.index.refresh();
+  prefetchSession(id, sessions.startSessionId());
 }

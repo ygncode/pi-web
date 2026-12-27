@@ -75,6 +75,18 @@ describe('clearAppBadge', () => {
 });
 
 describe('setupAppBadgeClearing', () => {
+  it('stops clearing the badge once cleaned up', () => {
+    const clearAppBadge = vi.fn(() => Promise.resolve());
+    const documentImpl = Object.assign(new EventTarget(), { hidden: false });
+    const windowImpl = Object.assign(new EventTarget(), { navigator: { clearAppBadge } });
+    const cleanup = setupAppBadgeClearing({ documentImpl, windowImpl });
+    cleanup();
+    clearAppBadge.mockClear();
+    documentImpl.dispatchEvent(new Event('visibilitychange'));
+    windowImpl.dispatchEvent(new Event('focus'));
+    expect(clearAppBadge).not.toHaveBeenCalled();
+  });
+
   it('clears badge immediately if document is already visible', () => {
     const { windowImpl, badge } = makeWindow();
     const listeners = {};

@@ -72,6 +72,7 @@ export class CompactionState {
   #chatAvailable;
   #notify;
   #refreshStatus = () => {};
+  #disposed = false;
   // finishedAt of the newest outcome this tab knows about. null until the
   // first status arrives: an outcome that was already there is old news.
   #seenFinishedAt = null;
@@ -166,8 +167,14 @@ export class CompactionState {
     }
   };
 
+  // An outcome that arrives after the page is gone would read as the next
+  // session's.
+  dispose = () => {
+    this.#disposed = true;
+  };
+
   #say(message) {
-    if (!message) return;
+    if (!message || this.#disposed) return;
     this.announcement = message;
     this.#notify(message);
   }
