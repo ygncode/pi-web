@@ -11,6 +11,8 @@
   --palette-surface-2: var(--surface-2);
   --palette-text-soft: var(--text-soft);
   --viewport-height: 100svh;
+  --viewport-offset-top: 0px;
+  --keyboard-inset: 0px;
 }
 
     :root, [data-theme="dark"] {
@@ -4279,7 +4281,7 @@
          the composer always sits just above the keyboard. */
       body.pi-session-page {
         position: fixed;
-        top: 0;
+        top: var(--viewport-offset-top, 0px);
         left: 0;
         width: 100%;
         display: flex;
@@ -4397,7 +4399,7 @@
         display: flex !important;
         position: fixed !important;
         right: 0 !important;
-        top: 0 !important;
+        top: var(--viewport-offset-top, 0px) !important;
         bottom: 0 !important;
         width: min(320px, 85vw) !important;
         min-width: min(320px, 85vw) !important;
@@ -4440,7 +4442,7 @@
          tracks the keyboard). Its input row, pinned at the bottom of that
          height, then stays above the keyboard. */
       .pi-btw-window {
-        top: 0 !important;
+        top: var(--viewport-offset-top, 0px) !important;
         left: 0 !important;
         right: 0 !important;
         bottom: auto !important;
@@ -7480,4 +7482,115 @@
       flex: 0 0 auto;
       font-size: 12px;
       color: var(--text-soft);
+    }
+
+    /* ── On-screen keyboard ──
+       iOS lays the keyboard over the page without resizing it, at any width.
+       setupSessionGlobals (docs/architecture/frontend.md) sets this class while something covers the bottom of
+       the page, with the visible part in --viewport-height and
+       --viewport-offset-top and the covered part in --keyboard-inset. Android
+       resizes the page itself, and pinch zoom does not count, so none of this
+       applies there or on a desktop. */
+    html.pi-keyboard-open .follow-button,
+    html.pi-keyboard-open #hamburger {
+      margin-top: var(--viewport-offset-top);
+      margin-bottom: var(--keyboard-inset);
+    }
+
+    /* The queue gives way first and then the message box, so that the composer
+       always fits and leaves the transcript a strip to scroll in. */
+    html.pi-keyboard-open .pi-chat-composer {
+      flex-shrink: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    html.pi-keyboard-open .pi-chat-composer > *,
+    html.pi-keyboard-open .pi-chat-shell > * { flex-shrink: 0; }
+    html.pi-keyboard-open .pi-chat-composer > .pi-queue-panel {
+      flex-shrink: 1000;
+      min-height: 42px;
+      overflow: hidden;
+    }
+    html.pi-keyboard-open .pi-chat-composer > .pi-chat-shell {
+      flex-shrink: 1;
+      min-height: 132px;
+      display: flex;
+      flex-direction: column;
+    }
+    html.pi-keyboard-open .pi-chat-shell:has(.pi-chat-attachment) { min-height: 200px; }
+    html.pi-keyboard-open .pi-chat-attachments { max-height: 68px; overflow-y: auto; }
+    html.pi-keyboard-open .pi-chat-shell > #pi-chat-message {
+      flex-shrink: 1;
+      min-height: 46px;
+    }
+    html.pi-keyboard-open .pi-chat-shell.expanded > #pi-chat-message { flex-basis: 70vh; }
+    html.pi-keyboard-open .content-container:has(.pi-queue-panel) > #content {
+      min-height: 32px;
+      padding-block: 6px;
+    }
+    html.pi-keyboard-open .pi-chat-composer:has(.pi-queue-panel) > .pi-git-bar { display: none; }
+    @media (max-height: 820px) {
+      html.pi-keyboard-open .pi-chat-composer:has(.pi-chat-attachment) > .pi-queue-panel { display: none; }
+    }
+
+    /* These open upwards from the message box. */
+    html.pi-keyboard-open .pi-chat-model-popup,
+    html.pi-keyboard-open .pi-chat-slash-popup {
+      max-height: clamp(80px, calc(var(--viewport-height) - var(--pi-chat-composer-height, 0px) + 6px), 320px);
+    }
+    html.pi-keyboard-open .pi-chat-context-popover {
+      max-height: calc(var(--viewport-height) - 100px);
+      overflow-y: auto;
+    }
+
+    /* Dialogs with a text field. */
+    html.pi-keyboard-open :is(.command-palette-overlay, .pi-sheet-backdrop, .modal-overlay, .label-modal-backdrop, .annotation-note-modal) {
+      top: var(--viewport-offset-top);
+      bottom: var(--keyboard-inset);
+    }
+    html.pi-keyboard-open .pi-sheet-panel { max-height: calc(100% - 32px); }
+    html.pi-keyboard-open .pi-sheet-panel:is(.pi-sheet-mobile, .diff-sheet-panel) {
+      height: 100%;
+      max-height: 100%;
+    }
+
+    @media (min-width: 901px) {
+      html.pi-keyboard-open #app {
+        height: calc(var(--viewport-height) - 52px);
+        margin-top: calc(52px + var(--viewport-offset-top));
+      }
+      html.pi-keyboard-open body.right-sidebar-expanded .right-sidebar {
+        top: calc(52px + var(--viewport-offset-top));
+        height: calc(var(--viewport-height) - 52px);
+      }
+      html.pi-keyboard-open .pi-btw-window {
+        top: calc(12px + var(--viewport-offset-top)) !important;
+        max-height: calc(var(--viewport-height) - 24px);
+      }
+      html.pi-keyboard-open :is(.command-palette-overlay, .pi-sheet-backdrop:not(.diff-sheet-backdrop), .annotation-note-modal) {
+        padding-top: 16px;
+      }
+      html.pi-keyboard-open .command-palette {
+        max-height: 100%;
+        display: flex;
+        flex-direction: column;
+      }
+      html.pi-keyboard-open .palette-results { min-height: 64px; }
+      html.pi-keyboard-open .palette-machines { flex-shrink: 1; }
+      html.pi-keyboard-open :is(.fork-palette, .shortcuts-palette) {
+        min-height: 0;
+        max-height: calc(var(--viewport-height) - 82px);
+      }
+      html.pi-keyboard-open .modal-overlay > .modal {
+        max-height: 100%;
+        overflow-y: auto;
+      }
+    }
+
+    @media (max-width: 900px) {
+      html.pi-keyboard-open #sidebar {
+        top: var(--viewport-offset-top);
+        height: var(--viewport-height);
+      }
     }

@@ -128,3 +128,74 @@ describe('setupSessionGlobals — keyboard shortcuts', () => {
     expect(click).toHaveBeenCalledOnce();
   });
 });
+
+describe('setupSessionGlobals — on-screen keyboard', () => {
+  const LAYOUT_HEIGHT = 768;
+  const root = document.documentElement;
+  let dispose;
+  let viewport;
+
+  function report(state) {
+    Object.assign(viewport, { offsetTop: 0, scale: 1 }, state);
+    viewport.dispatchEvent(new Event('resize'));
+    return {
+      open: root.classList.contains('pi-keyboard-open'),
+      height: root.style.getPropertyValue('--viewport-height'),
+      top: root.style.getPropertyValue('--viewport-offset-top'),
+      inset: root.style.getPropertyValue('--keyboard-inset'),
+    };
+  }
+
+  beforeEach(() => {
+    window.scrollTo = vi.fn();
+    vi.spyOn(root, 'clientHeight', 'get').mockReturnValue(LAYOUT_HEIGHT);
+    viewport = Object.assign(new EventTarget(), {
+      height: LAYOUT_HEIGHT,
+      offsetTop: 0,
+      scale: 1,
+    });
+    window.visualViewport = viewport;
+    dispose = setupSessionGlobals({ windowImpl: window, documentImpl: document });
+  });
+
+  afterEach(() => {
+    dispose?.();
+    delete window.visualViewport;
+    vi.restoreAllMocks();
+  });
+
+  it.each([
+    ['no keyboard', { height: 768 }, { open: false, height: '768px', top: '0px', inset: '0px' }],
+    ['keyboard', { height: 360 }, { open: true, height: '360px', top: '0px', inset: '408px' }],
+    [
+      'keyboard, panned',
+      { height: 360, offsetTop: 100 },
+      { open: true, height: '360px', top: '100px', inset: '308px' },
+    ],
+    [
+      'bar for a hardware keyboard',
+      { height: 713 },
+      { open: true, height: '713px', top: '0px', inset: '55px' },
+    ],
+    [
+      'pinch zoom',
+      { height: 384, offsetTop: 100, scale: 2 },
+      { open: false, height: '768px', top: '0px', inset: '0px' },
+    ],
+    [
+      'keyboard while zoomed',
+      { height: 180, offsetTop: 100, scale: 2 },
+      { open: true, height: '360px', top: '0px', inset: '408px' },
+    ],
+  ])('%s', (_name, state, expected) => {
+    expect(report(state)).toEqual(expected);
+  });
+
+  it('leaves nothing behind when the page goes away with the keyboard open', () => {
+    report({ height: 360 });
+    dispose();
+    dispose = null;
+    expect(root.classList.contains('pi-keyboard-open')).toBe(false);
+    expect(root.style.getPropertyValue('--viewport-height')).toBe('');
+  });
+});
