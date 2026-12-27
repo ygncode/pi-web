@@ -815,7 +815,10 @@
       border-color: var(--dim);
     }
 
+    /* The count is redrawn on every new entry. WebKit drops a click whose
+       pressed text node was replaced, so the tab itself takes the press. */
     .right-sidebar-tab-count {
+      pointer-events: none;
       font-size: 10px;
       font-weight: 600;
       line-height: 1;

@@ -142,6 +142,7 @@ func TestClassifyCompactionFailure(t *testing.T) {
 	}{
 		{name: "session too small", message: "Nothing to compact (session too small)", wantState: workers.CompactionFailed, wantKind: workers.CompactionNothingToCompact, wantError: "Nothing to compact (session too small)"},
 		{name: "event wording carries a prefix", message: "Compaction failed: Nothing to compact (session too small)", wantState: workers.CompactionFailed, wantKind: workers.CompactionNothingToCompact, wantError: "Nothing to compact (session too small)"},
+		{name: "automatic compaction wording carries its own prefix", message: "Auto-compaction failed: 529 overloaded", wantState: workers.CompactionFailed, wantKind: workers.CompactionError, wantError: "529 overloaded"},
 		{name: "already compacted", message: "Already compacted", wantState: workers.CompactionFailed, wantKind: workers.CompactionAlreadyCompacted, wantError: "Already compacted"},
 		{name: "wording drift in case is tolerated", message: "already COMPACTED.", wantState: workers.CompactionFailed, wantKind: workers.CompactionAlreadyCompacted, wantError: "already COMPACTED."},
 		{name: "cancelled is not a failure", message: "Compaction cancelled", wantState: workers.CompactionCancelled},
