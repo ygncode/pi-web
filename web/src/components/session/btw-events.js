@@ -1,17 +1,18 @@
 import { apiUrl } from '../../shared/machine.js';
 
-export function createBtwEventSource(topic, { EventSourceImpl = EventSource } = {}) {
-  return new EventSourceImpl(apiUrl('/events?id=' + encodeURIComponent(topic)));
+export function createBtwEventSource(topic, { machineId, EventSourceImpl = EventSource } = {}) {
+  return new EventSourceImpl(apiUrl('/events?id=' + encodeURIComponent(topic), machineId));
 }
 
 export function setupBtwSessionEvents({
   sessionId = '',
+  machineId,
   EventSourceImpl = typeof EventSource !== 'undefined' ? EventSource : null,
   onReload = () => {},
   onChatPreview = () => {},
 } = {}) {
   if (!sessionId || !EventSourceImpl) return null;
-  const source = createBtwEventSource(sessionId, { EventSourceImpl });
+  const source = createBtwEventSource(sessionId, { machineId, EventSourceImpl });
   source.onmessage = (event) => {
     if (event.data === 'reload') onReload();
   };
@@ -28,11 +29,12 @@ export function setupBtwSessionEvents({
 
 export function setupBtwParentEvents({
   parentTopic = '',
+  machineId,
   EventSourceImpl = typeof EventSource !== 'undefined' ? EventSource : null,
   onChanged = () => {},
 } = {}) {
   if (!parentTopic || !EventSourceImpl) return null;
-  const source = createBtwEventSource(parentTopic, { EventSourceImpl });
+  const source = createBtwEventSource(parentTopic, { machineId, EventSourceImpl });
   source.addEventListener('btw-changed', (event) => {
     try {
       const payload = JSON.parse(event.data);
