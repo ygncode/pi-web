@@ -393,3 +393,23 @@ Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' 
 There is no service supervision on Windows: if pi-web crashes it stays down
 until the next login (launchd/systemd restart it automatically on the other
 platforms).
+
+## Troubleshooting
+
+### A provider works in the terminal, but its models are missing in pi-web
+
+The provider probably gets its login from a variable you set in `~/.zshrc` or `~/.bashrc`. The pi-web that starts at login does not read those files. Put the variable in `~/.config/pi-web/env` as well.
+
+For example, if Claude Code logs in with `CLAUDE_CODE_OAUTH_TOKEN`:
+
+1. Add this line to `~/.config/pi-web/env`, without `export` and without quotes:
+
+   ```
+   CLAUDE_CODE_OAUTH_TOKEN=your-token-here
+   ```
+
+2. Run `/pi-web restart` in pi. This stops the sessions that pi-web is running.
+
+The models then appear in the model picker. If you change the token later, change it in this file too, and restart again.
+
+On macOS this needs a version newer than beta.45. If you start pi-web by hand on macOS or Linux, it does not read this file: it uses the variables of the terminal you start it from.

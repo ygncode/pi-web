@@ -310,6 +310,8 @@ async function stopPiWeb(pi: ExtensionAPI): Promise<void> {
   );
 }
 
+// pi-web reads ~/.config/pi-web/env itself. On macOS this only removes copies
+// that older versions made; keep the script the same as in internal/app/update.go.
 async function restartPiWeb(pi: ExtensionAPI): Promise<void> {
   if (process.platform === "win32") {
     await stopPiWeb(pi);
@@ -322,19 +324,10 @@ async function restartPiWeb(pi: ExtensionAPI): Promise<void> {
       "-lc",
       `plist="$HOME/Library/LaunchAgents/com.pi-web.plist"
 if [ ! -f "$plist" ]; then exit 127; fi
-env_file="$HOME/.config/pi-web/env"
-token="$(awk -F= '$1 == "PI_WEB_TOKEN" { sub(/^[^=]*=/, ""); print; exit }' "$env_file" 2>/dev/null || true)"
-if [ -n "$token" ]; then
-  /usr/libexec/PlistBuddy -c "Add :EnvironmentVariables dict" "$plist" 2>/dev/null || true
-  /usr/libexec/PlistBuddy -c "Set :EnvironmentVariables:PI_WEB_TOKEN $token" "$plist" 2>/dev/null || \
-    /usr/libexec/PlistBuddy -c "Add :EnvironmentVariables:PI_WEB_TOKEN string $token" "$plist"
-  launchctl setenv PI_WEB_TOKEN "$token" 2>/dev/null || true
-fi
-headless="$(awk -F= '$1 == "PI_WEB_HEADLESS" { sub(/^[^=]*=/, ""); print; exit }' "$env_file" 2>/dev/null || true)"
 /usr/libexec/PlistBuddy -c "Delete :EnvironmentVariables:PI_WEB_HEADLESS" "$plist" 2>/dev/null || true
-if [ -n "$headless" ]; then
-  /usr/libexec/PlistBuddy -c "Add :EnvironmentVariables dict" "$plist" 2>/dev/null || true
-  /usr/libexec/PlistBuddy -c "Add :EnvironmentVariables:PI_WEB_HEADLESS string $headless" "$plist"
+if grep -q '^PI_WEB_TOKEN=.' "$HOME/.config/pi-web/env" 2>/dev/null; then
+  /usr/libexec/PlistBuddy -c "Delete :EnvironmentVariables:PI_WEB_TOKEN" "$plist" 2>/dev/null || true
+  launchctl unsetenv PI_WEB_TOKEN 2>/dev/null || true
 fi
 launchctl bootout "gui/$(id -u)" "$plist" 2>/dev/null || launchctl unload "$plist" 2>/dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$plist" 2>/dev/null || launchctl load "$plist"

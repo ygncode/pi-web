@@ -95,7 +95,45 @@ SHIM
   rm -rf "$workdir"
 }
 
+# A copy in the launchd plist would outlive a changed env file, so no
+# value may be copied there. pi-web reads the file itself.
+run_macos_case() {
+  local workdir shimdir plist
+  workdir="$(mktemp -d)"
+  shimdir="$workdir/shim"
+  plist="$workdir/Library/LaunchAgents/com.pi-web.plist"
+  mkdir -p "$shimdir" "$workdir/.config/pi-web" "$workdir/bin"
+  printf 'PI_WEB_TOKEN=made-up-token\nOTHER=made-up-value\n' > "$workdir/.config/pi-web/env"
+
+  cat > "$shimdir/uname" <<'SHIM'
+#!/bin/sh
+[ "$1" = "-m" ] && echo arm64 || echo Darwin
+SHIM
+  cat > "$shimdir/curl" <<'SHIM'
+#!/usr/bin/env bash
+while [[ $# -gt 0 ]]; do
+  [[ "$1" == "-o" ]] && printf '#!/bin/sh\necho v1.2.3\n' > "$2"
+  shift
+done
+SHIM
+  printf '#!/bin/sh\nexit 0\n' > "$shimdir/launchctl"
+  chmod +x "$shimdir"/*
+
+  env -i "HOME=$workdir" "PI_WEB_INSTALL_DIR=$workdir/bin" "PATH=$shimdir:/usr/bin:/bin" \
+    npm_package_name=@ygncode/pi-web npm_package_version=1.2.3 \
+    bash "$INSTALL_SH" </dev/null > "$workdir/out.log" 2>&1 \
+    || fail "[macos] install.sh exited non-zero:"$'\n'"$(cat "$workdir/out.log")"
+
+  grep -q "<string>$workdir/bin/pi-web</string>" "$plist" || fail "[macos] plist does not start the installed binary"
+  ! grep -Eq 'made-up|EnvironmentVariables' "$plist" || fail "[macos] plist contains the environment"
+  grep -q '^OTHER=made-up-value$' "$workdir/.config/pi-web/env" || fail "[macos] env file lost a variable"
+
+  echo "ok: macos"
+  rm -rf "$workdir"
+}
+
 run_case inplace
 run_case normal
 run_case normal 1.2.3-beta.4
-echo "PASS: install.sh in-place self-update"
+run_macos_case
+echo "PASS: install.sh"

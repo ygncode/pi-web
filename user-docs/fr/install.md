@@ -393,3 +393,23 @@ Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' 
 Il n'y a pas de supervision de service sous Windows : si pi-web plante, il reste arrêté
 jusqu'à la prochaine ouverture de session (launchd/systemd le redémarrent automatiquement sur les autres
 plateformes).
+
+## Dépannage
+
+### Un fournisseur fonctionne dans le terminal, mais ses modèles sont absents de pi-web
+
+Le fournisseur obtient probablement ses identifiants depuis une variable que vous avez définie dans `~/.zshrc` ou `~/.bashrc`. Le pi-web qui démarre à l'ouverture de session ne lit pas ces fichiers. Ajoutez aussi la variable dans `~/.config/pi-web/env`.
+
+Par exemple, si Claude Code se connecte avec `CLAUDE_CODE_OAUTH_TOKEN` :
+
+1. Ajoutez cette ligne à `~/.config/pi-web/env`, sans `export` et sans guillemets :
+
+   ```
+   CLAUDE_CODE_OAUTH_TOKEN=your-token-here
+   ```
+
+2. Exécutez `/pi-web restart` dans pi. Cela arrête les sessions que pi-web est en train d'exécuter.
+
+Les modèles apparaissent alors dans le sélecteur de modèles. Si vous changez le jeton plus tard, modifiez-le aussi dans ce fichier, puis redémarrez à nouveau.
+
+Sur macOS, cela nécessite une version plus récente que beta.45. Si vous démarrez pi-web à la main sur macOS ou Linux, il ne lit pas ce fichier : il utilise les variables du terminal depuis lequel vous le démarrez.
