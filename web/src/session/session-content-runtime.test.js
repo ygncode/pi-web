@@ -30,6 +30,7 @@ describe('wireSessionContentRuntime', () => {
         labelMap: new Map(),
       },
       sessionId: 's.jsonl',
+      machineId: '',
       contentRuntime: { afterRender: null },
       applyLazyHighlighting: vi.fn(),
     });
@@ -63,6 +64,7 @@ describe('wireSessionContentRuntime', () => {
         labelMap: new Map(),
       },
       sessionId: '2026 a&b.jsonl',
+      machineId: '',
       contentRuntime: { afterRender: null },
       applyLazyHighlighting: vi.fn(),
     });
@@ -108,6 +110,7 @@ describe('wireSessionContentRuntime', () => {
         labelMap: new Map(),
       },
       sessionId: 's.jsonl',
+      machineId: '',
       contentRuntime: { afterRender: null },
       applyLazyHighlighting: vi.fn(),
     });
@@ -126,6 +129,7 @@ describe('wireSessionContentRuntime', () => {
       documentImpl: document,
       model: { entries: [], header: {}, toolCallMap: new Map(), labelMap: new Map() },
       sessionId: 's.jsonl',
+      machineId: '',
       contentRuntime: { afterRender: null },
       applyLazyHighlighting: vi.fn(),
       confirmImpl,

@@ -34,6 +34,7 @@ function run(model, fetchImpl, isDisposed) {
   const done = navigateInitially({
     model,
     sessionId: 's.jsonl',
+    machineId: '',
     navigateTo,
     fetchImpl,
     isDisposed,

@@ -23,7 +23,7 @@ describe('setupComposerExpansion', () => {
     const parts = createParts();
     const storage = createStorage([['pi-chat:composer-expanded:abc', '1']]);
 
-    setupComposerExpansion({ sessionId: 'abc', ...parts, storage });
+    setupComposerExpansion({ sessionId: 'abc', machineId: '', ...parts, storage });
 
     expect(parts.shell.classList.contains('expanded')).toBe(true);
     expect(parts.expandButton.getAttribute('aria-pressed')).toBe('true');
@@ -35,18 +35,18 @@ describe('setupComposerExpansion', () => {
     window.history.replaceState({}, '', '/m/pirc/session?id=abc');
     try {
       const pirc = createParts();
-      setupComposerExpansion({ sessionId: 'abc', ...pirc, storage });
+      setupComposerExpansion({ sessionId: 'abc', machineId: 'pirc', ...pirc, storage });
       expect(pirc.shell.classList.contains('expanded')).toBe(false);
       pirc.expandButton.click();
 
       window.history.replaceState({}, '', '/m/work/session?id=abc');
       const work = createParts();
-      setupComposerExpansion({ sessionId: 'abc', ...work, storage });
+      setupComposerExpansion({ sessionId: 'abc', machineId: 'work', ...work, storage });
       expect(work.shell.classList.contains('expanded')).toBe(false);
 
       window.history.replaceState({}, '', '/m/pirc/session?id=abc');
       const reopened = createParts();
-      setupComposerExpansion({ sessionId: 'abc', ...reopened, storage });
+      setupComposerExpansion({ sessionId: 'abc', machineId: 'pirc', ...reopened, storage });
       expect(reopened.shell.classList.contains('expanded')).toBe(true);
       expect(storage.values.get('pi-chat:composer-expanded:abc')).toBe('1');
     } finally {
@@ -59,7 +59,7 @@ describe('setupComposerExpansion', () => {
     const storage = createStorage();
     const onHeightChange = vi.fn();
 
-    setupComposerExpansion({ sessionId: 'abc', ...parts, storage, onHeightChange });
+    setupComposerExpansion({ sessionId: 'abc', machineId: '', ...parts, storage, onHeightChange });
     parts.expandButton.click();
 
     expect(parts.shell.classList.contains('expanded')).toBe(true);

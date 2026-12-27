@@ -8,7 +8,7 @@ function okFetch(body = {}) {
 describe('createQueueApi', () => {
   it('add without files posts JSON text only', async () => {
     const fetchImpl = okFetch({ position: 1 });
-    const api = createQueueApi({ sessionId: 's 1', fetchImpl });
+    const api = createQueueApi({ sessionId: 's 1', machineId: '', fetchImpl });
     await api.add('hello', 'shown');
     const [url, init] = fetchImpl.mock.calls[0];
     expect(url).toBe('/api/chat/queue?id=s%201');
@@ -19,7 +19,7 @@ describe('createQueueApi', () => {
 
   it('add with files posts multipart with message, displayText and every image in order', async () => {
     const fetchImpl = okFetch({ position: 2, imageCount: 2 });
-    const api = createQueueApi({ sessionId: 's', fetchImpl });
+    const api = createQueueApi({ sessionId: 's', machineId: '', fetchImpl });
     const a = new File(['a'], 'a.png', { type: 'image/png' });
     const b = new File(['b'], 'b.png', { type: 'image/png' });
     const item = await api.add('look', 'look!', [a, b]);
@@ -36,7 +36,7 @@ describe('createQueueApi', () => {
 
   it('take POSTs the take endpoint for one position', async () => {
     const fetchImpl = okFetch({ position: 7, images: [] });
-    const api = createQueueApi({ sessionId: 's', fetchImpl });
+    const api = createQueueApi({ sessionId: 's', machineId: '', fetchImpl });
     await api.take(7);
     const [url, init] = fetchImpl.mock.calls[0];
     expect(url).toBe('/api/chat/queue/take?id=s&position=7');
@@ -49,7 +49,7 @@ describe('createQueueApi', () => {
       status: 413,
       json: async () => ({ error: 'queued images for this session exceed the size limit' }),
     }));
-    const api = createQueueApi({ sessionId: 's', fetchImpl });
+    const api = createQueueApi({ sessionId: 's', machineId: '', fetchImpl });
     await expect(api.add('m', 'm', [new File(['x'], 'x.png')])).rejects.toThrow('size limit');
   });
 });

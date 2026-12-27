@@ -47,6 +47,7 @@ describe('loadEntries', () => {
     const added = await loadEntries({
       model,
       sessionId: 'a b.jsonl',
+      machineId: '',
       from: 1,
       count: 3,
       fetchImpl,
@@ -73,6 +74,7 @@ describe('loadEntries', () => {
     await loadEntries({
       model,
       sessionId: 's',
+      machineId: '',
       from: 0,
       count: 4,
       fetchImpl: respond(all.slice(0, 4)),
@@ -89,7 +91,14 @@ describe('loadEntries', () => {
       return new Response(JSON.stringify({ entries: all.slice(1, 4) }), { status: 200 });
     });
 
-    const added = await loadEntries({ model, sessionId: 's', from: 1, count: 3, fetchImpl });
+    const added = await loadEntries({
+      model,
+      sessionId: 's',
+      machineId: '',
+      from: 1,
+      count: 3,
+      fetchImpl,
+    });
 
     expect(added).toBe(1);
     expect(model.entries.map((entry) => entry.id)).toEqual(['m1', 'm2', 'm3', 'm4', 'm5']);
@@ -101,6 +110,7 @@ describe('loadEntries', () => {
     const added = await loadEntries({
       model,
       sessionId: 's',
+      machineId: '',
       from: 0,
       count: 4,
       fetchImpl: respond([]),
@@ -113,7 +123,14 @@ describe('loadEntries', () => {
   it('throws on an HTTP error and leaves the model alone', async () => {
     const model = cutModel();
     await expect(
-      loadEntries({ model, sessionId: 's', from: 0, count: 4, fetchImpl: respond([], 500) }),
+      loadEntries({
+        model,
+        sessionId: 's',
+        machineId: '',
+        from: 0,
+        count: 4,
+        fetchImpl: respond([], 500),
+      }),
     ).rejects.toThrow('HTTP 500');
     expect(model.entries.map((entry) => entry.id)).toEqual(['m4', 'm5']);
     expect(model.from).toBe(4);

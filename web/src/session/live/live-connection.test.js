@@ -30,6 +30,7 @@ describe('live connection', () => {
       documentImpl: dom.window.document,
       windowImpl: dom.window,
       sessionId: 's1',
+      machineId: '',
       createEventSource,
       wireEvents,
     });
@@ -38,6 +39,7 @@ describe('live connection', () => {
     expect(connection.connect()).toBe(second);
     expect(first.close).toHaveBeenCalled();
     expect(createEventSource).toHaveBeenCalledWith('s1', {
+      machineId: '',
       EventSourceImpl: dom.window.EventSource,
     });
     expect(wireEvents).toHaveBeenCalledTimes(2);
@@ -64,6 +66,7 @@ describe('live connection', () => {
       documentImpl: dom.window.document,
       windowImpl: dom.window,
       sessionId: 's1',
+      machineId: '',
       createEventSource,
       wireEvents,
       onReload,
@@ -103,6 +106,7 @@ describe('live connection', () => {
       documentImpl: dom.window.document,
       windowImpl: dom.window,
       sessionId: 's1',
+      machineId: '',
       createEventSource,
       wireEvents: vi.fn(),
       onReload,
@@ -132,6 +136,7 @@ describe('live connection', () => {
       documentImpl: dom.window.document,
       windowImpl: dom.window,
       sessionId: 's1',
+      machineId: '',
       createEventSource,
       wireEvents: vi.fn(),
       onReload,
@@ -163,6 +168,7 @@ describe('live connection', () => {
       documentImpl: dom.window.document,
       windowImpl: dom.window,
       sessionId: 's1',
+      machineId: '',
       createEventSource,
       wireEvents: wireSessionEvents,
       onReload,

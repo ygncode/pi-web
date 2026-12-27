@@ -10,7 +10,7 @@ import {
 describe('live events', () => {
   it('creates the event source for a session', () => {
     const EventSourceImpl = vi.fn();
-    createSessionEventSource('a b', { EventSourceImpl });
+    createSessionEventSource('a b', { machineId: '', EventSourceImpl });
     expect(EventSourceImpl).toHaveBeenCalledWith('/events?id=a%20b');
   });
 
@@ -34,6 +34,7 @@ describe('live events', () => {
 
     const result = await handleSessionReload({
       sessionId: 's',
+      machineId: '',
       fetchImpl,
       entryState,
       clearChatPreview: vi.fn(),
@@ -71,6 +72,7 @@ describe('live events', () => {
 
     const result = await handleSessionReload({
       sessionId: 's',
+      machineId: '',
       fetchImpl,
       entryState,
       clearChatPreview,
@@ -99,6 +101,7 @@ describe('live events', () => {
     const clearChatPreview = vi.fn();
     await handleSessionReload({
       sessionId: 's',
+      machineId: '',
       fetchImpl,
       entryState: { seen: new Set(['a']), liveRendered: new Set() },
       clearChatPreview,
@@ -121,6 +124,7 @@ describe('live events', () => {
 
     await handleSessionReload({
       sessionId: 's',
+      machineId: '',
       fetchImpl,
       entryState,
       clearChatPreview: vi.fn(),
@@ -149,6 +153,7 @@ describe('live events', () => {
 
     await handleSessionReload({
       sessionId: 's',
+      machineId: '',
       fetchImpl,
       entryState,
       clearChatPreview: vi.fn(),
@@ -379,7 +384,13 @@ describe('live events', () => {
     it('asks only for the entry count, past what the page holds', async () => {
       const fetchImpl = totalResponse(120);
       const reload = vi.fn();
-      await catchUpSessionReload({ sessionId: 'a b', knownCount: 120, reload, fetchImpl });
+      await catchUpSessionReload({
+        sessionId: 'a b',
+        machineId: '',
+        knownCount: 120,
+        reload,
+        fetchImpl,
+      });
       expect(fetchImpl).toHaveBeenCalledWith('/api/session?id=a%20b&from=120&count=0');
       expect(reload).not.toHaveBeenCalled();
     });
@@ -388,6 +399,7 @@ describe('live events', () => {
       const reload = vi.fn(() => 'reloaded');
       const result = await catchUpSessionReload({
         sessionId: 's',
+        machineId: '',
         knownCount: 120,
         reload,
         fetchImpl: totalResponse(122),
@@ -400,6 +412,7 @@ describe('live events', () => {
       const reload = vi.fn();
       await catchUpSessionReload({
         sessionId: 's',
+        machineId: '',
         knownCount: 5,
         reload,
         fetchImpl: vi.fn(() => Promise.resolve(new Response('nope', { status: 500 }))),

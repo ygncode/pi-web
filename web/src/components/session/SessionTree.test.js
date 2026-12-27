@@ -179,7 +179,9 @@ describe('SessionTree outline click-to-load', () => {
     await userEvent.click(node('m2'));
 
     // from = earliest unloaded index on root→m2→newest leaf, count = model.from - from
-    expect(fetchImpl).toHaveBeenCalledExactlyOnceWith('/api/session?id=s%201.jsonl&from=0&count=4');
+    expect(fetchImpl).toHaveBeenCalledExactlyOnceWith(
+      '/m/pirc/api/session?id=s%201.jsonl&from=0&count=4',
+    );
     expect(navigateTo).not.toHaveBeenCalled();
     expect(node('m2')).toHaveClass('loading');
     expect(node('m2')).toHaveAttribute('aria-busy', 'true');
