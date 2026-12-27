@@ -1,8 +1,14 @@
 <script>
+  import { onDestroy } from 'svelte';
   import { t } from '../../shared/i18n.js';
+  import { viewMachine } from '../../shared/view-machine.svelte.js';
   import { loadEntries } from '../../session/live/load-entries.js';
 
   let { model, sessionId = '', fetchImpl = null, navigateTo = null, windowSize = 500 } = $props();
+  const machineId = viewMachine();
+
+  let unmounted = false;
+  onDestroy(() => (unmounted = true));
 
   let loading = $state(false);
   let error = $state('');
@@ -27,11 +33,13 @@
       const added = await loadEntries({
         model,
         sessionId,
+        machineId,
         from: requestFrom,
         count: requestCount,
         fetchImpl: effectiveFetch,
       });
-      if (added > 0) navigateTo?.(model.leafId, anchorId ? 'target' : 'bottom', anchorId || null);
+      if (added > 0 && !unmounted)
+        navigateTo?.(model.leafId, anchorId ? 'target' : 'bottom', anchorId || null);
     } catch (err) {
       error = err?.message || String(err);
     } finally {

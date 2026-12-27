@@ -86,3 +86,15 @@ it('asks nothing while the tab is hidden, or after leaving', async () => {
   await wait(6000);
   expect(fetch).toHaveBeenCalledTimes(2);
 });
+
+it('keeps asking its own machine after the address moved to another one', async () => {
+  window.history.replaceState({}, '', '/m/mini/session?id=a');
+  render(SystemUsage);
+  await wait(0);
+  window.history.pushState({}, '', '/m/pirc/session?id=a');
+  await wait(2000);
+  expect(fetch.mock.calls.map(([url]) => url)).toEqual([
+    '/m/mini/api/system-usage',
+    '/m/mini/api/system-usage',
+  ]);
+});

@@ -5,10 +5,12 @@
 // download-JSONL action (streams the stored file from /api/session/raw). Also
 // builds the sessionFormat object setupSessionUi needs.
 
-import { apiUrl, pageUrl, currentMachineId } from '../shared/machine.js';
+import { apiUrl, pageUrl } from '../shared/machine.js';
 import { setIconElement, Loader } from '../shared/icons.js';
 import { t } from '../shared/i18n.js';
-import { confirmDialog } from '../shared/confirm-dialog.svelte.js';
+import { confirmDialog, settleConfirm } from '../shared/confirm-dialog.svelte.js';
+import { showToast } from '../shared/toast.js';
+import { addressNamesSession } from './session-address.js';
 import { openLabel } from './session-modals.svelte.js';
 import { navigate } from '../shared/navigation.js';
 import { sessionRuntime } from './session-runtime.js';
@@ -32,11 +34,16 @@ export function wireSessionContentRuntime({
   documentImpl,
   model,
   sessionId = '',
+  machineId,
   contentRuntime,
   applyLazyHighlighting,
   confirmImpl = confirmDialog,
 }) {
   const target = windowImpl;
+  let disposed = false;
+  let openForkQuestions = 0;
+  // A toast, not an alert: the user may be on another page by now.
+  const showError = (message) => showToast(message, { id: 'command-menu-toast', documentImpl });
 
   const sessionFormat = {
     shortenPath,
@@ -51,55 +58,48 @@ export function wireSessionContentRuntime({
   };
 
   const previousDownloadSessionJson = target.downloadSessionJson;
-  target.downloadSessionJson = () => downloadSessionFile(sessionId, { documentImpl });
+  target.downloadSessionJson = () => downloadSessionFile(sessionId, { machineId, documentImpl });
 
   // Fork a new session starting at an entry.
   const forkEntry = async (entryId, btn) => {
+    openForkQuestions += 1;
     const confirmed = await confirmImpl({
       title: t('session.confirmForkTitle'),
       message: t('session.confirmForkMessage'),
       confirmLabel: t('menu.fork'),
     });
-    if (!confirmed) return;
+    openForkQuestions -= 1;
+    if (!confirmed || disposed) return;
     const originalChildren = Array.from(btn.childNodes).map((node) => node.cloneNode(true));
-    const restoreButton = () =>
-      btn.replaceChildren(...originalChildren.map((node) => node.cloneNode(true)));
+    const restoreButton = () => {
+      btn.replaceChildren(...originalChildren);
+      btn.disabled = false;
+    };
     setIconElement(btn, Loader, { size: 13, class: 'spinner', documentImpl });
     btn.disabled = true;
 
     target
-      .fetch(apiUrl(`/api/fork-session?id=${encodeURIComponent(sessionId)}`), {
+      .fetch(apiUrl(`/api/fork-session?id=${encodeURIComponent(sessionId)}`, machineId), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ entryId }),
       })
       .then((res) => res.json())
       .then((data) => {
-        if (data.id) {
-          navigate(
-            pageUrl(
-              '/session?id=' + encodeURIComponent(data.id),
-              currentMachineId({ windowImpl: target }),
-            ),
-            { windowImpl: target },
-          );
+        const isStillHere =
+          !disposed && addressNamesSession({ sessionId, machineId, windowImpl: target });
+        if (data.id && isStillHere) {
+          navigate(pageUrl('/session?id=' + encodeURIComponent(data.id), machineId), {
+            windowImpl: target,
+          });
         } else {
           restoreButton();
-          btn.disabled = false;
-          const notice = documentImpl.getElementById('command-menu-toast');
-          if (notice) {
-            notice.textContent = data.error || 'Fork failed';
-            notice.classList.add('visible');
-            setTimeout(() => notice.classList.remove('visible'), 1500);
-          } else {
-            target.alert(data.error || 'Fork failed');
-          }
+          if (!data.id) showError(data.error || t('menu.forkFailed'));
         }
       })
       .catch(() => {
         restoreButton();
-        btn.disabled = false;
-        target.alert('Fork failed');
+        showError(t('menu.forkFailed'));
       });
   };
 
@@ -111,7 +111,7 @@ export function wireSessionContentRuntime({
       currentLabel: model.labelMap.get(entryId) || '',
       onSave: ({ entryId: id, label }) => {
         target
-          .fetch(apiUrl(`/api/label-session?id=${encodeURIComponent(sessionId)}`), {
+          .fetch(apiUrl(`/api/label-session?id=${encodeURIComponent(sessionId)}`, machineId), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ entryId: id, label }),
@@ -122,7 +122,7 @@ export function wireSessionContentRuntime({
             if (label) model.labelMap.set(id, label);
             else model.labelMap.delete(id);
           })
-          .catch((err) => target.alert(err?.message || t('session.labelSaveFailed')));
+          .catch((err) => showError(err?.message || t('session.labelSaveFailed')));
       },
     });
   };
@@ -158,6 +158,7 @@ export function wireSessionContentRuntime({
         getCurrentLeafId: () => model.currentLeafId,
         URLImpl: target.URL,
         sessionId,
+        machineId,
       });
       copyToClipboard(url, copyBtn, { documentImpl, navigatorImpl: target.navigator });
       return;
@@ -179,6 +180,8 @@ export function wireSessionContentRuntime({
   return {
     sessionFormat,
     dispose: () => {
+      disposed = true;
+      if (openForkQuestions) settleConfirm(false);
       messagesEl?.removeEventListener('click', onMessagesClick);
       if (previousDownloadSessionJson === undefined) delete target.downloadSessionJson;
       else target.downloadSessionJson = previousDownloadSessionJson;

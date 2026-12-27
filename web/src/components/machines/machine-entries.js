@@ -25,8 +25,8 @@ export function machineEntries() {
   ].map(({ id, name, status }) => ({ id, name, status, current: id === currentId }));
 }
 
-export function viewedMachineName() {
-  return currentMachineName() || t('machines.thisMachine');
+export function viewedMachineName(machineId = pageMachineId()) {
+  return currentMachineName(machineId) || t('machines.thisMachine');
 }
 
 export function machineStatusLabel(status) {

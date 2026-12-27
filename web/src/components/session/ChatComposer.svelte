@@ -11,7 +11,7 @@
   import { onMount, untrack } from 'svelte';
   import { escapeHtml } from '../../session/render/session-format.js';
   import { getSessionRuntime } from '../../session/session-runtime-context.js';
-  import { hasSeveralMachines, machineEntries } from '../machines/machine-entries.js';
+  import { hasSeveralMachines, viewedMachineName } from '../machines/machine-entries.js';
   import { createChatApi } from '../../session/chat/chat-api.js';
   import { viewMachine } from '../../shared/view-machine.svelte.js';
   import GitFooter from './GitFooter.svelte';
@@ -37,9 +37,7 @@
   } = $props();
 
   const machineId = viewMachine();
-  const machineName = $derived(
-    machineEntries().find(({ id }) => id === machineId)?.name || machineId,
-  );
+  const machineName = $derived(viewedMachineName(machineId));
   const chatApi = createChatApi({ machineId });
 
   // Reactive toolbar state owned here so the live runtime can mutate it while

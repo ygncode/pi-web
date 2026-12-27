@@ -19,10 +19,9 @@ export async function refreshMachines({ fetchMachines = () => getJSON('/api/mach
   }
 }
 
-// Name of the machine this page belongs to. Falls back to its id until the list
+// Name of a machine, by default the one this page belongs to. Falls back to its id until the list
 // has loaded.
-export function currentMachineName() {
-  const id = pageMachineId();
+export function currentMachineName(id = pageMachineId()) {
   if (!id) return machinesStore.self?.name || '';
   return machinesStore.machines?.find((machine) => machine.id === id)?.name || id;
 }

@@ -48,7 +48,8 @@ export async function renameSessionRow(
   session,
   { machineId = pageMachineId(), windowImpl = window } = {},
 ) {
-  const isOpenSession = () => machineId === pageMachineId() && session.id === sessionTitle.id;
+  const isOpenSession = () =>
+    machineId === sessionTitle.machineId && session.id === sessionTitle.id;
   const current = (isOpenSession() && sessionTitle.name) || session.name || '';
   const next = windowImpl.prompt(t('menu.renamePrompt'), current);
   const trimmed = next ? next.trim() : '';
@@ -56,7 +57,7 @@ export async function renameSessionRow(
   try {
     const data = await renameSession(session.id, trimmed, { machineId });
     const saved = data?.name || trimmed;
-    if (isOpenSession()) setSessionTitle(saved, session.id);
+    if (isOpenSession()) setSessionTitle(saved, session.id, machineId);
     refreshIndex(machineId);
     toast(t('menu.renamed'));
     return saved;
@@ -126,7 +127,7 @@ export async function runArchiveAction(
         ),
   );
   refreshIndex(machineId);
-  const openSessionStayed = failed.some((session) => session.id === sessionTitle.id);
+  const openSessionStayed = failed.some(({ id: failedId }) => failedId === openSessionId);
   // The user may have moved on while the request was running.
   const stillThere =
     machineId === pageMachineId() && machineSessions(machineId).openSessionId === openSessionId;

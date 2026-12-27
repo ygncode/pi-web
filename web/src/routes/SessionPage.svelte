@@ -145,7 +145,11 @@
             from: sessionModel.from,
             hash: sessionModel.hash,
           }),
-          name: (sessionTitle.id === sessionId && sessionTitle.name) || loadedData.name,
+          name:
+            (sessionTitle.machineId === machineId &&
+              sessionTitle.id === sessionId &&
+              sessionTitle.name) ||
+            loadedData.name,
         });
       }
       disposeRuntime?.();

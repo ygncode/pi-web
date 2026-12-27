@@ -50,3 +50,24 @@ describe('LoadEarlier', () => {
     expect(document.getElementById('load-earlier-banner')).toBeNull();
   });
 });
+
+it('loads from its own machine after the address moved to another one', async () => {
+  window.history.replaceState({}, '', '/m/mini/session?id=s.jsonl');
+  const model = makeModel();
+  const navigateTo = vi.fn();
+  let answer;
+  const fetchImpl = vi.fn(() => new Promise((resolve) => (answer = resolve)));
+  const { unmount } = render(LoadEarlier, {
+    props: { model, sessionId: 's.jsonl', fetchImpl, navigateTo, windowSize: 1 },
+  });
+  window.history.pushState({}, '', '/m/pirc/session?id=s.jsonl');
+  await fireEvent.click(screen.getByRole('button', { name: 'Load 1 earlier' }));
+  expect(fetchImpl).toHaveBeenCalledWith('/m/mini/api/session?id=s.jsonl&from=1&count=1');
+
+  unmount();
+  answer(Response.json({ entries: [{ id: 'old' }] }));
+  await waitFor(() => expect(model.reconcile).toHaveBeenCalled());
+  await new Promise((resolve) => setTimeout(resolve));
+  expect(navigateTo).not.toHaveBeenCalled();
+  window.history.replaceState({}, '', '/');
+});

@@ -4,7 +4,7 @@ import { render, cleanup, fireEvent, waitFor } from '@testing-library/svelte';
 import CommandMenu from './CommandMenu.svelte';
 import { sessionModals, resetSessionModals } from '../../session/session-modals.svelte.js';
 import { setSessionPaletteApi } from '../../shared/command-palette-runtime.js';
-import { sessionTitle } from '../../session/session-title.svelte.js';
+import { sessionTitle, setSessionTitle } from '../../session/session-title.svelte.js';
 
 // The menu button (#command-menu-btn) lives in SessionHeader; the menu reads it
 // by id, so the test provides it. The session name now flows through the shared
@@ -89,5 +89,88 @@ describe('CommandMenu', () => {
     await fireEvent.click(document.querySelector('[data-action="list-sessions"]'));
     expect(sessionModals.modelUsage).toBe(true);
     expect(openPalette).toHaveBeenCalled();
+  });
+});
+
+// Both machines have the session s.jsonl. The page belongs to the hub; the
+// address moves on to "pirc" while a request is still running.
+describe('CommandMenu after the address moved to another machine', () => {
+  let replies;
+  let view;
+  const urls = () => fetch.mock.calls.map(([url]) => url);
+  const press = (action) => fireEvent.click(document.querySelector(`[data-action="${action}"]`));
+  const reply = async (body) => {
+    replies.shift()(Response.json(body));
+    await new Promise((resolve) => setTimeout(resolve));
+  };
+  const moveToOtherMachine = () => window.history.pushState({}, '', '/m/pirc/session?id=s.jsonl');
+  const userMessage = { id: 'e1', type: 'message', message: { role: 'user', content: 'hello' } };
+
+  beforeEach(async () => {
+    window.history.replaceState({}, '', '/session?id=s.jsonl');
+    replies = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => new Promise((resolve) => replies.push(resolve))),
+    );
+    window.prompt = vi.fn(() => 'New Name');
+    view = render(CommandMenu, { props: { sessionId: 's.jsonl' } });
+    await tick();
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    window.history.replaceState({}, '', '/');
+  });
+
+  it('renames and clones on its own machine while it is still on screen', async () => {
+    moveToOtherMachine();
+    await press('rename');
+    await press('clone');
+    expect(urls()).toEqual(['/api/rename-session?id=s.jsonl', '/api/clone-session?id=s.jsonl']);
+  });
+
+  it('keeps the title of the next page when a rename finishes late', async () => {
+    await press('rename');
+    moveToOtherMachine();
+    view.unmount();
+    setSessionTitle('Other machine', 's.jsonl', 'pirc');
+    await reply({ name: 'New Name' });
+    expect(sessionTitle.name).toBe('Other machine');
+  });
+
+  it('does not open a late fork list over the next page', async () => {
+    await press('fork');
+    moveToOtherMachine();
+    view.unmount();
+    await reply({ entries: [userMessage] });
+    expect(sessionModals.fork.open).toBe(false);
+  });
+
+  it('forks on its own machine when the list was already open', async () => {
+    await press('fork');
+    await reply({ entries: [userMessage] });
+    expect(sessionModals.fork.open).toBe(true);
+    moveToOtherMachine();
+    sessionModals.fork.onSelect('e1');
+    expect(urls()).toEqual(['/api/session?id=s.jsonl', '/api/fork-session?id=s.jsonl']);
+    await reply({ id: 'fork.jsonl' });
+    expect(window.location.pathname + window.location.search).toBe('/m/pirc/session?id=s.jsonl');
+  });
+
+  it.each([
+    ['another machine', '/m/pirc/session?id=s.jsonl'],
+    ['another session', '/session?id=other.jsonl'],
+  ])('leaves the user on %s when a clone finishes late', async (_, address) => {
+    await press('clone');
+    window.history.pushState({}, '', address);
+    await reply({ id: 'clone.jsonl' });
+    expect(window.location.pathname + window.location.search).toBe(address);
+  });
+
+  it('opens the clone when the user stayed', async () => {
+    await press('clone');
+    await reply({ id: 'clone.jsonl' });
+    expect(window.location.pathname + window.location.search).toBe('/session?id=clone.jsonl');
   });
 });

@@ -11,12 +11,14 @@
   import { icon, Laptop } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
   import { apiUrl } from '../../shared/machine.js';
+  import { viewMachine } from '../../shared/view-machine.svelte.js';
   import { viewedMachineName } from '../machines/machine-entries.js';
 
   const REFRESH_MS = 2000;
 
+  const machineId = viewMachine();
   let usage = $state(null);
-  const label = $derived(t('usage.title', { name: viewedMachineName() }));
+  const label = $derived(t('usage.title', { name: viewedMachineName(machineId) }));
 
   function isEnabled() {
     try {
@@ -44,7 +46,7 @@
         const { signal } = request;
         const timeout = setTimeout(() => request?.abort(), 5000);
         try {
-          usage = await getJSON(apiUrl('/api/system-usage'), {
+          usage = await getJSON(apiUrl('/api/system-usage', machineId), {
             fetchImpl: (url, init) => window.fetch(url, { ...init, signal }),
           });
         } catch {

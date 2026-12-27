@@ -128,3 +128,68 @@ describe('setupSessionGlobals — keyboard shortcuts', () => {
     expect(click).toHaveBeenCalledOnce();
   });
 });
+
+describe('setupSessionGlobals across session pages', () => {
+  let disposers;
+  const open = (machineId) => {
+    const dispose = setupSessionGlobals({
+      windowImpl: window,
+      documentImpl: document,
+      sessionId: 's.jsonl',
+      machineId,
+    });
+    disposers.push(dispose);
+    return dispose;
+  };
+
+  beforeEach(() => {
+    disposers = [];
+    window.scrollTo = vi.fn();
+  });
+
+  afterEach(() => {
+    disposers.forEach((dispose) => dispose());
+    vi.restoreAllMocks();
+    window.history.replaceState({}, '', '/');
+  });
+
+  it('opens Settings once, on the machine of the page that is still open', () => {
+    window.history.replaceState({}, '', '/m/pirc/session?id=s.jsonl');
+    open('mini')();
+    open('pirc');
+    const pushState = vi.spyOn(window.history, 'pushState');
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: ',', metaKey: true }));
+    expect(pushState.mock.calls.map(([, , url]) => url)).toEqual(['/m/pirc/settings']);
+  });
+
+  it('leaves no document listeners behind', () => {
+    const added = vi.spyOn(document, 'addEventListener');
+    const removed = vi.spyOn(document, 'removeEventListener');
+    open('mini')();
+    const unsignalled = added.mock.calls.filter(([, , options]) => !options?.signal);
+    expect(unsignalled.length).toBeGreaterThan(0);
+    for (const [type, handler] of unsignalled) {
+      expect(removed.mock.calls.some((call) => call[0] === type && call[1] === handler)).toBe(true);
+    }
+  });
+
+  it('announces only a run of its own session on its own machine', () => {
+    localStorage.setItem('pi-share:v1:notify-on-done', 'true');
+    const play = vi.fn(() => Promise.resolve());
+    vi.stubGlobal('Audio', function () {
+      return { play };
+    });
+    open('');
+    const finish = (detail) => window.dispatchEvent(new CustomEvent('pi-worker-done', { detail }));
+    try {
+      finish({ sessionId: 's.jsonl', machineId: 'pirc' });
+      finish({ sessionId: 'other.jsonl', machineId: '' });
+      expect(play).not.toHaveBeenCalled();
+      finish({ sessionId: 's.jsonl', machineId: '' });
+      expect(play).toHaveBeenCalledOnce();
+    } finally {
+      vi.unstubAllGlobals();
+      localStorage.removeItem('pi-share:v1:notify-on-done');
+    }
+  });
+});

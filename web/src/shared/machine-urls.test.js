@@ -7,6 +7,8 @@ import { parse } from 'svelte/compiler';
 // On /m/<id>/ pages a plain "/api/…" URL silently reads or writes the hub
 // instead of the machine on screen. This finds every URL in the live app that
 // skips apiUrl()/pageUrl(), and every hub-owned URL that wrongly uses them.
+// The page can move to another machine at any time, so it also checks that every
+// such call names its machine, and who may ask which machine is on screen.
 // See docs/architecture/machines.md.
 
 const srcRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -24,6 +26,32 @@ const HOME = /^\/(?=\?|$)/;
 const URL_FUNCTIONS = new Set(['apiUrl', 'pageUrl']);
 const NAVIGATORS = new Set(['navigate', 'handleNavClick', 'pushState', 'replaceState', 'assign']);
 const COMPARISONS = new Set(['===', '!==', '==', '!=']);
+// Who may read the address bar, and who may follow the shell from one machine to
+// the next. Anything inside a session, Settings or Schedules page must not: it
+// takes the machine it was built for from viewMachine().
+const MACHINE_READERS = {
+  currentMachineId: [
+    'App.svelte',
+    'routes/SessionPage.svelte',
+    'shared/settings-boot.js',
+    'shared/view-machine.svelte.js',
+  ],
+  pageMachineId: [
+    'components/index/ProjectsModal.svelte',
+    'components/machines/MachinesSettings.svelte',
+    'components/machines/machine-entries.js',
+    'components/session/SessionSidebarProjects.svelte',
+    'components/session/SessionSidebarSessions.svelte',
+    'components/session/SidebarProjectList.svelte',
+    'components/shared/CommandPalette.svelte',
+    'index/other-machines.svelte.js',
+    'index/schedules.js',
+    'session/sidebar-actions.svelte.js',
+    'shared/app-events.js',
+    'shared/machines-store.svelte.js',
+    'shared/settings-store.js',
+  ],
+};
 const FUNCTIONS = new Set(['FunctionDeclaration', 'FunctionExpression', 'ArrowFunctionExpression']);
 
 function kindOf(url) {
@@ -194,6 +222,34 @@ function findProblems(sources) {
   return problems;
 }
 
+/** Calls of apiUrl()/pageUrl() without a machine, as "file:line name()" strings. */
+function callsWithoutMachine(sources) {
+  return Object.entries(sources).flatMap(([file, source]) =>
+    parseSource(file, source)
+      .nodes.filter(
+        (node) =>
+          node.type === 'CallExpression' &&
+          URL_FUNCTIONS.has(node.callee.name) &&
+          node.arguments.length < 2,
+      )
+      .map((node) => {
+        const before = source.slice(0, node.start - (file.endsWith('.svelte') ? 0 : 8));
+        return `${file}:${before.split('\n').length} ${node.callee.name}()`;
+      }),
+  );
+}
+
+function filesImporting(name, sources) {
+  return Object.entries(sources)
+    .filter(([file, source]) =>
+      parseSource(file, source).nodes.some(
+        (node) => node.type === 'ImportSpecifier' && node.imported.name === name,
+      ),
+    )
+    .map(([file]) => file)
+    .sort();
+}
+
 function isInside(parents, node, ancestor) {
   for (let at = node; at; at = parents.get(at)) if (at === ancestor) return true;
   return false;
@@ -306,7 +362,22 @@ describe('the URL check', () => {
   });
 });
 
+it('reports a URL that does not say on which machine', () => {
+  const code = `fetch(apiUrl('/api/chat'));\nfetch(apiUrl('/api/chat', machineId));\npageUrl('/');`;
+  expect(callsWithoutMachine({ 'a.js': code })).toEqual(['a.js:1 apiUrl()', 'a.js:3 pageUrl()']);
+});
+
 it('every URL in the live app names the right machine', () => {
-  expect(findProblems(appSources())).toEqual([]);
+  const sources = appSources();
+  expect(findProblems(sources)).toEqual([]);
+  expect(callsWithoutMachine(sources)).toEqual([]);
   // Parsing every source file is slow on a busy computer.
 }, 30_000);
+
+it.each(Object.entries(MACHINE_READERS))(
+  'only the listed files use %s()',
+  (name, files) => {
+    expect(filesImporting(name, appSources())).toEqual([...files].sort());
+  },
+  30_000,
+);
