@@ -382,3 +382,23 @@ Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' 
 Windows တွင် service ကို စောင့်ကြည့်ထိန်းသိမ်းပေးခြင်း မရှိပါ: pi-web crash ဖြစ်ပါက
 နောက်တစ်ကြိမ် login ဝင်သည်အထိ ရပ်နေမည် (အခြား platform များတွင် launchd/systemd က ၎င်းကို အလိုအလျောက်
 ပြန်စပေးသည်)။
+
+## ပြဿနာဖြေရှင်းခြင်း
+
+### Provider တစ်ခုသည် terminal တွင် အလုပ်လုပ်သော်လည်း ၎င်း၏ model များကို pi-web တွင် မတွေ့ရခြင်း
+
+ထို provider သည် သင် `~/.zshrc` သို့မဟုတ် `~/.bashrc` တွင် သတ်မှတ်ထားသော variable တစ်ခုမှ login အချက်အလက်ကို ရယူနေခြင်း ဖြစ်နိုင်ပါသည်။ Login ဝင်ချိန်တွင် အလိုအလျောက် စတင်သော pi-web သည် ထိုဖိုင်များကို မဖတ်ပါ။ ထို variable ကို `~/.config/pi-web/env` ထဲတွင်လည်း ထည့်ပါ။
+
+ဥပမာ၊ Claude Code သည် `CLAUDE_CODE_OAUTH_TOKEN` ဖြင့် login ဝင်ပါက-
+
+1. ဤစာကြောင်းကို `~/.config/pi-web/env` ထဲသို့ `export` မပါ၊ မျက်တောင်အဖွင့်အပိတ် (quotes) မပါဘဲ ထည့်ပါ-
+
+   ```
+   CLAUDE_CODE_OAUTH_TOKEN=your-token-here
+   ```
+
+2. pi တွင် `/pi-web restart` ကို run ပါ။ ၎င်းသည် pi-web က run နေသော session များကို ရပ်တန့်စေပါသည်။
+
+ထို့နောက် model များသည် model ရွေးချယ်သည့်နေရာတွင် ပေါ်လာပါမည်။ နောက်ပိုင်းတွင် token ကို ပြောင်းလဲပါက ဤဖိုင်ထဲတွင်လည်း ပြောင်းပြီး ထပ်မံ restart လုပ်ပါ။
+
+macOS တွင် ဤအရာအတွက် beta.45 ထက် ပိုသစ်သော version လိုအပ်ပါသည်။ macOS သို့မဟုတ် Linux တွင် pi-web ကို ကိုယ်တိုင် စတင်ပါက ၎င်းသည် ဤဖိုင်ကို မဖတ်ပါ၊ သင် စတင်လိုက်သော terminal ၏ variable များကို အသုံးပြုပါသည်။

@@ -382,3 +382,23 @@ Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' 
 Windows ではサービスの監視は行われません。pi-web がクラッシュすると、次のログインまで
 停止したままになります(他のプラットフォームでは launchd/systemd が自動的に
 再起動します)。
+
+## トラブルシューティング
+
+### プロバイダーがターミナルでは動作するのに、pi-web ではそのモデルが表示されない
+
+そのプロバイダーは、`~/.zshrc` または `~/.bashrc` で設定した変数からログイン情報を取得している可能性があります。ログイン時に起動する pi-web は、これらのファイルを読み込みません。その変数を `~/.config/pi-web/env` にも記述してください。
+
+たとえば、Claude Code が `CLAUDE_CODE_OAUTH_TOKEN` でログインしている場合は、次のようにします。
+
+1. `~/.config/pi-web/env` に次の行を追加します。`export` や引用符は付けないでください。
+
+   ```
+   CLAUDE_CODE_OAUTH_TOKEN=your-token-here
+   ```
+
+2. pi で `/pi-web restart` を実行します。これにより、pi-web が実行中のセッションは停止します。
+
+その後、モデルピッカーにモデルが表示されます。後でトークンを変更した場合は、このファイルの値も変更し、もう一度再起動してください。
+
+macOS では、beta.45 より新しいバージョンが必要です。macOS または Linux で pi-web を手動で起動した場合、このファイルは読み込まれず、起動元のターミナルの変数が使用されます。

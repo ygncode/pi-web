@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"runtime"
 	"syscall"
 	"time"
 
@@ -33,6 +34,11 @@ const headlessEnvVar = "PI_WEB_HEADLESS"
 // Main runs the pi-web application. version is supplied by cmd/pi-web so
 // release builds can set it with -ldflags "-X main.version=...".
 func Main(version string) {
+	if startedByLaunchd(runtime.GOOS, os.Getppid()) {
+		if home, err := os.UserHomeDir(); err == nil {
+			loadEnvFile(home, os.Stderr)
+		}
+	}
 	port := flag.String("p", defaultPort, "port to listen on")
 	hostOverride := flag.String("host", "", "host/IP to bind; defaults to 127.0.0.1")
 	open := flag.Bool("o", false, "auto-open browser")

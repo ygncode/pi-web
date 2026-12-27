@@ -382,3 +382,23 @@ Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' 
 Trên Windows không có cơ chế giám sát dịch vụ: nếu pi-web gặp sự cố, nó sẽ ngừng chạy
 cho đến lần đăng nhập tiếp theo (launchd/systemd tự động khởi động lại nó trên các
 nền tảng khác).
+
+## Khắc phục sự cố
+
+### Một nhà cung cấp hoạt động trong terminal, nhưng các mô hình của nó không xuất hiện trong pi-web
+
+Có thể nhà cung cấp đó lấy thông tin đăng nhập từ một biến mà bạn đã đặt trong `~/.zshrc` hoặc `~/.bashrc`. Bản pi-web khởi động khi đăng nhập không đọc các tệp đó. Hãy đặt biến này vào cả `~/.config/pi-web/env`.
+
+Ví dụ, nếu Claude Code đăng nhập bằng `CLAUDE_CODE_OAUTH_TOKEN`:
+
+1. Thêm dòng này vào `~/.config/pi-web/env`, không có `export` và không có dấu ngoặc kép:
+
+   ```
+   CLAUDE_CODE_OAUTH_TOKEN=your-token-here
+   ```
+
+2. Chạy `/pi-web restart` trong pi. Thao tác này sẽ dừng các phiên mà pi-web đang chạy.
+
+Sau đó, các mô hình sẽ xuất hiện trong bộ chọn mô hình. Nếu sau này bạn thay đổi token, hãy thay đổi cả trong tệp này rồi khởi động lại lần nữa.
+
+Trên macOS, tính năng này cần phiên bản mới hơn beta.45. Nếu bạn tự khởi động pi-web theo cách thủ công trên macOS hoặc Linux, nó sẽ không đọc tệp này: nó dùng các biến của terminal mà bạn khởi động nó từ đó.

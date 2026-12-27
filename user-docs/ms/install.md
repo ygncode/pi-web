@@ -382,3 +382,23 @@ Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' 
 Tiada penyeliaan perkhidmatan pada Windows: jika pi-web ranap, ia kekal terhenti
 sehingga log masuk seterusnya (launchd/systemd memulakannya semula secara automatik pada
 platform lain).
+
+## Penyelesaian Masalah
+
+### Penyedia berfungsi dalam terminal, tetapi modelnya tiada dalam pi-web
+
+Penyedia itu mungkin mendapat maklumat log masuknya daripada pemboleh ubah yang anda tetapkan dalam `~/.zshrc` atau `~/.bashrc`. pi-web yang bermula semasa log masuk tidak membaca fail-fail tersebut. Letakkan juga pemboleh ubah itu dalam `~/.config/pi-web/env`.
+
+Contohnya, jika Claude Code log masuk dengan `CLAUDE_CODE_OAUTH_TOKEN`:
+
+1. Tambahkan baris ini pada `~/.config/pi-web/env`, tanpa `export` dan tanpa tanda petikan:
+
+   ```
+   CLAUDE_CODE_OAUTH_TOKEN=your-token-here
+   ```
+
+2. Jalankan `/pi-web restart` dalam pi. Tindakan ini menghentikan sesi yang sedang dijalankan oleh pi-web.
+
+Model-model tersebut kemudian akan muncul dalam pemilih model. Jika anda menukar token itu kemudian hari, tukarkannya dalam fail ini juga, dan mulakan semula sekali lagi.
+
+Pada macOS, ciri ini memerlukan versi yang lebih baharu daripada beta.45. Jika anda memulakan pi-web secara manual pada macOS atau Linux, ia tidak membaca fail ini: ia menggunakan pemboleh ubah daripada terminal tempat anda memulakannya.
