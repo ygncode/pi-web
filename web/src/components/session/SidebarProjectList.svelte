@@ -49,7 +49,14 @@
   const activeSessionCat = getSpinnerConfig(null);
   const activeSessionCatStyle = `font-family:${activeSessionCat.fontFamily}`;
   // The project last open here stays first when the user moves to another machine.
-  const projects = $derived(index.projects(cwd || machineSessions(machineId).cwd));
+  // On a first visit the session about to open is the newest one.
+  const firstProject = $derived(
+    cwd ||
+      machineSessions(machineId).cwd ||
+      (!currentSessionId && machineId === pageMachineId() && index.newestSession()?.project) ||
+      '',
+  );
+  const projects = $derived(index.projects(firstProject));
   const liveRunningProjects = $derived.by(() => {
     const paths = new SvelteSet();
     if (!runningSessionIds) return paths;
@@ -204,7 +211,8 @@
   // Opening a session opens its project.
   $effect(() => {
     void currentSessionId;
-    if (cwd) untrack(() => expandedProjects.add(cwd));
+    const opened = cwd || (machineId === pageMachineId() && firstProject);
+    if (opened) untrack(() => expandedProjects.add(opened));
   });
 </script>
 

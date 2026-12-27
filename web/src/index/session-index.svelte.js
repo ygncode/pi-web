@@ -76,6 +76,14 @@ export class SessionIndex {
       .sort(byActivity);
   }
 
+  // The session "/" opens, by the same rules as the server's /api/sessions.
+  newestSession() {
+    const newest = this.allSessions()[0];
+    const withoutProject = this.sessionsIn('')[0];
+    if (!newest || !withoutProject) return newest || withoutProject;
+    return byActivity(newest, withoutProject) < 0 ? newest : withoutProject;
+  }
+
   // Projects the Manage Projects filter lets through. `current` is always kept
   // and comes first; then the ones with the most sessions.
   projects(current = '') {
@@ -88,6 +96,16 @@ export class SessionIndex {
           b.sessionCount - a.sessionCount ||
           (a.path < b.path ? -1 : 1),
       );
+  }
+
+  // The load under way, including one queued behind it, or null.
+  get loading() {
+    return this.#loading;
+  }
+
+  // For whoever only needs the list to be there: joins a load under way.
+  load() {
+    return this.#loading || this.refresh();
   }
 
   // Loads the snapshot. A call made during a load queues one more, so the

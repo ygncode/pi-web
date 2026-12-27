@@ -44,6 +44,17 @@ describe('SessionSidebarProjects', () => {
     expect(screen.getByText('2 / 2 projects')).toBeInTheDocument();
   });
 
+  it('opens the project of the newest session before that session is known', async () => {
+    const { index } = await twoProjects();
+    const { rerender } = render(SessionSidebarProjects, { props: { index } });
+    expect(headings()).toEqual(['b', 'a']);
+    expect(screen.getByRole('button', { name: /^b/ })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: /^a/ })).toHaveAttribute('aria-expanded', 'false');
+    await rerender({ index, cwd: '/repo/b', currentSessionId: 'b1' });
+    expect(headings()).toEqual(['b', 'a']);
+    expect(screen.getByRole('button', { name: /^a/ })).toHaveAttribute('aria-expanded', 'false');
+  });
+
   it('opens settings from the footer', async () => {
     const { index } = await twoProjects();
     const pushState = vi.spyOn(window.history, 'pushState').mockImplementation(() => {});
