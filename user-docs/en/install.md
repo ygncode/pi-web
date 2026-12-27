@@ -22,6 +22,7 @@
 - Rename sessions, and archive or delete sessions or whole projects, from the sidebar
 - Automatic session titles
 - Artifacts tab for files the agent wrote and larger code blocks; notes and annotations in the same sidebar
+- Activity view: each run of thoughts and tool calls is one line in the chat; click it to see the steps. Turn it off under **Settings → Session Display**
 - Live incremental updates while pi is still running (via fsnotify; ~ms latency)
 - Follow mode for tailing active sessions
 - Deep links to individual messages
