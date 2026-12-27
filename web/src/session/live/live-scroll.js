@@ -9,24 +9,12 @@ export function isAtBottom({ documentImpl = document, windowImpl = window, thres
   const body = documentImpl.body;
   const content = documentImpl.getElementById('content');
 
-  // If the window has scrollable height, the main window is the active scroll container (Desktop).
-  // Otherwise, #content is the active scroll container (Mobile).
-  const isWindowScrollable = de.scrollHeight > windowImpl.innerHeight;
-
-  if (isWindowScrollable) {
-    const docHeight = Math.max(de.scrollHeight, body.scrollHeight);
-    const scrolled = windowImpl.scrollY || windowImpl.pageYOffset || de.scrollTop || body.scrollTop;
-    const viewport = windowImpl.innerHeight;
-    const remaining = docHeight - scrolled - viewport;
-    return remaining < threshold;
-  }
-
+  // The transcript scrolls inside #content at every width. Ask it first: iOS can
+  // report a window a little shorter than the page although only #content scrolls.
   if (content && content.scrollHeight > content.clientHeight) {
-    const contentRemaining = content.scrollHeight - content.scrollTop - content.clientHeight;
-    return contentRemaining < threshold;
+    return content.scrollHeight - content.scrollTop - content.clientHeight < threshold;
   }
 
-  // Fallback to window measurements if content is not scrollable/present
   const docHeight = Math.max(de.scrollHeight, body.scrollHeight);
   const scrolled = windowImpl.scrollY || windowImpl.pageYOffset || de.scrollTop || body.scrollTop;
   const viewport = windowImpl.innerHeight;

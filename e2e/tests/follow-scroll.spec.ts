@@ -86,4 +86,36 @@ test.describe("follow scroll", () => {
       }),
     ).toBe(true);
   });
+
+  test("scrolling up shows the button although the window is reported shorter than the page", async ({
+    page,
+    sessionsDir,
+  }, testInfo) => {
+    const { entries, lastId } = buildSession();
+    const tall = Array.from({ length: 80 }, (_, i) => `Filler line ${i}.`).join("\n\n");
+    entries.push(assistantTextEntry(lastId, tall).entry);
+    const id = writeSession(sessionsDir, uniqueSessionName(testInfo, "follow-short"), entries);
+    // What an iPad can report; the button then never appeared.
+    await page.addInitScript(() =>
+      Object.defineProperty(window, "innerHeight", {
+        get: () => document.documentElement.clientHeight - 24,
+      }),
+    );
+    await collapseScratchpad(page);
+    await page.goto(`/session?id=${encodeURIComponent(id)}`);
+    await expect(page.locator("#messages")).toContainText("Filler line 79.");
+
+    const content = page.locator("#content");
+    const button = page.locator(".follow-button.visible");
+    // Repeated: the page may still be scrolling down to the end by itself.
+    await expect(async () => {
+      await content.evaluate((el) => (el.scrollTop = el.scrollHeight / 2));
+      await expect(button).toBeVisible({ timeout: 1000 });
+    }).toPass({ timeout: 15000 });
+    await button.click();
+    await expect(page.locator(".follow-button")).toHaveCount(0);
+    await expect
+      .poll(() => content.evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight))
+      .toBeLessThan(80);
+  });
 });
