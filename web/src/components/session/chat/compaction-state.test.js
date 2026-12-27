@@ -273,6 +273,29 @@ describe('CompactionState', () => {
       );
     });
 
+    it('stays quiet when the status goes back to an older outcome', () => {
+      const { state, notify } = setup();
+      const automatic = { ...done, reason: 'threshold', finishedAt: 2000 };
+      state.applyStatus(null);
+      state.applyStatus(done);
+      state.applyStatus(automatic);
+      expect(notify).toHaveBeenCalledTimes(2);
+
+      // The idle worker was reaped, and the automatic outcome went with it:
+      // the server only remembers the manual one.
+      state.applyStatus(done);
+      state.applyStatus(done);
+      expect(notify).toHaveBeenCalledTimes(2);
+
+      // The older outcome is not the new mark either.
+      state.applyStatus(automatic);
+      expect(notify).toHaveBeenCalledTimes(2);
+
+      state.applyStatus({ state: 'cancelled', reason: 'manual', finishedAt: 3000 });
+      expect(notify).toHaveBeenCalledTimes(3);
+      expect(notify).toHaveBeenLastCalledWith('Compaction cancelled');
+    });
+
     it('says nothing when an automatic compaction is aborted with its response', () => {
       const { state, notify } = setup();
       state.applyStatus(null);
