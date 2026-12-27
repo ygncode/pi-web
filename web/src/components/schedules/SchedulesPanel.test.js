@@ -26,6 +26,9 @@ const schedule = (name) => ({
 const group = (id) => document.querySelector(`[data-schedule-machine="${id}"]`);
 const inGroup = (id, testId) => group(id).querySelector(`[data-testid="${testId}"]`);
 const byTestId = (id) => document.querySelector(`[data-testid="${id}"]`);
+// A card takes one action at a time.
+const cardIsFree = (id) =>
+  waitFor(() => expect(inGroup(id, 'schedule-run').getAttribute('aria-disabled')).toBe('false'));
 const requests = (method = 'GET') =>
   fetch.mock.calls.filter(([, init]) => (init?.method || 'GET') === method).map(([url]) => url);
 
@@ -111,6 +114,7 @@ it("sends every action to the schedule's own machine", async () => {
   await renderBoth();
   await fireEvent.click(inGroup('pirc', 'schedule-toggle'));
   await waitFor(() => expect(requests('POST')).toEqual(['/m/pirc/api/schedule?id=same-id']));
+  await cardIsFree('pirc');
 
   replies['/m/pirc/api/schedule/runs?id=same-id'] = {
     runs: [{ id: 1, sessionId: 's.jsonl', status: 'ok' }],
@@ -124,9 +128,7 @@ it("sends every action to the schedule's own machine", async () => {
   await fireEvent.click(inGroup('pirc', 'schedule-delete'));
   await waitFor(() => expect(requests('DELETE')).toEqual(['/m/pirc/api/schedule?id=same-id']));
   expect(confirmDialog.mock.calls[0][0].message).toContain('On Pi RC:');
-  await waitFor(() =>
-    expect(inGroup('pirc', 'schedule-run').getAttribute('aria-disabled')).toBe('false'),
-  );
+  await cardIsFree('pirc');
 
   await fireEvent.click(inGroup('pirc', 'schedule-run'));
   await waitFor(() =>
