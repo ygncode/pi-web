@@ -97,6 +97,19 @@ describe('QueuePanel', () => {
       expect(store.focusIndex).toBe(-1);
     });
 
+    it('ignores the repeats of a held Enter', async () => {
+      const { store, el } = await setup();
+      const repeat = new KeyboardEvent('keydown', {
+        key: 'Enter',
+        repeat: true,
+        bubbles: true,
+        cancelable: true,
+      });
+      el('pi-chat-message').dispatchEvent(repeat);
+      expect(repeat.defaultPrevented).toBe(true);
+      expect(store.actions.sendNow).not.toHaveBeenCalled();
+    });
+
     it("keeps its own buttons' keys working: Enter on a row's send button is that button's", async () => {
       const { store, press } = await setup();
       const sendButton = document.querySelector('.pi-queue-item-send');

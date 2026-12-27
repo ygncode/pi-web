@@ -131,7 +131,7 @@ The slash palette lists `/compact` under "pi-web", before pi has answered with i
 
 ## Keyboard shortcut
 
-`Ctrl+L` in the composer (`compact-context` in `web/src/shared/keybindings.js`) opens the context popover with the Compact button focused. `Enter` compacts, closes the popover and returns focus to the textarea; `Escape` backs out. It does not compact on the key press alone: a compaction costs a model call and cannot be undone, and pi's terminal binds the same keys to the model selector, so a stray press must be harmless.
+`Ctrl+L` in the composer (`compact-context` in `web/src/shared/keybindings.js`) opens the context popover with the Compact button focused. `Enter` compacts, closes the popover and returns focus to the textarea (holding it does not send the draft; see [chat.md](./chat.md#11-steering-and-queuing)); `Escape` backs out. It does not compact on the key press alone: a compaction costs a model call and cannot be undone, and pi's terminal binds the same keys to the model selector, so a stray press must be harmless.
 
 - The binding is `ctrl`, not `mod`: `⌘L` is the browser's address bar on macOS and is left alone. `Ctrl+L` is the address bar on Windows and Linux; the composer takes it only while the textarea has focus, as it already did when the keys opened the model selector.
 - The model selector keeps `Ctrl+I`. Its former `Ctrl+L` alias is gone.

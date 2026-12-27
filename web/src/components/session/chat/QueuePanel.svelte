@@ -139,7 +139,8 @@
     if (key === 'Enter') {
       event.preventDefault();
       event.stopImmediatePropagation();
-      if (focused.kind === 'queued') store.actions.sendNow?.(focused.id);
+      // One press sends one message: a held Enter must not empty the queue.
+      if (focused.kind === 'queued' && !event.repeat) store.actions.sendNow?.(focused.id);
       return;
     }
     if (key === 'e' || key === 'E') {

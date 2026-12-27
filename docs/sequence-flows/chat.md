@@ -243,7 +243,10 @@ composer stays enabled during a run, and typing or attaching something swaps
 stop back to the arrow (`ChatToolbarState.hasDraft`), which now queues. `Enter`
 does the same as the arrow; `Ctrl+Enter` / `⌘Enter` steers instead
 (`submitDraft` in `chat-submit.js`). Touch devices steer by queueing and tapping
-the arrow on the queued row. A
+the arrow on the queued row. Holding `Enter` acts once: `textarea-controls.js`
+and `QueuePanel.svelte` ignore its repeats, also when the key went down in a
+popover or menu that then focused the textarea. Only a newline begun in the
+textarea (`Shift+Enter`, or `Enter` on touch devices) repeats. A
 docked panel (`QueuePanel.svelte`) sits above the composer card showing every
 pending message — queued and in-flight steers alike — with keyboard navigation,
 pause/resume, and per-row delete / send-now / edit actions.
@@ -334,7 +337,7 @@ the user removes them.
 
 ---
 
-**E2E coverage:** `e2e/tests/chat.spec.ts` drives this flow end-to-end with a stub `pi` worker (`e2e/lib/stub-pi/pi`); `e2e/tests/steer-queue.spec.ts` covers the steer/queue flow; `e2e/tests/queue-images.spec.ts` covers queued image messages across a reload; `e2e/tests/compact.spec.ts` covers compaction, including messages sent during one. See [docs/dev/e2e-testing.md](../dev/e2e-testing.md).
+**E2E coverage:** `e2e/tests/chat.spec.ts` drives this flow end-to-end with a stub `pi` worker (`e2e/lib/stub-pi/pi`); `e2e/tests/steer-queue.spec.ts` covers the steer/queue flow; `e2e/tests/queue-images.spec.ts` covers queued image messages across a reload; `e2e/tests/compact.spec.ts` covers compaction, including messages sent during one; `e2e/tests/held-enter.spec.ts` covers holding `Enter`. See [docs/dev/e2e-testing.md](../dev/e2e-testing.md).
 
 ### 12. Extension Status Lines
 
