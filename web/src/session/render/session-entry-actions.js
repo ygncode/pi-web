@@ -4,15 +4,15 @@
 // rendering — the live content runtime + export wire them to the delegated
 // copy/download controls.
 
-import { apiUrl } from '../../shared/machine.js';
+import { apiUrl, pageUrl } from '../../shared/machine.js';
 import { setIconElement, Check } from '../../shared/icons.js';
 import { copyToClipboard as writeClipboard } from '../../shared/clipboard.js';
 
 // Live download: the server streams the stored session file, which keeps the
 // fields /api/session strips for the browser (diagnostics, signatures).
-export function downloadSessionFile(sessionId, { documentImpl = document } = {}) {
+export function downloadSessionFile(sessionId, { machineId, documentImpl = document } = {}) {
   const a = documentImpl.createElement('a');
-  a.href = apiUrl(`/api/session/raw?id=${encodeURIComponent(sessionId)}`);
+  a.href = apiUrl(`/api/session/raw?id=${encodeURIComponent(sessionId)}`, machineId);
   a.download = sessionId;
   documentImpl.body.appendChild(a);
   a.click();
@@ -23,13 +23,20 @@ export function downloadSessionFile(sessionId, { documentImpl = document } = {})
 // Build a link to a message: ?id=<session>&leafId=<leaf>&targetId=<entry>.
 export function buildShareUrl(
   entryId,
-  { windowImpl = window, getCurrentLeafId = () => '', URLImpl = URL, sessionId = '' } = {},
+  {
+    windowImpl = window,
+    getCurrentLeafId = () => '',
+    URLImpl = URL,
+    sessionId = '',
+    machineId,
+  } = {},
 ) {
-  const url = new URLImpl(windowImpl.location.href);
+  const { href } = windowImpl.location;
+  // The live view passes its own session and machine; the address names the next
+  // ones while a switch is still loading them.
+  const url = new URLImpl(pageUrl('/session', machineId), href);
   const params = new URLSearchParams();
-  // The live view passes its own session; the URL names the next one while a
-  // switch is still loading it.
-  const id = sessionId || url.searchParams.get('id');
+  const id = sessionId || new URLImpl(href).searchParams.get('id');
   if (id) params.set('id', id);
   params.set('leafId', getCurrentLeafId());
   params.set('targetId', entryId);

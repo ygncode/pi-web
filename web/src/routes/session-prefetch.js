@@ -11,43 +11,55 @@ import { readSessionCache } from '../shared/route-cache.js';
 
 const inflight = new Map();
 const MAX_ENTRIES = 16;
+const POINTER_REST_MS = 80;
+
+const keyOf = (machineId, id) => `${machineId}/${id}`;
 
 // Returns the in-flight request, or undefined when there is nothing to wait
 // for: a session viewed earlier opens from the route cache.
-export function prefetchSession(id, { fetchImpl = fetch } = {}) {
-  if (!id || readSessionCache(id)) return undefined;
-  if (inflight.has(id)) return inflight.get(id);
-  if (inflight.size >= MAX_ENTRIES) {
-    const oldest = inflight.keys().next().value;
-    if (oldest) inflight.delete(oldest);
-  }
-  const promise = fetchImpl(apiUrl(`/api/session?id=${encodeURIComponent(id)}&paginate=1`), {
-    headers: { Accept: 'application/json' },
-  })
+export function prefetchSession(machineId, id, { fetchImpl = fetch } = {}) {
+  if (!id || readSessionCache(machineId, id)) return undefined;
+  const key = keyOf(machineId, id);
+  if (inflight.has(key)) return inflight.get(key);
+  if (inflight.size >= MAX_ENTRIES) inflight.delete(inflight.keys().next().value);
+  const promise = fetchImpl(
+    apiUrl(`/api/session?id=${encodeURIComponent(id)}&paginate=1`, machineId),
+    { headers: { Accept: 'application/json' } },
+  )
     .then((resp) => {
-      if (!resp.ok) {
-        inflight.delete(id);
-        throw new Error(resp.status === 404 ? 'not found' : 'load failed');
-      }
+      if (!resp.ok) throw new Error(resp.status === 404 ? 'not found' : 'load failed');
       return resp.json();
     })
     .catch((err) => {
-      inflight.delete(id);
+      if (inflight.get(key) === promise) inflight.delete(key);
       throw err;
     });
   // Swallow uncaught-rejection warnings: consumeSessionPrefetch handlers add a
   // proper catcher when they read this back.
   promise.catch(() => {});
-  inflight.set(id, promise);
+  inflight.set(key, promise);
   return promise;
 }
 
-export function consumeSessionPrefetch(id) {
-  if (!id) return null;
-  const promise = inflight.get(id);
+export function consumeSessionPrefetch(machineId, id) {
+  const key = keyOf(machineId, id);
+  const promise = inflight.get(key);
   if (!promise) return null;
-  inflight.delete(id);
+  inflight.delete(key);
   return promise;
+}
+
+// Pointing at a row of another machine costs a request over the network there,
+// so it only starts once the pointer rests. Returns a function to cancel it.
+export function prefetchSessionSoon(machineId, id) {
+  const timer = setTimeout(() => prefetchSession(machineId, id), POINTER_REST_MS);
+  return () => clearTimeout(timer);
+}
+
+export function forgetMachinePrefetches(machineId) {
+  for (const key of [...inflight.keys()]) {
+    if (key.startsWith(keyOf(machineId, ''))) inflight.delete(key);
+  }
 }
 
 export function resetSessionPrefetch() {

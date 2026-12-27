@@ -216,6 +216,10 @@ worker liveness, so backoff and silent tools remain protected from idle reaping.
 | `/compact` while the session is busy | 409 `{"error": "…", "reason": "running" \| "compacting" \| "external"}` |
 | RPC failure | 500 `{"error": "…"}` |
 
+When a send fails, the browser puts the text, images and quotes back in front of
+anything typed meanwhile. If the user has left the session by then, they wait there
+as a draft. `draft-store.js` keeps drafts in memory, by machine and session.
+
 ### 8. Worker Lifecycle
 
 Every two minutes, the reaper closes workers that report `idle` and whose last
@@ -283,15 +287,19 @@ pause/resume, and per-row delete / send-now / edit actions.
   the panel shows as an image icon plus count; image data never rides on GET.
   A session's queued image data is capped at 64 MiB of base64 (~48 MiB raw,
   `chatqueue.DefaultMaxQueuedImageBytes`): a POST past it gets **413** and the
-  browser gives the draft and its images back with a toast. Images are deleted
+  browser gives the draft and its images back with a toast, in front of anything
+  typed meanwhile. Images are deleted
   with their item in every path (drain, take, delete, clear), in the same
   transaction.
 - **Send now / Edit** (↩ or the row's arrow / **E** on a queued row) call
   `POST /api/chat/queue/take`, which atomically removes the item and returns it
   *with* its images. Send now re-sends it through `POST /api/chat`; Edit puts
-  the text back in the textarea and the images back as composer attachments.
+  the whole message, quotes included, in front of what is typed in the textarea and
+  the images back as composer attachments. If the user has left the session by
+  then, it waits there as a draft.
   Because the images come from the server, both work after a reload, when the
-  browser no longer holds the original files. If the take returns 404 (the
+  browser no longer holds the original files. A message that Send now could not send
+  goes back to the composer. If the take returns 404 (the
   drainer dispatched the item first), the browser does nothing, so a message
   is never sent twice.
 - **Pause / Resume** (header button): pause is per-session state in

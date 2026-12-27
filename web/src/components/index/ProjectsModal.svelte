@@ -3,10 +3,10 @@
   // or the one picked in the chooser while the "All machines" view is on.
   import { untrack } from 'svelte';
   import { t } from '../../shared/i18n.js';
-  import { currentMachineId } from '../../shared/machine.js';
+  import { pageMachineId } from '../../shared/view-machine.svelte.js';
   import { refreshMachines } from '../../shared/machines-store.svelte.js';
-  import { otherMachines, showsAllMachines } from '../../index/other-machines.svelte.js';
-  import { sessionIndex } from '../../index/session-index.svelte.js';
+  import { machineSessions } from '../../index/machine-sessions.svelte.js';
+  import { showsAllMachines } from '../../index/other-machines.svelte.js';
   import {
     defaultFetchProjects,
     defaultUpdateProject,
@@ -21,11 +21,12 @@
 
   let { open = false, onClose = () => {} } = $props();
 
-  let chosenId = $state(currentMachineId());
+  // Null while nothing is picked: the page's own machine, whichever that is.
+  let chosenId = $state(null);
   const choices = $derived(showsAllMachines() ? machineEntries() : []);
-  const chosen = $derived(choices.find(({ id }) => id === chosenId));
+  const chosen = $derived(choices.find(({ id }) => id === (chosenId ?? pageMachineId())));
   // Falls back to the page's own machine when the chosen one is removed.
-  const machineId = $derived(chosen ? chosen.id : currentMachineId());
+  const machineId = $derived(chosen ? chosen.id : pageMachineId());
 
   let projects = $state([]);
   let filterEnabled = $state(false);
@@ -87,11 +88,7 @@
     error = '';
     try {
       await defaultUpdateProject(path, action, id);
-      const index =
-        id === currentMachineId()
-          ? sessionIndex
-          : otherMachines.machines.find((machine) => machine.id === id)?.index;
-      index?.refresh();
+      machineSessions(id).index.refresh();
       if (id === machineId) await load(id);
     } catch (err) {
       if (thisVisit !== visit) return;
@@ -111,6 +108,7 @@
     busy = false;
     error = '';
     query = '';
+    addPath = '';
   }
 
   $effect(() => {
@@ -121,7 +119,7 @@
   $effect(() => {
     if (!open) return;
     if (untrack(showsAllMachines)) refreshMachines();
-    return () => (chosenId = currentMachineId());
+    return () => (chosenId = null);
   });
 
   $effect(() => {

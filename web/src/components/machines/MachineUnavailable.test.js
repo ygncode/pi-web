@@ -39,12 +39,11 @@ describe('MachineUnavailable', () => {
     await waitFor(() => expect(q('[data-machine-retry]').textContent).toBe('Try again'));
   });
 
-  it('retries, and keeps the hub and the switcher reachable', async () => {
+  it('retries, and keeps the hub reachable', async () => {
     const onRetry = vi.fn();
     render(MachineUnavailable, { code: 'machine_offline', onRetry });
     await fireEvent.click(q('[data-machine-retry]'));
     expect(onRetry).toHaveBeenCalledOnce();
-    expect(q('[data-machine-switcher]')).not.toBeNull();
     expect(q('[data-machine-back]').getAttribute('href')).toBe('/');
     expect(q('[data-machine-settings]').getAttribute('href')).toBe('/settings?section=machines');
   });

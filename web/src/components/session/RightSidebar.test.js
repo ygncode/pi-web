@@ -102,13 +102,22 @@ describe('RightSidebar scratchpad', () => {
     vi.stubGlobal('fetch', fetchMock);
 
     render(RightSidebar, { props: { projectPath: '/proj' } });
-    // Microtask flush so the async load() resolves before assertions.
-    await Promise.resolve();
-    await Promise.resolve();
+    await vi.waitFor(() =>
+      expect(document.getElementById('scratchpad-textarea').value).toBe('fetched notes'),
+    );
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/scratchpad?project=%2Fproj',
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    );
+    expect(document.getElementById('scratchpad-status').textContent).toBe('Saved');
 
-    expect(fetchMock).toHaveBeenCalledWith('/api/scratchpad?project=%2Fproj');
-    expect(document.getElementById('scratchpad-textarea').value).toBe('fetched notes');
+    vi.unstubAllGlobals();
+  });
 
+  it('does not say "Saved" before the notes have been loaded', () => {
+    vi.stubGlobal('fetch', () => new Promise(() => {}));
+    render(RightSidebar, { props: { projectPath: '/slow' } });
+    expect(document.getElementById('scratchpad-status').textContent).toBe('Loading…');
     vi.unstubAllGlobals();
   });
 

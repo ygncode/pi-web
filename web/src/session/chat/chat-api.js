@@ -1,62 +1,60 @@
 import { apiUrl } from '../../shared/machine.js';
 
-export function chatUrl(path, sessionId) {
-  return apiUrl(`${path}?id=${encodeURIComponent(sessionId)}`);
+export function chatUrl(path, sessionId, machineId) {
+  return apiUrl(`${path}?id=${encodeURIComponent(sessionId)}`, machineId);
 }
 
-export function cancelChat(sessionId, { fetchImpl = fetch } = {}) {
-  return fetchImpl(chatUrl('/api/chat/cancel', sessionId), { method: 'POST' });
-}
+// Every request goes to `machineId`, wherever the address bar points by then.
+export function createChatApi({ machineId } = {}) {
+  const urlFor = (path, sessionId) => chatUrl(path, sessionId, machineId);
 
-export function sendChat(sessionId, body, { fetchImpl = fetch } = {}) {
-  return fetchImpl(chatUrl('/api/chat', sessionId), { method: 'POST', body });
-}
+  function postJSON(path, sessionId, body, fetchImpl) {
+    return fetchImpl(urlFor(path, sessionId), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+  }
 
-// Compaction is its own endpoint: "/compact" sent as a chat message would
-// reach the model as text. 202 = accepted; 409 carries a `reason`
-// ("running", "compacting", "external").
-export function compactSession(
-  sessionId,
-  { customInstructions = '' } = {},
-  { fetchImpl = fetch } = {},
-) {
-  return fetchImpl(chatUrl('/api/compact', sessionId), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ customInstructions }),
-  });
-}
+  return {
+    cancelChat(sessionId, { fetchImpl = fetch } = {}) {
+      return fetchImpl(urlFor('/api/chat/cancel', sessionId), { method: 'POST' });
+    },
 
-export function getWorkerStatus(sessionId, { fetchImpl = fetch } = {}) {
-  return fetchImpl(chatUrl('/api/worker-status', sessionId));
-}
+    sendChat(sessionId, body, { fetchImpl = fetch } = {}) {
+      return fetchImpl(urlFor('/api/chat', sessionId), { method: 'POST', body });
+    },
 
-export function listModels({ fetchImpl = fetch, refresh = false } = {}) {
-  return fetchImpl(apiUrl(refresh ? '/api/models?refresh=1' : '/api/models'));
-}
+    // Compaction is its own endpoint: "/compact" sent as a chat message would
+    // reach the model as text. 202 = accepted; 409 carries a `reason`
+    // ("running", "compacting", "external").
+    compactSession(sessionId, { customInstructions = '' } = {}, { fetchImpl = fetch } = {}) {
+      return postJSON('/api/compact', sessionId, { customInstructions }, fetchImpl);
+    },
 
-export function getCommands(sessionId, { load = false } = {}, { fetchImpl = fetch } = {}) {
-  const url = chatUrl('/api/commands', sessionId) + (load ? '&load=1' : '');
-  return fetchImpl(url);
-}
+    getWorkerStatus(sessionId, { fetchImpl = fetch } = {}) {
+      return fetchImpl(urlFor('/api/worker-status', sessionId));
+    },
 
-export function getFiles(sessionId, query, { signal, fetchImpl = fetch } = {}) {
-  const url = chatUrl('/api/files', sessionId) + '&q=' + encodeURIComponent(query || '');
-  return fetchImpl(url, { signal });
-}
+    listModels({ fetchImpl = fetch, refresh = false } = {}) {
+      return fetchImpl(apiUrl(refresh ? '/api/models?refresh=1' : '/api/models', machineId));
+    },
 
-export function setModel(sessionId, { provider, modelId }, { fetchImpl = fetch } = {}) {
-  return fetchImpl(chatUrl('/api/set-model', sessionId), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ provider, modelId }),
-  });
-}
+    getCommands(sessionId, { load = false } = {}, { fetchImpl = fetch } = {}) {
+      return fetchImpl(urlFor('/api/commands', sessionId) + (load ? '&load=1' : ''));
+    },
 
-export function setThinkingLevel(sessionId, level, { fetchImpl = fetch } = {}) {
-  return fetchImpl(chatUrl('/api/set-thinking-level', sessionId), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ level }),
-  });
+    getFiles(sessionId, query, { signal, fetchImpl = fetch } = {}) {
+      const url = urlFor('/api/files', sessionId) + '&q=' + encodeURIComponent(query || '');
+      return fetchImpl(url, { signal });
+    },
+
+    setModel(sessionId, { provider, modelId }, { fetchImpl = fetch } = {}) {
+      return postJSON('/api/set-model', sessionId, { provider, modelId }, fetchImpl);
+    },
+
+    setThinkingLevel(sessionId, level, { fetchImpl = fetch } = {}) {
+      return postJSON('/api/set-thinking-level', sessionId, { level }, fetchImpl);
+    },
+  };
 }

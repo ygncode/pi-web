@@ -1,5 +1,7 @@
 import { flushSync } from 'svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { resetMachineSessionsForTests } from './machine-sessions.svelte.js';
+import { raiseMachineGeneration } from '../shared/machine-generation.svelte.js';
 import { machinesStore } from '../shared/machines-store.svelte.js';
 import { createStatusEvents } from '../shared/status-events.js';
 import {
@@ -13,6 +15,7 @@ afterEach(() => {
   machinesStore.machines = [];
   showAllMachines(true);
   syncOtherMachines();
+  resetMachineSessionsForTests();
   window.history.replaceState({}, '', '/');
   vi.unstubAllGlobals();
 });
@@ -163,6 +166,20 @@ describe('startOtherMachines', () => {
     await vi.waitFor(() => expect(other('work').status).toBe('unauthorized'));
     send('work', 'connection', { online: true });
     expect(other('work').status).toBe('ready');
+  });
+
+  it('asks for a fresh snapshot when another computer takes over an id', async () => {
+    start();
+    loadList();
+    const [first] = open();
+    machinesStore.machines = [{ ...hubList[0], url: 'https://new' }, hubList[1]];
+    flushSync();
+    // The router notices the new address only after the list has changed.
+    raiseMachineGeneration('pirc');
+    flushSync();
+    expect(first.closed).toBe(true);
+    send('pirc', 'status-snapshot', { running: ['a'] });
+    expect([...other('pirc').running.keys()]).toEqual(['a']);
   });
 
   it('picks up a machine added in another tab, with a fresh snapshot', async () => {

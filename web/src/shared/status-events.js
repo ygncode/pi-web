@@ -28,6 +28,7 @@ const STALE_CHECK_MS = 15000;
 
 export function createStatusEvents({
   topic = '__all__',
+  machineId,
   EventSourceImpl = globalThis.EventSource,
   windowImpl = globalThis.window,
   onSnapshot = () => {},
@@ -56,6 +57,7 @@ export function createStatusEvents({
   const subscriptions = Object.entries(onEvent).map(([event, handle]) =>
     createAppEvents({
       topic,
+      machineId,
       event,
       EventSourceImpl,
       windowImpl,

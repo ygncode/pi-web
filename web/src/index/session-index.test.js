@@ -87,6 +87,16 @@ describe('SessionIndex', () => {
     expect(fetchSnapshot).toHaveBeenCalledTimes(1);
   });
 
+  it('load() joins a load under way; refresh() asks again after it', async () => {
+    const fetchSnapshot = vi.fn(async () => ({ epoch: 'e', seq: 1 }));
+    const index = new SessionIndex({ fetchSnapshot });
+    await Promise.all([index.load(), index.load()]);
+    expect(fetchSnapshot).toHaveBeenCalledTimes(1);
+    expect(index.loading).toBeNull();
+    await Promise.all([index.refresh(), index.refresh()]);
+    expect(fetchSnapshot).toHaveBeenCalledTimes(3);
+  });
+
   it('keeps the list when a reload fails and retries once', async () => {
     vi.useFakeTimers();
     const fetchSnapshot = vi

@@ -195,7 +195,12 @@ describe('CommandPalette with every machine shown', () => {
 
   it('names an offline machine without hiding the other results', async () => {
     otherMachines.machines = [
-      { ...pirc, status: 'offline', index: new SessionIndex(), running: new Map() },
+      {
+        ...pirc,
+        status: 'offline',
+        index: new SessionIndex({ fetchSnapshot: () => new Promise(() => {}) }),
+        running: new Map(),
+      },
     ];
     await open();
     await search('ship');

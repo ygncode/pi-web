@@ -6,10 +6,14 @@ import SessionSidebarProjects from './SessionSidebarProjects.svelte';
 import { loadedIndex, row } from '../../index/session-index.test-helpers.js';
 import { otherMachines, showAllMachines } from '../../index/other-machines.svelte.js';
 import { SessionIndex } from '../../index/session-index.svelte.js';
-import { prefetchSession } from '../../routes/session-prefetch.js';
+import { prefetchSession, prefetchSessionSoon } from '../../routes/session-prefetch.js';
+import { resetMachineSessionsForTests } from '../../index/machine-sessions.svelte.js';
 import { pirc, resetMachines, setMachines } from '../machines/machines.test-helpers.js';
 
-vi.mock('../../routes/session-prefetch.js', () => ({ prefetchSession: vi.fn() }));
+vi.mock('../../routes/session-prefetch.js', () => ({
+  prefetchSession: vi.fn(),
+  prefetchSessionSoon: vi.fn(() => () => {}),
+}));
 
 const day = (n) => new Date(Date.UTC(2026, 0, n)).toISOString();
 const headings = () =>
@@ -24,6 +28,11 @@ const twoProjects = () =>
     ],
   });
 
+// Open folders are remembered per machine for the life of the page.
+afterEach(() => {
+  resetMachineSessionsForTests();
+});
+
 describe('SessionSidebarProjects', () => {
   it('puts the current project first and expands only it', async () => {
     const { index } = await twoProjects();
@@ -33,6 +42,17 @@ describe('SessionSidebarProjects', () => {
     expect(screen.getByRole('button', { name: /^b/ })).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByRole('link', { name: 'B one' })).not.toBeInTheDocument();
     expect(screen.getByText('2 / 2 projects')).toBeInTheDocument();
+  });
+
+  it('opens the project of the newest session before that session is known', async () => {
+    const { index } = await twoProjects();
+    const { rerender } = render(SessionSidebarProjects, { props: { index } });
+    expect(headings()).toEqual(['b', 'a']);
+    expect(screen.getByRole('button', { name: /^b/ })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: /^a/ })).toHaveAttribute('aria-expanded', 'false');
+    await rerender({ index, cwd: '/repo/b', currentSessionId: 'b1' });
+    expect(headings()).toEqual(['b', 'a']);
+    expect(screen.getByRole('button', { name: /^a/ })).toHaveAttribute('aria-expanded', 'false');
   });
 
   it('opens settings from the footer', async () => {
@@ -135,20 +155,18 @@ describe('SessionSidebarProjects', () => {
 
   it('keeps running and done indicators live', async () => {
     const { index } = await twoProjects();
-    const runningSessionIds = new SvelteSet();
-    const runningSessionProjects = new SvelteMap();
+    const runningSessionIds = new SvelteMap();
     const unseenDoneSessionIds = new SvelteSet();
     render(SessionSidebarProjects, {
       props: {
         cwd: '/repo/a',
         index,
         runningSessionIds,
-        runningSessionProjects,
         unseenDoneSessionIds,
       },
     });
     const button = screen.getByRole('button', { name: /^b/ });
-    runningSessionIds.add('b1');
+    runningSessionIds.set('b1', '');
     await waitFor(() =>
       expect(button.querySelector('[data-project-running-spinner]')).not.toBeNull(),
     );
@@ -209,8 +227,9 @@ describe('SessionSidebarProjects with every machine', () => {
 
     await userEvent.hover(link);
     expect(prefetchSession).not.toHaveBeenCalled();
+    expect(prefetchSessionSoon).toHaveBeenCalledExactlyOnceWith('pirc', 'a1');
     await userEvent.hover(screen.getByRole('link', { name: 'Hub one' }));
-    expect(prefetchSession).toHaveBeenCalledWith('a1');
+    expect(prefetchSession).toHaveBeenCalledWith('', 'a1');
   });
 
   it('shows what runs on another machine, on its heading when collapsed', async () => {
@@ -271,6 +290,29 @@ describe('SessionSidebarProjects with every machine', () => {
     await userEvent.click(within(group('pirc')).getByRole('button', { name: 'More actions' }));
     await userEvent.click(screen.getByRole('menuitem', { name: 'New' }));
     expect(createSession).toHaveBeenCalledWith('/repo/a', 'pirc');
+  });
+
+  it('opens a new session only if the user has not opened something else meanwhile', async () => {
+    const { index } = await twoMachines();
+    const pushState = vi.spyOn(window.history, 'pushState');
+    const startOne = async () => {
+      await userEvent.click(within(group('pirc')).getByRole('button', { name: 'More actions' }));
+      await userEvent.click(screen.getByRole('menuitem', { name: 'New' }));
+    };
+    let finish;
+    const createSession = vi.fn(() => new Promise((resolve) => (finish = resolve)));
+    render(SessionSidebarProjects, { props: { cwd: '/repo/a', index, createSession } });
+    await startOne();
+    window.history.replaceState({}, '', '/session?id=elsewhere');
+    finish({ id: 'new' });
+    await waitFor(() => expect(createSession).toHaveBeenCalledOnce());
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(pushState).not.toHaveBeenCalled();
+
+    await startOne();
+    finish({ id: 'new' });
+    await waitFor(() => expect(pushState).toHaveBeenCalledWith({}, '', '/m/pirc/session?id=new'));
+    pushState.mockRestore();
   });
 
   it('shows no machine headings when the view is off', async () => {

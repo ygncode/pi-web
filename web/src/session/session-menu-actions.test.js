@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   cloneSession,
   forkSession,
@@ -11,7 +11,7 @@ const jsonResponse = (body, ok = true) => ({ ok, json: () => Promise.resolve(bod
 describe('session-menu-actions', () => {
   it('renameSession posts the new name and returns the payload', async () => {
     const fetchImpl = vi.fn(() => Promise.resolve(jsonResponse({ name: 'New' })));
-    const data = await renameSession('s.jsonl', 'New', { fetchImpl });
+    const data = await renameSession('s.jsonl', 'New', { fetchImpl, machineId: '' });
 
     expect(fetchImpl).toHaveBeenCalledWith(
       '/api/rename-session?id=s.jsonl',
@@ -22,20 +22,24 @@ describe('session-menu-actions', () => {
 
   it('renameSession throws on a non-ok response', async () => {
     const fetchImpl = vi.fn(() => Promise.resolve(jsonResponse({ error: 'bad' }, false)));
-    await expect(renameSession('s.jsonl', 'New', { fetchImpl })).rejects.toThrow('bad');
+    await expect(renameSession('s.jsonl', 'New', { fetchImpl, machineId: '' })).rejects.toThrow(
+      'bad',
+    );
   });
 
   it('loadForkEntries returns the entries array (empty when absent)', async () => {
     const withEntries = vi.fn(() => Promise.resolve(jsonResponse({ entries: [{ id: 'a' }] })));
-    expect(await loadForkEntries('s.jsonl', { fetchImpl: withEntries })).toEqual([{ id: 'a' }]);
+    expect(await loadForkEntries('s.jsonl', { fetchImpl: withEntries, machineId: '' })).toEqual([
+      { id: 'a' },
+    ]);
 
     const noEntries = vi.fn(() => Promise.resolve(jsonResponse({})));
-    expect(await loadForkEntries('s.jsonl', { fetchImpl: noEntries })).toEqual([]);
+    expect(await loadForkEntries('s.jsonl', { fetchImpl: noEntries, machineId: '' })).toEqual([]);
   });
 
   it('forkSession posts the entry id', async () => {
     const fetchImpl = vi.fn(() => Promise.resolve(jsonResponse({ id: 'new.jsonl' })));
-    const data = await forkSession('s.jsonl', 'e1', { fetchImpl });
+    const data = await forkSession('s.jsonl', 'e1', { fetchImpl, machineId: '' });
 
     expect(fetchImpl).toHaveBeenCalledWith(
       '/api/fork-session?id=s.jsonl',
@@ -46,12 +50,34 @@ describe('session-menu-actions', () => {
 
   it('cloneSession posts to the clone endpoint', async () => {
     const fetchImpl = vi.fn(() => Promise.resolve(jsonResponse({ id: 'clone.jsonl' })));
-    const data = await cloneSession('s.jsonl', { fetchImpl });
+    const data = await cloneSession('s.jsonl', { fetchImpl, machineId: '' });
 
     expect(fetchImpl).toHaveBeenCalledWith(
       '/api/clone-session?id=s.jsonl',
       expect.objectContaining({ method: 'POST' }),
     );
     expect(data).toEqual({ id: 'clone.jsonl' });
+  });
+});
+
+describe('session-menu-actions after the address moved to another machine', () => {
+  afterEach(() => window.history.replaceState({}, '', '/'));
+
+  it.each([
+    ['', ''],
+    ['mini', '/m/mini'],
+  ])('stays on machine "%s"', async (machineId, prefix) => {
+    window.history.pushState({}, '', '/m/pirc/session?id=s.jsonl');
+    const fetchImpl = vi.fn(() => Promise.resolve(jsonResponse({})));
+    await renameSession('s.jsonl', 'New', { fetchImpl, machineId });
+    await loadForkEntries('s.jsonl', { fetchImpl, machineId });
+    await forkSession('s.jsonl', 'e1', { fetchImpl, machineId });
+    await cloneSession('s.jsonl', { fetchImpl, machineId });
+    expect(fetchImpl.mock.calls.map(([url]) => url)).toEqual([
+      `${prefix}/api/rename-session?id=s.jsonl`,
+      `${prefix}/api/session?id=s.jsonl`,
+      `${prefix}/api/fork-session?id=s.jsonl`,
+      `${prefix}/api/clone-session?id=s.jsonl`,
+    ]);
   });
 });

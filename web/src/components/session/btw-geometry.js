@@ -91,9 +91,11 @@ export function persistBtwResize(
     if (root.ownerDocument.documentElement.classList.contains('pi-keyboard-open')) return;
     if (raf) windowImpl.cancelAnimationFrame?.(raf);
     raf = windowImpl.requestAnimationFrame
-      ? windowImpl.requestAnimationFrame(() =>
-          saveGeometry({ width: root.offsetWidth, height: root.offsetHeight }),
-        )
+      ? windowImpl.requestAnimationFrame(() => {
+          // A closed or removed window measures 0 × 0.
+          if (!root.offsetWidth) return;
+          saveGeometry({ width: root.offsetWidth, height: root.offsetHeight });
+        })
       : 0;
   });
   observer.observe(root);

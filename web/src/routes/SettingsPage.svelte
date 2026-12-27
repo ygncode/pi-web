@@ -13,9 +13,11 @@
   import SessionsListSettings from '../components/settings/SessionsListSettings.svelte';
   import SchedulesPanel from '../components/schedules/SchedulesPanel.svelte';
   import { hasSeveralMachines, machineEntries } from '../components/machines/machine-entries.js';
+  import { claimTitle } from '../shared/document-title.js';
   import { t } from '../shared/i18n.js';
   import { navigate } from '../shared/navigation.js';
-  import { currentMachineId, pageUrl, routePath } from '../shared/machine.js';
+  import { pageUrl, routePath } from '../shared/machine.js';
+  import { viewMachine } from '../shared/view-machine.svelte.js';
   import { machinesStore, refreshMachines } from '../shared/machines-store.svelte.js';
   import { loadSettings, persistSetting } from '../settings/settings-support.js';
   import { createAppEvents } from '../shared/app-events.js';
@@ -23,10 +25,17 @@
   import { readStoredSettings } from '../shared/settings-store.js';
   import { readRouteCache, writeRouteCache } from '../shared/route-cache.js';
 
+  // The router builds this page again for another machine.
+  const ownId = viewMachine();
+  const cacheKey = `settings:${ownId}`;
+
   // Seed from the last server reply (it also holds keys localStorage never
   // mirrors) so a revisit shows real values, not defaults that then jump.
   // localStorage wins: other pages write through it, so it is never older.
-  let settings = $state({ ...readRouteCache('settings'), ...readStoredSettings() });
+  let settings = $state({
+    ...readRouteCache(cacheKey),
+    ...readStoredSettings({ machineId: ownId }),
+  });
   let savedVisible = $state(false);
   let savedTimer = null;
 
@@ -57,17 +66,15 @@
 
   let activeSection = $state('appearance');
   // The machine the per-machine sections show. '' is the hub.
-  let machineId = $state(
-    new URLSearchParams(window.location.search).get('machine') ?? currentMachineId(),
-  );
+  let machineId = $state(new URLSearchParams(window.location.search).get('machine') ?? ownId);
   const machines = $derived(machineEntries());
   // Undefined while the list that may hold the chosen machine is loading.
   const machine = $derived(
     machines.find(({ id }) => id === machineId) ||
       (machinesStore.loaded || machinesStore.error
         ? machines.find(({ current }) => current) || {
-            id: currentMachineId(),
-            name: currentMachineId(),
+            id: ownId,
+            name: ownId,
             status: '',
             current: true,
           }
@@ -91,8 +98,7 @@
   }
 
   function syncUrl() {
-    const machineQuery =
-      machineId === currentMachineId() ? '' : `&machine=${encodeURIComponent(machineId)}`;
+    const machineQuery = machineId === ownId ? '' : `&machine=${encodeURIComponent(machineId)}`;
     try {
       window.history.replaceState(
         window.history.state,
@@ -134,7 +140,7 @@
     if (cameFromApp && window.history && window.history.length > 1) {
       window.history.back();
     } else {
-      navigate(pageUrl('/'));
+      navigate(pageUrl('/', ownId));
     }
   }
 
@@ -148,13 +154,12 @@
 
   function saveSetting(key, value) {
     settings = { ...settings, [key]: value };
-    persistSetting(key, value, { storage: localStorage });
+    persistSetting(key, value, { storage: localStorage, machineId: ownId });
     flashSaved();
   }
 
   onMount(() => {
-    const previousTitle = document.title;
-    document.title = `${t('settings.title')} — Pi Web`;
+    const pageTitle = claimTitle(`${t('settings.title')} — Pi Web`);
 
     try {
       const ref = document.referrer;
@@ -183,16 +188,18 @@
     // The Machines section loads the list itself.
     if (activeSection !== 'machines') refreshMachines();
 
-    loadSettings({ windowImpl: window })
+    loadSettings({ windowImpl: window, machineId: ownId })
       .then((loaded) => {
         settings = { ...settings, ...loaded };
       })
       .catch(() => {});
     const settingsEvents = createAppEvents({
       event: 'settings',
+      machineId: ownId,
       onEvent: (payload) => {
         const next = applyRemoteSettings(payload, {
           storage: localStorage,
+          machineId: ownId,
           documentImpl: document,
           windowImpl: window,
         });
@@ -203,8 +210,8 @@
       settingsEvents.connect();
     } catch {}
     return () => {
-      writeRouteCache('settings', $state.snapshot(settings));
-      document.title = previousTitle;
+      writeRouteCache(cacheKey, $state.snapshot(settings));
+      pageTitle.release();
       clearTimeout(savedTimer);
       mq?.removeEventListener('change', updateMobile);
       settingsEvents.cleanup?.();
@@ -220,7 +227,7 @@
         {t('settings.title')}
       </button>
     {:else}
-      <a class="session-header-back" href={pageUrl('/')} onclick={onHomeBack}>
+      <a class="session-header-back" href={pageUrl('/', ownId)} onclick={onHomeBack}>
         <span>←</span>
         {cameFromApp ? t('common.back') : t('session.back')}
       </a>

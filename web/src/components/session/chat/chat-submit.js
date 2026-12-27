@@ -1,5 +1,6 @@
 import { showToast } from '../../../shared/toast.js';
 import { t } from '../../../shared/i18n.js';
+import { addDraftToComposer } from './draft-store.js';
 import { COMPACTING_STATUS_CLASS } from './chat-toolbar-state.svelte.js';
 import { parseCompactCommand } from './slash-command.js';
 
@@ -23,7 +24,11 @@ export function setupChatSubmission({
   FormDataImpl = FormData,
   CustomEventImpl = CustomEvent,
   notify = (message) => showToast(message, { duration: 4000 }),
+  // Takes back a draft that was not sent, also after this composer is gone.
+  returnDraft = (draft) =>
+    addDraftToComposer(draft, { textarea, attachments, autoResizeTextarea, updateSendEnabled }),
 } = {}) {
+  let disposed = false;
   let refreshWorkerStatus = async () => {};
 
   if (cancelButton) {
@@ -33,6 +38,7 @@ export function setupChatSubmission({
       try {
         const response = await chatApi.cancelChat(sessionId);
         const data = await response.json().catch(() => ({}));
+        if (disposed) return;
         if (data.external) {
           notify(t('composer.cancelExternalRun'));
           setStatus('running', 'running');
@@ -85,7 +91,7 @@ export function setupChatSubmission({
     const heldForCompaction = isCompacting();
     const steer = isRunning() && !isExternalRun();
     setStatus('sending', 'running');
-    if (!heldForCompaction) {
+    if (!heldForCompaction && !disposed) {
       windowImpl.dispatchEvent(
         new CustomEventImpl('pi-chat-message-sent', { detail: { message, steer } }),
       );
@@ -94,6 +100,7 @@ export function setupChatSubmission({
       const response = await chatApi.sendChat(sessionId, body);
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'chat request failed');
+      if (disposed) return true;
       setStatus(data.status || 'queued', 'running');
       if (data.external) {
         // A terminal pi is running this session, so the server parked the
@@ -149,10 +156,7 @@ export function setupChatSubmission({
 
     const sent = await sendChatMessage(message, filesToSend);
     if (!sent) {
-      textarea.value = typed;
-      attachments.restore({ files: filesToSend, textAttachments: textAttachmentsToSend });
-      autoResizeTextarea();
-      updateSendEnabled();
+      returnDraft({ text: typed, files: filesToSend, textAttachments: textAttachmentsToSend });
     }
   }
 
@@ -166,6 +170,10 @@ export function setupChatSubmission({
     sendChatMessage,
     setRefreshWorkerStatus: (fn) => {
       refreshWorkerStatus = typeof fn === 'function' ? fn : async () => {};
+    },
+    // Requests under way go on, but no longer touch the page.
+    dispose: () => {
+      disposed = true;
     },
   };
 }

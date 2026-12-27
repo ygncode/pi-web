@@ -31,7 +31,7 @@ describe('navigate', () => {
     expect(windowImpl.history.pushState).toHaveBeenCalledWith({}, '', '/session?id=abc');
   });
 
-  it('uses SPA history only while staying on the current machine', () => {
+  it('moves to another machine without loading the page, but not to another origin', () => {
     const windowImpl = {
       location: {
         ...new URL('https://hub.example/m/pirc/session?id=A'),
@@ -45,20 +45,21 @@ describe('navigate', () => {
     navigate('/m/pirc/session?id=B', { windowImpl });
     navigate('/m/work/', { windowImpl });
     navigate('/', { windowImpl });
-    expect(windowImpl.history.pushState).toHaveBeenCalledExactlyOnceWith(
-      {},
-      '',
+    navigate('https://elsewhere.example/', { windowImpl });
+    expect(windowImpl.history.pushState.mock.calls.map(([, , url]) => url)).toEqual([
       '/m/pirc/session?id=B',
-    );
-    expect(windowImpl.location.assign.mock.calls).toEqual([['/m/work/'], ['/']]);
+      '/m/work/',
+      '/',
+    ]);
+    expect(windowImpl.location.assign.mock.calls).toEqual([['https://elsewhere.example/']]);
   });
 
   it.each([
     ['/m/pirc/settings', true],
-    ['/m/work/', false],
-    ['/settings', false],
+    ['/m/work/', true],
+    ['/settings', true],
     ['/m/pirc/api/session?id=a', false],
-  ])('only intercepts same-machine app links: %s', (href, expected) => {
+  ])('intercepts app links on every machine: %s', (href, expected) => {
     const anchor = document.createElement('a');
     anchor.setAttribute('href', href);
     expect(

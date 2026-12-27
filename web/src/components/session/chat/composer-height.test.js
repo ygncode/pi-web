@@ -61,4 +61,21 @@ describe('setupComposerHeightVar', () => {
     expect(ResizeObserverImpl).toHaveBeenCalledWith(expect.any(Function));
     expect(observe).toHaveBeenCalledWith(form);
   });
+
+  it('leaves the shared height alone once disposed', () => {
+    const form = makeForm(30);
+    const disconnect = vi.fn();
+    const ResizeObserverImpl = vi.fn(function ResizeObserver() {
+      return { observe: vi.fn(), disconnect };
+    });
+    const windowImpl = new EventTarget();
+    const { dispose } = setupComposerHeightVar({ windowImpl, form, ResizeObserverImpl });
+    dispose();
+    form.getBoundingClientRect.mockReturnValue({ height: 0 });
+    windowImpl.dispatchEvent(new Event('resize'));
+    expect(disconnect).toHaveBeenCalled();
+    expect(document.documentElement.style.getPropertyValue('--pi-chat-composer-height')).toBe(
+      '30px',
+    );
+  });
 });

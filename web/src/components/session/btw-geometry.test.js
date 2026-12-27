@@ -127,4 +127,21 @@ describe('btw geometry', () => {
 
     expect(saveGeometry).toHaveBeenCalledWith({ width: 420, height: 260 });
   });
+
+  it('does not save the size of a window that is no longer shown', () => {
+    const saveGeometry = vi.fn();
+    let resized;
+    class ResizeObserver {
+      constructor(callback) {
+        resized = callback;
+      }
+      observe() {}
+    }
+    persistBtwResize(document.createElement('div'), {
+      windowImpl: { ResizeObserver, requestAnimationFrame: (callback) => callback() },
+      saveGeometry,
+    });
+    resized();
+    expect(saveGeometry).not.toHaveBeenCalled();
+  });
 });

@@ -13,9 +13,11 @@
   } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
   import { handleNavClick, navigate } from '../../shared/navigation.js';
-  import { currentMachineId, pageUrl } from '../../shared/machine.js';
+  import { pageUrl } from '../../shared/machine.js';
   import { showToast } from '../../shared/toast.js';
-  import { prefetchSession } from '../../routes/session-prefetch.js';
+  import { prefetchSession, prefetchSessionSoon } from '../../routes/session-prefetch.js';
+  import { machineSessions } from '../../index/machine-sessions.svelte.js';
+  import { pageMachineId } from '../../shared/view-machine.svelte.js';
   import { getSpinnerConfig } from '../../session/live/chat-preview.js';
   import { sessionRuntime } from '../../session/session-runtime.js';
   import { renameSessionRow, runArchiveAction } from '../../session/sidebar-actions.svelte.js';
@@ -32,26 +34,34 @@
     cwd = '',
     currentSessionId = '',
     runningSessionIds = null,
-    runningSessionProjects = null,
     unseenDoneSessionIds = null,
     spinnerChar = '',
     spinnerStyle = '',
   } = $props();
 
   let creatingSessionIn = $state('');
-  const expandedProjects = new SvelteSet();
+  // Kept with the machine: this list is rebuilt when the sidebar shows another one.
+  const expandedProjects = $derived(machineSessions(machineId).expandedProjects);
   // How many sessions each project shows; scrolling its list shows more.
   const shownSessionCounts = new SvelteMap();
 
   const sessionPageSize = 5;
   const activeSessionCat = getSpinnerConfig(null);
   const activeSessionCatStyle = `font-family:${activeSessionCat.fontFamily}`;
-  const projects = $derived(index.projects(cwd));
+  // The project last open here stays first when the user moves to another machine.
+  // On a first visit the session about to open is the newest one.
+  const firstProject = $derived(
+    cwd ||
+      machineSessions(machineId).cwd ||
+      (!currentSessionId && machineId === pageMachineId() && index.newestSession()?.project) ||
+      '',
+  );
+  const projects = $derived(index.projects(firstProject));
   const liveRunningProjects = $derived.by(() => {
     const paths = new SvelteSet();
-    if (!runningSessionProjects) return paths;
-    for (const [sessionId, project] of runningSessionProjects) {
-      if (project && isRunning(sessionId)) paths.add(project);
+    if (!runningSessionIds) return paths;
+    for (const project of runningSessionIds.values()) {
+      if (project) paths.add(project);
     }
     return paths;
   });
@@ -64,8 +74,16 @@
     return !!runningSessionIds?.has(sessionId);
   }
 
-  function startPrefetch(sessionId) {
-    if (sessionId && machineId === currentMachineId()) prefetchSession(sessionId);
+  let cancelPrefetch = () => {};
+
+  function onPointerEnter(sessionId) {
+    cancelPrefetch();
+    if (machineId === pageMachineId()) prefetchSession(machineId, sessionId);
+    else if (!unavailable) cancelPrefetch = prefetchSessionSoon(machineId, sessionId);
+  }
+
+  function onPress(sessionId) {
+    if (!unavailable) prefetchSession(machineId, sessionId);
   }
 
   function shownSessions(project) {
@@ -167,8 +185,11 @@
     if (creatingSessionIn) return;
     creatingSessionIn = project.path;
     try {
+      const askedFrom = window.location.href;
       const response = await createSession(project.path, machineId);
       if (response?.id) {
+        // The user may have opened something else meanwhile.
+        if (window.location.href !== askedFrom) return;
         if (sessionRuntime.layout?.isMobileLayout?.()) sessionRuntime.layout?.closeSidebar?.();
         navigate(pageUrl('/session?id=' + encodeURIComponent(response.id), machineId));
         return;
@@ -190,7 +211,8 @@
   // Opening a session opens its project.
   $effect(() => {
     void currentSessionId;
-    if (cwd) untrack(() => expandedProjects.add(cwd));
+    const opened = cwd || (machineId === pageMachineId() && firstProject);
+    if (opened) untrack(() => expandedProjects.add(opened));
   });
 </script>
 
@@ -264,9 +286,10 @@
                 {href}
                 aria-current={activeSession ? 'page' : undefined}
                 onclick={(event) => onSessionClick(event, href)}
-                onpointerenter={() => startPrefetch(session.id)}
-                onmousedown={() => startPrefetch(session.id)}
-                ontouchstart={() => startPrefetch(session.id)}
+                onpointerenter={() => onPointerEnter(session.id)}
+                onpointerleave={() => cancelPrefetch()}
+                onmousedown={() => onPress(session.id)}
+                ontouchstart={() => onPress(session.id)}
               >
                 <span class="sidebar-project-session-title">{session.name}</span>
                 {#if activeSession}

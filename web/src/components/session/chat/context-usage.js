@@ -259,8 +259,10 @@ export function createContextUsageController({
   let contextWindows = {};
   let modelsPending = false;
   let lastShown = null;
+  let disposed = false;
 
   const render = () => {
+    if (disposed) return;
     lastShown = updateContextUsage({
       documentImpl,
       entries,
@@ -301,5 +303,8 @@ export function createContextUsageController({
   return {
     update,
     getContextWindows: () => contextWindows,
+    dispose: () => {
+      disposed = true;
+    },
   };
 }

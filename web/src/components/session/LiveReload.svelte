@@ -31,11 +31,13 @@
   import { createFollowScrollController } from '../../session/live/live-follow.js';
   import { sessionRuntime } from '../../session/session-runtime.js';
   import { getSessionRuntime } from '../../session/session-runtime-context.js';
+  import { viewMachine } from '../../shared/view-machine.svelte.js';
   import { setSessionTitle } from '../../session/session-title.svelte.js';
 
   // The session this view was built for. Not read from the URL, which names
   // the next session while a switch is still loading it.
   let { sessionId = '' } = $props();
+  const machineId = viewMachine();
 
   onMount(() => {
     const documentImpl = document;
@@ -49,6 +51,7 @@
     const requestAnimationFrame = windowImpl.requestAnimationFrame.bind(windowImpl);
     const setTimeout = windowImpl.setTimeout.bind(windowImpl);
 
+    let disposed = false;
     const cleanups = [];
     const on = (host, type, handler, opts) => {
       host.addEventListener(type, handler, opts);
@@ -117,7 +120,7 @@
     });
 
     function updateTitle(name) {
-      setSessionTitle(name, sessId);
+      setSessionTitle(name, sessId, machineId);
     }
 
     const sessId = sessionId;
@@ -173,9 +176,12 @@
     }
 
     // ── Reload (fetch /api/session → reconcile the model) ──────────────────────
-    const triggerReload = serializeReloads(() =>
-      handleSessionReload({
+    const triggerReload = serializeReloads(() => {
+      if (disposed) return undefined;
+      return handleSessionReload({
         sessionId: sessId,
+        machineId,
+        isActive: () => !disposed,
         fetchImpl,
         entryState: LIVE_ENTRY_STATE,
         clearChatPreview,
@@ -194,8 +200,8 @@
         onNewEntries: highlightNewEntries,
       }).catch((err) => {
         console.error('Live update failed:', err);
-      }),
-    );
+      });
+    });
 
     // The status can turn "running" only after this run's text already finished
     // streaming. That text stays until its entry lands; a preview left over
@@ -221,14 +227,21 @@
       triggerReload();
     });
 
+    // Only when the page opens: it may show what this tab remembered.
+    let opened = false;
     const liveConnection = setupSessionLiveConnection({
       documentImpl,
       windowImpl,
       sessionId: sessId,
+      machineId,
       onReload: triggerReload,
-      onOpen: () =>
-        catchUpSessionReload({
+      onOpen: () => {
+        const onGone = opened ? null : runtime.onSessionGone;
+        opened = true;
+        return catchUpSessionReload({
+          onGone,
           sessionId: sessId,
+          machineId,
           // Loaded entries are a contiguous tail starting at model.from.
           knownCount: (model?.from || 0) + (model?.entries?.length || 0),
           // model.hash fingerprints [0, model.total); it only proves the loaded
@@ -241,7 +254,8 @@
           fetchImpl,
         }).catch((err) => {
           console.error('Live catch-up failed:', err);
-        }),
+        });
+      },
       onChatPreview: renderChatPreview,
       onAnnotations: (list) => sessionRuntime.annotations?.setAnnotations(list),
     });
@@ -249,7 +263,9 @@
     cleanups.push(liveConnection.dispose);
 
     return () => {
+      disposed = true;
       for (const fn of cleanups) fn();
+      clearChatPreviewState(CHAT_PREVIEW_STATE);
     };
   });
 </script>

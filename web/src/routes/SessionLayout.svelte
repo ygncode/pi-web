@@ -1,27 +1,27 @@
 <script>
-  // Persistent shell for the /session route. It outlives session→session
-  // navigation (?id= changes) so the left sidebar — its tab, expanded projects,
-  // scroll position and fetched lists — is not torn down on every switch. Only
-  // the {#key sessionId} <SessionPage> below is rebuilt per session, which keeps
-  // each session's model, runtime and modals isolated from the next.
+  // Persistent shell for the /session route, on every machine. It outlives moves
+  // between sessions and between machines, so the left sidebar — its tab, open
+  // folders, scroll position and lists — is not torn down. Only the {#key}ed
+  // <SessionPage> below is rebuilt, once per machine and session, which keeps each
+  // session's model, runtime, requests and modals apart from the next.
   //
-  // Owned here, once per route visit: body classes + stored sidebar layout, the
-  // drawer overlay wiring, sessionRuntime.layout, the index-wide status
-  // SSE (running sessions and the live session index), and the manage-projects
-  // sheet.
+  // Owned here: body classes + stored sidebar layout, the drawer overlay wiring,
+  // sessionRuntime.layout, the status stream of the page's machine, and the
+  // manage-projects sheet. What the lists show comes from machineSessions().
   //
-  // A switch keeps the open session on screen until the next one's payload has
-  // arrived or SWITCH_HOLD_MS passes (shownSessionId trails the sessionId
-  // prop), so the swap is a single frame with no blank state in between. The sidebar follows the prop
-  // and moves its selection at once.
+  // A move keeps the open session on screen until the next one's payload has
+  // arrived or SWITCH_HOLD_MS passes (`shown` trails the props), so the swap is a
+  // single frame with no blank state in between. The sidebar follows the props
+  // and moves its selection at once: building a page blocks the browser, so that
+  // answer to the tap is painted first.
   //
-  // "/" renders this layout with no sessionId only when there is no session to
-  // open yet: <SessionOnboarding> stands in for <SessionPage> and the first
-  // session created (here or elsewhere) replaces it.
+  // "/" has no sessionId: `waiting` while the session to open is being looked up,
+  // otherwise there is none yet and <SessionOnboarding> stands in.
   import { onMount, untrack } from 'svelte';
-  import { SvelteMap, SvelteSet } from 'svelte/reactivity';
   import SessionPage from './SessionPage.svelte';
+  import MachineUnavailable from '../components/machines/MachineUnavailable.svelte';
   import SessionOnboarding from '../components/session/SessionOnboarding.svelte';
+  import SessionPlaceholder from '../components/session/SessionPlaceholder.svelte';
   import SessionTree from '../components/session/SessionTree.svelte';
   import ProjectsModal from '../components/index/ProjectsModal.svelte';
   import {
@@ -32,73 +32,177 @@
   import { sessionRuntime } from '../session/session-runtime.js';
   import { isMobileLayout, setSidebarOpen, setupSidebarOverlay } from '../session/ui/sidebar.js';
   import { createStatusEvents } from '../shared/status-events.js';
-  import { sessionIndex } from '../index/session-index.svelte.js';
+  import { machineSessions } from '../index/machine-sessions.svelte.js';
   import { startOtherMachines } from '../index/other-machines.svelte.js';
   import { latestSessionUrl } from '../index/home-view.js';
   import { prefetchSession } from './session-prefetch.js';
-  import { routePath } from '../shared/machine.js';
+  import { addressIsHome } from '../session/session-address.js';
+  import { machineGeneration } from '../shared/machine-generation.svelte.js';
 
-  let { sessionId = '' } = $props();
+  let {
+    machineId = '',
+    sessionId = '',
+    waiting = false,
+    // The proxy's error code while the machine cannot be used.
+    unavailable = '',
+    onRetry = () => {},
+  } = $props();
 
-  // How long a switch may keep the previous session on screen. A slower load
-  // switches anyway and shows <SessionPage>'s loading state, so a tap always
-  // gets a response and the outgoing session is never left interactive under
-  // the next one's URL for long.
+  // How long a move may keep the previous session on screen. A slower load
+  // moves on anyway and shows a loading state, so a tap always gets a response
+  // and the outgoing session is never left interactive under the next one's URL
+  // for long.
   const SWITCH_HOLD_MS = 300;
+  // The least a move gets, also when it follows right after others: enough to
+  // paint. Only the timer counts in a hidden tab, which has no animation frames.
+  const MIN_HOLD_MS = 50;
 
-  let shownSessionId = $state(untrack(() => sessionId));
+  const wanted = $derived({ machineId, sessionId, waiting });
+  const isSame = (a, b) =>
+    a.machineId === b.machineId && a.sessionId === b.sessionId && a.waiting === b.waiting;
+  let shown = $state.raw(untrack(() => wanted));
+  let movedAt = 0;
+  // Raised to load a session again whose machine did not answer the first time.
+  let attempt = $state(0);
+  let loadFailed = false;
 
   $effect(() => {
-    const id = sessionId;
-    if (id === untrack(() => shownSessionId)) return;
+    const next = wanted;
+    if (untrack(() => isSame(next, shown))) {
+      movedAt = 0;
+      return;
+    }
+    movedAt ||= Date.now();
     const show = () => {
+      stopWaiting();
+      movedAt = 0;
+      loadFailed = false;
+      shown = next;
+    };
+    const holdTimer = setTimeout(
+      show,
+      Math.max(MIN_HOLD_MS, SWITCH_HOLD_MS - (Date.now() - movedAt)),
+    );
+    let paintTimer;
+    let frame;
+    const stopWaiting = () => {
       clearTimeout(holdTimer);
-      shownSessionId = id;
+      clearTimeout(paintTimer);
+      cancelAnimationFrame(frame);
     };
-    const holdTimer = setTimeout(show, SWITCH_HOLD_MS);
-    // A failed load still switches: <SessionPage> retries and reports it.
-    const pending = prefetchSession(id);
-    const showUnlessSuperseded = () => {
-      if (sessionId === id) show();
-    };
-    if (pending) pending.then(showUnlessSuperseded, showUnlessSuperseded);
-    else show();
-    return () => clearTimeout(holdTimer);
+    if (unavailable && next.waiting) show();
+    else if (!next.waiting) {
+      let painted = false;
+      let loaded = false;
+      const showWhenBoth = () => {
+        if (painted && loaded && wanted === next) show();
+      };
+      // A frame's callbacks run before it is painted, a timer set there after.
+      frame = requestAnimationFrame(() => {
+        paintTimer = setTimeout(() => {
+          painted = true;
+          showWhenBoth();
+        });
+      });
+      // A failed load still moves on: <SessionPage> retries and reports it.
+      const onLoaded = () => {
+        loaded = true;
+        showWhenBoth();
+      };
+      const pending = prefetchSession(next.machineId, next.sessionId);
+      if (pending) pending.then(onLoaded, onLoaded);
+      else onLoaded();
+    }
+    return stopWaiting;
   });
 
-  // The sidebar's project context. Only known once a session payload loads, so
-  // the previous session's cwd is kept until the next one reports its own.
-  let cwd = $state('');
-  // The loaded session's model, for the OUTLINE tab. Cleared as soon as that
-  // session unmounts so the outline never shows a previous session's tree.
-  let outlineModel = $state(null);
-  // The sidebar's lists read cwd when they mount, so the sidebar first appears
-  // once the first session of this route visit has loaded, then stays mounted.
-  // Onboarding has no session to wait for.
-  let sidebarReady = $state(!untrack(() => sessionId));
+  $effect(() => {
+    if (unavailable) return;
+    untrack(() => {
+      if (!loadFailed) return;
+      loadFailed = false;
+      attempt += 1;
+    });
+  });
 
-  function onSessionReady({ cwd: sessionCwd, model }) {
-    if (sessionCwd) cwd = sessionCwd;
-    outlineModel = model;
+  // The session page to show, none while waiting.
+  const pageKey = $derived(
+    !shown.waiting &&
+      shown.sessionId &&
+      `${shown.machineId}/${machineGeneration(shown.machineId)}/${shown.sessionId}/${attempt}`,
+  );
+  // One placeholder from the lookup of "/" until the session is there, so that its
+  // loading state never starts over.
+  let pageLoading = $state(true);
+  $effect.pre(() => {
+    void pageKey;
+    pageLoading = true;
+  });
+
+  const sessions = $derived(machineSessions(machineId));
+  // The sidebar's project context: the one of the session last loaded here, kept
+  // until the next one reports its own.
+  const cwd = $derived(sessions.cwd || sessions.index.session(sessionId)?.project || '');
+  // The loaded session, for the OUTLINE tab: { machineId, sessionId, model }.
+  // Cleared as soon as that session unmounts so the outline never shows a
+  // previous session's tree.
+  let outline = $state.raw(null);
+  // The sidebar first appears once the first session of this route visit has
+  // loaded, then stays mounted. Without one to wait for it shows at once.
+  let sidebarReady = $state(false);
+  $effect(() => {
+    if (unavailable || (!sessionId && !waiting)) sidebarReady = true;
+  });
+
+  function onSessionReady({ cwd: sessionCwd, ...loaded }) {
+    if (sessionCwd) machineSessions(loaded.machineId).cwd = sessionCwd;
+    outline = loaded;
+    pageLoading = false;
     sidebarReady = true;
   }
 
-  function onSessionLeave(model) {
-    if (outlineModel === model) outlineModel = null;
+  function onSessionFailed() {
+    loadFailed = true;
+    pageLoading = false;
   }
 
-  const runningSessionIds = new SvelteSet();
-  const runningSessionProjects = new SvelteMap();
-  // Sessions that finished a run while another session was open. Each shows a
-  // done cat in the sidebar until the user opens it.
-  const unseenDoneSessionIds = new SvelteSet();
-
-  function markDoneUnlessOpen(id) {
-    if (id !== sessionId) unseenDoneSessionIds.add(id);
+  function onSessionLeave(model) {
+    if (outline?.model === model) outline = null;
   }
 
   $effect(() => {
-    unseenDoneSessionIds.delete(sessionId);
+    const here = sessions;
+    here.open(sessionId);
+    return () => here.open('');
+  });
+
+  // The status stream of the page's machine. The other machines' events come in
+  // through startOtherMachines().
+  $effect(() => {
+    const id = machineId;
+    const here = sessions;
+    const statusEvents = createStatusEvents({
+      machineId: id,
+      onSnapshot: (snapshot) => here.applySnapshot(snapshot),
+      onDelta: (delta) => here.applyDelta(delta),
+      onSessionIndex: (change) => here.index.applyChange(change),
+      // A first session started outside this tab (terminal, another browser)
+      // ends onboarding.
+      onMessage: async (message) => {
+        if (message !== 'new-session' || !addressIsHome(id)) return;
+        const target = await latestSessionUrl(id).catch(() => '');
+        if (target && addressIsHome(id)) window.history.replaceState({}, '', target);
+      },
+    });
+    statusEvents.connect();
+    return () => statusEvents.cleanup();
+  });
+
+  $effect(() => {
+    const { index } = sessions;
+    // Again when the machine comes back. While it is away the list says why.
+    void unavailable;
+    if (!untrack(() => index.loaded)) index.load();
   });
 
   onMount(() => {
@@ -115,44 +219,9 @@
       closeSidebar,
     };
 
-    const statusEvents = createStatusEvents({
-      onSnapshot: ({ ids, statuses }) => {
-        for (const id of runningSessionIds) if (!ids.includes(id)) markDoneUnlessOpen(id);
-        runningSessionIds.clear();
-        runningSessionProjects.clear();
-        for (const id of ids) {
-          runningSessionIds.add(id);
-          const project = statuses?.[id]?.project;
-          if (project) runningSessionProjects.set(id, project);
-        }
-      },
-      onDelta: ({ id, running, project }) => {
-        if (running) {
-          runningSessionIds.add(id);
-          unseenDoneSessionIds.delete(id);
-          if (project) runningSessionProjects.set(id, project);
-        } else {
-          if (runningSessionIds.has(id)) markDoneUnlessOpen(id);
-          runningSessionIds.delete(id);
-          runningSessionProjects.delete(id);
-        }
-      },
-      onSessionIndex: (change) => sessionIndex.applyChange(change),
-      // A first session started outside this tab (terminal, another browser)
-      // ends onboarding.
-      onMessage: async (message) => {
-        if (message !== 'new-session' || routePath(window.location.pathname) !== '/') return;
-        const target = await latestSessionUrl().catch(() => '');
-        if (target && routePath(window.location.pathname) === '/')
-          window.history.replaceState({}, '', target);
-      },
-    });
-    statusEvents.connect();
     const stopOtherMachines = startOtherMachines();
-    if (!sessionIndex.loaded) sessionIndex.refresh();
 
     return () => {
-      statusEvents.cleanup();
       stopOtherMachines();
       sessionRuntime.layout = null;
       disposeOverlay();
@@ -180,23 +249,37 @@
 </script>
 
 <div id="sidebar-overlay"></div>
-<div id="app">
+<div id="app" class:machine-unavailable={!!unavailable}>
   {#if sidebarReady}
     <SessionTree
       {cwd}
       {sessionId}
-      model={outlineModel}
-      {runningSessionIds}
-      {runningSessionProjects}
-      {unseenDoneSessionIds}
+      {outline}
+      runningSessionIds={sessions.running}
+      unseenDoneSessionIds={sessions.unseenDone}
     />
   {/if}
-  {#if shownSessionId}
-    {#key shownSessionId}
-      <SessionPage {runningSessionIds} {onSessionReady} {onSessionLeave} />
+  {#if shown.waiting || (pageKey && pageLoading)}
+    <SessionPlaceholder {machineId} {sessionId} />
+  {/if}
+  {#if pageKey}
+    {#key pageKey}
+      <SessionPage
+        machineId={shown.machineId}
+        sessionId={shown.sessionId}
+        runningSessionIds={machineSessions(shown.machineId).running}
+        {onSessionReady}
+        {onSessionLeave}
+        {onSessionFailed}
+      />
     {/key}
-  {:else}
-    <SessionOnboarding />
+  {:else if !shown.waiting}
+    {#key shown.machineId}
+      <SessionOnboarding />
+    {/key}
+  {/if}
+  {#if unavailable}
+    <MachineUnavailable code={unavailable} {onRetry} />
   {/if}
 </div>
 

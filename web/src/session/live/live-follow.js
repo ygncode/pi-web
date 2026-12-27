@@ -25,6 +25,7 @@ export function createFollowScrollController({
   let pendingCount = 0;
   let forcePreviewFollowUntil = 0;
   let lastScrollTop = 0;
+  let disposed = false;
   const contentEl = documentImpl.getElementById('content');
   const cleanups = [];
   const on = (host, type, handler, opts) => {
@@ -105,11 +106,12 @@ export function createFollowScrollController({
   }
 
   function scrollAfterLayout(smooth, target) {
+    const scroll = () => {
+      if (!disposed) scrollElementAboveComposer(target, !!smooth, scrollImpls);
+    };
     requestAnimationFrameImpl(() => {
-      scrollElementAboveComposer(target, !!smooth, scrollImpls);
-      setTimeoutImpl(() => {
-        scrollElementAboveComposer(target, !!smooth, scrollImpls);
-      }, 40);
+      scroll();
+      setTimeoutImpl(scroll, 40);
     });
   }
   function forceFollowToBottom(smooth) {
@@ -141,8 +143,9 @@ export function createFollowScrollController({
     forceFollowToBottom,
     scrollAfterLayout,
     dispose: () => {
-      for (const fn of cleanups) fn();
+      disposed = true;
       hideFollowButton();
+      for (const fn of cleanups) fn();
     },
   };
 }

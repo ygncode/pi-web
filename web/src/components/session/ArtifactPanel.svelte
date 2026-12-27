@@ -11,12 +11,14 @@
   } from '../../session/artifacts/artifact-filter.js';
   import { t } from '../../shared/i18n.js';
   import { pageUrl } from '../../shared/machine.js';
+  import { viewMachine } from '../../shared/view-machine.svelte.js';
   import { copyToClipboard } from '../../shared/clipboard.js';
   import { sessionRuntime } from '../../session/session-runtime.js';
 
   // `highlight`/`renderMarkdown` are injectable for tests; in the live app the
   // component lazy-loads highlight.js itself and renders markdown via marked.
   let { highlight = null, renderMarkdown = null } = $props();
+  const machineId = viewMachine();
 
   // The panel collects artifacts straight from the shared reactive model: on
   // mount and whenever entries change (live reload), it re-runs collection +
@@ -216,7 +218,7 @@
         <div class="artifact-empty">
           {@html t('artifact.emptyHidden', { count: hiddenCount, noun }).replace(
             'href="/settings"',
-            `href="${pageUrl('/settings')}"`,
+            `href="${pageUrl('/settings', machineId)}"`,
           )}
         </div>
       {:else}

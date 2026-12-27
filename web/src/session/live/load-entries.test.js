@@ -25,6 +25,21 @@ const respond = (entries, status = 200) =>
   vi.fn(async () => new Response(JSON.stringify({ entries }), { status }));
 
 describe('loadEntries', () => {
+  it('asks its own machine after the address moved to another one', async () => {
+    window.history.pushState({}, '', '/m/pirc/session?id=s.jsonl');
+    const fetchImpl = respond(all.slice(1, 4));
+    await loadEntries({
+      model: cutModel(),
+      sessionId: 's.jsonl',
+      machineId: '',
+      from: 1,
+      count: 3,
+      fetchImpl,
+    });
+    window.history.replaceState({}, '', '/');
+    expect(fetchImpl).toHaveBeenCalledWith('/api/session?id=s.jsonl&from=1&count=3');
+  });
+
   it('requests the window and puts the earlier entries before the loaded ones', async () => {
     const model = cutModel();
     const fetchImpl = respond(all.slice(1, 4));
@@ -32,6 +47,7 @@ describe('loadEntries', () => {
     const added = await loadEntries({
       model,
       sessionId: 'a b.jsonl',
+      machineId: '',
       from: 1,
       count: 3,
       fetchImpl,
@@ -58,6 +74,7 @@ describe('loadEntries', () => {
     await loadEntries({
       model,
       sessionId: 's',
+      machineId: '',
       from: 0,
       count: 4,
       fetchImpl: respond(all.slice(0, 4)),
@@ -74,7 +91,14 @@ describe('loadEntries', () => {
       return new Response(JSON.stringify({ entries: all.slice(1, 4) }), { status: 200 });
     });
 
-    const added = await loadEntries({ model, sessionId: 's', from: 1, count: 3, fetchImpl });
+    const added = await loadEntries({
+      model,
+      sessionId: 's',
+      machineId: '',
+      from: 1,
+      count: 3,
+      fetchImpl,
+    });
 
     expect(added).toBe(1);
     expect(model.entries.map((entry) => entry.id)).toEqual(['m1', 'm2', 'm3', 'm4', 'm5']);
@@ -86,6 +110,7 @@ describe('loadEntries', () => {
     const added = await loadEntries({
       model,
       sessionId: 's',
+      machineId: '',
       from: 0,
       count: 4,
       fetchImpl: respond([]),
@@ -98,7 +123,14 @@ describe('loadEntries', () => {
   it('throws on an HTTP error and leaves the model alone', async () => {
     const model = cutModel();
     await expect(
-      loadEntries({ model, sessionId: 's', from: 0, count: 4, fetchImpl: respond([], 500) }),
+      loadEntries({
+        model,
+        sessionId: 's',
+        machineId: '',
+        from: 0,
+        count: 4,
+        fetchImpl: respond([], 500),
+      }),
     ).rejects.toThrow('HTTP 500');
     expect(model.entries.map((entry) => entry.id)).toEqual(['m4', 'm5']);
     expect(model.from).toBe(4);

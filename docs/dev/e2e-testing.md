@@ -107,8 +107,9 @@ or conflicting cases across every project:
   and scroll kept, highlight and outline follow the new session. It runs that
   case on desktop layouts and the drawer-closing case on mobile layouts.
 
-- `machines.spec.ts` and `all-machines.spec.ts` skip their checks that use a row
-  menu on mobile layouts: the drawer has the same components.
+- `machines.spec.ts`, `all-machines.spec.ts` and `machine-switch.spec.ts` skip their
+  checks that use a row menu on mobile layouts: the drawer has the same components.
+  `machine-switch.spec.ts` also skips the btw window there.
 - `composer-keyboard.spec.ts` skips Desktop Firefox: only iOS lays its keyboard
   over the page, and every iOS browser is WebKit.
 - `session-delete-confirm.spec.ts` drives the sidebar row menu on desktop
@@ -156,9 +157,28 @@ dir, token and stub `pi`:
   and `[[slow:MS]]` writes nothing until it ends.
 - `showOneMachine()` turns the "All machines" view off, which is on by default.
 - `watchStreams()` and `openStreams()` list the event streams a page holds.
+  `streamPeak()` returns the most it ever held at once, which shows a stream that
+  was open too long during a switch.
+- `watchReloads()` marks the page; the check it returns fails if the page was
+  loaded again since.
+- `hold(page, matches, what)` (`e2e/lib/hold.ts`) stops one request until the spec
+  calls `release()`: after the server handled it (`"reply"`), before it leaves the
+  browser (`"request"`), or to fail it (`"failure"`). Use it instead of a delay to
+  let a reply arrive after a switch. The spec needs
+  `test.use({ serviceWorkers: "block" })`: on WebKit the service worker hides
+  requests from `page.route()`.
 
-`machines.spec.ts` and `all-machines.spec.ts` start a new pair for every test,
-because the tests stop servers and compare files. `all-machines.spec.ts` covers
+`machine-switch.spec.ts` covers moving between machines without a reload. Both
+machines hold the same session: same id, project path and entry ids. A request sent
+to the wrong machine therefore succeeds there instead of failing quietly, and
+`guard(machine)` reports it: it compares every session file, the settings, queue,
+notes, btw chat, archive and worker state of that server, and lists the writes the
+page sent to it. Tests in "leaving the … for the …" run in both directions. A new
+action that writes to a machine needs a test there: hold its reply, switch, release,
+check `guard()`.
+
+`machine-switch.spec.ts`, `machines.spec.ts` and `all-machines.spec.ts` start a new
+pair for every test, because the tests stop servers and compare files. `all-machines.spec.ts` covers
 the view of all machines at once. `machine-settings.spec.ts` checks that the
 per-machine settings and schedules change only the chosen machine, by comparing the
 files of both agent dirs. `headless.spec.ts` starts the remote with

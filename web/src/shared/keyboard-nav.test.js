@@ -472,3 +472,25 @@ describe('setupKeyboardNav', () => {
     });
   });
 });
+
+it('setupKeyboardNav returns a cleanup that removes every listener', () => {
+  const openSettings = vi.fn();
+  const windowImpl = { scrollBy: vi.fn() };
+  const press = (init) => document.dispatchEvent(new KeyboardEvent('keydown', init));
+  const cleanup = setupKeyboardNav({ windowImpl, openSettings });
+  press({ key: ',', metaKey: true });
+  press({ key: 'j' });
+  expect(openSettings).toHaveBeenCalledTimes(1);
+  expect(windowImpl.scrollBy).toHaveBeenCalledTimes(1);
+
+  cleanup();
+  const input = document.body.appendChild(document.createElement('input'));
+  press({ key: ',', metaKey: true });
+  press({ key: 'j' });
+  input.focus();
+  press({ key: 'Escape' });
+  expect(openSettings).toHaveBeenCalledTimes(1);
+  expect(windowImpl.scrollBy).toHaveBeenCalledTimes(1);
+  expect(document.activeElement).toBe(input);
+  input.remove();
+});

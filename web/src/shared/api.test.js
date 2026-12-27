@@ -15,7 +15,7 @@ describe('machine availability probe', () => {
     window.history.replaceState({}, '', '/m/pirc/');
     try {
       const fetchImpl = vi.fn(async () => Response.json({ code }, { status }));
-      await expect(machineErrorFromProbe({ fetchImpl })).resolves.toBe(expected);
+      await expect(machineErrorFromProbe('pirc', { fetchImpl })).resolves.toBe(expected);
       expect(fetchImpl.mock.calls[0][0]).toBe('/m/pirc/api/machine-info');
     } finally {
       window.history.replaceState({}, '', '/');

@@ -45,6 +45,7 @@
   // Monotonic guard: a slow in-flight list() must not clobber newer state set by
   // a later refresh, an optimistic create, or an SSE snapshot.
   let loadSeq = 0;
+  let disposed = false;
 
   let listRootEl;
   let popoverEl;
@@ -53,6 +54,7 @@
 
   // ── highlight (re)application ─────────────────────────────────────────────
   function reapply() {
+    if (disposed) return;
     observer?.disconnect();
     for (const scope of activeScopes) {
       applyHighlights(scope, annotations, { documentImpl: document });
@@ -83,7 +85,8 @@
   }
 
   async function refresh() {
-    if (!api) return;
+    // `api` is the next session's by the time this one is gone.
+    if (!api || disposed) return;
     const seq = loadSeq + 1;
     loadSeq = seq;
     try {
@@ -301,6 +304,7 @@
     sessionRuntime.annotations = { setAnnotations, reapply, refresh };
 
     return () => {
+      disposed = true;
       observer?.disconnect();
       if (window.clearTimeout) window.clearTimeout(selectionTimer);
       document.removeEventListener('mouseup', onMouseUp);

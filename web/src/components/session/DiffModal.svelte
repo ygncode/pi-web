@@ -12,6 +12,7 @@
   import FullScreenSheet from './FullScreenSheet.svelte';
   import { t } from '../../shared/i18n.js';
   import { showToast } from '../../shared/toast.js';
+  import { viewMachine } from '../../shared/view-machine.svelte.js';
   import { ChevronDown, ChevronRight, iconNode } from '../../shared/icons.js';
   import {
     getDiff,
@@ -22,6 +23,7 @@
   import { buildReviewPrompt } from '../../session/chat/diff-review.js';
 
   let { open = $bindable(false), sessionId = '' } = $props();
+  const machineId = viewMachine();
 
   let loading = $state(false);
   let errorMsg = $state('');
@@ -78,7 +80,7 @@
   // CodeView fully owns this node's subtree, so Svelte never reconciles it.
   function mountDiff(node) {
     viewport = node;
-    init();
+    init(node);
     return {
       destroy() {
         teardown();
@@ -116,7 +118,9 @@
     );
   }
 
-  async function init() {
+  async function init(node) {
+    // Also true when the sheet was opened again meanwhile: that is another node.
+    const isClosed = () => viewport !== node;
     loading = true;
     errorMsg = '';
     emptyState = '';
@@ -126,12 +130,19 @@
       // not block the diff.
       const [mod, diffRes] = await Promise.all([
         withStage('renderer', import('@pierre/diffs'), 30000),
-        withStage('diff', getDiff(sessionId), 25000),
+        withStage('diff', getDiff(sessionId, { machineId }), 25000),
       ]);
+      if (isClosed()) return;
       diffsMod = mod;
-      comments = await withStage('reviews', getReviewComments(sessionId), 15000)
+      const savedComments = await withStage(
+        'reviews',
+        getReviewComments(sessionId, { machineId }),
+        15000,
+      )
         .then((r) => r.comments || [])
         .catch(() => []);
+      if (isClosed()) return;
+      comments = savedComments;
       if (!diffRes.isRepo) {
         emptyState = 'notrepo';
         loading = false;
@@ -148,8 +159,10 @@
       loading = false;
       // Let the container un-hide before CodeView measures its height.
       await tick();
+      if (isClosed()) return;
       buildCodeView(files);
     } catch (err) {
+      if (isClosed()) return;
       const msg = String(err?.message || err);
       errorMsg = msg.startsWith('__diff_timeout__')
         ? `${t('diff.timeout')} (${msg.split(':')[1] || ''})`
@@ -340,7 +353,7 @@
 
   async function persistComment(payload, fileName) {
     try {
-      const res = await saveReviewComment(sessionId, payload);
+      const res = await saveReviewComment(sessionId, payload, { machineId });
       const saved = res.comment;
       const idx = comments.findIndex((c) => c.id === saved.id);
       if (idx >= 0) comments[idx] = saved;
@@ -354,7 +367,7 @@
 
   async function removeComment(comment) {
     try {
-      await deleteReviewComment(sessionId, comment.id);
+      await deleteReviewComment(sessionId, comment.id, { machineId });
       comments = comments.filter((c) => c.id !== comment.id);
       refreshItem(comment.file);
       updateCommentCount();

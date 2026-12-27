@@ -88,9 +88,17 @@ export function setupModelSelector({
     }
   }
 
+  const onDocumentClick = (e) => {
+    if (popup && popup.style.display !== 'none') {
+      if (!popup.contains(e.target) && e.target !== modelLabelBtn) closePopup();
+    }
+  };
+  documentImpl.addEventListener('click', onDocumentClick);
+
   const api = {
     open: openPopup,
     close: closePopup,
+    dispose: () => documentImpl.removeEventListener('click', onDocumentClick),
   };
 
   // Attach click handlers immediately so the button is responsive
@@ -145,13 +153,6 @@ export function setupModelSelector({
       setModelLabel(newLabel);
     } catch (err) {
       setChatStatus(err.message || String(err), 'error');
-    }
-  });
-
-  documentImpl.addEventListener('click', (e) => {
-    if (popup && popup.style.display !== 'none') {
-      const modelLabelBtnEl = documentImpl.getElementById('pi-chat-model-label');
-      if (!popup.contains(e.target) && e.target !== modelLabelBtnEl) closePopup();
     }
   });
 

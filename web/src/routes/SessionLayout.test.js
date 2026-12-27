@@ -1,0 +1,200 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { flushSync } from 'svelte';
+import { render } from '@testing-library/svelte';
+import SessionLayout from './SessionLayout.svelte';
+import { machineSessions, resetMachineSessionsForTests } from '../index/machine-sessions.svelte.js';
+
+const HOLD_MS = 300;
+const PLACEHOLDER_DELAY_MS = 200;
+let release;
+let held;
+let missing;
+
+beforeEach(() => {
+  release = {};
+  held = new Set();
+  missing = new Set();
+  window.scrollTo = vi.fn();
+  vi.stubGlobal(
+    'EventSource',
+    class {
+      addEventListener() {}
+      close() {}
+    },
+  );
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input) => {
+      const id = String(input).match(/\/api\/session\?id=(\w+)/)?.[1];
+      if (!id) return Response.json({});
+      if (missing.has(id)) return Response.json({ error: 'not found' }, { status: 404 });
+      if (held.has(id)) await new Promise((resolve) => (release[id] = resolve));
+      const message = { role: 'user', content: `hello ${id}` };
+      return Response.json({
+        name: id,
+        header: { cwd: '/repo' },
+        entries: [{ type: 'message', id: `${id}-user`, parentId: null, message }],
+        total: 1,
+        from: 0,
+      });
+    }),
+  );
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  resetMachineSessionsForTests();
+  window.history.replaceState({}, '', '/');
+});
+
+const messages = () => document.getElementById('messages')?.textContent || '';
+const shows = (id) => vi.waitFor(() => expect(messages()).toContain(`hello ${id}`));
+const indicator = () => document.querySelector('.session-loading');
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+it('shows one loading state from the lookup of "/" until the messages', async () => {
+  held.add('a');
+  const { rerender } = render(SessionLayout, { props: { machineId: 'pirc', waiting: true } });
+  const shown = await vi.waitFor(() => {
+    expect(indicator()).not.toBeNull();
+    return indicator();
+  });
+
+  await rerender({ machineId: 'pirc', sessionId: 'a', waiting: false });
+  await wait(HOLD_MS + 50);
+  expect(indicator()).toBe(shown);
+  await wait(PLACEHOLDER_DELAY_MS + 50);
+  expect(document.querySelectorAll('.session-loading')).toHaveLength(1);
+  expect(indicator()).toBe(shown);
+
+  release.a();
+  await shows('a');
+  expect(indicator()).toBeNull();
+});
+
+it('keeps the header controls in place while a session loads', async () => {
+  held.add('a');
+  render(SessionLayout, { props: { machineId: 'pirc', sessionId: 'a' } });
+  const controls = () => [...document.querySelector('.session-header-right').children];
+  const looks = () =>
+    controls().map(({ id, className, textContent }) => [id, className, textContent]);
+  const buttons = () => controls().filter(({ tagName }) => tagName === 'BUTTON');
+  const loading = looks();
+  expect(buttons()).toHaveLength(4);
+  expect(buttons().every(({ disabled }) => disabled)).toBe(true);
+  expect(document.querySelector('[data-schedules-btn]').getAttribute('href')).toBe(
+    '/m/pirc/schedules',
+  );
+
+  await vi.waitFor(() => expect(release.a).toBeTypeOf('function'));
+  release.a();
+  await shows('a');
+  expect(looks()).toEqual(loading);
+  expect(buttons().some(({ disabled }) => disabled)).toBe(false);
+});
+
+it('shows why a session cannot be shown, and no loading state beside it', async () => {
+  missing.add('a');
+  render(SessionLayout, { props: { sessionId: 'a' } });
+  await vi.waitFor(() => expect(document.querySelector('.session-loading--error')).not.toBeNull());
+  await wait(PLACEHOLDER_DELAY_MS + 50);
+  expect(document.querySelectorAll('.session-loading')).toHaveLength(1);
+  expect(document.querySelectorAll('.session-header-bar')).toHaveLength(1);
+});
+
+describe('a move to a session that is already loaded', () => {
+  let frames;
+  let rerender;
+  const runFrames = () => {
+    const callbacks = [...frames.values()];
+    frames.clear();
+    callbacks.forEach((callback) => callback());
+  };
+  const paint = async () => {
+    runFrames();
+    await wait(5);
+    flushSync();
+  };
+
+  beforeEach(async () => {
+    ({ rerender } = render(SessionLayout, { props: { sessionId: 'a' } }));
+    await shows('a');
+    for (const id of ['b', 'c']) {
+      await rerender({ sessionId: id });
+      await shows(id);
+    }
+    frames = new Map();
+    let lastId = 0;
+    vi.stubGlobal('requestAnimationFrame', (callback) => {
+      frames.set(++lastId, callback);
+      return lastId;
+    });
+    vi.stubGlobal('cancelAnimationFrame', (id) => frames.delete(id));
+  });
+
+  it('waits for the answer to the tap to be painted', async () => {
+    await rerender({ sessionId: 'a' });
+    await wait(50);
+    expect(messages()).toContain('hello c');
+    await paint();
+    expect(messages()).toContain('hello a');
+  });
+
+  it('shows it without animation frames, as in a hidden tab', async () => {
+    await rerender({ sessionId: 'a' });
+    await wait(HOLD_MS - 100);
+    expect(messages()).toContain('hello c');
+    await shows('a');
+  });
+
+  it('waits for the paint also at the end of several quick moves', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    try {
+      await rerender({ sessionId: 'a' });
+      vi.advanceTimersByTime(HOLD_MS - 5);
+      await rerender({ sessionId: 'b' });
+      // The hold that began with the first move is over.
+      vi.advanceTimersByTime(20);
+      flushSync();
+      expect(messages()).toContain('hello c');
+      runFrames();
+      vi.advanceTimersByTime(0);
+    } finally {
+      vi.useRealTimers();
+    }
+    await shows('b');
+  });
+
+  it('does not show a session the user has already moved on from', async () => {
+    const seen = new Set();
+    const observer = new MutationObserver(() => seen.add(messages()));
+    observer.observe(document.body, { childList: true, subtree: true });
+    await rerender({ sessionId: 'a' });
+    runFrames(); // painted, and about to be shown
+    await rerender({ sessionId: 'b' });
+    await wait(5);
+    expect(messages()).toContain('hello c');
+    await paint();
+    await shows('b');
+    observer.disconnect();
+    expect([...seen].join()).not.toContain('hello a');
+  });
+});
+
+it('joins the list load that opening the machine menu started', async () => {
+  const lists = () => fetch.mock.calls.filter(([url]) => url === '/m/pirc/api/session-index');
+  let answer;
+  const respond = fetch.getMockImplementation();
+  fetch.mockImplementation(async (url) => {
+    if (url === '/m/pirc/api/session-index') await new Promise((resolve) => (answer = resolve));
+    return respond(url);
+  });
+  const { index } = machineSessions('pirc');
+  const underWay = index.refresh();
+  render(SessionLayout, { props: { machineId: 'pirc', waiting: true } });
+  flushSync();
+  answer();
+  await wait(20);
+  expect(lists()).toHaveLength(1);
+  await underWay;
+});

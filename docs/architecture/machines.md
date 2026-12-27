@@ -18,7 +18,7 @@ behaves as if this feature did not exist.
 - **No chaining.** A hub does not forward `/m/…`, so a remote's own machines stay out of reach.
 - **Access is one-way.** Adding `pirc` to `mini` gives `pirc` nothing on `mini`.
 - **Each machine owns its work:** pi, model login, repos, sessions, schedules and SQLite data stay there.
-- **One machine per page.** A page's session, composer and files belong to the machine in its URL. Opening a session on another machine is a full page load, so those caches and stores need no machine key.
+- **One machine per view.** A session page, the Settings page and the Schedules page belong to one machine for their whole life. Moving to another machine does not load the page again; it builds a new view. See [Moving between machines](#moving-between-machines).
 - **Settings and Schedules cover every machine.** See [Settings and schedules](#settings-and-schedules).
 - **Lists can cover every machine.** See [All machines](#all-machines). There, the same path or session id on two machines is two different things: always key by machine id plus path or id.
 
@@ -173,15 +173,16 @@ the process would end halfway.
 
 ## Frontend
 
-`web/src/shared/machine.js` reads the machine from the address bar:
+`web/src/shared/machine.js` builds the URLs:
 
 | Function | Use |
 |---|---|
-| `apiUrl(path, machineId?)` | Data the machine owns: `/api/…`, `/events` |
-| `pageUrl(path, machineId?)` | Links to pages |
+| `apiUrl(path, machineId)` | Data the machine owns: `/api/…`, `/events` |
+| `pageUrl(path, machineId)` | Links to pages |
 | `routePath(pathname)` | The app route behind `/m/<id>/…` |
 
-Without `machineId` both use the page's own machine. `''` is the hub.
+`''` is the hub. **The machine is never optional**: without it both throw. A default
+would send the action to whichever machine the user had moved to meanwhile.
 
 Hub-owned calls keep plain URLs: `/api/machines`, themes, sounds, push, version,
 update and restart.
@@ -189,11 +190,63 @@ update and restart.
 A forgotten `apiUrl()` does not fail. It silently uses the hub instead of the
 machine on screen. `web/src/shared/machine-urls.test.js` guards against that: it
 parses the live app and reports any machine-owned URL or page link that skips the
-helpers, and any hub-owned URL that uses them. An endpoint it doesn't know counts
-as machine-owned.
+helpers, any that does not name its machine, and any hub-owned URL that uses them.
+An endpoint it doesn't know counts as machine-owned.
 
 `pi-web-ctl --machine` follows the same split; see
 [skills.md](../sequence-flows/skills.md#another-machine).
+
+### Moving between machines
+
+The page is not loaded again, so its shell stays: header, sidebar, menus. Which
+machine something belongs to has three answers (`web/src/shared/view-machine.svelte.js`):
+
+| Function | Answer | Who uses it |
+|---|---|---|
+| `currentMachineId()` | The address bar. Changes first | The router |
+| `pageMachineId()` | The machine the shell is on. Reactive | Sidebar, machine menu, ⌘K, Manage Projects |
+| `viewMachine()` | The machine a view was built for. Never changes | Everything inside a session, Settings or Schedules page |
+
+The outgoing session stays on screen for up to 300 ms after the address changed, and
+its requests, timers and teardown run even later. They must not ask where the user is
+now. So:
+
+- A component inside a view calls `viewMachine()` once while it initialises. Helpers take `machineId` as an argument.
+- After an `await`, a component that may be gone checks that before it touches the page, a shared store or the address. What it had started still finishes, on its own machine.
+- Props are live: during teardown they already hold the next session's values. Copy what teardown needs.
+- `machine-urls.test.js` lists the files that may use the first two functions.
+
+`App.svelte` changes the machine in one step (`moveToMachine()`), before anything
+renders: the shell's machine, the list of other machines, the `__all__` stream, and an
+open confirmation is answered with no.
+
+| State | Kept |
+|---|---|
+| Session list, running sessions, finished marks, open folders, last session | Per machine, for the life of the page: `machineSessions(id)` in `index/machine-sessions.svelte.js` |
+| Session contents, prefetches, Settings cache | By machine id plus session id or name |
+| Unsent text, images and quotes | By machine and session, in memory: `components/session/chat/draft-store.js` |
+| Reading position in a session | By machine and session, in memory: `session/page/reading-position.js`. Nothing is kept at the bottom, so the page follows new messages |
+| Scroll position of the sidebar lists | Per machine or project, while the sidebar is mounted: `shared/keep-scroll.svelte.js` |
+| Session page | Rebuilt, keyed by machine and session id |
+| Settings and Schedules page | Rebuilt per machine |
+
+A machine that is removed, or gets another URL, may be a different computer. Its id's
+generation goes up (`machine-generation.svelte.js`): lists, caches and prefetches of the
+old one are dropped, also when they arrive late, and an open session page is built
+again. Drafts stay.
+
+Choosing a machine opens the session last open there in this tab, else its newest.
+Opening the machine menu loads the session list of every machine that can answer.
+Pointing at a machine prefetches the session it will open. Pointing at a session
+prefetches that session; on another machine only once the pointer rests or presses.
+
+While a machine cannot be used, `MachineUnavailable` takes the place of the session. The
+sidebar and machine menu stay usable, and the open session stays mounted but hidden, so
+its draft survives. The Settings and Schedules pages are hidden in the same way. The page
+asks again every 5 seconds.
+
+The browser tab's title comes from `claimTitle()` (`shared/document-title.js`): the newest
+view names the tab, and the notice about an unusable machine goes first.
 
 ### Settings and schedules
 
@@ -215,7 +268,7 @@ in localStorage (`settingStorageKey()`).
 - Per-machine sections have a machine chooser at the top. It starts on the page's own machine; another choice is kept in the URL (`?section=mcpServers&machine=pirc`, empty for the hub).
 - `MachineSection.svelte` shows a section for one machine and is mounted again for another one, so nothing typed or loaded carries over. Another machine's values are never written to this page's cache.
 - With one machine there is no chooser, group heading or machine label.
-- API helpers for these sections take `machineId` as an optional last argument. Without it they use the page's own machine.
+- API helpers for these sections take `machineId`.
 - **A form never saves one machine's values on another.** Replies that arrive after switching machine are ignored.
 - A machine that is not reachable shows its status in words and cannot be edited. The others still work.
 - `/schedules` and Settings → Schedules both render `components/schedules/SchedulesPanel.svelte`, which lists every machine's schedules. Only the page's own machine sends live updates there; the others are loaded again every 30 seconds and when the page becomes visible.
@@ -225,34 +278,35 @@ in localStorage (`settingStorageKey()`).
 With at least one machine added, the machine menu starts with **All machines**. It
 is on by default. The choice is kept per browser in localStorage
 (`pi-web:v1:machines:all-view`). Choosing it keeps the page open; choosing a
-machine turns it off and opens that machine.
+machine turns it off and opens that machine, also without loading the page.
 
 `web/src/index/other-machines.svelte.js` holds the state:
 
 | Name | Meaning |
 |---|---|
 | `showsAllMachines()` | Whether lists cover every machine: the view is on and a machine has been added |
-| `otherMachines.machines` | Every machine except the page's own: `{id, name, status, index, running}` |
+| `otherMachines.machines` | Every machine except the page's own: `{id, name, status, index, running, unseenDone}` |
 | `startOtherMachines()` | Keeps that list current; `SessionLayout` runs it |
 
-The page's own list stays in `sessionIndex`. With the view off, or without
+The lists themselves are in `machineSessions(id)`. With the view off, or without
 machines, nothing is loaded from other machines.
 
 | Place | While the view is on |
 |---|---|
-| Projects tab and archive | One collapsible group per machine, the page's own first |
+| Projects tab and archive | One collapsible group per machine. The one the tab was opened on comes first, and the order stays when the user moves |
 | Sessions tab | The project picker lists every machine's projects |
 | Manage Projects | A chooser picks the machine that is shown and changed |
 | ⌘K | A typed query searches every machine; an empty one stays in the open project |
 
 Actions on a row go to that row's machine, and a delete confirmation names it.
-Sessions on another machine are not prefetched. An offline machine keeps its
+An offline machine keeps its
 group, with its status in words.
 
 ### Event streams
 
 Browsers allow six HTTP/1.1 connections per host across all tabs, and every event
-stream holds one. A session page always holds two:
+stream holds one. A session page holds two, and up to two more while its btw window is
+open:
 
 | Page | Stream for lists and status | Stream for the open session |
 |---|---|---|
@@ -262,8 +316,11 @@ stream holds one. A session page always holds two:
 Settings and Schedules always use the plain `/events` stream, never one per machine.
 
 The merged stream **replaces** the `__all__` stream; `streamAllMachines()` in
-`app-events.js` swaps it. Never add a third: two tabs would then hold all six
+`app-events.js` swaps it. Never add another: two tabs would then hold all six
 connections, and neither could load or send anything.
+
+On a move, `streamMachine()` closes the old machine's `__all__` stream before the new
+one opens. The outgoing page may still subscribe or reconnect; it gets no stream.
 
 A page on another machine gets no settings or theme events from the hub. Instead,
 `app-events.js` fetches the hub's settings and theme list whenever the page
@@ -305,5 +362,6 @@ the token on that machine.
 ## Tests
 
 - Go: next to the code in `internal/machines/` and `internal/server/`.
-- E2E: `machines.spec.ts` and `all-machines.spec.ts` run two real servers, and `one-machine.spec.ts` checks
+- Frontend: `machine-urls.test.js`, `machine-switch.test.js` and "moving between machines" in `App.test.js`.
+- E2E: `machine-switch.spec.ts` moves between two machines that hold the same session id and path, with late replies, and `scratchpad-moves.spec.ts` types notes while moving. `machines.spec.ts` and `all-machines.spec.ts` run two real servers, and `one-machine.spec.ts` checks
   that nothing changes without machines. `machine-settings.spec.ts` covers settings and schedules per machine, and `headless.spec.ts` a remote without pages. `machine-update.spec.ts` updates machines from Settings, and `e2e/machine-update/run.mjs` does it with real older releases. See [e2e-testing.md](../dev/e2e-testing.md#two-machines).

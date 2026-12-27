@@ -38,10 +38,17 @@ export function reloadIfLanguageChanged(
  */
 export function applyRemoteSettings(
   payload,
-  { storage, documentImpl, windowImpl, mounted = mountedLanguage(), reload = reloadWindow } = {},
+  {
+    storage,
+    machineId,
+    documentImpl,
+    windowImpl,
+    mounted = mountedLanguage(),
+    reload = reloadWindow,
+  } = {},
 ) {
   const settings = payload?.settings;
-  const applied = applySettingsFromServer(settings, { storage });
+  const applied = applySettingsFromServer(settings, { storage, machineId });
   if (!applied) return null;
 
   const theme = applied['pi-web-theme'];

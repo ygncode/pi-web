@@ -1,4 +1,5 @@
-import { apiUrl, currentMachineId } from '../shared/machine.js';
+import { apiUrl } from '../shared/machine.js';
+import { pageMachineId } from '../shared/view-machine.svelte.js';
 import { getJSON, postJSON } from '../shared/api.js';
 
 // Frequency presets the editor offers. 'custom' surfaces a raw cron field;
@@ -95,8 +96,8 @@ const OTHER_MACHINE_TIMEOUT_MS = 20_000;
 
 // The proxy never gives up on a connected machine, so a stuck one would hold
 // more of the browser's few connections with every refresh.
-function getFrom(path, machineId = currentMachineId()) {
-  if (machineId === currentMachineId()) return getJSON(apiUrl(path, machineId));
+function getFrom(path, machineId) {
+  if (machineId === pageMachineId()) return getJSON(apiUrl(path, machineId));
   const signal = AbortSignal.timeout?.(OTHER_MACHINE_TIMEOUT_MS);
   return getJSON(apiUrl(path, machineId), {
     fetchImpl: (url, init) => fetch(url, { ...init, signal }),

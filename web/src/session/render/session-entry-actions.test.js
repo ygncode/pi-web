@@ -14,6 +14,7 @@ describe('session-entry-actions', () => {
       windowImpl: window,
       getCurrentLeafId: () => 'leaf',
       URLImpl: window.URL,
+      machineId: '',
     });
     expect(url).toContain('leafId=leaf');
     expect(url).toContain('targetId=target');
@@ -26,6 +27,7 @@ describe('session-entry-actions', () => {
       windowImpl: window,
       getCurrentLeafId: () => 'leaf',
       URLImpl: window.URL,
+      machineId: '',
     });
     expect(url).toContain('id=s');
     expect(url).toContain('leafId=leaf');
@@ -39,9 +41,23 @@ describe('session-entry-actions', () => {
       windowImpl: window,
       getCurrentLeafId: () => 'leaf',
       URLImpl: window.URL,
+      machineId: '',
       sessionId: 'shown',
     });
     expect(new window.URL(url).searchParams.get('id')).toBe('shown');
+  });
+
+  it('links to the given machine rather than the one in the address', () => {
+    const { window } = dom('https://example.test/m/pirc/session?id=s');
+    const link = (machineId) =>
+      buildShareUrl('target', {
+        windowImpl: window,
+        URLImpl: window.URL,
+        sessionId: 's',
+        machineId,
+      });
+    expect(link('')).toBe('https://example.test/session?id=s&leafId=&targetId=target');
+    expect(link('mini')).toBe('https://example.test/m/mini/session?id=s&leafId=&targetId=target');
   });
 
   it('copies with clipboard feedback', async () => {

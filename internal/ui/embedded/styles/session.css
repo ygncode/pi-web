@@ -460,6 +460,19 @@
     .session-loading--error p { margin-top: 4px; }
     .session-loading--error a { color: var(--accent); }
 
+    /* The page's machine cannot be used: the notice takes the place of the
+       session, which stays mounted so that an unsent draft survives. */
+    #app.machine-unavailable > .content-container,
+    #app.machine-unavailable > #right-sidebar,
+    #app.machine-unavailable > #right-sidebar-resizer {
+      display: none;
+    }
+    #app > .not-found {
+      flex: 1;
+      min-width: 0;
+      background: var(--body-bg);
+    }
+
     /* First-session onboarding (SessionOnboarding.svelte): "/" before any
        session exists, in the content column beside the persistent sidebar. */
     .session-onboarding {
@@ -2939,6 +2952,13 @@
       align-items: center;
       flex-shrink: 0;
     }
+
+    /* While a session loads. They look the same, so that nothing flashes. */
+    .session-header-right button:disabled { pointer-events: none; }
+    /* When it cannot be shown they stay disabled, so they must look it. */
+    #app.machine-unavailable .session-header-right button:disabled,
+    .session-header-bar:has(+ .content-container > .session-loading--error)
+      .session-header-right button:disabled { opacity: 0.4; }
 
     .session-header-actions {
       width: 32px;

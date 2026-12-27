@@ -3,17 +3,20 @@
   // header and content column with a first-session form in place of a
   // conversation. Once a session exists, "/" opens the latest one instead.
   import { onMount, tick } from 'svelte';
-  import { icon, CalendarClock, FolderGit2, PanelLeft, Settings } from '../../shared/icons.js';
+  import { icon, CalendarClock, Settings } from '../../shared/icons.js';
+  import { claimTitle } from '../../shared/document-title.js';
   import { t } from '../../shared/i18n.js';
   import { navigate, handleNavClick, backState } from '../../shared/navigation.js';
   import { pageUrl } from '../../shared/machine.js';
-  import { sessionModals, toggleProjects } from '../../session/session-modals.svelte.js';
-  import { syncTreeToggle, toggleSidebar } from '../../session/ui/sidebar.js';
-  import MachineSwitcher from '../machines/MachineSwitcher.svelte';
+  import { addressIsHome } from '../../session/session-address.js';
+  import { viewMachine } from '../../shared/view-machine.svelte.js';
+  import SessionHeaderLeft from './SessionHeaderLeft.svelte';
   import { defaultCreateSession, defaultFetchRecent } from '../../index/sessions.js';
 
   let { fetchRecent = defaultFetchRecent, createSession = defaultCreateSession } = $props();
 
+  const machineId = viewMachine();
+  let mounted = true;
   let path = $state('');
   let recent = $state([]);
   let creating = $state(false);
@@ -35,9 +38,12 @@
     creating = true;
     error = '';
     try {
-      const response = await createSession(trimmed);
+      const response = await createSession(trimmed, machineId);
       if (response?.ok && response.id) {
-        navigate(pageUrl('/session?id=' + encodeURIComponent(response.id)));
+        // Still here, also not on the way to another page.
+        if (mounted && addressIsHome(machineId)) {
+          navigate(pageUrl('/session?id=' + encodeURIComponent(response.id), machineId));
+        }
         return;
       }
       error = response?.error || t('index.failedCreateSession');
@@ -49,15 +55,14 @@
   }
 
   onMount(() => {
-    const previousTitle = document.title;
-    document.title = 'Pi Web';
-    syncTreeToggle();
-    fetchRecent()
+    const pageTitle = claimTitle('Pi Web');
+    fetchRecent(machineId)
       .then((response) => (recent = (response?.locations || []).slice(0, 10)))
       .catch(() => {});
     pathInput?.focus();
     return () => {
-      document.title = previousTitle;
+      mounted = false;
+      pageTitle.release();
     };
   });
 </script>
@@ -65,49 +70,28 @@
 <!-- eslint-disable svelte/no-at-html-tags -- trusted: Lucide icon SVG from icons.js -->
 
 <div class="session-header-bar">
-  <div class="session-header-left">
-    <button
-      id="tree-toggle"
-      class="session-header-actions session-header-tree-toggle"
-      title={t('session.toggleTree')}
-      aria-label={t('session.toggleTree')}
-      aria-pressed="true"
-      onclick={() => toggleSidebar()}>{@html icon(PanelLeft, { size: 14 })}</button
-    >
-    <button
-      type="button"
-      class="session-header-projects"
-      data-manage-projects-btn
-      title={t('index.manageProjectsTitle')}
-      aria-label={t('index.manageProjectsTitle')}
-      aria-expanded={sessionModals.projects}
-      onclick={toggleProjects}
-      ><span class="session-header-projects-icon" aria-hidden="true"
-        >{@html icon(FolderGit2, { size: 14 })}</span
-      ><span class="session-header-projects-label">{t('index.manageProjects')}</span></button
-    >
-    <MachineSwitcher />
-  </div>
+  <SessionHeaderLeft />
   <span class="session-header-title">pi-web</span>
   <div class="session-header-right">
     <a
-      href={pageUrl('/schedules')}
+      href={pageUrl('/schedules', machineId)}
       class="session-header-schedules"
       data-schedules-btn
       title={t('schedules.navTitle')}
       aria-label={t('schedules.navTitle')}
-      onclick={(event) => handleNavClick(event, pageUrl('/schedules'), { state: backState() })}
+      onclick={(event) =>
+        handleNavClick(event, pageUrl('/schedules', machineId), { state: backState() })}
       ><span class="session-header-schedules-icon" aria-hidden="true"
         >{@html icon(CalendarClock, { size: 14 })}</span
       ><span class="session-header-schedules-label">{t('schedules.navTitle')}</span></a
     >
     <a
-      href={pageUrl('/settings')}
+      href={pageUrl('/settings', machineId)}
       class="session-header-actions"
       data-settings-link
       title={`${t('common.settings')} (⌘,)`}
       aria-label={t('common.settings')}
-      onclick={(event) => handleNavClick(event, pageUrl('/settings'))}
+      onclick={(event) => handleNavClick(event, pageUrl('/settings', machineId))}
       >{@html icon(Settings, { size: 15 })}</a
     >
   </div>

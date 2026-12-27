@@ -10,18 +10,19 @@
   import SessionSidebarSessions from './SessionSidebarSessions.svelte';
   import SessionTreeNodes from './SessionTreeNodes.svelte';
 
-  // Mounted once per /session visit by <SessionLayout>; `model` is the loaded
-  // session's SessionDataModel (null while the next session loads), so the
-  // OUTLINE tab always reflects the current session.
+  // Mounted once per /session visit by <SessionLayout>. The OUTLINE tab shows
+  // `outline`, which may still be the previous session while the next one loads.
   let {
     cwd = '',
     sessionId = '',
-    model = null,
+    // The loaded session: { machineId, sessionId, model }, null while the next loads.
+    outline = null,
     runningSessionIds = null,
-    runningSessionProjects = null,
     unseenDoneSessionIds = null,
     fetchImpl = null,
   } = $props();
+
+  const model = $derived(outline?.model || null);
 
   const SIDEBAR_TAB_KEY = 'pi-web:v1:left-sidebar-tab';
   const SIDEBAR_TABS = ['projects', 'sessions', 'outline'];
@@ -85,9 +86,9 @@
   // stubs: load those entries first, so the content pane only ever gets full
   // entries. A newer click (or a session switch) supersedes a pending one.
   async function onNavigate(id) {
-    const clickedModel = model;
-    const leaf = clickedModel?.newestLeaf(id) || id;
-    const from = clickedModel?.firstUnloadedIndex?.(leaf, id) ?? -1;
+    const { model: clickedModel, machineId, sessionId: loadedId } = outline;
+    const leaf = clickedModel.newestLeaf(id) || id;
+    const from = clickedModel.firstUnloadedIndex(leaf, id);
     loadError = '';
     loadingId = '';
     if (from >= 0 && from < clickedModel.from) {
@@ -95,7 +96,8 @@
       try {
         await loadEntries({
           model: clickedModel,
-          sessionId,
+          sessionId: loadedId,
+          machineId,
           from,
           count: clickedModel.from - from,
           fetchImpl: fetchImpl || window.fetch.bind(window),
@@ -180,7 +182,6 @@
         {cwd}
         currentSessionId={sessionId}
         {runningSessionIds}
-        {runningSessionProjects}
         {unseenDoneSessionIds}
       />
     {/if}

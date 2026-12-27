@@ -185,6 +185,7 @@ function openPage(server, { fullOnly = false } = {}) {
   const reload = () =>
     handleSessionReload({
       sessionId: 's',
+      machineId: '',
       fetchImpl,
       entryState,
       onNewEntries: (list) => newIds.push(...list),
@@ -293,6 +294,7 @@ describe('incremental live reload on the real model', () => {
     server.append({ type: 'session_info', timestamp: 't', name: 'Renamed' });
     await handleSessionReload({
       sessionId: 's',
+      machineId: '',
       fetchImpl: server.fetchImpl,
       entryState: page.entryState,
       updateTitle,
@@ -316,6 +318,7 @@ describe('incremental live reload on the real model', () => {
       server.append(sessionInfo(server.entries(), 'Auto Title', { auto: true }));
       await handleSessionReload({
         sessionId: 's',
+        machineId: '',
         fetchImpl: server.fetchImpl,
         entryState: page.entryState,
         updateTitle,
@@ -705,6 +708,7 @@ describe('incremental live reload on the real model', () => {
     const catchUp = () =>
       catchUpSessionReload({
         sessionId: 's',
+        machineId: '',
         knownCount: page.model.from + page.model.entries.length,
         knownHash: page.model.hash,
         reload,

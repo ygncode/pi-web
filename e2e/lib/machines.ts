@@ -108,9 +108,19 @@ export async function signIn(page: Page, server: StartedServer, token = HUB_TOKE
   await page.context().addCookies([{ name: "pi_token", value: token, url: server.baseURL }]);
 }
 
-/** Writes an idle session in `cwd`, titled by its first prompt. Returns its id. */
-export function seedSession(sessionsDir: string, id: string, cwd: string, title: string): string {
-  const { entries } = buildSession({ cwd });
+/**
+ * Writes an idle session in `cwd`, titled by its first prompt. Returns its id.
+ * Give two machines the same `entries` for sessions that also share entry ids:
+ * a fork or label sent to the wrong machine then succeeds there and is noticed.
+ */
+export function seedSession(
+  sessionsDir: string,
+  id: string,
+  cwd: string,
+  title: string,
+  sharedEntries: unknown[] = buildSession({ cwd }).entries,
+): string {
+  const entries = structuredClone(sharedEntries);
   const firstPrompt = entries[3] as { message: { content: { text: string }[] } };
   firstPrompt.message.content[0].text = title;
   const dir = join(sessionsDir, `--${cwd.replace(/^\//, "").replaceAll("/", "-")}--`);
@@ -202,14 +212,41 @@ export async function showOneMachine(page: Page): Promise<void> {
 export async function watchStreams(page: Page): Promise<void> {
   await page.addInitScript(() => {
     const streams: EventSource[] = [];
+    const peak: string[] = [];
     window.EventSource = class extends EventSource {
       constructor(url: string | URL, options?: EventSourceInit) {
         super(url, options);
         streams.push(this);
+        const open = streams.filter((stream) => stream.readyState !== EventSource.CLOSED);
+        if (open.length > peak.length) peak.splice(0, peak.length, ...open.map(({ url }) => url));
       }
     };
-    Object.assign(window, { e2eStreams: streams });
+    Object.assign(window, { e2eStreams: streams, e2eStreamPeak: peak });
   });
+}
+
+/** The most event streams the page ever held at once, however briefly. */
+export async function streamPeak(page: Page): Promise<string[]> {
+  return page.evaluate(() =>
+    (window as unknown as { e2eStreamPeak: string[] }).e2eStreamPeak.map(
+      (url) => new URL(url).pathname + new URL(url).search,
+    ),
+  );
+}
+
+/** Marks the loaded page. The returned check fails if it was loaded again since. */
+export async function watchReloads(page: Page): Promise<() => Promise<void>> {
+  const documents: string[] = [];
+  page.on("request", (request) => {
+    if (request.isNavigationRequest() && request.frame() === page.mainFrame()) {
+      documents.push(request.url());
+    }
+  });
+  await page.evaluate(() => void Object.assign(window, { e2eSamePage: true }));
+  return async () => {
+    expect(documents, "documents loaded").toEqual([]);
+    expect(await page.evaluate(() => "e2eSamePage" in window), "same page").toBe(true);
+  };
 }
 
 /** Path and query of every event stream the page holds; each takes a connection. */
@@ -224,7 +261,9 @@ export async function openStreams(page: Page): Promise<string[]> {
 
 // ── Page elements ──────────────────────────────────────────────────────────
 
-export const switcher = (page: Page) => page.locator("[data-machine-switcher]");
+/** The one on screen: a session page hidden behind an outage notice has its own. */
+export const switcher = (page: Page) =>
+  page.locator("[data-machine-switcher]").filter({ visible: true });
 /** A machine in the open menu; "" is the hub. */
 export const machineOption = (page: Page, id: string) =>
   page.locator(`[data-machine-option="${id}"]`);

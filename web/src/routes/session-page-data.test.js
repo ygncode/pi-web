@@ -6,6 +6,7 @@ import {
   newestLeaf,
 } from './session-page-data.js';
 import { prefetchSession, resetSessionPrefetch } from './session-prefetch.js';
+import { raiseMachineGeneration } from '../shared/machine-generation.svelte.js';
 import { readSessionCache } from '../shared/route-cache.js';
 
 afterEach(() => resetSessionPrefetch());
@@ -80,7 +81,8 @@ describe('session-page-data', () => {
     };
 
     const state = await loadSessionPageState({
-      locationSearch: '?id=s.jsonl',
+      machineId: '',
+      sessionId: 's.jsonl',
       fetchImpl,
       btoaImpl,
     });
@@ -116,7 +118,8 @@ describe('session-page-data', () => {
     };
 
     const state = await loadSessionPageState({
-      locationSearch: '?id=s.jsonl',
+      machineId: '',
+      sessionId: 's.jsonl',
       fetchImpl,
       btoaImpl,
       documentImpl,
@@ -138,9 +141,10 @@ describe('session-page-data', () => {
       };
     };
 
-    prefetchSession('s.jsonl', { fetchImpl });
+    prefetchSession('', 's.jsonl', { fetchImpl });
     const state = await loadSessionPageState({
-      locationSearch: '?id=s.jsonl',
+      machineId: '',
+      sessionId: 's.jsonl',
       fetchImpl,
       btoaImpl,
     });
@@ -161,9 +165,10 @@ describe('session-page-data', () => {
       };
     };
 
-    prefetchSession('s.jsonl', { fetchImpl });
+    prefetchSession('', 's.jsonl', { fetchImpl });
     const state = await loadSessionPageState({
-      locationSearch: '?id=s.jsonl',
+      machineId: '',
+      sessionId: 's.jsonl',
       fetchImpl,
       btoaImpl,
     });
@@ -190,7 +195,8 @@ describe('session-page-data', () => {
     };
 
     const state = await loadSessionPageState({
-      locationSearch: '?id=s.jsonl',
+      machineId: '',
+      sessionId: 's.jsonl',
       fetchImpl,
       btoaImpl,
       documentImpl,
@@ -218,14 +224,16 @@ describe('session-page-data', () => {
         return okJson({ name: 'First', header: {}, entries: [{ id: 'a' }] });
       };
       const first = await loadSessionPageState({
-        locationSearch: '?id=s.jsonl',
+        machineId: '',
+        sessionId: 's.jsonl',
         fetchImpl,
         btoaImpl,
       });
       expect(first.data.name).toBe('First');
 
       const again = await loadSessionPageState({
-        locationSearch: '?id=s.jsonl',
+        machineId: '',
+        sessionId: 's.jsonl',
         fetchImpl,
         btoaImpl,
       });
@@ -241,12 +249,14 @@ describe('session-page-data', () => {
       };
       // An older cached payload for the same id must not beat the fresh shell.
       await loadSessionPageState({
-        locationSearch: '?id=s.jsonl',
+        machineId: '',
+        sessionId: 's.jsonl',
         fetchImpl: async () => okJson({ name: 'Cached', entries: [] }),
         btoaImpl,
       });
       const booted = await loadSessionPageState({
-        locationSearch: '?id=s.jsonl',
+        machineId: '',
+        sessionId: 's.jsonl',
         fetchImpl,
         btoaImpl,
         documentImpl: doc,
@@ -254,10 +264,11 @@ describe('session-page-data', () => {
       expect(booted.title).toBe('Embedded');
       // Consumed, but left in the document.
       expect(doc.getElementById('pi-session-bootstrap')).toBe(doc.el);
-      expect(readSessionCache('s.jsonl').name).toBe('Embedded');
+      expect(readSessionCache('', 's.jsonl').name).toBe('Embedded');
 
       const revisit = await loadSessionPageState({
-        locationSearch: '?id=s.jsonl',
+        machineId: '',
+        sessionId: 's.jsonl',
         fetchImpl,
         btoaImpl,
         documentImpl: doc,
@@ -271,13 +282,14 @@ describe('session-page-data', () => {
         calls += 1;
         return okJson({ name: `Fetch ${calls}`, entries: [] });
       };
-      await loadSessionPageState({ locationSearch: '?id=s.jsonl', fetchImpl, btoaImpl });
+      await loadSessionPageState({ machineId: '', sessionId: 's.jsonl', fetchImpl, btoaImpl });
       // A cached session is not prefetched again on hover.
-      prefetchSession('s.jsonl', { fetchImpl });
+      prefetchSession('', 's.jsonl', { fetchImpl });
       expect(calls).toBe(1);
 
       const state = await loadSessionPageState({
-        locationSearch: '?id=s.jsonl',
+        machineId: '',
+        sessionId: 's.jsonl',
         fetchImpl,
         btoaImpl,
       });
@@ -287,12 +299,37 @@ describe('session-page-data', () => {
     it('caches the raw reply, so the catch-up can compare its total and hash', async () => {
       const reply = { name: 'S', entries: [{ id: 'a' }], total: 1, from: 0, hash: 'h1' };
       const state = await loadSessionPageState({
-        locationSearch: '?id=s.jsonl',
+        machineId: '',
+        sessionId: 's.jsonl',
         fetchImpl: async () => okJson(reply),
         btoaImpl,
       });
-      expect(readSessionCache('s.jsonl')).toEqual(reply);
+      expect(readSessionCache('', 's.jsonl')).toEqual(reply);
       expect(decodePayload(state.payloadBase64)).toMatchObject({ total: 1, from: 0, hash: 'h1' });
+    });
+
+    it('after a failed prefetch asks the same machine again, whatever the address says', async () => {
+      const calls = [];
+      const fetchImpl = async (url) => {
+        calls.push(url);
+        window.history.replaceState({}, '', '/session?id=s.jsonl');
+        return calls.length === 1 ? { ok: false, status: 500 } : okJson({ name: 'Remote' });
+      };
+      window.history.replaceState({}, '', '/m/pirc/session?id=s.jsonl');
+      prefetchSession('pirc', 's.jsonl', { fetchImpl });
+      await loadSessionPageState({ machineId: 'pirc', sessionId: 's.jsonl', fetchImpl, btoaImpl });
+      expect(new Set(calls)).toEqual(new Set(['/m/pirc/api/session?id=s.jsonl&paginate=1']));
+      expect(readSessionCache('pirc', 's.jsonl').name).toBe('Remote');
+      expect(readSessionCache('', 's.jsonl')).toBeUndefined();
+    });
+
+    it('does not remember a session of a computer that was replaced meanwhile', async () => {
+      const fetchImpl = async () => {
+        raiseMachineGeneration('pirc');
+        return okJson({ name: 'Old computer' });
+      };
+      await loadSessionPageState({ machineId: 'pirc', sessionId: 'x', fetchImpl, btoaImpl });
+      expect(readSessionCache('pirc', 'x')).toBeUndefined();
     });
   });
 });

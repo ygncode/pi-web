@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
-import { navigateInitially } from './session-page-runtime.js';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { navigateInitially, startSessionPageRuntime } from './session-page-runtime.js';
 import { SessionDataModel } from '../data/session-data.svelte.js';
 
 const all = ['m0', 'm1', 'm2', 'm3', 'm4', 'm5'].map((id, index, ids) => ({
@@ -34,6 +34,7 @@ function run(model, fetchImpl, isDisposed) {
   const done = navigateInitially({
     model,
     sessionId: 's.jsonl',
+    machineId: '',
     navigateTo,
     fetchImpl,
     isDisposed,
@@ -110,5 +111,65 @@ describe('navigateInitially', () => {
     const { navigateTo, done } = run(model, respond(file.slice(0, 5)), () => true);
     await done;
     expect(navigateTo).not.toHaveBeenCalled();
+  });
+});
+
+// Both machines have the session s.jsonl. The page belongs to "mini".
+describe('startSessionPageRuntime after the address moved to another machine', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    localStorage.clear();
+    document.body.innerHTML = '';
+    window.history.replaceState({}, '', '/');
+  });
+
+  function preparePage({ search = '', answerSettings }) {
+    window.history.replaceState({}, '', '/m/mini/session?id=s.jsonl');
+    window.scrollTo = vi.fn();
+    const requests = [];
+    vi.stubGlobal('fetch', async (url) => {
+      requests.push(String(url));
+      if (String(url).includes('/api/settings')) return answerSettings();
+      return Response.json({ entries: file.slice(0, 5) });
+    });
+    const model = cutModel(search);
+    const navigateTo = vi.fn();
+    const start = () =>
+      startSessionPageRuntime({
+        sessionId: 's.jsonl',
+        machineId: 'mini',
+        applyLazyHighlighting: vi.fn(),
+        runtime: { model, navigateTo, contentRuntime: {} },
+      });
+    return { requests, start };
+  }
+
+  it('loads a deep link from its own machine', async () => {
+    const { requests, start } = preparePage({
+      search: '?leafId=side',
+      answerSettings: () => Response.json({ settings: {} }),
+    });
+    window.history.pushState({}, '', '/m/pirc/session?id=s.jsonl');
+    start()();
+    expect(requests).toContain('/m/mini/api/session?id=s.jsonl&from=0&count=5');
+  });
+
+  it('does not apply late settings to the next page', async () => {
+    let answer;
+    const settings = new Promise((resolve) => (answer = resolve));
+    const { start } = preparePage({
+      answerSettings: async () => {
+        await settings;
+        return Response.json({ settings: { 'pi-web:v1:thinking-expanded': 'false' } });
+      },
+    });
+    start()();
+    window.history.pushState({}, '', '/m/pirc/session?id=s.jsonl');
+    document.body.innerHTML = '<div id="messages"></div>';
+    const touched = vi.spyOn(document, 'querySelectorAll');
+    answer();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(touched).not.toHaveBeenCalled();
+    touched.mockRestore();
   });
 });

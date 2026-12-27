@@ -3,9 +3,11 @@
   import { t } from '../../shared/i18n.js';
   import { handleNavClick } from '../../shared/navigation.js';
   import { pageUrl } from '../../shared/machine.js';
-  import { sessionIndex } from '../../index/session-index.svelte.js';
+  import { showsAllMachines } from '../../index/other-machines.svelte.js';
+  import { keepScroll } from '../../shared/keep-scroll.svelte.js';
+  import { pageMachineId } from '../../shared/view-machine.svelte.js';
   import { getSpinnerConfig } from '../../session/live/chat-preview.js';
-  import { createSessionOn } from '../../session/sidebar-actions.svelte.js';
+  import { defaultCreateSession } from '../../index/sessions.js';
   import { listedMachines } from '../machines/machine-entries.js';
   import SidebarArchive from './SidebarArchive.svelte';
   import SidebarMachineGroup from './SidebarMachineGroup.svelte';
@@ -14,12 +16,18 @@
   let {
     cwd = '',
     currentSessionId = '',
-    index = sessionIndex,
-    createSession = createSessionOn,
+    index = null,
+    createSession = defaultCreateSession,
+    // Session id → project path.
     runningSessionIds = null,
-    runningSessionProjects = null,
     unseenDoneSessionIds = null,
   } = $props();
+
+  let listEl = $state(null);
+  keepScroll(
+    () => listEl,
+    () => (showsAllMachines() ? 'all' : pageMachineId()),
+  );
 
   let spinnerChar = $state('');
   let spinnerStyle = $state('');
@@ -56,7 +64,7 @@
 
 <!-- eslint-disable svelte/no-at-html-tags -- trusted: Lucide icon SVG -->
 
-<div class="sidebar-projects-list">
+<div class="sidebar-projects-list" bind:this={listEl}>
   {#each machines as machine (machine.id)}
     {@const running = machine.current ? runningSessionIds : machine.running}
     <SidebarMachineGroup
@@ -74,8 +82,7 @@
         cwd={machine.current ? cwd : ''}
         currentSessionId={machine.current ? currentSessionId : ''}
         runningSessionIds={running}
-        runningSessionProjects={machine.current ? runningSessionProjects : machine.running}
-        unseenDoneSessionIds={machine.current ? unseenDoneSessionIds : null}
+        unseenDoneSessionIds={machine.current ? unseenDoneSessionIds : machine.unseenDone}
         {spinnerChar}
         {spinnerStyle}
       />
@@ -90,11 +97,11 @@
     {t('session.projectsStatus', { loaded: projectCount, total: projectCount })}
   </span>
   <a
-    href={pageUrl('/settings')}
+    href={pageUrl('/settings', pageMachineId())}
     class="sidebar-settings-link"
     title={`${t('common.settings')} (⌘,)`}
     aria-label={t('common.settings')}
-    onclick={(event) => handleNavClick(event, pageUrl('/settings'))}
+    onclick={(event) => handleNavClick(event, pageUrl('/settings', pageMachineId()))}
   >
     {@html icon(Settings, { size: 14 })}
   </a>

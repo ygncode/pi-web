@@ -21,6 +21,8 @@ function modelWith(id) {
   return new SessionDataModel({ header: { cwd: '/tmp/p' }, entries, leafId: `${id}-user` });
 }
 
+const loaded = (model, sessionId = 's.jsonl') => ({ machineId: 'pirc', sessionId, model });
+
 describe('SessionTree', () => {
   beforeEach(() => {
     localStorage.clear();
@@ -62,15 +64,15 @@ describe('SessionTree', () => {
   it('renders the outline of whichever session model it is given', async () => {
     localStorage.setItem('pi-web:v1:left-sidebar-tab', 'outline');
     const modelA = modelWith('A');
-    const { rerender } = render(SessionTree, { model: modelA });
+    const { rerender } = render(SessionTree, { outline: loaded(modelA) });
     const container = () => document.getElementById('tree-container');
     expect(container().textContent).toContain('hello A');
 
-    await rerender({ model: null });
+    await rerender({ outline: null });
     expect(container().textContent).toBe('');
 
     const modelB = modelWith('B');
-    await rerender({ model: modelB });
+    await rerender({ outline: loaded(modelB) });
     expect(container().textContent).toContain('hello B');
     expect(container().textContent).not.toContain('hello A');
   });
@@ -80,8 +82,8 @@ describe('SessionTree', () => {
     localStorage.setItem('pi-web:v1:left-sidebar-tab', 'outline');
     const modelA = modelWith('A');
     const modelB = modelWith('B');
-    const { rerender } = render(SessionTree, { model: modelA });
-    await rerender({ model: modelB });
+    const { rerender } = render(SessionTree, { outline: loaded(modelA) });
+    await rerender({ outline: loaded(modelB) });
 
     await user.type(screen.getByRole('searchbox', { name: 'Search outline…' }), 'hi');
     expect(modelB.searchQuery).toBe('hi');
@@ -161,7 +163,12 @@ describe('SessionTree outline click-to-load', () => {
         model.navigateTo(leaf, target);
       },
     });
-    return render(SessionTree, { model, sessionId: 's 1.jsonl', fetchImpl });
+    // The sidebar already names the next session; the outline is still this one's.
+    return render(SessionTree, {
+      outline: loaded(model, 's 1.jsonl'),
+      sessionId: 'next',
+      fetchImpl,
+    });
   }
 
   it('loads the unloaded part of the path, then navigates', async () => {
@@ -172,7 +179,9 @@ describe('SessionTree outline click-to-load', () => {
     await userEvent.click(node('m2'));
 
     // from = earliest unloaded index on root→m2→newest leaf, count = model.from - from
-    expect(fetchImpl).toHaveBeenCalledExactlyOnceWith('/api/session?id=s%201.jsonl&from=0&count=4');
+    expect(fetchImpl).toHaveBeenCalledExactlyOnceWith(
+      '/m/pirc/api/session?id=s%201.jsonl&from=0&count=4',
+    );
     expect(navigateTo).not.toHaveBeenCalled();
     expect(node('m2')).toHaveClass('loading');
     expect(node('m2')).toHaveAttribute('aria-busy', 'true');

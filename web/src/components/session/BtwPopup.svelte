@@ -3,10 +3,11 @@
   // bar (#pi-btw-button, in <ChatComposer>). Its own per-parent btw session is
   // persisted server-side and synced over SSE. The transcript renders reactively;
   // drag/resize/SSE/status-polling/submit stay imperative.  See docs/sequence-flows/btw.md.
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { getSpinnerConfig } from '../../session/live/chat-preview.js';
   import { t } from '../../shared/i18n.js';
   import { apiUrl } from '../../shared/machine.js';
+  import { viewMachine } from '../../shared/view-machine.svelte.js';
   import { icon, X, Square, Send } from '../../shared/icons.js';
   import {
     enableBtwDrag,
@@ -20,9 +21,13 @@
     setupBtwParentEvents,
     setupBtwSessionEvents,
   } from './btw-events.js';
+  import { openDraft, returnDraft } from './chat/draft-store.js';
   import { btwContentText, createBtwMarkdownRenderer, renderBtwEntryParts } from './btw-render.js';
 
-  let { cwd = '', parentId = '' } = $props();
+  const props = $props();
+  // Copied: during teardown the props already hold the next session's values.
+  const { cwd = '', parentId = '' } = untrack(() => ({ ...props }));
+  const machineId = viewMachine();
 
   const GLOBAL_PARENT = '__global__';
   // After a send, ignore an "idle" status for this long so the spinner doesn't
@@ -50,11 +55,13 @@
   let spinnerConfig = null;
   let lastSentAt = 0;
   let nearBottom = true;
+  let disposed = false;
 
   const parentTopic = () => parentId || GLOBAL_PARENT;
+  const draftOwner = () => ({ machineId, sessionId: `btw:${parentTopic()}` });
   const isMobile = () =>
     !!(window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches);
-  const doFetch = (path, ...args) => window.fetch(apiUrl(path), ...args);
+  const doFetch = (path, ...args) => window.fetch(apiUrl(path, machineId), ...args);
   const toHtml = createBtwMarkdownRenderer({ documentImpl: document });
   const renderEntryParts = (entry) => renderBtwEntryParts(entry, { toHtml });
 
@@ -104,6 +111,7 @@
     unsubscribe();
     eventSource = setupBtwSessionEvents({
       sessionId,
+      machineId,
       EventSourceImpl: window.EventSource,
       onReload: () => {
         streamingText = '';
@@ -124,6 +132,7 @@
     if (globalSource) return;
     globalSource = setupBtwParentEvents({
       parentTopic: parentTopic(),
+      machineId,
       EventSourceImpl: window.EventSource,
       onChanged: (id) => {
         if (id !== sessionId) setSession(id);
@@ -153,6 +162,7 @@
     }
   }
   function setRunning(on) {
+    if (disposed) return;
     running = !!on;
     if (running) startSpinner();
     else {
@@ -194,6 +204,7 @@
 
   // ── actions ──
   function setSession(id) {
+    if (disposed) return;
     sessionId = id || '';
     entries = [];
     pendingUser = null;
@@ -234,13 +245,13 @@
     pendingUser = message;
     lastSentAt = Date.now();
     try {
-      if (!sessionId) await createSession();
+      const targetId = sessionId || (await createSession());
       // createSession() runs setSession() which clears optimistic state; re-show.
       pendingUser = message;
       setRunning(true);
       const body = new window.FormData();
       body.set('message', message);
-      const resp = await doFetch('/api/chat?id=' + encodeURIComponent(sessionId), {
+      const resp = await doFetch('/api/chat?id=' + encodeURIComponent(targetId), {
         method: 'POST',
         body,
       });
@@ -249,7 +260,7 @@
     } catch {
       pendingUser = null;
       setRunning(false);
-      if (inputEl) inputEl.value = message;
+      returnDraft(draftOwner(), { text: message });
     }
   }
 
@@ -321,6 +332,7 @@
   });
 
   onMount(() => {
+    let resizeObserver = null;
     if (winEl) document.body.appendChild(winEl);
     if (winEl && headerEl) {
       enableBtwDrag(winEl, headerEl, {
@@ -328,8 +340,12 @@
         windowImpl: window,
         saveGeometry: saveGeom,
       });
-      persistBtwResize(winEl, { windowImpl: window, saveGeometry: saveGeom });
+      resizeObserver = persistBtwResize(winEl, { windowImpl: window, saveGeometry: saveGeom });
     }
+    const input = inputEl;
+    const closeDraft = openDraft(draftOwner(), ({ text }) => {
+      input.value = [text, input.value].filter(Boolean).join(' ').replace(/\n+/g, ' ');
+    });
     const onBodyScroll = () => {
       nearBottom = atBottom();
     };
@@ -357,6 +373,9 @@
     if (initialGeom && initialGeom.open && !isMobile()) openWindow();
 
     return () => {
+      disposed = true;
+      closeDraft({ text: input.value });
+      resizeObserver?.disconnect();
       unsubscribe();
       unsubscribeGlobal();
       stopStatusPolling();

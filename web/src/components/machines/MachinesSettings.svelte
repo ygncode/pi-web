@@ -6,18 +6,16 @@
   import { confirmDialog } from '../../shared/confirm-dialog.svelte.js';
   import { t } from '../../shared/i18n.js';
   import { icon, Pencil, Plus, Trash2 } from '../../shared/icons.js';
-  import { currentMachineId, pageUrl } from '../../shared/machine.js';
+  import { pageUrl } from '../../shared/machine.js';
+  import { navigate } from '../../shared/navigation.js';
+  import { pageMachineId } from '../../shared/view-machine.svelte.js';
   import { machinesStore, refreshMachines } from '../../shared/machines-store.svelte.js';
   import { cleanVersion } from '../../shared/version.js';
   import { machineStatusLabel } from './machine-entries.js';
   import { canUpdate, MachineUpdates, updateWarning } from './machine-updates.svelte.js';
   import MachineForm from './MachineForm.svelte';
 
-  let {
-    onSaved,
-    openPage = (url) => window.location.assign(url),
-    reload = () => window.location.reload(),
-  } = $props();
+  let { onSaved, openPage = navigate, reload = () => window.location.reload() } = $props();
 
   const updates = new MachineUpdates({ reload: () => reload() });
 
@@ -102,7 +100,7 @@
       busy = false;
     }
     onSaved();
-    if (machine.id === currentMachineId()) {
+    if (machine.id === pageMachineId()) {
       openPage(pageUrl('/settings?section=machines', ''));
       return;
     }

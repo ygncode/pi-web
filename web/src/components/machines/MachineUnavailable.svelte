@@ -1,10 +1,11 @@
 <script>
-  // Full-page state for a machine that cannot be used. `code` is the proxy's
+  // In place of the content of a machine that cannot be used. `code` is the proxy's
   // error code: machine_unknown, machine_offline or machine_unauthorized.
+  import { claimTitle } from '../../shared/document-title.js';
   import { t } from '../../shared/i18n.js';
   import { pageUrl } from '../../shared/machine.js';
-  import MachineSwitcher from './MachineSwitcher.svelte';
-  import { viewedMachineName } from './machine-entries.js';
+  import { handleNavClick } from '../../shared/navigation.js';
+  import { machineStartUrl, viewedMachineName } from './machine-entries.js';
 
   let { code, onRetry } = $props();
 
@@ -30,15 +31,10 @@
   const buttonClass = (action) => (action === message.primary ? 'btn-primary' : 'btn-secondary');
 
   $effect(() => {
-    const previousTitle = document.title;
-    document.title = `${title} — Pi Web`;
-    return () => (document.title = previousTitle);
+    const pageTitle = claimTitle(`${title} — Pi Web`, { covers: true });
+    return pageTitle.release;
   });
 </script>
-
-<div class="session-header-bar">
-  <div class="session-header-left"><MachineSwitcher /></div>
-</div>
 
 <main class="not-found" data-machine-unavailable={code}>
   <div class="not-found-inner">
@@ -55,10 +51,13 @@
       <a
         class={buttonClass('settings')}
         href={pageUrl('/settings?section=machines', '')}
-        rel="external"
         data-machine-settings>{t('machines.openSettings')}</a
       >
-      <a class={buttonClass('back')} href={pageUrl('/', '')} rel="external" data-machine-back
+      <a
+        class={buttonClass('back')}
+        href={pageUrl('/', '')}
+        data-machine-back
+        onclick={(event) => handleNavClick(event, machineStartUrl(''))}
         >{t('machines.backToThis')}</a
       >
     </div>

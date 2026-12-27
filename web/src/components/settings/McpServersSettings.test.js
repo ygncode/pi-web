@@ -62,7 +62,7 @@ const field = (name) => q(`[data-mcp-field="${name}"]`);
 async function renderLoaded(initial, replies) {
   const posts = stubApi(initial, replies);
   const onSaved = vi.fn();
-  render(McpServersSettings, { onSaved });
+  render(McpServersSettings, { machineId: '', onSaved });
   await waitFor(() => expect(q('[data-mcp-add], [data-mcp-config-error]')).not.toBeNull());
   return { posts, onSaved };
 }

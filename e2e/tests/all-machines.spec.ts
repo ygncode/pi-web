@@ -193,29 +193,26 @@ test.describe("all machines", () => {
   });
 
   test("opens a session of the other machine from the sidebar, and back", async ({ page }) => {
-    const remoteSessionLoads: string[] = [];
-    page.on("request", (request) => {
-      const { pathname } = new URL(request.url());
-      if (pathname === `/m/${REMOTE_ID}/api/session`) remoteSessionLoads.push(request.url());
-    });
     await openHub(page);
     await markPage(page);
     await openSidebar(page);
     await expandProject(page, REMOTE_ID);
+    // Both twins have the same id, so each must be prefetched from its own machine.
+    const prefetches: string[] = [];
+    page.on("request", (request) => {
+      const { pathname, searchParams } = new URL(request.url());
+      if (pathname.endsWith("/api/session") && searchParams.get("id") === TWIN) {
+        prefetches.push(pathname);
+      }
+    });
     await row(page, REMOTE_ID, TWIN).hover();
-    // Hovering a session of the page's own machine does prefetch it, so by then
-    // the remote one would have been requested too.
-    const prefetch = page.waitForRequest((request) =>
-      request.url().startsWith(machines.hub.baseURL + `/api/session?id=${TWIN}`),
-    );
+    await expect.poll(() => prefetches).toEqual([`/m/${REMOTE_ID}/api/session`]);
     await row(page, "", TWIN).hover();
-    await prefetch;
-    expect(remoteSessionLoads).toEqual([]);
+    await expect.poll(() => prefetches).toEqual([`/m/${REMOTE_ID}/api/session`, "/api/session"]);
 
     await row(page, REMOTE_ID, TWIN).click();
     await expect(page).toHaveURL(sessionUrl(REMOTE_ID, TWIN));
     await expect(page.locator("#messages")).toContainText("Remote twin");
-    expect(await isSamePage(page)).toBe(false);
     await expect(switcher(page)).toContainText(ALL);
     // The view covers every machine, but a prompt goes to this one.
     await expect(page.locator("[data-composer-machine]")).toContainText(REMOTE_ID);
@@ -230,6 +227,7 @@ test.describe("all machines", () => {
     await page.goBack();
     await expect(page).toHaveURL(sessionUrl(REMOTE_ID, TWIN));
     await expect(page.locator("#messages")).toContainText("Remote twin");
+    expect(await isSamePage(page)).toBe(true);
   });
 
   for (const { from, on } of [

@@ -15,9 +15,9 @@
 
 import { apiUrl } from '../../../shared/machine.js';
 
-export function createQueueApi({ sessionId, fetchImpl = fetch } = {}) {
+export function createQueueApi({ sessionId, machineId, fetchImpl = fetch } = {}) {
   if (!sessionId) throw new Error('createQueueApi: sessionId is required');
-  const base = apiUrl(`/api/chat/queue?id=${encodeURIComponent(sessionId)}`);
+  const base = apiUrl(`/api/chat/queue?id=${encodeURIComponent(sessionId)}`, machineId);
 
   async function readJSON(resp) {
     if (!resp.ok) {
@@ -58,6 +58,7 @@ export function createQueueApi({ sessionId, fetchImpl = fetch } = {}) {
     async take(position) {
       const url = apiUrl(
         `/api/chat/queue/take?id=${encodeURIComponent(sessionId)}&position=${encodeURIComponent(position)}`,
+        machineId,
       );
       return readJSON(
         await fetchImpl(url, { method: 'POST', headers: { Accept: 'application/json' } }),

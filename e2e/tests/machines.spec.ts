@@ -116,6 +116,8 @@ test.describe("two machines", () => {
     await switchMachine(page, REMOTE_ID);
     await expect(page).toHaveURL(remoteUrl(`/session?id=${REMOTE_SESSION}`));
     await expect(switcher(page)).toContainText(REMOTE_ID);
+    // The address and the switcher change first; the hub's composer stays a moment.
+    await expect(page.locator("#messages")).toContainText("Written on the remote");
 
     // The preview must arrive while the run is still open: a proxy that buffers
     // the event stream would only show the final entry.

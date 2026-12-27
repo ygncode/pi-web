@@ -5,6 +5,7 @@ export function setupWorkerStatusPolling({
   windowImpl = window,
   chatApi,
   sessionId = '',
+  machineId,
   setStatus = () => {},
   setModelLabel = () => {},
   setThinkingLabel = () => {},
@@ -24,12 +25,14 @@ export function setupWorkerStatusPolling({
 } = {}) {
   let inflight = false;
   let pending = false;
+  let disposed = false;
   let lastWorkerState = null;
   // Whether the current busy period has included an agent run. A manual
   // compaction makes the session busy without one.
   let runSeen = false;
 
   async function refresh() {
+    if (disposed) return;
     if (inflight) {
       // Queue exactly one follow-up so an in-flight response cannot swallow a
       // newer state change, such as the assistant finishing while we poll stale
@@ -42,6 +45,7 @@ export function setupWorkerStatusPolling({
       const response = await chatApi?.getWorkerStatus?.(sessionId);
       if (!response?.ok) return;
       const data = await response.json();
+      if (disposed) return;
       const apiModelLabel = data.model
         ? data.model + (data.modelProvider ? ' @ ' + data.modelProvider : '')
         : '';
@@ -76,7 +80,7 @@ export function setupWorkerStatusPolling({
       if (lastWorkerState === 'running' && data.state === 'idle') {
         // compactionOnly: the session was busy, but no response was produced,
         // so there is nothing to announce as ready.
-        const detail = { compactionOnly: !runSeen };
+        const detail = { machineId, sessionId, compactionOnly: !runSeen };
         try {
           windowImpl.dispatchEvent(new CustomEventImpl('pi-worker-done', { detail }));
         } catch {
@@ -121,6 +125,7 @@ export function setupWorkerStatusPolling({
   return {
     refresh,
     dispose: () => {
+      disposed = true;
       if (pollTimer != null) clearIntervalImpl?.(pollTimer);
       windowImpl.removeEventListener?.('pi-session-reload', onSessionReload);
       windowImpl.removeEventListener?.('pi-run-event', onServerEvent);

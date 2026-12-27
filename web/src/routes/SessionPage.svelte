@@ -9,7 +9,7 @@
 </script>
 
 <script>
-  import { onMount, tick } from 'svelte';
+  import { onMount, tick, untrack } from 'svelte';
   import SessionShell from '../components/session/SessionShell.svelte';
   import { applyLazyHighlighting } from '../session/lazy-highlight.js';
   import { loadSessionPageState } from './session-page-data.js';
@@ -18,21 +18,43 @@
     hydrateSessionModel,
     createLiveSessionRuntime,
   } from '../session/page/session-page-model.js';
+  import {
+    restoreReadingPosition,
+    watchReadingPosition,
+  } from '../session/page/reading-position.js';
   import { startSessionPageRuntime } from '../session/page/session-page-runtime.js';
   import { setSessionModel } from '../session/session-context.js';
   import { resetSessionModals } from '../session/session-modals.svelte.js';
   import { resetSessionRuntime } from '../session/session-runtime.js';
   import { resetSessionRuntimeContext } from '../session/session-runtime-context.js';
   import { sessionTitle } from '../session/session-title.svelte.js';
-  import { writeSessionCache } from '../shared/route-cache.js';
-  import { pageUrl } from '../shared/machine.js';
+  import { forgetSessionCache, writeSessionCache } from '../shared/route-cache.js';
+  import { currentMachineId, pageUrl } from '../shared/machine.js';
+  import { machineGeneration } from '../shared/machine-generation.svelte.js';
+  import { setViewMachine } from '../shared/view-machine.svelte.js';
+  import SessionPlaceholder from '../components/session/SessionPlaceholder.svelte';
   import { t } from '../shared/i18n.js';
 
-  // Rebuilt for every session (keyed on ?id= inside the persistent
-  // <SessionLayout>, which owns the sidebar and page-level setup).
-  // onSessionReady({ cwd, model }) hands the loaded session's project and model
-  // to the sidebar; onSessionLeave(model) withdraws the model on unmount.
-  let { runningSessionIds = null, onSessionReady = () => {}, onSessionLeave = () => {} } = $props();
+  // Rebuilt for every machine and session (keyed inside the persistent
+  // <SessionLayout>, which owns the sidebar and page-level setup). Both ids are
+  // copied once, because a prop already names the next session while this page is
+  // torn down. Everything inside takes its machine from viewMachine().
+  // onSessionReady({ machineId, sessionId, cwd, model }) hands the loaded session
+  // to the sidebar; onSessionLeave(model) withdraws it on unmount. Until
+  // onSessionReady or onSessionFailed it renders nothing: the layout shows the
+  // loading state, which may have begun before this page.
+  let {
+    machineId: machineIdProp = '',
+    sessionId: sessionIdProp = '',
+    runningSessionIds = null,
+    onSessionReady = () => {},
+    onSessionLeave = () => {},
+    onSessionFailed = () => {},
+  } = $props();
+  const machineId = untrack(() => machineIdProp);
+  const sessionId = untrack(() => sessionIdProp);
+  setViewMachine(machineId);
+  const generation = untrack(() => machineGeneration(machineId));
 
   // The reactive session model (docs/dev/svelte-migration-plan.md): created once
   // and provided via context so descendant components read from it. Hydrated
@@ -47,9 +69,7 @@
   const contentRuntime = $state({ afterRender: null });
 
   let loading = $state(true);
-  let showLoading = $state(false);
   let error = $state('');
-  let sessionId = $state('');
   let sessionUUID = $state('');
   let title = $state('Session');
   let payloadBase64 = $state('');
@@ -61,34 +81,28 @@
   let dataEl = $state(null);
 
   onMount(() => {
-    const previousTitle = document.title;
     let active = true;
     let disposeRuntime = null;
     // The raw /api/session reply this view was built from; on leave it is
     // cached with the live model's newer entries so a revisit opens current.
     let loadedData = null;
-    // Read once: by the time a slow load resolves, the URL may already name
-    // the next session.
-    const locationSearch = window.location.search;
-
-    // Avoid flashing the loading text on fast (localhost) loads: only reveal the
-    // indicator if the fetch is still pending after a short delay.
-    const loadingTimer = setTimeout(() => {
-      if (active && loading) showLoading = true;
-    }, 200);
+    let stopWatchingPosition = () => {};
+    // For ?leafId= and ?targetId=. The URL may already name the next session.
+    const urlSessionId = new URLSearchParams(window.location.search).get('id') || '';
+    const locationSearch =
+      urlSessionId === sessionId && currentMachineId() === machineId ? window.location.search : '';
 
     (async () => {
       try {
         const state = await loadSessionPageState({
-          locationSearch,
+          machineId,
+          sessionId,
           fetchImpl: window.fetch.bind(window),
         });
         if (!active) return;
         loadedData = state.data;
-        sessionId = state.sessionId;
         sessionUUID = state.sessionUUID;
         title = state.title;
-        document.title = title;
         cwd = state.cwd;
         scratchpad = state.scratchpad;
         payloadBase64 = state.payloadBase64;
@@ -101,17 +115,34 @@
           locationSearch,
           windowImpl: window,
         });
-        createLiveSessionRuntime({ sessionModel, contentRuntime, documentImpl: document });
-        onSessionReady({ cwd, model: sessionModel });
+        createLiveSessionRuntime({
+          sessionModel,
+          contentRuntime,
+          documentImpl: document,
+          // Deleted elsewhere since this tab last showed it.
+          onSessionGone: () => {
+            if (!active) return;
+            loadedData = null;
+            onSessionLeave(sessionModel);
+            forgetSessionCache(machineId, sessionId);
+            error = t('session.notFound');
+          },
+        });
+        onSessionReady({ machineId, sessionId, cwd, model: sessionModel });
         loading = false;
-        clearTimeout(loadingTimer);
         await tick();
         if (!active) return;
         // Svelte does not interpolate mustache tags inside a <script> raw-text
         // element, so the embedded session payload must be assigned directly.
         if (dataEl) dataEl.textContent = payloadBase64;
+        // A link to an entry wins over where the user was reading.
+        const linked = sessionModel.urlLeafId || sessionModel.urlTargetId;
+        const restored = !linked && restoreReadingPosition({ machineId, sessionId });
+        stopWatchingPosition = watchReadingPosition({ machineId, sessionId });
         disposeRuntime = startSessionPageRuntime({
           sessionId,
+          machineId,
+          keepScroll: restored,
           applyLazyHighlighting,
           windowImpl: window,
           documentImpl: document,
@@ -121,15 +152,14 @@
         if (!active) return;
         error = err?.message || 'Failed to load session';
         loading = false;
-        clearTimeout(loadingTimer);
+        onSessionFailed();
       }
     })();
 
     return () => {
       active = false;
-      clearTimeout(loadingTimer);
-      if (loadedData) {
-        writeSessionCache(sessionId, {
+      if (loadedData && machineGeneration(machineId) === generation) {
+        writeSessionCache(machineId, sessionId, {
           ...loadedData,
           ...$state.snapshot({
             header: sessionModel.header,
@@ -139,37 +169,31 @@
             from: sessionModel.from,
             hash: sessionModel.hash,
           }),
-          name: (sessionTitle.id === sessionId && sessionTitle.name) || loadedData.name,
+          name:
+            (sessionTitle.machineId === machineId &&
+              sessionTitle.id === sessionId &&
+              sessionTitle.name) ||
+            loadedData.name,
         });
       }
+      stopWatchingPosition();
       disposeRuntime?.();
       onSessionLeave(sessionModel);
       resetSessionModals();
       resetSessionRuntime();
       resetSessionRuntimeContext();
-      document.title = previousTitle;
     };
   });
 </script>
 
-{#if loading || error}
-  <!-- Stand-ins for the per-session header and content column, so the
-       persistent sidebar keeps its place while this session loads or fails. -->
-  <div class="session-header-bar" aria-hidden="true"></div>
-  <div id="content-container" class="content-container">
-    {#if error}
-      <div class="session-loading session-loading--error">
-        <h1>{error}</h1>
-        <p><a href={pageUrl('/')}>{t('session.backToSessions')}</a></p>
-      </div>
-    {:else if showLoading}
-      <div class="session-loading" role="status" aria-live="polite">
-        <span class="session-loading-spinner" aria-hidden="true"></span>
-        <span class="session-loading-text">{t('session.loading')}</span>
-      </div>
-    {/if}
-  </div>
-{:else}
+{#if error}
+  <SessionPlaceholder {machineId} {sessionId}>
+    <div class="session-loading session-loading--error">
+      <h1>{error}</h1>
+      <p><a href={pageUrl('/', machineId)}>{t('session.backToSessions')}</a></p>
+    </div>
+  </SessionPlaceholder>
+{:else if !loading}
   <SessionShell
     {sessionModel}
     {contentRuntime}

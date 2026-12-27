@@ -1,14 +1,20 @@
 <script>
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { icon, CircleHelp, Maximize2, X } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
   import ArtifactPanel from './ArtifactPanel.svelte';
   import AnnotationLayer from './AnnotationLayer.svelte';
   import { sessionRuntime } from '../../session/session-runtime.js';
   import { createScratchpadController } from './right-sidebar-scratchpad.js';
+  import { machineGeneration } from '../../shared/machine-generation.svelte.js';
+  import { viewMachine } from '../../shared/view-machine.svelte.js';
   import { createAppEvents } from '../../shared/app-events.js';
 
   let { scratchpad = '', projectPath = '', annotationConfig = {} } = $props();
+  // During teardown the prop already holds the next session's project.
+  const notesProject = untrack(() => projectPath);
+  const machineId = viewMachine();
+  const generation = untrack(() => machineGeneration(machineId));
 
   const RIGHT_SIDEBAR_COLLAPSED_KEY = 'pi-web:v1:right-sidebar-collapsed';
   const RIGHT_SIDEBAR_WIDTH_KEY = 'pi-web:v1:right-sidebar-width';
@@ -124,17 +130,20 @@
 
     // ── Scratchpad load/save ─────────────────────────────────────────────────
     const scratchpadController = createScratchpadController({
-      projectPath,
+      projectPath: notesProject,
+      machineId,
       textarea,
       statusEl,
       fetchImpl: fetch,
+      isCurrent: () => machineGeneration(machineId) === generation,
     });
     loadScratchpad = scratchpadController.load;
     if (textarea) cleanups.push(scratchpadController.bind());
     const scratchpadEvents = createAppEvents({
       event: 'scratchpad',
+      machineId,
       onEvent: (payload) => {
-        if (!payload || payload.project !== projectPath) return;
+        if (!payload || payload.project !== notesProject) return;
         scratchpadController.applyRemote(payload.content ?? '');
       },
     });
@@ -238,7 +247,7 @@
     // critical path), so fetch it here instead.
     const savedWidth = loadWidth();
     if (savedWidth !== null) applyWidth(savedWidth);
-    if (textarea && !textarea.value && projectPath) {
+    if (textarea && !textarea.value && notesProject) {
       scratchpadController.load();
     } else {
       scratchpadController.adoptCurrentValue();
@@ -389,7 +398,9 @@
     </div>
   </div>
   <div class="right-sidebar-footer">
-    <span id="scratchpad-status" class="scratchpad-status">{t('common.saved')}</span>
+    <span id="scratchpad-status" class="scratchpad-status"
+      >{scratchpad ? t('common.saved') : ''}</span
+    >
   </div>
 </aside>
 <div id="right-sidebar-backdrop" class="right-sidebar-backdrop"></div>

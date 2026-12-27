@@ -8,7 +8,7 @@ import * as doneNotifier from './chat/done-notifier.js';
 import * as sidebarApi from './ui/sidebar.js';
 import { openSessionPalette } from '../shared/command-palette-runtime.js';
 import { setupKeyboardNav } from '../shared/keyboard-nav.js';
-import { currentMachineId, pageUrl } from '../shared/machine.js';
+import { pageUrl } from '../shared/machine.js';
 import { navigate } from '../shared/navigation.js';
 import { matchesAction } from '../shared/keybindings.js';
 import { openShortcuts, toggleProjects } from './session-modals.svelte.js';
@@ -19,7 +19,7 @@ import { toggleTheme, syncThemeIcons } from '../shared/theme.js';
 // smaller is rounding in what the browser reports while zoomed.
 const MIN_KEYBOARD_HEIGHT_PX = 20;
 
-export function setupSessionGlobals({ windowImpl, documentImpl }) {
+export function setupSessionGlobals({ windowImpl, documentImpl, sessionId, machineId }) {
   const target = windowImpl;
 
   // Track the listeners we add directly so the SPA can tear them down on
@@ -33,21 +33,22 @@ export function setupSessionGlobals({ windowImpl, documentImpl }) {
 
   // Done-notifier (desktop notification + app badge when a worker finishes).
   doneNotifier.setupDoneNotifyToggle({ documentImpl, windowImpl: target });
-  doneNotifier.setupAppBadgeClearing({ documentImpl, windowImpl: target });
+  cleanups.push(doneNotifier.setupAppBadgeClearing({ documentImpl, windowImpl: target }));
   on(target, 'pi-worker-done', (event) => {
+    const { detail } = event;
+    if (detail.sessionId !== sessionId || detail.machineId !== machineId) return;
     // A session that was busy only compacting has no response to announce.
-    if (event?.detail?.compactionOnly) return;
+    if (detail.compactionOnly) return;
     doneNotifier.notifyDone({ documentImpl, windowImpl: target });
   });
 
-  setupKeyboardNav({
-    windowImpl: target,
-    documentImpl,
-    openSettings: () =>
-      navigate(pageUrl('/settings', currentMachineId({ windowImpl: target })), {
-        windowImpl: target,
-      }),
-  });
+  cleanups.push(
+    setupKeyboardNav({
+      windowImpl: target,
+      documentImpl,
+      openSettings: () => navigate(pageUrl('/settings', machineId), { windowImpl: target }),
+    }),
+  );
 
   // Session list palette (Cmd+K / "List Sessions" menu item). The Svelte
   // <CommandPalette> component owns the palette and registers its API in
