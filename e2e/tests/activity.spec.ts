@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import type { Page, TestInfo } from "@playwright/test";
 import {
   activitySession,
@@ -15,6 +17,7 @@ import {
   toggle,
 } from "../lib/activity";
 import { releaseRun } from "../lib/chat";
+import { hold } from "../lib/hold";
 import { fakeVisualViewport, setVisualViewport } from "../lib/keyboard";
 import { realWorkingDir, uniqueSessionName, writeIdleSession } from "../lib/sessions";
 import { collapseScratchpad, expect, isMobileLayout, openSessionOutline, test } from "../lib/test";
@@ -274,6 +277,34 @@ test.describe("the Steps panel", () => {
     await expect.poll(() => image.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBe(1);
   });
 
+  test("Escape closes a zoomed image, not the panel", async ({ page, sessionsDir }, testInfo) => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"><rect width="200" height="100" fill="teal"/></svg>';
+    const session = activitySession();
+    const read = call("read", { path: "docs/box.svg" });
+    session.assistant([read]);
+    session.result(read, [{ type: "image", data: Buffer.from(svg).toString("base64"), mimeType: "image/svg+xml" }]);
+    await open(page, write(sessionsDir, testInfo, session));
+    await openSteps(page);
+    await toggle(steps(page).first()).click();
+    await steps(page).first().locator(".step-image").click();
+    const zoomed = page.locator("#image-modal");
+    await expect(zoomed).toHaveClass(/open/);
+    // Above the sheet, not behind it.
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          Boolean(document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest("#image-modal")),
+        ),
+      )
+      .toBe(true);
+    await page.keyboard.press("Escape");
+    await expect(zoomed).not.toHaveClass(/open/);
+    // Longer than the sheet's closing animation.
+    await page.waitForTimeout(500);
+    await expectOpen(page, lines(page).first());
+    await expect(steps(page).first().locator(".step-body")).toBeVisible();
+  });
+
   test("has label, fork and copy-link buttons in a step", async ({ page, sessionsDir }, testInfo) => {
     const { session, thinking } = shortRun(realWorkingDir());
     await page.addInitScript(() => {
@@ -331,6 +362,33 @@ test.describe("ways to a hidden step", () => {
     await open(page, id, `&leafId=${session.lastId()}&targetId=${firstResult}`);
     await expectAtStep(page, 1);
     await expect(steps(page).nth(1).locator(".step-body")).toContainText("12 tests passed");
+  });
+
+  test("a copied link to the second call of a message opens that step", async ({ page, sessionsDir }, testInfo) => {
+    const session = activitySession();
+    const [first, second] = [bash("npm test"), bash("npm run lint")];
+    session.assistant([thought("Both at once."), first, second]);
+    session.result(first, "12 tests passed");
+    session.result(second, "no problems");
+    session.assistant([text(FILLER)]);
+    await page.addInitScript(() => {
+      const copied: string[] = [];
+      Object.assign(window, { copied });
+      Object.defineProperty(navigator, "clipboard", {
+        value: { writeText: async (value: string) => void copied.push(value) },
+      });
+    });
+    await open(page, write(sessionsDir, testInfo, session));
+    await openSteps(page);
+    await toggle(steps(page).nth(2)).click();
+    await steps(page).nth(2).locator(".step-actions .copy-link-btn").click();
+    const copied = () => page.evaluate(() => (window as unknown as { copied: string[] }).copied);
+    await expect.poll(copied).toHaveLength(1);
+
+    await page.goto((await copied())[0]);
+    await expectAtStep(page, 2);
+    await expect(steps(page).nth(2).locator(".step-body")).toContainText("no problems");
+    await expect(panel(page).locator('.step-toggle[aria-expanded="true"]')).toHaveCount(1);
   });
 
   test("a click in the outline opens the panel there", async ({ page, sessionsDir }, testInfo) => {
@@ -452,6 +510,138 @@ test.describe("a live run", () => {
     await expect(panel(page).locator('[data-status="running"], [data-status="waiting"]')).toHaveCount(0);
   });
 
+  test("a steered message leaves it live, and the steps after it get their own line", async ({ page, sessionsDir }, testInfo) => {
+    const id = await start(page, sessionsDir, testInfo, "Do it [[tools:2:held]]");
+    const summary = live(page).locator(".activity-summary");
+    await expect(summary).toHaveText("Running npm run step-1", { timeout: 15000 });
+
+    const accepted = page.waitForResponse(
+      (response) => new URL(response.url()).pathname === "/api/chat" && response.request().method() === "POST",
+    );
+    await page.locator("#pi-chat-message").fill("Also check the docs");
+    await page.locator("#pi-chat-message").press("Control+Enter");
+    expect((await accepted).ok()).toBe(true);
+    await expect(page.locator("#messages")).toContainText("Also check the docs");
+    // Longer than the page waits before it calls an ended run over.
+    await page.waitForTimeout(2000);
+    await expect(live(page)).toHaveCount(1);
+    await expect(summary).toHaveText("Running npm run step-1");
+
+    releaseRun(id);
+    await expect(summaries(page)).toHaveText(["Ran 1 command · 2 steps", "Reading part-2.js"], { timeout: 15000 });
+    await expect(live(page)).toHaveCount(1);
+    await expect(summary).toHaveText("Reading part-2.js");
+    releaseRun(id);
+    await expect(summaries(page)).toHaveText(["Ran 1 command · 2 steps", "Read 1 file · 2 steps"], { timeout: 15000 });
+    await expect(live(page)).toHaveCount(0);
+  });
+
+  test("the panel follows new steps at its end, and stays put when scrolled up", async ({ page, sessionsDir }, testInfo) => {
+    // Low enough that a few steps fill the panel.
+    await page.setViewportSize({ width: page.viewportSize()!.width, height: 500 });
+    const id = await start(page, sessionsDir, testInfo, "Do it [[tools:12:held]]");
+    await expect(live(page)).toBeVisible({ timeout: 15000 });
+    await openSteps(page);
+    const finishCall = async (n: number) => {
+      releaseRun(id);
+      await expect(steps(page)).toHaveCount(2 * n + 2, { timeout: 15000 });
+    };
+    for (let n = 1; n <= 9; n++) await finishCall(n);
+    expect(await panel(page).evaluate((el) => el.scrollHeight - el.clientHeight)).toBeGreaterThan(150);
+    await expect(steps(page).last()).toBeInViewport();
+
+    const place = () =>
+      panel(page).evaluate((el) => ({
+        scrollTop: el.scrollTop,
+        fourth: Math.round(el.querySelectorAll(".step")[3].getBoundingClientRect().top),
+      }));
+    await panel(page).evaluate(async (el) => {
+      el.scrollTop = 60;
+      for (let i = 0; i < 3; i++) await new Promise((resolve) => requestAnimationFrame(resolve));
+    });
+    const reading = await place();
+    expect(reading.scrollTop).toBe(60);
+    await finishCall(10);
+    expect(await place()).toEqual(reading);
+    await finishCall(11);
+    expect(await place()).toEqual(reading);
+    releaseRun(id);
+    await expect(live(page)).toHaveCount(0, { timeout: 15000 });
+    expect(await place()).toEqual(reading);
+  });
+
+  test.describe("with a slow or lost connection", () => {
+    // On WebKit the service worker hides requests from page.route().
+    test.use({ serviceWorkers: "block" });
+
+    test("never shows a call as failed while its result is on the way", async ({ page, sessionsDir }, testInfo) => {
+      const id = await start(page, sessionsDir, testInfo, "Do it [[tools:1:held]]");
+      await expect(live(page).locator(".activity-summary")).toHaveText("Running npm run step-1", { timeout: 15000 });
+      await page.evaluate(() => {
+        const shown: string[] = [];
+        Object.assign(window, { shownLines: shown });
+        const messages = document.getElementById("messages")!;
+        const note = () => {
+          const text = messages.querySelector(".activity-summary")?.textContent ?? "(no line)";
+          const line = text.replace(/\s+/g, " ").trim();
+          if (shown.at(-1) !== line) shown.push(line);
+        };
+        note();
+        new MutationObserver(note).observe(messages, { childList: true, subtree: true, characterData: true });
+      });
+      const reload = await hold(page, (request) => new URL(request.url()).pathname === "/api/session");
+      releaseRun(id);
+      await reload.arrived;
+      await expect(page.locator("#pi-chat-status")).toHaveText("idle", { timeout: 15000 });
+      // Several status polls later the result has still not come.
+      await page.waitForTimeout(4000);
+      await expect(summaries(page)).toHaveText("Running npm run step-1");
+      await reload.release();
+      await expect(summaries(page)).toHaveText("Ran 1 command · 2 steps", { timeout: 15000 });
+      const shown = await page.evaluate(() => (window as unknown as { shownLines: string[] }).shownLines);
+      expect(shown).toEqual(["Running npm run step-1", "Ran 1 command · 2 steps"]);
+    });
+
+    test("claims nothing is running, and catches up afterwards", async ({ page, sessionsDir }, testInfo) => {
+      await page.addInitScript(() => {
+        const streams: EventSource[] = [];
+        window.EventSource = class extends EventSource {
+          constructor(url: string | URL, init?: EventSourceInit) {
+            super(url, init);
+            streams.push(this);
+          }
+        };
+        Object.assign(window, { dropStreams: () => streams.forEach((stream) => stream.close()) });
+      });
+      const id = await start(page, sessionsDir, testInfo, "Do it [[tools:2:held]]");
+      await expect(live(page).locator(".activity-summary")).toHaveText("Running npm run step-1", { timeout: 15000 });
+      await openSteps(page);
+      await expect(steps(page).nth(1)).toHaveAttribute("data-status", "running");
+
+      const isApi = (url: URL) => url.pathname.startsWith("/api/");
+      await page.route(isApi, (route) => route.abort());
+      await page.evaluate(() => (window as unknown as { dropStreams: () => void }).dropStreams());
+      await expect(live(page)).toHaveCount(0, { timeout: 15000 });
+      await expect(steps(page).nth(1)).toHaveAttribute("data-status", "waiting");
+
+      // The run goes on meanwhile, and ends.
+      const file = join(sessionsDir, "--home-user-demo-project--", id);
+      releaseRun(id);
+      await expect.poll(() => readFileSync(file, "utf8")).toContain("Output of step 1");
+      releaseRun(id);
+      await expect.poll(() => readFileSync(file, "utf8")).toContain("Stub reply: Do it");
+      await expect(steps(page)).toHaveCount(2);
+
+      await page.unroute(isApi);
+      await page.evaluate(() => window.dispatchEvent(new Event("online")));
+      await expect(steps(page)).toHaveCount(4, { timeout: 15000 });
+      await expect(summaries(page)).toHaveText("Ran 1 command, read 1 file · 4 steps");
+      await expect(panel(page).locator('.step:not([data-status="done"])')).toHaveCount(0);
+      await expect(live(page)).toHaveCount(0);
+      await expect(page.locator("#messages")).toContainText("Stub reply: Do it");
+    });
+  });
+
   test("shows no moving indicator with reduced motion", async ({ page, sessionsDir }, testInfo) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await start(page, sessionsDir, testInfo, "Do it [[tools:1:held]]");
@@ -539,6 +729,47 @@ test.describe("the reading position", () => {
 });
 
 test.describe("beside other things on the page", () => {
+  test("the open panel moves between sheet and tab when an iPad is rotated", async ({ page, sessionsDir }, testInfo) => {
+    test.skip(!testInfo.project.name.startsWith("iPad"), "only an iPad crosses the breakpoint when rotated");
+    const { session } = shortRun();
+    const id = write(sessionsDir, testInfo, session);
+    await open(page, id);
+    await openSteps(page);
+    await toggle(steps(page).nth(1)).click();
+    const rotate = async () => {
+      const wasMobile = await isMobileLayout(page);
+      const { width, height } = page.viewportSize()!;
+      await page.setViewportSize({ width: height, height: width });
+      await expect.poll(() => isMobileLayout(page)).toBe(!wasMobile);
+    };
+
+    for (let i = 0; i < 3; i++) {
+      await rotate();
+      // The old place goes: a sheet once its closing animation is over.
+      const oldPlace = (await isMobileLayout(page)) ? "#right-pane-steps" : ".steps-sheet-panel";
+      await expect(page.locator(oldPlace)).toHaveCount(0);
+      await expectOpen(page, lines(page).first());
+      await expect(steps(page).nth(1).locator(".step-body")).toContainText("12 tests passed");
+      await expect(page).toHaveURL(new RegExp(encodeURIComponent(id)));
+      // Text in the panel can still be commented on.
+      await steps(page).nth(1).locator(".step-code").last().evaluate((el) => {
+        getSelection()!.selectAllChildren(el);
+        document.dispatchEvent(new MouseEvent("mouseup", { bubbles: true }));
+      });
+      await expect(page.locator(".annotation-popover")).toBeVisible();
+      await page.evaluate(() => getSelection()!.removeAllRanges());
+      await expect(page.locator(".annotation-popover")).toBeHidden();
+    }
+    if (await isMobileLayout(page)) await rotate();
+    // As a tab, nothing of the sheet may be left over the page.
+    await expect(page.locator(".pi-sheet-backdrop")).toHaveCount(0);
+    await lines(page).first().click();
+    await expectClosed(page);
+    await rotate();
+    await expectClosed(page);
+    await openSteps(page);
+  });
+
   test("the panel stays above the on-screen keyboard", async ({ page, sessionsDir }, testInfo) => {
     test.skip(
       testInfo.project.name === "Desktop Firefox",

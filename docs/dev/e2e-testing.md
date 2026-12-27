@@ -113,6 +113,8 @@ or conflicting cases across every project:
 - `machines.spec.ts`, `all-machines.spec.ts` and `machine-switch.spec.ts` skip their
   checks that use a row menu on mobile layouts: the drawer has the same components.
   `machine-switch.spec.ts` also skips the btw window there.
+- `activity.spec.ts` rotates only the iPads, which cross the breakpoint, tests the
+  btw window on desktop layouts, and skips its keyboard case on Desktop Firefox.
 - `composer-keyboard.spec.ts` skips Desktop Firefox: only iOS lays its keyboard
   over the page, and every iOS browser is WebKit.
 - `session-delete-confirm.spec.ts` drives the sidebar row menu on desktop
@@ -245,7 +247,8 @@ follows the text; `live-incremental.spec.ts` uses it for the preview blink).
 message with a thought and one tool call (bash, read and edit take turns), its
 result MS ms later, then the reply. The message with the call is in the file
 while the call runs, as in real pi, so `activity.spec.ts` sees the current step.
-With `held`, each release finishes one call and starts the next.
+With `held`, each release finishes one call and starts the next. A steer sent
+meanwhile is written after the current call's result, also as in real pi.
 
 Write `held` instead of the time (`[[slow:held]]`, `[[steps:3:held]]`,
 `[[tools:3:held]]`, `[[textend:held]]`) and the run waits until the spec calls `releaseRun(id)`

@@ -1,6 +1,7 @@
 <script>
   // The steps of the open run on a timeline. Follows a live run while the end is
   // in view.
+  import { untrack } from 'svelte';
   import { t } from '../../shared/i18n.js';
   import StepItem from './StepItem.svelte';
 
@@ -14,8 +15,12 @@
   let shownRunId = '';
 
   $effect(() => {
-    activity.panelElement = element;
-    return () => (activity.panelElement = null);
+    const own = element;
+    activity.panelElement = own;
+    // A closing sheet goes only after the tab has taken over.
+    return () => {
+      if (untrack(() => activity.panelElement) === own) activity.panelElement = null;
+    };
   });
 
   $effect(() => {
