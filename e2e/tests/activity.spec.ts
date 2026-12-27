@@ -830,6 +830,10 @@ test("a run of another pi-web on the same files is never called failed", async (
   // Only a development build may share the directory of another server.
   const viewer = await launchServer(runner.agentDir, await reservePort(), { env: { PI_WEB_DEV: "1" } });
   try {
+    // At night the cat would cover the page.
+    await page.request.post(`${viewer.baseURL}/api/settings`, {
+      data: { settings: { "pi-web:v1:cat:enabled": "false" } },
+    });
     await collapseScratchpad(page);
     await page.goto(`${viewer.baseURL}/session?id=${encodeURIComponent(id)}`);
     await expect(page.locator("#messages")).toContainText("Initial reply.");
