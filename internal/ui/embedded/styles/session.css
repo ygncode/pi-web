@@ -2951,6 +2951,13 @@
       flex-shrink: 0;
     }
 
+    /* While a session loads. They look the same, so that nothing flashes. */
+    .session-header-right button:disabled { pointer-events: none; }
+    /* When it cannot be shown they stay disabled, so they must look it. */
+    #app.machine-unavailable .session-header-right button:disabled,
+    .session-header-bar:has(+ .content-container > .session-loading--error)
+      .session-header-right button:disabled { opacity: 0.4; }
+
     .session-header-actions {
       width: 32px;
       height: 32px;

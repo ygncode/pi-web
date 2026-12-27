@@ -1,14 +1,14 @@
 <script>
   import { onDestroy, onMount } from 'svelte';
-  import { icon, CalendarClock, Plus, SquarePen, MoreHorizontal } from '../../shared/icons.js';
   import { claimTitle } from '../../shared/document-title.js';
   import { t } from '../../shared/i18n.js';
-  import { navigate, handleNavClick, backState } from '../../shared/navigation.js';
+  import { navigate } from '../../shared/navigation.js';
   import { apiUrl, pageUrl } from '../../shared/machine.js';
   import { viewMachine } from '../../shared/view-machine.svelte.js';
   import { showToast } from '../../shared/toast.js';
   import { copyToClipboard } from '../../shared/clipboard.js';
   import SessionHeaderLeft from './SessionHeaderLeft.svelte';
+  import SessionHeaderRight from './SessionHeaderRight.svelte';
   import { addressNamesSession } from '../../session/session-address.js';
   import { sessionTitle, setSessionTitle } from '../../session/session-title.svelte.js';
   let { title = 'Session', cwd = '', sessionId = '', sessionUUID = '' } = $props();
@@ -92,8 +92,6 @@
   });
 </script>
 
-<!-- eslint-disable svelte/no-at-html-tags -- trusted: Lucide icon SVG and rendered session markdown -->
-
 <div style="display:none">
   <button id="theme-toggle" title="Toggle light/dark theme">Theme</button>
   <button id="notify-toggle" title="Notify when response is ready" aria-pressed="false"
@@ -106,46 +104,5 @@
 <div class="session-header-bar">
   <SessionHeaderLeft />
   <span class="session-header-title" id="session-header-title">{sessionTitle.name || title}</span>
-  <div class="session-header-right">
-    <a
-      href={pageUrl('/schedules', machineId)}
-      class="session-header-schedules"
-      data-schedules-btn
-      title={t('schedules.navTitle')}
-      aria-label={t('schedules.navTitle')}
-      onclick={(event) =>
-        handleNavClick(event, pageUrl('/schedules', machineId), { state: backState() })}
-      ><span class="session-header-schedules-icon" aria-hidden="true"
-        >{@html icon(CalendarClock, { size: 14 })}</span
-      ><span class="session-header-schedules-label">{t('schedules.navTitle')}</span></a
-    >
-    <button
-      id="new-session-header-btn"
-      class="session-header-new"
-      title={`${t('index.newSession')} (⌘T)`}
-      aria-label={t('session.newSession')}
-      >{@html icon(Plus, { size: 14 })}<span class="session-header-new-label"
-        >{t('session.new')}</span
-      ></button
-    >
-    <button
-      id="shortcuts-help-btn"
-      class="session-header-shortcuts-help"
-      title={`${t('session.shortcuts')} (⌘/)`}>⌘/</button
-    >
-    <button
-      id="toggle-right-sidebar-btn"
-      class="session-header-actions"
-      title={`${t('session.toggleScratchpad')} (⌘⇧N)`}
-      aria-label={t('session.toggleScratchpad')}>{@html icon(SquarePen, { size: 14 })}</button
-    >
-    <button
-      id="command-menu-btn"
-      class="session-header-actions"
-      aria-label={t('session.actions')}
-      aria-haspopup="menu"
-      aria-expanded="false"
-      aria-controls="command-menu-popover">{@html icon(MoreHorizontal, { size: 16 })}</button
-    >
-  </div>
+  <SessionHeaderRight {machineId} />
 </div>

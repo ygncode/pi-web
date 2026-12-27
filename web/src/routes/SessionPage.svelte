@@ -40,7 +40,9 @@
   // copied once, because a prop already names the next session while this page is
   // torn down. Everything inside takes its machine from viewMachine().
   // onSessionReady({ machineId, sessionId, cwd, model }) hands the loaded session
-  // to the sidebar; onSessionLeave(model) withdraws it on unmount.
+  // to the sidebar; onSessionLeave(model) withdraws it on unmount. Until
+  // onSessionReady or onSessionFailed it renders nothing: the layout shows the
+  // loading state, which may have begun before this page.
   let {
     machineId: machineIdProp = '',
     sessionId: sessionIdProp = '',
@@ -184,16 +186,14 @@
   });
 </script>
 
-{#if loading}
-  <SessionPlaceholder {machineId} {sessionId} />
-{:else if error}
+{#if error}
   <SessionPlaceholder {machineId} {sessionId}>
     <div class="session-loading session-loading--error">
       <h1>{error}</h1>
       <p><a href={pageUrl('/', machineId)}>{t('session.backToSessions')}</a></p>
     </div>
   </SessionPlaceholder>
-{:else}
+{:else if !loading}
   <SessionShell
     {sessionModel}
     {contentRuntime}

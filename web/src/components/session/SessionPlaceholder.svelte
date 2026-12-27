@@ -6,6 +6,7 @@
   import { t } from '../../shared/i18n.js';
   import { machineSessions } from '../../index/machine-sessions.svelte.js';
   import SessionHeaderLeft from './SessionHeaderLeft.svelte';
+  import SessionHeaderRight from './SessionHeaderRight.svelte';
 
   let { machineId = '', sessionId = '', children } = $props();
 
@@ -26,7 +27,7 @@
 <div class="session-header-bar">
   <SessionHeaderLeft />
   <span class="session-header-title">{title}</span>
-  <div class="session-header-right"></div>
+  <SessionHeaderRight {machineId} disabled />
 </div>
 <div id="content-container" class="content-container">
   {@render children?.()}

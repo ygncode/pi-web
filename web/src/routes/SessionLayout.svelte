@@ -12,7 +12,8 @@
   // A move keeps the open session on screen until the next one's payload has
   // arrived or SWITCH_HOLD_MS passes (`shown` trails the props), so the swap is a
   // single frame with no blank state in between. The sidebar follows the props
-  // and moves its selection at once.
+  // and moves its selection at once: building a page blocks the browser, so that
+  // answer to the tap is painted first.
   //
   // "/" has no sessionId: `waiting` while the session to open is being looked up,
   // otherwise there is none yet and <SessionOnboarding> stands in.
@@ -52,6 +53,9 @@
   // and the outgoing session is never left interactive under the next one's URL
   // for long.
   const SWITCH_HOLD_MS = 300;
+  // The least a move gets, also when it follows right after others: enough to
+  // paint. Only the timer counts in a hidden tab, which has no animation frames.
+  const MIN_HOLD_MS = 50;
 
   const wanted = $derived({ machineId, sessionId, waiting });
   const isSame = (a, b) =>
@@ -70,23 +74,46 @@
     }
     movedAt ||= Date.now();
     const show = () => {
-      clearTimeout(holdTimer);
+      stopWaiting();
       movedAt = 0;
       loadFailed = false;
       shown = next;
     };
-    const holdTimer = setTimeout(show, SWITCH_HOLD_MS - (Date.now() - movedAt));
+    const holdTimer = setTimeout(
+      show,
+      Math.max(MIN_HOLD_MS, SWITCH_HOLD_MS - (Date.now() - movedAt)),
+    );
+    let paintTimer;
+    let frame;
+    const stopWaiting = () => {
+      clearTimeout(holdTimer);
+      clearTimeout(paintTimer);
+      cancelAnimationFrame(frame);
+    };
     if (unavailable && next.waiting) show();
     else if (!next.waiting) {
-      // A failed load still moves on: <SessionPage> retries and reports it.
-      const pending = prefetchSession(next.machineId, next.sessionId);
-      const showUnlessSuperseded = () => {
-        if (wanted === next) show();
+      let painted = false;
+      let loaded = false;
+      const showWhenBoth = () => {
+        if (painted && loaded && wanted === next) show();
       };
-      if (pending) pending.then(showUnlessSuperseded, showUnlessSuperseded);
-      else show();
+      // A frame's callbacks run before it is painted, a timer set there after.
+      frame = requestAnimationFrame(() => {
+        paintTimer = setTimeout(() => {
+          painted = true;
+          showWhenBoth();
+        });
+      });
+      // A failed load still moves on: <SessionPage> retries and reports it.
+      const onLoaded = () => {
+        loaded = true;
+        showWhenBoth();
+      };
+      const pending = prefetchSession(next.machineId, next.sessionId);
+      if (pending) pending.then(onLoaded, onLoaded);
+      else onLoaded();
     }
-    return () => clearTimeout(holdTimer);
+    return stopWaiting;
   });
 
   $effect(() => {
@@ -96,6 +123,20 @@
       loadFailed = false;
       attempt += 1;
     });
+  });
+
+  // The session page to show, none while waiting.
+  const pageKey = $derived(
+    !shown.waiting &&
+      shown.sessionId &&
+      `${shown.machineId}/${machineGeneration(shown.machineId)}/${shown.sessionId}/${attempt}`,
+  );
+  // One placeholder from the lookup of "/" until the session is there, so that its
+  // loading state never starts over.
+  let pageLoading = $state(true);
+  $effect.pre(() => {
+    void pageKey;
+    pageLoading = true;
   });
 
   const sessions = $derived(machineSessions(machineId));
@@ -116,7 +157,13 @@
   function onSessionReady({ cwd: sessionCwd, ...loaded }) {
     if (sessionCwd) machineSessions(loaded.machineId).cwd = sessionCwd;
     outline = loaded;
+    pageLoading = false;
     sidebarReady = true;
+  }
+
+  function onSessionFailed() {
+    loadFailed = true;
+    pageLoading = false;
   }
 
   function onSessionLeave(model) {
@@ -212,20 +259,21 @@
       unseenDoneSessionIds={sessions.unseenDone}
     />
   {/if}
-  {#if shown.waiting}
+  {#if shown.waiting || (pageKey && pageLoading)}
     <SessionPlaceholder {machineId} {sessionId} />
-  {:else if shown.sessionId}
-    {#key `${shown.machineId}/${machineGeneration(shown.machineId)}/${shown.sessionId}/${attempt}`}
+  {/if}
+  {#if pageKey}
+    {#key pageKey}
       <SessionPage
         machineId={shown.machineId}
         sessionId={shown.sessionId}
         runningSessionIds={machineSessions(shown.machineId).running}
         {onSessionReady}
         {onSessionLeave}
-        onSessionFailed={() => (loadFailed = true)}
+        {onSessionFailed}
       />
     {/key}
-  {:else}
+  {:else if !shown.waiting}
     {#key shown.machineId}
       <SessionOnboarding />
     {/key}
