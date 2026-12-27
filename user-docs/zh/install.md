@@ -371,3 +371,23 @@ Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' 
 ```
 
 Windows 上没有服务守护机制：如果 pi-web 崩溃，它会一直处于停止状态，直到下次登录（在其他平台上，launchd/systemd 会自动重启它）。
+
+## 故障排查
+
+### 某个提供商在终端中可用，但其模型在 pi-web 中缺失
+
+该提供商很可能是从你在 `~/.zshrc` 或 `~/.bashrc` 中设置的变量获取登录信息的。登录时启动的 pi-web 不会读取这些文件。请将该变量也写入 `~/.config/pi-web/env`。
+
+例如，如果 Claude Code 使用 `CLAUDE_CODE_OAUTH_TOKEN` 登录：
+
+1. 将下面这一行添加到 `~/.config/pi-web/env`，不要加 `export`，也不要加引号：
+
+   ```
+   CLAUDE_CODE_OAUTH_TOKEN=your-token-here
+   ```
+
+2. 在 pi 中运行 `/pi-web restart`。这会停止 pi-web 正在运行的会话。
+
+随后，这些模型就会出现在模型选择器中。如果你以后更改了令牌，也要在此文件中同步更改，并再次重启。
+
+在 macOS 上，这需要比 beta.45 更新的版本。如果你在 macOS 或 Linux 上手动启动 pi-web，它不会读取此文件，而是使用启动它的那个终端中的变量。
