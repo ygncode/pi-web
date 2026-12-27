@@ -270,6 +270,7 @@ export function runChatComposer({
       windowImpl: window,
       chatApi: __piChatApi,
       sessionId,
+      machineId,
       setStatus,
       setModelLabel,
       setThinkingLabel,

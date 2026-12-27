@@ -5,6 +5,7 @@ export function setupWorkerStatusPolling({
   windowImpl = window,
   chatApi,
   sessionId = '',
+  machineId,
   setStatus = () => {},
   setModelLabel = () => {},
   setThinkingLabel = () => {},
@@ -79,7 +80,7 @@ export function setupWorkerStatusPolling({
       if (lastWorkerState === 'running' && data.state === 'idle') {
         // compactionOnly: the session was busy, but no response was produced,
         // so there is nothing to announce as ready.
-        const detail = { compactionOnly: !runSeen };
+        const detail = { machineId, sessionId, compactionOnly: !runSeen };
         try {
           windowImpl.dispatchEvent(new CustomEventImpl('pi-worker-done', { detail }));
         } catch {
