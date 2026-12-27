@@ -3,7 +3,7 @@
   // bar (#pi-btw-button, in <ChatComposer>). Its own per-parent btw session is
   // persisted server-side and synced over SSE. The transcript renders reactively;
   // drag/resize/SSE/status-polling/submit stay imperative.  See docs/sequence-flows/btw.md.
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { getSpinnerConfig } from '../../session/live/chat-preview.js';
   import { t } from '../../shared/i18n.js';
   import { apiUrl } from '../../shared/machine.js';
@@ -24,7 +24,9 @@
   import { openDraft, returnDraft } from './chat/draft-store.js';
   import { btwContentText, createBtwMarkdownRenderer, renderBtwEntryParts } from './btw-render.js';
 
-  let { cwd = '', parentId = '' } = $props();
+  const props = $props();
+  // Copied: during teardown the props already hold the next session's values.
+  const { cwd = '', parentId = '' } = untrack(() => ({ ...props }));
   const machineId = viewMachine();
 
   const GLOBAL_PARENT = '__global__';

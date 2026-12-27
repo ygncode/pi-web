@@ -5,6 +5,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render } from '@testing-library/svelte';
 import ChatComposer from './ChatComposer.svelte';
+import AnnotationLayer from './AnnotationLayer.svelte';
 import BtwPopup from './BtwPopup.svelte';
 import LiveReload from './LiveReload.svelte';
 import RightSidebar from './RightSidebar.svelte';
@@ -253,6 +254,26 @@ describe('composer', () => {
   });
 
   describe('drafts', () => {
+    it('stay with the session it was opened for when its prop changes on the way out', async () => {
+      const release = hold('/api/chat?');
+      const first = await open();
+      type('failed');
+      submit();
+      await settle();
+      type('unsent');
+      void first.rerender({ sessionId: `next-${sessionId}` });
+      first.unmount();
+      release({ error: 'boom' }, 500);
+      await settle();
+
+      const next = render(ChatComposer, { sessionId: `next-${sessionId}`, cwd: '/repo' });
+      await settle();
+      expect(q('#pi-chat-message').value).toBe('');
+      next.unmount();
+      await open();
+      expect(q('#pi-chat-message').value).toBe('failed\n\nunsent');
+    });
+
     it('come back with text, image and quote, and never on the other machine', async () => {
       const first = await open();
       type('unsent');
@@ -496,6 +517,17 @@ describe('scratchpad', () => {
     await settle();
     expect(sent('/api/scratchpad', 'GET')).toHaveLength(1);
   });
+
+  // Svelte props are live: during a keyed teardown they already hold the next
+  // session's values.
+  it('saves to the project it was opened for when its prop changes on the way out', async () => {
+    const view = open();
+    type('last words');
+    void view.rerender({ projectPath: '/other' });
+    view.unmount();
+    await settle();
+    expect(sent('/api/scratchpad').map(({ body }) => JSON.parse(body).project)).toEqual(['/repo']);
+  });
 });
 
 describe('btw', () => {
@@ -563,6 +595,42 @@ describe('btw', () => {
     other.unmount();
     await open();
     expect(q('#pi-btw-input').value).toBe('do not lose me');
+  });
+
+  it('keeps that message for its own session when the prop changes on the way out', async () => {
+    answers.push(['/api/btw?', () => reply({ sessionId: 'btw.jsonl' })]);
+    const release = hold('/api/chat?');
+    const first = await open();
+    await send('mine');
+    void first.rerender({ parentId: `next-${sessionId}` });
+    first.unmount();
+    release({ error: 'boom' }, 500);
+    await settle();
+    await open();
+    expect(q('#pi-btw-input').value).toBe('mine');
+  });
+});
+
+describe('annotations', () => {
+  it('a delete that returns after leaving does not load the next session', async () => {
+    document.body.innerHTML = '<div id="messages"></div>';
+    const scopes = [q('#messages')];
+    let deleted;
+    const api = {
+      list: vi.fn(async () => [{ id: 'a1', anchorId: 'x', text: 'note' }]),
+      remove: vi.fn(() => new Promise((resolve) => (deleted = resolve))),
+    };
+    const nextApi = { list: vi.fn(async () => []) };
+    const view = render(AnnotationLayer, { api, scopes });
+    await settle();
+    q('[data-action="delete"]').click();
+    void view.rerender({ api: nextApi, scopes });
+    view.unmount();
+    nextApi.list.mockClear();
+    deleted();
+    await settle();
+    expect(api.remove).toHaveBeenCalledWith('a1');
+    expect(nextApi.list).not.toHaveBeenCalled();
   });
 });
 
