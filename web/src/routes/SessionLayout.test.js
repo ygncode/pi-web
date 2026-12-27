@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushSync } from 'svelte';
 import { render } from '@testing-library/svelte';
 import SessionLayout from './SessionLayout.svelte';
-import { resetMachineSessionsForTests } from '../index/machine-sessions.svelte.js';
+import { machineSessions, resetMachineSessionsForTests } from '../index/machine-sessions.svelte.js';
 
 const HOLD_MS = 300;
 const PLACEHOLDER_DELAY_MS = 200;
@@ -149,4 +149,22 @@ describe('a move to a session that is already loaded', () => {
     observer.disconnect();
     expect([...seen].join()).not.toContain('hello a');
   });
+});
+
+it('joins the list load that opening the machine menu started', async () => {
+  const lists = () => fetch.mock.calls.filter(([url]) => url === '/m/pirc/api/session-index');
+  let answer;
+  const respond = fetch.getMockImplementation();
+  fetch.mockImplementation(async (url) => {
+    if (url === '/m/pirc/api/session-index') await new Promise((resolve) => (answer = resolve));
+    return respond(url);
+  });
+  const { index } = machineSessions('pirc');
+  const underWay = index.refresh();
+  render(SessionLayout, { props: { machineId: 'pirc', waiting: true } });
+  flushSync();
+  answer();
+  await wait(20);
+  expect(lists()).toHaveLength(1);
+  await underWay;
 });
