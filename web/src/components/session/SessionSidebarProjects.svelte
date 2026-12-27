@@ -9,6 +9,7 @@
   import { getSpinnerConfig } from '../../session/live/chat-preview.js';
   import { defaultCreateSession } from '../../index/sessions.js';
   import { listedMachines } from '../machines/machine-entries.js';
+  import MachineSwitcher from '../machines/MachineSwitcher.svelte';
   import SidebarArchive from './SidebarArchive.svelte';
   import SidebarMachineGroup from './SidebarMachineGroup.svelte';
   import SidebarProjectList from './SidebarProjectList.svelte';
@@ -96,6 +97,7 @@
   <span>
     {t('session.projectsStatus', { loaded: projectCount, total: projectCount })}
   </span>
+  <MachineSwitcher />
   <a
     href={pageUrl('/settings', pageMachineId())}
     class="sidebar-settings-link"

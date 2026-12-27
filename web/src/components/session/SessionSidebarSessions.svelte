@@ -30,6 +30,7 @@
   import { sessionRuntime } from '../../session/session-runtime.js';
   import { renameSessionRow, runArchiveAction } from '../../session/sidebar-actions.svelte.js';
   import MachineLabel from '../machines/MachineLabel.svelte';
+  import MachineSwitcher from '../machines/MachineSwitcher.svelte';
   import { listedMachines } from '../machines/machine-entries.js';
   import RowMenu from './RowMenu.svelte';
 
@@ -474,6 +475,7 @@
       total: totalSessions,
     })}
   </span>
+  <MachineSwitcher />
   <span class="sidebar-session-pagination">
     <button
       type="button"
