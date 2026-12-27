@@ -28,8 +28,9 @@
   import { resetSessionRuntime } from '../session/session-runtime.js';
   import { resetSessionRuntimeContext } from '../session/session-runtime-context.js';
   import { sessionTitle } from '../session/session-title.svelte.js';
-  import { writeSessionCache } from '../shared/route-cache.js';
+  import { forgetSessionCache, writeSessionCache } from '../shared/route-cache.js';
   import { currentMachineId, pageUrl } from '../shared/machine.js';
+  import { machineGeneration } from '../shared/machine-generation.svelte.js';
   import { setViewMachine } from '../shared/view-machine.svelte.js';
   import SessionPlaceholder from '../components/session/SessionPlaceholder.svelte';
   import { t } from '../shared/i18n.js';
@@ -51,6 +52,7 @@
   const machineId = untrack(() => machineIdProp);
   const sessionId = untrack(() => sessionIdProp);
   setViewMachine(machineId);
+  const generation = untrack(() => machineGeneration(machineId));
 
   // The reactive session model (docs/dev/svelte-migration-plan.md): created once
   // and provided via context so descendant components read from it. Hydrated
@@ -111,7 +113,18 @@
           locationSearch,
           windowImpl: window,
         });
-        createLiveSessionRuntime({ sessionModel, contentRuntime, documentImpl: document });
+        createLiveSessionRuntime({
+          sessionModel,
+          contentRuntime,
+          documentImpl: document,
+          // Deleted elsewhere since this tab last showed it.
+          onSessionGone: () => {
+            if (!active) return;
+            loadedData = null;
+            forgetSessionCache(machineId, sessionId);
+            error = t('session.notFound');
+          },
+        });
         onSessionReady({ machineId, sessionId, cwd, model: sessionModel });
         loading = false;
         await tick();
@@ -147,7 +160,7 @@
 
     return () => {
       active = false;
-      if (loadedData) {
+      if (loadedData && machineGeneration(machineId) === generation) {
         writeSessionCache(machineId, sessionId, {
           ...loadedData,
           ...$state.snapshot({

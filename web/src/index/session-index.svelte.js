@@ -59,15 +59,6 @@ export class SessionIndex {
     this.#fetchSnapshot = fetchSnapshot;
   }
 
-  // Forgets everything, as if it had never been loaded.
-  clear() {
-    this.#sessions = new Map();
-    this.#projects = new Map();
-    this.#epoch = '';
-    this.loaded = false;
-    this.error = '';
-  }
-
   session(id) {
     return this.#sessions.get(id);
   }

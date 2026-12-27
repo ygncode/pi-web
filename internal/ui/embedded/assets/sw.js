@@ -94,7 +94,11 @@ self.addEventListener('notificationclick', (event) => {
     } catch (_) {}
     const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const client of all) {
-      if (client.url.includes(target) && 'focus' in client) {
+      // Exactly this pi-web's page: /m/<id>/session?id=… is another machine's.
+      const { pathname, searchParams } = new URL(client.url);
+      const showsTarget =
+        !sessionId || (pathname === '/session' && searchParams.get('id') === sessionId);
+      if (showsTarget && 'focus' in client) {
         return client.focus();
       }
     }

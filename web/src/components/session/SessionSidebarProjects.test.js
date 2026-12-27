@@ -7,7 +7,7 @@ import { loadedIndex, row } from '../../index/session-index.test-helpers.js';
 import { otherMachines, showAllMachines } from '../../index/other-machines.svelte.js';
 import { SessionIndex } from '../../index/session-index.svelte.js';
 import { prefetchSession, prefetchSessionSoon } from '../../routes/session-prefetch.js';
-import { machineSessions } from '../../index/machine-sessions.svelte.js';
+import { resetMachineSessionsForTests } from '../../index/machine-sessions.svelte.js';
 import { pirc, resetMachines, setMachines } from '../machines/machines.test-helpers.js';
 
 vi.mock('../../routes/session-prefetch.js', () => ({
@@ -30,7 +30,7 @@ const twoProjects = () =>
 
 // Open folders are remembered per machine for the life of the page.
 afterEach(() => {
-  for (const id of ['', 'pirc']) machineSessions(id).reset();
+  resetMachineSessionsForTests();
 });
 
 describe('SessionSidebarProjects', () => {
@@ -281,6 +281,29 @@ describe('SessionSidebarProjects with every machine', () => {
     await userEvent.click(within(group('pirc')).getByRole('button', { name: 'More actions' }));
     await userEvent.click(screen.getByRole('menuitem', { name: 'New' }));
     expect(createSession).toHaveBeenCalledWith('/repo/a', 'pirc');
+  });
+
+  it('opens a new session only if the user has not opened something else meanwhile', async () => {
+    const { index } = await twoMachines();
+    const pushState = vi.spyOn(window.history, 'pushState');
+    const startOne = async () => {
+      await userEvent.click(within(group('pirc')).getByRole('button', { name: 'More actions' }));
+      await userEvent.click(screen.getByRole('menuitem', { name: 'New' }));
+    };
+    let finish;
+    const createSession = vi.fn(() => new Promise((resolve) => (finish = resolve)));
+    render(SessionSidebarProjects, { props: { cwd: '/repo/a', index, createSession } });
+    await startOne();
+    window.history.replaceState({}, '', '/session?id=elsewhere');
+    finish({ id: 'new' });
+    await waitFor(() => expect(createSession).toHaveBeenCalledOnce());
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(pushState).not.toHaveBeenCalled();
+
+    await startOne();
+    finish({ id: 'new' });
+    await waitFor(() => expect(pushState).toHaveBeenCalledWith({}, '', '/m/pirc/session?id=new'));
+    pushState.mockRestore();
   });
 
   it('shows no machine headings when the view is off', async () => {

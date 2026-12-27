@@ -1,5 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { machineSessions, resetMachineSessionsForTests } from './machine-sessions.svelte.js';
+import { raiseMachineGeneration } from '../shared/machine-generation.svelte.js';
 import { row } from './session-index.test-helpers.js';
 
 afterEach(() => {
@@ -58,15 +59,19 @@ it('starts at the session last open there, else at the newest one that exists', 
   expect(hub.startSessionId()).toBe('old');
 });
 
-it('remembers nothing after a reset', async () => {
-  serve({ '/m/pirc/api/session-index': [row('s')] });
-  const pirc = machineSessions('pirc');
-  await pirc.index.refresh();
-  pirc.open('s');
-  pirc.cwd = '/r';
-  pirc.reset();
-  expect(pirc.index.loaded).toBe(false);
-  expect(pirc.index.session('s')).toBeUndefined();
-  expect(pirc.startSessionId()).toBe('');
-  expect(pirc.cwd).toBe('');
+it('starts afresh when another computer answers under the id', async () => {
+  let answer;
+  vi.stubGlobal('fetch', () => new Promise((resolve) => (answer = resolve)));
+  const old = machineSessions('pirc');
+  const loading = old.index.refresh();
+  old.open('s');
+  old.cwd = '/r';
+  raiseMachineGeneration('pirc');
+  const fresh = machineSessions('pirc');
+  // The old computer's list arrives only now.
+  answer(Response.json({ epoch: 'e', seq: 1, projects: [], sessions: [row('s')] }));
+  await loading;
+  expect(fresh.index.session('s')).toBeUndefined();
+  expect(fresh.startSessionId()).toBe('');
+  expect(fresh.cwd).toBe('');
 });

@@ -150,4 +150,56 @@ describe('createScratchpadController', () => {
     expect(scratchpad.applyRemote('ignored')).toBe(false);
     expect(textarea.value).toBe('local edit');
   });
+
+  describe('typing while the notes load', () => {
+    function setup(initial = '') {
+      const textarea = document.createElement('textarea');
+      textarea.value = initial;
+      let answer;
+      const fetchImpl = vi.fn((url, init) =>
+        init?.method === 'POST'
+          ? Promise.resolve(Response.json({}))
+          : new Promise((resolve) => (answer = resolve)),
+      );
+      const controller = createScratchpadController({
+        projectPath: '/repo',
+        machineId: 'pirc',
+        textarea,
+        fetchImpl,
+      });
+      const saved = () =>
+        fetchImpl.mock.calls
+          .filter(([, init]) => init?.method === 'POST')
+          .map(([url, init]) => [url, JSON.parse(init.body).content]);
+      return {
+        textarea,
+        controller,
+        saved,
+        answer: (content) => answer(Response.json({ content })),
+      };
+    }
+
+    it('keeps what was typed and saves it, also after leaving', async () => {
+      const { textarea, controller, saved, answer } = setup('notes');
+      controller.adoptCurrentValue();
+      const leave = controller.bind();
+      const loading = controller.load();
+      textarea.value = 'notes, and more';
+      leave();
+      answer('notes');
+      await loading;
+      expect(textarea.value).toBe('notes, and more');
+      expect(saved()).toEqual([['/m/pirc/api/scratchpad', 'notes, and more']]);
+    });
+
+    it('does not replace notes that were never shown', async () => {
+      const { textarea, controller, saved, answer } = setup();
+      const loading = controller.load();
+      textarea.value = 'typed first';
+      answer('older notes');
+      await loading;
+      expect(textarea.value).toBe('older notes\ntyped first');
+      expect(saved()).toEqual([['/m/pirc/api/scratchpad', 'older notes\ntyped first']]);
+    });
+  });
 });

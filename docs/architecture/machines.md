@@ -225,8 +225,10 @@ open confirmation is answered with no.
 | Session page | Rebuilt, keyed by machine and session id |
 | Settings and Schedules page | Rebuilt per machine |
 
-A machine that is removed, or gets another URL, may be a different computer: what was
-remembered under its id is dropped, except drafts.
+A machine that is removed, or gets another URL, may be a different computer. Its id's
+generation goes up (`machine-generation.svelte.js`): lists, caches and prefetches of the
+old one are dropped, also when they arrive late, and an open session page is built
+again. Drafts stay.
 
 Choosing a machine opens the session last open there in this tab, else its newest.
 Pointing at a machine or session prefetches what it will show; on another machine only

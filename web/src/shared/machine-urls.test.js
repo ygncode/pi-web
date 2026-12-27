@@ -239,6 +239,21 @@ function callsWithoutMachine(sources) {
   );
 }
 
+/** Event subscriptions inside a view that do not say of which machine. */
+function subscriptionsWithoutMachine(sources) {
+  return Object.entries(sources).flatMap(([file, source]) =>
+    parseSource(file, source)
+      .nodes.filter(
+        (node) =>
+          source.includes('viewMachine()') &&
+          node.type === 'CallExpression' &&
+          ['createAppEvents', 'createStatusEvents'].includes(node.callee.name) &&
+          !node.arguments[0]?.properties?.some((property) => property.key?.name === 'machineId'),
+      )
+      .map((node) => `${file} ${node.callee.name}()`),
+  );
+}
+
 function filesImporting(name, sources) {
   return Object.entries(sources)
     .filter(([file, source]) =>
@@ -367,10 +382,17 @@ it('reports a URL that does not say on which machine', () => {
   expect(callsWithoutMachine({ 'a.js': code })).toEqual(['a.js:1 apiUrl()', 'a.js:3 pageUrl()']);
 });
 
+it('reports an event subscription in a view that does not say of which machine', () => {
+  const code = (options) => `const machineId = viewMachine();\ncreateAppEvents({ ${options} });`;
+  expect(subscriptionsWithoutMachine({ 'a.js': code("event: 'x'") })).toHaveLength(1);
+  expect(subscriptionsWithoutMachine({ 'a.js': code("event: 'x', machineId") })).toEqual([]);
+});
+
 it('every URL in the live app names the right machine', () => {
   const sources = appSources();
   expect(findProblems(sources)).toEqual([]);
   expect(callsWithoutMachine(sources)).toEqual([]);
+  expect(subscriptionsWithoutMachine(sources)).toEqual([]);
   // Parsing every source file is slow on a busy computer.
 }, 30_000);
 

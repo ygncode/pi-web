@@ -5,6 +5,7 @@
 import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 import { getJSON } from '../shared/api.js';
 import { apiUrl } from '../shared/machine.js';
+import { machineGeneration } from '../shared/machine-generation.svelte.js';
 import { SessionIndex } from './session-index.svelte.js';
 
 class MachineSessions {
@@ -54,16 +55,6 @@ class MachineSessions {
     if (id !== this.openSessionId) this.unseenDone.add(id);
   }
 
-  // Another computer answers under this machine's id from now on.
-  reset() {
-    this.running.clear();
-    this.unseenDone.clear();
-    this.expandedProjects.clear();
-    this.cwd = '';
-    this.lastSessionId = '';
-    this.index.clear();
-  }
-
   // The session to show when the user chooses this machine: the one last open
   // here, else the most recent. '' when that is not known without asking.
   startSessionId() {
@@ -75,9 +66,12 @@ class MachineSessions {
 // eslint-disable-next-line svelte/prefer-svelte-reactivity -- entries are only ever added, never replaced
 const byMachine = new Map();
 
+// A new generation gets a new entry; a list still loading for the old computer
+// arrives in the old one.
 export function machineSessions(machineId) {
-  if (!byMachine.has(machineId)) byMachine.set(machineId, new MachineSessions(machineId));
-  return byMachine.get(machineId);
+  const key = `${machineGeneration(machineId)}/${machineId}`;
+  if (!byMachine.has(key)) byMachine.set(key, new MachineSessions(machineId));
+  return byMachine.get(key);
 }
 
 export function resetMachineSessionsForTests() {

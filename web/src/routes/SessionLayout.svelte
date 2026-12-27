@@ -36,6 +36,7 @@
   import { latestSessionUrl } from '../index/home-view.js';
   import { prefetchSession } from './session-prefetch.js';
   import { pageUrl } from '../shared/machine.js';
+  import { machineGeneration } from '../shared/machine-generation.svelte.js';
 
   let {
     machineId = '',
@@ -216,7 +217,7 @@
   {#if shown.waiting}
     <SessionPlaceholder {machineId} {sessionId} />
   {:else if shown.sessionId}
-    {#key `${shown.machineId}/${shown.sessionId}/${attempt}`}
+    {#key `${shown.machineId}/${machineGeneration(shown.machineId)}/${shown.sessionId}/${attempt}`}
       <SessionPage
         machineId={shown.machineId}
         sessionId={shown.sessionId}

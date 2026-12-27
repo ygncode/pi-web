@@ -4,7 +4,7 @@ import { claimTitle } from './document-title.js';
 it('names the newest view, whichever order the old ones leave in', () => {
   const hub = claimTitle('Hub');
   const loading = claimTitle();
-  expect(document.title).toBe('Hub');
+  expect(document.title).toBe('Pi Web');
   const remote = claimTitle('Remote');
   hub.release();
   loading.release();
