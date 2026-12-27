@@ -14,7 +14,7 @@ const TPS = { key: 'tps', text: '52 tok/s', updatedAt: Date.now() };
 const okResponse = (data) => ({ ok: true, json: () => Promise.resolve(data) });
 
 function storeWith(statuses, fetchImpl = vi.fn()) {
-  const store = new ExtensionStatusStore({ sessionId: 'a b.jsonl', fetchImpl });
+  const store = new ExtensionStatusStore({ sessionId: 'a b.jsonl', machineId: '', fetchImpl });
   store.replace(statuses);
   return store;
 }

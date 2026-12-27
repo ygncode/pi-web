@@ -26,6 +26,7 @@ describe('createScratchpadController', () => {
     });
     const scratchpad = createScratchpadController({
       projectPath: '/proj a',
+      machineId: '',
       textarea,
       statusEl,
       fetchImpl,
@@ -46,6 +47,7 @@ describe('createScratchpadController', () => {
     const fetchImpl = vi.fn().mockResolvedValue({ ok: true, json: async () => ({}) });
     const scratchpad = createScratchpadController({
       projectPath: '/proj',
+      machineId: '',
       textarea,
       statusEl,
       fetchImpl,
@@ -77,6 +79,7 @@ describe('createScratchpadController', () => {
     });
     const scratchpad = createScratchpadController({
       projectPath: '/proj',
+      machineId: '',
       textarea,
       statusEl,
       fetchImpl,
@@ -113,6 +116,7 @@ describe('createScratchpadController', () => {
       .mockResolvedValueOnce({ ok: false, status: 500 });
     const scratchpad = createScratchpadController({
       projectPath: '/proj',
+      machineId: '',
       textarea,
       statusEl,
       fetchImpl,
@@ -132,6 +136,7 @@ describe('createScratchpadController', () => {
     const { textarea, statusEl } = renderScratchpad('saved');
     const scratchpad = createScratchpadController({
       projectPath: '/proj',
+      machineId: '',
       textarea,
       statusEl,
     });

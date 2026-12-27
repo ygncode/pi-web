@@ -29,7 +29,7 @@ describe('btw events', () => {
   it('creates encoded EventSource URLs', () => {
     const instances = [];
     const EventSourceImpl = fakeEventSourceClass(instances);
-    const source = createBtwEventSource('parent session.jsonl', { EventSourceImpl });
+    const source = createBtwEventSource('parent session.jsonl', { machineId: '', EventSourceImpl });
     expect(source.url).toBe('/events?id=parent%20session.jsonl');
   });
 
@@ -40,6 +40,7 @@ describe('btw events', () => {
     const onChatPreview = vi.fn();
     const source = setupBtwSessionEvents({
       sessionId: 's1.jsonl',
+      machineId: '',
       EventSourceImpl,
       onReload,
       onChatPreview,
@@ -56,8 +57,12 @@ describe('btw events', () => {
   });
 
   it('returns null when session events cannot be opened', () => {
-    expect(setupBtwSessionEvents({ sessionId: '', EventSourceImpl: class {} })).toBe(null);
-    expect(setupBtwSessionEvents({ sessionId: 's1', EventSourceImpl: null })).toBe(null);
+    expect(setupBtwSessionEvents({ sessionId: '', machineId: '', EventSourceImpl: class {} })).toBe(
+      null,
+    );
+    expect(setupBtwSessionEvents({ sessionId: 's1', machineId: '', EventSourceImpl: null })).toBe(
+      null,
+    );
   });
 
   it('wires parent btw-changed events', () => {
@@ -66,6 +71,7 @@ describe('btw events', () => {
     const onChanged = vi.fn();
     const source = setupBtwParentEvents({
       parentTopic: 'parent.jsonl',
+      machineId: '',
       EventSourceImpl,
       onChanged,
     });
