@@ -10,12 +10,7 @@
   import SessionEntry from './SessionEntry.svelte';
 
   // With an enabled `activity`, thoughts and tool calls show as one line per run.
-  let {
-    model = getSessionModel(),
-    activity = null,
-    afterRender = null,
-    live = false,
-  } = $props();
+  let { model = getSessionModel(), activity = null, afterRender = null, live = false } = $props();
 
   let containerEl = $state(null);
 

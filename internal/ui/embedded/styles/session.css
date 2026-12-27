@@ -3327,6 +3327,11 @@
       display: none;
     }
 
+    /* The line of a live run says what the agent is doing. */
+    #messages:has(.activity[data-live]) .chat-preview-waiting {
+      display: none;
+    }
+
     .chat-preview-stream .preview-label {
       color: var(--muted);
       font-size: 11px;
@@ -3534,7 +3539,8 @@
 
     /* Highlight effect for deep-linked messages */
     .user-message.highlight,
-    .assistant-message.highlight {
+    .assistant-message.highlight,
+    .activity.highlight {
       animation: highlight-pulse 2s ease-out;
     }
 
@@ -3603,6 +3609,250 @@
     }
     .message-timestamp + .tool-call-collapsed {
       padding-top: 0;
+    }
+
+    /* ── Activity view: a run of thoughts and tool calls as one line ── */
+    .activity-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      padding: 6px var(--line-height);
+      border: 1px solid transparent;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      text-align: start;
+      cursor: pointer;
+    }
+
+    .activity-line:hover { background: var(--hover); }
+    .activity-line[aria-expanded="true"] {
+      background: var(--selectedBg);
+      border-color: var(--dim);
+      color: var(--text);
+    }
+
+    .activity-line:focus-visible,
+    .step-toggle:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    .activity-summary {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .activity[data-live] .activity-summary {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text);
+    }
+
+    .activity-object,
+    .step-object { font-family: var(--font-code); }
+    .activity-failed,
+    .step-failure { color: var(--error); }
+    .activity-spinner {
+      flex: none;
+      color: var(--accent);
+      text-align: center;
+    }
+
+    .activity-time,
+    .step-time {
+      flex: none;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .activity-chevron,
+    .step-chevron {
+      flex: none;
+      display: flex;
+      color: var(--muted);
+    }
+
+    .activity-thought {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+      overflow: hidden;
+      margin: 4px var(--line-height) 0;
+      color: var(--thinkingText);
+      font-style: italic;
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+    }
+
+    .steps-panel {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      font-size: 12px;
+    }
+
+    .steps-empty {
+      padding: 24px 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .steps {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .step {
+      position: relative;
+      padding-inline-start: 26px;
+      padding-bottom: 6px;
+    }
+
+    .step-icon {
+      position: absolute;
+      inset-inline-start: 5px;
+      top: 8px;
+      display: flex;
+      color: var(--muted);
+    }
+
+    .step[data-status="failed"] .step-icon,
+    .step[data-status="interrupted"] .step-icon { color: var(--error); }
+    .step[data-status="cancelled"] .step-failure { color: var(--muted); }
+    .step[data-status="running"] .step-icon {
+      color: var(--accent);
+      animation: step-running 1.6s ease-in-out infinite;
+    }
+
+    @keyframes step-running {
+      50% { opacity: 0.35; }
+    }
+
+    .step:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      inset-inline-start: 11.5px;
+      top: 27px;
+      bottom: -4px;
+      width: 1px;
+      background: var(--dim);
+    }
+
+    .step-toggle {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto auto;
+      align-items: center;
+      column-gap: 6px;
+      width: 100%;
+      padding: 5px 6px;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--text);
+      font: inherit;
+      text-align: start;
+      cursor: pointer;
+    }
+
+    .step-toggle:hover { background: var(--hover); }
+    .step-title,
+    .step-preview {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .step-title { font-weight: 600; }
+    .step-object { font-weight: 400; }
+    .step-failure { grid-column: 2; }
+    .step-time { grid-column: 3; }
+    .step-chevron { grid-column: 4; }
+    .step-toggle[aria-expanded="true"] .step-chevron { transform: rotate(180deg); }
+    .step-preview {
+      grid-column: 1 / -1;
+      color: var(--muted);
+    }
+
+    .step-body { padding: 2px 6px 8px; }
+    .step-section { margin-top: 6px; }
+    .step-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--muted);
+    }
+
+    .step-copy,
+    .step-show-all {
+      padding: 4px;
+      border: 0;
+      border-radius: 3px;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      cursor: pointer;
+    }
+    .step-copy { display: flex; }
+    .step-copy:hover,
+    .step-show-all:hover { color: var(--text); background: var(--hover); }
+
+    .step-code {
+      margin: 2px 0;
+      padding: 8px;
+      border-radius: 4px;
+      background: var(--code-bg, var(--container-bg));
+      color: var(--toolOutput);
+      font-family: var(--font-code);
+      line-height: 1.5;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .step-code code {
+      padding: 0;
+      background: none;
+      font: inherit;
+    }
+    .step-code.clipped {
+      max-height: calc(20 * 1.5em);
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(#000 80%, transparent);
+      mask-image: linear-gradient(#000 80%, transparent);
+    }
+
+    .step-thought {
+      color: var(--thinkingText);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .step-image {
+      max-width: 100%;
+      margin-top: 6px;
+      border-radius: 4px;
+      cursor: zoom-in;
+    }
+
+    .step-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .step-actions button {
+      position: static;
+      opacity: 1;
+    }
+
+    .steps-sheet-title { font-weight: 600; }
+    .steps-sheet-panel .steps-panel { font-size: 13px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .step[data-status="running"] .step-icon { animation: none; }
     }
 
     /* Each tool call renders a hidden ".tool-call-collapsed" placeholder right

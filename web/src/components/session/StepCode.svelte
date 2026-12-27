@@ -45,7 +45,10 @@
     >
   </div>
   {#key text}
-    <pre class="step-code" class:clipped={isLong && !isWhole}>{#if isDiff}{#each text.split('\n') as line, index (index)}<span
+    <pre
+      class="step-code"
+      class:clipped={isLong &&
+        !isWhole}>{#if isDiff}{#each text.split('\n') as line, index (index)}<span
             class={diffClass(line)}>{line}{'\n'}</span
           >{/each}{:else if highlighted}<code
           class="hljs"

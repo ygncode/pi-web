@@ -45,6 +45,10 @@ function readSessionMap(storage) {
   }
 }
 
+/** The key of a session's saved toggles; the same session id can exist on two machines. */
+export const toggleSessionKey = (machineId, sessionId) =>
+  machineId ? JSON.stringify([machineId, sessionId]) : sessionId;
+
 // loadToggleState builds the initial header-toggle state in three layers:
 // 1. Hardcoded defaults (toggleStateDefaults).
 // 2. Server-backed per-user defaults (TOGGLE_DEFAULT_SETTING_KEYS), already

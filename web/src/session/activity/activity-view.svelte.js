@@ -6,6 +6,8 @@ import { sessionRuntime } from '../session-runtime.js';
 import { squash } from '../annotations/annotation-range.js';
 import { buildRows, indexToolResults, keepUnchangedRows, resultText } from './activity-rows.js';
 
+const LATE_RESULTS_MS = 1500;
+
 const stepText = (step) =>
   step.kind === 'thought'
     ? step.text
@@ -16,12 +18,14 @@ const stepText = (step) =>
 export class ActivityView {
   #model;
   #previousRows = [];
+  #idleTimer;
 
   enabled = $state(true);
   // 'running', 'idle' or 'unknown', see buildRows().
   runState = $state('unknown');
-  // The preview shows the text the agent is writing, so its last run is over.
-  answering = $state(false);
+  // Below the entries, the chat shows text being written or a message just sent, so
+  // the last run is over.
+  hasNewerContent = $state(false);
 
   isOpen = $state(false);
   isNarrow = $state(false);
@@ -35,17 +39,19 @@ export class ActivityView {
   #results = $derived(indexToolResults(this.#model.entries));
   rows = $derived.by(() => {
     if (!this.enabled) return [];
-    const isAnswering = this.answering && this.runState === 'running';
+    const isOver = this.hasNewerContent && this.runState === 'running';
     const rows = buildRows(this.#model.activePath, {
       results: this.#results,
-      runState: isAnswering ? 'unknown' : this.runState,
+      runState: isOver ? 'unknown' : this.runState,
     });
     this.#previousRows = keepUnchangedRows(this.#previousRows, rows);
     return this.#previousRows;
   });
+  // Without a choice of the user, the newest run.
   openRun = $derived(
-    this.isOpen && this.enabled
-      ? this.rows.find((row) => row.steps?.some((step) => step.id === this.#openAt))
+    this.isOpen
+      ? this.rows.find((row) => row.steps?.some((step) => step.id === this.#openAt)) ||
+          this.rows.findLast((row) => row.kind === 'activity')
       : undefined,
   );
 
@@ -59,14 +65,21 @@ export class ActivityView {
     else this.#open(run);
   }
 
-  openNewest() {
-    const run = this.rows.findLast((row) => row.kind === 'activity');
-    if (run) this.#open(run);
-    else this.isOpen = true;
+  close() {
+    if (this.isNarrow) this.isOpen = false;
+    else sessionRuntime.rightSidebar?.hideSteps();
   }
 
-  close() {
-    this.isOpen = false;
+  setRunState(state) {
+    clearTimeout(this.#idleTimer);
+    const justEnded = state === 'idle' && this.runState === 'running';
+    this.runState = justEnded ? 'unknown' : state;
+    // The last results can reach the page after the news that the run ended.
+    if (justEnded) this.#idleTimer = setTimeout(() => (this.runState = 'idle'), LATE_RESULTS_MS);
+  }
+
+  dispose() {
+    clearTimeout(this.#idleTimer);
   }
 
   toggleStep(step) {
@@ -75,9 +88,13 @@ export class ActivityView {
 
   #open(run, step, showsAll = false) {
     if (this.openRun !== run) this.expanded.clear();
-    if (this.isNarrow) sessionRuntime.rightSidebar?.collapse();
     this.#openAt = run.id;
-    this.isOpen = true;
+    if (this.isNarrow) {
+      sessionRuntime.rightSidebar?.collapse();
+      this.isOpen = true;
+    } else {
+      sessionRuntime.rightSidebar?.showSteps();
+    }
     if (step) this.expanded.add(step.id);
     this.requested = step ? { id: step.id, showsAll } : null;
   }

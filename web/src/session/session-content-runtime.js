@@ -136,10 +136,10 @@ export function wireSessionContentRuntime({
     };
   }
 
-  // One delegated handler for the per-entry copy/fork/label buttons; survives the
-  // reactive re-renders of #messages.
-  const messagesEl = documentImpl.getElementById('messages');
-  const onMessagesClick = (e) => {
+  // One delegated handler for the per-entry copy/fork/label buttons in the chat and
+  // in the Steps panel; survives their re-renders.
+  const onEntryAction = (e) => {
+    if (!e.target.closest?.('#messages, .steps-panel')) return;
     const copyMessageBtn = e.target.closest?.('.copy-message-btn');
     if (copyMessageBtn) {
       e.stopPropagation();
@@ -175,14 +175,14 @@ export function wireSessionContentRuntime({
       labelEntry(labelBtn.dataset.entryId);
     }
   };
-  messagesEl?.addEventListener('click', onMessagesClick);
+  documentImpl.addEventListener('click', onEntryAction);
 
   return {
     sessionFormat,
     dispose: () => {
       disposed = true;
       if (openForkQuestions) settleConfirm(false);
-      messagesEl?.removeEventListener('click', onMessagesClick);
+      documentImpl.removeEventListener('click', onEntryAction);
       if (previousDownloadSessionJson === undefined) delete target.downloadSessionJson;
       else target.downloadSessionJson = previousDownloadSessionJson;
     },

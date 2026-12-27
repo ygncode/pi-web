@@ -17,7 +17,9 @@ it('shows the command and its output', () => {
 });
 
 it('shows files in their language, and errors as plain output', () => {
-  expect(sectionsOf('read', { path: 'a.js' }, 'let a')).toEqual([['Output', 'let a', 'javascript']]);
+  expect(sectionsOf('read', { path: 'a.js' }, 'let a')).toEqual([
+    ['Output', 'let a', 'javascript'],
+  ]);
   expect(sectionsOf('read', { path: 'a.js' }, 'ENOENT', { status: 'failed' })).toEqual([
     ['Output', 'ENOENT', undefined],
   ]);
@@ -29,7 +31,9 @@ it('shows files in their language, and errors as plain output', () => {
 it('shows the changes of an edit, or what was asked for when it failed', () => {
   const args = { path: 'a.js', edits: [] };
   const details = { diff: '-1 a\n+1 b' };
-  expect(sectionsOf('edit', args, 'ok', { details })).toEqual([['Changes', details.diff, undefined]]);
+  expect(sectionsOf('edit', args, 'ok', { details })).toEqual([
+    ['Changes', details.diff, undefined],
+  ]);
   const failed = sectionsOf('edit', args, 'No match', { status: 'failed' });
   expect(failed.map(([label]) => label)).toEqual(['Input', 'Output']);
 });

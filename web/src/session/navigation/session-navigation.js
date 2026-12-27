@@ -13,7 +13,12 @@ export function createSessionNavigator({
   findHiddenEntry = () => null,
   setTimeoutImpl = (fn, delay = 0) => setTimeout(fn, delay),
 } = {}) {
-  function navigateTo(targetId, scrollMode = 'target', scrollToEntryId = null, { openSteps = true } = {}) {
+  function navigateTo(
+    targetId,
+    scrollMode = 'target',
+    scrollToEntryId = null,
+    { openSteps = true } = {},
+  ) {
     // Updating the model's active leaf/target re-derives the path; <SessionContent>
     // re-renders #messages reactively. renderTree keeps the sidebar view state in
     // sync (filter/active highlight).

@@ -26,7 +26,12 @@
   import { addressNamesSession } from '../../session/session-address.js';
   import { viewMachine } from '../../shared/view-machine.svelte.js';
   import { sessionRuntime } from '../../session/session-runtime.js';
-  import { onMount } from 'svelte';
+  import { onDestroy, onMount, untrack } from 'svelte';
+  import { ActivityView } from '../../session/activity/activity-view.svelte.js';
+  import { loadToggleState, toggleSessionKey } from '../../session/ui/toggle-state.js';
+  import { t } from '../../shared/i18n.js';
+  import FullScreenSheet from './FullScreenSheet.svelte';
+  import StepsPanel from './StepsPanel.svelte';
 
   let {
     sessionModel,
@@ -47,6 +52,17 @@
   const machineId = viewMachine();
   const runtime = getSessionRuntime();
 
+  // Before the children mount: a link to an entry may open its step at once.
+  const activity = untrack(
+    () =>
+      new ActivityView(sessionModel, {
+        enabled: loadToggleState({ sessionId: toggleSessionKey(machineId, sessionId) })
+          .activityView,
+      }),
+  );
+  sessionRuntime.activity = activity;
+  onDestroy(() => activity.dispose());
+
   // Annotation config, supplied as props to <AnnotationLayer> (via <RightSidebar>)
   // instead of the former imperative init() up-call. The DOM anchors are resolved
   // after mount; the callbacks route through the shared session runtime.
@@ -62,7 +78,7 @@
 
   const annotationConfig = $derived({
     api: annotationApi,
-    scopes: annotationScopes,
+    scopes: [...annotationScopes, activity.panelElement],
     composerEl: annotationComposer,
     countEl: annotationCountEl,
     onSelectArtifact: (artifactId) => {
@@ -137,12 +153,31 @@
     <div id="header-container"><SessionInfoHeader model={sessionModel} /></div>
     <LoadEarlier model={sessionModel} {sessionId} navigateTo={runtime.navigateTo} />
     <div id="messages">
-      <SessionContent model={sessionModel} afterRender={contentRuntime.afterRender} live />
+      <SessionContent
+        model={sessionModel}
+        {activity}
+        afterRender={contentRuntime.afterRender}
+        live
+      />
     </div>
   </main>
   <ChatComposer {sessionId} {chatAvailable} {chatDisabledReason} {cwd} {modelLabel} />
 </div>
-<RightSidebar {scratchpad} projectPath={cwd} {annotationConfig} />
+<RightSidebar {scratchpad} projectPath={cwd} {annotationConfig} {activity} />
+<FullScreenSheet
+  bind:open={
+    () => activity.isNarrow && activity.isOpen,
+    (open) => {
+      if (!open) activity.close();
+    }
+  }
+  title={t('activity.stepsTitle')}
+  showBack={false}
+  panelClass="steps-sheet-panel"
+>
+  <div class="steps-sheet-title" aria-hidden="true">{t('activity.stepsTitle')}</div>
+  <StepsPanel {activity} />
+</FullScreenSheet>
 <ImageModal />
 
 <ShortcutsModal bind:open={sessionModals.shortcuts} />

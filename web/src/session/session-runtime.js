@@ -11,7 +11,7 @@
 export const sessionRuntime = {
   annotations: null, // { setAnnotations, reapply, refresh }
   artifacts: null, // { setArtifacts, selectArtifact, getArtifact, getCount, ... }
-  rightSidebar: null, // { toggle, open, collapse, activateTab }
+  rightSidebar: null, // { toggle, open, collapse, activateTab, showSteps, hideSteps }
   // Owned by the persistent <SessionLayout> for the whole /session visit (the
   // sidebar outlives each session), so resetSessionRuntime() leaves it alone.
   layout: null, // { isMobileLayout, closeSidebar }
