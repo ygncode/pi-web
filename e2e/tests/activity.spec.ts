@@ -168,7 +168,7 @@ test.describe("the Steps panel", () => {
 
     if (await isMobileLayout(page)) {
       await expect(page.locator("#right-tab-steps")).toHaveCount(0);
-      await page.locator(".steps-sheet-panel .pi-sheet-close-x").click();
+      await page.locator(".steps-sheet-panel .pi-sheet-back").click();
     } else {
       await expect(page.locator(".steps-sheet-panel")).toHaveCount(0);
       await expect(page.locator("#right-tab-steps")).toHaveAttribute("aria-selected", "true");
@@ -304,7 +304,7 @@ test.describe("the Steps panel", () => {
 
     const forked = page.waitForRequest((request) => request.url().includes("/api/fork-session"));
     await actions.locator(".fork-btn").click();
-    await page.getByRole("button", { name: "Fork", exact: true }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Fork", exact: true }).click();
     expect((await forked).postDataJSON()).toEqual({ entryId: thinking });
     await expect(page).not.toHaveURL(new RegExp(encodeURIComponent(id)));
   });

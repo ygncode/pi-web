@@ -3860,6 +3860,11 @@
       height: 88svh;
       border-radius: 14px 14px 0 0;
     }
+    .steps-sheet-panel .pi-sheet-body {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
     .steps-sheet-panel .steps-panel { font-size: 13px; }
 
     @media (prefers-reduced-motion: reduce) {
