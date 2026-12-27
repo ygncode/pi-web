@@ -1,4 +1,6 @@
-import { test, expect, collapseScratchpad } from "../lib/test";
+import type { Locator } from "@playwright/test";
+import { releaseRun } from "../lib/chat";
+import { test, expect, collapseScratchpad, isMobileLayout } from "../lib/test";
 import {
   buildSession,
   realWorkingDir,
@@ -68,5 +70,44 @@ test.describe("session sidebar", () => {
     await expect(indicator).toHaveClass(/sidebar-session-indicator--running/);
     await expect(indicator).toHaveCSS("font-family", /runcat/);
     await expect(indicator).not.toHaveText("");
+  });
+
+  test("the row menu sits beside the cat and the spinner, not on them", async ({
+    page,
+    sessionsDir,
+  }, testInfo) => {
+    const cwd = realWorkingDir();
+    const write = (prefix: string) =>
+      writeSession(sessionsDir, uniqueSessionName(testInfo, prefix), buildSession({ cwd }).entries);
+    const activeId = write("sidebar-menu-active");
+    const runningId = write("sidebar-menu-running");
+    await collapseScratchpad(page);
+    await page.goto(`/session?id=${encodeURIComponent(activeId)}`);
+    await expect(page.locator("#pi-chat-composer")).toHaveAttribute("data-chat-available", "true");
+    const sent = await page.request.post(`/api/chat?id=${encodeURIComponent(runningId)}`, {
+      multipart: { message: "[[slow:held]]" },
+    });
+    expect(sent.ok()).toBe(true);
+
+    const expectMenuBeside = async (row: Locator, mark: string) => {
+      const indicator = row.locator(mark);
+      await expect(indicator).toBeVisible({ timeout: 20000 });
+      await row.hover();
+      const menu = row.locator("xpath=..").locator(".row-menu-button");
+      await expect(menu).toHaveCSS("opacity", "1");
+      const [markBox, menuBox] = [(await indicator.boundingBox())!, (await menu.boundingBox())!];
+      expect(markBox.x + markBox.width).toBeLessThanOrEqual(menuBox.x);
+      expect(menuBox.x - (markBox.x + markBox.width)).toBeLessThan(12);
+    };
+
+    if (await isMobileLayout(page)) await page.locator("#tree-toggle").dispatchEvent("click");
+    for (const tab of ["sessions", "projects"]) {
+      await page.locator(`.sidebar-tab[aria-controls="sidebar-${tab}-panel"]`).click();
+      const row = (id: string) =>
+        page.locator(`#sidebar-${tab}-panel .sidebar-row-with-menu > a[href="/session?id=${encodeURIComponent(id)}"]`);
+      await expectMenuBeside(row(activeId), ".sidebar-session-indicator");
+      await expectMenuBeside(row(runningId), "[data-running-spinner]");
+    }
+    releaseRun(runningId);
   });
 });
