@@ -7,7 +7,9 @@ import {
   wrapRange,
   unwrapAll,
   applyHighlights,
+  locateAnnotation,
 } from './annotation-range.js';
+import { TERMINAL_CODES } from '../render/entry-format.js';
 
 function domWith(html) {
   const dom = new JSDOM(`<div id="messages">${html}</div>`);
@@ -153,6 +155,18 @@ describe('the same annotation in different views', () => {
     expect(marks('<div id="entry-a" data-hides-steps="true">An answer, long enough</div>')).toEqual(
       [],
     );
+  });
+
+  it.each([
+    ['made with the codes, shown without', '\x1b[32mPASS\x1b[0m one \x1b[31mFAIL', 'PASS one FAIL'],
+    ['made without the codes, shown with', 'PASS one FAIL', '\x1b[32mPASS\x1b[0m one \x1b[31mFAIL'],
+  ])('finds text with terminal codes in it: %s', (_, original, shown) => {
+    document.body.innerHTML = '<div id="scope"><div id="entry-a"></div></div>';
+    const entry = document.getElementById('entry-a');
+    entry.textContent = `start of the output\n${shown}\x1b[0m two`;
+    const range = locateAnnotation(entry, { original, startOffset: 2, endOffset: 9 });
+    const withoutCodes = (text) => text.replace(new RegExp(TERMINAL_CODES), '');
+    expect(withoutCodes(entry.textContent.slice(...range))).toBe(withoutCodes(shown));
   });
 
   it('trusts the stored offsets for a whole entry', () => {

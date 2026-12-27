@@ -993,3 +993,44 @@ test.describe("the buttons of a message", () => {
     await checkButtons(page, ids);
   });
 });
+
+test("an annotation across terminal colours marks the same text in both views", async ({ page, sessionsDir }, testInfo) => {
+  const session = activitySession();
+  const each = bash("npm test");
+  session.assistant([each]);
+  const resultId = session.result(each, "start\n\x1b[32mPASS\x1b[0m one \x1b[31mFAIL\x1b[0m two");
+  session.assistant([text("Done.")]);
+  const id = write(sessionsDir, testInfo, session);
+  // Offsets into the text each view shows for this entry.
+  const inOldView = "$ npm teststart\x1b[32mPASS\x1b[0m one \x1b[31mFAIL\x1b[0m two";
+  const annotate = (shown: string, original: string) =>
+    page.request.post(`/api/annotations?session=${encodeURIComponent(id)}`, {
+      data: {
+        anchorId: `entry-${resultId}`,
+        startOffset: shown.indexOf(original),
+        endOffset: shown.indexOf(original) + original.length,
+        kind: "comment",
+        text: original.includes("PASS") ? "from the old view" : "from the panel",
+        original,
+      },
+    });
+  expect((await annotate(inOldView, "PASS\x1b[0m one \x1b[31mFAIL")).ok()).toBe(true);
+  expect((await annotate("Commandnpm testOutputstart\nPASS one FAIL two", "FAIL two")).ok()).toBe(true);
+  // Without the codes, which have no width of their own to read.
+  const marked = (scope: string) =>
+    page.locator(scope).evaluate((el) => {
+      const texts: Record<string, string> = {};
+      for (const mark of el.querySelectorAll<HTMLElement>("mark.pi-annotation"))
+        texts[mark.dataset.annotationId!] = (texts[mark.dataset.annotationId!] || "") + mark.textContent;
+      return Object.values(texts).map((value) => value.replace(/\x1b\[\d*m/g, "")).sort();
+    });
+
+  await open(page, id);
+  await openSteps(page);
+  await toggle(steps(page).first()).click();
+  await expect.poll(() => marked(".steps-panel")).toEqual(["FAIL two", "PASS one FAIL"]);
+
+  if (await isMobileLayout(page)) await page.locator(".steps-sheet-panel .pi-sheet-back").click();
+  await page.locator('[data-action="toggle-activity"]').click();
+  await expect.poll(() => marked("#messages")).toEqual(["FAIL two", "PASS one FAIL"]);
+});

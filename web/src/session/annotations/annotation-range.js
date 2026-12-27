@@ -9,6 +9,8 @@
  * Pure and DOM-injectable for jsdom testing.
  */
 
+import { TERMINAL_CODES } from '../render/entry-format.js';
+
 const SHOW_TEXT = 0x4; // NodeFilter.SHOW_TEXT, hard-coded to avoid a global dep
 
 /** A transcript entry anchor (`entry-<id>`). */
@@ -29,8 +31,12 @@ export function isAnnotationAnchor(el) {
 
 const anchorIdOf = (el) => el?.dataset?.anchorId || el?.id || '';
 
-/** Text without whitespace: the views break the same text into lines differently. */
-export const squash = (text) => String(text || '').replace(/\s+/g, '');
+// The views break the same text into lines differently, and only the old view shows
+// terminal codes.
+const DIFFERS_BETWEEN_VIEWS = new RegExp(`${TERMINAL_CODES.source}|\\s+`, 'g');
+
+/** The part of a text that is the same in every view. */
+export const squash = (text) => String(text || '').replace(DIFFERS_BETWEEN_VIEWS, '');
 
 /**
  * Where an annotation's text is in an element, as [start, end). An entry shows
@@ -43,13 +49,16 @@ export function locateAnnotation(el, { startOffset, endOffset, original }) {
   const quote = squash(original);
   if (!quote || squash(text.slice(startOffset, endOffset)) === quote) return stored;
   const positions = [];
-  let squashed = '';
-  for (let index = 0; index < text.length; index += 1) {
-    if (/\s/.test(text[index])) continue;
-    squashed += text[index];
-    positions.push(index);
+  let index = 0;
+  const keepUntil = (end) => {
+    while (index < end) positions.push(index++);
+  };
+  for (const skipped of text.matchAll(DIFFERS_BETWEEN_VIEWS)) {
+    keepUntil(skipped.index);
+    index += skipped[0].length;
   }
-  const found = squashed.indexOf(quote);
+  keepUntil(text.length);
+  const found = squash(text).indexOf(quote);
   if (found >= 0) return [positions[found], positions[found + quote.length - 1] + 1];
   const showsWholeEntry = !el.dataset.anchorId && !el.dataset.hidesSteps;
   return showsWholeEntry ? stored : null;

@@ -2,14 +2,12 @@
 // that stay in the chat, and runs of agent work (thoughts and tool calls) that
 // become one line each. Pure; the wording is in step-words.js.
 
+import { TERMINAL_CODES } from '../render/entry-format.js';
+
 const QUESTION_TOOLS = new Set(['ask_user_question', 'pi_web_ask_user_question', 'ask_question']);
 export const isQuestionTool = (name) => QUESTION_TOOLS.has(name);
 
 const ABORTED = /(^|\n)(Command|Operation) aborted\.?\s*$/;
-
-// Terminal colours, cursor movements and window titles.
-// eslint-disable-next-line no-control-regex -- escape sequences start with a control character
-const TERMINAL_CODES = /\x1b(?:\[[0-?]*[ -/]*[@-~]|\][^\x07\x1b]*(?:\x07|\x1b\\))/g;
 
 export function resultText(result) {
   if (!Array.isArray(result?.content)) return '';
