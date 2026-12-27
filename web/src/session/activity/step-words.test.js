@@ -105,6 +105,14 @@ describe('steps', () => {
     expect(stepIcon(bash(command))).toBe(isSearch ? Search : Terminal);
   });
 
+  it('words powershell like bash', () => {
+    const failed = { output: 'no\n\nCommand exited with code 3', status: 'failed' };
+    const list = step('powershell', { command: 'Get-ChildItem' }, failed);
+    expect(titleOf(list)).toBe('Ran Get-ChildItem');
+    expect(stepFailure(list)).toBe('exit 3');
+    expect(line(list)).toBe('Ran 1 command · 1 step · 1 failed');
+  });
+
   it('names a file and previews its path', () => {
     const edit = step('edit', { path: '/home/me/app/auth.js' });
     expect(titleOf(edit)).toBe('Edited auth.js');

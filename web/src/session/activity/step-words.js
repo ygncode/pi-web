@@ -87,21 +87,26 @@ const searchTool = {
   summary: (steps) => counted('activity.searches', steps.length),
 };
 
-const TOOLS = {
-  bash: {
-    icon: (step) => (isSearch(step) ? Search : Terminal),
-    running: (step) =>
-      title(isSearch(step) ? 'activity.searching' : 'activity.running', commandOf(step)),
-    done: (step) => title(isSearch(step) ? 'activity.searched' : 'activity.ran', commandOf(step)),
-    preview: (step) => lines(resultText(step.result)).pop() || '',
-    failure: (step) => {
-      const output = resultText(step.result);
-      const [, code] = output.match(EXIT_CODE) || [];
-      if (code) return t('activity.exitCode', { code });
-      return TIMED_OUT.test(output) ? t('activity.timedOut') : '';
-    },
-    summary: (steps) => counted('activity.commands', steps.length),
+const shellTool = {
+  icon: (step) => (isSearch(step) ? Search : Terminal),
+  running: (step) =>
+    title(isSearch(step) ? 'activity.searching' : 'activity.running', commandOf(step)),
+  done: (step) => title(isSearch(step) ? 'activity.searched' : 'activity.ran', commandOf(step)),
+  preview: (step) => lines(resultText(step.result)).pop() || '',
+  failure: (step) => {
+    const output = resultText(step.result);
+    const [, code] = output.match(EXIT_CODE) || [];
+    if (code) return t('activity.exitCode', { code });
+    return TIMED_OUT.test(output) ? t('activity.timedOut') : '';
   },
+  summary: (steps) => counted('activity.commands', steps.length),
+};
+
+const SHELL_TOOLS = new Set(['bash', 'powershell']);
+
+const TOOLS = {
+  bash: shellTool,
+  powershell: shellTool,
   read: {
     ...fileTool(FileText, 'activity.reading', 'activity.read', 'activity.filesRead'),
     preview: (step) => shortenPath(pathOf(step)) + lineRange(step.call.arguments),
@@ -130,7 +135,7 @@ export const stepIcon = (step) =>
 /** The icon of a run is that of its first phrase, which counts searches as commands. */
 export function runIcon({ steps }) {
   const first = steps.find((step) => step.kind === 'call') || steps[0];
-  return first.call?.name === 'bash' ? Terminal : stepIcon(first);
+  return SHELL_TOOLS.has(first.call?.name) ? Terminal : stepIcon(first);
 }
 
 export function stepTitle(step) {

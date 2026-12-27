@@ -16,6 +16,12 @@ it('shows the command and its output', () => {
   expect(sectionsOf('bash', { command: 'ls' })).toHaveLength(1);
 });
 
+it('shows a powershell command in its language', () => {
+  expect(sectionsOf('powershell', { command: 'Get-Date' })).toEqual([
+    ['Command', 'Get-Date', 'powershell'],
+  ]);
+});
+
 it('shows files in their language, and errors as plain output', () => {
   expect(sectionsOf('read', { path: 'a.js' }, 'let a')).toEqual([
     ['Output', 'let a', 'javascript'],

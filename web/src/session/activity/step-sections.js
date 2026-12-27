@@ -11,6 +11,12 @@ const inputSection = (args) => ({
   language: 'json',
 });
 
+const commandSection = ({ command }, language) => ({
+  name: t('activity.command'),
+  text: asText(command ?? ''),
+  language,
+});
+
 const languageOf = ({ path, file_path }) => {
   const file = path ?? file_path;
   return typeof file === 'string' ? getLanguageFromPath(file) : undefined;
@@ -24,10 +30,8 @@ export function stepSections({ call, result, status }) {
   };
   const succeeded = status === 'done';
   const sections = {
-    bash: () => [
-      { name: t('activity.command'), text: asText(args.command ?? ''), language: 'bash' },
-      output,
-    ],
+    bash: () => [commandSection(args, 'bash'), output],
+    powershell: () => [commandSection(args, 'powershell'), output],
     read: () => [{ ...output, language: succeeded ? languageOf(args) : undefined }],
     write: () => [
       {
