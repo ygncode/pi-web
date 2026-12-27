@@ -35,7 +35,7 @@ describe('home view helpers', () => {
     function startList() {
       let answer;
       vi.stubGlobal('fetch', () => new Promise((resolve) => (answer = resolve)));
-      void machineSessions('pirc').index.load();
+      void machineSessions('pirc').index.refresh();
       return (list, status = 200) =>
         answer(Response.json({ epoch: 'e', seq: 1, projects: [], ...list }, { status }));
     }
@@ -90,6 +90,22 @@ describe('home view helpers', () => {
       await machineSessions('pirc').index.loading;
       answerLookup({ sessions: [] });
       await expect(url).resolves.toBe('');
+    });
+
+    it('does not open a session of the previous list when loading it again fails', async () => {
+      startList()({ sessions, projects });
+      const { index } = machineSessions('pirc');
+      await index.loading;
+      const answerList = startList();
+      let answerLookup;
+      const url = latestSessionUrl('pirc', {
+        fetchSessions: () => new Promise((resolve) => (answerLookup = resolve)),
+      });
+      answerList({ error: 'no' }, 500);
+      await index.loading;
+      expect(index.session('old')).toBeDefined();
+      answerLookup({ sessions: [{ id: 'found' }] });
+      await expect(url).resolves.toBe('/m/pirc/session?id=found');
     });
 
     it('fails when neither answers', async () => {

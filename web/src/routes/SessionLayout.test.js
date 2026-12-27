@@ -8,10 +8,12 @@ const HOLD_MS = 300;
 const PLACEHOLDER_DELAY_MS = 200;
 let release;
 let held;
+let missing;
 
 beforeEach(() => {
   release = {};
   held = new Set();
+  missing = new Set();
   window.scrollTo = vi.fn();
   vi.stubGlobal(
     'EventSource',
@@ -25,6 +27,7 @@ beforeEach(() => {
     vi.fn(async (input) => {
       const id = String(input).match(/\/api\/session\?id=(\w+)/)?.[1];
       if (!id) return Response.json({});
+      if (missing.has(id)) return Response.json({ error: 'not found' }, { status: 404 });
       if (held.has(id)) await new Promise((resolve) => (release[id] = resolve));
       const message = { role: 'user', content: `hello ${id}` };
       return Response.json({
@@ -90,6 +93,15 @@ it('keeps the header controls in place while a session loads', async () => {
   expect(buttons().some(({ disabled }) => disabled)).toBe(false);
 });
 
+it('shows why a session cannot be shown, and no loading state beside it', async () => {
+  missing.add('a');
+  render(SessionLayout, { props: { sessionId: 'a' } });
+  await vi.waitFor(() => expect(document.querySelector('.session-loading--error')).not.toBeNull());
+  await wait(PLACEHOLDER_DELAY_MS + 50);
+  expect(document.querySelectorAll('.session-loading')).toHaveLength(1);
+  expect(document.querySelectorAll('.session-header-bar')).toHaveLength(1);
+});
+
 describe('a move to a session that is already loaded', () => {
   let frames;
   let rerender;
@@ -133,6 +145,24 @@ describe('a move to a session that is already loaded', () => {
     await wait(HOLD_MS - 100);
     expect(messages()).toContain('hello c');
     await shows('a');
+  });
+
+  it('waits for the paint also at the end of several quick moves', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    try {
+      await rerender({ sessionId: 'a' });
+      vi.advanceTimersByTime(HOLD_MS - 5);
+      await rerender({ sessionId: 'b' });
+      // The hold that began with the first move is over.
+      vi.advanceTimersByTime(20);
+      flushSync();
+      expect(messages()).toContain('hello c');
+      runFrames();
+      vi.advanceTimersByTime(0);
+    } finally {
+      vi.useRealTimers();
+    }
+    await shows('b');
   });
 
   it('does not show a session the user has already moved on from', async () => {
