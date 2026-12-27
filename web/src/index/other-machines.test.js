@@ -172,8 +172,10 @@ describe('startOtherMachines', () => {
     start();
     loadList();
     const [first] = open();
-    raiseMachineGeneration('pirc');
     machinesStore.machines = [{ ...hubList[0], url: 'https://new' }, hubList[1]];
+    flushSync();
+    // The router notices the new address only after the list has changed.
+    raiseMachineGeneration('pirc');
     flushSync();
     expect(first.closed).toBe(true);
     send('pirc', 'status-snapshot', { running: ['a'] });
