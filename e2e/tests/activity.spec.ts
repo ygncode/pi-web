@@ -858,3 +858,16 @@ test("a run of another pi-web on the same files is never called failed", async (
     await stopServerAndWait(runner);
   }
 });
+
+test("the key A works after a click on a line", async ({ page, sessionsDir }, testInfo) => {
+  const { session } = shortRun();
+  await open(page, write(sessionsDir, testInfo, session));
+  test.skip(await isMobileLayout(page), "the sheet is modal");
+  await openSteps(page);
+  await expect(lines(page).first()).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expectClosed(page);
+  await page.keyboard.press("a");
+  await expect(lines(page)).toHaveCount(0);
+  await expect(page.locator("#messages .tool-execution").first()).toBeVisible();
+});

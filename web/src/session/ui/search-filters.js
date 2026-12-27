@@ -50,9 +50,9 @@ export function setupSessionKeyboardShortcuts({
       clearSearch();
     }
 
-    if (isEditableTargetImpl(documentImpl.activeElement)) {
-      return;
-    }
+    // A clicked line or step keeps the focus; Enter and Space still press it.
+    const active = documentImpl.activeElement;
+    if (isEditableTargetImpl(active) && !active.matches('.activity-line, .step-toggle')) return;
     // Leave Cmd/Ctrl chords such as Cmd+P (manage projects) to their own handlers.
     if (e.metaKey || e.ctrlKey || e.altKey) return;
 

@@ -82,6 +82,33 @@ describe('session search/filter UI', () => {
     expect(toggleToolOutputs).toHaveBeenCalled();
   });
 
+  it('works while a line or a step has the focus, but not in another button', () => {
+    const jsdom = new JSDOM(
+      '<body><button class="activity-line"></button><button class="step-toggle"></button><button id="other"></button></body>',
+    );
+    const { document, KeyboardEvent } = jsdom.window;
+    const toggleActivityView = vi.fn();
+    setupSessionKeyboardShortcuts({
+      documentImpl: document,
+      clearSearch: vi.fn(),
+      toggleActivityView,
+    });
+    const press = (selector, key) => {
+      const button = document.querySelector(selector);
+      button.focus();
+      const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+      button.dispatchEvent(event);
+      return event;
+    };
+    press('.activity-line', 'a');
+    press('.step-toggle', 'a');
+    expect(toggleActivityView).toHaveBeenCalledTimes(2);
+    expect(press('.activity-line', 'Enter').defaultPrevented).toBe(false);
+    expect(press('.activity-line', ' ').defaultPrevented).toBe(false);
+    press('#other', 'a');
+    expect(toggleActivityView).toHaveBeenCalledTimes(2);
+  });
+
   it('keyboard shortcut dispose removes the document keydown listener', () => {
     const jsdom = new JSDOM('<body></body>');
     const clearSearch = vi.fn();
