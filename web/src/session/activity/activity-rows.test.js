@@ -173,6 +173,19 @@ describe('status', () => {
     expect(statuses(rowsOf(changed, 'running'))).toEqual(['running']);
   });
 
+  it('counts a call as cancelled when the user stopped the run during it', () => {
+    const entries = [
+      assistant('a', [call('1'), call('2')]),
+      result('r1', '1'),
+      result('r2', '2', { isError: true, text: 'Command exited with code 130' }),
+    ];
+    const stopped = assistant('b', [], { stopReason: 'aborted' });
+    expect(statuses(rowsOf([...entries, stopped]))).toEqual(['done', 'cancelled']);
+    // Stopped later, while the model was thinking about the failure.
+    const later = assistant('b', [think('Hm')], { stopReason: 'aborted' });
+    expect(statuses(rowsOf([...entries, later]))).toEqual(['done', 'failed', 'done']);
+  });
+
   it('counts calls of a message the user stopped as cancelled', () => {
     const rows = rowsOf([assistant('a', [call('1')], { stopReason: 'aborted' })]);
     expect(statuses(rows)).toEqual(['cancelled']);

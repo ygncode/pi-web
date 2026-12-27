@@ -167,6 +167,21 @@ export function buildRows(
   const statusBefore = new Map(
     previousRows.flatMap((row) => row.steps || []).map((step) => [step.id, step.status]),
   );
+  // A user who stops a run during a call leaves an empty aborted message after its
+  // results, whatever the calls said about it.
+  const stoppedResults = new Set();
+  let recentResults = [];
+  for (const { id, message } of path) {
+    if (message?.role === 'toolResult') recentResults.push(id);
+    else if (message) {
+      const isEmpty = !message.content?.some?.(
+        (block) => block?.type !== 'text' || block.text?.trim(),
+      );
+      if (message.role === 'assistant' && message.stopReason === 'aborted' && isEmpty)
+        recentResults.forEach((resultId) => stoppedResults.add(resultId));
+      recentResults = [];
+    }
+  }
   const newestMessageId = path.findLast((entry) =>
     ['user', 'assistant'].includes(entry?.message?.role),
   )?.id;
@@ -178,6 +193,8 @@ export function buildRows(
   };
   const stepIds = new Set();
   const addStep = (step) => {
+    if (step.status === 'failed' && stoppedResults.has(step.resultEntryId))
+      step = { ...step, status: 'cancelled' };
     let { id } = step;
     while (stepIds.has(id)) id += `:${step.entryId}`;
     stepIds.add(id);
