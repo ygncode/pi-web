@@ -150,7 +150,8 @@ export function buildRows(path, { results = new Map(), runState = 'idle' } = {})
   };
   const stepIds = new Set();
   const addStep = (step) => {
-    const id = stepIds.has(step.id) ? `${step.id}:${step.entryId}` : step.id;
+    let { id } = step;
+    while (stepIds.has(id)) id += `:${step.entryId}`;
     stepIds.add(id);
     steps.push(id === step.id ? step : { ...step, id });
   };

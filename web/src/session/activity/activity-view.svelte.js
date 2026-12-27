@@ -7,7 +7,9 @@ import { sessionRuntime } from '../session-runtime.js';
 import { squash } from '../annotations/annotation-range.js';
 import { buildRows, indexToolResults, keepUnchangedRows, resultText } from './activity-rows.js';
 
-const LATE_RESULTS_MS = 1500;
+// How long the end of a run waits for confirmRunEnd() before calls without a result
+// count as interrupted.
+const LATE_RESULTS_MS = 10_000;
 
 const stepText = (step) =>
   step.kind === 'thought'
@@ -19,7 +21,8 @@ const stepText = (step) =>
 export class ActivityView {
   #model;
   #previousRows = [];
-  #idleTimer;
+  #idleTimer = null;
+  #wasRunning = false;
 
   enabled = $state(true);
   // 'running', 'idle' or 'unknown', see buildRows().
@@ -77,11 +80,25 @@ export class ActivityView {
   }
 
   setRunState(state) {
+    if (state === 'idle' && this.#idleTimer) return;
     clearTimeout(this.#idleTimer);
-    const justEnded = state === 'idle' && this.runState === 'running';
-    this.runState = justEnded ? 'unknown' : state;
+    this.#idleTimer = null;
     // The last results can reach the page after the news that the run ended.
-    if (justEnded) this.#idleTimer = setTimeout(() => (this.runState = 'idle'), LATE_RESULTS_MS);
+    if (state === 'idle' && this.#wasRunning) {
+      this.runState = 'unknown';
+      this.#idleTimer = setTimeout(() => this.confirmRunEnd(), LATE_RESULTS_MS);
+    } else {
+      this.runState = state;
+    }
+    if (state !== 'unknown') this.#wasRunning = state === 'running';
+  }
+
+  /** The page has everything the run wrote. */
+  confirmRunEnd() {
+    if (!this.#idleTimer) return;
+    clearTimeout(this.#idleTimer);
+    this.#idleTimer = null;
+    this.runState = 'idle';
   }
 
   dispose() {

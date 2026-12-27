@@ -37,7 +37,9 @@
       if (open && (e.target === containerEl || e.target === imgEl)) close();
     };
     const onKeyDown = (e) => {
-      if (e.key === 'Escape' && open) close();
+      if (e.key !== 'Escape' || !open) return;
+      e.preventDefault();
+      close();
     };
     document.addEventListener('click', onClick);
     document.addEventListener('keydown', onKeyDown);

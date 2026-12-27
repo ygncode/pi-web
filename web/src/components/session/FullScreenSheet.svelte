@@ -95,7 +95,11 @@
     );
   }
 
+  // Dialogs that can open on top of a sheet handle their own keys.
+  const DIALOG_ON_TOP = '.image-modal.open, .label-modal-backdrop';
+
   function onKey(e) {
+    if (e.defaultPrevented || document.querySelector(DIALOG_ON_TOP)) return;
     if (closeOnEscape && e.key === 'Escape') {
       e.preventDefault();
       e.stopPropagation();

@@ -43,7 +43,9 @@ export function setupWorkerStatusPolling({
     inflight = true;
     try {
       const response = await chatApi?.getWorkerStatus?.(sessionId);
-      if (!response?.ok) return;
+      if (!response) return;
+      // The hub answers for a machine it cannot reach.
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const data = await response.json();
       if (disposed) return;
       const apiModelLabel = data.model

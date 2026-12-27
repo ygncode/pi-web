@@ -168,6 +168,8 @@
       collapse: collapseSidebar,
       showSteps,
       hideSteps,
+      // A sidebar the user opened stays when the activity view is turned off.
+      undoShowSteps: () => beforeSteps && hideSteps(),
       activateTab,
     };
 

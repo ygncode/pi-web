@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildRows, indexToolResults, keepUnchangedRows } from './activity-rows.js';
+import { buildRows, indexToolResults, isQuestionTool, keepUnchangedRows } from './activity-rows.js';
 
 const at = (second) => new Date(Date.UTC(2026, 0, 1, 10, 0, second)).toISOString();
 const ms = (second) => Date.parse(at(second));
@@ -99,6 +99,16 @@ describe('grouping', () => {
     expect(shape(rows)).toEqual(['a', ['call:1']]);
   });
 });
+
+it('keeps step ids apart when one message uses an id twice', () => {
+  const [run] = rowsOf([assistant('a', [call('x'), call('x'), call('x')])]);
+  expect(new Set(run.steps.map((step) => step.id)).size).toBe(3);
+});
+
+it.each(['ask_user_question', 'pi_web_ask_user_question', 'ask_question'])(
+  'treats %s as a question',
+  (name) => expect(isQuestionTool(name)).toBe(true),
+);
 
 it('gives a call its own result when a model uses an id again', () => {
   const rows = rowsOf([

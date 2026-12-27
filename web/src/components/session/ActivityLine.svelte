@@ -13,8 +13,8 @@
 
   let { run, isOpen = false, onToggle = () => {} } = $props();
 
-  const summary = $derived(run.live ? null : runSummary(run));
-  const step = $derived(run.live ? currentStep(run) : undefined);
+  const step = $derived(currentStep(run));
+  const summary = $derived(run.live || step ? null : runSummary(run));
   const title = $derived(step && stepTitle(step));
   const thought = $derived(
     run.live ? run.steps.findLast(({ kind }) => kind === 'thought')?.text.trim() : '',
@@ -65,12 +65,12 @@
           >{/if}</span
       >
     {:else}
-      <span
-        class="activity-spinner"
-        aria-hidden="true"
-        style:font-family={spinner.fontFamily}
-        style:width={spinner.width}>{spinner.frames[frame]}</span
-      >
+      {#if run.live}<span
+          class="activity-spinner"
+          aria-hidden="true"
+          style:font-family={spinner.fontFamily}
+          style:width={spinner.width}>{spinner.frames[frame]}</span
+        >{/if}
       <span class="activity-summary"
         >{#if title}{title.before}<bdi class="activity-object">{title.object}</bdi
           >{title.after}{:else}{t('activity.working')}{/if}</span
@@ -79,7 +79,7 @@
     <span class="activity-time"
       >{run.live
         ? elapsed
-        : run.durationMs === undefined
+        : run.durationMs === undefined || step
           ? ''
           : formatDuration(run.durationMs)}</span
     >

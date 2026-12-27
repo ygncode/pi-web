@@ -69,7 +69,8 @@ export function restoreReadingPosition({ machineId, sessionId }) {
 export async function showActivityView(activity, enabled) {
   const content = document.getElementById('content');
   const position = content && currentPosition(content);
-  if (!enabled && activity.isOpen) activity.close();
+  if (!enabled && activity.isNarrow) activity.close();
+  else if (!enabled) sessionRuntime.rightSidebar?.undoShowSteps();
   activity.enabled = enabled;
   await tick();
   if (!content) return;
