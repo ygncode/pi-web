@@ -6,9 +6,11 @@
   import AnnotationLayer from './AnnotationLayer.svelte';
   import { sessionRuntime } from '../../session/session-runtime.js';
   import { createScratchpadController } from './right-sidebar-scratchpad.js';
+  import { viewMachine } from '../../shared/view-machine.svelte.js';
   import { createAppEvents } from '../../shared/app-events.js';
 
   let { scratchpad = '', projectPath = '', annotationConfig = {} } = $props();
+  const machineId = viewMachine();
 
   const RIGHT_SIDEBAR_COLLAPSED_KEY = 'pi-web:v1:right-sidebar-collapsed';
   const RIGHT_SIDEBAR_WIDTH_KEY = 'pi-web:v1:right-sidebar-width';
@@ -125,6 +127,7 @@
     // ── Scratchpad load/save ─────────────────────────────────────────────────
     const scratchpadController = createScratchpadController({
       projectPath,
+      machineId,
       textarea,
       statusEl,
       fetchImpl: fetch,
