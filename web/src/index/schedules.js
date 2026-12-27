@@ -116,8 +116,13 @@ export function defaultCreateSchedule(payload, machineId) {
 export function defaultUpdateSchedule(id, payload, machineId) {
   return postJSON(apiUrl('/api/schedule?id=' + encodeURIComponent(id), machineId), payload);
 }
+// Answers once the session exists. A machine with an older version ignores
+// `background` and answers when pi has started, seconds later.
 export function defaultRunSchedule(id, machineId) {
-  return postJSON(apiUrl('/api/schedule/run?id=' + encodeURIComponent(id), machineId), {});
+  return postJSON(
+    apiUrl('/api/schedule/run?background=1&id=' + encodeURIComponent(id), machineId),
+    {},
+  );
 }
 export async function defaultDeleteSchedule(id, { fetchImpl = fetch, machineId } = {}) {
   const response = await fetchImpl(

@@ -274,6 +274,18 @@ func (st *Store) FailRun(runID int64, msg string) error {
 	return err
 }
 
+// RunErrorForSession returns the error of the run that created the session, or
+// "" when it has none.
+func (st *Store) RunErrorForSession(sessionID string) string {
+	if sessionID == "" {
+		return ""
+	}
+	var message string
+	_ = st.db.QueryRow(`SELECT error FROM schedule_runs WHERE session_id = ? AND status = ? LIMIT 1`,
+		sessionID, RunStatusError).Scan(&message)
+	return message
+}
+
 // ListRuns returns the run history for a schedule, newest first.
 func (st *Store) ListRuns(scheduleID string, limit int) ([]Run, error) {
 	if limit <= 0 {

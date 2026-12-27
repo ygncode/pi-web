@@ -411,7 +411,7 @@ describe('composer', () => {
     expect(done.mock.calls[0][0].detail).toEqual({
       machineId: '',
       sessionId,
-      compactionOnly: false,
+      noResponse: false,
     });
   });
 

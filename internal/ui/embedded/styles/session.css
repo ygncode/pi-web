@@ -5392,6 +5392,23 @@
       font-size: 11px;
     }
 
+    .pi-chat-start-error {
+      box-sizing: border-box;
+      width: 100%;
+      max-width: 760px;
+      max-height: 160px;
+      margin: 0 auto 8px;
+      padding: 8px 12px;
+      overflow-y: auto;
+      border: 1px solid var(--error);
+      border-radius: 6px;
+      background: var(--container-bg);
+      color: var(--error);
+      font-size: 13px;
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+    }
+
     #pi-chat-message {
       display: block;
       width: 100%;

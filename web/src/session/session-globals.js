@@ -37,8 +37,7 @@ export function setupSessionGlobals({ windowImpl, documentImpl, sessionId, machi
   on(target, 'pi-worker-done', (event) => {
     const { detail } = event;
     if (detail.sessionId !== sessionId || detail.machineId !== machineId) return;
-    // A session that was busy only compacting has no response to announce.
-    if (detail.compactionOnly) return;
+    if (detail.noResponse) return;
     doneNotifier.notifyDone({ documentImpl, windowImpl: target });
   });
 

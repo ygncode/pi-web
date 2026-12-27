@@ -18,6 +18,7 @@ export function setupWorkerStatusPolling({
   setExternalRun = () => {},
   setExtensionStatuses = () => {},
   setCompaction = () => {},
+  setStartError = () => {},
   getWorkerModelUpdate = () => null,
   setIntervalImpl = windowImpl.setInterval?.bind(windowImpl),
   clearIntervalImpl = windowImpl.clearInterval?.bind(windowImpl),
@@ -70,6 +71,7 @@ export function setupWorkerStatusPolling({
       setExternalRun(data.state === 'running' && !!data.external);
       setExtensionStatuses(data.extensionStatuses || []);
       setCompaction(data.compaction || null, data.lastCompacted || null);
+      setStartError(data.startError || '');
       // Includes the first poll after page load, so a run started outside this
       // tab (or one in progress across a reload) still gets its working preview.
       // A compaction is not a response: no working preview for it.
@@ -82,9 +84,9 @@ export function setupWorkerStatusPolling({
         }
       }
       if (lastWorkerState === 'running' && data.state === 'idle') {
-        // compactionOnly: the session was busy, but no response was produced,
-        // so there is nothing to announce as ready.
-        const detail = { machineId, sessionId, compactionOnly: !runSeen };
+        // noResponse: the session was busy, but only compacting or with a run
+        // that never started, so there is nothing to announce as ready.
+        const detail = { machineId, sessionId, noResponse: !runSeen || !!data.startError };
         try {
           windowImpl.dispatchEvent(new CustomEventImpl('pi-worker-done', { detail }));
         } catch {

@@ -29,6 +29,8 @@ export class ChatToolbarState {
   knownThinkingLevel = $state('');
   // Running outside pi-web (e.g. a terminal pi): shown, but not cancellable here.
   externalRun = $state(false);
+  // Why the scheduled run this session was created for never started.
+  startError = $state('');
   // Text or attachments waiting in the composer: while a run is active this
   // decides whether the action button stops the run or queues the draft.
   hasDraft = $state(false);
@@ -56,6 +58,10 @@ export class ChatToolbarState {
 
   setExternalRun = (external) => {
     this.externalRun = !!external;
+  };
+
+  setStartError = (error) => {
+    this.startError = error;
   };
 
   setHasDraft = (hasDraft) => {

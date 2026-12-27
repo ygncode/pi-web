@@ -1,8 +1,12 @@
 package server
 
 import (
+	"context"
 	"database/sql"
+	"errors"
+	"fmt"
 	"net/http"
+	"os"
 	"strings"
 	"time"
 
@@ -169,7 +173,9 @@ func (s *Server) handleApiSchedule(w http.ResponseWriter, r *http.Request) {
 }
 
 // handleApiScheduleRun fires a schedule immediately (Run-now), independent of
-// its cadence. Works for manual schedules too.
+// its cadence. Works for manual schedules too. With background=1 it answers once
+// the session exists. Without, it waits until pi has the instructions, so that
+// pi-web-ctl and hubs that do not send it get a failed start as the response.
 func (s *Server) handleApiScheduleRun(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		writeJSONError(w, http.StatusMethodNotAllowed, "method not allowed")
@@ -193,7 +199,21 @@ func (s *Server) handleApiScheduleRun(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusInternalServerError, err.Error())
 		return
 	}
-	sessionID, err := s.fireSchedule(sc)
+	sessionID, start, err := s.beginScheduleRun(sc)
+	if err == nil {
+		if r.URL.Query().Get("background") != "1" {
+			err = start(context.Background())
+		} else if !s.startTask(func(ctx context.Context) {
+			if err := start(ctx); err != nil && !errors.Is(err, context.Canceled) {
+				fmt.Fprintf(os.Stderr, "scheduler: run %q now: %v\n", sc.Name, err)
+			}
+		}) {
+			cancelled, cancel := context.WithCancel(context.Background())
+			cancel()
+			_ = start(cancelled)
+			err = errors.New("server is shutting down")
+		}
+	}
 	if err != nil {
 		writeJSONError(w, http.StatusInternalServerError, err.Error())
 		return

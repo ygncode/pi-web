@@ -73,6 +73,7 @@ export default {
   'schedules.next': 'နောက်တစ်ခု',
   'schedules.last': 'နောက်ဆုံး',
   'schedules.runNow': 'ယခုလည်ပတ်ရန်',
+  'schedules.starting': 'စတင်နေသည်…',
   'schedules.pause': 'ခေတ္တရပ်',
   'schedules.resume': 'ပြန်လည်စတင်',
   'schedules.runs': 'လည်ပတ်မှုများ',
@@ -86,6 +87,7 @@ export default {
   'schedules.editorTitle': 'အချိန်ဇယား တည်းဖြတ်ကိရိယာ',
   'schedules.editTitle': 'အချိန်ဇယား တည်းဖြတ်ရန်',
   'schedules.saving': 'သိမ်းနေသည်…',
+  'schedules.deleting': 'ဖျက်နေသည်…',
   'schedules.fieldName': 'အမည်',
   'schedules.namePlaceholder': 'နေ့စဉ် standup အကျဉ်းချုပ်',
   'schedules.fieldInstructions': 'ညွှန်ကြားချက်များ',
@@ -418,6 +420,7 @@ export default {
   'composer.compact': 'Context ကို ကျစ်လျစ်အောင်လုပ်ရန်',
   'composer.compacting': 'ကျစ်လျစ်အောင် လုပ်နေသည်…',
   'composer.compactingStatus': 'ကျစ်လျစ်အောင် လုပ်နေသည်',
+  'composer.scheduleStartError': 'ဤအချိန်ဇယားအရ လည်ပတ်မှုကို မစတင်နိုင်ခဲ့ပါ: {error}',
   'composer.compactStarted': 'Context ကို ကျစ်လျစ်အောင် လုပ်နေသည်…',
   'composer.compactDone': 'Context ကို ကျစ်လျစ်အောင် လုပ်ပြီးပါပြီ',
   'composer.compactDoneWithSizes':

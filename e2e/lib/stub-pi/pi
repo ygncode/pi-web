@@ -564,16 +564,34 @@ function handleCompact(cmd) {
   compaction = { id: cmd.id, timer: setTimeout(finish, Number(marker.arg) || 150) };
 }
 
+// STUB_PI_START is how long this pi takes to start: a number of ms, or "held"
+// until the spec calls releaseStart(id) (e2e/lib/chat.ts). pi-web waits for the
+// answer to switch_session before it uses a new worker.
+function finishStarting(id) {
+  const start = process.env.STUB_PI_START;
+  const done = () => respond(id, "switch_session", {});
+  if (!start) return done();
+  if (start !== "held") return void setTimeout(done, Number(start));
+  const release = path.join(os.tmpdir(), `${path.basename(sessionPath)}.start-release`);
+  const poll = () => (fs.existsSync(release) ? done() : setTimeout(poll, 20));
+  poll();
+}
+
 function handle(cmd) {
   switch (cmd.type) {
     case "switch_session":
       sessionPath = cmd.sessionPath || sessionPath;
-      respond(cmd.id, "switch_session", {});
+      finishStarting(cmd.id);
       break;
     case "get_state":
       respond(cmd.id, "get_state", { thinkingLevel, model, isCompacting: compaction !== null });
       break;
     case "set_model":
+      if (cmd.modelId === "missing-model") {
+        const error = `Model not found: ${cmd.provider}/${cmd.modelId}`;
+        send({ type: "response", id: cmd.id, command: "set_model", success: false, error });
+        break;
+      }
       model = { id: cmd.modelId, name: cmd.modelId, provider: cmd.provider };
       respond(cmd.id, "set_model", model);
       break;

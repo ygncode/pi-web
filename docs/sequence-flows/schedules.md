@@ -63,9 +63,15 @@ the chat workers and SSE broadcast.
      │◀── session UUID + path ───────────│                 │               │
      │── AttachSession(runID, uuid) ────▶│                 │               │
      │                │                  │                 │               │
-     │── EnsureWorker(uuid, path) ───────────────────────▶│               │
-     │── SetModel / SetThinkingLevel (when configured) ──▶│               │
-     │── Send(uuid, path, {instructions}) ───────────────▶│─── pi runs ──▶│
+     │── StartRun(uuid, path, …) ────────────────────────▶│               │
+     │   (reserves the session: it reports running)       │               │
+     │   Run now answers here                             │               │
+     │── start() ────────────────────────────────────────▶│ starts pi, sets the
+     │                │                  │                 │ model and thinking
+     │                │                  │                 │ level, sends the
+     │                │                  │                 │ instructions  │
+     │                │                  │                 │─── pi runs ──▶│
+     │── FailRun(runID, error), if it did not start       │               │
      │                │                  │                 │               │
      │  (file watcher sees the new .jsonl → broadcasts `new-session`)     │
      │                │                  │                 │               │
@@ -80,9 +86,30 @@ the chat workers and SSE broadcast.
 ## Manual / Run-now
 
 A schedule with an empty `cron_expr` never fires on the timer. Any schedule can
-be fired immediately via `POST /api/schedule/run?id=<id>`, which calls the same
-`fireSchedule` path and returns the created `sessionId` so the UI can navigate to
-it.
+be fired immediately via `POST /api/schedule/run?id=<id>`, which takes the same
+path (`beginScheduleRun`) and returns the created `sessionId`.
+
+Starting pi takes seconds, so there are two ways to call it:
+
+| Call | Answers | A failed start |
+|---|---|---|
+| With `background=1`, as the page does | Once the session exists | Shows in the session and the run log |
+| Without, as `pi-web-ctl` and older hubs do | Once pi has the instructions | Is also the response, HTTP 500 |
+
+A version that does not know `background` ignores it and answers late. The button
+says "Starting…" and takes no second click until then, so nothing else differs.
+
+## Runs that do not start
+
+pi may be missing, refuse the model or the prompt, or not answer in time.
+`workers.Manager.StartRun` keeps the session running until the error is in the run
+log, so whoever sees it idle can also see why. `/api/worker-status` then has
+`startError`, taken from the run log, and the session page shows it above the
+composer. It is gone once the session has a message. The push notification says
+"Scheduled run did not start".
+
+Stopping the session while pi still starts ends the run the same way: pi never gets
+the instructions.
 
 ## Missed runs
 
@@ -99,7 +126,7 @@ that elapsed while the process was down are **skipped** rather than replayed.
 | GET | `/api/schedule?id=` | read one |
 | POST/PUT | `/api/schedule?id=` | update |
 | DELETE | `/api/schedule?id=` | delete (and its runs) |
-| POST | `/api/schedule/run?id=` | Run-now |
+| POST | `/api/schedule/run?id=[&background=1]` | Run-now, see above |
 | GET | `/api/schedule/runs?id=` | run log |
 
 The `/schedules` page itself is the SPA shell (served by the catch-all index
