@@ -432,3 +432,31 @@ func TestPiWebCtlOnAnotherMachine(t *testing.T) {
 		fails(t, "known machines", "session", "list", "--machine", "cellar")
 	})
 }
+
+// TestPiWebCtlUpdatesMachines runs the CLI against a real hub, so a change to
+// the update endpoints' shape fails here.
+func TestPiWebCtlUpdatesMachines(t *testing.T) {
+	remote := newUpdatableRemote()
+	remote.running = []string{"busy.jsonl"}
+	hub := newUpdateHub(t, nil, map[string]string{"pirc": remote.start(t)})
+	srv := httptest.NewServer(hub.mux)
+	defer srv.Close()
+	ctl := newPiWebCtl(t, hub.agentDir, srv.URL, hubToken, t.TempDir(), "")
+
+	if out, err := ctl.run("server", "update", "--machine", "pirc", "--yes"); err == nil || !strings.Contains(out, "--stop-sessions busy.jsonl") {
+		t.Fatalf("err %v, out %s", err, out)
+	}
+	if got := remote.writeCalls(); len(got) != 0 {
+		t.Fatalf("writes without consent: %v", got)
+	}
+	if out, err := ctl.run("server", "update", "--machine", "pirc", "--yes", "--stop-sessions", "busy.jsonl"); err != nil || !strings.Contains(out, `"result": "updated"`) {
+		t.Fatalf("err %v, out %s", err, out)
+	}
+	status := ctl.json("server", "update-status")["update"].(map[string]any)["machines"].([]any)[0].(map[string]any)
+	if status["result"] != "updated" || status["version"] != newRelease {
+		t.Errorf("update-status = %v", status)
+	}
+	if got := ctl.json("server", "check-update", "--machine", "all")["machines"].([]any); len(got) != 2 {
+		t.Errorf("check-update = %v", got)
+	}
+}

@@ -754,6 +754,60 @@ export default {
   'machines.retry': 'Coba lagi',
   'machines.backToThis': 'Kembali ke mesin ini',
   'machines.openSettings': 'Buka pengaturan mesin',
+  'machines.updates': 'Pembaruan',
+  'machines.updatesHint': 'Pasang pi-web terbaru di mesin Anda dari sini.',
+  'machines.updateAvailable': 'Pembaruan tersedia: {version}',
+  'machines.upToDate': 'Sudah versi terbaru',
+  'machines.devBuild': 'Build pengembangan',
+  'machines.versionsFailed': 'Tidak dapat memuat versi: {error}',
+  'machines.update': 'Perbarui',
+  'machines.updateMachine': 'Perbarui {name}',
+  'machines.updateAll': 'Perbarui semua',
+  'machines.confirmUpdate': 'Perbarui pi-web di {name}?',
+  'machines.confirmUpdateAll': 'Perbarui pi-web di mesin-mesin ini?',
+  'machines.confirmOrder':
+    'Dengan urutan ini: {names}. Jika salah satu gagal, sisanya tidak diperbarui.',
+  'machines.confirmRestart': 'pi-web dimulai ulang setelah pembaruan.',
+  'machines.confirmSessions': 'Sesi berjalan yang akan dihentikan di {name}: {count}.',
+  'machines.confirmNoService':
+    'Tidak ada layanan yang menjalankan pi-web di {names}. Pembaruan dipasang, tetapi Anda harus memulai ulang pi-web di sana sendiri.',
+  'machines.confirmServiceUnknown':
+    'Jika Anda memulai pi-web secara manual di {names}, pi-web akan tetap mati setelah pembaruan sampai Anda memulainya lagi di sana. Versi di sana tidak dapat mengetahuinya.',
+  'machines.confirmSkipped': 'Tidak diperbarui: {name} ({reason}).',
+  'machines.updateStep.waiting': 'Menunggu pembaruan',
+  'machines.updateStep.checking': 'Memeriksa pembaruan…',
+  'machines.updateStep.installing': 'Memasang {version}…',
+  'machines.updateStep.restarting': 'Memulai ulang…',
+  'machines.updateResult.updated': 'Diperbarui ke {version}.',
+  'machines.updateResult.up_to_date': 'Sudah versi terbaru.',
+  'machines.updateResult.restart_needed':
+    '{version} sudah terpasang. Mulai ulang pi-web di mesin tersebut untuk menggunakannya: tidak ada layanan di sana yang akan memulainya lagi.',
+  'machines.updateResult.offline': 'Tidak diperbarui: mesin tidak merespons.',
+  'machines.updateResult.unauthorized': 'Mesin menolak tokennya.',
+  'machines.updateResult.unsupported':
+    'pi-web di sana terlalu lama untuk diperbarui dari sini. Perbarui di mesin tersebut.',
+  'machines.updateResult.removed': 'Tidak diperbarui: mesin telah dihapus dari daftar.',
+  'machines.updateResult.dev_build': 'Tidak diperbarui: mesin menjalankan build pengembangan.',
+  'machines.updateResult.check_failed': 'Tidak diperbarui: mesin tidak dapat memeriksa pembaruan.',
+  'machines.updateResult.sessions_running':
+    'Tidak diperbarui: sementara itu sebuah sesi dimulai di sana. Perbarui lagi untuk menghentikannya.',
+  'machines.updateResult.sessions_running_installed':
+    '{version} sudah terpasang, tetapi pi-web tidak dimulai ulang: sementara itu sebuah sesi dimulai di sana. Perbarui lagi untuk menghentikannya.',
+  'machines.updateResult.install_failed': 'Pembaruan tidak dapat dipasang.',
+  'machines.updateResult.connection_lost':
+    'Koneksi terputus selama pembaruan. Versi baru mungkin sudah terpasang, tetapi pi-web tidak dimulai ulang.',
+  'machines.updateResult.restart_failed': '{version} sudah terpasang, tetapi mulai ulang gagal.',
+  'machines.updateResult.not_restarted':
+    '{version} sudah terpasang, tetapi pi-web tidak dimulai ulang. pi-web masih menjalankan versi lama.',
+  'machines.updateResult.no_return':
+    'pi-web tidak aktif kembali setelah dimulai ulang. Jalankan di mesin tersebut.',
+  'machines.updateResult.old_version':
+    'pi-web sudah dimulai ulang, tetapi masih menjalankan {current}. Mungkin ada salinan pi-web lain yang terpasang di sana.',
+  'machines.updateResult.interrupted':
+    'Pembaruan terputus karena pi-web ini berhenti. Periksa pembaruan untuk melihat versi di sana.',
+  'machines.updateResult.not_started': 'Tidak diperbarui, karena mesin sebelumnya gagal.',
+  'machines.updateLost':
+    'pi-web ini tidak aktif kembali. Jalankan di mesinnya, lalu muat ulang halaman.',
 
   // ── Not found (404) ──
   'notFound.heading': 'Halaman ini tersesat',

@@ -19,6 +19,7 @@ pi-web/
 │   │   ├── browser.go          # Open the default browser at startup
 │   │   ├── sounds.go           # Seed default notification sounds into the agent dir
 │   │   ├── update.go           # runInstall / runRestart for self-update
+│   │   ├── service_status.go   # Whether a service would start pi-web again
 │   │   └── state_file_*.go     # regular/development state files + flock helpers
 │   ├── frontend/
 │   │   └── assets.go           # Vite manifest parsing + static asset handlers
@@ -44,6 +45,7 @@ pi-web/
 │   │   ├── registry.go         # machines.json: the list and its tokens (mode 0600)
 │   │   ├── url.go              # Accepts only https://*.ts.net (loopback for tests)
 │   │   ├── check.go            # Status checks through /api/machine-info
+│   │   ├── update.go           # The requests an update sends to a machine
 │   │   ├── events.go           # Reads a machine's __all__ events, reconnecting
 │   │   └── proxy.go            # Forwards allowed paths to a machine
 │   ├── render/
@@ -75,6 +77,7 @@ pi-web/
 │   │   ├── settings.go         # Server-backed user settings (/api/settings) + SPA shell helpers
 │   │   ├── machine_proxy.go    # /m/<id>/…: SPA shell for pages, proxy for data
 │   │   ├── machine_events.go   # /api/machines/events: every machine's __all__ events in one stream
+│   │   ├── machine_update.go   # /api/machines/versions and /update: the update job
 │   │   ├── machines_api.go     # /api/machines, /api/machines/test, /api/machine-info
 │   │   ├── mcp_servers.go      # /api/mcp-servers: edit pi's user-level <agentDir>/mcp.json (order-preserving, secrets masked)
 │   │   ├── btw.go              # btw scratch-chat registry: get/new + legacy migration (SQLite)
@@ -337,6 +340,8 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/api/machines` | GET/POST/DELETE | `handleMachines` | List the hub's machines with their status, add or update one, remove one. Tokens are never returned. See [machines.md](machines.md) |
 | `/api/machines/test` | POST | `handleTestMachine` | Check a URL and token without saving them |
 | `/api/machines/events` | GET | `handleMachineEvents` | SSE stream with the `__all__` events of this pi-web and all its machines; `?page=<id>` names the page's own machine. See [machines.md](machines.md#backend) |
+| `/api/machines/versions` | GET/POST | `handleMachineVersions` | The version of this pi-web and every machine, and the sessions a restart would stop; POST looks for a new release first. See [machines.md](machines.md#updates) |
+| `/api/machines/update` | GET/POST | `handleMachineUpdate` | The current or last update of machines, or start one (409 while one runs). See [machines.md](machines.md#updates) |
 | `/api/machine-info` | GET | `handleMachineInfo` | What a hub needs to know about this pi-web: `{apiVersion, version, hostname, piReady, headless}` |
 | `/m/<id>/…` | any | `handleMachine` | The SPA shell for pages; `/api/…` and `/events` are proxied to that machine |
 | `/api/btw` | GET | `handleGetBtw` | Resolve the btw scratch-chat session for a parent (SQLite) |
@@ -355,10 +360,10 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/api/schedule` | GET/POST/PUT/DELETE | `handleApiSchedule` | Read/update/delete one schedule (`?id=`) |
 | `/api/schedule/run` | POST | `handleApiScheduleRun` | Fire a schedule now (`?id=`); returns created `sessionId` |
 | `/api/schedule/runs` | GET | `handleApiScheduleRuns` | Run log for a schedule (`?id=`) |
-| `/api/version` | GET | `handleVersion` | Current/latest version (when updater set) |
+| `/api/version` | GET | `handleVersion` | Current/latest version (when updater set), and `canRestart`: whether pi-web's service runs this process |
 | `/api/check-update` | POST | `handleCheckUpdate` | Force a version check |
-| `/api/update` | POST | `handleUpdate` | Install the latest pi-web |
-| `/api/restart` | POST | `handleRestart` | Restart the service onto the new binary |
+| `/api/update` | POST | `handleUpdate` | Install the latest pi-web. 409 while an update of machines runs |
+| `/api/restart` | POST | `handleRestart` | Restart the service onto the new binary. Without a service pi-web exits and stays off. 409 while an update of machines runs |
 
 PWA / static asset routes (registered outside `Server.Register`):
 

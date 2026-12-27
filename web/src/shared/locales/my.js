@@ -762,6 +762,61 @@ export default {
   'machines.retry': 'ထပ်စမ်းကြည့်ရန်',
   'machines.backToThis': 'ဤစက်သို့ ပြန်သွားရန်',
   'machines.openSettings': 'စက်ဆက်တင်များကို ဖွင့်ရန်',
+  'machines.updates': 'အပ်ဒိတ်များ',
+  'machines.updatesHint': 'သင့်စက်များတွင် နောက်ဆုံးထွက် pi-web ကို ဤနေရာမှ ထည့်သွင်းပါ။',
+  'machines.updateAvailable': 'အပ်ဒိတ် ရနိုင်ပါပြီ: {version}',
+  'machines.upToDate': 'နောက်ဆုံးဗားရှင်း ဖြစ်ပါသည်',
+  'machines.devBuild': 'ဖွံ့ဖြိုးရေးဆဲ build',
+  'machines.versionsFailed': 'ဗားရှင်းများကို ဖွင့်၍မရပါ: {error}',
+  'machines.update': 'အပ်ဒိတ်လုပ်ရန်',
+  'machines.updateMachine': '{name} ကို အပ်ဒိတ်လုပ်ရန်',
+  'machines.updateAll': 'အားလုံးကို အပ်ဒိတ်လုပ်ရန်',
+  'machines.confirmUpdate': '{name} ရှိ pi-web ကို အပ်ဒိတ်လုပ်မလား?',
+  'machines.confirmUpdateAll': 'ဤစက်များရှိ pi-web ကို အပ်ဒိတ်လုပ်မလား?',
+  'machines.confirmOrder':
+    'ဤအစဉ်အတိုင်း: {names}။ တစ်ခု မအောင်မြင်ပါက ကျန်သည်များကို အပ်ဒိတ်မလုပ်ပါ။',
+  'machines.confirmRestart': 'အပ်ဒိတ်ပြီးနောက် pi-web ပြန်စတင်ပါမည်။',
+  'machines.confirmSessions': '{name} တွင် ရပ်တန့်သွားမည့် run နေသော session အရေအတွက်: {count}။',
+  'machines.confirmNoService':
+    '{names} တွင် pi-web ကို run ပေးသော service မရှိပါ။ အပ်ဒိတ်ကို ထည့်သွင်းပေးမည်ဖြစ်သော်လည်း ထိုနေရာရှိ pi-web ကို သင်ကိုယ်တိုင် ပြန်စတင်ရပါမည်။',
+  'machines.confirmServiceUnknown':
+    '{names} တွင် pi-web ကို ကိုယ်တိုင် စတင်ထားပါက အပ်ဒိတ်ပြီးနောက် ထိုနေရာတွင် ပြန်မစတင်မချင်း ပိတ်နေပါမည်။ ထိုနေရာရှိ ဗားရှင်းက ဤအချက်ကို မသိနိုင်ပါ။',
+  'machines.confirmSkipped': 'အပ်ဒိတ်မလုပ်ပါ: {name} ({reason})။',
+  'machines.updateStep.waiting': 'အပ်ဒိတ်လုပ်ရန် စောင့်နေသည်',
+  'machines.updateStep.checking': 'အပ်ဒိတ်များ စစ်ဆေးနေသည်…',
+  'machines.updateStep.installing': '{version} ကို ထည့်သွင်းနေသည်…',
+  'machines.updateStep.restarting': 'ပြန်စတင်နေသည်…',
+  'machines.updateResult.updated': '{version} သို့ အပ်ဒိတ်လုပ်ပြီးပါပြီ။',
+  'machines.updateResult.up_to_date': 'နောက်ဆုံးဗားရှင်း ဖြစ်ပြီးသားပါ။',
+  'machines.updateResult.restart_needed':
+    '{version} ကို ထည့်သွင်းပြီးပါပြီ။ ၎င်းကို အသုံးပြုရန် ထိုစက်ရှိ pi-web ကို ပြန်စတင်ပါ: ထိုနေရာတွင် ၎င်းကို ပြန်စတင်ပေးမည့် service မရှိပါ။',
+  'machines.updateResult.offline': 'အပ်ဒိတ်မလုပ်ပါ: စက်မှ တုံ့ပြန်မှု မရှိပါ။',
+  'machines.updateResult.unauthorized': 'စက်က ၎င်း၏ token ကို ငြင်းပယ်ခဲ့သည်။',
+  'machines.updateResult.unsupported':
+    'ထိုနေရာရှိ pi-web သည် ဤနေရာမှ အပ်ဒိတ်လုပ်ရန် ဟောင်းလွန်းနေသည်။ ထိုစက်တွင် အပ်ဒိတ်လုပ်ပါ။',
+  'machines.updateResult.removed': 'အပ်ဒိတ်မလုပ်ပါ: စက်ကို စာရင်းမှ ဖယ်ရှားလိုက်ပါပြီ။',
+  'machines.updateResult.dev_build': 'အပ်ဒိတ်မလုပ်ပါ: ၎င်းသည် development build ကို run နေသည်။',
+  'machines.updateResult.check_failed': 'အပ်ဒိတ်မလုပ်ပါ: ၎င်းသည် အပ်ဒိတ်များကို မစစ်ဆေးနိုင်ခဲ့ပါ။',
+  'machines.updateResult.sessions_running':
+    'အပ်ဒိတ်မလုပ်ပါ: ထိုအတောအတွင်း ထိုနေရာတွင် session တစ်ခု စတင်ခဲ့သည်။ ၎င်းကို ရပ်တန့်ရန် ထပ်မံ အပ်ဒိတ်လုပ်ပါ။',
+  'machines.updateResult.sessions_running_installed':
+    '{version} ကို ထည့်သွင်းပြီးသော်လည်း pi-web ကို ပြန်မစတင်ခဲ့ပါ: ထိုအတောအတွင်း ထိုနေရာတွင် session တစ်ခု စတင်ခဲ့သည်။ ၎င်းကို ရပ်တန့်ရန် ထပ်မံ အပ်ဒိတ်လုပ်ပါ။',
+  'machines.updateResult.install_failed': 'အပ်ဒိတ်ကို ထည့်သွင်း၍မရပါ။',
+  'machines.updateResult.connection_lost':
+    'အပ်ဒိတ်လုပ်နေစဉ် ချိတ်ဆက်မှု ပြတ်တောက်သွားသည်။ ဗားရှင်းအသစ်ကို ထည့်သွင်းပြီးဖြစ်နိုင်သော်လည်း pi-web ကို ပြန်မစတင်ခဲ့ပါ။',
+  'machines.updateResult.restart_failed':
+    '{version} ကို ထည့်သွင်းပြီးသော်လည်း ပြန်စတင်ခြင်း မအောင်မြင်ပါ။',
+  'machines.updateResult.not_restarted':
+    '{version} ကို ထည့်သွင်းပြီးသော်လည်း pi-web ပြန်မစတင်ခဲ့ပါ။ ဗားရှင်းဟောင်းကိုသာ run နေဆဲဖြစ်သည်။',
+  'machines.updateResult.no_return':
+    'ပြန်စတင်ပြီးနောက် pi-web ပြန်တက်မလာပါ။ ထိုစက်တွင် ၎င်းကို စတင်ပါ။',
+  'machines.updateResult.old_version':
+    'pi-web ပြန်စတင်ခဲ့သော်လည်း {current} ကိုသာ run နေဆဲဖြစ်သည်။ ထိုနေရာတွင် pi-web ၏ အခြားမိတ္တူတစ်ခု ထည့်သွင်းထားနိုင်ပါသည်။',
+  'machines.updateResult.interrupted':
+    'ဤ pi-web ရပ်သွားသောကြောင့် အပ်ဒိတ် ပြတ်တောက်သွားသည်။ ထိုနေရာရှိ ဗားရှင်းကို ကြည့်ရန် အပ်ဒိတ်များ စစ်ဆေးပါ။',
+  'machines.updateResult.not_started': 'အရင်စက်တစ်ခု မအောင်မြင်ခဲ့သောကြောင့် အပ်ဒိတ်မလုပ်ပါ။',
+  'machines.updateLost':
+    'ဤ pi-web ပြန်တက်မလာပါ။ ၎င်း၏ စက်တွင် စတင်ပြီးနောက် စာမျက်နှာကို ပြန်ဖွင့်ပါ။',
 
   // ── Not found (404) ──
   'notFound.heading': 'ဤစာမျက်နှာ ပျောက်သွားပါပြီ',
