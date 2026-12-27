@@ -29,7 +29,7 @@ export function createScratchpadController({
   let saveTimer = null;
   let loading = false;
   let everLoaded = false;
-  // The notes in a live event that came during a load.
+  // The last live event that came during a load, as { content }.
   let announced = null;
   let giveUpLoading;
   const givenUp = new Promise((resolve) => (giveUpLoading = resolve));
@@ -46,12 +46,12 @@ export function createScratchpadController({
     if (!projectPath || !textarea || loading) return Promise.resolve();
     if (everLoaded && isDirty()) return save();
     loading = true;
+    announced = null;
     const before = everLoaded ? textarea.value : lastSaved;
     return afterLastRequest(requestKey, () => Promise.race([loadNow(before), givenUp]));
   }
 
   async function fetchNotes() {
-    announced = null;
     const res = await fetchImpl(
       apiUrl(`/api/scratchpad?project=${encodeURIComponent(projectPath)}`, machineId),
     );
@@ -63,9 +63,13 @@ export function createScratchpadController({
   async function loadNow(before) {
     let typedMeanwhile = false;
     try {
-      let content = await fetchNotes();
-      // The event may be older or newer than the reply; a new reply is neither.
-      while (announced !== null && announced !== content) content = await fetchNotes();
+      let content;
+      let seen;
+      // An event may be older or newer than the reply; a new reply is neither.
+      do {
+        seen = announced;
+        content = await fetchNotes();
+      } while (announced !== seen && announced.content !== content);
       typedMeanwhile = textarea.value !== before;
       if (!typedMeanwhile) textarea.value = content;
       // Typed before the notes were ever shown: add to them, never replace them.
@@ -75,6 +79,8 @@ export function createScratchpadController({
       if (!typedMeanwhile) setStatus('Saved', 'saved');
     } catch {
       setStatus('Load failed', '');
+      loading = false;
+      if (announced) applyRemote(announced.content);
     } finally {
       loading = false;
     }
@@ -122,7 +128,7 @@ export function createScratchpadController({
   function applyRemote(content) {
     if (!textarea) return false;
     const next = content ?? '';
-    if (loading) announced = next;
+    if (loading) announced = { content: next };
     if (loading || isDirty()) return false;
     everLoaded = true;
     // Our own debounced save echoes back over SSE; reassigning value would

@@ -338,6 +338,66 @@ describe('createScratchpadController', () => {
       expect(second.textarea.value).toBe('old');
     });
 
+    describe('when loading the notes again fails', () => {
+      const setup = async () => {
+        const requests = [];
+        const textarea = document.createElement('textarea');
+        const controller = createScratchpadController({
+          projectPath: '/fails-again',
+          machineId: '',
+          textarea,
+          fetchImpl: (url, init) =>
+            new Promise((resolve) => {
+              requests.push({
+                saved: init && JSON.parse(init.body).content,
+                answer: (content) => resolve(Response.json({ content })),
+                fail: () => resolve(new Response('', { status: 502 })),
+              });
+            }),
+          setTimeoutImpl: (callback) => callback(),
+        });
+        textarea.value = 'notes';
+        controller.adoptCurrentValue();
+        const leave = controller.bind();
+        void controller.load();
+        await vi.waitFor(() => expect(requests).toHaveLength(1));
+        return { requests, textarea, controller, leave };
+      };
+
+      it.each(['staying', 'leaving'])('saves what was typed meanwhile, %s', async (then) => {
+        const { requests, textarea, leave } = await setup();
+        textarea.value = 'notes, and more';
+        if (then === 'staying') textarea.dispatchEvent(new Event('input'));
+        else leave();
+        requests[0].fail();
+        await vi.waitFor(() => expect(requests).toHaveLength(2));
+        expect(requests[1].saved).toBe('notes, and more');
+        requests[1].answer('notes, and more');
+        await settle();
+        if (then === 'staying') leave();
+      });
+
+      it('shows a live event that came meanwhile', async () => {
+        const { requests, textarea, controller, leave } = await setup();
+        controller.applyRemote('changed elsewhere');
+        requests[0].fail();
+        await vi.waitFor(() => expect(textarea.value).toBe('changed elsewhere'));
+        leave();
+        await settle();
+        expect(requests).toHaveLength(1);
+      });
+
+      it('shows it also when only the check after it fails', async () => {
+        const { requests, textarea, controller, leave } = await setup();
+        controller.applyRemote('changed elsewhere');
+        requests[0].answer('notes');
+        await vi.waitFor(() => expect(requests).toHaveLength(2));
+        requests[1].fail();
+        await vi.waitFor(() => expect(textarea.value).toBe('changed elsewhere'));
+        leave();
+      });
+    });
+
     it('does not repeat notes that a live event showed after a failed load', async () => {
       const textarea = document.createElement('textarea');
       let up = false;
