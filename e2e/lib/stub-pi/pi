@@ -504,7 +504,7 @@ function handle(cmd) {
       break;
     case "get_available_models":
       respond(cmd.id, "get_available_models", {
-        models: process.env.STUB_PI_MODELS ? [{ ...MODEL, input: ["text", "image"] }] : [],
+        models: process.env.STUB_PI_MODELS ? [{ ...MODEL, reasoning: true, input: ["text", "image"] }] : [],
       });
       break;
     case "prompt":
