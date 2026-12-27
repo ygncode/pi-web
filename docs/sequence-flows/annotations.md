@@ -31,9 +31,11 @@ Frontend (`web/src/session/annotations/` helpers + the `<AnnotationLayer>` compo
 - `annotation-range.js` — selection → `{anchorId, start, end, text}`, and
   wrapping a `[start,end)` range in `<mark class="pi-annotation">`
 - `annotation-api.js` — `list` / `create` / `remove` against `/api/annotations`
+  of the page's machine
 - `components/session/AnnotationLayer.svelte` — orchestration: selection popover,
   the note modal, highlight application, the Annotations tab list, and send-to-pi
-  (runtime deps supplied by `SessionPage` through `sessionRuntime.annotations`)
+  (its api and callbacks are props from `SessionShell`; it offers `setAnnotations`,
+  `reapply` and `refresh` as `sessionRuntime.annotations`)
 
 Backend: `internal/server/annotations.go` (table, handlers, SSE broadcast),
 wired in `server.go`.
@@ -84,7 +86,7 @@ Key points:
   POST resolves. A monotonic load counter ensures a slow in-flight `list()` can't
   clobber a newer optimistic create or SSE snapshot.
 - **Reveal on save.** Saving fires the layer's `onCreate` callback, which
-  `SessionPage`'s `startSessionRuntime()` wires to open the right sidebar if it's
+  `SessionShell` wires to open the right sidebar if it's
   collapsed and switch to the Annotations tab — so the just-created note is always
   visible where it lands.
 
@@ -155,7 +157,7 @@ current task, not a new or separate request") so a weaker model treats it as
 follow-up edits rather than a fresh conversation.
 
 On mobile the sidebar is a full-screen overlay, so sending fires the layer's
-`onSend` callback — `startSessionRuntime()` wires it to collapse the right sidebar (mobile
+`onSend` callback — `SessionShell` wires it to collapse the right sidebar (mobile
 only) before the composer is focused, so the filled composer is actually visible
 and ready to type into.
 

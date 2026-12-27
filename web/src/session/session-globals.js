@@ -31,10 +31,10 @@ export function setupSessionGlobals({ windowImpl, documentImpl, sessionId, machi
   doneNotifier.setupDoneNotifyToggle({ documentImpl, windowImpl: target });
   cleanups.push(doneNotifier.setupAppBadgeClearing({ documentImpl, windowImpl: target }));
   on(target, 'pi-worker-done', (event) => {
-    const finished = { sessionId, machineId, ...event?.detail };
-    if (finished.sessionId !== sessionId || finished.machineId !== machineId) return;
+    const { detail } = event;
+    if (detail.sessionId !== sessionId || detail.machineId !== machineId) return;
     // A session that was busy only compacting has no response to announce.
-    if (finished.compactionOnly) return;
+    if (detail.compactionOnly) return;
     doneNotifier.notifyDone({ documentImpl, windowImpl: target });
   });
 

@@ -24,9 +24,9 @@ Browser ── GET /events?id=abc ──────▶ Server (SSE)
 
 `web/src/routes/SessionPage.svelte` calls `loadSessionPageState()` (`web/src/routes/session-page-data.js`), which takes the first source available for the page's machine and session id:
 
-1. The `<script id="pi-session-bootstrap">` payload the server embedded in the shell, when it is for this id. Only the first session load reads it (the element stays in the document), so a later in-app visit uses the newer cached state.
+1. The `<script id="pi-session-bootstrap">` payload the server embedded in the shell, when it is for this id. The server embeds only its own sessions, so another machine's never come this way. Only the first session load reads it (the element stays in the document), so a later in-app visit uses the newer cached state.
 2. The route cache (`readSessionCache`, see [Route cache](../architecture/frontend.md#route-cache)): the payload this SPA last held for the session. No network, and no loading indicator.
-3. A prefetch already in flight (`web/src/routes/session-prefetch.js`), started by hovering or touching a sidebar row, or by `SessionLayout.svelte` when a session switch begins. A cached session starts none.
+3. A prefetch already in flight (`web/src/routes/session-prefetch.js`), started by pointing at a sidebar row or a machine, or by `SessionLayout.svelte` when a session switch begins. A cached session starts none.
 4. A fresh fetch:
 
 ```txt
@@ -34,6 +34,8 @@ GET /api/session?id=<session-id>&paginate=1
 ```
 
 The route then builds the session payload expected by the existing session rendering/runtime modules and mounts the session UI. A bootstrap or cached payload can be older than the file: when the session SSE stream opens, `LiveReload` runs `catchUpSessionReload`, which asks for the file's entry count and hash and reloads when they differ from the loaded state.
+
+A revisit returns to the entry the user was reading, unless the address links to an entry (`web/src/session/page/reading-position.js`). A user who was at the bottom sees the newest message.
 
 ### 3. Session Resolution
 
@@ -89,10 +91,6 @@ Security: `filepath.Base(id) != id` prevents path traversal.
 With `paginate=1` (and in the bootstrap embedded in the `/session` HTML), a session with more than 200 entries (`PI_WEB_LARGE_SESSION_THRESHOLD`) returns only its last 150 entries (`PI_WEB_LARGE_SESSION_TAIL_ENTRIES`), with `from` set to where that tail starts. Such a cut response also carries `outline`: one lightweight stub per entry of the whole session, in file order (`outline.length === total`), marked `"stub": true`. The tree, filters, search and stats stay complete while only the tail is fully loaded. See [Large sessions](../architecture/backend.md#large-sessions) for the stub shape.
 
 `from`/`count` returns an entry window and never an `outline`. The Svelte route and `load-earlier` UI use it to prepend older entries. The full mode (no parameters) returns every entry and no `outline`.
-
-In every mode (and in the bootstrap embedded in the `/session` HTML), entries omit `message.diagnostics` (pi's full request record, repeated every turn) and the `thinkingSignature`/`textSignature` on `message.content[]` blocks. The UI never reads them and they are most of a long session's bytes. `browserEntries` (`internal/server/session_payload.go`) copies only the entry, message, and content blocks it changes, so the shared cached session keeps them.
-
-The header's "Download JSONL" uses `GET /api/session/raw?id=<id>`, which streams the stored file unchanged so pi can still continue a downloaded session.
 
 In every mode (and in the bootstrap embedded in the `/session` HTML), entries omit `message.diagnostics` (pi's full request record, repeated every turn) and the `thinkingSignature`/`textSignature` on `message.content[]` blocks. The UI never reads them and they are most of a long session's bytes. `browserEntries` (`internal/server/session_payload.go`) copies only the entry, message, and content blocks it changes, so the shared cached session keeps them.
 

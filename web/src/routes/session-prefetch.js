@@ -11,6 +11,7 @@ import { readSessionCache } from '../shared/route-cache.js';
 
 const inflight = new Map();
 const MAX_ENTRIES = 16;
+const POINTER_REST_MS = 80;
 
 const keyOf = (machineId, id) => `${machineId}/${id}`;
 
@@ -50,8 +51,8 @@ export function consumeSessionPrefetch(machineId, id) {
 
 // Pointing at a row of another machine costs a request over the network there,
 // so it only starts once the pointer rests. Returns a function to cancel it.
-export function prefetchSessionSoon(machineId, id, delayMs = 80) {
-  const timer = setTimeout(() => prefetchSession(machineId, id), delayMs);
+export function prefetchSessionSoon(machineId, id) {
+  const timer = setTimeout(() => prefetchSession(machineId, id), POINTER_REST_MS);
   return () => clearTimeout(timer);
 }
 

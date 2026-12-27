@@ -7,7 +7,7 @@
   import { keepScroll } from '../../shared/keep-scroll.svelte.js';
   import { pageMachineId } from '../../shared/view-machine.svelte.js';
   import { getSpinnerConfig } from '../../session/live/chat-preview.js';
-  import { createSessionOn } from '../../session/sidebar-actions.svelte.js';
+  import { defaultCreateSession } from '../../index/sessions.js';
   import { listedMachines } from '../machines/machine-entries.js';
   import SidebarArchive from './SidebarArchive.svelte';
   import SidebarMachineGroup from './SidebarMachineGroup.svelte';
@@ -17,9 +17,9 @@
     cwd = '',
     currentSessionId = '',
     index = null,
-    createSession = createSessionOn,
+    createSession = defaultCreateSession,
+    // Session id → project path.
     runningSessionIds = null,
-    runningSessionProjects = null,
     unseenDoneSessionIds = null,
   } = $props();
 
@@ -82,7 +82,6 @@
         cwd={machine.current ? cwd : ''}
         currentSessionId={machine.current ? currentSessionId : ''}
         runningSessionIds={running}
-        runningSessionProjects={machine.current ? runningSessionProjects : machine.running}
         unseenDoneSessionIds={machine.current ? unseenDoneSessionIds : machine.unseenDone}
         {spinnerChar}
         {spinnerStyle}

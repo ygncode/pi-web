@@ -18,7 +18,6 @@
     // The loaded session: { machineId, sessionId, model }, null while the next loads.
     outline = null,
     runningSessionIds = null,
-    runningSessionProjects = null,
     unseenDoneSessionIds = null,
     fetchImpl = null,
   } = $props();
@@ -183,7 +182,6 @@
         {cwd}
         currentSessionId={sessionId}
         {runningSessionIds}
-        {runningSessionProjects}
         {unseenDoneSessionIds}
       />
     {/if}

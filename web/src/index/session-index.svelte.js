@@ -1,5 +1,6 @@
-// The one client-side copy of a machine's session list (see machine-sessions.svelte.js). The sidebar tabs and the Cmd+K
-// palette all read it, so none of them fetches sessions itself.
+// The one client-side copy of a machine's session list (see
+// machine-sessions.svelte.js). The sidebar tabs and the Cmd+K palette all read it,
+// so none of them fetches sessions itself.
 //
 // It is loaded once from /api/session-index and then kept current by the
 // `session-index` SSE events. Every change carries the server's (epoch, seq):

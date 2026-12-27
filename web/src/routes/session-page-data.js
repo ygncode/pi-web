@@ -67,23 +67,6 @@ export function firstMessageStub(entries = []) {
   return `<div class="user-message" aria-hidden="true"><div class="markdown-content"><p>${text}</p></div></div>`;
 }
 
-export async function loadScratchpad(projectPath, { machineId, fetchImpl = fetch } = {}) {
-  if (!projectPath) return '';
-  try {
-    const resp = await fetchImpl(
-      apiUrl(`/api/scratchpad?project=${encodeURIComponent(projectPath)}`, machineId),
-      {
-        headers: { Accept: 'application/json' },
-      },
-    );
-    if (!resp.ok) return '';
-    const data = await resp.json();
-    return data?.content || '';
-  } catch {
-    return '';
-  }
-}
-
 export function buildSessionPageState({
   sessionId,
   data,
