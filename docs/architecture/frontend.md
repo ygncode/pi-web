@@ -32,7 +32,7 @@ Because the boot tag overwrites localStorage, the language picker and custom-lan
 
 Browser routes served by the SPA shell:
 
-- `/` always opens the most recently active session; there is no sessions list page. `handleIndex` redirects full page loads to the latest session the sidebar would list (enabled projects, btw chats hidden unless shown), and `App.svelte` swaps in-app navigation to `/` (Back button, Settings/Schedules/404 back links) for that session via `latestSessionUrl()` in `web/src/index/home-view.js`, replacing the history entry (or stepping back when it was pushed from that same session). With no session yet, `/` renders `SessionLayout` with an empty `sessionId`, which shows `SessionOnboarding.svelte` (see [First-session onboarding](#first-session-onboarding)).
+- `/` always opens the most recently active session; there is no sessions list page. `handleIndex` redirects full page loads to the latest session the sidebar would list (enabled projects, btw chats hidden unless shown), and `App.svelte` swaps in-app navigation to `/` (Back button, Settings/Schedules/404 back links) for that session via `latestSessionUrl()` in `web/src/index/home-view.js`, replacing the history entry (or stepping back when it was pushed from that same session). It asks `/api/sessions?limit=1`, but if that machine's session list is already being loaded (opening the machine menu starts it), whichever names a session first decides. With no session yet, `/` renders `SessionLayout` with an empty `sessionId`, which shows `SessionOnboarding.svelte` (see [First-session onboarding](#first-session-onboarding)).
 - `/session?id=…` → `web/src/routes/SessionLayout.svelte` + `SessionPage.svelte`
 - `/schedules` → `web/src/routes/SchedulesPage.svelte`, which renders `components/schedules/SchedulesPanel.svelte`; so does Settings → Schedules
 - `/settings` → `web/src/routes/SettingsPage.svelte`; `?section=<id>` opens a section, e.g. `appearance`, `defaultModel`, `schedules` or `machineOptions`
@@ -114,7 +114,7 @@ The session route listens to `/events?id=<sessionId>` via `web/src/session/live/
 
 `web/src/index/session-index.svelte.js` is the client-side copy of one machine's session list. `machine-sessions.svelte.js` keeps one per machine for the life of the page, together with what runs there. The Sessions tab, Projects tab and ⌘K palette derive their rows from it, so a change shows in all of them at once, sorted by activity, with no spinner and without touching scroll position, open folders, page or search.
 
-- It loads `/api/session-index` once: one small row per session, every known project, and whether the project filter is on.
+- It loads `/api/session-index` once: one small row per session, every known project, and whether the project filter is on. `load()` joins a load under way; `refresh()` asks again after it, for a change made just before the call.
 - `session-index` SSE events are then applied in place. Each carries the server's `epoch` and `seq`. The next number is applied; a gap, a new epoch (server restart) or a `reset` reloads the snapshot; an already-seen number is ignored.
 - On every connect the server says where it is (`hello`), so a reconnect reloads only when something was missed. It repeats this every 25 s. `status-events.js` reopens a stream that has been silent for 60 s, which is how a slept laptop recovers.
 - The archive list is still fetched, but only while it is open, whenever `archiveRevision` changes.
