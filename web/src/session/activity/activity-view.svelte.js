@@ -22,10 +22,10 @@ export class ActivityView {
   #model;
   #previousRows = [];
   #idleTimer = null;
-  #wasRunning = false;
+  #sawOwnRun = false;
 
   enabled = $state(true);
-  // 'running', 'idle' or 'unknown', see buildRows().
+  // 'running', 'ended', 'idle' or 'unknown', see buildRows().
   runState = $state('unknown');
   // Below the entries, the chat shows text being written or a message just sent, so
   // the last run is over.
@@ -80,18 +80,19 @@ export class ActivityView {
     else sessionRuntime.rightSidebar?.hideSteps();
   }
 
-  setRunState(state) {
-    if (state === 'idle' && this.#idleTimer) return;
+  /** `isOwnRun`: this pi-web's own worker runs it, so the news that it ended is reliable. */
+  setRunState(state, { isOwnRun = false } = {}) {
+    if (state === 'idle' && (this.#idleTimer || this.runState === 'ended')) return;
     clearTimeout(this.#idleTimer);
     this.#idleTimer = null;
     // The last results can reach the page after the news that the run ended.
-    if (state === 'idle' && this.#wasRunning) {
+    if (state === 'idle' && this.#sawOwnRun) {
       this.runState = 'unknown';
       this.#idleTimer = setTimeout(() => this.confirmRunEnd(), LATE_RESULTS_MS);
     } else {
       this.runState = state;
     }
-    if (state !== 'unknown') this.#wasRunning = state === 'running';
+    if (state !== 'unknown') this.#sawOwnRun = state === 'running' && isOwnRun;
   }
 
   /** The page has everything the run wrote. */
@@ -99,7 +100,7 @@ export class ActivityView {
     if (!this.#idleTimer) return;
     clearTimeout(this.#idleTimer);
     this.#idleTimer = null;
-    this.runState = 'idle';
+    this.runState = 'ended';
   }
 
   dispose() {

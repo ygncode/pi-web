@@ -112,11 +112,16 @@ function assistantRows(entry, results, addStep, addEntry) {
   if (!shown && (stopReason === 'aborted' || stopReason === 'error')) addEntry(entry);
 }
 
-function openStatus(runState, statusBefore) {
+// A call without a result is 'interrupted' only when something shows that its run
+// ended. That no run is known is no proof: another pi-web, or a pi without the
+// pi-web extension, may be working on it.
+function openStatus({ isNewest, runState, statusBefore }) {
+  if (!isNewest || statusBefore === 'interrupted') return 'interrupted';
   if (runState === 'running') return 'running';
-  if (runState === 'idle') return 'interrupted';
-  // Not known now, so what was known before.
-  return statusBefore === 'running' ? 'waiting' : statusBefore || 'unknown';
+  const wasRunning = statusBefore === 'running' || statusBefore === 'waiting';
+  if (wasRunning && runState === 'ended') return 'interrupted';
+  if (wasRunning && runState === 'unknown') return 'waiting';
+  return 'unknown';
 }
 
 // Only calls of the newest message can still run, also when a question or a model
@@ -124,8 +129,11 @@ function openStatus(runState, statusBefore) {
 function finishRun(steps, { isLast, newestMessageId, runState, statusBefore }) {
   const finished = steps.map((step) => {
     if (step.status !== 'open') return step;
-    const stateOfStep = step.entryId === newestMessageId ? runState : 'idle';
-    const status = openStatus(stateOfStep, statusBefore.get(step.id));
+    const status = openStatus({
+      isNewest: step.entryId === newestMessageId,
+      runState,
+      statusBefore: statusBefore.get(step.id),
+    });
     return { ...step, status };
   });
   const ends = finished.map((step) => step.endedAt).filter((end) => end !== undefined);
@@ -142,7 +150,8 @@ function finishRun(steps, { isLast, newestMessageId, runState, statusBefore }) {
 
 /**
  * `runState` is about the end of the path: 'running' (the agent works on it),
- * 'idle', or 'unknown' (not told yet, or the connection dropped). `previousRows` are
+ * 'ended' (this page saw its run end), 'idle' (no run is known), or 'unknown' (not
+ * told yet, or the connection dropped). `previousRows` are
  * the rows shown until now.
  */
 export function buildRows(

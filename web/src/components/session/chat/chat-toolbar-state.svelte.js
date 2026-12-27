@@ -29,6 +29,9 @@ export class ChatToolbarState {
   knownThinkingLevel = $state('');
   // Running outside pi-web (e.g. a terminal pi): shown, but not cancellable here.
   externalRun = $state(false);
+  // The server said that its own worker runs the session. Not true for a message
+  // that is only being sent.
+  isOwnRun = $state(false);
   // Why the scheduled run this session was created for never started.
   startError = $state('');
   // Text or attachments waiting in the composer: while a run is active this
@@ -54,6 +57,10 @@ export class ChatToolbarState {
   setModelLabel = (label) => {
     if (label) this.modelLabel = label;
     this.updateContextUsage();
+  };
+
+  setOwnRun = (isOwnRun) => {
+    this.isOwnRun = isOwnRun;
   };
 
   setExternalRun = (external) => {

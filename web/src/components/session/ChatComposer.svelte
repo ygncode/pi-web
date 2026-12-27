@@ -68,11 +68,11 @@
   );
 
   $effect(() => {
-    const { statusText, statusClass, isRunning, isCompacting, isStatusStale } = toolbar;
+    const { statusText, statusClass, isRunning, isCompacting, isStatusStale, isOwnRun } = toolbar;
     const isKnown = statusText && (statusText === 'idle' || !statusClass.includes('error'));
     const state = isRunning && !isCompacting ? 'running' : isKnown ? 'idle' : 'unknown';
     const shownState = !chatAvailable ? 'idle' : isStatusStale ? 'unknown' : state;
-    untrack(() => sessionRuntime.activity?.setRunState(shownState));
+    untrack(() => sessionRuntime.activity?.setRunState(shownState, { isOwnRun }));
   });
 
   // The composer runtime lives in <script module> (runChatComposer). It reads the

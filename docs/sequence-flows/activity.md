@@ -26,11 +26,17 @@ model change, own `!` command, custom message, error) end a run. A question card
 stays in the chat, because it waits for the user. An entry with text keeps its
 `#entry-<id>` element; an entry with only steps has none.
 
-A step is `running`, `done`, `failed`, `interrupted` (no result, run over),
+A step is `running`, `done`, `failed`, `interrupted` (no result, run known to be over),
 `cancelled` (stopped by the user, not counted as failed), `waiting` (was running
-when the page last heard of it) or `unknown` (no result, and the page has not heard
-whether the session runs). Only the last run of the path can
-be live. When a run ends, calls without a result wait for the reload that follows
+when the page last heard of it) or `unknown` (no result, and nothing says whether it still
+runs; not counted as failed). Only the last run of the path can
+be live.
+
+That pi-web knows of no run does not prove that a call was interrupted: another
+pi-web on the same agent directory, or a pi without the pi-web extension, may be
+running it. What counts is a later message, a stop reason, or that this page saw the
+run end in this pi-web's own worker (`setRunState(…, { isOwnRun })`).
+ When a run ends, calls without a result wait for the reload that follows
 (`confirmRunEnd()`, at most 10 s) before they count as interrupted, because the last
 results can arrive after the news that it ended.
 

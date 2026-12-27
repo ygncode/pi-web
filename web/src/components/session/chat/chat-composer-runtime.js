@@ -281,6 +281,7 @@ export function runChatComposer({
       getKnownThinkingLevel: toolbar.getKnownThinkingLevel,
       setKnownThinkingLevel: toolbar.setKnownThinkingLevel,
       setExternalRun: toolbar.setExternalRun,
+      setOwnRun: toolbar.setOwnRun,
       setExtensionStatuses: extensionStatusStore?.replace,
       setCompaction: compaction?.applyStatus,
       setStartError: toolbar.setStartError,

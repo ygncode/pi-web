@@ -33,7 +33,7 @@ const finished = message(
 function show(entries, runState = 'idle') {
   const model = new SessionDataModel({ header: {}, entries, leafId: entries.at(-1).id });
   const activity = new ActivityView(model);
-  activity.setRunState(runState);
+  activity.setRunState(runState, { isOwnRun: true });
   activity.isNarrow = true;
   sessionRuntime.activity = activity;
   const chat = render(SessionContent, { props: { model, activity } }).container;
@@ -81,6 +81,20 @@ describe('activity view', () => {
     expect(status()).toBe('interrupted');
   });
 
+  it('does not call a step failed when the run belongs to someone else', () => {
+    const { activity, line } = show([asked, working], 'idle');
+    expect(line().textContent).not.toContain('failed');
+    // After each write, the server takes a run it does not know for running.
+    activity.setRunState('running');
+    flushSync();
+    expect(line().textContent).toContain('Running npm test');
+    activity.setRunState('idle');
+    vi.advanceTimersByTime(20_000);
+    flushSync();
+    expect(line().textContent).toContain('Ran 1 command');
+    expect(line().textContent).not.toContain('failed');
+  });
+
   it('waits for the reload after a run, also when an effect reports the state', () => {
     const { activity } = show([asked, working], 'running');
     const status = () => activity.rows.at(-1).steps.at(-1).status;
@@ -88,7 +102,7 @@ describe('activity view', () => {
     const stop = $effect.root(() => {
       $effect(() => {
         const shownState = state;
-        untrack(() => activity.setRunState(shownState));
+        untrack(() => activity.setRunState(shownState, { isOwnRun: shownState === 'running' }));
       });
     });
     flushSync();

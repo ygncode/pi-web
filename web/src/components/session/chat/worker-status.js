@@ -16,6 +16,7 @@ export function setupWorkerStatusPolling({
   getKnownThinkingLevel = () => '',
   setKnownThinkingLevel = () => {},
   setExternalRun = () => {},
+  setOwnRun = () => {},
   setExtensionStatuses = () => {},
   setCompaction = () => {},
   setStartError = () => {},
@@ -69,6 +70,7 @@ export function setupWorkerStatusPolling({
       if (data.state === 'idle') setStatus('idle', '');
       if (data.state === 'error') setStatus(data.error || 'worker error', 'error');
       setExternalRun(data.state === 'running' && !!data.external);
+      setOwnRun(data.state === 'running' && !data.external);
       setExtensionStatuses(data.extensionStatuses || []);
       setCompaction(data.compaction || null, data.lastCompacted || null);
       setStartError(data.startError || '');

@@ -19,6 +19,8 @@ import {
 import { releaseRun } from "../lib/chat";
 import { hold } from "../lib/hold";
 import { fakeVisualViewport, setVisualViewport } from "../lib/keyboard";
+import { startRun } from "../lib/machines";
+import { launchServer, reservePort, startServer, stopServerAndWait } from "../lib/server";
 import { realWorkingDir, uniqueSessionName, writeIdleSession } from "../lib/sessions";
 import { collapseScratchpad, expect, isMobileLayout, openSessionOutline, test } from "../lib/test";
 
@@ -814,4 +816,45 @@ test.describe("beside other things on the page", () => {
     await expect(btw).toBeHidden();
     await expectOpen(page, lines(page).first());
   });
+});
+
+test("a run of another pi-web on the same files is never called failed", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "Desktop Chrome", "about what the server knows, not the browser");
+  const name = `activity-shared-${testInfo.workerIndex}`;
+  const session = activitySession(realWorkingDir());
+  let id = "";
+  const runner = await startServer(name, {
+    withFixtures: false,
+    prepare: (dir) => (id = write(dir, testInfo, session)),
+  });
+  // Only a development build may share the directory of another server.
+  const viewer = await launchServer(runner.agentDir, await reservePort(), { env: { PI_WEB_DEV: "1" } });
+  try {
+    await collapseScratchpad(page);
+    await page.goto(`${viewer.baseURL}/session?id=${encodeURIComponent(id)}`);
+    await expect(page.locator("#messages")).toContainText("Initial reply.");
+    const seen = await page.evaluateHandle(() => {
+      const texts: string[] = [];
+      const note = () => texts.push(document.querySelector("#messages .activity")?.textContent || "");
+      new MutationObserver(note).observe(document.getElementById("messages")!, {
+        childList: true,
+        subtree: true,
+        characterData: true,
+      });
+      return texts;
+    });
+    await startRun(runner, "", id, "Do it [[tools:1:held]]");
+    await expect(lines(page)).toHaveCount(1, { timeout: 15000 });
+    // The viewer saw writes and takes the session for running, then for idle.
+    await expect(page.locator("#pi-chat-status")).toHaveText("idle", { timeout: 15000 });
+    await expect(summaries(page)).toHaveText("Ran 1 command · 2 steps");
+    await page.waitForTimeout(3000);
+    await expect(summaries(page)).toHaveText("Ran 1 command · 2 steps");
+    releaseRun(id);
+    await expect(page.locator("#messages")).toContainText("Stub reply: Do it", { timeout: 15000 });
+    expect((await seen.jsonValue()).filter((text) => text.includes("failed"))).toEqual([]);
+  } finally {
+    await stopServerAndWait(viewer);
+    await stopServerAndWait(runner);
+  }
 });

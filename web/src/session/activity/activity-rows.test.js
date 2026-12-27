@@ -138,7 +138,7 @@ describe('status', () => {
     const entries = [assistant('a', [call('1')]), user('u'), assistant('b', [call('2')])];
     expect(statuses(rowsOf(entries, 'running'))).toEqual(['interrupted', 'running']);
     expect(statuses(rowsOf(entries, 'unknown'))).toEqual(['interrupted', 'unknown']);
-    expect(statuses(rowsOf(entries, 'idle'))).toEqual(['interrupted', 'interrupted']);
+    expect(statuses(rowsOf(entries, 'idle'))).toEqual(['interrupted', 'unknown']);
     expect(rowsOf(entries, 'running').map((row) => row.live)).toEqual([false, undefined, true]);
   });
 
@@ -149,8 +149,20 @@ describe('status', () => {
         buildRows(entries, { runState: 'unknown', previousRows: rowsOf(entries, runState) }),
       );
     expect(after('running')).toEqual(['waiting']);
-    expect(after('idle')).toEqual(['interrupted']);
+    expect(after('idle')).toEqual(['unknown']);
     expect(after('unknown')).toEqual(['unknown']);
+  });
+
+  it('calls a step interrupted only when its run is known to have ended', () => {
+    const entries = [assistant('a', [call('1')])];
+    const running = rowsOf(entries, 'running');
+    const then = (runState, previousRows) => buildRows(entries, { runState, previousRows });
+    expect(statuses(then('idle', running))).toEqual(['unknown']);
+    expect(statuses(then('ended', running))).toEqual(['interrupted']);
+    // A call that came after the end belongs to a run this page knows nothing of.
+    expect(statuses(then('ended', []))).toEqual(['unknown']);
+    expect(statuses(then('idle', then('ended', running)))).toEqual(['interrupted']);
+    expect(statuses(rowsOf([...entries, user('u')], 'idle'))).toEqual(['interrupted']);
   });
 
   it('keeps a call running when a question or a model change follows it', () => {
