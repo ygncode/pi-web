@@ -105,8 +105,19 @@ describe('RightSidebar scratchpad', () => {
     await vi.waitFor(() =>
       expect(document.getElementById('scratchpad-textarea').value).toBe('fetched notes'),
     );
-    expect(fetchMock).toHaveBeenCalledWith('/api/scratchpad?project=%2Fproj');
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/scratchpad?project=%2Fproj',
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    );
+    expect(document.getElementById('scratchpad-status').textContent).toBe('Saved');
 
+    vi.unstubAllGlobals();
+  });
+
+  it('does not say "Saved" before the notes have been loaded', () => {
+    vi.stubGlobal('fetch', () => new Promise(() => {}));
+    render(RightSidebar, { props: { projectPath: '/slow' } });
+    expect(document.getElementById('scratchpad-status').textContent).toBe('Loading…');
     vi.unstubAllGlobals();
   });
 

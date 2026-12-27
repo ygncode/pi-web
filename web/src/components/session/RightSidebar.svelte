@@ -398,7 +398,9 @@
     </div>
   </div>
   <div class="right-sidebar-footer">
-    <span id="scratchpad-status" class="scratchpad-status">{t('common.saved')}</span>
+    <span id="scratchpad-status" class="scratchpad-status"
+      >{scratchpad ? t('common.saved') : ''}</span
+    >
   </div>
 </aside>
 <div id="right-sidebar-backdrop" class="right-sidebar-backdrop"></div>
