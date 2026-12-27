@@ -248,6 +248,79 @@ function runSteps(userText, reply, steps, stepMs) {
   activeRunTimer = setTimeout(next, 30);
 }
 
+// A "[[tools:N:MS]]" marker makes a run of agent work without text in between:
+// N times a message with a thought and one tool call, whose result follows MS ms
+// later, then the final reply. As in real pi, the message with the call is in the
+// file while the call runs. The calls take turns: bash, read, edit. With
+// "[[tools:N:held]]" each release lets one call finish, and the next one starts.
+function parseTools(raw) {
+  const m = /\s*\[\[tools:(\d+):(\d+|held)\]\]\s*/.exec(raw);
+  if (!m) return { text: raw, tools: 0, toolMs: 0 };
+  return {
+    text: (raw.slice(0, m.index) + raw.slice(m.index + m[0].length)).trim(),
+    tools: Number(m[1]),
+    toolMs: parseWait(m[2]),
+  };
+}
+
+function toolStep(n) {
+  const file = `src/part-${n}.js`;
+  return [
+    { name: "bash", arguments: { command: `npm run step-${n}` }, output: `Output of step ${n}` },
+    { name: "read", arguments: { path: file }, output: `const part = ${n};` },
+    {
+      name: "edit",
+      arguments: { path: file, edits: [{ oldText: "old", newText: "new" }] },
+      output: `Successfully replaced 1 block(s) in ${file}.`,
+      details: { diff: "-1 old\n+1 new" },
+    },
+  ][(n - 1) % 3];
+}
+
+function runTools(userText, reply, tools, toolMs) {
+  const user = messageEntry("user", userText, lastEntryId());
+  appendEntry(user.entry);
+  let parentId = user.id;
+  let n = 0;
+  const startCall = () => {
+    n += 1;
+    const { output, details, ...call } = toolStep(n);
+    const startedAt = Date.now();
+    const toolCallId = `${nextId()}-call`;
+    const assistant = messageEntry("assistant", "", parentId);
+    assistant.entry.message.content = [
+      { type: "thinking", thinking: `Thought ${n} about ${userText}` },
+      { type: "toolCall", id: toolCallId, ...call },
+    ];
+    assistant.entry.message.stopReason = "toolUse";
+    appendEntry(assistant.entry);
+    send({ type: "message_end" });
+    nextStage(toolMs, () => {
+      const result = messageEntry("toolResult", output, assistant.id);
+      Object.assign(result.entry.message, {
+        toolCallId,
+        toolName: call.name,
+        isError: false,
+        durationMs: Date.now() - startedAt,
+        ...(details && { details }),
+      });
+      appendEntry(result.entry);
+      parentId = result.id;
+      if (n < tools) {
+        startCall();
+        return;
+      }
+      appendEntry(messageEntry("assistant", reply, parentId).entry);
+      send({ type: "message_end" });
+      send({ type: "turn_end" });
+      send({ type: "agent_end" });
+      activeRunTimer = null;
+      send({ type: "agent_settled" });
+    });
+  };
+  activeRunTimer = setTimeout(startCall, 30);
+}
+
 function writeTurn(userText, reply) {
   if (!sessionPath) return;
   const user = messageEntry("user", userText, lastEntryId());
@@ -261,7 +334,8 @@ function handlePrompt(cmd) {
 
   const raw = typeof cmd.message === "string" ? cmd.message : JSON.stringify(cmd.message ?? "");
   const { text: stepText, steps, stepMs } = parseSteps(raw);
-  const { text: textEndText, textEndMs } = parseTextEnd(stepText);
+  const { text: toolsText, tools, toolMs } = parseTools(stepText);
+  const { text: textEndText, textEndMs } = parseTextEnd(toolsText);
   const { text: autoText, autoCompact } = parseAutoCompact(textEndText);
   const { text: userText, delay } = parseDelay(autoText);
   const images = Array.isArray(cmd.images) ? cmd.images : [];
@@ -283,6 +357,11 @@ function handlePrompt(cmd) {
 
   if (steps > 0) {
     runSteps(userText, reply, steps, stepMs);
+    return;
+  }
+
+  if (tools > 0) {
+    runTools(userText, reply, tools, toolMs);
     return;
   }
 

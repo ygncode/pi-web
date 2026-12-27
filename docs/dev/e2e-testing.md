@@ -237,8 +237,14 @@ result), and `[[textend:MS]]` sends `text_end`, keeps the message open MS ms,
 then writes the entry and sends `message_end` (real pi's order when a tool call
 follows the text; `live-incremental.spec.ts` uses it for the preview blink).
 
+`[[tools:N:MS]]` makes a run of agent work without text in between: N times a
+message with a thought and one tool call (bash, read and edit take turns), its
+result MS ms later, then the reply. The message with the call is in the file
+while the call runs, as in real pi, so `activity.spec.ts` sees the current step.
+With `held`, each release finishes one call and starts the next.
+
 Write `held` instead of the time (`[[slow:held]]`, `[[steps:3:held]]`,
-`[[textend:held]]`) and the run waits until the spec calls `releaseRun(id)`
+`[[tools:3:held]]`, `[[textend:held]]`) and the run waits until the spec calls `releaseRun(id)`
 (`e2e/lib/chat.ts`). Each call releases one stage, so assert on a stage before
 releasing the next. Prefer this over a time whenever the test needs the run to
 end or move on: it takes no longer than the test does, and a slow machine cannot
