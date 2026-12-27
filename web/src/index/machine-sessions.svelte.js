@@ -70,7 +70,11 @@ const byMachine = new Map();
 // arrives in the old one.
 export function machineSessions(machineId) {
   const key = `${machineGeneration(machineId)}/${machineId}`;
-  if (!byMachine.has(key)) byMachine.set(key, new MachineSessions(machineId));
+  // In a root of its own: the entry outlives the component that asks first, and its
+  // $derived lists would stop updating when that component goes.
+  if (!byMachine.has(key)) {
+    $effect.root(() => void byMachine.set(key, new MachineSessions(machineId)));
+  }
   return byMachine.get(key);
 }
 
