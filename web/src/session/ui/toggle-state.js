@@ -140,6 +140,8 @@ export function syncToggleButtons(documentImpl, state) {
     btn.classList.toggle('active', isActive);
     btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
   });
+  const otherTogglesHint = documentImpl.querySelector('.help-hint-other-toggles');
+  if (otherTogglesHint) otherTogglesHint.hidden = !!state.activityView;
   // The tool-output toggle has no visible effect while tool calls are hidden,
   // since the output blocks live inside the .tool-execution wrapper that's
   // already display:none. Disable it (and its keyboard shortcut, see

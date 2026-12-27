@@ -46,6 +46,7 @@ export const KEY_ACTIONS = [
 
   // Entry toggles. Their original handler matched the key alone with no
   // modifier guard, so these stay key-only (`plain`) to preserve that exactly.
+  { id: 'toggle-activity', category: 'toggles', combo: 'a', plain: true },
   { id: 'toggle-thinking', category: 'toggles', combo: 't', plain: true },
   { id: 'toggle-tools', category: 'toggles', combo: 'o', plain: true },
   { id: 'toggle-tool-outputs', category: 'toggles', combo: 'p', plain: true },

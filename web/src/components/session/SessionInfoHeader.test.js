@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import SessionInfoHeader from './SessionInfoHeader.svelte';
+import { syncToggleButtons } from '../../session/ui/toggle-state.js';
 import { SessionDataModel } from '../../session/data/session-data.svelte.js';
 
 function mount(overrides = {}) {
@@ -38,6 +39,23 @@ describe('SessionInfoHeader', () => {
     // messages summary reflects the entries
     expect(container.textContent).toContain('1 user, 1 assistant');
     expect(container.textContent).toContain('↑1.2k');
+  });
+
+  it('names only the keys that work in the current view', () => {
+    const { container } = mount();
+    const visibleHelp = () => {
+      const hint = container.querySelector('.help-hint').cloneNode(true);
+      hint.querySelectorAll('[hidden]').forEach((el) => el.remove());
+      return hint.textContent.replace(/\s+/g, ' ').trim();
+    };
+    const state = { thinkingExpanded: true, toolsVisible: true, toolOutputsExpanded: false };
+
+    syncToggleButtons(document, { ...state, activityView: true });
+    expect(visibleHelp()).toBe('A activity view on/off');
+    syncToggleButtons(document, { ...state, activityView: false });
+    expect(visibleHelp()).toBe(
+      'A activity view on/off · T show/hide thinking · O show/hide tools · P expand/collapse tool output',
+    );
   });
 
   it('renders an expandable system prompt and toggles on click', async () => {

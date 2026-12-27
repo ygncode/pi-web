@@ -69,8 +69,11 @@ These work while the queue panel is showing and the chat textarea is empty (or f
 
 ### Entry visibility toggles
 
+`t`, `o` and `p` work only while the activity view is off.
+
 | Shortcut | Context | Action |
 |----------|---------|--------|
+| `a` | When focus is **not** in an input/textarea | Turn the activity view on or off |
 | `t` | When focus is **not** in an input/textarea | Toggle thinking visibility |
 | `o` | When focus is **not** in an input/textarea | Toggle tools visibility |
 | `p` | When focus is **not** in an input/textarea | Toggle tool outputs |

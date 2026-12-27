@@ -38,7 +38,7 @@ func TestSessionToggleButtonsReflectPersistedActiveState(t *testing.T) {
 			"btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');",
 		},
 		runnerSrc: {"sessionRuntime.toggleState = toggleController;"},
-		headerSrc: {`data-action="toggle-tool-output"`, "show/hide thinking"},
+		headerSrc: {`data-action="toggle-activity"`, `data-action="toggle-tool-output"`, "show/hide thinking"},
 	}
 	for src, checks := range srcChecks {
 		for _, check := range checks {

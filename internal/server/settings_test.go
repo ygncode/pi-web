@@ -126,6 +126,9 @@ func TestToggleDefaultSettingsRoundTrip(t *testing.T) {
 	s := &Server{db: newSettingsTestDB(t)}
 
 	all := s.getSettings()
+	if all["pi-web:v1:toggle:activity"] != "true" {
+		t.Errorf("expected toggle:activity default 'true', got %q", all["pi-web:v1:toggle:activity"])
+	}
 	if all["pi-web:v1:toggle:thinking"] != "true" {
 		t.Errorf("expected toggle:thinking default 'true', got %q", all["pi-web:v1:toggle:thinking"])
 	}
@@ -136,7 +139,7 @@ func TestToggleDefaultSettingsRoundTrip(t *testing.T) {
 		t.Errorf("expected toggle:tool-outputs default 'false', got %q", all["pi-web:v1:toggle:tool-outputs"])
 	}
 
-	body := bytes.NewBufferString(`{"settings":{"pi-web:v1:toggle:thinking":"false","pi-web:v1:toggle:tool-outputs":"true"}}`)
+	body := bytes.NewBufferString(`{"settings":{"pi-web:v1:toggle:activity":"false","pi-web:v1:toggle:thinking":"false","pi-web:v1:toggle:tool-outputs":"true"}}`)
 	req := httptest.NewRequest(http.MethodPost, "/api/settings", body)
 	w := httptest.NewRecorder()
 	s.handleSaveSettings(w, req)
@@ -144,6 +147,9 @@ func TestToggleDefaultSettingsRoundTrip(t *testing.T) {
 		t.Fatalf("expected 200, got %d: %s", w.Code, w.Body.String())
 	}
 
+	if got := s.getSetting("pi-web:v1:toggle:activity", "true"); got != "false" {
+		t.Errorf("expected stored toggle:activity 'false', got %q", got)
+	}
 	if got := s.getSetting("pi-web:v1:toggle:thinking", "true"); got != "false" {
 		t.Errorf("expected stored toggle:thinking 'false', got %q", got)
 	}

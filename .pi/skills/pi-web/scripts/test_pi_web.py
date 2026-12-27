@@ -298,6 +298,7 @@ class TestNotesAndSettings(unittest.TestCase):
         self.assertEqual(pi_web.coerce_setting_value("pi-web:v1:auto-title:enabled", "off"), "false")
         self.assertEqual(pi_web.coerce_setting_value("pi-web:v1:auto-title:enabled", "on"), "true")
         self.assertEqual(pi_web.coerce_setting_value("pi-web-theme", "nord"), "nord")
+        self.assertEqual(pi_web.coerce_setting_value(pi_web.resolve_setting_key("activity"), "off"), "false")
 
     def test_notes_append_posts_mode(self):
         calls = []
