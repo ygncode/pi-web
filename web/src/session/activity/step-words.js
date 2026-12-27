@@ -73,11 +73,12 @@ const fileTool = (icon, running, done, summary) => ({
   summary: (steps) => counted(summary, distinctFiles(steps)),
 });
 
+// pi reads from line 1 when the offset is 0.
 function lineRange(args) {
   const { offset, limit } = args || {};
-  if (!Number.isFinite(offset) && !Number.isFinite(limit)) return '';
-  const from = Number.isFinite(offset) ? offset : 1;
-  return `:${from}${Number.isFinite(limit) ? `-${from + limit - 1}` : ''}`;
+  const from = offset > 0 ? offset : 1;
+  if (Number.isFinite(limit)) return `:${from}-${from + limit - 1}`;
+  return from > 1 ? `:${from}` : '';
 }
 
 const searchTool = {

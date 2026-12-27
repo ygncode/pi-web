@@ -140,6 +140,8 @@ describe('steps', () => {
     [{ limit: null, offset: null }, 'a.js'],
     [{ offset: 5, limit: null }, 'a.js:5'],
     [{ limit: 20 }, 'a.js:1-20'],
+    [{ offset: 0, limit: 20 }, 'a.js:1-20'],
+    [{ offset: 0 }, 'a.js'],
     [{ offset: 5, limit: 20 }, 'a.js:5-24'],
   ])('previews a read with %o as %s', (range, preview) => {
     expect(stepPreview(step('read', { path: 'a.js', ...range }))).toBe(preview);
