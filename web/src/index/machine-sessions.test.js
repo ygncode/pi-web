@@ -1,0 +1,72 @@
+import { afterEach, expect, it, vi } from 'vitest';
+import { machineSessions, resetMachineSessionsForTests } from './machine-sessions.svelte.js';
+import { row } from './session-index.test-helpers.js';
+
+afterEach(() => {
+  resetMachineSessionsForTests();
+  vi.unstubAllGlobals();
+});
+
+function serve(lists) {
+  const fetchImpl = vi.fn(async (url) =>
+    Response.json({ epoch: 'e', seq: 1, projects: [], sessions: lists[url] || [] }),
+  );
+  vi.stubGlobal('fetch', fetchImpl);
+  return fetchImpl;
+}
+
+it('loads each machine from itself, whatever the address bar names', async () => {
+  serve({ '/api/session-index': [row('s', 'Hub')], '/m/pirc/api/session-index': [row('s', 'RC')] });
+  await Promise.all([machineSessions('').index.refresh(), machineSessions('pirc').index.refresh()]);
+  expect(machineSessions('').index.session('s').name).toBe('Hub');
+  expect(machineSessions('pirc').index.session('s').name).toBe('RC');
+});
+
+it('marks a run that ended while its session was not open, on its own machine only', () => {
+  const hub = machineSessions('');
+  const pirc = machineSessions('pirc');
+  hub.open('s');
+  for (const sessions of [hub, pirc]) {
+    sessions.applySnapshot({ ids: ['s', 't'], statuses: { s: { project: '/r' } } });
+    sessions.applyDelta({ id: 's', running: false });
+  }
+  expect([...hub.unseenDone]).toEqual([]);
+  expect([...pirc.unseenDone]).toEqual(['s']);
+  hub.applySnapshot({ ids: [], statuses: {} });
+  expect([...hub.unseenDone]).toEqual(['t']);
+  pirc.open('s');
+  expect([...pirc.unseenDone]).toEqual([]);
+  expect([...pirc.running]).toEqual([['t', '']]);
+});
+
+it('starts at the session last open there, else at the newest one that exists', async () => {
+  serve({
+    '/api/session-index': [
+      row('old', 'Old', '/r', '2026-01-01T00:00:00Z'),
+      row('new', 'New', '/r', '2026-01-02T00:00:00Z'),
+    ],
+  });
+  const hub = machineSessions('');
+  expect(hub.startSessionId()).toBe('');
+  hub.open('gone');
+  hub.open('');
+  expect(hub.startSessionId()).toBe('gone');
+  await hub.index.refresh();
+  hub.index.projects = () => [{ path: '/r' }];
+  expect(hub.startSessionId()).toBe('new');
+  hub.open('old');
+  expect(hub.startSessionId()).toBe('old');
+});
+
+it('remembers nothing after a reset', async () => {
+  serve({ '/m/pirc/api/session-index': [row('s')] });
+  const pirc = machineSessions('pirc');
+  await pirc.index.refresh();
+  pirc.open('s');
+  pirc.cwd = '/r';
+  pirc.reset();
+  expect(pirc.index.loaded).toBe(false);
+  expect(pirc.index.session('s')).toBeUndefined();
+  expect(pirc.startSessionId()).toBe('');
+  expect(pirc.cwd).toBe('');
+});

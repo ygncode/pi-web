@@ -44,18 +44,18 @@ describe('mcp server requests', () => {
 
   it('posts a save with the create flag', async () => {
     const fetchImpl = stubFetch();
-    await saveMcpServer({ name: 'fs' }, { create: true, fetchImpl });
+    await saveMcpServer({ name: 'fs' }, { create: true, machineId: '', fetchImpl });
     expect(fetchImpl.mock.calls[0][0]).toBe('/api/mcp-servers');
     expect(sentBody(fetchImpl)).toEqual({ action: 'save', create: true, server: { name: 'fs' } });
   });
 
   it('posts remove and set-enabled by name', async () => {
     let fetchImpl = stubFetch();
-    await removeMcpServer('fs', { fetchImpl });
+    await removeMcpServer('fs', { machineId: '', fetchImpl });
     expect(sentBody(fetchImpl)).toEqual({ action: 'remove', name: 'fs' });
 
     fetchImpl = stubFetch();
-    await setMcpServerEnabled('fs', false, { fetchImpl });
+    await setMcpServerEnabled('fs', false, { machineId: '', fetchImpl });
     expect(sentBody(fetchImpl)).toEqual({
       action: 'set-enabled',
       name: 'fs',
@@ -67,6 +67,6 @@ describe('mcp server requests', () => {
     const fetchImpl = vi.fn(() =>
       Promise.resolve({ ok: false, status: 409, json: () => Promise.resolve({ error: 'taken' }) }),
     );
-    await expect(removeMcpServer('fs', { fetchImpl })).rejects.toThrow('taken');
+    await expect(removeMcpServer('fs', { machineId: '', fetchImpl })).rejects.toThrow('taken');
   });
 });

@@ -1,6 +1,7 @@
 import { describe, expect, it, beforeEach, afterEach, afterAll, vi } from 'vitest';
 import { flushSync, unmount } from 'svelte';
 import { mountApp } from './main.js';
+import { confirmDialog } from './shared/confirm-dialog.svelte.js';
 import { showAllMachines } from './index/other-machines.svelte.js';
 import { resetMachineSessionsForTests } from './index/machine-sessions.svelte.js';
 
@@ -595,6 +596,171 @@ describe('App', () => {
       );
       expect(document.getElementById('pi-chat-message')).toBe(textarea);
       expect(textarea.value).toBe('unsent draft');
+    });
+  });
+
+  // Both machines hold a session with the same id in the same project.
+  describe('moving between machines', () => {
+    let open;
+    let mostStreams;
+    let held;
+    let restoreFetch;
+
+    beforeEach(() => {
+      open = new Set();
+      mostStreams = 0;
+      held = {};
+      restoreFetch = window.fetch;
+      window.fetch = vi.fn(async (input) => {
+        const url = String(input);
+        if (held[url]) await held[url].promise;
+        const machine = url.match(/^\/m\/([a-z]+)\//)?.[1] || 'hub';
+        if (url === '/api/machines') {
+          return Response.json({
+            self: { name: 'mini' },
+            machines: [{ id: 'pirc', name: 'Pi RC', url: 'https://pirc', status: 'ready' }],
+          });
+        }
+        if (url.endsWith('/api/session-index')) {
+          return Response.json({
+            epoch: machine,
+            seq: 1,
+            sessions: [{ id: 'same', name: `${machine} same`, project: '/tmp/project' }],
+            projects: [{ path: '/tmp/project', enabled: true }],
+          });
+        }
+        if (url.endsWith('/api/machine-info')) return Response.json({ apiVersion: 1 });
+        const id = url.match(/\/api\/session\?id=([^&]+)/)?.[1];
+        if (!id) return Response.json({});
+        const payload = sessionPayload(id);
+        payload.name = `${machine} ${id}`;
+        payload.entries[1].message.content[0].text = `hello from ${machine} ${id}`;
+        return Response.json(payload);
+      });
+      vi.stubGlobal(
+        'EventSource',
+        class {
+          constructor(url) {
+            this.url = url;
+            open.add(this);
+            mostStreams = Math.max(mostStreams, open.size);
+          }
+          addEventListener() {}
+          close() {
+            open.delete(this);
+          }
+        },
+      );
+    });
+
+    afterEach(() => {
+      if (mounted) unmount(mounted);
+      mounted = null;
+      window.fetch = restoreFetch;
+      vi.unstubAllGlobals();
+      window.history.replaceState({}, '', '/');
+    });
+
+    const hold = (url) => {
+      let release;
+      held[url] = { promise: new Promise((resolve) => (release = resolve)) };
+      return () => {
+        delete held[url];
+        release();
+      };
+    };
+    const go = (url) => {
+      window.history.pushState({}, '', url);
+      flushSync();
+    };
+    const messages = () => document.getElementById('messages')?.textContent || '';
+    const shows = (text) => vi.waitFor(() => expect(messages()).toContain(text));
+
+    async function start(url) {
+      document.body.innerHTML = '<div id="spa-root"></div>';
+      window.history.replaceState({}, '', url);
+      mounted = mountApp();
+      flushSync();
+    }
+
+    it('keeps the shell and never shows one machine as the other', async () => {
+      await start('/session?id=same');
+      await shows('hello from hub same');
+      const sidebar = document.getElementById('sidebar');
+      const composer = () => document.getElementById('pi-chat-composer');
+      composer().querySelector('textarea').value = 'for the hub';
+
+      for (const [url, machine, name] of [
+        ['/m/pirc/session?id=same', 'pirc', 'Pi RC'],
+        ['/session?id=same', 'hub', 'mini'],
+        ['/m/pirc/session?id=same', 'pirc', 'Pi RC'],
+      ]) {
+        go(url);
+        await shows(`hello from ${machine} same`);
+        expect(document.getElementById('sidebar')).toBe(sidebar);
+        expect(document.getElementById('session-header-title').textContent).toBe(`${machine} same`);
+        expect(document.querySelector('[data-composer-machine]').textContent).toContain(name);
+        expect(composer().querySelector('textarea').value).toBe(
+          machine === 'hub' ? 'for the hub' : '',
+        );
+        await vi.waitFor(() =>
+          expect([...open].map((stream) => stream.url).sort()).toEqual([
+            `/api/machines/events?page=${machine === 'hub' ? '' : 'pirc'}`,
+            `${machine === 'hub' ? '' : '/m/pirc'}/events?id=same`,
+          ]),
+        );
+      }
+      expect(mostStreams).toBeLessThanOrEqual(2);
+    });
+
+    it('ignores a session that arrives after the user has moved on', async () => {
+      await start('/session?id=same');
+      await shows('hello from hub same');
+      const release = hold('/m/pirc/api/session?id=slow&paginate=1');
+      go('/m/pirc/session?id=slow');
+      // The hold runs out: the header stays, without the old session under it.
+      await vi.waitFor(() => expect(messages()).toBe(''));
+      expect(document.getElementById('tree-toggle')).toBeTruthy();
+      go('/session?id=same');
+      await shows('hello from hub same');
+      release();
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(messages()).toContain('hello from hub same');
+      expect(document.title).toBe('hub same');
+    });
+
+    it('looks up the newest session of a machine on that machine', async () => {
+      await start('/session?id=same');
+      await shows('hello from hub same');
+      const release = hold('/m/pirc/api/sessions?limit=1');
+      go('/m/pirc/');
+      await vi.waitFor(() =>
+        expect(window.fetch.mock.calls.map(([url]) => url)).toContain(
+          '/m/pirc/api/sessions?limit=1',
+        ),
+      );
+      go('/session?id=same');
+      release();
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(window.location.pathname + window.location.search).toBe('/session?id=same');
+    });
+
+    it('answers an open question with no', async () => {
+      await start('/session?id=same');
+      await shows('hello from hub same');
+      const answer = confirmDialog({ title: 'Delete?' });
+      go('/m/pirc/session?id=same');
+      await expect(answer).resolves.toBe(false);
+    });
+
+    it('builds Settings again for another machine', async () => {
+      await start('/settings?section=machineOptions');
+      const page = () => document.querySelector('.settings-page');
+      const hubPage = page();
+      expect(hubPage).toBeTruthy();
+      go('/m/pirc/settings?section=machineOptions');
+      await vi.waitFor(() => expect(page()).toBeTruthy());
+      expect(page()).not.toBe(hubPage);
     });
   });
 
