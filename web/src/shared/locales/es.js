@@ -756,6 +756,57 @@ export default {
   'machines.retry': 'Reintentar',
   'machines.backToThis': 'Volver a esta máquina',
   'machines.openSettings': 'Abrir ajustes de máquinas',
+  'machines.updates': 'Actualizaciones',
+  'machines.updatesHint': 'Instala desde aquí la última versión de pi-web en tus máquinas.',
+  'machines.updateAvailable': 'Actualización disponible: {version}',
+  'machines.upToDate': 'Actualizado',
+  'machines.devBuild': 'Compilación de desarrollo',
+  'machines.versionsFailed': 'No se pudieron cargar las versiones: {error}',
+  'machines.update': 'Actualizar',
+  'machines.updateMachine': 'Actualizar {name}',
+  'machines.updateAll': 'Actualizar todo',
+  'machines.confirmUpdate': '¿Actualizar pi-web en {name}?',
+  'machines.confirmUpdateAll': '¿Actualizar pi-web en estas máquinas?',
+  'machines.confirmOrder': 'En este orden: {names}. Si una falla, las demás no se actualizan.',
+  'machines.confirmRestart': 'pi-web se reinicia tras la actualización.',
+  'machines.confirmSessions': 'Sesiones en ejecución que se detendrán en {name}: {count}.',
+  'machines.confirmNoService':
+    'Ningún servicio ejecuta pi-web en {names}. La actualización se instala, pero tienes que reiniciar pi-web allí tú mismo.',
+  'machines.confirmServiceUnknown':
+    'Si iniciaste pi-web a mano en {names}, se quedará apagado tras la actualización hasta que vuelvas a iniciarlo allí. La versión instalada allí no puede saberlo.',
+  'machines.confirmSkipped': 'No se actualizará: {name} ({reason}).',
+  'machines.updateStep.waiting': 'Esperando para actualizar',
+  'machines.updateStep.checking': 'Buscando actualizaciones…',
+  'machines.updateStep.installing': 'Instalando {version}…',
+  'machines.updateStep.restarting': 'Reiniciando…',
+  'machines.updateResult.updated': 'Actualizado a {version}.',
+  'machines.updateResult.up_to_date': 'Ya estaba actualizado.',
+  'machines.updateResult.restart_needed':
+    '{version} está instalada. Reinicia pi-web en esa máquina para usarla: ningún servicio allí volvería a iniciarlo.',
+  'machines.updateResult.offline': 'No actualizado: la máquina no respondió.',
+  'machines.updateResult.unauthorized': 'La máquina rechazó su token.',
+  'machines.updateResult.unsupported':
+    'El pi-web de allí es demasiado antiguo para actualizarlo desde aquí. Actualízalo en esa máquina.',
+  'machines.updateResult.removed': 'No actualizado: la máquina se quitó de la lista.',
+  'machines.updateResult.dev_build': 'No actualizado: ejecuta una compilación de desarrollo.',
+  'machines.updateResult.check_failed': 'No actualizado: no pudo buscar actualizaciones.',
+  'machines.updateResult.sessions_running':
+    'No actualizado: mientras tanto se inició una sesión allí. Vuelve a actualizar para detenerla.',
+  'machines.updateResult.sessions_running_installed':
+    '{version} está instalada, pero pi-web no se reinició: mientras tanto se inició una sesión allí. Vuelve a actualizar para detenerla.',
+  'machines.updateResult.install_failed': 'No se pudo instalar la actualización.',
+  'machines.updateResult.connection_lost':
+    'Se perdió la conexión durante la actualización. Puede que la nueva versión esté instalada, pero pi-web no se reinició.',
+  'machines.updateResult.restart_failed': '{version} está instalada, pero el reinicio falló.',
+  'machines.updateResult.not_restarted':
+    '{version} está instalada, pero pi-web no se reinició. Sigue ejecutando la versión antigua.',
+  'machines.updateResult.no_return': 'pi-web no volvió tras el reinicio. Inícialo en esa máquina.',
+  'machines.updateResult.old_version':
+    'pi-web se reinició, pero sigue ejecutando {current}. Puede que haya otra copia de pi-web instalada allí.',
+  'machines.updateResult.interrupted':
+    'La actualización se interrumpió porque este pi-web se detuvo. Busca actualizaciones para ver la versión de allí.',
+  'machines.updateResult.not_started': 'No actualizado, porque falló una máquina anterior.',
+  'machines.updateLost': 'Este pi-web no volvió. Inícialo en su máquina y luego recarga la página.',
 
   // ── Not found (404) ──
   'notFound.heading': 'Esta página se perdió',

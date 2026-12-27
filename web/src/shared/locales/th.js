@@ -740,6 +740,58 @@ export default {
   'machines.retry': 'ลองอีกครั้ง',
   'machines.backToThis': 'กลับไปที่เครื่องนี้',
   'machines.openSettings': 'เปิดการตั้งค่าเครื่อง',
+  'machines.updates': 'การอัปเดต',
+  'machines.updatesHint': 'ติดตั้ง pi-web เวอร์ชันล่าสุดบนเครื่องของคุณได้จากที่นี่',
+  'machines.updateAvailable': 'มีอัปเดต: {version}',
+  'machines.upToDate': 'เป็นเวอร์ชันล่าสุด',
+  'machines.devBuild': 'บิลด์สำหรับการพัฒนา',
+  'machines.versionsFailed': 'โหลดข้อมูลเวอร์ชันไม่ได้: {error}',
+  'machines.update': 'อัปเดต',
+  'machines.updateMachine': 'อัปเดต {name}',
+  'machines.updateAll': 'อัปเดตทั้งหมด',
+  'machines.confirmUpdate': 'อัปเดต pi-web บน {name} หรือไม่?',
+  'machines.confirmUpdateAll': 'อัปเดต pi-web บนเครื่องเหล่านี้หรือไม่?',
+  'machines.confirmOrder':
+    'ตามลำดับนี้: {names} หากเครื่องใดล้มเหลว เครื่องที่เหลือจะไม่ได้รับการอัปเดต',
+  'machines.confirmRestart': 'pi-web จะรีสตาร์ทหลังการอัปเดต',
+  'machines.confirmSessions': 'จำนวนเซสชันที่กำลังทำงานซึ่งจะถูกหยุดบน {name}: {count}',
+  'machines.confirmNoService':
+    'ไม่มีเซอร์วิสที่รัน pi-web บน {names} การอัปเดตจะถูกติดตั้ง แต่คุณต้องรีสตาร์ท pi-web บนเครื่องนั้นด้วยตัวเอง',
+  'machines.confirmServiceUnknown':
+    'หากคุณเริ่ม pi-web ด้วยตัวเองบน {names} pi-web จะยังปิดอยู่หลังการอัปเดตจนกว่าคุณจะเริ่มใหม่บนเครื่องนั้น เวอร์ชันที่อยู่บนเครื่องนั้นไม่สามารถบอกได้',
+  'machines.confirmSkipped': 'ไม่อัปเดต: {name} ({reason})',
+  'machines.updateStep.waiting': 'กำลังรออัปเดต',
+  'machines.updateStep.checking': 'กำลังตรวจหาอัปเดต…',
+  'machines.updateStep.installing': 'กำลังติดตั้ง {version}…',
+  'machines.updateStep.restarting': 'กำลังรีสตาร์ท…',
+  'machines.updateResult.updated': 'อัปเดตเป็น {version} แล้ว',
+  'machines.updateResult.up_to_date': 'เป็นเวอร์ชันล่าสุดอยู่แล้ว',
+  'machines.updateResult.restart_needed':
+    'ติดตั้ง {version} แล้ว รีสตาร์ท pi-web บนเครื่องนั้นเพื่อใช้งาน เนื่องจากไม่มีเซอร์วิสบนเครื่องนั้นที่จะเริ่มให้ใหม่',
+  'machines.updateResult.offline': 'ไม่ได้อัปเดต: เครื่องไม่ตอบสนอง',
+  'machines.updateResult.unauthorized': 'เครื่องปฏิเสธโทเค็นของตัวเอง',
+  'machines.updateResult.unsupported':
+    'pi-web บนเครื่องนั้นเก่าเกินกว่าจะอัปเดตจากที่นี่ได้ ให้อัปเดตบนเครื่องนั้น',
+  'machines.updateResult.removed': 'ไม่ได้อัปเดต: เครื่องถูกนำออกจากรายการแล้ว',
+  'machines.updateResult.dev_build': 'ไม่ได้อัปเดต: เครื่องนี้รันบิลด์สำหรับการพัฒนา',
+  'machines.updateResult.check_failed': 'ไม่ได้อัปเดต: ไม่สามารถตรวจหาอัปเดตได้',
+  'machines.updateResult.sessions_running':
+    'ไม่ได้อัปเดต: มีเซสชันเริ่มทำงานบนเครื่องนั้นในระหว่างนี้ อัปเดตอีกครั้งเพื่อหยุดเซสชันนั้น',
+  'machines.updateResult.sessions_running_installed':
+    'ติดตั้ง {version} แล้ว แต่ไม่ได้รีสตาร์ท pi-web: มีเซสชันเริ่มทำงานบนเครื่องนั้นในระหว่างนี้ อัปเดตอีกครั้งเพื่อหยุดเซสชันนั้น',
+  'machines.updateResult.install_failed': 'ติดตั้งอัปเดตไม่ได้',
+  'machines.updateResult.connection_lost':
+    'การเชื่อมต่อขาดหายระหว่างการอัปเดต เวอร์ชันใหม่อาจถูกติดตั้งแล้ว แต่ไม่ได้รีสตาร์ท pi-web',
+  'machines.updateResult.restart_failed': 'ติดตั้ง {version} แล้ว แต่รีสตาร์ทไม่สำเร็จ',
+  'machines.updateResult.not_restarted':
+    'ติดตั้ง {version} แล้ว แต่ pi-web ไม่ได้รีสตาร์ท ยังคงรันเวอร์ชันเก่าอยู่',
+  'machines.updateResult.no_return': 'pi-web ไม่กลับมาทำงานหลังรีสตาร์ท ให้เริ่มบนเครื่องนั้น',
+  'machines.updateResult.old_version':
+    'pi-web รีสตาร์ทแล้ว แต่ยังรัน {current} อยู่ อาจมี pi-web อีกชุดติดตั้งอยู่บนเครื่องนั้น',
+  'machines.updateResult.interrupted':
+    'การอัปเดตถูกขัดจังหวะเนื่องจาก pi-web นี้หยุดทำงาน ตรวจหาอัปเดตเพื่อดูเวอร์ชันบนเครื่องนั้น',
+  'machines.updateResult.not_started': 'ไม่ได้อัปเดต เนื่องจากเครื่องก่อนหน้านี้ล้มเหลว',
+  'machines.updateLost': 'pi-web นี้ไม่กลับมาทำงาน ให้เริ่มบนเครื่องที่ติดตั้ง แล้วโหลดหน้านี้ใหม่',
 
   // ── Not found (404) ──
   'notFound.heading': 'หน้านี้หายไปแล้ว',

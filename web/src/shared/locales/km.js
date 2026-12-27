@@ -747,6 +747,61 @@ export default {
   'machines.retry': 'ព្យាយាមម្តងទៀត',
   'machines.backToThis': 'ត្រឡប់ទៅម៉ាស៊ីននេះ',
   'machines.openSettings': 'បើកការកំណត់ម៉ាស៊ីន',
+  'machines.updates': 'ការអាប់ដេត',
+  'machines.updatesHint': 'ដំឡើង pi-web ជំនាន់ចុងក្រោយនៅលើម៉ាស៊ីនរបស់អ្នកពីទីនេះ។',
+  'machines.updateAvailable': 'មានការអាប់ដេត៖ {version}',
+  'machines.upToDate': 'ទាន់សម័យ',
+  'machines.devBuild': 'ជំនាន់សម្រាប់អភិវឌ្ឍន៍',
+  'machines.versionsFailed': 'មិនអាចផ្ទុកជំនាន់បានទេ៖ {error}',
+  'machines.update': 'អាប់ដេត',
+  'machines.updateMachine': 'អាប់ដេត {name}',
+  'machines.updateAll': 'អាប់ដេតទាំងអស់',
+  'machines.confirmUpdate': 'អាប់ដេត pi-web នៅលើ {name} ឬ?',
+  'machines.confirmUpdateAll': 'អាប់ដេត pi-web នៅលើម៉ាស៊ីនទាំងនេះឬ?',
+  'machines.confirmOrder':
+    'តាមលំដាប់នេះ៖ {names}។ ប្រសិនបើម៉ាស៊ីនមួយបរាជ័យ ម៉ាស៊ីនដែលនៅសល់នឹងមិនត្រូវបានអាប់ដេតទេ។',
+  'machines.confirmRestart': 'pi-web នឹងចាប់ផ្ដើមឡើងវិញបន្ទាប់ពីការអាប់ដេត។',
+  'machines.confirmSessions': 'សម័យកំពុងដំណើរការដែលនឹងត្រូវបញ្ឈប់នៅលើ {name}៖ {count}។',
+  'machines.confirmNoService':
+    'គ្មានសេវាកម្មណាដំណើរការ pi-web នៅលើ {names} ទេ។ ការអាប់ដេតនឹងត្រូវបានដំឡើង ប៉ុន្តែអ្នកត្រូវចាប់ផ្ដើម pi-web ឡើងវិញនៅទីនោះដោយខ្លួនឯង។',
+  'machines.confirmServiceUnknown':
+    'ប្រសិនបើអ្នកបានចាប់ផ្ដើម pi-web ដោយដៃនៅលើ {names} វានឹងនៅបិទបន្ទាប់ពីការអាប់ដេត រហូតដល់អ្នកចាប់ផ្ដើមវាម្ដងទៀតនៅទីនោះ។ ជំនាន់ដែលនៅទីនោះមិនអាចប្រាប់បានទេ។',
+  'machines.confirmSkipped': 'មិនអាប់ដេត៖ {name} ({reason})។',
+  'machines.updateStep.waiting': 'កំពុងរង់ចាំអាប់ដេត',
+  'machines.updateStep.checking': 'កំពុងពិនិត្យរកការអាប់ដេត…',
+  'machines.updateStep.installing': 'កំពុងដំឡើង {version}…',
+  'machines.updateStep.restarting': 'កំពុងចាប់ផ្ដើមឡើងវិញ…',
+  'machines.updateResult.updated': 'បានអាប់ដេតទៅ {version}។',
+  'machines.updateResult.up_to_date': 'ទាន់សម័យរួចហើយ។',
+  'machines.updateResult.restart_needed':
+    'បានដំឡើង {version} ហើយ។ សូមចាប់ផ្ដើម pi-web ឡើងវិញនៅលើម៉ាស៊ីននោះ ដើម្បីប្រើវា៖ គ្មានសេវាកម្មណានៅទីនោះនឹងចាប់ផ្ដើមវាម្ដងទៀតទេ។',
+  'machines.updateResult.offline': 'មិនបានអាប់ដេត៖ ម៉ាស៊ីនមិនបានឆ្លើយតបទេ។',
+  'machines.updateResult.unauthorized': 'ម៉ាស៊ីនបានបដិសេធថូខឹនរបស់វា។',
+  'machines.updateResult.unsupported':
+    'pi-web នៅទីនោះចាស់ពេក មិនអាចអាប់ដេតពីទីនេះបានទេ។ សូមអាប់ដេតវានៅលើម៉ាស៊ីននោះ។',
+  'machines.updateResult.removed': 'មិនបានអាប់ដេត៖ ម៉ាស៊ីនត្រូវបានដកចេញពីបញ្ជី។',
+  'machines.updateResult.dev_build': 'មិនបានអាប់ដេត៖ វាដំណើរការជំនាន់សម្រាប់អភិវឌ្ឍន៍។',
+  'machines.updateResult.check_failed': 'មិនបានអាប់ដេត៖ វាមិនអាចពិនិត្យរកការអាប់ដេតបានទេ។',
+  'machines.updateResult.sessions_running':
+    'មិនបានអាប់ដេត៖ មានសម័យមួយបានចាប់ផ្ដើមនៅទីនោះក្នុងពេលនោះ។ អាប់ដេតម្ដងទៀត ដើម្បីបញ្ឈប់វា។',
+  'machines.updateResult.sessions_running_installed':
+    'បានដំឡើង {version} ហើយ ប៉ុន្តែ pi-web មិនត្រូវបានចាប់ផ្ដើមឡើងវិញទេ៖ មានសម័យមួយបានចាប់ផ្ដើមនៅទីនោះក្នុងពេលនោះ។ អាប់ដេតម្ដងទៀត ដើម្បីបញ្ឈប់វា។',
+  'machines.updateResult.install_failed': 'មិនអាចដំឡើងការអាប់ដេតបានទេ។',
+  'machines.updateResult.connection_lost':
+    'បានដាច់ការតភ្ជាប់ក្នុងអំឡុងពេលអាប់ដេត។ ជំនាន់ថ្មីប្រហែលជាត្រូវបានដំឡើងហើយ ប៉ុន្តែ pi-web មិនត្រូវបានចាប់ផ្ដើមឡើងវិញទេ។',
+  'machines.updateResult.restart_failed':
+    'បានដំឡើង {version} ហើយ ប៉ុន្តែការចាប់ផ្ដើមឡើងវិញបានបរាជ័យ។',
+  'machines.updateResult.not_restarted':
+    'បានដំឡើង {version} ហើយ ប៉ុន្តែ pi-web មិនបានចាប់ផ្ដើមឡើងវិញទេ។ វានៅតែដំណើរការជំនាន់ចាស់។',
+  'machines.updateResult.no_return':
+    'pi-web មិនបានត្រឡប់មកវិញបន្ទាប់ពីការចាប់ផ្ដើមឡើងវិញទេ។ សូមចាប់ផ្ដើមវានៅលើម៉ាស៊ីននោះ។',
+  'machines.updateResult.old_version':
+    'pi-web បានចាប់ផ្ដើមឡើងវិញ ប៉ុន្តែនៅតែដំណើរការ {current}។ ប្រហែលជាមាន pi-web មួយច្បាប់ទៀតត្រូវបានដំឡើងនៅទីនោះ។',
+  'machines.updateResult.interrupted':
+    'ការអាប់ដេតត្រូវបានរំខាន ដោយសារ pi-web នេះបានឈប់ដំណើរការ។ ពិនិត្យរកការអាប់ដេត ដើម្បីមើលជំនាន់ដែលនៅទីនោះ។',
+  'machines.updateResult.not_started': 'មិនបានអាប់ដេតទេ ដោយសារម៉ាស៊ីនមុននេះបានបរាជ័យ។',
+  'machines.updateLost':
+    'pi-web នេះមិនបានត្រឡប់មកវិញទេ។ សូមចាប់ផ្ដើមវានៅលើម៉ាស៊ីនរបស់វា រួចផ្ទុកទំព័រឡើងវិញ។',
 
   // ── Not found (404) ──
   'notFound.heading': 'ទំព័រនេះបានវង្វេងបាត់',

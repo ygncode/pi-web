@@ -62,6 +62,9 @@ type Deps struct {
 	// RunRestart restarts the pi-web service (detached) so the new binary
 	// takes over. Optional; when nil /api/restart responds 503.
 	RunRestart func() error
+	// CanRestart reports whether a service starts pi-web again after RunRestart.
+	// Optional; nil or an error means that is unknown.
+	CanRestart func() (bool, error)
 	// DisableBackgroundJobs keeps the development server from duplicating the
 	// installed server's scheduler, queue drainer, auto-titles, and pushes.
 	DisableBackgroundJobs bool
@@ -114,7 +117,9 @@ type Server struct {
 	updater               *updater.Checker
 	runInstall            func(ctx context.Context) error
 	runRestart            func() error
-	updateMu              sync.Mutex // serializes install/restart operations
+	canRestart            func() (bool, error)
+	updateMu              sync.Mutex // serializes installs
+	machineUpdate         machineUpdateState
 	mcpConfigMu           sync.Mutex // serializes read-modify-write of <agentDir>/mcp.json
 	disableBackgroundJobs bool
 	headless              bool
@@ -202,6 +207,8 @@ func New(deps Deps) (*Server, error) {
 		updater:               deps.Updater,
 		runInstall:            deps.RunInstall,
 		runRestart:            deps.RunRestart,
+		canRestart:            deps.CanRestart,
+		machineUpdate:         machineUpdateState{returnLimit: defaultMachineReturnLimit, returnPoll: defaultMachineReturnPoll},
 		disableBackgroundJobs: deps.DisableBackgroundJobs,
 		headless:              deps.Headless,
 		index:                 sessionIndex{epoch: newSessionIndexEpoch()},
@@ -215,6 +222,11 @@ func New(deps Deps) (*Server, error) {
 			count:     make(map[string]int),
 			userOwned: make(map[string]bool),
 		},
+	}
+	// The development server shares the installed one's files and must not take
+	// over its update.
+	if !s.disableBackgroundJobs {
+		s.machineUpdate.path = filepath.Join(agentdir.WebDir(agentDir), "machine-update.json")
 	}
 	s.schedules.Now = now
 	s.chatQueue.Now = now
@@ -462,6 +474,8 @@ func (s *Server) registerWeb(mux *http.ServeMux) {
 	mux.HandleFunc("/m/", s.auth.Wrap(s.handleMachine))
 	mux.HandleFunc("/api/machines", s.auth.Wrap(s.handleMachines))
 	mux.HandleFunc("/api/machines/test", s.auth.Wrap(s.handleTestMachine))
+	mux.HandleFunc("/api/machines/versions", s.auth.Wrap(s.handleMachineVersions))
+	mux.HandleFunc("/api/machines/update", s.auth.Wrap(s.handleMachineUpdate))
 	mux.HandleFunc("/api/machines/events", s.auth.Wrap(s.endingStream(s.handleMachineEvents)))
 	mux.HandleFunc("/metrics", s.auth.Wrap(s.handleMetricsPage))
 	s.registerPprof(mux)

@@ -764,6 +764,61 @@ export default {
   'machines.retry': 'Subukan ulit',
   'machines.backToThis': 'Bumalik sa machine na ito',
   'machines.openSettings': 'Buksan ang mga setting ng machine',
+  'machines.updates': 'Mga update',
+  'machines.updatesHint': 'I-install mula rito ang pinakabagong pi-web sa mga machine mo.',
+  'machines.updateAvailable': 'May available na update: {version}',
+  'machines.upToDate': 'Napapanahon',
+  'machines.devBuild': 'Build para sa development',
+  'machines.versionsFailed': 'Hindi ma-load ang mga bersyon: {error}',
+  'machines.update': 'I-update',
+  'machines.updateMachine': 'I-update ang {name}',
+  'machines.updateAll': 'I-update lahat',
+  'machines.confirmUpdate': 'I-update ang pi-web sa {name}?',
+  'machines.confirmUpdateAll': 'I-update ang pi-web sa mga machine na ito?',
+  'machines.confirmOrder':
+    'Sa ganitong pagkakasunod-sunod: {names}. Kapag may isang pumalya, hindi na ia-update ang iba pa.',
+  'machines.confirmRestart': 'Magre-restart ang pi-web pagkatapos ng update.',
+  'machines.confirmSessions': 'Mga tumatakbong session na ihihinto sa {name}: {count}.',
+  'machines.confirmNoService':
+    'Walang service na nagpapatakbo ng pi-web sa {names}. Mai-install ang update, pero ikaw mismo ang kailangang mag-restart ng pi-web doon.',
+  'machines.confirmServiceUnknown':
+    'Kung mano-mano mong pinatakbo ang pi-web sa {names}, mananatili itong nakapatay pagkatapos ng update hanggang patakbuhin mo itong muli roon. Hindi ito matukoy ng bersyong naroon.',
+  'machines.confirmSkipped': 'Hindi ia-update: {name} ({reason}).',
+  'machines.updateStep.waiting': 'Naghihintay na ma-update',
+  'machines.updateStep.checking': 'Tumitingin ng mga update…',
+  'machines.updateStep.installing': 'Ini-install ang {version}…',
+  'machines.updateStep.restarting': 'Nagre-restart…',
+  'machines.updateResult.updated': 'Na-update sa {version}.',
+  'machines.updateResult.up_to_date': 'Up to date na.',
+  'machines.updateResult.restart_needed':
+    'Naka-install na ang {version}. I-restart ang pi-web sa machine na iyon para magamit ito: walang service roon na muling magpapatakbo nito.',
+  'machines.updateResult.offline': 'Hindi na-update: hindi sumagot ang machine.',
+  'machines.updateResult.unauthorized': 'Tinanggihan ng machine ang token nito.',
+  'machines.updateResult.unsupported':
+    'Masyadong luma ang pi-web doon para ma-update mula rito. I-update ito sa machine na iyon.',
+  'machines.updateResult.removed': 'Hindi na-update: inalis ang machine sa listahan.',
+  'machines.updateResult.dev_build': 'Hindi na-update: development build ang pinapatakbo nito.',
+  'machines.updateResult.check_failed': 'Hindi na-update: hindi ito makatingin ng mga update.',
+  'machines.updateResult.sessions_running':
+    'Hindi na-update: may session na nagsimula roon habang isinasagawa ito. Mag-update ulit para ihinto ito.',
+  'machines.updateResult.sessions_running_installed':
+    'Naka-install na ang {version}, pero hindi na-restart ang pi-web: may session na nagsimula roon habang isinasagawa ito. Mag-update ulit para ihinto ito.',
+  'machines.updateResult.install_failed': 'Hindi ma-install ang update.',
+  'machines.updateResult.connection_lost':
+    'Naputol ang koneksyon habang nag-a-update. Maaaring na-install na ang bagong bersyon, pero hindi na-restart ang pi-web.',
+  'machines.updateResult.restart_failed':
+    'Naka-install na ang {version}, pero pumalya ang pag-restart.',
+  'machines.updateResult.not_restarted':
+    'Naka-install na ang {version}, pero hindi nag-restart ang pi-web. Lumang bersyon pa rin ang pinapatakbo nito.',
+  'machines.updateResult.no_return':
+    'Hindi bumalik ang pi-web pagkatapos ng restart. Patakbuhin ito sa machine na iyon.',
+  'machines.updateResult.old_version':
+    'Nag-restart ang pi-web, pero {current} pa rin ang pinapatakbo nito. Maaaring may isa pang kopya ng pi-web na naka-install doon.',
+  'machines.updateResult.interrupted':
+    'Naantala ang update dahil huminto ang pi-web na ito. Tumingin ng mga update para makita ang bersyon doon.',
+  'machines.updateResult.not_started': 'Hindi na-update, dahil pumalya ang isang naunang machine.',
+  'machines.updateLost':
+    'Hindi bumalik ang pi-web na ito. Patakbuhin ito sa machine nito, pagkatapos ay i-reload ang page.',
 
   // ── Not found (404) ──
   'notFound.heading': 'Naligaw ang pahinang ito',
