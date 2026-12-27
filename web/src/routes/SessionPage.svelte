@@ -26,6 +26,7 @@
   import { sessionTitle } from '../session/session-title.svelte.js';
   import { writeSessionCache } from '../shared/route-cache.js';
   import { pageUrl } from '../shared/machine.js';
+  import { viewMachine } from '../shared/view-machine.svelte.js';
   import { t } from '../shared/i18n.js';
 
   // Rebuilt for every session (keyed on ?id= inside the persistent
@@ -33,6 +34,7 @@
   // onSessionReady({ cwd, model }) hands the loaded session's project and model
   // to the sidebar; onSessionLeave(model) withdraws the model on unmount.
   let { runningSessionIds = null, onSessionReady = () => {}, onSessionLeave = () => {} } = $props();
+  const machineId = viewMachine();
 
   // The reactive session model (docs/dev/svelte-migration-plan.md): created once
   // and provided via context so descendant components read from it. Hydrated
@@ -112,6 +114,7 @@
         if (dataEl) dataEl.textContent = payloadBase64;
         disposeRuntime = startSessionPageRuntime({
           sessionId,
+          machineId,
           applyLazyHighlighting,
           windowImpl: window,
           documentImpl: document,
