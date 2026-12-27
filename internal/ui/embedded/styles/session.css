@@ -7486,11 +7486,11 @@
 
     /* ── On-screen keyboard ──
        iOS lays the keyboard over the page without resizing it, at any width.
-       setupSessionGlobals (docs/architecture/frontend.md) sets this class while something covers the bottom of
-       the page, with the visible part in --viewport-height and
-       --viewport-offset-top and the covered part in --keyboard-inset. Android
-       resizes the page itself, and pinch zoom does not count, so none of this
-       applies there or on a desktop. */
+       While something covers the bottom of the page, setupSessionGlobals sets
+       this class (see docs/architecture/frontend.md), with the visible part in
+       --viewport-height and --viewport-offset-top and the covered part in
+       --keyboard-inset. Android resizes the page itself, and pinch zoom does
+       not count, so none of this applies there or on a desktop. */
     html.pi-keyboard-open .follow-button,
     html.pi-keyboard-open #hamburger {
       margin-top: var(--viewport-offset-top);
@@ -7518,16 +7518,17 @@
       display: flex;
       flex-direction: column;
     }
-    html.pi-keyboard-open .pi-chat-shell:has(.pi-chat-attachment) { min-height: 200px; }
+    html.pi-keyboard-open .pi-chat-shell:has(.pi-chat-attachment) { min-height: 186px; }
     html.pi-keyboard-open .pi-chat-attachments { max-height: 68px; overflow-y: auto; }
     html.pi-keyboard-open .pi-chat-shell > #pi-chat-message {
       flex-shrink: 1;
       min-height: 46px;
     }
     html.pi-keyboard-open .pi-chat-shell.expanded > #pi-chat-message { flex-basis: 70vh; }
-    html.pi-keyboard-open .content-container:has(.pi-queue-panel) > #content {
+    /* #app already starts 52px down, so only the safe area is left to clear. */
+    html.pi-keyboard-open #content {
       min-height: 32px;
-      padding-block: 6px;
+      padding-block: calc(6px + env(safe-area-inset-top)) 6px;
     }
     html.pi-keyboard-open .pi-chat-composer:has(.pi-queue-panel) > .pi-git-bar { display: none; }
     @media (max-height: 820px) {
@@ -7540,7 +7541,7 @@
       max-height: clamp(80px, calc(var(--viewport-height) - var(--pi-chat-composer-height, 0px) + 6px), 320px);
     }
     html.pi-keyboard-open .pi-chat-context-popover {
-      max-height: calc(var(--viewport-height) - 100px);
+      max-height: calc(var(--viewport-height) - 163px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
       overflow-y: auto;
     }
 

@@ -25,6 +25,14 @@ test.describe("on-screen keyboard", () => {
 
   async function openSession(page: Page, sessionsDir: string, testInfo) {
     const { entries, lastId } = buildSession({ cwd: realWorkingDir() });
+    // Usage makes the context ring appear.
+    (entries.at(-1) as any).message.usage = {
+      input: 1331,
+      output: 220,
+      cacheRead: 6144,
+      cacheWrite: 0,
+      totalTokens: 7695,
+    };
     const long = assistantTextEntry(
       lastId,
       Array.from({ length: 60 }, (_, i) => `Paragraph ${i}`).join("\n\n") + "\n\nThe very end.",
@@ -151,6 +159,14 @@ test.describe("on-screen keyboard", () => {
 
     await page.locator("#pi-chat-thinking-label").click();
     await expectWithin(page.locator("#pi-chat-thinking-popup"), visible);
+    await page.locator("#pi-chat-message").click();
+
+    await page.locator("#pi-chat-context-usage").click();
+    const header = (await page.locator(".session-header-bar").boundingBox())!;
+    await expectWithin(page.locator("#pi-chat-context-popover"), {
+      top: header.y + header.height,
+      bottom: visible.bottom,
+    });
   });
 
   test("the queue gives way to the message box", async ({ page, sessionsDir }, testInfo) => {
