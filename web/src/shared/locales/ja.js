@@ -73,6 +73,7 @@ export default {
   'schedules.next': '次回',
   'schedules.last': '前回',
   'schedules.runNow': '今すぐ実行',
+  'schedules.starting': '開始中…',
   'schedules.pause': '一時停止',
   'schedules.resume': '再開',
   'schedules.runs': '実行回数',
@@ -86,6 +87,7 @@ export default {
   'schedules.editorTitle': 'スケジュールエディター',
   'schedules.editTitle': 'スケジュールを編集',
   'schedules.saving': '保存中…',
+  'schedules.deleting': '削除中…',
   'schedules.fieldName': '名前',
   'schedules.namePlaceholder': '毎日のスタンドアップダイジェスト',
   'schedules.fieldInstructions': '指示',
@@ -336,6 +338,7 @@ export default {
   'composer.compact': 'コンテキストをコンパクション',
   'composer.compacting': 'コンパクション中…',
   'composer.compactingStatus': 'コンパクション中',
+  'composer.scheduleStartError': 'このスケジュール実行は開始されませんでした: {error}',
   'composer.compactStarted': 'コンテキストをコンパクション中…',
   'composer.compactDone': 'コンテキストをコンパクションしました',
   'composer.compactDoneWithSizes':

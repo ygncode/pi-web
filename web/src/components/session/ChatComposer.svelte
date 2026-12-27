@@ -133,6 +133,11 @@
   />
   <QueuePanel store={queueStore} />
   <ExtensionStatusBar store={extensionStatusStore} />
+  {#if toolbar.startError}
+    <div class="pi-chat-start-error" role="alert">
+      {t('composer.scheduleStartError', { error: toolbar.startError })}
+    </div>
+  {/if}
   <div class="pi-chat-shell">
     <ChatExpandButton {chatAvailable} />
     {#if cwd}<div class="pi-chat-toolbar pi-chat-cwd-bar">

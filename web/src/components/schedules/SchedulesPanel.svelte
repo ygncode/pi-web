@@ -95,6 +95,9 @@
   // `${machineId}/${scheduleId}`: two machines can have the same schedule id.
   const keyOf = (machineId, schedule) => `${machineId}/${schedule.id}`;
   let expandedKey = $state('');
+  // By the same key: the action a card is busy with, and why its last one failed.
+  let busy = $state({});
+  let cardErrors = $state({});
   let runs = $state([]);
   let runsLoading = $state(false);
 
@@ -351,12 +354,24 @@
     }
   }
 
-  function showError(machineId, err) {
-    lists[machineId].error = err.message || String(err);
+  // One action per card at a time, so that impatient clicks do not repeat it.
+  // A request that resolves to 'leaving' has opened another page: this one stays
+  // on screen for a moment, so its card stays busy.
+  async function act(machineId, schedule, action, request) {
+    const key = keyOf(machineId, schedule);
+    if (busy[key]) return;
+    busy[key] = action;
+    delete cardErrors[key];
+    try {
+      if ((await request()) === 'leaving') return;
+    } catch (err) {
+      cardErrors[key] = err.message || String(err);
+    }
+    delete busy[key];
   }
 
-  async function toggleEnabled(machineId, schedule) {
-    try {
+  function toggleEnabled(machineId, schedule) {
+    return act(machineId, schedule, 'toggle', async () => {
       await defaultUpdateSchedule(
         schedule.id,
         {
@@ -373,27 +388,27 @@
         machineId,
       );
       await load(machineId);
-    } catch (err) {
-      showError(machineId, err);
-    }
+    });
   }
 
   function openSession(machineId, sessionId) {
     navigate(pageUrl('/session?id=' + encodeURIComponent(sessionId), machineId));
   }
 
-  async function runNow(machineId, schedule) {
-    try {
+  function runNow(machineId, schedule) {
+    return act(machineId, schedule, 'run', async () => {
       const data = await defaultRunSchedule(schedule.id, machineId);
       if (!mounted) return;
-      if (data && data.sessionId) openSession(machineId, data.sessionId);
-      else await load(machineId);
-    } catch (err) {
-      showError(machineId, err);
-    }
+      if (data && data.sessionId) {
+        openSession(machineId, data.sessionId);
+        return 'leaving';
+      }
+      await load(machineId);
+    });
   }
 
   async function remove(machine, schedule) {
+    if (busy[keyOf(machine.id, schedule)]) return;
     const message = t('schedules.confirmDeleteMessage');
     const confirmed = await confirmDialog({
       title: t('schedules.confirmDelete', { name: schedule.name }),
@@ -404,13 +419,11 @@
       danger: true,
     });
     if (!confirmed) return;
-    try {
+    await act(machine.id, schedule, 'delete', async () => {
       await defaultDeleteSchedule(schedule.id, { machineId: machine.id });
       if (expandedKey === keyOf(machine.id, schedule)) expandedKey = '';
       await load(machine.id);
-    } catch (err) {
-      showError(machine.id, err);
-    }
+    });
   }
 
   async function toggleRuns(machineId, schedule) {
@@ -422,11 +435,12 @@
     expandedKey = key;
     runs = [];
     runsLoading = true;
+    delete cardErrors[key];
     try {
       const data = await defaultFetchScheduleRuns(schedule.id, machineId);
       if (expandedKey === key) runs = Array.isArray(data.runs) ? data.runs : [];
     } catch (err) {
-      showError(machineId, err);
+      cardErrors[key] = err.message || String(err);
     } finally {
       if (expandedKey === key) runsLoading = false;
     }
@@ -456,6 +470,8 @@
   {:else if list.schedules.length > 0}
     <ul class="schedule-list">
       {#each list.schedules as schedule (schedule.id)}
+        {@const action = busy[keyOf(machine.id, schedule)]}
+        {@const cardError = cardErrors[keyOf(machine.id, schedule)]}
         <li
           class="schedule-card"
           class:disabled={!schedule.enabled}
@@ -498,21 +514,31 @@
               type="button"
               class="sched-btn sched-btn-accent"
               data-testid="schedule-run"
+              aria-disabled={!!action}
+              aria-busy={action === 'run'}
               onclick={() => runNow(machine.id, schedule)}
             >
               <span class="sched-ico" aria-hidden="true">{@html icon(Play, { size: 14 })}</span>
-              <span>{t('schedules.runNow')}</span>
+              <span>{action === 'run' ? t('schedules.starting') : t('schedules.runNow')}</span>
             </button>
             <button
               type="button"
               class="sched-btn"
               data-testid="schedule-toggle"
+              aria-disabled={!!action}
+              aria-busy={action === 'toggle'}
               onclick={() => toggleEnabled(machine.id, schedule)}
             >
               <span class="sched-ico" aria-hidden="true"
                 >{@html icon(schedule.enabled ? Pause : Play, { size: 14 })}</span
               >
-              <span>{schedule.enabled ? t('schedules.pause') : t('schedules.resume')}</span>
+              <span
+                >{action === 'toggle'
+                  ? t('schedules.saving')
+                  : schedule.enabled
+                    ? t('schedules.pause')
+                    : t('schedules.resume')}</span
+              >
             </button>
             <button
               type="button"
@@ -537,12 +563,18 @@
               type="button"
               class="sched-btn sched-btn-danger"
               data-testid="schedule-delete"
+              aria-disabled={!!action}
+              aria-busy={action === 'delete'}
               onclick={() => remove(machine, schedule)}
             >
               <span class="sched-ico" aria-hidden="true">{@html icon(Trash2, { size: 14 })}</span>
-              <span>{t('schedules.delete')}</span>
+              <span>{action === 'delete' ? t('schedules.deleting') : t('schedules.delete')}</span>
             </button>
           </div>
+
+          {#if cardError}
+            <p class="sched-error" role="alert">{cardError}</p>
+          {/if}
 
           {#if expandedKey === keyOf(machine.id, schedule)}
             <div class="run-log">

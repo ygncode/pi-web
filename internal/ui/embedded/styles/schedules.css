@@ -101,7 +101,7 @@
   background: color-mix(in srgb, var(--danger, #c0392b) 16%, transparent);
   border-color: color-mix(in srgb, var(--danger, #c0392b) 55%, transparent);
 }
-.schedules-panel .sched-btn:disabled,
+.schedules-panel .sched-btn[aria-disabled='true'],
 .schedule-editor .sched-btn:disabled {
   opacity: 0.55;
   cursor: default;

@@ -12,6 +12,11 @@ export function releaseRun(id: string) {
   writeFileSync(join(tmpdir(), `${id}.run-release`), "");
 }
 
+/** Let the stub pi of a server with STUB_PI_START=held finish starting for this session. */
+export function releaseStart(id: string) {
+  writeFileSync(join(tmpdir(), `${id}.start-release`), "");
+}
+
 /**
  * Suspend the browser-local cleanup that removes steer chips when the session
  * reloads. The stub pi echoes a steer immediately, so a normal reload can

@@ -121,12 +121,17 @@ it("sends every action to the schedule's own machine", async () => {
   await fireEvent.click(inGroup('pirc', 'run-open'));
   expect(navigate).toHaveBeenCalledWith('/m/pirc/session?id=s.jsonl');
 
-  await fireEvent.click(inGroup('pirc', 'schedule-run'));
-  await waitFor(() => expect(requests('POST')).toContain('/m/pirc/api/schedule/run?id=same-id'));
-
   await fireEvent.click(inGroup('pirc', 'schedule-delete'));
   await waitFor(() => expect(requests('DELETE')).toEqual(['/m/pirc/api/schedule?id=same-id']));
   expect(confirmDialog.mock.calls[0][0].message).toContain('On Pi RC:');
+  await waitFor(() =>
+    expect(inGroup('pirc', 'schedule-run').getAttribute('aria-disabled')).toBe('false'),
+  );
+
+  await fireEvent.click(inGroup('pirc', 'schedule-run'));
+  await waitFor(() =>
+    expect(requests('POST')).toContain('/m/pirc/api/schedule/run?background=1&id=same-id'),
+  );
 });
 
 it('creates on the chosen machine with its own models and folders', async () => {
@@ -209,4 +214,66 @@ it('keeps lists apart by machine on a revisit', async () => {
   expect(group('').textContent).toContain('Hub job');
   expect(group('').textContent).not.toContain('Remote job');
   expect(group('pirc').textContent).toContain('Remote job');
+});
+
+// Answers POST and DELETE requests only when the test says so.
+function holdWrites() {
+  const answers = [];
+  const answerNow = fetch.getMockImplementation();
+  fetch.mockImplementation((url, init) =>
+    init?.method ? new Promise((resolve) => answers.push(resolve)) : answerNow(url, init),
+  );
+  return answers;
+}
+
+it('answers a click on Run now at once and starts one run', async () => {
+  await renderBoth();
+  const answers = holdWrites();
+  const button = inGroup('pirc', 'schedule-run');
+  await fireEvent.click(button);
+  expect(button.textContent).toContain('Starting…');
+  expect(button.getAttribute('aria-disabled')).toBe('true');
+  await fireEvent.click(button);
+  await fireEvent.click(inGroup('pirc', 'schedule-toggle'));
+  expect(requests('POST')).toHaveLength(1);
+  // The same schedule id on another machine is another schedule.
+  expect(inGroup('', 'schedule-run').textContent).toContain('Run now');
+
+  answers[0](jsonResponse({ ok: true, sessionId: 'new.jsonl' }));
+  await waitFor(() => expect(navigate).toHaveBeenCalledWith('/m/pirc/session?id=new.jsonl'));
+  // The page stays on screen while the session opens.
+  await fireEvent.click(button);
+  expect(requests('POST')).toHaveLength(1);
+});
+
+it('shows why a run failed on its own card and lets the user try again', async () => {
+  await renderBoth();
+  const answers = holdWrites();
+  await fireEvent.click(inGroup('pirc', 'schedule-run'));
+  answers[0](jsonResponse({ error: 'pi executable not found' }, 500));
+  await waitFor(() =>
+    expect(inGroup('pirc', 'schedule-card').querySelector('[role="alert"]')?.textContent).toBe(
+      'pi executable not found',
+    ),
+  );
+  expect(group('').querySelector('[role="alert"]')).toBeNull();
+  await fireEvent.click(inGroup('pirc', 'schedule-run'));
+  expect(requests('POST')).toHaveLength(2);
+  expect(group('pirc').querySelector('[role="alert"]')).toBeNull();
+});
+
+it('shows that pausing and deleting are under way', async () => {
+  await renderBoth();
+  const answers = holdWrites();
+  await fireEvent.click(inGroup('', 'schedule-toggle'));
+  expect(inGroup('', 'schedule-toggle').textContent).toContain('Saving…');
+  await fireEvent.click(inGroup('pirc', 'schedule-delete'));
+  await waitFor(() =>
+    expect(inGroup('pirc', 'schedule-delete').textContent).toContain('Deleting…'),
+  );
+  answers.forEach((answer) => answer(jsonResponse({ ok: true })));
+  await waitFor(() => {
+    expect(inGroup('', 'schedule-toggle').textContent).toContain('Pause');
+    expect(inGroup('pirc', 'schedule-delete').textContent).toContain('Delete');
+  });
 });

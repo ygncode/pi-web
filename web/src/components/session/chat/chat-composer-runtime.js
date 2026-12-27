@@ -282,6 +282,7 @@ export function runChatComposer({
       setExternalRun: toolbar.setExternalRun,
       setExtensionStatuses: extensionStatusStore?.replace,
       setCompaction: compaction?.applyStatus,
+      setStartError: toolbar.setStartError,
       getWorkerModelUpdate: () => onWorkerModelUpdate,
       setIntervalImpl: setInterval,
       clearIntervalImpl,
