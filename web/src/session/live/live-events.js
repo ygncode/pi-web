@@ -215,6 +215,13 @@ export function wireSessionEvents({
     } catch (_) {}
   };
 
+  const dispatchQueueEvent = () => {
+    if (!windowImpl || !CustomEventImpl) return;
+    try {
+      windowImpl.dispatchEvent(new CustomEventImpl('pi-queue-event'));
+    } catch (_) {}
+  };
+
   // `onReload` returns a Promise once handleSessionReload starts; await it so
   // the broadcast fires *after* the model has the new entries. Otherwise
   // listeners that read the model on this event (e.g. steer-queue reconciling
@@ -236,6 +243,8 @@ export function wireSessionEvents({
   // network change) would otherwise stay missing until a refresh, so every
   // open runs a catch-up (`onOpen`, a full reload unless the caller narrows it).
   eventSource.onopen = (event) => {
+    // Queue changes made before this point were not announced here either.
+    dispatchQueueEvent();
     const result = onOpen(event);
     if (result && typeof result.then === 'function') {
       result.then(dispatchReloadedEvent, dispatchReloadedEvent);
@@ -273,13 +282,7 @@ export function wireSessionEvents({
   // 'queue' is fired by the backend whenever the per-session chat_queue
   // changes — autonomous drainer, another tab, etc. ChatComposer listens for
   // pi-queue-event on the window and refetches /api/chat/queue.
-  eventSource.addEventListener('queue', () => {
-    if (windowImpl && CustomEventImpl) {
-      try {
-        windowImpl.dispatchEvent(new CustomEventImpl('pi-queue-event'));
-      } catch (_) {}
-    }
-  });
+  eventSource.addEventListener('queue', dispatchQueueEvent);
   // 'compaction' is fired when a compaction starts or ends, from any tab or
   // by pi itself. The composer refreshes /api/worker-status on it.
   eventSource.addEventListener('compaction', () => {
@@ -287,6 +290,17 @@ export function wireSessionEvents({
       try {
         windowImpl.dispatchEvent(new CustomEventImpl('pi-compaction-event'));
       } catch (_) {}
+    }
+  });
+  // 'run' is fired when a pi-web run starts, moves to a tool, or settles. A
+  // start or end makes the composer refresh /api/worker-status at once.
+  eventSource.addEventListener('run', (event) => {
+    if (!windowImpl || !CustomEventImpl) return;
+    try {
+      if (JSON.parse(event.data).tool) return;
+      windowImpl.dispatchEvent(new CustomEventImpl('pi-run-event'));
+    } catch (error) {
+      onError(error);
     }
   });
   eventSource.onerror = onError;

@@ -5,6 +5,8 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"strings"
+	"sync"
 	"testing"
 	"testing/fstest"
 )
@@ -226,5 +228,38 @@ func TestServeStaticAssetsIncompressibleOmitsVary(t *testing.T) {
 	handler(rec, req)
 	if got := rec.Header().Get("Vary"); got != "" {
 		t.Errorf("Vary = %q, want empty for incompressible asset", got)
+	}
+}
+
+func TestConcurrentFirstRequestsGetTheWholeAsset(t *testing.T) {
+	content := strings.Repeat("console.log('concurrent');", 10_000)
+	handlers := map[string]http.HandlerFunc{
+		"ServeStaticAssets": ServeStaticAssets(fstest.MapFS{"assets/app-abc.js": &fstest.MapFile{Data: []byte(content)}}),
+		"ServeJS":           ServeJS(content, true),
+	}
+	for name, handler := range handlers {
+		t.Run(name, func(t *testing.T) {
+			start := make(chan struct{})
+			var requests sync.WaitGroup
+			for range 20 {
+				requests.Go(func() {
+					req := httptest.NewRequest(http.MethodGet, "/static/assets/app-abc.js", nil)
+					req.Header.Set("Accept-Encoding", "gzip")
+					rec := httptest.NewRecorder()
+					<-start
+					handler(rec, req)
+					reader, err := gzip.NewReader(rec.Body)
+					if err != nil {
+						t.Errorf("gzip.NewReader: %v", err)
+						return
+					}
+					if body, err := io.ReadAll(reader); err != nil || string(body) != content {
+						t.Errorf("got %d bytes, %v; want %d", len(body), err, len(content))
+					}
+				})
+			}
+			close(start)
+			requests.Wait()
+		})
 	}
 }

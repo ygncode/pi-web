@@ -1,5 +1,6 @@
-import { writeFileSync } from "node:fs";
+import { utimesSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { releaseRun } from "../lib/chat";
 import { test, expect, collapseScratchpad } from "../lib/test";
 import { appendEntry, assistantTextEntry, realWorkingDir, uniqueSessionName } from "../lib/sessions";
 
@@ -42,6 +43,10 @@ function writeLargeSession(sessionsDir: string, name: string, cwd: string) {
   // Same subdir writeSession() uses: the watcher already watches it.
   const file = join(sessionsDir, "--home-user-demo-project--", name);
   writeFileSync(file, entries.map((e) => JSON.stringify(e)).join("\n") + "\n");
+  // Idle from the start: a file just written counts as running, and the page
+  // reloads when that ends, which the race test would take for its own reload.
+  const minuteAgo = new Date(Date.now() - 60_000);
+  utimesSync(file, minuteAgo, minuteAgo);
   return { id: name, lastId: parentId as string };
 }
 
@@ -64,9 +69,9 @@ test.describe("live updates on a large (tail-first) session", () => {
     await expect(page.locator("#messages")).toContainText(`message body ${MESSAGE_COUNT - 1}`);
     await expect(page.locator("#pi-chat-composer")).toHaveAttribute("data-chat-available", "true");
 
-    // The stub runs 3 steps 2s apart; each streams a finished text block and
-    // writes an assistant entry + tool result, like a real agent loop.
-    await page.locator("#pi-chat-message").fill("Investigate [[steps:3:2000]]");
+    // The stub runs 3 steps, each released below; a step streams a finished text
+    // block and writes an assistant entry + tool result, like a real agent loop.
+    await page.locator("#pi-chat-message").fill("Investigate [[steps:3:held]]");
     await page.locator("#pi-chat-send").click();
 
     const messages = page.locator("#messages-list");
@@ -75,9 +80,14 @@ test.describe("live updates on a large (tail-first) session", () => {
     await expect(page.locator("#pi-chat-status")).toHaveText("running");
     await expect(preview).toBeVisible();
     await expect(preview).toHaveClass(/chat-preview-waiting/);
-    await expect(messages).toContainText("Step 2: Investigate", { timeout: 15000 });
-    await expect(preview).toBeVisible();
+    for (const step of [2, 3]) {
+      releaseRun(id);
+      await expect(messages).toContainText(`Step ${step}: Investigate`, { timeout: 15000 });
+      await expect(preview).toBeVisible();
+      await expect(preview).toHaveClass(/chat-preview-waiting/);
+    }
 
+    releaseRun(id);
     await expect(messages).toContainText("Stub reply: Investigate", { timeout: 15000 });
     await expect(page.locator("#pi-chat-status")).toHaveText("idle", { timeout: 15000 });
     await expect(preview).toHaveCount(0);
@@ -90,17 +100,51 @@ test.describe("live updates on a large (tail-first) session", () => {
     const name = uniqueSessionName(testInfo, "live-large-race");
     const { id, lastId } = writeLargeSession(sessionsDir, name, realWorkingDir());
     await collapseScratchpad(page);
+    // Counts, inside the page, the "reload" events it was sent, the reloads it
+    // started for them and the ones it has applied.
+    await page.addInitScript(() => {
+      const seen = { events: 0, started: 0, applied: 0 };
+      (window as unknown as { __reloads: typeof seen }).__reloads = seen;
+      const RealEventSource = window.EventSource;
+      window.EventSource = class extends RealEventSource {
+        constructor(url: string | URL, init?: EventSourceInit) {
+          super(url, init);
+          if (String(url).includes("__all__")) return;
+          this.addEventListener("message", (event) => {
+            if (event.data === "reload") seen.events += 1;
+          });
+        }
+      };
+      const realFetch = window.fetch;
+      window.fetch = (input, init) => {
+        const url = new URL(input instanceof Request ? input.url : input, location.href);
+        if (url.pathname === "/api/session" && !url.searchParams.has("from")) seen.started += 1;
+        return realFetch.call(window, input, init);
+      };
+      window.addEventListener("pi-session-reload", () => (seen.applied += 1));
+    });
+    const pageReloads = () =>
+      page.evaluate(
+        () =>
+          (window as unknown as { __reloads: { events: number; started: number; applied: number } })
+            .__reloads,
+      );
     await page.goto(`/session?id=${encodeURIComponent(id)}`);
     await expect(page.locator("#messages")).toContainText(`message body ${MESSAGE_COUNT - 1}`);
+    // The stream is open and its catch-up is over: from here on every reload is
+    // caused by the writes below.
+    await expect.poll(async () => (await pageReloads()).applied).toBeGreaterThan(0);
+    const before = await pageReloads();
 
     // Hold the first live reload's response (a snapshot taken when only the
-    // middle entry exists) until a later reload has gone through, the way a
+    // middle entry exists) while a later write is announced, the way a
     // multi-megabyte response can still be in transit when the next one starts.
     // With serialised reloads that later request only starts once the first
-    // settles, so give up waiting after a few seconds instead of deadlocking.
+    // settles, so the test lets go below once the page has provably heard of
+    // the later write without starting a second reload.
     let reloads = 0;
     let releaseHeld = () => {};
-    const laterReloadDone = new Promise<void>((resolve) => (releaseHeld = resolve));
+    const held = new Promise<void>((resolve) => (releaseHeld = resolve));
     await page.route(
       (url) => url.pathname === "/api/session" && !url.searchParams.has("from"),
       async (route) => {
@@ -114,12 +158,11 @@ test.describe("live updates on a large (tail-first) session", () => {
         }
         const response = await route.fetch();
         if (n === 1) {
-          await Promise.race([laterReloadDone, new Promise((r) => setTimeout(r, 4000))]);
+          await held;
           await route.fulfill({ response });
           return;
         }
         await route.fulfill({ response });
-        releaseHeld();
       },
     );
 
@@ -127,13 +170,29 @@ test.describe("live updates on a large (tail-first) session", () => {
     const middle = assistantTextEntry(lastId, `${marker}_MIDDLE`);
     appendEntry(sessionsDir, name, middle.entry);
     await expect.poll(() => reloads, { timeout: 15000 }).toBeGreaterThan(0);
+    await expect
+      .poll(async () => (await pageReloads()).events, { timeout: 15000 })
+      .toBe(before.events + 1);
     appendEntry(sessionsDir, name, assistantTextEntry(middle.id, `${marker}_FINAL`).entry);
+    await expect
+      .poll(async () => (await pageReloads()).events, { timeout: 15000 })
+      .toBe(before.events + 2);
+    // The page has heard of the later write and must not fetch for it while the
+    // first reload is still in flight.
+    expect((await pageReloads()).started).toBe(before.started + 1);
+    releaseHeld();
 
     const messages = page.locator("#messages");
     await expect(messages).toContainText(`${marker}_FINAL`, { timeout: 15000 });
     // Let the held, older response land; the final entry must survive it.
     await expect.poll(() => reloads, { timeout: 15000 }).toBeGreaterThan(1);
-    await page.waitForTimeout(1500);
+    await expect
+      .poll(async () => (await pageReloads()).applied, { timeout: 15000 })
+      .toBeGreaterThanOrEqual(before.applied + 2);
+    // Let what was applied reach the screen.
+    await page.evaluate(
+      () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+    );
     await expect(messages).toContainText(`${marker}_MIDDLE`);
     await expect(messages).toContainText(`${marker}_FINAL`);
   });

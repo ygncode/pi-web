@@ -1,6 +1,7 @@
 import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Page } from "@playwright/test";
+import { releaseRun } from "../lib/chat";
 import { test, expect, collapseScratchpad } from "../lib/test";
 import { realWorkingDir, uniqueSessionName } from "../lib/sessions";
 
@@ -123,6 +124,27 @@ async function snapshot(page: Page) {
     const banner = document.querySelector("#load-earlier-banner")?.textContent?.replace(/\s+/g, " ").trim() || "";
     return { entries, stats, banner, title: document.title };
   });
+}
+
+/** Resolves with a function that waits until the server has announced a write to this session. */
+async function listenForReload(baseURL: string, id: string) {
+  const stream = new AbortController();
+  const response = await fetch(`${baseURL}/events?id=${encodeURIComponent(id)}`, { signal: stream.signal });
+  const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();
+  let received = "";
+  const readUntil = async (text: string) => {
+    while (!received.includes(text)) {
+      const { value, done } = await reader.read();
+      if (done) throw new Error(`the event stream ended before ${JSON.stringify(text)}`);
+      received += value;
+    }
+  };
+  // The server registers a listener before it sends this first line.
+  await readUntil(":ok");
+  return async () => {
+    await readUntil("data: reload");
+    stream.abort();
+  };
 }
 
 async function open(page: Page, id: string) {
@@ -306,7 +328,7 @@ test.describe("incremental live updates", () => {
     await expectMatchesFreshLoad(page, file.id);
   });
 
-  test("entries written while the stream is down are caught up on reconnect", async ({ page, sessionsDir }, testInfo) => {
+  test("entries written while the stream is down are caught up on reconnect", async ({ page, baseURL, sessionsDir }, testInfo) => {
     const file = writeSession(sessionsDir, uniqueSessionName(testInfo, "li-reconnect"), 150, "/home/user/x");
     await page.addInitScript(() => {
       const Real = window.EventSource;
@@ -327,9 +349,11 @@ test.describe("incremental live updates", () => {
     await expect(page.locator("#messages")).toContainText("body 149");
 
     await page.evaluate(() => (window as unknown as { __dropStream: () => void }).__dropStream());
+    // Another listener hears of the write, so this page would have too.
+    const announced = await listenForReload(baseURL!, file.id);
     const marker = `LI_OFFLINE_${testInfo.workerIndex}_${Date.now()}`;
     appendMessage(file, "assistant", marker);
-    await page.waitForTimeout(500);
+    await announced();
     await expect(page.locator("#messages")).not.toContainText(marker);
     fetches.clear();
 
@@ -353,11 +377,12 @@ test.describe("incremental live updates", () => {
     await expect(page.locator("#pi-chat-composer")).toHaveAttribute("data-chat-available", "true");
     fetches.clear();
 
-    await page.locator("#pi-chat-message").fill("Run it [[steps:3:700]]");
+    await page.locator("#pi-chat-message").fill("Run it [[steps:3:held]]");
     await page.locator("#pi-chat-send").click();
     const messages = page.locator("#messages-list");
     for (const step of [1, 2, 3]) {
       await expect(messages).toContainText(`Step ${step}: Run it`, { timeout: 15000 });
+      releaseRun(file.id);
     }
     await expect(messages).toContainText("Stub reply: Run it", { timeout: 15000 });
     await expect(page.locator("#pi-chat-status")).toHaveText("idle", { timeout: 15000 });
@@ -367,6 +392,41 @@ test.describe("incremental live updates", () => {
     expect(fetches.full()).toEqual([]);
     for (const f of fetches.since()) expect(f.bytes).toBeLessThan(16 * 1024);
     await expectMatchesFreshLoad(page, file.id);
+  });
+
+  test("a finished preview stays when the first running status arrives after it", async ({ page, sessionsDir }, testInfo) => {
+    const file = writeSession(sessionsDir, uniqueSessionName(testInfo, "li-late-status"), 6, realWorkingDir());
+    await collapseScratchpad(page);
+    await open(page, file.id);
+    await expect(page.locator("#pi-chat-composer")).toHaveAttribute("data-chat-available", "true");
+    await expect(page.locator("#pi-chat-status")).toHaveText("idle", { timeout: 15000 });
+
+    let answerStatus = () => {};
+    const statusHeld = new Promise<void>((resolve) => (answerStatus = resolve));
+    await page.route(
+      (url) => url.pathname === "/api/worker-status",
+      async (route) => {
+        await statusHeld;
+        await route.continue();
+      },
+    );
+    await page.locator("#pi-chat-message").fill("Explain it [[textend:held]]");
+    await page.locator("#pi-chat-send").click();
+    releaseRun(file.id);
+    const reply = "Stub reply: Explain it";
+    const preview = page.locator("#chat-preview-stream");
+    await expect(preview).toContainText(reply, { timeout: 15000 });
+    await expect(preview).toHaveClass(/done/);
+
+    answerStatus();
+    await expect(page.locator("#pi-chat-status")).toHaveText("running", { timeout: 15000 });
+    await expect(preview).toContainText(reply);
+    await expect(page.locator(`#messages-list [id^="entry-"]`, { hasText: reply })).toHaveCount(0);
+
+    releaseRun(file.id);
+    await expect(page.locator(`#messages-list [id^="entry-"]`, { hasText: reply })).toHaveCount(1, { timeout: 15000 });
+    releaseRun(file.id);
+    await expect(preview).toHaveCount(0, { timeout: 15000 });
   });
 
   // The blink: pi sends text_end before writing the message (it writes at
@@ -383,7 +443,16 @@ test.describe("incremental live updates", () => {
     // (preview or real entry)? Record any frame where it isn't, once it was.
     const reply = "Stub reply: Explain it";
     await page.evaluate((text) => {
-      const w = window as unknown as { __gaps: number; __seen: boolean; __stop: boolean };
+      const w = window as unknown as {
+        __gaps: number;
+        __seen: boolean;
+        __stop: boolean;
+        __reloads: number;
+        __frames: number;
+      };
+      w.__frames = 0;
+      w.__reloads = 0;
+      window.addEventListener("pi-session-reload", () => (w.__reloads += 1));
       w.__gaps = 0;
       w.__seen = false;
       w.__stop = false;
@@ -392,26 +461,47 @@ test.describe("incremental live updates", () => {
         const visible = (document.querySelector("#messages")?.textContent || "").includes(text);
         if (visible) w.__seen = true;
         else if (w.__seen) w.__gaps += 1;
+        w.__frames += 1;
         requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
     }, reply);
 
-    await page.locator("#pi-chat-message").fill("Explain it [[textend:2500]]");
+    await page.locator("#pi-chat-message").fill("Explain it [[textend:held]]");
     await page.locator("#pi-chat-send").click();
+    const reloads = () => page.evaluate(() => (window as unknown as { __reloads: number }).__reloads);
+    // A busy browser can go without a frame for longer than a stage of this test
+    // takes, so give the sampler above frames to look at before moving on.
+    const sampleFrames = async () => {
+      const frames = () => page.evaluate(() => (window as unknown as { __frames: number }).__frames);
+      const sampled = await frames();
+      await expect.poll(frames, { timeout: 15000 }).toBeGreaterThan(sampled + 2);
+    };
+    // The reload for the user's own entry is over before the reply starts, so
+    // the next one is the one the finished preview triggers.
+    await expect(page.locator(`#messages-list [id^="entry-"]`, { hasText: "Explain it" })).toHaveCount(1, {
+      timeout: 15000,
+    });
+    await expect.poll(reloads, { timeout: 15000 }).toBeGreaterThan(0);
+    const before = await reloads();
+    releaseRun(file.id);
 
     const preview = page.locator("#chat-preview-stream");
     await expect(preview).toContainText(reply, { timeout: 15000 });
     await expect(preview).toHaveClass(/done/);
     // The entry is not written yet; the done reload has come and gone.
-    await page.waitForTimeout(1500);
+    await expect.poll(reloads, { timeout: 15000 }).toBeGreaterThan(before);
+    await sampleFrames();
     await expect(preview).toContainText(reply);
     await expect(page.locator(`#messages-list [id^="entry-"]`, { hasText: reply })).toHaveCount(0);
 
     // message_end writes it: the real entry replaces the preview text.
+    releaseRun(file.id);
     await expect(page.locator(`#messages-list [id^="entry-"]`, { hasText: reply })).toHaveCount(1, { timeout: 15000 });
+    releaseRun(file.id);
     await expect(page.locator("#pi-chat-status")).toHaveText("idle", { timeout: 15000 });
     await expect(preview).toHaveCount(0);
+    await sampleFrames();
 
     const result = await page.evaluate(() => {
       const w = window as unknown as { __gaps: number; __seen: boolean; __stop: boolean };

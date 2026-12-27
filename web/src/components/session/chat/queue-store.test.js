@@ -157,6 +157,26 @@ describe('QueueStore (server-backed)', () => {
     expect(store.queuedCount).toBe(1);
   });
 
+  it('a refresh asked for during another one fetches again and ends on the newest queue', async () => {
+    const replies = [];
+    const api = { list: vi.fn(() => new Promise((resolve) => replies.push(resolve))) };
+    const store = new QueueStore({ api });
+
+    const first = store.refresh();
+    await vi.waitFor(() => expect(replies).toHaveLength(1));
+    // The queue changes after the first GET read it: two events, one follow-up.
+    const second = store.refresh();
+    store.refresh();
+    replies[0]({ items: [], paused: true });
+    await first;
+    await vi.waitFor(() => expect(replies).toHaveLength(2));
+    replies[1]({ items: [{ position: 1, message: 'new' }], paused: true });
+    await second;
+
+    expect(store.items.map((item) => item.text)).toEqual(['new']);
+    expect(api.list).toHaveBeenCalledTimes(2);
+  });
+
   it('refresh tolerates an api failure', async () => {
     const api = {
       list: vi.fn(async () => {

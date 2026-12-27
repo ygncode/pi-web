@@ -121,7 +121,7 @@ Each intentional skip carries a reason string, visible with
 
 1. Ensures `./pi-web` exists (CI builds it first; locally `make build` if missing).
 2. Creates a temp `PI_CODING_AGENT_DIR` and copies `e2e/fixtures/sessions/` into it.
-3. Picks a free port and starts `pi-web -host 127.0.0.1` (the `-host` flag skips
+3. Reserves a free port (`reservePort()`) and starts `pi-web -host 127.0.0.1` (the `-host` flag skips
    Tailscale auto-serve; auth is disabled).
 4. Prepends `e2e/lib/stub-pi/` to `PATH` so chat spawns the stub, never real pi.
 5. Writes `{ baseURL, sessionsDir, agentDir, pid }` to `e2e/.tmp/server.json`.
@@ -139,13 +139,15 @@ dir, token and stub `pi`:
 - `startTwoMachines(name, { hub, remote })` starts the pair; the callbacks seed
   each sessions dir before its server reads it. The hub gets
   `PI_WEB_MACHINES_ALLOW_LOOPBACK=1`, because the remote is on `127.0.0.1`. A third
-  argument adds environment variables per server.
+  argument adds environment variables per server. `removeTwoMachines()` stops both.
 - `addRemote()` adds the remote through the hub's API; `signIn()` gives the
   browser the hub's token. It never gets the remote's.
 - `sessionFiles(server)` returns every session file with its content. Compare it
   before and after to prove that a server was not written to.
 - To take a machine offline and back, use `stopServerAndWait()`, then
-  `launchServer(agentDir, port, …)` with the same port.
+  `launchServer(agentDir, port, …)` with the same port. The port stays reserved
+  meanwhile, for other workers and other runs on the computer too, and
+  `launchServer` fails if it is in use anyway (`test-server.spec.ts`).
 
 - `startRun()` starts a run on a server without a browser. Use `[[steps:N:MS]]` to
   see it as running: the server announces a run when the session file is written,
@@ -205,6 +207,14 @@ result), and `[[textend:MS]]` sends `text_end`, keeps the message open MS ms,
 then writes the entry and sends `message_end` (real pi's order when a tool call
 follows the text; `live-incremental.spec.ts` uses it for the preview blink).
 
+Write `held` instead of the time (`[[slow:held]]`, `[[steps:3:held]]`,
+`[[textend:held]]`) and the run waits until the spec calls `releaseRun(id)`
+(`e2e/lib/chat.ts`). Each call releases one stage, so assert on a stage before
+releasing the next. Prefer this over a time whenever the test needs the run to
+end or move on: it takes no longer than the test does, and a slow machine cannot
+end the run early. A long time (`[[slow:30000]]`) is fine for a run the test
+never waits for.
+
 - `compact` → what real pi does (checked against pi 1.11): `compaction_start` /
   `compaction_end` events and **no** `agent_start`/`agent_settled`, the
   command answered only at the end, one `compaction` entry appended to the
@@ -220,7 +230,8 @@ so a spec can seed one in a user message and then use the plain button:
 `[[compact:deaf]]` (acknowledges `abort` but keeps compacting, like pi before
 0.85.0) and `[[compact:crash]]` (exits mid-compaction). A prompt with
 `[[autocompact]]` compacts by itself inside its run, with reason `threshold`,
-as pi does when the context is nearly full.
+as pi does when the context is nearly full; its answer then waits for
+`releaseRun(id)`.
 
 `held`, `deaf` and `autocompact` compactions do not end on a timer: they run
 until the spec creates a release file (`releaseCompaction(id)` in
@@ -277,16 +288,25 @@ tmux session, with answers from pi-ai's faux provider. It never touches
 
 ## CI
 
-The `e2e` job in `.github/workflows/ci.yml`: `npm ci` →
-`playwright install --with-deps chromium firefox webkit` → `make build` →
-`npx playwright test`. The HTML report + traces upload as artifacts on failure
-(`trace: on-first-retry`, `retries: 1` in CI).
+Three jobs in `.github/workflows/ci.yml`:
 
-The job runs on a pinned `ubuntu-24.04` runner rather than `ubuntu-latest`:
-Playwright only installs browsers on OS versions it knows, so a runner image
-bump can break the job until `@playwright/test` catches up. Move the runner and
-the Playwright version together. The browser cache key includes the runner
-image OS and the `e2e/package-lock.json` hash, so changing either invalidates it.
+1. `E2E build` runs `make build` once and passes the binary on as an artifact.
+2. `E2E shard N` runs `npx playwright test --shard=N/<total>` with 4 workers in the
+   Playwright container image, which has the browsers and their OS libraries. The
+   number of shards is the length of the `shard` list in the matrix.
+3. `E2E (Playwright)` succeeds only if every shard did: a failed, cancelled or
+   skipped shard fails it. It is the one status to look at. It merges the shard
+   reports into one HTML report with traces, the `playwright-report` artifact
+   (`trace: on-first-retry`), and its summary page lists every failed and flaky
+   test. CI retries a failed test once, so look there for tests that only passed
+   on the second try.
+
+The image tag is read from `@playwright/test` in `e2e/package-lock.json`, so the
+browsers always match the installed Playwright version.
+
+Standard runners come with different CPU models, and two runs of the same commit
+can differ by a quarter in test time. The jobs print their CPU model; compare it
+before you read a change in duration as a speed-up or a regression.
 
 ## Adding a test
 

@@ -257,7 +257,8 @@ pause/resume, and per-row delete / send-now / edit actions.
 - **Queue** holds the message on the **server** in the `chat_queue_items`
   SQLite table (see `internal/chatqueue`). The autonomous backend drainer
   (`internal/server/chat_queue_drainer.go`) watches every session: whenever a
-  worker transitions `running → idle`, the periodic 5-second tick fires, or a
+  worker transitions `running → idle` (known at once from the worker's run
+  events), the periodic 5-second tick fires, or a
   queue mutation arrives, the drainer pops the head item and feeds it to
   `chatSender.Send` (a queued `/compact` starts a compaction instead). It
   dispatches one item per session at a time: until a popped item has reached
@@ -313,7 +314,9 @@ On every mutation the server broadcasts an SSE `queue` event on the session
 topic; `live-events.js` translates it to a `pi-queue-event` window event that
 `ChatComposer.svelte` listens for and re-fetches the queue from. That keeps
 multi-tab and drainer-driven changes (auto-dequeue, etc.) in sync without
-polling.
+polling. An event that lands during a re-fetch causes one more, since the
+running one may have read the queue before that change. It also re-fetches
+each time the event stream opens, for changes made while it was not open.
 
 State lives in `web/src/components/session/chat/queue-store.svelte.js` (a
 Svelte 5 `$state` class with `items`, `paused`, `focusIndex`). The runtime glue

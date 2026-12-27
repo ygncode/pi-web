@@ -306,8 +306,9 @@ test.describe("diff review modal", () => {
     // Drag across the line-number gutter from line 2 to line 4 to select a range.
     const lineNumber = (n: number) =>
       container.locator(`[data-column-number="${n}"]`).first();
-    // Wait for the unified layout's line-number elements to be laid out before
-    // reading their boxes (boundingBox returns null on unattached elements).
+    // The split layout stays up until the unified one replaces its lines a frame
+    // later; boundingBox returns null for a line that was just replaced.
+    await expect(container.locator('pre[data-diff-type="single"]')).toBeVisible();
     await lineNumber(2).waitFor({ state: "visible" });
     await lineNumber(4).waitFor({ state: "visible" });
     const top = await lineNumber(2).boundingBox();

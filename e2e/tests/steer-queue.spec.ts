@@ -1,5 +1,5 @@
 import { test, expect, collapseScratchpad } from "../lib/test";
-import { suspendSteerChipCleanup } from "../lib/chat";
+import { releaseRun, suspendSteerChipCleanup } from "../lib/chat";
 import {
   buildSession,
   realWorkingDir,
@@ -9,7 +9,7 @@ import {
 
 // Steer/queue lets the user send a follow-up while a response is still running.
 // The stub pi (e2e/lib/stub-pi/pi) honors a "[[slow:NNNN]]" marker to hold a run
-// open, and folds any prompt that lands mid-run into the active turn (a steer).
+// open ("held": until releaseRun(id)), and folds any prompt that lands mid-run into the active turn (a steer).
 
 // The e2e suite runs many projects in parallel against one pi-web backend that
 // serializes SQLite writes; under that load a single POST /api/chat/queue
@@ -26,7 +26,7 @@ test.describe("steer / queue (stubbed pi)", () => {
     sessionsDir,
     testInfo,
     prefix,
-    { slowMs = 5000 } = {},
+    { slowMs = "held" }: { slowMs?: number | "held" } = {},
   ) {
     const cwd = realWorkingDir();
     const { entries } = buildSession({ cwd });
@@ -48,7 +48,7 @@ test.describe("steer / queue (stubbed pi)", () => {
 
     // While running with an empty composer, the action button is Stop.
     await expect(page.locator("#pi-chat-cancel")).toBeVisible();
-    return { textarea };
+    return { textarea, id };
   }
 
   test("the action button switches between stop and queue, and Enter queues", async ({
@@ -183,7 +183,7 @@ test.describe("steer / queue (stubbed pi)", () => {
     page,
     sessionsDir,
   }, testInfo) => {
-    const { textarea } = await openRunningSession(page, sessionsDir, testInfo, "queue");
+    const { textarea, id } = await openRunningSession(page, sessionsDir, testInfo, "queue");
 
     const keep = `keep-${testInfo.workerIndex}-${Date.now()}`;
     const drop = `drop-${testInfo.workerIndex}-${Date.now()}`;
@@ -203,6 +203,7 @@ test.describe("steer / queue (stubbed pi)", () => {
     await expect(queuedRows.filter({ hasText: keep })).toHaveCount(1);
 
     // After the running response completes, the kept message auto-sends.
+    releaseRun(id);
     await expect(page.locator("#messages")).toContainText(`Stub reply: ${keep}`, {
       timeout: 20000,
     });
@@ -450,6 +451,36 @@ test.describe("steer / queue (stubbed pi)", () => {
     await expect(page.locator(".pi-queue-panel--paused")).toBeVisible();
   });
 
+  test.describe("before the event stream is open", () => {
+    // In WebKit a service-worker-controlled page skips page.route.
+    test.use({ serviceWorkers: "block" });
+
+    test("a message queued elsewhere still shows", async ({ page, sessionsDir }, testInfo) => {
+      const { entries } = buildSession({ cwd: realWorkingDir() });
+      const id = writeIdleSession(sessionsDir, uniqueSessionName(testInfo, "late-stream"), entries);
+      let openStream = () => {};
+      const streamHeld = new Promise<void>((resolve) => (openStream = resolve));
+      await page.route(
+        (url) => url.pathname === "/events" && url.searchParams.get("id") === id,
+        async (route) => {
+          await streamHeld;
+          await route.continue();
+        },
+      );
+      const queue = `/api/chat/queue?id=${encodeURIComponent(id)}`;
+      await collapseScratchpad(page);
+      const firstRead = page.waitForResponse((response) => response.url().endsWith(queue));
+      await page.goto(`/session?id=${encodeURIComponent(id)}`);
+      await (await firstRead).finished();
+
+      // Paused, so the drainer leaves it in the queue.
+      expect((await page.request.patch(queue, { data: { paused: true } })).ok()).toBe(true);
+      expect((await page.request.post(queue, { data: { message: "from elsewhere" } })).status()).toBe(201);
+      openStream();
+      await expect(page.locator(".pi-queue-item")).toContainText("from elsewhere");
+    });
+  });
+
   test("queue survives a full browser close + new context (server-backed, all storage cleared)", async ({
     browser,
     sessionsDir,
@@ -511,7 +542,7 @@ test.describe("steer / queue (stubbed pi)", () => {
     page,
     sessionsDir,
   }, testInfo) => {
-    const { textarea } = await openRunningSession(page, sessionsDir, testInfo, "queue-pause");
+    const { textarea, id } = await openRunningSession(page, sessionsDir, testInfo, "queue-pause");
 
     const msg = `paused-${testInfo.workerIndex}-${Date.now()}`;
     await textarea.fill(msg);
@@ -522,7 +553,11 @@ test.describe("steer / queue (stubbed pi)", () => {
     await expect(page.locator(".pi-queue-panel--paused")).toBeVisible();
 
     // Even after the run completes, the message stays in the queue.
-    await expect(page.locator(".pi-queue-item")).toHaveCount(1, { timeout: 20000 });
+    releaseRun(id);
+    await expect(page.locator("#messages")).toContainText("Stub reply: task A", { timeout: 20000 });
+    await expect(page.locator("#pi-chat-status")).toHaveText("idle", { timeout: 20000 });
+    await expect(page.locator(".pi-queue-item")).toHaveCount(1);
+    await expect(page.locator("#messages")).not.toContainText(`Stub reply: ${msg}`);
 
     // Resume kicks the message out.
     await page.getByRole("button", { name: /^Resume$/ }).click();

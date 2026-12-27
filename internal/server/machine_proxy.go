@@ -22,7 +22,11 @@ func (s *Server) handleMachine(w http.ResponseWriter, r *http.Request) {
 	if s.machines != nil && s.auth.Enabled() {
 		lookup = s.machines.Lookup
 	}
-	machines.NewProxy(lookup).ServeHTTP(w, r)
+	proxy := machines.NewProxy(lookup).ServeHTTP
+	if rest == "events" {
+		proxy = s.endingStream(proxy)
+	}
+	proxy(w, r)
 }
 
 func isMachinePage(method, rest string) bool {

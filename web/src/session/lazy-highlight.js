@@ -3,6 +3,7 @@
 // highlight.js). Called after the message pane renders + re-renders. Live-only.
 
 export function applyLazyHighlighting(documentImpl) {
+  if (!documentImpl.querySelector('code[data-highlight-pending]')) return;
   import('highlight.js').then(({ default: hljs }) => {
     documentImpl.querySelectorAll('code[data-highlight-pending]').forEach((el) => {
       const lang = el.dataset.lang;
