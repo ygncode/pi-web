@@ -15,11 +15,7 @@
   import { canUpdate, MachineUpdates, updateWarning } from './machine-updates.svelte.js';
   import MachineForm from './MachineForm.svelte';
 
-  let {
-    onSaved,
-    openPage = navigate,
-    reload = () => window.location.reload(),
-  } = $props();
+  let { onSaved, openPage = navigate, reload = () => window.location.reload() } = $props();
 
   const updates = new MachineUpdates({ reload: () => reload() });
 
