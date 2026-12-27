@@ -183,9 +183,10 @@ A worker's run events recompute the status directly, so the sweeper is not what 
 
 **Session layout** (`/events?id=__all__`, `SessionLayout.svelte` via `createStatusEvents`):
 ```js
-onSnapshot: ({ ids, statuses }) => /* refill runningSessionIds / runningSessionProjects */,
-onDelta: ({ id, running, project }) => /* add or drop one running session */,
-onSessionIndex: (change) => sessionIndex.applyChange(change),
+// here = machineSessions(machineId), the page's machine
+onSnapshot: (snapshot) => here.applySnapshot(snapshot),
+onDelta: (delta) => here.applyDelta(delta),
+onSessionIndex: (change) => here.index.applyChange(change),
 onMessage: (m) => { /* 'new-session' while on "/" (onboarding): open latestSessionUrl() */ }
 ```
 
