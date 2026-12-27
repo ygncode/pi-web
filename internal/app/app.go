@@ -168,6 +168,7 @@ func Main(version string) {
 			}
 		}
 	}
+	ui.SetOwnAddresses(ownAddresses(bindHost, *port, tailscaleURL))
 	// Before anything is announced: the address may belong to another program.
 	listener, err := net.Listen("tcp", addr)
 	if err != nil {

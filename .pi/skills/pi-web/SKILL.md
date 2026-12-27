@@ -220,3 +220,4 @@ pi-web-ctl server update-status                  # how the last update went, or 
 - `session delete`, `project delete`, `theme remove`, `machine remove`, `server update` and `server restart` refuse to run without `--yes`. Pass it only after the user has confirmed that exact action. Restarting pi-web stops every run pi-web started, possibly including this session's.
 - Do not cancel, rename, archive or send prompts to sessions the user did not point you at.
 - After a change, say what changed. For a new session, give its name and URL.
+- Link to a session with the `url` a command printed, unchanged: `[name](url)`. pi-web opens it in place, and it can be opened from a terminal. With Tailscale it also works on the user's other devices.
