@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import type { Page, TestInfo } from "@playwright/test";
 import {
   activitySession,
@@ -452,6 +454,110 @@ test.describe("a live run", () => {
     await expect(panel(page).locator('[data-status="running"], [data-status="waiting"]')).toHaveCount(0);
   });
 
+  test("a steered message leaves it live, and the steps after it get their own line", async ({ page, sessionsDir }, testInfo) => {
+    const id = await start(page, sessionsDir, testInfo, "Do it [[tools:2:held]]");
+    const summary = live(page).locator(".activity-summary");
+    await expect(summary).toHaveText("Running npm run step-1", { timeout: 15000 });
+
+    const accepted = page.waitForResponse(
+      (response) => new URL(response.url()).pathname === "/api/chat" && response.request().method() === "POST",
+    );
+    await page.locator("#pi-chat-message").fill("Also check the docs");
+    await page.locator("#pi-chat-message").press("Control+Enter");
+    expect((await accepted).ok()).toBe(true);
+    await expect(page.locator("#messages")).toContainText("Also check the docs");
+    // Longer than the page waits before it calls an ended run over.
+    await page.waitForTimeout(2000);
+    await expect(live(page)).toHaveCount(1);
+    await expect(summary).toHaveText("Running npm run step-1");
+
+    releaseRun(id);
+    await expect(summaries(page)).toHaveText(["Ran 1 command · 2 steps", "Reading part-2.js"], { timeout: 15000 });
+    await expect(live(page)).toHaveCount(1);
+    await expect(summary).toHaveText("Reading part-2.js");
+    releaseRun(id);
+    await expect(summaries(page)).toHaveText(["Ran 1 command · 2 steps", "Read 1 file · 2 steps"], { timeout: 15000 });
+    await expect(live(page)).toHaveCount(0);
+  });
+
+  test("the panel follows new steps at its end, and stays put when scrolled up", async ({ page, sessionsDir }, testInfo) => {
+    // Low enough that a few steps fill the panel.
+    await page.setViewportSize({ width: page.viewportSize()!.width, height: 500 });
+    const id = await start(page, sessionsDir, testInfo, "Do it [[tools:12:held]]");
+    await expect(live(page)).toBeVisible({ timeout: 15000 });
+    await openSteps(page);
+    const finishCall = async (n: number) => {
+      releaseRun(id);
+      await expect(steps(page)).toHaveCount(2 * n + 2, { timeout: 15000 });
+    };
+    for (let n = 1; n <= 9; n++) await finishCall(n);
+    expect(await panel(page).evaluate((el) => el.scrollHeight - el.clientHeight)).toBeGreaterThan(150);
+    await expect(steps(page).last()).toBeInViewport();
+
+    const place = () =>
+      panel(page).evaluate((el) => ({
+        scrollTop: el.scrollTop,
+        fourth: Math.round(el.querySelectorAll(".step")[3].getBoundingClientRect().top),
+      }));
+    await panel(page).evaluate(async (el) => {
+      el.scrollTop = 60;
+      for (let i = 0; i < 3; i++) await new Promise((resolve) => requestAnimationFrame(resolve));
+    });
+    const reading = await place();
+    expect(reading.scrollTop).toBe(60);
+    await finishCall(10);
+    expect(await place()).toEqual(reading);
+    await finishCall(11);
+    expect(await place()).toEqual(reading);
+    releaseRun(id);
+    await expect(live(page)).toHaveCount(0, { timeout: 15000 });
+    expect(await place()).toEqual(reading);
+  });
+
+  test.describe("without a connection", () => {
+    // On WebKit the service worker hides requests from page.route().
+    test.use({ serviceWorkers: "block" });
+
+    test("claims nothing is running, and catches up afterwards", async ({ page, sessionsDir }, testInfo) => {
+      await page.addInitScript(() => {
+        const streams: EventSource[] = [];
+        window.EventSource = class extends EventSource {
+          constructor(url: string | URL, init?: EventSourceInit) {
+            super(url, init);
+            streams.push(this);
+          }
+        };
+        Object.assign(window, { dropStreams: () => streams.forEach((stream) => stream.close()) });
+      });
+      const id = await start(page, sessionsDir, testInfo, "Do it [[tools:2:held]]");
+      await expect(live(page).locator(".activity-summary")).toHaveText("Running npm run step-1", { timeout: 15000 });
+      await openSteps(page);
+      await expect(steps(page).nth(1)).toHaveAttribute("data-status", "running");
+
+      const isApi = (url: URL) => url.pathname.startsWith("/api/");
+      await page.route(isApi, (route) => route.abort());
+      await page.evaluate(() => (window as unknown as { dropStreams: () => void }).dropStreams());
+      await expect(live(page)).toHaveCount(0, { timeout: 15000 });
+      await expect(steps(page).nth(1)).toHaveAttribute("data-status", "waiting");
+
+      // The run goes on meanwhile, and ends.
+      const file = join(sessionsDir, "--home-user-demo-project--", id);
+      releaseRun(id);
+      await expect.poll(() => readFileSync(file, "utf8")).toContain("Output of step 1");
+      releaseRun(id);
+      await expect.poll(() => readFileSync(file, "utf8")).toContain("Stub reply: Do it");
+      await expect(steps(page)).toHaveCount(2);
+
+      await page.unroute(isApi);
+      await page.evaluate(() => window.dispatchEvent(new Event("online")));
+      await expect(steps(page)).toHaveCount(4, { timeout: 15000 });
+      await expect(summaries(page)).toHaveText("Ran 1 command, read 1 file · 4 steps");
+      await expect(panel(page).locator('.step:not([data-status="done"])')).toHaveCount(0);
+      await expect(live(page)).toHaveCount(0);
+      await expect(page.locator("#messages")).toContainText("Stub reply: Do it");
+    });
+  });
+
   test("shows no moving indicator with reduced motion", async ({ page, sessionsDir }, testInfo) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await start(page, sessionsDir, testInfo, "Do it [[tools:1:held]]");
@@ -539,6 +645,46 @@ test.describe("the reading position", () => {
 });
 
 test.describe("beside other things on the page", () => {
+  test("the open panel moves between sheet and tab when an iPad is rotated", async ({ page, sessionsDir }, testInfo) => {
+    test.skip(!testInfo.project.name.startsWith("iPad"), "only an iPad crosses the breakpoint when rotated");
+    const { session } = shortRun();
+    const id = write(sessionsDir, testInfo, session);
+    await open(page, id);
+    await openSteps(page);
+    await toggle(steps(page).nth(1)).click();
+    const rotate = async () => {
+      const wasMobile = await isMobileLayout(page);
+      const { width, height } = page.viewportSize()!;
+      await page.setViewportSize({ width: height, height: width });
+      await expect.poll(() => isMobileLayout(page)).toBe(!wasMobile);
+    };
+
+    for (let i = 0; i < 3; i++) {
+      await rotate();
+      // A sheet stays until its closing animation is over.
+      await expect(page.locator(".steps-panel")).toHaveCount(1);
+      await expectOpen(page, lines(page).first());
+      await expect(steps(page).nth(1).locator(".step-body")).toContainText("12 tests passed");
+      await expect(page).toHaveURL(new RegExp(encodeURIComponent(id)));
+      // Text in the panel can still be commented on.
+      await steps(page).nth(1).locator(".step-code").last().evaluate((el) => {
+        getSelection()!.selectAllChildren(el);
+        document.dispatchEvent(new MouseEvent("mouseup", { bubbles: true }));
+      });
+      await expect(page.locator(".annotation-popover")).toBeVisible();
+      await page.evaluate(() => getSelection()!.removeAllRanges());
+      await expect(page.locator(".annotation-popover")).toBeHidden();
+    }
+    if (await isMobileLayout(page)) await rotate();
+    // As a tab, nothing of the sheet may be left over the page.
+    await expect(page.locator(".pi-sheet-backdrop")).toHaveCount(0);
+    await lines(page).first().click();
+    await expectClosed(page);
+    await rotate();
+    await expectClosed(page);
+    await openSteps(page);
+  });
+
   test("the panel stays above the on-screen keyboard", async ({ page, sessionsDir }, testInfo) => {
     test.skip(
       testInfo.project.name === "Desktop Firefox",

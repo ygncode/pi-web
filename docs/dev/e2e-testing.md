@@ -244,7 +244,8 @@ follows the text; `live-incremental.spec.ts` uses it for the preview blink).
 message with a thought and one tool call (bash, read and edit take turns), its
 result MS ms later, then the reply. The message with the call is in the file
 while the call runs, as in real pi, so `activity.spec.ts` sees the current step.
-With `held`, each release finishes one call and starts the next.
+With `held`, each release finishes one call and starts the next. A steer sent
+meanwhile is written after the current call's result, also as in real pi.
 
 Write `held` instead of the time (`[[slow:held]]`, `[[steps:3:held]]`,
 `[[tools:3:held]]`, `[[textend:held]]`) and the run waits until the spec calls `releaseRun(id)`

@@ -253,6 +253,9 @@ function runSteps(userText, reply, steps, stepMs) {
 // later, then the final reply. As in real pi, the message with the call is in the
 // file while the call runs. The calls take turns: bash, read, edit. With
 // "[[tools:N:held]]" each release lets one call finish, and the next one starts.
+// A steer waits for the current call: real pi writes it after the call's result.
+let steersAfterCall = null;
+
 function parseTools(raw) {
   const m = /\s*\[\[tools:(\d+):(\d+|held)\]\]\s*/.exec(raw);
   if (!m) return { text: raw, tools: 0, toolMs: 0 };
@@ -282,6 +285,7 @@ function runTools(userText, reply, tools, toolMs) {
   appendEntry(user.entry);
   let parentId = user.id;
   let n = 0;
+  steersAfterCall = [];
   const startCall = () => {
     n += 1;
     const { output, details, ...call } = toolStep(n);
@@ -306,6 +310,11 @@ function runTools(userText, reply, tools, toolMs) {
       });
       appendEntry(result.entry);
       parentId = result.id;
+      for (const steer of steersAfterCall.splice(0)) {
+        const steered = messageEntry("user", steer, parentId);
+        appendEntry(steered.entry);
+        parentId = steered.id;
+      }
       if (n < tools) {
         startCall();
         return;
@@ -348,11 +357,16 @@ function handlePrompt(cmd) {
   // it into the active turn rather than starting a new one, so write the turn
   // but let the original run own the agent_settled / completion signal.
   if (activeRunTimer !== null) {
+    if (steersAfterCall) {
+      steersAfterCall.push(userText);
+      return;
+    }
     writeTurn(userText, reply);
     send({ type: "message_update", assistantMessageEvent: { type: "text_delta", text: reply } });
     return;
   }
 
+  steersAfterCall = null;
   send({ type: "agent_start" });
 
   if (steps > 0) {
