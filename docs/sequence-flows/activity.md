@@ -1,0 +1,64 @@
+# Sequence Flow: Activity View
+
+The default view of a session: each run of agent work (thoughts and tool calls)
+is one line in the chat, and its steps are on a timeline in the Steps panel.
+
+```
+SessionDataModel.activePath ─┐
+toolbar run state ───────────┼─▶ ActivityView.rows ─▶ SessionContent
+text below the entries ──────┘        │                 ├─ SessionEntry (hidesSteps)
+                                      │                 └─ ActivityLine
+                                      └─ openRun ─▶ StepsPanel ─▶ StepItem ─▶ StepCode
+                                                    (right sidebar tab, or sheet ≤ 900px)
+```
+
+| File | Holds |
+|---|---|
+| `web/src/session/activity/activity-rows.js` | Pure grouping: entries → rows, step status and times |
+| `web/src/session/activity/step-words.js` | Wording and icons per tool; unknown tools get generic wording |
+| `web/src/session/activity/step-sections.js` | What an opened step shows |
+| `web/src/session/activity/activity-view.svelte.js` | State of the view on one page; `sessionRuntime.activity` |
+
+## Runs
+
+Visible assistant text, a user message and every other visible entry (compaction,
+model change, own `!` command, custom message, error) end a run. A question card
+stays in the chat, because it waits for the user. An entry with text keeps its
+`#entry-<id>` element; an entry with only steps has none.
+
+A step is `running`, `done`, `failed`, `interrupted` (no result, run over),
+`cancelled` (stopped by the user, not counted as failed) or `waiting` (no result,
+and whether the session still runs is not known). Only the last run of the path can
+be live. When a run ends, calls without a result wait 1.5 s before they count as
+interrupted, because the last results can arrive after the news that it ended.
+
+## Times
+
+pi writes `durationMs` on tool results in newer versions; older files do not have it. For a
+call that was the only one of its message, the time between the message and its
+result is used. Older calls that ran together show no time. A run lasts from its
+first step's start to its last step's end.
+
+## Entries that are not in the chat
+
+`createSessionNavigator` asks `sessionRuntime.activity` when an entry has no
+element. `reveal()` opens the panel at the step (links, outline clicks); `lineOf()`
+only finds the line (loading earlier messages, the reading position).
+
+Annotations are stored as an entry id with offsets into the old view's text. In the
+Steps panel, `data-anchor-id` names the entry an element shows. `locateAnnotation()`
+uses the stored offsets only where they lead to the annotated text and searches for
+the text otherwise.
+
+## Setting
+
+`pi-web:v1:toggle:activity`, on by default, with a per-session choice like the other
+display toggles (`web/src/session/ui/toggle-state.js`). While it is on, Thinking,
+Tools and Tool output have no effect: their buttons are hidden, their keys do
+nothing and their saved values stay.
+
+## Adding wording for a tool
+
+Add an entry to `TOOLS` in `step-words.js` with `icon`, `running`, `done`, `preview`
+and `summary`, and its texts to `en.js`. Every phrase is a whole translated string;
+never join English fragments.

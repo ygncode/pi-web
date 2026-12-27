@@ -275,7 +275,9 @@ export default {
   'sidebar.resizeScratchpad': 'Resize scratchpad sidebar',
 
   // ── Activity view ──
-  // {object} is a command, file name or tool name. The phrases from
+  // What an AI agent did or is doing, as short labels without a subject: "Read
+  // auth.js" is the past tense, not an instruction. {object} is a command, a file
+  // name or a tool name and may stand anywhere. The phrases from
   // 'activity.commandsOne' to 'activity.toolUsesMany' are joined into one line
   // ("ran 4 commands, read 2 files"), so they start in lowercase.
   'activity.stepsTitle': 'Steps',

@@ -107,6 +107,23 @@ def find_drift(en: dict[str, str], locale: dict):
     return missing, stale, bad_placeholders, empty
 
 
+def section_notes(source: str, keys: list[str]) -> str:
+    """The comments above the en.js sections that hold `keys`: context a string alone lacks."""
+    notes: list[str] = []
+    comment: list[str] = []
+    in_comment = False
+    for line in source.splitlines():
+        if COMMENT_RE.match(line):
+            comment = [*comment, line.strip()] if in_comment else [line.strip()]
+            in_comment = True
+            continue
+        in_comment = False
+        match = KEY_START_RE.match(line)
+        if match and match.group(1) in keys and len(comment) > 1 and comment[0] not in notes:
+            notes += comment
+    return "\n".join(notes)
+
+
 def build_prompt(code: str, native: str, en: dict, locale: dict, keys: list[str], note: str = "") -> str:
     prefixes = {k.split(".")[0] for k in keys}
     references = [
@@ -127,6 +144,8 @@ def build_prompt(code: str, native: str, en: dict, locale: dict, keys: list[str]
         f"- Keep any HTML tags exactly; translate only the text between them.\n"
         f"- Match the tone and terminology of the existing translations below.\n"
         f"{note}\n"
+        f"Notes of the developers on these strings:\n"
+        f"{section_notes(EN_PATH.read_text(encoding='utf-8'), keys) or '(none)'}\n\n"
         f"Existing translations in this locale (style reference):\n"
         f"{json.dumps(references, ensure_ascii=False, indent=2)}\n\n"
         f"Translate these (key -> English):\n"
