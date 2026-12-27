@@ -35,6 +35,9 @@ type fakeSender struct {
 	compactErr     error
 	compactOutcome workers.Compaction
 	abortErr       error
+	startRunErr    error
+	// startRunGate holds a started run until it is closed.
+	startRunGate chan struct{}
 
 	// mu guards every field below it. handleNewSession (and friends) initialize
 	// workers on a background goroutine, so the sender methods run concurrently
@@ -68,6 +71,26 @@ func (f *fakeSender) Send(ctx context.Context, sessionID, sessionPath string, ch
 		f.sendCh <- struct{}{}
 	}
 	return nil
+}
+
+func (f *fakeSender) StartRun(sessionID, sessionPath string, run workers.NewRun) (func(context.Context) error, error) {
+	return func(ctx context.Context) error {
+		if f.startRunGate != nil {
+			<-f.startRunGate
+		}
+		if f.startRunErr != nil {
+			run.Failed(f.startRunErr)
+			return f.startRunErr
+		}
+		_ = f.EnsureWorker(ctx, sessionID, sessionPath)
+		if run.ModelProvider != "" {
+			_ = f.SetModel(ctx, sessionID, sessionPath, run.ModelProvider, run.ModelID)
+		}
+		if run.ThinkingLevel != "" {
+			_ = f.SetThinkingLevel(ctx, sessionID, sessionPath, run.ThinkingLevel)
+		}
+		return f.Send(ctx, sessionID, sessionPath, run.Request)
+	}, nil
 }
 
 func (f *fakeSender) SetModel(ctx context.Context, sessionID, sessionPath, provider, modelID string) error {

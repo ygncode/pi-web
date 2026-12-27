@@ -18,6 +18,9 @@ import (
 
 type ChatSender interface {
 	Send(ctx context.Context, sessionID, sessionPath string, chat chat.Request) error
+	// StartRun reserves a new session for its first run and returns the
+	// function that starts it (see workers.Manager).
+	StartRun(sessionID, sessionPath string, run workers.NewRun) (start func(context.Context) error, err error)
 	SetModel(ctx context.Context, sessionID, sessionPath, provider, modelID string) error
 	SetThinkingLevel(ctx context.Context, sessionID, sessionPath, level string) error
 	Abort(ctx context.Context, sessionID string) error
@@ -199,12 +202,14 @@ func (s *Server) handleCancelChat(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, 0, map[string]any{"ok": true, "status": "cancelled"})
 }
 
-// workerStatusResponse adds External: the session is running, but not through a
+// workerStatusResponse adds to the worker's status. External: the session is running, but not through a
 // pi-web worker (a terminal pi, reported via session-status/ or file activity),
 // so pi-web can show the run but cannot cancel it.
 type workerStatusResponse struct {
 	workers.WorkerStatus
 	External bool `json:"external,omitempty"`
+	// StartError is why the scheduled run this session was created for never started.
+	StartError string `json:"startError,omitempty"`
 }
 
 // runsOutsidePiWeb reports a run pi-web does not own, typically a terminal
@@ -272,6 +277,9 @@ func (s *Server) handleWorkerStatus(w http.ResponseWriter, r *http.Request) {
 			status.ModelProvider = state.ModelProvider
 			status.ThinkingLevel = state.ThinkingLevel
 		}
+	}
+	if status.State != workers.WorkerStateRunning {
+		status.StartError = s.scheduleStartError(sessionID)
 	}
 	if s.chatSender != nil {
 		workerStatus := s.chatSender.Status(sessionID)

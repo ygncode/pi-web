@@ -63,7 +63,7 @@ describe('setupSessionGlobals — keyboard shortcuts', () => {
       return { play: () => Promise.resolve(), volume: 0 };
     };
     try {
-      window.dispatchEvent(new CustomEvent('pi-worker-done', { detail: { compactionOnly: true } }));
+      window.dispatchEvent(new CustomEvent('pi-worker-done', { detail: { noResponse: true } }));
       expect(played).toEqual([]);
 
       window.dispatchEvent(new CustomEvent('pi-worker-done', { detail: {} }));

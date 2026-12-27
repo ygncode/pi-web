@@ -9,17 +9,16 @@ import (
 	"time"
 
 	"pi-web/internal/chat"
+	"pi-web/internal/rpc"
 	"pi-web/internal/schedules"
 	"pi-web/internal/sessions"
+	"pi-web/internal/workers"
 )
 
 // scheduleTickInterval is how often the scheduler re-evaluates due schedules.
 // Cron is minute-resolution, so a sub-minute tick keeps firing within a few
 // seconds of the target time.
 const scheduleTickInterval = 30 * time.Second
-
-// scheduleWorkerTimeout bounds the EnsureWorker step when a schedule fires.
-const scheduleWorkerTimeout = 60 * time.Second
 
 // scheduleState tracks, per schedule, the next time it should fire and the
 // cron/timezone signature it was computed from (so edits force a recompute).
@@ -83,7 +82,7 @@ func (s *Server) evaluateSchedules(state map[string]scheduleState) {
 		}
 		sc := sc
 		s.startTask(func(ctx context.Context) {
-			if _, err := s.fireScheduleContext(ctx, sc); err != nil && !errors.Is(err, context.Canceled) {
+			if _, err := s.fireSchedule(ctx, sc); err != nil && !errors.Is(err, context.Canceled) {
 				fmt.Fprintf(os.Stderr, "scheduler: fire %q: %v\n", sc.Name, err)
 			}
 		})
@@ -110,16 +109,43 @@ func (s *Server) scheduleNameForSession(sessionID string) (string, bool) {
 	return s.schedules.ScheduleNameForSession(sessionID)
 }
 
-// fireSchedule creates a fresh pi session for the schedule, records the run, and
-// sends the instructions as the first message so pi runs autonomously. Returns
-// the created session's UUID. Used by both the timer and the Run-now endpoint.
-func (s *Server) fireSchedule(sc schedules.Schedule) (string, error) {
-	return s.fireScheduleContext(context.Background(), sc)
+// scheduleStartError is why the scheduled run that created the session never
+// started. Empty once the session has a message: it was used after all.
+func (s *Server) scheduleStartError(sessionID string) string {
+	if s.schedules == nil {
+		return ""
+	}
+	message := s.schedules.RunErrorForSession(sessionID)
+	if message == "" {
+		return ""
+	}
+	resolved, err := s.cache.Resolve(s.sessionsDir, sessionID)
+	if err != nil {
+		return ""
+	}
+	for _, entry := range resolved.Session.Entries {
+		if entry["type"] == "message" {
+			return ""
+		}
+	}
+	return message
 }
 
-func (s *Server) fireScheduleContext(ctx context.Context, sc schedules.Schedule) (string, error) {
+// fireSchedule fires the schedule and waits until pi has its instructions.
+func (s *Server) fireSchedule(ctx context.Context, sc schedules.Schedule) (string, error) {
+	sessionID, start, err := s.beginScheduleRun(sc)
+	if err != nil {
+		return sessionID, err
+	}
+	return sessionID, start(ctx)
+}
+
+// beginScheduleRun records the run and creates its session, which reports
+// running from here on. start, to be called exactly once, starts pi and sends
+// the instructions, which takes seconds. Its error is in the run log too.
+func (s *Server) beginScheduleRun(sc schedules.Schedule) (sessionID string, start func(context.Context) error, err error) {
 	if s.schedules == nil {
-		return "", errors.New("schedules unavailable")
+		return "", nil, errors.New("schedules unavailable")
 	}
 	fired := s.now().UTC()
 	runID, err := s.schedules.RecordRun(schedules.Run{
@@ -128,61 +154,67 @@ func (s *Server) fireScheduleContext(ctx context.Context, sc schedules.Schedule)
 		Status:     schedules.RunStatusRunning,
 	})
 	if err != nil {
-		return "", fmt.Errorf("record run: %w", err)
+		return "", nil, fmt.Errorf("record run: %w", err)
 	}
+	failed := func(err error) {
+		message := err.Error()
+		switch {
+		case errors.Is(err, context.DeadlineExceeded):
+			message = "pi did not answer in time"
+		case errors.Is(err, context.Canceled):
+			message = "pi-web was stopped before pi had started"
+		}
+		if err := s.schedules.FailRun(runID, message); err != nil {
+			fmt.Fprintf(os.Stderr, "scheduler: record failed run of %q: %v\n", sc.Name, err)
+		}
+	}
+	defer func() {
+		if err != nil {
+			failed(err)
+		}
+	}()
 	_ = s.schedules.SetLastRun(sc.ID, fired)
 
 	path := strings.TrimSpace(sc.ProjectPath)
 	if path == "" {
-		home, err := os.UserHomeDir()
-		if err != nil {
-			_ = s.schedules.FailRun(runID, err.Error())
-			return "", err
+		if path, err = os.UserHomeDir(); err != nil {
+			return "", nil, err
 		}
-		path = home
 	}
-
 	filename, err := sessions.CreateSessionFile(s.sessionsDir, path)
 	if err != nil {
-		_ = s.schedules.FailRun(runID, err.Error())
-		return "", fmt.Errorf("create session: %w", err)
+		return "", nil, fmt.Errorf("create session: %w", err)
 	}
-	resolved, err := sessions.ResolveByID(s.sessionsDir, filename)
+	// Through the cache, which the running status takes the project from.
+	resolved, err := s.cache.Resolve(s.sessionsDir, filename)
 	if err != nil {
-		_ = s.schedules.FailRun(runID, err.Error())
-		return "", fmt.Errorf("resolve session: %w", err)
+		return "", nil, fmt.Errorf("resolve session: %w", err)
 	}
-	sessionID := resolved.Session.ID
+	sessionID = resolved.Session.ID
 	if err := s.schedules.AttachSession(runID, sessionID, filename); err != nil {
 		fmt.Fprintf(os.Stderr, "scheduler: attach session: %v\n", err)
 	}
 
 	if s.chatSender == nil {
-		_ = s.schedules.FailRun(runID, "chat unavailable")
-		return sessionID, errors.New("chat unavailable")
+		return sessionID, nil, errors.New("chat unavailable")
 	}
-	workerCtx, cancel := context.WithTimeout(ctx, scheduleWorkerTimeout)
-	defer cancel()
-	if err := s.chatSender.EnsureWorker(workerCtx, sessionID, resolved.Path); err != nil {
-		_ = s.schedules.FailRun(runID, err.Error())
-		return sessionID, fmt.Errorf("ensure worker: %w", err)
+	startRun, err := s.chatSender.StartRun(sessionID, resolved.Path, workers.NewRun{
+		ModelProvider: sc.ModelProvider,
+		ModelID:       sc.ModelID,
+		ThinkingLevel: sc.ThinkingLevel,
+		Request:       chat.Request{Message: sc.Instructions},
+		Failed:        failed,
+	})
+	if err != nil {
+		return sessionID, nil, err
 	}
-	// An empty session starts on pi's defaults, so set the schedule's own.
-	if sc.ModelProvider != "" && sc.ModelID != "" {
-		if err := s.chatSender.SetModel(ctx, sessionID, resolved.Path, sc.ModelProvider, sc.ModelID); err != nil {
-			_ = s.schedules.FailRun(runID, err.Error())
-			return sessionID, fmt.Errorf("set model: %w", err)
+	s.recomputeAndBroadcastStatus(sessionID)
+	return sessionID, func(ctx context.Context) error {
+		err := startRun(ctx)
+		if err != nil {
+			// pi reports the end of a run only if it started one.
+			s.BroadcastRunEvent(sessionID, rpc.RunEvent{State: rpc.RunStateIdle})
 		}
-	}
-	if sc.ThinkingLevel != "" {
-		if err := s.chatSender.SetThinkingLevel(ctx, sessionID, resolved.Path, sc.ThinkingLevel); err != nil {
-			_ = s.schedules.FailRun(runID, err.Error())
-			return sessionID, fmt.Errorf("set thinking level: %w", err)
-		}
-	}
-	if err := s.chatSender.Send(ctx, sessionID, resolved.Path, chat.Request{Message: sc.Instructions}); err != nil {
-		_ = s.schedules.FailRun(runID, err.Error())
-		return sessionID, fmt.Errorf("send: %w", err)
-	}
-	return sessionID, nil
+		return err
+	}, nil
 }

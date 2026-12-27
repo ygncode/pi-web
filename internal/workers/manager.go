@@ -111,6 +111,9 @@ type Manager struct {
 	// the message that starts the run. Sends into a running worker don't wait.
 	lastStartingSend map[string]chan struct{}
 
+	// stopStart stops a StartRun whose prompt has not reached pi yet.
+	stopStart map[string]context.CancelFunc
+
 	// compacting holds the sessions with a manual compaction reserved or in
 	// flight, from before their worker exists until the compaction returns.
 	compacting map[string]Compaction
@@ -149,6 +152,7 @@ func NewManagerWithTTL(factory Factory, ttl time.Duration) *Manager {
 		factory:          factory,
 		pendingSends:     make(map[string]int),
 		lastStartingSend: make(map[string]chan struct{}),
+		stopStart:        make(map[string]context.CancelFunc),
 		compacting:       make(map[string]Compaction),
 		cancelCompaction: make(map[string]context.CancelFunc),
 		lastCompaction:   make(map[string]Compaction),
@@ -207,24 +211,42 @@ func (m *Manager) reapOnce(now time.Time) {
 }
 
 func (m *Manager) Send(ctx context.Context, sessionID, sessionPath string, chat chat.Request) error {
+	previous, release, err := m.reserveSend(sessionID)
+	if err != nil {
+		return err
+	}
+	defer release()
+	if err := waitForSend(ctx, previous); err != nil {
+		return err
+	}
+	worker, err := m.workerFor(sessionID, sessionPath)
+	if err != nil {
+		return err
+	}
+	return worker.Prompt(ctx, chat)
+}
+
+// reserveSend makes the session report running until release is called.
+// previous is the send to wait for first, if any (see lastStartingSend).
+func (m *Manager) reserveSend(sessionID string) (previous <-chan struct{}, release func(), err error) {
 	m.mu.Lock()
+	defer m.mu.Unlock()
 	if _, compacting := m.compacting[sessionID]; compacting {
-		m.mu.Unlock()
-		return ErrCompacting
+		return nil, nil, ErrCompacting
 	}
 	m.pendingSends[sessionID]++
-	var previous, done chan struct{}
+	var done chan struct{}
 	if worker := m.workers[sessionID]; worker == nil || worker.Status().State != WorkerStateRunning {
 		previous = m.lastStartingSend[sessionID]
 		done = make(chan struct{})
 		m.lastStartingSend[sessionID] = done
 	}
-	m.mu.Unlock()
-	defer func() {
+	return previous, func() {
 		// By the time Prompt returns (acked), the worker itself reports
 		// Running, so the pending mark and the worker status overlap and the
 		// session never observably dips to idle mid-send.
 		m.mu.Lock()
+		defer m.mu.Unlock()
 		if m.pendingSends[sessionID]--; m.pendingSends[sessionID] <= 0 {
 			delete(m.pendingSends, sessionID)
 		}
@@ -234,20 +256,120 @@ func (m *Manager) Send(ctx context.Context, sessionID, sessionPath string, chat 
 				delete(m.lastStartingSend, sessionID)
 			}
 		}
-		m.mu.Unlock()
-	}()
-	if previous != nil {
-		select {
-		case <-previous:
-		case <-ctx.Done():
-			return ctx.Err()
-		}
+	}, nil
+}
+
+func waitForSend(ctx context.Context, previous <-chan struct{}) error {
+	if previous == nil {
+		return nil
 	}
-	worker, err := m.workerFor(sessionID, sessionPath)
+	select {
+	case <-previous:
+		return nil
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+}
+
+// ErrStartStopped is how a run ends that was aborted before pi got its prompt.
+var ErrStartStopped = errors.New("it was stopped")
+
+// settingsTimeout bounds setting the model and thinking level of a new run.
+const settingsTimeout = 60 * time.Second
+
+// NewRun is the first run of a new session. Empty settings keep pi's defaults.
+type NewRun struct {
+	ModelProvider string
+	ModelID       string
+	ThinkingLevel string
+	Request       chat.Request
+	// Failed is called with the error of a run that did not start, while the
+	// session still reports running. Whoever sees it idle can see the reason.
+	Failed func(error)
+}
+
+// StartRun reserves the session and returns the function that starts pi, puts
+// the settings on it and sends the prompt. From here until start returns the
+// session reports running, later Sends wait, and Abort stops the start.
+//
+// start must be called exactly once.
+func (m *Manager) StartRun(sessionID, sessionPath string, run NewRun) (start func(context.Context) error, err error) {
+	previous, release, err := m.reserveSend(sessionID)
+	if err != nil {
+		return nil, err
+	}
+	stopped, stop := context.WithCancel(context.Background())
+	m.mu.Lock()
+	m.stopStart[sessionID] = stop
+	m.mu.Unlock()
+	return func(ctx context.Context) error {
+		defer release()
+		defer stop()
+		err := m.startRun(ctx, stopped, previous, sessionID, sessionPath, run)
+		if err != nil && run.Failed != nil {
+			run.Failed(err)
+		}
+		return err
+	}, nil
+}
+
+func (m *Manager) startRun(ctx, stopped context.Context, previous <-chan struct{}, sessionID, sessionPath string, run NewRun) error {
+	worker, err := m.workerWithSettings(ctx, stopped, previous, sessionID, sessionPath, run)
+	// From here on Abort goes to pi, which gets the prompt now.
+	m.mu.Lock()
+	delete(m.stopStart, sessionID)
+	m.mu.Unlock()
+	if stopped.Err() != nil {
+		return ErrStartStopped
+	}
 	if err != nil {
 		return err
 	}
-	return worker.Prompt(ctx, chat)
+	// The same worker, even if it died meanwhile: a new one would run the
+	// prompt without the settings.
+	return worker.Prompt(ctx, run.Request)
+}
+
+func (m *Manager) workerWithSettings(ctx, stopped context.Context, previous <-chan struct{}, sessionID, sessionPath string, run NewRun) (ChatWorker, error) {
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	defer context.AfterFunc(stopped, cancel)()
+	if err := waitForSend(ctx, previous); err != nil {
+		return nil, err
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	var worker ChatWorker
+	var err error
+	ready := make(chan struct{})
+	go func() {
+		defer close(ready)
+		worker, err = m.workerFor(sessionID, sessionPath)
+	}()
+	select {
+	case <-ready:
+	case <-ctx.Done():
+		// Stopped, or pi-web shuts down. After a stop pi goes on starting and
+		// serves the next message.
+		return nil, ctx.Err()
+	}
+	if err != nil {
+		return nil, err
+	}
+	settingsCtx, cancelSettings := context.WithTimeout(ctx, settingsTimeout)
+	defer cancelSettings()
+	if run.ModelProvider != "" && run.ModelID != "" {
+		if err := worker.SetModel(settingsCtx, run.ModelProvider, run.ModelID); err != nil {
+			return nil, err
+		}
+	}
+	if run.ThinkingLevel != "" {
+		if err := worker.SetThinkingLevel(settingsCtx, run.ThinkingLevel); err != nil {
+			return nil, err
+		}
+	}
+	return worker, nil
 }
 
 // Snapshot returns a point-in-time view of every live worker, and of sessions
@@ -309,8 +431,10 @@ func (m *Manager) workerStatus(sessionID string) WorkerStatus {
 		return WorkerStatus{State: WorkerStateIdle}
 	}
 	status := worker.Status()
-	if pending && status.State == WorkerStateIdle {
+	if pending && status.State != WorkerStateRunning {
+		// An errored worker is replaced by the send that is waiting for it.
 		status.State = WorkerStateRunning
+		status.Error = ""
 	}
 	return status
 }
@@ -397,6 +521,11 @@ func (m *Manager) GetCommands(ctx context.Context, sessionID string) (cmds []Sla
 
 func (m *Manager) Abort(ctx context.Context, sessionID string) error {
 	m.mu.Lock()
+	if stop := m.stopStart[sessionID]; stop != nil {
+		stop()
+		m.mu.Unlock()
+		return nil
+	}
 	worker := m.workers[sessionID]
 	cancelCompaction := m.cancelCompaction[sessionID]
 	m.mu.Unlock()

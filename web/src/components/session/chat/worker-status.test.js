@@ -111,7 +111,7 @@ describe('setupWorkerStatusPolling', () => {
       const windowImpl = new EventTarget();
       for (const type of ['pi-worker-running', 'pi-worker-done']) {
         windowImpl.addEventListener(type, (event) =>
-          events.push(event.detail?.compactionOnly ? `${type} (compaction only)` : type),
+          events.push(event.detail?.noResponse ? `${type} (no response)` : type),
         );
       }
       const getWorkerStatus = vi.fn();
@@ -150,7 +150,7 @@ describe('setupWorkerStatusPolling', () => {
       const { events, controller } = poll([compacting, done]);
       await tick();
       await controller.refresh();
-      expect(events).toEqual(['pi-worker-done (compaction only)']);
+      expect(events).toEqual(['pi-worker-done (no response)']);
     });
 
     it('a message that runs straight after the compaction is an ordinary run', async () => {
@@ -331,7 +331,32 @@ describe('setupWorkerStatusPolling', () => {
     expect(done.mock.calls[0][0].detail).toEqual({
       machineId: 'pirc',
       sessionId: 's',
-      compactionOnly: false,
+      noResponse: false,
     });
+  });
+
+  it('reports a scheduled run that never started, and no response', async () => {
+    const windowImpl = new EventTarget();
+    const done = vi.fn();
+    windowImpl.addEventListener('pi-worker-done', done);
+    const setStartError = vi.fn();
+    const getWorkerStatus = vi
+      .fn()
+      .mockResolvedValueOnce(response({ state: 'running' }))
+      .mockResolvedValueOnce(response({ state: 'idle', startError: 'no such model' }));
+    const controller = setupWorkerStatusPolling({
+      windowImpl,
+      sessionId: 's',
+      machineId: '',
+      chatApi: { getWorkerStatus },
+      setStartError,
+      setIntervalImpl: () => {},
+      CustomEventImpl: CustomEvent,
+    });
+    await tick();
+    expect(setStartError).toHaveBeenLastCalledWith('');
+    await controller.refresh();
+    expect(setStartError).toHaveBeenLastCalledWith('no such model');
+    expect(done.mock.calls[0][0].detail.noResponse).toBe(true);
   });
 });

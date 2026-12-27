@@ -2,15 +2,19 @@ package server
 
 import (
 	"bytes"
+	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
 	"time"
 
 	"pi-web/internal/schedules"
+	"pi-web/internal/sessions"
 
 	_ "modernc.org/sqlite"
 )
@@ -39,6 +43,8 @@ func newScheduleTestServer(t *testing.T) (*Server, *fakeSender) {
 		db:          db,
 		schedules:   schedules.NewStore(db),
 		sessionsDir: t.TempDir(),
+		cache:       sessions.NewCache(),
+		lastKnown:   make(map[string]struct{}),
 		chatSender:  sender,
 		now:         func() time.Time { return time.Date(2026, 6, 15, 8, 0, 0, 0, time.UTC) },
 	}
@@ -60,7 +66,7 @@ func TestFireScheduleCreatesSessionAndSends(t *testing.T) {
 		t.Fatalf("create schedule: %v", err)
 	}
 
-	sessionID, err := s.fireSchedule(sc)
+	sessionID, err := s.fireSchedule(context.Background(), sc)
 	if err != nil {
 		t.Fatalf("fireSchedule: %v", err)
 	}
@@ -107,7 +113,7 @@ func TestFireScheduleAppliesConfiguredModel(t *testing.T) {
 		t.Fatalf("create schedule: %v", err)
 	}
 
-	sessionID, err := s.fireSchedule(sc)
+	sessionID, err := s.fireSchedule(context.Background(), sc)
 	if err != nil {
 		t.Fatalf("fireSchedule: %v", err)
 	}
@@ -146,7 +152,7 @@ func TestFireScheduleKeepsDefaultsWhenUnset(t *testing.T) {
 		t.Fatalf("create schedule: %v", err)
 	}
 
-	if _, err := s.fireSchedule(sc); err != nil {
+	if _, err := s.fireSchedule(context.Background(), sc); err != nil {
 		t.Fatalf("fireSchedule: %v", err)
 	}
 
@@ -334,5 +340,148 @@ func TestSchedulesAPIValidation(t *testing.T) {
 	s.handleApiSchedules(w2, httptest.NewRequest(http.MethodPost, "/api/schedules", bytes.NewReader(body2)))
 	if w2.Code != http.StatusBadRequest {
 		t.Errorf("bad cron status = %d, want 400", w2.Code)
+	}
+}
+
+func runNow(s *Server, query string) *httptest.ResponseRecorder {
+	w := httptest.NewRecorder()
+	s.handleApiScheduleRun(w, httptest.NewRequest(http.MethodPost, "/api/schedule/run?"+query, nil))
+	return w
+}
+
+func createTestSchedule(t *testing.T, s *Server) schedules.Schedule {
+	t.Helper()
+	sc, err := s.schedules.Create(schedules.Schedule{
+		ID: "now", Name: "Now", Instructions: "go", ProjectPath: t.TempDir(), Enabled: true,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return sc
+}
+
+func workerStatusOf(t *testing.T, s *Server, sessionID string) workerStatusResponse {
+	t.Helper()
+	w := httptest.NewRecorder()
+	s.handleWorkerStatus(w, httptest.NewRequest(http.MethodGet, "/api/worker-status?id="+sessionID, nil))
+	var status workerStatusResponse
+	if err := json.Unmarshal(w.Body.Bytes(), &status); err != nil {
+		t.Fatal(err)
+	}
+	return status
+}
+
+func TestRunNowInBackgroundAnswersBeforePiStarts(t *testing.T) {
+	s, sender := newScheduleTestServer(t)
+	sender.startRunGate = make(chan struct{})
+	sender.startRunErr = errors.New("Model not found: a/b")
+	createTestSchedule(t, s)
+
+	answered := make(chan *httptest.ResponseRecorder, 1)
+	go func() { answered <- runNow(s, "background=1&id=now") }()
+	var w *httptest.ResponseRecorder
+	select {
+	case w = <-answered:
+	case <-time.After(5 * time.Second):
+		t.Fatal("run-now waited for pi to start")
+	}
+	var reply struct {
+		SessionID string `json:"sessionId"`
+	}
+	_ = json.Unmarshal(w.Body.Bytes(), &reply)
+	if w.Code != http.StatusAccepted || reply.SessionID == "" {
+		t.Fatalf("run-now = %d %s", w.Code, w.Body)
+	}
+	if got := workerStatusOf(t, s, reply.SessionID).StartError; got != "" {
+		t.Fatalf("startError before the failure = %q", got)
+	}
+
+	close(sender.startRunGate)
+	s.wg.Wait()
+	runs, _ := s.schedules.ListRuns("now", 10)
+	if len(runs) != 1 || runs[0].Status != schedules.RunStatusError || runs[0].Error != "Model not found: a/b" {
+		t.Fatalf("run log = %+v", runs)
+	}
+	if got := workerStatusOf(t, s, reply.SessionID).StartError; got != "Model not found: a/b" {
+		t.Fatalf("startError = %q", got)
+	}
+
+	// The user sends a message there after all: the error is history.
+	resolved, err := s.cache.Resolve(s.sessionsDir, reply.SessionID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	f, err := os.OpenFile(resolved.Path, os.O_APPEND|os.O_WRONLY, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, _ = f.WriteString(`{"type":"message","id":"m1","parentId":null,"message":{"role":"user","content":"hi"}}` + "\n")
+	f.Close()
+	if got := workerStatusOf(t, s, reply.SessionID).StartError; got != "" {
+		t.Fatalf("startError after a message = %q", got)
+	}
+}
+
+func TestRunNowWithoutBackgroundReportsAFailedStart(t *testing.T) {
+	s, sender := newScheduleTestServer(t)
+	sender.startRunErr = errors.New("pi executable not found")
+	createTestSchedule(t, s)
+	w := runNow(s, "id=now")
+	if w.Code != http.StatusInternalServerError || !strings.Contains(w.Body.String(), "pi executable not found") {
+		t.Fatalf("run-now = %d %s", w.Code, w.Body)
+	}
+}
+
+func TestScheduleRunFailureIsRecordedReadably(t *testing.T) {
+	for _, tc := range []struct {
+		err  error
+		want string
+	}{
+		{context.DeadlineExceeded, "pi did not answer in time"},
+		{context.Canceled, "pi-web was stopped before pi had started"},
+		{errors.New("no API key"), "no API key"},
+	} {
+		s, sender := newScheduleTestServer(t)
+		sender.startRunErr = tc.err
+		if _, err := s.fireSchedule(context.Background(), createTestSchedule(t, s)); !errors.Is(err, tc.err) {
+			t.Errorf("fireSchedule error = %v, want %v", err, tc.err)
+		}
+		runs, _ := s.schedules.ListRuns("now", 10)
+		if len(runs) != 1 || runs[0].Status != schedules.RunStatusError || runs[0].Error != tc.want {
+			t.Errorf("run log = %+v, want error %q", runs, tc.want)
+		}
+	}
+}
+
+func TestTimedRunSendsInstructionsAndRecordsAFailedStart(t *testing.T) {
+	for _, startErr := range []error{nil, errors.New("pi executable not found")} {
+		s, sender := newScheduleTestServer(t)
+		sender.startRunErr = startErr
+		now := s.now()
+		s.now = func() time.Time { return now }
+		if _, err := s.schedules.Create(schedules.Schedule{
+			ID: "daily", Name: "Daily", Instructions: "go", ProjectPath: t.TempDir(),
+			CronExpr: "0 9 * * *", Timezone: "UTC", Enabled: true,
+		}); err != nil {
+			t.Fatal(err)
+		}
+		state := map[string]scheduleState{}
+		s.evaluateSchedules(state)
+		now = now.Add(time.Hour)
+		s.evaluateSchedules(state)
+		s.evaluateSchedules(state)
+		s.wg.Wait()
+
+		runs, err := s.schedules.ListRuns("daily", 10)
+		if err != nil || len(runs) != 1 {
+			t.Fatalf("runs = %+v (err %v), want one", runs, err)
+		}
+		_, _, sent := sender.sentInfo()
+		if startErr == nil && (sent.Message != "go" || runs[0].Status != schedules.RunStatusRunning) {
+			t.Errorf("sent %q, run %+v", sent.Message, runs[0])
+		}
+		if startErr != nil && (runs[0].Status != schedules.RunStatusError || runs[0].Error != startErr.Error()) {
+			t.Errorf("run log = %+v, want %v", runs[0], startErr)
+		}
 	}
 }

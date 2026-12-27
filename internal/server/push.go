@@ -207,16 +207,20 @@ func (m *PushManager) NotifyDone(sessionID string) {
 // finishes. Unlike session-done, the service worker shows this even when the
 // app is foregrounded, since a schedule firing is a background event the user
 // may not be watching.
-func (m *PushManager) NotifyScheduleDone(scheduleName, sessionID string) {
+func (m *PushManager) NotifyScheduleDone(scheduleName, sessionID string, neverStarted bool) {
 	title := scheduleName
 	if strings.TrimSpace(title) == "" {
 		title = "Scheduled run"
+	}
+	body := "Scheduled run finished"
+	if neverStarted {
+		body = "Scheduled run did not start"
 	}
 	m.notify(map[string]string{
 		"type":      "schedule-done",
 		"sessionId": sessionID,
 		"title":     title,
-		"body":      "Scheduled run finished",
+		"body":      body,
 	})
 }
 

@@ -232,6 +232,11 @@ keys, so `e2e/lib/stub-pi/pi` answers the line-delimited JSON protocol:
   images replies `Stub reply: <prompt> (images: <mime>/<bytes>, …)` so specs
   can assert exactly which images pi received.
 
+`STUB_PI_START` in a server's environment makes its stub slow to start: a number of
+ms, or `held` until the spec calls `releaseStart(id)` (`e2e/lib/chat.ts`).
+`set_model` with the id `missing-model` fails like an unknown model.
+`schedule-run-now.spec.ts` uses both.
+
 Markers in the prompt change the timing: `[[slow:MS]]` holds the run open,
 `[[steps:N:MS]]` runs N agent-loop steps (each a finished text block + tool
 result), and `[[textend:MS]]` sends `text_end`, keeps the message open MS ms,

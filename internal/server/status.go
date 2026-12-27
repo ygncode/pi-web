@@ -108,7 +108,7 @@ func (s *Server) recomputeAndBroadcastStatus(sessionID string) {
 	if was && !now && !compactionOnly && s.push != nil && !s.disableBackgroundJobs {
 		if name, ok := s.scheduleNameForSession(sessionID); ok {
 			s.startTask(func(context.Context) {
-				s.push.NotifyScheduleDone(name, sessionID)
+				s.push.NotifyScheduleDone(name, sessionID, s.scheduleStartError(sessionID) != "")
 			})
 		} else {
 			s.startTask(func(context.Context) {
