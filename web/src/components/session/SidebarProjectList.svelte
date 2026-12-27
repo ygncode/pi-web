@@ -34,7 +34,6 @@
     cwd = '',
     currentSessionId = '',
     runningSessionIds = null,
-    runningSessionProjects = null,
     unseenDoneSessionIds = null,
     spinnerChar = '',
     spinnerStyle = '',
@@ -53,9 +52,9 @@
   const projects = $derived(index.projects(cwd || machineSessions(machineId).cwd));
   const liveRunningProjects = $derived.by(() => {
     const paths = new SvelteSet();
-    if (!runningSessionProjects) return paths;
-    for (const [sessionId, project] of runningSessionProjects) {
-      if (project && isRunning(sessionId)) paths.add(project);
+    if (!runningSessionIds) return paths;
+    for (const project of runningSessionIds.values()) {
+      if (project) paths.add(project);
     }
     return paths;
   });

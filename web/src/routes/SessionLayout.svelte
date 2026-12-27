@@ -209,7 +209,6 @@
       {sessionId}
       {outline}
       runningSessionIds={sessions.running}
-      runningSessionProjects={sessions.running}
       unseenDoneSessionIds={sessions.unseenDone}
     />
   {/if}

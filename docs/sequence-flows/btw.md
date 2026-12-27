@@ -6,8 +6,8 @@ worker without leaving — or disturbing — the session you're reading. Each bt
 backed by a real session file on disk, but it is registered in a separate table
 so it can be **hidden from the index** and **reaped when its parent disappears**.
 
-Backend: `internal/server/btw.go`. Frontend: `web/src/session/` btw window (user
-strings under the `btw.*` / `settings.showBtw*` keys in
+Backend: `internal/server/btw.go`. Frontend: `BtwPopup.svelte` and `btw-*.js` in
+`web/src/components/session/` (user strings under the `btw.*` / `settings.showBtw*` keys in
 `web/src/shared/locales/en.js`).
 
 ## Data model
@@ -61,6 +61,10 @@ CREATE TABLE IF NOT EXISTS btw_sessions (
 From here, chatting in the btw window uses the normal chat path
 (`POST /api/chat`, see [chat.md](./chat.md)) against the btw's session id — a btw
 is an ordinary session as far as the worker is concerned.
+
+The window belongs to the machine and session of its page. A message sent just before
+the user leaves still goes to that machine. Unsent text is kept in memory for the next
+visit, by machine and parent session.
 
 ## Index hiding
 

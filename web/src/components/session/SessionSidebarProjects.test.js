@@ -144,20 +144,18 @@ describe('SessionSidebarProjects', () => {
 
   it('keeps running and done indicators live', async () => {
     const { index } = await twoProjects();
-    const runningSessionIds = new SvelteSet();
-    const runningSessionProjects = new SvelteMap();
+    const runningSessionIds = new SvelteMap();
     const unseenDoneSessionIds = new SvelteSet();
     render(SessionSidebarProjects, {
       props: {
         cwd: '/repo/a',
         index,
         runningSessionIds,
-        runningSessionProjects,
         unseenDoneSessionIds,
       },
     });
     const button = screen.getByRole('button', { name: /^b/ });
-    runningSessionIds.add('b1');
+    runningSessionIds.set('b1', '');
     await waitFor(() =>
       expect(button.querySelector('[data-project-running-spinner]')).not.toBeNull(),
     );

@@ -193,6 +193,9 @@ parses the live app and reports any machine-owned URL or page link that skips th
 helpers, any that does not name its machine, and any hub-owned URL that uses them.
 An endpoint it doesn't know counts as machine-owned.
 
+`pi-web-ctl --machine` follows the same split; see
+[skills.md](../sequence-flows/skills.md#another-machine).
+
 ### Moving between machines
 
 The page is not loaded again, so its shell stays: header, sidebar, menus. Which
@@ -222,6 +225,8 @@ open confirmation is answered with no.
 | Session list, running sessions, finished marks, open folders, last session | Per machine, for the life of the page: `machineSessions(id)` in `index/machine-sessions.svelte.js` |
 | Session contents, prefetches, Settings cache | By machine id plus session id or name |
 | Unsent text, images and quotes | By machine and session, in memory: `components/session/chat/draft-store.js` |
+| Reading position in a session | By machine and session, in memory: `session/page/reading-position.js`. Nothing is kept at the bottom, so the page follows new messages |
+| Scroll position of the sidebar lists | Per machine or project, while the sidebar is mounted: `shared/keep-scroll.svelte.js` |
 | Session page | Rebuilt, keyed by machine and session id |
 | Settings and Schedules page | Rebuilt per machine |
 
@@ -231,15 +236,17 @@ old one are dropped, also when they arrive late, and an open session page is bui
 again. Drafts stay.
 
 Choosing a machine opens the session last open there in this tab, else its newest.
-Pointing at a machine or session prefetches what it will show; on another machine only
-once the pointer rests or presses.
+Opening the machine menu loads the session list of every machine that can answer.
+Pointing at a machine prefetches the session it will open. Pointing at a session
+prefetches that session; on another machine only once the pointer rests or presses.
 
-While a machine cannot be used, `MachineUnavailable` takes the place of the session.
-The sidebar and header stay usable, and the open session stays mounted but hidden, so
-its draft survives. The page asks again every 5 seconds.
+While a machine cannot be used, `MachineUnavailable` takes the place of the session. The
+sidebar and machine menu stay usable, and the open session stays mounted but hidden, so
+its draft survives. The Settings and Schedules pages are hidden in the same way. The page
+asks again every 5 seconds.
 
-`pi-web-ctl --machine` follows the same split; see
-[skills.md](../sequence-flows/skills.md#another-machine).
+The browser tab's title comes from `claimTitle()` (`shared/document-title.js`): the newest
+view names the tab, and the notice about an unusable machine goes first.
 
 ### Settings and schedules
 
@@ -298,7 +305,8 @@ group, with its status in words.
 ### Event streams
 
 Browsers allow six HTTP/1.1 connections per host across all tabs, and every event
-stream holds one. A session page always holds two:
+stream holds one. A session page holds two, and up to two more while its btw window is
+open:
 
 | Page | Stream for lists and status | Stream for the open session |
 |---|---|---|
@@ -308,7 +316,7 @@ stream holds one. A session page always holds two:
 Settings and Schedules always use the plain `/events` stream, never one per machine.
 
 The merged stream **replaces** the `__all__` stream; `streamAllMachines()` in
-`app-events.js` swaps it. Never add a third: two tabs would then hold all six
+`app-events.js` swaps it. Never add another: two tabs would then hold all six
 connections, and neither could load or send anything.
 
 On a move, `streamMachine()` closes the old machine's `__all__` stream before the new

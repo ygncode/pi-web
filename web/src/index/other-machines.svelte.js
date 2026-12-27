@@ -18,8 +18,8 @@ function storedAllView() {
 }
 
 // `on` is the user's choice, on by default. `machines` is filled while the view
-// is shown: [{ id, name, status, index: SessionIndex, running: Map(sessionId → project) }],
-// the hub (id '') first.
+// is shown: [{ id, name, status, index, running, unseenDone }], the hub (id '') first.
+// The last three come from machineSessions().
 export const otherMachines = $state({ on: storedAllView(), machines: [] });
 
 export function showAllMachines(on) {
