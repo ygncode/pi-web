@@ -487,15 +487,14 @@ test.describe("switching machine in place", () => {
         await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
         await page.keyboard.press("e");
         await take.arrived;
+        await draft(page).fill("typed meanwhile");
         await switchTo(page, to);
         await take.release();
         await expect(draft(page)).toHaveValue("");
         await expectUntouched();
         await switchTo(page, from);
-        // Back in the queue or in the composer: both keep it.
-        await expect
-          .poll(async () => [await draft(page).inputValue(), ...(await queuedOn(from))].join())
-          .toContain("still thinking about this");
+        await expect(draft(page)).toHaveValue("still thinking about this\n\ntyped meanwhile");
+        expect(await queuedOn(from)).toEqual([]);
       });
 
       test("a slow rename", async ({ page }) => {
@@ -834,6 +833,52 @@ test.describe("switching machine in place", () => {
     expect(views.sort()).toEqual([`Hub twin: Running on ${name.hub}`, `Remote twin: Running on ${name.remote}`]);
     await expectNoReload();
   });
+
+  // ── Steady frames ────────────────────────────────────────────────────────
+
+  for (const view of ["all machines", "one machine"]) {
+    test(`no blank or moving frame, showing ${view}`, async ({ page }) => {
+      await addRemote(machines);
+      if (view === "one machine") await showOneMachine(page);
+      await open(page, "hub");
+      const goTo = async (machine: Machine) => {
+        await push(page, sessionPath(machine));
+        await expectOpen(page, machine);
+        // The first visit loads the list; after that it must be there at once.
+        await expect(
+          page.locator(`.sidebar-projects-list [data-machine-group="${ID[machine]}"] a`),
+        ).toHaveCount(2);
+      };
+      await goTo("remote");
+      await page.evaluate(() => {
+        const frames = new Set<string>();
+        Object.assign(window, { e2eFrames: frames });
+        const box = (selector: string) => {
+          const rect = document.querySelector(selector)?.getBoundingClientRect();
+          return rect ? [rect.x, rect.y, rect.width, rect.height].map(Math.round).join() : "gone";
+        };
+        const look = () => {
+          const parts = {
+            header: box(".session-header-bar"),
+            sidebar: box("#sidebar"),
+            content: box("#content-container"),
+            composer: box("#pi-chat-composer"),
+            messages: document.querySelector("#messages")?.textContent?.trim() ? "shown" : "blank",
+            list: document.querySelector(".sidebar-projects-list a") ? "shown" : "blank",
+          };
+          frames.add(JSON.stringify(parts));
+          requestAnimationFrame(look);
+        };
+        look();
+      });
+      for (const machine of ["hub", "remote", "hub"] as const) await goTo(machine);
+      const frames = await page.evaluate(() => [
+        ...(window as unknown as { e2eFrames: Set<string> }).e2eFrames,
+      ]);
+      expect(frames).toHaveLength(1);
+      expect(frames[0]).not.toMatch(/blank|gone/);
+    });
+  }
 
   // ── 6. Streams ───────────────────────────────────────────────────────────
 
