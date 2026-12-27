@@ -6,12 +6,14 @@
   import { confirmDialog } from '../../shared/confirm-dialog.svelte.js';
   import { t } from '../../shared/i18n.js';
   import { icon, Pencil, Plus, Trash2 } from '../../shared/icons.js';
-  import { currentMachineId, pageUrl } from '../../shared/machine.js';
+  import { pageUrl } from '../../shared/machine.js';
+  import { navigate } from '../../shared/navigation.js';
+  import { pageMachineId } from '../../shared/view-machine.svelte.js';
   import { machinesStore, refreshMachines } from '../../shared/machines-store.svelte.js';
   import { machineStatusLabel } from './machine-entries.js';
   import MachineForm from './MachineForm.svelte';
 
-  let { onSaved, openPage = (url) => window.location.assign(url) } = $props();
+  let { onSaved, openPage = navigate } = $props();
 
   let checking = $state(false);
   let busy = $state(false);
@@ -61,7 +63,7 @@
       busy = false;
     }
     onSaved();
-    if (machine.id === currentMachineId()) {
+    if (machine.id === pageMachineId()) {
       openPage(pageUrl('/settings?section=machines', ''));
       return;
     }

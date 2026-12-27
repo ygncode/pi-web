@@ -1,7 +1,5 @@
-import { currentMachineId } from './machine.js';
-
 // Keep the original key on the hub so existing tabs retain their preferences.
-export function machineStorageKey(key, machineId = currentMachineId()) {
+export function machineStorageKey(key, machineId) {
   return machineId ? `pi-web:machine:${machineId}:${key}` : key;
 }
 

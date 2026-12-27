@@ -14,16 +14,17 @@
   } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
   import { handleNavClick } from '../../shared/navigation.js';
-  import { currentMachineId, pageUrl } from '../../shared/machine.js';
+  import { pageUrl } from '../../shared/machine.js';
+  import { pageMachineId } from '../../shared/view-machine.svelte.js';
   import {
     formatRelativeTime,
     groupSessionsByDate,
     sessionModelLabel,
     sessionsCountLabel,
   } from '../../index/sessions.js';
-  import { matchesSessionQuery, sessionIndex } from '../../index/session-index.svelte.js';
+  import { matchesSessionQuery } from '../../index/session-index.svelte.js';
   import { showsAllMachines } from '../../index/other-machines.svelte.js';
-  import { prefetchSession } from '../../routes/session-prefetch.js';
+  import { prefetchSession, prefetchSessionSoon } from '../../routes/session-prefetch.js';
   import { getSpinnerConfig } from '../../session/live/chat-preview.js';
   import { sessionRuntime } from '../../session/session-runtime.js';
   import { renameSessionRow, runArchiveAction } from '../../session/sidebar-actions.svelte.js';
@@ -34,7 +35,7 @@
   let {
     cwd = '',
     currentSessionId = '',
-    index = sessionIndex,
+    index = null,
     runningSessionIds = null,
     unseenDoneSessionIds = null,
   } = $props();
@@ -44,13 +45,13 @@
   let now = $state(Date.now());
   let spinnerChar = $state('');
   let spinnerStyle = $state('');
-  let selection = $state(untrack(() => ({ machineId: currentMachineId(), project: cwd })));
+  let selection = $state(untrack(() => ({ machineId: pageMachineId(), project: cwd })));
   let projectsOpen = $state(false);
   let projectQuery = $state('');
   let projectSwitcherEl = $state(null);
   let projectSearchEl = $state(null);
   let sessionListEl = $state(null);
-  let syncedCwd = untrack(() => cwd);
+  let followed = untrack(() => ({ machineId: pageMachineId(), project: cwd }));
 
   const pageSize = 20;
   const activeSessionCat = getSpinnerConfig(null);
@@ -59,7 +60,7 @@
   const grouped = $derived(showsAllMachines());
   // Another machine's project is out of reach once that machine is not listed.
   const browsedMachine = $derived(machines.find(({ id }) => id === selection.machineId));
-  const machine = $derived(browsedMachine || machines[0]);
+  const machine = $derived(browsedMachine || machines.find(({ current }) => current));
   const selectedProject = $derived(browsedMachine ? selection.project : cwd);
   const inCurrentProject = $derived(!!machine.current && selectedProject === cwd);
   const runningIds = $derived(machine.current ? runningSessionIds : machine.running);
@@ -111,8 +112,17 @@
     older: 'index.dateOlder',
   };
 
-  function startPrefetch(sessionId) {
-    if (sessionId && machine.current) prefetchSession(sessionId);
+  let cancelPrefetch = () => {};
+  const reachable = $derived(machine.current || machine.status === 'ready');
+
+  function onPointerEnter(sessionId) {
+    cancelPrefetch();
+    if (machine.current) prefetchSession(machine.id, sessionId);
+    else if (reachable) cancelPrefetch = prefetchSessionSoon(machine.id, sessionId);
+  }
+
+  function onPress(sessionId) {
+    if (reachable) prefetchSession(machine.id, sessionId);
   }
 
   function isRunning(sessionId) {
@@ -181,16 +191,20 @@
     showPage(0);
   }
 
-  // Follow the open session to its project, unless the user is browsing another
-  // one. The query was typed for the previous project, so it is cleared.
+  // Follow the open session to its machine and project, unless the user is browsing
+  // another project that is still listed. The query was typed for the previous
+  // project, so it is cleared.
   $effect(() => {
-    const previousCwd = syncedCwd;
-    if (cwd === previousCwd) return;
-    syncedCwd = cwd;
+    const next = { machineId: pageMachineId(), project: cwd };
+    const previous = followed;
+    if (next.machineId === previous.machineId && next.project === previous.project) return;
+    followed = next;
     untrack(() => {
-      if (selection.machineId !== currentMachineId() || selection.project !== previousCwd) return;
+      const browsing =
+        selection.machineId !== previous.machineId || selection.project !== previous.project;
+      if (browsing && browsedMachine) return;
       query = '';
-      selection.project = cwd;
+      selection = next;
       showPage(0);
     });
   });
@@ -393,9 +407,10 @@
               {href}
               aria-current={activeSession ? 'page' : undefined}
               onclick={(event) => onSessionClick(event, href)}
-              onpointerenter={() => startPrefetch(session.id)}
-              onmousedown={() => startPrefetch(session.id)}
-              ontouchstart={() => startPrefetch(session.id)}
+              onpointerenter={() => onPointerEnter(session.id)}
+              onpointerleave={() => cancelPrefetch()}
+              onmousedown={() => onPress(session.id)}
+              ontouchstart={() => onPress(session.id)}
             >
               <span class="sidebar-session-copy">
                 <span class="sidebar-session-heading">
@@ -416,7 +431,7 @@
                       aria-label={t('index.active')}
                       style={spinnerStyle}>{spinnerChar}</span
                     >
-                  {:else if unseenDoneSessionIds?.has(session.id) && !activeSession}
+                  {:else if (machine.current ? unseenDoneSessionIds : machine.unseenDone)?.has(session.id) && !activeSession}
                     <span
                       class="sidebar-session-indicator sidebar-session-indicator--done"
                       data-done-indicator

@@ -1,6 +1,7 @@
 <script module>
   import { getSessionRuntime } from '../../session/session-runtime-context.js';
-  import { currentMachineId, pageUrl } from '../../shared/machine.js';
+  import { pageUrl } from '../../shared/machine.js';
+  import { pageMachineId } from '../../shared/view-machine.svelte.js';
 
   function sessionTitle(session) {
     return session.title || session.Name || session.name || session.ID || session.id || 'Session';
@@ -14,7 +15,10 @@
     return (
       session.href ||
       (sessionId(session)
-        ? pageUrl('/session?id=' + encodeURIComponent(sessionId(session)), session.machineId)
+        ? pageUrl(
+            '/session?id=' + encodeURIComponent(sessionId(session)),
+            session.machineId ?? pageMachineId(),
+          )
         : '')
     );
   }
@@ -60,21 +64,24 @@
   } from '../../shared/command-palette-runtime.js';
   import { icon, X } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
-  import { navigate as spaNavigate } from '../../shared/navigation.js';
+  import { handleNavClick, navigate as spaNavigate } from '../../shared/navigation.js';
   import { createStatusEvents } from '../../shared/status-events.js';
-  import { matchesSessionQuery, sessionIndex } from '../../index/session-index.svelte.js';
+  import { machineSessions } from '../../index/machine-sessions.svelte.js';
+  import { matchesSessionQuery } from '../../index/session-index.svelte.js';
   import { otherMachines, showsAllMachines } from '../../index/other-machines.svelte.js';
   import { getSpinnerConfig } from '../../session/live/chat-preview.js';
   import { refreshMachines } from '../../shared/machines-store.svelte.js';
   import {
     hasSeveralMachines,
     machineEntries,
+    machineStartUrl,
     machineStatusLabel,
+    prepareMachine,
   } from '../machines/machine-entries.js';
 
   let {
     limit = 8,
-    index = sessionIndex,
+    index: givenIndex = null,
     getCwd = () => defaultSessionPaletteCwd(),
     onOpen = null,
     onClose = null,
@@ -84,6 +91,8 @@
     clearOnClose = false,
     navigate = spaNavigate,
   } = $props();
+
+  const index = $derived(givenIndex || machineSessions(pageMachineId()).index);
 
   let overlayEl;
   let inputEl;
@@ -117,7 +126,7 @@
     if (cwd && !searchesAll) own = index.sessionsIn(cwd);
     // The open project is searched even when the projects filter hides it.
     else if (cwd) own = index.projects(cwd).flatMap(({ path }) => index.sessionsIn(path));
-    const rows = rowsOf(own, currentMachineId(), effectiveRunningSessionIds);
+    const rows = rowsOf(own, pageMachineId(), effectiveRunningSessionIds);
     if (searchesAll) {
       for (const { id, name, status, index: sessions, running } of searchedMachines) {
         const label = status === 'ready' ? name : `${name} · ${machineStatusLabel(status)}`;
@@ -393,10 +402,14 @@
             class="palette-result palette-machine"
             class:palette-result--selected={position === selectedIndex}
             href={pageUrl('/', machine.id)}
-            rel="external"
             data-palette-machine={machine.id}
             bind:this={resultButtons[position]}
-            onclick={close}
+            onclick={(event) => {
+              close();
+              handleNavClick(event, machineStartUrl(machine.id));
+            }}
+            onpointerenter={() => prepareMachine(machine)}
+            onpointerdown={() => prepareMachine(machine)}
           >
             <span class="machine-dot" data-status={machine.status}></span>
             <span class="palette-result-title">{machine.name}</span>

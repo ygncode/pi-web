@@ -4,7 +4,7 @@
 // navigates between SPA routes (e.g. the sessions index → a session view)
 // without a full page reload.
 
-import { currentMachineId, routePath } from './machine.js';
+import { routePath } from './machine.js';
 
 function resolveWindow(windowImpl) {
   if (windowImpl) return windowImpl;
@@ -19,11 +19,7 @@ export function navigate(url, { windowImpl, state } = {}) {
   if (!url || !win) return;
   if (win.location?.href) {
     const target = new URL(url, win.location.href);
-    if (
-      target.origin !== win.location.origin ||
-      currentMachineId({ windowImpl: { location: target } }) !==
-        currentMachineId({ windowImpl: win })
-    ) {
+    if (target.origin !== win.location.origin) {
       win.location.assign(url);
       return;
     }
@@ -76,11 +72,6 @@ export function isSpaRouteLink(anchor, { origin, currentUrl } = {}) {
   if (url.origin !== origin || !SPA_ROUTES.has(routePath(url.pathname))) return false;
   if (currentUrl) {
     const here = new URL(currentUrl);
-    if (
-      currentMachineId({ windowImpl: { location: here } }) !==
-      currentMachineId({ windowImpl: { location: url } })
-    )
-      return false;
     if (url.hash && here.pathname === url.pathname && here.search === url.search) return false;
   }
   return true;

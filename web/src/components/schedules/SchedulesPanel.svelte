@@ -3,7 +3,8 @@
   // Shown by /schedules and by Settings. Lists and editor choices are kept per
   // machine id, so a late reply can never land on another machine.
   import { onMount, untrack } from 'svelte';
-  import { currentMachineId, pageUrl } from '../../shared/machine.js';
+  import { pageUrl } from '../../shared/machine.js';
+  import { viewMachine } from '../../shared/view-machine.svelte.js';
   import { machinesStore, refreshMachines } from '../../shared/machines-store.svelte.js';
   import { navigate } from '../../shared/navigation.js';
   import { t } from '../../shared/i18n.js';
@@ -55,7 +56,7 @@
   let { showNew = true } = $props();
 
   const REFRESH_MS = 30_000;
-  const ownId = currentMachineId();
+  const ownId = viewMachine();
 
   // A revisit renders the previous visit's lists at once, then refreshes them.
   const cached = readRouteCache('schedules');
@@ -143,6 +144,7 @@
     `${String(form.hour).padStart(2, '0')}:${String(form.minute).padStart(2, '0')}`,
   );
 
+  let mounted = true;
   let lastRequest = 0;
   const shownRequest = {};
 
@@ -194,7 +196,11 @@
     // On a full page load App.svelte is already fetching the list.
     if (machinesStore.loaded) refreshMachines();
 
-    const events = createAppEvents({ event: 'schedules', onEvent: () => load(ownId) });
+    const events = createAppEvents({
+      event: 'schedules',
+      machineId: ownId,
+      onEvent: () => load(ownId),
+    });
     events.connect();
     // The other machines have no event stream here.
     const refreshOthers = () => {
@@ -205,6 +211,7 @@
     const timer = setInterval(refreshOthers, REFRESH_MS);
     document.addEventListener('visibilitychange', refreshOthers);
     return () => {
+      mounted = false;
       events.cleanup();
       clearInterval(timer);
       document.removeEventListener('visibilitychange', refreshOthers);
@@ -378,6 +385,7 @@
   async function runNow(machineId, schedule) {
     try {
       const data = await defaultRunSchedule(schedule.id, machineId);
+      if (!mounted) return;
       if (data && data.sessionId) openSession(machineId, data.sessionId);
       else await load(machineId);
     } catch (err) {

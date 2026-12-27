@@ -3,7 +3,7 @@
   import { t } from '../../shared/i18n.js';
   import { handleNavClick } from '../../shared/navigation.js';
   import { pageUrl } from '../../shared/machine.js';
-  import { sessionIndex } from '../../index/session-index.svelte.js';
+  import { pageMachineId } from '../../shared/view-machine.svelte.js';
   import { getSpinnerConfig } from '../../session/live/chat-preview.js';
   import { createSessionOn } from '../../session/sidebar-actions.svelte.js';
   import { listedMachines } from '../machines/machine-entries.js';
@@ -14,7 +14,7 @@
   let {
     cwd = '',
     currentSessionId = '',
-    index = sessionIndex,
+    index = null,
     createSession = createSessionOn,
     runningSessionIds = null,
     runningSessionProjects = null,
@@ -75,7 +75,7 @@
         currentSessionId={machine.current ? currentSessionId : ''}
         runningSessionIds={running}
         runningSessionProjects={machine.current ? runningSessionProjects : machine.running}
-        unseenDoneSessionIds={machine.current ? unseenDoneSessionIds : null}
+        unseenDoneSessionIds={machine.current ? unseenDoneSessionIds : machine.unseenDone}
         {spinnerChar}
         {spinnerStyle}
       />
@@ -90,11 +90,11 @@
     {t('session.projectsStatus', { loaded: projectCount, total: projectCount })}
   </span>
   <a
-    href={pageUrl('/settings')}
+    href={pageUrl('/settings', pageMachineId())}
     class="sidebar-settings-link"
     title={`${t('common.settings')} (⌘,)`}
     aria-label={t('common.settings')}
-    onclick={(event) => handleNavClick(event, pageUrl('/settings'))}
+    onclick={(event) => handleNavClick(event, pageUrl('/settings', pageMachineId()))}
   >
     {@html icon(Settings, { size: 14 })}
   </a>

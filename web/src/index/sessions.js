@@ -83,20 +83,20 @@ export function groupSessionsByDate(sessions = [], now = Date.now()) {
     .map((bucket) => byBucket.get(bucket));
 }
 
-export function defaultFetchSessions({ limit, offset, query, project } = {}) {
+export function defaultFetchSessions({ limit, offset, query, project } = {}, machineId) {
   const params = new URLSearchParams();
   if (Number.isFinite(limit) && limit > 0) params.set('limit', String(limit));
   if (Number.isFinite(offset) && offset > 0) params.set('offset', String(offset));
   if (query) params.set('q', query);
   if (project) params.set('project', project);
   const qs = params.toString();
-  return getJSON(apiUrl('/api/sessions' + (qs ? '?' + qs : '')));
+  return getJSON(apiUrl('/api/sessions' + (qs ? '?' + qs : ''), machineId));
 }
-export function defaultFetchRecent() {
-  return getJSON(apiUrl('/api/recent-locations'));
+export function defaultFetchRecent(machineId) {
+  return getJSON(apiUrl('/api/recent-locations', machineId));
 }
-export function defaultCreateSession(path) {
-  return postJSON(apiUrl('/api/new-session'), { path });
+export function defaultCreateSession(path, machineId) {
+  return postJSON(apiUrl('/api/new-session', machineId), { path });
 }
 export function defaultFetchProjects(machineId) {
   return getJSON(apiUrl('/api/projects', machineId));

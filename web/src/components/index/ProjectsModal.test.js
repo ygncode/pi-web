@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/svelte';
 import ProjectsModal from './ProjectsModal.svelte';
-import { sessionIndex } from '../../index/session-index.svelte.js';
+import { machineSessions } from '../../index/machine-sessions.svelte.js';
 import { otherMachines, showAllMachines } from '../../index/other-machines.svelte.js';
 import {
   jsonResponse,
@@ -21,6 +21,7 @@ const list = (...projectPaths) => ({
 let machines;
 let replies;
 let remoteRefresh;
+let hubRefresh;
 
 function reply(url, init) {
   if (url === '/api/machines') return jsonResponse({ self: { name: 'mini' }, machines });
@@ -42,9 +43,9 @@ function deferred() {
 beforeEach(() => {
   machines = [pirc, work];
   setMachines(machines);
-  remoteRefresh = vi.fn();
-  otherMachines.machines = [{ ...pirc, index: { refresh: remoteRefresh }, running: new Map() }];
-  vi.spyOn(sessionIndex, 'refresh').mockResolvedValue();
+  remoteRefresh = vi.spyOn(machineSessions('pirc').index, 'refresh').mockResolvedValue();
+  hubRefresh = vi.spyOn(machineSessions('').index, 'refresh').mockResolvedValue();
+  otherMachines.machines = [{ ...pirc, index: machineSessions('pirc').index, running: new Map() }];
   replies = {
     '/api/projects': list('/repo/a', '/repo/b'),
     '/m/pirc/api/projects': list('/repo/a', '/remote'),
@@ -113,7 +114,7 @@ it('sends every change to the chosen machine and refreshes only its index', asyn
     ['/m/pirc/api/projects', { path: '/repo/a', action: 'remove' }],
   ]);
   expect(remoteRefresh).toHaveBeenCalledTimes(5);
-  expect(sessionIndex.refresh).not.toHaveBeenCalled();
+  expect(hubRefresh).not.toHaveBeenCalled();
 });
 
 it('switching clears the search and ignores a late list', async () => {

@@ -1,4 +1,5 @@
-import { apiUrl, currentMachineId } from './machine.js';
+import { apiUrl } from './machine.js';
+import { pageMachineId } from './view-machine.svelte.js';
 import { machineStorageKey } from './storage.js';
 
 /**
@@ -71,15 +72,20 @@ export function settingsForOwner(settings, owner = 'all') {
   );
 }
 
-export function settingStorageKey(key) {
-  return MACHINE_SETTING_KEYS.has(key) ? machineStorageKey(key) : key;
+// In this file `machineId` says whose machine-owned settings are meant. Callers
+// that wait for something, or belong to a view, pass the machine they began with.
+export function settingStorageKey(key, machineId = pageMachineId()) {
+  return MACHINE_SETTING_KEYS.has(key) ? machineStorageKey(key, machineId) : key;
 }
 
-export function readStoredSettings({ storage = defaultStorage() } = {}) {
+export function readStoredSettings({
+  storage = defaultStorage(),
+  machineId = pageMachineId(),
+} = {}) {
   const settings = {};
   for (const key of SERVER_SETTING_KEYS) {
     try {
-      const value = storage?.getItem(settingStorageKey(key));
+      const value = storage?.getItem(settingStorageKey(key, machineId));
       if (value != null) settings[key] = value;
     } catch {
       // Storage may be unavailable.
@@ -88,8 +94,8 @@ export function readStoredSettings({ storage = defaultStorage() } = {}) {
   return settings;
 }
 
-function settingsUrl(key) {
-  return MACHINE_SETTING_KEYS.has(key) ? apiUrl(SETTINGS_URL) : SETTINGS_URL;
+function settingsUrl(key, machineId) {
+  return MACHINE_SETTING_KEYS.has(key) ? apiUrl(SETTINGS_URL, machineId) : SETTINGS_URL;
 }
 
 // Network sync is disabled until a page entrypoint configures it. This keeps
@@ -135,8 +141,8 @@ function postSettingsInBackground(url, settings) {
  * Write a single server-backed setting: update the localStorage cache and push
  * it to the server. Unknown keys are written locally but not synced.
  */
-export function writeSetting(key, value, { storage = defaultStorage() } = {}) {
-  writeSettings({ [key]: value }, { storage });
+export function writeSetting(key, value, options) {
+  writeSettings({ [key]: value }, options);
 }
 
 /**
@@ -146,16 +152,20 @@ export function writeSetting(key, value, { storage = defaultStorage() } = {}) {
  * server echoes back a different value (no DB to persist it), leaving
  * localStorage untouched. Without configured sync it only writes locally.
  */
-export async function writeSettingAsync(key, value, { storage = defaultStorage() } = {}) {
+export async function writeSettingAsync(
+  key,
+  value,
+  { storage = defaultStorage(), machineId = pageMachineId() } = {},
+) {
   const str = String(value);
   if (syncFetch && SERVER_SETTING_KEYS.includes(key)) {
-    const resp = await postSettings(settingsUrl(key), { [key]: str });
+    const resp = await postSettings(settingsUrl(key, machineId), { [key]: str });
     if (!resp?.ok) throw new Error(`saving ${key} failed: HTTP ${resp?.status}`);
     const data = await resp.json();
     if (data?.settings?.[key] !== str) throw new Error(`saving ${key} failed: not persisted`);
   }
   try {
-    storage?.setItem(settingStorageKey(key), str);
+    storage?.setItem(settingStorageKey(key, machineId), str);
   } catch {
     // ignore quota/availability errors
   }
@@ -164,17 +174,20 @@ export async function writeSettingAsync(key, value, { storage = defaultStorage()
 /**
  * Write several settings at once (one POST per destination).
  */
-export function writeSettings(values, { storage = defaultStorage() } = {}) {
+export function writeSettings(
+  values,
+  { storage = defaultStorage(), machineId = pageMachineId() } = {},
+) {
   const byUrl = new Map();
   for (const [key, value] of Object.entries(values || {})) {
     const str = String(value);
     try {
-      storage?.setItem(settingStorageKey(key), str);
+      storage?.setItem(settingStorageKey(key, machineId), str);
     } catch {
       // ignore
     }
     if (SERVER_SETTING_KEYS.includes(key)) {
-      const url = settingsUrl(key);
+      const url = settingsUrl(key, machineId);
       if (!byUrl.has(url)) byUrl.set(url, {});
       byUrl.get(url)[key] = str;
     }
@@ -182,12 +195,15 @@ export function writeSettings(values, { storage = defaultStorage() } = {}) {
   for (const [url, settings] of byUrl) postSettingsInBackground(url, settings);
 }
 
-export function applySettingsFromServer(settings, { storage = defaultStorage() } = {}) {
+export function applySettingsFromServer(
+  settings,
+  { storage = defaultStorage(), machineId = pageMachineId() } = {},
+) {
   if (!settings || typeof settings !== 'object') return null;
   for (const key of SERVER_SETTING_KEYS) {
     if (key in settings && settings[key] != null) {
       try {
-        storage?.setItem(settingStorageKey(key), String(settings[key]));
+        storage?.setItem(settingStorageKey(key, machineId), String(settings[key]));
       } catch {
         // ignore
       }
@@ -205,9 +221,13 @@ export function applySettingsFromServer(settings, { storage = defaultStorage() }
  * A setting saved while the request is in flight, by this tab or another one,
  * is newer than the reply, so it is kept and returned instead of the reply's.
  */
-export async function hydrateSettings({ fetchImpl = syncFetch, storage = defaultStorage() } = {}) {
+export async function hydrateSettings({
+  fetchImpl = syncFetch,
+  storage = defaultStorage(),
+  machineId = pageMachineId(),
+} = {}) {
   if (!fetchImpl) return null;
-  const storedAtRequest = readStoredSettings({ storage });
+  const storedAtRequest = readStoredSettings({ storage, machineId });
   async function load(url, owner) {
     try {
       const resp = await fetchImpl(url, { headers: { Accept: 'application/json' } });
@@ -216,20 +236,20 @@ export async function hydrateSettings({ fetchImpl = syncFetch, storage = default
       const settings = settingsForOwner(data?.settings, owner);
       if (!settings) return null;
       const savedSinceRequest = Object.fromEntries(
-        Object.entries(readStoredSettings({ storage })).filter(
+        Object.entries(readStoredSettings({ storage, machineId })).filter(
           ([key, value]) => key in settings && value !== storedAtRequest[key],
         ),
       );
-      return applySettingsFromServer({ ...settings, ...savedSinceRequest }, { storage });
+      return applySettingsFromServer({ ...settings, ...savedSinceRequest }, { storage, machineId });
     } catch {
       return null;
     }
   }
 
-  if (!currentMachineId()) return load(SETTINGS_URL, 'all');
+  if (!machineId) return load(SETTINGS_URL, 'all');
   const [hub, machine] = await Promise.all([
     load(SETTINGS_URL, 'hub'),
-    load(apiUrl(SETTINGS_URL), 'machine'),
+    load(apiUrl(SETTINGS_URL, machineId), 'machine'),
   ]);
   return hub || machine ? { ...hub, ...machine } : null;
 }

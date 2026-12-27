@@ -1,7 +1,8 @@
 import { getJSON } from './api.js';
-import { apiUrl, currentMachineId } from './machine.js';
+import { apiUrl } from './machine.js';
 import { settingsForOwner } from './settings-store.js';
 import { fetchThemes } from './user-themes.js';
+import { pageMachineId } from './view-machine.svelte.js';
 
 // Shared subscriptions for named SSE events. Consumers share one EventSource
 // per URL (machine and topic): browsers cap parallel
@@ -44,6 +45,28 @@ function attachDispatcher(entry, event) {
 // import: it subscribes here.
 let allMachines = false;
 
+// The one machine whose __all__ stream may be open. A page that is on its way out
+// still subscribes to the machine it was built for; without this it would hold a
+// third stream, or reopen one after the switch. Null until the router sets it.
+let streamedMachine = null;
+
+/** Closes every other machine's __all__ stream and opens this one's, if wanted. */
+export function streamMachine(machineId) {
+  streamedMachine = machineId;
+  for (const [, topics] of streamsByImpl) {
+    for (const entry of topics.values()) if (!mayStream(entry)) closeStream(entry);
+  }
+  for (const [EventSourceImpl, topics] of streamsByImpl) {
+    for (const [url, entry] of topics) {
+      if (!entry.stream) openStream(EventSourceImpl, url, entry);
+    }
+  }
+}
+
+function mayStream({ topic, machineId }) {
+  return topic !== '__all__' || streamedMachine === null || machineId === streamedMachine;
+}
+
 /** Swaps the open __all__ stream in place; its subscribers stay. */
 export function streamAllMachines(on) {
   if (allMachines === on) return;
@@ -58,14 +81,15 @@ export function streamAllMachines(on) {
 }
 
 function openStream(EventSourceImpl, url, entry) {
+  if (!mayStream(entry)) return;
   if (!entry.stream) {
     const merged = allMachines && entry.topic === '__all__';
     const stream = (entry.stream = new EventSourceImpl(
-      merged ? `/api/machines/events?page=${currentMachineId()}` : url,
+      merged ? `/api/machines/events?page=${entry.machineId}` : url,
     ));
     entry.attached = new Set();
     bindPageLifecycle(EventSourceImpl, url, entry);
-    if (entry.remote) {
+    if (entry.machineId) {
       stream.addEventListener('error', () => {
         // A proxy HTTP error closes the EventSource permanently. A normal
         // interruption leaves it reconnecting; don't compete with the browser.
@@ -133,11 +157,14 @@ function onPageShown(windowImpl, load, onPayload) {
 
 /**
  * Subscribe to one named SSE event on the shared `/events` stream for `topic`.
+ * `machineId` is the machine of the view that subscribes. Without it, connect()
+ * takes the machine the shell is on: cleanup() and connect() again to follow it.
  * `reconnect` reopens the shared stream if a caller's heartbeat went stale.
  */
 export function createAppEvents({
   event,
   topic = '__all__',
+  machineId: viewMachineId,
   EventSourceImpl = globalThis.EventSource,
   windowImpl = globalThis.window,
   onEvent = () => {},
@@ -146,7 +173,7 @@ export function createAppEvents({
   const subscriptions = new Map();
   let stopHubRefresh = null;
 
-  function subscribe(url, remote, onPayload) {
+  function subscribe(url, machineId, onPayload) {
     const topics = topicsFor(EventSourceImpl);
     let entry = topics.get(url);
     if (!entry) {
@@ -156,7 +183,7 @@ export function createAppEvents({
         listeners: new Map(),
         windowImpl,
         topic,
-        remote,
+        machineId,
         retry: null,
         pagehideHandler: null,
         pageshowHandler: null,
@@ -177,19 +204,19 @@ export function createAppEvents({
 
   function connect() {
     if (subscriptions.size || stopHubRefresh || !EventSourceImpl || !event) return;
-    const remote = !!currentMachineId();
-    const url = apiUrl(`/events?id=${encodeURIComponent(topic)}`);
-    if (remote && event === 'themes') {
+    const machineId = viewMachineId ?? pageMachineId();
+    const url = apiUrl(`/events?id=${encodeURIComponent(topic)}`, machineId);
+    if (machineId && event === 'themes') {
       stopHubRefresh = onPageShown(windowImpl, fetchThemes, onEvent);
-    } else if (remote && event === 'settings') {
+    } else if (machineId && event === 'settings') {
       const settingsOf = (owner) => (payload) => {
         const settings = settingsForOwner(payload?.settings, owner);
         if (settings) onEvent({ ...payload, settings });
       };
-      subscribe(url, remote, settingsOf('machine'));
+      subscribe(url, machineId, settingsOf('machine'));
       stopHubRefresh = onPageShown(windowImpl, () => getJSON('/api/settings'), settingsOf('hub'));
     } else {
-      subscribe(url, remote, onEvent);
+      subscribe(url, machineId, onEvent);
     }
   }
 

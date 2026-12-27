@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   readRouteCache,
+  forgetMachineSessionCache,
   readSessionCache,
   resetRouteCacheForTests,
   writeRouteCache,
@@ -19,20 +20,30 @@ describe('route-cache', () => {
   });
 
   it('keeps only the most recently used session payloads', () => {
-    for (let i = 0; i < 12; i += 1) writeSessionCache(`s${i}`, { i });
+    for (let i = 0; i < 12; i += 1) writeSessionCache('', `s${i}`, { i });
     // Reading s0 makes it the most recent, so s1 is evicted next.
-    expect(readSessionCache('s0')).toEqual({ i: 0 });
-    writeSessionCache('s12', { i: 12 });
-    expect(readSessionCache('s1')).toBeUndefined();
-    expect(readSessionCache('s0')).toEqual({ i: 0 });
-    expect(readSessionCache('s12')).toEqual({ i: 12 });
+    expect(readSessionCache('', 's0')).toEqual({ i: 0 });
+    writeSessionCache('', 's12', { i: 12 });
+    expect(readSessionCache('', 's1')).toBeUndefined();
+    expect(readSessionCache('', 's0')).toEqual({ i: 0 });
+    expect(readSessionCache('', 's12')).toEqual({ i: 12 });
   });
 
   it('clears everything on reset', () => {
     writeRouteCache('settings', {});
-    writeSessionCache('s', {});
+    writeSessionCache('', 's', {});
     resetRouteCacheForTests();
     expect(readRouteCache('settings')).toBeUndefined();
-    expect(readSessionCache('s')).toBeUndefined();
+    expect(readSessionCache('', 's')).toBeUndefined();
+  });
+
+  it('keeps the same session id on two machines apart', () => {
+    writeSessionCache('', 's', 'hub');
+    writeSessionCache('pirc', 's', 'pirc');
+    writeSessionCache('pirc2', 's', 'pirc2');
+    expect(readSessionCache('', 's')).toBe('hub');
+    forgetMachineSessionCache('pirc');
+    expect(readSessionCache('pirc', 's')).toBeUndefined();
+    expect(readSessionCache('pirc2', 's')).toBe('pirc2');
   });
 });

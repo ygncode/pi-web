@@ -2,7 +2,7 @@ import { describe, expect, it, beforeEach, afterEach, afterAll, vi } from 'vites
 import { flushSync, unmount } from 'svelte';
 import { mountApp } from './main.js';
 import { showAllMachines } from './index/other-machines.svelte.js';
-import { sessionIndex } from './index/session-index.svelte.js';
+import { resetMachineSessionsForTests } from './index/machine-sessions.svelte.js';
 
 // Mounting the app in jsdom is CPU-bound: the first session mount of the file
 // takes about 0.4s on an idle machine and several seconds on a busy one. The
@@ -25,6 +25,7 @@ beforeEach(() => {
 
 afterEach(() => {
   if (mounted) unmount(mounted);
+  resetMachineSessionsForTests();
 });
 
 function sessionPayload(id) {
@@ -421,7 +422,6 @@ describe('App', () => {
 
     beforeEach(() => {
       streams.length = 0;
-      sessionIndex.loaded = false;
       machineCode = '';
       sessions = [{ id: 'pirc-one' }];
       fetchImpl = vi.fn(async (url) => {

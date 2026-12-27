@@ -2,7 +2,7 @@
   import { t } from '../../shared/i18n.js';
   import { icon, Pencil, Plus, Trash2 } from '../../shared/icons.js';
   import { confirmDialog } from '../../shared/confirm-dialog.svelte.js';
-  import { currentMachineId } from '../../shared/machine.js';
+  import { viewMachine } from '../../shared/view-machine.svelte.js';
   import { paintThemeBackground } from '../../shared/theme.js';
   import {
     fetchThemeCss,
@@ -22,6 +22,7 @@
     onSaved = () => {},
   } = $props();
 
+  const onRemotePage = !!viewMachine();
   const PLACEHOLDER_NAME = 'my-theme';
 
   let error = $state('');
@@ -75,7 +76,7 @@
     if (!data) return;
     // On the hub the `themes` event reloads an edited stylesheet; pages on
     // another machine do not get that event.
-    if (form.original && currentMachineId()) {
+    if (form.original && onRemotePage) {
       syncUserThemeLinks(document, data.themes, {
         changed: name,
         onLoad: () => paintThemeBackground(window, document),

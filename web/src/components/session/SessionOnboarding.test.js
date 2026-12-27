@@ -20,7 +20,7 @@ describe('SessionOnboarding', () => {
     await user.type(document.getElementById('onboardingPath'), '~/project');
     await user.click(document.querySelector('[data-onboarding-create]'));
 
-    expect(createSession).toHaveBeenCalledWith('~/project');
+    expect(createSession).toHaveBeenCalledWith('~/project', '');
     expect(pushState).toHaveBeenCalledWith({}, '', '/session?id=new%20one.jsonl');
   });
 

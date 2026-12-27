@@ -71,7 +71,7 @@ describe('SettingsPage route cache', () => {
       'fetch',
       vi.fn(() => new Promise(() => {})),
     );
-    writeRouteCache('settings', { 'pi-web-theme': 'light' });
+    writeRouteCache('settings:', { 'pi-web-theme': 'light' });
     window.history.replaceState({}, '', '/settings?section=appearance');
     render(SettingsPage);
     await tick();
@@ -83,7 +83,7 @@ describe('SettingsPage route cache', () => {
       'fetch',
       vi.fn(() => new Promise(() => {})),
     );
-    writeRouteCache('settings', { 'pi-web-theme': 'light' });
+    writeRouteCache('settings:', { 'pi-web-theme': 'light' });
     localStorage.setItem('pi-web-theme', 'custom');
     window.history.replaceState({}, '', '/settings?section=appearance');
     render(SettingsPage);
