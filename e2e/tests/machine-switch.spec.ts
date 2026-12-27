@@ -908,6 +908,26 @@ test.describe("switching machine in place", () => {
     expect((await recorded()).filter((frame) => /blank|gone/.test(frame))).toEqual([]);
   });
 
+  // The list belongs to the machine, not to what was on screen when it was asked for.
+  for (const how of ["a page loaded on the remote", "a move to the remote"]) {
+    test(`a session list that arrives after the session, ${how}`, async ({ page }) => {
+      await addRemote(machines);
+      await showOneMachine(page);
+      if (how === "a move to the remote") await open(page, "hub");
+      const list = await hold(page, request("GET", "remote", "/api/session-index"));
+      if (how === "a move to the remote") await push(page, sessionPath("remote"));
+      else await page.goto(url(sessionPath("remote")));
+      await list.arrived;
+      await expect(messages(page)).toContainText(TWIN_TITLE.remote);
+      await expect(page.locator("#pi-chat-composer")).toBeVisible();
+      await list.release();
+      await showSidebar(page);
+      await expandProject(page, "remote");
+      await expect(sidebarLink(page, "remote")).toBeInViewport();
+      await expect(sidebarLink(page, "remote", OTHER.remote)).toBeInViewport();
+    });
+  }
+
   // ── Scroll positions ─────────────────────────────────────────────────────
 
   for (const view of ["all machines", "one machine"]) {
