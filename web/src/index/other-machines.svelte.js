@@ -4,6 +4,7 @@ import { untrack } from 'svelte';
 import { createAppEvents, streamAllMachines } from '../shared/app-events.js';
 import { machinesStore, refreshMachines } from '../shared/machines-store.svelte.js';
 import { normalizeDelta, normalizeRunning } from '../shared/status-events.js';
+import { machineGeneration } from '../shared/machine-generation.svelte.js';
 import { pageMachineId } from '../shared/view-machine.svelte.js';
 import { machineSessions } from './machine-sessions.svelte.js';
 
@@ -125,6 +126,8 @@ export function startOtherMachines({ EventSourceImpl = globalThis.EventSource } 
   const stopWatching = $effect.root(() => {
     $effect(() => {
       void [machinesStore.self, machinesStore.machines];
+      // Raised by the router, which may do so only after this ran.
+      for (const { id } of machinesStore.machines || []) machineGeneration(id);
       const show = !!showsAllMachines();
       const pageMachine = pageMachineId();
       untrack(() => update(show, pageMachine));

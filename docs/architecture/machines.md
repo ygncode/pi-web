@@ -363,5 +363,5 @@ the token on that machine.
 
 - Go: next to the code in `internal/machines/` and `internal/server/`.
 - Frontend: `machine-urls.test.js`, `machine-switch.test.js` and "moving between machines" in `App.test.js`.
-- E2E: `machine-switch.spec.ts` moves between two machines that hold the same session id and path, with late replies. `machines.spec.ts` and `all-machines.spec.ts` run two real servers, and `one-machine.spec.ts` checks
+- E2E: `machine-switch.spec.ts` moves between two machines that hold the same session id and path, with late replies, and `scratchpad-moves.spec.ts` types notes while moving. `machines.spec.ts` and `all-machines.spec.ts` run two real servers, and `one-machine.spec.ts` checks
   that nothing changes without machines. `machine-settings.spec.ts` covers settings and schedules per machine, and `headless.spec.ts` a remote without pages. `machine-update.spec.ts` updates machines from Settings, and `e2e/machine-update/run.mjs` does it with real older releases. See [e2e-testing.md](../dev/e2e-testing.md#two-machines).

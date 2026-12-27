@@ -498,7 +498,8 @@ describe('scratchpad', () => {
   it('writes nothing on leaving when nothing changed or the notes never loaded', async () => {
     open().unmount();
     hold('/api/scratchpad');
-    const { unmount } = open({ scratchpad: '' });
+    // A project of its own: this load never ends, and later pages wait for it.
+    const { unmount } = open({ scratchpad: '', projectPath: '/never-loaded' });
     type('typed before the notes arrived');
     unmount();
     await settle();

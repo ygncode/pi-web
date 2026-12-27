@@ -1,8 +1,18 @@
 import { apiUrl } from '../../shared/machine.js';
 
-// Saves under way, per machine and project. Shared, because the next session
-// of the same project loads its notes while the previous one still saves them.
-const saves = new Map();
+// The last request per machine and project; the next one waits for it. Shared,
+// because the next session of the same project opens while the previous one may
+// still have to load the notes, add what was typed to them and save.
+const lastRequests = new Map();
+
+function afterLastRequest(key, request) {
+  const last = lastRequests.get(key);
+  const done = (last ? last.then(request) : request()).finally(() => {
+    if (lastRequests.get(key) === done) lastRequests.delete(key);
+  });
+  lastRequests.set(key, done);
+  return done;
+}
 
 export function createScratchpadController({
   projectPath = '',
@@ -19,9 +29,11 @@ export function createScratchpadController({
   let saveTimer = null;
   let loading = false;
   let everLoaded = false;
-  // A live event during a load: newer than its reply.
-  let newer = null;
-  const savesKey = JSON.stringify([machineId, projectPath]);
+  // The last live event that came during a load, as { content }.
+  let announced = null;
+  let giveUpLoading;
+  const givenUp = new Promise((resolve) => (giveUpLoading = resolve));
+  const requestKey = JSON.stringify([machineId, projectPath]);
   let lastSaved = textarea ? textarea.value : '';
 
   function setStatus(text, cls) {
@@ -30,22 +42,34 @@ export function createScratchpadController({
     statusEl.className = `scratchpad-status ${cls || ''}`.trim();
   }
 
-  async function load() {
-    if (!projectPath || !textarea) return;
-    if (loading) return;
+  function load() {
+    if (!projectPath || !textarea || loading) return Promise.resolve();
     if (everLoaded && isDirty()) return save();
     loading = true;
-    newer = null;
+    announced = null;
     const before = everLoaded ? textarea.value : lastSaved;
+    return afterLastRequest(requestKey, () => Promise.race([loadNow(before), givenUp]));
+  }
+
+  async function fetchNotes() {
+    const res = await fetchImpl(
+      apiUrl(`/api/scratchpad?project=${encodeURIComponent(projectPath)}`, machineId),
+    );
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    return data.content ?? '';
+  }
+
+  async function loadNow(before) {
     let typedMeanwhile = false;
     try {
-      if (saves.has(savesKey)) await saves.get(savesKey);
-      const res = await fetchImpl(
-        apiUrl(`/api/scratchpad?project=${encodeURIComponent(projectPath)}`, machineId),
-      );
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      const content = newer ?? data.content ?? '';
+      let content;
+      let seen;
+      // An event may be older or newer than the reply; a new reply is neither.
+      do {
+        seen = announced;
+        content = await fetchNotes();
+      } while (announced !== seen && announced.content !== content);
       typedMeanwhile = textarea.value !== before;
       if (!typedMeanwhile) textarea.value = content;
       // Typed before the notes were ever shown: add to them, never replace them.
@@ -55,24 +79,20 @@ export function createScratchpadController({
       if (!typedMeanwhile) setStatus('Saved', 'saved');
     } catch {
       setStatus('Load failed', '');
+      loading = false;
+      if (announced) applyRemote(announced.content);
     } finally {
       loading = false;
     }
-    if (typedMeanwhile) await save();
+    if (typedMeanwhile) await saveNow();
   }
 
-  // One request at a time: a slower, older one must not land last.
   function save() {
-    const saving = (saves.get(savesKey) || Promise.resolve()).then(saveNow).finally(() => {
-      if (saves.get(savesKey) === saving) saves.delete(savesKey);
-    });
-    saves.set(savesKey, saving);
-    return saving;
+    return afterLastRequest(requestKey, saveNow);
   }
 
   async function saveNow() {
-    // A save replaces the whole scratchpad, so not before it has been loaded.
-    if (!projectPath || !textarea || loading || !isCurrent()) return;
+    if (!projectPath || !textarea || !isCurrent()) return;
     const content = textarea.value;
     if (content === lastSaved) return;
     setStatus('Saving…', 'saving');
@@ -107,9 +127,10 @@ export function createScratchpadController({
 
   function applyRemote(content) {
     if (!textarea) return false;
-    if (loading) newer = content ?? '';
-    if (loading || isDirty()) return false;
     const next = content ?? '';
+    if (loading) announced = { content: next };
+    if (loading || isDirty()) return false;
+    everLoaded = true;
     // Our own debounced save echoes back over SSE; reassigning value would
     // move the caret for no reason.
     if (textarea.value === next) return true;
@@ -124,7 +145,9 @@ export function createScratchpadController({
     return () => {
       textarea?.removeEventListener('input', onInput);
       clearTimeoutImpl(saveTimer);
-      void (everLoaded ? save() : isDirty() && load());
+      if (isDirty()) void (everLoaded ? save() : load());
+      // Nobody waits for these notes any more, so the next page must not either.
+      else giveUpLoading();
     };
   }
 
