@@ -120,7 +120,7 @@
     });
 
     function updateTitle(name) {
-      setSessionTitle(name, sessId);
+      setSessionTitle(name, sessId, machineId);
     }
 
     const sessId = sessionId;

@@ -375,6 +375,25 @@ describe('composer', () => {
     expect(requests).toEqual([]);
   });
 
+  it('names its machine and session when a run ends during the hold', async () => {
+    let state = 'running';
+    answers.push(['/api/worker-status', () => reply({ state })]);
+    await open();
+    const done = vi.fn();
+    window.addEventListener('pi-worker-done', done);
+    moveToPirc();
+    state = 'idle';
+    window.dispatchEvent(new Event('pi-run-event'));
+    await settle();
+    window.removeEventListener('pi-worker-done', done);
+    expect(done).toHaveBeenCalledOnce();
+    expect(done.mock.calls[0][0].detail).toEqual({
+      machineId: '',
+      sessionId,
+      compactionOnly: false,
+    });
+  });
+
   it('does not draw its context usage on the next page', async () => {
     const release = hold('/api/models');
     setSessionRuntime({
