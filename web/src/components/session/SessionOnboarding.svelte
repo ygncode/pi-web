@@ -8,6 +8,7 @@
   import { t } from '../../shared/i18n.js';
   import { navigate, handleNavClick, backState } from '../../shared/navigation.js';
   import { pageUrl } from '../../shared/machine.js';
+  import { addressIsHome } from '../../session/session-address.js';
   import { viewMachine } from '../../shared/view-machine.svelte.js';
   import SessionHeaderLeft from './SessionHeaderLeft.svelte';
   import { defaultCreateSession, defaultFetchRecent } from '../../index/sessions.js';
@@ -40,7 +41,7 @@
       const response = await createSession(trimmed, machineId);
       if (response?.ok && response.id) {
         // Still here, also not on the way to another page.
-        if (mounted && window.location.pathname === pageUrl('/', machineId)) {
+        if (mounted && addressIsHome(machineId)) {
           navigate(pageUrl('/session?id=' + encodeURIComponent(response.id), machineId));
         }
         return;

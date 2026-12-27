@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   consumeSessionPrefetch,
+  forgetMachinePrefetches,
   prefetchSession,
   resetSessionPrefetch,
 } from './session-prefetch.js';
@@ -80,5 +81,14 @@ describe('session-prefetch', () => {
     fail(new Error('late'));
     await expect(old).rejects.toThrow('late');
     expect(await consumeSessionPrefetch('', 's')).toBe('new');
+  });
+
+  it('forgets the requests to one machine', () => {
+    const fetchImpl = () => new Promise(() => {});
+    prefetchSession('pirc', 's', { fetchImpl });
+    prefetchSession('', 's', { fetchImpl });
+    forgetMachinePrefetches('pirc');
+    expect(consumeSessionPrefetch('pirc', 's')).toBe(null);
+    expect(consumeSessionPrefetch('', 's')).not.toBe(null);
   });
 });

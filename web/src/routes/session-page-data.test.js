@@ -6,6 +6,7 @@ import {
   newestLeaf,
 } from './session-page-data.js';
 import { prefetchSession, resetSessionPrefetch } from './session-prefetch.js';
+import { raiseMachineGeneration } from '../shared/machine-generation.svelte.js';
 import { readSessionCache } from '../shared/route-cache.js';
 
 afterEach(() => resetSessionPrefetch());
@@ -320,6 +321,15 @@ describe('session-page-data', () => {
       expect(new Set(calls)).toEqual(new Set(['/m/pirc/api/session?id=s.jsonl&paginate=1']));
       expect(readSessionCache('pirc', 's.jsonl').name).toBe('Remote');
       expect(readSessionCache('', 's.jsonl')).toBeUndefined();
+    });
+
+    it('does not remember a session of a computer that was replaced meanwhile', async () => {
+      const fetchImpl = async () => {
+        raiseMachineGeneration('pirc');
+        return okJson({ name: 'Old computer' });
+      };
+      await loadSessionPageState({ machineId: 'pirc', sessionId: 'x', fetchImpl, btoaImpl });
+      expect(readSessionCache('pirc', 'x')).toBeUndefined();
     });
   });
 });

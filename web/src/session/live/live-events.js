@@ -67,9 +67,10 @@ export async function catchUpSessionReload({
   );
   const response = await fetchImpl(url);
   if (response.status === 404 && onGone) {
-    // The hub also answers 404, with a code, when it does not know the machine.
-    const { code } = await response.json().catch(() => ({}));
-    if (!code) return onGone();
+    // Only pi-web's own answer counts. The hub's, when it does not know the
+    // machine, has a code; something in between may answer 404 without JSON.
+    const { error, code } = await response.json().catch(() => ({}));
+    if (error && !code) return onGone();
   }
   if (!response.ok) return reload();
   const data = await response.json();

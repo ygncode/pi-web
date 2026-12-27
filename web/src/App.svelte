@@ -202,16 +202,18 @@
     if (!machinesStore.loaded) return;
 
     const urls = new Map((machinesStore.machines || []).map(({ id, url }) => [id, url]));
+    let replaced = false;
     untrack(() => {
       for (const [id, url] of knownUrls) {
         if (urls.get(id) === url) continue;
+        replaced = true;
         raiseMachineGeneration(id);
         forgetMachineSessionCache(id);
         forgetMachinePrefetches(id);
       }
     });
     knownUrls = urls;
-    untrack(syncOtherMachines);
+    if (replaced) untrack(syncOtherMachines);
   });
 
   const showsSession = (somePath) => ['/', '/session'].includes(routePath(somePath));

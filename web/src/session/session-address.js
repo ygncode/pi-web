@@ -10,3 +10,8 @@ export function addressNamesSession({ sessionId, machineId, windowImpl = window 
     new URLSearchParams(search).get('id') === sessionId
   );
 }
+
+// Whether the address is still the start page of this machine.
+export function addressIsHome(machineId, { windowImpl = window } = {}) {
+  return windowImpl.location.pathname.replace(/\/$/, '') + '/' === pageUrl('/', machineId);
+}

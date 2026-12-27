@@ -797,6 +797,14 @@ describe('App', () => {
         expect(document.querySelector('.session-loading--error')).toBeTruthy(),
       );
       expect(messages()).toBe('');
+      expect(document.getElementById('tree-container').textContent).toBe('');
+      // And it is not remembered.
+      go('/session?id=other');
+      await shows('hello from hub other');
+      go('/session?id=same');
+      await vi.waitFor(() =>
+        expect(document.querySelector('.session-loading--error')).toBeTruthy(),
+      );
     });
 
     it('a first session that is ready late does not pull the user back', async () => {
