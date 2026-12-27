@@ -137,9 +137,20 @@ describe('status', () => {
   it('is running only at the end of the path of a running session', () => {
     const entries = [assistant('a', [call('1')]), user('u'), assistant('b', [call('2')])];
     expect(statuses(rowsOf(entries, 'running'))).toEqual(['interrupted', 'running']);
-    expect(statuses(rowsOf(entries, 'unknown'))).toEqual(['interrupted', 'waiting']);
+    expect(statuses(rowsOf(entries, 'unknown'))).toEqual(['interrupted', 'unknown']);
     expect(statuses(rowsOf(entries, 'idle'))).toEqual(['interrupted', 'interrupted']);
     expect(rowsOf(entries, 'running').map((row) => row.live)).toEqual([false, undefined, true]);
+  });
+
+  it('keeps what was known of a call while the state is not known', () => {
+    const entries = [assistant('a', [call('1')])];
+    const after = (runState) =>
+      statuses(
+        buildRows(entries, { runState: 'unknown', previousRows: rowsOf(entries, runState) }),
+      );
+    expect(after('running')).toEqual(['waiting']);
+    expect(after('idle')).toEqual(['interrupted']);
+    expect(after('unknown')).toEqual(['unknown']);
   });
 
   it('keeps a call running when a question or a model change follows it', () => {

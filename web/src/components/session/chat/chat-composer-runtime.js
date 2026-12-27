@@ -272,6 +272,7 @@ export function runChatComposer({
       sessionId,
       machineId,
       setStatus,
+      setStatusStale: toolbar.setStatusStale,
       setModelLabel,
       setThinkingLabel,
       updateContextUsage,

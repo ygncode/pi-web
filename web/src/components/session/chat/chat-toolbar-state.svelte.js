@@ -21,6 +21,8 @@ export const COMPACTING_STATUS_CLASS = 'running compacting';
 export class ChatToolbarState {
   statusText = $state('');
   statusClass = $state('');
+  // The last status request got no usable answer: the status may be out of date.
+  isStatusStale = $state(false);
   modelLabel = $state('');
   thinkingLevel = $state('');
   knownModelLabel = $state('');
@@ -41,6 +43,10 @@ export class ChatToolbarState {
   setStatus = (text, cls = '') => {
     this.statusText = text;
     this.statusClass = cls;
+  };
+
+  setStatusStale = (isStale) => {
+    this.isStatusStale = isStale;
   };
 
   setModelLabel = (label) => {

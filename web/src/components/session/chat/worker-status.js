@@ -7,6 +7,7 @@ export function setupWorkerStatusPolling({
   sessionId = '',
   machineId,
   setStatus = () => {},
+  setStatusStale = () => {},
   setModelLabel = () => {},
   setThinkingLabel = () => {},
   updateContextUsage = () => {},
@@ -43,9 +44,10 @@ export function setupWorkerStatusPolling({
     inflight = true;
     try {
       const response = await chatApi?.getWorkerStatus?.(sessionId);
-      if (!response) return;
-      // The hub answers for a machine it cannot reach.
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      // The hub answers for a machine it cannot reach. The composer keeps the last
+      // state, so that Enter still queues during a run.
+      setStatusStale(!response?.ok);
+      if (!response?.ok) return;
       const data = await response.json();
       if (disposed) return;
       const apiModelLabel = data.model

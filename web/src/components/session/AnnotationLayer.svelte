@@ -233,9 +233,10 @@
   }
 
   function onKeyDown(e) {
-    if (e.key !== 'Escape') return;
+    if (e.key !== 'Escape' || !(modalOpen || popoverVisible)) return;
+    e.preventDefault();
     if (modalOpen) closeNote();
-    else if (popoverVisible) hidePopover();
+    else hidePopover();
   }
 
   // ── list / popover / modal delegated handlers (a11y: no inline div onclick) ──

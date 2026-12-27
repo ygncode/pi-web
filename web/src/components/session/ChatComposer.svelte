@@ -68,10 +68,10 @@
   );
 
   $effect(() => {
-    const { statusText, statusClass, isRunning, isCompacting } = toolbar;
+    const { statusText, statusClass, isRunning, isCompacting, isStatusStale } = toolbar;
     const isKnown = statusText && (statusText === 'idle' || !statusClass.includes('error'));
     const state = isRunning && !isCompacting ? 'running' : isKnown ? 'idle' : 'unknown';
-    const shownState = chatAvailable ? state : 'idle';
+    const shownState = !chatAvailable ? 'idle' : isStatusStale ? 'unknown' : state;
     untrack(() => sessionRuntime.activity?.setRunState(shownState));
   });
 

@@ -27,8 +27,9 @@ stays in the chat, because it waits for the user. An entry with text keeps its
 `#entry-<id>` element; an entry with only steps has none.
 
 A step is `running`, `done`, `failed`, `interrupted` (no result, run over),
-`cancelled` (stopped by the user, not counted as failed) or `waiting` (no result,
-and whether the session still runs is not known). Only the last run of the path can
+`cancelled` (stopped by the user, not counted as failed), `waiting` (was running
+when the page last heard of it) or `unknown` (no result, and the page has not heard
+whether the session runs). Only the last run of the path can
 be live. When a run ends, calls without a result wait for the reload that follows
 (`confirmRunEnd()`, at most 10 s) before they count as interrupted, because the last
 results can arrive after the news that it ended.

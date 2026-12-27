@@ -109,7 +109,8 @@
   }
 
   $effect(() => {
-    if (activity?.enabled) untrack(noteStepsVisibility);
+    activity?.enabled;
+    untrack(noteStepsVisibility);
   });
 
   onMount(() => {

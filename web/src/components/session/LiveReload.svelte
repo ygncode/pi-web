@@ -239,10 +239,9 @@
       // If the final filesystem reload is missed/delayed, don't leave the
       // streaming preview "working"; proactively reconcile from /api/session.
       finishChatPreview();
-      triggerReload().then(
-        () => sessionRuntime.activity?.confirmRunEnd(),
-        () => {},
-      );
+      triggerReload().then((reloaded) => {
+        if (reloaded) sessionRuntime.activity?.confirmRunEnd();
+      });
     });
 
     // Only when the page opens: it may show what this tab remembered.

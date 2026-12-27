@@ -52,6 +52,7 @@ export class ActivityView {
     const rows = buildRows(path, {
       results: this.#results,
       runState: isWorkedOn ? runState : 'idle',
+      previousRows: this.#previousRows,
     });
     this.#previousRows = keepUnchangedRows(this.#previousRows, rows);
     return this.#previousRows;

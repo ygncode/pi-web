@@ -112,14 +112,20 @@ function assistantRows(entry, results, addStep, addEntry) {
   if (!shown && (stopReason === 'aborted' || stopReason === 'error')) addEntry(entry);
 }
 
-const OPEN_STATUS = { running: 'running', unknown: 'waiting', idle: 'interrupted' };
+function openStatus(runState, statusBefore) {
+  if (runState === 'running') return 'running';
+  if (runState === 'idle') return 'interrupted';
+  // Not known now, so what was known before.
+  return statusBefore === 'running' ? 'waiting' : statusBefore || 'unknown';
+}
 
 // Only calls of the newest message can still run, also when a question or a model
 // change follows them in the chat.
-function finishRun(steps, { isLast, newestMessageId, runState }) {
+function finishRun(steps, { isLast, newestMessageId, runState, statusBefore }) {
   const finished = steps.map((step) => {
     if (step.status !== 'open') return step;
-    const status = OPEN_STATUS[step.entryId === newestMessageId ? runState : 'idle'];
+    const stateOfStep = step.entryId === newestMessageId ? runState : 'idle';
+    const status = openStatus(stateOfStep, statusBefore.get(step.id));
     return { ...step, status };
   });
   const ends = finished.map((step) => step.endedAt).filter((end) => end !== undefined);
@@ -136,16 +142,24 @@ function finishRun(steps, { isLast, newestMessageId, runState }) {
 
 /**
  * `runState` is about the end of the path: 'running' (the agent works on it),
- * 'idle', or 'unknown' (not told yet, or the connection dropped).
+ * 'idle', or 'unknown' (not told yet, or the connection dropped). `previousRows` are
+ * the rows shown until now.
  */
-export function buildRows(path, { results = new Map(), runState = 'idle' } = {}) {
+export function buildRows(
+  path,
+  { results = new Map(), runState = 'idle', previousRows = [] } = {},
+) {
   const rows = [];
+  const statusBefore = new Map(
+    previousRows.flatMap((row) => row.steps || []).map((step) => [step.id, step.status]),
+  );
   const newestMessageId = path.findLast((entry) =>
     ['user', 'assistant'].includes(entry?.message?.role),
   )?.id;
   let steps = [];
   const endRun = (isLast = false) => {
-    if (steps.length) rows.push(finishRun(steps, { isLast, newestMessageId, runState }));
+    if (steps.length)
+      rows.push(finishRun(steps, { isLast, newestMessageId, runState, statusBefore }));
     steps = [];
   };
   const stepIds = new Set();

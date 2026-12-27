@@ -86,28 +86,31 @@
     }
   }
 
-  function getFocusable() {
-    if (!panelEl) return [];
+  function getFocusable(container) {
+    if (!container) return [];
     return Array.from(
-      panelEl.querySelectorAll(
-        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      container.querySelectorAll(
+        'button:not([disabled]):not([hidden]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
       ),
     );
   }
 
-  // Dialogs that can open on top of a sheet handle their own keys.
-  const DIALOG_ON_TOP = '.image-modal.open, .label-modal-backdrop';
+  // Dialogs that can open on top of a sheet close themselves; the focus stays in them.
+  const DIALOG_ON_TOP =
+    '.image-modal.open, .label-modal-backdrop, .annotation-note-modal:not([hidden])';
 
   function onKey(e) {
-    if (e.defaultPrevented || document.querySelector(DIALOG_ON_TOP)) return;
-    if (closeOnEscape && e.key === 'Escape') {
+    if (e.defaultPrevented) return;
+    const dialogOnTop = document.querySelector(DIALOG_ON_TOP);
+    if (closeOnEscape && !dialogOnTop && e.key === 'Escape') {
       e.preventDefault();
       e.stopPropagation();
       open = false;
       return;
     }
     if (e.key !== 'Tab') return;
-    const focusables = getFocusable();
+    const container = dialogOnTop || panelEl;
+    const focusables = getFocusable(container);
     if (focusables.length === 0) {
       e.preventDefault();
       return;
@@ -115,11 +118,11 @@
     const first = focusables[0];
     const last = focusables[focusables.length - 1];
     if (e.shiftKey) {
-      if (document.activeElement === first || !panelEl.contains(document.activeElement)) {
+      if (document.activeElement === first || !container.contains(document.activeElement)) {
         e.preventDefault();
         last.focus();
       }
-    } else if (document.activeElement === last || !panelEl.contains(document.activeElement)) {
+    } else if (document.activeElement === last || !container.contains(document.activeElement)) {
       e.preventDefault();
       first.focus();
     }

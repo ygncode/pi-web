@@ -334,4 +334,24 @@ describe('setupWorkerStatusPolling', () => {
       compactionOnly: false,
     });
   });
+
+  it('keeps the status but calls it stale when a machine gives no answer', async () => {
+    const setStatus = vi.fn();
+    const setStatusStale = vi.fn();
+    const getWorkerStatus = vi.fn(() => Promise.resolve({ ok: false, status: 502 }));
+    const { refresh, dispose } = setupWorkerStatusPolling({
+      windowImpl: new EventTarget(),
+      sessionId: 's',
+      chatApi: { getWorkerStatus },
+      setStatus,
+      setStatusStale,
+    });
+    await tick();
+    expect(setStatus).not.toHaveBeenCalled();
+    expect(setStatusStale).toHaveBeenLastCalledWith(true);
+    getWorkerStatus.mockResolvedValue(response({ state: 'running' }));
+    await refresh();
+    expect(setStatusStale).toHaveBeenLastCalledWith(false);
+    dispose();
+  });
 });
