@@ -1,11 +1,12 @@
 <script>
   // One run of agent work as a line in the chat. Clicking it shows its steps.
-  import { icon, ChevronRight } from '../../shared/icons.js';
+  import { icon, ChevronRight, CircleAlert } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
   import {
     currentStep,
     formatDuration,
     formatElapsed,
+    runIcon,
     runSummary,
     stepTitle,
   } from '../../session/activity/step-words.js';
@@ -15,6 +16,7 @@
 
   const step = $derived(currentStep(run));
   const summary = $derived(run.live || step ? null : runSummary(run));
+  const onlyThoughts = $derived(run.steps.every(({ kind }) => kind === 'thought'));
   const title = $derived(step && stepTitle(step));
   const thought = $derived(
     run.live ? run.steps.findLast(({ kind }) => kind === 'thought')?.text.trim() : '',
@@ -50,6 +52,7 @@
   id={`activity-${run.id}`}
   data-entry-id={run.steps[0].entryId}
   data-live={run.live || undefined}
+  data-only-thoughts={onlyThoughts || undefined}
 >
   <button
     type="button"
@@ -59,9 +62,13 @@
     onclick={() => onToggle(run)}
   >
     {#if summary}
+      <span class="activity-icon">{@html icon(runIcon(run), { size: 14 })}</span>
       <span class="activity-summary"
-        >{summary.work}{#if summary.steps}&nbsp;· {summary.steps}{/if}{#if summary.failed}&nbsp;· <span
-            class="activity-failed">{summary.failed}</span
+        ><span class="activity-work">{summary.work}</span>{#if summary.steps}&nbsp;· <span
+            class="activity-part">{summary.steps}</span
+          >{/if}{#if summary.failed}&nbsp;·
+          <span class="activity-failed"
+            >{@html icon(CircleAlert, { size: 12 })}{summary.failed}</span
           >{/if}</span
       >
     {:else}

@@ -127,6 +127,12 @@ const isOver = (step) => step.status !== 'running' && step.status !== 'waiting';
 export const stepIcon = (step) =>
   step.kind === 'thought' ? Sparkles : toolOf(step.call.name).icon(step);
 
+/** The icon of a run is that of its first phrase, which counts searches as commands. */
+export function runIcon({ steps }) {
+  const first = steps.find((step) => step.kind === 'call') || steps[0];
+  return first.call?.name === 'bash' ? Terminal : stepIcon(first);
+}
+
 export function stepTitle(step) {
   if (step.kind === 'thought') return { before: t('activity.thought'), object: '', after: '' };
   const tool = toolOf(step.call.name);

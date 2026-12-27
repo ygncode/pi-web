@@ -5,6 +5,7 @@ import {
   currentStep,
   formatDuration,
   formatElapsed,
+  runIcon,
   runSummary,
   stepFailure,
   stepIcon,
@@ -148,4 +149,9 @@ it('formats times', () => {
     '1h 2m',
   ]);
   expect(formatElapsed(-5)).toBe('0s');
+});
+
+it('gives a run the icon of its first phrase', () => {
+  expect(runIcon({ steps: [thought, bash('rg x'), step('read')] })).toBe(Terminal);
+  expect(runIcon({ steps: [thought] })).toBe(stepIcon(thought));
 });
