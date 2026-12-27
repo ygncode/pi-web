@@ -58,6 +58,10 @@ func (s *Server) restartable() *bool {
 func (s *Server) installUpdate(ctx context.Context) error {
 	s.updateMu.Lock()
 	defer s.updateMu.Unlock()
+	return s.installLocked(ctx)
+}
+
+func (s *Server) installLocked(ctx context.Context) error {
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Minute)
 	defer cancel()
 	return s.runInstall(ctx)
@@ -75,11 +79,13 @@ func (s *Server) handleUpdate(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusServiceUnavailable, "in-place update is not available")
 		return
 	}
+	s.updateMu.Lock()
+	defer s.updateMu.Unlock()
 	if s.machineUpdate.active() {
 		writeJSONError(w, http.StatusConflict, "an update of your machines is running")
 		return
 	}
-	if err := s.installUpdate(r.Context()); err != nil {
+	if err := s.installLocked(r.Context()); err != nil {
 		writeJSONError(w, http.StatusInternalServerError, "update failed: "+err.Error())
 		return
 	}
