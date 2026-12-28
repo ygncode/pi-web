@@ -1,60 +1,62 @@
 # Discuter avec pi dans le navigateur
 
-Ouvrez une session, écrivez dans la zone de saisie en bas et appuyez sur `Enter`. Sur un téléphone, touchez la flèche. La réponse s’affiche pendant que pi l’écrit. Chaque session a son propre processus pi, plusieurs sessions peuvent donc travailler en même temps.
+Ouvrez une session, écrivez dans la zone en bas et appuyez sur `Enter`. Sur un téléphone, touchez la flèche. La réponse s’affiche pendant que pi l’écrit. Chaque session a son propre processus pi, donc plusieurs sessions peuvent travailler en même temps.
 
-`Shift+Enter` insère un retour à la ligne. Sur un ordinateur, `Shift+I` place le curseur dans la zone de saisie depuis n’importe quel endroit de la page.
+`Shift+Enter` passe à la ligne. Sur un ordinateur, `Shift+I` place le curseur dans la zone de message depuis n’importe où sur la page.
 
 ## Changer de cap pendant que pi travaille
 
-Vous n’avez pas besoin d’attendre que pi ait fini :
+Inutile d’attendre que pi ait terminé :
 
-- **Mettez en file** un message avec `Enter`. Il est envoyé à la fin de l’exécution en cours.
-- **Réorientez** pi avec `Ctrl+Enter`, ou `⌘Enter` sur un Mac. pi reçoit le message pendant l’exécution en cours et en tient compte.
-- **Arrêtez** l’exécution avec le bouton d’arrêt. Il est là tant que la zone de saisie est vide.
+- Mettez un message en **file** avec `Enter`. Il est envoyé à la fin du run en cours.
+- **Réorientez** pi avec `Ctrl+Enter`, ou `⌘Enter` sur un Mac. pi reçoit le message pendant le run en cours et en tient compte.
+- **Arrêtez** le run avec le bouton d’arrêt. Il apparaît tant que la zone de message est vide.
 
-![Deux messages attendent dans la file au-dessus de la zone de saisie, avec des boutons pour envoyer ou retirer chacun d’eux](../assets/media/queue-dark.webp)
+![Deux messages attendent dans la file au-dessus de la zone de message, avec des boutons pour envoyer ou supprimer chacun](../assets/media/queue-dark.webp)
 
 Les messages en file sont enregistrés sur votre ordinateur, pas dans le navigateur. Ils sont envoyés même si vous fermez la page. **Mettre en pause** les retient jusqu’à ce que vous repreniez.
 
-Quand la zone de saisie est vide, les flèches du clavier permettent de parcourir la file : `E` modifie un message, `Backspace` le retire et `Enter` l’envoie tout de suite.
+Quand la zone de message est vide, les touches fléchées parcourent la file : `E` modifie un message, `Backspace` le supprime et `Enter` l’envoie tout de suite.
 
 ## Ajouter des fichiers et des images
 
-Tapez `@` suivi d’une partie d’un nom pour indiquer à pi un fichier ou un dossier du projet :
+Tapez `@` suivi d’une partie du nom pour indiquer à pi un fichier ou un dossier du projet :
 
-![Taper @tra affiche les fichiers correspondants dans une liste au-dessus de la zone de saisie](../assets/media/mentions-dark.webp)
+![En tapant @tra, les fichiers correspondants s’affichent dans une liste au-dessus de la zone de message](../assets/media/mentions-dark.webp)
 
-Collez une image dans la zone de saisie, ou choisissez-en une avec le trombone. Une image peut peser jusqu’à 10 MB, et un message jusqu’à 32 MB.
+Collez une image dans la zone de message, ou choisissez-en une avec le trombone. Une image peut peser jusqu’à 10 Mo, et un message jusqu’à 32 Mo.
 
-## Utiliser les commandes et les skills
+## Utiliser des commandes et des skills
 
-Tapez `/` au début d’un message pour voir vos modèles de prompt et vos skills :
+Tapez `/` au début d’un message pour voir vos modèles de prompts et vos skills :
 
-![Taper une barre oblique affiche /compact, les modèles de prompt et les skills avec leur description](../assets/media/commands-dark.webp)
+![En tapant une barre oblique, la liste affiche /compact, /reload, les modèles de prompts et les skills avec leurs descriptions](../assets/media/commands-dark.webp)
 
-Les commandes des extensions pi ne figurent pas dans cette liste. Elles ont été conçues pour le terminal, et beaucoup ont besoin de son écran.
+`/reload` relance pi pour cette session, afin qu’il utilise les nouveaux serveurs MCP, extensions et skills.
+
+Les commandes des extensions de pi ne figurent pas dans cette liste. Elles ont été conçues pour le terminal, et beaucoup ont besoin de son écran.
 
 ## Répondre aux questions
 
-Quand pi a besoin d’une décision, il peut poser une question avec une liste de réponses. Cliquez sur l’une d’elles, ou écrivez votre propre réponse dans la zone de saisie.
+Quand pi a besoin d’une décision, il peut poser une question avec une liste de réponses. Cliquez sur l’une d’elles, ou écrivez votre propre réponse dans la zone de message.
 
-![Une question de pi avec deux réponses sur lesquelles cliquer](../assets/media/question-dark.webp)
+![Une question de pi avec deux réponses à cliquer](../assets/media/question-dark.webp)
 
 ## Changer de modèle ou de niveau de réflexion
 
-Cliquez sur le nom du modèle sous la zone de saisie, ou appuyez sur `Ctrl+I` dans celle-ci, puis tapez pour chercher. Le changement s’applique à cette session, à partir du message suivant.
+Cliquez sur le nom du modèle sous la zone de message, ou appuyez sur `Ctrl+I` dans la zone, puis tapez pour chercher. Le changement s’applique à cette session, à partir du message suivant.
 
 ![La liste des modèles, regroupés par fournisseur, avec un champ de recherche](../assets/media/models-dark.webp)
 
-Cliquez sur le niveau de réflexion à côté, ou appuyez sur `Shift+Tab` dans la zone de saisie, pour obtenir plus ou moins de raisonnement. Pour choisir avec quoi démarrent les nouvelles sessions, consultez [Modèles et serveurs MCP](models-and-mcp.md).
+Cliquez sur le niveau de réflexion à côté, ou appuyez sur `Shift+Tab` dans la zone, pour plus ou moins de raisonnement. Pour choisir le réglage de départ des nouvelles sessions, voir [Modèles et MCP](models-and-mcp.md).
 
-## Libérer le contexte
+## Libérer du contexte
 
-L’anneau à côté du bouton d’envoi indique la part utilisée de la fenêtre de contexte du modèle. Cliquez dessus pour voir les chiffres.
+L’anneau à côté du bouton d’envoi indique quelle part de la fenêtre de contexte du modèle est utilisée. Cliquez dessus pour voir les chiffres.
 
-![La fenêtre de contexte : 44.5k tokens utilisés sur 1.0M, et un bouton pour compacter](../assets/media/context-dark.webp)
+![La fenêtre de contexte : 44,5k tokens utilisés sur 1,0M, et un bouton pour compacter](../assets/media/context-dark.webp)
 
-**Compacter le contexte** remplace les anciens messages par un résumé, pour refaire de la place. pi le fait aussi de lui-même quand le contexte est presque plein.
+**Compacter le contexte** remplace les anciens messages par un résumé, pour retrouver de la place. pi le fait aussi tout seul quand le contexte est presque plein.
 
 Vous pouvez préciser ce que le résumé doit conserver :
 
@@ -62,8 +64,8 @@ Vous pouvez préciser ce que le résumé doit conserver :
 /compact keep the decisions about the database
 ```
 
-La conversation entière reste dans le fichier de la session. Seul ce que voit le modèle est raccourci.
+La conversation entière reste dans le fichier de session. Seul ce que voit le modèle devient plus court.
 
 ## Poser une question à part
 
-**btw**, en bas à droite, ouvre une petite fenêtre de chat pour une question rapide. C’est une session séparée : votre conversation principale et son contexte restent tels quels.
+**btw**, en bas à droite, ouvre une petite fenêtre de discussion pour une question rapide. C’est une session distincte : votre conversation principale et son contexte restent inchangés.
