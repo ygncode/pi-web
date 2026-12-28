@@ -55,7 +55,9 @@ def extract_body(text: str) -> str:
 
 
 def rewrite_paths(body: str) -> str:
-    return re.sub(r'(\(|src="|srcset=")user-docs/', r"\1../", body)
+    body = re.sub(r'(\(|src="|srcset=")user-docs/', r"\1../", body)
+    # Other files of the repository, such as LICENSE.
+    return re.sub(r"\]\((?!\.\./|#|[a-z]+:)", "](../../", body)
 
 
 def nav_line(current: str) -> str:
