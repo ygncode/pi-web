@@ -59,7 +59,7 @@ function copyInstall() {
         <button class="command" type="button" @click="copyInstall">
           <code>{{ INSTALL }}</code>
           <component :is="hasCopied ? Check : Copy" :size="16" aria-hidden="true" />
-          <span class="visually-hidden" aria-live="polite">{{ hasCopied ? 'Copied' : (themeConfig.ui?.copyCommand ?? 'Copy') }}</span>
+          <span class="visually-hidden" aria-live="polite">{{ hasCopied ? (themeConfig.ui?.copied ?? 'Copied') : (themeConfig.ui?.copyCommand ?? 'Copy') }}</span>
         </button>
         <p v-if="home.installNote" class="note">{{ home.installNote }}</p>
       </div>

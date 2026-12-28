@@ -1,56 +1,37 @@
 # Hoja de ruta
 
-pi-web está pensado para dos públicos:
+Lo que está previsto para pi-web, y lo que estaba previsto y ya está hecho. No hay fechas: pi-web se desarrolla en ratos libres.
 
-- **Para desarrolladores** — que viven en la terminal, pero quieren continuar sesiones desde el móvil, pasarlas a un servidor remoto o seguir de cerca tareas de larga duración desde cualquier lugar.
-- **Para quienes no son desarrolladores** — que solo quieren una aplicación de IA atractiva y funcional. Ábrela, escribe y disfruta. Sin terminal, sin SSH, sin complicaciones. Como las herramientas de IA más fáciles de usar, pero con libertad para elegir modelos y disfrutar del código abierto.
+## Hecho
 
-Esto es lo que viene.
-
----
-
-## Ahora (disponible)
-
-Todo lo que aparece en [la tabla de funciones](README.md#what-you-can-do-with-pi-web) ya está disponible.
-
-Funciones que antes estaban en esta hoja de ruta y ya se han lanzado:
+Estas funciones estaban en esta lista y ahora forman parte de pi-web:
 
 | Función | Qué hace |
 |---|---|
-| **Control / cola** ([#46](https://github.com/ygncode/pi-web/issues/46)) | Envía instrucciones de seguimiento mientras pi sigue en ejecución o deja mensajes en cola para el siguiente turno. |
-| **Programador** ([#44](https://github.com/ygncode/pi-web/issues/44)) | Programa prompts para que se ejecuten automáticamente — reuniones diarias, resúmenes matutinos, tareas recurrentes — desde la página `/schedules`. |
-| **Valores predeterminados de visualización configurables** ([#48](https://github.com/ygncode/pi-web/issues/48)) | Define la visibilidad preferida del razonamiento, las herramientas y sus resultados en todas las sesiones. |
-| **Diff de Git** (parte de [#47](https://github.com/ygncode/pi-web/issues/47)) | Consulta los cambios sin confirmar del árbol de trabajo en el modal de diff de la sesión, con comentarios de revisión. |
-| **`/compact`** ([#41](https://github.com/ygncode/pi-web/issues/41)) | Compacta una conversación larga desde el menú emergente del contexto o escribiendo `/compact`, sin necesidad de usar la terminal. |
+| **Indicaciones sobre la marcha / cola** ([#46](https://github.com/ygncode/pi-web/issues/46)) | Envía instrucciones adicionales mientras pi sigue en marcha, o pon mensajes en cola para el siguiente turno. |
+| **Programador** ([#44](https://github.com/ygncode/pi-web/issues/44)) | Programa prompts para que se ejecuten automáticamente (reuniones diarias, resúmenes matutinos, tareas periódicas) desde la página `/schedules`. |
+| **Valores de visualización configurables** ([#48](https://github.com/ygncode/pi-web/issues/48)) | Elige qué quieres ver del razonamiento, las herramientas y sus salidas en todas las sesiones. |
+| **Git diff** (parte de [#47](https://github.com/ygncode/pi-web/issues/47)) | Mira los cambios sin confirmar del árbol de trabajo en la ventana de diff de la sesión, con comentarios de revisión. |
+| **`/compact`** ([#41](https://github.com/ygncode/pi-web/issues/41)) | Compacta una conversación larga desde el panel emergente de contexto o escribiendo `/compact`, sin necesidad de terminal. |
 
----
-
-## Lo próximo
+## Lo siguiente
 
 | # | Función | Qué hace |
 |---|---|---|
-| [#50](https://github.com/ygncode/pi-web/issues/50) | **Bots de Telegram y Discord** | Chatea con pi a través de Telegram o Discord — ideal para usar asistentes personales cuando estás fuera de casa. |
-| [#49](https://github.com/ygncode/pi-web/issues/49) | **Estadísticas de uso** | Seguimiento de tokens entre sesiones, estimación de costes y analíticas — más allá del desglose por sesión del menú de sesión. |
+| [#50](https://github.com/ygncode/pi-web/issues/50) | **Bots de Telegram y Discord** | Chatea con pi desde Telegram o Discord, para tener un asistente personal allá donde vayas. |
+| [#49](https://github.com/ygncode/pi-web/issues/49) | **Estadísticas de uso** | Seguimiento de tokens entre sesiones, estimación de costes y análisis, más allá del desglose por sesión del menú de la sesión. |
 
----
-
-## Planificado
+## Previsto
 
 | # | Función | Qué hace |
 |---|---|---|
-| [#47](https://github.com/ygncode/pi-web/issues/47) | **Explorador de archivos** | Explora directamente el árbol de archivos del proyecto en pi-web. Es opcional, para que no estorbe. |
-| [#43](https://github.com/ygncode/pi-web/issues/43) | **Atajos personalizables** | Cambia cualquier atajo de teclado para que se ajuste a tu memoria muscular. |
+| [#47](https://github.com/ygncode/pi-web/issues/47) | **Explorador de archivos** | Explora el árbol de archivos del proyecto directamente en pi-web. Es opcional, así que no te estorba. |
+| [#43](https://github.com/ygncode/pi-web/issues/43) | **Atajos personalizables** | Reasigna todos los atajos de teclado a los que ya tienes por costumbre. |
 
----
+## El objetivo
 
-## Visión
+pi-web debe ser una buena forma de usar pi para todo el mundo: para quienes programan y viven en la terminal, y para quienes nunca abren una.
 
-El objetivo a largo plazo: pi-web debería ser **la interfaz para pi** — para todos.
+## Tu idea
 
-- **Quienes no son desarrolladores** lo abren como cualquier otra aplicación. Eligen un modelo. Escriben. Listo. Sin línea de comandos.
-- **Los desarrolladores** obtienen una integración profunda — transferencia remota, paneles de varias sesiones, navegación con contexto de Git y bots de mensajería.
-- **Todo el mundo** disfruta de libertad para elegir modelos, transparencia de código abierto y una interfaz diseñada con atención en cada detalle.
-
----
-
-> 💡 ¿Tienes alguna idea? [Abre una incidencia](https://github.com/ygncode/pi-web/issues/new) o participa en el debate.
+[Abre una issue](https://github.com/ygncode/pi-web/issues/new) antes de escribir código. pi-web está en una fase temprana y las pull requests solo son bienvenidas después de que hayamos hablado de ellas.

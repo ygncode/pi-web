@@ -9,6 +9,23 @@ const readEnglish = (file) =>
   JSON.parse(readFileSync(new URL(`../../user-docs/en/${file}`, import.meta.url), 'utf8'))
 const site = readEnglish('site.json')
 const HOME_IMAGE = { name: 'home', title: readEnglish('hero.json').text }
+const SEARCH_TEXTS = Object.fromEntries(
+  Object.entries(locales).flatMap(([code, { themeConfig: { ui } }]) =>
+    ui
+      ? [
+          [
+            code,
+            {
+              translations: {
+                button: { buttonText: ui.search, buttonAriaLabel: ui.search },
+                modal: { noResultsText: ui.noResults },
+              },
+            },
+          ],
+        ]
+      : [],
+  ),
+)
 const PAGE_IMAGES = Object.entries(site.pages).map(([doc, { nav }]) => ({
   name: doc === 'README' ? 'guide' : doc,
   title: nav,
@@ -100,11 +117,13 @@ export default defineConfig({
     const path = pageData.relativePath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '')
     const url = `${SITE_ORIGIN}${BASE}${path}`
     const isEnglishPage = PAGE_IMAGES.some(({ name }) => name === path)
+    const locale = locales[path.split('/')[0]] ?? locales.root
+    const hasMarkdown = locale.themeConfig.ui && pageData.frontmatter.layout !== 'home-page'
     const image = `${SITE_ORIGIN}${BASE}social/${isEnglishPage ? path : HOME_IMAGE.name}.png`
     const ogLocale = OG_LOCALES[pageData.relativePath.split('/')[0]] || 'en_US'
     return [
       ['link', { rel: 'canonical', href: url }],
-      ...(isEnglishPage
+      ...(hasMarkdown
         ? [['link', { rel: 'alternate', type: 'text/markdown', href: `${url}.md` }]]
         : []),
       ['meta', { property: 'og:image', content: image }],
@@ -122,10 +141,6 @@ export default defineConfig({
     logo: '/assets/icon.svg',
     // GitHub lives in the nav as a "Star" call-to-action (GitHubStar.vue), so no
     // duplicate social icon here.
-    search: { provider: 'local' },
-    footer: {
-      message:
-        'pi-web is a community project and not affiliated with pi. Released under the MIT License. <a href="/pi-web/llms.txt">llms.txt</a>',
-    },
+    search: { provider: 'local', options: { locales: SEARCH_TEXTS } },
   },
 })

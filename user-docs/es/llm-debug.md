@@ -1,16 +1,42 @@
-El usuario está instalando pi-web mediante
+# Deja que una IA arregle tu instalación
 
-- pi install npm:@ygncode/pi-web@beta
+Si pi-web no funciona, pi u otro agente de programación en ese ordenador suele poder averiguar por qué. Dale este mensaje:
 
-Lo cual ejecuta automáticamente [install.sh](https://raw.githubusercontent.com/ygncode/pi-web/refs/heads/main/install.sh) y configura pi.
+```text
+pi-web does not work on this computer. Read https://ygncode.github.io/pi-web/llm-debug.md
+and find out why. Ask me before you change anything.
+```
 
-Si el usuario tiene un problema, podría ser que la configuración de install.sh esté causando el problema. Puedes revisar y comprobar qué está pasando e indicar al usuario exactamente qué está causando el problema. Y pregúntale si quiere que lo arregles. Confirma siempre con el usuario.
+Tiene que ser un agente que pueda ejecutar comandos allí, como el propio pi. Un chat en una web solo puede adivinar.
 
-Para que el usuario pueda acceder a pi desde su móvil u otra red, la forma recomendada es usar tailscale y acceder desde la red de tailscale. Y el usuario tendrá que habilitar HTTPS en su panel de tailscale - https://login.tailscale.com/admin/dns
+## Notas para el agente
 
-Si no tienen tailscale instalado o no quieren usar tailscale, pueden ejecutar `/pi-web status` desde dentro de pi y obtener la ruta del binario, el estado del binario y el endpoint local desde el que pueden acceder a la aplicación. (`/pi-web path` imprime solo la ruta del binario.) Pero ten en cuenta que no podrán recibir las notificaciones push porque está en http.
+El usuario instaló pi-web con `pi install npm:@ygncode/pi-web@beta`. Eso ejecuta [install.sh](https://raw.githubusercontent.com/ygncode/pi-web/main/install.sh), o [install.ps1](https://raw.githubusercontent.com/ygncode/pi-web/main/install.ps1) en Windows. Dile al usuario qué falla y qué quieres hacer al respecto, y espera su visto bueno antes de cambiar nada. Nunca muestres el valor de `PI_WEB_TOKEN` ni de otras variables del archivo de entorno.
 
-En mac se configura [com.pi-web.plist](https://raw.githubusercontent.com/ygncode/pi-web/refs/heads/main/init/com.pi-web.plist)
-En linux se configura [pi-web.service](https://github.com/ygncode/pi-web/blob/main/init/pi-web.service)
+**Lo que tiene una instalación que funciona**
 
-En caso de que necesites depurar más a fondo y ver qué está pasando.
+- El programa: `~/.pi/agent/bin/pi-web`, o `/usr/local/bin/pi-web` en una instalación sin pi. `pi-web -version` muestra su versión.
+- Un archivo de estado mientras se ejecuta: `~/.pi/agent/pi-web/pi-web-state.json`, con el puerto, el ID del proceso y la dirección de Tailscale.
+- Una respuesta en `http://127.0.0.1:31415`. Un HTTP 401 está bien: significa que hay un Token configurado.
+- La carpeta `~/.pi/agent/sessions`. pi-web termina con un error hasta que pi la haya creado.
+- El archivo de entorno `~/.config/pi-web/env`, con `PI_WEB_TOKEN` y un `PATH` que contenga `pi`.
+
+**Cómo se inicia**
+
+| Sistema | Lo inicia | Registro |
+|---|---|---|
+| macOS | launchd, [com.pi-web.plist](https://raw.githubusercontent.com/ygncode/pi-web/main/init/com.pi-web.plist) | `/tmp/pi-web.error.log` |
+| Linux | servicio de usuario de systemd, [pi-web.service](https://raw.githubusercontent.com/ygncode/pi-web/main/init/pi-web.service) | `journalctl --user -u pi-web.service` |
+| Windows | clave Run, `~/.config/pi-web/pi-web-start.vbs` | Ninguno |
+
+**Comprobaciones, en este orden**
+
+1. ¿Se está ejecutando el proceso, y qué dicen las últimas líneas del registro?
+2. ¿El puerto lo usa pi-web u otro programa?
+3. ¿El servicio encuentra `pi`? Compara el `PATH` del archivo de entorno con `command -v pi`.
+4. Si solo fallan las conexiones desde otros dispositivos: ¿funciona `tailscale status`, aparece el puerto en `tailscale serve status`, y están activados MagicDNS y HTTPS en `https://login.tailscale.com/admin/dns`? En Linux, `tailscale serve` puede necesitar `sudo tailscale set --operator=$USER`.
+5. Si falta un modelo: ¿su inicio de sesión es una variable que solo está en los archivos del propio shell? En ese caso, también tiene que estar en el archivo de entorno.
+
+Al reiniciar pi-web se detienen las ejecuciones que haya iniciado. Si tú eres una de ellas, dile al usuario que lo reinicie con `/pi-web restart`.
+
+[Solución de problemas](troubleshooting.md) tiene las soluciones, y [Opciones, variables y archivos](configuration.md), todas las rutas.
