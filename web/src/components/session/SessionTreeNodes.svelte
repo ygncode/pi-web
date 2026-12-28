@@ -7,6 +7,7 @@
   import { buildTreePrefix } from '../../session/tree/session-tree.js';
   import { getTreeNodeDisplayHtml } from '../../session/render/session-format.js';
   import { extractContent } from '../../session/tree/session-filter.js';
+  import MachineSwitcher from '../machines/MachineSwitcher.svelte';
   import TreeNode from './TreeNode.svelte';
 
   // `model` falls back to context; tests/export inject it directly.
@@ -57,5 +58,5 @@
   {/each}
 </div>
 <div class="tree-status" id="tree-status">
-  {model.filteredNodes.length} / {model.flatNodes.length} entries
+  <span>{model.filteredNodes.length} / {model.flatNodes.length} entries</span><MachineSwitcher />
 </div>

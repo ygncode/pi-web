@@ -1,5 +1,7 @@
 <script>
-  // Header button and menu for choosing a machine. Takes no props: it reads
+  // Button and menu for choosing a machine. It is in the bottom row of every
+  // sidebar tab, next to the settings gear, and in the header, where session.css
+  // shows it only while the sidebar is not on screen. Takes no props: it reads
   // machinesStore, which App.svelte loads, and renders nothing until a machine
   // has been added. Opening the menu refreshes the statuses.
   // "All machines" only changes what the lists cover. Choosing a machine opens the
@@ -10,6 +12,8 @@
   import { t } from '../../shared/i18n.js';
   import { pageUrl } from '../../shared/machine.js';
   import { handleNavClick } from '../../shared/navigation.js';
+  import { matchesAction } from '../../shared/keybindings.js';
+  import { sessionRuntime } from '../../session/session-runtime.js';
   import {
     addMachineSheet,
     machinesStore,
@@ -41,11 +45,20 @@
     refreshMachines();
     // So that the sidebar is not empty when one of them is chosen.
     for (const entry of entries) loadMachineList(entry);
+    position = 'top:0;left:0';
     open = true;
     await tick();
     const rect = buttonEl.getBoundingClientRect();
+    // The drawer has a transform, so there a fixed menu is placed from its corner.
+    const origin = menuEl.getBoundingClientRect();
     const left = Math.max(8, Math.min(rect.left, window.innerWidth - menuEl.offsetWidth - 8));
-    position = `top:${rect.bottom + 4}px;left:${left}px`;
+    const fitsBelow = rect.bottom + 4 + menuEl.offsetHeight <= window.innerHeight - 8;
+    const spaceAbove = rect.top - 12;
+    const top = fitsBelow
+      ? rect.bottom + 4
+      : Math.max(8, rect.top - 4 - Math.min(menuEl.offsetHeight, spaceAbove));
+    position = `top:${top - origin.top}px;left:${left - origin.left}px`;
+    if (!fitsBelow) position += `;max-height:${spaceAbove}px`;
     (
       menuEl.querySelector('[aria-checked="true"]') || menuEl.querySelector('[role^="menuitem"]')
     ).focus();
@@ -71,6 +84,7 @@
       return;
     }
     open = false;
+    if (sessionRuntime.layout?.isMobileLayout?.()) sessionRuntime.layout.closeSidebar();
     handleNavClick(event, machineStartUrl(entry.id));
   }
 
@@ -103,6 +117,8 @@
       if (!menuEl?.contains(event.target) && !buttonEl?.contains(event.target)) open = false;
     };
     const onKeydown = (event) => {
+      // The button moves between the sidebar and the header.
+      if (matchesAction('toggle-sidebar', event)) open = false;
       if (event.key !== 'Escape') return;
       event.preventDefault();
       closeAndRefocus();
