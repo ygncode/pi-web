@@ -18,6 +18,8 @@ The root `README.md` and everything under `user-docs/en/` are the English source
   - `python3 scripts/build_readmes.py` — root `README.md` → `user-docs/readme/README.<lang>.md`
   - `python3 scripts/build_userdocs.py` — `user-docs/en/*.md` → `user-docs/<lang>/*.md`
   - Pass language codes to rebuild a subset, e.g. `python3 scripts/build_userdocs.py es ja`.
+  - `build_userdocs.py` translates only files whose English text has changed (`translated.json` in each language folder says which text each file was made from), and rejects a reply that changes links, code, headings or tables. The website puts a note on pages made from an older English text.
+  - Set the model with `PI_USERDOCS_MODEL` and `PI_README_MODEL`.
 - A new page needs an entry in `user-docs/en/site.json` (sidebar group, title, description). `python3 scripts/build_site.py` and `cd website && npm run build` check the links. `make docs-check` also opens every page in a browser and checks for empty space at the end and sideways scrolling. Texts of the home page are in `hero.json`.
 - Pictures and videos come from `scripts/docs-media/capture.mjs`, with invented sessions only. Never use a picture of real sessions.
 - To add a language: write the English first, add the code + native name to the `LANGS` (and `TRANSLATE_TARGET`) lists in both scripts and the nav, then run the scripts for the new code.

@@ -1,15 +1,15 @@
 # Kenapa pi-web?
 
-Saya agak ketagih dengan Claude Code. Saya sentiasa menggunakannya. Jika saya tidak duduk di hadapan komputer, saya memikirkannya. Saya rasa seperti tidak membakar token yang mencukupi. Ia adalah hari-hari awal Claude Code. Dan saya berfikir, kenapa saya tidak boleh menyambung dari telefon saya? Saya sediakan Termius dan saya tidak begitu menyukainya.
+Saya agak ketagih dengan Claude Code. Saya sentiasa menggunakannya. Kalau saya tak duduk depan komputer, saya tetap terfikir tentangnya. Rasa macam saya tak cukup membakar token. Masa itu zaman awal Claude Code. Dan saya terfikir, kenapa saya tak boleh sambung dari telefon? Saya pasang Termius, tapi saya tak berapa suka.
 
-Saya mula mencipta sendiri dan berhenti apabila Claude memperkenalkan aplikasi mudah alih Claude Code mereka.
+Saya mula bina sendiri, dan berhenti apabila Claude memperkenalkan aplikasi mudah alih Claude Code mereka.
 
-Kemudian saya mendapat cakera hernia dan saya tidak boleh melakukan apa-apa sangat. Masa berlalu dan saya berasa pulih sedikit dan saya mahu meneruskan projek Claude Code melalui web/pwa saya.
+Kemudian saya kena cakera tergelincir dan tak boleh buat banyak benda. Masa berlalu, saya rasa dah pulih sikit dan saya nak sambung projek Claude Code melalui web/pwa saya.
 
-Kemudian Claude Code mula melarang penggunaan di luar harness mereka sendiri. Dan saya rasa ia tidak berbaloi.
+Kemudian Claude Code mula mengharamkan penggunaan di luar harness mereka sendiri. Dan saya rasa ia tak berbaloi.
 
-Kemudian saya menemui pi.dev dan meneroka sedikit tetapi belum benar-benar mendalaminya. Saya membaca tentangnya, menonton video tentangnya dan memutuskan untuk mencuba sepenuhnya dan sekarang saya benar-benar minat dengan pi.
+Kemudian saya jumpa pi.dev dan terokai sedikit, tapi belum betul-betul mendalaminya. Saya baca tentangnya, tonton video mengenainya dan ambil keputusan untuk cuba sepenuhnya, dan sekarang saya memang dah jatuh hati dengan pi.
 
-Oleh kerana ia sumber terbuka, saya rasa ia berbaloi untuk dibangunkan. Saya mendapat pilihan pembekal yang berbeza juga. Saya juga rasa bergantung kepada satu pembekal/model seperti Anthropic/Claude adalah tidak mampan.
+Oleh sebab ia sumber terbuka, saya rasa ia berbaloi untuk dibina di atasnya. Saya juga dapat pilihan penyedia yang berbeza. Saya juga rasa bergantung pada satu penyedia/model seperti Anthropic/Claude tak boleh bertahan lama.
 
 Jadi saya membinanya di sini.

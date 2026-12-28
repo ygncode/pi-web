@@ -1,53 +1,131 @@
 {
-  "text": "Kendalikan agen coding pi Anda dari jarak jauh",
-  "tagline": "UI web dan PWA yang indah untuk pi — jelajahi, baca, dan lanjutkan sesi coding AI Anda dari browser apa pun, di perangkat apa pun.",
+  "title": "pi-web: pakai coding agent pi dari browser dan ponsel",
+  "description": "pi-web adalah antarmuka web gratis dan open source untuk coding agent pi. Baca, lanjutkan, dan mulai sesi pi dari browser apa pun, di ponsel atau di komputer lain.",
+  "text": "Bawa coding agent pi ke mana saja",
+  "tagline": "pi-web adalah antarmuka web untuk pi. Mulai bekerja di meja, pantau dari ponsel, dan pakai pi di semua komputer Anda dari satu halaman.",
+  "install": "pi install npm:@ygncode/pi-web@beta",
+  "installNote": "Gratis dan open source. Untuk macOS, Linux, dan Windows.",
   "actions": [
     {
-      "theme": "brand",
       "text": "Mulai",
       "to": "guide"
     },
     {
-      "theme": "alt",
-      "text": "Instal",
-      "to": "install"
-    },
-    {
-      "theme": "alt",
       "text": "Lihat di GitHub",
       "link": "https://github.com/ygncode/pi-web"
     }
   ],
-  "features": [
+  "demo": {
+    "desktop": "Sebuah pesan dikirim di pi-web, dan langkah-langkah jawabannya muncul satu per satu di panel sebelah kanan",
+    "phone": "Di ponsel, sebuah sesi dibuka dari daftar, pesan dikirim, dan langkah-langkah jawabannya ditampilkan"
+  },
+  "sections": [
     {
-      "icon": "📱",
-      "title": "Lanjutkan dari mana saja",
-      "details": "Lanjutkan sesi dari ponsel, tablet, atau komputer lain. Tanpa SSH, tanpa Termius — cukup buka browser Anda."
+      "title": "Jawaban dulu, setiap langkah cukup satu klik",
+      "text": "pi banyak membaca, menjalankan, dan mengedit sebelum menjawab. pi-web merangkum setiap proses dalam satu baris. Buka jika ingin melihat perintah, editan, dan apa yang gagal.",
+      "link_text": "Pantau pekerjaannya",
+      "to": "follow-work",
+      "alt": "Langkah-langkah sebuah proses di komputer dan ponsel: pencarian, editan, tes yang gagal, dan perbaikannya",
+      "pictures": [
+        "steps",
+        "phone-steps"
+      ]
     },
     {
-      "icon": "🗂️",
-      "title": "Ruang kerja multi-sesi",
-      "details": "Mulai pekerjaan di satu sesi sambil memantau stream sesi lain. Jelajahi per proyek, cari berdasarkan nama, temukan yang Anda butuhkan dengan cepat."
+      "title": "Semua sesi muat di saku",
+      "text": "Pindai kode untuk membuka sesi yang sedang aktif di ponsel. Tambahkan pi-web ke layar utama, dapatkan pemberitahuan saat pi selesai, dan balas dari mana saja.",
+      "link_text": "Pakai pi di ponsel",
+      "to": "phone",
+      "pictures": [
+        "phone",
+        "phone-projects",
+        "phone-machines"
+      ],
+      "alt": "pi-web di ponsel: obrolan, daftar proyek, dan proyek dari dua Mesin"
     },
     {
-      "icon": "🔓",
-      "title": "Open source & tidak terikat model",
-      "details": "pi sepenuhnya open source dan tidak terikat penyedia. Pilih model apa pun, ganti kapan pun Anda mau — Anda tidak terkunci pada satu vendor."
+      "title": "Tinjau kode sebelum di-commit",
+      "text": "Lihat apa yang berubah, komentari sebuah baris, dan kirim tinjauannya ke pi. Lalu minta commit dan pull request dari halaman yang sama.",
+      "link_text": "Tinjau perubahan",
+      "to": "review-changes",
+      "video": "review",
+      "alt": "Komentar ditulis pada baris yang berubah, tinjauan dikirim ke pi, dan pi memperbaiki kodenya"
     },
     {
-      "icon": "🔒",
-      "title": "Akses jarak jauh yang aman",
-      "details": "Autentikasi token bawaan sehingga Anda dapat membukanya di LAN atau melalui Tailscale tanpa khawatir."
+      "title": "Satu sesi mengelola sisanya",
+      "text": "Beri satu sesi beberapa tugas. Sesi itu memulai satu sesi untuk tiap tugas, memeriksa hasilnya, lalu melapor kepada Anda.",
+      "link_text": "Biarkan sesi bekerja sama",
+      "to": "manage-sessions",
+      "video": "sessions",
+      "alt": "Satu sesi memulai dua sesi lain di folder masing-masing. Keduanya melapor kembali, dan sesi pertama memeriksa hasil kerjanya"
     },
     {
-      "icon": "📤",
-      "title": "Simpan sesi Anda",
-      "details": "Unduh sesi apa pun sebagai JSONL."
+      "title": "Semua komputer dalam satu bilah samping",
+      "text": "Tambahkan laptop, desktop, dan server rumah Anda lewat Tailscale. Setiap sesi tetap berjalan di Mesinnya sendiri, dengan file dan alatnya sendiri.",
+      "link_text": "Hubungkan Mesin Anda",
+      "to": "machines",
+      "picture": "machines",
+      "alt": "Satu bilah samping berisi proyek dari dua Mesin, dan menu untuk beralih di antara keduanya"
+    }
+  ],
+  "moreTitle": "Dan untuk sisa hari Anda",
+  "more": [
+    {
+      "title": "Antrekan dan arahkan",
+      "text": "Tulis pesan berikutnya selagi pi bekerja. Pesan bisa menunggu giliran, atau langsung mengubah arah.",
+      "to": "chat#change-course-while-pi-works"
     },
     {
-      "icon": "🏠",
-      "title": "Ruang kerja AI pribadi Anda",
-      "details": "Instal layaknya PWA native dan jadikan asisten pribadi yang hidup di mesin Anda."
+      "title": "Jadwal",
+      "text": "Minta pi memeriksa cadangan pada malam hari, atau merangkum hari Anda pukul tujuh.",
+      "to": "schedules"
+    },
+    {
+      "title": "Terminal dan browser",
+      "text": "Sesi yang sama di keduanya. Mulai di satu, lanjutkan di yang lain.",
+      "to": "terminal"
+    },
+    {
+      "title": "File buatan pi",
+      "text": "Halaman, catatan, dan draf dalam satu daftar, lengkap dengan pratinjau.",
+      "to": "follow-work#open-the-files-pi-made"
+    },
+    {
+      "title": "Model apa pun yang dikenal pi",
+      "text": "Ganti model di tengah sesi. Tambahkan alat dengan server MCP.",
+      "to": "models-and-mcp"
+    },
+    {
+      "title": "Asisten pribadi",
+      "text": "Beri pi sebuah folder dan uraian tugas, tak hanya untuk kode.",
+      "to": "personal-assistant"
+    }
+  ],
+  "themes": {
+    "title": "Pilih warna Anda",
+    "text": "Empat tema ini sudah tersedia di aplikasi, dan situs ini memakai tema yang sama. Coba di sini. Anda juga bisa membuat tema sendiri, atau meminta pi membuatkannya."
+  },
+  "questionsTitle": "Sebelum memasang",
+  "questions": [
+    {
+      "question": "Apa itu pi?",
+      "answer": "Coding agent open source untuk terminal, dari [pi.dev](https://pi.dev). pi-web menambahkan antarmuka web. Anda memerlukan pi, dan login ke penyedia model di pi."
+    },
+    {
+      "question": "Apakah pi-web resmi?",
+      "answer": "Tidak. Ini proyek komunitas, gratis dan berlisensi MIT."
+    },
+    {
+      "question": "Ke mana kode saya pergi?",
+      "answer": "Tetap di komputer Anda. pi mengirim apa yang dibacanya untuk sebuah tugas ke penyedia model yang Anda pilih, sama seperti di terminal. pi-web tidak punya server maupun analitik. [Selengkapnya tentang keamanan](/security)"
+    },
+    {
+      "question": "Apakah saya perlu Tailscale?",
+      "answer": "Hanya untuk membuka pi-web di perangkat lain. Ini cara aman yang paling mudah. Jaringan lokal atau tunnel SSH juga bisa. [Bandingkan caranya](/remote-access)"
+    },
+    {
+      "question": "Apakah sudah selesai dikembangkan?",
+      "answer": "Masih versi beta. Versi baru sering dirilis, dan bisa saja ada yang rusak."
     }
   ]
 }

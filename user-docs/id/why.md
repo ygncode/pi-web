@@ -1,15 +1,15 @@
-# Mengapa pi-web?
+# Kenapa pi-web?
 
-Saya agak kecanduan Claude Code. Saya selalu menggunakannya. Jika saya tidak sedang duduk di depan komputer, saya memikirkannya. Saya merasa seperti tidak membakar cukup token. Itu adalah masa-masa awal Claude Code. Dan saya berpikir, mengapa saya tidak bisa melanjutkan dari ponsel saya? Saya menyiapkan Termius dan saya tidak terlalu menyukainya.
+Saya agak kecanduan Claude Code. Saya selalu memakainya. Kalau sedang tidak di depan komputer, saya tetap memikirkannya. Rasanya token yang saya habiskan masih kurang. Waktu itu masa-masa awal Claude Code. Lalu saya berpikir, kenapa saya tidak bisa melanjutkannya dari ponsel? Saya memasang Termius, tapi kurang suka.
 
-Saya mulai membuat milik saya sendiri dan berhenti ketika Claude memperkenalkan aplikasi seluler Claude Code mereka.
+Saya mulai membuat versi saya sendiri, lalu berhenti ketika Claude merilis aplikasi seluler Claude Code.
 
-Kemudian saya mengalami herniated disc dan saya benar-benar tidak bisa melakukan banyak hal. Waktu berlalu dan saya merasa sedikit pulih dan saya ingin melanjutkan proyek Claude Code via web/pwa saya.
+Kemudian saya kena saraf terjepit dan tidak bisa berbuat banyak. Waktu berlalu, kondisi saya agak membaik, dan saya ingin melanjutkan proyek Claude Code via web/pwa saya.
 
-Lalu Claude Code mulai melarang penggunaan di luar harness mereka sendiri. Dan saya merasa itu tidak sepadan.
+Lalu Claude Code mulai melarang pemakaian di luar harness mereka sendiri. Saya merasa proyek itu jadi tidak sepadan.
 
-Kemudian saya menemukan pi.dev dan menjelajah sedikit tetapi belum benar-benar mendalaminya. Saya membaca tentangnya, menonton video tentangnya dan memutuskan untuk mencobanya sepenuhnya dan sekarang saya sepenuhnya menyukai pi.
+Kemudian saya menemukan pi.dev dan sempat menjelajahinya sedikit, tapi belum benar-benar mendalaminya. Saya membaca tentangnya, menonton videonya, lalu memutuskan untuk mencobanya sungguh-sungguh, dan sekarang saya benar-benar keranjingan pi.
 
-Karena ini open source, saya merasa ini layak untuk dibangun. Saya juga mendapatkan berbagai pilihan provider. Saya juga merasa bahwa bergantung pada satu provider/model seperti Anthropic/Claude tidaklah berkelanjutan.
+Karena pi open source, menurut saya layak untuk membangun sesuatu di atasnya. Saya juga mendapat beragam pilihan provider. Saya juga merasa bergantung pada satu provider/model seperti Anthropic/Claude tidak bisa bertahan dalam jangka panjang.
 
 Jadi saya membangunnya di sini.

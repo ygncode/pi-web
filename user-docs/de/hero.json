@@ -1,53 +1,131 @@
 {
-  "text": "Steuere deinen pi Coding-Agenten aus der Ferne",
-  "tagline": "Eine schöne Web-Oberfläche und PWA für pi — durchsuche, lies und setze deine KI-Coding-Sitzungen in jedem Browser und auf jedem Gerät fort.",
+  "title": "pi-web: den Coding-Agenten pi in Browser und Handy nutzen",
+  "description": "pi-web ist eine kostenlose Open-Source-Weboberfläche für den Coding-Agenten pi. Lies, starte und setze pi-Sitzungen in jedem Browser fort, auf dem Handy oder auf einem anderen Rechner.",
+  "text": "Nimm deinen Coding-Agenten pi mit",
+  "tagline": "pi-web ist eine Weboberfläche für pi. Starte die Arbeit am Schreibtisch, verfolge sie am Handy und nutze pi auf all deinen Rechnern von einer einzigen Seite aus.",
+  "install": "pi install npm:@ygncode/pi-web@beta",
+  "installNote": "Kostenlos und Open Source. Für macOS, Linux und Windows.",
   "actions": [
     {
-      "theme": "brand",
       "text": "Loslegen",
       "to": "guide"
     },
     {
-      "theme": "alt",
-      "text": "Installieren",
-      "to": "install"
-    },
-    {
-      "theme": "alt",
       "text": "Auf GitHub ansehen",
       "link": "https://github.com/ygncode/pi-web"
     }
   ],
-  "features": [
+  "demo": {
+    "desktop": "In pi-web wird eine Nachricht gesendet, und die Schritte der Antwort erscheinen nacheinander in einem Bereich rechts",
+    "phone": "Auf einem Handy wird eine Sitzung aus der Liste geöffnet, eine Nachricht gesendet und die Schritte der Antwort werden angezeigt"
+  },
+  "sections": [
     {
-      "icon": "📱",
-      "title": "Von überall weitermachen",
-      "details": "Setze eine Sitzung auf deinem Smartphone, Tablet oder einem anderen Computer fort. Kein SSH, kein Termius — öffne einfach deinen Browser."
+      "title": "Erst die Antwort, jeder Schritt einen Klick entfernt",
+      "text": "pi liest, führt aus und bearbeitet viel, bevor es antwortet. pi-web fasst jeden Durchlauf in einer Zeile zusammen. Öffne sie, wenn du die Befehle, die Änderungen und die Fehler sehen willst.",
+      "link_text": "Die Arbeit verfolgen",
+      "to": "follow-work",
+      "alt": "Die Schritte eines Durchlaufs auf Rechner und Handy: Suchen, Änderungen, ein fehlgeschlagener Test und die Korrektur",
+      "pictures": [
+        "steps",
+        "phone-steps"
+      ]
     },
     {
-      "icon": "🗂️",
-      "title": "Arbeitsbereich für mehrere Sitzungen",
-      "details": "Starte die Arbeit in einer Sitzung, während du eine andere live mitverfolgst. Stöbere nach Projekt, suche nach Namen und finde schnell, was du brauchst."
+      "title": "Deine Sitzungen passen in die Hosentasche",
+      "text": "Scanne einen Code, um die aktuelle Sitzung auf dem Handy zu öffnen. Füge pi-web zum Home-Bildschirm hinzu, erhalte eine Nachricht, wenn pi fertig ist, und antworte von überall.",
+      "link_text": "pi am Handy nutzen",
+      "to": "phone",
+      "pictures": [
+        "phone",
+        "phone-projects",
+        "phone-machines"
+      ],
+      "alt": "pi-web auf einem Handy: ein Chat, die Liste der Projekte und die Projekte von zwei Rechnern"
     },
     {
-      "icon": "🔓",
-      "title": "Open Source & modellunabhängig",
-      "details": "pi ist vollständig Open Source und anbieterunabhängig. Wähle ein beliebiges Modell und wechsle, wann immer du möchtest — du bist an keinen Anbieter gebunden."
+      "title": "Code prüfen, bevor er committet wird",
+      "text": "Sieh, was sich geändert hat, kommentiere eine Zeile und sende das Review an pi. Fordere dann auf derselben Seite den Commit und den Pull-Request an.",
+      "link_text": "Änderungen prüfen",
+      "to": "review-changes",
+      "video": "review",
+      "alt": "Eine geänderte Zeile wird kommentiert, das Review an pi gesendet, und pi korrigiert den Code"
     },
     {
-      "icon": "🔒",
-      "title": "Sicherer Fernzugriff",
-      "details": "Integrierte Token-Authentifizierung, damit du es unbesorgt in deinem LAN oder über Tailscale bereitstellen kannst."
+      "title": "Eine Sitzung steuert die anderen",
+      "text": "Gib einer Sitzung mehrere Aufgaben. Sie startet für jede eine eigene Sitzung, prüft die Ergebnisse und berichtet dir.",
+      "link_text": "Sitzungen zusammenarbeiten lassen",
+      "to": "manage-sessions",
+      "video": "sessions",
+      "alt": "Eine Sitzung startet zwei weitere in eigenen Ordnern. Beide melden sich zurück, und die erste Sitzung prüft ihre Arbeit"
     },
     {
-      "icon": "📤",
-      "title": "Behalte deine Sitzungen",
-      "details": "Lade jede Sitzung als JSONL herunter."
+      "title": "Alle Rechner in einer Seitenleiste",
+      "text": "Füge Laptop, Desktop-PC und Heimserver über Tailscale hinzu. Jede Sitzung läuft weiter auf ihrem eigenen Rechner, mit dessen Dateien und Werkzeugen.",
+      "link_text": "Rechner verbinden",
+      "to": "machines",
+      "picture": "machines",
+      "alt": "Eine Seitenleiste mit den Projekten von zwei Rechnern und dem Menü zum Wechseln zwischen ihnen"
+    }
+  ],
+  "moreTitle": "Und für den restlichen Tag",
+  "more": [
+    {
+      "title": "Warteschlange und Lenken",
+      "text": "Schreib die nächste Nachricht, während pi arbeitet. Sie wartet, bis sie an der Reihe ist, oder ändert sofort die Richtung.",
+      "to": "chat#change-course-while-pi-works"
     },
     {
-      "icon": "🏠",
-      "title": "Dein persönlicher KI-Arbeitsbereich",
-      "details": "Installiere es wie eine native PWA und mach daraus einen persönlichen Assistenten, der auf deinem Rechner zu Hause ist."
+      "title": "Zeitpläne",
+      "text": "Lass pi nachts das Backup prüfen oder um sieben deinen Tag zusammenfassen.",
+      "to": "schedules"
+    },
+    {
+      "title": "Terminal und Browser",
+      "text": "Dieselben Sitzungen in beiden. Beginne im einen, mach im anderen weiter.",
+      "to": "terminal"
+    },
+    {
+      "title": "Von pi erstellte Dateien",
+      "text": "Seiten, Notizen und Entwürfe in einer Liste, mit Vorschau.",
+      "to": "follow-work#open-the-files-pi-made"
+    },
+    {
+      "title": "Jedes Modell, das pi kennt",
+      "text": "Wechsle das Modell mitten in der Sitzung. Ergänze Werkzeuge mit MCP-Servern.",
+      "to": "models-and-mcp"
+    },
+    {
+      "title": "Ein persönlicher Assistent",
+      "text": "Gib pi einen Ordner und eine Stellenbeschreibung, nicht nur für Code.",
+      "to": "personal-assistant"
+    }
+  ],
+  "themes": {
+    "title": "Wähle deine Farben",
+    "text": "Diese vier Themes sind in der App enthalten, und diese Website nutzt dieselben. Probier sie hier aus. Du kannst auch eigene schreiben oder pi darum bitten."
+  },
+  "questionsTitle": "Vor der Installation",
+  "questions": [
+    {
+      "question": "Was ist pi?",
+      "answer": "Ein Open-Source-Coding-Agent für das Terminal von [pi.dev](https://pi.dev). pi-web ergänzt ihn um eine Weboberfläche. Du brauchst pi und in pi eine Anmeldung bei einem Modellanbieter."
+    },
+    {
+      "question": "Ist pi-web offiziell?",
+      "answer": "Nein. Es ist ein Community-Projekt, kostenlos und unter der MIT-Lizenz."
+    },
+    {
+      "question": "Was passiert mit meinem Code?",
+      "answer": "Er bleibt auf deinem Rechner. pi sendet, was es für eine Aufgabe liest, an den Anbieter des gewählten Modells, genau wie im Terminal. pi-web hat keinen Server und keine Analyse-Tools. [Mehr zur Sicherheit](/security)"
+    },
+    {
+      "question": "Brauche ich Tailscale?",
+      "answer": "Nur, um pi-web auf einem anderen Gerät zu öffnen. Es ist der einfachste sichere Weg. Ein lokales Netzwerk oder ein SSH-Tunnel gehen auch. [Die Wege vergleichen](/remote-access)"
+    },
+    {
+      "question": "Ist es fertig?",
+      "answer": "Es ist in der Beta. Neue Versionen erscheinen oft, und etwas kann kaputtgehen."
     }
   ]
 }

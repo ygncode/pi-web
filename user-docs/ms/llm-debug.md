@@ -1,16 +1,42 @@
-Pengguna sedang memasang pi-web melalui
+# Biar AI baiki pemasangan anda
 
-- pi install npm:@ygncode/pi-web@beta
+Jika pi-web tidak berfungsi, pi atau ejen pengekodan lain pada komputer itu selalunya boleh mencari puncanya. Berikan mesej ini kepadanya:
 
-Yang mana ia secara automatik menjalankan [install.sh](https://raw.githubusercontent.com/ygncode/pi-web/refs/heads/main/install.sh) dan menyediakan pi.
+```text
+pi-web does not work on this computer. Read https://ygncode.github.io/pi-web/llm-debug.md
+and find out why. Ask me before you change anything.
+```
 
-Jika pengguna menghadapi masalah, mungkin persediaan install.sh yang menyebabkan masalah. Anda boleh menyemak dan memeriksa apa yang berlaku serta memberitahu pengguna apa sebenarnya yang menyebabkan masalah tersebut. Dan tanya sama ada mereka mahu anda membetulkannya. Sentiasa sahkan dengan pengguna.
+Ia mestilah ejen yang boleh menjalankan arahan di komputer itu, seperti pi sendiri. Laman web sembang hanya boleh meneka.
 
-Untuk membolehkan pengguna mengakses pi pada telefon bimbit atau rangkaian lain, cara yang disyorkan ialah menggunakan Tailscale dan mengaksesnya melalui rangkaian Tailscale. Pengguna juga perlu mendayakan HTTPS dalam papan pemuka Tailscale mereka - https://login.tailscale.com/admin/dns
+## Nota untuk ejen
 
-Jika mereka tidak memasang Tailscale atau tidak mahu menggunakan Tailscale, mereka boleh menjalankan `/pi-web status` dari dalam pi untuk mendapatkan laluan binari, status binari dan titik akhir setempat yang boleh mereka akses aplikasi tersebut. (`/pi-web path` hanya mencetak laluan binari.) Tetapi perlu diingat, mereka tidak akan dapat menerima notifikasi tolak kerana ia menggunakan http.
+Pengguna memasang pi-web dengan `pi install npm:@ygncode/pi-web@beta`. Arahan itu menjalankan [install.sh](https://raw.githubusercontent.com/ygncode/pi-web/main/install.sh), atau [install.ps1](https://raw.githubusercontent.com/ygncode/pi-web/main/install.ps1) pada Windows. Beritahu pengguna apa masalahnya dan apa yang anda mahu buat, dan tunggu persetujuan mereka sebelum mengubah apa-apa. Jangan sekali-kali paparkan nilai `PI_WEB_TOKEN` atau pemboleh ubah lain dalam fail persekitaran.
 
-Pada macOS ia disediakan melalui [com.pi-web.plist](https://raw.githubusercontent.com/ygncode/pi-web/refs/heads/main/init/com.pi-web.plist)
-Pada Linux ia disediakan melalui [pi-web.service](https://github.com/ygncode/pi-web/blob/main/init/pi-web.service)
+**Apa yang ada pada pemasangan yang berfungsi**
 
-Sekiranya anda perlu menyahpepijat dengan lebih lanjut dan melihat apa yang berlaku.
+- Program: `~/.pi/agent/bin/pi-web`, atau `/usr/local/bin/pi-web` untuk pemasangan tanpa pi. `pi-web -version` memaparkan versinya.
+- Fail keadaan semasa ia berjalan: `~/.pi/agent/pi-web/pi-web-state.json`, dengan port, ID proses dan alamat Tailscale.
+- Jawapan pada `http://127.0.0.1:31415`. HTTP 401 tidak mengapa: ia bermaksud token telah ditetapkan.
+- Folder `~/.pi/agent/sessions`. pi-web akan keluar dengan ralat selagi pi belum menciptanya.
+- Fail persekitaran `~/.config/pi-web/env`, dengan `PI_WEB_TOKEN` dan `PATH` yang mengandungi `pi`.
+
+**Cara ia dimulakan**
+
+| Sistem | Dimulakan oleh | Log |
+|---|---|---|
+| macOS | launchd, [com.pi-web.plist](https://raw.githubusercontent.com/ygncode/pi-web/main/init/com.pi-web.plist) | `/tmp/pi-web.error.log` |
+| Linux | perkhidmatan pengguna systemd, [pi-web.service](https://raw.githubusercontent.com/ygncode/pi-web/main/init/pi-web.service) | `journalctl --user -u pi-web.service` |
+| Windows | kunci Run, `~/.config/pi-web/pi-web-start.vbs` | Tiada |
+
+**Semakan, mengikut urutan ini**
+
+1. Adakah prosesnya berjalan, dan apakah baris-baris terakhir dalam log?
+2. Adakah port itu digunakan oleh pi-web, atau oleh program lain?
+3. Bolehkah perkhidmatan itu mencari `pi`? Bandingkan `PATH` dalam fail persekitaran dengan `command -v pi`.
+4. Jika hanya peranti lain yang tidak boleh bersambung: adakah `tailscale status` berfungsi, adakah `tailscale serve status` menyenaraikan port itu, dan adakah MagicDNS dan HTTPS diaktifkan di `https://login.tailscale.com/admin/dns`? Pada Linux, `tailscale serve` mungkin memerlukan `sudo tailscale set --operator=$USER`.
+5. Jika ada model yang hilang: adakah log masuknya berupa pemboleh ubah yang hanya terdapat dalam fail shell sendiri? Jika ya, ia perlu ada dalam fail persekitaran juga.
+
+Memulakan semula pi-web akan menghentikan larian yang dimulakannya. Jika anda salah satu daripadanya, minta pengguna memulakannya semula dengan `/pi-web restart`.
+
+[Selesaikan masalah biasa](troubleshooting.md) mengandungi penyelesaiannya, dan [Pilihan, pemboleh ubah dan fail](configuration.md) menyenaraikan semua laluan.

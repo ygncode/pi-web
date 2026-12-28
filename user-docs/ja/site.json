@@ -1,0 +1,197 @@
+{
+  "groups": [
+    {
+      "title": "はじめに",
+      "pages": [
+        "README",
+        "install",
+        "phone",
+        "remote-access"
+      ]
+    },
+    {
+      "title": "pi-web を使う",
+      "pages": [
+        "chat",
+        "follow-work",
+        "review-changes",
+        "sessions",
+        "manage-sessions",
+        "terminal",
+        "schedules",
+        "machines",
+        "personal-assistant"
+      ]
+    },
+    {
+      "title": "自分好みに設定する",
+      "pages": [
+        "models-and-mcp",
+        "customize",
+        "pi-web-ctl"
+      ]
+    },
+    {
+      "title": "リファレンス",
+      "pages": [
+        "keyboard-shortcuts",
+        "configuration",
+        "security"
+      ]
+    },
+    {
+      "title": "ヘルプ",
+      "pages": [
+        "troubleshooting",
+        "llm-debug",
+        "roadmap",
+        "why"
+      ]
+    }
+  ],
+  "ui": {
+    "docs": "ドキュメント",
+    "onThisPage": "このページの内容",
+    "copyPage": "ページをコピー",
+    "copied": "コピーしました",
+    "viewMarkdown": "Markdown で表示",
+    "askTitle": "pi-web について AI に聞く",
+    "askHint": "このドキュメントを参照する質問を入力した新しいチャットを開きます。",
+    "askPageTitle": "AI に聞く",
+    "pasteHint": "質問をコピーするので、そこに貼り付けてください",
+    "play": "動画を再生",
+    "pause": "動画を一時停止",
+    "enlarge": "画像を拡大",
+    "close": "閉じる",
+    "prompt": "{llms} と、そこからリンクされているページを読んでください。そのうえで、pi-web とは何か、何ができるのか、どうセットアップするのかを説明してください。まず短くまとめてから、何に使いたいかを私に聞いてください。",
+    "pagePrompt": "{page} を読んでください（pi-web ドキュメントの一部です。全体の概要: {llms}）。内容を簡単に説明してから、何をしたいかを私に聞いてください。",
+    "copyCommand": "インストールコマンドをコピー",
+    "package": "パッケージ",
+    "previousPage": "前のページ",
+    "nextPage": "次のページ",
+    "menu": "メニュー",
+    "returnToTop": "トップに戻る",
+    "changeLanguage": "言語を変更",
+    "search": "検索",
+    "noResults": "一致する結果がありません:",
+    "footer": "pi-web はコミュニティによるプロジェクトで、pi とは提携していません。MIT License で公開しています。",
+    "outdated": "この翻訳よりも英語版のページのほうが新しい場合があります。[英語で読む]({page})"
+  },
+  "pages": {
+    "README": {
+      "nav": "使い始める",
+      "title": "pi の Web インターフェース pi-web を使い始める",
+      "description": "コマンド 1 つで pi-web をインストールし、pi のセッションをブラウザーやスマートフォンで開きましょう。やりたいことに合ったガイドも見つかります。"
+    },
+    "install": {
+      "nav": "Install",
+      "title": "Install pi-web on macOS, Linux and Windows",
+      "description": "Install, update and remove pi-web on macOS, Linux and Windows: through pi, with a script, as a download or from source."
+    },
+    "phone": {
+      "nav": "スマートフォンで pi を使う",
+      "title": "iPhone、iPad、Android でコーディングエージェント pi を使う",
+      "description": "コーディングエージェント pi のセッションを、スマートフォンやタブレットで読んで続けられます。Tailscale で接続し、コードを読み取り、アプリを追加して、通知を受け取りましょう。"
+    },
+    "remote-access": {
+      "nav": "リモートアクセス",
+      "title": "Tailscale、ローカルネットワーク、SSH で pi にリモートアクセス",
+      "description": "別の端末から pi-web を開く方法は 3 つあります。Tailscale と HTTPS、ローカルネットワーク、SSH トンネルです。それぞれでできることとできないことを説明します。"
+    },
+    "why": {
+      "nav": "pi-web を作った理由",
+      "title": "pi-web を作った理由",
+      "description": "開発者本人が語る pi-web の誕生秘話。特定のプロバイダーに頼らず、席を離れてもコーディングのセッションを続けるために。"
+    },
+    "chat": {
+      "nav": "pi とチャット",
+      "title": "ブラウザーで pi とチャット: キュー、ステアリング、画像",
+      "description": "ブラウザーから pi にメッセージや画像を送り、作業中にキューに追加したり方向を修正したりできます。コマンドやスキルの利用、モデルの切り替え、コンテキストの圧縮も可能です。"
+    },
+    "follow-work": {
+      "nav": "作業を追う",
+      "title": "コーディングエージェントの作業を順を追って確認する",
+      "description": "pi-web では、エージェントの 1 回の作業が 1 行で表示されます。開くとすべてのコマンド、編集、思考を確認でき、pi が作ったファイルはアーティファクトにまとまっています。"
+    },
+    "review-changes": {
+      "nav": "変更をレビュー",
+      "title": "コミット前に AI エージェントのコード変更をレビューする",
+      "description": "未コミットの変更を差分で確認し、行にコメントしてレビューを pi に送れます。そのまま pi-web からコミット、プッシュ、プルリクエストの作成もできます。"
+    },
+    "sessions": {
+      "nav": "セッションを管理",
+      "title": "pi のセッションを検索、フォーク、アーカイブ、ダウンロードする",
+      "description": "pi のセッションをプロジェクトと名前で検索し、アウトラインで移動できます。会話のフォーク、クローン、アーカイブ、削除、ダウンロードも可能です。"
+    },
+    "manage-sessions": {
+      "nav": "セッションから他を管理",
+      "title": "1 つの pi セッションに他のセッションを管理させる",
+      "description": "1 つの pi セッションから他のセッションを開始して作業を割り振り、報告を受け取って確認できます。他のマシンでも使えます。プロンプト例、コマンド、制限を紹介します。"
+    },
+    "terminal": {
+      "nav": "ターミナルとブラウザー",
+      "title": "pi のセッションをブラウザーやターミナルで続ける",
+      "description": "ターミナルで始めた pi のセッションをブラウザーで続けたり、その逆もできます。pi-web が 1 つのセッションを両方で開いておく仕組みを説明します。"
+    },
+    "schedules": {
+      "nav": "スケジュール",
+      "title": "コーディングエージェント pi をスケジュール実行する",
+      "description": "1 時間ごと、毎日、毎週、または cron 式で pi にプロンプトを送れます。誰も見ていなくてもうまく動く指示の書き方も紹介します。"
+    },
+    "machines": {
+      "nav": "複数のマシン",
+      "title": "複数のコンピューターの pi を 1 つのページで使う",
+      "description": "デスクトップ、ノートパソコン、自宅サーバーを 1 つの pi-web にまとめましょう。すべてのセッションを 1 つのサイドバーで確認して続けられ、全マシンの更新も 1 か所でできます。"
+    },
+    "personal-assistant": {
+      "nav": "パーソナルアシスタント",
+      "title": "pi を自分専用の AI アシスタントにする",
+      "description": "pi にフォルダーと AGENTS.md ファイルを与えれば、自分のコンピューターで動くパーソナルアシスタントになります。好きなモデルを選んで、スマートフォンから使えます。"
+    },
+    "models-and-mcp": {
+      "nav": "モデルと MCP",
+      "title": "pi のモデル選択と MCP サーバーの追加",
+      "description": "pi-web の設定ページで、pi のデフォルトのモデルと思考レベルを設定し、MCP サーバーを追加、編集、無効化できます。"
+    },
+    "customize": {
+      "nav": "テーマとフォント",
+      "title": "pi-web のテーマ、フォント、言語と、テーマの作り方",
+      "description": "組み込みテーマを切り替えたり、数行の CSS を書くか pi に頼んで独自のテーマを作ったりできます。フォントと 14 の言語も選べます。"
+    },
+    "pi-web-ctl": {
+      "nav": "pi-web-ctl",
+      "title": "pi-web-ctl で pi やスクリプトから pi-web を操作する",
+      "description": "セッションの開始、スケジュールの追加、設定の変更を、普段の言葉で pi に頼めます。pi-web-ctl コマンドを使えば、自分のスクリプトからも実行できます。"
+    },
+    "keyboard-shortcuts": {
+      "nav": "キーボードショートカット",
+      "title": "pi-web のキーボードショートカット",
+      "description": "pi-web の全キーボードショートカット: 画面の移動、メッセージ欄、キュー内のメッセージ、アクティビティ表示、メニュー、ダイアログ。"
+    },
+    "configuration": {
+      "nav": "設定",
+      "title": "pi-web のオプション、環境変数、ファイル",
+      "description": "コマンドラインオプション、環境変数、pi-web が読み書きするファイル、バックアップすべきもの、画像とメッセージの制限。"
+    },
+    "security": {
+      "nav": "セキュリティ",
+      "title": "pi-web は安全？ アクセス、トークン、外部に送られる情報",
+      "description": "誰があなたの pi-web を開けるのか、トークンを持つ人に何ができるのか、pi-web がどこに接続するのか、安全に保つにはどうすればよいかを説明します。"
+    },
+    "troubleshooting": {
+      "nav": "トラブルシューティング",
+      "title": "pi-web が動かない？ よくある問題の解決方法",
+      "description": "ページが開かない、スマートフォンから接続できない、モデルが表示されない、通知が届かない。何をどの順で確認すればよいかを説明します。"
+    },
+    "llm-debug": {
+      "nav": "AI に直してもらう",
+      "title": "pi-web のインストールの問題を AI に直してもらう",
+      "description": "コーディングエージェントに送るメッセージと、エージェント向けのメモです。正常な pi-web の状態と、最初に確認すべきことをまとめています。"
+    },
+    "roadmap": {
+      "nav": "ロードマップ",
+      "title": "pi-web のロードマップ",
+      "description": "pi-web で予定していること、最近完了したこと、アイデアの提案方法。"
+    }
+  }
+}

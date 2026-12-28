@@ -1,16 +1,42 @@
-用户正在通过以下方式安装 pi-web
+# 让 AI 修复你的安装
 
-- pi install npm:@ygncode/pi-web@beta
+如果 pi-web 无法工作，那台电脑上的 pi 或其他编程智能体通常能查出原因。把这段话发给它：
 
-这会自动运行 [install.sh](https://raw.githubusercontent.com/ygncode/pi-web/refs/heads/main/install.sh) 并设置 pi。
+```text
+pi-web does not work on this computer. Read https://ygncode.github.io/pi-web/llm-debug.md
+and find out why. Ask me before you change anything.
+```
 
-如果用户遇到问题，可能是 install.sh 的设置导致了问题。你可以查看并检查发生了什么，然后告诉用户究竟是什么导致了问题。并询问他们是否需要你来修复。务必先与用户确认。
+它必须是能在那台电脑上执行命令的智能体，比如 pi 本身。聊天网站只能靠猜。
 
-为了让用户能够在手机或其他网络上访问 pi，推荐的方式是使用 Tailscale，并从 Tailscale 网络访问。用户还需要在其 Tailscale 仪表板中启用 HTTPS —— https://login.tailscale.com/admin/dns
+## 给智能体的说明
 
-如果他们还没有安装 Tailscale，或者不想使用 Tailscale，他们可以在 pi 内运行 `/pi-web status`，获取二进制文件路径、二进制文件的状态以及可以访问应用的本地端点。（`/pi-web path` 只打印二进制文件路径。）但要注意，由于是 http，他们将无法收到推送通知。
+用户是用 `pi install npm:@ygncode/pi-web@beta` 安装 pi-web 的。这会运行 [install.sh](https://raw.githubusercontent.com/ygncode/pi-web/main/install.sh)，在 Windows 上则运行 [install.ps1](https://raw.githubusercontent.com/ygncode/pi-web/main/install.ps1)。告诉用户哪里出了问题、你打算怎么处理，并在改动任何东西之前等用户同意。绝对不要打印 `PI_WEB_TOKEN` 的值，也不要打印环境文件中其他变量的值。
 
-在 macOS 上，它设置的是 [com.pi-web.plist](https://raw.githubusercontent.com/ygncode/pi-web/refs/heads/main/init/com.pi-web.plist)
-在 Linux 上，它设置的是 [pi-web.service](https://github.com/ygncode/pi-web/blob/main/init/pi-web.service)
+**正常的安装应该有这些**
 
-以防你需要进一步调试并查看发生了什么。
+- 程序：`~/.pi/agent/bin/pi-web`，不通过 pi 安装时则是 `/usr/local/bin/pi-web`。`pi-web -version` 会打印它的版本。
+- 运行时的状态文件：`~/.pi/agent/pi-web/pi-web-state.json`，里面有端口、进程 ID 和 Tailscale 地址。
+- `http://127.0.0.1:31415` 有响应。返回 HTTP 401 也没问题：这表示设置了令牌。
+- 文件夹 `~/.pi/agent/sessions`。在 pi 创建它之前，pi-web 会报错退出。
+- 环境文件 `~/.config/pi-web/env`，其中有 `PI_WEB_TOKEN`，以及包含 `pi` 的 `PATH`。
+
+**它是怎么启动的**
+
+| 系统 | 启动方式 | 日志 |
+|---|---|---|
+| macOS | launchd，[com.pi-web.plist](https://raw.githubusercontent.com/ygncode/pi-web/main/init/com.pi-web.plist) | `/tmp/pi-web.error.log` |
+| Linux | systemd 用户服务，[pi-web.service](https://raw.githubusercontent.com/ygncode/pi-web/main/init/pi-web.service) | `journalctl --user -u pi-web.service` |
+| Windows | Run 注册表键，`~/.config/pi-web/pi-web-start.vbs` | 无 |
+
+**按这个顺序检查**
+
+1. 进程是否在运行？日志的最后几行是什么？
+2. 占用这个端口的是 pi-web，还是别的程序？
+3. 服务能找到 `pi` 吗？把环境文件里的 `PATH` 和 `command -v pi` 的结果对比一下。
+4. 如果只是其他设备连不上：`tailscale status` 是否正常，`tailscale serve status` 是否列出了该端口，`https://login.tailscale.com/admin/dns` 上是否启用了 MagicDNS 和 HTTPS？在 Linux 上，`tailscale serve` 可能需要先执行 `sudo tailscale set --operator=$USER`。
+5. 如果缺少某个模型：它的登录信息是不是一个只在 shell 自身配置文件里设置的变量？如果是，环境文件里也必须设置它。
+
+重启 pi-web 会停止它启动的运行任务。如果你就是其中之一，请让用户改用 `/pi-web restart` 来重启。
+
+[解决常见问题](troubleshooting.md)里有解决办法，所有路径见[选项、变量和文件](configuration.md)。

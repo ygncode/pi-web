@@ -1,0 +1,197 @@
+{
+  "groups": [
+    {
+      "title": "Magsimula",
+      "pages": [
+        "README",
+        "install",
+        "phone",
+        "remote-access"
+      ]
+    },
+    {
+      "title": "Paggamit ng pi-web",
+      "pages": [
+        "chat",
+        "follow-work",
+        "review-changes",
+        "sessions",
+        "manage-sessions",
+        "terminal",
+        "schedules",
+        "machines",
+        "personal-assistant"
+      ]
+    },
+    {
+      "title": "I-set up ayon sa gusto mo",
+      "pages": [
+        "models-and-mcp",
+        "customize",
+        "pi-web-ctl"
+      ]
+    },
+    {
+      "title": "Sanggunian",
+      "pages": [
+        "keyboard-shortcuts",
+        "configuration",
+        "security"
+      ]
+    },
+    {
+      "title": "Tulong",
+      "pages": [
+        "troubleshooting",
+        "llm-debug",
+        "roadmap",
+        "why"
+      ]
+    }
+  ],
+  "ui": {
+    "docs": "Docs",
+    "onThisPage": "Sa pahinang ito",
+    "copyPage": "Kopyahin ang pahina",
+    "copied": "Nakopya",
+    "viewMarkdown": "Tingnan bilang Markdown",
+    "askTitle": "Tanungin ang AI mo tungkol sa pi-web",
+    "askHint": "Magbubukas ng bagong chat na may tanong na tumuturo sa docs na ito.",
+    "askPageTitle": "Tanungin ang AI mo",
+    "pasteHint": "kinokopya ang tanong, i-paste mo roon",
+    "play": "I-play ang video",
+    "pause": "I-pause ang video",
+    "enlarge": "Palakihin ang larawan",
+    "close": "Isara",
+    "prompt": "Basahin ang {llms} at ang mga pahinang naka-link dito. Pagkatapos, ipaliwanag kung ano ang pi-web, ano ang magagawa ko rito, at paano ko ito ise-set up. Magsimula sa maikling buod, saka itanong kung saan ko ito gustong gamitin.",
+    "pagePrompt": "Basahin ang {page} (bahagi ng docs ng pi-web, pangkalahatang-ideya: {llms}). Ipaliwanag ito nang maikli, saka itanong kung ano ang gusto kong gawin.",
+    "copyCommand": "Kopyahin ang install command",
+    "package": "Package",
+    "previousPage": "Nakaraang pahina",
+    "nextPage": "Susunod na pahina",
+    "menu": "Menu",
+    "returnToTop": "Bumalik sa itaas",
+    "changeLanguage": "Palitan ang wika",
+    "search": "Maghanap",
+    "noResults": "Walang resulta para sa",
+    "footer": "Ang pi-web ay proyekto ng komunidad at walang kaugnayan sa pi. Inilabas sa ilalim ng MIT License.",
+    "outdated": "Maaaring mas bago ang pahinang English kaysa sa saling ito. [Basahin sa English]({page})"
+  },
+  "pages": {
+    "README": {
+      "nav": "Magsimula",
+      "title": "Magsimula sa pi-web, ang web interface ng pi",
+      "description": "I-install ang pi-web gamit ang isang command, buksan ang mga pi session mo sa browser o sa phone, at hanapin ang gabay para sa gusto mong gawin."
+    },
+    "install": {
+      "nav": "Install",
+      "title": "Install pi-web on macOS, Linux and Windows",
+      "description": "Install, update and remove pi-web on macOS, Linux and Windows: through pi, with a script, as a download or from source."
+    },
+    "phone": {
+      "nav": "Gamitin ang pi sa phone",
+      "title": "Gamitin ang pi coding agent sa iPhone, iPad o Android",
+      "description": "Basahin at ituloy ang mga session mo sa pi coding agent mula sa phone o tablet. Kumonekta gamit ang Tailscale, mag-scan ng code, idagdag ang app at makatanggap ng mga notification."
+    },
+    "remote-access": {
+      "nav": "Malayuang access",
+      "title": "Malayuang access sa pi gamit ang Tailscale, network mo o SSH",
+      "description": "Tatlong paraan para buksan ang pi-web mula sa ibang device: Tailscale na may HTTPS, lokal mong network, o SSH tunnel. Kasama ang kaya at hindi kaya ng bawat isa."
+    },
+    "why": {
+      "nav": "Bakit may pi-web",
+      "title": "Bakit may pi-web",
+      "description": "Ang kuwento sa likod ng pi-web mula sa gumawa nito: pagtuloy ng mga coding session kahit wala sa mesa, nang hindi umaasa sa iisang provider."
+    },
+    "chat": {
+      "nav": "Makipag-chat sa pi",
+      "title": "Makipag-chat sa pi sa browser: pila, steer, mga larawan",
+      "description": "Magpadala ng mga mensahe at larawan sa pi mula sa browser, ipila o i-steer habang nagtatrabaho ito, gumamit ng mga command at skill, magpalit ng model at i-compact ang context."
+    },
+    "follow-work": {
+      "nav": "Subaybayan ang trabaho",
+      "title": "Tingnan ang bawat hakbang ng ginawa ng coding agent",
+      "description": "Ipinapakita ng pi-web ang bawat takbo ng trabaho ng agent bilang isang linya. Buksan ito para makita ang bawat command, edit at pag-iisip, at hanapin sa Mga Artifact ang mga file na ginawa ng pi."
+    },
+    "review-changes": {
+      "nav": "Suriin ang mga pagbabago",
+      "title": "Suriin ang mga pagbabago sa code ng AI agent bago mag-commit",
+      "description": "Tingnan sa diff ang mga pagbabagong hindi pa naka-commit, magkomento sa mga linya, ipadala ang review sa pi, saka mag-commit, mag-push at magbukas ng pull request mula sa pi-web."
+    },
+    "sessions": {
+      "nav": "Pamahalaan ang mga session",
+      "title": "Maghanap, mag-fork, mag-arkibo at mag-download ng mga pi session",
+      "description": "Hanapin ang mga pi session mo ayon sa proyekto at pangalan, lumipat-lipat gamit ang balangkas, i-fork o i-clone ang usapan, at i-arkibo, burahin o i-download ito."
+    },
+    "manage-sessions": {
+      "nav": "Isang session ang namamahala sa iba",
+      "title": "Hayaang mamahala ng iba ang isang pi session",
+      "description": "Kayang magsimula ng isang pi session ng iba pa, magbigay ng trabaho, tumanggap ng mga ulat nila at suriin ang mga ito, kahit sa ibang mga machine. May mga halimbawang prompt, command at limitasyon."
+    },
+    "terminal": {
+      "nav": "Terminal at browser",
+      "title": "Ituloy ang pi session sa browser o terminal",
+      "description": "Magsimula ng pi session sa terminal at ituloy ito sa browser, o kabaliktaran. Kung paano pinananatili ng pi-web na bukas ang iisang session sa dalawa."
+    },
+    "schedules": {
+      "nav": "Mga Iskedyul",
+      "title": "Patakbuhin ang pi coding agent ayon sa iskedyul",
+      "description": "Magpadala ng prompt sa pi kada oras, araw o linggo, o ayon sa cron expression. Kung paano sumulat ng mga tagubiling gumagana kahit walang nagbabantay."
+    },
+    "machines": {
+      "nav": "Maraming machine",
+      "title": "Gamitin ang pi sa maraming computer mula sa iisang pahina",
+      "description": "Ikonekta ang desktop, laptop at home server mo sa iisang pi-web: tingnan ang lahat ng session sa iisang sidebar, ituloy ang mga ito, at i-update ang bawat machine mula sa iisang lugar."
+    },
+    "personal-assistant": {
+      "nav": "Personal na assistant",
+      "title": "Gawing personal na AI assistant ang pi",
+      "description": "Bigyan ang pi ng folder at AGENTS.md file, at gamitin ito bilang personal na assistant na tumatakbo sa computer mo, mula sa phone mo, gamit ang model na pipiliin mo."
+    },
+    "models-and-mcp": {
+      "nav": "Mga model at MCP",
+      "title": "Pumili ng mga model at magdagdag ng mga MCP server sa pi",
+      "description": "Itakda ang default na model at antas ng pag-iisip ng pi, at magdagdag, mag-edit o mag-off ng mga MCP server mula sa pahina ng settings ng pi-web."
+    },
+    "customize": {
+      "nav": "Mga tema at font",
+      "title": "Mga tema, font at wika ng pi-web, at paggawa ng tema",
+      "description": "Magpalit-palit sa mga built-in na tema, gumawa ng sarili mong tema gamit ang ilang linya ng CSS o sa pag-utos sa pi, at pumili ng mga font at isa sa 14 na wika."
+    },
+    "pi-web-ctl": {
+      "nav": "pi-web-ctl",
+      "title": "Ipakontrol ang pi-web sa pi o sa script gamit ang pi-web-ctl",
+      "description": "Sabihan ang pi sa simpleng salita na magsimula ng mga session, magdagdag ng mga iskedyul o magbago ng settings, o gawin ito mula sa sarili mong mga script gamit ang pi-web-ctl command."
+    },
+    "keyboard-shortcuts": {
+      "nav": "Mga keyboard shortcut",
+      "title": "Mga keyboard shortcut ng pi-web",
+      "description": "Lahat ng keyboard shortcut ng pi-web: paglipat-lipat, kahon ng mensahe, mga nakapilang mensahe, view ng aktibidad, mga menu at dialog."
+    },
+    "configuration": {
+      "nav": "Konfigurasyon",
+      "title": "Mga opsyon, environment variable at file ng pi-web",
+      "description": "Mga opsyon sa command line, environment variable, mga file na binabasa at isinusulat ng pi-web, ano ang dapat i-back up, at ang mga limitasyon sa larawan at mensahe."
+    },
+    "security": {
+      "nav": "Seguridad",
+      "title": "Ligtas ba ang pi-web? Access, token at ang lumalabas sa computer mo",
+      "description": "Sino ang makakabukas ng pi-web mo, ano ang magagawa ng may Token, anong mga koneksiyon ang ginagawa ng pi-web, at paano ito panatilihing ligtas."
+    },
+    "troubleshooting": {
+      "nav": "Pag-troubleshoot",
+      "title": "Ayaw gumana ng pi-web? Ayusin ang mga karaniwang problema",
+      "description": "Ayaw bumukas ng pahina, hindi makakonekta ang phone, may nawawalang model, walang dumarating na notification: ano ang titingnan, at sa anong pagkakasunod."
+    },
+    "llm-debug": {
+      "nav": "Ipaayos sa AI",
+      "title": "Ipaayos sa AI ang pi-web installation mo",
+      "description": "Mensahe para sa coding agent mo, at mga tala para sa agent mismo: ano ang hitsura ng gumaganang pi-web installation at ano ang unang titingnan."
+    },
+    "roadmap": {
+      "nav": "Roadmap",
+      "title": "Roadmap ng pi-web",
+      "description": "Ano ang nakaplano para sa pi-web, ano ang natapos kamakailan, at paano magmungkahi ng ideya."
+    }
+  }
+}

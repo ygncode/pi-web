@@ -1,15 +1,15 @@
 # Warum pi-web?
 
-Ich bin irgendwie süchtig nach Claude Code. Ich benutze es ständig. Wenn ich nicht vor dem Computer sitze, denke ich daran. Ich habe das Gefühl, ich verbrenne nicht genug Tokens. Es war die Anfangszeit von Claude Code. Und ich dachte mir, warum kann ich nicht vom Handy aus weitermachen? Ich habe Termius eingerichtet und es hat mir nicht wirklich gefallen.
+Ich bin irgendwie süchtig nach Claude Code. Ich benutze es ständig. Wenn ich nicht vor dem Rechner sitze, denke ich daran. Ich habe das Gefühl, nicht genug Tokens zu verbrennen. Das war in den Anfangstagen von Claude Code. Und ich dachte mir: Warum kann ich eine Sitzung nicht am Handy fortsetzen? Ich habe Termius eingerichtet, aber so richtig gefallen hat es mir nicht.
 
-Ich fing an, mein eigenes zu entwickeln und hörte auf, als Claude seine Claude Code Mobile-App vorstellte.
+Also fing ich an, etwas Eigenes zu bauen, und hörte wieder auf, als Claude die Claude Code Mobile-App vorstellte.
 
-Dann bekam ich einen Bandscheibenvorfall und konnte nicht wirklich viel machen. Die Zeit verging und ich fühlte mich etwas erholt und wollte mein Claude Code via Web/PWA-Projekt fortsetzen.
+Dann bekam ich einen Bandscheibenvorfall und konnte nicht mehr wirklich viel machen. Mit der Zeit ging es mir wieder etwas besser, und ich wollte mein Projekt weiterführen: Claude Code als Web-App bzw. PWA.
 
-Dann begann Claude Code, die Nutzung außerhalb ihres eigenen Harness zu verbieten. Und ich habe das Gefühl, es ist es nicht wert.
+Dann begann Claude Code, die Nutzung außerhalb des eigenen Harness zu sperren. Und ich hatte das Gefühl, dass es sich nicht lohnt.
 
-Dann fand ich pi.dev und erkundete es ein wenig, aber tauchte nicht wirklich ein. Ich las darüber, schaute Videos dazu und beschloss, es richtig auszuprobieren, und jetzt bin ich voll und ganz bei pi.
+Dann stieß ich auf pi.dev und schaute mich ein bisschen um, bin aber noch nicht richtig eingestiegen. Ich habe darüber gelesen, Videos dazu angeschaut und beschlossen, es richtig auszuprobieren. Jetzt bin ich voll und ganz bei pi.
 
-Da es Open Source ist, finde ich, es lohnt sich, dafür zu entwickeln. Ich habe auch verschiedene Anbieter zur Auswahl. Ich habe auch das Gefühl, dass es nicht nachhaltig ist, sich auf einen Anbieter/ein Modell wie Anthropic/Claude zu verlassen.
+Weil es Open Source ist, finde ich, dass es sich lohnt, dafür zu bauen. Außerdem habe ich die Wahl zwischen verschiedenen Anbietern. Ich glaube auch, dass es nicht nachhaltig ist, sich auf einen einzigen Anbieter bzw. ein Modell wie Anthropic/Claude zu verlassen.
 
-Also baue ich es hier.
+Deshalb baue ich es hier.

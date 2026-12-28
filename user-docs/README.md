@@ -19,6 +19,6 @@ Read the pi-web user guide in your language:
 | ភាសាខ្មែរ | [km/README.md](km/README.md) |
 | ລາວ | [lo/README.md](lo/README.md) |
 
-The [website](https://ygncode.github.io/pi-web/) shows the same pages. English is complete; the other languages follow. `en/site.json` lists all pages.
+The [website](https://ygncode.github.io/pi-web/) shows the same pages. English is always the newest; a translation made from an older text has a note on the website. `en/site.json` lists all pages.
 
 > Translations are machine-drafted from the English source in [`en/`](en/), which is the source of truth.

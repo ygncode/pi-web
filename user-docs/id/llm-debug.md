@@ -1,16 +1,42 @@
-Pengguna sedang memasang pi-web melalui
+# Biarkan AI memperbaiki instalasi Anda
 
-- pi install npm:@ygncode/pi-web@beta
+Kalau pi-web tidak berfungsi, pi atau coding agent lain di komputer itu sering kali bisa mencari tahu penyebabnya. Berikan pesan ini:
 
-Yang secara otomatis menjalankan [install.sh](https://raw.githubusercontent.com/ygncode/pi-web/refs/heads/main/install.sh) dan menyiapkan pi.
+```text
+pi-web does not work on this computer. Read https://ygncode.github.io/pi-web/llm-debug.md
+and find out why. Ask me before you change anything.
+```
 
-Jika pengguna mengalami masalah, kemungkinan pengaturan install.sh yang menjadi penyebabnya. Anda dapat meninjau dan memeriksa apa yang terjadi serta memberi tahu pengguna apa yang sebenarnya menyebabkan masalah. Dan tanyakan apakah mereka ingin Anda memperbaikinya. Selalu konfirmasi dengan pengguna.
+Harus agent yang bisa menjalankan perintah di komputer itu, misalnya pi sendiri. Situs chat hanya bisa menebak.
 
-Agar pengguna dapat mengakses pi dari ponsel atau jaringan lain, cara yang disarankan adalah menggunakan Tailscale dan mengaksesnya dari jaringan Tailscale. Pengguna juga perlu mengaktifkan HTTPS di dasbor Tailscale mereka - https://login.tailscale.com/admin/dns
+## Catatan untuk agent
 
-Jika mereka tidak memasang Tailscale atau tidak ingin menggunakan Tailscale, mereka dapat menjalankan `/pi-web status` dari dalam pi untuk mendapatkan jalur biner, status biner, dan endpoint lokal yang dapat mereka gunakan untuk mengakses aplikasi. (`/pi-web path` hanya mencetak jalur biner.) Namun perlu dicatat, mereka tidak akan bisa menerima notifikasi push karena berjalan di http.
+Pengguna menginstal pi-web dengan `pi install npm:@ygncode/pi-web@beta`. Perintah itu menjalankan [install.sh](https://raw.githubusercontent.com/ygncode/pi-web/main/install.sh), atau [install.ps1](https://raw.githubusercontent.com/ygncode/pi-web/main/install.ps1) di Windows. Beri tahu pengguna apa masalahnya dan apa yang ingin Anda lakukan, lalu tunggu persetujuannya sebelum mengubah apa pun. Jangan pernah mencetak nilai `PI_WEB_TOKEN` atau variabel lain di file environment.
 
-Di mac, ini menyiapkan [com.pi-web.plist](https://raw.githubusercontent.com/ygncode/pi-web/refs/heads/main/init/com.pi-web.plist)
-Di linux, ini menyiapkan [pi-web.service](https://github.com/ygncode/pi-web/blob/main/init/pi-web.service)
+**Yang ada pada instalasi yang berfungsi**
 
-Jika Anda perlu melakukan debug lebih lanjut dan melihat apa yang terjadi.
+- Programnya: `~/.pi/agent/bin/pi-web`, atau `/usr/local/bin/pi-web` untuk instalasi tanpa pi. `pi-web -version` menampilkan versinya.
+- File status selama program berjalan: `~/.pi/agent/pi-web/pi-web-state.json`, berisi port, ID proses, dan alamat Tailscale.
+- Respons di `http://127.0.0.1:31415`. HTTP 401 tidak masalah: artinya token sudah diatur.
+- Folder `~/.pi/agent/sessions`. pi-web keluar dengan error sampai pi membuat folder itu.
+- File environment `~/.config/pi-web/env`, berisi `PI_WEB_TOKEN` dan `PATH` yang memuat `pi`.
+
+**Cara menjalankannya**
+
+| Sistem | Dijalankan oleh | Log |
+|---|---|---|
+| macOS | launchd, [com.pi-web.plist](https://raw.githubusercontent.com/ygncode/pi-web/main/init/com.pi-web.plist) | `/tmp/pi-web.error.log` |
+| Linux | layanan pengguna systemd, [pi-web.service](https://raw.githubusercontent.com/ygncode/pi-web/main/init/pi-web.service) | `journalctl --user -u pi-web.service` |
+| Windows | Run key, `~/.config/pi-web/pi-web-start.vbs` | Tidak ada |
+
+**Pemeriksaan, sesuai urutan ini**
+
+1. Apakah prosesnya berjalan, dan apa baris-baris terakhir di log?
+2. Apakah port itu dipakai pi-web, atau program lain?
+3. Apakah layanannya bisa menemukan `pi`? Bandingkan `PATH` di file environment dengan `command -v pi`.
+4. Kalau hanya perangkat lain yang tidak bisa terhubung: apakah `tailscale status` berfungsi, apakah `tailscale serve status` mencantumkan port itu, dan apakah MagicDNS dan HTTPS sudah diaktifkan di `https://login.tailscale.com/admin/dns`? Di Linux, `tailscale serve` mungkin memerlukan `sudo tailscale set --operator=$USER`.
+5. Kalau ada model yang tidak muncul: apakah login-nya berupa variabel yang hanya ada di file milik shell? Kalau begitu, variabel itu juga harus ada di file environment.
+
+Memulai ulang pi-web akan menghentikan run yang dijalankannya. Kalau Anda salah satunya, minta pengguna memulai ulang dengan `/pi-web restart`.
+
+[Memperbaiki masalah umum](troubleshooting.md) berisi solusinya, dan [Opsi, variabel, dan file](configuration.md) memuat semua path.
