@@ -1,18 +1,18 @@
-# pi pi-web steuern lassen
+# Lass pi pi-web steuern
 
-pi kann pi-web für dich bedienen. Sag in einer beliebigen Sitzung, was du möchtest:
+pi kann pi-web für dich bedienen. Sag in einer beliebigen Sitzung einfach, was du möchtest:
 
-- "Starte eine Sitzung in ~/blog und bitte sie, den Beitrag für diese Woche zu entwerfen."
-- "Füge einen Zeitplan um 2 Uhr nachts Singapur-Zeit hinzu, der das Backup prüft."
-- "Benenne diese Sitzung in Posteingang sortieren um."
-- "Was läuft gerade auf all meinen Rechnern?"
-- "Schreib das in die Notizen."
+- „Starte eine Sitzung in ~/blog und bitte sie, den Beitrag für diese Woche zu entwerfen.“
+- „Füge einen Zeitplan um 2 Uhr nachts Singapur-Zeit hinzu, der das Backup prüft.“
+- „Benenne diese Sitzung in inbox triage um.“
+- „Was läuft gerade auf allen meinen Rechnern?“
+- „Schreib das in die Notizen.“
 
-Das funktioniert über einen Skill, der im [pi-Paket](install.md) enthalten ist. Wenn pi nicht von selbst darauf kommt, beginne deine Nachricht mit `/skill:pi-web`.
+Das funktioniert über einen Skill, der mit dem [pi-Paket](install.md) kommt. Wenn pi nicht von selbst darauf kommt, beginne deine Nachricht mit `/skill:pi-web`.
 
 ## Das Kommandozeilenwerkzeug
 
-Der Skill nutzt `pi-web-ctl`, und deine eigenen Skripte können es auch verwenden. Es braucht Python 3 und ein laufendes pi-web. Es liegt in `~/.pi/agent/bin`. pi kennt diesen Ordner, dein Terminal aber vielleicht nicht. Füge den Ordner für dieses Terminal hinzu oder trage die Zeile in `~/.bashrc` oder `~/.zshrc` ein:
+Der Skill nutzt `pi-web-ctl`, und deine eigenen Skripte können es auch nutzen. Es braucht Python 3 und ein laufendes pi-web. Es liegt in `~/.pi/agent/bin`. pi kennt diesen Ordner, dein Terminal aber vielleicht nicht. Füge den Ordner für dieses Terminal hinzu oder trage die Zeile in `~/.bashrc` oder `~/.zshrc` ein:
 
 ```bash
 export PATH="$HOME/.pi/agent/bin:$PATH"
@@ -37,7 +37,7 @@ pi-web-ctl session send "blog post" --message "Make it shorter" --wait
 pi-web-ctl session read "blog post" --last 4
 ```
 
-Du kannst eine Sitzung über ihren Titel oder einen Teil davon angeben, über ihre ID oder die ersten Zeichen der ID, oder von innerhalb von pi als `current`. Passen mehrere, bekommst du eine Liste zur Auswahl.
+Du kannst eine Sitzung über ihren Titel oder einen Teil davon angeben, über ihre ID oder die ersten Zeichen der ID, oder innerhalb von pi als `current`. Wenn mehrere passen, bekommst du eine Liste zur Auswahl.
 
 Wie Sitzungen zusammenarbeiten und wie eine die anderen steuert, steht auf einer eigenen Seite: [Eine Sitzung steuert andere](manage-sessions.md).
 
@@ -52,7 +52,7 @@ pi-web-ctl schedule run "Morning brief"
 pi-web-ctl schedule runs "Morning brief"
 ```
 
-### Einstellungen, Themes und Notizen
+### Einstellungen, Designs und Notizen
 
 ```bash
 pi-web-ctl settings get
@@ -71,13 +71,13 @@ pi-web-ctl session list --machine homelab
 pi-web-ctl project list --machine all
 ```
 
-## Wann vorher nachgefragt wird
+## Wann vorher gefragt wird
 
-Das Löschen einer Sitzung, eines Projekts oder eines Themes, das Entfernen eines Rechners sowie das Aktualisieren oder Neustarten von pi-web erfordern `--yes`. Das Löschen eines Zeitplans oder eines Kommentars nicht. Der Skill weist pi an, es nur zu verwenden, nachdem du genau dieser Aktion zugestimmt hast.
+Das Löschen einer Sitzung, eines Projekts oder eines Designs, das Entfernen eines Rechners sowie das Aktualisieren oder Neustarten von pi-web erfordern `--yes`. Das Löschen eines Zeitplans oder eines Kommentars nicht. Der Skill weist pi an, es erst zu verwenden, nachdem du genau dieser Aktion zugestimmt hast.
 
-pi kann trotzdem alles tun, was seine Werkzeuge erlauben. `--yes` schützt vor Fehlern, nicht vor jemandem, der Zugriff auf deinen Computer hat.
+pi kann trotzdem alles tun, was seine Tools erlauben. `--yes` schützt vor Versehen, nicht vor jemandem, der Zugriff auf deinen Computer hat.
 
-## Alle anderen Endpunkte
+## Jeder andere Endpunkt
 
 `pi-web-ctl api` ruft die HTTP-API direkt auf, mit deinem Token:
 

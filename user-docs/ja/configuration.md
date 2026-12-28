@@ -1,6 +1,6 @@
 # オプション、変数、ファイル
 
-ほとんどの項目は Settings ページで設定します。このページでは、それ以外の場所で設定するものをまとめています。
+ほとんどの項目は設定ページで設定します。このページでは、それ以外の場所で設定するものをまとめています。
 
 ## コマンドライン
 
@@ -17,13 +17,13 @@
 | `-insecure` | | トークンなしで別のアドレスを許可します。**危険**なので、テスト専用です |
 | `-version` | | バージョンを表示します |
 
-同時に実行できる pi-web は 1 つだけです。`-host` を指定した場合、pi-web は Tailscale を設定しません。
+同時に実行できる pi-web は 1 つだけです。`-host` を指定すると、pi-web は Tailscale をセットアップしません。
 
 ### ポートを変更する
 
-ログイン時に起動する pi-web のポートは、起動用のファイルに書かれています。
+ログイン時に起動する pi-web のポートは、それを起動するファイルに書かれています。
 
-**Linux:** `systemctl --user edit pi-web.service` を実行し、次の行を入力して保存します。そのあと、pi で `/pi-web restart` と入力します。
+**Linux:** `systemctl --user edit pi-web.service` を実行し、次の行を入力して保存します。その後、pi で `/pi-web restart` と入力します。
 
 ```ini
 [Service]
@@ -31,13 +31,13 @@ ExecStart=
 ExecStart=%h/.pi/agent/bin/pi-web -p 31500
 ```
 
-**macOS:** `~/Library/LaunchAgents/com.pi-web.plist` の `31415` を書き換えてから、`/pi-web restart` と入力します。再インストールすると元に戻ります。
+**macOS:** `~/Library/LaunchAgents/com.pi-web.plist` の `31415` を変更してから、`/pi-web restart` と入力します。再インストールすると元に戻ります。
 
-**Windows:** この設定はまだありません。
+**Windows:** これを変更する設定はまだありません。
 
 ## 環境ファイル
 
-pi-web はログイン時に起動するときに `~/.config/pi-web/env` を読み込み、その変数を pi に引き継ぎます。各行は `export` を付けずに `NAME=value` の形で書きます。
+pi-web はログイン時の起動で `~/.config/pi-web/env` を読み込み、その変数を pi に渡します。各行は `export` を付けずに `NAME=value` の形式で書きます。
 
 ```text
 PI_WEB_TOKEN=your-token
@@ -45,18 +45,18 @@ PI_WEB_HEADLESS=1
 CLAUDE_CODE_OAUTH_TOKEN=your-provider-token
 ```
 
-変更したら、pi で `/pi-web restart` と入力します。macOS や Linux で手動で起動した pi-web は、このファイルを読み込みません。起動元のターミナルの変数が使われます。
+変更した後は、pi で `/pi-web restart` と入力します。macOS や Linux で手動で起動した pi-web は、このファイルを読み込みません。起動したターミナルの変数が使われます。
 
 | 変数 | 内容 |
 |---|---|
 | `PI_WEB_TOKEN` | アクセストークン。これがないと、pi-web はこのコンピューターからのアクセスにしか応答しません |
-| `PI_WEB_HEADLESS` | `1` にすると `-headless` と同じになります |
-| `PI_CODING_AGENT_DIR` | pi のデータの保存先。`~/.pi/agent` 以外の場合に指定します |
-| `PATH` | `pi`、`git`、`gh` を探す場所。インストーラーが、インストール時の値を保存します |
+| `PI_WEB_HEADLESS` | `1` は `-headless` と同じです |
+| `PI_CODING_AGENT_DIR` | pi のデータの保存場所（`~/.pi/agent` でない場合） |
+| `PATH` | `pi`、`git`、`gh` を探す場所。インストーラーがインストール時の値を保存します |
 
-pi-web は、pi のデータフォルダー内の `sessions` フォルダーでセッションを探します。`PI_CODING_AGENT_SESSION_DIR` や `--session-dir` でセッションだけを移動した場合、pi-web はそれを見つけられません。
+pi-web は、pi のデータフォルダー内の `sessions` フォルダーでセッションを探します。`PI_CODING_AGENT_SESSION_DIR` や `--session-dir` でセッションだけを移動した場合、pi-web はセッションを見つけられません。
 
-インストーラーでは、`PI_WEB_INSTALL_DIR` でプログラムのインストール先フォルダーを指定できます。
+インストーラーでは、`PI_WEB_INSTALL_DIR` でプログラムのインストール先フォルダーを指定します。
 
 ## ファイル
 
@@ -64,20 +64,20 @@ pi-web は、pi のデータフォルダー内の `sessions` フォルダーで�
 |---|---|
 | `~/.pi/agent/sessions/` | セッション。pi が書き込み、pi-web が名前とラベルを追加します |
 | `~/.pi/agent/archives/` | アーカイブしたセッション |
-| `~/.pi/agent/pi-web.sqlite` | 設定、スケジュール、ノート、注釈、キュー内のメッセージ |
+| `~/.pi/agent/pi-web.sqlite` | 設定、スケジュール、メモ、注釈、キューに入ったメッセージ |
 | `~/.pi/agent/pi-web/themes/` | 自分のテーマ |
 | `~/.pi/agent/pi-web/machines.json` | 他のマシンとそのトークン |
 | `~/.pi/agent/pi-web/pi-web-state.json` | 実行中の pi-web のポートとアドレス |
 | `~/.pi/agent/bin/pi-web` | プログラム本体 |
 | `~/.config/pi-web/env` | 上記の変数 |
 
-バックアップするには、`~/.pi/agent` と `~/.config/pi-web` をコピーします。トークンやログイン情報が含まれるので、コピーは安全な場所に保管してください。
+バックアップするには、`~/.pi/agent` と `~/.config/pi-web` をコピーします。トークンやログイン情報が含まれるので、コピーは安全に保管してください。
 
-## 上限
+## 制限
 
 | 対象 | 上限 |
 |---|---|
 | 画像 1 枚 | 10 MB |
 | 画像を含むメッセージ 1 件 | 32 MB |
-| 1 つのセッションのキューで待機中の画像 | 約 48 MB |
+| 1 つのセッションのキューで待機している画像 | 約 48 MB |
 | セッションのアイドル状態の pi プロセス | 10 分後に終了し、次のメッセージで再び起動します |

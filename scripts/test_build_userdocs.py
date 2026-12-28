@@ -18,6 +18,7 @@ Open a session and choose **New** to write your very first message there.
 | `Enter` | Sends, see [Sessions](sessions.md#names) |
 
 ```bash
+# Open the browser
 pi-web -o
 ```
 """
@@ -32,6 +33,7 @@ TRANSLATED = """# Chat
 | `Enter` | Sendet, siehe [Sitzungen](sessions.md#names) |
 
 ```bash
+# Open the browser
 pi-web -o
 ```
 """

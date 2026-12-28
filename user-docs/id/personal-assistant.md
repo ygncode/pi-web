@@ -2,7 +2,7 @@
 
 pi bisa lebih dari sekadar menulis kode. Beri pi folder sendiri dan penjelasan tentang tugasnya, maka Anda punya asisten yang berjalan di komputer Anda, memakai model pilihan Anda, dan bisa dipakai dari ponsel.
 
-## Cara menyiapkannya
+## Menyiapkannya
 
 ### 1. Buat folder
 
@@ -12,7 +12,7 @@ mkdir ~/assistant
 
 ### 2. Jelaskan asisten Anda
 
-Buat file bernama `AGENTS.md` di folder itu. pi membacanya di awal setiap sesi di sana.
+Buat file bernama `AGENTS.md` di folder itu. pi membacanya setiap kali memulai sesi di sana.
 
 ```markdown
 # My assistant
@@ -35,24 +35,24 @@ and remember things.
 
 ### 3. Mulai sesi di sana
 
-Di pi-web, buka **Kelola Proyek**, masukkan `~/assistant` di bawah **Daftarkan folder**, lalu pilih **Tambah**. Setelah itu, buka menu di samping folder tersebut di sidebar, pilih **Baru**, dan sapa asisten Anda.
+Di pi-web, buka **Kelola Proyek**, masukkan `~/assistant` di bagian **Daftarkan folder**, lalu pilih **Tambah**. Setelah itu, buka menu di samping folder tersebut di bilah samping, pilih **Baru**, dan sapa asisten Anda.
 
-### 4. Pasang di ponsel
+### 4. Pasang di ponsel Anda
 
 Siapkan [pi-web di ponsel Anda](phone.md) dan tambahkan ke layar utama.
 
-> **Apakah Anda memakai `APPEND_SYSTEM.md`?** Versi sebelumnya dari halaman ini menyuruh Anda menaruh file itu di folder tersebut. pi tidak membacanya di sana. Ganti namanya menjadi `AGENTS.md`. Jika Anda ingin teksnya masuk ke system prompt itu sendiri, pindahkan file itu ke `.pi/APPEND_SYSTEM.md`, buka pi sekali di folder tersebut lewat terminal, lalu ketik `/trust`: pi mengabaikan file itu di folder yang belum Anda percayai.
+> **Apakah Anda memakai `APPEND_SYSTEM.md`?** Versi lama halaman ini menyuruh Anda menaruh file itu di folder tersebut. pi tidak membacanya di sana. Ubah namanya menjadi `AGENTS.md`. Jika Anda ingin teksnya masuk ke system prompt itu sendiri, pindahkan file itu ke `.pi/APPEND_SYSTEM.md`, buka pi sekali di folder tersebut lewat terminal, lalu ketik `/trust`: pi mengabaikan file itu di folder yang belum Anda percayai.
 
 ## Beri bahan untuk diketahui
 
-Semua isi folder bisa membantu: catatan, daftar, dokumen. pi membuka file-file itu saat membutuhkannya. Sebutkan file yang penting di `AGENTS.md`, supaya pi tahu file itu ada.
+Apa pun di folder itu bisa membantu: catatan, daftar, dokumen. pi membuka file saat membutuhkannya. Sebutkan file yang penting di `AGENTS.md`, supaya pi tahu file itu ada.
 
-| Asisten untuk | Bagus ditaruh di folder |
+| Asisten untuk | Yang bagus ditaruh di folder |
 |---|---|
 | Perencanaan | Tugas, janji temu, target |
-| Urusan rumah tangga | Daftar belanja, makanan kesukaan tiap orang, buku panduan |
+| Rumah tangga | Daftar belanja, makanan kesukaan tiap anggota keluarga, buku panduan |
 | Belajar | Catatan kuliah, daftar topik, cara penjelasan yang Anda sukai |
-| Menulis | Tulisan yang Anda banggakan, catatan tentang gaya Anda |
+| Menulis | Tulisan yang Anda banggakan, catatan tentang gaya menulis Anda |
 
 Untuk menghubungkannya ke kalender atau layanan lain, tambahkan [server MCP](models-and-mcp.md#add-an-mcp-server).
 
@@ -60,11 +60,11 @@ Untuk menghubungkannya ke kalender atau layanan lain, tambahkan [server MCP](mod
 
 Gunakan [jadwal](schedules.md) untuk hal yang berulang:
 
-> Setiap hari kerja pukul 7.00, baca tasks.md dan calendar.md, lalu beri tahu saya apa yang penting hari ini.
+> Setiap Senin sampai Jumat pukul 7.00, baca tasks.md dan calendar.md, lalu beri tahu saya apa yang penting hari ini.
 
-Jadwal selalu memulai sesi baru. Apa pun yang harus diingat asisten perlu disimpan di file.
+Jadwal selalu memulai sesi baru setiap kali berjalan. Apa pun yang harus diingat asisten perlu ada di dalam file.
 
-## Biarkan asisten mengelola pi-web
+## Biarkan mengelola pi-web
 
 Anda bisa memintanya dengan kata-kata Anda sendiri:
 
@@ -73,9 +73,9 @@ Anda bisa memintanya dengan kata-kata Anda sendiri:
 - "Tulis ini di catatan."
 - "Ganti pi-web ke mode gelap."
 
-[Selengkapnya tentang apa saja yang bisa dilakukannya](pi-web-ctl.md)
+[Selengkapnya tentang apa yang bisa dilakukannya](pi-web-ctl.md)
 
-## Hal yang perlu diingat
+## Yang perlu diingat
 
-- Asisten memiliki hak akses yang sama dengan pengguna Anda di komputer itu. Aksesnya tidak terbatas pada foldernya saja.
+- Asisten memiliki hak akses yang sama dengan pengguna Anda di komputer itu. Aksesnya tidak terbatas pada foldernya.
 - Pesan Anda dan file yang dibacanya dikirim ke penyedia model yang Anda pilih. Jika modelnya ada di komputer Anda sendiri, semuanya tetap di sana.

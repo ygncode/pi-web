@@ -1,48 +1,48 @@
-# Menjalankan pi sesuai jadwal
+# Jalankan pi sesuai jadwal
 
-Jadwal mengirim prompt ke pi pada waktu yang sudah ditentukan, misalnya setiap hari kerja pukul tujuh. Setiap kali dijalankan, terbentuk sesi baru yang bisa Anda buka, baca, dan lanjutkan seperti sesi lainnya.
+Jadwal mengirim prompt ke pi pada waktu yang sudah ditentukan, misalnya setiap hari kerja pukul tujuh. Setiap run adalah sesi baru yang bisa Anda buka, baca, dan lanjutkan seperti sesi lainnya.
 
-![Tiga jadwal beserta waktunya dan jalankan berikutnya, serta tombol untuk menjalankan, menjeda, dan mengedit masing-masing](../assets/media/schedules-dark.webp)
+![Tiga jadwal dengan waktunya dan run berikutnya, serta tombol untuk menjalankan, menjeda, dan mengedit masing-masing](../assets/media/schedules-dark.webp)
 
-## Membuat jadwal
+## Buat jadwal
 
-1. Buka **Jadwal** di bagian atas halaman, lalu pilih **Jadwal baru**.
+1. Buka **Jadwal** di bagian atas halaman dan pilih **Jadwal baru**.
 2. Beri nama, lalu tulis instruksi untuk pi.
 3. Pilih folder proyek. Kalau tidak dipilih, pi bekerja di folder home Anda.
-4. Pilih seberapa sering jadwal dijalankan, serta zona waktunya.
+4. Pilih seberapa sering jadwal itu berjalan, dan zona waktunya.
 
-Anda juga bisa memilih model dan tingkat berpikir untuk setiap jalankan.
+Anda juga bisa memilih model dan tingkat berpikir untuk run tersebut.
 
-| Frekuensi | Dijalankan |
+| Frekuensi | Jalankan |
 |---|---|
-| Hourly, Daily, Weekdays, Weekly | Pada menit atau waktu yang Anda pilih |
-| Custom | Sesuai ekspresi cron dengan lima kolom, misalnya `0 9 1 * *` untuk pukul 9.00 pada tanggal satu setiap bulan |
-| Manual only | Saat Anda mengeklik **Jalankan sekarang** |
+| Setiap jam, Harian, Hari kerja, Mingguan | Pada menit atau waktu yang Anda pilih |
+| Kustom (cron) | Sesuai ekspresi cron dengan lima kolom, seperti `0 9 1 * *` untuk pukul 9:00 pada tanggal satu setiap bulan |
+| Hanya manual | Saat Anda mengklik **Jalankan sekarang** |
 
-## Tulis instruksi yang bisa dipahami tanpa konteks
+## Tulis instruksi yang bisa berdiri sendiri
 
-Setiap jalankan dimulai tanpa ingatan apa pun tentang jalankan sebelumnya. Sebutkan semua yang pi butuhkan:
+Setiap run dimulai tanpa ingatan apa pun tentang run sebelumnya. Sebutkan semua yang pi perlukan:
 
 - Berhasil: *Baca calendar.md dan tasks.md. Beri tahu saya apa yang penting hari ini, dalam lima baris.*
-- Tidak berhasil: *Lakukan yang sama seperti kemarin.*
+- Tidak berhasil: *Lakukan sama seperti kemarin.*
 
-Kalau ada yang perlu disimpan dari satu jalankan ke jalankan berikutnya, minta pi menuliskannya ke file, dan membaca file itu di awal.
+Untuk menyimpan sesuatu dari satu run ke run berikutnya, minta pi menuliskannya ke sebuah file, dan membaca file itu di awal.
 
-## Melihat apa yang terjadi
+## Lihat apa yang terjadi
 
-**Jalankan** pada sebuah jadwal menampilkan daftar jalankannya, lengkap dengan tautan ke setiap sesi. Kalau ada jalankan yang gagal dimulai, alasannya juga tercantum di sana. Jika [notifikasi](phone.md#get-a-message-when-pi-is-done) diaktifkan, Anda akan menerimanya saat jalankan terjadwal selesai.
+**Jalankan** pada sebuah jadwal menampilkan daftar run-nya, dengan tautan ke setiap sesi. Kalau sebuah run tidak bisa dimulai, alasannya juga ada di sana. Jika [notifikasi](phone.md#get-a-message-when-pi-is-done) diaktifkan, Anda mendapat satu notifikasi saat run terjadwal selesai.
 
 ## Perlu diketahui
 
-- **pi-web harus sedang berjalan pada waktu tersebut.** Kalau komputer mati atau pi-web dihentikan, jalankan itu dilewati. Kalau komputer hanya tidur, jalankan dimulai terlambat, yaitu saat komputer bangun.
-- Jalankan terjadwal bisa melakukan apa saja yang bisa pi lakukan di folder tersebut, dan tidak ada yang mengawasi. Beri tugas yang aman untuk diulang.
-- Jalankan terjadwal bisa menyerahkan pekerjaan ke sesi lain. [Satu sesi mengelola sesi lain](manage-sessions.md)
-- Jika ada beberapa mesin, jadwal menjadi milik mesin tempat Anda membuatnya dan dijalankan di sana. Halaman Jadwal menampilkan jadwal dari semua mesin.
+- **pi-web harus sedang berjalan pada waktu itu.** Kalau komputer mati atau pi-web dihentikan, run tersebut dilewati. Kalau komputer hanya dalam mode tidur, run dimulai terlambat, saat komputer bangun.
+- Run terjadwal bisa melakukan apa saja yang bisa pi lakukan di folder itu, dan tidak ada yang mengawasi. Berikan tugas yang aman untuk diulang.
+- Run terjadwal bisa menyerahkan pekerjaan ke sesi lain. [Satu sesi mengelola sesi lain](manage-sessions.md)
+- Jika ada beberapa mesin, sebuah jadwal menjadi milik mesin tempat Anda membuatnya dan berjalan di sana. Halaman Jadwal menampilkan jadwal dari semua mesin.
 
-## Minta pi melakukannya
+## Minta pi yang melakukannya
 
 Di sesi mana pun, Anda bisa bilang:
 
-> Tambahkan jadwal pukul 2 pagi waktu Singapura yang memeriksa cadangan.
+> Tambahkan jadwal pukul 2 pagi waktu Singapura untuk memeriksa cadangan.
 
 pi membuatnya dengan [pi-web-ctl](pi-web-ctl.md).

@@ -1,7 +1,7 @@
 {
   "groups": [
     {
-      "title": "开始",
+      "title": "入门",
       "pages": [
         "README",
         "install",
@@ -54,99 +54,102 @@
     "onThisPage": "本页内容",
     "copyPage": "复制页面",
     "copied": "已复制",
-    "viewMarkdown": "查看 Markdown",
+    "viewMarkdown": "以 Markdown 查看",
     "askTitle": "向你的 AI 询问 pi-web",
     "askHint": "打开一个新对话，并附上指向本文档的问题。",
     "askPageTitle": "问问你的 AI",
-    "pasteHint": "会复制问题，粘贴到那里即可",
+    "pasteHint": "复制问题，然后粘贴到那里",
     "play": "播放视频",
     "pause": "暂停视频",
     "enlarge": "放大图片",
     "close": "关闭",
-    "prompt": "阅读 {llms} 及其链接的页面。然后说明 pi-web 是什么、我能用它做什么，以及如何配置。先简短概述，再问我想用它做什么。",
-    "pagePrompt": "阅读 {page}（pi-web 文档的一部分，总览：{llms}）。简要说明内容，然后问我想做什么。",
+    "prompt": "阅读 {llms} 及其链接的页面。然后说明 pi-web 是什么、我能用它做什么，以及我该如何安装配置。先给一个简短的总结，再问我想用它做什么。",
+    "pagePrompt": "阅读 {page}（pi-web 文档的一部分，总览：{llms}）。简要说明其内容，然后问我想做什么。",
     "copyCommand": "复制安装命令",
     "package": "软件包",
     "previousPage": "上一页",
     "nextPage": "下一页",
     "menu": "菜单",
-    "returnToTop": "返回顶部",
+    "returnToTop": "回到顶部",
     "changeLanguage": "切换语言",
     "search": "搜索",
-    "noResults": "没有找到相关结果：",
-    "footer": "pi-web 是社区项目，与 pi 没有隶属关系。基于 MIT 许可证发布。",
-    "outdated": "英文页面可能比此译文更新。[阅读英文版]({page})"
+    "noResults": "未找到结果：",
+    "footer": "pi-web 是社区项目，与 pi 无隶属关系。基于 MIT 许可证发布。",
+    "outdated": "英文页面可能比此译文更新。[阅读英文版]({page})",
+    "toNavigate": "移动",
+    "toSelect": "选择",
+    "toClose": "关闭"
   },
   "pages": {
     "README": {
-      "nav": "快速开始",
-      "title": "开始使用 pi 的网页界面 pi-web",
-      "description": "一条命令安装 pi-web，在浏览器或手机上打开你的 pi 会话，并按你想做的事找到对应指南。"
+      "nav": "快速上手",
+      "title": "快速上手 pi 的网页界面 pi-web",
+      "description": "一条命令安装 pi-web，在浏览器或手机上打开你的 pi 会话，并找到你所需操作的指南。"
     },
     "install": {
-      "nav": "Install",
-      "title": "Install pi-web on macOS, Linux and Windows",
-      "description": "Install, update and remove pi-web on macOS, Linux and Windows: through pi, with a script, as a download or from source."
+      "nav": "安装",
+      "title": "在 macOS、Linux 和 Windows 上安装 pi-web",
+      "description": "在 macOS、Linux 和 Windows 上安装、更新和卸载 pi-web：可通过 pi、脚本、下载安装包或源码进行。"
     },
     "phone": {
       "nav": "在手机上使用 pi",
       "title": "在 iPhone、iPad 或 Android 上使用编程智能体 pi",
-      "description": "在手机或平板上查看并继续 pi 编程会话。通过 Tailscale 连接，扫码、添加应用并接收通知。"
+      "description": "在手机或平板上查看并继续你的 pi 编程会话。通过 Tailscale 连接、扫码、添加应用并接收通知。"
     },
     "remote-access": {
       "nav": "远程访问",
       "title": "通过 Tailscale、本地网络或 SSH 远程访问 pi",
-      "description": "从其他设备打开 pi-web 的三种方式：Tailscale 加 HTTPS、本地网络或 SSH 隧道，以及每种方式能做什么、不能做什么。"
+      "description": "从其他设备打开 pi-web 的三种方式：使用 HTTPS 的 Tailscale、本地网络或 SSH 隧道。并说明每种方式能做什么、不能做什么。"
     },
     "why": {
       "nav": "为什么做 pi-web",
       "title": "为什么做 pi-web",
-      "description": "作者亲述 pi-web 的由来：离开办公桌也能继续编程会话，而且不依赖某一家服务商。"
+      "description": "由作者讲述 pi-web 背后的故事：离开书桌也能继续编程会话，且不依赖单一服务商。"
     },
     "chat": {
       "nav": "与 pi 对话",
       "title": "在浏览器中与 pi 对话：排队、引导、图片",
-      "description": "在浏览器中向 pi 发送消息和图片，在它工作时让消息排队或引导它，使用命令和技能，切换模型并压缩上下文。"
+      "description": "在浏览器中向 pi 发送消息和图片，在它工作时让消息排队或进行引导，使用命令和技能，切换模型并压缩上下文。"
     },
     "follow-work": {
-      "nav": "跟进工作",
+      "nav": "跟进工作进展",
       "title": "逐步查看编程智能体做了什么",
-      "description": "pi-web 将智能体的每轮工作显示为一行。展开即可查看每条命令、每处修改和思考过程，pi 生成的文件可在“产物”中找到。"
+      "description": "pi-web 将智能体的每次运行显示为一行。展开即可查看每条命令、每处修改和每段思考，pi 生成的文件可在“产物”中找到。"
     },
     "review-changes": {
       "nav": "审查更改",
       "title": "提交前审查 AI 智能体的代码更改",
-      "description": "在差异视图中查看未提交的更改，对代码行发表评论，把审查意见发给 pi，然后在 pi-web 中提交、推送并创建拉取请求。"
+      "description": "在差异视图中查看未提交的更改，对代码行添加评论，将审查意见发给 pi，然后在 pi-web 中提交、推送并创建拉取请求。"
     },
     "sessions": {
       "nav": "管理会话",
       "title": "查找、派生、归档和下载 pi 会话",
-      "description": "按项目和名称搜索 pi 会话，用大纲快速跳转，派生或克隆对话，归档、删除或下载会话。"
+      "description": "按项目和名称搜索 pi 会话，用大纲快速定位，派生或克隆对话，归档、删除或下载会话。"
     },
     "manage-sessions": {
-      "nav": "用会话管理会话",
+      "nav": "用一个会话管理其他会话",
       "title": "让一个 pi 会话管理其他会话",
-      "description": "一个 pi 会话可以启动其他会话、分派任务、收取并检查报告，还能跨机器进行。附示例提示词、命令和限制。"
+      "description": "一个 pi 会话可以启动其他会话、分派工作、获取并检查它们的报告，在其他机器上也可以。包含示例提示词、命令和限制。"
     },
     "terminal": {
       "nav": "终端与浏览器",
       "title": "在浏览器或终端中继续 pi 会话",
-      "description": "在终端开始 pi 会话，到浏览器中继续，反过来也行。了解 pi-web 如何让同一会话在两端同时打开。"
+      "description": "在终端中开始 pi 会话，再到浏览器中继续，反之亦可。了解 pi-web 如何让同一会话在两边保持打开。"
     },
     "schedules": {
       "nav": "计划任务",
-      "title": "按计划任务运行编程智能体 pi",
-      "description": "按小时、天、周或 cron 表达式向 pi 发送提示词。以及如何编写无人值守也能执行的指令。"
+      "title": "用计划任务定时运行编程智能体 pi",
+      "description": "每小时、每天、每周或按 cron 表达式向 pi 发送提示词。以及如何编写无需人盯着也能顺利执行的指令。"
     },
     "machines": {
       "nav": "多台机器",
-      "title": "在一个页面中使用多台电脑上的 pi",
-      "description": "把台式机、笔记本和家用服务器接入同一个 pi-web：在一个侧边栏中查看并继续所有会话，从一处更新所有机器。"
+      "title": "在一个页面上使用多台电脑上的 pi",
+      "description": "将台式机、笔记本和家用服务器接入同一个 pi-web：在一个侧边栏中查看并继续所有会话，从一处更新所有机器。"
     },
     "personal-assistant": {
       "nav": "个人助理",
       "title": "把 pi 变成个人 AI 助理",
-      "description": "给 pi 一个文件夹和一个 AGENTS.md 文件，让它成为运行在你电脑上、可用手机访问、模型由你选择的个人助理。"
+      "description": "给 pi 一个文件夹和一个 AGENTS.md 文件，让它成为运行在你电脑上的个人助理，可从手机使用，模型由你选择。"
     },
     "models-and-mcp": {
       "nav": "模型与 MCP",
@@ -156,7 +159,7 @@
     "customize": {
       "nav": "主题与字体",
       "title": "pi-web 的主题、字体和语言，以及如何制作主题",
-      "description": "切换内置主题，用几行 CSS 或让 pi 帮你制作主题，并选择字体和 14 种语言之一。"
+      "description": "切换内置主题，写几行 CSS 或让 pi 帮你制作自己的主题，还可选择字体和 14 种语言之一。"
     },
     "pi-web-ctl": {
       "nav": "pi-web-ctl",
@@ -166,7 +169,7 @@
     "keyboard-shortcuts": {
       "nav": "键盘快捷键",
       "title": "pi-web 键盘快捷键",
-      "description": "pi-web 的全部键盘快捷键：导航、消息输入框、排队中的消息、活动视图、菜单和对话框。"
+      "description": "pi-web 的全部键盘快捷键：界面导航、消息输入框、排队消息、活动视图、菜单和对话框。"
     },
     "configuration": {
       "nav": "配置",
@@ -175,23 +178,23 @@
     },
     "security": {
       "nav": "安全",
-      "title": "pi-web 安全吗？访问权限、令牌与外发数据",
-      "description": "谁能打开你的 pi-web、持有令牌的人能做什么、pi-web 会建立哪些连接，以及如何确保安全。"
+      "title": "pi-web 安全吗？访问权限、令牌以及哪些数据会离开你的电脑",
+      "description": "谁能打开你的 pi-web，持有令牌的人能做什么，pi-web 会建立哪些连接，以及如何保障安全。"
     },
     "troubleshooting": {
-      "nav": "故障排查",
+      "nav": "故障排除",
       "title": "pi-web 无法使用？解决常见问题",
-      "description": "页面打不开、手机连不上、缺少某个模型、收不到通知：该检查什么、按什么顺序检查。"
+      "description": "页面打不开、手机连不上、缺少某个模型、收不到通知：该检查什么，按什么顺序检查。"
     },
     "llm-debug": {
       "nav": "让 AI 来修复",
       "title": "让 AI 修复你的 pi-web 安装",
-      "description": "一段发给编程智能体的话，以及写给智能体本身的说明：正常的 pi-web 安装是什么样、应先检查什么。"
+      "description": "一段发给编程智能体的消息，以及写给智能体本身的说明：正常运行的 pi-web 安装应是什么样，以及应先检查什么。"
     },
     "roadmap": {
       "nav": "路线图",
       "title": "pi-web 路线图",
-      "description": "pi-web 的计划功能、近期完成的工作，以及如何提出建议。"
+      "description": "pi-web 的开发计划、近期完成的内容，以及如何提出建议。"
     }
   }
 }

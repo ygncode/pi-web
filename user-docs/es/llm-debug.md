@@ -11,13 +11,13 @@ Tiene que ser un agente que pueda ejecutar comandos allí, como el propio pi. Un
 
 ## Notas para el agente
 
-El usuario instaló pi-web con `pi install npm:@ygncode/pi-web@beta`. Eso ejecuta [install.sh](https://raw.githubusercontent.com/ygncode/pi-web/main/install.sh), o [install.ps1](https://raw.githubusercontent.com/ygncode/pi-web/main/install.ps1) en Windows. Dile al usuario qué falla y qué quieres hacer al respecto, y espera su visto bueno antes de cambiar nada. Nunca muestres el valor de `PI_WEB_TOKEN` ni de otras variables del archivo de entorno.
+El usuario instaló pi-web con `pi install npm:@ygncode/pi-web@beta`. Eso ejecuta [install.sh](https://raw.githubusercontent.com/ygncode/pi-web/main/install.sh), o [install.ps1](https://raw.githubusercontent.com/ygncode/pi-web/main/install.ps1) en Windows. Dile al usuario qué falla y qué quieres hacer para arreglarlo, y espera a que esté de acuerdo antes de cambiar nada. Nunca muestres el valor de `PI_WEB_TOKEN` ni de otras variables del archivo de entorno.
 
 **Lo que tiene una instalación que funciona**
 
 - El programa: `~/.pi/agent/bin/pi-web`, o `/usr/local/bin/pi-web` en una instalación sin pi. `pi-web -version` muestra su versión.
 - Un archivo de estado mientras se ejecuta: `~/.pi/agent/pi-web/pi-web-state.json`, con el puerto, el ID del proceso y la dirección de Tailscale.
-- Una respuesta en `http://127.0.0.1:31415`. Un HTTP 401 está bien: significa que hay un Token configurado.
+- Una respuesta en `http://127.0.0.1:31415`. Un HTTP 401 es normal: significa que hay un token configurado.
 - La carpeta `~/.pi/agent/sessions`. pi-web termina con un error hasta que pi la haya creado.
 - El archivo de entorno `~/.config/pi-web/env`, con `PI_WEB_TOKEN` y un `PATH` que contenga `pi`.
 
@@ -31,12 +31,12 @@ El usuario instaló pi-web con `pi install npm:@ygncode/pi-web@beta`. Eso ejecut
 
 **Comprobaciones, en este orden**
 
-1. ¿Se está ejecutando el proceso, y qué dicen las últimas líneas del registro?
-2. ¿El puerto lo usa pi-web u otro programa?
+1. ¿Está en marcha el proceso y qué dicen las últimas líneas del registro?
+2. ¿El puerto lo está usando pi-web u otro programa?
 3. ¿El servicio encuentra `pi`? Compara el `PATH` del archivo de entorno con `command -v pi`.
-4. Si solo fallan las conexiones desde otros dispositivos: ¿funciona `tailscale status`, aparece el puerto en `tailscale serve status`, y están activados MagicDNS y HTTPS en `https://login.tailscale.com/admin/dns`? En Linux, `tailscale serve` puede necesitar `sudo tailscale set --operator=$USER`.
-5. Si falta un modelo: ¿su inicio de sesión es una variable que solo está en los archivos del propio shell? En ese caso, también tiene que estar en el archivo de entorno.
+4. Si solo fallan las conexiones desde otros dispositivos: ¿funciona `tailscale status`, aparece el puerto en `tailscale serve status` y están activados MagicDNS y HTTPS en `https://login.tailscale.com/admin/dns`? En Linux, `tailscale serve` puede necesitar `sudo tailscale set --operator=$USER`.
+5. Si falta un modelo: ¿su inicio de sesión es una variable que solo está en los archivos propios del shell? En ese caso, también tiene que estar en el archivo de entorno.
 
-Al reiniciar pi-web se detienen las ejecuciones que haya iniciado. Si tú eres una de ellas, dile al usuario que lo reinicie con `/pi-web restart`.
+Al reiniciar pi-web se detienen las ejecuciones que haya iniciado. Si tú eres una de ellas, en lugar de reiniciarlo, dile al usuario que lo haga con `/pi-web restart`.
 
-[Solución de problemas](troubleshooting.md) tiene las soluciones, y [Opciones, variables y archivos](configuration.md), todas las rutas.
+[Solucionar problemas comunes](troubleshooting.md) tiene las soluciones, y [Opciones, variables y archivos](configuration.md), todas las rutas.

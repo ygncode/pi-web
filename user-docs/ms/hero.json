@@ -1,8 +1,8 @@
 {
-  "title": "pi-web: guna ejen pengekodan pi dari pelayar dan telefon anda",
-  "description": "pi-web ialah antara muka web percuma dan sumber terbuka untuk ejen pengekodan pi. Baca, sambung dan mulakan sesi pi dari mana-mana pelayar, di telefon atau di komputer lain.",
-  "text": "Bawa ejen pengekodan pi anda bersama",
-  "tagline": "pi-web ialah antara muka web untuk pi. Mulakan kerja di meja, ikuti di telefon, dan guna pi pada semua komputer anda dari satu halaman.",
+  "title": "pi-web: gunakan ejen pengekodan pi dari pelayar dan telefon anda",
+  "description": "pi-web ialah antara muka web sumber terbuka yang percuma untuk ejen pengekodan pi. Baca, sambung dan mulakan sesi pi dari mana-mana pelayar, di telefon atau komputer lain.",
+  "text": "Bawa ejen pengekodan pi bersama anda",
+  "tagline": "pi-web ialah antara muka web untuk pi. Mulakan kerja di meja anda, ikuti di telefon, dan gunakan pi pada semua komputer anda dari satu halaman.",
   "install": "pi install npm:@ygncode/pi-web@beta",
   "installNote": "Percuma dan sumber terbuka. Untuk macOS, Linux dan Windows.",
   "actions": [
@@ -16,16 +16,16 @@
     }
   ],
   "demo": {
-    "desktop": "Mesej dihantar dalam pi-web, dan langkah-langkah jawapan muncul satu demi satu dalam panel di sebelah kanan",
-    "phone": "Pada telefon, sesi dibuka daripada senarai, mesej dihantar dan langkah-langkah jawapan dipaparkan"
+    "desktop": "Satu mesej dihantar dalam pi-web, dan langkah-langkah jawapan muncul satu demi satu dalam panel di sebelah kanan",
+    "phone": "Di telefon, satu sesi dibuka daripada senarai, satu mesej dihantar dan langkah-langkah jawapan dipaparkan"
   },
   "sections": [
     {
       "title": "Jawapan dahulu, setiap langkah hanya satu klik",
-      "text": "pi banyak membaca, menjalankan dan menyunting sebelum menjawab. pi-web meringkaskan setiap larian dalam satu baris. Buka jika anda mahu melihat arahan, suntingan dan apa yang tidak kena.",
-      "link_text": "Ikuti kerja",
+      "text": "pi banyak membaca, menjalankan arahan dan mengedit sebelum menjawab. pi-web meringkaskan setiap pelaksanaan dalam satu baris. Bukanya apabila anda mahu melihat arahan, suntingan dan apa yang tidak kena.",
+      "link_text": "Ikuti kerja pi",
       "to": "follow-work",
-      "alt": "Langkah-langkah satu larian pada komputer dan telefon: carian, suntingan, ujian yang gagal dan pembetulannya",
+      "alt": "Langkah-langkah satu pelaksanaan di komputer dan telefon: carian, suntingan, ujian yang gagal dan pembaikannya",
       "pictures": [
         "steps",
         "phone-steps"
@@ -33,7 +33,7 @@
     },
     {
       "title": "Sesi anda muat dalam poket",
-      "text": "Imbas kod untuk membuka sesi semasa di telefon anda. Tambah pi-web ke skrin utama, terima mesej apabila pi selesai, dan balas dari mana sahaja.",
+      "text": "Imbas kod untuk membuka sesi semasa di telefon anda. Tambah pi-web ke skrin utama, terima pemberitahuan apabila pi selesai, dan balas dari mana-mana sahaja.",
       "link_text": "Guna pi di telefon",
       "to": "phone",
       "pictures": [
@@ -41,48 +41,48 @@
         "phone-projects",
         "phone-machines"
       ],
-      "alt": "pi-web pada telefon: sembang, senarai projek, dan projek daripada dua mesin"
+      "alt": "pi-web di telefon: sembang, senarai projek, dan projek daripada dua mesin"
     },
     {
-      "title": "Semak kod sebelum dikomit",
-      "text": "Lihat apa yang berubah, ulas pada baris dan hantar semakan kepada pi. Kemudian minta komit dan pull request dari halaman yang sama.",
+      "title": "Semak kod sebelum di-commit",
+      "text": "Lihat apa yang berubah, komen pada baris dan hantar semakan kepada pi. Kemudian minta commit dan pull request dari halaman yang sama.",
       "link_text": "Semak perubahan",
       "to": "review-changes",
       "video": "review",
-      "alt": "Ulasan ditulis pada baris yang diubah, semakan dihantar kepada pi, dan pi membetulkan kod"
+      "alt": "Komen ditulis pada baris yang berubah, semakan dihantar kepada pi, dan pi membaiki kod"
     },
     {
-      "title": "Satu sesi urus yang lain",
-      "text": "Beri satu sesi beberapa tugas. Ia memulakan satu sesi untuk setiap tugas, menyemak hasilnya, dan melaporkan kepada anda.",
+      "title": "Satu sesi mengurus yang lain",
+      "text": "Berikan beberapa tugas kepada satu sesi. Ia memulakan sesi untuk setiap tugas, menyemak hasilnya, dan melaporkan kepada anda.",
       "link_text": "Biar sesi bekerjasama",
       "to": "manage-sessions",
       "video": "sessions",
-      "alt": "Satu sesi memulakan dua sesi lain dalam folder masing-masing. Kedua-duanya melapor semula, dan sesi pertama menyemak kerja mereka"
+      "alt": "Satu sesi memulakan dua sesi lain dalam folder masing-masing. Kedua-duanya melapor kembali, dan sesi pertama menyemak kerja mereka"
     },
     {
       "title": "Semua komputer anda dalam satu bar sisi",
-      "text": "Tambah komputer riba, komputer meja dan pelayan rumah melalui Tailscale. Setiap sesi tetap berjalan pada mesinnya sendiri, dengan fail dan alatnya sendiri.",
+      "text": "Tambah komputer riba, komputer meja dan pelayan rumah anda melalui Tailscale. Setiap sesi masih berjalan pada mesinnya sendiri, dengan fail dan alatnya sendiri.",
       "link_text": "Sambungkan mesin anda",
       "to": "machines",
       "picture": "machines",
-      "alt": "Satu bar sisi dengan projek daripada dua mesin, dan menu untuk bertukar antaranya"
+      "alt": "Satu bar sisi dengan projek daripada dua mesin, dan menu untuk bertukar antara kedua-duanya"
     }
   ],
-  "moreTitle": "Dan sepanjang hari",
+  "moreTitle": "Dan banyak lagi",
   "more": [
     {
       "title": "Baris gilir dan pandu",
-      "text": "Tulis mesej seterusnya semasa pi bekerja. Ia menunggu gilirannya, atau terus mengubah arah.",
+      "text": "Tulis mesej seterusnya semasa pi bekerja. Mesej itu menunggu gilirannya, atau terus mengubah hala tuju.",
       "to": "chat#change-course-while-pi-works"
     },
     {
       "title": "Jadual",
-      "text": "Minta pi periksa sandaran pada waktu malam, atau ringkaskan hari anda pada pukul tujuh.",
+      "text": "Biar pi memeriksa sandaran pada waktu malam, atau meringkaskan hari anda pada pukul tujuh.",
       "to": "schedules"
     },
     {
       "title": "Terminal dan pelayar",
-      "text": "Sesi yang sama pada kedua-duanya. Mula di satu, sambung di yang lain.",
+      "text": "Sesi yang sama di kedua-duanya. Mula di satu, sambung di satu lagi.",
       "to": "terminal"
     },
     {
@@ -92,24 +92,24 @@
     },
     {
       "title": "Mana-mana model yang pi kenal",
-      "text": "Tukar model di tengah sesi. Tambah alat dengan pelayan MCP.",
+      "text": "Tukar model di pertengahan sesi. Tambah alat dengan pelayan MCP.",
       "to": "models-and-mcp"
     },
     {
       "title": "Pembantu peribadi",
-      "text": "Beri pi satu folder dan huraian tugas, bukan untuk kod sahaja.",
+      "text": "Berikan pi satu folder dan huraian tugas, bukan untuk kod sahaja.",
       "to": "personal-assistant"
     }
   ],
   "themes": {
     "title": "Pilih warna anda",
-    "text": "Empat tema ini disertakan dengan aplikasi, dan laman ini menggunakan tema yang sama. Cuba di sini. Anda juga boleh tulis tema sendiri, atau minta pi buatkan."
+    "text": "Empat tema ini disertakan dengan aplikasi, dan laman ini menggunakan tema yang sama. Cubalah di sini. Anda juga boleh menulis tema sendiri, atau minta pi membuatnya."
   },
   "questionsTitle": "Sebelum anda memasang",
   "questions": [
     {
-      "question": "Apa itu pi?",
-      "answer": "Ejen pengekodan sumber terbuka untuk terminal, daripada [pi.dev](https://pi.dev). pi-web menambah antara muka web kepadanya. Anda perlukan pi, dan log masuk penyedia model dalam pi."
+      "question": "Apakah pi?",
+      "answer": "Ejen pengekodan sumber terbuka untuk terminal, daripada [pi.dev](https://pi.dev). pi-web menambah antara muka web kepadanya. Anda memerlukan pi, dan log masuk penyedia model dalam pi."
     },
     {
       "question": "Adakah pi-web rasmi?",
@@ -117,15 +117,15 @@
     },
     {
       "question": "Ke mana kod saya pergi?",
-      "answer": "Ia kekal di komputer anda. pi menghantar apa yang dibacanya untuk sesuatu tugas kepada penyedia model yang anda pilih, sama seperti dalam terminal. pi-web tiada pelayan dan tiada analitik. [Lagi tentang keselamatan](/security)"
+      "answer": "Ia kekal di komputer anda. pi menghantar apa yang dibacanya untuk sesuatu tugas kepada penyedia model pilihan anda, sama seperti di terminal. pi-web tiada pelayan dan tiada analitik. [Lagi tentang keselamatan](/security)"
     },
     {
       "question": "Perlukah saya Tailscale?",
       "answer": "Hanya untuk membuka pi-web pada peranti lain. Ia cara selamat yang paling mudah. Rangkaian setempat atau terowong SSH juga boleh. [Bandingkan caranya](/remote-access)"
     },
     {
-      "question": "Sudah siapkah?",
-      "answer": "Ia masih dalam beta. Versi baharu kerap keluar, dan mungkin ada yang rosak."
+      "question": "Adakah ia sudah siap?",
+      "answer": "Ia masih dalam beta. Versi baharu kerap dikeluarkan, dan sesuatu mungkin rosak."
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
-  "title": "pi-web: gamitin ang coding agent na pi mula sa browser at phone mo",
-  "description": "Ang pi-web ay libre at open-source na web interface para sa coding agent na pi. Magbasa, magpatuloy at magsimula ng mga session ng pi mula sa kahit anong browser, sa phone mo o sa ibang computer.",
-  "text": "Dalhin ang coding agent mong pi kahit saan",
+  "title": "pi-web: gamitin ang coding agent na pi sa browser at phone mo",
+  "description": "Ang pi-web ay libre at open-source na web interface para sa coding agent na pi. Magbasa, magpatuloy at magsimula ng mga session sa pi mula sa kahit anong browser, sa phone mo man o sa ibang computer.",
+  "text": "Dalhin ang iyong coding agent na pi kahit saan",
   "tagline": "Ang pi-web ay web interface para sa pi. Magsimula ng trabaho sa mesa mo, subaybayan ito sa phone, at gamitin ang pi sa lahat ng computer mo mula sa iisang page.",
   "install": "pi install npm:@ygncode/pi-web@beta",
   "installNote": "Libre at open source. Para sa macOS, Linux at Windows.",
@@ -16,16 +16,16 @@
     }
   ],
   "demo": {
-    "desktop": "May ipinapadalang mensahe sa pi-web, at isa-isang lumalabas ang mga hakbang ng sagot sa panel sa kanan",
-    "phone": "Sa phone, binubuksan ang isang session mula sa listahan, may ipinapadalang mensahe at ipinapakita ang mga hakbang ng sagot"
+    "desktop": "May ipinapadalang mensahe sa pi-web, at isa-isang lumalabas sa panel sa kanan ang mga hakbang ng sagot",
+    "phone": "Sa phone, binubuksan ang isang session mula sa listahan, nagpapadala ng mensahe at ipinapakita ang mga hakbang ng sagot"
   },
   "sections": [
     {
       "title": "Sagot muna, at isang click lang ang bawat hakbang",
-      "text": "Marami munang binabasa, pinapatakbo at ine-edit ang pi bago sumagot. Binubuod ng pi-web ang bawat run sa isang linya. Buksan ito kapag gusto mong makita ang mga command, ang mga edit at kung ano ang pumalya.",
+      "text": "Marami munang binabasa, pinapatakbo at ine-edit ang pi bago sumagot. Binubuod ng pi-web ang bawat run sa isang linya. Buksan ito kapag gusto mong makita ang mga command, mga edit at kung ano ang pumalya.",
       "link_text": "Subaybayan ang trabaho",
       "to": "follow-work",
-      "alt": "Ang mga hakbang ng isang run sa computer at sa phone: mga paghahanap, mga edit, isang pumalyang test at ang ayos nito",
+      "alt": "Mga hakbang ng isang run sa computer at sa phone: mga paghahanap, mga edit, pumalyang test at ang pag-aayos",
       "pictures": [
         "steps",
         "phone-steps"
@@ -44,20 +44,20 @@
       "alt": "pi-web sa phone: isang chat, ang listahan ng mga project, at ang mga project ng dalawang machine"
     },
     {
-      "title": "I-review ang code bago ito i-commit",
-      "text": "Tingnan kung ano ang nagbago, magkomento sa isang linya at ipadala ang review sa pi. Pagkatapos, ipagawa ang commit at ang pull request sa parehong page.",
-      "link_text": "I-review ang mga pagbabago",
+      "title": "Suriin ang code bago ito i-commit",
+      "text": "Tingnan ang mga nagbago, magkomento sa isang linya at ipadala ang review sa pi. Pagkatapos, hilingin ang commit at pull request mula sa parehong page.",
+      "link_text": "Suriin ang mga pagbabago",
       "to": "review-changes",
       "video": "review",
       "alt": "May isinusulat na komento sa binagong linya, ipinapadala ang review sa pi, at inaayos ng pi ang code"
     },
     {
-      "title": "Isang session ang namamahala sa iba",
-      "text": "Bigyan ng ilang trabaho ang isang session. Magsisimula ito ng session para sa bawat isa, susuriin ang ginawa nila, at mag-uulat sa iyo.",
+      "title": "Isang session ang bahala sa iba",
+      "text": "Bigyan ng ilang gawain ang isang session. Magsisimula ito ng session para sa bawat isa, susuriin ang ginawa nila, at mag-uulat sa iyo.",
       "link_text": "Pagtulungin ang mga session",
       "to": "manage-sessions",
       "video": "sessions",
-      "alt": "Nagsisimula ang isang session ng dalawa pa sa kani-kanilang folder. Parehong nag-uulat pabalik, at sinusuri ng unang session ang gawa nila"
+      "alt": "Nagsisimula ang isang session ng dalawa pang session sa kani-kanilang folder. Parehong nag-uulat pabalik, at sinusuri ng unang session ang gawa nila"
     },
     {
       "title": "Lahat ng computer mo sa iisang sidebar",
@@ -65,19 +65,19 @@
       "link_text": "Ikonekta ang mga machine mo",
       "to": "machines",
       "picture": "machines",
-      "alt": "Iisang sidebar na may mga project ng dalawang machine, at ang menu para magpalipat-lipat sa mga ito"
+      "alt": "Isang sidebar na may mga project ng dalawang machine, at ang menu para magpalipat-lipat sa kanila"
     }
   ],
   "moreTitle": "At para sa buong araw",
   "more": [
     {
       "title": "Ipila at gabayan",
-      "text": "Isulat ang susunod na mensahe habang nagtatrabaho ang pi. Puwede itong maghintay sa pila, o baguhin agad ang direksyon.",
+      "text": "Isulat ang susunod na mensahe habang nagtatrabaho ang pi. Maghihintay ito sa pila, o agad na babaguhin ang direksyon.",
       "to": "chat#change-course-while-pi-works"
     },
     {
       "title": "Mga Iskedyul",
-      "text": "Ipasuri sa pi ang backup sa gabi, o ipabuod ang araw mo tuwing alas-siyete.",
+      "text": "Ipatingin sa pi ang backup sa gabi, o ipabuod ang araw mo tuwing alas-siyete.",
       "to": "schedules"
     },
     {
@@ -97,35 +97,35 @@
     },
     {
       "title": "Personal na assistant",
-      "text": "Bigyan ang pi ng folder at paglalarawan ng trabaho, para sa higit pa sa code.",
+      "text": "Bigyan ang pi ng folder at paglalarawan ng trabaho, hindi lang para sa code.",
       "to": "personal-assistant"
     }
   ],
   "themes": {
-    "title": "Pumili ng kulay",
-    "text": "Kasama sa app ang apat na theme na ito, at ito rin ang gamit ng site na ito. Subukan dito. Puwede ka ring gumawa ng sarili mo, o ipagawa ito sa pi."
+    "title": "Pumili ng mga kulay mo",
+    "text": "Kasama sa app ang apat na temang ito, at ito rin ang gamit ng site na ito. Subukan ang mga ito rito. Puwede ka ring gumawa ng sarili mo, o magpagawa sa pi."
   },
-  "questionsTitle": "Bago ka mag-install",
+  "questionsTitle": "Bago mag-install",
   "questions": [
     {
       "question": "Ano ang pi?",
-      "answer": "Isang open-source na coding agent para sa terminal, mula sa [pi.dev](https://pi.dev). Dinadagdagan ito ng pi-web ng web interface. Kailangan mo ang pi, at naka-login sa pi sa isang model provider."
+      "answer": "Isang open-source na coding agent para sa terminal, mula sa [pi.dev](https://pi.dev). Dinadagdagan ito ng pi-web ng web interface. Kailangan mo ng pi, at ng login sa isang model provider sa pi."
     },
     {
       "question": "Opisyal ba ang pi-web?",
-      "answer": "Hindi. Proyekto ito ng komunidad, libre at nasa ilalim ng MIT license."
+      "answer": "Hindi. Proyekto ito ng komunidad, libre at nasa ilalim ng lisensyang MIT."
     },
     {
       "question": "Saan napupunta ang code ko?",
-      "answer": "Nananatili ito sa computer mo. Ang binabasa ng pi para sa isang gawain ay ipinapadala nito sa provider ng model na pinili mo, gaya ng sa terminal. Walang server at walang analytics ang pi-web. [Higit pa tungkol sa seguridad](/security)"
+      "answer": "Nananatili ito sa computer mo. Ipinapadala ng pi ang binabasa nito para sa isang gawain sa provider ng model na pinili mo, gaya sa terminal. Walang server at analytics ang pi-web. [Higit pa tungkol sa seguridad](/security)"
     },
     {
       "question": "Kailangan ko ba ng Tailscale?",
-      "answer": "Kung bubuksan lang ang pi-web sa ibang device. Ito ang pinakamadaling ligtas na paraan. Gumagana rin ang local network o SSH tunnel. [Paghambingin ang mga paraan](/remote-access)"
+      "answer": "Kung bubuksan mo lang ang pi-web sa ibang device. Ito ang pinakamadaling ligtas na paraan. Puwede rin ang local network o SSH tunnel. [Paghambingin ang mga paraan](/remote-access)"
     },
     {
       "question": "Tapos na ba ito?",
-      "answer": "Nasa beta pa ito. Madalas ang mga bagong version, at may puwedeng masira."
+      "answer": "Nasa beta pa ito. Madalas ang mga bagong bersyon, at maaaring may masira."
     }
   ]
 }

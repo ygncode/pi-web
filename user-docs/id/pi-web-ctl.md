@@ -1,18 +1,18 @@
 # Biarkan pi mengendalikan pi-web
 
-pi bisa memakai pi-web untuk Anda. Di sesi mana pun, katakan saja apa yang Anda mau:
+pi bisa memakai pi-web untuk Anda. Di sesi mana pun, katakan saja yang Anda mau:
 
-- "Mulai sesi di ~/blog dan minta dia menulis draf postingan minggu ini."
-- "Tambahkan jadwal jam 2 pagi waktu Singapura untuk memeriksa cadangan."
-- "Ganti nama sesi ini menjadi pemilahan inbox."
+- "Mulai sesi di ~/blog dan minta dia membuat draf tulisan minggu ini."
+- "Tambahkan jadwal pukul 2 pagi waktu Singapura untuk memeriksa cadangan."
+- "Ganti nama sesi ini menjadi pilah kotak masuk."
 - "Apa saja yang sedang berjalan di semua mesin saya?"
 - "Tulis ini di catatan."
 
-Ini berjalan lewat skill yang disertakan dalam [paket pi](install.md). Kalau pi tidak terpikir untuk memakainya sendiri, awali pesan Anda dengan `/skill:pi-web`.
+Ini bisa dilakukan berkat skill yang disertakan dalam [paket pi](install.md). Jika pi tidak terpikir sendiri untuk memakainya, awali pesan Anda dengan `/skill:pi-web`.
 
 ## Alat baris perintah
 
-Skill ini memakai `pi-web-ctl`, dan skrip Anda sendiri juga bisa memakainya. Alat ini memerlukan Python 3 dan pi-web yang sedang berjalan. Letaknya di `~/.pi/agent/bin`, folder yang dikenal pi tetapi mungkin belum dikenal terminal Anda. Tambahkan folder itu untuk terminal ini, atau taruh baris berikut di `~/.bashrc` atau `~/.zshrc`:
+Skill tersebut memakai `pi-web-ctl`, dan skrip Anda sendiri juga bisa memakainya. Alat ini memerlukan Python 3 dan pi-web yang sedang berjalan. Letaknya di `~/.pi/agent/bin`, folder yang dikenali pi tetapi mungkin belum dikenali terminal Anda. Tambahkan folder itu untuk terminal ini, atau taruh baris berikut di `~/.bashrc` atau `~/.zshrc`:
 
 ```bash
 export PATH="$HOME/.pi/agent/bin:$PATH"
@@ -26,7 +26,7 @@ pi-web-ctl session --help
 pi-web-ctl session send --help
 ```
 
-Keluarannya berupa JSON, kecuali jika bantuannya menyebutkan lain.
+Keluarannya berupa JSON, kecuali jika teks bantuan menyatakan lain.
 
 ### Sesi
 
@@ -37,11 +37,11 @@ pi-web-ctl session send "blog post" --message "Make it shorter" --wait
 pi-web-ctl session read "blog post" --last 4
 ```
 
-Anda bisa menyebut sesi dengan judulnya atau sebagian judulnya, dengan ID-nya atau beberapa karakter pertama ID tersebut, atau dengan `current` dari dalam pi. Kalau ada beberapa yang cocok, Anda akan mendapat daftar untuk dipilih.
+Anda bisa menyebut sesi dengan judulnya atau sebagian judulnya, dengan ID-nya atau beberapa karakter pertama ID tersebut, atau sebagai `current` dari dalam pi. Jika ada beberapa yang cocok, Anda akan mendapat daftar untuk dipilih.
 
-Cara sesi bekerja sama, dan cara satu sesi mengelola sesi lainnya, dibahas di halaman tersendiri: [Satu sesi mengelola sesi lain](manage-sessions.md).
+Cara sesi bekerja sama, dan cara satu sesi mengelola sesi lain, dibahas di halaman tersendiri: [Satu sesi mengelola sesi lain](manage-sessions.md).
 
-`--wait` menunggu jawaban lalu mencetaknya. `--queue` mengirim pesan setelah proses yang sedang berjalan selesai.
+`--wait` menunggu jawaban lalu menampilkannya. `--queue` mengirim pesan setelah proses yang sedang berjalan selesai.
 
 ### Jadwal
 
@@ -71,18 +71,18 @@ pi-web-ctl session list --machine homelab
 pi-web-ctl project list --machine all
 ```
 
-## Apa yang ditanyakan sebelum bertindak
+## Apa yang ditanyakan dulu sebelum dilakukan
 
-Menghapus sesi, proyek, atau tema, menghapus mesin, serta memperbarui atau memulai ulang pi-web memerlukan `--yes`. Menghapus jadwal atau komentar tidak. Skill ini memberi tahu pi agar memakainya hanya setelah Anda menyetujui tindakan yang persis itu.
+Menghapus sesi, proyek, atau tema, mengeluarkan mesin dari daftar, serta memperbarui atau memulai ulang pi-web memerlukan `--yes`. Menghapus jadwal atau komentar tidak memerlukannya. Skill tersebut memberi tahu pi agar hanya memakainya setelah Anda menyetujui tindakan itu secara persis.
 
-pi tetap bisa melakukan apa pun yang diizinkan alat-alatnya. `--yes` melindungi dari kesalahan, bukan dari orang yang punya akses ke komputer Anda.
+pi tetap bisa melakukan apa pun yang diizinkan oleh alat-alatnya. `--yes` melindungi dari kesalahan, bukan dari orang yang punya akses ke komputer Anda.
 
 ## Endpoint lainnya
 
-`pi-web-ctl api` memanggil HTTP API secara langsung, dengan token Anda:
+`pi-web-ctl api` memanggil API HTTP secara langsung, dengan token Anda:
 
 ```bash
 pi-web-ctl api GET /api/version
 ```
 
-[Daftar endpoint](https://github.com/ygncode/pi-web/blob/main/docs/architecture/backend.md#http-handler-map) adalah bagian dari dokumentasi untuk pengembang. Daftar ini bisa berubah antarversi.
+[Daftar endpoint](https://github.com/ygncode/pi-web/blob/main/docs/architecture/backend.md#http-handler-map) termasuk dalam dokumentasi untuk pengembang. Daftar ini bisa berubah antarversi.

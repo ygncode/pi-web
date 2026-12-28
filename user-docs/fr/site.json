@@ -24,7 +24,7 @@
       ]
     },
     {
-      "title": "Adaptez-le à votre façon",
+      "title": "Configurer à votre façon",
       "pages": [
         "models-and-mcp",
         "customize",
@@ -50,7 +50,7 @@
     }
   ],
   "ui": {
-    "docs": "Documentation",
+    "docs": "Docs",
     "onThisPage": "Sur cette page",
     "copyPage": "Copier la page",
     "copied": "Copié",
@@ -60,11 +60,11 @@
     "askPageTitle": "Demander à votre IA",
     "pasteHint": "copie la question, collez-la là-bas",
     "play": "Lire la vidéo",
-    "pause": "Mettre la vidéo en pause",
+    "pause": "Mettre en pause",
     "enlarge": "Agrandir l’image",
     "close": "Fermer",
-    "prompt": "Lis {llms} et les pages vers lesquelles il renvoie. Explique ensuite ce qu’est pi-web, ce que je peux faire avec et comment je l’installerais. Commence par un court résumé, puis demande-moi à quoi je veux l’utiliser.",
-    "pagePrompt": "Lis {page} (une page de la documentation de pi-web, vue d’ensemble : {llms}). Explique-la brièvement, puis demande-moi ce que je veux faire.",
+    "prompt": "Lis {llms} et les pages vers lesquelles il renvoie. Explique-moi ensuite ce qu’est pi-web, ce que je peux en faire et comment je le configurerais. Commence par un court résumé, puis demande-moi à quoi je veux l’utiliser.",
+    "pagePrompt": "Lis {page} (extrait de la documentation de pi-web, vue d’ensemble : {llms}). Explique-la brièvement, puis demande-moi ce que je veux faire.",
     "copyCommand": "Copier la commande d’installation",
     "package": "Paquet",
     "previousPage": "Page précédente",
@@ -74,22 +74,25 @@
     "changeLanguage": "Changer de langue",
     "search": "Rechercher",
     "noResults": "Aucun résultat pour",
-    "footer": "pi-web est un projet communautaire sans lien avec pi. Publié sous licence MIT.",
-    "outdated": "La page en anglais est peut-être plus récente que cette traduction. [La lire en anglais]({page})"
+    "footer": "pi-web est un projet communautaire, sans lien avec pi. Publié sous licence MIT.",
+    "outdated": "La page en anglais est peut-être plus récente que cette traduction. [La lire en anglais]({page})",
+    "toNavigate": "pour naviguer",
+    "toSelect": "pour sélectionner",
+    "toClose": "pour fermer"
   },
   "pages": {
     "README": {
       "nav": "Bien démarrer",
       "title": "Bien démarrer avec pi-web, l’interface web de pi",
-      "description": "Installez pi-web avec une seule commande, ouvrez vos sessions pi dans le navigateur ou sur votre téléphone et trouvez le guide adapté à ce que vous voulez faire."
+      "description": "Installez pi-web en une commande, ouvrez vos sessions pi dans le navigateur ou sur votre téléphone, et trouvez le guide adapté à ce que vous voulez faire."
     },
     "install": {
-      "nav": "Install",
-      "title": "Install pi-web on macOS, Linux and Windows",
-      "description": "Install, update and remove pi-web on macOS, Linux and Windows: through pi, with a script, as a download or from source."
+      "nav": "Installation",
+      "title": "Installer pi-web sur macOS, Linux et Windows",
+      "description": "Installez, mettez à jour et désinstallez pi-web sur macOS, Linux et Windows : avec pi, avec un script, par téléchargement ou depuis les sources."
     },
     "phone": {
-      "nav": "Utiliser pi sur votre téléphone",
+      "nav": "pi sur votre téléphone",
       "title": "Utiliser l’agent de code pi sur iPhone, iPad ou Android",
       "description": "Lisez et poursuivez vos sessions de l’agent de code pi depuis un téléphone ou une tablette. Connectez-vous avec Tailscale, scannez un code, ajoutez l’application et recevez des notifications."
     },
@@ -99,94 +102,94 @@
       "description": "Trois façons d’ouvrir pi-web depuis un autre appareil : Tailscale avec HTTPS, votre réseau local ou un tunnel SSH. Avec les possibilités et les limites de chacune."
     },
     "why": {
-      "nav": "Pourquoi pi-web existe",
+      "nav": "Pourquoi pi-web",
       "title": "Pourquoi pi-web existe",
-      "description": "L’histoire de pi-web, racontée par son auteur : poursuivre ses sessions de code loin du bureau, sans dépendre d’un seul fournisseur."
+      "description": "L’histoire de pi-web, racontée par la personne qui le développe : continuer à coder avec l’agent loin du bureau, sans dépendre d’un seul fournisseur."
     },
     "chat": {
       "nav": "Discuter avec pi",
-      "title": "Discuter avec pi dans le navigateur : file, guidage, images",
-      "description": "Envoyez des messages et des images à pi depuis le navigateur, mettez-les dans la file ou guidez pi pendant qu’il travaille, utilisez commandes et skills, changez de modèle et compactez le contexte."
+      "title": "Discuter avec pi dans le navigateur : file, pilotage, images",
+      "description": "Envoyez des messages et des images à pi depuis le navigateur, mettez-les en file ou réorientez pi pendant qu’il travaille, utilisez les commandes et les skills, changez de modèle et compactez le contexte."
     },
     "follow-work": {
       "nav": "Suivre le travail",
-      "title": "Voir ce qu’un agent de code a fait, étape par étape",
-      "description": "pi-web affiche chaque séquence de travail de l’agent sur une ligne. Ouvrez-la pour voir chaque commande, modification et réflexion, et retrouvez les fichiers créés par pi sous Artefacts."
+      "title": "Voir pas à pas ce qu’a fait un agent de code",
+      "description": "pi-web affiche chaque exécution de l’agent sur une seule ligne. Ouvrez-la pour voir chaque commande, modification et réflexion, et retrouvez les fichiers créés par pi dans les Artefacts."
     },
     "review-changes": {
       "nav": "Relire les changements",
-      "title": "Relire le code modifié par un agent IA avant de committer",
-      "description": "Consultez les changements non commités dans un diff, commentez des lignes, envoyez la relecture à pi, puis faites le commit, le push et ouvrez une pull request depuis pi-web."
+      "title": "Relire le code modifié par un agent IA avant de commiter",
+      "description": "Examinez le diff des changements non commités, commentez des lignes, envoyez la relecture à pi, puis commitez, poussez et ouvrez une pull request depuis pi-web."
     },
     "sessions": {
       "nav": "Gérer les sessions",
       "title": "Trouver, dupliquer, archiver et télécharger des sessions pi",
-      "description": "Recherchez vos sessions pi par projet et par nom, parcourez-les avec le plan, dupliquez ou clonez une conversation, archivez-la, supprimez-la ou téléchargez-la."
+      "description": "Cherchez vos sessions pi par projet et par nom, parcourez-les avec le plan, dupliquez ou clonez une conversation, archivez-la, supprimez-la ou téléchargez-la."
     },
     "manage-sessions": {
-      "nav": "Une session gère les autres",
-      "title": "Laisser une session pi en gérer d’autres",
-      "description": "Une session pi peut en démarrer d’autres, répartir le travail, recevoir leurs rapports et les vérifier, y compris sur d’autres machines. Exemples de prompts, commandes et limites."
+      "nav": "Une session pilote",
+      "title": "Faire piloter d’autres sessions par une session pi",
+      "description": "Une session pi peut en lancer d’autres, répartir le travail, recevoir leurs rapports et les vérifier, y compris sur d’autres machines. Exemples de prompts, commandes et limites."
     },
     "terminal": {
       "nav": "Terminal et navigateur",
-      "title": "Poursuivre une session pi dans le navigateur ou le terminal",
-      "description": "Démarrez une session pi dans le terminal et poursuivez-la dans le navigateur, ou l’inverse. Comment pi-web garde une même session ouverte dans les deux."
+      "title": "Continuer une session pi dans le navigateur ou le terminal",
+      "description": "Commencez une session pi dans le terminal et continuez-la dans le navigateur, ou l’inverse. Comment pi-web garde une même session ouverte dans les deux."
     },
     "schedules": {
       "nav": "Planifications",
-      "title": "Planifier l’exécution de l’agent de code pi",
-      "description": "Envoyez un prompt à pi toutes les heures, chaque jour, chaque semaine ou selon une expression cron. Comment rédiger des instructions qui fonctionnent sans surveillance."
+      "title": "Planifier des exécutions de l’agent de code pi",
+      "description": "Envoyez un prompt à pi chaque heure, jour ou semaine, ou selon une expression cron. Comment rédiger des instructions qui fonctionnent sans surveillance."
     },
     "machines": {
       "nav": "Plusieurs machines",
       "title": "Utiliser pi sur plusieurs ordinateurs depuis une seule page",
-      "description": "Reliez votre ordinateur fixe, votre portable et votre serveur domestique dans un seul pi-web : voyez toutes les sessions dans une barre latérale, poursuivez-les et mettez à jour chaque machine depuis un seul endroit."
+      "description": "Réunissez votre ordinateur de bureau, votre portable et votre serveur domestique dans un seul pi-web : voyez toutes les sessions dans une barre latérale, continuez-les et mettez à jour chaque machine depuis un seul endroit."
     },
     "personal-assistant": {
       "nav": "Assistant personnel",
       "title": "Faire de pi un assistant IA personnel",
-      "description": "Donnez à pi un dossier et un fichier AGENTS.md, puis utilisez-le comme assistant personnel qui tourne sur votre ordinateur, depuis votre téléphone, avec le modèle de votre choix."
+      "description": "Donnez à pi un dossier et un fichier AGENTS.md, et utilisez-le comme un assistant personnel qui tourne sur votre ordinateur, depuis votre téléphone, avec le modèle de votre choix."
     },
     "models-and-mcp": {
       "nav": "Modèles et MCP",
-      "title": "Choisir des modèles et ajouter des serveurs MCP pour pi",
-      "description": "Définissez le modèle et le niveau de réflexion par défaut de pi, et ajoutez, modifiez ou désactivez des serveurs MCP dans les paramètres de pi-web."
+      "title": "Choisir des modèles et ajouter des serveurs MCP à pi",
+      "description": "Définissez le modèle et le niveau de réflexion par défaut de pi, et ajoutez, modifiez ou désactivez des serveurs MCP depuis la page des réglages de pi-web."
     },
     "customize": {
       "nav": "Thèmes et polices",
       "title": "Thèmes, polices et langues de pi-web, et créer un thème",
-      "description": "Passez d’un thème intégré à l’autre, créez le vôtre avec quelques lignes de CSS ou en le demandant à pi, et choisissez vos polices et l’une des 14 langues."
+      "description": "Passez d’un thème intégré à l’autre, créez le vôtre avec quelques lignes de CSS ou en le demandant à pi, et choisissez les polices et l’une des 14 langues."
     },
     "pi-web-ctl": {
       "nav": "pi-web-ctl",
       "title": "Contrôler pi-web avec pi-web-ctl, via pi ou un script",
-      "description": "Demandez à pi, avec vos propres mots, de démarrer des sessions, d’ajouter des planifications ou de changer des réglages, ou faites-le depuis vos scripts avec la commande pi-web-ctl."
+      "description": "Demandez simplement à pi de démarrer des sessions, d’ajouter des planifications ou de changer des réglages, ou faites-le depuis vos propres scripts avec la commande pi-web-ctl."
     },
     "keyboard-shortcuts": {
       "nav": "Raccourcis clavier",
       "title": "Raccourcis clavier de pi-web",
-      "description": "Tous les raccourcis clavier de pi-web : navigation, zone de saisie, messages dans la file, vue d’activité, menus et boîtes de dialogue."
+      "description": "Tous les raccourcis clavier de pi-web : navigation, zone de message, messages en file, vue d’activité, menus et boîtes de dialogue."
     },
     "configuration": {
       "nav": "Configuration",
       "title": "Options, variables d’environnement et fichiers de pi-web",
-      "description": "Options en ligne de commande, variables d’environnement, fichiers lus et écrits par pi-web, éléments à sauvegarder et limites pour les images et les messages."
+      "description": "Options de ligne de commande, variables d’environnement, fichiers que pi-web lit et écrit, éléments à sauvegarder et limites pour les images et les messages."
     },
     "security": {
       "nav": "Sécurité",
       "title": "pi-web est-il sûr ? Accès, jetons et données envoyées",
-      "description": "Qui peut ouvrir votre pi-web, ce que permet le jeton à la personne qui le détient, quelles connexions pi-web établit et comment le protéger."
+      "description": "Qui peut ouvrir votre pi-web, ce que peut faire une personne qui a le jeton, quelles connexions pi-web établit et comment le protéger."
     },
     "troubleshooting": {
       "nav": "Dépannage",
-      "title": "pi-web ne fonctionne pas ? Résoudre les problèmes courants",
-      "description": "La page ne s’ouvre pas, le téléphone ne se connecte pas, un modèle manque, les notifications n’arrivent pas : quoi vérifier, et dans quel ordre."
+      "title": "pi-web ne marche pas ? Résoudre les problèmes courants",
+      "description": "La page ne s’ouvre pas, le téléphone ne se connecte pas, un modèle manque, les notifications n’arrivent pas : que vérifier, et dans quel ordre."
     },
     "llm-debug": {
-      "nav": "Laisser une IA réparer",
-      "title": "Laisser une IA réparer votre installation de pi-web",
-      "description": "Un message pour votre agent de code et des notes pour l’agent lui-même : à quoi ressemble une installation de pi-web qui fonctionne et quoi vérifier en premier."
+      "nav": "Réparation par une IA",
+      "title": "Faire réparer votre installation de pi-web par une IA",
+      "description": "Un message pour votre agent de code, et des notes pour l’agent lui-même : à quoi ressemble une installation de pi-web qui fonctionne et quoi vérifier en premier."
     },
     "roadmap": {
       "nav": "Feuille de route",

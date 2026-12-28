@@ -4,15 +4,15 @@ pi puede usar pi-web por ti. En cualquier sesión, di lo que quieres:
 
 - "Inicia una sesión en ~/blog y pídele que redacte la publicación de esta semana."
 - "Añade una programación a las 2 de la madrugada, hora de Singapur, que revise la copia de seguridad."
-- "Cambia el nombre de esta sesión a clasificación del correo."
+- "Cambia el nombre de esta sesión a clasificación de la bandeja de entrada."
 - "¿Qué se está ejecutando en todas mis máquinas?"
 - "Escribe esto en las notas."
 
-Esto funciona gracias a una skill incluida en el [paquete de pi](install.md). Si a pi no se le ocurre usarla por sí solo, empieza tu mensaje con `/skill:pi-web`.
+Esto funciona gracias a una skill que viene con el [paquete de pi](install.md). Si a pi no se le ocurre usarla por sí solo, empieza tu mensaje con `/skill:pi-web`.
 
 ## La herramienta de línea de comandos
 
-La skill usa `pi-web-ctl`, y tus propios scripts también pueden usarla. Necesita Python 3 y un pi-web en ejecución. Está en `~/.pi/agent/bin`, una carpeta que pi conoce pero que quizá tu terminal no. Añade la carpeta para esta terminal, o pon la línea en `~/.bashrc` o `~/.zshrc`:
+La skill usa `pi-web-ctl`, y tus propios scripts también pueden usarlo. Necesita Python 3 y un pi-web en ejecución. Está en `~/.pi/agent/bin`, una carpeta que pi conoce pero que quizá tu terminal no. Añade la carpeta para esta terminal, o pon la línea en `~/.bashrc` o `~/.zshrc`:
 
 ```bash
 export PATH="$HOME/.pi/agent/bin:$PATH"
@@ -37,11 +37,11 @@ pi-web-ctl session send "blog post" --message "Make it shorter" --wait
 pi-web-ctl session read "blog post" --last 4
 ```
 
-Puedes indicar una sesión por su título o una parte de él, por su ID o los primeros caracteres del ID, o como `current` desde dentro de pi. Si coinciden varias, obtienes una lista para elegir.
+Puedes indicar una sesión por su título o por una parte de él, por su ID o los primeros caracteres del ID, o como `current` desde dentro de pi. Si coinciden varias, te aparece una lista para elegir.
 
-Cómo trabajan juntas las sesiones y cómo una gestiona a las demás se explica en su propia página: [Una sesión gestiona otras](manage-sessions.md).
+Cómo trabajan juntas las sesiones, y cómo una dirige a las demás, se explica en una página aparte: [Una sesión dirige otras](manage-sessions.md).
 
-`--wait` espera la respuesta y la muestra. `--queue` envía el mensaje cuando haya terminado la ejecución actual.
+`--wait` espera la respuesta y la muestra. `--queue` envía el mensaje cuando la ejecución actual ha terminado.
 
 ### Programaciones
 
@@ -73,9 +73,9 @@ pi-web-ctl project list --machine all
 
 ## Qué pregunta antes de actuar
 
-Eliminar una sesión, un proyecto o un tema, quitar una máquina y actualizar o reiniciar pi-web requieren `--yes`. Eliminar una programación o un comentario, no. La skill le indica a pi que lo use solo después de que hayas aceptado exactamente esa acción.
+Eliminar una sesión, un proyecto o un tema, quitar una máquina, y actualizar o reiniciar pi-web requieren `--yes`. Eliminar una programación o un comentario, no. La skill le indica a pi que lo use solo después de que hayas aceptado exactamente esa acción.
 
-pi puede seguir haciendo todo lo que sus herramientas permitan. `--yes` protege contra errores, no contra alguien con acceso a tu ordenador.
+pi sigue pudiendo hacer todo lo que sus herramientas permitan. `--yes` protege contra errores, no contra alguien con acceso a tu ordenador.
 
 ## Cualquier otro endpoint
 

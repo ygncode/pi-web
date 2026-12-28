@@ -108,7 +108,9 @@ Here is the Markdown to translate (begin your output directly with the translate
 
 # English words that models have translated with the wrong meaning.
 MEANINGS = """- What some words mean here:
-  - run (noun): one time that pi works on something, from start to end. Use a noun for one execution, as in software; never the word for moving on foot, a road, or the command "run!".
+  - run (noun): one time that pi works on something, from start to end. Use a noun for one execution, as in software; never the word for moving on foot, a road, or the command "run!". This holds also if the app's button for the list of runs has such a word.
+  - approval: permission from the user. "Not your approval" means that the user has not agreed to anything by it.
+  - "the work is done": the work is finished.
   - session: one saved conversation with pi. Not a period of time.
   - weekday: Monday to Friday, without Saturday.
   - how often: at which interval, not how many times in total.
@@ -206,10 +208,13 @@ def structure(text: str) -> dict:
     }
 
 
+def without_code_blocks(text: str) -> str:
+    return re.sub(r"^( *)```.*?^\1```", "", text, flags=re.DOTALL | re.MULTILINE)
+
+
 def sentences(text: str) -> list[str]:
     """The lines of a page that have enough words of their own to be translated."""
-    text = re.sub(r"^( *)```.*?^\1```", "", text, flags=re.DOTALL | re.MULTILINE)
-    text = re.sub(r"`[^`\n]+`|\]\([^)]*\)|https?://\S+", "", text)
+    text = re.sub(r"`[^`\n]+`|\]\([^)]*\)|https?://\S+", "", without_code_blocks(text))
     return [line.strip() for line in text.split("\n") if len(re.findall(r"\b[a-z]{3,}\b", line)) > 6]
 
 
@@ -220,13 +225,15 @@ def find_problems(source: str, translated: str) -> list[str]:
         if found[part] == value:
             continue
         if isinstance(value, Counter):
-            missing, extra = list((value - found[part]).elements()), list((found[part] - value).elements())
-            problems.append(f"{part} changed: missing {missing[:6]}, not in the original {extra[:6]}")
+            # A language may need to repeat a word that English refers to with "it".
+            missing, extra = list((value - found[part]).elements()), list(found[part].keys() - value.keys())
+            if missing or extra:
+                problems.append(f"{part} changed: missing {missing[:6]}, not in the original {extra[:6]}")
         else:
             examples = [each for each in value if each not in found[part]] if isinstance(value, list) else [value]
             problems.append(f"{part} differ from the original: {str(examples[:1])[:300]}")
-    headings = re.compile(r"^#+ (.*[a-z]{3}.* .*|.* .*[a-z]{3}.*)$", re.MULTILINE)
-    if same := set(headings.findall(source)) & set(headings.findall(translated)):
+    headings = re.compile(r"^#+ (.*\b[a-z]{3,}\b.*\b[a-z]{3,}\b.*|[A-Z][a-z]+ .*\b[a-z]{3,}\b.*)$", re.MULTILINE)
+    if same := set.intersection(*(set(headings.findall(without_code_blocks(each))) for each in (source, translated))):
         problems.append(f"headings left in English: {sorted(same)[:4]}")
     english = set(sentences(source))
     kept = [line for line in sentences(translated) if line in english]

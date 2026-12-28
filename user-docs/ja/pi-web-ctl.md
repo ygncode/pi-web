@@ -1,24 +1,24 @@
 # pi に pi-web を操作させる
 
-pi は、あなたの代わりに pi-web を使えます。どのセッションでも、やってほしいことを伝えるだけです。
+pi は、あなたに代わって pi-web を使えます。どのセッションでも、やりたいことを伝えるだけです。
 
-- 「~/blog でセッションを開始して、今週の記事の下書きを頼んで。」
-- 「シンガポール時間の午前2時に、バックアップを確認するスケジュールを追加して。」
+- 「~/blog でセッションを始めて、今週の記事の下書きを頼んで。」
+- 「シンガポール時間の午前2時にバックアップを確認するスケジュールを追加して。」
 - 「このセッションの名前を inbox triage に変えて。」
-- 「全部のマシンで今何が動いてる？」
-- 「これをノートに書いておいて。」
+- 「全部のマシンで今何が実行中?」
+- 「これをメモに書いておいて。」
 
-これは [pi パッケージ](install.md)に含まれるスキルで実現しています。pi が自分からこのスキルを使わない場合は、メッセージを `/skill:pi-web` で始めてください。
+これは [pi package](install.md) に含まれるスキルで実現しています。pi が自分でこのスキルを思いつかないときは、メッセージの先頭に `/skill:pi-web` を付けてください。
 
 ## コマンドラインツール
 
-スキルは `pi-web-ctl` を使います。自分のスクリプトからも使えます。Python 3 と、実行中の pi-web が必要です。場所は `~/.pi/agent/bin` で、pi はここを認識していますが、あなたのターミナルは認識していないかもしれません。今のターミナルにこのフォルダーを追加するか、次の行を `~/.bashrc` か `~/.zshrc` に書いてください。
+このスキルは `pi-web-ctl` を使っています。自分のスクリプトからも使えます。Python 3 と、実行中の pi-web が必要です。場所は `~/.pi/agent/bin` です。pi はこの場所を認識していますが、あなたのターミナルは認識していないかもしれません。今のターミナルだけで使うなら次の行を実行し、常に使うなら `~/.bashrc` か `~/.zshrc` に追記してください。
 
 ```bash
 export PATH="$HOME/.pi/agent/bin:$PATH"
 ```
 
-そのあと、次を実行します。
+次に、以下を実行します。
 
 ```bash
 pi-web-ctl --help
@@ -37,11 +37,11 @@ pi-web-ctl session send "blog post" --message "Make it shorter" --wait
 pi-web-ctl session read "blog post" --last 4
 ```
 
-セッションは、タイトル（一部でも可）、ID（先頭の数文字でも可）、または pi の中からなら `current` で指定できます。複数が一致する場合は、選べるように一覧が表示されます。
+セッションは、タイトル(またはその一部)、ID(またはその先頭の数文字)で指定できます。pi の中からなら `current` も使えます。複数が該当する場合は、候補の一覧が表示されるので、そこから選びます。
 
-セッション同士の連携や、あるセッションから他のセッションを管理する方法は、別のページで説明しています: [セッションから他を管理](manage-sessions.md)。
+セッション同士の連携や、1つのセッションでほかのセッションを管理する方法は、別のページで説明しています: [セッションで他を管理](manage-sessions.md)。
 
-`--wait` は返答を待って表示します。`--queue` は、現在の実行が終わってからメッセージを送ります。
+`--wait` は回答を待って出力します。`--queue` は、現在の実行が終わってからメッセージを送ります。
 
 ### スケジュール
 
@@ -52,7 +52,7 @@ pi-web-ctl schedule run "Morning brief"
 pi-web-ctl schedule runs "Morning brief"
 ```
 
-### 設定、テーマ、ノート
+### 設定、テーマ、メモ
 
 ```bash
 pi-web-ctl settings get
@@ -61,9 +61,9 @@ pi-web-ctl theme add forest --file forest.css --use
 pi-web-ctl notes append --text "Ask Sam about the logo"
 ```
 
-### 他のマシン
+### ほかのマシン
 
-[他のマシン](machines.md)でコマンドを実行するには、`--machine NAME` を付けます。`--machine all` は `session list` と `project list` で使えます。
+`--machine NAME` を付けると、[ほかのマシン](machines.md)のいずれかでコマンドを実行できます。`--machine all` は `session list` と `project list` で使えます。
 
 ```bash
 pi-web-ctl machine list
@@ -71,11 +71,11 @@ pi-web-ctl session list --machine homelab
 pi-web-ctl project list --machine all
 ```
 
-## 実行前に確認されること
+## 実行前に確認すること
 
-セッション、プロジェクト、テーマの削除、マシンの削除、pi-web の更新や再起動には `--yes` が必要です。スケジュールやコメントの削除には必要ありません。スキルは pi に対して、まさにその操作にあなたが同意した場合にだけこれを使うよう指示しています。
+セッション、プロジェクト、テーマの削除、マシンの登録解除、pi-web の更新や再起動には `--yes` が必要です。スケジュールやコメントの削除には必要ありません。スキルは pi に、あなたがまさにその操作に同意した後でのみ `--yes` を使うよう指示しています。
 
-それでも pi は、使えるツールでできることなら何でも実行できます。`--yes` はミスを防ぐためのもので、あなたのコンピューターにアクセスできる人から守るものではありません。
+それでも pi は、ツールで許可されていることなら何でもできます。`--yes` が防ぐのは操作ミスであって、あなたのコンピューターにアクセスできる人ではありません。
 
 ## その他のエンドポイント
 
@@ -85,4 +85,4 @@ pi-web-ctl project list --machine all
 pi-web-ctl api GET /api/version
 ```
 
-[エンドポイントの一覧](https://github.com/ygncode/pi-web/blob/main/docs/architecture/backend.md#http-handler-map)は、開発者向けドキュメントの一部です。バージョンによって変わることがあります。
+[エンドポイントの一覧](https://github.com/ygncode/pi-web/blob/main/docs/architecture/backend.md#http-handler-map)は、開発者向けドキュメントの一部です。内容はバージョンによって変わることがあります。

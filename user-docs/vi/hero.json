@@ -1,8 +1,8 @@
 {
-  "title": "pi-web: dùng tác tử lập trình pi trên trình duyệt và điện thoại",
-  "description": "pi-web là giao diện web miễn phí, mã nguồn mở cho tác tử lập trình pi. Đọc, tiếp tục và bắt đầu các phiên pi từ bất kỳ trình duyệt nào, trên điện thoại hay trên máy tính khác.",
-  "text": "Mang tác tử lập trình pi theo bên mình",
-  "tagline": "pi-web là giao diện web cho pi. Bắt đầu công việc ở bàn làm việc, theo dõi trên điện thoại và dùng pi trên mọi máy tính của bạn từ một trang duy nhất.",
+  "title": "pi-web: dùng trợ lý lập trình pi trên trình duyệt và điện thoại",
+  "description": "pi-web là giao diện web miễn phí, mã nguồn mở cho trợ lý lập trình pi. Đọc, tiếp tục và bắt đầu phiên pi từ bất kỳ trình duyệt nào, trên điện thoại hoặc máy tính khác.",
+  "text": "Mang trợ lý lập trình pi theo bạn",
+  "tagline": "pi-web là giao diện web cho pi. Bắt đầu công việc tại bàn, theo dõi trên điện thoại và dùng pi trên mọi máy tính của bạn từ một trang.",
   "install": "pi install npm:@ygncode/pi-web@beta",
   "installNote": "Miễn phí và mã nguồn mở. Dành cho macOS, Linux và Windows.",
   "actions": [
@@ -16,13 +16,13 @@
     }
   ],
   "demo": {
-    "desktop": "Một tin nhắn được gửi trong pi-web, và các bước của câu trả lời lần lượt hiện ra trong bảng bên phải",
-    "phone": "Trên điện thoại, một phiên được mở từ danh sách, một tin nhắn được gửi đi và các bước của câu trả lời hiện ra"
+    "desktop": "Một tin nhắn được gửi trong pi-web, và các bước trả lời lần lượt hiện ra ở bảng bên phải",
+    "phone": "Trên điện thoại, mở một phiên từ danh sách, gửi tin nhắn và các bước trả lời được hiển thị"
   },
   "sections": [
     {
       "title": "Câu trả lời trước, mọi bước chỉ cách một cú nhấp",
-      "text": "pi đọc, chạy và sửa rất nhiều thứ trước khi trả lời. pi-web tóm tắt mỗi lượt chạy trong một dòng. Mở ra khi bạn muốn xem các lệnh, các chỉnh sửa và lỗi ở đâu.",
+      "text": "pi đọc, chạy và sửa rất nhiều trước khi trả lời. pi-web tóm tắt mỗi lượt chạy trong một dòng. Mở ra khi bạn muốn xem các lệnh, các chỉnh sửa và những gì bị lỗi.",
       "link_text": "Theo dõi công việc",
       "to": "follow-work",
       "alt": "Các bước của một lượt chạy trên máy tính và điện thoại: tìm kiếm, chỉnh sửa, một bài kiểm thử thất bại và cách sửa",
@@ -32,8 +32,8 @@
       ]
     },
     {
-      "title": "Các phiên nằm gọn trong túi bạn",
-      "text": "Quét mã để mở phiên đang xem trên điện thoại. Thêm pi-web vào màn hình chính, nhận thông báo khi pi làm xong và trả lời dù bạn ở đâu.",
+      "title": "Phiên của bạn nằm gọn trong túi",
+      "text": "Quét mã để mở phiên hiện tại trên điện thoại. Thêm pi-web vào màn hình chính, nhận thông báo khi pi làm xong và trả lời từ bất cứ đâu.",
       "link_text": "Dùng pi trên điện thoại",
       "to": "phone",
       "pictures": [
@@ -41,43 +41,43 @@
         "phone-projects",
         "phone-machines"
       ],
-      "alt": "pi-web trên điện thoại: một cuộc trò chuyện, danh sách dự án và các dự án của hai Máy"
+      "alt": "pi-web trên điện thoại: một cuộc trò chuyện, danh sách dự án và dự án của hai máy"
     },
     {
-      "title": "Xem lại mã trước khi commit",
-      "text": "Xem những gì đã thay đổi, bình luận trên từng dòng và gửi nhận xét cho pi. Sau đó yêu cầu commit và pull request ngay trên cùng trang.",
-      "link_text": "Xem lại thay đổi",
+      "title": "Xem xét mã trước khi commit",
+      "text": "Xem những gì đã thay đổi, bình luận trên một dòng và gửi nhận xét cho pi. Sau đó yêu cầu commit và pull request ngay trên cùng trang.",
+      "link_text": "Xem xét thay đổi",
       "to": "review-changes",
       "video": "review",
-      "alt": "Một bình luận được viết trên dòng đã thay đổi, nhận xét được gửi cho pi, và pi sửa mã"
+      "alt": "Một bình luận được viết trên dòng đã thay đổi, nhận xét được gửi cho pi và pi sửa mã"
     },
     {
-      "title": "Một phiên quản lý các phiên còn lại",
-      "text": "Giao cho một phiên nhiều việc. Phiên đó mở một phiên cho mỗi việc, kiểm tra kết quả và báo cáo cho bạn.",
+      "title": "Một phiên quản lý phần còn lại",
+      "text": "Giao cho một phiên nhiều việc. Nó mở một phiên cho mỗi việc, kiểm tra kết quả và báo cáo cho bạn.",
       "link_text": "Để các phiên làm việc cùng nhau",
       "to": "manage-sessions",
       "video": "sessions",
-      "alt": "Một phiên khởi động hai phiên khác trong thư mục riêng. Cả hai báo cáo lại, và phiên đầu tiên kiểm tra công việc của chúng"
+      "alt": "Một phiên mở hai phiên khác trong thư mục riêng. Cả hai báo cáo lại, và phiên đầu tiên kiểm tra công việc của chúng"
     },
     {
       "title": "Mọi máy tính trong một thanh bên",
-      "text": "Thêm laptop, máy bàn và máy chủ ở nhà qua Tailscale. Mỗi phiên vẫn chạy trên máy của nó, với tệp và công cụ riêng.",
-      "link_text": "Kết nối các Máy",
+      "text": "Thêm máy tính xách tay, máy tính để bàn và máy chủ tại nhà qua Tailscale. Mỗi phiên vẫn chạy trên máy của nó, với tệp và công cụ riêng.",
+      "link_text": "Kết nối các máy",
       "to": "machines",
       "picture": "machines",
-      "alt": "Một thanh bên với dự án của hai Máy và menu để chuyển giữa chúng"
+      "alt": "Một thanh bên với dự án của hai máy, và trình đơn để chuyển giữa chúng"
     }
   ],
-  "moreTitle": "Và những việc khác trong ngày",
+  "moreTitle": "Và còn nhiều việc khác trong ngày",
   "more": [
     {
       "title": "Xếp hàng và điều hướng",
-      "text": "Viết tin nhắn tiếp theo trong khi pi đang làm. Tin nhắn chờ đến lượt, hoặc đổi hướng ngay lập tức.",
+      "text": "Viết tin nhắn tiếp theo trong khi pi làm việc. Tin nhắn chờ đến lượt, hoặc đổi hướng ngay lập tức.",
       "to": "chat#change-course-while-pi-works"
     },
     {
       "title": "Lịch trình",
-      "text": "Để pi kiểm tra bản sao lưu vào ban đêm, hoặc tóm tắt một ngày của bạn lúc bảy giờ.",
+      "text": "Để pi kiểm tra bản sao lưu vào ban đêm, hoặc tóm tắt ngày của bạn lúc bảy giờ.",
       "to": "schedules"
     },
     {
@@ -103,13 +103,13 @@
   ],
   "themes": {
     "title": "Chọn màu của bạn",
-    "text": "Bốn chủ đề này có sẵn trong ứng dụng, và trang web này cũng dùng chúng. Hãy thử ngay tại đây. Bạn cũng có thể tự viết chủ đề, hoặc nhờ pi tạo một cái."
+    "text": "Ứng dụng có sẵn bốn chủ đề này, và trang web này cũng dùng chúng. Hãy thử tại đây. Bạn cũng có thể tự viết chủ đề riêng, hoặc nhờ pi tạo một cái."
   },
   "questionsTitle": "Trước khi cài đặt",
   "questions": [
     {
       "question": "pi là gì?",
-      "answer": "Một tác tử lập trình mã nguồn mở chạy trên terminal, đến từ [pi.dev](https://pi.dev). pi-web bổ sung giao diện web cho nó. Bạn cần có pi và đã đăng nhập vào một nhà cung cấp mô hình trong pi."
+      "answer": "Một trợ lý lập trình mã nguồn mở chạy trên terminal, từ [pi.dev](https://pi.dev). pi-web bổ sung giao diện web cho nó. Bạn cần có pi và đã đăng nhập vào một nhà cung cấp mô hình trong pi."
     },
     {
       "question": "pi-web có phải bản chính thức không?",
@@ -117,15 +117,15 @@
     },
     {
       "question": "Mã của tôi đi đâu?",
-      "answer": "Mã vẫn nằm trên máy tính của bạn. pi gửi những gì nó đọc cho một tác vụ tới nhà cung cấp mô hình bạn chọn, giống như khi dùng trong terminal. pi-web không có máy chủ riêng và không thu thập số liệu. [Tìm hiểu thêm về bảo mật](/security)"
+      "answer": "Mã vẫn nằm trên máy tính của bạn. pi gửi những gì nó đọc để làm một tác vụ đến nhà cung cấp của mô hình bạn chọn, giống như trên terminal. pi-web không có máy chủ và không thu thập dữ liệu phân tích. [Thêm về bảo mật](/security)"
     },
     {
       "question": "Tôi có cần Tailscale không?",
-      "answer": "Chỉ khi muốn mở pi-web trên thiết bị khác. Đây là cách an toàn và dễ nhất. Mạng cục bộ hoặc đường hầm SSH cũng được. [So sánh các cách](/remote-access)"
+      "answer": "Chỉ khi muốn mở pi-web trên thiết bị khác. Đó là cách an toàn và dễ nhất. Mạng nội bộ hoặc đường hầm SSH cũng được. [So sánh các cách](/remote-access)"
     },
     {
-      "question": "Nó đã hoàn thiện chưa?",
-      "answer": "Đang ở giai đoạn beta. Phiên bản mới ra thường xuyên, và có thể có lỗi."
+      "question": "Đã hoàn thiện chưa?",
+      "answer": "Đang ở giai đoạn beta. Phiên bản mới ra thường xuyên và có thể phát sinh lỗi."
     }
   ]
 }

@@ -10,7 +10,7 @@
       ]
     },
     {
-      "title": "Memakai pi-web",
+      "title": "Menggunakan pi-web",
       "pages": [
         "chat",
         "follow-work",
@@ -24,7 +24,7 @@
       ]
     },
     {
-      "title": "Atur sesuai keinginan",
+      "title": "Atur sesuai selera",
       "pages": [
         "models-and-mcp",
         "customize",
@@ -55,17 +55,17 @@
     "copyPage": "Salin halaman",
     "copied": "Tersalin",
     "viewMarkdown": "Lihat sebagai Markdown",
-    "askTitle": "Tanya AI Anda tentang pi-web",
+    "askTitle": "Tanya AI Anda soal pi-web",
     "askHint": "Membuka chat baru berisi pertanyaan yang merujuk ke dokumentasi ini.",
     "askPageTitle": "Tanya AI Anda",
-    "pasteHint": "menyalin pertanyaan, tempel di sana",
+    "pasteHint": "menyalin pertanyaannya, tempel di sana",
     "play": "Putar video",
     "pause": "Jeda video",
     "enlarge": "Perbesar gambar",
     "close": "Tutup",
     "prompt": "Baca {llms} dan halaman-halaman yang ditautkannya. Lalu jelaskan apa itu pi-web, apa yang bisa saya lakukan dengannya, dan bagaimana cara menyiapkannya. Mulai dengan ringkasan singkat, lalu tanyakan untuk apa saya ingin memakainya.",
-    "pagePrompt": "Baca {page} (bagian dari dokumentasi pi-web, gambaran umum: {llms}). Jelaskan secara singkat, lalu tanyakan apa yang ingin saya lakukan.",
-    "copyCommand": "Salin perintah instalasi",
+    "pagePrompt": "Baca {page} (bagian dari dokumentasi pi-web, ikhtisar: {llms}). Jelaskan secara singkat, lalu tanyakan apa yang ingin saya lakukan.",
+    "copyCommand": "Salin perintah instal",
     "package": "Paket",
     "previousPage": "Halaman sebelumnya",
     "nextPage": "Halaman berikutnya",
@@ -75,73 +75,76 @@
     "search": "Cari",
     "noResults": "Tidak ada hasil untuk",
     "footer": "pi-web adalah proyek komunitas dan tidak berafiliasi dengan pi. Dirilis di bawah Lisensi MIT.",
-    "outdated": "Halaman bahasa Inggris mungkin lebih baru daripada terjemahan ini. [Baca dalam bahasa Inggris]({page})"
+    "outdated": "Halaman bahasa Inggris mungkin lebih baru daripada terjemahan ini. [Baca dalam bahasa Inggris]({page})",
+    "toNavigate": "untuk berpindah",
+    "toSelect": "untuk memilih",
+    "toClose": "untuk menutup"
   },
   "pages": {
     "README": {
       "nav": "Memulai",
-      "title": "Mulai memakai pi-web, antarmuka web untuk pi",
-      "description": "Pasang pi-web dengan satu perintah, buka sesi pi di browser atau ponsel, dan temukan panduan untuk hal yang ingin Anda lakukan."
+      "title": "Memulai pi-web, antarmuka web untuk pi",
+      "description": "Instal pi-web dengan satu perintah, buka sesi pi di browser atau ponsel, dan temukan panduan untuk hal yang ingin Anda lakukan."
     },
     "install": {
-      "nav": "Install",
-      "title": "Install pi-web on macOS, Linux and Windows",
-      "description": "Install, update and remove pi-web on macOS, Linux and Windows: through pi, with a script, as a download or from source."
+      "nav": "Instal",
+      "title": "Instal pi-web di macOS, Linux, dan Windows",
+      "description": "Instal, perbarui, dan hapus pi-web di macOS, Linux, dan Windows: lewat pi, dengan skrip, sebagai unduhan, atau dari kode sumber."
     },
     "phone": {
-      "nav": "Memakai pi di ponsel",
-      "title": "Pakai agen coding pi di iPhone, iPad, atau Android",
-      "description": "Baca dan lanjutkan sesi agen coding pi dari ponsel atau tablet. Hubungkan lewat Tailscale, pindai kode, pasang aplikasinya, dan terima notifikasi."
+      "nav": "Pakai pi di ponsel",
+      "title": "Pakai agen koding pi di iPhone, iPad, atau Android",
+      "description": "Baca dan lanjutkan sesi agen koding pi dari ponsel atau tablet. Hubungkan dengan Tailscale, pindai kode, tambahkan aplikasinya, dan dapatkan notifikasi."
     },
     "remote-access": {
       "nav": "Akses jarak jauh",
-      "title": "Akses pi dari jauh dengan Tailscale, jaringan Anda, atau SSH",
+      "title": "Akses pi dari jarak jauh lewat Tailscale, jaringan Anda, atau SSH",
       "description": "Tiga cara membuka pi-web dari perangkat lain: Tailscale dengan HTTPS, jaringan lokal, atau tunnel SSH. Lengkap dengan apa yang bisa dan tidak bisa dilakukan masing-masing."
     },
     "why": {
       "nav": "Mengapa pi-web ada",
       "title": "Mengapa pi-web ada",
-      "description": "Kisah di balik pi-web, diceritakan oleh pembuatnya: melanjutkan sesi coding saat jauh dari meja, tanpa bergantung pada satu penyedia."
+      "description": "Cerita di balik pi-web dari pembuatnya: melanjutkan sesi koding saat jauh dari meja, tanpa bergantung pada satu penyedia."
     },
     "chat": {
       "nav": "Chat dengan pi",
       "title": "Chat dengan pi di browser: antrean, arahan, gambar",
-      "description": "Kirim pesan dan gambar ke pi dari browser, antrekan atau arahkan saat pi bekerja, pakai perintah dan skill, ganti model, dan padatkan konteks."
+      "description": "Kirim pesan dan gambar ke pi dari browser, antrekan pesan atau arahkan pi saat ia bekerja, gunakan perintah dan skill, ganti model, dan padatkan konteks."
     },
     "follow-work": {
-      "nav": "Ikuti pekerjaannya",
-      "title": "Lihat apa yang dilakukan agen coding, langkah demi langkah",
-      "description": "pi-web menampilkan setiap rangkaian kerja agen sebagai satu baris. Buka untuk melihat semua perintah, suntingan, dan pemikiran, serta temukan file buatan pi di Artefak."
+      "nav": "Pantau pekerjaan",
+      "title": "Lihat apa yang dikerjakan agen koding, langkah demi langkah",
+      "description": "pi-web menampilkan setiap eksekusi agen dalam satu baris. Buka untuk melihat setiap perintah, suntingan, dan pemikiran, dan temukan file buatan pi di Artefak."
     },
     "review-changes": {
       "nav": "Tinjau perubahan",
       "title": "Tinjau perubahan kode dari agen AI sebelum commit",
-      "description": "Lihat perubahan yang belum di-commit dalam bentuk diff, komentari baris, kirim tinjauan ke pi, lalu commit, push, dan buka pull request dari pi-web."
+      "description": "Lihat perubahan yang belum di-commit dalam diff, beri komentar pada baris, kirim tinjauan ke pi, lalu commit, push, dan buka pull request dari pi-web."
     },
     "sessions": {
       "nav": "Kelola sesi",
       "title": "Cari, fork, arsipkan, dan unduh sesi pi",
-      "description": "Cari sesi pi berdasarkan proyek dan nama, berpindah lewat garis besar, fork atau klon percakapan, arsipkan, hapus, atau unduh."
+      "description": "Cari sesi pi menurut proyek dan nama, berpindah lewat garis besar, fork atau klon percakapan, arsipkan, hapus, atau unduh."
     },
     "manage-sessions": {
       "nav": "Satu sesi mengelola sesi lain",
       "title": "Biarkan satu sesi pi mengelola sesi lain",
-      "description": "Satu sesi pi bisa memulai sesi lain, membagi tugas, menerima laporannya, dan memeriksanya, juga di Mesin lain. Contoh prompt, perintah, dan batasannya."
+      "description": "Satu sesi pi bisa memulai sesi lain, membagikan tugas, menerima laporannya, dan memeriksanya, juga di mesin lain. Contoh prompt, perintah, dan batasan."
     },
     "terminal": {
       "nav": "Terminal dan browser",
       "title": "Lanjutkan sesi pi di browser atau terminal",
-      "description": "Mulai sesi pi di terminal dan lanjutkan di browser, atau sebaliknya. Cara pi-web menjaga satu sesi tetap terbuka di keduanya."
+      "description": "Mulai sesi pi di terminal lalu lanjutkan di browser, atau sebaliknya. Cara pi-web menjaga satu sesi tetap terbuka di keduanya."
     },
     "schedules": {
       "nav": "Jadwal",
-      "title": "Jalankan agen coding pi sesuai jadwal",
-      "description": "Kirim prompt ke pi setiap jam, hari, atau minggu, atau dengan ekspresi cron. Cara menulis instruksi yang berjalan tanpa diawasi."
+      "title": "Jalankan agen koding pi sesuai jadwal",
+      "description": "Kirim prompt ke pi setiap jam, hari, atau minggu, atau dengan ekspresi cron. Cara menulis instruksi yang berjalan tanpa diawasi siapa pun."
     },
     "machines": {
-      "nav": "Beberapa Mesin",
+      "nav": "Beberapa mesin",
       "title": "Pakai pi di beberapa komputer dari satu halaman",
-      "description": "Hubungkan desktop, laptop, dan server rumah dalam satu pi-web: lihat semua sesi di satu bilah samping, lanjutkan, dan perbarui setiap Mesin dari satu tempat."
+      "description": "Hubungkan desktop, laptop, dan server rumah dalam satu pi-web: lihat semua sesi di satu bilah samping, lanjutkan, dan perbarui setiap mesin dari satu tempat."
     },
     "personal-assistant": {
       "nav": "Asisten pribadi",
@@ -151,22 +154,22 @@
     "models-and-mcp": {
       "nav": "Model dan MCP",
       "title": "Pilih model dan tambahkan server MCP untuk pi",
-      "description": "Atur model dan Tingkat berpikir default untuk pi, serta tambah, edit, atau matikan server MCP dari halaman pengaturan pi-web."
+      "description": "Atur model dan tingkat berpikir default untuk pi, serta tambah, edit, atau matikan server MCP dari halaman pengaturan pi-web."
     },
     "customize": {
       "nav": "Tema dan font",
       "title": "Tema, font, dan bahasa pi-web, serta cara membuat tema",
-      "description": "Beralih antartema bawaan, buat tema sendiri dengan beberapa baris CSS atau dengan meminta pi, dan pilih font serta salah satu dari 14 bahasa."
+      "description": "Ganti-ganti tema bawaan, buat tema sendiri dengan beberapa baris CSS atau dengan meminta pi, dan pilih font serta satu dari 14 bahasa."
     },
     "pi-web-ctl": {
       "nav": "pi-web-ctl",
       "title": "Biarkan pi atau skrip mengontrol pi-web dengan pi-web-ctl",
-      "description": "Minta pi dengan bahasa sehari-hari untuk memulai sesi, menambah Jadwal, atau mengubah pengaturan, atau lakukan dari skrip sendiri dengan perintah pi-web-ctl."
+      "description": "Minta pi dengan bahasa sehari-hari untuk memulai sesi, menambah jadwal, atau mengubah pengaturan, atau lakukan dari skrip sendiri dengan perintah pi-web-ctl."
     },
     "keyboard-shortcuts": {
       "nav": "Pintasan keyboard",
       "title": "Pintasan keyboard pi-web",
-      "description": "Semua pintasan keyboard pi-web: navigasi, kotak pesan, pesan dalam Antrean, Tampilan aktivitas, menu, dan dialog."
+      "description": "Semua pintasan keyboard pi-web: navigasi, kotak pesan, pesan dalam antrean, tampilan aktivitas, menu, dan dialog."
     },
     "configuration": {
       "nav": "Konfigurasi",
@@ -175,18 +178,18 @@
     },
     "security": {
       "nav": "Keamanan",
-      "title": "Apakah pi-web aman? Akses, Token, dan data yang keluar",
-      "description": "Siapa yang bisa membuka pi-web Anda, apa yang bisa dilakukan pemegang Token, koneksi apa yang dibuat pi-web, dan cara menjaganya tetap aman."
+      "title": "Amankah pi-web? Akses, token, dan data yang keluar dari komputer",
+      "description": "Siapa yang bisa membuka pi-web Anda, apa yang bisa dilakukan pemegang token, koneksi apa saja yang dibuat pi-web, dan cara menjaganya tetap aman."
     },
     "troubleshooting": {
       "nav": "Pemecahan masalah",
       "title": "pi-web tidak berfungsi? Atasi masalah umum",
-      "description": "Halaman tidak terbuka, ponsel tidak bisa terhubung, model tidak muncul, notifikasi tidak masuk: apa yang harus diperiksa, dan urutannya."
+      "description": "Halaman tidak terbuka, ponsel tidak bisa terhubung, model tidak muncul, notifikasi tidak masuk: apa yang perlu diperiksa, dan urutannya."
     },
     "llm-debug": {
-      "nav": "Biarkan AI memperbaikinya",
+      "nav": "Biar AI memperbaikinya",
       "title": "Biarkan AI memperbaiki instalasi pi-web Anda",
-      "description": "Pesan untuk agen coding Anda, dan catatan untuk agen itu sendiri: seperti apa instalasi pi-web yang berfungsi dan apa yang harus diperiksa dulu."
+      "description": "Pesan untuk agen koding Anda, dan catatan untuk agen itu sendiri: seperti apa instalasi pi-web yang berfungsi dan apa yang perlu diperiksa dulu."
     },
     "roadmap": {
       "nav": "Peta jalan",

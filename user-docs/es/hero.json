@@ -1,8 +1,8 @@
 {
   "title": "pi-web: usa el agente de programación pi desde el navegador y el móvil",
   "description": "pi-web es una interfaz web gratuita y de código abierto para el agente de programación pi. Lee, continúa e inicia sesiones de pi desde cualquier navegador, en el móvil o en otro ordenador.",
-  "text": "Llévate tu agente de programación pi contigo",
-  "tagline": "pi-web es una interfaz web para pi. Empieza a trabajar en tu escritorio, síguelo desde el móvil y usa pi en todos tus ordenadores desde una sola página.",
+  "text": "Lleva tu agente de programación pi contigo",
+  "tagline": "pi-web es una interfaz web para pi. Empieza a trabajar en tu escritorio, sigue el trabajo desde el móvil y usa pi en todos tus ordenadores desde una sola página.",
   "install": "pi install npm:@ygncode/pi-web@beta",
   "installNote": "Gratis y de código abierto. Para macOS, Linux y Windows.",
   "actions": [
@@ -22,10 +22,10 @@
   "sections": [
     {
       "title": "Primero la respuesta, cada paso a un clic",
-      "text": "pi lee, ejecuta y edita mucho antes de responder. pi-web resume cada ejecución en una línea. Ábrela cuando quieras ver los comandos, los cambios y lo que falló.",
+      "text": "pi lee, ejecuta y edita mucho antes de responder. pi-web resume cada ejecución en una línea. Ábrela cuando quieras ver los comandos, las ediciones y lo que ha fallado.",
       "link_text": "Sigue el trabajo",
       "to": "follow-work",
-      "alt": "Los pasos de una ejecución en un ordenador y en un móvil: búsquedas, cambios, una prueba fallida y la corrección",
+      "alt": "Los pasos de una ejecución en un ordenador y en un móvil: búsquedas, ediciones, una prueba fallida y la corrección",
       "pictures": [
         "steps",
         "phone-steps"
@@ -45,23 +45,23 @@
     },
     {
       "title": "Revisa el código antes del commit",
-      "text": "Mira qué ha cambiado, comenta una línea y envía la revisión a pi. Después pide el commit y el pull request desde la misma página.",
+      "text": "Mira qué ha cambiado, comenta una línea y envía la revisión a pi. Después, pide el commit y la pull request desde la misma página.",
       "link_text": "Revisar cambios",
       "to": "review-changes",
       "video": "review",
       "alt": "Se escribe un comentario en una línea modificada, se envía la revisión a pi y pi corrige el código"
     },
     {
-      "title": "Una sesión gestiona las demás",
-      "text": "Encarga varios trabajos a una sesión. Inicia una sesión para cada uno, comprueba lo que han hecho y te informa.",
+      "title": "Una sesión dirige las demás",
+      "text": "Encarga varias tareas a una sesión. Esta inicia una sesión para cada una, comprueba lo que han hecho y te informa.",
       "link_text": "Haz que las sesiones colaboren",
       "to": "manage-sessions",
       "video": "sessions",
-      "alt": "Una sesión inicia otras dos en sus propias carpetas. Ambas le informan y la primera sesión revisa su trabajo"
+      "alt": "Una sesión inicia otras dos en sus propias carpetas. Ambas le informan y la primera sesión comprueba su trabajo"
     },
     {
       "title": "Todos tus ordenadores en una barra lateral",
-      "text": "Añade tu portátil, tu sobremesa y tu servidor doméstico mediante Tailscale. Cada sesión sigue ejecutándose en su propia máquina, con sus archivos y herramientas.",
+      "text": "Añade tu portátil, tu ordenador de sobremesa y tu servidor doméstico mediante Tailscale. Cada sesión sigue ejecutándose en su propia máquina, con sus archivos y herramientas.",
       "link_text": "Conecta tus máquinas",
       "to": "machines",
       "picture": "machines",
@@ -71,23 +71,23 @@
   "moreTitle": "Y para el resto del día",
   "more": [
     {
-      "title": "Poner en cola y redirigir",
-      "text": "Escribe el siguiente mensaje mientras pi trabaja. Puede esperar su turno o cambiar el rumbo de inmediato.",
+      "title": "Cola y redirección",
+      "text": "Escribe el siguiente mensaje mientras pi trabaja. Puede esperar su turno o cambiar el rumbo al momento.",
       "to": "chat#change-course-while-pi-works"
     },
     {
       "title": "Programaciones",
-      "text": "Deja que pi revise la copia de seguridad por la noche o que resuma tu día a las siete.",
+      "text": "Haz que pi revise la copia de seguridad por la noche o resuma tu día a las siete.",
       "to": "schedules"
     },
     {
       "title": "Terminal y navegador",
-      "text": "Las mismas sesiones en ambos. Empieza en uno y sigue en el otro.",
+      "text": "Las mismas sesiones en ambos. Empieza en uno y continúa en el otro.",
       "to": "terminal"
     },
     {
       "title": "Archivos creados por pi",
-      "text": "Páginas, notas y borradores en una sola lista, con vista previa.",
+      "text": "Páginas, notas y borradores en una lista, con vista previa.",
       "to": "follow-work#open-the-files-pi-made"
     },
     {
@@ -97,13 +97,13 @@
     },
     {
       "title": "Un asistente personal",
-      "text": "Dale a pi una carpeta y una descripción de su función, para algo más que programar.",
+      "text": "Dale a pi una carpeta y una descripción de su puesto, para algo más que código.",
       "to": "personal-assistant"
     }
   ],
   "themes": {
     "title": "Elige tus colores",
-    "text": "Estos cuatro temas vienen con la aplicación y este sitio usa los mismos. Pruébalos aquí. También puedes crear el tuyo o pedirle a pi que lo haga."
+    "text": "La aplicación incluye estos cuatro temas y este sitio usa los mismos. Pruébalos aquí. También puedes escribir el tuyo o pedirle a pi que cree uno."
   },
   "questionsTitle": "Antes de instalar",
   "questions": [
@@ -121,7 +121,7 @@
     },
     {
       "question": "¿Necesito Tailscale?",
-      "answer": "Solo para abrir pi-web en otro dispositivo. Es la forma segura más fácil. Una red local o un túnel SSH también sirven. [Compara las opciones](/remote-access)"
+      "answer": "Solo para abrir pi-web en otro dispositivo. Es la forma segura más sencilla. También sirven una red local o un túnel SSH. [Compara las opciones](/remote-access)"
     },
     {
       "question": "¿Está terminado?",

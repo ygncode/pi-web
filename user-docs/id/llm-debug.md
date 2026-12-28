@@ -1,27 +1,27 @@
 # Biarkan AI memperbaiki instalasi Anda
 
-Kalau pi-web tidak berfungsi, pi atau coding agent lain di komputer itu sering kali bisa mencari tahu penyebabnya. Berikan pesan ini:
+Kalau pi-web tidak berfungsi, pi atau agen coding lain di komputer tersebut sering kali bisa mencari tahu penyebabnya. Kirimkan pesan ini kepadanya:
 
 ```text
 pi-web does not work on this computer. Read https://ygncode.github.io/pi-web/llm-debug.md
 and find out why. Ask me before you change anything.
 ```
 
-Harus agent yang bisa menjalankan perintah di komputer itu, misalnya pi sendiri. Situs chat hanya bisa menebak.
+Agennya harus bisa menjalankan perintah di komputer itu, misalnya pi sendiri. Situs chat hanya bisa menebak-nebak.
 
-## Catatan untuk agent
+## Catatan untuk agen
 
-Pengguna menginstal pi-web dengan `pi install npm:@ygncode/pi-web@beta`. Perintah itu menjalankan [install.sh](https://raw.githubusercontent.com/ygncode/pi-web/main/install.sh), atau [install.ps1](https://raw.githubusercontent.com/ygncode/pi-web/main/install.ps1) di Windows. Beri tahu pengguna apa masalahnya dan apa yang ingin Anda lakukan, lalu tunggu persetujuannya sebelum mengubah apa pun. Jangan pernah mencetak nilai `PI_WEB_TOKEN` atau variabel lain di file environment.
+Pengguna memasang pi-web dengan `pi install npm:@ygncode/pi-web@beta`. Perintah itu menjalankan [install.sh](https://raw.githubusercontent.com/ygncode/pi-web/main/install.sh), atau [install.ps1](https://raw.githubusercontent.com/ygncode/pi-web/main/install.ps1) di Windows. Beri tahu pengguna apa masalahnya dan apa yang ingin Anda lakukan, lalu tunggu persetujuannya sebelum mengubah apa pun. Jangan pernah menampilkan nilai `PI_WEB_TOKEN` atau variabel lain di berkas environment.
 
 **Yang ada pada instalasi yang berfungsi**
 
 - Programnya: `~/.pi/agent/bin/pi-web`, atau `/usr/local/bin/pi-web` untuk instalasi tanpa pi. `pi-web -version` menampilkan versinya.
-- File status selama program berjalan: `~/.pi/agent/pi-web/pi-web-state.json`, berisi port, ID proses, dan alamat Tailscale.
+- Berkas status selama program berjalan: `~/.pi/agent/pi-web/pi-web-state.json`, berisi port, ID proses, dan alamat Tailscale.
 - Respons di `http://127.0.0.1:31415`. HTTP 401 tidak masalah: artinya token sudah diatur.
-- Folder `~/.pi/agent/sessions`. pi-web keluar dengan error sampai pi membuat folder itu.
-- File environment `~/.config/pi-web/env`, berisi `PI_WEB_TOKEN` dan `PATH` yang memuat `pi`.
+- Folder `~/.pi/agent/sessions`. pi-web berhenti dengan error selama pi belum membuat folder itu.
+- Berkas environment `~/.config/pi-web/env`, berisi `PI_WEB_TOKEN` dan `PATH` yang memuat `pi`.
 
-**Cara menjalankannya**
+**Cara pi-web dijalankan**
 
 | Sistem | Dijalankan oleh | Log |
 |---|---|---|
@@ -31,12 +31,12 @@ Pengguna menginstal pi-web dengan `pi install npm:@ygncode/pi-web@beta`. Perinta
 
 **Pemeriksaan, sesuai urutan ini**
 
-1. Apakah prosesnya berjalan, dan apa baris-baris terakhir di log?
-2. Apakah port itu dipakai pi-web, atau program lain?
-3. Apakah layanannya bisa menemukan `pi`? Bandingkan `PATH` di file environment dengan `command -v pi`.
-4. Kalau hanya perangkat lain yang tidak bisa terhubung: apakah `tailscale status` berfungsi, apakah `tailscale serve status` mencantumkan port itu, dan apakah MagicDNS dan HTTPS sudah diaktifkan di `https://login.tailscale.com/admin/dns`? Di Linux, `tailscale serve` mungkin memerlukan `sudo tailscale set --operator=$USER`.
-5. Kalau ada model yang tidak muncul: apakah login-nya berupa variabel yang hanya ada di file milik shell? Kalau begitu, variabel itu juga harus ada di file environment.
+1. Apakah prosesnya berjalan, dan apa isi baris-baris terakhir log?
+2. Apakah port tersebut dipakai pi-web, atau program lain?
+3. Apakah layanannya bisa menemukan `pi`? Bandingkan `PATH` di berkas environment dengan `command -v pi`.
+4. Kalau hanya perangkat lain yang tidak bisa terhubung: apakah `tailscale status` berfungsi, apakah `tailscale serve status` mencantumkan port tersebut, dan apakah MagicDNS dan HTTPS sudah diaktifkan di `https://login.tailscale.com/admin/dns`? Di Linux, `tailscale serve` bisa memerlukan `sudo tailscale set --operator=$USER`.
+5. Kalau ada model yang tidak muncul: apakah login-nya berupa variabel yang hanya ada di berkas milik shell? Kalau begitu, variabel itu juga harus ada di berkas environment.
 
-Memulai ulang pi-web akan menghentikan run yang dijalankannya. Kalau Anda salah satunya, minta pengguna memulai ulang dengan `/pi-web restart`.
+Memulai ulang pi-web akan menghentikan run yang dijalankannya. Kalau Anda adalah salah satunya, minta pengguna untuk memulai ulang dengan `/pi-web restart`.
 
-[Memperbaiki masalah umum](troubleshooting.md) berisi solusinya, dan [Opsi, variabel, dan file](configuration.md) memuat semua path.
+[Perbaiki masalah umum](troubleshooting.md) berisi solusinya, dan [Opsi, variabel, dan berkas](configuration.md) memuat semua path.
