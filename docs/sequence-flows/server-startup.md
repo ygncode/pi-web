@@ -229,3 +229,15 @@ httpServer.Serve(listener)
 Blocks until interrupted. On `SIGINT`/`SIGTERM` the server logs `shutting down: received <signal>`, performs a graceful shutdown (5s timeout), and calls `srv.Shutdown()` to stop background goroutines. Only ordinary requests are waited for: `newHTTPServer` ends the event streams at once (`srv.EndStreams`) and closes connections that never carried a request.
 
 It then exits `128+signum` (`130` for `SIGINT`, `143` for `SIGTERM`) rather than `0`, so a supervisor can tell a kill from a voluntary quit — exiting `0` on `SIGTERM` is what made the restart storm in #112 read as a clean exit in launchd's `last exit code`. `init/pi-web.service` sets `SuccessExitStatus=130 143` so systemd still treats those as a clean stop.
+
+## Install and update
+
+The pi package holds the extension and an installer for the program (`install.sh`, `install.ps1`). npm 12 blocks install scripts that the user has not approved, and exits 0. `pi install` then says "Installed" without a program, or with the old one. pi-web does not change npm's settings; it runs its own installer when the user asks for pi-web:
+
+| Where | What happens |
+|---|---|
+| `pi install`, `pi update` | The extension compares the program with its package at the start of pi (`.pi/extensions/lib/program.ts`). It says when the program is missing or older. In a browser session this is an extension status |
+| `/pi-web install` | Runs the installer. It asks first when that restarts a running pi-web |
+| `/pi-web update`, `/api/update` | Run the installer if `pi install` did not leave the program of the package's version, check it again, and fail otherwise |
+
+Both updates respect `npm install-scripts deny`. `/api/update` (`runInstall` in `internal/app/update.go`) also refuses when this process does not run from the place the installer writes to: a standalone install would stay old. The extension leaves source builds and standalone installs alone.

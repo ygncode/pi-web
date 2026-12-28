@@ -1,0 +1,203 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import piWebExtension from '../../.pi/extensions/pi-web.ts';
+import { findProgramGap, installProgram, isOlderRelease } from '../../.pi/extensions/lib/program.ts';
+
+let root: string;
+let packageRoot: string;
+let program: string;
+
+beforeEach(() => {
+  root = mkdtempSync(join(tmpdir(), 'pi-web-program-'));
+  packageRoot = join(root, 'npm', 'node_modules', '@ygncode', 'pi-web');
+  program = join(root, 'bin', 'pi-web');
+  mkdirSync(packageRoot, { recursive: true });
+  mkdirSync(join(root, 'bin'));
+  writeFileSync(join(root, 'npm', 'package.json'), '{}');
+  writeFileSync(join(packageRoot, 'package.json'), '{"version":"0.0.1-beta.49"}');
+  vi.stubEnv('PI_WEB_INSTALL_DIR', join(root, 'bin'));
+  vi.stubEnv('PI_CODING_AGENT_DIR', root);
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+  rmSync(root, { recursive: true, force: true });
+});
+
+/** `installs` is the version the installer leaves behind. */
+function fakePi({ version = '', onPath = '', installs = '', installerCode = 0, piCode = 0 } = {}) {
+  let installed = version;
+  if (version) writeFileSync(program, '');
+  const ran: string[] = [];
+  const exec = vi.fn(async (cmd: string, args: string[]) => {
+    const result = (stdout: string, code = 0) => ({ stdout, stderr: code ? 'it broke' : '', code });
+    if (cmd === 'which') return result(onPath);
+    if (cmd === program) return result(`${installed}\n`);
+    if (cmd !== 'node' && cmd !== 'pi') return result('');
+    ran.push([cmd, ...args].join(' ').replace(packageRoot, 'PACKAGE'));
+    if (cmd === 'pi') return result('', piCode);
+    if (installs) {
+      installed = installs;
+      writeFileSync(program, '');
+    }
+    return result('', installerCode);
+  });
+  return { exec, ran };
+}
+
+const INSTALLER = 'node PACKAGE/scripts/run-lifecycle.mjs install';
+
+describe('isOlderRelease', () => {
+  it.each([
+    ['v0.0.1-beta.48', '0.0.1-beta.49', true],
+    ['v0.0.1-beta.9', '0.0.1-beta.10', true],
+    ['v0.0.1-beta.49', '0.0.1', true],
+    ['v0.0.1-beta.49', '0.0.1-beta.49', false],
+    ['v0.0.1-beta.50', '0.0.1-beta.49', false],
+    ['v0.0.1-beta.48-3-gabc1234', '0.0.1-beta.49', false],
+    ['dev', '0.0.1-beta.49', false],
+    ['', '0.0.1-beta.49', false],
+  ])('%s before %s: %s', (a, b, older) => {
+    expect(isOlderRelease(a, b)).toBe(older);
+  });
+});
+
+describe('findProgramGap', () => {
+  it.each([
+    ['no program', {}, { wanted: '0.0.1-beta.49', installed: '' }],
+    ['an older program', { version: 'v0.0.1-beta.48' }, { wanted: '0.0.1-beta.49', installed: '0.0.1-beta.48' }],
+    ['the same version', { version: 'v0.0.1-beta.49' }, null],
+    ['a source build', { version: 'v0.0.1-beta.48-3-gabc1234' }, null],
+    ['only a standalone install', { onPath: '/usr/local/bin/pi-web' }, null],
+  ])('%s', async (_name, options, gap) => {
+    expect(await findProgramGap(fakePi(options) as any, packageRoot)).toEqual(gap);
+  });
+
+  it('ignores a source checkout', async () => {
+    expect(await findProgramGap(fakePi() as any)).toBeNull();
+  });
+});
+
+describe('installProgram', () => {
+  it('runs the installer of the package', async () => {
+    const pi = fakePi({ installs: 'v0.0.1-beta.49' });
+    await installProgram(pi as any, packageRoot);
+    expect(pi.ran).toEqual([INSTALLER]);
+  });
+
+  it.each([
+    ['fails', { installerCode: 1 }, 'it broke'],
+    ['leaves no program', {}, 'not installed'],
+    ['leaves the old program', { version: 'v0.0.1-beta.48' }, 'still 0.0.1-beta.48'],
+  ])('throws when the installer %s', async (_name, options, message) => {
+    await expect(installProgram(fakePi(options) as any, packageRoot)).rejects.toThrow(message);
+  });
+});
+
+describe('/pi-web update', () => {
+  async function update(options: Parameters<typeof fakePi>[0]) {
+    const pi = fakePi(options);
+    const commands: Record<string, any> = {};
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('', { status: 401 })));
+    piWebExtension({
+      exec: pi.exec,
+      on: vi.fn(),
+      registerFlag: vi.fn(),
+      registerCommand: (name: string, command: any) => (commands[name] = command),
+    } as any);
+    const notify = vi.fn();
+    const reload = vi.fn();
+    await commands['pi-web'].handler('update', { mode: 'tui', ui: { notify }, reload });
+    return { ran: pi.ran, reload, shown: notify.mock.calls.map(([text]) => text).join('\n') };
+  }
+  const PI_INSTALL = 'pi install npm:@ygncode/pi-web@beta';
+
+  it('runs the installer when npm did not', async () => {
+    const { ran, shown } = await update({ version: 'v0.0.1-beta.48', installs: 'v0.0.1-beta.49' });
+    expect(ran).toEqual([PI_INSTALL, INSTALLER]);
+    expect(shown).toContain('pi-web updated');
+  });
+
+  it('respects a denial', async () => {
+    writeFileSync(join(root, 'npm', 'package.json'), '{"allowScripts":{"@ygncode/pi-web":false}}');
+    const { ran, shown } = await update({ version: 'v0.0.1-beta.48', installs: 'v0.0.1-beta.49' });
+    expect(ran).toEqual([PI_INSTALL]);
+    expect(shown).toContain('denies it');
+  });
+
+  it('does not run it again when npm did', async () => {
+    const { ran } = await update({ version: 'v0.0.1-beta.49' });
+    expect(ran).toEqual([PI_INSTALL]);
+  });
+
+  it.each([
+    ['pi install fails', { version: 'v0.0.1-beta.48', piCode: 1 }],
+    ['the program stays old', { version: 'v0.0.1-beta.48' }],
+  ])('reports a failure when %s', async (_name, options) => {
+    const { shown, reload } = await update(options);
+    expect(shown).toContain('Failed to update pi-web');
+    expect(shown).not.toContain('pi-web updated');
+    expect(reload).not.toHaveBeenCalled();
+  });
+});
+
+describe('the notice at the start of pi', () => {
+  async function start(mode: string, options: Parameters<typeof fakePi>[0], setStatus = vi.fn()) {
+    const pi = fakePi(options);
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('', { status: 401 })));
+    vi.resetModules();
+    vi.doMock('../../.pi/extensions/lib/program.ts', async (original) => {
+      const actual = await original<typeof import('../../.pi/extensions/lib/program.ts')>();
+      return { ...actual, findProgramGap: () => actual.findProgramGap(pi as any, packageRoot) };
+    });
+    const { default: extension } = await import('../../.pi/extensions/pi-web.ts');
+    const handlers: Record<string, any> = {};
+    extension({
+      exec: pi.exec,
+      on: (name: string, handler: any) => (handlers[name] = handler),
+      registerFlag: vi.fn(),
+      registerCommand: vi.fn(),
+    } as any);
+    const ui = { notify: vi.fn(), setStatus };
+    await handlers.session_start(
+      { reason: 'startup' },
+      { mode, ui, sessionManager: { getSessionFile: () => undefined } },
+    );
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    vi.doUnmock('../../.pi/extensions/lib/program.ts');
+    return { ui, ran: pi.ran };
+  }
+
+  it('names the command in a terminal and installs nothing by itself', async () => {
+    const { ui, ran } = await start('tui', {});
+    expect(ui.notify).toHaveBeenCalledWith(expect.stringContaining('Run /pi-web install'), 'warning');
+    expect(ran).toEqual([]);
+  });
+
+  it('is a status in a browser session', async () => {
+    const { ui } = await start('rpc', { version: 'v0.0.1-beta.48' });
+    expect(ui.setStatus).toHaveBeenCalledWith('pi-web', expect.stringContaining('in a terminal'));
+  });
+
+  it('does not end pi when the session is replaced meanwhile', async () => {
+    const unhandled = vi.fn();
+    process.on('unhandledRejection', unhandled);
+    try {
+      await start('rpc', {}, () => {
+        throw new Error('This extension ctx is stale');
+      });
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      expect(unhandled).not.toHaveBeenCalled();
+    } finally {
+      process.off('unhandledRejection', unhandled);
+    }
+  });
+
+  it('says nothing when the program matches', async () => {
+    const { ui } = await start('tui', { version: 'v0.0.1-beta.49' });
+    expect(ui.notify).not.toHaveBeenCalled();
+  });
+});
