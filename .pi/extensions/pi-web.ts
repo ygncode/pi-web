@@ -20,10 +20,12 @@ import {
   mkdirSync,
   readFileSync,
   readdirSync,
+  realpathSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
 import { homedir } from "node:os";
+import { fileURLToPath } from "node:url";
 import {
   SYNC_COMMAND,
   TerminalLive,
@@ -434,6 +436,97 @@ export function cleanupPiWebNpmTemps(agentRoot = agentDir()): number {
     // Package directory may not exist yet; nothing to clean.
   }
   return removed;
+}
+
+const PACKAGE_SOURCE = "npm:@ygncode/pi-web";
+const PACKAGE_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+
+/**
+ * The `pi remove` arguments for the pi package this extension was loaded from,
+ * or null for any other copy, such as a source checkout.
+ */
+export function packageRemoveArgs(
+  cwd: string,
+  packageRoot = PACKAGE_ROOT,
+  agentRoot = agentDir(),
+): string[] | null {
+  const isPackageRoot = (npmRoot: string) => {
+    try {
+      return (
+        realpathSync(join(npmRoot, "node_modules", "@ygncode", "pi-web")) ===
+        realpathSync(packageRoot)
+      );
+    } catch {
+      return false;
+    }
+  };
+  if (isPackageRoot(join(agentRoot, "npm"))) return ["remove", PACKAGE_SOURCE];
+  if (isPackageRoot(join(cwd, ".pi", "npm")))
+    return ["remove", PACKAGE_SOURCE, "-l"];
+  return null;
+}
+
+// `pi remove` alone leaves pi-web running: npm has no uninstall scripts since
+// version 7. So the uninstaller runs first, while the package still has it.
+async function uninstallPiWeb(
+  pi: ExtensionAPI,
+  ctx: ExtensionCommandContext,
+): Promise<void> {
+  if (ctx.mode !== "tui") {
+    ctx.ui.notify(
+      "Run /pi-web uninstall in pi in a terminal: it stops pi-web and the sessions it is running.",
+      "warning",
+    );
+    return;
+  }
+  const removeArgs = packageRemoveArgs(ctx.cwd);
+  if (!removeArgs) {
+    ctx.ui.notify(
+      "This pi-web was not installed with `pi install`, so /pi-web uninstall does not remove it.",
+      "warning",
+    );
+    return;
+  }
+  const confirmed = await ctx.ui.confirm(
+    "Uninstall pi-web?",
+    "This stops pi-web and the sessions it is running, and removes the program, its auto-start and the pi package. Your sessions, settings and token are kept.",
+  );
+  if (!confirmed) return;
+
+  const uninstaller =
+    process.platform === "win32"
+      ? await pi.exec("powershell.exe", [
+          "-NoProfile",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-File",
+          join(PACKAGE_ROOT, "uninstall.ps1"),
+        ])
+      : // The package name tells uninstall.sh where the package put the binary.
+        await pi.exec("env", [
+          "npm_package_name=@ygncode/pi-web",
+          "bash",
+          join(PACKAGE_ROOT, "uninstall.sh"),
+        ]);
+  if (uninstaller.code !== 0) {
+    ctx.ui.notify(
+      `Failed to uninstall pi-web: ${uninstaller.stderr.trim().slice(-500)}`,
+      "error",
+    );
+    return;
+  }
+  const removed = await pi.exec("pi", removeArgs);
+  if (removed.code !== 0) {
+    ctx.ui.notify(
+      `pi-web is stopped and removed, but its pi package is not: ${removed.stderr.trim().slice(-500)}\nTry: pi ${removeArgs.join(" ")}`,
+      "error",
+    );
+    return;
+  }
+  ctx.ui.notify(
+    "pi-web is uninstalled. Restart pi to drop its commands.",
+    "info",
+  );
 }
 
 export function normalizeCommandArgs(args: unknown): string[] {
@@ -949,7 +1042,7 @@ export default function (pi: ExtensionAPI) {
 
   // ── /pi-web ───────────────────────────────────────────────────────
   pi.registerCommand("pi-web", {
-    description: "Manage pi-web: status, token, start, stop, restart, remote, update",
+    description: "Manage pi-web: status, token, start, stop, restart, remote, update, uninstall",
 
     handler: async (args, ctx: ExtensionCommandContext) => {
       const [subcommand = "status"] = normalizeCommandArgs(args);
@@ -968,7 +1061,7 @@ export default function (pi: ExtensionAPI) {
         subcommand === "-h"
       ) {
         ctx.ui.notify(
-          "Usage: /pi-web [status|version|path|token|set-token|start|stop|restart|remote|update|help]",
+          "Usage: /pi-web [status|version|path|token|set-token|start|stop|restart|remote|update|uninstall|help]",
           "info",
         );
         return;
@@ -1142,9 +1235,14 @@ export default function (pi: ExtensionAPI) {
         return;
       }
 
+      if (subcommand === "uninstall") {
+        await uninstallPiWeb(pi, ctx);
+        return;
+      }
+
       if (subcommand !== "status") {
         ctx.ui.notify(
-          `Unknown /pi-web command: ${subcommand}. Usage: /pi-web [status|version|path|token|set-token|start|stop|restart|remote|update|help]`,
+          `Unknown /pi-web command: ${subcommand}. Usage: /pi-web [status|version|path|token|set-token|start|stop|restart|remote|update|uninstall|help]`,
           "warning",
         );
         return;
