@@ -2,7 +2,7 @@ import { showToast } from '../../../shared/toast.js';
 import { t } from '../../../shared/i18n.js';
 import { addDraftToComposer } from './draft-store.js';
 import { COMPACTING_STATUS_CLASS } from './chat-toolbar-state.svelte.js';
-import { parseCompactCommand } from './slash-command.js';
+import { isReloadCommand, parseCompactCommand } from './slash-command.js';
 
 export function setupChatSubmission({
   windowImpl = window,
@@ -20,6 +20,7 @@ export function setupChatSubmission({
   isExternalRun = () => false,
   isCompacting = () => false,
   requestCompaction = async () => false,
+  onReloaded = () => {},
   queueDraft = () => {},
   FormDataImpl = FormData,
   CustomEventImpl = CustomEvent,
@@ -91,7 +92,9 @@ export function setupChatSubmission({
     const heldForCompaction = isCompacting();
     const steer = isRunning() && !isExternalRun();
     setStatus('sending', 'running');
-    if (!heldForCompaction && !disposed) {
+    // "/reload" is not a message either: the server starts pi again.
+    const reload = isReloadCommand(message);
+    if (!heldForCompaction && !reload && !disposed) {
       windowImpl.dispatchEvent(
         new CustomEventImpl('pi-chat-message-sent', { detail: { message, steer } }),
       );
@@ -99,8 +102,20 @@ export function setupChatSubmission({
     try {
       const response = await chatApi.sendChat(sessionId, body);
       const data = await response.json();
+      if (reload && response.status === 409) {
+        notify(t('composer.reloadBlocked'));
+        void refreshWorkerStatus();
+        return false;
+      }
       if (!response.ok) throw new Error(data.error || 'chat request failed');
       if (disposed) return true;
+      if (data.status === 'reloaded') {
+        setStatus('idle', '');
+        notify(t('composer.reloaded'));
+        onReloaded();
+        void refreshWorkerStatus();
+        return true;
+      }
       setStatus(data.status || 'queued', 'running');
       if (data.external) {
         // A terminal pi is running this session, so the server parked the
@@ -134,6 +149,10 @@ export function setupChatSubmission({
     // the command by anything downstream, so the model would get all of it.
     if (parseCompactCommand(typed) && textAttachmentsToSend.length > 0) {
       notify(t('composer.compactNoAttachments'));
+      return;
+    }
+    if (isReloadCommand(typed) && textAttachmentsToSend.length + filesToSend.length > 0) {
+      notify(t('composer.reloadNoAttachments'));
       return;
     }
     const message = attachments.composeMessage(typed);

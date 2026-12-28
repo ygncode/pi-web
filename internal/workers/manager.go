@@ -660,6 +660,72 @@ func (m *Manager) CloseWorker(sessionID string) error {
 	return worker.Close()
 }
 
+// Reload replaces the session's worker, so that pi reads its settings, MCP
+// servers, extensions and skills again. Without a worker there is nothing to
+// do: the next one reads them anyway. Sends that arrive meanwhile wait.
+func (m *Manager) Reload(ctx context.Context, sessionID, sessionPath string) error {
+	m.mu.Lock()
+	// A worker that is still starting may have read the old settings.
+	for call := m.creating[sessionID]; call != nil; call = m.creating[sessionID] {
+		m.mu.Unlock()
+		select {
+		case <-call.done:
+		case <-ctx.Done():
+			return ctx.Err()
+		}
+		m.mu.Lock()
+	}
+	worker := m.workers[sessionID]
+	_, compacting := m.compacting[sessionID]
+	switch {
+	case compacting:
+		m.mu.Unlock()
+		return ErrCompacting
+	case m.pendingSends[sessionID] > 0 || (worker != nil && worker.Status().State == WorkerStateRunning):
+		m.mu.Unlock()
+		return ErrWorkerBusy
+	case worker == nil:
+		m.mu.Unlock()
+		return nil
+	}
+	delete(m.workers, sessionID)
+	done := make(chan struct{})
+	m.lastStartingSend[sessionID] = done
+	m.mu.Unlock()
+	defer func() {
+		m.mu.Lock()
+		defer m.mu.Unlock()
+		close(done)
+		if m.lastStartingSend[sessionID] == done {
+			delete(m.lastStartingSend, sessionID)
+		}
+	}()
+
+	before := worker.Status()
+	_ = worker.Close()
+	fresh, err := m.workerFor(sessionID, sessionPath)
+	if err != nil {
+		return err
+	}
+	// pi starts a session without messages on the default model. An "unknown"
+	// one is a provider that is not ready yet, which the next prompt waits for.
+	after := fresh.Status()
+	if before.Model == "" || before.ModelProvider == "unknown" || after.ModelProvider == "unknown" {
+		return nil
+	}
+	ctx, cancel := context.WithTimeout(ctx, settingsTimeout)
+	defer cancel()
+	if after.Model != before.Model || after.ModelProvider != before.ModelProvider {
+		if err := fresh.SetModel(ctx, before.ModelProvider, before.Model); err != nil {
+			return err
+		}
+	}
+	if before.ThinkingLevel != "" && fresh.Status().ThinkingLevel != before.ThinkingLevel {
+		return fresh.SetThinkingLevel(ctx, before.ThinkingLevel)
+	}
+	return nil
+}
+
 func (m *Manager) Close() error {
 	select {
 	case <-m.reaperStop:

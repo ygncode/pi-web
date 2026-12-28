@@ -449,6 +449,14 @@ export default {
   'composer.compactShortcutUnavailable':
     'Noch keine Kontextnutzung anzuzeigen. Geben Sie /compact ein, um trotzdem zu komprimieren.',
   'composer.cancelCompaction': 'Komprimierung abbrechen',
+  'composer.reloadCommandDescription':
+    'pi für diese Sitzung neu starten, mit den aktuellen MCP-Servern, Erweiterungen und Skills.',
+  'composer.reloadNoAttachments':
+    '/reload kann keine Anhänge übertragen. Entfernen Sie sie oder senden Sie sie zuerst.',
+  'composer.reloaded':
+    'Neu geladen: Diese Sitzung verwendet jetzt die aktuellen Einstellungen von pi.',
+  'composer.reloadBlocked':
+    'Warten Sie, bis die aktuelle Antwort abgeschlossen ist, und laden Sie dann neu.',
   'composer.compactCannotCancel':
     'Diese pi-Version kann eine Komprimierung nicht abbrechen (erforderlich ist pi 0.85.0 oder neuer). Sie wird von selbst abgeschlossen.',
   'composer.queuedBehindCompaction':

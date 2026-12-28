@@ -448,6 +448,12 @@ export default {
   'composer.compactShortcutUnavailable':
     'Aún no hay uso de contexto que mostrar. Escribe /compact para compactar de todos modos.',
   'composer.cancelCompaction': 'Cancelar compactación',
+  'composer.reloadCommandDescription':
+    'Inicia pi de nuevo para esta sesión, con sus servidores MCP, extensiones y skills actuales.',
+  'composer.reloadNoAttachments':
+    '/reload no puede llevar adjuntos. Elimínalos o envíalos primero.',
+  'composer.reloaded': 'Recargado: esta sesión ahora usa la configuración actual de pi.',
+  'composer.reloadBlocked': 'Espera a que termine la respuesta actual y luego recarga.',
   'composer.compactCannotCancel':
     'Esta versión de pi no puede cancelar una compactación (se necesita pi 0.85.0 o posterior). Terminará por sí sola.',
   'composer.queuedBehindCompaction':

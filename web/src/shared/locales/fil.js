@@ -449,6 +449,13 @@ export default {
   'composer.compactShortcutUnavailable':
     'Wala pang paggamit ng context na maipapakita. I-type ang /compact para mag-compact pa rin.',
   'composer.cancelCompaction': 'Kanselahin ang pag-compact',
+  'composer.reloadCommandDescription':
+    'Simulan muli ang pi para sa session na ito, gamit ang kasalukuyang mga MCP server, extension at skill nito.',
+  'composer.reloadNoAttachments':
+    'Hindi maaaring magdala ng mga attachment ang /reload. Alisin ang mga ito, o ipadala muna.',
+  'composer.reloaded':
+    'Na-reload: ginagamit na ngayon ng session na ito ang kasalukuyang mga setting ng pi.',
+  'composer.reloadBlocked': 'Hintaying matapos ang kasalukuyang tugon, pagkatapos ay mag-reload.',
   'composer.compactCannotCancel':
     'Hindi kayang kanselahin ng bersyong ito ng pi ang pag-compact (kailangan nito ng pi 0.85.0 o mas bago). Matatapos ito nang kusa.',
   'composer.queuedBehindCompaction':

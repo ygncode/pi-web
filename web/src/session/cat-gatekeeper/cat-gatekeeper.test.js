@@ -199,4 +199,55 @@ describe('cat gatekeeper bedtime', () => {
     h.controller.snooze();
     expect(h.controller.getState().phase).toBe('sleep-locked');
   });
+
+  const night = { bedtime: '23:00', wakeup: '07:00', sleepMin: 2, focusMin: 25 };
+  const HOUR = 3600_000;
+
+  it('leaves at the wake-up time and comes back the next night', () => {
+    const h = harness({ hour: 23, settings: night });
+    h.controller.start();
+    h.tick(3 * 60_000);
+    expect(h.view.variant).toBe('locked');
+
+    h.tick(8 * HOUR - 4 * 60_000); // 06:59
+    expect(h.view.visible).toBe(true);
+    h.focusState.active = false; // the page can wake up in the background
+    h.tick(60_000); // 07:00
+    expect(h.view.visible).toBe(false);
+    expect(h.controller.getState()).toMatchObject({
+      phase: 'focus',
+      focusRemainingMs: 25 * 60_000,
+    });
+
+    h.focusState.active = true;
+    h.tick(16 * HOUR); // 23:00 again
+    expect(h.view.variant).toBe('sleep');
+    expect(h.view.visible).toBe(true);
+    expect(h.view.snooze).toBe(true);
+  });
+
+  it('leaves at the wake-up time during the reminder and after a snooze', () => {
+    const h = harness({ hour: 6, minute: 58, settings: night });
+    h.controller.start();
+    expect(h.controller.getState().phase).toBe('sleep');
+    h.controller.snooze();
+    h.tick(3 * 60_000); // 07:01, still snoozed
+    expect(h.controller.getState()).toMatchObject({ phase: 'focus', snoozeUsed: false });
+
+    const reminder = harness({ hour: 6, minute: 59, settings: night });
+    reminder.controller.start();
+    reminder.tick(60_000);
+    expect(reminder.view.visible).toBe(false);
+  });
+
+  it('comes back when it is switched off and on again at night', () => {
+    const h = harness({ hour: 23, settings: night });
+    h.controller.start();
+    saveCatSettings({ enabled: false }, { storage: h.storage });
+    h.tick();
+    expect(h.view.visible).toBe(false);
+    saveCatSettings({ enabled: true }, { storage: h.storage });
+    h.tick();
+    expect(h.view.visible).toBe(true);
+  });
 });

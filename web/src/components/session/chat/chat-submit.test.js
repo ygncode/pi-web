@@ -185,6 +185,74 @@ describe('chat submit', () => {
     expect(cancelButton.disabled).toBe(false);
   });
 
+  it.each([
+    [
+      200,
+      '{"status":"reloaded"}',
+      'Reloaded: this session now uses the current settings of pi.',
+      '',
+    ],
+    [
+      409,
+      '{"error":"busy","reason":"running"}',
+      'Wait for the current response to finish, then reload.',
+      '/reload',
+    ],
+  ])('/reload answered with %i is not shown as a message', async (status, body, text, draft) => {
+    const { dom, form, textarea, sendButton, cancelButton } = setupDom();
+    textarea.value = '/reload';
+    const notify = vi.fn();
+    const sent = vi.fn();
+    const onReloaded = vi.fn();
+    dom.window.addEventListener('pi-chat-message-sent', sent);
+    const submission = setupChatSubmission({
+      windowImpl: dom.window,
+      form,
+      textarea,
+      sendButton,
+      cancelButton,
+      attachments: createAttachments({ message: '/reload' }),
+      chatApi: { sendChat: vi.fn(async () => new Response(body, { status })), cancelChat: vi.fn() },
+      sessionId: 's1',
+      onReloaded,
+      notify,
+      FormDataImpl: dom.window.FormData,
+      CustomEventImpl: dom.window.CustomEvent,
+    });
+    await submission.submitDraft({ steer: true });
+    expect(sent).not.toHaveBeenCalled();
+    expect(notify).toHaveBeenCalledWith(text);
+    expect(onReloaded).toHaveBeenCalledTimes(status === 200 ? 1 : 0);
+    expect(textarea.value).toBe(draft);
+  });
+
+  it.each([{ files: [{ name: 'a.png' }] }, { textAttachments: [{ text: 'quoted' }] }])(
+    'refuses /reload with an attachment: %j',
+    async (attached) => {
+      const { dom, form, textarea, sendButton } = setupDom();
+      textarea.value = '/reload';
+      const sendChat = vi.fn();
+      const notify = vi.fn();
+      const submission = setupChatSubmission({
+        windowImpl: dom.window,
+        form,
+        textarea,
+        sendButton,
+        attachments: createAttachments({ ...attached, message: '> quoted /reload' }),
+        chatApi: { sendChat },
+        notify,
+        FormDataImpl: dom.window.FormData,
+        CustomEventImpl: dom.window.CustomEvent,
+      });
+      await submission.submitDraft();
+      expect(sendChat).not.toHaveBeenCalled();
+      expect(notify).toHaveBeenCalledWith(
+        '/reload cannot carry attachments. Remove them, or send them first.',
+      );
+      expect(textarea.value).toBe('/reload');
+    },
+  );
+
   describe('/compact typed in the composer', () => {
     function setupCompact({
       running = false,
