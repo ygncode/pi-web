@@ -5,6 +5,7 @@ import {
   currentStep,
   formatDuration,
   formatElapsed,
+  imagesText,
   runIcon,
   runSummary,
   stepFailure,
@@ -30,6 +31,28 @@ const titleOf = (each) => {
 afterEach(() => {
   localStorage.clear();
   resetI18n();
+});
+
+describe('images', () => {
+  const image = { type: 'image', data: 'AAAA', mimeType: 'image/png' };
+  const withImages = (count) => ({
+    ...step('read'),
+    result: { content: [{ type: 'text', text: 'Read image file' }, ...Array(count).fill(image)] },
+  });
+
+  it('counts those of all steps', () => {
+    expect(imagesText([thought, withImages(1), bash()])).toBe('1 image');
+    expect(imagesText([withImages(1), withImages(2)])).toBe('3 images');
+  });
+
+  it('says nothing without any, or without a result', () => {
+    const running = { ...step('read', { path: 'a.png' }), result: undefined, status: 'running' };
+    expect(imagesText([thought, bash(), running])).toBe('');
+  });
+
+  it('leaves the summary as it is', () => {
+    expect(line(withImages(2))).toBe('Read 1 file · 1 step');
+  });
 });
 
 describe('summary', () => {

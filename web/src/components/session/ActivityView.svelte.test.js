@@ -144,6 +144,28 @@ describe('activity view', () => {
     expect(line().getAttribute('aria-expanded')).toBe('false');
   });
 
+  it('marks the line and the step once a result has an image', () => {
+    const { model, activity, chat, panel, line } = show([asked, working], 'running');
+    activity.reveal('a');
+    flushSync();
+    expect(chat.querySelector('.activity-images')).toBeNull();
+    expect(panel.querySelector('.step-images')).toBeNull();
+
+    const image = { type: 'image', data: 'AAAA', mimeType: 'image/png' };
+    const { content } = finished.message;
+    const withImage = {
+      ...finished,
+      message: { ...finished.message, content: [...content, image] },
+    };
+    model.reconcile([asked, working, withImage]);
+    flushSync();
+    expect(line().closest('[data-live]')).not.toBeNull();
+    expect(line().querySelector('.activity-images').getAttribute('aria-label')).toBe('1 image');
+    const marked = [...panel.querySelectorAll('.step-images')];
+    expect(marked.map((el) => el.closest('.step').dataset.stepId)).toEqual(['call:c']);
+    expect(marked[0].getAttribute('aria-label')).toBe('1 image');
+  });
+
   it('reveals the step an entry holds', () => {
     const { activity, chat, panel } = show([asked, working, finished]);
     expect(activity.lineOf('r')).toBe(chat.querySelector('.activity'));

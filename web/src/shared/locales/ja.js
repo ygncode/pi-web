@@ -337,6 +337,8 @@ export default {
   'activity.stepsMany': '{count} ステップ',
   'activity.failuresOne': '{count} 件失敗',
   'activity.failuresMany': '{count} 件失敗',
+  'activity.imagesOne': '{count} 件の画像',
+  'activity.imagesMany': '{count} 件の画像',
   'activity.failed': '失敗',
   'activity.cancelled': 'キャンセル',
   'activity.interrupted': '中断',

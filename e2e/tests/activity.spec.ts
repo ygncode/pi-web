@@ -279,6 +279,45 @@ test.describe("the Steps panel", () => {
     await expect.poll(() => image.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBe(1);
   });
 
+  test("a line and its steps show that they have images", async ({ page, sessionsDir }, testInfo) => {
+    const image = { type: "image", data: PNG, mimeType: "image/png" };
+    const session = activitySession();
+    const [first, plain, second] = [
+      call("read", { path: "docs/a-screenshot-with-a-rather-long-name-of-the-settings-page.png" }),
+      bash("npm test"),
+      call("read", { path: "docs/two.png" }),
+    ];
+    session.assistant([thought("Look at the pictures."), first, plain, second]);
+    session.result(first, [text("Read image file"), image], { durationMs: 1200 });
+    session.result(plain, "Command exited with code 2", { isError: true });
+    session.result(second, [image, image]);
+    session.assistant([text("Looked at them.")]);
+    const other = bash("npm run lint");
+    session.assistant([other]);
+    session.result(other);
+    await open(page, write(sessionsDir, testInfo, session));
+
+    const line = lines(page).first();
+    await expect(line.getByRole("img", { name: "3 images", exact: true })).toBeVisible();
+    await expect(line).toHaveAccessibleName(/^Read 2 files, ran 1 command\s· 4 steps\s+3 images\s*· 1 failed/);
+    await expect(lines(page).nth(1).locator(".activity-images")).toHaveCount(0);
+
+    await openSteps(page);
+    await expect(panel(page).locator(".step-images")).toHaveCount(2);
+    await expect(toggle(steps(page).nth(1)).getByRole("img", { name: "1 image", exact: true })).toBeVisible();
+    await expect(toggle(steps(page).nth(3)).getByRole("img", { name: "2 images", exact: true })).toBeVisible();
+    // The long name gives way to the icon.
+    const isInside = await steps(page).nth(1).locator(".step-toggle").evaluate((el) => {
+      const [outer, icon, title] = [el, el.querySelector(".step-images")!, el.querySelector(".step-title")!].map(
+        (each) => each.getBoundingClientRect(),
+      );
+      return title.right <= icon.left && icon.right <= outer.right && el.scrollWidth <= el.clientWidth;
+    });
+    expect(isInside).toBe(true);
+    await toggle(steps(page).nth(3)).click();
+    await expect(steps(page).nth(3).locator(".step-image")).toHaveCount(2);
+  });
+
   test("Escape closes a zoomed image, not the panel", async ({ page, sessionsDir }, testInfo) => {
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"><rect width="200" height="100" fill="teal"/></svg>';
     const session = activitySession();
@@ -450,6 +489,27 @@ test("loading earlier messages does not open the panel", async ({ page, sessions
   await expectClosed(page);
 });
 
+test("a line shows images of earlier steps once those are loaded", async ({ page, sessionsDir }, testInfo) => {
+  const session = activitySession();
+  const read = call("read", { path: "docs/dot.png" });
+  session.assistant([read]);
+  session.result(read, [{ type: "image", data: PNG, mimeType: "image/png" }]);
+  for (let i = 0; i < 80; i++) {
+    const each = bash(`echo ${i}`);
+    session.assistant([each]);
+    session.result(each, `${i}`);
+  }
+  session.assistant([text("Done with all of them.")]);
+  const id = write(sessionsDir, testInfo, session);
+  await collapseScratchpad(page);
+  await page.goto(`/session?id=${encodeURIComponent(id)}`);
+  await expect(page.locator("#messages")).toContainText("Done with all of them.");
+  await expect(page.locator(".activity-images")).toHaveCount(0);
+
+  await page.locator("#load-earlier-banner .load-earlier-button").click();
+  await expect(lines(page).getByRole("img", { name: "1 image", exact: true })).toBeVisible({ timeout: 15000 });
+});
+
 test.describe("a live run", () => {
   async function start(page: Page, sessionsDir: string, testInfo: TestInfo, prompt: string) {
     const id = write(sessionsDir, testInfo, activitySession(realWorkingDir()));
@@ -499,6 +559,20 @@ test.describe("a live run", () => {
     await expect(live(page)).toHaveCount(0, { timeout: 15000 });
     await expectOpen(page, lines(page).first());
     await expect(panel(page).locator('.step:not([data-status="done"])')).toHaveCount(0);
+  });
+
+  test("shows an image as soon as it arrives", async ({ page, sessionsDir }, testInfo) => {
+    const id = await start(page, sessionsDir, testInfo, "Do it [[tools:3:held:image]]");
+    await expect(live(page).locator(".activity-summary")).toHaveText("Running npm run step-1", { timeout: 15000 });
+    releaseRun(id);
+    await expect(live(page).locator(".activity-summary")).toHaveText("Reading part-2.js", { timeout: 15000 });
+    await expect(page.locator(".activity-images")).toHaveCount(0);
+    releaseRun(id);
+    await expect(live(page).locator(".activity-summary")).toHaveText("Editing part-3.js", { timeout: 15000 });
+    await expect(live(page).getByRole("img", { name: "1 image", exact: true })).toBeVisible();
+    releaseRun(id);
+    await expect(live(page)).toHaveCount(0, { timeout: 15000 });
+    await expect(lines(page).getByRole("img", { name: "1 image", exact: true })).toBeVisible();
   });
 
   test("cancelling it leaves nothing running", async ({ page, sessionsDir }, testInfo) => {

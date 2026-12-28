@@ -14,6 +14,7 @@ import {
 import { t } from '../../shared/i18n.js';
 import { shortenPath } from '../render/session-format.js';
 import { resultText } from './activity-rows.js';
+import { stepImages } from './step-sections.js';
 
 const OBJECT_MARK = '\uE000';
 
@@ -189,6 +190,12 @@ export function runSummary({ steps }) {
     steps: !calls.length && steps.length === 1 ? '' : counted('activity.steps', steps.length).text,
     failed: failed ? counted('activity.failures', failed).text : '',
   };
+}
+
+/** How many images the results of these steps have, in words; '' without any. */
+export function imagesText(steps) {
+  const count = steps.flatMap(stepImages).length;
+  return count ? counted('activity.images', count).text : '';
 }
 
 /** The call a run is at, or was at when last heard of; undefined between two calls. */

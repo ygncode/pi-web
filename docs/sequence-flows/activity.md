@@ -40,6 +40,14 @@ run end in this pi-web's own worker (`setRunState(…, { isOwnRun })`).
 (`confirmRunEnd()`, at most 10 s) before they count as interrupted, because the last
 results can arrive after the news that it ended.
 
+## Images
+
+A line, and each step in the panel, shows an image icon when a result of its steps has
+an image; `imagesText()` gives the number to screen readers. Steps come from loaded
+entries only, and the outline stub of a result does not say whether it has images. So a
+line that begins in messages not loaded yet covers its loaded steps, as its step
+count does, until the earlier messages are loaded.
+
 ## Times
 
 pi writes `durationMs` on tool results in newer versions; older files do not have it. For a

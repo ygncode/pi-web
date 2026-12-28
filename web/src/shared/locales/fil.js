@@ -59,6 +59,11 @@ export default {
     'Ipinapakita ang lahat ng proyekto. I-on para ipakita lang ang mga nakacheck.',
 
   // ── Schedules ──
+  // A schedule starts pi with a prompt at set times. Each start is a "run".
+  // 'schedules.runs' is a noun: the button that opens the list of past runs, no
+  // command and no number. If the noun alone is unclear, say "Run history".
+  // 'schedules.runNow' is the command. 'schedules.active' and 'schedules.paused'
+  // describe one schedule.
   'schedules.navTitle': 'Mga Iskedyul',
   'schedules.title': 'Mga Iskedyul',
   'schedules.new': 'Bagong iskedyul',
@@ -332,6 +337,8 @@ export default {
   'activity.stepsMany': '{count} na hakbang',
   'activity.failuresOne': '{count} ang nabigo',
   'activity.failuresMany': '{count} ang nabigo',
+  'activity.imagesOne': '{count} larawan',
+  'activity.imagesMany': '{count} na larawan',
   'activity.failed': 'nabigo',
   'activity.cancelled': 'kinansela',
   'activity.interrupted': 'naantala',

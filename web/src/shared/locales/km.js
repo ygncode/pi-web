@@ -57,6 +57,11 @@ export default {
   'index.filterOffDesc': 'បង្ហាញគម្រោងទាំងអស់។ បើកដើម្បីបង្ហាញតែគម្រោងដែលបានធីក។',
 
   // ── Schedules ──
+  // A schedule starts pi with a prompt at set times. Each start is a "run".
+  // 'schedules.runs' is a noun: the button that opens the list of past runs, no
+  // command and no number. If the noun alone is unclear, say "Run history".
+  // 'schedules.runNow' is the command. 'schedules.active' and 'schedules.paused'
+  // describe one schedule.
   'schedules.navTitle': 'កាលវិភាគ',
   'schedules.title': 'កាលវិភាគ',
   'schedules.new': 'កាលវិភាគថ្មី',
@@ -329,6 +334,8 @@ export default {
   'activity.stepsMany': '{count} ជំហាន',
   'activity.failuresOne': '{count} បរាជ័យ',
   'activity.failuresMany': '{count} បរាជ័យ',
+  'activity.imagesOne': 'រូបភាព {count}',
+  'activity.imagesMany': 'រូបភាព {count}',
   'activity.failed': 'បរាជ័យ',
   'activity.cancelled': 'បានបោះបង់',
   'activity.interrupted': 'បានផ្អាកកណ្ដាលទី',

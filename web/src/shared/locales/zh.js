@@ -332,6 +332,8 @@ export default {
   'activity.stepsMany': '{count} 个步骤',
   'activity.failuresOne': '{count} 个失败',
   'activity.failuresMany': '{count} 个失败',
+  'activity.imagesOne': '{count} 张图片',
+  'activity.imagesMany': '{count} 张图片',
   'activity.failed': '失败',
   'activity.cancelled': '已取消',
   'activity.interrupted': '已中断',
