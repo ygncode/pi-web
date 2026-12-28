@@ -181,6 +181,7 @@ describe('setupSlashCommands controller', () => {
     const items = document.querySelectorAll('.slash-item');
     expect([...items].map((item) => item.dataset.insert)).toEqual([
       'compact',
+      'reload',
       'workon',
       'skill:memory',
     ]);
@@ -196,13 +197,25 @@ describe('setupSlashCommands controller', () => {
 
     typeSlash(textarea, '/');
     const names = () => [...document.querySelectorAll('.slash-item')].map((i) => i.dataset.insert);
-    expect(names()).toEqual(['compact']);
+    expect(names()).toEqual(['compact', 'reload']);
     expect(document.querySelector('.slash-group').textContent).toBe('pi-web');
     expect(document.querySelector('.slash-item-desc').textContent).toContain('Compact the context');
 
     answer({ ok: false });
     await flush();
-    expect(names()).toEqual(['compact']);
+    expect(names()).toEqual(['compact', 'reload']);
+    el.remove();
+  });
+
+  it('asks pi for its commands again after a reload', async () => {
+    const { el, api, textarea, getCommands } = setup();
+    typeSlash(textarea, '/');
+    await flush();
+    api.close();
+    api.forgetCommands();
+    typeSlash(textarea, '/');
+    await flush();
+    expect(getCommands).toHaveBeenCalledTimes(2);
     el.remove();
   });
 

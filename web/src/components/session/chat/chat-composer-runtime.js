@@ -237,6 +237,7 @@ export function runChatComposer({
       isExternalRun: () => toolbar.externalRun,
       isCompacting: () => !!compaction?.isCompacting,
       requestCompaction: (instructions) => compaction?.request(instructions) ?? false,
+      onReloaded: () => _slashSelectorApi?.forgetCommands?.(),
       queueDraft: () => steerQueue?.enqueueFromComposer(),
       returnDraft: (draft) => returnDraft(draftOwner, draft),
       FormDataImpl: FormData,

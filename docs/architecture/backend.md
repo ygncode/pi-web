@@ -351,6 +351,7 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/api/sounds` | GET | `handleApiSounds` | List available notification sounds |
 | `/sounds/` | GET | `handleSounds` | Serve a sound asset (no auth) |
 | `/custom-themes.css` | GET | `handleCustomThemes` | User custom theme CSS |
+| `/artifact-preview` | GET | `handleArtifactPreview` | The locked-down frame for HTML and SVG previews, without auth and without content. See [artifacts.md](../sequence-flows/artifacts.md) |
 | `/themes/<name>.css` | GET | `handleUserThemeCSS` | One user theme's stylesheet from `<agentDir>/pi-web/themes/`, or a seasonal built-in theme's (`christmas-2026`, `2027-new-year`) from the binary, with an `ETag` (no auth: the login gate links it) |
 | `/api/themes` | GET/POST | `handleGetThemes` / `handleUpdateThemes` | List user themes (`{themes, builtin, active, dir}`), or one theme's CSS with `?name=`; `{action: save\|remove, name, css, create}` writes or deletes `<name>.css`. Broadcasts a `themes` SSE event; removing the active theme resets `pi-web-theme` to `dark` |
 | `/api/push/vapid` | GET | `handleVapid` | VAPID public key (when push enabled) |
@@ -527,4 +528,4 @@ Status changes are broadcast as SSE `status-delta` events to `__all__` subscribe
 - **An unparsable file is never rewritten.** `GET` returns `200` with `configError`, and every `POST` answers `409`, so a hand-edit with a syntax error is not replaced by an empty configuration.
 - **Writes** are serialized by `mcpConfigMu`, go through a temp file and rename, follow a symlinked `mcp.json` to its target, keep the mode of an existing file, and create a new one as `0600`.
 - **Validation mirrors pi:** names match `[A-Za-z0-9_-]+`, names that differ only in `-`/`_` collide, `transport` is `stdio` (needs `command`) or `http` (needs an http/https `url`), and exposure is one of `codemode`, `deferred`, `direct`, `hidden`. Changing transport drops the other transport's fields, including `oauth` and `auth` when moving to stdio.
-- **Running workers are not reloaded.** pi reads `mcp.json` when a session starts or on `/reload`, so the page tells the user that changes apply to new sessions.
+- **Running workers are not reloaded.** pi reads `mcp.json` when a session starts, so the page tells the user that changes apply to new sessions, and that `/reload` applies them to an open one. An open session can pick them up earlier: `switch_session`, which the worker sends when the file changed outside pi (an auto-title, a terminal run), also makes pi read `mcp.json`. See [chat.md](../sequence-flows/chat.md#reload).

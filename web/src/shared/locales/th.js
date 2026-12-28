@@ -440,6 +440,12 @@ export default {
   'composer.compactShortcutUnavailable':
     'ยังไม่มีการใช้งานบริบทให้แสดง พิมพ์ /compact เพื่อย่อบริบทต่อไป',
   'composer.cancelCompaction': 'ยกเลิกการบีบอัด',
+  'composer.reloadCommandDescription':
+    'เริ่ม pi ใหม่อีกครั้งสำหรับเซสชันนี้ พร้อมเซิร์ฟเวอร์ MCP ส่วนขยาย และสกิลปัจจุบัน',
+  'composer.reloadNoAttachments':
+    '/reload ไม่สามารถส่งไฟล์แนบไปด้วยได้ โปรดลบไฟล์แนบออก หรือส่งไฟล์แนบก่อน',
+  'composer.reloaded': 'โหลดใหม่แล้ว: เซสชันนี้ใช้การตั้งค่าปัจจุบันของ pi แล้ว',
+  'composer.reloadBlocked': 'รอให้การตอบกลับปัจจุบันเสร็จสิ้นก่อน แล้วจึงโหลดใหม่',
   'composer.compactCannotCancel':
     'pi เวอร์ชันนี้ไม่สามารถยกเลิกการบีบอัดได้ (ต้องใช้ pi 0.85.0 ขึ้นไป) การบีบอัดจะเสร็จสิ้นเอง',
   'composer.queuedBehindCompaction': 'เข้าคิวแล้ว: ข้อความของคุณจะถูกส่งเมื่อการบีบอัดเสร็จสิ้น',

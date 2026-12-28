@@ -38,10 +38,10 @@ test.describe("slash-command palette (stubbed pi)", () => {
     const popup = page.locator("#pi-chat-slash-popup");
     await expect(popup).toBeVisible();
 
-    // pi-web's own /compact, plus two of the three stub commands: the
+    // pi-web's own /compact and /reload, plus two of the three stub commands: the
     // extension command (btw) is excluded.
     const items = page.locator(".slash-item");
-    await expect(items).toHaveCount(3);
+    await expect(items).toHaveCount(4);
     await expect(page.locator('.slash-item[data-insert="compact"]')).toBeVisible();
     await expect(page.locator('.slash-item[data-insert="workon"]')).toBeVisible();
     await expect(
@@ -57,7 +57,7 @@ test.describe("slash-command palette (stubbed pi)", () => {
     const textarea = await openSessionWithChat(page, sessionsDir, testInfo);
 
     await textarea.fill("/");
-    await expect(page.locator(".slash-item")).toHaveCount(3);
+    await expect(page.locator(".slash-item")).toHaveCount(4);
 
     await textarea.fill("/sk");
     const items = page.locator(".slash-item");
@@ -88,11 +88,36 @@ test.describe("slash-command palette (stubbed pi)", () => {
     const textarea = await openSessionWithChat(page, sessionsDir, testInfo);
 
     await textarea.fill("/");
-    await expect(page.locator(".slash-item")).toHaveCount(3);
+    await expect(page.locator(".slash-item")).toHaveCount(4);
 
     await page.locator('.slash-item[data-insert="workon"]').click();
 
     await expect(textarea).toHaveValue("/workon ");
     await expect(page.locator("#pi-chat-slash-popup")).toBeHidden();
+  });
+
+  test("/reload starts pi again and never reaches the model", async ({ page, sessionsDir }, testInfo) => {
+    const textarea = await openSessionWithChat(page, sessionsDir, testInfo);
+    const id = new URL(page.url()).searchParams.get("id")!;
+    const pid = async () => {
+      const metrics = await (await page.request.get("/api/metrics")).json();
+      return metrics.workers.find((w: { session_id: string }) => w.session_id === id)?.pid;
+    };
+    await textarea.fill("first message");
+    await page.locator("#pi-chat-send").click();
+    await expect(page.locator("#messages")).toContainText("Stub reply: first message");
+    await expect(page.locator("#pi-chat-status")).toHaveText("idle");
+    const before = await pid();
+    expect(before).toBeGreaterThan(0);
+
+    await textarea.fill("/reload ");
+    await page.locator("#pi-chat-send").click();
+    await expect(page.locator("#app-toast")).toContainText("Reloaded");
+    expect(await pid()).not.toBe(before);
+
+    await textarea.fill("second message");
+    await page.locator("#pi-chat-send").click();
+    await expect(page.locator("#messages")).toContainText("Stub reply: second message");
+    await expect(page.locator("#messages")).not.toContainText("/reload");
   });
 });

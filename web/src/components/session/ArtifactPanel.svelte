@@ -90,14 +90,28 @@
   const renderMd = (text) =>
     renderMarkdown ? renderMarkdown(text) : safeMarkedParse(text, { marked });
 
-  function previewSrcdoc(a) {
-    const csp =
-      "default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:; script-src 'unsafe-inline'";
-    return (
-      `<!doctype html><html><head><meta charset="utf-8">` +
-      `<meta http-equiv="Content-Security-Policy" content="${csp}">` +
-      `</head><body>${a.content}</body></html>`
-    );
+  // Gives the file to the preview frame, each time its page asks. The page and
+  // the policy that locks it down are internal/server/artifact_preview.go.
+  function fillPreview(frame, content) {
+    const onMessage = (event) => {
+      if (event.source !== frame.contentWindow || event.data !== 'pi-artifact-preview-ready') {
+        return;
+      }
+      frame.contentWindow.postMessage(
+        `<!doctype html><html><head><meta charset="utf-8"></head><body>${content}</body></html>`,
+        '*',
+      );
+    };
+    window.addEventListener('message', onMessage);
+    return {
+      update: (next) => {
+        // Also called for a live update that did not change this file.
+        if (next === content) return;
+        content = next;
+        frame.src = '/artifact-preview';
+      },
+      destroy: () => window.removeEventListener('message', onMessage),
+    };
   }
 
   const previewLabel = $derived.by(() => {
@@ -289,7 +303,8 @@
                 sandbox="allow-scripts"
                 referrerpolicy="no-referrer"
                 title={`Preview: ${selected.title}`}
-                srcdoc={previewSrcdoc(selected)}
+                src="/artifact-preview"
+                use:fillPreview={selected.content}
               ></iframe>
             </div>
           {/if}

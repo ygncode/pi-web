@@ -445,6 +445,12 @@ export default {
   'composer.compactShortcutUnavailable':
     'Belum ada penggunaan konteks untuk ditampilkan. Ketik /compact untuk tetap meringkas.',
   'composer.cancelCompaction': 'Batalkan pemadatan',
+  'composer.reloadCommandDescription':
+    'Mulai ulang pi untuk sesi ini, dengan server MCP, ekstensi, dan skill yang berlaku saat ini.',
+  'composer.reloadNoAttachments':
+    '/reload tidak dapat membawa lampiran. Hapus lampiran, atau kirim terlebih dahulu.',
+  'composer.reloaded': 'Dimuat ulang: sesi ini sekarang menggunakan pengaturan pi saat ini.',
+  'composer.reloadBlocked': 'Tunggu hingga respons saat ini selesai, lalu muat ulang.',
   'composer.compactCannotCancel':
     'Versi pi ini tidak dapat membatalkan pemadatan (memerlukan pi 0.85.0 atau lebih baru). Pemadatan akan selesai dengan sendirinya.',
   'composer.queuedBehindCompaction':

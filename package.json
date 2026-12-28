@@ -14,8 +14,7 @@
     ]
   },
   "scripts": {
-    "postinstall": "node scripts/run-lifecycle.mjs install",
-    "preuninstall": "node scripts/run-lifecycle.mjs uninstall",
+    "postinstall": "node scripts/run-lifecycle.mjs",
     "test:extensions": "vitest run --config tests/extensions/vitest.config.ts"
   },
   "dependencies": {
