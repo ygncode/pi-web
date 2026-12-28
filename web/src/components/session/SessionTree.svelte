@@ -5,7 +5,12 @@
   import { getSessionRuntime } from '../../session/session-runtime-context.js';
   import { loadEntries } from '../../session/live/load-entries.js';
   import { onMount } from 'svelte';
-  import { hideSidebar, setSidebarOpen, setupSidebarResize } from '../../session/ui/sidebar.js';
+  import {
+    hideSidebar,
+    setSidebarOpen,
+    setupSidebarResize,
+    showSidebar,
+  } from '../../session/ui/sidebar.js';
   import MachineSwitcher from '../machines/MachineSwitcher.svelte';
   import SessionSidebarProjects from './SessionSidebarProjects.svelte';
   import SessionSidebarSessions from './SessionSidebarSessions.svelte';
@@ -65,6 +70,20 @@
       globalThis.localStorage?.setItem(SIDEBAR_TAB_KEY, tab);
     } catch {}
   }
+
+  let outlineTabEl = $state(null);
+
+  // The tab gets the focus, not the search field, which would open a phone's keyboard.
+  function showOutline() {
+    activateTab('outline');
+    showSidebar();
+    outlineTabEl.focus({ preventScroll: true });
+  }
+
+  onMount(() => {
+    sessionRuntime.sidebar = { showOutline };
+    return () => (sessionRuntime.sidebar = null);
+  });
 
   // Drag/double-click resizing and window-resize reflow, for as long as the
   // sidebar is mounted (once per /session visit).
@@ -152,6 +171,7 @@
       role="tab"
       aria-selected={activeTab === 'outline'}
       aria-controls="sidebar-outline-panel"
+      bind:this={outlineTabEl}
       onclick={() => activateTab('outline')}
     >
       {@html icon(ListTree, { size: 13 })}<span>{t('session.outlineTab')}</span>

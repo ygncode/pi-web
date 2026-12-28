@@ -214,7 +214,6 @@ export default {
   'menu.fork': 'Fork',
   'menu.clone': 'ចម្លង',
   'menu.resumeTerminal': 'បន្តតាមរយៈ Terminal',
-  'menu.tree': 'មែកធាង',
   'menu.diff': 'Diff',
   'menu.modelUsage': 'ការប្រើប្រាស់ម៉ូដែល',
   'menu.renamePrompt': 'ប្ដូរឈ្មោះវគ្គ',

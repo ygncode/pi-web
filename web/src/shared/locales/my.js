@@ -216,7 +216,6 @@ export default {
   'menu.fork': 'Fork',
   'menu.clone': 'Clone',
   'menu.resumeTerminal': 'Terminal မှ ဆက်လုပ်',
-  'menu.tree': 'သစ်ပင်',
   'menu.diff': 'Diff',
   'menu.modelUsage': 'မော်ဒယ် အသုံးပြုမှု',
   'menu.renamePrompt': 'ဆက်ရှင် အမည်ပြောင်းရန်',

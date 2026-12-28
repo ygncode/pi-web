@@ -216,7 +216,6 @@ export default {
   'menu.fork': 'Fork',
   'menu.clone': 'I-clone',
   'menu.resumeTerminal': 'Ipagpatuloy sa Terminal',
-  'menu.tree': 'Tree',
   'menu.diff': 'Diff',
   'menu.modelUsage': 'Paggamit ng Model',
   'menu.renamePrompt': 'Palitan ang pangalan ng session',

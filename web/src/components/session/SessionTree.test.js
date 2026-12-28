@@ -4,6 +4,7 @@ import { render, screen, waitFor } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import SessionTree from './SessionTree.svelte';
 import { SessionDataModel } from '../../session/data/session-data.svelte.js';
+import { sessionRuntime } from '../../session/session-runtime.js';
 import {
   resetSessionRuntimeContext,
   setSessionRuntime,
@@ -49,6 +50,26 @@ describe('SessionTree', () => {
     expect(screen.getByRole('searchbox', { name: 'Search outline…' })).toBeInTheDocument();
     expect(document.getElementById('tree-container')).toBeInTheDocument();
     expect(screen.getAllByRole('button').length).toBeGreaterThanOrEqual(5);
+  });
+
+  it('shows the outline for the session menu, and remembers it like a click', () => {
+    localStorage.setItem('pi-web:v1:left-sidebar-tab', 'projects');
+    localStorage.setItem('pi-share:v1:sidebar-collapsed', 'true');
+    document.body.classList.add('sidebar-collapsed');
+    const { unmount } = render(SessionTree);
+    const outlineTab = screen.getByRole('tab', { name: 'Outline' });
+
+    for (let i = 0; i < 2; i++) {
+      sessionRuntime.sidebar.showOutline();
+      flushSync();
+      expect(outlineTab).toHaveAttribute('aria-selected', 'true');
+      expect(document.activeElement).toBe(outlineTab);
+      expect(document.body).not.toHaveClass('sidebar-collapsed');
+    }
+    expect(localStorage.getItem('pi-web:v1:left-sidebar-tab')).toBe('outline');
+    expect(localStorage.getItem('pi-share:v1:sidebar-collapsed')).toBe('false');
+    unmount();
+    expect(sessionRuntime.sidebar).toBeNull();
   });
 
   it('keeps Projects selected when the session page remounts', () => {

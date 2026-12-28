@@ -15,6 +15,8 @@ export const sessionRuntime = {
   // Owned by the persistent <SessionLayout> for the whole /session visit (the
   // sidebar outlives each session), so resetSessionRuntime() leaves it alone.
   layout: null, // { isMobileLayout, closeSidebar }
+  // Owned by <SessionTree>, which lives as long as the layout.
+  sidebar: null, // { showOutline }
   activity: null, // ActivityView { lineOf, reveal, ... }
   toggleState: null, // toggle controller { applyToNode, toggleThinking, ... }
 };

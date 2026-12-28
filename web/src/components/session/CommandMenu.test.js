@@ -79,6 +79,13 @@ describe('CommandMenu', () => {
     expect(menuBtn.getAttribute('aria-expanded')).toBe('false');
   });
 
+  it('names the outline entry after the tab, without the shortcut of the sidebar', () => {
+    render(CommandMenu, { props: { sessionId: 's' } });
+    const item = document.querySelector('#command-menu-popover [data-action="outline"]');
+    expect(item.textContent.trim()).toBe('Outline');
+    expect(item.querySelector('kbd')).toBeNull();
+  });
+
   it('opens model usage via the modal store + the session-list palette runtime', async () => {
     const openPalette = vi.fn();
     render(CommandMenu, { props: { sessionId: 's' } });

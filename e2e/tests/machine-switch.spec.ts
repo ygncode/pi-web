@@ -276,6 +276,18 @@ test.describe("switching machine in place", () => {
       await expectNoReload();
     });
 
+    test("Outline in the session menu", async ({ page }) => {
+      await open(page, "hub");
+      for (const machine of ["remote", "hub"] as const) {
+        await push(page, sessionPath(machine));
+        await expectOpen(page, machine);
+        await chooseInSessionMenu(page, '[data-action="outline"]');
+        await expect(page.locator("#tree-container")).toContainText(TWIN_TITLE[machine]);
+        await expect(page.locator("#tree-container")).toBeInViewport();
+        if (await isMobileLayout(page)) await page.locator("#sidebar-close").click();
+      }
+    });
+
     test("Projects tab", async ({ page }) => {
       await open(page, "hub");
       const expectNoReload = await watchReloads(page);

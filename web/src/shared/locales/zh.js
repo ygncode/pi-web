@@ -214,7 +214,6 @@ export default {
   'menu.fork': '派生',
   'menu.clone': '克隆',
   'menu.resumeTerminal': '在终端中恢复',
-  'menu.tree': '树',
   'menu.diff': '差异',
   'menu.modelUsage': '模型用量',
   'menu.renamePrompt': '重命名会话',

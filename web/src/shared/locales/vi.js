@@ -214,7 +214,6 @@ export default {
   'menu.fork': 'Fork',
   'menu.clone': 'Sao chép',
   'menu.resumeTerminal': 'Tiếp tục qua Terminal',
-  'menu.tree': 'Cây',
   'menu.diff': 'Diff',
   'menu.modelUsage': 'Mức dùng mô hình',
   'menu.renamePrompt': 'Đổi tên phiên',

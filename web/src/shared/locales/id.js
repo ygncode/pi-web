@@ -215,7 +215,6 @@ export default {
   'menu.fork': 'Fork',
   'menu.clone': 'Klon',
   'menu.resumeTerminal': 'Lanjutkan via Terminal',
-  'menu.tree': 'Pohon',
   'menu.diff': 'Diff',
   'menu.modelUsage': 'Penggunaan Model',
   'menu.renamePrompt': 'Ganti nama sesi',

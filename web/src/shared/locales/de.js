@@ -215,7 +215,6 @@ export default {
   'menu.fork': 'Forken',
   'menu.clone': 'Klonen',
   'menu.resumeTerminal': 'Im Terminal fortsetzen',
-  'menu.tree': 'Baum',
   'menu.diff': 'Diff',
   'menu.modelUsage': 'Modellnutzung',
   'menu.renamePrompt': 'Sitzung umbenennen',
