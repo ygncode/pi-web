@@ -112,12 +112,31 @@ The HTML/SVG iframe is the load-bearing security boundary:
 
 - `sandbox="allow-scripts"` **without** `allow-same-origin` → unique opaque
   origin: no access to the parent DOM, cookies, `localStorage`, or `PI_WEB_TOKEN`.
-- Content is set via the `srcdoc` **property** (never concatenated into parent
-  HTML), so it can't execute in the parent document.
-- An injected CSP meta blocks all network: `default-src 'none'; img-src data:;
-  style-src 'unsafe-inline'; font-src data:; script-src 'unsafe-inline'` — inline
-  styles/scripts run so the preview is functional, but nothing can exfiltrate.
-- `referrerpolicy="no-referrer"`.
+- The frame loads `/artifact-preview` (`internal/server/artifact_preview.go`), an
+  empty page that asks the panel for the file with `postMessage` and writes it into
+  itself. The file never becomes part of the parent's HTML.
+- That page's `Content-Security-Policy` header lets inline scripts and styles run and
+  blocks every load: fetch, images, nested pages, forms, prefetch.
+- The app page's own policy has `frame-src 'self'`. It stops the file from taking its
+  frame to another address, by script, link or meta refresh. A policy inside the frame
+  cannot do that. The frame then shows the browser's own "blocked" page. It can still
+  open pi-web's own pages, but its origin stays opaque: it cannot read or use them.
+- `Connection-Allowlist: (response-origin)` closes what is left in Chromium versions
+  that know this header: WebRTC and links opened in a new tab.
+- `X-DNS-Prefetch-Control: off` stops Firefox from looking up the host names of links.
+
+What a file can still send out, measured with Playwright 1.66 (Chromium 160, Firefox 162,
+WebKit 27.2). We found no header that closes these:
+
+| Way out | Chromium | Firefox | WebKit |
+|---|---|---|---|
+| WebRTC: host name lookup and packets to a server the file names | blocked | open | open |
+| `preconnect`: host name lookup, in WebKit also a connection | blocked | open | open |
+| `target="_blank"` link, clicked by the file's script: host name lookup and a connection, no request | blocked | blocked | open |
+| Ctrl+click on a link by the user: opens it in a new tab | blocked | open | blocked |
+
+So a script made for it can still send out the content of its own file in Firefox and
+Safari. It cannot reach pi-web, the token or other files.
 
 ## Filtering & settings
 
@@ -159,7 +178,7 @@ text in an artifact's source works exactly like annotating a transcript message
 ---
 
 **E2E coverage:** `e2e/tests/artifacts.spec.ts` covers listing (write + fenced
-block), selecting source, the sandboxed HTML preview, inline Markdown preview, a
+block), selecting source, the sandboxed HTML preview and its ways out, inline Markdown preview, a
 `bash mv` rename collapsing to one card, downloads, the help (?) modal, and a click
 on the tab count while it is redrawn. See
 [docs/dev/e2e-testing.md](../dev/e2e-testing.md).

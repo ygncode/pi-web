@@ -174,9 +174,32 @@ describe('ArtifactPanel', () => {
     expect(frame).not.toBeNull();
     expect(frame.getAttribute('sandbox')).toBe('allow-scripts');
     expect(frame.getAttribute('sandbox')).not.toContain('allow-same-origin');
-    expect(frame.srcdoc).toContain('<h1>hi</h1>');
-    expect(frame.srcdoc).toContain('Content-Security-Policy');
-    expect(frame.srcdoc).toContain("default-src 'none'");
+    expect(frame.getAttribute('src')).toBe('/artifact-preview');
+    expect(frame.hasAttribute('srcdoc')).toBe(false);
+
+    const postMessage = vi.spyOn(frame.contentWindow, 'postMessage').mockImplementation(() => {});
+    const ready = (source) =>
+      window.dispatchEvent(
+        new MessageEvent('message', { source, data: 'pi-artifact-preview-ready' }),
+      );
+    ready(window);
+    expect(postMessage).not.toHaveBeenCalled();
+    ready(frame.contentWindow);
+    expect(postMessage).toHaveBeenCalledOnce();
+    expect(postMessage.mock.calls[0][0]).toContain('<h1>hi</h1>');
+
+    // A live update rebuilds every artifact. Only a changed file starts again.
+    const loads = vi.spyOn(frame, 'src', 'set');
+    panel.setArtifacts(arts.map((a) => ({ ...a })));
+    await tick();
+    expect(loads).not.toHaveBeenCalled();
+    panel.setArtifacts([arts[0], { ...arts[1], content: '<h1>new</h1>' }]);
+    await tick();
+    expect(loads).toHaveBeenCalledOnce();
+    const reloaded = vi.spyOn(frame.contentWindow, 'postMessage').mockImplementation(() => {});
+    ready(frame.contentWindow);
+    expect(reloaded.mock.calls.at(-1)[0]).toContain('<h1>new</h1>');
+
     expect(document.querySelector('[data-action="toggle-preview"]').textContent).toBe(
       'Show source',
     );

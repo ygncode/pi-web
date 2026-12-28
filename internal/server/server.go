@@ -470,6 +470,7 @@ func (s *Server) registerWeb(mux *http.ServeMux) {
 	// variables only.
 	mux.HandleFunc("/custom-themes.css", s.handleCustomThemes)
 	mux.HandleFunc("/themes/", s.handleUserThemeCSS)
+	mux.HandleFunc("/artifact-preview", s.handleArtifactPreview)
 	mux.HandleFunc("/api/themes", s.getPostHandler(s.handleGetThemes, s.handleUpdateThemes))
 	mux.HandleFunc("/m/", s.auth.Wrap(s.handleMachine))
 	mux.HandleFunc("/api/machines", s.auth.Wrap(s.handleMachines))
