@@ -146,10 +146,11 @@ download_binary() {
   local tmp
   tmp="$(mktemp -d)"
 
+  # `set -e` does not reach into the $(...) that calls this function.
   if command -v curl &>/dev/null; then
-    curl -fsSL --progress-bar -o "${tmp}/pi-web" "$url"
+    curl -fsSL --progress-bar -o "${tmp}/pi-web" "$url" || { err "Download failed."; exit 1; }
   elif command -v wget &>/dev/null; then
-    wget -q --show-progress -O "${tmp}/pi-web" "$url"
+    wget -q --show-progress -O "${tmp}/pi-web" "$url" || { err "Download failed."; exit 1; }
   else
     err "Neither curl nor wget found. Install one and try again."
     exit 1

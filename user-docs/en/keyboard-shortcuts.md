@@ -47,7 +47,7 @@ These work when focus is **not** in an input, textarea, or contenteditable eleme
 
 | Shortcut | Context | Action |
 |----------|---------|--------|
-| `/` | Start of the message | Open the prompt template / skill palette. `/compact` compacts the context; text after it tells pi what the summary should keep |
+| `/` | Start of the message | Open the prompt template / skill palette. `/compact` compacts the context; text after it tells pi what the summary should keep. `/reload` starts pi again for this session |
 | `@` | Anywhere in the message | Open file and folder autocomplete |
 | `ArrowUp` / `ArrowDown` | Popup open | Navigate the list |
 | `Enter` / `Tab` | Popup open | Insert the highlighted item |

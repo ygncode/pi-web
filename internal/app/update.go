@@ -2,13 +2,17 @@ package app
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"strings"
 	"time"
+
+	"pi-web/internal/agentdir"
 )
 
 // installChannel matches the dist-tag pi-web is published under and the
@@ -21,12 +25,18 @@ const installPackage = "npm:@ygncode/pi-web@beta"
 // the in-flight npm install. pi-web restarts itself afterward via runRestart.
 const inPlaceUpdateEnv = "PI_WEB_INPLACE_UPDATE"
 
+// startedFrom is read at the start: an update moves the running file on Windows.
+var startedFrom, _ = os.Executable()
+
 // installCmd builds the `pi install` invocation used by the in-app updater.
 func installCmd(ctx context.Context) *exec.Cmd {
-	cmd := exec.CommandContext(ctx, "pi", "install", installPackage)
+	return inPlace(exec.CommandContext(ctx, "pi", "install", installPackage))
+}
+
+func inPlace(cmd *exec.Cmd) *exec.Cmd {
 	cmd.Env = append(os.Environ(), inPlaceUpdateEnv+"=1")
 	// npm runs below pi and holds its output open, so ending pi alone would
-	// neither stop the install nor let runInstall return.
+	// neither stop the install nor let runCaptured return.
 	killWithChildren(cmd)
 	cmd.WaitDelay = 5 * time.Second
 	return cmd
@@ -56,20 +66,117 @@ func cleanupStaleNPMTemps() {
 	}
 }
 
-// runInstall installs the latest pi-web package via the `pi` CLI. Output is
-// captured so a failure surfaces a useful message in the UI.
+// runInstall installs the latest pi-web package via the `pi` CLI, and the program
+// of the same version. It succeeds only if the program is there: npm 12 blocks
+// the package's install script by default, and `pi install` still succeeds.
 func runInstall(ctx context.Context) error {
-	cleanupStaleNPMTemps()
-	cmd := installCmd(ctx)
-	out, err := cmd.CombinedOutput()
+	program, err := programPath()
 	if err != nil {
-		msg := string(out)
-		if len(msg) > 500 {
-			msg = msg[len(msg)-500:]
-		}
-		return fmt.Errorf("%v: %s", err, msg)
+		return err
+	}
+	if !sameFile(startedFrom, program) {
+		return fmt.Errorf("this pi-web runs from %s, but an update installs to %s; update it the way it was installed", startedFrom, program)
+	}
+	return installProgram(ctx, program)
+}
+
+func installProgram(ctx context.Context, program string) error {
+	cleanupStaleNPMTemps()
+	if err := runCaptured(installCmd(ctx)); err != nil {
+		return err
+	}
+	npmRoot := filepath.Join(agentdir.Path(), "npm")
+	packageRoot := filepath.Join(npmRoot, "node_modules", "@ygncode", "pi-web")
+	var pkg struct {
+		Version string `json:"version"`
+	}
+	if err := readJSON(filepath.Join(packageRoot, "package.json"), &pkg); err != nil {
+		return fmt.Errorf("pi installed no pi-web package: %w", err)
+	}
+	want := "v" + pkg.Version
+	if programVersion(ctx, program) == want {
+		return nil
+	}
+	if installScriptDenied(npmRoot, pkg.Version) {
+		return fmt.Errorf("the pi package is %s, but the program was not updated: allowScripts in %s denies its installer", want, filepath.Join(npmRoot, "package.json"))
+	}
+	// npm did not run the installer. The user asked pi-web for this update, so
+	// run it here and leave npm's settings alone.
+	installer := exec.CommandContext(ctx, "node", filepath.Join(packageRoot, "scripts", "run-lifecycle.mjs"))
+	if err := runCaptured(inPlace(installer)); err != nil {
+		return fmt.Errorf("the pi package is %s, but installing its program failed: %w", want, err)
+	}
+	if got := programVersion(ctx, program); got != want {
+		return fmt.Errorf("the pi package is %s, but the program %s is still %q", want, program, got)
 	}
 	return nil
+}
+
+var terminalColors = regexp.MustCompile(`\x1b\[[0-9;]*m`)
+
+// runCaptured keeps the output, so that a failure surfaces a useful message in
+// the UI.
+func runCaptured(cmd *exec.Cmd) error {
+	out, err := cmd.CombinedOutput()
+	if err == nil {
+		return nil
+	}
+	msg := terminalColors.ReplaceAllString(string(out), "")
+	if len(msg) > 500 {
+		msg = msg[len(msg)-500:]
+	}
+	return fmt.Errorf("%v: %s", err, msg)
+}
+
+// programPath is where the pi package's installer puts the program.
+func programPath() (string, error) {
+	dir := os.Getenv("PI_WEB_INSTALL_DIR")
+	if dir == "" {
+		home, err := os.UserHomeDir()
+		if err != nil {
+			return "", err
+		}
+		dir = filepath.Join(home, ".pi", "agent", "bin")
+	}
+	name := "pi-web"
+	if runtime.GOOS == "windows" {
+		name = "pi-web.exe"
+	}
+	return filepath.Join(dir, name), nil
+}
+
+func sameFile(a, b string) bool {
+	infoA, errA := os.Stat(a)
+	infoB, errB := os.Stat(b)
+	return errA == nil && errB == nil && os.SameFile(infoA, infoB)
+}
+
+func programVersion(ctx context.Context, program string) string {
+	out, _ := exec.CommandContext(ctx, program, "-version").Output()
+	return strings.TrimSpace(string(out))
+}
+
+// installScriptDenied is whether the user told npm never to run pi-web's install
+// script (`npm install-scripts deny`), as opposed to not having decided.
+func installScriptDenied(npmRoot, version string) bool {
+	var project struct {
+		AllowScripts map[string]bool `json:"allowScripts"`
+	}
+	_ = readJSON(filepath.Join(npmRoot, "package.json"), &project)
+	for _, key := range []string{"@ygncode/pi-web", "@ygncode/pi-web@*", "@ygncode/pi-web@" + version} {
+		if allowed, decided := project.AllowScripts[key]; decided && !allowed {
+			return true
+		}
+	}
+	return false
+}
+
+func readJSON(path string, into any) error {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return err
+	}
+	return json.Unmarshal(data, into)
 }
 
 // runRestart restarts the pi-web service so the freshly installed binary takes

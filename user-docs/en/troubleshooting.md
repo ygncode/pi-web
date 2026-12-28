@@ -70,6 +70,20 @@ The folder of the session no longer exists, so pi cannot work there. Create the 
 
 Over `http://127.0.0.1`, a browser opens only a few connections at once, and every tab keeps some. Close a tab, or use the HTTPS address from Tailscale, which does not have this limit.
 
+## pi-web is missing or old after installing
+
+pi says "Installed", but there is no pi-web, or still the old version after an update. npm 12 does not run a package's installer until you approve it. Start pi in a terminal and type:
+
+```text
+/pi-web install
+```
+
+If that command is unknown, your package is beta.48 or older. [Use these commands instead](install.md#with-npm-12)
+
+## An update fails with "this pi-web runs from"
+
+pi-web can update only the program that came with the pi package. Yours was installed in another way, for example with the script for an installation without pi. Update it the same way: [run the script again](install.md#install-without-the-pi-package).
+
 ## The installation fails with ENOTEMPTY
 
 npm left folders behind from an earlier try. Remove them and install again:

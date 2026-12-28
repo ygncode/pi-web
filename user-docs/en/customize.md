@@ -49,7 +49,7 @@ You can add a language or correct single words under **Settings → Language →
 
 ## The cat
 
-**Cat Gatekeeper** reminds you to rest. After 25 minutes of focus, a cat covers the page for a 5-minute break. At bedtime, 23:00 by default, it sends you to sleep. You can ask for five more minutes once. After that the page stays covered; reload it in the morning, from 7:00 on.
+**Cat Gatekeeper** reminds you to rest. After 25 minutes of focus, a cat covers the page for a 5-minute break. At bedtime, 23:00 by default, it sends you to sleep. You can ask for five more minutes once. The cat leaves by itself at the wake-up time, 7:00 by default.
 
 Change the times or turn it off under **Settings → Cat Gatekeeper**. It covers only the page. pi keeps working behind it.
 

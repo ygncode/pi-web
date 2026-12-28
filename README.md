@@ -34,7 +34,9 @@ You need [pi](https://pi.dev). Then run:
 pi install npm:@ygncode/pi-web@beta
 ```
 
-pi-web starts, and starts again at every login. Open `http://127.0.0.1:31415`, or type `/web` in pi. It works on macOS, Linux and Windows. [Other ways to install](user-docs/en/install.md)
+pi-web starts, and starts again at every login. **With npm 12,** start pi and type `/pi-web install` once. Check with `npm -v`. [Why](user-docs/en/install.md#with-npm-12)
+
+Open `http://127.0.0.1:31415`, or type `/web` in pi. It works on macOS, Linux and Windows. [Other ways to install](user-docs/en/install.md)
 
 **On your phone:** connect both devices to [Tailscale](https://tailscale.com), type `/remote` in pi and scan the code. [Step by step](user-docs/en/phone.md)
 
@@ -70,7 +72,7 @@ pi-web starts, and starts again at every login. Open `http://127.0.0.1:31415`, o
 |---|---|
 | `/web` | Opens the current session in the browser |
 | `/remote` | Shows a code to open it on your phone |
-| `/pi-web` | Shows the status. `/pi-web help` lists the subcommands: start, stop, restart, update, token and more |
+| `/pi-web` | Shows the status. `/pi-web help` lists the subcommands: start, stop, restart, install, update, uninstall, token and more |
 | `/refresh` | Loads messages from the browser into the terminal session |
 
 ## How it works

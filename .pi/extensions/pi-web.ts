@@ -1,6 +1,7 @@
 import type {
   ExtensionAPI,
   ExtensionCommandContext,
+  ExtensionContext,
   ExecOptions,
 } from "@earendil-works/pi-coding-agent";
 import {
@@ -25,7 +26,6 @@ import {
   writeFileSync,
 } from "node:fs";
 import { homedir } from "node:os";
-import { fileURLToPath } from "node:url";
 import {
   SYNC_COMMAND,
   TerminalLive,
@@ -39,6 +39,14 @@ import {
   noteSessionModel,
   startModelRestore,
 } from "./lib/terminal-live.ts";
+import {
+  PACKAGE_ROOT,
+  describeProgramGap,
+  findProgramGap,
+  installProgram,
+  isInstallerDenied,
+  packageVersion,
+} from "./lib/program.ts";
 import { SessionStatusHeartbeat } from "./lib/session-status.ts";
 
 interface PiWebState {
@@ -439,7 +447,6 @@ export function cleanupPiWebNpmTemps(agentRoot = agentDir()): number {
 }
 
 const PACKAGE_SOURCE = "npm:@ygncode/pi-web";
-const PACKAGE_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 /**
  * The `pi remove` arguments for the pi package this extension was loaded from,
@@ -742,6 +749,17 @@ class UrlOverlay extends Container implements Focusable {
   }
 }
 
+async function reportProgramGap(pi: ExtensionAPI, ctx: ExtensionContext): Promise<void> {
+  const gap = await findProgramGap(pi);
+  if (!gap) return;
+  if (ctx.mode === "rpc") {
+    // Shown above the message box in the browser.
+    ctx.ui.setStatus("pi-web", `${describeProgramGap(gap)} Run /pi-web install in pi in a terminal.`);
+  } else {
+    ctx.ui.notify(`${describeProgramGap(gap)} Run /pi-web install to do it now.`, "warning");
+  }
+}
+
 let activeUrlOverlayClose: (() => void) | null = null;
 
 async function showUrlOverlay(
@@ -934,7 +952,12 @@ export default function (pi: ExtensionAPI) {
 
   let terminalLive: TerminalLive | undefined;
 
-  pi.on("session_start", async (_event, ctx) => {
+  pi.on("session_start", async (event, ctx) => {
+    if (event.reason === "startup" || event.reason === "reload" || ctx.mode === "rpc") {
+      // pi-web switches the session right after the start, and using the replaced
+      // ctx throws. Uncaught, that ends pi. The new session reports again.
+      void reportProgramGap(pi, ctx).catch(() => {});
+    }
     statusHeartbeat.pruneStale(ctx.sessionManager.getSessionFile());
     terminalLive?.close();
     terminalLive = undefined;
@@ -1042,7 +1065,7 @@ export default function (pi: ExtensionAPI) {
 
   // ── /pi-web ───────────────────────────────────────────────────────
   pi.registerCommand("pi-web", {
-    description: "Manage pi-web: status, token, start, stop, restart, remote, update, uninstall",
+    description: "Manage pi-web: status, token, start, stop, restart, remote, install, update, uninstall",
 
     handler: async (args, ctx: ExtensionCommandContext) => {
       const [subcommand = "status"] = normalizeCommandArgs(args);
@@ -1061,7 +1084,7 @@ export default function (pi: ExtensionAPI) {
         subcommand === "-h"
       ) {
         ctx.ui.notify(
-          "Usage: /pi-web [status|version|path|token|set-token|start|stop|restart|remote|update|uninstall|help]",
+          "Usage: /pi-web [status|version|path|token|set-token|start|stop|restart|remote|install|update|uninstall|help]",
           "info",
         );
         return;
@@ -1205,6 +1228,33 @@ export default function (pi: ExtensionAPI) {
         return;
       }
 
+      if (subcommand === "install") {
+        if (ctx.mode === "rpc") {
+          ctx.ui.notify("Run /pi-web install in pi in a terminal: it restarts pi-web.", "warning");
+          return;
+        }
+        const gap = await findProgramGap(pi);
+        if (!gap) {
+          ctx.ui.notify("Nothing to install: the pi-web program is up to date, or not from this pi package.", "info");
+          return;
+        }
+        if (gap.installed && ctx.hasUI) {
+          const confirmed = await ctx.ui.confirm(
+            `Update pi-web to ${gap.wanted}?`,
+            "This restarts pi-web and stops the sessions it is running.",
+          );
+          if (!confirmed) return;
+        }
+        ctx.ui.notify(`Installing pi-web ${gap.wanted}...`, "info");
+        try {
+          await installProgram(pi);
+          ctx.ui.notify(`pi-web ${gap.wanted} is installed. Open it with /web.`, "info");
+        } catch (err) {
+          ctx.ui.notify(`Failed to install pi-web: ${err}`, "error");
+        }
+        return;
+      }
+
       if (subcommand === "update") {
         try {
           const cleaned = cleanupPiWebNpmTemps();
@@ -1214,7 +1264,18 @@ export default function (pi: ExtensionAPI) {
               : "Updating pi-web package...",
             "info",
           );
-          await pi.exec("pi", ["install", "npm:@ygncode/pi-web@beta"]);
+          const updated = await pi.exec("pi", ["install", "npm:@ygncode/pi-web@beta"]);
+          if (updated.code !== 0) throw new Error(updated.stderr.trim().slice(-500));
+          // `pi install` also succeeds when npm blocked the package's installer.
+          const packageRoot = join(agentDir(), "npm", "node_modules", "@ygncode", "pi-web");
+          const gap = await findProgramGap(pi, packageRoot);
+          if (gap && isInstallerDenied(packageRoot)) {
+            throw new Error(`${describeProgramGap(gap)} Your allowScripts setting denies it; /pi-web install runs it anyway.`);
+          }
+          if (gap) {
+            ctx.ui.notify(`Installing pi-web ${packageVersion(packageRoot)}...`, "info");
+            await installProgram(pi, packageRoot);
+          }
           try {
             await restartPiWeb(pi);
           } catch {
@@ -1242,7 +1303,7 @@ export default function (pi: ExtensionAPI) {
 
       if (subcommand !== "status") {
         ctx.ui.notify(
-          `Unknown /pi-web command: ${subcommand}. Usage: /pi-web [status|version|path|token|set-token|start|stop|restart|remote|update|uninstall|help]`,
+          `Unknown /pi-web command: ${subcommand}. Usage: /pi-web [status|version|path|token|set-token|start|stop|restart|remote|install|update|uninstall|help]`,
           "warning",
         );
         return;
