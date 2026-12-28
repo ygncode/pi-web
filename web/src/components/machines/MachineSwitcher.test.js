@@ -130,14 +130,13 @@ describe('MachineSwitcher', () => {
   });
 
   it.each([
-    ['below when it fits', { top: 10, bottom: 34 }, 'top: 38px'],
-    ['above at the bottom of the screen', { top: 740, bottom: 764 }, 'top: 436px'],
-  ])('opens %s', async (_where, rect, expected) => {
+    ['above the button', 300, 'top: 436px'],
+    ['no higher than the screen', 2000, 'top: 8px'],
+  ])('opens %s', async (_where, height, expected) => {
     setMachines([pirc]);
-    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(300);
-    vi.stubGlobal('innerHeight', 768);
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(height);
     render(MachineSwitcher);
-    button().getBoundingClientRect = () => ({ left: 20, ...rect });
+    button().getBoundingClientRect = () => ({ left: 20, top: 740 });
     await fireEvent.click(button());
     await waitFor(() => expect(q('[role="menu"]').getAttribute('style')).toContain(expected));
     vi.restoreAllMocks();

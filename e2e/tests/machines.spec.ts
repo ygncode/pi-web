@@ -8,6 +8,8 @@ import {
   api,
   HUB_TOKEN,
   machineOption,
+  openMachineMenu,
+  openSidebar,
   openStreams,
   REMOTE_ENV,
   REMOTE_ID,
@@ -152,7 +154,7 @@ test.describe("two machines", () => {
     await openRemoteSession(page);
     const url = page.url();
     await page.locator("#pi-chat-message").fill("unsent draft");
-    await switcher(page).click();
+    await openMachineMenu(page);
     await page.locator("[data-machine-add]").click();
     const sheet = page.getByRole("dialog", { name: "Add machine" });
     await expect(sheet.getByLabel("Tailscale URL")).toBeInViewport();
@@ -172,7 +174,7 @@ test.describe("two machines", () => {
     await expect(sheet).toHaveCount(0);
     expect(page.url()).toBe(url);
     await expect(page.locator("#pi-chat-message")).toHaveValue("unsent draft");
-    await switcher(page).click();
+    await openMachineMenu(page);
     await expect(machineOption(page, "work")).toContainText("Offline");
   });
 
@@ -293,10 +295,10 @@ test.describe("two machines", () => {
     await page.goto(remoteUrl(`/session?id=${REMOTE_SESSION}`));
     await expect(unavailable(page, "machine_offline")).toBeVisible();
 
-    // The switcher is on this screen too, so an offline machine is not a trap.
+    // The sidebar is on this screen too, so an offline machine is not a trap.
     await switchMachine(page, "");
     await expect(page.locator("#messages")).toContainText("Written on the hub");
-    await switcher(page).click();
+    await openMachineMenu(page);
     await expect(machineOption(page, REMOTE_ID)).toContainText("Offline");
     await machineOption(page, REMOTE_ID).click();
     await expect(unavailable(page, "machine_offline")).toBeVisible();
@@ -398,14 +400,12 @@ test.describe("two machines", () => {
       await addRemote(machines);
       await showOneMachine(page); // the button then names the machine
       await openRemoteSession(page);
+      await openSidebar(page);
       await expect(switcher(page)).toContainText(REMOTE_ID);
       const button = (await switcher(page).boundingBox())!;
-      const title = page.locator(".session-header-title");
-      if (await title.isVisible()) {
-        const box = (await title.boundingBox())!;
-        expect(box.x).toBeGreaterThanOrEqual(button.x + button.width);
-      }
-      await switcher(page).click();
+      expect(button.x).toBeGreaterThanOrEqual(0);
+      expect(button.x + button.width).toBeLessThanOrEqual(width);
+      await openMachineMenu(page);
       const menu = (await page.locator(".machine-menu").boundingBox())!;
       expect(menu.x).toBeGreaterThanOrEqual(0);
       expect(menu.x + menu.width).toBeLessThanOrEqual(width);

@@ -245,11 +245,11 @@ sidebar and machine menu stay usable, and the open session stays mounted but hid
 its draft survives. The Settings and Schedules pages are hidden in the same way. The page
 asks again every 5 seconds.
 
-The machine button (`MachineSwitcher.svelte`) is in the bottom row of every sidebar tab,
-in Projects beside the settings gear. The header has one too, and `session.css` shows it
-only while the sidebar is not on screen: collapsed, or the drawer on phones and iPads in
-portrait. So exactly one is on screen, also while a machine cannot be used. Its menu opens
-upwards when there is no room below.
+The machine button (`MachineSwitcher.svelte`) is only in the sidebar: in the bottom row of
+every tab, in Projects beside the settings gear. Its menu opens upwards. The header has
+none, so the sidebar also appears when a session failed to load or takes over a second. Without a sidebar
+there are other ways to another machine: the back link of Settings and Schedules, and
+"Back to this machine" in `MachineUnavailable`.
 
 The browser tab's title comes from `claimTitle()` (`shared/document-title.js`): the newest
 view names the tab, and the notice about an unusable machine goes first.

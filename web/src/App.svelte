@@ -19,7 +19,6 @@
   import { syncOtherMachines } from './index/other-machines.svelte.js';
   import { forgetMachineSessionCache } from './shared/route-cache.js';
   import { settleConfirm } from './shared/confirm-dialog.svelte.js';
-  import MachineSwitcher from './components/machines/MachineSwitcher.svelte';
   import { latestSessionUrl } from './index/home-view.js';
   import { interceptSpaLinkClick, routeViewKey } from './shared/navigation.js';
   import { createAppEvents, streamMachine } from './shared/app-events.js';
@@ -368,9 +367,6 @@
   />
 {:else}
   {#if machineErrorCode}
-    <div class="session-header-bar">
-      <div class="session-header-left"><MachineSwitcher /></div>
-    </div>
     <MachineUnavailable code={machineErrorCode} onRetry={checkMachine} />
   {/if}
   {#if machineReady}

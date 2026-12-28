@@ -3099,36 +3099,8 @@
       flex-shrink: 0;
     }
 
-    /* One button on screen: the sidebar's own while the sidebar is there. */
-    @media (min-width: 901px) {
-      body:not(.sidebar-collapsed) #sidebar ~ .session-header-bar .session-header-machine,
-      body:not(.sidebar-collapsed) #sidebar ~ * .session-header-bar .session-header-machine,
-      /* The sidebar is about to appear; a slow or failed load has content here. */
-      body:not(.sidebar-collapsed):has(.content-container):not(:has(.content-container > *)) .session-header-bar .session-header-machine {
-        display: none;
-      }
-    }
-    @media (max-width: 900px) {
-      #sidebar:not(.open) .session-header-machine { visibility: hidden; }
-    }
     /* The menu can be wider than the sidebar; keep it above the content. */
     #sidebar:has(.machine-menu) { z-index: 102; }
-
-    /* The wider left group would run under the centred title, so with a machine
-       button there the title takes the space between the groups, as on phones. */
-    .session-header-bar:has(.session-header-machine) .session-header-left {
-      min-width: 0;
-      flex-shrink: 0;
-    }
-    .session-header-bar:has(.session-header-machine):not(body:not(.sidebar-collapsed) #sidebar ~ *, body:not(.sidebar-collapsed) #sidebar ~ * *, body:not(.sidebar-collapsed):has(.content-container):not(:has(.content-container > *)) *) .session-header-title {
-      position: static;
-      transform: none;
-      flex: 1 1 auto;
-      min-width: 0;
-      max-width: none;
-      margin: 0 8px;
-      text-align: center;
-    }
 
     /* Any status but ready is also shown in words, so colour is never the only cue. */
     .machine-dot {
@@ -3143,11 +3115,10 @@
       background: var(--warning);
     }
 
-    /* Opaque: the header's own backdrop-filter stops a blur here from working. */
+    /* Opaque, because it can lie over the conversation. */
     .machine-menu {
       min-width: 230px;
       max-width: min(340px, calc(100vw - 16px));
-      max-height: calc(100vh - 72px);
       overflow-y: auto;
       background: var(--pi-menu-bg);
     }
@@ -3244,13 +3215,7 @@
       .session-header-machine {
         height: 28px;
         padding: 0 7px;
-        max-width: 96px;
       }
-
-      .session-header-bar .session-header-machine-chevron {
-        display: none;
-      }
-      .tree-status > .session-header-machine { max-width: 180px; }
 
       .session-header-shortcuts-help {
         display: none;

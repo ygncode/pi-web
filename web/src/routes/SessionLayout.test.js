@@ -100,6 +100,18 @@ it('shows why a session cannot be shown, and no loading state beside it', async 
   await wait(PLACEHOLDER_DELAY_MS + 50);
   expect(document.querySelectorAll('.session-loading')).toHaveLength(1);
   expect(document.querySelectorAll('.session-header-bar')).toHaveLength(1);
+  // The way to other sessions and machines.
+  expect(document.getElementById('sidebar')).not.toBeNull();
+});
+
+it('shows the sidebar when the first session takes long', async () => {
+  held.add('a');
+  render(SessionLayout, { props: { sessionId: 'a' } });
+  await wait(PLACEHOLDER_DELAY_MS + 50);
+  expect(document.getElementById('sidebar')).toBeNull();
+  await vi.waitFor(() => expect(document.getElementById('sidebar')).not.toBeNull(), 1500);
+  release.a();
+  await shows('a');
 });
 
 describe('a move to a session that is already loaded', () => {

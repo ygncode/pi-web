@@ -15,6 +15,8 @@ import {
   sendMessage,
   sessionFiles,
   machineOption,
+  openMachineMenu,
+  openSidebar,
   showOneMachine,
   signIn,
   startRun,
@@ -141,10 +143,6 @@ test.describe("switching machine in place", () => {
     await switchTo(page, from);
   }
 
-  async function showSidebar(page: Page) {
-    if (await isMobileLayout(page)) await page.locator("#tree-toggle").click();
-  }
-
   async function expandProject(page: Page, machine: Machine) {
     const heading = page.locator(
       `.sidebar-projects-list [data-machine-group="${ID[machine]}"] .sidebar-project-heading[title="${cwd}"]`,
@@ -156,7 +154,7 @@ test.describe("switching machine in place", () => {
   }
 
   async function openFromSidebar(page: Page, machine: Machine, id = twin) {
-    await showSidebar(page);
+    await openSidebar(page);
     await expandProject(page, machine);
     await sidebarLink(page, machine, id).click();
   }
@@ -264,7 +262,7 @@ test.describe("switching machine in place", () => {
           await expect(switcher(page)).toContainText(name[machine]);
           if (view === "one machine") continue;
           // Choosing a machine turned the view off.
-          await switcher(page).click();
+          await openMachineMenu(page);
           await page.locator("[data-machine-all]").click();
           await expect(switcher(page)).toContainText("All machines");
         }
@@ -296,7 +294,7 @@ test.describe("switching machine in place", () => {
       const expectNoReload = await watchReloads(page);
       const panel = page.locator("#sidebar-sessions-panel");
       for (const machine of ["remote", "hub"] as const) {
-        await showSidebar(page);
+        await openSidebar(page);
         await page.getByRole("tab", { name: "Sessions" }).click();
         await panel.locator(".sidebar-project").click();
         await panel
@@ -901,12 +899,12 @@ test.describe("switching machine in place", () => {
     await showOneMachine(page);
     await open(page, "hub");
     const listed = page.waitForResponse(url(`${PREFIX.remote}/api/session-index`));
-    await switcher(page).click();
+    await openMachineMenu(page);
     await (await listed).finished();
     const recorded = await recordFrames(page);
     await machineOption(page, REMOTE_ID).click();
     await expectOpen(page, "remote");
-    await showSidebar(page);
+    await openSidebar(page);
     await expect(sidebarLink(page, "remote")).toBeInViewport();
     expect((await recorded()).filter((frame) => /blank|gone/.test(frame))).toEqual([]);
   });
@@ -924,7 +922,7 @@ test.describe("switching machine in place", () => {
       await expect(messages(page)).toContainText(TWIN_TITLE.remote);
       await expect(page.locator("#pi-chat-composer")).toBeVisible();
       await list.release();
-      await showSidebar(page);
+      await openSidebar(page);
       await expandProject(page, "remote");
       await expect(sidebarLink(page, "remote")).toBeInViewport();
       await expect(sidebarLink(page, "remote", OTHER.remote)).toBeInViewport();
@@ -1156,7 +1154,7 @@ test.describe("switching machine in place", () => {
       await page.evaluate(() => history.back());
       await expect(notice).toBeVisible();
 
-      await switcher(page).click();
+      await openMachineMenu(page);
       await page.locator("[data-machine-all]").click();
       await expectUsableShell(page);
       await expect(notice).toBeVisible();
@@ -1248,7 +1246,7 @@ test.describe("switching machine in place", () => {
     await page.evaluate(() => history.back());
     await expectOpen(page, "hub");
 
-    await showSidebar(page);
+    await openSidebar(page);
     await expandProject(page, "remote");
     const tab = context.waitForEvent("page");
     await sidebarLink(page, "remote").click({ modifiers: ["ControlOrMeta"] });
