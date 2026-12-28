@@ -57,6 +57,11 @@ export default {
   'index.filterOffDesc': 'Hiển thị tất cả dự án. Bật để chỉ hiển thị các dự án được chọn.',
 
   // ── Schedules ──
+  // A schedule starts pi with a prompt at set times. Each start is a "run".
+  // 'schedules.runs' is a noun: the button that opens the list of past runs, no
+  // command and no number. If the noun alone is unclear, say "Run history".
+  // 'schedules.runNow' is the command. 'schedules.active' and 'schedules.paused'
+  // describe one schedule.
   'schedules.navTitle': 'Lịch trình',
   'schedules.title': 'Lịch trình',
   'schedules.new': 'Lịch trình mới',
@@ -329,6 +334,8 @@ export default {
   'activity.stepsMany': '{count} bước',
   'activity.failuresOne': '{count} thất bại',
   'activity.failuresMany': '{count} thất bại',
+  'activity.imagesOne': '{count} hình ảnh',
+  'activity.imagesMany': '{count} hình ảnh',
   'activity.failed': 'thất bại',
   'activity.cancelled': 'đã hủy',
   'activity.interrupted': 'bị gián đoạn',

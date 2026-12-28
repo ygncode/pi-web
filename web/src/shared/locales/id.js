@@ -335,6 +335,8 @@ export default {
   'activity.stepsMany': '{count} langkah',
   'activity.failuresOne': '{count} gagal',
   'activity.failuresMany': '{count} gagal',
+  'activity.imagesOne': '{count} gambar',
+  'activity.imagesMany': '{count} gambar',
   'activity.failed': 'gagal',
   'activity.cancelled': 'dibatalkan',
   'activity.interrupted': 'terputus',

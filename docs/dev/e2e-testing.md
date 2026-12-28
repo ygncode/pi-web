@@ -254,6 +254,7 @@ result MS ms later, then the reply. The message with the call is in the file
 while the call runs, as in real pi, so `activity.spec.ts` sees the current step.
 With `held`, each release finishes one call and starts the next. A steer sent
 meanwhile is written after the current call's result, also as in real pi.
+With `:image` at the end (`[[tools:2:held:image]]`), the read calls return an image.
 
 Write `held` instead of the time (`[[slow:held]]`, `[[steps:3:held]]`,
 `[[tools:3:held]]`, `[[textend:held]]`) and the run waits until the spec calls `releaseRun(id)`

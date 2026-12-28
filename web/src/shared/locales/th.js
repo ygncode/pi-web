@@ -57,6 +57,11 @@ export default {
   'index.filterOffDesc': 'แสดงโปรเจกต์ทั้งหมด เปิดเพื่อแสดงเฉพาะที่เลือกไว้',
 
   // ── Schedules ──
+  // A schedule starts pi with a prompt at set times. Each start is a "run".
+  // 'schedules.runs' is a noun: the button that opens the list of past runs, no
+  // command and no number. If the noun alone is unclear, say "Run history".
+  // 'schedules.runNow' is the command. 'schedules.active' and 'schedules.paused'
+  // describe one schedule.
   'schedules.navTitle': 'กำหนดการ',
   'schedules.title': 'กำหนดการ',
   'schedules.new': 'กำหนดการใหม่',
@@ -329,6 +334,8 @@ export default {
   'activity.stepsMany': '{count} ขั้นตอน',
   'activity.failuresOne': 'ล้มเหลว {count} รายการ',
   'activity.failuresMany': 'ล้มเหลว {count} รายการ',
+  'activity.imagesOne': '{count} รูปภาพ',
+  'activity.imagesMany': '{count} รูปภาพ',
   'activity.failed': 'ล้มเหลว',
   'activity.cancelled': 'ยกเลิกแล้ว',
   'activity.interrupted': 'ถูกขัดจังหวะ',

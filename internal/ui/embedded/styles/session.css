@@ -3807,8 +3807,12 @@
 
     .step-time,
     .step-chevron { color: var(--muted); }
+    .step-images { color: color-mix(in srgb, var(--muted) 40%, var(--text)); }
+    .activity-images { flex: none; }
+    .activity-images svg { vertical-align: -2px; }
     .activity-icon,
     .activity-chevron,
+    .step-images,
     .step-chevron {
       flex: none;
       display: flex;
@@ -3890,7 +3894,7 @@
 
     .step-toggle {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) auto auto auto;
+      grid-template-columns: minmax(0, 1fr) auto auto auto auto;
       align-items: center;
       column-gap: 6px;
       width: 100%;
@@ -3914,8 +3918,9 @@
     .step-title { font-weight: 600; }
     .step-object { font-weight: 400; }
     .step-failure { grid-column: 2; }
-    .step-time { grid-column: 3; }
-    .step-chevron { grid-column: 4; }
+    .step-images { grid-column: 3; }
+    .step-time { grid-column: 4; }
+    .step-chevron { grid-column: 5; }
     .step-toggle[aria-expanded="true"] .step-chevron { transform: rotate(180deg); }
     .step-preview {
       grid-column: 1 / -1;

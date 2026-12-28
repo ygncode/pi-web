@@ -58,6 +58,11 @@ export default {
   'index.filterOffDesc': 'Alle Projekte werden angezeigt. Einschalten, um nur angehakte zu zeigen.',
 
   // ── Schedules ──
+  // A schedule starts pi with a prompt at set times. Each start is a "run".
+  // 'schedules.runs' is a noun: the button that opens the list of past runs, no
+  // command and no number. If the noun alone is unclear, say "Run history".
+  // 'schedules.runNow' is the command. 'schedules.active' and 'schedules.paused'
+  // describe one schedule.
   'schedules.navTitle': 'Zeitpläne',
   'schedules.title': 'Zeitpläne',
   'schedules.new': 'Neuer Zeitplan',
@@ -331,6 +336,8 @@ export default {
   'activity.stepsMany': '{count} Schritte',
   'activity.failuresOne': '{count} fehlgeschlagen',
   'activity.failuresMany': '{count} fehlgeschlagen',
+  'activity.imagesOne': '{count} Bild',
+  'activity.imagesMany': '{count} Bilder',
   'activity.failed': 'fehlgeschlagen',
   'activity.cancelled': 'abgebrochen',
   'activity.interrupted': 'unterbrochen',
