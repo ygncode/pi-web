@@ -5,12 +5,11 @@
  * actively in the pi-web tab. When focus runs out the controller asks the view
  * to show a full-screen cat overlay enforcing a break with a countdown. A
  * separate bedtime triggers a sleepy cat that, after a short reminder, locks
- * pi-web for the rest of the session.
+ * pi-web until the wake-up time.
  *
  * This module holds NO DOM/overlay rendering — that lives in
- * <CatGatekeeper.svelte>, injected as `view`. State is per-session for the sleep
- * lock (a reload clears it); the remaining focus time survives short reloads via
- * localStorage.
+ * <CatGatekeeper.svelte>, injected as `view`. A reload starts the night's reminder
+ * again; the remaining focus time survives short reloads via localStorage.
  */
 
 import { loadCatSettings } from './cat-settings.js';
@@ -82,7 +81,6 @@ export function setupCatGatekeeper({
     focusRemainingMs: 0,
     breakRemainingMs: 0,
     sleepElapsedMs: 0,
-    sleepTriggered: false,
     snoozeUsed: false,
     snoozeRemainingMs: 0,
     lastTickAt: nowFn(),
@@ -152,7 +150,7 @@ export function setupCatGatekeeper({
     view.showBreak(formatMMSS(state.breakRemainingMs));
   }
 
-  function endBreak() {
+  function returnToFocus() {
     state.phase = 'focus';
     state.focusRemainingMs = settings().focusMin * 60000;
     persistFocus();
@@ -160,7 +158,6 @@ export function setupCatGatekeeper({
   }
 
   function enterSleep() {
-    state.sleepTriggered = true;
     state.phase = 'sleep';
     state.sleepElapsedMs = 0;
     renderSleep(false);
@@ -190,14 +187,15 @@ export function setupCatGatekeeper({
       return;
     }
 
-    // Bedtime overrides everything and, once triggered, is sticky for the session.
-    if (
-      state.phase !== 'sleep' &&
-      state.phase !== 'sleep-locked' &&
-      !state.sleepTriggered &&
-      isActive() &&
-      inSleepWindow(cfg.bedtime, cfg.wakeup)
-    ) {
+    // Bedtime overrides everything until the wake-up time.
+    const isNight = inSleepWindow(cfg.bedtime, cfg.wakeup);
+    const isNightPhase = ['sleep', 'sleep-locked', 'snooze'].includes(state.phase);
+    if (!isNight) state.snoozeUsed = false;
+    if (isNightPhase && !isNight) {
+      returnToFocus();
+      return;
+    }
+    if (isNight && !isNightPhase && isActive()) {
       enterSleep();
       return;
     }
@@ -213,7 +211,7 @@ export function setupCatGatekeeper({
       }
       case 'break': {
         state.breakRemainingMs -= realDelta;
-        if (state.breakRemainingMs <= 0) endBreak();
+        if (state.breakRemainingMs <= 0) returnToFocus();
         else view.setBreakTimer(formatMMSS(state.breakRemainingMs));
         break;
       }
@@ -227,14 +225,7 @@ export function setupCatGatekeeper({
       }
       case 'snooze': {
         state.snoozeRemainingMs -= realDelta;
-        if (state.snoozeRemainingMs <= 0) {
-          // Still night? Bring the cat back. Otherwise the window passed — resume focus.
-          if (inSleepWindow(cfg.bedtime, cfg.wakeup)) enterSleep();
-          else {
-            state.phase = 'focus';
-            state.focusRemainingMs = cfg.focusMin * 60000;
-          }
-        }
+        if (state.snoozeRemainingMs <= 0) enterSleep();
         break;
       }
       default:

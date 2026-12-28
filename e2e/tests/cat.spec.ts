@@ -79,4 +79,39 @@ test.describe("cat gatekeeper", () => {
     const status = await page.evaluate(() => window.__piCatGatekeeper.getStatusText());
     expect(status).toMatch(/break/i);
   });
+
+  test("the night cat leaves at the wake-up time without a reload", async ({ page, sessionsDir }, testInfo) => {
+    const { entries } = buildSession({ cwd: realWorkingDir() });
+    const id = writeSession(sessionsDir, uniqueSessionName(testInfo, "cat-night"), entries);
+    const settings = {
+      "pi-web:v1:cat:enabled": "true",
+      "pi-web:v1:cat:bedtime": "23:00",
+      "pi-web:v1:cat:wakeup": "07:00",
+      "pi-web:v1:cat:sleep-min": "1",
+    };
+    await page.route("**/api/settings", (route) =>
+      route.fulfill({ json: route.request().method() === "GET" ? { settings } : { ok: true } }),
+    );
+    await page.addInitScript((values) => {
+      for (const [key, value] of Object.entries(values)) localStorage.setItem(key, value);
+    }, settings);
+    // Only the clock moves; the page's own one-second timer notices.
+    await page.clock.setFixedTime(new Date("2026-06-08T23:30:00"));
+
+    await collapseScratchpad(page);
+    await page.goto(`/session?id=${encodeURIComponent(id)}`);
+    const overlay = page.locator("#cat-gatekeeper-overlay");
+    await expect(overlay).toHaveClass(/visible/);
+    await page.clock.setFixedTime(new Date("2026-06-09T06:59:00"));
+    await expect(overlay).toHaveClass(/cat-overlay--locked/);
+
+    await page.clock.setFixedTime(new Date("2026-06-09T07:00:00"));
+    await expect(overlay).not.toHaveClass(/visible/);
+    await page.locator("#pi-chat-message").click();
+    await page.keyboard.type("good morning");
+    await expect(page.locator("#pi-chat-message")).toHaveValue("good morning");
+
+    await page.clock.setFixedTime(new Date("2026-06-09T23:00:00"));
+    await expect(overlay).toHaveClass(/visible/);
+  });
 });
