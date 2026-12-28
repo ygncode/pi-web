@@ -61,7 +61,7 @@
     { action: 'model-usage', icon: ChartColumn, label: 'menu.modelUsage' },
   ];
 
-  // Footer links/rows. desktopOnly items (the version row) are dropped on mobile.
+  // Footer links/rows.
   const footerItems = [
     { kind: 'action', action: 'user-docs', icon: BookOpen, label: 'common.userDocs' },
     {
@@ -85,7 +85,7 @@
       label: 'common.settings',
       kbd: '⌘,',
     },
-    { kind: 'version', action: 'version', icon: Tag, label: 'common.version', desktopOnly: true },
+    { kind: 'version', action: 'version', icon: Tag, label: 'common.version' },
   ];
 
   const toast = (message) => showToast(message, { id: 'command-menu-toast' });
@@ -301,39 +301,33 @@
   </div>
   <div class={sectionClass}>
     {#each footerItems as item (item.label)}
-      {#if !item.desktopOnly || desktop}
-        {#if item.kind === 'link'}
-          <a
-            class={itemClass}
-            href={item.href}
-            role="menuitem"
-            target={item.external ? '_blank' : undefined}
-            rel={item.external ? 'noreferrer' : undefined}
-            onclick={(event) => {
-              if (item.external) return;
-              closeMenu();
-              handleNavClick(event, item.href, item.hasBackButton ? { state: backState() } : {});
-            }}
-            >{@render label(item)}{#if desktop && item.kbd}<kbd>{item.kbd}</kbd>{/if}</a
-          >
-        {:else if item.kind === 'version'}
-          <button
-            class={itemClass}
-            type="button"
-            data-action={item.action}
-            data-version-row
-            role="menuitem"
-            >{@render label(item)}<span
-              class="version-status"
-              id="command-menu-version-status"
-              data-version-status>…</span
-            ></button
-          >
-        {:else}
-          <button class={itemClass} type="button" data-action={item.action}
-            >{@render label(item)}</button
-          >
-        {/if}
+      {#if item.kind === 'link'}
+        <a
+          class={itemClass}
+          href={item.href}
+          role="menuitem"
+          target={item.external ? '_blank' : undefined}
+          rel={item.external ? 'noreferrer' : undefined}
+          onclick={(event) => {
+            if (item.external) return;
+            closeMenu();
+            handleNavClick(event, item.href, item.hasBackButton ? { state: backState() } : {});
+          }}
+          >{@render label(item)}{#if desktop && item.kbd}<kbd>{item.kbd}</kbd>{/if}</a
+        >
+      {:else if item.kind === 'version'}
+        <button
+          class={itemClass}
+          type="button"
+          data-action={item.action}
+          data-version-row
+          role="menuitem"
+          >{@render label(item)}<span class="version-status" data-version-status>…</span></button
+        >
+      {:else}
+        <button class={itemClass} type="button" data-action={item.action}
+          >{@render label(item)}</button
+        >
       {/if}
     {/each}
   </div>

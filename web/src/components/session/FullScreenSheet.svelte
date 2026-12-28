@@ -21,6 +21,8 @@
     showClose = true,
     closeOnEscape = true,
     closeOnBackdrop = true,
+    // While true nothing closes the sheet, also not the back gesture.
+    locked = false,
     onClose = null,
     // Per-modal styling hooks (the former showSheet consumers tagged the
     // backdrop/panel/body with their own classes for CSS).
@@ -50,11 +52,15 @@
   let historyMarker = '';
   let skipHistoryOnce = false;
 
+  function close() {
+    if (!locked) open = false;
+  }
+
   // Backdrop click-to-close, attached imperatively (not inline onclick) to match
   // the codebase's delegated-listener convention and avoid an a11y lint on a
   // non-interactive element — Escape (onKey) is the keyboard equivalent.
   function onBackdrop(e) {
-    if (closeOnBackdrop && e.target === backdropEl) open = false;
+    if (closeOnBackdrop && e.target === backdropEl) close();
   }
 
   function isMobile() {
@@ -107,7 +113,7 @@
     if (closeOnEscape && !dialogOnTop && e.key === 'Escape') {
       e.preventDefault();
       e.stopPropagation();
-      open = false;
+      close();
       return;
     }
     if (e.key !== 'Tab') return;
@@ -130,6 +136,16 @@
     }
   }
 
+  function pushHistoryEntry() {
+    const cur =
+      window.history.state && typeof window.history.state === 'object' ? window.history.state : {};
+    try {
+      window.history.pushState({ ...cur, __piSheet: historyMarker }, '', window.location?.href);
+    } catch {
+      /* ignore */
+    }
+  }
+
   async function doOpen() {
     mounted = true;
     shown = false;
@@ -140,16 +156,12 @@
 
     if (mobile && window.history && typeof window.history.pushState === 'function') {
       historyMarker = `pi-sheet:${Math.random().toString(36).slice(2, 8)}`;
-      const cur =
-        window.history.state && typeof window.history.state === 'object'
-          ? window.history.state
-          : {};
-      try {
-        window.history.pushState({ ...cur, __piSheet: historyMarker }, '', window.location?.href);
-      } catch {
-        /* ignore */
-      }
+      pushHistoryEntry();
       popHandler = () => {
+        if (locked) {
+          pushHistoryEntry();
+          return;
+        }
         skipHistoryOnce = true;
         open = false;
       };
@@ -239,7 +251,8 @@
           <button
             class="pi-sheet-back"
             aria-label={t('common.closeNamed', { name: title })}
-            onclick={() => (open = false)}
+            disabled={locked}
+            onclick={close}
           >
             <span aria-hidden="true">←</span><span>{title}</span>
           </button>
@@ -253,7 +266,8 @@
           <button
             class="pi-sheet-close-x"
             aria-label={t('common.close')}
-            onclick={() => (open = false)}>{@html icon(X, { size: mobile ? 20 : 16 })}</button
+            disabled={locked}
+            onclick={close}>{@html icon(X, { size: mobile ? 20 : 16 })}</button
           >
         {/if}
       </div>

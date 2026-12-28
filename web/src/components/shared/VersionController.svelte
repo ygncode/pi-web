@@ -2,6 +2,8 @@
   import { onMount, tick } from 'svelte';
   import { icon, ExternalLink, X } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
+  import { isMobileLayout } from '../../session/ui/sidebar.js';
+  import FullScreenSheet from '../session/FullScreenSheet.svelte';
   import {
     cleanVersion,
     fetchVersionInfo,
@@ -14,6 +16,7 @@
 
   let info = $state(null);
   let open = $state(false);
+  let mobile = $state(false); // the layout the window was opened in
   let busy = $state(false);
   let checking = $state(false);
   let status = $state('');
@@ -57,8 +60,9 @@
     status = '';
     statusKind = '';
     error = '';
+    mobile = isMobileLayout();
     open = true;
-    document.body?.classList.add('version-modal-open');
+    if (!mobile) document.body?.classList.add('version-modal-open');
   }
 
   function closeModal() {
@@ -132,13 +136,25 @@
           cache: 'no-store',
         });
         if (res.ok) {
-          window.location.reload();
+          reloadPage();
           return;
         }
       } catch {}
       setTimeout(tickReconnect, 1500);
     };
     setTimeout(tickReconnect, 2500);
+  }
+
+  // The sheet's history entry would outlive the reload, as a back press that does nothing.
+  function reloadPage() {
+    const reload = () => window.location.reload();
+    if (!window.history.state?.__piSheet) {
+      reload();
+      return;
+    }
+    window.addEventListener('popstate', reload, { once: true });
+    busy = false;
+    open = false;
   }
 
   function handleRowClick(e) {
@@ -163,7 +179,80 @@
 
 <!-- eslint-disable svelte/no-at-html-tags -- trusted: Lucide icon SVG and rendered session markdown -->
 
-{#if open}
+{#snippet content()}
+  <div class="version-modal-body">
+    {#if mobile && info?.current && !info.hasUpdate}
+      <p class="version-sheet-current">pi-web {cleanVersion(info.current)}</p>
+    {/if}
+    {#if !info}
+      <p>{t('version.unavailable')}</p>
+    {:else if info.isDev}
+      <p>{t('version.devBuild')}</p>
+      {#if info.latest}<p class="version-modal-notes">
+          {t('version.latestPublished', { version: cleanVersion(info.latest) })}
+        </p>{/if}
+      <p class="version-modal-notes">{t('version.devUpdateDisabled')}</p>
+    {:else if info.hasUpdate}
+      <p class="version-modal-lead">
+        {t('version.updateAvailable')}
+        <strong>{cleanVersion(info.current)} → {cleanVersion(info.latest)}</strong>
+      </p>
+      <div class="version-changelog">{@html changelogHtml}</div>
+      {#if info.changelogUrl}
+        <p class="version-modal-notes">
+          <a href={info.changelogUrl} target="_blank" rel="noreferrer"
+            >{t('version.releaseNotes')} {@html icon(ExternalLink, { size: 12 })}</a
+          >
+        </p>
+      {/if}
+    {:else}
+      <p>{t('version.onLatest')}</p>
+      {#if info.checkedAt}<p class="version-modal-notes">
+          {t('version.lastChecked', { when: new Date(info.checkedAt).toLocaleString() })}
+        </p>{/if}
+    {/if}
+  </div>
+  <div
+    class="version-modal-status"
+    class:info={statusKind === 'info'}
+    class:error={statusKind === 'error'}
+    hidden={!status && !error}
+  >
+    {error || status}
+  </div>
+  <div class="version-modal-actions">
+    {#if info?.hasUpdate && !info?.isDev}
+      <button type="button" class="version-modal-btn primary" disabled={busy} onclick={runUpdate}
+        >{t('version.updateRestart')}</button
+      >
+      <button type="button" class="version-modal-btn ghost" disabled={busy} onclick={closeModal}
+        >{t('version.later')}</button
+      >
+    {:else}
+      <button
+        type="button"
+        class="version-modal-btn ghost"
+        class:is-loading={checking}
+        disabled={checking || busy}
+        onclick={doManualCheck}
+        >{checking ? t('version.checking') : t('version.checkForUpdates')}</button
+      >
+    {/if}
+  </div>
+{/snippet}
+
+{#if mobile}
+  <FullScreenSheet
+    bind:open
+    title={t('common.version')}
+    locked={busy}
+    backdropClass="version-sheet-backdrop"
+    panelClass="version-sheet-panel"
+    bodyClass="version-sheet-body"
+  >
+    {@render content()}
+  </FullScreenSheet>
+{:else if open}
   <div
     class="version-modal-overlay open"
     role="presentation"
@@ -182,65 +271,7 @@
           onclick={closeModal}>{@html icon(X, { size: 16 })}</button
         >
       </div>
-      <div class="version-modal-body">
-        {#if !info}
-          <p>{t('version.unavailable')}</p>
-        {:else if info.isDev}
-          <p>{t('version.devBuild')}</p>
-          {#if info.latest}<p class="version-modal-notes">
-              {t('version.latestPublished', { version: cleanVersion(info.latest) })}
-            </p>{/if}
-          <p class="version-modal-notes">{t('version.devUpdateDisabled')}</p>
-        {:else if info.hasUpdate}
-          <p class="version-modal-lead">
-            {t('version.updateAvailable')}
-            <strong>{cleanVersion(info.current)} → {cleanVersion(info.latest)}</strong>
-          </p>
-          <div class="version-changelog">{@html changelogHtml}</div>
-          {#if info.changelogUrl}
-            <p class="version-modal-notes">
-              <a href={info.changelogUrl} target="_blank" rel="noreferrer"
-                >{t('version.releaseNotes')} {@html icon(ExternalLink, { size: 12 })}</a
-              >
-            </p>
-          {/if}
-        {:else}
-          <p>{t('version.onLatest')}</p>
-          {#if info.checkedAt}<p class="version-modal-notes">
-              {t('version.lastChecked', { when: new Date(info.checkedAt).toLocaleString() })}
-            </p>{/if}
-        {/if}
-      </div>
-      <div
-        class="version-modal-status"
-        class:info={statusKind === 'info'}
-        class:error={statusKind === 'error'}
-        hidden={!status && !error}
-      >
-        {error || status}
-      </div>
-      <div class="version-modal-actions">
-        {#if info?.hasUpdate && !info?.isDev}
-          <button
-            type="button"
-            class="version-modal-btn primary"
-            disabled={busy}
-            onclick={runUpdate}>{t('version.updateRestart')}</button
-          >
-          <button type="button" class="version-modal-btn ghost" disabled={busy} onclick={closeModal}
-            >{t('version.later')}</button
-          >
-        {:else}
-          <button
-            type="button"
-            class="version-modal-btn ghost"
-            class:is-loading={checking}
-            disabled={checking || busy}
-            onclick={doManualCheck}
-            >{checking ? t('version.checking') : t('version.checkForUpdates')}</button
-          >
-        {/if}
-      </div>
+      {@render content()}
     </div>
   </div>
 {/if}
