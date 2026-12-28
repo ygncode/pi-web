@@ -1,4 +1,4 @@
-import { test, expect, chooseInSessionMenu, openFixtureSession } from "../lib/test";
+import { test, expect, openCommandMenu, openFixtureSession } from "../lib/test";
 import { realWorkingDir } from "../lib/sessions";
 
 // Schedules auto-create pi sessions on a cadence (or via Run-now). These specs
@@ -32,7 +32,7 @@ test.describe("schedules (stubbed pi)", () => {
     await page.goto("/");
     await expect(page.locator("#pi-chat-composer")).toBeVisible();
     await expect(page.locator('.session-header-bar a[href$="/schedules"]')).toHaveCount(0);
-    await chooseInSessionMenu(page, 'a[href="/schedules"]');
+    await openCommandMenu(page, 'a[href="/schedules"]');
     await expect(page).toHaveURL(/\/schedules$/);
     // A create entry point is present (header button on desktop, floating + on
     // mobile).
@@ -55,7 +55,7 @@ test.describe("schedules (stubbed pi)", () => {
   test("the schedules page leads back to the session it was opened from", async ({ page }) => {
     await openFixtureSession(page, "demo");
 
-    await chooseInSessionMenu(page, 'a[href="/schedules"]');
+    await openCommandMenu(page, 'a[href="/schedules"]');
     await expect(page).toHaveURL(/\/schedules$/);
     await expect(page.locator(".schedules-page")).toBeVisible();
 

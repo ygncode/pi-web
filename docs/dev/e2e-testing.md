@@ -100,6 +100,8 @@ or conflicting cases across every project:
 - `session-index.spec.ts` checks on desktop layouts that sessions and projects
   created outside the browser appear in the sidebar and ⌘K without list fetches.
   The fetch-counting case runs its own server.
+- `session-outline.spec.ts` switches an open sidebar to the outline on desktop layouts:
+  on mobile the open drawer covers the menu.
 - `compact.spec.ts` runs on every project against the shared server: all its
   state is per session and each test writes its own session file. Its
   two-tab case opens the second tab in a second browser context, because two
@@ -117,8 +119,6 @@ or conflicting cases across every project:
   btw window on desktop layouts, and skips its keyboard case on Desktop Firefox.
 - `composer-keyboard.spec.ts` skips Desktop Firefox: only iOS lays its keyboard
   over the page, and every iOS browser is WebKit.
-- `session-outline.spec.ts` switches an open sidebar to the outline on desktop layouts:
-  on mobile the open drawer covers the menu.
 - `sheet-close.spec.ts` checks the title and close-X of a sheet on mobile layouts,
   and the back link and small X of the dialog on desktop layouts.
 - `session-delete-confirm.spec.ts` drives the sidebar row menu on desktop

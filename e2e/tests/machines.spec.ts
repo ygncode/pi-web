@@ -5,7 +5,7 @@ import { releaseRun } from "../lib/chat";
 import {
   test,
   expect,
-  chooseInSessionMenu,
+  openCommandMenu,
   collapseScratchpad,
   isMobileLayout,
 } from "../lib/test";
@@ -281,7 +281,7 @@ test.describe("two machines", () => {
     await addRemote(machines);
     await openRemoteSession(page);
 
-    await chooseInSessionMenu(page, `a[href="/m/${REMOTE_ID}/schedules"]`);
+    await openCommandMenu(page, `a[href="/m/${REMOTE_ID}/schedules"]`);
     await expect(page).toHaveURL(remoteUrl("/schedules"));
     await page.goBack();
     await expect(page).toHaveURL(remoteUrl(`/session?id=${REMOTE_SESSION}`));

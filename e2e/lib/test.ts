@@ -67,7 +67,7 @@ export async function collapseScratchpad(
 }
 
 /** Opens the session's "⋯" menu and clicks the item that matches the selector. */
-export async function chooseInSessionMenu(
+export async function openCommandMenu(
   page: import("@playwright/test").Page,
   item: string,
 ): Promise<void> {

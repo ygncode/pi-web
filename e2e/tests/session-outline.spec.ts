@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import {
   test,
   expect,
-  chooseInSessionMenu,
+  openCommandMenu,
   collapseScratchpad,
   isMobileLayout,
 } from "../lib/test";
@@ -103,7 +103,7 @@ test.describe("Outline in the session menu", () => {
   }
 
   async function chooseOutline(page: Page) {
-    await chooseInSessionMenu(page, '[data-action="outline"]');
+    await openCommandMenu(page, '[data-action="outline"]');
     await expect(tab(page, "Outline")).toHaveAttribute("aria-selected", "true");
     await expect(tab(page, "Outline")).toBeFocused();
     await expect(page.locator("#tree-container .tree-node").first()).toBeAttached();

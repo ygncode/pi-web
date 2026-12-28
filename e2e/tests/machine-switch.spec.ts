@@ -5,7 +5,7 @@ import { hold } from "../lib/hold";
 import {
   test,
   expect,
-  chooseInSessionMenu,
+  openCommandMenu,
   collapseScratchpad,
   isMobileLayout,
 } from "../lib/test";
@@ -281,7 +281,7 @@ test.describe("switching machine in place", () => {
       for (const machine of ["remote", "hub"] as const) {
         await push(page, sessionPath(machine));
         await expectOpen(page, machine);
-        await chooseInSessionMenu(page, '[data-action="outline"]');
+        await openCommandMenu(page, '[data-action="outline"]');
         await expect(page.locator("#tree-container")).toContainText(TWIN_TITLE[machine]);
         await expect(page.locator("#tree-container")).toBeInViewport();
         if (await isMobileLayout(page)) await page.locator("#sidebar-close").click();
@@ -395,7 +395,7 @@ test.describe("switching machine in place", () => {
 
       for (const machine of MACHINES) {
         if (machine === "remote") await switchTo(page, machine);
-        await chooseInSessionMenu(page, `a[href="${PREFIX[machine]}/settings"]`);
+        await openCommandMenu(page, `a[href="${PREFIX[machine]}/settings"]`);
         await expect(page).toHaveURL(url(`${PREFIX[machine]}/settings`));
         await page.locator('[data-settings-nav="sessionTitles"]').click();
         await expect(chosen(machine)).toBeChecked();
@@ -403,7 +403,7 @@ test.describe("switching machine in place", () => {
         await page.evaluate(() => history.back());
         await expectOpen(page, machine);
 
-        await chooseInSessionMenu(page, `a[href="${PREFIX[machine]}/schedules"]`);
+        await openCommandMenu(page, `a[href="${PREFIX[machine]}/schedules"]`);
         await expect(page).toHaveURL(url(`${PREFIX[machine]}/schedules`));
         // The page's own machine comes first.
         await expect(page.getByTestId("schedule-card-name")).toHaveText(
@@ -520,7 +520,7 @@ test.describe("switching machine in place", () => {
         const expectUntouched = await guard(to);
         const rename = await hold(page, request("POST", from, "/api/rename-session"));
         page.once("dialog", (dialog) => dialog.accept("Renamed and left"));
-        await chooseInSessionMenu(page, '[data-action="rename"]');
+        await openCommandMenu(page, '[data-action="rename"]');
         await rename.arrived;
         await switchTo(page, to);
         await rename.release();
@@ -599,7 +599,7 @@ test.describe("switching machine in place", () => {
         await open(page, from);
         const expectUntouched = await guard(to);
         const list = await hold(page, request("GET", from, "/api/session", `?id=${twin}`));
-        await chooseInSessionMenu(page, '[data-action="fork"]');
+        await openCommandMenu(page, '[data-action="fork"]');
         await list.arrived;
         await switchTo(page, to);
         await list.release();
