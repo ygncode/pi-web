@@ -556,6 +556,54 @@
 
 body.version-modal-open { overflow: hidden; }
 
+/* Above the closed menu and side panels, whose shadows reach into the page. */
+.pi-sheet-backdrop.version-sheet-backdrop { z-index: 2000; }
+
+/* On phones the window is a sheet as tall as its content. It ends below the
+   notch, so its header needs no room for one. */
+.pi-sheet-panel.pi-sheet-mobile.version-sheet-panel {
+    height: auto;
+    max-height: 88svh;
+    border-radius: 14px 14px 0 0;
+}
+.pi-sheet-mobile .version-sheet-panel.pi-sheet-panel.pi-sheet-mobile .pi-sheet-header { padding-top: 4px; }
+.pi-sheet-panel.pi-sheet-mobile .version-sheet-body {
+    display: flex;
+    flex-direction: column;
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    overflow: hidden;
+}
+.version-sheet-panel .version-modal-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+    overscroll-behavior: contain;
+}
+.version-sheet-panel .version-sheet-current { margin: 0 0 4px; font-weight: 600; }
+.version-sheet-panel .version-changelog { max-height: none; overflow: visible; }
+.version-sheet-panel .version-changelog code { background: var(--code-bg); }
+.version-sheet-panel .version-modal-status {
+    flex-shrink: 0;
+    max-height: 30svh;
+    padding: 12px 16px;
+    border-top: 1px solid var(--pi-menu-border);
+    font-size: 14px;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+}
+.version-sheet-panel .version-modal-status.error { color: var(--danger); }
+.version-sheet-panel .version-modal-actions { flex-shrink: 0; padding: 12px 16px; }
+.version-sheet-panel .version-modal-btn {
+    min-height: 44px;
+    font-size: 14px;
+    justify-content: center;
+}
+.version-sheet-panel .version-modal-btn.primary { color: var(--bg); }
+@media (max-width: 600px) {
+    .version-sheet-panel .version-modal-btn { flex: 1; }
+}
+
 /* ── Confirm dialog (destructive actions) ──────────────────────────────── */
 .confirm-dialog-overlay {
     position: fixed;

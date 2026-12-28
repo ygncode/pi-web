@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { createRawSnippet, tick } from 'svelte';
-import { cleanup, render } from '@testing-library/svelte';
+import { cleanup, fireEvent, render, waitFor } from '@testing-library/svelte';
 import FullScreenSheet from './FullScreenSheet.svelte';
 
 let frames;
@@ -57,4 +57,33 @@ it('keeps the back link and the optional close-X on desktop', async () => {
   frames = [];
   await openSheet({ showClose: false });
   expect(headerButtons()).toEqual(['Close Sheet']);
+});
+
+it('stays open while it is locked, also on the back gesture', async () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: true }));
+  window.history.replaceState({}, '');
+  const children = createRawSnippet(() => ({ render: () => '<p>Busy</p>' }));
+  const props = { open: true, title: 'Sheet', children, locked: true };
+  const { rerender } = render(FullScreenSheet, props);
+  await tick();
+  await tick();
+  frames[0]();
+  await tick();
+  const panel = document.querySelector('[role="dialog"]');
+  const marker = window.history.state.__piSheet;
+  expect(marker).toBeTruthy();
+
+  await fireEvent.keyDown(document, { key: 'Escape' });
+  await fireEvent.click(document.querySelector('.pi-sheet-backdrop'));
+  expect(document.querySelector('.pi-sheet-close-x').disabled).toBe(true);
+  window.history.back();
+  await new Promise((resolve) => window.addEventListener('popstate', resolve, { once: true }));
+  await tick();
+  expect(panel.classList.contains('open')).toBe(true);
+  expect(window.history.state.__piSheet).toBe(marker);
+
+  await rerender({ ...props, locked: false });
+  await fireEvent.keyDown(document, { key: 'Escape' });
+  await waitFor(() => expect(panel.classList.contains('open')).toBe(false));
+  await waitFor(() => expect(window.history.state.__piSheet).toBeUndefined());
 });

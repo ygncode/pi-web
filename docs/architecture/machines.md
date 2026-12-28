@@ -185,7 +185,8 @@ the process would end halfway.
 would send the action to whichever machine the user had moved to meanwhile.
 
 Hub-owned calls keep plain URLs: `/api/machines`, themes, sounds, push, version,
-update and restart.
+update and restart. So the Version row of the session menu shows and updates the hub,
+also on another machine's session page.
 
 A forgotten `apiUrl()` does not fail. It silently uses the hub instead of the
 machine on screen. `web/src/shared/machine-urls.test.js` guards against that: it

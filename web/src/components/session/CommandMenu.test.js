@@ -61,6 +61,16 @@ describe('CommandMenu', () => {
     expect(sessionTitle.name).toBe('Old');
   });
 
+  it('has the version row in the phone menu too', async () => {
+    render(CommandMenu, { props: { sessionId: 's' } });
+    await tick();
+    for (const menu of ['#command-menu-popover', '#mobile-command-panel']) {
+      const row = document.querySelector(`${menu} [data-version-row]`);
+      expect(row?.textContent).toContain('Version');
+      expect(row.querySelector('[data-version-status]')).toBeTruthy();
+    }
+  });
+
   it('closes the actions menu before navigating to /schedules', async () => {
     const pushState = vi.spyOn(window.history, 'pushState');
     render(CommandMenu, { props: { sessionId: 's' } });

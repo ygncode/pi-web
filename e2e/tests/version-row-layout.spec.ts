@@ -1,9 +1,9 @@
 import type { Page } from "@playwright/test";
-import { test, expect, openFixtureSession } from "../lib/test";
+import { test, expect, isMobileLayout, openFixtureSession } from "../lib/test";
 
 // With an update waiting, the Version row shows "v0.0.1-beta.39 → v0.0.1-beta.40".
 // That status must stay to the right of the "Version" label, never drawn over it,
-// in the index menu (desktop popover and mobile sheet) and the session menu.
+// in the session menu on desktop and on phones.
 async function pinUpdateAvailable(page: Page) {
   await page.route("**/api/version", async (route) => {
     await route.fulfill({
@@ -62,12 +62,13 @@ test.describe("version row with an update waiting", () => {
     page,
   }, testInfo) => {
     test.skip(
-      testInfo.project.name !== "Desktop Chrome",
-      "the session menu's version row is desktop-only",
+      !["Desktop Chrome", "Mobile Chrome", "iPad"].includes(testInfo.project.name),
+      "one project per layout",
     );
     await pinUpdateAvailable(page);
     await openFixtureSession(page, "demo");
     await page.locator("#command-menu-btn").click();
-    await expectNoOverlap(page, "#command-menu-popover [data-version-row]");
+    const menu = (await isMobileLayout(page)) ? "#mobile-command-panel" : "#command-menu-popover";
+    await expectNoOverlap(page, `${menu} [data-version-row]`);
   });
 });
