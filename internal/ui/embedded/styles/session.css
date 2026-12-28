@@ -6584,8 +6584,27 @@
       transform: translateY(0);
     }
 
-    .pi-sheet-panel.pi-sheet-mobile .pi-sheet-header {
-      padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+    /* Both .pi-sheet-mobile classes, to win over the headers that single
+       sheets have as a desktop dialog. */
+    .pi-sheet-mobile .pi-sheet-panel.pi-sheet-mobile .pi-sheet-header {
+      height: auto;
+      min-height: 0;
+      padding: calc(4px + env(safe-area-inset-top)) calc(4px + env(safe-area-inset-right)) 4px calc(16px + env(safe-area-inset-left));
+    }
+    /* A narrow window of the installed app: keep clear of the OS controls. */
+    :root.wco .pi-sheet-mobile .pi-sheet-panel.pi-sheet-mobile .pi-sheet-header {
+      padding-left: calc(env(titlebar-area-x, 0px) + 16px);
+      padding-right: calc(100% - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100%) + 4px);
+    }
+    .pi-sheet-title {
+      margin: 0;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 600;
     }
 
     .pi-sheet-panel.pi-sheet-mobile .pi-sheet-body {
@@ -6595,7 +6614,10 @@
     }
 
     .pi-sheet-panel.pi-sheet-mobile .pi-sheet-close-x {
-      display: none;
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      color: var(--text);
     }
 
     /* Diff review modal — full-page sheet hosting the @pierre/diffs viewer.
@@ -7067,28 +7089,6 @@
       max-width: 100%;
       border-radius: 0;
       box-shadow: none;
-    }
-
-    .pi-sheet-panel.pi-sheet-mobile.fork-sheet-panel .pi-sheet-header {
-      height: 52px;
-      min-height: 52px;
-      padding: env(safe-area-inset-top) 12px 0;
-      border-bottom: 1px solid var(--pi-menu-border);
-      background: color-mix(in srgb, var(--body-bg) 92%, transparent);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-    }
-
-    .pi-sheet-panel.pi-sheet-mobile.fork-sheet-panel .pi-sheet-back {
-      gap: 4px;
-      font-size: 12px;
-      font-weight: 400;
-      letter-spacing: 0;
-    }
-
-    .pi-sheet-panel.pi-sheet-mobile.fork-sheet-panel .pi-sheet-back span:first-child {
-      color: var(--muted);
-      font-size: 14px;
     }
 
     .pi-sheet-panel.pi-sheet-mobile .fork-palette {
