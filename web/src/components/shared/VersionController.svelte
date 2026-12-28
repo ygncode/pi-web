@@ -31,6 +31,7 @@
   let error = $state('');
   // Ids of the sessions the restart stops. Undefined until read, null if that failed.
   let running = $state.raw();
+  let installed = ''; // the version that only needs a restart
 
   const RUNNING_TIMEOUT_MS = 5000;
   const effectiveFetch = $derived(fetchImpl || window.fetch.bind(window));
@@ -94,9 +95,21 @@
     return info;
   }
 
+  // A newer version may be out, or pi-web may have restarted after all.
+  async function refreshInstalled() {
+    const { current } = info;
+    await refresh();
+    if (busy || info.current === current) return;
+    installed = '';
+    setStatus('');
+  }
+
   function openModal() {
-    status = '';
-    statusKind = '';
+    setStatus('');
+    if (installed) {
+      setStatus(t('machines.updateResult.not_restarted', { version: installed }), 'error');
+      refreshInstalled();
+    }
     error = '';
     if (!machinesStore.loaded) refreshMachines();
     mobile = isMobileLayout();
@@ -138,25 +151,27 @@
     if (busy) return;
     busy = true;
     const warnedAbout = running;
+    const version = cleanVersion(info.latest);
     setStatus('');
-    if (!(await stopsOnly(warnedAbout))) {
-      if (running) setStatus(t('machines.updateResult.sessions_running'), 'error');
-      busy = false;
-      return;
-    }
-    setStatus(t('version.installing'), 'info');
     try {
-      const res = await effectiveFetch('/api/update', {
-        method: 'POST',
-        headers: { Accept: 'application/json' },
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
-      // The install can take minutes, so look again at what the restart stops.
-      if (!(await stopsOnly(warnedAbout))) {
-        const result = running ? 'sessions_running_installed' : 'connection_lost';
-        const version = cleanVersion(info.latest);
-        setStatus(t(`machines.updateResult.${result}`, { version }), 'error');
+      let mayRestart = await stopsOnly(warnedAbout);
+      if (mayRestart && installed !== version) {
+        setStatus(t('version.installing'), 'info');
+        const res = await effectiveFetch('/api/update', {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        installed = version;
+        // The install can take minutes, so look again at what the restart stops.
+        mayRestart = await stopsOnly(warnedAbout);
+      }
+      if (!mayRestart) {
+        let result = running && 'sessions_running';
+        if (installed === version)
+          result = running ? 'sessions_running_installed' : 'not_restarted';
+        setStatus(result ? t(`machines.updateResult.${result}`, { version }) : '', 'error');
         busy = false;
         return;
       }
@@ -168,7 +183,13 @@
       if (restart?.status === 409) throw new Error((await restart.json()).error);
       awaitReconnect();
     } catch (err) {
-      setStatus(t('version.updateFailed', { error: err?.message || String(err) }), 'error');
+      const reason = err?.message || String(err);
+      setStatus(
+        installed === version
+          ? `${t('machines.updateResult.restart_failed', { version })} ${reason}`
+          : t('version.updateFailed', { error: reason }),
+        'error',
+      );
       busy = false;
     }
   }

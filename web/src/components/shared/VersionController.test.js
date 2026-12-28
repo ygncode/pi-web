@@ -96,6 +96,7 @@ describe('what an update stops', () => {
   let running; // session ids, or null when the count cannot be read
   let writes;
   let onInstall;
+  let version;
 
   const fetchImpl = (url, { method } = {}) => {
     if (method === 'POST') writes.push(url);
@@ -106,13 +107,14 @@ describe('what an update stops', () => {
     }
     if (url === '/api/update') onInstall();
     if (url === '/api/restart') return jsonResponse({ error: 'end of test' }, false, 409);
-    return jsonResponse(UPDATE);
+    return jsonResponse(version);
   };
 
   beforeEach(() => {
     running = [];
     writes = [];
     onInstall = () => {};
+    version = UPDATE;
     machinesStore.self = { name: 'mini' };
     machinesStore.machines = [];
     machinesStore.loaded = true;
@@ -203,13 +205,67 @@ describe('what an update stops', () => {
 
   it.each([
     ['a session starts', ['new'], /^v1\.1\.0 is installed, but pi-web was not restarted/],
-    ['the count is lost', null, /^The connection was lost during the update/],
+    ['the count is lost', null, /^v1\.1\.0 is installed, but pi-web did not restart/],
   ])('does not restart when %s during the install', async (_, afterInstall, message) => {
     onInstall = () => (running = afterInstall);
     await openWindow();
     await fireEvent.click(updateButton());
     expect(await screen.findByText(message)).toBeInTheDocument();
     expect(writes).toEqual(['/api/update']);
-    expect(updateButton()).toBeEnabled();
+
+    // Installed already, so the next press only restarts.
+    await fireEvent.click(updateButton());
+    expect(await screen.findByText(/^v1\.1\.0 is installed, but the restart failed/)).toBeVisible();
+    expect(writes).toEqual(['/api/update', '/api/restart']);
+  });
+
+  async function installWithoutRestart() {
+    onInstall = () => (running = ['new']);
+    await openWindow();
+    await fireEvent.click(updateButton());
+    await screen.findByText(/^v1\.1\.0 is installed, but pi-web was not restarted/);
+  }
+
+  async function reopen() {
+    await fireEvent.click(screen.getByRole('button', { name: 'Later' }));
+    openVersionModal();
+    await waitFor(() => expect(updateButton()).toBeEnabled());
+  }
+
+  it('checks the sessions before it only restarts', async () => {
+    await installWithoutRestart();
+    running = ['new', 'newer'];
+    await fireEvent.click(updateButton());
+    await waitFor(() => expect(notice()).toBe('Running sessions that will be stopped: 2.'));
+    expect(
+      await screen.findByText(/^v1\.1\.0 is installed, but pi-web was not restarted/),
+    ).toBeVisible();
+    expect(writes).toEqual(['/api/update']);
+  });
+
+  it('still says that the version is installed after closing the window', async () => {
+    await installWithoutRestart();
+    await reopen();
+    expect(screen.getByText(/^v1\.1\.0 is installed, but pi-web did not restart/)).toBeVisible();
+    await fireEvent.click(updateButton());
+    await waitFor(() => expect(writes).toEqual(['/api/update', '/api/restart']));
+  });
+
+  it('installs again when a newer version is out', async () => {
+    await installWithoutRestart();
+    version = { ...UPDATE, latest: '1.2.0' };
+    await reopen();
+    await screen.findByText('v1.0.0 → v1.2.0', { selector: 'strong' });
+    await fireEvent.click(updateButton());
+    await waitFor(() => expect(writes).toEqual(['/api/update', '/api/update', '/api/restart']));
+  });
+
+  it('forgets the install once pi-web runs that version', async () => {
+    await installWithoutRestart();
+    version = { current: '1.1.0', latest: '1.1.0', hasUpdate: false };
+    await fireEvent.click(screen.getByRole('button', { name: 'Later' }));
+    openVersionModal();
+    expect(await screen.findByText("You're on the latest version.")).toBeVisible();
+    await waitFor(() => expect(screen.queryByText(/is installed, but/)).not.toBeInTheDocument());
   });
 });
