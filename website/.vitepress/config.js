@@ -1,9 +1,21 @@
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { join } from 'node:path'
 import { defineConfig } from 'vitepress'
 import locales from './locales.generated.json'
+import { drawSocialImage } from './social-images.js'
+
+const readEnglish = (file) =>
+  JSON.parse(readFileSync(new URL(`../../user-docs/en/${file}`, import.meta.url), 'utf8'))
+const site = readEnglish('site.json')
+const HOME_IMAGE = { name: 'home', title: readEnglish('hero.json').text }
+const PAGE_IMAGES = Object.entries(site.pages).map(([doc, { nav }]) => ({
+  name: doc === 'README' ? 'guide' : doc,
+  title: nav,
+}))
 
 const SITE_ORIGIN = 'https://ygncode.github.io'
 const BASE = '/pi-web/'
-const OG_IMAGE = `${SITE_ORIGIN}${BASE}assets/og-image.png`
 
 // OpenGraph locale tags, keyed by the locale dir (root pages default to en_US).
 const OG_LOCALES = {
@@ -31,12 +43,14 @@ export default defineConfig({
   outDir: 'dist',
   cleanUrls: true,
   title: 'pi-web',
-  description:
-    'A beautiful web UI and PWA for pi — browse, read, and continue your AI coding sessions from any browser, on any device.',
+  description: site.llms.summary,
+  // The Markdown files for AI tools, see scripts/build_site.py.
+  srcExclude: ['public/**'],
   // The nav ThemeSwitcher owns theming (4 named themes), so disable VitePress's
   // own light/dark toggle. Set the saved theme (default dracula) before first
   // paint to avoid a flash.
   appearance: false,
+  markdown: { theme: { light: 'github-light-high-contrast', dark: 'github-dark' } },
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/pi-web/assets/icon.svg' }],
     ['meta', { name: 'theme-color', content: '#282a36' }],
@@ -50,16 +64,33 @@ export default defineConfig({
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:site_name', content: 'pi-web' }],
-    ['meta', { property: 'og:image', content: OG_IMAGE }],
     ['meta', { property: 'og:image:width', content: '1200' }],
     ['meta', { property: 'og:image:height', content: '630' }],
-    ['meta', { name: 'twitter:image', content: OG_IMAGE }],
     [
       'script',
       {},
       "(function(){try{var t=localStorage.getItem('pi-web-docs-theme')||'dracula';var d=document.documentElement;d.dataset.theme=t;d.classList.toggle('dark',t!=='light');}catch(e){}})()",
     ],
   ],
+  vite: {
+    resolve: {
+      alias: [
+        {
+          find: /^.*\/composables\/langs(\.js)?$/,
+          replacement: fileURLToPath(new URL('./theme/langs.js', import.meta.url)),
+        },
+      ],
+    },
+    // sizes.json is outside the website folder.
+    server: { fs: { allow: ['..'] } },
+  },
+  buildEnd({ outDir }) {
+    for (const { name, title } of [HOME_IMAGE, ...PAGE_IMAGES]) {
+      drawSocialImage(title, join(outDir, 'social', `${name}.png`))
+    }
+    // The address that links shared before still point to.
+    drawSocialImage(HOME_IMAGE.title, join(outDir, 'assets/og-image.png'))
+  },
   sitemap: { hostname: `${SITE_ORIGIN}${BASE}` },
   // Per-page OpenGraph/Twitter/canonical tags (title, description, URL, locale).
   transformHead({ pageData, siteData }) {
@@ -68,9 +99,16 @@ export default defineConfig({
       pageData.frontmatter.description || pageData.description || siteData.description
     const path = pageData.relativePath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '')
     const url = `${SITE_ORIGIN}${BASE}${path}`
+    const isEnglishPage = PAGE_IMAGES.some(({ name }) => name === path)
+    const image = `${SITE_ORIGIN}${BASE}social/${isEnglishPage ? path : HOME_IMAGE.name}.png`
     const ogLocale = OG_LOCALES[pageData.relativePath.split('/')[0]] || 'en_US'
     return [
       ['link', { rel: 'canonical', href: url }],
+      ...(isEnglishPage
+        ? [['link', { rel: 'alternate', type: 'text/markdown', href: `${url}.md` }]]
+        : []),
+      ['meta', { property: 'og:image', content: image }],
+      ['meta', { name: 'twitter:image', content: image }],
       ['meta', { property: 'og:title', content: title }],
       ['meta', { property: 'og:description', content: description }],
       ['meta', { property: 'og:url', content: url }],
@@ -87,8 +125,7 @@ export default defineConfig({
     search: { provider: 'local' },
     footer: {
       message:
-        'pi-web is a community pi package — not official, and not affiliated with pi itself. Released under the MIT License.',
-      copyright: 'pi-web — remote-control your pi coding agent.',
+        'pi-web is a community project and not affiliated with pi. Released under the MIT License. <a href="/pi-web/llms.txt">llms.txt</a>',
     },
   },
 })

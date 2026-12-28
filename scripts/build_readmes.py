@@ -49,17 +49,12 @@ TRANSLATE_TARGET = {
 
 
 def extract_body(text: str) -> str:
-    marker = '<div align="center">\n\nDrive your [pi]'
-    idx = text.index(marker)
-    return text[idx:]
+    """Everything after the title, the badges and the language list."""
+    return text.split("</div>\n\n", 1)[1]
 
 
 def rewrite_paths(body: str) -> str:
-    body = body.replace("(user-docs/personal-assistant.md)", "(../personal-assistant.md)")
-    body = body.replace("(user-docs/README.md)", "(../README.md)")
-    body = body.replace('src="user-docs/assets/', 'src="../assets/')
-    body = body.replace("(user-docs/en/", "(../en/")
-    return body
+    return re.sub(r'(\(|src="|srcset=")user-docs/', r"\1../", body)
 
 
 def nav_line(current: str) -> str:
@@ -75,15 +70,15 @@ def nav_line(current: str) -> str:
 
 
 def header(current: str) -> str:
-    return f"""<h1 align="center">pi-web (Remote Control Your Pi)</h1>
+    return f"""<h1 align="center">pi-web</h1>
 
 <div align="center">
 
 [![GitHub stars](https://img.shields.io/github/stars/ygncode/pi-web?style=flat&logo=github&label=stars&cacheSeconds=86400)](https://github.com/ygncode/pi-web/stargazers)
-[![npm downloads](https://img.shields.io/npm/dt/@ygncode/pi-web?label=downloads&color=2ea043)](https://www.npmjs.com/package/@ygncode/pi-web)
+[![npm downloads](https://img.shields.io/npm/dw/@ygncode/pi-web?label=downloads/wk&color=2ea043)](https://www.npmjs.com/package/@ygncode/pi-web)
 [![license MIT](https://img.shields.io/npm/l/@ygncode/pi-web?label=license&color=0a7bbb)](../../LICENSE)
 [![Telegram](https://img.shields.io/badge/Telegram-Join-26A5E4?logo=telegram&logoColor=white)](https://t.me/+NJvFOTTa0wNjNTc9)
-![platform](https://img.shields.io/badge/platform-macOS%20%7C%20Linux-555)
+![platform](https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-555)
 
 {nav_line(current)}
 
@@ -96,7 +91,7 @@ PROMPT = """You are translating a software project's README from English into {t
 
 Rules:
 - Output ONLY the translated Markdown. No preamble, no code fences around the whole thing, no commentary.
-- Preserve all Markdown structure exactly: headings (##), tables, blockquotes, line breaks, HTML tags (<div>, <img>, <em>, <br />).
+- Preserve all Markdown structure exactly: headings (##), tables, blockquotes, line breaks, HTML tags (<picture>, <source>, <img>, <table>, <br />).
 - Do NOT translate or alter: code blocks (the ``` fenced ASCII diagram and bash commands), URLs, file paths, link targets in parentheses, image src attributes, HTML attribute values.
 - Translate the visible link text and table cell text.
 - Keep these terms in English / as-is: pi, pi-web, Tailscale, PWA, SSE, JSONL, fsnotify, launchd, systemd, macOS, Linux, npm, QR, RPC, MagicDNS, Claude, Cowork, beta.

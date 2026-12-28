@@ -1,0 +1,59 @@
+# See what the agent did
+
+pi reads files, runs commands and edits code before it answers. pi-web shows each run of that work as one line in the chat, so the conversation stays easy to read. Click the line to see every step.
+
+![A session in pi-web: the chat in the middle with one line for the agent's work, and its 13 steps in a panel on the right](../assets/media/session-dark.webp)
+
+This is the **activity view**. It is on by default.
+
+## Read the line
+
+A line such as *Ran 3 commands, read 2 files, edited 3 files · 13 steps · 1 failed* tells you what happened and how long it took. While pi is working, it shows the current step, a timer and the latest thought.
+
+*1 failed* means that a step returned an error, for example a test run. Agents often fix the cause in the next steps, so read the answer below before you worry.
+
+## Open the steps
+
+On a computer the steps open in a panel on the right. On a phone they open in a sheet. Click a step for its details:
+
+- **Commands** with their output and exit code
+- **Edits** as a diff
+- **Files** pi read or wrote
+- **Thoughts**, if the model shares them
+
+![The opened step shows the command, its output and the exit code](../assets/media/steps-dark.webp)
+
+Each step has buttons to copy a link to it, to label it, and to fork the session from there.
+
+## See everything in the chat instead
+
+Press `A`, or click **Activity** at the top of the session, to turn the activity view off for this session. Thoughts, tool calls and their output are then in the chat itself. These keys show and hide them:
+
+| Key | Shows or hides |
+|---|---|
+| `T` | Thoughts |
+| `O` | Tool calls |
+| `P` | Tool output |
+
+To change what every session starts with, open **Settings → Session Display**.
+
+## Open the files pi made
+
+The **Artifacts** tab on the right collects the files pi wrote and longer pieces of code from the chat. Markdown, HTML and SVG files have a preview.
+
+![The Artifacts tab shows a preview of an HTML page that pi made](../assets/media/artifacts-dark.webp)
+
+- By default the list shows only Markdown and HTML files. Change **Settings → Artifacts → Include filter** to see others.
+- HTML and SVG previews run in a sandbox and cannot load anything from the internet, so such a page looks incomplete there.
+- pi-web knows only the changes it saw in the conversation. If a command changed a file later, the file on disk is newer.
+
+## Write things down
+
+The panel on the right has two more tabs:
+
+- **Scratchpad** is a page of notes for the whole project.
+- **Annotations** are comments on a piece of text. Select text in a message or file and choose **Annotate**. You can send all your notes to pi at once.
+
+## Hear when it is done
+
+**Settings → Notifications** turns on a sound and a notification when a response is ready. [Notifications on a phone](phone.md#get-a-message-when-pi-is-done)

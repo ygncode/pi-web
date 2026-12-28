@@ -1,0 +1,98 @@
+{
+  "artifacts": {
+    "width": 1280,
+    "height": 800
+  },
+  "commands": {
+    "width": 706,
+    "height": 546
+  },
+  "context": {
+    "width": 706,
+    "height": 340
+  },
+  "diff": {
+    "width": 1280,
+    "height": 800
+  },
+  "ipad": {
+    "width": 1080,
+    "height": 810
+  },
+  "machines": {
+    "width": 1280,
+    "height": 800
+  },
+  "machines-poster": {
+    "width": 1280,
+    "height": 800
+  },
+  "mentions": {
+    "width": 706,
+    "height": 313
+  },
+  "models": {
+    "width": 706,
+    "height": 458
+  },
+  "outline": {
+    "width": 400,
+    "height": 748
+  },
+  "phone": {
+    "width": 390,
+    "height": 844
+  },
+  "phone-machines": {
+    "width": 390,
+    "height": 844
+  },
+  "phone-poster": {
+    "width": 390,
+    "height": 844
+  },
+  "phone-projects": {
+    "width": 390,
+    "height": 844
+  },
+  "phone-steps": {
+    "width": 390,
+    "height": 844
+  },
+  "question": {
+    "width": 534,
+    "height": 324
+  },
+  "queue": {
+    "width": 706,
+    "height": 397
+  },
+  "review-poster": {
+    "width": 1280,
+    "height": 800
+  },
+  "run-poster": {
+    "width": 1280,
+    "height": 800
+  },
+  "schedules": {
+    "width": 1080,
+    "height": 720
+  },
+  "session": {
+    "width": 1280,
+    "height": 800
+  },
+  "sessions-poster": {
+    "width": 1280,
+    "height": 800
+  },
+  "settings-appearance": {
+    "width": 1080,
+    "height": 760
+  },
+  "steps": {
+    "width": 320,
+    "height": 748
+  }
+}

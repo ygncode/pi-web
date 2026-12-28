@@ -1,21 +1,47 @@
 import DefaultTheme from 'vitepress/theme'
 import { h } from 'vue'
+import CopyPage from './CopyPage.vue'
+import DemoVideo from './DemoVideo.vue'
 import GitHubStar from './GitHubStar.vue'
+import HomePage from './HomePage.vue'
+import ThemePicture from './ThemePicture.vue'
 import ThemeSwitcher from './ThemeSwitcher.vue'
-import HeroImage from './HeroImage.vue'
 import './custom.css'
 
-// Match the pi-web app's four named themes (dark/light/nord/dracula) via a
-// data-theme attribute, driven by a custom switcher in the nav, plus a GitHub
-// "Star" call-to-action. The hero image slot renders the demo GIF with a
-// caption. The default theme + flash-free first paint are set by the inline
-// head script in config.js.
+// Sections of /install that have their own pages now.
+const MOVED = {
+  '#features': '/guide',
+  '#remote-control': '/chat',
+  '#reading-sessions': '/sessions',
+  '#usage': '/configuration',
+  '#remote-access': '/remote-access',
+  '#use-your-other-machines': '/machines',
+  '#settings-for-several-machines': '/machines#settings',
+  '#machine-status': '/machines#machine-status',
+  '#update-pi-web-on-your-machines': '/machines#update-pi-web-on-your-machines',
+  '#headless-a-machine-without-its-own-web-pages': '/machines#turn-off-the-pages-of-a-machine',
+  '#browser-chat': '/chat',
+  '#auto-start-on-login': '/install#start-at-login',
+  '#troubleshooting': '/troubleshooting',
+  '#a-provider-works-in-the-terminal-but-its-models-are-missing-in-pi-web':
+    '/troubleshooting#a-model-is-missing',
+}
+
 export default {
   extends: DefaultTheme,
-  Layout() {
-    return h(DefaultTheme.Layout, null, {
+  Layout: () =>
+    h(DefaultTheme.Layout, null, {
       'nav-bar-content-after': () => [h(GitHubStar), h(ThemeSwitcher)],
-      'home-hero-image': () => h(HeroImage),
-    })
+      'doc-before': () => h(CopyPage),
+    }),
+  enhanceApp({ app, siteData }) {
+    app.component('home-page', HomePage)
+    app.component('DemoVideo', DemoVideo)
+    app.component('ThemePicture', ThemePicture)
+
+    if (import.meta.env.SSR) return
+    const { base } = siteData.value
+    const moved = location.pathname.replace(/\.html$/, '') === `${base}install` && MOVED[location.hash]
+    if (moved) location.replace(base + moved.slice(1))
   },
 }

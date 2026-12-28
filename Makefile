@@ -1,4 +1,4 @@
-.PHONY: build setup frontend-setup go-setup root-setup frontend-build frontend-test frontend-knip frontend-lint frontend-format-check extension-test pi-web-ctl-test sync-locales-test go-test install-test vet test check clean dev docs docs-dev release-patch release-minor release-major release-beta e2e e2e-setup dev-install dev-uninstall dev-status
+.PHONY: build setup frontend-setup go-setup root-setup frontend-build frontend-test frontend-knip frontend-lint frontend-format-check extension-test pi-web-ctl-test sync-locales-test go-test install-test vet test check clean dev docs docs-check docs-dev release-patch release-minor release-major release-beta e2e e2e-setup dev-install dev-uninstall dev-status
 
 BINARY ?= pi-web
 WEB_DIR := web
@@ -113,6 +113,10 @@ clean:
 docs:
 	python3 scripts/build_site.py
 	cd website && npm install && npm run build
+
+# Looks at every page of the built site in a browser. Needs `make e2e-setup` once.
+docs-check: docs
+	node scripts/check-docs-layout.mjs
 
 docs-dev:
 	python3 scripts/build_site.py

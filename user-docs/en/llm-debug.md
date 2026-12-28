@@ -1,16 +1,42 @@
-User is installing pi-web via 
+# Let an AI fix your installation
 
-- pi install npm:@ygncode/pi-web@beta
+If pi-web does not work, pi or another coding agent on that computer can often find out why. Give it this message:
 
-Which it automatically run [install.sh](https://raw.githubusercontent.com/ygncode/pi-web/refs/heads/main/install.sh) and setup pi.
+```text
+pi-web does not work on this computer. Read https://ygncode.github.io/pi-web/llm-debug.md
+and find out why. Ask me before you change anything.
+```
 
-If user is having issue it might be the setup of install.sh is causing issue. You can review and check what's going on and provide user what exactly is causing problem. And ask if they want you to fix. Always confirm with user.
+It has to be an agent that can run commands there, such as pi itself. A chat website can only guess.
 
-In order for user to be able to access the pi in their mobile or other network. The recommended way is to use tailscale and access it form tailscale network. And user will have to enable the HTTPs in their tailscale dashboard - https://login.tailscale.com/admin/dns
+## Notes for the agent
 
-If they don't have tailscale install or don't want to use tailscale. They can run `/pi-web status` from inside pi and get the binary path, status of the binary and the local endpoint which they can access the application. (`/pi-web path` prints just the binary path.) But to note, they won't be able to get the push notification as it's in http.
+The user installed pi-web with `pi install npm:@ygncode/pi-web@beta`. That runs [install.sh](https://raw.githubusercontent.com/ygncode/pi-web/main/install.sh), or [install.ps1](https://raw.githubusercontent.com/ygncode/pi-web/main/install.ps1) on Windows. Tell the user what is wrong and what you want to do about it, and wait for their agreement before you change anything. Never print the value of `PI_WEB_TOKEN` or of other variables in the environment file.
 
-In mac it's setup [com.pi-web.plist](https://raw.githubusercontent.com/ygncode/pi-web/refs/heads/main/init/com.pi-web.plist)
-In linux it setup [pi-web.service](https://github.com/ygncode/pi-web/blob/main/init/pi-web.service)
+**What a working installation has**
 
-In case if you need to debug futher and see what's going on.
+- The program: `~/.pi/agent/bin/pi-web`, or `/usr/local/bin/pi-web` for an installation without pi. `pi-web -version` prints its version.
+- A state file while it runs: `~/.pi/agent/pi-web/pi-web-state.json`, with the port, the process ID and the Tailscale address.
+- An answer on `http://127.0.0.1:31415`. HTTP 401 is fine: it means that a token is set.
+- The folder `~/.pi/agent/sessions`. pi-web exits with an error until pi has created it.
+- The environment file `~/.config/pi-web/env`, with `PI_WEB_TOKEN` and a `PATH` that contains `pi`.
+
+**How it is started**
+
+| System | Started by | Log |
+|---|---|---|
+| macOS | launchd, [com.pi-web.plist](https://raw.githubusercontent.com/ygncode/pi-web/main/init/com.pi-web.plist) | `/tmp/pi-web.error.log` |
+| Linux | systemd user service, [pi-web.service](https://raw.githubusercontent.com/ygncode/pi-web/main/init/pi-web.service) | `journalctl --user -u pi-web.service` |
+| Windows | Run key, `~/.config/pi-web/pi-web-start.vbs` | None |
+
+**Checks, in this order**
+
+1. Is the process running, and what are the last lines of the log?
+2. Does the port belong to pi-web, or to another program?
+3. Can the service find `pi`? Compare `PATH` in the environment file with `command -v pi`.
+4. If only other devices cannot connect: does `tailscale status` work, does `tailscale serve status` list the port, and are MagicDNS and HTTPS enabled at `https://login.tailscale.com/admin/dns`? On Linux, `tailscale serve` can need `sudo tailscale set --operator=$USER`.
+5. If a model is missing: is its login a variable that is only in the shell's own files? It then has to be in the environment file as well.
+
+A restart of pi-web stops the runs it started. If you are one of them, tell the user to restart it with `/pi-web restart` instead.
+
+[Fix common problems](troubleshooting.md) has the solutions, and [Options, variables and files](configuration.md) all paths.

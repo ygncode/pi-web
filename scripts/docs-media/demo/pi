@@ -1,0 +1,123 @@
+#!/usr/bin/env node
+// A stand-in for `pi --mode rpc`: no model, no network. It answers a prompt with
+// the run in runs.mjs that matches it, at the speed of a quick model, and writes
+// the session file as pi does. Commands of `really` steps are run, the others not.
+import { execFile } from 'node:child_process';
+import { appendFileSync, readFileSync } from 'node:fs';
+import { basename } from 'node:path';
+import { promisify } from 'node:util';
+import { createInterface } from 'node:readline';
+import { applyChange } from '/demo/apply.mjs';
+import { LIVE_RUNS, MODELS } from '/demo/runs.mjs';
+import { assistant, message, text, toolResult } from '/demo/session.mjs';
+
+const THINK_MS = 900;
+const WORD_MS = 34;
+let sessionPath = '';
+let model = MODELS.opus;
+let thinkingLevel = 'medium';
+let stopped = false;
+
+const send = (value) => process.stdout.write(JSON.stringify(value) + '\n');
+const respond = (id, command, data = {}) => send({ type: 'response', id, command, success: true, data });
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const entries = () => readFileSync(sessionPath, 'utf8').trim().split('\n').map((line) => JSON.parse(line));
+const describe = ({ provider, modelId, name, contextWindow }) => ({
+  id: modelId,
+  name,
+  provider,
+  contextWindow,
+  reasoning: true,
+  input: ['text', 'image'],
+});
+
+async function run(prompt) {
+  stopped = false;
+  const cwd = entries()[0].cwd;
+  let parentId = entries().at(-1).id;
+  const add = (made) => {
+    appendFileSync(sessionPath, JSON.stringify(made) + '\n');
+    parentId = made.id;
+  };
+  send({ type: 'agent_start' });
+  add(message(parentId ?? null, Date.now(), { role: 'user', content: [text(prompt)] }));
+  const { steps } = LIVE_RUNS.find(({ matches }) => prompt.toLowerCase().includes(matches.toLowerCase())) ?? {
+    steps: [{ text: text('Done.') }],
+  };
+  for (const make of steps) {
+    if (stopped) break;
+    const step = typeof make === 'function' ? make({ prompt, sessionId: basename(sessionPath) }) : { ...make };
+    await wait(THINK_MS);
+    if (step.text) {
+      for (const word of step.text.text.split(/(?<= )/)) {
+        send({ type: 'message_update', assistantMessageEvent: { type: 'text_delta', delta: word } });
+        await wait(WORD_MS);
+      }
+      add(assistant(parentId, Date.now(), [step.text], model));
+      send({ type: 'message_update', assistantMessageEvent: { type: 'text_end', content: step.text.text } });
+      send({ type: 'message_end' });
+      continue;
+    }
+    const toolCall = step.call();
+    add(assistant(parentId, Date.now(), [step.thought, toolCall].filter(Boolean), model));
+    send({ type: 'message_end' });
+    send({ type: 'tool_execution_start', toolName: toolCall.name });
+    await wait(Math.max(step.durationMs, 800));
+    if (step.really) {
+      // Not a blocking call: the command may ask pi-web about this very session.
+      const { stdout } = await promisify(execFile)('sh', ['-c', toolCall.arguments.command], {
+        cwd,
+        env: { ...process.env, PI_SESSION_FILE: sessionPath },
+      });
+      step.output = stdout.trim() || '(no output)';
+    }
+    if (step.change) applyChange(cwd, step.change);
+    add(toolResult(parentId, Date.now(), toolCall, step));
+  }
+  send({ type: 'turn_end' });
+  send({ type: 'agent_end' });
+  send({ type: 'agent_settled' });
+}
+
+const commands = {
+  switch_session: ({ sessionPath: path }) => {
+    sessionPath = path;
+    const last = entries().findLast(({ type }) => type === 'model_change');
+    if (last) commands.set_model(last);
+  },
+  get_state: () => ({ model: describe(model), thinkingLevel, isCompacting: false }),
+  set_model: ({ provider, modelId }) => {
+    model = Object.values(MODELS).find((each) => each.provider === provider && each.modelId === modelId) ?? model;
+    return describe(model);
+  },
+  set_thinking_level: ({ level }) => {
+    thinkingLevel = level;
+    return { thinkingLevel };
+  },
+  abort: () => void (stopped = true),
+  get_commands: () => ({
+    commands: [
+      { name: 'release-notes', description: 'Draft release notes from the last tag', source: 'prompt' },
+      { name: 'review', description: 'Review the current branch', source: 'prompt' },
+      { name: 'skill:pi-web', description: 'Control pi-web from a session', source: 'skill' },
+      { name: 'skill:trail-data', description: 'Import and check trail data', source: 'skill' },
+    ],
+  }),
+  get_available_models: () => ({ models: Object.values(MODELS).map(describe) }),
+};
+
+createInterface({ input: process.stdin })
+  .on('line', (line) => {
+    if (!line.trim()) return;
+    const command = JSON.parse(line);
+    if (command.type === 'prompt') {
+      respond(command.id, 'prompt', { disposition: 'started' });
+      run(command.message).catch((error) => {
+        console.error(error);
+        process.exit(1);
+      });
+      return;
+    }
+    respond(command.id, command.type, commands[command.type]?.(command) ?? {});
+  })
+  .on('close', () => process.exit(0));

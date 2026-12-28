@@ -1,10 +1,8 @@
-# Keyboard Shortcuts
+# Keyboard shortcuts
 
-## Session page (`/session?id=...`)
+`⌘/` or `Ctrl+/` shows the most important shortcuts in pi-web itself. This page has all of them. They cannot be changed yet; that is [planned](roadmap.md).
 
-Opening pi-web (`/`) goes straight to your most recent session, so these are the shortcuts you use everywhere.
-
-### Page scrolling (vim-style)
+## Page scrolling (vim-style)
 
 These work when focus is **not** in an input, textarea, or contenteditable element.
 
@@ -17,7 +15,7 @@ These work when focus is **not** in an input, textarea, or contenteditable eleme
 | `I` (Shift+I) | Focus the chat composer textarea |
 | `Escape` | Blur the active input so j/k navigation works |
 
-### Sidebar & navigation
+## Sidebar & navigation
 
 | Shortcut | Context | Action |
 |----------|---------|--------|
@@ -30,22 +28,22 @@ These work when focus is **not** in an input, textarea, or contenteditable eleme
 | `⌘⇧L` / `Ctrl+Shift+L` | Page-level | Cycle to the next theme (Dark → Light → Nord → Dracula → Christmas 2026 → New Year 2027 → Custom → your own themes) |
 | `⌘⇧N` / `Ctrl+Shift+N` | Page-level | Toggle the right sidebar (scratchpad, annotations, artifacts) |
 
-> `⌘K` and `⌘T` are also browser shortcuts (focus address bar / new tab). The browser may intercept them unless focus is inside a text input.
+> Some browsers keep `⌘T` and `⌘K` for themselves.
 
-### Chat composer
+## Chat composer
 
 | Shortcut | Context | Action |
 |----------|---------|--------|
-| `Enter` | Chat textarea | Submit message (queues it if pi is still working) |
+| `Enter` | Chat textarea | Submit message (queues it if pi is still working). On a phone or tablet it starts a new line |
 | `Ctrl+Enter` / `⌘Enter` | Chat textarea | Steer the current response with this message |
 | `Shift+Enter` | Chat textarea | Insert newline |
 | `Shift+Tab` | Chat textarea | Cycle to next thinking level (`off` → `minimal` → … → `xhigh` → `off`) |
 | `Ctrl+I` | Chat textarea | Open model selector popup (type to filter, Enter to select, focus returns to textarea) |
 | `Ctrl+L` | Chat textarea | Open the context popover with **Compact context** selected. `Enter` compacts, `Escape` goes back to the textarea |
 
-> `Ctrl+L` is `Ctrl` on macOS too; `⌘L` stays the browser's address bar. Before compaction arrived, `Ctrl+L` was a second shortcut for the model selector.
+> `Ctrl+L` is `Ctrl` on macOS too; `⌘L` stays the browser's address bar.
 
-### Slash-command and @mention popups
+## Slash-command and @mention popups
 
 | Shortcut | Context | Action |
 |----------|---------|--------|
@@ -55,7 +53,7 @@ These work when focus is **not** in an input, textarea, or contenteditable eleme
 | `Enter` / `Tab` | Popup open | Insert the highlighted item |
 | `Escape` | Popup open | Close the popup |
 
-### Queued messages
+## Queued messages
 
 These work while the queue panel is showing and the chat textarea is empty (or focus is outside any input).
 
@@ -67,18 +65,18 @@ These work while the queue panel is showing and the chat textarea is empty (or f
 | `Backspace` / `Delete` | Remove the highlighted message |
 | `Escape` | Leave the queue and return to the textarea |
 
-### Entry visibility toggles
+## Entry visibility toggles
 
-`t`, `o` and `p` work only while the activity view is off.
+These work when focus is **not** in an input or text field. `t`, `o` and `p` work only while the [activity view](follow-work.md) is off.
 
-| Shortcut | Context | Action |
-|----------|---------|--------|
-| `a` | When focus is **not** in an input/textarea | Turn the activity view on or off |
-| `t` | When focus is **not** in an input/textarea | Toggle thinking visibility |
-| `o` | When focus is **not** in an input/textarea | Toggle tools visibility |
-| `p` | When focus is **not** in an input/textarea | Toggle tool outputs |
+| Shortcut | Action |
+|----------|--------|
+| `a` | Turn the activity view on or off |
+| `t` | Toggle thinking visibility |
+| `o` | Toggle tools visibility |
+| `p` | Toggle tool outputs |
 
-### Palettes, menus & sheets
+## Palettes, menus & sheets
 
 | Shortcut | Context | Action |
 |----------|---------|--------|

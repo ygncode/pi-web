@@ -1,0 +1,71 @@
+# Open pi-web from another device
+
+pi-web listens only on your own computer. To open it from somewhere else, use one of these:
+
+| Way | Good for | HTTPS | Notifications on a phone |
+|---|---|---|---|
+| [Tailscale](#tailscale) (recommended) | Your own devices, anywhere | Yes | Yes |
+| [Your home or office network](#your-local-network) | A quick look from the next room | No | No |
+| [SSH tunnel](#ssh-tunnel) | A server you already reach over SSH | No | No |
+
+> Whoever can open pi-web can make pi run commands on that computer. Keep the token secret, and do not put pi-web on the public internet. [More about security](security.md)
+
+## Tailscale
+
+[Tailscale](https://tailscale.com) connects your devices in a private network. pi-web uses **Tailscale Serve** to get an HTTPS address there, which only devices in your network can open.
+
+1. Install Tailscale on both devices and sign in.
+2. In the [DNS settings of the admin console](https://login.tailscale.com/admin/dns), enable MagicDNS and HTTPS Certificates.
+3. In pi, type `/pi-web restart`.
+4. Type `/remote` for a code to scan, or `/pi-web status` for the address.
+5. If the address does not open, run `tailscale serve status` in a terminal. It has to list port 31415. If it does not, one of the steps above is missing.
+
+The address looks like `https://your-computer.your-network.ts.net:31415`. pi-web sets it up at every start, as long as Tailscale is running and a token is set. The installer creates a token for you.
+
+**On macOS**, open the Tailscale app, approve what it asks for and sign in before you restart pi-web.
+
+**On Linux**, `tailscale serve` can need permission. Give it to your user once:
+
+```bash
+sudo tailscale set --operator=$USER
+```
+
+**The port is taken?** If Tailscale already serves something else on port 31415, pi-web leaves it alone and says so in its log. [Change the port of pi-web](configuration.md#change-the-port).
+
+## Your local network
+
+Start pi-web on the address your computer has in the network, with a token:
+
+```bash
+TOKEN=$(openssl rand -hex 16); echo "Token: $TOKEN"
+PI_WEB_TOKEN=$TOKEN ~/.pi/agent/bin/pi-web --host 192.168.1.50
+```
+
+Then open `http://192.168.1.50:31415` on the other device and enter the token.
+
+- Without a token, pi-web refuses to start on such an address. `--insecure` turns that check off. Anyone in the network can then run commands on your computer, so use it only for tests.
+- The connection is not encrypted. Do this only in a network you trust.
+- Stop the pi-web that runs in the background first, with `/pi-web stop`.
+
+## SSH tunnel
+
+If you can reach a computer over SSH, you need nothing else:
+
+```bash
+ssh -L 31415:127.0.0.1:31415 you@your-server
+```
+
+While that connection is open, `http://127.0.0.1:31415` on your computer shows the pi-web of the server. If you run pi-web on both, use another first port, such as `-L 31500:127.0.0.1:31415`.
+
+## The access token
+
+The token is in `~/.config/pi-web/env` as `PI_WEB_TOKEN`.
+
+| In pi | What it does |
+|---|---|
+| `/pi-web token` | Shows the token |
+| `/pi-web set-token NEW` | Changes it. Run `/pi-web restart` afterwards |
+
+A browser asks for the token once and remembers it for 30 days. After you change it, every device has to enter the new one. That is also how you lock out a lost phone.
+
+Scripts can send the token as a header, `Authorization: Bearer TOKEN` or `X-Pi-Token: TOKEN`. For most scripts, [pi-web-ctl](pi-web-ctl.md) is easier.
