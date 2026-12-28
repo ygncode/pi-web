@@ -11,7 +11,7 @@ It has to be an agent that can run commands there, such as pi itself. A chat web
 
 ## Notes for the agent
 
-The user installed pi-web with `pi install npm:@ygncode/pi-web@beta`. That runs [install.sh](https://raw.githubusercontent.com/ygncode/pi-web/main/install.sh), or [install.ps1](https://raw.githubusercontent.com/ygncode/pi-web/main/install.ps1) on Windows. Tell the user what is wrong and what you want to do about it, and wait for their agreement before you change anything. Never print the value of `PI_WEB_TOKEN` or of other variables in the environment file.
+The user installed pi-web with `pi install npm:@ygncode/pi-web@beta`. That runs [install.sh](https://raw.githubusercontent.com/ygncode/pi-web/main/install.sh), or [install.ps1](https://raw.githubusercontent.com/ygncode/pi-web/main/install.ps1) on Windows, but **not with npm 12**, see below. Tell the user what is wrong and what you want to do about it, and wait for their agreement before you change anything. Never print the value of `PI_WEB_TOKEN` or of other variables in the environment file.
 
 **What a working installation has**
 
@@ -20,6 +20,18 @@ The user installed pi-web with `pi install npm:@ygncode/pi-web@beta`. That runs 
 - An answer on `http://127.0.0.1:31415`. HTTP 401 is fine: it means that a token is set.
 - The folder `~/.pi/agent/sessions`. pi-web exits with an error until pi has created it.
 - The environment file `~/.config/pi-web/env`, with `PI_WEB_TOKEN` and a `PATH` that contains `pi`.
+
+**With npm 12, the program is missing or old**
+
+Check `npm -v`. npm 12 does not run a package's installer until the user approves it, although pi says "Installed". These commands approve the installed version and run the installer. They were tested on Linux only:
+
+```bash
+cd ~/.pi/agent/npm
+npm install-scripts approve @ygncode/pi-web
+npm rebuild @ygncode/pi-web
+```
+
+They restart pi-web if it is running, and have to be repeated after each update. For an installation with `pi install -l`, use the project's `.pi/npm` folder.
 
 **How it is started**
 
@@ -31,11 +43,12 @@ The user installed pi-web with `pi install npm:@ygncode/pi-web@beta`. That runs 
 
 **Checks, in this order**
 
-1. Is the process running, and what are the last lines of the log?
-2. Does the port belong to pi-web, or to another program?
-3. Can the service find `pi`? Compare `PATH` in the environment file with `command -v pi`.
-4. If only other devices cannot connect: does `tailscale status` work, does `tailscale serve status` list the port, and are MagicDNS and HTTPS enabled at `https://login.tailscale.com/admin/dns`? On Linux, `tailscale serve` can need `sudo tailscale set --operator=$USER`.
-5. If a model is missing: is its login a variable that is only in the shell's own files? It then has to be in the environment file as well.
+1. Is the program there, and is it the version of the package? If not, check for npm 12.
+2. Is the process running, and what are the last lines of the log?
+3. Does the port belong to pi-web, or to another program?
+4. Can the service find `pi`? Compare `PATH` in the environment file with `command -v pi`.
+5. If only other devices cannot connect: does `tailscale status` work, does `tailscale serve status` list the port, and are MagicDNS and HTTPS enabled at `https://login.tailscale.com/admin/dns`? On Linux, `tailscale serve` can need `sudo tailscale set --operator=$USER`.
+6. If a model is missing: is its login a variable that is only in the shell's own files? It then has to be in the environment file as well.
 
 A restart of pi-web stops the runs it started. If you are one of them, tell the user to restart it with `/pi-web restart` instead.
 
