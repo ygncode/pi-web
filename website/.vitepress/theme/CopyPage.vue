@@ -5,7 +5,7 @@ import { Check, Copy } from '@lucide/vue'
 import AskAi from './AskAi.vue'
 
 // Copies the page as Markdown, for an AI chat or a note.
-const { theme, page } = useData()
+const { theme, page, frontmatter } = useData()
 const url = computed(() => withBase(`/${page.value.relativePath}`))
 const hasCopied = ref(false)
 
@@ -31,7 +31,7 @@ async function copy() {
 </script>
 
 <template>
-  <div v-if="theme.ui && !page.isNotFound" class="page-tools">
+  <div v-if="theme.ui && !page.isNotFound && !frontmatter.post" class="page-tools">
     <button type="button" @click="copy">
       <component :is="hasCopied ? Check : Copy" :size="14" aria-hidden="true" />
       <span aria-live="polite">{{ hasCopied ? theme.ui.copied : theme.ui.copyPage }}</span>

@@ -3,6 +3,10 @@
     "width": 1280,
     "height": 800
   },
+  "cat": {
+    "width": 1280,
+    "height": 800
+  },
   "commands": {
     "width": 706,
     "height": 547

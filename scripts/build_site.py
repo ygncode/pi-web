@@ -7,20 +7,24 @@ build_userdocs.py. This script writes the generated, gitignored srcDir from it:
   *.md        one page each (README -> guide)
   site.json   sidebar groups, page titles and descriptions, texts of the theme
   hero.json   the home page
+  news/*.md   the posts of the news page, English only (see docs/dev/website.md)
 
 English is complete. Another language shows the pages it has, with a note on those
 made from an older English text, and links to English for the others. It gets the
 grouped sidebar and the theme's extras once it has a site.json.
 
 It also writes each page as Markdown (guide.md, es/guide.md, ...) for AI tools, and
-llms.txt and llms-full.txt for English.
+llms.txt and llms-full.txt for English. The news also get an RSS feed.
 """
 
 import html
 import json
 import re
 import shutil
+from datetime import date, datetime, timezone
+from email.utils import format_datetime
 from pathlib import Path
+from xml.sax.saxutils import escape
 
 from build_userdocs import LANGS, is_up_to_date, read_sources
 
@@ -29,9 +33,12 @@ SITE = ROOT / "website"
 SRC = SITE / "src"
 USER_DOCS = ROOT / "user-docs"
 ASSETS = USER_DOCS / "assets"
+NEWS = USER_DOCS / "en" / "news"
 LOCALES_JSON = SITE / ".vitepress" / "locales.generated.json"
+NEWS_JSON = SITE / ".vitepress" / "news.generated.json"
 
 SITE_URL = "https://ygncode.github.io/pi-web"
+RELEASE_URL = "https://github.com/ygncode/pi-web/releases/tag"
 PACKAGE_URL = "https://pi.dev/packages/@ygncode/pi-web?name=pi-web"
 
 # BCP-47 tags for the <html lang> attribute, keyed by user-docs dir name.
@@ -213,6 +220,168 @@ def home_page(code: str) -> str:
     return front_matter(fields)
 
 
+POST_FIELDS = {"title", "date", "summary", "version", "guide", "featured"}
+
+
+def read_post(path: Path) -> dict:
+    """A news post: the fields of its front matter, slug, body and first picture."""
+
+    def fail(problem: str):
+        raise SystemExit(f"News post {path.name}: {problem}. See docs/dev/website.md")
+
+    match = re.match(r"---\n(.*?)\n---\n(.*)", path.read_text(), re.DOTALL)
+    if not match:
+        fail("it has to start with front matter between two lines of ---")
+    post = {}
+    for line in filter(str.strip, match[1].split("\n")):
+        key, _, value = line.partition(":")
+        if key not in POST_FIELDS:
+            fail(f'unknown field "{key}", use {", ".join(sorted(POST_FIELDS))}')
+        post[key] = re.sub(r'^"(.*)"$', r"\1", value.strip())
+    if missing := [key for key in ("title", "date", "summary") if not post.get(key)]:
+        fail(f"{', '.join(missing)} missing in the front matter")
+    try:
+        day = date.fromisoformat(post["date"])
+    except ValueError:
+        fail(f'"{post["date"]}" is not a date like 2026-12-28')
+    if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", path.stem):
+        fail("the file name is the address, use lowercase letters, digits and hyphens")
+    if post.get("version") and not re.fullmatch(r"v\d+\.\d+\.\d+(-beta(\.\d+)?)?", post["version"]):
+        fail(f'version "{post["version"]}" is not a tag like v0.0.1-beta.49')
+    if post.get("guide") and post["guide"] not in DOC_ORDER:
+        fail(f'there is no guide "{post["guide"]}" in site.json')
+    if post.get("featured", "true") != "true":
+        fail("featured can only be true, leave it out otherwise")
+    body = match[2].strip()
+    picture = re.search(r"!\[([^\]]*)\]\(\.\./\.\./assets/media/([a-z-]+)-dark\.webp\)", body)
+    if picture and picture[2] not in MEDIA_SIZES:
+        fail(f"{picture[2]} is not in user-docs/assets/media/sizes.json")
+    if post.get("featured") and not picture:
+        fail("a featured post needs a picture")
+    return {
+        **post,
+        "slug": path.stem,
+        "dateText": f"{day:%B} {day.day}, {day.year}",
+        "body": body,
+        "picture": picture and {"name": picture[2], "alt": picture[1], **MEDIA_SIZES[picture[2]]},
+    }
+
+
+def read_posts() -> list[dict]:
+    """The posts, newest first. On the same day, the newer version is first."""
+
+    def age(post: dict) -> tuple:
+        return post["date"], [int(number) for number in re.findall(r"\d+", post.get("version", ""))], post["slug"]
+
+    posts = sorted(map(read_post, NEWS.glob("*.md")), key=age, reverse=True)
+    if not any(post.get("featured") for post in posts):
+        raise SystemExit("News: no post in user-docs/en/news has featured: true")
+    return posts
+
+
+def post_page(posts: list[dict], index: int) -> str:
+    """A post for VitePress. The theme draws its date and version from the front matter."""
+    post = posts[index]
+
+    def neighbour(at: int) -> dict | bool:
+        return {"text": posts[at]["title"], "link": f"/news/{posts[at]['slug']}"} if 0 <= at < len(posts) else False
+
+    fields = front_matter(
+        {
+            "title": post["title"],
+            "titleTemplate": ":title | pi-web",
+            "description": post["summary"],
+            "sidebar": False,
+            "aside": False,
+            "prev": neighbour(index + 1),
+            "next": neighbour(index - 1),
+            "post": {key: post.get(key) for key in ("date", "dateText", "version")},
+        }
+    )
+    body = post["body"].replace("](../../assets/", "](../assets/").replace("](../README.md", "](../guide.md")
+    links = [f"[{text}]({link})" for text, link in post_links(post, "../{}.md")]
+    note = '<p class="post-note">Guides and pictures show the newest pi-web, so they can differ from this post.</p>'
+    parts = [
+        f"# {post['title']}",
+        f'<p class="post-summary">{html.escape(post["summary"])}</p>',
+        transform(body, "en"),
+        "\n".join(f"- {link}" for link in links),
+        note if post.get("guide") or post["picture"] else "",
+    ]
+    return fields + "\n" + "\n\n".join(filter(None, parts)) + "\n"
+
+
+def post_links(post: dict, guide_url: str) -> list[tuple[str, str]]:
+    links = []
+    if doc := post.get("guide"):
+        links.append((f"Guide: {EN_SITE['pages'][doc]['nav']}", guide_url.format(page_name(doc))))
+    if version := post.get("version"):
+        links.append((f"Release notes of {version}", f"{RELEASE_URL}/{version}"))
+    return links
+
+
+def post_markdown(post: dict) -> str:
+    """A post for AI tools, with links that work from its own address."""
+    body = re.sub(r"\]\(([a-z0-9-]+)\.md", rf"]({SITE_URL}/news/\1.md", post["body"])
+    body = body.replace("](../../assets/", "](../assets/")
+    body = re.sub(r"\]\(\.\./([A-Za-z-]+\.md)", r"](\1", body)
+    links = "\n".join(f"- [{text}]({url})" for text, url in post_links(post, SITE_URL + "/{}.md"))
+    return plain_markdown(
+        f"# {post['title']}\n\n{post['dateText']}\n\n{post['summary']}\n\n{body}\n\n{links}", "en"
+    )
+
+
+def news_feed(posts: list[dict]) -> str:
+    # Noon, so that it is the same day in nearly every time zone.
+    def rfc_date(post: dict) -> str:
+        return format_datetime(datetime.fromisoformat(f"{post['date']}T12:00:00").replace(tzinfo=timezone.utc), usegmt=True)
+
+    items = "".join(
+        f"""
+    <item>
+      <title>{escape(post["title"])}</title>
+      <link>{SITE_URL}/news/{post["slug"]}</link>
+      <guid>{SITE_URL}/news/{post["slug"]}</guid>
+      <pubDate>{rfc_date(post)}</pubDate>
+      <description>{escape(post["summary"])}</description>
+    </item>"""
+        for post in posts
+    )
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>pi-web news</title>
+    <link>{SITE_URL}/news/</link>
+    <description>{escape(EN_SITE["news"]["description"])}</description>
+    <language>en</language>
+    <lastBuildDate>{rfc_date(posts[0])}</lastBuildDate>
+    <atom:link href="{SITE_URL}/news/feed.xml" rel="self" type="application/rss+xml"/>{items}
+  </channel>
+</rss>
+"""
+
+
+def write_news(public: Path) -> None:
+    posts = read_posts()
+    news = EN_SITE["news"]
+    (SRC / "news").mkdir()
+    (public / "news").mkdir()
+    for index, post in enumerate(posts):
+        (SRC / "news" / f"{post['slug']}.md").write_text(post_page(posts, index))
+        (public / "news" / f"{post['slug']}.md").write_text(post_markdown(post))
+    fields = {"layout": "news-page", "sidebar": False, "titleTemplate": False}
+    (SRC / "news" / "index.md").write_text(
+        front_matter({**fields, "title": news["title"], "description": news["description"]})
+    )
+    (public / "news" / "feed.xml").write_text(news_feed(posts))
+    entries = [f"- {post['date']}: [{post['title']}]({SITE_URL}/news/{post['slug']}.md): {post['summary']}" for post in posts]
+    (public / "news.md").write_text("\n".join([f"# {news['heading']}", "", news["text"], "", *entries, ""]))
+    listed = ("slug", "title", "date", "dateText", "summary", "featured", "picture")
+    NEWS_JSON.write_text(
+        json.dumps([{key: post.get(key) for key in listed} for post in posts], ensure_ascii=False, indent=2) + "\n"
+    )
+
+
 def sidebar_for(code: str, titles: dict, site: dict | None) -> list:
     def item(doc: str) -> dict:
         if doc in titles:
@@ -256,10 +425,15 @@ def build_locale(code: str) -> dict:
 
     ui = (site or EN_SITE)["ui"]
     docs_link = {"text": ui["docs"], "link": slug(code, "README")}
+    # The news are in English only.
+    news_link = {"text": ui.get("news", EN_SITE["ui"]["news"]), "link": "/news/"}
     if code == "en":
-        docs_link["activeMatch"] = "^(?!/$)"
+        docs_link["activeMatch"] = "^/(?!$|news/)"
+        news_link["activeMatch"] = "^/news/"
+    else:
+        news_link["text"] += " (EN)"
     theme = {
-        "nav": [docs_link, {"text": ui["package"], "link": PACKAGE_URL}],
+        "nav": [docs_link, news_link, {"text": ui["package"], "link": PACKAGE_URL}],
         "sidebar": sidebar_for(code, titles, site),
         "pages": [page_name(doc) for doc in titles],
         "outline": {"label": ui["onThisPage"]},
@@ -302,6 +476,7 @@ def write_llms_files(public: Path) -> None:
         "## Optional",
         "",
         f"- [All pages in one file]({SITE_URL}/llms-full.txt)",
+        f"- [News]({SITE_URL}/news.md): what was new in pi-web, by date. The pages above describe the newest version",
         "- [Source code](https://github.com/ygncode/pi-web): Go server, Svelte web app, MIT license",
         "- [Release notes](https://github.com/ygncode/pi-web/releases)",
         "",
@@ -323,6 +498,7 @@ def main() -> None:
             entry["link"] = f"/{code}/"
         locales["root" if code == "en" else code] = entry
     write_llms_files(public)
+    write_news(public)
 
     LOCALES_JSON.write_text(json.dumps(locales, ensure_ascii=False, indent=2) + "\n")
     print(f"Assembled VitePress src at {SRC.relative_to(ROOT)} ({len(LANGS)} locales)")
