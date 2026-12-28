@@ -110,9 +110,18 @@ Here is the Markdown to translate (begin your output directly with the translate
 MEANINGS = """- What some words mean here:
   - run (noun): one time that pi works on something, from start to end. Use a noun for one execution, as in software; never the word for moving on foot, a road, or the command "run!". This holds also if the app's button for the list of runs has such a word.
   - approval: permission from the user. "Not your approval" means that the user has not agreed to anything by it.
-  - "the work is done": the work is finished.
+  - "the work is done": the work is finished. Write a full clause with a verb for finishing.
+  - merged work: the changes have already been merged. The work is merged, not the session.
+  - on either: whichever of the two arrives, not both together.
+  - analytics: collecting data about how people use pi-web. Not analysis in general.
+  - preview: a view of the file itself, not an example.
+  - what I want to use it for: the purpose, not the place.
+  - Run key: a key of the Windows registry, not of a keyboard.
+  - "they stay there", about a model on your own computer: the messages and files stay on the computer. Name them.
+  - its login (of a model): the credential, such as a key or token.
   - session: one saved conversation with pi. Not a period of time.
-  - weekday: Monday to Friday, without Saturday.
+  - weekday, in a sentence: write "Monday to Friday", because many languages have no word that leaves out the weekend.
+  - Runs as a table heading over times: when it runs, not a list or a number of runs.
   - how often: at which interval, not how many times in total.
   - to lock out a phone: that phone can no longer open pi-web. The phone itself is not blocked.
   - set up: install and configure.
@@ -161,12 +170,17 @@ def app_names(doc: str, body: str, code: str) -> str:
     choices: dict[str, Counter] = {}
     for key, text in english.items():
         name, word = text.removesuffix(" (cron)"), translated.get(key, "")
-        if name.endswith(" {name}") and word.endswith(" {name}"):
-            name, word = name.removesuffix(" {name}"), word.removesuffix(" {name}")
+        if name.endswith(" {name}"):
+            name = name.removesuffix(" {name}")
+            word = word.removeprefix("{name} ").removesuffix(" {name}").replace("{name}", "…")
         if name in in_bold and word:
             # On the page about machines, the words of that part of the app count.
             choices.setdefault(name, Counter())[word] += 100 if key.startswith(f"{doc}.") else 1
-    names = [f"  - {text} = {found.most_common(1)[0][0]}" for text, found in sorted(choices.items())]
+    names = []
+    for text, found in sorted(choices.items()):
+        likely = [word for word, count in found.most_common() if count > found.total() / 10]
+        note = " (choose: a button that does it, or the name of a place)" if len(likely) > 1 else ""
+        names.append(f"  - {text} = {' / '.join(likely[:3])}{note}")
     terms = [f"  - {word} = {translated[key]}" for word, key in APP_TERMS.items() if key in translated]
     english_site, site = (json.loads((DOCS_DIR / each / "site.json").read_text())["pages"] for each in ("en", code))
     pages = [f"  - {english_site[doc]['nav']} = {site[doc]['nav']}" for doc in DOCS if f"]({doc}.md" in body]

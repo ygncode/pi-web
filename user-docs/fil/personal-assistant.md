@@ -1,6 +1,6 @@
 # Gawing personal assistant mo ang pi
 
-Hindi lang pagsusulat ng code ang kaya ng pi. Bigyan mo ito ng sariling folder at paglalarawan ng trabaho nito, at may assistant ka na tumatakbo sa computer mo, gumagamit ng model na pinili mo at gumagana mula sa phone mo.
+Higit pa sa pagsusulat ng code ang kayang gawin ng pi. Bigyan ito ng sarili nitong folder at paglalarawan ng trabaho nito, at may assistant ka nang tumatakbo sa computer mo, gumagamit ng modelong pinili mo, at gumagana mula sa telepono mo.
 
 ## I-set up ito
 
@@ -10,9 +10,9 @@ Hindi lang pagsusulat ng code ang kaya ng pi. Bigyan mo ito ng sariling folder a
 mkdir ~/assistant
 ```
 
-### 2. Ilarawan ang assistant mo
+### 2. Ilarawan ang iyong assistant
 
-Gumawa ng file na `AGENTS.md` ang pangalan sa folder na iyon. Binabasa ito ng pi sa simula ng bawat session doon.
+Gumawa ng file na `AGENTS.md` sa folder na iyon. Binabasa ito ng pi sa simula ng bawat session doon.
 
 ```markdown
 # My assistant
@@ -37,45 +37,45 @@ and remember things.
 
 Sa pi-web, buksan ang **Pamahalaan ang mga Proyekto**, ilagay ang `~/assistant` sa ilalim ng **Magrehistro ng folder** at piliin ang **Idagdag**. Pagkatapos, buksan ang menu sa tabi ng folder sa sidebar, piliin ang **Bago** at mag-hello.
 
-### 4. Ilagay ito sa phone mo
+### 4. Ilagay ito sa telepono mo
 
-I-set up ang [pi-web sa phone mo](phone.md) at idagdag ito sa home screen.
+I-set up ang [pi-web sa telepono mo](phone.md) at idagdag ito sa home screen.
 
-> **Gumagamit ka ba ng `APPEND_SYSTEM.md`?** Sinabi ng mga naunang bersyon ng page na ito na ilagay ang file na iyon sa folder. Hindi ito binabasa ng pi roon. Palitan ang pangalan nito ng `AGENTS.md`. Kung gusto mong nasa mismong system prompt ang text, ilipat ang file sa `.pi/APPEND_SYSTEM.md`, buksan ang pi nang isang beses sa folder na iyon sa terminal at i-type ang `/trust`: binabalewala ng pi ang file na iyon sa folder na hindi mo pinagkatiwalaan.
+> **Gumagamit ka ba ng `APPEND_SYSTEM.md`?** Sinabi ng mga naunang bersiyon ng page na ito na ilagay ang file na iyon sa folder. Hindi ito binabasa ng pi roon. Palitan ang pangalan nito ng `AGENTS.md`. Kung gusto mong nasa system prompt mismo ang teksto, ilipat ang file sa `.pi/APPEND_SYSTEM.md`, buksan ang pi nang isang beses sa folder na iyon sa terminal at i-type ang `/trust`: binabalewala ng pi ang file na iyon sa folder na hindi mo pa pinagkatiwalaan.
 
-## Bigyan ito ng malalaman
+## Bigyan ito ng mga dapat nitong malaman
 
-Makakatulong ang lahat ng nasa folder: mga note, listahan, dokumento. Binubuksan ng pi ang mga file kapag kailangan nito. Banggitin ang mahahalaga sa `AGENTS.md` para alam nitong naroon ang mga iyon.
+Makakatulong ang lahat ng nasa folder: mga tala, listahan, dokumento. Binubuksan ng pi ang mga file kapag kailangan nito. Banggitin ang mahahalaga sa `AGENTS.md`, para alam nitong naroon ang mga iyon.
 
 | Assistant para sa | Magandang ilagay sa folder |
 |---|---|
-| Pagpaplano | Mga gawain, appointment, goal |
-| Bahay | Listahan ng bibilhin, mga gustong kainin ng bawat isa, mga manual |
-| Pag-aaral | Mga note sa kurso, listahan ng mga paksa, kung paano mo gustong ipaliwanag ang mga bagay |
-| Pagsusulat | Mga text na ipinagmamalaki mo, mga note tungkol sa estilo mo |
+| Pagpaplano | Mga gawain, appointment, layunin |
+| Sa bahay | Listahan ng bibilhin, mga gustong kainin ng bawat isa, mga manual |
+| Pag-aaral | Mga tala sa kurso, listahan ng mga paksa, kung paano mo gustong ipaliwanag ang mga bagay |
+| Pagsusulat | Mga tekstong ipinagmamalaki mo, mga tala tungkol sa estilo mo |
 
 Para ikonekta ito sa kalendaryo o ibang serbisyo, magdagdag ng [MCP server](models-and-mcp.md#add-an-mcp-server).
 
-## Hayaan itong magtrabaho nang kusa
+## Hayaan itong magtrabaho nang mag-isa
 
 Gumamit ng [iskedyul](schedules.md) para sa mga bagay na paulit-ulit:
 
-> Tuwing Lunes hanggang Biyernes nang 7:00, basahin ang tasks.md at calendar.md, at sabihin sa akin kung ano ang mahalaga ngayong araw.
+> Mula Lunes hanggang Biyernes nang 7:00, basahin ang tasks.md at calendar.md, at sabihin sa akin kung ano ang mahalaga ngayong araw.
 
-Nagsisimula ang iskedyul ng bagong session sa bawat pagkakataon. Dapat nasa file ang anumang kailangang matandaan ng assistant.
+Bagong session ang sinisimulan ng iskedyul sa bawat pagkakataon. Ang dapat matandaan ng assistant ay kailangang nasa isang file.
 
 ## Hayaan itong pamahalaan ang pi-web
 
 Puwede mo itong utusan sa sarili mong salita:
 
 - "Paalalahanan mo ako tuwing Biyernes nang alas-singko na isulat ang report ko."
-- "Magsimula ka ng session sa ~/blog at ipa-draft doon ang post para sa linggong ito."
-- "Isulat mo ito sa mga note."
-- "Ilipat mo ang pi-web sa dark mode."
+- "Magsimula ng session sa ~/blog at ipa-draft dito ang post ngayong linggo."
+- "Isulat ito sa mga tala."
+- "Ilipat ang pi-web sa dark mode."
 
-[Iba pang kaya nitong gawin](pi-web-ctl.md)
+[Iba pa tungkol sa kaya nitong gawin](pi-web-ctl.md)
 
 ## Mga dapat tandaan
 
-- Kapareho ng sa user mo ang mga karapatan ng assistant sa computer na iyon. Hindi ito limitado sa folder nito.
-- Napupunta sa provider ng model na pinili mo ang mga mensahe mo at ang mga file na binabasa nito. Kung nasa sarili mong computer ang model, doon lang nananatili ang mga iyon.
+- Ang assistant ay may parehong mga karapatan gaya ng user mo sa computer na iyon. Hindi ito limitado sa folder nito.
+- Ang mga mensahe mo at ang mga file na binabasa nito ay napupunta sa provider ng modelong pinili mo. Kapag modelong nasa sarili mong computer ang gamit, nananatili roon ang mga mensahe at file.

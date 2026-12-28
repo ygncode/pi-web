@@ -1,30 +1,30 @@
 # Deja que una sesión gestione las demás
 
-Una sesión de pi puede iniciar otras sesiones, darles trabajo, leer lo que han hecho y enviarles mensajes. Así que puedes hablar con una sola sesión y ella se ocupa del resto.
+Una sesión de pi puede iniciar otras sesiones, encargarles trabajo, leer lo que han hecho y enviarles mensajes. Así puedes hablar con una sola sesión y ella se ocupa del resto.
 
-[![Una sesión inicia otras dos, cada una en su propia carpeta. Ambas le informan y la primera sesión revisa su trabajo](../assets/media/sessions-poster-dark.webp)](../assets/media/sessions-dark.mp4)
+[![Una sesión inicia otras dos, cada una en su carpeta. Ambas le informan y la primera sesión revisa su trabajo](../assets/media/sessions-poster-dark.webp)](../assets/media/sessions-dark.mp4)
 
 Cada sesión que inicia es una sesión normal. Puedes abrirla en la barra lateral, seguir el trabajo y escribirle tú.
 
-## Pídeselo
+## Pídelo
 
-Di qué quieres que se haga y qué quieres recibir a cambio:
+Di qué quieres que se haga y qué quieres recibir de vuelta:
 
-> Dos tareas para la próxima versión: arregla las teselas grises del mapa y escribe una página de ayuda sobre los mapas sin conexión. Inicia una sesión para cada una, en su propio worktree de Git. Revisa su trabajo e infórmame. No hagas merge de nada.
+> Dos trabajos para la próxima versión: arregla las teselas grises del mapa y escribe una página de ayuda sobre los mapas sin conexión. Inicia una sesión para cada uno, en su propio worktree de Git. Revisa su trabajo e infórmame. No hagas merge de nada.
 
 Más ejemplos:
 
-- «Inicia una sesión en ~/code/recipe-box que actualice los paquetes. Avísame cuando pasen sus tests».
-- «¿Qué se está ejecutando ahora mismo? ¿Hay algo atascado?»
-- «Pregúntale a la sesión de las teselas del mapa por qué cambió la caché».
-- «Que otra sesión revise este cambio. No debe editar nada».
-- «Archiva las sesiones cuyo trabajo ya esté en merge. Enséñame antes la lista».
+- "Inicia una sesión en ~/code/recipe-box que actualice los paquetes. Avísame cuando pasen sus tests."
+- "¿Qué se está ejecutando ahora mismo? ¿Hay algo atascado?"
+- "Pregúntale a la sesión de las teselas del mapa por qué cambió la caché."
+- "Que otra sesión revise este cambio. No debe editar nada."
+- "Archiva las sesiones cuyo trabajo ya tenga el merge hecho. Primero enséñame la lista."
 
 Esto funciona en cualquier sesión, gracias a la skill que incluye el [paquete de pi](install.md). Si a pi no se le ocurre usarla, empieza tu mensaje con `/skill:pi-web`.
 
-## Haz buenos encargos
+## Da buenos encargos
 
-Una sesión nueva no sabe nada de tu conversación. Un buen encargo incluye:
+Una sesión nueva no sabe nada de tu conversación. Un buen encargo contiene:
 
 - **La tarea** y por qué importa
 - **El lugar:** la carpeta, la rama y los archivos que cuentan
@@ -32,23 +32,23 @@ Una sesión nueva no sabe nada de tu conversación. Un buen encargo incluye:
 - **El final:** qué tests tienen que pasar
 - **El informe:** qué enviar y a qué sesión
 
-No hace falta que lo escribas tú. Pide a la sesión coordinadora que lo incluya.
+No tienes que escribirlo tú. Pídele a la sesión que gestiona las demás que lo incluya.
 
 ## Cómo llegan los informes
 
 Hay dos formas:
 
-- **La sesión informa por sí sola.** La sesión coordinadora le da su propio ID y la otra le envía un mensaje cuando termina. Mientras tanto, la coordinadora puede acabar su turno. El informe inicia uno nuevo. Es la mejor forma para trabajos largos.
-- **La sesión coordinadora espera.** Envía un mensaje y sigue ocupada hasta que llega la respuesta. Va bien para una pregunta corta.
+- **La sesión informa por sí sola.** La sesión que gestiona le da su propio ID, y la otra le envía allí un mensaje cuando termina. Mientras tanto, la que gestiona puede acabar su turno. El informe inicia uno nuevo. Es la mejor forma para trabajos largos.
+- **La sesión que gestiona espera.** Envía un mensaje y sigue ocupada hasta que llega la respuesta. Va bien para una pregunta corta.
 
-Un mensaje a una sesión que ya está trabajando llega de una de estas dos maneras:
+Un mensaje para una sesión que ya está trabajando llega de una de estas dos formas:
 
 | Envío | Qué hace con él una sesión ocupada |
 |---|---|
-| Normal | Lo recibe durante la ejecución actual, después de los comandos que está ejecutando. Puede cambiar lo que la sesión hace a continuación |
-| Con `--queue` | Lo recibe cuando termina la ejecución actual |
+| Normal | Lo recibe durante la ejecución actual, después de los comandos que está ejecutando. Puede cambiar lo que la sesión haga a continuación |
+| Con `--queue` | Lo recibe cuando ha terminado la ejecución actual |
 
-Los informes deberían usar `--queue`, para no interrumpir. Si la sesión se ejecuta en una terminal o está compactando su contexto, los dos tipos de mensaje esperan. Una sesión inactiva empieza a trabajar con cualquiera de los dos al momento.
+Los informes deberían usar `--queue`, para no interrumpir. Si la sesión se ejecuta en una terminal o está compactando su contexto, los dos tipos esperan. Una sesión inactiva se pone a trabajar enseguida con cualquiera de los dos que le llegue.
 
 ## En tus otras máquinas
 
@@ -56,24 +56,24 @@ Con [varias máquinas](machines.md), una sesión puede iniciar y gestionar sesio
 
 > Inicia una sesión en homelab que compruebe por qué fue lenta la copia de seguridad.
 
-El acceso va en un solo sentido: una sesión de la otra máquina no puede enviar su informe de vuelta. La sesión coordinadora tiene que ir a mirarlo ella o esperar la respuesta.
+El acceso va en un solo sentido: una sesión de la otra máquina no puede enviar su informe de vuelta. La sesión que gestiona tiene que ir a mirarlo allí ella misma, o esperar la respuesta.
 
 ## Antes de iniciar diez
 
-- **Coste:** cada sesión usa tu modelo y sus límites, y cada informe inicia otro turno en la sesión coordinadora. Úsalo para tareas que lo merezcan.
-- **Carga:** cada sesión que trabaja es un proceso aparte, con sus propios tests y compilaciones. pi-web no pone ningún límite. Para la mayoría de los portátiles, dos o tres a la vez son más que suficientes.
+- **Coste:** cada sesión usa tu modelo y sus límites, y cada informe inicia otro turno en la sesión que gestiona. Úsalo para trabajos que lo merezcan.
+- **Carga:** cada sesión que está trabajando es un proceso propio, con sus propios tests y compilaciones. pi-web no pone ningún límite. Dos o tres a la vez son más que suficientes para la mayoría de los portátiles.
 - **Archivos:** dos sesiones que cambian código en la misma carpeta se sobrescriben el trabajo. Pide un worktree de Git y una rama para cada una. Las sesiones que solo leen pueden compartir carpeta.
-- **Conversaciones sin fin:** dos sesiones que se responden entre sí pueden seguir así mucho tiempo. Pide un solo informe al final, no una conversación.
+- **Conversaciones sin fin:** dos sesiones que se responden entre sí pueden seguir mucho tiempo. Pide un único informe al final, no una conversación.
 
 ## Un informe no es tu aprobación
 
-Un mensaje de otra sesión se ve exactamente igual que uno que hayas escrito tú. pi-web no indica quién lo envió. Así que:
+Un mensaje de otra sesión se ve exactamente igual que uno que hayas escrito tú. pi-web no marca quién lo envió. Por eso:
 
-- Di en tu encargo qué necesita un sí tuyo: hacer merge, publicar, borrar, gastar dinero.
-- Pide a las sesiones que empiecen cada informe con su nombre, como en *Informe de Map tiles*.
-- Deja que la sesión coordinadora compruebe el resultado. Un «todos los tests pasan» en un informe es solo una afirmación.
+- Di en tu encargo qué necesita un sí tuyo: hacer merge, publicar, borrar o gastar dinero.
+- Pide a las sesiones que empiecen cada informe con su nombre, como en *Informe de Teselas del mapa*.
+- Deja que la sesión que gestiona compruebe el resultado. "Todos los tests pasan" en un informe es solo una afirmación.
 
-Esto es un acuerdo, no un bloqueo. Cada sesión tiene en tu ordenador los mismos permisos que tú. [Seguridad](security.md)
+Esto es un acuerdo, no un candado. Cada sesión tiene en tu ordenador los mismos permisos que tú. [Seguridad](security.md)
 
 ## Los comandos que hay detrás
 
@@ -96,8 +96,8 @@ pi-web-ctl session send "Map tiles" --message "Which files did you change?" --wa
 pi-web-ctl session send SESSION_ID --queue --message "Report from Map tiles: done, 39 tests pass."
 ```
 
-- Sin `--wait`, el comando termina en cuanto pi-web tiene el mensaje. Eso no significa que el trabajo esté hecho.
-- `--wait` deja de esperar después de 10 minutos. La sesión sigue trabajando. `--timeout` fija otro número de segundos.
+- Sin `--wait`, el comando termina en cuanto pi-web tiene el mensaje. Eso no significa que el trabajo haya terminado.
+- `--wait` deja de esperar a los 10 minutos. La sesión sigue trabajando. `--timeout` fija otro número de segundos.
 
 Mira qué hacen las demás y haz limpieza:
 
@@ -114,8 +114,8 @@ pi-web-ctl session archive "Map tiles"
 ### Nombres e IDs
 
 - `current` es la sesión que ejecuta el comando. pi indica a sus comandos cuál es en la variable `PI_SESSION_FILE`. En una terminal normal no hay sesión actual.
-- Para otra sesión, `current` se referiría a esa otra. Por eso un encargo necesita el ID de la sesión coordinadora: `basename "$PI_SESSION_FILE"` lo muestra.
-- También sirve un nombre o una parte de él, siempre que solo coincida una sesión. El ID completo, que termina en `.jsonl`, funciona siempre. Para una sesión de un proyecto que has ocultado de la barra lateral, es la única forma.
+- Para otra sesión, `current` se referiría a esa otra. Por eso un encargo necesita el ID de la sesión que gestiona: `basename "$PI_SESSION_FILE"` lo muestra.
+- También sirve un nombre o parte de él, siempre que solo coincida una sesión. El ID completo, que termina en `.jsonl`, siempre funciona. Para una sesión de un proyecto que has ocultado de la barra lateral, es la única forma.
 
 ### En otra máquina
 

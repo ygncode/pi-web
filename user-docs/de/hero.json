@@ -1,8 +1,8 @@
 {
-  "title": "pi-web: den Coding-Agenten pi im Browser und auf dem Smartphone nutzen",
-  "description": "pi-web ist eine kostenlose Open-Source-Weboberfläche für den Coding-Agenten pi. Lies, starte und führe pi-Sitzungen in jedem Browser fort, auf dem Smartphone oder an einem anderen Computer.",
-  "text": "Nimm deinen Coding-Agenten pi mit",
-  "tagline": "pi-web ist eine Weboberfläche für pi. Starte die Arbeit am Schreibtisch, verfolge sie auf dem Smartphone und nutze pi auf all deinen Computern von einer Seite aus.",
+  "title": "pi-web: den Coding-Agent pi im Browser und am Smartphone nutzen",
+  "description": "pi-web ist eine kostenlose Open-Source-Weboberfläche für den Coding-Agent pi. Lies, starte und setze pi-Sitzungen fort – in jedem Browser, am Smartphone oder an einem anderen Computer.",
+  "text": "Nimm deinen Coding-Agent pi überallhin mit",
+  "tagline": "pi-web ist eine Weboberfläche für pi. Starte die Arbeit am Schreibtisch, verfolge sie am Smartphone und nutze pi auf all deinen Computern von einer Seite aus.",
   "install": "pi install npm:@ygncode/pi-web@beta",
   "installNote": "Kostenlos und Open Source. Für macOS, Linux und Windows.",
   "actions": [
@@ -17,24 +17,24 @@
   ],
   "demo": {
     "desktop": "In pi-web wird eine Nachricht gesendet, und die Schritte der Antwort erscheinen nacheinander in einem Bereich rechts",
-    "phone": "Auf einem Smartphone wird eine Sitzung aus der Liste geöffnet, eine Nachricht gesendet und die Schritte der Antwort werden angezeigt"
+    "phone": "Auf einem Smartphone wird eine Sitzung aus der Liste geöffnet, eine Nachricht gesendet, und die Schritte der Antwort werden angezeigt"
   },
   "sections": [
     {
-      "title": "Erst die Antwort, jeden Schritt nur einen Klick entfernt",
+      "title": "Erst die Antwort, jeder Schritt einen Klick entfernt",
       "text": "pi liest, führt aus und bearbeitet viel, bevor es antwortet. pi-web fasst jeden Durchlauf in einer Zeile zusammen. Öffne sie, wenn du die Befehle, die Änderungen und die Fehler sehen willst.",
       "link_text": "Die Arbeit verfolgen",
       "to": "follow-work",
-      "alt": "Die Schritte eines Durchlaufs am Computer und auf dem Smartphone: Suchen, Änderungen, ein fehlgeschlagener Test und die Korrektur",
+      "alt": "Die Schritte eines Durchlaufs am Computer und am Smartphone: Suchen, Änderungen, ein fehlgeschlagener Test und die Korrektur",
       "pictures": [
         "steps",
         "phone-steps"
       ]
     },
     {
-      "title": "Deine Sitzungen für die Hosentasche",
-      "text": "Scanne einen Code, um die aktuelle Sitzung auf dem Smartphone zu öffnen. Füge pi-web zum Startbildschirm hinzu, lass dich benachrichtigen, wenn pi fertig ist, und antworte von überall.",
-      "link_text": "pi auf dem Smartphone nutzen",
+      "title": "Deine Sitzungen passen in die Hosentasche",
+      "text": "Scanne einen Code, um die aktuelle Sitzung am Smartphone zu öffnen. Füge pi-web zum Home-Bildschirm hinzu, erhalte eine Nachricht, wenn pi fertig ist, und antworte von überall.",
+      "link_text": "pi am Smartphone nutzen",
       "to": "phone",
       "pictures": [
         "phone",
@@ -44,35 +44,35 @@
       "alt": "pi-web auf einem Smartphone: ein Chat, die Liste der Projekte und die Projekte von zwei Rechnern"
     },
     {
-      "title": "Code vor dem Commit prüfen",
+      "title": "Den Code vor dem Commit prüfen",
       "text": "Sieh dir die Änderungen an, kommentiere eine Zeile und schick das Review an pi. Fordere dann auf derselben Seite den Commit und den Pull Request an.",
       "link_text": "Änderungen prüfen",
       "to": "review-changes",
       "video": "review",
-      "alt": "Zu einer geänderten Zeile wird ein Kommentar geschrieben, das Review wird an pi gesendet und pi korrigiert den Code"
+      "alt": "Eine geänderte Zeile wird kommentiert, das Review an pi gesendet, und pi korrigiert den Code"
     },
     {
-      "title": "Eine Sitzung steuert die anderen",
-      "text": "Gib einer Sitzung mehrere Aufgaben. Sie startet für jede eine eigene Sitzung, prüft die Ergebnisse und berichtet dir.",
+      "title": "Eine Sitzung steuert den Rest",
+      "text": "Gib einer Sitzung mehrere Aufgaben. Sie startet für jede eine Sitzung, prüft die Ergebnisse und berichtet dir.",
       "link_text": "Sitzungen zusammenarbeiten lassen",
       "to": "manage-sessions",
       "video": "sessions",
-      "alt": "Eine Sitzung startet zwei weitere in eigenen Ordnern. Beide berichten zurück, und die erste Sitzung prüft ihre Arbeit"
+      "alt": "Eine Sitzung startet zwei weitere in eigenen Ordnern. Beide melden sich zurück, und die erste Sitzung prüft ihre Arbeit"
     },
     {
-      "title": "All deine Computer in einer Seitenleiste",
+      "title": "Alle deine Computer in einer Seitenleiste",
       "text": "Füge Laptop, Desktop-PC und Heimserver über Tailscale hinzu. Jede Sitzung läuft weiterhin auf ihrem eigenen Rechner, mit dessen Dateien und Werkzeugen.",
       "link_text": "Rechner verbinden",
       "to": "machines",
       "picture": "machines",
-      "alt": "Eine Seitenleiste mit den Projekten von zwei Rechnern und dem Menü zum Wechseln zwischen ihnen"
+      "alt": "Eine Seitenleiste mit den Projekten von zwei Rechnern und das Menü zum Wechseln zwischen ihnen"
     }
   ],
   "moreTitle": "Und was sonst noch anfällt",
   "more": [
     {
       "title": "Einreihen und lenken",
-      "text": "Schreib die nächste Nachricht, während pi arbeitet. Sie wartet, bis sie an der Reihe ist, oder ändert sofort die Richtung.",
+      "text": "Schreib die nächste Nachricht, während pi arbeitet. Sie wartet, bis sie dran ist, oder ändert sofort den Kurs.",
       "to": "chat#change-course-while-pi-works"
     },
     {
@@ -92,7 +92,7 @@
     },
     {
       "title": "Jedes Modell, das pi kennt",
-      "text": "Wechsle das Modell mitten in einer Sitzung. Ergänze Werkzeuge über MCP-Server.",
+      "text": "Wechsle das Modell mitten in der Sitzung. Ergänze Werkzeuge über MCP-Server.",
       "to": "models-and-mcp"
     },
     {
@@ -103,21 +103,21 @@
   ],
   "themes": {
     "title": "Wähle deine Farben",
-    "text": "Diese vier Designs sind in der App enthalten, und diese Website verwendet dieselben. Probier sie hier aus. Du kannst auch ein eigenes schreiben oder pi darum bitten."
+    "text": "Diese vier Designs gehören zur App, und diese Website nutzt dieselben. Probiere sie hier aus. Du kannst auch ein eigenes schreiben oder pi eines erstellen lassen."
   },
   "questionsTitle": "Vor der Installation",
   "questions": [
     {
       "question": "Was ist pi?",
-      "answer": "Ein Open-Source-Coding-Agent für das Terminal von [pi.dev](https://pi.dev). pi-web ergänzt ihn um eine Weboberfläche. Du brauchst pi und in pi eine Anmeldung bei einem Modellanbieter."
+      "answer": "Ein Open-Source-Coding-Agent für das Terminal von [pi.dev](https://pi.dev). pi-web ergänzt ihn um eine Weboberfläche. Du brauchst pi und in pi einen Login für einen Modellanbieter."
     },
     {
       "question": "Ist pi-web offiziell?",
       "answer": "Nein. Es ist ein Community-Projekt, kostenlos und unter der MIT-Lizenz."
     },
     {
-      "question": "Wohin gelangt mein Code?",
-      "answer": "Er bleibt auf deinem Computer. pi sendet das, was es für eine Aufgabe liest, an den Anbieter des gewählten Modells, genau wie im Terminal. pi-web hat keinen Server und keine Analyse-Tools. [Mehr zur Sicherheit](/security)"
+      "question": "Wohin geht mein Code?",
+      "answer": "Er bleibt auf deinem Computer. pi sendet das, was es für eine Aufgabe liest, an den Anbieter des gewählten Modells, genau wie im Terminal. pi-web hat keinen Server und erfasst keine Nutzungsdaten. [Mehr zur Sicherheit](/security)"
     },
     {
       "question": "Brauche ich Tailscale?",
@@ -125,7 +125,7 @@
     },
     {
       "question": "Ist es fertig?",
-      "answer": "Es ist in der Betaphase. Neue Versionen erscheinen oft, und es kann etwas kaputtgehen."
+      "answer": "Es ist in der Beta-Phase. Neue Versionen erscheinen oft, und es kann etwas kaputtgehen."
     }
   ]
 }
