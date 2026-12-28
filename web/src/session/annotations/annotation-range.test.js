@@ -7,7 +7,9 @@ import {
   wrapRange,
   unwrapAll,
   applyHighlights,
+  locateAnnotation,
 } from './annotation-range.js';
+import { TERMINAL_CODES } from '../render/entry-format.js';
 
 function domWith(html) {
   const dom = new JSDOM(`<div id="messages">${html}</div>`);
@@ -126,5 +128,48 @@ describe('applyHighlights', () => {
     const { doc } = domWith('<div id="entry-e1">hello world</div>');
     applyHighlights(doc.getElementById('messages'), annotations, { documentImpl: doc });
     expect(doc.querySelectorAll('mark.pi-annotation')).toHaveLength(1);
+  });
+});
+
+describe('the same annotation in different views', () => {
+  const annotation = {
+    id: 'n',
+    anchorId: 'entry-a',
+    original: 'npm test',
+    startOffset: 6,
+    endOffset: 14,
+  };
+  const marks = (html) => {
+    document.body.innerHTML = `<div id="scope">${html}</div>`;
+    applyHighlights(document.getElementById('scope'), [annotation]);
+    return [...document.querySelectorAll('mark')].map((mark) => mark.textContent);
+  };
+
+  it('finds the text in a step, also when it is broken differently', () => {
+    expect(marks('<div data-anchor-id="entry-a">Command npm\n  test</div>')).toEqual([
+      'npm\n  test',
+    ]);
+  });
+
+  it('marks nothing in the chat when the text is in a hidden step', () => {
+    expect(marks('<div id="entry-a" data-hides-steps="true">An answer, long enough</div>')).toEqual(
+      [],
+    );
+  });
+
+  it.each([
+    ['made with the codes, shown without', '\x1b[32mPASS\x1b[0m one \x1b[31mFAIL', 'PASS one FAIL'],
+    ['made without the codes, shown with', 'PASS one FAIL', '\x1b[32mPASS\x1b[0m one \x1b[31mFAIL'],
+  ])('finds text with terminal codes in it: %s', (_, original, shown) => {
+    document.body.innerHTML = '<div id="scope"><div id="entry-a"></div></div>';
+    const entry = document.getElementById('entry-a');
+    entry.textContent = `start of the output\n${shown}\x1b[0m two`;
+    const range = locateAnnotation(entry, { original, startOffset: 2, endOffset: 9 });
+    const withoutCodes = (text) => text.replace(new RegExp(TERMINAL_CODES), '');
+    expect(withoutCodes(entry.textContent.slice(...range))).toBe(withoutCodes(shown));
+  });
+
+  it('trusts the stored offsets for a whole entry', () => {
+    expect(marks('<div id="entry-a">01234 changed!</div>')).toEqual(['changed!']);
   });
 });

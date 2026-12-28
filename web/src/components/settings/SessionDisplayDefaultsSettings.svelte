@@ -6,10 +6,12 @@
 
   let { settings = {}, onSave = () => {} } = $props();
 
+  const activityKey = TOGGLE_DEFAULT_SETTING_KEYS.activityView;
   const thinkingKey = TOGGLE_DEFAULT_SETTING_KEYS.thinkingExpanded;
   const toolsKey = TOGGLE_DEFAULT_SETTING_KEYS.toolsVisible;
   const toolOutputsKey = TOGGLE_DEFAULT_SETTING_KEYS.toolOutputsExpanded;
 
+  let activityView = $derived(boolFor(settings, activityKey, true));
   let thinkingExpanded = $derived(boolFor(settings, thinkingKey, true));
   let toolsVisible = $derived(boolFor(settings, toolsKey, true));
   let toolOutputsExpanded = $derived(boolFor(settings, toolOutputsKey, false));
@@ -24,6 +26,26 @@
   <div class="settings-section-title">{t('settings.sessionDisplay')}</div>
   <div class="settings-row">
     <div class="settings-row-label">
+      <span class="name">{t('settings.activityView')}</span><span class="hint"
+        >{t('settings.activityViewHint')}</span
+      >
+      {#if activityView}
+        <span class="hint" id="activity-view-note">{t('settings.activityViewNote')}</span>
+      {/if}
+    </div>
+    <div class="settings-control">
+      <label class="settings-toggle"
+        ><input
+          type="checkbox"
+          data-setting={activityKey}
+          checked={activityView}
+          onchange={(e) => save(activityKey, e.currentTarget.checked)}
+        /><span class="slider"></span></label
+      >
+    </div>
+  </div>
+  <div class="settings-row" class:settings-row-disabled={activityView}>
+    <div class="settings-row-label">
       <span class="name">{t('settings.thinkingExpanded')}</span><span class="hint"
         >{t('settings.thinkingExpandedHint')}</span
       >
@@ -34,12 +56,14 @@
           type="checkbox"
           data-setting={thinkingKey}
           checked={thinkingExpanded}
+          disabled={activityView}
+          aria-describedby={activityView ? 'activity-view-note' : undefined}
           onchange={(e) => save(thinkingKey, e.currentTarget.checked)}
         /><span class="slider"></span></label
       >
     </div>
   </div>
-  <div class="settings-row">
+  <div class="settings-row" class:settings-row-disabled={activityView}>
     <div class="settings-row-label">
       <span class="name">{t('settings.toolsVisible')}</span><span class="hint"
         >{t('settings.toolsVisibleHint')}</span
@@ -51,12 +75,14 @@
           type="checkbox"
           data-setting={toolsKey}
           checked={toolsVisible}
+          disabled={activityView}
+          aria-describedby={activityView ? 'activity-view-note' : undefined}
           onchange={(e) => save(toolsKey, e.currentTarget.checked)}
         /><span class="slider"></span></label
       >
     </div>
   </div>
-  <div class="settings-row" class:settings-row-disabled={!toolsVisible}>
+  <div class="settings-row" class:settings-row-disabled={activityView || !toolsVisible}>
     <div class="settings-row-label">
       <span class="name">{t('settings.toolOutputsExpanded')}</span><span class="hint"
         >{t('settings.toolOutputsExpandedHint')}</span
@@ -68,7 +94,8 @@
           type="checkbox"
           data-setting={toolOutputsKey}
           checked={toolOutputsExpanded}
-          disabled={!toolsVisible}
+          disabled={activityView || !toolsVisible}
+          aria-describedby={activityView ? 'activity-view-note' : undefined}
           onchange={(e) => save(toolOutputsKey, e.currentTarget.checked)}
         /><span class="slider"></span></label
       >

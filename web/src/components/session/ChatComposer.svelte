@@ -10,6 +10,7 @@
 <script>
   import { onMount, untrack } from 'svelte';
   import { escapeHtml } from '../../session/render/session-format.js';
+  import { sessionRuntime } from '../../session/session-runtime.js';
   import { getSessionRuntime } from '../../session/session-runtime-context.js';
   import { hasSeveralMachines, viewedMachineName } from '../machines/machine-entries.js';
   import { createChatApi } from '../../session/chat/chat-api.js';
@@ -65,6 +66,14 @@
   const compaction = untrack(
     () => new CompactionState({ sessionId, chatApi, toolbar, chatAvailable }),
   );
+
+  $effect(() => {
+    const { statusText, statusClass, isRunning, isCompacting, isStatusStale, isOwnRun } = toolbar;
+    const isKnown = statusText && (statusText === 'idle' || !statusClass.includes('error'));
+    const state = isRunning && !isCompacting ? 'running' : isKnown ? 'idle' : 'unknown';
+    const shownState = !chatAvailable ? 'idle' : isStatusStale ? 'unknown' : state;
+    untrack(() => sessionRuntime.activity?.setRunState(shownState, { isOwnRun }));
+  });
 
   // The composer runtime lives in <script module> (runChatComposer). It reads the
   // shared model + navigateTo (owned by SessionPage runtime context) at mount —

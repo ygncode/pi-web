@@ -55,6 +55,7 @@ Want more than coding? Turn it into a dedicated [personal assistant](personal-as
 | 🔄 **Continue sessions** | Pick up any conversation right where you left off — text, images, model and thinking-level switching, all from the browser. |
 | 🆕 **Start new sessions** | Create fresh sessions against any project path, straight from the web UI. |
 | 📡 **Live streaming** | Watch pi responses stream in real time with ~ms latency. Follow mode keeps you locked on the latest. |
+| 🧭 **Activity view** | Each run of thoughts and tool calls is one line in the chat, such as "Ran 4 commands, read 2 files". Click it to see the steps in a side panel, or in a sheet on a phone. Press `A` to switch it off for one session, or change the default in Settings → Session Display. |
 | 🎯 **Steer & queue** | Send a follow-up while pi is still working to steer the current response, or queue messages (with images) to send when it finishes. Queued messages are kept on the server, so they still go out if you close the browser. |
 | ⚡ **Slash commands & @mentions** | Type `/` to pick a prompt template or skill, or `@` to autocomplete a file or folder from the project. `/compact` compacts the context; add instructions after it to say what the summary should keep. |
 | ❓ **Question cards** | When pi asks a multiple-choice question, answer it by clicking an option. |

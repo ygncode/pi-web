@@ -7,6 +7,7 @@ export function setupWorkerStatusPolling({
   sessionId = '',
   machineId,
   setStatus = () => {},
+  setStatusStale = () => {},
   setModelLabel = () => {},
   setThinkingLabel = () => {},
   updateContextUsage = () => {},
@@ -15,6 +16,7 @@ export function setupWorkerStatusPolling({
   getKnownThinkingLevel = () => '',
   setKnownThinkingLevel = () => {},
   setExternalRun = () => {},
+  setOwnRun = () => {},
   setExtensionStatuses = () => {},
   setCompaction = () => {},
   setStartError = () => {},
@@ -44,6 +46,9 @@ export function setupWorkerStatusPolling({
     inflight = true;
     try {
       const response = await chatApi?.getWorkerStatus?.(sessionId);
+      // The hub answers for a machine it cannot reach. The composer keeps the last
+      // state, so that Enter still queues during a run.
+      setStatusStale(!response?.ok);
       if (!response?.ok) return;
       const data = await response.json();
       if (disposed) return;
@@ -65,6 +70,7 @@ export function setupWorkerStatusPolling({
       if (data.state === 'idle') setStatus('idle', '');
       if (data.state === 'error') setStatus(data.error || 'worker error', 'error');
       setExternalRun(data.state === 'running' && !!data.external);
+      setOwnRun(data.state === 'running' && !data.external);
       setExtensionStatuses(data.extensionStatuses || []);
       setCompaction(data.compaction || null, data.lastCompacted || null);
       setStartError(data.startError || '');

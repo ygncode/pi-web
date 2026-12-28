@@ -16,8 +16,8 @@ describe('wireSessionContentRuntime', () => {
     document.body.innerHTML =
       '<div id="messages"><button class="label-btn" data-entry-id="e1"></button></div>';
     const previousDownload = vi.fn();
-    const add = vi.spyOn(document.getElementById('messages'), 'addEventListener');
-    const remove = vi.spyOn(document.getElementById('messages'), 'removeEventListener');
+    const add = vi.spyOn(document, 'addEventListener');
+    const remove = vi.spyOn(document, 'removeEventListener');
     window.downloadSessionJson = previousDownload;
 
     const { dispose } = wireSessionContentRuntime({
@@ -40,7 +40,7 @@ describe('wireSessionContentRuntime', () => {
 
     dispose();
 
-    expect(remove).toHaveBeenCalledWith('click', add.mock.calls[0][1]);
+    expect(remove.mock.calls).toEqual(add.mock.calls);
     expect(window.downloadSessionJson).toBe(previousDownload);
   });
 
@@ -116,6 +116,32 @@ describe('wireSessionContentRuntime', () => {
     });
 
     document.querySelector('.copy-message-btn').click();
+    await vi.waitFor(() => expect(writeText).toHaveBeenCalledWith('Copy me'));
+    dispose();
+  });
+
+  it('ignores a tap that began before its button was there', async () => {
+    document.body.innerHTML =
+      '<div id="messages"><span id="time"></span><button class="copy-message-btn" data-entry-id="a">x</button></div>';
+    const writeText = vi.fn(() => Promise.resolve());
+    const entry = { id: 'a', type: 'message', message: { role: 'user', content: 'Copy me' } };
+    const { dispose } = wireSessionContentRuntime({
+      windowImpl: Object.create(window, { navigator: { value: { clipboard: { writeText } } } }),
+      documentImpl: document,
+      model: { byId: new Map([['a', entry]]), toolCallMap: new Map(), labelMap: new Map() },
+      sessionId: 's.jsonl',
+      machineId: '',
+      contentRuntime: { afterRender: null },
+      applyLazyHighlighting: vi.fn(),
+    });
+    const button = document.querySelector('.copy-message-btn');
+    const tap = (startedOn) => {
+      startedOn.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+      button.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+    };
+    tap(document.getElementById('time'));
+    expect(writeText).not.toHaveBeenCalled();
+    tap(button);
     await vi.waitFor(() => expect(writeText).toHaveBeenCalledWith('Copy me'));
     dispose();
   });

@@ -1,9 +1,13 @@
 <script>
-  import { onMount } from 'svelte';
+  import { onMount, tick, untrack } from 'svelte';
   import { t } from '../../shared/i18n.js';
   import { icon, X } from '../../shared/icons.js';
   import { formatAnnotationsForPi } from '../../session/annotations/annotation-format.js';
-  import { getSelectionInfo, applyHighlights } from '../../session/annotations/annotation-range.js';
+  import {
+    applyHighlights,
+    getSelectionInfo,
+    squash,
+  } from '../../session/annotations/annotation-range.js';
   import { sessionRuntime } from '../../session/session-runtime.js';
 
   // Reactive view state. The notes list, floating "Comment" popover, and note
@@ -229,9 +233,10 @@
   }
 
   function onKeyDown(e) {
-    if (e.key !== 'Escape') return;
+    if (e.key !== 'Escape' || !(modalOpen || popoverVisible)) return;
+    e.preventDefault();
     if (modalOpen) closeNote();
-    else if (popoverVisible) hidePopover();
+    else hidePopover();
   }
 
   // ── list / popover / modal delegated handlers (a11y: no inline div onclick) ──
@@ -252,13 +257,30 @@
       if (anchorId.indexOf('artifact-') === 0 && onSelectArtifact) {
         onSelectArtifact(anchorId.slice('artifact-'.length));
       }
-      const anchor = document.getElementById(anchorId);
-      if (anchor) {
-        anchor.scrollIntoView({ block: 'center', behavior: 'smooth' });
-        anchor.classList.add('annotation-flash');
-        window.setTimeout(() => anchor.classList.remove('annotation-flash'), FLASH_DURATION_MS);
-      }
+      showAnnotation(annotations.find((a) => a.id === item.dataset.annotationId));
     }
+  }
+
+  async function showAnnotation(annotation) {
+    if (!annotation) return;
+    const { anchorId, original } = annotation;
+    const entryEl = document.getElementById(anchorId);
+    const isInChat = entryEl && squash(entryEl.textContent).includes(squash(original));
+    const lineEl =
+      !isInChat && anchorId.startsWith('entry-')
+        ? sessionRuntime.activity?.reveal(anchorId.slice('entry-'.length), { quote: original })
+        : null;
+    const anchor = lineEl || entryEl;
+    if (!anchor) return;
+    anchor.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    anchor.classList.add('annotation-flash');
+    window.setTimeout(() => anchor.classList.remove('annotation-flash'), FLASH_DURATION_MS);
+    if (!lineEl) return;
+    await tick();
+    reapply();
+    sessionRuntime.activity?.panelElement
+      ?.querySelector(`mark[data-annotation-id="${CSS.escape(annotation.id)}"]`)
+      ?.scrollIntoView({ block: 'center' });
   }
 
   // Active scopes after filtering out any null DOM anchors the parent hasn't
@@ -268,15 +290,22 @@
   // (Re)load + observe whenever the api or the resolved scopes change. Document
   // listeners attach once in onMount; the handlers read the reactive config, so
   // they no-op until a scope/api is present.
+  const hasScopes = $derived(activeScopes.length > 0);
   $effect(() => {
-    if (!api || activeScopes.length === 0) return;
+    if (!api || !hasScopes) return;
     if (window.MutationObserver && !observer) {
-      observer = new window.MutationObserver(() => {
+      observer = new window.MutationObserver((records) => {
+        // Timers and spinners redraw their text many times a second.
+        const isTicking = ({ target }) => target.closest?.('.activity-line, .preview-label');
+        if (records.every(isTicking)) return;
         if (window.requestAnimationFrame) window.requestAnimationFrame(reapply);
         else reapply();
       });
     }
     refresh();
+  });
+  $effect(() => {
+    if (activeScopes.length) untrack(reapply);
   });
 
   onMount(() => {

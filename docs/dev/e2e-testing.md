@@ -91,6 +91,9 @@ or conflicting cases across every project:
 - The user-theme case in `settings.spec.ts` runs only on Desktop Chrome and on
   its own server: the theme setting is server-wide and open tabs follow it
   live, and the custom-stylesheet case changes it from every project.
+- The "session display defaults" cases in `settings.spec.ts` run only on Desktop
+  Chrome and on their own server: they switch the activity view off server-wide,
+  and open pages follow that live.
 - `session-sidebar.spec.ts` runs its active-session and running-status coverage
   only on Desktop Chrome; those behaviors are viewport-agnostic, while mobile
   drawer behavior is already covered by `mobile-layout.spec.ts`.
@@ -110,6 +113,8 @@ or conflicting cases across every project:
 - `machines.spec.ts`, `all-machines.spec.ts` and `machine-switch.spec.ts` skip their
   checks that use a row menu on mobile layouts: the drawer has the same components.
   `machine-switch.spec.ts` also skips the btw window there.
+- `activity.spec.ts` rotates only the iPads, which cross the breakpoint, tests the
+  btw window on desktop layouts, and skips its keyboard case on Desktop Firefox.
 - `composer-keyboard.spec.ts` skips Desktop Firefox: only iOS lays its keyboard
   over the page, and every iOS browser is WebKit.
 - `session-delete-confirm.spec.ts` drives the sidebar row menu on desktop
@@ -243,8 +248,15 @@ result), and `[[textend:MS]]` sends `text_end`, keeps the message open MS ms,
 then writes the entry and sends `message_end` (real pi's order when a tool call
 follows the text; `live-incremental.spec.ts` uses it for the preview blink).
 
+`[[tools:N:MS]]` makes a run of agent work without text in between: N times a
+message with a thought and one tool call (bash, read and edit take turns), its
+result MS ms later, then the reply. The message with the call is in the file
+while the call runs, as in real pi, so `activity.spec.ts` sees the current step.
+With `held`, each release finishes one call and starts the next. A steer sent
+meanwhile is written after the current call's result, also as in real pi.
+
 Write `held` instead of the time (`[[slow:held]]`, `[[steps:3:held]]`,
-`[[textend:held]]`) and the run waits until the spec calls `releaseRun(id)`
+`[[tools:3:held]]`, `[[textend:held]]`) and the run waits until the spec calls `releaseRun(id)`
 (`e2e/lib/chat.ts`). Each call releases one stage, so assert on a stage before
 releasing the next. Prefer this over a time whenever the test needs the run to
 end or move on: it takes no longer than the test does, and a slow machine cannot

@@ -1,5 +1,6 @@
 import { createSessionDataModel, decodeBase64JSON } from '../data/session-data.js';
 import { createSessionNavigator } from '../navigation/session-navigation.js';
+import { sessionRuntime } from '../session-runtime.js';
 import { setSessionRuntime } from '../session-runtime-context.js';
 
 export function hydrateSessionModel({
@@ -28,6 +29,10 @@ export function createLiveSessionRuntime({
     onNavigate: (leaf, target) => {
       sessionModel.currentLeafId = leaf;
       sessionModel.currentTargetId = target;
+    },
+    findHiddenEntry: (entryId, { openSteps }) => {
+      const { activity } = sessionRuntime;
+      return openSteps ? activity?.reveal(entryId) : activity?.lineOf(entryId);
     },
   });
 

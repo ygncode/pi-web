@@ -19,6 +19,10 @@ export function formatTimestamp(ts) {
   });
 }
 
+// Terminal colours, cursor movements and window titles.
+// eslint-disable-next-line no-control-regex -- escape sequences start with a control character
+export const TERMINAL_CODES = /\x1b(?:\[[0-?]*[ -/]*[@-~]|\][^\x07\x1b]*(?:\x07|\x1b\\))/g;
+
 export function replaceTabs(text) {
   return String(text).replace(/\t/g, '   ');
 }

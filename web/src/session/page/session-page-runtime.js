@@ -10,6 +10,8 @@ import { configureSettingsSync, hydrateSettings } from '../../shared/settings-st
 import { applyRemoteSettings, reloadIfLanguageChanged } from '../../shared/settings-live.js';
 import { createAppEvents } from '../../shared/app-events.js';
 import { getSessionRuntime } from '../session-runtime-context.js';
+import { showActivityView } from './reading-position.js';
+import { sessionRuntime } from '../session-runtime.js';
 import { loadEntries } from '../live/load-entries.js';
 
 // First navigation of a freshly opened session. A deep link (?leafId / ?targetId)
@@ -96,8 +98,10 @@ export function startSessionPageRuntime({
     windowImpl,
     storage: windowImpl.localStorage,
     // setupSessionUi uses the ID only as a key in the persisted toggle map.
-    // A JSON tuple can't collide with an unqualified .jsonl session ID.
-    sessionId: machineId ? JSON.stringify([machineId, sessionId]) : sessionId,
+    sessionId: toggleStateApi.toggleSessionKey(machineId, sessionId),
+    onActivityView: (enabled) => {
+      if (sessionRuntime.activity) void showActivityView(sessionRuntime.activity, enabled);
+    },
     marked,
     hljs: null,
     escapeHtml: sessionFormat.escapeHtml,

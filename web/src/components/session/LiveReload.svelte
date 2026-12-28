@@ -114,6 +114,7 @@
       followScroll.extendPreviewFollow(30000);
       if (event && event.detail && event.detail.message) {
         renderPendingChat(event.detail.message);
+        noteNewerContent(!event.detail.steer);
       } else {
         forceFollowToBottom(true);
       }
@@ -130,6 +131,17 @@
     // Whether the preview on screen belongs to a run that has ended.
     let previewRunEnded = false;
 
+    // Text being written, or a message just sent, ends the run of steps above it.
+    // A steered message does not: the steps go on.
+    function noteNewerContent(isNewMessage = false) {
+      const { activity } = sessionRuntime;
+      const { chatPreviewEl } = CHAT_PREVIEW_STATE;
+      if (!activity) return;
+      activity.hasNewerContent =
+        isNewMessage ||
+        Boolean(chatPreviewEl && !chatPreviewEl.classList.contains('chat-preview-waiting'));
+    }
+
     function clearChatPreview({ assistantLanded = true } = {}) {
       const statusEl = documentImpl.getElementById('pi-chat-status');
       settleChatPreviewState(CHAT_PREVIEW_STATE, {
@@ -143,18 +155,20 @@
         forceFollowToBottom,
         scrollAfterLayout,
       });
+      noteNewerContent();
     }
     // The message went to the chat queue (a terminal run owns the session),
     // so it shows in the queue panel, not as a pending bubble.
     on(windowImpl, 'pi-chat-message-queued', () => {
       clearChatPreviewState(CHAT_PREVIEW_STATE, { keepAssistant: true });
+      noteNewerContent();
     });
     function finishChatPreview() {
       finishChatPreviewState(CHAT_PREVIEW_STATE);
     }
     function renderChatPreview(payload) {
       previewRunEnded = false;
-      return renderChatPreviewState(payload, CHAT_PREVIEW_STATE, {
+      renderChatPreviewState(payload, CHAT_PREVIEW_STATE, {
         documentImpl,
         windowImpl,
         renderMarkdown,
@@ -162,6 +176,7 @@
         forceFollowToBottom,
         scrollAfterLayout,
       });
+      noteNewerContent();
     }
     function renderPendingChat(message) {
       previewRunEnded = false;
@@ -224,7 +239,9 @@
       // If the final filesystem reload is missed/delayed, don't leave the
       // streaming preview "working"; proactively reconcile from /api/session.
       finishChatPreview();
-      triggerReload();
+      triggerReload().then((reloaded) => {
+        if (reloaded) sessionRuntime.activity?.confirmRunEnd();
+      });
     });
 
     // Only when the page opens: it may show what this tab remembered.

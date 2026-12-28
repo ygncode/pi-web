@@ -21,12 +21,17 @@ export const COMPACTING_STATUS_CLASS = 'running compacting';
 export class ChatToolbarState {
   statusText = $state('');
   statusClass = $state('');
+  // The last status request got no usable answer: the status may be out of date.
+  isStatusStale = $state(false);
   modelLabel = $state('');
   thinkingLevel = $state('');
   knownModelLabel = $state('');
   knownThinkingLevel = $state('');
   // Running outside pi-web (e.g. a terminal pi): shown, but not cancellable here.
   externalRun = $state(false);
+  // The server said that its own worker runs the session. Not true for a message
+  // that is only being sent.
+  isOwnRun = $state(false);
   // Why the scheduled run this session was created for never started.
   startError = $state('');
   // Text or attachments waiting in the composer: while a run is active this
@@ -45,9 +50,17 @@ export class ChatToolbarState {
     this.statusClass = cls;
   };
 
+  setStatusStale = (isStale) => {
+    this.isStatusStale = isStale;
+  };
+
   setModelLabel = (label) => {
     if (label) this.modelLabel = label;
     this.updateContextUsage();
+  };
+
+  setOwnRun = (isOwnRun) => {
+    this.isOwnRun = isOwnRun;
   };
 
   setExternalRun = (external) => {

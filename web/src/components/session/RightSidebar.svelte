@@ -3,6 +3,7 @@
   import { icon, CircleHelp, Maximize2, X } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
   import ArtifactPanel from './ArtifactPanel.svelte';
+  import StepsPanel from './StepsPanel.svelte';
   import AnnotationLayer from './AnnotationLayer.svelte';
   import { sessionRuntime } from '../../session/session-runtime.js';
   import { createScratchpadController } from './right-sidebar-scratchpad.js';
@@ -10,7 +11,7 @@
   import { viewMachine } from '../../shared/view-machine.svelte.js';
   import { createAppEvents } from '../../shared/app-events.js';
 
-  let { scratchpad = '', projectPath = '', annotationConfig = {} } = $props();
+  let { scratchpad = '', projectPath = '', annotationConfig = {}, activity = null } = $props();
   // During teardown the prop already holds the next session's project.
   const notesProject = untrack(() => projectPath);
   const machineId = viewMachine();
@@ -21,7 +22,8 @@
   const RIGHT_SIDEBAR_TAB_KEY = 'pi-web:v1:right-sidebar-tab';
   const MIN_CONTENT_WIDTH = 320;
   const DEFAULT_WIDTH_PX = 320; // double-click reset width
-  const TAB_PANES = ['scratchpad', 'notes', 'artifacts'];
+  const TAB_PANES = ['steps', 'scratchpad', 'notes', 'artifacts'];
+  const NARROW_QUERY = '(max-width: 900px)';
 
   function readInitialTab() {
     try {
@@ -34,11 +36,17 @@
   // The active tab is component-local state bound straight into the markup. The
   // collapse/expand state lives on <body> (it shifts the whole page layout) and
   // callers/tests expect it to react synchronously, so it stays imperative below.
-  let activeTab = $state(readInitialTab());
+  let chosenTab = $state(readInitialTab());
+  const hasStepsTab = $derived(Boolean(activity?.enabled) && !activity.isNarrow);
+  const activeTab = $derived(chosenTab === 'steps' && !hasStepsTab ? 'scratchpad' : chosenTab);
+  // What a line in the chat replaced when it opened the steps.
+  let beforeSteps = null;
 
   function activateTab(pane) {
     if (!TAB_PANES.includes(pane)) return;
-    activeTab = pane;
+    beforeSteps = null;
+    chosenTab = pane;
+    noteStepsVisibility();
     try {
       globalThis.localStorage?.setItem(RIGHT_SIDEBAR_TAB_KEY, pane);
     } catch {}
@@ -56,6 +64,7 @@
     try {
       globalThis.localStorage?.setItem(RIGHT_SIDEBAR_COLLAPSED_KEY, String(collapsed));
     } catch {}
+    noteStepsVisibility();
   }
   function setExpanded(expanded) {
     document.body.classList.toggle('right-sidebar-expanded', expanded);
@@ -65,8 +74,7 @@
       setCollapsed(false);
       loadScratchpad();
     } else {
-      setCollapsed(true);
-      setExpanded(false);
+      collapseSidebar();
     }
   }
   function openSidebar() {
@@ -78,7 +86,48 @@
   function collapseSidebar() {
     setExpanded(false);
     setCollapsed(true);
+    if (beforeSteps) activateTab(beforeSteps.tab);
   }
+
+  // As a sheet, the steps do not depend on the sidebar.
+  function noteStepsVisibility() {
+    if (activity && !activity.isNarrow) {
+      activity.isOpen = activity.enabled && chosenTab === 'steps' && !isCollapsed();
+    }
+  }
+  function showSteps() {
+    const before = beforeSteps || { tab: chosenTab, wasCollapsed: isCollapsed() };
+    const wasShown = chosenTab === 'steps' && !isCollapsed();
+    openSidebar();
+    if (wasShown) return;
+    activateTab('steps');
+    if (before.tab !== 'steps') beforeSteps = before;
+  }
+  function hideSteps() {
+    if (beforeSteps && !beforeSteps.wasCollapsed) activateTab(beforeSteps.tab);
+    else collapseSidebar();
+  }
+
+  $effect(() => {
+    activity?.enabled;
+    untrack(noteStepsVisibility);
+  });
+
+  onMount(() => {
+    if (!activity || !window.matchMedia) return undefined;
+    const query = window.matchMedia(NARROW_QUERY);
+    const applyWidth = () => {
+      const wasOpen = activity.isOpen;
+      activity.isNarrow = query.matches;
+      if (!wasOpen) return;
+      if (query.matches) collapseSidebar();
+      else showSteps();
+    };
+    activity.isNarrow = query.matches;
+    noteStepsVisibility();
+    query.addEventListener?.('change', applyWidth);
+    return () => query.removeEventListener?.('change', applyWidth);
+  });
   function toggleExpanded() {
     if (document.body.classList.contains('right-sidebar-expanded')) {
       setExpanded(false);
@@ -118,6 +167,10 @@
       toggle: toggleSidebar,
       open: openSidebar,
       collapse: collapseSidebar,
+      showSteps,
+      hideSteps,
+      // A sidebar the user opened stays when the activity view is turned off.
+      undoShowSteps: () => beforeSteps && hideSteps(),
       activateTab,
     };
 
@@ -299,6 +352,16 @@
 <aside id="right-sidebar" class="right-sidebar" data-active-tab={activeTab}>
   <div class="right-sidebar-header">
     <div class="right-sidebar-tabs" role="tablist">
+      {#if hasStepsTab}<button
+          type="button"
+          id="right-tab-steps"
+          class="right-sidebar-tab"
+          class:active={activeTab === 'steps'}
+          role="tab"
+          data-pane="steps"
+          aria-selected={activeTab === 'steps'}
+          onclick={() => activateTab('steps')}>{t('activity.stepsTitle')}</button
+        >{/if}
       <button
         type="button"
         id="right-tab-scratchpad"
@@ -356,6 +419,16 @@
     </div>
   </div>
   <div class="right-sidebar-content">
+    {#if hasStepsTab}<div
+        id="right-pane-steps"
+        class="right-sidebar-pane"
+        class:active={activeTab === 'steps'}
+        role="tabpanel"
+        aria-labelledby="right-tab-steps"
+        hidden={activeTab !== 'steps'}
+      >
+        {#if activity.isOpen}<StepsPanel {activity} />{/if}
+      </div>{/if}
     <div
       id="right-pane-scratchpad"
       class="right-sidebar-pane"

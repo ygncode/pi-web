@@ -318,17 +318,55 @@ test.describe("settings page", () => {
   // assume specific server-side starting state, so they run serially in the
   // same worker (the file is fullyParallel by default — see playwright.config).
   test.describe.serial("session display defaults", () => {
-    // POST the toggle defaults back to the server-side defaults before each
-    // test in this group so a partial earlier run can't make the next test
-    // depend on stale state.
+    const ACTIVITY = '[data-setting="pi-web:v1:toggle:activity"]';
+    const OLD_VIEW_SETTINGS = ["thinking", "tools", "tool-outputs"].map(
+      (name) => `[data-setting="pi-web:v1:toggle:${name}"]`,
+    );
+    const OLD_VIEW_BUTTONS = ["thinking", "tools", "tool-output"].map(
+      (name) => `[data-action="toggle-${name}"]`,
+    );
+
+    const setActivityDefault = async (
+      page: import("@playwright/test").Page,
+      on: boolean,
+    ) => {
+      const r = await page.request.post("/api/settings", {
+        data: { settings: { "pi-web:v1:toggle:activity": String(on) } },
+      });
+      expect(r.ok()).toBeTruthy();
+    };
+
+    // These tests switch the activity view off for the whole server, and open
+    // pages follow that live. On the shared server, specs running at the same
+    // time would see the old view, so the group has a server of its own.
+    // Playwright resolves baseURL before beforeAll runs, so it starts there.
+    let server: Awaited<ReturnType<typeof startServer>> | undefined;
+    test.use({
+      baseURL: async ({}, use, testInfo) => {
+        if (testInfo.project.name === "Desktop Chrome")
+          server ??= await startServer("agent-session-display");
+        await use(server?.baseURL);
+      },
+    });
+    test.afterAll(() => {
+      if (!server) return;
+      stopServer(server.child.pid!);
+      rmSync(server.agentDir, { recursive: true, force: true });
+    });
+
+    // POST the toggle defaults before each test in this group so a partial
+    // earlier run can't make the next test depend on stale state. The other
+    // three toggles only work outside the activity view, so it is off here;
+    // the tests about the activity view turn it on.
     test.beforeEach(async ({ page }, testInfo) => {
       test.skip(
         testInfo.project.name !== "Desktop Chrome",
-        "shared server-side settings store; run once",
+        "server-side settings are browser-independent; run once",
       );
       const r = await page.request.post("/api/settings", {
         data: {
           settings: {
+            "pi-web:v1:toggle:activity": "false",
             "pi-web:v1:toggle:thinking": "true",
             "pi-web:v1:toggle:tools": "true",
             "pi-web:v1:toggle:tool-outputs": "false",
@@ -336,6 +374,90 @@ test.describe("settings page", () => {
         },
       });
       expect(r.ok()).toBeTruthy();
+    });
+
+    test("the activity view is on by default and replaces the other three switches", async ({
+      page,
+    }) => {
+      // A server nobody has changed a setting on.
+      const fresh = await startServer("agent-activity-default");
+      try {
+        await page.goto(`${fresh.baseURL}/settings?section=sessionDisplay`);
+        await expect(page.locator(ACTIVITY)).toBeChecked();
+        for (const setting of OLD_VIEW_SETTINGS)
+          await expect(page.locator(setting)).toBeDisabled();
+
+        await page.goto(`${fresh.baseURL}/session?id=demo.jsonl`);
+        await expect(
+          page.locator('[data-action="toggle-activity"]'),
+        ).toHaveAttribute("aria-pressed", "true");
+        for (const button of OLD_VIEW_BUTTONS)
+          await expect(page.locator(button)).toBeHidden();
+        await expect(page.locator(".help-hint")).toContainText("A activity");
+        await expect(page.locator(".help-hint-other-toggles")).toBeHidden();
+      } finally {
+        stopServer(fresh.child.pid!);
+        rmSync(fresh.agentDir, { recursive: true, force: true });
+      }
+    });
+
+    test("turning the activity view off in Settings applies to sessions", async ({
+      page,
+    }) => {
+      await setActivityDefault(page, true);
+      await page.goto("/settings");
+      await openSection(page, "sessionDisplay");
+      await expect(page.locator(ACTIVITY)).toBeChecked();
+
+      const saved = page.waitForResponse(
+        (r) =>
+          r.url().includes("/api/settings") &&
+          r.request().method() === "POST",
+      );
+      await page.locator(`label.settings-toggle:has(${ACTIVITY})`).click();
+      expect((await saved).ok()).toBeTruthy();
+      for (const setting of OLD_VIEW_SETTINGS)
+        await expect(page.locator(setting)).toBeEnabled();
+
+      // Without the local cache the value can only come from the server.
+      await page.evaluate(() => window.localStorage.clear());
+      await openFixtureSession(page, "demo");
+      await expect(
+        page.locator('[data-action="toggle-activity"]'),
+      ).toHaveAttribute("aria-pressed", "false");
+      for (const button of OLD_VIEW_BUTTONS)
+        await expect(page.locator(button)).toBeVisible();
+      await expect(page.locator(".help-hint-other-toggles")).toBeVisible();
+    });
+
+    test("the A key switches one session, and T works only in the old view", async ({
+      page,
+    }) => {
+      await setActivityDefault(page, true);
+      await openFixtureSession(page, "demo");
+      const activity = page.locator('[data-action="toggle-activity"]');
+      const thinking = page.locator('[data-action="toggle-thinking"]');
+      await expect(activity).toHaveAttribute("aria-pressed", "true");
+      await page.evaluate(() =>
+        (document.activeElement as HTMLElement | null)?.blur(),
+      );
+
+      // T does nothing in the activity view: thinking is still on afterwards.
+      await page.keyboard.press("t");
+      await page.keyboard.press("a");
+      await expect(activity).toHaveAttribute("aria-pressed", "false");
+      await expect(thinking).toBeVisible();
+      await expect(thinking).toHaveAttribute("aria-pressed", "true");
+      await page.keyboard.press("t");
+      await expect(thinking).toHaveAttribute("aria-pressed", "false");
+
+      // The choice is kept for this session and does not reach another one.
+      await page.reload();
+      await expect(activity).toHaveAttribute("aria-pressed", "false");
+      await expect(thinking).toHaveAttribute("aria-pressed", "false");
+      await openFixtureSession(page, "notes");
+      await expect(activity).toHaveAttribute("aria-pressed", "true");
+      await expect(thinking).toBeHidden();
     });
 
     // /settings round-trip: the three header toggles (thinking, tools, tool

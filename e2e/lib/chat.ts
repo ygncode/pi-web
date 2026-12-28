@@ -4,7 +4,7 @@ import { join } from "node:path";
 import type { Page } from "@playwright/test";
 
 /**
- * Let a "held" stub-pi run ("[[slow:held]]", "[[steps:N:held]]", …) go on to
+ * Let a "held" stub-pi run ("[[slow:held]]", "[[steps:N:held]]", "[[tools:N:held]]", …) go on to
  * its next stage (see runReleasePath in the stub). Each call releases one
  * stage: assert on that stage before releasing the next.
  */

@@ -507,8 +507,12 @@ describe('App', () => {
     it('keeps display overrides for identical remote and hub session IDs separate', async () => {
       const stateKey = 'pi.sessionDetail.toggleState';
       const previous = localStorage.getItem(stateKey);
-      const hubState = { thinkingExpanded: false };
-      localStorage.setItem(stateKey, JSON.stringify({ 'pirc-one': hubState }));
+      const remoteKey = JSON.stringify(['pirc', 'pirc-one']);
+      const hubState = { activityView: false, thinkingExpanded: false };
+      localStorage.setItem(
+        stateKey,
+        JSON.stringify({ 'pirc-one': hubState, [remoteKey]: { activityView: false } }),
+      );
       try {
         mountRemote('/m/pirc/session?id=pirc-one');
         const toggle = await vi.waitFor(() => {
@@ -519,7 +523,7 @@ describe('App', () => {
         toggle.click();
         const saved = JSON.parse(localStorage.getItem(stateKey));
         expect(saved['pirc-one']).toEqual(hubState);
-        expect(saved[JSON.stringify(['pirc', 'pirc-one'])].thinkingExpanded).toBe(false);
+        expect(saved[remoteKey].thinkingExpanded).toBe(false);
       } finally {
         if (previous == null) localStorage.removeItem(stateKey);
         else localStorage.setItem(stateKey, previous);
