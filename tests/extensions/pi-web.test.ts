@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { homedir } from 'node:os';
 import { dirname } from 'node:path';
-import { chmodSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 
 // Mock node:fs before importing the module under test
 vi.mock('node:fs', async (importOriginal) => {
@@ -49,6 +49,7 @@ import piWebExtension, {
   readPiWebToken,
   writePiWebToken,
   cleanupPiWebNpmTemps,
+  packageRemoveArgs,
 } from '../../.pi/extensions/pi-web.ts';
 
 declare global {
@@ -327,5 +328,97 @@ describe('commands that open a page', () => {
 
   it('/web still gives the session URL otherwise', async () => {
     expect(await run('web', '', false)).toContain('https://pirc.x.ts.net/session?id=a.jsonl');
+  });
+});
+
+// ── uninstall ──────────────────────────────────────────────────────
+describe('/pi-web uninstall', () => {
+  const root = `${process.cwd()}/.tmp-test-uninstall-${process.pid}`;
+  const checkout = process.cwd();
+  const scope = (npmRoot: string) => `${npmRoot}/node_modules/@ygncode`;
+
+  beforeEach(() => {
+    mkdirSync(scope(`${root}/agent/npm`), { recursive: true });
+    mkdirSync(scope(`${root}/project/.pi/npm`), { recursive: true });
+    vi.stubEnv('PI_CODING_AGENT_DIR', `${root}/agent`);
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('', { status: 401 })));
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    rmSync(root, { recursive: true, force: true });
+  });
+
+  async function run({ mode = 'tui', confirmed = true, failing = '' } = {}) {
+    const ran: string[] = [];
+    const commands: Record<string, any> = {};
+    piWebExtension({
+      exec: vi.fn(async (cmd: string, args: string[]) => {
+        const line = [cmd, ...args].join(' ');
+        if (/uninstall|remove/.test(line)) ran.push(line);
+        const code = failing && line.includes(failing) ? 1 : 0;
+        return { stdout: '', stderr: code ? 'it broke' : '', code };
+      }),
+      on: vi.fn(),
+      registerFlag: vi.fn(),
+      registerCommand: (name: string, options: any) => (commands[name] = options),
+    } as any);
+    const notify = vi.fn();
+    const confirm = vi.fn(async () => confirmed);
+    await commands['pi-web'].handler('uninstall', {
+      mode,
+      cwd: `${root}/project`,
+      ui: { notify, confirm },
+    });
+    return { ran, confirm, shown: notify.mock.calls.map(([text]) => text).join('\n') };
+  }
+
+  const uninstaller = `env npm_package_name=@ygncode/pi-web bash ${checkout}/uninstall.sh`;
+
+  it.each([
+    ['for the user', 'agent/npm', 'pi remove npm:@ygncode/pi-web'],
+    ['for the project', 'project/.pi/npm', 'pi remove npm:@ygncode/pi-web -l'],
+  ])('installed %s: stops pi-web before it removes the package', async (_name, npm, remove) => {
+    symlinkSync(checkout, `${scope(`${root}/${npm}`)}/pi-web`);
+    const { ran, shown } = await run();
+    expect(ran).toEqual([uninstaller, remove]);
+    expect(shown).toContain('uninstalled');
+  });
+
+  it('does nothing until the user confirms', async () => {
+    symlinkSync(checkout, `${scope(`${root}/agent/npm`)}/pi-web`);
+    const { ran, confirm } = await run({ confirmed: false });
+    expect(confirm).toHaveBeenCalledOnce();
+    expect(ran).toEqual([]);
+  });
+
+  it('does nothing in a pi-web session, which it would end', async () => {
+    symlinkSync(checkout, `${scope(`${root}/agent/npm`)}/pi-web`);
+    const { ran, confirm, shown } = await run({ mode: 'rpc' });
+    expect(confirm).not.toHaveBeenCalled();
+    expect(ran).toEqual([]);
+    expect(shown).toContain('terminal');
+  });
+
+  it('leaves the installed pi-web alone when loaded from a source checkout', async () => {
+    mkdirSync(`${scope(`${root}/agent/npm`)}/pi-web`, { recursive: true });
+    const { ran, confirm } = await run();
+    expect(confirm).not.toHaveBeenCalled();
+    expect(ran).toEqual([]);
+    expect(packageRemoveArgs(`${root}/project`)).toBeNull();
+  });
+
+  it('keeps the package, which has the uninstaller, when the uninstaller fails', async () => {
+    symlinkSync(checkout, `${scope(`${root}/agent/npm`)}/pi-web`);
+    const { ran, shown } = await run({ failing: 'uninstall.sh' });
+    expect(ran).toEqual([uninstaller]);
+    expect(shown).toContain('it broke');
+  });
+
+  it('gives the command when only the package is left', async () => {
+    symlinkSync(checkout, `${scope(`${root}/agent/npm`)}/pi-web`);
+    const { shown } = await run({ failing: 'pi remove' });
+    expect(shown).toContain('Try: pi remove npm:@ygncode/pi-web');
   });
 });

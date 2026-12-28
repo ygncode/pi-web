@@ -1,6 +1,7 @@
 # pi-web uninstaller for Windows — removes binary, auto-start, and runtime
-# state. Triggered as npm preuninstall hook when `pi remove npm:@ygncode/pi-web@beta`
-# is run. The npm package directory itself is removed by npm after this script.
+# state. Run by `/pi-web uninstall` in pi, which removes the pi package afterwards,
+# or by hand. `pi remove` alone does not run it: npm 7 and later have no uninstall
+# scripts.
 #
 # Kept intact (survives uninstall — preserves data for reinstall):
 #   - ~/.pi/agent/pi-web.sqlite          (settings, scratchpads, project prefs)
@@ -24,8 +25,10 @@ Write-Host ''
 Info 'pi-web uninstaller (Windows)'
 Write-Host ''
 
-# Stop running instance
-$proc = Get-Process -Name 'pi-web' -ErrorAction SilentlyContinue
+# Stop running instance. A development build elsewhere keeps running. After an
+# in-place update the old process runs from the renamed file.
+$proc = Get-Process -Name 'pi-web*' -ErrorAction SilentlyContinue |
+  Where-Object { $_.Path -eq $Binary -or $_.Path -eq "$Binary.old" }
 if ($proc) {
   Info 'Stopping running pi-web instance...'
   $proc | Stop-Process -Force -ErrorAction SilentlyContinue

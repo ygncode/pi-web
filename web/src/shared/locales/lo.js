@@ -441,6 +441,12 @@ export default {
   'composer.compactShortcutUnavailable':
     'ຍັງບໍ່ມີການໃຊ້ຄອນເທັກສ໌ໃຫ້ສະແດງ. ພິມ /compact ເພື່ອຫຍໍ້ຄອນເທັກສ໌ຢູ່ດີ.',
   'composer.cancelCompaction': 'ຍົກເລີກການຫຍໍ້',
+  'composer.reloadCommandDescription':
+    'ເລີ່ມ pi ໃໝ່ສຳລັບເຊດຊັນນີ້ ດ້ວຍເຊີບເວີ MCP, ສ່ວນຂະຫຍາຍ ແລະ ສະກິວປັດຈຸບັນຂອງມັນ.',
+  'composer.reloadNoAttachments':
+    '/reload ບໍ່ສາມາດສົ່ງໄຟລ໌ແນບໄປນຳໄດ້. ໃຫ້ລຶບໄຟລ໌ແນບອອກ ຫຼື ສົ່ງພວກມັນກ່ອນ.',
+  'composer.reloaded': 'ໂຫຼດໃໝ່ແລ້ວ: ດຽວນີ້ເຊດຊັນນີ້ໃຊ້ການຕັ້ງຄ່າປັດຈຸບັນຂອງ pi.',
+  'composer.reloadBlocked': 'ລໍຖ້າໃຫ້ການຕອບກັບປັດຈຸບັນສິ້ນສຸດກ່ອນ, ຈາກນັ້ນຈຶ່ງໂຫຼດໃໝ່.',
   'composer.compactCannotCancel':
     'pi ເວີຊັນນີ້ບໍ່ສາມາດຍົກເລີກການຫຍໍ້ໄດ້ (ຕ້ອງໃຊ້ pi 0.85.0 ຫຼືໃໝ່ກວ່າ). ມັນຈະສິ້ນສຸດເອງ.',
   'composer.queuedBehindCompaction': 'ເຂົ້າຄິວແລ້ວ: ຂໍ້ຄວາມຂອງທ່ານຈະຖືກສົ່ງເມື່ອການຫຍໍ້ສຳເລັດ.',

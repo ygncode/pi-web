@@ -444,6 +444,12 @@ export default {
   'composer.compactShortcutUnavailable':
     'No context usage to show yet. Type /compact to compact anyway.',
   'composer.cancelCompaction': 'Cancel compaction',
+  'composer.reloadCommandDescription':
+    'Start pi again for this session, with its current MCP servers, extensions and skills.',
+  'composer.reloadNoAttachments':
+    '/reload cannot carry attachments. Remove them, or send them first.',
+  'composer.reloaded': 'Reloaded: this session now uses the current settings of pi.',
+  'composer.reloadBlocked': 'Wait for the current response to finish, then reload.',
   'composer.compactCannotCancel':
     'This pi version cannot cancel a compaction (it needs pi 0.85.0 or newer). It will finish on its own.',
   'composer.queuedBehindCompaction': 'Queued: your message sends when the compaction finishes.',

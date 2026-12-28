@@ -210,10 +210,15 @@ func (d *queueDrainer) drainSession(sessionID string) {
 			}()
 			ctx, cancel := context.WithTimeout(taskCtx, d.dispatchTimeout)
 			defer cancel()
-			err := d.server.chatSender.Send(ctx, sessionID, resolved.Path, req)
-			if errors.Is(err, workers.ErrCompacting) {
-				// A compaction got in first. pi never saw the message, so it
-				// goes back to its place and is sent once the compaction ends.
+			var err error
+			if chat.IsReloadCommand(item.Message) {
+				err = d.server.chatSender.Reload(ctx, sessionID, resolved.Path)
+			} else {
+				err = d.server.chatSender.Send(ctx, sessionID, resolved.Path, req)
+			}
+			if errors.Is(err, workers.ErrCompacting) || errors.Is(err, workers.ErrWorkerBusy) {
+				// A compaction, or a run before a reload, got in first. pi never
+				// saw the message, so it goes back to its place until that ends.
 				d.restore(item, err)
 				return
 			}

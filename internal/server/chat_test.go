@@ -133,6 +133,8 @@ func (f *fakeSender) StartCompaction(sessionID, sessionPath, customInstructions 
 	}, nil
 }
 
+func (f *fakeSender) Reload(context.Context, string, string) error { return nil }
+
 func (f *fakeSender) compactionRequests() []string {
 	f.mu.Lock()
 	defer f.mu.Unlock()

@@ -229,3 +229,11 @@ httpServer.Serve(listener)
 Blocks until interrupted. On `SIGINT`/`SIGTERM` the server logs `shutting down: received <signal>`, performs a graceful shutdown (5s timeout), and calls `srv.Shutdown()` to stop background goroutines. Only ordinary requests are waited for: `newHTTPServer` ends the event streams at once (`srv.EndStreams`) and closes connections that never carried a request.
 
 It then exits `128+signum` (`130` for `SIGINT`, `143` for `SIGTERM`) rather than `0`, so a supervisor can tell a kill from a voluntary quit — exiting `0` on `SIGTERM` is what made the restart storm in #112 read as a clean exit in launchd's `last exit code`. `init/pi-web.service` sets `SuccessExitStatus=130 143` so systemd still treats those as a clean stop.
+
+## Uninstall
+
+`/pi-web uninstall` (`uninstallPiWeb` in `.pi/extensions/pi-web.ts`) asks first, runs `uninstall.sh` or `uninstall.ps1`, and then `pi remove`. It refuses in an rpc session, which it would end, and in a copy that `pi install` did not install.
+
+`pi remove` alone removes the pi package and leaves pi-web running. It calls `npm uninstall`, and npm has no uninstall scripts since version 7. `package.json` must not get one either: npm 6 also runs it on every update. pi-web does not remove itself when the package folder is missing, because an update, a failed install and a standalone install look the same.
+
+`uninstall.sh` stops and removes the service only if it starts the binary being removed, so a second pi-web keeps running. It keeps the database, the sessions, `~/.config/pi-web/env` and the Tailscale Serve address.

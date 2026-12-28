@@ -41,7 +41,7 @@ function router(overrides = {}) {
     if (url.startsWith('/api/chat/cancel')) return json({ ok: true });
     if (url.startsWith('/api/chat')) {
       (overrides.sent || []).push(url);
-      return json({ status: 'queued' });
+      return json({ status: overrides.chatStatus || 'queued' });
     }
     return json({});
   });
@@ -180,6 +180,22 @@ describe('BtwPopup', () => {
     expect(JSON.parse(call[1].body)).toEqual({ path: '/repo/foo', parent: 'parent-1.jsonl' });
     expect(sent[0]).toContain('new-sess.jsonl');
     expect(document.querySelector('.pi-btw-msg.user')).not.toBeNull();
+  });
+
+  it('does not wait for a reply to /reload', async () => {
+    const sent = [];
+    setupEnv({
+      fetchImpl: router({ btw: { sessionId: 'sess-1.jsonl' }, sent, chatStatus: 'reloaded' }),
+    });
+    render(BtwPopup);
+    document.getElementById('pi-btw-button').click();
+    await settle();
+
+    document.getElementById('pi-btw-input').value = '/reload';
+    document.querySelector('.pi-btw-send').click();
+    await settle();
+    expect(sent).toHaveLength(1);
+    expect(document.querySelector('.pi-btw-msg.pending')).toBeNull();
   });
 
   it('new button is lazy: clears the window without creating a session', async () => {

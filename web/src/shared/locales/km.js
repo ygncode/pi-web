@@ -443,6 +443,12 @@ export default {
   'composer.compactShortcutUnavailable':
     'មិនទាន់មានការប្រើប្រាស់បរិបទដើម្បីបង្ហាញទេ។ វាយ /compact ដើម្បីបង្រួម ទោះជាយ៉ាងណាក៏ដោយ។',
   'composer.cancelCompaction': 'បោះបង់ការបង្រួម',
+  'composer.reloadCommandDescription':
+    'ចាប់ផ្ដើម pi ម្ដងទៀតសម្រាប់វគ្គនេះ ជាមួយម៉ាស៊ីនមេ MCP ផ្នែកបន្ថែម និងជំនាញបច្ចុប្បន្នរបស់វា។',
+  'composer.reloadNoAttachments':
+    '/reload មិនអាចភ្ជាប់ឯកសារភ្ជាប់បានទេ។ សូមលុបវាចេញ ឬផ្ញើវាជាមុនសិន។',
+  'composer.reloaded': 'បានផ្ទុកឡើងវិញ៖ វគ្គនេះឥឡូវប្រើការកំណត់បច្ចុប្បន្នរបស់ pi។',
+  'composer.reloadBlocked': 'រង់ចាំឱ្យការឆ្លើយតបបច្ចុប្បន្នបញ្ចប់ រួចផ្ទុកឡើងវិញ។',
   'composer.compactCannotCancel':
     'កំណែ pi នេះមិនអាចបោះបង់ការបង្រួមបានទេ (ត្រូវការ pi 0.85.0 ឬថ្មីជាងនេះ)។ វានឹងបញ្ចប់ដោយខ្លួនឯង។',
   'composer.queuedBehindCompaction': 'បានដាក់ក្នុងជួរ៖ សាររបស់អ្នកនឹងត្រូវផ្ញើពេលការបង្រួមបញ្ចប់។',

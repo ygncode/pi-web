@@ -442,6 +442,12 @@ export default {
   'composer.compactShortcutUnavailable':
     'Chưa có mức sử dụng ngữ cảnh nào để hiển thị. Nhập /compact để thu gọn dù vậy.',
   'composer.cancelCompaction': 'Hủy rút gọn',
+  'composer.reloadCommandDescription':
+    'Khởi động lại pi cho phiên này, với các máy chủ MCP, phần mở rộng và kỹ năng hiện tại.',
+  'composer.reloadNoAttachments':
+    '/reload không thể gửi kèm tệp đính kèm. Hãy xóa chúng hoặc gửi chúng trước.',
+  'composer.reloaded': 'Đã tải lại: phiên này hiện sử dụng cài đặt hiện tại của pi.',
+  'composer.reloadBlocked': 'Hãy chờ phản hồi hiện tại kết thúc rồi tải lại.',
   'composer.compactCannotCancel':
     'Phiên bản pi này không thể hủy thao tác rút gọn (cần pi 0.85.0 trở lên). Thao tác sẽ tự hoàn tất.',
   'composer.queuedBehindCompaction':

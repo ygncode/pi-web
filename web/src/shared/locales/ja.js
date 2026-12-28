@@ -449,6 +449,12 @@ export default {
   'composer.compactShortcutUnavailable':
     '表示できるコンテキスト使用量はまだありません。コンパクト化するには /compact と入力してください。',
   'composer.cancelCompaction': 'コンパクションをキャンセル',
+  'composer.reloadCommandDescription':
+    'このセッションの pi を、現在の MCP サーバー、拡張機能、スキルで起動し直します。',
+  'composer.reloadNoAttachments':
+    '/reload には添付ファイルを含められません。添付ファイルを削除するか、先に送信してください。',
+  'composer.reloaded': '再読み込みしました。このセッションでは pi の現在の設定が使用されます。',
+  'composer.reloadBlocked': '現在の応答が終了するのを待ってから、再読み込みしてください。',
   'composer.compactCannotCancel':
     'この pi のバージョンではコンパクションをキャンセルできません（pi 0.85.0 以降が必要です）。完了までお待ちください。',
   'composer.queuedBehindCompaction':

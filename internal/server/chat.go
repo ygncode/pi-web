@@ -27,6 +27,8 @@ type ChatSender interface {
 	// StartCompaction reserves the session for a manual compaction and
 	// returns the function that runs it to the end (see workers.Manager).
 	StartCompaction(sessionID, sessionPath, customInstructions string) (run func(context.Context) workers.Compaction, err error)
+	// Reload makes pi read its settings again (see workers.Manager).
+	Reload(ctx context.Context, sessionID, sessionPath string) error
 	GetState(ctx context.Context, sessionID string) (workers.WorkerStatus, error)
 	GetCommands(ctx context.Context, sessionID string) ([]workers.SlashCommand, bool, error)
 	Status(sessionID string) workers.WorkerStatus
@@ -73,6 +75,10 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusAccepted, map[string]any{"ok": true, "status": "queued", "compacting": true})
 		return
 	}
+	if chat.IsReloadCommand(chatReq.Message) {
+		s.reloadInsteadOfChat(w, r, sessionID, sessionPath, chatReq)
+		return
+	}
 	if !s.startTask(func(ctx context.Context) {
 		err := s.chatSender.Send(ctx, sessionID, sessionPath, chatReq)
 		if errors.Is(err, workers.ErrCompacting) {
@@ -87,6 +93,24 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusAccepted, map[string]any{"ok": true, "status": "queued"})
+}
+
+// reloadInsteadOfChat answers once the session runs with the new settings.
+func (s *Server) reloadInsteadOfChat(w http.ResponseWriter, r *http.Request, sessionID, sessionPath string, chatReq chat.Request) {
+	if len(chatReq.Images) > 0 {
+		writeJSONError(w, http.StatusBadRequest, "/reload cannot carry images")
+		return
+	}
+	// Not the request's context: a closed tab must not leave it half done.
+	err := s.chatSender.Reload(context.WithoutCancel(r.Context()), sessionID, sessionPath)
+	switch {
+	case errors.Is(err, workers.ErrWorkerBusy), errors.Is(err, workers.ErrCompacting):
+		writeJSON(w, http.StatusConflict, map[string]any{"error": err.Error(), "reason": compactBlockedRunning})
+	case err != nil:
+		writeJSONError(w, http.StatusInternalServerError, "reload failed: "+err.Error())
+	default:
+		writeJSON(w, 0, map[string]any{"ok": true, "status": "reloaded"})
+	}
 }
 
 // writeChatRequestError maps a chat.ParseRequest failure to its HTTP status;
