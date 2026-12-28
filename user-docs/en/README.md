@@ -18,7 +18,7 @@ You need [pi](https://pi.dev) first. Then run this in a terminal:
 pi install npm:@ygncode/pi-web@beta
 ```
 
-This downloads pi-web, starts it, and starts it again each time you log in. **With npm 12, you need [three more commands](install.md#with-npm-12).** Check with `npm -v`. It works on macOS, Linux and Windows. [Other ways to install](install.md)
+This downloads pi-web, starts it, and starts it again each time you log in. **With npm 12,** start pi and type `/pi-web install` once. Check with `npm -v`. [Why](install.md#with-npm-12) It works on macOS, Linux and Windows. [Other ways to install](install.md)
 
 ## Open it
 
