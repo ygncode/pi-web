@@ -28,13 +28,13 @@ These work when focus is **not** in an input, textarea, or contenteditable eleme
 | `⌘⇧L` / `Ctrl+Shift+L` | Page-level | Cycle to the next theme (Dark → Light → Nord → Dracula → Christmas 2026 → New Year 2027 → Custom → your own themes) |
 | `⌘⇧N` / `Ctrl+Shift+N` | Page-level | Toggle the right sidebar (scratchpad, annotations, artifacts) |
 
-> `⌘K` and `⌘T` are also browser shortcuts (focus address bar / new tab). The browser may intercept them unless focus is inside a text input.
+> Some browsers keep `⌘T` and `⌘K` for themselves.
 
 ## Chat composer
 
 | Shortcut | Context | Action |
 |----------|---------|--------|
-| `Enter` | Chat textarea | Submit message (queues it if pi is still working) |
+| `Enter` | Chat textarea | Submit message (queues it if pi is still working). On a phone or tablet it starts a new line |
 | `Ctrl+Enter` / `⌘Enter` | Chat textarea | Steer the current response with this message |
 | `Shift+Enter` | Chat textarea | Insert newline |
 | `Shift+Tab` | Chat textarea | Cycle to next thinking level (`off` → `minimal` → … → `xhigh` → `off`) |

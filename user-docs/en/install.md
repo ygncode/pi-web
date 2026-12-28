@@ -87,7 +87,7 @@ Use `make build`, not `go build` alone: the web pages are built first and become
 
 ## Update
 
-pi-web looks for a new version every six hours. When there is one, **Version** in the session menu (**⋯**) shows it, with a button to update and restart. In pi, `/pi-web update` does the same.
+pi-web looks for a new version every six hours. When there is one, **Version** in the session menu (**⋯**) shows it, with a button to update and restart. On a phone, use **Settings → Machines**. In pi, `/pi-web update` does the same.
 
 An update restarts pi-web. That stops the runs pi-web started; the sessions themselves are kept.
 
@@ -103,9 +103,9 @@ The installer sets this up:
 | Linux | systemd user service, `~/.config/systemd/user/pi-web.service` |
 | Windows | An entry in the registry's Run key, which starts pi-web without a window |
 
-On macOS and Linux it also starts again after a crash. On Windows it stays off until the next login.
+On macOS and Linux it also starts again after a crash. On Windows it does not. On all three, a new pi session starts pi-web if it is not running.
 
-`/pi-web start`, `/pi-web stop` and `/pi-web restart` work on all three. On Linux you can also use systemd:
+`/pi-web start`, `/pi-web stop` and `/pi-web restart` work on all three. After a stop, pi-web stays off until the next login or until you start pi again. On Linux you can also use systemd:
 
 ```bash
 systemctl --user status pi-web.service
@@ -124,8 +124,28 @@ One pi-web can show and continue the pi sessions on your other computers. This h
 
 ## Uninstall
 
+`pi remove` alone leaves pi-web running, because npm no longer runs a package's own uninstall script. Run that script first.
+
+macOS and Linux:
+
 ```bash
+PI_WEB_INSTALL_DIR=~/.pi/agent/bin bash ~/.pi/agent/npm/node_modules/@ygncode/pi-web/uninstall.sh
 pi remove npm:@ygncode/pi-web@beta
 ```
 
-This stops pi-web and removes the program and the start at login. Your data stays: the sessions in `~/.pi/agent/sessions`, the database `~/.pi/agent/pi-web.sqlite` and the token in `~/.config/pi-web/env`. Delete those by hand if you no longer want them.
+Windows, in PowerShell:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File "$HOME\.pi\agent\npm\node_modules\@ygncode\pi-web\uninstall.ps1"
+pi remove npm:@ygncode/pi-web@beta
+```
+
+This stops pi-web and removes the program and the start at login. If you used Tailscale, also remove the address: `tailscale serve --https=31415 off`.
+
+If you [installed without the pi package](#install-without-the-pi-package) on macOS or Linux, run this instead:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/ygncode/pi-web/main/uninstall.sh | bash
+```
+
+Your data stays: the sessions in `~/.pi/agent/sessions`, the database `~/.pi/agent/pi-web.sqlite` and the token in `~/.config/pi-web/env`. Delete those by hand if you no longer want them.

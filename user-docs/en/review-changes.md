@@ -15,7 +15,7 @@ pi-web shows what changed in the project since the last commit. You can comment 
 
 - **Split** shows old and new side by side. **Unified** shows them in one column.
 - Comments are saved with the session until you delete them, so you can close the page and continue later.
-- The view shows every uncommitted change in the folder, including new files and changes you made yourself.
+- The view shows every uncommitted change in the folder, including new files and changes you made yourself. Very large ones are shortened: the view stops at about 2 MB, and new files over 256 KB are only named.
 
 The project has to be a git repository.
 
@@ -27,7 +27,8 @@ The bar below the message box shows the branch, and one button for what comes ne
 |---|---|
 | On the main branch, with changes | **Commit & push** |
 | On another branch, no pull request yet | **Create PR** |
-| There is an open pull request | **View PR**, and **Merge PR** in the menu beside it |
+| There is an open pull request, and new changes | **Commit & push**, with **View PR** and **Merge PR** in the menu beside it |
+| There is an open pull request, nothing new | **View PR**, with **Merge PR** in the menu beside it |
 
 **Commit & push**, **Create PR** and **Merge PR** write a prompt into the message box. Nothing happens until you send it, so you can read and change it first. pi then does the work, with the `git` and `gh` you have on that computer.
 

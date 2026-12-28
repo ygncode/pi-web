@@ -35,7 +35,7 @@ and remember things.
 
 ### 3. Start a session there
 
-In pi-web, open **Manage Projects**, enter `~/assistant` under **Register a folder** and choose **Add**. Then open the menu beside the folder in the sidebar, choose **New session** and say hello.
+In pi-web, open **Manage Projects**, enter `~/assistant` under **Register a folder** and choose **Add**. Then open the menu beside the folder in the sidebar, choose **New** and say hello.
 
 ### 4. Put it on your phone
 

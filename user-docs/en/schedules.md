@@ -34,7 +34,7 @@ To keep something from run to run, ask pi to write it to a file, and to read tha
 
 ## Good to know
 
-- **pi-web has to be running at that time.** If the computer is off or asleep, the run is skipped. It is not made up for later.
+- **pi-web has to be running at that time.** If the computer is off or pi-web is stopped, the run is skipped. If the computer only sleeps, the run starts late, when it wakes up.
 - A scheduled run can do whatever pi can do in that folder, and nobody is watching. Give it tasks that are safe to repeat.
 - With several machines, a schedule belongs to the machine you create it on and runs there. The Schedules page shows those of all machines.
 

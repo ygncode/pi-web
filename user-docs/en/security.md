@@ -25,9 +25,9 @@ pi-web has no accounts, no analytics and no server of its own. These connections
 | To | What for |
 |---|---|
 | Your model provider | pi sends your messages and what it reads for them. If you choose a model for session titles, it gets the text it names a session after |
-| npm and GitHub | pi-web asks for the newest version every six hours |
+| npm, and GitHub for the release notes | pi-web asks for the newest version every six hours |
 | GitHub | `gh` looks for the pull request of the branch you are on |
-| Your browser's push service | Only with notifications turned on: the message, encrypted, on its way to your device |
+| Your browser's push service | Only with notifications turned on: a short "Response ready", encrypted, on its way to your device |
 | Your other machines | Only those you added |
 
 With a model that runs on your own computer, your messages do not leave it.
@@ -36,7 +36,7 @@ With a model that runs on your own computer, your messages do not leave it.
 
 - It checks the token in constant time and keeps it in a cookie that scripts on the page cannot read.
 - It rejects changes that come from other websites, also without a token.
-- HTML files from a session are previewed in a sandbox without network access.
+- HTML files from a session are previewed in a sandbox. They cannot read pi-web or your token, and cannot load anything from the network. A script in such a file can still send out what is in the file itself, so preview only files you trust.
 - Another machine can send it data, but no pages or scripts.
 
 ## Report a problem

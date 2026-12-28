@@ -95,7 +95,10 @@ HEADING_RE = re.compile(r"^(#{2,3}) (.+)$", re.MULTILINE)
 
 
 def is_up_to_date(code: str, doc: str) -> bool:
-    """Whether a translation has as many sections as the English page."""
+    """Whether a translation belongs to the English page of today: it was made
+    since there is a site.json, and has as many sections."""
+    if not (USER_DOCS / code / "site.json").exists():
+        return False
     path = USER_DOCS / code / f"{doc}.md"
     sections = [len(HEADING_RE.findall(each.read_text())) for each in (path, USER_DOCS / "en" / path.name)]
     return sections[0] == sections[1]
@@ -118,6 +121,19 @@ def link_sections_in_english(page: str, code: str, doc: str) -> str:
         return match[0] if is_up_to_date(code, target) else f"]({match[1]}.md)"
 
     return re.sub(r"\]\(([a-z-]+)\.md#[^)]*\)", link, page)
+
+
+def first_sentences(page: str) -> str:
+    """The start of a page without Markdown, as its description."""
+    for block in page.split("\n\n"):
+        if re.match(r"[#<|>\-`!\d]", block):
+            continue
+        text = re.sub(r"!?\[([^\]]*)\]\([^)]*\)|[*`]", r"\1", block).replace("\n", " ").strip()
+        return text if len(text) <= 155 else text[:154].rstrip() + "…"
+    return ""
+
+
+OUTDATED_NOTE = "> The English page may be newer than this translation. [Read it in English](/{page})\n\n"
 
 
 def transform(text: str, code: str) -> str:
@@ -215,19 +231,22 @@ def build_locale(code: str) -> dict:
         page = transform(source.read_text(), code)
         if code != "en":
             page = link_sections_in_english(page, code, doc)
+        note = "" if code == "en" or is_up_to_date(code, doc) else OUTDATED_NOTE.format(page=page_name(doc))
+        page = re.sub(r"^(# .+\n+)?", lambda match: match[0] + note, page, count=1)
         if site:
             meta = site["pages"][doc]
             titles[doc] = meta["nav"]
             page = page_front_matter(doc, meta) + "\n" + page
         else:
             titles[doc] = page_title(page, doc)
+            page = front_matter({"description": first_sentences(page)}) + "\n" + page
         (out_dir / f"{page_name(doc)}.md").write_text(page)
 
     guide = (site or {}).get("ui", {}).get("docs", "Guide")
     nav = [{"text": guide, "link": slug(code, "README"), "activeMatch": "^(?!/$)"}]
     if code != "en":
         nav[0].pop("activeMatch")
-    nav.append({"text": "pi.dev", "link": PACKAGE_URL})
+    nav.append({"text": "Package", "link": PACKAGE_URL})
     theme = {
         "nav": nav,
         "sidebar": sidebar_for(code, titles, site),

@@ -44,7 +44,7 @@ The **Artifacts** tab on the right collects the files pi wrote and longer pieces
 ![The Artifacts tab shows a preview of an HTML page that pi made](../assets/media/artifacts-dark.webp)
 
 - By default the list shows only Markdown and HTML files. Change **Settings → Artifacts → Include filter** to see others.
-- HTML and SVG previews run in a sandbox without network access, so a page that loads something from the internet looks incomplete there.
+- HTML and SVG previews run in a sandbox and cannot load anything from the internet, so such a page looks incomplete there.
 - pi-web knows only the changes it saw in the conversation. If a command changed a file later, the file on disk is newer.
 
 ## Write things down

@@ -49,7 +49,7 @@ You can add a language or correct single words under **Settings → Language →
 
 ## The cat
 
-**Cat Gatekeeper** reminds you to rest. After 25 minutes of focus, a cat covers the page for a 5-minute break. At bedtime, 23:00 by default, it sends you to sleep until 7:00.
+**Cat Gatekeeper** reminds you to rest. After 25 minutes of focus, a cat covers the page for a 5-minute break. At bedtime, 23:00 by default, it sends you to sleep. You can ask for five more minutes once. After that the page stays covered; reload it in the morning, from 7:00 on.
 
 Change the times or turn it off under **Settings → Cat Gatekeeper**. It covers only the page. pi keeps working behind it.
 
@@ -60,5 +60,5 @@ Change the times or turn it off under **Settings → Cat Gatekeeper**. It covers
 | Show thoughts and tool calls in the chat | Session Display |
 | Hide the CPU and memory numbers | Session Display |
 | Another animation beside running sessions | Sessions List |
-| Sound when a response is ready | Notifications |
+| Sound when a response is ready | Notifications. Put your own `.mp3` files in `~/.pi/agent/pi-web/assets` |
 | No greeting on New Year | Appearance |

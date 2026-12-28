@@ -38,7 +38,7 @@ function open() {
       decoding="async"
     />
     <template v-if="!isPlain">
-      <button class="picture-enlarge" type="button" :aria-label="theme.ui?.enlarge ?? 'Enlarge'" @click="open">
+      <button class="picture-enlarge" type="button" :aria-label="`${theme.ui?.enlarge ?? 'Enlarge'}: ${alt}`" @click="open">
         <Maximize2 :size="16" aria-hidden="true" />
       </button>
       <dialog ref="dialog" class="picture-dialog" :aria-label="alt" @click="dialog.close()" @close="isOpen = false">
@@ -109,8 +109,20 @@ function open() {
   height: 100%;
   object-fit: contain;
 }
+@media (max-width: 767px) {
+  /* Large enough to read, and moved with a finger. */
+  .picture-dialog {
+    overflow: auto;
+    padding: 72px 0 0;
+  }
+  .picture-dialog img {
+    width: auto;
+    max-width: none;
+    height: 75dvh;
+  }
+}
 .picture-close {
-  position: absolute;
+  position: fixed;
   top: 16px;
   right: 16px;
   padding: 10px;

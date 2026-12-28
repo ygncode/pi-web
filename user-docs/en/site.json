@@ -6,8 +6,7 @@
         "README",
         "install",
         "phone",
-        "remote-access",
-        "why"
+        "remote-access"
       ]
     },
     {
@@ -44,7 +43,8 @@
       "pages": [
         "troubleshooting",
         "llm-debug",
-        "roadmap"
+        "roadmap",
+        "why"
       ]
     }
   ],
@@ -106,7 +106,7 @@
     },
     "chat": {
       "nav": "Chat with pi",
-      "title": "Chat with pi in the browser: queue, steer, images, commands",
+      "title": "Chat with pi in the browser: queue, steer, images",
       "description": "Send messages and images to pi from the browser, queue or steer while it works, use commands and skills, switch models and compact the context."
     },
     "follow-work": {
@@ -126,7 +126,7 @@
     },
     "terminal": {
       "nav": "Terminal and browser",
-      "title": "Continue a pi session in the browser, and back in the terminal",
+      "title": "Continue a pi session in the browser or terminal",
       "description": "Start a pi session in the terminal and continue it in the browser, or the other way round. How pi-web keeps one session open in both."
     },
     "schedules": {
@@ -141,7 +141,7 @@
     },
     "personal-assistant": {
       "nav": "Personal assistant",
-      "title": "Turn pi into a personal AI assistant on your own computer",
+      "title": "Turn pi into a personal AI assistant",
       "description": "Give pi a folder and an AGENTS.md file, and use it as a personal assistant that runs on your computer, from your phone, with a model you choose."
     },
     "models-and-mcp": {

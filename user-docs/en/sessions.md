@@ -15,7 +15,7 @@ A moving cat beside a session means that pi is working there. When it has finish
 ## Start a session
 
 - **In the project you are in:** **New** at the top, or `⌘T` / `Ctrl+T`. It uses the model of the open session. Some browsers keep `⌘T` for a new tab.
-- **In another project:** choose **New session** in the menu beside the project in the sidebar.
+- **In another project:** choose **New** in the menu beside the project in the sidebar.
 - **In a new folder:** open **Manage Projects**, enter the path under **Register a folder** and choose **Add**. The folder is now in the sidebar, and you can start a session there.
 
 ## Choose which projects you see
@@ -41,7 +41,7 @@ The link button beside it copies a link to exactly that message.
 ## Try another direction
 
 - **Fork** makes a new session that ends at the message you choose. Use it to try a second idea from the same starting point.
-- **Clone** copies the whole session.
+- **Clone** copies the session as you see it. Other branches in the outline are not copied.
 
 Both are in the session menu (**⋯**), and leave the original as it is.
 

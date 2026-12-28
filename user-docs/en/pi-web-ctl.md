@@ -12,7 +12,13 @@ This works through a skill that comes with the [pi package](install.md). If pi d
 
 ## The command line tool
 
-The skill uses `pi-web-ctl`, and your own scripts can use it too. It is in `~/.pi/agent/bin` and needs Python 3 and a running pi-web.
+The skill uses `pi-web-ctl`, and your own scripts can use it too. It needs Python 3 and a running pi-web. It is in `~/.pi/agent/bin`, which pi knows but your terminal may not. Add the folder for this terminal, or put the line in `~/.bashrc` or `~/.zshrc`:
+
+```bash
+export PATH="$HOME/.pi/agent/bin:$PATH"
+```
+
+Then:
 
 ```bash
 pi-web-ctl --help
@@ -65,7 +71,7 @@ pi-web-ctl project list --machine all
 
 ## What it asks before doing
 
-Deleting, updating and restarting need `--yes`. The skill tells pi to use it only after you have agreed to exactly that action.
+Deleting a session, a project or a theme, removing a machine, and updating or restarting pi-web need `--yes`. Deleting a schedule or a comment does not. The skill tells pi to use it only after you have agreed to exactly that action.
 
 pi can still do anything its tools allow. `--yes` protects against mistakes, not against someone with access to your computer.
 

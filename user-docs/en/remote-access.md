@@ -18,6 +18,7 @@ pi-web listens only on your own computer. To open it from somewhere else, use on
 2. In the [DNS settings of the admin console](https://login.tailscale.com/admin/dns), enable MagicDNS and HTTPS Certificates.
 3. In pi, type `/pi-web restart`.
 4. Type `/remote` for a code to scan, or `/pi-web status` for the address.
+5. If the address does not open, run `tailscale serve status` in a terminal. It has to list port 31415. If it does not, one of the steps above is missing.
 
 The address looks like `https://your-computer.your-network.ts.net:31415`. pi-web sets it up at every start, as long as Tailscale is running and a token is set. The installer creates a token for you.
 
@@ -29,14 +30,15 @@ The address looks like `https://your-computer.your-network.ts.net:31415`. pi-web
 sudo tailscale set --operator=$USER
 ```
 
-**The port is taken?** If Tailscale already serves something else on port 31415, pi-web leaves it alone and says so in its log. Start pi-web on [another port](configuration.md#command-line).
+**The port is taken?** If Tailscale already serves something else on port 31415, pi-web leaves it alone and says so in its log. [Change the port of pi-web](configuration.md#change-the-port).
 
 ## Your local network
 
 Start pi-web on the address your computer has in the network, with a token:
 
 ```bash
-PI_WEB_TOKEN=$(openssl rand -hex 16) pi-web --host 192.168.1.50
+TOKEN=$(openssl rand -hex 16); echo "Token: $TOKEN"
+PI_WEB_TOKEN=$TOKEN ~/.pi/agent/bin/pi-web --host 192.168.1.50
 ```
 
 Then open `http://192.168.1.50:31415` on the other device and enter the token.

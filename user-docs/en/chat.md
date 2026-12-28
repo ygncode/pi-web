@@ -1,6 +1,6 @@
 # Chat with pi in the browser
 
-Open a session, write in the box at the bottom and press `Enter`. The answer appears while pi writes it. Every session has its own pi process, so several sessions can work at the same time.
+Open a session, write in the box at the bottom and press `Enter`. On a phone, tap the arrow. The answer appears while pi writes it. Every session has its own pi process, so several sessions can work at the same time.
 
 `Shift+Enter` starts a new line. On a computer, `Shift+I` puts the cursor in the box from anywhere on the page.
 
@@ -10,7 +10,7 @@ You do not have to wait for pi to finish:
 
 - **Queue** a message with `Enter`. It is sent when the current run ends.
 - **Steer** with `Ctrl+Enter`, or `⌘Enter` on a Mac. pi gets the message during the current run and takes it into account.
-- **Stop** the run with the stop button.
+- **Stop** the run with the stop button. It is there while the message box is empty.
 
 ![Two messages wait in the queue above the message box, with buttons to send or remove each](../assets/media/queue-dark.webp)
 
@@ -42,7 +42,7 @@ When pi needs a decision, it can ask with a list of answers. Click one, or write
 
 ## Switch the model or the thinking level
 
-Click the model name below the message box, or press `Ctrl+I`, and type to search. The change applies to this session, from the next message on.
+Click the model name below the message box, or press `Ctrl+I` in the box, and type to search. The change applies to this session, from the next message on.
 
 ![The model list, grouped by provider, with a search field](../assets/media/models-dark.webp)
 

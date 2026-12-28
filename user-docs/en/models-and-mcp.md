@@ -22,6 +22,8 @@ To change the model in one session, click its name below the message box. [More 
 
 [MCP](https://modelcontextprotocol.io) servers give pi more tools, for example for a calendar, a database or an issue tracker.
 
+This needs pi 0.99 or newer.
+
 1. Open **Settings → MCP Servers** and choose **Add server**.
 2. Give it a name of letters, digits, `_` and `-`.
 3. Choose the type:
@@ -30,7 +32,7 @@ To change the model in one session, click its name below the message box. [More 
 4. Write one sentence about what the server offers. It helps pi to find the tools.
 5. Save.
 
-New sessions have the tools at once. In a session that is already running, send `/reload`.
+New sessions have the tools at once. A session that is already open gets them when you open it in the terminal and type `/reload` there.
 
 For keys, use `${NAME}` to read an environment variable, so that the key is not in the file. Keys you type in are stored, and shown as `********` afterwards.
 

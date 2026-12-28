@@ -332,11 +332,18 @@ html[data-theme='light'] {
   border: 0 !important;
   background: var(--vp-c-bg-soft);
 }
-.vp-doc td:first-child > code {
-  white-space: nowrap;
+@media (min-width: 768px) {
+  .vp-doc td:first-child > code {
+    white-space: nowrap;
+  }
 }
 @media (max-width: 767px) {
-  .vp-doc td:first-child > code {
+  .vp-doc :is(th, td) {
+    min-width: 84px;
+    padding-right: 16px;
+    overflow-wrap: anywhere;
+  }
+  .vp-doc td code {
     font-size: 12px;
   }
 }

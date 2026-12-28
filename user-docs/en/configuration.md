@@ -5,7 +5,7 @@ Most things are set on the Settings page. This page lists what is set outside of
 ## Command line
 
 ```bash
-pi-web [options]
+~/.pi/agent/bin/pi-web [options]
 ```
 
 | Option | Default | What it does |
@@ -18,6 +18,22 @@ pi-web [options]
 | `-version` | | Prints the version |
 
 Only one pi-web runs at a time. With `-host`, pi-web does not set up Tailscale.
+
+### Change the port
+
+The pi-web that starts at login has its port in the file that starts it.
+
+**Linux:** run `systemctl --user edit pi-web.service`, enter these lines and save. Then type `/pi-web restart` in pi.
+
+```ini
+[Service]
+ExecStart=
+ExecStart=%h/.pi/agent/bin/pi-web -p 31500
+```
+
+**macOS:** change `31415` in `~/Library/LaunchAgents/com.pi-web.plist`, then type `/pi-web restart`. A new installation sets it back.
+
+**Windows:** there is no setting for this yet.
 
 ## Environment file
 
@@ -63,5 +79,5 @@ For a backup, copy `~/.pi/agent` and `~/.config/pi-web`. They contain your token
 |---|---|
 | One image | 10 MB |
 | One message with its images | 32 MB |
-| Images waiting in the queue of a session | 64 MB |
+| Images waiting in the queue of a session | About 48 MB |
 | Idle pi process of a session | Ends after 10 minutes, and starts again with the next message |

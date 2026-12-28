@@ -18,7 +18,7 @@ The log often names the cause:
 
 - **pi-web is not running:** type `/pi-web start`.
 - **"sessions directory not found":** pi has not saved a session on this computer yet. Start `pi`, send a message, then start pi-web again.
-- **Another program uses port 31415:** start pi-web with [another port](configuration.md#command-line).
+- **Another program uses port 31415:** [change the port](configuration.md#change-the-port).
 
 ## It asks for a token
 
@@ -26,17 +26,17 @@ Type `/pi-web token` in pi and enter what it shows. The installer creates a toke
 
 ## A cat covers the page
 
-That is the Cat Gatekeeper, which reminds you to take breaks and to sleep. pi keeps working. Turn it off or change the times under **Settings → Cat Gatekeeper**. If you cannot reach the settings, ask pi in the terminal, or run:
+That is the Cat Gatekeeper, which reminds you to take breaks and to sleep. pi keeps working. Turn it off or change the times under **Settings → Cat Gatekeeper**. The cat covers only sessions, so you can open `http://127.0.0.1:31415/settings?section=catGatekeeper` directly. Or run:
 
 ```bash
-pi-web-ctl settings set cat off
+~/.pi/agent/bin/pi-web-ctl settings set cat off
 ```
 
 ## My phone cannot open the address
 
 1. Is Tailscale on and connected, on both devices?
-2. Does `/pi-web status` show a `remote:` address? If not, type `/pi-web restart` and look again.
-3. Still none? Check that MagicDNS and HTTPS are enabled in the [Tailscale settings](https://login.tailscale.com/admin/dns).
+2. Run `tailscale serve status` in a terminal on the computer. Does it list port 31415? If not, type `/pi-web restart` in pi and look again. The address in `/pi-web status` alone does not prove that it works.
+3. Still not there? Check that MagicDNS and HTTPS are enabled in the [Tailscale settings](https://login.tailscale.com/admin/dns).
 4. On Linux, run `sudo tailscale set --operator=$USER` once, and restart pi-web.
 5. Is the computer awake?
 

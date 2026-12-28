@@ -236,10 +236,22 @@ p {
 .stage-phone :deep(img) {
   box-shadow: 0 0 0 1px var(--vp-c-divider), 0 16px 48px rgb(0 0 0 / 0.45);
 }
-.stage .stage-phone {
-  width: 45%;
-  max-width: 270px;
-  margin: -12% 0 0 auto;
+/* On a phone, only the video of the phone: the other is too small to read there. */
+@media (max-width: 639px) {
+  .stage > :not(.stage-phone) {
+    display: none;
+  }
+}
+@media (min-width: 640px) {
+  .stage {
+    padding-right: 140px;
+  }
+  .stage .stage-phone {
+    position: absolute;
+    right: 24px;
+    bottom: -64px;
+    width: 24%;
+  }
 }
 
 .feature {

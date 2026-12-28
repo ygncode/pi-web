@@ -2,7 +2,7 @@
   "title": "pi-web: use the pi coding agent from your browser and phone",
   "description": "pi-web is a free, open-source web interface for the pi coding agent. Read, continue and start pi sessions from any browser, on your phone or on another computer.",
   "text": "Take your pi coding agent with you",
-  "tagline": "pi-web is a web interface for pi. Start work at your desk, follow it on your phone, and use the pi on all your computers from one page.",
+  "tagline": "pi-web is a web interface for pi. Start work at your desk, follow it on your phone, and use pi on all your computers from one page.",
   "install": "pi install npm:@ygncode/pi-web@beta",
   "installNote": "Free and open source. For macOS, Linux and Windows.",
   "actions": [

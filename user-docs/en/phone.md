@@ -26,7 +26,7 @@ As an app, pi-web has its own icon and uses the whole screen.
 
 ## Get a message when pi is done
 
-Turn on **Settings → Notifications → Notify when a response is ready**, and allow notifications when the phone asks.
+Turn on **Settings → Notifications → Notify when a response is ready**, and allow notifications when the phone asks. If the setting is already on, because you turned it on from another device, turn it off and on again on the phone.
 
 - This needs the HTTPS address from Tailscale. A plain `http://` address cannot send notifications to a phone.
 - On an iPhone or iPad, add pi-web to the home screen first and turn the setting on there. Apple allows notifications only for web apps on the home screen, from iOS 16.4.
@@ -37,7 +37,7 @@ The computer has to stay awake. A laptop that sleeps pauses pi, and pi-web with 
 
 - The sidebar with projects and sessions opens with the button at the top left.
 - The steps of a run open in a sheet from the bottom.
-- `Enter` on the phone's keyboard sends the message. While pi works, a message is queued; tap the arrow on its row to send it into the current run.
+- `Enter` on the phone's keyboard starts a new line. Tap the arrow to send. While pi works, a message is queued; tap the arrow on its row to send it into the current run.
 
 On a tablet in landscape you get the desktop layout, with the sidebar beside the chat.
 
