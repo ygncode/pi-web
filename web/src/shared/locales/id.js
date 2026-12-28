@@ -58,6 +58,11 @@ export default {
     'Semua proyek ditampilkan. Aktifkan untuk menampilkan hanya yang dicentang.',
 
   // ── Schedules ──
+  // A schedule starts pi with a prompt at set times. Each start is a "run".
+  // 'schedules.runs' is a noun: the button that opens the list of past runs, no
+  // command and no number. If the noun alone is unclear, say "Run history".
+  // 'schedules.runNow' is the command. 'schedules.active' and 'schedules.paused'
+  // describe one schedule.
   'schedules.navTitle': 'Jadwal',
   'schedules.title': 'Jadwal',
   'schedules.new': 'Jadwal baru',
@@ -75,14 +80,14 @@ export default {
   'schedules.starting': 'Memulai…',
   'schedules.pause': 'Jeda',
   'schedules.resume': 'Lanjutkan',
-  'schedules.runs': 'Jalankan',
-  'schedules.noRuns': 'Belum ada yang dijalankan',
+  'schedules.runs': 'Riwayat eksekusi',
+  'schedules.noRuns': 'Belum ada eksekusi',
   'schedules.runError': 'Kesalahan',
   'schedules.openSession': 'Buka sesi',
   'schedules.runStarted': 'Dimulai…',
   'schedules.confirmDelete': 'Hapus jadwal “{name}”?',
   'schedules.confirmDeleteMessage':
-    'Jadwal dan riwayat jalannya dihapus. Sesi yang sudah dibuatnya tetap dipertahankan. Ini tidak dapat dibatalkan.',
+    'Jadwal dan riwayat eksekusinya akan dihapus. Sesi yang sudah dibuat oleh jadwal ini tetap disimpan. Tindakan ini tidak dapat dibatalkan.',
   'schedules.editorTitle': 'Editor jadwal',
   'schedules.editTitle': 'Edit jadwal',
   'schedules.saving': 'Menyimpan…',
@@ -90,7 +95,7 @@ export default {
   'schedules.fieldName': 'Nama',
   'schedules.namePlaceholder': 'Ringkasan standup harian',
   'schedules.fieldInstructions': 'Instruksi',
-  'schedules.instructionsPlaceholder': 'Apa yang harus dilakukan pi pada setiap kali dijalankan?',
+  'schedules.instructionsPlaceholder': 'Apa yang harus dilakukan pi pada setiap eksekusi?',
   'schedules.fieldProject': 'Direktori proyek',
   'schedules.projectPlaceholder': '/path/ke/proyek (default: home)',
   'schedules.fieldModel': 'Model',

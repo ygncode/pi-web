@@ -57,6 +57,11 @@ export default {
   'index.filterOffDesc': 'Semua projek dipaparkan. Hidupkan untuk paparkan hanya yang ditanda.',
 
   // ── Schedules ──
+  // A schedule starts pi with a prompt at set times. Each start is a "run".
+  // 'schedules.runs' is a noun: the button that opens the list of past runs, no
+  // command and no number. If the noun alone is unclear, say "Run history".
+  // 'schedules.runNow' is the command. 'schedules.active' and 'schedules.paused'
+  // describe one schedule.
   'schedules.navTitle': 'Jadual',
   'schedules.title': 'Jadual',
   'schedules.new': 'Jadual baharu',
@@ -74,14 +79,14 @@ export default {
   'schedules.starting': 'Memulakan…',
   'schedules.pause': 'Jeda',
   'schedules.resume': 'Sambung semula',
-  'schedules.runs': 'Jalanan',
-  'schedules.noRuns': 'Belum ada jalanan',
+  'schedules.runs': 'Sejarah larian',
+  'schedules.noRuns': 'Belum ada larian',
   'schedules.runError': 'Ralat',
   'schedules.openSession': 'Buka sesi',
   'schedules.runStarted': 'Dimulakan…',
   'schedules.confirmDelete': 'Padam jadual “{name}”?',
   'schedules.confirmDeleteMessage':
-    'Jadual dan sejarah jalanannya akan dipadam. Sesi yang telah dicipta akan dikekalkan. Tindakan ini tidak boleh dibatalkan.',
+    'Jadual dan sejarah lariannya akan dibuang. Sesi yang telah diciptanya akan dikekalkan. Tindakan ini tidak boleh dibuat asal.',
   'schedules.editorTitle': 'Editor jadual',
   'schedules.editTitle': 'Edit jadual',
   'schedules.saving': 'Menyimpan…',
@@ -89,7 +94,7 @@ export default {
   'schedules.fieldName': 'Nama',
   'schedules.namePlaceholder': 'Ringkasan standup harian',
   'schedules.fieldInstructions': 'Arahan',
-  'schedules.instructionsPlaceholder': 'Apakah yang patut dilakukan pi pada setiap jalanan?',
+  'schedules.instructionsPlaceholder': 'Apakah yang perlu pi lakukan pada setiap larian?',
   'schedules.fieldProject': 'Direktori projek',
   'schedules.projectPlaceholder': '/laluan/ke/projek (lalai: home)',
   'schedules.fieldModel': 'Model',
@@ -417,7 +422,7 @@ export default {
   'composer.compact': 'Padatkan konteks',
   'composer.compacting': 'Sedang memadatkan…',
   'composer.compactingStatus': 'sedang memadatkan',
-  'composer.scheduleStartError': 'Jalanan berjadual ini tidak dimulakan: {error}',
+  'composer.scheduleStartError': 'Larian berjadual ini tidak dimulakan: {error}',
   'composer.compactStarted': 'Sedang memadatkan konteks…',
   'composer.compactDone': 'Konteks dipadatkan',
   'composer.compactDoneWithSizes': 'Konteks dipadatkan: {before} → ~{after} token',

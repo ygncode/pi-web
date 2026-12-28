@@ -59,6 +59,11 @@ export default {
   'index.filterOffDesc': 'All projects are shown. Turn on to show only the checked ones.',
 
   // ── Schedules ──
+  // A schedule starts pi with a prompt at set times. Each start is a "run".
+  // 'schedules.runs' is a noun: the button that opens the list of past runs, no
+  // command and no number. If the noun alone is unclear, say "Run history".
+  // 'schedules.runNow' is the command. 'schedules.active' and 'schedules.paused'
+  // describe one schedule.
   'schedules.navTitle': 'Schedules',
   'schedules.title': 'Schedules',
   'schedules.new': 'New schedule',
