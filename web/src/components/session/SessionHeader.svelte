@@ -104,5 +104,5 @@
 <div class="session-header-bar">
   <SessionHeaderLeft />
   <span class="session-header-title" id="session-header-title">{sessionTitle.name || title}</span>
-  <SessionHeaderRight {machineId} />
+  <SessionHeaderRight />
 </div>

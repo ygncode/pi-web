@@ -22,7 +22,8 @@
     Settings,
     Tag,
   } from '../../shared/icons.js';
-  import * as sidebarApi from '../../session/ui/sidebar.js';
+  import { isMobileLayout } from '../../session/ui/sidebar.js';
+  import { sessionRuntime } from '../../session/session-runtime.js';
   import { applyVersionStatus, openVersionModal } from '../../shared/version.js';
   import { navigate, handleNavClick, backState } from '../../shared/navigation.js';
   import { pageUrl } from '../../shared/machine.js';
@@ -56,13 +57,20 @@
     { action: 'fork', icon: GitFork, label: 'menu.fork' },
     { action: 'clone', icon: Copy, label: 'menu.clone' },
     { action: 'terminal', icon: Terminal, label: 'menu.resumeTerminal' },
-    { action: 'tree', icon: ListTree, label: 'menu.tree', kbd: '⌘B' },
+    { action: 'outline', icon: ListTree, label: 'session.outlineTab' },
     { action: 'diff', icon: FileDiff, label: 'menu.diff' },
     { action: 'model-usage', icon: ChartColumn, label: 'menu.modelUsage' },
   ];
 
   // Footer links/rows.
   const footerItems = [
+    {
+      kind: 'link',
+      href: pageUrl('/schedules', machineId),
+      hasBackButton: true,
+      icon: CalendarClock,
+      label: 'schedules.navTitle',
+    },
     { kind: 'action', action: 'user-docs', icon: BookOpen, label: 'common.userDocs' },
     {
       kind: 'link',
@@ -70,13 +78,6 @@
       external: true,
       icon: Send,
       label: 'common.telegram',
-    },
-    {
-      kind: 'link',
-      href: pageUrl('/schedules', machineId),
-      hasBackButton: true,
-      icon: CalendarClock,
-      label: 'schedules.navTitle',
     },
     {
       kind: 'link',
@@ -91,7 +92,7 @@
   const toast = (message) => showToast(message, { id: 'command-menu-toast' });
 
   const clickHidden = (id) => document.getElementById(id)?.click();
-  const isMobile = () => sidebarApi.isMobileLayout();
+  const isMobile = () => isMobileLayout();
 
   // Filled in onMount. Footer links call this before SPA navigation so the
   // popover does not linger if the session page ever stops unmounting
@@ -176,10 +177,9 @@
           clickHidden('resume-btn');
           closeMenu();
           break;
-        case 'tree':
-          if (isMobile()) sidebarApi.setSidebarOpen(true, { documentImpl: document });
-          else sidebarApi.setSidebarCollapsed(false, { documentImpl: document });
+        case 'outline':
           closeMenu();
+          sessionRuntime.sidebar?.showOutline();
           break;
         case 'model-usage':
           openModelUsage();

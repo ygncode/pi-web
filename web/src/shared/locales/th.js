@@ -214,7 +214,6 @@ export default {
   'menu.fork': 'ฟอร์ก',
   'menu.clone': 'โคลน',
   'menu.resumeTerminal': 'ดำเนินการต่อผ่านเทอร์มินัล',
-  'menu.tree': 'แผนผัง',
   'menu.diff': 'ดิฟฟ์',
   'menu.modelUsage': 'การใช้งานโมเดล',
   'menu.renamePrompt': 'เปลี่ยนชื่อเซสชัน',

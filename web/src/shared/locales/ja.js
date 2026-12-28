@@ -216,7 +216,6 @@ export default {
   'menu.fork': 'フォーク',
   'menu.clone': 'クローン',
   'menu.resumeTerminal': 'ターミナルで再開',
-  'menu.tree': 'ツリー',
   'menu.diff': '差分',
   'menu.modelUsage': 'モデル使用量',
   'menu.renamePrompt': 'セッションの名前を変更',

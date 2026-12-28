@@ -100,6 +100,8 @@ or conflicting cases across every project:
 - `session-index.spec.ts` checks on desktop layouts that sessions and projects
   created outside the browser appear in the sidebar and ⌘K without list fetches.
   The fetch-counting case runs its own server.
+- `session-outline.spec.ts` switches an open sidebar to the outline on desktop layouts:
+  on mobile the open drawer covers the menu.
 - `compact.spec.ts` runs on every project against the shared server: all its
   state is per session and each test writes its own session file. Its
   two-tab case opens the second tab in a second browser context, because two

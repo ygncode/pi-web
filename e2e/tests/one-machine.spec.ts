@@ -72,6 +72,10 @@ test.describe("one machine", () => {
       await page.goto(`${empty.baseURL}/`);
       await expect(page.locator("[data-session-onboarding]")).toBeVisible();
       await expect(switcher(page)).toHaveCount(0);
+      // There is no session menu yet, so Schedules is reached through Settings.
+      await page.locator(".session-header-bar [data-settings-link]").click();
+      await page.locator('[data-settings-nav="schedules"]').click();
+      await expect(page.getByText("No schedules yet")).toBeVisible();
     } finally {
       await removeServer(empty);
     }

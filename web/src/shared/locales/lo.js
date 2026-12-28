@@ -214,7 +214,6 @@ export default {
   'menu.fork': 'Fork',
   'menu.clone': 'ໂຄລນ',
   'menu.resumeTerminal': 'ສືບຕໍ່ຜ່ານ Terminal',
-  'menu.tree': 'ແຜນຜັງ',
   'menu.diff': 'Diff',
   'menu.modelUsage': 'ການໃຊ້ໂມເດວ',
   'menu.renamePrompt': 'ປ່ຽນຊື່ເຊດຊັນ',

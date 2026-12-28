@@ -56,6 +56,8 @@
   // The least a move gets, also when it follows right after others: enough to
   // paint. Only the timer counts in a hidden tab, which has no animation frames.
   const MIN_HOLD_MS = 50;
+  // How long the sidebar waits for the first session.
+  const SIDEBAR_WAIT_MS = 1000;
 
   const wanted = $derived({ machineId, sessionId, waiting });
   const isSame = (a, b) =>
@@ -148,7 +150,8 @@
   // previous session's tree.
   let outline = $state.raw(null);
   // The sidebar first appears once the first session of this route visit has
-  // loaded, then stays mounted. Without one to wait for it shows at once.
+  // loaded, failed to or takes long, then stays mounted: it holds the way to other
+  // sessions and machines. Without one to wait for it shows at once.
   let sidebarReady = $state(false);
   $effect(() => {
     if (unavailable || (!sessionId && !waiting)) sidebarReady = true;
@@ -164,6 +167,7 @@
   function onSessionFailed() {
     loadFailed = true;
     pageLoading = false;
+    sidebarReady = true;
   }
 
   function onSessionLeave(model) {
@@ -206,6 +210,7 @@
   });
 
   onMount(() => {
+    const slowTimer = setTimeout(() => (sidebarReady = true), SIDEBAR_WAIT_MS);
     const disposeBodyClasses = applySessionPageBodyClasses({ documentImpl: document });
     applyStoredSessionLayout({
       documentImpl: document,
@@ -222,6 +227,7 @@
     const stopOtherMachines = startOtherMachines();
 
     return () => {
+      clearTimeout(slowTimer);
       stopOtherMachines();
       sessionRuntime.layout = null;
       disposeOverlay();

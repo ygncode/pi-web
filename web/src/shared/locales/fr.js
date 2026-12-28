@@ -216,7 +216,6 @@ export default {
   'menu.fork': 'Dupliquer',
   'menu.clone': 'Cloner',
   'menu.resumeTerminal': 'Reprendre dans le terminal',
-  'menu.tree': 'Arbre',
   'menu.diff': 'Différences',
   'menu.modelUsage': 'Utilisation du modèle',
   'menu.renamePrompt': 'Renommer la session',

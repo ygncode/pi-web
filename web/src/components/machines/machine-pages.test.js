@@ -54,10 +54,10 @@ describe('on another machine', () => {
     setMachines([pirc]);
   });
 
-  it('header links and new sessions stay there', async () => {
+  it('new sessions stay there', async () => {
     const pushState = vi.spyOn(window.history, 'pushState');
     render(SessionHeader, { cwd: '/tmp', sessionId: 'a' });
-    expect(hrefs()).toEqual(['/m/pirc/schedules']);
+    expect(q('[data-machine-switcher]')).toBeNull();
     await fireEvent.click(document.getElementById('new-btn'));
     await waitFor(() =>
       expect(pushState).toHaveBeenCalledWith({}, '', '/m/pirc/session?id=new.jsonl'),
@@ -65,10 +65,9 @@ describe('on another machine', () => {
     expect(fetch).toHaveBeenCalledWith('/m/pirc/api/new-session', expect.anything());
   });
 
-  it('onboarding shows the switcher and stays there', () => {
+  it('onboarding stays there', () => {
     render(SessionOnboarding, { fetchRecent: async () => ({ locations: [] }) });
-    expect(q('[data-machine-switcher]')).not.toBeNull();
-    expect(hrefs()).toEqual(['/m/pirc/schedules', '/m/pirc/settings']);
+    expect(hrefs()).toEqual(['/m/pirc/settings']);
   });
 
   it('sidebar and action menu links stay there', async () => {
@@ -78,6 +77,7 @@ describe('on another machine', () => {
     render(CommandMenu, { sessionId: 'a' });
     await screen.findAllByText('One');
     expect(hrefs()).toContain('/m/pirc/session?id=s1');
+    expect(hrefs()).toContain('/m/pirc/schedules');
     expect(hrefs().filter((href) => !href.startsWith('/m/pirc/'))).toEqual([]);
     expect(q('a[href="https://t.me/"], a[target="_blank"]').getAttribute('href')).toMatch(
       /^https:/,
@@ -165,14 +165,15 @@ describe('without machines', () => {
     setMachines([]);
     const { index } = await loadedIndex({ sessions: [row('s1', 'One')] });
     render(SessionHeader, { sessionId: 'a' });
+    render(SessionSidebarSessions, { cwd: '/repo/a', index });
     render(ProjectsModal, { open: true });
     render(CommandPalette, { index });
     await openSessionPalette();
-    await screen.findByText('One');
+    await screen.findAllByText('One');
     expect(q('[data-machine-switcher]')).toBeNull();
     expect(q('[data-palette-machine]')).toBeNull();
     expect(q('.modal h2').textContent).toBe('Manage projects');
-    expect(hrefs()).toEqual(['/schedules']);
+    expect(hrefs()).toEqual(['/session?id=s1']);
     expect(fetch.mock.calls.filter(([url]) => url === '/api/machines')).toEqual([]);
   });
 

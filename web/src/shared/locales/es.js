@@ -216,7 +216,6 @@ export default {
   'menu.fork': 'Bifurcar',
   'menu.clone': 'Clonar',
   'menu.resumeTerminal': 'Reanudar en terminal',
-  'menu.tree': 'Árbol',
   'menu.diff': 'Diferencias',
   'menu.modelUsage': 'Uso del modelo',
   'menu.renamePrompt': 'Renombrar sesión',

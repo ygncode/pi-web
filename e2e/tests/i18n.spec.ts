@@ -43,8 +43,8 @@ test.describe("i18n", () => {
     // Header chrome whose strings differ from English, proving the session
     // components resolve through t().
     await expect(
-      page.locator(".session-header-bar [data-schedules-btn]"),
-    ).toContainText("Planifications");
+      page.locator(".session-header-bar [data-manage-projects-btn]"),
+    ).toContainText("Gérer les projets");
     await expect(page.locator("#tree-toggle")).toHaveAttribute(
       "aria-label",
       "Basculer l’arbre de session",

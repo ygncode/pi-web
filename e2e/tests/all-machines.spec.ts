@@ -7,6 +7,8 @@ import {
   api,
   HUB_TOKEN,
   machineOption,
+  openMachineMenu,
+  openSidebar,
   openStreams,
   REMOTE_ENV,
   REMOTE_ID,
@@ -88,10 +90,6 @@ test.describe("all machines", () => {
   const paletteResults = (page: Page) => page.locator("[data-palette-results] .palette-result");
   const paletteLabel = (page: Page) => page.locator("[data-palette-session-machine]");
 
-  async function openSidebar(page: Page) {
-    if (await isMobileLayout(page)) await page.locator("#tree-toggle").click();
-  }
-
   async function openHub(page: Page) {
     await page.goto(sessionUrl("", HUB_SESSION));
     await expect(page.locator("#messages")).toContainText("Written on the hub");
@@ -155,7 +153,7 @@ test.describe("all machines", () => {
     ]) {
       await open(page);
       await expect(switcher(page)).toContainText(ALL);
-      await switcher(page).click();
+      await openMachineMenu(page);
       await expect(allMachinesOption(page)).toHaveAttribute("aria-checked", "true");
       await expect(page.locator('.machine-menu [aria-checked="true"]')).toHaveCount(1);
       await page.keyboard.press("Escape");
@@ -466,7 +464,7 @@ test.describe("all machines", () => {
   test("turning it off shows one machine, also after a reload", async ({ page }) => {
     await watchStreams(page);
     await openHub(page);
-    await switcher(page).click();
+    await openMachineMenu(page);
     await machineOption(page, "").click();
     await expect(switcher(page)).toContainText(hubName);
     await expect(switcher(page)).not.toContainText(ALL);
@@ -502,7 +500,7 @@ test.describe("all machines", () => {
     // Turning it on again keeps the page and what is typed in it.
     await markPage(page);
     await page.locator("#pi-chat-message").fill("unsent draft");
-    await switcher(page).click();
+    await openMachineMenu(page);
     await allMachinesOption(page).click();
     await expect(switcher(page)).toContainText(ALL);
     await openSidebar(page);
@@ -554,17 +552,16 @@ test.describe("all machines", () => {
           })
           .toBe(true);
       };
+      const button = (await page.locator("[data-manage-projects-btn]").boundingBox())!;
+      const title = (await page.locator(".session-header-title").boundingBox())!;
+      expect(title.x).toBeGreaterThanOrEqual(button.x + button.width);
+      await openSidebar(page);
       await expect(switcher(page)).toContainText(ALL);
       await expectToFit(switcher(page));
-      const button = (await switcher(page).boundingBox())!;
-      const title = page.locator(".session-header-title");
-      if (await title.isVisible()) {
-        const box = (await title.boundingBox())!;
-        expect(box.x).toBeGreaterThanOrEqual(button.x + button.width);
-      }
-      await switcher(page).click();
+      await openMachineMenu(page);
       await expectToFit(page.locator(".machine-menu"));
       await page.keyboard.press("Escape");
+      await page.locator("#sidebar-close").click();
 
       await page.locator("[data-manage-projects-btn]").click();
       await expectToFit(page.locator("#projectsMachine"));

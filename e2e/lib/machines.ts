@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { expect, type Page } from "@playwright/test";
 import { releasePort, startServer, stopServerAndWait, type ServerOptions, type StartedServer } from "./server";
 import { buildSession } from "./sessions";
+import { isMobileLayout } from "./test";
 
 /** A hub and a remote on this computer, each with its own agent dir and token. */
 export const HUB_TOKEN = "e2e-hub-token";
@@ -261,7 +262,7 @@ export async function openStreams(page: Page): Promise<string[]> {
 
 // ── Page elements ──────────────────────────────────────────────────────────
 
-/** The one on screen: a session page hidden behind an outage notice has its own. */
+/** The one in the sidebar's open tab; each tab has its own. */
 export const switcher = (page: Page) =>
   page.locator("[data-machine-switcher]").filter({ visible: true });
 /** A machine in the open menu; "" is the hub. */
@@ -270,8 +271,23 @@ export const machineOption = (page: Page, id: string) =>
 export const unavailable = (page: Page, code: string) =>
   page.locator(`[data-machine-unavailable="${code}"]`);
 
-export async function switchMachine(page: Page, id: string): Promise<void> {
+/** Opens the drawer where the sidebar is one; leaves an open one as it is. */
+export async function openSidebar(page: Page): Promise<void> {
+  if (!(await isMobileLayout(page))) return;
+  const sidebar = page.locator("#sidebar");
+  await expect(sidebar).toBeAttached();
+  const isOpen = await sidebar.evaluate((el) => el.classList.contains("open"));
+  if (!isOpen) await page.locator("#tree-toggle").click();
+  await expect.poll(async () => (await sidebar.boundingBox())!.x).toBe(0);
+}
+
+export async function openMachineMenu(page: Page): Promise<void> {
+  await openSidebar(page);
   await switcher(page).click();
+}
+
+export async function switchMachine(page: Page, id: string): Promise<void> {
+  await openMachineMenu(page);
   await machineOption(page, id).click();
 }
 

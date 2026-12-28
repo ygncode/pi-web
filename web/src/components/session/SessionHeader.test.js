@@ -10,24 +10,14 @@ afterEach(() => {
 });
 
 describe('SessionHeader', () => {
-  it('navigates to /schedules from the header control', async () => {
-    const user = userEvent.setup();
-    const pushState = vi.spyOn(window.history, 'pushState');
+  it('leaves Schedules to the session menu', () => {
     render(SessionHeader, {
       props: { title: 'How', cwd: '/tmp', sessionId: 's.jsonl', sessionUUID: 'uuid' },
     });
 
-    const link = document.querySelector('[data-schedules-btn]');
-    expect(link).toBeTruthy();
-    expect(link.getAttribute('href')).toBe('/schedules');
-    expect(link.textContent).toContain('Schedules');
-
+    expect(document.querySelector('a[href$="/schedules"]')).toBeNull();
     const right = document.querySelector('.session-header-right');
-    expect(right?.children[0]).toBe(link);
-    expect(right?.children[1]?.id).toBe('new-session-header-btn');
-
-    await user.click(link);
-    expect(pushState).toHaveBeenCalledWith({ back: '/' }, '', '/schedules');
+    expect(right?.children[0]?.id).toBe('new-session-header-btn');
   });
 
   it('has no link back to a sessions list', () => {

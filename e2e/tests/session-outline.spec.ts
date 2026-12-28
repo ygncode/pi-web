@@ -1,4 +1,11 @@
-import { test, expect, collapseScratchpad, isMobileLayout } from "../lib/test";
+import type { Page } from "@playwright/test";
+import {
+  test,
+  expect,
+  openCommandMenu,
+  collapseScratchpad,
+  isMobileLayout,
+} from "../lib/test";
 import { uniqueSessionName, writeSession } from "../lib/sessions";
 
 // A long session loads only its newest entries in full, plus an outline of every
@@ -78,5 +85,55 @@ test.describe("session outline (long session, partial content)", () => {
     // Clicking it loads the missing range and shows the message.
     await hit.click();
     await expect(page.locator("#messages")).toContainText(EARLY_MARKER, { timeout: 15_000 });
+  });
+});
+
+test.describe("Outline in the session menu", () => {
+  const tab = (page: Page, name: string) => page.locator("#sidebar").getByRole("tab", { name });
+
+  async function openLongSession(page: Page, sessionsDir: string, name: string) {
+    await collapseScratchpad(page);
+    await page.addInitScript(() => {
+      if (!localStorage.getItem("pi-web:v1:left-sidebar-tab")) {
+        localStorage.setItem("pi-web:v1:left-sidebar-tab", "projects");
+      }
+    });
+    const id = writeSession(sessionsDir, name, buildLongSession());
+    await page.goto(`/session?id=${encodeURIComponent(id)}`);
+  }
+
+  async function chooseOutline(page: Page) {
+    await openCommandMenu(page, '[data-action="outline"]');
+    await expect(tab(page, "Outline")).toHaveAttribute("aria-selected", "true");
+    await expect(tab(page, "Outline")).toBeFocused();
+    await expect(page.locator("#tree-container .tree-node").first()).toBeAttached();
+    await expect(page.locator("#tree-status")).toContainText("/ 151 entries");
+    await expect(page.locator("#tree-search")).toBeInViewport({ ratio: 0.99 });
+  }
+
+  test("opens the closed sidebar on the outline, also right after loading", async ({
+    page,
+    sessionsDir,
+  }, testInfo) => {
+    await page.addInitScript(() => {
+      if (!sessionStorage.getItem("closed")) {
+        localStorage.setItem("pi-share:v1:sidebar-collapsed", "true");
+        sessionStorage.setItem("closed", "1");
+      }
+    });
+    await openLongSession(page, sessionsDir, uniqueSessionName(testInfo, "outline-menu"));
+    await chooseOutline(page);
+
+    // Remembered, as after a click on the tab.
+    await page.reload();
+    await expect(tab(page, "Outline")).toHaveAttribute("aria-selected", "true");
+  });
+
+  test("switches an open sidebar and never closes it", async ({ page, sessionsDir }, testInfo) => {
+    await openLongSession(page, sessionsDir, uniqueSessionName(testInfo, "outline-open"));
+    test.skip(await isMobileLayout(page), "the open drawer covers the menu button");
+    await expect(tab(page, "Projects")).toHaveAttribute("aria-selected", "true");
+    await chooseOutline(page);
+    await chooseOutline(page);
   });
 });
