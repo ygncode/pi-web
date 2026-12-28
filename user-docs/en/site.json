@@ -75,7 +75,10 @@
     "search": "Search",
     "noResults": "No results for",
     "footer": "pi-web is a community project and not affiliated with pi. Released under the MIT License.",
-    "outdated": "The English page may be newer than this translation. [Read it in English]({page})"
+    "outdated": "The English page may be newer than this translation. [Read it in English]({page})",
+    "toNavigate": "to navigate",
+    "toSelect": "to select",
+    "toClose": "to close"
   },
   "llms": {
     "summary": "pi-web is an open-source web interface for pi, the coding agent from pi.dev. It runs on your own computer, next to pi, and lets you read, continue and start pi sessions from a browser or a phone.",

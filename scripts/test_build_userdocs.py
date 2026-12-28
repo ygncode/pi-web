@@ -9,6 +9,8 @@ import build_userdocs
 
 PAGE = """# Chat
 
+## Which keys
+
 Open a session and choose **New** to write your very first message there.
 
 | Key | What it does |
@@ -20,6 +22,8 @@ pi-web -o
 ```
 """
 TRANSLATED = """# Chat
+
+## Die Tasten
 
 Öffne eine Sitzung und wähle **Neu**, um deine erste Nachricht zu schreiben.
 
@@ -45,6 +49,7 @@ class FindProblemsTest(unittest.TestCase):
             ("# Chat", "## Chat", "headings"),
             ("| Taste | Was sie tut |", "| Taste |", "table columns"),
             ("**Neu**", "Neu", "bold text"),
+            ("## Die Tasten", "## Which keys", "headings left"),
         ]:
             with self.subTest(problem):
                 found = build_userdocs.find_problems(PAGE, TRANSLATED.replace(old, new))
@@ -60,11 +65,12 @@ class TextPathsTest(unittest.TestCase):
         site = {
             "groups": [{"title": "Start", "pages": ["README"]}],
             "ui": {"close": "Close"},
-            "pages": {"README": {"nav": "Get started"}},
+            "pages": {"install": {"nav": "Install"}},
+            "install": "npm install",
         }
         self.assertEqual(
             build_userdocs.text_paths(site),
-            [("groups", 0, "title"), ("ui", "close"), ("pages", "README", "nav")],
+            [("groups", 0, "title"), ("ui", "close"), ("pages", "install", "nav")],
         )
 
     def test_every_page_has_a_file(self):

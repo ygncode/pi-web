@@ -96,7 +96,9 @@ Rules:
 - Write the way a native speaker would explain it to a colleague: short, plain and correct. Translate the meaning, not word by word.
 - Preserve all Markdown structure exactly: headings, tables (keep the | column layout), blockquotes (>), lists, bold/italic and line breaks between blocks.
 - Do NOT translate or alter: fenced code blocks and their contents, inline code in backticks, URLs, file paths, link targets in parentheses, image paths, and anchor fragments (#...).
-- Translate visible prose, link text, table cell text, image alt text, and example prompts in quotation marks or blockquotes.
+- Translate visible prose, every heading, link text, table cell text, image alt text, and example prompts in quotation marks or blockquotes. Links to headings keep working: the website gives them fixed addresses.
+- Keep warnings and limits as strict as in English: "Do not merge" is a prohibition, not "no need to merge".
+{meanings}
 - Keep these terms in English / as-is: pi, pi-web, pi-web-ctl, Tailscale, MagicDNS, PWA, MCP, JSONL, launchd, systemd, macOS, Linux, Windows, npm, QR, SSH, HTTPS, Claude, Codex, Git, GitHub, Vim, btw, Termius, Chrome, Edge, Safari.
 {app}{retry}
 Here is the Markdown to translate (begin your output directly with the translated content):
@@ -104,8 +106,19 @@ Here is the Markdown to translate (begin your output directly with the translate
 {body}
 """
 
+# English words that models have translated with the wrong meaning.
+MEANINGS = """- What some words mean here:
+  - run (noun): one time that pi works on something, from start to end. Use a noun for one execution, as in software; never the word for moving on foot, a road, or the command "run!".
+  - session: one saved conversation with pi. Not a period of time.
+  - weekday: Monday to Friday, without Saturday.
+  - how often: at which interval, not how many times in total.
+  - to lock out a phone: that phone can no longer open pi-web. The phone itself is not blocked.
+  - set up: install and configure.
+  - to remove a machine: take it off the list. Nothing on it is deleted.
+  - theme: the colors of the app. Not a team."""
+
 # The names of buttons and settings, as the translated app shows them.
-APP_NAMES = """- Names of buttons, menus and settings, where the page tells the reader to click or look for them: use exactly the words of the {target} app, listed here. Names that are not listed stay in English. Where such a word is only part of a sentence, such as "**Queue** a message", write the sentence naturally instead.
+APP_NAMES = """- Names of buttons, menus and settings, where the page tells the reader to click or look for them, also in tables: use exactly the words of the {target} app, listed here. Names that are not listed stay in English. Where such a word is only part of a sentence, such as "**Queue** a message", write the sentence naturally instead.
 {names}
 - Use these words for the same things throughout. They are button texts: inside a sentence, change their form and capital letters to what the sentence needs, as in any other text.
 {terms}
@@ -116,6 +129,8 @@ APP_NAMES = """- Names of buttons, menus and settings, where the page tells the 
 """
 # Words that appear on many pages and should be the same on all of them.
 APP_TERMS = {
+    "session (as in New Session)": "index.newSession",
+    "theme": "settings.theme",
     "machine": "machines.choose",
     "machines": "machines.title",
     "queue": "composer.queueActive",
@@ -134,14 +149,21 @@ APP_TERMS = {
 APP_EXAMPLES = ["onboarding.intro", "machines.offlineMessage", "settings.catEnableHint"]
 
 
-def app_names(body: str, code: str) -> str:
+def app_names(doc: str, body: str, code: str) -> str:
     english, translated = (load_locale(LOCALES_DIR / f"{each}.js") for each in ("en", code))
     in_bold = {part.strip() for bold in re.findall(r"\*\*(.+?)\*\*", body) for part in bold.split("→")}
     in_bold |= set(re.findall(r"\b([A-Z]\w+) tab\b", body))
+    # Tables list choices and states without bold text.
+    first_cells = re.findall(r"^\| ([^|`]+?) \|", body, re.MULTILINE)
+    in_bold |= {name for cell in first_cells for name in (cell, *cell.split(", "))}
     choices: dict[str, Counter] = {}
     for key, text in english.items():
-        if text in in_bold and key in translated:
-            choices.setdefault(text, Counter())[translated[key]] += 1
+        name, word = text.removesuffix(" (cron)"), translated.get(key, "")
+        if name.endswith(" {name}") and word.endswith(" {name}"):
+            name, word = name.removesuffix(" {name}"), word.removesuffix(" {name}")
+        if name in in_bold and word:
+            # On the page about machines, the words of that part of the app count.
+            choices.setdefault(name, Counter())[word] += 100 if key.startswith(f"{doc}.") else 1
     names = [f"  - {text} = {found.most_common(1)[0][0]}" for text, found in sorted(choices.items())]
     terms = [f"  - {word} = {translated[key]}" for word, key in APP_TERMS.items() if key in translated]
     english_site, site = (json.loads((DOCS_DIR / each / "site.json").read_text())["pages"] for each in ("en", code))
@@ -203,6 +225,9 @@ def find_problems(source: str, translated: str) -> list[str]:
         else:
             examples = [each for each in value if each not in found[part]] if isinstance(value, list) else [value]
             problems.append(f"{part} differ from the original: {str(examples[:1])[:300]}")
+    headings = re.compile(r"^#+ (.*[a-z]{3}.* .*|.* .*[a-z]{3}.*)$", re.MULTILINE)
+    if same := set(headings.findall(source)) & set(headings.findall(translated)):
+        problems.append(f"headings left in English: {sorted(same)[:4]}")
     english = set(sentences(source))
     kept = [line for line in sentences(translated) if line in english]
     if kept:
@@ -210,11 +235,11 @@ def find_problems(source: str, translated: str) -> list[str]:
     return problems
 
 
-def translate_page(source: str, code: str) -> str:
-    app = app_names(source, code)
+def translate_page(doc: str, source: str, code: str) -> str:
+    app = app_names(doc, source, code)
     retry, problems = "", []
     for _ in range(ATTEMPTS):
-        reply = ask_pi(PROMPT.format(target=TRANSLATE_TARGET[code], app=app, retry=retry, body=source))
+        reply = ask_pi(PROMPT.format(target=TRANSLATE_TARGET[code], meanings=MEANINGS, app=app, retry=retry, body=source))
         problems = find_problems(source, reply)
         if not problems:
             return reply.strip() + "\n"
@@ -234,6 +259,7 @@ Rules:
 - Write the way a native speaker would: short, plain and correct. Translate the meaning, not word by word. Button texts and page names stay short.
 - Keep these terms in English / as-is: pi, pi-web, pi-web-ctl, MCP, Tailscale, GitHub, macOS, Linux, Windows, npm, iPhone, iPad, Android, AGENTS.md, SSH, HTTPS, CSS.
 - Keep Markdown link targets, HTML and placeholders such as {{page}} and {{llms}} exactly as they are.
+{meanings}
 - Use one word for one thing throughout. These are button texts of the {target} app of pi-web. Inside a sentence, change their form and capital letters to what the sentence needs.
 {terms}
 {retry}
@@ -246,7 +272,8 @@ def text_paths(value, path=()) -> list[tuple]:
         return [
             found
             for key, child in value.items()
-            if key not in KEPT_KEYS and not (key == "pages" and path[:1] == ("groups",))
+            # A page can have the name of such a key: "install".
+            if (key not in KEPT_KEYS or isinstance(child, dict)) and not (key == "pages" and path[:1] == ("groups",))
             for found in text_paths(child, (*path, key))
         ]
     if isinstance(value, list):
@@ -267,7 +294,7 @@ def translate_json(source: str, code: str) -> str:
     retry, problem = "", ""
     for _ in range(ATTEMPTS):
         payload = json.dumps(texts, ensure_ascii=False, indent=2)
-        reply = ask_pi(JSON_PROMPT.format(target=TRANSLATE_TARGET[code], terms=terms, retry=retry, payload=payload))
+        reply = ask_pi(JSON_PROMPT.format(target=TRANSLATE_TARGET[code], meanings=MEANINGS, terms=terms, retry=retry, payload=payload))
         try:
             translated = json.loads(reply)
         except ValueError as error:
@@ -328,7 +355,7 @@ _writing = threading.Lock()
 
 def build(code: str, doc: str) -> None:
     source = english_source(doc)
-    text = translate_json(source, code) if doc in JSON_FILES else translate_page(source, code)
+    text = translate_json(source, code) if doc in JSON_FILES else translate_page(doc, source, code)
     if doc == "README":
         title, _, rest = text.partition("\n")
         text = f"{title}\n\n{nav_block(code)}\n\n{rest.lstrip()}"

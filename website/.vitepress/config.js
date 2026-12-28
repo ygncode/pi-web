@@ -18,7 +18,14 @@ const SEARCH_TEXTS = Object.fromEntries(
             {
               translations: {
                 button: { buttonText: ui.search, buttonAriaLabel: ui.search },
-                modal: { noResultsText: ui.noResults },
+                modal: {
+                  noResultsText: ui.noResults,
+                  footer: {
+                    navigateText: ui.toNavigate,
+                    selectText: ui.toSelect,
+                    closeText: ui.toClose,
+                  },
+                },
               },
             },
           ],
