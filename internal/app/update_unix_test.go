@@ -48,7 +48,7 @@ func fakeInstall(t *testing.T, npmProject, installerBody string) (program string
 		program:                                "#!/bin/sh\necho v1.2.2\n",
 		filepath.Join(npmRoot, "package.json"): npmProject,
 		filepath.Join(dir, "path", "pi"):       "#!/bin/sh\nmkdir -p " + packageRoot + "\necho '{\"version\":\"1.2.3\"}' > " + packageRoot + "/package.json\n",
-		filepath.Join(dir, "path", "node"): "#!/bin/sh\n[ \"$*\" = \"" + packageRoot + "/scripts/run-lifecycle.mjs install\" ] || exit 9\n" +
+		filepath.Join(dir, "path", "node"): "#!/bin/sh\n[ \"$*\" = \"" + packageRoot + "/scripts/run-lifecycle.mjs\" ] || exit 9\n" +
 			"[ \"$PI_WEB_INPLACE_UPDATE\" = 1 ] || exit 8\nPROGRAM=" + program + "\n" + installerBody + "\n",
 	} {
 		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {

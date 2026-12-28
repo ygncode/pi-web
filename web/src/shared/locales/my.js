@@ -451,6 +451,13 @@ export default {
   'composer.compactShortcutUnavailable':
     'ပြသရန် context အသုံးပြုမှု မရှိသေးပါ။ မည်သို့ပင်ဖြစ်စေ ချုံ့ရန် /compact ဟု ရိုက်ထည့်ပါ။',
   'composer.cancelCompaction': 'ကျစ်လျစ်အောင် လုပ်ခြင်းကို ပယ်ဖျက်ရန်',
+  'composer.reloadCommandDescription':
+    'ဤဆက်ရှင်အတွက် pi ကို ၎င်း၏ လက်ရှိ MCP ဆာဗာများ၊ တိုးချဲ့မှုများနှင့် skills များဖြင့် ပြန်စတင်ပါ။',
+  'composer.reloadNoAttachments':
+    '/reload သည် ပူးတွဲဖိုင်များကို သယ်ဆောင်၍မရပါ။ ၎င်းတို့ကို ဖယ်ရှားပါ သို့မဟုတ် ဦးစွာ ပို့ပါ။',
+  'composer.reloaded':
+    'ပြန်လည်စတင်ပြီးပါပြီ။ ဤဆက်ရှင်သည် ယခု pi ၏ လက်ရှိ ဆက်တင်များကို အသုံးပြုနေသည်။',
+  'composer.reloadBlocked': 'လက်ရှိတုံ့ပြန်မှု ပြီးဆုံးသည်အထိ စောင့်ပြီးမှ ပြန်လည်စတင်ပါ။',
   'composer.compactCannotCancel':
     'ဤ pi ဗားရှင်းတွင် ကျစ်လျစ်အောင် လုပ်ခြင်းကို ပယ်ဖျက်၍ မရပါ (pi 0.85.0 သို့မဟုတ် ပိုသစ်သောဗားရှင်း လိုအပ်သည်)။ အလိုအလျောက် ပြီးဆုံးပါမည်။',
   'composer.queuedBehindCompaction':

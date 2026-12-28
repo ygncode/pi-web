@@ -433,6 +433,11 @@ export default {
   'composer.compactAlreadyRunning': '正在进行压缩。请等其完成后重试。',
   'composer.compactShortcutUnavailable': '暂无上下文用量可显示。输入 /compact 仍可压缩上下文。',
   'composer.cancelCompaction': '取消压缩',
+  'composer.reloadCommandDescription':
+    '为此会话重新启动 pi，并使用其当前的 MCP 服务器、扩展和技能。',
+  'composer.reloadNoAttachments': '/reload 无法携带附件。请移除附件，或先将其发送。',
+  'composer.reloaded': '已重新加载：此会话现在使用 pi 的当前设置。',
+  'composer.reloadBlocked': '请等待当前响应结束，然后再重新加载。',
   'composer.compactCannotCancel':
     '此 pi 版本无法取消压缩（需要 pi 0.85.0 或更高版本）。压缩会自行完成。',
   'composer.queuedBehindCompaction': '已排队：压缩完成后会发送你的消息。',

@@ -102,7 +102,7 @@ func installProgram(ctx context.Context, program string) error {
 	}
 	// npm did not run the installer. The user asked pi-web for this update, so
 	// run it here and leave npm's settings alone.
-	installer := exec.CommandContext(ctx, "node", filepath.Join(packageRoot, "scripts", "run-lifecycle.mjs"), "install")
+	installer := exec.CommandContext(ctx, "node", filepath.Join(packageRoot, "scripts", "run-lifecycle.mjs"))
 	if err := runCaptured(inPlace(installer)); err != nil {
 		return fmt.Errorf("the pi package is %s, but installing its program failed: %w", want, err)
 	}

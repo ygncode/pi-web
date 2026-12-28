@@ -48,7 +48,7 @@ function fakePi({ version = '', onPath = '', installs = '', installerCode = 0, p
   return { exec, ran };
 }
 
-const INSTALLER = 'node PACKAGE/scripts/run-lifecycle.mjs install';
+const INSTALLER = 'node PACKAGE/scripts/run-lifecycle.mjs';
 
 describe('isOlderRelease', () => {
   it.each([

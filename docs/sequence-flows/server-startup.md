@@ -241,3 +241,11 @@ The pi package holds the extension and an installer for the program (`install.sh
 | `/pi-web update`, `/api/update` | Run the installer if `pi install` did not leave the program of the package's version, check it again, and fail otherwise |
 
 Both updates respect `npm install-scripts deny`. `/api/update` (`runInstall` in `internal/app/update.go`) also refuses when this process does not run from the place the installer writes to: a standalone install would stay old. The extension leaves source builds and standalone installs alone.
+
+## Uninstall
+
+`/pi-web uninstall` (`uninstallPiWeb` in `.pi/extensions/pi-web.ts`) asks first, runs `uninstall.sh` or `uninstall.ps1`, and then `pi remove`. It refuses in an rpc session, which it would end, and in a copy that `pi install` did not install.
+
+`pi remove` alone removes the pi package and leaves pi-web running. It calls `npm uninstall`, and npm has no uninstall scripts since version 7. `package.json` must not get one either: npm 6 also runs it on every update. pi-web does not remove itself when the package folder is missing, because an update, a failed install and a standalone install look the same.
+
+`uninstall.sh` stops and removes the service only if it starts the binary being removed, so a second pi-web keeps running. It keeps the database, the sessions, `~/.config/pi-web/env` and the Tailscale Serve address.

@@ -73,7 +73,7 @@ export function describeProgramGap({ wanted, installed }: ProgramGap): string {
 
 /** Runs the package's installer and throws unless the program is there afterwards. */
 export async function installProgram(pi: ExtensionAPI, packageRoot = PACKAGE_ROOT): Promise<void> {
-  const result = await pi.exec("node", [join(packageRoot, "scripts", "run-lifecycle.mjs"), "install"]);
+  const result = await pi.exec("node", [join(packageRoot, "scripts", "run-lifecycle.mjs")]);
   if (result.code !== 0) throw new Error((result.stderr || result.stdout).trim().slice(-500));
   const gap = await findProgramGap(pi, packageRoot);
   if (gap) throw new Error(describeProgramGap(gap));

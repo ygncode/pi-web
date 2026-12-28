@@ -257,6 +257,11 @@
       });
       const data = await resp.json().catch(() => ({}));
       if (!resp.ok) throw new Error(data.error || 'chat request failed');
+      if (data.status === 'reloaded') {
+        // "/reload" is not a message, so no reply follows.
+        pendingUser = null;
+        setRunning(false);
+      }
     } catch {
       pendingUser = null;
       setRunning(false);

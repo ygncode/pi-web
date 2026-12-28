@@ -1,4 +1,6 @@
 import { rmSync } from "node:fs";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { test, expect } from "../lib/test";
 import { startServer, stopServerAndWait } from "../lib/server";
 import {
@@ -128,6 +130,36 @@ function sessionWithMixedArtifacts() {
   return entries;
 }
 
+function sessionWithHtml(content: string) {
+  const { entries, lastId } = buildSession();
+  entries.push({
+    type: "message",
+    id: `e2e-html-${Date.now()}`,
+    parentId: lastId,
+    timestamp: new Date().toISOString(),
+    message: {
+      role: "assistant",
+      content: [
+        { type: "toolCall", id: `hc-${Date.now()}`, name: "write", arguments: { file_path: "page.html", content } },
+      ],
+      timestamp: Date.now(),
+    },
+  });
+  return entries;
+}
+
+/** Ways for a previewed file to reach another address. OUTSIDE is that address. */
+const WAYS_OUT = {
+  "navigation by script": `<script>location.href = "OUTSIDE?secret"</script>`,
+  "navigation by link": `<a id="out" href="OUTSIDE?secret">x</a><script>out.click()</script>`,
+  "navigation by meta refresh": `<meta http-equiv="refresh" content="0;url=OUTSIDE?secret">`,
+  form: `<form id="out" action="OUTSIDE"><input name="secret" value="1"></form><script>out.submit()</script>`,
+  "new window": `<script>open("OUTSIDE?secret")</script>`,
+  "nested frame": `<iframe src="OUTSIDE?secret"></iframe>`,
+  "requests and prefetch": `<link rel="prefetch" href="OUTSIDE?prefetch"><img src="OUTSIDE?img">
+    <script>fetch("OUTSIDE?fetch", { mode: "no-cors" }).catch(() => {}); navigator.sendBeacon("OUTSIDE?beacon");</script>`,
+};
+
 /** Seed an artifact setting in localStorage before the page's scripts run. */
 async function seedArtifactSetting(
   page: import("@playwright/test").Page,
@@ -168,6 +200,14 @@ async function openArtifactsTab(page: import("@playwright/test").Page) {
   // row can overflow horizontally on narrow mobile viewports).
   await page.locator("#right-tab-artifacts").click();
   await expect(page.locator("#right-pane-artifacts")).toBeVisible();
+}
+
+async function runHtmlPreview(page: import("@playwright/test").Page, id: string) {
+  await page.goto(`/session?id=${encodeURIComponent(id)}`);
+  await openArtifactsTab(page);
+  await page.locator(".artifact-list-item", { hasText: "page.html" }).click();
+  await page.locator('.artifact-action[data-action="toggle-preview"]').click();
+  return page.frameLocator("iframe.artifact-preview");
 }
 
 test.describe("artifacts panel", () => {
@@ -274,6 +314,58 @@ test.describe("artifacts panel", () => {
     await expect(page.locator("iframe.artifact-preview")).toHaveCount(0);
     await expect(page.locator(".artifact-source")).toContainText('class="hero"');
   });
+
+  test("a preview runs its scripts and its own links, also after it reloads itself", async ({
+    page,
+    sessionsDir,
+  }, testInfo) => {
+    const html = `<a href="#end">Down</a><button onclick="count.textContent = 'Leaving'; location.reload()">Again</button>
+      <p id="count"></p><div style="height: 3000px"></div><p id="end">End</p>
+      <script>addEventListener("load", () => { count.textContent = "Loaded"; });</script>`;
+    const id = writeIdleSession(sessionsDir, uniqueSessionName(testInfo, "art-run"), sessionWithHtml(html));
+
+    const preview = await runHtmlPreview(page, id);
+    await expect(preview.locator("#count")).toHaveText("Loaded");
+    await preview.locator("a").click();
+    await expect(preview.locator("#end")).toBeInViewport();
+
+    await preview.locator("button").click();
+    await expect(preview.locator("#count")).toHaveText("Loaded");
+  });
+
+  for (const [way, content] of Object.entries(WAYS_OUT)) {
+    test(`a preview cannot send its content out: ${way}`, async ({ page, sessionsDir }, testInfo) => {
+      const requests: string[] = [];
+      const outside = createServer((req, res) => {
+        requests.push(req.url!);
+        res.end("outside");
+      });
+      await new Promise<void>((resolve) => outside.listen(0, "127.0.0.1", resolve));
+      const address = `http://127.0.0.1:${(outside.address() as AddressInfo).port}/leak`;
+      try {
+        const html = `<p>Started</p>${content.replaceAll("OUTSIDE", address)}`;
+        const id = writeIdleSession(sessionsDir, uniqueSessionName(testInfo, "art-out"), sessionWithHtml(html));
+        await page.addInitScript(() => {
+          document.addEventListener("securitypolicyviolation", (event) => {
+            document.documentElement.dataset.blocked = event.effectiveDirective;
+          });
+        });
+
+        const preview = await runHtmlPreview(page, id);
+        if (way.startsWith("navigation")) {
+          await expect(page.locator("html")).toHaveAttribute("data-blocked", "frame-src");
+        } else {
+          await expect(preview.locator("p")).toHaveText("Started");
+        }
+        // A request of the page itself, sent later, has arrived by now.
+        await page.evaluate((url) => fetch(`${url}-control`, { mode: "no-cors" }), address);
+        expect(requests).toEqual(["/leak-control"]);
+      } finally {
+        outside.closeAllConnections();
+        outside.close();
+      }
+    });
+  }
 
   test("previews a markdown artifact inline (not an iframe)", async ({
     page,

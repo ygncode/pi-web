@@ -18,11 +18,17 @@ const SOURCE_LABELS = {
 
 // Commands pi-web carries out itself instead of sending them to pi as a
 // prompt. pi's rpc prompt path does not know its built-in commands, so
-// "/compact" sent as a message would reach the model as text.
+// "/compact" or "/reload" sent as a message would reach the model as text.
 function builtinCommands() {
   return [
     { name: 'compact', description: t('composer.compactCommandDescription'), source: 'pi-web' },
+    { name: 'reload', description: t('composer.reloadCommandDescription'), source: 'pi-web' },
   ];
+}
+
+// The server applies the same rule (chat.IsReloadCommand).
+export function isReloadCommand(message) {
+  return String(message ?? '').trim() === '/reload';
 }
 
 // Recognises "/compact" and "/compact <instructions>" (any whitespace after
@@ -260,6 +266,10 @@ export function setupSlashCommands({
     close,
     isOpen,
     refresh,
+    // After a reload pi may have other commands.
+    forgetCommands: () => {
+      loaded = false;
+    },
     dispose: () => {
       documentImpl.removeEventListener('click', onDocumentClick);
     },
