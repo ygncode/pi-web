@@ -2,7 +2,13 @@ import { randomUUID } from "node:crypto";
 import type { Locator, Page, Request } from "@playwright/test";
 import { releaseRun } from "../lib/chat";
 import { hold } from "../lib/hold";
-import { test, expect, collapseScratchpad, isMobileLayout } from "../lib/test";
+import {
+  test,
+  expect,
+  chooseInSessionMenu,
+  collapseScratchpad,
+  isMobileLayout,
+} from "../lib/test";
 import {
   addRemote,
   api,
@@ -163,15 +169,6 @@ test.describe("switching machine in place", () => {
     await row.hover();
     await row.locator("xpath=..").locator(".row-menu-button").click();
     await row.page().getByRole("menuitem", { name: item, exact: true }).click();
-  }
-
-  async function openCommandMenu(page: Page, item: string) {
-    await page.locator("#command-menu-btn").click();
-    await page
-      .locator("#command-menu-popover, #mobile-command-panel")
-      .locator(item)
-      .filter({ visible: true })
-      .click();
   }
 
   async function openPalette(page: Page, query: string) {
@@ -386,7 +383,7 @@ test.describe("switching machine in place", () => {
 
       for (const machine of MACHINES) {
         if (machine === "remote") await switchTo(page, machine);
-        await openCommandMenu(page, `a[href="${PREFIX[machine]}/settings"]`);
+        await chooseInSessionMenu(page, `a[href="${PREFIX[machine]}/settings"]`);
         await expect(page).toHaveURL(url(`${PREFIX[machine]}/settings`));
         await page.locator('[data-settings-nav="sessionTitles"]').click();
         await expect(chosen(machine)).toBeChecked();
@@ -394,7 +391,7 @@ test.describe("switching machine in place", () => {
         await page.evaluate(() => history.back());
         await expectOpen(page, machine);
 
-        await page.locator("[data-schedules-btn]").click();
+        await chooseInSessionMenu(page, `a[href="${PREFIX[machine]}/schedules"]`);
         await expect(page).toHaveURL(url(`${PREFIX[machine]}/schedules`));
         // The page's own machine comes first.
         await expect(page.getByTestId("schedule-card-name")).toHaveText(
@@ -511,7 +508,7 @@ test.describe("switching machine in place", () => {
         const expectUntouched = await guard(to);
         const rename = await hold(page, request("POST", from, "/api/rename-session"));
         page.once("dialog", (dialog) => dialog.accept("Renamed and left"));
-        await openCommandMenu(page, '[data-action="rename"]');
+        await chooseInSessionMenu(page, '[data-action="rename"]');
         await rename.arrived;
         await switchTo(page, to);
         await rename.release();
@@ -590,7 +587,7 @@ test.describe("switching machine in place", () => {
         await open(page, from);
         const expectUntouched = await guard(to);
         const list = await hold(page, request("GET", from, "/api/session", `?id=${twin}`));
-        await openCommandMenu(page, '[data-action="fork"]');
+        await chooseInSessionMenu(page, '[data-action="fork"]');
         await list.arrived;
         await switchTo(page, to);
         await list.release();

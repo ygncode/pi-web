@@ -3011,7 +3011,6 @@
     }
 
     .session-header-new,
-    .session-header-schedules,
     .session-header-projects,
     .session-header-machine {
       height: 24px;
@@ -3045,7 +3044,6 @@
       opacity: 0.85;
     }
 
-    .session-header-schedules,
     .session-header-projects,
     .session-header-machine {
       background: color-mix(in srgb, var(--surface) 54%, transparent);
@@ -3061,15 +3059,12 @@
       margin-right: 0;
     }
 
-    .session-header-schedules-icon,
     .session-header-projects-icon {
       display: inline-flex;
       align-items: center;
       color: var(--accent);
     }
 
-    .session-header-schedules:hover,
-    .session-header-schedules:active,
     .session-header-projects:hover,
     .session-header-projects:active,
     .session-header-machine:hover,
@@ -3197,7 +3192,6 @@
 
     @media (max-width: 900px) {
       .session-header-new,
-      .session-header-schedules,
       .session-header-projects {
         padding: 0;
         width: 28px;
@@ -3207,7 +3201,6 @@
       }
 
       .session-header-new-label,
-      .session-header-schedules-label,
       .session-header-projects-label {
         display: none;
       }

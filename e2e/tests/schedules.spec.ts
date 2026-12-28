@@ -1,4 +1,4 @@
-import { test, expect, openFixtureSession } from "../lib/test";
+import { test, expect, chooseInSessionMenu, openFixtureSession } from "../lib/test";
 import { realWorkingDir } from "../lib/sessions";
 
 // Schedules auto-create pi sessions on a cadence (or via Run-now). These specs
@@ -27,10 +27,12 @@ async function openCreateEditor(page: import("@playwright/test").Page) {
 }
 
 test.describe("schedules (stubbed pi)", () => {
-  test("nav button opens the schedules page", async ({ page }) => {
-    // "/" opens the latest session; its header carries the Schedules link.
+  test("the session menu opens the schedules page", async ({ page }) => {
+    // "/" opens the latest session; its menu carries the Schedules link.
     await page.goto("/");
-    await page.locator("[data-schedules-btn]").click();
+    await expect(page.locator("#pi-chat-composer")).toBeVisible();
+    await expect(page.locator('.session-header-bar a[href$="/schedules"]')).toHaveCount(0);
+    await chooseInSessionMenu(page, 'a[href="/schedules"]');
     await expect(page).toHaveURL(/\/schedules$/);
     // A create entry point is present (header button on desktop, floating + on
     // mobile).
@@ -50,10 +52,10 @@ test.describe("schedules (stubbed pi)", () => {
     expect(maxWidth).toBe("880px");
   });
 
-  test("session header button opens the schedules page", async ({ page }) => {
+  test("the schedules page leads back to the session it was opened from", async ({ page }) => {
     await openFixtureSession(page, "demo");
 
-    await page.locator(".session-header-bar [data-schedules-btn]").click();
+    await chooseInSessionMenu(page, 'a[href="/schedules"]');
     await expect(page).toHaveURL(/\/schedules$/);
     await expect(page.locator(".schedules-page")).toBeVisible();
 

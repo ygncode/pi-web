@@ -150,8 +150,8 @@ test.describe("locale boot", () => {
       await expect(fresh).toHaveURL(/\/session\?id=/);
       await expect(fresh.locator("html")).toHaveAttribute("lang", "es");
       await expect(
-        fresh.locator(".session-header-bar [data-schedules-btn]"),
-      ).toContainText("Programaciones");
+        fresh.locator(".session-header-bar [data-manage-projects-btn]"),
+      ).toContainText("Gestionar proyectos");
       await fresh.waitForTimeout(2000);
       expect(loads(), "session page must not reload itself").toBe(2);
     } finally {

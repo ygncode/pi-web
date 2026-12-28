@@ -82,9 +82,6 @@ it('keeps the header controls in place while a session loads', async () => {
   const loading = looks();
   expect(buttons()).toHaveLength(4);
   expect(buttons().every(({ disabled }) => disabled)).toBe(true);
-  expect(document.querySelector('[data-schedules-btn]').getAttribute('href')).toBe(
-    '/m/pirc/schedules',
-  );
 
   await vi.waitFor(() => expect(release.a).toBeTypeOf('function'));
   release.a();

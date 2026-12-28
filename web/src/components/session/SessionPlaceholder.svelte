@@ -27,7 +27,7 @@
 <div class="session-header-bar">
   <SessionHeaderLeft />
   <span class="session-header-title">{title}</span>
-  <SessionHeaderRight {machineId} disabled />
+  <SessionHeaderRight disabled />
 </div>
 <div id="content-container" class="content-container">
   {@render children?.()}

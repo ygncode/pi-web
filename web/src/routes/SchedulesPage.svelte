@@ -9,9 +9,9 @@
   let panel = $state();
   const homeUrl = pageUrl('/', viewMachine());
 
-  // /schedules is reachable from the index and from a session view, so the back
-  // button follows the origin recorded in history state (see backState) and
-  // falls back to the index for direct deep links.
+  // /schedules is opened from a session's menu, so the back button follows the
+  // origin recorded in history state (see backState) and falls back to the index
+  // for direct deep links.
   const backHref =
     typeof window !== 'undefined' && typeof window.history.state?.back === 'string'
       ? window.history.state.back

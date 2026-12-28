@@ -3,10 +3,10 @@
   // header and content column with a first-session form in place of a
   // conversation. Once a session exists, "/" opens the latest one instead.
   import { onMount, tick } from 'svelte';
-  import { icon, CalendarClock, Settings } from '../../shared/icons.js';
+  import { icon, Settings } from '../../shared/icons.js';
   import { claimTitle } from '../../shared/document-title.js';
   import { t } from '../../shared/i18n.js';
-  import { navigate, handleNavClick, backState } from '../../shared/navigation.js';
+  import { navigate, handleNavClick } from '../../shared/navigation.js';
   import { pageUrl } from '../../shared/machine.js';
   import { addressIsHome } from '../../session/session-address.js';
   import { viewMachine } from '../../shared/view-machine.svelte.js';
@@ -73,18 +73,6 @@
   <SessionHeaderLeft />
   <span class="session-header-title">pi-web</span>
   <div class="session-header-right">
-    <a
-      href={pageUrl('/schedules', machineId)}
-      class="session-header-schedules"
-      data-schedules-btn
-      title={t('schedules.navTitle')}
-      aria-label={t('schedules.navTitle')}
-      onclick={(event) =>
-        handleNavClick(event, pageUrl('/schedules', machineId), { state: backState() })}
-      ><span class="session-header-schedules-icon" aria-hidden="true"
-        >{@html icon(CalendarClock, { size: 14 })}</span
-      ><span class="session-header-schedules-label">{t('schedules.navTitle')}</span></a
-    >
     <a
       href={pageUrl('/settings', machineId)}
       class="session-header-actions"

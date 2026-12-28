@@ -2,7 +2,13 @@ import { randomUUID } from "node:crypto";
 import { basename } from "node:path";
 import type { Page } from "@playwright/test";
 import { releaseRun } from "../lib/chat";
-import { test, expect, collapseScratchpad, isMobileLayout } from "../lib/test";
+import {
+  test,
+  expect,
+  chooseInSessionMenu,
+  collapseScratchpad,
+  isMobileLayout,
+} from "../lib/test";
 import {
   addRemote,
   api,
@@ -275,7 +281,7 @@ test.describe("two machines", () => {
     await addRemote(machines);
     await openRemoteSession(page);
 
-    await page.locator("[data-schedules-btn]").click();
+    await chooseInSessionMenu(page, `a[href="/m/${REMOTE_ID}/schedules"]`);
     await expect(page).toHaveURL(remoteUrl("/schedules"));
     await page.goBack();
     await expect(page).toHaveURL(remoteUrl(`/session?id=${REMOTE_SESSION}`));

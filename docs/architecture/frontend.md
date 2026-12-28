@@ -55,7 +55,7 @@ API, SSE, PWA, sound, and static asset routes remain server-handled and are not 
 
 Revisited pages render instantly from an in-memory route cache, then refresh in the background (see [Route cache](#route-cache)).
 
-`/schedules` is reachable from a session view and the onboarding header, so its entry points push `{ back: <origin url> }` as history state (`backState()` in `web/src/shared/navigation.js`) and the Schedules back button returns there; a direct deep link has no state and falls back to `/`.
+`/schedules` is opened from the session menu (⋯), whose link pushes `{ back: <origin url> }` as history state (`backState()` in `web/src/shared/navigation.js`) and the Schedules back button returns there; a direct deep link has no state and falls back to `/`. The header has no link to it. Where there is no session menu or it is disabled (onboarding, a session that cannot be shown, a machine that cannot be used), Settings → Schedules shows the same list.
 
 ## Route cache
 

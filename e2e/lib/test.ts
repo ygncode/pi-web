@@ -66,6 +66,19 @@ export async function collapseScratchpad(
   });
 }
 
+/** Opens the session's "⋯" menu and clicks the item that matches the selector. */
+export async function chooseInSessionMenu(
+  page: import("@playwright/test").Page,
+  item: string,
+): Promise<void> {
+  await page.locator("#command-menu-btn").click();
+  await page
+    .locator("#command-menu-popover, #mobile-command-panel")
+    .locator(item)
+    .filter({ visible: true })
+    .click();
+}
+
 export async function openSessionOutline(
   page: import("@playwright/test").Page,
 ): Promise<void> {

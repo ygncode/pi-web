@@ -63,6 +63,13 @@
 
   // Footer links/rows. desktopOnly items (the version row) are dropped on mobile.
   const footerItems = [
+    {
+      kind: 'link',
+      href: pageUrl('/schedules', machineId),
+      hasBackButton: true,
+      icon: CalendarClock,
+      label: 'schedules.navTitle',
+    },
     { kind: 'action', action: 'user-docs', icon: BookOpen, label: 'common.userDocs' },
     {
       kind: 'link',
@@ -70,13 +77,6 @@
       external: true,
       icon: Send,
       label: 'common.telegram',
-    },
-    {
-      kind: 'link',
-      href: pageUrl('/schedules', machineId),
-      hasBackButton: true,
-      icon: CalendarClock,
-      label: 'schedules.navTitle',
     },
     {
       kind: 'link',
