@@ -19,6 +19,6 @@ Read the pi-web user guide in your language:
 | ភាសាខ្មែរ | [km/README.md](km/README.md) |
 | ລາວ | [lo/README.md](lo/README.md) |
 
-Each language folder contains the full guide: `README.md`, `install.md`, `keyboard-shortcuts.md`, `llm-debug.md`, `personal-assistant.md`, `roadmap.md`, and `why.md`.
+The [website](https://ygncode.github.io/pi-web/) shows the same pages. English is complete; the other languages follow. `en/site.json` lists all pages.
 
 > Translations are machine-drafted from the English source in [`en/`](en/), which is the source of truth.

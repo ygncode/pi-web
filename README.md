@@ -1,4 +1,4 @@
-<h1 align="center">pi-web (Remote Control Your Pi)</h1>
+<h1 align="center">pi-web</h1>
 
 <div align="center">
 
@@ -12,33 +12,67 @@
 
 </div>
 
-<div align="center">
+pi-web is a web interface for [pi](https://pi.dev), the open-source coding agent. It runs on your computer, next to pi. Read, continue and start your pi sessions in the browser, on your phone, or on another computer.
 
-Drive your [pi](https://pi.dev) coding agent from your phone, tablet, or laptop — anywhere on your network, or remotely over Tailscale.
+<a href="https://ygncode.github.io/pi-web/">
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="user-docs/assets/media/run-readme-light.webp" />
+    <img src="user-docs/assets/media/run-readme-dark.webp" width="100%" alt="A message is sent in pi-web, and the steps of the answer appear one by one in a panel on the right" />
+  </picture>
+</a>
 
-It's a full PWA, so you can install it and use it like a native app on any device. Think of it as your own personal AI workspace — like Claude's Cowork, but with different models — chat across models, code from your phone, or turn it into a [personal assistant](user-docs/en/personal-assistant.md) that lives on your machine.
-
-Make it yours: switch themes and fonts, and use it in your own language — pi-web ships with multiple languages and you can add your own. More features are on the way, but it won't get bloated: anything you don't need can be turned off in settings.
-
-</div>
+**[Website](https://ygncode.github.io/pi-web/)** · **[Documentation](https://ygncode.github.io/pi-web/guide)** · **[Telegram group](https://t.me/+NJvFOTTa0wNjNTc9)**
 
 > [!WARNING]
-> pi-web is currently in **beta**. Things will change and break!
+> pi-web is in **beta**. Things change, and sometimes break.
 
-> [!TIP]
-> New here? **[Read the user guide →](user-docs/en/README.md)** for a full tour of features, install steps, and tips. ([Other languages →](user-docs/README.md))
+## Install
+
+You need [pi](https://pi.dev). Then run:
+
+```bash
+pi install npm:@ygncode/pi-web@beta
+```
+
+pi-web starts, and starts again at every login. Open `http://127.0.0.1:31415`, or type `/web` in pi. It works on macOS, Linux and Windows. [Other ways to install](user-docs/en/install.md)
+
+**On your phone:** connect both devices to [Tailscale](https://tailscale.com), type `/remote` in pi and scan the code. [Step by step](user-docs/en/phone.md)
+
+> [!CAUTION]
+> Whoever can open your pi-web can run commands on your computer. By default only the computer itself can. [Read about security](user-docs/en/security.md) before you change that.
+
+## What it does
+
+- **[Shows the answer first.](user-docs/en/follow-work.md)** Each run of agent work is one line. Open it to see every command, edit and thought.
+- **[Works on your phone.](user-docs/en/phone.md)** Add it to the home screen and get a notification when pi is done.
+- **[Lets you change course.](user-docs/en/chat.md)** Queue the next message or steer while pi works. Add images, files and commands.
+- **[Reviews code.](user-docs/en/review-changes.md)** Comment on lines of the diff, send the review to pi, then commit and open a pull request.
+- **[Connects your computers.](user-docs/en/machines.md)** The sessions of all your machines in one sidebar.
+- **[Runs on a schedule.](user-docs/en/schedules.md)** Send a prompt every morning, or by a cron expression.
+- **[Shares sessions with the terminal.](user-docs/en/terminal.md)** Start in one, continue in the other.
+- **[Takes orders from pi.](user-docs/en/pi-web-ctl.md)** "Start a session in ~/blog", "switch to dark mode": just ask.
+- **[Looks the way you like.](user-docs/en/customize.md)** Themes of your own, fonts, and 14 languages.
 
 ## Screenshots
 
-<div align="center">
-  <img src="user-docs/assets/pi-web-desktop-screenshot.png" alt="Desktop" width="90%" /><br />
-  <em>Desktop</em>
-  <br /><br />
-  <img src="user-docs/assets/pi-web-mobile-screenshot.png" alt="Mobile" width="90%" /><br />
-  <em>Mobile</em>
-</div>
+| Review the changes | All machines in one sidebar |
+|---|---|
+| ![Two changed files side by side, with a comment on a line](user-docs/assets/media/diff-dark.webp) | ![The projects of two machines in one sidebar](user-docs/assets/media/machines-dark.webp) |
+| **Schedules** | **Files pi made** |
+| ![Three schedules with their next run](user-docs/assets/media/schedules-light.webp) | ![The preview of an HTML page that pi made](user-docs/assets/media/artifacts-light.webp) |
 
-## How It Fits Together
+![pi-web on a phone: a chat, the steps of a run, and the list of projects](user-docs/assets/pi-web-mobile-screenshot.png)
+
+## Commands in pi
+
+| Command | What it does |
+|---|---|
+| `/web` | Opens the current session in the browser |
+| `/remote` | Shows a code to open it on your phone |
+| `/pi-web` | Shows the status. `/pi-web help` lists the subcommands: start, stop, restart, update, token and more |
+| `/refresh` | Loads messages from the browser into the terminal session |
+
+## How it works
 
 ```
  pi (terminal)                 Browser (phone / tablet / laptop)
@@ -54,70 +88,21 @@ Make it yours: switch themes and fonts, and use it in your own language — pi-w
              chat worker)                           via MagicDNS)
 ```
 
-- **pi** writes conversation JSONL to `~/.pi/agent/sessions/` as it works.
-- **pi-web** is a Go server that reads those files, renders them in the browser, and streams live updates via SSE.
-- **pi --mode rpc** workers handle browser-initiated chat — one per session, reaped after 10 min idle.
-- **fsnotify** watches the sessions directory so the browser reloads within milliseconds of new output.
-- **Tailscale Serve** publishes the localhost server as an HTTPS endpoint on your tailnet.
+- **pi** writes each session to a file in `~/.pi/agent/sessions/`. pi-web reads the same files, so the terminal and the browser show the same sessions.
+- For each session you chat with in the browser, pi-web starts a **`pi --mode rpc`** process. An idle one ends after 10 minutes.
+- **Tailscale Serve** gives pi-web an HTTPS address that only your own devices can open.
 
-## Install
+[Architecture](docs/architecture/README.md) · [Configuration](user-docs/en/configuration.md)
 
-```bash
-pi install npm:@ygncode/pi-web@beta
-```
+## Help
 
-That's it — it downloads the matching binary, sets up auto‑start, and registers the `/web`, `/pi-web`, `/remote`, and `/refresh` commands.
+Start with [Troubleshooting](user-docs/en/troubleshooting.md). Ask in the [Telegram group](https://t.me/+NJvFOTTa0wNjNTc9), or [open an issue](https://github.com/ygncode/pi-web/issues).
 
-Once installed, open `http://127.0.0.1:31415` in your browser. From pi, use `/web` to open the current session in your browser instantly. If Tailscale is running on your machine, pi-web automatically publishes an HTTPS endpoint on your tailnet — use `/remote` from pi to get a QR code and URL for any device on your tailnet.
-
-> **macOS remote access:** Install and open Tailscale interactively, approve the administrator prompt, and sign in. Then run `/pi-web restart`, followed by `/remote`.
-
-For manual installs, binary downloads, or building from source, see [user-docs/install.md](user-docs/en/install.md).
-
-## Several Machines
-
-One pi-web can also use the pi sessions on your other machines over Tailscale: add them under **Settings → Machines**, then see the projects and sessions of all of them in one sidebar, or pick one from the header. **Settings** on that pi-web manages all of them. See [how to set it up](user-docs/en/install.md#use-your-other-machines).
-
-> [!WARNING]
-> Anyone who can use a pi-web can run commands on every machine added to it.
-
-## Pi Integration
-
-After `pi install npm:@ygncode/pi-web@beta`, you get:
-
-| Command | What it does |
-|---------|--------------|
-| `/web` | Open the current session in your browser (SSH-aware: skips browser and shows URL only) |
-| `/pi-web` | Show status, version, or binary path; start/stop/restart the server; show or set the access token; update (`/pi-web help` lists the subcommands) |
-| `/remote` | Show a QR code and URL for remote access over Tailscale |
-| `/refresh` | Pull new messages written from remote browsers back into the terminal session |
-
-Session **auto-titling** is built into pi-web itself and configured on the `/settings` page. It's **on by default** and names sessions automatically. You can choose:
-
-- **When to title** — once per session, or on every new message (the default).
-- **Title model** — a free, instant **built-in word heuristic (no AI)** by default, or pick a model (e.g. a small/fast one) for smarter, model-written titles.
-
-The package also installs the pi-web binary to `~/.pi/agent/bin/pi-web` and sets up auto-start on login.
-
-## Auto-Start on Login
-
-The `pi install npm:@ygncode/pi-web@beta` command sets this up automatically:
-
-| OS | Mechanism |
-|----|-----------|
-| macOS | launchd plist at `~/Library/LaunchAgents/com.pi-web.plist` |
-| Linux | systemd user service at `~/.config/systemd/user/pi-web.service` |
-| Windows | `HKCU` Run-key entry launching a hidden starter in `~/.config/pi-web/` |
-
-To set a token for remote access, create `~/.config/pi-web/env`:
-
-```
-PI_WEB_TOKEN=your-token-here
-```
-
-For more details (manual setup, custom ports, non-loopback binds), see [user-docs/install.md](user-docs/en/install.md).
+If pi-web is useful to you, a star helps others find it, and a [sponsorship](https://github.com/sponsors/setkyar) or a [coffee](https://buymeacoffee.com/setkyar) helps to keep it going.
 
 ## Development
+
+pi-web is at an early stage. Please [open an issue](CONTRIBUTING.md) before you write code.
 
 ```bash
 make setup   # install frontend deps and download Go modules
@@ -137,3 +122,6 @@ make dev-uninstall   # put the release binary back and restart
 
 It uses the same service, port, token and data as the normal install, so your Tailscale URL keeps working. The version shows as a dev build (for example `v0.0.1-beta.40-3-gabc1234`), and the in-app updater leaves dev builds alone. The first `make dev-install` keeps the release binary as `~/.pi/agent/bin/pi-web.release`. A later `pi install npm:@ygncode/pi-web@beta` (or `/pi-web update`) puts a release binary back; run `make dev-install` again to switch back to your build.
 
+## License
+
+[MIT](LICENSE). pi-web is a community project and not affiliated with pi.

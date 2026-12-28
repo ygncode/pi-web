@@ -13,14 +13,11 @@ EN_DIR = DOCS_DIR / "en"
 # Override with PI_USERDOCS_MODEL=provider/model (same idea as PI_README_MODEL in build_readmes.py).
 MODEL = os.environ.get("PI_USERDOCS_MODEL", "opencode-go/deepseek-v4-pro")
 
+# Every page of the docs, in the order of the sidebar.
 DOCS = [
-    "README",
-    "install",
-    "keyboard-shortcuts",
-    "llm-debug",
-    "personal-assistant",
-    "roadmap",
-    "why",
+    doc
+    for group in json.loads((EN_DIR / "site.json").read_text())["groups"]
+    for doc in group["pages"]
 ]
 
 # code -> native name (display order). en first.
@@ -121,37 +118,45 @@ def build_doc(doc: str, code: str) -> str:
     return translate(src, code) + "\n"
 
 
-# hero.json drives the docs-site home page (see scripts/build_site.py). Only its
-# string values are translated; keys, links, icons, and structure are preserved.
-HERO_PROMPT = """Translate the string VALUES of this JSON object into {target}.
+# hero.json is the home page and site.json has the page titles and the texts of the
+# theme (see scripts/build_site.py). Only their texts are translated.
+JSON_FILES = ["hero.json", "site.json"]
+# Keys whose values are for the machine. llms.txt exists in English only.
+KEPT_KEYS = {"to", "link", "icon", "theme", "install", "picture", "pictures", "video", "llms"}
+JSON_PROMPT = """Translate the string VALUES of this JSON object into {target}.
 
 Rules:
 - Output ONLY valid JSON with the exact same keys. No preamble, no commentary, no code fence.
 - Translate every value into {target}.
-- Keep these terms in English / as-is: pi, pi-web, PWA, SSE, Tailscale, GitHub, Gist, macOS, Linux, Windows, npm, Claude, Cowork, Termius.
-- Preserve emoji, punctuation, and the em dash (—).
+- Keep these terms in English / as-is: pi, pi-web, pi-web-ctl, PWA, SSE, MCP, Tailscale, GitHub, macOS, Linux, Windows, npm, Claude, AGENTS.md.
+- Keep Markdown links and placeholders such as {{page}} and {{llms}} exactly as they are.
+- Preserve emoji and punctuation.
 
 {payload}
 """
 
 
-def hero_strings(hero: dict) -> list[tuple]:
-    paths = [("text",), ("tagline",)]
-    paths += [("actions", i, "text") for i in range(len(hero["actions"]))]
-    for i in range(len(hero["features"])):
-        paths += [("features", i, "title"), ("features", i, "details")]
-    return paths
+def text_paths(value, path=()) -> list[tuple]:
+    if isinstance(value, dict):
+        return [
+            found
+            for key, child in value.items()
+            if key not in KEPT_KEYS and not (key == "pages" and path[:1] == ("groups",))
+            for found in text_paths(child, (*path, key))
+        ]
+    if isinstance(value, list):
+        return [found for i, child in enumerate(value) for found in text_paths(child, (*path, i))]
+    return [path] if isinstance(value, str) else []
 
 
-def build_hero(code: str) -> str:
-    hero = json.loads((EN_DIR / "hero.json").read_text())
-    if code == "en":
-        return json.dumps(hero, ensure_ascii=False, indent=2) + "\n"
-    paths = hero_strings(hero)
+def build_json(name: str, code: str) -> str:
+    data = json.loads((EN_DIR / name).read_text())
+    data.pop("llms", None)
+    paths = text_paths(data)
     payload = json.dumps(
-        {str(i): _at(hero, p) for i, p in enumerate(paths)}, ensure_ascii=False, indent=2
+        {str(i): _at(data, p) for i, p in enumerate(paths)}, ensure_ascii=False, indent=2
     )
-    prompt = HERO_PROMPT.format(target=TRANSLATE_TARGET[code], payload=payload)
+    prompt = JSON_PROMPT.format(target=TRANSLATE_TARGET[code], payload=payload)
     result = subprocess.run(
         ["pi", "-p", "--model", MODEL, "--no-session", prompt],
         capture_output=True,
@@ -159,14 +164,14 @@ def build_hero(code: str) -> str:
         timeout=600,
     )
     if result.returncode != 0:
-        raise RuntimeError(f"pi failed for {code} hero: {result.stderr}")
+        raise RuntimeError(f"pi failed for {code} {name}: {result.stderr}")
     out = re.sub(r"\n```$", "", re.sub(r"^```[a-zA-Z]*\n", "", result.stdout.strip()))
-    data = json.loads(out)
-    if len(data) != len(paths):
-        raise RuntimeError(f"{code} hero: expected {len(paths)} strings, got {len(data)}")
+    translated = json.loads(out)
+    if len(translated) != len(paths):
+        raise RuntimeError(f"{code} {name}: expected {len(paths)} strings, got {len(translated)}")
     for i, path in enumerate(paths):
-        _set(hero, path, data[str(i)])
-    return json.dumps(hero, ensure_ascii=False, indent=2) + "\n"
+        _set(data, path, translated[str(i)])
+    return json.dumps(data, ensure_ascii=False, indent=2) + "\n"
 
 
 def _at(obj, path):
@@ -184,12 +189,12 @@ def _set(obj, path, value):
 def parse_args(argv: list[str]) -> tuple[list[str], list[str]]:
     """Split argv into (languages, docs).
 
-      build_userdocs.py                        # all languages, all docs + hero
+      build_userdocs.py                        # all languages, all docs + JSON files
       build_userdocs.py es ja                  # selected languages
       build_userdocs.py --docs install         # all languages, selected docs
       build_userdocs.py es --docs install      # both filters
 
-    Hero translation only runs when no --docs filter is given.
+    The JSON files are translated only when no --docs filter is given.
     """
     langs: list[str] = []
     docs: list[str] = []
@@ -231,9 +236,10 @@ def main():
         if only_docs:
             print(f"[{code}] done ({len(docs)} docs)", flush=True)
             continue
-        print(f"[{code}] hero…", flush=True)
-        (out_dir / "hero.json").write_text(build_hero(code))
-        print(f"[{code}] done ({len(DOCS)} docs + hero)", flush=True)
+        for name in JSON_FILES:
+            print(f"[{code}] {name}…", flush=True)
+            (out_dir / name).write_text(build_json(name, code))
+        print(f"[{code}] done ({len(DOCS)} docs + {len(JSON_FILES)} JSON files)", flush=True)
 
 
 if __name__ == "__main__":

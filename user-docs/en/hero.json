@@ -1,41 +1,123 @@
 {
-  "text": "Remote-control your pi coding agent",
-  "tagline": "A beautiful web UI and PWA for pi — browse, read, and continue your AI coding sessions from any browser, on any device.",
+  "title": "pi-web: use the pi coding agent from your browser and phone",
+  "description": "pi-web is a free, open-source web interface for the pi coding agent. Read, continue and start pi sessions from any browser, on your phone or on another computer.",
+  "text": "Take your pi coding agent with you",
+  "tagline": "pi-web is a web interface for pi. Start work at your desk, follow it on your phone, and use the pi on all your computers from one page.",
+  "install": "pi install npm:@ygncode/pi-web@beta",
+  "installNote": "Free and open source. For macOS, Linux and Windows.",
   "actions": [
-    { "theme": "brand", "text": "Get Started", "to": "guide" },
-    { "theme": "alt", "text": "Install", "to": "install" },
-    { "theme": "alt", "text": "View on GitHub", "link": "https://github.com/ygncode/pi-web" }
+    {
+      "text": "Get started",
+      "to": "guide"
+    },
+    {
+      "text": "View on GitHub",
+      "link": "https://github.com/ygncode/pi-web"
+    }
   ],
-  "features": [
+  "demo": {
+    "desktop": "A message is sent in pi-web, and the steps of the answer appear one by one in a panel on the right",
+    "phone": "On a phone, a session is opened from the list, a message is sent and the steps of the answer are shown"
+  },
+  "sections": [
     {
-      "icon": "📱",
-      "title": "Resume from anywhere",
-      "details": "Continue a session from your phone, tablet, or another computer. No SSH, no Termius — just open your browser."
+      "title": "The answer first, every step one click away",
+      "text": "pi reads, runs and edits a lot before it answers. pi-web sums up each run in one line. Open it when you want to see the commands, the edits and what went wrong.",
+      "link_text": "Follow the work",
+      "to": "follow-work",
+      "alt": "The steps of a run on a computer and on a phone: searches, edits, a failed test and the fix",
+      "pictures": [
+        "steps",
+        "phone-steps"
+      ]
     },
     {
-      "icon": "🗂️",
-      "title": "Multi-session workspace",
-      "details": "Kick off work in one session while watching another stream. Browse by project, search by name, find what you need fast."
+      "title": "Your sessions fit in your pocket",
+      "text": "Scan a code to open the session you are in on your phone. Add pi-web to the home screen, get a message when pi is done, and answer from wherever you are.",
+      "link_text": "Use pi on your phone",
+      "to": "phone",
+      "pictures": [
+        "phone",
+        "phone-projects",
+        "phone-machines"
+      ],
+      "alt": "pi-web on a phone: a chat, the list of projects, and the projects of two machines"
     },
     {
-      "icon": "🔓",
-      "title": "Open-source & model-agnostic",
-      "details": "pi is fully open source and provider-agnostic. Pick any model, switch whenever you like — you're not locked to a vendor."
+      "title": "Review the code before it is committed",
+      "text": "See what changed, comment on a line and send the review to pi. Then ask for the commit and the pull request from the same page.",
+      "link_text": "Review changes",
+      "to": "review-changes",
+      "video": "review",
+      "alt": "A comment is written on a changed line, the review is sent to pi, and pi fixes the code"
     },
     {
-      "icon": "🔒",
-      "title": "Safe remote access",
-      "details": "Built-in token auth so you can expose it on your LAN or over Tailscale without worry."
+      "title": "All your computers in one sidebar",
+      "text": "Add your laptop, desktop and home server over Tailscale. Every session still runs on its own machine, with its own files and tools.",
+      "link_text": "Connect your machines",
+      "to": "machines",
+      "picture": "machines",
+      "alt": "One sidebar with the projects of two machines, and the menu to switch between them"
+    }
+  ],
+  "moreTitle": "And the rest of the day",
+  "more": [
+    {
+      "title": "Queue and steer",
+      "text": "Write the next message while pi works. It waits for its turn, or changes the course right away.",
+      "to": "chat#change-course-while-pi-works"
     },
     {
-      "icon": "📤",
-      "title": "Keep your sessions",
-      "details": "Download any session as JSONL."
+      "title": "Schedules",
+      "text": "Let pi check the backup at night, or sum up your day at seven.",
+      "to": "schedules"
     },
     {
-      "icon": "🏠",
-      "title": "Your personal AI workspace",
-      "details": "Install it like a native PWA and turn it into a personal assistant that lives on your machine."
+      "title": "Terminal and browser",
+      "text": "Same sessions in both. Start in one, continue in the other.",
+      "to": "terminal"
+    },
+    {
+      "title": "Files pi made",
+      "text": "Pages, notes and drafts in one list, with a preview.",
+      "to": "follow-work#open-the-files-pi-made"
+    },
+    {
+      "title": "Any model pi knows",
+      "text": "Switch the model in the middle of a session. Add tools with MCP servers.",
+      "to": "models-and-mcp"
+    },
+    {
+      "title": "A personal assistant",
+      "text": "Give pi a folder and a job description, for more than code.",
+      "to": "personal-assistant"
+    }
+  ],
+  "themes": {
+    "title": "Pick your colors",
+    "text": "These four themes come with the app, and this site uses the same ones. Try them here. You can also write your own, or ask pi to make one."
+  },
+  "questionsTitle": "Before you install",
+  "questions": [
+    {
+      "question": "What is pi?",
+      "answer": "An open-source coding agent for the terminal, from [pi.dev](https://pi.dev). pi-web adds a web interface to it. You need pi, and a login for a model provider in pi."
+    },
+    {
+      "question": "Is pi-web official?",
+      "answer": "No. It is a community project, free and under the MIT license."
+    },
+    {
+      "question": "Where does my code go?",
+      "answer": "It stays on your computer. pi sends what it reads for a task to the provider of the model you chose, as it does in the terminal. pi-web has no server and no analytics. [More about security](/security)"
+    },
+    {
+      "question": "Do I need Tailscale?",
+      "answer": "Only to open pi-web on another device. It is the easiest safe way. A local network or an SSH tunnel work too. [Compare the ways](/remote-access)"
+    },
+    {
+      "question": "Is it finished?",
+      "answer": "It is in beta. New versions come often, and something can break."
     }
   ]
 }

@@ -9,6 +9,8 @@
     "preview": "vitepress preview"
   },
   "devDependencies": {
+    "@lucide/vue": "^1.96.0",
+    "@resvg/resvg-js": "^2.6.2",
     "vitepress": "^1.6.3"
   },
   "overrides": {

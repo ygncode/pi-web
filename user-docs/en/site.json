@@ -1,0 +1,193 @@
+{
+  "groups": [
+    {
+      "title": "Start",
+      "pages": [
+        "README",
+        "install",
+        "phone",
+        "remote-access",
+        "why"
+      ]
+    },
+    {
+      "title": "Use pi-web",
+      "pages": [
+        "chat",
+        "follow-work",
+        "review-changes",
+        "sessions",
+        "terminal",
+        "schedules",
+        "machines",
+        "personal-assistant"
+      ]
+    },
+    {
+      "title": "Set it up your way",
+      "pages": [
+        "models-and-mcp",
+        "customize",
+        "pi-web-ctl"
+      ]
+    },
+    {
+      "title": "Reference",
+      "pages": [
+        "keyboard-shortcuts",
+        "configuration",
+        "security"
+      ]
+    },
+    {
+      "title": "Help",
+      "pages": [
+        "troubleshooting",
+        "llm-debug",
+        "roadmap"
+      ]
+    }
+  ],
+  "ui": {
+    "docs": "Docs",
+    "onThisPage": "On this page",
+    "copyPage": "Copy page",
+    "copied": "Copied",
+    "viewMarkdown": "View as Markdown",
+    "askTitle": "Ask your AI about pi-web",
+    "askHint": "Opens a new chat with a question that points to these docs.",
+    "askPageTitle": "Ask your AI about this page",
+    "pasteHint": "copies the question, paste it there",
+    "copyPrompt": "Copy the question",
+    "play": "Play video",
+    "pause": "Pause video",
+    "enlarge": "Enlarge picture",
+    "close": "Close",
+    "prompt": "Read {llms} and the pages it links to. Then explain what pi-web is, what I can do with it, and how I would set it up. Start with a short summary, then ask what I want to use it for.",
+    "pagePrompt": "Read {page} (part of the pi-web docs, overview: {llms}). Explain it briefly, then ask me what I want to do.",
+    "copyCommand": "Copy the install command"
+  },
+  "llms": {
+    "summary": "pi-web is an open-source web interface for pi, the coding agent from pi.dev. It runs on your own computer, next to pi, and lets you read, continue and start pi sessions from a browser or a phone.",
+    "facts": [
+      "Install: `pi install npm:@ygncode/pi-web@beta`, then open `http://127.0.0.1:31415`. pi has to be installed first.",
+      "Runs on macOS, Linux and Windows. It is in beta, free, and under the MIT license.",
+      "pi-web is a community project. It is not made by the makers of pi.",
+      "It uses the models and logins of pi, and the same session files as pi in the terminal.",
+      "Whoever can open a pi-web can run commands on that computer. By default only the computer itself can open it; other devices connect over Tailscale with a token.",
+      "The pages below are plain Markdown. Without `.md`, the same address is a web page."
+    ]
+  },
+  "pages": {
+    "README": {
+      "nav": "Get started",
+      "title": "Get started with pi-web, the web interface for pi",
+      "description": "Install pi-web with one command, open your pi sessions in the browser or on your phone, and find the guide for what you want to do."
+    },
+    "install": {
+      "nav": "Install",
+      "title": "Install pi-web on macOS, Linux and Windows",
+      "description": "Install, update and remove pi-web on macOS, Linux and Windows: through pi, with a script, as a download or from source."
+    },
+    "phone": {
+      "nav": "Use pi on your phone",
+      "title": "Use the pi coding agent on your iPhone, iPad or Android",
+      "description": "Read and continue your pi coding agent sessions from a phone or tablet. Connect with Tailscale, scan a code, add the app and get notifications."
+    },
+    "remote-access": {
+      "nav": "Remote access",
+      "title": "Remote access to pi with Tailscale, your network or SSH",
+      "description": "Three ways to open pi-web from another device: Tailscale with HTTPS, your local network, or an SSH tunnel. With what each one can and cannot do."
+    },
+    "why": {
+      "nav": "Why pi-web exists",
+      "title": "Why pi-web exists",
+      "description": "The story behind pi-web, told by the person who makes it: continuing coding sessions away from the desk, without depending on one provider."
+    },
+    "chat": {
+      "nav": "Chat with pi",
+      "title": "Chat with pi in the browser: queue, steer, images, commands",
+      "description": "Send messages and images to pi from the browser, queue or steer while it works, use commands and skills, switch models and compact the context."
+    },
+    "follow-work": {
+      "nav": "Follow the work",
+      "title": "See what a coding agent did, step by step",
+      "description": "pi-web shows each run of agent work as one line. Open it to see every command, edit and thought, and find the files pi made under Artifacts."
+    },
+    "review-changes": {
+      "nav": "Review changes",
+      "title": "Review code changes from an AI agent before you commit",
+      "description": "Look at the uncommitted changes in a diff, comment on lines, send the review to pi, then commit, push and open a pull request from pi-web."
+    },
+    "sessions": {
+      "nav": "Manage sessions",
+      "title": "Find, fork, archive and download pi sessions",
+      "description": "Search your pi sessions by project and name, move around with the outline, fork or clone a conversation, archive, delete or download it."
+    },
+    "terminal": {
+      "nav": "Terminal and browser",
+      "title": "Continue a pi session in the browser, and back in the terminal",
+      "description": "Start a pi session in the terminal and continue it in the browser, or the other way round. How pi-web keeps one session open in both."
+    },
+    "schedules": {
+      "nav": "Schedules",
+      "title": "Run the pi coding agent on a schedule",
+      "description": "Send a prompt to pi every hour, day or week, or by a cron expression. How to write instructions that work without anyone watching."
+    },
+    "machines": {
+      "nav": "Several machines",
+      "title": "Use pi on several computers from one page",
+      "description": "Connect your desktop, laptop and home server in one pi-web: see all sessions in one sidebar, continue them, and update every machine from one place."
+    },
+    "personal-assistant": {
+      "nav": "Personal assistant",
+      "title": "Turn pi into a personal AI assistant on your own computer",
+      "description": "Give pi a folder and an AGENTS.md file, and use it as a personal assistant that runs on your computer, from your phone, with a model you choose."
+    },
+    "models-and-mcp": {
+      "nav": "Models and MCP",
+      "title": "Choose models and add MCP servers for pi",
+      "description": "Set the default model and thinking level for pi, and add, edit or turn off MCP servers from the pi-web settings page."
+    },
+    "customize": {
+      "nav": "Themes and fonts",
+      "title": "pi-web themes, fonts and languages, and how to make a theme",
+      "description": "Switch between the built-in themes, make your own with a few lines of CSS or by asking pi, and choose fonts and one of 14 languages."
+    },
+    "pi-web-ctl": {
+      "nav": "pi-web-ctl",
+      "title": "Let pi or a script control pi-web with pi-web-ctl",
+      "description": "Ask pi in plain words to start sessions, add schedules or change settings, or do it from your own scripts with the pi-web-ctl command."
+    },
+    "keyboard-shortcuts": {
+      "nav": "Keyboard shortcuts",
+      "title": "pi-web keyboard shortcuts",
+      "description": "All keyboard shortcuts of pi-web: moving around, the message box, queued messages, the activity view, menus and dialogs."
+    },
+    "configuration": {
+      "nav": "Configuration",
+      "title": "pi-web options, environment variables and files",
+      "description": "Command line options, environment variables, the files pi-web reads and writes, what to back up, and the limits for images and messages."
+    },
+    "security": {
+      "nav": "Security",
+      "title": "Is pi-web safe? Access, tokens and what leaves your computer",
+      "description": "Who can open your pi-web, what a person with the token can do, which connections pi-web makes, and how to keep it safe."
+    },
+    "troubleshooting": {
+      "nav": "Troubleshooting",
+      "title": "pi-web does not work? Fix common problems",
+      "description": "The page does not open, the phone cannot connect, a model is missing, notifications do not arrive: what to check, in which order."
+    },
+    "llm-debug": {
+      "nav": "Let an AI fix it",
+      "title": "Let an AI fix your pi-web installation",
+      "description": "A message for your coding agent, and notes for the agent itself: what a working pi-web installation looks like and what to check first."
+    },
+    "roadmap": {
+      "nav": "Roadmap",
+      "title": "pi-web roadmap",
+      "description": "What is planned for pi-web, what was finished recently, and how to suggest an idea."
+    }
+  }
+}

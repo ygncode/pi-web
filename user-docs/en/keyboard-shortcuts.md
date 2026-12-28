@@ -1,10 +1,8 @@
-# Keyboard Shortcuts
+# Keyboard shortcuts
 
-## Session page (`/session?id=...`)
+`⌘/` or `Ctrl+/` shows the most important shortcuts in pi-web itself. This page has all of them. They cannot be changed yet; that is [planned](roadmap.md).
 
-Opening pi-web (`/`) goes straight to your most recent session, so these are the shortcuts you use everywhere.
-
-### Page scrolling (vim-style)
+## Page scrolling (vim-style)
 
 These work when focus is **not** in an input, textarea, or contenteditable element.
 
@@ -17,7 +15,7 @@ These work when focus is **not** in an input, textarea, or contenteditable eleme
 | `I` (Shift+I) | Focus the chat composer textarea |
 | `Escape` | Blur the active input so j/k navigation works |
 
-### Sidebar & navigation
+## Sidebar & navigation
 
 | Shortcut | Context | Action |
 |----------|---------|--------|
@@ -32,7 +30,7 @@ These work when focus is **not** in an input, textarea, or contenteditable eleme
 
 > `⌘K` and `⌘T` are also browser shortcuts (focus address bar / new tab). The browser may intercept them unless focus is inside a text input.
 
-### Chat composer
+## Chat composer
 
 | Shortcut | Context | Action |
 |----------|---------|--------|
@@ -43,9 +41,9 @@ These work when focus is **not** in an input, textarea, or contenteditable eleme
 | `Ctrl+I` | Chat textarea | Open model selector popup (type to filter, Enter to select, focus returns to textarea) |
 | `Ctrl+L` | Chat textarea | Open the context popover with **Compact context** selected. `Enter` compacts, `Escape` goes back to the textarea |
 
-> `Ctrl+L` is `Ctrl` on macOS too; `⌘L` stays the browser's address bar. Before compaction arrived, `Ctrl+L` was a second shortcut for the model selector.
+> `Ctrl+L` is `Ctrl` on macOS too; `⌘L` stays the browser's address bar.
 
-### Slash-command and @mention popups
+## Slash-command and @mention popups
 
 | Shortcut | Context | Action |
 |----------|---------|--------|
@@ -55,7 +53,7 @@ These work when focus is **not** in an input, textarea, or contenteditable eleme
 | `Enter` / `Tab` | Popup open | Insert the highlighted item |
 | `Escape` | Popup open | Close the popup |
 
-### Queued messages
+## Queued messages
 
 These work while the queue panel is showing and the chat textarea is empty (or focus is outside any input).
 
@@ -67,15 +65,18 @@ These work while the queue panel is showing and the chat textarea is empty (or f
 | `Backspace` / `Delete` | Remove the highlighted message |
 | `Escape` | Leave the queue and return to the textarea |
 
-### Entry visibility toggles
+## Entry visibility toggles
 
-| Shortcut | Context | Action |
-|----------|---------|--------|
-| `t` | When focus is **not** in an input/textarea | Toggle thinking visibility |
-| `o` | When focus is **not** in an input/textarea | Toggle tools visibility |
-| `p` | When focus is **not** in an input/textarea | Toggle tool outputs |
+These work when focus is **not** in an input or text field. `t`, `o` and `p` work only while the [activity view](follow-work.md) is off.
 
-### Palettes, menus & sheets
+| Shortcut | Action |
+|----------|--------|
+| `a` | Turn the activity view on or off |
+| `t` | Toggle thinking visibility |
+| `o` | Toggle tools visibility |
+| `p` | Toggle tool outputs |
+
+## Palettes, menus & sheets
 
 | Shortcut | Context | Action |
 |----------|---------|--------|

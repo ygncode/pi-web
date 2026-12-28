@@ -1,0 +1,63 @@
+# Find and manage your pi sessions
+
+pi-web lists every session that pi has saved on your computer, also those from the terminal. They are grouped by project, which is the folder a session was started in.
+
+## Find a session
+
+- **Projects** in the sidebar shows each project with its latest sessions.
+- **Sessions** lists one project's sessions by date, with a search field.
+- **`⌘K` or `Ctrl+K`** searches from anywhere on the page.
+
+Search looks at names, projects, models and session IDs. It does not look into the messages.
+
+A moving cat beside a session means that pi is working there. When it has finished, a mark stays until you open the session.
+
+## Start a session
+
+- **In the project you are in:** **New** at the top, or `⌘T` / `Ctrl+T`. It uses the model of the open session. Some browsers keep `⌘T` for a new tab.
+- **In another project:** choose **New session** in the menu beside the project in the sidebar.
+- **In a new folder:** open **Manage Projects**, enter the path under **Register a folder** and choose **Add**. The folder is now in the sidebar, and you can start a session there.
+
+## Choose which projects you see
+
+Open **Manage Projects** (`⌘P` / `Ctrl+P`), turn on the filter and check the projects you want. Hidden projects are not deleted.
+
+## Names
+
+Sessions name themselves. By default pi-web takes the important words of your messages, which needs no AI and costs nothing. Under **Settings → Session Titles** you can choose a model for better names, name each session only once, or turn it off.
+
+A name you give yourself is never replaced: use **Rename** in the menu beside the session.
+
+## Move around in a long session
+
+The **Outline** tab shows the whole conversation, including the steps of the agent and all branches. Click a line to go there.
+
+![The outline of a session: messages and tool calls as a tree, with filters above](../assets/media/outline-dark.webp)
+
+The filters show only your own messages, or only what you have labeled. To label a message, use the tag button that appears when you point at it.
+
+The link button beside it copies a link to exactly that message.
+
+## Try another direction
+
+- **Fork** makes a new session that ends at the message you choose. Use it to try a second idea from the same starting point.
+- **Clone** copies the whole session.
+
+Both are in the session menu (**⋯**), and leave the original as it is.
+
+## Archive or delete
+
+The menu beside a session or project has both:
+
+- **Archive** moves it out of the way. It is kept in the **Archive** section at the bottom of the sidebar, and you can restore it.
+- **Delete** removes the files for good.
+
+## Download a session
+
+The **JSONL** button at the top of a session downloads the session file as pi wrote it: one JSON object per line. The files on your computer are in `~/.pi/agent/sessions`.
+
+A session can contain file contents, command output and secrets that appeared in them. Look through it before you share it.
+
+## See tokens and cost
+
+**Model Usage** in the session menu shows the tokens and the cost of the session for each model. The numbers come from what pi recorded.

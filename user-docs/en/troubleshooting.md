@@ -1,0 +1,84 @@
+# Fix common problems
+
+Start with this command in pi. It shows whether pi-web is running, and its addresses:
+
+```text
+/pi-web status
+```
+
+The log often names the cause:
+
+| System | Log |
+|---|---|
+| macOS | `/tmp/pi-web.error.log` and `/tmp/pi-web.log` |
+| Linux | `journalctl --user -u pi-web.service -n 50` |
+| Windows | None. Start `~/.pi/agent/bin/pi-web.exe` in a terminal to see the messages |
+
+## The page does not open
+
+- **pi-web is not running:** type `/pi-web start`.
+- **"sessions directory not found":** pi has not saved a session on this computer yet. Start `pi`, send a message, then start pi-web again.
+- **Another program uses port 31415:** start pi-web with [another port](configuration.md#command-line).
+
+## It asks for a token
+
+Type `/pi-web token` in pi and enter what it shows. The installer creates a token so that other devices can connect.
+
+## A cat covers the page
+
+That is the Cat Gatekeeper, which reminds you to take breaks and to sleep. pi keeps working. Turn it off or change the times under **Settings → Cat Gatekeeper**. If you cannot reach the settings, ask pi in the terminal, or run:
+
+```bash
+pi-web-ctl settings set cat off
+```
+
+## My phone cannot open the address
+
+1. Is Tailscale on and connected, on both devices?
+2. Does `/pi-web status` show a `remote:` address? If not, type `/pi-web restart` and look again.
+3. Still none? Check that MagicDNS and HTTPS are enabled in the [Tailscale settings](https://login.tailscale.com/admin/dns).
+4. On Linux, run `sudo tailscale set --operator=$USER` once, and restart pi-web.
+5. Is the computer awake?
+
+## Notifications do not arrive
+
+- Is **Settings → Notifications** on, and did you allow notifications in the browser?
+- A phone needs the HTTPS address from Tailscale. On an iPhone or iPad, pi-web also has to be on the home screen.
+- While you are looking at pi-web, there is a sound but no notification.
+
+## A model is missing
+
+If it works in pi in the terminal but not in pi-web, its login is probably a variable in `~/.zshrc` or `~/.bashrc`. A pi-web that starts at login does not read those files. Put the variable in `~/.config/pi-web/env` too, for example:
+
+```text
+CLAUDE_CODE_OAUTH_TOKEN=your-token-here
+```
+
+Then type `/pi-web restart` in pi. This stops the runs that pi-web started. If you change the variable later, change it in both places.
+
+## I can read a session but not write in it
+
+The folder of the session no longer exists, so pi cannot work there. Create the folder again to continue the session.
+
+## A session is missing
+
+- Its project may be hidden: open **Manage Projects** and look at the filter.
+- It may be in the **Archive** at the bottom of the sidebar.
+- If you store sessions in another place, see [Environment file](configuration.md#environment-file).
+
+## The third tab does not load
+
+Over `http://127.0.0.1`, a browser opens only a few connections at once, and every tab keeps some. Close a tab, or use the HTTPS address from Tailscale, which does not have this limit.
+
+## The installation fails with ENOTEMPTY
+
+npm left folders behind from an earlier try. Remove them and install again:
+
+```bash
+rm -rf ~/.pi/agent/npm/node_modules/@ygncode/.pi-web-*
+pi install npm:@ygncode/pi-web@beta
+```
+
+## Something else
+
+Let [an AI look at it](llm-debug.md), ask in the [Telegram group](https://t.me/+NJvFOTTa0wNjNTc9), or [open an issue](https://github.com/ygncode/pi-web/issues) with your version (`/pi-web version`), your system and the lines from the log.
