@@ -51,6 +51,7 @@
   ],
   "ui": {
     "docs": "Docs",
+    "news": "News",
     "onThisPage": "On this page",
     "copyPage": "Copy page",
     "copied": "Copied",
@@ -90,6 +91,12 @@
       "Whoever can open a pi-web can run commands on that computer. By default only the computer itself can open it; other devices connect over Tailscale with a token.",
       "The pages below are plain Markdown. Without `.md`, the same address is a web page."
     ]
+  },
+  "news": {
+    "title": "pi-web news: what is new, by date",
+    "description": "What is new in pi-web, the web interface for the pi coding agent: the bigger changes, by date, each with a short post.",
+    "heading": "News",
+    "text": "The bigger changes in pi-web, newest first."
   },
   "pages": {
     "README": {

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Opens every page of the built docs site (website/dist) in all sizes and themes and
-// fails when one scrolls sideways, or far past its last content.
+// fails when one scrolls sideways, or far past its last content, or when the
+// navigation bar does not fit.
 //
 //   node scripts/check-docs-layout.mjs [--browser webkit] [folder]
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -19,7 +20,9 @@ const root = positionals[0] ?? join(import.meta.dirname, '../website/dist');
 const MAX_SPACE_AT_END_PX = 64;
 const SIZES = [
   [390, 844],
+  [768, 1024],
   [820, 1180],
+  [960, 600],
   [1180, 820],
   [1418, 906],
   [2560, 1440],
@@ -44,20 +47,27 @@ const pages = readdirSync(root, { recursive: true })
   .filter((file) => file.endsWith('.html') && file !== '404.html')
   .map((file) => file.replace(/(index)?\.html$/, ''));
 
-/** Runs in the page: how far it can be scrolled sideways, and past its last content. */
+/** Runs in the page: how far it can be scrolled sideways, and past its last content,
+ * and how far the navigation bar reaches out of the window. */
 function measure() {
   const { scrollHeight, scrollWidth } = document.documentElement;
-  const last = document.querySelector('.VPDocFooter') ?? document.querySelector('.VPFooter');
-  const spaceAtEnd = scrollHeight - (last.getBoundingClientRect().bottom + scrollY);
+  // News posts have both. A hidden one ends at 0.
+  const ends = [...document.querySelectorAll('.VPDocFooter, .VPFooter')].map((each) => each.getBoundingClientRect().bottom);
+  const spaceAtEnd = scrollHeight - (Math.max(...ends) + scrollY);
   // A window taller than the page shows empty space, but there is nothing to scroll.
   const canScroll = scrollHeight > innerHeight;
-  return { spaceAtEnd: canScroll ? Math.round(spaceAtEnd) : 0, sideways: scrollWidth - innerWidth };
+  // The bar is fixed, so nothing scrolls when its last button is cut off.
+  const lastButton = [...document.querySelectorAll('.VPNavBar .nav-button')].at(-1);
+  const cutOff = Math.ceil(lastButton.getBoundingClientRect().right - innerWidth);
+  return { cutOff, spaceAtEnd: canScroll ? Math.round(spaceAtEnd) : 0, sideways: scrollWidth - innerWidth };
 }
 
 const problems = [];
 const browser = await playwright[values.browser].launch();
 const page = await browser.newPage();
 await page.route(/^https:/, (route) => route.abort());
+// The bar is widest with a number of stars.
+await page.addInitScript(() => localStorage.setItem('pi-web-docs-stars', JSON.stringify({ n: 1234, t: Date.now() })));
 for (const name of pages) {
   await page.goto(site + name);
   await page.waitForFunction(() => document.querySelector('#app')?.__vue_app__);
@@ -68,9 +78,10 @@ for (const name of pages) {
         document.documentElement.dataset.theme = id;
         document.documentElement.classList.toggle('dark', id !== 'light');
       }, theme);
-      const { spaceAtEnd, sideways } = await page.evaluate(measure);
+      const { cutOff, spaceAtEnd, sideways } = await page.evaluate(measure);
       const where = `/${name} at ${width}x${height}, ${theme}`;
       if (spaceAtEnd > MAX_SPACE_AT_END_PX) problems.push(`${where}: ${spaceAtEnd}px of empty space at the end`);
+      if (cutOff > 0) problems.push(`${where}: the navigation bar is ${cutOff}px too wide`);
       if (sideways > 0) problems.push(`${where}: scrolls ${sideways}px sideways`);
     }
   }

@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 import { defineConfig } from 'vitepress'
 import locales from './locales.generated.json'
+import posts from './news.generated.json'
 import { drawSocialImage } from './social-images.js'
 
 const readEnglish = (file) =>
@@ -37,6 +38,10 @@ const PAGE_IMAGES = Object.entries(site.pages).map(([doc, { nav }]) => ({
   name: doc === 'README' ? 'guide' : doc,
   title: nav,
 }))
+const NEWS_IMAGES = [
+  { name: 'news', title: site.news.heading },
+  ...posts.map(({ slug, title }) => ({ name: `news/${slug}`, title })),
+]
 
 const SITE_ORIGIN = 'https://ygncode.github.io'
 const BASE = '/pi-web/'
@@ -77,6 +82,15 @@ export default defineConfig({
   markdown: { theme: { light: 'github-light-high-contrast', dark: 'github-dark' } },
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/pi-web/assets/icon.svg' }],
+    [
+      'link',
+      {
+        rel: 'alternate',
+        type: 'application/rss+xml',
+        title: 'pi-web news',
+        href: `${BASE}news/feed.xml`,
+      },
+    ],
     ['meta', { name: 'theme-color', content: '#282a36' }],
     [
       'meta',
@@ -109,7 +123,7 @@ export default defineConfig({
     server: { fs: { allow: ['..'] } },
   },
   buildEnd({ outDir }) {
-    for (const { name, title } of [HOME_IMAGE, ...PAGE_IMAGES]) {
+    for (const { name, title } of [HOME_IMAGE, ...PAGE_IMAGES, ...NEWS_IMAGES]) {
       drawSocialImage(title, join(outDir, 'social', `${name}.png`))
     }
     // The address that links shared before still point to.
@@ -123,15 +137,17 @@ export default defineConfig({
       pageData.frontmatter.description || pageData.description || siteData.description
     const path = pageData.relativePath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '')
     const url = `${SITE_ORIGIN}${BASE}${path}`
-    const isEnglishPage = PAGE_IMAGES.some(({ name }) => name === path)
+    // "news/" is the list of posts.
+    const name = path.replace(/\/$/, '')
+    const hasImage = [...PAGE_IMAGES, ...NEWS_IMAGES].some((image) => image.name === name)
     const locale = locales[path.split('/')[0]] ?? locales.root
     const hasMarkdown = locale.themeConfig.ui && pageData.frontmatter.layout !== 'home-page'
-    const image = `${SITE_ORIGIN}${BASE}social/${isEnglishPage ? path : HOME_IMAGE.name}.png`
+    const image = `${SITE_ORIGIN}${BASE}social/${hasImage ? name : HOME_IMAGE.name}.png`
     const ogLocale = OG_LOCALES[pageData.relativePath.split('/')[0]] || 'en_US'
     return [
       ['link', { rel: 'canonical', href: url }],
       ...(hasMarkdown
-        ? [['link', { rel: 'alternate', type: 'text/markdown', href: `${url}.md` }]]
+        ? [['link', { rel: 'alternate', type: 'text/markdown', href: `${SITE_ORIGIN}${BASE}${name}.md` }]]
         : []),
       ['meta', { property: 'og:image', content: image }],
       ['meta', { name: 'twitter:image', content: image }],
@@ -148,6 +164,15 @@ export default defineConfig({
     logo: '/assets/icon.svg',
     // GitHub lives in the nav as a "Star" call-to-action (GitHubStar.vue), so no
     // duplicate social icon here.
-    search: { provider: 'local', options: { locales: SEARCH_TEXTS } },
+    search: {
+      provider: 'local',
+      options: {
+        locales: SEARCH_TEXTS,
+        // A guide says how it works today, so it comes before a post about the same thing.
+        miniSearch: {
+          searchOptions: { boostDocument: (id) => (id.includes('/news/') ? 0.4 : 1) },
+        },
+      },
+    },
   },
 })

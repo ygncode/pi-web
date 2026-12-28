@@ -19,4 +19,4 @@ __pycache__/
 website/src/
 website/dist/
 website/.vitepress/cache/
-website/.vitepress/locales.generated.json
+website/.vitepress/*.generated.json

@@ -165,6 +165,18 @@ export const PICTURES = {
       await page.getByText('Interface font', { exact: true }).first().waitFor();
     },
   },
+  cat: {
+    ...DESKTOP,
+    async show(page, computers) {
+      await openSession(page, computers, 'filter');
+      await page.waitForFunction(() => window.__piCatGatekeeper);
+      await page.evaluate(() => {
+        localStorage.setItem('pi-web:v1:cat:enabled', 'true');
+        window.__piCatGatekeeper.skipToBreak();
+      });
+      await page.waitForFunction(() => document.querySelector('.cat-video')?.currentTime > 1);
+    },
+  },
   // Last, because it leaves its session running.
   queue: {
     width: 1100,

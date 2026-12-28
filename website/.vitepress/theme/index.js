@@ -4,6 +4,8 @@ import CopyPage from './CopyPage.vue'
 import DemoVideo from './DemoVideo.vue'
 import GitHubStar from './GitHubStar.vue'
 import HomePage from './HomePage.vue'
+import NewsPage from './NewsPage.vue'
+import PostHeader from './PostHeader.vue'
 import ThemePicture from './ThemePicture.vue'
 import ThemeSwitcher from './ThemeSwitcher.vue'
 import './custom.css'
@@ -32,10 +34,11 @@ export default {
   Layout: () =>
     h(DefaultTheme.Layout, null, {
       'nav-bar-content-after': () => [h(GitHubStar), h(ThemeSwitcher)],
-      'doc-before': () => h(CopyPage),
+      'doc-before': () => [h(CopyPage), h(PostHeader)],
     }),
   enhanceApp({ app, siteData }) {
     app.component('home-page', HomePage)
+    app.component('news-page', NewsPage)
     app.component('DemoVideo', DemoVideo)
     app.component('ThemePicture', ThemePicture)
 

@@ -168,7 +168,9 @@ html[data-theme='light'] {
   color: var(--vp-c-text-1);
   background: var(--vp-c-bg-soft);
 }
-@media (max-width: 767px) {
+/* On a tablet the links need the room, in Spanish for example. */
+@media (max-width: 1099px) {
+  .VPNavBarSearch .DocSearch-Button-Keys,
   .nav-button-label {
     display: none;
   }
@@ -180,11 +182,11 @@ html[data-theme='light'] {
   }
 }
 
-/* The home page has no outline or sidebar to open. */
-.Layout:has(.home) .VPLocalNav {
+/* These pages have no outline or sidebar to open. */
+.Layout:has(.home, .news, .post-header) .VPLocalNav {
   display: none;
 }
-.Layout:has(.home) .VPFooter {
+.Layout:has(.home, .news) .VPFooter {
   display: block;
 }
 
@@ -329,6 +331,14 @@ html[data-theme='light'] {
 }
 .vp-doc td:first-child {
   color: var(--vp-c-text-1);
+}
+.vp-doc .post-summary {
+  font-size: 18px;
+  line-height: 1.6;
+}
+.vp-doc .post-note {
+  font-size: 14px;
+  color: var(--vp-c-text-3);
 }
 /* The page ends soon after its last links. VitePress leaves 96 to 128px there.
    scripts/check-docs-layout.mjs checks the space. */
