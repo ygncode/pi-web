@@ -129,7 +129,7 @@ func TestMachineEventsReportAnOfflineMachineAndItsReturn(t *testing.T) {
 	remote, remoteSrv := startPiWeb(t, remoteToken, nil)
 	hub, hubSrv := startHub(t, remoteSrv.URL)
 	events, _ := openMachineEvents(t, hubSrv.URL, "pirc")
-	expectEvents(t, events, wrapped("pirc", "connection", `{"online":true}`), sseEvent{"status-snapshot", ""})
+	expectEvents(t, events, wrapped("pirc", "connection", `{"online":true}`), sseEvent{"status-snapshot", ""}, wrapped("", "status-snapshot", ""))
 
 	remoteSrv.CloseClientConnections()
 	expectEvents(t, events, wrapped("pirc", "connection", `{"online":false}`))
