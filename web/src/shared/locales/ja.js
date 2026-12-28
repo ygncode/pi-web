@@ -773,6 +773,9 @@ export default {
   'version.updateAvailable': '更新があります：',
   'version.releaseNotes': 'リリースノート',
   'version.updateRestart': '更新して再起動',
+  'version.sessionsStopped': '停止される実行中のセッション：{count}。',
+  'version.sessionsUnknown':
+    '実行中のセッションを確認できませんでした。更新すると、実行中のセッションはすべて停止されます。',
   'version.later': '後で',
   'version.lastChecked': '最終確認 {when}。',
   'version.onLatest': '最新バージョンです。',

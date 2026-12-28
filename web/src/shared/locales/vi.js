@@ -767,6 +767,9 @@ export default {
   'version.updateAvailable': 'Có bản cập nhật:',
   'version.releaseNotes': 'ghi chú phát hành',
   'version.updateRestart': 'Cập nhật & khởi động lại',
+  'version.sessionsStopped': 'Số phiên đang chạy sẽ bị dừng: {count}.',
+  'version.sessionsUnknown':
+    'Không thể kiểm tra các phiên đang chạy. Bản cập nhật sẽ dừng mọi phiên đang chạy.',
   'version.later': 'Để sau',
   'version.lastChecked': 'Kiểm tra lần cuối {when}.',
   'version.onLatest': 'Bạn đang dùng phiên bản mới nhất.',

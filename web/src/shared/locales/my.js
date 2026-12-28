@@ -781,6 +781,9 @@ export default {
   'version.updateAvailable': 'အပ်ဒိတ် ရရှိနိုင်−',
   'version.releaseNotes': 'ထုတ်ဝေမှု မှတ်စုများ',
   'version.updateRestart': 'အပ်ဒိတ်လုပ်၍ ပြန်စ',
+  'version.sessionsStopped': 'ရပ်တန့်သွားမည့် လုပ်ဆောင်နေသော ဆက်ရှင်များ− {count}။',
+  'version.sessionsUnknown':
+    'လုပ်ဆောင်နေသော ဆက်ရှင်များ ရှိမရှိ စစ်ဆေး၍ မရပါ။ အပ်ဒိတ်လုပ်ပါက လုပ်ဆောင်နေသော ဆက်ရှင်အားလုံး ရပ်တန့်သွားမည်။',
   'version.later': 'နောက်မှ',
   'version.lastChecked': 'နောက်ဆုံး စစ်ဆေးချိန် {when}။',
   'version.onLatest': 'သင်သည် နောက်ဆုံးဗားရှင်းကို သုံးနေသည်။',

@@ -761,6 +761,9 @@ export default {
   'version.updateAvailable': 'มีการอัปเดต:',
   'version.releaseNotes': 'บันทึกการเผยแพร่',
   'version.updateRestart': 'อัปเดตและรีสตาร์ท',
+  'version.sessionsStopped': 'เซสชันที่กำลังทำงานซึ่งจะถูกหยุด: {count}',
+  'version.sessionsUnknown':
+    'ไม่สามารถตรวจหาเซสชันที่กำลังทำงานได้ การอัปเดตจะหยุดเซสชันที่กำลังทำงานอยู่ทั้งหมด',
   'version.later': 'ภายหลัง',
   'version.lastChecked': 'ตรวจสอบล่าสุด {when}',
   'version.onLatest': 'คุณใช้เวอร์ชันล่าสุดแล้ว',

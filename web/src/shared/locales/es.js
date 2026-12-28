@@ -777,6 +777,9 @@ export default {
   'version.updateAvailable': 'Actualización disponible:',
   'version.releaseNotes': 'notas de la versión',
   'version.updateRestart': 'Actualizar y reiniciar',
+  'version.sessionsStopped': 'Sesiones en ejecución que se detendrán: {count}.',
+  'version.sessionsUnknown':
+    'No se pudo comprobar si hay sesiones en ejecución. La actualización detiene las que estén en ejecución.',
   'version.later': 'Más tarde',
   'version.lastChecked': 'Última comprobación {when}.',
   'version.onLatest': 'Tienes la última versión.',

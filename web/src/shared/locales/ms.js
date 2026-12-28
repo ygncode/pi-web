@@ -773,6 +773,9 @@ export default {
   'version.updateAvailable': 'Kemas kini tersedia:',
   'version.releaseNotes': 'nota keluaran',
   'version.updateRestart': 'Kemas kini & mula semula',
+  'version.sessionsStopped': 'Sesi berjalan yang akan dihentikan: {count}.',
+  'version.sessionsUnknown':
+    'Tidak dapat menyemak sesi yang sedang berjalan. Kemas kini akan menghentikan mana-mana sesi yang sedang berjalan.',
   'version.later': 'Kemudian',
   'version.lastChecked': 'Disemak kali terakhir {when}.',
   'version.onLatest': 'Anda menggunakan versi terkini.',

@@ -491,6 +491,31 @@
 }
 .version-changelog-empty { color: var(--muted, #858a96); margin: 0; }
 
+/* Outside the scrolling part, so that it is seen before the button is pressed. */
+.version-update-notice {
+    flex-shrink: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text, #e6e7eb);
+    overflow-wrap: anywhere;
+}
+.version-update-notice:has(p) {
+    padding: 12px 16px;
+    border-top: 1px solid var(--pi-menu-border, #292a33);
+}
+.version-update-notice p { margin: 0; }
+.version-update-notice p + p { margin-top: 4px; }
+.version-update-warning {
+    display: flex;
+    gap: 8px;
+    font-weight: 600;
+}
+.version-update-warning svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: var(--danger, #ef767a);
+}
+
 .version-modal-status {
     padding: 0 16px 4px;
     font-size: 12px;
@@ -499,7 +524,7 @@
     transition: opacity 0.2s ease;
 }
 .version-modal-status:not([hidden]) { opacity: 1; }
-.version-modal-status.error { color: #e06c75; }
+.version-modal-status.error { color: var(--danger, #e06c75); }
 .version-modal-status.info { color: var(--accent, #9cc7c0); }
 
 .version-modal-actions {
@@ -581,6 +606,7 @@
 .version-sheet-panel .version-sheet-current { margin: 0 0 4px; font-weight: 600; }
 .version-sheet-panel .version-changelog { max-height: none; overflow: visible; }
 .version-sheet-panel .version-changelog code { background: var(--code-bg); }
+.version-sheet-panel .version-update-notice { font-size: 14px; }
 .version-sheet-panel .version-modal-status {
     flex-shrink: 0;
     max-height: 30svh;
@@ -590,7 +616,6 @@
     overflow-y: auto;
     overflow-wrap: anywhere;
 }
-.version-sheet-panel .version-modal-status.error { color: var(--danger); }
 .version-sheet-panel .version-modal-actions { flex-shrink: 0; padding: 12px 16px; }
 .version-sheet-panel .version-modal-btn {
     min-height: 44px;

@@ -763,6 +763,9 @@ export default {
   'version.updateAvailable': 'ມີການອັບເດດ:',
   'version.releaseNotes': 'ບັນທຶກການເຜີຍແຜ່',
   'version.updateRestart': 'ອັບເດດ ແລະ ປິດເປີດໃໝ່',
+  'version.sessionsStopped': 'ເຊດຊັນທີ່ກຳລັງແລ່ນຢູ່ ເຊິ່ງຈະຖືກຢຸດ: {count}.',
+  'version.sessionsUnknown':
+    'ບໍ່ສາມາດກວດຫາເຊດຊັນທີ່ກຳລັງແລ່ນຢູ່ໄດ້. ການອັບເດດຈະຢຸດທຸກເຊດຊັນທີ່ກຳລັງແລ່ນຢູ່.',
   'version.later': 'ພາຍຫຼັງ',
   'version.lastChecked': 'ກວດສອບຄັ້ງສຸດທ້າຍ {when}.',
   'version.onLatest': 'ທ່ານໃຊ້ເວີຊັນຫຼ້າສຸດແລ້ວ.',

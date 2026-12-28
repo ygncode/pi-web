@@ -1,7 +1,14 @@
 <script>
   import { onMount, tick } from 'svelte';
-  import { icon, ExternalLink, X } from '../../shared/icons.js';
+  import { getJSON } from '../../shared/api.js';
+  import { icon, CircleAlert, ExternalLink, X } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
+  import { apiUrl } from '../../shared/machine.js';
+  import {
+    currentMachineName,
+    machinesStore,
+    refreshMachines,
+  } from '../../shared/machines-store.svelte.js';
   import { isMobileLayout } from '../../session/ui/sidebar.js';
   import FullScreenSheet from '../session/FullScreenSheet.svelte';
   import {
@@ -22,10 +29,15 @@
   let status = $state('');
   let statusKind = $state('');
   let error = $state('');
+  // Ids of the sessions the restart stops. Undefined until read, null if that failed.
+  let running = $state.raw();
 
+  const RUNNING_TIMEOUT_MS = 5000;
   const effectiveFetch = $derived(fetchImpl || window.fetch.bind(window));
   const label = $derived(versionLabel(info));
   const hasUpdate = $derived(!!(info && info.hasUpdate));
+  // This always updates the hub, also on another machine's page.
+  const machineName = $derived(machinesStore.machines.length ? currentMachineName('') : '');
   const changelogHtml = $derived(renderChangelog(info?.changelog || ''));
 
   function applyStatus() {
@@ -44,6 +56,32 @@
     tick().then(applyStatus);
   });
 
+  $effect(() => {
+    if (!open || !hasUpdate) return;
+    running = undefined;
+    readRunning().then((ids) => (running = ids));
+  });
+
+  async function readRunning() {
+    try {
+      const { workers } = await getJSON(apiUrl('/api/metrics', ''), {
+        fetchImpl: (url, init) =>
+          effectiveFetch(url, { ...init, signal: AbortSignal.timeout(RUNNING_TIMEOUT_MS) }),
+      });
+      return workers.filter(({ state }) => state === 'running').map((worker) => worker.session_id);
+    } catch {
+      return null;
+    }
+  }
+
+  // Reads again what runs. False if the restart would stop a session that was not
+  // in the warning, or if that is unknown.
+  async function stopsOnly(warnedAbout) {
+    if (!warnedAbout) return true; // the warning said that it stops whatever runs
+    running = await readRunning();
+    return !!running?.every((id) => warnedAbout.includes(id));
+  }
+
   async function refresh(force = false) {
     try {
       info = await fetchVersionInfo({ fetchImpl: effectiveFetch, force });
@@ -60,6 +98,7 @@
     status = '';
     statusKind = '';
     error = '';
+    if (!machinesStore.loaded) refreshMachines();
     mobile = isMobileLayout();
     open = true;
     if (!mobile) document.body?.classList.add('version-modal-open');
@@ -98,6 +137,13 @@
   async function runUpdate() {
     if (busy) return;
     busy = true;
+    const warnedAbout = running;
+    setStatus('');
+    if (!(await stopsOnly(warnedAbout))) {
+      if (running) setStatus(t('machines.updateResult.sessions_running'), 'error');
+      busy = false;
+      return;
+    }
     setStatus(t('version.installing'), 'info');
     try {
       const res = await effectiveFetch('/api/update', {
@@ -106,6 +152,14 @@
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      // The install can take minutes, so look again at what the restart stops.
+      if (!(await stopsOnly(warnedAbout))) {
+        const result = running ? 'sessions_running_installed' : 'connection_lost';
+        const version = cleanVersion(info.latest);
+        setStatus(t(`machines.updateResult.${result}`, { version }), 'error');
+        busy = false;
+        return;
+      }
       setStatus(t('version.restarting'), 'info');
       const restart = await effectiveFetch('/api/restart', {
         method: 'POST',
@@ -212,7 +266,27 @@
         </p>{/if}
     {/if}
   </div>
+  {#if hasUpdate && !info.isDev}
+    <div id="version-update-notice" class="version-update-notice" role="status">
+      {#if machineName}<p>{t('machines.confirmUpdate', { name: machineName })}</p>{/if}
+      {#if running === null || running?.length}
+        <p class="version-update-warning">
+          {@html icon(CircleAlert, { size: 16 })}
+          <span>
+            {#if !running}
+              {t('version.sessionsUnknown')}
+            {:else if machineName}
+              {t('machines.confirmSessions', { name: machineName, count: running.length })}
+            {:else}
+              {t('version.sessionsStopped', { count: running.length })}
+            {/if}
+          </span>
+        </p>
+      {/if}
+    </div>
+  {/if}
   <div
+    role="status"
     class="version-modal-status"
     class:info={statusKind === 'info'}
     class:error={statusKind === 'error'}
@@ -222,8 +296,12 @@
   </div>
   <div class="version-modal-actions">
     {#if info?.hasUpdate && !info?.isDev}
-      <button type="button" class="version-modal-btn primary" disabled={busy} onclick={runUpdate}
-        >{t('version.updateRestart')}</button
+      <button
+        type="button"
+        class="version-modal-btn primary"
+        aria-describedby="version-update-notice"
+        disabled={busy || running === undefined}
+        onclick={runUpdate}>{t('version.updateRestart')}</button
       >
       <button type="button" class="version-modal-btn ghost" disabled={busy} onclick={closeModal}
         >{t('version.later')}</button

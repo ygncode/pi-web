@@ -764,6 +764,9 @@ export default {
   'version.updateAvailable': 'Update available:',
   'version.releaseNotes': 'release notes',
   'version.updateRestart': 'Update & Restart',
+  'version.sessionsStopped': 'Running sessions that will be stopped: {count}.',
+  'version.sessionsUnknown':
+    'Could not check for running sessions. The update stops any that are running.',
   'version.later': 'Later',
   'version.lastChecked': 'Last checked {when}.',
   'version.onLatest': "You're on the latest version.",

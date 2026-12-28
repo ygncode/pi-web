@@ -2,10 +2,14 @@ import type { Locator, Page } from "@playwright/test";
 import { test, expect, collapseScratchpad, isMobileLayout, openFixtureSession } from "../lib/test";
 import {
   addRemote,
+  api,
+  HUB_TOKEN,
   REMOTE_ID,
+  REMOTE_TOKEN,
   removeTwoMachines,
   seedSession,
   signIn,
+  startRun,
   startTwoMachines,
   type TwoMachines,
 } from "../lib/machines";
@@ -30,9 +34,11 @@ interface Answers {
   update?: { status: number; body: object; until?: Promise<void> };
 }
 
-/** Fakes the version endpoints. Returns the paths of the writes the page sent. */
+/** Fakes the version endpoints, with nothing running. Returns the paths of the writes the page sent. */
 async function fakeVersion(page: Page, answers: Answers): Promise<string[]> {
   const writes: string[] = [];
+  // Sessions of other tests run on the shared server.
+  await page.route("**/api/metrics", (route) => route.fulfill({ json: { workers: [] } }));
   await page.route(/\/api\/(version|check-update|update|restart)$/, async (route) => {
     const path = new URL(route.request().url()).pathname;
     if (route.request().method() === "POST") writes.push(path);
@@ -241,16 +247,26 @@ test.describe("version on another machine's session page", () => {
     machines = undefined;
   });
 
-  test("is this pi-web's own version, and this pi-web is updated", async ({ page }, testInfo) => {
+  test("is this pi-web's own version, and names it and counts its sessions", async ({ page }, testInfo) => {
     test.skip(
       !["Desktop Chrome", "Mobile Chrome"].includes(testInfo.project.name),
       "one project per layout",
     );
     const id = "remote-version.jsonl";
+    const other = "remote-other.jsonl";
+    const own = "hub-own.jsonl";
     machines = await startTwoMachines(`version-${testInfo.workerIndex}`, {
-      remote: (dir) => seedSession(dir, id, realWorkingDir(), "Session on the other machine"),
+      hub: (dir) => seedSession(dir, own, realWorkingDir(), "Session on this machine"),
+      remote: (dir) => {
+        seedSession(dir, id, realWorkingDir(), "Session on the other machine");
+        seedSession(dir, other, realWorkingDir(), "Second session there");
+      },
     });
     await addRemote(machines);
+    // One runs here and two there, so that a count of the wrong machine shows.
+    await startRun(machines.hub, HUB_TOKEN, own, "[[slow:held]] here");
+    await startRun(machines.remote, REMOTE_TOKEN, id, "[[slow:held]] there");
+    await startRun(machines.remote, REMOTE_TOKEN, other, "[[slow:held]] there");
     await signIn(page, machines.hub);
     await collapseScratchpad(page);
 
@@ -258,11 +274,17 @@ test.describe("version on another machine's session page", () => {
     page.on("request", (request) => asked.push(new URL(request.url()).pathname));
     const failure = { status: 500, body: { error: "made up" } };
     await fakeVersion(page, { version: UPDATE, update: failure });
+    await page.unroute("**/api/metrics");
+    const { self } = await (await api(machines.hub, HUB_TOKEN, "/api/machines")).json();
     await page.goto(`${machines.hub.baseURL}/m/${REMOTE_ID}/session?id=${id}`);
     await expect(page.locator("#messages")).toContainText("Session on the other machine");
 
     await page.locator("#command-menu-btn").click();
     await page.locator("[data-version-row]").filter({ visible: true }).click();
+    await expect(page.getByText(`Update pi-web on ${self.name}?`)).toBeVisible();
+    await expect(
+      page.getByText(`Running sessions that will be stopped on ${self.name}: 1.`),
+    ).toBeVisible();
     await page.getByRole("button", { name: "Update & Restart" }).click();
     await expect(page.getByText("Update failed: made up")).toBeVisible();
     expect(asked.filter((path) => /\/api\/(version|update)$/.test(path))).toEqual([

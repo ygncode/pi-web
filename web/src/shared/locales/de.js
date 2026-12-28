@@ -783,6 +783,9 @@ export default {
   'version.updateAvailable': 'Update verfügbar:',
   'version.releaseNotes': 'Versionshinweise',
   'version.updateRestart': 'Aktualisieren & neu starten',
+  'version.sessionsStopped': 'Laufende Sitzungen, die gestoppt werden: {count}.',
+  'version.sessionsUnknown':
+    'Es konnte nicht geprüft werden, ob Sitzungen laufen. Das Update stoppt alle laufenden Sitzungen.',
   'version.later': 'Später',
   'version.lastChecked': 'Zuletzt geprüft {when}.',
   'version.onLatest': 'Du bist auf der neuesten Version.',

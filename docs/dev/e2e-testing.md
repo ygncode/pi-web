@@ -124,7 +124,8 @@ or conflicting cases across every project:
 - `sheet-close.spec.ts` checks the title and close-X of a sheet on mobile layouts,
   and the back link and small X of the dialog on desktop layouts.
 - `version-mobile.spec.ts` checks the Version row and its window on mobile layouts, with
-  made-up answers; `version.spec.ts` has the desktop window. Its case with another
+  made-up answers; `version.spec.ts` has the desktop window and, on every
+  project, the warning about running sessions. The case with another
   machine runs on one project per layout.
 - `session-delete-confirm.spec.ts` drives the sidebar row menu on desktop
   layouts only; the mobile drawer uses the same components.

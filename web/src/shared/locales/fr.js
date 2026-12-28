@@ -782,6 +782,9 @@ export default {
   'version.updateAvailable': 'Mise à jour disponible :',
   'version.releaseNotes': 'notes de version',
   'version.updateRestart': 'Mettre à jour et redémarrer',
+  'version.sessionsStopped': 'Sessions en cours qui seront arrêtées : {count}.',
+  'version.sessionsUnknown':
+    'Impossible de vérifier les sessions en cours. La mise à jour arrête toutes celles qui sont en cours d’exécution.',
   'version.later': 'Plus tard',
   'version.lastChecked': 'Dernière vérification {when}.',
   'version.onLatest': 'Vous avez la dernière version.',

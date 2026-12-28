@@ -772,6 +772,9 @@ export default {
   'version.updateAvailable': 'Pembaruan tersedia:',
   'version.releaseNotes': 'catatan rilis',
   'version.updateRestart': 'Perbarui & mulai ulang',
+  'version.sessionsStopped': 'Sesi berjalan yang akan dihentikan: {count}.',
+  'version.sessionsUnknown':
+    'Tidak dapat memeriksa sesi yang berjalan. Pembaruan akan menghentikan semua sesi yang sedang berjalan.',
   'version.later': 'Nanti',
   'version.lastChecked': 'Terakhir diperiksa {when}.',
   'version.onLatest': 'Anda menggunakan versi terbaru.',

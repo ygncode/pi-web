@@ -766,6 +766,9 @@ export default {
   'version.updateAvailable': 'មានបច្ចុប្បន្នភាព៖',
   'version.releaseNotes': 'កំណត់ចំណាំការចេញផ្សាយ',
   'version.updateRestart': 'អាប់ដេត និងចាប់ផ្ដើមឡើងវិញ',
+  'version.sessionsStopped': 'សម័យកំពុងដំណើរការដែលនឹងត្រូវបញ្ឈប់៖ {count}។',
+  'version.sessionsUnknown':
+    'មិនអាចពិនិត្យរកសម័យកំពុងដំណើរការបានទេ។ ការអាប់ដេតនឹងបញ្ឈប់សម័យណាដែលកំពុងដំណើរការ។',
   'version.later': 'ពេលក្រោយ',
   'version.lastChecked': 'ពិនិត្យចុងក្រោយ {when}។',
   'version.onLatest': 'អ្នកកំពុងប្រើកំណែចុងក្រោយ។',

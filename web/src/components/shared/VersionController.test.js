@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/svelte';
 import VersionController from './VersionController.svelte';
+import { machinesStore } from '../../shared/machines-store.svelte.js';
 import { openVersionModal } from '../../shared/version.js';
 
 function jsonResponse(body, ok = true, status = 200) {
@@ -87,5 +88,128 @@ describe('VersionController', () => {
     );
     openVersionModal();
     expect(await screen.findByRole('button', { name: 'Update & Restart' })).toBeInTheDocument();
+  });
+});
+
+describe('what an update stops', () => {
+  const UPDATE = { current: '1.0.0', latest: '1.1.0', hasUpdate: true };
+  let running; // session ids, or null when the count cannot be read
+  let writes;
+  let onInstall;
+
+  const fetchImpl = (url, { method } = {}) => {
+    if (method === 'POST') writes.push(url);
+    if (url === '/api/metrics') {
+      if (!running) return jsonResponse({ error: 'made up' }, false, 500);
+      const workers = running.map((id) => ({ session_id: id, state: 'running' }));
+      return jsonResponse({ workers: [...workers, { session_id: 'quiet', state: 'idle' }] });
+    }
+    if (url === '/api/update') onInstall();
+    if (url === '/api/restart') return jsonResponse({ error: 'end of test' }, false, 409);
+    return jsonResponse(UPDATE);
+  };
+
+  beforeEach(() => {
+    running = [];
+    writes = [];
+    onInstall = () => {};
+    machinesStore.self = { name: 'mini' };
+    machinesStore.machines = [];
+    machinesStore.loaded = true;
+  });
+
+  afterEach(() => {
+    machinesStore.self = { name: '' };
+    machinesStore.machines = [];
+    machinesStore.loaded = false;
+  });
+
+  const updateButton = () => screen.getByRole('button', { name: 'Update & Restart' });
+  const notice = () => document.querySelector('.version-update-notice').textContent.trim();
+
+  async function openWindow() {
+    render(VersionController, { props: { fetchImpl } });
+    await waitFor(() =>
+      expect(document.querySelector('[data-version-status]').textContent).toContain('v1.1.0'),
+    );
+    openVersionModal();
+    await waitFor(() => expect(updateButton()).toBeEnabled());
+  }
+
+  it('says nothing with one machine and nothing running', async () => {
+    await openWindow();
+    expect(notice()).toBe('');
+  });
+
+  it('counts the running sessions, without a name when there is one machine', async () => {
+    running = ['a', 'b'];
+    await openWindow();
+    expect(notice()).toBe('Running sessions that will be stopped: 2.');
+    expect(updateButton()).toHaveAccessibleDescription(notice());
+  });
+
+  it('names this pi-web when there are several machines', async () => {
+    machinesStore.machines = [{ id: 'pirc', name: 'pirc' }];
+    await openWindow();
+    expect(notice()).toBe('Update pi-web on mini?');
+
+    running = ['a'];
+    await fireEvent.click(screen.getByRole('button', { name: 'Later' }));
+    openVersionModal();
+    expect(
+      await screen.findByText('Running sessions that will be stopped on mini: 1.'),
+    ).toBeInTheDocument();
+  });
+
+  it('says so when the count cannot be read, and can still update', async () => {
+    running = null;
+    await openWindow();
+    expect(notice()).toMatch(/^Could not check for running sessions/);
+    await fireEvent.click(updateButton());
+    await waitFor(() => expect(writes).toEqual(['/api/update', '/api/restart']));
+  });
+
+  it('cannot be started before the count is known', async () => {
+    let answer;
+    const slowMetrics = (url, init) =>
+      url === '/api/metrics' ? new Promise((resolve) => (answer = resolve)) : fetchImpl(url, init);
+    render(VersionController, { props: { fetchImpl: slowMetrics } });
+    openVersionModal();
+    expect(await screen.findByRole('button', { name: 'Update & Restart' })).toBeDisabled();
+    answer(await jsonResponse({ workers: [] }));
+    await waitFor(() => expect(updateButton()).toBeEnabled());
+  });
+
+  it('does not stop a session that started after the warning', async () => {
+    running = ['a'];
+    await openWindow();
+    running = ['a', 'new'];
+    await fireEvent.click(updateButton());
+    expect(await screen.findByText(/^Not updated: a session started/)).toBeInTheDocument();
+    expect(notice()).toBe('Running sessions that will be stopped: 2.');
+    expect(writes).toEqual([]);
+
+    await fireEvent.click(updateButton());
+    await waitFor(() => expect(writes).toEqual(['/api/update', '/api/restart']));
+  });
+
+  it('does not update when the count can no longer be read', async () => {
+    await openWindow();
+    running = null;
+    await fireEvent.click(updateButton());
+    expect(await screen.findByText(/^Could not check for running sessions/)).toBeInTheDocument();
+    expect(writes).toEqual([]);
+  });
+
+  it.each([
+    ['a session starts', ['new'], /^v1\.1\.0 is installed, but pi-web was not restarted/],
+    ['the count is lost', null, /^The connection was lost during the update/],
+  ])('does not restart when %s during the install', async (_, afterInstall, message) => {
+    onInstall = () => (running = afterInstall);
+    await openWindow();
+    await fireEvent.click(updateButton());
+    expect(await screen.findByText(message)).toBeInTheDocument();
+    expect(writes).toEqual(['/api/update']);
+    expect(updateButton()).toBeEnabled();
   });
 });

@@ -782,6 +782,9 @@ export default {
   'version.updateAvailable': 'May available na update:',
   'version.releaseNotes': 'release notes',
   'version.updateRestart': 'I-update at i-restart',
+  'version.sessionsStopped': 'Mga tumatakbong session na ihihinto: {count}.',
+  'version.sessionsUnknown':
+    'Hindi masuri kung may mga tumatakbong session. Ihihinto ng update ang anumang tumatakbo.',
   'version.later': 'Mamaya',
   'version.lastChecked': 'Huling sinuri {when}.',
   'version.onLatest': 'Nasa pinakabagong bersyon ka na.',

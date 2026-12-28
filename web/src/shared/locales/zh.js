@@ -739,6 +739,8 @@ export default {
   'version.updateAvailable': '有可用更新：',
   'version.releaseNotes': '发行说明',
   'version.updateRestart': '更新并重启',
+  'version.sessionsStopped': '将被停止的运行中会话：{count}。',
+  'version.sessionsUnknown': '无法检查运行中的会话。更新会停止所有正在运行的会话。',
   'version.later': '稍后',
   'version.lastChecked': '上次检查于 {when}。',
   'version.onLatest': '你已是最新版本。',
