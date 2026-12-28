@@ -9,6 +9,8 @@
  * Pure and DOM-injectable for jsdom testing.
  */
 
+import { TERMINAL_CODES } from '../render/entry-format.js';
+
 const SHOW_TEXT = 0x4; // NodeFilter.SHOW_TEXT, hard-coded to avoid a global dep
 
 /** A transcript entry anchor (`entry-<id>`). */
@@ -19,11 +21,47 @@ export function isEntryAnchor(el) {
 /**
  * Default predicate: an anchor is a transcript entry (`entry-<id>`) or an
  * artifact source view (`artifact-<id>`). Both expose stable text content whose
- * character offsets survive re-render.
+ * character offsets survive re-render. In the Steps panel, `data-anchor-id` names
+ * the entry whose thought or tool call an element shows.
  */
 export function isAnnotationAnchor(el) {
-  if (!el || !el.id) return false;
-  return el.id.indexOf('entry-') === 0 || el.id.indexOf('artifact-') === 0;
+  const id = anchorIdOf(el);
+  return id.indexOf('entry-') === 0 || id.indexOf('artifact-') === 0;
+}
+
+const anchorIdOf = (el) => el?.dataset?.anchorId || el?.id || '';
+
+// The views break the same text into lines differently, and only the old view shows
+// terminal codes.
+const DIFFERS_BETWEEN_VIEWS = new RegExp(`${TERMINAL_CODES.source}|\\s+`, 'g');
+
+/** The part of a text that is the same in every view. */
+export const squash = (text) => String(text || '').replace(DIFFERS_BETWEEN_VIEWS, '');
+
+/**
+ * Where an annotation's text is in an element, as [start, end). An entry shows
+ * different parts in the chat, in the Steps panel and with the activity view off,
+ * so the stored offsets only count where they lead to the annotated text.
+ */
+export function locateAnnotation(el, { startOffset, endOffset, original }) {
+  const stored = [startOffset, endOffset];
+  const text = el.textContent;
+  const quote = squash(original);
+  if (!quote || squash(text.slice(startOffset, endOffset)) === quote) return stored;
+  const positions = [];
+  let index = 0;
+  const keepUntil = (end) => {
+    while (index < end) positions.push(index++);
+  };
+  for (const skipped of text.matchAll(DIFFERS_BETWEEN_VIEWS)) {
+    keepUntil(skipped.index);
+    index += skipped[0].length;
+  }
+  keepUntil(text.length);
+  const found = squash(text).indexOf(quote);
+  if (found >= 0) return [positions[found], positions[found + quote.length - 1] + 1];
+  const showsWholeEntry = !el.dataset.anchorId && !el.dataset.hidesSteps;
+  return showsWholeEntry ? stored : null;
 }
 
 function elementOf(node) {
@@ -73,7 +111,7 @@ export function getSelectionInfo(
   const text = range.toString();
   if (end <= start || !text.trim()) return null;
 
-  return { anchorEl, anchorId: anchorEl.id, start, end, text };
+  return { anchorEl, anchorId: anchorIdOf(anchorEl), start, end, text };
 }
 
 /**
@@ -147,12 +185,21 @@ export function applyHighlights(
   if (!container) return;
   unwrapAll(container, { className });
   for (const a of annotations || []) {
-    const anchorEl = documentImpl.getElementById(a.anchorId);
-    if (!anchorEl || !container.contains(anchorEl)) continue;
-    wrapRange(anchorEl, a.startOffset, a.endOffset, {
-      className,
-      dataset: { annotationId: a.id },
-      documentImpl,
-    });
+    const anchors = [
+      documentImpl.getElementById(a.anchorId),
+      ...[...container.querySelectorAll('[data-anchor-id]')].filter(
+        (el) => el.dataset.anchorId === a.anchorId,
+      ),
+    ];
+    for (const anchorEl of anchors) {
+      if (!anchorEl || !container.contains(anchorEl)) continue;
+      const range = locateAnnotation(anchorEl, a);
+      if (!range) continue;
+      wrapRange(anchorEl, ...range, {
+        className,
+        dataset: { annotationId: a.id },
+        documentImpl,
+      });
+    }
   }
 }

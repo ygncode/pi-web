@@ -20,10 +20,7 @@
   }
 
   function onKey(e) {
-    if (e.key === 'Escape') {
-      e.preventDefault();
-      close();
-    } else if (e.key === 'Enter') {
+    if (e.key === 'Enter') {
       e.preventDefault();
       submit(value.trim());
     }
@@ -38,11 +35,20 @@
       inputEl?.focus();
       inputEl?.select();
     });
+    const onEscape = (e) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      close();
+    };
+    document.addEventListener('keydown', onEscape);
     const onBackdropClick = (e) => {
       if (e.target === backdropEl) close();
     };
     backdropEl?.addEventListener('click', onBackdropClick);
-    return () => backdropEl?.removeEventListener('click', onBackdropClick);
+    return () => {
+      document.removeEventListener('keydown', onEscape);
+      backdropEl?.removeEventListener('click', onBackdropClick);
+    };
   });
 </script>
 

@@ -2659,6 +2659,26 @@
       margin-left: auto;
     }
 
+    /* The machine button ends the row, just before the settings gear or the
+       page buttons. When they do not fit, mostly the count gives way. */
+    .tree-status:has(> .session-header-machine) {
+      gap: 8px;
+    }
+    .tree-status:has(> .session-header-machine) > span:first-child {
+      min-width: 0;
+      flex-shrink: 6;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .tree-status > .session-header-machine {
+      margin-left: auto;
+    }
+    .session-header-machine ~ :is(.sidebar-settings-link, .sidebar-session-pagination) {
+      margin-left: 0;
+      flex-shrink: 0;
+    }
+
     .sidebar-settings-link,
     .sidebar-session-pagination button {
       width: 24px;
@@ -3079,13 +3099,28 @@
       flex-shrink: 0;
     }
 
+    /* One button on screen: the sidebar's own while the sidebar is there. */
+    @media (min-width: 901px) {
+      body:not(.sidebar-collapsed) #sidebar ~ .session-header-bar .session-header-machine,
+      body:not(.sidebar-collapsed) #sidebar ~ * .session-header-bar .session-header-machine,
+      /* The sidebar is about to appear; a slow or failed load has content here. */
+      body:not(.sidebar-collapsed):has(.content-container):not(:has(.content-container > *)) .session-header-bar .session-header-machine {
+        display: none;
+      }
+    }
+    @media (max-width: 900px) {
+      #sidebar:not(.open) .session-header-machine { visibility: hidden; }
+    }
+    /* The menu can be wider than the sidebar; keep it above the content. */
+    #sidebar:has(.machine-menu) { z-index: 102; }
+
     /* The wider left group would run under the centred title, so with a machine
-       button the title takes the space between the groups, as on phones. */
+       button there the title takes the space between the groups, as on phones. */
     .session-header-bar:has(.session-header-machine) .session-header-left {
       min-width: 0;
       flex-shrink: 0;
     }
-    .session-header-bar:has(.session-header-machine) .session-header-title {
+    .session-header-bar:has(.session-header-machine):not(body:not(.sidebar-collapsed) #sidebar ~ *, body:not(.sidebar-collapsed) #sidebar ~ * *, body:not(.sidebar-collapsed):has(.content-container):not(:has(.content-container > *)) *) .session-header-title {
       position: static;
       transform: none;
       flex: 1 1 auto;
@@ -3212,9 +3247,10 @@
         max-width: 96px;
       }
 
-      .session-header-machine-chevron {
+      .session-header-bar .session-header-machine-chevron {
         display: none;
       }
+      .tree-status > .session-header-machine { max-width: 180px; }
 
       .session-header-shortcuts-help {
         display: none;
@@ -3327,6 +3363,11 @@
     }
 
     .chat-preview-waiting .message-content:empty {
+      display: none;
+    }
+
+    /* The line of a live run says what the agent is doing. */
+    #messages:has(.activity[data-live]) .chat-preview-waiting {
       display: none;
     }
 
@@ -3537,7 +3578,8 @@
 
     /* Highlight effect for deep-linked messages */
     .user-message.highlight,
-    .assistant-message.highlight {
+    .assistant-message.highlight,
+    .activity.highlight {
       animation: highlight-pulse 2s ease-out;
     }
 
@@ -3606,6 +3648,362 @@
     }
     .message-timestamp + .tool-call-collapsed {
       padding-top: 0;
+    }
+
+    /* ── Activity view: a run of thoughts and tool calls as one line ──
+       A block as wide as its words, whose icon stands under the text's edge. It
+       belongs to the text before it, so it is closer to that than to what follows. */
+    .activity {
+      padding-inline: calc(var(--line-height) - 9px);
+    }
+    .assistant-message + .activity:not([data-only-thoughts]),
+    /* Thoughts alone lead to the text after them. */
+    .activity[data-only-thoughts]:not([data-live]) + .assistant-message {
+      margin-top: calc(8px - var(--line-height));
+    }
+
+    .activity-line {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      width: fit-content;
+      max-width: 100%;
+      padding: 3px 8px;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      background: color-mix(in srgb, var(--selectedBg) 40%, transparent);
+      color: color-mix(in srgb, var(--muted) 40%, var(--text));
+      font: inherit;
+      line-height: var(--line-height);
+      text-align: start;
+      cursor: pointer;
+    }
+
+    @media (hover: none) {
+      .activity-line { padding-block: 5px; }
+      .activity-line::after {
+        content: '';
+        position: absolute;
+        inset: -8px 0;
+      }
+    }
+
+    /* A live run and its latest thought are one block. */
+    .activity[data-live] .activity-line {
+      width: 100%;
+      background: transparent;
+    }
+    .activity[data-live] {
+      margin-inline: calc(var(--line-height) - 9px);
+      padding-inline: 0;
+      border-radius: 4px;
+      background: color-mix(in srgb, var(--selectedBg) 40%, transparent);
+    }
+
+    /* Short texts between runs: the time needs no row of its own. It stands in a
+       slot at the end of the first line, which the text leaves free. The slot has
+       room for the buttons that take its place, so they cover nothing. */
+    .assistant-message[data-hides-steps] {
+      --action-width: 20px;
+      --action-gap: 2px;
+      display: flow-root;
+    }
+    .assistant-message[data-hides-steps] > .message-timestamp:has(+ .assistant-text) {
+      float: right;
+      box-sizing: border-box;
+      min-width: calc(4 * var(--action-width) + 3 * var(--action-gap));
+      height: var(--line-height);
+      margin-inline: 12px var(--line-height);
+      padding: 0;
+      line-height: var(--line-height);
+      text-align: end;
+      white-space: nowrap;
+    }
+    /* These would be squeezed beside the time. */
+    .assistant-message[data-hides-steps] > .message-timestamp + .assistant-text > :is(pre, table):first-child {
+      clear: right;
+    }
+    .assistant-message[data-hides-steps] > button {
+      --actions-after: 0;
+      top: 0;
+      right: calc(var(--line-height) + var(--actions-after) * (var(--action-width) + var(--action-gap)));
+      width: var(--action-width);
+      height: var(--line-height);
+      padding: 0;
+    }
+    .assistant-message[data-hides-steps] > .copy-message-btn { --actions-after: 1; }
+    .assistant-message[data-hides-steps] > .label-btn { --actions-after: 2; }
+    .assistant-message[data-hides-steps] > .fork-btn { --actions-after: 3; }
+    .assistant-message[data-hides-steps]:has(> button:focus-visible) > button { opacity: 1; }
+    .assistant-message[data-hides-steps]:is(:hover, :has(> button:focus-visible)) > .message-timestamp:has(+ .assistant-text) {
+      visibility: hidden;
+    }
+    @media (hover: none) {
+      .assistant-message[data-hides-steps] { --action-width: 24px; }
+      /* A first tap shows the buttons and must not press one of them; see also
+         onEntryAction() in session-content-runtime.js. */
+      .assistant-message[data-hides-steps]:not(:hover) > button { pointer-events: none; }
+      .assistant-message[data-hides-steps] > button::after {
+        content: '';
+        position: absolute;
+        inset: -8px -1px;
+      }
+    }
+
+    /* The timer and the spinner redraw their text all the time. WebKit drops a
+       click whose pressed text node was replaced, so the button takes the press. */
+    .activity-line > *,
+    .step-toggle > * { pointer-events: none; }
+
+    .activity .activity-line:hover { background: color-mix(in srgb, var(--selectedBg) 70%, transparent); }
+    .activity-line[aria-expanded="true"] { border-color: var(--accent); }
+
+    .activity-line:focus-visible,
+    .step-toggle:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    .activity-work { color: var(--text); }
+    .activity-part,
+    .activity-failed { white-space: nowrap; }
+    .activity-failed svg {
+      margin-inline-end: 3px;
+      color: var(--error);
+      vertical-align: -2px;
+    }
+    .activity-time { margin-inline-start: 4px; }
+    .activity-summary {
+      flex: 0 1 auto;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .activity[data-live] .activity-summary {
+      flex-grow: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text);
+    }
+
+    .activity-object,
+    .step-object { font-family: var(--font-code); }
+    /* --error alone is too weak for small text in some themes. */
+    .activity-failed,
+    .step-failure { color: color-mix(in srgb, var(--error) 40%, var(--text)); }
+    .activity-spinner {
+      flex: none;
+      color: var(--accent);
+      text-align: center;
+    }
+
+    .activity-time,
+    .step-time {
+      flex: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .step-time,
+    .step-chevron { color: var(--muted); }
+    .activity-icon,
+    .activity-chevron,
+    .step-chevron {
+      flex: none;
+      display: flex;
+    }
+    .activity-icon,
+    .activity-chevron {
+      height: var(--line-height);
+      align-items: center;
+    }
+
+    .activity-thought {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+      overflow: hidden;
+      margin: 0 9px;
+      padding-bottom: 6px;
+      color: color-mix(in srgb, var(--muted) 40%, var(--text));
+      font-style: italic;
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+    }
+
+    .steps-panel {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      font-size: 12px;
+    }
+
+    .steps-empty {
+      padding: 24px 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .steps {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .step {
+      position: relative;
+      padding-inline-start: 26px;
+      padding-bottom: 6px;
+    }
+
+    .step-icon {
+      position: absolute;
+      inset-inline-start: 5px;
+      top: 8px;
+      display: flex;
+      color: var(--muted);
+    }
+
+    .step[data-status="failed"] .step-icon,
+    .step[data-status="interrupted"] .step-icon { color: var(--error); }
+    .step:is([data-status="cancelled"], [data-status="unknown"]) .step-failure { color: var(--muted); }
+    .step[data-status="running"] .step-icon {
+      color: var(--accent);
+      animation: step-running 1.6s ease-in-out infinite;
+    }
+
+    @keyframes step-running {
+      50% { opacity: 0.35; }
+    }
+
+    .step:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      inset-inline-start: 11.5px;
+      top: 27px;
+      bottom: -4px;
+      width: 1px;
+      background: var(--dim);
+    }
+
+    .step-toggle {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto auto;
+      align-items: center;
+      column-gap: 6px;
+      width: 100%;
+      padding: 5px 6px;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--text);
+      font: inherit;
+      text-align: start;
+      cursor: pointer;
+    }
+
+    .step-toggle:hover { background: var(--hover); }
+    .step-title,
+    .step-preview {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .step-title { font-weight: 600; }
+    .step-object { font-weight: 400; }
+    .step-failure { grid-column: 2; }
+    .step-time { grid-column: 3; }
+    .step-chevron { grid-column: 4; }
+    .step-toggle[aria-expanded="true"] .step-chevron { transform: rotate(180deg); }
+    .step-preview {
+      grid-column: 1 / -1;
+      color: var(--muted);
+    }
+
+    .step-body { padding: 2px 6px 8px; }
+    .step-section { margin-top: 6px; }
+    .step-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--muted);
+    }
+
+    .step-copy,
+    .step-show-all {
+      padding: 4px;
+      border: 0;
+      border-radius: 3px;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      cursor: pointer;
+    }
+    .step-copy { display: flex; }
+    .step-copy:hover,
+    .step-show-all:hover { color: var(--text); background: var(--hover); }
+
+    .step-code {
+      margin: 2px 0;
+      padding: 8px;
+      border-radius: 4px;
+      background: var(--code-bg, var(--container-bg));
+      color: var(--toolOutput);
+      font-family: var(--font-code);
+      line-height: 1.5;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .step-code code {
+      padding: 0;
+      background: none;
+      font: inherit;
+    }
+    .step-code.clipped {
+      max-height: calc(20 * 1.5em);
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(#000 80%, transparent);
+      mask-image: linear-gradient(#000 80%, transparent);
+    }
+
+    .step-thought {
+      color: var(--thinkingText);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .step-image {
+      max-width: 100%;
+      margin-top: 6px;
+      border-radius: 4px;
+      cursor: zoom-in;
+    }
+
+    .step-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .step-actions button {
+      position: static;
+      opacity: 1;
+    }
+
+    .pi-sheet-panel.pi-sheet-mobile.steps-sheet-panel {
+      height: 88svh;
+      border-radius: 14px 14px 0 0;
+    }
+    .steps-sheet-panel .pi-sheet-body {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .steps-sheet-panel .steps-panel { font-size: 13px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .step[data-status="running"] .step-icon { animation: none; }
     }
 
     /* Each tool call renders a hidden ".tool-call-collapsed" placeholder right

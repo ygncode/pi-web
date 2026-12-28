@@ -44,12 +44,14 @@ describe('session search/filter UI', () => {
   it('wires keyboard shortcuts outside editable targets', () => {
     const jsdom = new JSDOM('<body><p tabindex="0"></p></body>');
     const clearSearch = vi.fn();
+    const toggleActivityView = vi.fn();
     const toggleThinking = vi.fn();
     const toggleToolsVisibility = vi.fn();
     const toggleToolOutputs = vi.fn();
     setupSessionKeyboardShortcuts({
       documentImpl: jsdom.window.document,
       clearSearch,
+      toggleActivityView,
       toggleThinking,
       toggleToolsVisibility,
       toggleToolOutputs,
@@ -63,6 +65,13 @@ describe('session search/filter UI', () => {
     jsdom.window.document.dispatchEvent(new jsdom.window.KeyboardEvent('keydown', { key: 'p' }));
 
     expect(clearSearch).toHaveBeenCalled();
+    expect(toggleActivityView).not.toHaveBeenCalled();
+    jsdom.window.document.dispatchEvent(new jsdom.window.KeyboardEvent('keydown', { key: 'a' }));
+    // Cmd/Ctrl+A stays the browser's select all.
+    jsdom.window.document.dispatchEvent(
+      new jsdom.window.KeyboardEvent('keydown', { key: 'a', ctrlKey: true }),
+    );
+    expect(toggleActivityView).toHaveBeenCalledTimes(1);
     expect(toggleThinking).toHaveBeenCalled();
     expect(toggleToolOutputs).toHaveBeenCalledTimes(1);
     jsdom.window.document.dispatchEvent(
@@ -73,12 +82,40 @@ describe('session search/filter UI', () => {
     expect(toggleToolOutputs).toHaveBeenCalled();
   });
 
+  it('works while a line or a step has the focus, but not in another button', () => {
+    const jsdom = new JSDOM(
+      '<body><button class="activity-line"></button><button class="step-toggle"></button><button id="other"></button></body>',
+    );
+    const { document, KeyboardEvent } = jsdom.window;
+    const toggleActivityView = vi.fn();
+    setupSessionKeyboardShortcuts({
+      documentImpl: document,
+      clearSearch: vi.fn(),
+      toggleActivityView,
+    });
+    const press = (selector, key) => {
+      const button = document.querySelector(selector);
+      button.focus();
+      const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+      button.dispatchEvent(event);
+      return event;
+    };
+    press('.activity-line', 'a');
+    press('.step-toggle', 'a');
+    expect(toggleActivityView).toHaveBeenCalledTimes(2);
+    expect(press('.activity-line', 'Enter').defaultPrevented).toBe(false);
+    expect(press('.activity-line', ' ').defaultPrevented).toBe(false);
+    press('#other', 'a');
+    expect(toggleActivityView).toHaveBeenCalledTimes(2);
+  });
+
   it('keyboard shortcut dispose removes the document keydown listener', () => {
     const jsdom = new JSDOM('<body></body>');
     const clearSearch = vi.fn();
     const dispose = setupSessionKeyboardShortcuts({
       documentImpl: jsdom.window.document,
       clearSearch,
+      toggleActivityView: vi.fn(),
       toggleThinking: vi.fn(),
       toggleToolsVisibility: vi.fn(),
       toggleToolOutputs: vi.fn(),

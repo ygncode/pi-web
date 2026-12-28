@@ -129,6 +129,27 @@ describe('MachineSwitcher', () => {
     expect(document.activeElement).toBe(button());
   });
 
+  it.each([
+    ['below when it fits', { top: 10, bottom: 34 }, 'top: 38px'],
+    ['above at the bottom of the screen', { top: 740, bottom: 764 }, 'top: 436px'],
+  ])('opens %s', async (_where, rect, expected) => {
+    setMachines([pirc]);
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(300);
+    vi.stubGlobal('innerHeight', 768);
+    render(MachineSwitcher);
+    button().getBoundingClientRect = () => ({ left: 20, ...rect });
+    await fireEvent.click(button());
+    await waitFor(() => expect(q('[role="menu"]').getAttribute('style')).toContain(expected));
+    vi.restoreAllMocks();
+  });
+
+  it('closes when the shortcut hides the sidebar it is in', async () => {
+    setMachines([pirc]);
+    await openMenu();
+    await fireEvent.keyDown(document.activeElement, { key: 'b', metaKey: true });
+    expect(q('[role="menu"]')).toBeNull();
+  });
+
   it('adds a machine in a sheet, without leaving the page', async () => {
     window.history.replaceState({}, '', '/m/pirc/session?id=a');
     setMachines([pirc]);

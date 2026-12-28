@@ -1,3 +1,5 @@
+import { releaseRun } from "../lib/chat";
+import { sendMessage } from "../lib/machines";
 import { test, expect, collapseScratchpad, isMobileLayout } from "../lib/test";
 import {
   assistantTextEntry,
@@ -149,5 +151,55 @@ test.describe("follow scroll", () => {
     await expect(page.locator("#messages")).toContainText("second line 79.");
     // The next session opens at its end, where there is nothing to scroll to.
     await expect(page.locator(".follow-button")).toHaveCount(0);
+  });
+
+  // In Firefox, removing the preview during a smooth scroll left the reply below the
+  // edge, but only sometimes. This checks the cause, which does not depend on timing.
+  test("no smooth scroll starts while the preview is on the page", async ({
+    page,
+    sessionsDir,
+  }, testInfo) => {
+    const { entries, lastId } = buildSession({ cwd: realWorkingDir() });
+    const tall = Array.from({ length: 80 }, (_, i) => `Filler line ${i}.`).join("\n\n");
+    entries.push(assistantTextEntry(lastId, tall).entry);
+    const id = writeIdleSession(sessionsDir, uniqueSessionName(testInfo, "smooth"), entries);
+    await collapseScratchpad(page);
+    await page.goto(`/session?id=${encodeURIComponent(id)}`);
+    await expect(page.locator("#messages")).toContainText("Filler line 79.");
+
+    const content = page.locator("#content");
+    const scrolls = await content.evaluateHandle((el) => {
+      const started: string[] = [];
+      const scrollTo = el.scrollTo.bind(el) as (options: ScrollToOptions) => void;
+      el.scrollTo = ((options: ScrollToOptions) => {
+        if (document.getElementById("chat-preview-stream")) started.push(options.behavior!);
+        scrollTo(options);
+      }) as typeof el.scrollTo;
+      return started;
+    });
+    const entry = (text: string) =>
+      page.locator('#messages [id^="entry-"]').filter({ hasText: text });
+    const fromBottom = () =>
+      content.evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight);
+
+    await sendMessage(page, "follow me [[steps:2:held]]");
+    await expect(entry("follow me").first()).toBeVisible();
+    releaseRun(id);
+    await expect(entry("Step 1").first()).toBeInViewport();
+    expect(await scrolls.jsonValue()).toContain("auto");
+    expect(await scrolls.jsonValue()).not.toContain("smooth");
+
+    // Whoever scrolls up stays there, also when the run ends.
+    await content.hover();
+    await expect(async () => {
+      await content.evaluate((el) => (el.scrollTop = 100));
+      await expect(page.locator(".follow-button.visible")).toBeVisible({ timeout: 1000 });
+    }).toPass();
+    const reading = await content.evaluate((el) => el.scrollTop);
+    releaseRun(id);
+    await expect(entry("Stub reply: follow me")).toHaveCount(1);
+    await expect(page.locator("#chat-preview-stream")).toHaveCount(0);
+    expect(await fromBottom()).toBeGreaterThan(80);
+    expect(await content.evaluate((el) => el.scrollTop)).toBe(reading);
   });
 });

@@ -168,5 +168,23 @@ class SyncLocalesTest(unittest.TestCase):
         self.assertEqual(self.prettier_calls, [["npx", "prettier", "--write", str(self.fr)]])
 
 
+
+class SectionNotesTest(unittest.TestCase):
+    SOURCE = """export default {
+  // ── Common ──
+  'common.ok': 'OK',
+
+  // ── Steps ──
+  // Past tense.
+  'steps.read': 'Read {object}',
+  'steps.ran': 'Ran {object}',
+};
+"""
+
+    def test_gives_the_comment_of_a_section_once(self):
+        notes = sync_locales.section_notes(self.SOURCE, ["common.ok", "steps.read", "steps.ran"])
+        self.assertEqual(notes, "// ── Steps ──\n// Past tense.")
+
+
 if __name__ == "__main__":
     unittest.main()

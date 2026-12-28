@@ -136,10 +136,15 @@ export function wireSessionContentRuntime({
     };
   }
 
-  // One delegated handler for the per-entry copy/fork/label buttons; survives the
-  // reactive re-renders of #messages.
-  const messagesEl = documentImpl.getElementById('messages');
-  const onMessagesClick = (e) => {
+  // One delegated handler for the per-entry copy/fork/label buttons in the chat and
+  // in the Steps panel; survives their re-renders.
+  let pressedButton = null;
+  const notePress = (e) => (pressedButton = e.target.closest?.('button') || null);
+  const onEntryAction = (e) => {
+    if (!e.target.closest?.('#messages, .steps-panel')) return;
+    // A tap on a message shows its buttons at once, and would press the one that
+    // appears under the finger. A key or a script presses without a pointer.
+    if (e.detail > 0 && pressedButton !== e.target.closest('button')) return;
     const copyMessageBtn = e.target.closest?.('.copy-message-btn');
     if (copyMessageBtn) {
       e.stopPropagation();
@@ -175,14 +180,16 @@ export function wireSessionContentRuntime({
       labelEntry(labelBtn.dataset.entryId);
     }
   };
-  messagesEl?.addEventListener('click', onMessagesClick);
+  documentImpl.addEventListener('pointerdown', notePress, true);
+  documentImpl.addEventListener('click', onEntryAction);
 
   return {
     sessionFormat,
     dispose: () => {
       disposed = true;
       if (openForkQuestions) settleConfirm(false);
-      messagesEl?.removeEventListener('click', onMessagesClick);
+      documentImpl.removeEventListener('pointerdown', notePress, true);
+      documentImpl.removeEventListener('click', onEntryAction);
       if (previousDownloadSessionJson === undefined) delete target.downloadSessionJson;
       else target.downloadSessionJson = previousDownloadSessionJson;
     },

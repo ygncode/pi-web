@@ -6,6 +6,7 @@
   import { loadEntries } from '../../session/live/load-entries.js';
   import { onMount } from 'svelte';
   import { hideSidebar, setSidebarOpen, setupSidebarResize } from '../../session/ui/sidebar.js';
+  import MachineSwitcher from '../machines/MachineSwitcher.svelte';
   import SessionSidebarProjects from './SessionSidebarProjects.svelte';
   import SessionSidebarSessions from './SessionSidebarSessions.svelte';
   import SessionTreeNodes from './SessionTreeNodes.svelte';
@@ -235,7 +236,7 @@
       {#if loadError}<div class="tree-status" id="tree-load-error" role="alert">
           {t('session.outlineLoadFailed', { error: loadError })}
         </div>{/if}{:else}<div class="tree-container" id="tree-container"></div>
-      <div class="tree-status" id="tree-status"></div>{/if}
+      <div class="tree-status" id="tree-status"><MachineSwitcher /></div>{/if}
   </div>
 </aside>
 <div

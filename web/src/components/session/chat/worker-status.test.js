@@ -221,6 +221,7 @@ describe('setupWorkerStatusPolling', () => {
 
   it('reports whether a running session is driven outside pi-web', async () => {
     const setExternalRun = vi.fn();
+    const setOwnRun = vi.fn();
     const getWorkerStatus = vi
       .fn()
       .mockResolvedValueOnce(response({ state: 'running', external: true }))
@@ -231,6 +232,7 @@ describe('setupWorkerStatusPolling', () => {
       windowImpl: new EventTarget(),
       chatApi: { getWorkerStatus },
       setExternalRun,
+      setOwnRun,
       setIntervalImpl: () => {},
       CustomEventImpl: Event,
     });
@@ -239,6 +241,7 @@ describe('setupWorkerStatusPolling', () => {
     await controller.refresh();
 
     expect(setExternalRun.mock.calls.map(([external]) => external)).toEqual([true, false, false]);
+    expect(setOwnRun.mock.calls.map(([isOwnRun]) => isOwnRun)).toEqual([false, true, false]);
   });
 
   it('refreshes immediately on session reload', async () => {
@@ -333,6 +336,26 @@ describe('setupWorkerStatusPolling', () => {
       sessionId: 's',
       noResponse: false,
     });
+  });
+
+  it('keeps the status but calls it stale when a machine gives no answer', async () => {
+    const setStatus = vi.fn();
+    const setStatusStale = vi.fn();
+    const getWorkerStatus = vi.fn(() => Promise.resolve({ ok: false, status: 502 }));
+    const { refresh, dispose } = setupWorkerStatusPolling({
+      windowImpl: new EventTarget(),
+      sessionId: 's',
+      chatApi: { getWorkerStatus },
+      setStatus,
+      setStatusStale,
+    });
+    await tick();
+    expect(setStatus).not.toHaveBeenCalled();
+    expect(setStatusStale).toHaveBeenLastCalledWith(true);
+    getWorkerStatus.mockResolvedValue(response({ state: 'running' }));
+    await refresh();
+    expect(setStatusStale).toHaveBeenLastCalledWith(false);
+    dispose();
   });
 
   it('reports a scheduled run that never started, and no response', async () => {

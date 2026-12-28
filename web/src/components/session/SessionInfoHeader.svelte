@@ -8,6 +8,7 @@
     computeSessionStats,
     summarizeSessionStats,
   } from '../../session/render/session-stats.js';
+  import { t } from '../../shared/i18n.js';
   import { icon, Download } from '../../shared/icons.js';
   import { SvelteSet } from 'svelte/reactivity';
 
@@ -70,9 +71,18 @@
   <h1>Session: {sessionIdText}</h1>
   <div class="help-bar">
     <span class="help-hint"
-      >T show/hide thinking · O show/hide tools · P expand/collapse tool output</span
+      >{t('session.activityViewHelp')}
+      <span class="help-hint-other-toggles"
+        >· T show/hide thinking · O show/hide tools · P expand/collapse tool output</span
+      ></span
     >
     <div class="help-actions">
+      <button
+        type="button"
+        class="header-toggle-btn"
+        data-action="toggle-activity"
+        title={t('session.activityViewTitle')}>{t('session.activityView')}</button
+      >
       <button
         type="button"
         class="header-toggle-btn"

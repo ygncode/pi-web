@@ -8,6 +8,7 @@
   import { t } from '../../shared/i18n.js';
   import { safeMarkedParse } from '../../session/render/markdown.js';
   import { formatTimestamp } from '../../session/render/entry-format.js';
+  import { isQuestionTool } from '../../session/activity/activity-rows.js';
   import ToolCall from './ToolCall.svelte';
   import ToolOutput from './ToolOutput.svelte';
 
@@ -15,7 +16,8 @@
   // buttons, whose click handlers only the live app wires; copy-link is always
   // shown. (Replaces the former renderForkButton/renderLabelButton isLive check —
   // a prop, not a DOM probe, since entries mount before the composer.)
-  let { entry, model = null, live = false } = $props();
+  // `hidesSteps`: the activity view shows thoughts and tool calls elsewhere.
+  let { entry, model = null, live = false, hidesSteps = false } = $props();
 
   const ts = $derived(formatTimestamp(entry?.timestamp));
   const md = (text) => safeMarkedParse(text, { marked });
@@ -73,19 +75,23 @@
     {#if userText.trim()}<div class="markdown-content">{@html md(userText)}</div>{/if}
   </div>
 {:else if msg && msg.role === 'assistant'}
-  <div class="assistant-message" id={`entry-${entry.id}`}>
+  <div
+    class="assistant-message"
+    id={`entry-${entry.id}`}
+    data-hides-steps={hidesSteps || undefined}
+  >
     {@render actions(entry.id)}{@render timestamp()}
     {#each msg.content as block, blockIndex (blockIndex)}
       {#if block.type === 'text' && block.text.trim()}<div class="assistant-text markdown-content">
           {@html md(block.text)}
-        </div>{:else if block.type === 'thinking' && block.thinking.trim()}<div
+        </div>{:else if !hidesSteps && block.type === 'thinking' && block.thinking.trim()}<div
           class="thinking-block"
         >
           <div class="thinking-text">{block.thinking}</div>
           <div class="thinking-collapsed">Thinking ...</div>
         </div>{/if}
     {/each}
-    {#each msg.content as block, toolBlockIndex (toolBlockIndex)}{#if block.type === 'toolCall'}<ToolCall
+    {#each msg.content as block, toolBlockIndex (toolBlockIndex)}{#if block.type === 'toolCall' && (!hidesSteps || isQuestionTool(block.name))}<ToolCall
           call={block}
           {model}
         />{/if}{/each}
