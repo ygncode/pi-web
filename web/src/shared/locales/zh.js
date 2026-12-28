@@ -57,6 +57,11 @@ export default {
   'index.filterOffDesc': '显示所有项目。打开以仅显示勾选的项目。',
 
   // ── Schedules ──
+  // A schedule starts pi with a prompt at set times. Each start is a "run".
+  // 'schedules.runs' is a noun: the button that opens the list of past runs, no
+  // command and no number. If the noun alone is unclear, say "Run history".
+  // 'schedules.runNow' is the command. 'schedules.active' and 'schedules.paused'
+  // describe one schedule.
   'schedules.navTitle': '计划任务',
   'schedules.title': '计划任务',
   'schedules.new': '新建计划',
@@ -74,7 +79,7 @@ export default {
   'schedules.starting': '正在启动…',
   'schedules.pause': '暂停',
   'schedules.resume': '恢复',
-  'schedules.runs': '运行',
+  'schedules.runs': '运行记录',
   'schedules.noRuns': '暂无运行记录',
   'schedules.runError': '错误',
   'schedules.openSession': '打开会话',

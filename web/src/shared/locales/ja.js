@@ -59,6 +59,11 @@ export default {
     'すべてのプロジェクトを表示中。オンにするとチェックしたものだけ表示します。',
 
   // ── Schedules ──
+  // A schedule starts pi with a prompt at set times. Each start is a "run".
+  // 'schedules.runs' is a noun: the button that opens the list of past runs, no
+  // command and no number. If the noun alone is unclear, say "Run history".
+  // 'schedules.runNow' is the command. 'schedules.active' and 'schedules.paused'
+  // describe one schedule.
   'schedules.navTitle': 'スケジュール',
   'schedules.title': 'スケジュール',
   'schedules.new': '新しいスケジュール',
@@ -76,7 +81,7 @@ export default {
   'schedules.starting': '開始中…',
   'schedules.pause': '一時停止',
   'schedules.resume': '再開',
-  'schedules.runs': '実行回数',
+  'schedules.runs': '実行履歴',
   'schedules.noRuns': '実行履歴はまだありません',
   'schedules.runError': 'エラー',
   'schedules.openSession': 'セッションを開く',
