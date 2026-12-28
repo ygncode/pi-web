@@ -142,6 +142,14 @@ html[data-theme='light'] {
   letter-spacing: 0;
 }
 
+/* On a Mac, a page can be pulled far past its end, and shows nothing there. Touch
+   screens keep this, because pulling down reloads the page. */
+@media (hover: hover) and (pointer: fine) {
+  html {
+    overscroll-behavior-y: none;
+  }
+}
+
 /* ── Navigation bar ── */
 .nav-button {
   display: inline-flex;
@@ -322,11 +330,16 @@ html[data-theme='light'] {
 .vp-doc td:first-child {
   color: var(--vp-c-text-1);
 }
-.ask-page {
-  margin-top: 64px;
-}
+/* The page ends soon after its last links. VitePress leaves 96 to 128px there.
+   scripts/check-docs-layout.mjs checks the space. */
 .VPDocFooter {
   margin-top: 48px !important;
+}
+.VPDoc.VPDoc {
+  padding-bottom: 48px;
+}
+.VPDoc.VPDoc > .container > .content {
+  padding-bottom: 0;
 }
 .pager-link {
   border: 0 !important;

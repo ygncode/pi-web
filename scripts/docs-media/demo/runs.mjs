@@ -231,4 +231,75 @@ export const MODELS = {
   gemini: { provider: 'google', modelId: 'gemini-3.8-flash', name: 'Gemini 3.8 Flash', contextWindow: 1_000_000 },
 };
 
-export const LIVE_RUNS = [REVIEW_FIX, RAIN, SORT_SHORT_FIRST, { ...LENGTH_FILTER, matches: 'filter' }];
+// One session that hands work to two others. The commands really run, so the
+// sessions that appear in the video are real ones.
+const really = (command) => bash(command, '', 0, { really: true });
+const startHelper = (folder, name, task) => ({ sessionId }) =>
+  really(
+    `pi-web-ctl session new --project ~/code/${folder} --name "${name}" --like current --message "${task} Do not merge. When you are done, send a short report to session ${sessionId}, with --queue."`,
+  );
+const report = (text) => ({ prompt }) =>
+  really(`pi-web-ctl session send ${prompt.match(/\S+\.jsonl/)[0]} --queue --message "${text}"`);
+
+export const HAND_OUT = {
+  prompt:
+    'Two jobs for release 2.4: load failed map tiles again, and write a help page about offline maps. Start a session for each, in its own worktree. Check their work and report to me.',
+  matches: 'Two jobs for release',
+  steps: [
+    think(
+      'The jobs do not depend on each other. Each gets its own folder and branch, so that they cannot overwrite each other.',
+      really('git worktree add -q -b retry-tiles ../trail-map-tiles main && git worktree add -q -b offline-help ../trail-map-help main && git worktree list'),
+    ),
+    startHelper('trail-map-tiles', 'Load failed tiles again', 'Map tiles stay grey after a lost connection. Load failed tiles again when it is back, with a test.'),
+    startHelper('trail-map-help', 'Help page: offline maps', 'Write docs/offline-maps.md, a short help page about using maps offline.'),
+    { text: text('Two sessions are working, each in its own worktree. I check their work when they report.') },
+  ],
+};
+const TILES_HELPER = {
+  matches: 'Map tiles stay grey',
+  steps: [
+    read('src/map/tiles.ts', 'export const TILE_SIZE = 256'),
+    write('src/map/retry.ts', "addEventListener('online', () => loadFailedTiles())\n"),
+    bash('npm test', ' Test Files  7 passed (7)\n      Tests  39 passed (39)', 5200),
+    report('Report from Load failed tiles again: tiles load again when the connection is back. Branch retry-tiles, 39 tests pass.'),
+    { text: text('Done, and reported.') },
+  ],
+};
+const HELP_HELPER = {
+  matches: 'docs/offline-maps.md, a short',
+  steps: [
+    bash('rg -n "offline" src docs', 'src/map/tiles.ts:12:// Saved regions work offline.', 1500),
+    write('docs/offline-maps.md', '# Use maps offline\n\nOpen a region and choose **Save for offline**.\n'),
+    bash('npm run lint:docs', 'docs/offline-maps.md: no problems', 9500),
+    report('Report from Help page: the page about offline maps is ready. Branch offline-help, one new file.'),
+    { text: text('Done, and reported.') },
+  ],
+};
+const CHECK_TILES = {
+  matches: 'Report from Load failed tiles',
+  steps: [
+    bash('git -C ../trail-map-tiles status --short && npm --prefix ../trail-map-tiles test', '?? src/map/retry.ts\n Tests  39 passed (39)', 900),
+    { text: text('The tiles fix is checked: the tests pass here too. Still waiting for the help page.') },
+  ],
+};
+const CHECK_HELP = {
+  matches: 'Report from Help page',
+  steps: [
+    bash('cat ../trail-map-help/docs/offline-maps.md', '# Use maps offline', 700),
+    {
+      text: text('Both jobs are done, and I checked them:\n\n- **Map tiles** load again after a lost connection. Branch `retry-tiles`, 39 tests pass.\n- **Help page** about offline maps. Branch `offline-help`.\n\nNothing is merged. Should I open the two pull requests?'),
+    },
+  ],
+};
+
+export const LIVE_RUNS = [
+  HAND_OUT,
+  CHECK_TILES,
+  CHECK_HELP,
+  TILES_HELPER,
+  HELP_HELPER,
+  REVIEW_FIX,
+  RAIN,
+  SORT_SHORT_FIRST,
+  { ...LENGTH_FILTER, matches: 'filter' },
+];

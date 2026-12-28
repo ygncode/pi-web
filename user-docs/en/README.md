@@ -38,6 +38,7 @@ No session yet? pi-web asks for a project folder and starts your first one there
 | Find, fork, archive or download a session | [Manage sessions](sessions.md) |
 | Run a prompt every morning | [Schedules](schedules.md) |
 | Use pi on several computers from one page | [Several machines](machines.md) |
+| Let one session start and check others | [One session manages others](manage-sessions.md) |
 | Go back and forth between terminal and browser | [Terminal and browser](terminal.md) |
 | Have an assistant for more than code | [Personal assistant](personal-assistant.md) |
 | Choose models, or give pi more tools | [Models and MCP servers](models-and-mcp.md) |

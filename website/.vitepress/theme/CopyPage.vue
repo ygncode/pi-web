@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { useData, withBase } from 'vitepress'
 import { Check, Copy } from '@lucide/vue'
+import AskAi from './AskAi.vue'
 
 // Copies the page as Markdown, for an AI chat or a note.
 const { theme, page } = useData()
@@ -36,13 +37,16 @@ async function copy() {
       <span aria-live="polite">{{ hasCopied ? theme.ui.copied : theme.ui.copyPage }}</span>
     </button>
     <a :href="url" target="_blank">{{ theme.ui.viewMarkdown }}</a>
+    <AskAi :page="page.relativePath.replace(/\.md$/, '')" />
   </div>
 </template>
 
 <style scoped>
 .page-tools {
   display: flex;
-  gap: 16px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 16px;
   margin-bottom: 16px;
   font-size: 14px;
   line-height: 24px;

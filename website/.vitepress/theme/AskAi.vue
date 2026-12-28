@@ -34,7 +34,7 @@ function copyFor({ isPasted }) {
 </script>
 
 <template>
-  <div v-if="ui" class="ask">
+  <div v-if="ui" class="ask" :class="{ 'is-compact': page }">
     <p class="ask-title">{{ page ? ui.askPageTitle : ui.askTitle }}</p>
     <ul>
       <li v-for="assistant in ASSISTANTS" :key="assistant.id">
@@ -46,7 +46,7 @@ function copyFor({ isPasted }) {
           :title="assistant.isPasted ? `${assistant.name}: ${ui.pasteHint}` : assistant.name"
           @click="copyFor(assistant)"
         >
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path :d="AI_LOGOS[assistant.id]" />
           </svg>
         </a>
@@ -92,5 +92,38 @@ a {
 }
 a:hover {
   color: var(--accent);
+}
+svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Beside "Copy page", above the title. */
+.is-compact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.is-compact .ask-title {
+  margin-right: 4px;
+  font-weight: 400;
+  color: inherit;
+}
+.is-compact ul {
+  gap: 0;
+  margin: 0;
+}
+.is-compact a {
+  width: 32px;
+  height: 32px;
+  color: inherit;
+  background: none;
+}
+.is-compact a:hover {
+  color: var(--accent);
+}
+.is-compact svg {
+  width: 16px;
+  height: 16px;
 }
 </style>

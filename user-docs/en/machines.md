@@ -38,6 +38,8 @@ The message box says which machine a session runs on. Its files, git, notes, mod
 
 You can open sessions of different machines in different tabs. Use the Tailscale address for that: over `http://127.0.0.1`, a browser may stop loading at the third tab.
 
+A session can also start and check sessions on your other machines. [One session manages others](manage-sessions.md#on-your-other-machines)
+
 ## Settings
 
 **Settings** in the pi-web you open covers all machines:

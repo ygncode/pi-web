@@ -48,6 +48,7 @@ pi-web starts, and starts again at every login. Open `http://127.0.0.1:31415`, o
 - **[Lets you change course.](user-docs/en/chat.md)** Queue the next message or steer while pi works. Add images, files and commands.
 - **[Reviews code.](user-docs/en/review-changes.md)** Comment on lines of the diff, send the review to pi, then commit and open a pull request.
 - **[Connects your computers.](user-docs/en/machines.md)** The sessions of all your machines in one sidebar.
+- **[Lets one session manage the others.](user-docs/en/manage-sessions.md)** Give it several jobs. It starts a session for each, checks the work and reports to you.
 - **[Runs on a schedule.](user-docs/en/schedules.md)** Send a prompt every morning, or by a cron expression.
 - **[Shares sessions with the terminal.](user-docs/en/terminal.md)** Start in one, continue in the other.
 - **[Takes orders from pi.](user-docs/en/pi-web-ctl.md)** "Start a session in ~/blog", "switch to dark mode": just ask.

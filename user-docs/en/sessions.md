@@ -17,6 +17,7 @@ A moving cat beside a session means that pi is working there. When it has finish
 - **In the project you are in:** **New** at the top, or `⌘T` / `Ctrl+T`. It uses the model of the open session. Some browsers keep `⌘T` for a new tab.
 - **In another project:** choose **New** in the menu beside the project in the sidebar.
 - **In a new folder:** open **Manage Projects**, enter the path under **Register a folder** and choose **Add**. The folder is now in the sidebar, and you can start a session there.
+- **Let pi do it:** a session can start others and hand them work. [One session manages others](manage-sessions.md)
 
 ## Choose which projects you see
 

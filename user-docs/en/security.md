@@ -16,6 +16,7 @@ The token is the only lock. There are no separate users: everyone with the token
 - Do not share the code or the link that `/remote` shows. They contain the token.
 - Lost a device? Change the token with `/pi-web set-token`, restart pi-web, and remove the device from Tailscale.
 - Add a machine under [Several machines](machines.md) only if you own it.
+- A session can start and steer others, and its messages look like yours. Say what needs your approval. [One session manages others](manage-sessions.md#a-report-is-not-your-approval)
 - To limit what pi can reach, run it with a user of its own, or in a container or virtual machine. pi has [a page about that](https://pi.dev/docs/latest/security).
 
 ## What leaves your computer

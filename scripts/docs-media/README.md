@@ -15,7 +15,7 @@ It needs Docker, ffmpeg, openssl and Playwright (`make e2e-setup`), and takes ab
 | `pictures.mjs` | Each picture: the screen, how to get there, which part to keep |
 | `videos.mjs` | Each video: what the person in it does |
 | `demo/projects.mjs`, `demo/runs.mjs` | The invented projects, sessions and answers |
-| `demo/pi` | A stand-in for `pi --mode rpc`. No model, no network |
+| `demo/pi` | A stand-in for `pi --mode rpc`. No model, no network. Steps marked `really` run their command, for example the real `pi-web-ctl` |
 | `demo-computers.mjs` | Starts the computers "studio" and "homelab" |
 | `browser.mjs` | Playwright and ffmpeg |
 

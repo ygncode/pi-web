@@ -1,7 +1,5 @@
 import DefaultTheme from 'vitepress/theme'
-import { useData } from 'vitepress'
 import { h } from 'vue'
-import AskAi from './AskAi.vue'
 import CopyPage from './CopyPage.vue'
 import DemoVideo from './DemoVideo.vue'
 import GitHubStar from './GitHubStar.vue'
@@ -31,19 +29,11 @@ const MOVED = {
 
 export default {
   extends: DefaultTheme,
-  Layout: {
-    setup() {
-      const { page, frontmatter } = useData()
-      const isDoc = () => frontmatter.value.layout !== 'home-page' && !page.value.isNotFound
-      return () =>
-        h(DefaultTheme.Layout, null, {
-          'nav-bar-content-after': () => [h(GitHubStar), h(ThemeSwitcher)],
-          'doc-before': () => h(CopyPage),
-          'doc-footer-before': () =>
-            isDoc() ? h(AskAi, { class: 'ask-page', page: page.value.relativePath.replace(/\.md$/, '') }) : null,
-        })
-    },
-  },
+  Layout: () =>
+    h(DefaultTheme.Layout, null, {
+      'nav-bar-content-after': () => [h(GitHubStar), h(ThemeSwitcher)],
+      'doc-before': () => h(CopyPage),
+    }),
   enhanceApp({ app, siteData }) {
     app.component('home-page', HomePage)
     app.component('DemoVideo', DemoVideo)

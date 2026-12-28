@@ -1,8 +1,11 @@
 #!/usr/bin/env node
 // A stand-in for `pi --mode rpc`: no model, no network. It answers a prompt with
 // the run in runs.mjs that matches it, at the speed of a quick model, and writes
-// the session file as pi does.
+// the session file as pi does. Commands of `really` steps are run, the others not.
+import { execFile } from 'node:child_process';
 import { appendFileSync, readFileSync } from 'node:fs';
+import { basename } from 'node:path';
+import { promisify } from 'node:util';
 import { createInterface } from 'node:readline';
 import { applyChange } from '/demo/apply.mjs';
 import { LIVE_RUNS, MODELS } from '/demo/runs.mjs';
@@ -41,8 +44,9 @@ async function run(prompt) {
   const { steps } = LIVE_RUNS.find(({ matches }) => prompt.toLowerCase().includes(matches.toLowerCase())) ?? {
     steps: [{ text: text('Done.') }],
   };
-  for (const step of steps) {
+  for (const make of steps) {
     if (stopped) break;
+    const step = typeof make === 'function' ? make({ prompt, sessionId: basename(sessionPath) }) : { ...make };
     await wait(THINK_MS);
     if (step.text) {
       for (const word of step.text.text.split(/(?<= )/)) {
@@ -59,6 +63,14 @@ async function run(prompt) {
     send({ type: 'message_end' });
     send({ type: 'tool_execution_start', toolName: toolCall.name });
     await wait(Math.max(step.durationMs, 800));
+    if (step.really) {
+      // Not a blocking call: the command may ask pi-web about this very session.
+      const { stdout } = await promisify(execFile)('sh', ['-c', toolCall.arguments.command], {
+        cwd,
+        env: { ...process.env, PI_SESSION_FILE: sessionPath },
+      });
+      step.output = stdout.trim() || '(no output)';
+    }
     if (step.change) applyChange(cwd, step.change);
     add(toolResult(parentId, Date.now(), toolCall, step));
   }

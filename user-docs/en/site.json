@@ -16,6 +16,7 @@
         "follow-work",
         "review-changes",
         "sessions",
+        "manage-sessions",
         "terminal",
         "schedules",
         "machines",
@@ -56,7 +57,7 @@
     "viewMarkdown": "View as Markdown",
     "askTitle": "Ask your AI about pi-web",
     "askHint": "Opens a new chat with a question that points to these docs.",
-    "askPageTitle": "Ask your AI about this page",
+    "askPageTitle": "Ask your AI",
     "pasteHint": "copies the question, paste it there",
     "copyPrompt": "Copy the question",
     "play": "Play video",
@@ -123,6 +124,11 @@
       "nav": "Manage sessions",
       "title": "Find, fork, archive and download pi sessions",
       "description": "Search your pi sessions by project and name, move around with the outline, fork or clone a conversation, archive, delete or download it."
+    },
+    "manage-sessions": {
+      "nav": "One session manages others",
+      "title": "Let one pi session manage others",
+      "description": "One pi session can start others, hand out work, get their reports and check them, also on other machines. Example prompts, commands and limits."
     },
     "terminal": {
       "nav": "Terminal and browser",

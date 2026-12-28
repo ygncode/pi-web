@@ -13,6 +13,8 @@ const HOMELAB_HOST = 'homelab.example.ts.net';
 const HOMELAB_TOKEN = 'docs-homelab-token';
 export const TOKEN = 'docs-studio-token';
 
+const PI_WEB_CTL = join(import.meta.dirname, '../../.pi/skills/pi-web/scripts/pi_web.py');
+
 const docker = (...args) => execFileSync('docker', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 const remove = (name) => docker('rm', '-f', name);
 
@@ -46,6 +48,7 @@ function start(machine, binary, tls, token, more) {
   docker(
     'run', '-d', '--name', name, '--hostname', machine, '--network', NETWORK,
     '-v', `${binary}:/usr/local/bin/pi-web:ro`, '-v', `${tls}:/tls:ro`,
+    '-v', `${PI_WEB_CTL}:/usr/local/bin/pi-web-ctl:ro`,
     '-e', `MACHINE=${machine}`, '-e', `PI_WEB_TOKEN=${token}`, ...more, IMAGE,
   );
   return name;
@@ -81,6 +84,11 @@ export async function startComputers(binary, tls) {
     baseURL,
     api,
     session: (key) => sessions.find(({ ID }) => ID.endsWith(`_${key}.jsonl`)).ID,
+    async newSession(path, name) {
+      const { id } = await api('/api/new-session', { path });
+      await api(`/api/rename-session?id=${encodeURIComponent(id)}`, { name });
+      return id;
+    },
     addHomelab: () => api('/api/machines', { name: 'homelab', url: `https://${HOMELAB_HOST}:31415`, token: HOMELAB_TOKEN }),
     stop: () => [studio, homelab].forEach(remove),
   };

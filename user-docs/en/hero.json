@@ -52,6 +52,14 @@
       "alt": "A comment is written on a changed line, the review is sent to pi, and pi fixes the code"
     },
     {
+      "title": "One session manages the rest",
+      "text": "Give one session several jobs. It starts a session for each, checks what they did, and reports to you.",
+      "link_text": "Let sessions work together",
+      "to": "manage-sessions",
+      "video": "sessions",
+      "alt": "One session starts two others in their own folders. Both report back, and the first session checks their work"
+    },
+    {
       "title": "All your computers in one sidebar",
       "text": "Add your laptop, desktop and home server over Tailscale. Every session still runs on its own machine, with its own files and tools.",
       "link_text": "Connect your machines",

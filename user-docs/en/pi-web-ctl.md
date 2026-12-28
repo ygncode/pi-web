@@ -39,6 +39,8 @@ pi-web-ctl session read "blog post" --last 4
 
 You can name a session by its title or a part of it, by its ID or the first characters of the ID, or as `current` from inside pi. If several match, you get a list to choose from.
 
+How sessions work together, and how one manages the others, has its own page: [One session manages others](manage-sessions.md).
+
 `--wait` waits for the answer and prints it. `--queue` sends the message when the current run has ended.
 
 ### Schedules
