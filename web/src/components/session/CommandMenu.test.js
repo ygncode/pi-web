@@ -1,7 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { tick } from 'svelte';
-import { render, cleanup, fireEvent, waitFor } from '@testing-library/svelte';
+import { render, cleanup, fireEvent } from '@testing-library/svelte';
 import CommandMenu from './CommandMenu.svelte';
+import { machineSessions } from '../../index/machine-sessions.svelte.js';
+import {
+  confirmRequest,
+  saveConfirmInput,
+  settleConfirm,
+} from '../../shared/confirm-dialog.svelte.js';
 import { sessionModals, resetSessionModals } from '../../session/session-modals.svelte.js';
 import { setSessionPaletteApi } from '../../shared/command-palette-runtime.js';
 import { sessionTitle, setSessionTitle } from '../../session/session-title.svelte.js';
@@ -14,12 +20,14 @@ beforeEach(() => {
   const btn = document.createElement('button');
   btn.id = 'command-menu-btn';
   document.body.appendChild(btn);
-  sessionTitle.name = 'Old';
+  Object.assign(sessionTitle, { id: 'session.jsonl', machineId: '', name: 'Old' });
+  vi.spyOn(machineSessions('').index, 'refresh').mockResolvedValue();
   window.matchMedia = vi.fn(() => ({ matches: false }));
 });
 
 afterEach(() => {
   cleanup();
+  settleConfirm(false);
   vi.restoreAllMocks();
   resetSessionModals();
   setSessionPaletteApi(null);
@@ -33,12 +41,13 @@ describe('CommandMenu', () => {
         Promise.resolve(new Response(JSON.stringify({ name: 'New Name' }), { status: 200 })),
       ),
     );
-    window.prompt = vi.fn(() => ' New Name ');
     render(CommandMenu, { props: { sessionId: 'session.jsonl' } });
     await tick();
 
     await fireEvent.click(document.querySelector('[data-action="rename"]'));
-    await waitFor(() => expect(sessionTitle.name).toBe('New Name'));
+    expect(confirmRequest.current.input).toBe('Old');
+    await saveConfirmInput(' New Name ');
+    expect(sessionTitle.name).toBe('New Name');
     expect(fetch).toHaveBeenCalledWith(
       '/api/rename-session?id=session.jsonl',
       expect.objectContaining({ method: 'POST' }),
@@ -50,14 +59,12 @@ describe('CommandMenu', () => {
       'fetch',
       vi.fn(() => Promise.resolve(new Response(JSON.stringify({ error: 'bad' }), { status: 500 }))),
     );
-    window.prompt = vi.fn(() => 'New Name');
     render(CommandMenu, { props: { sessionId: 'session.jsonl' } });
     await tick();
 
     await fireEvent.click(document.querySelector('[data-action="rename"]'));
-    await waitFor(() =>
-      expect(document.getElementById('command-menu-toast')?.textContent).toBe('Rename failed'),
-    );
+    await saveConfirmInput('New Name');
+    expect(confirmRequest.current.error).toBe('Rename failed: bad');
     expect(sessionTitle.name).toBe('Old');
   });
 
@@ -113,7 +120,6 @@ describe('CommandMenu after the address moved to another machine', () => {
       'fetch',
       vi.fn(() => new Promise((resolve) => replies.push(resolve))),
     );
-    window.prompt = vi.fn(() => 'New Name');
     view = render(CommandMenu, { props: { sessionId: 's.jsonl' } });
     await tick();
   });
@@ -126,12 +132,14 @@ describe('CommandMenu after the address moved to another machine', () => {
   it('renames and clones on its own machine while it is still on screen', async () => {
     moveToOtherMachine();
     await press('rename');
+    saveConfirmInput('New Name');
     await press('clone');
     expect(urls()).toEqual(['/api/rename-session?id=s.jsonl', '/api/clone-session?id=s.jsonl']);
   });
 
   it('keeps the title of the next page when a rename finishes late', async () => {
     await press('rename');
+    saveConfirmInput('New Name');
     moveToOtherMachine();
     view.unmount();
     setSessionTitle('Other machine', 's.jsonl', 'pirc');

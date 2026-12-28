@@ -1,3 +1,4 @@
+import { answerRename } from "../lib/rename";
 import { test, expect, collapseScratchpad, isMobileLayout } from "../lib/test";
 import { buildSession, realWorkingDir, uniqueSessionName, writeSession } from "../lib/sessions";
 
@@ -30,9 +31,9 @@ for (const tab of ["projects", "sessions"] as const) {
     await expect(row).toBeVisible();
 
     const title = `Renamed ${testInfo.workerIndex} ${Date.now()}`;
-    page.once("dialog", (dialog) => dialog.accept(title));
     await page.locator("#command-menu-btn").click();
     await page.locator("#command-menu-popover").getByText("Rename", { exact: true }).click();
+    await answerRename(page, title);
 
     await expect(page.locator("#session-header-title")).toHaveText(title);
     await expect(row).toContainText(title);

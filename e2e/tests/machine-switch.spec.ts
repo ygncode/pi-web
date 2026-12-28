@@ -1,3 +1,4 @@
+import { answerRename } from "../lib/rename";
 import { randomUUID } from "node:crypto";
 import type { Locator, Page, Request } from "@playwright/test";
 import { releaseRun } from "../lib/chat";
@@ -512,9 +513,14 @@ test.describe("switching machine in place", () => {
         await open(page, from);
         const expectUntouched = await guard(to);
         const rename = await hold(page, request("POST", from, "/api/rename-session"));
-        page.once("dialog", (dialog) => dialog.accept("Renamed and left"));
         await openCommandMenu(page, '[data-action="rename"]');
+        await answerRename(page, "Renamed and left");
         await rename.arrived;
+        // The dialog waits for the answer; closing it does not stop the rename.
+        const dialog = page.getByRole("dialog", { name: "Rename session" });
+        await expect(dialog).toBeVisible();
+        await page.keyboard.press("Escape");
+        await expect(dialog).toHaveCount(0);
         await switchTo(page, to);
         await rename.release();
         expect(twinFile(from)).toContain("Renamed and left");
@@ -525,6 +531,7 @@ test.describe("switching machine in place", () => {
       for (const { what, title } of [
         { what: "delete", title: "Delete" },
         { what: "fork", title: "Fork" },
+        { what: "rename", title: "Rename" },
       ]) {
         test(`an open ${what} confirmation closes with its page`, async ({ page }) => {
           await openWithBackTo(page, from, to);
@@ -534,10 +541,12 @@ test.describe("switching machine in place", () => {
           if (what === "delete") {
             await expandProject(page, from);
             await chooseFromRowMenu(sidebarLink(page, from), "Delete…");
+          } else if (what === "rename") {
+            await openCommandMenu(page, '[data-action="rename"]');
           } else {
             await messages(page).locator(".user-message .fork-btn").first().dispatchEvent("click");
           }
-          const dialog = page.getByRole("alertdialog");
+          const dialog = page.locator(".confirm-dialog");
           await expect(dialog.getByRole("button", { name: title })).toBeVisible();
           await page.evaluate(() => history.back());
           await expectOpen(page, to);

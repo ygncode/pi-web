@@ -38,7 +38,7 @@
   let search = $state(untrack(() => initialSearch));
   const route = $derived(routePath(path));
   // The machine of the page. Everything that follows it changes in this one step,
-  // before anything renders: the lists, their stream and an open question.
+  // before anything renders: the lists and their stream.
   let machineId = $state(untrack(() => machineOf(initialPath)));
   setPageMachine(untrack(() => machineId));
   streamMachine(untrack(() => machineId));
@@ -49,7 +49,6 @@
 
   function moveToMachine(id) {
     if (id === machineId) return;
-    settleConfirm(false);
     machineErrors.delete(id);
     homeRedirectFailed = false;
     machineId = id;
@@ -269,6 +268,7 @@
         applyLocation();
         return;
       }
+      settleConfirm(false);
       const restoredScrollY =
         method === 'popstate' ? (scrollByEntry.get(currentEntryKey) ?? 0) : null;
       const updateView = async () => {

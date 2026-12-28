@@ -10,6 +10,7 @@ import { openSessionPalette } from '../shared/command-palette-runtime.js';
 import { setupKeyboardNav } from '../shared/keyboard-nav.js';
 import { pageUrl } from '../shared/machine.js';
 import { navigate } from '../shared/navigation.js';
+import { confirmRequest } from '../shared/confirm-dialog.svelte.js';
 import { matchesAction } from '../shared/keybindings.js';
 import { openShortcuts, toggleProjects } from './session-modals.svelte.js';
 import { sessionRuntime } from './session-runtime.js';
@@ -94,7 +95,8 @@ export function setupSessionGlobals({ windowImpl, documentImpl, sessionId, machi
     target,
     'keydown',
     (e) => {
-      if (matchesAction('toggle-theme', e)) {
+      // <ConfirmDialog> keeps the other shortcuts from firing, but it listens later.
+      if (matchesAction('toggle-theme', e) && !confirmRequest.current) {
         e.preventDefault();
         e.stopPropagation();
         toggleTheme(target, documentImpl, () => syncThemeIcons(documentImpl));

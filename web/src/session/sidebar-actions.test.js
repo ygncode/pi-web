@@ -3,7 +3,8 @@ import { machineSessions } from '../index/machine-sessions.svelte.js';
 import { sessionTitle, setSessionTitle } from './session-title.svelte.js';
 import { machinesStore } from '../shared/machines-store.svelte.js';
 import { otherMachines } from '../index/other-machines.svelte.js';
-import { renameSessionRow, runArchiveAction } from './sidebar-actions.svelte.js';
+import { confirmRequest, saveConfirmInput } from '../shared/confirm-dialog.svelte.js';
+import { askAndRenameSession, runArchiveAction } from './sidebar-actions.svelte.js';
 
 function jsonResponse(body, ok = true) {
   return { ok, status: ok ? 200 : 409, json: async () => body };
@@ -154,9 +155,9 @@ describe('runArchiveAction', () => {
       expect(fetchMock.mock.calls[0][0]).toBe('/m/pirc/api/archive');
 
       fetchMock.mockResolvedValue(jsonResponse({ name: 'New' }));
-      const windowImpl = { prompt: vi.fn(() => 'New') };
-      await renameSessionRow({ id: 'a', name: 'Over there' }, { machineId: 'pirc', windowImpl });
-      expect(windowImpl.prompt.mock.calls[0][1]).toBe('Over there');
+      askAndRenameSession({ id: 'a', name: 'Over there' }, { machineId: 'pirc' });
+      expect(confirmRequest.current.input).toBe('Over there');
+      await saveConfirmInput('New');
       expect(fetchMock.mock.calls[1][0]).toBe('/m/pirc/api/rename-session?id=a');
       expect(sessionTitle.name).toBe('Open here');
       expect(remote.refresh).toHaveBeenCalledTimes(2);
@@ -165,5 +166,41 @@ describe('runArchiveAction', () => {
       otherMachines.machines = [];
       machinesStore.machines = previous;
     }
+  });
+});
+
+describe('askAndRenameSession', () => {
+  let fetchMock;
+
+  beforeEach(() => {
+    fetchMock = vi.fn().mockResolvedValue(jsonResponse({ name: 'New' }));
+    vi.stubGlobal('fetch', fetchMock);
+    vi.spyOn(machineSessions('').index, 'refresh').mockResolvedValue();
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it.each(['', '   ', 'First line second line', ' First line second line '])(
+    'changes nothing for the empty or unchanged name "%s"',
+    async (text) => {
+      askAndRenameSession({ id: 'a.jsonl', name: 'First line\nsecond line' });
+      expect(confirmRequest.current.input).toBe('First line second line');
+      await saveConfirmInput(text);
+      expect(confirmRequest.current).toBeNull();
+      expect(fetchMock).not.toHaveBeenCalled();
+    },
+  );
+
+  it('stays open with the reason when the machine refuses', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ error: 'machine is offline' }, false));
+    const renamed = askAndRenameSession({ id: 'a.jsonl', name: 'Old' });
+    await saveConfirmInput('New');
+    expect(confirmRequest.current.error).toBe('Rename failed: machine is offline');
+    fetchMock.mockResolvedValue(jsonResponse({ name: 'New' }));
+    await saveConfirmInput('New');
+    await expect(renamed).resolves.toBe(true);
   });
 });

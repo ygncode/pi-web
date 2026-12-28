@@ -36,6 +36,8 @@
     event.preventDefault();
     event.stopPropagation();
     open = false;
+    // A dialog opened by the item gives the focus back to what had it.
+    buttonEl?.focus();
     item.onSelect();
   }
 

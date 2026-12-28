@@ -1,6 +1,7 @@
 // Rename / archive / unarchive / delete for the left-sidebar session and
-// project rows. Archived sessions move from <agentDir>/sessions to
-// <agentDir>/archives (same project-dir layout) through /api/archive.
+// project rows; the session's own menu renames through here too. Archived
+// sessions move from <agentDir>/sessions to <agentDir>/archives (same
+// project-dir layout) through /api/archive.
 // Every open tab hears about the change over SSE; the refresh after each action
 // covers this tab when its stream is down.
 // `machineId` says which machine the row belongs to; the same session id or path
@@ -38,29 +39,33 @@ function toast(message) {
   showToast(message, { id: 'sidebar-action-toast', duration: 2500 });
 }
 
-// Prompts for a new name and renames the session. Resolves to the saved name,
-// or '' when cancelled/failed.
-export async function renameSessionRow(
-  session,
-  { machineId = pageMachineId(), windowImpl = window } = {},
-) {
+// Asks for a new name and renames the session. An empty or unchanged name
+// changes nothing.
+export function askAndRenameSession(session, { machineId = pageMachineId() } = {}) {
   const isOpenSession = () =>
     machineId === sessionTitle.machineId && session.id === sessionTitle.id;
-  const current = (isOpenSession() && sessionTitle.name) || session.name || '';
-  const next = windowImpl.prompt(t('menu.renamePrompt'), current);
-  const trimmed = next ? next.trim() : '';
-  if (!trimmed || trimmed === current) return '';
-  try {
-    const data = await renameSession(session.id, trimmed, { machineId });
-    const saved = data?.name || trimmed;
-    if (isOpenSession()) setSessionTitle(saved, session.id, machineId);
-    refreshIndex(machineId);
-    toast(t('menu.renamed'));
-    return saved;
-  } catch (err) {
-    toast(err?.message || t('git.renameFailed'));
-    return '';
-  }
+  // On one line, as the lists show it: the field cannot hold a line break.
+  const current = ((isOpenSession() && sessionTitle.name) || session.name || '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return confirmDialog({
+    title: t('menu.renamePrompt'),
+    confirmLabel: t('menu.rename'),
+    input: current,
+    save: async (text) => {
+      const name = text.trim();
+      if (!name || name === current) return;
+      let saved;
+      try {
+        saved = (await renameSession(session.id, name, { machineId })).name || name;
+      } catch (err) {
+        throw new Error(`${t('git.renameFailed')}: ${err.message}`, { cause: err });
+      }
+      if (isOpenSession()) setSessionTitle(saved, session.id, machineId);
+      refreshIndex(machineId);
+      toast(t('menu.renamed'));
+    },
+  });
 }
 
 // Runs archive / unarchive / delete for a session ({ id }) or a whole project

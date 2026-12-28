@@ -20,7 +20,7 @@
   import { pageMachineId } from '../../shared/view-machine.svelte.js';
   import { getSpinnerConfig } from '../../session/live/chat-preview.js';
   import { sessionRuntime } from '../../session/session-runtime.js';
-  import { renameSessionRow, runArchiveAction } from '../../session/sidebar-actions.svelte.js';
+  import { askAndRenameSession, runArchiveAction } from '../../session/sidebar-actions.svelte.js';
   import RowMenu from './RowMenu.svelte';
 
   // The project rows of one machine. `cwd` and `currentSessionId` are only set
@@ -137,7 +137,7 @@
         key: 'rename',
         label: t('sidebar.rename'),
         icon: Pencil,
-        onSelect: () => renameSessionRow(session, { machineId }),
+        onSelect: () => askAndRenameSession(session, { machineId }),
       },
       {
         key: 'archive',

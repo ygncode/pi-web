@@ -117,6 +117,8 @@ or conflicting cases across every project:
   btw window on desktop layouts, and skips its keyboard case on Desktop Firefox.
 - `composer-keyboard.spec.ts` skips Desktop Firefox: only iOS lays its keyboard
   over the page, and every iOS browser is WebKit.
+- `session-rename.spec.ts` renames from the sidebar on every project, through the
+  drawer on mobile layouts. Its on-screen keyboard case skips Desktop Firefox.
 - `session-delete-confirm.spec.ts` drives the sidebar row menu on desktop
   layouts only; the mobile drawer uses the same components.
 
