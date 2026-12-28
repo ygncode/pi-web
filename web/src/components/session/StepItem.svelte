@@ -1,9 +1,10 @@
 <script>
   // One step of the timeline: a thought or a tool call.
-  import { icon, ChevronDown, GitFork, Link2, Tag } from '../../shared/icons.js';
+  import { icon, ChevronDown, GitFork, Image, Link2, Tag } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
   import {
     formatDuration,
+    imagesText,
     stepFailure,
     stepIcon,
     stepPreview,
@@ -18,6 +19,7 @@
   const title = $derived(stepTitle(step));
   const preview = $derived(stepPreview(step));
   const failure = $derived(stepFailure(step));
+  const images = $derived(imagesText([step]));
 </script>
 
 <!-- eslint-disable svelte/no-at-html-tags -- trusted: Lucide icon SVG -->
@@ -35,6 +37,9 @@
       >{title.before}<bdi class="step-object">{title.object}</bdi>{title.after}</span
     >
     {#if failure}<span class="step-failure">{failure}</span>{/if}
+    {#if images}<span class="step-images" role="img" aria-label={images}
+        >{@html icon(Image, { size: 14 })}</span
+      >{/if}
     {#if step.durationMs !== undefined}<span class="step-time"
         >{formatDuration(step.durationMs)}</span
       >{/if}

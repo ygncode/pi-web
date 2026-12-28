@@ -1,11 +1,12 @@
 <script>
   // One run of agent work as a line in the chat. Clicking it shows its steps.
-  import { icon, ChevronRight, CircleAlert } from '../../shared/icons.js';
+  import { icon, ChevronRight, CircleAlert, Image } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
   import {
     currentStep,
     formatDuration,
     formatElapsed,
+    imagesText,
     runIcon,
     runSummary,
     stepTitle,
@@ -17,6 +18,7 @@
   const step = $derived(currentStep(run));
   const summary = $derived(run.live || step ? null : runSummary(run));
   const onlyThoughts = $derived(run.steps.every(({ kind }) => kind === 'thought'));
+  const images = $derived(imagesText(run.steps));
   const title = $derived(step && stepTitle(step));
   const thought = $derived(
     run.live ? run.steps.findLast(({ kind }) => kind === 'thought')?.text.trim() : '',
@@ -47,6 +49,10 @@
 
 <!-- eslint-disable svelte/no-at-html-tags -- trusted: Lucide icon SVG -->
 
+{#snippet imagesIcon()}<span class="activity-images" role="img" aria-label={images}
+    >{@html icon(Image, { size: 14 })}</span
+  >{/snippet}
+
 <div
   class="activity"
   id={`activity-${run.id}`}
@@ -65,7 +71,8 @@
       <span class="activity-icon">{@html icon(runIcon(run), { size: 14 })}</span>
       <span class="activity-summary"
         ><span class="activity-work">{summary.work}</span>{#if summary.steps}&nbsp;· <span
-            class="activity-part">{summary.steps}</span
+            class="activity-part"
+            >{summary.steps}{#if images}&nbsp;{@render imagesIcon()}{/if}</span
           >{/if}{#if summary.failed}&nbsp;·
           <span class="activity-failed"
             >{@html icon(CircleAlert, { size: 12 })}{summary.failed}</span
@@ -82,6 +89,7 @@
         >{#if title}{title.before}<bdi class="activity-object">{title.object}</bdi
           >{title.after}{:else}{t('activity.working')}{/if}</span
       >
+      {#if images}{@render imagesIcon()}{/if}
     {/if}
     <span class="activity-time"
       >{run.live

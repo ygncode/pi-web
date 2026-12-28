@@ -57,6 +57,11 @@ export default {
   'index.filterOffDesc': 'ສະແດງໂປຣເຈັກທັງໝົດ. ເປີດເພື່ອສະແດງສະເພາະທີ່ໝາຍໄວ້.',
 
   // ── Schedules ──
+  // A schedule starts pi with a prompt at set times. Each start is a "run".
+  // 'schedules.runs' is a noun: the button that opens the list of past runs, no
+  // command and no number. If the noun alone is unclear, say "Run history".
+  // 'schedules.runNow' is the command. 'schedules.active' and 'schedules.paused'
+  // describe one schedule.
   'schedules.navTitle': 'ຕາຕະລາງເວລາ',
   'schedules.title': 'ຕາຕະລາງເວລາ',
   'schedules.new': 'ຕາຕະລາງເວລາໃໝ່',
@@ -329,6 +334,8 @@ export default {
   'activity.stepsMany': '{count} ຂັ້ນຕອນ',
   'activity.failuresOne': 'ບໍ່ສຳເລັດ {count}',
   'activity.failuresMany': 'ບໍ່ສຳເລັດ {count}',
+  'activity.imagesOne': '{count} ຮູບພາບ',
+  'activity.imagesMany': '{count} ຮູບພາບ',
   'activity.failed': 'ບໍ່ສຳເລັດ',
   'activity.cancelled': 'ຍົກເລີກແລ້ວ',
   'activity.interrupted': 'ຖືກຂັດຈັງຫວະ',

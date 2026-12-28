@@ -117,6 +117,8 @@ or conflicting cases across every project:
   btw window on desktop layouts, and skips its keyboard case on Desktop Firefox.
 - `composer-keyboard.spec.ts` skips Desktop Firefox: only iOS lays its keyboard
   over the page, and every iOS browser is WebKit.
+- `sheet-close.spec.ts` checks the title and close-X of a sheet on mobile layouts,
+  and the back link and small X of the dialog on desktop layouts.
 - `session-delete-confirm.spec.ts` drives the sidebar row menu on desktop
   layouts only; the mobile drawer uses the same components.
 
@@ -254,6 +256,7 @@ result MS ms later, then the reply. The message with the call is in the file
 while the call runs, as in real pi, so `activity.spec.ts` sees the current step.
 With `held`, each release finishes one call and starts the next. A steer sent
 meanwhile is written after the current call's result, also as in real pi.
+With `:image` at the end (`[[tools:2:held:image]]`), the read calls return an image.
 
 Write `held` instead of the time (`[[slow:held]]`, `[[steps:3:held]]`,
 `[[tools:3:held]]`, `[[textend:held]]`) and the run waits until the spec calls `releaseRun(id)`
