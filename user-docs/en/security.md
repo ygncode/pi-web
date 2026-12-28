@@ -37,7 +37,7 @@ With a model that runs on your own computer, your messages do not leave it.
 
 - It checks the token in constant time and keeps it in a cookie that scripts on the page cannot read.
 - It rejects changes that come from other websites, also without a token.
-- HTML files from a session are previewed in a sandbox. They cannot read pi-web or your token, and cannot load anything from the network. A script in such a file can still send out what is in the file itself, so preview only files you trust.
+- HTML files from a session are previewed in a sandbox. They cannot read pi-web or your token, and cannot load anything from the network. In Firefox, Safari and older versions of Chrome and Edge, a script in such a file can still send out what is in the file itself. Preview only files you trust.
 - Another machine can send it data, but no pages or scripts.
 
 ## Report a problem

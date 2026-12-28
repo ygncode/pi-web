@@ -72,15 +72,17 @@ Over `http://127.0.0.1`, a browser opens only a few connections at once, and eve
 
 ## pi-web is missing or old after installing
 
-pi says "Installed", but there is no pi-web, or still the old version after an update. Check `npm -v`. npm 12 does not run a package's installer until you approve it. To approve this version and install the program:
+pi says "Installed", but there is no pi-web, or still the old version after an update. npm 12 does not run a package's installer until you approve it. Start pi in a terminal and type:
 
-```bash
-cd ~/.pi/agent/npm
-npm install-scripts approve @ygncode/pi-web
-npm rebuild @ygncode/pi-web
+```text
+/pi-web install
 ```
 
-This restarts pi-web if it is running. Repeat it after each update. If you installed with `-l`, use the project's `.pi/npm` folder instead. We have tested this on Linux only.
+If that command is unknown, your package is beta.48 or older. [Use these commands instead](install.md#with-npm-12)
+
+## An update fails with "this pi-web runs from"
+
+pi-web can update only the program that came with the pi package. Yours was installed in another way, for example with the script for an installation without pi. Update it the same way: [run the script again](install.md#install-without-the-pi-package).
 
 ## The installation fails with ENOTEMPTY
 

@@ -23,7 +23,9 @@ The user installed pi-web with `pi install npm:@ygncode/pi-web@beta`. That runs 
 
 **With npm 12, the program is missing or old**
 
-Check `npm -v`. npm 12 does not run a package's installer until the user approves it, although pi says "Installed". These commands approve the installed version and run the installer. They were tested on Linux only:
+Check `npm -v`. npm 12 does not run a package's installer until the user approves it, although pi says "Installed". Ask the user to type `/pi-web install` in pi in a terminal. It works from beta.49 on, does nothing in a browser session, and asks before it replaces an older program.
+
+With a package of beta.48 or older, these commands approve that version and run its installer:
 
 ```bash
 cd ~/.pi/agent/npm
@@ -31,7 +33,7 @@ npm install-scripts approve @ygncode/pi-web
 npm rebuild @ygncode/pi-web
 ```
 
-They restart pi-web if it is running, and have to be repeated after each update. For an installation with `pi install -l`, use the project's `.pi/npm` folder.
+They restart pi-web if it is running. For an installation with `pi install -l`, use the project's `.pi/npm` folder. All of this was tested on Linux only.
 
 **How it is started**
 

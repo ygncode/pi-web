@@ -43,7 +43,9 @@ To turn off the live answer in the terminal, use **Settings → Other machine op
 |---|---|
 | `/pi-web status` | Shows the status and the addresses, with the token |
 | `/pi-web start`, `stop`, `restart` | Starts, stops or restarts pi-web |
+| `/pi-web install` | Installs the program if npm did not, or if it is older than the package. [When you need it](install.md#with-npm-12) |
 | `/pi-web update` | Installs the newest version and restarts |
+| `/pi-web uninstall` | Asks first, then removes pi-web. [What it keeps](install.md#uninstall) |
 | `/pi-web token` | Shows the access token |
 | `/pi-web set-token TOKEN` | Changes it, after a restart |
 | `/pi-web version`, `path` | Shows the version, or where the program is |

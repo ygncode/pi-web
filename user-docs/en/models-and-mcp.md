@@ -32,7 +32,9 @@ This needs pi 0.99 or newer.
 4. Write one sentence about what the server offers. It helps pi to find the tools.
 5. Save.
 
-New sessions have the tools at once. A session that is already open gets them when you open it in the terminal and type `/reload` there.
+New sessions have the tools at once. In a session that is already open, send `/reload`: pi starts again for this session, with the same model and thinking level.
+
+If the session runs on [another machine](machines.md) with pi-web beta.48 or older, `/reload` goes to the model as an ordinary message. Update pi-web there first.
 
 For keys, use `${NAME}` to read an environment variable, so that the key is not in the file. Keys you type in are stored, and shown as `********` afterwards.
 

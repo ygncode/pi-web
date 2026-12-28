@@ -10,9 +10,22 @@ Then open `http://127.0.0.1:31415`, or type `/web` in pi.
 
 ### With npm 12
 
-Check your version with `npm -v`. With npm 12, pi says "Installed", but the pi-web program is missing, or still the old one after an update. npm 12 does not run a package's installer until you approve it.
+Check your version with `npm -v`. With npm 12, one more step is needed: start pi in a terminal and type this once.
 
-To approve this version and install the program:
+```text
+/pi-web install
+```
+
+npm 12 does not run a package's installer until you approve it. So pi says "Installed", but the pi-web program is still missing. pi tells you so when it starts.
+
+**Updates:** from beta.49 on, the update button and `/pi-web update` need nothing extra. The old program is still there after
+
+- an update from beta.48 or older
+- `pi update` or `pi install`
+
+Then start pi again and type `/pi-web install`. It asks first, because it restarts pi-web and stops the runs it started.
+
+If `/pi-web install` is unknown, your package is beta.48 or older. These commands install its program:
 
 ```bash
 cd ~/.pi/agent/npm
@@ -20,9 +33,7 @@ npm install-scripts approve @ygncode/pi-web
 npm rebuild @ygncode/pi-web
 ```
 
-- This restarts pi-web if it is running, which stops the runs it started.
-- Repeat it after each update.
-- If you installed with `-l`, use the project's `.pi/npm` folder instead.
+If you installed with `-l`, use the project's `.pi/npm` folder instead.
 
 We have tested this on Linux only.
 
@@ -35,7 +46,7 @@ We have tested this on Linux only.
 
 ## What the command does
 
-With npm 12, the first three points happen only after the [commands above](#with-npm-12).
+With npm 12, the first three points happen only after [`/pi-web install`](#with-npm-12).
 
 - It downloads the pi-web program for your computer into `~/.pi/agent/bin`.
 - It creates an access token in `~/.config/pi-web/env`, unless you already have one.
@@ -109,7 +120,9 @@ Use `make build`, not `go build` alone: the web pages are built first and become
 
 pi-web looks for a new version every six hours. When there is one, **Version** in the session menu (**⋯**) shows it, with a button to update and restart. On a phone, use **Settings → Machines**. In pi, `/pi-web update` does the same.
 
-**With npm 12,** neither the button nor `/pi-web update` replaces the program. Run the [three commands](#with-npm-12) after each update.
+**With npm 12,** an update from beta.48 or older leaves the old program in place. [What to do](#with-npm-12)
+
+This works for a pi-web that you installed through pi. If you used the [script without the pi package](#install-without-the-pi-package), run the script again. If you downloaded or built the program yourself, do that again.
 
 An update restarts pi-web. That stops the runs pi-web started; the sessions themselves are kept.
 
@@ -146,7 +159,20 @@ One pi-web can show and continue the pi sessions on your other computers. This h
 
 ## Uninstall
 
-`pi remove` alone leaves pi-web running, because npm no longer runs a package's own uninstall script. Run that script first.
+Type this in pi, in a terminal:
+
+```text
+/pi-web uninstall
+```
+
+It asks first. Then it stops pi-web and the runs it started, and removes the program, the start at login and the pi package. Restart pi afterwards, so that its pi-web commands go away too.
+
+- `pi remove` alone leaves pi-web running, because npm no longer runs a package's own uninstall script.
+- If you used Tailscale, also remove the address: `tailscale serve --https=31415 off`.
+
+### With beta.48 or older
+
+These versions do not have `/pi-web uninstall`. Run their uninstall script yourself, and then remove the package.
 
 macOS and Linux:
 
@@ -162,12 +188,14 @@ powershell -ExecutionPolicy Bypass -File "$HOME\.pi\agent\npm\node_modules\@ygnc
 pi remove npm:@ygncode/pi-web@beta
 ```
 
-This stops pi-web and removes the program and the start at login. If you used Tailscale, also remove the address: `tailscale serve --https=31415 off`.
+### Without the pi package
 
-If you [installed without the pi package](#install-without-the-pi-package) on macOS or Linux, run this instead:
+If you [installed without the pi package](#install-without-the-pi-package) on macOS or Linux, run this:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/ygncode/pi-web/main/uninstall.sh | bash
 ```
 
-Your data stays: the sessions in `~/.pi/agent/sessions`, the database `~/.pi/agent/pi-web.sqlite` and the token in `~/.config/pi-web/env`. Delete those by hand if you no longer want them.
+### Your data
+
+Your data stays in every case: the sessions in `~/.pi/agent/sessions`, the database `~/.pi/agent/pi-web.sqlite` and the token in `~/.config/pi-web/env`. Delete those by hand if you no longer want them.
