@@ -58,6 +58,11 @@ export default {
   'index.filterOffDesc': 'Tous les projets sont affichés. Activez pour n’afficher que ceux cochés.',
 
   // ── Schedules ──
+  // A schedule starts pi with a prompt at set times. Each start is a "run".
+  // 'schedules.runs' is a noun: the button that opens the list of past runs, no
+  // command and no number. If the noun alone is unclear, say "Run history".
+  // 'schedules.runNow' is the command. 'schedules.active' and 'schedules.paused'
+  // describe one schedule.
   'schedules.navTitle': 'Planifications',
   'schedules.title': 'Planifications',
   'schedules.new': 'Nouvelle planification',
@@ -68,7 +73,7 @@ export default {
   'schedules.emptyTitle': 'Aucune planification pour le moment',
   'schedules.emptyHint':
     'Créez une planification pour exécuter pi automatiquement selon une minuterie.',
-  'schedules.active': 'Actif',
+  'schedules.active': 'Active',
   'schedules.paused': 'En pause',
   'schedules.next': 'Suivante',
   'schedules.last': 'Dernière',
