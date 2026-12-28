@@ -337,6 +337,8 @@ export default {
   'activity.stepsMany': '{count} pasos',
   'activity.failuresOne': '{count} fallido',
   'activity.failuresMany': '{count} fallidos',
+  'activity.imagesOne': '{count} imagen',
+  'activity.imagesMany': '{count} imágenes',
   'activity.failed': 'falló',
   'activity.cancelled': 'cancelado',
   'activity.interrupted': 'interrumpido',

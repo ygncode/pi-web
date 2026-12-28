@@ -260,7 +260,10 @@
     const onContainerClick = (e) => {
       const item =
         e.target.closest('.mobile-command-item') || e.target.closest('.command-menu-item');
-      if (item?.dataset.action) handleAction(item.dataset.action);
+      if (!item?.dataset.action) return;
+      // The item is about to be hidden, so a mobile sheet that opens hands the focus back here.
+      if (isMobile()) menuBtn.focus();
+      handleAction(item.dataset.action);
     };
     const containers = [mobilePanel, desktopPopover].filter(Boolean);
 

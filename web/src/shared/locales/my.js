@@ -58,6 +58,11 @@ export default {
   'index.filterOffDesc': 'ပရောဂျက်အားလုံး ပြသထားသည်။ အမှန်ခြစ်ထားသည်များသာ ပြရန် ဖွင့်ပါ။',
 
   // ── Schedules ──
+  // A schedule starts pi with a prompt at set times. Each start is a "run".
+  // 'schedules.runs' is a noun: the button that opens the list of past runs, no
+  // command and no number. If the noun alone is unclear, say "Run history".
+  // 'schedules.runNow' is the command. 'schedules.active' and 'schedules.paused'
+  // describe one schedule.
   'schedules.navTitle': 'အချိန်ဇယားများ',
   'schedules.title': 'အချိန်ဇယားများ',
   'schedules.new': 'အချိန်ဇယားအသစ်',
@@ -332,6 +337,8 @@ export default {
   'activity.stepsMany': 'အဆင့် {count} ဆင့်',
   'activity.failuresOne': '{count} ခု မအောင်မြင်',
   'activity.failuresMany': '{count} ခု မအောင်မြင်',
+  'activity.imagesOne': 'ပုံ {count} ပုံ',
+  'activity.imagesMany': 'ပုံ {count} ပုံ',
   'activity.failed': 'မအောင်မြင်',
   'activity.cancelled': 'ပယ်ဖျက်ထား',
   'activity.interrupted': 'ကြားဖြတ်ခံရ',
