@@ -30,7 +30,9 @@ Paste an image into the box, or choose one with the paper clip. An image can be 
 
 Type `/` at the start of a message to see your prompt templates and skills:
 
-![Typing a slash lists /compact, prompt templates and skills with their descriptions](../assets/media/commands-dark.webp)
+![Typing a slash lists /compact, /reload, prompt templates and skills with their descriptions](../assets/media/commands-dark.webp)
+
+`/reload` starts pi again for this session, so that it uses new MCP servers, extensions and skills.
 
 Commands of pi extensions are not in this list. They were made for the terminal, and many need its screen.
 

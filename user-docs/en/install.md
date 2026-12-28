@@ -124,7 +124,20 @@ One pi-web can show and continue the pi sessions on your other computers. This h
 
 ## Uninstall
 
-`pi remove` alone leaves pi-web running, because npm no longer runs a package's own uninstall script. Run that script first.
+Type this in pi, in a terminal:
+
+```text
+/pi-web uninstall
+```
+
+It asks first. Then it stops pi-web and the runs it started, and removes the program, the start at login and the pi package. Restart pi afterwards, so that its pi-web commands go away too.
+
+- `pi remove` alone leaves pi-web running, because npm no longer runs a package's own uninstall script.
+- If you used Tailscale, also remove the address: `tailscale serve --https=31415 off`.
+
+### With beta.48 or older
+
+These versions do not have `/pi-web uninstall`. Run their uninstall script yourself, and then remove the package.
 
 macOS and Linux:
 
@@ -140,12 +153,14 @@ powershell -ExecutionPolicy Bypass -File "$HOME\.pi\agent\npm\node_modules\@ygnc
 pi remove npm:@ygncode/pi-web@beta
 ```
 
-This stops pi-web and removes the program and the start at login. If you used Tailscale, also remove the address: `tailscale serve --https=31415 off`.
+### Without the pi package
 
-If you [installed without the pi package](#install-without-the-pi-package) on macOS or Linux, run this instead:
+If you [installed without the pi package](#install-without-the-pi-package) on macOS or Linux, run this:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/ygncode/pi-web/main/uninstall.sh | bash
 ```
 
-Your data stays: the sessions in `~/.pi/agent/sessions`, the database `~/.pi/agent/pi-web.sqlite` and the token in `~/.config/pi-web/env`. Delete those by hand if you no longer want them.
+### Your data
+
+Your data stays in every case: the sessions in `~/.pi/agent/sessions`, the database `~/.pi/agent/pi-web.sqlite` and the token in `~/.config/pi-web/env`. Delete those by hand if you no longer want them.

@@ -70,7 +70,7 @@ pi-web starts, and starts again at every login. Open `http://127.0.0.1:31415`, o
 |---|---|
 | `/web` | Opens the current session in the browser |
 | `/remote` | Shows a code to open it on your phone |
-| `/pi-web` | Shows the status. `/pi-web help` lists the subcommands: start, stop, restart, update, token and more |
+| `/pi-web` | Shows the status. `/pi-web help` lists the subcommands: start, stop, restart, update, uninstall, token and more |
 | `/refresh` | Loads messages from the browser into the terminal session |
 
 ## How it works
