@@ -554,8 +554,6 @@
     .version-modal-btn.is-loading::before { animation: none; }
 }
 
-body.version-modal-open { overflow: hidden; }
-
 /* Above the closed menu and side panels, whose shadows reach into the page. */
 .pi-sheet-backdrop.version-sheet-backdrop { z-index: 2000; }
 
@@ -603,6 +601,8 @@ body.version-modal-open { overflow: hidden; }
 @media (max-width: 600px) {
     .version-sheet-panel .version-modal-btn { flex: 1; }
 }
+
+body.version-modal-open { overflow: hidden; }
 
 /* ── Confirm dialog (destructive actions) ──────────────────────────────── */
 .confirm-dialog-overlay {
