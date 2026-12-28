@@ -1,7 +1,7 @@
 import { describe, expect, it, beforeEach, afterEach, afterAll, vi } from 'vitest';
 import { flushSync, unmount } from 'svelte';
 import { mountApp } from './main.js';
-import { confirmDialog } from './shared/confirm-dialog.svelte.js';
+import { confirmDialog, confirmRequest } from './shared/confirm-dialog.svelte.js';
 import { machinesStore, refreshMachines } from './shared/machines-store.svelte.js';
 import { showAllMachines } from './index/other-machines.svelte.js';
 import { resetMachineSessionsForTests } from './index/machine-sessions.svelte.js';
@@ -891,6 +891,16 @@ describe('App', () => {
       await shows('hello from hub same');
       const answer = confirmDialog({ title: 'Delete?' });
       go('/m/pirc/session?id=same');
+      await expect(answer).resolves.toBe(false);
+    });
+
+    it('answers an open question with no when another session opens', async () => {
+      await start('/session?id=same');
+      await shows('hello from hub same');
+      const answer = confirmDialog({ title: 'Rename session', save: () => {} });
+      go('/session?id=same&leafId=e1');
+      expect(confirmRequest.current).not.toBeNull();
+      go('/session?id=other');
       await expect(answer).resolves.toBe(false);
     });
 

@@ -31,13 +31,13 @@
   import { openModelUsage, openFork, openDiff } from '../../session/session-modals.svelte.js';
   import { showToast } from '../../shared/toast.js';
   import { addressNamesSession } from '../../session/session-address.js';
-  import { sessionTitle, setSessionTitle } from '../../session/session-title.svelte.js';
+  import { askAndRenameSession } from '../../session/sidebar-actions.svelte.js';
+  import { sessionTitle } from '../../session/session-title.svelte.js';
   import { USER_DOCS_URL, TELEGRAM_INVITE_URL } from '../../shared/links.js';
   import {
     cloneSession,
     forkSession,
     loadForkEntries,
-    renameSession,
   } from '../../session/session-menu-actions.js';
 
   let { sessionId = '', runningSessionIds = null } = $props();
@@ -185,21 +185,12 @@
           openModelUsage();
           closeMenu();
           break;
-        case 'rename': {
-          const current = sessionTitle.name;
-          const next = window.prompt(t('menu.renamePrompt'), current);
-          const trimmed = next ? next.trim() : '';
+        case 'rename':
           closeMenu();
-          if (!trimmed || trimmed === current) break;
-          renameSession(sessionId, trimmed, { machineId })
-            .then((data) => {
-              if (unmounted) return;
-              setSessionTitle((data && data.name) || trimmed, sessionId, machineId);
-              toast(t('menu.renamed'));
-            })
-            .catch(() => toast(t('git.renameFailed')));
+          // The dialog gives the focus back to what had it.
+          menuBtn.focus();
+          askAndRenameSession({ id: sessionId, name: sessionTitle.name }, { machineId });
           break;
-        }
         case 'fork': {
           closeMenu();
           loadForkEntries(sessionId, { machineId })

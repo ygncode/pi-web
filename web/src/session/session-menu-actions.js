@@ -14,7 +14,7 @@ export async function renameSession(sessionId, name, { fetchImpl = fetch, machin
     body: JSON.stringify({ name }),
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || 'rename failed');
+  if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
   return data;
 }
 

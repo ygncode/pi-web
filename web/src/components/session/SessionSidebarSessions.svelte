@@ -28,7 +28,7 @@
   import { prefetchSession, prefetchSessionSoon } from '../../routes/session-prefetch.js';
   import { getSpinnerConfig } from '../../session/live/chat-preview.js';
   import { sessionRuntime } from '../../session/session-runtime.js';
-  import { renameSessionRow, runArchiveAction } from '../../session/sidebar-actions.svelte.js';
+  import { askAndRenameSession, runArchiveAction } from '../../session/sidebar-actions.svelte.js';
   import MachineLabel from '../machines/MachineLabel.svelte';
   import MachineSwitcher from '../machines/MachineSwitcher.svelte';
   import { listedMachines } from '../machines/machine-entries.js';
@@ -145,7 +145,7 @@
         key: 'rename',
         label: t('sidebar.rename'),
         icon: Pencil,
-        onSelect: () => renameSessionRow(session, { machineId }),
+        onSelect: () => askAndRenameSession(session, { machineId }),
       },
       {
         key: 'archive',

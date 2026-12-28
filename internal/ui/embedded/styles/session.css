@@ -8002,7 +8002,7 @@
     }
 
     /* Dialogs with a text field. */
-    html.pi-keyboard-open :is(.command-palette-overlay, .pi-sheet-backdrop, .modal-overlay, .label-modal-backdrop, .annotation-note-modal) {
+    html.pi-keyboard-open :is(.command-palette-overlay, .pi-sheet-backdrop, .modal-overlay, .label-modal-backdrop, .confirm-dialog-overlay, .annotation-note-modal) {
       top: var(--viewport-offset-top);
       bottom: var(--keyboard-inset);
     }

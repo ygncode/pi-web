@@ -114,7 +114,7 @@ When the session file changes, the file watcher calls `broadcast(sessID, "reload
 
 ## Rename Flow
 
-The command menu's **Rename** action calls:
+**Rename** in the command menu or in a sidebar row's menu asks for the name in the in-app dialog (`askAndRenameSession()` in `web/src/session/sidebar-actions.svelte.js`). An empty or unchanged name sends nothing. Otherwise it calls:
 
 ```txt
 POST /api/rename-session?id=<session-id>

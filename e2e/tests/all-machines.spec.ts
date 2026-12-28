@@ -22,6 +22,7 @@ import {
   watchStreams,
   type TwoMachines,
 } from "../lib/machines";
+import { answerRename } from "../lib/rename";
 import { launchServer, stopServerAndWait } from "../lib/server";
 import { realWorkingDir } from "../lib/sessions";
 
@@ -334,6 +335,33 @@ test.describe("all machines", () => {
     await expect(row(page, REMOTE_ID, TWIN)).toContainText("Renamed on the remote");
     await expect(row(page, "", TWIN)).toContainText("Hub twin");
     expect(await isSamePage(page)).toBe(true);
+  });
+
+  test("renaming a session of the other machine changes only that one", async ({ page }) => {
+    await openHub(page);
+    await openSidebar(page);
+    await expandProject(page, REMOTE_ID);
+    await expandProject(page, "");
+    const hubBefore = sessionFiles(machines.hub);
+    const dialog = page.getByRole("dialog", { name: "Rename session" });
+    await chooseFromRowMenu(row(page, REMOTE_ID, TWIN), "Rename");
+    await expect(dialog.getByRole("textbox")).toHaveValue("Remote twin");
+
+    const port = Number(new URL(machines.remote.baseURL).port);
+    await stopServerAndWait(machines.remote);
+    await answerRename(page, "Renamed over there");
+    await expect(dialog.getByRole("alert")).toContainText("Rename failed: ");
+    await expect(dialog.getByRole("textbox")).toHaveValue("Renamed over there");
+
+    machines.remote = await launchServer(machines.remote.agentDir, port, {
+      token: REMOTE_TOKEN,
+      env: REMOTE_ENV,
+    });
+    await dialog.getByRole("button", { name: "Rename", exact: true }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(row(page, REMOTE_ID, TWIN)).toContainText("Renamed over there");
+    await expect(row(page, "", TWIN)).toContainText("Hub twin");
+    expect(sessionFiles(machines.hub)).toEqual(hubBefore);
   });
 
   test("Manage Projects changes only the chosen machine", async ({ page }) => {

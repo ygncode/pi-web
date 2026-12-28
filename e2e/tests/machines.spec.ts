@@ -1,3 +1,4 @@
+import { answerRename } from "../lib/rename";
 import { randomUUID } from "node:crypto";
 import { basename } from "node:path";
 import type { Page } from "@playwright/test";
@@ -233,7 +234,6 @@ test.describe("two machines", () => {
       timeout: 20_000,
     });
 
-    page.once("dialog", (dialog) => dialog.accept("Renamed on the remote"));
     const rowMenu = async (id: string, item: string) => {
       const row = page.locator(`#sidebar a[href="/m/${REMOTE_ID}/session?id=${id}"]`);
       await row.hover();
@@ -241,6 +241,7 @@ test.describe("two machines", () => {
       await page.getByRole("menuitem", { name: item }).click();
     };
     await rowMenu(REMOTE_SESSION, "Rename");
+    await answerRename(page, "Renamed on the remote");
     await expect
       .poll(() => sessionFiles(machines.remote)[remoteFile()])
       .toContain("Renamed on the remote");
