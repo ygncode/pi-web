@@ -1,103 +1,81 @@
-# pi-web sebagai Pembantu Peribadi Anda
+# Jadikan pi pembantu peribadi anda
 
-pi-web bukan sekadar untuk pengaturcaraan — anda boleh menjadikannya **pembantu AI peribadi** yang berada dalam komputer anda, seperti memiliki OpenClaw atau Hermes anda sendiri.
+pi boleh buat lebih daripada menulis kod. Berikan pi folder sendiri dan penerangan tentang tugasnya, dan anda ada pembantu yang berjalan pada komputer anda, menggunakan model pilihan anda dan boleh digunakan dari telefon.
 
-## Cara ia berfungsi
+## Sediakan pembantu
 
-Anda mencipta satu folder khas pada mesin anda — di situlah pembantu anda tinggal. Di dalamnya, anda letakkan fail `APPEND_SYSTEM.md` yang menentukan siapa pembantu anda, apa yang diketahuinya, dan bagaimana ia berkelakuan. pi-web memberi anda antara muka sembang yang cantik untuk berbual dengannya dari mana-mana peranti.
+### 1. Buat folder
 
-## Langkah demi langkah
-
-### 1. Cipta folder pembantu anda
-
-Pilih satu folder pada komputer anda. Contohnya:
-
-```
-~/my-assistant/
+```bash
+mkdir ~/assistant
 ```
 
-### 2. Tentukan pembantu anda
+### 2. Terangkan pembantu anda
 
-Cipta fail `APPEND_SYSTEM.md` di dalam folder tersebut. Di sinilah anda memberitahu pi siapa pembantu anda:
+Buat fail bernama `AGENTS.md` dalam folder itu. pi membacanya pada permulaan setiap sesi di situ.
 
 ```markdown
-# My Personal Assistant
+# My assistant
 
-You are Jarvis, my personal AI assistant. You help me with:
-
-- Daily planning and reminders
-- Research and summarization
-- Drafting emails and messages
-- Brainstorming ideas
-- Keeping track of things I mention
+You are my personal assistant. You help me plan my days, draft messages
+and remember things.
 
 ## About me
 
-- I'm a software engineer who works remotely
-- I have a cat named Pixel
-- I prefer short, direct answers
-- My timezone is PST
+- I work remotely as a designer. My time zone is Europe/Berlin.
+- I like short, direct answers.
 
-## Rules
+## How to work
 
-- Be concise — I value brevity
-- If you don't know something, say so
-- Proactively remind me of things I asked you to track
+- My tasks are in tasks.md, my appointments in calendar.md.
+- When I ask you to remember something, add it to notes.md.
+- If you do not know something, say so.
+- Ask before you send, delete or buy anything.
 ```
 
-pi secara automatik menambahkan kandungan ini pada gesaan sistem setiap perbualan, jadi pembantu anda sentiasa tahu siapa anda dan cara untuk membantu.
+### 3. Mulakan sesi di situ
 
-### 3. Mulakan sesi dalam folder tersebut
+Dalam pi-web, buka **Urus Projek**, masukkan `~/assistant` di bawah **Daftar folder** dan pilih **Tambah**. Kemudian buka menu di sebelah folder itu pada bar sisi, pilih **Baharu** dan ucapkan helo.
 
-Dalam pi-web, cipta sesi baharu yang menghala ke `~/my-assistant/` (atau apa sahaja nama yang anda berikan). Itu sahaja — anda sedang berbual dengan pembantu peribadi anda.
+### 4. Letakkan pada telefon anda
 
-### 4. Gunakannya dari mana-mana
+Sediakan [pi-web pada telefon anda](phone.md) dan tambahkannya ke skrin utama.
 
-Pasang pi-web sebagai PWA pada telefon, tablet, atau komputer riba anda. Pembantu anda sentiasa ada — tanyalah apa sahaja, bila-bila masa.
+> **Anda menggunakan `APPEND_SYSTEM.md`?** Versi terdahulu halaman ini menyuruh anda meletakkan fail itu dalam folder tersebut. pi tidak membacanya di situ. Namakan semula fail itu kepada `AGENTS.md`. Jika anda mahu teks itu berada dalam system prompt itu sendiri, pindahkan fail ke `.pi/APPEND_SYSTEM.md`, buka pi sekali dalam folder itu di terminal dan taip `/trust`: pi mengabaikan fail itu dalam folder yang belum anda percayai.
 
-## Idea untuk pembantu anda
+## Berikan maklumat kepadanya
 
-| Peranan | Apa yang perlu diletakkan dalam APPEND_SYSTEM.md |
+Semua yang ada dalam folder itu boleh membantu: nota, senarai, dokumen. pi membuka fail apabila perlu. Sebut fail yang penting dalam `AGENTS.md`, supaya pi tahu fail itu ada.
+
+| Pembantu untuk | Elok diletakkan dalam folder |
 |---|---|
-| 🧠 **Jurulatih kehidupan** | Matlamat anda, tabiat yang sedang anda bina, gesaan untuk menulis jurnal |
-| 🏠 **Pengurus rumah** | Format senarai barang dapur, keutamaan ahli keluarga, perancangan hidangan |
-| 💼 **Rakan kerja** | Peranan anda, projek semasa, format nota mesyuarat, konteks syarikat |
-| 📚 **Rakan belajar** | Apa yang sedang anda pelajari, gaya penerangan pilihan, mod kuiz saya |
-| ✍️ **Pembantu penulisan** | Gaya penulisan anda, nada pilihan, format biasa yang anda gunakan |
+| Perancangan | Tugasan, janji temu, matlamat |
+| Urusan rumah | Senarai beli-belah, makanan kegemaran setiap orang, manual |
+| Belajar | Nota kursus, senarai topik, cara anda suka sesuatu diterangkan |
+| Menulis | Teks yang anda banggakan, nota tentang gaya penulisan anda |
 
-## Tambah lebih banyak konteks
+Untuk menyambungkannya kepada kalendar atau perkhidmatan lain, tambahkan [pelayan MCP](models-and-mcp.md#add-an-mcp-server).
 
-Anda boleh meletakkan apa sahaja dalam folder pembantu anda yang membantu pi menjadi lebih berguna:
+## Biarkan ia bekerja sendiri
 
-- `notes/` — fail rujukan yang boleh dibaca oleh pembantu anda
-- `context.md` — maklumat latar belakang tentang kehidupan atau kerja anda
-- `projects.md` — projek semasa dan statusnya
+Gunakan [jadual](schedules.md) untuk perkara yang berulang:
 
-pi boleh membaca fail dalam folder tersebut, jadi semakin banyak konteks yang anda berikan, semakin baik hasilnya.
+> Setiap hari Isnin hingga Jumaat pada pukul 7:00, baca tasks.md dan calendar.md, dan beritahu saya apa yang penting hari ini.
 
-## Minta pi-web melakukan sesuatu
+Jadual memulakan sesi baharu setiap kali. Perkara yang perlu diingati oleh pembantu mesti ada dalam fail.
 
-Selepas `pi install npm:@ygncode/pi-web@beta`, sesi boleh berhubung dengan pi-web itu sendiri.
-Cuba:
+## Biarkan ia menguruskan pi-web
 
-- “Tambah jadual pada pukul 2 pagi waktu Singapura untuk meringkaskan peti masuk saya”
-- “Senaraikan jadual pi-web saya”
-- “Jeda jadual peti masuk”
-- “Tulis perkara ini dalam nota”
-- “Tukar pi-web kepada mod gelap / matikan tajuk automatik”
-- “Buatkan saya tema pi-web yang kelihatan seperti Solarized dan tukar kepada tema itu”
-- “Namakan semula sesi ini kepada ‘saringan peti masuk’”
-- “Mulakan sesi dalam ~/blog dan minta ia mendraf hantaran minggu ini”
-- “Tambah ~/work/api sebagai projek”
+Anda boleh memintanya dengan ayat anda sendiri:
 
-Kemahiran **/skill:pi-web** yang disertakan melakukan semua ini melalui API pi-web sendiri, jadi
-hasilnya sama seperti anda melakukannya dalam pelayar. Jadual yang diciptanya ialah
-jadual pi-web yang sebenar (sama seperti yang anda sunting di `/schedules`). Setiap kali dicetuskan, sesi **baharu**
-dimulakan, jadi arahannya mesti boleh difahami dengan sendirinya — “ringkaskan mel yang belum dibaca dalam
-~/inbox” akan berfungsi; “sambung apa yang kita buat tadi” tidak.
+- "Ingatkan saya setiap Jumaat pukul lima untuk menulis laporan saya."
+- "Mulakan sesi dalam ~/blog dan minta ia sediakan draf hantaran minggu ini."
+- "Tulis perkara ini dalam nota."
+- "Tukar pi-web kepada mod gelap."
 
-Jadual hanya berjalan semasa pi-web sedang berjalan.
+[Lagi tentang apa yang boleh dilakukannya](pi-web-ctl.md)
 
----
+## Perkara yang perlu diingat
 
-> 💡 **Petua:** Mulakan dengan mudah. Cukup beberapa baris tentang siapa anda dan bagaimana anda mahu pembantu itu berkelakuan. Perbaiki dari semasa ke semasa sambil anda mengetahui apa yang berkesan.
+- Pembantu ini mempunyai hak yang sama seperti pengguna anda pada komputer itu. Ia tidak terhad kepada foldernya.
+- Mesej anda dan fail yang dibacanya dihantar kepada penyedia model yang anda pilih. Dengan model pada komputer anda sendiri, semuanya kekal di situ.

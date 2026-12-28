@@ -1,103 +1,81 @@
-# pi-web como tu asistente personal
+# Convierte a pi en tu asistente personal
 
-pi-web no es solo para programar: puedes convertirlo en un **asistente personal de IA** que vive en tu ordenador, como tener tu propio OpenClaw o Hermes.
+pi puede hacer más que escribir código. Dale una carpeta propia y una descripción de su trabajo, y tendrás un asistente que se ejecuta en tu ordenador, usa el modelo que tú elijas y funciona desde tu móvil.
 
-## Cómo funciona
+## Configúralo
 
-Creas una carpeta dedicada en tu máquina: ahí es donde vive tu asistente. Dentro, colocas un archivo `APPEND_SYSTEM.md` que define quién es tu asistente, qué sabe y cómo se comporta. pi-web te ofrece una bonita interfaz de chat para hablar con él desde cualquier dispositivo.
+### 1. Crea una carpeta
 
-## Paso a paso
-
-### 1. Crea la carpeta de tu asistente
-
-Elige una carpeta en tu ordenador. Algo como:
-
-```
-~/my-assistant/
+```bash
+mkdir ~/assistant
 ```
 
-### 2. Define a tu asistente
+### 2. Describe tu asistente
 
-Crea un archivo `APPEND_SYSTEM.md` dentro de esa carpeta. Aquí es donde le dices a pi quién es tu asistente:
+Crea en esa carpeta un archivo llamado `AGENTS.md`. pi lo lee al principio de cada sesión que se inicie allí.
 
 ```markdown
-# My Personal Assistant
+# My assistant
 
-You are Jarvis, my personal AI assistant. You help me with:
-
-- Daily planning and reminders
-- Research and summarization
-- Drafting emails and messages
-- Brainstorming ideas
-- Keeping track of things I mention
+You are my personal assistant. You help me plan my days, draft messages
+and remember things.
 
 ## About me
 
-- I'm a software engineer who works remotely
-- I have a cat named Pixel
-- I prefer short, direct answers
-- My timezone is PST
+- I work remotely as a designer. My time zone is Europe/Berlin.
+- I like short, direct answers.
 
-## Rules
+## How to work
 
-- Be concise — I value brevity
-- If you don't know something, say so
-- Proactively remind me of things I asked you to track
+- My tasks are in tasks.md, my appointments in calendar.md.
+- When I ask you to remember something, add it to notes.md.
+- If you do not know something, say so.
+- Ask before you send, delete or buy anything.
 ```
 
-pi añade esto automáticamente al prompt de sistema de cada conversación, así que tu asistente siempre sabe quién eres y cómo ayudarte.
+### 3. Inicia una sesión allí
 
-### 3. Inicia una sesión en esa carpeta
+En pi-web, abre **Gestionar proyectos**, escribe `~/assistant` en **Registrar una carpeta** y elige **Añadir**. Después abre el menú que está junto a la carpeta en la barra lateral, elige **Nueva** y saluda.
 
-En pi-web, crea una nueva sesión que apunte a `~/my-assistant/` (o como la hayas llamado). Eso es todo: ya estás hablando con tu asistente personal.
+### 4. Llévalo en el móvil
 
-### 4. Úsalo desde cualquier lugar
+Configura [pi-web en tu móvil](phone.md) y añádelo a la pantalla de inicio.
 
-Instala pi-web como PWA en tu teléfono, tableta o portátil. Tu asistente siempre está ahí: pregúntale lo que sea, cuando quieras.
+> **¿Usas `APPEND_SYSTEM.md`?** Las versiones anteriores de esta página decían que pusieras ese archivo en la carpeta. pi no lo lee ahí. Cámbiale el nombre a `AGENTS.md`. Si quieres que el texto vaya en el propio prompt del sistema, mueve el archivo a `.pi/APPEND_SYSTEM.md`, abre pi una vez en esa carpeta desde una terminal y escribe `/trust`: pi ignora ese archivo en una carpeta en la que no hayas confiado.
 
-## Ideas para tu asistente
+## Dale algo que saber
 
-| Rol | Qué poner en APPEND_SYSTEM.md |
+Todo lo que haya en la carpeta puede servir: notas, listas, documentos. pi abre los archivos cuando los necesita. Menciona los importantes en `AGENTS.md`, para que sepa que están ahí.
+
+| Asistente para | Qué conviene poner en la carpeta |
 |---|---|
-| 🧠 **Coach de vida** | Tus objetivos, los hábitos que estás trabajando, preguntas para escribir en tu diario |
-| 🏠 **Gestor del hogar** | Formato de la lista de la compra, preferencias de la familia, planificación de comidas |
-| 💼 **Compañero de trabajo** | Tu puesto, proyectos actuales, formato de las notas de reuniones, contexto de la empresa |
-| 📚 **Compañero de estudio** | Qué estás aprendiendo, estilo de explicación preferido, modo de preguntas tipo test |
-| ✍️ **Asistente de redacción** | Tu estilo de escritura, preferencias de tono, formatos que usas habitualmente |
+| Planificar | Tareas, citas, objetivos |
+| La casa | Lista de la compra, lo que le gusta comer a cada uno, manuales |
+| Estudiar | Apuntes, una lista de temas, cómo te gusta que te expliquen las cosas |
+| Escribir | Textos de los que te sientas orgulloso, notas sobre tu estilo |
 
-## Añade más contexto
+Para conectarlo a un calendario o a otro servicio, añade un [servidor MCP](models-and-mcp.md#add-an-mcp-server).
 
-Puedes poner en la carpeta de tu asistente cualquier cosa que ayude a pi a ser más útil:
+## Deja que trabaje por su cuenta
 
-- `notes/` — archivos de referencia que tu asistente puede leer
-- `context.md` — información de fondo sobre tu vida o tu trabajo
-- `projects.md` — proyectos actuales y su estado
+Usa una [programación](schedules.md) para las cosas que se repiten:
 
-pi puede leer los archivos de la carpeta, así que cuanto más contexto le des, mejor será.
+> Cada día de lunes a viernes a las 7:00, lee tasks.md y calendar.md y dime qué es lo importante hoy.
 
-## Pídele cosas a pi-web
+Una programación inicia cada vez una sesión nueva. Lo que el asistente deba recordar tiene que estar en un archivo.
 
-Después de `pi install npm:@ygncode/pi-web@beta`, las sesiones pueden comunicarse con el propio pi-web.
-Prueba con:
+## Deja que gestione pi-web
 
-- “Añade una programación a las 2am, hora de Singapur, para resumir mi bandeja de entrada”
-- “Lista mis programaciones de pi-web”
-- “Pausa la programación de la bandeja de entrada”
-- “Apunta esto en las notas”
-- “Cambia pi-web al modo oscuro / desactiva el título automático”
-- “Hazme un tema de pi-web que se parezca a Solarized y cambia a él”
-- “Cambia el nombre de esta sesión a ‘triaje de la bandeja de entrada’”
-- “Inicia una sesión en ~/blog y pídele que redacte la publicación de esta semana”
-- “Añade ~/work/api como proyecto”
+Puedes pedírselo con tus propias palabras:
 
-La skill **/skill:pi-web** incluida hace todo esto a través de la propia API de pi-web, así que
-el resultado es el mismo que si lo hicieras en el navegador. Una programación que cree es una
-programación real de pi-web (las mismas que editas en `/schedules`). Cada ejecución inicia una sesión
-**nueva**, así que las instrucciones tienen que entenderse por sí solas: “resume el correo sin leer de
-~/inbox” funciona; “continúa con lo que estábamos haciendo” no.
+- «Recuérdame todos los viernes a las cinco que escriba mi informe.»
+- «Inicia una sesión en ~/blog y pídele que redacte la entrada de esta semana.»
+- «Apunta esto en las notas.»
+- «Pon pi-web en modo oscuro.»
 
-Las programaciones solo se ejecutan mientras pi-web está en marcha.
+[Más sobre lo que puede hacer](pi-web-ctl.md)
 
----
+## Qué debes tener en cuenta
 
-> 💡 **Consejo:** Empieza con algo sencillo. Solo unas líneas sobre quién eres y cómo quieres que se comporte el asistente. Ve ajustándolo con el tiempo a medida que descubras qué funciona.
+- El asistente tiene los mismos permisos que tu usuario en ese ordenador. No está limitado a su carpeta.
+- Tus mensajes y los archivos que lee se envían al proveedor del modelo que hayas elegido. Con un modelo en tu propio ordenador, se quedan allí.

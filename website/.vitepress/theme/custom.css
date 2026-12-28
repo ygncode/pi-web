@@ -355,6 +355,7 @@ html[data-theme='light'] {
     min-width: 84px;
     padding-right: 16px;
     overflow-wrap: anywhere;
+    hyphens: auto;
   }
   .vp-doc td code {
     font-size: 12px;

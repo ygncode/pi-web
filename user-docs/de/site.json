@@ -1,0 +1,200 @@
+{
+  "groups": [
+    {
+      "title": "Start",
+      "pages": [
+        "README",
+        "install",
+        "phone",
+        "remote-access"
+      ]
+    },
+    {
+      "title": "pi-web nutzen",
+      "pages": [
+        "chat",
+        "follow-work",
+        "review-changes",
+        "sessions",
+        "manage-sessions",
+        "terminal",
+        "schedules",
+        "machines",
+        "personal-assistant"
+      ]
+    },
+    {
+      "title": "Nach deinem Geschmack",
+      "pages": [
+        "models-and-mcp",
+        "customize",
+        "pi-web-ctl"
+      ]
+    },
+    {
+      "title": "Referenz",
+      "pages": [
+        "keyboard-shortcuts",
+        "configuration",
+        "security"
+      ]
+    },
+    {
+      "title": "Hilfe",
+      "pages": [
+        "troubleshooting",
+        "llm-debug",
+        "roadmap",
+        "why"
+      ]
+    }
+  ],
+  "ui": {
+    "docs": "Doku",
+    "onThisPage": "Auf dieser Seite",
+    "copyPage": "Seite kopieren",
+    "copied": "Kopiert",
+    "viewMarkdown": "Als Markdown ansehen",
+    "askTitle": "Frag deine KI zu pi-web",
+    "askHint": "Öffnet einen neuen Chat mit einer Frage, die auf diese Doku verweist.",
+    "askPageTitle": "Frag deine KI",
+    "pasteHint": "kopiert die Frage, füge sie dort ein",
+    "play": "Video abspielen",
+    "pause": "Video anhalten",
+    "enlarge": "Bild vergrößern",
+    "close": "Schließen",
+    "prompt": "Lies {llms} und die dort verlinkten Seiten. Erkläre dann, was pi-web ist, was ich damit machen kann und wie ich es einrichten würde. Beginne mit einer kurzen Zusammenfassung und frage dann, wofür ich es nutzen möchte.",
+    "pagePrompt": "Lies {page} (Teil der pi-web-Doku, Übersicht: {llms}). Erkläre die Seite kurz und frage mich dann, was ich tun möchte.",
+    "copyCommand": "Installationsbefehl kopieren",
+    "package": "Paket",
+    "previousPage": "Vorherige Seite",
+    "nextPage": "Nächste Seite",
+    "menu": "Menü",
+    "returnToTop": "Nach oben",
+    "changeLanguage": "Sprache ändern",
+    "search": "Suchen",
+    "noResults": "Keine Ergebnisse für",
+    "footer": "pi-web ist ein Community-Projekt und steht in keiner Verbindung zu pi. Veröffentlicht unter der MIT-Lizenz.",
+    "outdated": "Die englische Seite ist möglicherweise neuer als diese Übersetzung. [Auf Englisch lesen]({page})",
+    "toNavigate": "zum Navigieren",
+    "toSelect": "zum Auswählen",
+    "toClose": "zum Schließen"
+  },
+  "pages": {
+    "README": {
+      "nav": "Loslegen",
+      "title": "Erste Schritte mit pi-web, der Weboberfläche für pi",
+      "description": "Installiere pi-web mit einem Befehl, öffne deine pi-Sitzungen im Browser oder auf dem Handy und finde die passende Anleitung für dein Vorhaben."
+    },
+    "install": {
+      "nav": "Installation",
+      "title": "pi-web unter macOS, Linux und Windows installieren",
+      "description": "pi-web unter macOS, Linux und Windows installieren, aktualisieren und entfernen: über pi, per Skript, als Download oder aus dem Quellcode."
+    },
+    "phone": {
+      "nav": "pi auf dem Handy nutzen",
+      "title": "Den Coding-Agenten pi auf iPhone, iPad oder Android nutzen",
+      "description": "Lies und führe deine pi-Sitzungen auf Handy oder Tablet fort. Verbinde dich über Tailscale, scanne einen Code, füge die App hinzu und erhalte Benachrichtigungen."
+    },
+    "remote-access": {
+      "nav": "Fernzugriff",
+      "title": "Fernzugriff auf pi mit Tailscale, deinem Netzwerk oder SSH",
+      "description": "Drei Wege, pi-web von einem anderen Gerät zu öffnen: Tailscale mit HTTPS, dein lokales Netzwerk oder ein SSH-Tunnel. Und was jeder davon kann und was nicht."
+    },
+    "why": {
+      "nav": "Warum es pi-web gibt",
+      "title": "Warum es pi-web gibt",
+      "description": "Die Geschichte hinter pi-web, erzählt von der Person, die es entwickelt: Coding-Sitzungen fern vom Schreibtisch fortsetzen, ohne von einem einzigen Anbieter abzuhängen."
+    },
+    "chat": {
+      "nav": "Mit pi chatten",
+      "title": "Mit pi im Browser chatten: Warteschlange, Lenken, Bilder",
+      "description": "Sende pi Nachrichten und Bilder aus dem Browser, reihe sie ein oder lenke pi während der Arbeit, nutze Befehle und Skills, wechsle Modelle und komprimiere den Kontext."
+    },
+    "follow-work": {
+      "nav": "Die Arbeit verfolgen",
+      "title": "Schritt für Schritt sehen, was ein Coding-Agent getan hat",
+      "description": "pi-web zeigt jeden Durchlauf des Agenten als eine Zeile. Öffne sie, um jeden Befehl, jede Änderung und jeden Gedanken zu sehen. Von pi erstellte Dateien findest du unter Artefakte."
+    },
+    "review-changes": {
+      "nav": "Änderungen prüfen",
+      "title": "Codeänderungen eines KI-Agenten vor dem Commit prüfen",
+      "description": "Sieh dir nicht committete Änderungen im Diff an, kommentiere Zeilen, sende das Review an pi und dann committe, pushe und öffne einen Pull Request in pi-web."
+    },
+    "sessions": {
+      "nav": "Sitzungen verwalten",
+      "title": "pi-Sitzungen finden, forken, archivieren und herunterladen",
+      "description": "Durchsuche deine pi-Sitzungen nach Projekt und Name, navigiere mit der Gliederung, forke oder klone ein Gespräch, archiviere, lösche oder lade es herunter."
+    },
+    "manage-sessions": {
+      "nav": "Eine Sitzung steuert andere",
+      "title": "Eine pi-Sitzung andere steuern lassen",
+      "description": "Eine pi-Sitzung kann andere starten, Arbeit verteilen, deren Berichte abholen und prüfen, auch auf anderen Rechnern. Beispiel-Prompts, Befehle und Grenzen."
+    },
+    "terminal": {
+      "nav": "Terminal und Browser",
+      "title": "Eine pi-Sitzung im Browser oder Terminal fortsetzen",
+      "description": "Starte eine pi-Sitzung im Terminal und setze sie im Browser fort oder umgekehrt. So hält pi-web eine Sitzung in beiden offen."
+    },
+    "schedules": {
+      "nav": "Zeitpläne",
+      "title": "Den Coding-Agenten pi nach Zeitplan ausführen",
+      "description": "Sende pi stündlich, täglich, wöchentlich oder per Cron-Ausdruck einen Prompt. So schreibst du Anweisungen, die ohne Aufsicht funktionieren."
+    },
+    "machines": {
+      "nav": "Mehrere Rechner",
+      "title": "pi auf mehreren Computern von einer Seite aus nutzen",
+      "description": "Verbinde Desktop, Laptop und Heimserver in einem pi-web: Sieh alle Sitzungen in einer Seitenleiste, setze sie fort und aktualisiere alle Rechner an einem Ort."
+    },
+    "personal-assistant": {
+      "nav": "Persönlicher Assistent",
+      "title": "pi zum persönlichen KI-Assistenten machen",
+      "description": "Gib pi einen Ordner und eine AGENTS.md-Datei und nutze es als persönlichen Assistenten, der auf deinem Computer läuft, vom Handy aus, mit einem Modell deiner Wahl."
+    },
+    "models-and-mcp": {
+      "nav": "Modelle und MCP",
+      "title": "Modelle wählen und MCP-Server für pi hinzufügen",
+      "description": "Lege Standardmodell und Denkstufe für pi fest und füge MCP-Server in den pi-web-Einstellungen hinzu, bearbeite oder deaktiviere sie."
+    },
+    "customize": {
+      "nav": "Designs und Schriften",
+      "title": "Designs, Schriften und Sprachen in pi-web und eigene Designs erstellen",
+      "description": "Wechsle zwischen den integrierten Designs, erstelle eigene mit ein paar Zeilen CSS oder mithilfe von pi und wähle Schriften und eine von 14 Sprachen."
+    },
+    "pi-web-ctl": {
+      "nav": "pi-web-ctl",
+      "title": "pi-web mit pi-web-ctl durch pi oder ein Skript steuern",
+      "description": "Bitte pi in normalen Worten, Sitzungen zu starten, Zeitpläne anzulegen oder Einstellungen zu ändern, oder mach es in eigenen Skripten mit dem Befehl pi-web-ctl."
+    },
+    "keyboard-shortcuts": {
+      "nav": "Tastenkürzel",
+      "title": "Tastenkürzel in pi-web",
+      "description": "Alle Tastenkürzel von pi-web: Navigation, Eingabefeld, Nachrichten in der Warteschlange, Aktivitätsansicht, Menüs und Dialoge."
+    },
+    "configuration": {
+      "nav": "Konfiguration",
+      "title": "Optionen, Umgebungsvariablen und Dateien von pi-web",
+      "description": "Kommandozeilenoptionen, Umgebungsvariablen, die Dateien, die pi-web liest und schreibt, was du sichern solltest und die Limits für Bilder und Nachrichten."
+    },
+    "security": {
+      "nav": "Sicherheit",
+      "title": "Ist pi-web sicher? Zugriff, Token und was deinen Computer verlässt",
+      "description": "Wer dein pi-web öffnen kann, was jemand mit dem Token tun kann, welche Verbindungen pi-web aufbaut und wie du es absicherst."
+    },
+    "troubleshooting": {
+      "nav": "Fehlerbehebung",
+      "title": "pi-web funktioniert nicht? Häufige Probleme beheben",
+      "description": "Die Seite öffnet nicht, das Handy verbindet sich nicht, ein Modell fehlt, Benachrichtigungen kommen nicht an: was du in welcher Reihenfolge prüfen solltest."
+    },
+    "llm-debug": {
+      "nav": "Von einer KI reparieren lassen",
+      "title": "Deine pi-web-Installation von einer KI reparieren lassen",
+      "description": "Eine Nachricht für deinen Coding-Agenten und Hinweise für den Agenten selbst: wie eine funktionierende pi-web-Installation aussieht und was zuerst zu prüfen ist."
+    },
+    "roadmap": {
+      "nav": "Roadmap",
+      "title": "Roadmap von pi-web",
+      "description": "Was für pi-web geplant ist, was kürzlich fertig wurde und wie du eine Idee vorschlägst."
+    }
+  }
+}

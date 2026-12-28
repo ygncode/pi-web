@@ -1,0 +1,200 @@
+{
+  "groups": [
+    {
+      "title": "Mula",
+      "pages": [
+        "README",
+        "install",
+        "phone",
+        "remote-access"
+      ]
+    },
+    {
+      "title": "Guna pi-web",
+      "pages": [
+        "chat",
+        "follow-work",
+        "review-changes",
+        "sessions",
+        "manage-sessions",
+        "terminal",
+        "schedules",
+        "machines",
+        "personal-assistant"
+      ]
+    },
+    {
+      "title": "Sesuaikan pilihan anda",
+      "pages": [
+        "models-and-mcp",
+        "customize",
+        "pi-web-ctl"
+      ]
+    },
+    {
+      "title": "Rujukan",
+      "pages": [
+        "keyboard-shortcuts",
+        "configuration",
+        "security"
+      ]
+    },
+    {
+      "title": "Bantuan",
+      "pages": [
+        "troubleshooting",
+        "llm-debug",
+        "roadmap",
+        "why"
+      ]
+    }
+  ],
+  "ui": {
+    "docs": "Dokumen",
+    "onThisPage": "Di halaman ini",
+    "copyPage": "Salin halaman",
+    "copied": "Disalin",
+    "viewMarkdown": "Lihat sebagai Markdown",
+    "askTitle": "Tanya AI anda tentang pi-web",
+    "askHint": "Membuka sembang baharu dengan soalan yang merujuk dokumen ini.",
+    "askPageTitle": "Tanya AI anda",
+    "pasteHint": "menyalin soalan, tampal di sana",
+    "play": "Main video",
+    "pause": "Jeda video",
+    "enlarge": "Besarkan gambar",
+    "close": "Tutup",
+    "prompt": "Baca {llms} dan halaman yang dipautkan di dalamnya. Kemudian terangkan apa itu pi-web, apa yang boleh saya buat dengannya dan cara saya menyediakannya. Mulakan dengan ringkasan pendek, kemudian tanya saya mahu menggunakannya untuk apa.",
+    "pagePrompt": "Baca {page} (sebahagian daripada dokumen pi-web, gambaran keseluruhan: {llms}). Terangkan secara ringkas, kemudian tanya apa yang saya mahu buat.",
+    "copyCommand": "Salin arahan pemasangan",
+    "package": "Pakej",
+    "previousPage": "Halaman sebelumnya",
+    "nextPage": "Halaman seterusnya",
+    "menu": "Menu",
+    "returnToTop": "Kembali ke atas",
+    "changeLanguage": "Tukar bahasa",
+    "search": "Cari",
+    "noResults": "Tiada hasil untuk",
+    "footer": "pi-web ialah projek komuniti dan tidak bergabung dengan pi. Dikeluarkan di bawah Lesen MIT.",
+    "outdated": "Halaman bahasa Inggeris mungkin lebih baharu daripada terjemahan ini. [Baca dalam bahasa Inggeris]({page})",
+    "toNavigate": "untuk navigasi",
+    "toSelect": "untuk pilih",
+    "toClose": "untuk tutup"
+  },
+  "pages": {
+    "README": {
+      "nav": "Mulakan",
+      "title": "Mulakan dengan pi-web, antara muka web untuk pi",
+      "description": "Pasang pi-web dengan satu arahan, buka sesi pi anda dalam pelayar atau pada telefon, dan cari panduan untuk perkara yang anda mahu buat."
+    },
+    "install": {
+      "nav": "Pasang",
+      "title": "Pasang pi-web pada macOS, Linux dan Windows",
+      "description": "Pasang, kemas kini dan buang pi-web pada macOS, Linux dan Windows: melalui pi, dengan skrip, sebagai muat turun atau daripada kod sumber."
+    },
+    "phone": {
+      "nav": "Guna pi pada telefon",
+      "title": "Guna ejen pengekodan pi pada iPhone, iPad atau Android anda",
+      "description": "Baca dan sambung sesi ejen pengekodan pi anda dari telefon atau tablet. Sambung dengan Tailscale, imbas kod, tambah aplikasi dan terima pemberitahuan."
+    },
+    "remote-access": {
+      "nav": "Akses jauh",
+      "title": "Akses jauh ke pi dengan Tailscale, rangkaian anda atau SSH",
+      "description": "Tiga cara untuk membuka pi-web dari peranti lain: Tailscale dengan HTTPS, rangkaian setempat anda atau terowong SSH. Disertakan perkara yang boleh dan tidak boleh dibuat oleh setiap satu."
+    },
+    "why": {
+      "nav": "Mengapa pi-web wujud",
+      "title": "Mengapa pi-web wujud",
+      "description": "Kisah di sebalik pi-web, diceritakan oleh pembuatnya: menyambung sesi pengekodan jauh dari meja, tanpa bergantung pada satu penyedia."
+    },
+    "chat": {
+      "nav": "Sembang dengan pi",
+      "title": "Sembang dengan pi dalam pelayar: baris gilir, arah, imej",
+      "description": "Hantar mesej dan imej kepada pi dari pelayar, masukkan dalam baris gilir atau beri arah semasa ia bekerja, guna arahan dan kemahiran, tukar model dan padatkan konteks."
+    },
+    "follow-work": {
+      "nav": "Ikuti kerja",
+      "title": "Lihat apa yang dibuat oleh ejen pengekodan, langkah demi langkah",
+      "description": "pi-web memaparkan setiap pelaksanaan kerja ejen sebagai satu baris. Bukanya untuk melihat setiap arahan, suntingan dan pemikiran, dan cari fail yang dibuat oleh pi di bawah Artifak."
+    },
+    "review-changes": {
+      "nav": "Semak perubahan",
+      "title": "Semak perubahan kod daripada ejen AI sebelum anda commit",
+      "description": "Lihat perubahan yang belum di-commit dalam diff, komen pada baris, hantar semakan kepada pi, kemudian commit, push dan buka pull request dari pi-web."
+    },
+    "sessions": {
+      "nav": "Urus sesi",
+      "title": "Cari, fork, arkib dan muat turun sesi pi",
+      "description": "Cari sesi pi anda mengikut projek dan nama, bergerak dengan rangka, fork atau klon perbualan, arkibkan, padam atau muat turunnya."
+    },
+    "manage-sessions": {
+      "nav": "Satu sesi urus sesi lain",
+      "title": "Biarkan satu sesi pi mengurus sesi lain",
+      "description": "Satu sesi pi boleh memulakan sesi lain, mengagihkan kerja, menerima laporan dan menyemaknya, juga pada mesin lain. Contoh prompt, arahan dan had."
+    },
+    "terminal": {
+      "nav": "Terminal dan pelayar",
+      "title": "Sambung sesi pi dalam pelayar atau terminal",
+      "description": "Mulakan sesi pi dalam terminal dan sambung dalam pelayar, atau sebaliknya. Cara pi-web mengekalkan satu sesi terbuka di kedua-duanya."
+    },
+    "schedules": {
+      "nav": "Jadual",
+      "title": "Jalankan ejen pengekodan pi mengikut jadual",
+      "description": "Hantar prompt kepada pi setiap jam, hari atau minggu, atau mengikut ungkapan cron. Cara menulis arahan yang berfungsi tanpa sesiapa memantau."
+    },
+    "machines": {
+      "nav": "Berbilang mesin",
+      "title": "Guna pi pada beberapa komputer dari satu halaman",
+      "description": "Sambungkan komputer meja, komputer riba dan pelayan rumah anda dalam satu pi-web: lihat semua sesi dalam satu bar sisi, sambung sesi itu, dan kemas kini setiap mesin dari satu tempat."
+    },
+    "personal-assistant": {
+      "nav": "Pembantu peribadi",
+      "title": "Jadikan pi pembantu AI peribadi",
+      "description": "Beri pi satu folder dan fail AGENTS.md, dan gunakannya sebagai pembantu peribadi yang berjalan pada komputer anda, dari telefon anda, dengan model pilihan anda."
+    },
+    "models-and-mcp": {
+      "nav": "Model dan MCP",
+      "title": "Pilih model dan tambah pelayan MCP untuk pi",
+      "description": "Tetapkan model lalai dan tahap pemikiran untuk pi, dan tambah, sunting atau matikan pelayan MCP dari halaman tetapan pi-web."
+    },
+    "customize": {
+      "nav": "Tema dan fon",
+      "title": "Tema, fon dan bahasa pi-web, serta cara membuat tema",
+      "description": "Tukar antara tema terbina dalam, buat tema sendiri dengan beberapa baris CSS atau dengan meminta pi, dan pilih fon serta satu daripada 14 bahasa."
+    },
+    "pi-web-ctl": {
+      "nav": "pi-web-ctl",
+      "title": "Biarkan pi atau skrip mengawal pi-web dengan pi-web-ctl",
+      "description": "Minta pi dengan bahasa biasa untuk memulakan sesi, menambah jadual atau menukar tetapan, atau buat sendiri dari skrip anda dengan arahan pi-web-ctl."
+    },
+    "keyboard-shortcuts": {
+      "nav": "Pintasan papan kekunci",
+      "title": "Pintasan papan kekunci pi-web",
+      "description": "Semua pintasan papan kekunci pi-web: navigasi, kotak mesej, mesej dalam baris gilir, paparan aktiviti, menu dan dialog."
+    },
+    "configuration": {
+      "nav": "Konfigurasi",
+      "title": "Pilihan, pemboleh ubah persekitaran dan fail pi-web",
+      "description": "Pilihan baris arahan, pemboleh ubah persekitaran, fail yang dibaca dan ditulis oleh pi-web, apa yang perlu disandarkan, serta had untuk imej dan mesej."
+    },
+    "security": {
+      "nav": "Keselamatan",
+      "title": "Adakah pi-web selamat? Akses, token dan apa yang keluar dari komputer anda",
+      "description": "Siapa yang boleh membuka pi-web anda, apa yang boleh dibuat oleh orang yang mempunyai token, sambungan yang dibuat oleh pi-web, dan cara memastikannya selamat."
+    },
+    "troubleshooting": {
+      "nav": "Penyelesaian masalah",
+      "title": "pi-web tidak berfungsi? Atasi masalah biasa",
+      "description": "Halaman tidak terbuka, telefon tidak dapat menyambung, model tiada, pemberitahuan tidak sampai: apa yang perlu diperiksa dan mengikut urutan apa."
+    },
+    "llm-debug": {
+      "nav": "Biar AI baiki",
+      "title": "Biar AI membaiki pemasangan pi-web anda",
+      "description": "Mesej untuk ejen pengekodan anda, dan nota untuk ejen itu sendiri: rupa pemasangan pi-web yang berfungsi dan apa yang perlu diperiksa dahulu."
+    },
+    "roadmap": {
+      "nav": "Hala tuju",
+      "title": "Hala tuju pi-web",
+      "description": "Apa yang dirancang untuk pi-web, apa yang baru disiapkan, dan cara mencadangkan idea."
+    }
+  }
+}

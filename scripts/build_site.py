@@ -8,11 +8,12 @@ build_userdocs.py. This script writes the generated, gitignored srcDir from it:
   site.json   sidebar groups, page titles and descriptions, texts of the theme
   hero.json   the home page
 
-English is complete. Another language shows the pages it has, and gets the
+English is complete. Another language shows the pages it has, with a note on those
+made from an older English text, and links to English for the others. It gets the
 grouped sidebar and the theme's extras once it has a site.json.
 
-For English it also writes llms.txt, llms-full.txt and each page as Markdown
-(guide.md, install.md, ...) for AI tools.
+It also writes each page as Markdown (guide.md, es/guide.md, ...) for AI tools, and
+llms.txt and llms-full.txt for English.
 """
 
 import html
@@ -21,7 +22,7 @@ import re
 import shutil
 from pathlib import Path
 
-from build_userdocs import LANGS
+from build_userdocs import LANGS, is_up_to_date, read_sources
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "website"
@@ -94,21 +95,23 @@ def media_tag(component: str, name: str, size_of: str, alt: str) -> str:
 HEADING_RE = re.compile(r"^(#{2,3}) (.+)$", re.MULTILINE)
 
 
-def is_up_to_date(code: str, doc: str) -> bool:
-    """Whether a translation belongs to the English page of today: it was made
-    since there is a site.json, and has as many sections."""
-    if not (USER_DOCS / code / "site.json").exists():
+def has_page(code: str, doc: str) -> bool:
+    return (USER_DOCS / code / f"{doc}.md").exists()
+
+
+def has_english_sections(code: str, doc: str) -> bool:
+    """Whether a translated page has the sections of the English one."""
+    if doc not in read_sources(code):
         return False
-    path = USER_DOCS / code / f"{doc}.md"
-    sections = [len(HEADING_RE.findall(each.read_text())) for each in (path, USER_DOCS / "en" / path.name)]
-    return sections[0] == sections[1]
+    pages = [(USER_DOCS / each / f"{doc}.md").read_text() for each in (code, "en")]
+    return len(HEADING_RE.findall(pages[0])) == len(HEADING_RE.findall(pages[1]))
 
 
 def link_sections_in_english(page: str, code: str, doc: str) -> str:
     """Gives translated headings the ids of the English ones, so that links to a
-    section work in every language. Links into a page that is not up to date lead
-    to its top."""
-    if is_up_to_date(code, doc):
+    section work in every language. Links into a page that has other sections lead
+    to its top, and links to a page that is not translated to the English one."""
+    if has_english_sections(code, doc):
         english = (USER_DOCS / "en" / f"{doc}.md").read_text()
         ids = iter(
             re.sub(r"[^\w]+", "-", re.sub(r"[`*]", "", match[2])).strip("-").lower()
@@ -117,10 +120,15 @@ def link_sections_in_english(page: str, code: str, doc: str) -> str:
         page = HEADING_RE.sub(lambda match: f"{match[0]} {{#{next(ids)}}}", page)
 
     def link(match: re.Match) -> str:
-        target = "README" if match[1] == "guide" else match[1]
-        return match[0] if is_up_to_date(code, target) else f"]({match[1]}.md)"
+        name, anchor = match[1], match[2] or ""
+        target = "README" if name == "guide" else name
+        if target not in DOC_ORDER:
+            return match[0]
+        if not has_page(code, target):
+            return f"](/{name}{anchor})"
+        return match[0] if has_english_sections(code, target) else f"]({name}.md)"
 
-    return re.sub(r"\]\(([a-z-]+)\.md#[^)]*\)", link, page)
+    return re.sub(r"\]\(([a-z-]+)\.md(#[^)]*)?\)", link, page)
 
 
 def first_sentences(page: str) -> str:
@@ -131,9 +139,6 @@ def first_sentences(page: str) -> str:
         text = re.sub(r"!?\[([^\]]*)\]\([^)]*\)|[*`]", r"\1", block).replace("\n", " ").strip()
         return text if len(text) <= 155 else text[:154].rstrip() + "…"
     return ""
-
-
-OUTDATED_NOTE = "> The English page may be newer than this translation. [Read it in English](/{page})\n\n"
 
 
 def transform(text: str, code: str) -> str:
@@ -149,12 +154,17 @@ def transform(text: str, code: str) -> str:
     return re.sub(r"\n{3,}", "\n\n", text).lstrip("\n")
 
 
-def plain_markdown(text: str) -> str:
+def plain_markdown(text: str, code: str) -> str:
     """A page for AI tools: links and pictures work from its own address."""
     text = NAV_BLOCK_RE.sub("", text, count=1)
     text = text.replace("](../assets/", f"]({SITE_URL}/assets/")
-    text = text.replace("](README.md", "](guide.md")
-    text = re.sub(r"\]\(([a-z-]+\.md)", rf"]({SITE_URL}/\1", text)
+
+    def link(match: re.Match) -> str:
+        if match[1] not in DOC_ORDER:
+            return match[0]
+        return f"]({SITE_URL}{slug(code if has_page(code, match[1]) else 'en', match[1])}.md"
+
+    text = re.sub(r"\]\(([A-Za-z-]+)\.md", link, text)
     return re.sub(r"\n{3,}", "\n\n", text).strip() + "\n"
 
 
@@ -191,7 +201,7 @@ def home_page(code: str) -> str:
             return item
         page, _, anchor = item["to"].partition("#")
         doc = "README" if page == "guide" else page
-        link = slug(code if (USER_DOCS / code / f"{doc}.md").exists() else "en", doc)
+        link = slug(code if has_page(code, doc) else "en", doc)
         return {**item, "link": f"{link}#{anchor}" if anchor else link}
 
     for key in ("actions", "sections", "more"):
@@ -205,15 +215,16 @@ def home_page(code: str) -> str:
 
 def sidebar_for(code: str, titles: dict, site: dict | None) -> list:
     def item(doc: str) -> dict:
-        return {"text": titles[doc], "link": slug(code, doc)}
+        if doc in titles:
+            return {"text": titles[doc], "link": slug(code, doc)}
+        return {"text": f"{site['pages'][doc]['nav']} (EN)", "link": slug("en", doc)}
 
     if not site:
         return [item(doc) for doc in titles]
-    groups = [
-        {"text": group["title"], "items": [item(doc) for doc in group["pages"] if doc in titles]}
+    return [
+        {"text": group["title"], "items": [item(doc) for doc in group["pages"]]}
         for group in site["groups"]
     ]
-    return [group for group in groups if group["items"]]
 
 
 def build_locale(code: str) -> dict:
@@ -231,8 +242,9 @@ def build_locale(code: str) -> dict:
         page = transform(source.read_text(), code)
         if code != "en":
             page = link_sections_in_english(page, code, doc)
-        note = "" if code == "en" or is_up_to_date(code, doc) else OUTDATED_NOTE.format(page=page_name(doc))
-        page = re.sub(r"^(# .+\n+)?", lambda match: match[0] + note, page, count=1)
+        if code != "en" and not is_up_to_date(code, doc):
+            note = (site or EN_SITE)["ui"]["outdated"].replace("{page}", slug("en", doc))
+            page = re.sub(r"^(# .+\n+)?", lambda match: f"{match[0]}> {note}\n\n", page, count=1)
         if site:
             meta = site["pages"][doc]
             titles[doc] = meta["nav"]
@@ -242,20 +254,35 @@ def build_locale(code: str) -> dict:
             page = front_matter({"description": first_sentences(page)}) + "\n" + page
         (out_dir / f"{page_name(doc)}.md").write_text(page)
 
-    guide = (site or {}).get("ui", {}).get("docs", "Guide")
-    nav = [{"text": guide, "link": slug(code, "README"), "activeMatch": "^(?!/$)"}]
-    if code != "en":
-        nav[0].pop("activeMatch")
-    nav.append({"text": "Package", "link": PACKAGE_URL})
+    ui = (site or EN_SITE)["ui"]
+    docs_link = {"text": ui["docs"], "link": slug(code, "README")}
+    if code == "en":
+        docs_link["activeMatch"] = "^(?!/$)"
     theme = {
-        "nav": nav,
+        "nav": [docs_link, {"text": ui["package"], "link": PACKAGE_URL}],
         "sidebar": sidebar_for(code, titles, site),
         "pages": [page_name(doc) for doc in titles],
+        "outline": {"label": ui["onThisPage"]},
+        "docFooter": {"prev": ui["previousPage"], "next": ui["nextPage"]},
+        "sidebarMenuLabel": ui["menu"],
+        "returnToTopLabel": ui["returnToTop"],
+        "langMenuLabel": ui["changeLanguage"],
+        "footer": {"message": f'{ui["footer"]} <a href="/pi-web/llms.txt">llms.txt</a>'},
     }
     if site:
-        theme["ui"] = site["ui"]
-        theme["outline"] = {"label": site["ui"]["onThisPage"]}
+        theme["ui"] = ui
+        write_markdown_files(code)
     return theme
+
+
+def write_markdown_files(code: str) -> None:
+    """Each page as Markdown at its own address, such as /es/chat.md."""
+    folder = SRC / "public" / ("" if code == "en" else code)
+    folder.mkdir(parents=True, exist_ok=True)
+    for doc in DOC_ORDER:
+        if has_page(code, doc):
+            text = (USER_DOCS / code / f"{doc}.md").read_text()
+            (folder / f"{page_name(doc)}.md").write_text(plain_markdown(text, code))
 
 
 def write_llms_files(public: Path) -> None:
@@ -267,8 +294,7 @@ def write_llms_files(public: Path) -> None:
         for doc in group["pages"]:
             meta = EN_SITE["pages"][doc]
             url = f"{SITE_URL}/{page_name(doc)}"
-            text = plain_markdown((USER_DOCS / "en" / f"{doc}.md").read_text())
-            (public / f"{page_name(doc)}.md").write_text(text)
+            text = (public / f"{page_name(doc)}.md").read_text()
             index.append(f"- [{meta['nav']}]({url}.md): {meta['description']}")
             full += ["---", "", f"Source: {url}", "", text]
         index.append("")

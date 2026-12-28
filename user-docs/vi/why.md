@@ -1,15 +1,15 @@
-# Tại sao pi-web?
+# Tại sao lại là pi-web?
 
-Tôi khá là nghiện Claude Code. Tôi luôn sử dụng nó. Nếu không ngồi trước máy tính, tôi lại nghĩ về nó. Tôi cảm thấy như mình chưa đốt đủ token. Đó là những ngày đầu của Claude Code. Và tôi đã nghĩ, tại sao mình không thể tiếp tục từ điện thoại? Tôi đã cài đặt Termius và thực sự không thích nó.
+Tôi hơi nghiện Claude Code. Lúc nào tôi cũng dùng nó. Không ngồi trước máy tính thì tôi cũng nghĩ về nó. Tôi cứ có cảm giác mình đốt chưa đủ token. Hồi đó Claude Code mới ra. Và tôi nghĩ, sao mình không tiếp tục được từ điện thoại nhỉ? Tôi cài đặt Termius nhưng không thích lắm.
 
-Tôi bắt đầu tự tạo và dừng lại khi Claude giới thiệu ứng dụng di động Claude Code của họ.
+Tôi bắt đầu tự làm một công cụ riêng, rồi dừng lại khi Claude ra mắt ứng dụng Claude Code trên điện thoại.
 
-Rồi tôi bị thoát vị đĩa đệm và thực sự không thể làm được gì nhiều. Thời gian trôi qua và tôi cảm thấy hồi phục một chút và muốn tiếp tục dự án Claude Code qua web/PWA của mình.
+Sau đó tôi bị thoát vị đĩa đệm và gần như không làm được gì nhiều. Một thời gian sau, tôi thấy đỡ hơn và muốn làm tiếp dự án dùng Claude Code qua web/PWA.
 
-Rồi Claude Code bắt đầu cấm sử dụng bên ngoài harness của họ. Và tôi cảm thấy điều đó không đáng.
+Rồi Claude Code bắt đầu cấm dùng bên ngoài công cụ của chính họ. Và tôi thấy không đáng nữa.
 
-Rồi tôi tìm thấy pi.dev và khám phá một chút nhưng chưa thực sự đào sâu. Tôi đã đọc về nó, xem video về nó và quyết định thử hết mình và giờ tôi hoàn toàn say mê pi.
+Sau đó tôi tìm thấy pi.dev, có ngó qua một chút nhưng chưa thật sự tìm hiểu sâu. Tôi đọc về nó, xem video về nó, rồi quyết định dùng thử đàng hoàng, và giờ thì tôi mê pi hẳn.
 
-Vì nó là mã nguồn mở, tôi cảm thấy nó đáng để xây dựng. Tôi cũng có nhiều lựa chọn nhà cung cấp khác nhau. Tôi cũng cảm thấy việc phụ thuộc vào một nhà cung cấp/mô hình như Anthropic/Claude là không bền vững.
+Vì pi là mã nguồn mở nên tôi thấy đáng để xây dựng thêm cho nó. Tôi cũng có nhiều nhà cung cấp khác nhau để chọn. Tôi còn thấy việc phụ thuộc vào một nhà cung cấp/model như Anthropic/Claude là không bền vững.
 
-Vì vậy tôi đang xây dựng nó ở đây.
+Vậy nên tôi xây dựng nó ở đây.

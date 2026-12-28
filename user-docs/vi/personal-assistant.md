@@ -1,103 +1,81 @@
-# pi-web làm trợ lý cá nhân của bạn
+# Biến pi thành trợ lý cá nhân của bạn
 
-pi-web không chỉ dành cho việc lập trình — bạn có thể biến nó thành một **trợ lý AI cá nhân** nằm ngay trên máy tính của mình, giống như sở hữu một OpenClaw hay Hermes riêng.
+pi không chỉ biết viết code. Hãy cho nó một thư mục riêng và mô tả công việc của nó, bạn sẽ có một trợ lý chạy trên máy tính của mình, dùng mô hình do bạn chọn và làm việc được từ điện thoại.
 
-## Cách hoạt động
+## Thiết lập
 
-Bạn tạo một thư mục riêng trên máy — đó là nơi trợ lý của bạn sinh sống. Bên trong, bạn đặt một tệp `APPEND_SYSTEM.md` để xác định trợ lý của bạn là ai, biết những gì và cư xử ra sao. pi-web cung cấp cho bạn một giao diện trò chuyện đẹp mắt để nói chuyện với trợ lý từ bất kỳ thiết bị nào.
+### 1. Tạo một thư mục
 
-## Hướng dẫn từng bước
-
-### 1. Tạo thư mục cho trợ lý
-
-Chọn một thư mục trên máy tính của bạn. Ví dụ:
-
-```
-~/my-assistant/
+```bash
+mkdir ~/assistant
 ```
 
-### 2. Định nghĩa trợ lý của bạn
+### 2. Mô tả trợ lý của bạn
 
-Tạo tệp `APPEND_SYSTEM.md` bên trong thư mục đó. Đây là nơi bạn cho pi biết trợ lý của bạn là ai:
+Tạo một tệp tên `AGENTS.md` trong thư mục đó. pi đọc tệp này mỗi khi bắt đầu một phiên ở đó.
 
 ```markdown
-# My Personal Assistant
+# My assistant
 
-You are Jarvis, my personal AI assistant. You help me with:
-
-- Daily planning and reminders
-- Research and summarization
-- Drafting emails and messages
-- Brainstorming ideas
-- Keeping track of things I mention
+You are my personal assistant. You help me plan my days, draft messages
+and remember things.
 
 ## About me
 
-- I'm a software engineer who works remotely
-- I have a cat named Pixel
-- I prefer short, direct answers
-- My timezone is PST
+- I work remotely as a designer. My time zone is Europe/Berlin.
+- I like short, direct answers.
 
-## Rules
+## How to work
 
-- Be concise — I value brevity
-- If you don't know something, say so
-- Proactively remind me of things I asked you to track
+- My tasks are in tasks.md, my appointments in calendar.md.
+- When I ask you to remember something, add it to notes.md.
+- If you do not know something, say so.
+- Ask before you send, delete or buy anything.
 ```
 
-pi tự động nối nội dung này vào system prompt của mọi cuộc trò chuyện, nên trợ lý của bạn luôn biết bạn là ai và cần giúp bạn thế nào.
+### 3. Bắt đầu một phiên ở đó
 
-### 3. Bắt đầu một phiên trong thư mục đó
+Trong pi-web, mở **Quản lý dự án**, nhập `~/assistant` ở mục **Đăng ký một thư mục** rồi chọn **Thêm**. Sau đó mở menu bên cạnh thư mục trên thanh bên, chọn **Mới** và gửi lời chào.
 
-Trong pi-web, tạo một phiên mới trỏ đến `~/my-assistant/` (hoặc tên bạn đã đặt). Vậy là xong — bạn đang trò chuyện với trợ lý cá nhân của mình.
+### 4. Đưa lên điện thoại
 
-### 4. Dùng ở bất cứ đâu
+Thiết lập [pi-web trên điện thoại](phone.md) và thêm nó vào màn hình chính.
 
-Cài pi-web dưới dạng PWA trên điện thoại, máy tính bảng hoặc laptop. Trợ lý của bạn luôn ở đó — hỏi bất cứ điều gì, bất cứ lúc nào.
+> **Bạn đang dùng `APPEND_SYSTEM.md`?** Các phiên bản trước của trang này hướng dẫn bạn đặt tệp đó trong thư mục. pi không đọc tệp ở đó. Hãy đổi tên nó thành `AGENTS.md`. Nếu bạn muốn nội dung nằm ngay trong system prompt, hãy chuyển tệp vào `.pi/APPEND_SYSTEM.md`, mở pi một lần trong thư mục đó bằng terminal và gõ `/trust`: pi bỏ qua tệp này trong thư mục mà bạn chưa đánh dấu là tin cậy.
 
-## Gợi ý cho trợ lý của bạn
+## Cho nó thông tin để làm việc
 
-| Vai trò | Nội dung đưa vào APPEND_SYSTEM.md |
+Mọi thứ trong thư mục đều có thể giúp ích: ghi chú, danh sách, tài liệu. pi mở các tệp khi cần. Hãy nêu tên những tệp quan trọng trong `AGENTS.md` để nó biết là có các tệp đó.
+
+| Trợ lý dùng để | Nên để trong thư mục |
 |---|---|
-| 🧠 **Huấn luyện viên cuộc sống** | Mục tiêu của bạn, thói quen đang rèn luyện, gợi ý viết nhật ký |
-| 🏠 **Quản gia** | Định dạng danh sách đi chợ, sở thích của các thành viên trong gia đình, lên thực đơn |
-| 💼 **Bạn đồng hành công việc** | Vai trò của bạn, dự án hiện tại, định dạng ghi chú họp, bối cảnh công ty |
-| 📚 **Bạn học** | Bạn đang học gì, cách giải thích ưa thích, chế độ đố bạn |
-| ✍️ **Trợ lý viết** | Phong cách viết, giọng điệu ưa thích, các định dạng bạn thường dùng |
+| Lập kế hoạch | Việc cần làm, lịch hẹn, mục tiêu |
+| Việc nhà | Danh sách mua sắm, món mỗi người thích ăn, sách hướng dẫn sử dụng |
+| Học tập | Ghi chép bài học, danh sách chủ đề, cách bạn muốn được giải thích |
+| Viết lách | Những bài bạn tâm đắc, ghi chú về văn phong của bạn |
 
-## Thêm ngữ cảnh
+Để kết nối trợ lý với lịch hoặc dịch vụ khác, hãy thêm một [máy chủ MCP](models-and-mcp.md#add-an-mcp-server).
 
-Bạn có thể đặt vào thư mục trợ lý bất cứ thứ gì giúp pi hữu ích hơn:
+## Để nó tự làm việc
 
-- `notes/` — các tệp tham khảo mà trợ lý có thể đọc
-- `context.md` — thông tin nền về cuộc sống hoặc công việc của bạn
-- `projects.md` — các dự án hiện tại và tình trạng của chúng
+Dùng [lịch trình](schedules.md) cho những việc lặp đi lặp lại:
 
-pi có thể đọc các tệp trong thư mục, nên bạn cung cấp càng nhiều ngữ cảnh thì nó càng hữu ích.
+> Vào 7:00 các ngày từ thứ Hai đến thứ Sáu, hãy đọc tasks.md và calendar.md, rồi cho tôi biết hôm nay có gì quan trọng.
 
-## Nhờ pi-web làm việc
+Mỗi lần chạy, lịch trình lại bắt đầu một phiên mới. Những gì trợ lý cần nhớ phải được lưu trong tệp.
 
-Sau khi chạy `pi install npm:@ygncode/pi-web@beta`, các phiên có thể trò chuyện với chính pi-web.
-Hãy thử:
+## Để nó quản lý pi-web
 
-- “Thêm một lịch lúc 2 giờ sáng giờ Singapore để tóm tắt hộp thư đến của tôi”
-- “Liệt kê các lịch pi-web của tôi”
-- “Tạm dừng lịch hộp thư đến”
-- “Ghi điều này vào ghi chú”
-- “Chuyển pi-web sang chế độ tối / tắt tự động đặt tiêu đề”
-- “Tạo cho tôi một giao diện pi-web trông giống Solarized rồi chuyển sang dùng nó”
-- “Đổi tên phiên này thành ‘phân loại hộp thư’”
-- “Bắt đầu một phiên trong ~/blog và nhờ nó soạn bài viết tuần này”
-- “Thêm ~/work/api làm một dự án”
+Bạn có thể yêu cầu nó bằng lời của mình:
 
-Skill **/skill:pi-web** đi kèm thực hiện những việc này thông qua API của chính pi-web, nên
-kết quả giống hệt như khi bạn làm trong trình duyệt. Lịch mà nó tạo ra là một
-lịch pi-web thực sự (chính là những lịch bạn chỉnh sửa tại `/schedules`). Mỗi lần kích hoạt sẽ bắt đầu một phiên **mới**,
-vì vậy chỉ dẫn phải tự đầy đủ ý nghĩa — “tóm tắt thư chưa đọc trong
-~/inbox” thì được; “tiếp tục việc chúng ta đang làm” thì không.
+- "Nhắc tôi viết báo cáo vào năm giờ chiều thứ Sáu hằng tuần."
+- "Bắt đầu một phiên trong ~/blog và bảo nó soạn nháp bài đăng tuần này."
+- "Ghi cái này vào phần ghi chú."
+- "Chuyển pi-web sang chế độ tối."
 
-Lịch chỉ chạy khi pi-web đang chạy.
+[Xem thêm những việc nó làm được](pi-web-ctl.md)
 
----
+## Những điều cần lưu ý
 
-> 💡 **Mẹo:** Hãy bắt đầu đơn giản. Chỉ vài dòng về bạn là ai và bạn muốn trợ lý cư xử thế nào. Tinh chỉnh dần theo thời gian khi bạn biết điều gì hiệu quả.
+- Trợ lý có cùng quyền với tài khoản người dùng của bạn trên máy tính đó. Nó không bị giới hạn trong thư mục của mình.
+- Tin nhắn của bạn và các tệp nó đọc được gửi đến nhà cung cấp mô hình bạn đã chọn. Nếu dùng mô hình chạy trên máy tính của bạn, chúng sẽ không rời khỏi máy.

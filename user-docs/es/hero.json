@@ -1,53 +1,131 @@
 {
-  "text": "Controla a distancia tu agente de programación pi",
-  "tagline": "Una interfaz web y PWA elegante para pi — explora, lee y continúa tus sesiones de programación con IA desde cualquier navegador, en cualquier dispositivo.",
+  "title": "pi-web: usa el agente de programación pi desde el navegador y el móvil",
+  "description": "pi-web es una interfaz web gratuita y de código abierto para el agente de programación pi. Lee, continúa e inicia sesiones de pi desde cualquier navegador, en el móvil o en otro ordenador.",
+  "text": "Lleva tu agente de programación pi contigo",
+  "tagline": "pi-web es una interfaz web para pi. Empieza a trabajar en tu escritorio, sigue el trabajo desde el móvil y usa pi en todos tus ordenadores desde una sola página.",
+  "install": "pi install npm:@ygncode/pi-web@beta",
+  "installNote": "Gratis y de código abierto. Para macOS, Linux y Windows.",
   "actions": [
     {
-      "theme": "brand",
       "text": "Empezar",
       "to": "guide"
     },
     {
-      "theme": "alt",
-      "text": "Instalar",
-      "to": "install"
-    },
-    {
-      "theme": "alt",
       "text": "Ver en GitHub",
       "link": "https://github.com/ygncode/pi-web"
     }
   ],
-  "features": [
+  "demo": {
+    "desktop": "Se envía un mensaje en pi-web y los pasos de la respuesta aparecen uno a uno en un panel a la derecha",
+    "phone": "En un móvil, se abre una sesión desde la lista, se envía un mensaje y se muestran los pasos de la respuesta"
+  },
+  "sections": [
     {
-      "icon": "📱",
-      "title": "Retoma desde cualquier lugar",
-      "details": "Continúa una sesión desde tu teléfono, tableta u otro ordenador. Sin SSH, sin Termius — solo abre tu navegador."
+      "title": "Primero la respuesta, cada paso a un clic",
+      "text": "pi lee, ejecuta y edita mucho antes de responder. pi-web resume cada ejecución en una línea. Ábrela cuando quieras ver los comandos, las ediciones y lo que ha fallado.",
+      "link_text": "Sigue el trabajo",
+      "to": "follow-work",
+      "alt": "Los pasos de una ejecución en un ordenador y en un móvil: búsquedas, ediciones, una prueba fallida y la corrección",
+      "pictures": [
+        "steps",
+        "phone-steps"
+      ]
     },
     {
-      "icon": "🗂️",
-      "title": "Espacio de trabajo multisesión",
-      "details": "Pon en marcha una tarea en una sesión mientras ves otra transmitirse en vivo. Explora por proyecto, busca por nombre y encuentra rápido lo que necesitas."
+      "title": "Tus sesiones caben en el bolsillo",
+      "text": "Escanea un código para abrir en el móvil la sesión en la que estás. Añade pi-web a la pantalla de inicio, recibe un aviso cuando pi termine y responde desde donde estés.",
+      "link_text": "Usa pi en el móvil",
+      "to": "phone",
+      "pictures": [
+        "phone",
+        "phone-projects",
+        "phone-machines"
+      ],
+      "alt": "pi-web en un móvil: un chat, la lista de proyectos y los proyectos de dos máquinas"
     },
     {
-      "icon": "🔓",
-      "title": "Código abierto e independiente del modelo",
-      "details": "pi es totalmente de código abierto e independiente del proveedor. Elige cualquier modelo y cambia cuando quieras — no dependes de un único proveedor."
+      "title": "Revisa el código antes del commit",
+      "text": "Mira qué ha cambiado, comenta una línea y envía la revisión a pi. Después, pide el commit y la pull request desde la misma página.",
+      "link_text": "Revisar cambios",
+      "to": "review-changes",
+      "video": "review",
+      "alt": "Se escribe un comentario en una línea modificada, se envía la revisión a pi y pi corrige el código"
     },
     {
-      "icon": "🔒",
-      "title": "Acceso remoto seguro",
-      "details": "Autenticación por token integrada para que puedas exponerlo en tu LAN o a través de Tailscale sin preocupaciones."
+      "title": "Una sesión dirige las demás",
+      "text": "Encarga varias tareas a una sesión. Esta inicia una sesión para cada una, comprueba lo que han hecho y te informa.",
+      "link_text": "Haz que las sesiones colaboren",
+      "to": "manage-sessions",
+      "video": "sessions",
+      "alt": "Una sesión inicia otras dos en sus propias carpetas. Ambas le informan y la primera sesión comprueba su trabajo"
     },
     {
-      "icon": "📤",
-      "title": "Conserva tus sesiones",
-      "details": "Descarga cualquier sesión como JSONL."
+      "title": "Todos tus ordenadores en una barra lateral",
+      "text": "Añade tu portátil, tu ordenador de sobremesa y tu servidor doméstico mediante Tailscale. Cada sesión sigue ejecutándose en su propia máquina, con sus archivos y herramientas.",
+      "link_text": "Conecta tus máquinas",
+      "to": "machines",
+      "picture": "machines",
+      "alt": "Una barra lateral con los proyectos de dos máquinas y el menú para cambiar entre ellas"
+    }
+  ],
+  "moreTitle": "Y para el resto del día",
+  "more": [
+    {
+      "title": "Cola y redirección",
+      "text": "Escribe el siguiente mensaje mientras pi trabaja. Puede esperar su turno o cambiar el rumbo al momento.",
+      "to": "chat#change-course-while-pi-works"
     },
     {
-      "icon": "🏠",
-      "title": "Tu espacio de trabajo personal con IA",
-      "details": "Instálalo como una PWA nativa y conviértelo en un asistente personal que vive en tu máquina."
+      "title": "Programaciones",
+      "text": "Haz que pi revise la copia de seguridad por la noche o resuma tu día a las siete.",
+      "to": "schedules"
+    },
+    {
+      "title": "Terminal y navegador",
+      "text": "Las mismas sesiones en ambos. Empieza en uno y continúa en el otro.",
+      "to": "terminal"
+    },
+    {
+      "title": "Archivos creados por pi",
+      "text": "Páginas, notas y borradores en una lista, con vista previa.",
+      "to": "follow-work#open-the-files-pi-made"
+    },
+    {
+      "title": "Cualquier modelo que pi conozca",
+      "text": "Cambia de modelo en mitad de una sesión. Añade herramientas con servidores MCP.",
+      "to": "models-and-mcp"
+    },
+    {
+      "title": "Un asistente personal",
+      "text": "Dale a pi una carpeta y una descripción de su puesto, para algo más que código.",
+      "to": "personal-assistant"
+    }
+  ],
+  "themes": {
+    "title": "Elige tus colores",
+    "text": "La aplicación incluye estos cuatro temas y este sitio usa los mismos. Pruébalos aquí. También puedes escribir el tuyo o pedirle a pi que cree uno."
+  },
+  "questionsTitle": "Antes de instalar",
+  "questions": [
+    {
+      "question": "¿Qué es pi?",
+      "answer": "Un agente de programación de código abierto para la terminal, de [pi.dev](https://pi.dev). pi-web le añade una interfaz web. Necesitas pi y haber iniciado sesión en pi con un proveedor de modelos."
+    },
+    {
+      "question": "¿Es pi-web oficial?",
+      "answer": "No. Es un proyecto de la comunidad, gratuito y con licencia MIT."
+    },
+    {
+      "question": "¿Adónde va mi código?",
+      "answer": "Se queda en tu ordenador. pi envía lo que lee para una tarea al proveedor del modelo que hayas elegido, igual que en la terminal. pi-web no tiene servidor ni analíticas. [Más sobre seguridad](/security)"
+    },
+    {
+      "question": "¿Necesito Tailscale?",
+      "answer": "Solo para abrir pi-web en otro dispositivo. Es la forma segura más sencilla. También sirven una red local o un túnel SSH. [Compara las opciones](/remote-access)"
+    },
+    {
+      "question": "¿Está terminado?",
+      "answer": "Está en beta. Salen versiones nuevas a menudo y algo puede fallar."
     }
   ]
 }

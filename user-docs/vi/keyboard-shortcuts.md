@@ -1,94 +1,92 @@
 # Phím tắt
 
-## Trang phiên (`/session?id=...`)
+`⌘/` hoặc `Ctrl+/` hiển thị các phím tắt quan trọng nhất ngay trong pi-web. Trang này liệt kê tất cả các phím tắt. Hiện chưa thể thay đổi chúng; tính năng này [đã lên kế hoạch](roadmap.md).
 
-Mở pi-web (`/`) sẽ đưa bạn thẳng đến phiên gần đây nhất, nên đây là các phím tắt bạn dùng ở mọi nơi.
+## Cuộn trang (kiểu Vim)
 
-### Cuộn trang (kiểu Vim)
+Các phím này hoạt động khi con trỏ **không** nằm trong ô nhập liệu, vùng văn bản hay phần tử có thể chỉnh sửa.
 
-Các phím này hoạt động khi tiêu điểm **không** nằm trong ô nhập, textarea hoặc phần tử contenteditable.
-
-| Phím tắt | Hành động |
-|----------|--------|
+| Phím tắt | Thao tác |
+|----------|----------|
 | `j` | Cuộn xuống 300px |
 | `k` | Cuộn lên 300px |
 | `g g` | Cuộn lên đầu trang |
 | `G` (Shift+G) | Cuộn xuống cuối trang |
-| `I` (Shift+I) | Đưa tiêu điểm vào textarea của khung soạn tin nhắn |
-| `Escape` | Bỏ tiêu điểm khỏi ô nhập đang hoạt động để điều hướng bằng j/k |
+| `I` (Shift+I) | Đặt con trỏ vào ô nhập tin nhắn |
+| `Escape` | Bỏ chọn ô nhập đang mở để dùng phím j/k điều hướng |
 
-### Thanh bên và điều hướng
+## Thanh bên & điều hướng
 
-| Phím tắt | Ngữ cảnh | Hành động |
-|----------|---------|--------|
-| `⌘B` / `Ctrl+B` | Cấp trang | Ẩn/hiện thanh bên |
-| `⌘K` / `Ctrl+K` | Cấp trang | Mở bảng danh sách phiên |
-| `⌘T` / `Ctrl+T` | Cấp trang | Phiên mới |
-| `⌘P` / `Ctrl+P` | Cấp trang | Mở hoặc đóng hộp thoại quản lý dự án |
-| `⌘/` / `Ctrl+/` | Cấp trang | Hiện hộp thoại phím tắt |
-| `⌘,` / `Ctrl+,` | Cấp trang | Mở cài đặt |
-| `⌘⇧L` / `Ctrl+Shift+L` | Cấp trang | Chuyển sang giao diện tiếp theo (Dark → Light → Nord → Dracula → Christmas 2026 → New Year 2027 → Custom → các giao diện của riêng bạn) |
-| `⌘⇧N` / `Ctrl+Shift+N` | Cấp trang | Ẩn/hiện thanh bên phải (bảng nháp, chú thích, artifact) |
+| Phím tắt | Ngữ cảnh | Thao tác |
+|----------|----------|----------|
+| `⌘B` / `Ctrl+B` | Toàn trang | Ẩn hoặc hiện thanh bên |
+| `⌘K` / `Ctrl+K` | Toàn trang | Mở bảng danh sách phiên |
+| `⌘T` / `Ctrl+T` | Toàn trang | Phiên mới |
+| `⌘P` / `Ctrl+P` | Toàn trang | Mở hoặc đóng hộp thoại quản lý dự án |
+| `⌘/` / `Ctrl+/` | Toàn trang | Hiển thị hộp thoại phím tắt |
+| `⌘,` / `Ctrl+,` | Toàn trang | Mở cài đặt |
+| `⌘⇧L` / `Ctrl+Shift+L` | Toàn trang | Chuyển sang chủ đề tiếp theo (Dark → Light → Nord → Dracula → Christmas 2026 → New Year 2027 → Custom → chủ đề của riêng bạn) |
+| `⌘⇧N` / `Ctrl+Shift+N` | Toàn trang | Ẩn hoặc hiện thanh bên phải (giấy nháp, chú thích, tạo phẩm) |
 
-> `⌘K` và `⌘T` cũng là phím tắt của trình duyệt (đưa tiêu điểm vào thanh địa chỉ / mở tab mới). Trình duyệt có thể chặn chúng, trừ khi tiêu điểm đang nằm trong một ô nhập văn bản.
+> Một số trình duyệt giữ lại `⌘T` và `⌘K` cho riêng chúng.
 
-### Khung soạn tin nhắn
+## Ô soạn tin nhắn
 
-| Phím tắt | Ngữ cảnh | Hành động |
-|----------|---------|--------|
-| `Enter` | Textarea trò chuyện | Gửi tin nhắn (đưa vào hàng đợi nếu pi vẫn đang làm việc) |
-| `Ctrl+Enter` / `⌘Enter` | Textarea trò chuyện | Dùng tin nhắn này để điều hướng phản hồi hiện tại |
-| `Shift+Enter` | Textarea trò chuyện | Chèn dòng mới |
-| `Shift+Tab` | Textarea trò chuyện | Chuyển sang mức suy nghĩ tiếp theo (`off` → `minimal` → … → `xhigh` → `off`) |
-| `Ctrl+I` | Textarea trò chuyện | Mở cửa sổ chọn mô hình (gõ để lọc, Enter để chọn, tiêu điểm trở về textarea) |
-| `Ctrl+L` | Textarea trò chuyện | Mở cửa sổ ngữ cảnh với mục **Nén ngữ cảnh** được chọn sẵn. `Enter` để nén, `Escape` để quay lại textarea |
+| Phím tắt | Ngữ cảnh | Thao tác |
+|----------|----------|----------|
+| `Enter` | Ô nhập tin nhắn | Gửi tin nhắn (đưa vào hàng đợi nếu pi vẫn đang làm việc). Trên điện thoại hoặc máy tính bảng, phím này xuống dòng |
+| `Ctrl+Enter` / `⌘Enter` | Ô nhập tin nhắn | Điều hướng phản hồi hiện tại bằng tin nhắn này |
+| `Shift+Enter` | Ô nhập tin nhắn | Xuống dòng |
+| `Shift+Tab` | Ô nhập tin nhắn | Chuyển sang mức độ suy nghĩ tiếp theo (`off` → `minimal` → … → `xhigh` → `off`) |
+| `Ctrl+I` | Ô nhập tin nhắn | Mở cửa sổ chọn mô hình (gõ để lọc, nhấn Enter để chọn, con trỏ quay lại ô nhập) |
+| `Ctrl+L` | Ô nhập tin nhắn | Mở bảng ngữ cảnh với mục **Rút gọn ngữ cảnh** đang được chọn. `Enter` để rút gọn, `Escape` để quay lại ô nhập |
 
-> Trên macOS, `Ctrl+L` cũng dùng phím `Ctrl`; `⌘L` vẫn là phím tắt thanh địa chỉ của trình duyệt. Trước khi có tính năng nén, `Ctrl+L` là phím tắt thứ hai để mở cửa sổ chọn mô hình.
+> `Ctrl+L` cũng dùng phím `Ctrl` trên macOS; `⌘L` vẫn là phím chọn thanh địa chỉ của trình duyệt.
 
-### Cửa sổ lệnh gạch chéo và @mention
+## Cửa sổ lệnh gạch chéo và @mention
 
-| Phím tắt | Ngữ cảnh | Hành động |
-|----------|---------|--------|
-| `/` | Đầu tin nhắn | Mở bảng mẫu prompt / skill. `/compact` nén ngữ cảnh; văn bản đứng sau lệnh cho pi biết bản tóm tắt cần giữ lại những gì |
-| `@` | Bất kỳ vị trí nào trong tin nhắn | Mở tính năng tự động hoàn thành tệp và thư mục |
-| `ArrowUp` / `ArrowDown` | Cửa sổ đang mở | Di chuyển trong danh sách |
-| `Enter` / `Tab` | Cửa sổ đang mở | Chèn mục đang được tô sáng |
-| `Escape` | Cửa sổ đang mở | Đóng cửa sổ |
+| Phím tắt | Ngữ cảnh | Thao tác |
+|----------|----------|----------|
+| `/` | Đầu tin nhắn | Mở bảng mẫu prompt / kỹ năng. `/compact` rút gọn ngữ cảnh; nội dung sau lệnh này cho pi biết cần giữ lại gì trong bản tóm tắt. `/reload` khởi động lại pi cho phiên này |
+| `@` | Bất kỳ đâu trong tin nhắn | Mở gợi ý tự động hoàn thành tệp và thư mục |
+| `ArrowUp` / `ArrowDown` | Khi cửa sổ đang mở | Di chuyển trong danh sách |
+| `Enter` / `Tab` | Khi cửa sổ đang mở | Chèn mục đang được chọn |
+| `Escape` | Khi cửa sổ đang mở | Đóng cửa sổ |
 
-### Tin nhắn trong hàng đợi
+## Tin nhắn trong hàng đợi
 
-Các phím này hoạt động khi bảng hàng đợi đang hiển thị và textarea trò chuyện đang trống (hoặc tiêu điểm nằm ngoài mọi ô nhập).
+Các phím này hoạt động khi bảng hàng đợi đang hiển thị và ô nhập tin nhắn trống (hoặc con trỏ không nằm trong ô nhập liệu nào).
 
-| Phím tắt | Hành động |
-|----------|--------|
+| Phím tắt | Thao tác |
+|----------|----------|
 | `ArrowUp` / `ArrowDown` | Di chuyển giữa các tin nhắn trong hàng đợi |
-| `Enter` | Gửi ngay tin nhắn đang được tô sáng trong hàng đợi |
-| `E` | Sửa tin nhắn đang được tô sáng trong hàng đợi |
-| `Backspace` / `Delete` | Xóa tin nhắn đang được tô sáng |
-| `Escape` | Rời hàng đợi và quay lại textarea |
+| `Enter` | Gửi ngay tin nhắn đang được chọn trong hàng đợi |
+| `E` | Chỉnh sửa tin nhắn đang được chọn trong hàng đợi |
+| `Backspace` / `Delete` | Xóa tin nhắn đang được chọn |
+| `Escape` | Rời khỏi hàng đợi và quay lại ô nhập tin nhắn |
 
-### Bật/tắt hiển thị mục
+## Ẩn/hiện các mục
 
-`t`, `o` và `p` chỉ hoạt động khi chế độ xem hoạt động đang tắt.
+Các phím này hoạt động khi con trỏ **không** nằm trong ô nhập liệu hay trường văn bản. `t`, `o` và `p` chỉ hoạt động khi [chế độ xem hoạt động](follow-work.md) đang tắt.
 
-| Phím tắt | Ngữ cảnh | Hành động |
-|----------|---------|--------|
-| `a` | Khi tiêu điểm **không** nằm trong ô nhập/textarea | Bật hoặc tắt chế độ xem hoạt động |
-| `t` | Khi tiêu điểm **không** nằm trong ô nhập/textarea | Ẩn/hiện phần suy nghĩ |
-| `o` | Khi tiêu điểm **không** nằm trong ô nhập/textarea | Ẩn/hiện công cụ |
-| `p` | Khi tiêu điểm **không** nằm trong ô nhập/textarea | Ẩn/hiện kết quả đầu ra của công cụ |
+| Phím tắt | Thao tác |
+|----------|----------|
+| `a` | Bật hoặc tắt chế độ xem hoạt động |
+| `t` | Ẩn hoặc hiện quá trình suy nghĩ |
+| `o` | Ẩn hoặc hiện công cụ |
+| `p` | Ẩn hoặc hiện kết quả công cụ |
 
-### Bảng lệnh, menu và bảng trượt
+## Bảng lệnh, menu & trang trượt
 
-| Phím tắt | Ngữ cảnh | Hành động |
-|----------|---------|--------|
-| `Escape` | Cấp trang | Đóng mọi bảng lệnh, menu hoặc bảng trượt đang mở; xóa nội dung tìm kiếm trong dàn ý |
-| `⌘K` / `Ctrl+K` | Cấp trang | Mở bảng danh sách phiên |
-| `ArrowUp` / `ArrowDown` | Bảng danh sách phiên | Di chuyển giữa các kết quả phiên |
+| Phím tắt | Ngữ cảnh | Thao tác |
+|----------|----------|----------|
+| `Escape` | Toàn trang | Đóng mọi bảng lệnh, menu hoặc trang trượt đang mở; xóa nội dung tìm kiếm trong đề cương |
+| `⌘K` / `Ctrl+K` | Toàn trang | Mở bảng danh sách phiên |
+| `ArrowUp` / `ArrowDown` | Bảng danh sách phiên | Di chuyển giữa các phiên tìm được |
 | `Enter` | Bảng danh sách phiên | Mở phiên đang chọn (hoặc phiên đầu tiên) |
 | `ArrowUp` / `ArrowDown` | Cửa sổ chọn mô hình | Di chuyển trong danh sách mô hình |
-| `Enter` | Cửa sổ chọn mô hình | Chọn mô hình đang được tô sáng |
-| `ArrowUp` / `ArrowDown` | Hộp thoại fork | Di chuyển giữa các tin nhắn |
-| `Enter` | Hộp thoại fork | Fork từ tin nhắn đang được tô sáng |
-| `Tab` | Bảng trượt toàn màn hình | Chuyển tiêu điểm lần lượt trong bảng |
-| `Escape` | Bảng trượt toàn màn hình | Đóng bảng |
+| `Enter` | Cửa sổ chọn mô hình | Chọn mô hình đang được đánh dấu |
+| `ArrowUp` / `ArrowDown` | Hộp thoại Fork | Di chuyển giữa các tin nhắn |
+| `Enter` | Hộp thoại Fork | Fork từ tin nhắn đang được chọn |
+| `Tab` | Trang trượt toàn màn hình | Chuyển tiêu điểm trong trang trượt |
+| `Escape` | Trang trượt toàn màn hình | Đóng trang trượt |

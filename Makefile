@@ -54,7 +54,7 @@ pi-web-ctl-test:
 	PYTHONDONTWRITEBYTECODE=1 python3 .pi/skills/pi-web/scripts/test_pi_web.py
 
 sync-locales-test:
-	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest scripts/test_sync_locales.py
+	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest scripts/test_sync_locales.py scripts/test_build_userdocs.py
 
 go-test: go-setup
 	go test ./...

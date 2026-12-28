@@ -1,53 +1,131 @@
 {
-  "text": "I-remote control ang iyong pi coding agent",
-  "tagline": "Isang magandang web UI at PWA para sa pi — i-browse, basahin, at ipagpatuloy ang iyong mga AI coding session mula sa anumang browser, sa anumang device.",
+  "title": "pi-web: gamitin ang coding agent na pi sa browser at phone mo",
+  "description": "Ang pi-web ay libre at open-source na web interface para sa coding agent na pi. Magbasa, magpatuloy at magsimula ng mga session sa pi mula sa kahit anong browser, sa phone mo man o sa ibang computer.",
+  "text": "Dalhin ang iyong coding agent na pi kahit saan",
+  "tagline": "Ang pi-web ay web interface para sa pi. Magsimula ng trabaho sa mesa mo, subaybayan ito sa phone, at gamitin ang pi sa lahat ng computer mo mula sa iisang page.",
+  "install": "pi install npm:@ygncode/pi-web@beta",
+  "installNote": "Libre at open source. Para sa macOS, Linux at Windows.",
   "actions": [
     {
-      "theme": "brand",
       "text": "Magsimula",
       "to": "guide"
     },
     {
-      "theme": "alt",
-      "text": "I-install",
-      "to": "install"
-    },
-    {
-      "theme": "alt",
       "text": "Tingnan sa GitHub",
       "link": "https://github.com/ygncode/pi-web"
     }
   ],
-  "features": [
+  "demo": {
+    "desktop": "May ipinapadalang mensahe sa pi-web, at isa-isang lumalabas sa panel sa kanan ang mga hakbang ng sagot",
+    "phone": "Sa phone, binubuksan ang isang session mula sa listahan, nagpapadala ng mensahe at ipinapakita ang mga hakbang ng sagot"
+  },
+  "sections": [
     {
-      "icon": "📱",
-      "title": "Magpatuloy kahit saan",
-      "details": "Ipagpatuloy ang isang session mula sa iyong telepono, tablet, o ibang computer. Walang SSH, walang Termius — buksan lang ang iyong browser."
+      "title": "Sagot muna, at isang click lang ang bawat hakbang",
+      "text": "Marami munang binabasa, pinapatakbo at ine-edit ang pi bago sumagot. Binubuod ng pi-web ang bawat run sa isang linya. Buksan ito kapag gusto mong makita ang mga command, mga edit at kung ano ang pumalya.",
+      "link_text": "Subaybayan ang trabaho",
+      "to": "follow-work",
+      "alt": "Mga hakbang ng isang run sa computer at sa phone: mga paghahanap, mga edit, pumalyang test at ang pag-aayos",
+      "pictures": [
+        "steps",
+        "phone-steps"
+      ]
     },
     {
-      "icon": "🗂️",
-      "title": "Workspace na may maraming session",
-      "details": "Magsimula ng trabaho sa isang session habang pinapanood ang pag-stream ng iba. Mag-browse ayon sa proyekto, maghanap ayon sa pangalan, at mabilis na hanapin ang kailangan mo."
+      "title": "Kasya sa bulsa ang mga session mo",
+      "text": "Mag-scan ng code para mabuksan sa phone ang session na kinaroroonan mo. Idagdag ang pi-web sa home screen, makatanggap ng abiso kapag tapos na ang pi, at sumagot nasaan ka man.",
+      "link_text": "Gamitin ang pi sa phone",
+      "to": "phone",
+      "pictures": [
+        "phone",
+        "phone-projects",
+        "phone-machines"
+      ],
+      "alt": "pi-web sa phone: isang chat, ang listahan ng mga project, at ang mga project ng dalawang machine"
     },
     {
-      "icon": "🔓",
-      "title": "Open-source at hindi nakatali sa modelo",
-      "details": "Ang pi ay ganap na open source at hindi nakatali sa anumang provider. Pumili ng anumang modelo, magpalit kahit kailan mo gusto — hindi ka nakakulong sa isang vendor."
+      "title": "Suriin ang code bago ito i-commit",
+      "text": "Tingnan ang mga nagbago, magkomento sa isang linya at ipadala ang review sa pi. Pagkatapos, hilingin ang commit at pull request mula sa parehong page.",
+      "link_text": "Suriin ang mga pagbabago",
+      "to": "review-changes",
+      "video": "review",
+      "alt": "May isinusulat na komento sa binagong linya, ipinapadala ang review sa pi, at inaayos ng pi ang code"
     },
     {
-      "icon": "🔒",
-      "title": "Ligtas na remote access",
-      "details": "May built-in na token auth para mabuksan mo ito sa iyong LAN o sa pamamagitan ng Tailscale nang walang pag-aalala."
+      "title": "Isang session ang bahala sa iba",
+      "text": "Bigyan ng ilang gawain ang isang session. Magsisimula ito ng session para sa bawat isa, susuriin ang ginawa nila, at mag-uulat sa iyo.",
+      "link_text": "Pagtulungin ang mga session",
+      "to": "manage-sessions",
+      "video": "sessions",
+      "alt": "Nagsisimula ang isang session ng dalawa pang session sa kani-kanilang folder. Parehong nag-uulat pabalik, at sinusuri ng unang session ang gawa nila"
     },
     {
-      "icon": "📤",
-      "title": "Panatilihin ang iyong mga session",
-      "details": "I-download ang anumang session bilang JSONL."
+      "title": "Lahat ng computer mo sa iisang sidebar",
+      "text": "Idagdag ang laptop, desktop at home server mo gamit ang Tailscale. Tumatakbo pa rin ang bawat session sa sarili nitong machine, gamit ang sarili nitong mga file at tool.",
+      "link_text": "Ikonekta ang mga machine mo",
+      "to": "machines",
+      "picture": "machines",
+      "alt": "Isang sidebar na may mga project ng dalawang machine, at ang menu para magpalipat-lipat sa kanila"
+    }
+  ],
+  "moreTitle": "At para sa buong araw",
+  "more": [
+    {
+      "title": "Ipila at gabayan",
+      "text": "Isulat ang susunod na mensahe habang nagtatrabaho ang pi. Maghihintay ito sa pila, o agad na babaguhin ang direksyon.",
+      "to": "chat#change-course-while-pi-works"
     },
     {
-      "icon": "🏠",
-      "title": "Ang iyong personal na AI workspace",
-      "details": "I-install ito na parang native na PWA at gawin itong personal na assistant na nasa iyong machine."
+      "title": "Mga Iskedyul",
+      "text": "Ipatingin sa pi ang backup sa gabi, o ipabuod ang araw mo tuwing alas-siyete.",
+      "to": "schedules"
+    },
+    {
+      "title": "Terminal at browser",
+      "text": "Parehong mga session sa dalawa. Magsimula sa isa, magpatuloy sa isa pa.",
+      "to": "terminal"
+    },
+    {
+      "title": "Mga file na gawa ng pi",
+      "text": "Mga page, tala at draft sa iisang listahan, na may preview.",
+      "to": "follow-work#open-the-files-pi-made"
+    },
+    {
+      "title": "Anumang model na kilala ng pi",
+      "text": "Magpalit ng model sa gitna ng session. Magdagdag ng mga tool gamit ang mga MCP server.",
+      "to": "models-and-mcp"
+    },
+    {
+      "title": "Personal na assistant",
+      "text": "Bigyan ang pi ng folder at paglalarawan ng trabaho, hindi lang para sa code.",
+      "to": "personal-assistant"
+    }
+  ],
+  "themes": {
+    "title": "Pumili ng mga kulay mo",
+    "text": "Kasama sa app ang apat na temang ito, at ito rin ang gamit ng site na ito. Subukan ang mga ito rito. Puwede ka ring gumawa ng sarili mo, o magpagawa sa pi."
+  },
+  "questionsTitle": "Bago mag-install",
+  "questions": [
+    {
+      "question": "Ano ang pi?",
+      "answer": "Isang open-source na coding agent para sa terminal, mula sa [pi.dev](https://pi.dev). Dinadagdagan ito ng pi-web ng web interface. Kailangan mo ng pi, at ng login sa isang model provider sa pi."
+    },
+    {
+      "question": "Opisyal ba ang pi-web?",
+      "answer": "Hindi. Proyekto ito ng komunidad, libre at nasa ilalim ng lisensyang MIT."
+    },
+    {
+      "question": "Saan napupunta ang code ko?",
+      "answer": "Nananatili ito sa computer mo. Ipinapadala ng pi ang binabasa nito para sa isang gawain sa provider ng model na pinili mo, gaya sa terminal. Walang server at analytics ang pi-web. [Higit pa tungkol sa seguridad](/security)"
+    },
+    {
+      "question": "Kailangan ko ba ng Tailscale?",
+      "answer": "Kung bubuksan mo lang ang pi-web sa ibang device. Ito ang pinakamadaling ligtas na paraan. Puwede rin ang local network o SSH tunnel. [Paghambingin ang mga paraan](/remote-access)"
+    },
+    {
+      "question": "Tapos na ba ito?",
+      "answer": "Nasa beta pa ito. Madalas ang mga bagong bersyon, at maaaring may masira."
     }
   ]
 }

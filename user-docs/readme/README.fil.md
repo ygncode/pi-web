@@ -1,44 +1,81 @@
-<h1 align="center">pi-web (Remote Control Your Pi)</h1>
+<h1 align="center">pi-web</h1>
 
 <div align="center">
 
 [![GitHub stars](https://img.shields.io/github/stars/ygncode/pi-web?style=flat&logo=github&label=stars&cacheSeconds=86400)](https://github.com/ygncode/pi-web/stargazers)
-[![npm downloads](https://img.shields.io/npm/dt/@ygncode/pi-web?label=downloads&color=2ea043)](https://www.npmjs.com/package/@ygncode/pi-web)
+[![npm downloads](https://img.shields.io/npm/dw/@ygncode/pi-web?label=downloads/wk&color=2ea043)](https://www.npmjs.com/package/@ygncode/pi-web)
 [![license MIT](https://img.shields.io/npm/l/@ygncode/pi-web?label=license&color=0a7bbb)](../../LICENSE)
 [![Telegram](https://img.shields.io/badge/Telegram-Join-26A5E4?logo=telegram&logoColor=white)](https://t.me/+NJvFOTTa0wNjNTc9)
-![platform](https://img.shields.io/badge/platform-macOS%20%7C%20Linux-555)
+![platform](https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-555)
 
 [English](../../README.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [中文](README.zh.md) · [日本語](README.ja.md) · [Bahasa Indonesia](README.id.md) · [Bahasa Melayu](README.ms.md) · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · **Filipino** · [မြန်မာ](README.my.md) · [ភាសាខ្មែរ](README.km.md) · [ລາວ](README.lo.md)
 
 </div>
 
-<div align="center">
+Ang pi-web ay isang web interface para sa [pi](https://pi.dev), ang open-source na coding agent. Tumatakbo ito sa iyong computer, kasama ng pi. Magbasa, magpatuloy, at magsimula ng iyong mga pi session sa browser, sa iyong telepono, o sa ibang computer.
 
-Patakbuhin ang iyong [pi](https://pi.dev) coding agent mula sa iyong telepono, tablet, o laptop — saanman sa iyong network, o nang malayuan gamit ang Tailscale.
+<a href="https://ygncode.github.io/pi-web/">
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="../assets/media/run-readme-light.webp" />
+    <img src="../assets/media/run-readme-dark.webp" width="100%" alt="A message is sent in pi-web, and the steps of the answer appear one by one in a panel on the right" />
+  </picture>
+</a>
 
-Isa itong ganap na PWA, kaya maaari mo itong i-install at gamitin na parang native app sa anumang device. Ituring mo itong sarili mong personal na AI workspace — tulad ng Cowork ng Claude, pero may iba't ibang modelo — makipag-chat sa iba't ibang modelo, mag-code mula sa iyong telepono, o gawin itong [personal na assistant](../en/personal-assistant.md) na nakatira sa iyong machine.
-
-Iangkop ito sa iyo: magpalit ng mga tema at font, at gamitin ito sa sarili mong wika — may kasama nang maraming wika ang pi-web at maaari kang magdagdag ng sarili mo. Marami pang feature ang paparating, pero hindi ito magiging mabigat: anumang hindi mo kailangan ay maaaring i-off sa settings.
-
-</div>
+**[Website](https://ygncode.github.io/pi-web/)** · **[Dokumentasyon](https://ygncode.github.io/pi-web/guide)** · **[Telegram group](https://t.me/+NJvFOTTa0wNjNTc9)**
 
 > [!WARNING]
-> Ang pi-web ay kasalukuyang nasa **beta**. May mga bagay na magbabago at masisira!
+> Ang pi-web ay nasa **beta**. Nagbabago ang mga bagay, at minsan ay nagkakaproblema.
 
-> [!TIP]
-> Bago ka ba rito? **[Basahin ang gabay para sa user →](../en/README.md)** para sa kumpletong paglilibot sa mga feature, mga hakbang sa pag-install, at mga tip. ([Iba pang mga wika →](../README.md))
+## Pag-install
+
+Kailangan mo ng [pi](https://pi.dev). Pagkatapos ay patakbuhin ang:
+
+```bash
+pi install npm:@ygncode/pi-web@beta
+```
+
+Magsisimula ang pi-web, at muling magsisimula sa bawat pag-login. **Sa npm 12,** simulan ang pi at i-type ang `/pi-web install` nang isang beses. Suriin gamit ang `npm -v`. [Bakit](../en/install.md#with-npm-12)
+
+Buksan ang `http://127.0.0.1:31415`, o i-type ang `/web` sa pi. Gumagana ito sa macOS, Linux at Windows. [Iba pang paraan ng pag-install](../en/install.md)
+
+**Sa iyong telepono:** ikonekta ang parehong device sa [Tailscale](https://tailscale.com), i-type ang `/remote` sa pi at i-scan ang code. [Hakbang-hakbang](../en/phone.md)
+
+> [!CAUTION]
+> Sinumang makakapagbukas ng iyong pi-web ay makakapagpatakbo ng mga command sa iyong computer. Bilang default, ang computer lang mismo ang makakagawa nito. [Magbasa tungkol sa seguridad](../en/security.md) bago mo ito baguhin.
+
+## Ano ang nagagawa nito
+
+- **[Ipinapakita muna ang sagot.](../en/follow-work.md)** Ang bawat takbo ng trabaho ng agent ay isang linya lang. Buksan ito upang makita ang bawat command, pag-edit, at iniisip.
+- **[Gumagana sa iyong telepono.](../en/phone.md)** Idagdag ito sa home screen at makatanggap ng notification kapag tapos na ang pi.
+- **[Hinahayaan kang magbago ng direksyon.](../en/chat.md)** I-queue ang susunod na mensahe o gabayan habang nagtatrabaho ang pi. Magdagdag ng mga larawan, file, at command.
+- **[Nagsusuri ng code.](../en/review-changes.md)** Magkomento sa mga linya ng diff, ipadala ang review sa pi, pagkatapos ay mag-commit at magbukas ng pull request.
+- **[Nagkokonekta sa iyong mga computer.](../en/machines.md)** Ang mga session ng lahat ng iyong makina sa isang sidebar.
+- **[Hinahayaan ang isang session na pamahalaan ang iba.](../en/manage-sessions.md)** Bigyan ito ng ilang trabaho. Magsisimula ito ng session para sa bawat isa, susuriin ang trabaho, at mag-uulat sa iyo.
+- **[Tumatakbo ayon sa iskedyul.](../en/schedules.md)** Magpadala ng prompt tuwing umaga, o gamit ang isang cron expression.
+- **[Nagbabahagi ng mga session sa terminal.](../en/terminal.md)** Magsimula sa isa, ituloy sa kabila.
+- **[Tumatanggap ng utos mula sa pi.](../en/pi-web-ctl.md)** "Start a session in ~/blog", "switch to dark mode": magtanong lang.
+- **[Mukhang ayon sa gusto mo.](../en/customize.md)** Sarili mong mga tema, font, at 14 na wika.
 
 ## Mga Screenshot
 
-<div align="center">
-  <img src="../assets/pi-web-desktop-screenshot.png" alt="Desktop" width="90%" /><br />
-  <em>Desktop</em>
-  <br /><br />
-  <img src="../assets/pi-web-mobile-screenshot.png" alt="Mobile" width="90%" /><br />
-  <em>Mobile</em>
-</div>
+| Suriin ang mga pagbabago | Lahat ng makina sa isang sidebar |
+|---|---|
+| ![Dalawang binagong file na magkatabi, na may komento sa isang linya](../assets/media/diff-dark.webp) | ![Ang mga proyekto ng dalawang makina sa isang sidebar](../assets/media/machines-dark.webp) |
+| **Mga Iskedyul** | **Mga file na ginawa ng pi** |
+| ![Tatlong iskedyul kasama ang susunod nilang takbo](../assets/media/schedules-light.webp) | ![Ang preview ng isang HTML page na ginawa ng pi](../assets/media/artifacts-light.webp) |
 
-## Paano Ito Nagtutulungan
+![pi-web sa isang telepono: isang chat, ang mga hakbang ng isang takbo, at ang listahan ng mga proyekto](../assets/pi-web-mobile-screenshot.png)
+
+## Mga Command sa pi
+
+| Command | Ano ang ginagawa nito |
+|---|---|
+| `/web` | Binubuksan ang kasalukuyang session sa browser |
+| `/remote` | Nagpapakita ng code upang buksan ito sa iyong telepono |
+| `/pi-web` | Ipinapakita ang status. Inililista ng `/pi-web help` ang mga subcommand: start, stop, restart, install, update, uninstall, token at iba pa |
+| `/refresh` | Naglo-load ng mga mensahe mula sa browser patungo sa terminal session |
+
+## Paano ito gumagana
 
 ```
  pi (terminal)                 Browser (phone / tablet / laptop)
@@ -54,70 +91,21 @@ Iangkop ito sa iyo: magpalit ng mga tema at font, at gamitin ito sa sarili mong 
              chat worker)                           via MagicDNS)
 ```
 
-- Ang **pi** ay nagsusulat ng JSONL ng usapan sa `~/.pi/agent/sessions/` habang gumagana ito.
-- Ang **pi-web** ay isang Go server na nagbabasa ng mga file na iyon, nire-render ang mga ito sa browser, at nag-i-stream ng mga live na update sa pamamagitan ng SSE.
-- Ang mga worker na **pi --mode rpc** ang humahawak ng chat na sinimulan sa browser — isa bawat session, at inaalis pagkatapos ng 10 minutong walang aktibidad.
-- Binabantayan ng **fsnotify** ang directory ng mga session para mag-reload ang browser sa loob ng ilang millisecond mula sa bagong output.
-- Inilalathala ng **Tailscale Serve** ang localhost server bilang HTTPS endpoint sa iyong tailnet.
+- Sinusulat ng **pi** ang bawat session sa isang file sa `~/.pi/agent/sessions/`. Binabasa ng pi-web ang parehong mga file, kaya ipinapakita ng terminal at ng browser ang parehong mga session.
+- Para sa bawat session na ka-chat mo sa browser, nagsisimula ang pi-web ng isang prosesong **`pi --mode rpc`**. Ang isang hindi aktibo ay nagtatapos pagkatapos ng 10 minuto.
+- Binibigyan ng **Tailscale Serve** ang pi-web ng isang HTTPS address na tanging ang sarili mong mga device lang ang makakapagbukas.
 
-## Pag-install
+[Arkitektura](../../docs/architecture/README.md) · [Konpigurasyon](../en/configuration.md)
 
-```bash
-pi install npm:@ygncode/pi-web@beta
-```
+## Tulong
 
-Iyon lang — dina-download nito ang katugmang binary, sine-set up ang auto‑start, at inirerehistro ang mga command na `/web`, `/pi-web`, `/remote`, at `/refresh`.
+Magsimula sa [Troubleshooting](../en/troubleshooting.md). Magtanong sa [Telegram group](https://t.me/+NJvFOTTa0wNjNTc9), o [magbukas ng issue](https://github.com/ygncode/pi-web/issues).
 
-Kapag na-install na, buksan ang `http://127.0.0.1:31415` sa iyong browser. Mula sa pi, gamitin ang `/web` para agad na buksan ang kasalukuyang session sa iyong browser. Kung tumatakbo ang Tailscale sa iyong machine, awtomatikong naglalathala ang pi-web ng HTTPS endpoint sa iyong tailnet — gamitin ang `/remote` mula sa pi para makakuha ng QR code at URL para sa anumang device sa iyong tailnet.
+Kung nakakatulong sa iyo ang pi-web, makakatulong ang isang star upang mahanap ito ng iba, at makakatulong ang isang [sponsorship](https://github.com/sponsors/setkyar) o isang [kape](https://buymeacoffee.com/setkyar) upang mapanatili itong tumatakbo.
 
-> **Malayuang pag-access sa macOS:** I-install at buksan ang Tailscale nang interactive, aprubahan ang prompt ng administrator, at mag-sign in. Pagkatapos ay patakbuhin ang `/pi-web restart`, na susundan ng `/remote`.
+## Pag-develop
 
-Para sa mga manu-manong pag-install, pag-download ng binary, o pag-build mula sa source, tingnan ang [user-docs/install.md](../en/install.md).
-
-## Maraming Machine
-
-Magagamit din ng isang pi-web ang mga pi session sa iba mo pang machine sa pamamagitan ng Tailscale: idagdag ang mga ito sa **Settings → Machines**, pagkatapos ay tingnan ang mga proyekto at session ng lahat ng ito sa iisang sidebar, o pumili ng isa mula sa header. Ang **Settings** sa pi-web na iyon ang namamahala sa lahat ng ito. Tingnan [kung paano ito i-set up](../en/install.md#use-your-other-machines).
-
-> [!WARNING]
-> Sinumang nakakagamit ng isang pi-web ay maaaring magpatakbo ng mga command sa bawat machine na idinagdag dito.
-
-## Integrasyon sa Pi
-
-Pagkatapos ng `pi install npm:@ygncode/pi-web@beta`, makukuha mo ang:
-
-| Command | Ano ang ginagawa nito |
-|---------|--------------|
-| `/web` | Buksan ang kasalukuyang session sa iyong browser (nakakakilala ng SSH: nilalaktawan ang browser at URL lang ang ipinapakita) |
-| `/pi-web` | Ipakita ang status, bersyon, o path ng binary; simulan/ihinto/i-restart ang server; ipakita o itakda ang access token; mag-update (inililista ng `/pi-web help` ang mga subcommand) |
-| `/remote` | Magpakita ng QR code at URL para sa malayuang pag-access gamit ang Tailscale |
-| `/refresh` | Kunin pabalik sa terminal session ang mga bagong mensaheng isinulat mula sa mga malayuang browser |
-
-Ang **awtomatikong pagpapamagat** ng session ay nakapaloob na mismo sa pi-web at kino-configure sa page na `/settings`. **Naka-on ito bilang default** at awtomatikong pinapangalanan ang mga session. Maaari kang pumili ng:
-
-- **Kailan magpapamagat** — isang beses bawat session, o sa bawat bagong mensahe (ang default).
-- **Modelo para sa pamagat** — isang libre at agarang **built-in na word heuristic (walang AI)** bilang default, o pumili ng modelo (hal. maliit/mabilis) para sa mas matatalinong pamagat na isinulat ng modelo.
-
-Ini-install din ng package ang pi-web binary sa `~/.pi/agent/bin/pi-web` at sine-set up ang auto-start sa pag-login.
-
-## Auto-Start sa Pag-login
-
-Awtomatiko itong sine-set up ng command na `pi install npm:@ygncode/pi-web@beta`:
-
-| OS | Mekanismo |
-|----|-----------|
-| macOS | launchd plist sa `~/Library/LaunchAgents/com.pi-web.plist` |
-| Linux | systemd user service sa `~/.config/systemd/user/pi-web.service` |
-| Windows | Run-key entry sa `HKCU` na naglulunsad ng nakatagong starter sa `~/.config/pi-web/` |
-
-Para magtakda ng token para sa malayuang pag-access, gawin ang `~/.config/pi-web/env`:
-
-```
-PI_WEB_TOKEN=your-token-here
-```
-
-Para sa higit pang detalye (manu-manong setup, mga custom na port, mga non-loopback bind), tingnan ang [user-docs/install.md](../en/install.md).
-
-## Development
+Nasa maagang yugto pa ang pi-web. Mangyaring [magbukas ng issue](../../CONTRIBUTING.md) bago ka magsulat ng code.
 
 ```bash
 make setup   # install frontend deps and download Go modules
@@ -127,7 +115,7 @@ make build   # setup if needed, build frontend, then build ./pi-web
 
 ### Patakbuhin ang sarili mong build
 
-Para magamit ang pinakabagong code bago ito i-release, patakbuhin ang build ng checkout na ito bilang pangunahin mong pi-web:
+Upang gamitin ang pinakabagong code bago ito mailabas, patakbuhin ang build ng checkout na ito bilang iyong pangunahing pi-web:
 
 ```bash
 make dev-install     # build, swap it in for the installed binary, restart the pi-web service
@@ -135,4 +123,8 @@ make dev-status      # which binary is installed
 make dev-uninstall   # put the release binary back and restart
 ```
 
-Ginagamit nito ang parehong service, port, token, at data gaya ng normal na install, kaya patuloy na gagana ang iyong Tailscale URL. Lumalabas ang bersyon bilang dev build (halimbawa `v0.0.1-beta.40-3-gabc1234`), at hindi ginagalaw ng in-app updater ang mga dev build. Itinatabi ng unang `make dev-install` ang release binary bilang `~/.pi/agent/bin/pi-web.release`. Ang susunod na `pi install npm:@ygncode/pi-web@beta` (o `/pi-web update`) ay magbabalik ng release binary; patakbuhin muli ang `make dev-install` para bumalik sa iyong build.
+Ginagamit nito ang parehong service, port, token, at data tulad ng normal na install, kaya patuloy na gagana ang iyong Tailscale URL. Ipinapakita ang bersyon bilang isang dev build (halimbawa `v0.0.1-beta.40-3-gabc1234`), at hindi pinapakialaman ng in-app updater ang mga dev build. Pinapanatili ng unang `make dev-install` ang release binary bilang `~/.pi/agent/bin/pi-web.release`. Ibabalik ng isang susunod na `pi install npm:@ygncode/pi-web@beta` (o `/pi-web update`) ang isang release binary; patakbuhin muli ang `make dev-install` upang bumalik sa iyong build.
+
+## Lisensya
+
+[MIT](../../LICENSE). Ang pi-web ay isang proyekto ng komunidad at hindi kaakibat ng pi.

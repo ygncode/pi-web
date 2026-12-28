@@ -1,103 +1,81 @@
-# pi-web bilang Iyong Personal Assistant
+# Gawing personal assistant mo ang pi
 
-Hindi lang pang-coding ang pi-web — puwede mo itong gawing **personal AI assistant** na nakatira sa computer mo, na parang may sarili kang OpenClaw o Hermes.
+Higit pa sa pagsusulat ng code ang kayang gawin ng pi. Bigyan ito ng sarili nitong folder at paglalarawan ng trabaho nito, at may assistant ka nang tumatakbo sa computer mo, gumagamit ng modelong pinili mo, at gumagana mula sa telepono mo.
 
-## Paano ito gumagana
+## I-set up ito
 
-Gagawa ka ng nakalaang folder sa machine mo — doon nakatira ang assistant mo. Sa loob nito, maglalagay ka ng `APPEND_SYSTEM.md` file na tumutukoy kung sino ang assistant mo, ano ang alam nito, at paano ito kumilos. Binibigyan ka ng pi-web ng magandang chat interface para makausap ito mula sa kahit anong device.
+### 1. Gumawa ng folder
 
-## Hakbang-hakbang
-
-### 1. Gawin ang folder ng iyong assistant
-
-Pumili ng folder sa computer mo. Halimbawa:
-
-```
-~/my-assistant/
+```bash
+mkdir ~/assistant
 ```
 
-### 2. Tukuyin ang iyong assistant
+### 2. Ilarawan ang iyong assistant
 
-Gumawa ng `APPEND_SYSTEM.md` file sa loob ng folder na iyon. Dito mo sasabihin sa pi kung sino ang assistant mo:
+Gumawa ng file na `AGENTS.md` sa folder na iyon. Binabasa ito ng pi sa simula ng bawat session doon.
 
 ```markdown
-# My Personal Assistant
+# My assistant
 
-You are Jarvis, my personal AI assistant. You help me with:
-
-- Daily planning and reminders
-- Research and summarization
-- Drafting emails and messages
-- Brainstorming ideas
-- Keeping track of things I mention
+You are my personal assistant. You help me plan my days, draft messages
+and remember things.
 
 ## About me
 
-- I'm a software engineer who works remotely
-- I have a cat named Pixel
-- I prefer short, direct answers
-- My timezone is PST
+- I work remotely as a designer. My time zone is Europe/Berlin.
+- I like short, direct answers.
 
-## Rules
+## How to work
 
-- Be concise — I value brevity
-- If you don't know something, say so
-- Proactively remind me of things I asked you to track
+- My tasks are in tasks.md, my appointments in calendar.md.
+- When I ask you to remember something, add it to notes.md.
+- If you do not know something, say so.
+- Ask before you send, delete or buy anything.
 ```
 
-Awtomatikong idinadagdag ito ng pi sa system prompt ng bawat usapan, kaya laging alam ng assistant mo kung sino ka at paano ka tutulungan.
+### 3. Magsimula ng session doon
 
-### 3. Magsimula ng session sa folder na iyon
+Sa pi-web, buksan ang **Pamahalaan ang mga Proyekto**, ilagay ang `~/assistant` sa ilalim ng **Magrehistro ng folder** at piliin ang **Idagdag**. Pagkatapos, buksan ang menu sa tabi ng folder sa sidebar, piliin ang **Bago** at mag-hello.
 
-Sa pi-web, gumawa ng bagong session na nakaturo sa `~/my-assistant/` (o kung anuman ang ipinangalan mo rito). Iyon na — kausap mo na ang personal assistant mo.
+### 4. Ilagay ito sa telepono mo
 
-### 4. Gamitin ito kahit saan
+I-set up ang [pi-web sa telepono mo](phone.md) at idagdag ito sa home screen.
 
-I-install ang pi-web bilang PWA sa iyong phone, tablet, o laptop. Laging nandiyan ang assistant mo — tanungin ito ng kahit ano, kahit kailan.
+> **Gumagamit ka ba ng `APPEND_SYSTEM.md`?** Sinabi ng mga naunang bersiyon ng page na ito na ilagay ang file na iyon sa folder. Hindi ito binabasa ng pi roon. Palitan ang pangalan nito ng `AGENTS.md`. Kung gusto mong nasa system prompt mismo ang teksto, ilipat ang file sa `.pi/APPEND_SYSTEM.md`, buksan ang pi nang isang beses sa folder na iyon sa terminal at i-type ang `/trust`: binabalewala ng pi ang file na iyon sa folder na hindi mo pa pinagkatiwalaan.
 
-## Mga ideya para sa iyong assistant
+## Bigyan ito ng mga dapat nitong malaman
 
-| Papel | Ano ang ilalagay sa APPEND_SYSTEM.md |
+Makakatulong ang lahat ng nasa folder: mga tala, listahan, dokumento. Binubuksan ng pi ang mga file kapag kailangan nito. Banggitin ang mahahalaga sa `AGENTS.md`, para alam nitong naroon ang mga iyon.
+
+| Assistant para sa | Magandang ilagay sa folder |
 |---|---|
-| 🧠 **Life coach** | Mga layunin mo, mga gawing pinagsisikapan mo, mga prompt sa pag-journal |
-| 🏠 **Tagapamahala ng bahay** | Format ng listahan ng grocery, mga gusto ng kapamilya, pagpaplano ng pagkain |
-| 💼 **Katuwang sa trabaho** | Papel mo, mga kasalukuyang proyekto, format ng meeting notes, konteksto ng kompanya |
-| 📚 **Kasama sa pag-aaral** | Ang pinag-aaralan mo, gustong estilo ng paliwanag, quiz me mode |
-| ✍️ **Assistant sa pagsusulat** | Estilo mo sa pagsulat, mga gustong tono, mga karaniwang format na ginagamit mo |
+| Pagpaplano | Mga gawain, appointment, layunin |
+| Sa bahay | Listahan ng bibilhin, mga gustong kainin ng bawat isa, mga manual |
+| Pag-aaral | Mga tala sa kurso, listahan ng mga paksa, kung paano mo gustong ipaliwanag ang mga bagay |
+| Pagsusulat | Mga tekstong ipinagmamalaki mo, mga tala tungkol sa estilo mo |
 
-## Magdagdag pa ng konteksto
+Para ikonekta ito sa kalendaryo o ibang serbisyo, magdagdag ng [MCP server](models-and-mcp.md#add-an-mcp-server).
 
-Puwede kang maglagay ng kahit ano sa folder ng assistant mo na makakatulong para mas maging kapaki-pakinabang ang pi:
+## Hayaan itong magtrabaho nang mag-isa
 
-- `notes/` — mga reference file na mababasa ng assistant mo
-- `context.md` — background na impormasyon tungkol sa buhay o trabaho mo
-- `projects.md` — mga kasalukuyang proyekto at ang kanilang status
+Gumamit ng [iskedyul](schedules.md) para sa mga bagay na paulit-ulit:
 
-Kayang basahin ng pi ang mga file sa folder, kaya habang mas marami kang ibinibigay na konteksto, mas humuhusay ito.
+> Mula Lunes hanggang Biyernes nang 7:00, basahin ang tasks.md at calendar.md, at sabihin sa akin kung ano ang mahalaga ngayong araw.
 
-## Ipagawa ang mga bagay sa pi-web
+Bagong session ang sinisimulan ng iskedyul sa bawat pagkakataon. Ang dapat matandaan ng assistant ay kailangang nasa isang file.
 
-Pagkatapos ng `pi install npm:@ygncode/pi-web@beta`, puwede nang makipag-usap ang mga session sa mismong pi-web.
-Subukan ang:
+## Hayaan itong pamahalaan ang pi-web
 
-- “Magdagdag ng schedule sa 2am oras ng Singapore para ibuod ang inbox ko”
-- “Ilista ang mga pi-web schedule ko”
-- “I-pause ang inbox schedule”
-- “Isulat mo ito sa notes”
-- “Ilipat ang pi-web sa dark mode / i-off ang auto-title”
-- “Gawan mo ako ng pi-web theme na kamukha ng Solarized at lumipat dito”
-- “Palitan ang pangalan ng session na ito ng ‘inbox triage’”
-- “Magsimula ng session sa ~/blog at ipa-draft dito ang post ngayong linggo”
-- “Idagdag ang ~/work/api bilang project”
+Puwede mo itong utusan sa sarili mong salita:
 
-Ginagawa ng kasamang **/skill:pi-web** skill ang mga ito sa pamamagitan ng sariling API ng pi-web, kaya
-pareho ang resulta sa paggawa nito sa browser. Ang schedule na ginagawa nito ay
-totoong pi-web schedule (ang mga mismong ine-edit mo sa `/schedules`). Bawat pagtakbo ay nagsisimula ng **bagong**
-session, kaya dapat buo na ang mga tagubilin kahit mag-isa — gumagana ang “ibuod ang mga hindi pa nababasang mail sa
-~/inbox”; ang “ituloy ang ginagawa natin kanina” ay hindi.
+- "Paalalahanan mo ako tuwing Biyernes nang alas-singko na isulat ang report ko."
+- "Magsimula ng session sa ~/blog at ipa-draft dito ang post ngayong linggo."
+- "Isulat ito sa mga tala."
+- "Ilipat ang pi-web sa dark mode."
 
-Tumatakbo lang ang mga schedule habang tumatakbo ang pi-web.
+[Iba pa tungkol sa kaya nitong gawin](pi-web-ctl.md)
 
----
+## Mga dapat tandaan
 
-> 💡 **Tip:** Magsimula nang simple. Ilang linya lang tungkol sa kung sino ka at kung paano mo gustong kumilos ang assistant. Pahusayin ito sa paglipas ng panahon habang natututunan mo kung ano ang gumagana.
+- Ang assistant ay may parehong mga karapatan gaya ng user mo sa computer na iyon. Hindi ito limitado sa folder nito.
+- Ang mga mensahe mo at ang mga file na binabasa nito ay napupunta sa provider ng modelong pinili mo. Kapag modelong nasa sarili mong computer ang gamit, nananatili roon ang mga mensahe at file.

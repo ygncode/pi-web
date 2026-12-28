@@ -1,103 +1,81 @@
-# pi-web als dein persönlicher Assistent
+# Mach pi zu deinem persönlichen Assistenten
 
-pi-web ist nicht nur zum Programmieren da – du kannst es in einen **persönlichen KI-Assistenten** verwandeln, der auf deinem Computer lebt, so als hättest du dein eigenes OpenClaw oder Hermes.
+pi kann mehr als Code schreiben. Gib pi einen eigenen Ordner und eine Beschreibung seiner Aufgabe, und du hast einen Assistenten, der auf deinem Computer läuft, das Modell deiner Wahl nutzt und sich vom Handy aus bedienen lässt.
 
-## So funktioniert es
+## So richtest du ihn ein
 
-Du legst auf deinem Rechner einen eigenen Ordner an – dort wohnt dein Assistent. Darin legst du eine Datei `APPEND_SYSTEM.md` ab, die festlegt, wer dein Assistent ist, was er weiß und wie er sich verhält. pi-web gibt dir eine schöne Chat-Oberfläche, um von jedem Gerät aus mit ihm zu sprechen.
+### 1. Lege einen Ordner an
 
-## Schritt für Schritt
-
-### 1. Lege den Ordner für deinen Assistenten an
-
-Wähle einen Ordner auf deinem Computer. Zum Beispiel:
-
-```
-~/my-assistant/
+```bash
+mkdir ~/assistant
 ```
 
-### 2. Definiere deinen Assistenten
+### 2. Beschreibe deinen Assistenten
 
-Erstelle in diesem Ordner eine Datei `APPEND_SYSTEM.md`. Hier sagst du pi, wer dein Assistent ist:
+Erstelle in diesem Ordner eine Datei namens `AGENTS.md`. pi liest sie dort zu Beginn jeder Sitzung.
 
 ```markdown
-# My Personal Assistant
+# My assistant
 
-You are Jarvis, my personal AI assistant. You help me with:
-
-- Daily planning and reminders
-- Research and summarization
-- Drafting emails and messages
-- Brainstorming ideas
-- Keeping track of things I mention
+You are my personal assistant. You help me plan my days, draft messages
+and remember things.
 
 ## About me
 
-- I'm a software engineer who works remotely
-- I have a cat named Pixel
-- I prefer short, direct answers
-- My timezone is PST
+- I work remotely as a designer. My time zone is Europe/Berlin.
+- I like short, direct answers.
 
-## Rules
+## How to work
 
-- Be concise — I value brevity
-- If you don't know something, say so
-- Proactively remind me of things I asked you to track
+- My tasks are in tasks.md, my appointments in calendar.md.
+- When I ask you to remember something, add it to notes.md.
+- If you do not know something, say so.
+- Ask before you send, delete or buy anything.
 ```
 
-pi hängt diese Datei automatisch an den System-Prompt jeder Unterhaltung an, sodass dein Assistent immer weiß, wer du bist und wie er helfen kann.
+### 3. Starte dort eine Sitzung
 
-### 3. Starte eine Sitzung in diesem Ordner
+Öffne in pi-web **Projekte verwalten**, gib unter **Ordner registrieren** `~/assistant` ein und wähle **Hinzufügen**. Öffne dann in der Seitenleiste das Menü neben dem Ordner, wähle **Neu** und sag Hallo.
 
-Erstelle in pi-web eine neue Sitzung, die auf `~/my-assistant/` zeigt (oder wie auch immer du den Ordner genannt hast). Das war's – du sprichst jetzt mit deinem persönlichen Assistenten.
+### 4. Bring ihn auf dein Handy
 
-### 4. Nutze ihn von überall
+Richte [pi-web auf deinem Handy](phone.md) ein und füge es zum Startbildschirm hinzu.
 
-Installiere pi-web als PWA auf deinem Smartphone, Tablet oder Laptop. Dein Assistent ist immer da – frag ihn alles, jederzeit.
+> **Verwendest du `APPEND_SYSTEM.md`?** Frühere Versionen dieser Seite haben dir gesagt, du sollst diese Datei in den Ordner legen. Dort liest pi sie nicht. Benenne sie in `AGENTS.md` um. Wenn du den Text direkt im System-Prompt haben willst, verschiebe die Datei nach `.pi/APPEND_SYSTEM.md`, öffne pi einmal in einem Terminal in diesem Ordner und gib `/trust` ein: In einem Ordner, dem du nicht vertraut hast, ignoriert pi diese Datei.
 
-## Ideen für deinen Assistenten
+## Gib ihm Wissen mit
 
-| Rolle | Was in APPEND_SYSTEM.md gehört |
+Alles im Ordner kann helfen: Notizen, Listen, Dokumente. pi öffnet die Dateien, wenn es sie braucht. Nenne die wichtigen in `AGENTS.md`, damit pi weiß, dass es sie gibt.
+
+| Assistent für | Das gehört gut in den Ordner |
 |---|---|
-| 🧠 **Life-Coach** | Deine Ziele, Gewohnheiten, an denen du arbeitest, Anregungen zum Tagebuchschreiben |
-| 🏠 **Haushaltsmanager** | Format der Einkaufsliste, Vorlieben der Familienmitglieder, Essensplanung |
-| 💼 **Arbeitskollege** | Deine Rolle, aktuelle Projekte, Format für Besprechungsnotizen, Firmenkontext |
-| 📚 **Lernpartner** | Was du gerade lernst, bevorzugter Erklärstil, Abfragemodus |
-| ✍️ **Schreibassistent** | Dein Schreibstil, bevorzugter Tonfall, häufig genutzte Formate |
+| Planung | Aufgaben, Termine, Ziele |
+| Den Haushalt | Einkaufsliste, was alle gern essen, Bedienungsanleitungen |
+| Das Lernen | Kursnotizen, eine Liste der Themen, wie du Dinge erklärt haben möchtest |
+| Das Schreiben | Texte, auf die du stolz bist, Notizen zu deinem Stil |
 
-## Mehr Kontext hinzufügen
+Um ihn mit einem Kalender oder einem anderen Dienst zu verbinden, füge einen [MCP-Server](models-and-mcp.md#add-an-mcp-server) hinzu.
 
-Du kannst alles in den Ordner deines Assistenten legen, was pi nützlicher macht:
+## Lass ihn selbstständig arbeiten
 
-- `notes/` — Referenzdateien, die dein Assistent lesen kann
-- `context.md` — Hintergrundinformationen über dein Leben oder deine Arbeit
-- `projects.md` — aktuelle Projekte und ihr Status
+Nutze einen [Zeitplan](schedules.md) für Dinge, die sich wiederholen:
 
-pi kann Dateien in diesem Ordner lesen – je mehr Kontext du ihm gibst, desto besser wird er.
+> Lies jeden Tag von Montag bis Freitag um 7:00 Uhr tasks.md und calendar.md und sag mir, was heute wichtig ist.
 
-## Bitte pi-web, Dinge zu erledigen
+Ein Zeitplan startet jedes Mal eine neue Sitzung. Was sich der Assistent merken soll, muss in einer Datei stehen.
 
-Nach `pi install npm:@ygncode/pi-web@beta` können Sitzungen mit pi-web selbst sprechen.
-Probiere zum Beispiel:
+## Lass ihn pi-web verwalten
 
-- „Lege für 2 Uhr Singapur-Zeit einen Zeitplan an, der meinen Posteingang zusammenfasst“
-- „Zeige meine pi-web-Zeitpläne an“
-- „Pausiere den Posteingang-Zeitplan“
-- „Schreib das in die Notizen“
-- „Schalte pi-web in den Dunkelmodus / deaktiviere den automatischen Titel“
-- „Erstelle mir ein pi-web-Theme, das wie Solarized aussieht, und wechsle dorthin“
-- „Benenne diese Sitzung in ‚Posteingang-Triage‘ um“
-- „Starte eine Sitzung in ~/blog und bitte sie, den Beitrag dieser Woche zu entwerfen“
-- „Füge ~/work/api als Projekt hinzu“
+Du kannst ihn mit deinen eigenen Worten darum bitten:
 
-Der mitgelieferte Skill **/skill:pi-web** erledigt das über die eigene API von pi-web, sodass
-das Ergebnis dasselbe ist, als würdest du es im Browser tun. Ein Zeitplan, den er anlegt, ist ein
-echter pi-web-Zeitplan (dieselben, die du unter `/schedules` bearbeitest). Jede Ausführung startet eine **neue**
-Sitzung, daher müssen die Anweisungen für sich allein verständlich sein – „fasse ungelesene E-Mails in
-~/inbox zusammen“ funktioniert; „mach weiter, womit wir gerade beschäftigt waren“ nicht.
+- „Erinnere mich jeden Freitag um fünf daran, meinen Bericht zu schreiben.“
+- „Starte eine Sitzung in ~/blog und bitte dort um einen Entwurf für den Beitrag dieser Woche.“
+- „Schreib das in die Notizen.“
+- „Stell pi-web auf den dunklen Modus um.“
 
-Zeitpläne laufen nur, während pi-web läuft.
+[Mehr darüber, was er kann](pi-web-ctl.md)
 
----
+## Was du beachten solltest
 
-> 💡 **Tipp:** Fang einfach an. Nur ein paar Zeilen darüber, wer du bist und wie sich der Assistent verhalten soll. Verfeinere das nach und nach, während du herausfindest, was funktioniert.
+- Der Assistent hat auf diesem Computer dieselben Rechte wie dein Benutzer. Er ist nicht auf seinen Ordner beschränkt.
+- Deine Nachrichten und die Dateien, die er liest, gehen an den Anbieter des Modells, das du gewählt hast. Bei einem Modell auf deinem eigenen Computer bleiben sie dort.

@@ -1,53 +1,131 @@
 {
-  "text": "远程控制你的 pi 编程智能体",
-  "tagline": "一款精美的 pi 网页界面和 PWA — 在任何设备、任何浏览器上浏览、阅读并继续你的 AI 编程会话。",
+  "title": "pi-web：在浏览器和手机上使用编程智能体 pi",
+  "description": "pi-web 是为编程智能体 pi 打造的免费开源网页界面。在手机或另一台电脑上，用任意浏览器查看、继续和新建 pi 会话。",
+  "text": "把编程智能体 pi 带在身边",
+  "tagline": "pi-web 是 pi 的网页界面。在办公桌前开始工作，在手机上跟进进展，并在一个页面上使用所有电脑上的 pi。",
+  "install": "pi install npm:@ygncode/pi-web@beta",
+  "installNote": "免费开源。支持 macOS、Linux 和 Windows。",
   "actions": [
     {
-      "theme": "brand",
-      "text": "快速开始",
+      "text": "快速上手",
       "to": "guide"
     },
     {
-      "theme": "alt",
-      "text": "安装",
-      "to": "install"
-    },
-    {
-      "theme": "alt",
       "text": "在 GitHub 上查看",
       "link": "https://github.com/ygncode/pi-web"
     }
   ],
-  "features": [
+  "demo": {
+    "desktop": "在 pi-web 中发送一条消息，回答的各个步骤逐一显示在右侧面板中",
+    "phone": "在手机上从列表打开一个会话，发送一条消息，随后显示回答的各个步骤"
+  },
+  "sections": [
     {
-      "icon": "📱",
-      "title": "随时随地继续",
-      "details": "在手机、平板或另一台电脑上继续会话。无需 SSH,无需 Termius — 打开浏览器即可。"
+      "title": "先看回答，每一步点一下即可查看",
+      "text": "pi 在回答之前会做大量的读取、运行和编辑。pi-web 用一行概括每次运行。想看命令、修改内容和出错的地方时，点开即可。",
+      "link_text": "跟进工作进展",
+      "to": "follow-work",
+      "alt": "电脑和手机上显示的一次运行的步骤：搜索、编辑、一次失败的测试及其修复",
+      "pictures": [
+        "steps",
+        "phone-steps"
+      ]
     },
     {
-      "icon": "🗂️",
-      "title": "多会话工作区",
-      "details": "在一个会话中启动任务,同时观看另一个会话的实时输出。按项目浏览,按名称搜索,快速找到所需内容。"
+      "title": "会话随身带",
+      "text": "扫码即可在手机上打开当前会话。将 pi-web 添加到主屏幕，pi 完成时会收到通知，随时随地都能回复。",
+      "link_text": "在手机上使用 pi",
+      "to": "phone",
+      "pictures": [
+        "phone",
+        "phone-projects",
+        "phone-machines"
+      ],
+      "alt": "手机上的 pi-web：聊天界面、项目列表，以及两台机器上的项目"
     },
     {
-      "icon": "🔓",
-      "title": "开源且不限模型",
-      "details": "pi 完全开源,且不依赖特定提供商。任选模型,随时切换 — 你不会被某一家供应商锁定。"
+      "title": "提交前先审查代码",
+      "text": "查看改动内容，对某一行发表评论，再把审查意见发给 pi。然后在同一页面让它提交代码并创建拉取请求。",
+      "link_text": "审查改动",
+      "to": "review-changes",
+      "video": "review",
+      "alt": "在一行改动上写下评论，将审查意见发给 pi，pi 随即修复代码"
     },
     {
-      "icon": "🔒",
-      "title": "安全的远程访问",
-      "details": "内置令牌认证,让你可以放心地在局域网内或通过 Tailscale 开放访问。"
+      "title": "一个会话管理其余会话",
+      "text": "把多项任务交给一个会话。它为每项任务各开一个会话，检查它们的成果，再向你汇报。",
+      "link_text": "让会话协同工作",
+      "to": "manage-sessions",
+      "video": "sessions",
+      "alt": "一个会话在各自的文件夹中启动另外两个会话。两者完成后汇报结果，由第一个会话检查它们的工作"
     },
     {
-      "icon": "📤",
-      "title": "保留你的会话",
-      "details": "将任意会话下载为 JSONL。"
+      "title": "所有电脑，一个侧边栏",
+      "text": "通过 Tailscale 添加笔记本电脑、台式机和家用服务器。每个会话仍在各自的机器上运行，使用那台机器的文件和工具。",
+      "link_text": "连接你的机器",
+      "to": "machines",
+      "picture": "machines",
+      "alt": "一个侧边栏显示两台机器的项目，以及用于在两者之间切换的菜单"
+    }
+  ],
+  "moreTitle": "还有更多日常功能",
+  "more": [
+    {
+      "title": "排队与引导",
+      "text": "pi 工作时就可以写下一条消息。它可以排队等候，也可以立即改变工作方向。",
+      "to": "chat#change-course-while-pi-works"
     },
     {
-      "icon": "🏠",
-      "title": "你的个人 AI 工作区",
-      "details": "像原生 PWA 一样安装,把它变成常驻在你电脑上的个人助手。"
+      "title": "计划任务",
+      "text": "让 pi 在夜里检查备份，或在七点总结你的一天。",
+      "to": "schedules"
+    },
+    {
+      "title": "终端与浏览器",
+      "text": "两边是同一批会话。在一处开始，在另一处继续。",
+      "to": "terminal"
+    },
+    {
+      "title": "pi 生成的文件",
+      "text": "页面、笔记和草稿集中在一个列表中，并可预览。",
+      "to": "follow-work#open-the-files-pi-made"
+    },
+    {
+      "title": "支持 pi 认识的任何模型",
+      "text": "可在会话中途切换模型。通过 MCP 服务器添加工具。",
+      "to": "models-and-mcp"
+    },
+    {
+      "title": "个人助理",
+      "text": "给 pi 一个文件夹和一份职责说明，让它做代码之外的事。",
+      "to": "personal-assistant"
+    }
+  ],
+  "themes": {
+    "title": "挑选你的配色",
+    "text": "应用自带这四种主题，本网站用的也是它们。可以在这里试用。你也可以自己编写，或让 pi 帮你做一个。"
+  },
+  "questionsTitle": "安装之前",
+  "questions": [
+    {
+      "question": "pi 是什么？",
+      "answer": "一款在终端中使用的开源编程智能体，来自 [pi.dev](https://pi.dev)。pi-web 为它增加了网页界面。你需要先有 pi，以及 pi 中某个模型提供商的登录凭据。"
+    },
+    {
+      "question": "pi-web 是官方项目吗？",
+      "answer": "不是。它是一个社区项目，免费，采用 MIT 许可证。"
+    },
+    {
+      "question": "我的代码会传到哪里？",
+      "answer": "代码保存在你的电脑上。pi 会把为完成任务而读取的内容发送给你所选模型的提供商，这与在终端中使用时一样。pi-web 没有服务器，也不收集使用数据。[进一步了解安全性](/security)"
+    },
+    {
+      "question": "需要 Tailscale 吗？",
+      "answer": "只有在其他设备上打开 pi-web 时才需要。这是最简单的安全方式。局域网或 SSH 隧道也可以。[比较各种方式](/remote-access)"
+    },
+    {
+      "question": "它开发完成了吗？",
+      "answer": "目前处于测试阶段。新版本发布频繁，有些功能可能会出问题。"
     }
   ]
 }

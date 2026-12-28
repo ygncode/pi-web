@@ -1,44 +1,81 @@
-<h1 align="center">pi-web (Remote Control Your Pi)</h1>
+<h1 align="center">pi-web</h1>
 
 <div align="center">
 
 [![GitHub stars](https://img.shields.io/github/stars/ygncode/pi-web?style=flat&logo=github&label=stars&cacheSeconds=86400)](https://github.com/ygncode/pi-web/stargazers)
-[![npm downloads](https://img.shields.io/npm/dt/@ygncode/pi-web?label=downloads&color=2ea043)](https://www.npmjs.com/package/@ygncode/pi-web)
+[![npm downloads](https://img.shields.io/npm/dw/@ygncode/pi-web?label=downloads/wk&color=2ea043)](https://www.npmjs.com/package/@ygncode/pi-web)
 [![license MIT](https://img.shields.io/npm/l/@ygncode/pi-web?label=license&color=0a7bbb)](../../LICENSE)
 [![Telegram](https://img.shields.io/badge/Telegram-Join-26A5E4?logo=telegram&logoColor=white)](https://t.me/+NJvFOTTa0wNjNTc9)
-![platform](https://img.shields.io/badge/platform-macOS%20%7C%20Linux-555)
+![platform](https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-555)
 
 [English](../../README.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [中文](README.zh.md) · [日本語](README.ja.md) · [Bahasa Indonesia](README.id.md) · [Bahasa Melayu](README.ms.md) · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · [Filipino](README.fil.md) · [မြန်မာ](README.my.md) · **ភាសាខ្មែរ** · [ລາວ](README.lo.md)
 
 </div>
 
-<div align="center">
+pi-web គឺជាចំណុចប្រទាក់គេហទំព័រ (web interface) សម្រាប់ [pi](https://pi.dev) ដែលជាភ្នាក់ងារសរសេរកូដប្រភពបើកចំហ។ វាដំណើរការលើកុំព្យូទ័ររបស់អ្នក នៅក្បែរ pi។ អាន បន្ត និងចាប់ផ្តើមវគ្គ pi របស់អ្នកនៅក្នុងកម្មវិធីរុករក លើទូរស័ព្ទរបស់អ្នក ឬលើកុំព្យូទ័រផ្សេងទៀត។
 
-បញ្ជា [pi](https://pi.dev) coding agent របស់អ្នកពីទូរសព្ទ ថេប្លេត ឬកុំព្យូទ័រយួរដៃ — ពីគ្រប់ទីកន្លែងក្នុងបណ្ដាញរបស់អ្នក ឬពីចម្ងាយតាមរយៈ Tailscale។
+<a href="https://ygncode.github.io/pi-web/">
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="../assets/media/run-readme-light.webp" />
+    <img src="../assets/media/run-readme-dark.webp" width="100%" alt="A message is sent in pi-web, and the steps of the answer appear one by one in a panel on the right" />
+  </picture>
+</a>
 
-វាជា PWA ពេញលេញ ដូច្នេះអ្នកអាចដំឡើងវា ហើយប្រើវាដូចកម្មវិធីដើមនៅលើឧបករណ៍ណាក៏បាន។ ចាត់ទុកវាជាកន្លែងធ្វើការ AI ផ្ទាល់ខ្លួនរបស់អ្នក — ដូច Cowork របស់ Claude ដែរ ប៉ុន្តែប្រើម៉ូដែលផ្សេងៗគ្នាបាន — ជជែកជាមួយម៉ូដែលជាច្រើន សរសេរកូដពីទូរសព្ទ ឬប្រែក្លាយវាទៅជា[ជំនួយការផ្ទាល់ខ្លួន](../en/personal-assistant.md)ដែលស្ថិតនៅលើម៉ាស៊ីនរបស់អ្នក។
-
-កែវាតាមចិត្តអ្នក៖ ប្ដូររូបរាង និងពុម្ពអក្សរ ហើយប្រើវាជាភាសារបស់អ្នក — pi-web មានភាសាជាច្រើនភ្ជាប់មកជាមួយ ហើយអ្នកអាចបន្ថែមភាសាផ្ទាល់ខ្លួនបាន។ មុខងារថ្មីៗនឹងមានបន្ថែមទៀត ប៉ុន្តែវានឹងមិនធ្វើឱ្យកម្មវិធីធំស្មុគស្មាញឡើយ៖ អ្វីដែលអ្នកមិនត្រូវការ អាចបិទបាននៅក្នុងការកំណត់។
-
-</div>
+**[គេហទំព័រ](https://ygncode.github.io/pi-web/)** · **[ឯកសារណែនាំ](https://ygncode.github.io/pi-web/guide)** · **[ក្រុម Telegram](https://t.me/+NJvFOTTa0wNjNTc9)**
 
 > [!WARNING]
-> បច្ចុប្បន្ន pi-web ស្ថិតក្នុងដំណាក់កាល **beta**។ អ្វីៗនឹងផ្លាស់ប្ដូរ ហើយអាចខូចដំណើរការ!
+> pi-web កំពុងស្ថិតក្នុងដំណាក់កាល **beta**។ អ្វីៗអាចផ្លាស់ប្តូរ ហើយពេលខ្លះអាចមានបញ្ហា។
 
-> [!TIP]
-> ទើបមកដល់ថ្មីមែនទេ? **[អានមគ្គុទ្ទេសក៍អ្នកប្រើ →](../en/README.md)** ដើម្បីស្វែងយល់ពេញលេញអំពីមុខងារ ជំហានដំឡើង និងគន្លឹះនានា។ ([ភាសាផ្សេងទៀត →](../README.md))
+## ការដំឡើង
 
-## រូបថតអេក្រង់
+អ្នកត្រូវការ [pi](https://pi.dev)។ បន្ទាប់មកដំណើរការ៖
 
-<div align="center">
-  <img src="../assets/pi-web-desktop-screenshot.png" alt="Desktop" width="90%" /><br />
-  <em>កុំព្យូទ័រ</em>
-  <br /><br />
-  <img src="../assets/pi-web-mobile-screenshot.png" alt="Mobile" width="90%" /><br />
-  <em>ទូរសព្ទ</em>
-</div>
+```bash
+pi install npm:@ygncode/pi-web@beta
+```
 
-## របៀបដែលផ្នែកនីមួយៗដំណើរការជាមួយគ្នា
+pi-web នឹងចាប់ផ្តើមដំណើរការ ហើយចាប់ផ្តើមម្តងទៀតរាល់ពេលចូលប្រព័ន្ធ។ **សម្រាប់ npm 12,** ចាប់ផ្តើម pi ហើយវាយ `/pi-web install` ម្តង។ ពិនិត្យមើលដោយប្រើ `npm -v`។ [ហេតុអ្វី](../en/install.md#with-npm-12)
+
+បើក `http://127.0.0.1:31415` ឬវាយ `/web` ក្នុង pi។ វាដំណើរការលើ macOS, Linux និង Windows។ [វិធីដំឡើងផ្សេងទៀត](../en/install.md)
+
+**លើទូរស័ព្ទរបស់អ្នក៖** ភ្ជាប់ឧបករណ៍ទាំងពីរទៅ [Tailscale](https://tailscale.com) វាយ `/remote` ក្នុង pi ហើយស្កេនកូដ។ [ជំហានម្តងមួយៗ](../en/phone.md)
+
+> [!CAUTION]
+> អ្នកណាដែលអាចបើក pi-web របស់អ្នក អាចដំណើរការពាក្យបញ្ជាលើកុំព្យូទ័ររបស់អ្នកបាន។ តាមលំនាំដើម មានតែកុំព្យូទ័រផ្ទាល់ប៉ុណ្ណោះដែលអាចបើកបាន។ [អានអំពីសុវត្ថិភាព](../en/security.md) មុនពេលអ្នកផ្លាស់ប្តូរការកំណត់នោះ។
+
+## អ្វីដែលវាធ្វើបាន
+
+- **[បង្ហាញចម្លើយជាមុន។](../en/follow-work.md)** រាល់ការដំណើរការការងាររបស់ភ្នាក់ងារគឺជាបន្ទាត់មួយ។ បើកវាដើម្បីមើលរាល់ពាក្យបញ្ជា ការកែសម្រួល និងការគិត។
+- **[ដំណើរការលើទូរស័ព្ទរបស់អ្នក។](../en/phone.md)** បន្ថែមវាទៅអេក្រង់ដើម ហើយទទួលការជូនដំណឹងនៅពេល pi ធ្វើរួច។
+- **[អនុញ្ញាតឱ្យអ្នកប្តូរទិសដៅ។](../en/chat.md)** ដាក់សារបន្ទាប់ក្នុងជួរ ឬកែសម្រួលទិសដៅខណៈពេល pi កំពុងដំណើរការ។ បន្ថែមរូបភាព ឯកសារ និងពាក្យបញ្ជា។
+- **[ពិនិត្យកូដឡើងវិញ។](../en/review-changes.md)** បញ្ចេញមតិលើបន្ទាត់នៃ diff ផ្ញើការពិនិត្យទៅ pi រួច commit និងបើក pull request។
+- **[ភ្ជាប់កុំព្យូទ័ររបស់អ្នក។](../en/machines.md)** វគ្គទាំងអស់នៃម៉ាស៊ីនរបស់អ្នកនៅក្នុងរបារចំហៀងតែមួយ។
+- **[អនុញ្ញាតឱ្យវគ្គមួយគ្រប់គ្រងវគ្គផ្សេងទៀត។](../en/manage-sessions.md)** ផ្តល់ការងារជាច្រើនដល់វា។ វានឹងចាប់ផ្តើមវគ្គមួយសម្រាប់ការងារនីមួយៗ ពិនិត្យការងារ និងរាយការណ៍មកអ្នក។
+- **[ដំណើរការតាមកាលវិភាគ។](../en/schedules.md)** ផ្ញើសំណើរាល់ព្រឹក ឬតាមរយៈ cron expression។
+- **[ចែករំលែកវគ្គជាមួយ terminal។](../en/terminal.md)** ចាប់ផ្តើមក្នុងមួយ បន្តក្នុងមួយទៀត។
+- **[ទទួលបញ្ជាពី pi។](../en/pi-web-ctl.md)** "Start a session in ~/blog", "switch to dark mode"៖ គ្រាន់តែសួរ។
+- **[រចនាប័ទ្មតាមចិត្តអ្នក។](../en/customize.md)** ស្បែកផ្ទាល់ខ្លួន ពុម្ពអក្សរ និង 14 ភាសា។
+
+## រូបភាពអេក្រង់
+
+| ពិនិត្យការផ្លាស់ប្តូរ | ម៉ាស៊ីនទាំងអស់ក្នុងរបារចំហៀងតែមួយ |
+|---|---|
+| ![ឯកសារពីរដែលបានផ្លាស់ប្តូរនៅក្បែរគ្នា ជាមួយមតិយោបល់លើបន្ទាត់មួយ](../assets/media/diff-dark.webp) | ![គម្រោងនៃម៉ាស៊ីនពីរក្នុងរបារចំហៀងតែមួយ](../assets/media/machines-dark.webp) |
+| **កាលវិភាគ** | **ឯកសារដែល pi បានបង្កើត** |
+| ![កាលវិភាគបីជាមួយពេលដំណើរការបន្ទាប់](../assets/media/schedules-light.webp) | ![ការមើលជាមុននៃទំព័រ HTML ដែល pi បានបង្កើត](../assets/media/artifacts-light.webp) |
+
+![pi-web លើទូរស័ព្ទ៖ ការជជែក ជំហាននៃការដំណើរការ និងបញ្ជីគម្រោង](../assets/pi-web-mobile-screenshot.png)
+
+## ពាក្យបញ្ជាក្នុង pi
+
+| ពាក្យបញ្ជា | អ្វីដែលវាធ្វើ |
+|---|---|
+| `/web` | បើកវគ្គបច្ចុប្បន្ននៅក្នុងកម្មវិធីរុករក |
+| `/remote` | បង្ហាញកូដដើម្បីបើកវាលើទូរស័ព្ទរបស់អ្នក |
+| `/pi-web` | បង្ហាញស្ថានភាព។ `/pi-web help` រាយបញ្ជីពាក្យបញ្ជារង៖ start, stop, restart, install, update, uninstall, token និងផ្សេងទៀត |
+| `/refresh` | ផ្ទុកសារពីកម្មវិធីរុករកចូលទៅក្នុងវគ្គ terminal |
+
+## របៀបដែលវាដំណើរការ
 
 ```
  pi (terminal)                 Browser (phone / tablet / laptop)
@@ -54,70 +91,21 @@
              chat worker)                           via MagicDNS)
 ```
 
-- **pi** សរសេរការសន្ទនាជា JSONL ទៅក្នុង `~/.pi/agent/sessions/` ខណៈពេលវាកំពុងធ្វើការ។
-- **pi-web** គឺជាម៉ាស៊ីនមេ Go ដែលអានឯកសារទាំងនោះ បង្ហាញវានៅក្នុងកម្មវិធីរុករក និងផ្សាយបច្ចុប្បន្នភាពផ្ទាល់តាមរយៈ SSE។
-- worker **pi --mode rpc** ទទួលបន្ទុកការជជែកដែលចាប់ផ្ដើមពីកម្មវិធីរុករក — មួយសម្រាប់សម័យនីមួយៗ ហើយត្រូវបានបិទបន្ទាប់ពីទំនេរ 10 នាទី។
-- **fsnotify** តាមដានថតសម័យ ដើម្បីឱ្យកម្មវិធីរុករកផ្ទុកឡើងវិញក្នុងរយៈពេលប៉ុន្មានមិល្លីវិនាទី បន្ទាប់ពីមានលទ្ធផលថ្មី។
-- **Tailscale Serve** ផ្សព្វផ្សាយម៉ាស៊ីនមេ localhost ជា HTTPS endpoint នៅលើ tailnet របស់អ្នក។
+- **pi** សរសេរវគ្គនីមួយៗទៅក្នុងឯកសារមួយនៅក្នុង `~/.pi/agent/sessions/`។ pi-web អានឯកសារដូចគ្នា ដូច្នេះ terminal និងកម្មវិធីរុករកបង្ហាញវគ្គដូចគ្នា។
+- សម្រាប់វគ្គនីមួយៗដែលអ្នកជជែកក្នុងកម្មវិធីរុករក pi-web ចាប់ផ្តើមដំណើរការ **`pi --mode rpc`** មួយ។ ដំណើរការដែលមិនសកម្មនឹងបញ្ចប់បន្ទាប់ពី 10 នាទី។
+- **Tailscale Serve** ផ្តល់ឱ្យ pi-web នូវអាសយដ្ឋាន HTTPS ដែលមានតែឧបករណ៍ផ្ទាល់ខ្លួនរបស់អ្នកប៉ុណ្ណោះអាចបើកបាន។
 
-## ការដំឡើង
+[ស្ថាបត្យកម្ម](../../docs/architecture/README.md) · [ការកំណត់រចនាសម្ព័ន្ធ](../en/configuration.md)
 
-```bash
-pi install npm:@ygncode/pi-web@beta
-```
+## ជំនួយ
 
-រួចរាល់ហើយ — វាទាញយក binary ដែលត្រូវនឹងម៉ាស៊ីនរបស់អ្នក រៀបចំការចាប់ផ្ដើមស្វ័យប្រវត្តិ និងចុះឈ្មោះពាក្យបញ្ជា `/web`, `/pi-web`, `/remote` និង `/refresh`។
+ចាប់ផ្តើមជាមួយ [ការដោះស្រាយបញ្ហា](../en/troubleshooting.md)។ សួរនៅក្នុង [ក្រុម Telegram](https://t.me/+NJvFOTTa0wNjNTc9) ឬ [បើកបញ្ហាថ្មី](https://github.com/ygncode/pi-web/issues)។
 
-ពេលដំឡើងរួច សូមបើក `http://127.0.0.1:31415` ក្នុងកម្មវិធីរុករករបស់អ្នក។ ពី pi សូមប្រើ `/web` ដើម្បីបើកសម័យបច្ចុប្បន្នក្នុងកម្មវិធីរុករកភ្លាមៗ។ ប្រសិនបើ Tailscale កំពុងដំណើរការលើម៉ាស៊ីនរបស់អ្នក pi-web នឹងផ្សព្វផ្សាយ HTTPS endpoint នៅលើ tailnet របស់អ្នកដោយស្វ័យប្រវត្តិ — ប្រើ `/remote` ពី pi ដើម្បីទទួលបានកូដ QR និង URL សម្រាប់ឧបករណ៍ណាមួយនៅលើ tailnet របស់អ្នក។
-
-> **ការចូលប្រើពីចម្ងាយលើ macOS៖** ដំឡើង និងបើក Tailscale ដោយផ្ទាល់ យល់ព្រមលើសំណើសុំសិទ្ធិអ្នកគ្រប់គ្រង រួចចូលគណនី។ បន្ទាប់មកដំណើរការ `/pi-web restart` រួច `/remote`។
-
-សម្រាប់ការដំឡើងដោយដៃ ការទាញយក binary ឬការ build ពីកូដប្រភព សូមមើល [user-docs/install.md](../en/install.md)។
-
-## ម៉ាស៊ីនច្រើន
-
-pi-web មួយក៏អាចប្រើសម័យ pi នៅលើម៉ាស៊ីនផ្សេងទៀតរបស់អ្នកតាមរយៈ Tailscale បានដែរ៖ បន្ថែមម៉ាស៊ីនទាំងនោះនៅក្រោម **ការកំណត់ → ម៉ាស៊ីន** រួចមើលគម្រោង និងសម័យរបស់ម៉ាស៊ីនទាំងអស់ក្នុងរបារចំហៀងតែមួយ ឬជ្រើសរើសម៉ាស៊ីនមួយពីផ្នែកក្បាល។ **ការកំណត់** នៅលើ pi-web នោះគ្រប់គ្រងម៉ាស៊ីនទាំងអស់។ សូមមើល[របៀបរៀបចំវា](../en/install.md#use-your-other-machines)។
-
-> [!WARNING]
-> អ្នកណាក៏ដោយដែលអាចប្រើ pi-web មួយ អាចដំណើរការពាក្យបញ្ជានៅលើគ្រប់ម៉ាស៊ីនដែលបានបន្ថែមទៅក្នុងវា។
-
-## ការរួមបញ្ចូលជាមួយ Pi
-
-បន្ទាប់ពី `pi install npm:@ygncode/pi-web@beta` អ្នកនឹងទទួលបាន៖
-
-| ពាក្យបញ្ជា | អ្វីដែលវាធ្វើ |
-|---------|--------------|
-| `/web` | បើកសម័យបច្ចុប្បន្នក្នុងកម្មវិធីរុករករបស់អ្នក (ស្គាល់ SSH៖ រំលងការបើកកម្មវិធីរុករក ហើយបង្ហាញតែ URL) |
-| `/pi-web` | បង្ហាញស្ថានភាព កំណែ ឬទីតាំង binary; ចាប់ផ្ដើម/បញ្ឈប់/ចាប់ផ្ដើមម៉ាស៊ីនមេឡើងវិញ; បង្ហាញ ឬកំណត់ access token; ធ្វើបច្ចុប្បន្នភាព (`/pi-web help` រាយពាក្យបញ្ជារង) |
-| `/remote` | បង្ហាញកូដ QR និង URL សម្រាប់ការចូលប្រើពីចម្ងាយតាមរយៈ Tailscale |
-| `/refresh` | ទាញសារថ្មីៗដែលបានសរសេរពីកម្មវិធីរុករកពីចម្ងាយ ត្រឡប់មកក្នុងសម័យ terminal វិញ |
-
-**ការដាក់ចំណងជើងស្វ័យប្រវត្តិ**សម្រាប់សម័យ មានស្រាប់នៅក្នុង pi-web ហើយកំណត់រចនាសម្ព័ន្ធបាននៅលើទំព័រ `/settings`។ វា**បើកតាមលំនាំដើម** ហើយដាក់ឈ្មោះសម័យដោយស្វ័យប្រវត្តិ។ អ្នកអាចជ្រើសរើស៖
-
-- **ពេលណាត្រូវដាក់ចំណងជើង** — ម្ដងក្នុងមួយសម័យ ឬរាល់ពេលមានសារថ្មី (លំនាំដើម)។
-- **ម៉ូដែលដាក់ចំណងជើង** — តាមលំនាំដើមប្រើ**វិធីវិភាគពាក្យដែលមានស្រាប់ (គ្មាន AI)** ដែលឥតគិតថ្លៃ និងរហ័សភ្លាមៗ ឬជ្រើសរើសម៉ូដែលមួយ (ឧ. ម៉ូដែលតូច/លឿន) ដើម្បីបានចំណងជើងឆ្លាតវៃជាងមុនដែលសរសេរដោយម៉ូដែល។
-
-កញ្ចប់នេះក៏ដំឡើង binary របស់ pi-web ទៅ `~/.pi/agent/bin/pi-web` និងរៀបចំការចាប់ផ្ដើមស្វ័យប្រវត្តិពេលចូលគណនីផងដែរ។
-
-## ចាប់ផ្ដើមស្វ័យប្រវត្តិពេលចូលគណនី
-
-ពាក្យបញ្ជា `pi install npm:@ygncode/pi-web@beta` រៀបចំវាដោយស្វ័យប្រវត្តិ៖
-
-| ប្រព័ន្ធប្រតិបត្តិការ | យន្តការ |
-|----|-----------|
-| macOS | launchd plist នៅ `~/Library/LaunchAgents/com.pi-web.plist` |
-| Linux | សេវាអ្នកប្រើ systemd នៅ `~/.config/systemd/user/pi-web.service` |
-| Windows | ធាតុ Run-key ក្នុង `HKCU` ដែលបើកដំណើរការកម្មវិធីចាប់ផ្ដើមលាក់ក្នុង `~/.config/pi-web/` |
-
-ដើម្បីកំណត់ token សម្រាប់ការចូលប្រើពីចម្ងាយ សូមបង្កើត `~/.config/pi-web/env`៖
-
-```
-PI_WEB_TOKEN=your-token-here
-```
-
-សម្រាប់ព័ត៌មានលម្អិតបន្ថែម (ការរៀបចំដោយដៃ ច្រកផ្ទាល់ខ្លួន ការ bind ក្រៅពី loopback) សូមមើល [user-docs/install.md](../en/install.md)។
+ប្រសិនបើ pi-web មានប្រយោជន៍សម្រាប់អ្នក ការផ្តល់ផ្កាយជួយឱ្យអ្នកដទៃរកឃើញវា ហើយការ [ឧបត្ថម្ភ](https://github.com/sponsors/setkyar) ឬ [កាហ្វេមួយកែវ](https://buymeacoffee.com/setkyar) ជួយឱ្យវាបន្តដំណើរការទៅមុខ។
 
 ## ការអភិវឌ្ឍ
+
+pi-web ស្ថិតក្នុងដំណាក់កាលដំបូង។ សូម [បើកបញ្ហាថ្មី](../../CONTRIBUTING.md) មុនពេលអ្នកសរសេរកូដ។
 
 ```bash
 make setup   # install frontend deps and download Go modules
@@ -127,7 +115,7 @@ make build   # setup if needed, build frontend, then build ./pi-web
 
 ### ដំណើរការ build ផ្ទាល់ខ្លួនរបស់អ្នក
 
-ដើម្បីប្រើកូដចុងក្រោយបង្អស់មុនពេលវាត្រូវបានចេញផ្សាយ សូមដំណើរការ build នៃ checkout នេះជា pi-web ចម្បងរបស់អ្នក៖
+ដើម្បីប្រើកូដចុងក្រោយបំផុតមុនពេលវាត្រូវបានចេញផ្សាយ សូមដំណើរការ build នៃ checkout នេះជា pi-web ចម្បងរបស់អ្នក៖
 
 ```bash
 make dev-install     # build, swap it in for the installed binary, restart the pi-web service
@@ -135,4 +123,8 @@ make dev-status      # which binary is installed
 make dev-uninstall   # put the release binary back and restart
 ```
 
-វាប្រើសេវា ច្រក token និងទិន្នន័យដូចគ្នានឹងការដំឡើងធម្មតា ដូច្នេះ URL Tailscale របស់អ្នកនៅតែដំណើរការ។ កំណែបង្ហាញជា dev build (ឧទាហរណ៍ `v0.0.1-beta.40-3-gabc1234`) ហើយកម្មវិធីធ្វើបច្ចុប្បន្នភាពក្នុងកម្មវិធីមិនប៉ះពាល់ dev build ឡើយ។ ការដំណើរការ `make dev-install` លើកដំបូងរក្សាទុក binary ចេញផ្សាយជា `~/.pi/agent/bin/pi-web.release`។ ការដំណើរការ `pi install npm:@ygncode/pi-web@beta` (ឬ `/pi-web update`) នៅពេលក្រោយ នឹងដាក់ binary ចេញផ្សាយត្រឡប់មកវិញ; សូមដំណើរការ `make dev-install` ម្ដងទៀតដើម្បីប្ដូរទៅ build របស់អ្នកវិញ។
+វាប្រើសេវាកម្ម ច្រក token និងទិន្នន័យដូចគ្នានឹងការដំឡើងធម្មតា ដូច្នេះ URL របស់ Tailscale របស់អ្នកនៅតែដំណើរការ។ កំណែនឹងបង្ហាញជា dev build (ឧទាហរណ៍ `v0.0.1-beta.40-3-gabc1234`) ហើយកម្មវិធីធ្វើបច្ចុប្បន្នភាពក្នុងកម្មវិធីនឹងមិនប៉ះពាល់ដល់ dev build ទេ។ ការដំណើរការ `make dev-install` លើកដំបូងរក្សាទុក release binary ជា `~/.pi/agent/bin/pi-web.release`។ ការដំណើរការ `pi install npm:@ygncode/pi-web@beta` (ឬ `/pi-web update`) នៅពេលក្រោយ នឹងដាក់ release binary ត្រឡប់មកវិញ; ដំណើរការ `make dev-install` ម្តងទៀតដើម្បីប្តូរត្រឡប់ទៅ build របស់អ្នកវិញ។
+
+## អាជ្ញាប័ណ្ណ
+
+[MIT](../../LICENSE)។ pi-web គឺជាគម្រោងសហគមន៍ ហើយមិនមានទំនាក់ទំនងជាមួយ pi ទេ។

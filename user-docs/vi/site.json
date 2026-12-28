@@ -1,0 +1,200 @@
+{
+  "groups": [
+    {
+      "title": "Bắt đầu",
+      "pages": [
+        "README",
+        "install",
+        "phone",
+        "remote-access"
+      ]
+    },
+    {
+      "title": "Sử dụng pi-web",
+      "pages": [
+        "chat",
+        "follow-work",
+        "review-changes",
+        "sessions",
+        "manage-sessions",
+        "terminal",
+        "schedules",
+        "machines",
+        "personal-assistant"
+      ]
+    },
+    {
+      "title": "Tùy chỉnh theo ý bạn",
+      "pages": [
+        "models-and-mcp",
+        "customize",
+        "pi-web-ctl"
+      ]
+    },
+    {
+      "title": "Tham khảo",
+      "pages": [
+        "keyboard-shortcuts",
+        "configuration",
+        "security"
+      ]
+    },
+    {
+      "title": "Trợ giúp",
+      "pages": [
+        "troubleshooting",
+        "llm-debug",
+        "roadmap",
+        "why"
+      ]
+    }
+  ],
+  "ui": {
+    "docs": "Tài liệu",
+    "onThisPage": "Trên trang này",
+    "copyPage": "Sao chép trang",
+    "copied": "Đã sao chép",
+    "viewMarkdown": "Xem dạng Markdown",
+    "askTitle": "Hỏi AI của bạn về pi-web",
+    "askHint": "Mở cuộc trò chuyện mới với câu hỏi trỏ đến tài liệu này.",
+    "askPageTitle": "Hỏi AI của bạn",
+    "pasteHint": "sao chép câu hỏi, hãy dán vào đó",
+    "play": "Phát video",
+    "pause": "Tạm dừng video",
+    "enlarge": "Phóng to ảnh",
+    "close": "Đóng",
+    "prompt": "Đọc {llms} và các trang được liên kết trong đó. Sau đó giải thích pi-web là gì, tôi có thể làm gì với nó và tôi nên thiết lập nó thế nào. Hãy bắt đầu bằng một bản tóm tắt ngắn, rồi hỏi tôi muốn dùng nó để làm gì.",
+    "pagePrompt": "Đọc {page} (một phần của tài liệu pi-web, tổng quan: {llms}). Giải thích ngắn gọn, rồi hỏi tôi muốn làm gì.",
+    "copyCommand": "Sao chép lệnh cài đặt",
+    "package": "Gói",
+    "previousPage": "Trang trước",
+    "nextPage": "Trang sau",
+    "menu": "Menu",
+    "returnToTop": "Lên đầu trang",
+    "changeLanguage": "Đổi ngôn ngữ",
+    "search": "Tìm kiếm",
+    "noResults": "Không có kết quả cho",
+    "footer": "pi-web là dự án cộng đồng và không liên kết với pi. Phát hành theo Giấy phép MIT.",
+    "outdated": "Trang tiếng Anh có thể mới hơn bản dịch này. [Đọc bằng tiếng Anh]({page})",
+    "toNavigate": "để di chuyển",
+    "toSelect": "để chọn",
+    "toClose": "để đóng"
+  },
+  "pages": {
+    "README": {
+      "nav": "Bắt đầu",
+      "title": "Bắt đầu với pi-web, giao diện web cho pi",
+      "description": "Cài đặt pi-web bằng một lệnh, mở các phiên pi trong trình duyệt hoặc trên điện thoại, và tìm hướng dẫn cho việc bạn muốn làm."
+    },
+    "install": {
+      "nav": "Cài đặt",
+      "title": "Cài đặt pi-web trên macOS, Linux và Windows",
+      "description": "Cài đặt, cập nhật và gỡ pi-web trên macOS, Linux và Windows: qua pi, bằng script, bằng bản tải về hoặc từ mã nguồn."
+    },
+    "phone": {
+      "nav": "Dùng pi trên điện thoại",
+      "title": "Dùng tác tử lập trình pi trên iPhone, iPad hoặc Android",
+      "description": "Đọc và tiếp tục các phiên của tác tử lập trình pi từ điện thoại hoặc máy tính bảng. Kết nối bằng Tailscale, quét mã, thêm ứng dụng và nhận thông báo."
+    },
+    "remote-access": {
+      "nav": "Truy cập từ xa",
+      "title": "Truy cập pi từ xa bằng Tailscale, mạng của bạn hoặc SSH",
+      "description": "Ba cách mở pi-web từ thiết bị khác: Tailscale với HTTPS, mạng cục bộ hoặc đường hầm SSH. Kèm theo những gì mỗi cách làm được và không làm được."
+    },
+    "why": {
+      "nav": "Vì sao có pi-web",
+      "title": "Vì sao có pi-web",
+      "description": "Câu chuyện đằng sau pi-web, do chính người tạo ra nó kể: tiếp tục các phiên lập trình khi rời bàn làm việc, không phụ thuộc vào một nhà cung cấp."
+    },
+    "chat": {
+      "nav": "Trò chuyện với pi",
+      "title": "Trò chuyện với pi trong trình duyệt: hàng đợi, lái hướng, hình ảnh",
+      "description": "Gửi tin nhắn và hình ảnh cho pi từ trình duyệt, xếp vào hàng đợi hoặc lái hướng khi pi đang làm việc, dùng lệnh và skill, đổi mô hình và nén ngữ cảnh."
+    },
+    "follow-work": {
+      "nav": "Theo dõi công việc",
+      "title": "Xem tác tử lập trình đã làm gì, từng bước một",
+      "description": "pi-web hiển thị mỗi lượt chạy của tác tử trên một dòng. Mở ra để xem mọi lệnh, chỉnh sửa và suy nghĩ, và tìm các tệp pi đã tạo trong Tạo phẩm."
+    },
+    "review-changes": {
+      "nav": "Xem lại thay đổi",
+      "title": "Xem lại thay đổi mã của tác tử AI trước khi commit",
+      "description": "Xem các thay đổi chưa commit trong diff, bình luận trên từng dòng, gửi nhận xét cho pi, rồi commit, push và mở pull request ngay từ pi-web."
+    },
+    "sessions": {
+      "nav": "Quản lý phiên",
+      "title": "Tìm, fork, lưu trữ và tải xuống các phiên pi",
+      "description": "Tìm các phiên pi theo dự án và tên, di chuyển bằng đề cương, fork hoặc sao chép cuộc trò chuyện, lưu trữ, xóa hoặc tải xuống."
+    },
+    "manage-sessions": {
+      "nav": "Một phiên quản lý các phiên khác",
+      "title": "Để một phiên pi quản lý các phiên khác",
+      "description": "Một phiên pi có thể khởi động các phiên khác, giao việc, nhận báo cáo và kiểm tra chúng, kể cả trên máy khác. Prompt mẫu, lệnh và giới hạn."
+    },
+    "terminal": {
+      "nav": "Terminal và trình duyệt",
+      "title": "Tiếp tục phiên pi trong trình duyệt hoặc terminal",
+      "description": "Bắt đầu phiên pi trong terminal rồi tiếp tục trong trình duyệt, hoặc ngược lại. Cách pi-web giữ một phiên mở ở cả hai nơi."
+    },
+    "schedules": {
+      "nav": "Lịch trình",
+      "title": "Chạy tác tử lập trình pi theo lịch",
+      "description": "Gửi prompt cho pi mỗi giờ, mỗi ngày, mỗi tuần hoặc theo biểu thức cron. Cách viết chỉ dẫn vẫn hiệu quả khi không có ai theo dõi."
+    },
+    "machines": {
+      "nav": "Nhiều máy",
+      "title": "Dùng pi trên nhiều máy tính từ một trang",
+      "description": "Kết nối máy bàn, laptop và máy chủ tại nhà trong một pi-web: xem mọi phiên trên một thanh bên, tiếp tục chúng và cập nhật mọi máy từ một nơi."
+    },
+    "personal-assistant": {
+      "nav": "Trợ lý cá nhân",
+      "title": "Biến pi thành trợ lý AI cá nhân",
+      "description": "Cho pi một thư mục và tệp AGENTS.md, rồi dùng nó làm trợ lý cá nhân chạy trên máy tính của bạn, từ điện thoại, với mô hình bạn chọn."
+    },
+    "models-and-mcp": {
+      "nav": "Mô hình và MCP",
+      "title": "Chọn mô hình và thêm máy chủ MCP cho pi",
+      "description": "Đặt mô hình và mức độ suy nghĩ mặc định cho pi, và thêm, sửa hoặc tắt máy chủ MCP từ trang cài đặt của pi-web."
+    },
+    "customize": {
+      "nav": "Chủ đề và phông chữ",
+      "title": "Chủ đề, phông chữ, ngôn ngữ của pi-web và cách tạo chủ đề",
+      "description": "Chuyển giữa các chủ đề có sẵn, tự tạo chủ đề bằng vài dòng CSS hoặc nhờ pi, và chọn phông chữ cùng một trong 14 ngôn ngữ."
+    },
+    "pi-web-ctl": {
+      "nav": "pi-web-ctl",
+      "title": "Để pi hoặc script điều khiển pi-web bằng pi-web-ctl",
+      "description": "Nhờ pi bằng lời lẽ thông thường để bắt đầu phiên, thêm lịch trình hoặc đổi cài đặt, hoặc tự làm từ script của bạn bằng lệnh pi-web-ctl."
+    },
+    "keyboard-shortcuts": {
+      "nav": "Phím tắt",
+      "title": "Phím tắt của pi-web",
+      "description": "Tất cả phím tắt của pi-web: di chuyển, ô nhập tin nhắn, tin nhắn trong hàng đợi, chế độ xem hoạt động, menu và hộp thoại."
+    },
+    "configuration": {
+      "nav": "Cấu hình",
+      "title": "Tùy chọn, biến môi trường và tệp của pi-web",
+      "description": "Tùy chọn dòng lệnh, biến môi trường, các tệp pi-web đọc và ghi, những gì cần sao lưu, và giới hạn cho hình ảnh và tin nhắn."
+    },
+    "security": {
+      "nav": "Bảo mật",
+      "title": "pi-web có an toàn không? Truy cập, mã token và dữ liệu gửi đi",
+      "description": "Ai có thể mở pi-web của bạn, người có mã token làm được gì, pi-web tạo những kết nối nào và cách giữ nó an toàn."
+    },
+    "troubleshooting": {
+      "nav": "Khắc phục sự cố",
+      "title": "pi-web không hoạt động? Sửa các lỗi thường gặp",
+      "description": "Trang không mở được, điện thoại không kết nối được, thiếu mô hình, không nhận được thông báo: cần kiểm tra gì, theo thứ tự nào."
+    },
+    "llm-debug": {
+      "nav": "Để AI sửa lỗi",
+      "title": "Để AI sửa bản cài đặt pi-web của bạn",
+      "description": "Một tin nhắn dành cho tác tử lập trình của bạn, và ghi chú cho chính tác tử: bản cài pi-web hoạt động tốt trông ra sao và cần kiểm tra gì trước."
+    },
+    "roadmap": {
+      "nav": "Lộ trình",
+      "title": "Lộ trình của pi-web",
+      "description": "Những gì được lên kế hoạch cho pi-web, những gì vừa hoàn thành và cách đề xuất ý tưởng."
+    }
+  }
+}

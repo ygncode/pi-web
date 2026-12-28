@@ -1,15 +1,15 @@
 # Bakit pi-web?
 
-Medyo adik ako sa Claude Code. Lagi ko itong ginagamit. Kapag hindi ako nakaupo sa harap ng computer, iniisip ko ito. Pakiramdam ko hindi ako nakakasunog ng sapat na tokens. Noong mga unang araw ito ng Claude Code. At iniisip ko, bakit hindi ako makapagpatuloy mula sa aking telepono? Nag-set up ako ng Termius at hindi ko talaga ito nagustuhan.
+Medyo adik ako sa Claude Code. Lagi ko itong ginagamit. Kapag hindi ako nakaupo sa harap ng computer, iniisip ko ito. Pakiramdam ko, kulang pa ang tokens na nauubos ko. Mga unang araw pa iyon ng Claude Code. At naisip ko, bakit hindi ako makapag-resume mula sa phone ko? Nag-set up ako ng Termius pero hindi ko talaga nagustuhan.
 
-Nagsimula akong gumawa ng sarili ko at tumigil nang ipinakilala ng Claude ang kanilang Claude Code mobile app.
+Nagsimula akong gumawa ng sarili ko, at huminto nang ilabas ng Claude ang Claude Code mobile app nila.
 
-Pagkatapos ay nagkaroon ako ng herniated disc at wala talaga akong masyadong magawa. Lumipas ang panahon at medyo gumaling ako at gusto kong ipagpatuloy ang aking Claude Code via web/pwa project.
+Tapos nagka-herniated disc ako at halos wala akong magawa. Lumipas ang panahon, medyo gumaling ako, at gusto kong ituloy ang proyekto kong Claude Code via web/pwa.
 
-Pagkatapos ay sinimulan ng Claude Code na i-ban ang paggamit sa labas ng kanilang sariling harness. At pakiramdam ko hindi na ito sulit.
+Tapos sinimulan ng Claude Code na ipagbawal ang paggamit sa labas ng sarili nilang harness. At sa tingin ko, hindi na sulit.
 
-Pagkatapos ay natagpuan ko ang pi.dev at nag-explore nang kaunti pero hindi pa talaga sumisid. Binasa ko ang tungkol dito, nanood ng mga video tungkol dito at nagpasya na subukan nang buo at ngayon ay lubos na akong nahuhumaling sa pi.
+Tapos natuklasan ko ang pi.dev at sinilip nang kaunti, pero hindi ko pa talaga sinisid. Nagbasa ako tungkol dito, nanood ng mga video, at nagpasyang subukan nang todo, at ngayon, hook na hook na ako sa pi.
 
-Dahil ito ay open source, pakiramdam ko sulit itong pagbuuan. Nakakakuha rin ako ng iba't ibang pagpipilian ng provider. Pakiramdam ko rin na ang pag-asa sa iisang provider/model tulad ng Anthropic/Claude ay hindi sustainable.
+Dahil open source ito, sa tingin ko sulit itong paggawaan. May iba't ibang provider pa akong mapagpipilian. Pakiramdam ko rin, hindi sustainable ang umasa sa iisang provider/model gaya ng Anthropic/Claude.
 
-Kaya ginagawa ko ito dito.
+Kaya dito ko ito binubuo.
