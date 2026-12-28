@@ -117,6 +117,8 @@ or conflicting cases across every project:
   btw window on desktop layouts, and skips its keyboard case on Desktop Firefox.
 - `composer-keyboard.spec.ts` skips Desktop Firefox: only iOS lays its keyboard
   over the page, and every iOS browser is WebKit.
+- `sheet-close.spec.ts` checks the title and close-X of a sheet on mobile layouts,
+  and the back link and small X of the dialog on desktop layouts.
 - `session-delete-confirm.spec.ts` drives the sidebar row menu on desktop
   layouts only; the mobile drawer uses the same components.
 

@@ -15,9 +15,9 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-async function openSheet() {
+async function openSheet(props = {}) {
   const children = createRawSnippet(() => ({ render: () => '<input aria-label="Name" />' }));
-  render(FullScreenSheet, { open: true, title: 'Sheet', children });
+  render(FullScreenSheet, { open: true, title: 'Sheet', children, ...props });
   await tick();
   await tick();
   expect(frames).toHaveLength(1);
@@ -35,4 +35,26 @@ it('leaves the focus in a field used before the first frame', async () => {
   field.focus();
   frames[0]();
   expect(document.activeElement).toBe(field);
+});
+
+const headerButtons = () =>
+  [...document.querySelectorAll('.pi-sheet-header button')].map((button) =>
+    button.getAttribute('aria-label'),
+  );
+
+it('has a title and one close button on mobile, also without a desktop close-X', async () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: true }));
+  await openSheet({ showClose: false });
+  expect(headerButtons()).toEqual(['Close']);
+  expect(document.querySelector('.pi-sheet-header h2').textContent).toBe('Sheet');
+});
+
+it('keeps the back link and the optional close-X on desktop', async () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: false }));
+  await openSheet();
+  expect(headerButtons()).toEqual(['Close Sheet', 'Close']);
+  cleanup();
+  frames = [];
+  await openSheet({ showClose: false });
+  expect(headerButtons()).toEqual(['Close Sheet']);
 });

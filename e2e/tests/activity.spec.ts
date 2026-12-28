@@ -173,7 +173,7 @@ test.describe("the Steps panel", () => {
 
     if (await isMobileLayout(page)) {
       await expect(page.locator("#right-tab-steps")).toHaveCount(0);
-      await page.locator(".steps-sheet-panel .pi-sheet-back").click();
+      await page.locator(".steps-sheet-panel .pi-sheet-close-x").click();
     } else {
       await expect(page.locator(".steps-sheet-panel")).toHaveCount(0);
       await expect(page.locator("#right-tab-steps")).toHaveAttribute("aria-selected", "true");
@@ -1036,7 +1036,7 @@ test("an annotation across terminal colours marks the same text in both views", 
   await toggle(steps(page).first()).click();
   await expect.poll(() => marked(".steps-panel")).toEqual(["FAIL two", "PASS one FAIL"]);
 
-  if (await isMobileLayout(page)) await page.locator(".steps-sheet-panel .pi-sheet-back").click();
+  if (await isMobileLayout(page)) await page.locator(".steps-sheet-panel .pi-sheet-close-x").click();
   await page.locator('[data-action="toggle-activity"]').click();
   await expect.poll(() => marked("#messages")).toEqual(["FAIL two", "PASS one FAIL"]);
 });
