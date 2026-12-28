@@ -18,6 +18,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import threading
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -33,7 +34,9 @@ SOURCES_FILE = "translated.json"
 ATTEMPTS = 3
 
 # Override with PI_USERDOCS_MODEL=provider/model (same idea as PI_README_MODEL in build_readmes.py).
-MODEL = os.environ.get("PI_USERDOCS_MODEL", "opencode-go/deepseek-v4-pro")
+# PI_USERDOCS_CLI=agy calls agy instead of pi; then the model is an agy model such as claude-sonnet-5-5-low.
+USE_AGY = os.environ.get("PI_USERDOCS_CLI") == "agy"
+MODEL = os.environ.get("PI_USERDOCS_MODEL", "claude-sonnet-5-5-low" if USE_AGY else "opencode-go/deepseek-v4-pro")
 
 # Every page of the docs, in the order of the sidebar.
 DOCS = [
@@ -192,12 +195,14 @@ def app_names(doc: str, body: str, code: str) -> str:
 
 
 def ask_pi(prompt: str) -> str:
-    result = subprocess.run(
-        ["pi", "-p", "--model", MODEL, "--no-session", "--no-tools", "--no-context-files", "--no-skills", prompt],
-        capture_output=True,
-        text=True,
-        timeout=900,
-    )
+    with tempfile.TemporaryDirectory() as empty_folder:
+        # -p=PROMPT: "-p --model" would take "--model" as the prompt. Plan mode and an empty folder: text only.
+        command = (
+            ["agy", "--model", MODEL, "--mode", "plan", "--effort", "low", f"-p={prompt}"]
+            if USE_AGY
+            else ["pi", "-p", "--model", MODEL, "--no-session", "--no-tools", "--no-context-files", "--no-skills", prompt]
+        )
+        result = subprocess.run(command, capture_output=True, text=True, timeout=900, cwd=empty_folder)
     if result.returncode != 0:
         raise RuntimeError(f"pi failed: {result.stderr.strip()[-300:]}")
     reply = result.stdout.strip()

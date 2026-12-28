@@ -3,6 +3,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -106,12 +107,15 @@ Here is the Markdown to translate:
 
 def translate(body: str, code: str) -> str:
     prompt = PROMPT.format(target=TRANSLATE_TARGET[code], body=body)
-    result = subprocess.run(
-        ["pi", "-p", "--model", os.environ.get("PI_README_MODEL", DEFAULT_MODEL), "--no-session", prompt],
-        capture_output=True,
-        text=True,
-        timeout=600,
-    )
+    model = os.environ.get("PI_README_MODEL", DEFAULT_MODEL)
+    with tempfile.TemporaryDirectory() as empty_folder:
+        # PI_README_CLI=agy calls agy; -p=PROMPT because "-p --model" takes "--model" as the prompt.
+        command = (
+            ["agy", "--model", model, "--mode", "plan", "--effort", "low", f"-p={prompt}"]
+            if os.environ.get("PI_README_CLI") == "agy"
+            else ["pi", "-p", "--model", model, "--no-session", prompt]
+        )
+        result = subprocess.run(command, capture_output=True, text=True, timeout=600, cwd=empty_folder)
     if result.returncode != 0:
         raise RuntimeError(f"pi failed for {code}: {result.stderr}")
     out = result.stdout.strip()
