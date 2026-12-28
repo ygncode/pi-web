@@ -123,6 +123,8 @@ class Computer {
     writeFileSync(join(bin, "pi"), `#!/bin/sh
 if [ "$1" = install ]; then
   [ "$PI_WEB_INPLACE_UPDATE" = 1 ] || exit 3
+  mkdir -p "${this.agentDir}/npm/node_modules/@ygncode/pi-web"
+  echo '{"version":"${NEW.slice(1)}"}' > "${this.agentDir}/npm/node_modules/@ygncode/pi-web/package.json"
   cp "${newBinary}" "${this.binary}.new" && mv -f "${this.binary}.new" "${this.binary}"
   exit
 fi
@@ -135,7 +137,7 @@ case "$*" in *MainPID*) cat "${this.dir}/main-pid" ;; esac
 `);
     for (const tool of ["pi", "systemctl"]) chmodSync(join(bin, tool), 0o755);
     this.env = {
-      PATH: `${bin}:/usr/bin:/bin`, HOME: this.dir, PI_CODING_AGENT_DIR: this.agentDir,
+      PATH: `${bin}:/usr/bin:/bin`, HOME: this.dir, PI_WEB_INSTALL_DIR: this.dir, PI_CODING_AGENT_DIR: this.agentDir,
       PI_WEB_TOKEN: this.token, PI_WEB_MACHINES_ALLOW_LOOPBACK: "1", STUB_PI_MODELS: "1", ...env,
     };
     servers.set(name, this);

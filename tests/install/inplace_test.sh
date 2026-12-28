@@ -132,6 +132,32 @@ SHIM
   rm -rf "$workdir"
 }
 
+# A failed download must fail the install and leave the running pi-web alone.
+run_failed_download_case() {
+  local workdir
+  workdir="$(mktemp -d)"
+  mkdir -p "$workdir/bin" "$workdir/shim"
+  printf '#!/bin/sh\nexit 6\n' > "$workdir/shim/curl"
+  local tool
+  for tool in systemctl launchctl pkill; do
+    printf '#!/bin/sh\necho %s >> "%s"\n' "$tool" "$workdir/calls.log" > "$workdir/shim/$tool"
+  done
+  printf '#!/bin/sh\necho v0.0.0\n' > "$workdir/bin/pi-web"
+  chmod +x "$workdir/shim"/* "$workdir/bin/pi-web"
+
+  if env -i "HOME=$workdir" "PI_WEB_INSTALL_DIR=$workdir/bin" "PATH=$workdir/shim:/usr/bin:/bin" \
+    npm_package_name=@ygncode/pi-web npm_package_version=1.2.3 \
+    bash "$INSTALL_SH" </dev/null > "$workdir/out.log" 2>&1; then
+    fail "[download] a failed download reported success:"$'\n'"$(cat "$workdir/out.log")"
+  fi
+  [[ "$("$workdir/bin/pi-web")" == v0.0.0 ]] || fail "[download] the installed binary was changed"
+  [[ ! -e "$workdir/calls.log" ]] || fail "[download] the running pi-web was stopped"
+
+  echo "ok: failed download"
+  rm -rf "$workdir"
+}
+
+run_failed_download_case
 run_case inplace
 run_case normal
 run_case normal 1.2.3-beta.4
