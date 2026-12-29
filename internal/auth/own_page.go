@@ -17,7 +17,7 @@ import (
 //
 // Origin is required: browsers send it with every WebSocket and every write.
 func (a *Middleware) FromOwnPage(r *http.Request) bool {
-	return r.Header.Get("Origin") != "" && sameOrigin(r) && a.KnownHost(r)
+	return sameOrigin(r) && a.KnownHost(r)
 }
 
 // KnownHost reports whether r was addressed to this computer. With a token it is
@@ -42,7 +42,8 @@ func (a *Middleware) KnownHost(r *http.Request) bool {
 }
 
 // sameOrigin is allowsBrowserOrigin without its exception for GET, and with the
-// scheme: a page over plain HTTP is not ours when this server is used over HTTPS.
+// scheme, which also refuses a missing or "null" Origin: a page over plain HTTP
+// is not ours when this server is used over HTTPS.
 func sameOrigin(r *http.Request) bool {
 	scheme := "http://"
 	if isTLSRequest(r) {
