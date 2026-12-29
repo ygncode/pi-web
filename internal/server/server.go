@@ -428,6 +428,7 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("/api/git/info", s.auth.Wrap(s.handleGitInfo))
 	mux.HandleFunc("/api/git/rename-branch", s.auth.Wrap(s.handleGitRenameBranch))
 	mux.HandleFunc("/api/git/diff", s.auth.Wrap(s.handleGitDiff))
+	mux.HandleFunc("/api/diff/explain", s.auth.Wrap(s.handleDiffExplain))
 	mux.HandleFunc("/api/diff/reviews", s.auth.Wrap(s.handleReviewComments))
 	mux.HandleFunc("/api/scratchpad", s.getPostHandler(s.handleGetScratchpad, s.handleSaveScratchpad))
 	mux.HandleFunc("/api/chat/queue", s.auth.Wrap(s.handleChatQueue))

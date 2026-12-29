@@ -268,6 +268,16 @@ export default {
   'diff.finishDrafts': 'ບັນທຶກ ຫຼື ຍົກເລີກຄຳເຫັນສະບັບຮ່າງກ່ອນສົ່ງການກວດສອບຂອງທ່ານ.',
   'diff.savedComments': 'ຄຳເຫັນທີ່ບັນທຶກແລ້ວ ({count})',
   'diff.truncated': 'Diff ໃຫຍ່ເກີນໄປທີ່ຈະສະແດງທຸກໄຟລ໌ທີ່ປ່ຽນແປງ.',
+  'diff.explainFile': 'ອະທິບາຍໄຟລ໌',
+  'diff.explainLines': 'ອະທິບາຍແຖວທີ່ໝາຍໄວ້',
+  'diff.explainHint': 'ໝາຍເລກແຖວເພື່ອອະທິບາຍບາງສ່ວນຂອງໄຟລ໌. ການອະທິບາຍຈະສົ່ງໂຄ້ດໄປຫາໂມເດລ.',
+  'diff.explanation': 'ຄຳອະທິບາຍ',
+  'diff.lineExplanation': 'ຄຳອະທິບາຍຂອງແຖວທີ່ໝາຍໄວ້',
+  'diff.explaining': 'ກຳລັງຖາມໂມເດລ…',
+  'diff.explainTooLarge': 'ໂຄ້ດຫຼາຍເກີນໄປທີ່ຈະອະທິບາຍໃນຄັ້ງດຽວ. ໝາຍແຖວໃຫ້ໜ້ອຍລົງ ແລ້ວລອງໃໝ່.',
+  'diff.explainUnavailable': 'ສ່ວນທີ່ເລືອກນີ້ບໍ່ມີຂໍ້ຄວາມ ຫຼື ໄຟລ໌ອາດມີຂໍ້ມູນລັບ.',
+  'diff.explainFailed': 'ບໍ່ສາມາດຮັບຄຳອະທິບາຍໄດ້. ທ່ານສາມາດລອງໃໝ່ ຫຼື ປ່ຽນໂມເດລໃນການຕັ້ງຄ່າ.',
+  'diff.explanationStale': 'Diff ໄດ້ປ່ຽນແປງນັບຕັ້ງແຕ່ສ້າງຄຳອະທິບາຍນີ້.',
   'diff.collapseAll': 'ຫຍໍ້ທັງໝົດ',
   'diff.expandAll': 'ຂະຫຍາຍທັງໝົດ',
   'diff.collapseFile': 'ຫຍໍ້ໄຟລ໌',
@@ -564,6 +574,11 @@ export default {
   'settings.showBtwHint':
     'ລວມການສົນທະນາຮ່າງ btw ໃຊ້ຄັ້ງດຽວໄວ້ໃນລາຍການເຊດຊັນ. ເຊື່ອງໄວ້ໂດຍຄ່າເລີ່ມຕົ້ນ.',
 
+  'settings.diffReview': 'ການກວດສອບ diff',
+  'settings.explanationModel': 'ໂມເດລສຳລັບຄຳອະທິບາຍ',
+  'settings.explanationModelHint':
+    'ໃຊ້ສະເພາະເມື່ອທ່ານກົດອະທິບາຍໃນໜ້າຕ່າງ Diff. ໂມເດລຈະໄດ້ຮັບການປ່ຽນແປງທີ່ສະແດງຢູ່ ຫຼື ແຖວທີ່ໝາຍໄວ້, ບໍ່ແມ່ນການສົນທະນາຂອງທ່ານ.',
+  'settings.explanationChatModel': 'ໃຊ້ໂມເດລຂອງການສົນທະນາ',
   'settings.sessionTitles': 'ຫົວຂໍ້ເຊດຊັນ',
   'settings.autoTitle': 'ສ້າງຫົວຂໍ້ອັດຕະໂນມັດ',
   'settings.autoTitleHint': 'ໃຫ້ pi-web ຕັ້ງຊື່ເຊດຊັນອັດຕະໂນມັດຈາກຂໍ້ຄວາມທຳອິດ.',

@@ -271,6 +271,20 @@ export default {
     'I-save o kanselahin ang mga draft na komento bago isumite ang iyong review.',
   'diff.savedComments': 'Mga na-save na komento ({count})',
   'diff.truncated': 'Masyadong malaki ang diff para ipakita ang lahat ng binagong file.',
+  'diff.explainFile': 'Ipaliwanag ang file',
+  'diff.explainLines': 'Ipaliwanag ang mga minarkahang linya',
+  'diff.explainHint':
+    'Markahan ang mga numero ng linya para ipaliwanag ang bahagi ng file. Ipinapadala ng Ipaliwanag ang code sa model.',
+  'diff.explanation': 'Paliwanag',
+  'diff.lineExplanation': 'Paliwanag ng mga minarkahang linya',
+  'diff.explaining': 'Tinatanong ang model…',
+  'diff.explainTooLarge':
+    'Masyadong maraming code para ipaliwanag nang sabay-sabay. Magmarka ng mas kaunting linya at subukan ulit.',
+  'diff.explainUnavailable':
+    'Walang text ang napiling ito, o maaaring may mga lihim na impormasyon ang file.',
+  'diff.explainFailed':
+    'Hindi makakuha ng paliwanag. Maaari mong subukan ulit o palitan ang model sa Mga Setting.',
+  'diff.explanationStale': 'Nagbago ang diff mula nang gawin ang paliwanag na ito.',
   'diff.collapseAll': 'I-collapse lahat',
   'diff.expandAll': 'I-expand lahat',
   'diff.collapseFile': 'I-collapse ang file',
@@ -578,6 +592,11 @@ export default {
   'settings.showBtwHint':
     'Isama ang mga pang-isang-gamit na btw scratch-chat sa listahan ng session. Nakatago bilang default.',
 
+  'settings.diffReview': 'Review ng diff',
+  'settings.explanationModel': 'Model para sa paliwanag',
+  'settings.explanationModelHint':
+    'Ginagamit lang kapag pinindot mo ang Ipaliwanag sa Diff window. Natatanggap ng model ang mga ipinapakitang pagbabago o minarkahang linya, hindi ang iyong chat.',
+  'settings.explanationChatModel': 'Gamitin ang model ng chat',
   'settings.sessionTitles': 'Mga Pamagat ng Session',
   'settings.autoTitle': 'Awtomatikong gumawa ng pamagat',
   'settings.autoTitleHint':

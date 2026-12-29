@@ -71,6 +71,7 @@ var settingDefaults = map[string]string{
 	settingAutoTitleEnabled:          "true",
 	settingAutoTitleMode:             "each-turn",
 	settingAutoTitleModel:            "",
+	settingDiffExplainModel:          "",
 	"pi-web:v1:artifacts:enabled":    "true",
 	"pi-web:v1:artifacts:include":    "*.md, *.html",
 	"pi-web:v1:toggle:activity":      "true",

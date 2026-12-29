@@ -40,6 +40,7 @@ export const SERVER_SETTING_KEYS = [
   'pi-web:v1:auto-title:enabled',
   'pi-web:v1:auto-title:mode',
   'pi-web:v1:auto-title:model',
+  'pi-web:v1:diff:explain-model',
   'pi-web:v1:artifacts:enabled',
   'pi-web:v1:artifacts:include',
   'pi-web:v1:toggle:activity',
@@ -59,6 +60,7 @@ const MACHINE_SETTING_KEYS = new Set([
   'pi-web:v1:auto-title:enabled',
   'pi-web:v1:auto-title:mode',
   'pi-web:v1:auto-title:model',
+  'pi-web:v1:diff:explain-model',
   'pi-web:v1:terminal-live:enabled',
   'pi-web:v1:show-btw-in-index',
 ]);

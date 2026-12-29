@@ -332,6 +332,7 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/api/git/info` | GET | `handleGitInfo` | Branch / dirty / PR-URL info for a project |
 | `/api/git/rename-branch` | POST | `handleGitRenameBranch` | Rename the current git branch |
 | `/api/git/diff` | GET | `handleGitDiff` | Uncommitted working-tree diff (tracked + untracked) of the whole repository the session cwd is in, with paths from its root: `{isRepo, diff, branch, root, truncated}`. `root` is only there when the cwd is a folder below it; `truncated` is true when the size limit omits untracked files |
+| `/api/diff/explain` | POST | `handleDiffExplain` | Explain one bounded visible diff excerpt with the session model or the machine’s Explain model setting; only called by an explicit user action |
 | `/api/diff/reviews` | GET/POST/DELETE | `handleReviewComments` | Per-session diff review comments for the diff modal (SQLite) |
 | `/api/scratchpad` | GET/POST | `handleGetScratchpad` / `handleSaveScratchpad` | Per-project scratchpad (SQLite) |
 | `/api/annotations` | GET/POST/DELETE | `handleAnnotations` | Per-session review annotations; mutations broadcast an `annotations` SSE snapshot (SQLite) |
@@ -543,3 +544,7 @@ Status changes are broadcast as SSE `status-delta` events to `__all__` subscribe
 - **Writes** are serialized by `mcpConfigMu`, go through a temp file and rename, follow a symlinked `mcp.json` to its target, keep the mode of an existing file, and create a new one as `0600`.
 - **Validation mirrors pi:** names match `[A-Za-z0-9_-]+`, names that differ only in `-`/`_` collide, `transport` is `stdio` (needs `command`) or `http` (needs an http/https `url`), and exposure is one of `codemode`, `deferred`, `direct`, `hidden`. Changing transport drops the other transport's fields, including `oauth` and `auth` when moving to stdio.
 - **Running workers are not reloaded.** pi reads `mcp.json` when a session starts, so the page tells the user that changes apply to new sessions, and that `/reload` applies them to an open one. An open session can pick them up earlier: `switch_session`, which the worker sends when the file changed outside pi (an auto-title, a terminal run), also makes pi read `mcp.json`. See [chat.md](../sequence-flows/chat.md#reload).
+
+### Diff explanations
+
+Explain sends the displayed patch of one file, or only the marked lines on one side, as JSON data. It does not read another file, send the chat transcript, or run inside the project's working directory. The handler rejects oversized excerpts and known secret-bearing filenames (including the old name of a rename). This is not a generic secret scanner: the user should not ask to explain code containing credentials. The model is the session model unless `pi-web:v1:diff:explain-model` is set on the session’s machine. Pi runs without a session, tools, skills, context files, or MCP, in a temporary directory outside the project; user-installed providers are loaded, so trusted global extension code still runs. Each POST has a timeout, no automatic retry, and at most two run concurrently.

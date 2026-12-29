@@ -33,6 +33,7 @@ var forwardedPaths = map[string]bool{
 	"/api/commands":                 true,
 	"/api/compact":                  true,
 	"/api/default-model":            true,
+	"/api/diff/explain":             true,
 	"/api/diff/reviews":             true,
 	"/api/extension-status/dismiss": true,
 	"/api/files":                    true,

@@ -28,11 +28,13 @@
   import { loadJSON, saveJSON } from '../../shared/storage.js';
   import {
     getDiff,
+    explainDiff,
     getReviewComments,
     saveReviewComment,
     deleteReviewComment,
   } from '../../session/chat/diff-api.js';
   import { buildReviewPrompt } from '../../session/chat/diff-review.js';
+  import { diffExcerpt } from '../../session/chat/diff-explain.js';
   import { listDiffFiles, loadSeen, saveSeen } from '../../session/chat/diff-files.js';
 
   let { open = $bindable(false), sessionId = '' } = $props();
@@ -67,6 +69,23 @@
     for (const { file } of comments) counts.set(file, (counts.get(file) ?? 0) + 1);
     return counts;
   });
+  let marked = $state.raw(null);
+  let explanations = $state.raw({});
+  let explanationPath = $state('');
+  let explaining = $state('');
+  let explainError = $state('');
+  let explanationRequest = null;
+  let dismissedExplanation = $state('');
+  const explainedPath = $derived(view === 'one' ? currentPath : explanationPath);
+  const explanation = $derived(
+    Object.hasOwn(explanations, explainedPath) ? explanations[explainedPath] : null,
+  );
+  const explanationIsStale = $derived(
+    !!explanation &&
+      files.find(({ path }) => path === explainedPath)?.fingerprint !== explanation.fingerprint,
+  );
+  const explanationStorageKey = () => `pi-web:v1:explanations:${machineId}:${sessionId}`;
+
   const typeLabel = $derived(
     current?.type === 'new'
       ? t('diff.typeNew')
@@ -230,6 +249,11 @@
       fileDiffs = new Map(diffs.map((f) => [f.name, f]));
       fileCount = fileDiffs.size;
       files = listDiffFiles([...fileDiffs.values()]);
+      try {
+        explanations = JSON.parse(sessionStorage.getItem(explanationStorageKey())) ?? {};
+      } catch {
+        explanations = {};
+      }
       seen = loadSeen(sessionId, machineId);
       currentPath = (files.find((file) => !isSeen(file)) ?? files[0]).path;
       loading = false;
@@ -248,6 +272,14 @@
   }
 
   function teardown() {
+    explanationRequest?.abort();
+    explanationRequest = null;
+    explaining = '';
+    explainError = '';
+    explanations = {};
+    explanationPath = '';
+    dismissedExplanation = '';
+    marked = null;
     hideMobileComposeSheet();
     themeObserver?.disconnect();
     themeObserver = null;
@@ -298,6 +330,7 @@
       renderAnnotation: (annotation) => renderAnnotation(annotation),
       renderHeaderPrefix: (fileDiff) => buildCollapseToggle(fileDiff),
       onGutterUtilityClick: (range, context) => onGutterUtilityClick(range, context),
+      onSelectedLinesChange: (selection) => (marked = selection),
     };
     codeView = new CodeView(codeViewOptions);
     codeView.setup(viewport);
@@ -328,6 +361,7 @@
 
   function setView(next) {
     if (next === view) return;
+    codeView?.clearSelectedLines?.();
     view = next;
     saveJSON(VIEW_KEY, next);
     if (!codeView) return;
@@ -344,6 +378,7 @@
   async function showFile(path) {
     if (!codeView) return;
     const wasList = isPhone && !isFileOpen;
+    if (path !== currentPath) codeView.clearSelectedLines?.();
     hideMobileComposeSheet();
     currentPath = path;
     isFileOpen = true;
@@ -412,7 +447,12 @@
       e.stopPropagation();
       toggleFileCollapsed(fileDiff.name);
     });
-    return btn;
+    const actions = document.createElement('span');
+    actions.append(btn);
+    if (fileDiff.hunks.length) {
+      actions.append(styledButton(t('diff.explainFile'), () => requestExplanation(fileDiff.name)));
+    }
+    return actions;
   }
 
   function setFileCollapsed(fileName, collapsed) {
@@ -584,6 +624,54 @@
     }
     open = false;
     showToast(t('diff.reviewSubmitted'), { id: 'diff-toast' });
+  }
+
+  async function requestExplanation(path, range) {
+    if (explanationRequest) return;
+    const file = files.find((file) => file.path === path);
+    if (!file) return;
+    explanationPath = path;
+    dismissedExplanation = '';
+    explainError = '';
+    const excerpt = diffExcerpt(file.diff, range);
+    if (!excerpt || excerpt.tooLarge) {
+      explainError = excerpt?.tooLarge ? 'diff.explainTooLarge' : 'diff.explainUnavailable';
+      return;
+    }
+    const controller = new AbortController();
+    explanationRequest = controller;
+    explaining = path;
+    try {
+      const { text, model } = await explainDiff(
+        sessionId,
+        {
+          file: path,
+          previousFile: file.diff.prevName,
+          scope: range ? 'lines' : 'file',
+          code: excerpt.code,
+          locale: document.documentElement.lang,
+        },
+        { machineId, signal: controller.signal },
+      );
+      if (explanationRequest !== controller || !open) return;
+      const { [path]: _, ...other } = explanations;
+      explanations = Object.fromEntries([
+        ...Object.entries(other).slice(-19),
+        [path, { text, model, range, fingerprint: file.fingerprint }],
+      ]);
+      try {
+        sessionStorage.setItem(explanationStorageKey(), JSON.stringify(explanations));
+      } catch {
+        // Review still works without browser storage.
+      }
+    } catch {
+      if (explanationRequest === controller && open) explainError = 'diff.explainFailed';
+    } finally {
+      if (explanationRequest === controller) {
+        explanationRequest = null;
+        explaining = '';
+      }
+    }
   }
 
   // ── Imperative annotation DOM (rendered inside shadow DOM) ──
@@ -911,6 +999,68 @@
             {/if}
           </p>
         {/if}
+      {/if}
+      {#if files.length && (view === 'all' || current?.diff.hunks.length)}
+        <div class="diff-explain-actions">
+          {#if view === 'one' && current?.diff.hunks.length}
+            <button
+              type="button"
+              class="diff-toolbar-btn"
+              disabled={!!explaining}
+              onclick={() => requestExplanation(currentPath)}>{t('diff.explainFile')}</button
+            >
+          {/if}
+          {#if marked}
+            <button
+              type="button"
+              class="diff-toolbar-btn"
+              disabled={!!explaining}
+              onclick={() => requestExplanation(marked.id, marked.range)}
+              >{t('diff.explainLines')}</button
+            >
+          {/if}
+          <span>{t('diff.explainHint')}</span>
+        </div>
+      {/if}
+      {#if explainedPath && dismissedExplanation !== explainedPath && (explanation || explaining === explainedPath || (explainError && explanationPath === explainedPath))}
+        <section class="diff-explanation" aria-label={t('diff.explanation')}>
+          <header>
+            <strong>{explanation?.range ? t('diff.lineExplanation') : t('diff.explanation')}</strong
+            >
+            {#if view === 'all'}<span>{explainedPath}</span>{/if}
+            {#if explanation?.range}
+              <span
+                >{rangeLabel(
+                  Math.min(
+                    explanation.range.start,
+                    explanation.range.end ?? explanation.range.start,
+                  ),
+                  Math.max(
+                    explanation.range.start,
+                    explanation.range.end ?? explanation.range.start,
+                  ),
+                )}</span
+              >
+            {/if}
+            {#if explanation?.model}<span>{explanation.model}</span>{/if}
+            <button
+              type="button"
+              class="diff-toolbar-btn"
+              onclick={() => (dismissedExplanation = explainedPath)}>{t('common.close')}</button
+            >
+          </header>
+          {#if explaining === explainedPath}
+            <p role="status">{t('diff.explaining')}</p>
+          {:else if explainError && explanationPath === explainedPath}
+            <p role="alert">{t(explainError)}</p>
+          {/if}
+          {#if explanation && explaining !== explainedPath}
+            {#if explanationIsStale}<p class="diff-explanation-stale">
+                {t('diff.explanationStale')}
+              </p>{/if}
+            <p class="diff-explanation-text">{explanation.text}</p>
+          {/if}
+        </section>
       {/if}
       <div
         class="diff-codeview"

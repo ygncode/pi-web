@@ -59,6 +59,7 @@
     { id: 'mcpServers', labelKey: 'settings.mcpServers' },
     { id: 'schedules', labelKey: 'schedules.title' },
     { id: 'sessionTitles', labelKey: 'settings.sessionTitles' },
+    { id: 'diffReview', labelKey: 'settings.diffReview' },
     { id: 'machineOptions', labelKey: 'settings.machineOptions' },
   ];
   const sections = [...sharedSections, ...machineSections];

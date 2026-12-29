@@ -269,6 +269,19 @@ export default {
   'diff.finishDrafts': 'Simpan atau batalkan draf komentar sebelum mengirim tinjauan Anda.',
   'diff.savedComments': 'Komentar tersimpan ({count})',
   'diff.truncated': 'Diff terlalu besar untuk menampilkan semua berkas yang berubah.',
+  'diff.explainFile': 'Jelaskan berkas',
+  'diff.explainLines': 'Jelaskan baris yang ditandai',
+  'diff.explainHint':
+    'Tandai nomor baris untuk menjelaskan sebagian berkas. Jelaskan mengirim kode ke model.',
+  'diff.explanation': 'Penjelasan',
+  'diff.lineExplanation': 'Penjelasan baris yang ditandai',
+  'diff.explaining': 'Bertanya ke model…',
+  'diff.explainTooLarge':
+    'Terlalu banyak kode untuk dijelaskan sekaligus. Tandai lebih sedikit baris dan coba lagi.',
+  'diff.explainUnavailable': 'Pilihan ini tidak berisi teks, atau berkas mungkin berisi rahasia.',
+  'diff.explainFailed':
+    'Tidak dapat memperoleh penjelasan. Anda dapat mencoba lagi atau mengganti model di Pengaturan.',
+  'diff.explanationStale': 'Diff telah berubah sejak penjelasan ini dibuat.',
   'diff.collapseAll': 'Ciutkan semua',
   'diff.expandAll': 'Bentangkan semua',
   'diff.collapseFile': 'Ciutkan berkas',
@@ -570,6 +583,11 @@ export default {
   'settings.showBtwHint':
     'Sertakan obrolan coretan btw sekali pakai dalam daftar sesi. Disembunyikan secara bawaan.',
 
+  'settings.diffReview': 'Tinjauan diff',
+  'settings.explanationModel': 'Model penjelasan',
+  'settings.explanationModelHint':
+    'Hanya digunakan saat Anda menekan Jelaskan di jendela Diff. Model menerima perubahan yang ditampilkan atau baris yang ditandai, bukan obrolan Anda.',
+  'settings.explanationChatModel': 'Gunakan model obrolan',
   'settings.sessionTitles': 'Judul Sesi',
   'settings.autoTitle': 'Buat judul otomatis',
   'settings.autoTitleHint': 'Biarkan pi-web menamai sesi secara otomatis dari pesan pertama.',

@@ -131,6 +131,8 @@ The message pane is rendered by Svelte components (no string-building renderer):
 - `DiffFileList.svelte` is beside the file from 701px. Below that the list and the file each fill the screen, and the back gesture goes from the file to the list first (`onBack` of `FullScreenSheet`).
 - One `CodeView` serves both views; only its items change. The text of open comment boxes is kept in `composers`, because a box is rebuilt whenever its file is shown again. A draft stays until the server confirms Save or the user cancels. Drafts block Submit review, and every saved comment is listed separately so it can be removed even if its line is no longer in the diff.
 
+Explain can be used on the displayed file or on marked lines. It does not run on open, refresh, navigation, or when the diff changes. Results are stored in the tab’s session storage, per session and machine, with the fingerprint of the file diff. The next time a diff is fetched, a changed fingerprint marks the prior explanation as out of date. The per-machine model override lives under Settings → Diff review.
+
 ### Links to sessions in messages
 
 Agents link to sessions with an address of their own computer, such as `http://127.0.0.1:31415/session?id=…`, which leads nowhere from a phone. `watchSessionLinks()` in `web/src/session/session-links.js` (started by `SessionShell`) replaces the `href` of such a link in rendered Markdown (messages, the streaming preview, btw, Markdown artifacts) when it is pointed at, focused or pressed. The delegated handler then switches in place, and a new tab or a copied link gets an address that works on this device.

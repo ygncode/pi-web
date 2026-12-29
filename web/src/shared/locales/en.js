@@ -270,6 +270,18 @@ export default {
   'diff.finishDrafts': 'Save or cancel the draft comments before submitting your review.',
   'diff.savedComments': 'Saved comments ({count})',
   'diff.truncated': 'The diff is too large to show every changed file.',
+  'diff.explainFile': 'Explain file',
+  'diff.explainLines': 'Explain marked lines',
+  'diff.explainHint':
+    'Mark line numbers to explain part of a file. Explain sends code to the model.',
+  'diff.explanation': 'Explanation',
+  'diff.lineExplanation': 'Explanation of marked lines',
+  'diff.explaining': 'Asking the model…',
+  'diff.explainTooLarge': 'Too much code to explain at once. Mark fewer lines and try again.',
+  'diff.explainUnavailable': 'This selection has no text, or the file may contain secrets.',
+  'diff.explainFailed':
+    'Could not get an explanation. You can try again or change the model in Settings.',
+  'diff.explanationStale': 'The diff changed since this explanation was made.',
   'diff.collapseAll': 'Collapse all',
   'diff.expandAll': 'Expand all',
   'diff.collapseFile': 'Collapse file',
@@ -565,6 +577,11 @@ export default {
   'settings.showBtwHint':
     'Include the throwaway btw scratch-chats in the sessions list. Hidden by default.',
 
+  'settings.diffReview': 'Diff review',
+  'settings.explanationModel': 'Explanation model',
+  'settings.explanationModelHint':
+    'Used only when you press Explain in the Diff window. The model receives the displayed changes or marked lines, not your chat.',
+  'settings.explanationChatModel': 'Use the chat’s model',
   'settings.sessionTitles': 'Session Titles',
   'settings.autoTitle': 'Auto-generate titles',
   'settings.autoTitleHint': 'Let pi-web name sessions automatically from the first message.',

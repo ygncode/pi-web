@@ -270,6 +270,20 @@ export default {
     'Speichere oder verwirf die Kommentarentwürfe, bevor du dein Review absendest.',
   'diff.savedComments': 'Gespeicherte Kommentare ({count})',
   'diff.truncated': 'Der Diff ist zu groß, um alle geänderten Dateien anzuzeigen.',
+  'diff.explainFile': 'Datei erklären',
+  'diff.explainLines': 'Markierte Zeilen erklären',
+  'diff.explainHint':
+    'Markiere Zeilennummern, um einen Teil einer Datei erklären zu lassen. „Erklären“ sendet Code an das Modell.',
+  'diff.explanation': 'Erklärung',
+  'diff.lineExplanation': 'Erklärung der markierten Zeilen',
+  'diff.explaining': 'Modell wird gefragt…',
+  'diff.explainTooLarge':
+    'Zu viel Code, um ihn auf einmal zu erklären. Markiere weniger Zeilen und versuche es erneut.',
+  'diff.explainUnavailable':
+    'Diese Auswahl enthält keinen Text, oder die Datei enthält möglicherweise Geheimnisse.',
+  'diff.explainFailed':
+    'Es konnte keine Erklärung abgerufen werden. Du kannst es erneut versuchen oder das Modell in den Einstellungen ändern.',
+  'diff.explanationStale': 'Der Diff hat sich geändert, seit diese Erklärung erstellt wurde.',
   'diff.collapseAll': 'Alle einklappen',
   'diff.expandAll': 'Alle ausklappen',
   'diff.collapseFile': 'Datei einklappen',
@@ -579,6 +593,11 @@ export default {
   'settings.showBtwHint':
     'Die kurzlebigen btw-Notiz-Chats in der Sitzungsliste einschließen. Standardmäßig ausgeblendet.',
 
+  'settings.diffReview': 'Diff-Review',
+  'settings.explanationModel': 'Erklärungsmodell',
+  'settings.explanationModelHint':
+    'Wird nur verwendet, wenn du im Diff-Fenster auf „Erklären“ drückst. Das Modell erhält die angezeigten Änderungen oder markierten Zeilen, nicht deinen Chat.',
+  'settings.explanationChatModel': 'Modell des Chats verwenden',
   'settings.sessionTitles': 'Sitzungstitel',
   'settings.autoTitle': 'Titel automatisch erzeugen',
   'settings.autoTitleHint': 'Lass pi-web Sitzungen automatisch aus der ersten Nachricht benennen.',

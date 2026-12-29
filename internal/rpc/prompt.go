@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"os"
 	"os/exec"
 	"strings"
 	"time"
@@ -20,6 +21,9 @@ type PromptOpts struct {
 	Model string
 	// SystemPrompt overrides pi's default coding-assistant system prompt.
 	SystemPrompt string
+	// GlobalProviders loads user-installed providers from a temporary cwd
+	// outside of the project. The normal auto-title path stays unchanged.
+	GlobalProviders bool
 }
 
 // OneShotPrompt spawns an ephemeral, tool-less `pi --mode rpc`, sends a single
@@ -41,7 +45,19 @@ func OneShotPrompt(ctx context.Context, opts PromptOpts) (string, error) {
 		return "", fmt.Errorf("pi executable not found: %w", err)
 	}
 
-	args := []string{"--mode", "rpc", "--no-session", "--no-tools", "--no-extensions", "--no-context-files"}
+	args := []string{"--mode", "rpc", "--no-session", "--no-tools", "--no-context-files"}
+	var cwd string
+	if opts.GlobalProviders {
+		var err error
+		cwd, err = os.MkdirTemp("", "pi-web-explain-")
+		if err != nil {
+			return "", err
+		}
+		defer os.RemoveAll(cwd)
+		args = append(args, "--no-mcp", "--no-skills", "--no-prompt-templates", "--thinking", "off")
+	} else {
+		args = append(args, "--no-extensions")
+	}
 	if strings.TrimSpace(opts.Model) != "" {
 		args = append(args, "--model", opts.Model)
 	}
@@ -50,6 +66,7 @@ func OneShotPrompt(ctx context.Context, opts PromptOpts) (string, error) {
 	}
 
 	cmd := exec.CommandContext(ctx, "pi", args...)
+	cmd.Dir = cwd
 	stdin, err := cmd.StdinPipe()
 	if err != nil {
 		return "", err
@@ -102,6 +119,7 @@ func OneShotPrompt(ctx context.Context, opts PromptOpts) (string, error) {
 			var probe struct {
 				Type string `json:"type"`
 				ID   string `json:"id"`
+				OK   *bool  `json:"success"`
 			}
 			if err := json.Unmarshal([]byte(line), &probe); err != nil {
 				continue
@@ -112,9 +130,21 @@ func OneShotPrompt(ctx context.Context, opts PromptOpts) (string, error) {
 				if t := assistantTextFromAgentEnd(line); t != "" {
 					text = t
 				}
+				if opts.GlobalProviders {
+					resCh <- result{text: text}
+					return
+				}
 			case "response":
 				if probe.ID != reqID {
 					continue
+				}
+				if opts.GlobalProviders {
+					// Current pi acknowledges the prompt before the run ends.
+					if probe.OK == nil || *probe.OK {
+						continue
+					}
+					resCh <- result{err: errors.New("pi rejected the explanation prompt")}
+					return
 				}
 				resCh <- result{text: text}
 				return

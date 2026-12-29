@@ -268,6 +268,20 @@ export default {
   'diff.finishDrafts': 'Simpan atau batalkan draf komen sebelum menghantar semakan anda.',
   'diff.savedComments': 'Komen yang disimpan ({count})',
   'diff.truncated': 'Diff terlalu besar untuk memaparkan setiap fail yang diubah.',
+  'diff.explainFile': 'Terangkan fail',
+  'diff.explainLines': 'Terangkan baris yang ditanda',
+  'diff.explainHint':
+    'Tandakan nombor baris untuk menerangkan sebahagian fail. Terangkan menghantar kod kepada model.',
+  'diff.explanation': 'Penerangan',
+  'diff.lineExplanation': 'Penerangan baris yang ditanda',
+  'diff.explaining': 'Bertanya kepada model…',
+  'diff.explainTooLarge':
+    'Terlalu banyak kod untuk diterangkan sekali gus. Tandakan lebih sedikit baris dan cuba lagi.',
+  'diff.explainUnavailable':
+    'Pilihan ini tidak mempunyai teks, atau fail mungkin mengandungi rahsia.',
+  'diff.explainFailed':
+    'Tidak dapat memperoleh penerangan. Anda boleh cuba lagi atau menukar model dalam Tetapan.',
+  'diff.explanationStale': 'Diff telah berubah sejak penerangan ini dibuat.',
   'diff.collapseAll': 'Runtuhkan semua',
   'diff.expandAll': 'Kembangkan semua',
   'diff.collapseFile': 'Runtuhkan fail',
@@ -569,6 +583,11 @@ export default {
   'settings.showBtwHint':
     'Sertakan sembang conteng btw sekali guna dalam senarai sesi. Disembunyikan secara lalai.',
 
+  'settings.diffReview': 'Semakan diff',
+  'settings.explanationModel': 'Model penerangan',
+  'settings.explanationModelHint':
+    'Digunakan hanya apabila anda menekan Terangkan dalam tetingkap Diff. Model menerima perubahan yang dipaparkan atau baris yang ditanda, bukan sembang anda.',
+  'settings.explanationChatModel': 'Gunakan model sembang',
   'settings.sessionTitles': 'Tajuk Sesi',
   'settings.autoTitle': 'Jana tajuk secara automatik',
   'settings.autoTitleHint':
