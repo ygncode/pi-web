@@ -43,9 +43,13 @@ const isEmpty = ({ text = '', files = [], textAttachments = [] }) =>
 // a message that comes back stays a message, and so do two texts put together.
 // `mayHaveRun`: a command whose answer got lost is in it, also beside other text.
 // Both are stored with the draft.
+// `isShown`: the marks are about the text that is in the box already. The browser may
+// have put it there, and a fresh box takes it for a command.
 function mergeDrafts(first, second) {
   const [only, other] = first.text?.trim() ? [first, second] : [second, first];
-  const isCommand = only.isCommand && !other.text?.trim();
+  const isCommand = first.isShown
+    ? first.isCommand && second.isCommand
+    : only.isCommand && !other.text?.trim();
   const both = (key) => [...new Set([...(first[key] || []), ...(second[key] || [])])];
   return {
     text: [first.text, second.text].filter((text) => text?.trim()).join('\n\n'),
@@ -228,7 +232,14 @@ async function takeOverDrafts(owner, composer) {
             });
             const isShown = composer.read().text.trim() === text.trim();
             composer.receive(
-              { text: isShown ? '' : text, files, textAttachments, isCommand, mayHaveRun },
+              {
+                text: isShown ? '' : text,
+                isShown,
+                files,
+                textAttachments,
+                isCommand,
+                mayHaveRun,
+              },
               { wasBeingSent: !!sent, lostImages: imageCount - files.length },
             );
           }

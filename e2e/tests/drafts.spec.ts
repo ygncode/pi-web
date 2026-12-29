@@ -339,6 +339,52 @@ test.describe("a killed app and text that starts with !", () => {
     expect(runs(sessionsDir, id)).toBe(1);
   });
 
+  test.describe("when the box holds the text before the draft arrives", () => {
+    // A browser may do this after a reload.
+    const fillBoxOnLoad = (page: Page, text: string) =>
+      page.addInitScript((value) => {
+        new MutationObserver((_, observer) => {
+          const box = document.querySelector<HTMLTextAreaElement>("#pi-chat-message");
+          if (!box) return;
+          observer.disconnect();
+          box.value = value;
+        }).observe(document, { childList: true, subtree: true });
+      }, text);
+
+    test("a message stays a message", async ({ page, newSession, sessionsDir }) => {
+      await collapseScratchpad(page);
+      const id = newSession();
+      await page.goto(url(id));
+      await page.route((address) => address.pathname === "/api/chat", (route) => route.abort());
+      await sendAsMessage(page, "!echo lost");
+      await expect(modeBar(page)).toContainText(asMessage);
+      await fillBoxOnLoad(page, "!echo lost");
+      await page.reload();
+      // Shown only once the draft has arrived.
+      await expect(notice(page)).toContainText("closed while sending");
+      await expect(draft(page)).toHaveValue("!echo lost");
+      await expect(modeBar(page)).toContainText(asMessage);
+      await page.unrouteAll();
+      await sendButton(page).click();
+      await expect(page.locator("#messages")).toContainText("Stub reply: !echo lost");
+      expect(runs(sessionsDir, id)).toBe(0);
+    });
+
+    test("a command keeps its warning", async ({ page, newSession }) => {
+      await collapseScratchpad(page);
+      const id = newSession();
+      await page.goto(url(id));
+      await page.route((address) => address.pathname === "/api/bash", (route) => route.abort());
+      await draft(page).fill("!echo pushed");
+      await sendButton(page).click();
+      await expect(modeBar(page)).toContainText(mayHaveRun);
+      await fillBoxOnLoad(page, "!echo pushed");
+      await page.reload();
+      await expect(modeBar(page)).toContainText(mayHaveRun);
+      await expect(draft(page)).toHaveValue("!echo pushed");
+    });
+  });
+
   test("a command whose answer was lost keeps its warning, also beside other text", async ({
     app,
     newSession,
@@ -349,6 +395,7 @@ test.describe("a killed app and text that starts with !", () => {
     await draft(page).fill("!echo pushed");
     await sendButton(page).click();
     await expect(modeBar(page)).toContainText(mayHaveRun);
+    await expect.poll(() => stored(page, id)).toEqual(["!echo pushed"]);
     await app.kill();
 
     page = await app.open(url(id));

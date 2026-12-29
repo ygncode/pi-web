@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createComposerSendState } from './composer-send-state.js';
 
 // The device: outlives a window, as IndexedDB does. The real one is covered by
 // e2e/tests/drafts.spec.ts.
@@ -520,5 +521,45 @@ describe('text that starts with "!"', () => {
       receive: (draft) => received.push(draft),
     });
     expect(marks(received[0])).toEqual({ isCommand: false, mayHaveRun: true });
+  });
+
+  // As when the browser fills the box after a reload.
+  it.each([
+    ['a message stays a message', {}, { command: null, isMessage: true }],
+    [
+      'a command keeps its warning',
+      { isCommand: true, mayHaveRun: true },
+      { command: { mayHaveRun: true }, isMessage: false },
+    ],
+    [
+      'a command stays a command',
+      { isCommand: true },
+      { command: { mayHaveRun: false }, isMessage: false },
+    ],
+  ])('in a box that holds the text already, %s', async (_, given, want) => {
+    const one = await openWindow();
+    const composer = Object.assign(openComposer(one), given);
+    composer.type('!git push');
+    window.dispatchEvent(new Event('pagehide'));
+    await one.kill();
+
+    const two = await openWindow();
+    const textarea = document.createElement('textarea');
+    textarea.value = '!git push';
+    const seen = {};
+    const state = createComposerSendState({
+      textarea,
+      setCommandDraft: (command) => (seen.command = command),
+      setMessageDraft: (isMessage) => (seen.isMessage = isMessage),
+    });
+    state.updateSendEnabled();
+    const attachments = { files: () => [], textAttachments: () => [], restore: () => {} };
+    two.openDraft(owner, {
+      read: () => ({ text: textarea.value, ...state.getDraftMode() }),
+      receive: (draft) => two.addDraftToComposer(draft, { textarea, attachments, ...state }),
+    });
+    await settle();
+    expect(textarea.value).toBe('!git push');
+    expect(seen).toMatchObject(want);
   });
 });

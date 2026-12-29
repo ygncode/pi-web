@@ -201,6 +201,7 @@
       id="pi-chat-message"
       name="message"
       rows="1"
+      autocomplete="off"
       spellcheck={!toolbar.commandDraft}
       autocapitalize={toolbar.commandDraft ? 'off' : undefined}
       autocorrect={toolbar.commandDraft ? 'off' : undefined}
