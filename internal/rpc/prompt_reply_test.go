@@ -80,7 +80,7 @@ func TestOneShotPromptReply(t *testing.T) {
 		}, "", "model error"},
 		{"refused prompt", []string{
 			`{"type":"response","id":"ID","command":"prompt","success":false,"error":"No API key"}`,
-		}, "", "No API key"},
+		}, "", "refused the prompt"},
 		{"pi dies while the model works", []string{acceptedByPi}, "", "before the model had answered"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -126,10 +126,22 @@ func TestOneShotPromptLoadsOnlyTheModelsOfExtensions(t *testing.T) {
 	}
 }
 
-func TestOneShotPromptReportsWhyPiDidNotStart(t *testing.T) {
-	installPi(t, "echo 'Model \"p/gone\" not found' >&2; exit 1\n")
-	if _, err := OneShotPrompt(t.Context(), PromptOpts{Message: "hi", Model: "p/gone"}); err == nil || !strings.Contains(err.Error(), "not found") {
-		t.Fatalf("err = %v, want pi's own words", err)
+func TestOneShotPromptErrorsLeaveOutWhatExtensionsWrote(t *testing.T) {
+	const secret = "sk-made-up-secret"
+	for _, tc := range []struct{ name, body, want string }{
+		{"pi exits", "echo 'ext.ts: Error: bad key " + secret + "' >&2; exit 1\n", "exited before"},
+		{"pi refuses", answering(`{"type":"response","id":"ID","command":"prompt","success":false,"error":"bad key ` + secret + `"}`), "refused"},
+		{"the model fails", answering(acceptedByPi,
+			`{"type":"agent_end","willRetry":false,"messages":[{"role":"assistant","content":[],"stopReason":"error","errorMessage":"bad key `+secret+`"}]}`,
+			`{"type":"agent_settled","aborted":false}`), "model error"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			installPi(t, tc.body)
+			_, err := OneShotPrompt(t.Context(), PromptOpts{Message: "hi", Model: "ext/m"})
+			if err == nil || !strings.Contains(err.Error(), tc.want) || strings.Contains(err.Error(), secret) {
+				t.Fatalf("err = %v, want %q without the secret", err, tc.want)
+			}
+		})
 	}
 }
 

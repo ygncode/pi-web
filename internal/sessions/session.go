@@ -909,18 +909,20 @@ func CreateSessionFile(sessionsDir, path string) (string, error) {
 // ForkSessionFile creates a new session file by copying entries from sourcePath
 // up to and including forkEntryID. The new session is placed in the same
 // project directory as the source and includes a parentSession reference.
-func ForkSessionFile(sessionsDir, sourcePath, forkEntryID string, now func() time.Time) (string, error) {
-	return createBranchSessionFile(sessionsDir, sourcePath, forkEntryID, now, true)
+func ForkSessionFile(sessionsDir, sourcePath, forkEntryID string, now func() time.Time, written func(id, path string)) (string, error) {
+	return createBranchSessionFile(sessionsDir, sourcePath, forkEntryID, now, written, true)
 }
 
 // CloneSessionFile creates a new session file by copying all entries on the
 // active branch from sourcePath (from leafEntryID back to root). The new
 // session is placed in the same project directory.
-func CloneSessionFile(sessionsDir, sourcePath, leafEntryID string, now func() time.Time) (string, error) {
-	return createBranchSessionFile(sessionsDir, sourcePath, leafEntryID, now, false)
+func CloneSessionFile(sessionsDir, sourcePath, leafEntryID string, now func() time.Time, written func(id, path string)) (string, error) {
+	return createBranchSessionFile(sessionsDir, sourcePath, leafEntryID, now, written, false)
 }
 
-func createBranchSessionFile(sessionsDir, sourcePath, targetEntryID string, now func() time.Time, isFork bool) (string, error) {
+// createBranchSessionFile calls written with the complete file while it still has a
+// temporary name. A watcher would see a large one long before it is complete.
+func createBranchSessionFile(sessionsDir, sourcePath, targetEntryID string, now func() time.Time, written func(id, path string), isFork bool) (string, error) {
 	if now == nil {
 		now = time.Now
 	}
@@ -1043,7 +1045,13 @@ func createBranchSessionFile(sessionsDir, sourcePath, targetEntryID string, now 
 		fileData = append(fileData, '\n')
 	}
 
-	if err := os.WriteFile(filePath, fileData, 0644); err != nil {
+	temporaryPath := filePath + ".tmp"
+	defer os.Remove(temporaryPath)
+	if err := os.WriteFile(temporaryPath, fileData, 0644); err != nil {
+		return "", err
+	}
+	written(filename, temporaryPath)
+	if err := os.Rename(temporaryPath, filePath); err != nil {
 		return "", err
 	}
 	return filename, nil

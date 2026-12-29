@@ -271,6 +271,21 @@ export default {
     'Enregistrez ou annulez les commentaires en brouillon avant de soumettre votre revue.',
   'diff.savedComments': 'Commentaires enregistrés ({count})',
   'diff.truncated': 'Le diff est trop volumineux pour afficher tous les fichiers modifiés.',
+  'diff.explainFile': 'Expliquer le fichier',
+  'diff.explainLines': 'Expliquer les lignes marquées',
+  'diff.explainHint':
+    "Marquez des numéros de ligne pour expliquer une partie d'un fichier. Expliquer envoie du code au modèle.",
+  'diff.explanation': 'Explication',
+  'diff.lineExplanation': 'Explication des lignes marquées',
+  'diff.explaining': 'Interrogation du modèle…',
+  'diff.explainTooLarge':
+    'Trop de code à expliquer en une seule fois. Marquez moins de lignes et réessayez.',
+  'diff.explainUnavailable':
+    'Cette sélection ne contient pas de texte, ou le fichier contient peut-être des secrets.',
+  'diff.showExplanation': "Afficher l'explication",
+  'diff.explainFailed':
+    "Impossible d'obtenir une explication. Vous pouvez réessayer ou changer de modèle dans les Paramètres.",
+  'diff.explanationStale': 'Le diff a changé depuis la création de cette explication.',
   'diff.collapseAll': 'Tout réduire',
   'diff.expandAll': 'Tout développer',
   'diff.collapseFile': 'Réduire le fichier',
@@ -579,7 +594,7 @@ export default {
     'En file : votre message sera envoyé à la fin de la compaction.',
   'composer.pathCopied': 'Chemin copié',
   'composer.draftWasBeingSent':
-    "L'application a été fermée pendant l'envoi de ce message. Vérifiez qu'il n'est pas arrivé avant de l'envoyer à nouveau.",
+    "La connexion a été perdue pendant l'envoi de ce message. Vérifiez qu'il n'est pas arrivé avant de l'envoyer à nouveau.",
   'composer.draftImagesLost':
     "Images qui n'ont pas pu être conservées : {count}. Joignez-les à nouveau.",
 
@@ -658,6 +673,11 @@ export default {
   'settings.showBtwHint':
     'Inclure les chats jetables btw dans la liste des sessions. Masqués par défaut.',
 
+  'settings.diffReview': 'Revue du diff',
+  'settings.explanationModel': "Modèle d'explication",
+  'settings.explanationModelHint':
+    'Expliquer n’envoie les modifications affichées ou les lignes marquées que lorsque vous le demandez. Votre discussion n’est jamais envoyée.',
+  'settings.explanationChatModel': 'Modèle du chat',
   'settings.sessionTitles': 'Titres de session',
   'settings.autoTitle': 'Générer les titres automatiquement',
   'settings.autoTitleHint':
@@ -723,9 +743,9 @@ export default {
 
   'settings.terminal': 'Terminal dans le navigateur',
   'settings.terminalHint':
-    'Ouvre un vrai shell dans le dossier d’une session, sur l’ordinateur où s’exécute ce pi-web. Le désactiver arrête tous les terminaux ouverts.',
+    'Un vrai shell dans le dossier d’une session, sur l’ordinateur où tourne ce pi-web. Il ne démarre que lorsque vous l’ouvrez. Désactiver cette option ferme tous les terminaux ouverts.',
   'settings.terminalAccessHint':
-    'Toute personne pouvant utiliser ce pi-web peut alors y saisir des commandes, tout comme elle peut déjà demander à pi d’en exécuter.',
+    'Toute personne ayant accès à ce pi-web peut l’utiliser. Les limites que vous avez définies dans pi ne s’y appliquent pas.',
 
   'settings.notifications': 'Notifications',
   'settings.notifyReady': 'Avertir quand une réponse est prête',
@@ -851,7 +871,7 @@ export default {
   'shortcuts.toggleSidebar': 'Basculer la barre latérale (arbre)',
   'shortcuts.newSession': 'Nouvelle session',
   'shortcuts.toggleTheme': 'Basculer le thème (sombre/clair)',
-  'shortcuts.toggleTerminal': 'Afficher/masquer le terminal (si activé)',
+  'shortcuts.toggleTerminal': 'Afficher/masquer le terminal',
   'shortcuts.toggleHelp': 'Basculer l’aide des raccourcis',
   'shortcuts.focusInput': 'Mettre le focus sur le champ de chat',
   'shortcuts.cycleThinking': 'Changer le mode de réflexion',
@@ -865,6 +885,7 @@ export default {
   'shortcuts.scrollBottom': 'Défiler en bas',
   'shortcuts.noteOutsideInput': 'Hors du champ',
   'shortcuts.noteInsideInput': 'Dans le champ',
+  'shortcuts.noteInSearch': 'Dans la recherche de sessions',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'Créer une PR',
@@ -1052,6 +1073,7 @@ export default {
     'Dans cet ordre : {names}. En cas d’échec sur l’une d’elles, les suivantes ne sont pas mises à jour.',
   'machines.confirmRestart': 'pi-web redémarre après la mise à jour.',
   'machines.confirmSessions': 'Sessions en cours qui seront arrêtées sur {name} : {count}.',
+  'machines.confirmTerminals': 'Terminaux ouverts qui seront fermés sur {name} : {count}.',
   'machines.confirmNoService':
     'Aucun service n’exécute pi-web sur {names}. La mise à jour est installée, mais vous devrez y redémarrer pi-web vous-même.',
   'machines.confirmServiceUnknown':
@@ -1078,6 +1100,10 @@ export default {
     'Non mis à jour : une session y a démarré entre-temps. Relancez la mise à jour pour l’arrêter.',
   'machines.updateResult.sessions_running_installed':
     '{version} est installée, mais pi-web n’a pas été redémarré : une session y a démarré entre-temps. Relancez la mise à jour pour l’arrêter.',
+  'machines.updateResult.terminal_opened':
+    'Mise à jour non effectuée : un terminal y a été ouvert entre-temps. Relancez la mise à jour pour le fermer.',
+  'machines.updateResult.terminal_opened_installed':
+    '{version} est installée, mais pi-web n’a pas été redémarré : un terminal y a été ouvert entre-temps. Relancez la mise à jour pour le fermer.',
   'machines.updateResult.install_failed': 'La mise à jour n’a pas pu être installée.',
   'machines.updateResult.connection_lost':
     'La connexion a été perdue pendant la mise à jour. La nouvelle version est peut-être installée, mais pi-web n’a pas été redémarré.',

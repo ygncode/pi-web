@@ -268,6 +268,17 @@ export default {
   'diff.finishDrafts': 'ບັນທຶກ ຫຼື ຍົກເລີກຄຳເຫັນສະບັບຮ່າງກ່ອນສົ່ງການກວດສອບຂອງທ່ານ.',
   'diff.savedComments': 'ຄຳເຫັນທີ່ບັນທຶກແລ້ວ ({count})',
   'diff.truncated': 'Diff ໃຫຍ່ເກີນໄປທີ່ຈະສະແດງທຸກໄຟລ໌ທີ່ປ່ຽນແປງ.',
+  'diff.explainFile': 'ອະທິບາຍໄຟລ໌',
+  'diff.explainLines': 'ອະທິບາຍແຖວທີ່ໝາຍໄວ້',
+  'diff.explainHint': 'ໝາຍເລກແຖວເພື່ອອະທິບາຍບາງສ່ວນຂອງໄຟລ໌. ການອະທິບາຍຈະສົ່ງໂຄ້ດໄປຫາໂມເດລ.',
+  'diff.explanation': 'ຄຳອະທິບາຍ',
+  'diff.lineExplanation': 'ຄຳອະທິບາຍຂອງແຖວທີ່ໝາຍໄວ້',
+  'diff.explaining': 'ກຳລັງຖາມໂມເດລ…',
+  'diff.explainTooLarge': 'ໂຄ້ດຫຼາຍເກີນໄປທີ່ຈະອະທິບາຍໃນຄັ້ງດຽວ. ໝາຍແຖວໃຫ້ໜ້ອຍລົງ ແລ້ວລອງໃໝ່.',
+  'diff.explainUnavailable': 'ສ່ວນທີ່ເລືອກນີ້ບໍ່ມີຂໍ້ຄວາມ ຫຼື ໄຟລ໌ອາດມີຂໍ້ມູນລັບ.',
+  'diff.showExplanation': 'ສະແດງຄຳອະທິບາຍ',
+  'diff.explainFailed': 'ບໍ່ສາມາດຮັບຄຳອະທິບາຍໄດ້. ທ່ານສາມາດລອງໃໝ່ ຫຼື ປ່ຽນໂມເດລໃນການຕັ້ງຄ່າ.',
+  'diff.explanationStale': 'Diff ໄດ້ປ່ຽນແປງນັບຕັ້ງແຕ່ສ້າງຄຳອະທິບາຍນີ້.',
   'diff.collapseAll': 'ຫຍໍ້ທັງໝົດ',
   'diff.expandAll': 'ຂະຫຍາຍທັງໝົດ',
   'diff.collapseFile': 'ຫຍໍ້ໄຟລ໌',
@@ -561,7 +572,7 @@ export default {
   'composer.queuedBehindCompaction': 'ເຂົ້າຄິວແລ້ວ: ຂໍ້ຄວາມຂອງທ່ານຈະຖືກສົ່ງເມື່ອການຫຍໍ້ສຳເລັດ.',
   'composer.pathCopied': 'ສຳເນົາ path ແລ້ວ',
   'composer.draftWasBeingSent':
-    'ແອັບຖືກປິດໃນຂະນະທີ່ກຳລັງສົ່ງຂໍ້ຄວາມນີ້. ກະລຸນາກວດເບິ່ງວ່າຂໍ້ຄວາມຍັງບໍ່ທັນໄປຮອດ ກ່ອນທີ່ທ່ານຈະສົ່ງອີກຄັ້ງ.',
+    'ການເຊື່ອມຕໍ່ຂາດໄປໃນຂະນະທີ່ກຳລັງສົ່ງຂໍ້ຄວາມນີ້. ກະລຸນາກວດເບິ່ງວ່າຂໍ້ຄວາມຍັງໄປບໍ່ຮອດ ກ່ອນທີ່ທ່ານຈະສົ່ງອີກຄັ້ງ.',
   'composer.draftImagesLost':
     'ຮູບພາບທີ່ບໍ່ສາມາດເກັບໄວ້ໄດ້: {count}. ກະລຸນາແນບຮູບພາບເຫຼົ່ານັ້ນອີກຄັ້ງ.',
 
@@ -637,6 +648,11 @@ export default {
   'settings.showBtwHint':
     'ລວມການສົນທະນາຮ່າງ btw ໃຊ້ຄັ້ງດຽວໄວ້ໃນລາຍການເຊດຊັນ. ເຊື່ອງໄວ້ໂດຍຄ່າເລີ່ມຕົ້ນ.',
 
+  'settings.diffReview': 'ການກວດສອບ diff',
+  'settings.explanationModel': 'ໂມເດລສຳລັບຄຳອະທິບາຍ',
+  'settings.explanationModelHint':
+    'ການອະທິບາຍຈະສົ່ງສະເພາະການປ່ຽນແປງທີ່ສະແດງຢູ່ ຫຼື ແຖວທີ່ໝາຍໄວ້ ເມື່ອທ່ານຮ້ອງຂໍເທົ່ານັ້ນ. ມັນບໍ່ສົ່ງການສົນທະນາຂອງທ່ານຈັກເທື່ອ.',
+  'settings.explanationChatModel': 'ໂມເດລແຊັດ',
   'settings.sessionTitles': 'ຫົວຂໍ້ເຊດຊັນ',
   'settings.autoTitle': 'ສ້າງຫົວຂໍ້ອັດຕະໂນມັດ',
   'settings.autoTitleHint': 'ໃຫ້ pi-web ຕັ້ງຊື່ເຊດຊັນອັດຕະໂນມັດຈາກຂໍ້ຄວາມທຳອິດ.',
@@ -699,9 +715,9 @@ export default {
 
   'settings.terminal': 'ເທີມິນັນໃນບຣາວເຊີ',
   'settings.terminalHint':
-    'ເປີດ shell ຈິງໃນໂຟນເດີຂອງເຊສຊັນ ຢູ່ໃນຄອມພິວເຕີທີ່ pi-web ນີ້ເຮັດວຽກຢູ່. ການປິດການຕັ້ງຄ່ານີ້ຈະປິດທຸກເທີມິນັນທີ່ເປີດຢູ່.',
+    'shell ແທ້ໃນໂຟນເດີຂອງເຊສຊັນ, ຢູ່ໃນຄອມພິວເຕີທີ່ pi-web ນີ້ກຳລັງເຮັດວຽກຢູ່. ມັນຈະເລີ່ມຕົ້ນກໍຕໍ່ເມື່ອທ່ານເປີດມັນເທົ່ານັ້ນ. ການປິດການຕັ້ງຄ່ານີ້ຈະສິ້ນສຸດທຸກເທີມິນອນທີ່ເປີດຢູ່.',
   'settings.terminalAccessHint':
-    'ຈາກນັ້ນ ທຸກຄົນທີ່ໃຊ້ pi-web ນີ້ໄດ້ ຈະສາມາດພິມໃສ່ມັນໄດ້ ຄືກັບທີ່ເຂົາເຈົ້າສາມາດຂໍໃຫ້ pi ເອີ້ນໃຊ້ຄຳສັ່ງໄດ້ຢູ່ແລ້ວ.',
+    'ທຸກຄົນທີ່ໃຊ້ pi-web ນີ້ໄດ້ ກໍສາມາດໃຊ້ມັນໄດ້. ຂໍ້ຈຳກັດທີ່ທ່ານຕັ້ງໄວ້ພາຍໃນ pi ຈະບໍ່ມີຜົນກັບມັນ.',
 
   'settings.notifications': 'ການແຈ້ງເຕືອນ',
   'settings.notifyReady': 'ແຈ້ງເຕືອນເມື່ອການຕອບສະໜອງພ້ອມ',
@@ -823,7 +839,7 @@ export default {
   'shortcuts.toggleSidebar': 'ສະຫຼັບແຖບຂ້າງ (ແຜນຜັງ)',
   'shortcuts.newSession': 'ເຊດຊັນໃໝ່',
   'shortcuts.toggleTheme': 'ສະຫຼັບຮູບແບບ (ມືດ/ສະຫວ່າງ)',
-  'shortcuts.toggleTerminal': 'ສະຫຼັບເປີດ/ປິດເທີມິນັນ (ເມື່ອເປີດໃຊ້ງານ)',
+  'shortcuts.toggleTerminal': 'ເປີດ/ປິດເທີມິນອນ',
   'shortcuts.toggleHelp': 'ສະຫຼັບການຊ່ວຍເຫຼືອທາງລັດ',
   'shortcuts.focusInput': 'ໂຟກັສຊ່ອງປ້ອນການສົນທະນາ',
   'shortcuts.cycleThinking': 'ສະຫຼັບໂໝດການຄິດ',
@@ -837,6 +853,7 @@ export default {
   'shortcuts.scrollBottom': 'ເລື່ອນໄປລຸ່ມສຸດ',
   'shortcuts.noteOutsideInput': 'ນອກຊ່ອງປ້ອນ',
   'shortcuts.noteInsideInput': 'ໃນຊ່ອງປ້ອນ',
+  'shortcuts.noteInSearch': 'ໃນການຄົ້ນຫາເຊດຊັນ',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'ສ້າງ PR',
@@ -1020,6 +1037,7 @@ export default {
     'ຕາມລຳດັບນີ້: {names}. ຖ້າເຄື່ອງໃດລົ້ມເຫຼວ ເຄື່ອງທີ່ເຫຼືອຈະບໍ່ຖືກອັບເດດ.',
   'machines.confirmRestart': 'pi-web ຈະເລີ່ມໃໝ່ຫຼັງຈາກອັບເດດ.',
   'machines.confirmSessions': 'ເຊດຊັນທີ່ກຳລັງແລ່ນຢູ່ ເຊິ່ງຈະຖືກຢຸດໃນ {name}: {count}.',
+  'machines.confirmTerminals': 'ເທີມິນອນທີ່ເປີດຢູ່ ເຊິ່ງຈະຖືກປິດໃນ {name}: {count}.',
   'machines.confirmNoService':
     'ບໍ່ມີເຊີວິສທີ່ແລ່ນ pi-web ໃນ {names}. ການອັບເດດຈະຖືກຕິດຕັ້ງ ແຕ່ທ່ານຕ້ອງເລີ່ມ pi-web ໃໝ່ຢູ່ທີ່ນັ້ນດ້ວຍຕົນເອງ.',
   'machines.confirmServiceUnknown':
@@ -1044,6 +1062,10 @@ export default {
     'ບໍ່ໄດ້ອັບເດດ: ມີເຊດຊັນເລີ່ມຢູ່ທີ່ນັ້ນໃນລະຫວ່າງນັ້ນ. ອັບເດດອີກຄັ້ງເພື່ອຢຸດມັນ.',
   'machines.updateResult.sessions_running_installed':
     'ຕິດຕັ້ງ {version} ແລ້ວ ແຕ່ pi-web ບໍ່ໄດ້ເລີ່ມໃໝ່: ມີເຊດຊັນເລີ່ມຢູ່ທີ່ນັ້ນໃນລະຫວ່າງນັ້ນ. ອັບເດດອີກຄັ້ງເພື່ອຢຸດມັນ.',
+  'machines.updateResult.terminal_opened':
+    'ບໍ່ໄດ້ອັບເດດ: ມີເທີມິນອນຖືກເປີດຢູ່ທີ່ນັ້ນໃນລະຫວ່າງນີ້. ອັບເດດອີກຄັ້ງເພື່ອປິດມັນ.',
+  'machines.updateResult.terminal_opened_installed':
+    'ຕິດຕັ້ງ {version} ແລ້ວ, ແຕ່ pi-web ບໍ່ໄດ້ຖືກຣີສະຕາດ: ມີເທີມິນອນຖືກເປີດຢູ່ທີ່ນັ້ນໃນລະຫວ່າງນີ້. ອັບເດດອີກຄັ້ງເພື່ອປິດມັນ.',
   'machines.updateResult.install_failed': 'ບໍ່ສາມາດຕິດຕັ້ງອັບເດດໄດ້.',
   'machines.updateResult.connection_lost':
     'ການເຊື່ອມຕໍ່ຂາດໃນລະຫວ່າງການອັບເດດ. ລຸ້ນໃໝ່ອາດຖືກຕິດຕັ້ງແລ້ວ ແຕ່ pi-web ບໍ່ໄດ້ເລີ່ມໃໝ່.',

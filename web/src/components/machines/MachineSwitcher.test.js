@@ -129,17 +129,19 @@ describe('MachineSwitcher', () => {
     expect(document.activeElement).toBe(button());
   });
 
-  it.each([
-    ['above the button', 300, 'top: 436px'],
-    ['no higher than the screen', 2000, 'top: 8px'],
-  ])('opens %s', async (_where, height, expected) => {
+  it('is no higher than the sidebar', async () => {
     setMachines([pirc]);
-    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(height);
-    render(MachineSwitcher);
-    button().getBoundingClientRect = () => ({ left: 20, top: 740 });
+    const sidebar = document.createElement('aside');
+    sidebar.id = 'sidebar';
+    sidebar.innerHTML = '<div></div>';
+    document.body.append(sidebar);
+    const row = sidebar.firstChild;
+    sidebar.getBoundingClientRect = () => ({ top: 52 });
+    row.getBoundingClientRect = () => ({ top: 740 });
+    render(MachineSwitcher, { target: row });
     await fireEvent.click(button());
-    await waitFor(() => expect(q('[role="menu"]').getAttribute('style')).toContain(expected));
-    vi.restoreAllMocks();
+    expect(q('[role="menu"]').style.maxHeight).toBe('676px');
+    sidebar.remove();
   });
 
   it('closes when the shortcut hides the sidebar it is in', async () => {

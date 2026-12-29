@@ -15,6 +15,7 @@
 // usable).
 
 import { apiUrl } from '../../../shared/machine.js';
+import { isRefusal } from './message-delivery.js';
 
 export function createQueueApi({ sessionId, machineId, fetchImpl = fetch } = {}) {
   if (!sessionId) throw new Error('createQueueApi: sessionId is required');
@@ -22,15 +23,9 @@ export function createQueueApi({ sessionId, machineId, fetchImpl = fetch } = {})
 
   async function readJSON(resp) {
     if (!resp.ok) {
-      let detail = '';
-      try {
-        const body = await resp.json();
-        detail = body?.error || '';
-      } catch {
-        /* ignore */
-      }
-      const error = new Error(detail || `chat queue request failed (${resp.status})`);
-      throw Object.assign(error, { isRefusal: true });
+      const body = await resp.json().catch(() => null);
+      const error = new Error(body?.error || `chat queue request failed (${resp.status})`);
+      throw Object.assign(error, { isRefusal: isRefusal(resp, body) });
     }
     return resp.json();
   }

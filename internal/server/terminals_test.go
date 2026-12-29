@@ -13,6 +13,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -43,9 +44,7 @@ func startTerminalServer(t *testing.T, token string, on bool) (*Server, *httptes
 	if err := os.WriteFile(filepath.Join(dir, terminalSession), append(header, '\n'), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if on {
-		turnTerminal(t, s, "true")
-	}
+	turnTerminal(t, s, strconv.FormatBool(on))
 	return s, srv, cwd
 }
 
@@ -161,6 +160,44 @@ func typeLine(t *testing.T, conn *websocket.Conn, line string) {
 	t.Helper()
 	if err := conn.Write(context.Background(), websocket.MessageBinary, []byte(line+"\r")); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func terminalStatus(t *testing.T, srv *httptest.Server) int {
+	t.Helper()
+	status, _ := terminalRequest{method: "GET", path: "/api/terminals"}.do(t, srv)
+	return status
+}
+
+func TestTerminalIsOnUnlessSomebodyTurnedItOff(t *testing.T) {
+	s, srv, _ := startTerminalServer(t, "", true)
+	if _, err := s.db.Exec("DELETE FROM settings"); err != nil {
+		t.Fatal(err)
+	}
+	if status := terminalStatus(t, srv); status != http.StatusOK || len(s.terminals.List()) != 0 {
+		t.Fatalf("a new install: %d, %d shells", status, len(s.terminals.List()))
+	}
+	// Saving something else must not store the default for the terminal.
+	body := `{"settings":{"pi-web-theme":"nord"}}`
+	s.handleSaveSettings(httptest.NewRecorder(), httptest.NewRequest(http.MethodPost, "/api/settings", strings.NewReader(body)))
+	var stored int
+	if err := s.db.QueryRow("SELECT COUNT(*) FROM settings WHERE key = ?", settingTerminalEnabled).Scan(&stored); err != nil || stored != 0 {
+		t.Fatalf("stored without being asked: %d %v", stored, err)
+	}
+	turnTerminal(t, s, "false")
+	if status := terminalStatus(t, srv); status != http.StatusForbidden {
+		t.Fatalf("turned off: %d", status)
+	}
+}
+
+// The default is on, so an error must not be taken for "nothing stored".
+func TestTerminalStaysOffWhenTheSettingCannotBeRead(t *testing.T) {
+	s, srv, _ := startTerminalServer(t, "", false)
+	if _, err := s.db.Exec("ALTER TABLE settings RENAME TO unreadable"); err != nil {
+		t.Fatal(err)
+	}
+	if status := terminalStatus(t, srv); status != http.StatusForbidden {
+		t.Fatal(status)
 	}
 }
 
@@ -452,6 +489,30 @@ func TestTerminalHandshakeWithAHugeHeaderIsCheap(t *testing.T) {
 	}
 	if used := (after.TotalAlloc - before.TotalAlloc) >> 20; used > 40 {
 		t.Fatalf("one handshake used %d MB", used)
+	}
+}
+
+// A hub counts the terminals of this pi-web with this before it updates it.
+func TestMetricsReportOpenTerminals(t *testing.T) {
+	s, srv, _ := startTerminalServer(t, "", true)
+	reported := func() []string {
+		_, body := terminalRequest{method: "GET", path: "/api/metrics"}.do(t, srv)
+		var metrics struct{ Terminals []string }
+		if err := json.Unmarshal([]byte(body), &metrics); err != nil {
+			t.Fatal(err)
+		}
+		return metrics.Terminals
+	}
+	if got := reported(); got == nil || len(got) != 0 {
+		t.Fatalf("without a terminal: %v", got)
+	}
+	info := startShell(t, srv)
+	if got := reported(); len(got) != 1 || got[0] != info.ID {
+		t.Fatalf("with one: %v", got)
+	}
+	turnTerminal(t, s, "false")
+	if got := reported(); got == nil || len(got) != 0 {
+		t.Fatalf("turned off: %v", got)
 	}
 }
 

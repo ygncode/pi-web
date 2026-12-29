@@ -55,7 +55,9 @@
           : t('machines.confirmUpdate', { name: targets[0].name }),
         message: updateWarning(targets, skipped),
         confirmLabel: t(all ? 'machines.updateAll' : 'machines.update'),
-        danger: targets.some(({ runningSessions }) => runningSessions.length > 0),
+        danger: targets.some(
+          ({ runningSessions, openTerminals }) => runningSessions.length || openTerminals?.length,
+        ),
       });
       if (confirmed) await updates.update(targets);
     } catch (err) {
