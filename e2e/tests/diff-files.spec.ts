@@ -227,9 +227,15 @@ test("all files are still available in one long page", async ({
   await openDiff(page, sessionsDir, testInfo);
   await page.getByRole("button", { name: "All in one" }).click();
   await expect(page.locator(".diff-files")).toBeHidden();
-  await expect(code(page).first()).toBeVisible();
-  await scrollDiff(page, 1e6);
-  await expect(code(page).getByText("a test", { exact: true })).toBeVisible();
+  // Fold the long file so all four headers fit even on a phone, then open a
+  // different file without leaving this page. No scroll during a view switch.
+  await page.getByRole("button", { name: "Collapse all" }).click();
+  for (const path of ["src/list.js", "src/trails.js", "notes.md", "src/trails.test.js"]) {
+    await expect(code(page).getByText(path, { exact: true })).toBeVisible();
+  }
+  const testFile = code(page).filter({ hasText: "src/trails.test.js" });
+  await testFile.getByRole("button", { name: "Expand file" }).click();
+  await expect(testFile.getByText("a test", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "One by one" }).click();
   await expect(page.locator(".diff-files")).toBeVisible();
 });
