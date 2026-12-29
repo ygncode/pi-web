@@ -424,6 +424,7 @@ test.describe("a killed app and text that starts with !", () => {
   test("the notices about a command, a message and images show together", async ({
     page,
     newSession,
+    sessionsDir,
   }) => {
     await collapseScratchpad(page);
     await page.addInitScript(() => {
@@ -462,13 +463,14 @@ test.describe("a killed app and text that starts with !", () => {
       .locator("#pi-chat-images")
       .setInputFiles({ name: "dot.png", mimeType: "image/png", buffer: PNG });
     await draft(page).fill("typed meanwhile");
-    // The page breaks the held request off, so it is lost, not refused.
+    // The page breaks the held request off: it is lost, and never reaches the server.
     await page.reload();
     await expect(draft(page)).toHaveValue(/!echo again/);
     await expect(draft(page)).toHaveValue(/typed meanwhile/);
     await expect(notice(page)).toContainText(mayHaveRun);
     await expect(notice(page)).toContainText("could not be kept: 1");
     await expect(notice(page)).not.toContainText("connection was lost");
+    expect(runs(sessionsDir, id)).toBe(0);
   });
 
   test("a command whose answer was lost keeps its warning, also beside other text", async ({
