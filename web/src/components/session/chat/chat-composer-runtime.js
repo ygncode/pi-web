@@ -25,7 +25,8 @@ import { navigateInitialChatLeaf } from './initial-navigation.js';
 import { ChatToolbarState } from './chat-toolbar-state.svelte.js';
 import { addDraftToComposer, openDraft, returnDraft, startSend } from './draft-store.js';
 import { setupChatSubmission } from './chat-submit.js';
-import { isSameMessage, setupSteerQueue, wasSaid } from './steer-queue.js';
+import { wasDelivered } from './message-delivery.js';
+import { isSameMessage, setupSteerQueue } from './steer-queue.js';
 import { QueueStore } from './queue-store.svelte.js';
 import { createChatSelectorLoaders } from './selector-loaders.js';
 import { sessionRuntime } from '../../../session/session-runtime.js';
@@ -228,11 +229,10 @@ export function runChatComposer({
         });
         // The line above the text says it too, but only while it is a command.
         const needsRunWarning = getDraftMode().mayHaveRun && !toolbar.commandDraft;
-        const isUnsureMessage = wasBeingSent && !returned.isCommand;
-        if (!isUnsureMessage && !lostImages && !needsRunWarning) return;
+        if (!wasBeingSent && !lostImages && !needsRunWarning) return;
         const wasAtBottom = isAtBottom({ documentImpl: document, windowImpl: window });
         if (needsRunWarning) toolbar.addDraftNotice(t('command.mayHaveRun'));
-        if (isUnsureMessage) toolbar.addDraftNotice(t('composer.draftWasBeingSent'));
+        if (wasBeingSent) toolbar.addDraftNotice(t('composer.draftWasBeingSent'));
         if (lostImages) {
           toolbar.addDraftNotice(t('composer.draftImagesLost', { count: lostImages }));
         }
@@ -243,18 +243,21 @@ export function runChatComposer({
           );
         }
       },
-      // In the chat since then, or in the queue.
-      wasDelivered: async (sent) => {
-        if (sent.commandId) return submission.hasCommandStarted(sent.commandId);
-        if (wasSaid(liveEntries(), sent)) return true;
-        const queue = await queueApi?.list().catch(() => null);
-        if (queue?.items?.some((item) => isSameMessage(item.message, sent.message))) return true;
-        // The queue may have handed it to pi just now.
-        return wasSaid(liveEntries(), sent);
-      },
+      wasDelivered: (sent) =>
+        sent.commandId ? submission.hasCommandStarted(sent.commandId) : hasArrived(sent),
+    });
+    const hasArrived = (sent) => wasDelivered(sent, { machineId, findSessionId: () => sessionId });
+    const describeSend = (message) => ({
+      message,
+      lastEntryId: liveEntries().at(-1)?.id,
+      pending: queueStore.items.filter((item) => isSameMessage(item.text, message)).length,
     });
     const startSendingDraft = (sending, message) =>
-      startSend(draftOwner, sending, { message, lastEntryId: liveEntries().at(-1)?.id });
+      startSend(draftOwner, sending, describeSend(message));
+    const trackDelivery = (message) => {
+      const sent = describeSend(message);
+      return () => hasArrived(sent);
+    };
     const startSendingCommand = (sending, commandId) =>
       startSend(draftOwner, sending, { commandId });
     disposers.push(() => {
@@ -297,6 +300,7 @@ export function runChatComposer({
       onReloaded: () => _slashSelectorApi?.forgetCommands?.(),
       queueDraft: () => steerQueue?.enqueueFromComposer(),
       startSend: startSendingDraft,
+      trackDelivery,
       startSendCommand: startSendingCommand,
       returnDraft: (unsent) => returnDraft(draftOwner, unsent),
       FormDataImpl: FormData,
@@ -329,6 +333,7 @@ export function runChatComposer({
       getLiveEntries,
       compactBlocked: () => compaction?.blockedMessage || '',
       startSend: startSendingDraft,
+      trackDelivery,
       returnDraft: (unsent) => returnDraft(draftOwner, unsent),
     });
     disposers.push(steerQueue.dispose);

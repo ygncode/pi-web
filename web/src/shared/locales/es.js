@@ -589,7 +589,7 @@ export default {
     'En cola: tu mensaje se enviará cuando termine la compactación.',
   'composer.pathCopied': 'Ruta copiada',
   'composer.draftWasBeingSent':
-    'La aplicación se cerró mientras se enviaba este mensaje. Comprueba que no haya llegado antes de volver a enviarlo.',
+    'Se perdió la conexión al enviar este mensaje. Comprueba que no haya llegado antes de volver a enviarlo.',
   'composer.draftImagesLost':
     'Imágenes que no se pudieron conservar: {count}. Adjúntalas de nuevo.',
 
