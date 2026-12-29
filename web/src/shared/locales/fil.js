@@ -782,13 +782,17 @@ export default {
   'version.updateAvailable': 'May available na update:',
   'version.releaseNotes': 'release notes',
   'version.updateRestart': 'I-update at i-restart',
+  'version.restart': 'I-restart',
+  'version.confirmRestart': 'I-restart ang pi-web sa {name}?',
+  'version.installedSessionStarted':
+    'Naka-install na ang {version}, pero hindi na-restart ang pi-web: may session na nagsimula habang nag-i-install. Ihihinto ito ng pag-restart.',
   'version.sessionsStopped': 'Mga tumatakbong session na ihihinto: {count}.',
   'version.sessionsUnknown':
-    'Hindi masuri kung may mga tumatakbong session. Ihihinto ng update ang anumang tumatakbo.',
+    'Hindi masuri kung may mga tumatakbong session. Ihihinto ang anumang tumatakbo.',
   'version.noService':
-    'Hindi tumatakbo ang pi-web bilang serbisyo. Pagkatapos ng update, mananatili itong nakahinto hanggang sa simulan mo itong muli sa machine nito.',
+    'Hindi tumatakbo ang pi-web bilang service. Pagkatapos ng pag-restart, mananatili itong naka-off hanggang sa simulan mo itong muli sa machine nito.',
   'version.serviceUnknown':
-    'Kung manu-mano mong sinimulan ang pi-web, mananatili itong nakahinto pagkatapos ng update hanggang sa simulan mo itong muli sa machine nito.',
+    'Kung manu-mano mong sinimulan ang pi-web, mananatili itong naka-off pagkatapos ng pag-restart hanggang sa simulan mo itong muli sa machine nito.',
   'version.later': 'Mamaya',
   'version.lastChecked': 'Huling sinuri {when}.',
   'version.onLatest': 'Nasa pinakabagong bersyon ka na.',

@@ -772,13 +772,17 @@ export default {
   'version.updateAvailable': 'Pembaruan tersedia:',
   'version.releaseNotes': 'catatan rilis',
   'version.updateRestart': 'Perbarui & mulai ulang',
+  'version.restart': 'Mulai ulang',
+  'version.confirmRestart': 'Mulai ulang pi-web di {name}?',
+  'version.installedSessionStarted':
+    '{version} sudah terpasang, tetapi pi-web belum dimulai ulang: ada sesi yang dimulai sementara itu. Memulai ulang akan menghentikannya.',
   'version.sessionsStopped': 'Sesi berjalan yang akan dihentikan: {count}.',
   'version.sessionsUnknown':
-    'Tidak dapat memeriksa sesi yang berjalan. Pembaruan akan menghentikan semua sesi yang sedang berjalan.',
+    'Tidak dapat memeriksa sesi yang berjalan. Sesi apa pun yang sedang berjalan akan dihentikan.',
   'version.noService':
-    'pi-web tidak berjalan sebagai layanan. Setelah pembaruan, pi-web tetap mati sampai Anda memulainya lagi di mesinnya.',
+    'pi-web tidak berjalan sebagai layanan. Setelah dimulai ulang, pi-web tetap mati sampai Anda menjalankannya lagi di mesinnya.',
   'version.serviceUnknown':
-    'Jika Anda memulai pi-web secara manual, pi-web tetap mati setelah pembaruan sampai Anda memulainya lagi di mesinnya.',
+    'Jika Anda menjalankan pi-web secara manual, pi-web tetap mati setelah dimulai ulang sampai Anda menjalankannya lagi di mesinnya.',
   'version.later': 'Nanti',
   'version.lastChecked': 'Terakhir diperiksa {when}.',
   'version.onLatest': 'Anda menggunakan versi terbaru.',

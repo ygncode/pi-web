@@ -127,6 +127,7 @@ describe('what an update stops', () => {
   });
 
   const updateButton = () => screen.getByRole('button', { name: 'Update & Restart' });
+  const restartButton = () => screen.getByRole('button', { name: 'Restart' });
   const notice = () => document.querySelector('.version-update-notice').textContent.trim();
 
   async function openWindow() {
@@ -169,7 +170,7 @@ describe('what an update stops', () => {
     [
       'no service runs pi-web',
       false,
-      /^pi-web does not run as a service\. After the update it stays off/,
+      /^pi-web does not run as a service\. After the restart it stays off/,
     ],
     ['it is unknown whether one does', undefined, /^If you started pi-web by hand, it stays off/],
   ])('warns that pi-web stays off when %s', async (_, canRestart, warning) => {
@@ -237,7 +238,7 @@ describe('what an update stops', () => {
     expect(writes).toEqual(['/api/update']);
 
     // Installed already, so the next press only restarts.
-    await fireEvent.click(updateButton());
+    await fireEvent.click(restartButton());
     expect(await screen.findByText(/^v1\.1\.0 is installed, but the restart failed/)).toBeVisible();
     expect(writes).toEqual(['/api/update', '/api/restart']);
   });
@@ -252,13 +253,13 @@ describe('what an update stops', () => {
   async function reopen() {
     await fireEvent.click(screen.getByRole('button', { name: 'Later' }));
     openVersionModal();
-    await waitFor(() => expect(updateButton()).toBeEnabled());
+    await waitFor(() => expect(screen.getByRole('button', { name: /Restart$/ })).toBeEnabled());
   }
 
   it('checks the sessions before it only restarts', async () => {
     await installWithoutRestart();
     running = ['new', 'newer'];
-    await fireEvent.click(updateButton());
+    await fireEvent.click(restartButton());
     await waitFor(() => expect(notice()).toBe('Running sessions that will be stopped: 2.'));
     expect(
       await screen.findByText(/^v1\.1\.0 is installed, but pi-web was not restarted/),
@@ -266,12 +267,28 @@ describe('what an update stops', () => {
     expect(writes).toEqual(['/api/update']);
   });
 
+  it('asks to restart the named machine, not to update it', async () => {
+    machinesStore.machines = [{ id: 'pirc', name: 'pirc' }];
+    await installWithoutRestart();
+    expect(notice()).toMatch(/^Restart pi-web on mini\?/);
+  });
+
   it('still says that the version is installed after closing the window', async () => {
     await installWithoutRestart();
     await reopen();
     expect(screen.getByText(/^v1\.1\.0 is installed, but pi-web did not restart/)).toBeVisible();
-    await fireEvent.click(updateButton());
+    await fireEvent.click(restartButton());
     await waitFor(() => expect(writes).toEqual(['/api/update', '/api/restart']));
+  });
+
+  it('shows an error when it cannot check for updates', async () => {
+    const failingCheck = (url, init) =>
+      url === '/api/check-update' ? jsonResponse({}, false, 502) : fetchImpl(url, init);
+    version = { current: '1.1.0', latest: '1.1.0', hasUpdate: false };
+    render(VersionController, { props: { fetchImpl: failingCheck, minCheckMs: 0 } });
+    openVersionModal();
+    await fireEvent.click(await screen.findByRole('button', { name: 'Check for updates' }));
+    expect(await screen.findByText('Could not check for updates.')).toHaveClass('error');
   });
 
   it('installs again when a newer version is out', async () => {

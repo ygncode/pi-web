@@ -777,13 +777,17 @@ export default {
   'version.updateAvailable': 'Actualización disponible:',
   'version.releaseNotes': 'notas de la versión',
   'version.updateRestart': 'Actualizar y reiniciar',
+  'version.restart': 'Reiniciar',
+  'version.confirmRestart': '¿Reiniciar pi-web en {name}?',
+  'version.installedSessionStarted':
+    '{version} está instalada, pero pi-web no se reinició: mientras tanto se inició una sesión. Al reiniciar, se detendrá.',
   'version.sessionsStopped': 'Sesiones en ejecución que se detendrán: {count}.',
   'version.sessionsUnknown':
-    'No se pudo comprobar si hay sesiones en ejecución. La actualización detiene las que estén en ejecución.',
+    'No se pudo comprobar si hay sesiones en ejecución. Las que estén en ejecución se detendrán.',
   'version.noService':
-    'pi-web no se ejecuta como servicio. Después de la actualización permanecerá detenido hasta que lo inicies de nuevo en su máquina.',
+    'pi-web no se ejecuta como servicio. Tras el reinicio, permanecerá apagado hasta que vuelvas a iniciarlo en su máquina.',
   'version.serviceUnknown':
-    'Si iniciaste pi-web manualmente, permanecerá detenido después de la actualización hasta que lo inicies de nuevo en su máquina.',
+    'Si iniciaste pi-web manualmente, tras el reinicio permanecerá apagado hasta que vuelvas a iniciarlo en su máquina.',
   'version.later': 'Más tarde',
   'version.lastChecked': 'Última comprobación {when}.',
   'version.onLatest': 'Tienes la última versión.',

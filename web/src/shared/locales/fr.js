@@ -782,13 +782,17 @@ export default {
   'version.updateAvailable': 'Mise à jour disponible :',
   'version.releaseNotes': 'notes de version',
   'version.updateRestart': 'Mettre à jour et redémarrer',
+  'version.restart': 'Redémarrer',
+  'version.confirmRestart': 'Redémarrer pi-web sur {name} ?',
+  'version.installedSessionStarted':
+    '{version} est installée, mais pi-web n’a pas été redémarré : une session a démarré entre-temps. Le redémarrage l’arrêtera.',
   'version.sessionsStopped': 'Sessions en cours qui seront arrêtées : {count}.',
   'version.sessionsUnknown':
-    'Impossible de vérifier les sessions en cours. La mise à jour arrête toutes celles qui sont en cours d’exécution.',
+    'Impossible de vérifier si des sessions sont en cours. Celles qui le sont seront arrêtées.',
   'version.noService':
-    'pi-web ne s’exécute pas en tant que service. Après la mise à jour, il reste arrêté jusqu’à ce que vous le redémarriez sur sa machine.',
+    'pi-web ne s’exécute pas en tant que service. Après le redémarrage, il reste arrêté jusqu’à ce que vous le relanciez sur sa machine.',
   'version.serviceUnknown':
-    'Si vous avez démarré pi-web manuellement, il reste arrêté après la mise à jour jusqu’à ce que vous le redémarriez sur sa machine.',
+    'Si vous avez lancé pi-web à la main, il reste arrêté après le redémarrage jusqu’à ce que vous le relanciez sur sa machine.',
   'version.later': 'Plus tard',
   'version.lastChecked': 'Dernière vérification {when}.',
   'version.onLatest': 'Vous avez la dernière version.',

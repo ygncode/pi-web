@@ -767,13 +767,17 @@ export default {
   'version.updateAvailable': 'Có bản cập nhật:',
   'version.releaseNotes': 'ghi chú phát hành',
   'version.updateRestart': 'Cập nhật & khởi động lại',
+  'version.restart': 'Khởi động lại',
+  'version.confirmRestart': 'Khởi động lại pi-web trên {name}?',
+  'version.installedSessionStarted':
+    '{version} đã được cài đặt, nhưng pi-web chưa được khởi động lại: một phiên đã bắt đầu trong lúc đó. Khởi động lại sẽ dừng phiên này.',
   'version.sessionsStopped': 'Số phiên đang chạy sẽ bị dừng: {count}.',
   'version.sessionsUnknown':
-    'Không thể kiểm tra các phiên đang chạy. Bản cập nhật sẽ dừng mọi phiên đang chạy.',
+    'Không thể kiểm tra các phiên đang chạy. Mọi phiên đang chạy sẽ bị dừng.',
   'version.noService':
-    'pi-web không chạy dưới dạng dịch vụ. Sau khi cập nhật, nó sẽ tắt cho đến khi bạn khởi động lại nó trên máy của nó.',
+    'pi-web không chạy dưới dạng dịch vụ. Sau khi khởi động lại, pi-web sẽ tắt cho đến khi bạn khởi động lại nó trên máy của nó.',
   'version.serviceUnknown':
-    'Nếu bạn đã khởi động pi-web thủ công, nó sẽ tắt sau khi cập nhật cho đến khi bạn khởi động lại nó trên máy của nó.',
+    'Nếu bạn đã khởi động pi-web thủ công, nó sẽ tắt sau khi khởi động lại cho đến khi bạn tự bật lại trên máy của nó.',
   'version.later': 'Để sau',
   'version.lastChecked': 'Kiểm tra lần cuối {when}.',
   'version.onLatest': 'Bạn đang dùng phiên bản mới nhất.',

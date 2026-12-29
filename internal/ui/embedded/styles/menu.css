@@ -460,6 +460,7 @@
     font-size: 13px;
     color: var(--text, #e6e7eb);
     line-height: 1.5;
+    overflow-wrap: anywhere;
 }
 
 .version-modal-lead { margin: 0 0 12px; }
@@ -557,7 +558,7 @@
 .version-modal-btn.primary {
     background: var(--accent, #9cc7c0);
     border-color: var(--accent, #9cc7c0);
-    color: #0c0c10;
+    color: var(--bg);
     font-weight: 600;
 }
 
@@ -607,7 +608,6 @@
     flex: 1 1 auto;
     min-height: 0;
     font-size: 14px;
-    overflow-wrap: anywhere;
     overscroll-behavior: contain;
 }
 .version-sheet-panel .version-sheet-current { margin: 0 0 4px; font-weight: 600; }
@@ -625,7 +625,6 @@
     font-size: 14px;
     justify-content: center;
 }
-.version-sheet-panel .version-modal-btn.primary { color: var(--bg); }
 @media (max-width: 600px) {
     .version-sheet-panel .version-modal-btn { flex: 1; }
 }

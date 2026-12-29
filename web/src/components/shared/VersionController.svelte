@@ -31,12 +31,13 @@
   let error = $state('');
   // Ids of the sessions the restart stops. Undefined until read, null if that failed.
   let running = $state.raw();
-  let installed = ''; // the version that only needs a restart
+  let installed = $state(''); // the version that only needs a restart
 
   const RUNNING_TIMEOUT_MS = 5000;
   const effectiveFetch = $derived(fetchImpl || window.fetch.bind(window));
   const label = $derived(versionLabel(info));
   const hasUpdate = $derived(!!(info && info.hasUpdate));
+  const needsOnlyRestart = $derived(!!installed && installed === cleanVersion(info?.latest));
   // This always updates the hub, also on another machine's page.
   const machineName = $derived(machinesStore.machines.length ? currentMachineName('') : '');
   const warnings = $derived(
@@ -177,10 +178,12 @@
         mayRestart = await stopsOnly(warnedAbout);
       }
       if (!mayRestart) {
-        let result = running && 'sessions_running';
+        let message = running && 'machines.updateResult.sessions_running';
         if (installed === version)
-          result = running ? 'sessions_running_installed' : 'not_restarted';
-        setStatus(result ? t(`machines.updateResult.${result}`, { version }) : '', 'error');
+          message = running
+            ? 'version.installedSessionStarted'
+            : 'machines.updateResult.not_restarted';
+        setStatus(message ? t(message, { version }) : '', 'error');
         busy = false;
         return;
       }
@@ -298,7 +301,13 @@
   </div>
   {#if hasUpdate && !info.isDev}
     <div id="version-update-notice" class="version-update-notice" role="status">
-      {#if machineName}<p>{t('machines.confirmUpdate', { name: machineName })}</p>{/if}
+      {#if machineName}
+        <p>
+          {t(needsOnlyRestart ? 'version.confirmRestart' : 'machines.confirmUpdate', {
+            name: machineName,
+          })}
+        </p>
+      {/if}
       {#each warnings as warning (warning)}
         <p class="version-update-warning">
           {@html icon(CircleAlert, { size: 16 })}
@@ -310,8 +319,8 @@
   <div
     role="status"
     class="version-modal-status"
-    class:info={statusKind === 'info'}
-    class:error={statusKind === 'error'}
+    class:info={!error && statusKind === 'info'}
+    class:error={error || statusKind === 'error'}
     hidden={!status && !error}
   >
     {error || status}
@@ -323,7 +332,8 @@
         class="version-modal-btn primary"
         aria-describedby="version-update-notice"
         disabled={busy || running === undefined}
-        onclick={runUpdate}>{t('version.updateRestart')}</button
+        onclick={runUpdate}
+        >{t(needsOnlyRestart ? 'version.restart' : 'version.updateRestart')}</button
       >
       <button type="button" class="version-modal-btn ghost" disabled={busy} onclick={closeModal}
         >{t('version.later')}</button

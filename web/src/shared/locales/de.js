@@ -783,13 +783,17 @@ export default {
   'version.updateAvailable': 'Update verfügbar:',
   'version.releaseNotes': 'Versionshinweise',
   'version.updateRestart': 'Aktualisieren & neu starten',
+  'version.restart': 'Neu starten',
+  'version.confirmRestart': 'pi-web auf {name} neu starten?',
+  'version.installedSessionStarted':
+    '{version} ist installiert, aber pi-web wurde nicht neu gestartet: Inzwischen wurde eine Sitzung gestartet. Ein Neustart stoppt sie.',
   'version.sessionsStopped': 'Laufende Sitzungen, die gestoppt werden: {count}.',
   'version.sessionsUnknown':
-    'Es konnte nicht geprüft werden, ob Sitzungen laufen. Das Update stoppt alle laufenden Sitzungen.',
+    'Laufende Sitzungen konnten nicht geprüft werden. Alle noch laufenden werden gestoppt.',
   'version.noService':
-    'pi-web läuft nicht als Dienst. Nach dem Update bleibt es aus, bis du es auf seinem Rechner wieder startest.',
+    'pi-web läuft nicht als Dienst. Nach dem Neustart bleibt es aus, bis du es auf seinem Rechner wieder startest.',
   'version.serviceUnknown':
-    'Wenn du pi-web von Hand gestartet hast, bleibt es nach dem Update aus, bis du es auf seinem Rechner wieder startest.',
+    'Wenn du pi-web von Hand gestartet hast, bleibt es nach dem Neustart aus, bis du es auf seinem Rechner wieder startest.',
   'version.later': 'Später',
   'version.lastChecked': 'Zuletzt geprüft {when}.',
   'version.onLatest': 'Du bist auf der neuesten Version.',
