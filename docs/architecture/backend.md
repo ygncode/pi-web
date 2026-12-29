@@ -72,9 +72,11 @@ pi-web/
 │   ├── rpc/
 │   │   ├── client.go           # JSONL RPC command builders
 │   │   ├── worker.go           # pi --mode rpc subprocess worker
+│   │   ├── bash.go             # Shell commands: output, stop, until pi has saved them
 │   │   ├── compact.go          # Compact command, abort during compaction, pi failure text → kind
 │   │   ├── stream.go           # SSE chat-preview stream accumulator
-│   │   ├── prompt.go           # OneShotPrompt: spawn pi for a single prompt (auto-title)
+│   │   ├── prompt.go           # OneShotPrompt: spawn pi for a single prompt (auto-title), read the answer until agent_settled
+│   │   ├── models_only.ts      # pi extension for OneShotPrompt: the user's extensions may register models, nothing else
 │   │   └── oneshot.go          # One-shot RPC for model enumeration
 │   ├── server/
 │   │   ├── server.go           # Server type, deps, SSE registry, route registration, SQLite open
@@ -83,6 +85,7 @@ pi-web/
 │   │   ├── chat.go             # Chat, set-model, set-thinking, worker-status, commands handlers
 │   │   ├── chat_queue.go       # /api/chat/queue handler (list/add/delete/pause) + /api/chat/queue/take
 │   │   ├── chat_queue_drainer.go # Autonomous queue dispatcher (running → idle, 5s tick, mutation kick)
+│   │   ├── bash.go             # /api/bash: shell commands typed with "!"
 │   │   ├── compact.go          # /api/compact, startCompaction, compaction SSE event
 │   │   ├── new_session.go      # New-session creation logic
 │   │   ├── git.go              # /api/git/info, /api/git/rename-branch handlers
@@ -95,7 +98,7 @@ pi-web/
 │   │   ├── machines_api.go     # /api/machines, /api/machines/test, /api/machine-info
 │   │   ├── mcp_servers.go      # /api/mcp-servers: edit pi's user-level <agentDir>/mcp.json (order-preserving, secrets masked)
 │   │   ├── btw.go              # btw scratch-chat registry: get/new + legacy migration (SQLite)
-│   │   ├── auto_title.go       # Auto-title sessions via OneShotPrompt; guards against clobbering user names
+│   │   ├── auto_title.go       # Auto-title sessions via OneShotPrompt; guards against clobbering user names and against asking the model twice
 │   │   ├── auto_title_heuristic.go # Heuristic fallback title from first user message
 │   │   ├── metrics.go          # /metrics + /api/metrics + pprof registration (gopsutil sampler)
 │   │   ├── scratchpad.go       # Per-project scratchpad get/save (SQLite)
@@ -106,7 +109,10 @@ pi-web/
 │   │   ├── archive.go          # /api/archive: archive/unarchive/delete sessions or whole projects (moves files between sessions/ and archives/)
 │   │   ├── sound.go            # /api/sounds + /sounds/ asset serving
 │   │   ├── themes.go           # User themes: /api/themes + /themes/<name>.css over <agentDir>/pi-web/themes/; also serves the seasonal built-in themes
-│   │   ├── push.go             # PushManager: VAPID, subscribe/unsubscribe, NotifyDone, NotifyScheduleDone
+│   │   ├── push.go             # PushManager: VAPID, subscribe/unsubscribe, NotifyDone, NotifyScheduleDone, NotifyMachineDone
+│   │   ├── run_ends.go         # /api/run-ends: this machine's finished runs, for its hubs
+│   │   ├── machine_push.go     # Pushes for runs that finish on the hub's machines
+│   │   ├── machine_followers.go # One follower per machine in the hub's list
 │   │   ├── scheduler.go        # Cron tick loop + fireSchedule runner (creates a session, sends instructions)
 │   │   ├── schedules_api.go    # /api/schedules + /api/schedule(/run|/runs) handlers
 │   │   ├── terminals.go        # /api/terminals and its socket
@@ -127,6 +133,7 @@ pi-web/
 │   │   └── schedule.go         # Schedule/Run structs, SQLite store, cron next-fire (robfig/cron)
 │   └── workers/
 │       ├── manager.go          # ChatWorker lifecycle: create, cache, reap
+│       ├── bash.go             # BashCommand, StartBash/StopBash
 │       └── compaction.go       # Compaction state/outcome type and its errors
 ```
 
@@ -323,14 +330,16 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/api/sessions` | GET | `handleApiSessions` | JSON list of session summaries |
 | `/api/session-index` | GET | `handleApiSessionIndex` | Snapshot behind the live session lists: `{epoch, seq, sessions, projects, filterEnabled}` |
 | `/api/chat` | POST | `handleChat` | Send chat message (multipart) |
-| `/api/chat/cancel` | POST | `handleCancelChat` | Abort the pi-web worker's run or manual compaction; `409 {external: true}` when the session is running outside pi-web (e.g. a terminal pi), leaving its status file alone; `409 {compacting: true}` when this pi cannot cancel a compaction |
+| `/api/chat/cancel` | POST | `handleCancelChat` | Abort the pi-web worker's run or manual compaction, or a shell command when nothing else runs; `409 {external: true}` when the session is running outside pi-web (e.g. a terminal pi), leaving its status file alone; `409 {compacting: true}` when this pi cannot cancel a compaction |
 | `/api/compact` | POST | `handleCompact` | Start a manual context compaction (optional `{customInstructions}`): `202` once accepted, `409 {reason: running\|compacting\|external}` when the session is busy. See [compaction.md](../sequence-flows/compaction.md) |
+| `/api/bash` | POST | `handleBash` | Run a shell command (`{command, excludeFromContext}`): `202` once accepted, `409 {reason: bash\|compacting\|external}`. See [user-commands.md](../sequence-flows/user-commands.md) |
+| `/api/bash/stop` | POST | `handleStopBash` | Stop that command, not the response |
 | `/api/chat/queue` | GET/POST/DELETE/PATCH | `handleChatQueue` | Per-session queued messages (JSON or multipart with images) + pause state (SQLite) |
 | `/api/chat/queue/take` | POST | `handleChatQueueTake` | Atomically remove one queued item and return it with its images (send now / edit) |
 | `/api/set-model` | POST | `handleSetModel` | Change model for session |
 | `/api/set-thinking-level` | POST | `handleSetThinkingLevel` | Change thinking level |
 | `/api/models` | GET | `handleAvailableModels` | List available AI models |
-| `/api/worker-status` | GET | `handleWorkerStatus` | Get worker state for session; `external: true` when it is running but not through a pi-web worker; `extensionStatuses` lists the worker's `ctx.ui.setStatus` lines; `compaction` is the compaction in progress or how the last one ended, `lastCompacted` the last successful one; `startError` is why the scheduled run that created the session never started |
+| `/api/worker-status` | GET | `handleWorkerStatus` | Get worker state for session; `external: true` when it is running but not through a pi-web worker; `extensionStatuses` lists the worker's `ctx.ui.setStatus` lines; `compaction` is the compaction in progress or how the last one ended, `lastCompacted` the last successful one; `startError` is why the scheduled run that created the session never started; `bash` lists the shell commands that are not in the session file yet, and `bashOnly` is true when nothing else runs |
 | `/api/extension-status/dismiss` | POST | `handleDismissExtensionStatus` | Hide one extension status line (`{key}`) or all of them (`{}`) until its text changes |
 | `/api/commands` | GET | `handleCommands` | List slash commands exposed by the session worker |
 | `/metrics` | GET | `handleMetricsPage` | Worker metrics dashboard (self-contained HTML) |
@@ -362,6 +371,7 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/api/machines/versions` | GET/POST | `handleMachineVersions` | The version of this pi-web and every machine, and the sessions a restart would stop; POST looks for a new release first. See [machines.md](machines.md#updates) |
 | `/api/machines/update` | GET/POST | `handleMachineUpdate` | The current or last update of machines, or start one (409 while one runs). See [machines.md](machines.md#updates) |
 | `/api/machine-info` | GET | `handleMachineInfo` | What a hub needs to know about this pi-web: `{apiVersion, version, hostname, piReady, headless}` |
+| `/api/run-ends` | GET | `handleRunEnds` | SSE stream of this machine's finished runs, for a hub. See [Notifications](machines.md#notifications) |
 | `/m/<id>/…` | any | `handleMachine` | The SPA shell for pages; `/api/…` and `/events` are proxied to that machine |
 | `/api/btw` | GET | `handleGetBtw` | Resolve the btw scratch-chat session for a parent (SQLite) |
 | `/api/btw/new` | POST | `handleNewBtw` | Create a new btw scratch-chat session (SQLite) |
@@ -550,7 +560,7 @@ for its 5 s deadline.
 The server maintains a slice of `sseClient` structs. Each client subscribes to a `sessID`:
 
 - `__all__` — the session layout subscribes here (running sidebar markers; `new-session` ends first-session onboarding); receives `new-session`, `status-snapshot`, `status-delta`
-- Specific session ID — session page subscribes here; receives `reload` when the file changes, `chat-preview` during streaming, `run` when a pi-web worker run starts/changes tool/settles (used by a terminal `pi`, see [web-to-terminal.md](../sequence-flows/web-to-terminal.md)), `compaction` when a compaction starts or ends (the page then refreshes `/api/worker-status`), and `annotations` (a full annotation snapshot) whenever a note is created/deleted for that session
+- Specific session ID — session page subscribes here; receives `reload` when the file changes, `chat-preview` during streaming, `run` when a pi-web worker run starts/changes tool/settles (used by a terminal `pi`, see [web-to-terminal.md](../sequence-flows/web-to-terminal.md)), `compaction` when a compaction starts or ends (the page then refreshes `/api/worker-status`), `bash` while a `!` command runs, and `annotations` (a full annotation snapshot) whenever a note is created/deleted for that session
 
 While the "All machines" view is on, a page uses `/api/machines/events` in place of `/events?id=__all__`; the hub's own part of it is an ordinary `__all__` client.
 
@@ -561,7 +571,7 @@ Broadcasting is fire-and-forget with a buffered channel (16). If the client is s
 Three signals are OR'd together to determine if a session is "running":
 
 1. **session-status file** (`~/.pi/agent/session-status/<id>`): written by the pi-web extension (`.pi/extensions/lib/session-status.ts`) in every pi that is not a pi-web rpc worker. `running` at `agent_start`, refreshed every 3 s, `idle` at `agent_settled`, removed at `session_shutdown`; files untouched for an hour are pruned at `session_start`. A `running` older than the 10 s TTL counts as idle, so a crashed terminal expires on its own
-2. **In-process chat worker**: `chatSender.Status(id).State == running` (a manual compaction counts, from the moment it is accepted)
+2. **In-process chat worker**: `chatSender.Status(id).State == running` (a manual compaction or shell command counts, from the moment it is accepted)
 3. **Recent file activity**: JSONL file modtime within 800 ms
 
 Status changes are broadcast as SSE `status-delta` events to `__all__` subscribers. A 1-second sweeper periodically revalidates all known running sessions to clean up stale states.

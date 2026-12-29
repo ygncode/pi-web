@@ -6,6 +6,8 @@ import (
 	"os"
 	"strings"
 	"time"
+	"unicode"
+	"unicode/utf8"
 
 	"pi-web/internal/rpc"
 	"pi-web/internal/sessions"
@@ -14,6 +16,8 @@ import (
 const (
 	autoTitleSystemPrompt = "You write short session titles. Reply with ONLY a 2-5 word Title Case title summarizing the user's task. No punctuation, no quotes, no extra words."
 	autoTitleTimeout      = 25 * time.Second
+	// titleRuneLimit tells a title from prose in scripts without word spaces.
+	titleRuneLimit = 100
 
 	settingAutoTitleEnabled = "pi-web:v1:auto-title:enabled"
 	settingAutoTitleMode    = "pi-web:v1:auto-title:mode"
@@ -89,10 +93,18 @@ func (s *Server) maybeAutoTitleContext(ctx context.Context, sessID string) {
 			s.autoTitle.mu.Unlock()
 			return
 		}
-	} else if inputs.UserMsgCount <= s.autoTitle.count[sessID] {
-		// Each turn: only re-title when a new user message has arrived.
-		s.autoTitle.mu.Unlock()
-		return
+	} else {
+		// Each turn: only re-title when a new user message has arrived. The file
+		// tells after a restart; it cannot tell a message that arrived while the
+		// title before it was still being written.
+		titled, known := s.autoTitle.count[sessID]
+		if !known {
+			titled = inputs.TitledUserMsgCount
+		}
+		if inputs.UserMsgCount <= titled {
+			s.autoTitle.mu.Unlock()
+			return
+		}
 	}
 	if s.autoTitle.inFlight[sessID] {
 		s.autoTitle.mu.Unlock()
@@ -111,16 +123,23 @@ func (s *Server) maybeAutoTitleContext(ctx context.Context, sessID string) {
 
 	s.autoTitle.mu.Lock()
 	delete(s.autoTitle.inFlight, sessID)
-	if title != "" {
-		s.autoTitle.name[sessID] = title
-		s.autoTitle.count[sessID] = inputs.UserMsgCount
-	}
-	s.autoTitle.mu.Unlock()
-
+	// Also without a title: asking again about the same message would not help.
+	s.autoTitle.name[sessID] = title
+	s.autoTitle.count[sessID] = inputs.UserMsgCount
 	if title == "" {
+		s.autoTitle.mu.Unlock()
 		return
 	}
-	if err := sessions.AutoTitleSession(resolved.Path, title, s.now); err != nil {
+	// The model may have taken seconds, and the user may have named the session
+	// meanwhile. handleRenameSession takes the same lock.
+	current, err := sessions.ReadTitleInputs(resolved.Path)
+	if err != nil || (current.HasExplicitName && !current.AutoTitled) {
+		s.autoTitle.mu.Unlock()
+		return
+	}
+	err = sessions.AutoTitleSession(resolved.Path, title, s.now)
+	s.autoTitle.mu.Unlock()
+	if err != nil {
 		if !isBrokenPipe(err) {
 			fmt.Fprintf(os.Stderr, "auto-title rename failed for %s: %v\n", sessID, err)
 		}
@@ -167,21 +186,20 @@ func autoTitlePrompt(firstUserText string) string {
 	return "Summarize this task into a 2-5 word Title Case title. Reply with ONLY the title.\n\nTask: " + text
 }
 
-// sanitizeTitle trims model output down to a clean title: first non-empty line,
-// stripped of surrounding quotes, capped to TitleWordLimit words.
+// sanitizeTitle trims model output down to a clean title: first line, stripped
+// of quotes and markdown, capped to titleWordLimit words. Returns "" for output
+// that is no title: prose, a tag or only punctuation.
 func sanitizeTitle(raw string) string {
-	line := strings.TrimSpace(raw)
-	if i := strings.IndexByte(line, '\n'); i >= 0 {
-		line = strings.TrimSpace(line[:i])
-	}
-	line = strings.Trim(line, "\"'`")
-	line = strings.TrimSpace(line)
-	if line == "" {
+	line, _, _ := strings.Cut(strings.TrimSpace(raw), "\n")
+	line = strings.Trim(strings.TrimLeft(line, "# "), "\"'`*_ \t\r")
+	words := strings.Fields(line)
+	if len(words) > 2*titleWordLimit || utf8.RuneCountInString(line) > titleRuneLimit ||
+		strings.HasPrefix(line, "<") || !strings.ContainsFunc(line, isLetterOrNumber) {
 		return ""
 	}
-	words := strings.Fields(line)
-	if len(words) > titleWordLimit {
-		words = words[:titleWordLimit]
-	}
-	return strings.Join(words, " ")
+	return strings.Join(words[:min(len(words), titleWordLimit)], " ")
+}
+
+func isLetterOrNumber(r rune) bool {
+	return unicode.IsLetter(r) || unicode.IsNumber(r)
 }

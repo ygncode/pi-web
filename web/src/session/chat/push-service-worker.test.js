@@ -7,6 +7,7 @@ function loadServiceWorker({ clients = [] } = {}) {
   const listeners = {};
   const notifications = [];
   const badge = { set: [], cleared: 0 };
+  const opened = [];
   const self = {
     addEventListener(type, handler) {
       listeners[type] = handler;
@@ -23,7 +24,7 @@ function loadServiceWorker({ clients = [] } = {}) {
     clients: {
       claim() {},
       matchAll: async () => clients,
-      openWindow: async () => null,
+      openWindow: async (url) => void opened.push(url),
     },
     registration: {
       showNotification: async (title, options) => {
@@ -33,7 +34,7 @@ function loadServiceWorker({ clients = [] } = {}) {
   };
   const code = readFileSync(resolve(process.cwd(), '../internal/ui/embedded/assets/sw.js'), 'utf8');
   vm.runInNewContext(code, { self, URL }, { filename: 'internal/ui/embedded/assets/sw.js' });
-  return { listeners, notifications, badge };
+  return { listeners, notifications, badge, opened };
 }
 
 async function dispatchPush(
@@ -138,5 +139,48 @@ describe('push service worker notifications', () => {
     });
     await Promise.all(waits);
     expect(focused).toEqual(['http://localhost/session?id=s1&leafId=x']);
+  });
+
+  describe('for a session on another machine', () => {
+    const payload = {
+      type: 'session-done',
+      machine: 'pirc',
+      url: '/m/pirc/session?id=s1',
+      title: 'pi session',
+      body: 'Response ready on Office PC',
+    };
+    const focused = [];
+    const tab = (url) => ({ url, focus: async () => focused.push(url) });
+    async function tap(clients) {
+      const worker = loadServiceWorker({ clients });
+      await dispatchPush(worker.listeners.push, payload);
+      const { options } = worker.notifications[0];
+      const waits = [];
+      worker.listeners.notificationclick({
+        notification: { close() {}, data: options.data },
+        waitUntil: (promise) => waits.push(promise),
+      });
+      await Promise.all(waits);
+      return { ...worker, options };
+    }
+
+    it('opens it on that machine, although the hub has the same session id', async () => {
+      const { opened, options } = await tap([tab('http://localhost/session?id=s1')]);
+      expect(options).toMatchObject({
+        body: 'Response ready on Office PC',
+        tag: 'pi-session-done-pirc',
+      });
+      expect(opened).toEqual(['/m/pirc/session?id=s1']);
+      expect(focused).toEqual([]);
+    });
+
+    it('focuses the tab that shows it', async () => {
+      const { opened } = await tap([
+        tab('http://localhost/m/work/session?id=s1'),
+        tab('http://localhost/m/pirc/session?id=s1'),
+      ]);
+      expect(opened).toEqual([]);
+      expect(focused).toEqual(['http://localhost/m/pirc/session?id=s1']);
+    });
   });
 });

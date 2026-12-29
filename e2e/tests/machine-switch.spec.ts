@@ -453,6 +453,23 @@ test.describe("switching machine in place", () => {
         await expectNoReload();
       });
 
+      test("a shell command sent just before the switch", async ({ page }) => {
+        await open(page, from);
+        const expectUntouched = await guard(to);
+        const command = await hold(page, request("POST", from, "/api/bash"), "reply");
+        await sendMessage(page, "!echo ran and left");
+        await command.arrived;
+        await switchTo(page, to);
+        await command.release();
+        await expect.poll(() => twinFile(from)).toContain('"output":"ran and left\\n"');
+        await expectOpen(page, to);
+        await expect(page.locator(".user-command")).toHaveCount(0);
+        await expect(draft(page)).toHaveValue("");
+        await expectUntouched();
+        await switchTo(page, from);
+        await expect(messages(page)).toContainText("ran and left");
+      });
+
       test("a prompt sent while the old page is still on screen", async ({ page }) => {
         await open(page, from);
         const expectUntouched = await guard(to);

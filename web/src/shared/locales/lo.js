@@ -522,6 +522,40 @@ export default {
     '/reload ບໍ່ສາມາດສົ່ງໄຟລ໌ແນບໄປນຳໄດ້. ໃຫ້ລຶບໄຟລ໌ແນບອອກ ຫຼື ສົ່ງພວກມັນກ່ອນ.',
   'composer.reloaded': 'ໂຫຼດໃໝ່ແລ້ວ: ດຽວນີ້ເຊດຊັນນີ້ໃຊ້ການຕັ້ງຄ່າປັດຈຸບັນຂອງ pi.',
   'composer.reloadBlocked': 'ລໍຖ້າໃຫ້ການຕອບກັບປັດຈຸບັນສິ້ນສຸດກ່ອນ, ຈາກນັ້ນຈຶ່ງໂຫຼດໃໝ່.',
+  'command.mode': 'ເຮັດວຽກເປັນຄຳສັ່ງ.',
+  'command.modeShared': 'pi ຈະເຫັນຜົນລັບພ້ອມກັບຂໍ້ຄວາມຕໍ່ໄປຂອງທ່ານ.',
+  'command.modeNotShared': 'pi ຈະບໍ່ເຫັນມັນ.',
+  'command.sendAsMessage': 'ສົ່ງເປັນຂໍ້ຄວາມ',
+  'command.messageMode': 'ສົ່ງເປັນຂໍ້ຄວາມ. ມັນຈະບໍ່ແລ່ນ.',
+  'command.changeToCommand': 'ປ່ຽນເປັນຄຳສັ່ງ',
+  'command.mayHaveRun': 'ບໍ່ໄດ້ຮັບຄຳຕອບກັບມາ. ຄຳສັ່ງນີ້ອາດຈະແລ່ນໄປແລ້ວ: ກະລຸນາກວດສອບກ່ອນ.',
+  'command.run': 'ແລ່ນຄຳສັ່ງ',
+  'command.status': 'ຄຳສັ່ງກຳລັງແລ່ນ',
+  'command.running': 'ກຳລັງແລ່ນ…',
+  'command.stop': 'ຢຸດຄຳສັ່ງ',
+  'command.stopShort': 'ຢຸດ',
+  'command.stopping': 'ກຳລັງຢຸດ…',
+  'command.stopped': 'ຢຸດແລ້ວ',
+  'command.stoppedBeforeStart': 'ຢຸດກ່ອນທີ່ຈະເລີ່ມແລ່ນ',
+  'command.stopFailed': 'ບໍ່ສາມາດຢຸດຄຳສັ່ງໄດ້: {error}',
+  'command.exitCode': 'ລະຫັດອອກ {code}',
+  'command.failed': 'ບໍ່ສາມາດແລ່ນຄຳສັ່ງໄດ້: {error}',
+  'command.noOutput': 'ບໍ່ມີຜົນລັບ',
+  'command.notShared': 'pi ບໍ່ເຫັນສິ່ງນີ້',
+  'command.showEarlier': 'ສະແດງແຖວກ່ອນໜ້າ ({count})',
+  'command.showAll': 'ສະແດງຜົນລັບທັງໝົດ',
+  'command.showLess': 'ສະແດງໜ້ອຍລົງ',
+  'command.truncated': 'ເກັບໄວ້ສະເພາະສ່ວນທ້າຍຂອງຜົນລັບເທົ່ານັ້ນ.',
+  'command.truncatedWithPath': 'ເກັບໄວ້ສະເພາະສ່ວນທ້າຍຂອງຜົນລັບເທົ່ານັ້ນ. ທັງໝົດຢູ່ທີ່: {path}',
+  'command.truncatedWithError':
+    'ເກັບໄວ້ສະເພາະສ່ວນທ້າຍຂອງຜົນລັບເທົ່ານັ້ນ. ບໍ່ສາມາດບັນທຶກສ່ວນທີ່ເຫຼືອໄດ້: {error}',
+  'command.noAttachments': 'ຄຳສັ່ງບໍ່ສາມາດມີໄຟລ໌ແນບໄດ້. ໃຫ້ລຶບໄຟລ໌ແນບອອກ ຫຼື ສົ່ງເປັນຂໍ້ຄວາມ.',
+  'command.alreadyRunning': 'ມີຄຳສັ່ງກຳລັງແລ່ນຢູ່ແລ້ວ. ໃຫ້ຢຸດມັນກ່ອນ.',
+  'command.blockedCompacting': 'ກຳລັງຫຍໍ້ບໍລິບົດຢູ່. ໃຫ້ແລ່ນຄຳສັ່ງຫຼັງຈາກນັ້ນ.',
+  'command.blockedExternal':
+    'ເຊດຊັນນີ້ກຳລັງແລ່ນຢູ່ໃນເທີມິນອນ. ໃຫ້ແລ່ນຄຳສັ່ງຢູ່ບ່ອນນັ້ນ ຫຼື ເມື່ອການແລ່ນນັ້ນສິ້ນສຸດລົງ.',
+  'command.needsUpdate': 'ເຄື່ອງນີ້ຕ້ອງການ pi-web ເວີຊັນໃໝ່ກວ່າເພື່ອແລ່ນຄຳສັ່ງ. ໃຫ້ອັບເດດກ່ອນ.',
+  'command.blocksThis': 'ມີຄຳສັ່ງກຳລັງແລ່ນຢູ່. ໃຫ້ຢຸດມັນ ຫຼື ລໍຖ້າໃຫ້ມັນແລ່ນຈົບ.',
   'composer.compactCannotCancel':
     'pi ເວີຊັນນີ້ບໍ່ສາມາດຍົກເລີກການຫຍໍ້ໄດ້ (ຕ້ອງໃຊ້ pi 0.85.0 ຫຼືໃໝ່ກວ່າ). ມັນຈະສິ້ນສຸດເອງ.',
   'composer.queuedBehindCompaction': 'ເຂົ້າຄິວແລ້ວ: ຂໍ້ຄວາມຂອງທ່ານຈະຖືກສົ່ງເມື່ອການຫຍໍ້ສຳເລັດ.',
@@ -672,6 +706,8 @@ export default {
   'settings.notifications': 'ການແຈ້ງເຕືອນ',
   'settings.notifyReady': 'ແຈ້ງເຕືອນເມື່ອການຕອບສະໜອງພ້ອມ',
   'settings.notifyReadyHint': 'ຫຼິ້ນສຽງ ແລະ ສະແດງການແຈ້ງເຕືອນເມື່ອການສົນທະນາສຳເລັດ.',
+  'settings.notifyAllMachines':
+    'ຄອບຄຸມທຸກເຄື່ອງຂອງທ່ານ. ການແຈ້ງເຕືອນຈາກເຄື່ອງອື່ນຈະລະບຸຊື່ເຄື່ອງນັ້ນ.',
   'settings.doneSound': 'ສຽງສຳເລັດ',
   'settings.doneSoundHint': 'ສຽງທີ່ຫຼິ້ນເມື່ອການຕອບສະໜອງພ້ອມ.',
 
@@ -891,6 +927,13 @@ export default {
   'version.sessionsStopped': 'ເຊດຊັນທີ່ກຳລັງແລ່ນຢູ່ ເຊິ່ງຈະຖືກຢຸດ: {count}.',
   'version.sessionsUnknown':
     'ບໍ່ສາມາດກວດຫາເຊດຊັນທີ່ກຳລັງແລ່ນຢູ່ໄດ້. ເຊດຊັນໃດກໍຕາມທີ່ກຳລັງແລ່ນຢູ່ຈະຖືກຢຸດ.',
+  'version.terminalsEnded': 'ເທີມິນັນທີ່ເປີດຢູ່ ເຊິ່ງຈະຖືກປິດ: {count}.',
+  'version.terminalsUnknown':
+    'ບໍ່ສາມາດກວດຫາເທີມິນັນທີ່ເປີດຢູ່ໄດ້. ເທີມິນັນໃດກໍຕາມທີ່ເປີດຢູ່ຈະຖືກປິດ.',
+  'version.terminalOpened':
+    'ບໍ່ໄດ້ອັບເດດ: ມີເທີມິນັນໜຶ່ງຖືກເປີດຂຶ້ນໃນລະຫວ່າງນັ້ນ. ອັບເດດອີກຄັ້ງເພື່ອປິດເທີມິນັນນັ້ນ.',
+  'version.installedTerminalOpened':
+    'ຕິດຕັ້ງ {version} ແລ້ວ, ແຕ່ pi-web ບໍ່ໄດ້ຖືກປິດເປີດໃໝ່: ມີເທີມິນັນໜຶ່ງຖືກເປີດຂຶ້ນໃນລະຫວ່າງນັ້ນ. ການປິດເປີດໃໝ່ຈະປິດເທີມິນັນນັ້ນ.',
   'version.noService':
     'pi-web ບໍ່ໄດ້ແລ່ນເປັນເຊີວິສ. ຫຼັງຈາກປິດເປີດໃໝ່ ມັນຈະປິດຢູ່ຈົນກວ່າທ່ານຈະເປີດມັນຄືນໃນເຄື່ອງຂອງມັນ.',
   'version.serviceUnknown':

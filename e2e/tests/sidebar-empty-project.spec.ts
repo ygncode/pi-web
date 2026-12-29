@@ -1,16 +1,15 @@
 import { basename } from "node:path";
-import { test, expect, collapseScratchpad, isMobileLayout } from "../lib/test";
+import { testWithOwnServer as test, expect, collapseScratchpad, isMobileLayout } from "../lib/test";
 import { buildSession, realWorkingDir, uniqueSessionName, writeSession } from "../lib/sessions";
 
 // A project that has no sessions yet (e.g. registered in Manage Projects) must
-// still offer a way to start one from the sidebar.
+// still offer a way to start one from the sidebar. On its own server: projects of
+// other tests appear in the list at any time and would move this one during a click.
 
 test("starts a new session from an empty project in the sidebar", async ({
   page,
   sessionsDir,
 }, testInfo) => {
-  // In the full suite the projects list holds hundreds of test projects.
-  test.slow();
   const currentCwd = realWorkingDir();
   const { entries } = buildSession({ cwd: currentCwd });
   const currentId = writeSession(sessionsDir, uniqueSessionName(testInfo, "current"), entries);
@@ -35,12 +34,6 @@ test("starts a new session from an empty project in the sidebar", async ({
 
   const list = page.locator(".sidebar-projects-list");
   const heading = list.locator(".sidebar-project-heading", { hasText: basename(emptyDir) });
-  // Empty projects sort last and the list pages in 20 at a time on scroll; in a
-  // full parallel run the new project is usually past the first page.
-  await expect(async () => {
-    await list.evaluate((el) => (el.scrollTop = el.scrollHeight));
-    await expect(heading).toBeVisible({ timeout: 250 });
-  }).toPass({ timeout: 60_000, intervals: [100] });
   await heading.click();
   await expect(heading).toHaveAttribute("aria-expanded", "true");
 

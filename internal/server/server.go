@@ -94,11 +94,13 @@ type Server struct {
 	models                func(ctx context.Context, refresh bool) (json.RawMessage, error)
 	lastKnown             map[string]struct{} // session ids currently broadcast as running
 	lastKnownMu           sync.Mutex
-	compactionOnly        map[string]bool              // busy periods that are only a manual compaction; guarded by lastKnownMu
+	withoutResponse       map[string]bool              // busy periods with only a manual compaction or a shell command; guarded by lastKnownMu
 	compactTimeout        time.Duration                // 0 = defaultCompactTimeout
 	lastStatusRead        map[string]sessionStatusFile // last complete session-status file per session
 	statusReadMu          sync.Mutex
 	push                  *PushManager
+	runEnds               *runEnds
+	machinePushChange     chan struct{} // buffered by one, see machinePushesChanged
 	stopCh                chan struct{}
 	stopOnce              sync.Once
 	wg                    sync.WaitGroup
@@ -199,6 +201,8 @@ func New(deps Deps) (*Server, error) {
 		renderAppShell:        deps.RenderAppShell,
 		models:                deps.Models,
 		lastKnown:             make(map[string]struct{}),
+		runEnds:               newRunEnds(now),
+		machinePushChange:     make(chan struct{}, 1),
 		stopCh:                make(chan struct{}),
 		taskCtx:               taskCtx,
 		taskCancel:            taskCancel,
@@ -244,6 +248,7 @@ func New(deps Deps) (*Server, error) {
 		fmt.Fprintf(os.Stderr, "push notifications unavailable: %v\n", err)
 	} else {
 		s.push = pm
+		pm.onChange = s.machinePushesChanged
 	}
 	s.watchFiles()
 	if err := s.startSessionStatusWatcher(); err != nil {
@@ -264,6 +269,9 @@ func New(deps Deps) (*Server, error) {
 		// when nobody has the session open in a browser. Stop in Shutdown.
 		s.queueDrainer = newQueueDrainer(s)
 		s.queueDrainer.start()
+		if s.push != nil {
+			s.startTask(s.followMachineRuns)
+		}
 	}
 	return s, nil
 }
@@ -417,6 +425,8 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("/api/sessions", s.auth.Wrap(s.handleApiSessions))
 	mux.HandleFunc("/api/chat", s.auth.Wrap(s.handleChat))
 	mux.HandleFunc("/api/chat/cancel", s.auth.Wrap(s.handleCancelChat))
+	mux.HandleFunc("/api/bash", s.auth.Wrap(s.handleBash))
+	mux.HandleFunc("/api/bash/stop", s.auth.Wrap(s.handleStopBash))
 	mux.HandleFunc("/api/compact", s.auth.Wrap(s.handleCompact))
 	mux.HandleFunc("/api/set-model", s.auth.Wrap(s.handleSetModel))
 	mux.HandleFunc("/api/set-thinking-level", s.auth.Wrap(s.handleSetThinkingLevel))
@@ -425,6 +435,7 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("/api/extension-status/dismiss", s.auth.Wrap(s.handleDismissExtensionStatus))
 	mux.HandleFunc("/api/commands", s.auth.Wrap(s.handleCommands))
 	mux.HandleFunc("/events", s.auth.Wrap(s.endingStream(s.handleEvents)))
+	mux.HandleFunc(runEndsPath, s.auth.Wrap(s.endingStream(s.handleRunEnds)))
 	mux.HandleFunc("/api/new-session", s.auth.Wrap(s.handleNewSession))
 	mux.HandleFunc("/api/fork-session", s.auth.Wrap(s.handleApiForkSession))
 	mux.HandleFunc("/api/clone-session", s.auth.Wrap(s.handleApiCloneSession))

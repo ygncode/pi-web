@@ -1,6 +1,7 @@
 <script>
   import { onMount } from 'svelte';
   import { availableLocales, CUSTOM_LANGUAGES_KEY, englishTemplate, t } from '../../shared/i18n.js';
+  import { holdLanguageReload } from '../../shared/settings-live.js';
   import { persistSettingAsync, valueFor } from '../../settings/settings-support.js';
 
   let { settings = {} } = $props();
@@ -49,7 +50,7 @@
   // POST lands would revert the change.
   async function saveThenReload(key, value) {
     try {
-      await persistSettingAsync(key, value, { storage: localStorage });
+      await holdLanguageReload(persistSettingAsync(key, value, { storage: localStorage }));
     } catch {
       showStatus(t('settings.languageSaveFailed'), true);
       return false;
