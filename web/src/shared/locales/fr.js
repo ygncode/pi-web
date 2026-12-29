@@ -317,6 +317,45 @@ export default {
     'Le contenu est identique, mais le fichier ne peut plus être exécuté comme un programme.',
   'diff.noText': "Ce fichier est binaire ou vide, il n'y a donc aucun texte à afficher.",
 
+  // ── Terminal ──
+  'terminal.title': 'Terminal',
+  'terminal.tab': 'Shell {number}',
+  'terminal.new': 'Nouveau terminal',
+  'terminal.end': 'Arrêter le terminal',
+  'terminal.endTitle': 'Arrêter le shell {number} ?',
+  'terminal.endMessage': 'Cela arrête le shell et le programme qui s’y exécute.',
+  'terminal.endFailed': 'Impossible d’arrêter le terminal : {error}',
+  'terminal.hide': 'Masquer le terminal (il continue de fonctionner)',
+  'terminal.maximize': 'Pleine taille',
+  'terminal.restore': 'Réduire',
+  'terminal.resize': 'Redimensionner le terminal',
+  'terminal.addToChat': 'Ajouter au chat',
+  'terminal.selectFirst': 'Sélectionnez d’abord du texte dans le terminal',
+  'terminal.selectHint': 'Appuyez longuement sur un mot pour sélectionner du texte.',
+  'terminal.copy': 'Copier',
+  'terminal.paste': 'Coller',
+  'terminal.pasteBlocked': 'Le navigateur n’a pas autorisé la lecture du presse-papiers.',
+  'terminal.keys': 'Touches supplémentaires',
+  'terminal.left': 'Flèche gauche',
+  'terminal.right': 'Flèche droite',
+  'terminal.up': 'Flèche haut',
+  'terminal.down': 'Flèche bas',
+  'terminal.empty': 'Aucun terminal n’est en cours d’exécution dans {folder}.',
+  'terminal.noOutput': 'Aucune sortie pour l’instant.',
+  'terminal.reconnecting': 'Connexion perdue. Reconnexion…',
+  'terminal.otherWindow': 'Dimensionné pour une autre fenêtre.',
+  'terminal.useThisSize': 'Adapter à cette fenêtre',
+  'terminal.endedAway': 'Ce terminal est terminé.',
+  'terminal.endedEarly': 'Le shell s’est arrêté juste après son démarrage (code {code}).',
+  'terminal.loadFailed': 'Le terminal n’a pas pu être chargé.',
+  'terminal.tryAgain': 'Réessayer',
+  'terminal.startFailed': 'Impossible de démarrer un terminal : {error}',
+  'terminal.noFolder': 'Le dossier {folder} n’existe pas.',
+  'terminal.limit':
+    '{count} terminaux sont en cours d’exécution, ce qui est la limite. Arrêtez-en un d’abord. Ils se trouvent dans : {folders}',
+  'terminal.openLinkTitle': 'Ouvrir ce lien ?',
+  'terminal.openLink': 'Ouvrir',
+
   // ── Right sidebar ──
   'sidebar.scratchpad': 'Bloc-notes',
   'sidebar.annotations': 'Annotations',
@@ -661,6 +700,12 @@ export default {
   'settings.includeFilterHint':
     'Globs séparés par des virgules (par ex. *.md, *.html, artifacts/**). Seuls les fichiers correspondants sont affichés. Laissez vide pour tout afficher ; tout filtre masque aussi les extraits de code épars du chat.',
 
+  'settings.terminal': 'Terminal dans le navigateur',
+  'settings.terminalHint':
+    'Ouvre un vrai shell dans le dossier d’une session, sur l’ordinateur où s’exécute ce pi-web. Le désactiver arrête tous les terminaux ouverts.',
+  'settings.terminalAccessHint':
+    'Toute personne pouvant utiliser ce pi-web peut alors y saisir des commandes, tout comme elle peut déjà demander à pi d’en exécuter.',
+
   'settings.notifications': 'Notifications',
   'settings.notifyReady': 'Avertir quand une réponse est prête',
   'settings.notifyReadyHint': 'Émet un son et affiche une notification à la fin du chat.',
@@ -756,6 +801,7 @@ export default {
   'shortcuts.toggleSidebar': 'Basculer la barre latérale (arbre)',
   'shortcuts.newSession': 'Nouvelle session',
   'shortcuts.toggleTheme': 'Basculer le thème (sombre/clair)',
+  'shortcuts.toggleTerminal': 'Afficher/masquer le terminal (si activé)',
   'shortcuts.toggleHelp': 'Basculer l’aide des raccourcis',
   'shortcuts.focusInput': 'Mettre le focus sur le champ de chat',
   'shortcuts.cycleThinking': 'Changer le mode de réflexion',

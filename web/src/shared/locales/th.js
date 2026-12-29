@@ -309,6 +309,45 @@ export default {
   'diff.notExecutable': 'เนื้อหาเหมือนเดิม แต่ไฟล์ไม่สามารถเรียกใช้เป็นโปรแกรมได้อีกต่อไป',
   'diff.noText': 'ไฟล์นี้เป็นไฟล์ไบนารีหรือว่างเปล่า จึงไม่มีข้อความให้แสดง',
 
+  // ── Terminal ──
+  'terminal.title': 'เทอร์มินัล',
+  'terminal.tab': 'เชลล์ {number}',
+  'terminal.new': 'เทอร์มินัลใหม่',
+  'terminal.end': 'จบเทอร์มินัล',
+  'terminal.endTitle': 'จบเชลล์ {number} หรือไม่?',
+  'terminal.endMessage': 'การดำเนินการนี้จะหยุดเชลล์และโปรแกรมที่กำลังทำงานอยู่ในนั้น',
+  'terminal.endFailed': 'ไม่สามารถจบเทอร์มินัลได้: {error}',
+  'terminal.hide': 'ซ่อนเทอร์มินัล (ยังคงทำงานต่อไป)',
+  'terminal.maximize': 'ขนาดเต็ม',
+  'terminal.restore': 'ย่อลง',
+  'terminal.resize': 'ปรับขนาดเทอร์มินัล',
+  'terminal.addToChat': 'เพิ่มลงในแชต',
+  'terminal.selectFirst': 'เลือกข้อความในเทอร์มินัลก่อน',
+  'terminal.selectHint': 'กดคำค้างไว้เพื่อเลือกข้อความ',
+  'terminal.copy': 'คัดลอก',
+  'terminal.paste': 'วาง',
+  'terminal.pasteBlocked': 'เบราว์เซอร์ไม่อนุญาตให้อ่านคลิปบอร์ด',
+  'terminal.keys': 'ปุ่มเพิ่มเติม',
+  'terminal.left': 'ลูกศรซ้าย',
+  'terminal.right': 'ลูกศรขวา',
+  'terminal.up': 'ลูกศรขึ้น',
+  'terminal.down': 'ลูกศรลง',
+  'terminal.empty': 'ไม่มีเทอร์มินัลที่กำลังทำงานใน {folder}',
+  'terminal.noOutput': 'ยังไม่มีเอาต์พุต',
+  'terminal.reconnecting': 'การเชื่อมต่อขาดหาย กำลังเชื่อมต่อใหม่…',
+  'terminal.otherWindow': 'ปรับขนาดไว้สำหรับหน้าต่างอื่น',
+  'terminal.useThisSize': 'ปรับให้พอดีกับหน้าต่างนี้',
+  'terminal.endedAway': 'เทอร์มินัลนี้จบการทำงานแล้ว',
+  'terminal.endedEarly': 'เชลล์จบการทำงานทันทีหลังจากเริ่มต้น (รหัส {code})',
+  'terminal.loadFailed': 'ไม่สามารถโหลดเทอร์มินัลได้',
+  'terminal.tryAgain': 'ลองอีกครั้ง',
+  'terminal.startFailed': 'ไม่สามารถเริ่มเทอร์มินัลได้: {error}',
+  'terminal.noFolder': 'ไม่มีโฟลเดอร์ {folder} อยู่',
+  'terminal.limit':
+    'มีเทอร์มินัลกำลังทำงานอยู่ {count} รายการ ซึ่งถึงขีดจำกัดแล้ว โปรดจบหนึ่งรายการก่อน เทอร์มินัลเหล่านี้อยู่ใน: {folders}',
+  'terminal.openLinkTitle': 'เปิดลิงก์นี้หรือไม่?',
+  'terminal.openLink': 'เปิด',
+
   // ── Right sidebar ──
   'sidebar.scratchpad': 'สมุดทด',
   'sidebar.annotations': 'คำอธิบายประกอบ',
@@ -637,6 +676,12 @@ export default {
   'settings.includeFilterHint':
     'glob คั่นด้วยจุลภาค (เช่น *.md, *.html, artifacts/**) แสดงเฉพาะไฟล์ที่ตรงกัน เว้นว่างเพื่อแสดงทั้งหมด ตัวกรองใด ๆ ก็ซ่อนสิ่งโค้ดแชทที่กระจัดกระจายด้วย',
 
+  'settings.terminal': 'เทอร์มินัลในเบราว์เซอร์',
+  'settings.terminalHint':
+    'เปิดเชลล์จริงในโฟลเดอร์ของเซสชัน บนคอมพิวเตอร์ที่ pi-web นี้ทำงานอยู่ การปิดใช้งานจะจบเทอร์มินัลที่เปิดอยู่ทั้งหมด',
+  'settings.terminalAccessHint':
+    'ทุกคนที่ใช้ pi-web นี้ได้จะสามารถพิมพ์ลงในเทอร์มินัลได้ เช่นเดียวกับที่สั่งให้ pi รันคำสั่งได้อยู่แล้ว',
+
   'settings.notifications': 'การแจ้งเตือน',
   'settings.notifyReady': 'แจ้งเตือนเมื่อการตอบพร้อม',
   'settings.notifyReadyHint': 'เล่นเสียงและแสดงการแจ้งเตือนเมื่อแชทเสร็จ',
@@ -728,6 +773,7 @@ export default {
   'shortcuts.toggleSidebar': 'สลับแถบด้านข้าง (แผนผัง)',
   'shortcuts.newSession': 'เซสชันใหม่',
   'shortcuts.toggleTheme': 'สลับธีม (มืด/สว่าง)',
+  'shortcuts.toggleTerminal': 'สลับการแสดงเทอร์มินัล (เมื่อเปิดใช้งาน)',
   'shortcuts.toggleHelp': 'สลับความช่วยเหลือทางลัด',
   'shortcuts.focusInput': 'โฟกัสช่องป้อนแชท',
   'shortcuts.cycleThinking': 'สลับโหมดการคิด',

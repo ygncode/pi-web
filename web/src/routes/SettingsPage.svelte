@@ -11,6 +11,7 @@
   import NotificationSettings from '../components/settings/NotificationSettings.svelte';
   import SessionDisplayDefaultsSettings from '../components/settings/SessionDisplayDefaultsSettings.svelte';
   import SessionsListSettings from '../components/settings/SessionsListSettings.svelte';
+  import TerminalSettings from '../components/settings/TerminalSettings.svelte';
   import SchedulesPanel from '../components/schedules/SchedulesPanel.svelte';
   import {
     hasSeveralMachines,
@@ -49,6 +50,7 @@
     { id: 'sessionsList', labelKey: 'settings.sessionsList' },
     { id: 'sessionDisplay', labelKey: 'settings.sessionDisplay' },
     { id: 'artifacts', labelKey: 'settings.artifacts' },
+    { id: 'terminal', labelKey: 'terminal.title' },
     { id: 'notifications', labelKey: 'settings.notifications' },
     { id: 'catGatekeeper', labelKey: 'settings.catGatekeeper' },
     { id: 'machines', labelKey: 'machines.title' },
@@ -281,6 +283,8 @@
       <SessionDisplayDefaultsSettings {settings} onSave={saveSetting} />
     {:else if activeSection === 'artifacts'}
       <ArtifactSettings {settings} onSave={saveSetting} />
+    {:else if activeSection === 'terminal'}
+      <TerminalSettings {settings} onSave={saveSetting} />
     {:else if activeSection === 'notifications'}
       <NotificationSettings {settings} onSave={saveSetting} onSaved={flashSaved} />
     {:else if activeSection === 'catGatekeeper'}

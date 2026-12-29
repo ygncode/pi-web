@@ -14,6 +14,7 @@ import { confirmRequest } from '../shared/confirm-dialog.svelte.js';
 import { matchesAction } from '../shared/keybindings.js';
 import { openShortcuts, toggleProjects } from './session-modals.svelte.js';
 import { sessionRuntime } from './session-runtime.js';
+import { terminalAvailable, toggleTerminalPanel } from './terminal/terminal-panel.svelte.js';
 import { toggleTheme, syncThemeIcons } from '../shared/theme.js';
 
 // The bar iPadOS shows for a hardware keyboard is about 55px high. Anything much
@@ -110,6 +111,14 @@ export function setupSessionGlobals({ windowImpl, documentImpl, sessionId, machi
     if (matchesAction('toggle-scratchpad', e)) {
       e.preventDefault();
       sessionRuntime.rightSidebar?.toggle();
+    }
+  });
+
+  // Ctrl+` — terminal panel, when it is turned on
+  on(target, 'keydown', (e) => {
+    if (matchesAction('toggle-terminal', e) && terminalAvailable(machineId)) {
+      e.preventDefault();
+      toggleTerminalPanel();
     }
   });
 

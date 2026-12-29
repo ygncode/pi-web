@@ -177,6 +177,8 @@ The session route listens to `/events?id=<sessionId>` via `web/src/session/live/
 
 See [live-reload.md](../sequence-flows/live-reload.md#3-session-list-updates) for the event flow.
 
+The [terminal](terminal.md) panel is part of `SessionShell` too, below the composer.
+
 ## Shared Frontend Modules
 
 - `web/src/shared/api.js` — JSON fetch helpers

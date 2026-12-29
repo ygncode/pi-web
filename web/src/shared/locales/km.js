@@ -311,6 +311,45 @@ export default {
   'diff.notExecutable': 'ខ្លឹមសារនៅដដែល ប៉ុន្តែឯកសារមិនអាចដំណើរការជាកម្មវិធីបានទៀតទេ។',
   'diff.noText': 'ឯកសារនេះជាឯកសារ binary ឬទទេ ដូច្នេះគ្មានអត្ថបទសម្រាប់បង្ហាញទេ។',
 
+  // ── Terminal ──
+  'terminal.title': 'ស្ថានីយ',
+  'terminal.tab': 'សែល {number}',
+  'terminal.new': 'ស្ថានីយថ្មី',
+  'terminal.end': 'បញ្ចប់ស្ថានីយ',
+  'terminal.endTitle': 'បញ្ចប់ Shell {number} មែនទេ?',
+  'terminal.endMessage': 'វានឹងបញ្ឈប់ shell និងកម្មវិធីដែលកំពុងដំណើរការនៅក្នុងវា។',
+  'terminal.endFailed': 'មិនអាចបញ្ចប់ស្ថានីយបានទេ៖ {error}',
+  'terminal.hide': 'លាក់ស្ថានីយ (វានៅតែបន្តដំណើរការ)',
+  'terminal.maximize': 'ទំហំពេញ',
+  'terminal.restore': 'តូចជាងមុន',
+  'terminal.resize': 'ប្ដូរទំហំស្ថានីយ',
+  'terminal.addToChat': 'បន្ថែមទៅការជជែក',
+  'terminal.selectFirst': 'សូមជ្រើសរើសអត្ថបទនៅក្នុងស្ថានីយជាមុនសិន',
+  'terminal.selectHint': 'ចុចលើពាក្យមួយឱ្យជាប់ ដើម្បីជ្រើសរើសអត្ថបទ។',
+  'terminal.copy': 'ចម្លង',
+  'terminal.paste': 'បិទភ្ជាប់',
+  'terminal.pasteBlocked': 'កម្មវិធីរុករកមិនបានអនុញ្ញាតឱ្យអានក្ដារតម្បៀតខ្ទាស់ទេ។',
+  'terminal.keys': 'គ្រាប់ចុចបន្ថែម',
+  'terminal.left': 'ព្រួញឆ្វេង',
+  'terminal.right': 'ព្រួញស្ដាំ',
+  'terminal.up': 'ព្រួញឡើងលើ',
+  'terminal.down': 'ព្រួញចុះក្រោម',
+  'terminal.empty': 'គ្មានស្ថានីយកំពុងដំណើរការនៅក្នុង {folder} ទេ។',
+  'terminal.noOutput': 'មិនទាន់មានលទ្ធផលនៅឡើយទេ។',
+  'terminal.reconnecting': 'បាត់ការតភ្ជាប់។ កំពុងតភ្ជាប់ឡើងវិញ…',
+  'terminal.otherWindow': 'ទំហំត្រូវបានកំណត់សម្រាប់បង្អួចផ្សេង។',
+  'terminal.useThisSize': 'ធ្វើឱ្យសមនឹងបង្អួចនេះ',
+  'terminal.endedAway': 'ស្ថានីយនេះបានបញ្ចប់ហើយ។',
+  'terminal.endedEarly': 'Shell បានបញ្ចប់ភ្លាមៗបន្ទាប់ពីចាប់ផ្ដើម (កូដ {code})។',
+  'terminal.loadFailed': 'មិនអាចផ្ទុកស្ថានីយបានទេ។',
+  'terminal.tryAgain': 'ព្យាយាមម្ដងទៀត',
+  'terminal.startFailed': 'មិនអាចចាប់ផ្ដើមស្ថានីយបានទេ៖ {error}',
+  'terminal.noFolder': 'ថត {folder} មិនមានទេ។',
+  'terminal.limit':
+    'ស្ថានីយ {count} កំពុងដំណើរការ ដែលជាចំនួនកំណត់អតិបរមា។ សូមបញ្ចប់មួយជាមុនសិន។ ពួកវាស្ថិតនៅក្នុង៖ {folders}',
+  'terminal.openLinkTitle': 'បើកតំណនេះមែនទេ?',
+  'terminal.openLink': 'បើក',
+
   // ── Right sidebar ──
   'sidebar.scratchpad': 'ក្រដាសព្រាង',
   'sidebar.annotations': 'ចំណារ',
@@ -642,6 +681,12 @@ export default {
   'settings.includeFilterHint':
     'glob បំបែកដោយសញ្ញាក្បៀស (ឧ. *.md, *.html, artifacts/**)។ បង្ហាញតែឯកសារដែលត្រូវគ្នា។ ទុកទទេដើម្បីបង្ហាញទាំងអស់; តម្រងណាមួយក៏លាក់បំណែកកូដជជែករាយប៉ាយដែរ។',
 
+  'settings.terminal': 'ស្ថានីយនៅក្នុងកម្មវិធីរុករក',
+  'settings.terminalHint':
+    'បើក shell ពិតប្រាកដនៅក្នុងថតរបស់វគ្គ លើកុំព្យូទ័រដែល pi-web នេះកំពុងដំណើរការ។ ការបិទមុខងារនេះនឹងបញ្ចប់ស្ថានីយដែលកំពុងបើកទាំងអស់។',
+  'settings.terminalAccessHint':
+    'ពេលនោះ អ្នកណាក៏ដោយដែលអាចប្រើ pi-web នេះ នឹងអាចវាយបញ្ចូលទៅក្នុងវាបាន ដូចដែលពួកគេអាចស្នើឱ្យ pi ដំណើរការពាក្យបញ្ជាបានរួចហើយ។',
+
   'settings.notifications': 'ការជូនដំណឹង',
   'settings.notifyReady': 'ជូនដំណឹងពេលការឆ្លើយតបរួចរាល់',
   'settings.notifyReadyHint': 'ចាក់សំឡេង និងបង្ហាញការជូនដំណឹងពេលការជជែកបញ្ចប់។',
@@ -735,6 +780,7 @@ export default {
   'shortcuts.toggleSidebar': 'បិទ/បើករបារចំហៀង (មែកធាង)',
   'shortcuts.newSession': 'វគ្គថ្មី',
   'shortcuts.toggleTheme': 'បិទ/បើកស្បែក (ងងឹត/ភ្លឺ)',
+  'shortcuts.toggleTerminal': 'បង្ហាញ/លាក់ស្ថានីយ (នៅពេលបានបើកមុខងារ)',
   'shortcuts.toggleHelp': 'បិទ/បើកជំនួយផ្លូវកាត់',
   'shortcuts.focusInput': 'ផ្ដោតលើប្រអប់បញ្ចូលជជែក',
   'shortcuts.cycleThinking': 'ប្ដូររបៀបគិត',

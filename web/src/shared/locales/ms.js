@@ -313,6 +313,46 @@ export default {
     'Kandungannya sama, tetapi fail ini tidak lagi boleh dijalankan sebagai program.',
   'diff.noText': 'Fail ini ialah fail binari atau kosong, jadi tiada teks untuk dipaparkan.',
 
+  // ── Terminal ──
+  'terminal.title': 'Terminal',
+  'terminal.tab': 'Shell {number}',
+  'terminal.new': 'Terminal baharu',
+  'terminal.end': 'Tamatkan terminal',
+  'terminal.endTitle': 'Tamatkan shell {number}?',
+  'terminal.endMessage':
+    'Ini akan menghentikan shell dan program yang sedang berjalan di dalamnya.',
+  'terminal.endFailed': 'Tidak dapat menamatkan terminal: {error}',
+  'terminal.hide': 'Sembunyikan terminal (ia terus berjalan)',
+  'terminal.maximize': 'Saiz penuh',
+  'terminal.restore': 'Lebih kecil',
+  'terminal.resize': 'Ubah saiz terminal',
+  'terminal.addToChat': 'Tambah ke sembang',
+  'terminal.selectFirst': 'Pilih teks dalam terminal dahulu',
+  'terminal.selectHint': 'Tekan dan tahan pada perkataan untuk memilih teks.',
+  'terminal.copy': 'Salin',
+  'terminal.paste': 'Tampal',
+  'terminal.pasteBlocked': 'Pelayar tidak membenarkan papan keratan dibaca.',
+  'terminal.keys': 'Kekunci tambahan',
+  'terminal.left': 'Anak panah kiri',
+  'terminal.right': 'Anak panah kanan',
+  'terminal.up': 'Anak panah atas',
+  'terminal.down': 'Anak panah bawah',
+  'terminal.empty': 'Tiada terminal yang sedang berjalan dalam {folder}.',
+  'terminal.noOutput': 'Belum ada output.',
+  'terminal.reconnecting': 'Sambungan terputus. Menyambung semula…',
+  'terminal.otherWindow': 'Saiz ditetapkan untuk tetingkap lain.',
+  'terminal.useThisSize': 'Muatkan pada tetingkap ini',
+  'terminal.endedAway': 'Terminal ini telah tamat.',
+  'terminal.endedEarly': 'Shell tamat sejurus selepas ia dimulakan (kod {code}).',
+  'terminal.loadFailed': 'Terminal tidak dapat dimuatkan.',
+  'terminal.tryAgain': 'Cuba lagi',
+  'terminal.startFailed': 'Tidak dapat memulakan terminal: {error}',
+  'terminal.noFolder': 'Folder {folder} tidak wujud.',
+  'terminal.limit':
+    '{count} terminal sedang berjalan, iaitu had maksimum. Tamatkan satu dahulu. Terminal tersebut berada dalam: {folders}',
+  'terminal.openLinkTitle': 'Buka pautan ini?',
+  'terminal.openLink': 'Buka',
+
   // ── Right sidebar ──
   'sidebar.scratchpad': 'Papan conteng',
   'sidebar.annotations': 'Anotasi',
@@ -650,6 +690,12 @@ export default {
   'settings.includeFilterHint':
     'Glob dipisahkan koma (cth. *.md, *.html, artifacts/**). Hanya fail yang sepadan dipaparkan. Biarkan kosong untuk paparkan semua; sebarang penapis juga menyembunyikan cebisan kod sembang yang terlepas.',
 
+  'settings.terminal': 'Terminal dalam pelayar',
+  'settings.terminalHint':
+    'Membuka shell sebenar dalam folder sesi, pada komputer tempat pi-web ini berjalan. Mematikannya akan menamatkan setiap terminal yang terbuka.',
+  'settings.terminalAccessHint':
+    'Setiap orang yang boleh menggunakan pi-web ini kemudian boleh menaip ke dalamnya, sebagaimana mereka sudah boleh meminta pi menjalankan arahan.',
+
   'settings.notifications': 'Pemberitahuan',
   'settings.notifyReady': 'Beritahu apabila respons sedia',
   'settings.notifyReadyHint':
@@ -744,6 +790,7 @@ export default {
   'shortcuts.toggleSidebar': 'Togol bar sisi (pokok)',
   'shortcuts.newSession': 'Sesi baharu',
   'shortcuts.toggleTheme': 'Togol tema (gelap/cerah)',
+  'shortcuts.toggleTerminal': 'Togol terminal (apabila dihidupkan)',
   'shortcuts.toggleHelp': 'Togol bantuan pintasan',
   'shortcuts.focusInput': 'Fokus pada input sembang',
   'shortcuts.cycleThinking': 'Kitar mod pemikiran',

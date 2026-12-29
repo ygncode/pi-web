@@ -317,6 +317,45 @@ export default {
     'Pareho pa rin ang nilalaman, pero hindi na maaaring patakbuhin ang file bilang isang program.',
   'diff.noText': 'Binary o walang laman ang file na ito, kaya walang text na maipapakita.',
 
+  // ── Terminal ──
+  'terminal.title': 'Terminal',
+  'terminal.tab': 'Shell {number}',
+  'terminal.new': 'Bagong terminal',
+  'terminal.end': 'Tapusin ang terminal',
+  'terminal.endTitle': 'Tapusin ang shell {number}?',
+  'terminal.endMessage': 'Ihihinto nito ang shell at ang program na tumatakbo rito.',
+  'terminal.endFailed': 'Hindi matapos ang terminal: {error}',
+  'terminal.hide': 'Itago ang terminal (patuloy itong tatakbo)',
+  'terminal.maximize': 'Buong laki',
+  'terminal.restore': 'Mas maliit',
+  'terminal.resize': 'Baguhin ang laki ng terminal',
+  'terminal.addToChat': 'Idagdag sa chat',
+  'terminal.selectFirst': 'Pumili muna ng text sa terminal',
+  'terminal.selectHint': 'Pindutin nang matagal ang isang salita para pumili ng text.',
+  'terminal.copy': 'Kopyahin',
+  'terminal.paste': 'I-paste',
+  'terminal.pasteBlocked': 'Hindi pinayagan ng browser ang pagbasa sa clipboard.',
+  'terminal.keys': 'Mga karagdagang key',
+  'terminal.left': 'Kaliwang arrow',
+  'terminal.right': 'Kanang arrow',
+  'terminal.up': 'Pataas na arrow',
+  'terminal.down': 'Pababang arrow',
+  'terminal.empty': 'Walang terminal na tumatakbo sa {folder}.',
+  'terminal.noOutput': 'Wala pang output.',
+  'terminal.reconnecting': 'Nawala ang koneksyon. Kumokonekta muli…',
+  'terminal.otherWindow': 'Nakasukat para sa ibang window.',
+  'terminal.useThisSize': 'Isukat sa window na ito',
+  'terminal.endedAway': 'Natapos na ang terminal na ito.',
+  'terminal.endedEarly': 'Natapos ang shell pagkasimula nito (code {code}).',
+  'terminal.loadFailed': 'Hindi ma-load ang terminal.',
+  'terminal.tryAgain': 'Subukan muli',
+  'terminal.startFailed': 'Hindi makapagsimula ng terminal: {error}',
+  'terminal.noFolder': 'Hindi umiiral ang folder na {folder}.',
+  'terminal.limit':
+    '{count} terminal ang tumatakbo, na siyang limitasyon. Tapusin muna ang isa. Nasa mga ito ang mga terminal: {folders}',
+  'terminal.openLinkTitle': 'Buksan ang link na ito?',
+  'terminal.openLink': 'Buksan',
+
   // ── Right sidebar ──
   'sidebar.scratchpad': 'Scratchpad',
   'sidebar.annotations': 'Mga Anotasyon',
@@ -659,6 +698,12 @@ export default {
   'settings.includeFilterHint':
     'Mga glob na pinaghihiwalay ng kuwit (hal. *.md, *.html, artifacts/**). Tanging tumutugmang mga file ang ipinapakita. Iwang blanko para ipakita ang lahat; ang anumang filter ay nagtatago rin ng mga maluwag na code snippet ng chat.',
 
+  'settings.terminal': 'Terminal sa browser',
+  'settings.terminalHint':
+    'Nagbubukas ng totoong shell sa folder ng isang session, sa computer kung saan tumatakbo ang pi-web na ito. Kapag in-off ito, matatapos ang bawat bukas na terminal.',
+  'settings.terminalAccessHint':
+    'Lahat ng makakagamit ng pi-web na ito ay makakapag-type na rin doon, gaya ng nagagawa na nilang pagpapatakbo ng mga command sa pamamagitan ng pi.',
+
   'settings.notifications': 'Mga Notification',
   'settings.notifyReady': 'Mag-notify kapag handa na ang tugon',
   'settings.notifyReadyHint':
@@ -755,6 +800,7 @@ export default {
   'shortcuts.toggleSidebar': 'I-toggle ang sidebar (tree)',
   'shortcuts.newSession': 'Bagong session',
   'shortcuts.toggleTheme': 'I-toggle ang tema (madilim/maliwanag)',
+  'shortcuts.toggleTerminal': 'Ipakita o itago ang terminal (kapag naka-on)',
   'shortcuts.toggleHelp': 'I-toggle ang tulong sa shortcut',
   'shortcuts.focusInput': 'I-focus ang chat input',
   'shortcuts.cycleThinking': 'I-cycle ang thinking mode',
