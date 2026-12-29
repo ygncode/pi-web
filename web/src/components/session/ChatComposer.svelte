@@ -150,6 +150,11 @@
       {t('composer.scheduleStartError', { error: toolbar.startError })}
     </div>
   {/if}
+  {#if toolbar.sendError}
+    <div class="pi-chat-start-error" role="alert">
+      {t('composer.sendError', { error: toolbar.sendError })}
+    </div>
+  {/if}
   {#if toolbar.draftNotices.length}
     <div class="pi-chat-draft-notice" role="status">
       <!-- eslint-disable-next-line svelte/no-at-html-tags -- trusted: Lucide icon SVG -->

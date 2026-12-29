@@ -13,6 +13,7 @@ import (
 	"github.com/google/uuid"
 
 	"pi-web/internal/schedules"
+	"pi-web/internal/workers"
 )
 
 // scheduleInput is the editable payload for create/update. Server-managed fields
@@ -215,7 +216,7 @@ func (s *Server) handleApiScheduleRun(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if err != nil {
-		writeJSONError(w, http.StatusInternalServerError, err.Error())
+		writeJSONError(w, http.StatusInternalServerError, workers.ForBrowser(err))
 		return
 	}
 	if updated, getErr := s.schedules.Get(id); getErr == nil {

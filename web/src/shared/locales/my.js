@@ -515,6 +515,7 @@ export default {
   'composer.compacting': 'ကျစ်လျစ်အောင် လုပ်နေသည်…',
   'composer.compactingStatus': 'ကျစ်လျစ်အောင် လုပ်နေသည်',
   'composer.scheduleStartError': 'ဤအချိန်ဇယားအရ လည်ပတ်မှုကို မစတင်နိုင်ခဲ့ပါ: {error}',
+  'composer.sendError': 'pi က နောက်ဆုံးစာကို လက်မခံခဲ့ပါ: {error}',
   'composer.compactStarted': 'Context ကို ကျစ်လျစ်အောင် လုပ်နေသည်…',
   'composer.compactDone': 'Context ကို ကျစ်လျစ်အောင် လုပ်ပြီးပါပြီ',
   'composer.compactDoneWithSizes':

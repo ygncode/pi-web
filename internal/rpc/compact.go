@@ -98,7 +98,7 @@ func (w *piRPCWorker) Compact(ctx context.Context, customInstructions string) (w
 		w.mu.Unlock()
 		return workers.Compaction{}, workers.ErrCompacting
 	case w.status.State == workers.WorkerStateError:
-		err := errors.New(w.status.Error)
+		err := w.brokenLocked()
 		w.mu.Unlock()
 		return workers.Compaction{}, err
 	case w.status.State == workers.WorkerStateRunning || w.runActive || w.promptsStarting > 0 || w.compactionRunningLocked() || w.bashRunningLocked():
@@ -139,7 +139,7 @@ func (w *piRPCWorker) runCompaction(ctx context.Context, customInstructions stri
 	// Like a prompt: compacting from a tree that misses entries another
 	// process appended would branch the session at the compaction.
 	if err := w.syncIfFileChanged(ctx); err != nil {
-		return compactionFailure(err.Error())
+		return compactionFailure(workers.ForBrowser(err))
 	}
 	w.restoreModelIfLost(ctx)
 	// Reloading and restoring the model can take seconds, and a stop in that
@@ -165,7 +165,7 @@ func (w *piRPCWorker) runCompaction(ctx context.Context, customInstructions stri
 		}
 		return workers.Compaction{State: workers.CompactionCancelled}
 	default:
-		return compactionFailure(err.Error())
+		return compactionFailure(workers.ForBrowser(err))
 	}
 }
 

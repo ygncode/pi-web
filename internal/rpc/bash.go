@@ -47,11 +47,11 @@ func (w *piRPCWorker) Bash(ctx context.Context, command workers.BashCommand) wor
 	case w.bashRunningLocked():
 		refused = workers.ErrBashRunning
 	case w.status.State == workers.WorkerStateError:
-		refused = errors.New(w.status.Error)
+		refused = w.brokenLocked()
 	}
 	if refused != nil {
 		w.mu.Unlock()
-		command.State, command.Error, command.FinishedAt = workers.BashFailed, refused.Error(), unixMillis()
+		command.State, command.Error, command.FinishedAt = workers.BashFailed, workers.ForBrowser(refused), unixMillis()
 		return command
 	}
 	w.bash = append(w.bash, run)
@@ -72,7 +72,7 @@ func (w *piRPCWorker) Bash(ctx context.Context, command workers.BashCommand) wor
 		run.State = workers.BashNotStarted
 		w.dropBashLocked(run)
 	case err != nil:
-		run.State, run.Error = workers.BashFailed, err.Error()
+		run.State, run.Error = workers.BashFailed, workers.ForBrowser(err)
 		w.dropBashLocked(run)
 	default:
 		var result struct {
@@ -145,10 +145,7 @@ func bashResponse(res response) (response, error) {
 	if res.Success {
 		return res, nil
 	}
-	if res.Error == "" {
-		return response{}, errors.New("pi refused the command")
-	}
-	return response{}, errors.New(res.Error)
+	return response{}, res.refusal("the command")
 }
 
 // stopBash asks pi to stop the command and waits for its result. It asks again

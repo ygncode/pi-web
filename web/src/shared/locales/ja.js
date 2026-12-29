@@ -511,6 +511,7 @@ export default {
   'composer.compacting': 'コンパクション中…',
   'composer.compactingStatus': 'コンパクション中',
   'composer.scheduleStartError': 'このスケジュール実行は開始されませんでした: {error}',
+  'composer.sendError': 'pi は最後のメッセージを受け付けませんでした: {error}',
   'composer.compactStarted': 'コンテキストをコンパクション中…',
   'composer.compactDone': 'コンテキストをコンパクションしました',
   'composer.compactDoneWithSizes':

@@ -168,7 +168,11 @@ export function setupModelSelector({
     return chatApi
       .listModels(refresh ? { refresh: true } : undefined)
       .then((res) => {
-        if (!res.ok) throw new Error('api error');
+        if (!res.ok) {
+          return res.json().then((data) => {
+            throw new Error(data.error);
+          });
+        }
         return res.json();
       })
       .then((data) => {
@@ -198,11 +202,12 @@ export function setupModelSelector({
           }
         }
       })
-      .catch(() => {
+      .catch((err) => {
         // Model list fetch failed; button still works (shows empty list).
         if (popupList) {
           popupList.innerHTML =
-            '<div class="model-empty">Failed to load models<br><small>Check that <code>pi</code> is on PATH</small></div>';
+            '<div class="model-empty">Failed to load models<br><small></small></div>';
+          popupList.querySelector('small').textContent = err.message;
         }
       });
   }

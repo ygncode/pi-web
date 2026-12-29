@@ -83,7 +83,7 @@ func (s *Server) handleBash(w http.ResponseWriter, r *http.Request) {
 	finish := func(ctx context.Context) {
 		outcome := run(ctx)
 		if outcome.State == workers.BashFailed {
-			fmt.Fprintf(os.Stderr, "command failed to run for %s: %s\n", sessionID, outcome.Error)
+			fmt.Fprintf(os.Stderr, "command failed to run for %s; the session in the browser shows why\n", sessionID)
 		}
 		status := s.chatSender.Status(sessionID)
 		s.BroadcastBash(sessionID, status.Bash)

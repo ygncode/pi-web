@@ -509,6 +509,7 @@ export default {
   'composer.compacting': 'Đang rút gọn…',
   'composer.compactingStatus': 'đang rút gọn',
   'composer.scheduleStartError': 'Lần chạy theo lịch trình này không bắt đầu được: {error}',
+  'composer.sendError': 'pi không nhận tin nhắn cuối cùng: {error}',
   'composer.compactStarted': 'Đang rút gọn ngữ cảnh…',
   'composer.compactDone': 'Đã rút gọn ngữ cảnh',
   'composer.compactDoneWithSizes': 'Đã rút gọn ngữ cảnh: {before} → ~{after} token',

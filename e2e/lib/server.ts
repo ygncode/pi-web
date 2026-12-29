@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { BINARY, FIXTURES_SESSIONS, REPO_ROOT, TMP_DIR } from "./paths";
 
 /** Directory holding the stub `pi` binary, prepended to PATH so chat works without real pi. */
-const STUB_PI_DIR = join(REPO_ROOT, "e2e", "lib", "stub-pi");
+export const STUB_PI_DIR = join(REPO_ROOT, "e2e", "lib", "stub-pi");
 
 // 20000-24999, each with a lock port 5000 above it. All of them are below the range
 // the OS hands out itself, and below 31415, where the developer's own pi-web runs.

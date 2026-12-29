@@ -513,6 +513,7 @@ export default {
   'composer.compacting': 'Wird komprimiert…',
   'composer.compactingStatus': 'wird komprimiert',
   'composer.scheduleStartError': 'Diese geplante Ausführung wurde nicht gestartet: {error}',
+  'composer.sendError': 'pi hat die letzte Nachricht nicht angenommen: {error}',
   'composer.compactStarted': 'Kontext wird komprimiert…',
   'composer.compactDone': 'Kontext komprimiert',
   'composer.compactDoneWithSizes': 'Kontext komprimiert: {before} → ~{after} Tokens',

@@ -509,6 +509,7 @@ export default {
   'composer.compacting': 'Memadatkan…',
   'composer.compactingStatus': 'memadatkan',
   'composer.scheduleStartError': 'Jadwal ini gagal dijalankan: {error}',
+  'composer.sendError': 'pi tidak menerima pesan terakhir: {error}',
   'composer.compactStarted': 'Memadatkan konteks…',
   'composer.compactDone': 'Konteks dipadatkan',
   'composer.compactDoneWithSizes': 'Konteks dipadatkan: {before} → ~{after} token',
