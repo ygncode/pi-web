@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"slices"
 	"strings"
 	"time"
 
@@ -120,15 +121,14 @@ func (s *Server) scheduleStartError(sessionID string) string {
 		return ""
 	}
 	resolved, err := s.cache.Resolve(s.sessionsDir, sessionID)
-	if err != nil {
+	if err != nil || hasMessage(resolved.Session) {
 		return ""
 	}
-	for _, entry := range resolved.Session.Entries {
-		if entry["type"] == "message" {
-			return ""
-		}
-	}
 	return message
+}
+
+func hasMessage(session sessions.Session) bool {
+	return slices.ContainsFunc(session.Entries, func(entry map[string]any) bool { return entry["type"] == "message" })
 }
 
 // fireSchedule fires the schedule and waits until pi has its instructions.
@@ -157,7 +157,8 @@ func (s *Server) beginScheduleRun(sc schedules.Schedule) (sessionID string, star
 		return "", nil, fmt.Errorf("record run: %w", err)
 	}
 	failed := func(err error) {
-		message := err.Error()
+		// The run log is for the user's browser, like the session next to it.
+		message := workers.ForBrowser(err)
 		switch {
 		case errors.Is(err, context.DeadlineExceeded):
 			message = "pi did not answer in time"

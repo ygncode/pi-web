@@ -502,3 +502,34 @@ func TestManagerSnapshotShowsASessionWhoseWorkerIsStarting(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+type refusingWorker struct{ fakeChatWorker }
+
+func (*refusingWorker) Prompt(context.Context, chat.Request) error {
+	return &PiError{Problem: "pi refused prompt", Words: "extension: bad key"}
+}
+
+func TestStatusSaysWhyTheLastMessageFailedUntilTheNext(t *testing.T) {
+	m := NewManagerWithTTL(func(_, path string) (ChatWorker, error) {
+		if path == "works" {
+			return &fakeChatWorker{}, nil
+		}
+		return &refusingWorker{}, nil
+	}, 0)
+	t.Cleanup(func() { _ = m.Close() })
+	if err := m.Send(t.Context(), "s", "refuses", chat.Request{Message: "hi"}); err == nil {
+		t.Fatal("no error")
+	}
+	if got := m.Status("s").SendError; got != "extension: bad key" {
+		t.Fatalf("SendError = %q", got)
+	}
+	if err := m.CloseWorker("s"); err != nil {
+		t.Fatal(err)
+	}
+	if err := m.Send(t.Context(), "s", "works", chat.Request{Message: "hi"}); err != nil {
+		t.Fatal(err)
+	}
+	if got := m.Status("s").SendError; got != "" {
+		t.Fatalf("SendError after the next message = %q", got)
+	}
+}

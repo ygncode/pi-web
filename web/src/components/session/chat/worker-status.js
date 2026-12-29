@@ -21,6 +21,7 @@ export function setupWorkerStatusPolling({
   setCompaction = () => {},
   setCommands = () => {},
   setStartError = () => {},
+  setSendError = () => {},
   getWorkerModelUpdate = () => null,
   setIntervalImpl = windowImpl.setInterval?.bind(windowImpl),
   clearIntervalImpl = windowImpl.clearInterval?.bind(windowImpl),
@@ -80,6 +81,7 @@ export function setupWorkerStatusPolling({
       setCompaction(data.compaction || null, data.lastCompacted || null);
       setCommands(data.bash || []);
       setStartError(data.startError || '');
+      setSendError(data.sendError || '');
       // Includes the first poll after page load, so a run started outside this
       // tab (or one in progress across a reload) still gets its working preview.
       // A compaction is not a response: no working preview for it.

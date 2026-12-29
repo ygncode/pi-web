@@ -111,7 +111,7 @@ func (s *Server) reloadInsteadOfChat(w http.ResponseWriter, r *http.Request, ses
 	case errors.Is(err, workers.ErrWorkerBusy), errors.Is(err, workers.ErrCompacting):
 		writeJSON(w, http.StatusConflict, map[string]any{"error": err.Error(), "reason": compactBlockedRunning})
 	case err != nil:
-		writeJSONError(w, http.StatusInternalServerError, "reload failed: "+err.Error())
+		writeJSONError(w, http.StatusInternalServerError, "reload failed: "+workers.ForBrowser(err))
 	default:
 		writeJSON(w, 0, map[string]any{"ok": true, "status": "reloaded"})
 	}
@@ -221,7 +221,7 @@ func (s *Server) handleCancelChat(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, http.StatusConflict, map[string]any{"error": err.Error(), "compacting": true})
 			return
 		}
-		writeJSONError(w, http.StatusInternalServerError, err.Error())
+		writeJSONError(w, http.StatusInternalServerError, workers.ForBrowser(err))
 		return
 	}
 	_ = os.Remove(filepath.Join(s.sessionStatusDir(), resolved.Session.ID))
@@ -317,6 +317,7 @@ func (s *Server) handleWorkerStatus(w http.ResponseWriter, r *http.Request) {
 		status.Steering = workerStatus.Steering
 		status.Bash = workerStatus.Bash
 		status.LastBashID = workerStatus.LastBashID
+		status.SendError = workerStatus.SendError
 		status.BashOnly = workerStatus.BashOnly && !status.External
 	}
 	writeJSON(w, 0, status)
@@ -423,7 +424,7 @@ func (s *Server) handleSetModel(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := s.chatSender.SetModel(r.Context(), resolved.Session.ID, resolved.Path, body.Provider, body.ModelID); err != nil {
-		writeJSONError(w, http.StatusInternalServerError, err.Error())
+		writeJSONError(w, http.StatusInternalServerError, workers.ForBrowser(err))
 		return
 	}
 	writeJSON(w, 0, map[string]any{"ok": true})
@@ -449,7 +450,7 @@ func (s *Server) handleSetThinkingLevel(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	if err := s.chatSender.SetThinkingLevel(r.Context(), resolved.Session.ID, resolved.Path, body.Level); err != nil {
-		writeJSONError(w, http.StatusInternalServerError, err.Error())
+		writeJSONError(w, http.StatusInternalServerError, workers.ForBrowser(err))
 		return
 	}
 	status := s.chatSender.Status(resolved.Session.ID)

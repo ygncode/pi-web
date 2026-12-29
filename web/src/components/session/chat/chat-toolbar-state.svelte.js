@@ -38,6 +38,8 @@ export class ChatToolbarState {
   isOwnRun = $state(false);
   // Why the scheduled run this session was created for never started.
   startError = $state('');
+  // Why pi did not take the last message.
+  sendError = $state('');
   // Text or attachments waiting in the composer: while a run is active this
   // decides whether the action button stops the run or queues the draft.
   hasDraft = $state(false);
@@ -85,6 +87,10 @@ export class ChatToolbarState {
 
   setStartError = (error) => {
     this.startError = error;
+  };
+
+  setSendError = (error) => {
+    this.sendError = error;
   };
 
   setHasDraft = (hasDraft) => {

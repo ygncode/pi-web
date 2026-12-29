@@ -4,7 +4,6 @@ import (
 	"bufio"
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"os/exec"
 	"strings"
@@ -77,11 +76,7 @@ func OneShot(ctx context.Context, command string, extraFields map[string]any) (j
 				continue
 			}
 			if !res.Success {
-				if res.Error != "" {
-					resCh <- result{err: errors.New(res.Error)}
-				} else {
-					resCh <- result{err: fmt.Errorf("rpc %s rejected", command)}
-				}
+				resCh <- result{err: res.refusal(command)}
 				return
 			}
 			resCh <- result{data: res.Data}
@@ -91,7 +86,7 @@ func OneShot(ctx context.Context, command string, extraFields map[string]any) (j
 			resCh <- result{err: err}
 			return
 		}
-		resCh <- result{err: fmt.Errorf("pi closed stdout without response (stderr: %q)", stderrBuf.String())}
+		resCh <- result{err: withStderr(fmt.Errorf("pi exited before it answered %s", command), stderrBuf.String())}
 	}()
 
 	select {

@@ -2,9 +2,11 @@ package rpc
 
 import (
 	"encoding/json"
+	"fmt"
 	"io"
 
 	"pi-web/internal/chat"
+	"pi-web/internal/workers"
 )
 
 type response struct {
@@ -14,6 +16,19 @@ type response struct {
 	Success bool            `json:"success"`
 	Data    json.RawMessage `json:"data"`
 	Error   string          `json:"error"`
+	// failure is why pi can no longer answer. It is not from pi.
+	failure error
+}
+
+// refusal is the error of a response without success.
+func (r response) refusal(command string) error {
+	switch {
+	case r.failure != nil:
+		return r.failure
+	case r.Error != "":
+		return &workers.PiError{Problem: "pi refused " + command, Words: r.Error}
+	}
+	return fmt.Errorf("rpc %s rejected", command)
 }
 
 type model struct {
@@ -27,8 +42,10 @@ func WriteCommand(w io.Writer, cmd map[string]any) error {
 	if err != nil {
 		return err
 	}
-	_, err = w.Write(append(data, '\n'))
-	return err
+	if _, err = w.Write(append(data, '\n')); err != nil {
+		return fmt.Errorf("pi exited; start pi in a terminal in the same folder to see why: %w", err)
+	}
+	return nil
 }
 
 func buildSwitchSessionCommand(id, sessionPath string) map[string]any {

@@ -338,7 +338,7 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/api/set-model` | POST | `handleSetModel` | Change model for session |
 | `/api/set-thinking-level` | POST | `handleSetThinkingLevel` | Change thinking level |
 | `/api/models` | GET | `handleAvailableModels` | List available AI models |
-| `/api/worker-status` | GET | `handleWorkerStatus` | Get worker state for session; `external: true` when it is running but not through a pi-web worker; `extensionStatuses` lists the worker's `ctx.ui.setStatus` lines; `compaction` is the compaction in progress or how the last one ended, `lastCompacted` the last successful one; `startError` is why the scheduled run that created the session never started; `bash` lists the shell commands that are not in the session file yet, and `bashOnly` is true when nothing else runs |
+| `/api/worker-status` | GET | `handleWorkerStatus` | Get worker state for session; `external: true` when it is running but not through a pi-web worker; `extensionStatuses` lists the worker's `ctx.ui.setStatus` lines; `compaction` is the compaction in progress or how the last one ended, `lastCompacted` the last successful one; `startError` is why the scheduled run that created the session never started; `sendError` is why pi did not take the last message, until the next one; `bash` lists the shell commands that are not in the session file yet, and `bashOnly` is true when nothing else runs |
 | `/api/extension-status/dismiss` | POST | `handleDismissExtensionStatus` | Hide one extension status line (`{key}`) or all of them (`{}`) until its text changes |
 | `/api/commands` | GET | `handleCommands` | List slash commands exposed by the session worker |
 | `/metrics` | GET | `handleMetricsPage` | Worker metrics dashboard (self-contained HTML) |
@@ -623,6 +623,16 @@ Status changes are broadcast as SSE `status-delta` events to `__all__` subscribe
 - Reading and writing take pi's own lock (`settings.json.lock`), because pi rewrites the file in place. A lock held for more than 2 seconds answers `503`.
 - A file that is not valid JSON is never rewritten: `409`. All errors are `{error}`.
 - The hub forwards it, so Settings can change it on every machine.
+
+## Errors of pi
+
+What pi says about a failure, on stderr or in a refused command, can be the words of one of the user's extensions and hold a key.
+
+- **`workers.PiError` keeps the two apart.** `Error()` names the problem in pi-web's words and where to look, and is safe to log. `workers.ForBrowser(err)` has pi's own words.
+- **pi-web's log never gets pi's words**, because people post logs. An `Error` field of `WorkerStatus`, `Compaction` or `BashCommand` is text for the browser: do not log it.
+- **API responses have them**, because they are needed to fix the problem and the user's own browser is behind the same check as the sessions, which can hold keys too. The page inserts them as text.
+- **Schedules:** the run log in the database has them too. It is shown in the browser only, and lies next to the sessions.
+- `OneShotPrompt` (titles, Explain) never passes pi's words on.
 
 ## MCP servers
 
