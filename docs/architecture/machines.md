@@ -329,7 +329,8 @@ machine menu (`MachineUsage.svelte`), unless "Show CPU and memory use" is off:
 
 - While the palette or menu is open and the tab visible, each such machine gets its own `GET /api/system-usage` through `apiUrl()`, all at the same time, and again 2 seconds after its answer.
 - One that answers with an error, or not within 5 seconds, is not asked again until the palette or menu is opened again. That includes versions without this endpoint. It shows "Ready".
-- Numbers go away after 4 seconds without new ones.
+- Numbers go away after 4 seconds without new ones, and that machine is then not asked again either. Otherwise one that takes 3 seconds would switch between numbers and "Ready".
+- Each open request holds one of the browser's six connections over plain HTTP (see [Event streams](#event-streams)). Several slow machines can therefore delay other requests of the page while the palette or menu is open. Closing it, or moving to a machine, cancels them.
 - In a menu up to 340px wide, as in a narrow sidebar, they stand below the name.
 
 The browser tab's title comes from `claimTitle()` (`shared/document-title.js`): the newest
