@@ -1,6 +1,5 @@
 <script module>
   import { t } from '../../shared/i18n.js';
-  import { icon, MessageSquare, Terminal } from '../../shared/icons.js';
   import { runChatComposer } from './chat/chat-composer-runtime.js';
   // runChatComposer is the live-only DOM/runtime glue (used by onMount below).
   // Re-exported so existing imports and tests can reach it via this module.
@@ -13,8 +12,10 @@
   import { escapeHtml } from '../../session/render/session-format.js';
   import { sessionRuntime } from '../../session/session-runtime.js';
   import { getSessionRuntime } from '../../session/session-runtime-context.js';
+  import { focusOpenedSession } from '../../session/open-focus.js';
   import { hasSeveralMachines, viewedMachineName } from '../machines/machine-entries.js';
   import { createChatApi } from '../../session/chat/chat-api.js';
+  import { CircleAlert, icon, MessageSquare, Terminal } from '../../shared/icons.js';
   import { viewMachine } from '../../shared/view-machine.svelte.js';
   import GitFooter from './GitFooter.svelte';
   import ChatExpandButton from './chat/ChatExpandButton.svelte';
@@ -110,6 +111,7 @@
       queueApi,
       compaction,
     });
+    focusOpenedSession({ sessionId, machineId });
 
     // Initial hydration from the server-side queue + subscribe to SSE 'queue'
     // events so changes from the autonomous drainer (or another tab) show up
@@ -146,6 +148,15 @@
   {#if toolbar.startError}
     <div class="pi-chat-start-error" role="alert">
       {t('composer.scheduleStartError', { error: toolbar.startError })}
+    </div>
+  {/if}
+  {#if toolbar.draftNotices.length}
+    <div class="pi-chat-draft-notice" role="status">
+      <!-- eslint-disable-next-line svelte/no-at-html-tags -- trusted: Lucide icon SVG -->
+      <span class="pi-chat-draft-notice-icon">{@html icon(CircleAlert, { size: 16 })}</span>
+      <div>
+        {#each toolbar.draftNotices as notice (notice)}<p>{notice}</p>{/each}
+      </div>
     </div>
   {/if}
   <div class="pi-chat-shell" class:command-mode={toolbar.commandDraft}>

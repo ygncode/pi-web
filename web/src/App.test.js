@@ -3,6 +3,7 @@ import { flushSync, unmount } from 'svelte';
 import { mountApp } from './main.js';
 import { confirmDialog, confirmRequest } from './shared/confirm-dialog.svelte.js';
 import { machinesStore, refreshMachines } from './shared/machines-store.svelte.js';
+import { openDraft } from './components/session/chat/draft-store.js';
 import { showAllMachines } from './index/other-machines.svelte.js';
 import { resetMachineSessionsForTests } from './index/machine-sessions.svelte.js';
 
@@ -555,6 +556,79 @@ describe('App', () => {
       await vi.waitFor(() => expect(screen()).toBeNull());
     });
 
+    it('ignores a check from before the machine came back', async () => {
+      mountRemote('/m/pirc/session?id=pirc-one');
+      await vi.waitFor(() => expect(document.getElementById('pi-chat-message')).toBeTruthy());
+      const report = (online) =>
+        allStream().events.dispatchEvent(
+          new MessageEvent('machine-event', {
+            data: JSON.stringify({ machine: 'pirc', event: 'connection', data: { online } }),
+          }),
+        );
+      let answerOldCheck;
+      fetchImpl.mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            answerOldCheck = () =>
+              resolve(Response.json({ code: 'machine_offline' }, { status: 502 }));
+          }),
+      );
+      report(false);
+      expect(answerOldCheck).toBeTruthy();
+      report(true);
+      answerOldCheck();
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(document.querySelector('[data-machine-unavailable]')).toBeNull();
+      expect(document.title).toBe('Session pirc-one');
+    });
+
+    it('ignores a late success of a check from before the machine went away again', async () => {
+      mountRemote('/m/pirc/session?id=pirc-one');
+      await vi.waitFor(() => expect(document.getElementById('pi-chat-message')).toBeTruthy());
+      const report = (online) =>
+        allStream().events.dispatchEvent(
+          new MessageEvent('machine-event', {
+            data: JSON.stringify({ machine: 'pirc', event: 'connection', data: { online } }),
+          }),
+        );
+      const answers = [];
+      const answer = fetchImpl.getMockImplementation();
+      fetchImpl.mockImplementation((url) =>
+        url === '/m/pirc/api/machine-info'
+          ? new Promise((resolve) => answers.push(resolve))
+          : answer(url),
+      );
+      const notice = () => document.querySelector('[data-machine-unavailable]');
+      report(false);
+      report(true);
+      report(false);
+      const [first, ...later] = answers;
+      expect(later.length).toBeGreaterThan(0);
+      for (const resolve of later)
+        resolve(Response.json({ code: 'machine_offline' }, { status: 502 }));
+      await vi.waitFor(() => expect(notice()).toBeTruthy());
+      first(Response.json({ apiVersion: 1, piReady: true }));
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(notice()).toBeTruthy();
+    });
+
+    it('checks again when the machine comes back during a check', async () => {
+      mountRemote('/m/pirc/session?id=pirc-one');
+      await vi.waitFor(() => expect(document.getElementById('pi-chat-message')).toBeTruthy());
+      const checks = () =>
+        fetchImpl.mock.calls.filter(([url]) => url === '/m/pirc/api/machine-info').length;
+      const before = checks();
+      fetchImpl.mockImplementationOnce(() => new Promise(() => {}));
+      for (const online of [false, true]) {
+        allStream().events.dispatchEvent(
+          new MessageEvent('machine-event', {
+            data: JSON.stringify({ machine: 'pirc', event: 'connection', data: { online } }),
+          }),
+        );
+      }
+      expect(checks()).toBe(before + 2);
+    });
+
     it('opens onboarding on an empty remote', async () => {
       sessions = [];
       mountRemote();
@@ -614,8 +688,10 @@ describe('App', () => {
     let gone;
     let infoCode;
     let empty;
+    let machines;
 
     beforeEach(() => {
+      machines = null;
       open = new Set();
       mostStreams = 0;
       held = {};
@@ -631,7 +707,7 @@ describe('App', () => {
         if (url === '/api/machines') {
           return Response.json({
             self: { name: 'mini' },
-            machines: [{ id: 'pirc', name: 'Pi RC', url: pircUrl, status: 'ready' }],
+            machines: machines || [{ id: 'pirc', name: 'Pi RC', url: pircUrl, status: 'ready' }],
           });
         }
         if (url.endsWith('/api/session-index')) {
@@ -735,6 +811,26 @@ describe('App', () => {
         );
       }
       expect(mostStreams).toBeLessThanOrEqual(2);
+    });
+
+    it('drops the drafts of a machine that is not in the list, also at the start', async () => {
+      const draftOn = (machineId) => {
+        const receive = vi.fn();
+        const owner = { machineId, sessionId: 'left behind' };
+        openDraft(owner, { read: () => ({ text: 'x' }), receive }).close();
+        return receive.mock.calls.length;
+      };
+      expect([draftOn('pirc'), draftOn('old')]).toEqual([0, 0]);
+      await start('/session?id=same');
+      await shows('hello from hub same');
+      await vi.waitFor(() => expect(machinesStore.loaded).toBe(true));
+      flushSync();
+      expect([draftOn('pirc'), draftOn('old')]).toEqual([1, 0]);
+
+      machines = [];
+      await refreshMachines();
+      flushSync();
+      expect(draftOn('pirc')).toBe(0);
     });
 
     it('ignores a session that arrives after the user has moved on', async () => {
@@ -1027,10 +1123,10 @@ describe('App', () => {
       }
     });
 
-    it('trusts the server on a full page load of "/"', () => {
+    it('shows the onboarding on a full page load of "/"', () => {
       const restore = stubHomeApi();
       try {
-        // The server only serves "/" when there is no session to redirect to.
+        // openStartSession() leaves "/" only when there is no session.
         mountAt('/');
         expect(onboardingShown()).toBe(true);
       } finally {

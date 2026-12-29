@@ -7,11 +7,10 @@ import (
 	"net/url"
 	"strings"
 	"sync"
+	"time"
 
 	"pi-web/internal/ui"
 )
-
-const TokenCookieName = "pi_token"
 
 type Middleware struct {
 	token          string
@@ -19,12 +18,16 @@ type Middleware struct {
 	allowedHosts   map[string]struct{}
 	allowAnyHost   bool
 	headerOnly     bool
+	sessionKey     []byte
+	now            func() time.Time
 }
 
 func New(token string) *Middleware {
 	return &Middleware{
 		token:        strings.TrimSpace(token),
 		allowedHosts: make(map[string]struct{}),
+		sessionKey:   newSessionKey(),
+		now:          time.Now,
 	}
 }
 
@@ -60,10 +63,11 @@ func (a *Middleware) RequireHeaderToken() {
 // Wrap returns a handler that enforces the token check when auth is enabled.
 //
 // Token sources (checked in order): for browser POSTs, form body first;
-// otherwise query parameter, Authorization header, X-Pi-Token header, and
-// cookie. When the token arrives via query or POST, a cookie is set and the
-// browser is redirected to the same URL without the token, so the secret never
-// appears in the address bar or browser history.
+// otherwise query parameter, Authorization header and X-Pi-Token header. When
+// the token arrives via query or POST, a session cookie is set and the browser
+// is redirected to the same URL without the token, so the secret never appears
+// in the address bar or browser history. A request without a token is checked
+// for that cookie.
 //
 // When auth fails and the request appears to come from a browser (Accept
 // header includes text/html), the middleware serves an HTML token prompt
@@ -108,10 +112,15 @@ func (a *Middleware) Wrap(h http.HandlerFunc) http.HandlerFunc {
 		}
 
 		if got == "" {
-			got, fromQuery = ExtractToken(r)
+			got, fromQuery = extractToken(r)
 		}
 
-		if !a.matches(got) {
+		signedIn, cookieHoldsToken := a.matches(got), false
+		if got == "" {
+			signedIn, cookieHoldsToken = a.checkCookies(r)
+		}
+
+		if !signedIn {
 			if strings.Contains(r.Header.Get("Accept"), "text/html") {
 				// Invalid login attempt — redirect with error flag so
 				// the prompt shows "Invalid token".
@@ -139,19 +148,10 @@ func (a *Middleware) Wrap(h http.HandlerFunc) http.HandlerFunc {
 			return
 		}
 
-		// Token is valid. Set a cookie if it came from query or POST so
-		// subsequent requests authenticate automatically.
-		shouldSetCookie := fromQuery || fromPost
-		if shouldSetCookie {
-			http.SetCookie(w, &http.Cookie{
-				Name:     TokenCookieName,
-				Value:    got,
-				Path:     "/",
-				HttpOnly: true,
-				Secure:   isTLSRequest(r),
-				SameSite: http.SameSiteLaxMode,
-				MaxAge:   30 * 24 * 60 * 60,
-			})
+		// Subsequent requests of a browser that sent the token authenticate
+		// with the cookie. One from an older version is replaced.
+		if fromQuery || fromPost || cookieHoldsToken {
+			a.setSessionCookie(w, r)
 		}
 
 		// Redirect to a clean URL (no token in query or error flag) when
@@ -271,19 +271,13 @@ func cleanURL(r *http.Request) string {
 	return r.URL.Path + "?" + q.Encode()
 }
 
-// ExtractToken returns the candidate token and whether it came from the query
+// extractToken returns the candidate token and whether it came from the query
 // string (in which case a cookie should be set).
-func ExtractToken(r *http.Request) (string, bool) {
+func extractToken(r *http.Request) (string, bool) {
 	if t := r.URL.Query().Get("token"); t != "" {
 		return t, true
 	}
-	if t := headerToken(r); t != "" {
-		return t, false
-	}
-	if c, err := r.Cookie(TokenCookieName); err == nil {
-		return c.Value, false
-	}
-	return "", false
+	return headerToken(r), false
 }
 
 func headerToken(r *http.Request) string {

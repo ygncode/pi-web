@@ -2,6 +2,7 @@
 // ChatComposer.svelte so the component stays declarative. Kept DI-friendly so
 // tests can drive it directly and inject selector implementations.
 import { tick } from 'svelte';
+import { isAtBottom, scrollToBottom } from '../../../session/live/live-scroll.js';
 import { THINKING_LEVELS } from '../../../session/chat/chat-selectors.js';
 import { setupModelSelector } from './model-selector.js';
 import { setupThinkingLevelSelector } from './thinking-selector.js';
@@ -22,9 +23,9 @@ import { createComposerSendState } from './composer-send-state.js';
 import { getComposerStorage } from './composer-storage.js';
 import { navigateInitialChatLeaf } from './initial-navigation.js';
 import { ChatToolbarState } from './chat-toolbar-state.svelte.js';
-import { addDraftToComposer, openDraft, returnDraft } from './draft-store.js';
+import { addDraftToComposer, openDraft, returnDraft, startSend } from './draft-store.js';
 import { setupChatSubmission } from './chat-submit.js';
-import { setupSteerQueue } from './steer-queue.js';
+import { isSameMessage, setupSteerQueue, wasSaid } from './steer-queue.js';
 import { QueueStore } from './queue-store.svelte.js';
 import { createChatSelectorLoaders } from './selector-loaders.js';
 import { sessionRuntime } from '../../../session/session-runtime.js';
@@ -149,11 +150,15 @@ export function runChatComposer({
     // Expand/collapse the composer for larger typing area. State persists
     // per-session in localStorage.
     let attachments = { hasAttachments: () => false };
+    let draft = null;
     const sendState = createComposerSendState({
       textarea,
       sendButton,
       getAttachments: () => attachments,
-      setHasDraft: toolbar.setHasDraft,
+      setHasDraft: (hasDraft) => {
+        toolbar.setHasDraft(hasDraft);
+        draft?.changed(hasDraft);
+      },
       setCommandDraft: (command) => {
         const changesMode = !command !== !toolbar.commandDraft;
         toolbar.setCommandDraft(command);
@@ -204,23 +209,56 @@ export function runChatComposer({
     });
 
     const draftOwner = { machineId, sessionId };
-    const closeDraft = openDraft(draftOwner, (draft) =>
-      addDraftToComposer(draft, {
-        textarea,
-        attachments,
-        autoResizeTextarea,
-        updateSendEnabled,
-        getDraftMode,
-        setDraftMode,
-      }),
-    );
-    disposers.push(() => {
-      closeDraft({
+    const liveEntries = () => getLiveEntries?.() || entries;
+    draft = openDraft(draftOwner, {
+      read: () => ({
         text: textarea?.value || '',
         files: attachments.files(),
         textAttachments: attachments.textAttachments(),
         ...getDraftMode(),
-      });
+      }),
+      receive: (returned, { wasBeingSent = false, lostImages = 0 } = {}) => {
+        addDraftToComposer(returned, {
+          textarea,
+          attachments,
+          autoResizeTextarea,
+          updateSendEnabled,
+          getDraftMode,
+          setDraftMode,
+        });
+        // The line above the text says it too, but only while it is a command.
+        const needsRunWarning = getDraftMode().mayHaveRun && !toolbar.commandDraft;
+        const isUnsureMessage = wasBeingSent && !returned.isCommand;
+        if (!isUnsureMessage && !lostImages && !needsRunWarning) return;
+        const wasAtBottom = isAtBottom({ documentImpl: document, windowImpl: window });
+        if (needsRunWarning) toolbar.addDraftNotice(t('command.mayHaveRun'));
+        if (isUnsureMessage) toolbar.addDraftNotice(t('composer.draftWasBeingSent'));
+        if (lostImages) {
+          toolbar.addDraftNotice(t('composer.draftImagesLost', { count: lostImages }));
+        }
+        // The notice must not cover the last messages, which it asks to check.
+        if (wasAtBottom) {
+          void tick().then(() =>
+            scrollToBottom(false, { documentImpl: document, windowImpl: window }),
+          );
+        }
+      },
+      // In the chat since then, or in the queue.
+      wasDelivered: async (sent) => {
+        if (sent.commandId) return submission.hasCommandStarted(sent.commandId);
+        if (wasSaid(liveEntries(), sent)) return true;
+        const queue = await queueApi?.list().catch(() => null);
+        if (queue?.items?.some((item) => isSameMessage(item.message, sent.message))) return true;
+        // The queue may have handed it to pi just now.
+        return wasSaid(liveEntries(), sent);
+      },
+    });
+    const startSendingDraft = (sending, message) =>
+      startSend(draftOwner, sending, { message, lastEntryId: liveEntries().at(-1)?.id });
+    const startSendingCommand = (sending, commandId) =>
+      startSend(draftOwner, sending, { commandId });
+    disposers.push(() => {
+      draft.close();
       attachments.dispose();
     });
 
@@ -258,14 +296,16 @@ export function runChatComposer({
       requestCompaction: (instructions) => compaction?.request(instructions) ?? false,
       onReloaded: () => _slashSelectorApi?.forgetCommands?.(),
       queueDraft: () => steerQueue?.enqueueFromComposer(),
-      returnDraft: (draft) => returnDraft(draftOwner, draft),
+      startSend: startSendingDraft,
+      startSendCommand: startSendingCommand,
+      returnDraft: (unsent) => returnDraft(draftOwner, unsent),
       FormDataImpl: FormData,
       CustomEventImpl: CustomEvent,
     });
 
     disposers.push(submission.dispose);
     toolbar.changeToCommand = () => {
-      setDraftMode({ isCommand: true });
+      setDraftMode({ ...getDraftMode(), isCommand: true });
       updateSendEnabled();
       textarea.focus();
     };
@@ -288,7 +328,8 @@ export function runChatComposer({
       queueApi,
       getLiveEntries,
       compactBlocked: () => compaction?.blockedMessage || '',
-      returnDraft: (draft) => returnDraft(draftOwner, draft),
+      startSend: startSendingDraft,
+      returnDraft: (unsent) => returnDraft(draftOwner, unsent),
     });
     disposers.push(steerQueue.dispose);
 
@@ -320,11 +361,6 @@ export function runChatComposer({
     disposers.push(workerStatus.dispose);
     submission.setRefreshWorkerStatus(workerStatus.refresh);
     compaction?.setRefreshStatus(workerStatus.refresh);
-
-    // Focus the message textarea on page load so the user can start typing immediately.
-    if (textarea && typeof textarea.focus === 'function') {
-      textarea.focus();
-    }
 
     const contextPopover = setupContextPopover({
       documentImpl: document,

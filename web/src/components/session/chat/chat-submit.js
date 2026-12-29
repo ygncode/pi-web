@@ -28,6 +28,9 @@ export function setupChatSubmission({
   FormDataImpl = FormData,
   CustomEventImpl = CustomEvent,
   notify = (message) => showToast(message, { duration: 4000 }),
+  // Keeps the draft in case the app dies before the answer, see draft-store.js.
+  startSend = () => () => {},
+  startSendCommand = () => () => {},
   // Takes back a draft that was not sent, also after this composer is gone.
   returnDraft = (draft) =>
     addDraftToComposer(draft, { textarea, attachments, autoResizeTextarea, updateSendEnabled }),
@@ -69,7 +72,12 @@ export function setupChatSubmission({
 
   // Every send from this page goes through here: the composer, "send now" on
   // a queued row, and question answers.
-  async function sendChatMessage(message, files = attachments.files()) {
+  // `onNoAnswer` is called when it failed but may have reached the server.
+  async function sendChatMessage(
+    message,
+    files = attachments.files(),
+    { onNoAnswer = () => {} } = {},
+  ) {
     if (!message && files.length === 0) {
       setStatus('message or image required', 'error');
       return false;
@@ -102,9 +110,11 @@ export function setupChatSubmission({
         new CustomEventImpl('pi-chat-message-sent', { detail: { message, steer } }),
       );
     }
+    let isRefused = false;
     try {
       const response = await chatApi.sendChat(sessionId, body);
       const data = await response.json();
+      isRefused = !response.ok;
       if (reload && response.status === 409) {
         notify(t(isCommandRunning() ? 'command.blocksThis' : 'composer.reloadBlocked'));
         void refreshWorkerStatus();
@@ -133,6 +143,7 @@ export function setupChatSubmission({
       return true;
     } catch (error) {
       setStatus(error.message || String(error), 'error');
+      if (!isRefused) onNoAnswer();
       return false;
     } finally {
       delete sendButton.dataset.sending;
@@ -142,7 +153,7 @@ export function setupChatSubmission({
   }
 
   // The status names the last command that started, also when it is over already.
-  async function hasStarted(id) {
+  async function hasCommandStarted(id) {
     try {
       const response = await chatApi.getWorkerStatus(sessionId);
       return response.ok && (await response.json()).lastBashId === id;
@@ -152,9 +163,7 @@ export function setupChatSubmission({
   }
 
   // 'started', 'refused', or 'unknown': the answer got lost, so it may have run.
-  async function runCommand(command) {
-    // Not crypto.randomUUID(): browsers have it only on https.
-    const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+  async function runCommand(command, id) {
     let response = null;
     let data = {};
     try {
@@ -167,7 +176,7 @@ export function setupChatSubmission({
     const isAnswered =
       response &&
       (response.ok || (data.error && data.code !== 'machine_offline') || response.status < 500);
-    if (!isAnswered && !(await hasStarted(id))) {
+    if (!isAnswered && !(await hasCommandStarted(id))) {
       notify(t('command.mayHaveRun'));
       return 'unknown';
     }
@@ -215,12 +224,18 @@ export function setupChatSubmission({
         notify(t('command.noAttachments'));
         return;
       }
+      // Not crypto.randomUUID(): browsers have it only on https.
+      const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+      // Until there is an answer, it may have run.
+      const endSend = startSendCommand({ text: typed, isCommand: true, mayHaveRun: true }, id);
       textarea.value = '';
       autoResizeTextarea();
       updateSendEnabled();
-      const outcome = await runCommand(command);
+      const outcome = await runCommand(command, id);
+      const isUnknown = outcome === 'unknown';
+      endSend({ mayHaveArrived: isUnknown });
       if (outcome !== 'started') {
-        returnDraft({ text: typed, isCommand: true, mayHaveRun: outcome === 'unknown' });
+        returnDraft({ text: typed, isCommand: true, mayHaveRun: isUnknown });
       }
       return;
     }
@@ -237,15 +252,19 @@ export function setupChatSubmission({
 
     // Optimistically move the draft out of the composer immediately. If the
     // request fails before pi accepts it, restore the draft so the user can retry.
+    const draft = { text: typed, files: filesToSend, textAttachments: textAttachmentsToSend };
+    const endSend = startSend(draft, message);
     textarea.value = '';
     attachments.clear();
     autoResizeTextarea();
     updateSendEnabled();
 
-    const sent = await sendChatMessage(message, filesToSend);
-    if (!sent) {
-      returnDraft({ text: typed, files: filesToSend, textAttachments: textAttachmentsToSend });
-    }
+    let mayHaveArrived = false;
+    const sent = await sendChatMessage(message, filesToSend, {
+      onNoAnswer: () => (mayHaveArrived = true),
+    });
+    endSend({ mayHaveArrived });
+    if (!sent) returnDraft(draft);
   }
 
   form?.addEventListener('submit', (event) => {
@@ -255,6 +274,7 @@ export function setupChatSubmission({
 
   return {
     submitDraft,
+    hasCommandStarted,
     sendChatMessage,
     setRefreshWorkerStatus: (fn) => {
       refreshWorkerStatus = typeof fn === 'function' ? fn : async () => {};

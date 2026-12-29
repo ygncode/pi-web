@@ -130,10 +130,10 @@ Every component (the index list cards, sidebar tree, chat bubbles, buttons, and 
 - `--surface-2`: Hovers, action lists, active states.
 - `--text`: High-contrast body and title copy.
 - `--text-soft`: Lower contrast descriptive labels.
-- `--muted`: Extremely low-emphasis metadata.
+- `--muted`: Extremely low-emphasis metadata. Too pale for names people have to read: inactive sidebar tabs mix in 30% `--text`.
 - `--dim`: Outer dividing rules and borders.
 - `--dim-2`: Inner subtle divisions.
-- `--accent`: Brand focus, highlight borders, and state changes.
+- `--accent`: Brand focus, highlight borders, and state changes. The knob of a switched-on setting is white or near-black, whichever suits the accent's lightness, so a theme needs no color for it. `theme-contrast.spec.ts` checks both in every built-in theme.
 
 ### Syntax Highlighting & Diffs
 - `--syntaxKeyword`: Language keywords.

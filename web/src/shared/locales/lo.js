@@ -263,10 +263,40 @@ export default {
   'diff.reviewSubmitted': 'ເພີ່ມການກວດສອບໃສ່ການສົນທະນາແລ້ວ',
   'diff.noComments': 'ບໍ່ມີຄຳເຫັນທີ່ຈະສົ່ງ',
   'diff.saveFailed': 'ບັນທຶກຄຳເຫັນບໍ່ສຳເລັດ',
+  'diff.savingComment': 'ກຳລັງບັນທຶກຄຳເຫັນ…',
+  'diff.draft': 'ສະບັບຮ່າງ',
+  'diff.finishDrafts': 'ບັນທຶກ ຫຼື ຍົກເລີກຄຳເຫັນສະບັບຮ່າງກ່ອນສົ່ງການກວດສອບຂອງທ່ານ.',
+  'diff.savedComments': 'ຄຳເຫັນທີ່ບັນທຶກແລ້ວ ({count})',
+  'diff.truncated': 'Diff ໃຫຍ່ເກີນໄປທີ່ຈະສະແດງທຸກໄຟລ໌ທີ່ປ່ຽນແປງ.',
   'diff.collapseAll': 'ຫຍໍ້ທັງໝົດ',
   'diff.expandAll': 'ຂະຫຍາຍທັງໝົດ',
   'diff.collapseFile': 'ຫຍໍ້ໄຟລ໌',
   'diff.expandFile': 'ຂະຫຍາຍໄຟລ໌',
+  'diff.howToShow': 'ວິທີສະແດງໄຟລ໌',
+  // Two choices beside each other: read the changed files one at a time, or
+  // scroll through all of them in one long page.
+  'diff.oneByOne': 'ເທື່ອລະໄຟລ໌',
+  'diff.allInOne': 'ທັງໝົດໃນໜ້າດຽວ',
+  'diff.files': 'ໄຟລ໌ທີ່ປ່ຽນແປງ',
+  // "Seen" marks a file the user has finished reading.
+  'diff.seenCount': 'ເບິ່ງແລ້ວ {seen} ຈາກ {total}',
+  'diff.lessImportant': 'ອາດສຳຄັນໜ້ອຍກວ່າ',
+  'diff.markSeen': 'ເບິ່ງແລ້ວ: {file}',
+  'diff.commentCount': 'ຄຳເຫັນ: {count}',
+  'diff.position': '{current} ຈາກ {total}',
+  'diff.backToList': 'ກັບໄປທີ່ລາຍການ',
+  'diff.previousFile': 'ກ່ອນໜ້າ',
+  'diff.nextFile': 'ໄຟລ໌ຕໍ່ໄປ',
+  'diff.seenNext': 'ເບິ່ງແລ້ວ, ໄຟລ໌ຕໍ່ໄປ',
+  'diff.seen': 'ເບິ່ງແລ້ວ',
+  // What happened to the file.
+  'diff.typeNew': 'ໃໝ່',
+  'diff.typeDeleted': 'ລຶບແລ້ວ',
+  'diff.typeRenamed': 'ປ່ຽນຊື່ແລ້ວ',
+  'diff.renamedOnly': 'ປ່ຽນຊື່ຈາກ {path}. ເນື້ອຫາຍັງຄືເກົ່າ.',
+  'diff.nowExecutable': 'ເນື້ອຫາຄືເກົ່າ, ແຕ່ຕອນນີ້ໄຟລ໌ສາມາດເປີດໃຊ້ເປັນໂປຣແກຣມໄດ້ແລ້ວ.',
+  'diff.notExecutable': 'ເນື້ອຫາຄືເກົ່າ, ແຕ່ໄຟລ໌ບໍ່ສາມາດເປີດໃຊ້ເປັນໂປຣແກຣມໄດ້ອີກຕໍ່ໄປ.',
+  'diff.noText': 'ໄຟລ໌ນີ້ເປັນໄຟລ໌ binary ຫຼື ຫວ່າງເປົ່າ, ຈຶ່ງບໍ່ມີຂໍ້ຄວາມທີ່ຈະສະແດງ.',
 
   // ── Right sidebar ──
   'sidebar.scratchpad': 'ກະດານຮ່າງ',
@@ -459,7 +489,7 @@ export default {
   'command.sendAsMessage': 'ສົ່ງເປັນຂໍ້ຄວາມ',
   'command.messageMode': 'ສົ່ງເປັນຂໍ້ຄວາມ. ມັນຈະບໍ່ແລ່ນ.',
   'command.changeToCommand': 'ປ່ຽນເປັນຄຳສັ່ງ',
-  'command.mayHaveRun': 'ການເຊື່ອມຕໍ່ຂາດຫາຍໄປ. ຄຳສັ່ງນີ້ອາດຈະແລ່ນໄປແລ້ວ: ໃຫ້ກວດເບິ່ງກ່ອນ.',
+  'command.mayHaveRun': 'ບໍ່ໄດ້ຮັບຄຳຕອບກັບມາ. ຄຳສັ່ງນີ້ອາດຈະແລ່ນໄປແລ້ວ: ກະລຸນາກວດສອບກ່ອນ.',
   'command.run': 'ແລ່ນຄຳສັ່ງ',
   'command.status': 'ຄຳສັ່ງກຳລັງແລ່ນ',
   'command.running': 'ກຳລັງແລ່ນ…',
@@ -491,6 +521,10 @@ export default {
     'pi ເວີຊັນນີ້ບໍ່ສາມາດຍົກເລີກການຫຍໍ້ໄດ້ (ຕ້ອງໃຊ້ pi 0.85.0 ຫຼືໃໝ່ກວ່າ). ມັນຈະສິ້ນສຸດເອງ.',
   'composer.queuedBehindCompaction': 'ເຂົ້າຄິວແລ້ວ: ຂໍ້ຄວາມຂອງທ່ານຈະຖືກສົ່ງເມື່ອການຫຍໍ້ສຳເລັດ.',
   'composer.pathCopied': 'ສຳເນົາ path ແລ້ວ',
+  'composer.draftWasBeingSent':
+    'ແອັບຖືກປິດໃນຂະນະທີ່ກຳລັງສົ່ງຂໍ້ຄວາມນີ້. ກະລຸນາກວດເບິ່ງວ່າຂໍ້ຄວາມຍັງບໍ່ທັນໄປຮອດ ກ່ອນທີ່ທ່ານຈະສົ່ງອີກຄັ້ງ.',
+  'composer.draftImagesLost':
+    'ຮູບພາບທີ່ບໍ່ສາມາດເກັບໄວ້ໄດ້: {count}. ກະລຸນາແນບຮູບພາບເຫຼົ່ານັ້ນອີກຄັ້ງ.',
 
   // ── Settings ──
   'settings.title': 'ການຕັ້ງຄ່າ',
@@ -608,6 +642,9 @@ export default {
   'settings.systemUsage': 'ສະແດງການໃຊ້ CPU ແລະ ໜ່ວຍຄວາມຈຳ',
   'settings.systemUsageHint':
     'ຢູ່ລຸ່ມກ່ອງຂໍ້ຄວາມ, ສຳລັບເຄື່ອງທີ່ເຊສຊັນກຳລັງເຮັດວຽກຢູ່. ອັບເດດທຸກໆ 2 ວິນາທີ.',
+  'settings.touchFocus': 'ໂຟກັສກ່ອງຂໍ້ຄວາມໃນໂທລະສັບ ແລະ ແທັບເລັດ',
+  'settings.touchFocusHint':
+    'ວາງເຄີເຊີໄວ້ບ່ອນນັ້ນເມື່ອທ່ານເປີດເຊສຊັນ. ຈາກນັ້ນແປ້ນພິມອາດຈະບັງການສົນທະນາ.',
 
   'usage.cpu': 'CPU',
   'usage.memory': 'ໜ່ວຍຄວາມຈຳ',
@@ -797,6 +834,17 @@ export default {
   'version.updateAvailable': 'ມີການອັບເດດ:',
   'version.releaseNotes': 'ບັນທຶກການເຜີຍແຜ່',
   'version.updateRestart': 'ອັບເດດ ແລະ ປິດເປີດໃໝ່',
+  'version.restart': 'ປິດເປີດໃໝ່',
+  'version.confirmRestart': 'ປິດເປີດ pi-web ໃໝ່ຢູ່ {name} ບໍ?',
+  'version.installedSessionStarted':
+    'ຕິດຕັ້ງ {version} ແລ້ວ, ແຕ່ pi-web ບໍ່ໄດ້ຖືກປິດເປີດໃໝ່: ມີເຊດຊັນໜຶ່ງເລີ່ມຂຶ້ນໃນລະຫວ່າງນັ້ນ. ການປິດເປີດໃໝ່ຈະຢຸດເຊດຊັນນັ້ນ.',
+  'version.sessionsStopped': 'ເຊດຊັນທີ່ກຳລັງແລ່ນຢູ່ ເຊິ່ງຈະຖືກຢຸດ: {count}.',
+  'version.sessionsUnknown':
+    'ບໍ່ສາມາດກວດຫາເຊດຊັນທີ່ກຳລັງແລ່ນຢູ່ໄດ້. ເຊດຊັນໃດກໍຕາມທີ່ກຳລັງແລ່ນຢູ່ຈະຖືກຢຸດ.',
+  'version.noService':
+    'pi-web ບໍ່ໄດ້ແລ່ນເປັນເຊີວິສ. ຫຼັງຈາກປິດເປີດໃໝ່ ມັນຈະປິດຢູ່ຈົນກວ່າທ່ານຈະເປີດມັນຄືນໃນເຄື່ອງຂອງມັນ.',
+  'version.serviceUnknown':
+    'ຖ້າທ່ານເປີດ pi-web ດ້ວຍຕົນເອງ, ຫຼັງຈາກປິດເປີດໃໝ່ ມັນຈະປິດຢູ່ຈົນກວ່າທ່ານຈະເປີດມັນຄືນໃນເຄື່ອງຂອງມັນ.',
   'version.later': 'ພາຍຫຼັງ',
   'version.lastChecked': 'ກວດສອບຄັ້ງສຸດທ້າຍ {when}.',
   'version.onLatest': 'ທ່ານໃຊ້ເວີຊັນຫຼ້າສຸດແລ້ວ.',

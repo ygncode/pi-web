@@ -21,7 +21,8 @@
     setupBtwParentEvents,
     setupBtwSessionEvents,
   } from './btw-events.js';
-  import { openDraft, returnDraft } from './chat/draft-store.js';
+  import { openDraft, returnDraft, startSend } from './chat/draft-store.js';
+  import { wasSaid } from './chat/steer-queue.js';
   import { btwContentText, createBtwMarkdownRenderer, renderBtwEntryParts } from './btw-render.js';
 
   const props = $props();
@@ -56,6 +57,7 @@
   let lastSentAt = 0;
   let nearBottom = true;
   let disposed = false;
+  let draft = null;
 
   const parentTopic = () => parentId || GLOBAL_PARENT;
   const draftOwner = () => ({ machineId, sessionId: `btw:${parentTopic()}` });
@@ -241,6 +243,9 @@
   async function submitMessage() {
     const message = inputEl ? inputEl.value.trim() : '';
     if (!message) return;
+    const unsent = { text: message };
+    const endSend = startSend(draftOwner(), unsent, { message, lastEntryId: entries.at(-1)?.id });
+    let isRefused = false;
     inputEl.value = '';
     pendingUser = message;
     lastSentAt = Date.now();
@@ -256,16 +261,19 @@
         body,
       });
       const data = await resp.json().catch(() => ({}));
+      isRefused = !resp.ok;
       if (!resp.ok) throw new Error(data.error || 'chat request failed');
       if (data.status === 'reloaded') {
         // "/reload" is not a message, so no reply follows.
         pendingUser = null;
         setRunning(false);
       }
+      endSend();
     } catch {
       pendingUser = null;
       setRunning(false);
-      returnDraft(draftOwner(), { text: message });
+      endSend({ mayHaveArrived: !isRefused });
+      returnDraft(draftOwner(), unsent);
     }
   }
 
@@ -348,8 +356,22 @@
       resizeObserver = persistBtwResize(winEl, { windowImpl: window, saveGeometry: saveGeom });
     }
     const input = inputEl;
-    const closeDraft = openDraft(draftOwner(), ({ text }) => {
-      input.value = [text, input.value].filter(Boolean).join(' ').replace(/\n+/g, ' ');
+    draft = openDraft(draftOwner(), {
+      read: () => ({ text: input.value }),
+      receive: ({ text }) => {
+        input.value = [text, input.value].filter(Boolean).join(' ').replace(/\n+/g, ' ');
+      },
+      wasDelivered: async (sent) => {
+        const get = (path) => doFetch(path).then((r) => (r.ok ? r.json() : {}));
+        try {
+          const btw = await get('/api/btw?parent=' + encodeURIComponent(parentTopic()));
+          if (!btw.sessionId) return false;
+          const session = await get('/api/session?id=' + encodeURIComponent(btw.sessionId));
+          return wasSaid(session.entries || [], sent);
+        } catch {
+          return false;
+        }
+      },
     });
     const onBodyScroll = () => {
       nearBottom = atBottom();
@@ -379,7 +401,7 @@
 
     return () => {
       disposed = true;
-      closeDraft({ text: input.value });
+      draft.close();
       resizeObserver?.disconnect();
       unsubscribe();
       unsubscribeGlobal();
@@ -451,6 +473,7 @@
       placeholder={t('btw.inputPlaceholder')}
       autocomplete="off"
       bind:this={inputEl}
+      oninput={() => draft?.changed(!!inputEl.value.trim())}
     />
     <button
       type="button"

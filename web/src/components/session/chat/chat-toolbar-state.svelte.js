@@ -45,6 +45,8 @@ export class ChatToolbarState {
   commandDraft = $state.raw(null);
   // Set while what is typed starts with "!" but stays a message.
   isMessageDraft = $state(false);
+  // What the user must know about a draft that came back after the app was closed.
+  draftNotices = $state([]);
 
   // Injected by the runtime once the context-usage controller exists.
   updateContextUsage = () => {};
@@ -86,6 +88,7 @@ export class ChatToolbarState {
   };
 
   setHasDraft = (hasDraft) => {
+    if (this.hasDraft && !hasDraft) this.draftNotices = [];
     this.hasDraft = !!hasDraft;
   };
 
@@ -95,6 +98,10 @@ export class ChatToolbarState {
 
   setMessageDraft = (isMessage) => {
     this.isMessageDraft = isMessage;
+  };
+
+  addDraftNotice = (notice) => {
+    if (!this.draftNotices.includes(notice)) this.draftNotices.push(notice);
   };
 
   setThinkingLabel = (level) => {

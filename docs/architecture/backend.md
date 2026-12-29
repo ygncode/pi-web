@@ -32,7 +32,8 @@ pi-web/
 │   │   ├── pwa.go              # PWA routes: manifest, sw.js, icons, css, cat.webm
 │   │   └── embedded/     # Embedded HTML/CSS/assets (shells, styles)
 │   ├── auth/
-│   │   └── auth.go             # Token-based HTTP middleware
+│   │   ├── auth.go             # Token-based HTTP middleware
+│   │   └── session.go          # The browser's session cookie and the key that signs it
 │   ├── chat/
 │   │   ├── request.go          # Multipart chat request parser (text + images)
 │   │   └── compact.go          # CompactCommand: recognises "/compact [instructions]"
@@ -301,7 +302,7 @@ See [compaction.md](../sequence-flows/compaction.md).
 
 | Route | Method | Handler | Description |
 |-------|--------|---------|-------------|
-| `/` | GET | `handleIndex` | `302` to the most recently active session (`homeSessionURL`); with no session yet, render the SPA shell for the first-session onboarding |
+| `/` | GET | `handleIndex` | Render the SPA shell with the id of the most recently active session (`newestSessionID`); the browser opens that one or the session last used on the device. Without an id it shows the first-session onboarding |
 | `/session` | GET | `handleSession` | Render SPA shell for the session route |
 | `/settings` | GET | `handleSettingsPage` | Render SPA shell for the settings route |
 | `/api/session` | GET | `handleApiSession` | JSON session data (full, `paginate=1` tail plus `outline` stubs when cut, or `from`/`count` window; see [Large sessions](#large-sessions)). Entries omit `message.diagnostics` and content-block `thinkingSignature`/`textSignature`, which the browser never reads; the cached session and the stored file keep them |
@@ -335,7 +336,7 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/api/files` | GET | `handleApiFiles` | Bounded file listing for @mention autocomplete |
 | `/api/git/info` | GET | `handleGitInfo` | Branch / dirty / PR-URL info for a project |
 | `/api/git/rename-branch` | POST | `handleGitRenameBranch` | Rename the current git branch |
-| `/api/git/diff` | GET | `handleGitDiff` | Uncommitted working-tree diff (tracked + untracked) for the session cwd |
+| `/api/git/diff` | GET | `handleGitDiff` | Uncommitted working-tree diff (tracked + untracked) of the whole repository the session cwd is in, with paths from its root: `{isRepo, diff, branch, root, truncated}`. `root` is only there when the cwd is a folder below it; `truncated` is true when the size limit omits untracked files |
 | `/api/diff/reviews` | GET/POST/DELETE | `handleReviewComments` | Per-session diff review comments for the diff modal (SQLite) |
 | `/api/scratchpad` | GET/POST | `handleGetScratchpad` / `handleSaveScratchpad` | Per-project scratchpad (SQLite) |
 | `/api/annotations` | GET/POST/DELETE | `handleAnnotations` | Per-session review annotations; mutations broadcast an `annotations` SSE snapshot (SQLite) |
@@ -425,7 +426,8 @@ Request ──▶ auth.Wrap(handler)
         │               │
         ▼               ▼
    extract token    pass through
-   (query → Authorization: Bearer → X-Pi-Token → cookie)
+   (query → Authorization: Bearer → X-Pi-Token),
+   without one: the session cookie
         │
         ▼
    constant-time compare
@@ -437,6 +439,18 @@ Request ──▶ auth.Wrap(handler)
    ▼         ▼
  handler   401 Unauthorized
 ```
+
+**Session cookie.** Signing in with `?token=` or the form sets the cookie `pi_token`
+for 30 days. Browsers send a cookie to every program on the same hostname, whatever
+its port, so it never holds the token. Its value is `<expiry>.<signature>`, an
+HMAC-SHA256 of expiry and token with a random key from
+`~/.pi/agent/pi-web/session-key` (mode `0600`, created at the first start with a token).
+
+- Nothing is stored per browser, and a restart signs nobody out.
+- Another token, or a deleted key file, signs every browser out after a restart. One browser cannot be signed out alone.
+- Up to beta.49 the cookie held the token. Such a cookie is still accepted, and replaced by the response to the first request that carries it.
+- **A program that receives the cookie can still use it** against pi-web until it expires, with all rights of a signed-in browser. pi can run commands, so those rights include reading the token's file. A proxy to another program must remove the cookie.
+- **Such a program can also sign the browser out**, by overwriting or deleting the cookie or with `Clear-Site-Data`. It cannot do so by adding a second `pi_token` with a longer path, because every cookie of that name is checked. That is all a `__Host-` name would prevent too, and it does not work over plain HTTP, so the cookie has one plain name.
 
 The origin check protects the default tokenless localhost server from blind
 cross-site browser mutations. `GET`, `HEAD`, and `OPTIONS` are unaffected.

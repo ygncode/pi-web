@@ -40,6 +40,30 @@ function imagesToFiles(images = [], FileImpl = File) {
   });
 }
 
+export function extractUserText(content) {
+  if (typeof content === 'string') return content;
+  if (Array.isArray(content)) {
+    return content.map((part) => (typeof part === 'string' ? part : part?.text || '')).join('');
+  }
+  return '';
+}
+
+// Form data turns every line break into CRLF.
+export const isSameMessage = (one, other) =>
+  one.replace(/\r\n?/g, '\n').trim() === other.replace(/\r\n?/g, '\n').trim();
+
+/** Whether the user said `message` after the entry `lastEntryId`. */
+export function wasSaid(entries, { message, lastEntryId }) {
+  return entries
+    .slice(entries.findIndex(({ id }) => id === lastEntryId) + 1)
+    .some(
+      (entry) =>
+        entry.type === 'message' &&
+        entry.message?.role === 'user' &&
+        isSameMessage(extractUserText(entry.message.content), message),
+    );
+}
+
 export function setupSteerQueue({
   windowImpl = window,
   store,
@@ -60,6 +84,8 @@ export function setupSteerQueue({
   compactBlocked = () => '',
   notify = (message) => showToast(message, { duration: 4000 }),
   FileImpl = File,
+  // Keeps content in case the app dies before the answer, see draft-store.js.
+  startSend = () => () => {},
   // Takes back content that was not sent, also after this composer is gone.
   returnDraft = (draft) =>
     addDraftToComposer(draft, { textarea, attachments, autoResizeTextarea, updateSendEnabled }),
@@ -74,6 +100,8 @@ export function setupSteerQueue({
     const files = (attachments.files?.() || []).slice();
     const textAttachments = (attachments.textAttachments?.() || []).slice();
     if (!message && files.length === 0) return false;
+    const draft = { text: typed, files, textAttachments };
+    const endSend = startSend(draft, message);
     // Clear the composer synchronously so a rapid second submit can read
     // fresh content from the textarea before our POST round-trips. The store
     // mutation lands later when api.add resolves.
@@ -82,11 +110,18 @@ export function setupSteerQueue({
     autoResizeTextarea();
     updateSendEnabled();
     if (textarea && typeof textarea.focus === 'function') textarea.focus();
-    return store.enqueueQueued({ message, displayText: typed, files }).catch((error) => {
-      returnDraft({ text: typed, files, textAttachments });
-      notify(t('composer.queueAddFailed', { error: error?.message || String(error) }));
-      return null;
-    });
+    return store.enqueueQueued({ message, displayText: typed, files }).then(
+      (item) => {
+        endSend();
+        return item;
+      },
+      (error) => {
+        endSend({ mayHaveArrived: !error?.isRefusal });
+        returnDraft(draft);
+        notify(t('composer.queueAddFailed', { error: error?.message || String(error) }));
+        return null;
+      },
+    );
   }
 
   // Take a queued row off the server (with its images). Returns null when the
@@ -128,20 +163,22 @@ export function setupSteerQueue({
     }
     const taken = await takeQueued(focused);
     if (!taken) return;
-    if (await sendChatMessage(taken.message, taken.files)) return;
-    // Not sent, and the row is already off the server.
-    const unsent = { text: taken.message, files: taken.files };
-    if (!isCompact) returnDraft(unsent);
-    else {
+    // The row is already off the server.
+    const draft = { text: taken.message, files: taken.files };
+    const endSend = startSend(draft, taken.message);
+    let mayHaveArrived = false;
+    let isDone = await sendChatMessage(taken.message, taken.files, {
+      onNoAnswer: () => (mayHaveArrived = true),
+    });
+    if (!isDone && isCompact) {
       // Refused after all (the server saw something this tab had not yet).
-      await store
-        .enqueueQueued({
-          message: taken.message,
-          displayText: taken.displayText,
-          files: taken.files,
-        })
-        .catch(() => returnDraft(unsent));
+      isDone = await store.enqueueQueued(taken).then(
+        () => true,
+        () => false,
+      );
     }
+    endSend({ mayHaveArrived: mayHaveArrived && !isDone });
+    if (!isDone) returnDraft(draft);
   }
 
   async function edit(id) {
@@ -186,14 +223,6 @@ export function setupSteerQueue({
   // since the previous reload?". Either path is safe because steer chips are
   // only ever added while `activeRun` is true; the next run begins via
   // pi-worker-done's clearSteers().
-  function extractUserText(content) {
-    if (typeof content === 'string') return content;
-    if (Array.isArray(content)) {
-      return content.map((part) => (typeof part === 'string' ? part : part?.text || '')).join('');
-    }
-    return '';
-  }
-
   function countUserMessages(entries) {
     let n = 0;
     for (const entry of entries) {

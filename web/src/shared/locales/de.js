@@ -264,10 +264,43 @@ export default {
   'diff.reviewSubmitted': 'Review zum Chat hinzugefügt',
   'diff.noComments': 'Keine Kommentare zum Absenden',
   'diff.saveFailed': 'Kommentar konnte nicht gespeichert werden',
+  'diff.savingComment': 'Kommentar wird gespeichert…',
+  'diff.draft': 'Entwurf',
+  'diff.finishDrafts':
+    'Speichere oder verwirf die Kommentarentwürfe, bevor du dein Review absendest.',
+  'diff.savedComments': 'Gespeicherte Kommentare ({count})',
+  'diff.truncated': 'Der Diff ist zu groß, um alle geänderten Dateien anzuzeigen.',
   'diff.collapseAll': 'Alle einklappen',
   'diff.expandAll': 'Alle ausklappen',
   'diff.collapseFile': 'Datei einklappen',
   'diff.expandFile': 'Datei ausklappen',
+  'diff.howToShow': 'Anzeigeart der Dateien',
+  // Two choices beside each other: read the changed files one at a time, or
+  // scroll through all of them in one long page.
+  'diff.oneByOne': 'Einzeln',
+  'diff.allInOne': 'Alle zusammen',
+  'diff.files': 'Geänderte Dateien',
+  // "Seen" marks a file the user has finished reading.
+  'diff.seenCount': '{seen} von {total} gesehen',
+  'diff.lessImportant': 'Wahrscheinlich weniger wichtig',
+  'diff.markSeen': 'Gesehen: {file}',
+  'diff.commentCount': 'Kommentare: {count}',
+  'diff.position': '{current} von {total}',
+  'diff.backToList': 'Zurück zur Liste',
+  'diff.previousFile': 'Zurück',
+  'diff.nextFile': 'Nächste Datei',
+  'diff.seenNext': 'Gesehen, nächste Datei',
+  'diff.seen': 'Gesehen',
+  // What happened to the file.
+  'diff.typeNew': 'Neu',
+  'diff.typeDeleted': 'Gelöscht',
+  'diff.typeRenamed': 'Umbenannt',
+  'diff.renamedOnly': 'Umbenannt von {path}. Der Inhalt ist unverändert.',
+  'diff.nowExecutable':
+    'Der Inhalt ist gleich, aber die Datei kann jetzt als Programm ausgeführt werden.',
+  'diff.notExecutable':
+    'Der Inhalt ist gleich, aber die Datei kann nicht mehr als Programm ausgeführt werden.',
+  'diff.noText': 'Diese Datei ist binär oder leer, daher gibt es keinen Text zum Anzeigen.',
 
   // ── Right sidebar ──
   'sidebar.scratchpad': 'Notizblock',
@@ -470,7 +503,7 @@ export default {
   'command.messageMode': 'Wird als Nachricht gesendet. Wird nicht ausgeführt.',
   'command.changeToCommand': 'In Befehl umwandeln',
   'command.mayHaveRun':
-    'Die Verbindung wurde unterbrochen. Der Befehl wurde möglicherweise bereits ausgeführt: Prüfe das zuerst.',
+    'Es kam keine Antwort zurück. Möglicherweise wurde dies bereits ausgeführt: Prüfe das zuerst.',
   'command.run': 'Befehl ausführen',
   'command.status': 'Befehl läuft',
   'command.running': 'Läuft…',
@@ -506,6 +539,10 @@ export default {
   'composer.queuedBehindCompaction':
     'Eingereiht: Ihre Nachricht wird gesendet, sobald die Komprimierung abgeschlossen ist.',
   'composer.pathCopied': 'Pfad kopiert',
+  'composer.draftWasBeingSent':
+    'Die App wurde geschlossen, während diese Nachricht gesendet wurde. Prüfen Sie, ob sie nicht bereits angekommen ist, bevor Sie sie erneut senden.',
+  'composer.draftImagesLost':
+    'Bilder, die nicht behalten werden konnten: {count}. Hängen Sie sie erneut an.',
 
   // ── Settings ──
   'settings.title': 'Einstellungen',
@@ -626,6 +663,9 @@ export default {
   'settings.systemUsage': 'CPU- und Speicherauslastung anzeigen',
   'settings.systemUsageHint':
     'Unter dem Nachrichtenfeld, für den Rechner, auf dem die Sitzung läuft. Wird alle 2 Sekunden aktualisiert.',
+  'settings.touchFocus': 'Nachrichtenfeld auf Smartphones und Tablets fokussieren',
+  'settings.touchFocusHint':
+    'Setzt den Cursor dorthin, wenn du eine Sitzung öffnest. Die Tastatur kann dann den Chat verdecken.',
 
   'usage.cpu': 'CPU',
   'usage.memory': 'RAM',
@@ -821,6 +861,17 @@ export default {
   'version.updateAvailable': 'Update verfügbar:',
   'version.releaseNotes': 'Versionshinweise',
   'version.updateRestart': 'Aktualisieren & neu starten',
+  'version.restart': 'Neu starten',
+  'version.confirmRestart': 'pi-web auf {name} neu starten?',
+  'version.installedSessionStarted':
+    '{version} ist installiert, aber pi-web wurde nicht neu gestartet: Inzwischen wurde eine Sitzung gestartet. Ein Neustart stoppt sie.',
+  'version.sessionsStopped': 'Laufende Sitzungen, die gestoppt werden: {count}.',
+  'version.sessionsUnknown':
+    'Laufende Sitzungen konnten nicht geprüft werden. Alle noch laufenden werden gestoppt.',
+  'version.noService':
+    'pi-web läuft nicht als Dienst. Nach dem Neustart bleibt es aus, bis du es auf seinem Rechner wieder startest.',
+  'version.serviceUnknown':
+    'Wenn du pi-web von Hand gestartet hast, bleibt es nach dem Neustart aus, bis du es auf seinem Rechner wieder startest.',
   'version.later': 'Später',
   'version.lastChecked': 'Zuletzt geprüft {when}.',
   'version.onLatest': 'Du bist auf der neuesten Version.',

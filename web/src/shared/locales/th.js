@@ -263,10 +263,40 @@ export default {
   'diff.reviewSubmitted': 'เพิ่มการรีวิวลงในแชทแล้ว',
   'diff.noComments': 'ไม่มีความคิดเห็นที่จะส่ง',
   'diff.saveFailed': 'บันทึกความคิดเห็นไม่สำเร็จ',
+  'diff.savingComment': 'กำลังบันทึกความคิดเห็น…',
+  'diff.draft': 'ฉบับร่าง',
+  'diff.finishDrafts': 'บันทึกหรือยกเลิกความคิดเห็นฉบับร่างก่อนส่งการรีวิว',
+  'diff.savedComments': 'ความคิดเห็นที่บันทึกแล้ว ({count})',
+  'diff.truncated': 'Diff มีขนาดใหญ่เกินกว่าจะแสดงไฟล์ที่เปลี่ยนแปลงได้ทั้งหมด',
   'diff.collapseAll': 'ยุบทั้งหมด',
   'diff.expandAll': 'ขยายทั้งหมด',
   'diff.collapseFile': 'ยุบไฟล์',
   'diff.expandFile': 'ขยายไฟล์',
+  'diff.howToShow': 'วิธีแสดงไฟล์',
+  // Two choices beside each other: read the changed files one at a time, or
+  // scroll through all of them in one long page.
+  'diff.oneByOne': 'ทีละไฟล์',
+  'diff.allInOne': 'ทั้งหมดในหน้าเดียว',
+  'diff.files': 'ไฟล์ที่เปลี่ยนแปลง',
+  // "Seen" marks a file the user has finished reading.
+  'diff.seenCount': 'ดูแล้ว {seen} จาก {total}',
+  'diff.lessImportant': 'น่าจะสำคัญน้อยกว่า',
+  'diff.markSeen': 'ดูแล้ว: {file}',
+  'diff.commentCount': 'ความคิดเห็น: {count}',
+  'diff.position': '{current} จาก {total}',
+  'diff.backToList': 'กลับไปที่รายการ',
+  'diff.previousFile': 'ก่อนหน้า',
+  'diff.nextFile': 'ไฟล์ถัดไป',
+  'diff.seenNext': 'ดูแล้ว ไปไฟล์ถัดไป',
+  'diff.seen': 'ดูแล้ว',
+  // What happened to the file.
+  'diff.typeNew': 'ใหม่',
+  'diff.typeDeleted': 'ลบแล้ว',
+  'diff.typeRenamed': 'เปลี่ยนชื่อแล้ว',
+  'diff.renamedOnly': 'เปลี่ยนชื่อจาก {path} เนื้อหายังเหมือนเดิม',
+  'diff.nowExecutable': 'เนื้อหาเหมือนเดิม แต่ตอนนี้ไฟล์สามารถเรียกใช้เป็นโปรแกรมได้แล้ว',
+  'diff.notExecutable': 'เนื้อหาเหมือนเดิม แต่ไฟล์ไม่สามารถเรียกใช้เป็นโปรแกรมได้อีกต่อไป',
+  'diff.noText': 'ไฟล์นี้เป็นไฟล์ไบนารีหรือว่างเปล่า จึงไม่มีข้อความให้แสดง',
 
   // ── Right sidebar ──
   'sidebar.scratchpad': 'สมุดทด',
@@ -458,7 +488,7 @@ export default {
   'command.sendAsMessage': 'ส่งเป็นข้อความ',
   'command.messageMode': 'จะส่งเป็นข้อความ โดยไม่รันเป็นคำสั่ง',
   'command.changeToCommand': 'เปลี่ยนเป็นคำสั่ง',
-  'command.mayHaveRun': 'การเชื่อมต่อขาดหาย คำสั่งนี้อาจรันไปแล้ว โปรดตรวจสอบก่อน',
+  'command.mayHaveRun': 'ไม่ได้รับการตอบกลับ คำสั่งนี้อาจรันไปแล้ว โปรดตรวจสอบก่อน',
   'command.run': 'รันคำสั่ง',
   'command.status': 'กำลังรันคำสั่ง',
   'command.running': 'กำลังรัน…',
@@ -491,6 +521,9 @@ export default {
     'pi เวอร์ชันนี้ไม่สามารถยกเลิกการบีบอัดได้ (ต้องใช้ pi 0.85.0 ขึ้นไป) การบีบอัดจะเสร็จสิ้นเอง',
   'composer.queuedBehindCompaction': 'เข้าคิวแล้ว: ข้อความของคุณจะถูกส่งเมื่อการบีบอัดเสร็จสิ้น',
   'composer.pathCopied': 'คัดลอกพาธแล้ว',
+  'composer.draftWasBeingSent':
+    'แอปถูกปิดขณะกำลังส่งข้อความนี้ โปรดตรวจสอบว่าข้อความยังไม่ถูกส่งไปถึงก่อนส่งอีกครั้ง',
+  'composer.draftImagesLost': 'รูปภาพที่ไม่สามารถเก็บไว้ได้: {count} โปรดแนบอีกครั้ง',
 
   // ── Settings ──
   'settings.title': 'การตั้งค่า',
@@ -607,6 +640,9 @@ export default {
   'settings.systemUsage': 'แสดงการใช้งาน CPU และหน่วยความจำ',
   'settings.systemUsageHint':
     'แสดงใต้กล่องข้อความ สำหรับเครื่องที่เซสชันทำงานอยู่ อัปเดตทุก 2 วินาที',
+  'settings.touchFocus': 'โฟกัสกล่องข้อความบนโทรศัพท์และแท็บเล็ต',
+  'settings.touchFocusHint':
+    'วางเคอร์เซอร์ไว้ในกล่องข้อความเมื่อคุณเปิดเซสชัน แป้นพิมพ์อาจบังแชตในตอนนั้น',
 
   'usage.cpu': 'CPU',
   'usage.memory': 'แรม',
@@ -796,6 +832,17 @@ export default {
   'version.updateAvailable': 'มีการอัปเดต:',
   'version.releaseNotes': 'บันทึกการเผยแพร่',
   'version.updateRestart': 'อัปเดตและรีสตาร์ท',
+  'version.restart': 'รีสตาร์ท',
+  'version.confirmRestart': 'รีสตาร์ท pi-web บน {name} หรือไม่?',
+  'version.installedSessionStarted':
+    'ติดตั้ง {version} แล้ว แต่ยังไม่ได้รีสตาร์ท pi-web เนื่องจากมีเซสชันเริ่มทำงานในระหว่างนั้น การรีสตาร์ทจะหยุดเซสชันดังกล่าว',
+  'version.sessionsStopped': 'เซสชันที่กำลังทำงานซึ่งจะถูกหยุด: {count}',
+  'version.sessionsUnknown':
+    'ไม่สามารถตรวจสอบเซสชันที่กำลังทำงานได้ เซสชันใดที่กำลังทำงานอยู่จะถูกหยุด',
+  'version.noService':
+    'pi-web ไม่ได้รันเป็นบริการ หลังจากรีสตาร์ทแล้ว จะปิดอยู่จนกว่าคุณจะเริ่มใหม่อีกครั้งบนเครื่องที่ติดตั้งไว้',
+  'version.serviceUnknown':
+    'หากคุณเริ่ม pi-web ด้วยตนเอง หลังจากรีสตาร์ทแล้ว จะปิดอยู่จนกว่าคุณจะเริ่มใหม่อีกครั้งบนเครื่องที่ติดตั้งไว้',
   'version.later': 'ภายหลัง',
   'version.lastChecked': 'ตรวจสอบล่าสุด {when}',
   'version.onLatest': 'คุณใช้เวอร์ชันล่าสุดแล้ว',

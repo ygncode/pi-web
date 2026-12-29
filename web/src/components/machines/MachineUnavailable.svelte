@@ -55,7 +55,7 @@
       >
       <a
         class={buttonClass('back')}
-        href={pageUrl('/', '')}
+        href={pageUrl('/?newest', '')}
         data-machine-back
         onclick={(event) => handleNavClick(event, machineStartUrl(''))}
         >{t('machines.backToThis')}</a

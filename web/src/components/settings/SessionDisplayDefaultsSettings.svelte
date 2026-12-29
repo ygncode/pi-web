@@ -2,6 +2,7 @@
   import { t } from '../../shared/i18n.js';
   import { boolFor } from '../../settings/settings-support.js';
   import { SYSTEM_USAGE_KEY } from '../session/SystemUsage.svelte';
+  import { TOUCH_FOCUS_KEY } from '../../session/open-focus.js';
   import { TOGGLE_DEFAULT_SETTING_KEYS } from '../../session/ui/toggle-state.js';
 
   let { settings = {}, onSave = () => {} } = $props();
@@ -16,6 +17,7 @@
   let toolsVisible = $derived(boolFor(settings, toolsKey, true));
   let toolOutputsExpanded = $derived(boolFor(settings, toolOutputsKey, false));
   let systemUsage = $derived(boolFor(settings, SYSTEM_USAGE_KEY, true));
+  let touchFocus = $derived(boolFor(settings, TOUCH_FOCUS_KEY, false));
 
   function save(settingKey, checked) {
     onSave(settingKey, checked ? 'true' : 'false');
@@ -114,6 +116,23 @@
           data-setting={SYSTEM_USAGE_KEY}
           checked={systemUsage}
           onchange={(e) => save(SYSTEM_USAGE_KEY, e.currentTarget.checked)}
+        /><span class="slider"></span></label
+      >
+    </div>
+  </div>
+  <div class="settings-row">
+    <div class="settings-row-label">
+      <span class="name">{t('settings.touchFocus')}</span><span class="hint"
+        >{t('settings.touchFocusHint')}</span
+      >
+    </div>
+    <div class="settings-control">
+      <label class="settings-toggle"
+        ><input
+          type="checkbox"
+          data-setting={TOUCH_FOCUS_KEY}
+          checked={touchFocus}
+          onchange={(e) => save(TOUCH_FOCUS_KEY, e.currentTarget.checked)}
         /><span class="slider"></span></label
       >
     </div>

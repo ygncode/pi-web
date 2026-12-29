@@ -4,7 +4,8 @@ import { join } from "node:path";
 import { test, expect } from "../lib/test";
 import { startServer, stopServer, type StartedServer } from "../lib/server";
 
-// "/" opens the most recently active session; with no session yet it shows the
+// "/" opens the most recently active session on a device that has not used one yet
+// (see reopen.spec.ts for one that has); with no session at all it shows the
 // first-session onboarding. Both run against private pi-web instances: one
 // seeded with the fixtures, one with an empty sessions dir.
 

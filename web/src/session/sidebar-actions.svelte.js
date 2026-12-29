@@ -11,6 +11,7 @@ import { pageMachineId } from '../shared/view-machine.svelte.js';
 import { machineSessions } from '../index/machine-sessions.svelte.js';
 import { otherMachines } from '../index/other-machines.svelte.js';
 import { getJSON, postJSON } from '../shared/api.js';
+import { forgetDrafts } from '../components/session/chat/draft-store.js';
 import { confirmDialog } from '../shared/confirm-dialog.svelte.js';
 import { t } from '../shared/i18n.js';
 import { currentMachineName, machinesStore } from '../shared/machines-store.svelte.js';
@@ -71,6 +72,7 @@ export function askAndRenameSession(session, { machineId = pageMachineId() } = {
 // Runs archive / unarchive / delete for a session ({ id }) or a whole project
 // ({ project }). Delete always asks for confirmation first. `leavesCurrent`
 // says the open session is among the ones moving away, so the page leaves it.
+// `sessionIds` are the sessions of the project, whose drafts go with them.
 // Resolves true when the change was applied, even if a project action left
 // some of its sessions behind.
 export async function runArchiveAction(
@@ -79,6 +81,7 @@ export async function runArchiveAction(
     machineId = pageMachineId(),
     id = '',
     project = '',
+    sessionIds = [id],
     archived = false,
     name = '',
     leavesCurrent = false,
@@ -127,6 +130,13 @@ export async function runArchiveAction(
           }[action],
         ),
   );
+  if (action === 'delete') {
+    const kept = failed.map((failure) => failure.id);
+    void forgetDrafts(
+      machineId,
+      sessionIds.filter((sessionId) => !kept.includes(sessionId)),
+    );
+  }
   refreshIndex(machineId);
   const openSessionStayed = failed.some(({ id: failedId }) => failedId === openSessionId);
   // The user may have moved on while the request was running.

@@ -265,10 +265,43 @@ export default {
   'diff.reviewSubmitted': 'Naidagdag ang review sa chat',
   'diff.noComments': 'Walang komento na isusumite',
   'diff.saveFailed': 'Hindi na-save ang komento',
+  'diff.savingComment': 'Sine-save ang komento…',
+  'diff.draft': 'Burador',
+  'diff.finishDrafts':
+    'I-save o kanselahin ang mga draft na komento bago isumite ang iyong review.',
+  'diff.savedComments': 'Mga na-save na komento ({count})',
+  'diff.truncated': 'Masyadong malaki ang diff para ipakita ang lahat ng binagong file.',
   'diff.collapseAll': 'I-collapse lahat',
   'diff.expandAll': 'I-expand lahat',
   'diff.collapseFile': 'I-collapse ang file',
   'diff.expandFile': 'I-expand ang file',
+  'diff.howToShow': 'Paano ipapakita ang mga file',
+  // Two choices beside each other: read the changed files one at a time, or
+  // scroll through all of them in one long page.
+  'diff.oneByOne': 'Isa-isa',
+  'diff.allInOne': 'Lahat sa isa',
+  'diff.files': 'Mga binagong file',
+  // "Seen" marks a file the user has finished reading.
+  'diff.seenCount': '{seen} sa {total} ang nakita na',
+  'diff.lessImportant': 'Malamang na hindi gaanong mahalaga',
+  'diff.markSeen': 'Nakita na: {file}',
+  'diff.commentCount': 'Mga komento: {count}',
+  'diff.position': '{current} sa {total}',
+  'diff.backToList': 'Bumalik sa listahan',
+  'diff.previousFile': 'Nakaraan',
+  'diff.nextFile': 'Susunod na file',
+  'diff.seenNext': 'Nakita na, susunod na file',
+  'diff.seen': 'Nakita na',
+  // What happened to the file.
+  'diff.typeNew': 'Bago',
+  'diff.typeDeleted': 'Binura',
+  'diff.typeRenamed': 'Pinalitan ang pangalan',
+  'diff.renamedOnly': 'Pinalitan ang pangalan mula sa {path}. Pareho pa rin ang nilalaman.',
+  'diff.nowExecutable':
+    'Pareho pa rin ang nilalaman, pero maaari nang patakbuhin ang file bilang isang program.',
+  'diff.notExecutable':
+    'Pareho pa rin ang nilalaman, pero hindi na maaaring patakbuhin ang file bilang isang program.',
+  'diff.noText': 'Binary o walang laman ang file na ito, kaya walang text na maipapakita.',
 
   // ── Right sidebar ──
   'sidebar.scratchpad': 'Scratchpad',
@@ -468,7 +501,7 @@ export default {
   'command.sendAsMessage': 'Ipadala bilang mensahe',
   'command.messageMode': 'Ipapadala bilang mensahe. Hindi ito tatakbo.',
   'command.changeToCommand': 'Gawing command',
-  'command.mayHaveRun': 'Nawala ang koneksyon. Maaaring tumakbo na ito: suriin muna.',
+  'command.mayHaveRun': 'Walang bumalik na sagot. Maaaring tumakbo na ito: tingnan muna.',
   'command.run': 'Patakbuhin ang command',
   'command.status': 'may tumatakbong command',
   'command.running': 'Tumatakbo…',
@@ -503,6 +536,9 @@ export default {
   'composer.queuedBehindCompaction':
     'Nakapila: ipapadala ang mensahe mo kapag natapos ang pag-compact.',
   'composer.pathCopied': 'Nakopya ang path',
+  'composer.draftWasBeingSent':
+    'Nagsara ang app habang ipinapadala ang mensaheng ito. Tiyaking hindi ito nakarating bago mo ito ipadala muli.',
+  'composer.draftImagesLost': 'Mga larawang hindi napanatili: {count}. Ilakip muli ang mga ito.',
 
   // ── Settings ──
   'settings.title': 'Mga Setting',
@@ -624,6 +660,9 @@ export default {
   'settings.systemUsage': 'Ipakita ang paggamit ng CPU at memory',
   'settings.systemUsageHint':
     'Sa ibaba ng kahon ng mensahe, para sa machine kung saan tumatakbo ang session. Nag-a-update bawat 2 segundo.',
+  'settings.touchFocus': 'I-focus ang kahon ng mensahe sa mga telepono at tablet',
+  'settings.touchFocusHint':
+    'Inilalagay roon ang cursor kapag nagbukas ka ng session. Maaaring matakpan ng keyboard ang chat pagkatapos.',
 
   'usage.cpu': 'CPU',
   'usage.memory': 'MEM',
@@ -818,6 +857,17 @@ export default {
   'version.updateAvailable': 'May available na update:',
   'version.releaseNotes': 'release notes',
   'version.updateRestart': 'I-update at i-restart',
+  'version.restart': 'I-restart',
+  'version.confirmRestart': 'I-restart ang pi-web sa {name}?',
+  'version.installedSessionStarted':
+    'Naka-install na ang {version}, pero hindi na-restart ang pi-web: may session na nagsimula habang nag-i-install. Ihihinto ito ng pag-restart.',
+  'version.sessionsStopped': 'Mga tumatakbong session na ihihinto: {count}.',
+  'version.sessionsUnknown':
+    'Hindi masuri kung may mga tumatakbong session. Ihihinto ang anumang tumatakbo.',
+  'version.noService':
+    'Hindi tumatakbo ang pi-web bilang service. Pagkatapos ng pag-restart, mananatili itong naka-off hanggang sa simulan mo itong muli sa machine nito.',
+  'version.serviceUnknown':
+    'Kung manu-mano mong sinimulan ang pi-web, mananatili itong naka-off pagkatapos ng pag-restart hanggang sa simulan mo itong muli sa machine nito.',
   'version.later': 'Mamaya',
   'version.lastChecked': 'Huling sinuri {when}.',
   'version.onLatest': 'Nasa pinakabagong bersyon ka na.',

@@ -100,6 +100,9 @@ or conflicting cases across every project:
 - `session-index.spec.ts` checks on desktop layouts that sessions and projects
   created outside the browser appear in the sidebar and ⌘K without list fetches.
   The fetch-counting case runs its own server.
+- `diff.spec.ts` checks the diff renderer on Desktop Chrome only. `diff-files.spec.ts` goes
+  through the changed files on every project; its back gesture and turned phone cases run on
+  the phones, its comment case on Desktop Chrome.
 - `session-outline.spec.ts` switches an open sidebar to the outline on desktop layouts:
   on mobile the open drawer covers the menu.
 - `compact.spec.ts` runs on every project against the shared server: all its
@@ -119,13 +122,20 @@ or conflicting cases across every project:
   btw window on desktop layouts, and skips its keyboard case on Desktop Firefox.
 - `composer-keyboard.spec.ts` skips Desktop Firefox: only iOS lays its keyboard
   over the page, and every iOS browser is WebKit.
+- `open-focus.spec.ts` checks which element has the focus after a session opened. It
+  runs on every project and starts its own servers, because the setting is
+  server-wide and `/` opens the newest session.
 - `session-rename.spec.ts` renames from the sidebar on every project, through the
   drawer on mobile layouts. Its on-screen keyboard case skips Desktop Firefox.
 - `sheet-close.spec.ts` checks the title and close-X of a sheet on mobile layouts,
   and the back link and small X of the dialog on desktop layouts.
 - `version-mobile.spec.ts` checks the Version row and its window on mobile layouts, with
-  made-up answers; `version.spec.ts` has the desktop window. Its case with another
+  made-up answers; `version.spec.ts` has the desktop window and, on every
+  project, the warning about running sessions. The case with another
   machine runs on one project per layout.
+- `drafts.spec.ts` tests the btw window and the sidebar's delete on desktop layouts.
+- `sign-in.spec.ts` runs on every project, on its own server with a token, next to a
+  second program on the same hostname that records the cookies it receives.
 - `session-delete-confirm.spec.ts` drives the sidebar row menu on desktop
   layouts only; the mobile drawer uses the same components.
 
@@ -146,6 +156,14 @@ Each intentional skip carries a reason string, visible with
 The base fixture in `e2e/lib/test.ts` reads that file to set each test's
 `baseURL` and to expose `sessionsDir` to mutating specs. `global-teardown.ts`
 kills the server and removes the temp dir.
+
+### Killing the browser
+
+`killableApp()` (`e2e/lib/killable-app.ts`) runs a browser of its own with a profile on
+disk. `kill()` sends SIGKILL to its whole process group, so the page gets no last event
+and the browser writes nothing more; `open()` then starts it again with the same
+profile. `drafts.spec.ts` uses it. Closing a page or context is not the same: the page
+still gets `pagehide`.
 
 ### Two machines
 
@@ -227,6 +245,12 @@ before committing** — automated redaction is a safety net, not a guarantee.
 Mutating specs don't touch the committed fixtures: live-reload and chat each
 create a uniquely-named session file (`e2e/lib/sessions.ts`) inside an
 already-watched subdir, so the 7 parallel projects never collide.
+
+## Killing the app
+
+`killableApp()` (`e2e/lib/killable-app.ts`) starts a browser of its own whose profile stays
+on disk, and kills it with SIGKILL. `reopen.spec.ts` uses it: closing a page would give the
+browser time to save.
 
 ## The stub `pi`
 

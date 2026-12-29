@@ -265,10 +265,41 @@ export default {
   'diff.reviewSubmitted': 'レビューをチャットに追加しました',
   'diff.noComments': '送信するコメントがありません',
   'diff.saveFailed': 'コメントの保存に失敗しました',
+  'diff.savingComment': 'コメントを保存中…',
+  'diff.draft': '下書き',
+  'diff.finishDrafts':
+    'レビューを送信する前に、下書きのコメントを保存するかキャンセルしてください。',
+  'diff.savedComments': '保存済みのコメント ({count})',
+  'diff.truncated': '差分が大きすぎるため、変更されたファイルをすべて表示できません。',
   'diff.collapseAll': 'すべて折りたたむ',
   'diff.expandAll': 'すべて展開',
   'diff.collapseFile': 'ファイルを折りたたむ',
   'diff.expandFile': 'ファイルを展開',
+  'diff.howToShow': 'ファイルの表示方法',
+  // Two choices beside each other: read the changed files one at a time, or
+  // scroll through all of them in one long page.
+  'diff.oneByOne': '1 件ずつ',
+  'diff.allInOne': 'まとめて表示',
+  'diff.files': '変更されたファイル',
+  // "Seen" marks a file the user has finished reading.
+  'diff.seenCount': '{total} 件中 {seen} 件を確認済み',
+  'diff.lessImportant': '重要度が低いと思われるファイル',
+  'diff.markSeen': '確認済み: {file}',
+  'diff.commentCount': 'コメント: {count}',
+  'diff.position': '{current} / {total}',
+  'diff.backToList': '一覧に戻る',
+  'diff.previousFile': '前へ',
+  'diff.nextFile': '次のファイル',
+  'diff.seenNext': '確認済みにして次のファイルへ',
+  'diff.seen': '確認済み',
+  // What happened to the file.
+  'diff.typeNew': '新規',
+  'diff.typeDeleted': '削除済み',
+  'diff.typeRenamed': '名前変更',
+  'diff.renamedOnly': '{path} から名前が変更されました。内容は同じです。',
+  'diff.nowExecutable': '内容は同じですが、ファイルをプログラムとして実行できるようになりました。',
+  'diff.notExecutable': '内容は同じですが、ファイルをプログラムとして実行できなくなりました。',
+  'diff.noText': 'このファイルはバイナリまたは空のため、表示できるテキストがありません。',
 
   // ── Right sidebar ──
   'sidebar.scratchpad': 'スクラッチパッド',
@@ -468,7 +499,7 @@ export default {
   'command.messageMode': 'メッセージとして送信されます。実行はされません。',
   'command.changeToCommand': 'コマンドに変更',
   'command.mayHaveRun':
-    '接続が切断されました。すでに実行された可能性があります。先に確認してください。',
+    '応答がありませんでした。すでに実行された可能性があります。先に確認してください。',
   'command.run': 'コマンドを実行',
   'command.status': 'コマンド実行中',
   'command.running': '実行中…',
@@ -503,6 +534,9 @@ export default {
   'composer.queuedBehindCompaction':
     'キューに追加しました: コンパクションが終わるとメッセージが送信されます。',
   'composer.pathCopied': 'パスをコピーしました',
+  'composer.draftWasBeingSent':
+    'このメッセージの送信中にアプリが閉じられました。再送信する前に、メッセージが届いていないことを確認してください。',
+  'composer.draftImagesLost': '保持できなかった画像: {count}。もう一度添付してください。',
 
   // ── Settings ──
   'settings.title': '設定',
@@ -621,6 +655,9 @@ export default {
   'settings.systemUsage': 'CPU とメモリの使用状況を表示',
   'settings.systemUsageHint':
     'セッションを実行しているマシンの使用状況を、メッセージ入力欄の下に表示します。2 秒ごとに更新されます。',
+  'settings.touchFocus': 'スマートフォンとタブレットでメッセージ入力欄にフォーカスする',
+  'settings.touchFocusHint':
+    'セッションを開いたときに、カーソルをメッセージ入力欄に置きます。その際、キーボードでチャットが隠れることがあります。',
 
   'usage.cpu': 'CPU',
   'usage.memory': 'メモリ',
@@ -810,6 +847,17 @@ export default {
   'version.updateAvailable': '更新があります：',
   'version.releaseNotes': 'リリースノート',
   'version.updateRestart': '更新して再起動',
+  'version.restart': '再起動',
+  'version.confirmRestart': '{name} の pi-web を再起動しますか？',
+  'version.installedSessionStarted':
+    '{version} はインストール済みですが、その間にセッションが開始されたため、pi-web は再起動されませんでした。再起動するとそのセッションは停止されます。',
+  'version.sessionsStopped': '停止される実行中のセッション：{count}。',
+  'version.sessionsUnknown':
+    '実行中のセッションを確認できませんでした。実行中のセッションがある場合は停止されます。',
+  'version.noService':
+    'pi-web はサービスとして実行されていません。再起動後は、そのマシンで再度起動するまで停止したままになります。',
+  'version.serviceUnknown':
+    'pi-web を手動で起動した場合、再起動後は、そのマシンで再度起動するまで停止したままになります。',
   'version.later': '後で',
   'version.lastChecked': '最終確認 {when}。',
   'version.onLatest': '最新バージョンです。',

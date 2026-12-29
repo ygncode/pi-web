@@ -17,6 +17,7 @@
   import { raiseMachineGeneration } from './shared/machine-generation.svelte.js';
   import { forgetMachinePrefetches } from './routes/session-prefetch.js';
   import { syncOtherMachines } from './index/other-machines.svelte.js';
+  import { keepDraftsOfMachines } from './components/session/chat/draft-store.js';
   import { forgetMachineSessionCache } from './shared/route-cache.js';
   import { settleConfirm } from './shared/confirm-dialog.svelte.js';
   import { latestSessionUrl } from './index/home-view.js';
@@ -93,7 +94,9 @@
     // would hide its machine_offline answer for a machine that is asleep.
     const done = machineErrorFromProbe(id, { signal: AbortSignal.timeout?.(12_000) }).then(
       (code) => {
-        if (probe?.done === done) probe = null;
+        // Overtaken by a newer check or by the machine coming back.
+        if (probe?.done !== done) return;
+        probe = null;
         // A lookup for "/" that failed while it was away is worth another try.
         if (code === '' && machineErrorCode && id === machineId) homeRedirectFailed = false;
         if (code !== null) machineErrors.set(id, code);
@@ -111,10 +114,9 @@
   let navigatedInApp = $state(false);
   // Set when "/" has no session to open, so the first-session onboarding shows.
   let homeRedirectFailed = $state(false);
-  // "/" always opens the most recently active session. A full page load trusts
-  // the server, which already redirected if there was one; in-app navigation
-  // to "/" (Back button, "Sessions" links) is swapped for the latest session
-  // before anything renders.
+  // In-app navigation to "/" is swapped for the most recently active session
+  // before anything renders. On a full page load openStartSession() has already
+  // replaced "/", unless there is no session.
   const redirectingHome = $derived(
     route === '/' && (navigatedInApp || !!machineId) && !homeRedirectFailed,
   );
@@ -160,7 +162,11 @@
         machineId: id,
         onEvent: (payload) => {
           if (payload?.machine !== id || payload.event !== 'connection') return;
-          if (!payload.data.online || machineErrorCode) checkMachine();
+          const { online } = payload.data;
+          const checking = probe?.id === id;
+          // A check under way may still say what was true before.
+          if (online) probe = null;
+          if (!online || checking || machineErrorCode) checkMachine();
         },
       }),
     ];
@@ -194,18 +200,20 @@
 
   // A machine that was removed, or now has another address, may be a different
   // computer. Nothing remembered about the old one may show under its id.
-  let knownUrls = new Map();
+  let knownUrls = null;
   $effect(() => {
-    if (!machinesStore.loaded) return;
-    const urls = new Map((machinesStore.machines || []).map(({ id, url }) => [id, url]));
+    if (!machinesStore.loaded || !machinesStore.machines) return;
+    const urls = new Map(machinesStore.machines.map(({ id, url }) => [id, url]));
     untrack(() => {
-      for (const [id, url] of knownUrls) {
+      for (const [id, url] of knownUrls || []) {
         if (urls.get(id) === url) continue;
         raiseMachineGeneration(id);
         forgetMachineSessionCache(id);
         forgetMachinePrefetches(id);
       }
     });
+    const someAreGone = !knownUrls || [...knownUrls.keys()].some((id) => !urls.has(id));
+    if (someAreGone) void keepDraftsOfMachines([...urls.keys()]);
     knownUrls = urls;
   });
 

@@ -1,4 +1,4 @@
-import { test, expect, openFixtureSession } from "../lib/test";
+import { test, expect, collapseScratchpad, openFixtureSession } from "../lib/test";
 
 // The "Check for updates" affordance must not flash: while a check is in
 // flight the button itself shows an inline spinner + "Checking…", and the
@@ -85,5 +85,60 @@ test.describe("version modal update check", () => {
       "latest version",
     );
     await expect(overlay.locator(".version-modal-btn.is-loading")).toHaveCount(0);
+  });
+});
+
+// On WebKit the service worker hides requests from page.route().
+test.describe("what an update stops", () => {
+  test.use({ serviceWorkers: "block" });
+
+  test("is said beside the button, also for a session that starts meanwhile", async ({ page }) => {
+    let running = ["a.jsonl", "b.jsonl"];
+    const writes: string[] = [];
+    await page.route("**/api/version", (route) =>
+      route.fulfill({
+        json: {
+          current: "v1.0.0",
+          latest: "v1.1.0",
+          hasUpdate: true,
+          isDev: false,
+          canRestart: false,
+          changelog: "- A change\n".repeat(80),
+        },
+      }),
+    );
+    await page.route("**/api/metrics", (route) =>
+      route.fulfill({
+        json: { workers: running.map((id) => ({ session_id: id, state: "running" })) },
+      }),
+    );
+    await page.route(/\/api\/(update|restart)$/, (route) => {
+      writes.push(new URL(route.request().url()).pathname);
+      return route.fulfill({ status: 500, json: { error: "made up" } });
+    });
+    await collapseScratchpad(page);
+    await openFixtureSession(page, "demo");
+    await page.locator("#command-menu-btn").click();
+    await page.locator("[data-version-row]:visible").first().click();
+
+    const update = page.getByRole("button", { name: "Update & Restart" });
+    const warning = (count: number) =>
+      page.getByText(`Running sessions that will be stopped: ${count}.`);
+    await expect(warning(2)).toBeInViewport({ ratio: 1 });
+    await expect(page.getByText("pi-web does not run as a service.")).toBeInViewport({ ratio: 1 });
+    await expect(update).toBeInViewport({ ratio: 1 });
+    await expect(update).toHaveAccessibleDescription(/will be stopped: 2\./);
+
+    running = [...running, "c.jsonl"];
+    await update.click();
+    await expect(page.getByText("Not updated: a session started there meanwhile.")).toBeInViewport({
+      ratio: 1,
+    });
+    await expect(warning(3)).toBeInViewport({ ratio: 1 });
+    expect(writes).toEqual([]);
+
+    await update.click();
+    await expect(page.getByText("Update failed: made up")).toBeVisible();
+    expect(writes).toEqual(["/api/update"]);
   });
 });

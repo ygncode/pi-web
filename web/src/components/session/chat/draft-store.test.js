@@ -1,61 +1,175 @@
-import { describe, expect, it, vi } from 'vitest';
-import { addDraftToComposer, openDraft, returnDraft } from './draft-store.js';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const file = (name) => new File([name], name, { type: 'image/png' });
+// The device: outlives a window, as IndexedDB does. The real one is covered by
+// e2e/tests/drafts.spec.ts.
+const device = vi.hoisted(() => ({ drafts: new Map(), images: new Map() }));
+vi.mock('./draft-db.js', () => {
+  const keys = () => [...device.drafts.keys()].map((key) => JSON.parse(key));
+  return {
+    listDraftKeys: async (machineId, sessionId) =>
+      keys()
+        .filter(([machine, session]) => machine === machineId && session === sessionId)
+        .reverse(),
+    readDraft: async (key) => {
+      const draft = device.drafts.get(JSON.stringify(key));
+      return draft && { draft, images: device.images.get(JSON.stringify(key)) || [] };
+    },
+    writeDrafts: async (changes) => {
+      for (const { key, draft, images } of changes) {
+        const id = JSON.stringify(key);
+        if (draft) device.drafts.set(id, draft);
+        else device.drafts.delete(id);
+        if (images) device.images.set(id, images);
+        if (!draft) device.images.delete(id);
+      }
+    },
+    rescueUnfinishedWrites: () => {},
+    deleteDrafts: async (matches) => {
+      for (const key of keys().filter(matches)) device.drafts.delete(JSON.stringify(key));
+    },
+  };
+});
+
+// Web Locks: `held` maps a name to the window that has it.
+const held = new Map();
+const waiting = [];
+function wakeWaiting() {
+  for (const { name, run } of waiting.splice(0)) {
+    if (held.has(name)) waiting.push({ name, run });
+    else void run();
+  }
+}
+function locksOf(windowNumber) {
+  return {
+    request: (name, optionsOrUse, maybeUse) => {
+      const use = maybeUse || optionsOrUse;
+      return new Promise((resolve) => {
+        const run = async () => {
+          held.set(name, windowNumber);
+          const result = await use();
+          held.delete(name);
+          resolve(result);
+          wakeWaiting();
+        };
+        if (held.has(name)) waiting.push({ name, run });
+        else void run();
+      });
+    },
+  };
+}
+
+const settle = async () => {
+  for (let i = 0; i < 5; i += 1) await new Promise((resolve) => setTimeout(resolve, 0));
+};
+const file = (name) => new File([name], name, { type: 'image/png', lastModified: 1 });
 const quote = { id: 'q', original: 'quoted', note: '' };
+const owner = { machineId: '', sessionId: 'one' };
+const storedTexts = () => [...device.drafts.values()].map(({ text }) => text);
+
+let windowCount = 0;
+
+// A fresh copy of the module is a new window. `kill()` gives it no last event.
+async function openWindow() {
+  const number = (windowCount += 1);
+  vi.resetModules();
+  vi.stubGlobal('navigator', { locks: locksOf(number) });
+  const store = await import('./draft-store.js');
+  return {
+    ...store,
+    kill: async () => {
+      for (const [name, holder] of held) if (holder === number) held.delete(name);
+      wakeWaiting();
+      await settle();
+    },
+  };
+}
+
+function openComposer(store, to = owner, options = {}) {
+  const composer = { text: '', files: [], textAttachments: [], about: [] };
+  const draft = store.openDraft(to, {
+    read: () => composer,
+    receive: (returned, about) => {
+      composer.text = [returned.text, composer.text].filter(Boolean).join('\n\n');
+      composer.files = [...(returned.files || []), ...composer.files];
+      composer.textAttachments = [...(returned.textAttachments || []), ...composer.textAttachments];
+      if (about) composer.about.push(about);
+    },
+    ...options,
+  });
+  composer.type = (text) => {
+    composer.text = text;
+    draft.changed(!!text);
+  };
+  composer.close = draft.close;
+  return composer;
+}
+
+const listeners = [];
+
+beforeEach(() => {
+  for (const target of [window, document]) {
+    const add = target.addEventListener.bind(target);
+    vi.spyOn(target, 'addEventListener').mockImplementation((type, listener) => {
+      listeners.push(() => target.removeEventListener(type, listener));
+      add(type, listener);
+    });
+  }
+  device.drafts.clear();
+  device.images.clear();
+  held.clear();
+  waiting.length = 0;
+});
+
+afterEach(() => {
+  for (const remove of listeners.splice(0)) remove();
+  vi.restoreAllMocks();
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
 
 describe('draft store', () => {
-  it('keeps text, images and quotes for the same machine and session only', () => {
-    const owner = { machineId: '', sessionId: 'one' };
+  it('keeps text, images and quotes for the same machine and session only', async () => {
+    const store = await openWindow();
     const image = file('a.png');
-    openDraft(owner, vi.fn())({ text: 'draft', files: [image], textAttachments: [quote] });
+    const first = openComposer(store);
+    Object.assign(first, { text: 'draft', files: [image], textAttachments: [quote] });
+    first.close();
 
-    const onOtherMachine = vi.fn();
-    openDraft({ machineId: 'pirc', sessionId: 'one' }, onOtherMachine)({});
-    const onOtherSession = vi.fn();
-    openDraft({ machineId: '', sessionId: 'two' }, onOtherSession)({});
-    expect(onOtherMachine).not.toHaveBeenCalled();
-    expect(onOtherSession).not.toHaveBeenCalled();
+    expect(openComposer(store, { machineId: 'pirc', sessionId: 'one' }).text).toBe('');
+    expect(openComposer(store, { machineId: '', sessionId: 'two' }).text).toBe('');
+    const again = openComposer(store);
+    expect(again).toMatchObject({ text: 'draft', files: [image], textAttachments: [quote] });
 
-    const receive = vi.fn();
-    openDraft(owner, receive)({});
-    expect(receive).toHaveBeenCalledExactlyOnceWith({
-      text: 'draft',
-      files: [image],
-      textAttachments: [quote],
-    });
-
-    const again = vi.fn();
-    openDraft(owner, again);
-    expect(again).not.toHaveBeenCalled();
+    again.text = '';
+    again.files = [];
+    again.textAttachments = [];
+    again.close();
+    expect(openComposer(store).text).toBe('');
   });
 
-  it('puts returned content in front of a kept draft, without repeating files', () => {
-    const owner = { machineId: '', sessionId: 'merge' };
+  it('puts returned content in front of a kept draft, without repeating files', async () => {
+    const store = await openWindow();
     const image = file('a.png');
-    returnDraft(owner, { text: 'typed later', files: [image] });
-    returnDraft(owner, { text: 'failed send', files: [image] });
-    const receive = vi.fn();
-    openDraft(owner, receive);
-    expect(receive).toHaveBeenCalledExactlyOnceWith({
+    store.returnDraft(owner, { text: 'typed later', files: [image] });
+    store.returnDraft(owner, { text: 'failed send', files: [image] });
+    expect(openComposer(store)).toMatchObject({
       text: 'failed send\n\ntyped later',
       files: [image],
-      textAttachments: [],
     });
   });
 
-  it('hands returned content to the composer that is open', () => {
-    const owner = { machineId: 'pirc', sessionId: 'open' };
-    const closed = vi.fn();
-    openDraft(owner, closed)({});
-    const open = vi.fn();
-    openDraft(owner, open);
-    returnDraft(owner, { text: 'back' });
-    expect(closed).not.toHaveBeenCalled();
-    expect(open).toHaveBeenCalledWith({ text: 'back' });
+  it('hands returned content to the composer that is open', async () => {
+    const store = await openWindow();
+    const closed = openComposer(store);
+    closed.close();
+    const open = openComposer(store);
+    store.returnDraft(owner, { text: 'back' });
+    expect(closed.text).toBe('');
+    expect(open.text).toBe('back');
   });
 
-  it('adds to a composer without overwriting it or moving the caret in the typed text', () => {
+  it('adds to a composer without overwriting it or moving the caret in the typed text', async () => {
+    const { addDraftToComposer } = await openWindow();
     const textarea = document.createElement('textarea');
     textarea.value = 'typing here';
     textarea.setSelectionRange(6, 6);
@@ -69,5 +183,342 @@ describe('draft store', () => {
       files: [theirs, mine],
       textAttachments: [],
     });
+  });
+});
+
+describe('after the window was killed', () => {
+  it('gives the text, images and quotes to the next window, once', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const store = await openWindow();
+    const composer = openComposer(store);
+    composer.textAttachments = [quote];
+    composer.files = [file('a.png')];
+    composer.type('half a thou');
+    composer.type('half a thought');
+    await vi.advanceTimersByTimeAsync(300);
+    vi.useRealTimers();
+    await settle();
+    await store.kill();
+
+    const next = await openWindow();
+    const opened = openComposer(next);
+    await settle();
+    expect(opened).toMatchObject({ text: 'half a thought', textAttachments: [quote] });
+    expect(opened.about).toEqual([{ wasBeingSent: false, lostImages: 0 }]);
+    expect(opened.files[0]).toMatchObject({ name: 'a.png', type: 'image/png' });
+    expect(await opened.files[0].text()).toBe('a.png');
+    expect(storedTexts()).toEqual(['half a thought']);
+  });
+
+  it('saves during steady typing, not only after a pause', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const composer = openComposer(await openWindow());
+    for (let i = 1; i <= 7; i += 1) {
+      composer.type(`word ${i}`);
+      await vi.advanceTimersByTimeAsync(100);
+    }
+    expect(storedTexts()).toEqual(['word 6']);
+  });
+
+  it.each([
+    ['is hidden', () => document.dispatchEvent(new Event('visibilitychange'))],
+    ['goes away', () => window.dispatchEvent(new Event('pagehide'))],
+    ['is reloaded', () => window.dispatchEvent(new Event('beforeunload'))],
+  ])('saves at once when the page %s', async (_, happen) => {
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    openComposer(await openWindow()).type('just typed');
+    expect(storedTexts()).toEqual([]);
+    happen();
+    expect(storedTexts()).toEqual(['just typed']);
+  });
+
+  it('does not bring back text that was deleted', async () => {
+    const store = await openWindow();
+    const composer = openComposer(store);
+    composer.type('oops');
+    window.dispatchEvent(new Event('pagehide'));
+    expect(storedTexts()).toEqual(['oops']);
+    composer.type('');
+    expect(storedTexts()).toEqual([]);
+  });
+
+  it('says how many images could not be kept', async () => {
+    const store = await openWindow();
+    const composer = openComposer(store);
+    const huge = file('huge.png');
+    Object.defineProperty(huge, 'size', { value: 33 * 1024 * 1024 });
+    composer.files = [huge];
+    composer.type('look');
+    window.dispatchEvent(new Event('pagehide'));
+    await store.kill();
+
+    const opened = openComposer(await openWindow());
+    await settle();
+    expect(opened).toMatchObject({ text: 'look', files: [] });
+    expect(opened.about).toEqual([{ wasBeingSent: false, lostImages: 1 }]);
+  });
+
+  it('does not wait for an image when the page goes away, and stores it if it stays', async () => {
+    const store = await openWindow();
+    const composer = openComposer(store);
+    composer.files = [file('a.png')];
+    composer.type('look');
+    window.dispatchEvent(new Event('pagehide'));
+    expect(storedTexts()).toEqual(['look']);
+    expect([...device.images.values()]).toEqual([[]]);
+    await settle();
+    expect([...device.images.values()][0]).toHaveLength(1);
+  });
+
+  it('puts it in front of what was typed in the new window meanwhile', async () => {
+    const store = await openWindow();
+    openComposer(store).type('before');
+    window.dispatchEvent(new Event('pagehide'));
+    await store.kill();
+    const opened = openComposer(await openWindow());
+    opened.type('after');
+    await settle();
+    expect(opened.text).toBe('before\n\nafter');
+    expect(storedTexts()).toEqual(['before\n\nafter']);
+  });
+});
+
+describe('a message being sent', () => {
+  const sent = { message: 'hello', lastEntryId: 'e1' };
+  async function send(store) {
+    const composer = openComposer(store);
+    composer.type('hello');
+    const endSend = store.startSend(owner, { text: 'hello' }, sent);
+    composer.type('');
+    await settle();
+    return { composer, endSend };
+  }
+
+  it('is forgotten once it is answered', async () => {
+    const { endSend } = await send(await openWindow());
+    expect(storedTexts()).toEqual(['hello']);
+    endSend();
+    await settle();
+    expect(storedTexts()).toEqual([]);
+  });
+
+  it('comes back marked when the app dies before the answer', async () => {
+    const store = await openWindow();
+    const { composer } = await send(store);
+    composer.type('next one');
+    window.dispatchEvent(new Event('pagehide'));
+    await store.kill();
+    const opened = openComposer(await openWindow());
+    await settle();
+    expect(opened.text).toBe('hello\n\nnext one');
+    expect(opened.about).toContainEqual({ wasBeingSent: true, lostImages: 0 });
+  });
+
+  it('does not come back when it arrived', async () => {
+    const store = await openWindow();
+    await send(store);
+    await store.kill();
+    const wasDelivered = vi.fn().mockResolvedValue(true);
+    const opened = openComposer(await openWindow(), owner, { wasDelivered });
+    await settle();
+    expect(wasDelivered).toHaveBeenCalledExactlyOnceWith(sent);
+    expect(opened.text).toBe('');
+    expect(storedTexts()).toEqual([]);
+  });
+
+  it('is one draft again when it fails', async () => {
+    const store = await openWindow();
+    const { composer, endSend } = await send(store);
+    endSend();
+    store.returnDraft(owner, { text: 'hello' });
+    await settle();
+    expect(composer.text).toBe('hello');
+    expect(storedTexts()).toEqual(['hello']);
+  });
+});
+
+describe('a message that failed without an answer', () => {
+  const sent = { message: 'hello', lastEntryId: 'e1' };
+  async function failWithoutAnswer(store, typedMeanwhile = '') {
+    const composer = openComposer(store);
+    const image = file('a.png');
+    const endSend = store.startSend(owner, { text: 'hello', files: [image] }, sent);
+    composer.type(typedMeanwhile);
+    await settle();
+    endSend({ mayHaveArrived: true });
+    store.returnDraft(owner, { text: 'hello', files: [image] });
+    await settle();
+    return composer;
+  }
+  async function reopen(store, isDelivered) {
+    await store.kill();
+    const wasDelivered = vi.fn().mockResolvedValue(isDelivered);
+    const opened = openComposer(await openWindow(), owner, { wasDelivered });
+    await settle();
+    return opened;
+  }
+
+  it('is in the box, and gone from the next page when it arrived after all', async () => {
+    const store = await openWindow();
+    const composer = await failWithoutAnswer(store, 'next one');
+    expect(composer).toMatchObject({ text: 'hello\n\nnext one' });
+    expect(composer.files).toHaveLength(1);
+    expect(await reopen(store, true)).toMatchObject({ text: 'next one', files: [] });
+  });
+
+  it('comes back marked on the next page when it did not arrive', async () => {
+    const store = await openWindow();
+    await failWithoutAnswer(store, 'next one');
+    const opened = await reopen(store, false);
+    expect(opened.text).toBe('hello\n\nnext one');
+    expect(opened.files).toHaveLength(1);
+    expect(opened.about).toContainEqual({ wasBeingSent: true, lostImages: 0 });
+  });
+
+  it('is an ordinary draft once it is edited, and gone once it is deleted', async () => {
+    const store = await openWindow();
+    const composer = await failWithoutAnswer(store);
+    composer.type('hello again');
+    window.dispatchEvent(new Event('pagehide'));
+    expect(storedTexts()).toEqual(['hello again']);
+    composer.files = [];
+    composer.type('');
+    expect(storedTexts()).toEqual([]);
+  });
+});
+
+describe('two windows on one session', () => {
+  it('keep a draft each, and the one left behind goes to the next window', async () => {
+    const one = await openWindow();
+    openComposer(one).type('in one');
+    window.dispatchEvent(new Event('pagehide'));
+    const two = await openWindow();
+    const second = openComposer(two);
+    await settle();
+    expect(second.text).toBe('');
+    second.type('in two');
+    window.dispatchEvent(new Event('pagehide'));
+    expect(storedTexts().sort()).toEqual(['in one', 'in two']);
+
+    second.type('');
+    expect(storedTexts()).toEqual(['in one']);
+    second.close();
+    await one.kill();
+    const reopened = openComposer(two);
+    await settle();
+    expect(reopened.text).toBe('in one');
+  });
+
+  it('do not double the text without Web Locks', async () => {
+    const one = await openWindow();
+    openComposer(one).type('same');
+    window.dispatchEvent(new Event('pagehide'));
+    const two = await openWindow();
+    vi.stubGlobal('navigator', {});
+    const second = openComposer(two);
+    await settle();
+    expect(second.text).toBe('same');
+    const first = openComposer(one);
+    await settle();
+    expect(first.text).toBe('same');
+  });
+});
+
+describe('cleaning up', () => {
+  it('forgets the drafts of deleted sessions, also the open one and its btw chat', async () => {
+    const store = await openWindow();
+    const open = openComposer(store);
+    open.type('open');
+    store.returnDraft({ machineId: '', sessionId: 'btw:one' }, { text: 'btw' });
+    store.returnDraft({ machineId: '', sessionId: 'two' }, { text: 'other session' });
+    store.returnDraft({ machineId: 'pirc', sessionId: 'one' }, { text: 'other machine' });
+    window.dispatchEvent(new Event('pagehide'));
+    await store.forgetDrafts('', ['one']);
+    open.close();
+    await settle();
+    expect(storedTexts()).toEqual(['other session', 'other machine']);
+    expect(openComposer(store).text).toBe('');
+  });
+
+  it('forgets the drafts of machines that were removed, never those of the hub', async () => {
+    const store = await openWindow();
+    for (const machineId of ['', 'pirc', 'gone']) {
+      store.returnDraft({ machineId, sessionId: 'one' }, { text: `on ${machineId}` });
+    }
+    await store.keepDraftsOfMachines(['pirc']);
+    expect(storedTexts()).toEqual(['on ', 'on pirc']);
+    expect(openComposer(store, { machineId: 'gone', sessionId: 'one' }).text).toBe('');
+  });
+});
+
+describe('text that starts with "!"', () => {
+  const marks = ({ isCommand = false, mayHaveRun = false }) => ({ isCommand, mayHaveRun });
+
+  // What a new window gets after `leave` and a kill.
+  async function afterKill(leave) {
+    const one = await openWindow();
+    const composer = openComposer(one);
+    leave(one, composer);
+    await settle();
+    window.dispatchEvent(new Event('pagehide'));
+    await one.kill();
+    const two = await openWindow();
+    const received = [];
+    two.openDraft(owner, {
+      read: () => ({ text: '' }),
+      receive: (draft) => received.push(draft),
+    });
+    await settle();
+    return received;
+  }
+
+  it.each([
+    [{}, { isCommand: false, mayHaveRun: false }],
+    [{ isCommand: true }, { isCommand: true, mayHaveRun: false }],
+    [
+      { isCommand: true, mayHaveRun: true },
+      { isCommand: true, mayHaveRun: true },
+    ],
+  ])('keeps %j on the device', async (given, want) => {
+    const [draft] = await afterKill((store, composer) => {
+      Object.assign(composer, given);
+      composer.type('!git push');
+    });
+    expect(draft.text).toBe('!git push');
+    expect(marks(draft)).toEqual(want);
+  });
+
+  it('keeps the warning of a command that was on its way', async () => {
+    const [draft] = await afterKill((store) => {
+      const command = { text: '!git push', isCommand: true, mayHaveRun: true };
+      store.startSend(owner, command, { commandId: 'a' });
+    });
+    expect(marks(draft)).toEqual({ isCommand: true, mayHaveRun: true });
+  });
+
+  it('does not make a command of text typed behind an unanswered message', async () => {
+    const received = await afterKill((store, composer) => {
+      const endSend = store.startSend(owner, { text: 'said' }, { message: 'said' });
+      endSend({ mayHaveArrived: true });
+      composer.isCommand = true;
+      composer.type('said\n\n!ls');
+    });
+    expect(received.map(({ text }) => text).sort()).toEqual(['!ls', 'said']);
+    expect(received.map(marks)).toEqual([
+      { isCommand: false, mayHaveRun: false },
+      { isCommand: false, mayHaveRun: false },
+    ]);
+  });
+
+  it('still warns when the command is joined with other text', async () => {
+    const store = await openWindow();
+    store.returnDraft(owner, { text: 'typed later' });
+    store.returnDraft(owner, { text: '!git push', isCommand: true, mayHaveRun: true });
+    const received = [];
+    store.openDraft(owner, {
+      read: () => ({ text: '' }),
+      receive: (draft) => received.push(draft),
+    });
+    expect(marks(received[0])).toEqual({ isCommand: false, mayHaveRun: true });
   });
 });

@@ -263,10 +263,40 @@ export default {
   'diff.reviewSubmitted': 'បានបន្ថែមការត្រួតពិនិត្យទៅការជជែក',
   'diff.noComments': 'គ្មានមតិយោបល់ដើម្បីដាក់ស្នើ',
   'diff.saveFailed': 'បរាជ័យក្នុងការរក្សាទុកមតិយោបល់',
+  'diff.savingComment': 'កំពុងរក្សាទុកមតិយោបល់…',
+  'diff.draft': 'សេចក្ដីព្រាង',
+  'diff.finishDrafts': 'សូមរក្សាទុក ឬបោះបង់មតិយោបល់ព្រាង មុនពេលដាក់ស្នើការត្រួតពិនិត្យរបស់អ្នក។',
+  'diff.savedComments': 'មតិយោបល់ដែលបានរក្សាទុក ({count})',
+  'diff.truncated': 'Diff ធំពេក មិនអាចបង្ហាញឯកសារដែលបានផ្លាស់ប្ដូរទាំងអស់បានទេ។',
   'diff.collapseAll': 'បង្រួមទាំងអស់',
   'diff.expandAll': 'ពង្រីកទាំងអស់',
   'diff.collapseFile': 'បង្រួមឯកសារ',
   'diff.expandFile': 'ពង្រីកឯកសារ',
+  'diff.howToShow': 'របៀបបង្ហាញឯកសារ',
+  // Two choices beside each other: read the changed files one at a time, or
+  // scroll through all of them in one long page.
+  'diff.oneByOne': 'ម្ដងមួយ',
+  'diff.allInOne': 'ទាំងអស់ក្នុងមួយ',
+  'diff.files': 'ឯកសារដែលបានផ្លាស់ប្ដូរ',
+  // "Seen" marks a file the user has finished reading.
+  'diff.seenCount': 'បានមើល {seen} ក្នុងចំណោម {total}',
+  'diff.lessImportant': 'ប្រហែលជាមិនសូវសំខាន់',
+  'diff.markSeen': 'បានមើល៖ {file}',
+  'diff.commentCount': 'មតិយោបល់៖ {count}',
+  'diff.position': '{current} ក្នុងចំណោម {total}',
+  'diff.backToList': 'ត្រឡប់ទៅបញ្ជី',
+  'diff.previousFile': 'មុន',
+  'diff.nextFile': 'ឯកសារបន្ទាប់',
+  'diff.seenNext': 'បានមើល ឯកសារបន្ទាប់',
+  'diff.seen': 'បានមើល',
+  // What happened to the file.
+  'diff.typeNew': 'ថ្មី',
+  'diff.typeDeleted': 'បានលុប',
+  'diff.typeRenamed': 'បានប្ដូរឈ្មោះ',
+  'diff.renamedOnly': 'បានប្ដូរឈ្មោះពី {path}។ ខ្លឹមសារនៅដដែល។',
+  'diff.nowExecutable': 'ខ្លឹមសារនៅដដែល ប៉ុន្តែឥឡូវនេះឯកសារអាចដំណើរការជាកម្មវិធីបាន។',
+  'diff.notExecutable': 'ខ្លឹមសារនៅដដែល ប៉ុន្តែឯកសារមិនអាចដំណើរការជាកម្មវិធីបានទៀតទេ។',
+  'diff.noText': 'ឯកសារនេះជាឯកសារ binary ឬទទេ ដូច្នេះគ្មានអត្ថបទសម្រាប់បង្ហាញទេ។',
 
   // ── Right sidebar ──
   'sidebar.scratchpad': 'ក្រដាសព្រាង',
@@ -461,8 +491,7 @@ export default {
   'command.sendAsMessage': 'ផ្ញើជាសារ',
   'command.messageMode': 'ផ្ញើជាសារ។ វាមិនដំណើរការទេ។',
   'command.changeToCommand': 'ប្តូរទៅជាពាក្យបញ្ជា',
-  'command.mayHaveRun':
-    'ការតភ្ជាប់ត្រូវបានដាច់។ ពាក្យបញ្ជានេះអាចបានដំណើរការរួចហើយ៖ សូមពិនិត្យមើលជាមុនសិន។',
+  'command.mayHaveRun': 'មិនបានទទួលចម្លើយមកវិញទេ។ វាអាចបានដំណើរការរួចហើយ៖ សូមពិនិត្យមើលជាមុនសិន។',
   'command.run': 'ដំណើរការពាក្យបញ្ជា',
   'command.status': 'ពាក្យបញ្ជាកំពុងដំណើរការ',
   'command.running': 'កំពុងដំណើរការ…',
@@ -495,6 +524,9 @@ export default {
     'កំណែ pi នេះមិនអាចបោះបង់ការបង្រួមបានទេ (ត្រូវការ pi 0.85.0 ឬថ្មីជាងនេះ)។ វានឹងបញ្ចប់ដោយខ្លួនឯង។',
   'composer.queuedBehindCompaction': 'បានដាក់ក្នុងជួរ៖ សាររបស់អ្នកនឹងត្រូវផ្ញើពេលការបង្រួមបញ្ចប់។',
   'composer.pathCopied': 'បានចម្លងផ្លូវ',
+  'composer.draftWasBeingSent':
+    'កម្មវិធីត្រូវបានបិទ ខណៈកំពុងផ្ញើសារនេះ។ សូមពិនិត្យថាសារមិនបានទៅដល់ទេ មុនពេលអ្នកផ្ញើវាម្ដងទៀត។',
+  'composer.draftImagesLost': 'រូបភាពដែលមិនអាចរក្សាទុកបាន៖ {count}។ សូមភ្ជាប់វាម្ដងទៀត។',
 
   // ── Settings ──
   'settings.title': 'ការកំណត់',
@@ -611,6 +643,9 @@ export default {
   'settings.systemUsage': 'បង្ហាញការប្រើប្រាស់ CPU និងអង្គចងចាំ',
   'settings.systemUsageHint':
     'នៅខាងក្រោមប្រអប់សារ សម្រាប់ម៉ាស៊ីនដែលសម័យកំពុងដំណើរការ។ ធ្វើបច្ចុប្បន្នភាពរៀងរាល់ 2 វិនាទីម្ដង។',
+  'settings.touchFocus': 'ផ្ដោតលើប្រអប់សារនៅលើទូរស័ព្ទ និងថេប្លេត',
+  'settings.touchFocusHint':
+    'ដាក់ទស្សន៍ទ្រនិចនៅទីនោះ ពេលអ្នកបើកវគ្គមួយ។ ពេលនោះក្ដារចុចអាចបាំងការជជែក។',
 
   'usage.cpu': 'CPU',
   'usage.memory': 'មេម៉ូរី',
@@ -802,6 +837,17 @@ export default {
   'version.updateAvailable': 'មានបច្ចុប្បន្នភាព៖',
   'version.releaseNotes': 'កំណត់ចំណាំការចេញផ្សាយ',
   'version.updateRestart': 'អាប់ដេត និងចាប់ផ្ដើមឡើងវិញ',
+  'version.restart': 'ចាប់ផ្ដើមឡើងវិញ',
+  'version.confirmRestart': 'ចាប់ផ្ដើម pi-web ឡើងវិញនៅលើ {name}?',
+  'version.installedSessionStarted':
+    'បានដំឡើង {version} ហើយ ប៉ុន្តែ pi-web មិនត្រូវបានចាប់ផ្ដើមឡើងវិញទេ៖ មានសម័យមួយបានចាប់ផ្ដើមក្នុងអំឡុងពេលនោះ។ ការចាប់ផ្ដើមឡើងវិញនឹងបញ្ឈប់សម័យនោះ។',
+  'version.sessionsStopped': 'សម័យកំពុងដំណើរការដែលនឹងត្រូវបញ្ឈប់៖ {count}។',
+  'version.sessionsUnknown':
+    'មិនអាចពិនិត្យរកសម័យកំពុងដំណើរការបានទេ។ សម័យណាដែលកំពុងដំណើរការនឹងត្រូវបញ្ឈប់។',
+  'version.noService':
+    'pi-web មិនដំណើរការជាសេវាកម្មទេ។ ក្រោយការចាប់ផ្ដើមឡើងវិញ វានឹងនៅបិទ រហូតដល់អ្នកចាប់ផ្ដើមវាម្ដងទៀតនៅលើម៉ាស៊ីនរបស់វា។',
+  'version.serviceUnknown':
+    'ប្រសិនបើអ្នកបានចាប់ផ្ដើម pi-web ដោយដៃ វានឹងនៅបិទក្រោយការចាប់ផ្ដើមឡើងវិញ រហូតដល់អ្នកចាប់ផ្ដើមវាម្ដងទៀតនៅលើម៉ាស៊ីនរបស់វា។',
   'version.later': 'ពេលក្រោយ',
   'version.lastChecked': 'ពិនិត្យចុងក្រោយ {when}។',
   'version.onLatest': 'អ្នកកំពុងប្រើកំណែចុងក្រោយ។',

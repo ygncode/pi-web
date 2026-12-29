@@ -263,10 +263,42 @@ export default {
   'diff.reviewSubmitted': 'Đã thêm đánh giá vào trò chuyện',
   'diff.noComments': 'Không có bình luận để gửi',
   'diff.saveFailed': 'Không thể lưu bình luận',
+  'diff.savingComment': 'Đang lưu bình luận…',
+  'diff.draft': 'Bản nháp',
+  'diff.finishDrafts': 'Hãy lưu hoặc hủy các bình luận nháp trước khi gửi đánh giá.',
+  'diff.savedComments': 'Bình luận đã lưu ({count})',
+  'diff.truncated': 'Diff quá lớn để hiển thị mọi tập tin đã thay đổi.',
   'diff.collapseAll': 'Thu gọn tất cả',
   'diff.expandAll': 'Mở rộng tất cả',
   'diff.collapseFile': 'Thu gọn tập tin',
   'diff.expandFile': 'Mở rộng tập tin',
+  'diff.howToShow': 'Cách hiển thị các tập tin',
+  // Two choices beside each other: read the changed files one at a time, or
+  // scroll through all of them in one long page.
+  'diff.oneByOne': 'Từng tập tin',
+  'diff.allInOne': 'Tất cả trong một trang',
+  'diff.files': 'Tập tin đã thay đổi',
+  // "Seen" marks a file the user has finished reading.
+  'diff.seenCount': 'Đã xem {seen}/{total}',
+  'diff.lessImportant': 'Có thể ít quan trọng hơn',
+  'diff.markSeen': 'Đã xem: {file}',
+  'diff.commentCount': 'Bình luận: {count}',
+  'diff.position': '{current}/{total}',
+  'diff.backToList': 'Quay lại danh sách',
+  'diff.previousFile': 'Trước',
+  'diff.nextFile': 'Tập tin tiếp theo',
+  'diff.seenNext': 'Đã xem, tập tin tiếp theo',
+  'diff.seen': 'Đã xem',
+  // What happened to the file.
+  'diff.typeNew': 'Mới',
+  'diff.typeDeleted': 'Đã xóa',
+  'diff.typeRenamed': 'Đã đổi tên',
+  'diff.renamedOnly': 'Đã đổi tên từ {path}. Nội dung vẫn giữ nguyên.',
+  'diff.nowExecutable':
+    'Nội dung vẫn giữ nguyên, nhưng tập tin giờ có thể chạy như một chương trình.',
+  'diff.notExecutable':
+    'Nội dung vẫn giữ nguyên, nhưng tập tin không còn chạy được như một chương trình nữa.',
+  'diff.noText': 'Tập tin này là tập tin nhị phân hoặc trống nên không có văn bản để hiển thị.',
 
   // ── Right sidebar ──
   'sidebar.scratchpad': 'Giấy nháp',
@@ -460,7 +492,8 @@ export default {
   'command.sendAsMessage': 'Gửi dưới dạng tin nhắn',
   'command.messageMode': 'Gửi dưới dạng tin nhắn. Nội dung này sẽ không được chạy.',
   'command.changeToCommand': 'Chuyển thành lệnh',
-  'command.mayHaveRun': 'Đã mất kết nối. Lệnh này có thể đã chạy rồi: hãy kiểm tra trước.',
+  'command.mayHaveRun':
+    'Không nhận được phản hồi. Lệnh này có thể đã chạy rồi: hãy kiểm tra trước.',
   'command.run': 'Chạy lệnh',
   'command.status': 'lệnh đang chạy',
   'command.running': 'Đang chạy…',
@@ -495,6 +528,9 @@ export default {
   'composer.queuedBehindCompaction':
     'Đã xếp hàng: tin nhắn sẽ được gửi khi thao tác rút gọn hoàn tất.',
   'composer.pathCopied': 'Đã sao chép đường dẫn',
+  'composer.draftWasBeingSent':
+    'Ứng dụng đã bị đóng trong khi đang gửi tin nhắn này. Hãy kiểm tra để chắc chắn tin nhắn chưa đến nơi trước khi gửi lại.',
+  'composer.draftImagesLost': 'Số hình ảnh không thể giữ lại: {count}. Hãy đính kèm lại.',
 
   // ── Settings ──
   'settings.title': 'Cài đặt',
@@ -612,6 +648,9 @@ export default {
   'settings.systemUsage': 'Hiển thị mức sử dụng CPU và bộ nhớ',
   'settings.systemUsageHint':
     'Bên dưới ô nhập tin nhắn, dành cho máy đang chạy phiên. Cập nhật mỗi 2 giây.',
+  'settings.touchFocus': 'Đặt con trỏ vào ô nhập tin nhắn trên điện thoại và máy tính bảng',
+  'settings.touchFocusHint':
+    'Đặt sẵn con trỏ vào đó khi bạn mở một phiên. Khi ấy bàn phím có thể che mất cuộc trò chuyện.',
 
   'usage.cpu': 'CPU',
   'usage.memory': 'RAM',
@@ -803,6 +842,17 @@ export default {
   'version.updateAvailable': 'Có bản cập nhật:',
   'version.releaseNotes': 'ghi chú phát hành',
   'version.updateRestart': 'Cập nhật & khởi động lại',
+  'version.restart': 'Khởi động lại',
+  'version.confirmRestart': 'Khởi động lại pi-web trên {name}?',
+  'version.installedSessionStarted':
+    '{version} đã được cài đặt, nhưng pi-web chưa được khởi động lại: một phiên đã bắt đầu trong lúc đó. Khởi động lại sẽ dừng phiên này.',
+  'version.sessionsStopped': 'Số phiên đang chạy sẽ bị dừng: {count}.',
+  'version.sessionsUnknown':
+    'Không thể kiểm tra các phiên đang chạy. Mọi phiên đang chạy sẽ bị dừng.',
+  'version.noService':
+    'pi-web không chạy dưới dạng dịch vụ. Sau khi khởi động lại, pi-web sẽ tắt cho đến khi bạn khởi động lại nó trên máy của nó.',
+  'version.serviceUnknown':
+    'Nếu bạn đã khởi động pi-web thủ công, nó sẽ tắt sau khi khởi động lại cho đến khi bạn tự bật lại trên máy của nó.',
   'version.later': 'Để sau',
   'version.lastChecked': 'Kiểm tra lần cuối {when}.',
   'version.onLatest': 'Bạn đang dùng phiên bản mới nhất.',

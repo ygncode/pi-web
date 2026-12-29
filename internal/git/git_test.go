@@ -98,7 +98,7 @@ func TestWorkingTreeDiff(t *testing.T) {
 	}
 
 	// Clean tree: empty diff.
-	if out, err := WorkingTreeDiff(dir); err != nil || out != "" {
+	if out, truncated, err := WorkingTreeDiff(dir); err != nil || out != "" || truncated {
 		t.Fatalf("clean tree: got %q, %v; want empty", out, err)
 	}
 
@@ -110,7 +110,7 @@ func TestWorkingTreeDiff(t *testing.T) {
 	// Untracked new file.
 	write("untracked.txt", "brand new\n")
 
-	out, err := WorkingTreeDiff(dir)
+	out, _, err := WorkingTreeDiff(dir)
 	if err != nil {
 		t.Fatalf("WorkingTreeDiff: %v", err)
 	}
@@ -124,8 +124,41 @@ func TestWorkingTreeDiff(t *testing.T) {
 	}
 }
 
+func TestWorkingTreeDiffFromSubfolder(t *testing.T) {
+	dir := initTestRepo(t)
+	sub := filepath.Join(dir, "sub")
+	if err := os.Mkdir(sub, 0755); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"outside.txt", filepath.Join("sub", "inside.txt")} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte("new\n"), 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	out, _, err := WorkingTreeDiff(sub)
+	if err != nil {
+		t.Fatalf("WorkingTreeDiff: %v", err)
+	}
+	for _, want := range []string{"+++ b/outside.txt\n", "+++ b/sub/inside.txt\n"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("diff missing %q:\n%s", want, out)
+		}
+	}
+
+	if _, isSubfolder, err := RepoRoot(dir); err != nil || isSubfolder {
+		t.Errorf("RepoRoot(root) = subfolder %v, %v", isSubfolder, err)
+	}
+	root, isSubfolder, err := RepoRoot(sub)
+	if err != nil || !isSubfolder {
+		t.Fatalf("RepoRoot(sub) = subfolder %v, %v", isSubfolder, err)
+	}
+	if _, err := os.Stat(filepath.Join(root, "outside.txt")); err != nil {
+		t.Errorf("RepoRoot(sub) = %q, which is not the root: %v", root, err)
+	}
+}
+
 func TestWorkingTreeDiffNonRepo(t *testing.T) {
-	if _, err := WorkingTreeDiff(filepath.Join(t.TempDir(), "nope")); err != ErrNotRepo {
+	if _, _, err := WorkingTreeDiff(filepath.Join(t.TempDir(), "nope")); err != ErrNotRepo {
 		t.Fatalf("got %v, want ErrNotRepo", err)
 	}
 }
@@ -135,7 +168,7 @@ func TestWorkingTreeDiffBinaryUntracked(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "blob.bin"), []byte{0x00, 0x01, 0x02, 0x00}, 0644); err != nil {
 		t.Fatal(err)
 	}
-	out, err := WorkingTreeDiff(dir)
+	out, _, err := WorkingTreeDiff(dir)
 	if err != nil {
 		t.Fatalf("WorkingTreeDiff: %v", err)
 	}
@@ -155,9 +188,12 @@ func TestWorkingTreeDiffBoundedOnManyUntracked(t *testing.T) {
 		}
 	}
 	start := time.Now()
-	out, err := WorkingTreeDiff(dir)
+	out, truncated, err := WorkingTreeDiff(dir)
 	if err != nil {
 		t.Fatalf("WorkingTreeDiff: %v", err)
+	}
+	if !truncated {
+		t.Fatal("expected truncation when untracked files are omitted")
 	}
 	if elapsed := time.Since(start); elapsed > 5*time.Second {
 		t.Fatalf("WorkingTreeDiff took %v on 1000 untracked files; expected it to be fast", elapsed)

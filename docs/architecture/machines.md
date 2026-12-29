@@ -186,7 +186,13 @@ would send the action to whichever machine the user had moved to meanwhile.
 
 Hub-owned calls keep plain URLs: `/api/machines`, themes, sounds, push, version,
 update and restart. So the Version row of the session menu shows and updates the hub,
-also on another machine's session page.
+also on another machine's session page. Before an update its window warns like Settings:
+
+- With machines added, it names the hub. With one machine there is no name.
+- It counts the hub's running workers in `/api/metrics`, which is what `runningSessions` is made of. It does not ask `/api/machines/versions`, which waits for every machine. Nothing running: nothing is said. Count unknown: it says that the update stops whatever runs.
+- The button works once the count was read or failed. The count is read again when the button is pressed and before the restart. If a session runs that was not in the warning, or the count cannot be read any more, it stops there, says why and shows the new warning. Pressing again agrees to that one.
+- After a successful install the window remembers the version until the page is loaded again. It keeps saying so when reopened, the button says "Restart", and the next press only restarts, unless a newer version is out by then.
+- Without a service Settings only installs, but this window also restarts, so pi-web stays off. It therefore still shows the count, and warns with texts of its own: one for `canRestart: false`, one for when it is left out.
 
 A forgotten `apiUrl()` does not fail. It silently uses the hub instead of the
 machine on screen. `web/src/shared/machine-urls.test.js` guards against that: it
@@ -225,7 +231,7 @@ open confirmation is answered with no.
 |---|---|
 | Session list, running sessions, finished marks, open folders, last session | Per machine, for the life of the page: `machineSessions(id)` in `index/machine-sessions.svelte.js` |
 | Session contents, prefetches, Settings cache | By machine id plus session id or name |
-| Unsent text, images and quotes | By machine and session, in memory: `components/session/chat/draft-store.js` |
+| Unsent text, images and quotes | By machine and session, on this device: `components/session/chat/draft-store.js`, see [Drafts](frontend.md#drafts) |
 | Reading position in a session | By machine and session, in memory: `session/page/reading-position.js`. Nothing is kept at the bottom, so the page follows new messages |
 | Scroll position of the sidebar lists | Per machine or project, while the sidebar is mounted: `shared/keep-scroll.svelte.js` |
 | Session page | Rebuilt, keyed by machine and session id |
@@ -234,9 +240,11 @@ open confirmation is answered with no.
 A machine that is removed, or gets another URL, may be a different computer. Its id's
 generation goes up (`machine-generation.svelte.js`): lists, caches and prefetches of the
 old one are dropped, also when they arrive late, and an open session page is built
-again. Drafts stay.
+again. Drafts stay when the URL changes and are deleted with a removed machine.
 
-Choosing a machine opens the session last open there in this tab, else its newest.
+Choosing a machine opens the session last open there in this tab, else its newest. A
+fresh start of the app returns to the machine of the session last used on the device; see
+[Starting the app](frontend.md#starting-the-app).
 Opening the machine menu loads the session list of every machine that can answer.
 Pointing at a machine prefetches the session it will open. Pointing at a session
 prefetches that session; on another machine only once the pointer rests or presses.
@@ -244,7 +252,9 @@ prefetches that session; on another machine only once the pointer rests or press
 While a machine cannot be used, `MachineUnavailable` takes the place of the session. The
 sidebar and machine menu stay usable, and the open session stays mounted but hidden, so
 its draft survives. The Settings and Schedules pages are hidden in the same way. The page
-asks again every 5 seconds.
+asks again every 5 seconds. When the merged stream reports the machine online during a
+check, it asks again: the first answer may be from before, so it can neither bring the
+notice back nor take it away.
 
 The machine button (`MachineSwitcher.svelte`) is only in the sidebar: in the bottom row of
 every tab, in Projects beside the settings gear. Its menu opens upwards. The header has

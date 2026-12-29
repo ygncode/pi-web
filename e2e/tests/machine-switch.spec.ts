@@ -1245,6 +1245,33 @@ test.describe("switching machine in place", () => {
       await expectNoReload();
     });
 
+    test("a check from before it works again does not bring the notice back", async ({ page }) => {
+      const id = await addRemote(machines, "wrong-token");
+      await open(page, "hub");
+      const notice = unavailable(page, "machine_unauthorized");
+      await push(page, sessionPath("remote"));
+      await expect(notice).toBeVisible();
+      await push(page, sessionPath("hub"));
+      await expectOpen(page, "hub");
+
+      const check = await hold(page, request("GET", "remote", "/api/machine-info"));
+      await page.evaluate(() => history.back());
+      await expect(notice).toBeVisible();
+      await check.arrived;
+      await post("hub", "/api/machines", {
+        id,
+        name: REMOTE_ID,
+        url: machines.remote.baseURL,
+        token: REMOTE_TOKEN,
+      });
+      await expect(notice).toHaveCount(0);
+      await expectOpen(page, "remote");
+      await check.release();
+      expect(await notice.count()).toBe(0);
+      await expectOpen(page, "remote");
+      await expect(messages(page)).toBeVisible();
+    });
+
     test("unknown", async ({ page }) => {
       await page.goto(url(sessionPath("remote")));
       const notice = unavailable(page, "machine_unknown");
