@@ -129,6 +129,8 @@ or conflicting cases across every project:
 - `terminal.spec.ts` starts its own server per test, with a real `/bin/sh`. The cases
   for the extra keys and the on-screen keyboard run on touch projects, the one with
   two window sizes on the others.
+- `sign-in.spec.ts` runs on every project, on its own server with a token, next to a
+  second program on the same hostname that records the cookies it receives.
 - `session-delete-confirm.spec.ts` drives the sidebar row menu on desktop
   layouts only; the mobile drawer uses the same components.
 

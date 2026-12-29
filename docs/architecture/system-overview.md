@@ -16,7 +16,7 @@ pi-web is a local HTTP server that lets you browse and interact with your pi cod
 | Chat RPC | JSONL over stdin/stdout via `pi --mode rpc` |
 | Session Storage | JSONL files on disk; pi-web creates new session files and only appends metadata (`session_info` for rename/auto-title, `label` for entry labels) |
 | Local DB | SQLite (`~/.pi/agent/pi-web.sqlite`) for per-project scratchpads, per-session review annotations, project visibility prefs, server-backed user settings, the btw scratch-chat registry, schedules + run history, the chat queue, and diff review comments |
-| Auth | Token cookie/query/header (optional on localhost) |
+| Auth | Token in query, form or header; browsers then get a signed session cookie (optional on localhost) |
 
 ## Component Diagram
 
@@ -147,6 +147,7 @@ name, while pi-web itself continues listening only on localhost.
 └── pi-web/
     ├── pi-web-state.json       ← regular server state + lock
     ├── pi-web-state-dev.json   ← development state + lock (while running)
+    ├── session-key             ← signs the browsers' session cookies, mode 0600 (with a token)
     ├── machines.json           ← other machines and their tokens, mode 0600 (when added)
     ├── custom-themes.css       ← optional legacy "Custom" theme
     ├── themes/<name>.css       ← user themes, one file each

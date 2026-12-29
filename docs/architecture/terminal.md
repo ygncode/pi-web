@@ -55,8 +55,10 @@ There is no token requirement of its own. The shell gives the power that asking 
 already gives, with two differences: limits set up inside pi do not apply, and no
 session records it.
 
-- **Every endpoint checks where a request comes from** with `auth.FromOwnPage`: the Origin must be exactly this address, port included. `auth.Wrap` alone lets every GET through, and a WebSocket starts as a GET, without CORS.
+- **Every endpoint checks where a request comes from** with `auth.FromOwnPage`: the Origin must be exactly this address: scheme, host and port. It is checked before anything starts, and a missing or `null` Origin is refused. `auth.Wrap` alone lets every GET through, and a WebSocket starts as a GET, without CORS.
 - **DNS rebinding:** without a token, the Host must be `localhost`, an IP address, the configured host or this computer's name, also with `--insecure`.
+- **HTTPS is recognised by `X-Forwarded-Proto`**, which Tailscale Serve sends. Behind another HTTPS proxy that leaves it out, the terminal refuses.
+- The session cookie goes to every program on the same hostname. A page of such a program is refused by its Origin, but the program itself can use the cookie outside a browser, see [backend.md](backend.md#auth-flow).
 - `GET /api/terminals` accepts a missing Origin, because browsers send none there. The Host check applies.
 - While the setting is off the server refuses, whatever the page does.
 - The shell's environment has no `PI_WEB_TOKEN`.

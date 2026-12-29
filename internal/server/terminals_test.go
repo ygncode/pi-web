@@ -2,10 +2,14 @@ package server
 
 import (
 	"context"
+	"crypto/tls"
 	"encoding/json"
 	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
+	"net/http/httputil"
+	"net/url"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -70,7 +74,7 @@ func (r terminalRequest) do(t *testing.T, srv *httptest.Server) (int, string) {
 		req.Header.Set("Origin", r.origin)
 	}
 	if r.token != "" {
-		req.Header.Set("Cookie", "pi_token="+r.token)
+		req.Header.Set("Cookie", signInCookie(t, srv, r.token))
 	}
 	if r.host != "" {
 		req.Host = r.host
@@ -84,6 +88,21 @@ func (r terminalRequest) do(t *testing.T, srv *httptest.Server) (int, string) {
 	return res.StatusCode, string(body)
 }
 
+// signInCookie is what a browser holds after signing in with token.
+func signInCookie(t *testing.T, srv *httptest.Server, token string) string {
+	t.Helper()
+	res, err := srv.Client().Transport.RoundTrip(httptest.NewRequest(http.MethodGet, srv.URL+"/?token="+token, nil))
+	if err != nil {
+		t.Fatal(err)
+	}
+	res.Body.Close()
+	for _, cookie := range res.Cookies() {
+		return cookie.Name + "=" + cookie.Value
+	}
+	t.Fatalf("no cookie after signing in: %d", res.StatusCode)
+	return ""
+}
+
 func startShell(t *testing.T, srv *httptest.Server) terminal.Info {
 	t.Helper()
 	status, body := terminalRequest{method: "POST", path: "/api/terminals", origin: srv.URL,
@@ -95,7 +114,7 @@ func startShell(t *testing.T, srv *httptest.Server) terminal.Info {
 	return info
 }
 
-func dialTerminal(srv *httptest.Server, id, origin, host, token string) (*websocket.Conn, int, error) {
+func dialTerminal(t *testing.T, srv *httptest.Server, id, origin, host, token string) (*websocket.Conn, int, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	header := http.Header{}
@@ -103,7 +122,7 @@ func dialTerminal(srv *httptest.Server, id, origin, host, token string) (*websoc
 		header.Set("Origin", origin)
 	}
 	if token != "" {
-		header.Set("Cookie", "pi_token="+token)
+		header.Set("Cookie", signInCookie(t, srv, token))
 	}
 	conn, res, err := websocket.Dial(ctx, srv.URL+"/api/terminals/socket?cols=80&rows=24&id="+id,
 		&websocket.DialOptions{HTTPHeader: header, Host: host})
@@ -174,6 +193,7 @@ func TestTerminalRefusesOtherWebsites(t *testing.T) {
 			for name, from := range map[string]struct{ origin, host string }{
 				"another website": {"https://evil.example", ""},
 				"another port":    {"http://127.0.0.1:1", ""},
+				"another scheme":  {strings.Replace(srv.URL, "http:", "https:", 1), ""},
 				"sandboxed frame": {"null", ""},
 				"no origin":       {"", ""},
 				"DNS rebinding":   {"http://evil.example" + port, "evil.example" + port},
@@ -182,7 +202,7 @@ func TestTerminalRefusesOtherWebsites(t *testing.T) {
 					continue // The browser has no token for that name.
 				}
 				t.Run(name, func(t *testing.T) {
-					conn, status, err := dialTerminal(srv, info.ID, from.origin, from.host, token)
+					conn, status, err := dialTerminal(t, srv, info.ID, from.origin, from.host, token)
 					if err == nil {
 						conn.CloseNow()
 						t.Fatal("got a shell")
@@ -212,7 +232,7 @@ func TestTerminalRefusesOtherWebsites(t *testing.T) {
 				t.Fatalf("terminals: %v", s.terminals.List())
 			}
 			// Proof that only the origin was wrong above.
-			conn, _, err := dialTerminal(srv, info.ID, srv.URL, "", token)
+			conn, _, err := dialTerminal(t, srv, info.ID, srv.URL, "", token)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -221,9 +241,99 @@ func TestTerminalRefusesOtherWebsites(t *testing.T) {
 	}
 }
 
+// startServe publishes srv the way Tailscale Serve does (addProxyForwardedHeaders
+// in ipn/ipnlocal/serve.go): HTTPS outside, plain HTTP to loopback, the public
+// host kept. The client reaches the proxy under every name.
+func startServe(t *testing.T, srv *httptest.Server) (publicURL string, client *http.Client) {
+	t.Helper()
+	target, err := url.Parse(srv.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	proxy := httptest.NewTLSServer(&httputil.ReverseProxy{Rewrite: func(r *httputil.ProxyRequest) {
+		r.SetURL(target)
+		r.Out.Host = r.In.Host
+		r.Out.Header.Set("X-Forwarded-Host", r.In.Host)
+		r.Out.Header.Set("X-Forwarded-Proto", "https")
+	}})
+	t.Cleanup(proxy.Close)
+	address := proxy.Listener.Addr().String()
+	client = &http.Client{Transport: &http.Transport{
+		TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
+		DialContext: func(ctx context.Context, network, _ string) (net.Conn, error) {
+			return (&net.Dialer{}).DialContext(ctx, network, address)
+		},
+	}}
+	return "https://mini.tail.ts.net" + address[strings.LastIndex(address, ":"):], client
+}
+
+func TestTerminalBehindTailscaleServe(t *testing.T) {
+	s, srv, cwd := startTerminalServer(t, "secret", true)
+	public, client := startServe(t, srv)
+	cookie := signInCookie(t, srv, "secret")
+	info, err := s.terminals.Start(cwd, 80, 24)
+	if err != nil {
+		t.Fatal(err)
+	}
+	connect := func(origin string) (*websocket.Conn, int) {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		header := http.Header{"Cookie": {cookie}}
+		if origin != "" {
+			header.Set("Origin", origin)
+		}
+		conn, res, err := websocket.Dial(ctx, public+"/api/terminals/socket?cols=80&rows=24&id="+info.ID,
+			&websocket.DialOptions{HTTPHeader: header, HTTPClient: client})
+		if res == nil {
+			t.Fatal(err)
+		}
+		return conn, res.StatusCode
+	}
+	for name, origin := range map[string]string{
+		"another port":    "https://mini.tail.ts.net:9443",
+		"default port":    "https://mini.tail.ts.net",
+		"plain http":      strings.Replace(public, "https:", "http:", 1),
+		"loopback":        srv.URL,
+		"another machine": strings.Replace(public, "mini", "pirc", 1),
+		"another website": "https://evil.example",
+		"null":            "null",
+		"no origin":       "",
+	} {
+		t.Run(name, func(t *testing.T) {
+			if conn, status := connect(origin); status != http.StatusForbidden {
+				if conn != nil {
+					conn.CloseNow()
+				}
+				t.Errorf("socket: %d", status)
+			}
+			req, err := http.NewRequest(http.MethodPost, public+"/api/terminals", strings.NewReader(`{"sessionId":"`+terminalSession+`"}`))
+			if err != nil {
+				t.Fatal(err)
+			}
+			req.Header.Set("Cookie", cookie)
+			if origin != "" {
+				req.Header.Set("Origin", origin)
+			}
+			res, err := client.Do(req)
+			if err != nil {
+				t.Fatal(err)
+			}
+			res.Body.Close()
+			if res.StatusCode != http.StatusForbidden || len(s.terminals.List()) != 1 {
+				t.Errorf("start: %d, terminals: %d", res.StatusCode, len(s.terminals.List()))
+			}
+		})
+	}
+	conn, status := connect(public)
+	if status != http.StatusSwitchingProtocols {
+		t.Fatalf("its own page: %d", status)
+	}
+	conn.CloseNow()
+}
+
 func TestTerminalNeedsTheTokenWhenThereIsOne(t *testing.T) {
 	_, srv, _ := startTerminalServer(t, "secret", true)
-	if _, status, err := dialTerminal(srv, "x", srv.URL, "", "wrong"); err == nil || status != http.StatusUnauthorized {
+	if _, status, err := dialTerminal(t, srv, "x", srv.URL, "", ""); err == nil || status != http.StatusUnauthorized {
 		t.Fatal(status, err)
 	}
 	r := terminalRequest{method: "GET", path: "/api/terminals"}
@@ -251,7 +361,7 @@ func TestTerminalRunsAShellInTheSessionsFolder(t *testing.T) {
 	if info.Dir != cwd || info.Number != 1 {
 		t.Fatalf("%+v", info)
 	}
-	conn, _, err := dialTerminal(srv, info.ID, srv.URL, "", "")
+	conn, _, err := dialTerminal(t, srv, info.ID, srv.URL, "", "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -265,7 +375,7 @@ func TestTerminalRunsAShellInTheSessionsFolder(t *testing.T) {
 
 	// Another page, later: the shell is the same one and its output is there.
 	conn.CloseNow()
-	conn, _, err = dialTerminal(srv, info.ID, srv.URL, "", "")
+	conn, _, err = dialTerminal(t, srv, info.ID, srv.URL, "", "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -290,14 +400,14 @@ func waitForNoTerminals(t *testing.T, s *Server) {
 func TestTurningTheTerminalOffEndsTheShells(t *testing.T) {
 	s, srv, _ := startTerminalServer(t, "", true)
 	info := startShell(t, srv)
-	conn, _, err := dialTerminal(srv, info.ID, srv.URL, "", "")
+	conn, _, err := dialTerminal(t, srv, info.ID, srv.URL, "", "")
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer conn.CloseNow()
 	turnTerminal(t, s, "false")
 	readUntil(t, conn, `"type":"exit"`)
-	if _, status, err := dialTerminal(srv, info.ID, srv.URL, "", ""); err == nil || status != http.StatusForbidden {
+	if _, status, err := dialTerminal(t, srv, info.ID, srv.URL, "", ""); err == nil || status != http.StatusForbidden {
 		t.Fatal(status, err)
 	}
 }
