@@ -931,6 +931,7 @@
     .project-files-entry {
       display: grid;
       grid-template-columns: auto minmax(0, 1fr) auto;
+      align-content: center;
       align-items: baseline;
       gap: 8px;
       width: 100%;
@@ -938,8 +939,10 @@
       padding: 6px 4px;
       text-align: start;
     }
+    /* In the middle of the first line, also when the name wraps. */
     .project-files-entry svg {
-      align-self: center;
+      align-self: start;
+      margin-top: calc((1lh - 15px) / 2);
       color: var(--text-soft);
     }
     .project-files-kind {

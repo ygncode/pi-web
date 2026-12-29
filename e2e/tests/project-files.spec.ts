@@ -47,6 +47,13 @@ test("browses working files and changes without leaving the session folder", asy
     const pane = page.getByRole("tabpanel", { name: "Files", exact: true });
     await expect(pane.getByRole("button", { name: "src", exact: true })).toBeVisible();
     expect(requests).toHaveLength(1);
+    const rowParts = await pane.getByRole("button", { name: "src", exact: true }).evaluate((row) =>
+      [row, row.querySelector("svg")!, row.querySelector(".project-files-path")!].map((el) => {
+        const { top, height } = el.getBoundingClientRect();
+        return top + height / 2;
+      }),
+    );
+    expect(Math.max(...rowParts) - Math.min(...rowParts)).toBeLessThan(1.5);
     const sidebar = page.locator("#right-sidebar");
     await expect(sidebar.locator("#scratchpad-status")).toBeHidden();
     if (await isMobileLayout(page)) {
