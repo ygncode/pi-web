@@ -120,6 +120,7 @@ pi-web is a local HTTP server that lets you browse and interact with your pi cod
          ▼
    Non-loopback →  PI_WEB_TOKEN required  (or --insecure)
    Loopback     →  Auth optional
+   No token     →  only names known to be this computer's, see backend.md
 
 When no --host override is supplied, Tailscale is running, and
 `PI_WEB_TOKEN` is set, pi-web also configures Tailscale Serve:

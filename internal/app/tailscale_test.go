@@ -2,12 +2,16 @@ package app
 
 import (
 	"context"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
 	"testing"
 	"time"
+
+	"pi-web/internal/auth"
 )
 
 func writeFakeTailscale(t *testing.T, dir, script string) string {
@@ -287,5 +291,25 @@ printf '%s\n' "$*" > "`+logPath+`"
 				t.Fatalf("tailscale args = %q, want %q", got, tc.want)
 			}
 		})
+	}
+}
+
+func TestInsecureKnowsTheTailscaleName(t *testing.T) {
+	writeFakeTailscale(t, t.TempDir(), `#!/bin/sh
+printf '%s\n' '{"BackendState":"Running","Self":{"DNSName":"macbook.tailnet.ts.net."}}'
+`)
+	middleware := auth.New("")
+	middleware.AllowOtherDevices()
+	allowTailscaleName(middleware)
+	for host, want := range map[string]bool{
+		"macbook.tailnet.ts.net:31415": true,
+		"macbook:31415":                true,
+		"other.tailnet.ts.net:31415":   false,
+	} {
+		r := httptest.NewRequest(http.MethodGet, "/", nil)
+		r.Host = host
+		if got := middleware.KnownHost(r); got != want {
+			t.Errorf("%s: known = %v, want %v", host, got, want)
+		}
 	}
 }

@@ -437,11 +437,9 @@ Request ──▶ auth.Wrap(handler)
    a proxy, or unknown Host? → 403
                 │
                 ▼
-      unsafe browser method?
-                │
-       Origin host must match
-       request Host (even when
-       token auth is disabled)
+     sent by a page of another
+      origin? → 403 (also with
+             a token)
                 │
                 ▼
         token set in env?
@@ -478,17 +476,38 @@ HMAC-SHA256 of expiry and token with a random key from
 - **A program that receives the cookie can still use it** against pi-web until it expires, with all rights of a signed-in browser. pi can run commands, so those rights include reading the token's file. A proxy to another program must remove the cookie.
 - **Such a program can also sign the browser out**, by overwriting or deleting the cookie or with `Clear-Site-Data`. It cannot do so by adding a second `pi_token` with a longer path, because every cookie of that name is checked. That is all a `__Host-` name would prevent too, and it does not work over plain HTTP, so the cookie has one plain name.
 
-The origin check protects the default tokenless localhost server from blind
-cross-site browser mutations. `GET`, `HEAD`, and `OPTIONS` are unaffected, so an
-endpoint that opens a WebSocket needs `auth.FromOwnPage` too, as the
-[terminal](terminal.md#security) has.
-Origin-less clients such as local CLI scripts remain compatible; a browser
-request explicitly marked `Sec-Fetch-Site: cross-site` is rejected even if it
-omits `Origin`. Tokenless requests also require a recognized `Host`: loopback
-hosts are always accepted, and the configured bind host is added to the
-allowlist. This prevents DNS rebinding from turning a same-origin attacker
-hostname into access to the local server. The explicitly dangerous `--insecure`
-mode preserves its documented any-host behavior.
+**Other websites.** `auth.Wrap` refuses them for every route and method, with and
+without a token. It is the only place that decides this, and
+`TestEveryRouteRefusesForeignRequests` fails for a new route without it.
+
+- An `Origin` must have the host and port of the request, and must not be `http` when
+  the request arrived over HTTPS.
+- Without an `Origin`, `Sec-Fetch-Site` must be `same-origin` or `none`. A link on
+  another website may open a page, but nothing under `/api/` and not `/events`, also
+  below `/m/<id>/`.
+- Over plain HTTP, browsers send `Sec-Fetch-Site` only to localhost. Reads that run
+  something (`runsSomething`) then need a `Referer` of pi-web's own when a browser
+  sends them. Another website can still send other reads there, for example with an
+  image, but cannot see the answer. **A new `GET` that starts a process or changes
+  something belongs in that list**, or better, becomes a `POST`.
+- Scripts and other machines send none of these headers and pass.
+- What only a page uses can ask for more with `auth.FromOwnPage`, as the
+  [terminal](terminal.md#security) does.
+- Without `Wrap`: icons, manifest, service worker, `/static/`, `/sounds/`, the themes
+  and `/artifact-preview`. They hold nothing private and change nothing. Previews of
+  apps listen on ports of their own and have their own check (`internal/preview/proxy.go`).
+
+**Names (DNS rebinding).** A website can point its own name at this computer, and then
+counts as the same origin. So without a token only known names are accepted:
+
+| | Accepted `Host` |
+|---|---|
+| No token | localhost, loopback addresses, the configured host |
+| No token, `--insecure` | also every IP address, the computer's name, `name.local` and its Tailscale name |
+| Token | every name, because a browser has no cookie for the foreign one |
+
+Any other name is refused with a page (plain text for scripts) that says what to do.
+The log names each refused name once, up to 20 of them.
 
 Tailscale Serve is only configured when `PI_WEB_TOKEN` is set. Serve proxies the
 tailnet to the loopback server, so allowlisting its hostname for tokenless access
@@ -506,7 +525,7 @@ the first one itself, and a client cannot make it leave that out. This needs no
 clean-up and no record of what was published, and also covers rules the user made.
 Another proxy in front of a pi-web without a token is refused too.
 
-- `--insecure` turns this off, like the `Host` check.
+- `--insecure` turns this off. The names above are still checked.
 - A raw TCP forward (`tailscale serve --tcp`) adds no headers and cannot be
   recognized. pi-web never makes one.
 - pi-web does not take its address back when it stops. A restart and an update stop
