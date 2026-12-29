@@ -24,6 +24,10 @@ type ChatSender interface {
 	SetModel(ctx context.Context, sessionID, sessionPath, provider, modelID string) error
 	SetThinkingLevel(ctx context.Context, sessionID, sessionPath, level string) error
 	Abort(ctx context.Context, sessionID string) error
+	// StartBash reserves the session for a shell command and returns the
+	// function that runs it to its end (see workers.Manager).
+	StartBash(sessionID, sessionPath string, request workers.BashCommand) (started workers.BashCommand, run func(context.Context) workers.BashCommand, err error)
+	StopBash(sessionID string)
 	// StartCompaction reserves the session for a manual compaction and
 	// returns the function that runs it to the end (see workers.Manager).
 	StartCompaction(sessionID, sessionPath, customInstructions string) (run func(context.Context) workers.Compaction, err error)
@@ -310,6 +314,9 @@ func (s *Server) handleWorkerStatus(w http.ResponseWriter, r *http.Request) {
 		status.ExtensionStatuses = workerStatus.ExtensionStatuses
 		status.Compaction = workerStatus.Compaction
 		status.LastCompacted = workerStatus.LastCompacted
+		status.Bash = workerStatus.Bash
+		status.LastBashID = workerStatus.LastBashID
+		status.BashOnly = workerStatus.BashOnly && !status.External
 	}
 	writeJSON(w, 0, status)
 }

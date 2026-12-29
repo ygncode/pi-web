@@ -87,6 +87,9 @@ func (s *Server) recomputeAndBroadcastStatus(sessionID string) {
 	_, was := s.lastKnown[sessionID]
 	if now == was {
 		s.lastKnownMu.Unlock()
+		if now {
+			s.noteResponseEndedBesideBash(sessionID)
+		}
 		return
 	}
 	if now {
@@ -103,28 +106,10 @@ func (s *Server) recomputeAndBroadcastStatus(sessionID string) {
 	// clients learn the response is ready even when the tab is closed
 	// or the device is locked. Scheduled runs get a schedule-specific push
 	// (shown even in the foreground) instead of the generic one.
-	// A busy period that was only a manual compaction produced no response.
-	compactionOnly := was && !now && s.endedCompactionOnly(sessionID)
-	// Hubs hear of it too, also from a headless pi-web, which has no push itself.
-	if was && !now && !compactionOnly && !s.disableBackgroundJobs {
-		if name, ok := s.scheduleNameForSession(sessionID); ok {
-			s.startTask(func(context.Context) {
-				neverStarted := s.scheduleStartError(sessionID) != ""
-				s.runEnds.add(runEnd{SessionID: sessionID, Schedule: name, NeverStarted: neverStarted})
-				s.push.NotifyScheduleDone(name, sessionID, neverStarted)
-			})
-		} else {
-			s.startTask(func(context.Context) {
-				// Writing the file of a new session counts as running for a moment.
-				if s.cache != nil {
-					if resolved, err := s.cache.Resolve(s.sessionsDir, sessionID); err == nil && !hasMessage(resolved.Session) {
-						return
-					}
-				}
-				s.runEnds.add(runEnd{SessionID: sessionID})
-				s.push.NotifyDone(sessionID)
-			})
-		}
+	// A busy period that was only a manual compaction or a shell command
+	// produced no response.
+	if was && !now && !s.endedWithoutResponse(sessionID) {
+		s.notifyResponseDone(sessionID)
 	}
 
 	// Transition running → idle is also the cue for the autonomous queue
@@ -133,4 +118,30 @@ func (s *Server) recomputeAndBroadcastStatus(sessionID string) {
 	if was && !now && s.queueDrainer != nil {
 		s.queueDrainer.kick(sessionID)
 	}
+}
+
+// notifyResponseDone tells this pi-web's subscribed browsers, and its hubs, also
+// from a headless pi-web, which has no push itself.
+func (s *Server) notifyResponseDone(sessionID string) {
+	if s.disableBackgroundJobs {
+		return
+	}
+	if name, ok := s.scheduleNameForSession(sessionID); ok {
+		s.startTask(func(context.Context) {
+			neverStarted := s.scheduleStartError(sessionID) != ""
+			s.runEnds.add(runEnd{SessionID: sessionID, Schedule: name, NeverStarted: neverStarted})
+			s.push.NotifyScheduleDone(name, sessionID, neverStarted)
+		})
+		return
+	}
+	s.startTask(func(context.Context) {
+		// Writing the file of a new session counts as running for a moment.
+		if s.cache != nil {
+			if resolved, err := s.cache.Resolve(s.sessionsDir, sessionID); err == nil && !hasMessage(resolved.Session) {
+				return
+			}
+		}
+		s.runEnds.add(runEnd{SessionID: sessionID})
+		s.push.NotifyDone(sessionID)
+	})
 }

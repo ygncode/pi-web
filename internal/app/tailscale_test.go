@@ -258,3 +258,34 @@ exit 2
 		t.Fatalf("tailscale serve was run after overall deadline")
 	}
 }
+
+func TestRemoveTailscaleServeOnlyRemovesItsOwnRule(t *testing.T) {
+	const ownRule = `{"TCP":{"31420":{"HTTPS":true}},"Web":{"macbook.tailnet.ts.net:31420":{"Handlers":{"/":{"Proxy":"http://127.0.0.1:31420"}}}}}`
+	for name, tc := range map[string]struct{ status, want string }{
+		"own rule":     {ownRule, "serve --https=31420 off"},
+		"another rule": {strings.ReplaceAll(ownRule, "127.0.0.1:31420", "127.0.0.1:9000"), ""},
+		"no rule":      {`{}`, ""},
+	} {
+		t.Run(name, func(t *testing.T) {
+			dir := t.TempDir()
+			logPath := filepath.Join(dir, "tailscale-args.log")
+			writeFakeTailscale(t, dir, `#!/bin/sh
+if [ "$2" = "status" ]; then
+  printf '%s\n' '`+tc.status+`'
+  exit 0
+fi
+printf '%s\n' "$*" > "`+logPath+`"
+`)
+			if err := removeTailscaleServe(context.Background(), "31420"); err != nil {
+				t.Fatal(err)
+			}
+			got, err := os.ReadFile(logPath)
+			if err != nil && !os.IsNotExist(err) {
+				t.Fatal(err)
+			}
+			if strings.TrimSpace(string(got)) != tc.want {
+				t.Fatalf("tailscale args = %q, want %q", got, tc.want)
+			}
+		})
+	}
+}

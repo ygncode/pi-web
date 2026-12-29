@@ -30,6 +30,9 @@ type TitleInputs struct {
 	// UserMsgCount is the number of user messages seen, used to detect new turns
 	// for re-titling.
 	UserMsgCount int
+	// TitledUserMsgCount is how many of them came before the last auto-title, so
+	// that a restart does not title the same message again.
+	TitledUserMsgCount int
 }
 
 // ReadTitleInputs scans a session JSONL file for the auto-titler's inputs. It
@@ -66,6 +69,9 @@ func ReadTitleInputs(path string) (TitleInputs, error) {
 			if raw.Name != "" {
 				sessionInfoName = raw.Name
 				sessionInfoAuto = raw.AutoTitle
+				if raw.AutoTitle {
+					out.TitledUserMsgCount = out.UserMsgCount
+				}
 			}
 		case "message":
 			if raw.Message == nil || raw.Message.Role != "user" {

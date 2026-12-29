@@ -535,6 +535,44 @@ export default {
     'Neu geladen: Diese Sitzung verwendet jetzt die aktuellen Einstellungen von pi.',
   'composer.reloadBlocked':
     'Warten Sie, bis die aktuelle Antwort abgeschlossen ist, und laden Sie dann neu.',
+  'command.mode': 'Wird als Befehl ausgeführt.',
+  'command.modeShared': 'pi sieht die Ausgabe mit deiner nächsten Nachricht.',
+  'command.modeNotShared': 'pi sieht sie nicht.',
+  'command.sendAsMessage': 'Als Nachricht senden',
+  'command.messageMode': 'Wird als Nachricht gesendet. Wird nicht ausgeführt.',
+  'command.changeToCommand': 'In Befehl umwandeln',
+  'command.mayHaveRun':
+    'Es kam keine Antwort zurück. Möglicherweise wurde dies bereits ausgeführt: Prüfe das zuerst.',
+  'command.run': 'Befehl ausführen',
+  'command.status': 'Befehl läuft',
+  'command.running': 'Läuft…',
+  'command.stop': 'Befehl stoppen',
+  'command.stopShort': 'Stoppen',
+  'command.stopping': 'Wird gestoppt…',
+  'command.stopped': 'Gestoppt',
+  'command.stoppedBeforeStart': 'Vor dem Start gestoppt',
+  'command.stopFailed': 'Befehl konnte nicht gestoppt werden: {error}',
+  'command.exitCode': 'Exit-Code {code}',
+  'command.failed': 'Befehl konnte nicht ausgeführt werden: {error}',
+  'command.noOutput': 'Keine Ausgabe',
+  'command.notShared': 'pi sieht das nicht',
+  'command.showEarlier': 'Frühere Zeilen anzeigen ({count})',
+  'command.showAll': 'Gesamte Ausgabe anzeigen',
+  'command.showLess': 'Weniger anzeigen',
+  'command.truncated': 'Nur das Ende der Ausgabe wurde behalten.',
+  'command.truncatedWithPath':
+    'Nur das Ende der Ausgabe wurde behalten. Vollständige Ausgabe: {path}',
+  'command.truncatedWithError':
+    'Nur das Ende der Ausgabe wurde behalten. Der Rest konnte nicht gespeichert werden: {error}',
+  'command.noAttachments':
+    'Ein Befehl kann keine Anhänge enthalten. Entferne sie oder sende ihn als Nachricht.',
+  'command.alreadyRunning': 'Es läuft bereits ein Befehl. Stoppe ihn zuerst.',
+  'command.blockedCompacting': 'Der Kontext wird gerade komprimiert. Führe den Befehl danach aus.',
+  'command.blockedExternal':
+    'Diese Sitzung läuft in einem Terminal. Führe den Befehl dort aus oder warte, bis dieser Lauf beendet ist.',
+  'command.needsUpdate':
+    'Dieser Rechner benötigt eine neuere Version von pi-web, um Befehle auszuführen. Aktualisiere pi-web zuerst.',
+  'command.blocksThis': 'Ein Befehl läuft. Stoppe ihn oder warte, bis er fertig ist.',
   'composer.compactCannotCancel':
     'Diese pi-Version kann eine Komprimierung nicht abbrechen (erforderlich ist pi 0.85.0 oder neuer). Sie wird von selbst abgeschlossen.',
   'composer.queuedBehindCompaction':
@@ -709,6 +747,32 @@ export default {
   'settings.catSleep': 'Schlaferinnerung (Minuten)',
   'settings.catSleepHint': 'Wie lange die schläfrige Katze bleibt, bevor sie sperrt.',
 
+  'previews.title': 'Vorschau',
+  'previews.name': 'Vorschau laufender Apps',
+  'previews.hint':
+    'Öffne eine App, die auf demselben Computer wie pi-web läuft, z. B. einen Dev-Server, in deinem Browser.',
+  'previews.access':
+    'Sie lässt sich auf all deinen Geräten öffnen, aber nur innerhalb deines Tailscale-Netzwerks und nur, wenn du bei pi-web angemeldet bist.',
+  'previews.localOnly':
+    'Sie lässt sich nur auf diesem Computer öffnen. Deine anderen Geräte benötigen Tailscale und ein Zugriffstoken.',
+  'previews.openNow': 'Jetzt geöffnet',
+  'previews.empty': 'Noch keine Vorschau. Gib den Port ein, auf dem deine App läuft.',
+  'previews.port': 'Port',
+  'previews.add': 'Hinzufügen',
+  'previews.untitled': 'App auf Port {port}',
+  'previews.running': 'Läuft auf Port {port}',
+  'previews.stopped': 'Läuft nicht, Port {port}',
+  'previews.open': 'Öffnen',
+  'previews.openNamed': '{name} öffnen',
+  'previews.close': 'Schließen',
+  'previews.closeNamed': '{name} schließen',
+  'previews.closeAll': 'Alle schließen',
+  'previews.errorOff': 'Die Vorschau ist deaktiviert.',
+  'previews.errorBadPort': 'Gib einen Port zwischen 1 und 65535 ein.',
+  'previews.errorOwnPort': 'Dieser Port gehört zu pi-web. Gib den Port deiner App ein.',
+  'previews.errorNoPort': 'Es sind zu viele Vorschauen geöffnet. Schließe zuerst eine.',
+  'previews.errorAddress': 'Tailscale konnte dieser App keine Adresse zuweisen: {error}',
+
   'settings.mcpServers': 'MCP-Server',
   'settings.mcpIntro':
     'Model Context Protocol-Server geben pi zusätzliche Tools. Dies sind deine Server auf Benutzerebene, verfügbar in jedem Projekt.',
@@ -878,6 +942,13 @@ export default {
   'version.sessionsStopped': 'Laufende Sitzungen, die gestoppt werden: {count}.',
   'version.sessionsUnknown':
     'Laufende Sitzungen konnten nicht geprüft werden. Alle noch laufenden werden gestoppt.',
+  'version.terminalsEnded': 'Offene Terminals, die beendet werden: {count}.',
+  'version.terminalsUnknown':
+    'Offene Terminals konnten nicht geprüft werden. Alle noch offenen werden beendet.',
+  'version.terminalOpened':
+    'Nicht aktualisiert: Inzwischen wurde ein Terminal geöffnet. Aktualisiere erneut, um es zu beenden.',
+  'version.installedTerminalOpened':
+    '{version} ist installiert, aber pi-web wurde nicht neu gestartet: Inzwischen wurde ein Terminal geöffnet. Ein Neustart beendet es.',
   'version.noService':
     'pi-web läuft nicht als Dienst. Nach dem Neustart bleibt es aus, bis du es auf seinem Rechner wieder startest.',
   'version.serviceUnknown':

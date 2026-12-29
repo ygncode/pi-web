@@ -28,6 +28,7 @@ import { setupChatSubmission } from './chat-submit.js';
 import { isSameMessage, setupSteerQueue, wasSaid } from './steer-queue.js';
 import { QueueStore } from './queue-store.svelte.js';
 import { createChatSelectorLoaders } from './selector-loaders.js';
+import { sessionRuntime } from '../../../session/session-runtime.js';
 import { showToast } from '../../../shared/toast.js';
 import { t } from '../../../shared/i18n.js';
 
@@ -158,8 +159,15 @@ export function runChatComposer({
         toolbar.setHasDraft(hasDraft);
         draft?.changed(hasDraft);
       },
+      setCommandDraft: (command) => {
+        const changesMode = !command !== !toolbar.commandDraft;
+        toolbar.setCommandDraft(command);
+        // The text box has another height in command mode.
+        if (changesMode) void tick().then(() => autoResizeTextarea());
+      },
+      setMessageDraft: toolbar.setMessageDraft,
     });
-    const { updateSendEnabled } = sendState;
+    const { updateSendEnabled, getDraftMode, setDraftMode } = sendState;
     let submission = null;
     let steerQueue = null;
 
@@ -207,6 +215,7 @@ export function runChatComposer({
         text: textarea?.value || '',
         files: attachments.files(),
         textAttachments: attachments.textAttachments(),
+        ...getDraftMode(),
       }),
       receive: (returned, { wasBeingSent = false, lostImages = 0 } = {}) => {
         addDraftToComposer(returned, {
@@ -214,10 +223,16 @@ export function runChatComposer({
           attachments,
           autoResizeTextarea,
           updateSendEnabled,
+          getDraftMode,
+          setDraftMode,
         });
-        if (!wasBeingSent && !lostImages) return;
+        // The line above the text says it too, but only while it is a command.
+        const needsRunWarning = getDraftMode().mayHaveRun && !toolbar.commandDraft;
+        const isUnsureMessage = wasBeingSent && !returned.isCommand;
+        if (!isUnsureMessage && !lostImages && !needsRunWarning) return;
         const wasAtBottom = isAtBottom({ documentImpl: document, windowImpl: window });
-        if (wasBeingSent) toolbar.addDraftNotice(t('composer.draftWasBeingSent'));
+        if (needsRunWarning) toolbar.addDraftNotice(t('command.mayHaveRun'));
+        if (isUnsureMessage) toolbar.addDraftNotice(t('composer.draftWasBeingSent'));
         if (lostImages) {
           toolbar.addDraftNotice(t('composer.draftImagesLost', { count: lostImages }));
         }
@@ -230,6 +245,7 @@ export function runChatComposer({
       },
       // In the chat since then, or in the queue.
       wasDelivered: async (sent) => {
+        if (sent.commandId) return submission.hasCommandStarted(sent.commandId);
         if (wasSaid(liveEntries(), sent)) return true;
         const queue = await queueApi?.list().catch(() => null);
         if (queue?.items?.some((item) => isSameMessage(item.message, sent.message))) return true;
@@ -239,6 +255,8 @@ export function runChatComposer({
     });
     const startSendingDraft = (sending, message) =>
       startSend(draftOwner, sending, { message, lastEntryId: liveEntries().at(-1)?.id });
+    const startSendingCommand = (sending, commandId) =>
+      startSend(draftOwner, sending, { commandId });
     disposers.push(() => {
       draft.close();
       attachments.dispose();
@@ -273,16 +291,25 @@ export function runChatComposer({
       isRunning: () => toolbar.isRunning,
       isExternalRun: () => toolbar.externalRun,
       isCompacting: () => !!compaction?.isCompacting,
+      isCommandRunning: () => toolbar.isCommandRunning,
+      isMessageDraft: () => toolbar.isMessageDraft,
       requestCompaction: (instructions) => compaction?.request(instructions) ?? false,
       onReloaded: () => _slashSelectorApi?.forgetCommands?.(),
       queueDraft: () => steerQueue?.enqueueFromComposer(),
       startSend: startSendingDraft,
+      startSendCommand: startSendingCommand,
       returnDraft: (unsent) => returnDraft(draftOwner, unsent),
       FormDataImpl: FormData,
       CustomEventImpl: CustomEvent,
     });
 
     disposers.push(submission.dispose);
+    toolbar.changeToCommand = () => {
+      setDraftMode({ ...getDraftMode(), isCommand: true });
+      updateSendEnabled();
+      textarea.focus();
+    };
+    toolbar.sendAsMessage = () => void submission.submitDraft({ asMessage: true });
 
     const askQuestionHandlers = setupAskQuestionHandlers({
       documentImpl: document,
@@ -324,6 +351,7 @@ export function runChatComposer({
       setOwnRun: toolbar.setOwnRun,
       setExtensionStatuses: extensionStatusStore?.replace,
       setCompaction: compaction?.applyStatus,
+      setCommands: (commands) => sessionRuntime.commands?.apply(commands),
       setStartError: toolbar.setStartError,
       getWorkerModelUpdate: () => onWorkerModelUpdate,
       setIntervalImpl: setInterval,

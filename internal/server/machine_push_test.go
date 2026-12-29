@@ -115,14 +115,14 @@ func followRuns(hub *Server, push *PushManager) {
 }
 
 // countingRunEnds serves remote and counts the open /api/run-ends streams.
-func countingRunEnds(t *testing.T, remote *Server) (url string, open func() int) {
+func countingRunEnds(t *testing.T, remote *Server) (srv *httptest.Server, open func() int) {
 	t.Helper()
 	streams := make(chan int, 1)
 	streams <- 0
 	add := func(n int) { streams <- <-streams + n }
 	mux := http.NewServeMux()
 	remote.Register(mux)
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	srv = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == runEndsPath {
 			add(1)
 			defer add(-1)
@@ -130,13 +130,13 @@ func countingRunEnds(t *testing.T, remote *Server) (url string, open func() int)
 		mux.ServeHTTP(w, r)
 	}))
 	t.Cleanup(srv.Close)
-	return srv.URL, func() int { n := <-streams; streams <- n; return n }
+	return srv, func() int { n := <-streams; streams <- n; return n }
 }
 
 func TestRunsOfAMachineArePushedByTheHub(t *testing.T) {
 	remote, _ := startPiWeb(t, remoteToken, nil)
-	url, open := countingRunEnds(t, remote)
-	hub, _ := startHub(t, url)
+	srv, open := countingRunEnds(t, remote)
+	hub, _ := startHub(t, srv.URL)
 	push, pushes := readablePushes(t)
 	remote.runEnds.now = func() time.Time { return time.Now().Add(-10 * time.Second) }
 	remote.runEnds.add(runEnd{SessionID: "before.jsonl"})
@@ -164,13 +164,11 @@ func TestRunsOfAMachineArePushedByTheHub(t *testing.T) {
 
 func TestAnInterruptionLosesAndRepeatsNothing(t *testing.T) {
 	remote, _ := startPiWeb(t, remoteToken, nil)
-	mux := http.NewServeMux()
-	remote.Register(mux)
-	srv := httptest.NewServer(mux)
-	t.Cleanup(srv.Close) // after the hub's shutdown, which ends its stream
+	srv, open := countingRunEnds(t, remote)
 	hub, _ := startHub(t, srv.URL)
 	push, pushes := readablePushes(t)
 	followRuns(hub, push)
+	eventually(t, "the hub to connect", func() bool { return open() == 1 })
 	remote.runEnds.add(runEnd{SessionID: "a.jsonl"})
 	expectPush(t, pushes, readyOn("pirc", "pirc", "a.jsonl"))
 
@@ -186,8 +184,8 @@ func TestAnInterruptionLosesAndRepeatsNothing(t *testing.T) {
 
 func TestTheHubConnectsOnlyForSubscribedBrowsers(t *testing.T) {
 	remote, _ := startPiWeb(t, remoteToken, nil)
-	url, open := countingRunEnds(t, remote)
-	hub, _ := startHub(t, url)
+	srv, open := countingRunEnds(t, remote)
+	hub, _ := startHub(t, srv.URL)
 	push, _ := readablePushes(t)
 	var endpoint string
 	var sub pushSub
@@ -223,8 +221,8 @@ func TestTheHubConnectsOnlyForSubscribedBrowsers(t *testing.T) {
 
 func TestAHubWithoutATokenDoesNotFollowMachines(t *testing.T) {
 	remote, _ := startPiWeb(t, remoteToken, nil)
-	url, open := countingRunEnds(t, remote)
-	hub, _ := startHub(t, url)
+	srv, open := countingRunEnds(t, remote)
+	hub, _ := startHub(t, srv.URL)
 	hub.auth = auth.New("")
 	push, _ := readablePushes(t)
 	followRuns(hub, push)
@@ -329,9 +327,12 @@ func TestRunEndsForAHubThatWasAway(t *testing.T) {
 	now = now.Add(runEndMaxAge)
 	remote.runEnds.add(runEnd{SessionID: "twice.jsonl"})
 	remote.runEnds.add(runEnd{SessionID: "again.jsonl"})
+	remote.runEnds.add(runEnd{SessionID: "command.jsonl"})
 	remote.runEnds.add(runEnd{SessionID: "twice.jsonl"})
 	remote.lastKnownMu.Lock()
 	remote.lastKnown["again.jsonl"] = struct{}{}
+	remote.lastKnown["command.jsonl"] = struct{}{}
+	remote.withoutResponse = map[string]bool{"command.jsonl": true}
 	remote.lastKnownMu.Unlock()
 	now = now.Add(2 * time.Second)
 
@@ -342,11 +343,14 @@ func TestRunEndsForAHubThatWasAway(t *testing.T) {
 	want := fmt.Sprintf(`:ok
 
 event: run-end
-data: {"epoch":%q,"seq":4,"sessionId":"twice.jsonl","ageMs":2000}
+data: {"epoch":%[1]q,"seq":4,"sessionId":"command.jsonl","ageMs":2000}
+
+event: run-end
+data: {"epoch":%[1]q,"seq":5,"sessionId":"twice.jsonl","ageMs":2000}
 
 `, remote.runEnds.epoch)
 	if w.Body.String() != want {
-		t.Fatalf("stream = %q, want only the last end of twice.jsonl: %q", w.Body, want)
+		t.Fatalf("stream = %q, want one end each of command.jsonl and twice.jsonl: %q", w.Body, want)
 	}
 
 	for range 3 * maxRunEnds {
@@ -449,6 +453,32 @@ func TestWhatCountsAsARunEnd(t *testing.T) {
 		c.waitIdle(t)
 		run(t, c) // a response after it, so that there is something to wait for
 		eventually(t, "the response's end", func() bool { return len(ends(c)) > 0 })
+		c.Shutdown()
+		if got := ends(c); len(got) != 1 {
+			t.Fatalf("ends = %+v, want only the response", got)
+		}
+	})
+	t.Run("a shell command only for the response beside it", func(t *testing.T) {
+		c := newCompactServer(t)
+		c.runEnds = newRunEnds(time.Now)
+		command := func(during func()) {
+			before := len(c.pi.seenCommands())
+			c.post(t, "/api/bash", `{"command":"npm run dev"}`)
+			eventually(t, "the command runs", func() bool { return len(c.pi.seenCommands()) > before })
+			c.recomputeAndBroadcastStatus(c.id)
+			during()
+			c.post(t, "/api/bash/stop", "")
+			eventually(t, "the session is idle", func() bool { return c.chatSender.Status(c.id).State == workers.WorkerStateIdle })
+			c.recomputeAndBroadcastStatus(c.id)
+		}
+		command(func() {})
+		command(func() {
+			c.pi.setRunning(true)
+			c.recomputeAndBroadcastStatus(c.id)
+			c.pi.setRunning(false)
+			c.recomputeAndBroadcastStatus(c.id)
+			eventually(t, "the response's end while the command runs", func() bool { return len(ends(c)) > 0 })
+		})
 		c.Shutdown()
 		if got := ends(c); len(got) != 1 {
 			t.Fatalf("ends = %+v, want only the response", got)

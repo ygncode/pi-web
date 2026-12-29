@@ -2,6 +2,7 @@ import { showToast } from '../../../shared/toast.js';
 import { t } from '../../../shared/i18n.js';
 import { addDraftToComposer } from './draft-store.js';
 import { COMPACTING_STATUS_CLASS } from './chat-toolbar-state.svelte.js';
+import { parseBashCommand } from './bash-command.js';
 import { isReloadCommand, parseCompactCommand } from './slash-command.js';
 
 export function setupChatSubmission({
@@ -19,6 +20,8 @@ export function setupChatSubmission({
   isRunning = () => false,
   isExternalRun = () => false,
   isCompacting = () => false,
+  isCommandRunning = () => false,
+  isMessageDraft = () => false,
   requestCompaction = async () => false,
   onReloaded = () => {},
   queueDraft = () => {},
@@ -27,6 +30,7 @@ export function setupChatSubmission({
   notify = (message) => showToast(message, { duration: 4000 }),
   // Keeps the draft in case the app dies before the answer, see draft-store.js.
   startSend = () => () => {},
+  startSendCommand = () => () => {},
   // Takes back a draft that was not sent, also after this composer is gone.
   returnDraft = (draft) =>
     addDraftToComposer(draft, { textarea, attachments, autoResizeTextarea, updateSendEnabled }),
@@ -112,7 +116,7 @@ export function setupChatSubmission({
       const data = await response.json();
       isRefused = !response.ok;
       if (reload && response.status === 409) {
-        notify(t('composer.reloadBlocked'));
+        notify(t(isCommandRunning() ? 'command.blocksThis' : 'composer.reloadBlocked'));
         void refreshWorkerStatus();
         return false;
       }
@@ -148,9 +152,58 @@ export function setupChatSubmission({
     }
   }
 
+  // The status names the last command that started, also when it is over already.
+  async function hasCommandStarted(id) {
+    try {
+      const response = await chatApi.getWorkerStatus(sessionId);
+      return response.ok && (await response.json()).lastBashId === id;
+    } catch {
+      return false;
+    }
+  }
+
+  // 'started', 'refused', or 'unknown': the answer got lost, so it may have run.
+  async function runCommand(command, id) {
+    let response = null;
+    let data = {};
+    try {
+      response = await chatApi.runBash(sessionId, { ...command, id });
+      data = await response.json().catch(() => ({}));
+    } catch {
+      // No answer.
+    }
+    // A proxy in between, also our own hub, can lose the answer as well.
+    const isAnswered =
+      response &&
+      (response.ok || (data.error && data.code !== 'machine_offline') || response.status < 500);
+    if (!isAnswered && !(await hasCommandStarted(id))) {
+      notify(t('command.mayHaveRun'));
+      return 'unknown';
+    }
+    if (isAnswered && !response.ok) {
+      const reasons = {
+        bash: 'command.alreadyRunning',
+        compacting: 'command.blockedCompacting',
+        external: 'command.blockedExternal',
+      };
+      const reason =
+        response.status === 404 && !data.error ? 'command.needsUpdate' : reasons[data.reason];
+      notify(reason ? t(reason) : t('command.failed', { error: data.error || response.status }));
+      return 'refused';
+    }
+    if (disposed) return 'started';
+    if (data.bash) {
+      windowImpl.dispatchEvent(new CustomEventImpl('pi-command-started', { detail: data.bash }));
+    }
+    void refreshWorkerStatus();
+    return 'started';
+  }
+
   // While a run is active the draft is queued for after it, unless the user asks
   // to steer: then it is sent now and the server folds it into the active turn.
-  async function submitDraft({ steer = false } = {}) {
+  // A command runs at once, also beside a response, as in pi's terminal. Only here:
+  // a queued message or an answer that starts with "!" stays a message.
+  async function submitDraft({ steer = false, asMessage = false } = {}) {
     const typed = textarea.value.trim();
     const filesToSend = attachments.files().slice();
     const textAttachmentsToSend = attachments.textAttachments().slice();
@@ -163,6 +216,27 @@ export function setupChatSubmission({
     }
     if (isReloadCommand(typed) && textAttachmentsToSend.length + filesToSend.length > 0) {
       notify(t('composer.reloadNoAttachments'));
+      return;
+    }
+    const command = asMessage || isMessageDraft() ? null : parseBashCommand(typed);
+    if (command) {
+      if (textAttachmentsToSend.length + filesToSend.length > 0) {
+        notify(t('command.noAttachments'));
+        return;
+      }
+      // Not crypto.randomUUID(): browsers have it only on https.
+      const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+      // Until there is an answer, it may have run.
+      const endSend = startSendCommand({ text: typed, isCommand: true, mayHaveRun: true }, id);
+      textarea.value = '';
+      autoResizeTextarea();
+      updateSendEnabled();
+      const outcome = await runCommand(command, id);
+      const isUnknown = outcome === 'unknown';
+      endSend({ mayHaveArrived: isUnknown });
+      if (outcome !== 'started') {
+        returnDraft({ text: typed, isCommand: true, mayHaveRun: isUnknown });
+      }
       return;
     }
     const message = attachments.composeMessage(typed);
@@ -200,6 +274,7 @@ export function setupChatSubmission({
 
   return {
     submitDraft,
+    hasCommandStarted,
     sendChatMessage,
     setRefreshWorkerStatus: (fn) => {
       refreshWorkerStatus = typeof fn === 'function' ? fn : async () => {};

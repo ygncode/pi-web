@@ -142,6 +142,9 @@ func (s *Server) handleUpdateArchive(w http.ResponseWriter, r *http.Request) {
 		if s.archiveCache != nil {
 			s.archiveCache.Forget(id)
 		}
+		if body.Action != "unarchive" {
+			s.closeSessionPreviews(id)
+		}
 		if body.Action == "delete" {
 			s.deleteSessionRows(id)
 		}

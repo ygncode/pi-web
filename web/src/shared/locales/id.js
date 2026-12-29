@@ -527,6 +527,44 @@ export default {
     '/reload tidak dapat membawa lampiran. Hapus lampiran, atau kirim terlebih dahulu.',
   'composer.reloaded': 'Dimuat ulang: sesi ini sekarang menggunakan pengaturan pi saat ini.',
   'composer.reloadBlocked': 'Tunggu hingga respons saat ini selesai, lalu muat ulang.',
+  'command.mode': 'Berjalan sebagai perintah.',
+  'command.modeShared': 'pi akan melihat output-nya bersama pesan Anda berikutnya.',
+  'command.modeNotShared': 'pi tidak melihatnya.',
+  'command.sendAsMessage': 'Kirim sebagai pesan',
+  'command.messageMode': 'Dikirim sebagai pesan. Tidak akan dijalankan.',
+  'command.changeToCommand': 'Ubah menjadi perintah',
+  'command.mayHaveRun':
+    'Tidak ada jawaban yang diterima. Perintah ini mungkin sudah berjalan: periksa dahulu.',
+  'command.run': 'Jalankan perintah',
+  'command.status': 'perintah sedang berjalan',
+  'command.running': 'Berjalan…',
+  'command.stop': 'Hentikan perintah',
+  'command.stopShort': 'Hentikan',
+  'command.stopping': 'Menghentikan…',
+  'command.stopped': 'Dihentikan',
+  'command.stoppedBeforeStart': 'Dihentikan sebelum dimulai',
+  'command.stopFailed': 'Tidak dapat menghentikan perintah: {error}',
+  'command.exitCode': 'Kode keluar {code}',
+  'command.failed': 'Tidak dapat menjalankan perintah: {error}',
+  'command.noOutput': 'Tidak ada output',
+  'command.notShared': 'pi tidak melihat ini',
+  'command.showEarlier': 'Tampilkan baris sebelumnya ({count})',
+  'command.showAll': 'Tampilkan semua output',
+  'command.showLess': 'Tampilkan lebih sedikit',
+  'command.truncated': 'Hanya bagian akhir output yang disimpan.',
+  'command.truncatedWithPath': 'Hanya bagian akhir output yang disimpan. Output lengkap: {path}',
+  'command.truncatedWithError':
+    'Hanya bagian akhir output yang disimpan. Sisanya tidak dapat disimpan: {error}',
+  'command.noAttachments':
+    'Perintah tidak dapat menyertakan lampiran. Hapus lampiran, atau kirim sebagai pesan.',
+  'command.alreadyRunning': 'Sebuah perintah sudah berjalan. Hentikan terlebih dahulu.',
+  'command.blockedCompacting':
+    'Konteks sedang dipadatkan. Jalankan perintah setelah proses itu selesai.',
+  'command.blockedExternal':
+    'Sesi ini sedang berjalan di terminal. Jalankan perintah di sana, atau setelah proses tersebut berakhir.',
+  'command.needsUpdate':
+    'Mesin ini memerlukan pi-web versi lebih baru untuk menjalankan perintah. Perbarui terlebih dahulu.',
+  'command.blocksThis': 'Sebuah perintah sedang berjalan. Hentikan atau tunggu hingga selesai.',
   'composer.compactCannotCancel':
     'Versi pi ini tidak dapat membatalkan pemadatan (memerlukan pi 0.85.0 atau lebih baru). Pemadatan akan selesai dengan sendirinya.',
   'composer.queuedBehindCompaction':
@@ -697,6 +735,33 @@ export default {
   'settings.catSleep': 'Pengingat tidur (menit)',
   'settings.catSleepHint': 'Berapa lama kucing yang mengantuk bertahan sebelum mengunci.',
 
+  'previews.title': 'Pratinjau',
+  'previews.name': 'Pratinjau aplikasi yang sedang berjalan',
+  'previews.hint':
+    'Buka aplikasi yang berjalan di komputer yang sama dengan pi-web, misalnya server pengembangan, di browser Anda.',
+  'previews.access':
+    'Aplikasi terbuka di semua perangkat Anda, tetapi hanya di dalam jaringan Tailscale Anda dan hanya saat Anda masuk ke pi-web.',
+  'previews.localOnly':
+    'Aplikasi hanya terbuka di komputer tersebut. Perangkat Anda yang lain memerlukan Tailscale dan token akses.',
+  'previews.openNow': 'Sedang terbuka',
+  'previews.empty': 'Belum ada pratinjau. Masukkan port yang digunakan aplikasi Anda.',
+  'previews.port': 'Port',
+  'previews.add': 'Tambah',
+  'previews.untitled': 'Aplikasi di port {port}',
+  'previews.running': 'Berjalan di port {port}',
+  'previews.stopped': 'Tidak berjalan, port {port}',
+  'previews.open': 'Buka',
+  'previews.openNamed': 'Buka {name}',
+  'previews.close': 'Tutup',
+  'previews.closeNamed': 'Tutup {name}',
+  'previews.closeAll': 'Tutup semua',
+  'previews.errorOff': 'Pratinjau dinonaktifkan.',
+  'previews.errorBadPort': 'Masukkan port antara 1 dan 65535.',
+  'previews.errorOwnPort': 'Port ini milik pi-web. Masukkan port aplikasi Anda.',
+  'previews.errorNoPort':
+    'Terlalu banyak pratinjau yang terbuka. Tutup salah satu terlebih dahulu.',
+  'previews.errorAddress': 'Tailscale tidak dapat memberikan alamat untuk aplikasi ini: {error}',
+
   'settings.mcpServers': 'Server MCP',
   'settings.mcpIntro':
     'Server Model Context Protocol memberi pi alat tambahan. Ini adalah server level pengguna Anda, tersedia di setiap proyek.',
@@ -864,6 +929,13 @@ export default {
   'version.sessionsStopped': 'Sesi berjalan yang akan dihentikan: {count}.',
   'version.sessionsUnknown':
     'Tidak dapat memeriksa sesi yang berjalan. Sesi apa pun yang sedang berjalan akan dihentikan.',
+  'version.terminalsEnded': 'Terminal terbuka yang akan diakhiri: {count}.',
+  'version.terminalsUnknown':
+    'Tidak dapat memeriksa terminal yang terbuka. Terminal apa pun yang terbuka akan diakhiri.',
+  'version.terminalOpened':
+    'Tidak diperbarui: ada terminal yang dibuka sementara itu. Perbarui lagi untuk mengakhirinya.',
+  'version.installedTerminalOpened':
+    '{version} sudah terpasang, tetapi pi-web belum dimulai ulang: ada terminal yang dibuka sementara itu. Memulai ulang akan mengakhirinya.',
   'version.noService':
     'pi-web tidak berjalan sebagai layanan. Setelah dimulai ulang, pi-web tetap mati sampai Anda menjalankannya lagi di mesinnya.',
   'version.serviceUnknown':

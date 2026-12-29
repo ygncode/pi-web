@@ -126,8 +126,9 @@ func (s *Server) handleRunEnds(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// stillFinished keeps each session's last end, and none of a session that runs
-// again: "Response ready" would be wrong by now.
+// stillFinished keeps each session's last end, and none of a session that works on
+// a response again: "Response ready" would be wrong by now. A shell command or a
+// compaction does not take a response back.
 func (s *Server) stillFinished(ends []runEnd) []runEnd {
 	last := map[string]int64{}
 	for _, end := range ends {
@@ -137,7 +138,9 @@ func (s *Server) stillFinished(ends []runEnd) []runEnd {
 	defer s.lastKnownMu.Unlock()
 	var kept []runEnd
 	for _, end := range ends {
-		if _, running := s.lastKnown[end.SessionID]; !running && last[end.SessionID] == end.Seq {
+		_, running := s.lastKnown[end.SessionID]
+		responding := running && !s.withoutResponse[end.SessionID]
+		if !responding && last[end.SessionID] == end.Seq {
 			kept = append(kept, end)
 		}
 	}

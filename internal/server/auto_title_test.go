@@ -3,10 +3,14 @@ package server
 import (
 	"context"
 	"errors"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 	"unicode/utf8"
 
 	"pi-web/internal/rpc"
@@ -23,6 +27,14 @@ func TestSanitizeTitle(t *testing.T) {
 		{"", ""},
 		{"   ", ""},
 		{"`backticked`", "backticked"},
+		{"**Bold Title**", "Bold Title"},
+		{"# Heading Title", "Heading Title"},
+		{"Port It To C#", "Port It To C#"},
+		{"I am sorry, but I cannot see any task in your message.", ""},
+		{"<think>\nThe user wants a title", ""},
+		{"...", ""},
+		{strings.Repeat("修正", 60), ""},
+		{"ログイン修正", "ログイン修正"},
 	}
 	for _, c := range cases {
 		if got := sanitizeTitle(c.in); got != c.want {
@@ -268,5 +280,115 @@ func TestMaybeAutoTitleNoUserMessage(t *testing.T) {
 	s.maybeAutoTitle(id) // must not panic or rename
 	if got := sessionNameNow(t, s, id); got != id {
 		t.Fatalf("expected fallback to filename when no user text, got %q", got)
+	}
+}
+
+func answerTitlesWith(t *testing.T, answer func(message string) string) (calls *int) {
+	t.Helper()
+	calls = new(int)
+	restore := autoTitleGenerate
+	autoTitleGenerate = func(_ context.Context, opts rpc.PromptOpts) (string, error) {
+		*calls++
+		return answer(opts.Message), nil
+	}
+	t.Cleanup(func() { autoTitleGenerate = restore })
+	return calls
+}
+
+func appendUserMessage(t *testing.T, s *Server, id, text string) {
+	t.Helper()
+	f, err := os.OpenFile(filepath.Join(s.sessionsDir, "proj", id), os.O_APPEND|os.O_WRONLY, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	if _, err := f.WriteString(`{"type":"message","message":{"role":"user","content":"` + text + `"}}` + "\n"); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestMaybeAutoTitleKeepsNameGivenWhileModelAnswers(t *testing.T) {
+	s := newAutoTitleServer(t, map[string]string{settingAutoTitleModel: "p/m"})
+	s.now = time.Now
+	id := writeAutoTitleSession(t, s.sessionsDir, "fix the flaky login test", "")
+	calls := answerTitlesWith(t, func(string) string {
+		w := httptest.NewRecorder()
+		s.handleRenameSession(w, httptest.NewRequest(http.MethodPost, "/api/rename-session?id="+url.QueryEscape(id), strings.NewReader(`{"name":"My Own Name"}`)))
+		if w.Code != http.StatusOK {
+			t.Errorf("rename: %d %s", w.Code, w.Body)
+		}
+		return "Model Title"
+	})
+
+	s.maybeAutoTitle(id)
+	appendUserMessage(t, s, id, "another task")
+	s.maybeAutoTitle(id)
+	if got := sessionNameNow(t, s, id); got != "My Own Name" {
+		t.Fatalf("the user's name was replaced by %q", got)
+	}
+	if *calls != 1 {
+		t.Fatalf("model asked %d times, want 1", *calls)
+	}
+}
+
+func TestMaybeAutoTitleTitlesMessageSentWhileModelAnswers(t *testing.T) {
+	s := newAutoTitleServer(t, map[string]string{settingAutoTitleModel: "p/m"})
+	id := writeAutoTitleSession(t, s.sessionsDir, "first task", "")
+	answerTitlesWith(t, func(message string) string {
+		if strings.Contains(message, "first task") {
+			appendUserMessage(t, s, id, "second task")
+			return "First Title"
+		}
+		return "Second Title"
+	})
+	s.maybeAutoTitle(id)
+	s.maybeAutoTitle(id) // the watcher calls again when the title is written
+	if got := sessionNameNow(t, s, id); got != "Second Title" {
+		t.Fatalf("got %q, want the title of the latest message", got)
+	}
+}
+
+func TestMaybeAutoTitleAsksOncePerMessage(t *testing.T) {
+	for _, mode := range []string{"once", "each-turn"} {
+		t.Run(mode, func(t *testing.T) {
+			settings := map[string]string{settingAutoTitleModel: "p/m", settingAutoTitleMode: mode}
+			s := newAutoTitleServer(t, settings)
+			id := writeAutoTitleSession(t, s.sessionsDir, "fix the flaky login test", "")
+			calls := answerTitlesWith(t, func(string) string { return "Model Title" })
+			s.maybeAutoTitle(id)
+			restarted := newAutoTitleServer(t, settings)
+			restarted.sessionsDir = s.sessionsDir
+			restarted.maybeAutoTitle(id)
+			if *calls != 1 {
+				t.Fatalf("model asked %d times across a restart, want 1", *calls)
+			}
+
+			// Neither the model nor the simple title finds words in this one.
+			s = newAutoTitleServer(t, settings)
+			untitled := writeAutoTitleSession(t, s.sessionsDir, "...", "")
+			calls = answerTitlesWith(t, func(string) string { return "" })
+			s.maybeAutoTitle(untitled)
+			s.maybeAutoTitle(untitled)
+			if *calls != 1 {
+				t.Fatalf("model asked %d times for a message without a title, want 1", *calls)
+			}
+		})
+	}
+}
+
+func TestMaybeAutoTitleDoesNotAskWhenOffOrWithoutModel(t *testing.T) {
+	for name, settings := range map[string]map[string]string{
+		"off":      {settingAutoTitleEnabled: "false", settingAutoTitleModel: "p/m"},
+		"no model": {},
+	} {
+		t.Run(name, func(t *testing.T) {
+			s := newAutoTitleServer(t, settings)
+			id := writeAutoTitleSession(t, s.sessionsDir, "fix the flaky login test", "")
+			calls := answerTitlesWith(t, func(string) string { return "Model Title" })
+			s.maybeAutoTitle(id)
+			if *calls != 0 {
+				t.Fatalf("model asked %d times", *calls)
+			}
+		})
 	}
 }
