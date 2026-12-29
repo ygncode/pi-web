@@ -719,6 +719,18 @@ export default {
   'previews.close': '閉じる',
   'previews.closeNamed': '{name} を閉じる',
   'previews.closeAll': 'すべて閉じる',
+  'previews.choose': 'アプリ',
+  'previews.another': '別のアプリ…',
+  'previews.reload': '再読み込み',
+  'previews.newTab': '新しいタブで開く',
+  'previews.loading': '{name} を開いています…',
+  'previews.emptyTitle': '実行中のアプリをここに表示',
+  'previews.stoppedTitle': '{name} は実行されていません',
+  'previews.stoppedText':
+    'ポート {port} から応答がありません。アプリが起動すると、すぐにここに再び表示されます。',
+  'previews.ask': 'pi に起動を依頼',
+  'previews.askText': 'ポート {port} でアプリを起動してください。',
+  'previews.end': 'プレビューを閉じる',
   'previews.errorOff': 'プレビューはオフになっています。',
   'previews.errorBadPort': '1 から 65535 までのポートを入力してください。',
   'previews.errorOwnPort':

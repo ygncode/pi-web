@@ -2,11 +2,13 @@ import { createHash } from "node:crypto";
 import { createServer, type IncomingMessage, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import type { Duplex } from "node:stream";
-import { test, expect } from "../lib/test";
-import { api, removeServer, signIn, startQuietServer } from "../lib/machines";
+import { collapseScratchpad, expect, isMobileLayout, openCommandMenu, test } from "../lib/test";
+import { api, removeServer, seedSession, signIn, startQuietServer } from "../lib/machines";
+import { realWorkingDir } from "../lib/sessions";
 import type { StartedServer } from "../lib/server";
 
 const TOKEN = "e2e-dummy-token";
+const SESSION = "previews.jsonl";
 
 // Shows "live" once its WebSocket answers.
 const APP_PAGE = `<!doctype html><title>Trail app</title><h1>Trails</h1><p id="socket">waiting</p>
@@ -23,7 +25,6 @@ test.describe("previews of running apps", () => {
   let sockets: Duplex[];
 
   test.beforeEach(async ({ page }, testInfo) => {
-    server = await startQuietServer(`agent-previews-${testInfo.workerIndex}`, { token: TOKEN });
     requests = [];
     sockets = [];
     app = createServer((request, response) => {
@@ -52,6 +53,13 @@ test.describe("previews of running apps", () => {
     });
     await new Promise<void>((resolve) => app.listen(0, "127.0.0.1", resolve));
     appPort = (app.address() as AddressInfo).port;
+    server = await startQuietServer(`agent-previews-${testInfo.workerIndex}`, {
+      token: TOKEN,
+      prepare: (dir) => {
+        const link = `[the trail app](http://localhost:${appPort}/trails?max=8)`;
+        seedSession(dir, SESSION, realWorkingDir(), `Look at ${link}`);
+      },
+    });
     await signIn(page, server, TOKEN);
   });
 
@@ -130,5 +138,80 @@ test.describe("previews of running apps", () => {
     await row.locator("[data-preview-close]").click();
     await expect(settings.locator("[data-preview-empty]")).toBeVisible();
     await expect(preview.reload()).rejects.toThrow();
+  });
+
+  test("shows an app beside the chat, or on the whole screen of a phone", async ({ page }) => {
+    await collapseScratchpad(page);
+    const open = () => page.goto(`${server.baseURL}/session?id=${SESSION}`);
+    const link = page.locator("#messages").getByRole("link", { name: "the trail app" }).first();
+    await open();
+    await expect(link).toBeVisible();
+    await expect(page.locator('[data-action="open-preview"]')).toHaveCount(0);
+
+    // Open pages notice at once that previews were turned on.
+    await api(server, TOKEN, "/api/previews", { body: { action: "switch", on: true } });
+    await expect(page.locator('[data-action="open-preview"]')).not.toHaveCount(0);
+    await link.click();
+
+    const mobile = await isMobileLayout(page);
+    const place = mobile
+      ? page.getByRole("dialog", { name: "Preview" })
+      : page.locator("#right-sidebar");
+    const outer = place.frameLocator("iframe");
+    const shown = outer.frameLocator("iframe");
+    await expect(shown.getByRole("heading")).toHaveText("Trails");
+    await expect(shown.locator("#socket")).toHaveText("live");
+    expect(requests.map(({ url }) => url)).toContain("/trails?max=8");
+    for (const request of requests) {
+      expect(request.headers.cookie ?? "").not.toContain("pi_token");
+    }
+
+    const width = page.viewportSize()!.width;
+    const box = (await place.locator("iframe").boundingBox())!;
+    if (mobile) {
+      expect(box.width).toBe(width);
+    } else {
+      expect(box.width).toBeGreaterThan(400);
+      const chat = (await page.locator("#content-container").boundingBox())!;
+      expect(chat.width).toBeGreaterThanOrEqual(320);
+      expect(box.x + box.width).toBeLessThanOrEqual(width);
+      // On a sideways iPad there is no room for the project list as well.
+      const list = page.locator("#sidebar");
+      if (width < 1200) await expect(list).toBeHidden();
+      else await expect(list).toBeVisible();
+      await page.locator('[data-pane="scratchpad"]').click();
+      await expect(list).toBeVisible();
+      await page.locator('[data-pane="preview"]').click();
+    }
+
+    // The app cannot take the user away from pi-web.
+    const address = page.url();
+    await shown.locator("body").evaluate(() => {
+      try {
+        window.top!.location.href = "about:blank";
+      } catch {
+        /* refused */
+      }
+    });
+    await expect(place).toBeVisible();
+    expect(page.url()).toBe(address);
+
+    stopApp();
+    await expect(place.getByText("is not running")).toBeVisible();
+    await place.getByRole("button", { name: "Ask pi to start it" }).click();
+    await expect(page.locator("#pi-chat-message")).toHaveValue(
+      `Start the app on port ${appPort}, please.`,
+    );
+    await new Promise<void>((resolve) => app.listen(appPort, "127.0.0.1", resolve));
+    if (mobile) await openCommandMenu(page, '[data-action="open-preview"]');
+    await expect(shown.getByRole("heading")).toHaveText("Trails");
+
+    if (mobile) await api(server, TOKEN, "/api/previews", { body: { action: "close", appPort } });
+    else await place.locator("[data-preview-end]").click();
+    await expect(place.getByText("See your running app here")).toBeVisible();
+    if (mobile) await place.getByRole("button", { name: "Close", exact: true }).click();
+    else await page.locator("#close-right-sidebar").click();
+    await expect(place).toBeHidden();
+    await expect(link).toBeVisible();
   });
 });

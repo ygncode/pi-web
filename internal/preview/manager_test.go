@@ -8,9 +8,11 @@ import (
 	"maps"
 	"net"
 	"net/http"
+	"os"
 	"path/filepath"
 	"slices"
 	"strconv"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -512,4 +514,15 @@ func TestStartWithoutATokenAfterACrash(t *testing.T) {
 	}
 	close(hold)
 	eventually(t, "taken back", func() bool { return len(n.published()) == 0 })
+}
+
+func TestDamagedFileSaysWhereToLook(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "previews.json")
+	if err := os.WriteFile(path, []byte(`{"on":tr`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	err := testManager(t, path, &tailnet{}).Restore()
+	if err == nil || !strings.Contains(err.Error(), "tailscale serve status") {
+		t.Fatalf("err = %v", err)
+	}
 }

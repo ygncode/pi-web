@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { tick } from 'svelte';
 import { render, cleanup } from '@testing-library/svelte';
 import RightSidebar from './RightSidebar.svelte';
+import { previewPanel } from '../../session/preview/preview-panel.svelte.js';
 import { sessionRuntime, resetSessionRuntime } from '../../session/session-runtime.js';
 
 afterEach(() => {
@@ -145,5 +146,78 @@ describe('RightSidebar scratchpad', () => {
 
     vi.unstubAllGlobals();
     vi.useRealTimers();
+  });
+});
+
+describe('RightSidebar preview', () => {
+  const list = document.createElement('div');
+  list.id = 'sidebar';
+
+  beforeEach(() => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Response.json({ on: true, previews: [] })),
+    );
+    Object.assign(previewPanel, { on: true, list: [], chosen: null, sheetOpen: false });
+    document.body.append(list);
+  });
+  afterEach(() => {
+    previewPanel.on = false;
+    list.remove();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  const open = async (pane) => {
+    document.querySelector(`[data-pane="${pane}"]`).click();
+    await tick();
+  };
+  const isWide = () => document.body.classList.contains('right-sidebar-wide');
+  const listIsHidden = () => document.body.classList.contains('sidebar-collapsed');
+
+  it('has no tab while previews are off', async () => {
+    previewPanel.on = false;
+    localStorage.setItem('pi-web:v1:right-sidebar-tab', 'preview');
+    render(RightSidebar);
+    await tick();
+    expect(document.querySelector('[data-pane="preview"]')).toBeNull();
+    expect(document.getElementById('right-sidebar').dataset.activeTab).toBe('scratchpad');
+  });
+
+  it('is wide only while it shows, and keeps the app for later', async () => {
+    render(RightSidebar);
+    await open('preview');
+    expect(isWide()).toBe(true);
+    await open('artifacts');
+    expect(isWide()).toBe(false);
+    expect(document.querySelector('#right-pane-preview .preview-panel')).not.toBeNull();
+    await open('preview');
+    sessionRuntime.rightSidebar.collapse();
+    await tick();
+    expect(isWide()).toBe(false);
+  });
+
+  it('hides the project list when there is little room, and brings it back', async () => {
+    vi.spyOn(list, 'getBoundingClientRect').mockReturnValue({ width: 300 });
+    window.innerWidth = 1080;
+    render(RightSidebar);
+    await open('preview');
+    expect(listIsHidden()).toBe(true);
+    expect(localStorage.getItem('pi-share:v1:sidebar-collapsed')).toBeNull();
+    await open('artifacts');
+    expect(listIsHidden()).toBe(false);
+
+    window.innerWidth = 1480;
+    await open('preview');
+    expect(listIsHidden()).toBe(false);
+  });
+
+  it('leaves a project list hidden that the user had hidden', async () => {
+    vi.spyOn(list, 'getBoundingClientRect').mockReturnValue({ width: 0 });
+    document.body.classList.add('sidebar-collapsed');
+    render(RightSidebar);
+    await open('preview');
+    await open('artifacts');
+    expect(listIsHidden()).toBe(true);
   });
 });
