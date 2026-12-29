@@ -75,6 +75,11 @@ func (a *Middleware) RequireHeaderToken() {
 // a plain 401.
 func (a *Middleware) Wrap(h http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		if !a.Enabled() && isForwarded(r) && !a.allowsAnyHost() {
+			http.Error(w, "This pi-web runs without a token, so it can be used only on its own computer.\n"+
+				"To open it from here, set PI_WEB_TOKEN there and restart pi-web.", http.StatusForbidden)
+			return
+		}
 		if !a.Enabled() && !a.allowsTokenlessHost(r.Host) {
 			http.Error(w, "unrecognized host", http.StatusForbidden)
 			return
@@ -178,14 +183,32 @@ func (a *Middleware) allowsTokenlessHost(rawHost string) bool {
 	if ip := net.ParseIP(host); ip != nil && ip.IsLoopback() {
 		return true
 	}
-	a.allowedHostsMu.RLock()
-	if a.allowAnyHost {
-		a.allowedHostsMu.RUnlock()
+	if a.allowsAnyHost() {
 		return true
 	}
+	a.allowedHostsMu.RLock()
 	_, ok := a.allowedHosts[host]
 	a.allowedHostsMu.RUnlock()
 	return ok
+}
+
+func (a *Middleware) allowsAnyHost() bool {
+	a.allowedHostsMu.RLock()
+	defer a.allowedHostsMu.RUnlock()
+	return a.allowAnyHost
+}
+
+// isForwarded reports whether a proxy passed the request on, so that it may come
+// from another device although the connection is local. The Host header cannot
+// tell: Tailscale Serve keeps the one the client sent, which may be "localhost".
+// Serve sets X-Forwarded-For itself, and a client cannot make it leave that out.
+func isForwarded(r *http.Request) bool {
+	for _, name := range []string{"X-Forwarded-For", "X-Forwarded-Host", "X-Forwarded-Proto", "Forwarded"} {
+		if len(r.Header.Values(name)) > 0 {
+			return true
+		}
+	}
+	return false
 }
 
 // isTLSRequest reports whether the request reached the client over HTTPS. The
