@@ -18,6 +18,12 @@ export default {
   'common.copied': 'Disalin',
   'common.copyFailed': 'Gagal menyalin',
 
+  // ── Start ──
+  'start.failed': 'pi-web tidak dapat dimulakan',
+  'start.slow': 'Ini mengambil masa lebih lama daripada biasa',
+  'start.hint': 'Semak sambungan, kemudian cuba lagi.',
+  'start.retry': 'Cuba lagi',
+
   // ── Sessions index ──
   'index.searchSessions': 'Cari sesi...',
   'index.sessionsCount': '{count} sesi',

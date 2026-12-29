@@ -18,6 +18,12 @@ export default {
   'common.copied': 'ကူးယူပြီး',
   'common.copyFailed': 'ကူးယူ၍ မရပါ',
 
+  // ── Start ──
+  'start.failed': 'pi-web ကို စတင်၍ မရပါ',
+  'start.slow': 'ပုံမှန်ထက် ပိုကြာနေပါသည်',
+  'start.hint': 'ချိတ်ဆက်မှုကို စစ်ဆေးပြီး ထပ်မံကြိုးစားပါ။',
+  'start.retry': 'ထပ်မံကြိုးစားရန်',
+
   // ── Sessions index ──
   'index.searchSessions': 'ဆက်ရှင်များ ရှာဖွေ...',
   'index.sessionsCount': 'ဆက်ရှင် {count} ခု',

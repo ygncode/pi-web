@@ -18,6 +18,12 @@ export default {
   'common.copied': 'ສຳເນົາແລ້ວ',
   'common.copyFailed': 'ສຳເນົາບໍ່ສຳເລັດ',
 
+  // ── Start ──
+  'start.failed': 'ບໍ່ສາມາດເລີ່ມ pi-web ໄດ້',
+  'start.slow': 'ໃຊ້ເວລາດົນກວ່າປົກກະຕິ',
+  'start.hint': 'ກວດສອບການເຊື່ອມຕໍ່, ຈາກນັ້ນລອງໃໝ່.',
+  'start.retry': 'ລອງໃໝ່',
+
   // ── Sessions index ──
   'index.searchSessions': 'ຄົ້ນຫາເຊດຊັນ...',
   'index.sessionsCount': '{count} ເຊດຊັນ',

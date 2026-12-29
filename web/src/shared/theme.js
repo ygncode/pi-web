@@ -50,11 +50,9 @@ function readThemeBg(windowImpl, documentImpl) {
  */
 export function paintThemeBackground(windowImpl, documentImpl) {
   const theme = documentImpl.documentElement.dataset.theme || 'dark';
-  const wco = !!(
-    windowImpl.navigator &&
-    windowImpl.navigator.windowControlsOverlay &&
-    windowImpl.navigator.windowControlsOverlay.visible
-  );
+  const wco =
+    !!windowImpl.matchMedia?.('(display-mode: window-controls-overlay)')?.matches ||
+    !!windowImpl.navigator?.windowControlsOverlay?.visible;
   // Built-in themes have a hardcoded background; the custom theme
   // (/custom-themes.css) and user themes (/themes/<name>.css) instead expose
   // theirs through the --body-bg CSS variable, so read it back after the

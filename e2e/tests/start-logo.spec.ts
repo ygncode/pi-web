@@ -1,0 +1,208 @@
+import type { Page } from "@playwright/test";
+import { test, expect, collapseScratchpad } from "../lib/test";
+import { hold } from "../lib/hold";
+import { api, removeServer, seedSession, signIn, startQuietServer } from "../lib/machines";
+import { startServer, type StartedServer } from "../lib/server";
+import { realWorkingDir } from "../lib/sessions";
+
+// The logo in the first HTML, while the app and its first session load.
+
+test.use({ serviceWorkers: "block" });
+
+const TOKEN = "e2e-dummy-token";
+const THEMES = {
+  dark: "rgb(17, 17, 22)",
+  light: "rgb(246, 245, 242)",
+  nord: "rgb(46, 52, 64)",
+  dracula: "rgb(40, 42, 54)",
+  "christmas-2026": "rgb(15, 31, 26)",
+  "2027-new-year": "rgb(11, 14, 35)",
+  sepia: "rgb(244, 236, 216)",
+};
+
+let server: StartedServer;
+
+test.beforeEach(async ({ page }, testInfo) => {
+  server = await startQuietServer(`agent-start-logo-${testInfo.workerIndex}`, {
+    token: TOKEN,
+    prepare: (dir) => {
+      seedSession(dir, "first.jsonl", realWorkingDir(), "The first session");
+      seedSession(dir, "second.jsonl", realWorkingDir(), "The second session");
+    },
+  });
+  await signIn(page, server, TOKEN);
+  await collapseScratchpad(page);
+});
+
+test.afterEach(() => removeServer(server));
+
+const logo = (page: Page) => page.locator("#start-logo");
+const holdApp = (page: Page, what?: "failure") =>
+  hold(page, (request) => /\/assets\/app-/.test(request.url()), what);
+const holdSession = (page: Page) => hold(page, (request) => request.url().includes("/api/session?"));
+const open = (page: Page, id = "first") =>
+  page.goto(`${server.baseURL}/session?id=${id}.jsonl`, { waitUntil: "commit" });
+const themeColor = (page: Page) =>
+  page.evaluate(() => {
+    const probe = document.createElement("i");
+    probe.style.color = document.querySelector<HTMLMetaElement>("meta[name=theme-color]")!.content;
+    document.documentElement.append(probe);
+    const { color } = getComputedStyle(probe);
+    probe.remove();
+    return color;
+  });
+
+test("shows before the app has arrived, and leaves for the session", async ({ page }) => {
+  const app = await holdApp(page);
+  await open(page);
+  await expect(logo(page).locator(".start-logo-mark")).toBeVisible();
+  await expect(page.locator("#spa-root")).toBeEmpty();
+  // Built up within a usual start.
+  const builtAfter = await logo(page).evaluate((element) =>
+    Math.max(
+      ...[...element.querySelectorAll("i")].map(
+        (block) => block.getAnimations()[0]?.effect?.getComputedTiming().endTime as number ?? 0,
+      ),
+    ),
+  );
+  expect(builtAfter).toBeLessThan(250);
+
+  await app.release();
+  await expect(page.locator("#messages")).toContainText("The first session");
+  await expect(logo(page)).toHaveCount(0);
+});
+
+test("has the colors of every theme, also in the title bar", async ({ page }) => {
+  const saved = await api(server, TOKEN, "/api/themes", {
+    body: {
+      action: "save",
+      name: "sepia",
+      css: '[data-theme="sepia"] { --body-bg: #f4ecd8; --text: #433422; }',
+    },
+  });
+  expect(saved.ok, await saved.text()).toBe(true);
+  await page.route(/\/assets\/app-/, () => {});
+  for (const [theme, color] of Object.entries(THEMES)) {
+    await api(server, TOKEN, "/api/settings", { body: { settings: { "pi-web-theme": theme } } });
+    await open(page);
+    await expect(logo(page), theme).toHaveCSS("background-color", color);
+    expect(await themeColor(page), theme).toBe(color);
+  }
+});
+
+test("the manifest has the theme only for whoever is signed in", async ({ page, browser }) => {
+  await api(server, TOKEN, "/api/settings", { body: { settings: { "pi-web-theme": "light" } } });
+  await open(page);
+  // As the browser asks for it: with what the link says.
+  const readManifest = async (visitor: Page) =>
+    visitor.evaluate(async () => {
+      const link = document.querySelector<HTMLLinkElement>("link[rel=manifest]");
+      const credentials = link?.crossOrigin === "use-credentials" ? "include" : "omit";
+      const response = await fetch("/manifest.webmanifest", { credentials });
+      return (await response.json()).background_color;
+    });
+  expect(await readManifest(page)).toBe("#f6f5f2");
+
+  const stranger = await (await browser.newContext()).newPage();
+  await stranger.goto(server.baseURL);
+  expect(await readManifest(stranger)).toBe("#0e0e13");
+  await stranger.context().close();
+});
+
+test("stands still with reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.route(/\/assets\/app-/, () => {});
+  await open(page);
+  await expect(logo(page).locator(".start-logo-mark")).toBeVisible();
+  expect(
+    await logo(page).evaluate((element) => element.getAnimations({ subtree: true }).length),
+  ).toBe(0);
+});
+
+test("says so when the app cannot be loaded, and tries again", async ({ page }) => {
+  const app = await holdApp(page, "failure");
+  await open(page);
+  await app.release();
+  await expect(logo(page).getByRole("alert")).toContainText("pi-web could not start");
+  await logo(page).getByRole("button", { name: "Try again" }).click();
+  await expect(page.locator("#messages")).toContainText("The first session");
+  await expect(logo(page)).toHaveCount(0);
+});
+
+test("says it in the language of the last start", async ({ page }) => {
+  await api(server, TOKEN, "/api/settings", { body: { settings: { "pi-web:v1:locale": "de" } } });
+  await open(page);
+  await expect(page.locator("#messages")).toContainText("The first session");
+  await page.route(/\/assets\/app-/, (route) => route.abort());
+  await page.reload({ waitUntil: "commit" });
+  await expect(logo(page).getByRole("alert")).toContainText("konnte nicht gestartet werden");
+});
+
+test("says so when the start takes long", async ({ page }) => {
+  await page.clock.install();
+  await page.route(/\/assets\/app-/, () => {});
+  await open(page);
+  await expect(logo(page).locator(".start-logo-mark")).toBeVisible();
+  await expect(logo(page).getByRole("alert")).toBeEmpty();
+  await page.clock.fastForward(10_000);
+  await expect(logo(page).getByRole("alert")).toContainText("This takes longer than usual");
+});
+
+test("is the only loading sign of a slow session, and lets the page be used", async ({ page }) => {
+  // Its page has decorations of its own, which must not cover the logo.
+  await api(server, TOKEN, "/api/settings", {
+    body: { settings: { "pi-web-theme": "2027-new-year" } },
+  });
+  const session = await holdSession(page);
+  await page.goto(server.baseURL, { waitUntil: "commit" });
+  await expect(logo(page)).toHaveClass("uncovered");
+  await expect(page.locator(".session-loading")).toHaveCSS("opacity", "0");
+  await expect(page.getByRole("status")).toHaveCount(1);
+  const onTop = await logo(page).locator("i").first().evaluate((block) => {
+    block.style.pointerEvents = "auto";
+    const { x, y } = block.getBoundingClientRect();
+    return document.elementFromPoint(x + 8, y + 8) === block;
+  });
+  expect(onTop).toBe(true);
+  await page.locator("#tree-toggle").click({ trial: true });
+  await session.release();
+  await expect(page.locator("#messages")).toContainText("session");
+  await expect(logo(page)).toHaveCount(0);
+});
+
+test("makes way for the message about a session that is gone", async ({ page }) => {
+  await open(page, "missing");
+  await expect(page.locator(".session-loading--error")).toBeVisible();
+  await expect(logo(page)).toHaveCount(0);
+});
+
+for (const path of ["/settings", "/schedules", "/nothing-here"]) {
+  test(`leaves for ${path}`, async ({ page }) => {
+    await page.goto(server.baseURL + path);
+    await expect(logo(page)).toHaveCount(0);
+  });
+}
+
+test("leaves when there is no session yet", async ({ page }, testInfo) => {
+  const empty = await startServer(`agent-start-logo-empty-${testInfo.workerIndex}`, {
+    withFixtures: false,
+  });
+  try {
+    await page.goto(empty.baseURL);
+    await expect(page.locator("#spa-root")).not.toBeEmpty();
+    await expect(logo(page)).toHaveCount(0);
+  } finally {
+    await removeServer(empty);
+  }
+});
+
+test("does not come back when the session changes", async ({ page }) => {
+  await open(page);
+  await expect(logo(page)).toHaveCount(0);
+  const session = await holdSession(page);
+  await page.evaluate(() => history.pushState({}, "", "/session?id=second.jsonl"));
+  await expect(page.locator(".session-loading")).toHaveCSS("opacity", "1");
+  await expect(logo(page)).toHaveCount(0);
+  await session.release();
+  await expect(page.locator("#messages")).toContainText("The second session");
+});

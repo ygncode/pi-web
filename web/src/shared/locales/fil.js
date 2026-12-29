@@ -18,6 +18,12 @@ export default {
   'common.copied': 'Nakopya',
   'common.copyFailed': 'Nabigong kopyahin',
 
+  // ── Start ──
+  'start.failed': 'Hindi nasimulan ang pi-web',
+  'start.slow': 'Mas matagal ito kaysa karaniwan',
+  'start.hint': 'Suriin ang koneksyon, pagkatapos ay subukan muli.',
+  'start.retry': 'Subukan muli',
+
   // ── Sessions index ──
   'index.searchSessions': 'Maghanap ng session...',
   'index.sessionsCount': '{count} na session',

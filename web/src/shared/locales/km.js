@@ -18,6 +18,12 @@ export default {
   'common.copied': 'បានចម្លង',
   'common.copyFailed': 'ចម្លងបរាជ័យ',
 
+  // ── Start ──
+  'start.failed': 'pi-web មិនអាចចាប់ផ្ដើមបានទេ',
+  'start.slow': 'វាចំណាយពេលយូរជាងធម្មតា',
+  'start.hint': 'ពិនិត្យមើលការតភ្ជាប់ រួចព្យាយាមម្ដងទៀត។',
+  'start.retry': 'ព្យាយាមម្ដងទៀត',
+
   // ── Sessions index ──
   'index.searchSessions': 'ស្វែងរកវគ្គ...',
   'index.sessionsCount': '{count} វគ្គ',

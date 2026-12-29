@@ -18,6 +18,12 @@ export default {
   'common.copied': 'コピーしました',
   'common.copyFailed': 'コピーに失敗しました',
 
+  // ── Start ──
+  'start.failed': 'pi-web を起動できませんでした',
+  'start.slow': '通常より時間がかかっています',
+  'start.hint': '接続を確認してから、もう一度お試しください。',
+  'start.retry': '再試行',
+
   // ── Sessions index ──
   'index.searchSessions': 'セッションを検索...',
   'index.sessionsCount': '{count} 件のセッション',

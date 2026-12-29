@@ -68,6 +68,15 @@ The installed app opens `/` after it was closed or killed. `openStartSession()` 
 - When the session or its machine is gone (HTTP 404), the address becomes `/` and the newest session opens.
 - When its machine is offline, `MachineUnavailable` says so, with the sidebar and "Back to this machine" in reach. The session opens once the machine is back.
 
+### The start logo
+
+The first HTML has the logo (`#start-logo` in `app.html`, `start-logo.css`), which covers the page until there is something to see. It is on every page load and never on moves inside the app. It adds no time: nothing waits for it.
+
+- **It needs no script.** Only `opacity` and `transform` are animated, so it stays smooth while the app loads. The blocks are complete after 0.24 s, less than a usual start, and finish during the fade if the page is ready earlier. With reduced motion it is still.
+- **It leaves** (`leaveStartLogo()` in `web/src/shared/start-logo.js`) when the first session or a message is there, and at once on other pages. If the session takes over a second, `uncoverStartLogo()` shows header and sidebar around it. Until it is gone it stands in for the spinner of `SessionPlaceholder`, whose text screen readers still get.
+- **When the start fails** the script in `internal/ui/start_logo.go` puts a message and "Try again" under it: when the app's script does not load or stops with an error before anything is on the page, and after 10 seconds in any case. It cannot use `t()`, so every start stores the translated texts for the next one. If the server does not answer at all, the browser shows its own error page.
+- **The window around it** has the theme's `--body-bg` too, from the `theme-color` tag and the manifest, see [design-system.md](../design/design-system.md#the-color-of-the-app-window).
+
 ## Route cache
 
 Navigation destroys the page component, so `web/src/shared/route-cache.js` keeps each page's last state in a module-level `Map` for the SPA's lifetime (never localStorage). It is stale-while-revalidate: a page seeds its `$state` from the cache synchronously at component init, so the first frame shows the previous visit's content with no loading state (window scroll restoration on back/forward needs that content in place), then runs its usual fetch silently and writes the fresh state back on unmount.

@@ -18,6 +18,6 @@ if (appTarget && !appTarget.dataset.piWebSvelteMounted) {
   appTarget.dataset.piWebSvelteMounted = 'true';
   applySettingsBoot();
   const mountOnPage = () => mountApp({ target: appTarget });
-  if (opensStartSession()) openStartSession().finally(mountOnPage);
+  if (opensStartSession()) openStartSession().finally(mountOnPage).catch(reportError);
   else mountOnPage();
 }

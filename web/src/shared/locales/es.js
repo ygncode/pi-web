@@ -18,6 +18,12 @@ export default {
   'common.copied': 'Copiado',
   'common.copyFailed': 'Error al copiar',
 
+  // ── Start ──
+  'start.failed': 'No se pudo iniciar pi-web',
+  'start.slow': 'Está tardando más de lo habitual',
+  'start.hint': 'Comprueba la conexión y vuelve a intentarlo.',
+  'start.retry': 'Reintentar',
+
   // ── Sessions index ──
   'index.searchSessions': 'Buscar sesiones...',
   'index.sessionsCount': '{count} sesiones',
