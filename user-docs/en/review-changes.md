@@ -2,8 +2,6 @@
 
 pi-web shows what changed in the project since the last commit. You can comment on lines, as in a pull request, and send the comments to pi.
 
-[![A comment is written on a changed line, the review is sent to pi, and pi fixes the code](../assets/media/review-poster-dark.webp)](../assets/media/review-dark.mp4)
-
 ## Review the changes
 
 1. Open the session menu (**⋯**) and choose **Diff**.
@@ -11,8 +9,6 @@ pi-web shows what changed in the project since the last commit. You can comment 
 3. Point at a line and click the **+** beside it. On a touch screen, tap the line number first. Write your comment and save it.
 4. When you are done, choose **Submit review**. All comments are now in the message box, sorted by file and line.
 5. Add a sentence if you like, and send it.
-
-![Two changed files side by side, with a comment on line 13](../assets/media/diff-dark.webp)
 
 - The list has the source files first. Tests, documents, generated and deleted files come after them, under **Probably less important**. This goes by their names and folders, no model is asked.
 - If a file changes after you marked it as seen, it counts as not seen again. The marks are kept in this browser.

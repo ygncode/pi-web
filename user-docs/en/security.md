@@ -54,8 +54,10 @@ With a model that runs on your own computer, your messages do not leave it.
 - It checks the token in constant time. The cookie that keeps your browser signed in does not contain the token, and scripts on the page cannot read it.
 - The terminal opens only from pi-web's own pages, not from other websites or from pages on other ports.
 - [Previews](preview.md) are off by default. pi-web removes its token and its cookie from everything that goes to the app. A bad page in an app could still sign you out of pi-web in Firefox.
-- It rejects changes that come from other websites, also without a token.
+- It refuses what other websites send, also without a token: changes, and reading sessions, files and live updates. A link on another website can still open a page of pi-web.
+- Without a token it accepts only names it knows, also with `--insecure`. Otherwise a website could point a name of its own at your computer.
 - HTML files from a session are previewed in a sandbox. They cannot read pi-web or your token, and cannot load anything from the network. In Firefox, Safari and older versions of Chrome and Edge, a script in such a file can still send out what is in the file itself. Preview only files you trust.
+- Its log leaves out what pi and extensions say about an error, because that can contain a key. The browser shows it to you. Logs from beta.49 and older can still have such messages.
 - Another machine can send it data, but no pages or scripts.
 
 **One thing to know:** browsers send that cookie to every program on the same hostname, whatever its port. A bad program there can use it to get into pi-web. So open only programs you trust under pi-web's hostname. Previews are protected from this.

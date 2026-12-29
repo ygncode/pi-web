@@ -14,6 +14,8 @@ The log often names the cause:
 | Linux | `journalctl --user -u pi-web.service -n 50` |
 | Windows | None. Start `~/.pi/agent/bin/pi-web.exe` in a terminal to see the messages |
 
+If pi or one of its extensions reports an error, the log says only what failed, not the message itself, because the message can contain a key. You find the message in the session in pi-web, or start pi in a terminal in the folder of the session.
+
 ## The page does not open
 
 - **pi-web is not running:** type `/pi-web start`.
@@ -27,6 +29,14 @@ Type `/pi-web token` in pi and enter what it shows. The installer creates a toke
 ## "This pi-web runs without a token"
 
 You opened pi-web through Tailscale or a proxy, but it has no token. In pi on that computer, type `/pi-web set-token` with a long random text of your own, and then `/pi-web restart`.
+
+## "pi-web does not know this address"
+
+pi-web runs without a token, and you opened it by a name it does not know, such as `mini.lan`. With `--insecure`, use the IP address of the computer. Without it, open `http://localhost:31415` on the computer itself. To use any name, set a token, as described above.
+
+## The model list, commands or git do not work behind a proxy
+
+Your proxy has to pass on the address it was called by: the `Host` header, with the port. In nginx, that is `proxy_set_header Host $http_host;`.
 
 ## A cat covers the page
 
@@ -50,6 +60,10 @@ That is the Cat Gatekeeper, which reminds you to take breaks and to sleep. pi ke
 - A phone needs the HTTPS address from Tailscale. On an iPhone or iPad, pi-web also has to be on the home screen.
 - While you are looking at pi-web, there is a sound but no notification.
 - Nothing from another machine? Update pi-web there and on this one. If the connection was lost, a notification comes up to 5 minutes late. After that it is left out.
+
+## "pi did not take the last message"
+
+This line above the message box shows what pi said about the problem, for example that a login is missing. Solve that, then send the message again. The line goes away with the next message. Look through it before you post it: it can contain a key.
 
 ## A model is missing
 
@@ -106,4 +120,4 @@ pi install npm:@ygncode/pi-web@beta
 
 ## Something else
 
-Let [an AI look at it](llm-debug.md), ask in the [Telegram group](https://t.me/+NJvFOTTa0wNjNTc9), or [open an issue](https://github.com/ygncode/pi-web/issues) with your version (`/pi-web version`), your system and the lines from the log.
+Let [an AI look at it](llm-debug.md), ask in the [Telegram group](https://t.me/+NJvFOTTa0wNjNTc9), or [open an issue](https://github.com/ygncode/pi-web/issues) with your version (`/pi-web version`), your system and the lines from the log. Logs from beta.49 and older can contain error messages with a key in them, so look through those first.

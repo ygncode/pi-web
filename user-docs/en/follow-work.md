@@ -52,7 +52,7 @@ The **Artifacts** tab on the right collects the files pi wrote and longer pieces
 The panel on the right has two more tabs:
 
 - **Scratchpad** is a page of notes for the whole project.
-- **Annotations** are comments on a piece of text. Select text in a message or file and choose **Annotate**. You can send all your notes to pi at once.
+- **Annotations** are comments on a piece of text. Select text in a message or file and choose **Annotate**. You can send all your notes to pi at once. If a note cannot be saved, it stays in the list with a **Try again** button until you close the tab.
 
 ## Hear when it is done
 

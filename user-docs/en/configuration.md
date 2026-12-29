@@ -14,7 +14,7 @@ Most things are set on the Settings page. This page lists what is set outside of
 | `-host ADDRESS` | `127.0.0.1` | The address to listen on. Anything but this computer needs a token |
 | `-o` | | Opens the browser |
 | `-headless` | | Serves no web pages, only what [another pi-web](machines.md#turn-off-the-pages-of-a-machine) needs |
-| `-insecure` | | Allows another address without a token. **Dangerous**, for tests only |
+| `-insecure` | | Allows another address without a token. **Dangerous**, for tests only. Works only with IP addresses and [names of this computer](remote-access.md#your-local-network) |
 | `-version` | | Prints the version |
 
 Only one pi-web runs at a time. With `-host`, pi-web does not set up Tailscale.
