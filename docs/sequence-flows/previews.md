@@ -35,7 +35,7 @@ cookie, which signs in whoever holds it. `preview/proxy.go` stands between them.
 |---|---|
 | `pi_token` cookies | Always removed, all of them, also from WebSocket requests. Other cookies stay |
 | `X-Pi-Token`, `Tailscale-*` | Always removed |
-| `Authorization`, `?token=` | Removed when they hold pi-web's token. Apps use both themselves |
+| `Authorization`, query parameters | Removed when they hold pi-web's token, whatever the parameter is called. Apps use `?token=` themselves |
 | `Referer` | Kept only for the app's own pages, without the token |
 
 A page opened with pi-web's token in its address is first redirected to the same
@@ -46,6 +46,7 @@ address without it.
 | `Set-Cookie` for `pi_token`, or without a name | Dropped, so the app cannot sign the user out |
 | Other cookies | Kept without `Domain`. At most 60 for the app, because browsers drop old cookies of a hostname that has too many |
 | `Clear-Site-Data`, `Strict-Transport-Security` | Dropped: they apply to the whole hostname |
+| Early responses (1xx) | Dropped: the rules above cannot be applied to them |
 | `X-Frame-Options`, `frame-ancestors` | Replaced: only the app itself and pi-web may frame it |
 
 **Who may open one.** Whoever is signed in to pi-web. `auth.Middleware.Wrap` decides,
