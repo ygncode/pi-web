@@ -56,10 +56,10 @@
     --sheet-line: color-mix(in srgb, var(--text) 9%, transparent);
 
     /* Added and removed lines in the diff, and the changed words in them. */
-    --diff-added-bg: color-mix(in srgb, var(--toolDiffAdded) 14%, var(--sheet-bg));
-    --diff-added-word-bg: color-mix(in srgb, var(--toolDiffAdded) 28%, var(--sheet-bg));
-    --diff-removed-bg: color-mix(in srgb, var(--toolDiffRemoved) 14%, var(--sheet-bg));
-    --diff-removed-word-bg: color-mix(in srgb, var(--toolDiffRemoved) 28%, var(--sheet-bg));
+    --diff-added-bg: color-mix(in srgb, #2ea043 18%, var(--sheet-bg));
+    --diff-added-word-bg: color-mix(in srgb, #2ea043 33%, var(--sheet-bg));
+    --diff-removed-bg: color-mix(in srgb, #cf222e 26%, var(--sheet-bg));
+    --diff-removed-word-bg: color-mix(in srgb, #cf222e 44%, var(--sheet-bg));
 }
 /* A theme's own green and red can be too close to each other as a background
    (olive and brown in Dark). These are made from the sheet: always green and red,
