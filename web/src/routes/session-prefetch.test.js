@@ -19,7 +19,7 @@ describe('session-prefetch', () => {
     prefetchSession('', 's.jsonl', { fetchImpl });
     const data = await consumeSessionPrefetch('', 's.jsonl');
 
-    expect(calls).toEqual(['/api/session?id=s.jsonl&paginate=1']);
+    expect(calls).toEqual(['/api/session?id=s.jsonl&paginate=1&outline=later&images=later']);
     expect(data).toEqual({ name: 'Prefetched' });
   });
 
@@ -65,11 +65,11 @@ describe('session-prefetch', () => {
     prefetchSession('', 's.jsonl', { fetchImpl });
     prefetchSession('pirc', 's.jsonl', { fetchImpl });
     expect(await consumeSessionPrefetch('pirc', 's.jsonl')).toEqual({
-      url: '/m/pirc/api/session?id=s.jsonl&paginate=1',
+      url: '/m/pirc/api/session?id=s.jsonl&paginate=1&outline=later&images=later',
     });
     expect(consumeSessionPrefetch('pirc', 's.jsonl')).toBe(null);
     expect(await consumeSessionPrefetch('', 's.jsonl')).toEqual({
-      url: '/api/session?id=s.jsonl&paginate=1',
+      url: '/api/session?id=s.jsonl&paginate=1&outline=later&images=later',
     });
   });
 

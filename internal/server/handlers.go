@@ -6,8 +6,10 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -278,8 +280,27 @@ func (s *Server) handleApiSession(w http.ResponseWriter, r *http.Request) {
 			writeJSONError(w, http.StatusBadRequest, "since must be a non-negative integer")
 			return
 		}
-		writeJSON(w, 0, sessionSinceResponse(resolved.Session, since, q.Get("hash"), q.Get("outline") == "1"))
+		writeSession(w, sessionSinceResponse(resolved.Session, since, q.Get("hash"), q.Get("outline") == "1"), q)
 		return
+	}
+
+	// A page that loads the rest of a session it already shows names the entries it
+	// holds: the first `until` of the file, with their fingerprint. Parts of a file
+	// that was rewritten since then must not end up in one conversation.
+	if untilStr := q.Get("until"); untilStr != "" {
+		until, err := strconv.Atoi(untilStr)
+		if err != nil || until < 0 {
+			writeJSONError(w, http.StatusBadRequest, "until must be a non-negative integer")
+			return
+		}
+		if hash := q.Get("hash"); hash == "" || resolved.Session.PrefixHash(until) != hash {
+			writeJSON(w, 0, map[string]any{"reset": true, "total": len(resolved.Session.Entries)})
+			return
+		}
+		if q.Get("outline") == "only" {
+			writeJSON(w, 0, map[string]any{"outline": outlineEntries(resolved.Session.Entries[:until])})
+			return
+		}
 	}
 
 	entries := resolved.Session.Entries
@@ -301,6 +322,9 @@ func (s *Server) handleApiSession(w http.ResponseWriter, r *http.Request) {
 			entries = entries[f:end]
 			from = f
 		}
+	} else if q.Get("paginate") == "1" && q.Get("outline") == "later" {
+		writeSession(w, openingResponse(resolved.Session), q)
+		return
 	} else if q.Get("paginate") == "1" {
 		entries, total, from = paginatedEntries(resolved.Session.Entries)
 	}
@@ -309,11 +333,37 @@ func (s *Server) handleApiSession(w http.ResponseWriter, r *http.Request) {
 	if q.Get("paginate") == "1" && fromStr == "" && countStr == "" {
 		attachOutline(data, resolved.Session.Entries, from)
 	}
+	writeSession(w, data, q)
+}
+
+// writeSession leaves the pictures of tool results out for ?images=later. A page
+// gets them with their entry (?from=N&count=1) when it shows them.
+func writeSession(w http.ResponseWriter, data map[string]any, q url.Values) {
+	if entries, ok := data["entries"].([]map[string]any); ok && q.Get("images") == "later" {
+		data["entries"] = withoutResultImages(entries)
+	}
 	writeJSON(w, 0, data)
 }
 
+// openingEntries is how much of a large session is sent before the page shows it.
+const openingEntries = 40
+
+// openingResponse is the smallest reply that shows the end of a session. In a
+// large one, `tailFrom` is where the entries begin that the page loads next, without
+// being asked (the same tail as in a paginated reply), and the outline is missing.
+func openingResponse(session sessions.Session) map[string]any {
+	_, total, tailFrom := paginatedEntries(session.Entries)
+	from := tailFrom
+	if tailFrom > 0 {
+		from = max(tailFrom, total-openingEntries)
+	}
+	data := sessionResponseMap(session, session.Entries[from:], total, from)
+	data["tailFrom"] = tailFrom
+	return data
+}
+
 // paginatedEntries returns the tail window embedded on the initial session load
-// for huge sessions (mirrors the ?paginate=1 API path). `total` is always the
+// for huge sessions (the ?paginate=1 API path). `total` is always the
 // full count; `from` is the index the returned window starts at.
 func paginatedEntries(entries []map[string]any) (out []map[string]any, total, from int) {
 	total = len(entries)
@@ -358,7 +408,7 @@ func sessionSinceResponse(session sessions.Session, since int, hash string, with
 // the /api/session endpoint and the bootstrap embedded in the page shell.
 // Entries are stripped of fields the browser never reads (see browserEntries).
 func sessionResponseMap(session sessions.Session, entries []map[string]any, total, from int) map[string]any {
-	return map[string]any{
+	data := map[string]any{
 		"header":             session.Header,
 		"entries":            browserEntries(entries),
 		"name":               session.Name,
@@ -370,6 +420,34 @@ func sessionResponseMap(session sessions.Session, entries []map[string]any, tota
 		"model":              session.Model,
 		"modelProvider":      session.ModelProvider,
 	}
+	if id := precedingRootedEntry(session.Entries[:from]); id != "" {
+		data["precedingId"] = id
+	}
+	return data
+}
+
+// precedingRootedEntry is what the browser has to know of the entries it does not
+// hold to connect the ones it does: pi starts a new root when it resumes a session,
+// and the browser links it to the entry before it (stitchOrphanRoots in
+// session-tree.js). It is empty when no conversation began yet.
+func precedingRootedEntry(before []map[string]any) string {
+	isConversation := func(entry map[string]any) bool {
+		id, _ := entry["id"].(string)
+		return id != "" && entry["type"] != "session" && entry["type"] != "label"
+	}
+	hasRoot := slices.ContainsFunc(before, func(entry map[string]any) bool {
+		parent, _ := entry["parentId"].(string)
+		return isConversation(entry) && (parent == "" || parent == entry["id"])
+	})
+	if !hasRoot {
+		return ""
+	}
+	for _, entry := range slices.Backward(before) {
+		if isConversation(entry) {
+			return entry["id"].(string)
+		}
+	}
+	return ""
 }
 
 // sessionBootstrap builds the base64 payload embedded in the session page shell
@@ -384,9 +462,8 @@ func (s *Server) sessionBootstrap(id string) string {
 	if err != nil {
 		return ""
 	}
-	entries, total, from := paginatedEntries(resolved.Session.Entries)
-	data := sessionResponseMap(resolved.Session, entries, total, from)
-	attachOutline(data, resolved.Session.Entries, from)
+	data := openingResponse(resolved.Session)
+	data["entries"] = withoutResultImages(data["entries"].([]map[string]any))
 
 	scratchpad := ""
 	if cwd, _ := resolved.Session.Header["cwd"].(string); cwd != "" {

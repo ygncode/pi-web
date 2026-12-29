@@ -78,6 +78,8 @@ export function createSessionDataModel(payload, params = new URLSearchParams()) 
     truncated,
     outline: Array.isArray(payload?.outline) ? payload.outline : null,
     hash: typeof payload?.hash === 'string' ? payload.hash : '',
+    tailFrom: payload?.tailFrom,
+    precedingId: payload?.precedingId,
     ...buildSessionLookups(entries),
   };
 }

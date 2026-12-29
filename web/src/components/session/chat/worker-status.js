@@ -130,6 +130,7 @@ export function setupWorkerStatusPolling({
     updateContextUsage();
   };
   windowImpl.addEventListener?.('pi-session-reload', onSessionReload);
+  windowImpl.addEventListener?.('pi-tail-loaded', updateContextUsage);
   // The server says a run or a compaction started or ended: look now, not at
   // the next poll.
   const onServerEvent = () => void refresh();
@@ -142,6 +143,7 @@ export function setupWorkerStatusPolling({
       disposed = true;
       if (pollTimer != null) clearIntervalImpl?.(pollTimer);
       windowImpl.removeEventListener?.('pi-session-reload', onSessionReload);
+      windowImpl.removeEventListener?.('pi-tail-loaded', updateContextUsage);
       windowImpl.removeEventListener?.('pi-run-event', onServerEvent);
       windowImpl.removeEventListener?.('pi-compaction-event', onServerEvent);
     },

@@ -73,7 +73,9 @@ describe('navigateInitially', () => {
     const fetchImpl = respond(file.slice(0, 5));
     const { calls, done } = run(model, fetchImpl);
 
-    expect(fetchImpl).toHaveBeenCalledExactlyOnceWith('/api/session?id=s.jsonl&from=0&count=5');
+    expect(fetchImpl).toHaveBeenCalledExactlyOnceWith(
+      '/api/session?id=s.jsonl&from=0&count=5&images=later',
+    );
     expect(calls).toEqual([]);
     await done;
 
@@ -90,7 +92,7 @@ describe('navigateInitially', () => {
     const { calls, done } = run(model, fetchImpl);
     await done;
 
-    expect(fetchImpl).toHaveBeenCalledWith('/api/session?id=s.jsonl&from=0&count=5');
+    expect(fetchImpl).toHaveBeenCalledWith('/api/session?id=s.jsonl&from=0&count=5&images=later');
     expect(calls.map(({ leaf, mode, target }) => [leaf, mode, target])).toEqual([
       ['side', 'bottom', null],
     ]);
@@ -151,7 +153,7 @@ describe('startSessionPageRuntime after the address moved to another machine', (
     });
     window.history.pushState({}, '', '/m/pirc/session?id=s.jsonl');
     start()();
-    expect(requests).toContain('/m/mini/api/session?id=s.jsonl&from=0&count=5');
+    expect(requests).toContain('/m/mini/api/session?id=s.jsonl&from=0&count=5&images=later');
   });
 
   it('does not apply late settings to the next page', async () => {
