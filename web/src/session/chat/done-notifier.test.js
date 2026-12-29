@@ -89,6 +89,31 @@ describe('notifyDone — desktop notification', () => {
   });
 });
 
+describe('notifyDone — sound', () => {
+  it.each([
+    ['', {}, 0],
+    ['an earlier one of the page', { byPage: true }, 1],
+  ])('is left out right after one of a notification, not after %s', async (_, sound, count) => {
+    const match = async () => new Response(JSON.stringify({ at: Date.now(), ...sound }));
+    vi.stubGlobal('caches', { open: async () => ({ match, put: async () => {} }) });
+    const play = vi.fn(async () => {});
+    const Audio = function () {
+      return { play };
+    };
+    try {
+      notifyDone({
+        windowImpl: { Audio, navigator: {} },
+        documentImpl: { hidden: false },
+        storage: makeStorage(true),
+      });
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      expect(play).toHaveBeenCalledTimes(count);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});
+
 describe('clearAppBadge', () => {
   it('calls navigator.clearAppBadge', () => {
     const { windowImpl, badge } = makeWindow();

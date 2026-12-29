@@ -12,6 +12,34 @@
 
 const VERSION = 'v5-purge-caches';
 
+// What must outlive this worker, which the browser stops after seconds without
+// work: `texts` and `sound` (notification-state.js writes them too) and, per
+// machine, the finished sessions its notification counts, the newest last.
+const STATE_CACHE = 'pi-notifications';
+
+async function readState(name) {
+  try {
+    const saved = await (await caches.open(STATE_CACHE)).match(`/${name}`);
+    return saved ? await saved.json() : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+async function writeState(name, value) {
+  try {
+    await (await caches.open(STATE_CACHE)).put(`/${name}`, new Response(JSON.stringify(value)));
+  } catch (_) {}
+}
+
+// Pushes can arrive together. One at a time, so that each counts the one before.
+let lastTurn = Promise.resolve();
+function inTurn(work) {
+  const turn = lastTurn.then(work);
+  lastTurn = turn.catch(() => {});
+  return turn;
+}
+
 self.addEventListener('install', () => {
   self.skipWaiting();
 });
@@ -23,7 +51,7 @@ self.addEventListener('activate', (event) => {
     // when this (no-cache) worker takes over.
     try {
       const keys = await caches.keys();
-      await Promise.all(keys.map((k) => caches.delete(k)));
+      await Promise.all(keys.filter((k) => k !== STATE_CACHE).map((k) => caches.delete(k)));
     } catch (_) {}
     await self.clients.claim();
   })());
@@ -53,6 +81,7 @@ function askPage(client, message) {
 // Nothing is shown while the user looks at exactly that session: its page plays
 // the done sound itself. Without an answer the notification is shown, because one
 // too many is better than a lost one.
+// A machine has one notification, which counts its finished sessions.
 self.addEventListener('push', (event) => {
   event.waitUntil((async () => {
     let data = {};
@@ -75,24 +104,6 @@ self.addEventListener('push', (event) => {
     const answered = await Promise.all(pages.map((page) => askPage(page, message)));
     if (!isSchedule && answered.some((answer) => answer.looking)) return;
 
-    const title = data.title || 'pi session';
-    // One per machine, and the same as the page's own (done-notifier.js), so that
-    // the two replace each other.
-    const doneTag = data.machine ? `pi-session-done-${data.machine}` : 'pi-session-done';
-    const options = {
-      body: data.body || 'Response ready',
-      icon: '/icon.svg',
-      badge: '/icon.svg',
-      tag: isSchedule ? `pi-schedule-${data.sessionId || data.url || ''}` : doneTag,
-      renotify: true,
-      data: {
-        machine: data.machine || '',
-        sessionId: data.sessionId || '',
-        url: data.url || '',
-      },
-      // Phones play their default notification sound when this fires.
-      silent: answered.some((answer) => answer.announced),
-    };
     // Badge the app icon so the user notices even after the banner is gone.
     // Cleared when the app is opened/focused (notificationclick + page
     // visibility handler), so not while it already is. No-op where the Badging
@@ -103,8 +114,105 @@ self.addEventListener('push', (event) => {
         await self.navigator.setAppBadge(1);
       }
     } catch (_) {}
-    await self.registration.showNotification(title, options);
+
+    await inTurn(async () => {
+      const sound = await readState('sound');
+      const sinceSound = Date.now() - (sound ? sound.at : 0);
+      const isQuietTime = sinceSound >= 0 && sinceSound < SOUND_PAUSE_MS;
+      const silent = isQuietTime || answered.some((answer) => answer.announced);
+      if (!silent) await writeState('sound', { at: Date.now() });
+      const about = {
+        title: data.title || 'pi session',
+        machine: message.machineId,
+        machineName: data.machineName || message.machineId,
+        sessionId: message.sessionId,
+        isSchedule,
+      };
+      if (isSchedule || !about.sessionId) {
+        const tag = `pi-schedule-${data.url || about.sessionId}`;
+        await show(about, { tag, body: data.body || 'Response ready', silent });
+        return;
+      }
+      // The user can also have dismissed it. Not every browser tells, so look.
+      const shown = await shownWith(doneTag(about.machine));
+      const isGone = shown && shown.length === 0;
+      const counted = (!isGone && (await readState(readyKey(about.machine)))) || [];
+      const ready = [...counted.filter((id) => id !== about.sessionId), about.sessionId];
+      await writeState(readyKey(about.machine), ready);
+      await showReady(about, ready, silent);
+    });
   })());
+});
+
+// Notifications make at most one sound in this time.
+const SOUND_PAUSE_MS = 30000;
+
+const readyKey = (machine) => `ready-${machine}`;
+// The same as the page's own notification has (done-notifier.js).
+const doneTag = (machine) => (machine ? `pi-session-done-${machine}` : 'pi-session-done');
+
+// Null without an answer in time. Chromium took 20 seconds on a Linux computer
+// without a notification service; showing a notification must not wait for that.
+function shownWith(tag) {
+  return Promise.race([
+    self.registration.getNotifications({ tag }).catch(() => null),
+    new Promise((resolve) => setTimeout(() => resolve(null), LIST_MS)),
+  ]);
+}
+const LIST_MS = 1000;
+
+// Until a page has saved the translated ones.
+const ENGLISH = {
+  responseOne: 'Response ready',
+  responseMany: '{count} responses ready',
+  responseOnMachineOne: 'Response ready on {machine}',
+  responseOnMachineMany: '{count} responses ready on {machine}',
+};
+
+async function showReady(about, ready, silent) {
+  const texts = { ...ENGLISH, ...(await readState('texts')) };
+  const where = about.machine ? 'OnMachine' : '';
+  const text = texts[`response${where}${ready.length === 1 ? 'One' : 'Many'}`];
+  const values = { count: ready.length, machine: about.machineName };
+  const body = text.replace(/\{(\w+)\}/g, (_, name) => values[name]);
+  await show(about, { tag: doneTag(about.machine), body, silent });
+}
+
+async function show(about, { tag, body, silent }) {
+  const shownAt = `${Date.now()}-${Math.random()}`;
+  await self.registration.showNotification(about.title, {
+    body,
+    icon: '/icon.svg',
+    badge: '/icon.svg',
+    tag,
+    // A silent one only changes the text, without popping up again.
+    renotify: !silent,
+    silent,
+    data: { ...about, shownAt },
+  });
+  // Safari ignores the tag and keeps the old one beside the new one.
+  for (const old of (await shownWith(tag)) || []) {
+    if (old.data && old.data.shownAt !== shownAt) old.close();
+  }
+}
+
+// done-cue.js says when the user looks at a session: it is not news any more.
+self.addEventListener('message', (event) => {
+  const { type, machineId, sessionId } = event.data || {};
+  if (type !== 'pi-session-seen') return;
+  event.waitUntil(inTurn(async () => {
+    const counted = (await readState(readyKey(machineId))) || [];
+    if (!counted.includes(sessionId)) return;
+    const ready = counted.filter((id) => id !== sessionId);
+    await writeState(readyKey(machineId), ready);
+    const shown = (await shownWith(doneTag(machineId))) || [];
+    if (ready.length === 0) {
+      for (const notification of shown) notification.close();
+    } else if (shown.length > 0 && 'renotify' in Notification.prototype) {
+      // Other browsers would pop it up again. There the next one has the right count.
+      await showReady(shown[0].data, ready, true);
+    }
+  }));
 });
 
 function sessionIdIn(url) {
@@ -113,26 +221,33 @@ function sessionIdIn(url) {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const { machine, sessionId, url } = event.notification.data || {};
-  const target = url || (sessionId ? `/session?id=${encodeURIComponent(sessionId)}` : '/');
+  const about = event.notification.data || {};
+  const machine = about.machine || '';
   event.waitUntil((async () => {
     try {
       if (self.navigator && self.navigator.clearAppBadge) {
         await self.navigator.clearAppBadge();
       }
     } catch (_) {}
+    // `url` is from a notification shown before this version.
+    let sessionId = about.sessionId || sessionIdIn(about.url);
+    if (sessionId && !about.isSchedule) {
+      await inTurn(async () => {
+        const ready = (await readState(readyKey(machine))) || [];
+        sessionId = ready.at(-1) || sessionId;
+        await writeState(readyKey(machine), []);
+      });
+    }
+    const page = machine ? `/m/${machine}/session` : '/session';
+    const target = sessionId ? `${page}?id=${encodeURIComponent(sessionId)}` : '/';
     const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    const message = {
-      type: 'pi-session-shown',
-      machineId: machine || '',
-      sessionId: sessionId || sessionIdIn(url),
-    };
+    const message = { type: 'pi-session-shown', machineId: machine, sessionId };
     const answers =
       target === '/'
         ? all.map(() => ({ shown: true }))
         : await Promise.all(all.map((client) => askPage(client, message)));
-    const page = all[answers.findIndex((answer) => answer.shown)];
-    if (page) return page.focus();
+    const open = all[answers.findIndex((answer) => answer.shown)];
+    if (open) return open.focus();
     if (self.clients.openWindow) return self.clients.openWindow(target);
   })());
 });

@@ -1078,6 +1078,14 @@ export default {
   'machines.updateLost':
     'pi-web ini tidak kembali. Mulakannya pada mesinnya, kemudian muat semula halaman.',
 
+  // ── Notifications of the device ──
+  // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
+  // always 2 or more; {machine} is a computer's name.
+  'notification.responseOne': 'Respons sedia',
+  'notification.responseMany': '{count} respons sedia',
+  'notification.responseOnMachineOne': 'Respons sedia pada {machine}',
+  'notification.responseOnMachineMany': '{count} respons sedia pada {machine}',
+
   // ── Not found (404) ──
   'notFound.heading': 'Halaman ini telah hilang',
   'notFound.message': 'Kucing pun tidak menjumpainya. Mari kembali ke laman utama.',

@@ -102,7 +102,7 @@ func expectPush(t *testing.T, pushes <-chan map[string]string, want map[string]s
 
 func readyOn(id, name, sessionID string) map[string]string {
 	return map[string]string{
-		"type": "session-done", "machine": id, "title": "pi session",
+		"type": "session-done", "machine": id, "machineName": name, "title": "pi session",
 		"body": "Response ready on " + name, "url": "/m/" + id + "/session?id=" + sessionID,
 	}
 }
@@ -152,12 +152,12 @@ func TestRunsOfAMachineArePushedByTheHub(t *testing.T) {
 	}
 	remote.runEnds.add(runEnd{SessionID: "b.jsonl", Schedule: "Nightly"})
 	expectPush(t, pushes, map[string]string{
-		"type": "schedule-done", "machine": "pirc", "title": "Nightly",
+		"type": "schedule-done", "machine": "pirc", "machineName": "Büro PC", "title": "Nightly",
 		"body": "Scheduled run finished on Büro PC", "url": "/m/pirc/session?id=b.jsonl",
 	})
 	remote.runEnds.add(runEnd{SessionID: "c.jsonl", Schedule: "Nightly", NeverStarted: true})
 	expectPush(t, pushes, map[string]string{
-		"type": "schedule-done", "machine": "pirc", "title": "Nightly",
+		"type": "schedule-done", "machine": "pirc", "machineName": "Büro PC", "title": "Nightly",
 		"body": "Scheduled run did not start on Büro PC", "url": "/m/pirc/session?id=c.jsonl",
 	})
 }
@@ -303,7 +303,7 @@ func TestWhatAMachineCanCause(t *testing.T) {
 		_, notify, pushes, _ := setup(t)
 		notify(event(runEnd{Epoch: "e", Seq: 1, SessionID: "a&url=x.jsonl", Schedule: "Bad\nname " + strings.Repeat("x", 500)}))
 		expectPush(t, pushes, map[string]string{
-			"type": "schedule-done", "machine": "pirc", "title": "Badname " + strings.Repeat("x", 91) + "…",
+			"type": "schedule-done", "machine": "pirc", "machineName": "pirc", "title": "Badname " + strings.Repeat("x", 91) + "…",
 			"body": "Scheduled run finished on pirc", "url": "/m/pirc/session?id=a%26url%3Dx.jsonl",
 		})
 	})

@@ -96,6 +96,16 @@ export function setupDoneCue({ windowImpl, documentImpl, sessionId, machineId, a
     },
   });
 
+  // The notification need not count this session any more.
+  function tellSeen() {
+    if (!isLookedAt()) return;
+    const worker = windowImpl.navigator.serviceWorker?.controller;
+    worker?.postMessage({ type: 'pi-session-seen', machineId, sessionId });
+  }
+  documentImpl.addEventListener('visibilitychange', tellSeen);
+  windowImpl.addEventListener('focus', tellSeen);
+  tellSeen();
+
   return {
     runStarted() {
       stopWaiting();
@@ -118,6 +128,8 @@ export function setupDoneCue({ windowImpl, documentImpl, sessionId, machineId, a
       disposed = true;
       stopWaiting();
       stopAnswering();
+      documentImpl.removeEventListener('visibilitychange', tellSeen);
+      windowImpl.removeEventListener('focus', tellSeen);
     },
   };
 }

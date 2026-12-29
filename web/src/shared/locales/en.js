@@ -1059,6 +1059,14 @@ export default {
   'machines.updateLost':
     'This pi-web did not come back. Start it on its machine, then reload the page.',
 
+  // ── Notifications of the device ──
+  // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
+  // always 2 or more; {machine} is a computer's name.
+  'notification.responseOne': 'Response ready',
+  'notification.responseMany': '{count} responses ready',
+  'notification.responseOnMachineOne': 'Response ready on {machine}',
+  'notification.responseOnMachineMany': '{count} responses ready on {machine}',
+
   // ── Not found (404) ──
   'notFound.heading': 'This page wandered off',
   'notFound.message': "Even the cat couldn't sniff it out. Let's get you home.",

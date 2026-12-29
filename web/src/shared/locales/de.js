@@ -1093,6 +1093,14 @@ export default {
   'machines.updateLost':
     'Dieses pi-web ist nicht zurückgekehrt. Starte es auf seinem Rechner und lade dann die Seite neu.',
 
+  // ── Notifications of the device ──
+  // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
+  // always 2 or more; {machine} is a computer's name.
+  'notification.responseOne': 'Antwort bereit',
+  'notification.responseMany': '{count} Antworten bereit',
+  'notification.responseOnMachineOne': 'Antwort bereit auf {machine}',
+  'notification.responseOnMachineMany': '{count} Antworten bereit auf {machine}',
+
   // ── Not found (404) ──
   'notFound.heading': 'Diese Seite ist verschwunden',
   'notFound.message': 'Selbst die Katze hat sie nicht gefunden. Zurück nach Hause.',

@@ -3,26 +3,27 @@ import { PUSH_WAIT_MS, setupDoneCue } from './done-cue.js';
 
 const SESSION = { sessionId: 's.jsonl', machineId: 'pirc' };
 
-function setup({ subscribed = true } = {}) {
+function setup({ subscribed = true, looks = true } = {}) {
   const worker = Object.assign(new EventTarget(), {
+    controller: { postMessage: vi.fn() },
     getRegistration: async () => ({
       pushManager: { getSubscription: async () => (subscribed ? {} : null) },
     }),
   });
-  const windowImpl = {
+  const windowImpl = Object.assign(new EventTarget(), {
     navigator: { serviceWorker: worker },
     location: { pathname: '/m/pirc/session', search: '?id=s.jsonl&leafId=x' },
     setTimeout: (...args) => setTimeout(...args),
     clearTimeout: (id) => clearTimeout(id),
-  };
-  const user = { looks: true, unavailable: null };
-  const documentImpl = {
-    get visibilityState() {
-      return user.looks ? 'visible' : 'hidden';
-    },
+  });
+  const user = { looks, unavailable: null };
+  const documentImpl = Object.assign(new EventTarget(), {
     hasFocus: () => user.looks,
     querySelector: () => user.unavailable,
-  };
+  });
+  Object.defineProperty(documentImpl, 'visibilityState', {
+    get: () => (user.looks ? 'visible' : 'hidden'),
+  });
   const announce = vi.fn(() => true);
   const cue = setupDoneCue({ windowImpl, documentImpl, ...SESSION, announce });
   function push(data = {}) {
@@ -33,7 +34,8 @@ function setup({ subscribed = true } = {}) {
     worker.dispatchEvent(event);
     return port.postMessage.mock.calls[0]?.[0];
   }
-  return { cue, announce, push, user, windowImpl, documentImpl };
+  const seen = worker.controller.postMessage;
+  return { cue, announce, push, user, windowImpl, documentImpl, seen };
 }
 
 describe('setupDoneCue', () => {
@@ -155,5 +157,18 @@ describe('setupDoneCue', () => {
     await vi.advanceTimersByTimeAsync(PUSH_WAIT_MS);
     expect(page.announce).not.toHaveBeenCalled();
     expect(page.push()).toBeUndefined();
+  });
+
+  it('says when the user looks at the session, so that it is not counted any more', () => {
+    expect(setup().seen).toHaveBeenCalledExactlyOnceWith({ type: 'pi-session-seen', ...SESSION });
+    const { cue, user, windowImpl, documentImpl, seen } = setup({ looks: false });
+    documentImpl.dispatchEvent(new Event('visibilitychange'));
+    expect(seen).not.toHaveBeenCalled();
+    user.looks = true;
+    windowImpl.dispatchEvent(new Event('focus'));
+    expect(seen).toHaveBeenCalledOnce();
+    cue.dispose();
+    documentImpl.dispatchEvent(new Event('visibilitychange'));
+    expect(seen).toHaveBeenCalledOnce();
   });
 });

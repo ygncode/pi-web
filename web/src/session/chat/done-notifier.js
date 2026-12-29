@@ -1,3 +1,5 @@
+import { t } from '../../shared/i18n.js';
+import { noteDoneSound, notificationJustSounded } from '../../shared/notification-state.js';
 import { writeSetting } from '../../shared/settings-store.js';
 
 export const DONE_NOTIFY_STORAGE_KEY = 'pi-share:v1:notify-on-done';
@@ -57,7 +59,9 @@ export function showDoneNotification({
     if (!N || N.permission !== 'granted') return;
     if (!documentImpl.hidden) return;
     // The same text and tag as the push for this run, which then replaces this one.
-    const body = machineId ? `Response ready on ${machineName}` : 'Response ready';
+    const body = machineId
+      ? t('notification.responseOnMachineOne', { machine: machineName })
+      : t('notification.responseOne');
     const tag = machineId ? `pi-session-done-${machineId}` : 'pi-session-done';
     const n = new N(title, { body, icon: '/icon.svg', tag });
     n.onclick = () => {
@@ -212,7 +216,11 @@ export function notifyDone({
   machineName = machineId,
 } = {}) {
   if (!isDoneNotifyEnabled({ storage })) return false;
-  playDoneSound({ windowImpl, storage });
+  notificationJustSounded().then((justSounded) => {
+    if (justSounded) return;
+    playDoneSound({ windowImpl, storage });
+    noteDoneSound();
+  });
   showDoneNotification({ windowImpl, documentImpl, machineId, machineName });
   // Badge only when the user isn't watching this session — covers background
   // tabs, minimized windows, and other apps in front. Cleared on

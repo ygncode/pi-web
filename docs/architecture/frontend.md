@@ -232,6 +232,24 @@ while the app moves between sessions.
 - No answer within 500 ms means that nobody looks: one notification too many is better than a lost one. While the user moves on, the address already differs, so the page they leave does not count.
 - The app badge is set only while no page is in front.
 
+**Many at once.** A machine has one notification, which counts: "3 responses ready on Office
+PC". A scheduled run has its own and is not counted.
+
+- It counts sessions, not runs, because a tap opens a session: two answers in one session are one thing to look at.
+- A tap opens the newest and starts the count again. So does dismissing it: before counting, the service worker looks whether the notification is still there. Not every browser reports a dismissal.
+- Looking at a session takes it out of the count; `done-cue.js` reports it with `pi-session-seen`. With the last one the notification goes away.
+- At most one sound in 30 seconds per device, over all notifications. In between, the text changes silently. The page's own sound is left out after one of a notification, but not after another of its own: someone who chats quickly still hears each answer.
+- The browser stops the service worker after seconds without work, so the counted sessions, the time of the last sound and the translated texts are in the cache `pi-notifications` (`web/src/shared/notification-state.js`). The service worker has no localStorage and no locale files.
+
+| Browser | A notification with the same tag |
+|---|---|
+| Chrome, Edge, Android | Replaced. `renotify` decides whether it pops up again, so a silent one only changes the text |
+| Firefox | Replaced, no `renotify`: a silent one may pop up again, without a sound |
+| Safari, iPhone, iPad | Tag ignored: the service worker closes the old one after showing the new one, which pops up again |
+
+Without `renotify`, looking at a session leaves the shown count as it is until the next push,
+because the new text would pop up while the user is in the app.
+
 ### Focus when a session opens
 
 `focusOpenedSession()` in `web/src/session/open-focus.js` runs once for every session page, however it was opened:

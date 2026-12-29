@@ -232,7 +232,7 @@ back as a newer version, so its machines are `UpdatableMachine`s
 `machine-push.spec.ts` uses `PushService` (`e2e/lib/push-service.ts`), which stands in for a
 browser's push service and reads what it is sent. Start the server that sends with its
 `env`, so that it accepts the certificate. That works on Linux only, and needs `openssl`.
-Never subscribe a real browser in a test. The case for what is on screen hands each push to
+Never subscribe a real browser in a test. The case for what is on screen and the count hands each push to
 the service worker itself, which Playwright can only do in Chromium.
 
 The stub dir also has a `systemctl` and a `launchctl` that do nothing, and the stub `pi`

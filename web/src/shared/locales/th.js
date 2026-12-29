@@ -1055,6 +1055,14 @@ export default {
   'machines.updateResult.not_started': 'ไม่ได้อัปเดต เนื่องจากเครื่องก่อนหน้านี้ล้มเหลว',
   'machines.updateLost': 'pi-web นี้ไม่กลับมาทำงาน ให้เริ่มบนเครื่องที่ติดตั้ง แล้วโหลดหน้านี้ใหม่',
 
+  // ── Notifications of the device ──
+  // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
+  // always 2 or more; {machine} is a computer's name.
+  'notification.responseOne': 'การตอบกลับพร้อมแล้ว',
+  'notification.responseMany': 'การตอบกลับ {count} รายการพร้อมแล้ว',
+  'notification.responseOnMachineOne': 'การตอบกลับบน {machine} พร้อมแล้ว',
+  'notification.responseOnMachineMany': 'การตอบกลับ {count} รายการบน {machine} พร้อมแล้ว',
+
   // ── Not found (404) ──
   'notFound.heading': 'หน้านี้หายไปแล้ว',
   'notFound.message': 'ขนาดแมวยังหาไม่เจอเลย กลับหน้าหลักกันเถอะ',
