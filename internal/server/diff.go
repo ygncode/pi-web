@@ -60,13 +60,13 @@ func (s *Server) handleGitDiff(w http.ResponseWriter, r *http.Request) {
 	if resolveOrWriteError(w, err) {
 		return
 	}
-	diff, err := git.WorkingTreeDiff(cwd)
+	diff, truncated, err := git.WorkingTreeDiff(cwd)
 	if err != nil {
 		writeJSON(w, http.StatusOK, map[string]any{"isRepo": false, "diff": ""})
 		return
 	}
 	branch, _ := git.CurrentBranch(cwd)
-	response := map[string]any{"isRepo": true, "diff": diff, "branch": branch}
+	response := map[string]any{"isRepo": true, "diff": diff, "branch": branch, "truncated": truncated}
 	if root, isSubfolder, err := git.RepoRoot(cwd); err == nil && isSubfolder {
 		response["root"] = root
 	}

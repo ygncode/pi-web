@@ -4,7 +4,8 @@
   import { icon, Check, MessageSquare } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
 
-  let { files, currentPath, commentCounts, isSeen, onSelect, onToggleSeen } = $props();
+  let { files, currentPath, commentCounts, draftFiles, truncated, isSeen, onSelect, onToggleSeen } =
+    $props();
 
   let listEl = $state(null);
 
@@ -32,6 +33,7 @@
       <span class="diff-files-name" class:deleted={file.type === 'deleted'}>{file.name}</span>
       {#if showFolder}<span class="diff-files-folder">{file.folder}</span>{/if}
       <span class="diff-files-numbers">
+        {#if draftFiles.has(file.path)}<span class="diff-files-draft">{t('diff.draft')}</span>{/if}
         {#if commentCounts.get(file.path)}<span
             class="diff-files-comments"
             title={t('diff.commentCount', { count: commentCounts.get(file.path) })}
@@ -57,6 +59,7 @@
   <p class="diff-files-progress">
     {t('diff.seenCount', { seen: seenCount, total: files.length })}
   </p>
+  {#if truncated}<p class="diff-notice">{t('diff.truncated')}</p>{/if}
   <ul>
     {#each important as file, i (file.path)}
       {#if file.folder && file.folder !== important[i - 1]?.folder}

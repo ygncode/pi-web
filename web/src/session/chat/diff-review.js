@@ -13,7 +13,12 @@ export function buildReviewPrompt(comments, { root = '' } = {}) {
     'Please address the following review comments on the current working-tree changes:',
     '',
   ];
-  if (root) out.push(`File paths start at the repository root, ${root}`, '');
+  if (root) {
+    out.push(
+      `File paths start at the repository root, ${root}. Older comments on new files may instead use paths relative to the session folder.`,
+      '',
+    );
+  }
   for (const [file, list] of byFile) {
     out.push(`### ${file}`);
     for (const c of [...list].sort((a, b) => a.startLine - b.startLine)) {

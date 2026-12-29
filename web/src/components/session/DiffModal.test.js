@@ -38,6 +38,8 @@ const diffOf = (name, line = name) => ({
 });
 let requests;
 let answerDiff;
+let answerSave;
+let savedComments;
 
 beforeEach(() => {
   views.length = 0;
@@ -45,14 +47,16 @@ beforeEach(() => {
   diffs.splice(0, Infinity, diffOf('a.js'));
   requests = [];
   answerDiff = () => Response.json({ isRepo: true, diff: 'x' });
+  answerSave = () => Response.json({ comment: { ...saved, id: 'c2' } });
+  savedComments = [saved];
   vi.spyOn(console, 'info').mockImplementation(() => {});
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url, { method = 'GET' } = {}) => {
       requests.push(`${method} ${url}`);
       if (url.includes('/api/git/diff')) return answerDiff();
-      if (method === 'POST') return Response.json({ comment: { ...saved, id: 'c2' } });
-      return Response.json(method === 'GET' ? { comments: [saved] } : {});
+      if (method === 'POST') return answerSave();
+      return Response.json(method === 'GET' ? { comments: savedComments } : {});
     }),
   );
   window.history.replaceState({}, '', '/m/mini/session?id=s.jsonl');
@@ -169,23 +173,101 @@ describe('DiffModal one file at a time', () => {
     expect(views[0].items.map((item) => item.fileDiff.type)).toEqual(['new']);
   });
 
-  it('keeps an unsaved comment while another file is shown', async () => {
-    const { getByTitle } = await open();
+  function startDraft(path, line) {
+    views[0].options.onGutterUtilityClick({ start: line, end: line }, { item: { id: path } });
+  }
+
+  function draftBox() {
     const [view] = views;
-    view.options.onGutterUtilityClick({ start: 1, end: 1 }, { item: { id: 'a.js' } });
-    const composer = () =>
-      view.options
-        .renderAnnotation(view.items[0].annotations.find(({ metadata }) => metadata.__draft))
-        .querySelector('textarea');
-    const textarea = composer();
-    textarea.value = 'half a thought';
+    const annotation = view.items[0].annotations.find(({ metadata }) => metadata.__draft);
+    expect(annotation).toBeDefined();
+    return view.options.renderAnnotation(annotation);
+  }
+
+  function typeDraft(text) {
+    const box = draftBox();
+    const textarea = box.querySelector('textarea');
+    textarea.value = text;
     textarea.dispatchEvent(new Event('input'));
+    return box;
+  }
+
+  it('keeps drafts in two files, and blocks submission until both are resolved', async () => {
+    const { getByTitle, getByRole, container } = await open();
+    startDraft('a.js', 1);
+    typeDraft('first thought');
 
     getByTitle('b.js').click();
     await vi.waitFor(() => expect(shown()).toEqual(['b.js']));
+    startDraft('b.js', 2);
+    typeDraft('second thought');
+
+    getByRole('button', { name: 'Submit review (1)' }).click();
+    await vi.waitFor(() =>
+      expect(container.querySelector('[role="alert"]')?.textContent).toMatch(/save or cancel/i),
+    );
+    expect(getByTitle('a.js').textContent).toContain('Draft');
+    expect(container.querySelector('.diff-files-open[title="b.js"]').textContent).toContain(
+      'Draft',
+    );
+
     getByTitle('a.js').click();
     await vi.waitFor(() => expect(shown()).toEqual(['a.js']));
-    expect(composer().value).toBe('half a thought');
+    expect(draftBox().querySelector('textarea').value).toBe('first thought');
+    clickIn(draftBox(), 'Cancel');
+    getByTitle('b.js').click();
+    await vi.waitFor(() => expect(shown()).toEqual(['b.js']));
+    expect(draftBox().querySelector('textarea').value).toBe('second thought');
+    clickIn(draftBox(), 'Cancel');
+    await vi.waitFor(() => expect(container.querySelector('[role="alert"]')).toBeNull());
+  });
+
+  it('keeps the text and original line when the gutter is used again on the same file', async () => {
+    await open();
+    startDraft('a.js', 1);
+    typeDraft('first thought');
+    startDraft('a.js', 2);
+    expect(draftBox().querySelector('textarea').value).toBe('first thought');
+    expect(draftBox().textContent).toContain('Line 1');
+  });
+
+  it('keeps a failed save after moving to another file, and closes after a successful retry', async () => {
+    let finishSave;
+    answerSave = () => new Promise((resolve) => (finishSave = resolve));
+    const { getByTitle, getByRole } = await open();
+    startDraft('a.js', 1);
+    clickIn(typeDraft('retry me'), 'Save');
+    expect(draftBox().querySelector('textarea').value).toBe('retry me');
+
+    getByTitle('b.js').click();
+    await vi.waitFor(() => expect(shown()).toEqual(['b.js']));
+    finishSave(Response.json({ error: 'unavailable' }, { status: 503 }));
+    getByTitle('a.js').click();
+    await vi.waitFor(() => expect(shown()).toEqual(['a.js']));
+    expect(draftBox().querySelector('textarea').value).toBe('retry me');
+    await vi.waitFor(() => expect(draftBox().querySelector('textarea').readOnly).toBe(false));
+
+    answerSave = () => Response.json({ comment: { ...saved, id: 'c2', body: 'retry me' } });
+    clickIn(draftBox(), 'Save');
+    await vi.waitFor(() => expect(getByRole('button', { name: 'Submit review (2)' })).toBeTruthy());
+    expect(views[0].items[0].annotations.some(({ metadata }) => metadata.__draft)).toBe(false);
+  });
+
+  it('shows the size warning when the server omits changes', async () => {
+    answerDiff = () => Response.json({ isRepo: true, diff: 'x', truncated: true });
+    const { getByRole } = await open();
+    expect(getByRole('navigation', { name: 'Changed files' }).textContent).toMatch(/too large/i);
+  });
+
+  it('lists and deletes comments that are not on a changed file', async () => {
+    savedComments = [{ ...saved, file: 'gone.js' }];
+    const { getByText, getByRole, queryByText } = await open();
+    getByText('Saved comments (1)').click();
+    expect(getByText('gone.js')).toBeVisible();
+    getByRole('button', { name: 'Delete', exact: true }).click();
+    await vi.waitFor(() => expect(queryByText('gone.js')).toBeNull());
+    expect(requests).toContain('DELETE /m/mini/api/diff/reviews?session=s.jsonl&id=c1');
+    expect(getByRole('button', { name: 'Submit review' })).toBeDisabled();
   });
 
   it('shows every file in one page on request, and remembers that', async () => {

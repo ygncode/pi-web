@@ -265,6 +265,12 @@ export default {
   'diff.reviewSubmitted': 'Revue ajoutée au chat',
   'diff.noComments': 'Aucun commentaire à soumettre',
   'diff.saveFailed': "Échec de l'enregistrement du commentaire",
+  'diff.savingComment': 'Enregistrement du commentaire…',
+  'diff.draft': 'Brouillon',
+  'diff.finishDrafts':
+    'Enregistrez ou annulez les commentaires en brouillon avant de soumettre votre revue.',
+  'diff.savedComments': 'Commentaires enregistrés ({count})',
+  'diff.truncated': 'Le diff est trop volumineux pour afficher tous les fichiers modifiés.',
   'diff.collapseAll': 'Tout réduire',
   'diff.expandAll': 'Tout développer',
   'diff.collapseFile': 'Réduire le fichier',

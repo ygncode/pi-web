@@ -264,6 +264,12 @@ export default {
   'diff.reviewSubmitted': 'Review zum Chat hinzugefügt',
   'diff.noComments': 'Keine Kommentare zum Absenden',
   'diff.saveFailed': 'Kommentar konnte nicht gespeichert werden',
+  'diff.savingComment': 'Kommentar wird gespeichert…',
+  'diff.draft': 'Entwurf',
+  'diff.finishDrafts':
+    'Speichere oder verwirf die Kommentarentwürfe, bevor du dein Review absendest.',
+  'diff.savedComments': 'Gespeicherte Kommentare ({count})',
+  'diff.truncated': 'Der Diff ist zu groß, um alle geänderten Dateien anzuzeigen.',
   'diff.collapseAll': 'Alle einklappen',
   'diff.expandAll': 'Alle ausklappen',
   'diff.collapseFile': 'Datei einklappen',

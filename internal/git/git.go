@@ -170,21 +170,19 @@ func RepoRoot(dir string) (root string, isSubfolder bool, err error) {
 // Untracked files are synthesized in-process (one file read each) rather than
 // shelling out to `git diff --no-index` per file, which previously spawned one
 // subprocess per untracked file and could take tens of seconds in trees with
-// thousands of untracked files. The combined output is capped at maxDiffBytes.
-func WorkingTreeDiff(dir string) (string, error) {
+// thousands of untracked files. Once the patch reaches maxDiffBytes, further
+// untracked files are omitted and truncated is true.
+func WorkingTreeDiff(dir string) (patch string, truncated bool, err error) {
 	// git lists untracked files only below the folder it runs in.
 	root, _, err := RepoRoot(dir)
 	if err != nil {
-		return "", err
+		return "", false, err
 	}
 	var b strings.Builder
 	// Tracked changes vs HEAD. In a repo with no commits yet HEAD is absent and
 	// this fails harmlessly — the untracked pass below still surfaces new files.
 	if tracked, err := diffRun(root, "-c", "core.quotepath=false", "diff", "HEAD"); err == nil {
 		b.WriteString(tracked)
-	}
-	if b.Len() >= maxDiffBytes {
-		return b.String(), nil
 	}
 	others, err := run(root, "ls-files", "--others", "--exclude-standard", "-z")
 	if err == nil && others != "" {
@@ -193,12 +191,12 @@ func WorkingTreeDiff(dir string) (string, error) {
 				continue
 			}
 			if b.Len() >= maxDiffBytes {
-				break
+				return b.String(), true, nil
 			}
 			appendUntrackedPatch(&b, root, f)
 		}
 	}
-	return b.String(), nil
+	return b.String(), false, nil
 }
 
 // appendUntrackedPatch writes a synthetic "new file" patch for an untracked

@@ -265,6 +265,12 @@ export default {
   'diff.reviewSubmitted': 'レビューをチャットに追加しました',
   'diff.noComments': '送信するコメントがありません',
   'diff.saveFailed': 'コメントの保存に失敗しました',
+  'diff.savingComment': 'コメントを保存中…',
+  'diff.draft': '下書き',
+  'diff.finishDrafts':
+    'レビューを送信する前に、下書きのコメントを保存するかキャンセルしてください。',
+  'diff.savedComments': '保存済みのコメント ({count})',
+  'diff.truncated': '差分が大きすぎるため、変更されたファイルをすべて表示できません。',
   'diff.collapseAll': 'すべて折りたたむ',
   'diff.expandAll': 'すべて展開',
   'diff.collapseFile': 'ファイルを折りたたむ',

@@ -6696,6 +6696,57 @@
       overflow: auto;
       background: var(--body-bg);
     }
+    .diff-notice,
+    .diff-review-comments {
+      margin: 0;
+      padding: 8px 16px;
+      color: var(--text-soft);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .diff-sheet-body > :is(.diff-notice, .diff-review-comments) {
+      border-bottom: 1px solid var(--dim);
+    }
+    .diff-review-comments summary {
+      cursor: pointer;
+      padding: 4px 0;
+    }
+    .diff-review-comments ul {
+      list-style: none;
+      max-height: min(280px, 32vh);
+      overflow-y: auto;
+      padding: 0;
+      margin: 0;
+    }
+    .diff-review-comments li {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+      border-top: 1px solid var(--dim);
+    }
+    .diff-review-comment {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .diff-review-comment strong {
+      color: var(--text);
+    }
+    .diff-review-comment p {
+      margin: 4px 0 0;
+      white-space: pre-wrap;
+    }
+    .diff-files-draft {
+      color: var(--text-soft);
+      font-weight: 600;
+    }
+    @media (pointer: coarse) {
+      .diff-review-comments :is(summary, .diff-toolbar-btn) {
+        min-height: 44px;
+        align-content: center;
+      }
+    }
     .diff-main[hidden],
     .diff-codeview[hidden] {
       display: none;

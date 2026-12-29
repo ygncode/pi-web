@@ -265,6 +265,12 @@ export default {
   'diff.reviewSubmitted': 'Naidagdag ang review sa chat',
   'diff.noComments': 'Walang komento na isusumite',
   'diff.saveFailed': 'Hindi na-save ang komento',
+  'diff.savingComment': 'Sine-save ang komento…',
+  'diff.draft': 'Burador',
+  'diff.finishDrafts':
+    'I-save o kanselahin ang mga draft na komento bago isumite ang iyong review.',
+  'diff.savedComments': 'Mga na-save na komento ({count})',
+  'diff.truncated': 'Masyadong malaki ang diff para ipakita ang lahat ng binagong file.',
   'diff.collapseAll': 'I-collapse lahat',
   'diff.expandAll': 'I-expand lahat',
   'diff.collapseFile': 'I-collapse ang file',

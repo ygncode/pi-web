@@ -103,7 +103,7 @@ The message pane is rendered by Svelte components (no string-building renderer):
 - `chat/diff-files.js` puts the files in order by fixed rules, without a model: source, tests, documents, generated files, deleted files, and by folder within each. Everything after source is listed as probably less important, unless no source file changed.
 - **Seen** is kept in localStorage per machine and session, with a fingerprint of the file's diff. When the diff changes, the file counts as not seen again.
 - `DiffFileList.svelte` is beside the file from 701px. Below that the list and the file each fill the screen, and the back gesture goes from the file to the list first (`onBack` of `FullScreenSheet`).
-- One `CodeView` serves both views; only its items change. The text of open comment boxes is kept in `composers`, because a box is rebuilt whenever its file is shown again.
+- One `CodeView` serves both views; only its items change. The text of open comment boxes is kept in `composers`, because a box is rebuilt whenever its file is shown again. A draft stays until the server confirms Save or the user cancels. Drafts block Submit review, and every saved comment is listed separately so it can be removed even if its line is no longer in the diff.
 
 ### Links to sessions in messages
 

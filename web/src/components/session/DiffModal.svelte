@@ -11,6 +11,7 @@
   // elements are built imperatively with inline styles (CSS custom properties
   // pierce the shadow boundary, so app theme vars still apply).
   import { tick, onMount } from 'svelte';
+  import { SvelteMap } from 'svelte/reactivity';
   import DiffFileList from './DiffFileList.svelte';
   import FullScreenSheet from './FullScreenSheet.svelte';
   import { t } from '../../shared/i18n.js';
@@ -39,6 +40,8 @@
 
   let loading = $state(false);
   let errorMsg = $state('');
+  let truncated = $state(false);
+  let submitBlocked = $state(false);
   let emptyState = $state(''); // '', 'empty', 'notrepo'
   let layout = $state('split');
   let comments = $state.raw([]);
@@ -106,7 +109,9 @@
   // Open comment boxes with what was typed, so that nothing is lost while
   // another file is shown. Keyed by comment id, or draftKey() for a new comment.
   // eslint-disable-next-line svelte/prefer-svelte-reactivity -- read by render callbacks only
-  const composers = new Map(); // { file, startLine, endLine, side, text, comment? }
+  const composers = new Map(); // { file, startLine, endLine, side, text, body?, ... }
+  const unsaved = new SvelteMap(); // composer key → file, only if there is text to keep
+  const draftFiles = $derived(new Set(unsaved.values()));
   // On mobile one composer is on the screen, above the diff.
   let mobileComposer = '';
   let themeObserver = null;
@@ -208,6 +213,7 @@
       if (isClosed()) return;
       comments = savedComments;
       repoRoot = diffRes.root || '';
+      truncated = diffRes.truncated === true;
       if (!diffRes.isRepo) {
         emptyState = 'notrepo';
         loading = false;
@@ -260,6 +266,9 @@
     currentPath = '';
     isFileOpen = false;
     composers.clear();
+    unsaved.clear();
+    submitBlocked = false;
+    truncated = false;
     mobileComposer = '';
     loading = false;
     errorMsg = '';
@@ -457,7 +466,9 @@
 
   function closeComposer(key) {
     composers.delete(key);
-    hideMobileComposeSheet();
+    unsaved.delete(key);
+    if (!unsaved.size) submitBlocked = false;
+    if (key === mobileComposer) hideMobileComposeSheet();
   }
 
   function refreshItem(fileName) {
@@ -491,13 +502,21 @@
     const a = range.start;
     const b = range.end ?? range.start;
     codeView?.clearSelectedLines?.();
-    openComposer(draftKey(id), {
-      file: id,
-      startLine: Math.min(a, b),
-      endLine: Math.max(a, b),
-      side,
-      text: '',
-    });
+    const key = draftKey(id);
+    const existing = unsaved.has(key) ? composers.get(key) : null;
+    openComposer(
+      key,
+      existing ?? { file: id, startLine: Math.min(a, b), endLine: Math.max(a, b), side, text: '' },
+    );
+    if (existing && !isMobile) {
+      codeView.scrollTo({
+        type: 'line',
+        id,
+        lineNumber: existing.endLine,
+        side: existing.side,
+        align: 'nearest',
+      });
+    }
   }
 
   function setLayout(next) {
@@ -506,22 +525,40 @@
     applyOptions({ diffStyle: next });
   }
 
-  async function persistComment(payload, fileName) {
+  async function persistComment(key, payload) {
+    const composer = composers.get(key);
+    if (!composer || composer.saving) return;
+    composer.saving = true;
+    unsaved.set(key, composer.file);
+    composer.syncFields?.();
     try {
-      const res = await saveReviewComment(sessionId, payload, { machineId });
-      const saved = res.comment;
+      const { comment: saved } = await saveReviewComment(sessionId, payload, { machineId });
+      if (!open || composers.get(key) !== composer) return;
+      if (!saved?.id) throw new Error('missing saved comment');
+      closeComposer(key);
       comments = comments.some((c) => c.id === saved.id)
         ? comments.map((c) => (c.id === saved.id ? saved : c))
         : [...comments, saved];
-      refreshItem(fileName);
+      refreshItem(composer.file);
     } catch {
-      showToast(t('diff.saveFailed'), { id: 'diff-toast' });
+      if (!open || composers.get(key) !== composer) return;
+      composer.failed = true;
+    } finally {
+      composer.saving = false;
+      composer.syncFields?.();
     }
   }
 
   async function removeComment(comment) {
+    if (unsaved.has(comment.id) || composers.get(comment.id)?.saving) {
+      submitBlocked = true;
+      return;
+    }
+    const node = viewport;
     try {
       await deleteReviewComment(sessionId, comment.id, { machineId });
+      if (!open || viewport !== node) return;
+      closeComposer(comment.id);
       comments = comments.filter((c) => c.id !== comment.id);
       refreshItem(comment.file);
     } catch {
@@ -530,6 +567,10 @@
   }
 
   function submitReview() {
+    if (unsaved.size) {
+      submitBlocked = true;
+      return;
+    }
     const prompt = buildReviewPrompt(comments, { root: repoRoot });
     if (!prompt) {
       showToast(t('diff.noComments'), { id: 'diff-toast' });
@@ -575,122 +616,76 @@
     return startLine === endLine ? `Line ${startLine}` : `Lines ${startLine}-${endLine}`;
   }
 
-  // Mobile-only body-level composer overlay (see composeBox for why it can't
-  // live inside the diffs shadow root). We keep a single instance and rebind
-  // its callbacks on re-render; preserving the typed text via the existing
-  // <textarea> avoids losing user input when the diff re-renders.
+  // A mobile composer is moved out of the shadow DOM so it can sit above
+  // the keyboard. Keep the same fields when the renderer redraws.
   let mobileSheetEl = null;
-  let mobileSheetCancel = null;
-  let mobileSheetSave = null;
-
-  function showMobileComposeSheet({ composer, onSave, onCancel }) {
-    const { startLine, endLine } = composer;
-    mobileSheetCancel = onCancel;
-    mobileSheetSave = onSave;
-    if (mobileSheetEl) {
-      mobileSheetEl.querySelector('[data-pi-meta]').textContent = rangeLabel(startLine, endLine);
-      return;
-    }
-    const sheet = document.createElement('div');
-    sheet.style.cssText =
-      'position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px) + var(--keyboard-inset,0px));' +
-      'z-index:1000;padding:12px;border-radius:8px;display:flex;flex-direction:column;gap:8px;' +
-      'border:1px solid var(--border,#444);background:var(--surface-2,#191920);' +
-      'color:var(--text,#e6e7eb);font-size:14px;line-height:1.4;' +
-      'box-shadow:0 10px 30px rgba(0,0,0,0.5);';
-
-    const metaEl = document.createElement('div');
-    metaEl.dataset.piMeta = '';
-    metaEl.style.cssText = 'color:var(--muted,#858a96);font-size:12px;';
-    metaEl.textContent = rangeLabel(startLine, endLine);
-
-    const textarea = document.createElement('textarea');
-    textarea.rows = 4;
-    textarea.value = composer.text;
-    textarea.addEventListener('input', () => (composer.text = textarea.value));
-    textarea.placeholder = t('diff.commentPlaceholder');
-    textarea.style.cssText =
-      'width:100%;box-sizing:border-box;resize:vertical;border-radius:6px;padding:8px 10px;' +
-      'font:inherit;font-size:15px;background:var(--input-bg,#0e0e12);' +
-      'color:var(--text,#e6e7eb);border:1px solid var(--border,#444);';
-
-    const row = document.createElement('div');
-    row.style.cssText = 'display:flex;gap:8px;justify-content:flex-end;';
-    row.append(
-      styledButton(t('diff.cancel'), () => mobileSheetCancel?.(), false),
-      styledButton(
-        t('diff.save'),
-        () => {
-          const text = textarea.value.trim();
-          if (text) mobileSheetSave?.(text);
-        },
-        true,
-      ),
-    );
-
-    sheet.append(metaEl, textarea, row);
-    document.body.appendChild(sheet);
-    mobileSheetEl = sheet;
-    queueMicrotask(() => textarea.focus());
-  }
 
   function hideMobileComposeSheet() {
-    if (!mobileSheetEl) return;
-    mobileSheetEl.remove();
+    mobileSheetEl?.remove();
     mobileSheetEl = null;
-    mobileSheetCancel = null;
-    mobileSheetSave = null;
   }
 
-  function composeBox(args) {
-    if (isMobile) {
-      // On mobile we render the composer in light DOM (document.body) instead
-      // of inside the @pierre/diffs shadow root: the library's `code { contain:
-      // content }` creates a fixed-positioning containing block, so a sticky/
-      // fixed annotation child gets anchored to the column rather than the
-      // viewport. Return a zero-height placeholder so the library still
-      // reserves a slot.
-      showMobileComposeSheet(args);
-      const placeholder = document.createElement('div');
-      placeholder.style.cssText = 'height:0;margin:0;padding:0;';
-      return placeholder;
-    }
-    const { composer, onSave, onCancel } = args;
-
+  function composeBox(key, composer, onSave, onCancel) {
     const box = document.createElement('div');
+    if (isMobile && mobileSheetEl) return box;
     box.style.cssText = BOX_STYLE;
     box.addEventListener('click', (e) => e.stopPropagation());
+    if (isMobile) {
+      box.style.cssText +=
+        'position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px) + var(--keyboard-inset,0px));' +
+        'z-index:1000;margin:0;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.5);';
+    }
 
     const meta = document.createElement('div');
     meta.style.cssText = META_STYLE;
     meta.textContent = rangeLabel(composer.startLine, composer.endLine);
 
     const textarea = document.createElement('textarea');
-    textarea.rows = 3;
+    textarea.rows = isMobile ? 4 : 3;
     textarea.value = composer.text;
-    textarea.addEventListener('input', () => (composer.text = textarea.value));
+    textarea.addEventListener('input', () => {
+      composer.text = textarea.value;
+      if (composer.text.trim() !== (composer.body ?? '').trim()) unsaved.set(key, composer.file);
+      else unsaved.delete(key);
+      if (!unsaved.size) submitBlocked = false;
+    });
     textarea.placeholder = t('diff.commentPlaceholder');
     textarea.style.cssText =
       'width:100%;box-sizing:border-box;resize:vertical;border-radius:5px;padding:6px 8px;font:inherit;' +
       'background:var(--input-bg,#0e0e12);color:var(--text,#e6e7eb);border:1px solid var(--border,#444);';
+    if (isMobile) textarea.style.fontSize = '16px';
 
+    const status = document.createElement('div');
+    status.setAttribute('role', 'status');
+    status.style.color = 'var(--text-soft)';
     const row = document.createElement('div');
     row.style.cssText = ROW_STYLE;
-    row.append(
-      styledButton(t('diff.cancel'), onCancel, false),
-      styledButton(
-        t('diff.save'),
-        () => {
-          const text = textarea.value.trim();
-          if (text) onSave(text);
-        },
-        true,
-      ),
+    const cancel = styledButton(t('diff.cancel'), onCancel, false);
+    const save = styledButton(
+      t('diff.save'),
+      () => {
+        const body = textarea.value.trim();
+        if (body) onSave(body);
+      },
+      true,
     );
-
-    box.append(meta, textarea, row);
+    composer.syncFields = () => {
+      cancel.disabled = save.disabled = textarea.readOnly = !!composer.saving;
+      status.textContent = composer.saving
+        ? t('diff.savingComment')
+        : composer.failed
+          ? t('diff.saveFailed')
+          : '';
+      status.hidden = !status.textContent;
+    };
+    composer.syncFields();
+    row.append(cancel, save);
+    box.append(meta, textarea, status, row);
     queueMicrotask(() => textarea.focus());
-    return box;
+    if (!isMobile) return box;
+    document.body.appendChild(box);
+    mobileSheetEl = box;
+    return document.createElement('div');
   }
 
   function renderAnnotation(annotation) {
@@ -701,20 +696,20 @@
     if (isComposerShown(key)) {
       const composer = composers.get(key);
       const { file, startLine, endLine, side } = composer;
-      return composeBox({
+      return composeBox(
+        key,
         composer,
-        onSave: (body) => {
-          closeComposer(key);
+        (body) => {
           const payload = meta.__draft
             ? { file, startLine, endLine, side: side === 'deletions' ? 'old' : 'new', body }
             : { ...comment, body };
-          persistComment(payload, file);
+          persistComment(key, payload);
         },
-        onCancel: () => {
+        () => {
           closeComposer(key);
           refreshItem(file);
         },
-      });
+      );
     }
 
     const box = document.createElement('div');
@@ -737,7 +732,7 @@
       styledButton(
         t('diff.edit'),
         () => {
-          openComposer(comment.id, { ...comment, text: comment.body });
+          openComposer(comment.id, composers.get(comment.id) ?? { ...comment, text: comment.body });
         },
         false,
       ),
@@ -824,6 +819,36 @@
     {@render toolbar()}
   {/if}
 
+  {#if comments.length}
+    <details class="diff-review-comments">
+      <summary>{t('diff.savedComments', { count: comments.length })}</summary>
+      <ul>
+        {#each comments as comment (comment.id)}
+          <li>
+            <div class="diff-review-comment">
+              <strong>{comment.file}</strong>
+              <span
+                >{rangeLabel(comment.startLine, comment.endLine)}{comment.side === 'old'
+                  ? ' · old'
+                  : ''}</span
+              >
+              <p>{comment.body}</p>
+            </div>
+            <button type="button" class="diff-toolbar-btn" onclick={() => removeComment(comment)}
+              >{t('diff.delete')}</button
+            >
+          </li>
+        {/each}
+      </ul>
+    </details>
+  {/if}
+  {#if submitBlocked && unsaved.size}
+    <p class="diff-notice" role="alert">{t('diff.finishDrafts')}</p>
+  {/if}
+  {#if truncated && (view === 'all' || !files.length || (isPhone && isFileOpen))}
+    <p class="diff-notice">{t('diff.truncated')}</p>
+  {/if}
+
   {#if loading}
     <div class="diff-status">{t('diff.loading')}</div>
   {:else if errorMsg}
@@ -846,6 +871,8 @@
           {files}
           {currentPath}
           {commentCounts}
+          {draftFiles}
+          {truncated}
           {isSeen}
           onSelect={showFile}
           onToggleSeen={(file) => setSeen(file, !isSeen(file))}

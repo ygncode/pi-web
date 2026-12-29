@@ -191,6 +191,17 @@ test("a comment written by touch survives a look at another file", async ({
   const box = page.getByPlaceholder("Leave a comment…");
   await box.fill("written on a phone");
 
+  const reviewsURL = `/api/diff/reviews?session=${encodeURIComponent(name)}`;
+  await page.route(`**${reviewsURL}`, (route) =>
+    route.request().method() === "POST"
+      ? route.fulfill({ status: 503, json: { error: "unavailable" } })
+      : route.fallback(),
+  );
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByText("Failed to save comment")).toBeVisible();
+  await expect(box).toHaveValue("written on a phone");
+  await page.unroute(`**${reviewsURL}`);
+
   await openFile("src/list.js");
   await expect(code(page).getByText("TWO in list")).toBeVisible();
   await expect(box).toBeHidden();
@@ -198,9 +209,7 @@ test("a comment written by touch survives a look at another file", async ({
   await expect(box).toHaveValue("written on a phone");
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(code(page).getByText("written on a phone")).toBeVisible();
-  const reviews = await page.request.get(
-    `/api/diff/reviews?session=${encodeURIComponent(name)}`,
-  );
+  const reviews = await page.request.get(reviewsURL);
   expect((await reviews.json()).comments).toMatchObject([
     { file: "src/trails.js", startLine: 2, body: "written on a phone" },
   ]);
