@@ -1152,6 +1152,14 @@ export default {
   'machines.updateLost':
     'Hindi bumalik ang pi-web na ito. Patakbuhin ito sa machine nito, pagkatapos ay i-reload ang page.',
 
+  // ── Notifications of the device ──
+  // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
+  // always 2 or more; {machine} is a computer's name.
+  'notification.responseOne': 'Handa na ang tugon',
+  'notification.responseMany': '{count} tugon ang handa na',
+  'notification.responseOnMachineOne': 'Handa na ang tugon sa {machine}',
+  'notification.responseOnMachineMany': '{count} tugon ang handa na sa {machine}',
+
   // ── Not found (404) ──
   'notFound.heading': 'Naligaw ang pahinang ito',
   'notFound.message': 'Kahit ang pusa ay hindi ito makita. Bumalik na tayo sa simula.',

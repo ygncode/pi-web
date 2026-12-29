@@ -1115,6 +1115,14 @@ export default {
   'machines.updateResult.not_started': 'ບໍ່ໄດ້ອັບເດດ ເພາະເຄື່ອງກ່ອນໜ້ານີ້ລົ້ມເຫຼວ.',
   'machines.updateLost': 'pi-web ນີ້ບໍ່ກັບຄືນມາ. ໃຫ້ເລີ່ມມັນໃນເຄື່ອງຂອງມັນ ແລ້ວໂຫຼດໜ້ານີ້ຄືນໃໝ່.',
 
+  // ── Notifications of the device ──
+  // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
+  // always 2 or more; {machine} is a computer's name.
+  'notification.responseOne': 'ຄຳຕອບພ້ອມແລ້ວ',
+  'notification.responseMany': '{count} ຄຳຕອບພ້ອມແລ້ວ',
+  'notification.responseOnMachineOne': 'ຄຳຕອບພ້ອມແລ້ວໃນ {machine}',
+  'notification.responseOnMachineMany': '{count} ຄຳຕອບພ້ອມແລ້ວໃນ {machine}',
+
   // ── Not found (404) ──
   'notFound.heading': 'ໜ້ານີ້ຫຼົງທາງໄປແລ້ວ',
   'notFound.message': 'ແມ່ນແຕ່ແມວກໍຫາບໍ່ເຫັນ. ກັບໄປໜ້າຫຼັກກັນເທາະ.',

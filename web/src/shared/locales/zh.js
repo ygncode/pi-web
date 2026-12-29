@@ -1074,6 +1074,14 @@ export default {
   'machines.updateResult.not_started': '未更新，因为之前的某台机器更新失败。',
   'machines.updateLost': '此 pi-web 未恢复运行。请在其所在机器上启动它，然后重新加载页面。',
 
+  // ── Notifications of the device ──
+  // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
+  // always 2 or more; {machine} is a computer's name.
+  'notification.responseOne': '回复已就绪',
+  'notification.responseMany': '{count} 条回复已就绪',
+  'notification.responseOnMachineOne': '{machine} 上的回复已就绪',
+  'notification.responseOnMachineMany': '{machine} 上有 {count} 条回复已就绪',
+
   // ── Not found (404) ──
   'notFound.heading': '这个页面走丢了',
   'notFound.message': '连猫都找不到它。我们回首页吧。',

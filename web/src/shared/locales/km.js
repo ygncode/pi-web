@@ -1126,6 +1126,14 @@ export default {
   'machines.updateLost':
     'pi-web នេះមិនបានត្រឡប់មកវិញទេ។ សូមចាប់ផ្ដើមវានៅលើម៉ាស៊ីនរបស់វា រួចផ្ទុកទំព័រឡើងវិញ។',
 
+  // ── Notifications of the device ──
+  // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
+  // always 2 or more; {machine} is a computer's name.
+  'notification.responseOne': 'ការឆ្លើយតបរួចរាល់ហើយ',
+  'notification.responseMany': 'ការឆ្លើយតប {count} រួចរាល់ហើយ',
+  'notification.responseOnMachineOne': 'ការឆ្លើយតបរួចរាល់ហើយនៅលើ {machine}',
+  'notification.responseOnMachineMany': 'ការឆ្លើយតប {count} រួចរាល់ហើយនៅលើ {machine}',
+
   // ── Not found (404) ──
   'notFound.heading': 'ទំព័រនេះបានវង្វេងបាត់',
   'notFound.message': 'សូម្បីតែឆ្មាក៏រកមិនឃើញ។ តោះត្រឡប់ទៅទំព័រដើមវិញ។',

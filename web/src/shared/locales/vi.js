@@ -1130,6 +1130,14 @@ export default {
   'machines.updateLost':
     'pi-web này không hoạt động trở lại. Hãy khởi động nó trên máy của nó, rồi tải lại trang.',
 
+  // ── Notifications of the device ──
+  // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
+  // always 2 or more; {machine} is a computer's name.
+  'notification.responseOne': 'Phản hồi đã sẵn sàng',
+  'notification.responseMany': '{count} phản hồi đã sẵn sàng',
+  'notification.responseOnMachineOne': 'Phản hồi đã sẵn sàng trên {machine}',
+  'notification.responseOnMachineMany': '{count} phản hồi đã sẵn sàng trên {machine}',
+
   // ── Not found (404) ──
   'notFound.heading': 'Trang này đã đi lạc',
   'notFound.message': 'Ngay cả mèo cũng không tìm thấy. Hãy quay về trang chủ.',
