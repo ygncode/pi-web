@@ -690,6 +690,8 @@ export default {
   'settings.notifyReady': 'Benachrichtigen, wenn eine Antwort bereit ist',
   'settings.notifyReadyHint':
     'Spielt einen Ton ab und zeigt eine Benachrichtigung, wenn der Chat fertig ist.',
+  'settings.notifyAllMachines':
+    'Gilt für alle deine Maschinen. Benachrichtigungen von den anderen nennen die jeweilige Maschine.',
   'settings.doneSound': 'Fertig-Ton',
   'settings.doneSoundHint': 'Ton, der abgespielt wird, wenn eine Antwort bereit ist.',
 

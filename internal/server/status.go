@@ -105,13 +105,17 @@ func (s *Server) recomputeAndBroadcastStatus(sessionID string) {
 	// (shown even in the foreground) instead of the generic one.
 	// A busy period that was only a manual compaction produced no response.
 	compactionOnly := was && !now && s.endedCompactionOnly(sessionID)
-	if was && !now && !compactionOnly && s.push != nil && !s.disableBackgroundJobs {
+	// Hubs hear of it too, also from a headless pi-web, which has no push itself.
+	if was && !now && !compactionOnly && !s.disableBackgroundJobs {
 		if name, ok := s.scheduleNameForSession(sessionID); ok {
 			s.startTask(func(context.Context) {
-				s.push.NotifyScheduleDone(name, sessionID, s.scheduleStartError(sessionID) != "")
+				neverStarted := s.scheduleStartError(sessionID) != ""
+				s.runEnds.add(runEnd{SessionID: sessionID, Schedule: name, NeverStarted: neverStarted})
+				s.push.NotifyScheduleDone(name, sessionID, neverStarted)
 			})
 		} else {
 			s.startTask(func(context.Context) {
+				s.runEnds.add(runEnd{SessionID: sessionID})
 				s.push.NotifyDone(sessionID)
 			})
 		}

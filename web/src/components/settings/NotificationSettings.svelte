@@ -1,6 +1,7 @@
 <script>
   import { onMount } from 'svelte';
   import { t } from '../../shared/i18n.js';
+  import { machinesStore } from '../../shared/machines-store.svelte.js';
   import { boolFor, valueFor } from '../../settings/settings-support.js';
   import {
     fetchAvailableSounds,
@@ -58,6 +59,9 @@
       <span class="name">{t('settings.notifyReady')}</span><span class="hint"
         >{t('settings.notifyReadyHint')}</span
       >
+      {#if machinesStore.machines.length}
+        <span class="hint">{t('settings.notifyAllMachines')}</span>
+      {/if}
     </div>
     <div class="settings-control">
       <label class="settings-toggle"

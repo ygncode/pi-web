@@ -689,6 +689,8 @@ export default {
   'settings.notifyReady': 'Mag-notify kapag handa na ang tugon',
   'settings.notifyReadyHint':
     'Nagpapatugtog ng tunog at nagpapakita ng notification kapag tapos na ang chat.',
+  'settings.notifyAllMachines':
+    'Saklaw ang lahat ng iyong machine. Nakasaad ang pangalan ng machine sa mga notification mula sa iba.',
   'settings.doneSound': 'Tunog ng pagkatapos',
   'settings.doneSoundHint': 'Tunog na pinapatugtog kapag handa na ang tugon.',
 

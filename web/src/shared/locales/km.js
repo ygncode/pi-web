@@ -672,6 +672,8 @@ export default {
   'settings.notifications': 'ការជូនដំណឹង',
   'settings.notifyReady': 'ជូនដំណឹងពេលការឆ្លើយតបរួចរាល់',
   'settings.notifyReadyHint': 'ចាក់សំឡេង និងបង្ហាញការជូនដំណឹងពេលការជជែកបញ្ចប់។',
+  'settings.notifyAllMachines':
+    'គ្របដណ្ដប់ម៉ាស៊ីនទាំងអស់របស់អ្នក។ ការជូនដំណឹងពីម៉ាស៊ីនផ្សេងទៀតនឹងបង្ហាញឈ្មោះម៉ាស៊ីននោះ។',
   'settings.doneSound': 'សំឡេងបញ្ចប់',
   'settings.doneSoundHint': 'សំឡេងដែលចាក់ពេលការឆ្លើយតបរួចរាល់។',
 

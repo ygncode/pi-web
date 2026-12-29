@@ -681,6 +681,8 @@ export default {
   'settings.notifyReady': 'Beritahu apabila respons sedia',
   'settings.notifyReadyHint':
     'Memainkan bunyi dan menunjukkan pemberitahuan apabila sembang selesai.',
+  'settings.notifyAllMachines':
+    'Meliputi semua mesin anda. Pemberitahuan daripada mesin lain menyatakan nama mesin tersebut.',
   'settings.doneSound': 'Bunyi selesai',
   'settings.doneSoundHint': 'Bunyi yang dimainkan apabila respons sedia.',
 

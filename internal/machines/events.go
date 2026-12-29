@@ -17,12 +17,17 @@ const (
 	maxEventBytes      = 16 << 20
 	eventsStartTimeout = 10 * time.Second
 	minEventsRetry     = time.Second
-	maxEventsRetry     = 10 * time.Second
+	// MaxEventsRetry suits a stream that a page is waiting for.
+	MaxEventsRetry = 10 * time.Second
+	// AllEventsPath is the stream of everything that is not about one session.
+	AllEventsPath = "/events?id=__all__"
 )
 
 // A pi-web says something on __all__ every 25 seconds, so a longer silence
 // means the connection is dead.
 var eventsSilenceLimit = 60 * time.Second
+
+var now = time.Now
 
 // Event is one server-sent event. Name is empty for an unnamed one.
 type Event struct {
@@ -30,21 +35,21 @@ type Event struct {
 	Data string
 }
 
-// Follow passes on machine's __all__ events until ctx ends, reconnecting with
-// backoff. onConnection gets true for every connection and false for every
+// Follow passes on the events machine sends at path until ctx ends, reconnecting
+// with a backoff of up to maxRetry. onConnection gets true for every connection and false for every
 // failed attempt or lost connection.
-func Follow(ctx context.Context, machine Machine, onEvent func(Event), onConnection func(online bool)) {
+func Follow(ctx context.Context, machine Machine, path string, maxRetry time.Duration, onEvent func(Event), onConnection func(online bool)) {
 	retry := minEventsRetry
 	for {
 		started := time.Now()
-		_ = followOnce(ctx, machine, onEvent, func() { onConnection(true) })
+		_ = followOnce(ctx, machine, path, onEvent, func() { onConnection(true) })
 		if ctx.Err() != nil {
 			return
 		}
 		onConnection(false)
 		// Only a connection that lasted starts over; one that keeps breaking
 		// right away must not be retried every second.
-		if time.Since(started) > maxEventsRetry {
+		if time.Since(started) > maxRetry {
 			retry = minEventsRetry
 		}
 		select {
@@ -52,12 +57,12 @@ func Follow(ctx context.Context, machine Machine, onEvent func(Event), onConnect
 		case <-ctx.Done():
 			return
 		}
-		retry = min(retry*2, maxEventsRetry)
+		retry = min(retry*2, maxRetry)
 	}
 }
 
 // followOnce applies the proxy's rules to a single connection.
-func followOnce(ctx context.Context, machine Machine, onEvent func(Event), connected func()) error {
+func followOnce(ctx context.Context, machine Machine, path string, onEvent func(Event), connected func()) error {
 	target, err := url.Parse(machine.URL)
 	if err != nil || !eligibleProxyTarget(target) {
 		return errors.New("machine URL is invalid")
@@ -67,8 +72,7 @@ func followOnce(ctx context.Context, machine Machine, onEvent func(Event), conne
 	deadline := time.AfterFunc(eventsStartTimeout, cancel)
 	defer deadline.Stop()
 
-	events := url.URL{Scheme: target.Scheme, Host: target.Host, Path: "/events", RawQuery: "id=__all__"}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, events.String(), nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, target.Scheme+"://"+target.Host+path, nil)
 	if err != nil {
 		return err
 	}
@@ -100,7 +104,13 @@ type silenceReader struct {
 func (r silenceReader) Read(p []byte) (int, error) {
 	r.deadline.Reset(eventsSilenceLimit)
 	defer r.deadline.Stop()
-	return r.Reader.Read(p)
+	asked := now().Round(0)
+	n, err := r.Reader.Read(p)
+	// By the wall clock: the deadline's clock stands still during sleep.
+	if err == nil && now().Round(0).Sub(asked) > eventsSilenceLimit {
+		return 0, errors.New("this computer slept: what arrives now can be old")
+	}
+	return n, err
 }
 
 // ReadEvents parses an event stream until it ends. An oversized event ends it

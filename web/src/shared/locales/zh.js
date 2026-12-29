@@ -650,6 +650,7 @@ export default {
   'settings.notifications': '通知',
   'settings.notifyReady': '响应就绪时通知',
   'settings.notifyReadyHint': '聊天完成时播放声音并显示通知。',
+  'settings.notifyAllMachines': '涵盖你的所有机器。来自其他机器的通知会注明机器名称。',
   'settings.doneSound': '完成提示音',
   'settings.doneSoundHint': '响应就绪时播放的声音。',
 

@@ -171,6 +171,56 @@ falls in that time, the restart stops it. Those versions only report it in
 **While this pi-web restarts by itself** (`/api/restart`), no update can start, because
 the process would end halfway.
 
+## Notifications
+
+A browser turns notifications on with one pi-web, the hub. It then gets one push for
+every run that ends there **and on each of its machines**, also while no page is open.
+
+```
+machine ── GET /api/run-ends (SSE) ──> hub ── web push ──> the hub's subscribed browsers
+```
+
+**The machine** (`server/run_ends.go`) decides what counts, in the same place as for its
+own notifications: not a manual compaction, and scheduled runs with their name. It keeps
+its last 100 ends of the last 5 minutes in memory and streams them as `run-end`:
+`{epoch, seq, sessionId, schedule, neverStarted, ageMs}`. It tells only of its own runs, so
+machines never chain. A headless machine does it too.
+
+**The hub** (`server/machine_push.go`) holds one such stream per machine, only while at least
+one browser is subscribed with it and it has a token. It is a stream of its own and not
+`__all__`, which would send every change of every session list day and night. An idle one
+costs a few small packets every 15 to 25 seconds: a comment, and the checks that the
+connection is alive. A lost one is retried after 1 second, then less often, up to
+every minute. After a pause longer than 60 seconds by the wall clock, which is how sleep
+shows, the connection is dropped and opened again before anything on it is believed.
+
+| Situation | Result |
+|---|---|
+| Connection lost, back within 5 minutes | The push comes late, once. Left out if the session runs again by then |
+| Connection lost for longer | No push |
+| The run ended while the hub was off, or before the machine was added or notifications turned on | No push |
+| The machine restarted | Runs it had not told of yet are forgotten |
+| The machine is older than this stream | No push from it, until it is updated |
+| The hub is older | It never asks |
+
+`epoch` and `seq` tell a repeated end from a new one, and a pi-web that is in its own list
+from a real machine.
+
+**What a machine can cause.** It is trusted with less than the hub's own sessions. The hub
+builds the link itself, `/m/<id>/session?id=…`, from a checked session id. The text is the
+hub's, with the name the user gave the machine; only a schedule's name comes from the
+machine, printable and at most 100 characters. It can cause 20 notifications at once and one
+more per minute; the rest are dropped.
+
+**The payload** has `machine` and `url` instead of `sessionId`, which means a session of the
+hub. A service worker from before this existed therefore opens the app and not another
+machine's session with the same id. If the machine is offline when the notification is
+tapped, the page says so and opens the session once it is back.
+
+**Doubles.** A browser that is also subscribed with the machine itself, or with a second hub
+that has the same machine, gets one push from each. They are different websites to the
+browser, and neither pi-web knows of the other's subscriptions.
+
 ## Frontend
 
 `web/src/shared/machine.js` builds the URLs:
@@ -353,7 +403,7 @@ Tailscale HTTPS URL uses HTTP/2, which does not have this limit.
 A machine that is only used through a hub does not need web pages. `--headless`
 or `PI_WEB_HEADLESS=1` starts the same binary without them:
 
-- Pages, the login form, themes, sounds and push notifications are not served. Every other path answers 404 in plain text.
+- Pages, the login form, themes, sounds and push notifications are not served. A hub still [notifies](#notifications) about its runs. Every other path answers 404 in plain text.
 - It does not start without `PI_WEB_TOKEN`, and accepts the token only in a header (`Authorization: Bearer` or `X-Pi-Token`), as a hub sends it. Cookies and `?token=` are ignored.
 - It is not a hub: `/m/…` and `/api/machines` answer 403.
 - `/api/…` and `/events` work as before, with the same token. Schedules, session titles and everything else on the server keep running.
@@ -381,4 +431,4 @@ the token on that machine.
 - Go: next to the code in `internal/machines/` and `internal/server/`.
 - Frontend: `machine-urls.test.js`, `machine-switch.test.js` and "moving between machines" in `App.test.js`.
 - E2E: `machine-switch.spec.ts` moves between two machines that hold the same session id and path, with late replies, and `scratchpad-moves.spec.ts` types notes while moving. `machines.spec.ts` and `all-machines.spec.ts` run two real servers, and `one-machine.spec.ts` checks
-  that nothing changes without machines. `machine-settings.spec.ts` covers settings and schedules per machine, and `headless.spec.ts` a remote without pages. `machine-update.spec.ts` updates machines from Settings, and `e2e/machine-update/run.mjs` does it with real older releases. See [e2e-testing.md](../dev/e2e-testing.md#two-machines).
+  that nothing changes without machines. `machine-settings.spec.ts` covers settings and schedules per machine, and `headless.spec.ts` a remote without pages. `machine-push.spec.ts` covers notifications, and `machine-update.spec.ts` updates machines from Settings, and `e2e/machine-update/run.mjs` does it with real older releases. See [e2e-testing.md](../dev/e2e-testing.md#two-machines).
