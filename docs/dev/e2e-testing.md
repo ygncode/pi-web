@@ -170,11 +170,14 @@ kills the server and removes the temp dir.
 
 ### Killing the browser
 
-`killableApp()` (`e2e/lib/killable-app.ts`) runs a browser of its own with a profile on
-disk. `kill()` sends SIGKILL to its whole process group, so the page gets no last event
+`killableApp()` (`e2e/lib/killable-app.ts`) runs a browser of its own with a profile that
+outlives it. `kill()` sends SIGKILL to its whole process group, so the page gets no last event
 and the browser writes nothing more; `open()` then starts it again with the same
 profile. `drafts.spec.ts` uses it. Closing a page or context is not the same: the page
 still gets `pagehide`.
+
+On Linux the profile is in `/dev/shm`, so that a slow disk cannot fail a test: WebKit
+holds back every read of IndexedDB until the last write is synced to disk.
 
 ### Two machines
 
