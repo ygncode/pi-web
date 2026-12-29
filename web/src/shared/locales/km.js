@@ -268,6 +268,20 @@ export default {
   'diff.finishDrafts': 'សូមរក្សាទុក ឬបោះបង់មតិយោបល់ព្រាង មុនពេលដាក់ស្នើការត្រួតពិនិត្យរបស់អ្នក។',
   'diff.savedComments': 'មតិយោបល់ដែលបានរក្សាទុក ({count})',
   'diff.truncated': 'Diff ធំពេក មិនអាចបង្ហាញឯកសារដែលបានផ្លាស់ប្ដូរទាំងអស់បានទេ។',
+  'diff.explainFile': 'ពន្យល់ឯកសារ',
+  'diff.explainLines': 'ពន្យល់បន្ទាត់ដែលបានសម្គាល់',
+  'diff.explainHint':
+    'សម្គាល់លេខបន្ទាត់ ដើម្បីពន្យល់ផ្នែកណាមួយនៃឯកសារ។ ការពន្យល់នឹងផ្ញើកូដទៅម៉ូដែល។',
+  'diff.explanation': 'ការពន្យល់',
+  'diff.lineExplanation': 'ការពន្យល់អំពីបន្ទាត់ដែលបានសម្គាល់',
+  'diff.explaining': 'កំពុងសួរម៉ូដែល…',
+  'diff.explainTooLarge':
+    'កូដច្រើនពេក មិនអាចពន្យល់ក្នុងពេលតែមួយបានទេ។ សូមសម្គាល់បន្ទាត់ឱ្យតិចជាងនេះ រួចព្យាយាមម្ដងទៀត។',
+  'diff.explainUnavailable': 'ផ្នែកដែលបានជ្រើសនេះគ្មានអត្ថបទ ឬឯកសារអាចមានព័ត៌មានសម្ងាត់។',
+  'diff.showExplanation': 'បង្ហាញការពន្យល់',
+  'diff.explainFailed':
+    'មិនអាចទទួលបានការពន្យល់ទេ។ អ្នកអាចព្យាយាមម្ដងទៀត ឬប្ដូរម៉ូដែលនៅក្នុងការកំណត់។',
+  'diff.explanationStale': 'Diff បានផ្លាស់ប្ដូរ តាំងពីពេលបង្កើតការពន្យល់នេះ។',
   'diff.collapseAll': 'បង្រួមទាំងអស់',
   'diff.expandAll': 'ពង្រីកទាំងអស់',
   'diff.collapseFile': 'បង្រួមឯកសារ',
@@ -564,7 +578,7 @@ export default {
   'composer.queuedBehindCompaction': 'បានដាក់ក្នុងជួរ៖ សាររបស់អ្នកនឹងត្រូវផ្ញើពេលការបង្រួមបញ្ចប់។',
   'composer.pathCopied': 'បានចម្លងផ្លូវ',
   'composer.draftWasBeingSent':
-    'កម្មវិធីត្រូវបានបិទ ខណៈកំពុងផ្ញើសារនេះ។ សូមពិនិត្យថាសារមិនបានទៅដល់ទេ មុនពេលអ្នកផ្ញើវាម្ដងទៀត។',
+    'ការតភ្ជាប់បានដាច់ ខណៈពេលកំពុងផ្ញើសារនេះ។ សូមពិនិត្យមើលថាសារមិនបានទៅដល់ទេ មុនពេលអ្នកផ្ញើវាម្ដងទៀត។',
   'composer.draftImagesLost': 'រូបភាពដែលមិនអាចរក្សាទុកបាន៖ {count}។ សូមភ្ជាប់វាម្ដងទៀត។',
 
   // ── Settings ──
@@ -638,6 +652,11 @@ export default {
   'settings.showBtw': 'បង្ហាញការជជែក btw ក្នុងបញ្ជី',
   'settings.showBtwHint': 'រួមបញ្ចូលការជជែកព្រាង btw ប្រើម្ដងក្នុងបញ្ជីវគ្គ។ លាក់តាមលំនាំដើម។',
 
+  'settings.diffReview': 'ការត្រួតពិនិត្យ diff',
+  'settings.explanationModel': 'ម៉ូដែលសម្រាប់ការពន្យល់',
+  'settings.explanationModelHint':
+    'មុខងារពន្យល់ផ្ញើតែការផ្លាស់ប្ដូរដែលបង្ហាញ ឬបន្ទាត់ដែលបានសម្គាល់ប៉ុណ្ណោះ នៅពេលអ្នកស្នើសុំ។ វាមិនដែលផ្ញើការជជែករបស់អ្នកឡើយ។',
+  'settings.explanationChatModel': 'ម៉ូដែលជជែក',
   'settings.sessionTitles': 'ចំណងជើងវគ្គ',
   'settings.autoTitle': 'បង្កើតចំណងជើងស្វ័យប្រវត្តិ',
   'settings.autoTitleHint': 'អនុញ្ញាតឱ្យ pi-web ដាក់ឈ្មោះវគ្គស្វ័យប្រវត្តិពីសារដំបូង។',
@@ -700,9 +719,9 @@ export default {
 
   'settings.terminal': 'ស្ថានីយនៅក្នុងកម្មវិធីរុករក',
   'settings.terminalHint':
-    'បើក shell ពិតប្រាកដនៅក្នុងថតរបស់វគ្គ លើកុំព្យូទ័រដែល pi-web នេះកំពុងដំណើរការ។ ការបិទមុខងារនេះនឹងបញ្ចប់ស្ថានីយដែលកំពុងបើកទាំងអស់។',
+    'Shell ពិតប្រាកដមួយនៅក្នុងថតរបស់វគ្គ នៅលើកុំព្យូទ័រដែល pi-web នេះកំពុងដំណើរការ។ វាចាប់ផ្ដើមតែនៅពេលអ្នកបើកវាប៉ុណ្ណោះ។ ការបិទការកំណត់នេះនឹងបញ្ចប់ terminal ទាំងអស់ដែលកំពុងបើក។',
   'settings.terminalAccessHint':
-    'ពេលនោះ អ្នកណាក៏ដោយដែលអាចប្រើ pi-web នេះ នឹងអាចវាយបញ្ចូលទៅក្នុងវាបាន ដូចដែលពួកគេអាចស្នើឱ្យ pi ដំណើរការពាក្យបញ្ជាបានរួចហើយ។',
+    'អ្នកគ្រប់គ្នាដែលអាចប្រើ pi-web នេះ ក៏អាចប្រើវាបានដែរ។ ដែនកំណត់ដែលអ្នកបានកំណត់នៅក្នុង pi មិនអនុវត្តចំពោះវាទេ។',
 
   'settings.notifications': 'ការជូនដំណឹង',
   'settings.notifyReady': 'ជូនដំណឹងពេលការឆ្លើយតបរួចរាល់',
@@ -825,7 +844,7 @@ export default {
   'shortcuts.toggleSidebar': 'បិទ/បើករបារចំហៀង (មែកធាង)',
   'shortcuts.newSession': 'វគ្គថ្មី',
   'shortcuts.toggleTheme': 'បិទ/បើកស្បែក (ងងឹត/ភ្លឺ)',
-  'shortcuts.toggleTerminal': 'បង្ហាញ/លាក់ស្ថានីយ (នៅពេលបានបើកមុខងារ)',
+  'shortcuts.toggleTerminal': 'បើក/បិទ terminal',
   'shortcuts.toggleHelp': 'បិទ/បើកជំនួយផ្លូវកាត់',
   'shortcuts.focusInput': 'ផ្ដោតលើប្រអប់បញ្ចូលជជែក',
   'shortcuts.cycleThinking': 'ប្ដូររបៀបគិត',
@@ -839,6 +858,7 @@ export default {
   'shortcuts.scrollBottom': 'រំកិលទៅក្រោមគេ',
   'shortcuts.noteOutsideInput': 'ក្រៅប្រអប់បញ្ចូល',
   'shortcuts.noteInsideInput': 'ក្នុងប្រអប់បញ្ចូល',
+  'shortcuts.noteInSearch': 'ក្នុងការស្វែងរកវគ្គ',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'បង្កើត PR',
@@ -1024,6 +1044,7 @@ export default {
     'តាមលំដាប់នេះ៖ {names}។ ប្រសិនបើម៉ាស៊ីនមួយបរាជ័យ ម៉ាស៊ីនដែលនៅសល់នឹងមិនត្រូវបានអាប់ដេតទេ។',
   'machines.confirmRestart': 'pi-web នឹងចាប់ផ្ដើមឡើងវិញបន្ទាប់ពីការអាប់ដេត។',
   'machines.confirmSessions': 'សម័យកំពុងដំណើរការដែលនឹងត្រូវបញ្ឈប់នៅលើ {name}៖ {count}។',
+  'machines.confirmTerminals': 'ស្ថានីយបញ្ជាដែលកំពុងបើក ហើយនឹងត្រូវបញ្ចប់នៅលើ {name}៖ {count}។',
   'machines.confirmNoService':
     'គ្មានសេវាកម្មណាដំណើរការ pi-web នៅលើ {names} ទេ។ ការអាប់ដេតនឹងត្រូវបានដំឡើង ប៉ុន្តែអ្នកត្រូវចាប់ផ្ដើម pi-web ឡើងវិញនៅទីនោះដោយខ្លួនឯង។',
   'machines.confirmServiceUnknown':
@@ -1048,6 +1069,10 @@ export default {
     'មិនបានអាប់ដេត៖ មានសម័យមួយបានចាប់ផ្ដើមនៅទីនោះក្នុងពេលនោះ។ អាប់ដេតម្ដងទៀត ដើម្បីបញ្ឈប់វា។',
   'machines.updateResult.sessions_running_installed':
     'បានដំឡើង {version} ហើយ ប៉ុន្តែ pi-web មិនត្រូវបានចាប់ផ្ដើមឡើងវិញទេ៖ មានសម័យមួយបានចាប់ផ្ដើមនៅទីនោះក្នុងពេលនោះ។ អាប់ដេតម្ដងទៀត ដើម្បីបញ្ឈប់វា។',
+  'machines.updateResult.terminal_opened':
+    'មិនបានធ្វើបច្ចុប្បន្នភាពទេ៖ ស្ថានីយបញ្ជាមួយត្រូវបានបើកនៅទីនោះក្នុងពេលនោះ។ ធ្វើបច្ចុប្បន្នភាពម្ដងទៀត ដើម្បីបញ្ចប់វា។',
+  'machines.updateResult.terminal_opened_installed':
+    'បានដំឡើង {version} ហើយ ប៉ុន្តែ pi-web មិនត្រូវបានចាប់ផ្ដើមឡើងវិញទេ៖ ស្ថានីយបញ្ជាមួយត្រូវបានបើកនៅទីនោះក្នុងពេលនោះ។ ធ្វើបច្ចុប្បន្នភាពម្ដងទៀត ដើម្បីបញ្ចប់វា។',
   'machines.updateResult.install_failed': 'មិនអាចដំឡើងការអាប់ដេតបានទេ។',
   'machines.updateResult.connection_lost':
     'បានដាច់ការតភ្ជាប់ក្នុងអំឡុងពេលអាប់ដេត។ ជំនាន់ថ្មីប្រហែលជាត្រូវបានដំឡើងហើយ ប៉ុន្តែ pi-web មិនត្រូវបានចាប់ផ្ដើមឡើងវិញទេ។',

@@ -270,6 +270,21 @@ export default {
     'Speichere oder verwirf die Kommentarentwürfe, bevor du dein Review absendest.',
   'diff.savedComments': 'Gespeicherte Kommentare ({count})',
   'diff.truncated': 'Der Diff ist zu groß, um alle geänderten Dateien anzuzeigen.',
+  'diff.explainFile': 'Datei erklären',
+  'diff.explainLines': 'Markierte Zeilen erklären',
+  'diff.explainHint':
+    'Markiere Zeilennummern, um einen Teil einer Datei erklären zu lassen. „Erklären“ sendet Code an das Modell.',
+  'diff.explanation': 'Erklärung',
+  'diff.lineExplanation': 'Erklärung der markierten Zeilen',
+  'diff.explaining': 'Modell wird gefragt…',
+  'diff.explainTooLarge':
+    'Zu viel Code, um ihn auf einmal zu erklären. Markiere weniger Zeilen und versuche es erneut.',
+  'diff.explainUnavailable':
+    'Diese Auswahl enthält keinen Text, oder die Datei enthält möglicherweise Geheimnisse.',
+  'diff.showExplanation': 'Erklärung anzeigen',
+  'diff.explainFailed':
+    'Es konnte keine Erklärung abgerufen werden. Du kannst es erneut versuchen oder das Modell in den Einstellungen ändern.',
+  'diff.explanationStale': 'Der Diff hat sich geändert, seit diese Erklärung erstellt wurde.',
   'diff.collapseAll': 'Alle einklappen',
   'diff.expandAll': 'Alle ausklappen',
   'diff.collapseFile': 'Datei einklappen',
@@ -579,7 +594,7 @@ export default {
     'Eingereiht: Ihre Nachricht wird gesendet, sobald die Komprimierung abgeschlossen ist.',
   'composer.pathCopied': 'Pfad kopiert',
   'composer.draftWasBeingSent':
-    'Die App wurde geschlossen, während diese Nachricht gesendet wurde. Prüfen Sie, ob sie nicht bereits angekommen ist, bevor Sie sie erneut senden.',
+    'Die Verbindung wurde beim Senden dieser Nachricht unterbrochen. Prüfen Sie, dass sie nicht angekommen ist, bevor Sie sie erneut senden.',
   'composer.draftImagesLost':
     'Bilder, die nicht behalten werden konnten: {count}. Hängen Sie sie erneut an.',
 
@@ -656,6 +671,11 @@ export default {
   'settings.showBtwHint':
     'Die kurzlebigen btw-Notiz-Chats in der Sitzungsliste einschließen. Standardmäßig ausgeblendet.',
 
+  'settings.diffReview': 'Diff-Review',
+  'settings.explanationModel': 'Erklärungsmodell',
+  'settings.explanationModelHint':
+    '„Erklären“ sendet nur die angezeigten Änderungen oder markierten Zeilen, und nur, wenn du es anforderst. Dein Chat wird nie gesendet.',
+  'settings.explanationChatModel': 'Chat-Modell',
   'settings.sessionTitles': 'Sitzungstitel',
   'settings.autoTitle': 'Titel automatisch erzeugen',
   'settings.autoTitleHint': 'Lass pi-web Sitzungen automatisch aus der ersten Nachricht benennen.',
@@ -720,9 +740,9 @@ export default {
 
   'settings.terminal': 'Terminal im Browser',
   'settings.terminalHint':
-    'Öffnet eine echte Shell im Ordner einer Sitzung, auf dem Computer, auf dem dieses pi-web läuft. Beim Ausschalten werden alle offenen Terminals beendet.',
+    'Eine echte Shell im Ordner einer Sitzung, auf dem Computer, auf dem dieses pi-web läuft. Sie startet erst, wenn du sie öffnest. Wenn du dies ausschaltest, werden alle offenen Terminals beendet.',
   'settings.terminalAccessHint':
-    'Alle, die dieses pi-web nutzen können, können dann darin tippen, so wie sie pi schon jetzt Befehle ausführen lassen können.',
+    'Jeder, der dieses pi-web verwenden kann, kann es verwenden. Beschränkungen, die du in pi eingerichtet hast, gelten dafür nicht.',
 
   'settings.notifications': 'Benachrichtigungen',
   'settings.notifyReady': 'Benachrichtigen, wenn eine Antwort bereit ist',
@@ -847,7 +867,7 @@ export default {
   'shortcuts.toggleSidebar': 'Seitenleiste umschalten (Baum)',
   'shortcuts.newSession': 'Neue Sitzung',
   'shortcuts.toggleTheme': 'Design umschalten (dunkel/hell)',
-  'shortcuts.toggleTerminal': 'Terminal ein-/ausblenden (wenn aktiviert)',
+  'shortcuts.toggleTerminal': 'Terminal ein-/ausblenden',
   'shortcuts.toggleHelp': 'Kürzel-Hilfe umschalten',
   'shortcuts.focusInput': 'Chat-Eingabe fokussieren',
   'shortcuts.cycleThinking': 'Denkmodus wechseln',
@@ -861,6 +881,7 @@ export default {
   'shortcuts.scrollBottom': 'Nach ganz unten scrollen',
   'shortcuts.noteOutsideInput': 'Außerhalb der Eingabe',
   'shortcuts.noteInsideInput': 'Innerhalb der Eingabe',
+  'shortcuts.noteInSearch': 'In der Sitzungssuche',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'PR erstellen',
@@ -1050,6 +1071,7 @@ export default {
     'In dieser Reihenfolge: {names}. Wenn einer fehlschlägt, werden die übrigen nicht aktualisiert.',
   'machines.confirmRestart': 'pi-web wird nach dem Update neu gestartet.',
   'machines.confirmSessions': 'Laufende Sitzungen, die auf {name} beendet werden: {count}.',
+  'machines.confirmTerminals': 'Offene Terminals, die auf {name} beendet werden: {count}.',
   'machines.confirmNoService':
     'Auf {names} wird pi-web von keinem Dienst ausgeführt. Das Update wird installiert, aber du musst pi-web dort selbst neu starten.',
   'machines.confirmServiceUnknown':
@@ -1075,6 +1097,10 @@ export default {
     'Nicht aktualisiert: Inzwischen wurde dort eine Sitzung gestartet. Aktualisiere erneut, um sie zu beenden.',
   'machines.updateResult.sessions_running_installed':
     '{version} ist installiert, aber pi-web wurde nicht neu gestartet: Inzwischen wurde dort eine Sitzung gestartet. Aktualisiere erneut, um sie zu beenden.',
+  'machines.updateResult.terminal_opened':
+    'Nicht aktualisiert: Dort wurde inzwischen ein Terminal geöffnet. Aktualisiere erneut, um es zu beenden.',
+  'machines.updateResult.terminal_opened_installed':
+    '{version} ist installiert, aber pi-web wurde nicht neu gestartet: Dort wurde inzwischen ein Terminal geöffnet. Aktualisiere erneut, um es zu beenden.',
   'machines.updateResult.install_failed': 'Das Update konnte nicht installiert werden.',
   'machines.updateResult.connection_lost':
     'Die Verbindung wurde während des Updates unterbrochen. Möglicherweise ist die neue Version installiert, aber pi-web wurde nicht neu gestartet.',

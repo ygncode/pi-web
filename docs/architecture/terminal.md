@@ -1,7 +1,8 @@
 # Terminal
 
 A real shell in the browser, below the chat or in a full-screen sheet on the mobile
-layout. It is off by default (Settings → Terminal, `pi-web:v1:terminal:enabled`).
+layout. It is on by default and can be turned off in Settings → Terminal
+(`pi-web:v1:terminal:enabled`). No shell starts until somebody opens one.
 
 ```
 TerminalView.svelte ──WebSocket──> terminal.Manager ──pty / ConPTY──> shell
@@ -60,7 +61,8 @@ session records it.
 - **HTTPS is recognised by `X-Forwarded-Proto`**, which Tailscale Serve sends. Behind another HTTPS proxy that leaves it out, the terminal refuses.
 - The session cookie goes to every program on the same hostname. A page of such a program is refused by its Origin, but the program itself can use the cookie outside a browser, see [backend.md](backend.md#auth-flow).
 - `GET /api/terminals` accepts a missing Origin, because browsers send none there. The Host check applies.
-- While the setting is off the server refuses, whatever the page does.
+- While the setting is off the server refuses, whatever the page does. Defaults are never stored, so a stored `false` is somebody's choice. If the setting cannot be read, the terminal stays as it was, and off after a start.
+- The setting is no protection from people who can use pi-web: they can turn it on again.
 - The shell's environment has no `PI_WEB_TOKEN`. It has every other variable of pi-web, also API keys from `~/.config/pi-web/env`, as the commands that pi runs do.
 - Escape sequences cannot read or write the clipboard, and a link from a program asks before it opens.
 

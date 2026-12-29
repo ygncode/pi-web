@@ -4,7 +4,9 @@
 export const TERMINAL_ENABLED_KEY = 'pi-web:v1:terminal:enabled';
 
 export const terminalPanel = $state({
-  enabled: false,
+  enabled: true,
+  // Whether the session on screen has a folder to open a shell in.
+  hasFolder: true,
   open: false,
   maximized: false,
   // The user just asked for a terminal. A panel that merely stayed open in
@@ -14,14 +16,15 @@ export const terminalPanel = $state({
 
 /** Terminals run on this pi-web's own computer only, not on its other machines. */
 export function terminalAvailable(machineId) {
-  return terminalPanel.enabled && machineId === '';
+  return terminalPanel.enabled && terminalPanel.hasFolder && machineId === '';
 }
 
+/** The setting as this browser knows it. The server decides, and refuses while it is off. */
 export function readTerminalSetting(storage = globalThis.localStorage) {
   try {
-    terminalPanel.enabled = storage.getItem(TERMINAL_ENABLED_KEY) === 'true';
+    terminalPanel.enabled = (storage.getItem(TERMINAL_ENABLED_KEY) ?? 'true') === 'true';
   } catch {
-    terminalPanel.enabled = false;
+    terminalPanel.enabled = true;
   }
   if (!terminalPanel.enabled) closeTerminalPanel();
 }

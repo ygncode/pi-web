@@ -75,7 +75,7 @@ pi-web/
 │   │   ├── bash.go             # Shell commands: output, stop, until pi has saved them
 │   │   ├── compact.go          # Compact command, abort during compaction, pi failure text → kind
 │   │   ├── stream.go           # SSE chat-preview stream accumulator
-│   │   ├── prompt.go           # OneShotPrompt: spawn pi for a single prompt (auto-title), read the answer until agent_settled
+│   │   ├── prompt.go           # OneShotPrompt: spawn pi for a single prompt (auto-title, Explain), read the answer until agent_settled
 │   │   ├── models_only.ts      # pi extension for OneShotPrompt: the user's extensions may register models, nothing else
 │   │   └── oneshot.go          # One-shot RPC for model enumeration
 │   ├── server/
@@ -356,6 +356,7 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/api/git/info` | GET | `handleGitInfo` | Branch / dirty / PR-URL info for a project |
 | `/api/git/rename-branch` | POST | `handleGitRenameBranch` | Rename the current git branch |
 | `/api/git/diff` | GET | `handleGitDiff` | Uncommitted working-tree diff (tracked + untracked) of the whole repository the session cwd is in, with paths from its root: `{isRepo, diff, branch, root, truncated}`. `root` is only there when the cwd is a folder below it; `truncated` is true when the size limit omits untracked files |
+| `/api/diff/explain` | POST | `handleDiffExplain` | Explain one bounded visible diff excerpt with the session model or the machine’s Explain model setting; only called by an explicit user action |
 | `/api/diff/reviews` | GET/POST/DELETE | `handleReviewComments` | Per-session diff review comments for the diff modal (SQLite) |
 | `/api/scratchpad` | GET/POST | `handleGetScratchpad` / `handleSaveScratchpad` | Per-project scratchpad (SQLite) |
 | `/api/annotations` | GET/POST/DELETE | `handleAnnotations` | Per-session review annotations; mutations broadcast an `annotations` SSE snapshot (SQLite) |
@@ -594,3 +595,7 @@ Status changes are broadcast as SSE `status-delta` events to `__all__` subscribe
 - **Writes** are serialized by `mcpConfigMu`, go through a temp file and rename, follow a symlinked `mcp.json` to its target, keep the mode of an existing file, and create a new one as `0600`.
 - **Validation mirrors pi:** names match `[A-Za-z0-9_-]+`, names that differ only in `-`/`_` collide, `transport` is `stdio` (needs `command`) or `http` (needs an http/https `url`), and exposure is one of `codemode`, `deferred`, `direct`, `hidden`. Changing transport drops the other transport's fields, including `oauth` and `auth` when moving to stdio.
 - **Running workers are not reloaded.** pi reads `mcp.json` when a session starts, so the page tells the user that changes apply to new sessions, and that `/reload` applies them to an open one. An open session can pick them up earlier: `switch_session`, which the worker sends when the file changed outside pi (an auto-title, a terminal run), also makes pi read `mcp.json`. See [chat.md](../sequence-flows/chat.md#reload).
+
+### Diff explanations
+
+Explain sends the displayed patch of one file, or only the marked lines on one side, as JSON data. It labels unchanged lines as context once, rather than sending them as additions and deletions. It does not read another file, send the chat transcript, or run inside the project's working directory. The handler rejects oversized excerpts and known secret-bearing filenames (including the old name of a rename). This is not a generic secret scanner. The model is the session model unless `pi-web:v1:diff:explain-model` is set on the session’s machine. The call goes through `rpc.OneShotPrompt`, as for session titles: pi runs in a temporary directory without a session, tools, skills, context files or MCP. Models registered by the user's extensions work. The code of those extensions runs while they load, but their tools, commands and event handlers stay out. Its errors, which pi-web logs, never repeat what pi or an extension wrote, because that can hold a key. Each POST has a timeout, at most two run concurrently, and cancelling aborts the request. Closing or reopening a stored answer does not call the model.

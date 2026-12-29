@@ -268,6 +268,21 @@ export default {
   'diff.finishDrafts': 'Hãy lưu hoặc hủy các bình luận nháp trước khi gửi đánh giá.',
   'diff.savedComments': 'Bình luận đã lưu ({count})',
   'diff.truncated': 'Diff quá lớn để hiển thị mọi tập tin đã thay đổi.',
+  'diff.explainFile': 'Giải thích tập tin',
+  'diff.explainLines': 'Giải thích các dòng đã đánh dấu',
+  'diff.explainHint':
+    'Đánh dấu số dòng để giải thích một phần của tập tin. Chức năng Giải thích sẽ gửi mã đến mô hình.',
+  'diff.explanation': 'Giải thích',
+  'diff.lineExplanation': 'Giải thích về các dòng đã đánh dấu',
+  'diff.explaining': 'Đang hỏi mô hình…',
+  'diff.explainTooLarge':
+    'Quá nhiều mã để giải thích cùng lúc. Hãy đánh dấu ít dòng hơn và thử lại.',
+  'diff.explainUnavailable':
+    'Phần đã chọn không có văn bản, hoặc tập tin có thể chứa thông tin bí mật.',
+  'diff.showExplanation': 'Hiện giải thích',
+  'diff.explainFailed':
+    'Không thể nhận được giải thích. Bạn có thể thử lại hoặc đổi mô hình trong Cài đặt.',
+  'diff.explanationStale': 'Diff đã thay đổi kể từ khi giải thích này được tạo.',
   'diff.collapseAll': 'Thu gọn tất cả',
   'diff.expandAll': 'Mở rộng tất cả',
   'diff.collapseFile': 'Thu gọn tập tin',
@@ -568,7 +583,7 @@ export default {
     'Đã xếp hàng: tin nhắn sẽ được gửi khi thao tác rút gọn hoàn tất.',
   'composer.pathCopied': 'Đã sao chép đường dẫn',
   'composer.draftWasBeingSent':
-    'Ứng dụng đã bị đóng trong khi đang gửi tin nhắn này. Hãy kiểm tra để chắc chắn tin nhắn chưa đến nơi trước khi gửi lại.',
+    'Mất kết nối trong khi gửi tin nhắn này. Hãy kiểm tra chắc chắn rằng tin nhắn chưa đến nơi trước khi gửi lại.',
   'composer.draftImagesLost': 'Số hình ảnh không thể giữ lại: {count}. Hãy đính kèm lại.',
 
   // ── Settings ──
@@ -643,6 +658,11 @@ export default {
   'settings.showBtwHint':
     'Bao gồm các trò chuyện nháp btw dùng một lần trong danh sách phiên. Ẩn theo mặc định.',
 
+  'settings.diffReview': 'Đánh giá diff',
+  'settings.explanationModel': 'Mô hình giải thích',
+  'settings.explanationModelHint':
+    'Tính năng giải thích chỉ gửi những thay đổi đang hiển thị hoặc các dòng được đánh dấu khi bạn yêu cầu. Tính năng này không bao giờ gửi cuộc trò chuyện của bạn.',
+  'settings.explanationChatModel': 'Mô hình trò chuyện',
   'settings.sessionTitles': 'Tiêu đề phiên',
   'settings.autoTitle': 'Tự động tạo tiêu đề',
   'settings.autoTitleHint': 'Để pi-web tự đặt tên phiên từ tin nhắn đầu tiên.',
@@ -705,9 +725,9 @@ export default {
 
   'settings.terminal': 'Terminal trong trình duyệt',
   'settings.terminalHint':
-    'Mở một shell thực sự trong thư mục của phiên, trên máy tính đang chạy pi-web này. Khi tắt, mọi terminal đang mở sẽ kết thúc.',
+    'Một shell thực sự trong thư mục của phiên, trên máy tính đang chạy pi-web này. Nó chỉ khởi động khi bạn mở. Tắt tùy chọn này sẽ kết thúc mọi terminal đang mở.',
   'settings.terminalAccessHint':
-    'Khi đó, mọi người dùng được pi-web này đều có thể gõ lệnh vào terminal, cũng như họ vốn đã có thể yêu cầu pi chạy lệnh.',
+    'Bất kỳ ai dùng được pi-web này đều có thể dùng terminal. Các giới hạn bạn thiết lập trong pi không áp dụng cho terminal.',
 
   'settings.notifications': 'Thông báo',
   'settings.notifyReady': 'Thông báo khi phản hồi sẵn sàng',
@@ -830,7 +850,7 @@ export default {
   'shortcuts.toggleSidebar': 'Bật/tắt thanh bên (cây)',
   'shortcuts.newSession': 'Phiên mới',
   'shortcuts.toggleTheme': 'Đổi chủ đề (tối/sáng)',
-  'shortcuts.toggleTerminal': 'Bật/tắt terminal (khi tính năng được bật)',
+  'shortcuts.toggleTerminal': 'Bật/tắt terminal',
   'shortcuts.toggleHelp': 'Bật/tắt trợ giúp phím tắt',
   'shortcuts.focusInput': 'Tập trung vào ô nhập trò chuyện',
   'shortcuts.cycleThinking': 'Chuyển chế độ suy nghĩ',
@@ -844,6 +864,7 @@ export default {
   'shortcuts.scrollBottom': 'Cuộn xuống cuối',
   'shortcuts.noteOutsideInput': 'Ngoài ô nhập',
   'shortcuts.noteInsideInput': 'Trong ô nhập',
+  'shortcuts.noteInSearch': 'Trong tìm kiếm phiên',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'Tạo PR',
@@ -1028,6 +1049,7 @@ export default {
     'Theo thứ tự: {names}. Nếu một máy thất bại, các máy còn lại sẽ không được cập nhật.',
   'machines.confirmRestart': 'pi-web sẽ khởi động lại sau khi cập nhật.',
   'machines.confirmSessions': 'Số phiên đang chạy sẽ bị dừng trên {name}: {count}.',
+  'machines.confirmTerminals': 'Số terminal đang mở sẽ bị kết thúc trên {name}: {count}.',
   'machines.confirmNoService':
     'Không có dịch vụ nào chạy pi-web trên {names}. Bản cập nhật sẽ được cài đặt, nhưng bạn phải tự khởi động lại pi-web ở đó.',
   'machines.confirmServiceUnknown':
@@ -1052,6 +1074,10 @@ export default {
     'Không cập nhật: trong lúc đó đã có một phiên được bắt đầu ở đó. Cập nhật lại để dừng phiên đó.',
   'machines.updateResult.sessions_running_installed':
     'Đã cài đặt {version}, nhưng pi-web chưa được khởi động lại: trong lúc đó đã có một phiên được bắt đầu ở đó. Cập nhật lại để dừng phiên đó.',
+  'machines.updateResult.terminal_opened':
+    'Chưa cập nhật: trong lúc đó đã có một terminal được mở trên máy này. Cập nhật lại để kết thúc terminal đó.',
+  'machines.updateResult.terminal_opened_installed':
+    'Đã cài đặt {version}, nhưng pi-web chưa được khởi động lại: trong lúc đó đã có một terminal được mở trên máy này. Cập nhật lại để kết thúc terminal đó.',
   'machines.updateResult.install_failed': 'Không thể cài đặt bản cập nhật.',
   'machines.updateResult.connection_lost':
     'Mất kết nối trong khi cập nhật. Phiên bản mới có thể đã được cài đặt, nhưng pi-web chưa được khởi động lại.',

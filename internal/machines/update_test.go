@@ -112,6 +112,7 @@ func TestRemoteRefusesOddAnswers(t *testing.T) {
 		`{"current":"1.0","latest":"` + fixtureToken + `"}`,
 		`{"process":{"pid":1},"workers":[{"state":"running","session_id":""}]}`,
 		`{"process":{"pid":1},"workers":[{"state":"running","session_id":"a\u001b[2Jb"}]}`,
+		`{"process":{"pid":1},"workers":[],"terminals":["<b>1</b>"]}`,
 	} {
 		remote := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { io.WriteString(w, body) }))
 		machine := Remote{Machine{URL: remote.URL, Token: fixtureToken}}
