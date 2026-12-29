@@ -1440,6 +1440,33 @@
       word-break: break-word;
     }
 
+    .annotation-error {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--error);
+      overflow-wrap: anywhere;
+    }
+
+    .annotation-retry {
+      min-height: 32px;
+      padding: 4px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      color: var(--text);
+      background: transparent;
+      border: 1px solid var(--borderMuted);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .annotation-retry:hover {
+      background: var(--hover);
+    }
+
     .annotation-footer {
       flex-shrink: 0;
       padding-top: 8px;
@@ -5738,6 +5765,13 @@
       color: var(--text);
       font-size: 12px;
       line-height: 18px;
+    }
+
+    .pi-btw-window .pi-chat-draft-notice {
+      flex-shrink: 0;
+      width: auto;
+      max-width: none;
+      margin: 0 12px 8px;
     }
 
     .pi-chat-draft-notice p {

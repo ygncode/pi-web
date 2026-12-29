@@ -18,6 +18,12 @@ export default {
   'common.copied': 'Đã sao chép',
   'common.copyFailed': 'Sao chép thất bại',
 
+  // ── Start ──
+  'start.failed': 'Không thể khởi động pi-web',
+  'start.slow': 'Quá trình này lâu hơn bình thường',
+  'start.hint': 'Hãy kiểm tra kết nối, sau đó thử lại.',
+  'start.retry': 'Thử lại',
+
   // ── Sessions index ──
   'index.searchSessions': 'Tìm phiên...',
   'index.sessionsCount': '{count} phiên',
@@ -609,7 +615,7 @@ export default {
     'Đã xếp hàng: tin nhắn sẽ được gửi khi thao tác rút gọn hoàn tất.',
   'composer.pathCopied': 'Đã sao chép đường dẫn',
   'composer.draftWasBeingSent':
-    'Ứng dụng đã bị đóng trong khi đang gửi tin nhắn này. Hãy kiểm tra để chắc chắn tin nhắn chưa đến nơi trước khi gửi lại.',
+    'Mất kết nối trong khi gửi tin nhắn này. Hãy kiểm tra chắc chắn rằng tin nhắn chưa đến nơi trước khi gửi lại.',
   'composer.draftImagesLost': 'Số hình ảnh không thể giữ lại: {count}. Hãy đính kèm lại.',
 
   // ── Settings ──
@@ -751,9 +757,9 @@ export default {
 
   'settings.terminal': 'Terminal trong trình duyệt',
   'settings.terminalHint':
-    'Mở một shell thực sự trong thư mục của phiên, trên máy tính đang chạy pi-web này. Khi tắt, mọi terminal đang mở sẽ kết thúc.',
+    'Một shell thực sự trong thư mục của phiên, trên máy tính đang chạy pi-web này. Nó chỉ khởi động khi bạn mở. Tắt tùy chọn này sẽ kết thúc mọi terminal đang mở.',
   'settings.terminalAccessHint':
-    'Khi đó, mọi người dùng được pi-web này đều có thể gõ lệnh vào terminal, cũng như họ vốn đã có thể yêu cầu pi chạy lệnh.',
+    'Bất kỳ ai dùng được pi-web này đều có thể dùng terminal. Các giới hạn bạn thiết lập trong pi không áp dụng cho terminal.',
 
   'settings.notifications': 'Thông báo',
   'settings.notifyReady': 'Thông báo khi phản hồi sẵn sàng',
@@ -876,7 +882,7 @@ export default {
   'shortcuts.toggleSidebar': 'Bật/tắt thanh bên (cây)',
   'shortcuts.newSession': 'Phiên mới',
   'shortcuts.toggleTheme': 'Đổi chủ đề (tối/sáng)',
-  'shortcuts.toggleTerminal': 'Bật/tắt terminal (khi tính năng được bật)',
+  'shortcuts.toggleTerminal': 'Bật/tắt terminal',
   'shortcuts.toggleHelp': 'Bật/tắt trợ giúp phím tắt',
   'shortcuts.focusInput': 'Tập trung vào ô nhập trò chuyện',
   'shortcuts.cycleThinking': 'Chuyển chế độ suy nghĩ',
@@ -927,6 +933,9 @@ export default {
   'artifact.emptyNone': 'Chưa có tạo phẩm nào trong phiên này.',
   'artifact.nounOne': 'tạo phẩm',
   'artifact.nounMany': 'tạo phẩm',
+  'annotation.saveFailed': 'Chưa lưu được ghi chú: {error}',
+  'annotation.notSaved': 'Ghi chú này chưa được lưu.',
+  'annotation.deleteFailed': 'Chưa xóa được ghi chú: {error}',
   'annotation.empty': 'Chọn văn bản trong tin nhắn hoặc tạo phẩm để thêm ghi chú.',
   'annotation.deleteNote': 'Xóa ghi chú',
   'annotation.sendNotesToPi': 'Gửi {count} {noun} tới pi',
@@ -1075,6 +1084,7 @@ export default {
     'Theo thứ tự: {names}. Nếu một máy thất bại, các máy còn lại sẽ không được cập nhật.',
   'machines.confirmRestart': 'pi-web sẽ khởi động lại sau khi cập nhật.',
   'machines.confirmSessions': 'Số phiên đang chạy sẽ bị dừng trên {name}: {count}.',
+  'machines.confirmTerminals': 'Số terminal đang mở sẽ bị kết thúc trên {name}: {count}.',
   'machines.confirmNoService':
     'Không có dịch vụ nào chạy pi-web trên {names}. Bản cập nhật sẽ được cài đặt, nhưng bạn phải tự khởi động lại pi-web ở đó.',
   'machines.confirmServiceUnknown':
@@ -1099,6 +1109,10 @@ export default {
     'Không cập nhật: trong lúc đó đã có một phiên được bắt đầu ở đó. Cập nhật lại để dừng phiên đó.',
   'machines.updateResult.sessions_running_installed':
     'Đã cài đặt {version}, nhưng pi-web chưa được khởi động lại: trong lúc đó đã có một phiên được bắt đầu ở đó. Cập nhật lại để dừng phiên đó.',
+  'machines.updateResult.terminal_opened':
+    'Chưa cập nhật: trong lúc đó đã có một terminal được mở trên máy này. Cập nhật lại để kết thúc terminal đó.',
+  'machines.updateResult.terminal_opened_installed':
+    'Đã cài đặt {version}, nhưng pi-web chưa được khởi động lại: trong lúc đó đã có một terminal được mở trên máy này. Cập nhật lại để kết thúc terminal đó.',
   'machines.updateResult.install_failed': 'Không thể cài đặt bản cập nhật.',
   'machines.updateResult.connection_lost':
     'Mất kết nối trong khi cập nhật. Phiên bản mới có thể đã được cài đặt, nhưng pi-web chưa được khởi động lại.',

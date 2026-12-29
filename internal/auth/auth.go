@@ -16,7 +16,8 @@ type Middleware struct {
 	token          string
 	allowedHostsMu sync.RWMutex
 	allowedHosts   map[string]struct{}
-	allowAnyHost   bool
+	otherDevices   bool
+	refusedHosts   refusedHosts
 	headerOnly     bool
 	sessionKey     []byte
 	now            func() time.Time
@@ -47,11 +48,11 @@ func (a *Middleware) AllowHost(hostOrURL string) {
 	a.allowedHostsMu.Unlock()
 }
 
-// AllowAnyHost preserves the explicitly unsafe --insecure non-loopback mode.
-func (a *Middleware) AllowAnyHost() {
-	a.allowedHostsMu.Lock()
-	a.allowAnyHost = true
-	a.allowedHostsMu.Unlock()
+// AllowOtherDevices is --insecure: without a token, other devices and proxies may
+// use this server too, by its IP addresses and own names. Any other name could be
+// a website's that was pointed here (DNS rebinding). Call it before serving.
+func (a *Middleware) AllowOtherDevices() {
+	a.otherDevices = true
 }
 
 // RequireHeaderToken accepts the token only from a request header and turns the
@@ -75,17 +76,18 @@ func (a *Middleware) RequireHeaderToken() {
 // a plain 401.
 func (a *Middleware) Wrap(h http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		if !a.Enabled() && isForwarded(r) && !a.allowsAnyHost() {
+		if !a.Enabled() && isForwarded(r) && !a.otherDevices {
 			http.Error(w, "This pi-web runs without a token, so it can be used only on its own computer.\n"+
 				"To open it from here, set PI_WEB_TOKEN there and restart pi-web.", http.StatusForbidden)
 			return
 		}
-		if !a.Enabled() && !a.allowsTokenlessHost(r.Host) {
-			http.Error(w, "unrecognized host", http.StatusForbidden)
+		if !a.Enabled() && !a.allowsTokenlessHost(r) {
+			a.refuseHost(w, r)
 			return
 		}
 		if !allowsBrowserOrigin(r) {
-			http.Error(w, "cross-origin request forbidden", http.StatusForbidden)
+			http.Error(w, "cross-origin request forbidden: pi-web accepts this only from its own pages.\n"+
+				"Behind a reverse proxy, the proxy must pass on the Host header with the port.", http.StatusForbidden)
 			return
 		}
 		if !a.Enabled() {
@@ -175,27 +177,21 @@ func (a *Middleware) matches(token string) bool {
 	return subtle.ConstantTimeCompare([]byte(token), []byte(a.token)) == 1
 }
 
-func (a *Middleware) allowsTokenlessHost(rawHost string) bool {
-	host := normalizeHostname(rawHost)
+func (a *Middleware) allowsTokenlessHost(r *http.Request) bool {
+	host := normalizeHostname(r.Host)
 	if host == "localhost" {
 		return true
 	}
 	if ip := net.ParseIP(host); ip != nil && ip.IsLoopback() {
 		return true
 	}
-	if a.allowsAnyHost() {
-		return true
+	if a.otherDevices {
+		return a.KnownHost(r)
 	}
 	a.allowedHostsMu.RLock()
 	_, ok := a.allowedHosts[host]
 	a.allowedHostsMu.RUnlock()
 	return ok
-}
-
-func (a *Middleware) allowsAnyHost() bool {
-	a.allowedHostsMu.RLock()
-	defer a.allowedHostsMu.RUnlock()
-	return a.allowAnyHost
 }
 
 // isForwarded reports whether a proxy passed the request on, so that it may come
@@ -239,25 +235,68 @@ func normalizeHostname(hostOrURL string) string {
 	return strings.TrimSuffix(strings.ToLower(u.Hostname()), ".")
 }
 
-// allowsBrowserOrigin rejects cross-origin browser mutations even when token
-// auth is disabled for localhost. Browsers attach Origin to unsafe requests;
-// non-browser clients such as curl generally do not, so local automation stays
-// compatible. Sec-Fetch-Site covers browser requests that omit Origin.
+// allowsBrowserOrigin refuses what pages of other origins send, with and without
+// a token: cookies reach every port of a hostname. Clients that are not browsers
+// send none of these headers and pass.
 func allowsBrowserOrigin(r *http.Request) bool {
-	switch r.Method {
-	case http.MethodGet, http.MethodHead, http.MethodOptions:
+	origin := strings.TrimSpace(r.Header.Get("Origin"))
+	if origin != "" {
+		return isOwnOrigin(origin, r)
+	}
+	read := r.Method == http.MethodGet || r.Method == http.MethodHead
+	switch strings.ToLower(strings.TrimSpace(r.Header.Get("Sec-Fetch-Site"))) {
+	case "none", "same-origin":
+		return true
+	case "":
+		// Browsers leave it out over plain HTTP, except for localhost. A write
+		// has an Origin there, a read at most a Referer.
+		return !read || !runsSomething(r.URL.Path) || !isBrowser(r) || isOwnOrigin(r.Header.Get("Referer"), r)
+	}
+	// Links on other websites may open a page.
+	return read && r.Header.Get("Sec-Fetch-Mode") == "navigate" && !servesData(r.URL.Path)
+}
+
+// servesData reports whether path is not a page.
+func servesData(path string) bool {
+	path = withoutMachine(path)
+	return path == "/events" || strings.HasPrefix(path, "/api/")
+}
+
+// runsSomething names the reads that start pi, here or on other machines, git or
+// the profiler. An image on
+// another website can send them, although it cannot read the answer.
+func runsSomething(path string) bool {
+	path = withoutMachine(path)
+	switch path {
+	case "/api/models", "/api/commands", "/api/machine-info", "/api/machines", "/api/project-files":
 		return true
 	}
+	return strings.HasPrefix(path, "/api/git/") || strings.HasPrefix(path, "/api/debug/pprof/")
+}
 
-	origin := strings.TrimSpace(r.Header.Get("Origin"))
-	if origin == "" {
-		return !strings.EqualFold(strings.TrimSpace(r.Header.Get("Sec-Fetch-Site")), "cross-site")
+// withoutMachine returns the path on another machine for /m/<id>/….
+func withoutMachine(path string) string {
+	if machinePath, ok := strings.CutPrefix(path, "/m/"); ok {
+		_, rest, _ := strings.Cut(machinePath, "/")
+		return "/" + rest
 	}
-	if origin == "null" {
-		return false
-	}
+	return path
+}
+
+// isBrowser relies on a page being unable to change the header: that needs a
+// preflight, which is refused.
+func isBrowser(r *http.Request) bool {
+	return strings.HasPrefix(r.UserAgent(), "Mozilla/")
+}
+
+// isOwnOrigin reports whether origin, a URL, has the host and port of r.
+func isOwnOrigin(origin string, r *http.Request) bool {
 	u, err := url.Parse(origin)
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+		return false
+	}
+	// The other way round is fine: a proxy may not say that it uses HTTPS.
+	if u.Scheme == "http" && isTLSRequest(r) {
 		return false
 	}
 	if normalizeHostname(u.Host) != normalizeHostname(r.Host) {

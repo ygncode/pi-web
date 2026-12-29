@@ -20,7 +20,7 @@ export async function machineErrorFromProbe(machineId, { fetchImpl = fetch, sign
   return null;
 }
 
-async function parseJSONResponse(response) {
+export async function parseJSONResponse(response) {
   let payload;
   try {
     payload = await response.json();

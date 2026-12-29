@@ -1054,7 +1054,7 @@ class TestMachineUpdate(MachinesTestCase):
     @staticmethod
     def run_of(finished=False, **results):
         machines = [
-            {"id": id, "name": id, "stopSessions": ["x"], **({"state": "done", "result": result} if finished else {"state": result})}
+            {"id": id, "name": id, "stopSessions": ["x"], "endTerminals": ["y"], **({"state": "done", "result": result} if finished else {"state": result})}
             for id, result in results.items()
         ]
         return {"machines": machines, **({"finishedAt": "now"} if finished else {})}
@@ -1069,7 +1069,7 @@ class TestMachineUpdate(MachinesTestCase):
         self.runs = [self.run_of(pirc="waiting"), self.run_of(pirc="installing"), self.run_of(True, pirc="updated")]
         code, out, err = self.main("server", "update", "--machine", "PI RC", "--yes")
         self.assertEqual(code, 0, err)
-        self.assertEqual(self.body(), {"machines": [{"id": "pirc", "stopSessions": []}]})
+        self.assertEqual(self.body(), {"machines": [{"id": "pirc", "stopSessions": [], "endTerminals": []}]})
         self.assertEqual(json.loads(out)["machines"], [{"id": "pirc", "name": "pirc", "state": "done", "result": "updated"}])
         self.assertIn("pirc: installing", err)
         self.assertEqual([p for p in self.paths() if p.startswith("/m/")], [])
@@ -1096,7 +1096,7 @@ class TestMachineUpdate(MachinesTestCase):
                 self.assertEqual(self.sent("POST", "/api/machines/update"), [])
         self.runs = [self.run_of(True, pirc="updated")]
         self.ok("server", "update", "--machine", "pirc", "--yes", "--stop-sessions", "a.jsonl,b.jsonl")
-        self.assertEqual(self.body(), {"machines": [{"id": "pirc", "stopSessions": ["a.jsonl", "b.jsonl"]}]})
+        self.assertEqual(self.body(), {"machines": [{"id": "pirc", "stopSessions": ["a.jsonl", "b.jsonl"], "endTerminals": []}]})
 
     def test_consent_is_per_machine_and_only_for_named_sessions(self):
         self.versions[0].update(canRestart=False, runningSessions=["hidden.jsonl"])
@@ -1107,6 +1107,27 @@ class TestMachineUpdate(MachinesTestCase):
         self.runs = [self.run_of(True, pirc="updated")]
         self.ok("server", "update", "--machine", "all", "--yes", "--stop-sessions", "a.jsonl")
         self.assertEqual([m["stopSessions"] for m in self.body()["machines"]], [[], ["a.jsonl"]])
+
+    def test_open_terminals_need_consent_by_id(self):
+        self.versions[1].update(runningSessions=["a.jsonl"], openTerminals=["T1", "T2"])
+        for given in ([], ["--stop-sessions", "a.jsonl"], ["--stop-sessions", "a.jsonl", "--end-terminals", "T1"]):
+            with self.subTest(given=given):
+                code, out, err = self.main("server", "update", "--machine", "pirc", "--yes", *given)
+                self.assertEqual((code, out), (1, ""))
+                self.assertIn("ends these open terminals: Pi RC: ", err)
+                self.assertIn("add --stop-sessions a.jsonl --end-terminals T1,T2\n", err)
+                self.assertEqual(self.sent("POST", "/api/machines/update"), [])
+        self.runs = [self.run_of(True, pirc="updated")]
+        self.ok("server", "update", "--machine", "pirc", "--yes", "--stop-sessions", "a.jsonl", "--end-terminals", "T1,T2")
+        self.assertEqual(
+            self.body(), {"machines": [{"id": "pirc", "stopSessions": ["a.jsonl"], "endTerminals": ["T1", "T2"]}]}
+        )
+
+    def test_terminals_where_nothing_restarts_are_not_ended(self):
+        self.versions[0].update(canRestart=False, openTerminals=["T1"])
+        self.runs = [self.run_of(True, hub="restart_needed")]
+        self.ok("server", "update", "--machine", "this", "--yes")
+        self.assertEqual(self.body()["machines"][0]["endTerminals"], [])
 
     def test_lost_record(self):
         self.runs = [self.run_of(pirc="waiting"), None]

@@ -18,6 +18,12 @@ export default {
   'common.copied': '已复制',
   'common.copyFailed': '复制失败',
 
+  // ── Start ──
+  'start.failed': 'pi-web 无法启动',
+  'start.slow': '耗时比平时更长',
+  'start.hint': '请检查网络连接，然后重试。',
+  'start.retry': '重试',
+
   // ── Sessions index ──
   'index.searchSessions': '搜索会话...',
   'index.sessionsCount': '{count} 个会话',
@@ -584,7 +590,7 @@ export default {
     '此 pi 版本无法取消压缩（需要 pi 0.85.0 或更高版本）。压缩会自行完成。',
   'composer.queuedBehindCompaction': '已排队：压缩完成后会发送你的消息。',
   'composer.pathCopied': '已复制路径',
-  'composer.draftWasBeingSent': '发送此消息时应用被关闭。再次发送前,请先确认该消息尚未送达。',
+  'composer.draftWasBeingSent': '发送此消息时连接已断开。再次发送前，请先确认该消息尚未送达。',
   'composer.draftImagesLost': '未能保留的图片:{count}。请重新添加。',
 
   // ── Settings ──
@@ -716,9 +722,9 @@ export default {
 
   'settings.terminal': '浏览器中的终端',
   'settings.terminalHint':
-    '在运行此 pi-web 的计算机上，于会话所在文件夹中打开一个真实的 Shell。关闭此选项会结束所有已打开的终端。',
+    '在会话所在文件夹中打开的真实 shell，运行于此 pi-web 所在的计算机上。只有在你打开时才会启动。关闭此选项会结束所有已打开的终端。',
   'settings.terminalAccessHint':
-    '开启后，所有能使用此 pi-web 的人都可以在终端中输入内容，正如他们现在已经可以让 pi 运行命令一样。',
+    '所有能使用此 pi-web 的人都可以使用终端。你在 pi 中设置的限制对它不起作用。',
 
   'settings.notifications': '通知',
   'settings.notifyReady': '响应就绪时通知',
@@ -832,7 +838,7 @@ export default {
   'shortcuts.toggleSidebar': '切换侧边栏（树）',
   'shortcuts.newSession': '新建会话',
   'shortcuts.toggleTheme': '切换主题（深色/浅色）',
-  'shortcuts.toggleTerminal': '显示/隐藏终端（启用时）',
+  'shortcuts.toggleTerminal': '切换终端',
   'shortcuts.toggleHelp': '切换快捷键帮助',
   'shortcuts.focusInput': '聚焦聊天输入框',
   'shortcuts.cycleThinking': '切换思考模式',
@@ -883,6 +889,9 @@ export default {
   'artifact.emptyNone': '此会话还没有产物。',
   'artifact.nounOne': '产物',
   'artifact.nounMany': '产物',
+  'annotation.saveFailed': '批注未保存：{error}',
+  'annotation.notSaved': '此批注未保存。',
+  'annotation.deleteFailed': '批注未删除：{error}',
   'annotation.empty': '选择消息或产物中的文本来添加批注。',
   'annotation.deleteNote': '删除批注',
   'annotation.sendNotesToPi': '将 {count} 条{noun}发送给 pi',
@@ -1022,6 +1031,7 @@ export default {
   'machines.confirmOrder': '按以下顺序更新：{names}。如果其中一台失败，其余机器将不会更新。',
   'machines.confirmRestart': '更新后 pi-web 会重启。',
   'machines.confirmSessions': '{name} 上将被停止的运行中会话数：{count}。',
+  'machines.confirmTerminals': '{name} 上将被结束的已打开终端：{count} 个。',
   'machines.confirmNoService':
     '{names} 上没有运行 pi-web 的服务。更新会被安装，但你需要自行在那里重启 pi-web。',
   'machines.confirmServiceUnknown':
@@ -1046,6 +1056,10 @@ export default {
     '未更新：在此期间那里启动了一个会话。再次更新即可将其停止。',
   'machines.updateResult.sessions_running_installed':
     '{version} 已安装，但 pi-web 未重启：在此期间那里启动了一个会话。再次更新即可将其停止。',
+  'machines.updateResult.terminal_opened':
+    '未更新：在此期间那台机器上打开了一个终端。再次更新即可将其结束。',
+  'machines.updateResult.terminal_opened_installed':
+    '{version} 已安装，但 pi-web 未重启：在此期间那台机器上打开了一个终端。再次更新即可将其结束。',
   'machines.updateResult.install_failed': '无法安装更新。',
   'machines.updateResult.connection_lost':
     '更新过程中连接中断。新版本可能已安装，但 pi-web 未重启。',

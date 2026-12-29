@@ -18,6 +18,12 @@ export default {
   'common.copied': 'Disalin',
   'common.copyFailed': 'Gagal menyalin',
 
+  // ── Start ──
+  'start.failed': 'pi-web tidak dapat dimulakan',
+  'start.slow': 'Ini mengambil masa lebih lama daripada biasa',
+  'start.hint': 'Semak sambungan, kemudian cuba lagi.',
+  'start.retry': 'Cuba lagi',
+
   // ── Sessions index ──
   'index.searchSessions': 'Cari sesi...',
   'index.sessionsCount': '{count} sesi',
@@ -613,7 +619,7 @@ export default {
     'Dalam baris gilir: mesej anda akan dihantar apabila pemadatan selesai.',
   'composer.pathCopied': 'Laluan disalin',
   'composer.draftWasBeingSent':
-    'Aplikasi ditutup semasa menghantar mesej ini. Pastikan mesej ini belum sampai sebelum anda menghantarnya sekali lagi.',
+    'Sambungan terputus semasa menghantar mesej ini. Pastikan mesej ini belum sampai sebelum anda menghantarnya semula.',
   'composer.draftImagesLost': 'Imej yang tidak dapat disimpan: {count}. Lampirkannya sekali lagi.',
 
   // ── Settings ──
@@ -758,9 +764,9 @@ export default {
 
   'settings.terminal': 'Terminal dalam pelayar',
   'settings.terminalHint':
-    'Membuka shell sebenar dalam folder sesi, pada komputer tempat pi-web ini berjalan. Mematikannya akan menamatkan setiap terminal yang terbuka.',
+    'Shell sebenar dalam folder sesi, pada komputer tempat pi-web ini berjalan. Ia bermula hanya apabila anda membukanya. Mematikan tetapan ini akan menamatkan setiap terminal yang terbuka.',
   'settings.terminalAccessHint':
-    'Setiap orang yang boleh menggunakan pi-web ini kemudian boleh menaip ke dalamnya, sebagaimana mereka sudah boleh meminta pi menjalankan arahan.',
+    'Sesiapa yang boleh menggunakan pi-web ini boleh menggunakannya. Had yang anda tetapkan dalam pi tidak terpakai padanya.',
 
   'settings.notifications': 'Pemberitahuan',
   'settings.notifyReady': 'Beritahu apabila respons sedia',
@@ -884,7 +890,7 @@ export default {
   'shortcuts.toggleSidebar': 'Togol bar sisi (pokok)',
   'shortcuts.newSession': 'Sesi baharu',
   'shortcuts.toggleTheme': 'Togol tema (gelap/cerah)',
-  'shortcuts.toggleTerminal': 'Togol terminal (apabila dihidupkan)',
+  'shortcuts.toggleTerminal': 'Togol terminal',
   'shortcuts.toggleHelp': 'Togol bantuan pintasan',
   'shortcuts.focusInput': 'Fokus pada input sembang',
   'shortcuts.cycleThinking': 'Kitar mod pemikiran',
@@ -935,6 +941,9 @@ export default {
   'artifact.emptyNone': 'Belum ada artifak dalam sesi ini.',
   'artifact.nounOne': 'artifak',
   'artifact.nounMany': 'artifak',
+  'annotation.saveFailed': 'Nota tidak disimpan: {error}',
+  'annotation.notSaved': 'Nota ini tidak disimpan.',
+  'annotation.deleteFailed': 'Nota tidak dipadam: {error}',
   'annotation.empty': 'Pilih teks dalam mesej atau artifak untuk menambah nota.',
   'annotation.deleteNote': 'Padam nota',
   'annotation.sendNotesToPi': 'Hantar {count} {noun} kepada pi',
@@ -1086,6 +1095,7 @@ export default {
   'machines.confirmRestart': 'pi-web akan dimulakan semula selepas kemas kini.',
   'machines.confirmSessions':
     'Sesi yang sedang berjalan yang akan dihentikan pada {name}: {count}.',
+  'machines.confirmTerminals': 'Terminal terbuka yang akan ditamatkan pada {name}: {count}.',
   'machines.confirmNoService':
     'Tiada perkhidmatan menjalankan pi-web pada {names}. Kemas kini akan dipasang, tetapi anda perlu memulakan semula pi-web di sana sendiri.',
   'machines.confirmServiceUnknown':
@@ -1111,6 +1121,10 @@ export default {
     'Tidak dikemas kini: satu sesi telah dimulakan di sana sementara itu. Kemas kini sekali lagi untuk menghentikannya.',
   'machines.updateResult.sessions_running_installed':
     '{version} telah dipasang, tetapi pi-web tidak dimulakan semula: satu sesi telah dimulakan di sana sementara itu. Kemas kini sekali lagi untuk menghentikannya.',
+  'machines.updateResult.terminal_opened':
+    'Tidak dikemas kini: terminal telah dibuka di sana sementara itu. Kemas kini sekali lagi untuk menamatkannya.',
+  'machines.updateResult.terminal_opened_installed':
+    '{version} telah dipasang, tetapi pi-web tidak dimulakan semula: terminal telah dibuka di sana sementara itu. Kemas kini sekali lagi untuk menamatkannya.',
   'machines.updateResult.install_failed': 'Kemas kini tidak dapat dipasang.',
   'machines.updateResult.connection_lost':
     'Sambungan terputus semasa kemas kini. Versi baharu mungkin telah dipasang, tetapi pi-web tidak dimulakan semula.',

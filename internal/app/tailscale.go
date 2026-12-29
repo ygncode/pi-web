@@ -9,6 +9,8 @@ import (
 	"os/exec"
 	"strings"
 	"time"
+
+	"pi-web/internal/auth"
 )
 
 var (
@@ -205,4 +207,21 @@ func tailscaleServeRuleState(ctx context.Context, bin, port, target string) (ser
 		return serveRuleConflict, nil
 	}
 	return serveRuleMissing, nil
+}
+
+// allowTailscaleName lets --insecure be used by this computer's name in the
+// tailnet, which can differ from its hostname. Tailscale may start after pi-web.
+func allowTailscaleName(middleware *auth.Middleware) {
+	for {
+		if _, err := tailscaleCLI(); err != nil {
+			return
+		}
+		if name, err := tailscaleSelfDNS(context.Background()); err == nil {
+			short, _, _ := strings.Cut(name, ".")
+			middleware.AllowHost(name)
+			middleware.AllowHost(short)
+			return
+		}
+		time.Sleep(30 * time.Second)
+	}
 }

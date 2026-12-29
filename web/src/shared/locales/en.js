@@ -19,6 +19,12 @@ export default {
   'common.copied': 'Copied',
   'common.copyFailed': 'Copy failed',
 
+  // ── Start ──
+  'start.failed': 'pi-web could not start',
+  'start.slow': 'This takes longer than usual',
+  'start.hint': 'Check the connection, then try again.',
+  'start.retry': 'Try again',
+
   // ── Sessions index ──
   'index.searchSessions': 'Search sessions...',
   'index.sessionsCount': '{count} sessions',
@@ -603,7 +609,7 @@ export default {
   'composer.queuedBehindCompaction': 'Queued: your message sends when the compaction finishes.',
   'composer.pathCopied': 'Path copied',
   'composer.draftWasBeingSent':
-    'The app was closed while sending this message. Check that it did not arrive before you send it again.',
+    'The connection was lost while sending this message. Check that it did not arrive before you send it again.',
   'composer.draftImagesLost': 'Images that could not be kept: {count}. Attach them again.',
 
   // ── Settings ──
@@ -744,9 +750,9 @@ export default {
 
   'settings.terminal': 'Terminal in the browser',
   'settings.terminalHint':
-    'Opens a real shell in the folder of a session, on the computer this pi-web runs on. Turning it off ends every open terminal.',
+    'A real shell in the folder of a session, on the computer this pi-web runs on. It starts only when you open it. Turning this off ends every open terminal.',
   'settings.terminalAccessHint':
-    'Everyone who can use this pi-web can then type into it, as they can already ask pi to run commands.',
+    'Everyone who can use this pi-web can use it. Limits you set up inside pi do not apply to it.',
 
   'settings.notifications': 'Notifications',
   'settings.notifyReady': 'Notify when a response is ready',
@@ -866,7 +872,7 @@ export default {
   'shortcuts.toggleSidebar': 'Toggle session sidebar',
   'shortcuts.newSession': 'New session',
   'shortcuts.toggleTheme': 'Toggle theme (dark/light)',
-  'shortcuts.toggleTerminal': 'Toggle terminal (when turned on)',
+  'shortcuts.toggleTerminal': 'Toggle terminal',
   'shortcuts.toggleHelp': 'Toggle shortcuts help',
   'shortcuts.focusInput': 'Focus chat input',
   'shortcuts.cycleThinking': 'Cycle thinking mode',
@@ -917,6 +923,9 @@ export default {
   'artifact.emptyNone': 'No artifacts in this session yet.',
   'artifact.nounOne': 'artifact',
   'artifact.nounMany': 'artifacts',
+  'annotation.saveFailed': 'Note not saved: {error}',
+  'annotation.notSaved': 'This note was not saved.',
+  'annotation.deleteFailed': 'Note not deleted: {error}',
   'annotation.empty': 'Select text in a message or artifact to add a note.',
   'annotation.deleteNote': 'Delete note',
   'annotation.sendNotesToPi': 'Send {count} {noun} to pi',
@@ -1063,6 +1072,7 @@ export default {
   'machines.confirmOrder': 'In this order: {names}. If one fails, the rest are not updated.',
   'machines.confirmRestart': 'pi-web restarts after the update.',
   'machines.confirmSessions': 'Running sessions that will be stopped on {name}: {count}.',
+  'machines.confirmTerminals': 'Open terminals that will be ended on {name}: {count}.',
   'machines.confirmNoService':
     'No service runs pi-web on {names}. The update is installed, but you have to restart pi-web there yourself.',
   'machines.confirmServiceUnknown':
@@ -1087,6 +1097,10 @@ export default {
     'Not updated: a session started there meanwhile. Update again to stop it.',
   'machines.updateResult.sessions_running_installed':
     '{version} is installed, but pi-web was not restarted: a session started there meanwhile. Update again to stop it.',
+  'machines.updateResult.terminal_opened':
+    'Not updated: a terminal was opened there meanwhile. Update again to end it.',
+  'machines.updateResult.terminal_opened_installed':
+    '{version} is installed, but pi-web was not restarted: a terminal was opened there meanwhile. Update again to end it.',
   'machines.updateResult.install_failed': 'The update could not be installed.',
   'machines.updateResult.connection_lost':
     'The connection was lost during the update. The new version may be installed, but pi-web was not restarted.',

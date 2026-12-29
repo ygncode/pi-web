@@ -75,15 +75,19 @@ it('shows one loading state from the lookup of "/" until the messages', async ()
   expect(indicator()).toBeNull();
 });
 
-it('keeps the header controls in place while a session loads', async () => {
+// The terminal is only on this pi-web's own computer.
+it.each([
+  ['another machine', 'pirc', 4],
+  ['this machine', '', 5],
+])('keeps the header controls in place while a session loads: %s', async (_, machineId, count) => {
   held.add('a');
-  render(SessionLayout, { props: { machineId: 'pirc', sessionId: 'a' } });
+  render(SessionLayout, { props: { machineId, sessionId: 'a' } });
   const controls = () => [...document.querySelector('.session-header-right').children];
   const looks = () =>
     controls().map(({ id, className, textContent }) => [id, className, textContent]);
   const buttons = () => controls().filter(({ tagName }) => tagName === 'BUTTON');
   const loading = looks();
-  expect(buttons()).toHaveLength(4);
+  expect(buttons()).toHaveLength(count);
   expect(buttons().every(({ disabled }) => disabled)).toBe(true);
 
   await vi.waitFor(() => expect(release.a).toBeTypeOf('function'));

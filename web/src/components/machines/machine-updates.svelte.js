@@ -75,10 +75,11 @@ export class MachineUpdates {
         method: 'POST',
         headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          machines: machines.map(({ id, runningSessions, canRestart }) => ({
+          machines: machines.map(({ id, runningSessions, openTerminals, canRestart }) => ({
             id,
-            // The warning names no sessions where nothing will be restarted.
+            // The warning names nothing where nothing will be restarted.
             stopSessions: canRestart === false ? [] : runningSessions,
+            endTerminals: canRestart === false ? [] : openTerminals,
           })),
         }),
       });
@@ -158,8 +159,8 @@ export class MachineUpdates {
       if (isOld || (solved && !SUCCESSFUL.has(machine.result))) return null;
     }
     const key =
-      machine.result === 'sessions_running' && machine.installed
-        ? 'sessions_running_installed'
+      machine.installed && ['sessions_running', 'terminal_opened'].includes(machine.result)
+        ? `${machine.result}_installed`
         : machine.result;
     return {
       text: [t(`machines.updateResult.${key}`, values), machine.error].filter(Boolean).join('\n'),
@@ -188,9 +189,14 @@ export function updateWarning(targets, skipped = []) {
   const names = ordered.map(({ name }) => name).join(', ');
   const lines = [t('machines.confirmRestart')];
   if (targets.length > 1) lines.unshift(t('machines.confirmOrder', { names }));
-  for (const { name, runningSessions, canRestart } of ordered) {
-    if (runningSessions.length && canRestart !== false) {
+  for (const { name, runningSessions, openTerminals, canRestart } of ordered) {
+    if (canRestart === false) continue;
+    if (runningSessions.length) {
       lines.push(t('machines.confirmSessions', { name, count: runningSessions.length }));
+    }
+    // Left out by a version that does not report them.
+    if (openTerminals?.length) {
+      lines.push(t('machines.confirmTerminals', { name, count: openTerminals.length }));
     }
   }
   const namesWhere = (value) =>

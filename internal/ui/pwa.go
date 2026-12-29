@@ -4,11 +4,15 @@ import (
 	"bytes"
 	_ "embed"
 	"net/http"
+	"strings"
 	"time"
 )
 
 //go:embed embedded/assets/manifest.webmanifest
 var manifestJSON string
+
+// manifestColor is the color in the embedded manifest, for no theme in particular.
+const manifestColor = "#0e0e13"
 
 //go:embed embedded/assets/sw.js
 var swJS string
@@ -45,12 +49,17 @@ var schedulesCSS string
 // registerPWAHandlers serves the manifest, service worker, and icons.
 // Routes are registered without auth: a manifest/icon leaks nothing
 // sensitive, and the service worker must be reachable for installability
-// even before the user authenticates.
-func RegisterPWAHandlers(mux *http.ServeMux) {
+// even before the user authenticates. Only whoever is signed in gets a manifest
+// in the colors of the current theme.
+func RegisterPWAHandlers(mux *http.ServeMux, signedIn func(*http.Request) bool) {
 	mux.HandleFunc("/manifest.webmanifest", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/manifest+json")
-		w.Header().Set("Cache-Control", "no-cache")
-		_, _ = w.Write([]byte(manifestJSON))
+		w.Header().Set("Cache-Control", "private, no-cache")
+		manifest := manifestJSON
+		if signedIn(r) {
+			manifest = strings.ReplaceAll(manifest, manifestColor, ThemeBackground(themeProvider()))
+		}
+		_, _ = w.Write([]byte(manifest))
 	})
 	mux.HandleFunc("/sw.js", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/javascript; charset=utf-8")

@@ -156,3 +156,57 @@ func TestOneShotPromptStopsWaitingForASlowModel(t *testing.T) {
 		t.Fatalf("pi started %d times after a timeout", n)
 	}
 }
+
+// refusing answers like a provider that takes only the given thinking levels.
+func refusing(message, accepted string) string {
+	end := func(messages string) string {
+		return answering(acceptedByPi, `{"type":"agent_end","willRetry":false,"messages":[`+messages+`]}`, `{"type":"agent_settled","aborted":false}`)
+	}
+	return "case \"$*\" in\n*'--thinking " + accepted + " '*)\n" + end(answerMessages) + ";;\n*)\n" +
+		end(`{"role":"assistant","content":[],"model":"some-thinking","stopReason":"error","errorMessage":"`+message+`"}`) + ";;\nesac\n"
+}
+
+func TestOneShotPromptRaisesARefusedThinkingLevelOnce(t *testing.T) {
+	starts := installPi(t, refusing("400 thinking.type.disabled is not supported for this model", "low"))
+	opts := PromptOpts{Message: "hi", Model: "test/must-think"}
+	for range 2 {
+		if got, err := OneShotPrompt(t.Context(), opts); err != nil || got != "A Good Title" {
+			t.Fatalf("got %q, %v", got, err)
+		}
+	}
+	var levels []string
+	for _, start := range starts() {
+		_, rest, _ := strings.Cut(start, "--thinking ")
+		levels = append(levels, strings.Fields(rest)[0])
+	}
+	if got := strings.Join(levels, " "); got != "off minimal low low" {
+		t.Fatalf("asked with %q; the second call should start at the level that worked", got)
+	}
+}
+
+func TestOneShotPromptAsksOnceAfterOtherErrors(t *testing.T) {
+	for _, message := range []string{
+		"529 some-thinking is overloaded",
+		"429 too many reasoning tokens",
+		"Rate limit reached for reasoning tokens",
+		"rate_limit_error: thinking tokens per minute",
+	} {
+		t.Run(message, func(t *testing.T) {
+			starts := installPi(t, refusing(message, "none"))
+			if _, err := OneShotPrompt(t.Context(), PromptOpts{Message: "hi", Model: "test/overloaded"}); err == nil {
+				t.Fatal("want an error")
+			}
+			if n := len(starts()); n != 1 {
+				t.Fatalf("pi started %d times", n)
+			}
+		})
+	}
+}
+
+func TestOneShotPromptGivesUpWhenEveryThinkingLevelIsRefused(t *testing.T) {
+	starts := installPi(t, refusing("400 reasoning is not supported", "none"))
+	_, err := OneShotPrompt(t.Context(), PromptOpts{Message: "hi", Model: "test/refuses-all"})
+	if !errors.Is(err, errThinkingRefused) || len(starts()) != len(thinkingLevels) {
+		t.Fatalf("err = %v after %d starts", err, len(starts()))
+	}
+}

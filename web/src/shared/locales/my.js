@@ -18,6 +18,12 @@ export default {
   'common.copied': 'ကူးယူပြီး',
   'common.copyFailed': 'ကူးယူ၍ မရပါ',
 
+  // ── Start ──
+  'start.failed': 'pi-web ကို စတင်၍ မရပါ',
+  'start.slow': 'ပုံမှန်ထက် ပိုကြာနေပါသည်',
+  'start.hint': 'ချိတ်ဆက်မှုကို စစ်ဆေးပြီး ထပ်မံကြိုးစားပါ။',
+  'start.retry': 'ထပ်မံကြိုးစားရန်',
+
   // ── Sessions index ──
   'index.searchSessions': 'ဆက်ရှင်များ ရှာဖွေ...',
   'index.sessionsCount': 'ဆက်ရှင် {count} ခု',
@@ -621,7 +627,7 @@ export default {
     'တန်းစီထားပါပြီ: ကျစ်လျစ်အောင် လုပ်ခြင်းပြီးဆုံးသောအခါ သင့်စာကို ပို့ပါမည်။',
   'composer.pathCopied': 'လမ်းကြောင်း ကူးယူပြီး',
   'composer.draftWasBeingSent':
-    'ဤစာကို ပို့နေစဉ် အက်ပ်ပိတ်သွားခဲ့သည်။ ထပ်မပို့မီ စာ ရောက်မသွားခဲ့ကြောင်း စစ်ဆေးပါ။',
+    'ဤစာကို ပို့နေစဉ် ချိတ်ဆက်မှု ပြတ်တောက်သွားသည်။ ထပ်မပို့မီ ဤစာ ရောက်မသွားကြောင်း စစ်ဆေးပါ။',
   'composer.draftImagesLost': 'သိမ်းထား၍မရခဲ့သော ပုံများ: {count}။ ၎င်းတို့ကို ထပ်မံပူးတွဲပါ။',
 
   // ── Settings ──
@@ -767,9 +773,9 @@ export default {
 
   'settings.terminal': 'ဘရောက်ဇာထဲရှိ terminal',
   'settings.terminalHint':
-    'ဤ pi-web လုပ်ဆောင်နေသော ကွန်ပျူတာပေါ်တွင် session ၏ folder ထဲ၌ shell အစစ်တစ်ခုကို ဖွင့်ပေးသည်။ ၎င်းကို ပိတ်လိုက်ပါက ဖွင့်ထားသော terminal အားလုံး အဆုံးသတ်သွားမည်။',
+    'ဤ pi-web လည်ပတ်နေသော ကွန်ပျူတာပေါ်ရှိ session တစ်ခု၏ folder ထဲတွင် ဖွင့်ပေးသော shell အစစ်။ သင်ဖွင့်မှသာ စတင်သည်။ ၎င်းကို ပိတ်လိုက်ပါက ဖွင့်ထားသော terminal အားလုံး ရပ်သွားမည်။',
   'settings.terminalAccessHint':
-    'ဖွင့်ထားပါက ဤ pi-web ကို အသုံးပြုနိုင်သူတိုင်း ၎င်းထဲတွင် စာရိုက်ထည့်နိုင်မည်၊ ၎င်းတို့သည် pi ကို command များ run ရန် ယခုကတည်းက ခိုင်းနိုင်သကဲ့သို့ပင် ဖြစ်သည်။',
+    'ဤ pi-web ကို အသုံးပြုနိုင်သူတိုင်း ၎င်းကို အသုံးပြုနိုင်သည်။ pi ထဲတွင် သင်သတ်မှတ်ထားသော ကန့်သတ်ချက်များသည် ၎င်းအပေါ် မသက်ရောက်ပါ။',
 
   'settings.notifications': 'အကြောင်းကြားချက်များ',
   'settings.notifyReady': 'တုံ့ပြန်မှု အသင့်ဖြစ်သောအခါ အကြောင်းကြား',
@@ -892,7 +898,7 @@ export default {
   'shortcuts.toggleSidebar': 'ဘေးဘားတန်း ပြောင်း (သစ်ပင်)',
   'shortcuts.newSession': 'ဆက်ရှင်အသစ်',
   'shortcuts.toggleTheme': 'အပြင်အဆင် ပြောင်း (အမှောင်/အလင်း)',
-  'shortcuts.toggleTerminal': 'Terminal ကို ဖွင့်/ပိတ်ရန် (ဆက်တင်တွင် ဖွင့်ထားသောအခါ)',
+  'shortcuts.toggleTerminal': 'Terminal ဖွင့်/ပိတ်ရန်',
   'shortcuts.toggleHelp': 'ဖြတ်လမ်း အကူအညီ ပြောင်း',
   'shortcuts.focusInput': 'ချတ်ထည့်သွင်းမှု အာရုံစိုက်',
   'shortcuts.cycleThinking': 'တွေးခေါ်မှု မုဒ် ပြောင်း',
@@ -943,6 +949,9 @@ export default {
   'artifact.emptyNone': 'ဤ session တွင် အာတိဖက် မရှိသေးပါ။',
   'artifact.nounOne': 'အာတိဖက်',
   'artifact.nounMany': 'အာတိဖက်များ',
+  'annotation.saveFailed': 'မှတ်ချက်ကို မသိမ်းနိုင်ပါ - {error}',
+  'annotation.notSaved': 'ဤမှတ်ချက်ကို မသိမ်းရသေးပါ။',
+  'annotation.deleteFailed': 'မှတ်ချက်ကို မဖျက်နိုင်ပါ - {error}',
   'annotation.empty': 'မှတ်ချက်ထည့်ရန် မက်ဆေ့ခ်ျ သို့မဟုတ် အာတိဖက်ရှိ စာသားကို ရွေးပါ။',
   'annotation.deleteNote': 'မှတ်ချက်ဖျက်မည်',
   'annotation.sendNotesToPi': '{count} {noun} ကို pi သို့ ပို့မည်',
@@ -1094,6 +1103,8 @@ export default {
     'ဤအစဉ်အတိုင်း: {names}။ တစ်ခု မအောင်မြင်ပါက ကျန်သည်များကို အပ်ဒိတ်မလုပ်ပါ။',
   'machines.confirmRestart': 'အပ်ဒိတ်ပြီးနောက် pi-web ပြန်စတင်ပါမည်။',
   'machines.confirmSessions': '{name} တွင် ရပ်တန့်သွားမည့် run နေသော session အရေအတွက်: {count}။',
+  'machines.confirmTerminals':
+    '{name} တွင် အဆုံးသတ်သွားမည့် ဖွင့်ထားသော terminal များ: {count} ခု။',
   'machines.confirmNoService':
     '{names} တွင် pi-web ကို run ပေးသော service မရှိပါ။ အပ်ဒိတ်ကို ထည့်သွင်းပေးမည်ဖြစ်သော်လည်း ထိုနေရာရှိ pi-web ကို သင်ကိုယ်တိုင် ပြန်စတင်ရပါမည်။',
   'machines.confirmServiceUnknown':
@@ -1118,6 +1129,10 @@ export default {
     'အပ်ဒိတ်မလုပ်ပါ: ထိုအတောအတွင်း ထိုနေရာတွင် session တစ်ခု စတင်ခဲ့သည်။ ၎င်းကို ရပ်တန့်ရန် ထပ်မံ အပ်ဒိတ်လုပ်ပါ။',
   'machines.updateResult.sessions_running_installed':
     '{version} ကို ထည့်သွင်းပြီးသော်လည်း pi-web ကို ပြန်မစတင်ခဲ့ပါ: ထိုအတောအတွင်း ထိုနေရာတွင် session တစ်ခု စတင်ခဲ့သည်။ ၎င်းကို ရပ်တန့်ရန် ထပ်မံ အပ်ဒိတ်လုပ်ပါ။',
+  'machines.updateResult.terminal_opened':
+    'အပ်ဒိတ် မလုပ်ရသေးပါ: ထိုအတောအတွင်း ထိုစက်တွင် terminal တစ်ခု ဖွင့်ခဲ့သည်။ ၎င်းကို အဆုံးသတ်ရန် ထပ်မံ အပ်ဒိတ်လုပ်ပါ။',
+  'machines.updateResult.terminal_opened_installed':
+    '{version} ကို ထည့်သွင်းပြီးပါပြီ၊ သို့သော် pi-web ကို ပြန်လည်စတင်ခြင်း မပြုခဲ့ပါ: ထိုအတောအတွင်း ထိုစက်တွင် terminal တစ်ခု ဖွင့်ခဲ့သည်။ ၎င်းကို အဆုံးသတ်ရန် ထပ်မံ အပ်ဒိတ်လုပ်ပါ။',
   'machines.updateResult.install_failed': 'အပ်ဒိတ်ကို ထည့်သွင်း၍မရပါ။',
   'machines.updateResult.connection_lost':
     'အပ်ဒိတ်လုပ်နေစဉ် ချိတ်ဆက်မှု ပြတ်တောက်သွားသည်။ ဗားရှင်းအသစ်ကို ထည့်သွင်းပြီးဖြစ်နိုင်သော်လည်း pi-web ကို ပြန်မစတင်ခဲ့ပါ။',

@@ -348,18 +348,6 @@ func TestAuthRejectsCrossSiteFetchWithoutOrigin(t *testing.T) {
 	}
 }
 
-func TestAuthDoesNotApplyOriginCheckToSafeMethods(t *testing.T) {
-	a := New("")
-	rec := httptest.NewRecorder()
-	req := httptest.NewRequest(http.MethodGet, "http://127.0.0.1:31415/api/version", nil)
-	req.Header.Set("Origin", "https://evil.example")
-	a.Wrap(okHandler)(rec, req)
-
-	if rec.Code != http.StatusOK {
-		t.Fatalf("status = %d, want 200", rec.Code)
-	}
-}
-
 func TestAuthRejectsUnknownHostWhenTokenDisabled(t *testing.T) {
 	a := New("")
 	rec := httptest.NewRecorder()
@@ -376,18 +364,6 @@ func TestAuthAllowsConfiguredHostWhenTokenDisabled(t *testing.T) {
 	a.AllowHost("https://pi-host.tailnet.example")
 	rec := httptest.NewRecorder()
 	req := httptest.NewRequest(http.MethodGet, "https://pi-host.tailnet.example/api/sessions", nil)
-	a.Wrap(okHandler)(rec, req)
-
-	if rec.Code != http.StatusOK {
-		t.Fatalf("status = %d, want 200", rec.Code)
-	}
-}
-
-func TestAuthAllowsUnknownHostWhenExplicitlyConfigured(t *testing.T) {
-	a := New("")
-	a.AllowAnyHost()
-	rec := httptest.NewRecorder()
-	req := httptest.NewRequest(http.MethodGet, "http://lan-host.example/api/sessions", nil)
 	a.Wrap(okHandler)(rec, req)
 
 	if rec.Code != http.StatusOK {
@@ -434,7 +410,8 @@ func TestAuthRefusesPublishedAddressWithoutToken(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			a := New(tc.token)
 			if tc.anyHost {
-				a.AllowAnyHost()
+				a.AllowOtherDevices()
+				a.AllowHost("mini.tailnet.ts.net")
 			}
 			req := httptest.NewRequest(http.MethodGet, "/api/sessions", nil)
 			req.Host = tc.host

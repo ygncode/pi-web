@@ -18,6 +18,12 @@ export default {
   'common.copied': 'Copié',
   'common.copyFailed': 'Échec de la copie',
 
+  // ── Start ──
+  'start.failed': "pi-web n'a pas pu démarrer",
+  'start.slow': "Cela prend plus de temps que d'habitude",
+  'start.hint': 'Vérifiez la connexion, puis réessayez.',
+  'start.retry': 'Réessayer',
+
   // ── Sessions index ──
   'index.searchSessions': 'Rechercher des sessions...',
   'index.sessionsCount': '{count} sessions',
@@ -623,7 +629,7 @@ export default {
     'En file : votre message sera envoyé à la fin de la compaction.',
   'composer.pathCopied': 'Chemin copié',
   'composer.draftWasBeingSent':
-    "L'application a été fermée pendant l'envoi de ce message. Vérifiez qu'il n'est pas arrivé avant de l'envoyer à nouveau.",
+    "La connexion a été perdue pendant l'envoi de ce message. Vérifiez qu'il n'est pas arrivé avant de l'envoyer à nouveau.",
   'composer.draftImagesLost':
     "Images qui n'ont pas pu être conservées : {count}. Joignez-les à nouveau.",
 
@@ -772,9 +778,9 @@ export default {
 
   'settings.terminal': 'Terminal dans le navigateur',
   'settings.terminalHint':
-    'Ouvre un vrai shell dans le dossier d’une session, sur l’ordinateur où s’exécute ce pi-web. Le désactiver arrête tous les terminaux ouverts.',
+    'Un vrai shell dans le dossier d’une session, sur l’ordinateur où tourne ce pi-web. Il ne démarre que lorsque vous l’ouvrez. Désactiver cette option ferme tous les terminaux ouverts.',
   'settings.terminalAccessHint':
-    'Toute personne pouvant utiliser ce pi-web peut alors y saisir des commandes, tout comme elle peut déjà demander à pi d’en exécuter.',
+    'Toute personne ayant accès à ce pi-web peut l’utiliser. Les limites que vous avez définies dans pi ne s’y appliquent pas.',
 
   'settings.notifications': 'Notifications',
   'settings.notifyReady': 'Avertir quand une réponse est prête',
@@ -900,7 +906,7 @@ export default {
   'shortcuts.toggleSidebar': 'Basculer la barre latérale (arbre)',
   'shortcuts.newSession': 'Nouvelle session',
   'shortcuts.toggleTheme': 'Basculer le thème (sombre/clair)',
-  'shortcuts.toggleTerminal': 'Afficher/masquer le terminal (si activé)',
+  'shortcuts.toggleTerminal': 'Afficher/masquer le terminal',
   'shortcuts.toggleHelp': 'Basculer l’aide des raccourcis',
   'shortcuts.focusInput': 'Mettre le focus sur le champ de chat',
   'shortcuts.cycleThinking': 'Changer le mode de réflexion',
@@ -951,6 +957,9 @@ export default {
   'artifact.emptyNone': 'Aucun artefact dans cette session pour le moment.',
   'artifact.nounOne': 'artefact',
   'artifact.nounMany': 'artefacts',
+  'annotation.saveFailed': 'Note non enregistrée : {error}',
+  'annotation.notSaved': "Cette note n'a pas été enregistrée.",
+  'annotation.deleteFailed': 'Note non supprimée : {error}',
   'annotation.empty': 'Sélectionnez du texte dans un message ou un artefact pour ajouter une note.',
   'annotation.deleteNote': 'Supprimer la note',
   'annotation.sendNotesToPi': 'Envoyer {count} {noun} à pi',
@@ -1102,6 +1111,7 @@ export default {
     'Dans cet ordre : {names}. En cas d’échec sur l’une d’elles, les suivantes ne sont pas mises à jour.',
   'machines.confirmRestart': 'pi-web redémarre après la mise à jour.',
   'machines.confirmSessions': 'Sessions en cours qui seront arrêtées sur {name} : {count}.',
+  'machines.confirmTerminals': 'Terminaux ouverts qui seront fermés sur {name} : {count}.',
   'machines.confirmNoService':
     'Aucun service n’exécute pi-web sur {names}. La mise à jour est installée, mais vous devrez y redémarrer pi-web vous-même.',
   'machines.confirmServiceUnknown':
@@ -1128,6 +1138,10 @@ export default {
     'Non mis à jour : une session y a démarré entre-temps. Relancez la mise à jour pour l’arrêter.',
   'machines.updateResult.sessions_running_installed':
     '{version} est installée, mais pi-web n’a pas été redémarré : une session y a démarré entre-temps. Relancez la mise à jour pour l’arrêter.',
+  'machines.updateResult.terminal_opened':
+    'Mise à jour non effectuée : un terminal y a été ouvert entre-temps. Relancez la mise à jour pour le fermer.',
+  'machines.updateResult.terminal_opened_installed':
+    '{version} est installée, mais pi-web n’a pas été redémarré : un terminal y a été ouvert entre-temps. Relancez la mise à jour pour le fermer.',
   'machines.updateResult.install_failed': 'La mise à jour n’a pas pu être installée.',
   'machines.updateResult.connection_lost':
     'La connexion a été perdue pendant la mise à jour. La nouvelle version est peut-être installée, mais pi-web n’a pas été redémarré.',

@@ -127,6 +127,8 @@ or conflicting cases across every project:
   server-wide and `/` opens the newest session.
 - `session-rename.spec.ts` renames from the sidebar on every project, through the
   drawer on mobile layouts. Its on-screen keyboard case skips Desktop Firefox.
+- `start-logo.spec.ts` runs on every project, on its own server per test, because the theme
+  and the language are server-wide.
 - `sheet-close.spec.ts` checks the title and close-X of a sheet on mobile layouts,
   and the back link and small X of the dialog on desktop layouts.
 - `version-mobile.spec.ts` checks the Version row and its window on mobile layouts, with
@@ -136,6 +138,8 @@ or conflicting cases across every project:
 - `terminal.spec.ts` starts its own server per test, with a real `/bin/sh`. The cases
   for the extra keys and the on-screen keyboard run on touch projects, the one with
   two window sizes on the others.
+- `foreign-website.spec.ts` runs on every project, on its own servers. A second server is
+  the other website, and a proxy stands in for DNS that points a website's name at pi-web.
 - `drafts.spec.ts` tests the btw window and the sidebar's delete on desktop layouts.
 - `sign-in.spec.ts` runs on every project, on its own server with a token, next to a
   second program on the same hostname that records the cookies it receives.
