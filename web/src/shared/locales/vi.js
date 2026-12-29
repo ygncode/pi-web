@@ -844,6 +844,7 @@ export default {
   'shortcuts.scrollBottom': 'Cuộn xuống cuối',
   'shortcuts.noteOutsideInput': 'Ngoài ô nhập',
   'shortcuts.noteInsideInput': 'Trong ô nhập',
+  'shortcuts.noteInSearch': 'Trong tìm kiếm phiên',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'Tạo PR',

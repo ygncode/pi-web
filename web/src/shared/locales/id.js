@@ -850,6 +850,7 @@ export default {
   'shortcuts.scrollBottom': 'Gulir ke bawah',
   'shortcuts.noteOutsideInput': 'Di luar input',
   'shortcuts.noteInsideInput': 'Di dalam input',
+  'shortcuts.noteInSearch': 'Dalam pencarian sesi',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'Buat PR',

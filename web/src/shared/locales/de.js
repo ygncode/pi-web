@@ -861,6 +861,7 @@ export default {
   'shortcuts.scrollBottom': 'Nach ganz unten scrollen',
   'shortcuts.noteOutsideInput': 'Außerhalb der Eingabe',
   'shortcuts.noteInsideInput': 'Innerhalb der Eingabe',
+  'shortcuts.noteInSearch': 'In der Sitzungssuche',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'PR erstellen',
