@@ -461,6 +461,9 @@ export default {
   'composer.queuedBehindCompaction':
     'Dalam baris gilir: mesej anda akan dihantar apabila pemadatan selesai.',
   'composer.pathCopied': 'Laluan disalin',
+  'composer.draftWasBeingSent':
+    'Aplikasi ditutup semasa menghantar mesej ini. Pastikan mesej ini belum sampai sebelum anda menghantarnya sekali lagi.',
+  'composer.draftImagesLost': 'Imej yang tidak dapat disimpan: {count}. Lampirkannya sekali lagi.',
 
   // ── Settings ──
   'settings.title': 'Tetapan',

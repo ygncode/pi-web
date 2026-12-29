@@ -1,11 +1,38 @@
-// Unsent composer content, kept in memory per machine and session. While a
-// composer is open its own elements hold the draft; this keeps it in between.
+// Unsent composer content, per machine and session. While a composer is open its
+// own elements hold the draft; `drafts` keeps it in between, and draft-db.js keeps
+// both on this device, for when the page is killed.
 //
 // Requests outlive the composer that started them. Content that comes back
 // after that (a failed send, a queued message taken off for editing) goes to
 // the composer open for that session now, or waits here for the next one.
+//
+// A draft belongs to the window it was typed in, so windows never overwrite each
+// other's. Once that window is gone, the next composer opened for the session
+// takes the draft over.
+import {
+  deleteDrafts,
+  listDraftKeys,
+  readDraft,
+  rescueUnfinishedWrites,
+  writeDrafts,
+} from './draft-db.js';
+
+// A killed app gets no last event, so this is how much typing it can lose.
+const SAVE_DELAY_MS = 300;
+// How long a window that is just closing or reloading may take to let go.
+const WINDOW_GONE_TIMEOUT_MS = 5000;
+// The server takes no larger message.
+const MAX_IMAGE_BYTES = 32 * 1024 * 1024;
+
+const windowId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+const windowLock = (id) => `pi-web:draft-window:${id}`;
+
 const drafts = new Map();
 const openComposers = new Map();
+// What is on the device, per session.
+const records = new Map();
+const imageBytes = new WeakMap();
+let sendCount = 0;
 
 const keyOf = ({ machineId, sessionId }) => JSON.stringify([machineId, sessionId]);
 
@@ -21,29 +48,239 @@ function mergeDrafts(first, second) {
   };
 }
 
+function recordOf(owner) {
+  const key = keyOf(owner);
+  if (!records.has(key)) {
+    records.set(key, {
+      owner,
+      dbKey: [owner.machineId, owner.sessionId, windowId],
+      timer: 0,
+      reading: null,
+      isStored: false,
+      storedFiles: [],
+      sends: new Set(),
+      obsoleteKeys: [],
+    });
+  }
+  return records.get(key);
+}
+
+async function readImage(file) {
+  try {
+    const { name, type, lastModified } = file;
+    imageBytes.set(file, { name, type, lastModified, bytes: await file.arrayBuffer() });
+  } catch {
+    imageBytes.set(file, null);
+  }
+}
+
+function imagesOf(files) {
+  const size = files.reduce((total, file) => total + file.size, 0);
+  return size > MAX_IMAGE_BYTES ? [] : files;
+}
+
+function toStored({ text = '', files = [], textAttachments = [] }, sent) {
+  return { text, textAttachments, imageCount: files.length, sent, savedAt: Date.now() };
+}
+
+// Everything that changed for a session, in one step. It waits for images that are
+// still being read, unless the page is going away.
+function save(owner, { isLeaving = false } = {}) {
+  const record = recordOf(owner);
+  if (record.reading && !isLeaving) return record.reading;
+  clearTimeout(record.timer);
+  record.timer = 0;
+
+  const key = keyOf(owner);
+  const content = openComposers.get(key)?.read() || drafts.get(key) || {};
+  const files = content.files || [];
+  const filesChanged =
+    files.length !== record.storedFiles.length ||
+    files.some((file, index) => file !== record.storedFiles[index]);
+  const newSends = [...record.sends].filter((send) => !send.isStored);
+
+  const unread = [files, ...newSends.map(({ draft }) => draft.files || [])]
+    .flatMap(imagesOf)
+    .filter((file) => !imageBytes.has(file));
+  if (unread.length) {
+    record.reading ??= Promise.all(unread.map(readImage)).then(() => {
+      record.reading = null;
+      return save(owner);
+    });
+    if (!isLeaving) return record.reading;
+  }
+
+  const bytesOf = (list) =>
+    imagesOf(list)
+      .map((file) => imageBytes.get(file))
+      .filter(Boolean);
+  const changes = record.obsoleteKeys.splice(0).map((obsolete) => ({ key: obsolete }));
+  for (const send of newSends) {
+    send.isStored = !unread.length;
+    changes.push({
+      key: send.dbKey,
+      draft: toStored(send.draft, send.sent),
+      images: bytesOf(send.draft.files || []),
+    });
+  }
+  if (!isEmpty(content)) {
+    changes.push({
+      key: record.dbKey,
+      draft: toStored(content),
+      images: filesChanged ? bytesOf(files) : undefined,
+    });
+  } else if (record.isStored) changes.push({ key: record.dbKey });
+  record.isStored = !isEmpty(content);
+  record.storedFiles = unread.length ? [] : files.slice();
+  return changes.length ? writeDrafts(changes) : undefined;
+}
+
+function saveChanges() {
+  for (const { owner, timer, reading } of records.values()) {
+    if (timer || reading) save(owner, { isLeaving: true });
+  }
+  rescueUnfinishedWrites();
+}
+
+let started = false;
+function start() {
+  if (started) return;
+  started = true;
+  // Held for as long as this window exists, however it ends.
+  navigator.locks?.request(windowLock(windowId), () => new Promise(() => {})).catch(() => {});
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') saveChanges();
+  });
+  window.addEventListener('pagehide', saveChanges);
+  // On a reload the other two come too late to write in Chromium and WebKit.
+  window.addEventListener('beforeunload', saveChanges);
+}
+
+// Runs `use` once the window is gone, and not at all while it stays open. Browsers
+// have no locks on a plain http address: there a second window gets a copy.
+async function whenWindowIsGone(id, use) {
+  if (!navigator.locks) return use();
+  const signal = AbortSignal.timeout?.(WINDOW_GONE_TIMEOUT_MS);
+  return navigator.locks.request(windowLock(id), { signal }, use).catch(() => {});
+}
+
+async function takeOverDrafts(owner, composer) {
+  const isOpen = () => openComposers.get(keyOf(owner)) === composer;
+  const keys = await listDraftKeys(owner.machineId, owner.sessionId);
+  await Promise.all(
+    keys
+      .filter(([, , id]) => id !== windowId)
+      .map((key) =>
+        whenWindowIsGone(key[2], async () => {
+          const stored = await readDraft(key);
+          if (!stored) return;
+          const { text, textAttachments, imageCount, sent } = stored.draft;
+          const wasDelivered = !!sent && (await composer.wasDelivered(sent));
+          if (!isOpen()) return;
+          recordOf(owner).obsoleteKeys.push(key);
+          if (!wasDelivered) {
+            const files = stored.images.map((image) => {
+              const file = new File([image.bytes], image.name, image);
+              imageBytes.set(file, image);
+              return file;
+            });
+            const isShown = composer.read().text.trim() === text.trim();
+            composer.receive(
+              { text: isShown ? '' : text, files, textAttachments },
+              { wasBeingSent: !!sent, lostImages: imageCount - files.length },
+            );
+          }
+          await save(owner);
+        }),
+      ),
+  );
+}
+
 /** Puts `draft` in front of what the session's composer holds, open or not. */
 export function returnDraft(owner, draft) {
-  if (isEmpty(draft)) return;
-  const key = keyOf(owner);
-  const receive = openComposers.get(key);
-  if (receive) receive(draft);
-  else drafts.set(key, mergeDrafts(draft, drafts.get(key) || {}));
+  if (!isEmpty(draft)) {
+    const key = keyOf(owner);
+    const composer = openComposers.get(key);
+    if (composer) composer.receive(draft);
+    else drafts.set(key, mergeDrafts(draft, drafts.get(key) || {}));
+  }
+  save(owner);
 }
 
 /**
- * Registers the open composer; `receive(draft)` gets the kept draft now and any
- * returned later. Call the result with the unsent content when it closes.
+ * Registers the open composer. `read()` returns its content. `receive(draft, about)`
+ * gets the kept draft now and any returned later; `about` is only there for one from
+ * a window that is gone. `wasDelivered(sent)` says whether a message that was being
+ * sent then has arrived, see startSend().
+ *
+ * Call `changed(hasContent)` on every change, and `close()` while `read()` still works.
  */
-export function openDraft(owner, receive) {
+export function openDraft(owner, { read, receive, wasDelivered = () => false }) {
+  start();
   const key = keyOf(owner);
-  openComposers.set(key, receive);
+  const composer = { read, receive, wasDelivered, isForgotten: false };
+  openComposers.set(key, composer);
   const kept = drafts.get(key);
   drafts.delete(key);
   if (kept) receive(kept);
-  return (unsent) => {
-    if (openComposers.get(key) === receive) openComposers.delete(key);
-    returnDraft(owner, unsent);
+  void takeOverDrafts(owner, composer);
+  return {
+    changed: (hasContent) => {
+      if (composer.isForgotten) return;
+      const record = recordOf(owner);
+      if (!hasContent) save(owner);
+      else record.timer ||= setTimeout(() => save(owner), SAVE_DELAY_MS);
+    },
+    close: () => {
+      if (openComposers.get(key) === composer) openComposers.delete(key);
+      if (!composer.isForgotten) returnDraft(owner, read());
+    },
   };
+}
+
+/**
+ * Keeps `draft` on the device while its message is on the way, apart from what is
+ * typed meanwhile. `sent` is given to `wasDelivered` if the app dies before the
+ * answer. Call it before clearing the composer, and the returned function once there
+ * is an answer, before giving back a draft that failed.
+ */
+export function startSend(owner, draft, sent) {
+  const record = recordOf(owner);
+  const send = { dbKey: [...record.dbKey, (sendCount += 1)], draft, sent, isStored: false };
+  record.sends.add(send);
+  // Later in this task, so that emptying the composer is saved in the same step.
+  queueMicrotask(() => save(owner));
+  return () => {
+    record.sends.delete(send);
+    recordOf(owner).obsoleteKeys.push(send.dbKey);
+    queueMicrotask(() => save(owner));
+  };
+}
+
+/** For deleted sessions, with their btw chats. */
+export function forgetDrafts(machineId, sessionIds) {
+  const ids = new Set(sessionIds.flatMap((id) => [id, `btw:${id}`]));
+  for (const sessionId of ids) {
+    const key = keyOf({ machineId, sessionId });
+    const composer = openComposers.get(key);
+    if (composer) composer.isForgotten = true;
+    openComposers.delete(key);
+    drafts.delete(key);
+    clearTimeout(records.get(key)?.timer);
+    records.delete(key);
+  }
+  return deleteDrafts(([machine, session]) => machine === machineId && ids.has(session));
+}
+
+/** Drops the drafts of machines that are no longer in the hub's list. */
+export function keepDraftsOfMachines(machineIds) {
+  const isGone = (machineId) => !!machineId && !machineIds.includes(machineId);
+  for (const [key, { owner }] of records) {
+    if (!isGone(owner.machineId) || openComposers.has(key)) continue;
+    drafts.delete(key);
+    records.delete(key);
+  }
+  return deleteDrafts(([machineId]) => isGone(machineId));
 }
 
 export function addDraftToComposer(

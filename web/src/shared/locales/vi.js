@@ -459,6 +459,9 @@ export default {
   'composer.queuedBehindCompaction':
     'Đã xếp hàng: tin nhắn sẽ được gửi khi thao tác rút gọn hoàn tất.',
   'composer.pathCopied': 'Đã sao chép đường dẫn',
+  'composer.draftWasBeingSent':
+    'Ứng dụng đã bị đóng trong khi đang gửi tin nhắn này. Hãy kiểm tra để chắc chắn tin nhắn chưa đến nơi trước khi gửi lại.',
+  'composer.draftImagesLost': 'Số hình ảnh không thể giữ lại: {count}. Hãy đính kèm lại.',
 
   // ── Settings ──
   'settings.title': 'Cài đặt',

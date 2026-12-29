@@ -466,6 +466,9 @@ export default {
   'composer.queuedBehindCompaction':
     'キューに追加しました: コンパクションが終わるとメッセージが送信されます。',
   'composer.pathCopied': 'パスをコピーしました',
+  'composer.draftWasBeingSent':
+    'このメッセージの送信中にアプリが閉じられました。再送信する前に、メッセージが届いていないことを確認してください。',
+  'composer.draftImagesLost': '保持できなかった画像: {count}。もう一度添付してください。',
 
   // ── Settings ──
   'settings.title': '設定',

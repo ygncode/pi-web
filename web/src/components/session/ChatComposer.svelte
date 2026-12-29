@@ -14,6 +14,7 @@
   import { getSessionRuntime } from '../../session/session-runtime-context.js';
   import { hasSeveralMachines, viewedMachineName } from '../machines/machine-entries.js';
   import { createChatApi } from '../../session/chat/chat-api.js';
+  import { CircleAlert, icon } from '../../shared/icons.js';
   import { viewMachine } from '../../shared/view-machine.svelte.js';
   import GitFooter from './GitFooter.svelte';
   import ChatExpandButton from './chat/ChatExpandButton.svelte';
@@ -145,6 +146,15 @@
   {#if toolbar.startError}
     <div class="pi-chat-start-error" role="alert">
       {t('composer.scheduleStartError', { error: toolbar.startError })}
+    </div>
+  {/if}
+  {#if toolbar.draftNotices.length}
+    <div class="pi-chat-draft-notice" role="status">
+      <!-- eslint-disable-next-line svelte/no-at-html-tags -- trusted: Lucide icon SVG -->
+      <span class="pi-chat-draft-notice-icon">{@html icon(CircleAlert, { size: 16 })}</span>
+      <div>
+        {#each toolbar.draftNotices as notice (notice)}<p>{notice}</p>{/each}
+      </div>
     </div>
   {/if}
   <div class="pi-chat-shell">

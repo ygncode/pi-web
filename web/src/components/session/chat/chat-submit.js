@@ -25,6 +25,9 @@ export function setupChatSubmission({
   FormDataImpl = FormData,
   CustomEventImpl = CustomEvent,
   notify = (message) => showToast(message, { duration: 4000 }),
+  // Keeps the draft in case the app dies before the answer, until the returned
+  // function is called.
+  startSend = () => () => {},
   // Takes back a draft that was not sent, also after this composer is gone.
   returnDraft = (draft) =>
     addDraftToComposer(draft, { textarea, attachments, autoResizeTextarea, updateSendEnabled }),
@@ -168,15 +171,16 @@ export function setupChatSubmission({
 
     // Optimistically move the draft out of the composer immediately. If the
     // request fails before pi accepts it, restore the draft so the user can retry.
+    const draft = { text: typed, files: filesToSend, textAttachments: textAttachmentsToSend };
+    const endSend = startSend(draft, message);
     textarea.value = '';
     attachments.clear();
     autoResizeTextarea();
     updateSendEnabled();
 
     const sent = await sendChatMessage(message, filesToSend);
-    if (!sent) {
-      returnDraft({ text: typed, files: filesToSend, textAttachments: textAttachmentsToSend });
-    }
+    endSend();
+    if (!sent) returnDraft(draft);
   }
 
   form?.addEventListener('submit', (event) => {

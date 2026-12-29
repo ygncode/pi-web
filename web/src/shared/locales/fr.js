@@ -466,6 +466,10 @@ export default {
   'composer.queuedBehindCompaction':
     'En file : votre message sera envoyé à la fin de la compaction.',
   'composer.pathCopied': 'Chemin copié',
+  'composer.draftWasBeingSent':
+    "L'application a été fermée pendant l'envoi de ce message. Vérifiez qu'il n'est pas arrivé avant de l'envoyer à nouveau.",
+  'composer.draftImagesLost':
+    "Images qui n'ont pas pu être conservées : {count}. Joignez-les à nouveau.",
 
   // ── Settings ──
   'settings.title': 'Paramètres',

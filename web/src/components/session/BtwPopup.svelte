@@ -56,6 +56,7 @@
   let lastSentAt = 0;
   let nearBottom = true;
   let disposed = false;
+  let draft = null;
 
   const parentTopic = () => parentId || GLOBAL_PARENT;
   const draftOwner = () => ({ machineId, sessionId: `btw:${parentTopic()}` });
@@ -242,6 +243,7 @@
     const message = inputEl ? inputEl.value.trim() : '';
     if (!message) return;
     inputEl.value = '';
+    draft?.changed(false);
     pendingUser = message;
     lastSentAt = Date.now();
     try {
@@ -348,8 +350,11 @@
       resizeObserver = persistBtwResize(winEl, { windowImpl: window, saveGeometry: saveGeom });
     }
     const input = inputEl;
-    const closeDraft = openDraft(draftOwner(), ({ text }) => {
-      input.value = [text, input.value].filter(Boolean).join(' ').replace(/\n+/g, ' ');
+    draft = openDraft(draftOwner(), {
+      read: () => ({ text: input.value }),
+      receive: ({ text }) => {
+        input.value = [text, input.value].filter(Boolean).join(' ').replace(/\n+/g, ' ');
+      },
     });
     const onBodyScroll = () => {
       nearBottom = atBottom();
@@ -379,7 +384,7 @@
 
     return () => {
       disposed = true;
-      closeDraft({ text: input.value });
+      draft.close();
       resizeObserver?.disconnect();
       unsubscribe();
       unsubscribeGlobal();
@@ -451,6 +456,7 @@
       placeholder={t('btw.inputPlaceholder')}
       autocomplete="off"
       bind:this={inputEl}
+      oninput={() => draft?.changed(!!inputEl.value.trim())}
     />
     <button
       type="button"

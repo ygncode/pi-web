@@ -126,6 +126,7 @@ or conflicting cases across every project:
 - `version-mobile.spec.ts` checks the Version row and its window on mobile layouts, with
   made-up answers; `version.spec.ts` has the desktop window. Its case with another
   machine runs on one project per layout.
+- `drafts.spec.ts` tests the btw window and the sidebar's delete on desktop layouts.
 - `session-delete-confirm.spec.ts` drives the sidebar row menu on desktop
   layouts only; the mobile drawer uses the same components.
 
@@ -146,6 +147,14 @@ Each intentional skip carries a reason string, visible with
 The base fixture in `e2e/lib/test.ts` reads that file to set each test's
 `baseURL` and to expose `sessionsDir` to mutating specs. `global-teardown.ts`
 kills the server and removes the temp dir.
+
+### Killing the browser
+
+`killableApp()` (`e2e/lib/killable-app.ts`) runs a browser of its own with a profile on
+disk. `kill()` sends SIGKILL to its whole process group, so the page gets no last event
+and the browser writes nothing more; `open()` then starts it again with the same
+profile. `drafts.spec.ts` uses it. Closing a page or context is not the same: the page
+still gets `pagehide`.
 
 ### Two machines
 
