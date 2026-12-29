@@ -111,6 +111,8 @@ tailscale serve --bg --https=<port> http://127.0.0.1:<port>
 
 This gives the user a Tailscale HTTPS endpoint without making pi-web bind to a Tailscale interface or manage TLS certificates itself. Without a token, pi-web stays loopback-only and skips Tailscale Serve — the Serve hostname would otherwise be allowlisted as a tokenless host, exposing the agent to the whole tailnet.
 
+An address from an earlier start may still be published then. Requests that arrive there are refused, and a message in the log says how to remove it (`internal/app/tailscale_leftover.go`, in the background, read-only). See [Auth Flow](../architecture/backend.md#auth-flow).
+
 ### 4. Auth Enforcement
 
 ```go
