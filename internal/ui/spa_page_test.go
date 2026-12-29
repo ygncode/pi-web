@@ -19,8 +19,8 @@ func TestAppShellPreservesPWAContract(t *testing.T) {
 		`<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, interactive-widget=resizes-content">`,
 		`<link rel="icon" type="image/svg+xml" href="/icon.svg">`,
 		`<link rel="apple-touch-icon" href="/icon.svg">`,
-		`<link rel="manifest" href="/manifest.webmanifest">`,
-		`<meta name="theme-color" content="#0e0e13">`,
+		`<link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">`,
+		`<meta name="theme-color" content="#111116">`,
 		`<meta name="mobile-web-app-capable" content="yes">`,
 		`<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">`,
 		`<meta name="apple-mobile-web-app-title" content="Pi Web">`,
@@ -29,7 +29,7 @@ func TestAppShellPreservesPWAContract(t *testing.T) {
 		`<link rel="stylesheet" href="/custom-themes.css">`,
 		`<style id="pi-web-fonts">`,
 		`<div id="spa-root"></div>`,
-		`<script type="module" src="/static/assets/app-test.js"></script>`,
+		`<script type="module" id="app-script" src="/static/assets/app-test.js"></script>`,
 		`navigator.serviceWorker.register('/sw.js',{scope:'/'})`,
 	} {
 		if !strings.Contains(html, want) {
