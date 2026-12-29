@@ -12,6 +12,7 @@ This directory documents the key runtime sequences in pi-web.
 | [web-to-terminal.md](./web-to-terminal.md) | Showing pi-web runs live in a terminal `pi` on the same session, and keeping one writer at a time |
 | [activity.md](./activity.md) | The default view: runs of thoughts and tool calls as one line each, with their steps in a panel |
 | [artifacts.md](./artifacts.md) | Detecting (path-keyed/edit-aware), rendering, and sandbox-previewing artifacts |
+| [previews.md](./previews.md) | Showing an app that runs on this computer in the browser, and what keeps it away from pi-web |
 | [annotations.md](./annotations.md) | Anchoring, persisting, syncing, and sending review notes |
 | [mention-autocomplete.md](./mention-autocomplete.md) | `@`-triggered file/folder path autocomplete in the chat composer |
 | [btw.md](./btw.md) | Throwaway "btw" floating scratch-chats attached to a session page |

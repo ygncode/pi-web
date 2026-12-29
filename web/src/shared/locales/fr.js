@@ -707,6 +707,33 @@ export default {
   'settings.catSleep': 'Rappel de sommeil (minutes)',
   'settings.catSleepHint': 'Combien de temps le chat somnolent reste avant de verrouiller.',
 
+  'previews.title': 'Aperçu',
+  'previews.name': "Aperçu des applications en cours d'exécution",
+  'previews.hint':
+    "Ouvrez dans votre navigateur une application qui s'exécute sur le même ordinateur que pi-web, par exemple un serveur de développement.",
+  'previews.access':
+    "L'application s'ouvre sur tous vos appareils, mais uniquement au sein de votre réseau Tailscale et uniquement si vous êtes connecté à pi-web.",
+  'previews.localOnly':
+    "L'application s'ouvre uniquement sur cet ordinateur. Vos autres appareils nécessitent Tailscale et un jeton d'accès.",
+  'previews.openNow': 'Ouverts actuellement',
+  'previews.empty':
+    "Aucun aperçu pour le moment. Saisissez le port sur lequel votre application s'exécute.",
+  'previews.port': 'Port',
+  'previews.add': 'Ajouter',
+  'previews.untitled': 'Application sur le port {port}',
+  'previews.running': "En cours d'exécution sur le port {port}",
+  'previews.stopped': 'Arrêtée, port {port}',
+  'previews.open': 'Ouvrir',
+  'previews.openNamed': 'Ouvrir {name}',
+  'previews.close': 'Fermer',
+  'previews.closeNamed': 'Fermer {name}',
+  'previews.closeAll': 'Tout fermer',
+  'previews.errorOff': 'Les aperçus sont désactivés.',
+  'previews.errorBadPort': 'Saisissez un port compris entre 1 et 65535.',
+  'previews.errorOwnPort': 'Ce port est celui de pi-web. Saisissez le port de votre application.',
+  'previews.errorNoPort': "Trop d'aperçus sont ouverts. Fermez-en un d'abord.",
+  'previews.errorAddress': "Tailscale n'a pas pu attribuer d'adresse à cette application : {error}",
+
   'settings.mcpServers': 'Serveurs MCP',
   'settings.mcpIntro':
     'Les serveurs Model Context Protocol donnent des outils supplémentaires à pi. Ce sont vos serveurs de niveau utilisateur, disponibles dans chaque projet.',
