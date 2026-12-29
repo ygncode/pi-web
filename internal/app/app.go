@@ -174,7 +174,8 @@ func Main(version string) {
 			}
 		}
 	}
-	ui.SetOwnAddresses(ownAddresses(bindHost, *port, tailscaleURL))
+	pages := ownAddresses(bindHost, *port, tailscaleURL)
+	ui.SetOwnAddresses(pages)
 	// Before anything is announced: the address may belong to another program.
 	listener, err := net.Listen("tcp", addr)
 	if err != nil {
@@ -220,6 +221,19 @@ func Main(version string) {
 	}
 	defer releaseStateFile()
 	srv.ResumeMachineUpdate()
+	previews := newPreviews(agentDir, *port, developmentMode, tailscaleServe, authMiddleware, pages)
+	if err := previews.Restore(); err != nil {
+		fmt.Fprintf(os.Stderr, "previews: %v\n", err)
+	}
+	if !*headless {
+		srv.SetPreviews(previews)
+	} else if previews.IsOn() {
+		// There is no page to open or close one, but an earlier run with pages
+		// may have left addresses.
+		if err := previews.Switch(false); err != nil {
+			fmt.Fprintf(os.Stderr, "previews: %v\n", err)
+		}
+	}
 
 	if *open {
 		go func() {
@@ -252,7 +266,15 @@ func Main(version string) {
 		cancelCtx()
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
+		previewsClosed := make(chan struct{})
+		go func() {
+			defer close(previewsClosed)
+			if err := previews.Shutdown(shutdownCtx); err != nil {
+				fmt.Fprintf(os.Stderr, "previews: %v\n", err)
+			}
+		}()
 		_ = httpServer.Shutdown(shutdownCtx)
+		<-previewsClosed
 		srv.Shutdown()
 		_ = manager.Close()
 		releaseStateFile()

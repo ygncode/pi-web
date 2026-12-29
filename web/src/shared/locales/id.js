@@ -695,6 +695,33 @@ export default {
   'settings.catSleep': 'Pengingat tidur (menit)',
   'settings.catSleepHint': 'Berapa lama kucing yang mengantuk bertahan sebelum mengunci.',
 
+  'previews.title': 'Pratinjau',
+  'previews.name': 'Pratinjau aplikasi yang sedang berjalan',
+  'previews.hint':
+    'Buka aplikasi yang berjalan di komputer yang sama dengan pi-web, misalnya server pengembangan, di browser Anda.',
+  'previews.access':
+    'Aplikasi terbuka di semua perangkat Anda, tetapi hanya di dalam jaringan Tailscale Anda dan hanya saat Anda masuk ke pi-web.',
+  'previews.localOnly':
+    'Aplikasi hanya terbuka di komputer tersebut. Perangkat Anda yang lain memerlukan Tailscale dan token akses.',
+  'previews.openNow': 'Sedang terbuka',
+  'previews.empty': 'Belum ada pratinjau. Masukkan port yang digunakan aplikasi Anda.',
+  'previews.port': 'Port',
+  'previews.add': 'Tambah',
+  'previews.untitled': 'Aplikasi di port {port}',
+  'previews.running': 'Berjalan di port {port}',
+  'previews.stopped': 'Tidak berjalan, port {port}',
+  'previews.open': 'Buka',
+  'previews.openNamed': 'Buka {name}',
+  'previews.close': 'Tutup',
+  'previews.closeNamed': 'Tutup {name}',
+  'previews.closeAll': 'Tutup semua',
+  'previews.errorOff': 'Pratinjau dinonaktifkan.',
+  'previews.errorBadPort': 'Masukkan port antara 1 dan 65535.',
+  'previews.errorOwnPort': 'Port ini milik pi-web. Masukkan port aplikasi Anda.',
+  'previews.errorNoPort':
+    'Terlalu banyak pratinjau yang terbuka. Tutup salah satu terlebih dahulu.',
+  'previews.errorAddress': 'Tailscale tidak dapat memberikan alamat untuk aplikasi ini: {error}',
+
   'settings.mcpServers': 'Server MCP',
   'settings.mcpIntro':
     'Server Model Context Protocol memberi pi alat tambahan. Ini adalah server level pengguna Anda, tersedia di setiap proyek.',
