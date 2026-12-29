@@ -265,10 +265,82 @@ export default {
   'diff.reviewSubmitted': 'Naidagdag ang review sa chat',
   'diff.noComments': 'Walang komento na isusumite',
   'diff.saveFailed': 'Hindi na-save ang komento',
+  'diff.savingComment': 'Sine-save ang komento…',
+  'diff.draft': 'Burador',
+  'diff.finishDrafts':
+    'I-save o kanselahin ang mga draft na komento bago isumite ang iyong review.',
+  'diff.savedComments': 'Mga na-save na komento ({count})',
+  'diff.truncated': 'Masyadong malaki ang diff para ipakita ang lahat ng binagong file.',
   'diff.collapseAll': 'I-collapse lahat',
   'diff.expandAll': 'I-expand lahat',
   'diff.collapseFile': 'I-collapse ang file',
   'diff.expandFile': 'I-expand ang file',
+  'diff.howToShow': 'Paano ipapakita ang mga file',
+  // Two choices beside each other: read the changed files one at a time, or
+  // scroll through all of them in one long page.
+  'diff.oneByOne': 'Isa-isa',
+  'diff.allInOne': 'Lahat sa isa',
+  'diff.files': 'Mga binagong file',
+  // "Seen" marks a file the user has finished reading.
+  'diff.seenCount': '{seen} sa {total} ang nakita na',
+  'diff.lessImportant': 'Malamang na hindi gaanong mahalaga',
+  'diff.markSeen': 'Nakita na: {file}',
+  'diff.commentCount': 'Mga komento: {count}',
+  'diff.position': '{current} sa {total}',
+  'diff.backToList': 'Bumalik sa listahan',
+  'diff.previousFile': 'Nakaraan',
+  'diff.nextFile': 'Susunod na file',
+  'diff.seenNext': 'Nakita na, susunod na file',
+  'diff.seen': 'Nakita na',
+  // What happened to the file.
+  'diff.typeNew': 'Bago',
+  'diff.typeDeleted': 'Binura',
+  'diff.typeRenamed': 'Pinalitan ang pangalan',
+  'diff.renamedOnly': 'Pinalitan ang pangalan mula sa {path}. Pareho pa rin ang nilalaman.',
+  'diff.nowExecutable':
+    'Pareho pa rin ang nilalaman, pero maaari nang patakbuhin ang file bilang isang program.',
+  'diff.notExecutable':
+    'Pareho pa rin ang nilalaman, pero hindi na maaaring patakbuhin ang file bilang isang program.',
+  'diff.noText': 'Binary o walang laman ang file na ito, kaya walang text na maipapakita.',
+
+  // ── Terminal ──
+  'terminal.title': 'Terminal',
+  'terminal.tab': 'Shell {number}',
+  'terminal.new': 'Bagong terminal',
+  'terminal.end': 'Tapusin ang terminal',
+  'terminal.endTitle': 'Tapusin ang shell {number}?',
+  'terminal.endMessage': 'Ihihinto nito ang shell at ang program na tumatakbo rito.',
+  'terminal.endFailed': 'Hindi matapos ang terminal: {error}',
+  'terminal.hide': 'Itago ang terminal (patuloy itong tatakbo)',
+  'terminal.maximize': 'Buong laki',
+  'terminal.restore': 'Mas maliit',
+  'terminal.resize': 'Baguhin ang laki ng terminal',
+  'terminal.addToChat': 'Idagdag sa chat',
+  'terminal.selectFirst': 'Pumili muna ng text sa terminal',
+  'terminal.selectHint': 'Pindutin nang matagal ang isang salita para pumili ng text.',
+  'terminal.copy': 'Kopyahin',
+  'terminal.paste': 'I-paste',
+  'terminal.pasteBlocked': 'Hindi pinayagan ng browser ang pagbasa sa clipboard.',
+  'terminal.keys': 'Mga karagdagang key',
+  'terminal.left': 'Kaliwang arrow',
+  'terminal.right': 'Kanang arrow',
+  'terminal.up': 'Pataas na arrow',
+  'terminal.down': 'Pababang arrow',
+  'terminal.empty': 'Walang terminal na tumatakbo sa {folder}.',
+  'terminal.noOutput': 'Wala pang output.',
+  'terminal.reconnecting': 'Nawala ang koneksyon. Kumokonekta muli…',
+  'terminal.otherWindow': 'Nakasukat para sa ibang window.',
+  'terminal.useThisSize': 'Isukat sa window na ito',
+  'terminal.endedAway': 'Natapos na ang terminal na ito.',
+  'terminal.endedEarly': 'Natapos ang shell pagkasimula nito (code {code}).',
+  'terminal.loadFailed': 'Hindi ma-load ang terminal.',
+  'terminal.tryAgain': 'Subukan muli',
+  'terminal.startFailed': 'Hindi makapagsimula ng terminal: {error}',
+  'terminal.noFolder': 'Hindi umiiral ang folder na {folder}.',
+  'terminal.limit':
+    '{count} terminal ang tumatakbo, na siyang limitasyon. Tapusin muna ang isa. Nasa mga ito ang mga terminal: {folders}',
+  'terminal.openLinkTitle': 'Buksan ang link na ito?',
+  'terminal.openLink': 'Buksan',
 
   // ── Right sidebar ──
   'sidebar.scratchpad': 'Scratchpad',
@@ -467,6 +539,9 @@ export default {
   'composer.queuedBehindCompaction':
     'Nakapila: ipapadala ang mensahe mo kapag natapos ang pag-compact.',
   'composer.pathCopied': 'Nakopya ang path',
+  'composer.draftWasBeingSent':
+    'Nagsara ang app habang ipinapadala ang mensaheng ito. Tiyaking hindi ito nakarating bago mo ito ipadala muli.',
+  'composer.draftImagesLost': 'Mga larawang hindi napanatili: {count}. Ilakip muli ang mga ito.',
 
   // ── Settings ──
   'settings.title': 'Mga Setting',
@@ -604,6 +679,12 @@ export default {
   'settings.includeFilterHint':
     'Mga glob na pinaghihiwalay ng kuwit (hal. *.md, *.html, artifacts/**). Tanging tumutugmang mga file ang ipinapakita. Iwang blanko para ipakita ang lahat; ang anumang filter ay nagtatago rin ng mga maluwag na code snippet ng chat.',
 
+  'settings.terminal': 'Terminal sa browser',
+  'settings.terminalHint':
+    'Nagbubukas ng totoong shell sa folder ng isang session, sa computer kung saan tumatakbo ang pi-web na ito. Kapag in-off ito, matatapos ang bawat bukas na terminal.',
+  'settings.terminalAccessHint':
+    'Lahat ng makakagamit ng pi-web na ito ay makakapag-type na rin doon, gaya ng nagagawa na nilang pagpapatakbo ng mga command sa pamamagitan ng pi.',
+
   'settings.notifications': 'Mga Notification',
   'settings.notifyReady': 'Mag-notify kapag handa na ang tugon',
   'settings.notifyReadyHint':
@@ -726,6 +807,7 @@ export default {
   'shortcuts.toggleSidebar': 'I-toggle ang sidebar (tree)',
   'shortcuts.newSession': 'Bagong session',
   'shortcuts.toggleTheme': 'I-toggle ang tema (madilim/maliwanag)',
+  'shortcuts.toggleTerminal': 'Ipakita o itago ang terminal (kapag naka-on)',
   'shortcuts.toggleHelp': 'I-toggle ang tulong sa shortcut',
   'shortcuts.focusInput': 'I-focus ang chat input',
   'shortcuts.cycleThinking': 'I-cycle ang thinking mode',
@@ -818,6 +900,10 @@ export default {
   'version.sessionsStopped': 'Mga tumatakbong session na ihihinto: {count}.',
   'version.sessionsUnknown':
     'Hindi masuri kung may mga tumatakbong session. Ihihinto ang anumang tumatakbo.',
+  'version.noService':
+    'Hindi tumatakbo ang pi-web bilang service. Pagkatapos ng pag-restart, mananatili itong naka-off hanggang sa simulan mo itong muli sa machine nito.',
+  'version.serviceUnknown':
+    'Kung manu-mano mong sinimulan ang pi-web, mananatili itong naka-off pagkatapos ng pag-restart hanggang sa simulan mo itong muli sa machine nito.',
   'version.later': 'Mamaya',
   'version.lastChecked': 'Huling sinuri {when}.',
   'version.onLatest': 'Nasa pinakabagong bersyon ka na.',

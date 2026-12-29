@@ -136,7 +136,7 @@
   {@const checked = entry.current && !showsAll}
   <a
     class="row-menu-item machine-menu-item"
-    href={pageUrl('/', entry.id)}
+    href={pageUrl('/?newest', entry.id)}
     role="menuitemradio"
     aria-checked={checked}
     tabindex="-1"

@@ -263,10 +263,79 @@ export default {
   'diff.reviewSubmitted': 'បានបន្ថែមការត្រួតពិនិត្យទៅការជជែក',
   'diff.noComments': 'គ្មានមតិយោបល់ដើម្បីដាក់ស្នើ',
   'diff.saveFailed': 'បរាជ័យក្នុងការរក្សាទុកមតិយោបល់',
+  'diff.savingComment': 'កំពុងរក្សាទុកមតិយោបល់…',
+  'diff.draft': 'សេចក្ដីព្រាង',
+  'diff.finishDrafts': 'សូមរក្សាទុក ឬបោះបង់មតិយោបល់ព្រាង មុនពេលដាក់ស្នើការត្រួតពិនិត្យរបស់អ្នក។',
+  'diff.savedComments': 'មតិយោបល់ដែលបានរក្សាទុក ({count})',
+  'diff.truncated': 'Diff ធំពេក មិនអាចបង្ហាញឯកសារដែលបានផ្លាស់ប្ដូរទាំងអស់បានទេ។',
   'diff.collapseAll': 'បង្រួមទាំងអស់',
   'diff.expandAll': 'ពង្រីកទាំងអស់',
   'diff.collapseFile': 'បង្រួមឯកសារ',
   'diff.expandFile': 'ពង្រីកឯកសារ',
+  'diff.howToShow': 'របៀបបង្ហាញឯកសារ',
+  // Two choices beside each other: read the changed files one at a time, or
+  // scroll through all of them in one long page.
+  'diff.oneByOne': 'ម្ដងមួយ',
+  'diff.allInOne': 'ទាំងអស់ក្នុងមួយ',
+  'diff.files': 'ឯកសារដែលបានផ្លាស់ប្ដូរ',
+  // "Seen" marks a file the user has finished reading.
+  'diff.seenCount': 'បានមើល {seen} ក្នុងចំណោម {total}',
+  'diff.lessImportant': 'ប្រហែលជាមិនសូវសំខាន់',
+  'diff.markSeen': 'បានមើល៖ {file}',
+  'diff.commentCount': 'មតិយោបល់៖ {count}',
+  'diff.position': '{current} ក្នុងចំណោម {total}',
+  'diff.backToList': 'ត្រឡប់ទៅបញ្ជី',
+  'diff.previousFile': 'មុន',
+  'diff.nextFile': 'ឯកសារបន្ទាប់',
+  'diff.seenNext': 'បានមើល ឯកសារបន្ទាប់',
+  'diff.seen': 'បានមើល',
+  // What happened to the file.
+  'diff.typeNew': 'ថ្មី',
+  'diff.typeDeleted': 'បានលុប',
+  'diff.typeRenamed': 'បានប្ដូរឈ្មោះ',
+  'diff.renamedOnly': 'បានប្ដូរឈ្មោះពី {path}។ ខ្លឹមសារនៅដដែល។',
+  'diff.nowExecutable': 'ខ្លឹមសារនៅដដែល ប៉ុន្តែឥឡូវនេះឯកសារអាចដំណើរការជាកម្មវិធីបាន។',
+  'diff.notExecutable': 'ខ្លឹមសារនៅដដែល ប៉ុន្តែឯកសារមិនអាចដំណើរការជាកម្មវិធីបានទៀតទេ។',
+  'diff.noText': 'ឯកសារនេះជាឯកសារ binary ឬទទេ ដូច្នេះគ្មានអត្ថបទសម្រាប់បង្ហាញទេ។',
+
+  // ── Terminal ──
+  'terminal.title': 'ស្ថានីយ',
+  'terminal.tab': 'សែល {number}',
+  'terminal.new': 'ស្ថានីយថ្មី',
+  'terminal.end': 'បញ្ចប់ស្ថានីយ',
+  'terminal.endTitle': 'បញ្ចប់ Shell {number} មែនទេ?',
+  'terminal.endMessage': 'វានឹងបញ្ឈប់ shell និងកម្មវិធីដែលកំពុងដំណើរការនៅក្នុងវា។',
+  'terminal.endFailed': 'មិនអាចបញ្ចប់ស្ថានីយបានទេ៖ {error}',
+  'terminal.hide': 'លាក់ស្ថានីយ (វានៅតែបន្តដំណើរការ)',
+  'terminal.maximize': 'ទំហំពេញ',
+  'terminal.restore': 'តូចជាងមុន',
+  'terminal.resize': 'ប្ដូរទំហំស្ថានីយ',
+  'terminal.addToChat': 'បន្ថែមទៅការជជែក',
+  'terminal.selectFirst': 'សូមជ្រើសរើសអត្ថបទនៅក្នុងស្ថានីយជាមុនសិន',
+  'terminal.selectHint': 'ចុចលើពាក្យមួយឱ្យជាប់ ដើម្បីជ្រើសរើសអត្ថបទ។',
+  'terminal.copy': 'ចម្លង',
+  'terminal.paste': 'បិទភ្ជាប់',
+  'terminal.pasteBlocked': 'កម្មវិធីរុករកមិនបានអនុញ្ញាតឱ្យអានក្ដារតម្បៀតខ្ទាស់ទេ។',
+  'terminal.keys': 'គ្រាប់ចុចបន្ថែម',
+  'terminal.left': 'ព្រួញឆ្វេង',
+  'terminal.right': 'ព្រួញស្ដាំ',
+  'terminal.up': 'ព្រួញឡើងលើ',
+  'terminal.down': 'ព្រួញចុះក្រោម',
+  'terminal.empty': 'គ្មានស្ថានីយកំពុងដំណើរការនៅក្នុង {folder} ទេ។',
+  'terminal.noOutput': 'មិនទាន់មានលទ្ធផលនៅឡើយទេ។',
+  'terminal.reconnecting': 'បាត់ការតភ្ជាប់។ កំពុងតភ្ជាប់ឡើងវិញ…',
+  'terminal.otherWindow': 'ទំហំត្រូវបានកំណត់សម្រាប់បង្អួចផ្សេង។',
+  'terminal.useThisSize': 'ធ្វើឱ្យសមនឹងបង្អួចនេះ',
+  'terminal.endedAway': 'ស្ថានីយនេះបានបញ្ចប់ហើយ។',
+  'terminal.endedEarly': 'Shell បានបញ្ចប់ភ្លាមៗបន្ទាប់ពីចាប់ផ្ដើម (កូដ {code})។',
+  'terminal.loadFailed': 'មិនអាចផ្ទុកស្ថានីយបានទេ។',
+  'terminal.tryAgain': 'ព្យាយាមម្ដងទៀត',
+  'terminal.startFailed': 'មិនអាចចាប់ផ្ដើមស្ថានីយបានទេ៖ {error}',
+  'terminal.noFolder': 'ថត {folder} មិនមានទេ។',
+  'terminal.limit':
+    'ស្ថានីយ {count} កំពុងដំណើរការ ដែលជាចំនួនកំណត់អតិបរមា។ សូមបញ្ចប់មួយជាមុនសិន។ ពួកវាស្ថិតនៅក្នុង៖ {folders}',
+  'terminal.openLinkTitle': 'បើកតំណនេះមែនទេ?',
+  'terminal.openLink': 'បើក',
 
   // ── Right sidebar ──
   'sidebar.scratchpad': 'ក្រដាសព្រាង',
@@ -459,6 +528,9 @@ export default {
     'កំណែ pi នេះមិនអាចបោះបង់ការបង្រួមបានទេ (ត្រូវការ pi 0.85.0 ឬថ្មីជាងនេះ)។ វានឹងបញ្ចប់ដោយខ្លួនឯង។',
   'composer.queuedBehindCompaction': 'បានដាក់ក្នុងជួរ៖ សាររបស់អ្នកនឹងត្រូវផ្ញើពេលការបង្រួមបញ្ចប់។',
   'composer.pathCopied': 'បានចម្លងផ្លូវ',
+  'composer.draftWasBeingSent':
+    'កម្មវិធីត្រូវបានបិទ ខណៈកំពុងផ្ញើសារនេះ។ សូមពិនិត្យថាសារមិនបានទៅដល់ទេ មុនពេលអ្នកផ្ញើវាម្ដងទៀត។',
+  'composer.draftImagesLost': 'រូបភាពដែលមិនអាចរក្សាទុកបាន៖ {count}។ សូមភ្ជាប់វាម្ដងទៀត។',
 
   // ── Settings ──
   'settings.title': 'ការកំណត់',
@@ -591,6 +663,12 @@ export default {
   'settings.includeFilterHint':
     'glob បំបែកដោយសញ្ញាក្បៀស (ឧ. *.md, *.html, artifacts/**)។ បង្ហាញតែឯកសារដែលត្រូវគ្នា។ ទុកទទេដើម្បីបង្ហាញទាំងអស់; តម្រងណាមួយក៏លាក់បំណែកកូដជជែករាយប៉ាយដែរ។',
 
+  'settings.terminal': 'ស្ថានីយនៅក្នុងកម្មវិធីរុករក',
+  'settings.terminalHint':
+    'បើក shell ពិតប្រាកដនៅក្នុងថតរបស់វគ្គ លើកុំព្យូទ័រដែល pi-web នេះកំពុងដំណើរការ។ ការបិទមុខងារនេះនឹងបញ្ចប់ស្ថានីយដែលកំពុងបើកទាំងអស់។',
+  'settings.terminalAccessHint':
+    'ពេលនោះ អ្នកណាក៏ដោយដែលអាចប្រើ pi-web នេះ នឹងអាចវាយបញ្ចូលទៅក្នុងវាបាន ដូចដែលពួកគេអាចស្នើឱ្យ pi ដំណើរការពាក្យបញ្ជាបានរួចហើយ។',
+
   'settings.notifications': 'ការជូនដំណឹង',
   'settings.notifyReady': 'ជូនដំណឹងពេលការឆ្លើយតបរួចរាល់',
   'settings.notifyReadyHint': 'ចាក់សំឡេង និងបង្ហាញការជូនដំណឹងពេលការជជែកបញ្ចប់។',
@@ -710,6 +788,7 @@ export default {
   'shortcuts.toggleSidebar': 'បិទ/បើករបារចំហៀង (មែកធាង)',
   'shortcuts.newSession': 'វគ្គថ្មី',
   'shortcuts.toggleTheme': 'បិទ/បើកស្បែក (ងងឹត/ភ្លឺ)',
+  'shortcuts.toggleTerminal': 'បង្ហាញ/លាក់ស្ថានីយ (នៅពេលបានបើកមុខងារ)',
   'shortcuts.toggleHelp': 'បិទ/បើកជំនួយផ្លូវកាត់',
   'shortcuts.focusInput': 'ផ្ដោតលើប្រអប់បញ្ចូលជជែក',
   'shortcuts.cycleThinking': 'ប្ដូររបៀបគិត',
@@ -802,6 +881,10 @@ export default {
   'version.sessionsStopped': 'សម័យកំពុងដំណើរការដែលនឹងត្រូវបញ្ឈប់៖ {count}។',
   'version.sessionsUnknown':
     'មិនអាចពិនិត្យរកសម័យកំពុងដំណើរការបានទេ។ សម័យណាដែលកំពុងដំណើរការនឹងត្រូវបញ្ឈប់។',
+  'version.noService':
+    'pi-web មិនដំណើរការជាសេវាកម្មទេ។ ក្រោយការចាប់ផ្ដើមឡើងវិញ វានឹងនៅបិទ រហូតដល់អ្នកចាប់ផ្ដើមវាម្ដងទៀតនៅលើម៉ាស៊ីនរបស់វា។',
+  'version.serviceUnknown':
+    'ប្រសិនបើអ្នកបានចាប់ផ្ដើម pi-web ដោយដៃ វានឹងនៅបិទក្រោយការចាប់ផ្ដើមឡើងវិញ រហូតដល់អ្នកចាប់ផ្ដើមវាម្ដងទៀតនៅលើម៉ាស៊ីនរបស់វា។',
   'version.later': 'ពេលក្រោយ',
   'version.lastChecked': 'ពិនិត្យចុងក្រោយ {when}។',
   'version.onLatest': 'អ្នកកំពុងប្រើកំណែចុងក្រោយ។',

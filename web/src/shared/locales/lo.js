@@ -263,10 +263,79 @@ export default {
   'diff.reviewSubmitted': 'ເພີ່ມການກວດສອບໃສ່ການສົນທະນາແລ້ວ',
   'diff.noComments': 'ບໍ່ມີຄຳເຫັນທີ່ຈະສົ່ງ',
   'diff.saveFailed': 'ບັນທຶກຄຳເຫັນບໍ່ສຳເລັດ',
+  'diff.savingComment': 'ກຳລັງບັນທຶກຄຳເຫັນ…',
+  'diff.draft': 'ສະບັບຮ່າງ',
+  'diff.finishDrafts': 'ບັນທຶກ ຫຼື ຍົກເລີກຄຳເຫັນສະບັບຮ່າງກ່ອນສົ່ງການກວດສອບຂອງທ່ານ.',
+  'diff.savedComments': 'ຄຳເຫັນທີ່ບັນທຶກແລ້ວ ({count})',
+  'diff.truncated': 'Diff ໃຫຍ່ເກີນໄປທີ່ຈະສະແດງທຸກໄຟລ໌ທີ່ປ່ຽນແປງ.',
   'diff.collapseAll': 'ຫຍໍ້ທັງໝົດ',
   'diff.expandAll': 'ຂະຫຍາຍທັງໝົດ',
   'diff.collapseFile': 'ຫຍໍ້ໄຟລ໌',
   'diff.expandFile': 'ຂະຫຍາຍໄຟລ໌',
+  'diff.howToShow': 'ວິທີສະແດງໄຟລ໌',
+  // Two choices beside each other: read the changed files one at a time, or
+  // scroll through all of them in one long page.
+  'diff.oneByOne': 'ເທື່ອລະໄຟລ໌',
+  'diff.allInOne': 'ທັງໝົດໃນໜ້າດຽວ',
+  'diff.files': 'ໄຟລ໌ທີ່ປ່ຽນແປງ',
+  // "Seen" marks a file the user has finished reading.
+  'diff.seenCount': 'ເບິ່ງແລ້ວ {seen} ຈາກ {total}',
+  'diff.lessImportant': 'ອາດສຳຄັນໜ້ອຍກວ່າ',
+  'diff.markSeen': 'ເບິ່ງແລ້ວ: {file}',
+  'diff.commentCount': 'ຄຳເຫັນ: {count}',
+  'diff.position': '{current} ຈາກ {total}',
+  'diff.backToList': 'ກັບໄປທີ່ລາຍການ',
+  'diff.previousFile': 'ກ່ອນໜ້າ',
+  'diff.nextFile': 'ໄຟລ໌ຕໍ່ໄປ',
+  'diff.seenNext': 'ເບິ່ງແລ້ວ, ໄຟລ໌ຕໍ່ໄປ',
+  'diff.seen': 'ເບິ່ງແລ້ວ',
+  // What happened to the file.
+  'diff.typeNew': 'ໃໝ່',
+  'diff.typeDeleted': 'ລຶບແລ້ວ',
+  'diff.typeRenamed': 'ປ່ຽນຊື່ແລ້ວ',
+  'diff.renamedOnly': 'ປ່ຽນຊື່ຈາກ {path}. ເນື້ອຫາຍັງຄືເກົ່າ.',
+  'diff.nowExecutable': 'ເນື້ອຫາຄືເກົ່າ, ແຕ່ຕອນນີ້ໄຟລ໌ສາມາດເປີດໃຊ້ເປັນໂປຣແກຣມໄດ້ແລ້ວ.',
+  'diff.notExecutable': 'ເນື້ອຫາຄືເກົ່າ, ແຕ່ໄຟລ໌ບໍ່ສາມາດເປີດໃຊ້ເປັນໂປຣແກຣມໄດ້ອີກຕໍ່ໄປ.',
+  'diff.noText': 'ໄຟລ໌ນີ້ເປັນໄຟລ໌ binary ຫຼື ຫວ່າງເປົ່າ, ຈຶ່ງບໍ່ມີຂໍ້ຄວາມທີ່ຈະສະແດງ.',
+
+  // ── Terminal ──
+  'terminal.title': 'ເທີມິນັນ',
+  'terminal.tab': 'ເຊລ {number}',
+  'terminal.new': 'ເທີມິນັນໃໝ່',
+  'terminal.end': 'ປິດເທີມິນັນ',
+  'terminal.endTitle': 'ປິດ shell {number} ບໍ?',
+  'terminal.endMessage': 'ການກະທຳນີ້ຈະຢຸດ shell ແລະ ໂປຣແກຣມທີ່ກຳລັງເຮັດວຽກຢູ່ໃນນັ້ນ.',
+  'terminal.endFailed': 'ບໍ່ສາມາດປິດເທີມິນັນໄດ້: {error}',
+  'terminal.hide': 'ເຊື່ອງເທີມິນັນ (ມັນຍັງເຮັດວຽກຕໍ່ໄປ)',
+  'terminal.maximize': 'ເຕັມຂະໜາດ',
+  'terminal.restore': 'ນ້ອຍລົງ',
+  'terminal.resize': 'ປັບຂະໜາດເທີມິນັນ',
+  'terminal.addToChat': 'ເພີ່ມໃສ່ແຊັດ',
+  'terminal.selectFirst': 'ເລືອກຂໍ້ຄວາມໃນເທີມິນັນກ່ອນ',
+  'terminal.selectHint': 'ກົດຄ້າງໃສ່ຄຳໃດໜຶ່ງເພື່ອເລືອກຂໍ້ຄວາມ.',
+  'terminal.copy': 'ສຳເນົາ',
+  'terminal.paste': 'ວາງ',
+  'terminal.pasteBlocked': 'ບຣາວເຊີບໍ່ອະນຸຍາດໃຫ້ອ່ານຄລິບບອດ.',
+  'terminal.keys': 'ປຸ່ມເພີ່ມເຕີມ',
+  'terminal.left': 'ລູກສອນຊ້າຍ',
+  'terminal.right': 'ລູກສອນຂວາ',
+  'terminal.up': 'ລູກສອນຂຶ້ນ',
+  'terminal.down': 'ລູກສອນລົງ',
+  'terminal.empty': 'ບໍ່ມີເທີມິນັນກຳລັງເຮັດວຽກຢູ່ໃນ {folder}.',
+  'terminal.noOutput': 'ຍັງບໍ່ມີຜົນລັບເທື່ອ.',
+  'terminal.reconnecting': 'ການເຊື່ອມຕໍ່ຂາດ. ກຳລັງເຊື່ອມຕໍ່ໃໝ່…',
+  'terminal.otherWindow': 'ປັບຂະໜາດໄວ້ສຳລັບໜ້າຕ່າງອື່ນ.',
+  'terminal.useThisSize': 'ປັບໃຫ້ພໍດີກັບໜ້າຕ່າງນີ້',
+  'terminal.endedAway': 'ເທີມິນັນນີ້ສິ້ນສຸດແລ້ວ.',
+  'terminal.endedEarly': 'shell ສິ້ນສຸດທັນທີຫຼັງຈາກເລີ່ມຕົ້ນ (ລະຫັດ {code}).',
+  'terminal.loadFailed': 'ບໍ່ສາມາດໂຫຼດເທີມິນັນໄດ້.',
+  'terminal.tryAgain': 'ລອງໃໝ່',
+  'terminal.startFailed': 'ບໍ່ສາມາດເລີ່ມເທີມິນັນໄດ້: {error}',
+  'terminal.noFolder': 'ບໍ່ມີໂຟນເດີ {folder}.',
+  'terminal.limit':
+    'ມີ {count} ເທີມິນັນກຳລັງເຮັດວຽກຢູ່ ເຊິ່ງເຖິງຂີດຈຳກັດແລ້ວ. ປິດອັນໜຶ່ງກ່ອນ. ພວກມັນຢູ່ໃນ: {folders}',
+  'terminal.openLinkTitle': 'ເປີດລິ້ງນີ້ບໍ?',
+  'terminal.openLink': 'ເປີດ',
 
   // ── Right sidebar ──
   'sidebar.scratchpad': 'ກະດານຮ່າງ',
@@ -457,6 +526,10 @@ export default {
     'pi ເວີຊັນນີ້ບໍ່ສາມາດຍົກເລີກການຫຍໍ້ໄດ້ (ຕ້ອງໃຊ້ pi 0.85.0 ຫຼືໃໝ່ກວ່າ). ມັນຈະສິ້ນສຸດເອງ.',
   'composer.queuedBehindCompaction': 'ເຂົ້າຄິວແລ້ວ: ຂໍ້ຄວາມຂອງທ່ານຈະຖືກສົ່ງເມື່ອການຫຍໍ້ສຳເລັດ.',
   'composer.pathCopied': 'ສຳເນົາ path ແລ້ວ',
+  'composer.draftWasBeingSent':
+    'ແອັບຖືກປິດໃນຂະນະທີ່ກຳລັງສົ່ງຂໍ້ຄວາມນີ້. ກະລຸນາກວດເບິ່ງວ່າຂໍ້ຄວາມຍັງບໍ່ທັນໄປຮອດ ກ່ອນທີ່ທ່ານຈະສົ່ງອີກຄັ້ງ.',
+  'composer.draftImagesLost':
+    'ຮູບພາບທີ່ບໍ່ສາມາດເກັບໄວ້ໄດ້: {count}. ກະລຸນາແນບຮູບພາບເຫຼົ່ານັ້ນອີກຄັ້ງ.',
 
   // ── Settings ──
   'settings.title': 'ການຕັ້ງຄ່າ',
@@ -590,6 +663,12 @@ export default {
   'settings.includeFilterHint':
     'glob ແຍກດ້ວຍຈຸດ (ເຊັ່ນ *.md, *.html, artifacts/**). ສະແດງສະເພາະໄຟລ໌ທີ່ກົງກັນ. ປ່ອຍຫວ່າງເພື່ອສະແດງທັງໝົດ; ຕົວກັ່ນຕອງໃດກໍຕາມຈະເຊື່ອງສ່ວນໂຄ້ດການສົນທະນາທີ່ກະຈັດກະຈາຍ.',
 
+  'settings.terminal': 'ເທີມິນັນໃນບຣາວເຊີ',
+  'settings.terminalHint':
+    'ເປີດ shell ຈິງໃນໂຟນເດີຂອງເຊສຊັນ ຢູ່ໃນຄອມພິວເຕີທີ່ pi-web ນີ້ເຮັດວຽກຢູ່. ການປິດການຕັ້ງຄ່ານີ້ຈະປິດທຸກເທີມິນັນທີ່ເປີດຢູ່.',
+  'settings.terminalAccessHint':
+    'ຈາກນັ້ນ ທຸກຄົນທີ່ໃຊ້ pi-web ນີ້ໄດ້ ຈະສາມາດພິມໃສ່ມັນໄດ້ ຄືກັບທີ່ເຂົາເຈົ້າສາມາດຂໍໃຫ້ pi ເອີ້ນໃຊ້ຄຳສັ່ງໄດ້ຢູ່ແລ້ວ.',
+
   'settings.notifications': 'ການແຈ້ງເຕືອນ',
   'settings.notifyReady': 'ແຈ້ງເຕືອນເມື່ອການຕອບສະໜອງພ້ອມ',
   'settings.notifyReadyHint': 'ຫຼິ້ນສຽງ ແລະ ສະແດງການແຈ້ງເຕືອນເມື່ອການສົນທະນາສຳເລັດ.',
@@ -708,6 +787,7 @@ export default {
   'shortcuts.toggleSidebar': 'ສະຫຼັບແຖບຂ້າງ (ແຜນຜັງ)',
   'shortcuts.newSession': 'ເຊດຊັນໃໝ່',
   'shortcuts.toggleTheme': 'ສະຫຼັບຮູບແບບ (ມືດ/ສະຫວ່າງ)',
+  'shortcuts.toggleTerminal': 'ສະຫຼັບເປີດ/ປິດເທີມິນັນ (ເມື່ອເປີດໃຊ້ງານ)',
   'shortcuts.toggleHelp': 'ສະຫຼັບການຊ່ວຍເຫຼືອທາງລັດ',
   'shortcuts.focusInput': 'ໂຟກັສຊ່ອງປ້ອນການສົນທະນາ',
   'shortcuts.cycleThinking': 'ສະຫຼັບໂໝດການຄິດ',
@@ -799,6 +879,10 @@ export default {
   'version.sessionsStopped': 'ເຊດຊັນທີ່ກຳລັງແລ່ນຢູ່ ເຊິ່ງຈະຖືກຢຸດ: {count}.',
   'version.sessionsUnknown':
     'ບໍ່ສາມາດກວດຫາເຊດຊັນທີ່ກຳລັງແລ່ນຢູ່ໄດ້. ເຊດຊັນໃດກໍຕາມທີ່ກຳລັງແລ່ນຢູ່ຈະຖືກຢຸດ.',
+  'version.noService':
+    'pi-web ບໍ່ໄດ້ແລ່ນເປັນເຊີວິສ. ຫຼັງຈາກປິດເປີດໃໝ່ ມັນຈະປິດຢູ່ຈົນກວ່າທ່ານຈະເປີດມັນຄືນໃນເຄື່ອງຂອງມັນ.',
+  'version.serviceUnknown':
+    'ຖ້າທ່ານເປີດ pi-web ດ້ວຍຕົນເອງ, ຫຼັງຈາກປິດເປີດໃໝ່ ມັນຈະປິດຢູ່ຈົນກວ່າທ່ານຈະເປີດມັນຄືນໃນເຄື່ອງຂອງມັນ.',
   'version.later': 'ພາຍຫຼັງ',
   'version.lastChecked': 'ກວດສອບຄັ້ງສຸດທ້າຍ {when}.',
   'version.onLatest': 'ທ່ານໃຊ້ເວີຊັນຫຼ້າສຸດແລ້ວ.',

@@ -20,5 +20,13 @@ describe('buildReviewPrompt', () => {
       prompt.indexOf('Lines 10-12: rename this'),
     );
     expect(prompt).toContain('Line 5: second file');
+    expect(prompt).not.toContain('repository root');
+  });
+
+  it('says where paths start when the session works in a subfolder', () => {
+    const comments = [{ file: 'a.go', startLine: 1, endLine: 1, side: 'new', body: 'x' }];
+    expect(buildReviewPrompt(comments, { root: '/work/repo' })).toContain(
+      'File paths start at the repository root, /work/repo',
+    );
   });
 });

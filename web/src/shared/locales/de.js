@@ -264,10 +264,82 @@ export default {
   'diff.reviewSubmitted': 'Review zum Chat hinzugefügt',
   'diff.noComments': 'Keine Kommentare zum Absenden',
   'diff.saveFailed': 'Kommentar konnte nicht gespeichert werden',
+  'diff.savingComment': 'Kommentar wird gespeichert…',
+  'diff.draft': 'Entwurf',
+  'diff.finishDrafts':
+    'Speichere oder verwirf die Kommentarentwürfe, bevor du dein Review absendest.',
+  'diff.savedComments': 'Gespeicherte Kommentare ({count})',
+  'diff.truncated': 'Der Diff ist zu groß, um alle geänderten Dateien anzuzeigen.',
   'diff.collapseAll': 'Alle einklappen',
   'diff.expandAll': 'Alle ausklappen',
   'diff.collapseFile': 'Datei einklappen',
   'diff.expandFile': 'Datei ausklappen',
+  'diff.howToShow': 'Anzeigeart der Dateien',
+  // Two choices beside each other: read the changed files one at a time, or
+  // scroll through all of them in one long page.
+  'diff.oneByOne': 'Einzeln',
+  'diff.allInOne': 'Alle zusammen',
+  'diff.files': 'Geänderte Dateien',
+  // "Seen" marks a file the user has finished reading.
+  'diff.seenCount': '{seen} von {total} gesehen',
+  'diff.lessImportant': 'Wahrscheinlich weniger wichtig',
+  'diff.markSeen': 'Gesehen: {file}',
+  'diff.commentCount': 'Kommentare: {count}',
+  'diff.position': '{current} von {total}',
+  'diff.backToList': 'Zurück zur Liste',
+  'diff.previousFile': 'Zurück',
+  'diff.nextFile': 'Nächste Datei',
+  'diff.seenNext': 'Gesehen, nächste Datei',
+  'diff.seen': 'Gesehen',
+  // What happened to the file.
+  'diff.typeNew': 'Neu',
+  'diff.typeDeleted': 'Gelöscht',
+  'diff.typeRenamed': 'Umbenannt',
+  'diff.renamedOnly': 'Umbenannt von {path}. Der Inhalt ist unverändert.',
+  'diff.nowExecutable':
+    'Der Inhalt ist gleich, aber die Datei kann jetzt als Programm ausgeführt werden.',
+  'diff.notExecutable':
+    'Der Inhalt ist gleich, aber die Datei kann nicht mehr als Programm ausgeführt werden.',
+  'diff.noText': 'Diese Datei ist binär oder leer, daher gibt es keinen Text zum Anzeigen.',
+
+  // ── Terminal ──
+  'terminal.title': 'Terminal',
+  'terminal.tab': 'Shell {number}',
+  'terminal.new': 'Neues Terminal',
+  'terminal.end': 'Terminal beenden',
+  'terminal.endTitle': 'Shell {number} beenden?',
+  'terminal.endMessage': 'Dadurch werden die Shell und das darin laufende Programm beendet.',
+  'terminal.endFailed': 'Das Terminal konnte nicht beendet werden: {error}',
+  'terminal.hide': 'Terminal ausblenden (es läuft weiter)',
+  'terminal.maximize': 'Volle Größe',
+  'terminal.restore': 'Kleiner',
+  'terminal.resize': 'Größe des Terminals ändern',
+  'terminal.addToChat': 'Zum Chat hinzufügen',
+  'terminal.selectFirst': 'Markiere zuerst Text im Terminal',
+  'terminal.selectHint': 'Halte ein Wort gedrückt, um Text zu markieren.',
+  'terminal.copy': 'Kopieren',
+  'terminal.paste': 'Einfügen',
+  'terminal.pasteBlocked': 'Der Browser hat das Lesen der Zwischenablage nicht erlaubt.',
+  'terminal.keys': 'Zusätzliche Tasten',
+  'terminal.left': 'Pfeil nach links',
+  'terminal.right': 'Pfeil nach rechts',
+  'terminal.up': 'Pfeil nach oben',
+  'terminal.down': 'Pfeil nach unten',
+  'terminal.empty': 'In {folder} läuft kein Terminal.',
+  'terminal.noOutput': 'Noch keine Ausgabe.',
+  'terminal.reconnecting': 'Verbindung verloren. Verbindung wird wiederhergestellt…',
+  'terminal.otherWindow': 'An ein anderes Fenster angepasst.',
+  'terminal.useThisSize': 'An dieses Fenster anpassen',
+  'terminal.endedAway': 'Dieses Terminal wurde beendet.',
+  'terminal.endedEarly': 'Die Shell wurde direkt nach dem Start beendet (Code {code}).',
+  'terminal.loadFailed': 'Das Terminal konnte nicht geladen werden.',
+  'terminal.tryAgain': 'Erneut versuchen',
+  'terminal.startFailed': 'Es konnte kein Terminal gestartet werden: {error}',
+  'terminal.noFolder': 'Der Ordner {folder} existiert nicht.',
+  'terminal.limit':
+    '{count} Terminals laufen, das ist das Limit. Beende zuerst eines. Sie laufen in: {folders}',
+  'terminal.openLinkTitle': 'Diesen Link öffnen?',
+  'terminal.openLink': 'Öffnen',
 
   // ── Right sidebar ──
   'sidebar.scratchpad': 'Notizblock',
@@ -468,6 +540,10 @@ export default {
   'composer.queuedBehindCompaction':
     'Eingereiht: Ihre Nachricht wird gesendet, sobald die Komprimierung abgeschlossen ist.',
   'composer.pathCopied': 'Pfad kopiert',
+  'composer.draftWasBeingSent':
+    'Die App wurde geschlossen, während diese Nachricht gesendet wurde. Prüfen Sie, ob sie nicht bereits angekommen ist, bevor Sie sie erneut senden.',
+  'composer.draftImagesLost':
+    'Bilder, die nicht behalten werden konnten: {count}. Hängen Sie sie erneut an.',
 
   // ── Settings ──
   'settings.title': 'Einstellungen',
@@ -604,6 +680,12 @@ export default {
   'settings.includeFilterHint':
     'Kommagetrennte Globs (z. B. *.md, *.html, artifacts/**). Nur passende Dateien werden angezeigt. Leer lassen, um alles zu zeigen; jeder Filter blendet auch lose Chat-Codeschnipsel aus.',
 
+  'settings.terminal': 'Terminal im Browser',
+  'settings.terminalHint':
+    'Öffnet eine echte Shell im Ordner einer Sitzung, auf dem Computer, auf dem dieses pi-web läuft. Beim Ausschalten werden alle offenen Terminals beendet.',
+  'settings.terminalAccessHint':
+    'Alle, die dieses pi-web nutzen können, können dann darin tippen, so wie sie pi schon jetzt Befehle ausführen lassen können.',
+
   'settings.notifications': 'Benachrichtigungen',
   'settings.notifyReady': 'Benachrichtigen, wenn eine Antwort bereit ist',
   'settings.notifyReadyHint':
@@ -725,6 +807,7 @@ export default {
   'shortcuts.toggleSidebar': 'Seitenleiste umschalten (Baum)',
   'shortcuts.newSession': 'Neue Sitzung',
   'shortcuts.toggleTheme': 'Design umschalten (dunkel/hell)',
+  'shortcuts.toggleTerminal': 'Terminal ein-/ausblenden (wenn aktiviert)',
   'shortcuts.toggleHelp': 'Kürzel-Hilfe umschalten',
   'shortcuts.focusInput': 'Chat-Eingabe fokussieren',
   'shortcuts.cycleThinking': 'Denkmodus wechseln',
@@ -819,6 +902,10 @@ export default {
   'version.sessionsStopped': 'Laufende Sitzungen, die gestoppt werden: {count}.',
   'version.sessionsUnknown':
     'Laufende Sitzungen konnten nicht geprüft werden. Alle noch laufenden werden gestoppt.',
+  'version.noService':
+    'pi-web läuft nicht als Dienst. Nach dem Neustart bleibt es aus, bis du es auf seinem Rechner wieder startest.',
+  'version.serviceUnknown':
+    'Wenn du pi-web von Hand gestartet hast, bleibt es nach dem Neustart aus, bis du es auf seinem Rechner wieder startest.',
   'version.later': 'Später',
   'version.lastChecked': 'Zuletzt geprüft {when}.',
   'version.onLatest': 'Du bist auf der neuesten Version.',

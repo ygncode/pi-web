@@ -264,10 +264,80 @@ export default {
   'diff.reviewSubmitted': 'Tinjauan ditambahkan ke obrolan',
   'diff.noComments': 'Tidak ada komentar untuk dikirim',
   'diff.saveFailed': 'Gagal menyimpan komentar',
+  'diff.savingComment': 'Menyimpan komentar…',
+  'diff.draft': 'Draf',
+  'diff.finishDrafts': 'Simpan atau batalkan draf komentar sebelum mengirim tinjauan Anda.',
+  'diff.savedComments': 'Komentar tersimpan ({count})',
+  'diff.truncated': 'Diff terlalu besar untuk menampilkan semua berkas yang berubah.',
   'diff.collapseAll': 'Ciutkan semua',
   'diff.expandAll': 'Bentangkan semua',
   'diff.collapseFile': 'Ciutkan berkas',
   'diff.expandFile': 'Bentangkan berkas',
+  'diff.howToShow': 'Cara menampilkan berkas',
+  // Two choices beside each other: read the changed files one at a time, or
+  // scroll through all of them in one long page.
+  'diff.oneByOne': 'Satu per satu',
+  'diff.allInOne': 'Semua sekaligus',
+  'diff.files': 'Berkas yang berubah',
+  // "Seen" marks a file the user has finished reading.
+  'diff.seenCount': '{seen} dari {total} dilihat',
+  'diff.lessImportant': 'Mungkin kurang penting',
+  'diff.markSeen': 'Dilihat: {file}',
+  'diff.commentCount': 'Komentar: {count}',
+  'diff.position': '{current} dari {total}',
+  'diff.backToList': 'Kembali ke daftar',
+  'diff.previousFile': 'Sebelumnya',
+  'diff.nextFile': 'Berkas berikutnya',
+  'diff.seenNext': 'Dilihat, berkas berikutnya',
+  'diff.seen': 'Dilihat',
+  // What happened to the file.
+  'diff.typeNew': 'Baru',
+  'diff.typeDeleted': 'Dihapus',
+  'diff.typeRenamed': 'Diganti nama',
+  'diff.renamedOnly': 'Diganti nama dari {path}. Isinya sama.',
+  'diff.nowExecutable': 'Isinya sama, tetapi berkas ini sekarang dapat dijalankan sebagai program.',
+  'diff.notExecutable':
+    'Isinya sama, tetapi berkas ini tidak dapat lagi dijalankan sebagai program.',
+  'diff.noText': 'Berkas ini biner atau kosong, jadi tidak ada teks untuk ditampilkan.',
+
+  // ── Terminal ──
+  'terminal.title': 'Terminal',
+  'terminal.tab': 'Shell {number}',
+  'terminal.new': 'Terminal baru',
+  'terminal.end': 'Akhiri terminal',
+  'terminal.endTitle': 'Akhiri shell {number}?',
+  'terminal.endMessage': 'Ini menghentikan shell dan program yang berjalan di dalamnya.',
+  'terminal.endFailed': 'Tidak dapat mengakhiri terminal: {error}',
+  'terminal.hide': 'Sembunyikan terminal (tetap berjalan)',
+  'terminal.maximize': 'Ukuran penuh',
+  'terminal.restore': 'Lebih kecil',
+  'terminal.resize': 'Ubah ukuran terminal',
+  'terminal.addToChat': 'Tambahkan ke chat',
+  'terminal.selectFirst': 'Pilih teks di terminal terlebih dahulu',
+  'terminal.selectHint': 'Tekan dan tahan sebuah kata untuk memilih teks.',
+  'terminal.copy': 'Salin',
+  'terminal.paste': 'Tempel',
+  'terminal.pasteBlocked': 'Browser tidak mengizinkan pembacaan papan klip.',
+  'terminal.keys': 'Tombol tambahan',
+  'terminal.left': 'Panah kiri',
+  'terminal.right': 'Panah kanan',
+  'terminal.up': 'Panah atas',
+  'terminal.down': 'Panah bawah',
+  'terminal.empty': 'Tidak ada terminal yang berjalan di {folder}.',
+  'terminal.noOutput': 'Belum ada output.',
+  'terminal.reconnecting': 'Koneksi terputus. Menghubungkan kembali…',
+  'terminal.otherWindow': 'Ukurannya disesuaikan untuk jendela lain.',
+  'terminal.useThisSize': 'Sesuaikan dengan jendela ini',
+  'terminal.endedAway': 'Terminal ini telah berakhir.',
+  'terminal.endedEarly': 'Shell berakhir tepat setelah dimulai (kode {code}).',
+  'terminal.loadFailed': 'Terminal tidak dapat dimuat.',
+  'terminal.tryAgain': 'Coba lagi',
+  'terminal.startFailed': 'Tidak dapat memulai terminal: {error}',
+  'terminal.noFolder': 'Folder {folder} tidak ada.',
+  'terminal.limit':
+    '{count} terminal sedang berjalan, dan itu adalah batasnya. Akhiri salah satu terlebih dahulu. Terminal tersebut ada di: {folders}',
+  'terminal.openLinkTitle': 'Buka tautan ini?',
+  'terminal.openLink': 'Buka',
 
   // ── Right sidebar ──
   'sidebar.scratchpad': 'Papan coret',
@@ -462,6 +532,9 @@ export default {
   'composer.queuedBehindCompaction':
     'Dalam antrean: pesan Anda akan dikirim setelah pemadatan selesai.',
   'composer.pathCopied': 'Path disalin',
+  'composer.draftWasBeingSent':
+    'Aplikasi ditutup saat mengirim pesan ini. Pastikan pesan ini belum terkirim sebelum Anda mengirimnya lagi.',
+  'composer.draftImagesLost': 'Gambar yang tidak dapat disimpan: {count}. Lampirkan lagi.',
 
   // ── Settings ──
   'settings.title': 'Pengaturan',
@@ -596,6 +669,12 @@ export default {
   'settings.includeFilterHint':
     'Glob dipisahkan koma (mis. *.md, *.html, artifacts/**). Hanya file yang cocok yang ditampilkan. Biarkan kosong untuk menampilkan semua; filter apa pun juga menyembunyikan cuplikan kode obrolan yang lepas.',
 
+  'settings.terminal': 'Terminal di browser',
+  'settings.terminalHint':
+    'Membuka shell sungguhan di folder sesi, pada komputer tempat pi-web ini berjalan. Menonaktifkannya akan mengakhiri setiap terminal yang terbuka.',
+  'settings.terminalAccessHint':
+    'Setiap orang yang dapat menggunakan pi-web ini kemudian dapat mengetik di dalamnya, sebagaimana mereka sudah dapat meminta pi menjalankan perintah.',
+
   'settings.notifications': 'Notifikasi',
   'settings.notifyReady': 'Beri tahu saat respons siap',
   'settings.notifyReadyHint': 'Memutar suara dan menampilkan notifikasi saat obrolan selesai.',
@@ -717,6 +796,7 @@ export default {
   'shortcuts.toggleSidebar': 'Alihkan bilah sisi (pohon)',
   'shortcuts.newSession': 'Sesi baru',
   'shortcuts.toggleTheme': 'Alihkan tema (gelap/terang)',
+  'shortcuts.toggleTerminal': 'Tampilkan/sembunyikan terminal (saat diaktifkan)',
   'shortcuts.toggleHelp': 'Alihkan bantuan pintasan',
   'shortcuts.focusInput': 'Fokus ke input obrolan',
   'shortcuts.cycleThinking': 'Ganti mode berpikir',
@@ -809,6 +889,10 @@ export default {
   'version.sessionsStopped': 'Sesi berjalan yang akan dihentikan: {count}.',
   'version.sessionsUnknown':
     'Tidak dapat memeriksa sesi yang berjalan. Sesi apa pun yang sedang berjalan akan dihentikan.',
+  'version.noService':
+    'pi-web tidak berjalan sebagai layanan. Setelah dimulai ulang, pi-web tetap mati sampai Anda menjalankannya lagi di mesinnya.',
+  'version.serviceUnknown':
+    'Jika Anda menjalankan pi-web secara manual, pi-web tetap mati setelah dimulai ulang sampai Anda menjalankannya lagi di mesinnya.',
   'version.later': 'Nanti',
   'version.lastChecked': 'Terakhir diperiksa {when}.',
   'version.onLatest': 'Anda menggunakan versi terbaru.',

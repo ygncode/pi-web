@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
-	"net/url"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -31,19 +30,20 @@ func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	if target := s.homeSessionURL(); target != "" {
-		w.Header().Set("Cache-Control", "no-store")
-		http.Redirect(w, r, target, http.StatusFound)
-		return
+	// The browser opens the session last used on that device, which only it knows,
+	// else the newest one, named here. Without any it shows the onboarding.
+	bootstrap := ""
+	if id := s.newestSessionID(); id != "" {
+		raw, _ := json.Marshal(map[string]string{"id": id})
+		bootstrap = base64.StdEncoding.EncodeToString(raw)
 	}
-	s.handleAppShell(w, r, "")
+	s.handleAppShell(w, r, bootstrap)
 }
 
-// homeSessionURL is where "/" lands: the most recently active session the
-// sidebar would list. Empty when there is no session yet, in which case the
-// SPA shows the first-session onboarding. The SPA applies the same rule to
-// in-app navigation to "/".
-func (s *Server) homeSessionURL() string {
+// newestSessionID is the most recently active session the sidebar would list,
+// empty when there is none yet. The SPA applies the same rule to in-app
+// navigation to "/".
+func (s *Server) newestSessionID() string {
 	summaries, err := s.loadSummaries()
 	if err != nil {
 		return ""
@@ -53,7 +53,7 @@ func (s *Server) homeSessionURL() string {
 		return ""
 	}
 	sessions.SortSummariesByActivity(summaries)
-	return "/session?id=" + url.QueryEscape(summaries[0].ID)
+	return summaries[0].ID
 }
 
 func isSPABrowserPath(r *http.Request) bool {

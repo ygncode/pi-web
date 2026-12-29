@@ -65,6 +65,8 @@ export function setupKeyboardNav({
       if (e.key === 'Escape') {
         const active = documentImpl.activeElement;
         if (!isEditableTarget(active)) return;
+        // Programs in the terminal need this key.
+        if (active.closest?.('.terminal-screen')) return;
         // Don't steal Escape from popups / modals / overlays.
         if (
           active.closest?.(

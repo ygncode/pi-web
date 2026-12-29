@@ -3,6 +3,9 @@ import { flushSync } from 'svelte';
 import { render } from '@testing-library/svelte';
 import SessionLayout from './SessionLayout.svelte';
 import { machineSessions, resetMachineSessionsForTests } from '../index/machine-sessions.svelte.js';
+import { rememberLastSession } from './last-session.js';
+
+vi.mock('./last-session.js', () => ({ rememberLastSession: vi.fn() }));
 
 const HOLD_MS = 300;
 const PLACEHOLDER_DELAY_MS = 200;
@@ -206,4 +209,38 @@ it('joins the list load that opening the machine menu started', async () => {
   await wait(20);
   expect(lists()).toHaveLength(1);
   await underWay;
+});
+
+it('remembers the session the user came to last, not one in a hidden window', async () => {
+  rememberLastSession.mockClear();
+  const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+  render(SessionLayout, { props: { machineId: 'pirc', sessionId: 'a' } });
+  await shows('a');
+  expect(rememberLastSession).not.toHaveBeenCalled();
+  visibility.mockRestore();
+  document.dispatchEvent(new Event('visibilitychange'));
+  window.dispatchEvent(new Event('focus'));
+  expect(rememberLastSession.mock.calls).toEqual([
+    ['pirc', 'a'],
+    ['pirc', 'a'],
+  ]);
+});
+
+it('does not remember a session that cannot be shown', async () => {
+  rememberLastSession.mockClear();
+  missing.add('a');
+  render(SessionLayout, { props: { sessionId: 'a' } });
+  await vi.waitFor(() => expect(document.querySelector('.session-loading--error')).not.toBeNull());
+  window.dispatchEvent(new Event('focus'));
+  expect(rememberLastSession).not.toHaveBeenCalled();
+});
+
+it('does not bring up a session that was still loading when the user went on to "/"', async () => {
+  held.add('a');
+  const { rerender } = render(SessionLayout, { props: { sessionId: 'a' } });
+  await vi.waitFor(() => expect(release.a).toBeTypeOf('function'));
+  await rerender({ sessionId: '', waiting: true });
+  release.a();
+  await wait(HOLD_MS / 2);
+  expect(messages()).toBe('');
 });

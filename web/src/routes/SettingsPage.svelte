@@ -12,8 +12,13 @@
   import PreviewSettings from '../components/settings/PreviewSettings.svelte';
   import SessionDisplayDefaultsSettings from '../components/settings/SessionDisplayDefaultsSettings.svelte';
   import SessionsListSettings from '../components/settings/SessionsListSettings.svelte';
+  import TerminalSettings from '../components/settings/TerminalSettings.svelte';
   import SchedulesPanel from '../components/schedules/SchedulesPanel.svelte';
-  import { hasSeveralMachines, machineEntries } from '../components/machines/machine-entries.js';
+  import {
+    hasSeveralMachines,
+    machineEntries,
+    machineStartUrl,
+  } from '../components/machines/machine-entries.js';
   import { claimTitle } from '../shared/document-title.js';
   import { t } from '../shared/i18n.js';
   import { navigate } from '../shared/navigation.js';
@@ -47,6 +52,7 @@
     { id: 'sessionDisplay', labelKey: 'settings.sessionDisplay' },
     { id: 'artifacts', labelKey: 'settings.artifacts' },
     { id: 'previews', labelKey: 'previews.title' },
+    { id: 'terminal', labelKey: 'terminal.title' },
     { id: 'notifications', labelKey: 'settings.notifications' },
     { id: 'catGatekeeper', labelKey: 'settings.catGatekeeper' },
     { id: 'machines', labelKey: 'machines.title' },
@@ -142,7 +148,7 @@
     if (cameFromApp && window.history && window.history.length > 1) {
       window.history.back();
     } else {
-      navigate(pageUrl('/', ownId));
+      navigate(machineStartUrl(ownId));
     }
   }
 
@@ -280,6 +286,8 @@
       <ArtifactSettings {settings} onSave={saveSetting} />
     {:else if activeSection === 'previews'}
       <PreviewSettings onSaved={flashSaved} />
+    {:else if activeSection === 'terminal'}
+      <TerminalSettings {settings} onSave={saveSetting} />
     {:else if activeSection === 'notifications'}
       <NotificationSettings {settings} onSave={saveSetting} onSaved={flashSaved} />
     {:else if activeSection === 'catGatekeeper'}

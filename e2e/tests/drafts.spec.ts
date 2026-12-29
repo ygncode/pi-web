@@ -1,0 +1,545 @@
+import { readFileSync } from "node:fs";
+import { createServer, request as forward } from "node:http";
+import type { AddressInfo } from "node:net";
+import { join } from "node:path";
+import type { Page, Request } from "@playwright/test";
+import { test as base, expect, collapseScratchpad, isMobileLayout } from "../lib/test";
+import { hold } from "../lib/hold";
+import { killableApp, type KillableApp } from "../lib/killable-app";
+import { buildSession, realWorkingDir, uniqueSessionName, writeIdleSession } from "../lib/sessions";
+
+// Unsent text is kept on the device. Tests with `app` kill the browser itself.
+
+const PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+  "base64",
+);
+
+const test = base.extend<{ app: KillableApp; newSession: () => string; answerless: string }>({
+  app: async ({ playwright, browserName, contextOptions, baseURL }, use) => {
+    const app = killableApp(playwright[browserName], {
+      ...contextOptions,
+      baseURL,
+      serviceWorkers: "block",
+    });
+    await use(app);
+    await app.remove();
+  },
+  // The address of a proxy that passes messages on and keeps their answers. Unlike with
+  // page.route(), the browser itself breaks the request off when the page goes away.
+  answerless: async ({ baseURL }, use) => {
+    const { hostname, port } = new URL(baseURL!);
+    const proxy = createServer((incoming, answer) => {
+      const isMessage =
+        incoming.method === "POST" && /^\/api\/chat(\/queue)?\?/.test(incoming.url!);
+      const { url: path, method, headers } = incoming;
+      const outgoing = forward({ hostname, port, path, method, headers }, (reply) => {
+        if (isMessage) return void reply.resume();
+        answer.writeHead(reply.statusCode!, reply.headers);
+        reply.pipe(answer);
+      });
+      outgoing.on("error", () => answer.destroy());
+      answer.on("close", () => isMessage || outgoing.destroy());
+      incoming.pipe(outgoing);
+    });
+    await new Promise<void>((resolve) => proxy.listen(0, "127.0.0.1", resolve));
+    await use(`http://127.0.0.1:${(proxy.address() as AddressInfo).port}`);
+    proxy.closeAllConnections();
+    proxy.close();
+  },
+  newSession: async ({ sessionsDir }, use, testInfo) => {
+    const cwd = realWorkingDir();
+    await use(() =>
+      writeIdleSession(
+        sessionsDir,
+        uniqueSessionName(testInfo, "draft"),
+        buildSession({ cwd }).entries,
+      ),
+    );
+  },
+});
+/** Text of the session file. */
+const inFile = (sessionsDir: string, id: string) =>
+  readFileSync(join(sessionsDir, "--home-user-demo-project--", id), "utf8");
+
+// hold() needs it on WebKit.
+test.use({ serviceWorkers: "block" });
+
+const url = (id: string) => `/session?id=${encodeURIComponent(id)}`;
+const draft = (page: Page) => page.locator("#pi-chat-message");
+const attachments = (page: Page) => page.locator(".pi-chat-attachment");
+const notice = (page: Page) => page.locator(".pi-chat-draft-notice");
+const sendButton = (page: Page) => page.locator("#pi-chat-send");
+const isChat = (request: Request) =>
+  request.method() === "POST" && new URL(request.url()).pathname === "/api/chat";
+
+/** Texts on the device for one session, oldest first. */
+function stored(page: Page, id: string): Promise<string[]> {
+  return page.evaluate(
+    (sessionId) =>
+      new Promise<string[]>((resolve, reject) => {
+        const opening = indexedDB.open("pi-web-drafts");
+        // Not made by the app yet. Creating it here would leave the app without stores.
+        opening.onupgradeneeded = () => opening.transaction!.abort();
+        opening.onerror = () => reject(new Error("the app has no drafts database"));
+        opening.onsuccess = () => {
+          const store = opening.result.transaction("drafts").objectStore("drafts");
+          const keys = store.getAllKeys();
+          const values = store.getAll();
+          values.onsuccess = () => {
+            opening.result.close();
+            resolve(
+              values.result
+                .filter((_, i) => (keys.result[i] as string[])[1] === sessionId)
+                .sort((a, b) => a.savedAt - b.savedAt)
+                .map(({ text }) => text),
+            );
+          };
+        };
+      }),
+    id,
+  );
+}
+
+/** Lets a take-over of older drafts finish, so that "nothing came back" means something. */
+async function expectNothingComesBack(page: Page, id: string) {
+  await expect(draft(page)).toBeVisible();
+  await expect.poll(() => stored(page, id)).toEqual([]);
+  await expect(draft(page)).toHaveValue("");
+  await expect(attachments(page)).toHaveCount(0);
+  await expect(notice(page)).toHaveCount(0);
+}
+
+test.describe("a killed app", () => {
+  test("has the text, image and quote again, and can send them", async ({
+    app,
+    newSession,
+    sessionsDir,
+  }) => {
+    const id = newSession();
+    let page = await app.open(url(id));
+    await page
+      .locator("#pi-chat-images")
+      .setInputFiles({ name: "dot.png", mimeType: "image/png", buffer: PNG });
+    await page.evaluate(() =>
+      window.dispatchEvent(
+        new CustomEvent("pi-chat-attach-text", { detail: { original: "quoted line", note: "" } }),
+      ),
+    );
+    await draft(page).fill("half a thought");
+    await expect.poll(() => stored(page, id)).toEqual(["half a thought"]);
+    await app.kill();
+
+    page = await app.open(url(id));
+    await expect(draft(page)).toHaveValue("half a thought");
+    await expect(attachments(page)).toHaveCount(2);
+    await expect(notice(page)).toHaveCount(0);
+
+    await sendButton(page).click();
+    await expect
+      .poll(() => readFileSync(join(sessionsDir, "--home-user-demo-project--", id), "utf8"))
+      .toContain(`half a thought (images: image/png/${PNG.length})`);
+    await expect.poll(() => stored(page, id)).toEqual([]);
+  });
+
+  test("does not bring back a sent message", async ({ app, newSession }) => {
+    const id = newSession();
+    let page = await app.open(url(id));
+    await draft(page).fill("sent and answered");
+    await expect.poll(() => stored(page, id)).toEqual(["sent and answered"]);
+    await sendButton(page).click();
+    await expect(page.locator("#messages")).toContainText("Stub reply: sent and answered");
+    await app.kill();
+
+    page = await app.open(url(id));
+    await expect(page.locator("#messages")).toContainText("Stub reply: sent and answered");
+    await expectNothingComesBack(page, id);
+  });
+
+  test("keeps a message that never left, and says so", async ({ app, newSession }) => {
+    const id = newSession();
+    let page = await app.open(url(id));
+    const chat = await hold(page, isChat, "request");
+    await draft(page).fill("never left");
+    await sendButton(page).click();
+    await chat.arrived;
+    await expect(draft(page)).toHaveValue("");
+    await expect.poll(() => stored(page, id)).toEqual(["never left"]);
+    await app.kill();
+
+    page = await app.open(url(id));
+    await expect(draft(page)).toHaveValue("never left");
+    await expect(notice(page)).toContainText("closed while sending");
+    await expect(page.locator("#messages").getByText("Initial reply.")).toBeInViewport();
+    await draft(page).fill("");
+    await expect(notice(page)).toHaveCount(0);
+  });
+
+  test("does not offer a message again that arrived without its answer", async ({
+    app,
+    newSession,
+    sessionsDir,
+  }) => {
+    const id = newSession();
+    let page = await app.open(url(id));
+    const chat = await hold(page, isChat, "reply");
+    await draft(page).fill("it did arrive");
+    await sendButton(page).click();
+    await chat.arrived;
+    await expect.poll(() => stored(page, id)).toEqual(["it did arrive"]);
+    await expect
+      .poll(() => readFileSync(join(sessionsDir, "--home-user-demo-project--", id), "utf8"))
+      .toContain("Stub reply: it did arrive");
+    await app.kill();
+
+    page = await app.open(url(id));
+    await expect(page.locator("#messages")).toContainText("Stub reply: it did arrive");
+    await expectNothingComesBack(page, id);
+  });
+});
+
+test("a killed app does not offer a message again that reached the queue", async ({
+  app,
+  newSession,
+}) => {
+  const id = newSession();
+  let page = await app.open(url(id));
+  await draft(page).fill("long work [[slow:30000]]");
+  await sendButton(page).click();
+  await expect(page.locator("#pi-chat-cancel")).toBeVisible();
+  const queue = await hold(
+    page,
+    (request) =>
+      request.method() === "POST" && new URL(request.url()).pathname === "/api/chat/queue",
+  );
+  await draft(page).fill("queued and killed");
+  await sendButton(page).click();
+  await queue.arrived;
+  await expect.poll(() => stored(page, id)).toEqual(["queued and killed"]);
+  await app.kill();
+
+  page = await app.open(url(id));
+  await expect(page.locator(".pi-queue-item")).toHaveText(/queued and killed/);
+  await expectNothingComesBack(page, id);
+});
+
+test("a killed app does not offer a message of several lines again", async ({
+  app,
+  newSession,
+  sessionsDir,
+}) => {
+  const id = newSession();
+  let page = await app.open(url(id));
+  const chat = await hold(page, isChat, "reply");
+  await draft(page).fill("first line\nsecond line");
+  await sendButton(page).click();
+  await chat.arrived;
+  await expect.poll(() => stored(page, id)).toEqual(["first line\nsecond line"]);
+  await expect.poll(() => inFile(sessionsDir, id)).toContain("Stub reply: first line");
+  await app.kill();
+
+  page = await app.open(url(id));
+  await expect(page.locator("#messages")).toContainText("Stub reply: first line");
+  await expectNothingComesBack(page, id);
+});
+
+test.describe("in one browser", () => {
+  test.beforeEach(({ page }) => collapseScratchpad(page));
+
+  for (const how of ["a reload", "leaving"]) {
+    const goAwayAndBack = async (page: Page) => {
+      const address = page.url();
+      if (how === "a reload") return void (await page.reload());
+      await page.goto("about:blank");
+      await page.goto(address);
+    };
+
+    test(`${how} before the answer does not bring back what arrived`, async ({
+      page,
+      newSession,
+      sessionsDir,
+      answerless,
+    }) => {
+      const id = newSession();
+      await page.goto(answerless + url(id));
+      await draft(page).fill("only once please");
+      await sendButton(page).click();
+      await expect.poll(() => inFile(sessionsDir, id)).toContain("Stub reply: only once please");
+      await draft(page).fill("typed after it");
+      await goAwayAndBack(page);
+      await expect(page.locator("#messages")).toContainText("Stub reply: only once please");
+      await expect.poll(() => stored(page, id)).toEqual(["typed after it"]);
+      await expect(draft(page)).toHaveValue("typed after it");
+      await expect(notice(page)).toHaveCount(0);
+    });
+
+    test(`${how} before the answer does not bring back what was queued`, async ({
+      page,
+      newSession,
+      sessionsDir,
+      answerless,
+      baseURL,
+    }) => {
+      const id = newSession();
+      await page.request.post(`${baseURL}/api/chat?id=${id}`, {
+        multipart: { message: "long work [[slow:30000]]" },
+      });
+      await page.goto(answerless + url(id));
+      await expect(page.locator("#pi-chat-cancel")).toBeVisible();
+      await draft(page).fill("queued once");
+      await sendButton(page).click();
+      const queued = async () =>
+        (await page.request.get(`${baseURL}/api/chat/queue?id=${id}`)).json();
+      await expect.poll(async () => (await queued()).items.length).toBe(1);
+      await goAwayAndBack(page);
+      await expect(page.locator(".pi-queue-item")).toHaveText(/queued once/);
+      await expectNothingComesBack(page, id);
+      expect(inFile(sessionsDir, id)).not.toContain("queued once");
+    });
+  }
+
+  test("a connection that breaks gives the text back at once", async ({ page, newSession }) => {
+    const id = newSession();
+    await page.goto(url(id));
+    // As after a download: this fires, and the page stays.
+    await page.evaluate(() => window.dispatchEvent(new Event("beforeunload")));
+    await page.route(
+      (address) => address.pathname === "/api/chat",
+      (route) => route.abort("connectionreset"),
+    );
+    await draft(page).fill("did not get through");
+    await sendButton(page).click();
+    await expect(draft(page)).toHaveValue("did not get through");
+    await page.reload();
+    await expect(draft(page)).toHaveValue("did not get through");
+    await expect(notice(page)).toContainText("closed while sending");
+  });
+
+  test("a reload right after the last key keeps the text", async ({ page, newSession }) => {
+    const id = newSession();
+    await page.goto(url(id));
+    await draft(page).fill("typed and reloaded");
+    await page.reload();
+    await expect(draft(page)).toHaveValue("typed and reloaded");
+
+    await draft(page).fill("");
+    await page.reload();
+    await expectNothingComesBack(page, id);
+  });
+
+  test("a reload before the storage has opened keeps the text", async ({ page, newSession }) => {
+    const id = newSession();
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem("slow storage seen")) return;
+      sessionStorage.setItem("slow storage seen", "1");
+      IDBFactory.prototype.open = () => ({}) as IDBOpenDBRequest;
+    });
+    await page.goto(url(id));
+    await draft(page).fill("typed too early");
+    await page.reload();
+    await expect(draft(page)).toHaveValue("typed too early");
+    await expect.poll(() => stored(page, id)).toEqual(["typed too early"]);
+    const rescued = () =>
+      page.evaluate(() => Object.keys(localStorage).filter((key) => key.includes("draft-rescue")));
+    await expect.poll(rescued).toEqual([]);
+  });
+
+  test("a queued message does not come back", async ({ page, newSession }) => {
+    const id = newSession();
+    await page.goto(url(id));
+    await draft(page).fill("long work [[slow:30000]]");
+    await sendButton(page).click();
+    await expect(page.locator("#pi-chat-cancel")).toBeVisible();
+    await draft(page).fill("queued one");
+    await sendButton(page).click();
+    await expect(page.locator(".pi-queue-item")).toHaveText(/queued one/);
+    await page.reload();
+    await expect(page.locator(".pi-queue-item")).toHaveText(/queued one/);
+    await expectNothingComesBack(page, id);
+  });
+
+  test("each session has its own text, also after a reload", async ({ page, newSession }) => {
+    const [one, two] = [newSession(), newSession()];
+    const open = async (id: string) => {
+      await page.evaluate((path) => history.pushState({}, "", path), url(id));
+      await expect(page.locator("#pi-chat-composer")).toHaveAttribute("data-session-id", id);
+    };
+    await page.goto(url(one));
+    await draft(page).fill("for one");
+    await open(two);
+    await expect(draft(page)).toHaveValue("");
+    await draft(page).fill("for two");
+    await page.reload();
+    await expect(draft(page)).toHaveValue("for two");
+    await open(one);
+    await expect(draft(page)).toHaveValue("for one");
+    await open(two);
+    await expect(draft(page)).toHaveValue("for two");
+  });
+
+  test("two tabs keep their own text", async ({ page, context, newSession }) => {
+    const id = newSession();
+    await page.goto(url(id));
+    await draft(page).fill("in the first tab");
+    await expect.poll(() => stored(page, id)).toEqual(["in the first tab"]);
+
+    const second = await context.newPage();
+    await collapseScratchpad(second);
+    await second.goto(url(id));
+    await draft(second).fill("in the second tab");
+    await expect
+      .poll(() => stored(second, id))
+      .toEqual(["in the first tab", "in the second tab"]);
+    await draft(second).fill("");
+    await expect.poll(() => stored(second, id)).toEqual(["in the first tab"]);
+    await expect(draft(page)).toHaveValue("in the first tab");
+
+    // Its text goes to the next page that opens the session.
+    await page.close();
+    await second.reload();
+    await expect(draft(second)).toHaveValue("in the first tab");
+  });
+
+  test("deleting a session deletes its text", async ({ page, newSession }) => {
+    const [deleted, other] = [newSession(), newSession()];
+    await page.addInitScript(() => localStorage.setItem("pi-web:v1:left-sidebar-tab", "sessions"));
+    await page.goto(url(deleted));
+    test.skip(await isMobileLayout(page), "the drawer has the same components");
+    await draft(page).fill("goes with its session");
+    await expect.poll(() => stored(page, deleted)).toEqual(["goes with its session"]);
+    await page.goto(url(other));
+    const row = page.locator(`#sidebar .sidebar-session-row[href="${url(deleted)}"]`);
+    await row.hover();
+    await row.locator("xpath=..").locator(".row-menu-button").click();
+    await page.getByRole("menuitem", { name: "Delete…" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click();
+    await expect.poll(() => stored(page, deleted)).toEqual([]);
+  });
+
+  test("full storage keeps the text and says that the image is gone", async ({ page, newSession }) => {
+    const id = newSession();
+    await page.addInitScript(() => {
+      // As when the disk is full: nothing of the transaction is saved.
+      const { put } = IDBObjectStore.prototype;
+      const { commit } = IDBTransaction.prototype;
+      const tooLarge = new WeakSet<IDBTransaction>();
+      IDBObjectStore.prototype.put = function (...args) {
+        if (this.name === "images") tooLarge.add(this.transaction);
+        return put.apply(this, args);
+      };
+      IDBTransaction.prototype.commit = function () {
+        if (tooLarge.has(this)) this.abort();
+        else commit.call(this);
+      };
+    });
+    await page.goto(url(id));
+    await page
+      .locator("#pi-chat-images")
+      .setInputFiles({ name: "dot.png", mimeType: "image/png", buffer: PNG });
+    await draft(page).fill("look at this");
+    await expect.poll(() => stored(page, id)).toEqual(["look at this"]);
+    await page.reload();
+    await expect(draft(page)).toHaveValue("look at this");
+    await expect(attachments(page)).toHaveCount(0);
+    await expect(notice(page)).toContainText("could not be kept: 1");
+  });
+
+  const MINUTES_A_DAY = 24 * 60;
+  for (const { what, minutesAgo, kept } of [
+    {
+      what: "drafts older than 30 days",
+      minutesAgo: [31 * MINUTES_A_DAY, 29 * MINUTES_A_DAY, 1],
+      kept: [29 * MINUTES_A_DAY, 1],
+    },
+    {
+      what: "all but the newest 50 drafts",
+      minutesAgo: Array.from({ length: 52 }, (_, i) => i + 1),
+      kept: Array.from({ length: 50 }, (_, i) => 50 - i),
+    },
+  ]) {
+    test(`${what} are deleted`, async ({ page, newSession }) => {
+      const id = newSession();
+      await page.goto(url(id));
+      await draft(page).fill("made the database");
+      await expect.poll(() => stored(page, id)).toEqual(["made the database"]);
+      await draft(page).fill("");
+      await expect.poll(() => stored(page, id)).toEqual([]);
+      await page.evaluate(
+        (ages) =>
+          new Promise<void>((resolve) => {
+            const opening = indexedDB.open("pi-web-drafts");
+            opening.onsuccess = () => {
+              const transaction = opening.result.transaction("drafts", "readwrite");
+              for (const age of ages) {
+                const savedAt = Date.now() - age * 60_000;
+                transaction
+                  .objectStore("drafts")
+                  .put({ text: String(age), textAttachments: [], imageCount: 0, savedAt }, [
+                    "",
+                    "other",
+                    String(age),
+                  ]);
+              }
+              transaction.oncomplete = () => {
+                opening.result.close();
+                resolve();
+              };
+            };
+          }),
+        minutesAgo,
+      );
+      await page.reload();
+      await expect.poll(() => stored(page, "other")).toEqual(kept.map(String));
+    });
+  }
+
+  test("typing and sending work where storage is blocked", async ({ page, newSession }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.addInitScript(() => {
+      IDBFactory.prototype.open = () => {
+        throw new DOMException("blocked", "SecurityError");
+      };
+    });
+    await page.goto(url(newSession()));
+    await draft(page).fill("no storage here");
+    await sendButton(page).click();
+    await expect(page.locator("#messages")).toContainText("Stub reply: no storage here");
+    await expect(draft(page)).toHaveValue("");
+    expect(errors).toEqual([]);
+  });
+
+  test("the btw window does not bring back what arrived", async ({
+    page,
+    newSession,
+    answerless,
+    baseURL,
+  }) => {
+    const id = newSession();
+    await page.goto(answerless + url(id));
+    test.skip(await isMobileLayout(page), "the btw window is made for desktop layouts");
+    await page.locator("#pi-btw-button").click();
+    await page.locator("#pi-btw-input").fill("asked once");
+    await page.locator("#pi-btw-send").click();
+    const said = async () => {
+      const { sessionId } = await (
+        await page.request.get(`${baseURL}/api/btw?parent=${id}`)
+      ).json();
+      if (!sessionId) return "";
+      return (await page.request.get(`${baseURL}/api/session?id=${sessionId}`)).text();
+    };
+    await expect.poll(said).toContain("Stub reply: asked once");
+    await page.reload();
+    await expect.poll(() => stored(page, `btw:${id}`)).toEqual([]);
+    await expect(page.locator("#pi-btw-input")).toHaveValue("");
+  });
+
+  test("the btw window keeps its text", async ({ page, newSession }) => {
+    await page.goto(url(newSession()));
+    test.skip(await isMobileLayout(page), "the btw window is made for desktop layouts");
+    await page.locator("#pi-btw-button").click();
+    await page.locator("#pi-btw-input").fill("by the way");
+    await page.reload();
+    await expect(page.locator("#pi-btw-input")).toHaveValue("by the way");
+  });
+});

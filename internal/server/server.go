@@ -26,6 +26,7 @@ import (
 	"pi-web/internal/rpc"
 	"pi-web/internal/schedules"
 	"pi-web/internal/sessions"
+	"pi-web/internal/terminal"
 	"pi-web/internal/updater"
 
 	_ "modernc.org/sqlite"
@@ -137,6 +138,8 @@ type Server struct {
 	systemUsage systemUsageMeter
 	autoTitle   autoTitleState
 
+	terminals *terminal.Manager
+
 	// index numbers live session-list changes (see session_index.go).
 	index sessionIndex
 }
@@ -230,6 +233,7 @@ func New(deps Deps) (*Server, error) {
 	if !s.disableBackgroundJobs {
 		s.machineUpdate.path = filepath.Join(agentdir.WebDir(agentDir), "machine-update.json")
 	}
+	s.terminals = terminal.NewManager(s.notifyTerminalsChanged)
 	s.schedules.Now = now
 	s.chatQueue.Now = now
 	if s.headless {
@@ -358,6 +362,9 @@ func (s *Server) Shutdown() {
 		if s.queueDrainer != nil {
 			s.queueDrainer.stop()
 		}
+		if s.terminals != nil {
+			s.terminals.Close()
+		}
 		s.wg.Wait()
 		if s.db != nil {
 			s.db.Close()
@@ -481,6 +488,8 @@ func (s *Server) registerWeb(mux *http.ServeMux) {
 	mux.HandleFunc("/api/machines/update", s.auth.Wrap(s.handleMachineUpdate))
 	mux.HandleFunc("/api/machines/events", s.auth.Wrap(s.endingStream(s.handleMachineEvents)))
 	mux.HandleFunc("/api/previews", s.getPostHandler(s.handleGetPreviews, s.handleUpdatePreviews))
+	mux.HandleFunc("/api/terminals", s.terminalHandler(s.handleTerminals))
+	mux.HandleFunc("/api/terminals/socket", s.terminalHandler(s.handleTerminalSocket))
 	mux.HandleFunc("/metrics", s.auth.Wrap(s.handleMetricsPage))
 	s.registerPprof(mux)
 	if s.push != nil {

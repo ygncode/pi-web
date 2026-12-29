@@ -4,6 +4,7 @@ import { sessionTitle, setSessionTitle } from './session-title.svelte.js';
 import { machinesStore } from '../shared/machines-store.svelte.js';
 import { otherMachines } from '../index/other-machines.svelte.js';
 import { confirmRequest, saveConfirmInput } from '../shared/confirm-dialog.svelte.js';
+import { openDraft, returnDraft } from '../components/session/chat/draft-store.js';
 import { askAndRenameSession, runArchiveAction } from './sidebar-actions.svelte.js';
 
 function jsonResponse(body, ok = true) {
@@ -72,6 +73,27 @@ describe('runArchiveAction', () => {
       archived: false,
     });
     expect(refresh).toHaveBeenCalledOnce();
+  });
+
+  it('drops the drafts of the sessions it deleted, and of no others', async () => {
+    const draftOf = (sessionId) => {
+      const receive = vi.fn();
+      openDraft({ machineId: '', sessionId }, { read: () => ({}), receive }).close();
+      return receive.mock.calls[0]?.[0].text;
+    };
+    for (const id of ['gone', 'busy', 'archived']) {
+      returnDraft({ machineId: '', sessionId: id }, { text: id });
+    }
+    fetchMock.mockResolvedValue(
+      jsonResponse({ ok: true, count: 1, failed: [{ id: 'busy', error: 'running' }] }),
+    );
+    await runArchiveAction('archive', { id: 'archived' });
+    await runArchiveAction(
+      'delete',
+      { project: '/repo/x', sessionIds: ['gone', 'busy'], name: 'x' },
+      { confirmImpl: async () => true },
+    );
+    expect(['gone', 'busy', 'archived'].map(draftOf)).toEqual([undefined, 'busy', 'archived']);
   });
 
   it('names the machine before deleting and sends the write to that machine', async () => {

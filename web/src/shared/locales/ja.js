@@ -265,10 +265,80 @@ export default {
   'diff.reviewSubmitted': 'レビューをチャットに追加しました',
   'diff.noComments': '送信するコメントがありません',
   'diff.saveFailed': 'コメントの保存に失敗しました',
+  'diff.savingComment': 'コメントを保存中…',
+  'diff.draft': '下書き',
+  'diff.finishDrafts':
+    'レビューを送信する前に、下書きのコメントを保存するかキャンセルしてください。',
+  'diff.savedComments': '保存済みのコメント ({count})',
+  'diff.truncated': '差分が大きすぎるため、変更されたファイルをすべて表示できません。',
   'diff.collapseAll': 'すべて折りたたむ',
   'diff.expandAll': 'すべて展開',
   'diff.collapseFile': 'ファイルを折りたたむ',
   'diff.expandFile': 'ファイルを展開',
+  'diff.howToShow': 'ファイルの表示方法',
+  // Two choices beside each other: read the changed files one at a time, or
+  // scroll through all of them in one long page.
+  'diff.oneByOne': '1 件ずつ',
+  'diff.allInOne': 'まとめて表示',
+  'diff.files': '変更されたファイル',
+  // "Seen" marks a file the user has finished reading.
+  'diff.seenCount': '{total} 件中 {seen} 件を確認済み',
+  'diff.lessImportant': '重要度が低いと思われるファイル',
+  'diff.markSeen': '確認済み: {file}',
+  'diff.commentCount': 'コメント: {count}',
+  'diff.position': '{current} / {total}',
+  'diff.backToList': '一覧に戻る',
+  'diff.previousFile': '前へ',
+  'diff.nextFile': '次のファイル',
+  'diff.seenNext': '確認済みにして次のファイルへ',
+  'diff.seen': '確認済み',
+  // What happened to the file.
+  'diff.typeNew': '新規',
+  'diff.typeDeleted': '削除済み',
+  'diff.typeRenamed': '名前変更',
+  'diff.renamedOnly': '{path} から名前が変更されました。内容は同じです。',
+  'diff.nowExecutable': '内容は同じですが、ファイルをプログラムとして実行できるようになりました。',
+  'diff.notExecutable': '内容は同じですが、ファイルをプログラムとして実行できなくなりました。',
+  'diff.noText': 'このファイルはバイナリまたは空のため、表示できるテキストがありません。',
+
+  // ── Terminal ──
+  'terminal.title': 'ターミナル',
+  'terminal.tab': 'シェル {number}',
+  'terminal.new': '新しいターミナル',
+  'terminal.end': 'ターミナルを終了',
+  'terminal.endTitle': 'シェル {number} を終了しますか？',
+  'terminal.endMessage': 'シェルと、その中で実行中のプログラムが停止します。',
+  'terminal.endFailed': 'ターミナルを終了できませんでした: {error}',
+  'terminal.hide': 'ターミナルを隠す（実行は継続します）',
+  'terminal.maximize': '最大化',
+  'terminal.restore': '縮小',
+  'terminal.resize': 'ターミナルのサイズを変更',
+  'terminal.addToChat': 'チャットに追加',
+  'terminal.selectFirst': '先にターミナル内のテキストを選択してください',
+  'terminal.selectHint': '単語を長押しするとテキストを選択できます。',
+  'terminal.copy': 'コピー',
+  'terminal.paste': '貼り付け',
+  'terminal.pasteBlocked': 'ブラウザがクリップボードの読み取りを許可しませんでした。',
+  'terminal.keys': '追加キー',
+  'terminal.left': '左矢印',
+  'terminal.right': '右矢印',
+  'terminal.up': '上矢印',
+  'terminal.down': '下矢印',
+  'terminal.empty': '{folder} で実行中のターミナルはありません。',
+  'terminal.noOutput': 'まだ出力はありません。',
+  'terminal.reconnecting': '接続が切れました。再接続中…',
+  'terminal.otherWindow': '別のウィンドウに合わせたサイズになっています。',
+  'terminal.useThisSize': 'このウィンドウに合わせる',
+  'terminal.endedAway': 'このターミナルは終了しました。',
+  'terminal.endedEarly': 'シェルは起動直後に終了しました（コード {code}）。',
+  'terminal.loadFailed': 'ターミナルを読み込めませんでした。',
+  'terminal.tryAgain': '再試行',
+  'terminal.startFailed': 'ターミナルを起動できませんでした: {error}',
+  'terminal.noFolder': 'フォルダー {folder} は存在しません。',
+  'terminal.limit':
+    '{count} 個のターミナルが実行中で、上限に達しています。先にどれかを終了してください。実行中の場所: {folders}',
+  'terminal.openLinkTitle': 'このリンクを開きますか？',
+  'terminal.openLink': '開く',
 
   // ── Right sidebar ──
   'sidebar.scratchpad': 'スクラッチパッド',
@@ -466,6 +536,9 @@ export default {
   'composer.queuedBehindCompaction':
     'キューに追加しました: コンパクションが終わるとメッセージが送信されます。',
   'composer.pathCopied': 'パスをコピーしました',
+  'composer.draftWasBeingSent':
+    'このメッセージの送信中にアプリが閉じられました。再送信する前に、メッセージが届いていないことを確認してください。',
+  'composer.draftImagesLost': '保持できなかった画像: {count}。もう一度添付してください。',
 
   // ── Settings ──
   'settings.title': '設定',
@@ -600,6 +673,12 @@ export default {
   'settings.includeFilterHint':
     'カンマ区切りのグロブ（例：*.md, *.html, artifacts/**）。一致するファイルのみ表示します。空にするとすべて表示します。フィルターを設定すると、散在するチャットのコードスニペットも非表示になります。',
 
+  'settings.terminal': 'ブラウザ内のターミナル',
+  'settings.terminalHint':
+    'この pi-web が動作しているコンピューター上で、セッションのフォルダーに実際のシェルを開きます。オフにすると、開いているターミナルはすべて終了します。',
+  'settings.terminalAccessHint':
+    'オンにすると、この pi-web を使える人は誰でもターミナルに入力できます。pi にコマンドの実行を依頼することは、今でも誰でも可能です。',
+
   'settings.notifications': '通知',
   'settings.notifyReady': '応答が準備できたら通知',
   'settings.notifyReadyHint': 'チャットが完了すると音を鳴らし、通知を表示します。',
@@ -719,6 +798,7 @@ export default {
   'shortcuts.toggleSidebar': 'サイドバー（ツリー）を切り替え',
   'shortcuts.newSession': '新しいセッション',
   'shortcuts.toggleTheme': 'テーマを切り替え（ダーク/ライト）',
+  'shortcuts.toggleTerminal': 'ターミナルの表示を切り替え（オンの場合）',
   'shortcuts.toggleHelp': 'ショートカットのヘルプを切り替え',
   'shortcuts.focusInput': 'チャット入力欄にフォーカス',
   'shortcuts.cycleThinking': '思考モードを切り替え',
@@ -810,6 +890,10 @@ export default {
   'version.sessionsStopped': '停止される実行中のセッション：{count}。',
   'version.sessionsUnknown':
     '実行中のセッションを確認できませんでした。実行中のセッションがある場合は停止されます。',
+  'version.noService':
+    'pi-web はサービスとして実行されていません。再起動後は、そのマシンで再度起動するまで停止したままになります。',
+  'version.serviceUnknown':
+    'pi-web を手動で起動した場合、再起動後は、そのマシンで再度起動するまで停止したままになります。',
   'version.later': '後で',
   'version.lastChecked': '最終確認 {when}。',
   'version.onLatest': '最新バージョンです。',

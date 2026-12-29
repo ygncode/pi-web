@@ -37,6 +37,8 @@ export class ChatToolbarState {
   // Text or attachments waiting in the composer: while a run is active this
   // decides whether the action button stops the run or queues the draft.
   hasDraft = $state(false);
+  // What the user must know about a draft that came back after the app was closed.
+  draftNotices = $state([]);
 
   // Injected by the runtime once the context-usage controller exists.
   updateContextUsage = () => {};
@@ -72,7 +74,12 @@ export class ChatToolbarState {
   };
 
   setHasDraft = (hasDraft) => {
+    if (this.hasDraft && !hasDraft) this.draftNotices = [];
     this.hasDraft = !!hasDraft;
+  };
+
+  addDraftNotice = (notice) => {
+    if (!this.draftNotices.includes(notice)) this.draftNotices.push(notice);
   };
 
   setThinkingLabel = (level) => {

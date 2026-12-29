@@ -265,10 +265,82 @@ export default {
   'diff.reviewSubmitted': 'သုံးသပ်ချက်ကို စကားပြောခန်းသို့ ထည့်ပြီးပါပြီ',
   'diff.noComments': 'တင်သွင်းရန် မှတ်ချက် မရှိပါ',
   'diff.saveFailed': 'မှတ်ချက် သိမ်းဆည်း၍ မရပါ',
+  'diff.savingComment': 'မှတ်ချက်ကို သိမ်းဆည်းနေသည်…',
+  'diff.draft': 'မူကြမ်း',
+  'diff.finishDrafts':
+    'သုံးသပ်ချက် မတင်သွင်းမီ မှတ်ချက်မူကြမ်းများကို သိမ်းဆည်းပါ သို့မဟုတ် ပယ်ဖျက်ပါ။',
+  'diff.savedComments': 'သိမ်းဆည်းထားသော မှတ်ချက်များ ({count})',
+  'diff.truncated': 'diff အလွန်ကြီးသောကြောင့် ပြောင်းလဲထားသော ဖိုင်အားလုံးကို မပြနိုင်ပါ။',
   'diff.collapseAll': 'အားလုံး ပြန်ခေါက်',
   'diff.expandAll': 'အားလုံး ဖြန့်ပြ',
   'diff.collapseFile': 'ဖိုင်ကို ပြန်ခေါက်',
   'diff.expandFile': 'ဖိုင်ကို ဖြန့်ပြ',
+  'diff.howToShow': 'ဖိုင်များကို ပြသမည့်ပုံစံ',
+  // Two choices beside each other: read the changed files one at a time, or
+  // scroll through all of them in one long page.
+  'diff.oneByOne': 'တစ်ခုချင်း',
+  'diff.allInOne': 'အားလုံး တစ်ပြိုင်တည်း',
+  'diff.files': 'ပြောင်းလဲထားသော ဖိုင်များ',
+  // "Seen" marks a file the user has finished reading.
+  'diff.seenCount': '{total} ခုအနက် {seen} ခု ကြည့်ပြီး',
+  'diff.lessImportant': 'အရေးကြီးမှု နည်းနိုင်သည်',
+  'diff.markSeen': 'ကြည့်ပြီး: {file}',
+  'diff.commentCount': 'မှတ်ချက်များ: {count}',
+  'diff.position': '{total} ခုအနက် {current}',
+  'diff.backToList': 'စာရင်းသို့ ပြန်သွားရန်',
+  'diff.previousFile': 'ရှေ့ဖိုင်',
+  'diff.nextFile': 'နောက်ဖိုင်',
+  'diff.seenNext': 'ကြည့်ပြီး၊ နောက်ဖိုင်',
+  'diff.seen': 'ကြည့်ပြီး',
+  // What happened to the file.
+  'diff.typeNew': 'အသစ်',
+  'diff.typeDeleted': 'ဖျက်ထားသည်',
+  'diff.typeRenamed': 'အမည်ပြောင်းထားသည်',
+  'diff.renamedOnly': '{path} မှ အမည်ပြောင်းထားသည်။ အကြောင်းအရာမှာ အတူတူပင်ဖြစ်သည်။',
+  'diff.nowExecutable':
+    'အကြောင်းအရာ မပြောင်းလဲပါ၊ သို့သော် ယခု ဖိုင်ကို ပရိုဂရမ်အဖြစ် run နိုင်ပါပြီ။',
+  'diff.notExecutable': 'အကြောင်းအရာ မပြောင်းလဲပါ၊ သို့သော် ဖိုင်ကို ပရိုဂရမ်အဖြစ် run ၍ မရတော့ပါ။',
+  'diff.noText': 'ဤဖိုင်သည် binary ဖိုင် သို့မဟုတ် ဖိုင်အလွတ် ဖြစ်သောကြောင့် ပြသရန် စာသား မရှိပါ။',
+
+  // ── Terminal ──
+  'terminal.title': 'တာမီနယ်',
+  'terminal.tab': 'ရှဲလ် {number}',
+  'terminal.new': 'Terminal အသစ်',
+  'terminal.end': 'Terminal ကို အဆုံးသတ်ရန်',
+  'terminal.endTitle': 'Shell {number} ကို အဆုံးသတ်မလား။',
+  'terminal.endMessage':
+    'ဤလုပ်ဆောင်ချက်သည် shell နှင့် ၎င်းထဲတွင် လုပ်ဆောင်နေသော ပရိုဂရမ်ကို ရပ်တန့်စေသည်။',
+  'terminal.endFailed': 'Terminal ကို အဆုံးသတ်၍ မရပါ: {error}',
+  'terminal.hide': 'Terminal ကို ဖျောက်ထားရန် (ဆက်လက် လုပ်ဆောင်နေမည်)',
+  'terminal.maximize': 'အရွယ်အစား အပြည့်',
+  'terminal.restore': 'ပိုသေးအောင် ပြရန်',
+  'terminal.resize': 'Terminal အရွယ်အစား ပြောင်းရန်',
+  'terminal.addToChat': 'Chat ထဲသို့ ထည့်ရန်',
+  'terminal.selectFirst': 'Terminal ထဲရှိ စာသားကို အရင် ရွေးပါ',
+  'terminal.selectHint': 'စာသား ရွေးရန် စကားလုံးတစ်လုံးကို ဖိထားပါ။',
+  'terminal.copy': 'ကူးယူရန်',
+  'terminal.paste': 'ကူးထည့်ရန်',
+  'terminal.pasteBlocked': 'ဘရောက်ဇာက clipboard ကို ဖတ်ခွင့် မပြုပါ။',
+  'terminal.keys': 'အပိုခလုတ်များ',
+  'terminal.left': 'ဘယ်ဘက် မြှားခလုတ်',
+  'terminal.right': 'ညာဘက် မြှားခလုတ်',
+  'terminal.up': 'အပေါ် မြှားခလုတ်',
+  'terminal.down': 'အောက် မြှားခလုတ်',
+  'terminal.empty': '{folder} တွင် လုပ်ဆောင်နေသော terminal မရှိပါ။',
+  'terminal.noOutput': 'Output မရှိသေးပါ။',
+  'terminal.reconnecting': 'ချိတ်ဆက်မှု ပြတ်တောက်သွားသည်။ ပြန်လည် ချိတ်ဆက်နေသည်…',
+  'terminal.otherWindow': 'အခြား ဝင်းဒိုးတစ်ခုအတွက် အရွယ်အစား ချိန်ထားသည်။',
+  'terminal.useThisSize': 'ဤဝင်းဒိုးနှင့် အံကိုက် ချိန်ရန်',
+  'terminal.endedAway': 'ဤ terminal အဆုံးသတ်သွားပါပြီ။',
+  'terminal.endedEarly': 'Shell သည် စတင်ပြီးပြီးချင်း အဆုံးသတ်သွားသည် (ကုဒ် {code})။',
+  'terminal.loadFailed': 'Terminal ကို ဖွင့်၍ မရပါ။',
+  'terminal.tryAgain': 'ထပ်ကြိုးစားရန်',
+  'terminal.startFailed': 'Terminal ကို စတင်၍ မရပါ: {error}',
+  'terminal.noFolder': '{folder} folder မရှိပါ။',
+  'terminal.limit':
+    'Terminal {count} ခု လုပ်ဆောင်နေပြီး ၎င်းသည် ကန့်သတ်ချက် ဖြစ်သည်။ တစ်ခုကို အရင် အဆုံးသတ်ပါ။ ၎င်းတို့ ရှိသောနေရာများ: {folders}',
+  'terminal.openLinkTitle': 'ဤလင့်ခ်ကို ဖွင့်မလား။',
+  'terminal.openLink': 'ဖွင့်ရန်',
 
   // ── Right sidebar ──
   'sidebar.scratchpad': 'မှတ်စုစာရွက်',
@@ -469,6 +541,9 @@ export default {
   'composer.queuedBehindCompaction':
     'တန်းစီထားပါပြီ: ကျစ်လျစ်အောင် လုပ်ခြင်းပြီးဆုံးသောအခါ သင့်စာကို ပို့ပါမည်။',
   'composer.pathCopied': 'လမ်းကြောင်း ကူးယူပြီး',
+  'composer.draftWasBeingSent':
+    'ဤစာကို ပို့နေစဉ် အက်ပ်ပိတ်သွားခဲ့သည်။ ထပ်မပို့မီ စာ ရောက်မသွားခဲ့ကြောင်း စစ်ဆေးပါ။',
+  'composer.draftImagesLost': 'သိမ်းထား၍မရခဲ့သော ပုံများ: {count}။ ၎င်းတို့ကို ထပ်မံပူးတွဲပါ။',
 
   // ── Settings ──
   'settings.title': 'ဆက်တင်များ',
@@ -606,6 +681,12 @@ export default {
   'settings.includeFilterHint':
     'ကော်မာဖြင့်ခွဲထားသော glob များ (ဥပမာ *.md, *.html, artifacts/**)။ ကိုက်ညီသော ဖိုင်များသာ ပြသသည်။ အားလုံးပြရန် အလွတ်ထားပါ၊ မည်သည့်စစ်ထုတ်ကိရိယာမဆို လွတ်လပ်သော ချတ်ကုဒ်အပိုင်းအစများကိုလည်း ဖျောက်ပါသည်။',
 
+  'settings.terminal': 'ဘရောက်ဇာထဲရှိ terminal',
+  'settings.terminalHint':
+    'ဤ pi-web လုပ်ဆောင်နေသော ကွန်ပျူတာပေါ်တွင် session ၏ folder ထဲ၌ shell အစစ်တစ်ခုကို ဖွင့်ပေးသည်။ ၎င်းကို ပိတ်လိုက်ပါက ဖွင့်ထားသော terminal အားလုံး အဆုံးသတ်သွားမည်။',
+  'settings.terminalAccessHint':
+    'ဖွင့်ထားပါက ဤ pi-web ကို အသုံးပြုနိုင်သူတိုင်း ၎င်းထဲတွင် စာရိုက်ထည့်နိုင်မည်၊ ၎င်းတို့သည် pi ကို command များ run ရန် ယခုကတည်းက ခိုင်းနိုင်သကဲ့သို့ပင် ဖြစ်သည်။',
+
   'settings.notifications': 'အကြောင်းကြားချက်များ',
   'settings.notifyReady': 'တုံ့ပြန်မှု အသင့်ဖြစ်သောအခါ အကြောင်းကြား',
   'settings.notifyReadyHint': 'ချတ်ပြီးဆုံးသောအခါ အသံဖွင့်၍ အကြောင်းကြားချက် ပြသသည်။',
@@ -725,6 +806,7 @@ export default {
   'shortcuts.toggleSidebar': 'ဘေးဘားတန်း ပြောင်း (သစ်ပင်)',
   'shortcuts.newSession': 'ဆက်ရှင်အသစ်',
   'shortcuts.toggleTheme': 'အပြင်အဆင် ပြောင်း (အမှောင်/အလင်း)',
+  'shortcuts.toggleTerminal': 'Terminal ကို ဖွင့်/ပိတ်ရန် (ဆက်တင်တွင် ဖွင့်ထားသောအခါ)',
   'shortcuts.toggleHelp': 'ဖြတ်လမ်း အကူအညီ ပြောင်း',
   'shortcuts.focusInput': 'ချတ်ထည့်သွင်းမှု အာရုံစိုက်',
   'shortcuts.cycleThinking': 'တွေးခေါ်မှု မုဒ် ပြောင်း',
@@ -817,6 +899,10 @@ export default {
   'version.sessionsStopped': 'ရပ်တန့်သွားမည့် လုပ်ဆောင်နေသော ဆက်ရှင်များ− {count}။',
   'version.sessionsUnknown':
     'လုပ်ဆောင်နေသော ဆက်ရှင်များ ရှိမရှိ စစ်ဆေး၍ မရပါ။ လုပ်ဆောင်နေသည့် ဆက်ရှင်များ ရှိပါက ရပ်တန့်သွားမည်။',
+  'version.noService':
+    'pi-web သည် ဝန်ဆောင်မှု (service) အဖြစ် လုပ်ဆောင်နေခြင်း မဟုတ်ပါ။ ပြန်စပြီးနောက် ၎င်း၏ စက်ပေါ်တွင် သင် ထပ်မံ မစတင်မချင်း ပိတ်နေမည်။',
+  'version.serviceUnknown':
+    'pi-web ကို သင်ကိုယ်တိုင် စတင်ခဲ့ပါက ပြန်စပြီးနောက် ၎င်း၏ စက်ပေါ်တွင် သင် ထပ်မံ မစတင်မချင်း ပိတ်နေမည်။',
   'version.later': 'နောက်မှ',
   'version.lastChecked': 'နောက်ဆုံး စစ်ဆေးချိန် {when}။',
   'version.onLatest': 'သင်သည် နောက်ဆုံးဗားရှင်းကို သုံးနေသည်။',

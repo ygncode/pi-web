@@ -263,10 +263,81 @@ export default {
   'diff.reviewSubmitted': 'Đã thêm đánh giá vào trò chuyện',
   'diff.noComments': 'Không có bình luận để gửi',
   'diff.saveFailed': 'Không thể lưu bình luận',
+  'diff.savingComment': 'Đang lưu bình luận…',
+  'diff.draft': 'Bản nháp',
+  'diff.finishDrafts': 'Hãy lưu hoặc hủy các bình luận nháp trước khi gửi đánh giá.',
+  'diff.savedComments': 'Bình luận đã lưu ({count})',
+  'diff.truncated': 'Diff quá lớn để hiển thị mọi tập tin đã thay đổi.',
   'diff.collapseAll': 'Thu gọn tất cả',
   'diff.expandAll': 'Mở rộng tất cả',
   'diff.collapseFile': 'Thu gọn tập tin',
   'diff.expandFile': 'Mở rộng tập tin',
+  'diff.howToShow': 'Cách hiển thị các tập tin',
+  // Two choices beside each other: read the changed files one at a time, or
+  // scroll through all of them in one long page.
+  'diff.oneByOne': 'Từng tập tin',
+  'diff.allInOne': 'Tất cả trong một trang',
+  'diff.files': 'Tập tin đã thay đổi',
+  // "Seen" marks a file the user has finished reading.
+  'diff.seenCount': 'Đã xem {seen}/{total}',
+  'diff.lessImportant': 'Có thể ít quan trọng hơn',
+  'diff.markSeen': 'Đã xem: {file}',
+  'diff.commentCount': 'Bình luận: {count}',
+  'diff.position': '{current}/{total}',
+  'diff.backToList': 'Quay lại danh sách',
+  'diff.previousFile': 'Trước',
+  'diff.nextFile': 'Tập tin tiếp theo',
+  'diff.seenNext': 'Đã xem, tập tin tiếp theo',
+  'diff.seen': 'Đã xem',
+  // What happened to the file.
+  'diff.typeNew': 'Mới',
+  'diff.typeDeleted': 'Đã xóa',
+  'diff.typeRenamed': 'Đã đổi tên',
+  'diff.renamedOnly': 'Đã đổi tên từ {path}. Nội dung vẫn giữ nguyên.',
+  'diff.nowExecutable':
+    'Nội dung vẫn giữ nguyên, nhưng tập tin giờ có thể chạy như một chương trình.',
+  'diff.notExecutable':
+    'Nội dung vẫn giữ nguyên, nhưng tập tin không còn chạy được như một chương trình nữa.',
+  'diff.noText': 'Tập tin này là tập tin nhị phân hoặc trống nên không có văn bản để hiển thị.',
+
+  // ── Terminal ──
+  'terminal.title': 'Terminal',
+  'terminal.tab': 'Shell {number}',
+  'terminal.new': 'Terminal mới',
+  'terminal.end': 'Kết thúc terminal',
+  'terminal.endTitle': 'Kết thúc shell {number}?',
+  'terminal.endMessage': 'Thao tác này sẽ dừng shell và chương trình đang chạy trong đó.',
+  'terminal.endFailed': 'Không thể kết thúc terminal: {error}',
+  'terminal.hide': 'Ẩn terminal (vẫn tiếp tục chạy)',
+  'terminal.maximize': 'Kích thước đầy đủ',
+  'terminal.restore': 'Thu nhỏ',
+  'terminal.resize': 'Đổi kích thước terminal',
+  'terminal.addToChat': 'Thêm vào cuộc trò chuyện',
+  'terminal.selectFirst': 'Hãy chọn văn bản trong terminal trước',
+  'terminal.selectHint': 'Nhấn giữ một từ để chọn văn bản.',
+  'terminal.copy': 'Sao chép',
+  'terminal.paste': 'Dán',
+  'terminal.pasteBlocked': 'Trình duyệt không cho phép đọc bộ nhớ tạm.',
+  'terminal.keys': 'Phím bổ sung',
+  'terminal.left': 'Mũi tên trái',
+  'terminal.right': 'Mũi tên phải',
+  'terminal.up': 'Mũi tên lên',
+  'terminal.down': 'Mũi tên xuống',
+  'terminal.empty': 'Không có terminal nào đang chạy trong {folder}.',
+  'terminal.noOutput': 'Chưa có đầu ra.',
+  'terminal.reconnecting': 'Mất kết nối. Đang kết nối lại…',
+  'terminal.otherWindow': 'Kích thước đang theo một cửa sổ khác.',
+  'terminal.useThisSize': 'Vừa với cửa sổ này',
+  'terminal.endedAway': 'Terminal này đã kết thúc.',
+  'terminal.endedEarly': 'Shell đã kết thúc ngay sau khi khởi động (mã {code}).',
+  'terminal.loadFailed': 'Không thể tải terminal.',
+  'terminal.tryAgain': 'Thử lại',
+  'terminal.startFailed': 'Không thể khởi động terminal: {error}',
+  'terminal.noFolder': 'Thư mục {folder} không tồn tại.',
+  'terminal.limit':
+    'Đang có {count} terminal chạy, đã đạt giới hạn. Hãy kết thúc một terminal trước. Chúng nằm trong: {folders}',
+  'terminal.openLinkTitle': 'Mở liên kết này?',
+  'terminal.openLink': 'Mở',
 
   // ── Right sidebar ──
   'sidebar.scratchpad': 'Giấy nháp',
@@ -459,6 +530,9 @@ export default {
   'composer.queuedBehindCompaction':
     'Đã xếp hàng: tin nhắn sẽ được gửi khi thao tác rút gọn hoàn tất.',
   'composer.pathCopied': 'Đã sao chép đường dẫn',
+  'composer.draftWasBeingSent':
+    'Ứng dụng đã bị đóng trong khi đang gửi tin nhắn này. Hãy kiểm tra để chắc chắn tin nhắn chưa đến nơi trước khi gửi lại.',
+  'composer.draftImagesLost': 'Số hình ảnh không thể giữ lại: {count}. Hãy đính kèm lại.',
 
   // ── Settings ──
   'settings.title': 'Cài đặt',
@@ -592,6 +666,12 @@ export default {
   'settings.includeFilterHint':
     'Các glob phân tách bằng dấu phẩy (vd. *.md, *.html, artifacts/**). Chỉ các tệp khớp được hiển thị. Để trống để hiện tất cả; bất kỳ bộ lọc nào cũng ẩn các đoạn mã trò chuyện rời rạc.',
 
+  'settings.terminal': 'Terminal trong trình duyệt',
+  'settings.terminalHint':
+    'Mở một shell thực sự trong thư mục của phiên, trên máy tính đang chạy pi-web này. Khi tắt, mọi terminal đang mở sẽ kết thúc.',
+  'settings.terminalAccessHint':
+    'Khi đó, mọi người dùng được pi-web này đều có thể gõ lệnh vào terminal, cũng như họ vốn đã có thể yêu cầu pi chạy lệnh.',
+
   'settings.notifications': 'Thông báo',
   'settings.notifyReady': 'Thông báo khi phản hồi sẵn sàng',
   'settings.notifyReadyHint': 'Phát âm thanh và hiển thị thông báo khi trò chuyện hoàn tất.',
@@ -711,6 +791,7 @@ export default {
   'shortcuts.toggleSidebar': 'Bật/tắt thanh bên (cây)',
   'shortcuts.newSession': 'Phiên mới',
   'shortcuts.toggleTheme': 'Đổi chủ đề (tối/sáng)',
+  'shortcuts.toggleTerminal': 'Bật/tắt terminal (khi tính năng được bật)',
   'shortcuts.toggleHelp': 'Bật/tắt trợ giúp phím tắt',
   'shortcuts.focusInput': 'Tập trung vào ô nhập trò chuyện',
   'shortcuts.cycleThinking': 'Chuyển chế độ suy nghĩ',
@@ -803,6 +884,10 @@ export default {
   'version.sessionsStopped': 'Số phiên đang chạy sẽ bị dừng: {count}.',
   'version.sessionsUnknown':
     'Không thể kiểm tra các phiên đang chạy. Mọi phiên đang chạy sẽ bị dừng.',
+  'version.noService':
+    'pi-web không chạy dưới dạng dịch vụ. Sau khi khởi động lại, pi-web sẽ tắt cho đến khi bạn khởi động lại nó trên máy của nó.',
+  'version.serviceUnknown':
+    'Nếu bạn đã khởi động pi-web thủ công, nó sẽ tắt sau khi khởi động lại cho đến khi bạn tự bật lại trên máy của nó.',
   'version.later': 'Để sau',
   'version.lastChecked': 'Kiểm tra lần cuối {when}.',
   'version.onLatest': 'Bạn đang dùng phiên bản mới nhất.',

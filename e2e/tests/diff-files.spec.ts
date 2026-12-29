@@ -1,0 +1,241 @@
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import type { Page, TestInfo } from "@playwright/test";
+import {
+  collapseScratchpad,
+  expect,
+  isMobileLayout,
+  openCommandMenu,
+  test,
+} from "../lib/test";
+import { buildSession, uniqueSessionName, writeSession } from "../lib/sessions";
+
+/** A repo with changes in four files; the session works in its src folder. */
+function repoWithChanges(): string {
+  const dir = mkdtempSync(join(tmpdir(), "pi-web-e2e-files-"));
+  const git = (...args: string[]) =>
+    execFileSync("git", args, { cwd: dir, stdio: "pipe" });
+  git("init", "-q");
+  git("config", "user.email", "t@e2e.test");
+  git("config", "user.name", "E2E");
+  mkdirSync(join(dir, "src"));
+  writeFileSync(join(dir, "src/list.js"), "one\ntwo\n");
+  writeFileSync(join(dir, "src/trails.js"), "alpha\nbeta\ngamma\n");
+  git("add", ".");
+  git("commit", "-q", "-m", "start");
+  writeFileSync(join(dir, "src/list.js"), "one\nTWO in list\n");
+  writeFileSync(
+    join(dir, "src/trails.js"),
+    "alpha\nBETA in trails\ngamma\n" + "more\n".repeat(120),
+  );
+  writeFileSync(join(dir, "src/trails.test.js"), "a test\n");
+  writeFileSync(join(dir, "notes.md"), "outside the session folder\n");
+  return dir;
+}
+
+async function openDiff(page: Page, sessionsDir: string, testInfo: TestInfo) {
+  const repo = repoWithChanges();
+  const name = uniqueSessionName(testInfo, "difffiles");
+  const { entries } = buildSession({ cwd: join(repo, "src") });
+  writeSession(sessionsDir, name, entries);
+  await collapseScratchpad(page);
+  await page.goto(`/session?id=${encodeURIComponent(name)}`);
+  await page
+    .locator("#tree-container .tree-node")
+    .first()
+    .waitFor({ state: "attached" });
+  await openCommandMenu(page, '[data-action="diff"]');
+  await expect(page.locator(".diff-files")).toBeVisible({ timeout: 15000 });
+  return { repo, name };
+}
+
+const isPhone = (page: Page) =>
+  page.evaluate(() => matchMedia("(max-width: 700px)").matches);
+const row = (page: Page, path: string) =>
+  page.locator(`.diff-files-open[title="${path}"]`);
+/** The renderer holds on to its own scroll target until the user touches the page. */
+const scrollDiff = (page: Page, top: number) =>
+  page.locator(".diff-codeview").evaluate((el, scrollTop) => {
+    el.dispatchEvent(new PointerEvent("pointerdown"));
+    el.scrollTop = scrollTop;
+  }, top);
+const code = (page: Page) => page.locator(".diff-codeview diffs-container");
+
+test("goes through the changed files one at a time", async ({
+  page,
+  sessionsDir,
+}, testInfo) => {
+  await openDiff(page, sessionsDir, testInfo);
+  await expect(page.locator(".diff-files-open")).toHaveCount(4);
+  expect(
+    await page
+      .locator(".diff-files-open")
+      .evaluateAll((rows) => rows.map((r) => r.getAttribute("title"))),
+  ).toEqual(["src/list.js", "src/trails.js", "src/trails.test.js", "notes.md"]);
+
+  const phone = await isPhone(page);
+  if (phone) {
+    // The list fills the screen until a file is opened.
+    await expect(page.locator(".diff-file-bar")).toBeHidden();
+    await row(page, "src/list.js").click();
+    await expect(page.locator(".diff-files")).toBeHidden();
+  }
+  await expect(code(page)).toHaveCount(1);
+  await expect(code(page).getByText("TWO in list")).toBeVisible();
+
+  await page.getByRole("button", { name: "Seen, next file" }).click();
+  await expect(code(page).getByText("BETA in trails")).toBeVisible();
+  await expect(code(page).getByText("TWO in list")).toHaveCount(0);
+
+  // The next file starts at its top, also after scrolling down in this one.
+  await scrollDiff(page, 900);
+  await page.getByRole("button", { name: "Previous", exact: true }).click();
+  await expect(code(page).getByText("TWO in list")).toBeInViewport();
+
+  if (phone) {
+    await page.getByRole("button", { name: "Back to the list" }).click();
+    await expect(page.locator(".diff-file-bar")).toBeHidden();
+  }
+  await expect(page.locator(".diff-files-progress")).toHaveText("1 of 4 seen");
+
+  // Still seen after a reload, which opens the next file.
+  await page.reload();
+  await expect(page.locator(".diff-files-progress")).toHaveText("1 of 4 seen", {
+    timeout: 15000,
+  });
+  await expect(row(page, "src/trails.js")).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+});
+
+test("the back gesture on a phone goes to the list, then closes", async ({
+  page,
+  sessionsDir,
+}, testInfo) => {
+  await openDiff(page, sessionsDir, testInfo);
+  test.skip(!(await isPhone(page)), "only phones show the list by itself");
+  await row(page, "src/trails.js").click();
+  await expect(code(page).getByText("BETA in trails")).toBeVisible();
+  await page.goBack();
+  await expect(page.locator(".diff-files")).toBeVisible();
+  await page.goBack();
+  await expect(page.locator(".diff-sheet-panel")).toBeHidden();
+});
+
+test("a turned phone shows the file beside the list", async ({
+  page,
+  sessionsDir,
+}, testInfo) => {
+  await openDiff(page, sessionsDir, testInfo);
+  test.skip(!(await isPhone(page)), "only phones hide the file");
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect(page.locator(".diff-files")).toBeVisible();
+  await expect(code(page).getByText("TWO in list")).toBeVisible();
+});
+
+test("a comment names the file from the repository root", async ({
+  page,
+  sessionsDir,
+}, testInfo) => {
+  const { repo } = await openDiff(page, sessionsDir, testInfo);
+  test.skip(
+    testInfo.project.name !== "Desktop Chrome",
+    "the comment button is shown by a mouse; same code on every project",
+  );
+  await row(page, "notes.md").click();
+  await code(page).getByText("outside the session folder").hover();
+  await code(page)
+    .locator("button[data-utility-button]")
+    .first()
+    .click({ force: true });
+  await code(page).locator("textarea").fill("not finished");
+
+  // What was typed is still there after a look at another file.
+  await row(page, "src/list.js").click();
+  await expect(code(page).getByText("TWO in list")).toBeVisible();
+  await row(page, "notes.md").click();
+  await expect(code(page).locator("textarea")).toHaveValue("not finished");
+  await code(page).getByRole("button", { name: "Save" }).click();
+  await expect(row(page, "notes.md").locator(".diff-files-comments")).toHaveText(
+    "1",
+  );
+
+  await page.locator(".diff-submit").click();
+  const message = page.locator("#pi-chat-message");
+  await expect(message).toHaveValue(/### notes\.md\n- Line 1: not finished/);
+  await expect(message).toHaveValue(
+    new RegExp(`repository root, .*${repo.split("/").pop()}`),
+  );
+});
+
+test.describe("failed comment save", () => {
+  // On WebKit the service worker can hide the POST from page.route().
+  test.use({ serviceWorkers: "block" });
+
+  test("a comment written by touch survives a look at another file", async ({
+    page,
+    sessionsDir,
+  }, testInfo) => {
+    const { name } = await openDiff(page, sessionsDir, testInfo);
+    test.skip(!(await isMobileLayout(page)), "the comment box over the page");
+    const phone = await isPhone(page);
+    const openFile = async (path: string) => {
+      if (phone && (await page.locator(".diff-file-bar").isVisible())) {
+        await page.getByRole("button", { name: "Back to the list" }).click();
+      }
+      await row(page, path).click();
+    };
+    await openFile("src/trails.js");
+    await expect(code(page).getByText("BETA in trails")).toBeVisible();
+    await code(page).locator('[data-column-number="2"]').last().tap();
+    await code(page).locator("button[data-utility-button]").first().tap();
+    const box = page.getByPlaceholder("Leave a comment…");
+    await box.fill("written on a phone");
+
+    const reviewsURL = `/api/diff/reviews?session=${encodeURIComponent(name)}`;
+    await page.route(`**${reviewsURL}`, (route) =>
+      route.request().method() === "POST"
+        ? route.fulfill({ status: 503, json: { error: "unavailable" } })
+        : route.fallback(),
+    );
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(page.getByText("Failed to save comment")).toBeVisible();
+    await expect(box).toHaveValue("written on a phone");
+    await page.unroute(`**${reviewsURL}`);
+
+    await openFile("src/list.js");
+    await expect(code(page).getByText("TWO in list")).toBeVisible();
+    await expect(box).toBeHidden();
+    await openFile("src/trails.js");
+    await expect(box).toHaveValue("written on a phone");
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(code(page).getByText("written on a phone")).toBeVisible();
+    const reviews = await page.request.get(reviewsURL);
+    expect((await reviews.json()).comments).toMatchObject([
+      { file: "src/trails.js", startLine: 2, body: "written on a phone" },
+    ]);
+  });
+});
+
+test("all files are still available in one long page", async ({
+  page,
+  sessionsDir,
+}, testInfo) => {
+  await openDiff(page, sessionsDir, testInfo);
+  await page.getByRole("button", { name: "All in one" }).click();
+  await expect(page.locator(".diff-files")).toBeHidden();
+  // Fold the long file so all four headers fit even on a phone, then open a
+  // different file without leaving this page. No scroll during a view switch.
+  await page.getByRole("button", { name: "Collapse all" }).click();
+  for (const path of ["src/list.js", "src/trails.js", "notes.md", "src/trails.test.js"]) {
+    await expect(code(page).getByText(path, { exact: true })).toBeVisible();
+  }
+  const testFile = code(page).filter({ hasText: "src/trails.test.js" });
+  await testFile.getByRole("button", { name: "Expand file" }).click();
+  await expect(testFile.getByText("a test", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "One by one" }).click();
+  await expect(page.locator(".diff-files")).toBeVisible();
+});
