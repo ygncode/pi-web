@@ -282,9 +282,7 @@ test.describe("version on another machine's session page", () => {
     await page.locator("#command-menu-btn").click();
     await page.locator("[data-version-row]").filter({ visible: true }).click();
     await expect(page.getByText(`Update pi-web on ${self.name}?`)).toBeVisible();
-    await expect(
-      page.getByText(`Running sessions that will be stopped on ${self.name}: 1.`),
-    ).toBeVisible();
+    await expect(page.getByText("Running sessions that will be stopped: 1.")).toBeVisible();
     await page.getByRole("button", { name: "Update & Restart" }).click();
     await expect(page.getByText("Update failed: made up")).toBeVisible();
     expect(asked.filter((path) => /\/api\/(version|update)$/.test(path))).toEqual([

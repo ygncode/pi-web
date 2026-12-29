@@ -294,13 +294,9 @@
         <p class="version-update-warning">
           {@html icon(CircleAlert, { size: 16 })}
           <span>
-            {#if !running}
-              {t('version.sessionsUnknown')}
-            {:else if machineName}
-              {t('machines.confirmSessions', { name: machineName, count: running.length })}
-            {:else}
-              {t('version.sessionsStopped', { count: running.length })}
-            {/if}
+            {running
+              ? t('version.sessionsStopped', { count: running.length })
+              : t('version.sessionsUnknown')}
           </span>
         </p>
       {/if}

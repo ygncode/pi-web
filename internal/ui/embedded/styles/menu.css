@@ -509,6 +509,7 @@
     display: flex;
     gap: 8px;
     font-weight: 600;
+    text-wrap: balance; /* no line with only the count */
 }
 .version-update-warning svg {
     flex-shrink: 0;
@@ -517,8 +518,13 @@
 }
 
 .version-modal-status {
-    padding: 0 16px 4px;
-    font-size: 12px;
+    flex-shrink: 0;
+    max-height: 30svh;
+    padding: 0 16px 12px;
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
     color: var(--muted, #858a96);
     opacity: 0;
     transition: opacity 0.2s ease;
@@ -608,13 +614,9 @@
 .version-sheet-panel .version-changelog code { background: var(--code-bg); }
 .version-sheet-panel .version-update-notice { font-size: 14px; }
 .version-sheet-panel .version-modal-status {
-    flex-shrink: 0;
-    max-height: 30svh;
     padding: 12px 16px;
     border-top: 1px solid var(--pi-menu-border);
     font-size: 14px;
-    overflow-y: auto;
-    overflow-wrap: anywhere;
 }
 .version-sheet-panel .version-modal-actions { flex-shrink: 0; padding: 12px 16px; }
 .version-sheet-panel .version-modal-btn {

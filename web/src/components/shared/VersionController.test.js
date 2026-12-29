@@ -158,9 +158,11 @@ describe('what an update stops', () => {
     running = ['a'];
     await fireEvent.click(screen.getByRole('button', { name: 'Later' }));
     openVersionModal();
-    expect(
-      await screen.findByText('Running sessions that will be stopped on mini: 1.'),
-    ).toBeInTheDocument();
+    await waitFor(() =>
+      expect(notice()).toMatch(
+        /^Update pi-web on mini\?\s*Running sessions that will be stopped: 1\.$/,
+      ),
+    );
   });
 
   it('says so when the count cannot be read, and can still update', async () => {
