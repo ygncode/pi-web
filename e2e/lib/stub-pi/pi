@@ -372,6 +372,16 @@ function handlePrompt(cmd) {
   const title = argument("--system-prompt") && /\[\[title:([^\]]*)\]\]/.exec(userText)?.[1];
   const reply = title || `Stub reply: ${userText}${imageNote}`;
 
+  // Like a model that cannot turn thinking off although pi's list says it can.
+  if (argument("--model") === "ext/must-think" && ["off", "minimal"].includes(argument("--thinking"))) {
+    runMessages = [
+      { role: "assistant", content: [], stopReason: "error", errorMessage: "400 thinking.type.disabled is not supported for this model" },
+    ];
+    send({ type: "agent_end" });
+    send({ type: "agent_settled" });
+    return;
+  }
+
   // A prompt that lands while a run is in flight is a steer: real pi folds
   // it into the active turn rather than starting a new one, so write the turn
   // but let the original run own the agent_settled / completion signal.

@@ -12,6 +12,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -19,7 +20,8 @@ import (
 type PromptOpts struct {
 	// Message is the user prompt to send.
 	Message string
-	// Model is "provider/id", or "" for pi's default model. It does not think.
+	// Model is "provider/id", or "" for pi's default model. It thinks as little as
+	// it can.
 	Model string
 	// SystemPrompt overrides pi's default coding-assistant system prompt.
 	SystemPrompt string
@@ -30,6 +32,16 @@ type PromptOpts struct {
 var (
 	errPiExited  = errors.New("pi exited before the model had answered; the model or an extension may have failed to load, start pi in a terminal with this model to see why")
 	errPiRefused = errors.New("pi refused the prompt; send one in a terminal with this model to see why")
+
+	errThinkingRefused = errors.New("the model refused the thinking level")
+)
+
+// pi raises a level that its model list says the model lacks. That list can be
+// wrong, and then the provider refuses the request, before the model does any
+// work. leastThinking has the level each model accepted after such a refusal.
+var (
+	thinkingLevels = []string{"off", "minimal", "low", "medium"}
+	leastThinking  sync.Map
 )
 
 //go:embed models_only.ts
@@ -45,6 +57,22 @@ var modelsOnlyExtension []byte
 // models_only.ts, which lets them register models. pi runs in a temporary
 // directory, so nothing of a project is loaded.
 func OneShotPrompt(ctx context.Context, opts PromptOpts) (string, error) {
+	first := 0
+	if known, ok := leastThinking.Load(opts.Model); ok {
+		first = known.(int)
+	}
+	for i := first; ; i++ {
+		text, err := promptOnce(ctx, opts, thinkingLevels[i])
+		if err == nil && i > first {
+			leastThinking.Store(opts.Model, i)
+		}
+		if !errors.Is(err, errThinkingRefused) || i == len(thinkingLevels)-1 {
+			return text, err
+		}
+	}
+}
+
+func promptOnce(ctx context.Context, opts PromptOpts, thinking string) (string, error) {
 	if strings.TrimSpace(opts.Message) == "" {
 		return "", errors.New("prompt message is empty")
 	}
@@ -64,7 +92,7 @@ func OneShotPrompt(ctx context.Context, opts PromptOpts) (string, error) {
 	args := []string{
 		"--mode", "rpc", "--no-session", "--no-tools",
 		"--no-extensions", "--extension", extension, // also turns off pi's own MCP support
-		"--no-context-files", "--no-skills", "--no-prompt-templates", "--thinking", "off",
+		"--no-context-files", "--no-skills", "--no-prompt-templates", "--thinking", thinking,
 	}
 	if strings.TrimSpace(opts.Model) != "" {
 		args = append(args, "--model", opts.Model)
@@ -179,6 +207,8 @@ func assistantTextFromAgentEnd(line string) (string, error) {
 			Role       string          `json:"role"`
 			Content    json.RawMessage `json:"content"`
 			StopReason string          `json:"stopReason"`
+			Model      string          `json:"model"`
+			Error      string          `json:"errorMessage"`
 		} `json:"messages"`
 	}
 	if err := json.Unmarshal([]byte(line), &ev); err != nil {
@@ -191,6 +221,13 @@ func assistantTextFromAgentEnd(line string) (string, error) {
 		}
 		switch message.StopReason {
 		case "error":
+			// Such as "thinking.type.disabled is not supported for this model" or
+			// "Unsupported value: 'reasoning.effort'". The name of a model may have
+			// these words too.
+			reason := strings.ToLower(strings.ReplaceAll(message.Error, message.Model, ""))
+			if strings.Contains(reason, "thinking") || strings.Contains(reason, "reasoning") {
+				return "", errThinkingRefused
+			}
 			return "", errors.New("pi reported a model error")
 		case "aborted":
 			return "", errors.New("pi aborted the prompt")

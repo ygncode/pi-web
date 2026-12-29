@@ -17,6 +17,7 @@ test.afterAll(async () => removeServer(server));
 for (const { name, model, message, title } of [
   { name: "the chosen model", model: "anthropic/claude-opus-4-7", message: "fix the login [[title:Repair Sign In]]", title: "Repair Sign In" },
   { name: "a model from an extension", model: "ext/model", message: "fix the login [[title:Repair Sign In]]", title: "Repair Sign In" },
+  { name: "a model that has to think", model: "ext/must-think", message: "fix the login [[title:Repair Sign In]]", title: "Repair Sign In" },
   // Without the marker the stub answers with a sentence, which is no title.
   { name: "the simple title when the model writes nonsense,", model: "anthropic/claude-opus-4-7", message: "fix the login", title: "Fix Login" },
 ]) {
