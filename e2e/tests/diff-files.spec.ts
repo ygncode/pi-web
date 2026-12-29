@@ -225,8 +225,19 @@ test("all files are still available in one long page", async ({
   sessionsDir,
 }, testInfo) => {
   await openDiff(page, sessionsDir, testInfo);
+  await row(page, "src/trails.js").click();
+  await expect(code(page).getByText("BETA in trails")).toBeVisible();
+  if (await isPhone(page)) await page.getByRole("button", { name: "Back to the list" }).click();
   await page.getByRole("button", { name: "All in one" }).click();
   await expect(page.locator(".diff-files")).toBeHidden();
+  // The page opens at the file that was shown, with its whole header.
+  const pane = (await page.locator(".diff-codeview").boundingBox())!;
+  await expect
+    .poll(async () => {
+      const header = code(page).filter({ hasText: "src/trails.js" }).locator("[data-diffs-header]");
+      return Math.round((await header.boundingBox())!.y - pane.y);
+    })
+    .toBe(0);
   // Fold the long file so all four headers fit even on a phone, then open a
   // different file without leaving this page. No scroll during a view switch.
   await page.getByRole("button", { name: "Collapse all" }).click();
@@ -238,4 +249,7 @@ test("all files are still available in one long page", async ({
   await expect(testFile.getByText("a test", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "One by one" }).click();
   await expect(page.locator(".diff-files")).toBeVisible();
+  if (await isPhone(page)) await row(page, "src/trails.js").click();
+  // Folded in the long page, but not when it is shown by itself.
+  await expect(code(page).getByText("BETA in trails")).toBeVisible();
 });

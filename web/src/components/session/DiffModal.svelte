@@ -441,7 +441,8 @@
       type: 'diff',
       fileDiff: file,
       annotations: annotationsFor(file.name),
-      collapsed: collapsedFiles.has(file.name),
+      // Folding is for the long page; a file shown by itself has no header to unfold it.
+      collapsed: view === 'all' && collapsedFiles.has(file.name),
       version: ++itemVersion,
     };
   }

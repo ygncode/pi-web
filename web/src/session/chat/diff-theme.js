@@ -90,7 +90,13 @@ export function registerDiffTheme({ registerCustomTheme }) {
 
 // The renderer computes heights before it draws, so these must match the CSS below.
 const LINE_HEIGHT = 21;
-export const diffItemMetrics = { lineHeight: LINE_HEIGHT, paddingTop: 0, paddingBottom: 0 };
+const HEADER_HEIGHT = 44;
+export const diffItemMetrics = {
+  lineHeight: LINE_HEIGHT,
+  diffHeaderHeight: HEADER_HEIGHT,
+  paddingTop: 0,
+  paddingBottom: 0,
+};
 export const diffLayout = { paddingTop: 0, paddingBottom: 48, gap: 24 };
 
 // The renderer puts this into its last cascade layer. It mixes colors separately
@@ -118,6 +124,7 @@ export const diffCSS = `
     --diffs-bg-deletion-number-override: var(--diff-removed-bg);
     --diffs-bg-deletion-emphasis-override: var(--diff-removed-word-bg);
   }
+  [data-diffs-header] { height: ${HEADER_HEIGHT}px; }
   pre, code { font-variant-ligatures: none; }
   [data-line-type='change-addition'], [data-line-type='change-deletion'] {
     --mix-light: 0%;
