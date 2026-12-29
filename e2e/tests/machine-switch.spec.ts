@@ -360,9 +360,10 @@ test.describe("switching machine in place", () => {
       await openPalette(page, name.remote);
       const row = page.locator(`[data-palette-machine="${REMOTE_ID}"]`);
       const left = () =>
-        row.locator(".palette-result-title").evaluate((title) => {
-          for (const change of document.getAnimations()) change.finish();
-          return title.getBoundingClientRect().x;
+        row.evaluate((link) => {
+          // Only the row's own: a spinner elsewhere never ends, and finish() throws for it.
+          for (const change of link.getAnimations({ subtree: true })) change.finish();
+          return link.querySelector(".palette-result-title")!.getBoundingClientRect().x;
         });
       const before = await left();
       await page.keyboard.press("ArrowUp");
