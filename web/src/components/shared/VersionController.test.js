@@ -94,6 +94,7 @@ describe('VersionController', () => {
 describe('what an update stops', () => {
   const UPDATE = { current: '1.0.0', latest: '1.1.0', hasUpdate: true, canRestart: true };
   let running; // session ids, or null when the count cannot be read
+  let terminals; // the same, or 'off'
   let writes;
   let onInstall;
   let version;
@@ -105,6 +106,11 @@ describe('what an update stops', () => {
       const workers = running.map((id) => ({ session_id: id, state: 'running' }));
       return jsonResponse({ workers: [...workers, { session_id: 'quiet', state: 'idle' }] });
     }
+    if (url === '/api/terminals') {
+      if (terminals === 'off') return jsonResponse({ code: 'off' }, false, 403);
+      if (!terminals) return jsonResponse({ error: 'made up' }, false, 500);
+      return jsonResponse({ terminals: terminals.map((id) => ({ id })) });
+    }
     if (url === '/api/update') onInstall();
     if (url === '/api/restart') return jsonResponse({ error: 'end of test' }, false, 409);
     return jsonResponse(version);
@@ -112,6 +118,7 @@ describe('what an update stops', () => {
 
   beforeEach(() => {
     running = [];
+    terminals = 'off';
     writes = [];
     onInstall = () => {};
     version = UPDATE;
@@ -241,6 +248,63 @@ describe('what an update stops', () => {
     await fireEvent.click(restartButton());
     expect(await screen.findByText(/^v1\.1\.0 is installed, but the restart failed/)).toBeVisible();
     expect(writes).toEqual(['/api/update', '/api/restart']);
+  });
+
+  it('counts the open terminals, below the sessions', async () => {
+    terminals = ['t1', 't2', 't3'];
+    await openWindow();
+    expect(notice()).toBe('Open terminals that will be ended: 3.');
+    expect(updateButton()).toHaveAccessibleDescription(notice());
+
+    running = ['a'];
+    await fireEvent.click(screen.getByRole('button', { name: 'Later' }));
+    openVersionModal();
+    await waitFor(() =>
+      expect(notice()).toMatch(/will be stopped: 1\.\s*Open terminals that will be ended: 3\.$/),
+    );
+  });
+
+  it('says so when the terminals cannot be read, and can still update', async () => {
+    terminals = null;
+    await openWindow();
+    expect(notice()).toMatch(/^Could not check for open terminals/);
+    await fireEvent.click(updateButton());
+    await waitFor(() => expect(writes).toEqual(['/api/update', '/api/restart']));
+  });
+
+  it('does not end a terminal that was opened after the warning', async () => {
+    terminals = ['t1'];
+    await openWindow();
+    terminals = ['t2'];
+    await fireEvent.click(updateButton());
+    expect(await screen.findByText(/^Not updated: a terminal was opened/)).toBeInTheDocument();
+    expect(notice()).toBe('Open terminals that will be ended: 1.');
+    expect(writes).toEqual([]);
+
+    await fireEvent.click(updateButton());
+    await waitFor(() => expect(writes).toEqual(['/api/update', '/api/restart']));
+  });
+
+  it('does not restart when a terminal is opened during the install', async () => {
+    onInstall = () => (terminals = ['t1']);
+    await openWindow();
+    await fireEvent.click(updateButton());
+    expect(
+      await screen.findByText(/^v1\.1\.0 is installed, .*: a terminal was opened meanwhile/),
+    ).toBeVisible();
+    expect(writes).toEqual(['/api/update']);
+    await fireEvent.click(restartButton());
+    await waitFor(() => expect(writes).toEqual(['/api/update', '/api/restart']));
+  });
+
+  it('still notices a new terminal when the sessions cannot be read', async () => {
+    running = null;
+    terminals = [];
+    await openWindow();
+    terminals = ['t1'];
+    await fireEvent.click(updateButton());
+    expect(await screen.findByText(/^Not updated: a terminal was opened/)).toBeInTheDocument();
+    expect(writes).toEqual([]);
   });
 
   async function installWithoutRestart() {

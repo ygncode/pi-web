@@ -1,6 +1,7 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, rmSync } from "node:fs";
 import { test as base, expect } from "@playwright/test";
 import { STATE_FILE, type ServerState } from "./paths";
+import { releasePort, startServer, stopServerAndWait, type StartedServer } from "./server";
 
 function readState(): ServerState {
   return JSON.parse(readFileSync(STATE_FILE, "utf8"));
@@ -35,6 +36,31 @@ export const test = base.extend<Fixtures>({
     });
     await use(page);
   },
+});
+
+/**
+ * Like `test`, with a server for each test. For lists that every client of a server
+ * shows: when another test adds or removes a row there, the rows below move, and a
+ * click whose press and release land on different elements is lost.
+ */
+export const testWithOwnServer = test.extend<{ ownServer: StartedServer }>({
+  ownServer: async ({}, use, testInfo) => {
+    const server = await startServer(`own-${testInfo.testId}`);
+    const saved = await fetch(`${server.baseURL}/api/settings`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        settings: { "pi-web:v1:cat:enabled": "false", "pi-web:v1:auto-title:enabled": "false" },
+      }),
+    });
+    expect(saved.ok).toBe(true);
+    await use(server);
+    await stopServerAndWait(server);
+    releasePort(server);
+    rmSync(server.agentDir, { recursive: true, force: true });
+  },
+  baseURL: async ({ ownServer }, use) => use(ownServer.baseURL),
+  sessionsDir: async ({ ownServer }, use) => use(ownServer.sessionsDir),
 });
 
 /**

@@ -64,6 +64,20 @@ func BuildCompactCommand(id, customInstructions string) map[string]any {
 	return cmd
 }
 
+// BuildBashCommand runs a shell command the user typed. pi adds it and its
+// output to the session.
+func BuildBashCommand(id, command string, excludeFromContext bool) map[string]any {
+	cmd := map[string]any{"id": id, "type": "bash", "command": command}
+	if excludeFromContext {
+		cmd["excludeFromContext"] = true
+	}
+	return cmd
+}
+
+func BuildAbortBashCommand(id string) map[string]any {
+	return map[string]any{"id": id, "type": "abort_bash"}
+}
+
 func BuildSetThinkingLevelCommand(id, level string) map[string]any {
 	return map[string]any{"id": id, "type": "set_thinking_level", "level": level}
 }

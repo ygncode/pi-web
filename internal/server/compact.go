@@ -46,7 +46,7 @@ func (s *Server) startCompaction(sessionID, sessionPath, customInstructions stri
 	if err != nil {
 		return err
 	}
-	s.markCompactionOnly(sessionID)
+	s.markWithoutResponse(sessionID)
 	timeout := s.compactTimeout
 	if timeout <= 0 {
 		timeout = defaultCompactTimeout
@@ -95,41 +95,44 @@ func manualCompactionRunning(status workers.WorkerStatus) bool {
 		status.Compaction.Reason == workers.CompactionReasonManual
 }
 
-// markCompactionOnly notes that the session's current busy period began as a
-// manual compaction. noteRunningKind clears it once anything else runs. A
+// markWithoutResponse notes that the session's current busy period began as a
+// manual compaction or a shell command. noteRunningKind clears it once anything else runs. A
 // session still counted as running from a response that just finished keeps
 // that response's notification.
-func (s *Server) markCompactionOnly(sessionID string) {
+func (s *Server) markWithoutResponse(sessionID string) {
 	s.lastKnownMu.Lock()
 	defer s.lastKnownMu.Unlock()
 	if _, alreadyRunning := s.lastKnown[sessionID]; alreadyRunning {
 		return
 	}
-	if s.compactionOnly == nil {
-		s.compactionOnly = make(map[string]bool)
+	if s.withoutResponse == nil {
+		s.withoutResponse = make(map[string]bool)
 	}
-	s.compactionOnly[sessionID] = true
+	s.withoutResponse[sessionID] = true
 }
 
 // noteRunningKind is called whenever a session is seen running. A busy
-// period stays "compaction only" while a manual compaction is all that runs.
+// period stays "without response" while a manual compaction or a shell command
+// is all that runs.
 func (s *Server) noteRunningKind(sessionID string) {
-	if s.chatSender != nil && manualCompactionRunning(s.chatSender.Status(sessionID)) {
-		return
+	if s.chatSender != nil {
+		if status := s.chatSender.Status(sessionID); manualCompactionRunning(status) || status.BashOnly {
+			return
+		}
 	}
 	s.lastKnownMu.Lock()
-	delete(s.compactionOnly, sessionID)
+	delete(s.withoutResponse, sessionID)
 	s.lastKnownMu.Unlock()
 }
 
-// endedCompactionOnly reports, once, whether the busy period that just ended
-// was only a manual compaction: no response became ready, so there is
+// endedWithoutResponse reports, once, whether the busy period that just ended
+// was only a manual compaction or a shell command: no response became ready, so there is
 // nothing to notify about.
-func (s *Server) endedCompactionOnly(sessionID string) bool {
+func (s *Server) endedWithoutResponse(sessionID string) bool {
 	s.lastKnownMu.Lock()
 	defer s.lastKnownMu.Unlock()
-	only := s.compactionOnly[sessionID]
-	delete(s.compactionOnly, sessionID)
+	only := s.withoutResponse[sessionID]
+	delete(s.withoutResponse, sessionID)
 	return only
 }
 

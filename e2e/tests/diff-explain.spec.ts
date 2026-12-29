@@ -3,6 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { buildSession, uniqueSessionName, writeSession } from "../lib/sessions";
+import { api, removeServer, startQuietServer } from "../lib/machines";
 import { collapseScratchpad, expect, isMobileLayout, openCommandMenu, test } from "../lib/test";
 
 // WebKit's service worker can intercept a POST before page.route sees it.
@@ -119,4 +120,33 @@ test("selects an explanation model separately from the chat", async ({ page }) =
   const saved = page.waitForRequest((r) => r.method() === "POST" && new URL(r.url()).pathname === "/api/settings");
   await select.selectOption({ label: "Fast" });
   expect((await saved).postDataJSON()).toEqual({ settings: { [key]: "test/fast" } });
+});
+
+test("a model from an extension explains the file", async ({ page }, info) => {
+  const dir = mkdtempSync(join(tmpdir(), "pi-web-explain-ext-"));
+  const server = await startQuietServer(`agent-explain-${info.workerIndex}`);
+  try {
+    execFileSync("git", ["init", "-q"], { cwd: dir });
+    // The stub pi answers a one-shot prompt with this marker, and like the real
+    // one it exits when nothing loads the extension that has the model.
+    writeFileSync(join(dir, "trails.js"), "// [[title:It adds a trail.]]\n");
+    const saved = await api(server, "", "/api/settings", {
+      body: { settings: { "pi-web:v1:diff:explain-model": "ext/model" } },
+    });
+    expect(saved.ok).toBe(true);
+    const id = uniqueSessionName(info, "explain-ext");
+    writeSession(server.sessionsDir, id, buildSession({ cwd: dir }).entries);
+    await collapseScratchpad(page);
+    await page.goto(`${server.baseURL}/session?id=${encodeURIComponent(id)}`);
+    await page.locator("#tree-container .tree-node").first().waitFor({ state: "attached" });
+    await openCommandMenu(page, '[data-action="diff"]');
+    await page.locator('.diff-files-open[title="trails.js"]').click();
+    await page.locator(".diff-explain-actions").getByRole("button", { name: "Explain file" }).click();
+    const answer = page.getByRole("region", { name: "Explanation", exact: true });
+    await expect(answer.getByText("It adds a trail.", { exact: true })).toBeVisible();
+    await expect(answer.getByText("ext/model")).toBeVisible();
+  } finally {
+    await removeServer(server);
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

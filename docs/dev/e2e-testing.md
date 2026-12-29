@@ -139,6 +139,8 @@ or conflicting cases across every project:
 - `drafts.spec.ts` tests the btw window and the sidebar's delete on desktop layouts.
 - `sign-in.spec.ts` runs on every project, on its own server with a token, next to a
   second program on the same hostname that records the cookies it receives.
+- `previews.spec.ts` starts a small app and its own pi-web, whose previews listen 5 to
+  104 ports above it. It never uses Tailscale, because test servers run with `-host`.
 - `session-delete-confirm.spec.ts` drives the sidebar row menu on desktop
   layouts only; the mobile drawer uses the same components.
 
@@ -154,6 +156,8 @@ Each intentional skip carries a reason string, visible with
 3. Reserves a free port (`reservePort()`) and starts `pi-web -host 127.0.0.1` (the `-host` flag skips
    Tailscale auto-serve; auth is disabled).
 4. Prepends `e2e/lib/stub-pi/` to `PATH` so chat spawns the stub, never real pi.
+   Its `tailscale` keeps test servers away from the real one. It only answers
+   `serve status --json`, with `STUB_TAILSCALE_SERVE`.
 5. Writes `{ baseURL, sessionsDir, agentDir, pid }` to `e2e/.tmp/server.json`.
 
 The base fixture in `e2e/lib/test.ts` reads that file to set each test's
@@ -273,6 +277,12 @@ keys, so `e2e/lib/stub-pi/pi` answers the line-delimited JSON protocol:
   images replies `Stub reply: <prompt> (images: <mime>/<bytes>, …)` so specs
   can assert exactly which images pi received.
 
+As in pi since 0.86, `agent_end` carries the run's messages, the first one a system
+message whose `content` is a string. pi-web also starts pi without a session, for a
+title (`--model`, `--system-prompt`): `[[title:TEXT]]` in the user's message is then
+the answer. Models of the provider `ext` come from an extension: without `--extension` the
+stub exits like pi does for an unknown model. `title-model.spec.ts` uses both.
+
 `STUB_PI_START` in a server's environment makes its stub slow to start: a number of
 ms, or `held` until the spec calls `releaseStart(id)` (`e2e/lib/chat.ts`).
 `set_model` with the id `missing-model` fails like an unknown model.
@@ -306,6 +316,10 @@ never waits for.
   session file (`estimatedTokensAfter` only in the response and the event),
   `prompt` rejected meanwhile, a second `compact` cancelling the first, and
   `abort` cancelling it. pi's own error texts are used for failures.
+
+- `bash` / `abort_bash` → **really runs the command**, in the session's folder, as real
+  pi does (stdin closed, `bash_execution_update` events, one `bashExecution` entry,
+  written after a response that is going on). Use harmless commands only.
 
 `[[compact:…]]` markers change the next compaction. They are read from the
 custom instructions, else from the newest marker anywhere in the session file,
@@ -354,6 +368,12 @@ delivered once afterwards, "already compacted" and "nothing to compact" are
 classified, a compaction is refused during a run, and cancel stops one. It
 never touches `~/.pi` or a running pi-web. Run it when pi's compaction or RPC
 behaviour may have changed.
+
+## Shell command check (real pi)
+
+`e2e/bash/run.mjs` does the same for `!` commands: what the model gets to see, stopping,
+input, long output, and that nothing is left running when pi-web stops. Run it when pi's
+`bash` command may have changed: `make build && node e2e/bash/run.mjs`.
 
 ## Machine update check (real releases)
 
@@ -422,7 +442,12 @@ before you read a change in duration as a speed-up or a regression.
    when it turns idle, and the server refuses to archive or delete it (409).
    Use `writeIdleSession` unless the test is about that running state.
 
-6. Playwright cannot open an on-screen keyboard. `fakeVisualViewport(page)` (before
+6. A list that every client of a server shows (schedules, sidebar projects) changes
+   when another test adds or removes a row. The rows below move, and a click whose press
+   and release land on different elements is lost; a unique name does not help. Import
+   `testWithOwnServer` from `../lib/test` instead of `test`: it has the same fixtures, on
+   a server of its own per test.
+7. Playwright cannot open an on-screen keyboard. `fakeVisualViewport(page)` (before
    `goto`) and `setVisualViewport(page, { height, offsetTop, scale })` from
    `e2e/lib/keyboard.ts` report one to the page the way iOS does, so the real
    handler runs. Setting `--viewport-height` by hand would skip it.

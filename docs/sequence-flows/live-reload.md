@@ -177,6 +177,7 @@ A worker's run events recompute the status directly, so the sweeper is not what 
 | `status-delta` | `__all__` | `{"id": "abc", "running": true}` | Running status changes |
 | `chat-preview` | `sessID` | `{"content": "...", "done": false}` | Best-effort browser chat preview |
 | `compaction` | `sessID` | `{"state": "running"\|"done"\|"failed"\|"cancelled", "reason", "kind", …}` | A compaction started or ended. The page refreshes `/api/worker-status` (the source of truth) and never reloads entries for it; the `compaction` entry arrives through `reload`. See [compaction.md](./compaction.md) |
+| `bash` | `sessID` | `[{"command", "state", "output", "startedAt", …}]` | A `!` command started, has new output, or ended. Commands that are not in the session file yet; see [user-commands.md](./user-commands.md) |
 | `run` | `sessID` | `{"state": "running"\|"idle", "tool": "bash"}` | pi-web worker run started, moved to a tool, or settled; consumed by a terminal `pi` ([web-to-terminal.md](./web-to-terminal.md)). On a start or end the page also refreshes `/api/worker-status` at once instead of at its next 1.5 s poll; it never triggers a reload or catch-up |
 
 ### Browser Handling

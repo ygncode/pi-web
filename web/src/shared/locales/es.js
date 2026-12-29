@@ -545,6 +545,44 @@ export default {
     '/reload no puede llevar adjuntos. Elimínalos o envíalos primero.',
   'composer.reloaded': 'Recargado: esta sesión ahora usa la configuración actual de pi.',
   'composer.reloadBlocked': 'Espera a que termine la respuesta actual y luego recarga.',
+  'command.mode': 'Se ejecuta como comando.',
+  'command.modeShared': 'pi verá la salida con tu próximo mensaje.',
+  'command.modeNotShared': 'pi no la verá.',
+  'command.sendAsMessage': 'Enviar como mensaje',
+  'command.messageMode': 'Se envía como mensaje. No se ejecuta.',
+  'command.changeToCommand': 'Cambiar a comando',
+  'command.mayHaveRun':
+    'No llegó ninguna respuesta. Es posible que esto ya se haya ejecutado: compruébalo primero.',
+  'command.run': 'Ejecutar comando',
+  'command.status': 'comando en ejecución',
+  'command.running': 'Ejecutando…',
+  'command.stop': 'Detener comando',
+  'command.stopShort': 'Detener',
+  'command.stopping': 'Deteniendo…',
+  'command.stopped': 'Detenido',
+  'command.stoppedBeforeStart': 'Detenido antes de iniciarse',
+  'command.stopFailed': 'No se pudo detener el comando: {error}',
+  'command.exitCode': 'Código de salida {code}',
+  'command.failed': 'No se pudo ejecutar el comando: {error}',
+  'command.noOutput': 'Sin salida',
+  'command.notShared': 'pi no ve esto',
+  'command.showEarlier': 'Mostrar líneas anteriores ({count})',
+  'command.showAll': 'Mostrar toda la salida',
+  'command.showLess': 'Mostrar menos',
+  'command.truncated': 'Solo se conservó el final de la salida.',
+  'command.truncatedWithPath': 'Solo se conservó el final de la salida. Salida completa: {path}',
+  'command.truncatedWithError':
+    'Solo se conservó el final de la salida. No se pudo guardar el resto: {error}',
+  'command.noAttachments':
+    'Un comando no puede llevar archivos adjuntos. Quítalos o envíalo como mensaje.',
+  'command.alreadyRunning': 'Ya hay un comando en ejecución. Detenlo primero.',
+  'command.blockedCompacting':
+    'Se está compactando el contexto. Ejecuta el comando cuando termine.',
+  'command.blockedExternal':
+    'Esta sesión se está ejecutando en una terminal. Ejecuta el comando allí o cuando termine esa ejecución.',
+  'command.needsUpdate':
+    'Esta máquina necesita una versión más reciente de pi-web para ejecutar comandos. Actualízala primero.',
+  'command.blocksThis': 'Hay un comando en ejecución. Detenlo o espera a que termine.',
   'composer.compactCannotCancel':
     'Esta versión de pi no puede cancelar una compactación (se necesita pi 0.85.0 o posterior). Terminará por sí sola.',
   'composer.queuedBehindCompaction':
@@ -631,7 +669,7 @@ export default {
   'settings.diffReview': 'Revisión del diff',
   'settings.explanationModel': 'Modelo para explicaciones',
   'settings.explanationModelHint':
-    'Explicar solo envía los cambios mostrados o las líneas marcadas cuando lo pides. Nunca envía tu chat. Los modelos que requieren una extensión no están disponibles.',
+    'Explicar solo envía los cambios mostrados o las líneas marcadas cuando lo pides. Nunca envía tu chat.',
   'settings.explanationChatModel': 'Modelo del chat',
   'settings.sessionTitles': 'Títulos de sesión',
   'settings.autoTitle': 'Generar títulos automáticamente',
@@ -721,6 +759,33 @@ export default {
   'settings.catWakeupHint': 'Cuándo el gato te deja volver.',
   'settings.catSleep': 'Recordatorio de sueño (minutos)',
   'settings.catSleepHint': 'Cuánto tiempo permanece el gato somnoliento antes de bloquear.',
+
+  'previews.title': 'Vista previa',
+  'previews.name': 'Vista previa de aplicaciones en ejecución',
+  'previews.hint':
+    'Abre en tu navegador una aplicación que se ejecuta en el mismo equipo que pi-web, como un servidor de desarrollo.',
+  'previews.access':
+    'Se abre en todos tus dispositivos, pero solo dentro de tu red de Tailscale y solo si has iniciado sesión en pi-web.',
+  'previews.localOnly':
+    'Se abre solo en ese equipo. Tus otros dispositivos necesitan Tailscale y un token de acceso.',
+  'previews.openNow': 'Abiertas ahora',
+  'previews.empty':
+    'Aún no hay vistas previas. Introduce el puerto en el que se ejecuta tu aplicación.',
+  'previews.port': 'Puerto',
+  'previews.add': 'Añadir',
+  'previews.untitled': 'Aplicación en el puerto {port}',
+  'previews.running': 'En ejecución en el puerto {port}',
+  'previews.stopped': 'No está en ejecución, puerto {port}',
+  'previews.open': 'Abrir',
+  'previews.openNamed': 'Abrir {name}',
+  'previews.close': 'Cerrar',
+  'previews.closeNamed': 'Cerrar {name}',
+  'previews.closeAll': 'Cerrar todas',
+  'previews.errorOff': 'Las vistas previas están desactivadas.',
+  'previews.errorBadPort': 'Introduce un puerto entre 1 y 65535.',
+  'previews.errorOwnPort': 'Este puerto pertenece a pi-web. Introduce el puerto de tu aplicación.',
+  'previews.errorNoPort': 'Hay demasiadas vistas previas abiertas. Cierra una primero.',
+  'previews.errorAddress': 'Tailscale no pudo asignar una dirección a esta aplicación: {error}',
 
   'settings.mcpServers': 'Servidores MCP',
   'settings.mcpIntro':
@@ -888,6 +953,13 @@ export default {
   'version.sessionsStopped': 'Sesiones en ejecución que se detendrán: {count}.',
   'version.sessionsUnknown':
     'No se pudo comprobar si hay sesiones en ejecución. Las que estén en ejecución se detendrán.',
+  'version.terminalsEnded': 'Terminales abiertas que se cerrarán: {count}.',
+  'version.terminalsUnknown':
+    'No se pudo comprobar si hay terminales abiertas. Las que estén abiertas se cerrarán.',
+  'version.terminalOpened':
+    'No se actualizó: mientras tanto se abrió una terminal. Vuelve a actualizar para cerrarla.',
+  'version.installedTerminalOpened':
+    '{version} está instalada, pero pi-web no se reinició: mientras tanto se abrió una terminal. Al reiniciar, se cerrará.',
   'version.noService':
     'pi-web no se ejecuta como servicio. Tras el reinicio, permanecerá apagado hasta que vuelvas a iniciarlo en su máquina.',
   'version.serviceUnknown':

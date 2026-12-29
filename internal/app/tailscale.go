@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -35,6 +36,13 @@ func tailscaleCLI() (string, error) {
 	return "", fmt.Errorf("tailscale CLI not found in PATH or common install locations")
 }
 
+// tailscaleCommand ends with ctx, even if a process it started keeps its output open.
+func tailscaleCommand(ctx context.Context, bin string, args ...string) *exec.Cmd {
+	cmd := exec.CommandContext(ctx, bin, args...)
+	cmd.WaitDelay = 200 * time.Millisecond
+	return cmd
+}
+
 // tailscaleSelfDNS returns the Tailscale MagicDNS name for this node
 // (e.g. "personal-laptop.tail9f98d.ts.net"). Returns an error if the
 // tailscale CLI is unavailable, the node is not connected, or MagicDNS is off.
@@ -45,7 +53,7 @@ func tailscaleSelfDNS(ctx context.Context) (string, error) {
 	}
 	cmdCtx, cancel := context.WithTimeout(ctx, tailscaleCommandTimeout)
 	defer cancel()
-	out, err := exec.CommandContext(cmdCtx, bin, "status", "--json").Output()
+	out, err := tailscaleCommand(cmdCtx, bin, "status", "--json").Output()
 	if err != nil {
 		return "", fmt.Errorf("tailscale status failed: %w", err)
 	}
@@ -72,6 +80,9 @@ func tailscaleSelfDNS(ctx context.Context) (string, error) {
 	}
 	return name, nil
 }
+
+// errServeRuleConflict is wrapped by errors about a port another program uses.
+var errServeRuleConflict = errors.New("not overwriting it")
 
 type serveRuleState int
 
@@ -103,18 +114,37 @@ func configureTailscaleServe(ctx context.Context, port string) (string, bool, er
 	case serveRuleSame:
 		return url, true, nil
 	case serveRuleConflict:
-		return "", false, fmt.Errorf("tailscale HTTPS port %s is already configured for another service; not overwriting it. To replace it, run: tailscale serve --bg --https=%s %s", port, port, target)
+		return "", false, fmt.Errorf("tailscale HTTPS port %s is already configured for another service; %w. To replace it, run: tailscale serve --bg --https=%s %s", port, errServeRuleConflict, port, target)
 	}
 
 	cmdCtx, cancel := context.WithTimeout(ctx, tailscaleCommandTimeout)
 	defer cancel()
-	cmd := exec.CommandContext(cmdCtx, bin, "serve", "--bg", "--https="+port, target)
+	cmd := tailscaleCommand(cmdCtx, bin, "serve", "--bg", "--https="+port, target)
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
 	if err := cmd.Run(); err != nil {
 		return "", false, fmt.Errorf("tailscale serve failed: %w", err)
 	}
 	return url, true, nil
+}
+
+// removeTailscaleServe takes back what configureTailscaleServe published on port.
+// A rule that belongs to another program stays.
+func removeTailscaleServe(ctx context.Context, port string) error {
+	bin, err := tailscaleCLI()
+	if err != nil {
+		return err
+	}
+	state, err := tailscaleServeRuleState(ctx, bin, port, "http://127.0.0.1:"+port)
+	if err != nil || state != serveRuleSame {
+		return err
+	}
+	cmdCtx, cancel := context.WithTimeout(ctx, tailscaleCommandTimeout)
+	defer cancel()
+	if out, err := tailscaleCommand(cmdCtx, bin, "serve", "--https="+port, "off").CombinedOutput(); err != nil {
+		return fmt.Errorf("tailscale serve off failed: %w: %s", err, strings.TrimSpace(string(out)))
+	}
+	return nil
 }
 
 // tailscaleServeConfig is the subset of `tailscale serve status --json`
@@ -134,16 +164,24 @@ type tailscaleServeConfig struct {
 	} `json:"Web"`
 }
 
-func tailscaleServeRuleState(ctx context.Context, bin, port, target string) (serveRuleState, error) {
+func readTailscaleServeConfig(ctx context.Context, bin string) (tailscaleServeConfig, error) {
+	var cfg tailscaleServeConfig
 	cmdCtx, cancel := context.WithTimeout(ctx, tailscaleCommandTimeout)
 	defer cancel()
-	out, err := exec.CommandContext(cmdCtx, bin, "serve", "status", "--json").Output()
+	out, err := tailscaleCommand(cmdCtx, bin, "serve", "status", "--json").Output()
 	if err != nil {
-		return serveRuleMissing, fmt.Errorf("tailscale serve status failed: %w", err)
+		return cfg, fmt.Errorf("tailscale serve status failed: %w", err)
 	}
-	var cfg tailscaleServeConfig
 	if err := json.Unmarshal(out, &cfg); err != nil {
-		return serveRuleMissing, fmt.Errorf("parse tailscale serve status: %w", err)
+		return cfg, fmt.Errorf("parse tailscale serve status: %w", err)
+	}
+	return cfg, nil
+}
+
+func tailscaleServeRuleState(ctx context.Context, bin, port, target string) (serveRuleState, error) {
+	cfg, err := readTailscaleServeConfig(ctx, bin)
+	if err != nil {
+		return serveRuleMissing, err
 	}
 
 	claimed := false

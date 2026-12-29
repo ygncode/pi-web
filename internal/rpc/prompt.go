@@ -3,11 +3,14 @@ package rpc
 import (
 	"bufio"
 	"context"
+	_ "embed"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 	"time"
 )
@@ -16,57 +19,47 @@ import (
 type PromptOpts struct {
 	// Message is the user prompt to send.
 	Message string
-	// Model is a "provider/id" (optionally ":thinking") pattern, or "" for pi's
-	// default model.
+	// Model is "provider/id", or "" for pi's default model. It does not think.
 	Model string
 	// SystemPrompt overrides pi's default coding-assistant system prompt.
 	SystemPrompt string
-	// Isolated runs from a temporary cwd with only built-in providers and
-	// models.json. It waits for the RPC turn to settle after acknowledgment.
-	Isolated bool
 }
 
+var errPiExited = errors.New("pi exited before the model had answered")
+
+//go:embed models_only.ts
+var modelsOnlyExtension []byte
+
 // OneShotPrompt spawns an ephemeral, tool-less `pi --mode rpc`, sends a single
-// prompt, accumulates the assistant's reply text, and tears the subprocess
-// down. It is the structured-RPC analogue of OneShot for sessionless
-// completions (e.g. generating a session title) and never writes to the
-// sessions directory.
+// prompt, returns the assistant's reply text, and tears the subprocess down. It
+// is the structured-RPC analogue of OneShot for sessionless completions (e.g.
+// generating a session title) and never writes to the sessions directory.
 //
-// The flags matter:
-//   - --no-session       ephemeral; nothing is persisted to the sessions dir.
-//   - --no-tools         single non-agentic turn (no tool loop).
-//   - --no-extensions    skip extension discovery / UI noise.
-//   - --no-context-files don't load AGENTS.md/CLAUDE.md into the prompt.
-func OneShotPrompt(ctx context.Context, opts PromptOpts) (string, error) {
+// The model may come from one of the user's extensions, but nothing else of them
+// may take part: they could add tools or act on the prompt. So pi loads only
+// models_only.ts, which lets them register models. pi runs in a temporary
+// directory, so nothing of a project is loaded.
+func OneShotPrompt(ctx context.Context, opts PromptOpts) (reply string, err error) {
 	if strings.TrimSpace(opts.Message) == "" {
 		return "", errors.New("prompt message is empty")
 	}
-	piPath, err := exec.LookPath("pi")
-	if err != nil {
+	if _, err := exec.LookPath("pi"); err != nil {
 		return "", fmt.Errorf("pi executable not found: %w", err)
 	}
+	dir, err := os.MkdirTemp("", "pi-web-prompt-")
+	if err != nil {
+		return "", err
+	}
+	defer os.RemoveAll(dir)
+	extension := filepath.Join(dir, "models-only.ts")
+	if err := os.WriteFile(extension, modelsOnlyExtension, 0o600); err != nil {
+		return "", err
+	}
 
-	args := []string{"--mode", "rpc", "--no-session", "--no-tools", "--no-context-files", "--no-extensions"}
-	var cwd string
-	if opts.Isolated {
-		cwd, err = os.MkdirTemp("", "pi-web-explain-")
-		if err != nil {
-			return "", err
-		}
-		defer os.RemoveAll(cwd)
-		args = append(args, "--no-skills", "--no-prompt-templates", "--thinking", "off")
-		// Older Pi has no built-in MCP support and rejects --no-mcp.
-		// --version exits before loading models or extensions (unlike --help).
-		probe := exec.CommandContext(ctx, piPath, "--version")
-		probe.Dir = cwd
-		if out, err := probe.Output(); err == nil {
-			var major, minor, patch int
-			version := strings.TrimPrefix(strings.TrimSpace(string(out)), "v")
-			if n, _ := fmt.Sscanf(version, "%d.%d.%d", &major, &minor, &patch); n == 3 &&
-				(major > 1 || major == 1 && (minor > 0 || patch >= 4)) {
-				args = append(args, "--no-mcp")
-			}
-		}
+	args := []string{
+		"--mode", "rpc", "--no-session", "--no-tools",
+		"--no-extensions", "--extension", extension, // also turns off pi's own MCP support
+		"--no-context-files", "--no-skills", "--no-prompt-templates", "--thinking", "off",
 	}
 	if strings.TrimSpace(opts.Model) != "" {
 		args = append(args, "--model", opts.Model)
@@ -75,8 +68,10 @@ func OneShotPrompt(ctx context.Context, opts PromptOpts) (string, error) {
 		args = append(args, "--system-prompt", opts.SystemPrompt)
 	}
 
-	cmd := exec.CommandContext(ctx, piPath, args...)
-	cmd.Dir = cwd
+	cmd := exec.CommandContext(ctx, "pi", args...)
+	cmd.Dir = dir
+	// A process that an extension started may keep stderr open after pi is gone.
+	cmd.WaitDelay = time.Second
 	stdin, err := cmd.StdinPipe()
 	if err != nil {
 		return "", err
@@ -85,29 +80,32 @@ func OneShotPrompt(ctx context.Context, opts PromptOpts) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	var stderrBuf strings.Builder
+	cmd.Stderr = &stderrBuf
+
 	if err := cmd.Start(); err != nil {
 		return "", err
 	}
 	// Keep stdin open for the lifetime of the call: closing it early makes pi
-	// shut down before the turn runs. We close it in the teardown below.
+	// shut down before the turn runs.
 	defer func() {
 		_ = stdin.Close()
-		if cmd.Process != nil {
-			_ = cmd.Process.Kill()
-		}
+		_ = cmd.Process.Kill()
 		_ = cmd.Wait()
+		if errors.Is(err, errPiExited) {
+			err = fmt.Errorf("%w (stderr: %q)", err, stderrBuf.String())
+		}
 	}()
 
-	reqID := fmt.Sprintf("title-%d", time.Now().UnixNano())
+	reqID := fmt.Sprintf("prompt-%d", time.Now().UnixNano())
 	promptCmd := map[string]any{
 		"id":                reqID,
 		"type":              "prompt",
 		"message":           opts.Message,
 		"streamingBehavior": "steer",
 	}
-	if err := WriteCommand(stdin, promptCmd); err != nil {
-		return "", err
-	}
+	// pi may already have exited over its arguments; reading its output tells.
+	_ = WriteCommand(stdin, promptCmd)
 
 	type result struct {
 		text string
@@ -115,83 +113,70 @@ func OneShotPrompt(ctx context.Context, opts PromptOpts) (string, error) {
 	}
 	resCh := make(chan result, 1)
 	go func() {
-		scanner := bufio.NewScanner(stdout)
-		scanner.Buffer(make([]byte, 0, 64*1024), 16*1024*1024)
-		var text string
-		var replyErr error
-		for scanner.Scan() {
-			line := strings.TrimSpace(scanner.Text())
-			if line == "" || line[0] != '{' {
-				continue
-			}
-			var probe struct {
-				Type      string `json:"type"`
-				ID        string `json:"id"`
-				OK        *bool  `json:"success"`
-				WillRetry *bool  `json:"willRetry"`
-				Aborted   bool   `json:"aborted"`
-				Data      struct {
-					Disposition string `json:"disposition"`
-				} `json:"data"`
-			}
-			if err := json.Unmarshal([]byte(line), &probe); err != nil {
-				continue
-			}
-			switch probe.Type {
-			case "agent_end":
-				text, replyErr = assistantTextFromAgentEnd(line)
-				// Older pi versions did not send willRetry or agent_settled.
-				if opts.Isolated && probe.WillRetry == nil {
-					resCh <- result{text: text, err: replyErr}
-					return
-				}
-			case "agent_settled":
-				if opts.Isolated {
-					if probe.Aborted {
-						replyErr = errors.New("pi aborted the prompt")
-					}
-					resCh <- result{text: text, err: replyErr}
-					return
-				}
-			case "response":
-				if probe.ID != reqID {
-					continue
-				}
-				if opts.Isolated {
-					// Modern pi acknowledges the prompt before it settles.
-					if (probe.OK == nil || *probe.OK) && probe.Data.Disposition != "handled" {
-						continue
-					}
-					resCh <- result{err: errors.New("pi did not start the prompt")}
-					return
-				}
-				resCh <- result{text: text}
-				return
-			}
-		}
-		if err := scanner.Err(); err != nil {
-			resCh <- result{err: err}
-			return
-		}
-		resCh <- result{err: errors.New("pi closed stdout without finishing the prompt")}
+		text, err := readPromptReply(stdout, reqID)
+		resCh <- result{text, err}
 	}()
 
 	select {
 	case r := <-resCh:
-		if err := ctx.Err(); err != nil {
-			return "", err
+		if ctx.Err() != nil {
+			return "", ctx.Err()
 		}
-		if r.err != nil {
-			return "", r.err
-		}
-		return strings.TrimSpace(r.text), nil
+		return strings.TrimSpace(r.text), r.err
 	case <-ctx.Done():
 		return "", ctx.Err()
 	}
 }
 
+// readPromptReply reads pi's events until the run has settled. pi's response
+// only says that it accepted the prompt; the model answers later. An agent_end
+// can be followed by another one when pi tries again, so the last one counts.
+func readPromptReply(stdout io.Reader, reqID string) (string, error) {
+	scanner := bufio.NewScanner(stdout)
+	scanner.Buffer(make([]byte, 0, 64*1024), 16*1024*1024)
+	var text string
+	replyErr := errors.New("pi settled without an answer")
+	for scanner.Scan() {
+		line := scanner.Text()
+		var event struct {
+			Type    string `json:"type"`
+			ID      string `json:"id"`
+			Success bool   `json:"success"`
+			Error   string `json:"error"`
+			Data    struct {
+				Disposition string `json:"disposition"`
+			} `json:"data"`
+		}
+		if err := json.Unmarshal([]byte(line), &event); err != nil {
+			continue
+		}
+		switch event.Type {
+		case "response":
+			if event.ID != reqID {
+				continue
+			}
+			if !event.Success {
+				return "", fmt.Errorf("pi refused the prompt: %s", event.Error)
+			}
+			if event.Data.Disposition == "handled" {
+				return "", errors.New("an extension took the prompt")
+			}
+		case "agent_end":
+			text, replyErr = assistantTextFromAgentEnd(line)
+		case "agent_settled":
+			return text, replyErr
+		}
+	}
+	if err := scanner.Err(); err != nil {
+		return "", err
+	}
+	return "", errPiExited
+}
+
 // assistantTextFromAgentEnd pulls the final assistant text out of an agent_end
 // event line: messages[last assistant].content[] joined over type=="text".
+// Content stays raw until then: pi 0.86.0 and newer put a system message first,
+// whose content is a string.
 func assistantTextFromAgentEnd(line string) (string, error) {
 	var ev struct {
 		Messages []struct {

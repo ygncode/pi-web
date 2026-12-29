@@ -87,11 +87,12 @@ export function persistBtwResize(
   if (!windowImpl.ResizeObserver) return null;
   let raf = 0;
   const observer = new windowImpl.ResizeObserver(() => {
-    // The on-screen keyboard caps the height for as long as it is open.
-    if (root.ownerDocument.documentElement.classList.contains('pi-keyboard-open')) return;
     if (raf) windowImpl.cancelAnimationFrame?.(raf);
     raf = windowImpl.requestAnimationFrame
       ? windowImpl.requestAnimationFrame(() => {
+          // The on-screen keyboard caps the height for as long as it is open. It can
+          // open between the resize and this frame, so ask when measuring.
+          if (root.ownerDocument.documentElement.classList.contains('pi-keyboard-open')) return;
           // A closed or removed window measures 0 × 0.
           if (!root.offsetWidth) return;
           saveGeometry({ width: root.offsetWidth, height: root.offsetHeight });

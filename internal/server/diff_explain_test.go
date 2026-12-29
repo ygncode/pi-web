@@ -81,7 +81,7 @@ func TestDiffExplainOnlyCallsTheModelForValidPosts(t *testing.T) {
 				}
 				return
 			}
-			if calls != before+1 || last.Model != "test-provider/chat-model" || !last.Isolated {
+			if calls != before+1 || last.Model != "test-provider/chat-model" {
 				t.Fatalf("unexpected model request: %d calls, %+v", calls, last)
 			}
 			var sent diffExplainRequest

@@ -122,7 +122,7 @@ func (s *Server) handleDiffExplain(w http.ResponseWriter, r *http.Request) {
 	defer cancel()
 	text, err := explainDiffCall(ctx, rpc.PromptOpts{
 		Message: "Explain this excerpt from a diff:\n" + string(data),
-		Model:   model, SystemPrompt: explainSystemPrompt, Isolated: true,
+		Model:   model, SystemPrompt: explainSystemPrompt,
 	})
 	if err != nil || strings.TrimSpace(text) == "" {
 		if r.Context().Err() != nil {

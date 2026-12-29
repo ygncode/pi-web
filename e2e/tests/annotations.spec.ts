@@ -3,7 +3,7 @@ import {
   buildSession,
   realWorkingDir,
   uniqueSessionName,
-  writeSession,
+  writeIdleSession,
 } from "../lib/sessions";
 
 // The SPA renders the session view asynchronously. Wait until runSessionApp has
@@ -43,6 +43,9 @@ async function collapseRightSidebar(page: import("@playwright/test").Page) {
  * Select a word inside the first assistant message and fire mouseup so the
  * annotation popover appears, then save a note. Selection is built in-page for
  * cross-browser determinism (no flaky mouse-drag coordinates).
+ *
+ * Needs an idle session (writeIdleSession): when a just-written one stops counting as
+ * running, the page shifts and the Comment button moves away from the click.
  */
 async function annotateFirstMessage(
   page: import("@playwright/test").Page,
@@ -89,7 +92,7 @@ test.describe("annotations", () => {
   }, testInfo) => {
     const { entries } = buildSession({ cwd: realWorkingDir() });
     const name = uniqueSessionName(testInfo, "ann");
-    const id = writeSession(sessionsDir, name, entries);
+    const id = writeIdleSession(sessionsDir, name, entries);
 
     await page.goto(`/session?id=${encodeURIComponent(id)}`);
 
@@ -137,7 +140,7 @@ test.describe("annotations", () => {
       },
     });
     const name = uniqueSessionName(testInfo, "ann");
-    const id = writeSession(sessionsDir, name, entries);
+    const id = writeIdleSession(sessionsDir, name, entries);
 
     await page.goto(`/session?id=${encodeURIComponent(id)}`);
     await openRightSidebar(page);
@@ -184,7 +187,7 @@ test.describe("annotations", () => {
   test("delete a note", async ({ page, sessionsDir }, testInfo) => {
     const { entries } = buildSession({ cwd: realWorkingDir() });
     const name = uniqueSessionName(testInfo, "ann");
-    const id = writeSession(sessionsDir, name, entries);
+    const id = writeIdleSession(sessionsDir, name, entries);
 
     await page.goto(`/session?id=${encodeURIComponent(id)}`);
     await annotateFirstMessage(page, "remove me");
@@ -207,7 +210,7 @@ test.describe("annotations", () => {
   }, testInfo) => {
     const { entries } = buildSession({ cwd: realWorkingDir() });
     const name = uniqueSessionName(testInfo, "ann");
-    const id = writeSession(sessionsDir, name, entries);
+    const id = writeIdleSession(sessionsDir, name, entries);
 
     await page.goto(`/session?id=${encodeURIComponent(id)}`);
 
@@ -229,7 +232,7 @@ test.describe("annotations", () => {
   }, testInfo) => {
     const { entries } = buildSession({ cwd: realWorkingDir() });
     const name = uniqueSessionName(testInfo, "ann");
-    const id = writeSession(sessionsDir, name, entries);
+    const id = writeIdleSession(sessionsDir, name, entries);
 
     await page.goto(`/session?id=${encodeURIComponent(id)}`);
 
