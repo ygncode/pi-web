@@ -149,6 +149,24 @@ describe('setupDoneCue', () => {
     expect(page.announce).toHaveBeenCalledOnce();
   });
 
+  it('lets the push sound when the page could not', async () => {
+    const page = setup();
+    page.announce.mockResolvedValue(false);
+    await page.cue.runDone();
+    expect(page.push().announced).toBe(false);
+  });
+
+  it('is silent when its page goes away while it looks for a subscription', async () => {
+    for (const subscribed of [true, false]) {
+      const page = setup({ subscribed, looks: false });
+      const done = page.cue.runDone();
+      page.cue.dispose();
+      await done;
+      await vi.advanceTimersByTimeAsync(PUSH_WAIT_MS);
+      expect(page.announce).not.toHaveBeenCalled();
+    }
+  });
+
   it('is silent once its page is gone', async () => {
     const page = setup();
     page.user.looks = false;
@@ -166,9 +184,12 @@ describe('setupDoneCue', () => {
     expect(seen).not.toHaveBeenCalled();
     user.looks = true;
     windowImpl.dispatchEvent(new Event('focus'));
-    expect(seen).toHaveBeenCalledOnce();
+    expect(seen).toHaveBeenCalledTimes(1);
+    documentImpl.dispatchEvent(new Event('visibilitychange'));
+    expect(seen).toHaveBeenCalledTimes(2);
     cue.dispose();
     documentImpl.dispatchEvent(new Event('visibilitychange'));
-    expect(seen).toHaveBeenCalledOnce();
+    windowImpl.dispatchEvent(new Event('focus'));
+    expect(seen).toHaveBeenCalledTimes(2);
   });
 });

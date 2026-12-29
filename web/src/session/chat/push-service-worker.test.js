@@ -298,6 +298,23 @@ describe('push service worker notifications', () => {
       expect(worker.notifications[0].options.silent).toBe(true);
     });
 
+    it('is not silent for hours after the clock was set back', async () => {
+      const worker = loadServiceWorker();
+      await push(worker, own('a'));
+      later(-3600);
+      await push(worker, own('b'));
+      expect(worker.notifications.at(-1).options.silent).toBe(false);
+    });
+
+    it('does not bring a dismissed notification back', async () => {
+      const worker = loadServiceWorker();
+      await push(worker, own('a'));
+      await push(worker, own('b'));
+      worker.shown.length = 0;
+      await see(worker, '', 'a');
+      expect(worker.shown).toEqual([]);
+    });
+
     it('leaves scheduled runs out of the count', async () => {
       const worker = loadServiceWorker();
       await push(worker, own('a'));
