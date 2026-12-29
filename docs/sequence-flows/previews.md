@@ -9,6 +9,7 @@ Browser ──> https://mini….ts.net:31420 ──> Tailscale Serve ──> 127
             own port, so own origin                            checks, removes credentials
 ```
 
+Archiving or deleting a session closes the previews it opened.
 pi-web neither starts nor supervises apps. A stopped app answers 502 until it runs again.
 
 ## Addresses
@@ -18,13 +19,30 @@ pi-web neither starts nor supervises apps. A stopped app answers 502 until it ru
   pi-web. It keeps that port, because the browser stores an app's data per port.
 - The port listens on `127.0.0.1` only. With a token and Tailscale it is also
   published with `tailscale serve`, like pi-web itself, and taken back when the
-  preview is closed or pi-web stops. A port that Tailscale already uses for another
-  program is skipped. Nothing is ever public.
-- After a crash the address is still published. The next start uses the same port
-  again, or takes the address back if another program has the port now.
-- The list and the switch are kept in `~/.pi/agent/pi-web/previews.json`. The
-  development server keeps none, because it shares that folder.
-- Archiving or deleting a session closes the previews it opened.
+  preview is closed or pi-web stops. Nothing is ever public.
+- **pi-web only takes back what it published.** The port is saved in the list
+  `published` before it is published, and leaves it only once Tailscale has taken the
+  address back. A port with a rule that is not in that list is skipped, also when the
+  rule has the same target.
+- The list, the switch and the published ports are kept in
+  `~/.pi/agent/pi-web/previews.json`; the development server has `previews-dev.json`.
+
+## Tailscale may be slow or fail
+
+`preview/manager.go` keeps two things apart. Opening and closing on this computer
+happens at once, under `mu`. A single worker then brings the tailnet in line and never
+holds `mu` while it talks to Tailscale. So:
+
+- Off and Close save first and end the pass-through at once, WebSockets included. The
+  address leads nowhere until it is taken back.
+- The list, archiving a session and the start of pi-web do not wait for Tailscale. Only
+  Open waits, because it returns the address.
+- What could not be taken back is tried again every 30 seconds, and by the next start,
+  also when previews are off, the token is gone or pi-web is headless.
+- pi-web takes addresses back for at most 5 seconds when it stops.
+- Without a token, no preview uses a port that an earlier run published until that is
+  taken back. Tailscale passes the `Host` header on, so others in the tailnet could
+  claim to be on this computer.
 
 ## Security
 

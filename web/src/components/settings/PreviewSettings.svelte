@@ -19,6 +19,16 @@
   let error = $state('');
   let busy = $state(false);
   let port = $state('');
+  const errorKeys = {
+    off: 'previews.errorOff',
+    bad_port: 'previews.errorBadPort',
+    own_port: 'previews.errorOwnPort',
+    no_port: 'previews.errorNoPort',
+    address: 'previews.errorAddress',
+  };
+  const textOf = (err) =>
+    errorKeys[err.code] ? t(errorKeys[err.code], { error: err.message }) : err.message;
+
   // A list requested before a change must not replace the one after it.
   let changes = 0;
 
@@ -30,7 +40,7 @@
       if (before === changes) current = loaded;
       if (before === changes && !busy) error = '';
     } catch (err) {
-      if (!current) error = err.message;
+      if (!current) error = textOf(err);
     }
   }
 
@@ -44,7 +54,7 @@
       onSaved();
       return true;
     } catch (err) {
-      error = err.message;
+      error = textOf(err);
       return false;
     } finally {
       changes++;

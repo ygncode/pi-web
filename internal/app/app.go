@@ -17,7 +17,6 @@ import (
 	"pi-web/internal/agentdir"
 	"pi-web/internal/auth"
 	"pi-web/internal/frontend"
-	"pi-web/internal/preview"
 	"pi-web/internal/rpc"
 	"pi-web/internal/server"
 	"pi-web/internal/sessions"
@@ -215,15 +214,18 @@ func Main(version string) {
 	}
 	defer releaseStateFile()
 	srv.ResumeMachineUpdate()
-	var previews *preview.Manager
+	previews := newPreviews(agentDir, *port, developmentMode, tailscaleServe, authMiddleware, pages)
+	if err := previews.Restore(); err != nil {
+		fmt.Fprintf(os.Stderr, "previews: %v\n", err)
+	}
 	if !*headless {
-		previews = newPreviews(agentDir, *port, developmentMode, tailscaleServe, authMiddleware, pages)
 		srv.SetPreviews(previews)
-		go func() {
-			if err := previews.Restore(context.Background()); err != nil {
-				fmt.Fprintf(os.Stderr, "previews: %v\n", err)
-			}
-		}()
+	} else if previews.IsOn() {
+		// There is no page to open or close one, but an earlier run with pages
+		// may have left addresses.
+		if err := previews.Switch(false); err != nil {
+			fmt.Fprintf(os.Stderr, "previews: %v\n", err)
+		}
 	}
 
 	if *open {
@@ -257,14 +259,15 @@ func Main(version string) {
 		cancelCtx()
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
-		_ = httpServer.Shutdown(shutdownCtx)
-		if previews != nil {
-			previewCtx, cancelPreviews := context.WithTimeout(context.Background(), 5*time.Second)
-			defer cancelPreviews()
-			if err := previews.Shutdown(previewCtx); err != nil {
+		previewsClosed := make(chan struct{})
+		go func() {
+			defer close(previewsClosed)
+			if err := previews.Shutdown(shutdownCtx); err != nil {
 				fmt.Fprintf(os.Stderr, "previews: %v\n", err)
 			}
-		}
+		}()
+		_ = httpServer.Shutdown(shutdownCtx)
+		<-previewsClosed
 		srv.Shutdown()
 		_ = manager.Close()
 		releaseStateFile()

@@ -636,6 +636,12 @@ export default {
   'previews.close': 'Tutup',
   'previews.closeNamed': 'Tutup {name}',
   'previews.closeAll': 'Tutup semua',
+  'previews.errorOff': 'Pratinjau dinonaktifkan.',
+  'previews.errorBadPort': 'Masukkan port antara 1 dan 65535.',
+  'previews.errorOwnPort': 'Port ini milik pi-web. Masukkan port aplikasi Anda.',
+  'previews.errorNoPort':
+    'Terlalu banyak pratinjau yang terbuka. Tutup salah satu terlebih dahulu.',
+  'previews.errorAddress': 'Tailscale tidak dapat memberikan alamat untuk aplikasi ini: {error}',
 
   'settings.mcpServers': 'Server MCP',
   'settings.mcpIntro':

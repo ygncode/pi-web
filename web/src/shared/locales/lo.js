@@ -630,6 +630,11 @@ export default {
   'previews.close': 'ປິດ',
   'previews.closeNamed': 'ປິດ {name}',
   'previews.closeAll': 'ປິດທັງໝົດ',
+  'previews.errorOff': 'ຕົວຢ່າງຖືກປິດໃຊ້ງານຢູ່.',
+  'previews.errorBadPort': 'ປ້ອນພອດລະຫວ່າງ 1 ຫາ 65535.',
+  'previews.errorOwnPort': 'ພອດນີ້ເປັນຂອງ pi-web. ປ້ອນພອດຂອງແອັບທ່ານ.',
+  'previews.errorNoPort': 'ມີຕົວຢ່າງເປີດຢູ່ຫຼາຍເກີນໄປ. ປິດອັນໜຶ່ງກ່ອນ.',
+  'previews.errorAddress': 'Tailscale ບໍ່ສາມາດກຳນົດທີ່ຢູ່ໃຫ້ແອັບນີ້ໄດ້: {error}',
 
   'settings.mcpServers': 'MCP ເຊີບເວີ',
   'settings.mcpIntro':

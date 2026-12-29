@@ -55,36 +55,45 @@ func (s *Server) handleUpdatePreviews(w http.ResponseWriter, r *http.Request) {
 	if !decodeJSONBody(w, r, &body) {
 		return
 	}
-	// A visitor who leaves must not stop halfway what changes the addresses.
-	ctx := context.WithoutCancel(r.Context())
 	var err error
 	switch body.Action {
 	case "switch":
-		err = s.previews.Switch(ctx, body.On)
+		err = s.previews.Switch(body.On)
 	case "open":
 		title := []rune(strings.TrimSpace(body.Title))
-		_, err = s.previews.Open(ctx, preview.Preview{
+		// A visitor who leaves does not cancel what was asked for.
+		err = s.previews.Open(context.WithoutCancel(r.Context()), preview.Preview{
 			AppPort:   body.AppPort,
 			Title:     string(title[:min(len(title), maxPreviewTitle)]),
 			SessionID: body.SessionID,
 		})
 	case "close":
-		err = s.previews.Close(ctx, body.AppPort)
+		err = s.previews.Close(body.AppPort)
 	case "close-all":
-		err = s.previews.CloseAll(ctx)
+		err = s.previews.CloseAll()
 	default:
 		writeJSONError(w, http.StatusBadRequest, "unknown action")
 		return
 	}
+	// The page translates the codes.
+	refuse := func(status int, code string) {
+		writeJSON(w, status, map[string]string{"error": err.Error(), "code": code})
+	}
 	switch {
-	case errors.Is(err, preview.ErrSwitchOff):
-		writeJSONError(w, http.StatusForbidden, err.Error())
-	case errors.Is(err, preview.ErrBadPort), errors.Is(err, preview.ErrOwnPort):
-		writeJSONError(w, http.StatusBadRequest, err.Error())
-	case err != nil:
-		writeJSONError(w, http.StatusInternalServerError, err.Error())
-	default:
+	case err == nil:
 		s.writePreviews(w, r)
+	case errors.Is(err, preview.ErrSwitchOff):
+		refuse(http.StatusForbidden, "off")
+	case errors.Is(err, preview.ErrBadPort):
+		refuse(http.StatusBadRequest, "bad_port")
+	case errors.Is(err, preview.ErrOwnPort):
+		refuse(http.StatusBadRequest, "own_port")
+	case errors.Is(err, preview.ErrNoPort):
+		refuse(http.StatusConflict, "no_port")
+	case body.Action == "open":
+		refuse(http.StatusBadGateway, "address")
+	default:
+		writeJSONError(w, http.StatusInternalServerError, err.Error())
 	}
 }
 
@@ -122,7 +131,7 @@ func (s *Server) closeSessionPreviews(id string) {
 	if s.previews == nil {
 		return
 	}
-	if err := s.previews.CloseSession(context.Background(), id); err != nil {
+	if err := s.previews.CloseSession(id); err != nil {
 		fmt.Fprintf(os.Stderr, "close previews of %s: %v\n", id, err)
 	}
 }

@@ -631,6 +631,11 @@ export default {
   'previews.close': 'បិទ',
   'previews.closeNamed': 'បិទ {name}',
   'previews.closeAll': 'បិទទាំងអស់',
+  'previews.errorOff': 'ការមើលជាមុនត្រូវបានបិទ។',
+  'previews.errorBadPort': 'បញ្ចូលច្រកចន្លោះពី 1 ដល់ 65535។',
+  'previews.errorOwnPort': 'ច្រកនេះជារបស់ pi-web។ បញ្ចូលច្រកនៃកម្មវិធីរបស់អ្នក។',
+  'previews.errorNoPort': 'មានការមើលជាមុនបើកច្រើនពេក។ សូមបិទមួយជាមុនសិន។',
+  'previews.errorAddress': 'Tailscale មិនអាចផ្ដល់អាសយដ្ឋានឱ្យកម្មវិធីនេះបានទេ៖ {error}',
 
   'settings.mcpServers': 'ម៉ាស៊ីនមេ MCP',
   'settings.mcpIntro':

@@ -609,6 +609,11 @@ export default {
   'previews.close': '关闭',
   'previews.closeNamed': '关闭 {name}',
   'previews.closeAll': '全部关闭',
+  'previews.errorOff': '预览功能已关闭。',
+  'previews.errorBadPort': '请输入 1 到 65535 之间的端口。',
+  'previews.errorOwnPort': '此端口属于 pi-web。请输入你的应用的端口。',
+  'previews.errorNoPort': '打开的预览过多。请先关闭一个。',
+  'previews.errorAddress': 'Tailscale 无法为此应用分配地址：{error}',
 
   'settings.mcpServers': 'MCP 服务器',
   'settings.mcpIntro':

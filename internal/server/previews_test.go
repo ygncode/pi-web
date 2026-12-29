@@ -45,6 +45,7 @@ type previewsReply struct {
 		Running   bool
 	}
 	Error string
+	Code  string
 }
 
 func callPreviews(t *testing.T, mux *http.ServeMux, host, body string) (int, previewsReply) {
@@ -77,7 +78,7 @@ func TestPreviewsAPI(t *testing.T) {
 	if status, reply := callPreviews(t, mux, local, ""); status != 200 || reply.On || reply.Previews == nil {
 		t.Fatalf("at first: %d %+v", status, reply)
 	}
-	if status, reply := callPreviews(t, mux, local, open); status != http.StatusForbidden || reply.Error == "" {
+	if status, reply := callPreviews(t, mux, local, open); status != http.StatusForbidden || reply.Code != "off" {
 		t.Fatalf("open while off: %d %+v", status, reply)
 	}
 	callPreviews(t, mux, local, `{"action":"switch","on":true}`)
@@ -93,13 +94,13 @@ func TestPreviewsAPI(t *testing.T) {
 	if _, reply := callPreviews(t, mux, local, ""); reply.Previews[0].Running {
 		t.Error("a stopped app is shown as running")
 	}
-	for body, want := range map[string]int{
-		`{"action":"open","appPort":31415}`: 400,
-		`{"action":"open","appPort":0}`:     400,
-		`{"action":"dance"}`:                400,
+	for body, want := range map[string]string{
+		`{"action":"open","appPort":31415}`: "own_port",
+		`{"action":"open","appPort":0}`:     "bad_port",
+		`{"action":"dance"}`:                "",
 	} {
-		if status, _ := callPreviews(t, mux, local, body); status != want {
-			t.Errorf("%s: %d, want %d", body, status, want)
+		if status, reply := callPreviews(t, mux, local, body); status != http.StatusBadRequest || reply.Code != want || reply.Error == "" {
+			t.Errorf("%s: %d %+v, want %q", body, status, reply, want)
 		}
 	}
 	if _, reply := callPreviews(t, mux, local, fmt.Sprintf(`{"action":"close","appPort":%d}`, port)); len(reply.Previews) != 0 {
@@ -152,9 +153,9 @@ func TestPuttingASessionAwayClosesItsPreviews(t *testing.T) {
 			s := newArchiveTestServer(t)
 			s.SetPreviews(previewManager(t))
 			ctx := context.Background()
-			s.previews.Switch(ctx, true)
+			s.previews.Switch(true)
 			for port, session := range map[int]string{5173: "a1.jsonl", 3000: "b1.jsonl"} {
-				if _, err := s.previews.Open(ctx, preview.Preview{AppPort: port, SessionID: session}); err != nil {
+				if err := s.previews.Open(ctx, preview.Preview{AppPort: port, SessionID: session}); err != nil {
 					t.Fatal(err)
 				}
 			}

@@ -628,6 +628,11 @@ export default {
   'previews.close': 'ปิด',
   'previews.closeNamed': 'ปิด {name}',
   'previews.closeAll': 'ปิดทั้งหมด',
+  'previews.errorOff': 'พรีวิวถูกปิดใช้งานอยู่',
+  'previews.errorBadPort': 'ป้อนพอร์ตระหว่าง 1 ถึง 65535',
+  'previews.errorOwnPort': 'พอร์ตนี้เป็นของ pi-web ป้อนพอร์ตของแอปของคุณ',
+  'previews.errorNoPort': 'มีพรีวิวเปิดอยู่มากเกินไป ปิดพรีวิวหนึ่งรายการก่อน',
+  'previews.errorAddress': 'Tailscale ไม่สามารถกำหนดที่อยู่ให้แอปนี้ได้: {error}',
 
   'settings.mcpServers': 'เซิร์ฟเวอร์ MCP',
   'settings.mcpIntro':

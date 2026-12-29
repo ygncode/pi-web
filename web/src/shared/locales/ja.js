@@ -640,6 +640,12 @@ export default {
   'previews.close': '閉じる',
   'previews.closeNamed': '{name} を閉じる',
   'previews.closeAll': 'すべて閉じる',
+  'previews.errorOff': 'プレビューはオフになっています。',
+  'previews.errorBadPort': '1 から 65535 までのポートを入力してください。',
+  'previews.errorOwnPort':
+    'このポートは pi-web が使用しています。アプリのポートを入力してください。',
+  'previews.errorNoPort': '開いているプレビューが多すぎます。先にいずれかを閉じてください。',
+  'previews.errorAddress': 'Tailscale がこのアプリにアドレスを割り当てられませんでした: {error}',
 
   'settings.mcpServers': 'MCP サーバー',
   'settings.mcpIntro':

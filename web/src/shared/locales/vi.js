@@ -632,6 +632,11 @@ export default {
   'previews.close': 'Đóng',
   'previews.closeNamed': 'Đóng {name}',
   'previews.closeAll': 'Đóng tất cả',
+  'previews.errorOff': 'Tính năng xem trước đang tắt.',
+  'previews.errorBadPort': 'Nhập một cổng từ 1 đến 65535.',
+  'previews.errorOwnPort': 'Cổng này thuộc về pi-web. Hãy nhập cổng của ứng dụng của bạn.',
+  'previews.errorNoPort': 'Có quá nhiều bản xem trước đang mở. Hãy đóng bớt một bản trước.',
+  'previews.errorAddress': 'Tailscale không thể cấp địa chỉ cho ứng dụng này: {error}',
 
   'settings.mcpServers': 'Máy chủ MCP',
   'settings.mcpIntro':

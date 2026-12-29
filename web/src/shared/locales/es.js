@@ -643,6 +643,11 @@ export default {
   'previews.close': 'Cerrar',
   'previews.closeNamed': 'Cerrar {name}',
   'previews.closeAll': 'Cerrar todas',
+  'previews.errorOff': 'Las vistas previas están desactivadas.',
+  'previews.errorBadPort': 'Introduce un puerto entre 1 y 65535.',
+  'previews.errorOwnPort': 'Este puerto pertenece a pi-web. Introduce el puerto de tu aplicación.',
+  'previews.errorNoPort': 'Hay demasiadas vistas previas abiertas. Cierra una primero.',
+  'previews.errorAddress': 'Tailscale no pudo asignar una dirección a esta aplicación: {error}',
 
   'settings.mcpServers': 'Servidores MCP',
   'settings.mcpIntro':

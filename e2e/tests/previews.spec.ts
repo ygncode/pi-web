@@ -70,7 +70,7 @@ test.describe("previews of running apps", () => {
   test("shows an app without giving it the sign-in, until it is closed", async ({
     page,
     browser,
-  }) => {
+  }, testInfo) => {
     await page.goto(`${server.baseURL}/settings?section=previews`);
     const settings = page.locator("[data-preview-settings]");
     await expect(settings.locator("[data-preview-switch]")).not.toBeChecked();
@@ -81,10 +81,21 @@ test.describe("previews of running apps", () => {
     expect(refused.status).toBe(403);
 
     await settings.locator(".settings-toggle").click();
+    await settings.getByLabel("Port", { exact: true }).fill(new URL(server.baseURL).port);
+    await settings.locator("[data-preview-add]").click();
+    await expect(settings.getByRole("alert")).toHaveText(
+      "This port belongs to pi-web. Enter the port of your app.",
+    );
     await settings.getByLabel("Port", { exact: true }).fill(String(appPort));
     await settings.locator("[data-preview-add]").click();
     const row = settings.locator(`[data-preview="${appPort}"]`);
     await expect(row.locator("[data-preview-status]")).toHaveText(`Running on port ${appPort}`);
+
+    if (testInfo.project.use.hasTouch) {
+      for (const button of await settings.locator(".settings-link").all()) {
+        expect((await button.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+      }
+    }
 
     const [preview] = await Promise.all([page.waitForEvent("popup"), row.getByRole("link").click()]);
     await expect(preview.getByRole("heading")).toHaveText("Trails");

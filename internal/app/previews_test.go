@@ -28,13 +28,13 @@ esac
 `)
 		ctx := context.Background()
 		previews := newPreviews(dir, "30500", false, tailscale, auth.New("dummy-token"), nil)
-		if err := previews.Switch(ctx, true); err != nil {
+		if err := previews.Switch(true); err != nil {
 			t.Fatal(err)
 		}
-		opened, err := previews.Open(ctx, preview.Preview{AppPort: 5173})
-		if err != nil {
+		if err := previews.Open(ctx, preview.Preview{AppPort: 5173}); err != nil {
 			t.Fatal(err)
 		}
+		opened := previews.List()[0]
 		if err := previews.Shutdown(ctx); err != nil {
 			t.Fatal(err)
 		}

@@ -608,7 +608,7 @@ form.settings-row.settings-preview-add {
 .settings-preview-add .settings-control input[type="text"] {
   width: 120px;
 }
-@media (max-width: 900px) {
+@media (max-width: 900px), (pointer: coarse) {
   .settings-previews .settings-link,
   .settings-preview-add .settings-control input[type="text"] {
     min-height: 44px;

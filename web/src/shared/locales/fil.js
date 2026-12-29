@@ -645,6 +645,11 @@ export default {
   'previews.close': 'Isara',
   'previews.closeNamed': 'Isara ang {name}',
   'previews.closeAll': 'Isara lahat',
+  'previews.errorOff': 'Naka-off ang mga preview.',
+  'previews.errorBadPort': 'Maglagay ng port sa pagitan ng 1 at 65535.',
+  'previews.errorOwnPort': 'Ginagamit ng pi-web ang port na ito. Ilagay ang port ng iyong app.',
+  'previews.errorNoPort': 'Masyadong maraming bukas na preview. Magsara muna ng isa.',
+  'previews.errorAddress': 'Hindi mabigyan ng Tailscale ng address ang app na ito: {error}',
 
   'settings.mcpServers': 'Mga MCP Server',
   'settings.mcpIntro':

@@ -36,6 +36,13 @@ func tailscaleCLI() (string, error) {
 	return "", fmt.Errorf("tailscale CLI not found in PATH or common install locations")
 }
 
+// tailscaleCommand ends with ctx, even if a process it started keeps its output open.
+func tailscaleCommand(ctx context.Context, bin string, args ...string) *exec.Cmd {
+	cmd := exec.CommandContext(ctx, bin, args...)
+	cmd.WaitDelay = 200 * time.Millisecond
+	return cmd
+}
+
 // tailscaleSelfDNS returns the Tailscale MagicDNS name for this node
 // (e.g. "personal-laptop.tail9f98d.ts.net"). Returns an error if the
 // tailscale CLI is unavailable, the node is not connected, or MagicDNS is off.
@@ -46,7 +53,7 @@ func tailscaleSelfDNS(ctx context.Context) (string, error) {
 	}
 	cmdCtx, cancel := context.WithTimeout(ctx, tailscaleCommandTimeout)
 	defer cancel()
-	out, err := exec.CommandContext(cmdCtx, bin, "status", "--json").Output()
+	out, err := tailscaleCommand(cmdCtx, bin, "status", "--json").Output()
 	if err != nil {
 		return "", fmt.Errorf("tailscale status failed: %w", err)
 	}
@@ -112,7 +119,7 @@ func configureTailscaleServe(ctx context.Context, port string) (string, bool, er
 
 	cmdCtx, cancel := context.WithTimeout(ctx, tailscaleCommandTimeout)
 	defer cancel()
-	cmd := exec.CommandContext(cmdCtx, bin, "serve", "--bg", "--https="+port, target)
+	cmd := tailscaleCommand(cmdCtx, bin, "serve", "--bg", "--https="+port, target)
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
 	if err := cmd.Run(); err != nil {
@@ -134,7 +141,7 @@ func removeTailscaleServe(ctx context.Context, port string) error {
 	}
 	cmdCtx, cancel := context.WithTimeout(ctx, tailscaleCommandTimeout)
 	defer cancel()
-	if out, err := exec.CommandContext(cmdCtx, bin, "serve", "--https="+port, "off").CombinedOutput(); err != nil {
+	if out, err := tailscaleCommand(cmdCtx, bin, "serve", "--https="+port, "off").CombinedOutput(); err != nil {
 		return fmt.Errorf("tailscale serve off failed: %w: %s", err, strings.TrimSpace(string(out)))
 	}
 	return nil
@@ -160,7 +167,7 @@ type tailscaleServeConfig struct {
 func tailscaleServeRuleState(ctx context.Context, bin, port, target string) (serveRuleState, error) {
 	cmdCtx, cancel := context.WithTimeout(ctx, tailscaleCommandTimeout)
 	defer cancel()
-	out, err := exec.CommandContext(cmdCtx, bin, "serve", "status", "--json").Output()
+	out, err := tailscaleCommand(cmdCtx, bin, "serve", "status", "--json").Output()
 	if err != nil {
 		return serveRuleMissing, fmt.Errorf("tailscale serve status failed: %w", err)
 	}

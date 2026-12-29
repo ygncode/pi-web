@@ -91,10 +91,12 @@ describe('PreviewSettings', () => {
 
   it('says why it failed, keeps the port, and puts the switch back', async () => {
     const on = { on: true, previews: [] };
-    await renderLoaded(on, { error: 'this port belongs to pi-web' }, { error: 'no' }, on);
+    await renderLoaded(on, { error: 'raw', code: 'own_port' }, { error: 'no' }, on);
     await fireEvent.input(q('#preview-port'), { target: { value: '31415' } });
     await fireEvent.submit(q('form'));
-    await waitFor(() => expect(q('[data-preview-error]').textContent).toContain('belongs'));
+    await waitFor(() =>
+      expect(q('[data-preview-error]').textContent).toContain('This port belongs to pi-web'),
+    );
     expect(q('#preview-port').value).toBe('31415');
     await fireEvent.click(q('[data-preview-switch]'));
     await waitFor(() => expect(q('[data-preview-error]').textContent).toBe('no'));

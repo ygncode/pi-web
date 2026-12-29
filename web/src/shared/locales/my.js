@@ -646,6 +646,11 @@ export default {
   'previews.close': 'ပိတ်ရန်',
   'previews.closeNamed': '{name} ကို ပိတ်ရန်',
   'previews.closeAll': 'အားလုံး ပိတ်ရန်',
+  'previews.errorOff': 'အစမ်းကြည့်ရှုမှုများကို ပိတ်ထားသည်။',
+  'previews.errorBadPort': '1 နှင့် 65535 ကြားရှိ port တစ်ခုကို ထည့်ပါ။',
+  'previews.errorOwnPort': 'ဤ port သည် pi-web ၏ port ဖြစ်သည်။ သင့်အက်ပ်၏ port ကို ထည့်ပါ။',
+  'previews.errorNoPort': 'ဖွင့်ထားသော အစမ်းကြည့်ရှုမှုများ များလွန်းနေသည်။ တစ်ခုကို အရင်ပိတ်ပါ။',
+  'previews.errorAddress': 'Tailscale က ဤအက်ပ်အတွက် လိပ်စာ မပေးနိုင်ခဲ့ပါ- {error}',
 
   'settings.mcpServers': 'MCP ဆာဗာများ',
   'settings.mcpIntro':

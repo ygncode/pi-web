@@ -646,6 +646,11 @@ export default {
   'previews.close': 'Fermer',
   'previews.closeNamed': 'Fermer {name}',
   'previews.closeAll': 'Tout fermer',
+  'previews.errorOff': 'Les aperçus sont désactivés.',
+  'previews.errorBadPort': 'Saisissez un port compris entre 1 et 65535.',
+  'previews.errorOwnPort': 'Ce port est celui de pi-web. Saisissez le port de votre application.',
+  'previews.errorNoPort': "Trop d'aperçus sont ouverts. Fermez-en un d'abord.",
+  'previews.errorAddress': "Tailscale n'a pas pu attribuer d'adresse à cette application : {error}",
 
   'settings.mcpServers': 'Serveurs MCP',
   'settings.mcpIntro':

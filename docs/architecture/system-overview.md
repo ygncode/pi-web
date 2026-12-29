@@ -147,7 +147,7 @@ name, while pi-web itself continues listening only on localhost.
     ├── pi-web-state.json       ← regular server state + lock
     ├── pi-web-state-dev.json   ← development state + lock (while running)
     ├── session-key             ← signs the browsers' session cookies, mode 0600 (with a token)
-    ├── previews.json           ← open previews of running apps and their ports, mode 0600 (once used)
+    ├── previews.json           ← previews of running apps, and the ports published for them, mode 0600 (once used)
     ├── machines.json           ← other machines and their tokens, mode 0600 (when added)
     ├── custom-themes.css       ← optional legacy "Custom" theme
     ├── themes/<name>.css       ← user themes, one file each

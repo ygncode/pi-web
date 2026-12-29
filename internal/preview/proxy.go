@@ -10,6 +10,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"pi-web/internal/auth"
@@ -25,6 +26,7 @@ const maxAppCookies = 60
 type proxy struct {
 	appPort        int
 	hosts          map[string]bool // the Host headers that lead here
+	tailnetHost    atomic.Pointer[string]
 	frameAncestors string
 	signedIn       func(*http.Request) bool
 	isToken        func(string) bool
@@ -60,6 +62,12 @@ func newProxy(appPort int, hosts []string, frameAncestors []string, signedIn fun
 	return p
 }
 
+// alsoAt adds the address in the tailnet, which is known only later.
+func (p *proxy) alsoAt(host string) {
+	host = strings.ToLower(host)
+	p.tailnetHost.Store(&host)
+}
+
 // dialApp tries both loopback addresses, because dev servers that listen on
 // "localhost" may have only one of them.
 func dialApp(ctx context.Context, port int) (net.Conn, error) {
@@ -76,7 +84,8 @@ func dialApp(ctx context.Context, port int) (net.Conn, error) {
 
 func (p *proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	// Also stops DNS rebinding, which matters when there is no token.
-	if !p.hosts[strings.ToLower(r.Host)] {
+	host := strings.ToLower(r.Host)
+	if tailnet := p.tailnetHost.Load(); !p.hosts[host] && (tailnet == nil || *tailnet != host) {
 		http.Error(w, "unrecognized host", http.StatusForbidden)
 		return
 	}

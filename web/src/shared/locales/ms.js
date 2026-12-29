@@ -638,6 +638,11 @@ export default {
   'previews.close': 'Tutup',
   'previews.closeNamed': 'Tutup {name}',
   'previews.closeAll': 'Tutup semua',
+  'previews.errorOff': 'Pratonton dimatikan.',
+  'previews.errorBadPort': 'Masukkan port antara 1 hingga 65535.',
+  'previews.errorOwnPort': 'Port ini milik pi-web. Masukkan port aplikasi anda.',
+  'previews.errorNoPort': 'Terlalu banyak pratonton yang dibuka. Tutup satu dahulu.',
+  'previews.errorAddress': 'Tailscale tidak dapat memberikan alamat kepada aplikasi ini: {error}',
 
   'settings.mcpServers': 'Pelayan MCP',
   'settings.mcpIntro':
