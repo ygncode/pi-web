@@ -122,7 +122,7 @@ func (s *Server) handleApiForkSession(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if s.chatSender != nil {
-		if resolved, err := sessions.ResolveByID(s.sessionsDir, id); err == nil {
+		if resolved, err := s.resolveSummary(id); err == nil {
 			s.startTask(func(ctx context.Context) {
 				s.initializeNewSessionWorker(ctx, resolved.Session.ID, resolved.Path, initialSettings{})
 			})
@@ -171,7 +171,7 @@ func (s *Server) handleApiCloneSession(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if s.chatSender != nil {
-		if resolved, err := sessions.ResolveByID(s.sessionsDir, id); err == nil {
+		if resolved, err := s.resolveSummary(id); err == nil {
 			s.startTask(func(ctx context.Context) {
 				s.initializeNewSessionWorker(ctx, resolved.Session.ID, resolved.Path, initialSettings{})
 			})
@@ -432,7 +432,7 @@ func (s *Server) handleNewSession(w http.ResponseWriter, r *http.Request) {
 	// If the request came from an existing session page, copy that session's
 	// current model and thinking level onto the new worker.
 	if s.chatSender != nil {
-		if resolved, err := sessions.ResolveByID(s.sessionsDir, id); err == nil {
+		if resolved, err := s.resolveSummary(id); err == nil {
 			s.startTask(func(ctx context.Context) {
 				s.initializeNewSessionWorker(ctx, resolved.Session.ID, resolved.Path, settings)
 			})
@@ -460,13 +460,7 @@ func (s *Server) handleRenameSession(w http.ResponseWriter, r *http.Request) {
 	}
 
 	id := r.URL.Query().Get("id")
-	var resolved sessions.ResolvedSession
-	var err error
-	if s.cache != nil {
-		resolved, err = s.cache.Resolve(s.sessionsDir, id)
-	} else {
-		resolved, err = sessions.ResolveByID(s.sessionsDir, id)
-	}
+	resolved, err := s.resolveSummary(id)
 	if resolveOrWriteError(w, err) {
 		return
 	}
@@ -512,13 +506,7 @@ func (s *Server) handleLabelSessionEntry(w http.ResponseWriter, r *http.Request)
 	}
 
 	id := r.URL.Query().Get("id")
-	var resolved sessions.ResolvedSession
-	var err error
-	if s.cache != nil {
-		resolved, err = s.cache.Resolve(s.sessionsDir, id)
-	} else {
-		resolved, err = sessions.ResolveByID(s.sessionsDir, id)
-	}
+	resolved, err := s.resolveSummary(id)
 	if resolveOrWriteError(w, err) {
 		return
 	}

@@ -85,7 +85,7 @@ func (s *Server) handleApiSessionRaw(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	id := r.URL.Query().Get("id")
-	resolved, err := s.cache.Resolve(s.sessionsDir, id)
+	resolved, err := s.resolveSummary(id)
 	if resolveOrWriteError(w, err) {
 		return
 	}
