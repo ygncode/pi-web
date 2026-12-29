@@ -627,7 +627,7 @@ export default {
   'settings.explanationModel': 'Model penerangan',
   'settings.explanationModelHint':
     'Digunakan hanya apabila anda menekan Terangkan dalam tetingkap Diff. Model menerima perubahan yang dipaparkan atau baris yang ditanda, bukan sembang anda.',
-  'settings.explanationChatModel': 'Gunakan model sembang',
+  'settings.explanationChatModel': 'Model sembang',
   'settings.sessionTitles': 'Tajuk Sesi',
   'settings.autoTitle': 'Jana tajuk secara automatik',
   'settings.autoTitleHint':

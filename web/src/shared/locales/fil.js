@@ -635,7 +635,7 @@ export default {
   'settings.explanationModel': 'Model para sa paliwanag',
   'settings.explanationModelHint':
     'Ginagamit lang kapag pinindot mo ang Ipaliwanag sa Diff window. Natatanggap ng model ang mga ipinapakitang pagbabago o minarkahang linya, hindi ang iyong chat.',
-  'settings.explanationChatModel': 'Gamitin ang model ng chat',
+  'settings.explanationChatModel': 'Model ng chat',
   'settings.sessionTitles': 'Mga Pamagat ng Session',
   'settings.autoTitle': 'Awtomatikong gumawa ng pamagat',
   'settings.autoTitleHint':

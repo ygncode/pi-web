@@ -630,7 +630,7 @@ export default {
   'settings.explanationModel': '説明用モデル',
   'settings.explanationModelHint':
     'Diff ウィンドウで「説明」を押したときにのみ使用されます。モデルに送信されるのは表示中の変更または選択した行で、チャットは送信されません。',
-  'settings.explanationChatModel': 'チャットのモデルを使用',
+  'settings.explanationChatModel': 'チャットモデル',
   'settings.sessionTitles': 'セッションのタイトル',
   'settings.autoTitle': 'タイトルを自動生成',
   'settings.autoTitleHint': '最初のメッセージから pi-web に自動でセッションを命名させます。',

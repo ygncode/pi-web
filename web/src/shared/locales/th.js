@@ -616,7 +616,7 @@ export default {
   'settings.explanationModel': 'โมเดลสำหรับคำอธิบาย',
   'settings.explanationModelHint':
     'ใช้เฉพาะเมื่อคุณกดอธิบายในหน้าต่าง Diff เท่านั้น โมเดลจะได้รับการเปลี่ยนแปลงที่แสดงอยู่หรือบรรทัดที่เลือก ไม่ใช่แชทของคุณ',
-  'settings.explanationChatModel': 'ใช้โมเดลของแชท',
+  'settings.explanationChatModel': 'โมเดลแชต',
   'settings.sessionTitles': 'ชื่อเซสชัน',
   'settings.autoTitle': 'สร้างชื่ออัตโนมัติ',
   'settings.autoTitleHint': 'ให้ pi-web ตั้งชื่อเซสชันโดยอัตโนมัติจากข้อความแรก',

@@ -636,7 +636,7 @@ export default {
   'settings.explanationModel': 'Erklärungsmodell',
   'settings.explanationModelHint':
     'Wird nur verwendet, wenn du im Diff-Fenster auf „Erklären“ drückst. Das Modell erhält die angezeigten Änderungen oder markierten Zeilen, nicht deinen Chat.',
-  'settings.explanationChatModel': 'Modell des Chats verwenden',
+  'settings.explanationChatModel': 'Chat-Modell',
   'settings.sessionTitles': 'Sitzungstitel',
   'settings.autoTitle': 'Titel automatisch erzeugen',
   'settings.autoTitleHint': 'Lass pi-web Sitzungen automatisch aus der ersten Nachricht benennen.',

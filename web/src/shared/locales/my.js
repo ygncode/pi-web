@@ -638,7 +638,7 @@ export default {
   'settings.explanationModel': 'ရှင်းလင်းချက် မော်ဒယ်',
   'settings.explanationModelHint':
     'Diff ဝင်းဒိုးတွင် ရှင်းပြရန် ကို နှိပ်သည့်အခါမှသာ အသုံးပြုပါသည်။ မော်ဒယ်သည် ပြသထားသော ပြောင်းလဲမှုများ သို့မဟုတ် မှတ်ထားသော လိုင်းများကိုသာ လက်ခံရရှိပြီး သင့်စကားပြောခန်းကို လက်ခံရရှိမည် မဟုတ်ပါ။',
-  'settings.explanationChatModel': 'စကားပြောခန်း၏ မော်ဒယ်ကို အသုံးပြုရန်',
+  'settings.explanationChatModel': 'Chat မော်ဒယ်',
   'settings.sessionTitles': 'ဆက်ရှင် ခေါင်းစဉ်များ',
   'settings.autoTitle': 'ခေါင်းစဉ်များ အလိုအလျောက် ဖန်တီး',
   'settings.autoTitleHint': 'ပထမမက်ဆေ့ချ်မှ ဆက်ရှင်များကို pi-web အလိုအလျောက် အမည်ပေးပါစေ။',

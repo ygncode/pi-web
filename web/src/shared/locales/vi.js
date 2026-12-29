@@ -624,7 +624,7 @@ export default {
   'settings.explanationModel': 'Mô hình giải thích',
   'settings.explanationModelHint':
     'Chỉ được dùng khi bạn nhấn Giải thích trong cửa sổ Diff. Mô hình nhận các thay đổi đang hiển thị hoặc các dòng đã đánh dấu, không nhận cuộc trò chuyện của bạn.',
-  'settings.explanationChatModel': 'Dùng mô hình của cuộc trò chuyện',
+  'settings.explanationChatModel': 'Mô hình trò chuyện',
   'settings.sessionTitles': 'Tiêu đề phiên',
   'settings.autoTitle': 'Tự động tạo tiêu đề',
   'settings.autoTitleHint': 'Để pi-web tự đặt tên phiên từ tin nhắn đầu tiên.',

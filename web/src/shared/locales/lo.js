@@ -617,7 +617,7 @@ export default {
   'settings.explanationModel': 'ໂມເດລສຳລັບຄຳອະທິບາຍ',
   'settings.explanationModelHint':
     'ໃຊ້ສະເພາະເມື່ອທ່ານກົດອະທິບາຍໃນໜ້າຕ່າງ Diff. ໂມເດລຈະໄດ້ຮັບການປ່ຽນແປງທີ່ສະແດງຢູ່ ຫຼື ແຖວທີ່ໝາຍໄວ້, ບໍ່ແມ່ນການສົນທະນາຂອງທ່ານ.',
-  'settings.explanationChatModel': 'ໃຊ້ໂມເດລຂອງການສົນທະນາ',
+  'settings.explanationChatModel': 'ໂມເດລແຊັດ',
   'settings.sessionTitles': 'ຫົວຂໍ້ເຊດຊັນ',
   'settings.autoTitle': 'ສ້າງຫົວຂໍ້ອັດຕະໂນມັດ',
   'settings.autoTitleHint': 'ໃຫ້ pi-web ຕັ້ງຊື່ເຊດຊັນອັດຕະໂນມັດຈາກຂໍ້ຄວາມທຳອິດ.',

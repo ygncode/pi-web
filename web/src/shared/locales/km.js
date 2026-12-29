@@ -620,7 +620,7 @@ export default {
   'settings.explanationModel': 'ម៉ូដែលសម្រាប់ការពន្យល់',
   'settings.explanationModelHint':
     'ប្រើតែនៅពេលអ្នកចុច ពន្យល់ នៅក្នុងផ្ទាំង Diff ប៉ុណ្ណោះ។ ម៉ូដែលទទួលបានការផ្លាស់ប្ដូរដែលបានបង្ហាញ ឬបន្ទាត់ដែលបានសម្គាល់ មិនមែនការជជែករបស់អ្នកទេ។',
-  'settings.explanationChatModel': 'ប្រើម៉ូដែលរបស់ការជជែក',
+  'settings.explanationChatModel': 'ម៉ូដែលជជែក',
   'settings.sessionTitles': 'ចំណងជើងវគ្គ',
   'settings.autoTitle': 'បង្កើតចំណងជើងស្វ័យប្រវត្តិ',
   'settings.autoTitleHint': 'អនុញ្ញាតឱ្យ pi-web ដាក់ឈ្មោះវគ្គស្វ័យប្រវត្តិពីសារដំបូង។',

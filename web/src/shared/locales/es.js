@@ -631,7 +631,7 @@ export default {
   'settings.explanationModel': 'Modelo para explicaciones',
   'settings.explanationModelHint':
     'Se usa solo cuando pulsas Explicar en la ventana Diff. El modelo recibe los cambios mostrados o las líneas marcadas, no tu chat.',
-  'settings.explanationChatModel': 'Usar el modelo del chat',
+  'settings.explanationChatModel': 'Modelo del chat',
   'settings.sessionTitles': 'Títulos de sesión',
   'settings.autoTitle': 'Generar títulos automáticamente',
   'settings.autoTitleHint':

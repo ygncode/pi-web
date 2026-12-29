@@ -600,7 +600,7 @@ export default {
   'settings.explanationModel': '解释模型',
   'settings.explanationModelHint':
     '仅当你在 Diff 窗口中点击“解释”时使用。模型会收到显示的更改或标记的行，不会收到你的聊天内容。',
-  'settings.explanationChatModel': '使用聊天的模型',
+  'settings.explanationChatModel': '聊天模型',
   'settings.sessionTitles': '会话标题',
   'settings.autoTitle': '自动生成标题',
   'settings.autoTitleHint': '让 pi-web 根据第一条消息自动为会话命名。',

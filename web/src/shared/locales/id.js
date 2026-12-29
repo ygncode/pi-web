@@ -626,7 +626,7 @@ export default {
   'settings.explanationModel': 'Model penjelasan',
   'settings.explanationModelHint':
     'Hanya digunakan saat Anda menekan Jelaskan di jendela Diff. Model menerima perubahan yang ditampilkan atau baris yang ditandai, bukan obrolan Anda.',
-  'settings.explanationChatModel': 'Gunakan model obrolan',
+  'settings.explanationChatModel': 'Model obrolan',
   'settings.sessionTitles': 'Judul Sesi',
   'settings.autoTitle': 'Buat judul otomatis',
   'settings.autoTitleHint': 'Biarkan pi-web menamai sesi secara otomatis dari pesan pertama.',

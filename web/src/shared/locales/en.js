@@ -620,7 +620,7 @@ export default {
   'settings.explanationModel': 'Explanation model',
   'settings.explanationModelHint':
     'Used only when you press Explain in the Diff window. The model receives the displayed changes or marked lines, not your chat.',
-  'settings.explanationChatModel': 'Use the chat’s model',
+  'settings.explanationChatModel': 'Chat model',
   'settings.sessionTitles': 'Session Titles',
   'settings.autoTitle': 'Auto-generate titles',
   'settings.autoTitleHint': 'Let pi-web name sessions automatically from the first message.',
