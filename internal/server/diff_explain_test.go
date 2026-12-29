@@ -1,11 +1,15 @@
 package server
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -110,5 +114,35 @@ func TestDiffExplainOnlyCallsTheModelForValidPosts(t *testing.T) {
 	got, err := os.ReadFile(session)
 	if err != nil || strings.Contains(string(got), "Only open trails") {
 		t.Fatal("explanation should not be in chat")
+	}
+}
+
+// Runs the real call with a pi whose extension fails with a key in its error.
+func TestDiffExplainHidesWhatAnExtensionWrote(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("the fake pi is a shell script")
+	}
+	const secret = "sk-made-up-secret"
+	bin := t.TempDir()
+	script := "#!/bin/sh\necho 'ext.ts: Error: bad key " + secret + "' >&2\nexit 1\n"
+	if err := os.WriteFile(filepath.Join(bin, "pi"), []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
+	var logged bytes.Buffer
+	previous := slog.Default()
+	slog.SetDefault(slog.New(slog.NewTextHandler(&logged, nil)))
+	t.Cleanup(func() { slog.SetDefault(previous) })
+
+	root := t.TempDir()
+	writeSessionFile(t, root, "project", "s.jsonl")
+	w := httptest.NewRecorder()
+	(&Server{sessionsDir: root}).handleDiffExplain(w, httptest.NewRequest(http.MethodPost, "/api/diff/explain?session=s.jsonl",
+		strings.NewReader(`{"file":"trails.js","scope":"file","code":"+5: hello"}`)))
+	if w.Code != http.StatusServiceUnavailable || strings.Contains(w.Body.String(), secret) {
+		t.Errorf("answered %d: %s", w.Code, w.Body)
+	}
+	if got := logged.String(); !strings.Contains(got, "exited before") || strings.Contains(got, secret) {
+		t.Errorf("logged %q", got)
 	}
 }
