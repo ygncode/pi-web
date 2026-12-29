@@ -455,3 +455,58 @@ func TestWhatCountsAsARunEnd(t *testing.T) {
 		}
 	})
 }
+
+// Writing the file of a session counts as running for a moment, but no response
+// is ready after it.
+func TestCreatingASessionIsNotARunEnd(t *testing.T) {
+	for _, tt := range []struct {
+		name, path, body string
+		handler          func(*Server) http.HandlerFunc
+	}{
+		{"new", "/api/new-session", `{"path":%q}`, func(s *Server) http.HandlerFunc { return s.handleNewSession }},
+		{"btw", "/api/btw/new", `{"path":%q}`, func(s *Server) http.HandlerFunc { return s.handleNewBtw }},
+		{"fork", "/api/fork-session?id=source.jsonl", `{"entryId":"c3d4e5f6"}`, func(s *Server) http.HandlerFunc { return s.handleApiForkSession }},
+		{"clone", "/api/clone-session?id=source.jsonl", `{"leafId":"d4e5f6g7"}`, func(s *Server) http.HandlerFunc { return s.handleApiCloneSession }},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			s, _ := startPiWeb(t, "", nil)
+			s.disableBackgroundJobs = false
+			writeTreeSessionFile(t, s.sessionsDir, "test-project", "source.jsonl")
+			ends := func() []runEnd {
+				ends, _ := s.runEnds.after(0)
+				return ends
+			}
+			// Written by someone else, so that it is seen as a run and its end.
+			eventually(t, "the end of the source's run", func() bool { return len(ends()) == 1 })
+
+			body := tt.body
+			if strings.Contains(body, "%q") {
+				body = fmt.Sprintf(body, t.TempDir())
+			}
+			req := httptest.NewRequest(http.MethodPost, tt.path, strings.NewReader(body))
+			req.Header.Set("Content-Type", "application/json")
+			w := httptest.NewRecorder()
+			tt.handler(s)(w, req)
+			var created struct{ ID string }
+			if err := json.Unmarshal(w.Body.Bytes(), &created); err != nil || created.ID == "" {
+				t.Fatalf("%d %s", w.Code, w.Body)
+			}
+			eventually(t, "the watcher to see the file", func() bool {
+				s.fileModMu.RLock()
+				defer s.fileModMu.RUnlock()
+				return !s.fileMod[created.ID].IsZero()
+			})
+			time.Sleep(recentSessionActivityWindow)
+			eventually(t, "the session to be idle", func() bool {
+				s.lastKnownMu.Lock()
+				defer s.lastKnownMu.Unlock()
+				_, running := s.lastKnown[created.ID]
+				return !running
+			})
+			s.Shutdown()
+			if got := ends(); len(got) != 1 {
+				t.Fatalf("ends = %+v, want only the source's", got)
+			}
+		})
+	}
+}

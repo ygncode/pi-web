@@ -120,10 +120,12 @@ func (s *Server) handleApiForkSession(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if s.chatSender != nil {
-		if resolved, err := sessions.ResolveByID(s.sessionsDir, id); err == nil {
+	if created, err := sessions.ResolveByID(s.sessionsDir, id); err == nil {
+		// Its last message is a copy, not a response that just became ready.
+		s.noteOwnWrite(id, created.Path)
+		if s.chatSender != nil {
 			s.startTask(func(ctx context.Context) {
-				s.initializeNewSessionWorker(ctx, resolved.Session.ID, resolved.Path, initialSettings{})
+				s.initializeNewSessionWorker(ctx, created.Session.ID, created.Path, initialSettings{})
 			})
 		}
 	}
@@ -169,10 +171,12 @@ func (s *Server) handleApiCloneSession(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if s.chatSender != nil {
-		if resolved, err := sessions.ResolveByID(s.sessionsDir, id); err == nil {
+	if created, err := sessions.ResolveByID(s.sessionsDir, id); err == nil {
+		// Its last message is a copy, not a response that just became ready.
+		s.noteOwnWrite(id, created.Path)
+		if s.chatSender != nil {
 			s.startTask(func(ctx context.Context) {
-				s.initializeNewSessionWorker(ctx, resolved.Session.ID, resolved.Path, initialSettings{})
+				s.initializeNewSessionWorker(ctx, created.Session.ID, created.Path, initialSettings{})
 			})
 		}
 	}

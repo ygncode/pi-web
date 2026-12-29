@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"slices"
 	"strings"
 	"time"
 
@@ -120,15 +121,14 @@ func (s *Server) scheduleStartError(sessionID string) string {
 		return ""
 	}
 	resolved, err := s.cache.Resolve(s.sessionsDir, sessionID)
-	if err != nil {
+	if err != nil || hasMessage(resolved.Session) {
 		return ""
 	}
-	for _, entry := range resolved.Session.Entries {
-		if entry["type"] == "message" {
-			return ""
-		}
-	}
 	return message
+}
+
+func hasMessage(session sessions.Session) bool {
+	return slices.ContainsFunc(session.Entries, func(entry map[string]any) bool { return entry["type"] == "message" })
 }
 
 // fireSchedule fires the schedule and waits until pi has its instructions.
