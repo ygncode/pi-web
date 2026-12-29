@@ -1,0 +1,5 @@
+#!/bin/sh
+# Stands in for tailscale on every test server's PATH, so that no test can read or
+# change the developer's own addresses. It only shows the rules a spec gives it.
+[ "$*" = "serve status --json" ] && [ -n "$STUB_TAILSCALE_SERVE" ] || exit 1
+printf '%s\n' "$STUB_TAILSCALE_SERVE"

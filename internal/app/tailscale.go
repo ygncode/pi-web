@@ -164,16 +164,24 @@ type tailscaleServeConfig struct {
 	} `json:"Web"`
 }
 
-func tailscaleServeRuleState(ctx context.Context, bin, port, target string) (serveRuleState, error) {
+func readTailscaleServeConfig(ctx context.Context, bin string) (tailscaleServeConfig, error) {
+	var cfg tailscaleServeConfig
 	cmdCtx, cancel := context.WithTimeout(ctx, tailscaleCommandTimeout)
 	defer cancel()
 	out, err := tailscaleCommand(cmdCtx, bin, "serve", "status", "--json").Output()
 	if err != nil {
-		return serveRuleMissing, fmt.Errorf("tailscale serve status failed: %w", err)
+		return cfg, fmt.Errorf("tailscale serve status failed: %w", err)
 	}
-	var cfg tailscaleServeConfig
 	if err := json.Unmarshal(out, &cfg); err != nil {
-		return serveRuleMissing, fmt.Errorf("parse tailscale serve status: %w", err)
+		return cfg, fmt.Errorf("parse tailscale serve status: %w", err)
+	}
+	return cfg, nil
+}
+
+func tailscaleServeRuleState(ctx context.Context, bin, port, target string) (serveRuleState, error) {
+	cfg, err := readTailscaleServeConfig(ctx, bin)
+	if err != nil {
+		return serveRuleMissing, err
 	}
 
 	claimed := false
