@@ -388,6 +388,41 @@ describe('a message that failed without an answer', () => {
   });
 });
 
+describe('what the box is told about returned text', () => {
+  async function fail(store, draft, sent) {
+    const endSend = store.startSend(owner, draft, sent);
+    await settle();
+    endSend({ mayHaveArrived: true });
+    store.returnDraft(owner, draft);
+  }
+
+  it('is once that a message may have arrived, at once and in the next composer', async () => {
+    const store = await openWindow();
+    const composer = openComposer(store);
+    store.returnDraft(owner, { text: 'refused' });
+    await fail(store, { text: 'hello' }, { message: 'hello' });
+    expect(composer.about.map(({ wasBeingSent }) => wasBeingSent)).toEqual([false, true]);
+    composer.close();
+    const next = openComposer(store);
+    store.returnDraft(owner, { text: 'refused too' });
+    expect(next.about.map(({ wasBeingSent }) => wasBeingSent)).toEqual([true, false]);
+  });
+
+  it('is never that of a command, which has its own warning', async () => {
+    const store = await openWindow();
+    const composer = openComposer(store);
+    const command = { text: '!ls', isCommand: true, mayHaveRun: true };
+    await fail(store, command, { commandId: 'c1' });
+    await store.kill();
+    const opened = openComposer(await openWindow());
+    await settle();
+    expect(opened.text).toBe('!ls');
+    for (const { about } of [composer, opened]) {
+      expect(about.map(({ wasBeingSent }) => wasBeingSent)).toEqual([false]);
+    }
+  });
+});
+
 describe('two windows on one session', () => {
   it('keep a draft each, and the one left behind goes to the next window', async () => {
     const one = await openWindow();

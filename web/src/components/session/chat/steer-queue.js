@@ -52,16 +52,18 @@ export function extractUserText(content) {
 export const isSameMessage = (one, other) =>
   one.replace(/\r\n?/g, '\n').trim() === other.replace(/\r\n?/g, '\n').trim();
 
-/** Whether the user said `message` after the entry `lastEntryId`. */
-export function wasSaid(entries, { message, lastEntryId }) {
+/** How often the user said `message` after the entry `lastEntryId`, '' for the start. */
+export function countSaid(entries, { message, lastEntryId = '' }) {
+  const before = entries.findIndex(({ id }) => id === lastEntryId);
+  if (lastEntryId && before < 0) return 0;
   return entries
-    .slice(entries.findIndex(({ id }) => id === lastEntryId) + 1)
-    .some(
+    .slice(before + 1)
+    .filter(
       (entry) =>
         entry.type === 'message' &&
         entry.message?.role === 'user' &&
         isSameMessage(extractUserText(entry.message.content), message),
-    );
+    ).length;
 }
 
 export function setupSteerQueue({
@@ -86,6 +88,8 @@ export function setupSteerQueue({
   FileImpl = File,
   // Keeps content in case the app dies before the answer, see draft-store.js.
   startSend = () => () => {},
+  // Finds out whether a message without an answer arrived, see message-delivery.js.
+  trackDelivery = () => async () => false,
   // Takes back content that was not sent, also after this composer is gone.
   returnDraft = (draft) =>
     addDraftToComposer(draft, { textarea, attachments, autoResizeTextarea, updateSendEnabled }),
@@ -102,6 +106,7 @@ export function setupSteerQueue({
     if (!message && files.length === 0) return false;
     const draft = { text: typed, files, textAttachments };
     const endSend = startSend(draft, message);
+    const hasArrived = trackDelivery(message);
     // Clear the composer synchronously so a rapid second submit can read
     // fresh content from the textarea before our POST round-trips. The store
     // mutation lands later when api.add resolves.
@@ -115,8 +120,14 @@ export function setupSteerQueue({
         endSend();
         return item;
       },
-      (error) => {
-        endSend({ mayHaveArrived: !error?.isRefusal });
+      async (error) => {
+        const mayHaveArrived = !error?.isRefusal;
+        if (mayHaveArrived && (await hasArrived())) {
+          endSend();
+          void store.refresh();
+          return null;
+        }
+        endSend({ mayHaveArrived });
         returnDraft(draft);
         notify(t('composer.queueAddFailed', { error: error?.message || String(error) }));
         return null;
@@ -205,6 +216,13 @@ export function setupSteerQueue({
     activeRun = true;
   };
 
+  // Without this the row or the run of a message that was never sent would stay.
+  const onMessageFailed = ({ detail: { message, steer } }) => {
+    if (!steer) activeRun = false;
+    const row = store.items.findLast((item) => item.kind === 'steer' && item.text === message);
+    if (row) store.removeById(row.id);
+  };
+
   const onWorkerDone = () => {
     activeRun = false;
     store.clearSteers();
@@ -284,6 +302,7 @@ export function setupSteerQueue({
   store.actions.resume = resume;
 
   windowImpl.addEventListener('pi-chat-message-sent', onMessageSent);
+  windowImpl.addEventListener('pi-chat-message-failed', onMessageFailed);
   windowImpl.addEventListener('pi-worker-done', onWorkerDone);
   windowImpl.addEventListener('pi-session-reload', reconcileSteersAgainstEntries);
 
@@ -296,6 +315,7 @@ export function setupSteerQueue({
     steerCount: () => store.steerCount,
     dispose: () => {
       windowImpl.removeEventListener('pi-chat-message-sent', onMessageSent);
+      windowImpl.removeEventListener('pi-chat-message-failed', onMessageFailed);
       windowImpl.removeEventListener('pi-worker-done', onWorkerDone);
       windowImpl.removeEventListener('pi-session-reload', reconcileSteersAgainstEntries);
     },

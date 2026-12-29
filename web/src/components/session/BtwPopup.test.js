@@ -302,4 +302,45 @@ describe('BtwPopup', () => {
     expect(document.querySelector('.pi-btw-window').hidden).toBe(true);
     expect(btn.getAttribute('aria-expanded')).toBe('false');
   });
+
+  it('does not go on showing a run after a message that was not sent', async () => {
+    let state = 'idle';
+    const answer = router({ btw: { sessionId: 'b.jsonl' } });
+    const fetchImpl = vi.fn((url) => {
+      if (url.startsWith('/api/chat?')) return Promise.reject(new TypeError('Failed to fetch'));
+      if (url.startsWith('/api/worker-status')) {
+        return Promise.resolve({ ok: true, json: async () => ({ state }) });
+      }
+      return answer(url);
+    });
+    setupEnv({ fetchImpl });
+    render(BtwPopup, { cwd: '/repo', parentId: 'p' });
+    document.getElementById('pi-btw-button').click();
+    await settle();
+    vi.useFakeTimers();
+    try {
+      const input = document.getElementById('pi-btw-input');
+      input.value = 'lost';
+      document.getElementById('pi-btw-send').click();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(input.value).toBe('lost');
+      expect(document.querySelector('.pi-chat-draft-notice')).toBeTruthy();
+
+      // Its new session file counts as activity for a moment.
+      state = 'running';
+      FakeEventSource.instances
+        .find(({ url }) => url.includes('b.jsonl'))
+        .emit('message', 'reload');
+      await vi.advanceTimersByTimeAsync(0);
+      expect(document.querySelector('.pi-btw-working')).toBeTruthy();
+      state = 'idle';
+      FakeEventSource.instances
+        .find(({ url }) => url.includes('b.jsonl'))
+        .emit('message', 'reload');
+      await vi.advanceTimersByTimeAsync(0);
+      expect(document.querySelector('.pi-btw-working')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

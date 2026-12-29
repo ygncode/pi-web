@@ -314,6 +314,7 @@ func (s *Server) handleWorkerStatus(w http.ResponseWriter, r *http.Request) {
 		status.ExtensionStatuses = workerStatus.ExtensionStatuses
 		status.Compaction = workerStatus.Compaction
 		status.LastCompacted = workerStatus.LastCompacted
+		status.Steering = workerStatus.Steering
 		status.Bash = workerStatus.Bash
 		status.LastBashID = workerStatus.LastBashID
 		status.SendError = workerStatus.SendError

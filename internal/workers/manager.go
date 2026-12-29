@@ -33,6 +33,9 @@ type WorkerStatus struct {
 	// estimate of the context afterwards, which a later failed or cancelled
 	// attempt must not erase.
 	LastCompacted *Compaction `json:"lastCompacted,omitempty"`
+	// Steering are the messages pi has accepted during a run and not written to
+	// the session yet: it does that after the current tool call.
+	Steering []string `json:"steering,omitempty"`
 	// Bash lists the user's shell commands that are not in the session file
 	// yet: running, or finished during a response that is still going on.
 	Bash []BashCommand `json:"bash,omitempty"`

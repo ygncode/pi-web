@@ -138,6 +138,22 @@ describe('setupSteerQueue (server-backed)', () => {
     expect(store.steerCount).toBe(1);
   });
 
+  it('drops the row of a steer that was not sent, and starts over after a first message', () => {
+    const { textarea } = makeDom();
+    const store = new QueueStore();
+    setupSteerQueue({ store, textarea });
+    const tell = (type, detail) => window.dispatchEvent(new CustomEvent(type, { detail }));
+    tell('pi-chat-message-sent', { message: 'first', steer: false });
+    tell('pi-chat-message-failed', { message: 'first', steer: false });
+    tell('pi-chat-message-sent', { message: 'again', steer: false });
+    expect(store.steerCount).toBe(0);
+
+    tell('pi-chat-message-sent', { message: 'kept', steer: true });
+    tell('pi-chat-message-sent', { message: 'lost', steer: true });
+    tell('pi-chat-message-failed', { message: 'lost', steer: true });
+    expect(store.items.map(({ text }) => text)).toEqual(['kept']);
+  });
+
   it('worker-done clears steer rows but does not auto-dispatch (server drainer handles that)', () => {
     const { textarea } = makeDom();
     const api = makeApi();

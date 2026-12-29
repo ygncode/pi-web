@@ -579,7 +579,7 @@ export default {
   'composer.queuedBehindCompaction': 'Queued: your message sends when the compaction finishes.',
   'composer.pathCopied': 'Path copied',
   'composer.draftWasBeingSent':
-    'The app was closed while sending this message. Check that it did not arrive before you send it again.',
+    'The connection was lost while sending this message. Check that it did not arrive before you send it again.',
   'composer.draftImagesLost': 'Images that could not be kept: {count}. Attach them again.',
 
   // ── Settings ──
