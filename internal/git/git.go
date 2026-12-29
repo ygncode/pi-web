@@ -56,8 +56,10 @@ func run(dir string, args ...string) (string, error) {
 	// network filesystem, a stuck index lock) must not hang the HTTP handler.
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, "git", args...)
-	cmd.Dir = dir
+	cmd, err := Command(ctx, dir, args...)
+	if err != nil {
+		return "", err
+	}
 	out, err := cmd.Output()
 	if err != nil {
 		return "", err
@@ -124,8 +126,10 @@ func HasLocalChanges(dir string) bool {
 func diffRun(dir string, args ...string) (string, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, "git", args...)
-	cmd.Dir = dir
+	cmd, err := Command(ctx, dir, args...)
+	if err != nil {
+		return "", err
+	}
 	out, err := cmd.Output()
 	if err != nil {
 		var exit *exec.ExitError
@@ -179,9 +183,13 @@ func WorkingTreeDiff(dir string) (patch string, truncated bool, err error) {
 		return "", false, err
 	}
 	var b strings.Builder
-	// Tracked changes vs HEAD. In a repo with no commits yet HEAD is absent and
-	// this fails harmlessly — the untracked pass below still surfaces new files.
-	if tracked, err := diffRun(root, "-c", "core.quotepath=false", "diff", "HEAD"); err == nil {
+	// Tracked changes vs HEAD, which a repo with no commits yet does not have; the
+	// untracked pass below still surfaces new files.
+	if _, err := run(root, "rev-parse", "--verify", "--quiet", "HEAD"); err == nil {
+		tracked, err := diffRun(root, "diff", "HEAD")
+		if err != nil {
+			return "", false, err
+		}
 		b.WriteString(tracked)
 	}
 	others, err := run(root, "ls-files", "--others", "--exclude-standard", "-z")
@@ -306,8 +314,10 @@ func RenameBranch(dir, name string) (string, error) {
 	if def := DefaultBranch(dir); def != "" && def == branch {
 		return "", ErrDefaultBranch
 	}
-	cmd := exec.Command("git", "branch", "-m", name)
-	cmd.Dir = dir
+	cmd, err := Command(context.Background(), dir, "branch", "-m", name)
+	if err != nil {
+		return "", err
+	}
 	if out, err := cmd.CombinedOutput(); err != nil {
 		msg := strings.TrimSpace(string(out))
 		if msg == "" {
