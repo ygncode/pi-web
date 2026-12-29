@@ -262,6 +262,22 @@ test.describe("terminal", () => {
     await expect(rows(page)).toContainText("stopped 42");
   });
 
+  test("a touch phone that claims to have hover gets the extra keys too", async ({ page }) => {
+    await page.addInitScript(() => {
+      const matchMedia = window.matchMedia.bind(window);
+      window.matchMedia = (query) =>
+        matchMedia(query.replace("(hover: none)", "(min-width: 99999px)"));
+    });
+    await setTerminal(page, true);
+    await openSession(page);
+    test.skip(
+      !(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)),
+      "only on touch screens",
+    );
+    await openTerminal(page);
+    await expect(page.locator(".terminal-keys").getByRole("button", { name: "Ctrl" })).toBeVisible();
+  });
+
   test("stays above the on-screen keyboard and below no header", async ({ page }) => {
     await setTerminal(page, true);
     await openSession(page);

@@ -7978,7 +7978,7 @@
       color: var(--text);
       font-weight: 600;
     }
-    @media (hover: hover) {
+    @media (hover: hover) and (pointer: fine) {
       .terminal-tab:not(.active):hover,
       .terminal-action:hover:not(:disabled),
       .terminal-icon-button:hover:not(:disabled) {
@@ -8115,7 +8115,7 @@
     html.pi-keyboard-open .pi-sheet-panel.pi-sheet-mobile .pi-sheet-body.terminal-sheet-body {
       padding-bottom: 0;
     }
-    @media (hover: none) and (pointer: coarse) {
+    @media (pointer: coarse) {
       .terminal-tab,
       .terminal-action { height: 44px; padding: 0 12px; font-size: 14px; }
       .terminal-icon-button { width: 44px; height: 44px; }

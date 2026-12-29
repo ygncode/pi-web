@@ -44,7 +44,8 @@
   const CROWDED_HEIGHT = 480;
 
   const mobileQuery = window.matchMedia?.(MOBILE_MEDIA_QUERY);
-  const isTouch = Boolean(window.matchMedia?.('(hover: none) and (pointer: coarse)').matches);
+  // Not hover: some touch phones claim to have it (see open-focus.js).
+  const isTouch = Boolean(window.matchMedia?.('(pointer: coarse)').matches);
   // The extra keys take 108px.
   const DEFAULT_HEIGHT = isTouch ? 380 : 280;
   const MIN_HEIGHT = isTouch ? 240 : 140;
