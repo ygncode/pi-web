@@ -74,7 +74,7 @@ pi-web/
 │   │   ├── worker.go           # pi --mode rpc subprocess worker
 │   │   ├── compact.go          # Compact command, abort during compaction, pi failure text → kind
 │   │   ├── stream.go           # SSE chat-preview stream accumulator
-│   │   ├── prompt.go           # OneShotPrompt: spawn pi for a single prompt (auto-title)
+│   │   ├── prompt.go           # OneShotPrompt: spawn pi for a single prompt (auto-title), read the answer until agent_settled
 │   │   └── oneshot.go          # One-shot RPC for model enumeration
 │   ├── server/
 │   │   ├── server.go           # Server type, deps, SSE registry, route registration, SQLite open
@@ -95,7 +95,7 @@ pi-web/
 │   │   ├── machines_api.go     # /api/machines, /api/machines/test, /api/machine-info
 │   │   ├── mcp_servers.go      # /api/mcp-servers: edit pi's user-level <agentDir>/mcp.json (order-preserving, secrets masked)
 │   │   ├── btw.go              # btw scratch-chat registry: get/new + legacy migration (SQLite)
-│   │   ├── auto_title.go       # Auto-title sessions via OneShotPrompt; guards against clobbering user names
+│   │   ├── auto_title.go       # Auto-title sessions via OneShotPrompt; guards against clobbering user names and against asking the model twice
 │   │   ├── auto_title_heuristic.go # Heuristic fallback title from first user message
 │   │   ├── metrics.go          # /metrics + /api/metrics + pprof registration (gopsutil sampler)
 │   │   ├── scratchpad.go       # Per-project scratchpad get/save (SQLite)
