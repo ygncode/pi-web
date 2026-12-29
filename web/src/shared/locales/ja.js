@@ -776,6 +776,10 @@ export default {
   'version.sessionsStopped': '停止される実行中のセッション：{count}。',
   'version.sessionsUnknown':
     '実行中のセッションを確認できませんでした。更新すると、実行中のセッションはすべて停止されます。',
+  'version.noService':
+    'pi-web はサービスとして実行されていません。更新後は、そのマシンで再度起動するまで停止したままになります。',
+  'version.serviceUnknown':
+    'pi-web を手動で起動した場合、更新後は、そのマシンで再度起動するまで停止したままになります。',
   'version.later': '後で',
   'version.lastChecked': '最終確認 {when}。',
   'version.onLatest': '最新バージョンです。',

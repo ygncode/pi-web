@@ -785,6 +785,10 @@ export default {
   'version.sessionsStopped': 'Mga tumatakbong session na ihihinto: {count}.',
   'version.sessionsUnknown':
     'Hindi masuri kung may mga tumatakbong session. Ihihinto ng update ang anumang tumatakbo.',
+  'version.noService':
+    'Hindi tumatakbo ang pi-web bilang serbisyo. Pagkatapos ng update, mananatili itong nakahinto hanggang sa simulan mo itong muli sa machine nito.',
+  'version.serviceUnknown':
+    'Kung manu-mano mong sinimulan ang pi-web, mananatili itong nakahinto pagkatapos ng update hanggang sa simulan mo itong muli sa machine nito.',
   'version.later': 'Mamaya',
   'version.lastChecked': 'Huling sinuri {when}.',
   'version.onLatest': 'Nasa pinakabagong bersyon ka na.',

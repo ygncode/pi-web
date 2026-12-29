@@ -39,6 +39,15 @@
   const hasUpdate = $derived(!!(info && info.hasUpdate));
   // This always updates the hub, also on another machine's page.
   const machineName = $derived(machinesStore.machines.length ? currentMachineName('') : '');
+  const warnings = $derived(
+    [
+      running === null && t('version.sessionsUnknown'),
+      running?.length && t('version.sessionsStopped', { count: running.length }),
+      // Without a service nothing starts pi-web again. Left out when that is unknown.
+      info?.canRestart === false && t('version.noService'),
+      info?.canRestart === undefined && t('version.serviceUnknown'),
+    ].filter(Boolean),
+  );
   const changelogHtml = $derived(renderChangelog(info?.changelog || ''));
 
   function applyStatus() {
@@ -290,16 +299,12 @@
   {#if hasUpdate && !info.isDev}
     <div id="version-update-notice" class="version-update-notice" role="status">
       {#if machineName}<p>{t('machines.confirmUpdate', { name: machineName })}</p>{/if}
-      {#if running === null || running?.length}
+      {#each warnings as warning (warning)}
         <p class="version-update-warning">
           {@html icon(CircleAlert, { size: 16 })}
-          <span>
-            {running
-              ? t('version.sessionsStopped', { count: running.length })
-              : t('version.sessionsUnknown')}
-          </span>
+          <span>{warning}</span>
         </p>
-      {/if}
+      {/each}
     </div>
   {/if}
   <div

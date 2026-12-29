@@ -102,6 +102,7 @@ test.describe("what an update stops", () => {
           latest: "v1.1.0",
           hasUpdate: true,
           isDev: false,
+          canRestart: false,
           changelog: "- A change\n".repeat(80),
         },
       }),
@@ -124,6 +125,7 @@ test.describe("what an update stops", () => {
     const warning = (count: number) =>
       page.getByText(`Running sessions that will be stopped: ${count}.`);
     await expect(warning(2)).toBeInViewport({ ratio: 1 });
+    await expect(page.getByText("pi-web does not run as a service.")).toBeInViewport({ ratio: 1 });
     await expect(update).toBeInViewport({ ratio: 1 });
     await expect(update).toHaveAccessibleDescription(/will be stopped: 2\./);
 

@@ -775,6 +775,10 @@ export default {
   'version.sessionsStopped': 'Sesi berjalan yang akan dihentikan: {count}.',
   'version.sessionsUnknown':
     'Tidak dapat memeriksa sesi yang berjalan. Pembaruan akan menghentikan semua sesi yang sedang berjalan.',
+  'version.noService':
+    'pi-web tidak berjalan sebagai layanan. Setelah pembaruan, pi-web tetap mati sampai Anda memulainya lagi di mesinnya.',
+  'version.serviceUnknown':
+    'Jika Anda memulai pi-web secara manual, pi-web tetap mati setelah pembaruan sampai Anda memulainya lagi di mesinnya.',
   'version.later': 'Nanti',
   'version.lastChecked': 'Terakhir diperiksa {when}.',
   'version.onLatest': 'Anda menggunakan versi terbaru.',

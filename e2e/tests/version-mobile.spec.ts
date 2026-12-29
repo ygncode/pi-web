@@ -26,7 +26,13 @@ const LONG_CHANGELOG = Array.from(
   (_, i) => `- Change number ${i + 1}, with some words about what it does`,
 ).join("\n");
 
-const UP_TO_DATE = { current: "v1.0.0", latest: "v1.0.0", hasUpdate: false, isDev: false };
+const UP_TO_DATE = {
+  current: "v1.0.0",
+  latest: "v1.0.0",
+  hasUpdate: false,
+  isDev: false,
+  canRestart: true,
+};
 const UPDATE = { ...UP_TO_DATE, latest: "v1.1.0", hasUpdate: true, changelog: LONG_CHANGELOG };
 
 interface Answers {

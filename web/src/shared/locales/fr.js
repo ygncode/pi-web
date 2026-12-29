@@ -785,6 +785,10 @@ export default {
   'version.sessionsStopped': 'Sessions en cours qui seront arrêtées : {count}.',
   'version.sessionsUnknown':
     'Impossible de vérifier les sessions en cours. La mise à jour arrête toutes celles qui sont en cours d’exécution.',
+  'version.noService':
+    'pi-web ne s’exécute pas en tant que service. Après la mise à jour, il reste arrêté jusqu’à ce que vous le redémarriez sur sa machine.',
+  'version.serviceUnknown':
+    'Si vous avez démarré pi-web manuellement, il reste arrêté après la mise à jour jusqu’à ce que vous le redémarriez sur sa machine.',
   'version.later': 'Plus tard',
   'version.lastChecked': 'Dernière vérification {when}.',
   'version.onLatest': 'Vous avez la dernière version.',

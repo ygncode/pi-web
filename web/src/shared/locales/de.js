@@ -786,6 +786,10 @@ export default {
   'version.sessionsStopped': 'Laufende Sitzungen, die gestoppt werden: {count}.',
   'version.sessionsUnknown':
     'Es konnte nicht geprüft werden, ob Sitzungen laufen. Das Update stoppt alle laufenden Sitzungen.',
+  'version.noService':
+    'pi-web läuft nicht als Dienst. Nach dem Update bleibt es aus, bis du es auf seinem Rechner wieder startest.',
+  'version.serviceUnknown':
+    'Wenn du pi-web von Hand gestartet hast, bleibt es nach dem Update aus, bis du es auf seinem Rechner wieder startest.',
   'version.later': 'Später',
   'version.lastChecked': 'Zuletzt geprüft {when}.',
   'version.onLatest': 'Du bist auf der neuesten Version.',
