@@ -589,6 +589,9 @@ export default {
   'settings.systemUsage': 'Mostrar uso de CPU y memoria',
   'settings.systemUsageHint':
     'Debajo del cuadro de mensaje, para la máquina en la que se ejecuta la sesión. Se actualiza cada 2 segundos.',
+  'settings.touchFocus': 'Enfocar el cuadro de mensaje en teléfonos y tabletas',
+  'settings.touchFocusHint':
+    'Coloca el cursor ahí cuando abres una sesión. El teclado puede entonces tapar el chat.',
 
   'usage.cpu': 'CPU',
   'usage.memory': 'RAM',
@@ -781,6 +784,13 @@ export default {
   'version.updateAvailable': 'Actualización disponible:',
   'version.releaseNotes': 'notas de la versión',
   'version.updateRestart': 'Actualizar y reiniciar',
+  'version.restart': 'Reiniciar',
+  'version.confirmRestart': '¿Reiniciar pi-web en {name}?',
+  'version.installedSessionStarted':
+    '{version} está instalada, pero pi-web no se reinició: mientras tanto se inició una sesión. Al reiniciar, se detendrá.',
+  'version.sessionsStopped': 'Sesiones en ejecución que se detendrán: {count}.',
+  'version.sessionsUnknown':
+    'No se pudo comprobar si hay sesiones en ejecución. Las que estén en ejecución se detendrán.',
   'version.later': 'Más tarde',
   'version.lastChecked': 'Última comprobación {when}.',
   'version.onLatest': 'Tienes la última versión.',

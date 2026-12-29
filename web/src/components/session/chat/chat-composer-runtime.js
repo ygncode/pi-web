@@ -334,11 +334,6 @@ export function runChatComposer({
     submission.setRefreshWorkerStatus(workerStatus.refresh);
     compaction?.setRefreshStatus(workerStatus.refresh);
 
-    // Focus the message textarea on page load so the user can start typing immediately.
-    if (textarea && typeof textarea.focus === 'function') {
-      textarea.focus();
-    }
-
     const contextPopover = setupContextPopover({
       documentImpl: document,
       windowImpl: window,

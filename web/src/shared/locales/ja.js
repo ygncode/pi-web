@@ -587,6 +587,9 @@ export default {
   'settings.systemUsage': 'CPU とメモリの使用状況を表示',
   'settings.systemUsageHint':
     'セッションを実行しているマシンの使用状況を、メッセージ入力欄の下に表示します。2 秒ごとに更新されます。',
+  'settings.touchFocus': 'スマートフォンとタブレットでメッセージ入力欄にフォーカスする',
+  'settings.touchFocusHint':
+    'セッションを開いたときに、カーソルをメッセージ入力欄に置きます。その際、キーボードでチャットが隠れることがあります。',
 
   'usage.cpu': 'CPU',
   'usage.memory': 'メモリ',
@@ -776,6 +779,13 @@ export default {
   'version.updateAvailable': '更新があります：',
   'version.releaseNotes': 'リリースノート',
   'version.updateRestart': '更新して再起動',
+  'version.restart': '再起動',
+  'version.confirmRestart': '{name} の pi-web を再起動しますか？',
+  'version.installedSessionStarted':
+    '{version} はインストール済みですが、その間にセッションが開始されたため、pi-web は再起動されませんでした。再起動するとそのセッションは停止されます。',
+  'version.sessionsStopped': '停止される実行中のセッション：{count}。',
+  'version.sessionsUnknown':
+    '実行中のセッションを確認できませんでした。実行中のセッションがある場合は停止されます。',
   'version.later': '後で',
   'version.lastChecked': '最終確認 {when}。',
   'version.onLatest': '最新バージョンです。',

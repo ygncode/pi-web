@@ -579,6 +579,9 @@ export default {
   'settings.systemUsage': 'Hiển thị mức sử dụng CPU và bộ nhớ',
   'settings.systemUsageHint':
     'Bên dưới ô nhập tin nhắn, dành cho máy đang chạy phiên. Cập nhật mỗi 2 giây.',
+  'settings.touchFocus': 'Đặt con trỏ vào ô nhập tin nhắn trên điện thoại và máy tính bảng',
+  'settings.touchFocusHint':
+    'Đặt sẵn con trỏ vào đó khi bạn mở một phiên. Khi ấy bàn phím có thể che mất cuộc trò chuyện.',
 
   'usage.cpu': 'CPU',
   'usage.memory': 'RAM',
@@ -770,6 +773,13 @@ export default {
   'version.updateAvailable': 'Có bản cập nhật:',
   'version.releaseNotes': 'ghi chú phát hành',
   'version.updateRestart': 'Cập nhật & khởi động lại',
+  'version.restart': 'Khởi động lại',
+  'version.confirmRestart': 'Khởi động lại pi-web trên {name}?',
+  'version.installedSessionStarted':
+    '{version} đã được cài đặt, nhưng pi-web chưa được khởi động lại: một phiên đã bắt đầu trong lúc đó. Khởi động lại sẽ dừng phiên này.',
+  'version.sessionsStopped': 'Số phiên đang chạy sẽ bị dừng: {count}.',
+  'version.sessionsUnknown':
+    'Không thể kiểm tra các phiên đang chạy. Mọi phiên đang chạy sẽ bị dừng.',
   'version.later': 'Để sau',
   'version.lastChecked': 'Kiểm tra lần cuối {when}.',
   'version.onLatest': 'Bạn đang dùng phiên bản mới nhất.',

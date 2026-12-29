@@ -578,6 +578,9 @@ export default {
   'settings.systemUsage': 'ສະແດງການໃຊ້ CPU ແລະ ໜ່ວຍຄວາມຈຳ',
   'settings.systemUsageHint':
     'ຢູ່ລຸ່ມກ່ອງຂໍ້ຄວາມ, ສຳລັບເຄື່ອງທີ່ເຊສຊັນກຳລັງເຮັດວຽກຢູ່. ອັບເດດທຸກໆ 2 ວິນາທີ.',
+  'settings.touchFocus': 'ໂຟກັສກ່ອງຂໍ້ຄວາມໃນໂທລະສັບ ແລະ ແທັບເລັດ',
+  'settings.touchFocusHint':
+    'ວາງເຄີເຊີໄວ້ບ່ອນນັ້ນເມື່ອທ່ານເປີດເຊສຊັນ. ຈາກນັ້ນແປ້ນພິມອາດຈະບັງການສົນທະນາ.',
 
   'usage.cpu': 'CPU',
   'usage.memory': 'ໜ່ວຍຄວາມຈຳ',
@@ -767,6 +770,13 @@ export default {
   'version.updateAvailable': 'ມີການອັບເດດ:',
   'version.releaseNotes': 'ບັນທຶກການເຜີຍແຜ່',
   'version.updateRestart': 'ອັບເດດ ແລະ ປິດເປີດໃໝ່',
+  'version.restart': 'ປິດເປີດໃໝ່',
+  'version.confirmRestart': 'ປິດເປີດ pi-web ໃໝ່ຢູ່ {name} ບໍ?',
+  'version.installedSessionStarted':
+    'ຕິດຕັ້ງ {version} ແລ້ວ, ແຕ່ pi-web ບໍ່ໄດ້ຖືກປິດເປີດໃໝ່: ມີເຊດຊັນໜຶ່ງເລີ່ມຂຶ້ນໃນລະຫວ່າງນັ້ນ. ການປິດເປີດໃໝ່ຈະຢຸດເຊດຊັນນັ້ນ.',
+  'version.sessionsStopped': 'ເຊດຊັນທີ່ກຳລັງແລ່ນຢູ່ ເຊິ່ງຈະຖືກຢຸດ: {count}.',
+  'version.sessionsUnknown':
+    'ບໍ່ສາມາດກວດຫາເຊດຊັນທີ່ກຳລັງແລ່ນຢູ່ໄດ້. ເຊດຊັນໃດກໍຕາມທີ່ກຳລັງແລ່ນຢູ່ຈະຖືກຢຸດ.',
   'version.later': 'ພາຍຫຼັງ',
   'version.lastChecked': 'ກວດສອບຄັ້ງສຸດທ້າຍ {when}.',
   'version.onLatest': 'ທ່ານໃຊ້ເວີຊັນຫຼ້າສຸດແລ້ວ.',

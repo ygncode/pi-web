@@ -558,6 +558,8 @@ export default {
   'settings.piDefault': 'pi 自身的默认值',
   'settings.systemUsage': '显示 CPU 和内存使用情况',
   'settings.systemUsageHint': '显示在消息框下方，针对会话所在的机器。每 2 秒更新一次。',
+  'settings.touchFocus': '在手机和平板上聚焦消息输入框',
+  'settings.touchFocusHint': '打开会话时将光标置于输入框中。此时键盘可能会遮挡聊天内容。',
 
   'usage.cpu': 'CPU',
   'usage.memory': '内存',
@@ -741,6 +743,12 @@ export default {
   'version.updateAvailable': '有可用更新：',
   'version.releaseNotes': '发行说明',
   'version.updateRestart': '更新并重启',
+  'version.restart': '重启',
+  'version.confirmRestart': '要重启 {name} 上的 pi-web 吗？',
+  'version.installedSessionStarted':
+    '{version} 已安装，但 pi-web 尚未重启：期间有会话启动。重启将停止该会话。',
+  'version.sessionsStopped': '将被停止的运行中会话：{count}。',
+  'version.sessionsUnknown': '无法检查运行中的会话。任何正在运行的会话都将被停止。',
   'version.later': '稍后',
   'version.lastChecked': '上次检查于 {when}。',
   'version.onLatest': '你已是最新版本。',

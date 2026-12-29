@@ -578,6 +578,9 @@ export default {
   'settings.systemUsage': 'បង្ហាញការប្រើប្រាស់ CPU និងអង្គចងចាំ',
   'settings.systemUsageHint':
     'នៅខាងក្រោមប្រអប់សារ សម្រាប់ម៉ាស៊ីនដែលសម័យកំពុងដំណើរការ។ ធ្វើបច្ចុប្បន្នភាពរៀងរាល់ 2 វិនាទីម្ដង។',
+  'settings.touchFocus': 'ផ្ដោតលើប្រអប់សារនៅលើទូរស័ព្ទ និងថេប្លេត',
+  'settings.touchFocusHint':
+    'ដាក់ទស្សន៍ទ្រនិចនៅទីនោះ ពេលអ្នកបើកវគ្គមួយ។ ពេលនោះក្ដារចុចអាចបាំងការជជែក។',
 
   'usage.cpu': 'CPU',
   'usage.memory': 'មេម៉ូរី',
@@ -769,6 +772,13 @@ export default {
   'version.updateAvailable': 'មានបច្ចុប្បន្នភាព៖',
   'version.releaseNotes': 'កំណត់ចំណាំការចេញផ្សាយ',
   'version.updateRestart': 'អាប់ដេត និងចាប់ផ្ដើមឡើងវិញ',
+  'version.restart': 'ចាប់ផ្ដើមឡើងវិញ',
+  'version.confirmRestart': 'ចាប់ផ្ដើម pi-web ឡើងវិញនៅលើ {name}?',
+  'version.installedSessionStarted':
+    'បានដំឡើង {version} ហើយ ប៉ុន្តែ pi-web មិនត្រូវបានចាប់ផ្ដើមឡើងវិញទេ៖ មានសម័យមួយបានចាប់ផ្ដើមក្នុងអំឡុងពេលនោះ។ ការចាប់ផ្ដើមឡើងវិញនឹងបញ្ឈប់សម័យនោះ។',
+  'version.sessionsStopped': 'សម័យកំពុងដំណើរការដែលនឹងត្រូវបញ្ឈប់៖ {count}។',
+  'version.sessionsUnknown':
+    'មិនអាចពិនិត្យរកសម័យកំពុងដំណើរការបានទេ។ សម័យណាដែលកំពុងដំណើរការនឹងត្រូវបញ្ឈប់។',
   'version.later': 'ពេលក្រោយ',
   'version.lastChecked': 'ពិនិត្យចុងក្រោយ {when}។',
   'version.onLatest': 'អ្នកកំពុងប្រើកំណែចុងក្រោយ។',
