@@ -279,6 +279,7 @@ export default {
   'diff.explainTooLarge':
     'Terlalu banyak kode untuk dijelaskan sekaligus. Tandai lebih sedikit baris dan coba lagi.',
   'diff.explainUnavailable': 'Pilihan ini tidak berisi teks, atau berkas mungkin berisi rahasia.',
+  'diff.showExplanation': 'Tampilkan penjelasan',
   'diff.explainFailed':
     'Tidak dapat memperoleh penjelasan. Anda dapat mencoba lagi atau mengganti model di Pengaturan.',
   'diff.explanationStale': 'Diff telah berubah sejak penjelasan ini dibuat.',
@@ -625,7 +626,7 @@ export default {
   'settings.diffReview': 'Tinjauan diff',
   'settings.explanationModel': 'Model penjelasan',
   'settings.explanationModelHint':
-    'Hanya digunakan saat Anda menekan Jelaskan di jendela Diff. Model menerima perubahan yang ditampilkan atau baris yang ditandai, bukan obrolan Anda.',
+    'Jelaskan hanya mengirim perubahan yang ditampilkan atau baris yang ditandai saat Anda memintanya. Fitur ini tidak pernah mengirim obrolan Anda. Model yang memerlukan ekstensi tidak tersedia.',
   'settings.explanationChatModel': 'Model obrolan',
   'settings.sessionTitles': 'Judul Sesi',
   'settings.autoTitle': 'Buat judul otomatis',

@@ -282,6 +282,7 @@ export default {
     'Trop de code à expliquer en une seule fois. Marquez moins de lignes et réessayez.',
   'diff.explainUnavailable':
     'Cette sélection ne contient pas de texte, ou le fichier contient peut-être des secrets.',
+  'diff.showExplanation': "Afficher l'explication",
   'diff.explainFailed':
     "Impossible d'obtenir une explication. Vous pouvez réessayer ou changer de modèle dans les Paramètres.",
   'diff.explanationStale': 'Le diff a changé depuis la création de cette explication.',
@@ -635,7 +636,7 @@ export default {
   'settings.diffReview': 'Revue du diff',
   'settings.explanationModel': "Modèle d'explication",
   'settings.explanationModelHint':
-    'Utilisé uniquement lorsque vous appuyez sur Expliquer dans la fenêtre Diff. Le modèle reçoit les modifications affichées ou les lignes marquées, pas votre chat.',
+    "Expliquer n'envoie les modifications affichées ou les lignes marquées que lorsque vous le demandez. Votre chat n'est jamais envoyé. Les modèles qui nécessitent une extension ne sont pas disponibles.",
   'settings.explanationChatModel': 'Modèle du chat',
   'settings.sessionTitles': 'Titres de session',
   'settings.autoTitle': 'Générer les titres automatiquement',

@@ -36,11 +36,16 @@ const diffOf = (name, line = name) => ({
     {
       additionLines: 1,
       deletionLines: 0,
-      hunkSpecs: '@@ -1 +1 @@',
+      hunkSpecs: '@@ -0,0 +1 @@',
       additionStart: 1,
       additionCount: 1,
       additionLineIndex: 0,
+      deletionStart: 0,
       deletionCount: 0,
+      deletionLineIndex: 0,
+      hunkContent: [
+        { type: 'change', deletions: 0, additions: 1, deletionLineIndex: 0, additionLineIndex: 0 },
+      ],
     },
   ],
   additionLines: [line],

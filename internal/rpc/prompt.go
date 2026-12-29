@@ -21,9 +21,9 @@ type PromptOpts struct {
 	Model string
 	// SystemPrompt overrides pi's default coding-assistant system prompt.
 	SystemPrompt string
-	// GlobalProviders loads user-installed providers from a temporary cwd
-	// outside of the project. The normal auto-title path stays unchanged.
-	GlobalProviders bool
+	// Isolated runs from a temporary cwd with only built-in providers and
+	// models.json. It waits for the RPC turn to settle after acknowledgment.
+	Isolated bool
 }
 
 // OneShotPrompt spawns an ephemeral, tool-less `pi --mode rpc`, sends a single
@@ -45,9 +45,9 @@ func OneShotPrompt(ctx context.Context, opts PromptOpts) (string, error) {
 		return "", fmt.Errorf("pi executable not found: %w", err)
 	}
 
-	args := []string{"--mode", "rpc", "--no-session", "--no-tools", "--no-context-files"}
+	args := []string{"--mode", "rpc", "--no-session", "--no-tools", "--no-context-files", "--no-extensions"}
 	var cwd string
-	if opts.GlobalProviders {
+	if opts.Isolated {
 		var err error
 		cwd, err = os.MkdirTemp("", "pi-web-explain-")
 		if err != nil {
@@ -55,8 +55,6 @@ func OneShotPrompt(ctx context.Context, opts PromptOpts) (string, error) {
 		}
 		defer os.RemoveAll(cwd)
 		args = append(args, "--no-mcp", "--no-skills", "--no-prompt-templates", "--thinking", "off")
-	} else {
-		args = append(args, "--no-extensions")
 	}
 	if strings.TrimSpace(opts.Model) != "" {
 		args = append(args, "--model", opts.Model)
@@ -75,9 +73,6 @@ func OneShotPrompt(ctx context.Context, opts PromptOpts) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	var stderrBuf strings.Builder
-	cmd.Stderr = &stderrBuf
-
 	if err := cmd.Start(); err != nil {
 		return "", err
 	}
@@ -111,42 +106,54 @@ func OneShotPrompt(ctx context.Context, opts PromptOpts) (string, error) {
 		scanner := bufio.NewScanner(stdout)
 		scanner.Buffer(make([]byte, 0, 64*1024), 16*1024*1024)
 		var text string
+		var replyErr error
 		for scanner.Scan() {
 			line := strings.TrimSpace(scanner.Text())
 			if line == "" || line[0] != '{' {
 				continue
 			}
 			var probe struct {
-				Type string `json:"type"`
-				ID   string `json:"id"`
-				OK   *bool  `json:"success"`
+				Type      string `json:"type"`
+				ID        string `json:"id"`
+				OK        *bool  `json:"success"`
+				WillRetry *bool  `json:"willRetry"`
+				Aborted   bool   `json:"aborted"`
+				Data      struct {
+					Disposition string `json:"disposition"`
+				} `json:"data"`
 			}
 			if err := json.Unmarshal([]byte(line), &probe); err != nil {
 				continue
 			}
 			switch probe.Type {
 			case "agent_end":
-				// The clean, complete reply is the last assistant message here.
-				if t := assistantTextFromAgentEnd(line); t != "" {
-					text = t
+				text, replyErr = assistantTextFromAgentEnd(line)
+				// Older pi versions did not send willRetry or agent_settled.
+				if opts.Isolated && probe.WillRetry == nil {
+					resCh <- result{text: text, err: replyErr}
+					return
 				}
-				if opts.GlobalProviders {
-					resCh <- result{text: text}
+			case "agent_settled":
+				if opts.Isolated {
+					if probe.Aborted {
+						replyErr = errors.New("pi aborted the prompt")
+					}
+					resCh <- result{text: text, err: replyErr}
 					return
 				}
 			case "response":
 				if probe.ID != reqID {
 					continue
 				}
-				if opts.GlobalProviders {
-					// Current pi acknowledges the prompt before the run ends.
-					if probe.OK == nil || *probe.OK {
+				if opts.Isolated {
+					// Modern pi acknowledges the prompt before it settles.
+					if (probe.OK == nil || *probe.OK) && probe.Data.Disposition != "handled" {
 						continue
 					}
-					resCh <- result{err: errors.New("pi rejected the explanation prompt")}
+					resCh <- result{err: errors.New("pi did not start the prompt")}
 					return
 				}
-				resCh <- result{text: text}
+				resCh <- result{text: text, err: replyErr}
 				return
 			}
 		}
@@ -154,7 +161,7 @@ func OneShotPrompt(ctx context.Context, opts PromptOpts) (string, error) {
 			resCh <- result{err: err}
 			return
 		}
-		resCh <- result{err: fmt.Errorf("pi closed stdout without a prompt response (stderr: %q)", stderrBuf.String())}
+		resCh <- result{err: errors.New("pi closed stdout without finishing the prompt")}
 	}()
 
 	select {
@@ -170,32 +177,42 @@ func OneShotPrompt(ctx context.Context, opts PromptOpts) (string, error) {
 
 // assistantTextFromAgentEnd pulls the final assistant text out of an agent_end
 // event line: messages[last assistant].content[] joined over type=="text".
-func assistantTextFromAgentEnd(line string) string {
+func assistantTextFromAgentEnd(line string) (string, error) {
 	var ev struct {
 		Messages []struct {
-			Role    string `json:"role"`
-			Content []struct {
-				Type string `json:"type"`
-				Text string `json:"text"`
-			} `json:"content"`
+			Role       string          `json:"role"`
+			Content    json.RawMessage `json:"content"`
+			StopReason string          `json:"stopReason"`
 		} `json:"messages"`
 	}
 	if err := json.Unmarshal([]byte(line), &ev); err != nil {
-		return ""
+		return "", errors.New("pi returned an invalid agent_end event")
 	}
 	for i := len(ev.Messages) - 1; i >= 0; i-- {
-		if ev.Messages[i].Role != "assistant" {
+		message := ev.Messages[i]
+		if message.Role != "assistant" {
 			continue
 		}
+		switch message.StopReason {
+		case "error":
+			return "", errors.New("pi reported a model error")
+		case "aborted":
+			return "", errors.New("pi aborted the prompt")
+		}
+		var parts []struct {
+			Type string `json:"type"`
+			Text string `json:"text"`
+		}
+		if err := json.Unmarshal(message.Content, &parts); err != nil {
+			return "", errors.New("pi returned invalid assistant content")
+		}
 		var b strings.Builder
-		for _, c := range ev.Messages[i].Content {
-			if c.Type == "text" {
-				b.WriteString(c.Text)
+		for _, part := range parts {
+			if part.Type == "text" {
+				b.WriteString(part.Text)
 			}
 		}
-		if b.Len() > 0 {
-			return b.String()
-		}
+		return b.String(), nil
 	}
-	return ""
+	return "", errors.New("pi ended without an assistant message")
 }

@@ -279,6 +279,7 @@ export default {
   'diff.explaining': 'Asking the model…',
   'diff.explainTooLarge': 'Too much code to explain at once. Mark fewer lines and try again.',
   'diff.explainUnavailable': 'This selection has no text, or the file may contain secrets.',
+  'diff.showExplanation': 'Show explanation',
   'diff.explainFailed':
     'Could not get an explanation. You can try again or change the model in Settings.',
   'diff.explanationStale': 'The diff changed since this explanation was made.',
@@ -619,7 +620,7 @@ export default {
   'settings.diffReview': 'Diff review',
   'settings.explanationModel': 'Explanation model',
   'settings.explanationModelHint':
-    'Used only when you press Explain in the Diff window. The model receives the displayed changes or marked lines, not your chat.',
+    'Explain only sends the displayed changes or marked lines when you ask. It never sends your chat. Models that require an extension are not available.',
   'settings.explanationChatModel': 'Chat model',
   'settings.sessionTitles': 'Session Titles',
   'settings.autoTitle': 'Auto-generate titles',

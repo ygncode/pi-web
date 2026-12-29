@@ -282,6 +282,7 @@ export default {
     'Masyadong maraming code para ipaliwanag nang sabay-sabay. Magmarka ng mas kaunting linya at subukan ulit.',
   'diff.explainUnavailable':
     'Walang text ang napiling ito, o maaaring may mga lihim na impormasyon ang file.',
+  'diff.showExplanation': 'Ipakita ang paliwanag',
   'diff.explainFailed':
     'Hindi makakuha ng paliwanag. Maaari mong subukan ulit o palitan ang model sa Mga Setting.',
   'diff.explanationStale': 'Nagbago ang diff mula nang gawin ang paliwanag na ito.',
@@ -634,7 +635,7 @@ export default {
   'settings.diffReview': 'Review ng diff',
   'settings.explanationModel': 'Model para sa paliwanag',
   'settings.explanationModelHint':
-    'Ginagamit lang kapag pinindot mo ang Ipaliwanag sa Diff window. Natatanggap ng model ang mga ipinapakitang pagbabago o minarkahang linya, hindi ang iyong chat.',
+    'Ipinapadala lang ng Ipaliwanag ang mga ipinapakitang pagbabago o minarkahang linya kapag hiniling mo. Hindi nito kailanman ipinapadala ang iyong chat. Hindi available ang mga model na nangangailangan ng extension.',
   'settings.explanationChatModel': 'Model ng chat',
   'settings.sessionTitles': 'Mga Pamagat ng Session',
   'settings.autoTitle': 'Awtomatikong gumawa ng pamagat',

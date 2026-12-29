@@ -282,6 +282,7 @@ export default {
     '一度に説明するにはコードが多すぎます。選択する行を減らして、もう一度お試しください。',
   'diff.explainUnavailable':
     '選択範囲にテキストがないか、ファイルに機密情報が含まれている可能性があります。',
+  'diff.showExplanation': '説明を表示',
   'diff.explainFailed':
     '説明を取得できませんでした。もう一度試すか、設定でモデルを変更してください。',
   'diff.explanationStale': 'この説明の作成後に差分が変更されました。',
@@ -629,7 +630,7 @@ export default {
   'settings.diffReview': '差分レビュー',
   'settings.explanationModel': '説明用モデル',
   'settings.explanationModelHint':
-    'Diff ウィンドウで「説明」を押したときにのみ使用されます。モデルに送信されるのは表示中の変更または選択した行で、チャットは送信されません。',
+    '「説明」は、実行したときにのみ、表示中の変更または選択した行だけを送信します。チャットの内容が送信されることはありません。拡張機能が必要なモデルは利用できません。',
   'settings.explanationChatModel': 'チャットモデル',
   'settings.sessionTitles': 'セッションのタイトル',
   'settings.autoTitle': 'タイトルを自動生成',

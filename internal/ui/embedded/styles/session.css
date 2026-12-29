@@ -6814,6 +6814,12 @@
     .diff-explanation p { margin: 8px 0 0; }
     .diff-explanation-text { white-space: pre-wrap; max-width: 75ch; }
     .diff-explanation-stale { font-weight: 600; }
+    .diff-explanation-error {
+      border-inline-start: 2px solid var(--danger);
+      padding-inline-start: 8px;
+      color: var(--text);
+      font-weight: 600;
+    }
     @media (pointer: coarse) {
       :is(.diff-explain-actions, .diff-explanation) button { min-height: 44px; }
     }

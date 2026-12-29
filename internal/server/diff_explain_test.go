@@ -12,6 +12,23 @@ import (
 	"pi-web/internal/rpc"
 )
 
+func TestExplainablePath(t *testing.T) {
+	for _, name := range []string{
+		"id_rsa", "a/id_ed25519", ".npmrc", ".netrc", ".pgpass", "home/.aws/config", "aws/credentials.json",
+		"auth.json", ".kube/config", ".docker/config.json", "data/.ENV.local", "path/private.PEM", "vault.jks",
+		"vault.keystore", "prod.tfvars", "dev.tfvars.json", "dev.tfstate", "prod.tfstate.backup",
+	} {
+		if explainablePath(name) {
+			t.Errorf("accepted known credential filename %q", name)
+		}
+	}
+	for _, name := range []string{"src/auth.js", "doc/credentials.md", "file name.txt"} {
+		if !explainablePath(name) {
+			t.Errorf("rejected ordinary filename %q", name)
+		}
+	}
+}
+
 func TestDiffExplainOnlyCallsTheModelForValidPosts(t *testing.T) {
 	root := t.TempDir()
 	id := "explain.jsonl"
@@ -43,6 +60,9 @@ func TestDiffExplainOnlyCallsTheModelForValidPosts(t *testing.T) {
 		{"read", http.MethodGet, id, diffExplainRequest{}, http.StatusMethodNotAllowed},
 		{"unknown session", http.MethodPost, "missing.jsonl", diffExplainRequest{}, http.StatusNotFound},
 		{"secret", http.MethodPost, id, diffExplainRequest{File: "config/.ENV.local", Scope: "file", Code: "private"}, http.StatusBadRequest},
+		{"private key", http.MethodPost, id, diffExplainRequest{File: "id_rsa", Scope: "file", Code: "private"}, http.StatusBadRequest},
+		{"credentials", http.MethodPost, id, diffExplainRequest{File: "aws/credentials.json", Scope: "file", Code: "private"}, http.StatusBadRequest},
+		{"auth", http.MethodPost, id, diffExplainRequest{File: "auth.json", Scope: "file", Code: "private"}, http.StatusBadRequest},
 		{"renamed secret", http.MethodPost, id, diffExplainRequest{File: "config.js", PreviousFile: "config.pem", Scope: "file", Code: "private"}, http.StatusBadRequest},
 		{"oversize", http.MethodPost, id, diffExplainRequest{File: "trails.js", Scope: "file", Code: strings.Repeat("x", maxExplainBytes+1)}, http.StatusRequestEntityTooLarge},
 		{"valid", http.MethodPost, id, diffExplainRequest{File: "trails.js", Scope: "lines", Code: "+5: trails.filter(t => t.open)", Locale: "en"}, http.StatusOK},
@@ -61,7 +81,7 @@ func TestDiffExplainOnlyCallsTheModelForValidPosts(t *testing.T) {
 				}
 				return
 			}
-			if calls != before+1 || last.Model != "test-provider/chat-model" || !last.GlobalProviders {
+			if calls != before+1 || last.Model != "test-provider/chat-model" || !last.Isolated {
 				t.Fatalf("unexpected model request: %d calls, %+v", calls, last)
 			}
 			var sent diffExplainRequest

@@ -274,6 +274,7 @@ export default {
   'diff.explaining': '正在询问模型…',
   'diff.explainTooLarge': '代码过多，无法一次解释。请减少标记的行数后重试。',
   'diff.explainUnavailable': '所选内容没有文本，或者文件可能包含机密信息。',
+  'diff.showExplanation': '显示解释',
   'diff.explainFailed': '无法获取解释。你可以重试，或在设置中更换模型。',
   'diff.explanationStale': '生成此解释后，差异已发生变化。',
   'diff.collapseAll': '全部折叠',
@@ -599,7 +600,7 @@ export default {
   'settings.diffReview': 'Diff 审查',
   'settings.explanationModel': '解释模型',
   'settings.explanationModelHint':
-    '仅当你在 Diff 窗口中点击“解释”时使用。模型会收到显示的更改或标记的行，不会收到你的聊天内容。',
+    '仅在你请求时，解释功能才会发送所显示的更改或标记的行。它绝不会发送你的聊天内容。需要扩展的模型不可用。',
   'settings.explanationChatModel': '聊天模型',
   'settings.sessionTitles': '会话标题',
   'settings.autoTitle': '自动生成标题',

@@ -20,9 +20,19 @@ test("explains only on request and keeps old explanations marked as stale", asyn
     await collapseScratchpad(page);
 
     const bodies: { file: string; scope: string; code: string }[] = [];
+    let behavior: "answer" | "fail" | "hold" = "answer";
+    let release: () => void;
+    const hold = new Promise<void>((resolve) => (release = resolve));
     await page.route((url) => url.pathname === "/api/diff/explain", async (route) => {
       bodies.push(route.request().postDataJSON());
-      await route.fulfill({ json: { text: "This is an explanation.", model: "test/explain" } });
+      if (behavior === "hold") {
+        await hold;
+        await route.abort().catch(() => {});
+      } else if (behavior === "fail") {
+        await route.fulfill({ status: 503, json: { error: "offline" } });
+      } else {
+        await route.fulfill({ json: { text: "This is an explanation.", model: "test/explain" } });
+      }
     });
     await page.goto(`/session?id=${encodeURIComponent(id)}`);
     await page.locator("#tree-container .tree-node").first().waitFor({ state: "attached" });
@@ -55,6 +65,40 @@ test("explains only on request and keeps old explanations marked as stale", asyn
     await row.click();
     await expect(page.getByText("The diff changed since this explanation was made.")).toBeVisible();
     expect(bodies).toHaveLength(2);
+
+    const answer = page.getByRole("region", { name: "Explanation", exact: true });
+    await answer.getByRole("button", { name: "Close", exact: true }).click();
+    await expect(answer).toBeHidden();
+    await buttons.getByRole("button", { name: "Show explanation" }).click();
+    await expect(answer.getByText("This is an explanation.")).toBeVisible();
+    expect(bodies).toHaveLength(2);
+
+    behavior = "fail";
+    await buttons.getByRole("button", { name: "Explain file" }).click();
+    await expect(answer.getByRole("alert")).toHaveText(/Could not get an explanation/);
+    await expect(answer.getByText("This is an explanation.")).toBeVisible();
+
+    behavior = "hold";
+    const started = page.waitForRequest((r) => new URL(r.url()).pathname === "/api/diff/explain");
+    await buttons.getByRole("button", { name: "Explain file" }).click();
+    const pending = await started;
+    const cancelled = page.waitForEvent("requestfailed", (r) => r === pending);
+    try {
+      await answer.getByRole("button", { name: "Cancel", exact: true }).click();
+      await cancelled;
+      await expect(answer.getByText("This is an explanation.")).toBeVisible();
+      await expect(answer.getByRole("alert")).toHaveCount(0);
+      expect(bodies).toHaveLength(4);
+    } finally {
+      release!();
+    }
+
+    const back = page.getByRole("button", { name: "Back to the list" });
+    if (await back.isVisible()) await back.click();
+    await page.getByRole("button", { name: "All in one" }).click();
+    await code.getByRole("button", { name: "Show explanation" }).click();
+    await expect(answer.getByText("This is an explanation.")).toBeVisible();
+    expect(bodies).toHaveLength(4);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

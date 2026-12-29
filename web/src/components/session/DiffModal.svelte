@@ -73,7 +73,7 @@
   let explanations = $state.raw({});
   let explanationPath = $state('');
   let explaining = $state('');
-  let explainError = $state('');
+  let explainError = $state(null);
   let explanationRequest = null;
   let dismissedExplanation = $state('');
   const explainedPath = $derived(view === 'one' ? currentPath : explanationPath);
@@ -272,10 +272,8 @@
   }
 
   function teardown() {
-    explanationRequest?.abort();
-    explanationRequest = null;
-    explaining = '';
-    explainError = '';
+    cancelExplanation();
+    explainError = null;
     explanations = {};
     explanationPath = '';
     dismissedExplanation = '';
@@ -451,6 +449,11 @@
     actions.append(btn);
     if (fileDiff.hunks.length) {
       actions.append(styledButton(t('diff.explainFile'), () => requestExplanation(fileDiff.name)));
+      if (Object.hasOwn(explanations, fileDiff.name)) {
+        actions.append(
+          styledButton(t('diff.showExplanation'), () => showExplanation(fileDiff.name)),
+        );
+      }
     }
     return actions;
   }
@@ -626,16 +629,29 @@
     showToast(t('diff.reviewSubmitted'), { id: 'diff-toast' });
   }
 
+  function showExplanation(path) {
+    explanationPath = path;
+    dismissedExplanation = '';
+    explainError = null;
+  }
+
+  function cancelExplanation() {
+    explanationRequest?.abort();
+    explanationRequest = null;
+    explaining = '';
+  }
+
   async function requestExplanation(path, range) {
     if (explanationRequest) return;
     const file = files.find((file) => file.path === path);
     if (!file) return;
-    explanationPath = path;
-    dismissedExplanation = '';
-    explainError = '';
+    showExplanation(path);
     const excerpt = diffExcerpt(file.diff, range);
     if (!excerpt || excerpt.tooLarge) {
-      explainError = excerpt?.tooLarge ? 'diff.explainTooLarge' : 'diff.explainUnavailable';
+      explainError = {
+        path,
+        key: excerpt?.tooLarge ? 'diff.explainTooLarge' : 'diff.explainUnavailable',
+      };
       return;
     }
     const controller = new AbortController();
@@ -659,13 +675,19 @@
         ...Object.entries(other).slice(-19),
         [path, { text, model, range, fingerprint: file.fingerprint }],
       ]);
+      if (view === 'all') refreshItem(path);
       try {
         sessionStorage.setItem(explanationStorageKey(), JSON.stringify(explanations));
       } catch {
         // Review still works without browser storage.
       }
-    } catch {
-      if (explanationRequest === controller && open) explainError = 'diff.explainFailed';
+    } catch (error) {
+      if (explanationRequest === controller && open) {
+        explainError = {
+          path,
+          key: error?.status === 400 ? 'diff.explainUnavailable' : 'diff.explainFailed',
+        };
+      }
     } finally {
       if (explanationRequest === controller) {
         explanationRequest = null;
@@ -1019,10 +1041,22 @@
               >{t('diff.explainLines')}</button
             >
           {/if}
+          {#if view === 'one' && explanation && dismissedExplanation === explainedPath}
+            <button
+              type="button"
+              class="diff-toolbar-btn"
+              onclick={() => showExplanation(explainedPath)}>{t('diff.showExplanation')}</button
+            >
+          {/if}
+          {#if explaining && explaining !== explainedPath}
+            <button type="button" class="diff-toolbar-btn" onclick={cancelExplanation}
+              >{t('common.cancel')}</button
+            >
+          {/if}
           <span>{t('diff.explainHint')}</span>
         </div>
       {/if}
-      {#if explainedPath && dismissedExplanation !== explainedPath && (explanation || explaining === explainedPath || (explainError && explanationPath === explainedPath))}
+      {#if explainedPath && dismissedExplanation !== explainedPath && (explanation || explaining === explainedPath || explainError?.path === explainedPath)}
         <section class="diff-explanation" aria-label={t('diff.explanation')}>
           <header>
             <div class="diff-explanation-heading">
@@ -1049,13 +1083,16 @@
             <button
               type="button"
               class="diff-toolbar-btn"
-              onclick={() => (dismissedExplanation = explainedPath)}>{t('common.close')}</button
+              onclick={explaining === explainedPath
+                ? cancelExplanation
+                : () => (dismissedExplanation = explainedPath)}
+              >{t(explaining === explainedPath ? 'common.cancel' : 'common.close')}</button
             >
           </header>
           {#if explaining === explainedPath}
             <p role="status">{t('diff.explaining')}</p>
-          {:else if explainError && explanationPath === explainedPath}
-            <p role="alert">{t(explainError)}</p>
+          {:else if explainError?.path === explainedPath}
+            <p class="diff-explanation-error" role="alert">{t(explainError.key)}</p>
           {/if}
           {#if explanation && explaining !== explainedPath}
             {#if explanationIsStale}<p class="diff-explanation-stale">

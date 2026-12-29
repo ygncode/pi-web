@@ -279,6 +279,7 @@ export default {
     'Terlalu banyak kod untuk diterangkan sekali gus. Tandakan lebih sedikit baris dan cuba lagi.',
   'diff.explainUnavailable':
     'Pilihan ini tidak mempunyai teks, atau fail mungkin mengandungi rahsia.',
+  'diff.showExplanation': 'Tunjukkan penerangan',
   'diff.explainFailed':
     'Tidak dapat memperoleh penerangan. Anda boleh cuba lagi atau menukar model dalam Tetapan.',
   'diff.explanationStale': 'Diff telah berubah sejak penerangan ini dibuat.',
@@ -626,7 +627,7 @@ export default {
   'settings.diffReview': 'Semakan diff',
   'settings.explanationModel': 'Model penerangan',
   'settings.explanationModelHint':
-    'Digunakan hanya apabila anda menekan Terangkan dalam tetingkap Diff. Model menerima perubahan yang dipaparkan atau baris yang ditanda, bukan sembang anda.',
+    'Terangkan hanya menghantar perubahan yang dipaparkan atau baris yang ditanda apabila anda memintanya. Ia tidak sekali-kali menghantar sembang anda. Model yang memerlukan sambungan tidak tersedia.',
   'settings.explanationChatModel': 'Model sembang',
   'settings.sessionTitles': 'Tajuk Sesi',
   'settings.autoTitle': 'Jana tajuk secara automatik',
