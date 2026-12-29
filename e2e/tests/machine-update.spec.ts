@@ -89,6 +89,24 @@ test.describe("updating machines", () => {
     expect(pirc.running).toEqual(["new.jsonl"]);
   });
 
+  test("counts the open terminals, and does not end one opened meanwhile", async ({ page }) => {
+    pirc.terminals = ["T1", "T2"];
+    pirc.onInstall = () => void (pirc.terminals = ["T1", "T3"]);
+    await open(page);
+    await updateButton(page, "pirc").click();
+    await expect(dialog(page)).toContainText("Open terminals that will be ended on pirc: 2.");
+    await dialog(page).getByRole("button", { name: "Update", exact: true }).click();
+    await expect(result(page, "pirc")).toContainText("a terminal was opened there meanwhile", {
+      timeout: 20_000,
+    });
+    expect(pirc.writes).toEqual(["install"]);
+
+    // Its version does not report terminals.
+    await updateButton(page, "work").click();
+    await expect(dialog(page)).toContainText("pi-web restarts after the update.");
+    await expect(dialog(page)).not.toContainText(/terminal/i);
+  });
+
   test("Update all stops at the first failure and keeps the rest running", async ({ page }) => {
     pirc.installError = "update failed: npm ran out of disk space";
     await open(page);

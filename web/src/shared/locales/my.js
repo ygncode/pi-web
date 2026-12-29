@@ -1043,6 +1043,8 @@ export default {
     'ဤအစဉ်အတိုင်း: {names}။ တစ်ခု မအောင်မြင်ပါက ကျန်သည်များကို အပ်ဒိတ်မလုပ်ပါ။',
   'machines.confirmRestart': 'အပ်ဒိတ်ပြီးနောက် pi-web ပြန်စတင်ပါမည်။',
   'machines.confirmSessions': '{name} တွင် ရပ်တန့်သွားမည့် run နေသော session အရေအတွက်: {count}။',
+  'machines.confirmTerminals':
+    '{name} တွင် အဆုံးသတ်သွားမည့် ဖွင့်ထားသော terminal များ: {count} ခု။',
   'machines.confirmNoService':
     '{names} တွင် pi-web ကို run ပေးသော service မရှိပါ။ အပ်ဒိတ်ကို ထည့်သွင်းပေးမည်ဖြစ်သော်လည်း ထိုနေရာရှိ pi-web ကို သင်ကိုယ်တိုင် ပြန်စတင်ရပါမည်။',
   'machines.confirmServiceUnknown':
@@ -1067,6 +1069,10 @@ export default {
     'အပ်ဒိတ်မလုပ်ပါ: ထိုအတောအတွင်း ထိုနေရာတွင် session တစ်ခု စတင်ခဲ့သည်။ ၎င်းကို ရပ်တန့်ရန် ထပ်မံ အပ်ဒိတ်လုပ်ပါ။',
   'machines.updateResult.sessions_running_installed':
     '{version} ကို ထည့်သွင်းပြီးသော်လည်း pi-web ကို ပြန်မစတင်ခဲ့ပါ: ထိုအတောအတွင်း ထိုနေရာတွင် session တစ်ခု စတင်ခဲ့သည်။ ၎င်းကို ရပ်တန့်ရန် ထပ်မံ အပ်ဒိတ်လုပ်ပါ။',
+  'machines.updateResult.terminal_opened':
+    'အပ်ဒိတ် မလုပ်ရသေးပါ: ထိုအတောအတွင်း ထိုစက်တွင် terminal တစ်ခု ဖွင့်ခဲ့သည်။ ၎င်းကို အဆုံးသတ်ရန် ထပ်မံ အပ်ဒိတ်လုပ်ပါ။',
+  'machines.updateResult.terminal_opened_installed':
+    '{version} ကို ထည့်သွင်းပြီးပါပြီ၊ သို့သော် pi-web ကို ပြန်လည်စတင်ခြင်း မပြုခဲ့ပါ: ထိုအတောအတွင်း ထိုစက်တွင် terminal တစ်ခု ဖွင့်ခဲ့သည်။ ၎င်းကို အဆုံးသတ်ရန် ထပ်မံ အပ်ဒိတ်လုပ်ပါ။',
   'machines.updateResult.install_failed': 'အပ်ဒိတ်ကို ထည့်သွင်း၍မရပါ။',
   'machines.updateResult.connection_lost':
     'အပ်ဒိတ်လုပ်နေစဉ် ချိတ်ဆက်မှု ပြတ်တောက်သွားသည်။ ဗားရှင်းအသစ်ကို ထည့်သွင်းပြီးဖြစ်နိုင်သော်လည်း pi-web ကို ပြန်မစတင်ခဲ့ပါ။',

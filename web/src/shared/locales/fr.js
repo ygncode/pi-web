@@ -1050,6 +1050,7 @@ export default {
     'Dans cet ordre : {names}. En cas d’échec sur l’une d’elles, les suivantes ne sont pas mises à jour.',
   'machines.confirmRestart': 'pi-web redémarre après la mise à jour.',
   'machines.confirmSessions': 'Sessions en cours qui seront arrêtées sur {name} : {count}.',
+  'machines.confirmTerminals': 'Terminaux ouverts qui seront fermés sur {name} : {count}.',
   'machines.confirmNoService':
     'Aucun service n’exécute pi-web sur {names}. La mise à jour est installée, mais vous devrez y redémarrer pi-web vous-même.',
   'machines.confirmServiceUnknown':
@@ -1076,6 +1077,10 @@ export default {
     'Non mis à jour : une session y a démarré entre-temps. Relancez la mise à jour pour l’arrêter.',
   'machines.updateResult.sessions_running_installed':
     '{version} est installée, mais pi-web n’a pas été redémarré : une session y a démarré entre-temps. Relancez la mise à jour pour l’arrêter.',
+  'machines.updateResult.terminal_opened':
+    'Mise à jour non effectuée : un terminal y a été ouvert entre-temps. Relancez la mise à jour pour le fermer.',
+  'machines.updateResult.terminal_opened_installed':
+    '{version} est installée, mais pi-web n’a pas été redémarré : un terminal y a été ouvert entre-temps. Relancez la mise à jour pour le fermer.',
   'machines.updateResult.install_failed': 'La mise à jour n’a pas pu être installée.',
   'machines.updateResult.connection_lost':
     'La connexion a été perdue pendant la mise à jour. La nouvelle version est peut-être installée, mais pi-web n’a pas été redémarré.',

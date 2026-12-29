@@ -1017,6 +1017,7 @@ export default {
   'machines.confirmOrder': 'In this order: {names}. If one fails, the rest are not updated.',
   'machines.confirmRestart': 'pi-web restarts after the update.',
   'machines.confirmSessions': 'Running sessions that will be stopped on {name}: {count}.',
+  'machines.confirmTerminals': 'Open terminals that will be ended on {name}: {count}.',
   'machines.confirmNoService':
     'No service runs pi-web on {names}. The update is installed, but you have to restart pi-web there yourself.',
   'machines.confirmServiceUnknown':
@@ -1041,6 +1042,10 @@ export default {
     'Not updated: a session started there meanwhile. Update again to stop it.',
   'machines.updateResult.sessions_running_installed':
     '{version} is installed, but pi-web was not restarted: a session started there meanwhile. Update again to stop it.',
+  'machines.updateResult.terminal_opened':
+    'Not updated: a terminal was opened there meanwhile. Update again to end it.',
+  'machines.updateResult.terminal_opened_installed':
+    '{version} is installed, but pi-web was not restarted: a terminal was opened there meanwhile. Update again to end it.',
   'machines.updateResult.install_failed': 'The update could not be installed.',
   'machines.updateResult.connection_lost':
     'The connection was lost during the update. The new version may be installed, but pi-web was not restarted.',

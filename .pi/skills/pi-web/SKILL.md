@@ -203,14 +203,14 @@ pi-web-ctl api METHOD /path?query [--json BODY]     # any endpoint without a com
 ## Updating pi-web
 
 ```bash
-pi-web-ctl server check-update --machine all     # versions, updates and running sessions everywhere
+pi-web-ctl server check-update --machine all     # versions, updates, running sessions and open terminals
 pi-web-ctl server update --machine NAME --yes    # one machine; `this` is this computer
 pi-web-ctl server update --machine all --yes     # the others first, this one last; stops at a failure
 pi-web-ctl server update-status                  # how the last update went, or how far it is
 ```
 
-- Updating restarts pi-web on that machine, stops its running sessions and ends its open browser terminals, which are not listed. Check first, tell the user which machines and sessions are affected and pass on every `note`, then ask.
-- With sessions running it refuses and lists their ids. After the user agreed to stop them, add `--stop-sessions ID,ID` with exactly the ids they agreed to. Never add an id that turned up later without asking again.
+- Updating restarts pi-web on that machine, stops its running sessions and ends its open browser terminals (`openTerminals`; left out when the pi-web there does not report them). Check first, tell the user which machines, sessions and how many terminals are affected and pass on every `note`, then ask.
+- With sessions running or terminals open it refuses and lists their ids. After the user agreed to stop them, add `--stop-sessions ID,ID` and `--end-terminals ID,ID` with exactly the ids they agreed to. Never add an id that turned up later without asking again.
 - It waits until each machine is back and reports the new version, which takes minutes. Run it with a timeout of at least 10 minutes. Report every machine's `result` and `note`, and what is in `skipped`.
 - Updating this computer can end your own session, if pi-web runs it. Tell the user before, and that Settings → Machines or `server update-status` shows the results.
 - `server update --yes` without `--machine` only installs the update on this computer; it needs `server restart --yes` afterwards.

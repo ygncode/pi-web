@@ -1034,6 +1034,7 @@ export default {
     '次の順に実行します: {names}。いずれかが失敗した場合、残りはアップデートされません。',
   'machines.confirmRestart': 'アップデート後に pi-web が再起動します。',
   'machines.confirmSessions': '{name} で停止される実行中のセッション: {count}。',
+  'machines.confirmTerminals': '{name} で開いているターミナルのうち、終了されるもの: {count}。',
   'machines.confirmNoService':
     '{names} には pi-web を実行するサービスがありません。アップデートはインストールされますが、そのマシンで pi-web を手動で再起動する必要があります。',
   'machines.confirmServiceUnknown':
@@ -1059,6 +1060,10 @@ export default {
     'アップデートされませんでした: その間にそのマシンでセッションが開始されました。停止するには、もう一度アップデートしてください。',
   'machines.updateResult.sessions_running_installed':
     '{version} はインストールされましたが、pi-web は再起動されませんでした: その間にそのマシンでセッションが開始されました。停止するには、もう一度アップデートしてください。',
+  'machines.updateResult.terminal_opened':
+    '更新されませんでした: その間に、そのマシンでターミナルが開かれました。終了するには、もう一度更新してください。',
+  'machines.updateResult.terminal_opened_installed':
+    '{version} はインストールされましたが、pi-web は再起動されませんでした: その間に、そのマシンでターミナルが開かれました。終了するには、もう一度更新してください。',
   'machines.updateResult.install_failed': 'アップデートをインストールできませんでした。',
   'machines.updateResult.connection_lost':
     'アップデート中に接続が失われました。新しいバージョンはインストールされている可能性がありますが、pi-web は再起動されていません。',

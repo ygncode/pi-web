@@ -1351,6 +1351,8 @@ UPDATE_RESULTS = {
     "check_failed": "it could not check for updates",
     "sessions_running": "a session started there meanwhile, so pi-web was not restarted; "
     "`installed` says whether the new version is installed",
+    "terminal_opened": "a terminal was opened there meanwhile, so pi-web was not restarted; "
+    "`installed` says whether the new version is installed",
     "install_failed": "the update could not be installed",
     "connection_lost": "the connection was lost; the new version may be installed, but pi-web was not restarted",
     "restart_failed": "installed, but the restart failed",
@@ -1391,7 +1393,7 @@ def _target_versions(client):
 def _with_notes(run):
     machines = []
     for machine in run["machines"]:
-        machine = {key: value for key, value in machine.items() if key != "stopSessions"}
+        machine = {key: value for key, value in machine.items() if key not in ("stopSessions", "endTerminals")}
         if machine.get("result") in UPDATE_RESULTS:
             machine["note"] = UPDATE_RESULTS[machine["result"]]
         machines.append(machine)
@@ -1425,6 +1427,10 @@ def _follow_update(client, run):
     return run
 
 
+def _ids(text):
+    return [part for part in (text or "").split(",") if part]
+
+
 def _update_machines(client, args):
     versions = _target_versions(client)
     usable = [v for v in versions if v.get("error") not in ("offline", "unauthorized", "unsupported")]
@@ -1436,20 +1442,25 @@ def _update_machines(client, args):
         if problems:
             raise CtlError("nothing was updated. " + "; ".join(problems))
         return
-    agreed = [session for session in (args.stop_sessions or "").split(",") if session]
-    unasked = {
-        v["name"]: [session for session in v["runningSessions"] if session not in agreed]
-        for v in targets
-        if v.get("canRestart") is not False
-    }
-    if any(unasked.values()):
-        shown = "; ".join(f"{name}: {', '.join(sessions)}" for name, sessions in unasked.items() if sessions)
-        running = ",".join(
-            session for v in targets if v.get("canRestart") is not False for session in v["runningSessions"]
-        )
+    agreed = _ids(args.stop_sessions)
+    agreed_terminals = _ids(args.end_terminals)
+    restarted = [v for v in targets if v.get("canRestart") is not False]
+    # A version that does not report its terminals leaves `openTerminals` out.
+    stops, flags = [], []
+    for key, given, what, flag in (
+        ("runningSessions", agreed, "stops these running sessions", "--stop-sessions"),
+        ("openTerminals", agreed_terminals, "ends these open terminals", "--end-terminals"),
+    ):
+        unasked = {v["name"]: [i for i in v.get(key, []) if i not in given] for v in restarted}
+        if any(unasked.values()):
+            stops.append(f"{what}: " + "; ".join(f"{name}: {', '.join(ids)}" for name, ids in unasked.items() if ids))
+        ids = [i for v in restarted for i in v.get(key, [])]
+        if ids:
+            flags.append(f"{flag} {','.join(ids)}")
+    if stops:
         raise CtlError(
-            f"nothing was updated: updating restarts pi-web, which stops these running sessions: {shown}. "
-            f"Tell the user, and only after they agreed add --stop-sessions {running}"
+            f"nothing was updated: updating restarts pi-web, which {' and '.join(stops)}. "
+            f"Tell the user, and only after they agreed add {' '.join(flags)}"
         )
     if any(v["id"] == "" for v in targets):
         print(
@@ -1458,14 +1469,13 @@ def _update_machines(client, args):
             file=sys.stderr,
             flush=True,
         )
-    # Agreeing to stop a session on one machine says nothing about another's.
+    # Agreeing to stop something on one machine says nothing about another's.
     body = {
         "machines": [
             {
                 "id": v["id"],
-                "stopSessions": []
-                if v.get("canRestart") is False
-                else [session for session in v["runningSessions"] if session in agreed],
+                "stopSessions": [i for i in v["runningSessions"] if v in restarted and i in agreed],
+                "endTerminals": [i for i in v.get("openTerminals", []) if v in restarted and i in agreed_terminals],
             }
             for v in targets
         ]
@@ -1928,6 +1938,11 @@ def build_parser():
                 "--stop-sessions",
                 metavar="ID,ID",
                 help="With --machine: ids of the running sessions the user agreed to stop",
+            )
+            p.add_argument(
+                "--end-terminals",
+                metavar="ID,ID",
+                help="With --machine: ids of the open terminals the user agreed to end",
             )
     command(server, "update-status", cmd_server_update_status, "How the last update of machines went", target=False)
 

@@ -185,7 +185,7 @@
     busy = true;
     const warnedAbout = stops;
     const version = cleanVersion(info.latest);
-    setStatus('');
+    setStatus(t('version.checking'), 'info');
     try {
       let reason = await unannounced(warnedAbout);
       if (!reason && installed !== version) {
@@ -197,6 +197,7 @@
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
         installed = version;
+        setStatus(t('version.checking'), 'info');
         // The install can take minutes, so look again at what the restart stops.
         reason = await unannounced(warnedAbout);
       }

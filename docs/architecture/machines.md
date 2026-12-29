@@ -122,23 +122,24 @@ A machine needs no new code for this. The hub uses `/api/check-update`, `/api/up
 also update an `outdated` machine. **Keep these working for older hubs too.**
 
 `/api/machines/versions` answers `{machines: [{id, name, current, latest, hasUpdate,
-isDev, canRestart, runningSessions, error}]}`, this pi-web first with the id `''`.
+isDev, canRestart, runningSessions, openTerminals, error}]}`, this pi-web first with the id `''`.
 
 - `canRestart` is whether pi-web's service runs that process. It is left out by versions up to beta.45, and when the service manager does not answer.
 - `runningSessions` are the sessions a restart would stop: those pi-web runs itself, not those in a terminal.
+- `openTerminals` are the [terminals](terminal.md) a restart would end, from `terminals` in `/api/metrics`. It is left out when the version there does not report them. No release has a terminal but no such report, so nothing is said about it.
 - `error` is one of the results below. The version can be known all the same.
 
-`POST /api/machines/update` takes `{machines: [{id, stopSessions}]}` and answers 202
+`POST /api/machines/update` takes `{machines: [{id, stopSessions, endTerminals}]}` and answers 202
 with the run, or 409 with the current one: only one runs at a time, and the hub's own
 `/api/update` and `/api/restart` are refused meanwhile. `stopSessions` are the running
-sessions the user agreed to stop.
+sessions the user agreed to stop, `endTerminals` the open terminals.
 
 For each machine, with this pi-web always last:
 
 1. Check for a release. Stop here if it is up to date or a development build.
-2. Compare the running sessions with `stopSessions`.
+2. Compare the running sessions with `stopSessions`, and the open terminals with `endTerminals`.
 3. Install.
-4. Compare again, because an install can take minutes. A session nobody agreed to stop means no restart.
+4. Compare again, because an install can take minutes. A session or terminal nobody agreed to stop means no restart.
 5. Restart, and wait up to 2 minutes for **another process** (PID or uptime) that reports the new version.
 
 | `result` | Meaning | Next machine |
@@ -146,7 +147,7 @@ For each machine, with this pi-web always last:
 | `updated`, `up_to_date` | It runs the release | Yes |
 | `restart_needed` | Installed. No service would start it again, so it was not restarted | Yes |
 | `offline`, `unauthorized`, `unsupported`, `removed`, `dev_build`, `check_failed` | Nothing was installed. `unauthorized` can also come after the restart | No |
-| `sessions_running` | See step 2 and 4; `installed` tells them apart | No |
+| `sessions_running`, `terminal_opened` | See step 2 and 4; `installed` tells them apart | No |
 | `install_failed`, `connection_lost`, `restart_failed` | It still runs the old version; `error` has its message | No |
 | `not_restarted`, `no_return`, `old_version` | The restart did not lead to the new version | No |
 | `interrupted` | The hub stopped during this machine's update | No |
@@ -190,7 +191,7 @@ also on another machine's session page. Before an update its window warns like S
 
 - With machines added, it names the hub. With one machine there is no name.
 - It counts the hub's running workers in `/api/metrics`, which is what `runningSessions` is made of. It does not ask `/api/machines/versions`, which waits for every machine. Nothing running: nothing is said. Count unknown: it says that the update stops whatever runs.
-- It counts the hub's open [terminals](terminal.md) in the same way, from `/api/terminals`. Turned off counts as none. Settings and `pi-web-ctl` do not count them.
+- It counts the hub's open [terminals](terminal.md) in the same way, from `/api/terminals`. Turned off counts as none.
 - The button works once the count was read or failed. The count is read again when the button is pressed and before the restart. If a session or terminal is there that was not in the warning, or a count cannot be read any more, it stops there, says why and shows the new warning. Pressing again agrees to that one.
 - After a successful install the window remembers the version until the page is loaded again. It keeps saying so when reopened, the button says "Restart", and the next press only restarts, unless a newer version is out by then.
 - Without a service Settings only installs, but this window also restarts, so pi-web stays off. It therefore still shows the count, and warns with texts of its own: one for `canRestart: false`, one for when it is left out.

@@ -13,7 +13,7 @@ or export.
 | Route | What |
 |---|---|
 | `GET /metrics` | The dashboard HTML page (polls the JSON every 2s) |
-| `GET /api/metrics` | JSON snapshot of process + per-worker resource usage |
+| `GET /api/metrics` | JSON snapshot of process + per-worker resource usage, and the ids of the open terminals |
 | `GET /api/debug/pprof/` | Go runtime profiler index (+ `cmdline`, `profile`, `symbol`, `trace`) |
 
 Both are behind the normal `auth` middleware, so they inherit `PI_WEB_TOKEN`

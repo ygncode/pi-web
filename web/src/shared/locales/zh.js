@@ -979,6 +979,7 @@ export default {
   'machines.confirmOrder': '按以下顺序更新：{names}。如果其中一台失败，其余机器将不会更新。',
   'machines.confirmRestart': '更新后 pi-web 会重启。',
   'machines.confirmSessions': '{name} 上将被停止的运行中会话数：{count}。',
+  'machines.confirmTerminals': '{name} 上将被结束的已打开终端：{count} 个。',
   'machines.confirmNoService':
     '{names} 上没有运行 pi-web 的服务。更新会被安装，但你需要自行在那里重启 pi-web。',
   'machines.confirmServiceUnknown':
@@ -1003,6 +1004,10 @@ export default {
     '未更新：在此期间那里启动了一个会话。再次更新即可将其停止。',
   'machines.updateResult.sessions_running_installed':
     '{version} 已安装，但 pi-web 未重启：在此期间那里启动了一个会话。再次更新即可将其停止。',
+  'machines.updateResult.terminal_opened':
+    '未更新：在此期间那台机器上打开了一个终端。再次更新即可将其结束。',
+  'machines.updateResult.terminal_opened_installed':
+    '{version} 已安装，但 pi-web 未重启：在此期间那台机器上打开了一个终端。再次更新即可将其结束。',
   'machines.updateResult.install_failed': '无法安装更新。',
   'machines.updateResult.connection_lost':
     '更新过程中连接中断。新版本可能已安装，但 pi-web 未重启。',
