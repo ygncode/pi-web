@@ -120,10 +120,12 @@ func TestOnlyResponsesAreAnnounced(t *testing.T) {
 		defer c.lastKnownMu.Unlock()
 		return c.withoutResponse[c.id]
 	}
+	eventually(t, "the command runs", func() bool { return len(c.pi.seenCommands()) == 1 })
+	// Its output and the file watcher look again and again.
+	c.noteRunningKind(c.id)
 	if !withoutResponse() {
 		t.Fatal("a command alone counts as a response")
 	}
-	eventually(t, "the command runs", func() bool { return len(c.pi.seenCommands()) == 1 })
 	c.pi.setRunning(true)
 	c.recomputeAndBroadcastStatus(c.id)
 	if withoutResponse() {
