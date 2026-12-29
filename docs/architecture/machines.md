@@ -309,7 +309,8 @@ check, it asks again: the first answer may be from before, so it can neither bri
 notice back nor take it away.
 
 The machine button (`MachineSwitcher.svelte`) is only in the sidebar: in the bottom row of
-every tab, in Projects beside the settings gear. Its menu opens upwards. The header has
+every tab, in Projects beside the settings gear. Its menu opens upwards and is placed from
+that row, so it never reaches past the sidebar. The header has
 none, so the sidebar also appears when a session failed to load or takes over a second. Without a sidebar
 there are other ways to another machine: the back link of Settings and Schedules, and
 "Back to this machine" in `MachineUnavailable`.
