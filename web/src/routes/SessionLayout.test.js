@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushSync } from 'svelte';
 import { render } from '@testing-library/svelte';
 import SessionLayout from './SessionLayout.svelte';
@@ -9,11 +9,25 @@ vi.mock('./last-session.js', () => ({ rememberLastSession: vi.fn() }));
 
 const HOLD_MS = 300;
 const PLACEHOLDER_DELAY_MS = 200;
+const SIDEBAR_WAIT_MS = 1000;
 let release;
 let held;
 let missing;
 
-beforeEach(() => {
+const startTest = () => {
+  // A simulated clock: building a whole session page takes jsdom long on a busy computer,
+  // and no limit or delay here may depend on that.
+  vi.useFakeTimers({
+    toFake: [
+      'setTimeout',
+      'clearTimeout',
+      'setInterval',
+      'clearInterval',
+      'Date',
+      'requestAnimationFrame',
+      'cancelAnimationFrame',
+    ],
+  });
   release = {};
   held = new Set();
   missing = new Set();
@@ -42,26 +56,51 @@ beforeEach(() => {
       });
     }),
   );
-});
+};
+beforeEach(startTest);
 
-afterEach(() => {
+const endTest = () => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   resetMachineSessionsForTests();
   window.history.replaceState({}, '', '/');
-});
+};
+afterEach(endTest);
 
 const messages = () => document.getElementById('messages')?.textContent || '';
-const shows = (id) => vi.waitFor(() => expect(messages()).toContain(`hello ${id}`));
 const indicator = () => document.querySelector('.session-loading');
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const wait = (ms) => vi.advanceTimersByTimeAsync(ms);
+/** Lets answers arrive, a simulated millisecond at a time, until `check` passes. */
+async function until(check, limitMs = 100) {
+  for (let ms = 0; ms < limitMs; ms++) {
+    try {
+      return check();
+    } catch {
+      await wait(1);
+    }
+  }
+  return check();
+}
+const shows = (id) => until(() => expect(messages()).toContain(`hello ${id}`));
+
+// The first page built in a file costs several times the later ones: jsdom and Svelte
+// code runs for the first time. That is no part of what the first test checks.
+beforeAll(async () => {
+  startTest();
+  const { unmount } = render(SessionLayout, { props: { sessionId: 'a' } });
+  await shows('a');
+  unmount();
+  endTest();
+});
 
 it('shows one loading state from the lookup of "/" until the messages', async () => {
   held.add('a');
   const { rerender } = render(SessionLayout, { props: { machineId: 'pirc', waiting: true } });
-  const shown = await vi.waitFor(() => {
-    expect(indicator()).not.toBeNull();
-    return indicator();
-  });
+  await wait(PLACEHOLDER_DELAY_MS - 1);
+  expect(indicator()).toBeNull();
+  await wait(1);
+  const shown = indicator();
+  expect(shown).not.toBeNull();
 
   await rerender({ machineId: 'pirc', sessionId: 'a', waiting: false });
   await wait(HOLD_MS + 50);
@@ -90,7 +129,7 @@ it.each([
   expect(buttons()).toHaveLength(count);
   expect(buttons().every(({ disabled }) => disabled)).toBe(true);
 
-  await vi.waitFor(() => expect(release.a).toBeTypeOf('function'));
+  await until(() => expect(release.a).toBeTypeOf('function'));
   release.a();
   await shows('a');
   expect(looks()).toEqual(loading);
@@ -100,7 +139,7 @@ it.each([
 it('shows why a session cannot be shown, and no loading state beside it', async () => {
   missing.add('a');
   render(SessionLayout, { props: { sessionId: 'a' } });
-  await vi.waitFor(() => expect(document.querySelector('.session-loading--error')).not.toBeNull());
+  await until(() => expect(document.querySelector('.session-loading--error')).not.toBeNull());
   await wait(PLACEHOLDER_DELAY_MS + 50);
   expect(document.querySelectorAll('.session-loading')).toHaveLength(1);
   expect(document.querySelectorAll('.session-header-bar')).toHaveLength(1);
@@ -111,9 +150,10 @@ it('shows why a session cannot be shown, and no loading state beside it', async 
 it('shows the sidebar when the first session takes long', async () => {
   held.add('a');
   render(SessionLayout, { props: { sessionId: 'a' } });
-  await wait(PLACEHOLDER_DELAY_MS + 50);
+  await wait(SIDEBAR_WAIT_MS - 1);
   expect(document.getElementById('sidebar')).toBeNull();
-  await vi.waitFor(() => expect(document.getElementById('sidebar')).not.toBeNull(), 1500);
+  await wait(1);
+  expect(document.getElementById('sidebar')).not.toBeNull();
   release.a();
   await shows('a');
 });
@@ -158,26 +198,22 @@ describe('a move to a session that is already loaded', () => {
 
   it('shows it without animation frames, as in a hidden tab', async () => {
     await rerender({ sessionId: 'a' });
-    await wait(HOLD_MS - 100);
+    await wait(HOLD_MS - 1);
     expect(messages()).toContain('hello c');
-    await shows('a');
+    await wait(1);
+    expect(messages()).toContain('hello a');
   });
 
   it('waits for the paint also at the end of several quick moves', async () => {
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
-    try {
-      await rerender({ sessionId: 'a' });
-      vi.advanceTimersByTime(HOLD_MS - 5);
-      await rerender({ sessionId: 'b' });
-      // The hold that began with the first move is over.
-      vi.advanceTimersByTime(20);
-      flushSync();
-      expect(messages()).toContain('hello c');
-      runFrames();
-      vi.advanceTimersByTime(0);
-    } finally {
-      vi.useRealTimers();
-    }
+    await rerender({ sessionId: 'a' });
+    vi.advanceTimersByTime(HOLD_MS - 5);
+    await rerender({ sessionId: 'b' });
+    // The hold that began with the first move is over.
+    vi.advanceTimersByTime(20);
+    flushSync();
+    expect(messages()).toContain('hello c');
+    runFrames();
+    vi.advanceTimersByTime(0);
     await shows('b');
   });
 
@@ -234,7 +270,7 @@ it('does not remember a session that cannot be shown', async () => {
   rememberLastSession.mockClear();
   missing.add('a');
   render(SessionLayout, { props: { sessionId: 'a' } });
-  await vi.waitFor(() => expect(document.querySelector('.session-loading--error')).not.toBeNull());
+  await until(() => expect(document.querySelector('.session-loading--error')).not.toBeNull());
   window.dispatchEvent(new Event('focus'));
   expect(rememberLastSession).not.toHaveBeenCalled();
 });
@@ -242,7 +278,7 @@ it('does not remember a session that cannot be shown', async () => {
 it('does not bring up a session that was still loading when the user went on to "/"', async () => {
   held.add('a');
   const { rerender } = render(SessionLayout, { props: { sessionId: 'a' } });
-  await vi.waitFor(() => expect(release.a).toBeTypeOf('function'));
+  await until(() => expect(release.a).toBeTypeOf('function'));
   await rerender({ sessionId: '', waiting: true });
   release.a();
   await wait(HOLD_MS / 2);
