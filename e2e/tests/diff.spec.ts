@@ -401,6 +401,73 @@ test.describe("diff review modal", () => {
     expect(new Set(themes.map(({ code: codeBack }) => codeBack.join())).size).toBe(themes.length);
   });
 
+  test("buttons and marks are readable in every theme, also in a user theme with few colors", async ({
+    page,
+    sessionsDir,
+  }, testInfo) => {
+    const { entries } = buildSession({ cwd: gitRepoWithChanges() });
+    const name = uniqueSessionName(testInfo, "diffmarks");
+    writeSession(sessionsDir, name, entries);
+    await page.goto(`/session?id=${encodeURIComponent(name)}`);
+    await openDiffModal(page);
+    const code = page.locator(".diff-codeview diffs-container");
+    const comment = async () => {
+      await code.getByText("CHANGED two").hover();
+      await code.locator("button[data-utility-button]").first().click({ force: true });
+    };
+    await comment();
+    await code.locator("textarea").fill("a comment");
+    await code.getByRole("button", { name: "Save" }).click();
+    await expect(page.locator(".diff-submit")).toBeVisible();
+    await comment();
+    await expect(code.getByRole("button", { name: "Save" })).toBeVisible();
+    for (const theme of ["christmas-2026", "2027-new-year"]) {
+      await page.addStyleTag({ url: `/themes/${theme}.css` });
+    }
+    await page.addStyleTag({
+      content: `*, *::before { transition: none !important; }
+        [data-theme="user-light"] { --body-bg: #f4ecd8; --text: #433422; }
+        [data-theme="user-dark"] { --body-bg: #1d2433; --text: #cdd6e4; }`,
+    });
+    const tooPale = await page.evaluate(() => {
+      const canvas = document.createElement("canvas").getContext("2d")!;
+      const luminance = (color: string) => {
+        canvas.fillStyle = color;
+        canvas.fillRect(0, 0, 1, 1);
+        const [r, g, b] = [...canvas.getImageData(0, 0, 1, 1).data].map((value) => {
+          const channel = value / 255;
+          return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const save = [
+        ...document.querySelectorAll<HTMLElement>(".diff-codeview diffs-container button"),
+      ].find((button) => button.textContent === "Save")!;
+      const pairs: [string, Element, Element][] = [
+        ["send", document.querySelector(".diff-submit")!, document.querySelector(".diff-submit")!],
+        ["new", document.querySelector(".diff-files-new")!, document.querySelector(".diff-sheet-body")!],
+        ["progress", document.querySelector(".diff-files-progress")!, document.querySelector(".diff-sheet-body")!],
+        ["save", save, save.parentElement!.parentElement!],
+      ];
+      const shown = document.documentElement.dataset.theme;
+      const themes = ["dark", "light", "nord", "dracula", "christmas-2026", "2027-new-year", "user-light", "user-dark"];
+      const result = themes.flatMap((theme) => {
+        document.documentElement.dataset.theme = theme;
+        return pairs.flatMap(([what, front, back]) => {
+          const [dark, light] = [
+            luminance(getComputedStyle(front).color),
+            luminance(getComputedStyle(back).backgroundColor),
+          ].sort((a, b) => a - b);
+          const contrast = (light + 0.05) / (dark + 0.05);
+          return contrast < 4.5 ? [`${theme}: ${what} ${contrast.toFixed(2)}`] : [];
+        });
+      });
+      document.documentElement.dataset.theme = shown;
+      return result;
+    });
+    expect(tooPale).toEqual([]);
+  });
+
   test("collapses and expands a single file via its header chevron", async ({
     page,
     sessionsDir,

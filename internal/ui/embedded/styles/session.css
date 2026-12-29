@@ -6839,6 +6839,10 @@
       font-weight: 600 !important;
       cursor: pointer;
     }
+    /* Black or white, whichever suits the accent: a user theme may set no accent. */
+    @supports (color: oklch(from red clamp(0.16, (0.62 - l) * 999, 1) 0 0)) {
+      .diff-submit { color: oklch(from var(--accent) clamp(0.16, (0.62 - l) * 999, 1) 0 0); }
+    }
     .diff-finish-draft {
       margin: 0;
       color: var(--text-quiet);
@@ -6923,8 +6927,8 @@
       cursor: pointer;
     }
     .diff-files-status { font: 11px var(--font-code); }
-    .diff-files-new { color: color-mix(in srgb, var(--toolDiffAdded) 62%, var(--text)); }
-    .diff-files-deleted { color: color-mix(in srgb, var(--toolDiffRemoved) 56%, var(--text)); }
+    .diff-files-new { color: color-mix(in srgb, var(--toolDiffAdded) 25%, var(--text)); }
+    .diff-files-deleted { color: color-mix(in srgb, var(--toolDiffRemoved) 45%, var(--text)); }
     .diff-files-row.active :is(.diff-files-seen, .diff-files-mark) { color: var(--text); }
     .diff-files-tick,
     .diff-files-seen[aria-pressed='true'] .diff-files-status { display: none; }

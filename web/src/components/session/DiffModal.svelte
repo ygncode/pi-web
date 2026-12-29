@@ -897,7 +897,9 @@
     btn.style.cssText =
       `cursor:pointer;border:0;border-radius:7px;min-height:${isMobile ? 44 : 28}px;padding:0 10px;` +
       'background:transparent;font:inherit;font-size:12px;' +
-      (primary ? 'color:var(--accent);font-weight:600;' : `color:${SOFT};`);
+      (primary
+        ? 'color:color-mix(in srgb,var(--accent) 25%,var(--text));font-weight:600;'
+        : `color:${SOFT};`);
     btn.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
