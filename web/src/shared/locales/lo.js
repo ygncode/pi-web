@@ -509,6 +509,7 @@ export default {
   'composer.compacting': 'ກຳລັງຫຍໍ້…',
   'composer.compactingStatus': 'ກຳລັງຫຍໍ້',
   'composer.scheduleStartError': 'ການເຮັດວຽກຕາມຕາຕະລາງເວລານີ້ບໍ່ໄດ້ເລີ່ມ: {error}',
+  'composer.sendError': 'pi ບໍ່ໄດ້ຮັບຂໍ້ຄວາມຫຼ້າສຸດ: {error}',
   'composer.compactStarted': 'ກຳລັງຫຍໍ້ບໍລິບົດ…',
   'composer.compactDone': 'ຫຍໍ້ບໍລິບົດແລ້ວ',
   'composer.compactDoneWithSizes': 'ຫຍໍ້ບໍລິບົດແລ້ວ: {before} → ~{after} ໂທເຄັນ',

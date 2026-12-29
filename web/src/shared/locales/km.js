@@ -513,6 +513,7 @@ export default {
   'composer.compacting': 'កំពុងបង្រួម…',
   'composer.compactingStatus': 'កំពុងបង្រួម',
   'composer.scheduleStartError': 'ការដំណើរការតាមកាលវិភាគនេះមិនបានចាប់ផ្តើមទេ៖ {error}',
+  'composer.sendError': 'pi មិនបានទទួលសារចុងក្រោយទេ៖ {error}',
   'composer.compactStarted': 'កំពុងបង្រួមបរិបទ…',
   'composer.compactDone': 'បានបង្រួមបរិបទ',
   'composer.compactDoneWithSizes': 'បានបង្រួមបរិបទ៖ {before} → ប្រហែល {after} ថូខឹន',

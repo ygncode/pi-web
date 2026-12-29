@@ -15,6 +15,7 @@ import (
 	"pi-web/internal/agentdir"
 	"pi-web/internal/sessions"
 	"pi-web/internal/ui"
+	"pi-web/internal/workers"
 )
 
 func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
@@ -564,7 +565,7 @@ func (s *Server) handleAvailableModels(w http.ResponseWriter, r *http.Request) {
 			writeJSONError(w, http.StatusGatewayTimeout, "timed out waiting for model list")
 			return
 		}
-		writeJSONError(w, http.StatusInternalServerError, err.Error())
+		writeJSONError(w, http.StatusInternalServerError, workers.ForBrowser(err))
 		return
 	}
 

@@ -54,7 +54,7 @@ func (s *Server) startCompaction(sessionID, sessionPath, customInstructions stri
 	finish := func(ctx context.Context) {
 		outcome := run(ctx)
 		if outcome.State == workers.CompactionFailed {
-			fmt.Fprintf(os.Stderr, "compact failed for %s: %s\n", sessionID, outcome.Error)
+			fmt.Fprintf(os.Stderr, "compact failed for %s; the session in the browser shows why\n", sessionID)
 		}
 		// The running-to-idle change this reports also wakes the queue
 		// drainer for the messages that were sent while it ran.

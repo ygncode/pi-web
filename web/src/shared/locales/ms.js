@@ -516,6 +516,7 @@ export default {
   'composer.compacting': 'Sedang memadatkan…',
   'composer.compactingStatus': 'sedang memadatkan',
   'composer.scheduleStartError': 'Larian berjadual ini tidak dimulakan: {error}',
+  'composer.sendError': 'pi tidak menerima mesej terakhir: {error}',
   'composer.compactStarted': 'Sedang memadatkan konteks…',
   'composer.compactDone': 'Konteks dipadatkan',
   'composer.compactDoneWithSizes': 'Konteks dipadatkan: {before} → ~{after} token',
