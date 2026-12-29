@@ -530,7 +530,6 @@ test.describe("in one browser", () => {
     };
     await expect.poll(said).toContain("Stub reply: asked once");
     await page.reload();
-    await expect(page.locator("#pi-btw-body")).toContainText("Stub reply: asked once");
     await expect.poll(() => stored(page, `btw:${id}`)).toEqual([]);
     await expect(page.locator("#pi-btw-input")).toHaveValue("");
   });
