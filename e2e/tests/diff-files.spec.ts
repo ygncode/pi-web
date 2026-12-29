@@ -171,48 +171,53 @@ test("a comment names the file from the repository root", async ({
   );
 });
 
-test("a comment written by touch survives a look at another file", async ({
-  page,
-  sessionsDir,
-}, testInfo) => {
-  const { name } = await openDiff(page, sessionsDir, testInfo);
-  test.skip(!(await isMobileLayout(page)), "the comment box over the page");
-  const phone = await isPhone(page);
-  const openFile = async (path: string) => {
-    if (phone && (await page.locator(".diff-file-bar").isVisible())) {
-      await page.getByRole("button", { name: "Back to the list" }).click();
-    }
-    await row(page, path).click();
-  };
-  await openFile("src/trails.js");
-  await expect(code(page).getByText("BETA in trails")).toBeVisible();
-  await code(page).locator('[data-column-number="2"]').last().tap();
-  await code(page).locator("button[data-utility-button]").first().tap();
-  const box = page.getByPlaceholder("Leave a comment…");
-  await box.fill("written on a phone");
+test.describe("failed comment save", () => {
+  // On WebKit the service worker can hide the POST from page.route().
+  test.use({ serviceWorkers: "block" });
 
-  const reviewsURL = `/api/diff/reviews?session=${encodeURIComponent(name)}`;
-  await page.route(`**${reviewsURL}`, (route) =>
-    route.request().method() === "POST"
-      ? route.fulfill({ status: 503, json: { error: "unavailable" } })
-      : route.fallback(),
-  );
-  await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.getByText("Failed to save comment")).toBeVisible();
-  await expect(box).toHaveValue("written on a phone");
-  await page.unroute(`**${reviewsURL}`);
+  test("a comment written by touch survives a look at another file", async ({
+    page,
+    sessionsDir,
+  }, testInfo) => {
+    const { name } = await openDiff(page, sessionsDir, testInfo);
+    test.skip(!(await isMobileLayout(page)), "the comment box over the page");
+    const phone = await isPhone(page);
+    const openFile = async (path: string) => {
+      if (phone && (await page.locator(".diff-file-bar").isVisible())) {
+        await page.getByRole("button", { name: "Back to the list" }).click();
+      }
+      await row(page, path).click();
+    };
+    await openFile("src/trails.js");
+    await expect(code(page).getByText("BETA in trails")).toBeVisible();
+    await code(page).locator('[data-column-number="2"]').last().tap();
+    await code(page).locator("button[data-utility-button]").first().tap();
+    const box = page.getByPlaceholder("Leave a comment…");
+    await box.fill("written on a phone");
 
-  await openFile("src/list.js");
-  await expect(code(page).getByText("TWO in list")).toBeVisible();
-  await expect(box).toBeHidden();
-  await openFile("src/trails.js");
-  await expect(box).toHaveValue("written on a phone");
-  await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(code(page).getByText("written on a phone")).toBeVisible();
-  const reviews = await page.request.get(reviewsURL);
-  expect((await reviews.json()).comments).toMatchObject([
-    { file: "src/trails.js", startLine: 2, body: "written on a phone" },
-  ]);
+    const reviewsURL = `/api/diff/reviews?session=${encodeURIComponent(name)}`;
+    await page.route(`**${reviewsURL}`, (route) =>
+      route.request().method() === "POST"
+        ? route.fulfill({ status: 503, json: { error: "unavailable" } })
+        : route.fallback(),
+    );
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(page.getByText("Failed to save comment")).toBeVisible();
+    await expect(box).toHaveValue("written on a phone");
+    await page.unroute(`**${reviewsURL}`);
+
+    await openFile("src/list.js");
+    await expect(code(page).getByText("TWO in list")).toBeVisible();
+    await expect(box).toBeHidden();
+    await openFile("src/trails.js");
+    await expect(box).toHaveValue("written on a phone");
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(code(page).getByText("written on a phone")).toBeVisible();
+    const reviews = await page.request.get(reviewsURL);
+    expect((await reviews.json()).comments).toMatchObject([
+      { file: "src/trails.js", startLine: 2, body: "written on a phone" },
+    ]);
+  });
 });
 
 test("all files are still available in one long page", async ({
