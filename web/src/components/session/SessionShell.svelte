@@ -202,7 +202,7 @@
   <ChatComposer {sessionId} {chatAvailable} {chatDisabledReason} {cwd} {modelLabel} />
   {#if terminalAvailable(machineId)}<TerminalPanel {sessionId} {cwd} />{/if}
 </div>
-<RightSidebar {scratchpad} projectPath={cwd} {annotationConfig} {activity} />
+<RightSidebar {sessionId} {scratchpad} projectPath={cwd} {annotationConfig} {activity} />
 <FullScreenSheet
   bind:open={
     () => activity.isNarrow && activity.isOpen,

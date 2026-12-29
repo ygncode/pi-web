@@ -17,7 +17,7 @@ The user installed pi-web with `pi install npm:@ygncode/pi-web@beta`. That runs 
 
 - The program: `~/.pi/agent/bin/pi-web`, or `/usr/local/bin/pi-web` for an installation without pi. `pi-web -version` prints its version.
 - A state file while it runs: `~/.pi/agent/pi-web/pi-web-state.json`, with the port, the process ID and the Tailscale address.
-- An answer on `http://127.0.0.1:31415`. HTTP 401 is fine: it means that a token is set.
+- An answer on `http://127.0.0.1:31415`. HTTP 401 is fine: it means that a token is set. HTTP 403 with "runs without a token" on the Tailscale address means that `PI_WEB_TOKEN` is missing.
 - The folder `~/.pi/agent/sessions`. pi-web exits with an error until pi has created it.
 - The environment file `~/.config/pi-web/env`, with `PI_WEB_TOKEN` and a `PATH` that contains `pi`.
 

@@ -1,9 +1,30 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import vm from 'node:vm';
 
-function loadServiceWorker({ clients = [] } = {}) {
+// The part of the Cache API that sw.js uses. It outlives the service worker.
+function fakeCaches() {
+  const stored = new Map();
+  return {
+    stored,
+    save: (name, value) => stored.set(`/${name}`, JSON.stringify(value)),
+    open: async () => ({
+      match: async (key) => stored.has(key) && { json: async () => JSON.parse(stored.get(key)) },
+      put: async (key, response) => void stored.set(key, await response.text()),
+    }),
+  };
+}
+
+// `replaces: false` is Safari, which ignores the tag; `renotify: false` also Firefox.
+function loadServiceWorker({
+  clients = [],
+  caches = fakeCaches(),
+  shown = [],
+  replaces = true,
+  renotify = true,
+  setTimeout = globalThis.setTimeout,
+} = {}) {
   const listeners = {};
   const notifications = [];
   const badge = { set: [], cleared: 0 };
@@ -29,13 +50,50 @@ function loadServiceWorker({ clients = [] } = {}) {
     registration: {
       showNotification: async (title, options) => {
         notifications.push({ title, options });
+        const same = shown.findIndex(({ tag }) => tag === options.tag);
+        if (replaces && same >= 0) shown.splice(same, 1);
+        const notification = {
+          title,
+          ...options,
+          close: () => shown.splice(shown.indexOf(notification), 1),
+        };
+        shown.push(notification);
       },
+      getNotifications: async ({ tag }) => shown.filter((n) => n.tag === tag),
     },
   };
   const code = readFileSync(resolve(process.cwd(), '../internal/ui/embedded/assets/sw.js'), 'utf8');
-  vm.runInNewContext(code, { self, URL }, { filename: 'internal/ui/embedded/assets/sw.js' });
-  return { listeners, notifications, badge, opened };
+  vm.runInNewContext(
+    code,
+    {
+      ...{ self, URL, MessageChannel, setTimeout, caches, Date, Response },
+      Notification: { prototype: renotify ? { renotify: false } : {} },
+    },
+    { filename: 'internal/ui/embedded/assets/sw.js' },
+  );
+  const { registration } = self;
+  return { listeners, notifications, badge, opened, shown, caches, registration };
 }
+
+// A page of the app. `answer` is what done-cue.js on it says; null for a page
+// that has another session, or none.
+function page(answer = null, { visibilityState = 'visible', focused = true } = {}) {
+  const asked = [];
+  return {
+    visibilityState,
+    focused,
+    asked,
+    focus: vi.fn(),
+    postMessage(message, [port]) {
+      const { answerBy, ...question } = message;
+      expect(answerBy).toBeGreaterThan(Date.now() - 1000);
+      asked.push(question);
+      if (answer) port.postMessage(answer);
+    },
+  };
+}
+const LOOKING = { shown: true, looking: true };
+const HIDDEN = { visibilityState: 'hidden', focused: false };
 
 async function dispatchPush(
   listener,
@@ -50,38 +108,53 @@ async function dispatchPush(
 }
 
 describe('push service worker notifications', () => {
-  it('suppresses system push notifications while an app window is visible', async () => {
-    const { listeners, notifications } = loadServiceWorker({
-      clients: [{ visibilityState: 'visible', url: 'http://localhost/session?id=s1' }],
+  it('shows nothing while the user looks at the session', async () => {
+    const open = page(LOOKING);
+    const { listeners, notifications, badge } = loadServiceWorker({
+      clients: [page(), page({ shown: true, looking: false }, HIDDEN), open],
     });
-
     await dispatchPush(listeners.push);
-
     expect(notifications).toEqual([]);
+    expect(badge.set).toEqual([]);
+    expect(open.asked).toEqual([
+      { type: 'pi-session-done', machineId: '', sessionId: 's1', alwaysShown: false },
+    ]);
   });
 
-  it('suppresses system push notifications while an app window is focused', async () => {
-    const { listeners, notifications } = loadServiceWorker({
-      clients: [{ focused: true, url: 'http://localhost/session?id=s1' }],
-    });
-
+  it.each([
+    ['another session, Settings or Schedules is on screen', page()],
+    ['the session is open behind another app', page({ shown: true, looking: false }, HIDDEN)],
+  ])('shows one when %s', async (_, open) => {
+    const { listeners, notifications } = loadServiceWorker({ clients: [open] });
     await dispatchPush(listeners.push);
-
-    expect(notifications).toEqual([]);
-  });
-
-  it('shows system push notifications when the app is backgrounded or locked', async () => {
-    const { listeners, notifications } = loadServiceWorker({
-      clients: [{ visibilityState: 'hidden', url: 'http://localhost/session?id=s1' }],
-    });
-
-    await dispatchPush(listeners.push);
-
     expect(notifications).toHaveLength(1);
     expect(notifications[0]).toMatchObject({
       title: 'pi session',
       options: { body: 'Response ready', silent: false, data: { sessionId: 's1' } },
     });
+  });
+
+  it('asks for the machine too', async () => {
+    const open = page();
+    const { listeners } = loadServiceWorker({ clients: [open] });
+    await dispatchPush(listeners.push, { machine: 'pirc', url: '/m/pirc/session?id=a%26b' });
+    expect(open.asked[0]).toMatchObject({ machineId: 'pirc', sessionId: 'a&b' });
+  });
+
+  it('makes no second sound when the page has announced the run', async () => {
+    const { listeners, notifications } = loadServiceWorker({
+      clients: [page({ shown: true, looking: false, announced: true }, HIDDEN)],
+    });
+    await dispatchPush(listeners.push);
+    expect(notifications[0].options.silent).toBe(true);
+  });
+
+  it('always shows a scheduled run, and tells the page so', async () => {
+    const open = page(LOOKING);
+    const { listeners, notifications } = loadServiceWorker({ clients: [open] });
+    await dispatchPush(listeners.push, { type: 'schedule-done', sessionId: 's1', title: 'N' });
+    expect(notifications).toHaveLength(1);
+    expect(open.asked[0].alwaysShown).toBe(true);
   });
 
   it('shows system push notifications when the app is closed', async () => {
@@ -100,13 +173,10 @@ describe('push service worker notifications', () => {
     expect(badge.set).toEqual([1]);
   });
 
-  it('does not badge when a foreground window suppresses the notification', async () => {
-    const { listeners, badge } = loadServiceWorker({
-      clients: [{ visibilityState: 'visible', url: 'http://localhost/session?id=s1' }],
-    });
-
+  it('does not badge the app the user is in', async () => {
+    const { listeners, notifications, badge } = loadServiceWorker({ clients: [page()] });
     await dispatchPush(listeners.push);
-
+    expect(notifications).toHaveLength(1);
     expect(badge.set).toEqual([]);
   });
 
@@ -123,64 +193,251 @@ describe('push service worker notifications', () => {
     expect(badge.cleared).toBe(1);
   });
 
-  it('focuses the tab of this pi-web, not the same session id on another machine', async () => {
-    const focused = [];
-    const tab = (url) => ({ url, focus: async () => focused.push(url) });
-    const { listeners } = loadServiceWorker({
-      clients: [
-        tab('http://localhost/m/pirc/session?id=s1'),
-        tab('http://localhost/session?id=s1&leafId=x'),
-      ],
-    });
+  async function tap(clients, payload) {
+    const worker = loadServiceWorker({ clients: [] });
+    await dispatchPush(worker.listeners.push, payload);
+    const { options } = worker.notifications[0];
+    const tapped = loadServiceWorker({ clients });
     const waits = [];
-    listeners.notificationclick({
-      notification: { close() {}, data: { sessionId: 's1' } },
+    tapped.listeners.notificationclick({
+      notification: { close() {}, data: options.data },
       waitUntil: (promise) => waits.push(promise),
     });
     await Promise.all(waits);
-    expect(focused).toEqual(['http://localhost/session?id=s1&leafId=x']);
+    return { opened: tapped.opened, options };
+  }
+  const remote = {
+    type: 'session-done',
+    machine: 'pirc',
+    machineName: 'Office PC',
+    url: '/m/pirc/session?id=s1',
+    title: 'pi session',
+    body: 'Response ready on Office PC',
+  };
+
+  it('a tap focuses the page that shows the session', async () => {
+    const [other, shows] = [page(), page({ shown: true, looking: false })];
+    const { opened, options } = await tap([other, shows], remote);
+    expect(options).toMatchObject({ body: remote.body, tag: 'pi-session-done-pirc' });
+    expect(shows.asked).toEqual([{ type: 'pi-session-shown', machineId: 'pirc', sessionId: 's1' }]);
+    expect(shows.focus).toHaveBeenCalledOnce();
+    expect(other.focus).not.toHaveBeenCalled();
+    expect(opened).toEqual([]);
   });
 
-  describe('for a session on another machine', () => {
-    const payload = {
-      type: 'session-done',
-      machine: 'pirc',
-      url: '/m/pirc/session?id=s1',
-      title: 'pi session',
-      body: 'Response ready on Office PC',
-    };
-    const focused = [];
-    const tab = (url) => ({ url, focus: async () => focused.push(url) });
-    async function tap(clients) {
-      const worker = loadServiceWorker({ clients });
-      await dispatchPush(worker.listeners.push, payload);
-      const { options } = worker.notifications[0];
+  it('a tap opens the session when no page shows it', async () => {
+    const leaving = page({ shown: false, looking: false });
+    expect((await tap([page(), leaving], remote)).opened).toEqual(['/m/pirc/session?id=s1']);
+    expect((await tap([page()], { sessionId: 's1' })).opened).toEqual(['/session?id=s1']);
+    expect(leaving.focus).not.toHaveBeenCalled();
+  });
+
+  describe('counting', () => {
+    beforeEach(() => void vi.useFakeTimers({ toFake: ['Date'] }));
+    afterEach(() => void vi.useRealTimers());
+
+    const later = (seconds) => vi.setSystemTime(Date.now() + seconds * 1000);
+    const own = (sessionId) => ({ type: 'session-done', title: 'pi session', sessionId });
+    const onPC = (id) => ({
+      ...{ type: 'session-done', machine: 'pc', machineName: 'Office PC', title: 'pi session' },
+      url: `/m/pc/session?id=${id}`,
+    });
+    const nightly = { type: 'schedule-done', title: 'Nightly', body: 'Done', sessionId: 'n1' };
+    const texts = ({ shown }) => shown.map(({ body }) => body);
+    const push = (worker, payload) => dispatchPush(worker.listeners.push, payload);
+    async function send(worker, type, event) {
       const waits = [];
-      worker.listeners.notificationclick({
-        notification: { close() {}, data: options.data },
-        waitUntil: (promise) => waits.push(promise),
-      });
+      worker.listeners[type]({ ...event, waitUntil: (promise) => waits.push(promise) });
       await Promise.all(waits);
-      return { ...worker, options };
     }
+    const see = (worker, machineId, sessionId) =>
+      send(worker, 'message', { data: { type: 'pi-session-seen', machineId, sessionId } });
 
-    it('opens it on that machine, although the hub has the same session id', async () => {
-      const { opened, options } = await tap([tab('http://localhost/session?id=s1')]);
-      expect(options).toMatchObject({
-        body: 'Response ready on Office PC',
-        tag: 'pi-session-done-pirc',
+    it('has one notification per machine, which counts sessions and not runs', async () => {
+      const worker = loadServiceWorker();
+      for (const id of ['a', 'b', 'a']) await push(worker, own(id));
+      await push(worker, onPC('a'));
+      expect(texts(worker)).toEqual(['2 responses ready', 'Response ready on Office PC']);
+      await push(worker, onPC('b'));
+      await push(worker, onPC('c'));
+      expect(texts(worker)).toEqual(['2 responses ready', '3 responses ready on Office PC']);
+    });
+
+    it('counts pushes that arrive together, also after the browser stopped the worker', async () => {
+      const { caches, shown } = loadServiceWorker();
+      const worker = loadServiceWorker({ caches, shown });
+      await Promise.all([push(worker, own('a')), push(worker, own('b'))]);
+      const restarted = loadServiceWorker({ caches, shown });
+      await push(restarted, own('c'));
+      expect(texts(restarted)).toEqual(['3 responses ready']);
+    });
+
+    it('makes one sound in 30 seconds, over all machines, and still changes the text', async () => {
+      const worker = loadServiceWorker();
+      const sounds = () => worker.notifications.map(({ options }) => !options.silent);
+      await push(worker, own('a'));
+      later(29);
+      await push(worker, onPC('a'));
+      await push(worker, nightly);
+      await push(worker, own('b'));
+      expect(sounds()).toEqual([true, false, false, false]);
+      expect(worker.notifications.at(-1).options).toMatchObject({
+        body: '2 responses ready',
+        renotify: false,
       });
-      expect(opened).toEqual(['/m/pirc/session?id=s1']);
-      expect(focused).toEqual([]);
+      later(2);
+      await push(worker, own('c'));
+      expect(sounds().at(-1)).toBe(true);
+      expect(worker.notifications.at(-1).options.renotify).toBe(true);
     });
 
-    it('focuses the tab that shows it', async () => {
-      const { opened } = await tap([
-        tab('http://localhost/m/work/session?id=s1'),
-        tab('http://localhost/m/pirc/session?id=s1'),
-      ]);
-      expect(opened).toEqual([]);
-      expect(focused).toEqual(['http://localhost/m/pirc/session?id=s1']);
+    it('is silent right after a sound of the page', async () => {
+      const worker = loadServiceWorker();
+      worker.caches.save('sound', { at: Date.now(), byPage: true });
+      await push(worker, own('a'));
+      expect(worker.notifications[0].options.silent).toBe(true);
     });
+
+    it('is not silent for hours after the clock was set back', async () => {
+      const worker = loadServiceWorker();
+      await push(worker, own('a'));
+      later(-3600);
+      await push(worker, own('b'));
+      expect(worker.notifications.at(-1).options.silent).toBe(false);
+    });
+
+    it('does not bring a dismissed notification back', async () => {
+      const worker = loadServiceWorker();
+      await push(worker, own('a'));
+      await push(worker, own('b'));
+      worker.shown.length = 0;
+      await see(worker, '', 'a');
+      expect(worker.shown).toEqual([]);
+    });
+
+    it('leaves scheduled runs out of the count', async () => {
+      const worker = loadServiceWorker();
+      await push(worker, own('a'));
+      await push(worker, nightly);
+      await push(worker, own('b'));
+      expect(texts(worker)).toEqual(['Done', '2 responses ready']);
+      await send(worker, 'notificationclick', { notification: { ...worker.shown[0], close() {} } });
+      expect(worker.opened).toEqual(['/session?id=n1']);
+      await push(worker, own('c'));
+      expect(texts(worker)).toEqual(['Done', '3 responses ready']);
+    });
+
+    it('opens the newest session on a tap and starts again', async () => {
+      const worker = loadServiceWorker();
+      for (const id of ['a', 'b', 'c', 'a']) await push(worker, onPC(id));
+      const [notification] = worker.shown;
+      await send(worker, 'notificationclick', { notification });
+      expect(worker.opened).toEqual(['/m/pc/session?id=a']);
+      expect(worker.shown).toEqual([]);
+      await push(worker, onPC('d'));
+      expect(texts(worker)).toEqual(['Response ready on Office PC']);
+    });
+
+    it('starts again after the notification was dismissed', async () => {
+      const worker = loadServiceWorker();
+      await push(worker, own('a'));
+      await push(worker, own('b'));
+      worker.shown.length = 0;
+      await push(worker, own('c'));
+      expect(texts(worker)).toEqual(['Response ready']);
+    });
+
+    it('leaves out a session the user has opened meanwhile', async () => {
+      const worker = loadServiceWorker();
+      for (const id of ['a', 'b', 'c']) await push(worker, onPC(id));
+      await see(worker, '', 'c');
+      await see(worker, 'pc', 'other');
+      expect(worker.notifications).toHaveLength(3);
+      await see(worker, 'pc', 'c');
+      expect(texts(worker)).toEqual(['2 responses ready on Office PC']);
+      expect(worker.notifications.at(-1).options).toMatchObject({ silent: true, renotify: false });
+      await see(worker, 'pc', 'a');
+      const [notification] = worker.shown;
+      await send(worker, 'notificationclick', { notification });
+      expect(worker.opened).toEqual(['/m/pc/session?id=b']);
+    });
+
+    it('goes away when the user has opened every session', async () => {
+      const worker = loadServiceWorker();
+      await push(worker, own('a'));
+      await see(worker, '', 'a');
+      expect(worker.shown).toEqual([]);
+    });
+
+    it('pops nothing up for an opened session where a change would', async () => {
+      const worker = loadServiceWorker({ renotify: false });
+      for (const id of ['a', 'b', 'c']) await push(worker, own(id));
+      await see(worker, '', 'a');
+      expect(worker.notifications).toHaveLength(3);
+      await push(worker, own('d'));
+      expect(texts(worker)).toEqual(['3 responses ready']);
+    });
+
+    it('removes the old notification where the browser does not replace it', async () => {
+      const worker = loadServiceWorker({ replaces: false });
+      await push(worker, own('a'));
+      await push(worker, onPC('a'));
+      await push(worker, own('b'));
+      expect(texts(worker)).toEqual(['Response ready on Office PC', '2 responses ready']);
+    });
+
+    it('does not wait long for a browser that cannot list its notifications', async () => {
+      const limits = [];
+      const setTimeout = (done, ms) => limits.push(ms) && queueMicrotask(done);
+      const worker = loadServiceWorker({ setTimeout });
+      worker.registration.getNotifications = () => new Promise(() => {});
+      await push(worker, own('a'));
+      await push(worker, own('b'));
+      expect(texts(worker)).toEqual(['2 responses ready']);
+      const [notification] = worker.shown;
+      await send(worker, 'notificationclick', { notification });
+      await push(worker, own('c'));
+      expect(texts(worker)).toEqual(['Response ready']);
+      expect(Math.max(...limits)).toBeLessThanOrEqual(1000);
+    });
+
+    it("uses the user's language", async () => {
+      const worker = loadServiceWorker();
+      worker.caches.save('texts', {
+        responseOne: 'Antwort bereit',
+        responseOnMachineMany: '{count} Antworten bereit auf {machine}',
+      });
+      await push(worker, own('a'));
+      await push(worker, { ...onPC('a'), machineName: 'PC {count}' });
+      await push(worker, { ...onPC('b'), machineName: 'PC {count}' });
+      expect(texts(worker)).toEqual(['Antwort bereit', '2 Antworten bereit auf PC {count}']);
+    });
+  });
+
+  it('a tap on a notification from before the update opens its session', async () => {
+    const worker = loadServiceWorker();
+    const waits = [];
+    worker.listeners.notificationclick({
+      notification: {
+        close() {},
+        data: { machine: 'pirc', sessionId: '', url: '/m/pirc/session?id=s1' },
+      },
+      waitUntil: (promise) => waits.push(promise),
+    });
+    await Promise.all(waits);
+    expect(worker.opened).toEqual(['/m/pirc/session?id=s1']);
+  });
+
+  it('keeps the count when a new version takes over, and drops other caches', async () => {
+    const deleted = [];
+    const caches = {
+      keys: async () => ['old-assets', 'pi-notifications'],
+      delete: async (key) => void deleted.push(key),
+    };
+    const { listeners } = loadServiceWorker({ caches });
+    const waits = [];
+    listeners.activate({ waitUntil: (promise) => waits.push(promise) });
+    await Promise.all(waits);
+    expect(deleted).toEqual(['old-assets']);
   });
 });

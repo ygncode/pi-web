@@ -373,6 +373,32 @@ export default {
   'sidebar.scratchpad': 'Giấy nháp',
   'sidebar.annotations': 'Chú thích',
   'sidebar.artifacts': 'Tạo phẩm',
+
+  'projectFiles.title': 'Tệp',
+  'projectFiles.all': 'Tất cả tệp',
+  'projectFiles.changes': 'Thay đổi',
+  'projectFiles.changedFiles': 'Tệp đã thay đổi',
+  'projectFiles.root': 'Thư mục phiên',
+  'projectFiles.search': 'Tìm theo tên tệp và đường dẫn',
+  'projectFiles.results': 'Kết quả tìm kiếm',
+  'projectFiles.ignored': 'Hiện tệp bị bỏ qua',
+  'projectFiles.refresh': 'Làm mới danh sách tệp',
+  'projectFiles.review': 'Xem lại diff',
+  'projectFiles.preview': 'Nội dung tệp chỉ đọc',
+  'projectFiles.loading': 'Đang tải tệp…',
+  'projectFiles.limited': 'Chỉ một số tệp được hiển thị. Hãy mở một thư mục hoặc thu hẹp tìm kiếm.',
+  'projectFiles.noMatches': 'Không có tệp nào khớp.',
+  'projectFiles.emptyFolder': 'Không có tệp nào để hiển thị trong thư mục này.',
+  'projectFiles.emptyFile': 'Tệp này trống.',
+  'projectFiles.listError': 'Không thể liệt kê tệp. Hãy thử làm mới.',
+  'projectFiles.previewError': 'Không thể mở tệp này. Tệp có thể đã bị di chuyển hoặc bị xóa.',
+  'projectFiles.deleted': 'Tệp này đã bị xóa. Xem lại diff để biết nội dung đã bị xóa.',
+  'projectFiles.large': 'Không thể xem trước tệp lớn hơn 1 MiB.',
+  'projectFiles.binary': 'Tệp này không phải văn bản UTF-8 nên không thể xem trước.',
+  'projectFiles.sensitive':
+    'Tệp này có thể chứa thông tin xác thực nên nội dung không được hiển thị.',
+  'projectFiles.modified': 'Đã sửa đổi',
+  'projectFiles.conflict': 'Xung đột',
   'sidebar.howArtifactsWork': 'Cách tạo phẩm hoạt động',
   'sidebar.expandPanel': 'Mở rộng bảng',
   'sidebar.hidePanel': 'Ẩn bảng',
@@ -524,6 +550,7 @@ export default {
   'composer.compacting': 'Đang rút gọn…',
   'composer.compactingStatus': 'đang rút gọn',
   'composer.scheduleStartError': 'Lần chạy theo lịch trình này không bắt đầu được: {error}',
+  'composer.sendError': 'pi không nhận tin nhắn cuối cùng: {error}',
   'composer.compactStarted': 'Đang rút gọn ngữ cảnh…',
   'composer.compactDone': 'Đã rút gọn ngữ cảnh',
   'composer.compactDoneWithSizes': 'Đã rút gọn ngữ cảnh: {before} → ~{after} token',
@@ -1112,6 +1139,14 @@ export default {
   'machines.updateResult.not_started': 'Không cập nhật vì một máy trước đó đã thất bại.',
   'machines.updateLost':
     'pi-web này không hoạt động trở lại. Hãy khởi động nó trên máy của nó, rồi tải lại trang.',
+
+  // ── Notifications of the device ──
+  // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
+  // always 2 or more; {machine} is a computer's name.
+  'notification.responseOne': 'Phản hồi đã sẵn sàng',
+  'notification.responseMany': '{count} phản hồi đã sẵn sàng',
+  'notification.responseOnMachineOne': 'Phản hồi đã sẵn sàng trên {machine}',
+  'notification.responseOnMachineMany': '{count} phản hồi đã sẵn sàng trên {machine}',
 
   // ── Not found (404) ──
   'notFound.heading': 'Trang này đã đi lạc',

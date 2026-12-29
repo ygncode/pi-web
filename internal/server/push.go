@@ -250,11 +250,12 @@ func scheduleDoneBody(neverStarted bool) string {
 // worker from before this existed then opens the app and not a wrong session.
 func (m *PushManager) NotifyMachineDone(machine machines.Machine, end runEnd) {
 	payload := map[string]string{
-		"type":    "session-done",
-		"machine": machine.ID,
-		"url":     machineSessionURL(machine.ID, end.SessionID),
-		"title":   "pi session",
-		"body":    "Response ready on " + machine.Name,
+		"type":        "session-done",
+		"machine":     machine.ID,
+		"machineName": machine.Name,
+		"url":         machineSessionURL(machine.ID, end.SessionID),
+		"title":       "pi session",
+		"body":        "Response ready on " + machine.Name,
 	}
 	if end.Schedule != "" {
 		payload["type"] = "schedule-done"

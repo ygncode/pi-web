@@ -1,3 +1,5 @@
+import { t } from '../../shared/i18n.js';
+import { noteDoneSound, notificationJustSounded } from '../../shared/notification-state.js';
 import { writeSetting } from '../../shared/settings-store.js';
 
 export const DONE_NOTIFY_STORAGE_KEY = 'pi-share:v1:notify-on-done';
@@ -27,24 +29,27 @@ export function setSelectedSound(name, { storage = globalThis.localStorage } = {
   writeSetting(DONE_SOUND_STORAGE_KEY, name || 'cat.mp3', { storage });
 }
 
-export function playDoneSound({
+// Returns whether it could be heard: the browser refuses it on a page that nobody has
+// touched since it loaded.
+export async function playDoneSound({
   windowImpl = window,
   audioSrc,
   storage = globalThis.localStorage,
 } = {}) {
   try {
     const AudioCtor = windowImpl.Audio;
-    if (!AudioCtor) return;
+    if (!AudioCtor) return false;
     const src = audioSrc || `/sounds/${getSelectedSound({ storage })}`;
     const audio = new AudioCtor(src);
     audio.volume = 0.7;
-    const p = audio.play();
-    if (p && typeof p.catch === 'function') p.catch(() => {});
+    await audio.play();
+    return true;
   } catch {
-    // ignore
+    return false;
   }
 }
 
+// Returns whether it showed one.
 export function showDoneNotification({
   windowImpl = window,
   documentImpl = document,
@@ -54,10 +59,12 @@ export function showDoneNotification({
 } = {}) {
   try {
     const N = windowImpl.Notification;
-    if (!N || N.permission !== 'granted') return;
-    if (!documentImpl.hidden) return;
+    if (!N || N.permission !== 'granted') return false;
+    if (!documentImpl.hidden) return false;
     // The same text and tag as the push for this run, which then replaces this one.
-    const body = machineId ? `Response ready on ${machineName}` : 'Response ready';
+    const body = machineId
+      ? t('notification.responseOnMachineOne', { machine: machineName })
+      : t('notification.responseOne');
     const tag = machineId ? `pi-session-done-${machineId}` : 'pi-session-done';
     const n = new N(title, { body, icon: '/icon.svg', tag });
     n.onclick = () => {
@@ -66,8 +73,9 @@ export function showDoneNotification({
       } catch (_) {}
       n.close();
     };
+    return true;
   } catch {
-    // ignore
+    return false;
   }
 }
 
@@ -203,16 +211,24 @@ export function setupDoneNotifyToggle({
   });
 }
 
-export function notifyDone({
+async function playDoneSoundUnlessJustNotified({ windowImpl, storage }) {
+  if (await notificationJustSounded()) return false;
+  const isHeard = await playDoneSound({ windowImpl, storage });
+  if (isHeard) await noteDoneSound();
+  return isHeard;
+}
+
+// Returns whether the user could notice it.
+export async function notifyDone({
   windowImpl = window,
   documentImpl = document,
   storage = globalThis.localStorage,
   machineId = '',
   machineName = machineId,
 } = {}) {
-  if (!isDoneNotifyEnabled({ storage })) return;
-  playDoneSound({ windowImpl, storage });
-  showDoneNotification({ windowImpl, documentImpl, machineId, machineName });
+  if (!isDoneNotifyEnabled({ storage })) return false;
+  const sound = playDoneSoundUnlessJustNotified({ windowImpl, storage });
+  const isShown = showDoneNotification({ windowImpl, documentImpl, machineId, machineName });
   // Badge only when the user isn't watching this session — covers background
   // tabs, minimized windows, and other apps in front. Cleared on
   // visibilitychange/focus via setupAppBadgeClearing.
@@ -227,6 +243,7 @@ export function notifyDone({
       // ignore
     }
   }
+  return (await sound) || isShown;
 }
 
 // Clears the app-icon badge set by the service worker on a background push.

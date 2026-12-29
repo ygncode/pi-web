@@ -2,24 +2,40 @@
 
 pi-web shows what changed in the project since the last commit. You can comment on lines, as in a pull request, and send the comments to pi.
 
-[![A comment is written on a changed line, the review is sent to pi, and pi fixes the code](../assets/media/review-poster-dark.webp)](../assets/media/review-dark.mp4)
-
 ## Review the changes
 
 1. Open the session menu (**⋯**) and choose **Diff**.
-2. Point at a line and click the **+** beside it. Write your comment and save it.
-3. When you are done, choose **Send comments**. All comments are now in the message box, sorted by file and line.
-4. Add a sentence if you like, and send it.
+2. Read a file. **Next file** marks it as seen and goes on to the next one.
+3. Point at a line and click the **+** beside it. On a touch screen, tap the line number first. Write your comment and save it.
+4. When you are done, choose **Send comments**. All comments are now in the message box, sorted by file and line.
+5. Add a sentence if you like, and send it.
 
-![Two changed files side by side, with a comment on line 13](../assets/media/diff-dark.webp)
-
-- The arrows go from change to change, and **Next file** marks the file as seen and opens the next one. On a keyboard, press N and P for changes, J and K for files, and S for seen.
-- The button with two columns switches between old and new side by side and one column. **All files in one page** is in the **⋯** menu.
+- The arrows go from change to change. On a keyboard, press N and P for changes, J and K for files, and S for seen.
 - The letter beside a file says what happened to it: M changed, A new, D deleted, R renamed. Click it to mark the file as seen.
-- Comments are saved with the session until you delete them, so you can close the page and continue later.
-- The view shows every uncommitted change in the folder, including new files and changes you made yourself. Very large ones are shortened: the view stops at about 2 MB, and new files over 256 KB are only named.
+- The list has the source files first. Tests, documents, generated and deleted files are folded under **Probably less important**. This goes by their names and folders, no model is asked.
+- If a file changes after you marked it as seen, it counts as not seen again. The marks are kept in this browser.
+- **All files in one page** is in the **⋯** menu.
+- The button with two columns switches between old and new side by side and one column.
+- Saved comments stay with the session until you delete them, so you can close the page and continue later. If the code of a comment is no longer in the diff, the comment is listed above the send button. A comment you have not saved is lost when you close the diff.
+- The view shows every uncommitted change in the repository, including new files and changes you made yourself, also when the session runs in a folder below it. From about 2 MB on it leaves out further new files and says so. New files over 256 KB are only named.
 
 The project has to be a git repository.
+
+## Ask for an explanation
+
+If a change is hard to understand, let a model explain it:
+
+- **Explain file** explains the changes in the file you are looking at. It is there in the **One by one** view.
+- **Explain marked lines** appears when you click a line number, or drag over several. It explains only those lines.
+
+Nothing is sent until you press one of these. Then the model gets the change or the marked lines, and the file name. It does not get your chat or other files.
+
+> **A password or key in an ordinary file is sent too.** pi-web refuses files that usually hold secrets, such as `.env`, `.npmrc` or `id_rsa`. It goes by the name and does not look inside a file.
+
+- Each press is one request to the model and uses tokens, as a message does.
+- An explanation stays until you close the tab. If you closed it, **Show explanation** brings it back without a new request. When the file changes, a note says that the explanation is older.
+- About 24 KB fit into one request. If it is too much, mark fewer lines.
+- pi-web uses the model of the session. Choose another one under **Settings → Diff review**, for each machine.
 
 ## Commit, push and open a pull request
 

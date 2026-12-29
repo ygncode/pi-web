@@ -130,6 +130,7 @@ The message pane is rendered by Svelte components (no string-building renderer):
 - `ui/` — sidebar/search/toggle/session-ui-runner helpers used by `setupSessionUi`, `SessionLayout`/`SessionTree` and `RightSidebar`. The setup helpers return disposers. The persistent layout owns the sidebar chrome, so `setupSessionUi` leaves it alone.
 - `activity/` — the activity view, the default: runs of thoughts and tool calls as one line each, with their steps in `StepsPanel.svelte`. See [activity.md](../sequence-flows/activity.md)
 - `artifacts/`, `annotations/` — pure registries/filters/ranges + the fetch API wrappers; the panels themselves are `ArtifactPanel.svelte`/`AnnotationLayer.svelte`. A note the server has not confirmed stays in the list, and in this tab's `sessionStorage` (`unsaved-notes.js`), until a list from the server has it or the user deletes it. The browser chooses its id (`newClientId()`), so saving it again after a lost answer creates no second one; new diff comments do the same
+- `RightSidebar` also mounts `ProjectFiles.svelte` for the Files tab. It opens individual session-relative directories on demand, cancels superseded searches and reads, and displays changed paths or a plain-text preview. On narrow layouts the Files drawer spans the screen. The Review diff action opens the existing repository-wide Diff dialog.
 - `cat-gatekeeper/` — pure timer/storage logic behind `CatGatekeeper.svelte`
 
 ### Diff window
@@ -224,6 +225,45 @@ iOS and iPadOS lay the keyboard over the page: the layout viewport and `100vh` k
 | `--keyboard-inset` | height covered at the bottom; 0 without a keyboard |
 
 The rules are in the "On-screen keyboard" section at the end of `session.css` and apply at every width. The breakpoint at 900px says nothing about the keyboard: an iPad in landscape gets the desktop layout. A new `position: fixed` element that sits at the bottom or holds a text field belongs in that section. Pinch zoom never sets the class.
+
+### Done sound and notification
+
+A finished run is announced once per device: by the session's page with the done sound, or by
+the notification of a push, which has a sound of its own. For every push the service worker
+(`sw.js`) asks all open pages, and `web/src/session/done-cue.js` on the session's page
+answers. It cannot use `WindowClient.url`: that stays the address the page was loaded with
+while the app moves between sessions.
+
+| The user | Notification | Page |
+|---|---|---|
+| Looks at the session: visible, in front, right session and machine | No | Sound |
+| Has it open elsewhere, or looks at something else | Yes | Silent |
+| Has several windows, one of them as in the first row | No | Sound in that one |
+| Gets a scheduled run | Always | Silent |
+| Has no push on this device, or none came within 5 seconds | No | Sound, and a page notification while hidden |
+
+- Each device decides for itself; the server sends every push to all of them.
+- An open btw window counts as looking at its session. It has no sound.
+- No answer within 500 ms means that nobody looks: one notification too many is better than a lost one. While the user moves on, the address already differs, so the page they leave does not count.
+- The app badge is set only while no page is in front.
+
+**Many at once.** A machine has one notification, which counts: "3 responses ready on Office
+PC". A scheduled run has its own and is not counted.
+
+- It counts sessions, not runs, because a tap opens a session: two answers in one session are one thing to look at.
+- A tap opens the newest and starts the count again. So does dismissing it: before counting, the service worker looks whether the notification is still there. Not every browser reports a dismissal.
+- Looking at a session takes it out of the count; `done-cue.js` reports it with `pi-session-seen`. With the last one the notification goes away.
+- At most one sound in 30 seconds per device, over all notifications. In between, the text changes silently. The page's own sound is left out after one of a notification, but not after another of its own: someone who chats quickly still hears each answer.
+- The browser stops the service worker after seconds without work, so the counted sessions, the time of the last sound and the translated texts are in the cache `pi-notifications` (`web/src/shared/notification-state.js`). The service worker has no localStorage and no locale files.
+
+| Browser | A notification with the same tag |
+|---|---|
+| Chrome, Edge, Android | Replaced. `renotify` decides whether it pops up again, so a silent one only changes the text |
+| Firefox | Replaced, no `renotify`: a silent one may pop up again, without a sound |
+| Safari, iPhone, iPad | Tag ignored: the service worker closes the old one after showing the new one, which pops up again |
+
+Without `renotify`, looking at a session leaves the shown count as it is until the next push,
+because the new text would pop up while the user is in the app.
 
 ### Focus when a session opens
 

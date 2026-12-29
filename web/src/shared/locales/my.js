@@ -375,6 +375,34 @@ export default {
   'sidebar.scratchpad': 'မှတ်စုစာရွက်',
   'sidebar.annotations': 'မှတ်ချက်များ',
   'sidebar.artifacts': 'အာတိဖက်များ',
+
+  'projectFiles.title': 'ဖိုင်များ',
+  'projectFiles.all': 'ဖိုင်အားလုံး',
+  'projectFiles.changes': 'ပြောင်းလဲမှုများ',
+  'projectFiles.changedFiles': 'ပြောင်းလဲထားသော ဖိုင်များ',
+  'projectFiles.root': 'ဆက်ရှင် ဖိုင်တွဲ',
+  'projectFiles.search': 'ဖိုင်အမည်နှင့် လမ်းကြောင်းများကို ရှာရန်',
+  'projectFiles.results': 'ရှာဖွေမှု ရလဒ်များ',
+  'projectFiles.ignored': 'လျစ်လျူရှုထားသော ဖိုင်များကို ပြရန်',
+  'projectFiles.refresh': 'ဖိုင်များကို ပြန်လည်စတင်ရန်',
+  'projectFiles.review': 'diff ကို စစ်ဆေးရန်',
+  'projectFiles.preview': 'ဖတ်ရန်သာဖြစ်သော ဖိုင်အကြောင်းအရာ',
+  'projectFiles.loading': 'ဖိုင်များကို ဖွင့်နေသည်…',
+  'projectFiles.limited':
+    'ဖိုင်အချို့ကိုသာ ပြထားသည်။ ဖိုင်တွဲတစ်ခုကို ဖွင့်ပါ သို့မဟုတ် ရှာဖွေမှုကို ပိုတိကျအောင် ပြုလုပ်ပါ။',
+  'projectFiles.noMatches': 'ကိုက်ညီသော ဖိုင် မရှိပါ။',
+  'projectFiles.emptyFolder': 'ဤဖိုင်တွဲတွင် ပြရန် ဖိုင်မရှိပါ။',
+  'projectFiles.emptyFile': 'ဤဖိုင်သည် ဗလာဖြစ်နေသည်။',
+  'projectFiles.listError': 'ဖိုင်စာရင်းကို မရယူနိုင်ပါ။ ပြန်လည်စတင်ကြည့်ပါ။',
+  'projectFiles.previewError':
+    'ဤဖိုင်ကို ဖွင့်၍မရပါ။ ရွှေ့ထားခြင်း သို့မဟုတ် ဖယ်ရှားထားခြင်း ဖြစ်နိုင်သည်။',
+  'projectFiles.deleted': 'ဤဖိုင်ကို ဖျက်ထားသည်။ ဖယ်ရှားထားသည်များကို ကြည့်ရန် diff ကို စစ်ဆေးပါ။',
+  'projectFiles.large': '1 MiB ထက်ကြီးသော ဖိုင်များကို အစမ်းကြည့်၍ မရပါ။',
+  'projectFiles.binary': 'ဤဖိုင်သည် UTF-8 စာသား မဟုတ်သဖြင့် အစမ်းကြည့်၍ မရပါ။',
+  'projectFiles.sensitive':
+    'ဤဖိုင်တွင် အထောက်အထား အချက်အလက်များ (credentials) ပါဝင်နိုင်သဖြင့် အကြောင်းအရာကို မပြထားပါ။',
+  'projectFiles.modified': 'ပြင်ဆင်ထားသည်',
+  'projectFiles.conflict': 'ကွဲလွဲမှု',
   'sidebar.howArtifactsWork': 'အာတိဖက်များ မည်သို့လုပ်ဆောင်သနည်း',
   'sidebar.expandPanel': 'အကန့် ချဲ့',
   'sidebar.hidePanel': 'အကန့် ဖျောက်',
@@ -529,6 +557,7 @@ export default {
   'composer.compacting': 'ကျစ်လျစ်အောင် လုပ်နေသည်…',
   'composer.compactingStatus': 'ကျစ်လျစ်အောင် လုပ်နေသည်',
   'composer.scheduleStartError': 'ဤအချိန်ဇယားအရ လည်ပတ်မှုကို မစတင်နိုင်ခဲ့ပါ: {error}',
+  'composer.sendError': 'pi က နောက်ဆုံးစာကို လက်မခံခဲ့ပါ: {error}',
   'composer.compactStarted': 'Context ကို ကျစ်လျစ်အောင် လုပ်နေသည်…',
   'composer.compactDone': 'Context ကို ကျစ်လျစ်အောင် လုပ်ပြီးပါပြီ',
   'composer.compactDoneWithSizes':
@@ -1130,6 +1159,14 @@ export default {
   'machines.updateResult.not_started': 'အရင်စက်တစ်ခု မအောင်မြင်ခဲ့သောကြောင့် အပ်ဒိတ်မလုပ်ပါ။',
   'machines.updateLost':
     'ဤ pi-web ပြန်တက်မလာပါ။ ၎င်း၏ စက်တွင် စတင်ပြီးနောက် စာမျက်နှာကို ပြန်ဖွင့်ပါ။',
+
+  // ── Notifications of the device ──
+  // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
+  // always 2 or more; {machine} is a computer's name.
+  'notification.responseOne': 'တုံ့ပြန်ချက် အသင့်ဖြစ်ပါပြီ',
+  'notification.responseMany': 'တုံ့ပြန်ချက် {count} ခု အသင့်ဖြစ်ပါပြီ',
+  'notification.responseOnMachineOne': '{machine} တွင် တုံ့ပြန်ချက် အသင့်ဖြစ်ပါပြီ',
+  'notification.responseOnMachineMany': '{machine} တွင် တုံ့ပြန်ချက် {count} ခု အသင့်ဖြစ်ပါပြီ',
 
   // ── Not found (404) ──
   'notFound.heading': 'ဤစာမျက်နှာ ပျောက်သွားပါပြီ',

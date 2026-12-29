@@ -256,7 +256,7 @@ func (w *piRPCWorker) Prompt(ctx context.Context, chat chat.Request) error {
 	res, err := w.sendAndAwait(ctx, BuildPromptCommand(id, chat, streaming))
 	if err != nil {
 		w.mu.Lock()
-		w.status = workers.WorkerStatus{State: workers.WorkerStateError, Error: err.Error()}
+		w.status = workers.WorkerStatus{State: workers.WorkerStateError, Error: workers.ForBrowser(err)}
 		w.mu.Unlock()
 		return err
 	}
@@ -303,10 +303,7 @@ func (w *piRPCWorker) SetModel(ctx context.Context, provider, modelID string) er
 	select {
 	case res := <-ch:
 		if !res.Success {
-			if res.Error != "" {
-				return errors.New(res.Error)
-			}
-			return fmt.Errorf("rpc set_model rejected")
+			return res.refusal(fmt.Sprintf("the model %s/%s", provider, modelID))
 		}
 		var m model
 		if err := json.Unmarshal(res.Data, &m); err != nil {
@@ -390,10 +387,7 @@ func (w *piRPCWorker) GetState(ctx context.Context) (workers.WorkerStatus, error
 	select {
 	case res := <-ch:
 		if !res.Success {
-			if res.Error != "" {
-				return workers.WorkerStatus{}, errors.New(res.Error)
-			}
-			return workers.WorkerStatus{}, fmt.Errorf("rpc get_state rejected")
+			return workers.WorkerStatus{}, res.refusal("get_state")
 		}
 		var state struct {
 			ThinkingLevel string `json:"thinkingLevel"`
@@ -450,10 +444,7 @@ func (w *piRPCWorker) GetCommands(ctx context.Context) ([]workers.SlashCommand, 
 	select {
 	case res := <-ch:
 		if !res.Success {
-			if res.Error != "" {
-				return nil, errors.New(res.Error)
-			}
-			return nil, fmt.Errorf("rpc get_commands rejected")
+			return nil, res.refusal("get_commands")
 		}
 		var payload struct {
 			Commands []workers.SlashCommand `json:"commands"`
@@ -614,10 +605,7 @@ func (w *piRPCWorker) await(ctx context.Context, id string, ch chan response) (r
 	select {
 	case res := <-ch:
 		if !res.Success {
-			if res.Error != "" {
-				return response{}, errors.New(res.Error)
-			}
-			return response{}, fmt.Errorf("rpc %s rejected", res.Command)
+			return response{}, res.refusal(res.Command)
 		}
 		return res, nil
 	case <-ctx.Done():
@@ -642,11 +630,12 @@ func (w *piRPCWorker) consume(r io.Reader) {
 		}
 		w.handleRPCLine(line)
 	}
-	if err := scanner.Err(); err != nil {
+	// wait closes the pipe when pi exits, which can come before its end is read.
+	if err := scanner.Err(); err != nil && !errors.Is(err, os.ErrClosed) {
 		w.setError(err)
 		return
 	}
-	w.setError(io.ErrUnexpectedEOF)
+	w.setError(errors.New("pi exited"))
 }
 
 func (w *piRPCWorker) handleRPCLine(line string) {
@@ -764,39 +753,43 @@ func (w *piRPCWorker) completeStreamPreview() {
 
 func (w *piRPCWorker) wait() {
 	if err := w.cmd.Wait(); err != nil {
-		w.setError(err)
+		w.setError(fmt.Errorf("pi exited: %w", err))
 	}
 }
 
 func (w *piRPCWorker) setError(err error) {
-	err = w.withStderr(err)
+	if w.stderrBuf != nil {
+		err = withStderr(err, w.stderrBuf.String())
+	}
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	if w.status.State != workers.WorkerStateError {
-		w.status = workers.WorkerStatus{State: workers.WorkerStateError, Error: err.Error()}
+		w.status = workers.WorkerStatus{State: workers.WorkerStateError, Error: workers.ForBrowser(err)}
 	}
 	if w.manualCompaction == nil && w.compaction != nil && w.compaction.State == workers.CompactionRunning {
-		failed := compactionFailure(err.Error())
+		failed := compactionFailure(workers.ForBrowser(err))
 		failed.Reason, failed.StartedAt, failed.FinishedAt = w.compaction.Reason, w.compaction.StartedAt, unixMillis()
 		w.compaction = &failed
 	}
 	for id, ch := range w.pending {
 		delete(w.pending, id)
-		ch <- response{ID: id, Type: "response", Success: false, Error: err.Error()}
+		ch <- response{ID: id, Type: "response", failure: err}
 	}
 }
 
-func (w *piRPCWorker) withStderr(err error) error {
-	if w.stderrBuf == nil {
-		return err
-	}
-	stderr := strings.TrimSpace(w.stderrBuf.String())
+// brokenLocked is the error of a worker that can no longer be used.
+func (w *piRPCWorker) brokenLocked() error {
+	return &workers.PiError{Problem: "pi has failed", Words: w.status.Error}
+}
+
+func withStderr(err error, stderr string) error {
+	stderr = strings.TrimSpace(stderr)
 	if stderr == "" {
-		return err
+		return fmt.Errorf("%w; start pi in a terminal in the same folder to see why", err)
 	}
 	const maxStderr = 4096
 	if len(stderr) > maxStderr {
 		stderr = "…" + stderr[len(stderr)-maxStderr:]
 	}
-	return fmt.Errorf("%w; stderr: %s", err, stderr)
+	return &workers.PiError{Problem: err.Error(), Words: fmt.Sprintf("%v; stderr: %s", err, stderr)}
 }

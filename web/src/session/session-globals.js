@@ -5,6 +5,7 @@
 // the mobile visual-viewport / scroll-lock handlers.
 
 import * as doneNotifier from './chat/done-notifier.js';
+import { setupDoneCue } from './done-cue.js';
 import * as sidebarApi from './ui/sidebar.js';
 import { openSessionPalette } from '../shared/command-palette-runtime.js';
 import { setupKeyboardNav } from '../shared/keyboard-nav.js';
@@ -37,16 +38,26 @@ export function setupSessionGlobals({ windowImpl, documentImpl, sessionId, machi
   // Done-notifier (desktop notification + app badge when a worker finishes).
   doneNotifier.setupDoneNotifyToggle({ documentImpl, windowImpl: target });
   cleanups.push(doneNotifier.setupAppBadgeClearing({ documentImpl, windowImpl: target }));
+  const doneCue = setupDoneCue({
+    windowImpl: target,
+    documentImpl,
+    sessionId,
+    machineId,
+    announce: () =>
+      doneNotifier.notifyDone({
+        documentImpl,
+        windowImpl: target,
+        machineId,
+        machineName: currentMachineName(machineId),
+      }),
+  });
+  cleanups.push(doneCue.dispose);
+  on(target, 'pi-worker-running', doneCue.runStarted);
   on(target, 'pi-worker-done', (event) => {
     const { detail } = event;
     if (detail.sessionId !== sessionId || detail.machineId !== machineId) return;
     if (detail.noResponse) return;
-    doneNotifier.notifyDone({
-      documentImpl,
-      windowImpl: target,
-      machineId,
-      machineName: currentMachineName(machineId),
-    });
+    doneCue.runDone();
   });
 
   cleanups.push(

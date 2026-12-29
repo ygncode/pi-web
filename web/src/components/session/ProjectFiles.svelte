@@ -1,0 +1,247 @@
+<script>
+  import { tick } from 'svelte';
+  import { getJSON } from '../../shared/api.js';
+  import { icon, ChevronLeft, Folder, FileText, RefreshCw } from '../../shared/icons.js';
+  import { t } from '../../shared/i18n.js';
+  import { apiUrl } from '../../shared/machine.js';
+  import { viewMachine } from '../../shared/view-machine.svelte.js';
+  import { openDiff } from '../../session/session-modals.svelte.js';
+
+  let { sessionId, active = false } = $props();
+  const machineId = viewMachine();
+  const changeLabels = {
+    new: 'diff.typeNew',
+    deleted: 'diff.typeDeleted',
+    renamed: 'diff.typeRenamed',
+    modified: 'projectFiles.modified',
+    conflict: 'projectFiles.conflict',
+  };
+  const previewLabels = {
+    large: 'projectFiles.large',
+    binary: 'projectFiles.binary',
+    sensitive: 'projectFiles.sensitive',
+  };
+
+  let mode = $state('all');
+  let folder = $state('');
+  let query = $state('');
+  let showIgnored = $state(false);
+  let selected = $state(null);
+  let reload = $state(0);
+  let listing = $state.raw(null);
+  let preview = $state.raw(null);
+  let listingFailed = $state(false);
+  let previewFailed = $state(false);
+  let heading = $state(null);
+
+  function read(params, signal) {
+    return getJSON(apiUrl(`/api/project-files?${new URLSearchParams(params)}`, machineId), {
+      fetchImpl: (url, options) => fetch(url, { ...options, signal, cache: 'no-store' }),
+    });
+  }
+
+  $effect(() => {
+    if (!active || !sessionId) return;
+    reload;
+    const params = { id: sessionId };
+    let delay = 0;
+    if (mode === 'changes') {
+      params.changes = '1';
+    } else {
+      const term = query.trim();
+      if (term) {
+        params.q = term;
+        delay = 180;
+      } else if (folder) params.dir = folder;
+      if (showIgnored) params.ignored = '1';
+    }
+    const controller = new AbortController();
+    listing = null;
+    listingFailed = false;
+    const timer = setTimeout(async () => {
+      try {
+        const data = await read(params, controller.signal);
+        if (!controller.signal.aborted) listing = data;
+      } catch {
+        if (!controller.signal.aborted) listingFailed = true;
+      }
+    }, delay);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  });
+
+  $effect(() => {
+    if (!active || !sessionId || !selected || selected.kind === 'deleted') return;
+    reload;
+    const params = { id: sessionId, file: selected.path };
+    const controller = new AbortController();
+    preview = null;
+    previewFailed = false;
+    read(params, controller.signal).then(
+      (data) => {
+        if (!controller.signal.aborted) preview = data;
+      },
+      () => {
+        if (!controller.signal.aborted) previewFailed = true;
+      },
+    );
+    return () => controller.abort();
+  });
+
+  async function focusHeading() {
+    await tick();
+    heading?.focus();
+  }
+
+  function openEntry(entry) {
+    if (entry.isDir) {
+      query = '';
+      folder = entry.path;
+    } else selected = entry;
+    focusHeading();
+  }
+
+  function goBack() {
+    if (selected) selected = null;
+    else folder = folder.slice(0, Math.max(0, folder.lastIndexOf('/')));
+    focusHeading();
+  }
+</script>
+
+<!-- eslint-disable svelte/no-at-html-tags -- trusted: Lucide icon SVG -->
+
+<div class="project-files">
+  {#if selected}
+    <div class="project-files-bar">
+      <button
+        type="button"
+        class="project-files-action"
+        aria-label={t('common.back')}
+        onclick={goBack}>{@html icon(ChevronLeft)}</button
+      >
+      <h3 tabindex="-1" bind:this={heading}>{selected.path}</h3>
+      {#if selected.kind !== 'deleted'}
+        <button
+          type="button"
+          class="project-files-action"
+          aria-label={t('projectFiles.refresh')}
+          title={t('projectFiles.refresh')}
+          onclick={() => reload++}>{@html icon(RefreshCw)}</button
+        >
+      {/if}
+    </div>
+    {#if selected.kind === 'deleted'}
+      <p class="project-files-status">{t('projectFiles.deleted')}</p>
+    {:else if previewFailed}
+      <p class="project-files-status" role="status">{t('projectFiles.previewError')}</p>
+    {:else if !preview}
+      <p class="project-files-status" role="status">{t('projectFiles.loading')}</p>
+    {:else if preview.kind === 'text'}
+      {#if preview.content}
+        <pre tabindex="0" aria-label={t('projectFiles.preview')}>{preview.content}</pre>
+      {:else}
+        <p class="project-files-status">{t('projectFiles.emptyFile')}</p>
+      {/if}
+    {:else if previewLabels[preview.kind]}
+      <p class="project-files-status">{t(previewLabels[preview.kind])}</p>
+    {/if}
+  {:else}
+    <div class="project-files-bar">
+      <button
+        type="button"
+        class="project-files-action"
+        aria-pressed={mode === 'all'}
+        onclick={() => (mode = 'all')}>{t('projectFiles.all')}</button
+      >
+      <button
+        type="button"
+        class="project-files-action"
+        aria-pressed={mode === 'changes'}
+        onclick={() => (mode = 'changes')}>{t('projectFiles.changes')}</button
+      >
+      <button
+        type="button"
+        class="project-files-action project-files-refresh"
+        aria-label={t('projectFiles.refresh')}
+        title={t('projectFiles.refresh')}
+        onclick={() => reload++}>{@html icon(RefreshCw)}</button
+      >
+    </div>
+    {#if mode === 'all'}
+      <div class="project-files-filters">
+        <input
+          type="search"
+          maxlength="128"
+          placeholder={t('projectFiles.search')}
+          aria-label={t('projectFiles.search')}
+          bind:value={query}
+        />
+        <label
+          ><input type="checkbox" bind:checked={showIgnored} /> {t('projectFiles.ignored')}</label
+        >
+      </div>
+    {/if}
+    <div class="project-files-bar">
+      {#if mode === 'all' && folder && !query.trim()}
+        <button
+          type="button"
+          class="project-files-action"
+          aria-label={t('common.back')}
+          onclick={goBack}>{@html icon(ChevronLeft)}</button
+        >
+      {/if}
+      <h3 tabindex="-1" bind:this={heading}>
+        {mode === 'changes'
+          ? t('projectFiles.changedFiles')
+          : query.trim()
+            ? t('projectFiles.results')
+            : folder || t('projectFiles.root')}
+      </h3>
+      {#if mode === 'changes' && listing?.isRepo}
+        <button type="button" class="project-files-action" onclick={() => openDiff({ sessionId })}
+          >{t('projectFiles.review')}</button
+        >
+      {/if}
+    </div>
+    <div class="project-files-entries">
+      {#if listingFailed}
+        <p class="project-files-status" role="status">{t('projectFiles.listError')}</p>
+      {:else if !listing}
+        <p class="project-files-status" role="status">{t('projectFiles.loading')}</p>
+      {:else if mode === 'changes' && !listing.isRepo}
+        <p class="project-files-status">{t('diff.notRepo')}</p>
+      {:else if !listing.files.length}
+        <p class="project-files-status">
+          {t(
+            mode === 'changes'
+              ? 'diff.empty'
+              : query.trim()
+                ? 'projectFiles.noMatches'
+                : 'projectFiles.emptyFolder',
+          )}
+        </p>
+      {:else}
+        <ul>
+          {#each listing.files as entry (entry.path)}
+            <li>
+              <button type="button" class="project-files-entry" onclick={() => openEntry(entry)}>
+                {@html icon(entry.isDir ? Folder : FileText, { size: 15 })}
+                <span class="project-files-path"
+                  >{mode === 'all' && !query.trim()
+                    ? entry.path.split('/').at(-1)
+                    : entry.path}</span
+                >
+                {#if changeLabels[entry.kind]}<span class="project-files-kind"
+                    >{t(changeLabels[entry.kind])}</span
+                  >{/if}
+              </button>
+            </li>
+          {/each}
+        </ul>
+      {/if}
+      {#if listing?.truncated}<p class="project-files-status">{t('projectFiles.limited')}</p>{/if}
+    </div>
+  {/if}
+</div>
