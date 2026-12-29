@@ -412,6 +412,49 @@ func TestTurningTheTerminalOffEndsTheShells(t *testing.T) {
 	}
 }
 
+// Another process, such as the development server, can change the setting in the
+// same database without this one being told.
+func TestTerminalNoticesASettingChangedInTheDatabase(t *testing.T) {
+	s, srv, _ := startTerminalServer(t, "", true)
+	info := startShell(t, srv)
+	if err := s.storeSetting(settingTerminalEnabled, "false"); err != nil {
+		t.Fatal(err)
+	}
+	if _, status, err := dialTerminal(t, srv, info.ID, srv.URL, "", ""); err == nil || status != http.StatusForbidden {
+		t.Fatal(status, err)
+	}
+	waitForNoTerminals(t, s)
+}
+
+// GHSA-33vc-2298-wqj8: coder/websocket before 1.8.16 needed about 100 MB for this.
+func TestTerminalHandshakeWithAHugeHeaderIsCheap(t *testing.T) {
+	_, srv, _ := startTerminalServer(t, "", true)
+	req, err := http.NewRequest(http.MethodGet, srv.URL+"/api/terminals/socket?cols=80&rows=24&id="+startShell(t, srv).ID, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, value := range map[string]string{
+		"Origin": srv.URL, "Upgrade": "websocket", "Connection": "Upgrade" + strings.Repeat(",", 900_000),
+		"Sec-WebSocket-Version": "13", "Sec-WebSocket-Key": "AAAAAAAAAAAAAAAAAAAAAA==",
+	} {
+		req.Header.Set(name, value)
+	}
+	var before, after runtime.MemStats
+	runtime.ReadMemStats(&before)
+	res, err := srv.Client().Transport.RoundTrip(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	res.Body.Close()
+	runtime.ReadMemStats(&after)
+	if res.StatusCode != http.StatusSwitchingProtocols {
+		t.Fatalf("the library did not get to read the header: %d", res.StatusCode)
+	}
+	if used := (after.TotalAlloc - before.TotalAlloc) >> 20; used > 40 {
+		t.Fatalf("one handshake used %d MB", used)
+	}
+}
+
 func TestTerminalLimit(t *testing.T) {
 	_, srv, _ := startTerminalServer(t, "", true)
 	for number := 1; number <= terminal.Limit; number++ {

@@ -10,7 +10,7 @@ TerminalView.svelte ──WebSocket──> terminal.Manager ──pty / ConPTY�
 
 ## Rules
 
-- **A shell belongs to the server, not to a page.** Hiding the panel, leaving the session or losing the network does not end it. It ends with `exit`, "End terminal", turning the setting off, or when pi-web stops: a restart or update ends every shell.
+- **A shell belongs to the server, not to a page.** Hiding the panel, leaving the session or losing the network does not end it. It ends with `exit`, "End terminal", turning the setting off, or when pi-web stops: a restart or update ends every shell. Jobs started with `nohup` or `setsid` survive "End terminal", as in other terminals; a service manager may still stop them with pi-web.
 - **pi does not see it.** Text gets into a session only when the user selects it and presses "Add to chat", which adds a quote to the message box.
 - **This computer only.** The machine proxy does not forward `/api/terminals`, and the page offers no terminal on another machine's session. A headless pi-web has no terminal.
 - Terminals are listed by folder: the sessions of one project share them. At most `terminal.Limit` (8) run at once.
@@ -61,7 +61,7 @@ session records it.
 - The session cookie goes to every program on the same hostname. A page of such a program is refused by its Origin, but the program itself can use the cookie outside a browser, see [backend.md](backend.md#auth-flow).
 - `GET /api/terminals` accepts a missing Origin, because browsers send none there. The Host check applies.
 - While the setting is off the server refuses, whatever the page does.
-- The shell's environment has no `PI_WEB_TOKEN`.
+- The shell's environment has no `PI_WEB_TOKEN`. It has every other variable of pi-web, also API keys from `~/.config/pi-web/env`, as the commands that pi runs do.
 - Escape sequences cannot read or write the clipboard, and a link from a program asks before it opens.
 
 ## Shells

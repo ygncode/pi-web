@@ -8,7 +8,7 @@ pi-web is a local HTTP server that lets you browse and interact with your pi cod
 
 | Layer | Technology |
 |-------|------------|
-| Backend | Go 1.25+ |
+| Backend | Go 1.26+ |
 | Frontend (live app) | Svelte 5 SPA (`web/src/main.js` → `App.svelte`), built by Vite; the session viewer is fully component-driven over a reactive `SessionDataModel`. Go serves a single embedded shell (`internal/ui/embedded/app.html`) + injects bootstrap data |
 | Styling | Custom CSS (multi-theme: dark/light/nord/dracula/christmas-2026/2027-new-year/custom) |
 | Live Updates | Server-Sent Events (SSE) |
