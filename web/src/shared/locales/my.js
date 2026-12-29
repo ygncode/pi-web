@@ -271,6 +271,21 @@ export default {
     'သုံးသပ်ချက် မတင်သွင်းမီ မှတ်ချက်မူကြမ်းများကို သိမ်းဆည်းပါ သို့မဟုတ် ပယ်ဖျက်ပါ။',
   'diff.savedComments': 'သိမ်းဆည်းထားသော မှတ်ချက်များ ({count})',
   'diff.truncated': 'diff အလွန်ကြီးသောကြောင့် ပြောင်းလဲထားသော ဖိုင်အားလုံးကို မပြနိုင်ပါ။',
+  'diff.explainFile': 'ဖိုင်ကို ရှင်းပြရန်',
+  'diff.explainLines': 'မှတ်ထားသော လိုင်းများကို ရှင်းပြရန်',
+  'diff.explainHint':
+    'ဖိုင်၏ အစိတ်အပိုင်းတစ်ခုကို ရှင်းပြစေရန် လိုင်းနံပါတ်များကို မှတ်ပါ။ ရှင်းပြရန် ကို နှိပ်ပါက ကုဒ်ကို မော်ဒယ်ထံ ပေးပို့ပါသည်။',
+  'diff.explanation': 'ရှင်းလင်းချက်',
+  'diff.lineExplanation': 'မှတ်ထားသော လိုင်းများ၏ ရှင်းလင်းချက်',
+  'diff.explaining': 'မော်ဒယ်ကို မေးနေသည်…',
+  'diff.explainTooLarge':
+    'တစ်ကြိမ်တည်း ရှင်းပြရန် ကုဒ် များလွန်းနေသည်။ လိုင်းအနည်းငယ်ကိုသာ မှတ်ပြီး ထပ်မံကြိုးစားပါ။',
+  'diff.explainUnavailable':
+    'ဤရွေးချယ်မှုတွင် စာသား မရှိပါ သို့မဟုတ် ဖိုင်တွင် လျှို့ဝှက်အချက်အလက်များ ပါဝင်နေနိုင်ပါသည်။',
+  'diff.showExplanation': 'ရှင်းလင်းချက်ကို ပြရန်',
+  'diff.explainFailed':
+    'ရှင်းလင်းချက် ရယူ၍ မရပါ။ ထပ်မံကြိုးစားနိုင်သည် သို့မဟုတ် ဆက်တင်များတွင် မော်ဒယ်ကို ပြောင်းနိုင်ပါသည်။',
+  'diff.explanationStale': 'ဤရှင်းလင်းချက်ကို ပြုလုပ်ပြီးနောက် diff ပြောင်းလဲသွားပါသည်။',
   'diff.collapseAll': 'အားလုံး ပြန်ခေါက်',
   'diff.expandAll': 'အားလုံး ဖြန့်ပြ',
   'diff.collapseFile': 'ဖိုင်ကို ပြန်ခေါက်',
@@ -536,6 +551,42 @@ export default {
   'composer.reloaded':
     'ပြန်လည်စတင်ပြီးပါပြီ။ ဤဆက်ရှင်သည် ယခု pi ၏ လက်ရှိ ဆက်တင်များကို အသုံးပြုနေသည်။',
   'composer.reloadBlocked': 'လက်ရှိတုံ့ပြန်မှု ပြီးဆုံးသည်အထိ စောင့်ပြီးမှ ပြန်လည်စတင်ပါ။',
+  'command.mode': 'Command အဖြစ် run ပါမည်။',
+  'command.modeShared': 'pi သည် output ကို သင့်နောက်မက်ဆေ့ချ်နှင့်အတူ မြင်ရပါမည်။',
+  'command.modeNotShared': 'pi က ၎င်းကို မမြင်ရပါ။',
+  'command.sendAsMessage': 'မက်ဆေ့ချ်အဖြစ် ပို့ရန်',
+  'command.messageMode': 'မက်ဆေ့ချ်အဖြစ် ပို့ပါမည်။ Run မည်မဟုတ်ပါ။',
+  'command.changeToCommand': 'Command သို့ ပြောင်းရန်',
+  'command.mayHaveRun': 'အဖြေ ပြန်မရပါ။ ဤ command သည် run ပြီးသား ဖြစ်နိုင်သည်၊ ဦးစွာ စစ်ဆေးပါ။',
+  'command.run': 'Command ကို run ရန်',
+  'command.status': 'command run နေသည်',
+  'command.running': 'Run နေသည်…',
+  'command.stop': 'Command ကို ရပ်ရန်',
+  'command.stopShort': 'ရပ်ရန်',
+  'command.stopping': 'ရပ်နေသည်…',
+  'command.stopped': 'ရပ်လိုက်ပါပြီ',
+  'command.stoppedBeforeStart': 'မစတင်မီ ရပ်လိုက်ပါပြီ',
+  'command.stopFailed': 'Command ကို ရပ်၍မရပါ: {error}',
+  'command.exitCode': 'ထွက်ခွာမှုကုဒ် {code}',
+  'command.failed': 'Command ကို run ၍မရပါ: {error}',
+  'command.noOutput': 'Output မရှိပါ',
+  'command.notShared': 'pi က ဤအရာကို မမြင်ရပါ',
+  'command.showEarlier': 'အစောပိုင်း စာကြောင်းများကို ပြရန် ({count})',
+  'command.showAll': 'Output အားလုံးကို ပြရန်',
+  'command.showLess': 'လျှော့ပြရန်',
+  'command.truncated': 'Output ၏ နောက်ဆုံးပိုင်းကိုသာ သိမ်းထားသည်။',
+  'command.truncatedWithPath': 'Output ၏ နောက်ဆုံးပိုင်းကိုသာ သိမ်းထားသည်။ အပြည့်အစုံ: {path}',
+  'command.truncatedWithError':
+    'Output ၏ နောက်ဆုံးပိုင်းကိုသာ သိမ်းထားသည်။ ကျန်အပိုင်းကို သိမ်း၍မရပါ: {error}',
+  'command.noAttachments':
+    'Command တွင် ပူးတွဲဖိုင်များ ထည့်၍မရပါ။ ၎င်းတို့ကို ဖယ်ရှားပါ သို့မဟုတ် မက်ဆေ့ချ်အဖြစ် ပို့ပါ။',
+  'command.alreadyRunning': 'Command တစ်ခု run နေပြီးဖြစ်သည်။ ၎င်းကို အရင်ရပ်ပါ။',
+  'command.blockedCompacting': 'Context ကို ချုံ့နေသည်။ ပြီးမှ command ကို run ပါ။',
+  'command.blockedExternal':
+    'ဤ session သည် terminal တစ်ခုတွင် run နေသည်။ Command ကို ထိုနေရာတွင် run ပါ သို့မဟုတ် ထို run ပြီးဆုံးမှ run ပါ။',
+  'command.needsUpdate':
+    'Command များ run ရန် ဤစက်တွင် ပိုသစ်သော pi-web လိုအပ်သည်။ ၎င်းကို အရင် update လုပ်ပါ။',
+  'command.blocksThis': 'Command တစ်ခု run နေသည်။ ၎င်းကို ရပ်ပါ သို့မဟုတ် ပြီးဆုံးသည်အထိ စောင့်ပါ။',
   'composer.compactCannotCancel':
     'ဤ pi ဗားရှင်းတွင် ကျစ်လျစ်အောင် လုပ်ခြင်းကို ပယ်ဖျက်၍ မရပါ (pi 0.85.0 သို့မဟုတ် ပိုသစ်သောဗားရှင်း လိုအပ်သည်)။ အလိုအလျောက် ပြီးဆုံးပါမည်။',
   'composer.queuedBehindCompaction':
@@ -620,6 +671,11 @@ export default {
   'settings.showBtwHint':
     'တစ်ခါသုံး btw မှတ်စုချတ်များကို ဆက်ရှင်စာရင်းတွင် ထည့်သွင်းပါ။ မူရင်းအတိုင်း ဖျောက်ထားသည်။',
 
+  'settings.diffReview': 'Diff သုံးသပ်ခြင်း',
+  'settings.explanationModel': 'ရှင်းလင်းချက် မော်ဒယ်',
+  'settings.explanationModelHint':
+    'ရှင်းပြချက်သည် သင် တောင်းဆိုသည့်အခါမှသာ ပြသထားသော ပြောင်းလဲမှုများ သို့မဟုတ် မှတ်သားထားသော စာကြောင်းများကိုသာ ပေးပို့သည်။ သင်၏ ချတ်ကို ဘယ်တော့မှ မပေးပို့ပါ။',
+  'settings.explanationChatModel': 'Chat မော်ဒယ်',
   'settings.sessionTitles': 'ဆက်ရှင် ခေါင်းစဉ်များ',
   'settings.autoTitle': 'ခေါင်းစဉ်များ အလိုအလျောက် ဖန်တီး',
   'settings.autoTitleHint': 'ပထမမက်ဆေ့ချ်မှ ဆက်ရှင်များကို pi-web အလိုအလျောက် အမည်ပေးပါစေ။',
@@ -690,6 +746,8 @@ export default {
   'settings.notifications': 'အကြောင်းကြားချက်များ',
   'settings.notifyReady': 'တုံ့ပြန်မှု အသင့်ဖြစ်သောအခါ အကြောင်းကြား',
   'settings.notifyReadyHint': 'ချတ်ပြီးဆုံးသောအခါ အသံဖွင့်၍ အကြောင်းကြားချက် ပြသသည်။',
+  'settings.notifyAllMachines':
+    'သင့်စက်အားလုံးအတွက် အကျုံးဝင်သည်။ အခြားစက်များမှ အသိပေးချက်များတွင် စက်အမည်ကို ဖော်ပြထားသည်။',
   'settings.doneSound': 'ပြီးဆုံး အသံ',
   'settings.doneSoundHint': 'တုံ့ပြန်မှု အသင့်ဖြစ်သောအခါ ဖွင့်သော အသံ။',
 
@@ -706,6 +764,32 @@ export default {
   'settings.catWakeupHint': 'ကြောင်က သင့်ကို ပြန်ဝင်ခွင့်ပြုသောအခါ။',
   'settings.catSleep': 'အိပ်ရန် သတိပေးချက် (မိနစ်)',
   'settings.catSleepHint': 'အိပ်ငိုက်နေသော ကြောင် လော့ခ်မချမီ မည်မျှကြာ ဆက်နေသည်။',
+
+  'previews.title': 'အစမ်းကြည့်ရှုမှု',
+  'previews.name': 'လည်ပတ်နေသော အက်ပ်များကို အစမ်းကြည့်ရှုခြင်း',
+  'previews.hint':
+    'Dev server ကဲ့သို့ pi-web နှင့် ကွန်ပျူတာတစ်လုံးတည်းတွင် လည်ပတ်နေသော အက်ပ်ကို သင့်ဘရောက်ဇာတွင် ဖွင့်ပါ။',
+  'previews.access':
+    'သင့်စက်ပစ္စည်းအားလုံးတွင် ဖွင့်နိုင်သော်လည်း သင့် Tailscale ကွန်ရက်အတွင်း၌သာ ဖြစ်ပြီး pi-web သို့ လက်မှတ်ထိုးဝင်ထားမှသာ ဖွင့်နိုင်သည်။',
+  'previews.localOnly':
+    'ထိုကွန်ပျူတာတွင်သာ ဖွင့်နိုင်သည်။ သင့်အခြားစက်ပစ္စည်းများအတွက် Tailscale နှင့် access token လိုအပ်သည်။',
+  'previews.openNow': 'ယခု ဖွင့်ထားသည်များ',
+  'previews.empty': 'အစမ်းကြည့်ရှုမှု မရှိသေးပါ။ သင့်အက်ပ် လည်ပတ်နေသော port ကို ထည့်ပါ။',
+  'previews.port': 'ပေါ့တ်',
+  'previews.add': 'ထည့်ရန်',
+  'previews.untitled': 'Port {port} ရှိ အက်ပ်',
+  'previews.running': 'Port {port} တွင် လည်ပတ်နေသည်',
+  'previews.stopped': 'လည်ပတ်မနေပါ၊ port {port}',
+  'previews.open': 'ဖွင့်ရန်',
+  'previews.openNamed': '{name} ကို ဖွင့်ရန်',
+  'previews.close': 'ပိတ်ရန်',
+  'previews.closeNamed': '{name} ကို ပိတ်ရန်',
+  'previews.closeAll': 'အားလုံး ပိတ်ရန်',
+  'previews.errorOff': 'အစမ်းကြည့်ရှုမှုများကို ပိတ်ထားသည်။',
+  'previews.errorBadPort': '1 နှင့် 65535 ကြားရှိ port တစ်ခုကို ထည့်ပါ။',
+  'previews.errorOwnPort': 'ဤ port သည် pi-web ၏ port ဖြစ်သည်။ သင့်အက်ပ်၏ port ကို ထည့်ပါ။',
+  'previews.errorNoPort': 'ဖွင့်ထားသော အစမ်းကြည့်ရှုမှုများ များလွန်းနေသည်။ တစ်ခုကို အရင်ပိတ်ပါ။',
+  'previews.errorAddress': 'Tailscale က ဤအက်ပ်အတွက် လိပ်စာ မပေးနိုင်ခဲ့ပါ- {error}',
 
   'settings.mcpServers': 'MCP ဆာဗာများ',
   'settings.mcpIntro':
@@ -794,6 +878,7 @@ export default {
   'shortcuts.scrollBottom': 'အောက်ဆုံးသို့ လှိမ့်',
   'shortcuts.noteOutsideInput': 'ထည့်သွင်းမှု အပြင်',
   'shortcuts.noteInsideInput': 'ထည့်သွင်းမှု အတွင်း',
+  'shortcuts.noteInSearch': 'ဆက်ရှင် ရှာဖွေမှုတွင်',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'PR ဖန်တီး',
@@ -873,6 +958,13 @@ export default {
   'version.sessionsStopped': 'ရပ်တန့်သွားမည့် လုပ်ဆောင်နေသော ဆက်ရှင်များ− {count}။',
   'version.sessionsUnknown':
     'လုပ်ဆောင်နေသော ဆက်ရှင်များ ရှိမရှိ စစ်ဆေး၍ မရပါ။ လုပ်ဆောင်နေသည့် ဆက်ရှင်များ ရှိပါက ရပ်တန့်သွားမည်။',
+  'version.terminalsEnded': 'အဆုံးသတ်သွားမည့် ဖွင့်ထားသော တာမီနယ်များ− {count}။',
+  'version.terminalsUnknown':
+    'ဖွင့်ထားသော တာမီနယ်များ ရှိမရှိ စစ်ဆေး၍ မရပါ။ ဖွင့်ထားသည့် တာမီနယ်များ ရှိပါက အဆုံးသတ်သွားမည်။',
+  'version.terminalOpened':
+    'အပ်ဒိတ် မလုပ်ခဲ့ပါ− ထိုအတောအတွင်း တာမီနယ်တစ်ခု ဖွင့်ခဲ့သည်။ ၎င်းကို အဆုံးသတ်ရန် ထပ်မံ အပ်ဒိတ်လုပ်ပါ။',
+  'version.installedTerminalOpened':
+    '{version} ကို ထည့်သွင်းပြီးပါပြီ၊ သို့သော် ထိုအတောအတွင်း တာမီနယ်တစ်ခု ဖွင့်ခဲ့သဖြင့် pi-web ကို ပြန်မစခဲ့ပါ။ ပြန်စပါက ထိုတာမီနယ် အဆုံးသတ်သွားမည်။',
   'version.noService':
     'pi-web သည် ဝန်ဆောင်မှု (service) အဖြစ် လုပ်ဆောင်နေခြင်း မဟုတ်ပါ။ ပြန်စပြီးနောက် ၎င်း၏ စက်ပေါ်တွင် သင် ထပ်မံ မစတင်မချင်း ပိတ်နေမည်။',
   'version.serviceUnknown':

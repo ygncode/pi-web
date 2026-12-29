@@ -271,6 +271,21 @@ export default {
     'I-save o kanselahin ang mga draft na komento bago isumite ang iyong review.',
   'diff.savedComments': 'Mga na-save na komento ({count})',
   'diff.truncated': 'Masyadong malaki ang diff para ipakita ang lahat ng binagong file.',
+  'diff.explainFile': 'Ipaliwanag ang file',
+  'diff.explainLines': 'Ipaliwanag ang mga minarkahang linya',
+  'diff.explainHint':
+    'Markahan ang mga numero ng linya para ipaliwanag ang bahagi ng file. Ipinapadala ng Ipaliwanag ang code sa model.',
+  'diff.explanation': 'Paliwanag',
+  'diff.lineExplanation': 'Paliwanag ng mga minarkahang linya',
+  'diff.explaining': 'Tinatanong ang model…',
+  'diff.explainTooLarge':
+    'Masyadong maraming code para ipaliwanag nang sabay-sabay. Magmarka ng mas kaunting linya at subukan ulit.',
+  'diff.explainUnavailable':
+    'Walang text ang napiling ito, o maaaring may mga lihim na impormasyon ang file.',
+  'diff.showExplanation': 'Ipakita ang paliwanag',
+  'diff.explainFailed':
+    'Hindi makakuha ng paliwanag. Maaari mong subukan ulit o palitan ang model sa Mga Setting.',
+  'diff.explanationStale': 'Nagbago ang diff mula nang gawin ang paliwanag na ito.',
   'diff.collapseAll': 'I-collapse lahat',
   'diff.expandAll': 'I-expand lahat',
   'diff.collapseFile': 'I-collapse ang file',
@@ -534,6 +549,42 @@ export default {
   'composer.reloaded':
     'Na-reload: ginagamit na ngayon ng session na ito ang kasalukuyang mga setting ng pi.',
   'composer.reloadBlocked': 'Hintaying matapos ang kasalukuyang tugon, pagkatapos ay mag-reload.',
+  'command.mode': 'Tatakbo bilang command.',
+  'command.modeShared': 'Makikita ng pi ang output kasama ng susunod mong mensahe.',
+  'command.modeNotShared': 'Hindi ito makikita ng pi.',
+  'command.sendAsMessage': 'Ipadala bilang mensahe',
+  'command.messageMode': 'Ipapadala bilang mensahe. Hindi ito tatakbo.',
+  'command.changeToCommand': 'Gawing command',
+  'command.mayHaveRun': 'Walang bumalik na sagot. Maaaring tumakbo na ito: tingnan muna.',
+  'command.run': 'Patakbuhin ang command',
+  'command.status': 'may tumatakbong command',
+  'command.running': 'Tumatakbo…',
+  'command.stop': 'Ihinto ang command',
+  'command.stopShort': 'Ihinto',
+  'command.stopping': 'Inihihinto…',
+  'command.stopped': 'Inihinto',
+  'command.stoppedBeforeStart': 'Inihinto bago pa ito nagsimula',
+  'command.stopFailed': 'Hindi maihinto ang command: {error}',
+  'command.exitCode': 'Code ng paglabas {code}',
+  'command.failed': 'Hindi mapatakbo ang command: {error}',
+  'command.noOutput': 'Walang output',
+  'command.notShared': 'Hindi ito nakikita ng pi',
+  'command.showEarlier': 'Ipakita ang mga naunang linya ({count})',
+  'command.showAll': 'Ipakita ang lahat ng output',
+  'command.showLess': 'Magpakita ng mas kaunti',
+  'command.truncated': 'Ang dulo lang ng output ang itinago.',
+  'command.truncatedWithPath': 'Ang dulo lang ng output ang itinago. Ang kabuuan: {path}',
+  'command.truncatedWithError':
+    'Ang dulo lang ng output ang itinago. Hindi ma-save ang iba pa: {error}',
+  'command.noAttachments':
+    'Hindi maaaring may kasamang attachment ang command. Alisin ang mga ito, o ipadala ito bilang mensahe.',
+  'command.alreadyRunning': 'May tumatakbo nang command. Ihinto muna ito.',
+  'command.blockedCompacting': 'Kino-compact ang context. Patakbuhin ang command pagkatapos nito.',
+  'command.blockedExternal':
+    'Tumatakbo ang session na ito sa isang terminal. Doon patakbuhin ang command, o kapag natapos na ang pagtakbong iyon.',
+  'command.needsUpdate':
+    'Kailangan ng machine na ito ng mas bagong pi-web para magpatakbo ng mga command. I-update muna ito.',
+  'command.blocksThis': 'May tumatakbong command. Ihinto ito o hintaying matapos.',
   'composer.compactCannotCancel':
     'Hindi kayang kanselahin ng bersyong ito ng pi ang pag-compact (kailangan nito ng pi 0.85.0 o mas bago). Matatapos ito nang kusa.',
   'composer.queuedBehindCompaction':
@@ -617,6 +668,11 @@ export default {
   'settings.showBtwHint':
     'Isama ang mga pang-isang-gamit na btw scratch-chat sa listahan ng session. Nakatago bilang default.',
 
+  'settings.diffReview': 'Review ng diff',
+  'settings.explanationModel': 'Model para sa paliwanag',
+  'settings.explanationModelHint':
+    'Ipinapadala lang ng Ipaliwanag ang mga ipinapakitang pagbabago o minarkahang linya kapag hiniling mo. Hindi nito kailanman ipinapadala ang iyong chat.',
+  'settings.explanationChatModel': 'Model ng chat',
   'settings.sessionTitles': 'Mga Pamagat ng Session',
   'settings.autoTitle': 'Awtomatikong gumawa ng pamagat',
   'settings.autoTitleHint':
@@ -689,6 +745,8 @@ export default {
   'settings.notifyReady': 'Mag-notify kapag handa na ang tugon',
   'settings.notifyReadyHint':
     'Nagpapatugtog ng tunog at nagpapakita ng notification kapag tapos na ang chat.',
+  'settings.notifyAllMachines':
+    'Saklaw ang lahat ng iyong machine. Nakasaad ang pangalan ng machine sa mga notification mula sa iba.',
   'settings.doneSound': 'Tunog ng pagkatapos',
   'settings.doneSoundHint': 'Tunog na pinapatugtog kapag handa na ang tugon.',
 
@@ -705,6 +763,32 @@ export default {
   'settings.catWakeupHint': 'Kapag pinapabalik ka na ng pusa.',
   'settings.catSleep': 'Paalala sa pagtulog (minuto)',
   'settings.catSleepHint': 'Gaano katagal nananatili ang inaantok na pusa bago mag-lock.',
+
+  'previews.title': 'Paunang Tingin',
+  'previews.name': 'Preview ng mga tumatakbong app',
+  'previews.hint':
+    'Buksan sa iyong browser ang isang app na tumatakbo sa parehong computer ng pi-web, gaya ng dev server.',
+  'previews.access':
+    'Nagbubukas ito sa lahat ng iyong device, pero sa loob lang ng iyong Tailscale network at kapag naka-sign in lang sa pi-web.',
+  'previews.localOnly':
+    'Nagbubukas lang ito sa computer na iyon. Kailangan ng iba mong device ang Tailscale at isang access token.',
+  'previews.openNow': 'Bukas ngayon',
+  'previews.empty': 'Wala pang preview. Ilagay ang port kung saan tumatakbo ang iyong app.',
+  'previews.port': 'Port',
+  'previews.add': 'Idagdag',
+  'previews.untitled': 'App sa port {port}',
+  'previews.running': 'Tumatakbo sa port {port}',
+  'previews.stopped': 'Hindi tumatakbo, port {port}',
+  'previews.open': 'Buksan',
+  'previews.openNamed': 'Buksan ang {name}',
+  'previews.close': 'Isara',
+  'previews.closeNamed': 'Isara ang {name}',
+  'previews.closeAll': 'Isara lahat',
+  'previews.errorOff': 'Naka-off ang mga preview.',
+  'previews.errorBadPort': 'Maglagay ng port sa pagitan ng 1 at 65535.',
+  'previews.errorOwnPort': 'Ginagamit ng pi-web ang port na ito. Ilagay ang port ng iyong app.',
+  'previews.errorNoPort': 'Masyadong maraming bukas na preview. Magsara muna ng isa.',
+  'previews.errorAddress': 'Hindi mabigyan ng Tailscale ng address ang app na ito: {error}',
 
   'settings.mcpServers': 'Mga MCP Server',
   'settings.mcpIntro':
@@ -795,6 +879,7 @@ export default {
   'shortcuts.scrollBottom': 'Mag-scroll sa ibaba',
   'shortcuts.noteOutsideInput': 'Labas ng input',
   'shortcuts.noteInsideInput': 'Loob ng input',
+  'shortcuts.noteInSearch': 'Sa paghahanap ng session',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'Gumawa ng PR',
@@ -874,6 +959,13 @@ export default {
   'version.sessionsStopped': 'Mga tumatakbong session na ihihinto: {count}.',
   'version.sessionsUnknown':
     'Hindi masuri kung may mga tumatakbong session. Ihihinto ang anumang tumatakbo.',
+  'version.terminalsEnded': 'Mga bukas na terminal na isasara: {count}.',
+  'version.terminalsUnknown':
+    'Hindi masuri kung may mga bukas na terminal. Isasara ang anumang nakabukas.',
+  'version.terminalOpened':
+    'Hindi na-update: may terminal na binuksan habang nag-a-update. Mag-update muli para isara ito.',
+  'version.installedTerminalOpened':
+    'Naka-install na ang {version}, pero hindi na-restart ang pi-web: may terminal na binuksan habang nag-i-install. Isasara ito ng pag-restart.',
   'version.noService':
     'Hindi tumatakbo ang pi-web bilang service. Pagkatapos ng pag-restart, mananatili itong naka-off hanggang sa simulan mo itong muli sa machine nito.',
   'version.serviceUnknown':

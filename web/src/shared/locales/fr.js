@@ -271,6 +271,21 @@ export default {
     'Enregistrez ou annulez les commentaires en brouillon avant de soumettre votre revue.',
   'diff.savedComments': 'Commentaires enregistrés ({count})',
   'diff.truncated': 'Le diff est trop volumineux pour afficher tous les fichiers modifiés.',
+  'diff.explainFile': 'Expliquer le fichier',
+  'diff.explainLines': 'Expliquer les lignes marquées',
+  'diff.explainHint':
+    "Marquez des numéros de ligne pour expliquer une partie d'un fichier. Expliquer envoie du code au modèle.",
+  'diff.explanation': 'Explication',
+  'diff.lineExplanation': 'Explication des lignes marquées',
+  'diff.explaining': 'Interrogation du modèle…',
+  'diff.explainTooLarge':
+    'Trop de code à expliquer en une seule fois. Marquez moins de lignes et réessayez.',
+  'diff.explainUnavailable':
+    'Cette sélection ne contient pas de texte, ou le fichier contient peut-être des secrets.',
+  'diff.showExplanation': "Afficher l'explication",
+  'diff.explainFailed':
+    "Impossible d'obtenir une explication. Vous pouvez réessayer ou changer de modèle dans les Paramètres.",
+  'diff.explanationStale': 'Le diff a changé depuis la création de cette explication.',
   'diff.collapseAll': 'Tout réduire',
   'diff.expandAll': 'Tout développer',
   'diff.collapseFile': 'Réduire le fichier',
@@ -533,6 +548,46 @@ export default {
     "/reload ne peut pas inclure de pièces jointes. Supprimez-les ou envoyez-les d'abord.",
   'composer.reloaded': 'Rechargé : cette session utilise maintenant les paramètres actuels de pi.',
   'composer.reloadBlocked': 'Attendez la fin de la réponse en cours, puis rechargez.',
+  'command.mode': "S'exécute comme une commande.",
+  'command.modeShared': 'pi verra la sortie avec votre prochain message.',
+  'command.modeNotShared': 'pi ne la voit pas.',
+  'command.sendAsMessage': 'Envoyer comme message',
+  'command.messageMode': "S'envoie comme message. Rien n'est exécuté.",
+  'command.changeToCommand': 'Changer en commande',
+  'command.mayHaveRun':
+    "Aucune réponse reçue. La commande a peut-être déjà été exécutée : vérifiez d'abord.",
+  'command.run': 'Exécuter la commande',
+  'command.status': 'commande en cours',
+  'command.running': "En cours d'exécution…",
+  'command.stop': 'Arrêter la commande',
+  'command.stopShort': 'Arrêter',
+  'command.stopping': 'Arrêt en cours…',
+  'command.stopped': 'Arrêtée',
+  'command.stoppedBeforeStart': "Arrêtée avant d'avoir démarré",
+  'command.stopFailed': "Impossible d'arrêter la commande : {error}",
+  'command.exitCode': 'Code de sortie {code}',
+  'command.failed': "Impossible d'exécuter la commande : {error}",
+  'command.noOutput': 'Aucune sortie',
+  'command.notShared': 'pi ne voit pas ceci',
+  'command.showEarlier': 'Afficher les lignes précédentes ({count})',
+  'command.showAll': 'Afficher toute la sortie',
+  'command.showLess': 'Afficher moins',
+  'command.truncated': 'Seule la fin de la sortie a été conservée.',
+  'command.truncatedWithPath':
+    'Seule la fin de la sortie a été conservée. Sortie complète : {path}',
+  'command.truncatedWithError':
+    "Seule la fin de la sortie a été conservée. Le reste n'a pas pu être enregistré : {error}",
+  'command.noAttachments':
+    'Une commande ne peut pas contenir de pièces jointes. Retirez-les ou envoyez-la comme message.',
+  'command.alreadyRunning': "Une commande est déjà en cours d'exécution. Arrêtez-la d'abord.",
+  'command.blockedCompacting':
+    'Le contexte est en cours de compactage. Exécutez la commande ensuite.',
+  'command.blockedExternal':
+    "Cette session est en cours d'exécution dans un terminal. Exécutez la commande là-bas, ou attendez la fin de cette exécution.",
+  'command.needsUpdate':
+    "Cette machine a besoin d'une version plus récente de pi-web pour exécuter des commandes. Mettez-le d'abord à jour.",
+  'command.blocksThis':
+    "Une commande est en cours d'exécution. Arrêtez-la ou attendez qu'elle se termine.",
   'composer.compactCannotCancel':
     "Cette version de pi ne peut pas annuler une compaction (pi 0.85.0 ou ultérieur est nécessaire). Elle se terminera d'elle-même.",
   'composer.queuedBehindCompaction':
@@ -618,6 +673,11 @@ export default {
   'settings.showBtwHint':
     'Inclure les chats jetables btw dans la liste des sessions. Masqués par défaut.',
 
+  'settings.diffReview': 'Revue du diff',
+  'settings.explanationModel': "Modèle d'explication",
+  'settings.explanationModelHint':
+    'Expliquer n’envoie les modifications affichées ou les lignes marquées que lorsque vous le demandez. Votre discussion n’est jamais envoyée.',
+  'settings.explanationChatModel': 'Modèle du chat',
   'settings.sessionTitles': 'Titres de session',
   'settings.autoTitle': 'Générer les titres automatiquement',
   'settings.autoTitleHint':
@@ -690,6 +750,8 @@ export default {
   'settings.notifications': 'Notifications',
   'settings.notifyReady': 'Avertir quand une réponse est prête',
   'settings.notifyReadyHint': 'Émet un son et affiche une notification à la fin du chat.',
+  'settings.notifyAllMachines':
+    'Couvre toutes vos machines. Les notifications provenant des autres indiquent le nom de la machine.',
   'settings.doneSound': 'Son de fin',
   'settings.doneSoundHint': 'Son émis quand une réponse est prête.',
 
@@ -706,6 +768,33 @@ export default {
   'settings.catWakeupHint': 'Quand le chat vous laisse revenir.',
   'settings.catSleep': 'Rappel de sommeil (minutes)',
   'settings.catSleepHint': 'Combien de temps le chat somnolent reste avant de verrouiller.',
+
+  'previews.title': 'Aperçu',
+  'previews.name': "Aperçu des applications en cours d'exécution",
+  'previews.hint':
+    "Ouvrez dans votre navigateur une application qui s'exécute sur le même ordinateur que pi-web, par exemple un serveur de développement.",
+  'previews.access':
+    "L'application s'ouvre sur tous vos appareils, mais uniquement au sein de votre réseau Tailscale et uniquement si vous êtes connecté à pi-web.",
+  'previews.localOnly':
+    "L'application s'ouvre uniquement sur cet ordinateur. Vos autres appareils nécessitent Tailscale et un jeton d'accès.",
+  'previews.openNow': 'Ouverts actuellement',
+  'previews.empty':
+    "Aucun aperçu pour le moment. Saisissez le port sur lequel votre application s'exécute.",
+  'previews.port': 'Port',
+  'previews.add': 'Ajouter',
+  'previews.untitled': 'Application sur le port {port}',
+  'previews.running': "En cours d'exécution sur le port {port}",
+  'previews.stopped': 'Arrêtée, port {port}',
+  'previews.open': 'Ouvrir',
+  'previews.openNamed': 'Ouvrir {name}',
+  'previews.close': 'Fermer',
+  'previews.closeNamed': 'Fermer {name}',
+  'previews.closeAll': 'Tout fermer',
+  'previews.errorOff': 'Les aperçus sont désactivés.',
+  'previews.errorBadPort': 'Saisissez un port compris entre 1 et 65535.',
+  'previews.errorOwnPort': 'Ce port est celui de pi-web. Saisissez le port de votre application.',
+  'previews.errorNoPort': "Trop d'aperçus sont ouverts. Fermez-en un d'abord.",
+  'previews.errorAddress': "Tailscale n'a pas pu attribuer d'adresse à cette application : {error}",
 
   'settings.mcpServers': 'Serveurs MCP',
   'settings.mcpIntro':
@@ -796,6 +885,7 @@ export default {
   'shortcuts.scrollBottom': 'Défiler en bas',
   'shortcuts.noteOutsideInput': 'Hors du champ',
   'shortcuts.noteInsideInput': 'Dans le champ',
+  'shortcuts.noteInSearch': 'Dans la recherche de sessions',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'Créer une PR',
@@ -875,6 +965,13 @@ export default {
   'version.sessionsStopped': 'Sessions en cours qui seront arrêtées : {count}.',
   'version.sessionsUnknown':
     'Impossible de vérifier si des sessions sont en cours. Celles qui le sont seront arrêtées.',
+  'version.terminalsEnded': 'Terminaux ouverts qui seront fermés : {count}.',
+  'version.terminalsUnknown':
+    'Impossible de vérifier si des terminaux sont ouverts. Ceux qui le sont seront fermés.',
+  'version.terminalOpened':
+    'Mise à jour non effectuée : un terminal a été ouvert entre-temps. Relancez la mise à jour pour le fermer.',
+  'version.installedTerminalOpened':
+    '{version} est installée, mais pi-web n’a pas été redémarré : un terminal a été ouvert entre-temps. Le redémarrage le fermera.',
   'version.noService':
     'pi-web ne s’exécute pas en tant que service. Après le redémarrage, il reste arrêté jusqu’à ce que vous le relanciez sur sa machine.',
   'version.serviceUnknown':

@@ -159,4 +159,35 @@ describe('createFollowScrollController', () => {
     expect(documentImpl.querySelector('.follow-button')).toBeNull();
     expect(dom.window.scrollTo).not.toHaveBeenCalled();
   });
+
+  it('a scroll that waits for the layout does not pull back a user who scrolls up', () => {
+    const dom = new JSDOM('<body></body>');
+    const { document: documentImpl } = dom.window;
+    Object.defineProperty(documentImpl.documentElement, 'scrollHeight', { value: 5000 });
+    dom.window.scrollTo = vi.fn();
+    const frames = [];
+    const timers = [];
+    const controller = createFollowScrollController({
+      documentImpl,
+      windowImpl: dom.window,
+      requestAnimationFrameImpl: (callback) => frames.push(callback),
+      setTimeoutImpl: (callback) => timers.push(callback),
+    });
+    dom.window.scrollTo.mockClear();
+    controller.scrollAfterLayout(false);
+    frames.shift()();
+    expect(dom.window.scrollTo).toHaveBeenCalledTimes(1);
+
+    dom.window.scrollY = 3000;
+    dom.window.dispatchEvent(new dom.window.Event('scroll'));
+    dom.window.scrollY = 100;
+    dom.window.dispatchEvent(new dom.window.Event('scroll'));
+    timers.shift()();
+    expect(dom.window.scrollTo).toHaveBeenCalledTimes(1);
+
+    controller.scrollAfterLayout(false);
+    frames.pop()();
+    expect(dom.window.scrollTo).toHaveBeenCalledTimes(2);
+    controller.dispose();
+  });
 });

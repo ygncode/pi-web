@@ -21,6 +21,7 @@ import (
 	"pi-web/internal/auth"
 	"pi-web/internal/chatqueue"
 	"pi-web/internal/machines"
+	"pi-web/internal/preview"
 	"pi-web/internal/render"
 	"pi-web/internal/rpc"
 	"pi-web/internal/schedules"
@@ -93,11 +94,13 @@ type Server struct {
 	models                func(ctx context.Context, refresh bool) (json.RawMessage, error)
 	lastKnown             map[string]struct{} // session ids currently broadcast as running
 	lastKnownMu           sync.Mutex
-	compactionOnly        map[string]bool              // busy periods that are only a manual compaction; guarded by lastKnownMu
+	withoutResponse       map[string]bool              // busy periods with only a manual compaction or a shell command; guarded by lastKnownMu
 	compactTimeout        time.Duration                // 0 = defaultCompactTimeout
 	lastStatusRead        map[string]sessionStatusFile // last complete session-status file per session
 	statusReadMu          sync.Mutex
 	push                  *PushManager
+	runEnds               *runEnds
+	machinePushChange     chan struct{} // buffered by one, see machinePushesChanged
 	stopCh                chan struct{}
 	stopOnce              sync.Once
 	wg                    sync.WaitGroup
@@ -114,7 +117,8 @@ type Server struct {
 	machines              *machines.Registry
 	tailscaleDNS          func(ctx context.Context) (string, error)
 	tailscaleName         atomic.Pointer[string] // first label of tailscaleDNS, once known
-	piReady               atomic.Bool            // last answer of hasUsableModel
+	previews              *preview.Manager
+	piReady               atomic.Bool // last answer of hasUsableModel
 	updater               *updater.Checker
 	runInstall            func(ctx context.Context) error
 	runRestart            func() error
@@ -197,6 +201,8 @@ func New(deps Deps) (*Server, error) {
 		renderAppShell:        deps.RenderAppShell,
 		models:                deps.Models,
 		lastKnown:             make(map[string]struct{}),
+		runEnds:               newRunEnds(now),
+		machinePushChange:     make(chan struct{}, 1),
 		stopCh:                make(chan struct{}),
 		taskCtx:               taskCtx,
 		taskCancel:            taskCancel,
@@ -242,6 +248,7 @@ func New(deps Deps) (*Server, error) {
 		fmt.Fprintf(os.Stderr, "push notifications unavailable: %v\n", err)
 	} else {
 		s.push = pm
+		pm.onChange = s.machinePushesChanged
 	}
 	s.watchFiles()
 	if err := s.startSessionStatusWatcher(); err != nil {
@@ -262,6 +269,9 @@ func New(deps Deps) (*Server, error) {
 		// when nobody has the session open in a browser. Stop in Shutdown.
 		s.queueDrainer = newQueueDrainer(s)
 		s.queueDrainer.start()
+		if s.push != nil {
+			s.startTask(s.followMachineRuns)
+		}
 	}
 	return s, nil
 }
@@ -415,6 +425,8 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("/api/sessions", s.auth.Wrap(s.handleApiSessions))
 	mux.HandleFunc("/api/chat", s.auth.Wrap(s.handleChat))
 	mux.HandleFunc("/api/chat/cancel", s.auth.Wrap(s.handleCancelChat))
+	mux.HandleFunc("/api/bash", s.auth.Wrap(s.handleBash))
+	mux.HandleFunc("/api/bash/stop", s.auth.Wrap(s.handleStopBash))
 	mux.HandleFunc("/api/compact", s.auth.Wrap(s.handleCompact))
 	mux.HandleFunc("/api/set-model", s.auth.Wrap(s.handleSetModel))
 	mux.HandleFunc("/api/set-thinking-level", s.auth.Wrap(s.handleSetThinkingLevel))
@@ -423,6 +435,7 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("/api/extension-status/dismiss", s.auth.Wrap(s.handleDismissExtensionStatus))
 	mux.HandleFunc("/api/commands", s.auth.Wrap(s.handleCommands))
 	mux.HandleFunc("/events", s.auth.Wrap(s.endingStream(s.handleEvents)))
+	mux.HandleFunc(runEndsPath, s.auth.Wrap(s.endingStream(s.handleRunEnds)))
 	mux.HandleFunc("/api/new-session", s.auth.Wrap(s.handleNewSession))
 	mux.HandleFunc("/api/fork-session", s.auth.Wrap(s.handleApiForkSession))
 	mux.HandleFunc("/api/clone-session", s.auth.Wrap(s.handleApiCloneSession))
@@ -435,6 +448,7 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("/api/git/info", s.auth.Wrap(s.handleGitInfo))
 	mux.HandleFunc("/api/git/rename-branch", s.auth.Wrap(s.handleGitRenameBranch))
 	mux.HandleFunc("/api/git/diff", s.auth.Wrap(s.handleGitDiff))
+	mux.HandleFunc("/api/diff/explain", s.auth.Wrap(s.handleDiffExplain))
 	mux.HandleFunc("/api/diff/reviews", s.auth.Wrap(s.handleReviewComments))
 	mux.HandleFunc("/api/scratchpad", s.getPostHandler(s.handleGetScratchpad, s.handleSaveScratchpad))
 	mux.HandleFunc("/api/chat/queue", s.auth.Wrap(s.handleChatQueue))
@@ -485,6 +499,7 @@ func (s *Server) registerWeb(mux *http.ServeMux) {
 	mux.HandleFunc("/api/machines/versions", s.auth.Wrap(s.handleMachineVersions))
 	mux.HandleFunc("/api/machines/update", s.auth.Wrap(s.handleMachineUpdate))
 	mux.HandleFunc("/api/machines/events", s.auth.Wrap(s.endingStream(s.handleMachineEvents)))
+	mux.HandleFunc("/api/previews", s.getPostHandler(s.handleGetPreviews, s.handleUpdatePreviews))
 	mux.HandleFunc("/api/terminals", s.terminalHandler(s.handleTerminals))
 	mux.HandleFunc("/api/terminals/socket", s.terminalHandler(s.handleTerminalSocket))
 	mux.HandleFunc("/metrics", s.auth.Wrap(s.handleMetricsPage))

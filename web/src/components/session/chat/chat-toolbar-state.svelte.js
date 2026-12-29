@@ -14,6 +14,10 @@ export function isRunningStatus(text, cls) {
 // the message pane shows no working preview for it.
 export const COMPACTING_STATUS_CLASS = 'running compacting';
 
+// Status class while only a shell command runs. Not "running": messages are sent
+// at once, not queued, because the command may never end.
+export const COMMAND_STATUS_CLASS = 'command';
+
 // Reactive toolbar state shared between the live runtime (chat-composer-runtime.js)
 // and the declarative <ChatToolbar>. The runtime mutates these fields; the
 // component reads them through bindings. Replaces the former imperative
@@ -37,15 +41,25 @@ export class ChatToolbarState {
   // Text or attachments waiting in the composer: while a run is active this
   // decides whether the action button stops the run or queues the draft.
   hasDraft = $state(false);
+  // Set while what is typed would run as a shell command (see bash-command.js).
+  commandDraft = $state.raw(null);
+  // Set while what is typed starts with "!" but stays a message.
+  isMessageDraft = $state(false);
   // What the user must know about a draft that came back after the app was closed.
   draftNotices = $state([]);
 
   // Injected by the runtime once the context-usage controller exists.
   updateContextUsage = () => {};
+  // Injected by the runtime: sends the draft although it starts with "!".
+  sendAsMessage = () => {};
+  // The opposite, without running it yet.
+  changeToCommand = () => {};
 
   isRunning = $derived(isRunningStatus(this.statusText, this.statusClass));
   // Busy with a manual compaction rather than a response (see COMPACTING_STATUS_CLASS).
   isCompacting = $derived(this.statusClass.split(' ').includes('compacting'));
+
+  isCommandRunning = $derived(this.statusClass === COMMAND_STATUS_CLASS);
 
   setStatus = (text, cls = '') => {
     this.statusText = text;
@@ -76,6 +90,14 @@ export class ChatToolbarState {
   setHasDraft = (hasDraft) => {
     if (this.hasDraft && !hasDraft) this.draftNotices = [];
     this.hasDraft = !!hasDraft;
+  };
+
+  setCommandDraft = (command) => {
+    this.commandDraft = command;
+  };
+
+  setMessageDraft = (isMessage) => {
+    this.isMessageDraft = isMessage;
   };
 
   addDraftNotice = (notice) => {

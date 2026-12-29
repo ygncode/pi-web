@@ -30,7 +30,9 @@ self.addEventListener('activate', (event) => {
 });
 
 // Web Push: show a system notification when the server reports the
-// assistant is done. Payload is JSON: { title, body, sessionId, type }.
+// assistant is done. Payload is JSON: { title, body, type } with sessionId for a
+// session of this pi-web, or machine and url for one on another machine: two
+// machines can have the same session id.
 // If the app is already open and visible, suppress the system push: the page
 // handles the foreground "done" cue itself (including done.mp3). When the
 // screen is locked/backgrounded or the app is closed, no visible client exists,
@@ -60,13 +62,16 @@ self.addEventListener('push', (event) => {
     }
 
     const title = data.title || 'pi session';
+    // One per machine, and the same as the page's own (done-notifier.js), so that
+    // the two replace each other.
+    const doneTag = data.machine ? `pi-session-done-${data.machine}` : 'pi-session-done';
     const options = {
       body: data.body || 'Response ready',
       icon: '/icon.svg',
       badge: '/icon.svg',
-      tag: isSchedule ? `pi-schedule-${data.sessionId || ''}` : 'pi-session-done',
+      tag: isSchedule ? `pi-schedule-${data.sessionId || data.url || ''}` : doneTag,
       renotify: true,
-      data: { sessionId: data.sessionId || '' },
+      data: { sessionId: data.sessionId || '', url: data.url || '' },
       // Phones play their default notification sound when this fires.
       silent: false,
     };
@@ -84,8 +89,8 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const sessionId = event.notification.data && event.notification.data.sessionId;
-  const target = sessionId ? `/session?id=${encodeURIComponent(sessionId)}` : '/';
+  const { sessionId, url } = event.notification.data || {};
+  const target = url || (sessionId ? `/session?id=${encodeURIComponent(sessionId)}` : '/');
   event.waitUntil((async () => {
     try {
       if (self.navigator && self.navigator.clearAppBadge) {
@@ -94,10 +99,12 @@ self.addEventListener('notificationclick', (event) => {
     } catch (_) {}
     const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const client of all) {
-      // Exactly this pi-web's page: /m/<id>/session?id=… is another machine's.
-      const { pathname, searchParams } = new URL(client.url);
+      // The path counts too: /m/<id>/session?id=… is another machine's.
+      const { pathname, searchParams, origin } = new URL(client.url);
+      const wanted = new URL(target, origin);
       const showsTarget =
-        !sessionId || (pathname === '/session' && searchParams.get('id') === sessionId);
+        target === '/' ||
+        (pathname === wanted.pathname && searchParams.get('id') === wanted.searchParams.get('id'));
       if (showsTarget && 'focus' in client) {
         return client.focus();
       }

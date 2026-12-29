@@ -268,6 +268,21 @@ export default {
   'diff.finishDrafts': 'Hãy lưu hoặc hủy các bình luận nháp trước khi gửi đánh giá.',
   'diff.savedComments': 'Bình luận đã lưu ({count})',
   'diff.truncated': 'Diff quá lớn để hiển thị mọi tập tin đã thay đổi.',
+  'diff.explainFile': 'Giải thích tập tin',
+  'diff.explainLines': 'Giải thích các dòng đã đánh dấu',
+  'diff.explainHint':
+    'Đánh dấu số dòng để giải thích một phần của tập tin. Chức năng Giải thích sẽ gửi mã đến mô hình.',
+  'diff.explanation': 'Giải thích',
+  'diff.lineExplanation': 'Giải thích về các dòng đã đánh dấu',
+  'diff.explaining': 'Đang hỏi mô hình…',
+  'diff.explainTooLarge':
+    'Quá nhiều mã để giải thích cùng lúc. Hãy đánh dấu ít dòng hơn và thử lại.',
+  'diff.explainUnavailable':
+    'Phần đã chọn không có văn bản, hoặc tập tin có thể chứa thông tin bí mật.',
+  'diff.showExplanation': 'Hiện giải thích',
+  'diff.explainFailed':
+    'Không thể nhận được giải thích. Bạn có thể thử lại hoặc đổi mô hình trong Cài đặt.',
+  'diff.explanationStale': 'Diff đã thay đổi kể từ khi giải thích này được tạo.',
   'diff.collapseAll': 'Thu gọn tất cả',
   'diff.expandAll': 'Mở rộng tất cả',
   'diff.collapseFile': 'Thu gọn tập tin',
@@ -525,6 +540,43 @@ export default {
     '/reload không thể gửi kèm tệp đính kèm. Hãy xóa chúng hoặc gửi chúng trước.',
   'composer.reloaded': 'Đã tải lại: phiên này hiện sử dụng cài đặt hiện tại của pi.',
   'composer.reloadBlocked': 'Hãy chờ phản hồi hiện tại kết thúc rồi tải lại.',
+  'command.mode': 'Chạy dưới dạng lệnh.',
+  'command.modeShared': 'pi sẽ thấy đầu ra cùng với tin nhắn tiếp theo của bạn.',
+  'command.modeNotShared': 'pi không thấy đầu ra này.',
+  'command.sendAsMessage': 'Gửi dưới dạng tin nhắn',
+  'command.messageMode': 'Gửi dưới dạng tin nhắn. Nội dung này sẽ không được chạy.',
+  'command.changeToCommand': 'Chuyển thành lệnh',
+  'command.mayHaveRun':
+    'Không nhận được phản hồi. Lệnh này có thể đã chạy rồi: hãy kiểm tra trước.',
+  'command.run': 'Chạy lệnh',
+  'command.status': 'lệnh đang chạy',
+  'command.running': 'Đang chạy…',
+  'command.stop': 'Dừng lệnh',
+  'command.stopShort': 'Dừng',
+  'command.stopping': 'Đang dừng…',
+  'command.stopped': 'Đã dừng',
+  'command.stoppedBeforeStart': 'Đã dừng trước khi bắt đầu',
+  'command.stopFailed': 'Không thể dừng lệnh: {error}',
+  'command.exitCode': 'Mã thoát {code}',
+  'command.failed': 'Không thể chạy lệnh: {error}',
+  'command.noOutput': 'Không có đầu ra',
+  'command.notShared': 'pi không thấy nội dung này',
+  'command.showEarlier': 'Hiện các dòng trước đó ({count})',
+  'command.showAll': 'Hiện toàn bộ đầu ra',
+  'command.showLess': 'Thu gọn',
+  'command.truncated': 'Chỉ phần cuối của đầu ra được giữ lại.',
+  'command.truncatedWithPath': 'Chỉ phần cuối của đầu ra được giữ lại. Toàn bộ đầu ra: {path}',
+  'command.truncatedWithError':
+    'Chỉ phần cuối của đầu ra được giữ lại. Không thể lưu phần còn lại: {error}',
+  'command.noAttachments':
+    'Lệnh không thể kèm tệp đính kèm. Hãy gỡ chúng hoặc gửi dưới dạng tin nhắn.',
+  'command.alreadyRunning': 'Một lệnh khác đang chạy. Hãy dừng lệnh đó trước.',
+  'command.blockedCompacting':
+    'Ngữ cảnh đang được nén. Hãy chạy lệnh sau khi quá trình này hoàn tất.',
+  'command.blockedExternal':
+    'Phiên này đang chạy trong terminal. Hãy chạy lệnh ở đó hoặc đợi lượt chạy đó kết thúc.',
+  'command.needsUpdate': 'Máy này cần phiên bản pi-web mới hơn để chạy lệnh. Hãy cập nhật trước.',
+  'command.blocksThis': 'Một lệnh đang chạy. Hãy dừng lệnh hoặc đợi lệnh hoàn tất.',
   'composer.compactCannotCancel':
     'Phiên bản pi này không thể hủy thao tác rút gọn (cần pi 0.85.0 trở lên). Thao tác sẽ tự hoàn tất.',
   'composer.queuedBehindCompaction':
@@ -606,6 +658,11 @@ export default {
   'settings.showBtwHint':
     'Bao gồm các trò chuyện nháp btw dùng một lần trong danh sách phiên. Ẩn theo mặc định.',
 
+  'settings.diffReview': 'Đánh giá diff',
+  'settings.explanationModel': 'Mô hình giải thích',
+  'settings.explanationModelHint':
+    'Tính năng giải thích chỉ gửi những thay đổi đang hiển thị hoặc các dòng được đánh dấu khi bạn yêu cầu. Tính năng này không bao giờ gửi cuộc trò chuyện của bạn.',
+  'settings.explanationChatModel': 'Mô hình trò chuyện',
   'settings.sessionTitles': 'Tiêu đề phiên',
   'settings.autoTitle': 'Tự động tạo tiêu đề',
   'settings.autoTitleHint': 'Để pi-web tự đặt tên phiên từ tin nhắn đầu tiên.',
@@ -675,6 +732,8 @@ export default {
   'settings.notifications': 'Thông báo',
   'settings.notifyReady': 'Thông báo khi phản hồi sẵn sàng',
   'settings.notifyReadyHint': 'Phát âm thanh và hiển thị thông báo khi trò chuyện hoàn tất.',
+  'settings.notifyAllMachines':
+    'Áp dụng cho tất cả các máy của bạn. Thông báo từ các máy khác sẽ ghi rõ tên máy.',
   'settings.doneSound': 'Âm thanh hoàn tất',
   'settings.doneSoundHint': 'Âm thanh phát khi phản hồi sẵn sàng.',
 
@@ -691,6 +750,32 @@ export default {
   'settings.catWakeupHint': 'Khi mèo cho bạn quay lại.',
   'settings.catSleep': 'Nhắc ngủ (phút)',
   'settings.catSleepHint': 'Con mèo buồn ngủ ở lại bao lâu trước khi khóa.',
+
+  'previews.title': 'Xem trước',
+  'previews.name': 'Xem trước ứng dụng đang chạy',
+  'previews.hint':
+    'Mở trong trình duyệt của bạn một ứng dụng đang chạy trên cùng máy tính với pi-web, chẳng hạn như máy chủ phát triển.',
+  'previews.access':
+    'Ứng dụng mở được trên mọi thiết bị của bạn, nhưng chỉ trong mạng Tailscale của bạn và chỉ khi đã đăng nhập vào pi-web.',
+  'previews.localOnly':
+    'Ứng dụng chỉ mở được trên máy tính đó. Các thiết bị khác của bạn cần có Tailscale và mã truy cập.',
+  'previews.openNow': 'Đang mở',
+  'previews.empty': 'Chưa có bản xem trước nào. Nhập cổng mà ứng dụng của bạn đang chạy.',
+  'previews.port': 'Cổng',
+  'previews.add': 'Thêm',
+  'previews.untitled': 'Ứng dụng trên cổng {port}',
+  'previews.running': 'Đang chạy trên cổng {port}',
+  'previews.stopped': 'Không chạy, cổng {port}',
+  'previews.open': 'Mở',
+  'previews.openNamed': 'Mở {name}',
+  'previews.close': 'Đóng',
+  'previews.closeNamed': 'Đóng {name}',
+  'previews.closeAll': 'Đóng tất cả',
+  'previews.errorOff': 'Tính năng xem trước đang tắt.',
+  'previews.errorBadPort': 'Nhập một cổng từ 1 đến 65535.',
+  'previews.errorOwnPort': 'Cổng này thuộc về pi-web. Hãy nhập cổng của ứng dụng của bạn.',
+  'previews.errorNoPort': 'Có quá nhiều bản xem trước đang mở. Hãy đóng bớt một bản trước.',
+  'previews.errorAddress': 'Tailscale không thể cấp địa chỉ cho ứng dụng này: {error}',
 
   'settings.mcpServers': 'Máy chủ MCP',
   'settings.mcpIntro':
@@ -779,6 +864,7 @@ export default {
   'shortcuts.scrollBottom': 'Cuộn xuống cuối',
   'shortcuts.noteOutsideInput': 'Ngoài ô nhập',
   'shortcuts.noteInsideInput': 'Trong ô nhập',
+  'shortcuts.noteInSearch': 'Trong tìm kiếm phiên',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'Tạo PR',
@@ -858,6 +944,13 @@ export default {
   'version.sessionsStopped': 'Số phiên đang chạy sẽ bị dừng: {count}.',
   'version.sessionsUnknown':
     'Không thể kiểm tra các phiên đang chạy. Mọi phiên đang chạy sẽ bị dừng.',
+  'version.terminalsEnded': 'Số terminal đang mở sẽ bị kết thúc: {count}.',
+  'version.terminalsUnknown':
+    'Không thể kiểm tra các terminal đang mở. Mọi terminal đang mở sẽ bị kết thúc.',
+  'version.terminalOpened':
+    'Chưa cập nhật: một terminal đã được mở trong lúc đó. Cập nhật lần nữa để kết thúc terminal này.',
+  'version.installedTerminalOpened':
+    '{version} đã được cài đặt, nhưng pi-web chưa được khởi động lại: một terminal đã được mở trong lúc đó. Khởi động lại sẽ kết thúc terminal này.',
   'version.noService':
     'pi-web không chạy dưới dạng dịch vụ. Sau khi khởi động lại, pi-web sẽ tắt cho đến khi bạn khởi động lại nó trên máy của nó.',
   'version.serviceUnknown':

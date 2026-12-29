@@ -87,7 +87,7 @@ all its machines. `page` is the page's own machine, empty for the hub.
 
 **Proxy.** It runs behind the hub's own auth and origin check, and then:
 
-- forwards only listed paths. `/m/`, `/api/machines`, themes, sounds, push,
+- forwards only listed paths. `/m/`, `/api/machines`, `/api/previews`, themes, sounds, push,
   version, update, restart, metrics, debug and [terminals](terminal.md) are refused. **A new machine-owned
   endpoint must be added to that list.** `/api/default-model` is on it.
 - removes the browser's credentials and origin headers and any `token` query
@@ -171,6 +171,57 @@ falls in that time, the restart stops it. Those versions only report it in
 **While this pi-web restarts by itself** (`/api/restart`), no update can start, because
 the process would end halfway.
 
+## Notifications
+
+A browser turns notifications on with one pi-web, the hub. It then gets one push for
+every run that ends there **and on each of its machines**, also while no page is open.
+
+```
+machine ── GET /api/run-ends (SSE) ──> hub ── web push ──> the hub's subscribed browsers
+```
+
+**The machine** (`server/run_ends.go`) decides what counts, in the same place as for its
+own notifications: not a manual compaction or a `!` shell command, and scheduled runs with
+their name. A response that ends while a shell command still runs counts at once. It keeps
+its last 100 ends of the last 5 minutes in memory and streams them as `run-end`:
+`{epoch, seq, sessionId, schedule, neverStarted, ageMs}`. It tells only of its own runs, so
+machines never chain. A headless machine does it too.
+
+**The hub** (`server/machine_push.go`) holds one such stream per machine, only while at least
+one browser is subscribed with it and it has a token. It is a stream of its own and not
+`__all__`, which would send every change of every session list day and night. An idle one
+costs a few small packets every 15 to 25 seconds: a comment, and the checks that the
+connection is alive. A lost one is retried after 1 second, then less often, up to
+every minute. After a pause longer than 60 seconds by the wall clock, which is how sleep
+shows, the connection is dropped and opened again before anything on it is believed.
+
+| Situation | Result |
+|---|---|
+| Connection lost, back within 5 minutes | The push comes late, once. Left out if the session works on another response by then |
+| Connection lost for longer | No push |
+| The run ended while the hub was off, or before the machine was added or notifications turned on | No push |
+| The machine restarted | Runs it had not told of yet are forgotten |
+| The machine is older than this stream | No push from it, until it is updated |
+| The hub is older | It never asks |
+
+`epoch` and `seq` tell a repeated end from a new one, and a pi-web that is in its own list
+from a real machine.
+
+**What a machine can cause.** It is trusted with less than the hub's own sessions. The hub
+builds the link itself, `/m/<id>/session?id=…`, from a checked session id. The text is the
+hub's, with the name the user gave the machine; only a schedule's name comes from the
+machine, printable and at most 100 characters. It can cause 20 notifications at once and one
+more per minute; the rest are dropped.
+
+**The payload** has `machine` and `url` instead of `sessionId`, which means a session of the
+hub. A service worker from before this existed therefore opens the app and not another
+machine's session with the same id. If the machine is offline when the notification is
+tapped, the page says so and opens the session once it is back.
+
+**Doubles.** A browser that is also subscribed with the machine itself, or with a second hub
+that has the same machine, gets one push from each. They are different websites to the
+browser, and neither pi-web knows of the other's subscriptions.
+
 ## Frontend
 
 `web/src/shared/machine.js` builds the URLs:
@@ -184,13 +235,14 @@ the process would end halfway.
 `''` is the hub. **The machine is never optional**: without it both throw. A default
 would send the action to whichever machine the user had moved to meanwhile.
 
-Hub-owned calls keep plain URLs: `/api/machines`, themes, sounds, push, version,
+Hub-owned calls keep plain URLs: `/api/machines`, `/api/previews`, themes, sounds, push, version,
 update, restart and terminals. So the Version row of the session menu shows and updates the hub,
 also on another machine's session page. Before an update its window warns like Settings:
 
 - With machines added, it names the hub. With one machine there is no name.
 - It counts the hub's running workers in `/api/metrics`, which is what `runningSessions` is made of. It does not ask `/api/machines/versions`, which waits for every machine. Nothing running: nothing is said. Count unknown: it says that the update stops whatever runs.
-- The button works once the count was read or failed. The count is read again when the button is pressed and before the restart. If a session runs that was not in the warning, or the count cannot be read any more, it stops there, says why and shows the new warning. Pressing again agrees to that one.
+- It counts the hub's open [terminals](terminal.md) in the same way, from `/api/terminals`. Turned off counts as none. Settings and `pi-web-ctl` do not count them.
+- The button works once the count was read or failed. The count is read again when the button is pressed and before the restart. If a session or terminal is there that was not in the warning, or a count cannot be read any more, it stops there, says why and shows the new warning. Pressing again agrees to that one.
 - After a successful install the window remembers the version until the page is loaded again. It keeps saying so when reopened, the button says "Restart", and the next press only restarts, unless a newer version is out by then.
 - Without a service Settings only installs, but this window also restarts, so pi-web stays off. It therefore still shows the count, and warns with texts of its own: one for `canRestart: false`, one for when it is left out.
 
@@ -257,10 +309,19 @@ check, it asks again: the first answer may be from before, so it can neither bri
 notice back nor take it away.
 
 The machine button (`MachineSwitcher.svelte`) is only in the sidebar: in the bottom row of
-every tab, in Projects beside the settings gear. Its menu opens upwards. The header has
+every tab, in Projects beside the settings gear. Its menu opens upwards and is placed from
+that row, so it never reaches past the sidebar. The header has
 none, so the sidebar also appears when a session failed to load or takes over a second. Without a sidebar
 there are other ways to another machine: the back link of Settings and Schedules, and
 "Back to this machine" in `MachineUnavailable`.
+
+⌘K lists the machines one can move to, so neither the page's own machine nor "All
+machines". The first nine have a key, `⌘1` to `⌘9` (`Ctrl` elsewhere), and `⌘⇧K` opens Add
+machine, both only while the palette is open:
+
+- The number is the position in the list as shown, so it changes with the search and with the machine one is on. Holding `⌘` for 400 ms shows it in place of the status. The key clicks the row.
+- **These are the browser's keys for its tabs.** Chromium and Firefox offer them to the page first, unlike `⌘T` or `⌘W`, and WebKit's source says the same for Safari. So the handler must call `preventDefault()`. That includes the repeats of a held key, which arrive after the palette is gone (`ignoreRepeatsOfHeldKey()`). A number without a machine is left to the browser.
+- Emulated key presses never reach the browser's own shortcuts, so Playwright cannot show whether a new key is free.
 
 The browser tab's title comes from `claimTitle()` (`shared/document-title.js`): the newest
 view names the tab, and the notice about an unusable machine goes first.
@@ -353,7 +414,7 @@ Tailscale HTTPS URL uses HTTP/2, which does not have this limit.
 A machine that is only used through a hub does not need web pages. `--headless`
 or `PI_WEB_HEADLESS=1` starts the same binary without them:
 
-- Pages, the login form, themes, sounds and push notifications are not served. Every other path answers 404 in plain text.
+- Pages, the login form, themes, sounds and push notifications are not served. A hub still [notifies](#notifications) about its runs. Every other path answers 404 in plain text.
 - It does not start without `PI_WEB_TOKEN`, and accepts the token only in a header (`Authorization: Bearer` or `X-Pi-Token`), as a hub sends it. Cookies and `?token=` are ignored.
 - It is not a hub: `/m/…` and `/api/machines` answer 403.
 - `/api/…` and `/events` work as before, with the same token. Schedules, session titles and everything else on the server keep running.
@@ -381,4 +442,4 @@ the token on that machine.
 - Go: next to the code in `internal/machines/` and `internal/server/`.
 - Frontend: `machine-urls.test.js`, `machine-switch.test.js` and "moving between machines" in `App.test.js`.
 - E2E: `machine-switch.spec.ts` moves between two machines that hold the same session id and path, with late replies, and `scratchpad-moves.spec.ts` types notes while moving. `machines.spec.ts` and `all-machines.spec.ts` run two real servers, and `one-machine.spec.ts` checks
-  that nothing changes without machines. `machine-settings.spec.ts` covers settings and schedules per machine, and `headless.spec.ts` a remote without pages. `machine-update.spec.ts` updates machines from Settings, and `e2e/machine-update/run.mjs` does it with real older releases. See [e2e-testing.md](../dev/e2e-testing.md#two-machines).
+  that nothing changes without machines. `machine-settings.spec.ts` covers settings and schedules per machine, and `headless.spec.ts` a remote without pages. `machine-push.spec.ts` covers notifications, and `machine-update.spec.ts` updates machines from Settings, and `e2e/machine-update/run.mjs` does it with real older releases. See [e2e-testing.md](../dev/e2e-testing.md#two-machines).

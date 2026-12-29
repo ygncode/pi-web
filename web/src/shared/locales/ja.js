@@ -271,6 +271,21 @@ export default {
     'レビューを送信する前に、下書きのコメントを保存するかキャンセルしてください。',
   'diff.savedComments': '保存済みのコメント ({count})',
   'diff.truncated': '差分が大きすぎるため、変更されたファイルをすべて表示できません。',
+  'diff.explainFile': 'ファイルを説明',
+  'diff.explainLines': '選択した行を説明',
+  'diff.explainHint':
+    '行番号を選択すると、ファイルの一部だけを説明できます。「説明」を使うとコードがモデルに送信されます。',
+  'diff.explanation': '説明',
+  'diff.lineExplanation': '選択した行の説明',
+  'diff.explaining': 'モデルに問い合わせ中…',
+  'diff.explainTooLarge':
+    '一度に説明するにはコードが多すぎます。選択する行を減らして、もう一度お試しください。',
+  'diff.explainUnavailable':
+    '選択範囲にテキストがないか、ファイルに機密情報が含まれている可能性があります。',
+  'diff.showExplanation': '説明を表示',
+  'diff.explainFailed':
+    '説明を取得できませんでした。もう一度試すか、設定でモデルを変更してください。',
+  'diff.explanationStale': 'この説明の作成後に差分が変更されました。',
   'diff.collapseAll': 'すべて折りたたむ',
   'diff.expandAll': 'すべて展開',
   'diff.collapseFile': 'ファイルを折りたたむ',
@@ -531,6 +546,43 @@ export default {
     '/reload には添付ファイルを含められません。添付ファイルを削除するか、先に送信してください。',
   'composer.reloaded': '再読み込みしました。このセッションでは pi の現在の設定が使用されます。',
   'composer.reloadBlocked': '現在の応答が終了するのを待ってから、再読み込みしてください。',
+  'command.mode': 'コマンドとして実行されます。',
+  'command.modeShared': '出力は次のメッセージと一緒に pi に渡されます。',
+  'command.modeNotShared': 'pi には表示されません。',
+  'command.sendAsMessage': 'メッセージとして送信',
+  'command.messageMode': 'メッセージとして送信されます。実行はされません。',
+  'command.changeToCommand': 'コマンドに変更',
+  'command.mayHaveRun':
+    '応答がありませんでした。すでに実行された可能性があります。先に確認してください。',
+  'command.run': 'コマンドを実行',
+  'command.status': 'コマンド実行中',
+  'command.running': '実行中…',
+  'command.stop': 'コマンドを停止',
+  'command.stopShort': '停止',
+  'command.stopping': '停止中…',
+  'command.stopped': '停止しました',
+  'command.stoppedBeforeStart': '開始前に停止しました',
+  'command.stopFailed': 'コマンドを停止できませんでした: {error}',
+  'command.exitCode': '終了コード {code}',
+  'command.failed': 'コマンドを実行できませんでした: {error}',
+  'command.noOutput': '出力なし',
+  'command.notShared': 'これは pi には表示されません',
+  'command.showEarlier': '以前の行を表示 ({count})',
+  'command.showAll': 'すべての出力を表示',
+  'command.showLess': '表示を減らす',
+  'command.truncated': '出力の末尾のみが保持されています。',
+  'command.truncatedWithPath': '出力の末尾のみが保持されています。全文: {path}',
+  'command.truncatedWithError':
+    '出力の末尾のみが保持されています。残りは保存できませんでした: {error}',
+  'command.noAttachments':
+    'コマンドには添付ファイルを付けられません。添付ファイルを削除するか、メッセージとして送信してください。',
+  'command.alreadyRunning': '別のコマンドがすでに実行中です。先に停止してください。',
+  'command.blockedCompacting': 'コンテキストを圧縮中です。完了してからコマンドを実行してください。',
+  'command.blockedExternal':
+    'このセッションはターミナルで実行中です。そのターミナルでコマンドを実行するか、実行が終了してからお試しください。',
+  'command.needsUpdate':
+    'このマシンでコマンドを実行するには、より新しい pi-web が必要です。先に更新してください。',
+  'command.blocksThis': 'コマンドを実行中です。停止するか、完了するまでお待ちください。',
   'composer.compactCannotCancel':
     'この pi のバージョンではコンパクションをキャンセルできません（pi 0.85.0 以降が必要です）。完了までお待ちください。',
   'composer.queuedBehindCompaction':
@@ -612,6 +664,11 @@ export default {
   'settings.showBtwHint':
     '使い捨ての btw メモチャットをセッション一覧に含めます。既定では非表示です。',
 
+  'settings.diffReview': '差分レビュー',
+  'settings.explanationModel': '説明用モデル',
+  'settings.explanationModelHint':
+    '「説明」は、あなたが求めたときに、表示中の変更またはマークした行だけを送信します。チャットが送信されることはありません。',
+  'settings.explanationChatModel': 'チャットモデル',
   'settings.sessionTitles': 'セッションのタイトル',
   'settings.autoTitle': 'タイトルを自動生成',
   'settings.autoTitleHint': '最初のメッセージから pi-web に自動でセッションを命名させます。',
@@ -682,6 +739,8 @@ export default {
   'settings.notifications': '通知',
   'settings.notifyReady': '応答が準備できたら通知',
   'settings.notifyReadyHint': 'チャットが完了すると音を鳴らし、通知を表示します。',
+  'settings.notifyAllMachines':
+    'すべてのマシンが対象です。ほかのマシンからの通知には、そのマシン名が表示されます。',
   'settings.doneSound': '完了音',
   'settings.doneSoundHint': '応答が準備できたときに鳴る音。',
 
@@ -698,6 +757,33 @@ export default {
   'settings.catWakeupHint': 'ネコがあなたを再び迎え入れる時刻。',
   'settings.catSleep': '睡眠リマインダー（分）',
   'settings.catSleepHint': '眠そうなネコがロックするまで留まる時間。',
+
+  'previews.title': 'プレビュー',
+  'previews.name': '実行中のアプリのプレビュー',
+  'previews.hint':
+    '開発サーバーなど、pi-web と同じコンピューターで動作しているアプリをブラウザで開きます。',
+  'previews.access':
+    'お使いのすべてのデバイスで開けますが、Tailscale ネットワーク内で、かつ pi-web にサインインしている場合に限られます。',
+  'previews.localOnly':
+    'そのコンピューターでのみ開けます。他のデバイスで開くには、Tailscale とアクセストークンが必要です。',
+  'previews.openNow': '現在開いているプレビュー',
+  'previews.empty': 'プレビューはまだありません。アプリが動作しているポートを入力してください。',
+  'previews.port': 'ポート',
+  'previews.add': '追加',
+  'previews.untitled': 'ポート {port} のアプリ',
+  'previews.running': 'ポート {port} で実行中',
+  'previews.stopped': '停止中、ポート {port}',
+  'previews.open': '開く',
+  'previews.openNamed': '{name} を開く',
+  'previews.close': '閉じる',
+  'previews.closeNamed': '{name} を閉じる',
+  'previews.closeAll': 'すべて閉じる',
+  'previews.errorOff': 'プレビューはオフになっています。',
+  'previews.errorBadPort': '1 から 65535 までのポートを入力してください。',
+  'previews.errorOwnPort':
+    'このポートは pi-web が使用しています。アプリのポートを入力してください。',
+  'previews.errorNoPort': '開いているプレビューが多すぎます。先にいずれかを閉じてください。',
+  'previews.errorAddress': 'Tailscale がこのアプリにアドレスを割り当てられませんでした: {error}',
 
   'settings.mcpServers': 'MCP サーバー',
   'settings.mcpIntro':
@@ -785,6 +871,7 @@ export default {
   'shortcuts.scrollBottom': '一番下にスクロール',
   'shortcuts.noteOutsideInput': '入力欄の外',
   'shortcuts.noteInsideInput': '入力欄の中',
+  'shortcuts.noteInSearch': 'セッション検索内',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'PR を作成',
@@ -863,6 +950,13 @@ export default {
   'version.sessionsStopped': '停止される実行中のセッション：{count}。',
   'version.sessionsUnknown':
     '実行中のセッションを確認できませんでした。実行中のセッションがある場合は停止されます。',
+  'version.terminalsEnded': '終了される開いているターミナル：{count}。',
+  'version.terminalsUnknown':
+    '開いているターミナルを確認できませんでした。開いているターミナルがある場合は終了されます。',
+  'version.terminalOpened':
+    '更新されませんでした：その間にターミナルが開かれました。終了して更新するには、もう一度更新してください。',
+  'version.installedTerminalOpened':
+    '{version} はインストール済みですが、その間にターミナルが開かれたため、pi-web は再起動されませんでした。再起動するとそのターミナルは終了されます。',
   'version.noService':
     'pi-web はサービスとして実行されていません。再起動後は、そのマシンで再度起動するまで停止したままになります。',
   'version.serviceUnknown':

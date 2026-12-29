@@ -329,6 +329,32 @@ test.describe("switching machine in place", () => {
       await expectNoReload();
     });
 
+    test("Cmd+K, a machine by its number", async ({ page }) => {
+      await open(page, "hub");
+      const expectNoReload = await watchReloads(page);
+      const { command, touch } = await page.evaluate(() => ({
+        command: /mac/i.test(navigator.platform) ? "Meta" : "Control",
+        touch: matchMedia("(hover: none)").matches,
+      }));
+      await openPalette(page, "");
+      const row = page.locator(`[data-palette-machine="${REMOTE_ID}"]`);
+      const before = await row.boundingBox();
+      await expect(row.locator("kbd")).toBeHidden();
+      await page.keyboard.down(command);
+      await expect(row.locator("kbd")).toBeVisible({ visible: !touch });
+      expect(await row.boundingBox()).toEqual(before);
+      for (let i = 0; i < 5; i++) await page.keyboard.down("1");
+      await page.keyboard.up("1");
+      await page.keyboard.up(command);
+      await expectOpen(page, "remote");
+
+      await openPalette(page, "");
+      await page.keyboard.press(`${command}+Shift+K`);
+      await expect(page.locator(".add-machine-sheet")).toBeVisible();
+      await expect(page.locator("#sessionPalette")).toBeHidden();
+      await expectNoReload();
+    });
+
     for (const { from, to } of DIRECTIONS) {
       test(`a new session on the ${to}, from the ${from}`, async ({ page }) => {
         await open(page, from);
@@ -451,6 +477,23 @@ test.describe("switching machine in place", () => {
         await switchTo(page, from);
         await expect(messages(page)).toContainText("Stub reply: sent and left");
         await expectNoReload();
+      });
+
+      test("a shell command sent just before the switch", async ({ page }) => {
+        await open(page, from);
+        const expectUntouched = await guard(to);
+        const command = await hold(page, request("POST", from, "/api/bash"), "reply");
+        await sendMessage(page, "!echo ran and left");
+        await command.arrived;
+        await switchTo(page, to);
+        await command.release();
+        await expect.poll(() => twinFile(from)).toContain('"output":"ran and left\\n"');
+        await expectOpen(page, to);
+        await expect(page.locator(".user-command")).toHaveCount(0);
+        await expect(draft(page)).toHaveValue("");
+        await expectUntouched();
+        await switchTo(page, from);
+        await expect(messages(page)).toContainText("ran and left");
       });
 
       test("a prompt sent while the old page is still on screen", async ({ page }) => {

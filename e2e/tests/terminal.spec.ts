@@ -14,6 +14,9 @@ import { collapseScratchpad, expect, isMobileLayout, openCommandMenu, test } fro
 
 const SETTING = "pi-web:v1:terminal:enabled";
 
+// On WebKit the service worker hides requests from page.route().
+test.use({ serviceWorkers: "block" });
+
 test.describe("terminal", () => {
   let server: StartedServer;
   let id: string;
@@ -161,6 +164,44 @@ test.describe("terminal", () => {
     await type(page, "echo after");
     await expect(rows(page)).toContainText("after");
     await expect(rows(page)).toContainText("before");
+  });
+
+  test("the update window counts it, and does not end one opened meanwhile", async ({ page }) => {
+    const writes: string[] = [];
+    await page.route("**/api/version", (route) =>
+      route.fulfill({
+        json: { current: "v1.0.0", latest: "v1.1.0", hasUpdate: true, isDev: false, canRestart: true },
+      }),
+    );
+    await page.route(/\/api\/(update|restart)$/, (route) => {
+      writes.push(new URL(route.request().url()).pathname);
+      return route.fulfill({ status: 500, json: { error: "made up" } });
+    });
+    const start = async () => {
+      const started = await page.request.post(`${server.baseURL}/api/terminals`, {
+        data: { sessionId: id, cols: 80, rows: 24 },
+        headers: { Origin: server.baseURL },
+      });
+      expect(started.status()).toBe(201);
+    };
+    await setTerminal(page, true);
+    await start();
+    await openSession(page);
+    await openCommandMenu(page, "[data-version-row]");
+    const count = (n: number) => page.getByText(`Open terminals that will be ended: ${n}.`);
+    await expect(count(1)).toBeInViewport({ ratio: 1 });
+
+    await start();
+    const update = page.getByRole("button", { name: "Update & Restart" });
+    await update.click();
+    await expect(page.getByText("Not updated: a terminal was opened meanwhile.")).toBeInViewport({
+      ratio: 1,
+    });
+    await expect(count(2)).toBeInViewport({ ratio: 1 });
+    expect(writes).toEqual([]);
+    await update.click();
+    await expect(page.getByText("Update failed: made up")).toBeVisible();
+    expect(writes).toEqual(["/api/update"]);
   });
 
   test("another website cannot reach the shell", async ({ page }) => {

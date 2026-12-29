@@ -96,11 +96,7 @@ func (s *Server) handleMachineEvents(w http.ResponseWriter, r *http.Request) {
 		s.followOwnEvents(ctx, onEvent(ctx, ""))
 	})
 
-	type followed struct {
-		machines.Machine
-		stop context.CancelFunc
-	}
-	following := map[string]followed{}
+	following := machineFollowers{}
 	followListed := func() {
 		// Like the proxy, never use a stored token once the hub has none.
 		if s.machines == nil || !s.auth.Enabled() {
@@ -110,34 +106,16 @@ func (s *Server) handleMachineEvents(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			return
 		}
-		listed := map[string]bool{}
-		for _, machine := range list {
-			if listed[machine.ID] || !machines.ValidID(machine.ID) {
-				continue
-			}
-			listed[machine.ID] = true
-			current, known := following[machine.ID]
-			if known && current.URL == machine.URL && current.Token == machine.Token {
-				continue
-			}
-			if known {
-				current.stop()
-			}
-			machineCtx, stop := context.WithCancel(ctx)
-			following[machine.ID] = followed{machine, stop}
+		removed := following.update(ctx, list, func(ctx context.Context, machine machines.Machine) {
 			followers.Go(func() {
-				machines.Follow(machineCtx, machine, onEvent(machineCtx, machine.ID), func(online bool) {
-					queue(machineCtx, formatConnection(machine.ID, online))
+				machines.Follow(ctx, machine, machines.AllEventsPath, machines.MaxEventsRetry, onEvent(ctx, machine.ID), func(online bool) {
+					queue(ctx, formatConnection(machine.ID, online))
 				})
 			})
-		}
-		for id, machine := range following {
-			if !listed[id] {
-				machine.stop()
-				delete(following, id)
-				fmt.Fprint(w, formatConnection(id, false))
-				flusher.Flush()
-			}
+		})
+		for _, id := range removed {
+			fmt.Fprint(w, formatConnection(id, false))
+			flusher.Flush()
 		}
 	}
 	followListed()

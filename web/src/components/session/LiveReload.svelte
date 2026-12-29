@@ -120,6 +120,18 @@
       }
     });
 
+    on(windowImpl, 'pi-command-started', (event) => {
+      sessionRuntime.commands?.add(event.detail);
+      forceFollowToBottom(true);
+    });
+    on(windowImpl, 'pi-session-reload', () => sessionRuntime.commands?.settle());
+    function showCommands(commands) {
+      const following = shouldFollow();
+      const startedOrEnded = sessionRuntime.commands?.apply(commands);
+      if (following) scrollAfterLayout(false);
+      if (startedOrEnded) windowImpl.dispatchEvent(new CustomEvent('pi-run-event'));
+    }
+
     function updateTitle(name) {
       setSessionTitle(name, sessId, machineId);
     }
@@ -277,6 +289,7 @@
         });
       },
       onChatPreview: renderChatPreview,
+      onCommands: showCommands,
       onAnnotations: (list) => sessionRuntime.annotations?.setAnnotations(list),
     });
     liveConnection.connect();

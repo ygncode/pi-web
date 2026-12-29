@@ -145,7 +145,8 @@ whether the session was schedule-created; if so it sends `NotifyScheduleDone`
 (payload `type: "schedule-done"`) instead of the generic `session-done`. The
 service worker (`internal/ui/embedded/assets/sw.js`) shows `schedule-done`
 notifications **even when the app is foregrounded**, since a scheduled run is a
-background event the user may not be watching.
+background event the user may not be watching. A hub sends the same for schedules on its
+machines, with the machine's name; see [machines.md](../architecture/machines.md#notifications).
 
 ## Frontend frequency presets
 

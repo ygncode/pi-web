@@ -268,6 +268,17 @@ export default {
   'diff.finishDrafts': 'ບັນທຶກ ຫຼື ຍົກເລີກຄຳເຫັນສະບັບຮ່າງກ່ອນສົ່ງການກວດສອບຂອງທ່ານ.',
   'diff.savedComments': 'ຄຳເຫັນທີ່ບັນທຶກແລ້ວ ({count})',
   'diff.truncated': 'Diff ໃຫຍ່ເກີນໄປທີ່ຈະສະແດງທຸກໄຟລ໌ທີ່ປ່ຽນແປງ.',
+  'diff.explainFile': 'ອະທິບາຍໄຟລ໌',
+  'diff.explainLines': 'ອະທິບາຍແຖວທີ່ໝາຍໄວ້',
+  'diff.explainHint': 'ໝາຍເລກແຖວເພື່ອອະທິບາຍບາງສ່ວນຂອງໄຟລ໌. ການອະທິບາຍຈະສົ່ງໂຄ້ດໄປຫາໂມເດລ.',
+  'diff.explanation': 'ຄຳອະທິບາຍ',
+  'diff.lineExplanation': 'ຄຳອະທິບາຍຂອງແຖວທີ່ໝາຍໄວ້',
+  'diff.explaining': 'ກຳລັງຖາມໂມເດລ…',
+  'diff.explainTooLarge': 'ໂຄ້ດຫຼາຍເກີນໄປທີ່ຈະອະທິບາຍໃນຄັ້ງດຽວ. ໝາຍແຖວໃຫ້ໜ້ອຍລົງ ແລ້ວລອງໃໝ່.',
+  'diff.explainUnavailable': 'ສ່ວນທີ່ເລືອກນີ້ບໍ່ມີຂໍ້ຄວາມ ຫຼື ໄຟລ໌ອາດມີຂໍ້ມູນລັບ.',
+  'diff.showExplanation': 'ສະແດງຄຳອະທິບາຍ',
+  'diff.explainFailed': 'ບໍ່ສາມາດຮັບຄຳອະທິບາຍໄດ້. ທ່ານສາມາດລອງໃໝ່ ຫຼື ປ່ຽນໂມເດລໃນການຕັ້ງຄ່າ.',
+  'diff.explanationStale': 'Diff ໄດ້ປ່ຽນແປງນັບຕັ້ງແຕ່ສ້າງຄຳອະທິບາຍນີ້.',
   'diff.collapseAll': 'ຫຍໍ້ທັງໝົດ',
   'diff.expandAll': 'ຂະຫຍາຍທັງໝົດ',
   'diff.collapseFile': 'ຫຍໍ້ໄຟລ໌',
@@ -522,6 +533,40 @@ export default {
     '/reload ບໍ່ສາມາດສົ່ງໄຟລ໌ແນບໄປນຳໄດ້. ໃຫ້ລຶບໄຟລ໌ແນບອອກ ຫຼື ສົ່ງພວກມັນກ່ອນ.',
   'composer.reloaded': 'ໂຫຼດໃໝ່ແລ້ວ: ດຽວນີ້ເຊດຊັນນີ້ໃຊ້ການຕັ້ງຄ່າປັດຈຸບັນຂອງ pi.',
   'composer.reloadBlocked': 'ລໍຖ້າໃຫ້ການຕອບກັບປັດຈຸບັນສິ້ນສຸດກ່ອນ, ຈາກນັ້ນຈຶ່ງໂຫຼດໃໝ່.',
+  'command.mode': 'ເຮັດວຽກເປັນຄຳສັ່ງ.',
+  'command.modeShared': 'pi ຈະເຫັນຜົນລັບພ້ອມກັບຂໍ້ຄວາມຕໍ່ໄປຂອງທ່ານ.',
+  'command.modeNotShared': 'pi ຈະບໍ່ເຫັນມັນ.',
+  'command.sendAsMessage': 'ສົ່ງເປັນຂໍ້ຄວາມ',
+  'command.messageMode': 'ສົ່ງເປັນຂໍ້ຄວາມ. ມັນຈະບໍ່ແລ່ນ.',
+  'command.changeToCommand': 'ປ່ຽນເປັນຄຳສັ່ງ',
+  'command.mayHaveRun': 'ບໍ່ໄດ້ຮັບຄຳຕອບກັບມາ. ຄຳສັ່ງນີ້ອາດຈະແລ່ນໄປແລ້ວ: ກະລຸນາກວດສອບກ່ອນ.',
+  'command.run': 'ແລ່ນຄຳສັ່ງ',
+  'command.status': 'ຄຳສັ່ງກຳລັງແລ່ນ',
+  'command.running': 'ກຳລັງແລ່ນ…',
+  'command.stop': 'ຢຸດຄຳສັ່ງ',
+  'command.stopShort': 'ຢຸດ',
+  'command.stopping': 'ກຳລັງຢຸດ…',
+  'command.stopped': 'ຢຸດແລ້ວ',
+  'command.stoppedBeforeStart': 'ຢຸດກ່ອນທີ່ຈະເລີ່ມແລ່ນ',
+  'command.stopFailed': 'ບໍ່ສາມາດຢຸດຄຳສັ່ງໄດ້: {error}',
+  'command.exitCode': 'ລະຫັດອອກ {code}',
+  'command.failed': 'ບໍ່ສາມາດແລ່ນຄຳສັ່ງໄດ້: {error}',
+  'command.noOutput': 'ບໍ່ມີຜົນລັບ',
+  'command.notShared': 'pi ບໍ່ເຫັນສິ່ງນີ້',
+  'command.showEarlier': 'ສະແດງແຖວກ່ອນໜ້າ ({count})',
+  'command.showAll': 'ສະແດງຜົນລັບທັງໝົດ',
+  'command.showLess': 'ສະແດງໜ້ອຍລົງ',
+  'command.truncated': 'ເກັບໄວ້ສະເພາະສ່ວນທ້າຍຂອງຜົນລັບເທົ່ານັ້ນ.',
+  'command.truncatedWithPath': 'ເກັບໄວ້ສະເພາະສ່ວນທ້າຍຂອງຜົນລັບເທົ່ານັ້ນ. ທັງໝົດຢູ່ທີ່: {path}',
+  'command.truncatedWithError':
+    'ເກັບໄວ້ສະເພາະສ່ວນທ້າຍຂອງຜົນລັບເທົ່ານັ້ນ. ບໍ່ສາມາດບັນທຶກສ່ວນທີ່ເຫຼືອໄດ້: {error}',
+  'command.noAttachments': 'ຄຳສັ່ງບໍ່ສາມາດມີໄຟລ໌ແນບໄດ້. ໃຫ້ລຶບໄຟລ໌ແນບອອກ ຫຼື ສົ່ງເປັນຂໍ້ຄວາມ.',
+  'command.alreadyRunning': 'ມີຄຳສັ່ງກຳລັງແລ່ນຢູ່ແລ້ວ. ໃຫ້ຢຸດມັນກ່ອນ.',
+  'command.blockedCompacting': 'ກຳລັງຫຍໍ້ບໍລິບົດຢູ່. ໃຫ້ແລ່ນຄຳສັ່ງຫຼັງຈາກນັ້ນ.',
+  'command.blockedExternal':
+    'ເຊດຊັນນີ້ກຳລັງແລ່ນຢູ່ໃນເທີມິນອນ. ໃຫ້ແລ່ນຄຳສັ່ງຢູ່ບ່ອນນັ້ນ ຫຼື ເມື່ອການແລ່ນນັ້ນສິ້ນສຸດລົງ.',
+  'command.needsUpdate': 'ເຄື່ອງນີ້ຕ້ອງການ pi-web ເວີຊັນໃໝ່ກວ່າເພື່ອແລ່ນຄຳສັ່ງ. ໃຫ້ອັບເດດກ່ອນ.',
+  'command.blocksThis': 'ມີຄຳສັ່ງກຳລັງແລ່ນຢູ່. ໃຫ້ຢຸດມັນ ຫຼື ລໍຖ້າໃຫ້ມັນແລ່ນຈົບ.',
   'composer.compactCannotCancel':
     'pi ເວີຊັນນີ້ບໍ່ສາມາດຍົກເລີກການຫຍໍ້ໄດ້ (ຕ້ອງໃຊ້ pi 0.85.0 ຫຼືໃໝ່ກວ່າ). ມັນຈະສິ້ນສຸດເອງ.',
   'composer.queuedBehindCompaction': 'ເຂົ້າຄິວແລ້ວ: ຂໍ້ຄວາມຂອງທ່ານຈະຖືກສົ່ງເມື່ອການຫຍໍ້ສຳເລັດ.',
@@ -603,6 +648,11 @@ export default {
   'settings.showBtwHint':
     'ລວມການສົນທະນາຮ່າງ btw ໃຊ້ຄັ້ງດຽວໄວ້ໃນລາຍການເຊດຊັນ. ເຊື່ອງໄວ້ໂດຍຄ່າເລີ່ມຕົ້ນ.',
 
+  'settings.diffReview': 'ການກວດສອບ diff',
+  'settings.explanationModel': 'ໂມເດລສຳລັບຄຳອະທິບາຍ',
+  'settings.explanationModelHint':
+    'ການອະທິບາຍຈະສົ່ງສະເພາະການປ່ຽນແປງທີ່ສະແດງຢູ່ ຫຼື ແຖວທີ່ໝາຍໄວ້ ເມື່ອທ່ານຮ້ອງຂໍເທົ່ານັ້ນ. ມັນບໍ່ສົ່ງການສົນທະນາຂອງທ່ານຈັກເທື່ອ.',
+  'settings.explanationChatModel': 'ໂມເດລແຊັດ',
   'settings.sessionTitles': 'ຫົວຂໍ້ເຊດຊັນ',
   'settings.autoTitle': 'ສ້າງຫົວຂໍ້ອັດຕະໂນມັດ',
   'settings.autoTitleHint': 'ໃຫ້ pi-web ຕັ້ງຊື່ເຊດຊັນອັດຕະໂນມັດຈາກຂໍ້ຄວາມທຳອິດ.',
@@ -672,6 +722,8 @@ export default {
   'settings.notifications': 'ການແຈ້ງເຕືອນ',
   'settings.notifyReady': 'ແຈ້ງເຕືອນເມື່ອການຕອບສະໜອງພ້ອມ',
   'settings.notifyReadyHint': 'ຫຼິ້ນສຽງ ແລະ ສະແດງການແຈ້ງເຕືອນເມື່ອການສົນທະນາສຳເລັດ.',
+  'settings.notifyAllMachines':
+    'ຄອບຄຸມທຸກເຄື່ອງຂອງທ່ານ. ການແຈ້ງເຕືອນຈາກເຄື່ອງອື່ນຈະລະບຸຊື່ເຄື່ອງນັ້ນ.',
   'settings.doneSound': 'ສຽງສຳເລັດ',
   'settings.doneSoundHint': 'ສຽງທີ່ຫຼິ້ນເມື່ອການຕອບສະໜອງພ້ອມ.',
 
@@ -688,6 +740,32 @@ export default {
   'settings.catWakeupHint': 'ເມື່ອແມວໃຫ້ທ່ານກັບເຂົ້າມາ.',
   'settings.catSleep': 'ການເຕືອນໃຫ້ນອນ (ນາທີ)',
   'settings.catSleepHint': 'ແມວທີ່ເຫງົານອນຢູ່ດົນປານໃດກ່ອນລັອກ.',
+
+  'previews.title': 'ຕົວຢ່າງ',
+  'previews.name': 'ຕົວຢ່າງແອັບທີ່ກຳລັງເຮັດວຽກ',
+  'previews.hint':
+    'ເປີດແອັບທີ່ເຮັດວຽກຢູ່ຄອມພິວເຕີເຄື່ອງດຽວກັນກັບ pi-web, ເຊັ່ນ ເຊີບເວີສຳລັບການພັດທະນາ, ໃນບຣາວເຊີຂອງທ່ານ.',
+  'previews.access':
+    'ມັນເປີດໄດ້ໃນທຸກອຸປະກອນຂອງທ່ານ, ແຕ່ສະເພາະພາຍໃນເຄືອຂ່າຍ Tailscale ຂອງທ່ານ ແລະ ສະເພາະເມື່ອເຂົ້າສູ່ລະບົບ pi-web ແລ້ວເທົ່ານັ້ນ.',
+  'previews.localOnly':
+    'ມັນເປີດໄດ້ສະເພາະໃນຄອມພິວເຕີເຄື່ອງນັ້ນ. ອຸປະກອນອື່ນຂອງທ່ານຕ້ອງມີ Tailscale ແລະ ໂທເຄັນການເຂົ້າເຖິງ.',
+  'previews.openNow': 'ເປີດຢູ່ຕອນນີ້',
+  'previews.empty': 'ຍັງບໍ່ມີຕົວຢ່າງ. ປ້ອນພອດທີ່ແອັບຂອງທ່ານເຮັດວຽກຢູ່.',
+  'previews.port': 'ພອດ',
+  'previews.add': 'ເພີ່ມ',
+  'previews.untitled': 'ແອັບຢູ່ພອດ {port}',
+  'previews.running': 'ກຳລັງເຮັດວຽກຢູ່ພອດ {port}',
+  'previews.stopped': 'ບໍ່ໄດ້ເຮັດວຽກ, ພອດ {port}',
+  'previews.open': 'ເປີດ',
+  'previews.openNamed': 'ເປີດ {name}',
+  'previews.close': 'ປິດ',
+  'previews.closeNamed': 'ປິດ {name}',
+  'previews.closeAll': 'ປິດທັງໝົດ',
+  'previews.errorOff': 'ຕົວຢ່າງຖືກປິດໃຊ້ງານຢູ່.',
+  'previews.errorBadPort': 'ປ້ອນພອດລະຫວ່າງ 1 ຫາ 65535.',
+  'previews.errorOwnPort': 'ພອດນີ້ເປັນຂອງ pi-web. ປ້ອນພອດຂອງແອັບທ່ານ.',
+  'previews.errorNoPort': 'ມີຕົວຢ່າງເປີດຢູ່ຫຼາຍເກີນໄປ. ປິດອັນໜຶ່ງກ່ອນ.',
+  'previews.errorAddress': 'Tailscale ບໍ່ສາມາດກຳນົດທີ່ຢູ່ໃຫ້ແອັບນີ້ໄດ້: {error}',
 
   'settings.mcpServers': 'MCP ເຊີບເວີ',
   'settings.mcpIntro':
@@ -775,6 +853,7 @@ export default {
   'shortcuts.scrollBottom': 'ເລື່ອນໄປລຸ່ມສຸດ',
   'shortcuts.noteOutsideInput': 'ນອກຊ່ອງປ້ອນ',
   'shortcuts.noteInsideInput': 'ໃນຊ່ອງປ້ອນ',
+  'shortcuts.noteInSearch': 'ໃນການຄົ້ນຫາເຊດຊັນ',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'ສ້າງ PR',
@@ -853,6 +932,13 @@ export default {
   'version.sessionsStopped': 'ເຊດຊັນທີ່ກຳລັງແລ່ນຢູ່ ເຊິ່ງຈະຖືກຢຸດ: {count}.',
   'version.sessionsUnknown':
     'ບໍ່ສາມາດກວດຫາເຊດຊັນທີ່ກຳລັງແລ່ນຢູ່ໄດ້. ເຊດຊັນໃດກໍຕາມທີ່ກຳລັງແລ່ນຢູ່ຈະຖືກຢຸດ.',
+  'version.terminalsEnded': 'ເທີມິນັນທີ່ເປີດຢູ່ ເຊິ່ງຈະຖືກປິດ: {count}.',
+  'version.terminalsUnknown':
+    'ບໍ່ສາມາດກວດຫາເທີມິນັນທີ່ເປີດຢູ່ໄດ້. ເທີມິນັນໃດກໍຕາມທີ່ເປີດຢູ່ຈະຖືກປິດ.',
+  'version.terminalOpened':
+    'ບໍ່ໄດ້ອັບເດດ: ມີເທີມິນັນໜຶ່ງຖືກເປີດຂຶ້ນໃນລະຫວ່າງນັ້ນ. ອັບເດດອີກຄັ້ງເພື່ອປິດເທີມິນັນນັ້ນ.',
+  'version.installedTerminalOpened':
+    'ຕິດຕັ້ງ {version} ແລ້ວ, ແຕ່ pi-web ບໍ່ໄດ້ຖືກປິດເປີດໃໝ່: ມີເທີມິນັນໜຶ່ງຖືກເປີດຂຶ້ນໃນລະຫວ່າງນັ້ນ. ການປິດເປີດໃໝ່ຈະປິດເທີມິນັນນັ້ນ.',
   'version.noService':
     'pi-web ບໍ່ໄດ້ແລ່ນເປັນເຊີວິສ. ຫຼັງຈາກປິດເປີດໃໝ່ ມັນຈະປິດຢູ່ຈົນກວ່າທ່ານຈະເປີດມັນຄືນໃນເຄື່ອງຂອງມັນ.',
   'version.serviceUnknown':

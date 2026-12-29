@@ -268,6 +268,21 @@ export default {
   'diff.finishDrafts': 'Simpan atau batalkan draf komen sebelum menghantar semakan anda.',
   'diff.savedComments': 'Komen yang disimpan ({count})',
   'diff.truncated': 'Diff terlalu besar untuk memaparkan setiap fail yang diubah.',
+  'diff.explainFile': 'Terangkan fail',
+  'diff.explainLines': 'Terangkan baris yang ditanda',
+  'diff.explainHint':
+    'Tandakan nombor baris untuk menerangkan sebahagian fail. Terangkan menghantar kod kepada model.',
+  'diff.explanation': 'Penerangan',
+  'diff.lineExplanation': 'Penerangan baris yang ditanda',
+  'diff.explaining': 'Bertanya kepada model…',
+  'diff.explainTooLarge':
+    'Terlalu banyak kod untuk diterangkan sekali gus. Tandakan lebih sedikit baris dan cuba lagi.',
+  'diff.explainUnavailable':
+    'Pilihan ini tidak mempunyai teks, atau fail mungkin mengandungi rahsia.',
+  'diff.showExplanation': 'Tunjukkan penerangan',
+  'diff.explainFailed':
+    'Tidak dapat memperoleh penerangan. Anda boleh cuba lagi atau menukar model dalam Tetapan.',
+  'diff.explanationStale': 'Diff telah berubah sejak penerangan ini dibuat.',
   'diff.collapseAll': 'Runtuhkan semua',
   'diff.expandAll': 'Kembangkan semua',
   'diff.collapseFile': 'Runtuhkan fail',
@@ -527,6 +542,42 @@ export default {
     '/reload tidak boleh membawa lampiran. Buang lampiran itu, atau hantar dahulu.',
   'composer.reloaded': 'Dimuat semula: sesi ini kini menggunakan tetapan semasa pi.',
   'composer.reloadBlocked': 'Tunggu respons semasa selesai, kemudian muat semula.',
+  'command.mode': 'Dijalankan sebagai arahan.',
+  'command.modeShared': 'pi melihat output bersama mesej anda yang seterusnya.',
+  'command.modeNotShared': 'pi tidak melihatnya.',
+  'command.sendAsMessage': 'Hantar sebagai mesej',
+  'command.messageMode': 'Dihantar sebagai mesej. Ia tidak dijalankan.',
+  'command.changeToCommand': 'Tukar kepada arahan',
+  'command.mayHaveRun': 'Tiada jawapan diterima. Ini mungkin sudah dijalankan: semak dahulu.',
+  'command.run': 'Jalankan arahan',
+  'command.status': 'arahan sedang berjalan',
+  'command.running': 'Sedang berjalan…',
+  'command.stop': 'Hentikan arahan',
+  'command.stopShort': 'Henti',
+  'command.stopping': 'Sedang menghentikan…',
+  'command.stopped': 'Dihentikan',
+  'command.stoppedBeforeStart': 'Dihentikan sebelum bermula',
+  'command.stopFailed': 'Tidak dapat menghentikan arahan: {error}',
+  'command.exitCode': 'Kod keluar {code}',
+  'command.failed': 'Tidak dapat menjalankan arahan: {error}',
+  'command.noOutput': 'Tiada output',
+  'command.notShared': 'pi tidak melihat ini',
+  'command.showEarlier': 'Tunjukkan baris terdahulu ({count})',
+  'command.showAll': 'Tunjukkan semua output',
+  'command.showLess': 'Tunjukkan kurang',
+  'command.truncated': 'Hanya bahagian akhir output disimpan.',
+  'command.truncatedWithPath': 'Hanya bahagian akhir output disimpan. Output penuh: {path}',
+  'command.truncatedWithError':
+    'Hanya bahagian akhir output disimpan. Selebihnya tidak dapat disimpan: {error}',
+  'command.noAttachments':
+    'Arahan tidak boleh membawa lampiran. Alih keluar lampiran, atau hantar sebagai mesej.',
+  'command.alreadyRunning': 'Satu arahan sudah sedang berjalan. Hentikannya dahulu.',
+  'command.blockedCompacting': 'Konteks sedang dipadatkan. Jalankan arahan selepas itu.',
+  'command.blockedExternal':
+    'Sesi ini sedang berjalan dalam terminal. Jalankan arahan di sana, atau apabila larian itu tamat.',
+  'command.needsUpdate':
+    'Mesin ini memerlukan pi-web yang lebih baharu untuk menjalankan arahan. Kemas kininya dahulu.',
+  'command.blocksThis': 'Satu arahan sedang berjalan. Hentikannya atau tunggu sehingga selesai.',
   'composer.compactCannotCancel':
     'Versi pi ini tidak boleh membatalkan pemadatan (memerlukan pi 0.85.0 atau lebih baharu). Pemadatan akan selesai sendiri.',
   'composer.queuedBehindCompaction':
@@ -609,6 +660,11 @@ export default {
   'settings.showBtwHint':
     'Sertakan sembang conteng btw sekali guna dalam senarai sesi. Disembunyikan secara lalai.',
 
+  'settings.diffReview': 'Semakan diff',
+  'settings.explanationModel': 'Model penerangan',
+  'settings.explanationModelHint':
+    'Penjelasan hanya menghantar perubahan yang dipaparkan atau baris yang ditanda apabila anda memintanya. Ia tidak sekali-kali menghantar sembang anda.',
+  'settings.explanationChatModel': 'Model sembang',
   'settings.sessionTitles': 'Tajuk Sesi',
   'settings.autoTitle': 'Jana tajuk secara automatik',
   'settings.autoTitleHint':
@@ -681,6 +737,8 @@ export default {
   'settings.notifyReady': 'Beritahu apabila respons sedia',
   'settings.notifyReadyHint':
     'Memainkan bunyi dan menunjukkan pemberitahuan apabila sembang selesai.',
+  'settings.notifyAllMachines':
+    'Meliputi semua mesin anda. Pemberitahuan daripada mesin lain menyatakan nama mesin tersebut.',
   'settings.doneSound': 'Bunyi selesai',
   'settings.doneSoundHint': 'Bunyi yang dimainkan apabila respons sedia.',
 
@@ -697,6 +755,32 @@ export default {
   'settings.catWakeupHint': 'Apabila kucing membenarkan anda kembali.',
   'settings.catSleep': 'Peringatan tidur (minit)',
   'settings.catSleepHint': 'Berapa lama kucing yang mengantuk bertahan sebelum mengunci.',
+
+  'previews.title': 'Pratonton',
+  'previews.name': 'Pratonton aplikasi yang sedang berjalan',
+  'previews.hint':
+    'Buka aplikasi yang berjalan pada komputer yang sama dengan pi-web, seperti pelayan pembangunan, dalam pelayar anda.',
+  'previews.access':
+    'Ia dibuka pada semua peranti anda, tetapi hanya dalam rangkaian Tailscale anda dan hanya apabila anda telah log masuk ke pi-web.',
+  'previews.localOnly':
+    'Ia hanya dibuka pada komputer tersebut. Peranti anda yang lain memerlukan Tailscale dan token akses.',
+  'previews.openNow': 'Dibuka sekarang',
+  'previews.empty': 'Belum ada pratonton. Masukkan port yang digunakan oleh aplikasi anda.',
+  'previews.port': 'Port',
+  'previews.add': 'Tambah',
+  'previews.untitled': 'Aplikasi pada port {port}',
+  'previews.running': 'Berjalan pada port {port}',
+  'previews.stopped': 'Tidak berjalan, port {port}',
+  'previews.open': 'Buka',
+  'previews.openNamed': 'Buka {name}',
+  'previews.close': 'Tutup',
+  'previews.closeNamed': 'Tutup {name}',
+  'previews.closeAll': 'Tutup semua',
+  'previews.errorOff': 'Pratonton dimatikan.',
+  'previews.errorBadPort': 'Masukkan port antara 1 hingga 65535.',
+  'previews.errorOwnPort': 'Port ini milik pi-web. Masukkan port aplikasi anda.',
+  'previews.errorNoPort': 'Terlalu banyak pratonton yang dibuka. Tutup satu dahulu.',
+  'previews.errorAddress': 'Tailscale tidak dapat memberikan alamat kepada aplikasi ini: {error}',
 
   'settings.mcpServers': 'Pelayan MCP',
   'settings.mcpIntro':
@@ -785,6 +869,7 @@ export default {
   'shortcuts.scrollBottom': 'Tatal ke bawah sekali',
   'shortcuts.noteOutsideInput': 'Di luar input',
   'shortcuts.noteInsideInput': 'Di dalam input',
+  'shortcuts.noteInSearch': 'Dalam carian sesi',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'Cipta PR',
@@ -864,6 +949,13 @@ export default {
   'version.sessionsStopped': 'Sesi berjalan yang akan dihentikan: {count}.',
   'version.sessionsUnknown':
     'Tidak dapat menyemak sesi berjalan. Mana-mana sesi yang sedang berjalan akan dihentikan.',
+  'version.terminalsEnded': 'Terminal terbuka yang akan ditamatkan: {count}.',
+  'version.terminalsUnknown':
+    'Tidak dapat menyemak terminal terbuka. Mana-mana terminal yang terbuka akan ditamatkan.',
+  'version.terminalOpened':
+    'Tidak dikemas kini: satu terminal telah dibuka sementara itu. Kemas kini sekali lagi untuk menamatkannya.',
+  'version.installedTerminalOpened':
+    '{version} telah dipasang, tetapi pi-web tidak dimulakan semula: satu terminal telah dibuka sementara itu. Memulakan semula akan menamatkannya.',
   'version.noService':
     'pi-web tidak berjalan sebagai perkhidmatan. Selepas dimulakan semula, ia kekal dimatikan sehingga anda memulakannya sekali lagi pada mesinnya.',
   'version.serviceUnknown':

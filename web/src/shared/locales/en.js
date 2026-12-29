@@ -270,6 +270,19 @@ export default {
   'diff.finishDrafts': 'Save or cancel the draft comments before submitting your review.',
   'diff.savedComments': 'Saved comments ({count})',
   'diff.truncated': 'The diff is too large to show every changed file.',
+  'diff.explainFile': 'Explain file',
+  'diff.explainLines': 'Explain marked lines',
+  'diff.explainHint':
+    'Mark line numbers to explain part of a file. Explain sends code to the model.',
+  'diff.explanation': 'Explanation',
+  'diff.lineExplanation': 'Explanation of marked lines',
+  'diff.explaining': 'Asking the model…',
+  'diff.explainTooLarge': 'Too much code to explain at once. Mark fewer lines and try again.',
+  'diff.explainUnavailable': 'This selection has no text, or the file may contain secrets.',
+  'diff.showExplanation': 'Show explanation',
+  'diff.explainFailed':
+    'Could not get an explanation. You can try again or change the model in Settings.',
+  'diff.explanationStale': 'The diff changed since this explanation was made.',
   'diff.collapseAll': 'Collapse all',
   'diff.expandAll': 'Expand all',
   'diff.collapseFile': 'Collapse file',
@@ -525,6 +538,41 @@ export default {
     '/reload cannot carry attachments. Remove them, or send them first.',
   'composer.reloaded': 'Reloaded: this session now uses the current settings of pi.',
   'composer.reloadBlocked': 'Wait for the current response to finish, then reload.',
+  'command.mode': 'Runs as a command.',
+  'command.modeShared': 'pi sees the output with your next message.',
+  'command.modeNotShared': 'pi does not see it.',
+  'command.sendAsMessage': 'Send as message',
+  'command.messageMode': 'Sends as a message. It does not run.',
+  'command.changeToCommand': 'Change to command',
+  'command.mayHaveRun': 'No answer came back. This may have run already: check first.',
+  'command.run': 'Run command',
+  'command.status': 'command running',
+  'command.running': 'Running…',
+  'command.stop': 'Stop command',
+  'command.stopShort': 'Stop',
+  'command.stopping': 'Stopping…',
+  'command.stopped': 'Stopped',
+  'command.stoppedBeforeStart': 'Stopped before it started',
+  'command.stopFailed': 'Could not stop the command: {error}',
+  'command.exitCode': 'Exit code {code}',
+  'command.failed': 'Could not run the command: {error}',
+  'command.noOutput': 'No output',
+  'command.notShared': 'pi does not see this',
+  'command.showEarlier': 'Show earlier lines ({count})',
+  'command.showAll': 'Show all output',
+  'command.showLess': 'Show less',
+  'command.truncated': 'Only the end of the output was kept.',
+  'command.truncatedWithPath': 'Only the end of the output was kept. All of it: {path}',
+  'command.truncatedWithError':
+    'Only the end of the output was kept. The rest could not be saved: {error}',
+  'command.noAttachments':
+    'A command cannot carry attachments. Remove them, or send it as a message.',
+  'command.alreadyRunning': 'A command is already running. Stop it first.',
+  'command.blockedCompacting': 'The context is being compacted. Run the command after that.',
+  'command.blockedExternal':
+    'This session is running in a terminal. Run the command there, or when that run ends.',
+  'command.needsUpdate': 'This machine needs a newer pi-web to run commands. Update it first.',
+  'command.blocksThis': 'A command is running. Stop it or wait for it to finish.',
   'composer.compactCannotCancel':
     'This pi version cannot cancel a compaction (it needs pi 0.85.0 or newer). It will finish on its own.',
   'composer.queuedBehindCompaction': 'Queued: your message sends when the compaction finishes.',
@@ -604,6 +652,11 @@ export default {
   'settings.showBtwHint':
     'Include the throwaway btw scratch-chats in the sessions list. Hidden by default.',
 
+  'settings.diffReview': 'Diff review',
+  'settings.explanationModel': 'Explanation model',
+  'settings.explanationModelHint':
+    'Explain only sends the displayed changes or marked lines when you ask. It never sends your chat.',
+  'settings.explanationChatModel': 'Chat model',
   'settings.sessionTitles': 'Session Titles',
   'settings.autoTitle': 'Auto-generate titles',
   'settings.autoTitleHint': 'Let pi-web name sessions automatically from the first message.',
@@ -673,6 +726,8 @@ export default {
   'settings.notifications': 'Notifications',
   'settings.notifyReady': 'Notify when a response is ready',
   'settings.notifyReadyHint': 'Plays a sound and shows a notification when chat completes.',
+  'settings.notifyAllMachines':
+    'Covers all your machines. Notifications from the others name the machine.',
   'settings.doneSound': 'Done sound',
   'settings.doneSoundHint': 'Sound played when a response is ready.',
 
@@ -689,6 +744,32 @@ export default {
   'settings.catWakeupHint': 'When the cat lets you back in.',
   'settings.catSleep': 'Sleep reminder (minutes)',
   'settings.catSleepHint': 'How long the sleepy cat stays before locking.',
+
+  'previews.title': 'Preview',
+  'previews.name': 'Preview of running apps',
+  'previews.hint':
+    'Open an app that runs on the same computer as pi-web, such as a dev server, in your browser.',
+  'previews.access':
+    'It opens on all your devices, but only inside your Tailscale network and only when signed in to pi-web.',
+  'previews.localOnly':
+    'It opens only on that computer. Your other devices need Tailscale and an access token.',
+  'previews.openNow': 'Open now',
+  'previews.empty': 'No preview yet. Enter the port your app runs on.',
+  'previews.port': 'Port',
+  'previews.add': 'Add',
+  'previews.untitled': 'App on port {port}',
+  'previews.running': 'Running on port {port}',
+  'previews.stopped': 'Not running, port {port}',
+  'previews.open': 'Open',
+  'previews.openNamed': 'Open {name}',
+  'previews.close': 'Close',
+  'previews.closeNamed': 'Close {name}',
+  'previews.closeAll': 'Close all',
+  'previews.errorOff': 'Previews are turned off.',
+  'previews.errorBadPort': 'Enter a port between 1 and 65535.',
+  'previews.errorOwnPort': 'This port belongs to pi-web. Enter the port of your app.',
+  'previews.errorNoPort': 'Too many previews are open. Close one first.',
+  'previews.errorAddress': 'Tailscale could not give this app an address: {error}',
 
   'settings.mcpServers': 'MCP Servers',
   'settings.mcpIntro':
@@ -774,6 +855,7 @@ export default {
   'shortcuts.scrollBottom': 'Scroll to bottom',
   'shortcuts.noteOutsideInput': 'Outside input',
   'shortcuts.noteInsideInput': 'Inside input',
+  'shortcuts.noteInSearch': 'In session search',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'Create PR',
@@ -853,6 +935,12 @@ export default {
   'version.sessionsStopped': 'Running sessions that will be stopped: {count}.',
   'version.sessionsUnknown':
     'Could not check for running sessions. Any that are running will be stopped.',
+  'version.terminalsEnded': 'Open terminals that will be ended: {count}.',
+  'version.terminalsUnknown':
+    'Could not check for open terminals. Any that are open will be ended.',
+  'version.terminalOpened': 'Not updated: a terminal was opened meanwhile. Update again to end it.',
+  'version.installedTerminalOpened':
+    '{version} is installed, but pi-web was not restarted: a terminal was opened meanwhile. Restarting ends it.',
   'version.noService':
     'pi-web does not run as a service. After the restart it stays off until you start it again on its machine.',
   'version.serviceUnknown':

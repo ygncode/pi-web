@@ -3,8 +3,12 @@ import { tick } from 'svelte';
 import { render, cleanup, fireEvent, waitFor } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import ShortcutsModal from './ShortcutsModal.svelte';
+import { pirc, resetMachines, setMachines } from '../machines/machines.test-helpers.js';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  resetMachines();
+});
 
 describe('ShortcutsModal (over FullScreenSheet)', () => {
   it('renders the sheet dialog with all shortcut groups when open', async () => {
@@ -30,6 +34,17 @@ describe('ShortcutsModal (over FullScreenSheet)', () => {
     await tick();
     expect(document.querySelectorAll('.shortcuts-item').length).toBe(0);
     expect(document.querySelector('.shortcuts-empty-state')).toBeTruthy();
+  });
+
+  it('lists the machine shortcuts only when a machine has been added', async () => {
+    render(ShortcutsModal, { props: { open: true } });
+    await tick();
+    const panel = document.querySelector('.pi-sheet-panel');
+    expect(panel.textContent).not.toContain('machine');
+    setMachines([pirc]);
+    await tick();
+    expect(panel.textContent).toContain('Switch machine');
+    expect(panel.textContent).toContain('Add machine');
   });
 
   it('closes (unmounts the sheet) on Escape', async () => {

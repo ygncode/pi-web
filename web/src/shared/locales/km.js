@@ -268,6 +268,20 @@ export default {
   'diff.finishDrafts': 'សូមរក្សាទុក ឬបោះបង់មតិយោបល់ព្រាង មុនពេលដាក់ស្នើការត្រួតពិនិត្យរបស់អ្នក។',
   'diff.savedComments': 'មតិយោបល់ដែលបានរក្សាទុក ({count})',
   'diff.truncated': 'Diff ធំពេក មិនអាចបង្ហាញឯកសារដែលបានផ្លាស់ប្ដូរទាំងអស់បានទេ។',
+  'diff.explainFile': 'ពន្យល់ឯកសារ',
+  'diff.explainLines': 'ពន្យល់បន្ទាត់ដែលបានសម្គាល់',
+  'diff.explainHint':
+    'សម្គាល់លេខបន្ទាត់ ដើម្បីពន្យល់ផ្នែកណាមួយនៃឯកសារ។ ការពន្យល់នឹងផ្ញើកូដទៅម៉ូដែល។',
+  'diff.explanation': 'ការពន្យល់',
+  'diff.lineExplanation': 'ការពន្យល់អំពីបន្ទាត់ដែលបានសម្គាល់',
+  'diff.explaining': 'កំពុងសួរម៉ូដែល…',
+  'diff.explainTooLarge':
+    'កូដច្រើនពេក មិនអាចពន្យល់ក្នុងពេលតែមួយបានទេ។ សូមសម្គាល់បន្ទាត់ឱ្យតិចជាងនេះ រួចព្យាយាមម្ដងទៀត។',
+  'diff.explainUnavailable': 'ផ្នែកដែលបានជ្រើសនេះគ្មានអត្ថបទ ឬឯកសារអាចមានព័ត៌មានសម្ងាត់។',
+  'diff.showExplanation': 'បង្ហាញការពន្យល់',
+  'diff.explainFailed':
+    'មិនអាចទទួលបានការពន្យល់ទេ។ អ្នកអាចព្យាយាមម្ដងទៀត ឬប្ដូរម៉ូដែលនៅក្នុងការកំណត់។',
+  'diff.explanationStale': 'Diff បានផ្លាស់ប្ដូរ តាំងពីពេលបង្កើតការពន្យល់នេះ។',
   'diff.collapseAll': 'បង្រួមទាំងអស់',
   'diff.expandAll': 'ពង្រីកទាំងអស់',
   'diff.collapseFile': 'បង្រួមឯកសារ',
@@ -524,6 +538,41 @@ export default {
     '/reload មិនអាចភ្ជាប់ឯកសារភ្ជាប់បានទេ។ សូមលុបវាចេញ ឬផ្ញើវាជាមុនសិន។',
   'composer.reloaded': 'បានផ្ទុកឡើងវិញ៖ វគ្គនេះឥឡូវប្រើការកំណត់បច្ចុប្បន្នរបស់ pi។',
   'composer.reloadBlocked': 'រង់ចាំឱ្យការឆ្លើយតបបច្ចុប្បន្នបញ្ចប់ រួចផ្ទុកឡើងវិញ។',
+  'command.mode': 'ដំណើរការជាពាក្យបញ្ជា។',
+  'command.modeShared': 'pi នឹងឃើញលទ្ធផលជាមួយសារបន្ទាប់របស់អ្នក។',
+  'command.modeNotShared': 'pi មិនឃើញវាទេ។',
+  'command.sendAsMessage': 'ផ្ញើជាសារ',
+  'command.messageMode': 'ផ្ញើជាសារ។ វាមិនដំណើរការទេ។',
+  'command.changeToCommand': 'ប្តូរទៅជាពាក្យបញ្ជា',
+  'command.mayHaveRun': 'មិនបានទទួលចម្លើយមកវិញទេ។ វាអាចបានដំណើរការរួចហើយ៖ សូមពិនិត្យមើលជាមុនសិន។',
+  'command.run': 'ដំណើរការពាក្យបញ្ជា',
+  'command.status': 'ពាក្យបញ្ជាកំពុងដំណើរការ',
+  'command.running': 'កំពុងដំណើរការ…',
+  'command.stop': 'បញ្ឈប់ពាក្យបញ្ជា',
+  'command.stopShort': 'បញ្ឈប់',
+  'command.stopping': 'កំពុងបញ្ឈប់…',
+  'command.stopped': 'បានបញ្ឈប់',
+  'command.stoppedBeforeStart': 'បានបញ្ឈប់មុនពេលចាប់ផ្តើម',
+  'command.stopFailed': 'មិនអាចបញ្ឈប់ពាក្យបញ្ជាបានទេ៖ {error}',
+  'command.exitCode': 'កូដចេញ {code}',
+  'command.failed': 'មិនអាចដំណើរការពាក្យបញ្ជាបានទេ៖ {error}',
+  'command.noOutput': 'គ្មានលទ្ធផល',
+  'command.notShared': 'pi មិនឃើញវាទេ',
+  'command.showEarlier': 'បង្ហាញបន្ទាត់មុនៗ ({count})',
+  'command.showAll': 'បង្ហាញលទ្ធផលទាំងអស់',
+  'command.showLess': 'បង្ហាញតិចជាងមុន',
+  'command.truncated': 'បានរក្សាទុកតែផ្នែកចុងក្រោយនៃលទ្ធផលប៉ុណ្ណោះ។',
+  'command.truncatedWithPath': 'បានរក្សាទុកតែផ្នែកចុងក្រោយនៃលទ្ធផលប៉ុណ្ណោះ។ លទ្ធផលទាំងអស់៖ {path}',
+  'command.truncatedWithError':
+    'បានរក្សាទុកតែផ្នែកចុងក្រោយនៃលទ្ធផលប៉ុណ្ណោះ។ មិនអាចរក្សាទុកផ្នែកដែលនៅសល់បានទេ៖ {error}',
+  'command.noAttachments': 'ពាក្យបញ្ជាមិនអាចមានឯកសារភ្ជាប់បានទេ។ សូមដកឯកសារភ្ជាប់ចេញ ឬផ្ញើវាជាសារ។',
+  'command.alreadyRunning': 'មានពាក្យបញ្ជាមួយកំពុងដំណើរការរួចហើយ។ សូមបញ្ឈប់វាជាមុនសិន។',
+  'command.blockedCompacting': 'កំពុងបង្រួមបរិបទ។ សូមដំណើរការពាក្យបញ្ជាបន្ទាប់ពីបង្រួមរួច។',
+  'command.blockedExternal':
+    'សម័យនេះកំពុងដំណើរការក្នុងទែមីណាល់។ សូមដំណើរការពាក្យបញ្ជានៅទីនោះ ឬនៅពេលដំណើរការនោះបញ្ចប់។',
+  'command.needsUpdate':
+    'ម៉ាស៊ីននេះត្រូវការ pi-web កំណែថ្មីជាងនេះ ដើម្បីដំណើរការពាក្យបញ្ជា។ សូមធ្វើបច្ចុប្បន្នភាពវាជាមុនសិន។',
+  'command.blocksThis': 'ពាក្យបញ្ជាមួយកំពុងដំណើរការ។ សូមបញ្ឈប់វា ឬរង់ចាំឱ្យវាបញ្ចប់។',
   'composer.compactCannotCancel':
     'កំណែ pi នេះមិនអាចបោះបង់ការបង្រួមបានទេ (ត្រូវការ pi 0.85.0 ឬថ្មីជាងនេះ)។ វានឹងបញ្ចប់ដោយខ្លួនឯង។',
   'composer.queuedBehindCompaction': 'បានដាក់ក្នុងជួរ៖ សាររបស់អ្នកនឹងត្រូវផ្ញើពេលការបង្រួមបញ្ចប់។',
@@ -603,6 +652,11 @@ export default {
   'settings.showBtw': 'បង្ហាញការជជែក btw ក្នុងបញ្ជី',
   'settings.showBtwHint': 'រួមបញ្ចូលការជជែកព្រាង btw ប្រើម្ដងក្នុងបញ្ជីវគ្គ។ លាក់តាមលំនាំដើម។',
 
+  'settings.diffReview': 'ការត្រួតពិនិត្យ diff',
+  'settings.explanationModel': 'ម៉ូដែលសម្រាប់ការពន្យល់',
+  'settings.explanationModelHint':
+    'មុខងារពន្យល់ផ្ញើតែការផ្លាស់ប្ដូរដែលបង្ហាញ ឬបន្ទាត់ដែលបានសម្គាល់ប៉ុណ្ណោះ នៅពេលអ្នកស្នើសុំ។ វាមិនដែលផ្ញើការជជែករបស់អ្នកឡើយ។',
+  'settings.explanationChatModel': 'ម៉ូដែលជជែក',
   'settings.sessionTitles': 'ចំណងជើងវគ្គ',
   'settings.autoTitle': 'បង្កើតចំណងជើងស្វ័យប្រវត្តិ',
   'settings.autoTitleHint': 'អនុញ្ញាតឱ្យ pi-web ដាក់ឈ្មោះវគ្គស្វ័យប្រវត្តិពីសារដំបូង។',
@@ -672,6 +726,8 @@ export default {
   'settings.notifications': 'ការជូនដំណឹង',
   'settings.notifyReady': 'ជូនដំណឹងពេលការឆ្លើយតបរួចរាល់',
   'settings.notifyReadyHint': 'ចាក់សំឡេង និងបង្ហាញការជូនដំណឹងពេលការជជែកបញ្ចប់។',
+  'settings.notifyAllMachines':
+    'គ្របដណ្ដប់ម៉ាស៊ីនទាំងអស់របស់អ្នក។ ការជូនដំណឹងពីម៉ាស៊ីនផ្សេងទៀតនឹងបង្ហាញឈ្មោះម៉ាស៊ីននោះ។',
   'settings.doneSound': 'សំឡេងបញ្ចប់',
   'settings.doneSoundHint': 'សំឡេងដែលចាក់ពេលការឆ្លើយតបរួចរាល់។',
 
@@ -688,6 +744,32 @@ export default {
   'settings.catWakeupHint': 'ពេលឆ្មាអនុញ្ញាតឱ្យអ្នកត្រឡប់មកវិញ។',
   'settings.catSleep': 'ការរំលឹកគេង (នាទី)',
   'settings.catSleepHint': 'ឆ្មាងងុយគេងនៅរយៈពេលប៉ុន្មានមុនពេលចាក់សោ។',
+
+  'previews.title': 'មើលជាមុន',
+  'previews.name': 'ការមើលជាមុននៃកម្មវិធីដែលកំពុងដំណើរការ',
+  'previews.hint':
+    'បើកកម្មវិធីដែលដំណើរការនៅលើកុំព្យូទ័រតែមួយជាមួយ pi-web ដូចជា dev server នៅក្នុងកម្មវិធីរុករករបស់អ្នក។',
+  'previews.access':
+    'វាបើកបាននៅលើឧបករណ៍ទាំងអស់របស់អ្នក ប៉ុន្តែតែនៅក្នុងបណ្ដាញ Tailscale របស់អ្នក និងតែពេលដែលបានចូល pi-web ប៉ុណ្ណោះ។',
+  'previews.localOnly':
+    'វាបើកបានតែនៅលើកុំព្យូទ័រនោះប៉ុណ្ណោះ។ ឧបករណ៍ផ្សេងទៀតរបស់អ្នកត្រូវការ Tailscale និងថូខឹនចូលប្រើ។',
+  'previews.openNow': 'កំពុងបើក',
+  'previews.empty': 'មិនទាន់មានការមើលជាមុនទេ។ បញ្ចូលច្រកដែលកម្មវិធីរបស់អ្នកដំណើរការ។',
+  'previews.port': 'ច្រក',
+  'previews.add': 'បន្ថែម',
+  'previews.untitled': 'កម្មវិធីនៅលើច្រក {port}',
+  'previews.running': 'កំពុងដំណើរការនៅលើច្រក {port}',
+  'previews.stopped': 'មិនដំណើរការ ច្រក {port}',
+  'previews.open': 'បើក',
+  'previews.openNamed': 'បើក {name}',
+  'previews.close': 'បិទ',
+  'previews.closeNamed': 'បិទ {name}',
+  'previews.closeAll': 'បិទទាំងអស់',
+  'previews.errorOff': 'ការមើលជាមុនត្រូវបានបិទ។',
+  'previews.errorBadPort': 'បញ្ចូលច្រកចន្លោះពី 1 ដល់ 65535។',
+  'previews.errorOwnPort': 'ច្រកនេះជារបស់ pi-web។ បញ្ចូលច្រកនៃកម្មវិធីរបស់អ្នក។',
+  'previews.errorNoPort': 'មានការមើលជាមុនបើកច្រើនពេក។ សូមបិទមួយជាមុនសិន។',
+  'previews.errorAddress': 'Tailscale មិនអាចផ្ដល់អាសយដ្ឋានឱ្យកម្មវិធីនេះបានទេ៖ {error}',
 
   'settings.mcpServers': 'ម៉ាស៊ីនមេ MCP',
   'settings.mcpIntro':
@@ -776,6 +858,7 @@ export default {
   'shortcuts.scrollBottom': 'រំកិលទៅក្រោមគេ',
   'shortcuts.noteOutsideInput': 'ក្រៅប្រអប់បញ្ចូល',
   'shortcuts.noteInsideInput': 'ក្នុងប្រអប់បញ្ចូល',
+  'shortcuts.noteInSearch': 'ក្នុងការស្វែងរកវគ្គ',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'បង្កើត PR',
@@ -855,6 +938,13 @@ export default {
   'version.sessionsStopped': 'សម័យកំពុងដំណើរការដែលនឹងត្រូវបញ្ឈប់៖ {count}។',
   'version.sessionsUnknown':
     'មិនអាចពិនិត្យរកសម័យកំពុងដំណើរការបានទេ។ សម័យណាដែលកំពុងដំណើរការនឹងត្រូវបញ្ឈប់។',
+  'version.terminalsEnded': 'ស្ថានីយបញ្ជាដែលបើកនៅ ហើយនឹងត្រូវបញ្ចប់៖ {count}។',
+  'version.terminalsUnknown':
+    'មិនអាចពិនិត្យរកស្ថានីយបញ្ជាដែលបើកនៅបានទេ។ ស្ថានីយបញ្ជាណាដែលបើកនៅនឹងត្រូវបញ្ចប់។',
+  'version.terminalOpened':
+    'មិនបានអាប់ដេតទេ៖ មានស្ថានីយបញ្ជាមួយត្រូវបានបើកក្នុងអំឡុងពេលនោះ។ អាប់ដេតម្ដងទៀតដើម្បីបញ្ចប់វា។',
+  'version.installedTerminalOpened':
+    'បានដំឡើង {version} ហើយ ប៉ុន្តែ pi-web មិនត្រូវបានចាប់ផ្ដើមឡើងវិញទេ៖ មានស្ថានីយបញ្ជាមួយត្រូវបានបើកក្នុងអំឡុងពេលនោះ។ ការចាប់ផ្ដើមឡើងវិញនឹងបញ្ចប់វា។',
   'version.noService':
     'pi-web មិនដំណើរការជាសេវាកម្មទេ។ ក្រោយការចាប់ផ្ដើមឡើងវិញ វានឹងនៅបិទ រហូតដល់អ្នកចាប់ផ្ដើមវាម្ដងទៀតនៅលើម៉ាស៊ីនរបស់វា។',
   'version.serviceUnknown':

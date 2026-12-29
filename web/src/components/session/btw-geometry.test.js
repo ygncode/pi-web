@@ -128,6 +128,30 @@ describe('btw geometry', () => {
     expect(saveGeometry).toHaveBeenCalledWith({ width: 420, height: 260 });
   });
 
+  it('does not save the height the on-screen keyboard leaves, also when it opens before the frame', () => {
+    const dom = new JSDOM('<body><div id="root"></div></body>');
+    const root = dom.window.document.getElementById('root');
+    Object.defineProperty(root, 'offsetWidth', { value: 340 });
+    Object.defineProperty(root, 'offsetHeight', { value: 314 });
+    const saveGeometry = vi.fn();
+    const frames = [];
+    let resized;
+    class ResizeObserver {
+      constructor(callback) {
+        resized = callback;
+      }
+      observe() {}
+    }
+    persistBtwResize(root, {
+      windowImpl: { ResizeObserver, requestAnimationFrame: (callback) => frames.push(callback) },
+      saveGeometry,
+    });
+    resized();
+    dom.window.document.documentElement.classList.add('pi-keyboard-open');
+    frames.forEach((run) => run());
+    expect(saveGeometry).not.toHaveBeenCalled();
+  });
+
   it('does not save the size of a window that is no longer shown', () => {
     const saveGeometry = vi.fn();
     let resized;
