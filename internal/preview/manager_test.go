@@ -30,6 +30,7 @@ func testManager(t *testing.T, path string, n *tailnet) *Manager {
 	m := NewManager(Config{
 		Path: path, OwnPorts: []int{31415},
 		SignedIn: func(*http.Request) bool { return true },
+		IsToken:  func(string) bool { return false },
 		Publish:  n.publish, Unpublish: n.unpublish,
 	})
 	t.Cleanup(func() { m.Shutdown(context.Background()) })

@@ -30,7 +30,7 @@ func testProxy(appPort int) *proxy {
 	return newProxy(appPort, []string{previewHost}, []string{"https://mini.example.ts.net:31415"}, func(r *http.Request) bool {
 		cookie, err := r.Cookie(auth.TokenCookieName)
 		return err == nil && cookie.Value == "dummy"
-	})
+	}, func(value string) bool { return value == "dummy-token" })
 }
 
 func previewRequest(method, path string) *http.Request {
@@ -67,6 +67,17 @@ func TestAppNeverSeesPiWebsCredentials(t *testing.T) {
 	}
 	if got.Header.Get("Authorization") != "Bearer the-apps-own" || got.URL.RawQuery != "token=the-apps-own" {
 		t.Error("the app's own sign-in was changed")
+	}
+}
+
+func TestPiWebsTokenIsRemovedWhereverItIs(t *testing.T) {
+	var got *http.Request
+	port := startApp(t, func(_ http.ResponseWriter, r *http.Request) { got = r })
+	r := previewRequest(http.MethodGet, "/?a=1&token=app&token=dummy-token")
+	r.Header.Set("Authorization", "bearer  dummy-token")
+	testProxy(port).ServeHTTP(httptest.NewRecorder(), r)
+	if got.URL.RawQuery != "a=1" || got.Header.Get("Authorization") != "" {
+		t.Fatalf("query = %q, Authorization = %q", got.URL.RawQuery, got.Header.Get("Authorization"))
 	}
 }
 

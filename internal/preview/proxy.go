@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httputil"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -22,15 +23,17 @@ type proxy struct {
 	hosts          map[string]bool // the Host headers that lead here
 	frameAncestors string
 	signedIn       func(*http.Request) bool
+	isToken        func(string) bool
 	forward        *httputil.ReverseProxy
 }
 
-func newProxy(appPort int, hosts []string, frameAncestors []string, signedIn func(*http.Request) bool) *proxy {
+func newProxy(appPort int, hosts []string, frameAncestors []string, signedIn func(*http.Request) bool, isToken func(string) bool) *proxy {
 	p := &proxy{
 		appPort:        appPort,
 		hosts:          make(map[string]bool),
 		frameAncestors: strings.Join(append([]string{"frame-ancestors 'self'"}, frameAncestors...), " "),
 		signedIn:       signedIn,
+		isToken:        isToken,
 	}
 	for _, host := range hosts {
 		p.hosts[strings.ToLower(host)] = true
@@ -122,7 +125,16 @@ func (p *proxy) rewriteRequest(r *httputil.ProxyRequest) {
 			delete(r.Out.Header, name)
 		}
 	}
+	// Apps use Authorization and ?token= for themselves, as Vite's live reload
+	// does, so only pi-web's own token is removed from those.
 	r.Out.Header.Del("X-Pi-Token")
+	if _, credentials, _ := strings.Cut(r.In.Header.Get("Authorization"), " "); p.isToken(strings.TrimSpace(credentials)) {
+		r.Out.Header.Del("Authorization")
+	}
+	if query := r.In.URL.Query(); slices.ContainsFunc(query["token"], p.isToken) {
+		query.Del("token")
+		r.Out.URL.RawQuery = query.Encode()
+	}
 
 	var cookies []string
 	for _, line := range r.In.Header.Values("Cookie") {

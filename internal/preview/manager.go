@@ -51,9 +51,10 @@ type Config struct {
 	OwnPorts []int
 	// FrameAncestors are the origins of pi-web's pages.
 	FrameAncestors []string
-	// SignedIn must look at the cookie only: apps use ?token= and Authorization
-	// for themselves, and Vite's live reload does.
+	// SignedIn decides who may open a preview, see SignedInBy.
 	SignedIn func(*http.Request) bool
+	// IsToken recognizes pi-web's token, which must not reach an app, see TokenOf.
+	IsToken func(string) bool
 	// Publish makes a port of this computer reachable inside the tailnet and
 	// returns its address; Unpublish takes it back. Both nil without a token.
 	Publish   func(ctx context.Context, port int) (string, error)
@@ -240,7 +241,7 @@ func (m *Manager) start(ctx context.Context, preview Preview) (Preview, error) {
 	// Ending this context also ends open WebSockets, which Server.Close leaves.
 	serving, cancel := context.WithCancel(context.Background())
 	s := &served{Preview: preview, listener: listener, cancel: cancel, server: &http.Server{
-		Handler:           newProxy(preview.AppPort, hosts, m.config.FrameAncestors, m.config.SignedIn),
+		Handler:           newProxy(preview.AppPort, hosts, m.config.FrameAncestors, m.config.SignedIn, m.config.IsToken),
 		ReadHeaderTimeout: 10 * time.Second,
 		BaseContext:       func(net.Listener) context.Context { return serving },
 	}}
