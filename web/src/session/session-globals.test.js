@@ -54,7 +54,7 @@ describe('setupSessionGlobals — keyboard shortcuts', () => {
     setSessionPaletteApi(null);
   });
 
-  it('plays the done sound for a finished response but not for a compaction', () => {
+  it('plays the done sound for a finished response but not for a compaction', async () => {
     localStorage.setItem('pi-share:v1:notify-on-done', 'true');
     const played = [];
     const OriginalAudio = window.Audio;
@@ -67,7 +67,7 @@ describe('setupSessionGlobals — keyboard shortcuts', () => {
       expect(played).toEqual([]);
 
       window.dispatchEvent(new CustomEvent('pi-worker-done', { detail: {} }));
-      expect(played).toHaveLength(1);
+      await vi.waitFor(() => expect(played).toHaveLength(1));
     } finally {
       window.Audio = OriginalAudio;
       localStorage.removeItem('pi-share:v1:notify-on-done');
@@ -173,7 +173,7 @@ describe('setupSessionGlobals across session pages', () => {
     }
   });
 
-  it('announces only a run of its own session on its own machine', () => {
+  it('announces only a run of its own session on its own machine', async () => {
     localStorage.setItem('pi-share:v1:notify-on-done', 'true');
     const play = vi.fn(() => Promise.resolve());
     vi.stubGlobal('Audio', function () {
@@ -184,9 +184,10 @@ describe('setupSessionGlobals across session pages', () => {
     try {
       finish({ sessionId: 's.jsonl', machineId: 'pirc' });
       finish({ sessionId: 'other.jsonl', machineId: '' });
+      await new Promise((resolve) => setTimeout(resolve));
       expect(play).not.toHaveBeenCalled();
       finish({ sessionId: 's.jsonl', machineId: '' });
-      expect(play).toHaveBeenCalledOnce();
+      await vi.waitFor(() => expect(play).toHaveBeenCalledOnce());
     } finally {
       vi.unstubAllGlobals();
       localStorage.removeItem('pi-share:v1:notify-on-done');

@@ -222,6 +222,27 @@ iOS and iPadOS lay the keyboard over the page: the layout viewport and `100vh` k
 
 The rules are in the "On-screen keyboard" section at the end of `session.css` and apply at every width. The breakpoint at 900px says nothing about the keyboard: an iPad in landscape gets the desktop layout. A new `position: fixed` element that sits at the bottom or holds a text field belongs in that section. Pinch zoom never sets the class.
 
+### Done sound and notification
+
+A finished run is announced once per device: by the session's page with the done sound, or by
+the notification of a push, which has a sound of its own. For every push the service worker
+(`sw.js`) asks all open pages, and `web/src/session/done-cue.js` on the session's page
+answers. It cannot use `WindowClient.url`: that stays the address the page was loaded with
+while the app moves between sessions.
+
+| The user | Notification | Page |
+|---|---|---|
+| Looks at the session: visible, in front, right session and machine | No | Sound |
+| Has it open elsewhere, or looks at something else | Yes | Silent |
+| Has several windows, one of them as in the first row | No | Sound in that one |
+| Gets a scheduled run | Always | Silent |
+| Has no push on this device, or none came within 5 seconds | No | Sound, and a page notification while hidden |
+
+- Each device decides for itself; the server sends every push to all of them.
+- An open btw window counts as looking at its session. It has no sound.
+- No answer within 500 ms means that nobody looks: one notification too many is better than a lost one. While the user moves on, the address already differs, so the page they leave does not count.
+- The app badge is set only while no page is in front.
+
 ### Focus when a session opens
 
 `focusOpenedSession()` in `web/src/session/open-focus.js` runs once for every session page, however it was opened:

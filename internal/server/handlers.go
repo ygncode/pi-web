@@ -115,7 +115,8 @@ func (s *Server) handleApiForkSession(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	id, err := sessions.ForkSessionFile(s.sessionsDir, resolved.Path, body.EntryID, s.now)
+	// Its last message is a copy, not a response that just became ready.
+	id, err := sessions.ForkSessionFile(s.sessionsDir, resolved.Path, body.EntryID, s.now, s.noteOwnWrite)
 	if err != nil {
 		writeJSONError(w, http.StatusInternalServerError, err.Error())
 		return
@@ -164,7 +165,8 @@ func (s *Server) handleApiCloneSession(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	id, err := sessions.CloneSessionFile(s.sessionsDir, resolved.Path, leafID, s.now)
+	// Its last message is a copy, not a response that just became ready.
+	id, err := sessions.CloneSessionFile(s.sessionsDir, resolved.Path, leafID, s.now, s.noteOwnWrite)
 	if err != nil {
 		writeJSONError(w, http.StatusInternalServerError, err.Error())
 		return

@@ -135,6 +135,12 @@ func (s *Server) notifyResponseDone(sessionID string) {
 		return
 	}
 	s.startTask(func(context.Context) {
+		// Writing the file of a new session counts as running for a moment.
+		if s.cache != nil {
+			if resolved, err := s.cache.Resolve(s.sessionsDir, sessionID); err == nil && !hasMessage(resolved.Session) {
+				return
+			}
+		}
 		s.runEnds.add(runEnd{SessionID: sessionID})
 		s.push.NotifyDone(sessionID)
 	})
