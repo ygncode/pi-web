@@ -366,6 +366,36 @@ export default {
   'sidebar.scratchpad': 'Notizblock',
   'sidebar.annotations': 'Anmerkungen',
   'sidebar.artifacts': 'Artefakte',
+
+  'projectFiles.title': 'Dateien',
+  'projectFiles.all': 'Alle Dateien',
+  'projectFiles.changes': 'Änderungen',
+  'projectFiles.changedFiles': 'Geänderte Dateien',
+  'projectFiles.root': 'Sitzungsordner',
+  'projectFiles.search': 'Dateinamen und Pfade durchsuchen',
+  'projectFiles.results': 'Suchergebnisse',
+  'projectFiles.ignored': 'Ignorierte Dateien anzeigen',
+  'projectFiles.refresh': 'Dateien aktualisieren',
+  'projectFiles.review': 'Diff prüfen',
+  'projectFiles.preview': 'Schreibgeschützter Dateiinhalt',
+  'projectFiles.loading': 'Dateien werden geladen…',
+  'projectFiles.limited':
+    'Es werden nur einige Dateien angezeigt. Öffne einen Ordner oder grenze deine Suche ein.',
+  'projectFiles.noMatches': 'Keine passenden Dateien.',
+  'projectFiles.emptyFolder': 'In diesem Ordner gibt es keine Dateien zum Anzeigen.',
+  'projectFiles.emptyFile': 'Diese Datei ist leer.',
+  'projectFiles.listError':
+    'Dateien konnten nicht aufgelistet werden. Versuche, die Ansicht zu aktualisieren.',
+  'projectFiles.previewError':
+    'Diese Datei konnte nicht geöffnet werden. Möglicherweise wurde sie verschoben oder entfernt.',
+  'projectFiles.deleted':
+    'Diese Datei wurde gelöscht. Prüfe den Diff, um zu sehen, was entfernt wurde.',
+  'projectFiles.large': 'Für Dateien über 1 MiB ist keine Vorschau möglich.',
+  'projectFiles.binary': 'Diese Datei ist kein UTF-8-Text, daher ist keine Vorschau möglich.',
+  'projectFiles.sensitive':
+    'Diese Datei enthält möglicherweise Zugangsdaten, daher wird ihr Inhalt nicht angezeigt.',
+  'projectFiles.modified': 'Geändert',
+  'projectFiles.conflict': 'Konflikt',
   'sidebar.howArtifactsWork': 'Wie Artefakte funktionieren',
   'sidebar.expandPanel': 'Panel erweitern',
   'sidebar.hidePanel': 'Panel ausblenden',
