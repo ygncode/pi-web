@@ -4,6 +4,7 @@ import { render, cleanup, fireEvent } from '@testing-library/svelte';
 import LanguageSettings from './LanguageSettings.svelte';
 import { configureSettingsSync, resetSettingsSyncForTests } from '../../shared/settings-store.js';
 import { resetI18n } from '../../shared/i18n.js';
+import { reloadIfLanguageChanged } from '../../shared/settings-live.js';
 
 const realLocation = window.location;
 let reload;
@@ -107,6 +108,45 @@ describe('LanguageSettings', () => {
     expect(
       container.querySelector('[data-custom-languages-status]').classList.contains('is-error'),
     ).toBe(true);
+  });
+
+  // The server announces the change before it answers the save.
+  const announced = (body) =>
+    reloadIfLanguageChanged(body, {
+      windowImpl: window,
+      mounted: { locale: 'en', customLanguages: 'before' },
+    });
+
+  it.each(saveActions)(
+    '%s waits for the answer when the change is announced first',
+    async (_name, act, body) => {
+      const { pending } = deferredFetch();
+      const { container } = render(LanguageSettings);
+      await act(container);
+      await flush();
+      announced(body);
+      await flush();
+      expect(reload).not.toHaveBeenCalled();
+
+      pending[0].resolve(okResponse(body));
+      await flush();
+      expect(reload).toHaveBeenCalledTimes(1);
+      expect(statusText(container)).toBe('');
+    },
+  );
+
+  it('still reloads for an announced change when the answer is lost, and for later ones', async () => {
+    const [, act, body] = saveActions[0];
+    const { pending } = deferredFetch();
+    const { container } = render(LanguageSettings);
+    await act(container);
+    await flush();
+    announced(body);
+    pending[0].reject(new Error('offline'));
+    await flush();
+    expect(reload).toHaveBeenCalledTimes(1);
+    announced(body);
+    expect(reload).toHaveBeenCalledTimes(2);
   });
 
   it('puts the picker back on the mounted locale when saving fails', async () => {

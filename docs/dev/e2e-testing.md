@@ -448,7 +448,12 @@ before you read a change in duration as a speed-up or a regression.
    when it turns idle, and the server refuses to archive or delete it (409).
    Use `writeIdleSession` unless the test is about that running state.
 
-6. Playwright cannot open an on-screen keyboard. `fakeVisualViewport(page)` (before
+6. A list that every client of a server shows (schedules, sidebar projects) changes
+   when another test adds or removes a row. The rows below move, and a click whose press
+   and release land on different elements is lost; a unique name does not help. Import
+   `testWithOwnServer` from `../lib/test` instead of `test`: it has the same fixtures, on
+   a server of its own per test.
+7. Playwright cannot open an on-screen keyboard. `fakeVisualViewport(page)` (before
    `goto`) and `setVisualViewport(page, { height, offsetTop, scale })` from
    `e2e/lib/keyboard.ts` report one to the page the way iOS does, so the real
    handler runs. Setting `--viewport-height` by hand would skip it.
