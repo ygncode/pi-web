@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { test, expect, collapseScratchpad } from "../lib/test";
+import { test, expect, collapseScratchpad, isMobileLayout } from "../lib/test";
 import { hold } from "../lib/hold";
 import { api, removeServer, seedSession, signIn, startQuietServer } from "../lib/machines";
 import { startServer, type StartedServer } from "../lib/server";
@@ -131,6 +131,28 @@ test("says so when the app cannot be loaded, and tries again", async ({ page }) 
   await expect(logo(page)).toHaveCount(0);
 });
 
+test("counts only errors of pi-web's own scripts", async ({ page }) => {
+  const message = logo(page).locator(".start-logo-message");
+  let script = "";
+  await page.route(/\/assets\/app-/, (route) =>
+    script ? route.fulfill({ contentType: "text/javascript", body: script }) : undefined,
+  );
+  await open(page);
+  await expect(logo(page).locator(".start-logo-mark")).toBeVisible();
+  const seen = page.waitForEvent("pageerror");
+  await page.evaluate(() => {
+    const extension = document.createElement("script");
+    extension.textContent = "throw new Error('from a browser extension')";
+    document.head.append(extension);
+  });
+  await seen;
+  await expect(message).toBeEmpty();
+
+  script = "throw new Error('from pi-web')";
+  await open(page);
+  await expect(message).toContainText("pi-web could not start");
+});
+
 test("says it in the language of the last start", async ({ page, browser }) => {
   await api(server, TOKEN, "/api/settings", { body: { settings: { "pi-web:v1:locale": "de" } } });
   await open(page);
@@ -175,6 +197,69 @@ test("is the only loading sign of a slow session, and lets the page be used", as
   await expect(page.locator("#messages")).toContainText("session");
   await expect(logo(page)).toHaveCount(0);
 });
+
+for (const reducedMotion of ["no-preference", "reduce"] as const) {
+  test(`stays in the middle of the content column (motion: ${reducedMotion})`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion });
+    await page.clock.install();
+    // Where the logo is in the moment the page appears around it.
+    await page.addInitScript(() => {
+      const middle = () => {
+        const { x, width } = document.querySelector(".start-logo-mark")!.getBoundingClientRect();
+        return x + width / 2;
+      };
+      new MutationObserver((_, observer) => {
+        if (!document.querySelector("#start-logo.uncovered")) return;
+        observer.disconnect();
+        (window as unknown as { firstMiddle: number }).firstMiddle = middle();
+      }).observe(document, { subtree: true, childList: true, attributeFilter: ["class"] });
+    });
+    const session = await holdSession(page);
+    await page.goto(server.baseURL, { waitUntil: "commit" });
+    await session.arrived;
+    await page.clock.fastForward(10_000);
+    await expect(logo(page)).toHaveClass(/uncovered/);
+    test.skip(await isMobileLayout(page), "the sidebar is a drawer over the page");
+
+    const retry = logo(page).getByRole("button", { name: "Try again" });
+    const expectInColumn = async (what: string) => {
+      await expect(async () => {
+        const column = (await page.locator("#content-container").boundingBox())!;
+        for (const part of [logo(page).locator(".start-logo-mark"), retry]) {
+          const box = (await part.boundingBox())!;
+          expect(Math.abs(box.x + box.width / 2 - column.x - column.width / 2), what).toBeLessThan(1);
+          expect(box.x, what).toBeGreaterThan(column.x);
+        }
+      }).toPass({ timeout: 5000 });
+      await retry.click({ trial: true });
+    };
+    const windowWidth = page.viewportSize()!.width;
+    await expectInColumn("normal sidebar");
+    const column = (await page.locator("#content-container").boundingBox())!;
+    const start = reducedMotion === "reduce" ? column.x + column.width / 2 : windowWidth / 2;
+    const first = await page.evaluate(
+      () => (window as unknown as { firstMiddle: number }).firstMiddle,
+    );
+    expect(Math.abs(first - start)).toBeLessThan(1);
+    const moving = await logo(page).evaluate((element) =>
+      [element, ...element.children].flatMap((part) => part.getAnimations()).length,
+    );
+    expect(moving > 0).toBe(reducedMotion === "no-preference");
+
+    const handle = (await page.locator("#sidebar-resizer").boundingBox())!;
+    await page.mouse.move(handle.x + 3, 300);
+    await page.mouse.down();
+    await page.mouse.move(700, 300, { steps: 4 });
+    await page.mouse.up();
+    expect((await page.locator("#sidebar").boundingBox())!.width).toBeGreaterThan(690);
+    await expectInColumn("wide sidebar");
+    await page.locator('#sidebar a[href*="/session?id="]').first().click({ trial: true });
+
+    await page.locator("#tree-toggle").click();
+    await expect(page.locator("#sidebar")).toBeHidden();
+    await expectInColumn("no sidebar");
+  });
+}
 
 test("makes way for the message about a session that is gone", async ({ page }) => {
   await open(page, "missing");

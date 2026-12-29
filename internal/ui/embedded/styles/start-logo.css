@@ -17,6 +17,14 @@
     background: transparent;
     pointer-events: none;
     transition: background-color 0.16s ease-out;
+    --start-logo-beside: 0px;
+    padding-left: var(--start-logo-beside);
+}
+/* In the middle of the content column, beside the sidebar. */
+@media (min-width: 901px) {
+    body:not(.sidebar-collapsed) #start-logo.uncovered {
+        --start-logo-beside: calc(var(--sidebar-width) + var(--sidebar-resizer-width));
+    }
 }
 #start-logo ~ #spa-root .session-loading:not(.session-loading--error) { opacity: 0; animation: none; }
 #start-logo.leaving {
@@ -47,9 +55,19 @@
 @keyframes start-logo-breathe {
     50% { opacity: 0.5; }
 }
+/* From the middle of the window to that of the column. */
+@media (prefers-reduced-motion: no-preference) {
+    #start-logo.uncovered .start-logo-mark {
+        animation: start-logo-breathe 2.6s 0.9s ease-in-out infinite, start-logo-move 0.16s ease-out;
+    }
+    #start-logo.uncovered .start-logo-message { animation: start-logo-move 0.16s ease-out; }
+}
+@keyframes start-logo-move {
+    from { transform: translateX(calc(var(--start-logo-beside) / -2)); }
+}
 .start-logo-message {
     pointer-events: auto;
-    max-width: 320px;
+    max-width: 304px;
     margin-top: 32px;
     padding: 0 24px;
     text-align: center;

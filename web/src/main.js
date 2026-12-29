@@ -17,7 +17,14 @@ const appTarget = typeof document !== 'undefined' ? defaultTarget() : null;
 if (appTarget && !appTarget.dataset.piWebSvelteMounted) {
   appTarget.dataset.piWebSvelteMounted = 'true';
   applySettingsBoot();
-  const mountOnPage = () => mountApp({ target: appTarget });
-  if (opensStartSession()) openStartSession().finally(mountOnPage).catch(reportError);
+  const mountOnPage = () => {
+    try {
+      mountApp({ target: appTarget });
+    } catch (err) {
+      reportError(err);
+      window.dispatchEvent(new Event('pi:start-failed'));
+    }
+  };
+  if (opensStartSession()) openStartSession().finally(mountOnPage);
   else mountOnPage();
 }

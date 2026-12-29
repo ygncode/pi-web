@@ -34,9 +34,15 @@ const startLogoScript = template.HTML(`<script>
   }
   setTimeout(function(){ say('slow'); }, 10000);
   window.addEventListener('error', function(event){
+    if(event.target !== window){
+      if(event.target.id === 'app-script') say('failed');
+      return;
+    }
+    // A browser extension can throw errors in the page too.
+    var own = String(event.filename).indexOf(location.origin + '/static/assets/') === 0;
     var root = document.getElementById('spa-root');
-    var script = event.target !== window;
-    if(script ? event.target.id === 'app-script' : root && !root.childElementCount) say('failed');
+    if(own && root && !root.childElementCount) say('failed');
   }, true);
+  window.addEventListener('pi:start-failed', function(){ say('failed'); });
 })();
 </script>`)
