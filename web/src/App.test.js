@@ -581,6 +581,36 @@ describe('App', () => {
       expect(document.title).toBe('Session pirc-one');
     });
 
+    it('ignores a late success of a check from before the machine went away again', async () => {
+      mountRemote('/m/pirc/session?id=pirc-one');
+      await vi.waitFor(() => expect(document.getElementById('pi-chat-message')).toBeTruthy());
+      const report = (online) =>
+        allStream().events.dispatchEvent(
+          new MessageEvent('machine-event', {
+            data: JSON.stringify({ machine: 'pirc', event: 'connection', data: { online } }),
+          }),
+        );
+      const answers = [];
+      const answer = fetchImpl.getMockImplementation();
+      fetchImpl.mockImplementation((url) =>
+        url === '/m/pirc/api/machine-info'
+          ? new Promise((resolve) => answers.push(resolve))
+          : answer(url),
+      );
+      const notice = () => document.querySelector('[data-machine-unavailable]');
+      report(false);
+      report(true);
+      report(false);
+      const [first, ...later] = answers;
+      expect(later.length).toBeGreaterThan(0);
+      for (const resolve of later)
+        resolve(Response.json({ code: 'machine_offline' }, { status: 502 }));
+      await vi.waitFor(() => expect(notice()).toBeTruthy());
+      first(Response.json({ apiVersion: 1, piReady: true }));
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(notice()).toBeTruthy();
+    });
+
     it('checks again when the machine comes back during a check', async () => {
       mountRemote('/m/pirc/session?id=pirc-one');
       await vi.waitFor(() => expect(document.getElementById('pi-chat-message')).toBeTruthy());
