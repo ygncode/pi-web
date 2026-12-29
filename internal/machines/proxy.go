@@ -48,6 +48,7 @@ var forwardedPaths = map[string]bool{
 	"/api/mcp-servers":              true,
 	"/api/models":                   true,
 	"/api/new-session":              true,
+	"/api/project-files":            true,
 	"/api/projects":                 true,
 	"/api/recent-locations":         true,
 	"/api/rename-session":           true,
@@ -212,7 +213,7 @@ func eligibleProxyTarget(target *url.URL) bool {
 }
 
 func methodForwarded(path, method string) bool {
-	if path == "/events" {
+	if path == "/events" || path == "/api/project-files" {
 		return method == http.MethodGet
 	}
 	switch method {

@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -186,6 +187,11 @@ func TestLookingAtAProjectStartsNoneOfItsPrograms(t *testing.T) {
 			}
 			if patch := p.diff(); !strings.Contains(patch, "-one\n+two\n") {
 				t.Errorf("the change is missing in the diff:\n%s", patch)
+			}
+			p.write("f.txt", "two\n")
+			changes, err := ListChanges(t.Context(), p.dir)
+			if err != nil || !slices.ContainsFunc(changes.Files, func(f FileChange) bool { return f.Path == "f.txt" }) {
+				t.Errorf("ListChanges = %+v, %v", changes, err)
 			}
 			if ran := p.ran(); len(ran) > 0 {
 				t.Error("a program of the project ran")

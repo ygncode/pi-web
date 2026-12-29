@@ -257,6 +257,21 @@ func TestListDoesNotFollowSymlinks(t *testing.T) {
 	}
 }
 
+func TestExplicitScopeCannotLeaveProject(t *testing.T) {
+	outside := seedTree(t, "inner/outside.txt")
+	root := seedTree(t, "real.txt")
+	if err := os.Symlink(outside, filepath.Join(root, "link")); err != nil {
+		t.Skipf("symlink unsupported: %v", err)
+	}
+	for _, query := range []string{"link/inner/", "link/inner/outside"} {
+		t.Run(query, func(t *testing.T) {
+			if got := MustList(t, root, query); len(got) != 0 {
+				t.Fatalf("listing escaped the project: %v", paths(got))
+			}
+		})
+	}
+}
+
 func TestScoreEntry(t *testing.T) {
 	cases := []struct {
 		rel, term string
