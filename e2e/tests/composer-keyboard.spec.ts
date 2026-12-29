@@ -222,12 +222,18 @@ test.describe("on-screen keyboard", () => {
     const visible = await openKeyboard(page);
     await expectWithin(btw, visible);
     await expectWithin(page.locator("#pi-btw-input"), visible);
+    const desktop = !(await isMobileLayout(page));
+    // The size is saved a frame after a resize.
+    const savedHeight = () =>
+      page.evaluate(async () => {
+        for (let i = 0; i < 3; i++) await new Promise((next) => requestAnimationFrame(next));
+        return JSON.parse(localStorage.getItem("pi-btw:window")!).height;
+      });
+    // Nothing is saved yet if the keyboard came before the first save.
+    if (desktop) expect([undefined, Math.round(atRest!.height)]).toContain(await savedHeight());
     await setVisualViewport(page, null);
     await expect.poll(() => btw.boundingBox()).toEqual(atRest);
-    if (!(await isMobileLayout(page))) {
-      const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("pi-btw:window")!));
-      expect(saved.height).toBe(Math.round(atRest!.height));
-    }
+    if (desktop) expect(await savedHeight()).toBe(Math.round(atRest!.height));
     await btw.locator(".pi-btw-close").click();
 
     await page.keyboard.press("ControlOrMeta+k");
