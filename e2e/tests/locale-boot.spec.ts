@@ -4,6 +4,7 @@ import type { Page } from "@playwright/test";
 import { test, expect } from "../lib/test";
 import { startServer, stopServer, type StartedServer } from "../lib/server";
 import { LOCALE_KEY } from "../lib/locale";
+import { hold } from "../lib/hold";
 
 // Issue #132: a fresh browser origin (empty localStorage) must render the
 // language saved on the server, because the live shell injects it via
@@ -17,6 +18,8 @@ import { LOCALE_KEY } from "../lib/locale";
 
 const SAVE_FAILED_EN =
   "Could not save the language setting. Check the connection and try again.";
+
+test.use({ serviceWorkers: "block" });
 
 let server: StartedServer;
 
@@ -48,8 +51,7 @@ async function selectLanguage(page: Page, code: string) {
 }
 
 test.describe("locale boot", () => {
-  // One worker owns the private server; parallel workers would each start one
-  // over the same temp agent dir.
+  // One private server for all tests here, so they run in one worker.
   test.describe.configure({ mode: "serial" });
 
   test.beforeEach(({}, testInfo) => {
@@ -61,7 +63,7 @@ test.describe("locale boot", () => {
 
   test.beforeAll(async ({}, testInfo) => {
     if (testInfo.project.name !== "Desktop Chrome") return;
-    server = await startServer("agent-locale-boot");
+    server = await startServer(`agent-locale-boot-${testInfo.workerIndex}`);
     // Same deterministic seeds global-setup applies to the shared server.
     await postSettings({
       "pi-web:v1:cat:enabled": "false",
@@ -157,6 +159,31 @@ test.describe("locale boot", () => {
     } finally {
       await context.close();
     }
+  });
+
+  // The server announces the new language to every page before it answers the save.
+  test("the page reloads after the answer to the save, not on the announcement", async ({
+    page,
+  }) => {
+    await page.goto(`${server.baseURL}/settings`);
+    await expect(page.locator(".session-header-title")).toHaveText("Settings");
+    const loads = countLoads(page);
+    const save = await hold(
+      page,
+      (r) => r.url().endsWith("/api/settings") && r.method() === "POST",
+    );
+    await selectLanguage(page, "es");
+    await save.arrived;
+    await expect
+      .poll(() => page.evaluate((key) => localStorage.getItem(key), LOCALE_KEY))
+      .toBe("es");
+    await page.waitForTimeout(500);
+    expect(loads(), "the answer is still on its way").toBe(0);
+    await expect(page.locator("[data-custom-languages-status]")).toBeHidden();
+
+    const reloaded = page.waitForEvent("load");
+    await Promise.all([reloaded, save.release().catch(() => {})]); // the reload ends its page
+    await expect(page.locator(".session-header-title")).toHaveText("Ajustes");
   });
 
   test("a failed save keeps the page and the old language", async ({
