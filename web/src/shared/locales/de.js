@@ -876,6 +876,13 @@ export default {
   'version.sessionsStopped': 'Laufende Sitzungen, die gestoppt werden: {count}.',
   'version.sessionsUnknown':
     'Laufende Sitzungen konnten nicht geprüft werden. Alle noch laufenden werden gestoppt.',
+  'version.terminalsEnded': 'Offene Terminals, die beendet werden: {count}.',
+  'version.terminalsUnknown':
+    'Offene Terminals konnten nicht geprüft werden. Alle noch offenen werden beendet.',
+  'version.terminalOpened':
+    'Nicht aktualisiert: Inzwischen wurde ein Terminal geöffnet. Aktualisiere erneut, um es zu beenden.',
+  'version.installedTerminalOpened':
+    '{version} ist installiert, aber pi-web wurde nicht neu gestartet: Inzwischen wurde ein Terminal geöffnet. Ein Neustart beendet es.',
   'version.noService':
     'pi-web läuft nicht als Dienst. Nach dem Neustart bleibt es aus, bis du es auf seinem Rechner wieder startest.',
   'version.serviceUnknown':

@@ -190,7 +190,8 @@ also on another machine's session page. Before an update its window warns like S
 
 - With machines added, it names the hub. With one machine there is no name.
 - It counts the hub's running workers in `/api/metrics`, which is what `runningSessions` is made of. It does not ask `/api/machines/versions`, which waits for every machine. Nothing running: nothing is said. Count unknown: it says that the update stops whatever runs.
-- The button works once the count was read or failed. The count is read again when the button is pressed and before the restart. If a session runs that was not in the warning, or the count cannot be read any more, it stops there, says why and shows the new warning. Pressing again agrees to that one.
+- It counts the hub's open [terminals](terminal.md) in the same way, from `/api/terminals`. Turned off counts as none. Settings and `pi-web-ctl` do not count them.
+- The button works once the count was read or failed. The count is read again when the button is pressed and before the restart. If a session or terminal is there that was not in the warning, or a count cannot be read any more, it stops there, says why and shows the new warning. Pressing again agrees to that one.
 - After a successful install the window remembers the version until the page is loaded again. It keeps saying so when reopened, the button says "Restart", and the next press only restarts, unless a newer version is out by then.
 - Without a service Settings only installs, but this window also restarts, so pi-web stays off. It therefore still shows the count, and warns with texts of its own: one for `canRestart: false`, one for when it is left out.
 

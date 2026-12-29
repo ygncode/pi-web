@@ -853,6 +853,12 @@ export default {
   'version.sessionsStopped': 'Running sessions that will be stopped: {count}.',
   'version.sessionsUnknown':
     'Could not check for running sessions. Any that are running will be stopped.',
+  'version.terminalsEnded': 'Open terminals that will be ended: {count}.',
+  'version.terminalsUnknown':
+    'Could not check for open terminals. Any that are open will be ended.',
+  'version.terminalOpened': 'Not updated: a terminal was opened meanwhile. Update again to end it.',
+  'version.installedTerminalOpened':
+    '{version} is installed, but pi-web was not restarted: a terminal was opened meanwhile. Restarting ends it.',
   'version.noService':
     'pi-web does not run as a service. After the restart it stays off until you start it again on its machine.',
   'version.serviceUnknown':

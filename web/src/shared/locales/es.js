@@ -869,6 +869,13 @@ export default {
   'version.sessionsStopped': 'Sesiones en ejecución que se detendrán: {count}.',
   'version.sessionsUnknown':
     'No se pudo comprobar si hay sesiones en ejecución. Las que estén en ejecución se detendrán.',
+  'version.terminalsEnded': 'Terminales abiertas que se cerrarán: {count}.',
+  'version.terminalsUnknown':
+    'No se pudo comprobar si hay terminales abiertas. Las que estén abiertas se cerrarán.',
+  'version.terminalOpened':
+    'No se actualizó: mientras tanto se abrió una terminal. Vuelve a actualizar para cerrarla.',
+  'version.installedTerminalOpened':
+    '{version} está instalada, pero pi-web no se reinició: mientras tanto se abrió una terminal. Al reiniciar, se cerrará.',
   'version.noService':
     'pi-web no se ejecuta como servicio. Tras el reinicio, permanecerá apagado hasta que vuelvas a iniciarlo en su máquina.',
   'version.serviceUnknown':

@@ -858,6 +858,13 @@ export default {
   'version.sessionsStopped': 'Số phiên đang chạy sẽ bị dừng: {count}.',
   'version.sessionsUnknown':
     'Không thể kiểm tra các phiên đang chạy. Mọi phiên đang chạy sẽ bị dừng.',
+  'version.terminalsEnded': 'Số terminal đang mở sẽ bị kết thúc: {count}.',
+  'version.terminalsUnknown':
+    'Không thể kiểm tra các terminal đang mở. Mọi terminal đang mở sẽ bị kết thúc.',
+  'version.terminalOpened':
+    'Chưa cập nhật: một terminal đã được mở trong lúc đó. Cập nhật lần nữa để kết thúc terminal này.',
+  'version.installedTerminalOpened':
+    '{version} đã được cài đặt, nhưng pi-web chưa được khởi động lại: một terminal đã được mở trong lúc đó. Khởi động lại sẽ kết thúc terminal này.',
   'version.noService':
     'pi-web không chạy dưới dạng dịch vụ. Sau khi khởi động lại, pi-web sẽ tắt cho đến khi bạn khởi động lại nó trên máy của nó.',
   'version.serviceUnknown':

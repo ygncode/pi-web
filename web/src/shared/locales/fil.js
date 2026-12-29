@@ -874,6 +874,13 @@ export default {
   'version.sessionsStopped': 'Mga tumatakbong session na ihihinto: {count}.',
   'version.sessionsUnknown':
     'Hindi masuri kung may mga tumatakbong session. Ihihinto ang anumang tumatakbo.',
+  'version.terminalsEnded': 'Mga bukas na terminal na isasara: {count}.',
+  'version.terminalsUnknown':
+    'Hindi masuri kung may mga bukas na terminal. Isasara ang anumang nakabukas.',
+  'version.terminalOpened':
+    'Hindi na-update: may terminal na binuksan habang nag-a-update. Mag-update muli para isara ito.',
+  'version.installedTerminalOpened':
+    'Naka-install na ang {version}, pero hindi na-restart ang pi-web: may terminal na binuksan habang nag-i-install. Isasara ito ng pag-restart.',
   'version.noService':
     'Hindi tumatakbo ang pi-web bilang service. Pagkatapos ng pag-restart, mananatili itong naka-off hanggang sa simulan mo itong muli sa machine nito.',
   'version.serviceUnknown':
