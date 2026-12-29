@@ -27,7 +27,9 @@ describe('annotation api', () => {
     const api = createAnnotationApi({ sessionId: 's 1.jsonl', machineId: '', fetchImpl });
     const out = await api.list();
     expect(out).toEqual([{ id: 'a1' }]);
-    expect(fetchImpl).toHaveBeenCalledWith('/api/annotations?session=s%201.jsonl');
+    expect(fetchImpl).toHaveBeenCalledWith('/api/annotations?session=s%201.jsonl', {
+      signal: expect.any(AbortSignal),
+    });
   });
 
   it('returns [] when the payload has no array', async () => {
@@ -58,6 +60,7 @@ describe('annotation api', () => {
     await api.remove('a1');
     expect(fetchImpl).toHaveBeenCalledWith('/api/annotations?session=s1&id=a1', {
       method: 'DELETE',
+      signal: expect.any(AbortSignal),
     });
   });
 

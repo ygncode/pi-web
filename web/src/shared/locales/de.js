@@ -896,6 +896,9 @@ export default {
   'artifact.emptyNone': 'Noch keine Artefakte in dieser Sitzung.',
   'artifact.nounOne': 'Artefakt',
   'artifact.nounMany': 'Artefakte',
+  'annotation.saveFailed': 'Notiz nicht gespeichert: {error}',
+  'annotation.notSaved': 'Diese Notiz wurde nicht gespeichert.',
+  'annotation.deleteFailed': 'Notiz nicht gelöscht: {error}',
   'annotation.empty':
     'Markiere Text in einer Nachricht oder einem Artefakt, um eine Notiz hinzuzufügen.',
   'annotation.deleteNote': 'Notiz löschen',
