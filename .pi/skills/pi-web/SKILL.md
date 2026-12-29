@@ -41,7 +41,7 @@ pi-web-ctl session new --machine pirc --project /home/me/app --message TEXT
 - With `--machine all`, `errors` names the machines that did not answer. Tell the user about them. For what is running everywhere, use `project list --machine all`: `runningSessionIds` lists running sessions.
 - `current` does not exist on another machine. `--project` is required there for `session new`, `schedule create`, `notes` and `btw new`: an absolute path on that machine. A quoted `'~/app'` also works for `session new`.
 - Access is one-way: a session on another machine cannot message back to this one. Do not ask it to report here; read it from here with `session status` or `session read`, or use `session send --wait`.
-- Themes, most settings and `server` (except updates, see [Updating pi-web](#updating-pi-web)) belong to this pi-web and refuse `--machine`. A machine has its own `auto-title`, `auto-title-mode`, `auto-title-model`, `terminal-live` and `show-btw`.
+- Themes, most settings and `server` (except updates, see [Updating pi-web](#updating-pi-web)) belong to this pi-web and refuse `--machine`. A machine has its own `auto-title`, `auto-title-mode`, `auto-title-model`, `explain-model`, `terminal-live` and `show-btw`.
 
 ```bash
 pi-web-ctl machine test NAME
@@ -135,7 +135,7 @@ pi-web-ctl settings get [NAME]
 pi-web-ctl settings set NAME VALUE    # e.g. theme dark, language ja, auto-title off
 ```
 
-Names: theme, language, font-ui, font-content, font-code, font-ui-size, font-content-size, spinner, layout, home-view (`list` or `session`), notify-on-done, done-sound, auto-title, auto-title-mode, auto-title-model, artifacts, artifacts-include, activity (each run of agent work as one line in the chat; while it is on, thinking, tools and tool-outputs have no effect), thinking, tools, tool-outputs, terminal-live, terminal (a shell in the browser; turn it on only when the user asks), system-usage, touch-focus (on phones and tablets, opening a session focuses the message box, which can open the keyboard; off by default), greetings, show-btw, cat, cat-focus, cat-break, bedtime, wakeup, sleep-min. Booleans take on/off. Changes apply to open pi-web tabs at once. Report the new value.
+Names: theme, language, font-ui, font-content, font-code, font-ui-size, font-content-size, spinner, layout, home-view (`list` or `session`), notify-on-done, done-sound, auto-title, auto-title-mode, auto-title-model, explain-model, artifacts, artifacts-include, activity (each run of agent work as one line in the chat; while it is on, thinking, tools and tool-outputs have no effect), thinking, tools, tool-outputs, terminal-live, terminal (a shell in the browser, on by default; turning it off ends every open one, so change it only when the user asks), system-usage, touch-focus (on phones and tablets, opening a session focuses the message box, which can open the keyboard; off by default), greetings, show-btw, cat, cat-focus, cat-break, bedtime, wakeup, sleep-min. Booleans take on/off. Changes apply to open pi-web tabs at once. Report the new value.
 
 ## Default model
 
@@ -203,14 +203,14 @@ pi-web-ctl api METHOD /path?query [--json BODY]     # any endpoint without a com
 ## Updating pi-web
 
 ```bash
-pi-web-ctl server check-update --machine all     # versions, updates and running sessions everywhere
+pi-web-ctl server check-update --machine all     # versions, updates, running sessions and open terminals
 pi-web-ctl server update --machine NAME --yes    # one machine; `this` is this computer
 pi-web-ctl server update --machine all --yes     # the others first, this one last; stops at a failure
 pi-web-ctl server update-status                  # how the last update went, or how far it is
 ```
 
-- Updating restarts pi-web on that machine, stops its running sessions and ends its open browser terminals, which are not listed. Check first, tell the user which machines and sessions are affected and pass on every `note`, then ask.
-- With sessions running it refuses and lists their ids. After the user agreed to stop them, add `--stop-sessions ID,ID` with exactly the ids they agreed to. Never add an id that turned up later without asking again.
+- Updating restarts pi-web on that machine, stops its running sessions and ends its open browser terminals (`openTerminals`; left out when the pi-web there does not report them). Check first, tell the user which machines, sessions and how many terminals are affected and pass on every `note`, then ask.
+- With sessions running or terminals open it refuses and lists their ids. After the user agreed to stop them, add `--stop-sessions ID,ID` and `--end-terminals ID,ID` with exactly the ids they agreed to. Never add an id that turned up later without asking again.
 - It waits until each machine is back and reports the new version, which takes minutes. Run it with a timeout of at least 10 minutes. Report every machine's `result` and `note`, and what is in `skipped`.
 - Updating this computer can end your own session, if pi-web runs it. Tell the user before, and that Settings → Machines or `server update-status` shows the results.
 - `server update --yes` without `--machine` only installs the update on this computer; it needs `server restart --yes` afterwards.

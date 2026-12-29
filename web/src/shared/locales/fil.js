@@ -271,6 +271,21 @@ export default {
     'I-save o kanselahin ang mga draft na komento bago isumite ang iyong review.',
   'diff.savedComments': 'Mga na-save na komento ({count})',
   'diff.truncated': 'Masyadong malaki ang diff para ipakita ang lahat ng binagong file.',
+  'diff.explainFile': 'Ipaliwanag ang file',
+  'diff.explainLines': 'Ipaliwanag ang mga minarkahang linya',
+  'diff.explainHint':
+    'Markahan ang mga numero ng linya para ipaliwanag ang bahagi ng file. Ipinapadala ng Ipaliwanag ang code sa model.',
+  'diff.explanation': 'Paliwanag',
+  'diff.lineExplanation': 'Paliwanag ng mga minarkahang linya',
+  'diff.explaining': 'Tinatanong ang model…',
+  'diff.explainTooLarge':
+    'Masyadong maraming code para ipaliwanag nang sabay-sabay. Magmarka ng mas kaunting linya at subukan ulit.',
+  'diff.explainUnavailable':
+    'Walang text ang napiling ito, o maaaring may mga lihim na impormasyon ang file.',
+  'diff.showExplanation': 'Ipakita ang paliwanag',
+  'diff.explainFailed':
+    'Hindi makakuha ng paliwanag. Maaari mong subukan ulit o palitan ang model sa Mga Setting.',
+  'diff.explanationStale': 'Nagbago ang diff mula nang gawin ang paliwanag na ito.',
   'diff.collapseAll': 'I-collapse lahat',
   'diff.expandAll': 'I-expand lahat',
   'diff.collapseFile': 'I-collapse ang file',
@@ -653,6 +668,11 @@ export default {
   'settings.showBtwHint':
     'Isama ang mga pang-isang-gamit na btw scratch-chat sa listahan ng session. Nakatago bilang default.',
 
+  'settings.diffReview': 'Review ng diff',
+  'settings.explanationModel': 'Model para sa paliwanag',
+  'settings.explanationModelHint':
+    'Ipinapadala lang ng Ipaliwanag ang mga ipinapakitang pagbabago o minarkahang linya kapag hiniling mo. Hindi nito kailanman ipinapadala ang iyong chat.',
+  'settings.explanationChatModel': 'Model ng chat',
   'settings.sessionTitles': 'Mga Pamagat ng Session',
   'settings.autoTitle': 'Awtomatikong gumawa ng pamagat',
   'settings.autoTitleHint':
@@ -717,9 +737,9 @@ export default {
 
   'settings.terminal': 'Terminal sa browser',
   'settings.terminalHint':
-    'Nagbubukas ng totoong shell sa folder ng isang session, sa computer kung saan tumatakbo ang pi-web na ito. Kapag in-off ito, matatapos ang bawat bukas na terminal.',
+    'Isang tunay na shell sa folder ng isang session, sa computer kung saan tumatakbo ang pi-web na ito. Nagsisimula lang ito kapag binuksan mo. Kapag in-off mo ito, magsasara ang lahat ng bukas na terminal.',
   'settings.terminalAccessHint':
-    'Lahat ng makakagamit ng pi-web na ito ay makakapag-type na rin doon, gaya ng nagagawa na nilang pagpapatakbo ng mga command sa pamamagitan ng pi.',
+    'Magagamit ito ng lahat ng makakagamit ng pi-web na ito. Hindi nalalapat dito ang mga limitasyong itinakda mo sa loob ng pi.',
 
   'settings.notifications': 'Mga Notification',
   'settings.notifyReady': 'Mag-notify kapag handa na ang tugon',
@@ -857,7 +877,7 @@ export default {
   'shortcuts.toggleSidebar': 'I-toggle ang sidebar (tree)',
   'shortcuts.newSession': 'Bagong session',
   'shortcuts.toggleTheme': 'I-toggle ang tema (madilim/maliwanag)',
-  'shortcuts.toggleTerminal': 'Ipakita o itago ang terminal (kapag naka-on)',
+  'shortcuts.toggleTerminal': 'Ipakita o itago ang terminal',
   'shortcuts.toggleHelp': 'I-toggle ang tulong sa shortcut',
   'shortcuts.focusInput': 'I-focus ang chat input',
   'shortcuts.cycleThinking': 'I-cycle ang thinking mode',
@@ -871,6 +891,7 @@ export default {
   'shortcuts.scrollBottom': 'Mag-scroll sa ibaba',
   'shortcuts.noteOutsideInput': 'Labas ng input',
   'shortcuts.noteInsideInput': 'Loob ng input',
+  'shortcuts.noteInSearch': 'Sa paghahanap ng session',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'Gumawa ng PR',
@@ -1059,6 +1080,7 @@ export default {
     'Sa ganitong pagkakasunod-sunod: {names}. Kapag may isang pumalya, hindi na ia-update ang iba pa.',
   'machines.confirmRestart': 'Magre-restart ang pi-web pagkatapos ng update.',
   'machines.confirmSessions': 'Mga tumatakbong session na ihihinto sa {name}: {count}.',
+  'machines.confirmTerminals': 'Mga bukas na terminal na tatapusin sa {name}: {count}.',
   'machines.confirmNoService':
     'Walang service na nagpapatakbo ng pi-web sa {names}. Mai-install ang update, pero ikaw mismo ang kailangang mag-restart ng pi-web doon.',
   'machines.confirmServiceUnknown':
@@ -1083,6 +1105,10 @@ export default {
     'Hindi na-update: may session na nagsimula roon habang isinasagawa ito. Mag-update ulit para ihinto ito.',
   'machines.updateResult.sessions_running_installed':
     'Naka-install na ang {version}, pero hindi na-restart ang pi-web: may session na nagsimula roon habang isinasagawa ito. Mag-update ulit para ihinto ito.',
+  'machines.updateResult.terminal_opened':
+    'Hindi na-update: may binuksang terminal doon habang nag-a-update. Mag-update ulit para tapusin ito.',
+  'machines.updateResult.terminal_opened_installed':
+    'Naka-install na ang {version}, pero hindi na-restart ang pi-web: may binuksang terminal doon habang nag-a-update. Mag-update ulit para tapusin ito.',
   'machines.updateResult.install_failed': 'Hindi ma-install ang update.',
   'machines.updateResult.connection_lost':
     'Naputol ang koneksyon habang nag-a-update. Maaaring na-install na ang bagong bersyon, pero hindi na-restart ang pi-web.',

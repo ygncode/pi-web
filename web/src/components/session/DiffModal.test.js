@@ -32,7 +32,22 @@ const saved = { id: 'c1', file: 'a.js', startLine: 1, endLine: 1, side: 'new', b
 const diffOf = (name, line = name) => ({
   name,
   type: 'change',
-  hunks: [{ additionLines: 1, deletionLines: 0, hunkSpecs: '@@ -1 +1 @@' }],
+  hunks: [
+    {
+      additionLines: 1,
+      deletionLines: 0,
+      hunkSpecs: '@@ -0,0 +1 @@',
+      additionStart: 1,
+      additionCount: 1,
+      additionLineIndex: 0,
+      deletionStart: 0,
+      deletionCount: 0,
+      deletionLineIndex: 0,
+      hunkContent: [
+        { type: 'change', deletions: 0, additions: 1, deletionLineIndex: 0, additionLineIndex: 0 },
+      ],
+    },
+  ],
   additionLines: [line],
   deletionLines: [],
 });
@@ -44,6 +59,7 @@ let savedComments;
 beforeEach(() => {
   views.length = 0;
   localStorage.clear();
+  sessionStorage.clear();
   diffs.splice(0, Infinity, diffOf('a.js'));
   requests = [];
   answerDiff = () => Response.json({ isRepo: true, diff: 'x' });
@@ -55,6 +71,9 @@ beforeEach(() => {
     vi.fn(async (url, { method = 'GET' } = {}) => {
       requests.push(`${method} ${url}`);
       if (url.includes('/api/git/diff')) return answerDiff();
+      if (url.includes('/api/diff/explain')) {
+        return Response.json({ text: 'A separate explanation.', model: 'test/explain' });
+      }
       if (method === 'POST') return answerSave();
       return Response.json(method === 'GET' ? { comments: savedComments } : {});
     }),
@@ -268,6 +287,25 @@ describe('DiffModal one file at a time', () => {
     await vi.waitFor(() => expect(queryByText('gone.js')).toBeNull());
     expect(requests).toContain('DELETE /m/mini/api/diff/reviews?session=s.jsonl&id=c1');
     expect(getByRole('button', { name: 'Submit review' })).toBeDisabled();
+  });
+
+  it('explains only after a button click and marks a prior explanation stale', async () => {
+    const first = await open();
+    const posts = () => requests.filter((request) => request.includes('/api/diff/explain'));
+    expect(posts()).toEqual([]);
+    const explain = first.getByRole('button', { name: 'Explain file' });
+    explain.click();
+    explain.click();
+    await first.findByText('A separate explanation.');
+    expect(posts()).toEqual(['POST /m/mini/api/diff/explain?session=s.jsonl']);
+    first.unmount();
+
+    views.length = 0;
+    diffs[2] = diffOf('a.js', 'changed since last review');
+    const second = await open();
+    expect(second.getByText('A separate explanation.')).toBeTruthy();
+    expect(second.getByText('The diff changed since this explanation was made.')).toBeTruthy();
+    expect(posts()).toHaveLength(1);
   });
 
   it('shows every file in one page on request, and remembers that', async () => {

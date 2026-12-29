@@ -43,6 +43,7 @@ const (
 	resultDevBuild        = "dev_build"
 	resultCheckFailed     = "check_failed"
 	resultSessionsRunning = "sessions_running" // not confirmed; see Installed
+	resultTerminalOpened  = "terminal_opened"  // likewise
 	resultInstallFailed   = "install_failed"
 	resultConnectionLost  = "connection_lost"
 	resultRestartFailed   = "restart_failed"
@@ -79,6 +80,8 @@ type machineUpdateStatus struct {
 	Error     string `json:"error,omitempty"`
 	// StopSessions are the running sessions the user agreed to stop.
 	StopSessions []string `json:"stopSessions,omitempty"`
+	// EndTerminals are the open terminals the user agreed to end.
+	EndTerminals []string `json:"endTerminals,omitempty"`
 }
 
 // machineUpdateState holds the current or last run.
@@ -268,7 +271,7 @@ func (t thisPiWeb) release(info updater.Info) machines.Release {
 }
 
 func (t thisPiWeb) Process(context.Context) (machines.Process, error) {
-	process := machines.Process{PID: os.Getpid(), Uptime: t.s.now().Sub(t.s.metrics.startedAt).Seconds()}
+	process := machines.Process{PID: os.Getpid(), Uptime: t.s.now().Sub(t.s.metrics.startedAt).Seconds(), Terminals: t.s.openTerminals()}
 	for _, worker := range t.s.workerSnapshots() {
 		if worker.State == workers.WorkerStateRunning {
 			process.RunningSessions = append(process.RunningSessions, worker.SessionID)
@@ -313,6 +316,9 @@ type machineVersion struct {
 	machines.Release
 	// RunningSessions are the sessions a restart would stop.
 	RunningSessions []string `json:"runningSessions"`
+	// OpenTerminals are the terminals a restart would end. Left out when the
+	// version there does not say.
+	OpenTerminals []string `json:"openTerminals,omitzero"`
 	// Error is a result code. Current can be known all the same.
 	Error string `json:"error,omitempty"`
 }
@@ -378,6 +384,7 @@ func readMachineVersion(ctx context.Context, target updateTarget, checkNow bool)
 		if process, err = target.Process(ctx); process.RunningSessions != nil {
 			version.RunningSessions = process.RunningSessions
 		}
+		version.OpenTerminals = process.Terminals
 	}
 	if err != nil {
 		version.Error = updateErrorResult(err, resultOffline)
@@ -420,6 +427,7 @@ func (s *Server) startMachineUpdate(w http.ResponseWriter, r *http.Request) {
 		Machines []struct {
 			ID           *string  `json:"id"`
 			StopSessions []string `json:"stopSessions"`
+			EndTerminals []string `json:"endTerminals"`
 		} `json:"machines"`
 	}
 	if !decodeJSONBody(w, r, &input) {
@@ -451,7 +459,8 @@ func (s *Server) startMachineUpdate(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		run.Machines = append(run.Machines, machineUpdateStatus{
-			ID: *machine.ID, Name: name, State: updateWaiting, StopSessions: machine.StopSessions,
+			ID: *machine.ID, Name: name, State: updateWaiting,
+			StopSessions: machine.StopSessions, EndTerminals: machine.EndTerminals,
 		})
 	}
 	if len(run.Machines) == 0 {
@@ -563,8 +572,7 @@ func (s *Server) updateMachine(ctx context.Context, status *machineUpdateStatus,
 		fail(err, resultOffline)
 		return
 	}
-	if hasOther(process.RunningSessions, status.StopSessions) {
-		status.Result = resultSessionsRunning
+	if status.Result = unconfirmed(process, status); status.Result != "" {
 		return
 	}
 
@@ -590,8 +598,7 @@ func (s *Server) updateMachine(ctx context.Context, status *machineUpdateStatus,
 		}
 		return
 	}
-	if hasOther(process.RunningSessions, status.StopSessions) {
-		status.Result = resultSessionsRunning
+	if status.Result = unconfirmed(process, status); status.Result != "" {
 		return
 	}
 	status.State = updateRestarting
@@ -611,6 +618,18 @@ func (s *Server) updateMachine(ctx context.Context, status *machineUpdateStatus,
 		return
 	}
 	status.Result, status.Version = s.awaitMachine(ctx, target, process, status.To)
+}
+
+// unconfirmed names what a restart would stop although the user did not agree to
+// it, or is empty.
+func unconfirmed(process machines.Process, status *machineUpdateStatus) string {
+	switch {
+	case hasOther(process.RunningSessions, status.StopSessions):
+		return resultSessionsRunning
+	case hasOther(process.Terminals, status.EndTerminals):
+		return resultTerminalOpened
+	}
+	return ""
 }
 
 func hasOther(running, confirmed []string) bool {

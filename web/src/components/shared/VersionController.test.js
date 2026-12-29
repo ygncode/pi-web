@@ -213,6 +213,26 @@ describe('what an update stops', () => {
     await waitFor(() => expect(updateButton()).toBeEnabled());
   });
 
+  it('says that it is checking while a count takes long', async () => {
+    let answer;
+    let isSlow = false;
+    const slow = (url, init) =>
+      isSlow && url === '/api/metrics'
+        ? new Promise((resolve) => (answer = resolve))
+        : fetchImpl(url, init);
+    render(VersionController, { props: { fetchImpl: slow } });
+    openVersionModal();
+    await screen.findByRole('button', { name: 'Update & Restart' });
+    await waitFor(() => expect(updateButton()).toBeEnabled());
+    isSlow = true;
+    await fireEvent.click(updateButton());
+    expect(await screen.findByText('Checking…')).toBeVisible();
+    isSlow = false;
+    answer(await jsonResponse({ workers: [] }));
+    await waitFor(() => expect(writes).toEqual(['/api/update', '/api/restart']));
+    expect(screen.queryByText('Checking…')).not.toBeInTheDocument();
+  });
+
   it('does not stop a session that started after the warning', async () => {
     running = ['a'];
     await openWindow();

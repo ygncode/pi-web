@@ -271,6 +271,21 @@ export default {
     'သုံးသပ်ချက် မတင်သွင်းမီ မှတ်ချက်မူကြမ်းများကို သိမ်းဆည်းပါ သို့မဟုတ် ပယ်ဖျက်ပါ။',
   'diff.savedComments': 'သိမ်းဆည်းထားသော မှတ်ချက်များ ({count})',
   'diff.truncated': 'diff အလွန်ကြီးသောကြောင့် ပြောင်းလဲထားသော ဖိုင်အားလုံးကို မပြနိုင်ပါ။',
+  'diff.explainFile': 'ဖိုင်ကို ရှင်းပြရန်',
+  'diff.explainLines': 'မှတ်ထားသော လိုင်းများကို ရှင်းပြရန်',
+  'diff.explainHint':
+    'ဖိုင်၏ အစိတ်အပိုင်းတစ်ခုကို ရှင်းပြစေရန် လိုင်းနံပါတ်များကို မှတ်ပါ။ ရှင်းပြရန် ကို နှိပ်ပါက ကုဒ်ကို မော်ဒယ်ထံ ပေးပို့ပါသည်။',
+  'diff.explanation': 'ရှင်းလင်းချက်',
+  'diff.lineExplanation': 'မှတ်ထားသော လိုင်းများ၏ ရှင်းလင်းချက်',
+  'diff.explaining': 'မော်ဒယ်ကို မေးနေသည်…',
+  'diff.explainTooLarge':
+    'တစ်ကြိမ်တည်း ရှင်းပြရန် ကုဒ် များလွန်းနေသည်။ လိုင်းအနည်းငယ်ကိုသာ မှတ်ပြီး ထပ်မံကြိုးစားပါ။',
+  'diff.explainUnavailable':
+    'ဤရွေးချယ်မှုတွင် စာသား မရှိပါ သို့မဟုတ် ဖိုင်တွင် လျှို့ဝှက်အချက်အလက်များ ပါဝင်နေနိုင်ပါသည်။',
+  'diff.showExplanation': 'ရှင်းလင်းချက်ကို ပြရန်',
+  'diff.explainFailed':
+    'ရှင်းလင်းချက် ရယူ၍ မရပါ။ ထပ်မံကြိုးစားနိုင်သည် သို့မဟုတ် ဆက်တင်များတွင် မော်ဒယ်ကို ပြောင်းနိုင်ပါသည်။',
+  'diff.explanationStale': 'ဤရှင်းလင်းချက်ကို ပြုလုပ်ပြီးနောက် diff ပြောင်းလဲသွားပါသည်။',
   'diff.collapseAll': 'အားလုံး ပြန်ခေါက်',
   'diff.expandAll': 'အားလုံး ဖြန့်ပြ',
   'diff.collapseFile': 'ဖိုင်ကို ပြန်ခေါက်',
@@ -656,6 +671,11 @@ export default {
   'settings.showBtwHint':
     'တစ်ခါသုံး btw မှတ်စုချတ်များကို ဆက်ရှင်စာရင်းတွင် ထည့်သွင်းပါ။ မူရင်းအတိုင်း ဖျောက်ထားသည်။',
 
+  'settings.diffReview': 'Diff သုံးသပ်ခြင်း',
+  'settings.explanationModel': 'ရှင်းလင်းချက် မော်ဒယ်',
+  'settings.explanationModelHint':
+    'ရှင်းပြချက်သည် သင် တောင်းဆိုသည့်အခါမှသာ ပြသထားသော ပြောင်းလဲမှုများ သို့မဟုတ် မှတ်သားထားသော စာကြောင်းများကိုသာ ပေးပို့သည်။ သင်၏ ချတ်ကို ဘယ်တော့မှ မပေးပို့ပါ။',
+  'settings.explanationChatModel': 'Chat မော်ဒယ်',
   'settings.sessionTitles': 'ဆက်ရှင် ခေါင်းစဉ်များ',
   'settings.autoTitle': 'ခေါင်းစဉ်များ အလိုအလျောက် ဖန်တီး',
   'settings.autoTitleHint': 'ပထမမက်ဆေ့ချ်မှ ဆက်ရှင်များကို pi-web အလိုအလျောက် အမည်ပေးပါစေ။',
@@ -719,9 +739,9 @@ export default {
 
   'settings.terminal': 'ဘရောက်ဇာထဲရှိ terminal',
   'settings.terminalHint':
-    'ဤ pi-web လုပ်ဆောင်နေသော ကွန်ပျူတာပေါ်တွင် session ၏ folder ထဲ၌ shell အစစ်တစ်ခုကို ဖွင့်ပေးသည်။ ၎င်းကို ပိတ်လိုက်ပါက ဖွင့်ထားသော terminal အားလုံး အဆုံးသတ်သွားမည်။',
+    'ဤ pi-web လည်ပတ်နေသော ကွန်ပျူတာပေါ်ရှိ session တစ်ခု၏ folder ထဲတွင် ဖွင့်ပေးသော shell အစစ်။ သင်ဖွင့်မှသာ စတင်သည်။ ၎င်းကို ပိတ်လိုက်ပါက ဖွင့်ထားသော terminal အားလုံး ရပ်သွားမည်။',
   'settings.terminalAccessHint':
-    'ဖွင့်ထားပါက ဤ pi-web ကို အသုံးပြုနိုင်သူတိုင်း ၎င်းထဲတွင် စာရိုက်ထည့်နိုင်မည်၊ ၎င်းတို့သည် pi ကို command များ run ရန် ယခုကတည်းက ခိုင်းနိုင်သကဲ့သို့ပင် ဖြစ်သည်။',
+    'ဤ pi-web ကို အသုံးပြုနိုင်သူတိုင်း ၎င်းကို အသုံးပြုနိုင်သည်။ pi ထဲတွင် သင်သတ်မှတ်ထားသော ကန့်သတ်ချက်များသည် ၎င်းအပေါ် မသက်ရောက်ပါ။',
 
   'settings.notifications': 'အကြောင်းကြားချက်များ',
   'settings.notifyReady': 'တုံ့ပြန်မှု အသင့်ဖြစ်သောအခါ အကြောင်းကြား',
@@ -856,7 +876,7 @@ export default {
   'shortcuts.toggleSidebar': 'ဘေးဘားတန်း ပြောင်း (သစ်ပင်)',
   'shortcuts.newSession': 'ဆက်ရှင်အသစ်',
   'shortcuts.toggleTheme': 'အပြင်အဆင် ပြောင်း (အမှောင်/အလင်း)',
-  'shortcuts.toggleTerminal': 'Terminal ကို ဖွင့်/ပိတ်ရန် (ဆက်တင်တွင် ဖွင့်ထားသောအခါ)',
+  'shortcuts.toggleTerminal': 'Terminal ဖွင့်/ပိတ်ရန်',
   'shortcuts.toggleHelp': 'ဖြတ်လမ်း အကူအညီ ပြောင်း',
   'shortcuts.focusInput': 'ချတ်ထည့်သွင်းမှု အာရုံစိုက်',
   'shortcuts.cycleThinking': 'တွေးခေါ်မှု မုဒ် ပြောင်း',
@@ -870,6 +890,7 @@ export default {
   'shortcuts.scrollBottom': 'အောက်ဆုံးသို့ လှိမ့်',
   'shortcuts.noteOutsideInput': 'ထည့်သွင်းမှု အပြင်',
   'shortcuts.noteInsideInput': 'ထည့်သွင်းမှု အတွင်း',
+  'shortcuts.noteInSearch': 'ဆက်ရှင် ရှာဖွေမှုတွင်',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'PR ဖန်တီး',
@@ -1057,6 +1078,8 @@ export default {
     'ဤအစဉ်အတိုင်း: {names}။ တစ်ခု မအောင်မြင်ပါက ကျန်သည်များကို အပ်ဒိတ်မလုပ်ပါ။',
   'machines.confirmRestart': 'အပ်ဒိတ်ပြီးနောက် pi-web ပြန်စတင်ပါမည်။',
   'machines.confirmSessions': '{name} တွင် ရပ်တန့်သွားမည့် run နေသော session အရေအတွက်: {count}။',
+  'machines.confirmTerminals':
+    '{name} တွင် အဆုံးသတ်သွားမည့် ဖွင့်ထားသော terminal များ: {count} ခု။',
   'machines.confirmNoService':
     '{names} တွင် pi-web ကို run ပေးသော service မရှိပါ။ အပ်ဒိတ်ကို ထည့်သွင်းပေးမည်ဖြစ်သော်လည်း ထိုနေရာရှိ pi-web ကို သင်ကိုယ်တိုင် ပြန်စတင်ရပါမည်။',
   'machines.confirmServiceUnknown':
@@ -1081,6 +1104,10 @@ export default {
     'အပ်ဒိတ်မလုပ်ပါ: ထိုအတောအတွင်း ထိုနေရာတွင် session တစ်ခု စတင်ခဲ့သည်။ ၎င်းကို ရပ်တန့်ရန် ထပ်မံ အပ်ဒိတ်လုပ်ပါ။',
   'machines.updateResult.sessions_running_installed':
     '{version} ကို ထည့်သွင်းပြီးသော်လည်း pi-web ကို ပြန်မစတင်ခဲ့ပါ: ထိုအတောအတွင်း ထိုနေရာတွင် session တစ်ခု စတင်ခဲ့သည်။ ၎င်းကို ရပ်တန့်ရန် ထပ်မံ အပ်ဒိတ်လုပ်ပါ။',
+  'machines.updateResult.terminal_opened':
+    'အပ်ဒိတ် မလုပ်ရသေးပါ: ထိုအတောအတွင်း ထိုစက်တွင် terminal တစ်ခု ဖွင့်ခဲ့သည်။ ၎င်းကို အဆုံးသတ်ရန် ထပ်မံ အပ်ဒိတ်လုပ်ပါ။',
+  'machines.updateResult.terminal_opened_installed':
+    '{version} ကို ထည့်သွင်းပြီးပါပြီ၊ သို့သော် pi-web ကို ပြန်လည်စတင်ခြင်း မပြုခဲ့ပါ: ထိုအတောအတွင်း ထိုစက်တွင် terminal တစ်ခု ဖွင့်ခဲ့သည်။ ၎င်းကို အဆုံးသတ်ရန် ထပ်မံ အပ်ဒိတ်လုပ်ပါ။',
   'machines.updateResult.install_failed': 'အပ်ဒိတ်ကို ထည့်သွင်း၍မရပါ။',
   'machines.updateResult.connection_lost':
     'အပ်ဒိတ်လုပ်နေစဉ် ချိတ်ဆက်မှု ပြတ်တောက်သွားသည်။ ဗားရှင်းအသစ်ကို ထည့်သွင်းပြီးဖြစ်နိုင်သော်လည်း pi-web ကို ပြန်မစတင်ခဲ့ပါ။',

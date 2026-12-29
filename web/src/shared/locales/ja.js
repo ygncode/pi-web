@@ -271,6 +271,21 @@ export default {
     'レビューを送信する前に、下書きのコメントを保存するかキャンセルしてください。',
   'diff.savedComments': '保存済みのコメント ({count})',
   'diff.truncated': '差分が大きすぎるため、変更されたファイルをすべて表示できません。',
+  'diff.explainFile': 'ファイルを説明',
+  'diff.explainLines': '選択した行を説明',
+  'diff.explainHint':
+    '行番号を選択すると、ファイルの一部だけを説明できます。「説明」を使うとコードがモデルに送信されます。',
+  'diff.explanation': '説明',
+  'diff.lineExplanation': '選択した行の説明',
+  'diff.explaining': 'モデルに問い合わせ中…',
+  'diff.explainTooLarge':
+    '一度に説明するにはコードが多すぎます。選択する行を減らして、もう一度お試しください。',
+  'diff.explainUnavailable':
+    '選択範囲にテキストがないか、ファイルに機密情報が含まれている可能性があります。',
+  'diff.showExplanation': '説明を表示',
+  'diff.explainFailed':
+    '説明を取得できませんでした。もう一度試すか、設定でモデルを変更してください。',
+  'diff.explanationStale': 'この説明の作成後に差分が変更されました。',
   'diff.collapseAll': 'すべて折りたたむ',
   'diff.expandAll': 'すべて展開',
   'diff.collapseFile': 'ファイルを折りたたむ',
@@ -649,6 +664,11 @@ export default {
   'settings.showBtwHint':
     '使い捨ての btw メモチャットをセッション一覧に含めます。既定では非表示です。',
 
+  'settings.diffReview': '差分レビュー',
+  'settings.explanationModel': '説明用モデル',
+  'settings.explanationModelHint':
+    '「説明」は、あなたが求めたときに、表示中の変更またはマークした行だけを送信します。チャットが送信されることはありません。',
+  'settings.explanationChatModel': 'チャットモデル',
   'settings.sessionTitles': 'セッションのタイトル',
   'settings.autoTitle': 'タイトルを自動生成',
   'settings.autoTitleHint': '最初のメッセージから pi-web に自動でセッションを命名させます。',
@@ -712,9 +732,9 @@ export default {
 
   'settings.terminal': 'ブラウザ内のターミナル',
   'settings.terminalHint':
-    'この pi-web が動作しているコンピューター上で、セッションのフォルダーに実際のシェルを開きます。オフにすると、開いているターミナルはすべて終了します。',
+    'この pi-web が動作しているコンピューター上で、セッションのフォルダーに本物のシェルを開きます。開いたときにのみ起動します。オフにすると、開いているすべてのターミナルが終了します。',
   'settings.terminalAccessHint':
-    'オンにすると、この pi-web を使える人は誰でもターミナルに入力できます。pi にコマンドの実行を依頼することは、今でも誰でも可能です。',
+    'この pi-web を使える人は全員、ターミナルも使えます。pi 内で設定した制限はターミナルには適用されません。',
 
   'settings.notifications': '通知',
   'settings.notifyReady': '応答が準備できたら通知',
@@ -849,7 +869,7 @@ export default {
   'shortcuts.toggleSidebar': 'サイドバー（ツリー）を切り替え',
   'shortcuts.newSession': '新しいセッション',
   'shortcuts.toggleTheme': 'テーマを切り替え（ダーク/ライト）',
-  'shortcuts.toggleTerminal': 'ターミナルの表示を切り替え（オンの場合）',
+  'shortcuts.toggleTerminal': 'ターミナルの表示を切り替え',
   'shortcuts.toggleHelp': 'ショートカットのヘルプを切り替え',
   'shortcuts.focusInput': 'チャット入力欄にフォーカス',
   'shortcuts.cycleThinking': '思考モードを切り替え',
@@ -863,6 +883,7 @@ export default {
   'shortcuts.scrollBottom': '一番下にスクロール',
   'shortcuts.noteOutsideInput': '入力欄の外',
   'shortcuts.noteInsideInput': '入力欄の中',
+  'shortcuts.noteInSearch': 'セッション検索内',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'PR を作成',
@@ -1048,6 +1069,7 @@ export default {
     '次の順に実行します: {names}。いずれかが失敗した場合、残りはアップデートされません。',
   'machines.confirmRestart': 'アップデート後に pi-web が再起動します。',
   'machines.confirmSessions': '{name} で停止される実行中のセッション: {count}。',
+  'machines.confirmTerminals': '{name} で開いているターミナルのうち、終了されるもの: {count}。',
   'machines.confirmNoService':
     '{names} には pi-web を実行するサービスがありません。アップデートはインストールされますが、そのマシンで pi-web を手動で再起動する必要があります。',
   'machines.confirmServiceUnknown':
@@ -1073,6 +1095,10 @@ export default {
     'アップデートされませんでした: その間にそのマシンでセッションが開始されました。停止するには、もう一度アップデートしてください。',
   'machines.updateResult.sessions_running_installed':
     '{version} はインストールされましたが、pi-web は再起動されませんでした: その間にそのマシンでセッションが開始されました。停止するには、もう一度アップデートしてください。',
+  'machines.updateResult.terminal_opened':
+    '更新されませんでした: その間に、そのマシンでターミナルが開かれました。終了するには、もう一度更新してください。',
+  'machines.updateResult.terminal_opened_installed':
+    '{version} はインストールされましたが、pi-web は再起動されませんでした: その間に、そのマシンでターミナルが開かれました。終了するには、もう一度更新してください。',
   'machines.updateResult.install_failed': 'アップデートをインストールできませんでした。',
   'machines.updateResult.connection_lost':
     'アップデート中に接続が失われました。新しいバージョンはインストールされている可能性がありますが、pi-web は再起動されていません。',

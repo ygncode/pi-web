@@ -40,7 +40,10 @@
   import PreviewPanel from './PreviewPanel.svelte';
   import StepsPanel from './StepsPanel.svelte';
   import TerminalPanel from './TerminalPanel.svelte';
-  import { terminalAvailable } from '../../session/terminal/terminal-panel.svelte.js';
+  import {
+    terminalAvailable,
+    terminalPanel,
+  } from '../../session/terminal/terminal-panel.svelte.js';
   import {
     choosePreview,
     previewAvailable,
@@ -69,6 +72,7 @@
 
   const machineId = viewMachine();
   const runtime = getSessionRuntime();
+  terminalPanel.hasFolder = untrack(() => Boolean(cwd));
 
   // Before the children mount: a link to an entry may open its step at once.
   const activity = untrack(
@@ -249,7 +253,7 @@
     <LiveCommandList {commands} {sessionId} />
   </main>
   <ChatComposer {sessionId} {chatAvailable} {chatDisabledReason} {cwd} {modelLabel} />
-  {#if cwd && terminalAvailable(machineId)}<TerminalPanel {sessionId} {cwd} />{/if}
+  {#if terminalAvailable(machineId)}<TerminalPanel {sessionId} {cwd} />{/if}
 </div>
 <RightSidebar
   {sessionId}

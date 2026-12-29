@@ -38,6 +38,7 @@ type updatableRemote struct {
 	pid        int
 	uptime     float64
 	running    []string
+	terminals  []string // nil: a version that does not report them
 	down       bool
 	missing    map[string]bool
 	errors     map[string]string // path -> error it answers with
@@ -49,7 +50,10 @@ type updatableRemote struct {
 func newUpdatableRemote() *updatableRemote {
 	return &updatableRemote{
 		token: remoteToken, current: oldRelease, latest: newRelease, pid: 100, uptime: 5000,
-		onRestart: func(r *updatableRemote) { r.current, r.pid, r.uptime, r.running = r.latest, r.pid+1, 1, nil },
+		onRestart: func(r *updatableRemote) {
+			r.current, r.pid, r.uptime, r.running = r.latest, r.pid+1, 1, nil
+			r.terminals = nil
+		},
 	}
 }
 
@@ -94,7 +98,11 @@ func (r *updatableRemote) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 		for _, id := range r.running {
 			snapshot = append(snapshot, map[string]any{"session_id": id, "state": "running"})
 		}
-		writeJSON(w, 0, map[string]any{"process": map[string]any{"pid": r.pid, "uptime_s": r.uptime}, "workers": snapshot})
+		metrics := map[string]any{"process": map[string]any{"pid": r.pid, "uptime_s": r.uptime}, "workers": snapshot}
+		if r.terminals != nil {
+			metrics["terminals"] = r.terminals
+		}
+		writeJSON(w, 0, metrics)
 	case "/api/update":
 		if r.onInstall != nil {
 			r.onInstall(r)
@@ -284,6 +292,15 @@ func TestMachineUpdateResults(t *testing.T) {
 		{name: "session starts during the install", confirm: `,"stopSessions":["a"]`, want: resultSessionsRunning, writes: installOnly,
 			change: func(r *updatableRemote) {
 				r.onInstall = func(r *updatableRemote) { r.running = []string{"a", "b"} }
+			}, check: func(m machineUpdateStatus) bool { return m.Installed }},
+		{name: "unconfirmed terminal", want: resultTerminalOpened, change: func(r *updatableRemote) { r.terminals = []string{"T1"} },
+			check: func(m machineUpdateStatus) bool { return !m.Installed }},
+		{name: "confirmed terminal", confirm: `,"endTerminals":["T1"]`, want: resultUpdated, writes: both,
+			change: func(r *updatableRemote) { r.terminals = []string{"T1"} }},
+		{name: "terminal opened during the install", confirm: `,"endTerminals":["T1"]`, want: resultTerminalOpened, writes: installOnly,
+			change: func(r *updatableRemote) {
+				r.terminals = []string{"T1"}
+				r.onInstall = func(r *updatableRemote) { r.terminals = []string{"T2"} }
 			}, check: func(m machineUpdateStatus) bool { return m.Installed }},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -509,6 +526,7 @@ func TestMachineVersions(t *testing.T) {
 	yes := true
 	busy, rejected, dev := newUpdatableRemote(), newUpdatableRemote(), newUpdatableRemote()
 	busy.running, busy.canRestart, busy.latest = []string{"a"}, &yes, ""
+	busy.terminals = []string{"T1"}
 	rejected.token = "changed"
 	dev.isDev, dev.current = true, "dev"
 	hub := newUpdateHub(t, func(d *Deps) {
@@ -541,6 +559,13 @@ func TestMachineVersions(t *testing.T) {
 	// It has not looked for a release itself, but the hub has.
 	if m := got["busy"]; !m.HasUpdate || m.Latest != newRelease || !slices.Equal(m.RunningSessions, []string{"a"}) || m.Error != "" {
 		t.Errorf("busy: %+v", m)
+	}
+	if m := got["busy"]; !slices.Equal(m.OpenTerminals, []string{"T1"}) {
+		t.Errorf("terminals of busy: %v", m.OpenTerminals)
+	}
+	// None is known for this pi-web; the version of dev does not say.
+	if got[""].OpenTerminals == nil || len(got[""].OpenTerminals) != 0 || got["dev"].OpenTerminals != nil {
+		t.Errorf("terminals: %v %v", got[""].OpenTerminals, got["dev"].OpenTerminals)
 	}
 	if m := got["dev"]; m.HasUpdate || !m.IsDev || m.CanRestart != nil {
 		t.Errorf("dev: %+v", m)

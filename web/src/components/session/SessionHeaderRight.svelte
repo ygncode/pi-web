@@ -12,8 +12,8 @@
     toggleTerminalPanel,
   } from '../../session/terminal/terminal-panel.svelte.js';
 
-  let { disabled = false } = $props();
-  const machineId = viewMachine();
+  // SessionPlaceholder names its machine: it belongs to no view of one yet.
+  let { disabled = false, machineId = viewMachine() } = $props();
 </script>
 
 <!-- eslint-disable svelte/no-at-html-tags -- trusted: Lucide icon SVG from icons.js -->

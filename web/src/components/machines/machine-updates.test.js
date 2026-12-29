@@ -137,6 +137,33 @@ describe('confirming', () => {
     });
   });
 
+  it('names the open terminals, and sends exactly those', async () => {
+    versions[1] = { ...versions[1], openTerminals: ['T1', 'T2'] };
+    await open();
+    await fireEvent.click(updateButton('pirc'));
+    await waitFor(() =>
+      expect(message()).toContain('Open terminals that will be ended on Pi RC: 2.'),
+    );
+    expect(message()).not.toContain('Running sessions');
+    expect(confirmRequest.current.danger).toBeTruthy();
+    settleConfirm(true);
+    await waitFor(() => expect(posts).toHaveLength(1));
+    expect(posts[0].body.machines).toEqual([
+      { id: 'pirc', stopSessions: [], endTerminals: ['T1', 'T2'] },
+    ]);
+  });
+
+  it.each([
+    ['has none', []],
+    ['has a version that does not report them', undefined],
+  ])('says nothing about terminals when the machine %s', async (_, openTerminals) => {
+    versions[1] = { ...versions[1], openTerminals };
+    await open();
+    await fireEvent.click(updateButton('pirc'));
+    await waitFor(() => expect(message()).toContain('pi-web restarts'));
+    expect(message()).not.toMatch(/terminal/i);
+  });
+
   it('does nothing when cancelled, or when the machine is up to date by now', async () => {
     await open();
     await fireEvent.click(updateButton('pirc'));
@@ -151,14 +178,19 @@ describe('confirming', () => {
   });
 
   it('says so when no service would start pi-web again', async () => {
-    versions[1] = { ...versions[1], canRestart: false, runningSessions: ['a.jsonl'] };
+    versions[1] = {
+      ...versions[1],
+      canRestart: false,
+      runningSessions: ['a.jsonl'],
+      openTerminals: ['T1'],
+    };
     await open();
     await fireEvent.click(updateButton('pirc'));
     await waitFor(() => expect(message()).toContain('restart pi-web there yourself'));
-    expect(message()).not.toContain('will be stopped');
+    expect(message()).not.toMatch(/will be (stopped|ended)/);
     settleConfirm(true);
     await waitFor(() => expect(posts).toHaveLength(1));
-    expect(posts[0].body.machines).toEqual([{ id: 'pirc', stopSessions: [] }]);
+    expect(posts[0].body.machines).toEqual([{ id: 'pirc', stopSessions: [], endTerminals: [] }]);
   });
 
   it('lists the order of "Update all" and what it leaves out', async () => {
@@ -300,6 +332,8 @@ describe('results after a reload', () => {
     [{ result: 'old_version', version: 'v0.0.1-beta.44' }, 'still runs v0.0.1-beta.44'],
     [{ result: 'sessions_running' }, 'Not updated: a session started'],
     [{ result: 'sessions_running', installed: true }, 'v0.0.1-beta.99 is installed, but'],
+    [{ result: 'terminal_opened' }, 'Not updated: a terminal was opened'],
+    [{ result: 'terminal_opened', installed: true }, 'not restarted: a terminal was opened'],
     [{ result: 'not_started' }, 'earlier machine failed'],
   ])('shows %o', async (machine, text) => {
     run = finished({ id: 'pirc', ...machine });

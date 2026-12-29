@@ -28,3 +28,19 @@ export function deleteReviewComment(sessionId, id, { machineId, fetchImpl = fetc
     return r.json();
   });
 }
+
+export function explainDiff(sessionId, body, { machineId, signal } = {}) {
+  return postJSON(
+    apiUrl(`/api/diff/explain?session=${encodeURIComponent(sessionId)}`, machineId),
+    body,
+    {
+      fetchImpl: async (url, options) => {
+        const response = await fetch(url, { ...options, signal });
+        if (response.status === 400) {
+          throw Object.assign(new Error('unavailable explanation'), { status: 400 });
+        }
+        return response;
+      },
+    },
+  );
+}

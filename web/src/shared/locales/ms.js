@@ -268,6 +268,21 @@ export default {
   'diff.finishDrafts': 'Simpan atau batalkan draf komen sebelum menghantar semakan anda.',
   'diff.savedComments': 'Komen yang disimpan ({count})',
   'diff.truncated': 'Diff terlalu besar untuk memaparkan setiap fail yang diubah.',
+  'diff.explainFile': 'Terangkan fail',
+  'diff.explainLines': 'Terangkan baris yang ditanda',
+  'diff.explainHint':
+    'Tandakan nombor baris untuk menerangkan sebahagian fail. Terangkan menghantar kod kepada model.',
+  'diff.explanation': 'Penerangan',
+  'diff.lineExplanation': 'Penerangan baris yang ditanda',
+  'diff.explaining': 'Bertanya kepada model…',
+  'diff.explainTooLarge':
+    'Terlalu banyak kod untuk diterangkan sekali gus. Tandakan lebih sedikit baris dan cuba lagi.',
+  'diff.explainUnavailable':
+    'Pilihan ini tidak mempunyai teks, atau fail mungkin mengandungi rahsia.',
+  'diff.showExplanation': 'Tunjukkan penerangan',
+  'diff.explainFailed':
+    'Tidak dapat memperoleh penerangan. Anda boleh cuba lagi atau menukar model dalam Tetapan.',
+  'diff.explanationStale': 'Diff telah berubah sejak penerangan ini dibuat.',
   'diff.collapseAll': 'Runtuhkan semua',
   'diff.expandAll': 'Kembangkan semua',
   'diff.collapseFile': 'Runtuhkan fail',
@@ -645,6 +660,11 @@ export default {
   'settings.showBtwHint':
     'Sertakan sembang conteng btw sekali guna dalam senarai sesi. Disembunyikan secara lalai.',
 
+  'settings.diffReview': 'Semakan diff',
+  'settings.explanationModel': 'Model penerangan',
+  'settings.explanationModelHint':
+    'Penjelasan hanya menghantar perubahan yang dipaparkan atau baris yang ditanda apabila anda memintanya. Ia tidak sekali-kali menghantar sembang anda.',
+  'settings.explanationChatModel': 'Model sembang',
   'settings.sessionTitles': 'Tajuk Sesi',
   'settings.autoTitle': 'Jana tajuk secara automatik',
   'settings.autoTitleHint':
@@ -709,9 +729,9 @@ export default {
 
   'settings.terminal': 'Terminal dalam pelayar',
   'settings.terminalHint':
-    'Membuka shell sebenar dalam folder sesi, pada komputer tempat pi-web ini berjalan. Mematikannya akan menamatkan setiap terminal yang terbuka.',
+    'Shell sebenar dalam folder sesi, pada komputer tempat pi-web ini berjalan. Ia bermula hanya apabila anda membukanya. Mematikan tetapan ini akan menamatkan setiap terminal yang terbuka.',
   'settings.terminalAccessHint':
-    'Setiap orang yang boleh menggunakan pi-web ini kemudian boleh menaip ke dalamnya, sebagaimana mereka sudah boleh meminta pi menjalankan arahan.',
+    'Sesiapa yang boleh menggunakan pi-web ini boleh menggunakannya. Had yang anda tetapkan dalam pi tidak terpakai padanya.',
 
   'settings.notifications': 'Pemberitahuan',
   'settings.notifyReady': 'Beritahu apabila respons sedia',
@@ -847,7 +867,7 @@ export default {
   'shortcuts.toggleSidebar': 'Togol bar sisi (pokok)',
   'shortcuts.newSession': 'Sesi baharu',
   'shortcuts.toggleTheme': 'Togol tema (gelap/cerah)',
-  'shortcuts.toggleTerminal': 'Togol terminal (apabila dihidupkan)',
+  'shortcuts.toggleTerminal': 'Togol terminal',
   'shortcuts.toggleHelp': 'Togol bantuan pintasan',
   'shortcuts.focusInput': 'Fokus pada input sembang',
   'shortcuts.cycleThinking': 'Kitar mod pemikiran',
@@ -861,6 +881,7 @@ export default {
   'shortcuts.scrollBottom': 'Tatal ke bawah sekali',
   'shortcuts.noteOutsideInput': 'Di luar input',
   'shortcuts.noteInsideInput': 'Di dalam input',
+  'shortcuts.noteInSearch': 'Dalam carian sesi',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'Cipta PR',
@@ -1048,6 +1069,7 @@ export default {
   'machines.confirmRestart': 'pi-web akan dimulakan semula selepas kemas kini.',
   'machines.confirmSessions':
     'Sesi yang sedang berjalan yang akan dihentikan pada {name}: {count}.',
+  'machines.confirmTerminals': 'Terminal terbuka yang akan ditamatkan pada {name}: {count}.',
   'machines.confirmNoService':
     'Tiada perkhidmatan menjalankan pi-web pada {names}. Kemas kini akan dipasang, tetapi anda perlu memulakan semula pi-web di sana sendiri.',
   'machines.confirmServiceUnknown':
@@ -1073,6 +1095,10 @@ export default {
     'Tidak dikemas kini: satu sesi telah dimulakan di sana sementara itu. Kemas kini sekali lagi untuk menghentikannya.',
   'machines.updateResult.sessions_running_installed':
     '{version} telah dipasang, tetapi pi-web tidak dimulakan semula: satu sesi telah dimulakan di sana sementara itu. Kemas kini sekali lagi untuk menghentikannya.',
+  'machines.updateResult.terminal_opened':
+    'Tidak dikemas kini: terminal telah dibuka di sana sementara itu. Kemas kini sekali lagi untuk menamatkannya.',
+  'machines.updateResult.terminal_opened_installed':
+    '{version} telah dipasang, tetapi pi-web tidak dimulakan semula: terminal telah dibuka di sana sementara itu. Kemas kini sekali lagi untuk menamatkannya.',
   'machines.updateResult.install_failed': 'Kemas kini tidak dapat dipasang.',
   'machines.updateResult.connection_lost':
     'Sambungan terputus semasa kemas kini. Versi baharu mungkin telah dipasang, tetapi pi-web tidak dimulakan semula.',
