@@ -1,6 +1,6 @@
 <script module>
   import { t } from '../../shared/i18n.js';
-  import { icon, Terminal } from '../../shared/icons.js';
+  import { icon, MessageSquare, Terminal } from '../../shared/icons.js';
   import { runChatComposer } from './chat/chat-composer-runtime.js';
   // runChatComposer is the live-only DOM/runtime glue (used by onMount below).
   // Re-exported so existing imports and tests can reach it via this module.
@@ -165,12 +165,23 @@
           {@html icon(Terminal, { size: 14 })}
           <span class="pi-chat-command-mode-text"
             ><strong>{t('command.mode')}</strong>
-            {toolbar.commandDraft.excludeFromContext
-              ? t('command.modeNotShared')
-              : t('command.modeShared')}</span
+            {toolbar.commandDraft.mayHaveRun
+              ? t('command.mayHaveRun')
+              : toolbar.commandDraft.excludeFromContext
+                ? t('command.modeNotShared')
+                : t('command.modeShared')}</span
           >
           <button type="button" onclick={() => toolbar.sendAsMessage()}
             >{t('command.sendAsMessage')}</button
+          >
+        </div>
+      {:else if toolbar.isMessageDraft}
+        <div class="pi-chat-command-mode">
+          <!-- eslint-disable-next-line svelte/no-at-html-tags -- trusted: Lucide icon SVG -->
+          {@html icon(MessageSquare, { size: 14 })}
+          <span class="pi-chat-command-mode-text"><strong>{t('command.messageMode')}</strong></span>
+          <button type="button" onclick={() => toolbar.changeToCommand()}
+            >{t('command.changeToCommand')}</button
           >
         </div>
       {/if}

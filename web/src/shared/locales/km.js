@@ -459,6 +459,10 @@ export default {
   'command.modeShared': 'pi នឹងឃើញលទ្ធផលជាមួយសារបន្ទាប់របស់អ្នក។',
   'command.modeNotShared': 'pi មិនឃើញវាទេ។',
   'command.sendAsMessage': 'ផ្ញើជាសារ',
+  'command.messageMode': 'ផ្ញើជាសារ។ វាមិនដំណើរការទេ។',
+  'command.changeToCommand': 'ប្តូរទៅជាពាក្យបញ្ជា',
+  'command.mayHaveRun':
+    'ការតភ្ជាប់ត្រូវបានដាច់។ ពាក្យបញ្ជានេះអាចបានដំណើរការរួចហើយ៖ សូមពិនិត្យមើលជាមុនសិន។',
   'command.run': 'ដំណើរការពាក្យបញ្ជា',
   'command.status': 'ពាក្យបញ្ជាកំពុងដំណើរការ',
   'command.running': 'កំពុងដំណើរការ…',

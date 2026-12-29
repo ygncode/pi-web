@@ -465,6 +465,10 @@ export default {
   'command.modeShared': 'pi verra la sortie avec votre prochain message.',
   'command.modeNotShared': 'pi ne la voit pas.',
   'command.sendAsMessage': 'Envoyer comme message',
+  'command.messageMode': "S'envoie comme message. Rien n'est exécuté.",
+  'command.changeToCommand': 'Changer en commande',
+  'command.mayHaveRun':
+    "La connexion a été perdue. La commande a peut-être déjà été exécutée : vérifiez d'abord.",
   'command.run': 'Exécuter la commande',
   'command.status': 'commande en cours',
   'command.running': "En cours d'exécution…",

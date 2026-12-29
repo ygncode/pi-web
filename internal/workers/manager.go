@@ -39,6 +39,9 @@ type WorkerStatus struct {
 	// BashOnly: the session is running, but only a shell command. No response
 	// is being written.
 	BashOnly bool `json:"bashOnly,omitempty"`
+	// LastBashID is the ID of the last command that was started, also after it
+	// ended.
+	LastBashID string `json:"lastBashId,omitempty"`
 }
 
 // ExtensionStatus is one ctx.ui.setStatus entry, with terminal escapes removed.
@@ -135,6 +138,7 @@ type Manager struct {
 	// run or finish, until the next command or message.
 	bash       map[string]bashReservation
 	failedBash map[string]BashCommand
+	lastBashID map[string]string
 
 	idleTTL    time.Duration
 	reaperStop chan struct{}
@@ -171,6 +175,7 @@ func NewManagerWithTTL(factory Factory, ttl time.Duration) *Manager {
 		lastCompacted:    make(map[string]Compaction),
 		bash:             make(map[string]bashReservation),
 		failedBash:       make(map[string]BashCommand),
+		lastBashID:       make(map[string]string),
 		idleTTL:          ttl,
 		reaperStop:       make(chan struct{}),
 		reaperDone:       make(chan struct{}),
@@ -687,6 +692,7 @@ func (m *Manager) CloseWorker(sessionID string) error {
 	delete(m.lastCompaction, sessionID)
 	delete(m.lastCompacted, sessionID)
 	delete(m.failedBash, sessionID)
+	delete(m.lastBashID, sessionID)
 	m.mu.Unlock()
 	if worker == nil {
 		return nil

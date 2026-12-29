@@ -160,8 +160,9 @@ export function runChatComposer({
         // The text box has another height in command mode.
         if (changesMode) void tick().then(() => autoResizeTextarea());
       },
+      setMessageDraft: toolbar.setMessageDraft,
     });
-    const { updateSendEnabled } = sendState;
+    const { updateSendEnabled, getDraftMode, setDraftMode } = sendState;
     let submission = null;
     let steerQueue = null;
 
@@ -204,13 +205,21 @@ export function runChatComposer({
 
     const draftOwner = { machineId, sessionId };
     const closeDraft = openDraft(draftOwner, (draft) =>
-      addDraftToComposer(draft, { textarea, attachments, autoResizeTextarea, updateSendEnabled }),
+      addDraftToComposer(draft, {
+        textarea,
+        attachments,
+        autoResizeTextarea,
+        updateSendEnabled,
+        getDraftMode,
+        setDraftMode,
+      }),
     );
     disposers.push(() => {
       closeDraft({
         text: textarea?.value || '',
         files: attachments.files(),
         textAttachments: attachments.textAttachments(),
+        ...getDraftMode(),
       });
       attachments.dispose();
     });
@@ -245,6 +254,7 @@ export function runChatComposer({
       isExternalRun: () => toolbar.externalRun,
       isCompacting: () => !!compaction?.isCompacting,
       isCommandRunning: () => toolbar.isCommandRunning,
+      isMessageDraft: () => toolbar.isMessageDraft,
       requestCompaction: (instructions) => compaction?.request(instructions) ?? false,
       onReloaded: () => _slashSelectorApi?.forgetCommands?.(),
       queueDraft: () => steerQueue?.enqueueFromComposer(),
@@ -254,6 +264,11 @@ export function runChatComposer({
     });
 
     disposers.push(submission.dispose);
+    toolbar.changeToCommand = () => {
+      setDraftMode({ isCommand: true });
+      updateSendEnabled();
+      textarea.focus();
+    };
     toolbar.sendAsMessage = () => void submission.submitDraft({ asMessage: true });
 
     const askQuestionHandlers = setupAskQuestionHandlers({

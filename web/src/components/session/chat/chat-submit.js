@@ -21,6 +21,7 @@ export function setupChatSubmission({
   isExternalRun = () => false,
   isCompacting = () => false,
   isCommandRunning = () => false,
+  isMessageDraft = () => false,
   requestCompaction = async () => false,
   onReloaded = () => {},
   queueDraft = () => {},
@@ -140,29 +141,53 @@ export function setupChatSubmission({
     }
   }
 
-  async function runCommand(command) {
+  // The status names the last command that started, also when it is over already.
+  async function hasStarted(id) {
     try {
-      const response = await chatApi.runBash(sessionId, command);
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        const reasons = {
-          bash: 'command.alreadyRunning',
-          compacting: 'command.blockedCompacting',
-          external: 'command.blockedExternal',
-        };
-        const reason =
-          response.status === 404 && !data.error ? 'command.needsUpdate' : reasons[data.reason];
-        notify(reason ? t(reason) : t('command.failed', { error: data.error || response.status }));
-        return false;
-      }
-      if (disposed) return true;
-      windowImpl.dispatchEvent(new CustomEventImpl('pi-command-started', { detail: data.bash }));
-      void refreshWorkerStatus();
-      return true;
-    } catch (error) {
-      notify(t('command.failed', { error: error.message || String(error) }));
+      const response = await chatApi.getWorkerStatus(sessionId);
+      return response.ok && (await response.json()).lastBashId === id;
+    } catch {
       return false;
     }
+  }
+
+  // 'started', 'refused', or 'unknown': the answer got lost, so it may have run.
+  async function runCommand(command) {
+    // Not crypto.randomUUID(): browsers have it only on https.
+    const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+    let response = null;
+    let data = {};
+    try {
+      response = await chatApi.runBash(sessionId, { ...command, id });
+      data = await response.json().catch(() => ({}));
+    } catch {
+      // No answer.
+    }
+    // A proxy in between, also our own hub, can lose the answer as well.
+    const isAnswered =
+      response &&
+      (response.ok || (data.error && data.code !== 'machine_offline') || response.status < 500);
+    if (!isAnswered && !(await hasStarted(id))) {
+      notify(t('command.mayHaveRun'));
+      return 'unknown';
+    }
+    if (isAnswered && !response.ok) {
+      const reasons = {
+        bash: 'command.alreadyRunning',
+        compacting: 'command.blockedCompacting',
+        external: 'command.blockedExternal',
+      };
+      const reason =
+        response.status === 404 && !data.error ? 'command.needsUpdate' : reasons[data.reason];
+      notify(reason ? t(reason) : t('command.failed', { error: data.error || response.status }));
+      return 'refused';
+    }
+    if (disposed) return 'started';
+    if (data.bash) {
+      windowImpl.dispatchEvent(new CustomEventImpl('pi-command-started', { detail: data.bash }));
+    }
+    void refreshWorkerStatus();
+    return 'started';
   }
 
   // While a run is active the draft is queued for after it, unless the user asks
@@ -184,7 +209,7 @@ export function setupChatSubmission({
       notify(t('composer.reloadNoAttachments'));
       return;
     }
-    const command = asMessage ? null : parseBashCommand(typed);
+    const command = asMessage || isMessageDraft() ? null : parseBashCommand(typed);
     if (command) {
       if (textAttachmentsToSend.length + filesToSend.length > 0) {
         notify(t('command.noAttachments'));
@@ -193,7 +218,10 @@ export function setupChatSubmission({
       textarea.value = '';
       autoResizeTextarea();
       updateSendEnabled();
-      if (!(await runCommand(command))) returnDraft({ text: typed });
+      const outcome = await runCommand(command);
+      if (outcome !== 'started') {
+        returnDraft({ text: typed, isCommand: true, mayHaveRun: outcome === 'unknown' });
+      }
       return;
     }
     const message = attachments.composeMessage(typed);

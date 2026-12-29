@@ -21,6 +21,7 @@ Checked against pi 1.11.0 (`dist/modes/rpc/rpc-mode.js`, `dist/core/agent-sessio
 |---|---|---|
 | Only the composer turns text into a command | A queued message, schedule, question answer or script must not start running things it did not run before | `submitDraft` in `chat-submit.js`; `/api/chat` and the queue treat `!…` as text |
 | The composer marks a command before it is sent | Nothing runs by surprise. "Send as message" is beside it | `bash-command.js`, `ChatComposer.svelte` |
+| A message that comes back to the box (failed send, taken off the queue) stays a message, until the box is emptied or the user presses "Change to command" | He had already decided that it should not run | `isCommand` in `draft-store.js`, `composer-send-state.js` |
 | A command never waits in the queue | Whoever sent it may be gone when it would run | It runs beside a response, or is refused |
 | One command per session | As in pi's terminal | `workers.Manager.StartBash` |
 | Not while a terminal pi runs the session, or while it compacts | pi-web's entry would branch the session | `409` with `external` or `compacting` |
@@ -32,7 +33,7 @@ Checked against pi 1.11.0 (`dist/modes/rpc/rpc-mode.js`, `dist/core/agent-sessio
 ```
 Browser                    Server                    workers.Manager        pi worker
   │ POST /api/bash            │                            │                    │
-  │  {command,                │ StartBash ────────────────▶│ reserve session    │
+  │  {id, command,            │ StartBash ────────────────▶│ reserve session    │
   │   excludeFromContext}     │   409 bash | compacting | external              │
   │◀─ 202 {bash} ─────────────│ startTask: run ───────────▶│ workerFor (spawn)  │
   │                           │                            │ Bash ─────────────▶│ file changed? switch_session
@@ -65,6 +66,9 @@ While only a command runs, `state` is `running` with `bashOnly: true`. `running`
 |---|---|
 | The command waits for input | It reads end-of-file at once, so most such commands end with an error |
 | The command never ends | It runs until it is stopped. It survives closing the page, not a restart of pi-web |
+| The answer to `/api/bash` gets lost | The browser compares its `id` with `lastBashId` in `/api/worker-status`. If it cannot tell, the command returns to the box with a warning that it may have run. It is never sent again by itself |
+| The command leaves a process in the background (`sleep 1000 & echo x`) | The command ends at once, the process goes on, and Stop cannot reach it any more |
+| The output never ends (`yes`) | Everything goes to the file in the temp folder: 373 MB after a few seconds in one test, while the memory of the pi process went from 143 to 665 MB. Stop then took 2 seconds |
 | pi does not answer the stop within 5 s | `failed`. If pi answers nothing at all, its process is stopped too |
 | pi-web stops | It closes pi's input, and pi kills the command |
 | The machine runs an older pi-web | The hub gets a 404; the browser says that the machine needs an update, and the text stays in the composer |

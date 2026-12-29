@@ -468,6 +468,10 @@ export default {
   'command.modeShared': 'pi သည် output ကို သင့်နောက်မက်ဆေ့ချ်နှင့်အတူ မြင်ရပါမည်။',
   'command.modeNotShared': 'pi က ၎င်းကို မမြင်ရပါ။',
   'command.sendAsMessage': 'မက်ဆေ့ချ်အဖြစ် ပို့ရန်',
+  'command.messageMode': 'မက်ဆေ့ချ်အဖြစ် ပို့ပါမည်။ Run မည်မဟုတ်ပါ။',
+  'command.changeToCommand': 'Command သို့ ပြောင်းရန်',
+  'command.mayHaveRun':
+    'ချိတ်ဆက်မှု ပြတ်တောက်သွားပါသည်။ ဤအရာကို run ပြီးသား ဖြစ်နိုင်သည်။ အရင်စစ်ဆေးပါ။',
   'command.run': 'Command ကို run ရန်',
   'command.status': 'command run နေသည်',
   'command.running': 'Run နေသည်…',

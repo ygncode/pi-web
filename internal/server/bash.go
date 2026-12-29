@@ -37,6 +37,7 @@ func (s *Server) handleBash(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var body struct {
+		ID                 string `json:"id"`
 		Command            string `json:"command"`
 		ExcludeFromContext bool   `json:"excludeFromContext"`
 	}
@@ -46,6 +47,10 @@ func (s *Server) handleBash(w http.ResponseWriter, r *http.Request) {
 	command := strings.TrimSpace(body.Command)
 	if command == "" {
 		writeJSONError(w, http.StatusBadRequest, "command required")
+		return
+	}
+	if len(body.ID) > 100 {
+		writeJSONError(w, http.StatusBadRequest, "id too long")
 		return
 	}
 	sessionID := resolved.Session.ID
@@ -58,7 +63,11 @@ func (s *Server) handleBash(w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
-	started, run, err := s.chatSender.StartBash(sessionID, resolved.Path, command, body.ExcludeFromContext)
+	started, run, err := s.chatSender.StartBash(sessionID, resolved.Path, workers.BashCommand{
+		ID:                 body.ID,
+		Command:            command,
+		ExcludeFromContext: body.ExcludeFromContext,
+	})
 	if err != nil {
 		payload := map[string]any{"error": err.Error()}
 		switch {

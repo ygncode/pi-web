@@ -27,8 +27,8 @@ export function createChatApi({ machineId } = {}) {
 
     // Commands are never sent as chat messages: there "!command" is only text.
     // 202 = accepted; 409 carries a `reason` ("bash", "compacting", "external").
-    runBash(sessionId, { command, excludeFromContext }, { fetchImpl = fetch } = {}) {
-      return postJSON('/api/bash', sessionId, { command, excludeFromContext }, fetchImpl);
+    runBash(sessionId, { id, command, excludeFromContext }, { fetchImpl = fetch } = {}) {
+      return postJSON('/api/bash', sessionId, { id, command, excludeFromContext }, fetchImpl);
     },
 
     stopBash(sessionId, { fetchImpl = fetch } = {}) {

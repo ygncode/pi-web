@@ -28,6 +28,8 @@ const (
 // it out of the model's context), for as long as the session file has no entry
 // for it. Times are unix milliseconds; StartedAt identifies the command.
 type BashCommand struct {
+	// ID is the browser's own, to recognise a command whose answer got lost.
+	ID                 string    `json:"id,omitempty"`
 	Command            string    `json:"command"`
 	ExcludeFromContext bool      `json:"excludeFromContext,omitempty"`
 	State              BashState `json:"state"`
@@ -56,7 +58,7 @@ type bashReservation struct {
 // the command, also while its worker is still starting.
 //
 // run must be called exactly once.
-func (m *Manager) StartBash(sessionID, sessionPath, command string, excludeFromContext bool) (started BashCommand, run func(context.Context) BashCommand, err error) {
+func (m *Manager) StartBash(sessionID, sessionPath string, request BashCommand) (started BashCommand, run func(context.Context) BashCommand, err error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if _, compacting := m.compacting[sessionID]; compacting {
@@ -66,13 +68,15 @@ func (m *Manager) StartBash(sessionID, sessionPath, command string, excludeFromC
 		return BashCommand{}, nil, ErrBashRunning
 	}
 	started = BashCommand{
-		Command:            command,
-		ExcludeFromContext: excludeFromContext,
+		ID:                 request.ID,
+		Command:            request.Command,
+		ExcludeFromContext: request.ExcludeFromContext,
 		State:              BashRunning,
 		StartedAt:          time.Now().UnixMilli(),
 	}
 	stopped, stop := context.WithCancel(context.Background())
 	m.bash[sessionID] = bashReservation{command: started, stop: stop}
+	m.lastBashID[sessionID] = request.ID
 	delete(m.failedBash, sessionID)
 
 	return started, func(ctx context.Context) BashCommand {
@@ -127,6 +131,7 @@ func (m *Manager) addBashStatus(sessionID string, status *WorkerStatus) {
 	m.mu.Lock()
 	reservation, reserved := m.bash[sessionID]
 	failed, hasFailed := m.failedBash[sessionID]
+	status.LastBashID = m.lastBashID[sessionID]
 	pendingSend := m.pendingSends[sessionID] > 0
 	m.mu.Unlock()
 	if hasFailed {

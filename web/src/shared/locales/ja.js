@@ -465,6 +465,10 @@ export default {
   'command.modeShared': '出力は次のメッセージと一緒に pi に渡されます。',
   'command.modeNotShared': 'pi には表示されません。',
   'command.sendAsMessage': 'メッセージとして送信',
+  'command.messageMode': 'メッセージとして送信されます。実行はされません。',
+  'command.changeToCommand': 'コマンドに変更',
+  'command.mayHaveRun':
+    '接続が切断されました。すでに実行された可能性があります。先に確認してください。',
   'command.run': 'コマンドを実行',
   'command.status': 'コマンド実行中',
   'command.running': '実行中…',

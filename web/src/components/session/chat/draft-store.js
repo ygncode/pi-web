@@ -12,12 +12,18 @@ const keyOf = ({ machineId, sessionId }) => JSON.stringify([machineId, sessionId
 const isEmpty = ({ text = '', files = [], textAttachments = [] }) =>
   !text.trim() && files.length === 0 && textAttachments.length === 0;
 
+// `isCommand`: a text that starts with "!" may run. Only for one text that says so:
+// a message that comes back stays a message, and so do two texts put together.
+// `mayHaveRun`: such a command whose answer got lost.
 function mergeDrafts(first, second) {
+  const [only, other] = first.text?.trim() ? [first, second] : [second, first];
+  const isCommand = only.isCommand && !other.text?.trim();
   const both = (key) => [...new Set([...(first[key] || []), ...(second[key] || [])])];
   return {
     text: [first.text, second.text].filter((text) => text?.trim()).join('\n\n'),
     files: both('files'),
     textAttachments: both('textAttachments'),
+    ...(isCommand && { isCommand, mayHaveRun: Boolean(only.mayHaveRun) }),
   };
 }
 
@@ -48,7 +54,14 @@ export function openDraft(owner, receive) {
 
 export function addDraftToComposer(
   draft,
-  { textarea, attachments, autoResizeTextarea = () => {}, updateSendEnabled = () => {} },
+  {
+    textarea,
+    attachments,
+    autoResizeTextarea = () => {},
+    updateSendEnabled = () => {},
+    getDraftMode = () => ({}),
+    setDraftMode = () => {},
+  },
 ) {
   const typed = textarea.value;
   const { selectionStart, selectionEnd } = textarea;
@@ -56,8 +69,10 @@ export function addDraftToComposer(
     text: typed,
     files: attachments.files(),
     textAttachments: attachments.textAttachments(),
+    ...getDraftMode(),
   });
   textarea.value = merged.text;
+  setDraftMode(merged);
   if (typed.trim()) {
     const shift = merged.text.length - typed.length;
     textarea.setSelectionRange(selectionStart + shift, selectionEnd + shift);

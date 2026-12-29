@@ -461,6 +461,10 @@ export default {
   'command.modeShared': 'pi akan melihat output-nya bersama pesan Anda berikutnya.',
   'command.modeNotShared': 'pi tidak melihatnya.',
   'command.sendAsMessage': 'Kirim sebagai pesan',
+  'command.messageMode': 'Dikirim sebagai pesan. Tidak akan dijalankan.',
+  'command.changeToCommand': 'Ubah menjadi perintah',
+  'command.mayHaveRun':
+    'Koneksi terputus. Perintah ini mungkin sudah dijalankan: periksa terlebih dahulu.',
   'command.run': 'Jalankan perintah',
   'command.status': 'perintah sedang berjalan',
   'command.running': 'Berjalan…',

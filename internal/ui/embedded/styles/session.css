@@ -5425,7 +5425,8 @@
       font-size: 11px;
       line-height: 1.4;
     }
-    .pi-chat-command-mode > svg { flex-shrink: 0; color: var(--bashMode); }
+    .pi-chat-command-mode > svg { flex-shrink: 0; }
+    .command-mode .pi-chat-command-mode > svg { color: var(--bashMode); }
     .pi-chat-command-mode strong { color: var(--text); }
     .pi-chat-command-mode-text { flex: 1; min-width: 0; }
     .pi-chat-command-mode button { flex-shrink: 0; }

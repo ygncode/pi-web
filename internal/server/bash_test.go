@@ -36,8 +36,11 @@ func TestBashRunsUntilStopped(t *testing.T) {
 	for _, stopPath := range []string{"/api/bash/stop", "/api/chat/cancel"} {
 		t.Run(stopPath, func(t *testing.T) {
 			c := newCompactServer(t)
-			if code, got := c.post(t, "/api/bash", `{"command":" npm run dev "}`); code != http.StatusAccepted {
+			if code, got := c.post(t, "/api/bash", `{"id":"browser-1","command":" npm run dev "}`); code != http.StatusAccepted {
 				t.Fatalf("start = %d %v", code, got)
+			}
+			if id := c.status(t).LastBashID; id != "browser-1" {
+				t.Fatalf("worker-status names %q", id)
 			}
 			if status := c.chatSender.Status(c.id); status.State != workers.WorkerStateRunning || !status.BashOnly {
 				t.Fatalf("status = %+v", status)

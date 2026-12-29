@@ -8,6 +8,9 @@ import { collapseScratchpad, expect, test } from "../lib/test";
 // "!command" in the composer (docs/sequence-flows/user-commands.md). The stub pi really
 // runs the commands, each in a temp folder of its own.
 
+// On WebKit the service worker hides requests from page.route().
+test.use({ serviceWorkers: "block" });
+
 const input = (page: Page) => page.locator("#pi-chat-message");
 const modeBar = (page: Page) => page.locator(".pi-chat-command-mode");
 const commands = (page: Page) => page.locator(".user-command");
@@ -164,4 +167,66 @@ test("the controls are large enough to tap", async ({ page, sessionsDir }, testI
   await input(page).fill("!ls");
   const asMessage = modeBar(page).getByRole("button", { name: "Send as message" });
   expect((await asMessage.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+});
+
+const asMessageBar = "Sends as a message. It does not run.";
+
+test("a message that failed to send does not come back as a command", async ({ page, sessionsDir }, testInfo) => {
+  const { id, cwd } = await open(page, sessionsDir, testInfo);
+  await page.route("**/api/chat?*", (route) => route.abort(), { times: 1 });
+  await input(page).fill("!touch made-by-mistake");
+  await modeBar(page).getByRole("button", { name: "Send as message" }).click();
+  await expect(input(page)).toHaveValue("!touch made-by-mistake");
+  await expect(modeBar(page)).toContainText(asMessageBar);
+  await page.locator("#pi-chat-send").click();
+  await expect(page.locator("#messages")).toContainText("Stub reply: !touch made-by-mistake", { timeout: 20000 });
+  expect(messagesIn(sessionsDir, id).some((message) => message.role === "bashExecution")).toBe(false);
+  expect(existsSync(join(cwd, "made-by-mistake"))).toBe(false);
+});
+
+test("a queued message taken back does not become a command", async ({ page, sessionsDir }, testInfo) => {
+  const { id, cwd } = await open(page, sessionsDir, testInfo);
+  await page.request.patch(`/api/chat/queue?id=${encodeURIComponent(id)}`, { data: { paused: true } });
+  await page.request.post(`/api/chat/queue?id=${encodeURIComponent(id)}`, {
+    data: { message: "!touch from-queue", displayText: "!touch from-queue" },
+  });
+  await expect(page.locator(".pi-queue-item")).toHaveCount(1);
+  await input(page).press("e");
+  await expect(input(page)).toHaveValue("!touch from-queue");
+  await expect(modeBar(page)).toContainText(asMessageBar);
+  await page.locator("#pi-chat-send").click();
+  await expect(page.locator("#messages")).toContainText("Stub reply: !touch from-queue", { timeout: 20000 });
+  expect(existsSync(join(cwd, "from-queue"))).toBe(false);
+
+  await input(page).fill("!ls");
+  await expect(modeBar(page)).toContainText("Runs as a command.");
+});
+
+test.describe("a lost answer", () => {
+  const loseAnswer = (page: Page) =>
+    page.route("**/api/bash?*", async (route) => {
+      await route.fetch();
+      await route.abort();
+    }, { times: 1 });
+
+  test("the command that started is found, and runs once", async ({ page, sessionsDir }, testInfo) => {
+    const { cwd } = await open(page, sessionsDir, testInfo);
+    await loseAnswer(page);
+    await send(page, "!echo run >> runs; cat runs");
+    await expect(savedCommands(page)).toHaveCount(1, { timeout: 20000 });
+    await expect(input(page)).toHaveValue("");
+    await expect(page.getByText("may have run already")).toHaveCount(0);
+    expect(readFileSync(join(cwd, "runs"), "utf8")).toBe("run\n");
+  });
+
+  test("the box says that it may have run when nobody knows", async ({ page, sessionsDir }, testInfo) => {
+    const { cwd } = await open(page, sessionsDir, testInfo);
+    await loseAnswer(page);
+    await page.route("**/api/worker-status?*", (route) => route.abort());
+    await send(page, "!echo run >> runs");
+    await expect(modeBar(page)).toContainText("This may have run already: check first.");
+    await expect(input(page)).toHaveValue("!echo run >> runs");
+    await expect(page.getByText("Could not run the command")).toHaveCount(0);
+    await expect.poll(() => existsSync(join(cwd, "runs")) && readFileSync(join(cwd, "runs"), "utf8")).toBe("run\n");
+  });
 });

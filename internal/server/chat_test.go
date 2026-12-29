@@ -134,7 +134,7 @@ func (f *fakeSender) StartCompaction(sessionID, sessionPath, customInstructions 
 	}, nil
 }
 
-func (f *fakeSender) StartBash(string, string, string, bool) (workers.BashCommand, func(context.Context) workers.BashCommand, error) {
+func (f *fakeSender) StartBash(string, string, workers.BashCommand) (workers.BashCommand, func(context.Context) workers.BashCommand, error) {
 	return workers.BashCommand{}, nil, errors.New("not used")
 }
 

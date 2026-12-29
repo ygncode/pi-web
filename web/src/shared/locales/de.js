@@ -467,6 +467,10 @@ export default {
   'command.modeShared': 'pi sieht die Ausgabe mit deiner nächsten Nachricht.',
   'command.modeNotShared': 'pi sieht sie nicht.',
   'command.sendAsMessage': 'Als Nachricht senden',
+  'command.messageMode': 'Wird als Nachricht gesendet. Wird nicht ausgeführt.',
+  'command.changeToCommand': 'In Befehl umwandeln',
+  'command.mayHaveRun':
+    'Die Verbindung wurde unterbrochen. Der Befehl wurde möglicherweise bereits ausgeführt: Prüfe das zuerst.',
   'command.run': 'Befehl ausführen',
   'command.status': 'Befehl läuft',
   'command.running': 'Läuft…',

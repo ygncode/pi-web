@@ -43,11 +43,15 @@ export class ChatToolbarState {
   hasDraft = $state(false);
   // Set while what is typed would run as a shell command (see bash-command.js).
   commandDraft = $state.raw(null);
+  // Set while what is typed starts with "!" but stays a message.
+  isMessageDraft = $state(false);
 
   // Injected by the runtime once the context-usage controller exists.
   updateContextUsage = () => {};
   // Injected by the runtime: sends the draft although it starts with "!".
   sendAsMessage = () => {};
+  // The opposite, without running it yet.
+  changeToCommand = () => {};
 
   isRunning = $derived(isRunningStatus(this.statusText, this.statusClass));
   // Busy with a manual compaction rather than a response (see COMPACTING_STATUS_CLASS).
@@ -87,6 +91,10 @@ export class ChatToolbarState {
 
   setCommandDraft = (command) => {
     this.commandDraft = command;
+  };
+
+  setMessageDraft = (isMessage) => {
+    this.isMessageDraft = isMessage;
   };
 
   setThinkingLabel = (level) => {
