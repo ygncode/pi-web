@@ -17,6 +17,7 @@ import (
 	"pi-web/internal/agentdir"
 	"pi-web/internal/auth"
 	"pi-web/internal/frontend"
+	"pi-web/internal/preview"
 	"pi-web/internal/rpc"
 	"pi-web/internal/server"
 	"pi-web/internal/sessions"
@@ -150,7 +151,7 @@ func Main(version string) {
 	mux := http.NewServeMux()
 	srv.Register(mux)
 	if !*headless {
-		registerWebAssets(mux, srv)
+		registerWebAssets(mux, srv, authMiddleware)
 	}
 
 	addr := net.JoinHostPort(bindHost, *port)
@@ -305,13 +306,14 @@ func Main(version string) {
 
 // registerWebAssets installs what the pages load and connects them to the
 // server's settings.
-func registerWebAssets(mux *http.ServeMux, srv *server.Server) {
+func registerWebAssets(mux *http.ServeMux, srv *server.Server, middleware *auth.Middleware) {
 	ui.SetThemeProvider(srv.ThemeSetting)
 	ui.SetUserThemesProvider(srv.UserThemes)
+	ui.SetThemeCSSProvider(srv.ThemeCSS)
 	ui.SetFontProvider(srv.FontStyles)
 	ui.SetLocaleProvider(srv.LocaleSettings)
 
-	ui.RegisterPWAHandlers(mux)
+	ui.RegisterPWAHandlers(mux, preview.SignedInBy(middleware))
 	dfs := web.DistFS()
 	if scripts, err := frontend.LoadScripts(dfs, frontend.AppEntry); err == nil {
 		for _, script := range scripts {

@@ -18,6 +18,12 @@ export default {
   'common.copied': 'คัดลอกแล้ว',
   'common.copyFailed': 'คัดลอกไม่สำเร็จ',
 
+  // ── Start ──
+  'start.failed': 'pi-web เริ่มทำงานไม่สำเร็จ',
+  'start.slow': 'ใช้เวลานานกว่าปกติ',
+  'start.hint': 'ตรวจสอบการเชื่อมต่อ แล้วลองอีกครั้ง',
+  'start.retry': 'ลองอีกครั้ง',
+
   // ── Sessions index ──
   'index.searchSessions': 'ค้นหาเซสชัน...',
   'index.sessionsCount': '{count} เซสชัน',

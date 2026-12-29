@@ -18,6 +18,12 @@ export default {
   'common.copied': 'Đã sao chép',
   'common.copyFailed': 'Sao chép thất bại',
 
+  // ── Start ──
+  'start.failed': 'Không thể khởi động pi-web',
+  'start.slow': 'Quá trình này lâu hơn bình thường',
+  'start.hint': 'Hãy kiểm tra kết nối, sau đó thử lại.',
+  'start.retry': 'Thử lại',
+
   // ── Sessions index ──
   'index.searchSessions': 'Tìm phiên...',
   'index.sessionsCount': '{count} phiên',

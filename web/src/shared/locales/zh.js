@@ -18,6 +18,12 @@ export default {
   'common.copied': '已复制',
   'common.copyFailed': '复制失败',
 
+  // ── Start ──
+  'start.failed': 'pi-web 无法启动',
+  'start.slow': '耗时比平时更长',
+  'start.hint': '请检查网络连接，然后重试。',
+  'start.retry': '重试',
+
   // ── Sessions index ──
   'index.searchSessions': '搜索会话...',
   'index.sessionsCount': '{count} 个会话',
