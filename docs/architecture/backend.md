@@ -489,7 +489,8 @@ without a token. It is the only place that decides this, and
   something (`runsSomething`) then need a `Referer` of pi-web's own when a browser
   sends them. Another website can still send other reads there, for example with an
   image, but cannot see the answer. **A new `GET` that starts a process or changes
-  something belongs in that list**, or better, becomes a `POST`.
+  something belongs in that list**, or better, becomes a `POST`. A browser with the `Referer` switched off cannot use
+  these reads there, also on pi-web's own pages.
 - Scripts and other machines send none of these headers and pass.
 - What only a page uses can ask for more with `auth.FromOwnPage`, as the
   [terminal](terminal.md#security) does.

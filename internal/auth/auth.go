@@ -262,12 +262,16 @@ func servesData(path string) bool {
 	return path == "/events" || strings.HasPrefix(path, "/api/")
 }
 
-// runsSomething names the reads that start pi, git or the profiler. An image on
+// runsSomething names the reads that start pi, here or on other machines, git or
+// the profiler. An image on
 // another website can send them, although it cannot read the answer.
 func runsSomething(path string) bool {
 	path = withoutMachine(path)
-	return path == "/api/models" || path == "/api/commands" ||
-		strings.HasPrefix(path, "/api/git/") || strings.HasPrefix(path, "/api/debug/pprof/")
+	switch path {
+	case "/api/models", "/api/commands", "/api/machine-info", "/api/machines":
+		return true
+	}
+	return strings.HasPrefix(path, "/api/git/") || strings.HasPrefix(path, "/api/debug/pprof/")
 }
 
 // withoutMachine returns the path on another machine for /m/<id>/….
@@ -287,9 +291,6 @@ func isBrowser(r *http.Request) bool {
 
 // isOwnOrigin reports whether origin, a URL, has the host and port of r.
 func isOwnOrigin(origin string, r *http.Request) bool {
-	if origin == "null" {
-		return false
-	}
 	u, err := url.Parse(origin)
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
 		return false
