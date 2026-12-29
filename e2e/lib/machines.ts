@@ -106,7 +106,10 @@ export async function addRemote(
 
 /** Signs the browser in to the hub. The browser never gets the remote's token. */
 export async function signIn(page: Page, server: StartedServer, token = HUB_TOKEN): Promise<void> {
-  await page.context().addCookies([{ name: "pi_token", value: token, url: server.baseURL }]);
+  const response = await page
+    .context()
+    .request.get(`${server.baseURL}/?token=${token}`, { maxRedirects: 0 });
+  expect(response.status()).toBe(302);
 }
 
 /**
