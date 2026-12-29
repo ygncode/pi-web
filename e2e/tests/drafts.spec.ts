@@ -135,6 +135,28 @@ function stored(page: Page, id: string): Promise<string[]> {
   );
 }
 
+/** As when the disk is full: a transaction with an image saves nothing at all. */
+const leaveNoRoomForImages = (page: Page) =>
+  page.addInitScript(() => {
+    const { put } = IDBObjectStore.prototype;
+    const { commit } = IDBTransaction.prototype;
+    const tooLarge = new WeakSet<IDBTransaction>();
+    IDBObjectStore.prototype.put = function (...args) {
+      const request = put.apply(this, args);
+      if (this.name === "images") {
+        const { transaction } = this;
+        tooLarge.add(transaction);
+        // For a transaction that ends by itself, without commit().
+        request.addEventListener("success", () => transaction.abort());
+      }
+      return request;
+    };
+    IDBTransaction.prototype.commit = function () {
+      if (tooLarge.has(this)) this.abort();
+      else commit.call(this);
+    };
+  });
+
 /** Lets a take-over of older drafts finish, so that "nothing came back" means something. */
 async function expectNothingComesBack(page: Page, id: string) {
   await expect(draft(page)).toBeVisible();
@@ -427,20 +449,7 @@ test.describe("a killed app and text that starts with !", () => {
     sessionsDir,
   }) => {
     await collapseScratchpad(page);
-    await page.addInitScript(() => {
-      // No room for images: nothing of their transaction is saved.
-      const { put } = IDBObjectStore.prototype;
-      const { commit } = IDBTransaction.prototype;
-      const tooLarge = new WeakSet<IDBTransaction>();
-      IDBObjectStore.prototype.put = function (...args) {
-        if (this.name === "images") tooLarge.add(this.transaction);
-        return put.apply(this, args);
-      };
-      IDBTransaction.prototype.commit = function () {
-        if (tooLarge.has(this)) this.abort();
-        else commit.call(this);
-      };
-    });
+    await leaveNoRoomForImages(page);
     const id = newSession();
     await page.goto(url(id));
     await page.route(
@@ -1016,20 +1025,7 @@ test.describe("in one browser", () => {
 
   test("full storage keeps the text and says that the image is gone", async ({ page, newSession }) => {
     const id = newSession();
-    await page.addInitScript(() => {
-      // As when the disk is full: nothing of the transaction is saved.
-      const { put } = IDBObjectStore.prototype;
-      const { commit } = IDBTransaction.prototype;
-      const tooLarge = new WeakSet<IDBTransaction>();
-      IDBObjectStore.prototype.put = function (...args) {
-        if (this.name === "images") tooLarge.add(this.transaction);
-        return put.apply(this, args);
-      };
-      IDBTransaction.prototype.commit = function () {
-        if (tooLarge.has(this)) this.abort();
-        else commit.call(this);
-      };
-    });
+    await leaveNoRoomForImages(page);
     await page.goto(url(id));
     await page
       .locator("#pi-chat-images")
