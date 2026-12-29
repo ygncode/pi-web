@@ -5,6 +5,23 @@ import { showTheme } from './theme.js';
 
 const reloadWindow = (win) => win?.location?.reload?.();
 
+let languageSave = null;
+
+/**
+ * The server announces a saved language before it answers the save. Reloading on
+ * that announcement would cancel the answer, and the page would report a failed
+ * save. So while `save` is under way, reloadIfLanguageChanged() leaves the reload
+ * to its caller, and does it only if the save fails after all.
+ */
+export function holdLanguageReload(save) {
+  languageSave = save;
+  const letGo = () => {
+    if (languageSave === save) languageSave = null;
+  };
+  save.then(letGo, letGo);
+  return save;
+}
+
 /**
  * Reload once when server settings name a different locale or custom
  * languages than this document was mounted with. Compares against the mounted
@@ -27,7 +44,8 @@ export function reloadIfLanguageChanged(
   const customChanged =
     nextCustom != null && String(nextCustom) !== (mounted.customLanguages || '');
   if (!localeChanged && !customChanged) return false;
-  reload(windowImpl);
+  if (languageSave) languageSave.catch(() => reload(windowImpl));
+  else reload(windowImpl);
   return true;
 }
 

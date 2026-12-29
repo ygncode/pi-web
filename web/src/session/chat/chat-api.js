@@ -25,6 +25,16 @@ export function createChatApi({ machineId } = {}) {
       return fetchImpl(urlFor('/api/chat', sessionId), { method: 'POST', body });
     },
 
+    // Commands are never sent as chat messages: there "!command" is only text.
+    // 202 = accepted; 409 carries a `reason` ("bash", "compacting", "external").
+    runBash(sessionId, { id, command, excludeFromContext }, { fetchImpl = fetch } = {}) {
+      return postJSON('/api/bash', sessionId, { id, command, excludeFromContext }, fetchImpl);
+    },
+
+    stopBash(sessionId, { fetchImpl = fetch } = {}) {
+      return fetchImpl(urlFor('/api/bash/stop', sessionId), { method: 'POST' });
+    },
+
     // Compaction is its own endpoint: "/compact" sent as a chat message would
     // reach the model as text. 202 = accepted; 409 carries a `reason`
     // ("running", "compacting", "external").

@@ -23,6 +23,8 @@ var forwardedPaths = map[string]bool{
 	"/events":                       true,
 	"/api/annotations":              true,
 	"/api/archive":                  true,
+	"/api/bash":                     true,
+	"/api/bash/stop":                true,
 	"/api/btw":                      true,
 	"/api/btw/new":                  true,
 	"/api/chat":                     true,

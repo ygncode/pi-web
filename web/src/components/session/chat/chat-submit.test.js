@@ -611,3 +611,132 @@ describe('chat submit', () => {
     expect(cancelButton.disabled).toBe(false);
   });
 });
+
+describe('commands', () => {
+  function setup({
+    typed,
+    files = [],
+    textAttachments = [],
+    response = {},
+    status = 202,
+    running = false,
+    isMessageDraft = false,
+    getWorkerStatus,
+    runBash = vi.fn(() => Promise.resolve(new Response(JSON.stringify(response), { status }))),
+  }) {
+    const { dom, form, textarea, sendButton, cancelButton } = setupDom();
+    textarea.value = typed;
+    const attachments = createAttachments({ message: typed, files, textAttachments });
+    const sendChat = vi.fn(() => Promise.resolve(new Response('{"status":"queued"}')));
+    const queueDraft = vi.fn();
+    const returnDraft = vi.fn();
+    const notify = vi.fn();
+    const started = vi.fn();
+    dom.window.addEventListener('pi-command-started', (event) => started(event.detail));
+    const submission = setupChatSubmission({
+      windowImpl: dom.window,
+      form,
+      textarea,
+      sendButton,
+      cancelButton,
+      attachments,
+      chatApi: { sendChat, runBash, getWorkerStatus },
+      sessionId: 's1',
+      isRunning: () => running,
+      isMessageDraft: () => isMessageDraft,
+      queueDraft,
+      returnDraft,
+      notify,
+      FormDataImpl: dom.window.FormData,
+      CustomEventImpl: dom.window.CustomEvent,
+    });
+    return { submission, textarea, runBash, sendChat, queueDraft, returnDraft, notify, started };
+  }
+
+  it.each([false, true])(
+    'runs at once and is never queued (response running: %s)',
+    async (running) => {
+      const bash = { command: 'ls', startedAt: 1 };
+      const s = setup({ typed: '!!ls', running, response: { bash } });
+      await s.submission.submitDraft();
+      expect(s.runBash).toHaveBeenCalledWith('s1', {
+        id: expect.any(String),
+        command: 'ls',
+        excludeFromContext: true,
+      });
+      expect(s.started).toHaveBeenCalledWith(bash);
+      expect(s.sendChat).not.toHaveBeenCalled();
+      expect(s.queueDraft).not.toHaveBeenCalled();
+      expect(s.textarea.value).toBe('');
+    },
+  );
+
+  it.each([
+    [409, { reason: 'bash' }, 'A command is already running. Stop it first.'],
+    [409, { reason: 'external' }, /running in a terminal/],
+    [404, {}, /needs a newer pi-web/],
+    [503, { error: 'chat unavailable' }, 'Could not run the command: chat unavailable'],
+  ])('gives the text back when refused: %i %j', async (status, response, message) => {
+    const s = setup({ typed: '!ls', status, response });
+    await s.submission.submitDraft();
+    expect(s.notify).toHaveBeenCalledWith(expect.stringMatching(message));
+    expect(s.returnDraft).toHaveBeenCalledWith({ text: '!ls', isCommand: true, mayHaveRun: false });
+  });
+
+  it.each([{ files: [{}] }, { textAttachments: [{}] }])('refuses attachments', async (attached) => {
+    const s = setup({ typed: '!ls', ...attached });
+    await s.submission.submitDraft();
+    expect(s.runBash).not.toHaveBeenCalled();
+    expect(s.sendChat).not.toHaveBeenCalled();
+    expect(s.textarea.value).toBe('!ls');
+  });
+
+  const lost = () => Promise.reject(new TypeError('Failed to fetch'));
+  const hubLost = () =>
+    Promise.resolve(
+      new Response('{"error":"could not reach machine","code":"machine_offline"}', { status: 502 }),
+    );
+
+  it.each([
+    ['the connection', lost],
+    ['the hub', hubLost],
+  ])('sees that a command runs whose answer %s lost', async (_, answer) => {
+    const runBash = vi.fn(answer);
+    const getWorkerStatus = () =>
+      Promise.resolve(new Response(JSON.stringify({ lastBashId: runBash.mock.calls[0][1].id })));
+    const s = setup({ typed: '!git push', runBash, getWorkerStatus });
+    await s.submission.submitDraft();
+    expect(s.returnDraft).not.toHaveBeenCalled();
+    expect(s.notify).not.toHaveBeenCalled();
+    expect(runBash).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    ['cannot be asked', lost],
+    ['names another command', () => Promise.resolve(new Response('{"lastBashId":"other"}'))],
+  ])('does not claim that it did not run when the server %s', async (_, getWorkerStatus) => {
+    const s = setup({ typed: '!git push', runBash: vi.fn(lost), getWorkerStatus });
+    await s.submission.submitDraft();
+    expect(s.notify).toHaveBeenCalledWith(expect.stringContaining('may have run'));
+    expect(s.returnDraft).toHaveBeenCalledWith({
+      text: '!git push',
+      isCommand: true,
+      mayHaveRun: true,
+    });
+  });
+
+  it('sends a returned message as a message again', async () => {
+    const s = setup({ typed: '!touch x', isMessageDraft: true });
+    await s.submission.submitDraft();
+    expect(s.runBash).not.toHaveBeenCalled();
+    expect(s.sendChat).toHaveBeenCalledOnce();
+  });
+
+  it('stays a message when asked, and when it does not come from the text box', async () => {
+    const s = setup({ typed: '!important: read this' });
+    await s.submission.submitDraft({ asMessage: true });
+    await s.submission.sendChatMessage('!rm -rf build', []);
+    expect(s.runBash).not.toHaveBeenCalled();
+    expect(s.sendChat).toHaveBeenCalledTimes(2);
+  });
+});

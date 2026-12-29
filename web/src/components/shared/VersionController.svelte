@@ -9,6 +9,7 @@
     machinesStore,
     refreshMachines,
   } from '../../shared/machines-store.svelte.js';
+  import { listTerminals } from '../../session/terminal/terminal-api.js';
   import { isMobileLayout } from '../../session/ui/sidebar.js';
   import FullScreenSheet from '../session/FullScreenSheet.svelte';
   import {
@@ -29,11 +30,12 @@
   let status = $state('');
   let statusKind = $state('');
   let error = $state('');
-  // Ids of the sessions the restart stops. Undefined until read, null if that failed.
-  let running = $state.raw();
+  // What the restart stops: { sessions, terminals }, each a list of ids, or null if
+  // it could not be read. Undefined until read.
+  let stops = $state.raw();
   let installed = $state(''); // the version that only needs a restart
 
-  const RUNNING_TIMEOUT_MS = 5000;
+  const STOPS_TIMEOUT_MS = 5000;
   const effectiveFetch = $derived(fetchImpl || window.fetch.bind(window));
   const label = $derived(versionLabel(info));
   const hasUpdate = $derived(!!(info && info.hasUpdate));
@@ -42,8 +44,10 @@
   const machineName = $derived(machinesStore.machines.length ? currentMachineName('') : '');
   const warnings = $derived(
     [
-      running === null && t('version.sessionsUnknown'),
-      running?.length && t('version.sessionsStopped', { count: running.length }),
+      stops?.sessions === null && t('version.sessionsUnknown'),
+      stops?.sessions?.length && t('version.sessionsStopped', { count: stops.sessions.length }),
+      stops?.terminals === null && t('version.terminalsUnknown'),
+      stops?.terminals?.length && t('version.terminalsEnded', { count: stops.terminals.length }),
       // Without a service nothing starts pi-web again. Left out when that is unknown.
       info?.canRestart === false && t('version.noService'),
       info?.canRestart === undefined && t('version.serviceUnknown'),
@@ -69,28 +73,47 @@
 
   $effect(() => {
     if (!open || !hasUpdate) return;
-    running = undefined;
-    readRunning().then((ids) => (running = ids));
+    stops = undefined;
+    readStops().then((read) => (stops = read));
   });
 
-  async function readRunning() {
+  const fetchInTime = (url, init) =>
+    effectiveFetch(url, { ...init, signal: AbortSignal.timeout(STOPS_TIMEOUT_MS) });
+
+  async function readSessions() {
     try {
-      const { workers } = await getJSON(apiUrl('/api/metrics', ''), {
-        fetchImpl: (url, init) =>
-          effectiveFetch(url, { ...init, signal: AbortSignal.timeout(RUNNING_TIMEOUT_MS) }),
-      });
+      const { workers } = await getJSON(apiUrl('/api/metrics', ''), { fetchImpl: fetchInTime });
       return workers.filter(({ state }) => state === 'running').map((worker) => worker.session_id);
     } catch {
       return null;
     }
   }
 
-  // Reads again what runs. False if the restart would stop a session that was not
-  // in the warning, or if that is unknown.
-  async function stopsOnly(warnedAbout) {
-    if (!warnedAbout) return true; // the warning said that it stops whatever runs
-    running = await readRunning();
-    return !!running?.every((id) => warnedAbout.includes(id));
+  async function readTerminals() {
+    try {
+      return (await listTerminals({ fetchImpl: fetchInTime })).map(({ id }) => id);
+    } catch (err) {
+      return err.code === 'off' ? [] : null;
+    }
+  }
+
+  async function readStops() {
+    const [sessions, terminals] = await Promise.all([readSessions(), readTerminals()]);
+    return { sessions, terminals };
+  }
+
+  // Reads again what the restart stops, and says what was not in the warning:
+  // 'session', 'terminal', 'unknown', or '' if nothing.
+  async function unannounced(warnedAbout) {
+    // A warning without a list said that it stops whatever there is.
+    const kinds = ['sessions', 'terminals'].filter((kind) => warnedAbout[kind]);
+    if (!kinds.length) return '';
+    stops = await readStops();
+    const isNew = (kind) =>
+      kinds.includes(kind) && stops[kind]?.some((id) => !warnedAbout[kind].includes(id));
+    if (isNew('sessions')) return 'session';
+    if (isNew('terminals')) return 'terminal';
+    return kinds.some((kind) => !stops[kind]) ? 'unknown' : '';
   }
 
   async function refresh(force = false) {
@@ -160,12 +183,12 @@
   async function runUpdate() {
     if (busy) return;
     busy = true;
-    const warnedAbout = running;
+    const warnedAbout = stops;
     const version = cleanVersion(info.latest);
     setStatus('');
     try {
-      let mayRestart = await stopsOnly(warnedAbout);
-      if (mayRestart && installed !== version) {
+      let reason = await unannounced(warnedAbout);
+      if (!reason && installed !== version) {
         setStatus(t('version.installing'), 'info');
         const res = await effectiveFetch('/api/update', {
           method: 'POST',
@@ -175,15 +198,22 @@
         if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
         installed = version;
         // The install can take minutes, so look again at what the restart stops.
-        mayRestart = await stopsOnly(warnedAbout);
+        reason = await unannounced(warnedAbout);
       }
-      if (!mayRestart) {
-        let message = running && 'machines.updateResult.sessions_running';
-        if (installed === version)
-          message = running
-            ? 'version.installedSessionStarted'
-            : 'machines.updateResult.not_restarted';
-        setStatus(message ? t(message, { version }) : '', 'error');
+      if (reason) {
+        // While the list is unknown and nothing is installed, the new warning says it all.
+        const messages =
+          installed === version
+            ? {
+                session: 'version.installedSessionStarted',
+                terminal: 'version.installedTerminalOpened',
+                unknown: 'machines.updateResult.not_restarted',
+              }
+            : {
+                session: 'machines.updateResult.sessions_running',
+                terminal: 'version.terminalOpened',
+              };
+        setStatus(messages[reason] ? t(messages[reason], { version }) : '', 'error');
         busy = false;
         return;
       }
@@ -331,7 +361,7 @@
         type="button"
         class="version-modal-btn primary"
         aria-describedby="version-update-notice"
-        disabled={busy || running === undefined}
+        disabled={busy || !stops}
         onclick={runUpdate}
         >{t(needsOnlyRestart ? 'version.restart' : 'version.updateRestart')}</button
       >

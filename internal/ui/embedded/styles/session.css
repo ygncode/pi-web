@@ -4125,6 +4125,115 @@
     .tool-execution.success { background: var(--toolSuccessBg); }
     .tool-execution.error { background: var(--toolErrorBg); }
 
+    /* A shell command the user ran with "!" */
+    .live-commands {
+      display: flex;
+      flex-direction: column;
+      gap: var(--line-height);
+      margin-top: var(--line-height);
+    }
+    .user-command {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+      padding: var(--line-height);
+      border-radius: 4px;
+      overflow-wrap: anywhere;
+      /* --toolOutput alone is too faint on the colored backgrounds. */
+      --command-text: color-mix(in srgb, var(--toolOutput) 55%, var(--text));
+    }
+    .user-command.pending { background: var(--toolPendingBg); }
+    .user-command.success { background: var(--toolSuccessBg); }
+    .user-command.error { background: var(--toolErrorBg); }
+    .user-command-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .user-command-line {
+      min-width: 0;
+      max-height: 40vh;
+      overflow-y: auto;
+      font-family: var(--font-code);
+      font-weight: bold;
+      white-space: pre-wrap;
+    }
+    .user-command-line::before { content: '$ '; }
+    .user-command-output {
+      margin: 0;
+      font-family: var(--font-code);
+      color: var(--command-text);
+      white-space: pre-wrap;
+    }
+    .user-command-output.expanded {
+      max-height: 60vh;
+      overflow-y: auto;
+    }
+    .user-command-notes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 16px;
+      color: var(--command-text);
+      font-size: 11px;
+    }
+    .user-command-notes:not(:has(> span)) { display: none; }
+    .user-command-notes > span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .user-command-notes svg { flex-shrink: 0; }
+    .user-command-running svg { animation: spin 1s linear infinite; }
+    .user-command-failed { color: color-mix(in srgb, var(--error) 70%, var(--text)); }
+    .user-command-stop,
+    .user-command-more,
+    .pi-chat-command-mode button {
+      padding: 0;
+      background: none;
+      border: 0;
+      font-family: inherit;
+      font-size: 11px;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .user-command-stop { flex-shrink: 0; margin-block: -4px; }
+    .user-command-stop > span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 26px;
+      padding: 0 10px;
+      border: 1px solid var(--borderMuted);
+      border-radius: 4px;
+    }
+    .user-command-stop svg { fill: currentColor; }
+    .user-command-stop:hover:not(:disabled) > span { background: var(--selectedBg); }
+    .user-command-stop:disabled { opacity: 0.6; cursor: default; }
+    .user-command-more,
+    .pi-chat-command-mode button {
+      min-height: 24px;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .user-command-more { align-self: flex-start; margin-block: -4px; }
+    /* The space around them is part of what can be tapped. */
+    @media (pointer: coarse) {
+      .user-command-stop,
+      .user-command-more,
+      .pi-chat-command-mode button { min-height: 44px; }
+      .user-command-stop > span { min-height: 32px; }
+      .user-command-stop { margin-block: -13px; }
+      .user-command-more { margin-block: -14px; }
+      .pi-chat-command-mode button { margin-block: -8px; }
+      .command-mode:not(.expanded) #pi-chat-message { min-height: 52px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .user-command-running svg { animation: none; }
+    }
+
     .tool-header, .tool-name {
       font-weight: bold;
     }
@@ -5456,6 +5565,27 @@
       border-color: color-mix(in srgb, var(--accent) 60%, var(--dim));
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
     }
+
+    .pi-chat-shell.command-mode { border-color: var(--bashMode); }
+    .command-mode #pi-chat-message { font-family: var(--font-code); }
+    /* The text box gives its spare height to the line above it, so that the
+       composer does not grow over the conversation. */
+    .command-mode:not(.expanded) #pi-chat-message { min-height: 60px; transition: none; }
+    .command-mode .pi-chat-send { color: var(--bashMode); }
+    .pi-chat-command-mode {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px 0;
+      color: var(--text-soft);
+      font-size: 11px;
+      line-height: 1.4;
+    }
+    .pi-chat-command-mode > svg { flex-shrink: 0; }
+    .command-mode .pi-chat-command-mode > svg { color: var(--bashMode); }
+    .pi-chat-command-mode strong { color: var(--text); }
+    .pi-chat-command-mode-text { flex: 1; min-width: 0; }
+    .pi-chat-command-mode button { flex-shrink: 0; }
 
     .pi-chat-model-popup {
       position: absolute;

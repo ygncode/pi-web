@@ -546,6 +546,41 @@ export default {
     '/reload ไม่สามารถส่งไฟล์แนบไปด้วยได้ โปรดลบไฟล์แนบออก หรือส่งไฟล์แนบก่อน',
   'composer.reloaded': 'โหลดใหม่แล้ว: เซสชันนี้ใช้การตั้งค่าปัจจุบันของ pi แล้ว',
   'composer.reloadBlocked': 'รอให้การตอบกลับปัจจุบันเสร็จสิ้นก่อน แล้วจึงโหลดใหม่',
+  'command.mode': 'จะรันเป็นคำสั่ง',
+  'command.modeShared': 'pi จะเห็นเอาต์พุตพร้อมกับข้อความถัดไปของคุณ',
+  'command.modeNotShared': 'pi จะไม่เห็นเอาต์พุตนี้',
+  'command.sendAsMessage': 'ส่งเป็นข้อความ',
+  'command.messageMode': 'จะส่งเป็นข้อความ โดยไม่รันเป็นคำสั่ง',
+  'command.changeToCommand': 'เปลี่ยนเป็นคำสั่ง',
+  'command.mayHaveRun': 'ไม่ได้รับการตอบกลับ คำสั่งนี้อาจรันไปแล้ว โปรดตรวจสอบก่อน',
+  'command.run': 'รันคำสั่ง',
+  'command.status': 'กำลังรันคำสั่ง',
+  'command.running': 'กำลังรัน…',
+  'command.stop': 'หยุดคำสั่ง',
+  'command.stopShort': 'หยุด',
+  'command.stopping': 'กำลังหยุด…',
+  'command.stopped': 'หยุดแล้ว',
+  'command.stoppedBeforeStart': 'หยุดก่อนที่จะเริ่มรัน',
+  'command.stopFailed': 'ไม่สามารถหยุดคำสั่งได้: {error}',
+  'command.exitCode': 'รหัสออก {code}',
+  'command.failed': 'ไม่สามารถรันคำสั่งได้: {error}',
+  'command.noOutput': 'ไม่มีเอาต์พุต',
+  'command.notShared': 'pi ไม่เห็นส่วนนี้',
+  'command.showEarlier': 'แสดงบรรทัดก่อนหน้า ({count})',
+  'command.showAll': 'แสดงเอาต์พุตทั้งหมด',
+  'command.showLess': 'แสดงน้อยลง',
+  'command.truncated': 'เก็บไว้เฉพาะส่วนท้ายของเอาต์พุตเท่านั้น',
+  'command.truncatedWithPath': 'เก็บไว้เฉพาะส่วนท้ายของเอาต์พุตเท่านั้น ดูทั้งหมดได้ที่: {path}',
+  'command.truncatedWithError':
+    'เก็บไว้เฉพาะส่วนท้ายของเอาต์พุตเท่านั้น ไม่สามารถบันทึกส่วนที่เหลือได้: {error}',
+  'command.noAttachments': 'คำสั่งไม่สามารถมีไฟล์แนบได้ โปรดลบไฟล์แนบออก หรือส่งเป็นข้อความแทน',
+  'command.alreadyRunning': 'มีคำสั่งกำลังรันอยู่แล้ว โปรดหยุดคำสั่งนั้นก่อน',
+  'command.blockedCompacting': 'กำลังบีบอัดบริบทอยู่ โปรดรันคำสั่งหลังจากเสร็จแล้ว',
+  'command.blockedExternal':
+    'เซสชันนี้กำลังรันอยู่ในเทอร์มินัล โปรดรันคำสั่งที่นั่น หรือรอให้การรันนั้นสิ้นสุดก่อน',
+  'command.needsUpdate':
+    'เครื่องนี้ต้องใช้ pi-web เวอร์ชันใหม่กว่านี้เพื่อรันคำสั่ง โปรดอัปเดตก่อน',
+  'command.blocksThis': 'มีคำสั่งกำลังรันอยู่ โปรดหยุดคำสั่งหรือรอให้เสร็จสิ้น',
   'composer.compactCannotCancel':
     'pi เวอร์ชันนี้ไม่สามารถยกเลิกการบีบอัดได้ (ต้องใช้ pi 0.85.0 ขึ้นไป) การบีบอัดจะเสร็จสิ้นเอง',
   'composer.queuedBehindCompaction': 'เข้าคิวแล้ว: ข้อความของคุณจะถูกส่งเมื่อการบีบอัดเสร็จสิ้น',
@@ -901,6 +936,13 @@ export default {
   'version.sessionsStopped': 'เซสชันที่กำลังทำงานซึ่งจะถูกหยุด: {count}',
   'version.sessionsUnknown':
     'ไม่สามารถตรวจสอบเซสชันที่กำลังทำงานได้ เซสชันใดที่กำลังทำงานอยู่จะถูกหยุด',
+  'version.terminalsEnded': 'เทอร์มินัลที่เปิดอยู่ซึ่งจะถูกปิด: {count}',
+  'version.terminalsUnknown':
+    'ไม่สามารถตรวจสอบเทอร์มินัลที่เปิดอยู่ได้ เทอร์มินัลใดที่เปิดอยู่จะถูกปิด',
+  'version.terminalOpened':
+    'ยังไม่ได้อัปเดต: มีการเปิดเทอร์มินัลในระหว่างนั้น อัปเดตอีกครั้งเพื่อปิดเทอร์มินัลดังกล่าว',
+  'version.installedTerminalOpened':
+    'ติดตั้ง {version} แล้ว แต่ยังไม่ได้รีสตาร์ท pi-web เนื่องจากมีการเปิดเทอร์มินัลในระหว่างนั้น การรีสตาร์ทจะปิดเทอร์มินัลดังกล่าว',
   'version.noService':
     'pi-web ไม่ได้รันเป็นบริการ หลังจากรีสตาร์ทแล้ว จะปิดอยู่จนกว่าคุณจะเริ่มใหม่อีกครั้งบนเครื่องที่ติดตั้งไว้',
   'version.serviceUnknown':

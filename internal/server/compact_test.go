@@ -37,6 +37,9 @@ type stubPi struct {
 	release     chan workers.Compaction
 	// unresponsive makes Compact ignore release, like a pi that never answers.
 	unresponsive bool
+	// commands are the shell commands that ran; bashRunning is the current one.
+	commands    []string
+	bashRunning *workers.BashCommand
 }
 
 func newStubPi() *stubPi {
@@ -94,6 +97,11 @@ func (p *stubPi) Status() workers.WorkerStatus {
 	defer p.mu.Unlock()
 	status := workers.WorkerStatus{State: workers.WorkerStateIdle, Model: "m", ModelProvider: "p"}
 	if p.running {
+		status.State = workers.WorkerStateRunning
+	}
+	if p.bashRunning != nil {
+		status.Bash = []workers.BashCommand{*p.bashRunning}
+		status.BashOnly = !p.running
 		status.State = workers.WorkerStateRunning
 	}
 	if p.compacting {
@@ -184,6 +192,10 @@ func (c *compactServer) post(t *testing.T, path string, body string) (int, map[s
 		c.handleCancelChat(w, req)
 	case "/api/chat/queue":
 		c.handleChatQueue(w, req)
+	case "/api/bash":
+		c.handleBash(w, req)
+	case "/api/bash/stop":
+		c.handleStopBash(w, req)
 	default:
 		t.Fatalf("no handler for %s", path)
 	}

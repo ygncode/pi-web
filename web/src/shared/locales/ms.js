@@ -556,6 +556,42 @@ export default {
     '/reload tidak boleh membawa lampiran. Buang lampiran itu, atau hantar dahulu.',
   'composer.reloaded': 'Dimuat semula: sesi ini kini menggunakan tetapan semasa pi.',
   'composer.reloadBlocked': 'Tunggu respons semasa selesai, kemudian muat semula.',
+  'command.mode': 'Dijalankan sebagai arahan.',
+  'command.modeShared': 'pi melihat output bersama mesej anda yang seterusnya.',
+  'command.modeNotShared': 'pi tidak melihatnya.',
+  'command.sendAsMessage': 'Hantar sebagai mesej',
+  'command.messageMode': 'Dihantar sebagai mesej. Ia tidak dijalankan.',
+  'command.changeToCommand': 'Tukar kepada arahan',
+  'command.mayHaveRun': 'Tiada jawapan diterima. Ini mungkin sudah dijalankan: semak dahulu.',
+  'command.run': 'Jalankan arahan',
+  'command.status': 'arahan sedang berjalan',
+  'command.running': 'Sedang berjalan…',
+  'command.stop': 'Hentikan arahan',
+  'command.stopShort': 'Henti',
+  'command.stopping': 'Sedang menghentikan…',
+  'command.stopped': 'Dihentikan',
+  'command.stoppedBeforeStart': 'Dihentikan sebelum bermula',
+  'command.stopFailed': 'Tidak dapat menghentikan arahan: {error}',
+  'command.exitCode': 'Kod keluar {code}',
+  'command.failed': 'Tidak dapat menjalankan arahan: {error}',
+  'command.noOutput': 'Tiada output',
+  'command.notShared': 'pi tidak melihat ini',
+  'command.showEarlier': 'Tunjukkan baris terdahulu ({count})',
+  'command.showAll': 'Tunjukkan semua output',
+  'command.showLess': 'Tunjukkan kurang',
+  'command.truncated': 'Hanya bahagian akhir output disimpan.',
+  'command.truncatedWithPath': 'Hanya bahagian akhir output disimpan. Output penuh: {path}',
+  'command.truncatedWithError':
+    'Hanya bahagian akhir output disimpan. Selebihnya tidak dapat disimpan: {error}',
+  'command.noAttachments':
+    'Arahan tidak boleh membawa lampiran. Alih keluar lampiran, atau hantar sebagai mesej.',
+  'command.alreadyRunning': 'Satu arahan sudah sedang berjalan. Hentikannya dahulu.',
+  'command.blockedCompacting': 'Konteks sedang dipadatkan. Jalankan arahan selepas itu.',
+  'command.blockedExternal':
+    'Sesi ini sedang berjalan dalam terminal. Jalankan arahan di sana, atau apabila larian itu tamat.',
+  'command.needsUpdate':
+    'Mesin ini memerlukan pi-web yang lebih baharu untuk menjalankan arahan. Kemas kininya dahulu.',
+  'command.blocksThis': 'Satu arahan sedang berjalan. Hentikannya atau tunggu sehingga selesai.',
   'composer.compactCannotCancel':
     'Versi pi ini tidak boleh membatalkan pemadatan (memerlukan pi 0.85.0 atau lebih baharu). Pemadatan akan selesai sendiri.',
   'composer.queuedBehindCompaction':
@@ -919,6 +955,13 @@ export default {
   'version.sessionsStopped': 'Sesi berjalan yang akan dihentikan: {count}.',
   'version.sessionsUnknown':
     'Tidak dapat menyemak sesi berjalan. Mana-mana sesi yang sedang berjalan akan dihentikan.',
+  'version.terminalsEnded': 'Terminal terbuka yang akan ditamatkan: {count}.',
+  'version.terminalsUnknown':
+    'Tidak dapat menyemak terminal terbuka. Mana-mana terminal yang terbuka akan ditamatkan.',
+  'version.terminalOpened':
+    'Tidak dikemas kini: satu terminal telah dibuka sementara itu. Kemas kini sekali lagi untuk menamatkannya.',
+  'version.installedTerminalOpened':
+    '{version} telah dipasang, tetapi pi-web tidak dimulakan semula: satu terminal telah dibuka sementara itu. Memulakan semula akan menamatkannya.',
   'version.noService':
     'pi-web tidak berjalan sebagai perkhidmatan. Selepas dimulakan semula, ia kekal dimatikan sehingga anda memulakannya sekali lagi pada mesinnya.',
   'version.serviceUnknown':
