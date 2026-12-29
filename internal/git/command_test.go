@@ -350,3 +350,12 @@ func TestDiffOfAPartialCloneFetchesNothing(t *testing.T) {
 		t.Error("a program of the project ran")
 	}
 }
+
+func TestCommandDoesNotStartWhenTheSettingsCannotBeRead(t *testing.T) {
+	p := newProject(t)
+	p.write(".git/config", "[filter \"own\"\n")
+	cmd := Command(t.Context(), p.dir, "status")
+	if err := cmd.Run(); err == nil || cmd.Process != nil {
+		t.Errorf("git status started: %v", err)
+	}
+}

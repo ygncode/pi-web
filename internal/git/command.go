@@ -15,8 +15,9 @@ import (
 // dir is any folder of the project, and args start with the subcommand.
 //
 // Settings outside the project, such as those of Git LFS in ~/.gitconfig, are
-// the user's own and stay in force.
-func Command(ctx context.Context, dir string, args ...string) (*exec.Cmd, error) {
+// the user's own and stay in force. When the project's settings cannot be read,
+// the command does not start and returns that error.
+func Command(ctx context.Context, dir string, args ...string) *exec.Cmd {
 	settings := []setting{{"core.quotepath", "false"}}
 	switch args[0] {
 	case "branch", "check-ignore", "ls-files", "remote", "rev-list", "rev-parse", "symbolic-ref":
@@ -24,7 +25,9 @@ func Command(ctx context.Context, dir string, args ...string) (*exec.Cmd, error)
 	default:
 		found, err := findPrograms(ctx, dir)
 		if err != nil {
-			return nil, err
+			cmd := command(ctx, dir, settings, args...)
+			cmd.Err = err
+			return cmd
 		}
 		settings = append(settings, found.replacements()...)
 		if args[0] == "diff" {
@@ -35,7 +38,7 @@ func Command(ctx context.Context, dir string, args ...string) (*exec.Cmd, error)
 			args = append(options, args[1:]...)
 		}
 	}
-	return command(ctx, dir, settings, args...), nil
+	return command(ctx, dir, settings, args...)
 }
 
 type setting struct{ key, value string }

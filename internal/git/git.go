@@ -56,11 +56,7 @@ func run(dir string, args ...string) (string, error) {
 	// network filesystem, a stuck index lock) must not hang the HTTP handler.
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	cmd, err := Command(ctx, dir, args...)
-	if err != nil {
-		return "", err
-	}
-	out, err := cmd.Output()
+	out, err := Command(ctx, dir, args...).Output()
 	if err != nil {
 		return "", err
 	}
@@ -126,11 +122,7 @@ func HasLocalChanges(dir string) bool {
 func diffRun(dir string, args ...string) (string, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	cmd, err := Command(ctx, dir, args...)
-	if err != nil {
-		return "", err
-	}
-	out, err := cmd.Output()
+	out, err := Command(ctx, dir, args...).Output()
 	if err != nil {
 		var exit *exec.ExitError
 		if errors.As(err, &exit) && exit.ExitCode() == 1 {
@@ -314,10 +306,7 @@ func RenameBranch(dir, name string) (string, error) {
 	if def := DefaultBranch(dir); def != "" && def == branch {
 		return "", ErrDefaultBranch
 	}
-	cmd, err := Command(context.Background(), dir, "branch", "-m", name)
-	if err != nil {
-		return "", err
-	}
+	cmd := Command(context.Background(), dir, "branch", "-m", name)
 	if out, err := cmd.CombinedOutput(); err != nil {
 		msg := strings.TrimSpace(string(out))
 		if msg == "" {
