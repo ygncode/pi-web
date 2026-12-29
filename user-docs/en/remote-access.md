@@ -30,6 +30,8 @@ The address looks like `https://your-computer.your-network.ts.net:31415`. pi-web
 sudo tailscale set --operator=$USER
 ```
 
+**The address stays in Tailscale when pi-web stops.** To remove it, run `tailscale serve --https=31415 off`. pi-web adds it again at the next start with a token.
+
 **The port is taken?** If Tailscale already serves something else on port 31415, pi-web leaves it alone and says so in its log. [Change the port of pi-web](configuration.md#change-the-port).
 
 ## Your local network
@@ -43,7 +45,7 @@ PI_WEB_TOKEN=$TOKEN ~/.pi/agent/bin/pi-web --host 192.168.1.50
 
 Then open `http://192.168.1.50:31415` on the other device and enter the token.
 
-- Without a token, pi-web refuses to start on such an address. `--insecure` turns that check off. Anyone in the network can then run commands on your computer, so use it only for tests.
+- Without a token, pi-web refuses to start on such an address. `--insecure` turns that check off. Anyone in the network can then run commands on your computer, so use it only for tests. Open pi-web by the IP address, the computer's own name or its Tailscale name then. Without a token it refuses other names, such as `mini.lan`.
 - The connection is not encrypted. Do this only in a network you trust.
 - Stop the pi-web that runs in the background first, with `/pi-web stop`.
 
@@ -67,5 +69,9 @@ The token is in `~/.config/pi-web/env` as `PI_WEB_TOKEN`.
 | `/pi-web set-token NEW` | Changes it. Run `/pi-web restart` afterwards |
 
 A browser asks for the token once and remembers it for 30 days. After you change it, every device has to enter the new one. That is also how you lock out a lost phone.
+
+**Without a token, pi-web answers only on its own computer,** unless you use `--insecure`. It refuses everything that comes through Tailscale or a proxy, such as nginx or Caddy.
+
+**A proxy of your own** has to pass on the address it was called by: the `Host` header, with the port. Otherwise pi-web may open, but it refuses the token you enter, messages, `!` commands, new sessions and changed settings. The model list and git can fail too.
 
 Scripts can send the token as a header, `Authorization: Bearer TOKEN` or `X-Pi-Token: TOKEN`. For most scripts, [pi-web-ctl](pi-web-ctl.md) is easier.

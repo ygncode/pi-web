@@ -27,11 +27,13 @@ Open **Manage Projects** (`⌘P` / `Ctrl+P`), turn on the filter and check the p
 
 Sessions name themselves. By default pi-web takes the important words of your messages, which needs no AI and costs nothing. Under **Settings → Session Titles** you can choose a model for better names, name each session only once, or turn it off.
 
+With a model, pi-web asks it once for **every message** you send, and each time that uses a few tokens. Choose **Once per session** to ask only once, and a small, fast model. If the model fails or takes longer than 25 seconds, the session gets the simple name.
+
 A name you give yourself is never replaced: use **Rename** in the menu beside the session.
 
 ## Move around in a long session
 
-The **Outline** tab shows the whole conversation, including the steps of the agent and all branches. Click a line to go there.
+The **Outline** tab in the sidebar shows the whole conversation, including the steps of the agent and all branches. Click a line to go there.
 
 ![The outline of a session: messages and tool calls as a tree, with filters above](../assets/media/outline-dark.webp)
 
@@ -57,7 +59,7 @@ The menu beside a session or project has both:
 
 The **JSONL** button at the top of a session downloads the session file as pi wrote it: one JSON object per line. The files on your computer are in `~/.pi/agent/sessions`.
 
-A session can contain file contents, command output and secrets that appeared in them. Look through it before you share it.
+A session can contain file contents, command output and secrets that appeared in them, also the output of [`!!` commands](chat.md#run-a-command-yourself). Look through it before you share it.
 
 ## See tokens and cost
 

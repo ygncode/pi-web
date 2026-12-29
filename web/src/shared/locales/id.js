@@ -542,6 +542,7 @@ export default {
   'composer.compacting': 'Memadatkan…',
   'composer.compactingStatus': 'memadatkan',
   'composer.scheduleStartError': 'Jadwal ini gagal dijalankan: {error}',
+  'composer.sendError': 'pi tidak menerima pesan terakhir: {error}',
   'composer.compactStarted': 'Memadatkan konteks…',
   'composer.compactDone': 'Konteks dipadatkan',
   'composer.compactDoneWithSizes': 'Konteks dipadatkan: {before} → ~{after} token',
@@ -1136,6 +1137,14 @@ export default {
   'machines.updateResult.not_started': 'Tidak diperbarui, karena mesin sebelumnya gagal.',
   'machines.updateLost':
     'pi-web ini tidak aktif kembali. Jalankan di mesinnya, lalu muat ulang halaman.',
+
+  // ── Notifications of the device ──
+  // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
+  // always 2 or more; {machine} is a computer's name.
+  'notification.responseOne': 'Respons siap',
+  'notification.responseMany': '{count} respons siap',
+  'notification.responseOnMachineOne': 'Respons siap di {machine}',
+  'notification.responseOnMachineMany': '{count} respons siap di {machine}',
 
   // ── Not found (404) ──
   'notFound.heading': 'Halaman ini tersesat',

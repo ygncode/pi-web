@@ -535,6 +535,7 @@ export default {
   'composer.compacting': 'กำลังบีบอัด…',
   'composer.compactingStatus': 'กำลังบีบอัด',
   'composer.scheduleStartError': 'การเรียกใช้ตามกำหนดการนี้ไม่ได้เริ่มทำงาน: {error}',
+  'composer.sendError': 'pi ไม่ได้รับข้อความล่าสุด: {error}',
   'composer.compactStarted': 'กำลังบีบอัดบริบท…',
   'composer.compactDone': 'บีบอัดบริบทแล้ว',
   'composer.compactDoneWithSizes': 'บีบอัดบริบทแล้ว: {before} → ~{after} โทเค็น',
@@ -1111,6 +1112,14 @@ export default {
     'การอัปเดตถูกขัดจังหวะเนื่องจาก pi-web นี้หยุดทำงาน ตรวจหาอัปเดตเพื่อดูเวอร์ชันบนเครื่องนั้น',
   'machines.updateResult.not_started': 'ไม่ได้อัปเดต เนื่องจากเครื่องก่อนหน้านี้ล้มเหลว',
   'machines.updateLost': 'pi-web นี้ไม่กลับมาทำงาน ให้เริ่มบนเครื่องที่ติดตั้ง แล้วโหลดหน้านี้ใหม่',
+
+  // ── Notifications of the device ──
+  // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
+  // always 2 or more; {machine} is a computer's name.
+  'notification.responseOne': 'การตอบกลับพร้อมแล้ว',
+  'notification.responseMany': 'การตอบกลับ {count} รายการพร้อมแล้ว',
+  'notification.responseOnMachineOne': 'การตอบกลับบน {machine} พร้อมแล้ว',
+  'notification.responseOnMachineMany': 'การตอบกลับ {count} รายการบน {machine} พร้อมแล้ว',
 
   // ── Not found (404) ──
   'notFound.heading': 'หน้านี้หายไปแล้ว',

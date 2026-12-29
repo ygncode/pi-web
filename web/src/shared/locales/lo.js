@@ -534,6 +534,7 @@ export default {
   'composer.compacting': 'ກຳລັງຫຍໍ້…',
   'composer.compactingStatus': 'ກຳລັງຫຍໍ້',
   'composer.scheduleStartError': 'ການເຮັດວຽກຕາມຕາຕະລາງເວລານີ້ບໍ່ໄດ້ເລີ່ມ: {error}',
+  'composer.sendError': 'pi ບໍ່ໄດ້ຮັບຂໍ້ຄວາມຫຼ້າສຸດ: {error}',
   'composer.compactStarted': 'ກຳລັງຫຍໍ້ບໍລິບົດ…',
   'composer.compactDone': 'ຫຍໍ້ບໍລິບົດແລ້ວ',
   'composer.compactDoneWithSizes': 'ຫຍໍ້ບໍລິບົດແລ້ວ: {before} → ~{after} ໂທເຄັນ',
@@ -1113,6 +1114,14 @@ export default {
     'ການອັບເດດຖືກຂັດຈັງຫວະ ເພາະ pi-web ນີ້ຢຸດເຮັດວຽກ. ກວດຫາອັບເດດເພື່ອເບິ່ງລຸ້ນທີ່ຢູ່ທີ່ນັ້ນ.',
   'machines.updateResult.not_started': 'ບໍ່ໄດ້ອັບເດດ ເພາະເຄື່ອງກ່ອນໜ້ານີ້ລົ້ມເຫຼວ.',
   'machines.updateLost': 'pi-web ນີ້ບໍ່ກັບຄືນມາ. ໃຫ້ເລີ່ມມັນໃນເຄື່ອງຂອງມັນ ແລ້ວໂຫຼດໜ້ານີ້ຄືນໃໝ່.',
+
+  // ── Notifications of the device ──
+  // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
+  // always 2 or more; {machine} is a computer's name.
+  'notification.responseOne': 'ຄຳຕອບພ້ອມແລ້ວ',
+  'notification.responseMany': '{count} ຄຳຕອບພ້ອມແລ້ວ',
+  'notification.responseOnMachineOne': 'ຄຳຕອບພ້ອມແລ້ວໃນ {machine}',
+  'notification.responseOnMachineMany': '{count} ຄຳຕອບພ້ອມແລ້ວໃນ {machine}',
 
   // ── Not found (404) ──
   'notFound.heading': 'ໜ້ານີ້ຫຼົງທາງໄປແລ້ວ',

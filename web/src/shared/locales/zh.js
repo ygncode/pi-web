@@ -529,6 +529,7 @@ export default {
   'composer.compacting': '正在压缩…',
   'composer.compactingStatus': '压缩中',
   'composer.scheduleStartError': '此次计划运行未能启动：{error}',
+  'composer.sendError': 'pi 未接收上一条消息：{error}',
   'composer.compactStarted': '正在压缩上下文…',
   'composer.compactDone': '上下文已压缩',
   'composer.compactDoneWithSizes': '上下文已压缩：{before} → 约 {after} 个令牌',
@@ -1072,6 +1073,14 @@ export default {
     '由于此 pi-web 已停止，更新被中断。请检查更新以查看那里的版本。',
   'machines.updateResult.not_started': '未更新，因为之前的某台机器更新失败。',
   'machines.updateLost': '此 pi-web 未恢复运行。请在其所在机器上启动它，然后重新加载页面。',
+
+  // ── Notifications of the device ──
+  // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
+  // always 2 or more; {machine} is a computer's name.
+  'notification.responseOne': '回复已就绪',
+  'notification.responseMany': '{count} 条回复已就绪',
+  'notification.responseOnMachineOne': '{machine} 上的回复已就绪',
+  'notification.responseOnMachineMany': '{machine} 上有 {count} 条回复已就绪',
 
   // ── Not found (404) ──
   'notFound.heading': '这个页面走丢了',

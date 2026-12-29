@@ -541,6 +541,7 @@ export default {
   'composer.compacting': 'Đang rút gọn…',
   'composer.compactingStatus': 'đang rút gọn',
   'composer.scheduleStartError': 'Lần chạy theo lịch trình này không bắt đầu được: {error}',
+  'composer.sendError': 'pi không nhận tin nhắn cuối cùng: {error}',
   'composer.compactStarted': 'Đang rút gọn ngữ cảnh…',
   'composer.compactDone': 'Đã rút gọn ngữ cảnh',
   'composer.compactDoneWithSizes': 'Đã rút gọn ngữ cảnh: {before} → ~{after} token',
@@ -1128,6 +1129,14 @@ export default {
   'machines.updateResult.not_started': 'Không cập nhật vì một máy trước đó đã thất bại.',
   'machines.updateLost':
     'pi-web này không hoạt động trở lại. Hãy khởi động nó trên máy của nó, rồi tải lại trang.',
+
+  // ── Notifications of the device ──
+  // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
+  // always 2 or more; {machine} is a computer's name.
+  'notification.responseOne': 'Phản hồi đã sẵn sàng',
+  'notification.responseMany': '{count} phản hồi đã sẵn sàng',
+  'notification.responseOnMachineOne': 'Phản hồi đã sẵn sàng trên {machine}',
+  'notification.responseOnMachineMany': '{count} phản hồi đã sẵn sàng trên {machine}',
 
   // ── Not found (404) ──
   'notFound.heading': 'Trang này đã đi lạc',

@@ -549,6 +549,7 @@ export default {
   'composer.compacting': 'ကျစ်လျစ်အောင် လုပ်နေသည်…',
   'composer.compactingStatus': 'ကျစ်လျစ်အောင် လုပ်နေသည်',
   'composer.scheduleStartError': 'ဤအချိန်ဇယားအရ လည်ပတ်မှုကို မစတင်နိုင်ခဲ့ပါ: {error}',
+  'composer.sendError': 'pi က နောက်ဆုံးစာကို လက်မခံခဲ့ပါ: {error}',
   'composer.compactStarted': 'Context ကို ကျစ်လျစ်အောင် လုပ်နေသည်…',
   'composer.compactDone': 'Context ကို ကျစ်လျစ်အောင် လုပ်ပြီးပါပြီ',
   'composer.compactDoneWithSizes':
@@ -1149,6 +1150,14 @@ export default {
   'machines.updateResult.not_started': 'အရင်စက်တစ်ခု မအောင်မြင်ခဲ့သောကြောင့် အပ်ဒိတ်မလုပ်ပါ။',
   'machines.updateLost':
     'ဤ pi-web ပြန်တက်မလာပါ။ ၎င်း၏ စက်တွင် စတင်ပြီးနောက် စာမျက်နှာကို ပြန်ဖွင့်ပါ။',
+
+  // ── Notifications of the device ──
+  // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
+  // always 2 or more; {machine} is a computer's name.
+  'notification.responseOne': 'တုံ့ပြန်ချက် အသင့်ဖြစ်ပါပြီ',
+  'notification.responseMany': 'တုံ့ပြန်ချက် {count} ခု အသင့်ဖြစ်ပါပြီ',
+  'notification.responseOnMachineOne': '{machine} တွင် တုံ့ပြန်ချက် အသင့်ဖြစ်ပါပြီ',
+  'notification.responseOnMachineMany': '{machine} တွင် တုံ့ပြန်ချက် {count} ခု အသင့်ဖြစ်ပါပြီ',
 
   // ── Not found (404) ──
   'notFound.heading': 'ဤစာမျက်နှာ ပျောက်သွားပါပြီ',

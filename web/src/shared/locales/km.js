@@ -539,6 +539,7 @@ export default {
   'composer.compacting': 'កំពុងបង្រួម…',
   'composer.compactingStatus': 'កំពុងបង្រួម',
   'composer.scheduleStartError': 'ការដំណើរការតាមកាលវិភាគនេះមិនបានចាប់ផ្តើមទេ៖ {error}',
+  'composer.sendError': 'pi មិនបានទទួលសារចុងក្រោយទេ៖ {error}',
   'composer.compactStarted': 'កំពុងបង្រួមបរិបទ…',
   'composer.compactDone': 'បានបង្រួមបរិបទ',
   'composer.compactDoneWithSizes': 'បានបង្រួមបរិបទ៖ {before} → ប្រហែល {after} ថូខឹន',
@@ -1124,6 +1125,14 @@ export default {
   'machines.updateResult.not_started': 'មិនបានអាប់ដេតទេ ដោយសារម៉ាស៊ីនមុននេះបានបរាជ័យ។',
   'machines.updateLost':
     'pi-web នេះមិនបានត្រឡប់មកវិញទេ។ សូមចាប់ផ្ដើមវានៅលើម៉ាស៊ីនរបស់វា រួចផ្ទុកទំព័រឡើងវិញ។',
+
+  // ── Notifications of the device ──
+  // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
+  // always 2 or more; {machine} is a computer's name.
+  'notification.responseOne': 'ការឆ្លើយតបរួចរាល់ហើយ',
+  'notification.responseMany': 'ការឆ្លើយតប {count} រួចរាល់ហើយ',
+  'notification.responseOnMachineOne': 'ការឆ្លើយតបរួចរាល់ហើយនៅលើ {machine}',
+  'notification.responseOnMachineMany': 'ការឆ្លើយតប {count} រួចរាល់ហើយនៅលើ {machine}',
 
   // ── Not found (404) ──
   'notFound.heading': 'ទំព័រនេះបានវង្វេងបាត់',

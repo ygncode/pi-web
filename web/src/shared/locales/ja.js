@@ -545,6 +545,7 @@ export default {
   'composer.compacting': 'コンパクション中…',
   'composer.compactingStatus': 'コンパクション中',
   'composer.scheduleStartError': 'このスケジュール実行は開始されませんでした: {error}',
+  'composer.sendError': 'pi は最後のメッセージを受け付けませんでした: {error}',
   'composer.compactStarted': 'コンテキストをコンパクション中…',
   'composer.compactDone': 'コンテキストをコンパクションしました',
   'composer.compactDoneWithSizes':
@@ -1140,6 +1141,14 @@ export default {
   'machines.updateResult.not_started': '先のマシンで失敗したため、アップデートされませんでした。',
   'machines.updateLost':
     'この pi-web が復帰しませんでした。そのマシンで起動してから、ページを再読み込みしてください。',
+
+  // ── Notifications of the device ──
+  // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
+  // always 2 or more; {machine} is a computer's name.
+  'notification.responseOne': '応答が完了しました',
+  'notification.responseMany': '{count} 件の応答が完了しました',
+  'notification.responseOnMachineOne': '{machine} で応答が完了しました',
+  'notification.responseOnMachineMany': '{machine} で {count} 件の応答が完了しました',
 
   // ── Not found (404) ──
   'notFound.heading': 'このページは迷子になりました',

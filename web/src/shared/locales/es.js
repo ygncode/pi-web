@@ -547,6 +547,7 @@ export default {
   'composer.compacting': 'Compactando…',
   'composer.compactingStatus': 'compactando',
   'composer.scheduleStartError': 'Esta ejecución programada no se inició: {error}',
+  'composer.sendError': 'pi no recibió el último mensaje: {error}',
   'composer.compactStarted': 'Compactando contexto…',
   'composer.compactDone': 'Contexto compactado',
   'composer.compactDoneWithSizes': 'Contexto compactado: {before} → ~{after} tokens',
@@ -1140,6 +1141,14 @@ export default {
     'La actualización se interrumpió porque este pi-web se detuvo. Busca actualizaciones para ver la versión de allí.',
   'machines.updateResult.not_started': 'No actualizado, porque falló una máquina anterior.',
   'machines.updateLost': 'Este pi-web no volvió. Inícialo en su máquina y luego recarga la página.',
+
+  // ── Notifications of the device ──
+  // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
+  // always 2 or more; {machine} is a computer's name.
+  'notification.responseOne': 'Respuesta lista',
+  'notification.responseMany': '{count} respuestas listas',
+  'notification.responseOnMachineOne': 'Respuesta lista en {machine}',
+  'notification.responseOnMachineMany': '{count} respuestas listas en {machine}',
 
   // ── Not found (404) ──
   'notFound.heading': 'Esta página se perdió',

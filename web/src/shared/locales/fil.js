@@ -549,6 +549,7 @@ export default {
   'composer.compacting': 'Ini-compact…',
   'composer.compactingStatus': 'ini-compact',
   'composer.scheduleStartError': 'Hindi nagsimula ang naka-iskedyul na takbong ito: {error}',
+  'composer.sendError': 'Hindi tinanggap ng pi ang huling mensahe: {error}',
   'composer.compactStarted': 'Ini-compact ang konteksto…',
   'composer.compactDone': 'Na-compact na ang konteksto',
   'composer.compactDoneWithSizes': 'Na-compact na ang konteksto: {before} → ~{after} token',
@@ -1150,6 +1151,14 @@ export default {
   'machines.updateResult.not_started': 'Hindi na-update, dahil pumalya ang isang naunang machine.',
   'machines.updateLost':
     'Hindi bumalik ang pi-web na ito. Patakbuhin ito sa machine nito, pagkatapos ay i-reload ang page.',
+
+  // ── Notifications of the device ──
+  // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
+  // always 2 or more; {machine} is a computer's name.
+  'notification.responseOne': 'Handa na ang tugon',
+  'notification.responseMany': '{count} tugon ang handa na',
+  'notification.responseOnMachineOne': 'Handa na ang tugon sa {machine}',
+  'notification.responseOnMachineMany': '{count} tugon ang handa na sa {machine}',
 
   // ── Not found (404) ──
   'notFound.heading': 'Naligaw ang pahinang ito',

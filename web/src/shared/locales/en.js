@@ -538,6 +538,7 @@ export default {
   'composer.compacting': 'Compacting…',
   'composer.compactingStatus': 'compacting',
   'composer.scheduleStartError': 'This scheduled run did not start: {error}',
+  'composer.sendError': 'pi did not take the last message: {error}',
   'composer.compactStarted': 'Compacting context…',
   'composer.compactDone': 'Context compacted',
   'composer.compactDoneWithSizes': 'Context compacted: {before} → ~{after} tokens',
@@ -1116,6 +1117,14 @@ export default {
   'machines.updateResult.not_started': 'Not updated, because an earlier machine failed.',
   'machines.updateLost':
     'This pi-web did not come back. Start it on its machine, then reload the page.',
+
+  // ── Notifications of the device ──
+  // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
+  // always 2 or more; {machine} is a computer's name.
+  'notification.responseOne': 'Response ready',
+  'notification.responseMany': '{count} responses ready',
+  'notification.responseOnMachineOne': 'Response ready on {machine}',
+  'notification.responseOnMachineMany': '{count} responses ready on {machine}',
 
   // ── Not found (404) ──
   'notFound.heading': 'This page wandered off',

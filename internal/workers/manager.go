@@ -45,6 +45,8 @@ type WorkerStatus struct {
 	// LastBashID is the ID of the last command that was started, also after it
 	// ended.
 	LastBashID string `json:"lastBashId,omitempty"`
+	// SendError is why pi did not take the last message, until the next one.
+	SendError string `json:"sendError,omitempty"`
 }
 
 // ExtensionStatus is one ctx.ui.setStatus entry, with terminal escapes removed.
@@ -123,6 +125,9 @@ type Manager struct {
 	// the message that starts the run. Sends into a running worker don't wait.
 	lastStartingSend map[string]chan struct{}
 
+	// failedSend is why the last message of a session did not reach pi.
+	failedSend map[string]string
+
 	// stopStart stops a StartRun whose prompt has not reached pi yet.
 	stopStart map[string]context.CancelFunc
 
@@ -178,6 +183,7 @@ func NewManagerWithTTL(factory Factory, ttl time.Duration) *Manager {
 		lastCompacted:    make(map[string]Compaction),
 		bash:             make(map[string]bashReservation),
 		failedBash:       make(map[string]BashCommand),
+		failedSend:       make(map[string]string),
 		lastBashID:       make(map[string]string),
 		idleTTL:          ttl,
 		reaperStop:       make(chan struct{}),
@@ -238,6 +244,17 @@ func (m *Manager) Send(ctx context.Context, sessionID, sessionPath string, chat 
 		return err
 	}
 	defer release()
+	err = m.send(ctx, previous, sessionID, sessionPath, chat)
+	if err != nil && !errors.Is(err, context.Canceled) && !errors.Is(err, ErrCompacting) {
+		// Before release: whoever sees the session idle can see the reason.
+		m.mu.Lock()
+		m.failedSend[sessionID] = ForBrowser(err)
+		m.mu.Unlock()
+	}
+	return err
+}
+
+func (m *Manager) send(ctx context.Context, previous <-chan struct{}, sessionID, sessionPath string, chat chat.Request) error {
 	if err := waitForSend(ctx, previous); err != nil {
 		return err
 	}
@@ -258,6 +275,7 @@ func (m *Manager) reserveSend(sessionID string) (previous <-chan struct{}, relea
 	}
 	m.pendingSends[sessionID]++
 	delete(m.failedBash, sessionID)
+	delete(m.failedSend, sessionID)
 	var done chan struct{}
 	responding := false
 	if worker := m.workers[sessionID]; worker != nil {
@@ -481,6 +499,7 @@ func (m *Manager) Status(sessionID string) WorkerStatus {
 	reserved, compacting := m.compacting[sessionID]
 	last, remembered := m.lastCompaction[sessionID]
 	lastCompacted, compactedBefore := m.lastCompacted[sessionID]
+	status.SendError = m.failedSend[sessionID]
 	m.mu.Unlock()
 	if status.LastCompacted == nil && compactedBefore {
 		status.LastCompacted = &lastCompacted
@@ -656,7 +675,7 @@ func (m *Manager) StartCompaction(sessionID, sessionPath, customInstructions str
 
 func (m *Manager) compact(ctx context.Context, sessionID, sessionPath, customInstructions string) Compaction {
 	failed := func(err error) Compaction {
-		return Compaction{State: CompactionFailed, Kind: CompactionError, Error: err.Error()}
+		return Compaction{State: CompactionFailed, Kind: CompactionError, Error: ForBrowser(err)}
 	}
 	if err := ctx.Err(); err != nil {
 		return Compaction{State: CompactionCancelled}

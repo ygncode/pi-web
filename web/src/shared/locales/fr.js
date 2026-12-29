@@ -550,6 +550,7 @@ export default {
   'composer.compacting': 'Compaction en cours…',
   'composer.compactingStatus': 'compaction en cours',
   'composer.scheduleStartError': "Cette exécution planifiée n'a pas démarré : {error}",
+  'composer.sendError': "pi n'a pas pris en compte le dernier message : {error}",
   'composer.compactStarted': 'Compaction du contexte…',
   'composer.compactDone': 'Contexte compacté',
   'composer.compactDoneWithSizes': 'Contexte compacté : {before} → ~{after} jetons',
@@ -1157,6 +1158,14 @@ export default {
   'machines.updateResult.not_started': 'Non mis à jour, car une machine précédente a échoué.',
   'machines.updateLost':
     'Ce pi-web n’est pas revenu. Démarrez-le sur sa machine, puis rechargez la page.',
+
+  // ── Notifications of the device ──
+  // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
+  // always 2 or more; {machine} is a computer's name.
+  'notification.responseOne': 'Réponse prête',
+  'notification.responseMany': '{count} réponses prêtes',
+  'notification.responseOnMachineOne': 'Réponse prête sur {machine}',
+  'notification.responseOnMachineMany': '{count} réponses prêtes sur {machine}',
 
   // ── Not found (404) ──
   'notFound.heading': 'Cette page s’est égarée',

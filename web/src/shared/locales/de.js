@@ -549,6 +549,7 @@ export default {
   'composer.compacting': 'Wird komprimiert…',
   'composer.compactingStatus': 'wird komprimiert',
   'composer.scheduleStartError': 'Diese geplante Ausführung wurde nicht gestartet: {error}',
+  'composer.sendError': 'pi hat die letzte Nachricht nicht angenommen: {error}',
   'composer.compactStarted': 'Kontext wird komprimiert…',
   'composer.compactDone': 'Kontext komprimiert',
   'composer.compactDoneWithSizes': 'Kontext komprimiert: {before} → ~{after} Tokens',
@@ -1157,6 +1158,14 @@ export default {
     'Nicht aktualisiert, weil ein vorheriger Rechner fehlgeschlagen ist.',
   'machines.updateLost':
     'Dieses pi-web ist nicht zurückgekehrt. Starte es auf seinem Rechner und lade dann die Seite neu.',
+
+  // ── Notifications of the device ──
+  // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
+  // always 2 or more; {machine} is a computer's name.
+  'notification.responseOne': 'Antwort bereit',
+  'notification.responseMany': '{count} Antworten bereit',
+  'notification.responseOnMachineOne': 'Antwort bereit auf {machine}',
+  'notification.responseOnMachineMany': '{count} Antworten bereit auf {machine}',
 
   // ── Not found (404) ──
   'notFound.heading': 'Diese Seite ist verschwunden',
