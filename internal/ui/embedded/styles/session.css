@@ -7061,7 +7061,12 @@
          (reads root.scrollTop, listens for scroll on root), so it must
          scroll — overflow: hidden traps the diff at the visible region. */
       overflow: auto;
-      background: var(--body-bg);
+      background: var(--sheet-bg);
+    }
+    /* The line between the two columns goes on below the last line of code. */
+    .diff-codeview.two-columns {
+      background: linear-gradient(var(--sheet-line), var(--sheet-line)) 50% 0 / 1px 100% no-repeat
+        var(--sheet-bg);
     }
     .diff-notice,
     .diff-review-comments {
@@ -7174,7 +7179,7 @@
       flex: 1;
       margin: 0;
       padding: 32px 16px;
-      background: var(--body-bg);
+      background: var(--sheet-bg);
       color: var(--text-soft);
       overflow-wrap: anywhere;
     }

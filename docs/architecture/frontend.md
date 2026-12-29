@@ -135,7 +135,7 @@ The message pane is rendered by Svelte components (no string-building renderer):
 
 ### Diff window
 
-`DiffModal.svelte` shows the uncommitted changes one file at a time, or all in one long page. The choice is kept in localStorage.
+`DiffModal.svelte` shows the uncommitted changes one file at a time, or all in one long page. The choice is kept in localStorage. `session/chat/diff-theme.js` gives the renderer (`@pierre/diffs`) a code theme made of pi-web's CSS variables, so the code follows every theme, also user themes, without drawing it again.
 
 - `chat/diff-files.js` puts the files in order by fixed rules, without a model: source, tests, documents, generated files, deleted files, and by folder within each. Everything after source is listed as probably less important, unless no source file changed.
 - **Seen** is kept in localStorage per machine and session, with a fingerprint of the file's diff. When the diff changes, the file counts as not seen again.
