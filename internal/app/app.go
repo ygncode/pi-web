@@ -86,6 +86,12 @@ func Main(version string) {
 	if *insecure {
 		authMiddleware.AllowAnyHost()
 	}
+	if authMiddleware.Enabled() && !*headless {
+		keyPath := filepath.Join(agentdir.WebDir(agentDir), "session-key")
+		if err := authMiddleware.LoadSessionKey(keyPath); err != nil {
+			fmt.Fprintf(os.Stderr, "browsers have to sign in again after every restart: %v\n", err)
+		}
+	}
 
 	versionChecker := updater.New(version)
 

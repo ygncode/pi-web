@@ -57,19 +57,9 @@ func TestAuthAcceptsQueryAndRedirects(t *testing.T) {
 	if loc != "/" {
 		t.Fatalf("redirect Location = %q, want /", loc)
 	}
-	cookies := rec.Result().Cookies()
-	var found *http.Cookie
-	for _, c := range cookies {
-		if c.Name == TokenCookieName {
-			found = c
-			break
-		}
-	}
-	if found == nil {
-		t.Fatalf("expected %s cookie to be set", TokenCookieName)
-	}
-	if found.Value != "secret" {
-		t.Fatalf("cookie value = %q", found.Value)
+	found := sessionCookie(t, rec)
+	if !signsIn(a, found.Value) {
+		t.Fatal("the new cookie does not sign in")
 	}
 	if !found.HttpOnly {
 		t.Fatal("expected HttpOnly cookie")
@@ -123,7 +113,7 @@ func TestAuthAcceptsCookie(t *testing.T) {
 	a := New("secret")
 	rec := httptest.NewRecorder()
 	req := httptest.NewRequest(http.MethodGet, "/", nil)
-	req.AddCookie(&http.Cookie{Name: TokenCookieName, Value: "secret"})
+	req.AddCookie(&http.Cookie{Name: TokenCookieName, Value: a.newSession()})
 	a.Wrap(okHandler)(rec, req)
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status = %d", rec.Code)
@@ -230,19 +220,8 @@ func TestAuthAcceptsPostLoginAndRedirects(t *testing.T) {
 	if loc != "/" {
 		t.Fatalf("redirect Location = %q, want /", loc)
 	}
-	cookies := rec.Result().Cookies()
-	var found *http.Cookie
-	for _, c := range cookies {
-		if c.Name == TokenCookieName {
-			found = c
-			break
-		}
-	}
-	if found == nil {
-		t.Fatalf("expected %s cookie to be set after POST login", TokenCookieName)
-	}
-	if found.Value != "secret" {
-		t.Fatalf("cookie value = %q", found.Value)
+	if !signsIn(a, sessionCookie(t, rec).Value) {
+		t.Fatal("the new cookie does not sign in")
 	}
 }
 
@@ -281,12 +260,9 @@ func TestAuthPostLoginPrefersFormTokenOverStaleQuery(t *testing.T) {
 	if loc != "/session?id=abc" {
 		t.Fatalf("redirect Location = %q, want /session?id=abc", loc)
 	}
-	for _, c := range rec.Result().Cookies() {
-		if c.Name == TokenCookieName && c.Value == "secret" {
-			return
-		}
+	if !signsIn(a, sessionCookie(t, rec).Value) {
+		t.Fatal("the new cookie does not sign in")
 	}
-	t.Fatalf("expected %s cookie to be set from form token", TokenCookieName)
 }
 
 func TestAuthAllowsBrowserWithCorrectTokenViaCookie(t *testing.T) {
@@ -295,7 +271,7 @@ func TestAuthAllowsBrowserWithCorrectTokenViaCookie(t *testing.T) {
 	rec := httptest.NewRecorder()
 	req := httptest.NewRequest(http.MethodGet, "/", nil)
 	req.Header.Set("Accept", "text/html,application/xhtml+xml")
-	req.AddCookie(&http.Cookie{Name: TokenCookieName, Value: "secret"})
+	req.AddCookie(&http.Cookie{Name: TokenCookieName, Value: a.newSession()})
 	a.Wrap(okHandler)(rec, req)
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status = %d, want 200", rec.Code)
