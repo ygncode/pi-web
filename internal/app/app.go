@@ -201,6 +201,13 @@ func Main(version string) {
 		fmt.Println("Auth: enabled (set PI_WEB_TOKEN to require token)")
 	} else {
 		fmt.Printf("Auth: disabled — set %s to require a token for access.\n", tokenEnvVar)
+		if ip := net.ParseIP(bindHost); isLoopbackHost(bindHost) || (ip != nil && ip.IsUnspecified()) {
+			go func() {
+				ctx, cancel := context.WithTimeout(context.Background(), tailscaleConfigureTimeout)
+				defer cancel()
+				fmt.Fprint(os.Stderr, tailscaleWithoutToken(ctx, *port, *insecure))
+			}()
+		}
 	}
 
 	stateFilePath, stateFile, err := writeStateFile(agentDir, developmentMode, *headless, bindHost, *port, tailscaleServe, tailscaleURL)
