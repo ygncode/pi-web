@@ -83,8 +83,7 @@ body.pi-palette-open { overflow: hidden; }
     display: block;
     border-radius: 6px;
     transition: background 0.15s cubic-bezier(0.4, 0, 0.2, 1), 
-                color 0.15s ease, 
-                transform 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+                color 0.15s ease;
 }
 .palette-result:hover,
 .palette-result:focus-visible,
@@ -92,7 +91,6 @@ body.pi-palette-open { overflow: hidden; }
     background: var(--pi-menu-hover-bg);
     color: var(--pi-menu-item-hover-color);
     outline: none;
-    transform: translateX(3px);
 }
 .palette-result-heading {
     display: flex;
@@ -167,7 +165,7 @@ body.pi-palette-open { overflow: hidden; }
     margin-block: -3px;
 }
 .command-palette .palette-action .palette-key { margin-right: -6px; }
-/* The key takes the place of the status, so that nothing moves when it appears. */
+/* The status, the numbers and the key take each other's place, so that nothing moves. */
 .palette-machine-end {
     display: grid;
     flex-shrink: 0;
@@ -175,11 +173,29 @@ body.pi-palette-open { overflow: hidden; }
     justify-items: end;
 }
 .palette-machine-end > * { grid-area: 1 / 1; }
-.palette-machines--keys .palette-key ~ .machine-menu-status { opacity: 0; }
+.palette-usage {
+    display: inline-flex;
+    gap: 14px;
+    color: var(--pi-menu-muted-color);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.palette-usage-value { display: inline-grid; justify-items: end; }
+/* As wide as the longest value, in whatever font is set. */
+.palette-usage-value::after {
+    content: "100%";
+    height: 0;
+    visibility: hidden;
+}
+.palette-usage:not(.palette-usage--known),
+.palette-usage--known ~ .machine-menu-status { opacity: 0; }
 .palette-machines:not(.palette-machines--keys) .palette-key { visibility: hidden; }
+@media (hover: hover) {
+    .palette-machines--keys .palette-key ~ :is(.palette-usage, .machine-menu-status) { opacity: 0; }
+}
 @media (hover: none) {
     .command-palette .palette-key { display: none; }
-    .palette-machines--keys .palette-key ~ .machine-menu-status { opacity: 1; }
 }
 .palette-empty { padding: 10px; color: var(--muted); }
 .palette-section-title {
@@ -204,18 +220,16 @@ body.pi-palette-open { overflow: hidden; }
     font-size: 13px;
     border-radius: 6px;
     transition: background 0.15s cubic-bezier(0.4, 0, 0.2, 1), 
-                color 0.15s ease, 
-                transform 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+                color 0.15s ease;
 }
 .palette-action:hover,
 .palette-action:focus-visible {
     background: var(--pi-menu-hover-bg);
     color: var(--pi-menu-item-hover-color);
     outline: none;
-    transform: translateX(3px);
 }
 .palette-action.muted { color: var(--pi-menu-muted-color); }
-.palette-action:disabled { color: var(--dim); cursor: default; opacity: 0.6; transform: none; }
+.palette-action:disabled { color: var(--dim); cursor: default; opacity: 0.6; }
 .command-palette .palette-action { padding: 8px 16px; }
 .command-palette .palette-action:last-child { margin-bottom: 8px; }
 

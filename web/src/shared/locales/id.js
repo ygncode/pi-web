@@ -743,7 +743,7 @@ export default {
   'settings.piDefault': 'Default bawaan pi',
   'settings.systemUsage': 'Tampilkan penggunaan CPU dan memori',
   'settings.systemUsageHint':
-    'Di bawah kotak pesan, untuk mesin tempat sesi berjalan. Diperbarui setiap 2 detik.',
+    'Di bawah kotak pesan untuk mesin tempat sesi berjalan, dan di palet pencarian untuk mesin Anda yang lain. Diperbarui setiap 2 detik.',
   'settings.touchFocus': 'Fokuskan kotak pesan di ponsel dan tablet',
   'settings.touchFocusHint':
     'Menempatkan kursor di sana saat Anda membuka sesi. Keyboard mungkin akan menutupi obrolan.',
