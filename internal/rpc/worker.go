@@ -630,7 +630,8 @@ func (w *piRPCWorker) consume(r io.Reader) {
 		}
 		w.handleRPCLine(line)
 	}
-	if err := scanner.Err(); err != nil {
+	// wait closes the pipe when pi exits, which can come before its end is read.
+	if err := scanner.Err(); err != nil && !errors.Is(err, os.ErrClosed) {
 		w.setError(err)
 		return
 	}
@@ -784,7 +785,7 @@ func (w *piRPCWorker) brokenLocked() error {
 func withStderr(err error, stderr string) error {
 	stderr = strings.TrimSpace(stderr)
 	if stderr == "" {
-		return err
+		return fmt.Errorf("%w; start pi in a terminal in the same folder to see why", err)
 	}
 	const maxStderr = 4096
 	if len(stderr) > maxStderr {

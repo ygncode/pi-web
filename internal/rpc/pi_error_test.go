@@ -1,6 +1,8 @@
 package rpc
 
 import (
+	"errors"
+	"io"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -129,4 +131,19 @@ func TestWorkerErrorsHaveTheKeyOnlyForTheBrowser(t *testing.T) {
 		_, err := NewPiWorkerWithStream(path, WorkerSinks{})
 		checkSafe(t, err, "pi refused switch_session")
 	})
+}
+
+func TestErrorsOfAPiThatIsGoneSayWhereToLook(t *testing.T) {
+	reader, writer := io.Pipe()
+	reader.Close()
+	checkSafe(t, WriteCommand(writer, map[string]any{"type": "prompt"}), "pi exited")
+
+	silent := &piRPCWorker{stderrBuf: &strings.Builder{}}
+	file, err := os.Open(os.DevNull)
+	if err != nil {
+		t.Fatal(err)
+	}
+	file.Close() // as wait does with pi's output
+	silent.consume(file)
+	checkSafe(t, errors.New(silent.Status().Error), "pi exited")
 }

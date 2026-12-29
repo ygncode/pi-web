@@ -45,9 +45,13 @@ test("an extension's error is shown in the browser, and not in the log", async (
     await expect.poll(() => log).toContain("chat send failed");
     expect(log).toContain("pi refused prompt; to see pi's own message, open the session");
 
-    const models = await page.request.get(`${server.baseURL}/api/models`);
-    expect(models.status()).toBe(500);
-    expect((await models.json()).error).toContain(MADE_UP_KEY);
+    // From the page: pi-web refuses this read when it cannot tell that its own page asks.
+    const models = await page.evaluate(async () => {
+      const response = await fetch("/api/models");
+      return { status: response.status, body: await response.json() };
+    });
+    expect(models.status).toBe(500);
+    expect(models.body.error).toContain(MADE_UP_KEY);
 
     await page.request.post(`${server.baseURL}/api/compact?id=${SESSION}`, { data: {} });
     await expect.poll(() => log).toContain("compact failed");

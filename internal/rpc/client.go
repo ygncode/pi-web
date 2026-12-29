@@ -42,8 +42,10 @@ func WriteCommand(w io.Writer, cmd map[string]any) error {
 	if err != nil {
 		return err
 	}
-	_, err = w.Write(append(data, '\n'))
-	return err
+	if _, err = w.Write(append(data, '\n')); err != nil {
+		return fmt.Errorf("pi exited; start pi in a terminal in the same folder to see why: %w", err)
+	}
+	return nil
 }
 
 func buildSwitchSessionCommand(id, sessionPath string) map[string]any {
