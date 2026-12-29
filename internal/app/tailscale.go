@@ -117,6 +117,25 @@ func configureTailscaleServe(ctx context.Context, port string) (string, bool, er
 	return url, true, nil
 }
 
+// removeTailscaleServe takes back what configureTailscaleServe published on port.
+// A rule that belongs to another program stays.
+func removeTailscaleServe(ctx context.Context, port string) error {
+	bin, err := tailscaleCLI()
+	if err != nil {
+		return err
+	}
+	state, err := tailscaleServeRuleState(ctx, bin, port, "http://127.0.0.1:"+port)
+	if err != nil || state != serveRuleSame {
+		return err
+	}
+	cmdCtx, cancel := context.WithTimeout(ctx, tailscaleCommandTimeout)
+	defer cancel()
+	if out, err := exec.CommandContext(cmdCtx, bin, "serve", "--https="+port, "off").CombinedOutput(); err != nil {
+		return fmt.Errorf("tailscale serve off failed: %w: %s", err, strings.TrimSpace(string(out)))
+	}
+	return nil
+}
+
 // tailscaleServeConfig is the subset of `tailscale serve status --json`
 // (ipn.ServeConfig) that decides whether our rule is already in place. The
 // port appears as a bare key only under TCP, which holds no proxy target; the
