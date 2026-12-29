@@ -83,8 +83,7 @@ body.pi-palette-open { overflow: hidden; }
     display: block;
     border-radius: 6px;
     transition: background 0.15s cubic-bezier(0.4, 0, 0.2, 1), 
-                color 0.15s ease, 
-                transform 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+                color 0.15s ease;
 }
 .palette-result:hover,
 .palette-result:focus-visible,
@@ -92,7 +91,6 @@ body.pi-palette-open { overflow: hidden; }
     background: var(--pi-menu-hover-bg);
     color: var(--pi-menu-item-hover-color);
     outline: none;
-    transform: translateX(3px);
 }
 .palette-result-heading {
     display: flex;
@@ -204,18 +202,16 @@ body.pi-palette-open { overflow: hidden; }
     font-size: 13px;
     border-radius: 6px;
     transition: background 0.15s cubic-bezier(0.4, 0, 0.2, 1), 
-                color 0.15s ease, 
-                transform 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+                color 0.15s ease;
 }
 .palette-action:hover,
 .palette-action:focus-visible {
     background: var(--pi-menu-hover-bg);
     color: var(--pi-menu-item-hover-color);
     outline: none;
-    transform: translateX(3px);
 }
 .palette-action.muted { color: var(--pi-menu-muted-color); }
-.palette-action:disabled { color: var(--dim); cursor: default; opacity: 0.6; transform: none; }
+.palette-action:disabled { color: var(--dim); cursor: default; opacity: 0.6; }
 .command-palette .palette-action { padding: 8px 16px; }
 .command-palette .palette-action:last-child { margin-bottom: 8px; }
 
