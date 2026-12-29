@@ -602,7 +602,7 @@
     btn.style.cssText =
       'cursor:pointer;border-radius:5px;padding:3px 10px;font-size:12px;border:1px solid var(--border,#444);' +
       (primary
-        ? 'background:var(--accent,#9cc7c0);color:#111;border-color:var(--accent,#9cc7c0);'
+        ? 'background:var(--accent,#9cc7c0);color:var(--body-bg,#111);border-color:var(--accent,#9cc7c0);'
         : 'background:transparent;color:var(--text,#e6e7eb);');
     btn.addEventListener('click', (e) => {
       e.preventDefault();
@@ -669,6 +669,7 @@
       },
       true,
     );
+    if (isMobile) cancel.style.minHeight = save.style.minHeight = '44px';
     composer.syncFields = () => {
       cancel.disabled = save.disabled = textarea.readOnly = !!composer.saving;
       status.textContent = composer.saving
