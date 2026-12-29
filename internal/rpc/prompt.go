@@ -41,20 +41,32 @@ func OneShotPrompt(ctx context.Context, opts PromptOpts) (string, error) {
 	if strings.TrimSpace(opts.Message) == "" {
 		return "", errors.New("prompt message is empty")
 	}
-	if _, err := exec.LookPath("pi"); err != nil {
+	piPath, err := exec.LookPath("pi")
+	if err != nil {
 		return "", fmt.Errorf("pi executable not found: %w", err)
 	}
 
 	args := []string{"--mode", "rpc", "--no-session", "--no-tools", "--no-context-files", "--no-extensions"}
 	var cwd string
 	if opts.Isolated {
-		var err error
 		cwd, err = os.MkdirTemp("", "pi-web-explain-")
 		if err != nil {
 			return "", err
 		}
 		defer os.RemoveAll(cwd)
-		args = append(args, "--no-mcp", "--no-skills", "--no-prompt-templates", "--thinking", "off")
+		args = append(args, "--no-skills", "--no-prompt-templates", "--thinking", "off")
+		// Older Pi has no built-in MCP support and rejects --no-mcp.
+		// --version exits before loading models or extensions (unlike --help).
+		probe := exec.CommandContext(ctx, piPath, "--version")
+		probe.Dir = cwd
+		if out, err := probe.Output(); err == nil {
+			var major, minor, patch int
+			version := strings.TrimPrefix(strings.TrimSpace(string(out)), "v")
+			if n, _ := fmt.Sscanf(version, "%d.%d.%d", &major, &minor, &patch); n == 3 &&
+				(major > 1 || major == 1 && (minor > 0 || patch >= 4)) {
+				args = append(args, "--no-mcp")
+			}
+		}
 	}
 	if strings.TrimSpace(opts.Model) != "" {
 		args = append(args, "--model", opts.Model)
@@ -63,7 +75,7 @@ func OneShotPrompt(ctx context.Context, opts PromptOpts) (string, error) {
 		args = append(args, "--system-prompt", opts.SystemPrompt)
 	}
 
-	cmd := exec.CommandContext(ctx, "pi", args...)
+	cmd := exec.CommandContext(ctx, piPath, args...)
 	cmd.Dir = cwd
 	stdin, err := cmd.StdinPipe()
 	if err != nil {

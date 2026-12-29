@@ -20,6 +20,7 @@ func TestExplanationCancellationReapsPiAndRemovesItsDirectory(t *testing.T) {
 	dir := t.TempDir()
 	marker := filepath.Join(dir, "started")
 	const fake = `#!/bin/sh
+if [ "$1" = --version ]; then printf '1.11.0\n'; exit; fi
 IFS= read -r prompt || exit 1
 printf '%s\n' "$$" "$PWD" > "$TEST_PI_LOG"
 IFS= read -r next
@@ -99,21 +100,23 @@ func TestExplanationPromptRPC(t *testing.T) {
 	}
 	const answer = `"messages":[{"role":"system","content":"system prompt"},{"role":"user","content":[{"type":"text","text":"some code"}]},{"role":"assistant","content":[{"type":"thinking","thinking":"internal"},{"type":"text","text":"An "},{"type":"text","text":"explanation"}],"stopReason":"stop"}]`
 	for _, tc := range []struct {
-		name, events, errorText string
+		name, version, events, errorText string
+		wantNoMCP                        bool
 	}{
-		{"legacy end", `{"type":"agent_end",` + answer + `}`, ""},
-		{"retry then settle", `{"type":"agent_end","willRetry":true,"messages":[{"role":"assistant","content":[],"stopReason":"error","errorMessage":"private provider detail"}]}
+		{"legacy end", "0.80.5", `{"type":"agent_end",` + answer + `}`, "", false},
+		{"retry then settle", "1.0.4", `{"type":"agent_end","willRetry":true,"messages":[{"role":"assistant","content":[],"stopReason":"error","errorMessage":"private provider detail"}]}
 {"type":"auto_retry_start","attempt":1}
 {"type":"agent_end","willRetry":false,` + answer + `}
-{"type":"agent_settled","aborted":false}`, ""},
-		{"wait for aborted settle", `{"type":"agent_end","willRetry":false,` + answer + `}
-{"type":"agent_settled","aborted":true}`, "pi aborted the prompt"},
-		{"final model error", `{"type":"agent_end","willRetry":false,"messages":[{"role":"assistant","content":[],"stopReason":"error","errorMessage":"private provider detail"}]}
-{"type":"agent_settled","aborted":false}`, "pi reported a model error"},
+{"type":"agent_settled","aborted":false}`, "", true},
+		{"wait for aborted settle", "1.0.3", `{"type":"agent_end","willRetry":false,` + answer + `}
+{"type":"agent_settled","aborted":true}`, "pi aborted the prompt", false},
+		{"final model error", "1.11.0", `{"type":"agent_end","willRetry":false,"messages":[{"role":"assistant","content":[],"stopReason":"error","errorMessage":"private provider detail"}]}
+{"type":"agent_settled","aborted":false}`, "pi reported a model error", true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := t.TempDir()
 			fake := `#!/bin/sh
+if [ "$1" = --version ]; then printf '%s\n' "$TEST_PI_VERSION"; exit; fi
 printf '%s\n' "$PWD" "$@" > "$TEST_PI_LOG"
 IFS= read -r line
 id=$(printf '%s' "$line" | sed -n 's/.*"id":"\([^"]*\)".*/\1/p')
@@ -127,6 +130,7 @@ EOF
 			}
 			log := filepath.Join(dir, "log")
 			t.Setenv("TEST_PI_LOG", log)
+			t.Setenv("TEST_PI_VERSION", tc.version)
 			t.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
 			text, err := OneShotPrompt(t.Context(), PromptOpts{Model: "provider/id", Message: "explain", Isolated: true})
 			if tc.errorText == "" {
@@ -144,7 +148,10 @@ EOF
 			if len(args) == 0 || !strings.HasPrefix(filepath.Base(args[0]), "pi-web-explain-") {
 				t.Fatalf("pi not run from isolated directory: %q", raw)
 			}
-			for _, flag := range []string{"--no-mcp", "--no-session", "--no-tools", "--no-context-files", "--no-skills", "--no-extensions"} {
+			if hasNoMCP := strings.Contains("\n"+string(raw), "\n--no-mcp\n"); hasNoMCP != tc.wantNoMCP {
+				t.Errorf("Pi %s: got --no-mcp=%v; want %v", tc.version, hasNoMCP, tc.wantNoMCP)
+			}
+			for _, flag := range []string{"--no-session", "--no-tools", "--no-context-files", "--no-skills", "--no-extensions"} {
 				if !strings.Contains("\n"+string(raw), "\n"+flag+"\n") {
 					t.Errorf("missing %s: %q", flag, raw)
 				}
