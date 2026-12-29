@@ -789,7 +789,7 @@
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      color: var(--muted);
+      color: color-mix(in srgb, var(--muted) 70%, var(--text));
       background: transparent;
       border: 1px solid transparent;
       border-radius: 3px;
@@ -1526,7 +1526,7 @@
       align-items: center;
       justify-content: center;
       gap: 5px;
-      color: var(--muted);
+      color: color-mix(in srgb, var(--muted) 70%, var(--text));
       background: transparent;
       border: 1px solid transparent;
       border-radius: 3px;

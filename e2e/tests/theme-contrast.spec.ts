@@ -1,0 +1,76 @@
+import type { Page } from "@playwright/test";
+import { test, expect, openFixtureSession } from "../lib/test";
+
+const SEASONAL = ["christmas-2026", "2027-new-year"];
+const THEMES = ["dark", "light", "nord", "dracula", ...SEASONAL];
+
+interface Paint {
+  selector: string;
+  pseudo?: string;
+  property: "color" | "backgroundColor";
+}
+
+/**
+ * Contrast between two painted colors in every built-in theme. The theme changes
+ * only on this page, and all in one step, so that a theme change by another test
+ * on the shared server cannot get in between.
+ */
+async function contrastPerTheme(page: Page, front: Paint, back: Paint) {
+  for (const theme of SEASONAL) await page.addStyleTag({ url: `/themes/${theme}.css` });
+  await page.addStyleTag({ content: "*, *::before { transition: none !important; }" });
+  return page.evaluate(
+    ({ themes, front, back }) => {
+      const canvas = document.createElement("canvas").getContext("2d")!;
+      const luminance = ({ selector, pseudo, property }: Paint) => {
+        canvas.fillStyle = getComputedStyle(document.querySelector(selector)!, pseudo)[property];
+        canvas.fillRect(0, 0, 1, 1);
+        const [r, g, b] = [...canvas.getImageData(0, 0, 1, 1).data].map((value) => {
+          const channel = value / 255;
+          return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const shown = document.documentElement.dataset.theme;
+      const result = themes.map((theme) => {
+        document.documentElement.dataset.theme = theme;
+        const [dark, light] = [luminance(front), luminance(back)].sort((a, b) => a - b);
+        return { theme, contrast: (light + 0.05) / (dark + 0.05) };
+      });
+      document.documentElement.dataset.theme = shown;
+      return result;
+    },
+    { themes: THEMES, front, back },
+  );
+}
+
+for (const { side, tab, bar } of [
+  { side: "left", tab: ".sidebar-tab", bar: ".sidebar-tabbar" },
+  { side: "right", tab: ".right-sidebar-tab", bar: ".right-sidebar-header" },
+]) {
+  test(`inactive tab names in the ${side} sidebar are readable in every theme`, async ({
+    page,
+  }) => {
+    await openFixtureSession(page, "demo");
+    const measured = await contrastPerTheme(
+      page,
+      { selector: `${tab}:not(.active)`, property: "color" },
+      { selector: bar, property: "backgroundColor" },
+    );
+    expect(measured.filter(({ contrast }) => contrast < 4.5)).toEqual([]);
+  });
+}
+
+test("the knob of a switched-on setting is visible in every theme", async ({ page }) => {
+  await page.goto("/settings?section=appearance");
+  const input = page.locator(".settings-toggle input").first();
+  await expect(input).toBeAttached();
+  // Only on this page: without a change event nothing is saved.
+  await input.evaluate((element: HTMLInputElement) => (element.checked = true));
+  const slider = ".settings-toggle input:checked + .slider";
+  const measured = await contrastPerTheme(
+    page,
+    { selector: slider, pseudo: "::before", property: "backgroundColor" },
+    { selector: slider, property: "backgroundColor" },
+  );
+  expect(measured.filter(({ contrast }) => contrast < 3)).toEqual([]);
+});
