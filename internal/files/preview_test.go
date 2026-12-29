@@ -16,22 +16,20 @@ func TestPreviewFile(t *testing.T) {
 	}
 	for _, tc := range []struct {
 		path          string
-		reveal        bool
 		kind, content string
 	}{
-		{"src/readme.txt", false, "text", "x"},
-		{"config/.env", false, "sensitive", ""},
-		{"config/.env", true, "text", "x"},
-		{"big.txt", false, "large", ""},
-		{"blob.bin", false, "binary", ""},
-		{".git/config", true, "", ""},
-		{"src/../src/readme.txt", true, "", ""},
-		{"../src/readme.txt", true, "", ""},
-		{"/src/readme.txt", true, "", ""},
-		{"src", true, "", ""},
+		{"src/readme.txt", "text", "x"},
+		{"config/.env", "sensitive", ""},
+		{"big.txt", "large", ""},
+		{"blob.bin", "binary", ""},
+		{".git/config", "", ""},
+		{"src/../src/readme.txt", "", ""},
+		{"../src/readme.txt", "", ""},
+		{"/src/readme.txt", "", ""},
+		{"src", "", ""},
 	} {
 		t.Run(tc.path, func(t *testing.T) {
-			preview, err := PreviewFile(root, tc.path, tc.reveal)
+			preview, err := PreviewFile(root, tc.path)
 			if tc.kind == "" {
 				if err == nil {
 					t.Fatal("invalid path was accepted")
@@ -56,7 +54,7 @@ func TestPreviewFileRejectsSymlinks(t *testing.T) {
 		if err := os.Symlink(tc.target, filepath.Join(root, tc.link)); err != nil {
 			t.Skipf("symlink unavailable: %v", err)
 		}
-		if _, err := PreviewFile(root, tc.read, true); err == nil {
+		if _, err := PreviewFile(root, tc.read); err == nil {
 			t.Fatalf("followed symlink %s", tc.read)
 		}
 	}

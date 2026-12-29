@@ -265,6 +265,8 @@ there are other ways to another machine: the back link of Settings and Schedules
 The browser tab's title comes from `claimTitle()` (`shared/document-title.js`): the newest
 view names the tab, and the notice about an unusable machine goes first.
 
+The read-only Files tab fetches `/api/project-files` from the machine that owns the session. The hub forwards only GET for this endpoint; the remote resolves the session's working directory and reads from its own disk.
+
 ### Settings and schedules
 
 The hub's Settings page manages every machine. Who owns a setting decides where

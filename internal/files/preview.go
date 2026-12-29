@@ -38,6 +38,39 @@ func ProjectPath(rel string) (string, error) {
 	return name, nil
 }
 
+func openProjectDir(root *os.Root, rel string) (*os.Root, error) {
+	name, err := ProjectPath(rel)
+	if err != nil {
+		return nil, err
+	}
+	info, err := root.Lstat(name)
+	if err != nil {
+		return nil, err
+	}
+	if !info.IsDir() {
+		return nil, ErrProjectPath
+	}
+	for parent := filepath.Dir(name); parent != "."; parent = filepath.Dir(parent) {
+		info, err := root.Lstat(parent)
+		if err != nil {
+			return nil, err
+		}
+		if !info.IsDir() {
+			return nil, ErrProjectPath
+		}
+	}
+	dir, err := root.OpenRoot(name)
+	if err != nil {
+		return nil, err
+	}
+	opened, err := dir.Stat(".")
+	if err != nil || !os.SameFile(info, opened) {
+		dir.Close()
+		return nil, ErrProjectPath
+	}
+	return dir, nil
+}
+
 func sensitivePath(rel string) bool {
 	rel = strings.ToLower(rel)
 	for _, part := range strings.Split(rel, "/") {
@@ -59,8 +92,8 @@ func sensitivePath(rel string) bool {
 // PreviewFile reads an existing regular file from a project root. The explorer
 // does not follow symlinks, even ones that remain within the root. os.Root also
 // contains path resolution if the tree changes during the request.
-func PreviewFile(cwd, rel string, revealSensitive bool) (Preview, error) {
-	name, err := ProjectPath(rel)
+func PreviewFile(cwd, rel string) (Preview, error) {
+	_, err := ProjectPath(rel)
 	if err != nil || rel == "." {
 		return Preview{}, ErrProjectPath
 	}
@@ -70,16 +103,16 @@ func PreviewFile(cwd, rel string, revealSensitive bool) (Preview, error) {
 	}
 	defer root.Close()
 
-	for dir := filepath.Dir(name); dir != "."; dir = filepath.Dir(dir) {
-		info, err := root.Lstat(dir)
-		if err != nil {
-			return Preview{}, err
-		}
-		if !info.IsDir() {
-			return Preview{}, ErrProjectPath
-		}
+	dir, err := openProjectDir(root, path.Dir(rel))
+	if err != nil {
+		return Preview{}, err
 	}
-	info, err := root.Lstat(name)
+	defer dir.Close()
+	name, err := ProjectPath(path.Base(rel))
+	if err != nil {
+		return Preview{}, err
+	}
+	info, err := dir.Lstat(name)
 	if err != nil {
 		return Preview{}, err
 	}
@@ -87,7 +120,7 @@ func PreviewFile(cwd, rel string, revealSensitive bool) (Preview, error) {
 		return Preview{}, ErrProjectPath
 	}
 	preview := Preview{Path: rel, Size: info.Size()}
-	if !revealSensitive && sensitivePath(rel) {
+	if sensitivePath(rel) {
 		preview.Kind = "sensitive"
 		return preview, nil
 	}
@@ -95,7 +128,7 @@ func PreviewFile(cwd, rel string, revealSensitive bool) (Preview, error) {
 		preview.Kind = "large"
 		return preview, nil
 	}
-	file, err := root.Open(name)
+	file, err := dir.Open(name)
 	if err != nil {
 		return Preview{}, err
 	}

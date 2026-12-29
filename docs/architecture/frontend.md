@@ -120,6 +120,7 @@ The message pane is rendered by Svelte components (no string-building renderer):
 - `ui/` — sidebar/search/toggle/session-ui-runner helpers used by `setupSessionUi`, `SessionLayout`/`SessionTree` and `RightSidebar`. The setup helpers return disposers. The persistent layout owns the sidebar chrome, so `setupSessionUi` leaves it alone.
 - `activity/` — the activity view, the default: runs of thoughts and tool calls as one line each, with their steps in `StepsPanel.svelte`. See [activity.md](../sequence-flows/activity.md)
 - `artifacts/`, `annotations/` — pure registries/filters/ranges + the fetch API wrappers; the panels themselves are `ArtifactPanel.svelte`/`AnnotationLayer.svelte`
+- `RightSidebar` also mounts `ProjectFiles.svelte` for the Files tab. It opens individual session-relative directories on demand, cancels superseded searches and reads, and displays changed paths or a plain-text preview. On narrow layouts the Files drawer spans the screen. The Review diff action opens the existing repository-wide Diff dialog.
 - `cat-gatekeeper/` — pure timer/storage logic behind `CatGatekeeper.svelte`
 
 ### Diff window

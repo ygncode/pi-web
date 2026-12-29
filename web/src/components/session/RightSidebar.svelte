@@ -3,6 +3,7 @@
   import { icon, CircleHelp, Maximize2, X } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
   import ArtifactPanel from './ArtifactPanel.svelte';
+  import ProjectFiles from './ProjectFiles.svelte';
   import StepsPanel from './StepsPanel.svelte';
   import AnnotationLayer from './AnnotationLayer.svelte';
   import { sessionRuntime } from '../../session/session-runtime.js';
@@ -11,7 +12,13 @@
   import { viewMachine } from '../../shared/view-machine.svelte.js';
   import { createAppEvents } from '../../shared/app-events.js';
 
-  let { scratchpad = '', projectPath = '', annotationConfig = {}, activity = null } = $props();
+  let {
+    sessionId = '',
+    scratchpad = '',
+    projectPath = '',
+    annotationConfig = {},
+    activity = null,
+  } = $props();
   // During teardown the prop already holds the next session's project.
   const notesProject = untrack(() => projectPath);
   const machineId = viewMachine();
@@ -22,7 +29,7 @@
   const RIGHT_SIDEBAR_TAB_KEY = 'pi-web:v1:right-sidebar-tab';
   const MIN_CONTENT_WIDTH = 320;
   const DEFAULT_WIDTH_PX = 320; // double-click reset width
-  const TAB_PANES = ['steps', 'scratchpad', 'notes', 'artifacts'];
+  const TAB_PANES = ['steps', 'scratchpad', 'notes', 'artifacts', 'files'];
   const NARROW_QUERY = '(max-width: 900px)';
 
   function readInitialTab() {
@@ -37,6 +44,7 @@
   // collapse/expand state lives on <body> (it shifts the whole page layout) and
   // callers/tests expect it to react synchronously, so it stays imperative below.
   let chosenTab = $state(readInitialTab());
+  let sidebarShown = $state(!isCollapsed());
   const hasStepsTab = $derived(Boolean(activity?.enabled) && !activity.isNarrow);
   const activeTab = $derived(chosenTab === 'steps' && !hasStepsTab ? 'scratchpad' : chosenTab);
   // What a line in the chat replaced when it opened the steps.
@@ -61,6 +69,7 @@
   }
   function setCollapsed(collapsed) {
     document.body.classList.toggle('right-sidebar-collapsed', collapsed);
+    sidebarShown = !collapsed;
     try {
       globalThis.localStorage?.setItem(RIGHT_SIDEBAR_COLLAPSED_KEY, String(collapsed));
     } catch {}
@@ -143,6 +152,7 @@
     const windowImpl = window;
     const storage = globalThis.localStorage;
 
+    sidebarShown = !isCollapsed();
     const sidebar = documentImpl.getElementById('right-sidebar');
     const resizer = documentImpl.getElementById('right-sidebar-resizer');
     const textarea = documentImpl.getElementById('scratchpad-textarea');
@@ -352,6 +362,16 @@
 <aside id="right-sidebar" class="right-sidebar" data-active-tab={activeTab}>
   <div class="right-sidebar-header">
     <div class="right-sidebar-tabs" role="tablist">
+      {#if sessionId}<button
+          type="button"
+          id="right-tab-files"
+          class="right-sidebar-tab"
+          class:active={activeTab === 'files'}
+          role="tab"
+          data-pane="files"
+          aria-selected={activeTab === 'files'}
+          onclick={() => activateTab('files')}>{t('projectFiles.title')}</button
+        >{/if}
       {#if hasStepsTab}<button
           type="button"
           id="right-tab-steps"
@@ -419,6 +439,13 @@
     </div>
   </div>
   <div class="right-sidebar-content">
+    {#if sessionId && activeTab === 'files'}
+      <div class="right-sidebar-pane active" role="tabpanel" aria-labelledby="right-tab-files">
+        {#key sessionId}
+          <ProjectFiles {sessionId} active={sidebarShown} />
+        {/key}
+      </div>
+    {/if}
     {#if hasStepsTab}<div
         id="right-pane-steps"
         class="right-sidebar-pane"

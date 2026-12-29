@@ -4805,6 +4805,14 @@
         transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1) !important;
       }
 
+      .right-sidebar[data-active-tab="files"] {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        border-left: 0 !important;
+        box-shadow: none !important;
+      }
+
       body:not(.right-sidebar-collapsed) .right-sidebar {
         transform: translateX(0) !important;
       }
