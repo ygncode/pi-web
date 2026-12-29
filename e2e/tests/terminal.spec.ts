@@ -73,20 +73,36 @@ test.describe("terminal", () => {
   const terminals = async (page: Page) =>
     (await (await page.request.get(`${server.baseURL}/api/terminals`)).json()).terminals;
 
-  test("is off until it is turned on in Settings", async ({ page }) => {
+  test("is there from the start, and Settings turns it off", async ({ page }) => {
     await openSession(page);
-    await expect(page.locator("#toggle-terminal-btn")).toHaveCount(0);
-    await expect(page.locator('[data-action="open-terminal"]')).toHaveCount(0);
-    const refused = await page.request.get(`${server.baseURL}/api/terminals`);
-    expect(refused.status()).toBe(403);
-
-    await page.goto(`${server.baseURL}/settings?section=terminal`);
-    await page.locator(".settings-toggle").click();
-    await expect.poll(async () => (await page.request.get(`${server.baseURL}/api/terminals`)).status()).toBe(200);
-    await openSession(page);
+    expect(await terminals(page)).toEqual([]); // nothing starts by itself
     await openTerminal(page);
     await type(page, "echo $((40+2))");
     await expect(rows(page)).toContainText("42");
+
+    await page.goto(`${server.baseURL}/settings?section=terminal`);
+    await expect(page.locator(`[data-setting="${SETTING}"]`)).toBeChecked();
+    await page.locator(".settings-toggle").click();
+    await expect.poll(async () => (await page.request.get(`${server.baseURL}/api/terminals`)).status()).toBe(403);
+    await openSession(page);
+    await expect(page.locator("#toggle-terminal-btn")).toHaveCount(0);
+    await expect(page.locator('[data-action="open-terminal"]')).toHaveCount(0);
+  });
+
+  test("its button leaves the title room in a narrow desktop window", async ({ page }) => {
+    await openSession(page);
+    test.skip(await isMobileLayout(page), "the button is only on desktop layouts");
+    await page.setViewportSize({ width: 901, height: 700 });
+    const box = async (selector: string) => (await page.locator(selector).boundingBox())!;
+    await page.locator("#session-header-title").evaluate((title) => {
+      title.textContent = "A long session name that needs all the room it can get ".repeat(3);
+    });
+    const [left, title, right] = await Promise.all(
+      [".session-header-left", "#session-header-title", ".session-header-right"].map(box),
+    );
+    expect(left.x + left.width).toBeLessThanOrEqual(title.x);
+    expect(title.x + title.width).toBeLessThanOrEqual(right.x);
+    expect(right.x + right.width).toBeLessThanOrEqual(901);
   });
 
   test("keeps running while the page is away, and ends when asked", async ({ page }) => {

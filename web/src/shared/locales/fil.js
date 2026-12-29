@@ -737,9 +737,9 @@ export default {
 
   'settings.terminal': 'Terminal sa browser',
   'settings.terminalHint':
-    'Nagbubukas ng totoong shell sa folder ng isang session, sa computer kung saan tumatakbo ang pi-web na ito. Kapag in-off ito, matatapos ang bawat bukas na terminal.',
+    'Isang tunay na shell sa folder ng isang session, sa computer kung saan tumatakbo ang pi-web na ito. Nagsisimula lang ito kapag binuksan mo. Kapag in-off mo ito, magsasara ang lahat ng bukas na terminal.',
   'settings.terminalAccessHint':
-    'Lahat ng makakagamit ng pi-web na ito ay makakapag-type na rin doon, gaya ng nagagawa na nilang pagpapatakbo ng mga command sa pamamagitan ng pi.',
+    'Magagamit ito ng lahat ng makakagamit ng pi-web na ito. Hindi nalalapat dito ang mga limitasyong itinakda mo sa loob ng pi.',
 
   'settings.notifications': 'Mga Notification',
   'settings.notifyReady': 'Mag-notify kapag handa na ang tugon',
@@ -865,7 +865,7 @@ export default {
   'shortcuts.toggleSidebar': 'I-toggle ang sidebar (tree)',
   'shortcuts.newSession': 'Bagong session',
   'shortcuts.toggleTheme': 'I-toggle ang tema (madilim/maliwanag)',
-  'shortcuts.toggleTerminal': 'Ipakita o itago ang terminal (kapag naka-on)',
+  'shortcuts.toggleTerminal': 'Ipakita o itago ang terminal',
   'shortcuts.toggleHelp': 'I-toggle ang tulong sa shortcut',
   'shortcuts.focusInput': 'I-focus ang chat input',
   'shortcuts.cycleThinking': 'I-cycle ang thinking mode',

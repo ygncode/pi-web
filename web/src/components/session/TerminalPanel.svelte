@@ -300,7 +300,7 @@
   // room from it or gives it back.
   onMount(() => {
     const chat = document.getElementById('content');
-    if (!chat) return;
+    if (!chat || !window.ResizeObserver) return;
     let chatHeight = chat.clientHeight;
     let panelHeight = 0;
     const observer = new ResizeObserver(() => {

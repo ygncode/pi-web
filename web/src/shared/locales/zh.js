@@ -691,9 +691,9 @@ export default {
 
   'settings.terminal': '浏览器中的终端',
   'settings.terminalHint':
-    '在运行此 pi-web 的计算机上，于会话所在文件夹中打开一个真实的 Shell。关闭此选项会结束所有已打开的终端。',
+    '在会话所在文件夹中打开的真实 shell，运行于此 pi-web 所在的计算机上。只有在你打开时才会启动。关闭此选项会结束所有已打开的终端。',
   'settings.terminalAccessHint':
-    '开启后，所有能使用此 pi-web 的人都可以在终端中输入内容，正如他们现在已经可以让 pi 运行命令一样。',
+    '所有能使用此 pi-web 的人都可以使用终端。你在 pi 中设置的限制对它不起作用。',
 
   'settings.notifications': '通知',
   'settings.notifyReady': '响应就绪时通知',
@@ -807,7 +807,7 @@ export default {
   'shortcuts.toggleSidebar': '切换侧边栏（树）',
   'shortcuts.newSession': '新建会话',
   'shortcuts.toggleTheme': '切换主题（深色/浅色）',
-  'shortcuts.toggleTerminal': '显示/隐藏终端（启用时）',
+  'shortcuts.toggleTerminal': '切换终端',
   'shortcuts.toggleHelp': '切换快捷键帮助',
   'shortcuts.focusInput': '聚焦聊天输入框',
   'shortcuts.cycleThinking': '切换思考模式',

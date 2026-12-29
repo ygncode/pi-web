@@ -739,9 +739,9 @@ export default {
 
   'settings.terminal': 'ဘရောက်ဇာထဲရှိ terminal',
   'settings.terminalHint':
-    'ဤ pi-web လုပ်ဆောင်နေသော ကွန်ပျူတာပေါ်တွင် session ၏ folder ထဲ၌ shell အစစ်တစ်ခုကို ဖွင့်ပေးသည်။ ၎င်းကို ပိတ်လိုက်ပါက ဖွင့်ထားသော terminal အားလုံး အဆုံးသတ်သွားမည်။',
+    'ဤ pi-web လည်ပတ်နေသော ကွန်ပျူတာပေါ်ရှိ session တစ်ခု၏ folder ထဲတွင် ဖွင့်ပေးသော shell အစစ်။ သင်ဖွင့်မှသာ စတင်သည်။ ၎င်းကို ပိတ်လိုက်ပါက ဖွင့်ထားသော terminal အားလုံး ရပ်သွားမည်။',
   'settings.terminalAccessHint':
-    'ဖွင့်ထားပါက ဤ pi-web ကို အသုံးပြုနိုင်သူတိုင်း ၎င်းထဲတွင် စာရိုက်ထည့်နိုင်မည်၊ ၎င်းတို့သည် pi ကို command များ run ရန် ယခုကတည်းက ခိုင်းနိုင်သကဲ့သို့ပင် ဖြစ်သည်။',
+    'ဤ pi-web ကို အသုံးပြုနိုင်သူတိုင်း ၎င်းကို အသုံးပြုနိုင်သည်။ pi ထဲတွင် သင်သတ်မှတ်ထားသော ကန့်သတ်ချက်များသည် ၎င်းအပေါ် မသက်ရောက်ပါ။',
 
   'settings.notifications': 'အကြောင်းကြားချက်များ',
   'settings.notifyReady': 'တုံ့ပြန်မှု အသင့်ဖြစ်သောအခါ အကြောင်းကြား',
@@ -864,7 +864,7 @@ export default {
   'shortcuts.toggleSidebar': 'ဘေးဘားတန်း ပြောင်း (သစ်ပင်)',
   'shortcuts.newSession': 'ဆက်ရှင်အသစ်',
   'shortcuts.toggleTheme': 'အပြင်အဆင် ပြောင်း (အမှောင်/အလင်း)',
-  'shortcuts.toggleTerminal': 'Terminal ကို ဖွင့်/ပိတ်ရန် (ဆက်တင်တွင် ဖွင့်ထားသောအခါ)',
+  'shortcuts.toggleTerminal': 'Terminal ဖွင့်/ပိတ်ရန်',
   'shortcuts.toggleHelp': 'ဖြတ်လမ်း အကူအညီ ပြောင်း',
   'shortcuts.focusInput': 'ချတ်ထည့်သွင်းမှု အာရုံစိုက်',
   'shortcuts.cycleThinking': 'တွေးခေါ်မှု မုဒ် ပြောင်း',

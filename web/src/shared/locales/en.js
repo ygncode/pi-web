@@ -719,9 +719,9 @@ export default {
 
   'settings.terminal': 'Terminal in the browser',
   'settings.terminalHint':
-    'Opens a real shell in the folder of a session, on the computer this pi-web runs on. Turning it off ends every open terminal.',
+    'A real shell in the folder of a session, on the computer this pi-web runs on. It starts only when you open it. Turning this off ends every open terminal.',
   'settings.terminalAccessHint':
-    'Everyone who can use this pi-web can then type into it, as they can already ask pi to run commands.',
+    'Everyone who can use this pi-web can use it. Limits you set up inside pi do not apply to it.',
 
   'settings.notifications': 'Notifications',
   'settings.notifyReady': 'Notify when a response is ready',
@@ -841,7 +841,7 @@ export default {
   'shortcuts.toggleSidebar': 'Toggle session sidebar',
   'shortcuts.newSession': 'New session',
   'shortcuts.toggleTheme': 'Toggle theme (dark/light)',
-  'shortcuts.toggleTerminal': 'Toggle terminal (when turned on)',
+  'shortcuts.toggleTerminal': 'Toggle terminal',
   'shortcuts.toggleHelp': 'Toggle shortcuts help',
   'shortcuts.focusInput': 'Focus chat input',
   'shortcuts.cycleThinking': 'Cycle thinking mode',
