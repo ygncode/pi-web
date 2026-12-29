@@ -103,6 +103,7 @@ SETTING_ALIASES = {
     "auto-title": "pi-web:v1:auto-title:enabled",
     "auto-title-mode": "pi-web:v1:auto-title:mode",
     "auto-title-model": "pi-web:v1:auto-title:model",
+    "explain-model": "pi-web:v1:diff:explain-model",
     "artifacts": "pi-web:v1:artifacts:enabled",
     "artifacts-include": "pi-web:v1:artifacts:include",
     "activity": "pi-web:v1:toggle:activity",
@@ -141,6 +142,7 @@ MACHINE_SETTING_KEYS = {
     "pi-web:v1:auto-title:model",
     "pi-web:v1:terminal-live:enabled",
     "pi-web:v1:show-btw-in-index",
+    SETTING_ALIASES["explain-model"],
 }
 
 UNUSABLE_MACHINE_STATUS = {
