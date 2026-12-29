@@ -83,6 +83,31 @@ function toStored({ text = '', files = [], textAttachments = [] }, sent) {
   return { text, textAttachments, imageCount: files.length, sent, savedAt: Date.now() };
 }
 
+// `content` without the messages in front of it that failed without an answer: they
+// stay on the device as messages being sent. An edited one is an ordinary draft.
+function withoutReturnedSends(record, content) {
+  let { text = '', files = [], textAttachments = [] } = content;
+  for (const send of [...record.sends].reverse()) {
+    if (!send.isReturned) continue;
+    const { draft } = send;
+    const rest = text.slice(draft.text.length);
+    const isUnchanged =
+      text.startsWith(draft.text) &&
+      (!draft.text || !rest.trim() || rest.startsWith('\n\n')) &&
+      draft.files.every((file) => files.includes(file)) &&
+      draft.textAttachments.every((quote) => textAttachments.includes(quote));
+    if (!isUnchanged) {
+      record.sends.delete(send);
+      record.obsoleteKeys.push(send.dbKey);
+      continue;
+    }
+    text = draft.text ? rest.replace(/^\n\n/, '') : text;
+    files = files.filter((file) => !draft.files.includes(file));
+    textAttachments = textAttachments.filter((quote) => !draft.textAttachments.includes(quote));
+  }
+  return { text, files, textAttachments };
+}
+
 // Everything that changed for a session, in one step. It waits for images that are
 // still being read, unless the page is going away.
 function save(owner, { isLeaving = false } = {}) {
@@ -92,7 +117,10 @@ function save(owner, { isLeaving = false } = {}) {
   record.timer = 0;
 
   const key = keyOf(owner);
-  const content = openComposers.get(key)?.read() || drafts.get(key) || {};
+  const content = withoutReturnedSends(
+    record,
+    openComposers.get(key)?.read() || drafts.get(key) || {},
+  );
   const files = content.files || [];
   const filesChanged =
     files.length !== record.storedFiles.length ||
@@ -241,16 +269,30 @@ export function openDraft(owner, { read, receive, wasDelivered = () => false }) 
 /**
  * Keeps `draft` on the device while its message is on the way, apart from what is
  * typed meanwhile. `sent` is given to `wasDelivered` if the app dies before the
- * answer. Call it before clearing the composer, and the returned function once there
- * is an answer, before giving back a draft that failed.
+ * answer. Call it before clearing the composer, and the returned function once the
+ * request has ended, before giving back a draft that failed.
+ *
+ * Without an answer nobody knows whether the message arrived, and a page that is
+ * reloaded sees its own request fail like that. With `mayHaveArrived` the draft
+ * therefore stays marked on the device for as long as it is given back unchanged.
  */
 export function startSend(owner, draft, sent) {
   const record = recordOf(owner);
-  const send = { dbKey: [...record.dbKey, (sendCount += 1)], draft, sent, isStored: false };
+  const send = {
+    dbKey: [...record.dbKey, (sendCount += 1)],
+    draft: { files: [], textAttachments: [], ...draft },
+    sent,
+    isStored: false,
+    isReturned: false,
+  };
   record.sends.add(send);
   // Later in this task, so that emptying the composer is saved in the same step.
   queueMicrotask(() => save(owner));
-  return () => {
+  return ({ mayHaveArrived = false } = {}) => {
+    if (mayHaveArrived) {
+      send.isReturned = true;
+      return;
+    }
     record.sends.delete(send);
     recordOf(owner).obsoleteKeys.push(send.dbKey);
     queueMicrotask(() => save(owner));

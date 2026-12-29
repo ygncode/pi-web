@@ -25,8 +25,7 @@ export function setupChatSubmission({
   FormDataImpl = FormData,
   CustomEventImpl = CustomEvent,
   notify = (message) => showToast(message, { duration: 4000 }),
-  // Keeps the draft in case the app dies before the answer, until the returned
-  // function is called.
+  // Keeps the draft in case the app dies before the answer, see draft-store.js.
   startSend = () => () => {},
   // Takes back a draft that was not sent, also after this composer is gone.
   returnDraft = (draft) =>
@@ -69,7 +68,12 @@ export function setupChatSubmission({
 
   // Every send from this page goes through here: the composer, "send now" on
   // a queued row, and question answers.
-  async function sendChatMessage(message, files = attachments.files()) {
+  // `onNoAnswer` is called when it failed but may have reached the server.
+  async function sendChatMessage(
+    message,
+    files = attachments.files(),
+    { onNoAnswer = () => {} } = {},
+  ) {
     if (!message && files.length === 0) {
       setStatus('message or image required', 'error');
       return false;
@@ -102,9 +106,11 @@ export function setupChatSubmission({
         new CustomEventImpl('pi-chat-message-sent', { detail: { message, steer } }),
       );
     }
+    let isRefused = false;
     try {
       const response = await chatApi.sendChat(sessionId, body);
       const data = await response.json();
+      isRefused = !response.ok;
       if (reload && response.status === 409) {
         notify(t('composer.reloadBlocked'));
         void refreshWorkerStatus();
@@ -133,6 +139,7 @@ export function setupChatSubmission({
       return true;
     } catch (error) {
       setStatus(error.message || String(error), 'error');
+      if (!isRefused) onNoAnswer();
       return false;
     } finally {
       delete sendButton.dataset.sending;
@@ -178,8 +185,11 @@ export function setupChatSubmission({
     autoResizeTextarea();
     updateSendEnabled();
 
-    const sent = await sendChatMessage(message, filesToSend);
-    endSend();
+    let mayHaveArrived = false;
+    const sent = await sendChatMessage(message, filesToSend, {
+      onNoAnswer: () => (mayHaveArrived = true),
+    });
+    endSend({ mayHaveArrived });
     if (!sent) returnDraft(draft);
   }
 

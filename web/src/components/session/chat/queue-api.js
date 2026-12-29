@@ -9,7 +9,8 @@
 // what send-now and edit need after a reload, when the browser no longer holds
 // the original files.
 //
-// All methods return a Promise; failures throw so callers can fall back to
+// All methods return a Promise; failures throw (with `isRefusal` when the server said
+// no, so that it certainly did nothing) so callers can fall back to
 // "best-effort" behaviour (the UI shows an error toast but the panel stays
 // usable).
 
@@ -28,7 +29,8 @@ export function createQueueApi({ sessionId, machineId, fetchImpl = fetch } = {})
       } catch {
         /* ignore */
       }
-      throw new Error(detail || `chat queue request failed (${resp.status})`);
+      const error = new Error(detail || `chat queue request failed (${resp.status})`);
+      throw Object.assign(error, { isRefusal: true });
     }
     return resp.json();
   }

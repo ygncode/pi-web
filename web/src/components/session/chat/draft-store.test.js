@@ -337,6 +337,56 @@ describe('a message being sent', () => {
   });
 });
 
+describe('a message that failed without an answer', () => {
+  const sent = { message: 'hello', lastEntryId: 'e1' };
+  async function failWithoutAnswer(store, typedMeanwhile = '') {
+    const composer = openComposer(store);
+    const image = file('a.png');
+    const endSend = store.startSend(owner, { text: 'hello', files: [image] }, sent);
+    composer.type(typedMeanwhile);
+    await settle();
+    endSend({ mayHaveArrived: true });
+    store.returnDraft(owner, { text: 'hello', files: [image] });
+    await settle();
+    return composer;
+  }
+  async function reopen(store, isDelivered) {
+    await store.kill();
+    const wasDelivered = vi.fn().mockResolvedValue(isDelivered);
+    const opened = openComposer(await openWindow(), owner, { wasDelivered });
+    await settle();
+    return opened;
+  }
+
+  it('is in the box, and gone from the next page when it arrived after all', async () => {
+    const store = await openWindow();
+    const composer = await failWithoutAnswer(store, 'next one');
+    expect(composer).toMatchObject({ text: 'hello\n\nnext one' });
+    expect(composer.files).toHaveLength(1);
+    expect(await reopen(store, true)).toMatchObject({ text: 'next one', files: [] });
+  });
+
+  it('comes back marked on the next page when it did not arrive', async () => {
+    const store = await openWindow();
+    await failWithoutAnswer(store, 'next one');
+    const opened = await reopen(store, false);
+    expect(opened.text).toBe('hello\n\nnext one');
+    expect(opened.files).toHaveLength(1);
+    expect(opened.about).toContainEqual({ wasBeingSent: true, lostImages: 0 });
+  });
+
+  it('is an ordinary draft once it is edited, and gone once it is deleted', async () => {
+    const store = await openWindow();
+    const composer = await failWithoutAnswer(store);
+    composer.type('hello again');
+    window.dispatchEvent(new Event('pagehide'));
+    expect(storedTexts()).toEqual(['hello again']);
+    composer.files = [];
+    composer.type('');
+    expect(storedTexts()).toEqual([]);
+  });
+});
+
 describe('two windows on one session', () => {
   it('keep a draft each, and the one left behind goes to the next window', async () => {
     const one = await openWindow();

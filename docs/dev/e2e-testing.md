@@ -127,6 +127,8 @@ or conflicting cases across every project:
   made-up answers; `version.spec.ts` has the desktop window. Its case with another
   machine runs on one project per layout.
 - `drafts.spec.ts` tests the btw window and the sidebar's delete on desktop layouts.
+- `sign-in.spec.ts` runs on every project, on its own server with a token, next to a
+  second program on the same hostname that records the cookies it receives.
 - `session-delete-confirm.spec.ts` drives the sidebar row menu on desktop
   layouts only; the mobile drawer uses the same components.
 

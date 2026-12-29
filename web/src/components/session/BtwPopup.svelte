@@ -21,7 +21,8 @@
     setupBtwParentEvents,
     setupBtwSessionEvents,
   } from './btw-events.js';
-  import { openDraft, returnDraft } from './chat/draft-store.js';
+  import { openDraft, returnDraft, startSend } from './chat/draft-store.js';
+  import { wasSaid } from './chat/steer-queue.js';
   import { btwContentText, createBtwMarkdownRenderer, renderBtwEntryParts } from './btw-render.js';
 
   const props = $props();
@@ -242,8 +243,10 @@
   async function submitMessage() {
     const message = inputEl ? inputEl.value.trim() : '';
     if (!message) return;
+    const unsent = { text: message };
+    const endSend = startSend(draftOwner(), unsent, { message, lastEntryId: entries.at(-1)?.id });
+    let isRefused = false;
     inputEl.value = '';
-    draft?.changed(false);
     pendingUser = message;
     lastSentAt = Date.now();
     try {
@@ -258,16 +261,19 @@
         body,
       });
       const data = await resp.json().catch(() => ({}));
+      isRefused = !resp.ok;
       if (!resp.ok) throw new Error(data.error || 'chat request failed');
       if (data.status === 'reloaded') {
         // "/reload" is not a message, so no reply follows.
         pendingUser = null;
         setRunning(false);
       }
+      endSend();
     } catch {
       pendingUser = null;
       setRunning(false);
-      returnDraft(draftOwner(), { text: message });
+      endSend({ mayHaveArrived: !isRefused });
+      returnDraft(draftOwner(), unsent);
     }
   }
 
@@ -354,6 +360,17 @@
       read: () => ({ text: input.value }),
       receive: ({ text }) => {
         input.value = [text, input.value].filter(Boolean).join(' ').replace(/\n+/g, ' ');
+      },
+      wasDelivered: async (sent) => {
+        const get = (path) => doFetch(path).then((r) => (r.ok ? r.json() : {}));
+        try {
+          const btw = await get('/api/btw?parent=' + encodeURIComponent(parentTopic()));
+          if (!btw.sessionId) return false;
+          const session = await get('/api/session?id=' + encodeURIComponent(btw.sessionId));
+          return wasSaid(session.entries || [], sent);
+        } catch {
+          return false;
+        }
       },
     });
     const onBodyScroll = () => {

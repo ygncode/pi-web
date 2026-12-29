@@ -25,7 +25,7 @@ import { navigateInitialChatLeaf } from './initial-navigation.js';
 import { ChatToolbarState } from './chat-toolbar-state.svelte.js';
 import { addDraftToComposer, openDraft, returnDraft, startSend } from './draft-store.js';
 import { setupChatSubmission } from './chat-submit.js';
-import { extractUserText, setupSteerQueue } from './steer-queue.js';
+import { isSameMessage, setupSteerQueue, wasSaid } from './steer-queue.js';
 import { QueueStore } from './queue-store.svelte.js';
 import { createChatSelectorLoaders } from './selector-loaders.js';
 import { showToast } from '../../../shared/toast.js';
@@ -229,16 +229,12 @@ export function runChatComposer({
         }
       },
       // In the chat since then, or in the queue.
-      wasDelivered: async ({ message, lastEntryId }) => {
-        const known = liveEntries();
-        const later = known.slice(known.findIndex(({ id }) => id === lastEntryId) + 1);
-        const isMessage = ({ type, message: said }) =>
-          type === 'message' &&
-          said?.role === 'user' &&
-          extractUserText(said.content).trim() === message;
-        if (later.some(isMessage)) return true;
+      wasDelivered: async (sent) => {
+        if (wasSaid(liveEntries(), sent)) return true;
         const queue = await queueApi?.list().catch(() => null);
-        return !!queue?.items?.some((item) => item.message === message);
+        if (queue?.items?.some((item) => isSameMessage(item.message, sent.message))) return true;
+        // The queue may have handed it to pi just now.
+        return wasSaid(liveEntries(), sent);
       },
     });
     const startSendingDraft = (sending, message) =>

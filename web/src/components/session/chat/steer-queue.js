@@ -48,6 +48,22 @@ export function extractUserText(content) {
   return '';
 }
 
+// Form data turns every line break into CRLF.
+export const isSameMessage = (one, other) =>
+  one.replace(/\r\n?/g, '\n').trim() === other.replace(/\r\n?/g, '\n').trim();
+
+/** Whether the user said `message` after the entry `lastEntryId`. */
+export function wasSaid(entries, { message, lastEntryId }) {
+  return entries
+    .slice(entries.findIndex(({ id }) => id === lastEntryId) + 1)
+    .some(
+      (entry) =>
+        entry.type === 'message' &&
+        entry.message?.role === 'user' &&
+        isSameMessage(extractUserText(entry.message.content), message),
+    );
+}
+
 export function setupSteerQueue({
   windowImpl = window,
   store,
@@ -68,8 +84,7 @@ export function setupSteerQueue({
   compactBlocked = () => '',
   notify = (message) => showToast(message, { duration: 4000 }),
   FileImpl = File,
-  // Keeps content in case the app dies before the answer, until the returned
-  // function is called.
+  // Keeps content in case the app dies before the answer, see draft-store.js.
   startSend = () => () => {},
   // Takes back content that was not sent, also after this composer is gone.
   returnDraft = (draft) =>
@@ -101,7 +116,7 @@ export function setupSteerQueue({
         return item;
       },
       (error) => {
-        endSend();
+        endSend({ mayHaveArrived: !error?.isRefusal });
         returnDraft(draft);
         notify(t('composer.queueAddFailed', { error: error?.message || String(error) }));
         return null;
@@ -151,7 +166,10 @@ export function setupSteerQueue({
     // The row is already off the server.
     const draft = { text: taken.message, files: taken.files };
     const endSend = startSend(draft, taken.message);
-    let isDone = await sendChatMessage(taken.message, taken.files);
+    let mayHaveArrived = false;
+    let isDone = await sendChatMessage(taken.message, taken.files, {
+      onNoAnswer: () => (mayHaveArrived = true),
+    });
     if (!isDone && isCompact) {
       // Refused after all (the server saw something this tab had not yet).
       isDone = await store.enqueueQueued(taken).then(
@@ -159,7 +177,7 @@ export function setupSteerQueue({
         () => false,
       );
     }
-    endSend();
+    endSend({ mayHaveArrived: mayHaveArrived && !isDone });
     if (!isDone) returnDraft(draft);
   }
 
