@@ -72,6 +72,6 @@ A browser asks for the token once and remembers it for 30 days. After you change
 
 **Without a token, pi-web answers only on its own computer,** unless you use `--insecure`. It refuses everything that comes through Tailscale or a proxy, such as nginx or Caddy.
 
-**A proxy of your own** has to pass on the address it was called by: the `Host` header, with the port. Otherwise pi-web may open, but it refuses the token you enter, messages, new sessions and changed settings. The model list and git can fail too.
+**A proxy of your own** has to pass on the address it was called by: the `Host` header, with the port. Otherwise pi-web may open, but it refuses the token you enter, messages, `!` commands, new sessions and changed settings. The model list and git can fail too.
 
 Scripts can send the token as a header, `Authorization: Bearer TOKEN` or `X-Pi-Token: TOKEN`. For most scripts, [pi-web-ctl](pi-web-ctl.md) is easier.
