@@ -2662,6 +2662,7 @@
     /* The machine button ends the row, just before the settings gear or the
        page buttons. When they do not fit, mostly the count gives way. */
     .tree-status:has(> .session-header-machine) {
+      position: relative;
       gap: 8px;
     }
     .tree-status:has(> .session-header-machine) > span:first-child {
@@ -3097,9 +3098,6 @@
       flex-shrink: 0;
     }
 
-    /* The menu can be wider than the sidebar; keep it above the content. */
-    #sidebar:has(.machine-menu) { z-index: 102; }
-
     /* Any status but ready is also shown in words, so colour is never the only cue. */
     .machine-dot {
       width: 7px;
@@ -3113,10 +3111,15 @@
       background: var(--warning);
     }
 
-    /* Opaque, because it can lie over the conversation. */
+    /* Placed from the bottom row, so that it never leaves the sidebar. In a wide
+       sidebar it stays at the right, where its button is. */
     .machine-menu {
-      min-width: 230px;
-      max-width: min(340px, calc(100vw - 16px));
+      position: absolute;
+      right: 8px;
+      bottom: calc(100% + 4px);
+      left: 8px;
+      max-width: 384px;
+      margin-left: auto;
       overflow-y: auto;
       background: var(--pi-menu-bg);
     }
@@ -3132,15 +3135,24 @@
       display: inline-flex;
       flex-shrink: 0;
     }
-    .machine-menu-name {
+    /* A status that leaves the name too little room goes below it. */
+    .machine-menu-text {
       min-width: 0;
       flex: 1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      column-gap: 9px;
+    }
+    .machine-menu-name {
+      min-width: 0;
+      flex: 1 1 84px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
     .machine-menu-status {
-      flex-shrink: 0;
+      max-width: 100%;
       color: var(--pi-menu-muted-color);
       font-size: 11px;
     }
