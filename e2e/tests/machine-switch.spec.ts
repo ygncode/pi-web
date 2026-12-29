@@ -650,7 +650,9 @@ test.describe("switching machine in place", () => {
       test("a slow list of messages to fork from", async ({ page }) => {
         await open(page, from);
         const expectUntouched = await guard(to);
-        const list = await hold(page, request("GET", from, "/api/session", `?id=${twin}`));
+        // Not the check for missed messages, which asks for a count.
+        const isList = request("GET", from, "/api/session", `?id=${twin}`);
+        const list = await hold(page, (each) => isList(each) && !each.url().includes("count="));
         await openCommandMenu(page, '[data-action="fork"]');
         await list.arrived;
         await switchTo(page, to);
