@@ -114,18 +114,17 @@ func (s *Server) handleApiForkSession(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	id, err := sessions.ForkSessionFile(s.sessionsDir, resolved.Path, body.EntryID, s.now)
+	// Its last message is a copy, not a response that just became ready.
+	id, err := sessions.ForkSessionFile(s.sessionsDir, resolved.Path, body.EntryID, s.now, s.noteOwnWrite)
 	if err != nil {
 		writeJSONError(w, http.StatusInternalServerError, err.Error())
 		return
 	}
 
-	if created, err := sessions.ResolveByID(s.sessionsDir, id); err == nil {
-		// Its last message is a copy, not a response that just became ready.
-		s.noteOwnWrite(id, created.Path)
-		if s.chatSender != nil {
+	if s.chatSender != nil {
+		if resolved, err := sessions.ResolveByID(s.sessionsDir, id); err == nil {
 			s.startTask(func(ctx context.Context) {
-				s.initializeNewSessionWorker(ctx, created.Session.ID, created.Path, initialSettings{})
+				s.initializeNewSessionWorker(ctx, resolved.Session.ID, resolved.Path, initialSettings{})
 			})
 		}
 	}
@@ -165,18 +164,17 @@ func (s *Server) handleApiCloneSession(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	id, err := sessions.CloneSessionFile(s.sessionsDir, resolved.Path, leafID, s.now)
+	// Its last message is a copy, not a response that just became ready.
+	id, err := sessions.CloneSessionFile(s.sessionsDir, resolved.Path, leafID, s.now, s.noteOwnWrite)
 	if err != nil {
 		writeJSONError(w, http.StatusInternalServerError, err.Error())
 		return
 	}
 
-	if created, err := sessions.ResolveByID(s.sessionsDir, id); err == nil {
-		// Its last message is a copy, not a response that just became ready.
-		s.noteOwnWrite(id, created.Path)
-		if s.chatSender != nil {
+	if s.chatSender != nil {
+		if resolved, err := sessions.ResolveByID(s.sessionsDir, id); err == nil {
 			s.startTask(func(ctx context.Context) {
-				s.initializeNewSessionWorker(ctx, created.Session.ID, created.Path, initialSettings{})
+				s.initializeNewSessionWorker(ctx, resolved.Session.ID, resolved.Path, initialSettings{})
 			})
 		}
 	}
