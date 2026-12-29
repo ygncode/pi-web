@@ -800,6 +800,7 @@ export default {
   'shortcuts.scrollBottom': 'Scroll to bottom',
   'shortcuts.noteOutsideInput': 'Outside input',
   'shortcuts.noteInsideInput': 'Inside input',
+  'shortcuts.noteInSearch': 'In session search',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'Create PR',

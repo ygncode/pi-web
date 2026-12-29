@@ -820,6 +820,7 @@ export default {
   'shortcuts.scrollBottom': 'အောက်ဆုံးသို့ လှိမ့်',
   'shortcuts.noteOutsideInput': 'ထည့်သွင်းမှု အပြင်',
   'shortcuts.noteInsideInput': 'ထည့်သွင်းမှု အတွင်း',
+  'shortcuts.noteInSearch': 'ဆက်ရှင် ရှာဖွေမှုတွင်',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'PR ဖန်တီး',

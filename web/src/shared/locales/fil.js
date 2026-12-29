@@ -821,6 +821,7 @@ export default {
   'shortcuts.scrollBottom': 'Mag-scroll sa ibaba',
   'shortcuts.noteOutsideInput': 'Labas ng input',
   'shortcuts.noteInsideInput': 'Loob ng input',
+  'shortcuts.noteInSearch': 'Sa paghahanap ng session',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'Gumawa ng PR',

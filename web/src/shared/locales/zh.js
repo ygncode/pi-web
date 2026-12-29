@@ -772,6 +772,7 @@ export default {
   'shortcuts.scrollBottom': '滚动到底部',
   'shortcuts.noteOutsideInput': '输入框外',
   'shortcuts.noteInsideInput': '输入框内',
+  'shortcuts.noteInSearch': '会话搜索中',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': '创建 PR',

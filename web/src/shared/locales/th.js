@@ -797,6 +797,7 @@ export default {
   'shortcuts.scrollBottom': 'เลื่อนไปล่างสุด',
   'shortcuts.noteOutsideInput': 'นอกช่องป้อน',
   'shortcuts.noteInsideInput': 'ในช่องป้อน',
+  'shortcuts.noteInSearch': 'ในการค้นหาเซสชัน',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'สร้าง PR',

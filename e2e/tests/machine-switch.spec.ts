@@ -329,6 +329,32 @@ test.describe("switching machine in place", () => {
       await expectNoReload();
     });
 
+    test("Cmd+K, a machine by its number", async ({ page }) => {
+      await open(page, "hub");
+      const expectNoReload = await watchReloads(page);
+      const { command, touch } = await page.evaluate(() => ({
+        command: /mac/i.test(navigator.platform) ? "Meta" : "Control",
+        touch: matchMedia("(hover: none)").matches,
+      }));
+      await openPalette(page, "");
+      const row = page.locator(`[data-palette-machine="${REMOTE_ID}"]`);
+      const before = await row.boundingBox();
+      await expect(row.locator("kbd")).toBeHidden();
+      await page.keyboard.down(command);
+      await expect(row.locator("kbd")).toBeVisible({ visible: !touch });
+      expect(await row.boundingBox()).toEqual(before);
+      for (let i = 0; i < 5; i++) await page.keyboard.down("1");
+      await page.keyboard.up("1");
+      await page.keyboard.up(command);
+      await expectOpen(page, "remote");
+
+      await openPalette(page, "");
+      await page.keyboard.press(`${command}+Shift+K`);
+      await expect(page.locator(".add-machine-sheet")).toBeVisible();
+      await expect(page.locator("#sessionPalette")).toBeHidden();
+      await expectNoReload();
+    });
+
     for (const { from, to } of DIRECTIONS) {
       test(`a new session on the ${to}, from the ${from}`, async ({ page }) => {
         await open(page, from);

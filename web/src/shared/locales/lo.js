@@ -801,6 +801,7 @@ export default {
   'shortcuts.scrollBottom': 'ເລື່ອນໄປລຸ່ມສຸດ',
   'shortcuts.noteOutsideInput': 'ນອກຊ່ອງປ້ອນ',
   'shortcuts.noteInsideInput': 'ໃນຊ່ອງປ້ອນ',
+  'shortcuts.noteInSearch': 'ໃນການຄົ້ນຫາເຊດຊັນ',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'ສ້າງ PR',

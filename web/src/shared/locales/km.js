@@ -802,6 +802,7 @@ export default {
   'shortcuts.scrollBottom': 'រំកិលទៅក្រោមគេ',
   'shortcuts.noteOutsideInput': 'ក្រៅប្រអប់បញ្ចូល',
   'shortcuts.noteInsideInput': 'ក្នុងប្រអប់បញ្ចូល',
+  'shortcuts.noteInSearch': 'ក្នុងការស្វែងរកវគ្គ',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'បង្កើត PR',

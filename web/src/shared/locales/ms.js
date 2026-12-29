@@ -811,6 +811,7 @@ export default {
   'shortcuts.scrollBottom': 'Tatal ke bawah sekali',
   'shortcuts.noteOutsideInput': 'Di luar input',
   'shortcuts.noteInsideInput': 'Di dalam input',
+  'shortcuts.noteInSearch': 'Dalam carian sesi',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'Cipta PR',

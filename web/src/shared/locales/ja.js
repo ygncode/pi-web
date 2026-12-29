@@ -812,6 +812,7 @@ export default {
   'shortcuts.scrollBottom': '一番下にスクロール',
   'shortcuts.noteOutsideInput': '入力欄の外',
   'shortcuts.noteInsideInput': '入力欄の中',
+  'shortcuts.noteInSearch': 'セッション検索内',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'PR を作成',

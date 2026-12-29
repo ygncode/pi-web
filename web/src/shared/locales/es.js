@@ -817,6 +817,7 @@ export default {
   'shortcuts.scrollBottom': 'Desplazar al final',
   'shortcuts.noteOutsideInput': 'Fuera del campo',
   'shortcuts.noteInsideInput': 'Dentro del campo',
+  'shortcuts.noteInSearch': 'En la búsqueda de sesiones',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'Crear PR',
