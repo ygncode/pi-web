@@ -73,7 +73,7 @@ pi-web-ctl project list --machine all
 
 ## What it asks before doing
 
-Deleting a session, a project or a theme, removing a machine, and updating or restarting pi-web need `--yes`. Deleting a schedule or a comment does not. The skill tells pi to use it only after you have agreed to exactly that action.
+Deleting a session, a project or a theme, removing a machine, and updating or restarting pi-web need `--yes`. Deleting a schedule or a comment does not. With `--machine`, an update is refused while sessions run or terminals are open there. It lists them, and you agree to each with `--stop-sessions` and `--end-terminals`. The skill tells pi to use it only after you have agreed to exactly that action.
 
 pi can still do anything its tools allow. `--yes` protects against mistakes, not against someone with access to your computer.
 
