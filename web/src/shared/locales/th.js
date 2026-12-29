@@ -761,9 +761,13 @@ export default {
   'version.updateAvailable': 'มีการอัปเดต:',
   'version.releaseNotes': 'บันทึกการเผยแพร่',
   'version.updateRestart': 'อัปเดตและรีสตาร์ท',
+  'version.restart': 'รีสตาร์ท',
+  'version.confirmRestart': 'รีสตาร์ท pi-web บน {name} หรือไม่?',
+  'version.installedSessionStarted':
+    'ติดตั้ง {version} แล้ว แต่ยังไม่ได้รีสตาร์ท pi-web เนื่องจากมีเซสชันเริ่มทำงานในระหว่างนั้น การรีสตาร์ทจะหยุดเซสชันดังกล่าว',
   'version.sessionsStopped': 'เซสชันที่กำลังทำงานซึ่งจะถูกหยุด: {count}',
   'version.sessionsUnknown':
-    'ไม่สามารถตรวจหาเซสชันที่กำลังทำงานได้ การอัปเดตจะหยุดเซสชันที่กำลังทำงานอยู่ทั้งหมด',
+    'ไม่สามารถตรวจสอบเซสชันที่กำลังทำงานได้ เซสชันใดที่กำลังทำงานอยู่จะถูกหยุด',
   'version.later': 'ภายหลัง',
   'version.lastChecked': 'ตรวจสอบล่าสุด {when}',
   'version.onLatest': 'คุณใช้เวอร์ชันล่าสุดแล้ว',

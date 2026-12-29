@@ -766,9 +766,13 @@ export default {
   'version.updateAvailable': 'មានបច្ចុប្បន្នភាព៖',
   'version.releaseNotes': 'កំណត់ចំណាំការចេញផ្សាយ',
   'version.updateRestart': 'អាប់ដេត និងចាប់ផ្ដើមឡើងវិញ',
+  'version.restart': 'ចាប់ផ្ដើមឡើងវិញ',
+  'version.confirmRestart': 'ចាប់ផ្ដើម pi-web ឡើងវិញនៅលើ {name}?',
+  'version.installedSessionStarted':
+    'បានដំឡើង {version} ហើយ ប៉ុន្តែ pi-web មិនត្រូវបានចាប់ផ្ដើមឡើងវិញទេ៖ មានសម័យមួយបានចាប់ផ្ដើមក្នុងអំឡុងពេលនោះ។ ការចាប់ផ្ដើមឡើងវិញនឹងបញ្ឈប់សម័យនោះ។',
   'version.sessionsStopped': 'សម័យកំពុងដំណើរការដែលនឹងត្រូវបញ្ឈប់៖ {count}។',
   'version.sessionsUnknown':
-    'មិនអាចពិនិត្យរកសម័យកំពុងដំណើរការបានទេ។ ការអាប់ដេតនឹងបញ្ឈប់សម័យណាដែលកំពុងដំណើរការ។',
+    'មិនអាចពិនិត្យរកសម័យកំពុងដំណើរការបានទេ។ សម័យណាដែលកំពុងដំណើរការនឹងត្រូវបញ្ឈប់។',
   'version.later': 'ពេលក្រោយ',
   'version.lastChecked': 'ពិនិត្យចុងក្រោយ {when}។',
   'version.onLatest': 'អ្នកកំពុងប្រើកំណែចុងក្រោយ។',

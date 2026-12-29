@@ -773,9 +773,13 @@ export default {
   'version.updateAvailable': 'Kemas kini tersedia:',
   'version.releaseNotes': 'nota keluaran',
   'version.updateRestart': 'Kemas kini & mula semula',
+  'version.restart': 'Mula semula',
+  'version.confirmRestart': 'Mulakan semula pi-web pada {name}?',
+  'version.installedSessionStarted':
+    '{version} telah dipasang, tetapi pi-web tidak dimulakan semula: satu sesi telah bermula sementara itu. Memulakan semula akan menghentikannya.',
   'version.sessionsStopped': 'Sesi berjalan yang akan dihentikan: {count}.',
   'version.sessionsUnknown':
-    'Tidak dapat menyemak sesi yang sedang berjalan. Kemas kini akan menghentikan mana-mana sesi yang sedang berjalan.',
+    'Tidak dapat menyemak sesi berjalan. Mana-mana sesi yang sedang berjalan akan dihentikan.',
   'version.later': 'Kemudian',
   'version.lastChecked': 'Disemak kali terakhir {when}.',
   'version.onLatest': 'Anda menggunakan versi terkini.',
