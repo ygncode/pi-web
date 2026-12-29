@@ -23,6 +23,7 @@ function loadServiceWorker({
   shown = [],
   replaces = true,
   renotify = true,
+  setTimeout = globalThis.setTimeout,
 } = {}) {
   const listeners = {};
   const notifications = [];
@@ -369,7 +370,9 @@ describe('push service worker notifications', () => {
     });
 
     it('does not wait long for a browser that cannot list its notifications', async () => {
-      const worker = loadServiceWorker();
+      const limits = [];
+      const setTimeout = (done, ms) => limits.push(ms) && queueMicrotask(done);
+      const worker = loadServiceWorker({ setTimeout });
       worker.registration.getNotifications = () => new Promise(() => {});
       await push(worker, own('a'));
       await push(worker, own('b'));
@@ -378,6 +381,7 @@ describe('push service worker notifications', () => {
       await send(worker, 'notificationclick', { notification });
       await push(worker, own('c'));
       expect(texts(worker)).toEqual(['Response ready']);
+      expect(Math.max(...limits)).toBeLessThanOrEqual(1000);
     });
 
     it("uses the user's language", async () => {
