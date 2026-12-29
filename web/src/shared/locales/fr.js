@@ -829,6 +829,10 @@ export default {
   'version.sessionsStopped': 'Sessions en cours qui seront arrêtées : {count}.',
   'version.sessionsUnknown':
     'Impossible de vérifier si des sessions sont en cours. Celles qui le sont seront arrêtées.',
+  'version.noService':
+    'pi-web ne s’exécute pas en tant que service. Après le redémarrage, il reste arrêté jusqu’à ce que vous le relanciez sur sa machine.',
+  'version.serviceUnknown':
+    'Si vous avez lancé pi-web à la main, il reste arrêté après le redémarrage jusqu’à ce que vous le relanciez sur sa machine.',
   'version.later': 'Plus tard',
   'version.lastChecked': 'Dernière vérification {when}.',
   'version.onLatest': 'Vous avez la dernière version.',

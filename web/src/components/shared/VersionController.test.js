@@ -92,7 +92,7 @@ describe('VersionController', () => {
 });
 
 describe('what an update stops', () => {
-  const UPDATE = { current: '1.0.0', latest: '1.1.0', hasUpdate: true };
+  const UPDATE = { current: '1.0.0', latest: '1.1.0', hasUpdate: true, canRestart: true };
   let running; // session ids, or null when the count cannot be read
   let writes;
   let onInstall;
@@ -164,6 +164,27 @@ describe('what an update stops', () => {
         /^Update pi-web on mini\?\s*Running sessions that will be stopped: 1\.$/,
       ),
     );
+  });
+
+  it.each([
+    [
+      'no service runs pi-web',
+      false,
+      /^pi-web does not run as a service\. After the restart it stays off/,
+    ],
+    ['it is unknown whether one does', undefined, /^If you started pi-web by hand, it stays off/],
+  ])('warns that pi-web stays off when %s', async (_, canRestart, warning) => {
+    version = { ...UPDATE, canRestart };
+    await openWindow();
+    expect(notice()).toMatch(warning);
+    expect(updateButton()).toHaveAccessibleDescription(warning);
+  });
+
+  it('warns about the sessions and the missing service together', async () => {
+    version = { ...UPDATE, canRestart: false };
+    running = ['a'];
+    await openWindow();
+    expect(notice()).toMatch(/will be stopped: 1\.\s*pi-web does not run as a service\./);
   });
 
   it('says so when the count cannot be read, and can still update', async () => {

@@ -817,6 +817,10 @@ export default {
   'version.sessionsStopped': 'Sesi berjalan yang akan dihentikan: {count}.',
   'version.sessionsUnknown':
     'Tidak dapat menyemak sesi berjalan. Mana-mana sesi yang sedang berjalan akan dihentikan.',
+  'version.noService':
+    'pi-web tidak berjalan sebagai perkhidmatan. Selepas dimulakan semula, ia kekal dimatikan sehingga anda memulakannya sekali lagi pada mesinnya.',
+  'version.serviceUnknown':
+    'Jika anda memulakan pi-web secara manual, ia kekal dimatikan selepas dimulakan semula sehingga anda memulakannya sekali lagi pada mesinnya.',
   'version.later': 'Kemudian',
   'version.lastChecked': 'Disemak kali terakhir {when}.',
   'version.onLatest': 'Anda menggunakan versi terkini.',

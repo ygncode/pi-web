@@ -506,6 +506,7 @@
 }
 .version-update-notice p { margin: 0; }
 .version-update-notice p + p { margin-top: 4px; }
+.version-update-notice .version-update-warning + .version-update-warning { margin-top: 8px; }
 .version-update-warning {
     display: flex;
     gap: 8px;

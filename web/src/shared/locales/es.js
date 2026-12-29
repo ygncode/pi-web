@@ -823,6 +823,10 @@ export default {
   'version.sessionsStopped': 'Sesiones en ejecución que se detendrán: {count}.',
   'version.sessionsUnknown':
     'No se pudo comprobar si hay sesiones en ejecución. Las que estén en ejecución se detendrán.',
+  'version.noService':
+    'pi-web no se ejecuta como servicio. Tras el reinicio, permanecerá apagado hasta que vuelvas a iniciarlo en su máquina.',
+  'version.serviceUnknown':
+    'Si iniciaste pi-web manualmente, tras el reinicio permanecerá apagado hasta que vuelvas a iniciarlo en su máquina.',
   'version.later': 'Más tarde',
   'version.lastChecked': 'Última comprobación {when}.',
   'version.onLatest': 'Tienes la última versión.',
