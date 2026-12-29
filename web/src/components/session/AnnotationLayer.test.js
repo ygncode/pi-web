@@ -28,7 +28,7 @@ function fakeApi(initial = []) {
   return {
     list: vi.fn(async () => store.slice()),
     create: vi.fn(async (a) => {
-      const saved = { ...a, id: `real-${++seq}`, source: 'local', createdAt: Date.now() };
+      const saved = { id: `real-${++seq}`, ...a, source: 'local', createdAt: Date.now() };
       store.push(saved);
       return saved;
     }),
@@ -221,6 +221,44 @@ describe('AnnotationLayer', () => {
     await tick();
     expect(api.remove).toHaveBeenCalledWith('a1');
     expect(document.querySelector('.annotation-empty')).not.toBeNull();
+  });
+
+  it('deletes a note that is still being saved, and keeps its element when it is', async () => {
+    const api = fakeApi();
+    const save = api.create.getMockImplementation();
+    let answer;
+    api.create.mockImplementation(async (a) => {
+      await new Promise((resolve) => (answer = resolve));
+      return save(a);
+    });
+    const { layer } = setup({ api });
+    await flush();
+    const addNote = async () => {
+      selectWorld();
+      document.dispatchEvent(new MouseEvent('mouseup'));
+      document.querySelector('[data-action="start-comment"]').click();
+      document.querySelector('[data-action="save-note"]').click();
+      await flush();
+    };
+
+    await addNote();
+    const item = document.querySelector('.annotation-item');
+    answer();
+    await flush();
+    await flush();
+    expect(document.querySelector('.annotation-item')).toBe(item);
+    layer.setAnnotations([]);
+    api._store().length = 0;
+
+    await addNote();
+    document.querySelector('[data-action="delete"]').click();
+    await flush();
+    expect(api.remove).not.toHaveBeenCalled();
+    answer();
+    await flush();
+    await flush();
+    expect(api._store()).toEqual([]);
+    expect(document.querySelectorAll('.annotation-item')).toHaveLength(0);
   });
 
   it('fills the composer when sending transcript notes to pi', async () => {

@@ -50,6 +50,9 @@
   // a later refresh, an optimistic create, or an SSE snapshot.
   let loadSeq = 0;
   let disposed = false;
+  // Note id → the request that creates it. Nothing renders from it.
+  // eslint-disable-next-line svelte/prefer-svelte-reactivity
+  const creating = new Map();
 
   let listRootEl;
   let popoverEl;
@@ -114,8 +117,11 @@
   async function deleteNote(id) {
     if (!id) return;
     setAnnotations(annotations.filter((a) => a.id !== id)); // optimistic
+    const ownApi = api; // the next session's by the time the wait below is over
+    const created = creating.get(id);
     try {
-      await api?.remove(id);
+      if (created) await created; // else the delete can overtake the create
+      await ownApi?.remove(id);
     } finally {
       refresh();
     }
@@ -165,11 +171,19 @@
     if (typeof onAddToChat === 'function') onAddToChat({ original, note });
   }
 
+  // crypto.randomUUID() is missing on plain http.
+  function newNoteId() {
+    const bytes = crypto.getRandomValues(new Uint8Array(12));
+    return 'ann-' + Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  }
+
   async function saveComment() {
     if (!pending) return;
     const note = noteInputEl ? noteInputEl.value.trim() : '';
     const optimistic = {
-      id: `tmp-${Date.now()}`,
+      // Kept by the server, so the note on screen is not replaced when it is saved:
+      // a click on it at that moment would be lost, and a delete would name no note.
+      id: newNoteId(),
       anchorId: pending.anchorId,
       startOffset: pending.start,
       endOffset: pending.end,
@@ -180,6 +194,7 @@
       createdAt: Date.now(),
     };
     const payload = {
+      id: optimistic.id,
       anchorId: optimistic.anchorId,
       startOffset: optimistic.startOffset,
       endOffset: optimistic.endOffset,
@@ -194,7 +209,9 @@
     setAnnotations([...annotations, optimistic]); // optimistic; bumps the load guard
     if (typeof onCreate === 'function') onCreate();
     try {
-      await api.create(payload);
+      const created = api.create(payload);
+      creating.set(optimistic.id, created);
+      await created;
     } finally {
       refresh();
     }
