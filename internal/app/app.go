@@ -84,7 +84,10 @@ func Main(version string) {
 	authMiddleware := auth.New(token)
 	authMiddleware.AllowHost(bindHost)
 	if *insecure {
-		authMiddleware.AllowAnyHost()
+		authMiddleware.AllowOtherDevices()
+		if token == "" {
+			go allowTailscaleName(authMiddleware)
+		}
 	}
 	if authMiddleware.Enabled() && !*headless {
 		keyPath := filepath.Join(agentdir.WebDir(agentDir), "session-key")

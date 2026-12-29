@@ -8,7 +8,7 @@ import (
 
 func TestFromOwnPage(t *testing.T) {
 	open := func() *Middleware { return New("") }
-	insecure := func() *Middleware { a := New(""); a.AllowAnyHost(); return a }
+	insecure := func() *Middleware { a := New(""); a.AllowOtherDevices(); return a }
 	withToken := func() *Middleware { return New("secret") }
 	for name, tc := range map[string]struct {
 		auth         *Middleware
