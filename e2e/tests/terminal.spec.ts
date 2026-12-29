@@ -23,6 +23,11 @@ test.describe("terminal", () => {
     server = await startServer(`terminal-${slug}`, {
       env: { SHELL: "/bin/sh", HOME: mkdtempSync(join(tmpdir(), "pi-web-e2e-home-")), PS1: "$ " },
     });
+    // At night the sleeping cat covers the page.
+    const saved = await page.request.post(`${server.baseURL}/api/settings`, {
+      data: { settings: { "pi-web:v1:cat:enabled": "false" } },
+    });
+    expect(saved.ok()).toBe(true);
     id = writeIdleSession(
       server.sessionsDir,
       uniqueSessionName(testInfo, "terminal"),
