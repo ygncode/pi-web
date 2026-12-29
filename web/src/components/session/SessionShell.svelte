@@ -284,7 +284,7 @@
   panelClass="preview-sheet-panel"
   headerExtra={previewActions}
 >
-  <PreviewPanel {sessionId} showBar={false} onAsk={askPi} />
+  <PreviewPanel {sessionId} alone showBar={false} onAsk={askPi} />
 </FullScreenSheet>
 <ImageModal />
 

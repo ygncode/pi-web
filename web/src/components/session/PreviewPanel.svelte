@@ -8,10 +8,12 @@
     showApp,
   } from '../../session/preview/preview-panel.svelte.js';
   import { previewErrorText, previewName } from '../../settings/previews.js';
+  import { keepKeyboard } from '../../session/preview/keep-keyboard.js';
   import PreviewBar from './PreviewBar.svelte';
 
   // `active` is false while another tab hides the panel. The app stays loaded.
-  let { sessionId = '', active = true, showBar = true, onAsk = () => {} } = $props();
+  // `alone` is true in the sheet, which covers everything else.
+  let { sessionId = '', active = true, alone = false, showBar = true, onAsk = () => {} } = $props();
 
   // Apps start and stop without telling pi-web.
   const REFRESH_MS = 3000;
@@ -42,6 +44,8 @@
     };
   });
 
+  const guard = (iframe) => keepKeyboard(iframe, { mayEnter: () => active, isAlone: () => alone });
+
   async function add(event) {
     event.preventDefault();
     busy = true;
@@ -57,6 +61,7 @@
     <div class="preview-app">
       {#key frameKey}
         <iframe
+          {@attach guard}
           title={name}
           src={frameUrl}
           class:loaded={loadedKey === frameKey}

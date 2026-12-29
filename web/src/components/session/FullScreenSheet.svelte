@@ -149,6 +149,18 @@
     }
   }
 
+  // A page in an iframe adds its own entries to the history, and history.back()
+  // would only undo the last of them. The Navigation API counts this page's alone.
+  function leaveHistoryEntry() {
+    try {
+      if (!window.navigation?.canGoBack) return window.history.back();
+      const { committed, finished } = window.navigation.back();
+      for (const step of [committed, finished]) step?.catch(() => {});
+    } catch {
+      /* ignore */
+    }
+  }
+
   async function doOpen() {
     mounted = true;
     shown = false;
@@ -191,11 +203,7 @@
     if (popHandler) {
       window.removeEventListener('popstate', popHandler);
       if (!skipHistoryOnce && window.history?.state?.__piSheet === historyMarker) {
-        try {
-          window.history.back();
-        } catch {
-          /* ignore */
-        }
+        leaveHistoryEntry();
       }
       popHandler = null;
     }

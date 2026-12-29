@@ -12,6 +12,7 @@ const SESSION = "previews.jsonl";
 
 // Shows "live" once its WebSocket answers.
 const APP_PAGE = `<!doctype html><title>Trail app</title><h1>Trails</h1><p id="socket">waiting</p>
+<input id="field"> <a href="/two">Another page</a>
 <script>
   const socket = new WebSocket("ws://" + location.host + "/live?token=the-apps-own");
   socket.onmessage = (event) => { document.getElementById("socket").textContent = event.data; };
@@ -55,6 +56,7 @@ test.describe("previews of running apps", () => {
     appPort = (app.address() as AddressInfo).port;
     server = await startQuietServer(`agent-previews-${testInfo.workerIndex}`, {
       token: TOKEN,
+      env: { SHELL: "/bin/sh" },
       prepare: (dir) => {
         const link = `[the trail app](http://localhost:${appPort}/trails?max=8)`;
         seedSession(dir, SESSION, realWorkingDir(), `Look at ${link}`);
@@ -213,5 +215,77 @@ test.describe("previews of running apps", () => {
     else await page.locator("#close-right-sidebar").click();
     await expect(place).toBeHidden();
     await expect(link).toBeVisible();
+  });
+
+  test("gets the keyboard only when the user goes into the app", async ({ page }, testInfo) => {
+    await collapseScratchpad(page);
+    await api(server, TOKEN, "/api/previews", { body: { action: "switch", on: true } });
+    await api(server, TOKEN, "/api/previews", { body: { action: "open", appPort } });
+    await page.goto(`${server.baseURL}/session?id=${SESSION}`);
+    test.skip(await isMobileLayout(page), "the sheet covers everything else to type into");
+    await openCommandMenu(page, '[data-action="open-preview"]');
+    const sidebar = page.locator("#right-sidebar");
+    const field = sidebar.frameLocator("iframe").frameLocator("iframe").locator("#field");
+    const chat = page.locator("#pi-chat-message");
+    const touch = Boolean(testInfo.project.use.hasTouch);
+    const stealFocus = () => field.evaluate((element) => element.focus());
+    const typeInChatWhileTheAppCalls = async () => {
+      await chat.fill("");
+      if (touch) await chat.tap();
+      else await chat.click();
+      await page.keyboard.type("abc");
+      await stealFocus();
+      await expect(chat).toBeFocused();
+      await page.keyboard.type("def");
+      await expect(chat).toHaveValue("abcdef");
+      await expect(field).toHaveValue("");
+    };
+
+    await expect(field).toBeVisible();
+    await typeInChatWhileTheAppCalls();
+    await page.locator('[data-pane="artifacts"]').click();
+    await typeInChatWhileTheAppCalls();
+    await page.locator('[data-pane="preview"]').click();
+
+    if (touch) await field.tap();
+    else await field.click();
+    await page.keyboard.type("in the app");
+    await expect(field).toHaveValue("in the app");
+    await field.fill("");
+    await typeInChatWhileTheAppCalls();
+
+    await page.locator("#toggle-terminal-btn").click();
+    const terminal = page.locator(".xterm-helper-textarea");
+    await expect(terminal).toBeFocused();
+    await stealFocus();
+    await expect(terminal).toBeFocused();
+
+    if (!touch) {
+      await sidebar.locator("[data-preview-end]").focus();
+      await page.keyboard.press("Tab");
+      await expect(field).toBeFocused();
+      await page.keyboard.type("by Tab");
+      await expect(field).toHaveValue("by Tab");
+    }
+  });
+
+  test("leaves no step behind for Back when its sheet closes", async ({ page }) => {
+    await collapseScratchpad(page);
+    await api(server, TOKEN, "/api/previews", { body: { action: "switch", on: true } });
+    await api(server, TOKEN, "/api/previews", { body: { action: "open", appPort } });
+    await page.goto(`${server.baseURL}/settings`);
+    await page.goto(`${server.baseURL}/session?id=${SESSION}`);
+    test.skip(!(await isMobileLayout(page)), "there is a sheet on mobile layouts only");
+    await openCommandMenu(page, '[data-action="open-preview"]');
+    const sheet = page.getByRole("dialog", { name: "Preview" });
+    const shown = sheet.frameLocator("iframe").frameLocator("iframe");
+    await shown.getByRole("link", { name: "Another page" }).click();
+    await expect.poll(() => requests.map(({ url }) => url)).toContain("/two");
+    await expect(shown.locator("#socket")).toHaveText("live");
+    await sheet.getByRole("button", { name: "Close", exact: true }).click();
+    await expect(sheet).toBeHidden();
+    await expect.poll(() => page.evaluate(() => Boolean(history.state?.__piSheet))).toBe(false);
+    await page.goBack();
+    await expect(page).toHaveURL(`${server.baseURL}/settings`);
   });
 });

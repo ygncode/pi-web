@@ -2,6 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { tick } from 'svelte';
 import { render, cleanup } from '@testing-library/svelte';
 import RightSidebar from './RightSidebar.svelte';
+import { ActivityView } from '../../session/activity/activity-view.svelte.js';
+import { SessionDataModel } from '../../session/data/session-data.svelte.js';
 import { previewPanel } from '../../session/preview/preview-panel.svelte.js';
 import { sessionRuntime, resetSessionRuntime } from '../../session/session-runtime.js';
 
@@ -219,5 +221,51 @@ describe('RightSidebar preview', () => {
     await open('preview');
     await open('artifacts');
     expect(listIsHidden()).toBe(true);
+  });
+
+  it('hides the project list when the window gets smaller', async () => {
+    vi.spyOn(list, 'getBoundingClientRect').mockReturnValue({ width: 300 });
+    window.innerWidth = 1480;
+    render(RightSidebar);
+    await open('preview');
+    expect(listIsHidden()).toBe(false);
+    window.innerWidth = 1000;
+    window.dispatchEvent(new Event('resize'));
+    expect(listIsHidden()).toBe(true);
+  });
+
+  it('moves between the tab and the sheet when an iPad is turned', async () => {
+    let turn;
+    const query = { matches: false, addEventListener: (_, listener) => (turn = listener) };
+    vi.stubGlobal('matchMedia', () => query);
+    const activity = new ActivityView(new SessionDataModel({}), { enabled: true });
+    render(RightSidebar, { activity });
+    await open('preview');
+
+    query.matches = true;
+    turn();
+    await tick();
+    expect(previewPanel.sheetOpen).toBe(true);
+    expect(document.body.classList.contains('right-sidebar-collapsed')).toBe(true);
+
+    query.matches = false;
+    turn();
+    await tick();
+    expect(previewPanel.sheetOpen).toBe(false);
+    expect(document.body.classList.contains('right-sidebar-collapsed')).toBe(false);
+    expect(document.getElementById('right-sidebar').dataset.activeTab).toBe('preview');
+
+    // Also when another tab was chosen before the sheet opened.
+    await open('artifacts');
+    query.matches = true;
+    turn();
+    await tick();
+    expect(previewPanel.sheetOpen).toBe(false);
+    previewPanel.sheetOpen = true;
+    query.matches = false;
+    turn();
+    await tick();
+    expect(document.getElementById('right-sidebar').dataset.activeTab).toBe('preview');
+    activity.dispose();
   });
 });

@@ -56,6 +56,7 @@ the app has none. Sessions of other machines have no Preview.
 |---|---|
 | `session/preview/preview-panel.svelte.js` | The list and which app is on screen |
 | `session/preview/local-links.js` | Links to this computer |
+| `session/preview/keep-keyboard.js` | Keeps the app from taking the keyboard |
 | `components/session/PreviewPanel.svelte` | The app, or why there is none |
 | `components/session/PreviewBar.svelte` | Choose, reload, new tab, close. In the sheet it is part of the header and has no close, which would be mistaken for the sheet's own |
 
@@ -68,6 +69,17 @@ the app has none. Sessions of other machines have no Preview.
   without telling pi-web. An app that comes back is loaded again. A `previews` event on
   the `__all__` stream tells other pages that the list changed.
 - "Ask pi to start it" only fills the message box.
+
+**The keyboard stays with the user.** An app can call `focus()` at any time, for example
+after a hot reload, and the browser then sends it what was typed for the chat or the
+terminal. `session/preview/keep-keyboard.js` gives the focus back unless the user went
+into the app: the app is hovered and was not at the last key press, or that is more than
+a second ago, or the last key was Tab. A hidden app never keeps the focus. The browser
+moves the focus first and pi-web moves it back, so a letter typed in between can still
+be lost. The sheet has no such guard, because it covers everything else.
+
+**Back.** Pages opened inside the app add steps to the browser's history. The sheet
+closes with the Navigation API, which counts only pi-web's own.
 
 **Wide tabs.** `WIDE_TABS` in `RightSidebar.svelte` lists the tabs that share one wide
 size: at first the chat and the tab share the room equally, and the chat always keeps at
