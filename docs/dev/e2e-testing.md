@@ -170,11 +170,14 @@ kills the server and removes the temp dir.
 
 ### Killing the browser
 
-`killableApp()` (`e2e/lib/killable-app.ts`) runs a browser of its own with a profile on
-disk. `kill()` sends SIGKILL to its whole process group, so the page gets no last event
+`killableApp()` (`e2e/lib/killable-app.ts`) runs a browser of its own with a profile that
+outlives it. `kill()` sends SIGKILL to its whole process group, so the page gets no last event
 and the browser writes nothing more; `open()` then starts it again with the same
 profile. `drafts.spec.ts` uses it. Closing a page or context is not the same: the page
 still gets `pagehide`.
+
+On Linux the profile is in `/dev/shm`, so that a slow disk cannot fail a test: WebKit
+holds back every read of IndexedDB until the last write is synced to disk.
 
 ### Two machines
 
@@ -236,7 +239,8 @@ back as a newer version, so its machines are `UpdatableMachine`s
 `machine-push.spec.ts` uses `PushService` (`e2e/lib/push-service.ts`), which stands in for a
 browser's push service and reads what it is sent. Start the server that sends with its
 `env`, so that it accepts the certificate. That works on Linux only, and needs `openssl`.
-Never subscribe a real browser in a test.
+Never subscribe a real browser in a test. The case for what is on screen hands each push to
+the service worker itself, which Playwright can only do in Chromium.
 
 The stub dir also has a `systemctl` and a `launchctl` that do nothing, and the stub `pi`
 refuses `pi install`. A test server can therefore never update or restart the
@@ -428,7 +432,8 @@ Three jobs in `.github/workflows/ci.yml`:
    reports into one HTML report with traces, the `playwright-report` artifact
    (`trace: on-first-retry`), and its summary page lists every failed and flaky
    test. CI retries a failed test once, so look there for tests that only passed
-   on the second try.
+   on the second try. For a few days from 2026-12-30 the WebKit projects keep the trace of
+   the failed first try instead (`webkitTrace` in `playwright.config.ts`).
 
 The image tag is read from `@playwright/test` in `e2e/package-lock.json`, so the
 browsers always match the installed Playwright version.

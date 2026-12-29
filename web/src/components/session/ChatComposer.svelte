@@ -151,6 +151,11 @@
       {t('composer.scheduleStartError', { error: toolbar.startError })}
     </div>
   {/if}
+  {#if toolbar.sendError}
+    <div class="pi-chat-start-error" role="alert">
+      {t('composer.sendError', { error: toolbar.sendError })}
+    </div>
+  {/if}
   <DraftNotice notices={toolbar.draftNotices} />
   <div class="pi-chat-shell" class:command-mode={toolbar.commandDraft}>
     <ChatExpandButton {chatAvailable} />

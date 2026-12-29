@@ -117,7 +117,10 @@ function stored(page: Page, id: string): Promise<string[]> {
         opening.onupgradeneeded = () => opening.transaction!.abort();
         opening.onerror = () => reject(new Error("the app has no drafts database"));
         opening.onsuccess = () => {
-          const store = opening.result.transaction("drafts").objectStore("drafts");
+          const transaction = opening.result.transaction("drafts");
+          // Without this a failed read would look like one that hangs.
+          transaction.onabort = () => reject(transaction.error);
+          const store = transaction.objectStore("drafts");
           const keys = store.getAllKeys();
           const values = store.getAll();
           values.onsuccess = () => {

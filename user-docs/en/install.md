@@ -105,7 +105,7 @@ chmod +x pi-web-linux-amd64
 
 ## Build from source
 
-You need [Go](https://go.dev) 1.25 or newer, and Node.js.
+You need [Go](https://go.dev) 1.26 or newer, and Node.js.
 
 ```bash
 git clone https://github.com/ygncode/pi-web.git
@@ -118,15 +118,17 @@ Use `make build`, not `go build` alone: the web pages are built first and become
 
 ## Update
 
-pi-web looks for a new version every six hours. When there is one, **Version** in the session menu (**⋯**) shows it, with a button to update and restart. On a phone, use **Settings → Machines**. In pi, `/pi-web update` does the same.
+pi-web looks for a new version every six hours. When there is one, **Version** in the session menu (**⋯**) shows it, with a button to update and restart. In pi, `/pi-web update` does the same, but it does not ask first.
 
 **With npm 12,** an update from beta.48 or older leaves the old program in place. [What to do](#with-npm-12)
 
 This works for a pi-web that you installed through pi. If you used the [script without the pi package](#install-without-the-pi-package), run the script again. If you downloaded or built the program yourself, do that again.
 
-An update restarts pi-web. That stops the runs pi-web started; the sessions themselves are kept.
+An update restarts pi-web. That stops the runs pi-web started and ends the open [terminals](browser-terminal.md). The sessions themselves are kept. The window says how many runs and terminals there are before you press the button. If a new one starts meanwhile, pi-web does not restart and asks again.
 
-With several machines, update all of them from **Settings → Machines**. [How that works](machines.md#update-pi-web-on-your-machines)
+If you started pi-web by hand on macOS or Linux, it can stay off after the update until you start it again. The window warns you.
+
+**Version** always updates the pi-web you opened, also while you look at a session on another machine. With several machines, update all of them from **Settings → Machines**. [How that works](machines.md#update-pi-web-on-your-machines)
 
 ## Start at login
 

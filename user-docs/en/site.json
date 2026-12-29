@@ -15,6 +15,8 @@
         "chat",
         "follow-work",
         "review-changes",
+        "preview",
+        "browser-terminal",
         "sessions",
         "manage-sessions",
         "terminal",
@@ -127,7 +129,7 @@
     "chat": {
       "nav": "Chat with pi",
       "title": "Chat with pi in the browser: queue, steer, images",
-      "description": "Send messages and images to pi from the browser, queue or steer while it works, use commands and skills, switch models and compact the context."
+      "description": "Send messages and images to pi from the browser, queue or steer while it works, run shell commands, use skills, switch models and compact the context."
     },
     "follow-work": {
       "nav": "Follow the work",
@@ -137,7 +139,17 @@
     "review-changes": {
       "nav": "Review changes",
       "title": "Review code changes from an AI agent before you commit",
-      "description": "Look at the uncommitted changes in a diff, comment on lines, send the review to pi, then commit, push and open a pull request from pi-web."
+      "description": "Read the uncommitted changes file by file, let a model explain them, comment on lines, send the review to pi, then commit and open a pull request."
+    },
+    "preview": {
+      "nav": "Preview a running app",
+      "title": "Preview a dev server from pi on your phone or computer",
+      "description": "Open an app that runs on your computer, such as a dev server, in any of your browsers: how to turn on Preview, who can open it and what does not work."
+    },
+    "browser-terminal": {
+      "nav": "Use a terminal",
+      "title": "Use a real terminal in the browser with pi-web",
+      "description": "Open a shell in the folder of a pi session, on a computer or a phone: how long it runs, how to show output to pi, and how to turn it off."
     },
     "sessions": {
       "nav": "Manage sessions",

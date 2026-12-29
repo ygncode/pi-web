@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import vm from 'node:vm';
@@ -33,9 +33,33 @@ function loadServiceWorker({ clients = [] } = {}) {
     },
   };
   const code = readFileSync(resolve(process.cwd(), '../internal/ui/embedded/assets/sw.js'), 'utf8');
-  vm.runInNewContext(code, { self, URL }, { filename: 'internal/ui/embedded/assets/sw.js' });
+  vm.runInNewContext(
+    code,
+    { self, URL, MessageChannel, setTimeout },
+    { filename: 'internal/ui/embedded/assets/sw.js' },
+  );
   return { listeners, notifications, badge, opened };
 }
+
+// A page of the app. `answer` is what done-cue.js on it says; null for a page
+// that has another session, or none.
+function page(answer = null, { visibilityState = 'visible', focused = true } = {}) {
+  const asked = [];
+  return {
+    visibilityState,
+    focused,
+    asked,
+    focus: vi.fn(),
+    postMessage(message, [port]) {
+      const { answerBy, ...question } = message;
+      expect(answerBy).toBeGreaterThan(Date.now() - 1000);
+      asked.push(question);
+      if (answer) port.postMessage(answer);
+    },
+  };
+}
+const LOOKING = { shown: true, looking: true };
+const HIDDEN = { visibilityState: 'hidden', focused: false };
 
 async function dispatchPush(
   listener,
@@ -50,38 +74,53 @@ async function dispatchPush(
 }
 
 describe('push service worker notifications', () => {
-  it('suppresses system push notifications while an app window is visible', async () => {
-    const { listeners, notifications } = loadServiceWorker({
-      clients: [{ visibilityState: 'visible', url: 'http://localhost/session?id=s1' }],
+  it('shows nothing while the user looks at the session', async () => {
+    const open = page(LOOKING);
+    const { listeners, notifications, badge } = loadServiceWorker({
+      clients: [page(), page({ shown: true, looking: false }, HIDDEN), open],
     });
-
     await dispatchPush(listeners.push);
-
     expect(notifications).toEqual([]);
+    expect(badge.set).toEqual([]);
+    expect(open.asked).toEqual([
+      { type: 'pi-session-done', machineId: '', sessionId: 's1', alwaysShown: false },
+    ]);
   });
 
-  it('suppresses system push notifications while an app window is focused', async () => {
-    const { listeners, notifications } = loadServiceWorker({
-      clients: [{ focused: true, url: 'http://localhost/session?id=s1' }],
-    });
-
+  it.each([
+    ['another session, Settings or Schedules is on screen', page()],
+    ['the session is open behind another app', page({ shown: true, looking: false }, HIDDEN)],
+  ])('shows one when %s', async (_, open) => {
+    const { listeners, notifications } = loadServiceWorker({ clients: [open] });
     await dispatchPush(listeners.push);
-
-    expect(notifications).toEqual([]);
-  });
-
-  it('shows system push notifications when the app is backgrounded or locked', async () => {
-    const { listeners, notifications } = loadServiceWorker({
-      clients: [{ visibilityState: 'hidden', url: 'http://localhost/session?id=s1' }],
-    });
-
-    await dispatchPush(listeners.push);
-
     expect(notifications).toHaveLength(1);
     expect(notifications[0]).toMatchObject({
       title: 'pi session',
       options: { body: 'Response ready', silent: false, data: { sessionId: 's1' } },
     });
+  });
+
+  it('asks for the machine too', async () => {
+    const open = page();
+    const { listeners } = loadServiceWorker({ clients: [open] });
+    await dispatchPush(listeners.push, { machine: 'pirc', url: '/m/pirc/session?id=a%26b' });
+    expect(open.asked[0]).toMatchObject({ machineId: 'pirc', sessionId: 'a&b' });
+  });
+
+  it('makes no second sound when the page has announced the run', async () => {
+    const { listeners, notifications } = loadServiceWorker({
+      clients: [page({ shown: true, looking: false, announced: true }, HIDDEN)],
+    });
+    await dispatchPush(listeners.push);
+    expect(notifications[0].options.silent).toBe(true);
+  });
+
+  it('always shows a scheduled run, and tells the page so', async () => {
+    const open = page(LOOKING);
+    const { listeners, notifications } = loadServiceWorker({ clients: [open] });
+    await dispatchPush(listeners.push, { type: 'schedule-done', sessionId: 's1', title: 'N' });
+    expect(notifications).toHaveLength(1);
+    expect(open.asked[0].alwaysShown).toBe(true);
   });
 
   it('shows system push notifications when the app is closed', async () => {
@@ -100,13 +139,10 @@ describe('push service worker notifications', () => {
     expect(badge.set).toEqual([1]);
   });
 
-  it('does not badge when a foreground window suppresses the notification', async () => {
-    const { listeners, badge } = loadServiceWorker({
-      clients: [{ visibilityState: 'visible', url: 'http://localhost/session?id=s1' }],
-    });
-
+  it('does not badge the app the user is in', async () => {
+    const { listeners, notifications, badge } = loadServiceWorker({ clients: [page()] });
     await dispatchPush(listeners.push);
-
+    expect(notifications).toHaveLength(1);
     expect(badge.set).toEqual([]);
   });
 
@@ -123,64 +159,41 @@ describe('push service worker notifications', () => {
     expect(badge.cleared).toBe(1);
   });
 
-  it('focuses the tab of this pi-web, not the same session id on another machine', async () => {
-    const focused = [];
-    const tab = (url) => ({ url, focus: async () => focused.push(url) });
-    const { listeners } = loadServiceWorker({
-      clients: [
-        tab('http://localhost/m/pirc/session?id=s1'),
-        tab('http://localhost/session?id=s1&leafId=x'),
-      ],
-    });
+  async function tap(clients, payload) {
+    const worker = loadServiceWorker({ clients: [] });
+    await dispatchPush(worker.listeners.push, payload);
+    const { options } = worker.notifications[0];
+    const tapped = loadServiceWorker({ clients });
     const waits = [];
-    listeners.notificationclick({
-      notification: { close() {}, data: { sessionId: 's1' } },
+    tapped.listeners.notificationclick({
+      notification: { close() {}, data: options.data },
       waitUntil: (promise) => waits.push(promise),
     });
     await Promise.all(waits);
-    expect(focused).toEqual(['http://localhost/session?id=s1&leafId=x']);
+    return { opened: tapped.opened, options };
+  }
+  const remote = {
+    type: 'session-done',
+    machine: 'pirc',
+    url: '/m/pirc/session?id=s1',
+    title: 'pi session',
+    body: 'Response ready on Office PC',
+  };
+
+  it('a tap focuses the page that shows the session', async () => {
+    const [other, shows] = [page(), page({ shown: true, looking: false })];
+    const { opened, options } = await tap([other, shows], remote);
+    expect(options).toMatchObject({ body: remote.body, tag: 'pi-session-done-pirc' });
+    expect(shows.asked).toEqual([{ type: 'pi-session-shown', machineId: 'pirc', sessionId: 's1' }]);
+    expect(shows.focus).toHaveBeenCalledOnce();
+    expect(other.focus).not.toHaveBeenCalled();
+    expect(opened).toEqual([]);
   });
 
-  describe('for a session on another machine', () => {
-    const payload = {
-      type: 'session-done',
-      machine: 'pirc',
-      url: '/m/pirc/session?id=s1',
-      title: 'pi session',
-      body: 'Response ready on Office PC',
-    };
-    const focused = [];
-    const tab = (url) => ({ url, focus: async () => focused.push(url) });
-    async function tap(clients) {
-      const worker = loadServiceWorker({ clients });
-      await dispatchPush(worker.listeners.push, payload);
-      const { options } = worker.notifications[0];
-      const waits = [];
-      worker.listeners.notificationclick({
-        notification: { close() {}, data: options.data },
-        waitUntil: (promise) => waits.push(promise),
-      });
-      await Promise.all(waits);
-      return { ...worker, options };
-    }
-
-    it('opens it on that machine, although the hub has the same session id', async () => {
-      const { opened, options } = await tap([tab('http://localhost/session?id=s1')]);
-      expect(options).toMatchObject({
-        body: 'Response ready on Office PC',
-        tag: 'pi-session-done-pirc',
-      });
-      expect(opened).toEqual(['/m/pirc/session?id=s1']);
-      expect(focused).toEqual([]);
-    });
-
-    it('focuses the tab that shows it', async () => {
-      const { opened } = await tap([
-        tab('http://localhost/m/work/session?id=s1'),
-        tab('http://localhost/m/pirc/session?id=s1'),
-      ]);
-      expect(opened).toEqual([]);
-      expect(focused).toEqual(['http://localhost/m/pirc/session?id=s1']);
-    });
+  it('a tap opens the session when no page shows it', async () => {
+    const leaving = page({ shown: false, looking: false });
+    expect((await tap([page(), leaving], remote)).opened).toEqual(['/m/pirc/session?id=s1']);
+    expect((await tap([page()], { sessionId: 's1' })).opened).toEqual(['/session?id=s1']);
+    expect(leaving.focus).not.toHaveBeenCalled();
   });
 });

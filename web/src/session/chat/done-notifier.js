@@ -203,6 +203,7 @@ export function setupDoneNotifyToggle({
   });
 }
 
+// Returns whether notifications are on.
 export function notifyDone({
   windowImpl = window,
   documentImpl = document,
@@ -210,7 +211,7 @@ export function notifyDone({
   machineId = '',
   machineName = machineId,
 } = {}) {
-  if (!isDoneNotifyEnabled({ storage })) return;
+  if (!isDoneNotifyEnabled({ storage })) return false;
   playDoneSound({ windowImpl, storage });
   showDoneNotification({ windowImpl, documentImpl, machineId, machineName });
   // Badge only when the user isn't watching this session — covers background
@@ -227,6 +228,7 @@ export function notifyDone({
       // ignore
     }
   }
+  return true;
 }
 
 // Clears the app-icon badge set by the service worker on a background push.
