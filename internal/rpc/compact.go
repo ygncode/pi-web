@@ -101,7 +101,7 @@ func (w *piRPCWorker) Compact(ctx context.Context, customInstructions string) (w
 		err := errors.New(w.status.Error)
 		w.mu.Unlock()
 		return workers.Compaction{}, err
-	case w.status.State == workers.WorkerStateRunning || w.runActive || w.promptsStarting > 0 || w.compactionRunningLocked():
+	case w.status.State == workers.WorkerStateRunning || w.runActive || w.promptsStarting > 0 || w.compactionRunningLocked() || w.bashRunningLocked():
 		w.mu.Unlock()
 		return workers.Compaction{}, workers.ErrWorkerBusy
 	}
@@ -193,7 +193,7 @@ func (w *piRPCWorker) sendCompactUnlessCancelled(ctx context.Context, customInst
 
 // errStoppedUnresponsivePi is the worker's error once it has killed a pi
 // that stopped answering.
-var errStoppedUnresponsivePi = errors.New("pi stopped answering during a compaction and was stopped")
+var errStoppedUnresponsivePi = errors.New("pi stopped answering and was stopped")
 
 // stopProcess kills pi and marks the worker broken at once. The exit is
 // noticed only when pi's output pipes close, and a child process pi left

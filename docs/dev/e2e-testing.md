@@ -317,6 +317,10 @@ never waits for.
   `prompt` rejected meanwhile, a second `compact` cancelling the first, and
   `abort` cancelling it. pi's own error texts are used for failures.
 
+- `bash` / `abort_bash` → **really runs the command**, in the session's folder, as real
+  pi does (stdin closed, `bash_execution_update` events, one `bashExecution` entry,
+  written after a response that is going on). Use harmless commands only.
+
 `[[compact:…]]` markers change the next compaction. They are read from the
 custom instructions, else from the newest marker anywhere in the session file,
 so a spec can seed one in a user message and then use the plain button:
@@ -364,6 +368,12 @@ delivered once afterwards, "already compacted" and "nothing to compact" are
 classified, a compaction is refused during a run, and cancel stops one. It
 never touches `~/.pi` or a running pi-web. Run it when pi's compaction or RPC
 behaviour may have changed.
+
+## Shell command check (real pi)
+
+`e2e/bash/run.mjs` does the same for `!` commands: what the model gets to see, stopping,
+input, long output, and that nothing is left running when pi-web stops. Run it when pi's
+`bash` command may have changed: `make build && node e2e/bash/run.mjs`.
 
 ## Machine update check (real releases)
 

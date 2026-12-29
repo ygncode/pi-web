@@ -226,6 +226,7 @@ export function wireSessionEvents({
   onOpen = onReload,
   onChatPreview,
   onAnnotations = null,
+  onCommands = () => {},
   onError = () => {},
   isActive = () => true,
   windowImpl = typeof window !== 'undefined' ? window : null,
@@ -313,6 +314,16 @@ export function wireSessionEvents({
       try {
         windowImpl.dispatchEvent(new CustomEventImpl('pi-compaction-event'));
       } catch (_) {}
+    }
+  });
+  // 'bash' is fired while a command the user ran with "!" has new output, and
+  // when it starts or ends.
+  eventSource.addEventListener('bash', (event) => {
+    if (!isActive()) return;
+    try {
+      onCommands(JSON.parse(event.data));
+    } catch (error) {
+      onError(error);
     }
   });
   // 'run' is fired when a pi-web run starts, moves to a tool, or settles. A
