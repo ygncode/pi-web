@@ -81,7 +81,7 @@ func TestFollowOnceAppliesTheProxyRules(t *testing.T) {
 			remote := httptest.NewServer(tt.handler)
 			defer remote.Close()
 			events, connected := 0, false
-			err := followOnce(t.Context(), Machine{URL: remote.URL, Token: fixtureToken}, func(Event) { events++ }, func() { connected = true })
+			err := followOnce(t.Context(), Machine{URL: remote.URL, Token: fixtureToken}, AllEventsPath, func(Event) { events++ }, func() { connected = true })
 			if connected != tt.ok || (events == 1) != tt.ok || (err == nil) != tt.ok {
 				t.Fatalf("connected=%v events=%d err=%v", connected, events, err)
 			}
@@ -92,7 +92,7 @@ func TestFollowOnceAppliesTheProxyRules(t *testing.T) {
 	}
 
 	t.Setenv(AllowLoopbackEnv, "")
-	if err := followOnce(t.Context(), Machine{URL: other.URL}, nil, nil); err == nil || elsewhere.Load() != 0 {
+	if err := followOnce(t.Context(), Machine{URL: other.URL}, AllEventsPath, nil, nil); err == nil || elsewhere.Load() != 0 {
 		t.Fatalf("an ineligible URL was used: %v", err)
 	}
 }
@@ -114,7 +114,7 @@ func TestFollowReconnectsAfterSilence(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()
 	var log []string
-	Follow(ctx, Machine{URL: remote.URL}, func(e Event) {
+	Follow(ctx, Machine{URL: remote.URL}, AllEventsPath, MaxEventsRetry, func(e Event) {
 		log = append(log, e.Data)
 		if e.Data == "2" {
 			cancel()
@@ -122,5 +122,25 @@ func TestFollowReconnectsAfterSilence(t *testing.T) {
 	}, func(online bool) { log = append(log, fmt.Sprint(online)) })
 	if want := []string{"true", "1", "false", "true", "2"}; !slices.Equal(log, want) {
 		t.Fatalf("got %q, want %q", log, want)
+	}
+}
+
+func TestSilenceReaderNoticesSleep(t *testing.T) {
+	defer func(clock func() time.Time) { now = clock }(now)
+	for _, tt := range []struct {
+		slept time.Duration
+		ok    bool
+	}{{0, true}, {time.Second, true}, {time.Hour, false}} {
+		clock := time.Now()
+		now = func() time.Time {
+			defer func() { clock = clock.Add(tt.slept) }()
+			return clock
+		}
+		deadline := time.NewTimer(time.Hour)
+		events := 0
+		err := ReadEvents(silenceReader{strings.NewReader("data: hi\n\n"), deadline}, func(Event) { events++ })
+		if (err == nil) != tt.ok || (events == 1) != tt.ok {
+			t.Errorf("slept %v: events=%d err=%v", tt.slept, events, err)
+		}
 	}
 }

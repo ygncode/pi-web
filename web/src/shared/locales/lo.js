@@ -706,6 +706,8 @@ export default {
   'settings.notifications': 'ການແຈ້ງເຕືອນ',
   'settings.notifyReady': 'ແຈ້ງເຕືອນເມື່ອການຕອບສະໜອງພ້ອມ',
   'settings.notifyReadyHint': 'ຫຼິ້ນສຽງ ແລະ ສະແດງການແຈ້ງເຕືອນເມື່ອການສົນທະນາສຳເລັດ.',
+  'settings.notifyAllMachines':
+    'ຄອບຄຸມທຸກເຄື່ອງຂອງທ່ານ. ການແຈ້ງເຕືອນຈາກເຄື່ອງອື່ນຈະລະບຸຊື່ເຄື່ອງນັ້ນ.',
   'settings.doneSound': 'ສຽງສຳເລັດ',
   'settings.doneSoundHint': 'ສຽງທີ່ຫຼິ້ນເມື່ອການຕອບສະໜອງພ້ອມ.',
 

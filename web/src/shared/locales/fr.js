@@ -730,6 +730,8 @@ export default {
   'settings.notifications': 'Notifications',
   'settings.notifyReady': 'Avertir quand une réponse est prête',
   'settings.notifyReadyHint': 'Émet un son et affiche une notification à la fin du chat.',
+  'settings.notifyAllMachines':
+    'Couvre toutes vos machines. Les notifications provenant des autres indiquent le nom de la machine.',
   'settings.doneSound': 'Son de fin',
   'settings.doneSoundHint': 'Son émis quand une réponse est prête.',
 

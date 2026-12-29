@@ -719,6 +719,8 @@ export default {
   'settings.notifications': '通知',
   'settings.notifyReady': '応答が準備できたら通知',
   'settings.notifyReadyHint': 'チャットが完了すると音を鳴らし、通知を表示します。',
+  'settings.notifyAllMachines':
+    'すべてのマシンが対象です。ほかのマシンからの通知には、そのマシン名が表示されます。',
   'settings.doneSound': '完了音',
   'settings.doneSoundHint': '応答が準備できたときに鳴る音。',
 

@@ -108,7 +108,10 @@ pi-web/
 │   │   ├── archive.go          # /api/archive: archive/unarchive/delete sessions or whole projects (moves files between sessions/ and archives/)
 │   │   ├── sound.go            # /api/sounds + /sounds/ asset serving
 │   │   ├── themes.go           # User themes: /api/themes + /themes/<name>.css over <agentDir>/pi-web/themes/; also serves the seasonal built-in themes
-│   │   ├── push.go             # PushManager: VAPID, subscribe/unsubscribe, NotifyDone, NotifyScheduleDone
+│   │   ├── push.go             # PushManager: VAPID, subscribe/unsubscribe, NotifyDone, NotifyScheduleDone, NotifyMachineDone
+│   │   ├── run_ends.go         # /api/run-ends: this machine's finished runs, for its hubs
+│   │   ├── machine_push.go     # Pushes for runs that finish on the hub's machines
+│   │   ├── machine_followers.go # One follower per machine in the hub's list
 │   │   ├── scheduler.go        # Cron tick loop + fireSchedule runner (creates a session, sends instructions)
 │   │   ├── schedules_api.go    # /api/schedules + /api/schedule(/run|/runs) handlers
 │   │   ├── terminals.go        # /api/terminals and its socket
@@ -366,6 +369,7 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/api/machines/versions` | GET/POST | `handleMachineVersions` | The version of this pi-web and every machine, and the sessions a restart would stop; POST looks for a new release first. See [machines.md](machines.md#updates) |
 | `/api/machines/update` | GET/POST | `handleMachineUpdate` | The current or last update of machines, or start one (409 while one runs). See [machines.md](machines.md#updates) |
 | `/api/machine-info` | GET | `handleMachineInfo` | What a hub needs to know about this pi-web: `{apiVersion, version, hostname, piReady, headless}` |
+| `/api/run-ends` | GET | `handleRunEnds` | SSE stream of this machine's finished runs, for a hub. See [Notifications](machines.md#notifications) |
 | `/m/<id>/…` | any | `handleMachine` | The SPA shell for pages; `/api/…` and `/events` are proxied to that machine |
 | `/api/btw` | GET | `handleGetBtw` | Resolve the btw scratch-chat session for a parent (SQLite) |
 | `/api/btw/new` | POST | `handleNewBtw` | Create a new btw scratch-chat session (SQLite) |

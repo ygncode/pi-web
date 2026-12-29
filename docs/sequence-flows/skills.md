@@ -54,7 +54,7 @@ Read ~/.pi/agent/pi-web/pi-web-state.json   (regular file, not *-dev.json)
 | `server` | `/api/version`, `/api/check-update`, `/api/update`, `/api/restart`, `/api/machines/versions`, `/api/machines/update`, `/api/metrics`, `/api/sounds` |
 | `api` | any path, for endpoints without a command |
 
-Not wrapped: `/events` (SSE stream), `/api/push/*` (needs a browser push
+Not wrapped: `/events` and `/api/run-ends` (SSE streams), `/api/push/*` (needs a browser push
 subscription), `/api/extension-status/dismiss` and `/api/debug/pprof/*`. `api`
 still reaches the JSON ones.
 

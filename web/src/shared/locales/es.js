@@ -724,6 +724,8 @@ export default {
   'settings.notifyReady': 'Avisar cuando una respuesta esté lista',
   'settings.notifyReadyHint':
     'Reproduce un sonido y muestra una notificación cuando el chat termina.',
+  'settings.notifyAllMachines':
+    'Abarca todas tus máquinas. Las notificaciones de las demás indican el nombre de la máquina.',
   'settings.doneSound': 'Sonido de finalización',
   'settings.doneSoundHint': 'Sonido reproducido cuando una respuesta está lista.',
 

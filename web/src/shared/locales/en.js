@@ -708,6 +708,8 @@ export default {
   'settings.notifications': 'Notifications',
   'settings.notifyReady': 'Notify when a response is ready',
   'settings.notifyReadyHint': 'Plays a sound and shows a notification when chat completes.',
+  'settings.notifyAllMachines':
+    'Covers all your machines. Notifications from the others name the machine.',
   'settings.doneSound': 'Done sound',
   'settings.doneSoundHint': 'Sound played when a response is ready.',
 

@@ -716,6 +716,8 @@ export default {
   'settings.notifications': 'Notifikasi',
   'settings.notifyReady': 'Beri tahu saat respons siap',
   'settings.notifyReadyHint': 'Memutar suara dan menampilkan notifikasi saat obrolan selesai.',
+  'settings.notifyAllMachines':
+    'Mencakup semua mesin Anda. Notifikasi dari mesin lain mencantumkan nama mesinnya.',
   'settings.doneSound': 'Suara selesai',
   'settings.doneSoundHint': 'Suara yang diputar saat respons siap.',
 

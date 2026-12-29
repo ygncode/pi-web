@@ -726,6 +726,8 @@ export default {
   'settings.notifications': 'အကြောင်းကြားချက်များ',
   'settings.notifyReady': 'တုံ့ပြန်မှု အသင့်ဖြစ်သောအခါ အကြောင်းကြား',
   'settings.notifyReadyHint': 'ချတ်ပြီးဆုံးသောအခါ အသံဖွင့်၍ အကြောင်းကြားချက် ပြသသည်။',
+  'settings.notifyAllMachines':
+    'သင့်စက်အားလုံးအတွက် အကျုံးဝင်သည်။ အခြားစက်များမှ အသိပေးချက်များတွင် စက်အမည်ကို ဖော်ပြထားသည်။',
   'settings.doneSound': 'ပြီးဆုံး အသံ',
   'settings.doneSoundHint': 'တုံ့ပြန်မှု အသင့်ဖြစ်သောအခါ ဖွင့်သော အသံ။',
 
