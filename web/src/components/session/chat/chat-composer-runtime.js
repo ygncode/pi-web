@@ -23,7 +23,7 @@ import { createComposerSendState } from './composer-send-state.js';
 import { getComposerStorage } from './composer-storage.js';
 import { navigateInitialChatLeaf } from './initial-navigation.js';
 import { ChatToolbarState } from './chat-toolbar-state.svelte.js';
-import { addDraftToComposer, openDraft, returnDraft, startSend } from './draft-store.js';
+import { addDraftToComposer, openDraft, returnDraft, startSend, whenSaved } from './draft-store.js';
 import { setupChatSubmission } from './chat-submit.js';
 import { wasDelivered } from './message-delivery.js';
 import { isSameMessage, setupSteerQueue } from './steer-queue.js';
@@ -300,6 +300,7 @@ export function runChatComposer({
       onReloaded: () => _slashSelectorApi?.forgetCommands?.(),
       queueDraft: () => steerQueue?.enqueueFromComposer(),
       startSend: startSendingDraft,
+      whenSaved: () => whenSaved(draftOwner),
       trackDelivery,
       startSendCommand: startSendingCommand,
       returnDraft: (unsent) => returnDraft(draftOwner, unsent),
@@ -333,6 +334,7 @@ export function runChatComposer({
       getLiveEntries,
       compactBlocked: () => compaction?.blockedMessage || '',
       startSend: startSendingDraft,
+      whenSaved: () => whenSaved(draftOwner),
       trackDelivery,
       returnDraft: (unsent) => returnDraft(draftOwner, unsent),
     });

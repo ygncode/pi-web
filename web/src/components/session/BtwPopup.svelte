@@ -21,7 +21,7 @@
     setupBtwParentEvents,
     setupBtwSessionEvents,
   } from './btw-events.js';
-  import { openDraft, returnDraft, startSend } from './chat/draft-store.js';
+  import { openDraft, returnDraft, startSend, whenSaved } from './chat/draft-store.js';
   import DraftNotice from './chat/DraftNotice.svelte';
   import { isRefusal, wasDelivered } from './chat/message-delivery.js';
   import { btwContentText, createBtwMarkdownRenderer, renderBtwEntryParts } from './btw-render.js';
@@ -261,6 +261,7 @@
       setRunning(true);
       const body = new window.FormData();
       body.set('message', message);
+      await whenSaved(draftOwner());
       const resp = await doFetch('/api/chat?id=' + encodeURIComponent(targetId), {
         method: 'POST',
         body,

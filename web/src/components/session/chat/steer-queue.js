@@ -88,6 +88,8 @@ export function setupSteerQueue({
   FileImpl = File,
   // Keeps content in case the app dies before the answer, see draft-store.js.
   startSend = () => () => {},
+  // Resolves once startSend() is on the device, see draft-store.js.
+  whenSaved = async () => {},
   // Finds out whether a message without an answer arrived, see message-delivery.js.
   trackDelivery = () => async () => false,
   // Takes back content that was not sent, also after this composer is gone.
@@ -115,7 +117,10 @@ export function setupSteerQueue({
     autoResizeTextarea();
     updateSendEnabled();
     if (textarea && typeof textarea.focus === 'function') textarea.focus();
-    return store.enqueueQueued({ message, displayText: typed, files }).then(
+    const adding = whenSaved().then(() =>
+      store.enqueueQueued({ message, displayText: typed, files }),
+    );
+    return adding.then(
       (item) => {
         endSend();
         return item;

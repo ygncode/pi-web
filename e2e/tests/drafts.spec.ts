@@ -277,6 +277,54 @@ test("a killed app does not offer a message of several lines again", async ({
   await expectNothingComesBack(page, id);
 });
 
+for (const { what, text, arrived } of [
+  { what: "message", text: "sent on a slow disk", arrived: "Stub reply: sent on a slow disk" },
+  { what: "command", text: "!echo slow", arrived: '"role":"bashExecution"' },
+]) {
+  test(`a killed app with a slow disk does not offer a ${what} as unsent`, async ({
+    app,
+    newSession,
+    sessionsDir,
+  }) => {
+    const id = newSession();
+    let page = await app.open(url(id));
+    await draft(page).fill(text);
+    await expect.poll(() => stored(page, id)).toEqual([text]);
+    // A save that takes half a second; every later one waits for it. If the message goes
+    // out meanwhile, it never ends: the app is then killed before the device knows.
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) => {
+          let isSent = false;
+          const { fetch } = window;
+          window.fetch = (input, init) => {
+            if (/\/api\/(chat|bash)\?/.test(String(input)) && init?.method === "POST") isSent = true;
+            return fetch(input, init);
+          };
+          const opening = indexedDB.open("pi-web-drafts");
+          opening.onsuccess = () => {
+            const until = performance.now() + 500;
+            const store = opening.result
+              .transaction(["drafts", "images"], "readwrite")
+              .objectStore("drafts");
+            const goOn = () => {
+              if (isSent || performance.now() < until) store.count().onsuccess = goOn;
+            };
+            goOn();
+            resolve();
+          };
+        }),
+    );
+    await sendButton(page).click();
+    await expect.poll(() => inFile(sessionsDir, id), { intervals: [10] }).toContain(arrived);
+    await app.kill();
+
+    page = await app.open(url(id));
+    await expect(page.locator("#messages")).toContainText("slow");
+    await expectNothingComesBack(page, id);
+  });
+}
+
 test.describe("a killed app and text that starts with !", () => {
   const modeBar = (page: Page) => page.locator(".pi-chat-command-mode");
   const isBash = (request: Request) =>

@@ -34,6 +34,8 @@ export function setupChatSubmission({
   // Finds out whether a message without an answer arrived, see message-delivery.js.
   trackDelivery = () => async () => false,
   startSendCommand = () => () => {},
+  // Resolves once startSend() is on the device, see draft-store.js.
+  whenSaved = async () => {},
   // Takes back a draft that was not sent, also after this composer is gone.
   returnDraft = (draft) =>
     addDraftToComposer(draft, { textarea, attachments, autoResizeTextarea, updateSendEnabled }),
@@ -117,6 +119,7 @@ export function setupChatSubmission({
     }
     let isRefused = false;
     try {
+      await whenSaved();
       const response = await chatApi.sendChat(sessionId, body);
       const data = await response.json();
       isRefused = isRefusal(response, data);
@@ -181,6 +184,7 @@ export function setupChatSubmission({
     let response = null;
     let data = {};
     try {
+      await whenSaved();
       response = await chatApi.runBash(sessionId, { ...command, id });
       data = await response.json().catch(() => ({}));
     } catch {

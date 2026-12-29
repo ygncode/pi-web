@@ -3,7 +3,7 @@ import { createComposerSendState } from './composer-send-state.js';
 
 // The device: outlives a window, as IndexedDB does. The real one is covered by
 // e2e/tests/drafts.spec.ts.
-const device = vi.hoisted(() => ({ drafts: new Map(), images: new Map() }));
+const device = vi.hoisted(() => ({ drafts: new Map(), images: new Map(), busy: null }));
 vi.mock('./draft-db.js', () => {
   const keys = () => [...device.drafts.keys()].map((key) => JSON.parse(key));
   return {
@@ -16,6 +16,7 @@ vi.mock('./draft-db.js', () => {
       return draft && { draft, images: device.images.get(JSON.stringify(key)) || [] };
     },
     writeDrafts: async (changes) => {
+      if (device.busy) await device.busy;
       for (const { key, draft, images } of changes) {
         const id = JSON.stringify(key);
         if (draft) device.drafts.set(id, draft);
@@ -335,6 +336,57 @@ describe('a message being sent', () => {
     await settle();
     expect(composer.text).toBe('hello');
     expect(storedTexts()).toEqual(['hello']);
+  });
+});
+
+describe('a message on a slow disk', () => {
+  let finishWriting;
+  beforeEach(() => {
+    device.busy = new Promise((resolve) => (finishWriting = resolve));
+  });
+  afterEach(() => (device.busy = null));
+
+  async function send(store) {
+    const composer = openComposer(store);
+    store.startSend(owner, { text: 'hello' }, { message: 'hello' });
+    composer.type('');
+    const goesOut = vi.fn();
+    void store.whenSaved(owner).then(goesOut);
+    return goesOut;
+  }
+
+  it('goes out only once the device knows that it is being sent', async () => {
+    const goesOut = await send(await openWindow());
+    await settle();
+    expect(goesOut).not.toHaveBeenCalled();
+    finishWriting();
+    await settle();
+    expect(goesOut).toHaveBeenCalled();
+    expect([...device.drafts.values()]).toMatchObject([
+      { text: 'hello', sent: { message: 'hello' } },
+    ]);
+  });
+
+  it('goes out when its image was removed while it was read', async () => {
+    finishWriting();
+    const store = await openWindow();
+    const composer = openComposer(store);
+    composer.files = [file('a.png')];
+    composer.type('');
+    composer.files = [];
+    await expect(store.whenSaved(owner)).resolves.toBeUndefined();
+    await settle();
+    expect(storedTexts()).toEqual([]);
+  });
+
+  it('goes out after a second when the storage does not answer', async () => {
+    const store = await openWindow();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const goesOut = await send(store);
+    await vi.advanceTimersByTimeAsync(999);
+    expect(goesOut).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(goesOut).toHaveBeenCalled();
   });
 });
 

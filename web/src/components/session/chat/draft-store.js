@@ -21,6 +21,8 @@ import {
 const SAVE_DELAY_MS = 300;
 // How long a window that is just closing or reloading may take to let go.
 const WINDOW_GONE_TIMEOUT_MS = 5000;
+// How long a message waits for its draft to be saved. Usually that takes some ms.
+const SAVED_TIMEOUT_MS = 1000;
 // The server takes no larger message.
 const MAX_IMAGE_BYTES = 32 * 1024 * 1024;
 
@@ -68,6 +70,7 @@ function recordOf(owner) {
       dbKey: [owner.machineId, owner.sessionId, windowId],
       timer: 0,
       reading: null,
+      saving: null,
       isStored: false,
       storedFiles: [],
       sends: new Set(),
@@ -153,6 +156,7 @@ function save(owner, { isLeaving = false } = {}) {
       record.reading = null;
       return save(owner);
     });
+    record.saving = record.reading;
     if (!isLeaving) return record.reading;
   }
 
@@ -178,7 +182,9 @@ function save(owner, { isLeaving = false } = {}) {
   } else if (record.isStored) changes.push({ key: record.dbKey });
   record.isStored = !isEmpty(content);
   record.storedFiles = unread.length ? [] : files.slice();
-  return changes.length ? writeDrafts(changes) : undefined;
+  if (!changes.length) return undefined;
+  record.saving = writeDrafts(changes);
+  return record.saving;
 }
 
 function saveChanges() {
@@ -335,6 +341,23 @@ export function startSend(owner, draft, sent) {
     recordOf(owner).obsoleteKeys.push(send.dbKey);
     queueMicrotask(() => save(owner));
   };
+}
+
+/**
+ * Wait for this between startSend() and the request. Browsers save one change after
+ * the other, so on a slow disk the message could arrive while the device still has its
+ * text as unsent. If the app died then, the text would come back without a warning.
+ * After a second the message goes out all the same.
+ */
+export async function whenSaved(owner) {
+  // startSend() saves later in its task.
+  await Promise.resolve();
+  let timer;
+  const tooLate = new Promise((resolve) => {
+    timer = setTimeout(resolve, SAVED_TIMEOUT_MS);
+  });
+  await Promise.race([recordOf(owner).saving, tooLate]);
+  clearTimeout(timer);
 }
 
 /** For deleted sessions, with their btw chats. */
