@@ -53,6 +53,8 @@ const settingTerminalLiveEnabled = "pi-web:v1:terminal-live:enabled"
 // the server refuses everything about it.
 const settingTerminalEnabled = "pi-web:v1:terminal:enabled"
 
+const settingDiffExplainModel = "pi-web:v1:diff:explain-model"
+
 var settingDefaults = map[string]string{
 	"pi-web-theme":                   "dark",
 	"pi-web:v1:locale":               "en",
@@ -75,6 +77,7 @@ var settingDefaults = map[string]string{
 	settingAutoTitleEnabled:          "true",
 	settingAutoTitleMode:             "each-turn",
 	settingAutoTitleModel:            "",
+	settingDiffExplainModel:          "",
 	"pi-web:v1:artifacts:enabled":    "true",
 	"pi-web:v1:artifacts:include":    "*.md, *.html",
 	"pi-web:v1:toggle:activity":      "true",

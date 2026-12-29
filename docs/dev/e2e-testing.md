@@ -229,6 +229,11 @@ machine has been added.
 back as a newer version, so its machines are `UpdatableMachine`s
 (`e2e/lib/updatable-machine.ts`), which answer an update's requests and install nothing.
 
+`machine-push.spec.ts` uses `PushService` (`e2e/lib/push-service.ts`), which stands in for a
+browser's push service and reads what it is sent. Start the server that sends with its
+`env`, so that it accepts the certificate. That works on Linux only, and needs `openssl`.
+Never subscribe a real browser in a test.
+
 The stub dir also has a `systemctl` and a `launchctl` that do nothing, and the stub `pi`
 refuses `pi install`. A test server can therefore never update or restart the
 developer's own pi-web.

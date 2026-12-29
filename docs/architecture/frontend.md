@@ -132,6 +132,8 @@ The message pane is rendered by Svelte components (no string-building renderer):
 - `DiffFileList.svelte` is beside the file from 701px. Below that the list and the file each fill the screen, and the back gesture goes from the file to the list first (`onBack` of `FullScreenSheet`).
 - One `CodeView` serves both views; only its items change. The text of open comment boxes is kept in `composers`, because a box is rebuilt whenever its file is shown again. A draft stays until the server confirms Save or the user cancels. Drafts block Submit review, and every saved comment is listed separately so it can be removed even if its line is no longer in the diff.
 
+Explain can be used on the displayed file or on marked lines. It does not run on open, refresh, navigation, or when the diff changes. Results are stored in the tab’s session storage, per session and machine, with the fingerprint of the file diff. The next time a diff is fetched, a changed fingerprint marks the prior explanation as out of date. The per-machine model override lives under Settings → Diff review.
+
 ### Links to sessions in messages
 
 Agents link to sessions with an address of their own computer, such as `http://127.0.0.1:31415/session?id=…`, which leads nowhere from a phone. `watchSessionLinks()` in `web/src/session/session-links.js` (started by `SessionShell`) replaces the `href` of such a link in rendered Markdown (messages, the streaming preview, btw, Markdown artifacts) when it is pointed at, focused or pressed. The delegated handler then switches in place, and a new tab or a copied link gets an address that works on this device.
@@ -194,9 +196,9 @@ The [terminal](terminal.md) panel is part of `SessionShell` too, below the compo
 - `web/src/shared/version.js` — pure version formatting/changelog/fetch helpers; `VersionController.svelte` owns the update window and fills every `[data-version-row]` (session menu, Settings → About). The window is a dialog of its own on desktop and a `FullScreenSheet` on mobile, locked while an update runs. Above its buttons it says what an update stops, see [machines.md](machines.md#frontend)
 - `web/src/shared/seasonal-greeting.js` — which one-time greeting (New Year, January 1 to 3) is due: `greetingFor(now)` picks the occasion from the viewer's clock, `pendingGreeting(settings, now)` drops it when greetings are off or already seen. `SeasonalGreeting.svelte` (mounted once in `App.svelte`) shows it over any page for 7 seconds, never blocks input, and records `pi-web:v1:greetings:seen` on the server when it appears, so it does not replay in another browser. Out of season it makes no request. Live app only: exports never mount `<App>`. To add an occasion, add a row to `OCCASIONS` and its `greeting.<name>.*` strings
 - `web/src/shared/confirm-dialog.svelte.js` — `confirmDialog({ title, message, confirmLabel, danger })` resolves true/false; `ConfirmDialog.svelte` (mounted once in `App.svelte`) renders the request. Used for session, project and schedule delete and for fork-from-message. With `input` and `save` it asks for a text instead, as renaming a session does (`askAndRenameSession()`): it stays open until `save(text)` is done and shows its error, so that nothing typed is lost. Page shortcuts do not fire while it is open, and it is cancelled when another session or page opens. Nothing in the app calls the native `confirm()` or `prompt()`
-- `web/src/shared/keybindings.js` — remappable keyboard-action registry (default combos for global, navigation, and composer shortcuts); `keyboard-nav.js` and the session globals consume it
+- `web/src/shared/keybindings.js` — remappable keyboard-action registry (default combos for global, palette, navigation, and composer shortcuts); `keyboard-nav.js`, the session globals and the palette consume it
 - `web/src/shared/keyboard-nav.js` — vim-style j/k/gg/G navigation
-- `web/src/components/shared/CommandPalette.svelte` — shared ⌘K session search palette
+- `web/src/components/shared/CommandPalette.svelte` — shared ⌘K session search palette, also for [moving to a machine](machines.md#moving-between-machines) by its number
 
 ## On-screen Keyboard
 

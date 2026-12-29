@@ -4,6 +4,7 @@ import {
   defaultCombo,
   parseCombo,
   comboMatchesEvent,
+  commandDigit,
   expectedEventKey,
   matchesAction,
 } from './keybindings.js';
@@ -85,6 +86,21 @@ describe('comboMatchesEvent', () => {
     expect(comboMatchesEvent('mod+,', ev(',', { ctrlKey: true, shiftKey: true }))).toBe(true);
     // Letters and named keys still enforce Shift absence.
     expect(comboMatchesEvent('mod+k', ev('K', { metaKey: true, shiftKey: true }))).toBe(false);
+  });
+});
+
+describe('commandDigit', () => {
+  it.each([
+    ['⌘1', ev('1', { metaKey: true }), 1],
+    ['Ctrl+9', ev('9', { ctrlKey: true }), 9],
+    ['⌘ with the 1 key on AZERTY', ev('&', { metaKey: true, code: 'Digit1' }), 1],
+    ['⌘0', ev('0', { metaKey: true, code: 'Digit0' }), 0],
+    ['a bare 1', ev('1'), 0],
+    ['⌘⇧3, a macOS screenshot', ev('3', { metaKey: true, shiftKey: true, code: 'Digit3' }), 0],
+    ['AltGr+2 on Windows', ev('²', { ctrlKey: true, altKey: true, code: 'Digit2' }), 0],
+    ['⌘A', ev('a', { metaKey: true, code: 'KeyA' }), 0],
+  ])('%s', (_name, event, digit) => {
+    expect(commandDigit(event)).toBe(digit);
   });
 });
 

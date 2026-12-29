@@ -17,12 +17,15 @@
   import MachineOptionsSettings from './MachineOptionsSettings.svelte';
   import McpServersSettings from './McpServersSettings.svelte';
   import SessionTitleSettings from './SessionTitleSettings.svelte';
+  import DiffReviewSettings from './DiffReviewSettings.svelte';
 
   let { section, machine, settings, onSave, onSaved } = $props();
 
   const { id, current } = untrack(() => machine);
   const name = $derived(machine.name);
-  const usesSettings = untrack(() => section === 'sessionTitles' || section === 'machineOptions');
+  const usesSettings = untrack(() =>
+    ['sessionTitles', 'diffReview', 'machineOptions'].includes(section),
+  );
   let mounted = true;
   $effect(() => () => (mounted = false));
   const savedHere = () => mounted && onSaved();
@@ -102,6 +105,8 @@
     <McpServersSettings machineId={id} machineName={name} onSaved={savedHere} />
   {:else if section === 'sessionTitles'}
     <SessionTitleSettings {...form} machineId={id} />
+  {:else if section === 'diffReview'}
+    <DiffReviewSettings {...form} machineId={id} />
   {:else if section === 'machineOptions'}
     <MachineOptionsSettings {...form} />
   {/if}

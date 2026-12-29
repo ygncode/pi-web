@@ -9,6 +9,7 @@ import * as sidebarApi from './ui/sidebar.js';
 import { openSessionPalette } from '../shared/command-palette-runtime.js';
 import { setupKeyboardNav } from '../shared/keyboard-nav.js';
 import { pageUrl } from '../shared/machine.js';
+import { currentMachineName } from '../shared/machines-store.svelte.js';
 import { navigate } from '../shared/navigation.js';
 import { confirmRequest } from '../shared/confirm-dialog.svelte.js';
 import { matchesAction } from '../shared/keybindings.js';
@@ -40,7 +41,12 @@ export function setupSessionGlobals({ windowImpl, documentImpl, sessionId, machi
     const { detail } = event;
     if (detail.sessionId !== sessionId || detail.machineId !== machineId) return;
     if (detail.noResponse) return;
-    doneNotifier.notifyDone({ documentImpl, windowImpl: target });
+    doneNotifier.notifyDone({
+      documentImpl,
+      windowImpl: target,
+      machineId,
+      machineName: currentMachineName(machineId),
+    });
   });
 
   cleanups.push(

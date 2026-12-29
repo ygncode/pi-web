@@ -268,6 +268,20 @@ export default {
   'diff.finishDrafts': 'សូមរក្សាទុក ឬបោះបង់មតិយោបល់ព្រាង មុនពេលដាក់ស្នើការត្រួតពិនិត្យរបស់អ្នក។',
   'diff.savedComments': 'មតិយោបល់ដែលបានរក្សាទុក ({count})',
   'diff.truncated': 'Diff ធំពេក មិនអាចបង្ហាញឯកសារដែលបានផ្លាស់ប្ដូរទាំងអស់បានទេ។',
+  'diff.explainFile': 'ពន្យល់ឯកសារ',
+  'diff.explainLines': 'ពន្យល់បន្ទាត់ដែលបានសម្គាល់',
+  'diff.explainHint':
+    'សម្គាល់លេខបន្ទាត់ ដើម្បីពន្យល់ផ្នែកណាមួយនៃឯកសារ។ ការពន្យល់នឹងផ្ញើកូដទៅម៉ូដែល។',
+  'diff.explanation': 'ការពន្យល់',
+  'diff.lineExplanation': 'ការពន្យល់អំពីបន្ទាត់ដែលបានសម្គាល់',
+  'diff.explaining': 'កំពុងសួរម៉ូដែល…',
+  'diff.explainTooLarge':
+    'កូដច្រើនពេក មិនអាចពន្យល់ក្នុងពេលតែមួយបានទេ។ សូមសម្គាល់បន្ទាត់ឱ្យតិចជាងនេះ រួចព្យាយាមម្ដងទៀត។',
+  'diff.explainUnavailable': 'ផ្នែកដែលបានជ្រើសនេះគ្មានអត្ថបទ ឬឯកសារអាចមានព័ត៌មានសម្ងាត់។',
+  'diff.showExplanation': 'បង្ហាញការពន្យល់',
+  'diff.explainFailed':
+    'មិនអាចទទួលបានការពន្យល់ទេ។ អ្នកអាចព្យាយាមម្ដងទៀត ឬប្ដូរម៉ូដែលនៅក្នុងការកំណត់។',
+  'diff.explanationStale': 'Diff បានផ្លាស់ប្ដូរ តាំងពីពេលបង្កើតការពន្យល់នេះ។',
   'diff.collapseAll': 'បង្រួមទាំងអស់',
   'diff.expandAll': 'ពង្រីកទាំងអស់',
   'diff.collapseFile': 'បង្រួមឯកសារ',
@@ -638,6 +652,11 @@ export default {
   'settings.showBtw': 'បង្ហាញការជជែក btw ក្នុងបញ្ជី',
   'settings.showBtwHint': 'រួមបញ្ចូលការជជែកព្រាង btw ប្រើម្ដងក្នុងបញ្ជីវគ្គ។ លាក់តាមលំនាំដើម។',
 
+  'settings.diffReview': 'ការត្រួតពិនិត្យ diff',
+  'settings.explanationModel': 'ម៉ូដែលសម្រាប់ការពន្យល់',
+  'settings.explanationModelHint':
+    'មុខងារពន្យល់ផ្ញើតែការផ្លាស់ប្ដូរដែលបង្ហាញ ឬបន្ទាត់ដែលបានសម្គាល់ប៉ុណ្ណោះ នៅពេលអ្នកស្នើសុំ។ វាមិនដែលផ្ញើការជជែករបស់អ្នកឡើយ។',
+  'settings.explanationChatModel': 'ម៉ូដែលជជែក',
   'settings.sessionTitles': 'ចំណងជើងវគ្គ',
   'settings.autoTitle': 'បង្កើតចំណងជើងស្វ័យប្រវត្តិ',
   'settings.autoTitleHint': 'អនុញ្ញាតឱ្យ pi-web ដាក់ឈ្មោះវគ្គស្វ័យប្រវត្តិពីសារដំបូង។',
@@ -707,6 +726,8 @@ export default {
   'settings.notifications': 'ការជូនដំណឹង',
   'settings.notifyReady': 'ជូនដំណឹងពេលការឆ្លើយតបរួចរាល់',
   'settings.notifyReadyHint': 'ចាក់សំឡេង និងបង្ហាញការជូនដំណឹងពេលការជជែកបញ្ចប់។',
+  'settings.notifyAllMachines':
+    'គ្របដណ្ដប់ម៉ាស៊ីនទាំងអស់របស់អ្នក។ ការជូនដំណឹងពីម៉ាស៊ីនផ្សេងទៀតនឹងបង្ហាញឈ្មោះម៉ាស៊ីននោះ។',
   'settings.doneSound': 'សំឡេងបញ្ចប់',
   'settings.doneSoundHint': 'សំឡេងដែលចាក់ពេលការឆ្លើយតបរួចរាល់។',
 
@@ -837,6 +858,7 @@ export default {
   'shortcuts.scrollBottom': 'រំកិលទៅក្រោមគេ',
   'shortcuts.noteOutsideInput': 'ក្រៅប្រអប់បញ្ចូល',
   'shortcuts.noteInsideInput': 'ក្នុងប្រអប់បញ្ចូល',
+  'shortcuts.noteInSearch': 'ក្នុងការស្វែងរកវគ្គ',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'បង្កើត PR',

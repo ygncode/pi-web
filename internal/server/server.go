@@ -99,6 +99,8 @@ type Server struct {
 	lastStatusRead        map[string]sessionStatusFile // last complete session-status file per session
 	statusReadMu          sync.Mutex
 	push                  *PushManager
+	runEnds               *runEnds
+	machinePushChange     chan struct{} // buffered by one, see machinePushesChanged
 	stopCh                chan struct{}
 	stopOnce              sync.Once
 	wg                    sync.WaitGroup
@@ -199,6 +201,8 @@ func New(deps Deps) (*Server, error) {
 		renderAppShell:        deps.RenderAppShell,
 		models:                deps.Models,
 		lastKnown:             make(map[string]struct{}),
+		runEnds:               newRunEnds(now),
+		machinePushChange:     make(chan struct{}, 1),
 		stopCh:                make(chan struct{}),
 		taskCtx:               taskCtx,
 		taskCancel:            taskCancel,
@@ -244,6 +248,7 @@ func New(deps Deps) (*Server, error) {
 		fmt.Fprintf(os.Stderr, "push notifications unavailable: %v\n", err)
 	} else {
 		s.push = pm
+		pm.onChange = s.machinePushesChanged
 	}
 	s.watchFiles()
 	if err := s.startSessionStatusWatcher(); err != nil {
@@ -264,6 +269,9 @@ func New(deps Deps) (*Server, error) {
 		// when nobody has the session open in a browser. Stop in Shutdown.
 		s.queueDrainer = newQueueDrainer(s)
 		s.queueDrainer.start()
+		if s.push != nil {
+			s.startTask(s.followMachineRuns)
+		}
 	}
 	return s, nil
 }
@@ -427,6 +435,7 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("/api/extension-status/dismiss", s.auth.Wrap(s.handleDismissExtensionStatus))
 	mux.HandleFunc("/api/commands", s.auth.Wrap(s.handleCommands))
 	mux.HandleFunc("/events", s.auth.Wrap(s.endingStream(s.handleEvents)))
+	mux.HandleFunc(runEndsPath, s.auth.Wrap(s.endingStream(s.handleRunEnds)))
 	mux.HandleFunc("/api/new-session", s.auth.Wrap(s.handleNewSession))
 	mux.HandleFunc("/api/fork-session", s.auth.Wrap(s.handleApiForkSession))
 	mux.HandleFunc("/api/clone-session", s.auth.Wrap(s.handleApiCloneSession))
@@ -439,6 +448,7 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("/api/git/info", s.auth.Wrap(s.handleGitInfo))
 	mux.HandleFunc("/api/git/rename-branch", s.auth.Wrap(s.handleGitRenameBranch))
 	mux.HandleFunc("/api/git/diff", s.auth.Wrap(s.handleGitDiff))
+	mux.HandleFunc("/api/diff/explain", s.auth.Wrap(s.handleDiffExplain))
 	mux.HandleFunc("/api/diff/reviews", s.auth.Wrap(s.handleReviewComments))
 	mux.HandleFunc("/api/scratchpad", s.getPostHandler(s.handleGetScratchpad, s.handleSaveScratchpad))
 	mux.HandleFunc("/api/chat/queue", s.auth.Wrap(s.handleChatQueue))

@@ -61,6 +61,34 @@ describe('notifyDone — app badge', () => {
   });
 });
 
+describe('notifyDone — desktop notification', () => {
+  function shown(options) {
+    const Notification = vi.fn(function () {});
+    Notification.permission = 'granted';
+    notifyDone({
+      windowImpl: { Notification, navigator: {} },
+      documentImpl: { hidden: true },
+      storage: makeStorage(true),
+      ...options,
+    });
+    const [title, { body, tag }] = Notification.mock.calls[0];
+    return { title, body, tag };
+  }
+
+  it('says the same as the push for the same run', () => {
+    expect(shown({})).toEqual({
+      title: 'pi session',
+      body: 'Response ready',
+      tag: 'pi-session-done',
+    });
+    expect(shown({ machineId: 'pirc', machineName: 'Office PC' })).toEqual({
+      title: 'pi session',
+      body: 'Response ready on Office PC',
+      tag: 'pi-session-done-pirc',
+    });
+  });
+});
+
 describe('clearAppBadge', () => {
   it('calls navigator.clearAppBadge', () => {
     const { windowImpl, badge } = makeWindow();

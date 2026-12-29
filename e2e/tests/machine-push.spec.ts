@@ -1,0 +1,92 @@
+import { randomUUID } from "node:crypto";
+import { collapseScratchpad, expect, test } from "../lib/test";
+import { releaseRun } from "../lib/chat";
+import {
+  addRemote,
+  api,
+  HUB_TOKEN,
+  REMOTE_ENV,
+  REMOTE_ID,
+  REMOTE_TOKEN,
+  removeTwoMachines,
+  seedSession,
+  signIn,
+  startRun,
+  startTwoMachines,
+  unavailable,
+  type TwoMachines,
+} from "../lib/machines";
+import { PushService } from "../lib/push-service";
+import { launchServer, stopServerAndWait } from "../lib/server";
+import { realWorkingDir } from "../lib/sessions";
+
+// The device is subscribed with the hub only. No page is open while the runs end.
+
+test.describe("notifications from several machines", () => {
+  test.skip(process.platform !== "linux", "Go takes the push service's certificate only on Linux");
+  test.describe.configure({ timeout: 90_000 });
+
+  let machines: TwoMachines | undefined;
+  let push: PushService;
+  let id: string; // the same session id on both machines
+
+  test.beforeEach(async ({}, testInfo) => {
+    const cwd = realWorkingDir();
+    id = `push-${randomUUID()}.jsonl`;
+    push = await PushService.start(`push-${testInfo.workerIndex}`);
+    machines = await startTwoMachines(
+      `push-${testInfo.workerIndex}`,
+      {
+        hub: (dir) => seedSession(dir, id, cwd, "Session on the hub"),
+        remote: (dir) => seedSession(dir, id, cwd, "Session on the remote"),
+      },
+      { hub: push.env },
+    );
+    const saved = await api(machines.hub, HUB_TOKEN, "/api/push/subscribe", {
+      body: push.subscription,
+    });
+    expect(saved.ok).toBe(true);
+    await addRemote(machines);
+  });
+
+  test.afterEach(async () => {
+    await removeTwoMachines(machines);
+    push?.close();
+  });
+
+  test("a run that ends on a machine leads to its session there", async ({ page }) => {
+    const { hub, remote } = machines!;
+    const ready = {
+      type: "session-done",
+      machine: REMOTE_ID,
+      url: `/m/${REMOTE_ID}/session?id=${id}`,
+      title: "pi session",
+      body: `Response ready on ${REMOTE_ID}`,
+    };
+    await startRun(remote, REMOTE_TOKEN, id, "on the remote [[steps:1:held]]");
+    await startRun(hub, HUB_TOKEN, id, "on the hub");
+    await expect
+      .poll(() => push.received)
+      .toEqual([
+        { type: "session-done", sessionId: id, title: "pi session", body: "Response ready" },
+      ]);
+    releaseRun(id);
+    await expect.poll(() => push.received.slice(1)).toEqual([ready]);
+
+    await stopServerAndWait(remote);
+    await signIn(page, hub);
+    await collapseScratchpad(page);
+    await page.goto(hub.baseURL + push.received[1].url);
+    await expect(unavailable(page, "machine_offline")).toBeVisible();
+    machines!.remote = await launchServer(remote.agentDir, Number(new URL(remote.baseURL).port), {
+      token: REMOTE_TOKEN,
+      env: REMOTE_ENV,
+    });
+    await expect(page.locator("#messages")).toContainText("Session on the remote");
+    await expect(page.locator("#messages")).not.toContainText("Session on the hub");
+
+    // The restart itself is no reason for a notification; the next run is.
+    await startRun(machines!.remote, REMOTE_TOKEN, id, "after the restart");
+    await expect.poll(() => push.received.slice(2)).toEqual([ready]);
+  });
+});

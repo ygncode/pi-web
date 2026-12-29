@@ -44,6 +44,21 @@
     };
   }
 
+  // A shortcut closes the palette, and choosing a machine even removes it, while the
+  // key may still be held. Its repeats would then reach the browser, where ⌘1 is the
+  // first tab.
+  function ignoreRepeatsOfHeldKey() {
+    const onKeydown = (event) => {
+      if (!event.repeat) {
+        window.removeEventListener('keydown', onKeydown, true);
+        return;
+      }
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    };
+    window.addEventListener('keydown', onKeydown, true);
+  }
+
   export function defaultSessionPaletteCwd() {
     try {
       const preload = getSessionRuntime().model;
@@ -64,13 +79,14 @@
   } from '../../shared/command-palette-runtime.js';
   import { icon, X } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
+  import { commandDigit, isMac, matchesAction } from '../../shared/keybindings.js';
   import { handleNavClick, navigate as spaNavigate } from '../../shared/navigation.js';
   import { createStatusEvents } from '../../shared/status-events.js';
   import { machineSessions } from '../../index/machine-sessions.svelte.js';
   import { matchesSessionQuery } from '../../index/session-index.svelte.js';
   import { otherMachines, showsAllMachines } from '../../index/other-machines.svelte.js';
   import { getSpinnerConfig } from '../../session/live/chat-preview.js';
-  import { refreshMachines } from '../../shared/machines-store.svelte.js';
+  import { addMachineSheet, refreshMachines } from '../../shared/machines-store.svelte.js';
   import {
     hasSeveralMachines,
     machineEntries,
@@ -78,6 +94,9 @@
     machineStatusLabel,
     prepareMachine,
   } from '../machines/machine-entries.js';
+
+  const HINT_DELAY_MS = 400;
+  const COMMAND_KEY = isMac ? 'Meta' : 'Control';
 
   let {
     limit = 8,
@@ -102,6 +121,8 @@
   let cwd = $state('');
   // By key, so a live update never moves the selection to another result.
   let selectedKey = $state('');
+  let commandKeyHeld = $state(false);
+  let showsKeys = $state(false);
   let spinnerChar = $state('');
   let spinnerStyle = $state('');
   let spinnerTimer = null;
@@ -151,6 +172,15 @@
   const selectedIndex = $derived(resultKeys.indexOf(selectedKey));
   const effectiveRunningSessionIds = $derived(runningSessionIds || observedRunningSessionIds);
 
+  $effect(() => {
+    if (!open || !commandKeyHeld) return;
+    const timer = setTimeout(() => (showsKeys = true), HINT_DELAY_MS);
+    return () => {
+      clearTimeout(timer);
+      showsKeys = false;
+    };
+  });
+
   function machineKey({ id }) {
     return `machine:${id}`;
   }
@@ -198,6 +228,11 @@
     document.getElementById('newSessionBtn')?.click?.();
   }
 
+  function addMachine() {
+    close();
+    addMachineSheet.open = true;
+  }
+
   async function openPalette() {
     if (open) return;
     onOpen?.();
@@ -232,7 +267,23 @@
   }
 
   function handleKeydown(e) {
+    // Alt too: AltGr arrives as Ctrl+Alt on Windows.
+    commandKeyHeld =
+      !e.altKey && (e.key === COMMAND_KEY || (commandKeyHeld && (e.metaKey || e.ctrlKey)));
     if (!open) return;
+    const machine = visibleMachines[commandDigit(e) - 1];
+    if (machine) {
+      e.preventDefault();
+      ignoreRepeatsOfHeldKey();
+      resultButtons[resultKeys.indexOf(machineKey(machine))].click();
+      return;
+    }
+    if (hasSeveralMachines() && matchesAction('add-machine', e)) {
+      e.preventDefault();
+      ignoreRepeatsOfHeldKey();
+      addMachine();
+      return;
+    }
     const active = document.activeElement;
     const shouldHandle =
       !active ||
@@ -298,11 +349,19 @@
     window.__piSessionPalette = api;
     if (typeof previousOpenBridge !== 'function') window.__piOpenSessionPalette = openBridge;
     const keydown = (e) => handleKeydown(e);
+    const keyup = (e) => {
+      if (e.key === COMMAND_KEY) commandKeyHeld = false;
+    };
+    const blur = () => (commandKeyHeld = false);
     window.addEventListener('keydown', keydown);
+    window.addEventListener('keyup', keyup);
+    window.addEventListener('blur', blur);
     return () => {
       stopSpinner();
       statusEvents?.cleanup();
       window.removeEventListener('keydown', keydown);
+      window.removeEventListener('keyup', keyup);
+      window.removeEventListener('blur', blur);
       if (getSessionPaletteApi() === api) setSessionPaletteApi(previousApi);
       if (window.__piSessionPalette === api) delete window.__piSessionPalette;
       if (window.__piOpenSessionPalette === openBridge) delete window.__piOpenSessionPalette;
@@ -395,7 +454,7 @@
     </div>
     {#if visibleMachines.length > 0}
       <div class="palette-section-title">{t('machines.switch')}</div>
-      <div class="palette-machines">
+      <div class="palette-machines" class:palette-machines--keys={showsKeys}>
         {#each visibleMachines as machine, i (machine.id)}
           {@const position = visibleSessions.length + i}
           <a
@@ -403,6 +462,7 @@
             class:palette-result--selected={position === selectedIndex}
             href={pageUrl('/?newest', machine.id)}
             data-palette-machine={machine.id}
+            aria-keyshortcuts={i < 9 ? `${COMMAND_KEY}+${i + 1}` : undefined}
             bind:this={resultButtons[position]}
             onclick={(event) => {
               close();
@@ -413,7 +473,14 @@
           >
             <span class="machine-dot" data-status={machine.status}></span>
             <span class="palette-result-title">{machine.name}</span>
-            <span class="machine-menu-status">{machineStatusLabel(machine.status)}</span>
+            <span class="palette-machine-end">
+              {#if i < 9}
+                <kbd class="shortcuts-kbd palette-key" aria-hidden="true"
+                  >{isMac ? '⌘' : 'Ctrl+'}{i + 1}</kbd
+                >
+              {/if}
+              <span class="machine-menu-status">{machineStatusLabel(machine.status)}</span>
+            </span>
           </a>
         {/each}
       </div>
@@ -422,5 +489,19 @@
     <button class="palette-action" type="button" data-new-session-btn onclick={startNewSession}
       >{t('palette.newSession')}</button
     >
+    {#if hasSeveralMachines()}
+      <button
+        class="palette-action"
+        type="button"
+        data-palette-add-machine
+        aria-keyshortcuts={`${COMMAND_KEY}+Shift+K`}
+        onclick={addMachine}
+      >
+        <span>{t('machines.add')}…</span>
+        <kbd class="shortcuts-kbd palette-key" aria-hidden="true"
+          >{isMac ? '⌘⇧K' : 'Ctrl+Shift+K'}</kbd
+        >
+      </button>
+    {/if}
   </div>
 </div>

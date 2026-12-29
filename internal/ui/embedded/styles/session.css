@@ -2662,6 +2662,7 @@
     /* The machine button ends the row, just before the settings gear or the
        page buttons. When they do not fit, mostly the count gives way. */
     .tree-status:has(> .session-header-machine) {
+      position: relative;
       gap: 8px;
     }
     .tree-status:has(> .session-header-machine) > span:first-child {
@@ -3097,9 +3098,6 @@
       flex-shrink: 0;
     }
 
-    /* The menu can be wider than the sidebar; keep it above the content. */
-    #sidebar:has(.machine-menu) { z-index: 102; }
-
     /* Any status but ready is also shown in words, so colour is never the only cue. */
     .machine-dot {
       width: 7px;
@@ -3113,10 +3111,15 @@
       background: var(--warning);
     }
 
-    /* Opaque, because it can lie over the conversation. */
+    /* Placed from the bottom row, so that it never leaves the sidebar. In a wide
+       sidebar it stays at the right, where its button is. */
     .machine-menu {
-      min-width: 230px;
-      max-width: min(340px, calc(100vw - 16px));
+      position: absolute;
+      right: 8px;
+      bottom: calc(100% + 4px);
+      left: 8px;
+      max-width: 384px;
+      margin-left: auto;
       overflow-y: auto;
       background: var(--pi-menu-bg);
     }
@@ -3132,15 +3135,24 @@
       display: inline-flex;
       flex-shrink: 0;
     }
-    .machine-menu-name {
+    /* A status that leaves the name too little room goes below it. */
+    .machine-menu-text {
       min-width: 0;
       flex: 1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      column-gap: 9px;
+    }
+    .machine-menu-name {
+      min-width: 0;
+      flex: 1 1 84px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
     .machine-menu-status {
-      flex-shrink: 0;
+      max-width: 100%;
       color: var(--pi-menu-muted-color);
       font-size: 11px;
     }
@@ -6918,6 +6930,47 @@
         min-height: 44px;
         align-content: center;
       }
+    }
+    .diff-explain-actions,
+    .diff-explanation {
+      flex: none;
+      padding: 8px 16px;
+      border-bottom: 1px solid var(--dim);
+      color: var(--text-soft);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .diff-explain-actions,
+    .diff-explanation-heading {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .diff-explanation {
+      max-height: 34%;
+      overflow-y: auto;
+      background: var(--surface-2);
+      overflow-wrap: anywhere;
+    }
+    .diff-explanation strong { color: var(--text); }
+    .diff-explanation header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+    }
+    .diff-explanation p { margin: 8px 0 0; }
+    .diff-explanation-text { white-space: pre-wrap; max-width: 75ch; }
+    .diff-explanation-stale { font-weight: 600; }
+    .diff-explanation-error {
+      border-inline-start: 2px solid var(--danger);
+      padding-inline-start: 8px;
+      color: var(--text);
+      font-weight: 600;
+    }
+    @media (pointer: coarse) {
+      :is(.diff-explain-actions, .diff-explanation) button { min-height: 44px; }
     }
     .diff-main[hidden],
     .diff-codeview[hidden] {

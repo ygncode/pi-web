@@ -57,8 +57,21 @@ test.describe("the machine button", () => {
     await expect(page.locator("#messages")).toContainText("Written on the hub");
   }
 
-  async function expectMenuOnScreen(page: Page) {
+  async function expectMenuInSidebar(page: Page) {
     await expect(menu(page)).toBeInViewport({ ratio: 0.99 });
+    const box = (await menu(page).boundingBox())!;
+    const sidebar = (await page.locator("#sidebar").boundingBox())!;
+    const button = (await switcher(page).boundingBox())!;
+    const right = sidebar.x + sidebar.width - (box.x + box.width);
+    expect(right).toBeGreaterThanOrEqual(8);
+    expect(right).toBeLessThanOrEqual(9.5); // with the sidebar's border
+    expect(box.x - sidebar.x).toBeGreaterThanOrEqual(8);
+    expect(box.y - sidebar.y).toBeGreaterThanOrEqual(7.5);
+    // Just above its button.
+    expect(box.x).toBeLessThan(button.x + button.width);
+    expect(button.y - (box.y + box.height)).toBeGreaterThanOrEqual(0);
+    expect(button.y - (box.y + box.height)).toBeLessThanOrEqual(20);
+    expect(await menu(page).evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
     // Nothing covers it either.
     for (const item of await menu(page).locator('[role^="menuitem"]').all()) {
       await item.click({ trial: true });
@@ -76,7 +89,7 @@ test.describe("the machine button", () => {
     expect(Math.abs(middle(button) - middle(settings))).toBeLessThanOrEqual(1);
 
     await switcher(page).click();
-    await expectMenuOnScreen(page);
+    await expectMenuInSidebar(page);
     await page.keyboard.press("Escape");
     await expect(switcher(page)).toBeFocused();
     await page.keyboard.press("Enter");
@@ -88,7 +101,7 @@ test.describe("the machine button", () => {
     for (const tab of ["Sessions", "Outline"]) {
       await page.getByRole("tab", { name: tab }).click();
       await switcher(page).click();
-      await expectMenuOnScreen(page);
+      await expectMenuInSidebar(page);
       await page.keyboard.press("Escape");
     }
   });
@@ -149,7 +162,7 @@ test.describe("the machine button", () => {
     await expect(page.locator("#sidebar-overlay")).toBeHidden();
     await expect(inHeader(page)).toHaveCount(0);
     await openMachineMenu(page);
-    await expectMenuOnScreen(page);
+    await expectMenuInSidebar(page);
     await machineOption(page, "").click();
     await expect(page.locator("#messages")).toContainText("Written on the hub");
 
@@ -185,6 +198,50 @@ test.describe("the machine button", () => {
     await session.release();
   });
 
+  for (const locale of ["de", "my"]) {
+    test(`its menu stays in the sidebar with long names and statuses (${locale})`, async ({ page }) => {
+      const saved = await api(machines.hub, HUB_TOKEN, "/api/settings", {
+        body: { settings: { "pi-web:v1:locale": locale } },
+      });
+      expect(saved.ok, await saved.text()).toBe(true);
+      await page.route(
+        (url) => url.pathname === "/api/machines",
+        async (route) => {
+          const response = await route.fetch();
+          const list = await response.json();
+          const [remote] = list.machines;
+          list.machines = ["ready", "offline", "unauthorized", "outdated", "pi_not_ready"].map(
+            (status) => ({ ...remote, id: status, name: `${LONG_NAME}-${status}`, status }),
+          );
+          await route.fulfill({ response, json: list });
+        },
+      );
+      await openHub(page);
+      const isMobile = await isMobileLayout(page);
+      for (const width of isMobile ? [0] : [240, 840]) {
+        if (width) {
+          await page.evaluate((px) => localStorage.setItem("pi-share:v1:sidebar-width", `${px}`), width);
+          await page.reload();
+        }
+        await openMachineMenu(page);
+        await expectMenuInSidebar(page);
+        for (const status of await menu(page).locator(".machine-menu-status").all()) {
+          expect(await status.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+        }
+        for (const name of await menu(page).locator(".machine-menu-name").all()) {
+          expect((await name.boundingBox())!.width).toBeGreaterThanOrEqual(80);
+        }
+        await page.keyboard.press("Escape");
+      }
+
+      // A low window: the menu scrolls.
+      await page.setViewportSize({ width: page.viewportSize()!.width, height: 320 });
+      await openMachineMenu(page);
+      await expectMenuInSidebar(page);
+      expect(await menu(page).evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+    });
+  }
+
   test("a long name, many machines and a narrow sidebar fit", async ({ page }) => {
     for (let i = 0; i < 14; i++) {
       const saved = await api(machines.hub, HUB_TOKEN, "/api/machines", {
@@ -208,6 +265,6 @@ test.describe("the machine button", () => {
     expect(await row.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
     await expect(gear(page)).toBeInViewport({ ratio: 0.99 });
     await switcher(page).click();
-    await expectMenuOnScreen(page);
+    await expectMenuInSidebar(page);
   });
 });
