@@ -9,6 +9,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"pi-web/internal/process"
 )
 
 // Command is the only way pi-web runs git. A project's own settings can name
@@ -74,8 +76,9 @@ func command(ctx context.Context, dir string, settings []setting, args ...string
 	cmd := exec.CommandContext(ctx, "git", append(options, args...)...)
 	cmd.Dir = dir
 	cmd.Env = env
-	// git for a submodule can outlive the one that was stopped, and hold its output open.
-	cmd.WaitDelay = 200 * time.Millisecond
+	// git starts itself again for each submodule. Those would go on after a time limit.
+	process.KillWithChildren(cmd)
+	cmd.WaitDelay = 2 * time.Second
 	return cmd
 }
 

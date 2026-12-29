@@ -2,10 +2,12 @@ package git
 
 import (
 	"cmp"
+	"context"
 	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -395,5 +397,36 @@ func TestCommandDoesNotStartWhenTheSettingsCannotBeRead(t *testing.T) {
 	cmd := Command(t.Context(), p.dir, "status")
 	if err := cmd.Run(); err == nil || cmd.Process != nil {
 		t.Errorf("git status started: %v", err)
+	}
+}
+
+func TestTimeLimitAlsoEndsWhatGitStarted(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("taskkill may not find what a shell of Git for Windows started")
+	}
+	p := newProject(t)
+	started, late := filepath.Join(p.runs, "started"), filepath.Join(p.runs, "late")
+	p.git("config", "--global", "filter.own.clean", "touch '"+started+"'; sleep 1; touch '"+late+"'; cat")
+	p.write(".gitattributes", "*.txt filter=own\n")
+	p.write("f.txt", "two\n")
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	done := make(chan error, 1)
+	go func() { done <- Command(ctx, p.dir, "diff", "HEAD").Run() }()
+	for deadline := time.Now().Add(10 * time.Second); ; time.Sleep(10 * time.Millisecond) {
+		if _, err := os.Stat(started); err == nil {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("the filter did not start")
+		}
+	}
+	cancel()
+	if err := <-done; err == nil {
+		t.Error("git was not stopped")
+	}
+	time.Sleep(1500 * time.Millisecond)
+	if _, err := os.Stat(late); err == nil {
+		t.Error("the filter went on")
 	}
 }

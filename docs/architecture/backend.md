@@ -608,6 +608,7 @@ Status changes are broadcast as SSE `status-delta` events to `__all__` subscribe
 - **Git LFS** works when it is installed for the user or for the repository with its usual commands. LFS extensions that a repository names turn LFS off for it.
 - A file under a repository's own filter is compared unfiltered, so it can show as changed when it is not.
 - Renaming a branch runs no hooks either.
+- At a time limit git ends with everything it started: it runs itself again for each submodule, and one can lead back to its project.
 - `gh pr view` runs git itself, but only to read settings and remotes.
 - **It needs git 2.26** (2020) for Diff and the list of changes: an older git cannot say which settings are the repository's own. These then fail instead of running something. The branch name still works.
 
