@@ -77,6 +77,7 @@ pi-web is a local HTTP server that lets you browse and interact with your pi cod
 │   /api/push/{vapid,subscribe,unsubscribe}  (web-push, optional)         │
 │   /api/{version,check-update,update,restart} (self-update, optional)    │
 │   GET  /metrics / /api/metrics → worker metrics dashboard (gopsutil)    │
+│   GET/POST /api/previews → previews of running apps (file)                │
 │   /api/machines, /api/machine-info, /m/<id>/… → other machines (proxy)   │
 │   PWA: /manifest.webmanifest, /sw.js, /icon.svg, /cat.webm, …           │
 │   GET  /static/…      →  embedded Vite assets                            │
@@ -146,6 +147,7 @@ name, while pi-web itself continues listening only on localhost.
     ├── pi-web-state.json       ← regular server state + lock
     ├── pi-web-state-dev.json   ← development state + lock (while running)
     ├── session-key             ← signs the browsers' session cookies, mode 0600 (with a token)
+    ├── previews.json           ← open previews of running apps and their ports, mode 0600 (once used)
     ├── machines.json           ← other machines and their tokens, mode 0600 (when added)
     ├── custom-themes.css       ← optional legacy "Custom" theme
     ├── themes/<name>.css       ← user themes, one file each

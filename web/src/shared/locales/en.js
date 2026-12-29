@@ -612,6 +612,27 @@ export default {
   'settings.catSleep': 'Sleep reminder (minutes)',
   'settings.catSleepHint': 'How long the sleepy cat stays before locking.',
 
+  'previews.title': 'Preview',
+  'previews.name': 'Preview of running apps',
+  'previews.hint':
+    'Open an app that runs on the same computer as pi-web, such as a dev server, in your browser.',
+  'previews.access':
+    'It opens on all your devices, but only inside your Tailscale network and only when signed in to pi-web.',
+  'previews.localOnly':
+    'It opens only on that computer. Your other devices need Tailscale and an access token.',
+  'previews.openNow': 'Open now',
+  'previews.empty': 'No preview yet. Enter the port your app runs on.',
+  'previews.port': 'Port',
+  'previews.add': 'Add',
+  'previews.untitled': 'App on port {port}',
+  'previews.running': 'Running on port {port}',
+  'previews.stopped': 'Not running, port {port}',
+  'previews.open': 'Open',
+  'previews.openNamed': 'Open {name}',
+  'previews.close': 'Close',
+  'previews.closeNamed': 'Close {name}',
+  'previews.closeAll': 'Close all',
+
   'settings.mcpServers': 'MCP Servers',
   'settings.mcpIntro':
     'Model Context Protocol servers give pi extra tools. These are your user-level servers, available in every project.',

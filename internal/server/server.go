@@ -21,6 +21,7 @@ import (
 	"pi-web/internal/auth"
 	"pi-web/internal/chatqueue"
 	"pi-web/internal/machines"
+	"pi-web/internal/preview"
 	"pi-web/internal/render"
 	"pi-web/internal/rpc"
 	"pi-web/internal/schedules"
@@ -113,7 +114,8 @@ type Server struct {
 	machines              *machines.Registry
 	tailscaleDNS          func(ctx context.Context) (string, error)
 	tailscaleName         atomic.Pointer[string] // first label of tailscaleDNS, once known
-	piReady               atomic.Bool            // last answer of hasUsableModel
+	previews              *preview.Manager
+	piReady               atomic.Bool // last answer of hasUsableModel
 	updater               *updater.Checker
 	runInstall            func(ctx context.Context) error
 	runRestart            func() error
@@ -478,6 +480,7 @@ func (s *Server) registerWeb(mux *http.ServeMux) {
 	mux.HandleFunc("/api/machines/versions", s.auth.Wrap(s.handleMachineVersions))
 	mux.HandleFunc("/api/machines/update", s.auth.Wrap(s.handleMachineUpdate))
 	mux.HandleFunc("/api/machines/events", s.auth.Wrap(s.endingStream(s.handleMachineEvents)))
+	mux.HandleFunc("/api/previews", s.getPostHandler(s.handleGetPreviews, s.handleUpdatePreviews))
 	mux.HandleFunc("/metrics", s.auth.Wrap(s.handleMetricsPage))
 	s.registerPprof(mux)
 	if s.push != nil {

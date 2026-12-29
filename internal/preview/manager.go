@@ -19,10 +19,10 @@ import (
 	"time"
 )
 
-// The ports previews are served on, next to pi-web's default ports.
 const (
-	firstPort = 31420
-	lastPort  = 31519
+	// DefaultFirstPort is next to pi-web's own default ports.
+	DefaultFirstPort = 31420
+	portCount        = 100
 )
 
 var (
@@ -30,6 +30,8 @@ var (
 	ErrOwnPort   = errors.New("this port belongs to pi-web")
 	ErrNoPort    = errors.New("no free port for another preview")
 	ErrSwitchOff = errors.New("previews are turned off")
+	// ErrAddressTaken from Publish means that another port may work.
+	ErrAddressTaken = errors.New("this address belongs to another program")
 )
 
 // Preview is an app the user can open. AppPort identifies it: opening the same
@@ -39,7 +41,6 @@ type Preview struct {
 	Port      int    `json:"port"` // where the browser finds it
 	Title     string `json:"title"`
 	SessionID string `json:"sessionId"`
-	OpenedBy  string `json:"openedBy"` // "pi" or "user"
 	// URL is the address inside the tailnet, empty when it is only on this computer.
 	URL string `json:"url,omitempty"`
 }
@@ -47,6 +48,8 @@ type Preview struct {
 type Config struct {
 	// Path is the file that remembers previews over a restart; empty to forget.
 	Path string
+	// FirstPort is the first of the ports previews are served on.
+	FirstPort int
 	// OwnPorts are pi-web's own ports, which are never shown.
 	OwnPorts []int
 	// FrameAncestors are the origins of pi-web's pages.
@@ -80,6 +83,7 @@ type served struct {
 }
 
 type savedState struct {
+	On       bool        `json:"on"`
 	Previews []Preview   `json:"previews"`
 	Ports    map[int]int `json:"ports"`
 }
@@ -88,49 +92,52 @@ func NewManager(config Config) *Manager {
 	return &Manager{config: config, running: make(map[int]*served), ports: make(map[int]int)}
 }
 
-// SwitchOn allows previews and brings back those of the last run. One that
-// cannot come back is dropped and named in the error.
-func (m *Manager) SwitchOn(ctx context.Context) error {
+// Restore brings back the switch and the previews of the last run. A preview
+// that cannot come back is dropped and named in the error.
+func (m *Manager) Restore(ctx context.Context) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	if m.on {
-		return nil
-	}
-	m.on = true
 	state, err := m.load()
-	if err != nil {
+	if err != nil || !state.On {
 		return err
 	}
+	m.on = true
 	if state.Ports != nil {
 		m.ports = state.Ports
 	}
 	var failed []error
 	for _, preview := range state.Previews {
-		if _, err := m.start(ctx, preview); err != nil {
+		started, err := m.start(ctx, preview)
+		if err != nil {
 			failed = append(failed, fmt.Errorf("preview of port %d: %w", preview.AppPort, err))
 		}
-	}
-	return errors.Join(failed...)
-}
-
-// SwitchOff closes every preview and refuses new ones. It also takes back the
-// addresses of a run that ended without doing so.
-func (m *Manager) SwitchOff(ctx context.Context) error {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	state, loadErr := m.load()
-	errs := []error{loadErr}
-	for _, preview := range state.Previews {
-		if m.running[preview.AppPort] == nil {
-			errs = append(errs, m.unpublish(ctx, preview.Port))
+		// After a crash the old address may still lead to its port, which now
+		// belongs to another program.
+		if started.Port != preview.Port {
+			failed = append(failed, m.unpublish(ctx, preview.Port))
 		}
 	}
-	if m.ports = state.Ports; m.ports == nil {
-		m.ports = make(map[int]int)
+	return errors.Join(append(failed, m.save())...)
+}
+
+// Switch allows previews, or closes them all and refuses new ones.
+func (m *Manager) Switch(ctx context.Context, on bool) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.on = on
+	if on {
+		return m.save()
 	}
-	errs = append(errs, m.closeWhere(ctx, func(Preview) bool { return true }))
-	m.on = false
-	return errors.Join(errs...)
+	return errors.Join(m.closeWhere(ctx, func(Preview) bool { return true }), m.save())
+}
+
+// ReachesTailnet reports whether other devices can open previews.
+func (m *Manager) ReachesTailnet() bool { return m.config.Publish != nil }
+
+func (m *Manager) IsOn() bool {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.on
 }
 
 // Shutdown stops serving but remembers the previews for the next run.
@@ -152,7 +159,7 @@ func (m *Manager) Open(ctx context.Context, preview Preview) (Preview, error) {
 		return Preview{}, ErrSwitchOff
 	}
 	if s := m.running[preview.AppPort]; s != nil {
-		s.Title, s.SessionID, s.OpenedBy = preview.Title, preview.SessionID, preview.OpenedBy
+		s.Title, s.SessionID = preview.Title, preview.SessionID
 		return s.Preview, m.save()
 	}
 	opened, err := m.start(ctx, preview)
@@ -167,6 +174,12 @@ func (m *Manager) Close(ctx context.Context, appPort int) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	return m.closeWhere(ctx, func(p Preview) bool { return p.AppPort == appPort })
+}
+
+func (m *Manager) CloseAll(ctx context.Context) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.closeWhere(ctx, func(Preview) bool { return true })
 }
 
 func (m *Manager) CloseSession(ctx context.Context, sessionID string) error {
@@ -202,39 +215,34 @@ func (m *Manager) list() []Preview {
 
 func (m *Manager) closeWhere(ctx context.Context, matches func(Preview) bool) error {
 	var errs []error
+	closed := false
 	for _, s := range m.running {
 		if matches(s.Preview) {
+			closed = true
 			errs = append(errs, m.stop(ctx, s))
 		}
 	}
-	return errors.Join(append(errs, m.save())...)
+	if closed {
+		errs = append(errs, m.save())
+	}
+	return errors.Join(errs...)
 }
 
 func (m *Manager) start(ctx context.Context, preview Preview) (Preview, error) {
 	if preview.AppPort < 1 || preview.AppPort > 65535 {
 		return Preview{}, ErrBadPort
 	}
-	if slices.Contains(m.config.OwnPorts, preview.AppPort) || (preview.AppPort >= firstPort && preview.AppPort <= lastPort) {
+	if slices.Contains(m.config.OwnPorts, preview.AppPort) || m.servesOn(preview.AppPort) {
 		return Preview{}, ErrOwnPort
 	}
-	listener, port, err := m.listen(ctx, preview.AppPort)
+	listener, address, err := m.listen(ctx, preview.AppPort)
 	if err != nil {
 		return Preview{}, err
 	}
-	preview.Port, preview.URL = port, ""
+	port := listener.Addr().(*net.TCPAddr).Port
+	preview.Port, preview.URL = port, address
 	hosts := []string{"127.0.0.1:" + strconv.Itoa(port), "localhost:" + strconv.Itoa(port)}
-	if m.config.Publish != nil {
-		address, err := m.config.Publish(ctx, port)
-		if err != nil {
-			listener.Close()
-			return Preview{}, err
-		}
-		u, err := url.Parse(address)
-		if err != nil {
-			listener.Close()
-			return Preview{}, errors.Join(err, m.unpublish(ctx, port))
-		}
-		preview.URL = address
+	if u, err := url.Parse(address); err == nil && u.Host != "" {
 		hosts = append(hosts, u.Host)
 	}
 
@@ -251,18 +259,22 @@ func (m *Manager) start(ctx context.Context, preview Preview) (Preview, error) {
 	return preview, nil
 }
 
+func (m *Manager) servesOn(port int) bool {
+	return port >= m.config.FirstPort && port < m.config.FirstPort+portCount
+}
+
 // listen takes the port the app had before, or else one no app had, or else any
-// that is free.
-func (m *Manager) listen(ctx context.Context, appPort int) (net.Listener, int, error) {
+// that is free, and returns its address in the tailnet.
+func (m *Manager) listen(ctx context.Context, appPort int) (net.Listener, string, error) {
 	used := make(map[int]bool)
 	for _, port := range m.ports {
 		used[port] = true
 	}
 	var candidates, reused []int
-	if port, ok := m.ports[appPort]; ok && port >= firstPort && port <= lastPort {
+	if port, ok := m.ports[appPort]; ok && m.servesOn(port) {
 		candidates = append(candidates, port)
 	}
-	for port := firstPort; port <= lastPort; port++ {
+	for port := m.config.FirstPort; m.servesOn(port); port++ {
 		if used[port] {
 			reused = append(reused, port)
 		} else {
@@ -272,11 +284,22 @@ func (m *Manager) listen(ctx context.Context, appPort int) (net.Listener, int, e
 	for _, port := range append(candidates, reused...) {
 		var config net.ListenConfig
 		listener, err := config.Listen(ctx, "tcp", net.JoinHostPort("127.0.0.1", strconv.Itoa(port)))
+		if err != nil {
+			continue
+		}
+		if m.config.Publish == nil {
+			return listener, "", nil
+		}
+		address, err := m.config.Publish(ctx, port)
 		if err == nil {
-			return listener, port, nil
+			return listener, address, nil
+		}
+		listener.Close()
+		if !errors.Is(err, ErrAddressTaken) {
+			return nil, "", err
 		}
 	}
-	return nil, 0, ErrNoPort
+	return nil, "", ErrNoPort
 }
 
 func (m *Manager) stop(ctx context.Context, s *served) error {
@@ -315,7 +338,7 @@ func (m *Manager) save() error {
 	if m.config.Path == "" {
 		return nil
 	}
-	data, err := json.MarshalIndent(savedState{Previews: m.list(), Ports: m.ports}, "", "  ")
+	data, err := json.MarshalIndent(savedState{On: m.on, Previews: m.list(), Ports: m.ports}, "", "  ")
 	if err != nil {
 		return err
 	}

@@ -15,6 +15,10 @@ import (
 	"pi-web/internal/auth"
 )
 
+// maxAppCookies is far below the 150 or more that browsers keep per hostname.
+// Beyond that they drop old ones, and pi-web's would be among them.
+const maxAppCookies = 60
+
 // proxy passes one app on this computer through on an address of its own. The
 // app shares its hostname, and so its cookies, with pi-web: nothing that signs
 // in to pi-web may reach the app, and the app may not change it.
@@ -84,7 +88,37 @@ func (p *proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Sign in to pi-web first, then open this page again.", http.StatusUnauthorized)
 		return
 	}
+	// The page's own scripts and its Referer would show the token to the app.
+	if clean, ok := p.withoutToken(r.URL); ok && r.Method == http.MethodGet {
+		w.Header().Set("Cache-Control", "no-store")
+		w.Header().Set("Location", onThisHost(clean))
+		w.WriteHeader(http.StatusFound)
+		return
+	}
 	p.forward.ServeHTTP(w, r)
+}
+
+// withoutToken returns u without pi-web's token, and whether it was there.
+func (p *proxy) withoutToken(u *url.URL) (*url.URL, bool) {
+	query := u.Query()
+	if !slices.ContainsFunc(query["token"], p.isToken) {
+		return u, false
+	}
+	query.Del("token")
+	clean := *u
+	clean.RawQuery = query.Encode()
+	return &clean, true
+}
+
+// onThisHost returns u without its host. A path such as "//elsewhere" would
+// then name another host.
+func onThisHost(u *url.URL) string {
+	local := *u
+	local.Scheme, local.Host, local.User = "", "", nil
+	if path := "/" + strings.TrimLeft(local.Path, "/"); path != local.Path {
+		local.Path, local.RawPath = path, ""
+	}
+	return local.String()
 }
 
 // fromOwnPage refuses requests of pages from another origin. Other ports and
@@ -115,6 +149,7 @@ func (p *proxy) rewriteRequest(r *httputil.ProxyRequest) {
 		r.Out.Header.Set("Origin", "http://"+p.appHost())
 	}
 	if referer, err := url.Parse(r.In.Header.Get("Referer")); err == nil && strings.EqualFold(referer.Host, r.In.Host) {
+		referer, _ = p.withoutToken(referer)
 		referer.Scheme, referer.Host = "http", p.appHost()
 		r.Out.Header.Set("Referer", referer.String())
 	} else {
@@ -131,10 +166,8 @@ func (p *proxy) rewriteRequest(r *httputil.ProxyRequest) {
 	if _, credentials, _ := strings.Cut(r.In.Header.Get("Authorization"), " "); p.isToken(strings.TrimSpace(credentials)) {
 		r.Out.Header.Del("Authorization")
 	}
-	if query := r.In.URL.Query(); slices.ContainsFunc(query["token"], p.isToken) {
-		query.Del("token")
-		r.Out.URL.RawQuery = query.Encode()
-	}
+	clean, _ := p.withoutToken(r.In.URL)
+	r.Out.URL.RawQuery = clean.RawQuery
 
 	var cookies []string
 	for _, line := range r.In.Header.Values("Cookie") {
@@ -160,23 +193,22 @@ func (p *proxy) rewriteResponse(res *http.Response) error {
 
 	cookies := header.Values("Set-Cookie")
 	header.Del("Set-Cookie")
+	known := make(map[string]bool)
+	for _, cookie := range res.Request.Cookies() {
+		known[cookie.Name] = true
+	}
 	for _, cookie := range cookies {
-		if cookie, ok := appCookie(cookie); ok {
-			header.Add("Set-Cookie", cookie)
+		name, cookie, ok := appCookie(cookie)
+		if !ok || (!known[name] && len(known) >= maxAppCookies) {
+			continue
 		}
+		known[name] = true
+		header.Add("Set-Cookie", cookie)
 	}
 
 	// A redirect to the app's own localhost address must stay on this one.
 	if location, err := url.Parse(header.Get("Location")); err == nil && p.isApp(location) {
-		location.Scheme, location.Host, location.User = "", "", nil
-		if location.Path == "" {
-			location.Path = "/"
-		}
-		// "//elsewhere" would be another host once ours is gone.
-		if path := "/" + strings.TrimLeft(location.Path, "/"); path != location.Path {
-			location.Path, location.RawPath = path, ""
-		}
-		header.Set("Location", location.String())
+		header.Set("Location", onThisHost(location))
 	}
 
 	policies := header.Values("Content-Security-Policy")
@@ -199,13 +231,14 @@ func (p *proxy) isApp(u *url.URL) bool {
 	return u.Hostname() == "localhost" || (ip != nil && (ip.IsLoopback() || ip.IsUnspecified()))
 }
 
-// appCookie returns a Set-Cookie value of the app without its Domain, so that it
-// stays on this hostname, and false for one that would replace pi-web's.
-func appCookie(cookie string) (string, bool) {
+// appCookie returns the name and value of an app's Set-Cookie header without its
+// Domain, so that it stays on this hostname. It returns false for pi-web's cookie:
+// the app would sign the user out. A nameless cookie could pass for it.
+func appCookie(cookie string) (string, string, bool) {
 	parts := strings.Split(cookie, ";")
 	name, _, hasName := strings.Cut(parts[0], "=")
 	if name = strings.TrimSpace(name); !hasName || name == "" || name == auth.TokenCookieName {
-		return "", false
+		return "", "", false
 	}
 	kept := parts[:1]
 	for _, attribute := range parts[1:] {
@@ -213,7 +246,7 @@ func appCookie(cookie string) (string, bool) {
 			kept = append(kept, attribute)
 		}
 	}
-	return strings.Join(kept, ";"), true
+	return name, strings.Join(kept, ";"), true
 }
 
 // withoutFrameAncestors removes the app's own rule about who may frame it: pi-web

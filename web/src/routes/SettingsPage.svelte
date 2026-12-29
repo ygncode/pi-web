@@ -9,6 +9,7 @@
   import MachineChooser from '../components/settings/MachineChooser.svelte';
   import MachineSection from '../components/settings/MachineSection.svelte';
   import NotificationSettings from '../components/settings/NotificationSettings.svelte';
+  import PreviewSettings from '../components/settings/PreviewSettings.svelte';
   import SessionDisplayDefaultsSettings from '../components/settings/SessionDisplayDefaultsSettings.svelte';
   import SessionsListSettings from '../components/settings/SessionsListSettings.svelte';
   import SchedulesPanel from '../components/schedules/SchedulesPanel.svelte';
@@ -45,6 +46,7 @@
     { id: 'sessionsList', labelKey: 'settings.sessionsList' },
     { id: 'sessionDisplay', labelKey: 'settings.sessionDisplay' },
     { id: 'artifacts', labelKey: 'settings.artifacts' },
+    { id: 'previews', labelKey: 'previews.title' },
     { id: 'notifications', labelKey: 'settings.notifications' },
     { id: 'catGatekeeper', labelKey: 'settings.catGatekeeper' },
     { id: 'machines', labelKey: 'machines.title' },
@@ -276,6 +278,8 @@
       <SessionDisplayDefaultsSettings {settings} onSave={saveSetting} />
     {:else if activeSection === 'artifacts'}
       <ArtifactSettings {settings} onSave={saveSetting} />
+    {:else if activeSection === 'previews'}
+      <PreviewSettings onSaved={flashSaved} />
     {:else if activeSection === 'notifications'}
       <NotificationSettings {settings} onSave={saveSetting} onSaved={flashSaved} />
     {:else if activeSection === 'catGatekeeper'}

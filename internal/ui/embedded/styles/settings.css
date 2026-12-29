@@ -551,3 +551,72 @@ form.settings-row.settings-mcp-form {
     padding: 12px 18px 6px;
   }
 }
+
+/* Previews of running apps. */
+.settings-previews-switch {
+  align-items: flex-start;
+}
+.settings-previews .settings-row-label {
+  flex: 1;
+  min-width: 0;
+}
+.settings-previews-heading {
+  padding-bottom: 6px;
+  color: var(--text);
+  font-weight: 600;
+}
+.settings-previews-heading + .settings-preview {
+  border-top: none;
+}
+.settings-preview .name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.settings-preview-dot {
+  flex: none;
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--muted);
+  border-radius: 50%;
+}
+.settings-preview-dot.running {
+  border: none;
+  background: var(--green);
+}
+.settings-preview-open {
+  gap: 6px;
+}
+/* A <form> is the first of its type, which would drop the row separator. */
+form.settings-row.settings-preview-add {
+  border-top: 1px solid var(--dim);
+}
+.settings-preview-add label {
+  color: var(--text);
+}
+.settings-preview-add .settings-control {
+  display: flex;
+  gap: 8px;
+}
+.settings-preview-add .settings-control input[type="number"] {
+  width: 120px;
+}
+@media (max-width: 900px) {
+  .settings-previews .settings-link,
+  .settings-preview-add .settings-control input[type="number"] {
+    min-height: 44px;
+  }
+  .settings-preview-add .settings-control input[type="number"] {
+    font-size: 16px;
+  }
+}
+@media (max-width: 560px) {
+  .settings-previews-switch,
+  .settings-previews-heading,
+  .settings-preview,
+  .settings-preview-add {
+    flex-direction: row;
+    align-items: center;
+  }
+}

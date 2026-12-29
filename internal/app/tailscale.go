@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -73,6 +74,9 @@ func tailscaleSelfDNS(ctx context.Context) (string, error) {
 	return name, nil
 }
 
+// errServeRuleConflict is wrapped by errors about a port another program uses.
+var errServeRuleConflict = errors.New("not overwriting it")
+
 type serveRuleState int
 
 const (
@@ -103,7 +107,7 @@ func configureTailscaleServe(ctx context.Context, port string) (string, bool, er
 	case serveRuleSame:
 		return url, true, nil
 	case serveRuleConflict:
-		return "", false, fmt.Errorf("tailscale HTTPS port %s is already configured for another service; not overwriting it. To replace it, run: tailscale serve --bg --https=%s %s", port, port, target)
+		return "", false, fmt.Errorf("tailscale HTTPS port %s is already configured for another service; %w. To replace it, run: tailscale serve --bg --https=%s %s", port, errServeRuleConflict, port, target)
 	}
 
 	cmdCtx, cancel := context.WithTimeout(ctx, tailscaleCommandTimeout)

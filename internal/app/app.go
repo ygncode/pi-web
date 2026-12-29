@@ -17,6 +17,7 @@ import (
 	"pi-web/internal/agentdir"
 	"pi-web/internal/auth"
 	"pi-web/internal/frontend"
+	"pi-web/internal/preview"
 	"pi-web/internal/rpc"
 	"pi-web/internal/server"
 	"pi-web/internal/sessions"
@@ -174,7 +175,8 @@ func Main(version string) {
 			}
 		}
 	}
-	ui.SetOwnAddresses(ownAddresses(bindHost, *port, tailscaleURL))
+	pages := ownAddresses(bindHost, *port, tailscaleURL)
+	ui.SetOwnAddresses(pages)
 	// Before anything is announced: the address may belong to another program.
 	listener, err := net.Listen("tcp", addr)
 	if err != nil {
@@ -213,6 +215,16 @@ func Main(version string) {
 	}
 	defer releaseStateFile()
 	srv.ResumeMachineUpdate()
+	var previews *preview.Manager
+	if !*headless {
+		previews = newPreviews(agentDir, *port, developmentMode, tailscaleServe, authMiddleware, pages)
+		srv.SetPreviews(previews)
+		go func() {
+			if err := previews.Restore(context.Background()); err != nil {
+				fmt.Fprintf(os.Stderr, "previews: %v\n", err)
+			}
+		}()
+	}
 
 	if *open {
 		go func() {
@@ -246,6 +258,13 @@ func Main(version string) {
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
 		_ = httpServer.Shutdown(shutdownCtx)
+		if previews != nil {
+			previewCtx, cancelPreviews := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancelPreviews()
+			if err := previews.Shutdown(previewCtx); err != nil {
+				fmt.Fprintf(os.Stderr, "previews: %v\n", err)
+			}
+		}
 		srv.Shutdown()
 		_ = manager.Close()
 		releaseStateFile()

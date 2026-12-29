@@ -40,44 +40,93 @@ func previewRequest(method, path string) *http.Request {
 	return r
 }
 
-func TestAppNeverSeesPiWebsCredentials(t *testing.T) {
-	var got *http.Request
-	port := startApp(t, func(_ http.ResponseWriter, r *http.Request) { got = r })
-	r := previewRequest(http.MethodPost, "/save?token=the-apps-own")
-	r.Header["Cookie"] = []string{"theme=dark; " + auth.TokenCookieName + "=dummy", auth.TokenCookieName + "=dummy; lang=en"}
-	r.Header.Set("X-Pi-Token", "dummy")
-	r.Header.Set("Authorization", "Bearer the-apps-own")
-	r.Header.Set("Tailscale-User-Login", "me@example.com")
-	r.Header.Set("Origin", "https://"+previewHost)
-	r.Header.Set("Referer", "https://"+previewHost+"/form")
-	rec := httptest.NewRecorder()
-	testProxy(port).ServeHTTP(rec, r)
-	if rec.Code != http.StatusOK {
-		t.Fatalf("status = %d: %s", rec.Code, rec.Body)
+func TestPiWebsCredentialsNeverReachTheApp(t *testing.T) {
+	const session = auth.TokenCookieName + "=dummy"
+	header := func(name string, values ...string) func(*http.Request) {
+		return func(r *http.Request) { r.Header[name] = values }
 	}
-	if cookies := got.Header.Get("Cookie"); cookies != "theme=dark; lang=en" {
-		t.Errorf("Cookie = %q", cookies)
-	}
-	if strings.Contains(fmt.Sprint(got.Header), "dummy") || got.Header.Get("Tailscale-User-Login") != "" {
-		t.Errorf("headers = %v", got.Header)
-	}
-	local := fmt.Sprintf("localhost:%d", port)
-	if got.Host != local || got.Header.Get("Origin") != "http://"+local || got.Header.Get("Referer") != "http://"+local+"/form" {
-		t.Errorf("host = %q, headers = %v", got.Host, got.Header)
-	}
-	if got.Header.Get("Authorization") != "Bearer the-apps-own" || got.URL.RawQuery != "token=the-apps-own" {
-		t.Error("the app's own sign-in was changed")
+	for name, tc := range map[string]struct {
+		change func(*http.Request)
+		check  func(*http.Request) string // what the app got
+		want   string
+	}{
+		"only pi-web's cookie":     {header("Cookie", session), cookies, ""},
+		"among the app's cookies":  {header("Cookie", "theme=dark; "+session+"; lang=en"), cookies, "theme=dark; lang=en"},
+		"several of them":          {header("Cookie", session+"; a=1;"+auth.TokenCookieName+" = x; "+session), cookies, "a=1"},
+		"in several headers":       {header("Cookie", session+"; a=1", "b=2; "+session), cookies, "a=1; b=2"},
+		"similar names are kept":   {header("Cookie", session+"; my_pi_token=1; pi_token2=2"), cookies, "my_pi_token=1; pi_token2=2"},
+		"token in X-Pi-Token":      {header("X-Pi-Token", "dummy-token"), headerOf("X-Pi-Token"), ""},
+		"token in Authorization":   {header("Authorization", "bearer  dummy-token"), headerOf("Authorization"), ""},
+		"the app's Authorization":  {header("Authorization", "Bearer app"), headerOf("Authorization"), "Bearer app"},
+		"token in the query":       {func(r *http.Request) { r.URL.RawQuery = "a=1&token=app&token=dummy-token" }, query, "a=1"},
+		"the app's token":          {func(r *http.Request) { r.URL.RawQuery = "token=vite&a=%20" }, query, "token=vite&a=%20"},
+		"token in the Referer":     {header("Referer", "https://"+previewHost+"/x?token=dummy-token&a=1"), headerOf("Referer"), "http://APP/x?a=1"},
+		"Referer of pi-web's page": {header("Referer", "https://mini.example.ts.net:31415/session?id=private"), headerOf("Referer"), ""},
+		"who the user is":          {header("Tailscale-User-Login", "me@example.com"), headerOf("Tailscale-User-Login"), ""},
+	} {
+		for _, status := range []int{http.StatusSwitchingProtocols, http.StatusOK, http.StatusInternalServerError} {
+			t.Run(fmt.Sprintf("%s, app answers %d", name, status), func(t *testing.T) {
+				var got *http.Request
+				port := startApp(t, func(w http.ResponseWriter, r *http.Request) {
+					got = r
+					if status == http.StatusSwitchingProtocols {
+						w.Header().Set("Connection", "Upgrade")
+						w.Header().Set("Upgrade", "websocket")
+					}
+					w.WriteHeader(status)
+				})
+				r := previewRequest(http.MethodPost, "/")
+				if status == http.StatusSwitchingProtocols {
+					r.Method = http.MethodGet
+					r.Header.Set("Connection", "Upgrade")
+					r.Header.Set("Upgrade", "websocket")
+				}
+				tc.change(r)
+				rec := httptest.NewRecorder()
+				testProxy(port).ServeHTTP(rec, r)
+				if location := rec.Header().Get("Location"); location != "" {
+					// A GET with the token in its address is sent to the clean one.
+					if got != nil || location != "/?"+tc.want {
+						t.Fatalf("redirected to %q, reached the app: %v", location, got != nil)
+					}
+					return
+				}
+				if got == nil {
+					t.Fatalf("did not reach the app: %d %s", rec.Code, rec.Body)
+				}
+				if value := strings.ReplaceAll(tc.check(got), got.Host, "APP"); value != tc.want {
+					t.Errorf("the app got %q, want %q", value, tc.want)
+				}
+			})
+		}
 	}
 }
 
-func TestPiWebsTokenIsRemovedWhereverItIs(t *testing.T) {
+// Otherwise the page's scripts would read the token from their own address.
+func TestTokenLeavesTheAddress(t *testing.T) {
+	proxy := testProxy(startApp(t, func(http.ResponseWriter, *http.Request) { t.Error("reached the app") }))
+	rec := httptest.NewRecorder()
+	proxy.ServeHTTP(rec, previewRequest(http.MethodGet, "//evil.example/x?a=1&token=dummy-token"))
+	if location := rec.Header().Get("Location"); rec.Code != http.StatusFound || location != "/evil.example/x?a=1" {
+		t.Fatalf("%d to %q", rec.Code, location)
+	}
+}
+
+func cookies(r *http.Request) string { return strings.Join(r.Header.Values("Cookie"), " | ") }
+func query(r *http.Request) string   { return r.URL.RawQuery }
+func headerOf(name string) func(*http.Request) string {
+	return func(r *http.Request) string { return strings.Join(r.Header.Values(name), " | ") }
+}
+
+func TestAppSeesALocalRequest(t *testing.T) {
 	var got *http.Request
 	port := startApp(t, func(_ http.ResponseWriter, r *http.Request) { got = r })
-	r := previewRequest(http.MethodGet, "/?a=1&token=app&token=dummy-token")
-	r.Header.Set("Authorization", "bearer  dummy-token")
+	r := previewRequest(http.MethodPost, "/save")
+	r.Header.Set("Origin", "https://"+previewHost)
 	testProxy(port).ServeHTTP(httptest.NewRecorder(), r)
-	if got.URL.RawQuery != "a=1" || got.Header.Get("Authorization") != "" {
-		t.Fatalf("query = %q, Authorization = %q", got.URL.RawQuery, got.Header.Get("Authorization"))
+	want := fmt.Sprintf("localhost:%d", port)
+	if got.Host != want || got.Header.Get("Origin") != "http://"+want {
+		t.Errorf("Host = %q, Origin = %q", got.Host, got.Header.Get("Origin"))
 	}
 }
 
@@ -130,6 +179,7 @@ func TestAppCannotChangePiWeb(t *testing.T) {
 		h.Add("Set-Cookie", auth.TokenCookieName+"=evil; Path=/")
 		h.Add("Set-Cookie", " "+auth.TokenCookieName+" =; Max-Age=0")
 		h.Add("Set-Cookie", auth.TokenCookieName)
+		h.Add("Set-Cookie", "="+auth.TokenCookieName+"=evil")
 		h.Add("Set-Cookie", "own=1; Domain=example.ts.net; Path=/; HttpOnly")
 		h.Set("Clear-Site-Data", `"cookies"`)
 		h.Set("Strict-Transport-Security", "max-age=1")
@@ -151,6 +201,24 @@ func TestAppCannotChangePiWeb(t *testing.T) {
 	want := []string{"default-src 'self'", "frame-ancestors 'self' https://mini.example.ts.net:31415"}
 	if got := h.Values("Content-Security-Policy"); fmt.Sprint(got) != fmt.Sprint(want) {
 		t.Errorf("Content-Security-Policy = %q", got)
+	}
+}
+
+// Browsers drop old cookies of a hostname when it has too many.
+func TestAppCannotPushPiWebsCookieOut(t *testing.T) {
+	port := startApp(t, func(w http.ResponseWriter, _ *http.Request) {
+		for i := range 400 {
+			w.Header().Add("Set-Cookie", fmt.Sprintf("new%d=1", i))
+		}
+		w.Header().Add("Set-Cookie", "old=2")
+	})
+	r := previewRequest(http.MethodGet, "/")
+	r.Header.Add("Cookie", "old=1")
+	rec := httptest.NewRecorder()
+	testProxy(port).ServeHTTP(rec, r)
+	got := rec.Header().Values("Set-Cookie")
+	if len(got) != maxAppCookies || got[len(got)-1] != "old=2" {
+		t.Fatalf("%d cookies, last %q", len(got), got[len(got)-1])
 	}
 }
 

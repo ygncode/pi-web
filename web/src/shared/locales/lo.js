@@ -610,6 +610,27 @@ export default {
   'settings.catSleep': 'ການເຕືອນໃຫ້ນອນ (ນາທີ)',
   'settings.catSleepHint': 'ແມວທີ່ເຫງົານອນຢູ່ດົນປານໃດກ່ອນລັອກ.',
 
+  'previews.title': 'ຕົວຢ່າງ',
+  'previews.name': 'ຕົວຢ່າງແອັບທີ່ກຳລັງເຮັດວຽກ',
+  'previews.hint':
+    'ເປີດແອັບທີ່ເຮັດວຽກຢູ່ຄອມພິວເຕີເຄື່ອງດຽວກັນກັບ pi-web, ເຊັ່ນ ເຊີບເວີສຳລັບການພັດທະນາ, ໃນບຣາວເຊີຂອງທ່ານ.',
+  'previews.access':
+    'ມັນເປີດໄດ້ໃນທຸກອຸປະກອນຂອງທ່ານ, ແຕ່ສະເພາະພາຍໃນເຄືອຂ່າຍ Tailscale ຂອງທ່ານ ແລະ ສະເພາະເມື່ອເຂົ້າສູ່ລະບົບ pi-web ແລ້ວເທົ່ານັ້ນ.',
+  'previews.localOnly':
+    'ມັນເປີດໄດ້ສະເພາະໃນຄອມພິວເຕີເຄື່ອງນັ້ນ. ອຸປະກອນອື່ນຂອງທ່ານຕ້ອງມີ Tailscale ແລະ ໂທເຄັນການເຂົ້າເຖິງ.',
+  'previews.openNow': 'ເປີດຢູ່ຕອນນີ້',
+  'previews.empty': 'ຍັງບໍ່ມີຕົວຢ່າງ. ປ້ອນພອດທີ່ແອັບຂອງທ່ານເຮັດວຽກຢູ່.',
+  'previews.port': 'ພອດ',
+  'previews.add': 'ເພີ່ມ',
+  'previews.untitled': 'ແອັບຢູ່ພອດ {port}',
+  'previews.running': 'ກຳລັງເຮັດວຽກຢູ່ພອດ {port}',
+  'previews.stopped': 'ບໍ່ໄດ້ເຮັດວຽກ, ພອດ {port}',
+  'previews.open': 'ເປີດ',
+  'previews.openNamed': 'ເປີດ {name}',
+  'previews.close': 'ປິດ',
+  'previews.closeNamed': 'ປິດ {name}',
+  'previews.closeAll': 'ປິດທັງໝົດ',
+
   'settings.mcpServers': 'MCP ເຊີບເວີ',
   'settings.mcpIntro':
     'ເຊີບເວີ Model Context Protocol ໃຫ້ເຄື່ອງມືເພີ່ມເຕີມແກ່ pi. ເຫຼົ່ານີ້ແມ່ນເຊີບເວີລະດັບຜູ້ໃຊ້ຂອງທ່ານ, ມີໃຫ້ໃນທຸກໆໂຄງການ.',

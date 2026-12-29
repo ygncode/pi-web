@@ -611,6 +611,27 @@ export default {
   'settings.catSleep': 'ការរំលឹកគេង (នាទី)',
   'settings.catSleepHint': 'ឆ្មាងងុយគេងនៅរយៈពេលប៉ុន្មានមុនពេលចាក់សោ។',
 
+  'previews.title': 'មើលជាមុន',
+  'previews.name': 'ការមើលជាមុននៃកម្មវិធីដែលកំពុងដំណើរការ',
+  'previews.hint':
+    'បើកកម្មវិធីដែលដំណើរការនៅលើកុំព្យូទ័រតែមួយជាមួយ pi-web ដូចជា dev server នៅក្នុងកម្មវិធីរុករករបស់អ្នក។',
+  'previews.access':
+    'វាបើកបាននៅលើឧបករណ៍ទាំងអស់របស់អ្នក ប៉ុន្តែតែនៅក្នុងបណ្ដាញ Tailscale របស់អ្នក និងតែពេលដែលបានចូល pi-web ប៉ុណ្ណោះ។',
+  'previews.localOnly':
+    'វាបើកបានតែនៅលើកុំព្យូទ័រនោះប៉ុណ្ណោះ។ ឧបករណ៍ផ្សេងទៀតរបស់អ្នកត្រូវការ Tailscale និងថូខឹនចូលប្រើ។',
+  'previews.openNow': 'កំពុងបើក',
+  'previews.empty': 'មិនទាន់មានការមើលជាមុនទេ។ បញ្ចូលច្រកដែលកម្មវិធីរបស់អ្នកដំណើរការ។',
+  'previews.port': 'ច្រក',
+  'previews.add': 'បន្ថែម',
+  'previews.untitled': 'កម្មវិធីនៅលើច្រក {port}',
+  'previews.running': 'កំពុងដំណើរការនៅលើច្រក {port}',
+  'previews.stopped': 'មិនដំណើរការ ច្រក {port}',
+  'previews.open': 'បើក',
+  'previews.openNamed': 'បើក {name}',
+  'previews.close': 'បិទ',
+  'previews.closeNamed': 'បិទ {name}',
+  'previews.closeAll': 'បិទទាំងអស់',
+
   'settings.mcpServers': 'ម៉ាស៊ីនមេ MCP',
   'settings.mcpIntro':
     'ម៉ាស៊ីនមេ Model Context Protocol ផ្តល់ឱ្យ pi នូវឧបករណ៍បន្ថែម។ ទាំងនេះជាម៉ាស៊ីនមេកម្រិតអ្នកប្រើប្រាស់របស់អ្នក ដែលមាននៅក្នុងគម្រោងនីមួយៗ។',

@@ -591,6 +591,25 @@ export default {
   'settings.catSleep': '睡眠提醒（分钟）',
   'settings.catSleepHint': '困倦的猫在锁定前停留多长时间。',
 
+  'previews.title': '预览',
+  'previews.name': '预览正在运行的应用',
+  'previews.hint': '在浏览器中打开与 pi-web 运行在同一台电脑上的应用，例如开发服务器。',
+  'previews.access':
+    '它可以在你的所有设备上打开，但仅限于你的 Tailscale 网络内，且必须已登录 pi-web。',
+  'previews.localOnly': '它只能在那台电脑上打开。你的其他设备需要 Tailscale 和访问令牌。',
+  'previews.openNow': '当前已打开',
+  'previews.empty': '还没有预览。请输入你的应用运行的端口。',
+  'previews.port': '端口',
+  'previews.add': '添加',
+  'previews.untitled': '端口 {port} 上的应用',
+  'previews.running': '正在端口 {port} 上运行',
+  'previews.stopped': '未运行，端口 {port}',
+  'previews.open': '打开',
+  'previews.openNamed': '打开 {name}',
+  'previews.close': '关闭',
+  'previews.closeNamed': '关闭 {name}',
+  'previews.closeAll': '全部关闭',
+
   'settings.mcpServers': 'MCP 服务器',
   'settings.mcpIntro':
     'Model Context Protocol 服务器为 pi 提供额外的工具。这些是您的用户级服务器，在每个项目中都可用。',

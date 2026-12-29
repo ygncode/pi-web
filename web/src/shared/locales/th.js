@@ -608,6 +608,27 @@ export default {
   'settings.catSleep': 'เตือนการนอน (นาที)',
   'settings.catSleepHint': 'แมวง่วงนอนอยู่นานแค่ไหนก่อนล็อก',
 
+  'previews.title': 'พรีวิว',
+  'previews.name': 'พรีวิวแอปที่กำลังทำงาน',
+  'previews.hint':
+    'เปิดแอปที่ทำงานอยู่บนคอมพิวเตอร์เครื่องเดียวกับ pi-web เช่น dev server ในเบราว์เซอร์ของคุณ',
+  'previews.access':
+    'เปิดได้บนอุปกรณ์ทั้งหมดของคุณ แต่เฉพาะภายในเครือข่าย Tailscale ของคุณและเมื่อลงชื่อเข้าใช้ pi-web แล้วเท่านั้น',
+  'previews.localOnly':
+    'เปิดได้เฉพาะบนคอมพิวเตอร์เครื่องนั้น อุปกรณ์อื่นของคุณต้องใช้ Tailscale และโทเค็นการเข้าถึง',
+  'previews.openNow': 'เปิดอยู่ตอนนี้',
+  'previews.empty': 'ยังไม่มีพรีวิว ป้อนพอร์ตที่แอปของคุณทำงานอยู่',
+  'previews.port': 'พอร์ต',
+  'previews.add': 'เพิ่ม',
+  'previews.untitled': 'แอปบนพอร์ต {port}',
+  'previews.running': 'กำลังทำงานบนพอร์ต {port}',
+  'previews.stopped': 'ไม่ได้ทำงาน พอร์ต {port}',
+  'previews.open': 'เปิด',
+  'previews.openNamed': 'เปิด {name}',
+  'previews.close': 'ปิด',
+  'previews.closeNamed': 'ปิด {name}',
+  'previews.closeAll': 'ปิดทั้งหมด',
+
   'settings.mcpServers': 'เซิร์ฟเวอร์ MCP',
   'settings.mcpIntro':
     'เซิร์ฟเวอร์ Model Context Protocol ให้เครื่องมือเพิ่มเติมแก่ pi นี่คือเซิร์ฟเวอร์ระดับผู้ใช้ของคุณ ซึ่งใช้งานได้ในทุกโปรเจกต์',

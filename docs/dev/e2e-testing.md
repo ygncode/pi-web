@@ -132,6 +132,8 @@ or conflicting cases across every project:
   machine runs on one project per layout.
 - `sign-in.spec.ts` runs on every project, on its own server with a token, next to a
   second program on the same hostname that records the cookies it receives.
+- `previews.spec.ts` starts a small app and its own pi-web, whose previews listen 5 to
+  104 ports above it. It never uses Tailscale, because test servers run with `-host`.
 - `session-delete-confirm.spec.ts` drives the sidebar row menu on desktop
   layouts only; the mobile drawer uses the same components.
 

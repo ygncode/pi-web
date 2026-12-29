@@ -13,9 +13,18 @@ import (
 	"time"
 )
 
-type tailnet struct{ published []int }
+// Away from the previews of a pi-web on this computer.
+const testPorts = 30200
+
+type tailnet struct {
+	published []int
+	taken     int // belongs to another program
+}
 
 func (n *tailnet) publish(_ context.Context, port int) (string, error) {
+	if port == n.taken {
+		return "", ErrAddressTaken
+	}
 	n.published = append(n.published, port)
 	return fmt.Sprintf("https://mini.example.ts.net:%d", port), nil
 }
@@ -28,7 +37,7 @@ func (n *tailnet) unpublish(_ context.Context, port int) error {
 func testManager(t *testing.T, path string, n *tailnet) *Manager {
 	t.Helper()
 	m := NewManager(Config{
-		Path: path, OwnPorts: []int{31415},
+		Path: path, FirstPort: testPorts, OwnPorts: []int{31415},
 		SignedIn: func(*http.Request) bool { return true },
 		IsToken:  func(string) bool { return false },
 		Publish:  n.publish, Unpublish: n.unpublish,
@@ -39,7 +48,7 @@ func testManager(t *testing.T, path string, n *tailnet) *Manager {
 
 func switchOn(t *testing.T, m *Manager) {
 	t.Helper()
-	if err := m.SwitchOn(context.Background()); err != nil {
+	if err := m.Switch(context.Background(), true); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -65,7 +74,7 @@ func TestSwitchedOffRefuses(t *testing.T) {
 	}
 	switchOn(t, m)
 	opened := open(t, m, Preview{AppPort: 5173})
-	if err := m.SwitchOff(context.Background()); err != nil {
+	if err := m.Switch(context.Background(), false); err != nil {
 		t.Fatal(err)
 	}
 	if listens(opened) || len(n.published) != 0 || len(m.List()) != 0 {
@@ -79,7 +88,7 @@ func TestSwitchedOffRefuses(t *testing.T) {
 func TestPortsThatAreNeverShown(t *testing.T) {
 	m := testManager(t, "", &tailnet{})
 	switchOn(t, m)
-	for port, want := range map[int]error{0: ErrBadPort, 65536: ErrBadPort, 31415: ErrOwnPort, firstPort: ErrOwnPort, lastPort: ErrOwnPort} {
+	for port, want := range map[int]error{0: ErrBadPort, 65536: ErrBadPort, 31415: ErrOwnPort, testPorts: ErrOwnPort, testPorts + portCount - 1: ErrOwnPort} {
 		if _, err := m.Open(context.Background(), Preview{AppPort: port}); !errors.Is(err, want) {
 			t.Errorf("port %d: %v, want %v", port, err, want)
 		}
@@ -159,35 +168,75 @@ func TestRestartBringsPreviewsBack(t *testing.T) {
 	n := &tailnet{}
 	before := testManager(t, path, n)
 	switchOn(t, before)
-	opened := open(t, before, Preview{AppPort: 5173, Title: "Trail app", SessionID: "a", OpenedBy: "pi"})
+	opened := open(t, before, Preview{AppPort: 5173, Title: "Trail app", SessionID: "a"})
 	before.Shutdown(context.Background())
 	if listens(opened) || len(n.published) != 0 {
 		t.Fatal("still reachable after shutdown")
 	}
 
 	after := testManager(t, path, n)
-	switchOn(t, after)
+	restore(t, after)
 	if list := after.List(); len(list) != 1 || list[0] != opened || !listens(opened) {
 		t.Fatalf("%+v, want %+v", list, opened)
 	}
 }
 
-func TestSwitchOffTakesBackWhatACrashLeft(t *testing.T) {
+func restore(t *testing.T, m *Manager) {
+	t.Helper()
+	if err := m.Restore(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestStaysOffUntilSwitchedOn(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "previews.json")
+	first := testManager(t, path, &tailnet{})
+	restore(t, first)
+	if first.IsOn() {
+		t.Fatal("on by default")
+	}
+	switchOn(t, first)
+	open(t, first, Preview{AppPort: 5173})
+	if err := first.Switch(context.Background(), false); err != nil {
+		t.Fatal(err)
+	}
+	next := testManager(t, path, &tailnet{})
+	restore(t, next)
+	if next.IsOn() || len(next.List()) != 0 {
+		t.Fatal("came back after it was switched off")
+	}
+}
+
+func TestAddressOfAnotherProgramIsSkipped(t *testing.T) {
+	m := testManager(t, "", &tailnet{})
+	switchOn(t, m)
+	first := open(t, m, Preview{AppPort: 5173}).Port
+	m.Switch(context.Background(), false)
+
+	n := &tailnet{taken: first}
+	other := testManager(t, "", n)
+	switchOn(t, other)
+	if opened := open(t, other, Preview{AppPort: 5173}); opened.Port == first {
+		t.Fatal("took the address of another program")
+	}
+}
+
+// After a crash the published address still leads to the old port. When another
+// program has that port now, it must not get pi-web's visitors.
+func TestRestoreTakesBackAnAddressItCannotUseAgain(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "previews.json")
 	n := &tailnet{}
 	crashed := testManager(t, path, n)
 	switchOn(t, crashed)
-	open(t, crashed, Preview{AppPort: 5173})
+	old := open(t, crashed, Preview{AppPort: 5173}) // its port stays taken
 
 	next := testManager(t, path, n)
-	if err := next.SwitchOff(context.Background()); err != nil {
-		t.Fatal(err)
+	restore(t, next)
+	moved := next.List()
+	if len(moved) != 1 || moved[0].Port == old.Port {
+		t.Fatalf("%+v", moved)
 	}
-	if len(n.published) != 0 {
-		t.Fatalf("still published: %v", n.published)
-	}
-	switchOn(t, next)
-	if len(next.List()) != 0 {
-		t.Fatal("a preview came back after switching off")
+	if len(n.published) != 1 || n.published[0] != moved[0].Port {
+		t.Fatalf("published = %v, want only %d", n.published, moved[0].Port)
 	}
 }
