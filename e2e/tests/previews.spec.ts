@@ -291,4 +291,58 @@ test.describe("previews of running apps", () => {
     await page.goBack();
     await expect(page).toHaveURL(`${server.baseURL}/settings`);
   });
+
+  test("shares the right side with Files", async ({ page }) => {
+    await collapseScratchpad(page);
+    await api(server, TOKEN, "/api/previews", { body: { action: "switch", on: true } });
+    await api(server, TOKEN, "/api/previews", { body: { action: "open", appPort } });
+    await page.goto(`${server.baseURL}/session?id=${SESSION}`);
+    const sidebar = page.locator("#right-sidebar");
+    const files = page.getByRole("tabpanel", { name: "Files" });
+    const pagesLoaded = () => requests.filter(({ url }) => url === "/").length;
+
+    if (await isMobileLayout(page)) {
+      // Files is a drawer and Preview a sheet; closing the sheet leads back to it.
+      await page.locator("#toggle-right-sidebar-btn").click();
+      await sidebar.locator('[data-pane="files"]').click();
+      await expect(files).toBeVisible();
+      await expect(sidebar.locator('[data-pane="preview"]')).toHaveCount(0);
+      await page.locator("#close-right-sidebar").click();
+      await openCommandMenu(page, '[data-action="open-preview"]');
+      const sheet = page.getByRole("dialog", { name: "Preview" });
+      const app = sheet.frameLocator("iframe").frameLocator("iframe");
+      await expect(app.getByRole("heading")).toHaveText("Trails");
+      await sheet.getByRole("button", { name: "Close", exact: true }).click();
+      await expect(sheet).toBeHidden();
+      await page.locator("#toggle-right-sidebar-btn").click();
+      await expect(files).toBeVisible();
+      return;
+    }
+
+    const list = page.locator("#sidebar");
+    const width = async () => (await sidebar.boundingBox())!.width;
+    const app = sidebar.frameLocator("iframe").frameLocator("iframe");
+    await page.locator("#toggle-right-sidebar-btn").click();
+    await sidebar.locator('[data-pane="files"]').click();
+    await expect(files).toBeVisible();
+    await expect(list).toBeVisible();
+    await expect.poll(width).toBe(320);
+
+    for (let round = 0; round < 2; round++) {
+      await sidebar.locator('[data-pane="preview"]').click();
+      await expect(files).toHaveCount(0);
+      await expect(app.getByRole("heading")).toHaveText("Trails");
+      await expect.poll(width).toBeGreaterThan(400);
+      // Only a sideways iPad has no room for the project list as well.
+      if (page.viewportSize()!.width < 1200) await expect(list).toBeHidden();
+      else await expect(list).toBeVisible();
+
+      await sidebar.locator('[data-pane="files"]').click();
+      await expect(files).toBeVisible();
+      await expect(app.getByRole("heading")).toBeHidden();
+      await expect(list).toBeVisible();
+      await expect.poll(width).toBe(320);
+    }
+    expect(pagesLoaded()).toBe(1);
+  });
 });
