@@ -59,3 +59,16 @@ func TestPreviewFileRejectsSymlinks(t *testing.T) {
 		}
 	}
 }
+
+func TestSensitivePath(t *testing.T) {
+	for _, rel := range []string{"id_rsa", ".npmrc", "auth.json", "aws/credentials.json", ".aws/config", ".kube/config", ".docker/config.json", "a/.ENV.local", "prod.tfvars", "x.jks"} {
+		if !sensitivePath(rel) {
+			t.Errorf("%q would be shown", rel)
+		}
+	}
+	for _, rel := range []string{"src/auth.js", "docs/credentials.md", "key.go"} {
+		if sensitivePath(rel) {
+			t.Errorf("%q would be hidden", rel)
+		}
+	}
+}

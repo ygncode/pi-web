@@ -75,16 +75,25 @@ func openProjectDir(root *os.Root, rel string) (*os.Root, error) {
 func sensitivePath(rel string) bool {
 	rel = strings.ToLower(rel)
 	for _, part := range strings.Split(rel, "/") {
-		if strings.HasPrefix(part, ".env") || part == ".ssh" || part == "secrets" {
+		switch part {
+		case ".git", ".ssh", ".aws", ".kube", ".docker", ".gnupg", ".azure", "gcloud", "secrets":
+			return true
+		}
+		if strings.HasPrefix(part, ".env") {
 			return true
 		}
 	}
-	switch path.Base(rel) {
-	case ".netrc", ".npmrc", ".pypirc", "id_rsa", "id_ed25519", "credentials", "credentials.json":
+	base := path.Base(rel)
+	switch base {
+	case "id_rsa", "id_ed25519", "id_dsa", "id_ecdsa", ".netrc", "_netrc", ".npmrc", ".pypirc", ".pgpass", "pgpass.conf",
+		".git-credentials", ".htpasswd", "auth.json", "credentials", "credentials.json", "kubeconfig":
 		return true
 	}
-	switch path.Ext(rel) {
-	case ".key", ".pem", ".pfx", ".p12", ".kdbx":
+	if strings.HasSuffix(base, ".tfvars.json") || strings.HasSuffix(base, ".tfstate.backup") {
+		return true
+	}
+	switch path.Ext(base) {
+	case ".pem", ".key", ".p12", ".pfx", ".kdbx", ".jks", ".keystore", ".ppk", ".tfvars", ".tfstate":
 		return true
 	}
 	return false
