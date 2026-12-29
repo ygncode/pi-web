@@ -280,7 +280,7 @@ keys, so `e2e/lib/stub-pi/pi` answers the line-delimited JSON protocol:
 As in pi since 0.86, `agent_end` carries the run's messages, the first one a system
 message whose `content` is a string. pi-web also starts pi without a session, for a
 title (`--model`, `--system-prompt`): `[[title:TEXT]]` in the user's message is then
-the answer. Models of the provider `ext` need extensions: with `--no-extensions` the
+the answer. Models of the provider `ext` come from an extension: without `--extension` the
 stub exits like pi does for an unknown model. `title-model.spec.ts` uses both.
 
 `STUB_PI_START` in a server's environment makes its stub slow to start: a number of

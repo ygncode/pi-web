@@ -99,18 +99,30 @@ func TestOneShotPromptReply(t *testing.T) {
 	}
 }
 
-func TestOneShotPromptFindsModelsOfExtensions(t *testing.T) {
-	refuse := `case "$*" in *--no-extensions*) echo 'Model "ext/m" not found' >&2; exit 1;; esac
-`
-	starts := installPi(t, refuse+answering(acceptedByPi,
+func TestOneShotPromptLoadsOnlyTheModelsOfExtensions(t *testing.T) {
+	where := filepath.Join(t.TempDir(), "where")
+	starts := installPi(t, "{ pwd; ls; } > '"+where+"'\n"+answering(acceptedByPi,
 		`{"type":"agent_end","willRetry":false,"messages":[`+systemMessage+answerMessages+`]}`,
 		`{"type":"agent_settled","aborted":false}`))
-	got, err := OneShotPrompt(t.Context(), PromptOpts{Message: "hi", Model: "ext/m"})
-	if err != nil || got != "A Good Title" {
-		t.Fatalf("got %q, err %v", got, err)
+	if _, err := OneShotPrompt(t.Context(), PromptOpts{Message: "hi", Model: "ext/m"}); err != nil {
+		t.Fatal(err)
 	}
-	if n := len(starts()); n != 2 {
-		t.Fatalf("pi started %d times, want 2", n)
+	data, err := os.ReadFile(where)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir, files, _ := strings.Cut(strings.TrimSpace(string(data)), "\n")
+	if files != "models-only.ts" {
+		t.Errorf("pi ran in a folder with %q", files)
+	}
+	if _, err := os.Stat(dir); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("the folder is still there: %v", err)
+	}
+	args := " " + starts()[0] + " "
+	for _, want := range []string{"--no-session", "--no-tools", "--no-extensions", "--no-context-files", "--no-skills", "--no-prompt-templates", "--extension"} {
+		if strings.Count(args, " "+want+" ") != 1 {
+			t.Errorf("want %s once in %q", want, args)
+		}
 	}
 }
 

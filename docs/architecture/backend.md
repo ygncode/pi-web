@@ -75,6 +75,7 @@ pi-web/
 │   │   ├── compact.go          # Compact command, abort during compaction, pi failure text → kind
 │   │   ├── stream.go           # SSE chat-preview stream accumulator
 │   │   ├── prompt.go           # OneShotPrompt: spawn pi for a single prompt (auto-title), read the answer until agent_settled
+│   │   ├── models_only.ts      # pi extension for OneShotPrompt: the user's extensions may register models, nothing else
 │   │   └── oneshot.go          # One-shot RPC for model enumeration
 │   ├── server/
 │   │   ├── server.go           # Server type, deps, SSE registry, route registration, SQLite open

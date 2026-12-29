@@ -672,8 +672,8 @@ function argument(flag) {
 }
 
 // The models of provider "ext" come from an extension: real pi exits like this
-// when it does not load extensions.
-if (argument("--model")?.startsWith("ext/") && process.argv.includes("--no-extensions")) {
+// when nothing loads it.
+if (argument("--model")?.startsWith("ext/") && !fs.existsSync(argument("--extension") ?? "")) {
   console.error(`Error: Model "${argument("--model")}" not found. Use --list-models to see available models.`);
   process.exit(1);
 }

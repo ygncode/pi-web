@@ -3,11 +3,14 @@ package rpc
 import (
 	"bufio"
 	"context"
+	_ "embed"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
+	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 	"time"
 )
@@ -16,40 +19,48 @@ import (
 type PromptOpts struct {
 	// Message is the user prompt to send.
 	Message string
-	// Model is a "provider/id" (optionally ":thinking") pattern, or "" for pi's
-	// default model.
+	// Model is "provider/id", or "" for pi's default model. It does not think.
 	Model string
 	// SystemPrompt overrides pi's default coding-assistant system prompt.
 	SystemPrompt string
 }
 
-// errPiEndedEarly means that pi exited before it accepted the prompt, so no
-// model was asked.
-var errPiEndedEarly = errors.New("pi exited before it accepted the prompt")
+var errPiExited = errors.New("pi exited before the model had answered")
+
+//go:embed models_only.ts
+var modelsOnlyExtension []byte
 
 // OneShotPrompt spawns an ephemeral, tool-less `pi --mode rpc`, sends a single
 // prompt, returns the assistant's reply text, and tears the subprocess down. It
 // is the structured-RPC analogue of OneShot for sessionless completions (e.g.
 // generating a session title) and never writes to the sessions directory.
 //
-// It first runs without extensions. pi does not know a model whose provider
-// comes from an extension then, and exits before it accepts the prompt; only in
-// that case it runs once more with extensions. The model is asked at most once.
-//
-// The flags matter:
-//   - --no-session       ephemeral; nothing is persisted to the sessions dir.
-//   - --no-tools         single non-agentic turn (no tool loop).
-//   - --no-extensions    skip extension discovery / UI noise.
-//   - --no-context-files don't load AGENTS.md/CLAUDE.md into the prompt.
-func OneShotPrompt(ctx context.Context, opts PromptOpts) (string, error) {
+// The model may come from one of the user's extensions, but nothing else of them
+// may take part: they could add tools or act on the prompt. So pi loads only
+// models_only.ts, which lets them register models. pi runs in a temporary
+// directory, so nothing of a project is loaded.
+func OneShotPrompt(ctx context.Context, opts PromptOpts) (reply string, err error) {
 	if strings.TrimSpace(opts.Message) == "" {
 		return "", errors.New("prompt message is empty")
 	}
 	if _, err := exec.LookPath("pi"); err != nil {
 		return "", fmt.Errorf("pi executable not found: %w", err)
 	}
+	dir, err := os.MkdirTemp("", "pi-web-prompt-")
+	if err != nil {
+		return "", err
+	}
+	defer os.RemoveAll(dir)
+	extension := filepath.Join(dir, "models-only.ts")
+	if err := os.WriteFile(extension, modelsOnlyExtension, 0o600); err != nil {
+		return "", err
+	}
 
-	args := []string{"--mode", "rpc", "--no-session", "--no-tools", "--no-context-files"}
+	args := []string{
+		"--mode", "rpc", "--no-session", "--no-tools",
+		"--no-extensions", "--extension", extension, // also turns off pi's own MCP support
+		"--no-context-files", "--no-skills", "--no-prompt-templates", "--thinking", "off",
+	}
 	if strings.TrimSpace(opts.Model) != "" {
 		args = append(args, "--model", opts.Model)
 	}
@@ -57,16 +68,8 @@ func OneShotPrompt(ctx context.Context, opts PromptOpts) (string, error) {
 		args = append(args, "--system-prompt", opts.SystemPrompt)
 	}
 
-	text, err := runPrompt(ctx, append(args, "--no-extensions"), opts.Message)
-	if errors.Is(err, errPiEndedEarly) && ctx.Err() == nil {
-		return runPrompt(ctx, args, opts.Message)
-	}
-	return text, err
-}
-
-func runPrompt(ctx context.Context, args []string, message string) (reply string, err error) {
 	cmd := exec.CommandContext(ctx, "pi", args...)
-	cmd.Dir = detachedPiDir()
+	cmd.Dir = dir
 	// A process that an extension started may keep stderr open after pi is gone.
 	cmd.WaitDelay = time.Second
 	stdin, err := cmd.StdinPipe()
@@ -89,7 +92,7 @@ func runPrompt(ctx context.Context, args []string, message string) (reply string
 		_ = stdin.Close()
 		_ = cmd.Process.Kill()
 		_ = cmd.Wait()
-		if errors.Is(err, errPiEndedEarly) {
+		if errors.Is(err, errPiExited) {
 			err = fmt.Errorf("%w (stderr: %q)", err, stderrBuf.String())
 		}
 	}()
@@ -98,7 +101,7 @@ func runPrompt(ctx context.Context, args []string, message string) (reply string
 	promptCmd := map[string]any{
 		"id":                reqID,
 		"type":              "prompt",
-		"message":           message,
+		"message":           opts.Message,
 		"streamingBehavior": "steer",
 	}
 	// pi may already have exited over its arguments; reading its output tells.
@@ -131,7 +134,6 @@ func runPrompt(ctx context.Context, args []string, message string) (reply string
 func readPromptReply(stdout io.Reader, reqID string) (string, error) {
 	scanner := bufio.NewScanner(stdout)
 	scanner.Buffer(make([]byte, 0, 64*1024), 16*1024*1024)
-	accepted := false
 	var text string
 	replyErr := errors.New("pi settled without an answer")
 	for scanner.Scan() {
@@ -159,7 +161,6 @@ func readPromptReply(stdout io.Reader, reqID string) (string, error) {
 			if event.Data.Disposition == "handled" {
 				return "", errors.New("an extension took the prompt")
 			}
-			accepted = true
 		case "agent_end":
 			text, replyErr = assistantTextFromAgentEnd(line)
 		case "agent_settled":
@@ -169,10 +170,7 @@ func readPromptReply(stdout io.Reader, reqID string) (string, error) {
 	if err := scanner.Err(); err != nil {
 		return "", err
 	}
-	if !accepted {
-		return "", errPiEndedEarly
-	}
-	return "", errors.New("pi exited before the model had answered")
+	return "", errPiExited
 }
 
 // assistantTextFromAgentEnd pulls the final assistant text out of an agent_end
