@@ -49,8 +49,9 @@ func (s *Server) handleAppShell(w http.ResponseWriter, r *http.Request, bootstra
 // extension reads it from GET /api/settings when a session starts.
 const settingTerminalLiveEnabled = "pi-web:v1:terminal-live:enabled"
 
-// settingTerminalEnabled turns the terminal on (terminals.go). While it is off,
-// the server refuses everything about it.
+// settingTerminalEnabled turns the terminal off (terminals.go). While it is off,
+// the server refuses everything about it. A stored "false" is always somebody's
+// own choice, because defaults are never stored.
 const settingTerminalEnabled = "pi-web:v1:terminal:enabled"
 
 var settingDefaults = map[string]string{
@@ -83,7 +84,7 @@ var settingDefaults = map[string]string{
 	"pi-web:v1:toggle:tool-outputs":  "false",
 	settingTerminalLiveEnabled:       "true",
 	"pi-web:v1:system-usage:enabled": "true",
-	settingTerminalEnabled:           "false",
+	settingTerminalEnabled:           "true",
 	"pi-web:v1:touch-focus:enabled":  "false",
 	// Seasonal greetings (web/src/shared/seasonal-greeting.js): "seen" holds the
 	// id of the last greeting shown, so it is shown once and not per browser.

@@ -1,6 +1,7 @@
 package server
 
 import (
+	"database/sql"
 	"errors"
 	"net/http"
 
@@ -10,9 +11,19 @@ import (
 // syncTerminalSetting is also called before each request, because another
 // process (the development server) can change the setting in the same database.
 func (s *Server) syncTerminalSetting() {
-	if s.terminals != nil {
-		s.terminals.SetOn(s.getSetting(settingTerminalEnabled, "false") == "true")
+	if s.terminals == nil {
+		return
 	}
+	var value string
+	err := s.db.QueryRow("SELECT value FROM settings WHERE key = ?", settingTerminalEnabled).Scan(&value)
+	if errors.Is(err, sql.ErrNoRows) {
+		value = settingDefaults[settingTerminalEnabled]
+	} else if err != nil {
+		// Unlike getSetting, never assume the default: it is on, and somebody may
+		// have turned it off. The terminal stays as it was, which is off at first.
+		return
+	}
+	s.terminals.SetOn(value == "true")
 }
 
 func (s *Server) notifyTerminalsChanged() {

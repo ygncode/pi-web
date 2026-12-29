@@ -668,9 +668,9 @@ export default {
 
   'settings.terminal': 'Terminal trong trình duyệt',
   'settings.terminalHint':
-    'Mở một shell thực sự trong thư mục của phiên, trên máy tính đang chạy pi-web này. Khi tắt, mọi terminal đang mở sẽ kết thúc.',
+    'Một shell thực sự trong thư mục của phiên, trên máy tính đang chạy pi-web này. Nó chỉ khởi động khi bạn mở. Tắt tùy chọn này sẽ kết thúc mọi terminal đang mở.',
   'settings.terminalAccessHint':
-    'Khi đó, mọi người dùng được pi-web này đều có thể gõ lệnh vào terminal, cũng như họ vốn đã có thể yêu cầu pi chạy lệnh.',
+    'Bất kỳ ai dùng được pi-web này đều có thể dùng terminal. Các giới hạn bạn thiết lập trong pi không áp dụng cho terminal.',
 
   'settings.notifications': 'Thông báo',
   'settings.notifyReady': 'Thông báo khi phản hồi sẵn sàng',
@@ -765,7 +765,7 @@ export default {
   'shortcuts.toggleSidebar': 'Bật/tắt thanh bên (cây)',
   'shortcuts.newSession': 'Phiên mới',
   'shortcuts.toggleTheme': 'Đổi chủ đề (tối/sáng)',
-  'shortcuts.toggleTerminal': 'Bật/tắt terminal (khi tính năng được bật)',
+  'shortcuts.toggleTerminal': 'Bật/tắt terminal',
   'shortcuts.toggleHelp': 'Bật/tắt trợ giúp phím tắt',
   'shortcuts.focusInput': 'Tập trung vào ô nhập trò chuyện',
   'shortcuts.cycleThinking': 'Chuyển chế độ suy nghĩ',

@@ -673,9 +673,9 @@ export default {
 
   'settings.terminal': 'Terminal dalam pelayar',
   'settings.terminalHint':
-    'Membuka shell sebenar dalam folder sesi, pada komputer tempat pi-web ini berjalan. Mematikannya akan menamatkan setiap terminal yang terbuka.',
+    'Shell sebenar dalam folder sesi, pada komputer tempat pi-web ini berjalan. Ia bermula hanya apabila anda membukanya. Mematikan tetapan ini akan menamatkan setiap terminal yang terbuka.',
   'settings.terminalAccessHint':
-    'Setiap orang yang boleh menggunakan pi-web ini kemudian boleh menaip ke dalamnya, sebagaimana mereka sudah boleh meminta pi menjalankan arahan.',
+    'Sesiapa yang boleh menggunakan pi-web ini boleh menggunakannya. Had yang anda tetapkan dalam pi tidak terpakai padanya.',
 
   'settings.notifications': 'Pemberitahuan',
   'settings.notifyReady': 'Beritahu apabila respons sedia',
@@ -771,7 +771,7 @@ export default {
   'shortcuts.toggleSidebar': 'Togol bar sisi (pokok)',
   'shortcuts.newSession': 'Sesi baharu',
   'shortcuts.toggleTheme': 'Togol tema (gelap/cerah)',
-  'shortcuts.toggleTerminal': 'Togol terminal (apabila dihidupkan)',
+  'shortcuts.toggleTerminal': 'Togol terminal',
   'shortcuts.toggleHelp': 'Togol bantuan pintasan',
   'shortcuts.focusInput': 'Fokus pada input sembang',
   'shortcuts.cycleThinking': 'Kitar mod pemikiran',

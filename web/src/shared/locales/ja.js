@@ -675,9 +675,9 @@ export default {
 
   'settings.terminal': 'ブラウザ内のターミナル',
   'settings.terminalHint':
-    'この pi-web が動作しているコンピューター上で、セッションのフォルダーに実際のシェルを開きます。オフにすると、開いているターミナルはすべて終了します。',
+    'この pi-web が動作しているコンピューター上で、セッションのフォルダーに本物のシェルを開きます。開いたときにのみ起動します。オフにすると、開いているすべてのターミナルが終了します。',
   'settings.terminalAccessHint':
-    'オンにすると、この pi-web を使える人は誰でもターミナルに入力できます。pi にコマンドの実行を依頼することは、今でも誰でも可能です。',
+    'この pi-web を使える人は全員、ターミナルも使えます。pi 内で設定した制限はターミナルには適用されません。',
 
   'settings.notifications': '通知',
   'settings.notifyReady': '応答が準備できたら通知',
@@ -771,7 +771,7 @@ export default {
   'shortcuts.toggleSidebar': 'サイドバー（ツリー）を切り替え',
   'shortcuts.newSession': '新しいセッション',
   'shortcuts.toggleTheme': 'テーマを切り替え（ダーク/ライト）',
-  'shortcuts.toggleTerminal': 'ターミナルの表示を切り替え（オンの場合）',
+  'shortcuts.toggleTerminal': 'ターミナルの表示を切り替え',
   'shortcuts.toggleHelp': 'ショートカットのヘルプを切り替え',
   'shortcuts.focusInput': 'チャット入力欄にフォーカス',
   'shortcuts.cycleThinking': '思考モードを切り替え',

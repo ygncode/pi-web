@@ -4,7 +4,7 @@
   import { TERMINAL_ENABLED_KEY } from '../../session/terminal/terminal-panel.svelte.js';
 
   let { settings = {}, onSave = () => {} } = $props();
-  let enabled = $derived(boolFor(settings, TERMINAL_ENABLED_KEY, false));
+  let enabled = $derived(boolFor(settings, TERMINAL_ENABLED_KEY, true));
 </script>
 
 <section class="settings-section">

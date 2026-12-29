@@ -683,9 +683,9 @@ export default {
 
   'settings.terminal': 'Terminal dans le navigateur',
   'settings.terminalHint':
-    'Ouvre un vrai shell dans le dossier d’une session, sur l’ordinateur où s’exécute ce pi-web. Le désactiver arrête tous les terminaux ouverts.',
+    'Un vrai shell dans le dossier d’une session, sur l’ordinateur où tourne ce pi-web. Il ne démarre que lorsque vous l’ouvrez. Désactiver cette option ferme tous les terminaux ouverts.',
   'settings.terminalAccessHint':
-    'Toute personne pouvant utiliser ce pi-web peut alors y saisir des commandes, tout comme elle peut déjà demander à pi d’en exécuter.',
+    'Toute personne ayant accès à ce pi-web peut l’utiliser. Les limites que vous avez définies dans pi ne s’y appliquent pas.',
 
   'settings.notifications': 'Notifications',
   'settings.notifyReady': 'Avertir quand une réponse est prête',
@@ -782,7 +782,7 @@ export default {
   'shortcuts.toggleSidebar': 'Basculer la barre latérale (arbre)',
   'shortcuts.newSession': 'Nouvelle session',
   'shortcuts.toggleTheme': 'Basculer le thème (sombre/clair)',
-  'shortcuts.toggleTerminal': 'Afficher/masquer le terminal (si activé)',
+  'shortcuts.toggleTerminal': 'Afficher/masquer le terminal',
   'shortcuts.toggleHelp': 'Basculer l’aide des raccourcis',
   'shortcuts.focusInput': 'Mettre le focus sur le champ de chat',
   'shortcuts.cycleThinking': 'Changer le mode de réflexion',

@@ -682,9 +682,9 @@ export default {
 
   'settings.terminal': 'Terminal im Browser',
   'settings.terminalHint':
-    'Öffnet eine echte Shell im Ordner einer Sitzung, auf dem Computer, auf dem dieses pi-web läuft. Beim Ausschalten werden alle offenen Terminals beendet.',
+    'Eine echte Shell im Ordner einer Sitzung, auf dem Computer, auf dem dieses pi-web läuft. Sie startet erst, wenn du sie öffnest. Wenn du dies ausschaltest, werden alle offenen Terminals beendet.',
   'settings.terminalAccessHint':
-    'Alle, die dieses pi-web nutzen können, können dann darin tippen, so wie sie pi schon jetzt Befehle ausführen lassen können.',
+    'Jeder, der dieses pi-web verwenden kann, kann es verwenden. Beschränkungen, die du in pi eingerichtet hast, gelten dafür nicht.',
 
   'settings.notifications': 'Benachrichtigungen',
   'settings.notifyReady': 'Benachrichtigen, wenn eine Antwort bereit ist',
@@ -781,7 +781,7 @@ export default {
   'shortcuts.toggleSidebar': 'Seitenleiste umschalten (Baum)',
   'shortcuts.newSession': 'Neue Sitzung',
   'shortcuts.toggleTheme': 'Design umschalten (dunkel/hell)',
-  'shortcuts.toggleTerminal': 'Terminal ein-/ausblenden (wenn aktiviert)',
+  'shortcuts.toggleTerminal': 'Terminal ein-/ausblenden',
   'shortcuts.toggleHelp': 'Kürzel-Hilfe umschalten',
   'shortcuts.focusInput': 'Chat-Eingabe fokussieren',
   'shortcuts.cycleThinking': 'Denkmodus wechseln',

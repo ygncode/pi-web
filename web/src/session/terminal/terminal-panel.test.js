@@ -12,17 +12,21 @@ beforeEach(() => {
   readTerminalSetting();
 });
 
-it('is off until the setting is on, and only for this machine', () => {
-  expect(terminalAvailable('')).toBe(false);
-  localStorage.setItem(TERMINAL_ENABLED_KEY, 'true');
-  readTerminalSetting();
+it('is on unless it was turned off, and only for this machine', () => {
   expect(terminalAvailable('')).toBe(true);
   expect(terminalAvailable('pirc')).toBe(false);
+  localStorage.setItem(TERMINAL_ENABLED_KEY, 'false');
+  readTerminalSetting();
+  expect(terminalAvailable('')).toBe(false);
+});
+
+it('is not offered in a session without a folder', () => {
+  terminalPanel.hasFolder = false;
+  expect(terminalAvailable('')).toBe(false);
+  terminalPanel.hasFolder = true;
 });
 
 it('closes an open panel when the terminal is turned off', () => {
-  localStorage.setItem(TERMINAL_ENABLED_KEY, 'true');
-  readTerminalSetting();
   openTerminalPanel();
   localStorage.setItem(TERMINAL_ENABLED_KEY, 'false');
   readTerminalSetting();

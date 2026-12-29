@@ -671,9 +671,9 @@ export default {
 
   'settings.terminal': 'Terminal di browser',
   'settings.terminalHint':
-    'Membuka shell sungguhan di folder sesi, pada komputer tempat pi-web ini berjalan. Menonaktifkannya akan mengakhiri setiap terminal yang terbuka.',
+    'Shell sungguhan di folder sesi, pada komputer tempat pi-web ini berjalan. Shell hanya dimulai saat Anda membukanya. Menonaktifkan ini akan mengakhiri semua terminal yang terbuka.',
   'settings.terminalAccessHint':
-    'Setiap orang yang dapat menggunakan pi-web ini kemudian dapat mengetik di dalamnya, sebagaimana mereka sudah dapat meminta pi menjalankan perintah.',
+    'Setiap orang yang dapat menggunakan pi-web ini dapat menggunakannya. Batasan yang Anda atur di dalam pi tidak berlaku untuknya.',
 
   'settings.notifications': 'Notifikasi',
   'settings.notifyReady': 'Beri tahu saat respons siap',
@@ -769,7 +769,7 @@ export default {
   'shortcuts.toggleSidebar': 'Alihkan bilah sisi (pohon)',
   'shortcuts.newSession': 'Sesi baru',
   'shortcuts.toggleTheme': 'Alihkan tema (gelap/terang)',
-  'shortcuts.toggleTerminal': 'Tampilkan/sembunyikan terminal (saat diaktifkan)',
+  'shortcuts.toggleTerminal': 'Tampilkan/sembunyikan terminal',
   'shortcuts.toggleHelp': 'Alihkan bantuan pintasan',
   'shortcuts.focusInput': 'Fokus ke input obrolan',
   'shortcuts.cycleThinking': 'Ganti mode berpikir',
