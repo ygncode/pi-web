@@ -6958,7 +6958,8 @@
       margin: 8px;
       border-radius: 10px;
       background: var(--sheet-bg);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      /* No blur: WebKit draws a blurred shadow of this size again with every change. */
+      box-shadow: 0 0 0 1px var(--sheet-line);
       overflow: hidden;
     }
     .has-files .diff-pane { margin-left: 0; }

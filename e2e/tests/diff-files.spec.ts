@@ -325,9 +325,13 @@ test("nothing is cut off, and every button is big enough for a finger", async ({
     }));
   const isTouch = await page.evaluate(() => matchMedia("(pointer: coarse)").matches);
   const check = async () => {
-    const { isTooWide, small } = await measure();
-    expect(isTooWide).toBe(false);
-    if (isTouch) expect(small).toEqual([]);
+    // Polled, because the window opens a little smaller and grows.
+    await expect
+      .poll(async () => {
+        const { isTooWide, small } = await measure();
+        return { isTooWide, small: isTouch ? small : [] };
+      })
+      .toEqual({ isTooWide: false, small: [] });
   };
   await check();
   await row(page, "src/trails.js").click();
