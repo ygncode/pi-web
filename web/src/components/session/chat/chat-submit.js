@@ -2,6 +2,7 @@ import { showToast } from '../../../shared/toast.js';
 import { t } from '../../../shared/i18n.js';
 import { addDraftToComposer } from './draft-store.js';
 import { COMPACTING_STATUS_CLASS } from './chat-toolbar-state.svelte.js';
+import { parseBashCommand } from './bash-command.js';
 import { isReloadCommand, parseCompactCommand } from './slash-command.js';
 
 export function setupChatSubmission({
@@ -19,6 +20,7 @@ export function setupChatSubmission({
   isRunning = () => false,
   isExternalRun = () => false,
   isCompacting = () => false,
+  isCommandRunning = () => false,
   requestCompaction = async () => false,
   onReloaded = () => {},
   queueDraft = () => {},
@@ -103,7 +105,7 @@ export function setupChatSubmission({
       const response = await chatApi.sendChat(sessionId, body);
       const data = await response.json();
       if (reload && response.status === 409) {
-        notify(t('composer.reloadBlocked'));
+        notify(t(isCommandRunning() ? 'command.blocksThis' : 'composer.reloadBlocked'));
         void refreshWorkerStatus();
         return false;
       }
@@ -138,9 +140,36 @@ export function setupChatSubmission({
     }
   }
 
+  async function runCommand(command) {
+    try {
+      const response = await chatApi.runBash(sessionId, command);
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const reasons = {
+          bash: 'command.alreadyRunning',
+          compacting: 'command.blockedCompacting',
+          external: 'command.blockedExternal',
+        };
+        const reason =
+          response.status === 404 && !data.error ? 'command.needsUpdate' : reasons[data.reason];
+        notify(reason ? t(reason) : t('command.failed', { error: data.error || response.status }));
+        return false;
+      }
+      if (disposed) return true;
+      windowImpl.dispatchEvent(new CustomEventImpl('pi-command-started', { detail: data.bash }));
+      void refreshWorkerStatus();
+      return true;
+    } catch (error) {
+      notify(t('command.failed', { error: error.message || String(error) }));
+      return false;
+    }
+  }
+
   // While a run is active the draft is queued for after it, unless the user asks
   // to steer: then it is sent now and the server folds it into the active turn.
-  async function submitDraft({ steer = false } = {}) {
+  // A command runs at once, also beside a response, as in pi's terminal. Only here:
+  // a queued message or an answer that starts with "!" stays a message.
+  async function submitDraft({ steer = false, asMessage = false } = {}) {
     const typed = textarea.value.trim();
     const filesToSend = attachments.files().slice();
     const textAttachmentsToSend = attachments.textAttachments().slice();
@@ -153,6 +182,18 @@ export function setupChatSubmission({
     }
     if (isReloadCommand(typed) && textAttachmentsToSend.length + filesToSend.length > 0) {
       notify(t('composer.reloadNoAttachments'));
+      return;
+    }
+    const command = asMessage ? null : parseBashCommand(typed);
+    if (command) {
+      if (textAttachmentsToSend.length + filesToSend.length > 0) {
+        notify(t('command.noAttachments'));
+        return;
+      }
+      textarea.value = '';
+      autoResizeTextarea();
+      updateSendEnabled();
+      if (!(await runCommand(command))) returnDraft({ text: typed });
       return;
     }
     const message = attachments.composeMessage(typed);

@@ -462,6 +462,39 @@ export default {
   'composer.reloaded':
     'Na-reload: ginagamit na ngayon ng session na ito ang kasalukuyang mga setting ng pi.',
   'composer.reloadBlocked': 'Hintaying matapos ang kasalukuyang tugon, pagkatapos ay mag-reload.',
+  'command.mode': 'Tatakbo bilang command.',
+  'command.modeShared': 'Makikita ng pi ang output kasama ng susunod mong mensahe.',
+  'command.modeNotShared': 'Hindi ito makikita ng pi.',
+  'command.sendAsMessage': 'Ipadala bilang mensahe',
+  'command.run': 'Patakbuhin ang command',
+  'command.status': 'may tumatakbong command',
+  'command.running': 'Tumatakbo…',
+  'command.stop': 'Ihinto ang command',
+  'command.stopShort': 'Ihinto',
+  'command.stopping': 'Inihihinto…',
+  'command.stopped': 'Inihinto',
+  'command.stoppedBeforeStart': 'Inihinto bago pa ito nagsimula',
+  'command.stopFailed': 'Hindi maihinto ang command: {error}',
+  'command.exitCode': 'Code ng paglabas {code}',
+  'command.failed': 'Hindi mapatakbo ang command: {error}',
+  'command.noOutput': 'Walang output',
+  'command.notShared': 'Hindi ito nakikita ng pi',
+  'command.showEarlier': 'Ipakita ang mga naunang linya ({count})',
+  'command.showAll': 'Ipakita ang lahat ng output',
+  'command.showLess': 'Magpakita ng mas kaunti',
+  'command.truncated': 'Ang dulo lang ng output ang itinago.',
+  'command.truncatedWithPath': 'Ang dulo lang ng output ang itinago. Ang kabuuan: {path}',
+  'command.truncatedWithError':
+    'Ang dulo lang ng output ang itinago. Hindi ma-save ang iba pa: {error}',
+  'command.noAttachments':
+    'Hindi maaaring may kasamang attachment ang command. Alisin ang mga ito, o ipadala ito bilang mensahe.',
+  'command.alreadyRunning': 'May tumatakbo nang command. Ihinto muna ito.',
+  'command.blockedCompacting': 'Kino-compact ang context. Patakbuhin ang command pagkatapos nito.',
+  'command.blockedExternal':
+    'Tumatakbo ang session na ito sa isang terminal. Doon patakbuhin ang command, o kapag natapos na ang pagtakbong iyon.',
+  'command.needsUpdate':
+    'Kailangan ng machine na ito ng mas bagong pi-web para magpatakbo ng mga command. I-update muna ito.',
+  'command.blocksThis': 'May tumatakbong command. Ihinto ito o hintaying matapos.',
   'composer.compactCannotCancel':
     'Hindi kayang kanselahin ng bersyong ito ng pi ang pag-compact (kailangan nito ng pi 0.85.0 o mas bago). Matatapos ito nang kusa.',
   'composer.queuedBehindCompaction':

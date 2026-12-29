@@ -107,6 +107,11 @@ func Main(version string) {
 					srv.BroadcastCompaction(sessionID, compaction)
 				}
 			},
+			Bash: func(commands []workers.BashCommand) {
+				if srv != nil {
+					srv.BroadcastBash(sessionID, commands)
+				}
+			},
 		})
 	})
 	var srvErr error

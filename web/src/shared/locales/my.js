@@ -464,6 +464,39 @@ export default {
   'composer.reloaded':
     'ပြန်လည်စတင်ပြီးပါပြီ။ ဤဆက်ရှင်သည် ယခု pi ၏ လက်ရှိ ဆက်တင်များကို အသုံးပြုနေသည်။',
   'composer.reloadBlocked': 'လက်ရှိတုံ့ပြန်မှု ပြီးဆုံးသည်အထိ စောင့်ပြီးမှ ပြန်လည်စတင်ပါ။',
+  'command.mode': 'Command အဖြစ် run ပါမည်။',
+  'command.modeShared': 'pi သည် output ကို သင့်နောက်မက်ဆေ့ချ်နှင့်အတူ မြင်ရပါမည်။',
+  'command.modeNotShared': 'pi က ၎င်းကို မမြင်ရပါ။',
+  'command.sendAsMessage': 'မက်ဆေ့ချ်အဖြစ် ပို့ရန်',
+  'command.run': 'Command ကို run ရန်',
+  'command.status': 'command run နေသည်',
+  'command.running': 'Run နေသည်…',
+  'command.stop': 'Command ကို ရပ်ရန်',
+  'command.stopShort': 'ရပ်ရန်',
+  'command.stopping': 'ရပ်နေသည်…',
+  'command.stopped': 'ရပ်လိုက်ပါပြီ',
+  'command.stoppedBeforeStart': 'မစတင်မီ ရပ်လိုက်ပါပြီ',
+  'command.stopFailed': 'Command ကို ရပ်၍မရပါ: {error}',
+  'command.exitCode': 'ထွက်ခွာမှုကုဒ် {code}',
+  'command.failed': 'Command ကို run ၍မရပါ: {error}',
+  'command.noOutput': 'Output မရှိပါ',
+  'command.notShared': 'pi က ဤအရာကို မမြင်ရပါ',
+  'command.showEarlier': 'အစောပိုင်း စာကြောင်းများကို ပြရန် ({count})',
+  'command.showAll': 'Output အားလုံးကို ပြရန်',
+  'command.showLess': 'လျှော့ပြရန်',
+  'command.truncated': 'Output ၏ နောက်ဆုံးပိုင်းကိုသာ သိမ်းထားသည်။',
+  'command.truncatedWithPath': 'Output ၏ နောက်ဆုံးပိုင်းကိုသာ သိမ်းထားသည်။ အပြည့်အစုံ: {path}',
+  'command.truncatedWithError':
+    'Output ၏ နောက်ဆုံးပိုင်းကိုသာ သိမ်းထားသည်။ ကျန်အပိုင်းကို သိမ်း၍မရပါ: {error}',
+  'command.noAttachments':
+    'Command တွင် ပူးတွဲဖိုင်များ ထည့်၍မရပါ။ ၎င်းတို့ကို ဖယ်ရှားပါ သို့မဟုတ် မက်ဆေ့ချ်အဖြစ် ပို့ပါ။',
+  'command.alreadyRunning': 'Command တစ်ခု run နေပြီးဖြစ်သည်။ ၎င်းကို အရင်ရပ်ပါ။',
+  'command.blockedCompacting': 'Context ကို ချုံ့နေသည်။ ပြီးမှ command ကို run ပါ။',
+  'command.blockedExternal':
+    'ဤ session သည် terminal တစ်ခုတွင် run နေသည်။ Command ကို ထိုနေရာတွင် run ပါ သို့မဟုတ် ထို run ပြီးဆုံးမှ run ပါ။',
+  'command.needsUpdate':
+    'Command များ run ရန် ဤစက်တွင် ပိုသစ်သော pi-web လိုအပ်သည်။ ၎င်းကို အရင် update လုပ်ပါ။',
+  'command.blocksThis': 'Command တစ်ခု run နေသည်။ ၎င်းကို ရပ်ပါ သို့မဟုတ် ပြီးဆုံးသည်အထိ စောင့်ပါ။',
   'composer.compactCannotCancel':
     'ဤ pi ဗားရှင်းတွင် ကျစ်လျစ်အောင် လုပ်ခြင်းကို ပယ်ဖျက်၍ မရပါ (pi 0.85.0 သို့မဟုတ် ပိုသစ်သောဗားရှင်း လိုအပ်သည်)။ အလိုအလျောက် ပြီးဆုံးပါမည်။',
   'composer.queuedBehindCompaction':

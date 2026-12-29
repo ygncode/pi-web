@@ -463,6 +463,40 @@ export default {
     'Neu geladen: Diese Sitzung verwendet jetzt die aktuellen Einstellungen von pi.',
   'composer.reloadBlocked':
     'Warten Sie, bis die aktuelle Antwort abgeschlossen ist, und laden Sie dann neu.',
+  'command.mode': 'Wird als Befehl ausgeführt.',
+  'command.modeShared': 'pi sieht die Ausgabe mit deiner nächsten Nachricht.',
+  'command.modeNotShared': 'pi sieht sie nicht.',
+  'command.sendAsMessage': 'Als Nachricht senden',
+  'command.run': 'Befehl ausführen',
+  'command.status': 'Befehl läuft',
+  'command.running': 'Läuft…',
+  'command.stop': 'Befehl stoppen',
+  'command.stopShort': 'Stoppen',
+  'command.stopping': 'Wird gestoppt…',
+  'command.stopped': 'Gestoppt',
+  'command.stoppedBeforeStart': 'Vor dem Start gestoppt',
+  'command.stopFailed': 'Befehl konnte nicht gestoppt werden: {error}',
+  'command.exitCode': 'Exit-Code {code}',
+  'command.failed': 'Befehl konnte nicht ausgeführt werden: {error}',
+  'command.noOutput': 'Keine Ausgabe',
+  'command.notShared': 'pi sieht das nicht',
+  'command.showEarlier': 'Frühere Zeilen anzeigen ({count})',
+  'command.showAll': 'Gesamte Ausgabe anzeigen',
+  'command.showLess': 'Weniger anzeigen',
+  'command.truncated': 'Nur das Ende der Ausgabe wurde behalten.',
+  'command.truncatedWithPath':
+    'Nur das Ende der Ausgabe wurde behalten. Vollständige Ausgabe: {path}',
+  'command.truncatedWithError':
+    'Nur das Ende der Ausgabe wurde behalten. Der Rest konnte nicht gespeichert werden: {error}',
+  'command.noAttachments':
+    'Ein Befehl kann keine Anhänge enthalten. Entferne sie oder sende ihn als Nachricht.',
+  'command.alreadyRunning': 'Es läuft bereits ein Befehl. Stoppe ihn zuerst.',
+  'command.blockedCompacting': 'Der Kontext wird gerade komprimiert. Führe den Befehl danach aus.',
+  'command.blockedExternal':
+    'Diese Sitzung läuft in einem Terminal. Führe den Befehl dort aus oder warte, bis dieser Lauf beendet ist.',
+  'command.needsUpdate':
+    'Dieser Rechner benötigt eine neuere Version von pi-web, um Befehle auszuführen. Aktualisiere pi-web zuerst.',
+  'command.blocksThis': 'Ein Befehl läuft. Stoppe ihn oder warte, bis er fertig ist.',
   'composer.compactCannotCancel':
     'Diese pi-Version kann eine Komprimierung nicht abbrechen (erforderlich ist pi 0.85.0 oder neuer). Sie wird von selbst abgeschlossen.',
   'composer.queuedBehindCompaction':

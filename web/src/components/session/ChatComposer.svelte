@@ -1,5 +1,6 @@
 <script module>
   import { t } from '../../shared/i18n.js';
+  import { icon, Terminal } from '../../shared/icons.js';
   import { runChatComposer } from './chat/chat-composer-runtime.js';
   // runChatComposer is the live-only DOM/runtime glue (used by onMount below).
   // Re-exported so existing imports and tests can reach it via this module.
@@ -147,7 +148,7 @@
       {t('composer.scheduleStartError', { error: toolbar.startError })}
     </div>
   {/if}
-  <div class="pi-chat-shell">
+  <div class="pi-chat-shell" class:command-mode={toolbar.commandDraft}>
     <ChatExpandButton {chatAvailable} />
     {#if cwd}<div class="pi-chat-toolbar pi-chat-cwd-bar">
         {#if machineId || hasSeveralMachines()}<span class="pi-chat-machine" data-composer-machine
@@ -157,10 +158,30 @@
         ><span class="pi-chat-focus-shortcut">{t('composer.focusShortcut')}</span>
       </div>{/if}
     {#if !chatAvailable}<div class="pi-chat-disabled-notice">{chatDisabledReason}</div>{/if}
+    <div aria-live="polite">
+      {#if toolbar.commandDraft}
+        <div class="pi-chat-command-mode">
+          <!-- eslint-disable-next-line svelte/no-at-html-tags -- trusted: Lucide icon SVG -->
+          {@html icon(Terminal, { size: 14 })}
+          <span class="pi-chat-command-mode-text"
+            ><strong>{t('command.mode')}</strong>
+            {toolbar.commandDraft.excludeFromContext
+              ? t('command.modeNotShared')
+              : t('command.modeShared')}</span
+          >
+          <button type="button" onclick={() => toolbar.sendAsMessage()}
+            >{t('command.sendAsMessage')}</button
+          >
+        </div>
+      {/if}
+    </div>
     <textarea
       id="pi-chat-message"
       name="message"
       rows="1"
+      spellcheck={!toolbar.commandDraft}
+      autocapitalize={toolbar.commandDraft ? 'off' : undefined}
+      autocorrect={toolbar.commandDraft ? 'off' : undefined}
       placeholder={t('composer.placeholder')}
       disabled={!chatAvailable}
     ></textarea>

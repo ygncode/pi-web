@@ -611,3 +611,86 @@ describe('chat submit', () => {
     expect(cancelButton.disabled).toBe(false);
   });
 });
+
+describe('commands', () => {
+  function setup({
+    typed,
+    files = [],
+    textAttachments = [],
+    response = {},
+    status = 202,
+    running = false,
+  }) {
+    const { dom, form, textarea, sendButton, cancelButton } = setupDom();
+    textarea.value = typed;
+    const attachments = createAttachments({ message: typed, files, textAttachments });
+    const runBash = vi.fn(() =>
+      Promise.resolve(new Response(JSON.stringify(response), { status })),
+    );
+    const sendChat = vi.fn(() => Promise.resolve(new Response('{"status":"queued"}')));
+    const queueDraft = vi.fn();
+    const returnDraft = vi.fn();
+    const notify = vi.fn();
+    const started = vi.fn();
+    dom.window.addEventListener('pi-command-started', (event) => started(event.detail));
+    const submission = setupChatSubmission({
+      windowImpl: dom.window,
+      form,
+      textarea,
+      sendButton,
+      cancelButton,
+      attachments,
+      chatApi: { sendChat, runBash },
+      sessionId: 's1',
+      isRunning: () => running,
+      queueDraft,
+      returnDraft,
+      notify,
+      FormDataImpl: dom.window.FormData,
+      CustomEventImpl: dom.window.CustomEvent,
+    });
+    return { submission, textarea, runBash, sendChat, queueDraft, returnDraft, notify, started };
+  }
+
+  it.each([false, true])(
+    'runs at once and is never queued (response running: %s)',
+    async (running) => {
+      const bash = { command: 'ls', startedAt: 1 };
+      const s = setup({ typed: '!!ls', running, response: { bash } });
+      await s.submission.submitDraft();
+      expect(s.runBash).toHaveBeenCalledWith('s1', { command: 'ls', excludeFromContext: true });
+      expect(s.started).toHaveBeenCalledWith(bash);
+      expect(s.sendChat).not.toHaveBeenCalled();
+      expect(s.queueDraft).not.toHaveBeenCalled();
+      expect(s.textarea.value).toBe('');
+    },
+  );
+
+  it.each([
+    [409, { reason: 'bash' }, 'A command is already running. Stop it first.'],
+    [409, { reason: 'external' }, /running in a terminal/],
+    [404, {}, /needs a newer pi-web/],
+    [503, { error: 'chat unavailable' }, 'Could not run the command: chat unavailable'],
+  ])('gives the text back when refused: %i %j', async (status, response, message) => {
+    const s = setup({ typed: '!ls', status, response });
+    await s.submission.submitDraft();
+    expect(s.notify).toHaveBeenCalledWith(expect.stringMatching(message));
+    expect(s.returnDraft).toHaveBeenCalledWith({ text: '!ls' });
+  });
+
+  it.each([{ files: [{}] }, { textAttachments: [{}] }])('refuses attachments', async (attached) => {
+    const s = setup({ typed: '!ls', ...attached });
+    await s.submission.submitDraft();
+    expect(s.runBash).not.toHaveBeenCalled();
+    expect(s.sendChat).not.toHaveBeenCalled();
+    expect(s.textarea.value).toBe('!ls');
+  });
+
+  it('stays a message when asked, and when it does not come from the text box', async () => {
+    const s = setup({ typed: '!important: read this' });
+    await s.submission.submitDraft({ asMessage: true });
+    await s.submission.sendChatMessage('!rm -rf build', []);
+    expect(s.runBash).not.toHaveBeenCalled();
+    expect(s.sendChat).toHaveBeenCalledTimes(2);
+  });
+});

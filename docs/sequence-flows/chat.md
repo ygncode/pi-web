@@ -231,6 +231,8 @@ Before an idle prompt, the worker compares the session file's size and mtime wit
 
 A message that is the `/compact` command is not sent as a prompt: `/api/chat` starts a compaction and answers `202 {"status": "compacting"}`. A message sent while the session compacts is parked in the chat queue (`202 {"status": "queued", "compacting": true}`) and sent when the compaction ends, because pi rejects prompts until then. See [compaction.md](./compaction.md).
 
+A message that starts with `!` is text here. Only the composer turns it into a shell command, which goes to `/api/bash`; see [user-commands.md](./user-commands.md).
+
 #### `/reload`
 
 pi knows `/reload` only in its terminal. As an rpc prompt the text goes to the model, and there is no rpc command for it. So `/api/chat` does not send it (`chat.IsReloadCommand`): `Manager.Reload` replaces the session's idle worker, and the new pi reads its settings, MCP servers, extensions and skills. The answer is `200 {"status": "reloaded"}` once the new worker is up, or `409 {"reason": "running"}` during a run. Messages sent meanwhile wait for the new worker. pi starts a session without messages on the default model, so `Reload` puts the model and thinking level back.

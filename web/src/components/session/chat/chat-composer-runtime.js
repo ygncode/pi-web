@@ -1,6 +1,7 @@
 // Live-only DOM/runtime glue for the chat composer, extracted from
 // ChatComposer.svelte so the component stays declarative. Kept DI-friendly so
 // tests can drive it directly and inject selector implementations.
+import { tick } from 'svelte';
 import { THINKING_LEVELS } from '../../../session/chat/chat-selectors.js';
 import { setupModelSelector } from './model-selector.js';
 import { setupThinkingLevelSelector } from './thinking-selector.js';
@@ -26,6 +27,7 @@ import { setupChatSubmission } from './chat-submit.js';
 import { setupSteerQueue } from './steer-queue.js';
 import { QueueStore } from './queue-store.svelte.js';
 import { createChatSelectorLoaders } from './selector-loaders.js';
+import { sessionRuntime } from '../../../session/session-runtime.js';
 import { showToast } from '../../../shared/toast.js';
 import { t } from '../../../shared/i18n.js';
 
@@ -152,6 +154,12 @@ export function runChatComposer({
       sendButton,
       getAttachments: () => attachments,
       setHasDraft: toolbar.setHasDraft,
+      setCommandDraft: (command) => {
+        const changesMode = !command !== !toolbar.commandDraft;
+        toolbar.setCommandDraft(command);
+        // The text box has another height in command mode.
+        if (changesMode) void tick().then(() => autoResizeTextarea());
+      },
     });
     const { updateSendEnabled } = sendState;
     let submission = null;
@@ -236,6 +244,7 @@ export function runChatComposer({
       isRunning: () => toolbar.isRunning,
       isExternalRun: () => toolbar.externalRun,
       isCompacting: () => !!compaction?.isCompacting,
+      isCommandRunning: () => toolbar.isCommandRunning,
       requestCompaction: (instructions) => compaction?.request(instructions) ?? false,
       onReloaded: () => _slashSelectorApi?.forgetCommands?.(),
       queueDraft: () => steerQueue?.enqueueFromComposer(),
@@ -245,6 +254,7 @@ export function runChatComposer({
     });
 
     disposers.push(submission.dispose);
+    toolbar.sendAsMessage = () => void submission.submitDraft({ asMessage: true });
 
     const askQuestionHandlers = setupAskQuestionHandlers({
       documentImpl: document,
@@ -285,6 +295,7 @@ export function runChatComposer({
       setOwnRun: toolbar.setOwnRun,
       setExtensionStatuses: extensionStatusStore?.replace,
       setCompaction: compaction?.applyStatus,
+      setCommands: (commands) => sessionRuntime.commands?.apply(commands),
       setStartError: toolbar.setStartError,
       getWorkerModelUpdate: () => onWorkerModelUpdate,
       setIntervalImpl: setInterval,

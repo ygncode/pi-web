@@ -1,5 +1,6 @@
 <script>
   import ChatComposer from './ChatComposer.svelte';
+  import LiveCommandList from './LiveCommands.svelte';
   import LiveReload from './LiveReload.svelte';
   import CommandMenu from './CommandMenu.svelte';
   import RightSidebar from './RightSidebar.svelte';
@@ -30,6 +31,7 @@
   import { viewMachine } from '../../shared/view-machine.svelte.js';
   import { sessionRuntime } from '../../session/session-runtime.js';
   import { onDestroy, onMount, untrack } from 'svelte';
+  import { LiveCommands } from '../../session/live/live-commands.svelte.js';
   import { ActivityView } from '../../session/activity/activity-view.svelte.js';
   import { loadToggleState, toggleSessionKey } from '../../session/ui/toggle-state.js';
   import { t } from '../../shared/i18n.js';
@@ -65,6 +67,9 @@
   );
   sessionRuntime.activity = activity;
   onDestroy(() => activity.dispose());
+
+  const commands = untrack(() => new LiveCommands(sessionModel));
+  sessionRuntime.commands = commands;
 
   // Annotation config, supplied as props to <AnnotationLayer> (via <RightSidebar>)
   // instead of the former imperative init() up-call. The DOM anchors are resolved
@@ -186,6 +191,7 @@
         live
       />
     </div>
+    <LiveCommandList {commands} {sessionId} />
   </main>
   <ChatComposer {sessionId} {chatAvailable} {chatDisabledReason} {cwd} {modelLabel} />
 </div>

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
@@ -132,6 +133,12 @@ func (f *fakeSender) StartCompaction(sessionID, sessionPath, customInstructions 
 		return f.compactOutcome
 	}, nil
 }
+
+func (f *fakeSender) StartBash(string, string, string, bool) (workers.BashCommand, func(context.Context) workers.BashCommand, error) {
+	return workers.BashCommand{}, nil, errors.New("not used")
+}
+
+func (f *fakeSender) StopBash(string) {}
 
 func (f *fakeSender) Reload(context.Context, string, string) error { return nil }
 

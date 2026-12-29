@@ -92,7 +92,7 @@ type Server struct {
 	models                func(ctx context.Context, refresh bool) (json.RawMessage, error)
 	lastKnown             map[string]struct{} // session ids currently broadcast as running
 	lastKnownMu           sync.Mutex
-	compactionOnly        map[string]bool              // busy periods that are only a manual compaction; guarded by lastKnownMu
+	withoutResponse       map[string]bool              // busy periods with only a manual compaction or a shell command; guarded by lastKnownMu
 	compactTimeout        time.Duration                // 0 = defaultCompactTimeout
 	lastStatusRead        map[string]sessionStatusFile // last complete session-status file per session
 	statusReadMu          sync.Mutex
@@ -408,6 +408,8 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("/api/sessions", s.auth.Wrap(s.handleApiSessions))
 	mux.HandleFunc("/api/chat", s.auth.Wrap(s.handleChat))
 	mux.HandleFunc("/api/chat/cancel", s.auth.Wrap(s.handleCancelChat))
+	mux.HandleFunc("/api/bash", s.auth.Wrap(s.handleBash))
+	mux.HandleFunc("/api/bash/stop", s.auth.Wrap(s.handleStopBash))
 	mux.HandleFunc("/api/compact", s.auth.Wrap(s.handleCompact))
 	mux.HandleFunc("/api/set-model", s.auth.Wrap(s.handleSetModel))
 	mux.HandleFunc("/api/set-thinking-level", s.auth.Wrap(s.handleSetThinkingLevel))

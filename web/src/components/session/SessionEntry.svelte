@@ -10,7 +10,7 @@
   import { formatTimestamp } from '../../session/render/entry-format.js';
   import { isQuestionTool } from '../../session/activity/activity-rows.js';
   import ToolCall from './ToolCall.svelte';
-  import ToolOutput from './ToolOutput.svelte';
+  import UserCommand from './UserCommand.svelte';
 
   // `live` (passed from <SessionContent>) gates the fork/label/copy-message
   // buttons, whose click handlers only the live app wires; copy-link is always
@@ -102,21 +102,18 @@
       </div>{/if}
   </div>
 {:else if msg && msg.role === 'bashExecution'}
-  <div
-    class="tool-execution {msg.cancelled || (msg.exitCode !== 0 && msg.exitCode !== null)
-      ? 'error'
-      : 'success'}"
+  <UserCommand
     id={`entry-${entry.id}`}
-  >
-    {@render timestamp()}
-    <div class="tool-command">$ {msg.command}</div>
-    {#if msg.output}<ToolOutput text={msg.output} maxLines={10} />{/if}
-    {#if msg.cancelled}<div style="color: var(--warning)">
-        (cancelled)
-      </div>{:else if msg.exitCode !== 0 && msg.exitCode !== null}<div style="color: var(--error)">
-        (exit {msg.exitCode})
-      </div>{/if}
-  </div>
+    timestamp={ts}
+    command={msg.command}
+    output={msg.output}
+    state={msg.cancelled ? 'cancelled' : 'done'}
+    exitCode={msg.exitCode}
+    excludeFromContext={msg.excludeFromContext}
+    truncated={msg.truncated}
+    fullOutputPath={msg.fullOutputPath}
+    fullOutputError={msg.fullOutputError}
+  />
 {:else if entry?.type === 'model_change' && !entry.implicit}
   <div class="model-change" id={`entry-${entry.id}`}>
     {@render timestamp()}Switched to model:

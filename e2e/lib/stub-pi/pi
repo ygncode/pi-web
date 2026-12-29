@@ -12,8 +12,10 @@
 //     events. The browser picks up the reply via the fsnotify->SSE reload path.
 //     A prompt carrying images gets " (images: <mime>/<decoded bytes>, …)"
 //     appended to its reply so specs can assert exactly what pi received.
+//   - bash / abort_bash: really runs the command (see handleBash).
 //   - compact: behaves like pi 1.11's `compact` rpc command (see handleCompact).
 
+import { spawn } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -41,6 +43,7 @@ const COMMANDS = [
 ];
 
 function send(obj) {
+  if (obj.type === "agent_settled") flushBash();
   process.stdout.write(JSON.stringify(obj) + "\n");
 }
 
@@ -570,6 +573,63 @@ function handleCompact(cmd) {
   compaction = { id: cmd.id, timer: setTimeout(finish, Number(marker.arg) || 150) };
 }
 
+// ── bash ───────────────────────────────────────────────────────────────────
+// Mirrors real pi 1.11: runs beside a prompt, streams bash_execution_update with
+// the command's id, answers when the command is over, and appends one
+// bashExecution entry: at once, or before agent_settled when a run is active. No
+// agent_start or agent_settled. stdin is closed. Commands really run, in the
+// session's folder; specs only use harmless ones.
+const BASH_MAX_LINES = 2000;
+let bashChild = null;
+let pendingBash = [];
+
+function flushBash() {
+  for (const message of pendingBash.splice(0)) {
+    const id = nextId();
+    const parentId = lastEntryId();
+    appendEntry({ type: "message", id, parentId, timestamp: new Date().toISOString(), message });
+  }
+}
+
+function handleBash(cmd) {
+  const { cwd } = sessionEntries()[0];
+  const child = spawn("bash", ["-c", cmd.command], { cwd, detached: true, stdio: ["ignore", "pipe", "pipe"] });
+  bashChild = child;
+  let output = "";
+  let cancelled = false;
+  child.stop = () => {
+    cancelled = true;
+    process.kill(-child.pid, "SIGKILL");
+  };
+  const onData = (chunk) => {
+    output += chunk;
+    send({ type: "bash_execution_update", id: cmd.id, delta: String(chunk) });
+  };
+  child.stdout.on("data", onData);
+  child.stderr.on("data", onData);
+  child.on("close", (code) => {
+    bashChild = null;
+    const lines = output.split("\n");
+    const truncated = lines.length > BASH_MAX_LINES;
+    const result = {
+      output: truncated ? lines.slice(-BASH_MAX_LINES).join("\n") : output,
+      ...(!cancelled && { exitCode: code }),
+      cancelled,
+      truncated,
+      ...(truncated && { fullOutputPath: "/tmp/pi-bash-stub.log" }),
+    };
+    pendingBash.push({
+      role: "bashExecution",
+      command: cmd.command,
+      ...result,
+      timestamp: Date.now(),
+      excludeFromContext: cmd.excludeFromContext,
+    });
+    if (activeRunTimer === null) flushBash();
+    respond(cmd.id, "bash", result);
+  });
+}
+
 // STUB_PI_START is how long this pi takes to start: a number of ms, or "held"
 // until the spec calls releaseStart(id) (e2e/lib/chat.ts). pi-web waits for the
 // answer to switch_session before it uses a new worker.
@@ -640,6 +700,13 @@ function handle(cmd) {
     case "compact":
       handleCompact(cmd);
       break;
+    case "bash":
+      handleBash(cmd);
+      break;
+    case "abort_bash":
+      bashChild?.stop();
+      respond(cmd.id, "abort_bash");
+      break;
     default:
       if (cmd.id) respond(cmd.id, cmd.type || "unknown", {});
   }
@@ -663,4 +730,7 @@ rl.on("line", (line) => {
   }
   if (cmd && cmd.id) handle(cmd);
 });
-rl.on("close", () => process.exit(0));
+rl.on("close", () => {
+  bashChild?.stop();
+  process.exit(0);
+});
