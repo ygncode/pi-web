@@ -4,6 +4,7 @@ import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import type { Locator, Page, Request } from "@playwright/test";
 import { test as base, expect, collapseScratchpad, isMobileLayout } from "../lib/test";
+import { releaseRun } from "../lib/chat";
 import { hold } from "../lib/hold";
 import { killableApp, type KillableApp } from "../lib/killable-app";
 import {
@@ -436,17 +437,56 @@ test.describe("in one browser", () => {
     await expect(page.locator(".pi-queue-item")).toHaveText(/queued all the same/);
     await expectNothingComesBack(page, id);
 
-    await breakConnection(page, "/api/chat/queue");
+    // The run ends once the message is lost. Before that it would be sent, not queued.
+    let isLost = false;
+    await page.route(
+      (address) => address.pathname === "/api/chat/queue",
+      (route) => {
+        if (route.request().method() !== "POST") return route.fallback();
+        isLost = true;
+        return route.abort("connectionreset");
+      },
+    );
     await page.route(
       (address) => address.pathname === "/api/worker-status",
-      (route) => route.fulfill({ json: { state: "idle" } }),
+      (route) => (isLost ? route.fulfill({ json: { state: "idle" } }) : route.fallback()),
     );
     await draft(page).fill("not queued");
-    await page.locator("#pi-chat-composer").evaluate((form: HTMLFormElement) => {
-      form.requestSubmit();
-    });
+    await sendButton(page).click();
     await expect(notice(page)).toContainText("connection was lost");
     await expect(draft(page)).toHaveValue("not queued");
+  });
+
+  test("a steer that pi holds back during a long tool call", async ({
+    page,
+    newSession,
+    sessionsDir,
+    breaking,
+    baseURL,
+  }) => {
+    const id = newSession();
+    await page.request.post(`${baseURL}/api/chat?id=${id}`, {
+      multipart: { message: "long work [[tools:1:held]]" },
+    });
+    await page.goto(breaking + url(id));
+    await expect(page.locator("#pi-chat-cancel")).toBeVisible();
+    await expect.poll(() => inFile(sessionsDir, id)).toContain("npm run step-1");
+    // Its message must be on the page: a user message that lands later counts as the steer.
+    await expect(page.locator("#messages")).toContainText("long work");
+    await draft(page).fill("steer all the same");
+    const steering = page.waitForRequest(isChat);
+    await draft(page).press("ControlOrMeta+Enter");
+    await steering;
+    // Found without waiting for the call, which has no end yet.
+    await expectNothingComesBack(page, id);
+    await expect(page.locator(".pi-queue-item--steer")).toHaveText(/steer all the same/);
+    expect(messagesSaying(sessionsDir, id, "steer all the same")).toBe(0);
+
+    releaseRun(id);
+    await expect(page.locator("#messages")).toContainText("steer all the same");
+    await expect(page.locator(".pi-queue-item--steer")).toHaveCount(0);
+    await expectNothingComesBack(page, id);
+    expect(messagesSaying(sessionsDir, id, "steer all the same")).toBe(1);
   });
 
   test("another machine that drops out after it got the message", async ({ page }, testInfo) => {

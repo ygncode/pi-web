@@ -5,6 +5,7 @@ const said = (id, text) => ({ id, type: 'message', message: { role: 'user', cont
 let session;
 let queue;
 let state;
+let steering;
 let isConnected;
 let urls;
 
@@ -13,13 +14,14 @@ beforeEach(() => {
   session = [said('e1', 'continue')];
   queue = [];
   state = 'idle';
+  steering = undefined;
   isConnected = true;
   urls = [];
   window.fetch = vi.fn(async (url) => {
     urls.push(url);
     if (!isConnected) throw new TypeError('Failed to fetch');
     if (url.includes('/api/chat/queue')) return Response.json({ items: queue });
-    if (url.includes('/api/worker-status')) return Response.json({ state });
+    if (url.includes('/api/worker-status')) return Response.json({ state, steering });
     const entries = url.includes('paginate=1') ? session.slice(-2) : session;
     return Response.json({ entries });
   });
@@ -67,6 +69,18 @@ describe('wasDelivered', () => {
     const later = ask({ lastEntryId: 'e2' });
     await vi.advanceTimersByTimeAsync(0);
     expect(later).toHaveBeenCalledWith(true);
+  });
+
+  it('finds a steer that pi holds back until its tool call ends', async () => {
+    state = 'running';
+    steering = ['other', 'continue'];
+    const answer = ask();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(answer).toHaveBeenCalledWith(true);
+
+    const sameAgain = ask({ pending: 1 });
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(sameAgain).toHaveBeenCalledWith(false);
   });
 
   it('waits while pi starts', async () => {

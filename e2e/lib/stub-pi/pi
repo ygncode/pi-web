@@ -256,6 +256,8 @@ function runSteps(userText, reply, steps, stepMs) {
 // "[[tools:N:held:image]]" makes the read calls return an image.
 // A steer waits for the current call: real pi writes it after the call's result.
 let steersAfterCall = null;
+const sendQueueUpdate = () =>
+  send({ type: "queue_update", steering: steersAfterCall, followUp: [] });
 const PIXEL =
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
 
@@ -316,7 +318,9 @@ function runTools(userText, reply, tools, toolMs, readsImage) {
         result.entry.message.content.push({ type: "image", data: PIXEL, mimeType: "image/png" });
       appendEntry(result.entry);
       parentId = result.id;
-      for (const steer of steersAfterCall.splice(0)) {
+      const steers = steersAfterCall.splice(0);
+      if (steers.length) sendQueueUpdate();
+      for (const steer of steers) {
         const steered = messageEntry("user", steer, parentId);
         appendEntry(steered.entry);
         parentId = steered.id;
@@ -365,6 +369,7 @@ function handlePrompt(cmd) {
   if (activeRunTimer !== null) {
     if (steersAfterCall) {
       steersAfterCall.push(userText);
+      sendQueueUpdate();
       return;
     }
     writeTurn(userText, reply);

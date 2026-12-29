@@ -17,7 +17,7 @@ export function isRefusal({ status }, data) {
 }
 
 /**
- * True when the message is in the session or its queue. False when it is not, and also
+ * True when the message is in the session, its queue, or waiting in pi. False when it is not, and also
  * when that cannot be found out in time.
  *
  * `sent.lastEntryId` is the last entry before it, and `sent.pending` how many of the
@@ -37,14 +37,16 @@ export async function wasDelivered(sent, { machineId, findSessionId }) {
     };
     // In the order a message goes through them, so that it cannot slip past.
     const { items = [] } = await get('/api/chat/queue');
-    const { state } = await get('/api/worker-status');
+    const { state, steering = [] } = await get('/api/worker-status');
     let { entries = [] } = await get('/api/session', '&paginate=1');
     // Without the entry before it, an older message of the same text would count.
     if (sent.lastEntryId && !entries.some(({ id }) => id === sent.lastEntryId)) {
       ({ entries = [] } = await get('/api/session'));
     }
-    const queued = items.filter((item) => isSameMessage(item.message, sent.message)).length;
-    if (countSaid(entries, sent) + queued > (sent.pending || 0)) return true;
+    // pi keeps a steer to itself until the current tool call has ended.
+    const waiting = [...items.map((item) => item.message), ...steering];
+    const waitingSame = waiting.filter((text) => isSameMessage(text, sent.message)).length;
+    if (countSaid(entries, sent) + waitingSame > (sent.pending || 0)) return true;
     return state === 'running' ? null : false;
   }
 

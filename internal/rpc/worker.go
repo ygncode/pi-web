@@ -29,6 +29,7 @@ type piRPCWorker struct {
 	stdin                io.WriteCloser
 	status               workers.WorkerStatus
 	runActive            bool // between agent_start and agent_settled
+	steering             []string
 	seq                  atomic.Uint64
 	pending              map[string]chan response
 	currentModel         string
@@ -461,6 +462,10 @@ func (w *piRPCWorker) Status() workers.WorkerStatus {
 	s.ModelProvider = w.currentProvider
 	s.ThinkingLevel = w.currentThinkingLevel
 	s.ExtensionStatuses = w.extensionStatusesLocked()
+	// What a pi that died was holding is lost.
+	if s.State != workers.WorkerStateError {
+		s.Steering = w.steering
+	}
 	if w.compaction != nil {
 		compaction := *w.compaction
 		s.Compaction = &compaction
@@ -680,6 +685,17 @@ func (w *piRPCWorker) handleRPCLine(line string) {
 		w.markSynced()
 		w.forgetUnfinishedCompaction()
 		w.emitRun(RunEvent{State: RunStateIdle})
+	case "queue_update":
+		// Always the complete list, so it replaces the last one.
+		var queue struct {
+			Steering []string `json:"steering"`
+		}
+		if err := json.Unmarshal([]byte(line), &queue); err != nil {
+			return
+		}
+		w.mu.Lock()
+		w.steering = queue.Steering
+		w.mu.Unlock()
 	case "compaction_start", "compaction_end":
 		w.handleCompactionEvent(meta.Type, line)
 	case "thinking_level_changed":
