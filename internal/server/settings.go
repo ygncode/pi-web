@@ -49,6 +49,8 @@ func (s *Server) handleAppShell(w http.ResponseWriter, r *http.Request, bootstra
 // extension reads it from GET /api/settings when a session starts.
 const settingTerminalLiveEnabled = "pi-web:v1:terminal-live:enabled"
 
+const settingDiffExplainModel = "pi-web:v1:diff:explain-model"
+
 var settingDefaults = map[string]string{
 	"pi-web-theme":                   "dark",
 	"pi-web:v1:locale":               "en",
