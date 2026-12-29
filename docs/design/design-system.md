@@ -129,6 +129,7 @@ Every component (the index list cards, sidebar tree, chat bubbles, buttons, and 
 - `--surface`: Background of primary cards, panels, and sheets.
 - `--surface-2`: Hovers, action lists, active states.
 - `--sheet-bg`: The sheet that code in the diff lies on, a touch lighter than `--body-bg`. It follows `--body-bg`, so a theme need not set it.
+- `--diff-added-bg`, `--diff-removed-bg`, `--diff-added-word-bg`, `--diff-removed-word-bg`: Backgrounds of added and removed lines in the Diff window, and of the changed words in them. They are made from `--sheet-bg` and not from `--toolDiffAdded`, so that they differ clearly in every theme. A theme can set its own.
 - `--sheet-line`: The quiet line on that sheet, for example between the two columns of a diff.
 - `--text`: High-contrast body and title copy.
 - `--text-soft`: Lower contrast descriptive labels.

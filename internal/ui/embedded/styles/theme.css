@@ -48,6 +48,25 @@
     /* The sheet that code lies on, and the only kind of line on it. */
     --sheet-bg: color-mix(in srgb, var(--body-bg) 97%, #fff);
     --sheet-line: color-mix(in srgb, var(--text) 9%, transparent);
+
+    /* Added and removed lines in the diff, and the changed words in them. */
+    --diff-added-bg: color-mix(in srgb, var(--toolDiffAdded) 14%, var(--sheet-bg));
+    --diff-added-word-bg: color-mix(in srgb, var(--toolDiffAdded) 28%, var(--sheet-bg));
+    --diff-removed-bg: color-mix(in srgb, var(--toolDiffRemoved) 14%, var(--sheet-bg));
+    --diff-removed-word-bg: color-mix(in srgb, var(--toolDiffRemoved) 28%, var(--sheet-bg));
+}
+/* A theme's own green and red can be too close to each other as a background
+   (olive and brown in Dark). These are made from the sheet: always green and red,
+   and removed is also darker than added, for people who see red and green poorly. */
+@supports (color: oklch(from red calc(l + 0.1) 0.1 20)) {
+    :root {
+        /* 1 on a dark sheet, -1 on a light one; works only inside "from var(--sheet-bg)". */
+        --sheet-is-dark: clamp(-1, (0.6 - l) * 100, 1);
+        --diff-added-bg: oklch(from var(--sheet-bg) calc(l + 0.01 + 0.035 * var(--sheet-is-dark)) 0.04 155);
+        --diff-added-word-bg: oklch(from var(--sheet-bg) calc(l + 0.0025 + 0.0825 * var(--sheet-is-dark)) 0.075 155);
+        --diff-removed-bg: oklch(from var(--sheet-bg) calc(l - 0.0325 + 0.0325 * var(--sheet-is-dark)) calc(0.05 + 0.008 * var(--sheet-is-dark)) 18);
+        --diff-removed-word-bg: oklch(from var(--sheet-bg) calc(l - 0.04 + 0.08 * var(--sheet-is-dark)) calc(0.085 + 0.008 * var(--sheet-is-dark)) 18);
+    }
 }
 
 :root,

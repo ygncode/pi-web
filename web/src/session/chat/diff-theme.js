@@ -5,10 +5,10 @@
 
 const NAME = 'pi-web';
 
-// Full colors are too weak on the background of a changed line, so there more of
-// the text color is mixed in (--diff-syntax below).
-const syntax = (variable) =>
-  `color-mix(in srgb, var(${variable}) var(--diff-syntax, 84%), var(--text))`;
+// A theme's full colors are not always readable, least of all on a changed line, so
+// some of the text color is mixed in. The colors then get back the strength they lost.
+const syntax = (variable, share = 'var(--diff-syntax, 83%)') =>
+  `oklch(from color-mix(in oklab, var(${variable}) ${share}, var(--text)) l calc(c * var(--diff-vivid, 1.25)) h)`;
 
 const theme = {
   name: NAME,
@@ -72,8 +72,7 @@ const theme = {
     {
       scope: ['comment', 'punctuation.definition.comment'],
       settings: {
-        foreground:
-          'color-mix(in srgb, var(--syntaxComment) var(--diff-comment, 72%), var(--text))',
+        foreground: syntax('--syntaxComment', 'var(--diff-comment, 72%)'),
       },
     },
   ],
@@ -112,28 +111,36 @@ export const diffCSS = `
     --diffs-bg-context-override: var(--diffs-bg);
     --diffs-bg-context-gutter-override: var(--diffs-bg);
     --diffs-bg-separator-override: color-mix(in srgb, var(--text) 3%, var(--diffs-bg));
-    --diffs-bg-addition-emphasis-override: color-mix(in srgb, var(--toolDiffAdded) 10%, transparent);
-    --diffs-bg-deletion-emphasis-override: color-mix(in srgb, var(--toolDiffRemoved) 12%, transparent);
+    --diffs-bg-addition-override: var(--diff-added-bg);
+    --diffs-bg-addition-number-override: var(--diff-added-bg);
+    --diffs-bg-addition-emphasis-override: var(--diff-added-word-bg);
+    --diffs-bg-deletion-override: var(--diff-removed-bg);
+    --diffs-bg-deletion-number-override: var(--diff-removed-bg);
+    --diffs-bg-deletion-emphasis-override: var(--diff-removed-word-bg);
   }
   pre, code { font-variant-ligatures: none; }
   [data-line-type='change-addition'], [data-line-type='change-deletion'] {
-    --mix-light: 89%;
-    --mix-dark: 89%;
-    --diff-syntax: 36%;
-    --diff-comment: 30%;
+    --mix-light: 0%;
+    --mix-dark: 0%;
+    --diff-syntax: 30%;
+    --diff-comment: 25%;
+    --diff-vivid: 2.6;
   }
   [data-selected-line] {
     --mix-selection-light: 86%;
     --mix-selection-dark: 86%;
-    --diff-syntax: 36%;
-    --diff-comment: 30%;
+    --diff-syntax: 30%;
+    --diff-comment: 25%;
+    --diff-vivid: 2.6;
   }
   [data-selected-line]:is([data-gutter-buffer], [data-column-number]) { color: var(--text); }
   [data-line-type='change-addition']::before {
     color: color-mix(in srgb, var(--toolDiffAdded) 62%, var(--text)) !important;
+    font-weight: 700;
   }
   [data-line-type='change-deletion']::before {
     color: color-mix(in srgb, var(--toolDiffRemoved) 56%, var(--text)) !important;
+    font-weight: 700;
   }
   @media (max-width: 700px) {
     :host { --diffs-min-number-column-width: 3ch; }
