@@ -185,12 +185,21 @@ func TestOneShotPromptRaisesARefusedThinkingLevelOnce(t *testing.T) {
 }
 
 func TestOneShotPromptAsksOnceAfterOtherErrors(t *testing.T) {
-	starts := installPi(t, refusing("529 some-thinking is overloaded", "none"))
-	if _, err := OneShotPrompt(t.Context(), PromptOpts{Message: "hi", Model: "test/overloaded"}); err == nil {
-		t.Fatal("want an error")
-	}
-	if n := len(starts()); n != 1 {
-		t.Fatalf("pi started %d times", n)
+	for _, message := range []string{
+		"529 some-thinking is overloaded",
+		"429 too many reasoning tokens",
+		"Rate limit reached for reasoning tokens",
+		"rate_limit_error: thinking tokens per minute",
+	} {
+		t.Run(message, func(t *testing.T) {
+			starts := installPi(t, refusing(message, "none"))
+			if _, err := OneShotPrompt(t.Context(), PromptOpts{Message: "hi", Model: "test/overloaded"}); err == nil {
+				t.Fatal("want an error")
+			}
+			if n := len(starts()); n != 1 {
+				t.Fatalf("pi started %d times", n)
+			}
+		})
 	}
 }
 

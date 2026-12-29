@@ -225,7 +225,9 @@ func assistantTextFromAgentEnd(line string) (string, error) {
 			// "Unsupported value: 'reasoning.effort'". The name of a model may have
 			// these words too.
 			reason := strings.ToLower(strings.ReplaceAll(message.Error, message.Model, ""))
-			if strings.Contains(reason, "thinking") || strings.Contains(reason, "reasoning") {
+			// "429 rate limit reached for reasoning tokens" is no refusal.
+			rateLimited := strings.Contains(reason, "429") || strings.Contains(reason, "rate limit") || strings.Contains(reason, "rate_limit")
+			if !rateLimited && (strings.Contains(reason, "thinking") || strings.Contains(reason, "reasoning")) {
 				return "", errThinkingRefused
 			}
 			return "", errors.New("pi reported a model error")
