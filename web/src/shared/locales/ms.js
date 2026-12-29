@@ -263,10 +263,41 @@ export default {
   'diff.reviewSubmitted': 'Semakan ditambah ke sembang',
   'diff.noComments': 'Tiada komen untuk dihantar',
   'diff.saveFailed': 'Gagal menyimpan komen',
+  'diff.savingComment': 'Menyimpan komen…',
+  'diff.draft': 'Draf',
+  'diff.finishDrafts': 'Simpan atau batalkan draf komen sebelum menghantar semakan anda.',
+  'diff.savedComments': 'Komen yang disimpan ({count})',
+  'diff.truncated': 'Diff terlalu besar untuk memaparkan setiap fail yang diubah.',
   'diff.collapseAll': 'Runtuhkan semua',
   'diff.expandAll': 'Kembangkan semua',
   'diff.collapseFile': 'Runtuhkan fail',
   'diff.expandFile': 'Kembangkan fail',
+  'diff.howToShow': 'Cara memaparkan fail',
+  // Two choices beside each other: read the changed files one at a time, or
+  // scroll through all of them in one long page.
+  'diff.oneByOne': 'Satu demi satu',
+  'diff.allInOne': 'Semua sekali',
+  'diff.files': 'Fail yang diubah',
+  // "Seen" marks a file the user has finished reading.
+  'diff.seenCount': '{seen} daripada {total} dilihat',
+  'diff.lessImportant': 'Mungkin kurang penting',
+  'diff.markSeen': 'Dilihat: {file}',
+  'diff.commentCount': 'Komen: {count}',
+  'diff.position': '{current} daripada {total}',
+  'diff.backToList': 'Kembali ke senarai',
+  'diff.previousFile': 'Sebelumnya',
+  'diff.nextFile': 'Fail seterusnya',
+  'diff.seenNext': 'Dilihat, fail seterusnya',
+  'diff.seen': 'Dilihat',
+  // What happened to the file.
+  'diff.typeNew': 'Baharu',
+  'diff.typeDeleted': 'Dipadam',
+  'diff.typeRenamed': 'Dinamakan semula',
+  'diff.renamedOnly': 'Dinamakan semula daripada {path}. Kandungannya sama.',
+  'diff.nowExecutable': 'Kandungannya sama, tetapi fail ini kini boleh dijalankan sebagai program.',
+  'diff.notExecutable':
+    'Kandungannya sama, tetapi fail ini tidak lagi boleh dijalankan sebagai program.',
+  'diff.noText': 'Fail ini ialah fail binari atau kosong, jadi tiada teks untuk dipaparkan.',
 
   // ── Right sidebar ──
   'sidebar.scratchpad': 'Papan conteng',

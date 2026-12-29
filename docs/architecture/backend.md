@@ -331,7 +331,7 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/api/files` | GET | `handleApiFiles` | Bounded file listing for @mention autocomplete |
 | `/api/git/info` | GET | `handleGitInfo` | Branch / dirty / PR-URL info for a project |
 | `/api/git/rename-branch` | POST | `handleGitRenameBranch` | Rename the current git branch |
-| `/api/git/diff` | GET | `handleGitDiff` | Uncommitted working-tree diff (tracked + untracked) for the session cwd |
+| `/api/git/diff` | GET | `handleGitDiff` | Uncommitted working-tree diff (tracked + untracked) of the whole repository the session cwd is in, with paths from its root: `{isRepo, diff, branch, root, truncated}`. `root` is only there when the cwd is a folder below it; `truncated` is true when the size limit omits untracked files |
 | `/api/diff/reviews` | GET/POST/DELETE | `handleReviewComments` | Per-session diff review comments for the diff modal (SQLite) |
 | `/api/scratchpad` | GET/POST | `handleGetScratchpad` / `handleSaveScratchpad` | Per-project scratchpad (SQLite) |
 | `/api/annotations` | GET/POST/DELETE | `handleAnnotations` | Per-session review annotations; mutations broadcast an `annotations` SSE snapshot (SQLite) |

@@ -2,18 +2,30 @@
   // Working-tree diff review modal. Lazy-loads @pierre/diffs (a large,
   // shadow-DOM diff renderer) only when opened, fetches the session's
   // uncommitted diff + any saved review comments, and renders a split/unified
-  // CodeView. Reviewers drag-select line ranges to attach GitHub-style comments
-  // (persisted server-side); "Submit review" composes them into a chat prompt.
+  // CodeView. It shows one file at a time beside the list of changed files, or
+  // all of them in one long page. Reviewers drag-select line ranges to attach
+  // GitHub-style comments (persisted server-side); "Submit review" composes
+  // them into a chat prompt.
   //
   // The CodeView and its annotation boxes live in shadow DOM, so annotation
   // elements are built imperatively with inline styles (CSS custom properties
   // pierce the shadow boundary, so app theme vars still apply).
   import { tick, onMount } from 'svelte';
+  import { SvelteMap } from 'svelte/reactivity';
+  import DiffFileList from './DiffFileList.svelte';
   import FullScreenSheet from './FullScreenSheet.svelte';
   import { t } from '../../shared/i18n.js';
   import { showToast } from '../../shared/toast.js';
   import { viewMachine } from '../../shared/view-machine.svelte.js';
-  import { ChevronDown, ChevronRight, iconNode } from '../../shared/icons.js';
+  import {
+    Check,
+    ChevronDown,
+    ChevronLeft,
+    ChevronRight,
+    icon,
+    iconNode,
+  } from '../../shared/icons.js';
+  import { loadJSON, saveJSON } from '../../shared/storage.js';
   import {
     getDiff,
     getReviewComments,
@@ -21,15 +33,49 @@
     deleteReviewComment,
   } from '../../session/chat/diff-api.js';
   import { buildReviewPrompt } from '../../session/chat/diff-review.js';
+  import { listDiffFiles, loadSeen, saveSeen } from '../../session/chat/diff-files.js';
 
   let { open = $bindable(false), sessionId = '' } = $props();
   const machineId = viewMachine();
 
   let loading = $state(false);
   let errorMsg = $state('');
+  let truncated = $state(false);
+  let submitBlocked = $state(false);
   let emptyState = $state(''); // '', 'empty', 'notrepo'
   let layout = $state('split');
-  let commentCount = $state(0);
+  let comments = $state.raw([]);
+  // Where the paths start, when the session works in a folder below it.
+  let repoRoot = '';
+
+  const VIEW_KEY = 'pi-web:v1:diff:view';
+  let view = $state(loadJSON(VIEW_KEY, 'one') === 'all' ? 'all' : 'one');
+  let files = $state.raw([]);
+  let currentPath = $state('');
+  // On a phone the list and the file each fill the screen.
+  let isFileOpen = $state(false);
+  let seen = $state.raw({});
+  let paneEl = $state(null);
+  let listWrapEl = $state(null);
+
+  const currentIndex = $derived(files.findIndex((file) => file.path === currentPath));
+  const current = $derived(files[currentIndex]);
+  const isSeen = (file) => seen[file.path] === file.fingerprint;
+  const commentCounts = $derived.by(() => {
+    // eslint-disable-next-line svelte/prefer-svelte-reactivity -- built anew each time
+    const counts = new Map();
+    for (const { file } of comments) counts.set(file, (counts.get(file) ?? 0) + 1);
+    return counts;
+  });
+  const typeLabel = $derived(
+    current?.type === 'new'
+      ? t('diff.typeNew')
+      : current?.type === 'deleted'
+        ? t('diff.typeDeleted')
+        : current?.type.startsWith('rename')
+          ? t('diff.typeRenamed')
+          : '',
+  );
   // Per-file collapse state. The Set holds collapsed file names; the count
   // mirrors its size as $state so the "Collapse all" toggle label is reactive
   // (a raw Set's mutations don't notify Svelte). fileCount is the total once
@@ -47,6 +93,9 @@
   // mobile-only CSS pumped into the shadow DOM via unsafeCSS.
   const MOBILE_QUERY = '(max-width: 900px)';
   let isMobile = $state(false);
+  // Below this the list does not fit beside the file; same as in session.css.
+  const PHONE_QUERY = '(max-width: 700px)';
+  let isPhone = $state(false);
 
   // Imperative, non-reactive handles (DOM-heavy; kept out of $state).
   let viewport = null; // container node, owned by CodeView (via the action)
@@ -57,9 +106,14 @@
   // changes would wipe enableLineSelection, the gutter "+", and renderAnnotation.
   let codeViewOptions = null;
   let fileDiffs = null; // Map<fileName, FileDiffMetadata>
-  let comments = [];
-  let draft = null; // { file, startLine, endLine, side } pending compose box
-  let editingId = '';
+  // Open comment boxes with what was typed, so that nothing is lost while
+  // another file is shown. Keyed by comment id, or draftKey() for a new comment.
+  // eslint-disable-next-line svelte/prefer-svelte-reactivity -- read by render callbacks only
+  const composers = new Map(); // { file, startLine, endLine, side, text, body?, ... }
+  const unsaved = new SvelteMap(); // composer key → file, only if there is text to keep
+  const draftFiles = $derived(new Set(unsaved.values()));
+  // On mobile one composer is on the screen, above the diff.
+  let mobileComposer = '';
   let themeObserver = null;
   // CodeView.updateItem only re-renders when the item's `version` changes, so
   // every (re)built item gets a fresh monotonic version.
@@ -67,11 +121,26 @@
 
   onMount(() => {
     if (typeof window.matchMedia !== 'function') return;
-    const mql = window.matchMedia(MOBILE_QUERY);
-    const sync = () => (isMobile = mql.matches);
+    const mobile = window.matchMedia(MOBILE_QUERY);
+    const phone = window.matchMedia(PHONE_QUERY);
+    const sync = () => {
+      const wasMobile = isMobile;
+      isMobile = mobile.matches;
+      isPhone = phone.matches;
+      if (isMobile === wasMobile) return;
+      // A turned iPad: the comment box moves between the diff and the screen.
+      hideMobileComposeSheet();
+      for (const { file } of [...composers.values()]) refreshItem(file);
+    };
     sync();
-    mql.addEventListener('change', sync);
-    return () => mql.removeEventListener('change', sync);
+    // Two columns of code are too narrow there.
+    if (isMobile) layout = 'unified';
+    mobile.addEventListener('change', sync);
+    phone.addEventListener('change', sync);
+    return () => {
+      mobile.removeEventListener('change', sync);
+      phone.removeEventListener('change', sync);
+    };
   });
 
   // The mount container is driven by an action rather than bind:this: the
@@ -143,24 +212,31 @@
         .catch(() => []);
       if (isClosed()) return;
       comments = savedComments;
+      repoRoot = diffRes.root || '';
+      truncated = diffRes.truncated === true;
       if (!diffRes.isRepo) {
         emptyState = 'notrepo';
         loading = false;
         return;
       }
-      const files = mod.parsePatchFiles(diffRes.diff || '').flatMap((p) => p.files);
-      if (files.length === 0) {
+      const diffs = mod.parsePatchFiles(diffRes.diff || '').flatMap((p) => p.files);
+      if (diffs.length === 0) {
         emptyState = 'empty';
         loading = false;
         return;
       }
-      fileDiffs = new Map(files.map((f) => [f.name, f]));
-      fileCount = files.length;
+      // A file that git no longer tracks but that is still there comes twice, as
+      // deleted and then as new. The new one has its content.
+      fileDiffs = new Map(diffs.map((f) => [f.name, f]));
+      fileCount = fileDiffs.size;
+      files = listDiffFiles([...fileDiffs.values()]);
+      seen = loadSeen(sessionId, machineId);
+      currentPath = (files.find((file) => !isSeen(file)) ?? files[0]).path;
       loading = false;
       // Let the container un-hide before CodeView measures its height.
       await tick();
       if (isClosed()) return;
-      buildCodeView(files);
+      buildCodeView();
     } catch (err) {
       if (isClosed()) return;
       const msg = String(err?.message || err);
@@ -185,12 +261,18 @@
     codeViewOptions = null;
     fileDiffs = null;
     comments = [];
-    draft = null;
-    editingId = '';
+    repoRoot = '';
+    files = [];
+    currentPath = '';
+    isFileOpen = false;
+    composers.clear();
+    unsaved.clear();
+    submitBlocked = false;
+    truncated = false;
+    mobileComposer = '';
     loading = false;
     errorMsg = '';
     emptyState = '';
-    commentCount = 0;
     collapsedFiles = new Set();
     collapsedCount = 0;
     fileCount = 0;
@@ -200,7 +282,7 @@
     return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
   }
 
-  function buildCodeView(files) {
+  function buildCodeView() {
     const { CodeView } = diffsMod;
     codeViewOptions = {
       diffStyle: layout,
@@ -212,15 +294,14 @@
       enableGutterUtility: true,
       lineHoverHighlight: 'both',
       stickyHeaders: true,
+      disableFileHeader: view === 'one',
       renderAnnotation: (annotation) => renderAnnotation(annotation),
       renderHeaderPrefix: (fileDiff) => buildCollapseToggle(fileDiff),
       onGutterUtilityClick: (range, context) => onGutterUtilityClick(range, context),
     };
     codeView = new CodeView(codeViewOptions);
     codeView.setup(viewport);
-    codeView.setItems(files.map((f) => makeItem(f)));
-    codeView.render();
-    updateCommentCount();
+    showItems();
 
     // Live-follow the app theme: re-theme the diff when the user switches it.
     themeObserver = new MutationObserver(() => applyOptions({ themeType: currentThemeType() }));
@@ -237,6 +318,68 @@
     codeViewOptions = { ...codeViewOptions, ...patch };
     codeView.setOptions(codeViewOptions);
     codeView.render();
+  }
+
+  function showItems() {
+    const shown = view === 'one' ? [fileDiffs.get(currentPath)] : [...fileDiffs.values()];
+    codeView.setItems(shown.map((file) => makeItem(file)));
+    codeView.render();
+  }
+
+  function setView(next) {
+    if (next === view) return;
+    view = next;
+    saveJSON(VIEW_KEY, next);
+    if (!codeView) return;
+    hideMobileComposeSheet();
+    applyOptions({ disableFileHeader: next === 'one' });
+    showItems();
+    codeView.scrollTo(
+      next === 'one'
+        ? { type: 'position', position: 0, behavior: 'instant' }
+        : { type: 'item', id: currentPath, align: 'start', behavior: 'instant' },
+    );
+  }
+
+  async function showFile(path) {
+    if (!codeView) return;
+    const wasList = isPhone && !isFileOpen;
+    hideMobileComposeSheet();
+    currentPath = path;
+    isFileOpen = true;
+    mobileComposer = [...composers].find(([, composer]) => composer.file === path)?.[0] ?? '';
+    // On a phone the diff has no size before it is on the screen.
+    await tick();
+    if (!codeView || currentPath !== path) return;
+    showItems();
+    codeView.scrollTo({ type: 'position', position: 0, behavior: 'instant' });
+    if (wasList) paneEl?.querySelector('.diff-file-back')?.focus();
+  }
+
+  // Also the back gesture, which closes the sheet when this returns false.
+  function backToList() {
+    if (!isPhone || view !== 'one' || !isFileOpen) return false;
+    hideMobileComposeSheet();
+    isFileOpen = false;
+    tick().then(() => listWrapEl?.querySelector('[aria-current]')?.focus());
+    return true;
+  }
+
+  function setSeen(file, isNowSeen) {
+    const { [file.path]: _, ...others } = seen;
+    seen = isNowSeen ? { ...others, [file.path]: file.fingerprint } : others;
+    // Files that are no longer changed are forgotten.
+    saveSeen(
+      sessionId,
+      machineId,
+      Object.fromEntries(Object.entries(seen).filter(([path]) => fileDiffs.has(path))),
+    );
+  }
+
+  function markSeenAndGoOn() {
+    setSeen(current, true);
+    const next = files[currentIndex + 1];
+    if (next) showFile(next.path);
   }
 
   function makeItem(file) {
@@ -299,15 +442,38 @@
         lineNumber: c.endLine,
         metadata: c,
       }));
-    if (draft && draft.file === fileName) {
-      saved.push({ side: draft.side, lineNumber: draft.endLine, metadata: { __draft: true } });
+    const key = draftKey(fileName);
+    if (isComposerShown(key)) {
+      const { side, endLine } = composers.get(key);
+      saved.push({ side, lineNumber: endLine, metadata: { __draft: key } });
     }
     return saved;
   }
 
+  const draftKey = (fileName) => `draft:${fileName}`;
+  const isComposerShown = (key) => composers.has(key) && (!isMobile || key === mobileComposer);
+
+  function openComposer(key, composer) {
+    const previous = composers.get(mobileComposer);
+    hideMobileComposeSheet();
+    composers.set(key, composer);
+    mobileComposer = key;
+    // Turning the phone must not put the list in its place.
+    isFileOpen = true;
+    if (previous && previous.file !== composer.file) refreshItem(previous.file);
+    refreshItem(composer.file);
+  }
+
+  function closeComposer(key) {
+    composers.delete(key);
+    unsaved.delete(key);
+    if (!unsaved.size) submitBlocked = false;
+    if (key === mobileComposer) hideMobileComposeSheet();
+  }
+
   function refreshItem(fileName) {
     const file = fileDiffs?.get(fileName);
-    if (!file || !codeView) return;
+    if (!file || !codeView || (view === 'one' && fileName !== currentPath)) return;
     const becameEmpty = annotationsFor(fileName).length === 0;
     codeView.updateItem(makeItem(file));
     // CodeView's reconcileHeights stops re-measuring a file once it has zero
@@ -326,10 +492,6 @@
     codeView.render();
   }
 
-  function updateCommentCount() {
-    commentCount = comments.length;
-  }
-
   // The gutter "+" button (shown on line hover / after a drag-selection) opens
   // a comment composer for the hovered line or the selected range. In a
   // CodeView the callback also receives the file item as context.
@@ -339,10 +501,22 @@
     const side = range.endSide || range.side || 'additions';
     const a = range.start;
     const b = range.end ?? range.start;
-    draft = { file: id, startLine: Math.min(a, b), endLine: Math.max(a, b), side };
-    editingId = '';
     codeView?.clearSelectedLines?.();
-    refreshItem(id);
+    const key = draftKey(id);
+    const existing = unsaved.has(key) ? composers.get(key) : null;
+    openComposer(
+      key,
+      existing ?? { file: id, startLine: Math.min(a, b), endLine: Math.max(a, b), side, text: '' },
+    );
+    if (existing && !isMobile) {
+      codeView.scrollTo({
+        type: 'line',
+        id,
+        lineNumber: existing.endLine,
+        side: existing.side,
+        align: 'nearest',
+      });
+    }
   }
 
   function setLayout(next) {
@@ -351,33 +525,53 @@
     applyOptions({ diffStyle: next });
   }
 
-  async function persistComment(payload, fileName) {
+  async function persistComment(key, payload) {
+    const composer = composers.get(key);
+    if (!composer || composer.saving) return;
+    composer.saving = true;
+    unsaved.set(key, composer.file);
+    composer.syncFields?.();
     try {
-      const res = await saveReviewComment(sessionId, payload, { machineId });
-      const saved = res.comment;
-      const idx = comments.findIndex((c) => c.id === saved.id);
-      if (idx >= 0) comments[idx] = saved;
-      else comments.push(saved);
-      refreshItem(fileName);
-      updateCommentCount();
+      const { comment: saved } = await saveReviewComment(sessionId, payload, { machineId });
+      if (!open || composers.get(key) !== composer) return;
+      if (!saved?.id) throw new Error('missing saved comment');
+      closeComposer(key);
+      comments = comments.some((c) => c.id === saved.id)
+        ? comments.map((c) => (c.id === saved.id ? saved : c))
+        : [...comments, saved];
+      refreshItem(composer.file);
     } catch {
-      showToast(t('diff.saveFailed'), { id: 'diff-toast' });
+      if (!open || composers.get(key) !== composer) return;
+      composer.failed = true;
+    } finally {
+      composer.saving = false;
+      composer.syncFields?.();
     }
   }
 
   async function removeComment(comment) {
+    if (unsaved.has(comment.id) || composers.get(comment.id)?.saving) {
+      submitBlocked = true;
+      return;
+    }
+    const node = viewport;
     try {
       await deleteReviewComment(sessionId, comment.id, { machineId });
+      if (!open || viewport !== node) return;
+      closeComposer(comment.id);
       comments = comments.filter((c) => c.id !== comment.id);
       refreshItem(comment.file);
-      updateCommentCount();
     } catch {
       showToast(t('diff.saveFailed'), { id: 'diff-toast' });
     }
   }
 
   function submitReview() {
-    const prompt = buildReviewPrompt(comments);
+    if (unsaved.size) {
+      submitBlocked = true;
+      return;
+    }
+    const prompt = buildReviewPrompt(comments, { root: repoRoot });
     if (!prompt) {
       showToast(t('diff.noComments'), { id: 'diff-toast' });
       return;
@@ -408,7 +602,7 @@
     btn.style.cssText =
       'cursor:pointer;border-radius:5px;padding:3px 10px;font-size:12px;border:1px solid var(--border,#444);' +
       (primary
-        ? 'background:var(--accent,#9cc7c0);color:#111;border-color:var(--accent,#9cc7c0);'
+        ? 'background:var(--accent,#9cc7c0);color:var(--body-bg,#111);border-color:var(--accent,#9cc7c0);'
         : 'background:transparent;color:var(--text,#e6e7eb);');
     btn.addEventListener('click', (e) => {
       e.preventDefault();
@@ -422,167 +616,101 @@
     return startLine === endLine ? `Line ${startLine}` : `Lines ${startLine}-${endLine}`;
   }
 
-  // Mobile-only body-level composer overlay (see composeBox for why it can't
-  // live inside the diffs shadow root). We keep a single instance and rebind
-  // its callbacks on re-render; preserving the typed text via the existing
-  // <textarea> avoids losing user input when the diff re-renders.
+  // A mobile composer is moved out of the shadow DOM so it can sit above
+  // the keyboard. Keep the same fields when the renderer redraws.
   let mobileSheetEl = null;
-  let mobileSheetCancel = null;
-  let mobileSheetSave = null;
-
-  function showMobileComposeSheet({ startLine, endLine, initialText, onSave, onCancel }) {
-    mobileSheetCancel = onCancel;
-    mobileSheetSave = onSave;
-    if (mobileSheetEl) {
-      mobileSheetEl.querySelector('[data-pi-meta]').textContent = rangeLabel(startLine, endLine);
-      return;
-    }
-    const sheet = document.createElement('div');
-    sheet.style.cssText =
-      'position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px) + var(--keyboard-inset,0px));' +
-      'z-index:1000;padding:12px;border-radius:8px;display:flex;flex-direction:column;gap:8px;' +
-      'border:1px solid var(--border,#444);background:var(--surface-2,#191920);' +
-      'color:var(--text,#e6e7eb);font-size:14px;line-height:1.4;' +
-      'box-shadow:0 10px 30px rgba(0,0,0,0.5);';
-
-    const metaEl = document.createElement('div');
-    metaEl.dataset.piMeta = '';
-    metaEl.style.cssText = 'color:var(--muted,#858a96);font-size:12px;';
-    metaEl.textContent = rangeLabel(startLine, endLine);
-
-    const textarea = document.createElement('textarea');
-    textarea.rows = 4;
-    textarea.value = initialText || '';
-    textarea.placeholder = t('diff.commentPlaceholder');
-    textarea.style.cssText =
-      'width:100%;box-sizing:border-box;resize:vertical;border-radius:6px;padding:8px 10px;' +
-      'font:inherit;font-size:15px;background:var(--input-bg,#0e0e12);' +
-      'color:var(--text,#e6e7eb);border:1px solid var(--border,#444);';
-
-    const row = document.createElement('div');
-    row.style.cssText = 'display:flex;gap:8px;justify-content:flex-end;';
-    row.append(
-      styledButton(t('diff.cancel'), () => mobileSheetCancel?.(), false),
-      styledButton(
-        t('diff.save'),
-        () => {
-          const text = textarea.value.trim();
-          if (text) mobileSheetSave?.(text);
-        },
-        true,
-      ),
-    );
-
-    sheet.append(metaEl, textarea, row);
-    document.body.appendChild(sheet);
-    mobileSheetEl = sheet;
-    queueMicrotask(() => textarea.focus());
-  }
 
   function hideMobileComposeSheet() {
-    if (!mobileSheetEl) return;
-    mobileSheetEl.remove();
+    mobileSheetEl?.remove();
     mobileSheetEl = null;
-    mobileSheetCancel = null;
-    mobileSheetSave = null;
   }
 
-  function composeBox(args) {
-    if (isMobile) {
-      // On mobile we render the composer in light DOM (document.body) instead
-      // of inside the @pierre/diffs shadow root: the library's `code { contain:
-      // content }` creates a fixed-positioning containing block, so a sticky/
-      // fixed annotation child gets anchored to the column rather than the
-      // viewport. Return a zero-height placeholder so the library still
-      // reserves a slot.
-      showMobileComposeSheet(args);
-      const placeholder = document.createElement('div');
-      placeholder.style.cssText = 'height:0;margin:0;padding:0;';
-      return placeholder;
-    }
-    const { startLine, endLine, initialText, onSave, onCancel } = args;
-
+  function composeBox(key, composer, onSave, onCancel) {
     const box = document.createElement('div');
+    if (isMobile && mobileSheetEl) return box;
     box.style.cssText = BOX_STYLE;
     box.addEventListener('click', (e) => e.stopPropagation());
+    if (isMobile) {
+      box.style.cssText +=
+        'position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px) + var(--keyboard-inset,0px));' +
+        'z-index:1000;margin:0;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.5);';
+    }
 
     const meta = document.createElement('div');
     meta.style.cssText = META_STYLE;
-    meta.textContent = rangeLabel(startLine, endLine);
+    meta.textContent = rangeLabel(composer.startLine, composer.endLine);
 
     const textarea = document.createElement('textarea');
-    textarea.rows = 3;
-    textarea.value = initialText || '';
+    textarea.rows = isMobile ? 4 : 3;
+    textarea.value = composer.text;
+    textarea.addEventListener('input', () => {
+      composer.text = textarea.value;
+      if (composer.text.trim() !== (composer.body ?? '').trim()) unsaved.set(key, composer.file);
+      else unsaved.delete(key);
+      if (!unsaved.size) submitBlocked = false;
+    });
     textarea.placeholder = t('diff.commentPlaceholder');
     textarea.style.cssText =
       'width:100%;box-sizing:border-box;resize:vertical;border-radius:5px;padding:6px 8px;font:inherit;' +
       'background:var(--input-bg,#0e0e12);color:var(--text,#e6e7eb);border:1px solid var(--border,#444);';
+    if (isMobile) textarea.style.fontSize = '16px';
 
+    const status = document.createElement('div');
+    status.setAttribute('role', 'status');
+    status.style.color = 'var(--text-soft)';
     const row = document.createElement('div');
     row.style.cssText = ROW_STYLE;
-    row.append(
-      styledButton(t('diff.cancel'), onCancel, false),
-      styledButton(
-        t('diff.save'),
-        () => {
-          const text = textarea.value.trim();
-          if (text) onSave(text);
-        },
-        true,
-      ),
+    const cancel = styledButton(t('diff.cancel'), onCancel, false);
+    const save = styledButton(
+      t('diff.save'),
+      () => {
+        const body = textarea.value.trim();
+        if (body) onSave(body);
+      },
+      true,
     );
-
-    box.append(meta, textarea, row);
+    if (isMobile) cancel.style.minHeight = save.style.minHeight = '44px';
+    composer.syncFields = () => {
+      cancel.disabled = save.disabled = textarea.readOnly = !!composer.saving;
+      status.textContent = composer.saving
+        ? t('diff.savingComment')
+        : composer.failed
+          ? t('diff.saveFailed')
+          : '';
+      status.hidden = !status.textContent;
+    };
+    composer.syncFields();
+    row.append(cancel, save);
+    box.append(meta, textarea, status, row);
     queueMicrotask(() => textarea.focus());
-    return box;
+    if (!isMobile) return box;
+    document.body.appendChild(box);
+    mobileSheetEl = box;
+    return document.createElement('div');
   }
 
   function renderAnnotation(annotation) {
     const meta = annotation.metadata || {};
 
-    if (meta.__draft && draft) {
-      return composeBox({
-        startLine: draft.startLine,
-        endLine: draft.endLine,
-        onSave: (text) => {
-          const payload = {
-            file: draft.file,
-            startLine: draft.startLine,
-            endLine: draft.endLine,
-            side: draft.side === 'deletions' ? 'old' : 'new',
-            body: text,
-          };
-          const fileName = draft.file;
-          draft = null;
-          hideMobileComposeSheet();
-          persistComment(payload, fileName);
-        },
-        onCancel: () => {
-          const fileName = draft?.file;
-          draft = null;
-          hideMobileComposeSheet();
-          if (fileName) refreshItem(fileName);
-        },
-      });
-    }
-
     const comment = meta;
-    if (editingId === comment.id) {
-      return composeBox({
-        startLine: comment.startLine,
-        endLine: comment.endLine,
-        initialText: comment.body,
-        onSave: (text) => {
-          editingId = '';
-          hideMobileComposeSheet();
-          persistComment({ ...comment, body: text }, comment.file);
+    const key = meta.__draft || comment.id;
+    if (isComposerShown(key)) {
+      const composer = composers.get(key);
+      const { file, startLine, endLine, side } = composer;
+      return composeBox(
+        key,
+        composer,
+        (body) => {
+          const payload = meta.__draft
+            ? { file, startLine, endLine, side: side === 'deletions' ? 'old' : 'new', body }
+            : { ...comment, body };
+          persistComment(key, payload);
         },
-        onCancel: () => {
-          editingId = '';
-          hideMobileComposeSheet();
-          refreshItem(comment.file);
+        () => {
+          closeComposer(key);
+          refreshItem(file);
         },
-      });
+      );
     }
 
     const box = document.createElement('div');
@@ -605,8 +733,7 @@
       styledButton(
         t('diff.edit'),
         () => {
-          editingId = comment.id;
-          refreshItem(comment.file);
+          openComposer(comment.id, composers.get(comment.id) ?? { ...comment, text: comment.body });
         },
         false,
       ),
@@ -617,6 +744,8 @@
   }
 </script>
 
+<!-- eslint-disable svelte/no-at-html-tags -- trusted: Lucide icon SVG -->
+
 <FullScreenSheet
   bind:open
   title={t('diff.title')}
@@ -624,48 +753,101 @@
   panelClass="diff-sheet-panel"
   bodyClass="diff-sheet-body"
   headerExtra={isMobile ? null : toolbar}
+  onBack={backToList}
 >
   {#snippet toolbar()}
     <!-- Lives in the sheet header on desktop and as a second row in the body
-         on mobile (a phone-width header can't hold "← Diff" plus Split/Unified
-         + Collapse all + Submit review without crushing the back button). e2e
-         selectors still target .diff-toolbar / .diff-submit. -->
-    <div class="diff-toolbar">
-      <div class="diff-toggle" role="group" aria-label={t('diff.title')}>
+         on mobile (a phone-width header can't hold "← Diff" plus the choices
+         and Submit review without crushing the back button). e2e selectors
+         still target .diff-toolbar / .diff-submit. -->
+    <div class="diff-toolbar" class:diff-toolbar-file={view === 'one' && isFileOpen}>
+      <div class="diff-toggle" role="group" aria-label={t('diff.howToShow')}>
         <button
           type="button"
           class="diff-toggle-btn"
-          class:active={layout === 'split'}
-          onclick={() => setLayout('split')}>{t('diff.split')}</button
+          class:active={view === 'one'}
+          aria-pressed={view === 'one'}
+          onclick={() => setView('one')}>{t('diff.oneByOne')}</button
         >
         <button
           type="button"
           class="diff-toggle-btn"
-          class:active={layout === 'unified'}
-          onclick={() => setLayout('unified')}>{t('diff.unified')}</button
+          class:active={view === 'all'}
+          aria-pressed={view === 'all'}
+          onclick={() => setView('all')}>{t('diff.allInOne')}</button
         >
       </div>
-      <button
-        type="button"
-        class="diff-toolbar-btn"
-        disabled={fileCount === 0}
-        onclick={toggleAllCollapsed}
-      >
-        {allCollapsed ? t('diff.expandAll') : t('diff.collapseAll')}
-      </button>
+      {#if view === 'all' || !isPhone}
+        <div class="diff-toggle" role="group" aria-label={t('diff.title')}>
+          <button
+            type="button"
+            class="diff-toggle-btn"
+            class:active={layout === 'split'}
+            aria-pressed={layout === 'split'}
+            onclick={() => setLayout('split')}>{t('diff.split')}</button
+          >
+          <button
+            type="button"
+            class="diff-toggle-btn"
+            class:active={layout === 'unified'}
+            aria-pressed={layout === 'unified'}
+            onclick={() => setLayout('unified')}>{t('diff.unified')}</button
+          >
+        </div>
+      {/if}
+      {#if view === 'all'}
+        <button
+          type="button"
+          class="diff-toolbar-btn"
+          disabled={fileCount === 0}
+          onclick={toggleAllCollapsed}
+        >
+          {allCollapsed ? t('diff.expandAll') : t('diff.collapseAll')}
+        </button>
+      {/if}
       <button
         type="button"
         class="diff-submit"
-        disabled={commentCount === 0}
+        disabled={comments.length === 0}
         onclick={submitReview}
       >
-        {t('diff.submitReview')}{commentCount > 0 ? ` (${commentCount})` : ''}
+        {t('diff.submitReview')}{comments.length > 0 ? ` (${comments.length})` : ''}
       </button>
     </div>
   {/snippet}
 
   {#if isMobile}
     {@render toolbar()}
+  {/if}
+
+  {#if comments.length}
+    <details class="diff-review-comments">
+      <summary>{t('diff.savedComments', { count: comments.length })}</summary>
+      <ul>
+        {#each comments as comment (comment.id)}
+          <li>
+            <div class="diff-review-comment">
+              <strong>{comment.file}</strong>
+              <span
+                >{rangeLabel(comment.startLine, comment.endLine)}{comment.side === 'old'
+                  ? ' · old'
+                  : ''}</span
+              >
+              <p>{comment.body}</p>
+            </div>
+            <button type="button" class="diff-toolbar-btn" onclick={() => removeComment(comment)}
+              >{t('diff.delete')}</button
+            >
+          </li>
+        {/each}
+      </ul>
+    </details>
+  {/if}
+  {#if submitBlocked && unsaved.size}
+    <p class="diff-notice" role="alert">{t('diff.finishDrafts')}</p>
+  {/if}
+  {#if truncated && (view === 'all' || !files.length || (isPhone && isFileOpen))}
+    <p class="diff-notice">{t('diff.truncated')}</p>
   {/if}
 
   {#if loading}
@@ -678,7 +860,88 @@
     <div class="diff-status">{t('diff.empty')}</div>
   {/if}
 
-  <div class="diff-codeview" use:mountDiff hidden={loading || !!errorMsg || !!emptyState}></div>
+  <div
+    class="diff-main"
+    class:one-by-one={view === 'one'}
+    class:file-open={isFileOpen}
+    hidden={loading || !!errorMsg || !!emptyState}
+  >
+    {#if view === 'one' && files.length}
+      <div class="diff-files-wrap" bind:this={listWrapEl}>
+        <DiffFileList
+          {files}
+          {currentPath}
+          {commentCounts}
+          {draftFiles}
+          {truncated}
+          {isSeen}
+          onSelect={showFile}
+          onToggleSeen={(file) => setSeen(file, !isSeen(file))}
+        />
+      </div>
+    {/if}
+    <div class="diff-pane" bind:this={paneEl}>
+      {#if view === 'one' && current}
+        <div class="diff-file-bar">
+          <button
+            type="button"
+            class="diff-file-back"
+            aria-label={t('diff.backToList')}
+            onclick={backToList}>{@html icon(ChevronLeft, { size: 20 })}</button
+          >
+          <h3 class="diff-file-title" title={current.path}>
+            <span class="diff-file-name">{current.name}</span>
+            <span class="diff-file-folder">{current.folder}</span>
+          </h3>
+          {#if typeLabel}<span class="diff-file-type" title={current.diff.prevName}
+              >{typeLabel}</span
+            >{/if}
+          <span class="diff-file-position"
+            >{t('diff.position', { current: currentIndex + 1, total: files.length })}</span
+          >
+        </div>
+        {#if current.diff.hunks.length === 0}
+          <p class="diff-status">
+            {#if current.type === 'rename-pure'}
+              {t('diff.renamedOnly', { path: current.diff.prevName })}
+            {:else if current.diff.prevMode && !current.diff.newObjectId}
+              {current.diff.mode === '100755' ? t('diff.nowExecutable') : t('diff.notExecutable')}
+            {:else}
+              {t('diff.noText')}
+            {/if}
+          </p>
+        {/if}
+      {/if}
+      <div
+        class="diff-codeview"
+        use:mountDiff
+        hidden={view === 'one' && current?.diff.hunks.length === 0}
+      ></div>
+      {#if view === 'one' && current}
+        <div class="diff-file-footer">
+          <button
+            type="button"
+            class="diff-toolbar-btn"
+            disabled={currentIndex === 0}
+            onclick={() => showFile(files[currentIndex - 1].path)}>{t('diff.previousFile')}</button
+          >
+          {#if isSeen(current)}
+            <span class="diff-file-is-seen">{@html icon(Check, { size: 14 })}{t('diff.seen')}</span>
+            <button
+              type="button"
+              class="diff-toolbar-btn diff-file-next"
+              disabled={currentIndex === files.length - 1}
+              onclick={() => showFile(files[currentIndex + 1].path)}>{t('diff.nextFile')}</button
+            >
+          {:else}
+            <button type="button" class="diff-toolbar-btn diff-file-next" onclick={markSeenAndGoOn}
+              >{currentIndex === files.length - 1 ? t('diff.seen') : t('diff.seenNext')}</button
+            >
+          {/if}
+        </div>
+      {/if}
+    </div>
+  </div>
 </FullScreenSheet>
 
 <!-- Styles live in internal/ui/embedded/styles/session.css (the app loads global

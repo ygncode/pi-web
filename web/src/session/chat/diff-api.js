@@ -23,5 +23,8 @@ export function deleteReviewComment(sessionId, id, { machineId, fetchImpl = fetc
       machineId,
     ),
     { method: 'DELETE', headers: { Accept: 'application/json' } },
-  ).then((r) => r.json());
+  ).then((r) => {
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return r.json();
+  });
 }

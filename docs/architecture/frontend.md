@@ -122,6 +122,15 @@ The message pane is rendered by Svelte components (no string-building renderer):
 - `artifacts/`, `annotations/` — pure registries/filters/ranges + the fetch API wrappers; the panels themselves are `ArtifactPanel.svelte`/`AnnotationLayer.svelte`
 - `cat-gatekeeper/` — pure timer/storage logic behind `CatGatekeeper.svelte`
 
+### Diff window
+
+`DiffModal.svelte` shows the uncommitted changes one file at a time, or all in one long page. The choice is kept in localStorage.
+
+- `chat/diff-files.js` puts the files in order by fixed rules, without a model: source, tests, documents, generated files, deleted files, and by folder within each. Everything after source is listed as probably less important, unless no source file changed.
+- **Seen** is kept in localStorage per machine and session, with a fingerprint of the file's diff. When the diff changes, the file counts as not seen again.
+- `DiffFileList.svelte` is beside the file from 701px. Below that the list and the file each fill the screen, and the back gesture goes from the file to the list first (`onBack` of `FullScreenSheet`).
+- One `CodeView` serves both views; only its items change. The text of open comment boxes is kept in `composers`, because a box is rebuilt whenever its file is shown again. A draft stays until the server confirms Save or the user cancels. Drafts block Submit review, and every saved comment is listed separately so it can be removed even if its line is no longer in the diff.
+
 ### Links to sessions in messages
 
 Agents link to sessions with an address of their own computer, such as `http://127.0.0.1:31415/session?id=…`, which leads nowhere from a phone. `watchSessionLinks()` in `web/src/session/session-links.js` (started by `SessionShell`) replaces the `href` of such a link in rendered Markdown (messages, the streaming preview, btw, Markdown artifacts) when it is pointed at, focused or pressed. The delegated handler then switches in place, and a new tab or a copied link gets an address that works on this device.
