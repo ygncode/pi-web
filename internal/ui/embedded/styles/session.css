@@ -5587,6 +5587,13 @@
       line-height: 18px;
     }
 
+    .pi-btw-window .pi-chat-draft-notice {
+      flex-shrink: 0;
+      width: auto;
+      max-width: none;
+      margin: 0 12px 8px;
+    }
+
     .pi-chat-draft-notice p {
       margin: 0;
     }
