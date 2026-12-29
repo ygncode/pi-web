@@ -4,7 +4,9 @@ Open a session, write in the box at the bottom and press `Enter`. On a phone, ta
 
 `Shift+Enter` starts a new line. On a computer, `Shift+I` puts the cursor in the box from anywhere on the page.
 
-Text and images you have not sent stay in the box, also when you reload the page or the app is closed. They are kept in this browser only, for up to 30 days. If the app closes while it is sending a message, the message may come back with a note. Then check that it did not arrive before you send it again.
+Text and images you have not sent stay in the box, also when you reload the page or the app is closed. They are kept in this browser only, for up to 30 days.
+
+If the app closes or the connection breaks while a message is being sent, pi-web checks whether it arrived. If it finds the message, the box stays empty. If not, or if it cannot tell, the text comes back with a note. Then look in the chat before you send it again: a message that starts a skill, for example, can come back although it arrived.
 
 ## Change course while pi works
 
