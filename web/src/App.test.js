@@ -3,6 +3,7 @@ import { flushSync, unmount } from 'svelte';
 import { mountApp } from './main.js';
 import { confirmDialog, confirmRequest } from './shared/confirm-dialog.svelte.js';
 import { machinesStore, refreshMachines } from './shared/machines-store.svelte.js';
+import { openDraft } from './components/session/chat/draft-store.js';
 import { showAllMachines } from './index/other-machines.svelte.js';
 import { resetMachineSessionsForTests } from './index/machine-sessions.svelte.js';
 
@@ -687,8 +688,10 @@ describe('App', () => {
     let gone;
     let infoCode;
     let empty;
+    let machines;
 
     beforeEach(() => {
+      machines = null;
       open = new Set();
       mostStreams = 0;
       held = {};
@@ -704,7 +707,7 @@ describe('App', () => {
         if (url === '/api/machines') {
           return Response.json({
             self: { name: 'mini' },
-            machines: [{ id: 'pirc', name: 'Pi RC', url: pircUrl, status: 'ready' }],
+            machines: machines || [{ id: 'pirc', name: 'Pi RC', url: pircUrl, status: 'ready' }],
           });
         }
         if (url.endsWith('/api/session-index')) {
@@ -808,6 +811,26 @@ describe('App', () => {
         );
       }
       expect(mostStreams).toBeLessThanOrEqual(2);
+    });
+
+    it('drops the drafts of a machine that is not in the list, also at the start', async () => {
+      const draftOn = (machineId) => {
+        const receive = vi.fn();
+        const owner = { machineId, sessionId: 'left behind' };
+        openDraft(owner, { read: () => ({ text: 'x' }), receive }).close();
+        return receive.mock.calls.length;
+      };
+      expect([draftOn('pirc'), draftOn('old')]).toEqual([0, 0]);
+      await start('/session?id=same');
+      await shows('hello from hub same');
+      await vi.waitFor(() => expect(machinesStore.loaded).toBe(true));
+      flushSync();
+      expect([draftOn('pirc'), draftOn('old')]).toEqual([1, 0]);
+
+      machines = [];
+      await refreshMachines();
+      flushSync();
+      expect(draftOn('pirc')).toBe(0);
     });
 
     it('ignores a session that arrives after the user has moved on', async () => {

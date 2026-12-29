@@ -71,7 +71,13 @@
         danger: true,
         divider: true,
         onSelect: () =>
-          runArchiveAction('delete', { machineId, project: project.path, archived: true, name }),
+          runArchiveAction('delete', {
+            machineId,
+            project: project.path,
+            sessionIds: project.sessions.map(({ id }) => id),
+            archived: true,
+            name,
+          }),
       },
     ];
   }

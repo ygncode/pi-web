@@ -218,7 +218,8 @@ worker liveness, so backoff and silent tools remain protected from idle reaping.
 
 When a send fails, the browser puts the text, images and quotes back in front of
 anything typed meanwhile. If the user has left the session by then, they wait there
-as a draft. `draft-store.js` keeps drafts in memory, by machine and session.
+as a draft. Drafts are kept on the device, also while a message is on its way; see
+[Drafts](../architecture/frontend.md#drafts).
 
 ### 8. Worker Lifecycle
 

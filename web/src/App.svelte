@@ -17,6 +17,7 @@
   import { raiseMachineGeneration } from './shared/machine-generation.svelte.js';
   import { forgetMachinePrefetches } from './routes/session-prefetch.js';
   import { syncOtherMachines } from './index/other-machines.svelte.js';
+  import { keepDraftsOfMachines } from './components/session/chat/draft-store.js';
   import { forgetMachineSessionCache } from './shared/route-cache.js';
   import { settleConfirm } from './shared/confirm-dialog.svelte.js';
   import { latestSessionUrl } from './index/home-view.js';
@@ -200,18 +201,20 @@
 
   // A machine that was removed, or now has another address, may be a different
   // computer. Nothing remembered about the old one may show under its id.
-  let knownUrls = new Map();
+  let knownUrls = null;
   $effect(() => {
-    if (!machinesStore.loaded) return;
-    const urls = new Map((machinesStore.machines || []).map(({ id, url }) => [id, url]));
+    if (!machinesStore.loaded || !machinesStore.machines) return;
+    const urls = new Map(machinesStore.machines.map(({ id, url }) => [id, url]));
     untrack(() => {
-      for (const [id, url] of knownUrls) {
+      for (const [id, url] of knownUrls || []) {
         if (urls.get(id) === url) continue;
         raiseMachineGeneration(id);
         forgetMachineSessionCache(id);
         forgetMachinePrefetches(id);
       }
     });
+    const someAreGone = !knownUrls || [...knownUrls.keys()].some((id) => !urls.has(id));
+    if (someAreGone) void keepDraftsOfMachines([...urls.keys()]);
     knownUrls = urls;
   });
 

@@ -231,7 +231,7 @@ open confirmation is answered with no.
 |---|---|
 | Session list, running sessions, finished marks, open folders, last session | Per machine, for the life of the page: `machineSessions(id)` in `index/machine-sessions.svelte.js` |
 | Session contents, prefetches, Settings cache | By machine id plus session id or name |
-| Unsent text, images and quotes | By machine and session, in memory: `components/session/chat/draft-store.js` |
+| Unsent text, images and quotes | By machine and session, on this device: `components/session/chat/draft-store.js`, see [Drafts](frontend.md#drafts) |
 | Reading position in a session | By machine and session, in memory: `session/page/reading-position.js`. Nothing is kept at the bottom, so the page follows new messages |
 | Scroll position of the sidebar lists | Per machine or project, while the sidebar is mounted: `shared/keep-scroll.svelte.js` |
 | Session page | Rebuilt, keyed by machine and session id |
@@ -240,7 +240,7 @@ open confirmation is answered with no.
 A machine that is removed, or gets another URL, may be a different computer. Its id's
 generation goes up (`machine-generation.svelte.js`): lists, caches and prefetches of the
 old one are dropped, also when they arrive late, and an open session page is built
-again. Drafts stay.
+again. Drafts stay when the URL changes and are deleted with a removed machine.
 
 Choosing a machine opens the session last open there in this tab, else its newest.
 Opening the machine menu loads the session list of every machine that can answer.

@@ -66,7 +66,22 @@ Navigation destroys the page component, so `web/src/shared/route-cache.js` keeps
 - `SettingsPage` caches the last server settings per machine; localStorage values override them, since other pages write through localStorage.
 - `hydrateSettings()` keeps any setting whose localStorage value changed while its request was in flight (saved by this tab or another one): that value is newer than the reply.
 - `SchedulesPanel` caches the schedules, and the models and folders for its editor, by machine id, and refreshes them silently.
-- Session payloads use `readSessionCache`/`writeSessionCache`, keyed by machine and session id, which keep the 12 most recently used sessions (payloads can be large). The entry is the raw `/api/session` reply, refreshed on unmount with the live model's entries, outline, `total`, `from`, `hash` and title. Unsent composer content is kept in memory by `components/session/chat/draft-store.js`, also when a send fails after the user has left. Load order is in [Viewing a session](../sequence-flows/session-viewing.md#2-session-route-data). A cached payload may be stale. `LiveReload`'s catch-up on stream open (`catchUpSessionReload`) compares its `total`/`hash` with the file and reloads when they differ.
+- Session payloads use `readSessionCache`/`writeSessionCache`, keyed by machine and session id, which keep the 12 most recently used sessions (payloads can be large). The entry is the raw `/api/session` reply, refreshed on unmount with the live model's entries, outline, `total`, `from`, `hash` and title. Unsent composer content is kept apart from this, see [Drafts](#drafts). Load order is in [Viewing a session](../sequence-flows/session-viewing.md#2-session-route-data). A cached payload may be stale. `LiveReload`'s catch-up on stream open (`catchUpSessionReload`) compares its `total`/`hash` with the file and reloads when they differ.
+
+## Drafts
+
+Unsent text, images and quotes of the composer, and the text of the btw window, survive leaving the session, a reload and a killed app. `components/session/chat/draft-store.js` decides what is kept, `draft-db.js` stores it in IndexedDB (`pi-web-drafts`).
+
+**Drafts are plain text on the device.** They are not encrypted, and anyone who can use that browser profile can read them. They are never sent to the server, so another device does not have them.
+
+- **When it saves:** 300 ms after the first unsaved change, also during steady typing, and at once when the composer becomes empty, the page is hidden or it goes away. A killed app loses about the last 300 ms, or what was typed before the database opened. `beforeunload` is needed too: on a reload Chromium and WebKit drop what is written in `visibilitychange` or `pagehide`. localStorage would not do: browsers write it to disk late, so a kill loses the last text. It only helps a page that is going away while a write is unfinished, for example because the database is still opening: text and quotes go there, and the next page moves them to IndexedDB.
+- **Windows:** a draft belongs to the window it was typed in, so two windows on one session never overwrite each other. Each window holds a Web Lock for as long as it exists. When it is gone, the next composer opened for that session takes the draft over, in front of what is typed there. Without Web Locks (plain `http` on another address than localhost) a second window gets a copy at once.
+- **Messages being sent or queued** are kept apart until the server answers (`startSend()`). If the app dies before that, the next composer looks for the message in the session and its queue. Found: it is dropped. Not found: it comes back with a notice to check first, because it may still arrive, or look different in the session, as an expanded skill does. A request that fails without an answer, as it does on a page that is being reloaded, counts as neither: the text goes back into the box, but stays marked on the device until it is edited or sent again. The btw window does the same without the notice, as it has no place for one.
+- **Images** are stored as bytes, because WebKit cannot always store a `File`. Above 32 MB per message, the most the server takes, or when storage is full, only the text is kept, and a notice says how many images are missing.
+- **Clean-up:** drafts go when their session is deleted in this browser or their machine is removed from the hub. When the app starts, those older than 30 days and all but the 50 newest are deleted. A session deleted elsewhere leaves its draft until then.
+- **Blocked storage** causes no error; drafts then last as long as the page.
+
+`/` opens the latest session, which may not be the one with the draft. The draft waits in its own session.
 
 ## First-session onboarding
 

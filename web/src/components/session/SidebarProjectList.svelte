@@ -98,6 +98,7 @@
       runArchiveAction(kind, {
         machineId,
         project: project.path,
+        sessionIds: index.sessionsIn(project.path).map(({ id }) => id),
         name,
         leavesCurrent: !!currentSessionId && project.path === cwd,
       });

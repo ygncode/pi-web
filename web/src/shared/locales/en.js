@@ -460,6 +460,9 @@ export default {
     'This pi version cannot cancel a compaction (it needs pi 0.85.0 or newer). It will finish on its own.',
   'composer.queuedBehindCompaction': 'Queued: your message sends when the compaction finishes.',
   'composer.pathCopied': 'Path copied',
+  'composer.draftWasBeingSent':
+    'The app was closed while sending this message. Check that it did not arrive before you send it again.',
+  'composer.draftImagesLost': 'Images that could not be kept: {count}. Attach them again.',
 
   // ── Settings ──
   'settings.title': 'Settings',

@@ -469,6 +469,9 @@ export default {
   'composer.queuedBehindCompaction':
     'တန်းစီထားပါပြီ: ကျစ်လျစ်အောင် လုပ်ခြင်းပြီးဆုံးသောအခါ သင့်စာကို ပို့ပါမည်။',
   'composer.pathCopied': 'လမ်းကြောင်း ကူးယူပြီး',
+  'composer.draftWasBeingSent':
+    'ဤစာကို ပို့နေစဉ် အက်ပ်ပိတ်သွားခဲ့သည်။ ထပ်မပို့မီ စာ ရောက်မသွားခဲ့ကြောင်း စစ်ဆေးပါ။',
+  'composer.draftImagesLost': 'သိမ်းထား၍မရခဲ့သော ပုံများ: {count}။ ၎င်းတို့ကို ထပ်မံပူးတွဲပါ။',
 
   // ── Settings ──
   'settings.title': 'ဆက်တင်များ',

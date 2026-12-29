@@ -5429,6 +5429,38 @@
       font-size: 11px;
     }
 
+    .pi-chat-draft-notice {
+      box-sizing: border-box;
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto 8px;
+      padding: 8px 12px;
+      display: flex;
+      gap: 8px;
+      border: 1px solid var(--dim);
+      border-radius: 6px;
+      background: var(--container-bg);
+      color: var(--text);
+      font-size: 12px;
+      line-height: 18px;
+    }
+
+    .pi-chat-draft-notice p {
+      margin: 0;
+    }
+
+    .pi-chat-draft-notice p + p {
+      margin-top: 4px;
+    }
+
+    .pi-chat-draft-notice-icon {
+      display: flex;
+      flex-shrink: 0;
+      height: 18px;
+      align-items: center;
+      color: var(--warning);
+    }
+
     .pi-chat-start-error {
       box-sizing: border-box;
       width: 100%;
