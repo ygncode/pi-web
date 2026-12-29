@@ -1071,6 +1071,7 @@ export default {
     'In dieser Reihenfolge: {names}. Wenn einer fehlschlägt, werden die übrigen nicht aktualisiert.',
   'machines.confirmRestart': 'pi-web wird nach dem Update neu gestartet.',
   'machines.confirmSessions': 'Laufende Sitzungen, die auf {name} beendet werden: {count}.',
+  'machines.confirmTerminals': 'Offene Terminals, die auf {name} beendet werden: {count}.',
   'machines.confirmNoService':
     'Auf {names} wird pi-web von keinem Dienst ausgeführt. Das Update wird installiert, aber du musst pi-web dort selbst neu starten.',
   'machines.confirmServiceUnknown':
@@ -1096,6 +1097,10 @@ export default {
     'Nicht aktualisiert: Inzwischen wurde dort eine Sitzung gestartet. Aktualisiere erneut, um sie zu beenden.',
   'machines.updateResult.sessions_running_installed':
     '{version} ist installiert, aber pi-web wurde nicht neu gestartet: Inzwischen wurde dort eine Sitzung gestartet. Aktualisiere erneut, um sie zu beenden.',
+  'machines.updateResult.terminal_opened':
+    'Nicht aktualisiert: Dort wurde inzwischen ein Terminal geöffnet. Aktualisiere erneut, um es zu beenden.',
+  'machines.updateResult.terminal_opened_installed':
+    '{version} ist installiert, aber pi-web wurde nicht neu gestartet: Dort wurde inzwischen ein Terminal geöffnet. Aktualisiere erneut, um es zu beenden.',
   'machines.updateResult.install_failed': 'Das Update konnte nicht installiert werden.',
   'machines.updateResult.connection_lost':
     'Die Verbindung wurde während des Updates unterbrochen. Möglicherweise ist die neue Version installiert, aber pi-web wurde nicht neu gestartet.',

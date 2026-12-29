@@ -492,6 +492,30 @@ func TestTerminalHandshakeWithAHugeHeaderIsCheap(t *testing.T) {
 	}
 }
 
+// A hub counts the terminals of this pi-web with this before it updates it.
+func TestMetricsReportOpenTerminals(t *testing.T) {
+	s, srv, _ := startTerminalServer(t, "", true)
+	reported := func() []string {
+		_, body := terminalRequest{method: "GET", path: "/api/metrics"}.do(t, srv)
+		var metrics struct{ Terminals []string }
+		if err := json.Unmarshal([]byte(body), &metrics); err != nil {
+			t.Fatal(err)
+		}
+		return metrics.Terminals
+	}
+	if got := reported(); got == nil || len(got) != 0 {
+		t.Fatalf("without a terminal: %v", got)
+	}
+	info := startShell(t, srv)
+	if got := reported(); len(got) != 1 || got[0] != info.ID {
+		t.Fatalf("with one: %v", got)
+	}
+	turnTerminal(t, s, "false")
+	if got := reported(); got == nil || len(got) != 0 {
+		t.Fatalf("turned off: %v", got)
+	}
+}
+
 func TestTerminalLimit(t *testing.T) {
 	_, srv, _ := startTerminalServer(t, "", true)
 	for number := 1; number <= terminal.Limit; number++ {

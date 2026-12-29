@@ -67,6 +67,8 @@ type Process struct {
 	PID             int
 	Uptime          float64
 	RunningSessions []string
+	// Terminals are the open terminals. Nil means that its version does not say.
+	Terminals []string
 }
 
 // ReplacedBy reports whether later is another process than p.
@@ -89,10 +91,11 @@ func (r Remote) CheckUpdate(ctx context.Context) (Release, error) {
 	return r.release(ctx, checkUpdateTimeout, http.MethodPost, "/api/check-update")
 }
 
-// Both are shown to the user and stored, so nothing else may pass for one.
+// These are shown to the user and stored, so nothing else may pass for one.
 var (
 	versionText = regexp.MustCompile(`^[0-9A-Za-z.+-]{0,100}$`)
 	sessionID   = regexp.MustCompile(`^[^\x00-\x1f\x7f]{1,255}$`)
+	terminalID  = regexp.MustCompile(`^[0-9A-Za-z]{1,64}$`)
 )
 
 func (r Remote) release(ctx context.Context, timeout time.Duration, method, path string) (Release, error) {
@@ -118,6 +121,7 @@ func (r Remote) Process(ctx context.Context) (Process, error) {
 			SessionID string `json:"session_id"`
 			State     string `json:"state"`
 		} `json:"workers"`
+		Terminals []string `json:"terminals"`
 	}
 	if err := r.call(ctx, versionTimeout, http.MethodGet, "/api/metrics", &metrics); err != nil {
 		return Process{}, err
@@ -125,7 +129,12 @@ func (r Remote) Process(ctx context.Context) (Process, error) {
 	if metrics.Process == nil {
 		return Process{}, ErrUnsupported
 	}
-	process := Process{PID: metrics.Process.PID, Uptime: metrics.Process.Uptime}
+	process := Process{PID: metrics.Process.PID, Uptime: metrics.Process.Uptime, Terminals: metrics.Terminals}
+	for _, id := range metrics.Terminals {
+		if !terminalID.MatchString(id) {
+			return Process{}, ErrUnsupported
+		}
+	}
 	for _, worker := range metrics.Workers {
 		if worker.State == "running" {
 			if !sessionID.MatchString(worker.SessionID) {

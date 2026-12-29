@@ -1056,6 +1056,7 @@ export default {
     'Dengan urutan ini: {names}. Jika salah satu gagal, sisanya tidak diperbarui.',
   'machines.confirmRestart': 'pi-web dimulai ulang setelah pembaruan.',
   'machines.confirmSessions': 'Sesi berjalan yang akan dihentikan di {name}: {count}.',
+  'machines.confirmTerminals': 'Terminal terbuka yang akan diakhiri di {name}: {count}.',
   'machines.confirmNoService':
     'Tidak ada layanan yang menjalankan pi-web di {names}. Pembaruan dipasang, tetapi Anda harus memulai ulang pi-web di sana sendiri.',
   'machines.confirmServiceUnknown':
@@ -1080,6 +1081,10 @@ export default {
     'Tidak diperbarui: sementara itu sebuah sesi dimulai di sana. Perbarui lagi untuk menghentikannya.',
   'machines.updateResult.sessions_running_installed':
     '{version} sudah terpasang, tetapi pi-web tidak dimulai ulang: sementara itu sebuah sesi dimulai di sana. Perbarui lagi untuk menghentikannya.',
+  'machines.updateResult.terminal_opened':
+    'Tidak diperbarui: sementara itu ada terminal yang dibuka di sana. Perbarui lagi untuk mengakhirinya.',
+  'machines.updateResult.terminal_opened_installed':
+    '{version} sudah terpasang, tetapi pi-web tidak dimulai ulang: sementara itu ada terminal yang dibuka di sana. Perbarui lagi untuk mengakhirinya.',
   'machines.updateResult.install_failed': 'Pembaruan tidak dapat dipasang.',
   'machines.updateResult.connection_lost':
     'Koneksi terputus selama pembaruan. Versi baru mungkin sudah terpasang, tetapi pi-web tidak dimulai ulang.',

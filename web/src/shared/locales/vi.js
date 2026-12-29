@@ -1049,6 +1049,7 @@ export default {
     'Theo thứ tự: {names}. Nếu một máy thất bại, các máy còn lại sẽ không được cập nhật.',
   'machines.confirmRestart': 'pi-web sẽ khởi động lại sau khi cập nhật.',
   'machines.confirmSessions': 'Số phiên đang chạy sẽ bị dừng trên {name}: {count}.',
+  'machines.confirmTerminals': 'Số terminal đang mở sẽ bị kết thúc trên {name}: {count}.',
   'machines.confirmNoService':
     'Không có dịch vụ nào chạy pi-web trên {names}. Bản cập nhật sẽ được cài đặt, nhưng bạn phải tự khởi động lại pi-web ở đó.',
   'machines.confirmServiceUnknown':
@@ -1073,6 +1074,10 @@ export default {
     'Không cập nhật: trong lúc đó đã có một phiên được bắt đầu ở đó. Cập nhật lại để dừng phiên đó.',
   'machines.updateResult.sessions_running_installed':
     'Đã cài đặt {version}, nhưng pi-web chưa được khởi động lại: trong lúc đó đã có một phiên được bắt đầu ở đó. Cập nhật lại để dừng phiên đó.',
+  'machines.updateResult.terminal_opened':
+    'Chưa cập nhật: trong lúc đó đã có một terminal được mở trên máy này. Cập nhật lại để kết thúc terminal đó.',
+  'machines.updateResult.terminal_opened_installed':
+    'Đã cài đặt {version}, nhưng pi-web chưa được khởi động lại: trong lúc đó đã có một terminal được mở trên máy này. Cập nhật lại để kết thúc terminal đó.',
   'machines.updateResult.install_failed': 'Không thể cài đặt bản cập nhật.',
   'machines.updateResult.connection_lost':
     'Mất kết nối trong khi cập nhật. Phiên bản mới có thể đã được cài đặt, nhưng pi-web chưa được khởi động lại.',

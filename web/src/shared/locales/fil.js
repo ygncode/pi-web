@@ -1068,6 +1068,7 @@ export default {
     'Sa ganitong pagkakasunod-sunod: {names}. Kapag may isang pumalya, hindi na ia-update ang iba pa.',
   'machines.confirmRestart': 'Magre-restart ang pi-web pagkatapos ng update.',
   'machines.confirmSessions': 'Mga tumatakbong session na ihihinto sa {name}: {count}.',
+  'machines.confirmTerminals': 'Mga bukas na terminal na tatapusin sa {name}: {count}.',
   'machines.confirmNoService':
     'Walang service na nagpapatakbo ng pi-web sa {names}. Mai-install ang update, pero ikaw mismo ang kailangang mag-restart ng pi-web doon.',
   'machines.confirmServiceUnknown':
@@ -1092,6 +1093,10 @@ export default {
     'Hindi na-update: may session na nagsimula roon habang isinasagawa ito. Mag-update ulit para ihinto ito.',
   'machines.updateResult.sessions_running_installed':
     'Naka-install na ang {version}, pero hindi na-restart ang pi-web: may session na nagsimula roon habang isinasagawa ito. Mag-update ulit para ihinto ito.',
+  'machines.updateResult.terminal_opened':
+    'Hindi na-update: may binuksang terminal doon habang nag-a-update. Mag-update ulit para tapusin ito.',
+  'machines.updateResult.terminal_opened_installed':
+    'Naka-install na ang {version}, pero hindi na-restart ang pi-web: may binuksang terminal doon habang nag-a-update. Mag-update ulit para tapusin ito.',
   'machines.updateResult.install_failed': 'Hindi ma-install ang update.',
   'machines.updateResult.connection_lost':
     'Naputol ang koneksyon habang nag-a-update. Maaaring na-install na ang bagong bersyon, pero hindi na-restart ang pi-web.',

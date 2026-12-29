@@ -1035,6 +1035,7 @@ export default {
     'ตามลำดับนี้: {names} หากเครื่องใดล้มเหลว เครื่องที่เหลือจะไม่ได้รับการอัปเดต',
   'machines.confirmRestart': 'pi-web จะรีสตาร์ทหลังการอัปเดต',
   'machines.confirmSessions': 'จำนวนเซสชันที่กำลังทำงานซึ่งจะถูกหยุดบน {name}: {count}',
+  'machines.confirmTerminals': 'เทอร์มินัลที่เปิดอยู่บน {name} ซึ่งจะถูกปิด: {count}',
   'machines.confirmNoService':
     'ไม่มีเซอร์วิสที่รัน pi-web บน {names} การอัปเดตจะถูกติดตั้ง แต่คุณต้องรีสตาร์ท pi-web บนเครื่องนั้นด้วยตัวเอง',
   'machines.confirmServiceUnknown':
@@ -1059,6 +1060,10 @@ export default {
     'ไม่ได้อัปเดต: มีเซสชันเริ่มทำงานบนเครื่องนั้นในระหว่างนี้ อัปเดตอีกครั้งเพื่อหยุดเซสชันนั้น',
   'machines.updateResult.sessions_running_installed':
     'ติดตั้ง {version} แล้ว แต่ไม่ได้รีสตาร์ท pi-web: มีเซสชันเริ่มทำงานบนเครื่องนั้นในระหว่างนี้ อัปเดตอีกครั้งเพื่อหยุดเซสชันนั้น',
+  'machines.updateResult.terminal_opened':
+    'ไม่ได้อัปเดต: มีการเปิดเทอร์มินัลบนเครื่องนั้นในระหว่างนี้ อัปเดตอีกครั้งเพื่อปิดเทอร์มินัลนั้น',
+  'machines.updateResult.terminal_opened_installed':
+    'ติดตั้ง {version} แล้ว แต่ pi-web ยังไม่ได้รีสตาร์ท: มีการเปิดเทอร์มินัลบนเครื่องนั้นในระหว่างนี้ อัปเดตอีกครั้งเพื่อปิดเทอร์มินัลนั้น',
   'machines.updateResult.install_failed': 'ติดตั้งอัปเดตไม่ได้',
   'machines.updateResult.connection_lost':
     'การเชื่อมต่อขาดหายระหว่างการอัปเดต เวอร์ชันใหม่อาจถูกติดตั้งแล้ว แต่ไม่ได้รีสตาร์ท pi-web',

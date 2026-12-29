@@ -1037,6 +1037,7 @@ export default {
     'ຕາມລຳດັບນີ້: {names}. ຖ້າເຄື່ອງໃດລົ້ມເຫຼວ ເຄື່ອງທີ່ເຫຼືອຈະບໍ່ຖືກອັບເດດ.',
   'machines.confirmRestart': 'pi-web ຈະເລີ່ມໃໝ່ຫຼັງຈາກອັບເດດ.',
   'machines.confirmSessions': 'ເຊດຊັນທີ່ກຳລັງແລ່ນຢູ່ ເຊິ່ງຈະຖືກຢຸດໃນ {name}: {count}.',
+  'machines.confirmTerminals': 'ເທີມິນອນທີ່ເປີດຢູ່ ເຊິ່ງຈະຖືກປິດໃນ {name}: {count}.',
   'machines.confirmNoService':
     'ບໍ່ມີເຊີວິສທີ່ແລ່ນ pi-web ໃນ {names}. ການອັບເດດຈະຖືກຕິດຕັ້ງ ແຕ່ທ່ານຕ້ອງເລີ່ມ pi-web ໃໝ່ຢູ່ທີ່ນັ້ນດ້ວຍຕົນເອງ.',
   'machines.confirmServiceUnknown':
@@ -1061,6 +1062,10 @@ export default {
     'ບໍ່ໄດ້ອັບເດດ: ມີເຊດຊັນເລີ່ມຢູ່ທີ່ນັ້ນໃນລະຫວ່າງນັ້ນ. ອັບເດດອີກຄັ້ງເພື່ອຢຸດມັນ.',
   'machines.updateResult.sessions_running_installed':
     'ຕິດຕັ້ງ {version} ແລ້ວ ແຕ່ pi-web ບໍ່ໄດ້ເລີ່ມໃໝ່: ມີເຊດຊັນເລີ່ມຢູ່ທີ່ນັ້ນໃນລະຫວ່າງນັ້ນ. ອັບເດດອີກຄັ້ງເພື່ອຢຸດມັນ.',
+  'machines.updateResult.terminal_opened':
+    'ບໍ່ໄດ້ອັບເດດ: ມີເທີມິນອນຖືກເປີດຢູ່ທີ່ນັ້ນໃນລະຫວ່າງນີ້. ອັບເດດອີກຄັ້ງເພື່ອປິດມັນ.',
+  'machines.updateResult.terminal_opened_installed':
+    'ຕິດຕັ້ງ {version} ແລ້ວ, ແຕ່ pi-web ບໍ່ໄດ້ຖືກຣີສະຕາດ: ມີເທີມິນອນຖືກເປີດຢູ່ທີ່ນັ້ນໃນລະຫວ່າງນີ້. ອັບເດດອີກຄັ້ງເພື່ອປິດມັນ.',
   'machines.updateResult.install_failed': 'ບໍ່ສາມາດຕິດຕັ້ງອັບເດດໄດ້.',
   'machines.updateResult.connection_lost':
     'ການເຊື່ອມຕໍ່ຂາດໃນລະຫວ່າງການອັບເດດ. ລຸ້ນໃໝ່ອາດຖືກຕິດຕັ້ງແລ້ວ ແຕ່ pi-web ບໍ່ໄດ້ເລີ່ມໃໝ່.',

@@ -1061,6 +1061,7 @@ export default {
   'machines.confirmOrder': 'En este orden: {names}. Si una falla, las demás no se actualizan.',
   'machines.confirmRestart': 'pi-web se reinicia tras la actualización.',
   'machines.confirmSessions': 'Sesiones en ejecución que se detendrán en {name}: {count}.',
+  'machines.confirmTerminals': 'Terminales abiertos que se cerrarán en {name}: {count}.',
   'machines.confirmNoService':
     'Ningún servicio ejecuta pi-web en {names}. La actualización se instala, pero tienes que reiniciar pi-web allí tú mismo.',
   'machines.confirmServiceUnknown':
@@ -1085,6 +1086,10 @@ export default {
     'No actualizado: mientras tanto se inició una sesión allí. Vuelve a actualizar para detenerla.',
   'machines.updateResult.sessions_running_installed':
     '{version} está instalada, pero pi-web no se reinició: mientras tanto se inició una sesión allí. Vuelve a actualizar para detenerla.',
+  'machines.updateResult.terminal_opened':
+    'No se actualizó: mientras tanto se abrió un terminal allí. Vuelve a actualizar para cerrarlo.',
+  'machines.updateResult.terminal_opened_installed':
+    '{version} está instalada, pero pi-web no se reinició: mientras tanto se abrió un terminal allí. Vuelve a actualizar para cerrarlo.',
   'machines.updateResult.install_failed': 'No se pudo instalar la actualización.',
   'machines.updateResult.connection_lost':
     'Se perdió la conexión durante la actualización. Puede que la nueva versión esté instalada, pero pi-web no se reinició.',

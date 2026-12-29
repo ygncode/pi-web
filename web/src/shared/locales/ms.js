@@ -1057,6 +1057,7 @@ export default {
   'machines.confirmRestart': 'pi-web akan dimulakan semula selepas kemas kini.',
   'machines.confirmSessions':
     'Sesi yang sedang berjalan yang akan dihentikan pada {name}: {count}.',
+  'machines.confirmTerminals': 'Terminal terbuka yang akan ditamatkan pada {name}: {count}.',
   'machines.confirmNoService':
     'Tiada perkhidmatan menjalankan pi-web pada {names}. Kemas kini akan dipasang, tetapi anda perlu memulakan semula pi-web di sana sendiri.',
   'machines.confirmServiceUnknown':
@@ -1082,6 +1083,10 @@ export default {
     'Tidak dikemas kini: satu sesi telah dimulakan di sana sementara itu. Kemas kini sekali lagi untuk menghentikannya.',
   'machines.updateResult.sessions_running_installed':
     '{version} telah dipasang, tetapi pi-web tidak dimulakan semula: satu sesi telah dimulakan di sana sementara itu. Kemas kini sekali lagi untuk menghentikannya.',
+  'machines.updateResult.terminal_opened':
+    'Tidak dikemas kini: terminal telah dibuka di sana sementara itu. Kemas kini sekali lagi untuk menamatkannya.',
+  'machines.updateResult.terminal_opened_installed':
+    '{version} telah dipasang, tetapi pi-web tidak dimulakan semula: terminal telah dibuka di sana sementara itu. Kemas kini sekali lagi untuk menamatkannya.',
   'machines.updateResult.install_failed': 'Kemas kini tidak dapat dipasang.',
   'machines.updateResult.connection_lost':
     'Sambungan terputus semasa kemas kini. Versi baharu mungkin telah dipasang, tetapi pi-web tidak dimulakan semula.',

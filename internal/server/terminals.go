@@ -26,6 +26,17 @@ func (s *Server) syncTerminalSetting() {
 	s.terminals.SetOn(value == "true")
 }
 
+// openTerminals is never nil: that would mean unknown, see machines.Process.
+func (s *Server) openTerminals() []string {
+	ids := []string{}
+	if s.terminals != nil {
+		for _, info := range s.terminals.List() {
+			ids = append(ids, info.ID)
+		}
+	}
+	return ids
+}
+
 func (s *Server) notifyTerminalsChanged() {
 	if msg, err := formatSSEJSONEvent("terminals", struct{}{}); err == nil {
 		s.broadcast(globalSessID, msg)
