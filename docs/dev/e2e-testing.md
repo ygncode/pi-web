@@ -243,6 +243,12 @@ Mutating specs don't touch the committed fixtures: live-reload and chat each
 create a uniquely-named session file (`e2e/lib/sessions.ts`) inside an
 already-watched subdir, so the 7 parallel projects never collide.
 
+## Killing the app
+
+`killableApp()` (`e2e/lib/killable-app.ts`) starts a browser of its own whose profile stays
+on disk, and kills it with SIGKILL. `reopen.spec.ts` uses it: closing a page would give the
+browser time to save.
+
 ## The stub `pi`
 
 Chat uses a `pi --mode rpc` worker (`internal/rpc`). CI has no real pi and no API

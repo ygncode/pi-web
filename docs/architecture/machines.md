@@ -242,7 +242,9 @@ generation goes up (`machine-generation.svelte.js`): lists, caches and prefetche
 old one are dropped, also when they arrive late, and an open session page is built
 again. Drafts stay when the URL changes and are deleted with a removed machine.
 
-Choosing a machine opens the session last open there in this tab, else its newest.
+Choosing a machine opens the session last open there in this tab, else its newest. A
+fresh start of the app returns to the machine of the session last used on the device; see
+[Starting the app](frontend.md#starting-the-app).
 Opening the machine menu loads the session list of every machine that can answer.
 Pointing at a machine prefetches the session it will open. Pointing at a session
 prefetches that session; on another machine only once the pointer rests or presses.

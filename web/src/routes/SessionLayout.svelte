@@ -36,6 +36,7 @@
   import { startOtherMachines } from '../index/other-machines.svelte.js';
   import { latestSessionUrl } from '../index/home-view.js';
   import { prefetchSession } from './session-prefetch.js';
+  import { rememberLastSession } from './last-session.js';
   import { addressIsHome } from '../session/session-address.js';
   import { machineGeneration } from '../shared/machine-generation.svelte.js';
 
@@ -92,7 +93,9 @@
       clearTimeout(paintTimer);
       cancelAnimationFrame(frame);
     };
-    if (unavailable && next.waiting) show();
+    // A session that has not loaded is not worth holding.
+    const nothingToHold = unavailable || untrack(() => shown.sessionId && pageLoading);
+    if (nothingToHold && next.waiting) show();
     else if (!next.waiting) {
       let painted = false;
       let loaded = false;
@@ -162,6 +165,13 @@
     outline = loaded;
     pageLoading = false;
     sidebarReady = true;
+    rememberIfVisible();
+  }
+
+  // With several windows, the one the user came to last counts.
+  function rememberIfVisible() {
+    if (!outline || document.visibilityState === 'hidden') return;
+    rememberLastSession(outline.machineId, outline.sessionId);
   }
 
   function onSessionFailed() {
@@ -253,6 +263,9 @@
     };
   });
 </script>
+
+<svelte:window onfocus={rememberIfVisible} />
+<svelte:document onvisibilitychange={rememberIfVisible} />
 
 <div id="sidebar-overlay"></div>
 <div id="app" class:machine-unavailable={!!unavailable}>

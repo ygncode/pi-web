@@ -299,7 +299,7 @@ See [compaction.md](../sequence-flows/compaction.md).
 
 | Route | Method | Handler | Description |
 |-------|--------|---------|-------------|
-| `/` | GET | `handleIndex` | `302` to the most recently active session (`homeSessionURL`); with no session yet, render the SPA shell for the first-session onboarding |
+| `/` | GET | `handleIndex` | Render the SPA shell with the id of the most recently active session (`newestSessionID`); the browser opens that one or the session last used on the device. Without an id it shows the first-session onboarding |
 | `/session` | GET | `handleSession` | Render SPA shell for the session route |
 | `/settings` | GET | `handleSettingsPage` | Render SPA shell for the settings route |
 | `/api/session` | GET | `handleApiSession` | JSON session data (full, `paginate=1` tail plus `outline` stubs when cut, or `from`/`count` window; see [Large sessions](#large-sessions)). Entries omit `message.diagnostics` and content-block `thinkingSignature`/`textSignature`, which the browser never reads; the cached session and the stored file keep them |

@@ -23,7 +23,7 @@ func newHomeViewServer(t *testing.T) (*Server, string) {
 		sessionsDir: root,
 		cache:       sessions.NewCache(),
 		renderAppShell: func(w io.Writer, bootstrap string) error {
-			_, err := io.WriteString(w, "spa shell")
+			_, err := io.WriteString(w, "spa shell"+bootstrap)
 			return err
 		},
 	}
@@ -39,7 +39,7 @@ func getIndex(t *testing.T, s *Server, target string) *httptest.ResponseRecorder
 	return rec
 }
 
-func TestIndexRedirectsToLatestSession(t *testing.T) {
+func TestIndexNamesNewestSession(t *testing.T) {
 	s, root := newHomeViewServer(t)
 	older := writeSessionFile(t, root, "--tmp--a--", "older.jsonl")
 	writeSessionFile(t, root, "--tmp--b--", "newer.jsonl")
@@ -53,22 +53,9 @@ func TestIndexRedirectsToLatestSession(t *testing.T) {
 
 	rec := getIndex(t, s, "/")
 
-	if rec.Code != http.StatusFound {
-		t.Fatalf("GET / = %d, want 302", rec.Code)
-	}
-	if got := rec.Header().Get("Location"); got != "/session?id=newer.jsonl" {
-		t.Fatalf("Location = %q, want the most recently active session", got)
-	}
-}
-
-func TestIndexIgnoresListQuery(t *testing.T) {
-	s, root := newHomeViewServer(t)
-	writeSessionFile(t, root, "--tmp--a--", "only.jsonl")
-
-	rec := getIndex(t, s, "/?view=list")
-
-	if rec.Code != http.StatusFound || rec.Header().Get("Location") != "/session?id=only.jsonl" {
-		t.Fatalf("GET /?view=list = (%d, %q), want a redirect to the latest session", rec.Code, rec.Header().Get("Location"))
+	// {"id":"newer.jsonl"}: the browser may know a better one, so no redirect.
+	if rec.Code != http.StatusOK || rec.Body.String() != "spa shelleyJpZCI6Im5ld2VyLmpzb25sIn0=" {
+		t.Fatalf("GET / = (%d, %q), want the shell with the most recently active session", rec.Code, rec.Body.String())
 	}
 }
 

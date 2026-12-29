@@ -69,9 +69,9 @@ describe('MachineSwitcher', () => {
   it('links to every machine', async () => {
     setMachines([pirc]);
     await openMenu();
-    expect(option('').getAttribute('href')).toBe('/');
+    expect(option('').getAttribute('href')).toBe('/?newest');
     expect(option('').getAttribute('aria-checked')).toBe('true');
-    expect(option('pirc').getAttribute('href')).toBe('/m/pirc/');
+    expect(option('pirc').getAttribute('href')).toBe('/m/pirc/?newest');
     expect(option('pirc').getAttribute('aria-checked')).toBe('false');
     expect(fetch.mock.calls.map(([url]) => url)).toEqual([
       '/api/machines',
@@ -84,7 +84,7 @@ describe('MachineSwitcher', () => {
     setMachines([pirc]);
     await openMenu();
     expect(button().textContent).toContain('Pi RC');
-    expect(option('').getAttribute('href')).toBe('/');
+    expect(option('').getAttribute('href')).toBe('/?newest');
     expect(option('').textContent).toContain('mini');
     expect(option('pirc').getAttribute('aria-checked')).toBe('true');
   });
@@ -109,7 +109,7 @@ describe('MachineSwitcher', () => {
     await openMenu();
     expect(option('pirc').textContent).toContain(label);
     expect(option('pirc').dataset.machineStatus).toBe(status);
-    expect(option('pirc').getAttribute('href')).toBe('/m/pirc/');
+    expect(option('pirc').getAttribute('href')).toBe('/m/pirc/?newest');
   });
 
   it('works from the keyboard', async () => {
