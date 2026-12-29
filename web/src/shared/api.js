@@ -32,7 +32,9 @@ async function parseJSONResponse(response) {
   }
   if (!response.ok) {
     const message = payload && payload.error ? payload.error : `HTTP ${response.status}`;
-    throw new Error(message);
+    const error = new Error(message);
+    if (payload?.code) error.code = payload.code;
+    throw error;
   }
   return payload;
 }

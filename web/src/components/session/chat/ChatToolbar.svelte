@@ -1,5 +1,5 @@
 <script>
-  import { icon, ArrowUp, Paperclip, Square } from '../../../shared/icons.js';
+  import { icon, ArrowUp, Paperclip, Play, Square } from '../../../shared/icons.js';
   import { t } from '../../../shared/i18n.js';
   import { ChatToolbarState } from './chat-toolbar-state.svelte.js';
   import ContextUsage from './ContextUsage.svelte';
@@ -9,10 +9,14 @@
   const statusText = $derived(
     toolbar.statusText || (chatAvailable ? t('composer.idle') : t('composer.unavailable')),
   );
-  const showStop = $derived(toolbar.isRunning && !toolbar.hasDraft);
-  const sendLabel = $derived(toolbar.isRunning ? t('composer.queueHint') : t('composer.send'));
+  const showStop = $derived((toolbar.isRunning || toolbar.isCommandRunning) && !toolbar.hasDraft);
+  const sendLabel = $derived.by(() => {
+    if (toolbar.commandDraft) return t('command.run');
+    return toolbar.isRunning ? t('composer.queueHint') : t('composer.send');
+  });
   const stopLabel = $derived.by(() => {
     if (toolbar.externalRun) return t('composer.cancelExternalRun');
+    if (toolbar.isCommandRunning) return t('command.stop');
     if (toolbar.isCompacting) return t('composer.cancelCompaction');
     return t('composer.cancelRunning');
   });
@@ -70,7 +74,7 @@
       style:display={showStop ? 'none' : ''}
       title={sendLabel}
       aria-label={sendLabel}
-      disabled>{@html icon(ArrowUp, { size: 18 })}</button
+      disabled>{@html icon(toolbar.commandDraft ? Play : ArrowUp, { size: 18 })}</button
     >
   </div>
 </div>

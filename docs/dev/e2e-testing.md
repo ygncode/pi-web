@@ -139,6 +139,8 @@ or conflicting cases across every project:
 - `drafts.spec.ts` tests the btw window and the sidebar's delete on desktop layouts.
 - `sign-in.spec.ts` runs on every project, on its own server with a token, next to a
   second program on the same hostname that records the cookies it receives.
+- `previews.spec.ts` starts a small app and its own pi-web, whose previews listen 5 to
+  104 ports above it. It never uses Tailscale, because test servers run with `-host`.
 - `session-delete-confirm.spec.ts` drives the sidebar row menu on desktop
   layouts only; the mobile drawer uses the same components.
 
@@ -280,6 +282,12 @@ keys, so `e2e/lib/stub-pi/pi` answers the line-delimited JSON protocol:
   images replies `Stub reply: <prompt> (images: <mime>/<bytes>, …)` so specs
   can assert exactly which images pi received.
 
+As in pi since 0.86, `agent_end` carries the run's messages, the first one a system
+message whose `content` is a string. pi-web also starts pi without a session, for a
+title (`--model`, `--system-prompt`): `[[title:TEXT]]` in the user's message is then
+the answer. Models of the provider `ext` come from an extension: without `--extension` the
+stub exits like pi does for an unknown model. `title-model.spec.ts` uses both.
+
 `STUB_PI_START` in a server's environment makes its stub slow to start: a number of
 ms, or `held` until the spec calls `releaseStart(id)` (`e2e/lib/chat.ts`).
 `set_model` with the id `missing-model` fails like an unknown model.
@@ -313,6 +321,10 @@ never waits for.
   session file (`estimatedTokensAfter` only in the response and the event),
   `prompt` rejected meanwhile, a second `compact` cancelling the first, and
   `abort` cancelling it. pi's own error texts are used for failures.
+
+- `bash` / `abort_bash` → **really runs the command**, in the session's folder, as real
+  pi does (stdin closed, `bash_execution_update` events, one `bashExecution` entry,
+  written after a response that is going on). Use harmless commands only.
 
 `[[compact:…]]` markers change the next compaction. They are read from the
 custom instructions, else from the newest marker anywhere in the session file,
@@ -361,6 +373,12 @@ delivered once afterwards, "already compacted" and "nothing to compact" are
 classified, a compaction is refused during a run, and cancel stops one. It
 never touches `~/.pi` or a running pi-web. Run it when pi's compaction or RPC
 behaviour may have changed.
+
+## Shell command check (real pi)
+
+`e2e/bash/run.mjs` does the same for `!` commands: what the model gets to see, stopping,
+input, long output, and that nothing is left running when pi-web stops. Run it when pi's
+`bash` command may have changed: `make build && node e2e/bash/run.mjs`.
 
 ## Machine update check (real releases)
 

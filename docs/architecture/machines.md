@@ -87,7 +87,7 @@ all its machines. `page` is the page's own machine, empty for the hub.
 
 **Proxy.** It runs behind the hub's own auth and origin check, and then:
 
-- forwards only listed paths. `/m/`, `/api/machines`, themes, sounds, push,
+- forwards only listed paths. `/m/`, `/api/machines`, `/api/previews`, themes, sounds, push,
   version, update, restart, metrics, debug and [terminals](terminal.md) are refused. **A new machine-owned
   endpoint must be added to that list.** `/api/default-model` is on it.
 - removes the browser's credentials and origin headers and any `token` query
@@ -181,7 +181,8 @@ machine ── GET /api/run-ends (SSE) ──> hub ── web push ──> the h
 ```
 
 **The machine** (`server/run_ends.go`) decides what counts, in the same place as for its
-own notifications: not a manual compaction, and scheduled runs with their name. It keeps
+own notifications: not a manual compaction or a `!` shell command, and scheduled runs with
+their name. A response that ends while a shell command still runs counts at once. It keeps
 its last 100 ends of the last 5 minutes in memory and streams them as `run-end`:
 `{epoch, seq, sessionId, schedule, neverStarted, ageMs}`. It tells only of its own runs, so
 machines never chain. A headless machine does it too.
@@ -196,7 +197,7 @@ shows, the connection is dropped and opened again before anything on it is belie
 
 | Situation | Result |
 |---|---|
-| Connection lost, back within 5 minutes | The push comes late, once. Left out if the session runs again by then |
+| Connection lost, back within 5 minutes | The push comes late, once. Left out if the session works on another response by then |
 | Connection lost for longer | No push |
 | The run ended while the hub was off, or before the machine was added or notifications turned on | No push |
 | The machine restarted | Runs it had not told of yet are forgotten |
@@ -234,13 +235,14 @@ browser, and neither pi-web knows of the other's subscriptions.
 `''` is the hub. **The machine is never optional**: without it both throw. A default
 would send the action to whichever machine the user had moved to meanwhile.
 
-Hub-owned calls keep plain URLs: `/api/machines`, themes, sounds, push, version,
+Hub-owned calls keep plain URLs: `/api/machines`, `/api/previews`, themes, sounds, push, version,
 update, restart and terminals. So the Version row of the session menu shows and updates the hub,
 also on another machine's session page. Before an update its window warns like Settings:
 
 - With machines added, it names the hub. With one machine there is no name.
 - It counts the hub's running workers in `/api/metrics`, which is what `runningSessions` is made of. It does not ask `/api/machines/versions`, which waits for every machine. Nothing running: nothing is said. Count unknown: it says that the update stops whatever runs.
-- The button works once the count was read or failed. The count is read again when the button is pressed and before the restart. If a session runs that was not in the warning, or the count cannot be read any more, it stops there, says why and shows the new warning. Pressing again agrees to that one.
+- It counts the hub's open [terminals](terminal.md) in the same way, from `/api/terminals`. Turned off counts as none. Settings and `pi-web-ctl` do not count them.
+- The button works once the count was read or failed. The count is read again when the button is pressed and before the restart. If a session or terminal is there that was not in the warning, or a count cannot be read any more, it stops there, says why and shows the new warning. Pressing again agrees to that one.
 - After a successful install the window remembers the version until the page is loaded again. It keeps saying so when reopened, the button says "Restart", and the next press only restarts, unless a newer version is out by then.
 - Without a service Settings only installs, but this window also restarts, so pi-web stays off. It therefore still shows the count, and warns with texts of its own: one for `canRestart: false`, one for when it is left out.
 

@@ -329,9 +329,12 @@ func TestRunEndsForAHubThatWasAway(t *testing.T) {
 	now = now.Add(runEndMaxAge)
 	remote.runEnds.add(runEnd{SessionID: "twice.jsonl"})
 	remote.runEnds.add(runEnd{SessionID: "again.jsonl"})
+	remote.runEnds.add(runEnd{SessionID: "command.jsonl"})
 	remote.runEnds.add(runEnd{SessionID: "twice.jsonl"})
 	remote.lastKnownMu.Lock()
 	remote.lastKnown["again.jsonl"] = struct{}{}
+	remote.lastKnown["command.jsonl"] = struct{}{}
+	remote.withoutResponse = map[string]bool{"command.jsonl": true}
 	remote.lastKnownMu.Unlock()
 	now = now.Add(2 * time.Second)
 
@@ -342,11 +345,14 @@ func TestRunEndsForAHubThatWasAway(t *testing.T) {
 	want := fmt.Sprintf(`:ok
 
 event: run-end
-data: {"epoch":%q,"seq":4,"sessionId":"twice.jsonl","ageMs":2000}
+data: {"epoch":%[1]q,"seq":4,"sessionId":"command.jsonl","ageMs":2000}
+
+event: run-end
+data: {"epoch":%[1]q,"seq":5,"sessionId":"twice.jsonl","ageMs":2000}
 
 `, remote.runEnds.epoch)
 	if w.Body.String() != want {
-		t.Fatalf("stream = %q, want only the last end of twice.jsonl: %q", w.Body, want)
+		t.Fatalf("stream = %q, want one end each of command.jsonl and twice.jsonl: %q", w.Body, want)
 	}
 
 	for range 3 * maxRunEnds {
@@ -449,6 +455,32 @@ func TestWhatCountsAsARunEnd(t *testing.T) {
 		c.waitIdle(t)
 		run(t, c) // a response after it, so that there is something to wait for
 		eventually(t, "the response's end", func() bool { return len(ends(c)) > 0 })
+		c.Shutdown()
+		if got := ends(c); len(got) != 1 {
+			t.Fatalf("ends = %+v, want only the response", got)
+		}
+	})
+	t.Run("a shell command only for the response beside it", func(t *testing.T) {
+		c := newCompactServer(t)
+		c.runEnds = newRunEnds(time.Now)
+		command := func(during func()) {
+			before := len(c.pi.seenCommands())
+			c.post(t, "/api/bash", `{"command":"npm run dev"}`)
+			eventually(t, "the command runs", func() bool { return len(c.pi.seenCommands()) > before })
+			c.recomputeAndBroadcastStatus(c.id)
+			during()
+			c.post(t, "/api/bash/stop", "")
+			eventually(t, "the session is idle", func() bool { return c.chatSender.Status(c.id).State == workers.WorkerStateIdle })
+			c.recomputeAndBroadcastStatus(c.id)
+		}
+		command(func() {})
+		command(func() {
+			c.pi.setRunning(true)
+			c.recomputeAndBroadcastStatus(c.id)
+			c.pi.setRunning(false)
+			c.recomputeAndBroadcastStatus(c.id)
+			eventually(t, "the response's end while the command runs", func() bool { return len(ends(c)) > 0 })
+		})
 		c.Shutdown()
 		if got := ends(c); len(got) != 1 {
 			t.Fatalf("ends = %+v, want only the response", got)

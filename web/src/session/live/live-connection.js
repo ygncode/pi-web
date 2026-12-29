@@ -18,6 +18,7 @@ export function setupSessionLiveConnection({
   onOpen = onReload,
   onChatPreview = () => {},
   onAnnotations = () => {},
+  onCommands = () => {},
   onError = () => {},
   setTimeoutImpl = windowImpl.setTimeout.bind(windowImpl),
   clearTimeoutImpl = windowImpl.clearTimeout.bind(windowImpl),
@@ -53,6 +54,7 @@ export function setupSessionLiveConnection({
       onOpen,
       onChatPreview,
       onAnnotations,
+      onCommands,
       onError: (error) => {
         onError(error);
         if (!eventSource || eventSource.readyState !== EVENT_SOURCE_CLOSED) return;
