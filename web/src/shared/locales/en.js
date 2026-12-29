@@ -300,6 +300,45 @@ export default {
   'diff.notExecutable': 'The content is the same, but the file can no longer be run as a program.',
   'diff.noText': 'This file is binary or empty, so there is no text to show.',
 
+  // ── Terminal ──
+  'terminal.title': 'Terminal',
+  'terminal.tab': 'Shell {number}',
+  'terminal.new': 'New terminal',
+  'terminal.end': 'End terminal',
+  'terminal.endTitle': 'End shell {number}?',
+  'terminal.endMessage': 'This stops the shell and the program running in it.',
+  'terminal.endFailed': 'Could not end the terminal: {error}',
+  'terminal.hide': 'Hide the terminal (it keeps running)',
+  'terminal.maximize': 'Full size',
+  'terminal.restore': 'Smaller',
+  'terminal.resize': 'Resize the terminal',
+  'terminal.addToChat': 'Add to chat',
+  'terminal.selectFirst': 'Select text in the terminal first',
+  'terminal.selectHint': 'Press and hold a word to select text.',
+  'terminal.copy': 'Copy',
+  'terminal.paste': 'Paste',
+  'terminal.pasteBlocked': 'The browser did not allow reading the clipboard.',
+  'terminal.keys': 'Extra keys',
+  'terminal.left': 'Left arrow',
+  'terminal.right': 'Right arrow',
+  'terminal.up': 'Up arrow',
+  'terminal.down': 'Down arrow',
+  'terminal.empty': 'No terminal is running in {folder}.',
+  'terminal.noOutput': 'No output yet.',
+  'terminal.reconnecting': 'Connection lost. Reconnecting…',
+  'terminal.otherWindow': 'Sized for another window.',
+  'terminal.useThisSize': 'Fit to this window',
+  'terminal.endedAway': 'This terminal has ended.',
+  'terminal.endedEarly': 'The shell ended right after it started (code {code}).',
+  'terminal.loadFailed': 'The terminal could not be loaded.',
+  'terminal.tryAgain': 'Try again',
+  'terminal.startFailed': 'Could not start a terminal: {error}',
+  'terminal.noFolder': 'The folder {folder} does not exist.',
+  'terminal.limit':
+    '{count} terminals are running, which is the limit. End one first. They are in: {folders}',
+  'terminal.openLinkTitle': 'Open this link?',
+  'terminal.openLink': 'Open',
+
   // ── Right sidebar ──
   'sidebar.scratchpad': 'Scratchpad',
   'sidebar.annotations': 'Annotations',
@@ -660,6 +699,12 @@ export default {
   'settings.includeFilterHint':
     'Comma-separated globs (e.g. *.md, *.html, artifacts/**). Only matching files are shown. Leave empty to show everything; any filter also hides loose chat code snippets.',
 
+  'settings.terminal': 'Terminal in the browser',
+  'settings.terminalHint':
+    'Opens a real shell in the folder of a session, on the computer this pi-web runs on. Turning it off ends every open terminal.',
+  'settings.terminalAccessHint':
+    'Everyone who can use this pi-web can then type into it, as they can already ask pi to run commands.',
+
   'settings.notifications': 'Notifications',
   'settings.notifyReady': 'Notify when a response is ready',
   'settings.notifyReadyHint': 'Plays a sound and shows a notification when chat completes.',
@@ -750,6 +795,7 @@ export default {
   'shortcuts.toggleSidebar': 'Toggle session sidebar',
   'shortcuts.newSession': 'New session',
   'shortcuts.toggleTheme': 'Toggle theme (dark/light)',
+  'shortcuts.toggleTerminal': 'Toggle terminal (when turned on)',
   'shortcuts.toggleHelp': 'Toggle shortcuts help',
   'shortcuts.focusInput': 'Focus chat input',
   'shortcuts.cycleThinking': 'Cycle thinking mode',

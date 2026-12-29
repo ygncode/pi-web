@@ -300,6 +300,45 @@ export default {
     'Nội dung vẫn giữ nguyên, nhưng tập tin không còn chạy được như một chương trình nữa.',
   'diff.noText': 'Tập tin này là tập tin nhị phân hoặc trống nên không có văn bản để hiển thị.',
 
+  // ── Terminal ──
+  'terminal.title': 'Terminal',
+  'terminal.tab': 'Shell {number}',
+  'terminal.new': 'Terminal mới',
+  'terminal.end': 'Kết thúc terminal',
+  'terminal.endTitle': 'Kết thúc shell {number}?',
+  'terminal.endMessage': 'Thao tác này sẽ dừng shell và chương trình đang chạy trong đó.',
+  'terminal.endFailed': 'Không thể kết thúc terminal: {error}',
+  'terminal.hide': 'Ẩn terminal (vẫn tiếp tục chạy)',
+  'terminal.maximize': 'Kích thước đầy đủ',
+  'terminal.restore': 'Thu nhỏ',
+  'terminal.resize': 'Đổi kích thước terminal',
+  'terminal.addToChat': 'Thêm vào cuộc trò chuyện',
+  'terminal.selectFirst': 'Hãy chọn văn bản trong terminal trước',
+  'terminal.selectHint': 'Nhấn giữ một từ để chọn văn bản.',
+  'terminal.copy': 'Sao chép',
+  'terminal.paste': 'Dán',
+  'terminal.pasteBlocked': 'Trình duyệt không cho phép đọc bộ nhớ tạm.',
+  'terminal.keys': 'Phím bổ sung',
+  'terminal.left': 'Mũi tên trái',
+  'terminal.right': 'Mũi tên phải',
+  'terminal.up': 'Mũi tên lên',
+  'terminal.down': 'Mũi tên xuống',
+  'terminal.empty': 'Không có terminal nào đang chạy trong {folder}.',
+  'terminal.noOutput': 'Chưa có đầu ra.',
+  'terminal.reconnecting': 'Mất kết nối. Đang kết nối lại…',
+  'terminal.otherWindow': 'Kích thước đang theo một cửa sổ khác.',
+  'terminal.useThisSize': 'Vừa với cửa sổ này',
+  'terminal.endedAway': 'Terminal này đã kết thúc.',
+  'terminal.endedEarly': 'Shell đã kết thúc ngay sau khi khởi động (mã {code}).',
+  'terminal.loadFailed': 'Không thể tải terminal.',
+  'terminal.tryAgain': 'Thử lại',
+  'terminal.startFailed': 'Không thể khởi động terminal: {error}',
+  'terminal.noFolder': 'Thư mục {folder} không tồn tại.',
+  'terminal.limit':
+    'Đang có {count} terminal chạy, đã đạt giới hạn. Hãy kết thúc một terminal trước. Chúng nằm trong: {folders}',
+  'terminal.openLinkTitle': 'Mở liên kết này?',
+  'terminal.openLink': 'Mở',
+
   // ── Right sidebar ──
   'sidebar.scratchpad': 'Giấy nháp',
   'sidebar.annotations': 'Chú thích',
@@ -664,6 +703,12 @@ export default {
   'settings.includeFilterHint':
     'Các glob phân tách bằng dấu phẩy (vd. *.md, *.html, artifacts/**). Chỉ các tệp khớp được hiển thị. Để trống để hiện tất cả; bất kỳ bộ lọc nào cũng ẩn các đoạn mã trò chuyện rời rạc.',
 
+  'settings.terminal': 'Terminal trong trình duyệt',
+  'settings.terminalHint':
+    'Mở một shell thực sự trong thư mục của phiên, trên máy tính đang chạy pi-web này. Khi tắt, mọi terminal đang mở sẽ kết thúc.',
+  'settings.terminalAccessHint':
+    'Khi đó, mọi người dùng được pi-web này đều có thể gõ lệnh vào terminal, cũng như họ vốn đã có thể yêu cầu pi chạy lệnh.',
+
   'settings.notifications': 'Thông báo',
   'settings.notifyReady': 'Thông báo khi phản hồi sẵn sàng',
   'settings.notifyReadyHint': 'Phát âm thanh và hiển thị thông báo khi trò chuyện hoàn tất.',
@@ -757,6 +802,7 @@ export default {
   'shortcuts.toggleSidebar': 'Bật/tắt thanh bên (cây)',
   'shortcuts.newSession': 'Phiên mới',
   'shortcuts.toggleTheme': 'Đổi chủ đề (tối/sáng)',
+  'shortcuts.toggleTerminal': 'Bật/tắt terminal (khi tính năng được bật)',
   'shortcuts.toggleHelp': 'Bật/tắt trợ giúp phím tắt',
   'shortcuts.focusInput': 'Tập trung vào ô nhập trò chuyện',
   'shortcuts.cycleThinking': 'Chuyển chế độ suy nghĩ',

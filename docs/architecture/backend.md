@@ -33,6 +33,7 @@ pi-web/
 │   │   └── embedded/     # Embedded HTML/CSS/assets (shells, styles)
 │   ├── auth/
 │   │   ├── auth.go             # Token-based HTTP middleware
+│   │   ├── own_page.go         # The stricter check for the terminal
 │   │   └── session.go          # The browser's session cookie and the key that signs it
 │   ├── chat/
 │   │   ├── request.go          # Multipart chat request parser (text + images)
@@ -54,6 +55,12 @@ pi-web/
 │   │   └── json.go             # WriteJSON / WriteJSONError helpers
 │   ├── git/
 │   │   └── git.go              # git branch info, rename, PR URL detection
+│   ├── terminal/               # Shells for the browser, see terminal.md
+│   │   ├── terminal.go         # Manager and Terminal: start, list, end
+│   │   ├── viewer.go           # What each open page still has to get
+│   │   ├── history.go          # The newest output
+│   │   ├── socket.go           # WebSocket
+│   │   └── shell_*.go          # Unix pty, Windows ConPTY
 │   ├── updater/
 │   │   └── updater.go          # Background version checker + changelog fetch
 │   ├── rpc/
@@ -96,6 +103,7 @@ pi-web/
 │   │   ├── push.go             # PushManager: VAPID, subscribe/unsubscribe, NotifyDone, NotifyScheduleDone
 │   │   ├── scheduler.go        # Cron tick loop + fireSchedule runner (creates a session, sends instructions)
 │   │   ├── schedules_api.go    # /api/schedules + /api/schedule(/run|/runs) handlers
+│   │   ├── terminals.go        # /api/terminals and its socket
 │   │   ├── update.go           # /api/version, check-update, update, restart handlers
 │   │   ├── events.go           # SSE endpoint (/events)
 │   │   ├── session_index.go    # /api/session-index snapshot + `session-index` SSE changes
@@ -354,6 +362,7 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/api/btw/new` | POST | `handleNewBtw` | Create a new btw scratch-chat session (SQLite) |
 | `/api/projects` | GET/POST | `handleApiProjects` / `handleUpdateProject` | List projects + filter state (`limit`/`offset`, optional `current` priority + `sessionLimit` bundled summaries, active session IDs per project, `filtered=1` to apply the enabled-projects allowlist with the current project always kept); enable/disable/register/remove, bulk enable-all/disable-all, enable-filter/disable-filter (SQLite) |
 | `/api/archive` | GET/POST | `handleApiArchive` / `handleUpdateArchive` | List archived sessions grouped by project; `{action: archive\|unarchive\|delete, id \| project, archived}` moves session files between `<agentDir>/sessions` and `<agentDir>/archives` (same project-dir layout) or deletes them permanently. Running sessions are refused (409); an existing destination is never overwritten. A project action tries every session and answers `{ok, count, failed: [{id, error}]}`; it is an error only when nothing changed. Delete also drops the session's chat queue, annotations, review comments and btw row; archive keeps them |
+| `/api/terminals`, `/api/terminals/socket` | GET/POST/DELETE | `handleTerminals`, `handleTerminalSocket` | Shells in the browser; 403 while turned off. See [terminal.md](terminal.md) |
 | `/api/sounds` | GET | `handleApiSounds` | List available notification sounds |
 | `/sounds/` | GET | `handleSounds` | Serve a sound asset (no auth) |
 | `/custom-themes.css` | GET | `handleCustomThemes` | User custom theme CSS |
@@ -453,7 +462,9 @@ HMAC-SHA256 of expiry and token with a random key from
 - **Such a program can also sign the browser out**, by overwriting or deleting the cookie or with `Clear-Site-Data`. It cannot do so by adding a second `pi_token` with a longer path, because every cookie of that name is checked. That is all a `__Host-` name would prevent too, and it does not work over plain HTTP, so the cookie has one plain name.
 
 The origin check protects the default tokenless localhost server from blind
-cross-site browser mutations. `GET`, `HEAD`, and `OPTIONS` are unaffected.
+cross-site browser mutations. `GET`, `HEAD`, and `OPTIONS` are unaffected, so an
+endpoint that opens a WebSocket needs `auth.FromOwnPage` too, as the
+[terminal](terminal.md#security) has.
 Origin-less clients such as local CLI scripts remain compatible; a browser
 request explicitly marked `Sec-Fetch-Site: cross-site` is rejected even if it
 omits `Origin`. Tokenless requests also require a recognized `Host`: loopback

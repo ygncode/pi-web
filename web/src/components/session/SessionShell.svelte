@@ -37,6 +37,8 @@
   import { t } from '../../shared/i18n.js';
   import FullScreenSheet from './FullScreenSheet.svelte';
   import StepsPanel from './StepsPanel.svelte';
+  import TerminalPanel from './TerminalPanel.svelte';
+  import { terminalAvailable } from '../../session/terminal/terminal-panel.svelte.js';
 
   let {
     sessionModel,
@@ -194,6 +196,7 @@
     <LiveCommandList {commands} {sessionId} />
   </main>
   <ChatComposer {sessionId} {chatAvailable} {chatDisabledReason} {cwd} {modelLabel} />
+  {#if cwd && terminalAvailable(machineId)}<TerminalPanel {sessionId} {cwd} />{/if}
 </div>
 <RightSidebar {scratchpad} projectPath={cwd} {annotationConfig} {activity} />
 <FullScreenSheet

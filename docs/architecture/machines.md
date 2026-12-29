@@ -88,7 +88,7 @@ all its machines. `page` is the page's own machine, empty for the hub.
 **Proxy.** It runs behind the hub's own auth and origin check, and then:
 
 - forwards only listed paths. `/m/`, `/api/machines`, themes, sounds, push,
-  version, update, restart, metrics and debug are refused. **A new machine-owned
+  version, update, restart, metrics, debug and [terminals](terminal.md) are refused. **A new machine-owned
   endpoint must be added to that list.** `/api/default-model` is on it.
 - removes the browser's credentials and origin headers and any `token` query
   parameter, and adds the machine's token.
@@ -185,7 +185,7 @@ the process would end halfway.
 would send the action to whichever machine the user had moved to meanwhile.
 
 Hub-owned calls keep plain URLs: `/api/machines`, themes, sounds, push, version,
-update and restart. So the Version row of the session menu shows and updates the hub,
+update, restart and terminals. So the Version row of the session menu shows and updates the hub,
 also on another machine's session page. Before an update its window warns like Settings:
 
 - With machines added, it names the hub. With one machine there is no name.

@@ -1,0 +1,92 @@
+# Terminal
+
+A real shell in the browser, below the chat or in a full-screen sheet on the mobile
+layout. It is off by default (Settings → Terminal, `pi-web:v1:terminal:enabled`).
+
+```
+TerminalView.svelte ──WebSocket──> terminal.Manager ──pty / ConPTY──> shell
+ xterm.js, keys                     newest output, size
+```
+
+## Rules
+
+- **A shell belongs to the server, not to a page.** Hiding the panel, leaving the session or losing the network does not end it. It ends with `exit`, "End terminal", turning the setting off, or when pi-web stops: a restart or update ends every shell. Jobs started with `nohup` or `setsid` survive "End terminal", as in other terminals; a service manager may still stop them with pi-web.
+- **pi does not see it.** Text gets into a session only when the user selects it and presses "Add to chat", which adds a quote to the message box.
+- **This computer only.** The machine proxy does not forward `/api/terminals`, and the page offers no terminal on another machine's session. A headless pi-web has no terminal.
+- Terminals are listed by folder: the sessions of one project share them. At most `terminal.Limit` (8) run at once.
+
+## API
+
+| Endpoint | Shape |
+|---|---|
+| `GET /api/terminals` | `{terminals: [{id, number, dir, started}], limit}` |
+| `POST /api/terminals` | `{sessionId, cols, rows}` → the terminal. The folder is the session's; a client cannot choose another |
+| `DELETE /api/terminals?id=…` | Hangs up, and kills after 2 seconds what is left in front |
+| `GET /api/terminals/socket?id=…&viewer=…&cols=…&rows=…` | WebSocket |
+| `terminals` event on `/events?id=__all__` | The list changed |
+
+Errors are `{error, code}` with `code` `off` (403), `limit`, `folder` (409) or `unknown` (404).
+
+**Socket.** Binary messages are output and keystrokes. The rest is JSON:
+
+| From the server | Meaning |
+|---|---|
+| `replay` | Clear the screen; the kept output follows |
+| `live` | The kept output is complete |
+| `size` | The terminal's size, and whether this page set it (`active`) |
+| `exit` | The shell ended. `stopped`: from outside. `early`: it failed right after it started |
+| `pong` | Answer to `ping` |
+
+| From the page | Meaning |
+|---|---|
+| `ack` | This many bytes are on screen |
+| `resize` | The page's size; it counts only while the page is `active` |
+| `claim` | Make this page the active one |
+| `ping` | Checks a connection that may be dead, for example after a phone woke up |
+
+- The server keeps the newest 1 MiB of output, plus the terminal modes that older output switched on. At most 512 KiB may be unconfirmed. A page that falls behind further gets a `replay` instead of all it missed.
+- The page that typed last sets the size for everyone. Only that page answers a program's questions (cursor position, colors), and none does during a replay: an answer would arrive as typed text.
+- Keystrokes made while the connection is lost are dropped.
+- A page that reconnects uses the same `viewer`, which replaces its old connection.
+
+## Security
+
+There is no token requirement of its own. The shell gives the power that asking pi
+already gives, with two differences: limits set up inside pi do not apply, and no
+session records it.
+
+- **Every endpoint checks where a request comes from** with `auth.FromOwnPage`: the Origin must be exactly this address: scheme, host and port. It is checked before anything starts, and a missing or `null` Origin is refused. `auth.Wrap` alone lets every GET through, and a WebSocket starts as a GET, without CORS.
+- **DNS rebinding:** without a token, the Host must be `localhost`, an IP address, the configured host or this computer's name, also with `--insecure`.
+- **HTTPS is recognised by `X-Forwarded-Proto`**, which Tailscale Serve sends. Behind another HTTPS proxy that leaves it out, the terminal refuses.
+- The session cookie goes to every program on the same hostname. A page of such a program is refused by its Origin, but the program itself can use the cookie outside a browser, see [backend.md](backend.md#auth-flow).
+- `GET /api/terminals` accepts a missing Origin, because browsers send none there. The Host check applies.
+- While the setting is off the server refuses, whatever the page does.
+- The shell's environment has no `PI_WEB_TOKEN`. It has every other variable of pi-web, also API keys from `~/.config/pi-web/env`, as the commands that pi runs do.
+- Escape sequences cannot read or write the clipboard, and a link from a program asks before it opens.
+
+## Shells
+
+`shell_unix.go` starts `$SHELL` as a login shell, because a service has a shorter
+`PATH`. `shell_windows.go` starts PowerShell, else `cmd`. Closing the ConPTY ends
+every program in it.
+
+## Frontend
+
+| File | Role |
+|---|---|
+| `session/terminal/terminal-panel.svelte.js` | Whether it is on and open. Stays open from one session to the next |
+| `components/session/TerminalPanel.svelte` | Tabs, height, extra keys, text view, errors |
+| `components/session/TerminalView.svelte` | One terminal on screen |
+| `session/terminal/terminal-connection.js` | The WebSocket, reconnecting |
+| `session/terminal/terminal-theme.js` | Colors and font from the theme's CSS variables |
+| `session/terminal/xterm.js` | xterm.js, loaded with `import()` on first use |
+
+- xterm.js cannot be selected or scrolled by touch. "Copy" shows the output as text; `scrollByTouch` scrolls.
+- A panel that stayed open in a project without a terminal offers one but does not start it.
+- With an on-screen keyboard on an iPad in landscape, the panel or the chat takes the whole column, whichever has the focus.
+
+## Tests
+
+`internal/terminal/`, `internal/server/terminals_test.go` (also a real shell, and on
+Windows CI), `internal/auth/own_page_test.go`, `web/src/session/terminal/` and
+`e2e/tests/terminal.spec.ts`. macOS is compiled but has no automated run.
