@@ -39,6 +39,10 @@ func ProjectPath(rel string) (string, error) {
 	return name, nil
 }
 
+// beforeOpen runs between the check of a path and its opening. Tests swap the
+// file there.
+var beforeOpen = func() {}
+
 func openProjectDir(root *os.Root, rel string) (*os.Root, error) {
 	name, err := ProjectPath(rel)
 	if err != nil {
@@ -60,6 +64,7 @@ func openProjectDir(root *os.Root, rel string) (*os.Root, error) {
 			return nil, ErrProjectPath
 		}
 	}
+	beforeOpen()
 	dir, err := root.OpenRoot(name)
 	if err != nil {
 		return nil, err
@@ -72,7 +77,9 @@ func openProjectDir(root *os.Root, rel string) (*os.Root, error) {
 	return dir, nil
 }
 
-func sensitivePath(rel string) bool {
+// SensitivePath reports whether a file with this name usually holds credentials.
+// The Files tab does not show such a file, and Explain does not send it.
+func SensitivePath(rel string) bool {
 	rel = strings.ToLower(rel)
 	for _, part := range strings.Split(rel, "/") {
 		switch part {
@@ -130,7 +137,7 @@ func PreviewFile(cwd, rel string) (Preview, error) {
 		return Preview{}, ErrProjectPath
 	}
 	preview := Preview{Path: rel, Size: info.Size()}
-	if sensitivePath(rel) {
+	if SensitivePath(rel) {
 		preview.Kind = "sensitive"
 		return preview, nil
 	}
@@ -138,6 +145,7 @@ func PreviewFile(cwd, rel string) (Preview, error) {
 		preview.Kind = "large"
 		return preview, nil
 	}
+	beforeOpen()
 	// A file replaced by a FIFO between Lstat and Open must not block here.
 	file, err := dir.OpenFile(name, os.O_RDONLY|syscall.O_NONBLOCK, 0)
 	if err != nil {

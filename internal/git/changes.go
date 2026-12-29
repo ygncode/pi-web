@@ -3,7 +3,6 @@ package git
 import (
 	"context"
 	"io"
-	"os/exec"
 	"strings"
 	"time"
 )
@@ -25,9 +24,7 @@ func ListChanges(ctx context.Context, cwd string) (ChangedFiles, error) {
 	result := ChangedFiles{Files: []FileChange{}}
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, "git", "rev-parse", "--show-prefix")
-	cmd.Dir = cwd
-	prefix, err := cmd.Output()
+	prefix, err := Command(ctx, cwd, "rev-parse", "--show-prefix").Output()
 	if err != nil {
 		if ctx.Err() != nil {
 			return result, ctx.Err()
@@ -35,8 +32,7 @@ func ListChanges(ctx context.Context, cwd string) (ChangedFiles, error) {
 		return result, nil
 	}
 	result.IsRepo = true
-	cmd = exec.CommandContext(ctx, "git", "--no-optional-locks", "-c", "core.fsmonitor=false", "status", "--porcelain=v1", "-z", "--untracked-files=all", "--renames", "--", ".")
-	cmd.Dir = cwd
+	cmd := Command(ctx, cwd, "status", "--porcelain=v1", "-z", "--untracked-files=all", "--renames", "--", ".")
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
 		return result, err

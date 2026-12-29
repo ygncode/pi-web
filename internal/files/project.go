@@ -10,6 +10,8 @@ import (
 	"sort"
 	"strings"
 	"time"
+
+	"pi-web/internal/git"
 )
 
 const (
@@ -51,9 +53,7 @@ func BrowseProject(ctx context.Context, cwd, rel, query string, showIgnored bool
 	}
 	var filterIgnored bool
 	if !showIgnored {
-		cmd := exec.CommandContext(ctx, "git", "rev-parse", "--is-inside-work-tree")
-		cmd.Dir = gitDir
-		out, err := cmd.Output()
+		out, err := git.Command(ctx, gitDir, "rev-parse", "--is-inside-work-tree").Output()
 		filterIgnored = err == nil && strings.TrimSpace(string(out)) == "true"
 	}
 
@@ -171,8 +171,7 @@ func projectIgnored(ctx context.Context, cwd, scope string, entries []Entry, ena
 		input.WriteString(strings.TrimPrefix(entry.Path, prefix))
 		input.WriteByte(0)
 	}
-	cmd := exec.CommandContext(ctx, "git", "check-ignore", "-z", "--stdin")
-	cmd.Dir = cwd
+	cmd := git.Command(ctx, cwd, "check-ignore", "-z", "--stdin")
 	cmd.Stdin = strings.NewReader(input.String())
 	out, err := cmd.Output()
 	var exit *exec.ExitError

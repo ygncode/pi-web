@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -61,5 +62,25 @@ func TestProjectFilesProxy(t *testing.T) {
 	res, _ = do(t, browserRequest(t, t.Context(), http.MethodPost, url, nil))
 	if res.StatusCode != http.StatusForbidden {
 		t.Fatalf("POST status=%d", res.StatusCode)
+	}
+}
+
+func TestProjectFilesChangesLeaveOutGitFolders(t *testing.T) {
+	s, cwd := newFilesTestServer(t, "new.txt")
+	cmd := exec.Command("git", "init", "-q")
+	cmd.Dir = cwd
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Skipf("git init: %v: %s", err, out)
+	}
+	if err := os.Mkdir(filepath.Join(cwd, ".GIT"), 0o755); err != nil {
+		t.Skip("upper and lower case are the same here")
+	}
+	if err := os.WriteFile(filepath.Join(cwd, ".GIT", "config"), nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	w := httptest.NewRecorder()
+	s.handleProjectFiles(w, httptest.NewRequest(http.MethodGet, "/api/project-files?id=s.jsonl&changes=1", nil))
+	if body := w.Body.String(); !strings.Contains(body, "new.txt") || strings.Contains(body, ".GIT") {
+		t.Fatalf("status %d: %s", w.Code, body)
 	}
 }

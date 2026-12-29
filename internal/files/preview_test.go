@@ -1,8 +1,11 @@
 package files
 
 import (
+	"errors"
+	"io/fs"
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 )
 
@@ -62,13 +65,84 @@ func TestPreviewFileRejectsSymlinks(t *testing.T) {
 
 func TestSensitivePath(t *testing.T) {
 	for _, rel := range []string{"id_rsa", ".npmrc", "auth.json", "aws/credentials.json", ".aws/config", ".kube/config", ".docker/config.json", "a/.ENV.local", "prod.tfvars", "x.jks"} {
-		if !sensitivePath(rel) {
+		if !SensitivePath(rel) {
 			t.Errorf("%q would be shown", rel)
 		}
 	}
 	for _, rel := range []string{"src/auth.js", "docs/credentials.md", "key.go"} {
-		if sensitivePath(rel) {
+		if SensitivePath(rel) {
 			t.Errorf("%q would be hidden", rel)
 		}
 	}
+}
+
+func TestProjectPath(t *testing.T) {
+	for _, rel := range []string{".git", ".GIT", ".Git/config", "a/.gIt/hooks/x", "../a", "a/../b", "/a", "a//b", "a/", "", "a\\b", "a\x00b"} {
+		if _, err := ProjectPath(rel); !errors.Is(err, ErrProjectPath) {
+			t.Errorf("%q was accepted", rel)
+		}
+	}
+	for _, rel := range []string{".", "a", "a/b.txt", ".gitignore", ".github/x", "a.git"} {
+		if _, err := ProjectPath(rel); err != nil {
+			t.Errorf("%q was refused", rel)
+		}
+	}
+}
+
+func TestLinkedFolderHigherUpIsRefused(t *testing.T) {
+	root := seedTree(t, "real/deep/text.txt")
+	if err := os.Symlink("real", filepath.Join(root, "link")); err != nil {
+		t.Skipf("symlink unavailable: %v", err)
+	}
+	if _, err := BrowseProject(t.Context(), root, "link/deep", "", true); !errors.Is(err, ErrProjectPath) {
+		t.Errorf("browsing: %v", err)
+	}
+	if _, err := PreviewFile(root, "link/deep/text.txt"); !errors.Is(err, ErrProjectPath) {
+		t.Errorf("preview: %v", err)
+	}
+}
+
+// swapBeforeOpen runs swap once, at the given opening of a request.
+func swapBeforeOpen(t *testing.T, opening int, swap func()) {
+	t.Helper()
+	t.Cleanup(func() { beforeOpen = func() {} })
+	beforeOpen = func() {
+		if opening--; opening == 0 {
+			swap()
+		}
+	}
+}
+
+func rename(t *testing.T, from, to string) {
+	t.Helper()
+	if err := os.Rename(from, to); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestSwappedPathIsRefused(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("an open folder cannot be renamed")
+	}
+	t.Run("folder", func(t *testing.T) {
+		root := seedTree(t, "docs/a.txt", ".git/config")
+		// The folder is opened for git first, and then to be read.
+		swapBeforeOpen(t, 2, func() {
+			rename(t, filepath.Join(root, "docs"), filepath.Join(root, "old"))
+			if err := os.Symlink(".git", filepath.Join(root, "docs")); err != nil {
+				t.Fatal(err)
+			}
+		})
+		if got, err := BrowseProject(t.Context(), root, "docs", "", true); !errors.Is(err, ErrProjectPath) {
+			t.Fatalf("listed %v, err %v", got.Files, err)
+		}
+	})
+	t.Run("file", func(t *testing.T) {
+		root := seedTree(t, "a.txt", ".env")
+		// The first opening is the folder of the file.
+		swapBeforeOpen(t, 2, func() { rename(t, filepath.Join(root, ".env"), filepath.Join(root, "a.txt")) })
+		if got, err := PreviewFile(root, "a.txt"); !errors.Is(err, fs.ErrInvalid) {
+			t.Fatalf("got %+v, err %v", got, err)
+		}
+	})
 }
