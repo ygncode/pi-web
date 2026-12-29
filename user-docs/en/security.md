@@ -5,16 +5,30 @@ pi-web runs on your computer and by default can be opened only there. The risk i
 ## Who can open it
 
 - pi-web listens on `127.0.0.1`, which only programs on the same computer can reach.
-- With Tailscale and a token, devices in your Tailscale network can open it too, over HTTPS. Without a token pi-web does not publish an address there.
+- With Tailscale and a token, devices in your Tailscale network can open it too, over HTTPS. Without a token pi-web does not publish an address there. If Tailscale still has the address from an earlier start, pi-web refuses everyone who comes from there.
+- Behind a proxy of your own, pi-web needs a token.
 - On any other address it refuses to start without a token, unless you force it with `--insecure`.
 
 The token is the only lock. There are no separate users: everyone with the token sees all sessions and can do everything. People who share a pi-web share the computer.
+
+Without a token, every user of the same computer can open pi-web and run commands as you. The installer sets a token. If you removed it and others use the computer, set one again.
+
+## The terminal and commands
+
+The [terminal](browser-terminal.md) is on by default, and [`!` in the message box](chat.md#run-a-command-yourself) runs a command. Both give nobody access who did not have it: whoever can open your pi-web could already ask pi to run something. But there are differences:
+
+- **Limits you set up inside pi do not apply to the terminal,** such as an extension that blocks some commands. For `!`, an extension has to check commands you type yourself, not only the tools of pi.
+- **No session records what happens in the terminal.** The output of `!` and `!!` is saved in the session file.
+- pi and the model do not see the terminal. The model gets the output of `!` with your next message, but not that of `!!`.
+
+You can turn the terminal off under **Settings → Terminal**. Whoever can use pi-web can turn it on again.
 
 ## How to keep it safe
 
 - Do not put pi-web on the public internet: no port forwarding, no Tailscale Funnel, no public proxy. It was not built for that.
 - Do not share the code or the link that `/remote` shows. They contain the token.
 - Lost a device? Change the token with `/pi-web set-token`, restart pi-web, and remove the device from Tailscale.
+- Unsent text and images are stored unencrypted in the browser you typed them in, for up to 30 days. Whoever can use that browser profile can read them. Empty the message box on a computer you share.
 - Add a machine under [Several machines](machines.md) only if you own it.
 - A session can start and steer others, and its messages look like yours. Say what needs your approval. [One session manages others](manage-sessions.md#a-report-is-not-your-approval)
 - To limit what pi can reach, run it with a user of its own, or in a container or virtual machine. pi has [a page about that](https://pi.dev/docs/latest/security).
@@ -25,20 +39,26 @@ pi-web has no accounts, no analytics and no server of its own. These connections
 
 | To | What for |
 |---|---|
-| Your model provider | pi sends your messages and what it reads for them. If you choose a model for session titles, it gets the text it names a session after |
+| Your model provider | pi sends your messages, what it reads for them, and the output of `!` commands. If you choose a model for session titles, it gets the message it names the session after. [Explain](review-changes.md#ask-for-an-explanation) in the diff sends the change or the marked lines and the file name, only when you press it |
 | npm, and GitHub for the release notes | pi-web asks for the newest version every six hours |
 | GitHub | `gh` looks for the pull request of the branch you are on |
-| Your browser's push service | Only with notifications turned on: a short "Response ready", encrypted, on its way to your device |
+| Your browser's push service | Only with notifications turned on: a short "Response ready", the name of the machine or schedule, and which session it is. All of it is encrypted on its way to your device |
 | Your other machines | Only those you added |
 
 With a model that runs on your own computer, your messages do not leave it.
 
+**Explain does not look for secrets inside a file.** It refuses files with well-known names, such as `.env` or `id_rsa`. A password or key in an ordinary file is sent with the rest.
+
 ## What pi-web does to protect you
 
-- It checks the token in constant time and keeps it in a cookie that scripts on the page cannot read.
+- It checks the token in constant time. The cookie that keeps your browser signed in does not contain the token, and scripts on the page cannot read it.
+- The terminal opens only from pi-web's own pages, not from other websites or from pages on other ports.
+- [Previews](preview.md) are off by default. pi-web removes its token and its cookie from everything that goes to the app. A bad page in an app could still sign you out of pi-web in Firefox.
 - It rejects changes that come from other websites, also without a token.
 - HTML files from a session are previewed in a sandbox. They cannot read pi-web or your token, and cannot load anything from the network. In Firefox, Safari and older versions of Chrome and Edge, a script in such a file can still send out what is in the file itself. Preview only files you trust.
 - Another machine can send it data, but no pages or scripts.
+
+**One thing to know:** browsers send that cookie to every program on the same hostname, whatever its port. A bad program there can use it to get into pi-web. So open only programs you trust under pi-web's hostname. Previews are protected from this.
 
 ## Report a problem
 

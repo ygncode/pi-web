@@ -30,6 +30,8 @@ The address looks like `https://your-computer.your-network.ts.net:31415`. pi-web
 sudo tailscale set --operator=$USER
 ```
 
+**The address stays in Tailscale when pi-web stops.** To remove it, run `tailscale serve --https=31415 off`. pi-web adds it again at the next start with a token.
+
 **The port is taken?** If Tailscale already serves something else on port 31415, pi-web leaves it alone and says so in its log. [Change the port of pi-web](configuration.md#change-the-port).
 
 ## Your local network
@@ -67,5 +69,7 @@ The token is in `~/.config/pi-web/env` as `PI_WEB_TOKEN`.
 | `/pi-web set-token NEW` | Changes it. Run `/pi-web restart` afterwards |
 
 A browser asks for the token once and remembers it for 30 days. After you change it, every device has to enter the new one. That is also how you lock out a lost phone.
+
+**Without a token, pi-web answers only on its own computer,** unless you use `--insecure`. It refuses everything that comes through Tailscale or a proxy, such as nginx or Caddy.
 
 Scripts can send the token as a header, `Authorization: Bearer TOKEN` or `X-Pi-Token: TOKEN`. For most scripts, [pi-web-ctl](pi-web-ctl.md) is easier.

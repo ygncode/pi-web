@@ -24,6 +24,10 @@ The log often names the cause:
 
 Type `/pi-web token` in pi and enter what it shows. The installer creates a token so that other devices can connect.
 
+## "This pi-web runs without a token"
+
+You opened pi-web through Tailscale or a proxy, but it has no token. In pi on that computer, type `/pi-web set-token` with a long random text of your own, and then `/pi-web restart`.
+
 ## A cat covers the page
 
 That is the Cat Gatekeeper, which reminds you to take breaks and to sleep. pi keeps working. Turn it off or change the times under **Settings → Cat Gatekeeper**. The cat covers only sessions, so you can open `http://127.0.0.1:31415/settings?section=catGatekeeper` directly. Or run:
@@ -45,6 +49,7 @@ That is the Cat Gatekeeper, which reminds you to take breaks and to sleep. pi ke
 - Is **Settings → Notifications** on, and did you allow notifications in the browser?
 - A phone needs the HTTPS address from Tailscale. On an iPhone or iPad, pi-web also has to be on the home screen.
 - While you are looking at pi-web, there is a sound but no notification.
+- Nothing from another machine? Update pi-web there and on this one. If the connection was lost, a notification comes up to 5 minutes late. After that it is left out.
 
 ## A model is missing
 
@@ -65,6 +70,12 @@ The folder of the session no longer exists, so pi cannot work there. Create the 
 - Its project may be hidden: open **Manage Projects** and look at the filter.
 - It may be in the **Archive** at the bottom of the sidebar.
 - If you store sessions in another place, see [Environment file](configuration.md#environment-file).
+
+## There is no terminal button
+
+- It may be turned off under **Settings → Terminal**.
+- A session on another machine has no terminal. Open the pi-web of that machine.
+- On a phone, and on a tablet in portrait, it is in the session menu (**⋯**).
 
 ## The third tab does not load
 

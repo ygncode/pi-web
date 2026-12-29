@@ -18,6 +18,8 @@ Type `/login` there and choose a provider. The models then appear in pi-web. If 
 
 To change the model in one session, click its name below the message box. [More about that](chat.md#switch-the-model-or-the-thinking-level)
 
+You can choose models of their own for [session names](sessions.md#names) and for [explaining a diff](review-changes.md#ask-for-an-explanation).
+
 ## Add an MCP server
 
 [MCP](https://modelcontextprotocol.io) servers give pi more tools, for example for a calendar, a database or an issue tracker.
