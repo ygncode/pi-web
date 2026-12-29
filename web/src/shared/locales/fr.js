@@ -265,10 +265,43 @@ export default {
   'diff.reviewSubmitted': 'Revue ajoutée au chat',
   'diff.noComments': 'Aucun commentaire à soumettre',
   'diff.saveFailed': "Échec de l'enregistrement du commentaire",
+  'diff.savingComment': 'Enregistrement du commentaire…',
+  'diff.draft': 'Brouillon',
+  'diff.finishDrafts':
+    'Enregistrez ou annulez les commentaires en brouillon avant de soumettre votre revue.',
+  'diff.savedComments': 'Commentaires enregistrés ({count})',
+  'diff.truncated': 'Le diff est trop volumineux pour afficher tous les fichiers modifiés.',
   'diff.collapseAll': 'Tout réduire',
   'diff.expandAll': 'Tout développer',
   'diff.collapseFile': 'Réduire le fichier',
   'diff.expandFile': 'Développer le fichier',
+  'diff.howToShow': "Mode d'affichage des fichiers",
+  // Two choices beside each other: read the changed files one at a time, or
+  // scroll through all of them in one long page.
+  'diff.oneByOne': 'Un par un',
+  'diff.allInOne': 'Tout en un',
+  'diff.files': 'Fichiers modifiés',
+  // "Seen" marks a file the user has finished reading.
+  'diff.seenCount': '{seen} sur {total} vus',
+  'diff.lessImportant': 'Probablement moins important',
+  'diff.markSeen': 'Vu : {file}',
+  'diff.commentCount': 'Commentaires : {count}',
+  'diff.position': '{current} sur {total}',
+  'diff.backToList': 'Retour à la liste',
+  'diff.previousFile': 'Précédent',
+  'diff.nextFile': 'Fichier suivant',
+  'diff.seenNext': 'Vu, fichier suivant',
+  'diff.seen': 'Vu',
+  // What happened to the file.
+  'diff.typeNew': 'Nouveau',
+  'diff.typeDeleted': 'Supprimé',
+  'diff.typeRenamed': 'Renommé',
+  'diff.renamedOnly': 'Renommé depuis {path}. Le contenu est identique.',
+  'diff.nowExecutable':
+    'Le contenu est identique, mais le fichier peut désormais être exécuté comme un programme.',
+  'diff.notExecutable':
+    'Le contenu est identique, mais le fichier ne peut plus être exécuté comme un programme.',
+  'diff.noText': "Ce fichier est binaire ou vide, il n'y a donc aucun texte à afficher.",
 
   // ── Terminal ──
   'terminal.title': 'Terminal',
@@ -505,6 +538,10 @@ export default {
   'composer.queuedBehindCompaction':
     'En file : votre message sera envoyé à la fin de la compaction.',
   'composer.pathCopied': 'Chemin copié',
+  'composer.draftWasBeingSent':
+    "L'application a été fermée pendant l'envoi de ce message. Vérifiez qu'il n'est pas arrivé avant de l'envoyer à nouveau.",
+  'composer.draftImagesLost':
+    "Images qui n'ont pas pu être conservées : {count}. Joignez-les à nouveau.",
 
   // ── Settings ──
   'settings.title': 'Paramètres',
@@ -838,6 +875,10 @@ export default {
   'version.sessionsStopped': 'Sessions en cours qui seront arrêtées : {count}.',
   'version.sessionsUnknown':
     'Impossible de vérifier si des sessions sont en cours. Celles qui le sont seront arrêtées.',
+  'version.noService':
+    'pi-web ne s’exécute pas en tant que service. Après le redémarrage, il reste arrêté jusqu’à ce que vous le relanciez sur sa machine.',
+  'version.serviceUnknown':
+    'Si vous avez lancé pi-web à la main, il reste arrêté après le redémarrage jusqu’à ce que vous le relanciez sur sa machine.',
   'version.later': 'Plus tard',
   'version.lastChecked': 'Dernière vérification {when}.',
   'version.onLatest': 'Vous avez la dernière version.',

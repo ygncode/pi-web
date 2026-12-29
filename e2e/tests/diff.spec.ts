@@ -242,6 +242,8 @@ test.describe("diff review modal", () => {
     const container = page.locator(".diff-codeview diffs-container").first();
     await expect(container).toBeVisible({ timeout: 15000 });
 
+    await page.getByRole("button", { name: "All in one" }).click();
+
     // hello.txt body shows the edited line until collapsed.
     await expect(container.getByText("CHANGED two")).toBeVisible();
 
@@ -266,6 +268,7 @@ test.describe("diff review modal", () => {
     await openDiffModal(page);
     const containers = page.locator(".diff-codeview diffs-container");
     await expect(containers.first()).toBeVisible({ timeout: 15000 });
+    await page.getByRole("button", { name: "All in one" }).click();
     // Two files: modified hello.txt + untracked newfile.txt.
     await expect(containers).toHaveCount(2);
     await expect(containers.first().getByText("CHANGED two")).toBeVisible();

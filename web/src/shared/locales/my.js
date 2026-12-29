@@ -265,10 +265,42 @@ export default {
   'diff.reviewSubmitted': 'သုံးသပ်ချက်ကို စကားပြောခန်းသို့ ထည့်ပြီးပါပြီ',
   'diff.noComments': 'တင်သွင်းရန် မှတ်ချက် မရှိပါ',
   'diff.saveFailed': 'မှတ်ချက် သိမ်းဆည်း၍ မရပါ',
+  'diff.savingComment': 'မှတ်ချက်ကို သိမ်းဆည်းနေသည်…',
+  'diff.draft': 'မူကြမ်း',
+  'diff.finishDrafts':
+    'သုံးသပ်ချက် မတင်သွင်းမီ မှတ်ချက်မူကြမ်းများကို သိမ်းဆည်းပါ သို့မဟုတ် ပယ်ဖျက်ပါ။',
+  'diff.savedComments': 'သိမ်းဆည်းထားသော မှတ်ချက်များ ({count})',
+  'diff.truncated': 'diff အလွန်ကြီးသောကြောင့် ပြောင်းလဲထားသော ဖိုင်အားလုံးကို မပြနိုင်ပါ။',
   'diff.collapseAll': 'အားလုံး ပြန်ခေါက်',
   'diff.expandAll': 'အားလုံး ဖြန့်ပြ',
   'diff.collapseFile': 'ဖိုင်ကို ပြန်ခေါက်',
   'diff.expandFile': 'ဖိုင်ကို ဖြန့်ပြ',
+  'diff.howToShow': 'ဖိုင်များကို ပြသမည့်ပုံစံ',
+  // Two choices beside each other: read the changed files one at a time, or
+  // scroll through all of them in one long page.
+  'diff.oneByOne': 'တစ်ခုချင်း',
+  'diff.allInOne': 'အားလုံး တစ်ပြိုင်တည်း',
+  'diff.files': 'ပြောင်းလဲထားသော ဖိုင်များ',
+  // "Seen" marks a file the user has finished reading.
+  'diff.seenCount': '{total} ခုအနက် {seen} ခု ကြည့်ပြီး',
+  'diff.lessImportant': 'အရေးကြီးမှု နည်းနိုင်သည်',
+  'diff.markSeen': 'ကြည့်ပြီး: {file}',
+  'diff.commentCount': 'မှတ်ချက်များ: {count}',
+  'diff.position': '{total} ခုအနက် {current}',
+  'diff.backToList': 'စာရင်းသို့ ပြန်သွားရန်',
+  'diff.previousFile': 'ရှေ့ဖိုင်',
+  'diff.nextFile': 'နောက်ဖိုင်',
+  'diff.seenNext': 'ကြည့်ပြီး၊ နောက်ဖိုင်',
+  'diff.seen': 'ကြည့်ပြီး',
+  // What happened to the file.
+  'diff.typeNew': 'အသစ်',
+  'diff.typeDeleted': 'ဖျက်ထားသည်',
+  'diff.typeRenamed': 'အမည်ပြောင်းထားသည်',
+  'diff.renamedOnly': '{path} မှ အမည်ပြောင်းထားသည်။ အကြောင်းအရာမှာ အတူတူပင်ဖြစ်သည်။',
+  'diff.nowExecutable':
+    'အကြောင်းအရာ မပြောင်းလဲပါ၊ သို့သော် ယခု ဖိုင်ကို ပရိုဂရမ်အဖြစ် run နိုင်ပါပြီ။',
+  'diff.notExecutable': 'အကြောင်းအရာ မပြောင်းလဲပါ၊ သို့သော် ဖိုင်ကို ပရိုဂရမ်အဖြစ် run ၍ မရတော့ပါ။',
+  'diff.noText': 'ဤဖိုင်သည် binary ဖိုင် သို့မဟုတ် ဖိုင်အလွတ် ဖြစ်သောကြောင့် ပြသရန် စာသား မရှိပါ။',
 
   // ── Terminal ──
   'terminal.title': 'တာမီနယ်',
@@ -509,6 +541,9 @@ export default {
   'composer.queuedBehindCompaction':
     'တန်းစီထားပါပြီ: ကျစ်လျစ်အောင် လုပ်ခြင်းပြီးဆုံးသောအခါ သင့်စာကို ပို့ပါမည်။',
   'composer.pathCopied': 'လမ်းကြောင်း ကူးယူပြီး',
+  'composer.draftWasBeingSent':
+    'ဤစာကို ပို့နေစဉ် အက်ပ်ပိတ်သွားခဲ့သည်။ ထပ်မပို့မီ စာ ရောက်မသွားခဲ့ကြောင်း စစ်ဆေးပါ။',
+  'composer.draftImagesLost': 'သိမ်းထား၍မရခဲ့သော ပုံများ: {count}။ ၎င်းတို့ကို ထပ်မံပူးတွဲပါ။',
 
   // ── Settings ──
   'settings.title': 'ဆက်တင်များ',
@@ -838,6 +873,10 @@ export default {
   'version.sessionsStopped': 'ရပ်တန့်သွားမည့် လုပ်ဆောင်နေသော ဆက်ရှင်များ− {count}။',
   'version.sessionsUnknown':
     'လုပ်ဆောင်နေသော ဆက်ရှင်များ ရှိမရှိ စစ်ဆေး၍ မရပါ။ လုပ်ဆောင်နေသည့် ဆက်ရှင်များ ရှိပါက ရပ်တန့်သွားမည်။',
+  'version.noService':
+    'pi-web သည် ဝန်ဆောင်မှု (service) အဖြစ် လုပ်ဆောင်နေခြင်း မဟုတ်ပါ။ ပြန်စပြီးနောက် ၎င်း၏ စက်ပေါ်တွင် သင် ထပ်မံ မစတင်မချင်း ပိတ်နေမည်။',
+  'version.serviceUnknown':
+    'pi-web ကို သင်ကိုယ်တိုင် စတင်ခဲ့ပါက ပြန်စပြီးနောက် ၎င်း၏ စက်ပေါ်တွင် သင် ထပ်မံ မစတင်မချင်း ပိတ်နေမည်။',
   'version.later': 'နောက်မှ',
   'version.lastChecked': 'နောက်ဆုံး စစ်ဆေးချိန် {when}။',
   'version.onLatest': 'သင်သည် နောက်ဆုံးဗားရှင်းကို သုံးနေသည်။',

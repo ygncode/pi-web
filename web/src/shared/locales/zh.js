@@ -261,10 +261,40 @@ export default {
   'diff.reviewSubmitted': '审查已添加到聊天',
   'diff.noComments': '没有可提交的评论',
   'diff.saveFailed': '保存评论失败',
+  'diff.savingComment': '正在保存评论…',
+  'diff.draft': '草稿',
+  'diff.finishDrafts': '提交审查前，请先保存或取消草稿评论。',
+  'diff.savedComments': '已保存的评论 ({count})',
+  'diff.truncated': '差异过大，无法显示所有已更改的文件。',
   'diff.collapseAll': '全部折叠',
   'diff.expandAll': '全部展开',
   'diff.collapseFile': '折叠文件',
   'diff.expandFile': '展开文件',
+  'diff.howToShow': '文件显示方式',
+  // Two choices beside each other: read the changed files one at a time, or
+  // scroll through all of them in one long page.
+  'diff.oneByOne': '逐个显示',
+  'diff.allInOne': '全部显示',
+  'diff.files': '已更改的文件',
+  // "Seen" marks a file the user has finished reading.
+  'diff.seenCount': '已看 {seen} / {total}',
+  'diff.lessImportant': '可能不太重要',
+  'diff.markSeen': '已看:{file}',
+  'diff.commentCount': '评论:{count}',
+  'diff.position': '{current} / {total}',
+  'diff.backToList': '返回列表',
+  'diff.previousFile': '上一个',
+  'diff.nextFile': '下一个文件',
+  'diff.seenNext': '已看,下一个文件',
+  'diff.seen': '已看',
+  // What happened to the file.
+  'diff.typeNew': '新增',
+  'diff.typeDeleted': '已删除',
+  'diff.typeRenamed': '已重命名',
+  'diff.renamedOnly': '从 {path} 重命名而来。内容相同。',
+  'diff.nowExecutable': '内容相同，但该文件现在可以作为程序运行。',
+  'diff.notExecutable': '内容相同，但该文件不能再作为程序运行。',
+  'diff.noText': '此文件是二进制文件或为空,因此没有可显示的文本。',
 
   // ── Terminal ──
   'terminal.title': '终端',
@@ -486,6 +516,8 @@ export default {
     '此 pi 版本无法取消压缩（需要 pi 0.85.0 或更高版本）。压缩会自行完成。',
   'composer.queuedBehindCompaction': '已排队：压缩完成后会发送你的消息。',
   'composer.pathCopied': '已复制路径',
+  'composer.draftWasBeingSent': '发送此消息时应用被关闭。再次发送前,请先确认该消息尚未送达。',
+  'composer.draftImagesLost': '未能保留的图片:{count}。请重新添加。',
 
   // ── Settings ──
   'settings.title': '设置',
@@ -792,6 +824,10 @@ export default {
     '{version} 已安装，但 pi-web 尚未重启：期间有会话启动。重启将停止该会话。',
   'version.sessionsStopped': '将被停止的运行中会话：{count}。',
   'version.sessionsUnknown': '无法检查运行中的会话。任何正在运行的会话都将被停止。',
+  'version.noService':
+    'pi-web 未作为服务运行。重启后它将保持关闭，直到你在其所在机器上再次启动它。',
+  'version.serviceUnknown':
+    '如果你是手动启动 pi-web 的，重启后它将保持关闭，直到你在其所在机器上再次启动它。',
   'version.later': '稍后',
   'version.lastChecked': '上次检查于 {when}。',
   'version.onLatest': '你已是最新版本。',

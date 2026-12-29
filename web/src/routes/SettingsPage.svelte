@@ -13,7 +13,11 @@
   import SessionsListSettings from '../components/settings/SessionsListSettings.svelte';
   import TerminalSettings from '../components/settings/TerminalSettings.svelte';
   import SchedulesPanel from '../components/schedules/SchedulesPanel.svelte';
-  import { hasSeveralMachines, machineEntries } from '../components/machines/machine-entries.js';
+  import {
+    hasSeveralMachines,
+    machineEntries,
+    machineStartUrl,
+  } from '../components/machines/machine-entries.js';
   import { claimTitle } from '../shared/document-title.js';
   import { t } from '../shared/i18n.js';
   import { navigate } from '../shared/navigation.js';
@@ -142,7 +146,7 @@
     if (cameFromApp && window.history && window.history.length > 1) {
       window.history.back();
     } else {
-      navigate(pageUrl('/', ownId));
+      navigate(machineStartUrl(ownId));
     }
   }
 

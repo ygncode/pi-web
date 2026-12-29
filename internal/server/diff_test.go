@@ -4,14 +4,59 @@ import (
 	"bytes"
 	"database/sql"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
 	"testing"
 
 	"pi-web/internal/sessions"
 
 	_ "modernc.org/sqlite"
 )
+
+func TestGitDiffReportsOmittedFiles(t *testing.T) {
+	root := t.TempDir()
+	name := "review.jsonl"
+	writeSessionFile(t, root, "project", name)
+	cwd := filepath.Join(root, "cwd")
+	cmd := exec.Command("git", "init", "-q")
+	cmd.Dir = cwd
+	if output, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("git init: %v: %s", err, output)
+	}
+
+	data := []byte(strings.Repeat("line of code\n", 18_000))
+	for i := 0; i < 12; i++ {
+		if err := os.WriteFile(filepath.Join(cwd, fmt.Sprintf("file%02d.txt", i)), data, 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.WriteFile(filepath.Join(cwd, "zz-omitted.txt"), []byte("not shown\n"), 0644); err != nil {
+		t.Fatal(err)
+	}
+
+	s := &Server{sessionsDir: root}
+	w := httptest.NewRecorder()
+	s.handleGitDiff(w, httptest.NewRequest(http.MethodGet, "/api/git/diff?id="+name, nil))
+	var response struct {
+		IsRepo    bool   `json:"isRepo"`
+		Diff      string `json:"diff"`
+		Truncated bool   `json:"truncated"`
+	}
+	if err := json.Unmarshal(w.Body.Bytes(), &response); err != nil {
+		t.Fatal(err)
+	}
+	if w.Code != http.StatusOK || !response.IsRepo || !response.Truncated {
+		t.Fatalf("status = %d, repo = %t, truncated = %t; want 200, true, true", w.Code, response.IsRepo, response.Truncated)
+	}
+	if response.Diff == "" || strings.Contains(response.Diff, "zz-omitted.txt") {
+		t.Fatal("expected a partial diff without the last file")
+	}
+}
 
 func newReviewsDB(t *testing.T) *sql.DB {
 	t.Helper()

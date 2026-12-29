@@ -32,7 +32,7 @@ Because the boot tag overwrites localStorage, the language picker and custom-lan
 
 Browser routes served by the SPA shell:
 
-- `/` always opens the most recently active session; there is no sessions list page. `handleIndex` redirects full page loads to the latest session the sidebar would list (enabled projects, btw chats hidden unless shown), and `App.svelte` swaps in-app navigation to `/` (Back button, Settings/Schedules/404 back links) for that session via `latestSessionUrl()` in `web/src/index/home-view.js`, replacing the history entry (or stepping back when it was pushed from that same session). It asks `/api/sessions?limit=1`, but if that machine's session list is already being loaded (opening the machine menu starts it), whichever names a session first decides. With no session yet, `/` renders `SessionLayout` with an empty `sessionId`, which shows `SessionOnboarding.svelte` (see [First-session onboarding](#first-session-onboarding)).
+- `/` always opens a session; there is no sessions list page. A fresh start of the app opens the one last used on this device, see [Starting the app](#starting-the-app). Inside the app `/` means the most recently active session the sidebar would list (enabled projects, btw chats hidden unless shown), for example after the open session was deleted: `App.svelte` swaps the navigation for that session via `latestSessionUrl()` in `web/src/index/home-view.js`, replacing the history entry (or stepping back when it was pushed from that same session). It asks `/api/sessions?limit=1`, but if that machine's session list is already being loaded (opening the machine menu starts it), whichever names a session first decides. With no session yet, `/` renders `SessionLayout` with an empty `sessionId`, which shows `SessionOnboarding.svelte` (see [First-session onboarding](#first-session-onboarding)).
 - `/session?id=…` → `web/src/routes/SessionLayout.svelte` + `SessionPage.svelte`
 - `/schedules` → `web/src/routes/SchedulesPage.svelte`, which renders `components/schedules/SchedulesPanel.svelte`; so does Settings → Schedules
 - `/settings` → `web/src/routes/SettingsPage.svelte`; `?section=<id>` opens a section, e.g. `appearance`, `defaultModel`, `schedules` or `machineOptions`
@@ -57,6 +57,17 @@ Revisited pages render instantly from an in-memory route cache, then refresh in 
 
 `/schedules` is opened from the session menu (⋯), whose link pushes `{ back: <origin url> }` as history state (`backState()` in `web/src/shared/navigation.js`) and the Schedules back button returns there; a direct deep link has no state and falls back to `/`. The header has no link to it. Where there is no session menu or it is disabled (onboarding, a session that cannot be shown, a machine that cannot be used), Settings → Schedules shows the same list.
 
+## Starting the app
+
+The installed app opens `/` after it was closed or killed. `openStartSession()` (`web/src/routes/start-session.js`) then replaces the address with that of a session before the app is mounted, so no other session shows first:
+
+1. The session last used on this device, on its machine. `SessionLayout` remembers it when a session has loaded, and again when its window gets the focus or becomes visible, so of several windows the one used last counts. It is never sent to the server.
+2. Else the newest session, whose id `handleIndex` puts in the page (`pi-session-bootstrap` without `data`). This is also for `/?newest`, which the links to a machine use in a new tab, and for a reload of `/`.
+
+- `last-session.js` keeps it in IndexedDB (`pi-web-last-session`). localStorage would not do: browsers write it to disk seconds late, so a killed app would open the session before. Blocked storage counts as nothing remembered, and a database that does not answer is given up after a second.
+- When the session or its machine is gone (HTTP 404), the address becomes `/` and the newest session opens.
+- When its machine is offline, `MachineUnavailable` says so, with the sidebar and "Back to this machine" in reach. The session opens once the machine is back.
+
 ## Route cache
 
 Navigation destroys the page component, so `web/src/shared/route-cache.js` keeps each page's last state in a module-level `Map` for the SPA's lifetime (never localStorage). It is stale-while-revalidate: a page seeds its `$state` from the cache synchronously at component init, so the first frame shows the previous visit's content with no loading state (window scroll restoration on back/forward needs that content in place), then runs its usual fetch silently and writes the fresh state back on unmount.
@@ -66,11 +77,26 @@ Navigation destroys the page component, so `web/src/shared/route-cache.js` keeps
 - `SettingsPage` caches the last server settings per machine; localStorage values override them, since other pages write through localStorage.
 - `hydrateSettings()` keeps any setting whose localStorage value changed while its request was in flight (saved by this tab or another one): that value is newer than the reply.
 - `SchedulesPanel` caches the schedules, and the models and folders for its editor, by machine id, and refreshes them silently.
-- Session payloads use `readSessionCache`/`writeSessionCache`, keyed by machine and session id, which keep the 12 most recently used sessions (payloads can be large). The entry is the raw `/api/session` reply, refreshed on unmount with the live model's entries, outline, `total`, `from`, `hash` and title. Unsent composer content is kept in memory by `components/session/chat/draft-store.js`, also when a send fails after the user has left. Load order is in [Viewing a session](../sequence-flows/session-viewing.md#2-session-route-data). A cached payload may be stale. `LiveReload`'s catch-up on stream open (`catchUpSessionReload`) compares its `total`/`hash` with the file and reloads when they differ.
+- Session payloads use `readSessionCache`/`writeSessionCache`, keyed by machine and session id, which keep the 12 most recently used sessions (payloads can be large). The entry is the raw `/api/session` reply, refreshed on unmount with the live model's entries, outline, `total`, `from`, `hash` and title. Unsent composer content is kept apart from this, see [Drafts](#drafts). Load order is in [Viewing a session](../sequence-flows/session-viewing.md#2-session-route-data). A cached payload may be stale. `LiveReload`'s catch-up on stream open (`catchUpSessionReload`) compares its `total`/`hash` with the file and reloads when they differ.
+
+## Drafts
+
+Unsent text, images and quotes of the composer, and the text of the btw window, survive leaving the session, a reload and a killed app. `components/session/chat/draft-store.js` decides what is kept, `draft-db.js` stores it in IndexedDB (`pi-web-drafts`).
+
+**Drafts are plain text on the device.** They are not encrypted, and anyone who can use that browser profile can read them. They are never sent to the server, so another device does not have them.
+
+- **When it saves:** 300 ms after the first unsaved change, also during steady typing, and at once when the composer becomes empty, the page is hidden or it goes away. A killed app loses about the last 300 ms, or what was typed before the database opened. `beforeunload` is needed too: on a reload Chromium and WebKit drop what is written in `visibilitychange` or `pagehide`. localStorage would not do: browsers write it to disk late, so a kill loses the last text. It only helps a page that is going away while a write is unfinished, for example because the database is still opening: text and quotes go there, and the next page moves them to IndexedDB.
+- **Windows:** a draft belongs to the window it was typed in, so two windows on one session never overwrite each other. Each window holds a Web Lock for as long as it exists. When it is gone, the next composer opened for that session takes the draft over, in front of what is typed there. Without Web Locks (plain `http` on another address than localhost) a second window gets a copy at once.
+- **Messages being sent or queued** are kept apart until the server answers (`startSend()`). If the app dies before that, the next composer looks for the message in the session and its queue. Found: it is dropped. Not found: it comes back with a notice to check first, because it may still arrive, or look different in the session, as an expanded skill does. A request that fails without an answer, as it does on a page that is being reloaded, counts as neither: the text goes back into the box, but stays marked on the device until it is edited or sent again. The btw window does the same without the notice, as it has no place for one.
+- **Images** are stored as bytes, because WebKit cannot always store a `File`. Above 32 MB per message, the most the server takes, or when storage is full, only the text is kept, and a notice says how many images are missing.
+- **Clean-up:** drafts go when their session is deleted in this browser or their machine is removed from the hub. When the app starts, those older than 30 days and all but the 50 newest are deleted. A session deleted elsewhere leaves its draft until then.
+- **Blocked storage** causes no error; drafts then last as long as the page.
+
+`/` opens the latest session, which may not be the one with the draft. The draft waits in its own session.
 
 ## First-session onboarding
 
-`/` is only served (not redirected) when there is no session to open. `App.svelte` then renders `SessionLayout` with `sessionId=""`: the layout mounts the sidebar right away (its lists show their empty state) and renders `SessionOnboarding.svelte` in place of the keyed `SessionPage`. The onboarding has its own session-style header (sidebar toggle, Manage Projects, Schedules, Settings) and a form that creates the first session through `/api/new-session` in a typed or recent folder (`/api/recent-locations`), then navigates to it. A session started elsewhere ends onboarding too: the layout's `__all__` status stream fires `new-session`, and while still on `/` the layout replaces the URL with `latestSessionUrl()`.
+`/` stays in the address bar only when there is no session to open. `App.svelte` then renders `SessionLayout` with `sessionId=""`: the layout mounts the sidebar right away (its lists show their empty state) and renders `SessionOnboarding.svelte` in place of the keyed `SessionPage`. The onboarding has its own session-style header (sidebar toggle, Manage Projects, Schedules, Settings) and a form that creates the first session through `/api/new-session` in a typed or recent folder (`/api/recent-locations`), then navigates to it. A session started elsewhere ends onboarding too: the layout's `__all__` status stream fires `new-session`, and while still on `/` the layout replaces the URL with `latestSessionUrl()`.
 
 `web/src/index/` keeps the pure data/API helpers (`sessions.js`: normalization, date grouping, API calls) used by the sidebar lists, the command palette, the onboarding and `ProjectsModal`.
 
@@ -95,6 +121,15 @@ The message pane is rendered by Svelte components (no string-building renderer):
 - `activity/` — the activity view, the default: runs of thoughts and tool calls as one line each, with their steps in `StepsPanel.svelte`. See [activity.md](../sequence-flows/activity.md)
 - `artifacts/`, `annotations/` — pure registries/filters/ranges + the fetch API wrappers; the panels themselves are `ArtifactPanel.svelte`/`AnnotationLayer.svelte`
 - `cat-gatekeeper/` — pure timer/storage logic behind `CatGatekeeper.svelte`
+
+### Diff window
+
+`DiffModal.svelte` shows the uncommitted changes one file at a time, or all in one long page. The choice is kept in localStorage.
+
+- `chat/diff-files.js` puts the files in order by fixed rules, without a model: source, tests, documents, generated files, deleted files, and by folder within each. Everything after source is listed as probably less important, unless no source file changed.
+- **Seen** is kept in localStorage per machine and session, with a fingerprint of the file's diff. When the diff changes, the file counts as not seen again.
+- `DiffFileList.svelte` is beside the file from 701px. Below that the list and the file each fill the screen, and the back gesture goes from the file to the list first (`onBack` of `FullScreenSheet`).
+- One `CodeView` serves both views; only its items change. The text of open comment boxes is kept in `composers`, because a box is rebuilt whenever its file is shown again. A draft stays until the server confirms Save or the user cancels. Drafts block Submit review, and every saved comment is listed separately so it can be removed even if its line is no longer in the diff.
 
 ### Links to sessions in messages
 

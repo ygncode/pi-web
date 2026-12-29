@@ -263,10 +263,42 @@ export default {
   'diff.reviewSubmitted': 'Đã thêm đánh giá vào trò chuyện',
   'diff.noComments': 'Không có bình luận để gửi',
   'diff.saveFailed': 'Không thể lưu bình luận',
+  'diff.savingComment': 'Đang lưu bình luận…',
+  'diff.draft': 'Bản nháp',
+  'diff.finishDrafts': 'Hãy lưu hoặc hủy các bình luận nháp trước khi gửi đánh giá.',
+  'diff.savedComments': 'Bình luận đã lưu ({count})',
+  'diff.truncated': 'Diff quá lớn để hiển thị mọi tập tin đã thay đổi.',
   'diff.collapseAll': 'Thu gọn tất cả',
   'diff.expandAll': 'Mở rộng tất cả',
   'diff.collapseFile': 'Thu gọn tập tin',
   'diff.expandFile': 'Mở rộng tập tin',
+  'diff.howToShow': 'Cách hiển thị các tập tin',
+  // Two choices beside each other: read the changed files one at a time, or
+  // scroll through all of them in one long page.
+  'diff.oneByOne': 'Từng tập tin',
+  'diff.allInOne': 'Tất cả trong một trang',
+  'diff.files': 'Tập tin đã thay đổi',
+  // "Seen" marks a file the user has finished reading.
+  'diff.seenCount': 'Đã xem {seen}/{total}',
+  'diff.lessImportant': 'Có thể ít quan trọng hơn',
+  'diff.markSeen': 'Đã xem: {file}',
+  'diff.commentCount': 'Bình luận: {count}',
+  'diff.position': '{current}/{total}',
+  'diff.backToList': 'Quay lại danh sách',
+  'diff.previousFile': 'Trước',
+  'diff.nextFile': 'Tập tin tiếp theo',
+  'diff.seenNext': 'Đã xem, tập tin tiếp theo',
+  'diff.seen': 'Đã xem',
+  // What happened to the file.
+  'diff.typeNew': 'Mới',
+  'diff.typeDeleted': 'Đã xóa',
+  'diff.typeRenamed': 'Đã đổi tên',
+  'diff.renamedOnly': 'Đã đổi tên từ {path}. Nội dung vẫn giữ nguyên.',
+  'diff.nowExecutable':
+    'Nội dung vẫn giữ nguyên, nhưng tập tin giờ có thể chạy như một chương trình.',
+  'diff.notExecutable':
+    'Nội dung vẫn giữ nguyên, nhưng tập tin không còn chạy được như một chương trình nữa.',
+  'diff.noText': 'Tập tin này là tập tin nhị phân hoặc trống nên không có văn bản để hiển thị.',
 
   // ── Terminal ──
   'terminal.title': 'Terminal',
@@ -498,6 +530,9 @@ export default {
   'composer.queuedBehindCompaction':
     'Đã xếp hàng: tin nhắn sẽ được gửi khi thao tác rút gọn hoàn tất.',
   'composer.pathCopied': 'Đã sao chép đường dẫn',
+  'composer.draftWasBeingSent':
+    'Ứng dụng đã bị đóng trong khi đang gửi tin nhắn này. Hãy kiểm tra để chắc chắn tin nhắn chưa đến nơi trước khi gửi lại.',
+  'composer.draftImagesLost': 'Số hình ảnh không thể giữ lại: {count}. Hãy đính kèm lại.',
 
   // ── Settings ──
   'settings.title': 'Cài đặt',
@@ -823,6 +858,10 @@ export default {
   'version.sessionsStopped': 'Số phiên đang chạy sẽ bị dừng: {count}.',
   'version.sessionsUnknown':
     'Không thể kiểm tra các phiên đang chạy. Mọi phiên đang chạy sẽ bị dừng.',
+  'version.noService':
+    'pi-web không chạy dưới dạng dịch vụ. Sau khi khởi động lại, pi-web sẽ tắt cho đến khi bạn khởi động lại nó trên máy của nó.',
+  'version.serviceUnknown':
+    'Nếu bạn đã khởi động pi-web thủ công, nó sẽ tắt sau khi khởi động lại cho đến khi bạn tự bật lại trên máy của nó.',
   'version.later': 'Để sau',
   'version.lastChecked': 'Kiểm tra lần cuối {when}.',
   'version.onLatest': 'Bạn đang dùng phiên bản mới nhất.',

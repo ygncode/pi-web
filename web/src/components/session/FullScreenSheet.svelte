@@ -24,6 +24,9 @@
     // While true nothing closes the sheet, also not the back gesture.
     locked = false,
     onClose = null,
+    // The back gesture on mobile asks this first. Return true if it went back
+    // inside the sheet, which then stays open.
+    onBack = null,
     // Per-modal styling hooks (the former showSheet consumers tagged the
     // backdrop/panel/body with their own classes for CSS).
     backdropClass = '',
@@ -158,7 +161,7 @@
       historyMarker = `pi-sheet:${Math.random().toString(36).slice(2, 8)}`;
       pushHistoryEntry();
       popHandler = () => {
-        if (locked) {
+        if (locked || onBack?.()) {
           pushHistoryEntry();
           return;
         }

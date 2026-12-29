@@ -265,10 +265,40 @@ export default {
   'diff.reviewSubmitted': 'Review added to chat',
   'diff.noComments': 'No comments to submit',
   'diff.saveFailed': 'Failed to save comment',
+  'diff.savingComment': 'Saving comment…',
+  'diff.draft': 'Draft',
+  'diff.finishDrafts': 'Save or cancel the draft comments before submitting your review.',
+  'diff.savedComments': 'Saved comments ({count})',
+  'diff.truncated': 'The diff is too large to show every changed file.',
   'diff.collapseAll': 'Collapse all',
   'diff.expandAll': 'Expand all',
   'diff.collapseFile': 'Collapse file',
   'diff.expandFile': 'Expand file',
+  'diff.howToShow': 'How to show the files',
+  // Two choices beside each other: read the changed files one at a time, or
+  // scroll through all of them in one long page.
+  'diff.oneByOne': 'One by one',
+  'diff.allInOne': 'All in one',
+  'diff.files': 'Changed files',
+  // "Seen" marks a file the user has finished reading.
+  'diff.seenCount': '{seen} of {total} seen',
+  'diff.lessImportant': 'Probably less important',
+  'diff.markSeen': 'Seen: {file}',
+  'diff.commentCount': 'Comments: {count}',
+  'diff.position': '{current} of {total}',
+  'diff.backToList': 'Back to the list',
+  'diff.previousFile': 'Previous',
+  'diff.nextFile': 'Next file',
+  'diff.seenNext': 'Seen, next file',
+  'diff.seen': 'Seen',
+  // What happened to the file.
+  'diff.typeNew': 'New',
+  'diff.typeDeleted': 'Deleted',
+  'diff.typeRenamed': 'Renamed',
+  'diff.renamedOnly': 'Renamed from {path}. The content is the same.',
+  'diff.nowExecutable': 'The content is the same, but the file can now be run as a program.',
+  'diff.notExecutable': 'The content is the same, but the file can no longer be run as a program.',
+  'diff.noText': 'This file is binary or empty, so there is no text to show.',
 
   // ── Terminal ──
   'terminal.title': 'Terminal',
@@ -499,6 +529,9 @@ export default {
     'This pi version cannot cancel a compaction (it needs pi 0.85.0 or newer). It will finish on its own.',
   'composer.queuedBehindCompaction': 'Queued: your message sends when the compaction finishes.',
   'composer.pathCopied': 'Path copied',
+  'composer.draftWasBeingSent':
+    'The app was closed while sending this message. Check that it did not arrive before you send it again.',
+  'composer.draftImagesLost': 'Images that could not be kept: {count}. Attach them again.',
 
   // ── Settings ──
   'settings.title': 'Settings',
@@ -820,6 +853,10 @@ export default {
   'version.sessionsStopped': 'Running sessions that will be stopped: {count}.',
   'version.sessionsUnknown':
     'Could not check for running sessions. Any that are running will be stopped.',
+  'version.noService':
+    'pi-web does not run as a service. After the restart it stays off until you start it again on its machine.',
+  'version.serviceUnknown':
+    'If you started pi-web by hand, it stays off after the restart until you start it again on its machine.',
   'version.later': 'Later',
   'version.lastChecked': 'Last checked {when}.',
   'version.onLatest': "You're on the latest version.",

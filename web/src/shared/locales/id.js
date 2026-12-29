@@ -264,10 +264,41 @@ export default {
   'diff.reviewSubmitted': 'Tinjauan ditambahkan ke obrolan',
   'diff.noComments': 'Tidak ada komentar untuk dikirim',
   'diff.saveFailed': 'Gagal menyimpan komentar',
+  'diff.savingComment': 'Menyimpan komentar…',
+  'diff.draft': 'Draf',
+  'diff.finishDrafts': 'Simpan atau batalkan draf komentar sebelum mengirim tinjauan Anda.',
+  'diff.savedComments': 'Komentar tersimpan ({count})',
+  'diff.truncated': 'Diff terlalu besar untuk menampilkan semua berkas yang berubah.',
   'diff.collapseAll': 'Ciutkan semua',
   'diff.expandAll': 'Bentangkan semua',
   'diff.collapseFile': 'Ciutkan berkas',
   'diff.expandFile': 'Bentangkan berkas',
+  'diff.howToShow': 'Cara menampilkan berkas',
+  // Two choices beside each other: read the changed files one at a time, or
+  // scroll through all of them in one long page.
+  'diff.oneByOne': 'Satu per satu',
+  'diff.allInOne': 'Semua sekaligus',
+  'diff.files': 'Berkas yang berubah',
+  // "Seen" marks a file the user has finished reading.
+  'diff.seenCount': '{seen} dari {total} dilihat',
+  'diff.lessImportant': 'Mungkin kurang penting',
+  'diff.markSeen': 'Dilihat: {file}',
+  'diff.commentCount': 'Komentar: {count}',
+  'diff.position': '{current} dari {total}',
+  'diff.backToList': 'Kembali ke daftar',
+  'diff.previousFile': 'Sebelumnya',
+  'diff.nextFile': 'Berkas berikutnya',
+  'diff.seenNext': 'Dilihat, berkas berikutnya',
+  'diff.seen': 'Dilihat',
+  // What happened to the file.
+  'diff.typeNew': 'Baru',
+  'diff.typeDeleted': 'Dihapus',
+  'diff.typeRenamed': 'Diganti nama',
+  'diff.renamedOnly': 'Diganti nama dari {path}. Isinya sama.',
+  'diff.nowExecutable': 'Isinya sama, tetapi berkas ini sekarang dapat dijalankan sebagai program.',
+  'diff.notExecutable':
+    'Isinya sama, tetapi berkas ini tidak dapat lagi dijalankan sebagai program.',
+  'diff.noText': 'Berkas ini biner atau kosong, jadi tidak ada teks untuk ditampilkan.',
 
   // ── Terminal ──
   'terminal.title': 'Terminal',
@@ -501,6 +532,9 @@ export default {
   'composer.queuedBehindCompaction':
     'Dalam antrean: pesan Anda akan dikirim setelah pemadatan selesai.',
   'composer.pathCopied': 'Path disalin',
+  'composer.draftWasBeingSent':
+    'Aplikasi ditutup saat mengirim pesan ini. Pastikan pesan ini belum terkirim sebelum Anda mengirimnya lagi.',
+  'composer.draftImagesLost': 'Gambar yang tidak dapat disimpan: {count}. Lampirkan lagi.',
 
   // ── Settings ──
   'settings.title': 'Pengaturan',
@@ -828,6 +862,10 @@ export default {
   'version.sessionsStopped': 'Sesi berjalan yang akan dihentikan: {count}.',
   'version.sessionsUnknown':
     'Tidak dapat memeriksa sesi yang berjalan. Sesi apa pun yang sedang berjalan akan dihentikan.',
+  'version.noService':
+    'pi-web tidak berjalan sebagai layanan. Setelah dimulai ulang, pi-web tetap mati sampai Anda menjalankannya lagi di mesinnya.',
+  'version.serviceUnknown':
+    'Jika Anda menjalankan pi-web secara manual, pi-web tetap mati setelah dimulai ulang sampai Anda menjalankannya lagi di mesinnya.',
   'version.later': 'Nanti',
   'version.lastChecked': 'Terakhir diperiksa {when}.',
   'version.onLatest': 'Anda menggunakan versi terbaru.',

@@ -177,7 +177,7 @@ describe('setupSteerQueue (server-backed)', () => {
 
     expect(api.take).toHaveBeenCalledWith(position);
     expect(api.remove).not.toHaveBeenCalled();
-    expect(sendChatMessage).toHaveBeenCalledWith('queue-me', []);
+    expect(sendChatMessage).toHaveBeenCalledWith('queue-me', [], expect.anything());
     expect(store.queuedCount).toBe(0);
   });
 
@@ -226,7 +226,11 @@ describe('setupSteerQueue (server-backed)', () => {
       await q.handle.sendNow(q.id);
 
       expect(q.api.take).toHaveBeenCalledTimes(1);
-      expect(q.sendChatMessage).toHaveBeenCalledWith('/compact keep the plan', []);
+      expect(q.sendChatMessage).toHaveBeenCalledWith(
+        '/compact keep the plan',
+        [],
+        expect.anything(),
+      );
       expect(q.store.queuedCount).toBe(0);
     });
 
@@ -254,7 +258,7 @@ describe('setupSteerQueue (server-backed)', () => {
 
       await q.handle.sendNow(q.id);
 
-      expect(q.sendChatMessage).toHaveBeenCalledWith('steer with this', []);
+      expect(q.sendChatMessage).toHaveBeenCalledWith('steer with this', [], expect.anything());
       expect(q.store.queuedCount).toBe(0);
     });
   });

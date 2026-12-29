@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { tick } from 'svelte';
 import { render, cleanup, fireEvent } from '@testing-library/svelte';
+import { machineSessions, resetMachineSessionsForTests } from '../index/machine-sessions.svelte.js';
 import SettingsPage from './SettingsPage.svelte';
 import { writeRouteCache } from '../shared/route-cache.js';
 
@@ -109,4 +110,12 @@ it('marks a chosen user theme as active without waiting for an event', async () 
   expect(document.documentElement.dataset.theme).toBe('sea');
   expect(localStorage.getItem('pi-web-theme')).toBe('sea');
   delete document.documentElement.dataset.theme;
+});
+
+it('goes back to the session the user came from, not to the newest', async () => {
+  machineSessions('').open('older.jsonl');
+  render(SettingsPage);
+  await fireEvent.click(document.querySelector('.session-header-back'));
+  expect(window.location.pathname + window.location.search).toBe('/session?id=older.jsonl');
+  resetMachineSessionsForTests();
 });
