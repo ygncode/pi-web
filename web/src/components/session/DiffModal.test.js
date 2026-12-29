@@ -293,7 +293,9 @@ describe('DiffModal one file at a time', () => {
     const first = await open();
     const posts = () => requests.filter((request) => request.includes('/api/diff/explain'));
     expect(posts()).toEqual([]);
-    first.getByRole('button', { name: 'Explain file' }).click();
+    const explain = first.getByRole('button', { name: 'Explain file' });
+    explain.click();
+    explain.click();
     await first.findByText('A separate explanation.');
     expect(posts()).toEqual(['POST /m/mini/api/diff/explain?session=s.jsonl']);
     first.unmount();

@@ -153,7 +153,7 @@ func OneShotPrompt(ctx context.Context, opts PromptOpts) (string, error) {
 					resCh <- result{err: errors.New("pi did not start the prompt")}
 					return
 				}
-				resCh <- result{text: text, err: replyErr}
+				resCh <- result{text: text}
 				return
 			}
 		}
@@ -166,6 +166,9 @@ func OneShotPrompt(ctx context.Context, opts PromptOpts) (string, error) {
 
 	select {
 	case r := <-resCh:
+		if err := ctx.Err(); err != nil {
+			return "", err
+		}
 		if r.err != nil {
 			return "", r.err
 		}
