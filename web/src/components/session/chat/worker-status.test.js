@@ -358,6 +358,26 @@ describe('setupWorkerStatusPolling', () => {
     dispose();
   });
 
+  it('reports why pi did not take the last message', async () => {
+    const setSendError = vi.fn();
+    const getWorkerStatus = vi
+      .fn()
+      .mockResolvedValueOnce(response({ state: 'idle', sendError: 'no such model' }))
+      .mockResolvedValueOnce(response({ state: 'running' }));
+    const controller = setupWorkerStatusPolling({
+      windowImpl: new EventTarget(),
+      sessionId: 's',
+      chatApi: { getWorkerStatus },
+      setSendError,
+      setIntervalImpl: () => {},
+      CustomEventImpl: CustomEvent,
+    });
+    await tick();
+    expect(setSendError).toHaveBeenLastCalledWith('no such model');
+    await controller.refresh();
+    expect(setSendError).toHaveBeenLastCalledWith('');
+  });
+
   it('reports a scheduled run that never started, and no response', async () => {
     const windowImpl = new EventTarget();
     const done = vi.fn();

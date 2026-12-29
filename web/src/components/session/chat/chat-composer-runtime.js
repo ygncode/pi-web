@@ -358,6 +358,7 @@ export function runChatComposer({
       setCompaction: compaction?.applyStatus,
       setCommands: (commands) => sessionRuntime.commands?.apply(commands),
       setStartError: toolbar.setStartError,
+      setSendError: toolbar.setSendError,
       getWorkerModelUpdate: () => onWorkerModelUpdate,
       setIntervalImpl: setInterval,
       clearIntervalImpl,

@@ -157,7 +157,8 @@ func (s *Server) beginScheduleRun(sc schedules.Schedule) (sessionID string, star
 		return "", nil, fmt.Errorf("record run: %w", err)
 	}
 	failed := func(err error) {
-		message := err.Error()
+		// The run log is for the user's browser, like the session next to it.
+		message := workers.ForBrowser(err)
 		switch {
 		case errors.Is(err, context.DeadlineExceeded):
 			message = "pi did not answer in time"

@@ -18,6 +18,12 @@ export default {
   'common.copied': 'Disalin',
   'common.copyFailed': 'Gagal menyalin',
 
+  // ── Start ──
+  'start.failed': 'pi-web tidak dapat dimulakan',
+  'start.slow': 'Ini mengambil masa lebih lama daripada biasa',
+  'start.hint': 'Semak sambungan, kemudian cuba lagi.',
+  'start.retry': 'Cuba lagi',
+
   // ── Sessions index ──
   'index.searchSessions': 'Cari sesi...',
   'index.sessionsCount': '{count} sesi',
@@ -510,6 +516,7 @@ export default {
   'composer.compacting': 'Sedang memadatkan…',
   'composer.compactingStatus': 'sedang memadatkan',
   'composer.scheduleStartError': 'Larian berjadual ini tidak dimulakan: {error}',
+  'composer.sendError': 'pi tidak menerima mesej terakhir: {error}',
   'composer.compactStarted': 'Sedang memadatkan konteks…',
   'composer.compactDone': 'Konteks dipadatkan',
   'composer.compactDoneWithSizes': 'Konteks dipadatkan: {before} → ~{after} token',
@@ -906,6 +913,9 @@ export default {
   'artifact.emptyNone': 'Belum ada artifak dalam sesi ini.',
   'artifact.nounOne': 'artifak',
   'artifact.nounMany': 'artifak',
+  'annotation.saveFailed': 'Nota tidak disimpan: {error}',
+  'annotation.notSaved': 'Nota ini tidak disimpan.',
+  'annotation.deleteFailed': 'Nota tidak dipadam: {error}',
   'annotation.empty': 'Pilih teks dalam mesej atau artifak untuk menambah nota.',
   'annotation.deleteNote': 'Padam nota',
   'annotation.sendNotesToPi': 'Hantar {count} {noun} kepada pi',

@@ -157,6 +157,17 @@ describe('setupModelSelector', () => {
       cleanupDom(el);
     });
 
+    it('shows why the list cannot be loaded, as text', async () => {
+      const el = createDom();
+      const error = 'extension: bad key <b>x</b>';
+      const listModels = vi
+        .fn()
+        .mockResolvedValue({ ok: false, json: () => Promise.resolve({ error }) });
+      setupModelSelector({ documentImpl: document, sessionId: 's', chatApi: { listModels } });
+      await vi.waitFor(() => expect(document.body.textContent).toContain(error));
+      cleanupDom(el);
+    });
+
     it('ignores clicks while a refresh is in flight', async () => {
       const el = createDom();
       let resolveRefresh;

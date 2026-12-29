@@ -18,6 +18,12 @@ export default {
   'common.copied': 'ສຳເນົາແລ້ວ',
   'common.copyFailed': 'ສຳເນົາບໍ່ສຳເລັດ',
 
+  // ── Start ──
+  'start.failed': 'ບໍ່ສາມາດເລີ່ມ pi-web ໄດ້',
+  'start.slow': 'ໃຊ້ເວລາດົນກວ່າປົກກະຕິ',
+  'start.hint': 'ກວດສອບການເຊື່ອມຕໍ່, ຈາກນັ້ນລອງໃໝ່.',
+  'start.retry': 'ລອງໃໝ່',
+
   // ── Sessions index ──
   'index.searchSessions': 'ຄົ້ນຫາເຊດຊັນ...',
   'index.sessionsCount': '{count} ເຊດຊັນ',
@@ -503,6 +509,7 @@ export default {
   'composer.compacting': 'ກຳລັງຫຍໍ້…',
   'composer.compactingStatus': 'ກຳລັງຫຍໍ້',
   'composer.scheduleStartError': 'ການເຮັດວຽກຕາມຕາຕະລາງເວລານີ້ບໍ່ໄດ້ເລີ່ມ: {error}',
+  'composer.sendError': 'pi ບໍ່ໄດ້ຮັບຂໍ້ຄວາມຫຼ້າສຸດ: {error}',
   'composer.compactStarted': 'ກຳລັງຫຍໍ້ບໍລິບົດ…',
   'composer.compactDone': 'ຫຍໍ້ບໍລິບົດແລ້ວ',
   'composer.compactDoneWithSizes': 'ຫຍໍ້ບໍລິບົດແລ້ວ: {before} → ~{after} ໂທເຄັນ',
@@ -890,6 +897,9 @@ export default {
   'artifact.emptyNone': 'ຍັງບໍ່ມີອາທິແຟັກໃນ session ນີ້.',
   'artifact.nounOne': 'ອາທິແຟັກ',
   'artifact.nounMany': 'ອາທິແຟັກ',
+  'annotation.saveFailed': 'ບໍ່ໄດ້ບັນທຶກໝາຍເຫດ: {error}',
+  'annotation.notSaved': 'ໝາຍເຫດນີ້ບໍ່ໄດ້ຖືກບັນທຶກ.',
+  'annotation.deleteFailed': 'ບໍ່ໄດ້ລຶບໝາຍເຫດ: {error}',
   'annotation.empty': 'ເລືອກຂໍ້ຄວາມໃນຂໍ້ຄວາມ ຫຼື ອາທິແຟັກ ເພື່ອເພີ່ມໝາຍເຫດ.',
   'annotation.deleteNote': 'ລຶບໝາຍເຫດ',
   'annotation.sendNotesToPi': 'ສົ່ງ {count} {noun} ໄປ pi',

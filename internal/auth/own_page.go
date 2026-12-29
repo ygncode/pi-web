@@ -8,14 +8,9 @@ import (
 )
 
 // FromOwnPage reports whether a browser sent r from one of this server's own
-// pages, reached by a name that leads only here. Wrap is not enough for what
-// must stay out of reach of every other website even without a token:
-//   - it lets each GET through, and a WebSocket starts as one, without CORS;
-//   - its origin check does not tell http from https;
-//   - with --insecure it accepts any Host, so a website whose name was pointed
-//     at this server (DNS rebinding) counts as the same origin.
-//
-// Origin is required: browsers send it with every WebSocket and every write.
+// pages, reached by a name that leads only here. It is stricter than Wrap, for
+// what only a page uses: Origin is required, which browsers send with every
+// WebSocket and every write, and its scheme must be the one of this server.
 func (a *Middleware) FromOwnPage(r *http.Request) bool {
 	return sameOrigin(r) && a.KnownHost(r)
 }
@@ -37,22 +32,17 @@ func (a *Middleware) KnownHost(r *http.Request) bool {
 		return true
 	}
 	name, err := os.Hostname()
-	name = strings.TrimSuffix(strings.ToLower(name), ".local")
-	return err == nil && name != "" && (host == name || host == name+".local")
+	name = strings.ToLower(name)
+	short, _, _ := strings.Cut(name, ".")
+	return err == nil && short != "" && (host == name || host == short || host == short+".local")
 }
 
-// sameOrigin is allowsBrowserOrigin without its exception for GET, and with the
-// scheme, which also refuses a missing or "null" Origin: a page over plain HTTP
-// is not ours when this server is used over HTTPS.
+// sameOrigin also refuses a missing or "null" Origin, and one with another scheme.
 func sameOrigin(r *http.Request) bool {
+	origin := r.Header.Get("Origin")
 	scheme := "http://"
 	if isTLSRequest(r) {
 		scheme = "https://"
 	}
-	if !strings.HasPrefix(strings.ToLower(r.Header.Get("Origin")), scheme) {
-		return false
-	}
-	write := *r
-	write.Method = http.MethodPost
-	return allowsBrowserOrigin(&write)
+	return strings.HasPrefix(strings.ToLower(origin), scheme) && isOwnOrigin(origin, r)
 }

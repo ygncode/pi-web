@@ -18,6 +18,12 @@ export default {
   'common.copied': 'Đã sao chép',
   'common.copyFailed': 'Sao chép thất bại',
 
+  // ── Start ──
+  'start.failed': 'Không thể khởi động pi-web',
+  'start.slow': 'Quá trình này lâu hơn bình thường',
+  'start.hint': 'Hãy kiểm tra kết nối, sau đó thử lại.',
+  'start.retry': 'Thử lại',
+
   // ── Sessions index ──
   'index.searchSessions': 'Tìm phiên...',
   'index.sessionsCount': '{count} phiên',
@@ -509,6 +515,7 @@ export default {
   'composer.compacting': 'Đang rút gọn…',
   'composer.compactingStatus': 'đang rút gọn',
   'composer.scheduleStartError': 'Lần chạy theo lịch trình này không bắt đầu được: {error}',
+  'composer.sendError': 'pi không nhận tin nhắn cuối cùng: {error}',
   'composer.compactStarted': 'Đang rút gọn ngữ cảnh…',
   'composer.compactDone': 'Đã rút gọn ngữ cảnh',
   'composer.compactDoneWithSizes': 'Đã rút gọn ngữ cảnh: {before} → ~{after} token',
@@ -901,6 +908,9 @@ export default {
   'artifact.emptyNone': 'Chưa có tạo phẩm nào trong phiên này.',
   'artifact.nounOne': 'tạo phẩm',
   'artifact.nounMany': 'tạo phẩm',
+  'annotation.saveFailed': 'Chưa lưu được ghi chú: {error}',
+  'annotation.notSaved': 'Ghi chú này chưa được lưu.',
+  'annotation.deleteFailed': 'Chưa xóa được ghi chú: {error}',
   'annotation.empty': 'Chọn văn bản trong tin nhắn hoặc tạo phẩm để thêm ghi chú.',
   'annotation.deleteNote': 'Xóa ghi chú',
   'annotation.sendNotesToPi': 'Gửi {count} {noun} tới pi',

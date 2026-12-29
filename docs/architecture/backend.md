@@ -338,7 +338,7 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/api/set-model` | POST | `handleSetModel` | Change model for session |
 | `/api/set-thinking-level` | POST | `handleSetThinkingLevel` | Change thinking level |
 | `/api/models` | GET | `handleAvailableModels` | List available AI models |
-| `/api/worker-status` | GET | `handleWorkerStatus` | Get worker state for session; `external: true` when it is running but not through a pi-web worker; `extensionStatuses` lists the worker's `ctx.ui.setStatus` lines; `compaction` is the compaction in progress or how the last one ended, `lastCompacted` the last successful one; `startError` is why the scheduled run that created the session never started; `bash` lists the shell commands that are not in the session file yet, and `bashOnly` is true when nothing else runs |
+| `/api/worker-status` | GET | `handleWorkerStatus` | Get worker state for session; `external: true` when it is running but not through a pi-web worker; `extensionStatuses` lists the worker's `ctx.ui.setStatus` lines; `compaction` is the compaction in progress or how the last one ended, `lastCompacted` the last successful one; `startError` is why the scheduled run that created the session never started; `sendError` is why pi did not take the last message, until the next one; `bash` lists the shell commands that are not in the session file yet, and `bashOnly` is true when nothing else runs |
 | `/api/extension-status/dismiss` | POST | `handleDismissExtensionStatus` | Hide one extension status line (`{key}`) or all of them (`{}`) until its text changes |
 | `/api/commands` | GET | `handleCommands` | List slash commands exposed by the session worker |
 | `/metrics` | GET | `handleMetricsPage` | Worker metrics dashboard (self-contained HTML) |
@@ -399,7 +399,7 @@ PWA / static asset routes (registered outside `Server.Register`):
 
 | Route | Source |
 |-------|--------|
-| `/manifest.webmanifest`, `/sw.js`, `/icon.svg`, `/icon-maskable.svg`, `/pi-logo.svg`, `/cat.webm` | `internal/ui/pwa.go` (embedded assets) |
+| `/manifest.webmanifest`, `/sw.js`, `/icon.svg`, `/icon-maskable.svg`, `/pi-logo.svg`, `/cat.webm` | `internal/ui/pwa.go` (embedded assets; the manifest has the theme's colors for whoever is signed in) |
 | `/static/assets/app-*.js`, `/static/assets/...` | Embedded Vite SPA bundle and chunks (`internal/app/app.go` + `internal/frontend`) |
 
 ## Large sessions
@@ -438,11 +438,9 @@ Request ──▶ auth.Wrap(handler)
    a proxy, or unknown Host? → 403
                 │
                 ▼
-      unsafe browser method?
-                │
-       Origin host must match
-       request Host (even when
-       token auth is disabled)
+     sent by a page of another
+      origin? → 403 (also with
+             a token)
                 │
                 ▼
         token set in env?
@@ -479,17 +477,39 @@ HMAC-SHA256 of expiry and token with a random key from
 - **A program that receives the cookie can still use it** against pi-web until it expires, with all rights of a signed-in browser. pi can run commands, so those rights include reading the token's file. A proxy to another program must remove the cookie.
 - **Such a program can also sign the browser out**, by overwriting or deleting the cookie or with `Clear-Site-Data`. It cannot do so by adding a second `pi_token` with a longer path, because every cookie of that name is checked. That is all a `__Host-` name would prevent too, and it does not work over plain HTTP, so the cookie has one plain name.
 
-The origin check protects the default tokenless localhost server from blind
-cross-site browser mutations. `GET`, `HEAD`, and `OPTIONS` are unaffected, so an
-endpoint that opens a WebSocket needs `auth.FromOwnPage` too, as the
-[terminal](terminal.md#security) has.
-Origin-less clients such as local CLI scripts remain compatible; a browser
-request explicitly marked `Sec-Fetch-Site: cross-site` is rejected even if it
-omits `Origin`. Tokenless requests also require a recognized `Host`: loopback
-hosts are always accepted, and the configured bind host is added to the
-allowlist. This prevents DNS rebinding from turning a same-origin attacker
-hostname into access to the local server. The explicitly dangerous `--insecure`
-mode preserves its documented any-host behavior.
+**Other websites.** `auth.Wrap` refuses them for every route and method, with and
+without a token. It is the only place that decides this, and
+`TestEveryRouteRefusesForeignRequests` fails for a new route without it.
+
+- An `Origin` must have the host and port of the request, and must not be `http` when
+  the request arrived over HTTPS.
+- Without an `Origin`, `Sec-Fetch-Site` must be `same-origin` or `none`. A link on
+  another website may open a page, but nothing under `/api/` and not `/events`, also
+  below `/m/<id>/`.
+- Over plain HTTP, browsers send `Sec-Fetch-Site` only to localhost. Reads that run
+  something (`runsSomething`) then need a `Referer` of pi-web's own when a browser
+  sends them. Another website can still send other reads there, for example with an
+  image, but cannot see the answer. **A new `GET` that starts a process or changes
+  something belongs in that list**, or better, becomes a `POST`. A browser with the `Referer` switched off cannot use
+  these reads there, also on pi-web's own pages.
+- Scripts and other machines send none of these headers and pass.
+- What only a page uses can ask for more with `auth.FromOwnPage`, as the
+  [terminal](terminal.md#security) does.
+- Without `Wrap`: icons, manifest, service worker, `/static/`, `/sounds/`, the themes
+  and `/artifact-preview`. They hold nothing private and change nothing. Previews of
+  apps listen on ports of their own and have their own check (`internal/preview/proxy.go`).
+
+**Names (DNS rebinding).** A website can point its own name at this computer, and then
+counts as the same origin. So without a token only known names are accepted:
+
+| | Accepted `Host` |
+|---|---|
+| No token | localhost, loopback addresses, the configured host |
+| No token, `--insecure` | also every IP address, the computer's name, `name.local` and its Tailscale name |
+| Token | every name, because a browser has no cookie for the foreign one |
+
+Any other name is refused with a page (plain text for scripts) that says what to do.
+The log names each refused name once, up to 20 of them.
 
 Tailscale Serve is only configured when `PI_WEB_TOKEN` is set. Serve proxies the
 tailnet to the loopback server, so allowlisting its hostname for tokenless access
@@ -507,7 +527,7 @@ the first one itself, and a client cannot make it leave that out. This needs no
 clean-up and no record of what was published, and also covers rules the user made.
 Another proxy in front of a pi-web without a token is refused too.
 
-- `--insecure` turns this off, like the `Host` check.
+- `--insecure` turns this off. The names above are still checked.
 - A raw TCP forward (`tailscale serve --tcp`) adds no headers and cannot be
   recognized. pi-web never makes one.
 - pi-web does not take its address back when it stops. A restart and an update stop
@@ -585,6 +605,16 @@ Status changes are broadcast as SSE `status-delta` events to `__all__` subscribe
 - A file that is not valid JSON is never rewritten: `409`. All errors are `{error}`.
 - The hub forwards it, so Settings can change it on every machine.
 
+## Errors of pi
+
+What pi says about a failure, on stderr or in a refused command, can be the words of one of the user's extensions and hold a key.
+
+- **`workers.PiError` keeps the two apart.** `Error()` names the problem in pi-web's words and where to look, and is safe to log. `workers.ForBrowser(err)` has pi's own words.
+- **pi-web's log never gets pi's words**, because people post logs. An `Error` field of `WorkerStatus`, `Compaction` or `BashCommand` is text for the browser: do not log it.
+- **API responses have them**, because they are needed to fix the problem and the user's own browser is behind the same check as the sessions, which can hold keys too. The page inserts them as text.
+- **Schedules:** the run log in the database has them too. It is shown in the browser only, and lies next to the sessions.
+- `OneShotPrompt` (titles, Explain) never passes pi's words on.
+
 ## MCP servers
 
 `mcp_servers.go` lets the Settings page edit `<agentDir>/mcp.json`, the user-level MCP configuration that pi (0.99+) reads. pi-web only edits the file. It does not connect to servers, sign in to OAuth servers, or touch a project's `.pi/mcp.json`; those stay with `pi mcp` and `/mcp`.
@@ -598,4 +628,4 @@ Status changes are broadcast as SSE `status-delta` events to `__all__` subscribe
 
 ### Diff explanations
 
-Explain sends the displayed patch of one file, or only the marked lines on one side, as JSON data. It labels unchanged lines as context once, rather than sending them as additions and deletions. It does not read another file, send the chat transcript, or run inside the project's working directory. The handler rejects oversized excerpts and known secret-bearing filenames (including the old name of a rename). This is not a generic secret scanner. The model is the session model unless `pi-web:v1:diff:explain-model` is set on the session’s machine. The call goes through `rpc.OneShotPrompt`, as for session titles: pi runs in a temporary directory without a session, tools, skills, context files or MCP. Models registered by the user's extensions work. The code of those extensions runs while they load, but their tools, commands and event handlers stay out. Its errors, which pi-web logs, never repeat what pi or an extension wrote, because that can hold a key. Each POST has a timeout, at most two run concurrently, and cancelling aborts the request. Closing or reopening a stored answer does not call the model.
+Explain sends the displayed patch of one file, or only the marked lines on one side, as JSON data. It labels unchanged lines as context once, rather than sending them as additions and deletions. It does not read another file, send the chat transcript, or run inside the project's working directory. The handler rejects oversized excerpts and known secret-bearing filenames (including the old name of a rename). This is not a generic secret scanner. The model is the session model unless `pi-web:v1:diff:explain-model` is set on the session’s machine. The call goes through `rpc.OneShotPrompt`, as for session titles: pi runs in a temporary directory without a session, tools, skills, context files or MCP. Models registered by the user's extensions work. The code of those extensions runs while they load, but their tools, commands and event handlers stay out. The model thinks as little as it can: pi gets `--thinking off` and raises it when its model list says the model lacks that level. Where the list is wrong, the provider refuses the request; pi-web then tries the next level, up to `medium`, and remembers the one that worked until it restarts. Its errors, which pi-web logs, never repeat what pi or an extension wrote, because that can hold a key. Each POST has a timeout, at most two run concurrently, and cancelling aborts the request. Closing or reopening a stored answer does not call the model.

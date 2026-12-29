@@ -19,6 +19,12 @@ export default {
   'common.copied': 'Copied',
   'common.copyFailed': 'Copy failed',
 
+  // ── Start ──
+  'start.failed': 'pi-web could not start',
+  'start.slow': 'This takes longer than usual',
+  'start.hint': 'Check the connection, then try again.',
+  'start.retry': 'Try again',
+
   // ── Sessions index ──
   'index.searchSessions': 'Search sessions...',
   'index.sessionsCount': '{count} sessions',
@@ -507,6 +513,7 @@ export default {
   'composer.compacting': 'Compacting…',
   'composer.compactingStatus': 'compacting',
   'composer.scheduleStartError': 'This scheduled run did not start: {error}',
+  'composer.sendError': 'pi did not take the last message: {error}',
   'composer.compactStarted': 'Compacting context…',
   'composer.compactDone': 'Context compacted',
   'composer.compactDoneWithSizes': 'Context compacted: {before} → ~{after} tokens',
@@ -892,6 +899,9 @@ export default {
   'artifact.emptyNone': 'No artifacts in this session yet.',
   'artifact.nounOne': 'artifact',
   'artifact.nounMany': 'artifacts',
+  'annotation.saveFailed': 'Note not saved: {error}',
+  'annotation.notSaved': 'This note was not saved.',
+  'annotation.deleteFailed': 'Note not deleted: {error}',
   'annotation.empty': 'Select text in a message or artifact to add a note.',
   'annotation.deleteNote': 'Delete note',
   'annotation.sendNotesToPi': 'Send {count} {noun} to pi',
