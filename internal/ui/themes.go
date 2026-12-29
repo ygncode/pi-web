@@ -42,6 +42,103 @@ func seasonalThemeLink(theme string) string {
 	return `<link rel="stylesheet" href="/themes/` + theme + `.css" data-builtin-theme="` + theme + `">` + "\n"
 }
 
+var themeCSSProvider = func(string) (string, bool) { return "", false }
+
+// SetThemeCSSProvider installs the function that reads the stylesheet of a theme
+// that is not compiled into pi-web.
+func SetThemeCSSProvider(fn func(name string) (string, bool)) {
+	if fn != nil {
+		themeCSSProvider = fn
+	}
+}
+
+var cssLiteralColor = regexp.MustCompile(`^(#[0-9a-fA-F]{3,8}|[a-zA-Z]+|(rgba?|hsla?|hwb|lab|lch|oklab|oklch)\([\d\s.,%/a-z-]+\))$`)
+
+// ThemeBackground is the page background of a theme as a literal color, for the
+// places that take no CSS variable: the manifest and the theme-color tag. A theme
+// that computes its background, or no longer exists, counts as Dark here.
+func ThemeBackground(theme string) string {
+	css := liveThemeCss
+	if seasonal, ok := seasonalThemeCSS[theme]; ok {
+		css = seasonal
+	} else if theme == "custom" || ValidUserThemeName(theme) {
+		css, _ = themeCSSProvider(theme)
+	}
+	variables := themeVariables(css, theme)
+	color := variables["--body-bg"]
+	for range variables {
+		name, isVariable := strings.CutPrefix(color, "var(")
+		if !isVariable {
+			break
+		}
+		color = variables[strings.TrimSpace(strings.TrimSuffix(name, ")"))]
+	}
+	if cssLiteralColor.MatchString(color) {
+		return color
+	}
+	if theme == "dark" {
+		return manifestColor
+	}
+	return ThemeBackground("dark")
+}
+
+// themeVariables reads the CSS variables that a stylesheet sets on the page itself
+// for a theme. Every page load does this, and a theme can hold much artwork, so it
+// goes through the text once and looks into the matching rules only.
+func themeVariables(css, theme string) map[string]string {
+	variables := map[string]string{}
+	css = withoutCSSComments(css)
+	for {
+		selectors, rest, found := strings.Cut(css, "{")
+		if !found {
+			return variables
+		}
+		end := strings.IndexAny(rest, "{}")
+		if end < 0 {
+			return variables
+		}
+		if rest[end] == '{' { // a group such as @media: go on with the rules in it
+			css = rest
+			continue
+		}
+		css = rest[end+1:]
+		if !selectsThemedPage(selectors, theme) {
+			continue
+		}
+		for _, declaration := range strings.Split(rest[:end], ";") {
+			name, value, _ := strings.Cut(declaration, ":")
+			if name = strings.TrimSpace(name); strings.HasPrefix(name, "--") {
+				variables[name] = strings.TrimSpace(strings.Replace(value, "!important", "", 1))
+			}
+		}
+	}
+}
+
+func selectsThemedPage(selectors, theme string) bool {
+	// Behind an @import, or the end of a group.
+	selectors = selectors[strings.LastIndexAny(selectors, ";}")+1:]
+	for _, selector := range strings.Split(selectors, ",") {
+		selector = strings.TrimSpace(strings.NewReplacer(`"`, "", "'", "").Replace(selector))
+		selector = strings.TrimPrefix(strings.TrimPrefix(selector, ":root"), "html")
+		if selector == "" || selector == "[data-theme="+theme+"]" {
+			return true
+		}
+	}
+	return false
+}
+
+func withoutCSSComments(css string) string {
+	var kept strings.Builder
+	for {
+		before, comment, found := strings.Cut(css, "/*")
+		kept.WriteString(before)
+		if !found {
+			return kept.String()
+		}
+		_, css, _ = strings.Cut(comment, "*/")
+	}
+}
+
 var userThemesProvider = func() []string { return nil }
 
 // SetUserThemesProvider installs the function that lists the user's themes, so

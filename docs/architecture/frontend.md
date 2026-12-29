@@ -68,6 +68,15 @@ The installed app opens `/` after it was closed or killed. `openStartSession()` 
 - When the session or its machine is gone (HTTP 404), the address becomes `/` and the newest session opens.
 - When its machine is offline, `MachineUnavailable` says so, with the sidebar and "Back to this machine" in reach. The session opens once the machine is back.
 
+### The start logo
+
+The first HTML has the logo (`#start-logo` in `app.html`, `start-logo.css`), which covers the page until there is something to see. It is on every page load and never on moves inside the app. It adds no time: nothing waits for it.
+
+- **It needs no script.** Only `opacity` and `transform` are animated, so it stays smooth while the app loads. The blocks are complete after 0.24 s, less than a usual start, and finish during the fade if the page is ready earlier. With reduced motion it is still.
+- **It leaves** (`leaveStartLogo()` in `web/src/shared/start-logo.js`) when the first session or a message is there, and at once on other pages. If the session takes over a second, `uncoverStartLogo()` shows header and sidebar around it, and it moves to the middle of the content column. Until it is gone it stands in for the spinner of `SessionPlaceholder`, whose text screen readers still get.
+- **When the start fails** the script in `internal/ui/start_logo.go` puts a message and "Try again" under it: when the app's script does not load, or one of pi-web's own scripts stops with an error before anything is on the page (`main.js` reports a failed mount with `pi:start-failed`; errors of browser extensions do not count), and after 10 seconds in any case. It cannot use `t()`, so every start stores the translated texts for the next one. If the server does not answer at all, the browser shows its own error page.
+- **The window around it** has the theme's `--body-bg` too, from the `theme-color` tag and the manifest, see [design-system.md](../design/design-system.md#the-color-of-the-app-window).
+
 ## Route cache
 
 Navigation destroys the page component, so `web/src/shared/route-cache.js` keeps each page's last state in a module-level `Map` for the SPA's lifetime (never localStorage). It is stale-while-revalidate: a page seeds its `$state` from the cache synchronously at component init, so the first frame shows the previous visit's content with no loading state (window scroll restoration on back/forward needs that content in place), then runs its usual fetch silently and writes the fresh state back on unmount.
@@ -120,7 +129,7 @@ The message pane is rendered by Svelte components (no string-building renderer):
 - `live/` — live-only helpers used by `<LiveReload>`: `live-connection.js` (SSE connection/reconnect lifecycle), `live-events.js` (SSE/reload primitives), `live-scroll.js` (low-level scroll primitives), `live-follow.js` (`createFollowScrollController` — follow-mode decision state + follow button), `live-incremental.js` (pure planning/merging for append-only live updates, see [Live reload](../sequence-flows/live-reload.md)), and `chat-preview.js` (streaming-preview helper, also used by `<BtwPopup>`), and `load-entries.js` (the one loader for earlier entries, see [Long sessions](#long-sessions-outline-stubs-and-loading-on-demand))
 - `ui/` — sidebar/search/toggle/session-ui-runner helpers used by `setupSessionUi`, `SessionLayout`/`SessionTree` and `RightSidebar`. The setup helpers return disposers. The persistent layout owns the sidebar chrome, so `setupSessionUi` leaves it alone.
 - `activity/` — the activity view, the default: runs of thoughts and tool calls as one line each, with their steps in `StepsPanel.svelte`. See [activity.md](../sequence-flows/activity.md)
-- `artifacts/`, `annotations/` — pure registries/filters/ranges + the fetch API wrappers; the panels themselves are `ArtifactPanel.svelte`/`AnnotationLayer.svelte`
+- `artifacts/`, `annotations/` — pure registries/filters/ranges + the fetch API wrappers; the panels themselves are `ArtifactPanel.svelte`/`AnnotationLayer.svelte`. A note the server has not confirmed stays in the list, and in this tab's `sessionStorage` (`unsaved-notes.js`), until a list from the server has it or the user deletes it. The browser chooses its id (`newClientId()`), so saving it again after a lost answer creates no second one; new diff comments do the same
 - `cat-gatekeeper/` — pure timer/storage logic behind `CatGatekeeper.svelte`
 
 ### Diff window
