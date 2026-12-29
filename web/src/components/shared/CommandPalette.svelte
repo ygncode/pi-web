@@ -82,6 +82,7 @@
   import { commandDigit, isMac, matchesAction } from '../../shared/keybindings.js';
   import { handleNavClick, navigate as spaNavigate } from '../../shared/navigation.js';
   import { createStatusEvents } from '../../shared/status-events.js';
+  import { systemUsageEnabled } from '../../shared/system-usage.js';
   import { machineSessions } from '../../index/machine-sessions.svelte.js';
   import { matchesSessionQuery } from '../../index/session-index.svelte.js';
   import { otherMachines, showsAllMachines } from '../../index/other-machines.svelte.js';
@@ -94,6 +95,7 @@
     machineStatusLabel,
     prepareMachine,
   } from '../machines/machine-entries.js';
+  import MachineUsage from '../machines/MachineUsage.svelte';
 
   const HINT_DELAY_MS = 400;
   const COMMAND_KEY = isMac ? 'Meta' : 'Control';
@@ -127,6 +129,7 @@
   let spinnerStyle = $state('');
   let spinnerTimer = null;
   const observedRunningSessionIds = new SvelteSet();
+  const machinesWithoutUsage = new SvelteSet();
 
   // With every machine shown, only the empty query stays in the open project.
   const searchesAll = $derived(showsAllMachines() && (!cwd || query.trim() !== ''));
@@ -237,6 +240,7 @@
     if (open) return;
     onOpen?.();
     cwd = getCwd?.() || '';
+    machinesWithoutUsage.clear();
     open = true;
     if (hasSeveralMachines()) refreshMachines();
     startSpinner();
@@ -457,12 +461,14 @@
       <div class="palette-machines" class:palette-machines--keys={showsKeys}>
         {#each visibleMachines as machine, i (machine.id)}
           {@const position = visibleSessions.length + i}
+          {@const showsUsage = machine.status === 'ready' && systemUsageEnabled()}
           <a
             class="palette-result palette-machine"
             class:palette-result--selected={position === selectedIndex}
             href={pageUrl('/?newest', machine.id)}
             data-palette-machine={machine.id}
             aria-keyshortcuts={i < 9 ? `${COMMAND_KEY}+${i + 1}` : undefined}
+            aria-describedby={showsUsage ? `palette-usage-${machine.id}` : undefined}
             bind:this={resultButtons[position]}
             onclick={(event) => {
               close();
@@ -478,6 +484,13 @@
                 <kbd class="shortcuts-kbd palette-key" aria-hidden="true"
                   >{isMac ? '⌘' : 'Ctrl+'}{i + 1}</kbd
                 >
+              {/if}
+              {#if showsUsage}
+                <MachineUsage
+                  {machine}
+                  descriptionId={`palette-usage-${machine.id}`}
+                  unanswered={machinesWithoutUsage}
+                />
               {/if}
               <span class="machine-menu-status">{machineStatusLabel(machine.status)}</span>
             </span>

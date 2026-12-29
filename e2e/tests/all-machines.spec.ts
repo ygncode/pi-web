@@ -472,6 +472,8 @@ test.describe("all machines", () => {
     const otherMachineRequests: string[] = [];
     page.on("request", (request) => {
       const { pathname } = new URL(request.url());
+      // The palette lists the machines, with their CPU and memory, in either view.
+      if (pathname === `/m/${REMOTE_ID}/api/system-usage`) return;
       if (pathname.startsWith("/m/") || pathname === "/api/machines/events") {
         otherMachineRequests.push(pathname);
       }

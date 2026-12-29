@@ -4,6 +4,7 @@ import { cleanup, render, screen, fireEvent } from '@testing-library/svelte';
 import CommandPalette, { normalizePaletteSession } from './CommandPalette.svelte';
 import { SessionIndex } from '../../index/session-index.svelte.js';
 import { loadedIndex, row } from '../../index/session-index.test-helpers.js';
+import { SYSTEM_USAGE_KEY } from '../../shared/system-usage.js';
 import { addMachineSheet } from '../../shared/machines-store.svelte.js';
 import { otherMachines, showAllMachines } from '../../index/other-machines.svelte.js';
 import {
@@ -225,6 +226,134 @@ describe('CommandPalette machine shortcuts', () => {
     expect(document.querySelector('[data-palette-add-machine]')).toBeNull();
     await fireEvent.keyDown(window, { key: 'K', ctrlKey: true, shiftKey: true });
     expect(addMachineSheet.open).toBe(false);
+  });
+});
+
+describe('CommandPalette CPU and memory use', () => {
+  const machine = (id, status = 'ready') => ({ ...pirc, id, name: id, status });
+  const machines = [
+    machine('pirc'),
+    machine('old'),
+    machine('slow'),
+    machine('off', 'offline'),
+    machine('no-model', 'pi_not_ready'),
+  ];
+  const link = (id) => document.querySelector(`[data-palette-machine="${id}"]`);
+  const shown = (id) =>
+    link(id).querySelector('.palette-usage--known')?.textContent.replace(/\s+/g, ' ').trim();
+  const description = (id) =>
+    document.getElementById(link(id).getAttribute('aria-describedby'))?.textContent;
+  const asked = (id) =>
+    fetch.mock.calls.filter(([url]) => url === `/m/${id}/api/system-usage`).length;
+  const search = (value) =>
+    fireEvent.input(document.getElementById('session-palette-search'), { target: { value } });
+  const wait = async (ms) => {
+    await vi.advanceTimersByTimeAsync(ms);
+    await tick();
+  };
+  let reply;
+
+  beforeEach(async () => {
+    vi.useFakeTimers();
+    setMachines(machines);
+    reply = {
+      pirc: () => jsonResponse({ cpuPercent: 7.4, memoryPercent: 58.6 }),
+      old: () => jsonResponse({ error: 'not found' }, 404),
+      slow: () => new Promise(() => {}),
+    };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url, { signal } = {}) => {
+        const id = /^\/m\/(.+)\/api\/system-usage$/.exec(url)?.[1];
+        if (!id) return Promise.resolve(jsonResponse({ self: { name: 'mini' }, machines }));
+        return new Promise((resolve, reject) => {
+          signal.addEventListener('abort', () => reject(signal.reason));
+          Promise.resolve(reply[id]()).then(resolve);
+        });
+      }),
+    );
+    const { index } = await loadedIndex({ sessions: [] });
+    render(CommandPalette, { index });
+  });
+
+  afterEach(() => {
+    cleanup();
+    localStorage.removeItem(SYSTEM_USAGE_KEY);
+    resetMachines();
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
+
+  it('asks the ready machines at once, and only while it is open', async () => {
+    await wait(5000);
+    expect(fetch).not.toHaveBeenCalled();
+    await openSessionPalette();
+    await wait(0);
+    expect(machines.map(({ id }) => asked(id))).toEqual([1, 1, 1, 0, 0]);
+    expect(shown('pirc')).toBe('CPU 7% MEM 59%');
+    await wait(2000);
+    expect(asked('pirc')).toBe(2);
+    getSessionPaletteApi().close();
+    await wait(6000);
+    expect(asked('pirc')).toBe(2);
+  });
+
+  it('asks a machine that gives no numbers once, until it opens again', async () => {
+    await openSessionPalette();
+    await wait(12_000);
+    await search('nothing');
+    await search('');
+    await wait(4000);
+    expect([asked('old'), asked('slow')]).toEqual([1, 1]);
+    expect(shown('old')).toBeUndefined();
+    expect(link('old').textContent).toContain('Ready');
+    getSessionPaletteApi().close();
+    await tick();
+    await openSessionPalette();
+    await wait(0);
+    expect([asked('old'), asked('slow')]).toEqual([2, 2]);
+  });
+
+  it('takes a number away before it is old', async () => {
+    await openSessionPalette();
+    await wait(0);
+    reply.pirc = () => new Promise(() => {});
+    await wait(3900);
+    expect(shown('pirc')).toBeDefined();
+    await wait(200);
+    expect(shown('pirc')).toBeUndefined();
+    expect(description('pirc')).toBe('');
+  });
+
+  it('takes the numbers away at once when the next answer is an error', async () => {
+    await openSessionPalette();
+    await wait(0);
+    reply.pirc = () => jsonResponse({ code: 'machine_offline' }, 502);
+    await wait(2000);
+    expect(shown('pirc')).toBeUndefined();
+  });
+
+  it('follows the setting', async () => {
+    localStorage.setItem(SYSTEM_USAGE_KEY, 'false');
+    await openSessionPalette();
+    await wait(4000);
+    expect(asked('pirc')).toBe(0);
+    expect(link('pirc').querySelector('.palette-usage')).toBeNull();
+  });
+
+  it('describes a row in words, without a change while the row has the focus', async () => {
+    await openSessionPalette();
+    await wait(0);
+    expect(description('pirc')).toBe('CPU and memory in use on pirc: 7%, 59%');
+    link('pirc').focus();
+    reply.pirc = () => jsonResponse({ cpuPercent: 80, memoryPercent: 60 });
+    await wait(2000);
+    expect(shown('pirc')).toBe('CPU 80% MEM 60%');
+    expect(description('pirc')).toContain('7%, 59%');
+    link('pirc').blur();
+    await wait(2000);
+    expect(description('pirc')).toContain('80%, 60%');
+    expect(link('off').hasAttribute('aria-describedby')).toBe(false);
   });
 });
 

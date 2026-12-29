@@ -706,7 +706,7 @@ export default {
   'settings.piDefault': 'Mặc định của chính pi',
   'settings.systemUsage': 'Hiển thị mức sử dụng CPU và bộ nhớ',
   'settings.systemUsageHint':
-    'Bên dưới ô nhập tin nhắn, dành cho máy đang chạy phiên. Cập nhật mỗi 2 giây.',
+    'Hiển thị bên dưới ô nhập tin nhắn đối với máy đang chạy phiên, và trong bảng tìm kiếm đối với các máy khác của bạn. Cập nhật mỗi 2 giây.',
   'settings.touchFocus': 'Đặt con trỏ vào ô nhập tin nhắn trên điện thoại và máy tính bảng',
   'settings.touchFocusHint':
     'Đặt sẵn con trỏ vào đó khi bạn mở một phiên. Khi ấy bàn phím có thể che mất cuộc trò chuyện.',

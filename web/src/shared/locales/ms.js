@@ -710,7 +710,7 @@ export default {
   'settings.piDefault': 'lalai pi sendiri',
   'settings.systemUsage': 'Tunjukkan penggunaan CPU dan memori',
   'settings.systemUsageHint':
-    'Di bawah kotak mesej, untuk mesin tempat sesi dijalankan. Dikemas kini setiap 2 saat.',
+    'Di bawah kotak mesej untuk mesin tempat sesi dijalankan, dan dalam palet carian untuk mesin anda yang lain. Dikemas kini setiap 2 saat.',
   'settings.touchFocus': 'Fokus pada kotak mesej di telefon dan tablet',
   'settings.touchFocusHint':
     'Meletakkan kursor di situ apabila anda membuka sesi. Papan kekunci kemudiannya mungkin menutupi sembang.',
