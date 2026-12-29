@@ -606,6 +606,7 @@ Status changes are broadcast as SSE `status-delta` events to `__all__` subscribe
 - A file under a repository's own filter is compared unfiltered, so it can show as changed when it is not.
 - Renaming a branch runs no hooks either.
 - `gh pr view` runs git itself, but only to read settings and remotes.
+- **It needs git 2.26** (2020) for Diff and the list of changes: an older git cannot say which settings are the repository's own. These then fail instead of running something. The branch name still works.
 
 ## Default model
 
