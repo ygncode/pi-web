@@ -497,7 +497,7 @@
       <AnnotationLayer {...annotationConfig} />
     </div>
   </div>
-  <div class="right-sidebar-footer">
+  <div class="right-sidebar-footer" hidden={activeTab === 'files'}>
     <span id="scratchpad-status" class="scratchpad-status"
       >{scratchpad ? t('common.saved') : ''}</span
     >

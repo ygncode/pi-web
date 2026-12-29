@@ -906,6 +906,10 @@
       padding: 4px 8px;
       font: inherit;
     }
+    .project-files-filters input::placeholder {
+      color: var(--text-soft);
+      opacity: 1;
+    }
     .project-files-filters label {
       display: flex;
       gap: 6px;
@@ -1142,6 +1146,8 @@
       align-items: center;
       justify-content: flex-end;
     }
+
+    .right-sidebar-footer[hidden] { display: none; }
 
     .scratchpad-status {
       font-size: 10px;
@@ -4941,6 +4947,15 @@
         max-width: none !important;
         border-left: 0 !important;
         box-shadow: none !important;
+      }
+
+      .right-sidebar[data-active-tab="files"] #expand-right-sidebar {
+        display: none;
+      }
+
+      .right-sidebar[data-active-tab="files"] #close-right-sidebar {
+        min-width: 44px;
+        min-height: 44px;
       }
 
       body:not(.right-sidebar-collapsed) .right-sidebar {

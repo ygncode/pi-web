@@ -48,9 +48,12 @@ test("browses working files and changes without leaving the session folder", asy
     await expect(pane.getByRole("button", { name: "src", exact: true })).toBeVisible();
     expect(requests).toHaveLength(1);
     const sidebar = page.locator("#right-sidebar");
+    await expect(sidebar.locator("#scratchpad-status")).toBeHidden();
     if (await isMobileLayout(page)) {
       const width = await page.evaluate(() => document.documentElement.clientWidth);
       expect((await sidebar.boundingBox())?.width).toBe(width);
+      await expect(sidebar.locator("#expand-right-sidebar")).toBeHidden();
+      expect((await sidebar.locator("#close-right-sidebar").boundingBox())?.height).toBeGreaterThanOrEqual(44);
     }
     await expect(pane.getByRole("button", { name: "scratch.txt" })).toHaveCount(0);
     const showIgnored = pane.getByRole("checkbox", { name: "Show ignored files" });
