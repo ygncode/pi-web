@@ -120,11 +120,20 @@ test.describe("closing a sheet", () => {
     const diff = await openFromMenu(page, "diff", "Diff");
     const closeDiff = diff.getByRole("button", { name: "Close", exact: true });
     await expect(closeDiff).toHaveCount(1);
-    const x = (await closeDiff.boundingBox())!;
-    const isPhone = page.viewportSize()!.width <= 700;
-    expect(x).toMatchObject({ width: 44, height: 44 });
-    expect(Math.round(page.viewportSize()!.width - x.x - x.width)).toBe(isPhone ? 4 : 18);
-    expect(Math.round(x.y)).toBe(isPhone ? 4 : 12);
+    const viewport = page.viewportSize()!;
+    const isPhone = viewport.width <= 700;
+    // Polled, because the sheet slides in.
+    await expect
+      .poll(async () => {
+        const x = (await closeDiff.boundingBox())!;
+        return {
+          width: Math.round(x.width),
+          height: Math.round(x.height),
+          right: Math.round(viewport.width - x.x - x.width),
+          top: Math.round(x.y),
+        };
+      })
+      .toEqual({ width: 44, height: 44, right: isPhone ? 4 : 18, top: isPhone ? 4 : 12 });
     await closeDiff.click();
     await expect(diff).toHaveCount(0);
 

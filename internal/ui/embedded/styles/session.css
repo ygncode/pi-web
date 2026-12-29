@@ -7156,6 +7156,7 @@
       .diff-files { padding: 0 10px 24px; }
       .diff-files-row { padding-left: calc(var(--depth) * 16px); }
       .diff-files-row.active { background: transparent; }
+      .diff-files-row.active :is(.diff-files-seen, .diff-files-mark) { color: var(--text-quiet); }
       .diff-files-open { gap: 9px; padding-left: 10px; }
       .diff-files-less { padding: 0 16px 0 10px; }
       .diff-submit { min-height: 46px; border-radius: 11px; }
