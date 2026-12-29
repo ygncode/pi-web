@@ -216,7 +216,7 @@ worker liveness, so backoff and silent tools remain protected from idle reaping.
 | `/compact` while the session is busy | 409 `{"error": "…", "reason": "running" \| "compacting" \| "external"}` |
 | RPC failure | 500 `{"error": "…"}` |
 
-When a send fails, the browser puts the text, images and quotes back in front of
+When a send fails and the message is not in the session or its queue either, the browser puts the text, images and quotes back in front of
 anything typed meanwhile. If the user has left the session by then, they wait there
 as a draft. Drafts are kept on the device, also while a message is on its way; see
 [Drafts](../architecture/frontend.md#drafts).

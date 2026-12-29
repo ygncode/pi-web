@@ -224,12 +224,22 @@ async function takeOverDrafts(owner, composer) {
   );
 }
 
+// Whether the text given back holds a message that may have arrived.
+function aboutReturned(owner, { onlyNew = false } = {}) {
+  let wasBeingSent = false;
+  for (const send of recordOf(owner).sends) {
+    if (send.isReturned && (send.isNew || !onlyNew)) wasBeingSent = true;
+    send.isNew = false;
+  }
+  return { wasBeingSent };
+}
+
 /** Puts `draft` in front of what the session's composer holds, open or not. */
 export function returnDraft(owner, draft) {
   if (!isEmpty(draft)) {
     const key = keyOf(owner);
     const composer = openComposers.get(key);
-    if (composer) composer.receive(draft);
+    if (composer) composer.receive(draft, aboutReturned(owner, { onlyNew: true }));
     else drafts.set(key, mergeDrafts(draft, drafts.get(key) || {}));
   }
   save(owner);
@@ -237,8 +247,8 @@ export function returnDraft(owner, draft) {
 
 /**
  * Registers the open composer. `read()` returns its content. `receive(draft, about)`
- * gets the kept draft now and any returned later; `about` is only there for one from
- * a window that is gone. `wasDelivered(sent)` says whether a message that was being
+ * gets the kept draft now and any returned later; `about` says whether it may have
+ * arrived, and how many images are missing. `wasDelivered(sent)` says whether a message that was being
  * sent then has arrived, see startSend().
  *
  * Call `changed(hasContent)` on every change, and `close()` while `read()` still works.
@@ -250,7 +260,7 @@ export function openDraft(owner, { read, receive, wasDelivered = () => false }) 
   openComposers.set(key, composer);
   const kept = drafts.get(key);
   drafts.delete(key);
-  if (kept) receive(kept);
+  if (kept) receive(kept, aboutReturned(owner));
   void takeOverDrafts(owner, composer);
   return {
     changed: (hasContent) => {
@@ -290,7 +300,7 @@ export function startSend(owner, draft, sent) {
   queueMicrotask(() => save(owner));
   return ({ mayHaveArrived = false } = {}) => {
     if (mayHaveArrived) {
-      send.isReturned = true;
+      send.isReturned = send.isNew = true;
       return;
     }
     record.sends.delete(send);

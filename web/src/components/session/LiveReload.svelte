@@ -163,6 +163,11 @@
       clearChatPreviewState(CHAT_PREVIEW_STATE, { keepAssistant: true });
       noteNewerContent();
     });
+    // Not sent after all: it must not look as if it were.
+    on(windowImpl, 'pi-chat-message-failed', ({ detail }) => {
+      clearChatPreviewState(CHAT_PREVIEW_STATE, { keepAssistant: detail.steer });
+      noteNewerContent();
+    });
     function finishChatPreview() {
       finishChatPreviewState(CHAT_PREVIEW_STATE);
     }

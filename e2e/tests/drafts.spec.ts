@@ -1,11 +1,19 @@
 import { readFileSync } from "node:fs";
-import { createServer, request as forward } from "node:http";
+import { createServer, request as forward, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
-import type { Page, Request } from "@playwright/test";
+import type { Locator, Page, Request } from "@playwright/test";
 import { test as base, expect, collapseScratchpad, isMobileLayout } from "../lib/test";
 import { hold } from "../lib/hold";
 import { killableApp, type KillableApp } from "../lib/killable-app";
+import {
+  addRemote,
+  removeTwoMachines,
+  seedSession,
+  signIn,
+  startTwoMachines,
+  type TwoMachines,
+} from "../lib/machines";
 import { buildSession, realWorkingDir, uniqueSessionName, writeIdleSession } from "../lib/sessions";
 
 // Unsent text is kept on the device. Tests with `app` kill the browser itself.
@@ -15,7 +23,40 @@ const PNG = Buffer.from(
   "base64",
 );
 
-const test = base.extend<{ app: KillableApp; newSession: () => string; answerless: string }>({
+/** Passes everything on to `target`; the answer to a message goes to `answerMessage`. */
+async function proxyFor(target: string, answerMessage: (answer: ServerResponse) => void) {
+  const { hostname, port } = new URL(target);
+  const proxy = createServer((incoming, answer) => {
+    const isMessage = incoming.method === "POST" && /^\/api\/chat(\/queue)?\?/.test(incoming.url!);
+    const { url: path, method, headers } = incoming;
+    const outgoing = forward({ hostname, port, path, method, headers }, (reply) => {
+      if (isMessage) {
+        reply.resume();
+        return answerMessage(answer);
+      }
+      answer.writeHead(reply.statusCode!, reply.headers);
+      reply.pipe(answer);
+    });
+    outgoing.on("error", () => answer.destroy());
+    answer.on("close", () => isMessage || outgoing.destroy());
+    incoming.pipe(outgoing);
+  });
+  await new Promise<void>((resolve) => proxy.listen(0, "127.0.0.1", resolve));
+  return {
+    address: `http://127.0.0.1:${(proxy.address() as AddressInfo).port}`,
+    close: () => {
+      proxy.closeAllConnections();
+      proxy.close();
+    },
+  };
+}
+
+const breakOff = (answer: ServerResponse) => {
+  answer.writeHead(202, { "Content-Type": "application/json", "Content-Length": "100" });
+  answer.write('{"ok":', () => answer.destroy());
+};
+
+const test = base.extend<{ app: KillableApp; newSession: () => string; answerless: string; breaking: string }>({
   app: async ({ playwright, browserName, contextOptions, baseURL }, use) => {
     const app = killableApp(playwright[browserName], {
       ...contextOptions,
@@ -25,26 +66,18 @@ const test = base.extend<{ app: KillableApp; newSession: () => string; answerles
     await use(app);
     await app.remove();
   },
-  // The address of a proxy that passes messages on and keeps their answers. Unlike with
-  // page.route(), the browser itself breaks the request off when the page goes away.
+  // Passes messages on and keeps their answers. Unlike with page.route(), the browser
+  // itself breaks the request off when the page goes away.
   answerless: async ({ baseURL }, use) => {
-    const { hostname, port } = new URL(baseURL!);
-    const proxy = createServer((incoming, answer) => {
-      const isMessage =
-        incoming.method === "POST" && /^\/api\/chat(\/queue)?\?/.test(incoming.url!);
-      const { url: path, method, headers } = incoming;
-      const outgoing = forward({ hostname, port, path, method, headers }, (reply) => {
-        if (isMessage) return void reply.resume();
-        answer.writeHead(reply.statusCode!, reply.headers);
-        reply.pipe(answer);
-      });
-      outgoing.on("error", () => answer.destroy());
-      answer.on("close", () => isMessage || outgoing.destroy());
-      incoming.pipe(outgoing);
-    });
-    await new Promise<void>((resolve) => proxy.listen(0, "127.0.0.1", resolve));
-    await use(`http://127.0.0.1:${(proxy.address() as AddressInfo).port}`);
-    proxy.closeAllConnections();
+    const proxy = await proxyFor(baseURL!, () => {});
+    await use(proxy.address);
+    proxy.close();
+  },
+  // Passes messages on, and breaks the connection in the middle of the answer. Not
+  // before it: browsers may then send the request again by themselves.
+  breaking: async ({ baseURL }, use) => {
+    const proxy = await proxyFor(baseURL!, breakOff);
+    await use(proxy.address);
     proxy.close();
   },
   newSession: async ({ sessionsDir }, use, testInfo) => {
@@ -68,7 +101,7 @@ test.use({ serviceWorkers: "block" });
 const url = (id: string) => `/session?id=${encodeURIComponent(id)}`;
 const draft = (page: Page) => page.locator("#pi-chat-message");
 const attachments = (page: Page) => page.locator(".pi-chat-attachment");
-const notice = (page: Page) => page.locator(".pi-chat-draft-notice");
+const notice = (within: Page | Locator) => within.locator(".pi-chat-draft-notice");
 const sendButton = (page: Page) => page.locator("#pi-chat-send");
 const isChat = (request: Request) =>
   request.method() === "POST" && new URL(request.url()).pathname === "/api/chat";
@@ -169,7 +202,7 @@ test.describe("a killed app", () => {
 
     page = await app.open(url(id));
     await expect(draft(page)).toHaveValue("never left");
-    await expect(notice(page)).toContainText("closed while sending");
+    await expect(notice(page)).toContainText("connection was lost");
     await expect(page.locator("#messages").getByText("Initial reply.")).toBeInViewport();
     await draft(page).fill("");
     await expect(notice(page)).toHaveCount(0);
@@ -298,21 +331,180 @@ test.describe("in one browser", () => {
     });
   }
 
-  test("a connection that breaks gives the text back at once", async ({ page, newSession }) => {
+  const attachImageAndQuote = async (page: Page) => {
+    await page
+      .locator("#pi-chat-images")
+      .setInputFiles({ name: "dot.png", mimeType: "image/png", buffer: PNG });
+    await page.evaluate(() =>
+      window.dispatchEvent(
+        new CustomEvent("pi-chat-attach-text", { detail: { original: "quoted line", note: "" } }),
+      ),
+    );
+    await expect(attachments(page)).toHaveCount(2);
+  };
+  const breakConnection = (page: Page, path: string) =>
+    page.route(
+      (address) => address.pathname === path,
+      (route) =>
+        route.request().method() === "POST" ? route.abort("connectionreset") : route.fallback(),
+    );
+  const messagesSaying = (sessionsDir: string, id: string, text: string) =>
+    inFile(sessionsDir, id)
+      .split("\n")
+      .filter((line) => line.includes('"role":"user"') && line.includes(text)).length;
+
+  test("a connection that breaks does not bring back what arrived", async ({
+    page,
+    newSession,
+    sessionsDir,
+    breaking,
+  }) => {
+    const id = newSession();
+    await page.goto(breaking + url(id));
+    await attachImageAndQuote(page);
+    await draft(page).fill("arrived\nall the same");
+    const sending = page.waitForRequest(isChat);
+    await sendButton(page).click();
+    await sending;
+    await expect(page.locator("#messages")).toContainText("Stub reply: > quoted line");
+    await expect(page.locator("#pi-chat-status")).toHaveText("idle");
+    await expectNothingComesBack(page, id);
+    expect(messagesSaying(sessionsDir, id, "arrived")).toBe(1);
+  });
+
+  test("a connection that breaks gives back what did not arrive, with a notice", async ({
+    page,
+    newSession,
+    sessionsDir,
+  }) => {
     const id = newSession();
     await page.goto(url(id));
     // As after a download: this fires, and the page stays.
     await page.evaluate(() => window.dispatchEvent(new Event("beforeunload")));
-    await page.route(
-      (address) => address.pathname === "/api/chat",
-      (route) => route.abort("connectionreset"),
-    );
+    await breakConnection(page, "/api/chat");
+    await attachImageAndQuote(page);
     await draft(page).fill("did not get through");
     await sendButton(page).click();
+    await expect(notice(page)).toContainText("connection was lost");
     await expect(draft(page)).toHaveValue("did not get through");
+    await expect(attachments(page)).toHaveCount(2);
+    // What it asks to check must not show the message as sent.
+    await expect(page.locator("#chat-pending-user, #chat-preview-stream")).toHaveCount(0);
+
     await page.reload();
     await expect(draft(page)).toHaveValue("did not get through");
-    await expect(notice(page)).toContainText("closed while sending");
+    await expect(attachments(page)).toHaveCount(2);
+    await expect(notice(page)).toContainText("connection was lost");
+
+    await page.unrouteAll();
+    await sendButton(page).click();
+    await expect(notice(page)).toHaveCount(0);
+    await expect(page.locator("#messages")).toContainText("Stub reply: > quoted line");
+    expect(messagesSaying(sessionsDir, id, "did not get through")).toBe(1);
+  });
+
+  test("a refused message comes back without the notice", async ({ page, newSession }) => {
+    await page.goto(url(newSession()));
+    await page.route(
+      (address) => address.pathname === "/api/chat",
+      (route) => route.fulfill({ status: 500, json: { error: "no room" } }),
+    );
+    await draft(page).fill("refused");
+    await sendButton(page).click();
+    await expect(draft(page)).toHaveValue("refused");
+    await expect(notice(page)).toHaveCount(0);
+  });
+
+  test("a connection that breaks while queueing", async ({
+    page,
+    newSession,
+    breaking,
+    baseURL,
+  }) => {
+    const id = newSession();
+    await page.request.post(`${baseURL}/api/chat?id=${id}`, {
+      multipart: { message: "long work [[slow:30000]]" },
+    });
+    await page.goto(breaking + url(id));
+    await expect(page.locator("#pi-chat-cancel")).toBeVisible();
+    await draft(page).fill("queued all the same");
+    const queueing = page.waitForRequest(
+      (request) => request.method() === "POST" && request.url().includes("/api/chat/queue"),
+    );
+    await sendButton(page).click();
+    await queueing;
+    await expect(page.locator(".pi-queue-item")).toHaveText(/queued all the same/);
+    await expectNothingComesBack(page, id);
+
+    await breakConnection(page, "/api/chat/queue");
+    await page.route(
+      (address) => address.pathname === "/api/worker-status",
+      (route) => route.fulfill({ json: { state: "idle" } }),
+    );
+    await draft(page).fill("not queued");
+    await page.locator("#pi-chat-composer").evaluate((form: HTMLFormElement) => {
+      form.requestSubmit();
+    });
+    await expect(notice(page)).toContainText("connection was lost");
+    await expect(draft(page)).toHaveValue("not queued");
+  });
+
+  test("another machine that drops out after it got the message", async ({ page }, testInfo) => {
+    const id = "far-away.jsonl";
+    let machines: TwoMachines | undefined;
+    let proxy: Awaited<ReturnType<typeof proxyFor>> | undefined;
+    try {
+      const cwd = realWorkingDir();
+      machines = await startTwoMachines(`dropped-${testInfo.workerIndex}`, {
+        remote: (sessionsDir) => seedSession(sessionsDir, id, cwd, "On the other machine"),
+      });
+      const { hub, remote } = machines;
+      // To the hub this looks like a machine that is gone.
+      proxy = await proxyFor(remote.baseURL, (answer) => answer.destroy());
+      const machineId = await addRemote({ hub, remote: { ...remote, baseURL: proxy.address } });
+      await signIn(page, hub);
+      await page.goto(`${hub.baseURL}/m/${machineId}/session?id=${id}`);
+      await draft(page).fill("got there");
+      const answered = page.waitForResponse((response) => response.url().includes("/api/chat?"));
+      await sendButton(page).click();
+      expect((await answered).status()).toBe(502);
+      await expect(page.locator("#messages")).toContainText("Stub reply: got there");
+      await expect(page.locator("#pi-chat-status")).toHaveText("idle");
+      await expectNothingComesBack(page, id);
+
+      await breakConnection(page, `/m/${machineId}/api/chat`);
+      await draft(page).fill("lost on the way");
+      await sendButton(page).click();
+      await expect(notice(page)).toContainText("connection was lost");
+      await expect(draft(page)).toHaveValue("lost on the way");
+    } finally {
+      proxy?.close();
+      await removeTwoMachines(machines);
+    }
+  });
+
+  test("a connection that breaks in the btw window", async ({ page, newSession, breaking }) => {
+    const id = newSession();
+    await page.goto(breaking + url(id));
+    test.skip(await isMobileLayout(page), "the btw window is made for desktop layouts");
+    await page.locator("#pi-btw-button").click();
+    const btw = page.locator(".pi-btw-window");
+    const input = page.locator("#pi-btw-input");
+    await input.fill("asked and answered");
+    await page.locator("#pi-btw-send").click();
+    await expect(btw).toContainText("Stub reply: asked and answered");
+    await expect.poll(() => stored(page, `btw:${id}`)).toEqual([]);
+    await expect(input).toHaveValue("");
+    await expect(notice(btw)).toHaveCount(0);
+
+    await breakConnection(page, "/api/chat");
+    await expect(page.locator("#pi-btw-send")).not.toHaveClass(/cancel/);
+    await input.fill("not asked");
+    await page.locator("#pi-btw-send").click();
+    await expect(notice(btw)).toContainText("connection was lost");
+    await expect(input).toHaveValue("not asked");
+    await input.fill("");
+    await expect(notice(btw)).toHaveCount(0);
   });
 
   test("a reload right after the last key keeps the text", async ({ page, newSession }) => {

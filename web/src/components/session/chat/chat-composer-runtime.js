@@ -25,7 +25,8 @@ import { navigateInitialChatLeaf } from './initial-navigation.js';
 import { ChatToolbarState } from './chat-toolbar-state.svelte.js';
 import { addDraftToComposer, openDraft, returnDraft, startSend } from './draft-store.js';
 import { setupChatSubmission } from './chat-submit.js';
-import { isSameMessage, setupSteerQueue, wasSaid } from './steer-queue.js';
+import { wasDelivered } from './message-delivery.js';
+import { isSameMessage, setupSteerQueue } from './steer-queue.js';
 import { QueueStore } from './queue-store.svelte.js';
 import { createChatSelectorLoaders } from './selector-loaders.js';
 import { showToast } from '../../../shared/toast.js';
@@ -228,17 +229,20 @@ export function runChatComposer({
           );
         }
       },
-      // In the chat since then, or in the queue.
-      wasDelivered: async (sent) => {
-        if (wasSaid(liveEntries(), sent)) return true;
-        const queue = await queueApi?.list().catch(() => null);
-        if (queue?.items?.some((item) => isSameMessage(item.message, sent.message))) return true;
-        // The queue may have handed it to pi just now.
-        return wasSaid(liveEntries(), sent);
-      },
+      wasDelivered: (sent) => hasArrived(sent),
+    });
+    const hasArrived = (sent) => wasDelivered(sent, { machineId, findSessionId: () => sessionId });
+    const describeSend = (message) => ({
+      message,
+      lastEntryId: liveEntries().at(-1)?.id,
+      pending: queueStore.items.filter((item) => isSameMessage(item.text, message)).length,
     });
     const startSendingDraft = (sending, message) =>
-      startSend(draftOwner, sending, { message, lastEntryId: liveEntries().at(-1)?.id });
+      startSend(draftOwner, sending, describeSend(message));
+    const trackDelivery = (message) => {
+      const sent = describeSend(message);
+      return () => hasArrived(sent);
+    };
     disposers.push(() => {
       draft.close();
       attachments.dispose();
@@ -277,6 +281,7 @@ export function runChatComposer({
       onReloaded: () => _slashSelectorApi?.forgetCommands?.(),
       queueDraft: () => steerQueue?.enqueueFromComposer(),
       startSend: startSendingDraft,
+      trackDelivery,
       returnDraft: (unsent) => returnDraft(draftOwner, unsent),
       FormDataImpl: FormData,
       CustomEventImpl: CustomEvent,
@@ -302,6 +307,7 @@ export function runChatComposer({
       getLiveEntries,
       compactBlocked: () => compaction?.blockedMessage || '',
       startSend: startSendingDraft,
+      trackDelivery,
       returnDraft: (unsent) => returnDraft(draftOwner, unsent),
     });
     disposers.push(steerQueue.dispose);

@@ -501,7 +501,7 @@ export default {
     'Nakapila: ipapadala ang mensahe mo kapag natapos ang pag-compact.',
   'composer.pathCopied': 'Nakopya ang path',
   'composer.draftWasBeingSent':
-    'Nagsara ang app habang ipinapadala ang mensaheng ito. Tiyaking hindi ito nakarating bago mo ito ipadala muli.',
+    'Naputol ang koneksyon habang ipinapadala ang mensaheng ito. Tiyaking hindi ito nakarating bago mo ito ipadala muli.',
   'composer.draftImagesLost': 'Mga larawang hindi napanatili: {count}. Ilakip muli ang mga ito.',
 
   // ── Settings ──

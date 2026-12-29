@@ -1,6 +1,7 @@
 import { showToast } from '../../../shared/toast.js';
 import { t } from '../../../shared/i18n.js';
 import { addDraftToComposer } from './draft-store.js';
+import { isRefusal } from './message-delivery.js';
 import { COMPACTING_STATUS_CLASS } from './chat-toolbar-state.svelte.js';
 import { isReloadCommand, parseCompactCommand } from './slash-command.js';
 
@@ -27,6 +28,8 @@ export function setupChatSubmission({
   notify = (message) => showToast(message, { duration: 4000 }),
   // Keeps the draft in case the app dies before the answer, see draft-store.js.
   startSend = () => () => {},
+  // Finds out whether a message without an answer arrived, see message-delivery.js.
+  trackDelivery = () => async () => false,
   // Takes back a draft that was not sent, also after this composer is gone.
   returnDraft = (draft) =>
     addDraftToComposer(draft, { textarea, attachments, autoResizeTextarea, updateSendEnabled }),
@@ -68,11 +71,11 @@ export function setupChatSubmission({
 
   // Every send from this page goes through here: the composer, "send now" on
   // a queued row, and question answers.
-  // `onNoAnswer` is called when it failed but may have reached the server.
+  // `onNoAnswer` is called when nobody can tell whether it reached the server.
   async function sendChatMessage(
     message,
     files = attachments.files(),
-    { onNoAnswer = () => {} } = {},
+    { onNoAnswer = () => notify(t('composer.draftWasBeingSent')) } = {},
   ) {
     if (!message && files.length === 0) {
       setStatus('message or image required', 'error');
@@ -101,7 +104,9 @@ export function setupChatSubmission({
     setStatus('sending', 'running');
     // "/reload" is not a message either: the server starts pi again.
     const reload = isReloadCommand(message);
-    if (!heldForCompaction && !reload && !disposed) {
+    const showsAsSent = !heldForCompaction && !reload && !disposed;
+    const hasArrived = trackDelivery(message);
+    if (showsAsSent) {
       windowImpl.dispatchEvent(
         new CustomEventImpl('pi-chat-message-sent', { detail: { message, steer } }),
       );
@@ -110,7 +115,7 @@ export function setupChatSubmission({
     try {
       const response = await chatApi.sendChat(sessionId, body);
       const data = await response.json();
-      isRefused = !response.ok;
+      isRefused = isRefusal(response, data);
       if (reload && response.status === 409) {
         notify(t('composer.reloadBlocked'));
         void refreshWorkerStatus();
@@ -138,7 +143,16 @@ export function setupChatSubmission({
       }
       return true;
     } catch (error) {
+      if (!isRefused && (await hasArrived())) {
+        void refreshWorkerStatus();
+        return true;
+      }
       setStatus(error.message || String(error), 'error');
+      if (showsAsSent && !disposed) {
+        windowImpl.dispatchEvent(
+          new CustomEventImpl('pi-chat-message-failed', { detail: { message, steer } }),
+        );
+      }
       if (!isRefused) onNoAnswer();
       return false;
     } finally {

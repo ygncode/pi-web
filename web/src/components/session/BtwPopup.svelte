@@ -22,7 +22,8 @@
     setupBtwSessionEvents,
   } from './btw-events.js';
   import { openDraft, returnDraft, startSend } from './chat/draft-store.js';
-  import { wasSaid } from './chat/steer-queue.js';
+  import DraftNotice from './chat/DraftNotice.svelte';
+  import { isRefusal, wasDelivered } from './chat/message-delivery.js';
   import { btwContentText, createBtwMarkdownRenderer, renderBtwEntryParts } from './btw-render.js';
 
   const props = $props();
@@ -44,6 +45,7 @@
   let sessionId = $state('');
   let spinnerChar = $state('');
   let spinnerStyle = $state('');
+  let draftNotices = $state([]);
 
   let winEl, headerEl, bodyEl, inputEl;
   // Non-reactive runtime handles.
@@ -244,13 +246,16 @@
     const message = inputEl ? inputEl.value.trim() : '';
     if (!message) return;
     const unsent = { text: message };
-    const endSend = startSend(draftOwner(), unsent, { message, lastEntryId: entries.at(-1)?.id });
+    const sent = { message, lastEntryId: entries.at(-1)?.id };
+    const endSend = startSend(draftOwner(), unsent, sent);
+    let targetId = sessionId;
     let isRefused = false;
     inputEl.value = '';
+    draftNotices = [];
     pendingUser = message;
     lastSentAt = Date.now();
     try {
-      const targetId = sessionId || (await createSession());
+      targetId ||= await createSession();
       // createSession() runs setSession() which clears optimistic state; re-show.
       pendingUser = message;
       setRunning(true);
@@ -261,7 +266,7 @@
         body,
       });
       const data = await resp.json().catch(() => ({}));
-      isRefused = !resp.ok;
+      isRefused = isRefusal(resp, data);
       if (!resp.ok) throw new Error(data.error || 'chat request failed');
       if (data.status === 'reloaded') {
         // "/reload" is not a message, so no reply follows.
@@ -270,11 +275,29 @@
       }
       endSend();
     } catch {
+      const findSessionId = async () => targetId;
+      const mayHaveArrived = !!targetId && !isRefused;
+      if (mayHaveArrived && (await wasDelivered(sent, { machineId, findSessionId }))) {
+        endSend();
+        if (!disposed) loadTranscript();
+        return;
+      }
       pendingUser = null;
       setRunning(false);
-      endSend({ mayHaveArrived: !isRefused });
+      endSend({ mayHaveArrived });
       returnDraft(draftOwner(), unsent);
     }
+  }
+
+  function onInput() {
+    const hasContent = !!inputEl.value.trim();
+    if (!hasContent) draftNotices = [];
+    draft?.changed(hasContent);
+  }
+  async function findBtwSession() {
+    const response = await doFetch('/api/btw?parent=' + encodeURIComponent(parentTopic()));
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return (await response.json()).sessionId;
   }
 
   // ── open / close ──
@@ -358,20 +381,11 @@
     const input = inputEl;
     draft = openDraft(draftOwner(), {
       read: () => ({ text: input.value }),
-      receive: ({ text }) => {
+      receive: ({ text }, { wasBeingSent = false } = {}) => {
         input.value = [text, input.value].filter(Boolean).join(' ').replace(/\n+/g, ' ');
+        if (wasBeingSent) draftNotices = [t('composer.draftWasBeingSent')];
       },
-      wasDelivered: async (sent) => {
-        const get = (path) => doFetch(path).then((r) => (r.ok ? r.json() : {}));
-        try {
-          const btw = await get('/api/btw?parent=' + encodeURIComponent(parentTopic()));
-          if (!btw.sessionId) return false;
-          const session = await get('/api/session?id=' + encodeURIComponent(btw.sessionId));
-          return wasSaid(session.entries || [], sent);
-        } catch {
-          return false;
-        }
-      },
+      wasDelivered: (sent) => wasDelivered(sent, { machineId, findSessionId: findBtwSession }),
     });
     const onBodyScroll = () => {
       nearBottom = atBottom();
@@ -465,6 +479,7 @@
       {/if}
     {/if}
   </div>
+  <DraftNotice notices={draftNotices} />
   <form class="pi-btw-input-row" id="pi-btw-form" onsubmit={onSubmit}>
     <input
       type="text"
@@ -473,7 +488,7 @@
       placeholder={t('btw.inputPlaceholder')}
       autocomplete="off"
       bind:this={inputEl}
-      oninput={() => draft?.changed(!!inputEl.value.trim())}
+      oninput={onInput}
     />
     <button
       type="button"
