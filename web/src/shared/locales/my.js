@@ -735,6 +735,32 @@ export default {
   'settings.catSleep': 'အိပ်ရန် သတိပေးချက် (မိနစ်)',
   'settings.catSleepHint': 'အိပ်ငိုက်နေသော ကြောင် လော့ခ်မချမီ မည်မျှကြာ ဆက်နေသည်။',
 
+  'previews.title': 'အစမ်းကြည့်ရှုမှု',
+  'previews.name': 'လည်ပတ်နေသော အက်ပ်များကို အစမ်းကြည့်ရှုခြင်း',
+  'previews.hint':
+    'Dev server ကဲ့သို့ pi-web နှင့် ကွန်ပျူတာတစ်လုံးတည်းတွင် လည်ပတ်နေသော အက်ပ်ကို သင့်ဘရောက်ဇာတွင် ဖွင့်ပါ။',
+  'previews.access':
+    'သင့်စက်ပစ္စည်းအားလုံးတွင် ဖွင့်နိုင်သော်လည်း သင့် Tailscale ကွန်ရက်အတွင်း၌သာ ဖြစ်ပြီး pi-web သို့ လက်မှတ်ထိုးဝင်ထားမှသာ ဖွင့်နိုင်သည်။',
+  'previews.localOnly':
+    'ထိုကွန်ပျူတာတွင်သာ ဖွင့်နိုင်သည်။ သင့်အခြားစက်ပစ္စည်းများအတွက် Tailscale နှင့် access token လိုအပ်သည်။',
+  'previews.openNow': 'ယခု ဖွင့်ထားသည်များ',
+  'previews.empty': 'အစမ်းကြည့်ရှုမှု မရှိသေးပါ။ သင့်အက်ပ် လည်ပတ်နေသော port ကို ထည့်ပါ။',
+  'previews.port': 'ပေါ့တ်',
+  'previews.add': 'ထည့်ရန်',
+  'previews.untitled': 'Port {port} ရှိ အက်ပ်',
+  'previews.running': 'Port {port} တွင် လည်ပတ်နေသည်',
+  'previews.stopped': 'လည်ပတ်မနေပါ၊ port {port}',
+  'previews.open': 'ဖွင့်ရန်',
+  'previews.openNamed': '{name} ကို ဖွင့်ရန်',
+  'previews.close': 'ပိတ်ရန်',
+  'previews.closeNamed': '{name} ကို ပိတ်ရန်',
+  'previews.closeAll': 'အားလုံး ပိတ်ရန်',
+  'previews.errorOff': 'အစမ်းကြည့်ရှုမှုများကို ပိတ်ထားသည်။',
+  'previews.errorBadPort': '1 နှင့် 65535 ကြားရှိ port တစ်ခုကို ထည့်ပါ။',
+  'previews.errorOwnPort': 'ဤ port သည် pi-web ၏ port ဖြစ်သည်။ သင့်အက်ပ်၏ port ကို ထည့်ပါ။',
+  'previews.errorNoPort': 'ဖွင့်ထားသော အစမ်းကြည့်ရှုမှုများ များလွန်းနေသည်။ တစ်ခုကို အရင်ပိတ်ပါ။',
+  'previews.errorAddress': 'Tailscale က ဤအက်ပ်အတွက် လိပ်စာ မပေးနိုင်ခဲ့ပါ- {error}',
+
   'settings.mcpServers': 'MCP ဆာဗာများ',
   'settings.mcpIntro':
     'Model Context Protocol ဆာဗာများသည် pi ကို အပိုကိရိယာများ ပေးသည်။ ၎င်းတို့သည် သင့် user-level ဆာဗာများဖြစ်ပြီး ပရောဂျက်တိုင်းတွင် ရနိုင်သည်။',

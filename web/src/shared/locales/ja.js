@@ -727,6 +727,33 @@ export default {
   'settings.catSleep': '睡眠リマインダー（分）',
   'settings.catSleepHint': '眠そうなネコがロックするまで留まる時間。',
 
+  'previews.title': 'プレビュー',
+  'previews.name': '実行中のアプリのプレビュー',
+  'previews.hint':
+    '開発サーバーなど、pi-web と同じコンピューターで動作しているアプリをブラウザで開きます。',
+  'previews.access':
+    'お使いのすべてのデバイスで開けますが、Tailscale ネットワーク内で、かつ pi-web にサインインしている場合に限られます。',
+  'previews.localOnly':
+    'そのコンピューターでのみ開けます。他のデバイスで開くには、Tailscale とアクセストークンが必要です。',
+  'previews.openNow': '現在開いているプレビュー',
+  'previews.empty': 'プレビューはまだありません。アプリが動作しているポートを入力してください。',
+  'previews.port': 'ポート',
+  'previews.add': '追加',
+  'previews.untitled': 'ポート {port} のアプリ',
+  'previews.running': 'ポート {port} で実行中',
+  'previews.stopped': '停止中、ポート {port}',
+  'previews.open': '開く',
+  'previews.openNamed': '{name} を開く',
+  'previews.close': '閉じる',
+  'previews.closeNamed': '{name} を閉じる',
+  'previews.closeAll': 'すべて閉じる',
+  'previews.errorOff': 'プレビューはオフになっています。',
+  'previews.errorBadPort': '1 から 65535 までのポートを入力してください。',
+  'previews.errorOwnPort':
+    'このポートは pi-web が使用しています。アプリのポートを入力してください。',
+  'previews.errorNoPort': '開いているプレビューが多すぎます。先にいずれかを閉じてください。',
+  'previews.errorAddress': 'Tailscale がこのアプリにアドレスを割り当てられませんでした: {error}',
+
   'settings.mcpServers': 'MCP サーバー',
   'settings.mcpIntro':
     'Model Context Protocol サーバーは pi に追加のツールを提供します。これらはユーザーレベルのサーバーで、すべてのプロジェクトで利用できます。',

@@ -139,6 +139,8 @@ or conflicting cases across every project:
 - `drafts.spec.ts` tests the btw window and the sidebar's delete on desktop layouts.
 - `sign-in.spec.ts` runs on every project, on its own server with a token, next to a
   second program on the same hostname that records the cookies it receives.
+- `previews.spec.ts` starts a small app and its own pi-web, whose previews listen 5 to
+  104 ports above it. It never uses Tailscale, because test servers run with `-host`.
 - `session-delete-confirm.spec.ts` drives the sidebar row menu on desktop
   layouts only; the mobile drawer uses the same components.
 
@@ -154,6 +156,8 @@ Each intentional skip carries a reason string, visible with
 3. Reserves a free port (`reservePort()`) and starts `pi-web -host 127.0.0.1` (the `-host` flag skips
    Tailscale auto-serve; auth is disabled).
 4. Prepends `e2e/lib/stub-pi/` to `PATH` so chat spawns the stub, never real pi.
+   Its `tailscale` keeps test servers away from the real one. It only answers
+   `serve status --json`, with `STUB_TAILSCALE_SERVE`.
 5. Writes `{ baseURL, sessionsDir, agentDir, pid }` to `e2e/.tmp/server.json`.
 
 The base fixture in `e2e/lib/test.ts` reads that file to set each test's

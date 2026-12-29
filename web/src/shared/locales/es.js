@@ -731,6 +731,33 @@ export default {
   'settings.catSleep': 'Recordatorio de sueño (minutos)',
   'settings.catSleepHint': 'Cuánto tiempo permanece el gato somnoliento antes de bloquear.',
 
+  'previews.title': 'Vista previa',
+  'previews.name': 'Vista previa de aplicaciones en ejecución',
+  'previews.hint':
+    'Abre en tu navegador una aplicación que se ejecuta en el mismo equipo que pi-web, como un servidor de desarrollo.',
+  'previews.access':
+    'Se abre en todos tus dispositivos, pero solo dentro de tu red de Tailscale y solo si has iniciado sesión en pi-web.',
+  'previews.localOnly':
+    'Se abre solo en ese equipo. Tus otros dispositivos necesitan Tailscale y un token de acceso.',
+  'previews.openNow': 'Abiertas ahora',
+  'previews.empty':
+    'Aún no hay vistas previas. Introduce el puerto en el que se ejecuta tu aplicación.',
+  'previews.port': 'Puerto',
+  'previews.add': 'Añadir',
+  'previews.untitled': 'Aplicación en el puerto {port}',
+  'previews.running': 'En ejecución en el puerto {port}',
+  'previews.stopped': 'No está en ejecución, puerto {port}',
+  'previews.open': 'Abrir',
+  'previews.openNamed': 'Abrir {name}',
+  'previews.close': 'Cerrar',
+  'previews.closeNamed': 'Cerrar {name}',
+  'previews.closeAll': 'Cerrar todas',
+  'previews.errorOff': 'Las vistas previas están desactivadas.',
+  'previews.errorBadPort': 'Introduce un puerto entre 1 y 65535.',
+  'previews.errorOwnPort': 'Este puerto pertenece a pi-web. Introduce el puerto de tu aplicación.',
+  'previews.errorNoPort': 'Hay demasiadas vistas previas abiertas. Cierra una primero.',
+  'previews.errorAddress': 'Tailscale no pudo asignar una dirección a esta aplicación: {error}',
+
   'settings.mcpServers': 'Servidores MCP',
   'settings.mcpIntro':
     'Los servidores del Model Context Protocol dan a pi herramientas adicionales. Son tus servidores a nivel de usuario, disponibles en todos los proyectos.',

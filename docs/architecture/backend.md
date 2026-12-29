@@ -14,7 +14,9 @@ pi-web/
 │   ├── app/
 │   │   ├── app.go              # CLI flags, dependency wiring, HTTP mux setup
 │   │   ├── network.go          # Bind host / loopback helpers
+│   │   ├── previews.go         # Ports and Tailscale addresses of previews
 │   │   ├── tailscale.go        # Tailscale Serve detection/configuration
+│   │   ├── tailscale_leftover.go # Start message about addresses that lead to a pi-web without a token
 │   │   ├── models_cache.go     # Process-wide coalesced cache for model list
 │   │   ├── browser.go          # Open the default browser at startup
 │   │   ├── sounds.go           # Seed default notification sounds into the agent dir
@@ -50,6 +52,10 @@ pi-web/
 │   │   ├── update.go           # The requests an update sends to a machine
 │   │   ├── events.go           # Reads a machine's __all__ events, reconnecting
 │   │   └── proxy.go            # Forwards allowed paths to a machine
+│   ├── preview/                # Running apps in the browser, each on a port of its own
+│   │   ├── manager.go          # Which previews are open; previews.json
+│   │   ├── proxy.go            # Passes one app through, without pi-web's credentials
+│   │   └── signin.go           # Asks auth.Middleware who may open one
 │   ├── render/
 │   │   ├── assets.go           # Vite manifest parsing helpers
 │   │   └── json.go             # WriteJSON / WriteJSONError helpers
@@ -95,6 +101,7 @@ pi-web/
 │   │   ├── metrics.go          # /metrics + /api/metrics + pprof registration (gopsutil sampler)
 │   │   ├── scratchpad.go       # Per-project scratchpad get/save (SQLite)
 │   │   ├── annotations.go      # Per-session review annotations: list/create/delete + SSE snapshot (SQLite)
+│   │   ├── previews.go         # /api/previews: list, switch, open and close previews of running apps
 │   │   ├── projects.go         # Project visibility prefs: list/toggle/register + index filtering (SQLite)
 │   │   ├── archive.go          # /api/archive: archive/unarchive/delete sessions or whole projects (moves files between sessions/ and archives/)
 │   │   ├── sound.go            # /api/sounds + /sounds/ asset serving
@@ -349,6 +356,7 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/api/default-model` | GET/POST | `handleGetDefaultModel` / `handleSaveDefaultModel` | The model and thinking level pi starts new sessions with, in `<agentDir>/settings.json`: `{provider, modelId, thinkingLevel}`, `''` for what is not set. See [Default model](#default-model) |
 | `/api/mcp-servers` | GET/POST | `handleGetMcpServers` / `handleUpdateMcpServers` | List and edit the user-level MCP servers in `<agentDir>/mcp.json`, the file pi reads. POST `{action: save\|remove\|set-enabled}`. See [MCP servers](#mcp-servers) |
 | `/api/machines` | GET/POST/DELETE | `handleMachines` | List the hub's machines with their status, add or update one, remove one. Tokens are never returned. See [machines.md](machines.md) |
+| `/api/previews` | GET/POST | `handleGetPreviews` / `handleUpdatePreviews` | Previews of apps running on this computer: list them, switch the feature, open or close one, close all. Not on a headless pi-web. See [previews.md](../sequence-flows/previews.md) |
 | `/api/machines/test` | POST | `handleTestMachine` | Check a URL and token without saving them |
 | `/api/machines/events` | GET | `handleMachineEvents` | SSE stream with the `__all__` events of this pi-web and all its machines; `?page=<id>` names the page's own machine. See [machines.md](machines.md#backend) |
 | `/api/machines/versions` | GET/POST | `handleMachineVersions` | The version of this pi-web and every machine, and the sessions a restart would stop; POST looks for a new release first. See [machines.md](machines.md#updates) |
@@ -417,6 +425,10 @@ shared cached session is never mutated.
 Request ──▶ auth.Wrap(handler)
                 │
                 ▼
+   without a token: passed on by
+   a proxy, or unknown Host? → 403
+                │
+                ▼
       unsafe browser method?
                 │
        Origin host must match
@@ -476,6 +488,24 @@ would silently widen a loopback-only deployment into unauthenticated tailnet-wid
 access to the agent — defeating the same non-loopback token guard enforced at
 startup. When no token is set, startup skips Serve and stays loopback-only; the
 discovered Tailscale hostname is added to the allowlist only alongside a token.
+
+**The published address outlives pi-web.** Tailscale keeps a Serve rule after a stop,
+a crash or a reboot, so a later start without a token still receives what arrives
+there. The `Host` check does not stop that: Serve passes on the `Host` the client
+sent, which may be `localhost`. So without a token, `Wrap` refuses every request with
+`X-Forwarded-For`, `X-Forwarded-Host`, `X-Forwarded-Proto` or `Forwarded`. Serve sets
+the first one itself, and a client cannot make it leave that out. This needs no
+clean-up and no record of what was published, and also covers rules the user made.
+Another proxy in front of a pi-web without a token is refused too.
+
+- `--insecure` turns this off, like the `Host` check.
+- A raw TCP forward (`tailscale serve --tcp`) adds no headers and cannot be
+  recognized. pi-web never makes one.
+- pi-web does not take its address back when it stops. A restart and an update stop
+  it with the same signal, and would make the address disappear for a moment.
+- pi-web changes no rule without a token, because its own looks the same as one the
+  user made. `tailscaleWithoutToken` names what leads here in the log at start, with
+  the command that removes it, and warns when it is open (the first two cases).
 
 JSON handlers share `decodeJSONBody`, which caps request bodies at 2 MiB,
 rejects multiple JSON values, and rejects an explicit media type other than
