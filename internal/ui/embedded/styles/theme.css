@@ -44,6 +44,10 @@
      */
     --chrome-bg: color-mix(in srgb, var(--body-bg) 90%, #000);
     --input-bg: color-mix(in srgb, var(--body-bg) 86%, #fff);
+
+    /* The sheet that code lies on, and the only kind of line on it. */
+    --sheet-bg: color-mix(in srgb, var(--body-bg) 97%, #fff);
+    --sheet-line: color-mix(in srgb, var(--text) 9%, transparent);
 }
 
 :root,
@@ -154,6 +158,7 @@
     --accent: #496f69;
     --border-accent: #496f69;
     --danger: #b23b42;
+    --sheet-bg: color-mix(in srgb, var(--body-bg) 25%, #fff);
 
     --pi-menu-bg: var(--surface);
     --pi-menu-border: var(--dim);

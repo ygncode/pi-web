@@ -229,6 +229,73 @@ test.describe("diff review modal", () => {
     await expect.poll(colorScheme).toBe("light");
   });
 
+  test("the code has the colors of every theme and stays readable", async ({
+    page,
+    sessionsDir,
+  }, testInfo) => {
+    const repo = gitRepoWithChanges();
+    writeFileSync(
+      join(repo, "code.js"),
+      "// A comment\nexport function add(a, b = 2) {\n  return `${a}` + 'text' + b;\n}\n",
+    );
+    const { entries } = buildSession({ cwd: repo });
+    const name = uniqueSessionName(testInfo, "diffcolors");
+    writeSession(sessionsDir, name, entries);
+    await page.goto(`/session?id=${encodeURIComponent(name)}`);
+    await openDiffModal(page);
+    await page.locator('.diff-files-open[title="code.js"]').click();
+    const code = page.locator(".diff-codeview diffs-container");
+    await expect(code.getByText("export", { exact: true })).toBeVisible();
+    for (const theme of ["christmas-2026", "2027-new-year"]) {
+      await page.addStyleTag({ url: `/themes/${theme}.css` });
+    }
+
+    const measured = await code.evaluate((host) => {
+      const canvas = document.createElement("canvas").getContext("2d")!;
+      const rgb = (color: string) => {
+        canvas.fillStyle = color;
+        canvas.fillRect(0, 0, 1, 1);
+        return [...canvas.getImageData(0, 0, 1, 1).data].slice(0, 3);
+      };
+      const luminance = (color: string) => {
+        const [r, g, b] = rgb(color).map((value) => {
+          const channel = value / 255;
+          return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const shown = document.documentElement.dataset.theme;
+      const themes = ["dark", "light", "nord", "dracula", "christmas-2026", "2027-new-year"];
+      const result = themes.map((theme) => {
+        document.documentElement.dataset.theme = theme;
+        const lines = [...host.shadowRoot!.querySelectorAll("[data-line]")];
+        const contrasts = lines.flatMap((line) => {
+          const back = luminance(getComputedStyle(line).backgroundColor);
+          return [...line.querySelectorAll("span")].map((span) => {
+            const front = luminance(getComputedStyle(span).color);
+            return (Math.max(front, back) + 0.05) / (Math.min(front, back) + 0.05);
+          });
+        });
+        const pane = document.querySelector(".diff-codeview")!;
+        return {
+          theme,
+          count: contrasts.length,
+          lowest: Math.min(...contrasts),
+          code: rgb(getComputedStyle(host).backgroundColor).join(),
+          pane: rgb(getComputedStyle(pane).backgroundColor).join(),
+        };
+      });
+      document.documentElement.dataset.theme = shown;
+      return result;
+    });
+    for (const { count, code, pane } of measured) {
+      expect(count).toBeGreaterThan(10);
+      expect(code).toBe(pane);
+    }
+    expect(measured.filter(({ lowest }) => lowest < 4.5)).toEqual([]);
+    expect(new Set(measured.map(({ code }) => code)).size).toBe(6);
+  });
+
   test("collapses and expands a single file via its header chevron", async ({
     page,
     sessionsDir,

@@ -128,6 +128,8 @@ Every component (the index list cards, sidebar tree, chat bubbles, buttons, and 
 - `--body-bg`: Main screen canvas background.
 - `--surface`: Background of primary cards, panels, and sheets.
 - `--surface-2`: Hovers, action lists, active states.
+- `--sheet-bg`: The sheet that code in the diff lies on, a touch lighter than `--body-bg`. It follows `--body-bg`, so a theme need not set it.
+- `--sheet-line`: The quiet line on that sheet, for example between the two columns of a diff.
 - `--text`: High-contrast body and title copy.
 - `--text-soft`: Lower contrast descriptive labels.
 - `--muted`: Extremely low-emphasis metadata. Too pale for names people have to read: inactive sidebar tabs mix in 30% `--text`.

@@ -34,6 +34,13 @@
     deleteReviewComment,
   } from '../../session/chat/diff-api.js';
   import { buildReviewPrompt } from '../../session/chat/diff-review.js';
+  import {
+    diffCSS,
+    diffItemMetrics,
+    diffLayout,
+    diffTheme,
+    registerDiffTheme,
+  } from '../../session/chat/diff-theme.js';
   import { diffExcerpt } from '../../session/chat/diff-explain.js';
   import { listDiffFiles, loadSeen, saveSeen } from '../../session/chat/diff-files.js';
 
@@ -144,8 +151,10 @@
     const phone = window.matchMedia(PHONE_QUERY);
     const sync = () => {
       const wasMobile = isMobile;
+      const wasPaneHidden = isPaneHidden();
       isMobile = mobile.matches;
       isPhone = phone.matches;
+      if (wasPaneHidden !== isPaneHidden()) tick().then(() => codeView && showItems());
       if (isMobile === wasMobile) return;
       // A turned iPad: the comment box moves between the diff and the screen.
       hideMobileComposeSheet();
@@ -314,12 +323,17 @@
 
   function buildCodeView() {
     const { CodeView } = diffsMod;
+    registerDiffTheme(diffsMod);
     codeViewOptions = {
       diffStyle: layout,
       themeType: currentThemeType(),
-      // pierre-dark / pierre-light are the library's bundled default themes;
-      // other names (e.g. github-*) aren't shipped and fall back to white.
-      theme: { dark: 'pierre-dark', light: 'pierre-light' },
+      theme: diffTheme,
+      unsafeCSS: diffCSS,
+      itemMetrics: diffItemMetrics,
+      layout: diffLayout,
+      overflow: 'wrap',
+      diffIndicators: 'classic',
+      hunkSeparators: 'line-info-basic',
       enableLineSelection: true,
       enableGutterUtility: true,
       lineHoverHighlight: 'both',
@@ -351,8 +365,13 @@
     codeView.render();
   }
 
+  // The renderer keeps the heights it measures. While the list hides the file they
+  // would all be 0, and the file would stay empty.
+  const isPaneHidden = () => isPhone && view === 'one' && !isFileOpen;
+
   function showItems() {
-    const shown = view === 'one' ? [fileDiffs.get(currentPath)] : [...fileDiffs.values()];
+    const shown =
+      view === 'all' ? [...fileDiffs.values()] : isPaneHidden() ? [] : [fileDiffs.get(currentPath)];
     codeView.setItems(shown.map((file) => makeItem(file)));
     codeView.render();
   }
@@ -394,6 +413,7 @@
     if (!isPhone || view !== 'one' || !isFileOpen) return false;
     hideMobileComposeSheet();
     isFileOpen = false;
+    if (codeView) showItems();
     tick().then(() => listWrapEl?.querySelector('[aria-current]')?.focus());
     return true;
   }
@@ -517,6 +537,7 @@
   function refreshItem(fileName) {
     const file = fileDiffs?.get(fileName);
     if (!file || !codeView || (view === 'one' && fileName !== currentPath)) return;
+    if (isPaneHidden()) return;
     const becameEmpty = annotationsFor(fileName).length === 0;
     codeView.updateItem(makeItem(file));
     // CodeView's reconcileHeights stops re-measuring a file once it has zero
@@ -530,7 +551,10 @@
   let relayoutNonce = 0;
   function forceRelayout() {
     if (!codeView || !codeViewOptions) return;
-    codeViewOptions = { ...codeViewOptions, unsafeCSS: `/* relayout ${++relayoutNonce} */` };
+    codeViewOptions = {
+      ...codeViewOptions,
+      unsafeCSS: `${diffCSS}/* relayout ${++relayoutNonce} */`,
+    };
     codeView.setOptions(codeViewOptions);
     codeView.render();
   }
@@ -699,21 +723,22 @@
   // ── Imperative annotation DOM (rendered inside shadow DOM) ──
 
   const BOX_STYLE =
-    'display:flex;flex-direction:column;gap:6px;margin:4px 8px;padding:8px 10px;' +
-    'border:1px solid var(--border,#444);border-radius:6px;background:var(--surface-2,#191920);' +
-    'color:var(--text,#e6e7eb);font-size:13px;line-height:1.4;';
-  const META_STYLE = 'color:var(--muted,#858a96);font-size:11px;';
-  const ROW_STYLE = 'display:flex;gap:6px;justify-content:flex-end;';
+    'display:flex;flex-direction:column;gap:4px;margin:8px 16px 10px 2ch;padding:12px 12px 8px 16px;' +
+    'max-width:560px;' +
+    'border-radius:7px;background:color-mix(in srgb,var(--sheet-bg) 93%,var(--text));' +
+    'color:var(--text);font-family:var(--font-sans);font-size:13px;line-height:1.55;';
+  const SOFT = 'color-mix(in srgb,var(--text) 78%,var(--body-bg))';
+  const META_STYLE = `color:${SOFT};font-size:12px;margin-right:auto;`;
+  const ROW_STYLE = 'display:flex;gap:4px;align-items:center;justify-content:flex-end;';
 
   function styledButton(label, onClick, primary) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.textContent = label;
     btn.style.cssText =
-      'cursor:pointer;border-radius:5px;padding:3px 10px;font-size:12px;border:1px solid var(--border,#444);' +
-      (primary
-        ? 'background:var(--accent,#9cc7c0);color:var(--body-bg,#111);border-color:var(--accent,#9cc7c0);'
-        : 'background:transparent;color:var(--text,#e6e7eb);');
+      `cursor:pointer;border:0;border-radius:7px;min-height:${isMobile ? 44 : 28}px;padding:0 10px;` +
+      'background:transparent;font:inherit;font-size:12px;' +
+      (primary ? 'color:var(--accent);font-weight:600;' : `color:${SOFT};`);
     btn.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
@@ -743,7 +768,7 @@
     if (isMobile) {
       box.style.cssText +=
         'position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px) + var(--keyboard-inset,0px));' +
-        'z-index:1000;margin:0;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.5);';
+        'z-index:1000;max-width:none;margin:0;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.5);';
     }
 
     const meta = document.createElement('div');
@@ -761,8 +786,8 @@
     });
     textarea.placeholder = t('diff.commentPlaceholder');
     textarea.style.cssText =
-      'width:100%;box-sizing:border-box;resize:vertical;border-radius:5px;padding:6px 8px;font:inherit;' +
-      'background:var(--input-bg,#0e0e12);color:var(--text,#e6e7eb);border:1px solid var(--border,#444);';
+      'width:100%;box-sizing:border-box;resize:vertical;border-radius:7px;padding:6px 8px;font:inherit;' +
+      'background:var(--sheet-bg);color:var(--text);border:1px solid var(--sheet-line);outline-color:var(--accent);';
     if (isMobile) textarea.style.fontSize = '16px';
 
     const status = document.createElement('div');
@@ -779,7 +804,6 @@
       },
       true,
     );
-    if (isMobile) cancel.style.minHeight = save.style.minHeight = '44px';
     composer.syncFields = () => {
       cancel.disabled = save.disabled = textarea.readOnly = !!composer.saving;
       status.textContent = composer.saving
@@ -839,7 +863,6 @@
     const row = document.createElement('div');
     row.style.cssText = ROW_STYLE;
     row.append(
-      styledButton(t('diff.delete'), () => removeComment(comment), false),
       styledButton(
         t('diff.edit'),
         () => {
@@ -847,9 +870,11 @@
         },
         false,
       ),
+      styledButton(t('diff.delete'), () => removeComment(comment), false),
     );
 
-    box.append(metaEl, body, row);
+    row.prepend(metaEl);
+    box.append(body, row);
     return box;
   }
 </script>
@@ -1104,6 +1129,9 @@
       {/if}
       <div
         class="diff-codeview"
+        class:two-columns={view === 'one' &&
+          layout === 'split' &&
+          !['new', 'deleted'].includes(current?.type)}
         use:mountDiff
         hidden={view === 'one' && current?.diff.hunks.length === 0}
       ></div>
