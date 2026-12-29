@@ -1038,7 +1038,7 @@ func TestForkSessionFile(t *testing.T) {
 	now := func() time.Time { return time.Date(2026, 5, 8, 11, 0, 0, 0, time.UTC) }
 
 	// Fork from the second user message (c3d4e5f6)
-	newID, err := ForkSessionFile(sessDir, sourcePath, "c3d4e5f6", now)
+	newID, err := ForkSessionFile(sessDir, sourcePath, "c3d4e5f6", now, expectUnseen(t, sessDir))
 	if err != nil {
 		t.Fatalf("ForkSessionFile failed: %v", err)
 	}
@@ -1107,7 +1107,7 @@ func TestCloneSessionFile(t *testing.T) {
 
 	now := func() time.Time { return time.Date(2026, 5, 8, 11, 0, 0, 0, time.UTC) }
 
-	newID, err := CloneSessionFile(sessDir, sourcePath, "c3d4e5f6", now)
+	newID, err := CloneSessionFile(sessDir, sourcePath, "c3d4e5f6", now, expectUnseen(t, sessDir))
 	if err != nil {
 		t.Fatalf("CloneSessionFile failed: %v", err)
 	}
@@ -1157,8 +1157,39 @@ func TestForkSessionFileEntryNotFound(t *testing.T) {
 
 	now := func() time.Time { return time.Date(2026, 5, 8, 11, 0, 0, 0, time.UTC) }
 
-	_, err = ForkSessionFile(sessDir, sourcePath, "nonexistent", now)
+	_, err = ForkSessionFile(sessDir, sourcePath, "nonexistent", now, nil)
 	if err == nil {
 		t.Fatal("expected error for nonexistent entry")
+	}
+}
+
+// expectUnseen checks that a copied session is reported when it is complete, but
+// before anyone who looks for session files can find it.
+func expectUnseen(t *testing.T, sessionsDir string) func(id, path string) {
+	t.Helper()
+	var atReport os.FileInfo
+	var reported string
+	t.Cleanup(func() {
+		path, err := findPathByFilename(sessionsDir, reported)
+		if err != nil {
+			t.Fatalf("the reported session %q: %v", reported, err)
+		}
+		info, err := os.Stat(path)
+		if err != nil || !info.ModTime().Equal(atReport.ModTime()) || info.Size() != atReport.Size() {
+			t.Errorf("the file changed after it was reported: %v, was %v (%v)", info, atReport, err)
+		}
+		if left, _ := filepath.Glob(filepath.Join(sessionsDir, "*", "*.tmp")); len(left) != 0 {
+			t.Errorf("left behind: %v", left)
+		}
+	})
+	return func(id, path string) {
+		if _, err := findPathByFilename(sessionsDir, id); err == nil || filepath.Ext(path) == ".jsonl" {
+			t.Errorf("%s can already be found", id)
+		}
+		reported = id
+		var err error
+		if atReport, err = os.Stat(path); err != nil {
+			t.Error(err)
+		}
 	}
 }

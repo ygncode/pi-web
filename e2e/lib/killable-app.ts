@@ -1,7 +1,12 @@
-import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { BrowserContext, BrowserType, Page } from "@playwright/test";
+
+// Profiles go to memory where the system has such a folder (Linux). WebKit holds back every
+// read of a database until its last write is synced, and on a CI disk that once took longer
+// than a test waits. A killed browser loses nothing by it: files in memory outlive it too.
+const PROFILES_DIR = existsSync("/dev/shm") ? "/dev/shm" : tmpdir();
 
 type ContextOptions = Parameters<BrowserType["launchPersistentContext"]>[1];
 
@@ -19,7 +24,9 @@ export interface KillableApp {
  * gives the page its last events, and the browser time to write.
  */
 export function killableApp(browserType: BrowserType, options: ContextOptions): KillableApp {
-  const dir = mkdtempSync(join(tmpdir(), "pi-web-e2e-profile-"));
+  const profile = mkdtempSync(join(PROFILES_DIR, "pi-web-e2e-profile-"));
+  // Not beside the profile: programs may not be allowed to run from there.
+  const dir = mkdtempSync(join(tmpdir(), "pi-web-e2e-launcher-"));
   const pidFile = join(dir, "pid");
   // Playwright starts the browser as the leader of a process group and does not
   // tell its pid. `exec` keeps the pid of this script.
@@ -41,7 +48,7 @@ export function killableApp(browserType: BrowserType, options: ContextOptions): 
 
   return {
     open: async (path) => {
-      context = await browserType.launchPersistentContext(join(dir, "profile"), {
+      context = await browserType.launchPersistentContext(profile, {
         ...options,
         executablePath: launcher,
       });
@@ -56,7 +63,8 @@ export function killableApp(browserType: BrowserType, options: ContextOptions): 
     kill,
     remove: async () => {
       await kill();
-      rmSync(dir, { recursive: true, force: true, maxRetries: 5 });
+      for (const path of [profile, dir])
+        rmSync(path, { recursive: true, force: true, maxRetries: 5 });
     },
   };
 }

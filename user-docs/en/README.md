@@ -34,7 +34,9 @@ No session yet? pi-web asks for a project folder and starts your first one there
 | Work from the sofa or the train | [Use pi on your phone](phone.md) |
 | Send messages, images and commands, or change course while pi works | [Chat with pi](chat.md) |
 | See what pi did, step by step | [Follow the work](follow-work.md) |
-| Check the code before it is committed | [Review changes](review-changes.md) |
+| Check the code before it is committed, or have it explained | [Review changes](review-changes.md) |
+| Look at the app pi is building | [Preview a running app](preview.md) |
+| Type commands yourself | [Use a terminal](browser-terminal.md) |
 | Find, fork, archive or download a session | [Manage sessions](sessions.md) |
 | Run a prompt every morning | [Schedules](schedules.md) |
 | Use pi on several computers from one page | [Several machines](machines.md) |
@@ -47,6 +49,7 @@ No session yet? pi-web asks for a project folder and starts your first one there
 
 ## Good to know
 
+- **Some pictures in these guides are from an earlier version.** They still show **Schedules** at the top of the page. It is in the session menu (**⋯**) now, and there is a new button for the [terminal](browser-terminal.md).
 - **pi-web is in beta.** Things change, and sometimes break. If something does not work, start with [Troubleshooting](troubleshooting.md).
 - **It is a community project.** It is not made by the makers of pi.
 - **Whoever can open your pi-web can run commands on your computer,** because pi can. Read [Security](security.md) before you share an address.

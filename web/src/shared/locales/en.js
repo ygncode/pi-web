@@ -362,6 +362,31 @@ export default {
   'sidebar.scratchpad': 'Scratchpad',
   'sidebar.annotations': 'Annotations',
   'sidebar.artifacts': 'Artifacts',
+
+  'projectFiles.title': 'Files',
+  'projectFiles.all': 'All files',
+  'projectFiles.changes': 'Changes',
+  'projectFiles.changedFiles': 'Changed files',
+  'projectFiles.root': 'Session folder',
+  'projectFiles.search': 'Search file names and paths',
+  'projectFiles.results': 'Search results',
+  'projectFiles.ignored': 'Show ignored files',
+  'projectFiles.refresh': 'Refresh files',
+  'projectFiles.review': 'Review diff',
+  'projectFiles.preview': 'Read-only file contents',
+  'projectFiles.loading': 'Loading files…',
+  'projectFiles.limited': 'Only some files are shown. Open a folder or narrow your search.',
+  'projectFiles.noMatches': 'No matching files.',
+  'projectFiles.emptyFolder': 'No files to show in this folder.',
+  'projectFiles.emptyFile': 'This file is empty.',
+  'projectFiles.listError': 'Could not list files. Try refreshing.',
+  'projectFiles.previewError': 'This file could not be opened. It may have moved or been removed.',
+  'projectFiles.deleted': 'This file was deleted. Review the diff to see what was removed.',
+  'projectFiles.large': 'Files over 1 MiB cannot be previewed.',
+  'projectFiles.binary': 'This file is not UTF-8 text and cannot be previewed.',
+  'projectFiles.sensitive': 'This file may contain credentials, so its contents are not shown.',
+  'projectFiles.modified': 'Modified',
+  'projectFiles.conflict': 'Conflict',
   'sidebar.howArtifactsWork': 'How artifacts work',
   'sidebar.expandPanel': 'Expand panel',
   'sidebar.hidePanel': 'Hide panel',
@@ -1104,6 +1129,14 @@ export default {
   'machines.updateResult.not_started': 'Not updated, because an earlier machine failed.',
   'machines.updateLost':
     'This pi-web did not come back. Start it on its machine, then reload the page.',
+
+  // ── Notifications of the device ──
+  // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
+  // always 2 or more; {machine} is a computer's name.
+  'notification.responseOne': 'Response ready',
+  'notification.responseMany': '{count} responses ready',
+  'notification.responseOnMachineOne': 'Response ready on {machine}',
+  'notification.responseOnMachineMany': '{count} responses ready on {machine}',
 
   // ── Not found (404) ──
   'notFound.heading': 'This page wandered off',

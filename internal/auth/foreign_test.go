@@ -105,6 +105,9 @@ func TestForeignPages(t *testing.T) {
 		"foreign image of a page":       {"GET", "/session", headers{"Sec-Fetch-Site": "cross-site", "Sec-Fetch-Mode": "no-cors"}, false},
 		"foreign form to a page":        {"POST", "/session", headers{"Sec-Fetch-Site": "cross-site", "Sec-Fetch-Mode": "navigate"}, false},
 		"foreign image runs git":        {"GET", "/api/git/diff", headers{"User-Agent": browser}, false},
+		"foreign image lists files":     {"GET", "/api/project-files", headers{"User-Agent": browser, "Referer": "http://evil.example/"}, false},
+		"the same, on another machine":  {"GET", "/m/pirc/api/project-files", headers{"User-Agent": browser}, false},
+		"own page lists files":          {"GET", "/api/project-files", headers{"User-Agent": browser, "Referer": own + "/session?id=x"}, true},
 		"foreign image profiles":        {"GET", "/api/debug/pprof/profile", headers{"User-Agent": browser}, false},
 		"page opened over HTTP":         {"GET", "/session", headers{"User-Agent": browser}, true},
 	} {

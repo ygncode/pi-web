@@ -1,6 +1,7 @@
 import { mount } from 'svelte';
 import App from './App.svelte';
 import { openStartSession, opensStartSession } from './routes/start-session.js';
+import { saveNotificationTexts } from './shared/notification-state.js';
 import { applySettingsBoot } from './shared/settings-boot.js';
 
 function defaultTarget() {
@@ -17,6 +18,7 @@ const appTarget = typeof document !== 'undefined' ? defaultTarget() : null;
 if (appTarget && !appTarget.dataset.piWebSvelteMounted) {
   appTarget.dataset.piWebSvelteMounted = 'true';
   applySettingsBoot();
+  saveNotificationTexts();
   const mountOnPage = () => {
     try {
       mountApp({ target: appTarget });

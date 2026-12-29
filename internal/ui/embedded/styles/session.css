@@ -840,6 +840,143 @@
       display: none;
     }
 
+    .project-files {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      min-width: 0;
+      flex-direction: column;
+      font-size: 13px;
+    }
+    .project-files-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 4px 8px;
+      align-items: center;
+    }
+    .project-files h3 {
+      flex: 1 1 9ch;
+      min-width: 0;
+      margin: 0 4px;
+      font-size: inherit;
+      overflow-wrap: anywhere;
+    }
+    .project-files button {
+      color: var(--text);
+      font: inherit;
+      background: transparent;
+      border: 0;
+      border-radius: 4px;
+      cursor: pointer;
+      overflow-wrap: anywhere;
+    }
+    .project-files button[aria-pressed='true'] {
+      font-weight: 600;
+      background: var(--selectedBg);
+    }
+    @media (hover: hover) {
+      .project-files button:hover:not([aria-pressed='true']) {
+        background: var(--hover);
+      }
+    }
+    .project-files-action {
+      display: inline-grid;
+      place-items: center;
+      min-width: 32px;
+      min-height: 32px;
+      padding: 3px 8px;
+    }
+    .project-files-refresh {
+      margin-inline-start: auto;
+    }
+    .project-files-filters {
+      display: grid;
+      gap: 4px;
+      padding: 0 12px;
+    }
+    .project-files-filters input[type='search'] {
+      box-sizing: border-box;
+      width: 100%;
+      min-height: 32px;
+      color: var(--text);
+      background: var(--input-bg);
+      border: 1px solid var(--dim);
+      border-radius: 4px;
+      padding: 4px 8px;
+      font: inherit;
+    }
+    .project-files-filters input::placeholder {
+      color: var(--text-soft);
+      opacity: 1;
+    }
+    .project-files-filters label {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      width: fit-content;
+      min-height: 32px;
+      color: var(--text-soft);
+    }
+    .project-files-entries,
+    .project-files pre {
+      overflow: auto;
+      overscroll-behavior: contain;
+    }
+    .project-files ul {
+      margin: 0;
+      padding: 0 8px;
+      list-style: none;
+    }
+    .project-files-entry {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-content: center;
+      align-items: baseline;
+      gap: 8px;
+      width: 100%;
+      min-height: 32px;
+      padding: 6px 4px;
+      text-align: start;
+    }
+    /* In the middle of the first line, also when the name wraps. */
+    .project-files-entry svg {
+      align-self: start;
+      margin-top: calc((1lh - 15px) / 2);
+      color: var(--text-soft);
+    }
+    .project-files-kind {
+      color: var(--text-soft);
+      font-size: 11px;
+    }
+    .project-files-status {
+      margin: 8px 12px;
+      color: var(--text-soft);
+    }
+    .project-files pre {
+      margin: 0;
+      padding: 8px 12px;
+      flex: 1;
+      background: var(--code-bg);
+      color: var(--text);
+      white-space: pre;
+      tab-size: 4;
+    }
+    @media (pointer: coarse) {
+      .project-files-action,
+      .project-files-entry,
+      .project-files-filters label,
+      .project-files-filters input[type='search'] {
+        min-height: 44px;
+      }
+      .project-files-action {
+        min-width: 44px;
+      }
+      .project-files-filters input[type='search'] {
+        font-size: 16px;
+      }
+    }
+
     .right-sidebar-actions {
       display: flex;
       align-items: center;
@@ -1012,6 +1149,8 @@
       align-items: center;
       justify-content: flex-end;
     }
+
+    .right-sidebar-footer[hidden] { display: none; }
 
     .scratchpad-status {
       font-size: 10px;
@@ -4951,6 +5090,23 @@
         box-shadow: -4px 0 24px rgba(0, 0, 0, 0.4) !important;
         transform: translateX(100%) !important;
         transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1) !important;
+      }
+
+      .right-sidebar[data-active-tab="files"] {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        border-left: 0 !important;
+        box-shadow: none !important;
+      }
+
+      .right-sidebar[data-active-tab="files"] #expand-right-sidebar {
+        display: none;
+      }
+
+      .right-sidebar[data-active-tab="files"] #close-right-sidebar {
+        min-width: 44px;
+        min-height: 44px;
       }
 
       body:not(.right-sidebar-collapsed) .right-sidebar {

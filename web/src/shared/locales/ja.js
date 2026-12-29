@@ -365,6 +365,34 @@ export default {
   'sidebar.scratchpad': 'スクラッチパッド',
   'sidebar.annotations': '注釈',
   'sidebar.artifacts': 'アーティファクト',
+
+  'projectFiles.title': 'ファイル',
+  'projectFiles.all': 'すべてのファイル',
+  'projectFiles.changes': '変更',
+  'projectFiles.changedFiles': '変更されたファイル',
+  'projectFiles.root': 'セッションフォルダー',
+  'projectFiles.search': 'ファイル名とパスを検索',
+  'projectFiles.results': '検索結果',
+  'projectFiles.ignored': '無視されたファイルを表示',
+  'projectFiles.refresh': 'ファイルを再読み込み',
+  'projectFiles.review': '差分をレビュー',
+  'projectFiles.preview': 'ファイルの内容（読み取り専用）',
+  'projectFiles.loading': 'ファイルを読み込み中…',
+  'projectFiles.limited':
+    '一部のファイルのみ表示しています。フォルダーを開くか、検索条件を絞り込んでください。',
+  'projectFiles.noMatches': '一致するファイルはありません。',
+  'projectFiles.emptyFolder': 'このフォルダーに表示できるファイルはありません。',
+  'projectFiles.emptyFile': 'このファイルは空です。',
+  'projectFiles.listError': 'ファイル一覧を取得できませんでした。再読み込みしてください。',
+  'projectFiles.previewError':
+    'このファイルを開けませんでした。移動または削除された可能性があります。',
+  'projectFiles.deleted': 'このファイルは削除されました。削除された内容は差分で確認できます。',
+  'projectFiles.large': '1 MiB を超えるファイルはプレビューできません。',
+  'projectFiles.binary': 'このファイルは UTF-8 テキストではないため、プレビューできません。',
+  'projectFiles.sensitive':
+    'このファイルには認証情報が含まれている可能性があるため、内容は表示されません。',
+  'projectFiles.modified': '変更済み',
+  'projectFiles.conflict': '競合',
   'sidebar.howArtifactsWork': 'アーティファクトの仕組み',
   'sidebar.expandPanel': 'パネルを展開',
   'sidebar.hidePanel': 'パネルを隠す',
@@ -1125,6 +1153,14 @@ export default {
   'machines.updateResult.not_started': '先のマシンで失敗したため、アップデートされませんでした。',
   'machines.updateLost':
     'この pi-web が復帰しませんでした。そのマシンで起動してから、ページを再読み込みしてください。',
+
+  // ── Notifications of the device ──
+  // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
+  // always 2 or more; {machine} is a computer's name.
+  'notification.responseOne': '応答が完了しました',
+  'notification.responseMany': '{count} 件の応答が完了しました',
+  'notification.responseOnMachineOne': '{machine} で応答が完了しました',
+  'notification.responseOnMachineMany': '{machine} で {count} 件の応答が完了しました',
 
   // ── Not found (404) ──
   'notFound.heading': 'このページは迷子になりました',

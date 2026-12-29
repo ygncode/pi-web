@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import {
   notifyDone,
   setupAppBadgeClearing,
@@ -85,6 +85,48 @@ describe('notifyDone — desktop notification', () => {
       title: 'pi session',
       body: 'Response ready on Office PC',
       tag: 'pi-session-done-pirc',
+    });
+  });
+});
+
+describe('notifyDone — sound', () => {
+  afterEach(() => void vi.unstubAllGlobals());
+
+  async function finish({ sound, play = vi.fn(async () => {}), hidden = false } = {}) {
+    const put = vi.fn(async () => {});
+    const match = async () => sound && new Response(JSON.stringify({ at: Date.now(), ...sound }));
+    vi.stubGlobal('caches', { open: async () => ({ match, put }) });
+    const Notification = Object.assign(function () {}, { permission: 'granted' });
+    const Audio = function () {
+      return { play };
+    };
+    const noticed = await notifyDone({
+      windowImpl: { Audio, Notification, navigator: {} },
+      documentImpl: { hidden },
+      storage: makeStorage(true),
+    });
+    return { played: play.mock.calls.length, noted: put.mock.calls.length, noticed };
+  }
+  const refused = () => vi.fn(async () => Promise.reject(new Error('NotAllowedError')));
+
+  it('is left out right after one of a notification', async () => {
+    expect(await finish({ sound: {} })).toEqual({ played: 0, noted: 0, noticed: false });
+  });
+
+  it('is played and noted, also right after another one of the page', async () => {
+    expect(await finish()).toEqual({ played: 1, noted: 1, noticed: true });
+    expect(await finish({ sound: { byPage: true } })).toEqual({
+      played: 1,
+      noted: 1,
+      noticed: true,
+    });
+  });
+
+  it('does not count when the browser refused to play it', async () => {
+    expect(await finish({ play: refused() })).toEqual({ played: 1, noted: 0, noticed: false });
+    expect(await finish({ play: refused(), hidden: true })).toMatchObject({
+      noted: 0,
+      noticed: true, // by the notification of the page
     });
   });
 });

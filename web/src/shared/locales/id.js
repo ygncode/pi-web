@@ -363,6 +363,33 @@ export default {
   'sidebar.scratchpad': 'Papan coret',
   'sidebar.annotations': 'Anotasi',
   'sidebar.artifacts': 'Artefak',
+
+  'projectFiles.title': 'File',
+  'projectFiles.all': 'Semua file',
+  'projectFiles.changes': 'Perubahan',
+  'projectFiles.changedFiles': 'File yang berubah',
+  'projectFiles.root': 'Folder sesi',
+  'projectFiles.search': 'Cari nama dan path file',
+  'projectFiles.results': 'Hasil pencarian',
+  'projectFiles.ignored': 'Tampilkan file yang diabaikan',
+  'projectFiles.refresh': 'Segarkan file',
+  'projectFiles.review': 'Tinjau diff',
+  'projectFiles.preview': 'Isi file (hanya baca)',
+  'projectFiles.loading': 'Memuat file…',
+  'projectFiles.limited':
+    'Hanya sebagian file yang ditampilkan. Buka folder atau persempit pencarian Anda.',
+  'projectFiles.noMatches': 'Tidak ada file yang cocok.',
+  'projectFiles.emptyFolder': 'Tidak ada file untuk ditampilkan di folder ini.',
+  'projectFiles.emptyFile': 'File ini kosong.',
+  'projectFiles.listError': 'Tidak dapat menampilkan daftar file. Coba segarkan.',
+  'projectFiles.previewError':
+    'File ini tidak dapat dibuka. Mungkin file telah dipindahkan atau dihapus.',
+  'projectFiles.deleted': 'File ini telah dihapus. Tinjau diff untuk melihat apa yang dihapus.',
+  'projectFiles.large': 'File yang lebih besar dari 1 MiB tidak dapat dipratinjau.',
+  'projectFiles.binary': 'File ini bukan teks UTF-8 dan tidak dapat dipratinjau.',
+  'projectFiles.sensitive': 'File ini mungkin berisi kredensial, jadi isinya tidak ditampilkan.',
+  'projectFiles.modified': 'Diubah',
+  'projectFiles.conflict': 'Konflik',
   'sidebar.howArtifactsWork': 'Cara kerja artefak',
   'sidebar.expandPanel': 'Perluas panel',
   'sidebar.hidePanel': 'Sembunyikan panel',
@@ -1122,6 +1149,14 @@ export default {
   'machines.updateResult.not_started': 'Tidak diperbarui, karena mesin sebelumnya gagal.',
   'machines.updateLost':
     'pi-web ini tidak aktif kembali. Jalankan di mesinnya, lalu muat ulang halaman.',
+
+  // ── Notifications of the device ──
+  // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
+  // always 2 or more; {machine} is a computer's name.
+  'notification.responseOne': 'Respons siap',
+  'notification.responseMany': '{count} respons siap',
+  'notification.responseOnMachineOne': 'Respons siap di {machine}',
+  'notification.responseOnMachineMany': '{count} respons siap di {machine}',
 
   // ── Not found (404) ──
   'notFound.heading': 'Halaman ini tersesat',

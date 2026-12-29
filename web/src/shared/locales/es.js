@@ -365,6 +365,34 @@ export default {
   'sidebar.scratchpad': 'Bloc de notas',
   'sidebar.annotations': 'Anotaciones',
   'sidebar.artifacts': 'Artefactos',
+
+  'projectFiles.title': 'Archivos',
+  'projectFiles.all': 'Todos los archivos',
+  'projectFiles.changes': 'Cambios',
+  'projectFiles.changedFiles': 'Archivos modificados',
+  'projectFiles.root': 'Carpeta de la sesión',
+  'projectFiles.search': 'Buscar por nombre o ruta de archivo',
+  'projectFiles.results': 'Resultados de búsqueda',
+  'projectFiles.ignored': 'Mostrar archivos ignorados',
+  'projectFiles.refresh': 'Actualizar archivos',
+  'projectFiles.review': 'Revisar diff',
+  'projectFiles.preview': 'Contenido del archivo (solo lectura)',
+  'projectFiles.loading': 'Cargando archivos…',
+  'projectFiles.limited':
+    'Solo se muestran algunos archivos. Abre una carpeta o acota la búsqueda.',
+  'projectFiles.noMatches': 'No hay archivos coincidentes.',
+  'projectFiles.emptyFolder': 'No hay archivos que mostrar en esta carpeta.',
+  'projectFiles.emptyFile': 'Este archivo está vacío.',
+  'projectFiles.listError': 'No se pudieron listar los archivos. Intenta actualizar.',
+  'projectFiles.previewError':
+    'No se pudo abrir este archivo. Es posible que se haya movido o eliminado.',
+  'projectFiles.deleted': 'Este archivo se eliminó. Revisa el diff para ver qué se quitó.',
+  'projectFiles.large': 'Los archivos de más de 1 MiB no se pueden previsualizar.',
+  'projectFiles.binary': 'Este archivo no es texto UTF-8 y no se puede previsualizar.',
+  'projectFiles.sensitive':
+    'Este archivo puede contener credenciales, por lo que no se muestra su contenido.',
+  'projectFiles.modified': 'Modificado',
+  'projectFiles.conflict': 'Conflicto',
   'sidebar.howArtifactsWork': 'Cómo funcionan los artefactos',
   'sidebar.expandPanel': 'Expandir panel',
   'sidebar.hidePanel': 'Ocultar panel',
@@ -1125,6 +1153,14 @@ export default {
     'La actualización se interrumpió porque este pi-web se detuvo. Busca actualizaciones para ver la versión de allí.',
   'machines.updateResult.not_started': 'No actualizado, porque falló una máquina anterior.',
   'machines.updateLost': 'Este pi-web no volvió. Inícialo en su máquina y luego recarga la página.',
+
+  // ── Notifications of the device ──
+  // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
+  // always 2 or more; {machine} is a computer's name.
+  'notification.responseOne': 'Respuesta lista',
+  'notification.responseMany': '{count} respuestas listas',
+  'notification.responseOnMachineOne': 'Respuesta lista en {machine}',
+  'notification.responseOnMachineMany': '{count} respuestas listas en {machine}',
 
   // ── Not found (404) ──
   'notFound.heading': 'Esta página se perdió',

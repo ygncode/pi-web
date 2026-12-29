@@ -4,6 +4,7 @@
   import { t } from '../../shared/i18n.js';
   import ArtifactPanel from './ArtifactPanel.svelte';
   import PreviewPanel from './PreviewPanel.svelte';
+  import ProjectFiles from './ProjectFiles.svelte';
   import StepsPanel from './StepsPanel.svelte';
   import AnnotationLayer from './AnnotationLayer.svelte';
   import { sessionRuntime } from '../../session/session-runtime.js';
@@ -41,7 +42,7 @@
   const MIN_WIDE_WIDTH = 480;
   const MIN_CONTENT_WIDTH = 320;
   const DEFAULT_WIDTH_PX = 320; // double-click reset width
-  const TAB_PANES = ['steps', 'scratchpad', 'notes', 'artifacts', 'preview'];
+  const TAB_PANES = ['steps', 'scratchpad', 'notes', 'artifacts', 'files', 'preview'];
   const NARROW_QUERY = '(max-width: 900px)';
 
   function readInitialTab() {
@@ -56,6 +57,7 @@
   // collapse/expand state lives on <body> (it shifts the whole page layout) and
   // callers/tests expect it to react synchronously, so it stays imperative below.
   let chosenTab = $state(readInitialTab());
+  let sidebarShown = $state(!isCollapsed());
   const hasStepsTab = $derived(Boolean(activity?.enabled) && !activity.isNarrow);
   const hasPreviewTab = $derived(previewAvailable(machineId) && !activity?.isNarrow);
   const activeTab = $derived(
@@ -63,7 +65,6 @@
       ? 'scratchpad'
       : chosenTab,
   );
-  let sidebarShown = $state(!isCollapsed());
   const previewShown = $derived(activeTab === 'preview' && sidebarShown);
   // The app is loaded when it is first looked at, and then stays.
   let previewSeen = $state(false);
@@ -216,8 +217,8 @@
     const documentImpl = document;
     const windowImpl = window;
     const storage = globalThis.localStorage;
-    sidebarShown = !isCollapsed();
 
+    sidebarShown = !isCollapsed();
     const sidebar = documentImpl.getElementById('right-sidebar');
     const resizer = documentImpl.getElementById('right-sidebar-resizer');
     const textarea = documentImpl.getElementById('scratchpad-textarea');
@@ -445,6 +446,16 @@
 <aside id="right-sidebar" class="right-sidebar" data-active-tab={activeTab}>
   <div class="right-sidebar-header">
     <div class="right-sidebar-tabs" role="tablist">
+      {#if sessionId}<button
+          type="button"
+          id="right-tab-files"
+          class="right-sidebar-tab"
+          class:active={activeTab === 'files'}
+          role="tab"
+          data-pane="files"
+          aria-selected={activeTab === 'files'}
+          onclick={() => activateTab('files')}>{t('projectFiles.title')}</button
+        >{/if}
       {#if hasPreviewTab}<button
           type="button"
           id="right-tab-preview"
@@ -522,6 +533,13 @@
     </div>
   </div>
   <div class="right-sidebar-content">
+    {#if sessionId && activeTab === 'files'}
+      <div class="right-sidebar-pane active" role="tabpanel" aria-labelledby="right-tab-files">
+        {#key sessionId}
+          <ProjectFiles {sessionId} active={sidebarShown} />
+        {/key}
+      </div>
+    {/if}
     {#if hasPreviewTab && previewSeen}<div
         id="right-pane-preview"
         class="right-sidebar-pane"
@@ -583,7 +601,7 @@
       <AnnotationLayer {...annotationConfig} />
     </div>
   </div>
-  <div class="right-sidebar-footer">
+  <div class="right-sidebar-footer" hidden={activeTab === 'files'}>
     <!-- Its "Saved" must not seem to be about a note. -->
     <span
       id="scratchpad-status"
