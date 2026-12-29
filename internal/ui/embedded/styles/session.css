@@ -6792,7 +6792,7 @@
       line-height: 1.5;
     }
     .diff-explain-actions,
-    .diff-explanation header {
+    .diff-explanation-heading {
       display: flex;
       align-items: center;
       gap: 8px;
@@ -6805,7 +6805,12 @@
       overflow-wrap: anywhere;
     }
     .diff-explanation strong { color: var(--text); }
-    .diff-explanation header button { margin-left: auto; }
+    .diff-explanation header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+    }
     .diff-explanation p { margin: 8px 0 0; }
     .diff-explanation-text { white-space: pre-wrap; max-width: 75ch; }
     .diff-explanation-stale { font-weight: 600; }

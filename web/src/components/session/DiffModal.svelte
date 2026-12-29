@@ -1025,24 +1025,27 @@
       {#if explainedPath && dismissedExplanation !== explainedPath && (explanation || explaining === explainedPath || (explainError && explanationPath === explainedPath))}
         <section class="diff-explanation" aria-label={t('diff.explanation')}>
           <header>
-            <strong>{explanation?.range ? t('diff.lineExplanation') : t('diff.explanation')}</strong
-            >
-            {#if view === 'all'}<span>{explainedPath}</span>{/if}
-            {#if explanation?.range}
-              <span
-                >{rangeLabel(
-                  Math.min(
-                    explanation.range.start,
-                    explanation.range.end ?? explanation.range.start,
-                  ),
-                  Math.max(
-                    explanation.range.start,
-                    explanation.range.end ?? explanation.range.start,
-                  ),
-                )}</span
+            <div class="diff-explanation-heading">
+              <strong
+                >{explanation?.range ? t('diff.lineExplanation') : t('diff.explanation')}</strong
               >
-            {/if}
-            {#if explanation?.model}<span>{explanation.model}</span>{/if}
+              {#if view === 'all'}<span>{explainedPath}</span>{/if}
+              {#if explanation?.range}
+                <span
+                  >{rangeLabel(
+                    Math.min(
+                      explanation.range.start,
+                      explanation.range.end ?? explanation.range.start,
+                    ),
+                    Math.max(
+                      explanation.range.start,
+                      explanation.range.end ?? explanation.range.start,
+                    ),
+                  )}</span
+                >
+              {/if}
+              {#if explanation?.model}<span>{explanation.model}</span>{/if}
+            </div>
             <button
               type="button"
               class="diff-toolbar-btn"
