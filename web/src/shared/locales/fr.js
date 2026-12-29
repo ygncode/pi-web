@@ -271,6 +271,21 @@ export default {
     'Enregistrez ou annulez les commentaires en brouillon avant de soumettre votre revue.',
   'diff.savedComments': 'Commentaires enregistrés ({count})',
   'diff.truncated': 'Le diff est trop volumineux pour afficher tous les fichiers modifiés.',
+  'diff.explainFile': 'Expliquer le fichier',
+  'diff.explainLines': 'Expliquer les lignes marquées',
+  'diff.explainHint':
+    "Marquez des numéros de ligne pour expliquer une partie d'un fichier. Expliquer envoie du code au modèle.",
+  'diff.explanation': 'Explication',
+  'diff.lineExplanation': 'Explication des lignes marquées',
+  'diff.explaining': 'Interrogation du modèle…',
+  'diff.explainTooLarge':
+    'Trop de code à expliquer en une seule fois. Marquez moins de lignes et réessayez.',
+  'diff.explainUnavailable':
+    'Cette sélection ne contient pas de texte, ou le fichier contient peut-être des secrets.',
+  'diff.showExplanation': "Afficher l'explication",
+  'diff.explainFailed':
+    "Impossible d'obtenir une explication. Vous pouvez réessayer ou changer de modèle dans les Paramètres.",
+  'diff.explanationStale': 'Le diff a changé depuis la création de cette explication.',
   'diff.collapseAll': 'Tout réduire',
   'diff.expandAll': 'Tout développer',
   'diff.collapseFile': 'Réduire le fichier',
@@ -658,6 +673,11 @@ export default {
   'settings.showBtwHint':
     'Inclure les chats jetables btw dans la liste des sessions. Masqués par défaut.',
 
+  'settings.diffReview': 'Revue du diff',
+  'settings.explanationModel': "Modèle d'explication",
+  'settings.explanationModelHint':
+    'Expliquer n’envoie les modifications affichées ou les lignes marquées que lorsque vous le demandez. Votre discussion n’est jamais envoyée.',
+  'settings.explanationChatModel': 'Modèle du chat',
   'settings.sessionTitles': 'Titres de session',
   'settings.autoTitle': 'Générer les titres automatiquement',
   'settings.autoTitleHint':

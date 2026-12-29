@@ -25,7 +25,12 @@ type PromptOpts struct {
 	SystemPrompt string
 }
 
-var errPiExited = errors.New("pi exited before the model had answered")
+// These name the problem without pi's own words, which can be those of one of the
+// user's extensions and hold a key. A terminal shows them.
+var (
+	errPiExited  = errors.New("pi exited before the model had answered; the model or an extension may have failed to load, start pi in a terminal with this model to see why")
+	errPiRefused = errors.New("pi refused the prompt; send one in a terminal with this model to see why")
+)
 
 //go:embed models_only.ts
 var modelsOnlyExtension []byte
@@ -39,7 +44,7 @@ var modelsOnlyExtension []byte
 // may take part: they could add tools or act on the prompt. So pi loads only
 // models_only.ts, which lets them register models. pi runs in a temporary
 // directory, so nothing of a project is loaded.
-func OneShotPrompt(ctx context.Context, opts PromptOpts) (reply string, err error) {
+func OneShotPrompt(ctx context.Context, opts PromptOpts) (string, error) {
 	if strings.TrimSpace(opts.Message) == "" {
 		return "", errors.New("prompt message is empty")
 	}
@@ -70,8 +75,6 @@ func OneShotPrompt(ctx context.Context, opts PromptOpts) (reply string, err erro
 
 	cmd := exec.CommandContext(ctx, "pi", args...)
 	cmd.Dir = dir
-	// A process that an extension started may keep stderr open after pi is gone.
-	cmd.WaitDelay = time.Second
 	stdin, err := cmd.StdinPipe()
 	if err != nil {
 		return "", err
@@ -80,9 +83,6 @@ func OneShotPrompt(ctx context.Context, opts PromptOpts) (reply string, err erro
 	if err != nil {
 		return "", err
 	}
-	var stderrBuf strings.Builder
-	cmd.Stderr = &stderrBuf
-
 	if err := cmd.Start(); err != nil {
 		return "", err
 	}
@@ -92,9 +92,6 @@ func OneShotPrompt(ctx context.Context, opts PromptOpts) (reply string, err erro
 		_ = stdin.Close()
 		_ = cmd.Process.Kill()
 		_ = cmd.Wait()
-		if errors.Is(err, errPiExited) {
-			err = fmt.Errorf("%w (stderr: %q)", err, stderrBuf.String())
-		}
 	}()
 
 	reqID := fmt.Sprintf("prompt-%d", time.Now().UnixNano())
@@ -142,7 +139,6 @@ func readPromptReply(stdout io.Reader, reqID string) (string, error) {
 			Type    string `json:"type"`
 			ID      string `json:"id"`
 			Success bool   `json:"success"`
-			Error   string `json:"error"`
 			Data    struct {
 				Disposition string `json:"disposition"`
 			} `json:"data"`
@@ -156,7 +152,7 @@ func readPromptReply(stdout io.Reader, reqID string) (string, error) {
 				continue
 			}
 			if !event.Success {
-				return "", fmt.Errorf("pi refused the prompt: %s", event.Error)
+				return "", errPiRefused
 			}
 			if event.Data.Disposition == "handled" {
 				return "", errors.New("an extension took the prompt")

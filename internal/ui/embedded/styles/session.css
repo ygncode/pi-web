@@ -6924,6 +6924,47 @@
         align-content: center;
       }
     }
+    .diff-explain-actions,
+    .diff-explanation {
+      flex: none;
+      padding: 8px 16px;
+      border-bottom: 1px solid var(--dim);
+      color: var(--text-soft);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .diff-explain-actions,
+    .diff-explanation-heading {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .diff-explanation {
+      max-height: 34%;
+      overflow-y: auto;
+      background: var(--surface-2);
+      overflow-wrap: anywhere;
+    }
+    .diff-explanation strong { color: var(--text); }
+    .diff-explanation header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+    }
+    .diff-explanation p { margin: 8px 0 0; }
+    .diff-explanation-text { white-space: pre-wrap; max-width: 75ch; }
+    .diff-explanation-stale { font-weight: 600; }
+    .diff-explanation-error {
+      border-inline-start: 2px solid var(--danger);
+      padding-inline-start: 8px;
+      color: var(--text);
+      font-weight: 600;
+    }
+    @media (pointer: coarse) {
+      :is(.diff-explain-actions, .diff-explanation) button { min-height: 44px; }
+    }
     .diff-main[hidden],
     .diff-codeview[hidden] {
       display: none;

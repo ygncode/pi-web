@@ -270,6 +270,20 @@ export default {
   'diff.finishDrafts': 'Guarda o cancela los comentarios en borrador antes de enviar tu revisión.',
   'diff.savedComments': 'Comentarios guardados ({count})',
   'diff.truncated': 'El diff es demasiado grande para mostrar todos los archivos modificados.',
+  'diff.explainFile': 'Explicar archivo',
+  'diff.explainLines': 'Explicar líneas marcadas',
+  'diff.explainHint':
+    'Marca números de línea para explicar parte de un archivo. Explicar envía código al modelo.',
+  'diff.explanation': 'Explicación',
+  'diff.lineExplanation': 'Explicación de las líneas marcadas',
+  'diff.explaining': 'Consultando al modelo…',
+  'diff.explainTooLarge':
+    'Hay demasiado código para explicarlo de una vez. Marca menos líneas e inténtalo de nuevo.',
+  'diff.explainUnavailable': 'Esta selección no tiene texto o el archivo puede contener secretos.',
+  'diff.showExplanation': 'Mostrar explicación',
+  'diff.explainFailed':
+    'No se pudo obtener una explicación. Puedes intentarlo de nuevo o cambiar el modelo en Ajustes.',
+  'diff.explanationStale': 'El diff ha cambiado desde que se generó esta explicación.',
   'diff.collapseAll': 'Contraer todo',
   'diff.expandAll': 'Expandir todo',
   'diff.collapseFile': 'Contraer archivo',
@@ -652,6 +666,11 @@ export default {
   'settings.showBtwHint':
     'Incluye los chats temporales btw en la lista de sesiones. Ocultos por defecto.',
 
+  'settings.diffReview': 'Revisión del diff',
+  'settings.explanationModel': 'Modelo para explicaciones',
+  'settings.explanationModelHint':
+    'Explicar solo envía los cambios mostrados o las líneas marcadas cuando lo pides. Nunca envía tu chat.',
+  'settings.explanationChatModel': 'Modelo del chat',
   'settings.sessionTitles': 'Títulos de sesión',
   'settings.autoTitle': 'Generar títulos automáticamente',
   'settings.autoTitleHint':
