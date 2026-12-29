@@ -261,6 +261,45 @@ describe('AnnotationLayer', () => {
     expect(document.querySelectorAll('.annotation-item')).toHaveLength(0);
   });
 
+  it.each(['after', 'before'])(
+    'deletes a note %s the answer to its save was lost',
+    async (deleted) => {
+      const api = fakeApi();
+      const save = api.create.getMockImplementation();
+      let loseAnswer;
+      api.create.mockImplementation(async (a) => {
+        await save(a);
+        await new Promise((_, reject) => (loseAnswer = () => reject(new Error('lost'))));
+      });
+      // The page does not handle a failed save; it only loads the notes again.
+      const unhandled = vi.fn();
+      process.on('unhandledRejection', unhandled);
+      try {
+        setup({ api });
+        await flush();
+        selectWorld();
+        document.dispatchEvent(new MouseEvent('mouseup'));
+        document.querySelector('[data-action="start-comment"]').click();
+        document.querySelector('[data-action="save-note"]').click();
+        await flush();
+        expect(api._store()).toHaveLength(1);
+
+        const pressDelete = () => document.querySelector('[data-action="delete"]').click();
+        if (deleted === 'before') pressDelete();
+        loseAnswer();
+        await flush();
+        await flush();
+        if (deleted === 'after') pressDelete();
+        await flush();
+        await flush();
+        expect(api._store()).toEqual([]);
+        expect(document.querySelectorAll('.annotation-item')).toHaveLength(0);
+      } finally {
+        process.off('unhandledRejection', unhandled);
+      }
+    },
+  );
+
   it('fills the composer when sending transcript notes to pi', async () => {
     const { layer, composer } = setup();
     layer.setAnnotations([

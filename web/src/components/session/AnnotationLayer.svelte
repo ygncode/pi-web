@@ -50,7 +50,7 @@
   // a later refresh, an optimistic create, or an SSE snapshot.
   let loadSeq = 0;
   let disposed = false;
-  // Note id → the request that creates it. Nothing renders from it.
+  // Note id → the request that creates it, while it runs. Nothing renders from it.
   // eslint-disable-next-line svelte/prefer-svelte-reactivity
   const creating = new Map();
 
@@ -120,7 +120,9 @@
     const ownApi = api; // the next session's by the time the wait below is over
     const created = creating.get(id);
     try {
-      if (created) await created; // else the delete can overtake the create
+      // Else the delete can overtake the create. A create that failed may still have
+      // reached the server, so delete then too.
+      if (created) await created.catch(() => {});
       await ownApi?.remove(id);
     } finally {
       refresh();
@@ -213,6 +215,7 @@
       creating.set(optimistic.id, created);
       await created;
     } finally {
+      creating.delete(optimistic.id);
       refresh();
     }
   }
