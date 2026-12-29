@@ -3,6 +3,8 @@ package auth
 import (
 	"net/http"
 	"net/http/httptest"
+	"net/http/httputil"
+	"net/url"
 	"strings"
 	"testing"
 )
@@ -390,5 +392,74 @@ func TestAuthAllowsUnknownHostWhenExplicitlyConfigured(t *testing.T) {
 
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status = %d, want 200", rec.Code)
+	}
+}
+
+// Passes requests on like Tailscale Serve (ipn/ipnlocal/serve.go): it keeps the
+// client's Host and sets the forwarding headers itself.
+func serveLikeTailscale(t *testing.T, a *Middleware) http.Handler {
+	t.Helper()
+	backend := httptest.NewServer(a.Wrap(okHandler))
+	t.Cleanup(backend.Close)
+	target, err := url.Parse(backend.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return &httputil.ReverseProxy{Rewrite: func(r *httputil.ProxyRequest) {
+		r.SetURL(target)
+		r.Out.Host = r.In.Host
+		r.Out.Header.Set("X-Forwarded-Host", r.In.Host)
+		r.Out.Header.Set("X-Forwarded-Proto", "https")
+		r.Out.Header.Set("X-Forwarded-For", "100.64.0.9")
+	}}
+}
+
+func TestAuthRefusesPublishedAddressWithoutToken(t *testing.T) {
+	const published = "mini.tailnet.ts.net:31415"
+	for _, tc := range []struct {
+		name, token, host string
+		anyHost           bool
+		connection        string
+		want              int
+	}{
+		{name: "its own name", host: published, want: http.StatusForbidden},
+		{name: "forged localhost", host: "localhost:31415", want: http.StatusForbidden},
+		{name: "forged 127.0.0.1", host: "127.0.0.1:31415", want: http.StatusForbidden},
+		{name: "forged IPv6 loopback", host: "[::1]:31415", want: http.StatusForbidden},
+		{name: "asks the proxy to drop the headers", host: "localhost", want: http.StatusForbidden,
+			connection: "X-Forwarded-For, X-Forwarded-Host, X-Forwarded-Proto"},
+		{name: "insecure", host: published, anyHost: true, want: http.StatusOK},
+		{name: "with a token", token: "secret", host: published, want: http.StatusOK},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			a := New(tc.token)
+			if tc.anyHost {
+				a.AllowAnyHost()
+			}
+			req := httptest.NewRequest(http.MethodGet, "/api/sessions", nil)
+			req.Host = tc.host
+			req.Header.Set("X-Pi-Token", tc.token)
+			if tc.connection != "" {
+				req.Header.Set("Connection", tc.connection)
+			}
+			rec := httptest.NewRecorder()
+			serveLikeTailscale(t, a).ServeHTTP(rec, req)
+			if rec.Code != tc.want {
+				t.Fatalf("status = %d, want %d", rec.Code, tc.want)
+			}
+		})
+	}
+}
+
+// Older versions of Tailscale set only X-Forwarded-For.
+func TestAuthRefusesEachForwardingHeaderWithoutToken(t *testing.T) {
+	for _, name := range []string{"X-Forwarded-For", "X-Forwarded-Host", "X-Forwarded-Proto", "Forwarded"} {
+		req := httptest.NewRequest(http.MethodGet, "http://localhost:31415/", nil)
+		req.Header.Set(name, "")
+		rec := httptest.NewRecorder()
+		New("").Wrap(okHandler)(rec, req)
+		if rec.Code != http.StatusForbidden {
+			t.Errorf("%s: status = %d, want 403", name, rec.Code)
+		}
 	}
 }
