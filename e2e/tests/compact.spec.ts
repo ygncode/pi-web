@@ -65,6 +65,13 @@ async function openSession(page: Page, id: string) {
   await expect(page.locator("#pi-chat-context-usage")).toBeVisible();
 }
 
+/** Starts pi as a script does. page.request passes for a browser, but does not say which page asks. */
+function loadWorker(page: Page, id: string) {
+  return page.request.get(`/api/commands?id=${encodeURIComponent(id)}&load=1`, {
+    headers: { "User-Agent": "e2e" },
+  });
+}
+
 /**
  * Open a fresh session whose pi worker is already up (as after any earlier
  * message). Its model is then known, so the ring is measured against the
@@ -73,7 +80,7 @@ async function openSession(page: Page, id: string) {
 async function newSession(page: Page, sessionsDir: string, testInfo: TestInfo, prefix: string, opts: SessionOpts = {}) {
   const { entries, lastId } = compactableSession(opts);
   const id = writeIdleSession(sessionsDir, uniqueSessionName(testInfo, prefix), entries);
-  const warmed = await page.request.get(`/api/commands?id=${encodeURIComponent(id)}&load=1`);
+  const warmed = await loadWorker(page, id);
   expect((await warmed.json()).workerReady).toBe(true);
   await openSession(page, id);
   await expect(ring(page)).toHaveText("32%");
@@ -433,7 +440,7 @@ test.describe("compact context (stubbed pi)", () => {
       const url = new URL(request.url());
       if (url.pathname === "/api/session") sessionRequests.push(url.search);
     });
-    await page.request.get(`/api/commands?id=${encodeURIComponent(id)}&load=1`);
+    await loadWorker(page, id);
     await openSession(page, id);
     await expect(page.locator("#load-earlier-banner")).toBeVisible();
     await expect(ring(page)).toHaveText("45%"); // 90069 of the 200k window

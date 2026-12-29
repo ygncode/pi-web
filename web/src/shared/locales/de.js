@@ -18,6 +18,12 @@ export default {
   'common.copied': 'Kopiert',
   'common.copyFailed': 'Kopieren fehlgeschlagen',
 
+  // ── Start ──
+  'start.failed': 'pi-web konnte nicht gestartet werden',
+  'start.slow': 'Das dauert länger als gewöhnlich',
+  'start.hint': 'Prüfe die Verbindung und versuche es dann erneut.',
+  'start.retry': 'Erneut versuchen',
+
   // ── Sessions index ──
   'index.searchSessions': 'Sitzungen suchen...',
   'index.sessionsCount': '{count} Sitzungen',
@@ -602,7 +608,7 @@ export default {
     'Eingereiht: Ihre Nachricht wird gesendet, sobald die Komprimierung abgeschlossen ist.',
   'composer.pathCopied': 'Pfad kopiert',
   'composer.draftWasBeingSent':
-    'Die App wurde geschlossen, während diese Nachricht gesendet wurde. Prüfen Sie, ob sie nicht bereits angekommen ist, bevor Sie sie erneut senden.',
+    'Die Verbindung wurde beim Senden dieser Nachricht unterbrochen. Prüfen Sie, dass sie nicht angekommen ist, bevor Sie sie erneut senden.',
   'composer.draftImagesLost':
     'Bilder, die nicht behalten werden konnten: {count}. Hängen Sie sie erneut an.',
 
@@ -748,9 +754,9 @@ export default {
 
   'settings.terminal': 'Terminal im Browser',
   'settings.terminalHint':
-    'Öffnet eine echte Shell im Ordner einer Sitzung, auf dem Computer, auf dem dieses pi-web läuft. Beim Ausschalten werden alle offenen Terminals beendet.',
+    'Eine echte Shell im Ordner einer Sitzung, auf dem Computer, auf dem dieses pi-web läuft. Sie startet erst, wenn du sie öffnest. Wenn du dies ausschaltest, werden alle offenen Terminals beendet.',
   'settings.terminalAccessHint':
-    'Alle, die dieses pi-web nutzen können, können dann darin tippen, so wie sie pi schon jetzt Befehle ausführen lassen können.',
+    'Jeder, der dieses pi-web verwenden kann, kann es verwenden. Beschränkungen, die du in pi eingerichtet hast, gelten dafür nicht.',
 
   'settings.notifications': 'Benachrichtigungen',
   'settings.notifyReady': 'Benachrichtigen, wenn eine Antwort bereit ist',
@@ -876,7 +882,7 @@ export default {
   'shortcuts.toggleSidebar': 'Seitenleiste umschalten (Baum)',
   'shortcuts.newSession': 'Neue Sitzung',
   'shortcuts.toggleTheme': 'Design umschalten (dunkel/hell)',
-  'shortcuts.toggleTerminal': 'Terminal ein-/ausblenden (wenn aktiviert)',
+  'shortcuts.toggleTerminal': 'Terminal ein-/ausblenden',
   'shortcuts.toggleHelp': 'Kürzel-Hilfe umschalten',
   'shortcuts.focusInput': 'Chat-Eingabe fokussieren',
   'shortcuts.cycleThinking': 'Denkmodus wechseln',
@@ -928,6 +934,9 @@ export default {
   'artifact.emptyNone': 'Noch keine Artefakte in dieser Sitzung.',
   'artifact.nounOne': 'Artefakt',
   'artifact.nounMany': 'Artefakte',
+  'annotation.saveFailed': 'Notiz nicht gespeichert: {error}',
+  'annotation.notSaved': 'Diese Notiz wurde nicht gespeichert.',
+  'annotation.deleteFailed': 'Notiz nicht gelöscht: {error}',
   'annotation.empty':
     'Markiere Text in einer Nachricht oder einem Artefakt, um eine Notiz hinzuzufügen.',
   'annotation.deleteNote': 'Notiz löschen',
@@ -1080,6 +1089,7 @@ export default {
     'In dieser Reihenfolge: {names}. Wenn einer fehlschlägt, werden die übrigen nicht aktualisiert.',
   'machines.confirmRestart': 'pi-web wird nach dem Update neu gestartet.',
   'machines.confirmSessions': 'Laufende Sitzungen, die auf {name} beendet werden: {count}.',
+  'machines.confirmTerminals': 'Offene Terminals, die auf {name} beendet werden: {count}.',
   'machines.confirmNoService':
     'Auf {names} wird pi-web von keinem Dienst ausgeführt. Das Update wird installiert, aber du musst pi-web dort selbst neu starten.',
   'machines.confirmServiceUnknown':
@@ -1105,6 +1115,10 @@ export default {
     'Nicht aktualisiert: Inzwischen wurde dort eine Sitzung gestartet. Aktualisiere erneut, um sie zu beenden.',
   'machines.updateResult.sessions_running_installed':
     '{version} ist installiert, aber pi-web wurde nicht neu gestartet: Inzwischen wurde dort eine Sitzung gestartet. Aktualisiere erneut, um sie zu beenden.',
+  'machines.updateResult.terminal_opened':
+    'Nicht aktualisiert: Dort wurde inzwischen ein Terminal geöffnet. Aktualisiere erneut, um es zu beenden.',
+  'machines.updateResult.terminal_opened_installed':
+    '{version} ist installiert, aber pi-web wurde nicht neu gestartet: Dort wurde inzwischen ein Terminal geöffnet. Aktualisiere erneut, um es zu beenden.',
   'machines.updateResult.install_failed': 'Das Update konnte nicht installiert werden.',
   'machines.updateResult.connection_lost':
     'Die Verbindung wurde während des Updates unterbrochen. Möglicherweise ist die neue Version installiert, aber pi-web wurde nicht neu gestartet.',

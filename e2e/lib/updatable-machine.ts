@@ -13,6 +13,8 @@ export const NEW_VERSION = "0.0.1-beta.99";
 export class UpdatableMachine {
   version = OLD_VERSION;
   running: string[] = [];
+  /** Left out of its answers while undefined, as by versions without a terminal. */
+  terminals: string[] | undefined;
   /** Answered instead of installing. */
   installError = "";
   /** Restarts end here instead of coming back. */
@@ -45,6 +47,7 @@ export class UpdatableMachine {
         return answer(200, {
           process: { pid: this.pid, uptime_s: 1000 },
           workers: this.running.map((id) => ({ session_id: id, state: "running" })),
+          terminals: this.terminals,
         });
       case "/api/update":
         this.writes.push("install");
@@ -61,6 +64,7 @@ export class UpdatableMachine {
             this.down = false;
             this.pid++;
             this.running = [];
+            this.terminals = [];
             this.version = `v${NEW_VERSION}`;
           }, 500);
         }

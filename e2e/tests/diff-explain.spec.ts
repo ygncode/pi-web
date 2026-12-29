@@ -130,7 +130,10 @@ test("selects an explanation model separately from the chat", async ({ page }) =
   expect((await saved).postDataJSON()).toEqual({ settings: { [key]: "test/fast" } });
 });
 
-test("a model from an extension explains the file", async ({ page }, info) => {
+for (const { name, model } of [
+  { name: "a model from an extension", model: "ext/model" },
+  { name: "a model that has to think", model: "ext/must-think" },
+]) test(`${name} explains the file`, async ({ page }, info) => {
   const dir = mkdtempSync(join(tmpdir(), "pi-web-explain-ext-"));
   const server = await startQuietServer(`agent-explain-${info.workerIndex}`);
   try {
@@ -139,7 +142,7 @@ test("a model from an extension explains the file", async ({ page }, info) => {
     // one it exits when nothing loads the extension that has the model.
     writeFileSync(join(dir, "trails.js"), "// [[title:It adds a trail.]]\n");
     const saved = await api(server, "", "/api/settings", {
-      body: { settings: { "pi-web:v1:diff:explain-model": "ext/model" } },
+      body: { settings: { "pi-web:v1:diff:explain-model": model } },
     });
     expect(saved.ok).toBe(true);
     const id = uniqueSessionName(info, "explain-ext");
@@ -152,7 +155,7 @@ test("a model from an extension explains the file", async ({ page }, info) => {
     await choose(page, "Explain file");
     const answer = page.getByRole("region", { name: "Explanation", exact: true });
     await expect(answer.getByText("It adds a trail.", { exact: true })).toBeVisible();
-    await expect(answer.getByText("ext/model")).toBeVisible();
+    await expect(answer.getByText(model)).toBeVisible();
   } finally {
     await removeServer(server);
     rmSync(dir, { recursive: true, force: true });

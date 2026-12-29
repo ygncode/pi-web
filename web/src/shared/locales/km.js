@@ -18,6 +18,12 @@ export default {
   'common.copied': 'បានចម្លង',
   'common.copyFailed': 'ចម្លងបរាជ័យ',
 
+  // ── Start ──
+  'start.failed': 'pi-web មិនអាចចាប់ផ្ដើមបានទេ',
+  'start.slow': 'វាចំណាយពេលយូរជាងធម្មតា',
+  'start.hint': 'ពិនិត្យមើលការតភ្ជាប់ រួចព្យាយាមម្ដងទៀត។',
+  'start.retry': 'ព្យាយាមម្ដងទៀត',
+
   // ── Sessions index ──
   'index.searchSessions': 'ស្វែងរកវគ្គ...',
   'index.sessionsCount': '{count} វគ្គ',
@@ -587,7 +593,7 @@ export default {
   'composer.queuedBehindCompaction': 'បានដាក់ក្នុងជួរ៖ សាររបស់អ្នកនឹងត្រូវផ្ញើពេលការបង្រួមបញ្ចប់។',
   'composer.pathCopied': 'បានចម្លងផ្លូវ',
   'composer.draftWasBeingSent':
-    'កម្មវិធីត្រូវបានបិទ ខណៈកំពុងផ្ញើសារនេះ។ សូមពិនិត្យថាសារមិនបានទៅដល់ទេ មុនពេលអ្នកផ្ញើវាម្ដងទៀត។',
+    'ការតភ្ជាប់បានដាច់ ខណៈពេលកំពុងផ្ញើសារនេះ។ សូមពិនិត្យមើលថាសារមិនបានទៅដល់ទេ មុនពេលអ្នកផ្ញើវាម្ដងទៀត។',
   'composer.draftImagesLost': 'រូបភាពដែលមិនអាចរក្សាទុកបាន៖ {count}។ សូមភ្ជាប់វាម្ដងទៀត។',
 
   // ── Settings ──
@@ -728,9 +734,9 @@ export default {
 
   'settings.terminal': 'ស្ថានីយនៅក្នុងកម្មវិធីរុករក',
   'settings.terminalHint':
-    'បើក shell ពិតប្រាកដនៅក្នុងថតរបស់វគ្គ លើកុំព្យូទ័រដែល pi-web នេះកំពុងដំណើរការ។ ការបិទមុខងារនេះនឹងបញ្ចប់ស្ថានីយដែលកំពុងបើកទាំងអស់។',
+    'Shell ពិតប្រាកដមួយនៅក្នុងថតរបស់វគ្គ នៅលើកុំព្យូទ័រដែល pi-web នេះកំពុងដំណើរការ។ វាចាប់ផ្ដើមតែនៅពេលអ្នកបើកវាប៉ុណ្ណោះ។ ការបិទការកំណត់នេះនឹងបញ្ចប់ terminal ទាំងអស់ដែលកំពុងបើក។',
   'settings.terminalAccessHint':
-    'ពេលនោះ អ្នកណាក៏ដោយដែលអាចប្រើ pi-web នេះ នឹងអាចវាយបញ្ចូលទៅក្នុងវាបាន ដូចដែលពួកគេអាចស្នើឱ្យ pi ដំណើរការពាក្យបញ្ជាបានរួចហើយ។',
+    'អ្នកគ្រប់គ្នាដែលអាចប្រើ pi-web នេះ ក៏អាចប្រើវាបានដែរ។ ដែនកំណត់ដែលអ្នកបានកំណត់នៅក្នុង pi មិនអនុវត្តចំពោះវាទេ។',
 
   'settings.notifications': 'ការជូនដំណឹង',
   'settings.notifyReady': 'ជូនដំណឹងពេលការឆ្លើយតបរួចរាល់',
@@ -854,7 +860,7 @@ export default {
   'shortcuts.toggleSidebar': 'បិទ/បើករបារចំហៀង (មែកធាង)',
   'shortcuts.newSession': 'វគ្គថ្មី',
   'shortcuts.toggleTheme': 'បិទ/បើកស្បែក (ងងឹត/ភ្លឺ)',
-  'shortcuts.toggleTerminal': 'បង្ហាញ/លាក់ស្ថានីយ (នៅពេលបានបើកមុខងារ)',
+  'shortcuts.toggleTerminal': 'បើក/បិទ terminal',
   'shortcuts.toggleHelp': 'បិទ/បើកជំនួយផ្លូវកាត់',
   'shortcuts.focusInput': 'ផ្ដោតលើប្រអប់បញ្ចូលជជែក',
   'shortcuts.cycleThinking': 'ប្ដូររបៀបគិត',
@@ -905,6 +911,9 @@ export default {
   'artifact.emptyNone': 'មិនទាន់មានអាទីហ្វាក់ក្នុង session នេះទេ។',
   'artifact.nounOne': 'អាទីហ្វាក់',
   'artifact.nounMany': 'អាទីហ្វាក់',
+  'annotation.saveFailed': 'មិនបានរក្សាទុកកំណត់ចំណាំ៖ {error}',
+  'annotation.notSaved': 'កំណត់ចំណាំនេះមិនត្រូវបានរក្សាទុកទេ។',
+  'annotation.deleteFailed': 'មិនបានលុបកំណត់ចំណាំ៖ {error}',
   'annotation.empty': 'ជ្រើសអត្ថបទក្នុងសារ ឬអាទីហ្វាក់ ដើម្បីបន្ថែមកំណត់ចំណាំ។',
   'annotation.deleteNote': 'លុបកំណត់ចំណាំ',
   'annotation.sendNotesToPi': 'ផ្ញើ {count} {noun} ទៅ pi',
@@ -1054,6 +1063,7 @@ export default {
     'តាមលំដាប់នេះ៖ {names}។ ប្រសិនបើម៉ាស៊ីនមួយបរាជ័យ ម៉ាស៊ីនដែលនៅសល់នឹងមិនត្រូវបានអាប់ដេតទេ។',
   'machines.confirmRestart': 'pi-web នឹងចាប់ផ្ដើមឡើងវិញបន្ទាប់ពីការអាប់ដេត។',
   'machines.confirmSessions': 'សម័យកំពុងដំណើរការដែលនឹងត្រូវបញ្ឈប់នៅលើ {name}៖ {count}។',
+  'machines.confirmTerminals': 'ស្ថានីយបញ្ជាដែលកំពុងបើក ហើយនឹងត្រូវបញ្ចប់នៅលើ {name}៖ {count}។',
   'machines.confirmNoService':
     'គ្មានសេវាកម្មណាដំណើរការ pi-web នៅលើ {names} ទេ។ ការអាប់ដេតនឹងត្រូវបានដំឡើង ប៉ុន្តែអ្នកត្រូវចាប់ផ្ដើម pi-web ឡើងវិញនៅទីនោះដោយខ្លួនឯង។',
   'machines.confirmServiceUnknown':
@@ -1078,6 +1088,10 @@ export default {
     'មិនបានអាប់ដេត៖ មានសម័យមួយបានចាប់ផ្ដើមនៅទីនោះក្នុងពេលនោះ។ អាប់ដេតម្ដងទៀត ដើម្បីបញ្ឈប់វា។',
   'machines.updateResult.sessions_running_installed':
     'បានដំឡើង {version} ហើយ ប៉ុន្តែ pi-web មិនត្រូវបានចាប់ផ្ដើមឡើងវិញទេ៖ មានសម័យមួយបានចាប់ផ្ដើមនៅទីនោះក្នុងពេលនោះ។ អាប់ដេតម្ដងទៀត ដើម្បីបញ្ឈប់វា។',
+  'machines.updateResult.terminal_opened':
+    'មិនបានធ្វើបច្ចុប្បន្នភាពទេ៖ ស្ថានីយបញ្ជាមួយត្រូវបានបើកនៅទីនោះក្នុងពេលនោះ។ ធ្វើបច្ចុប្បន្នភាពម្ដងទៀត ដើម្បីបញ្ចប់វា។',
+  'machines.updateResult.terminal_opened_installed':
+    'បានដំឡើង {version} ហើយ ប៉ុន្តែ pi-web មិនត្រូវបានចាប់ផ្ដើមឡើងវិញទេ៖ ស្ថានីយបញ្ជាមួយត្រូវបានបើកនៅទីនោះក្នុងពេលនោះ។ ធ្វើបច្ចុប្បន្នភាពម្ដងទៀត ដើម្បីបញ្ចប់វា។',
   'machines.updateResult.install_failed': 'មិនអាចដំឡើងការអាប់ដេតបានទេ។',
   'machines.updateResult.connection_lost':
     'បានដាច់ការតភ្ជាប់ក្នុងអំឡុងពេលអាប់ដេត។ ជំនាន់ថ្មីប្រហែលជាត្រូវបានដំឡើងហើយ ប៉ុន្តែ pi-web មិនត្រូវបានចាប់ផ្ដើមឡើងវិញទេ។',

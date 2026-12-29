@@ -18,6 +18,12 @@ export default {
   'common.copied': 'コピーしました',
   'common.copyFailed': 'コピーに失敗しました',
 
+  // ── Start ──
+  'start.failed': 'pi-web を起動できませんでした',
+  'start.slow': '通常より時間がかかっています',
+  'start.hint': '接続を確認してから、もう一度お試しください。',
+  'start.retry': '再試行',
+
   // ── Sessions index ──
   'index.searchSessions': 'セッションを検索...',
   'index.sessionsCount': '{count} 件のセッション',
@@ -597,7 +603,7 @@ export default {
     'キューに追加しました: コンパクションが終わるとメッセージが送信されます。',
   'composer.pathCopied': 'パスをコピーしました',
   'composer.draftWasBeingSent':
-    'このメッセージの送信中にアプリが閉じられました。再送信する前に、メッセージが届いていないことを確認してください。',
+    'このメッセージの送信中に接続が切断されました。再送信する前に、メッセージが届いていないことを確認してください。',
   'composer.draftImagesLost': '保持できなかった画像: {count}。もう一度添付してください。',
 
   // ── Settings ──
@@ -740,9 +746,9 @@ export default {
 
   'settings.terminal': 'ブラウザ内のターミナル',
   'settings.terminalHint':
-    'この pi-web が動作しているコンピューター上で、セッションのフォルダーに実際のシェルを開きます。オフにすると、開いているターミナルはすべて終了します。',
+    'この pi-web が動作しているコンピューター上で、セッションのフォルダーに本物のシェルを開きます。開いたときにのみ起動します。オフにすると、開いているすべてのターミナルが終了します。',
   'settings.terminalAccessHint':
-    'オンにすると、この pi-web を使える人は誰でもターミナルに入力できます。pi にコマンドの実行を依頼することは、今でも誰でも可能です。',
+    'この pi-web を使える人は全員、ターミナルも使えます。pi 内で設定した制限はターミナルには適用されません。',
 
   'settings.notifications': '通知',
   'settings.notifyReady': '応答が準備できたら通知',
@@ -866,7 +872,7 @@ export default {
   'shortcuts.toggleSidebar': 'サイドバー（ツリー）を切り替え',
   'shortcuts.newSession': '新しいセッション',
   'shortcuts.toggleTheme': 'テーマを切り替え（ダーク/ライト）',
-  'shortcuts.toggleTerminal': 'ターミナルの表示を切り替え（オンの場合）',
+  'shortcuts.toggleTerminal': 'ターミナルの表示を切り替え',
   'shortcuts.toggleHelp': 'ショートカットのヘルプを切り替え',
   'shortcuts.focusInput': 'チャット入力欄にフォーカス',
   'shortcuts.cycleThinking': '思考モードを切り替え',
@@ -917,6 +923,9 @@ export default {
   'artifact.emptyNone': 'このセッションにはまだアーティファクトがありません。',
   'artifact.nounOne': 'アーティファクト',
   'artifact.nounMany': 'アーティファクト',
+  'annotation.saveFailed': 'メモを保存できませんでした: {error}',
+  'annotation.notSaved': 'このメモは保存されませんでした。',
+  'annotation.deleteFailed': 'メモを削除できませんでした: {error}',
   'annotation.empty': 'メッセージまたはアーティファクトのテキストを選択してメモを追加します。',
   'annotation.deleteNote': 'メモを削除',
   'annotation.sendNotesToPi': '{count} 件の{noun}を pi に送信',
@@ -1066,6 +1075,7 @@ export default {
     '次の順に実行します: {names}。いずれかが失敗した場合、残りはアップデートされません。',
   'machines.confirmRestart': 'アップデート後に pi-web が再起動します。',
   'machines.confirmSessions': '{name} で停止される実行中のセッション: {count}。',
+  'machines.confirmTerminals': '{name} で開いているターミナルのうち、終了されるもの: {count}。',
   'machines.confirmNoService':
     '{names} には pi-web を実行するサービスがありません。アップデートはインストールされますが、そのマシンで pi-web を手動で再起動する必要があります。',
   'machines.confirmServiceUnknown':
@@ -1091,6 +1101,10 @@ export default {
     'アップデートされませんでした: その間にそのマシンでセッションが開始されました。停止するには、もう一度アップデートしてください。',
   'machines.updateResult.sessions_running_installed':
     '{version} はインストールされましたが、pi-web は再起動されませんでした: その間にそのマシンでセッションが開始されました。停止するには、もう一度アップデートしてください。',
+  'machines.updateResult.terminal_opened':
+    '更新されませんでした: その間に、そのマシンでターミナルが開かれました。終了するには、もう一度更新してください。',
+  'machines.updateResult.terminal_opened_installed':
+    '{version} はインストールされましたが、pi-web は再起動されませんでした: その間に、そのマシンでターミナルが開かれました。終了するには、もう一度更新してください。',
   'machines.updateResult.install_failed': 'アップデートをインストールできませんでした。',
   'machines.updateResult.connection_lost':
     'アップデート中に接続が失われました。新しいバージョンはインストールされている可能性がありますが、pi-web は再起動されていません。',

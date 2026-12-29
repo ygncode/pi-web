@@ -101,13 +101,15 @@ func SetFontProvider(fn func() (string, string, string, string, string, string))
 // set with no flash) but *after* the stylesheets — including the user-defined
 // /custom-themes.css — so a parser-blocking <script> guarantees those styles are
 // loaded and getComputedStyle can resolve the custom theme's --body-bg.
-// It does two things:
-//  1. Sets data-theme + an inline background-color on <html> matching the
-//     current theme and WCO state so the correct colour is present from the
-//     very first paint, eliminating the white/gray flash in the title-bar
-//     area. Built-in themes use the hardcoded maps; the custom theme reads
-//     its --body-bg from the loaded stylesheet.
-//  2. Toggles the `wco` class when Window Controls Overlay is active.
+// It does three things:
+//   1. Sets data-theme + an inline background-color on <html> matching the
+//      current theme and WCO state so the correct colour is present from the
+//      very first paint, eliminating the white/gray flash in the title-bar
+//      area. Built-in themes use the hardcoded maps; the custom theme reads
+//      its --body-bg from the loaded stylesheet.
+//   2. Toggles the `wco` class when Window Controls Overlay is active.
+//   3. Colors the title bar like the start logo, for a theme whose color the server
+//      could not read from its stylesheet.
 const wcoBootScript = `<script>
 (function(){
   var chromeBgs = {dark:'#0f0f14',light:'#ddddda',nord:'#292f3a',dracula:'#242631','christmas-2026':'#0f1f1a','2027-new-year':'#0b0e23'};
@@ -147,6 +149,9 @@ const wcoBootScript = `<script>
       try{ color = getComputedStyle(document.documentElement).getPropertyValue('--body-bg').trim(); }catch(e){}
     }
     document.documentElement.style.backgroundColor = color || map.dark;
+    if(document.body) return;
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if(meta) meta.content = bodyBgs[t] || color || bodyBgs.dark;
   }
   function sync(){
     document.documentElement.classList.toggle('wco', isWCO());
@@ -179,8 +184,9 @@ func renderLiveDocumentStart(data liveDocumentData) string {
 	}
 	b.WriteString("<link rel=\"icon\" type=\"image/svg+xml\" href=\"/icon.svg\">\n")
 	b.WriteString("<link rel=\"apple-touch-icon\" href=\"/icon.svg\">\n")
-	b.WriteString("<link rel=\"manifest\" href=\"/manifest.webmanifest\">\n")
-	b.WriteString("<meta name=\"theme-color\" content=\"#0e0e13\">\n")
+	// With credentials, so that the manifest can have the theme of whoever is signed in.
+	b.WriteString("<link rel=\"manifest\" href=\"/manifest.webmanifest\" crossorigin=\"use-credentials\">\n")
+	b.WriteString("<meta name=\"theme-color\" content=\"" + template.HTMLEscapeString(ThemeBackground(theme)) + "\">\n")
 	b.WriteString("<meta name=\"mobile-web-app-capable\" content=\"yes\">\n")
 	b.WriteString("<meta name=\"apple-mobile-web-app-status-bar-style\" content=\"black-translucent\">\n")
 	b.WriteString("<meta name=\"apple-mobile-web-app-title\" content=\"Pi Web\">\n")
@@ -298,7 +304,7 @@ func themeBootScript(defaultTheme string) template.HTML {
     var color = isWCO ? chromeBg : bodyBg;
     document.documentElement.style.backgroundColor = color;
     var meta = document.querySelector('meta[name="theme-color"]');
-    if(meta) { meta.content = color; }
+    if(meta) { meta.content = document.getElementById('start-logo') ? bodyBg : color; }
   }
   function toggleTheme(){
     var themes = themeList();

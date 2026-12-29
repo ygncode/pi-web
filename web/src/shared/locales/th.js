@@ -18,6 +18,12 @@ export default {
   'common.copied': 'คัดลอกแล้ว',
   'common.copyFailed': 'คัดลอกไม่สำเร็จ',
 
+  // ── Start ──
+  'start.failed': 'pi-web เริ่มทำงานไม่สำเร็จ',
+  'start.slow': 'ใช้เวลานานกว่าปกติ',
+  'start.hint': 'ตรวจสอบการเชื่อมต่อ แล้วลองอีกครั้ง',
+  'start.retry': 'ลองอีกครั้ง',
+
   // ── Sessions index ──
   'index.searchSessions': 'ค้นหาเซสชัน...',
   'index.sessionsCount': '{count} เซสชัน',
@@ -582,7 +588,7 @@ export default {
   'composer.queuedBehindCompaction': 'เข้าคิวแล้ว: ข้อความของคุณจะถูกส่งเมื่อการบีบอัดเสร็จสิ้น',
   'composer.pathCopied': 'คัดลอกพาธแล้ว',
   'composer.draftWasBeingSent':
-    'แอปถูกปิดขณะกำลังส่งข้อความนี้ โปรดตรวจสอบว่าข้อความยังไม่ถูกส่งไปถึงก่อนส่งอีกครั้ง',
+    'การเชื่อมต่อขาดหายขณะกำลังส่งข้อความนี้ โปรดตรวจสอบว่าข้อความยังไปไม่ถึงก่อนส่งอีกครั้ง',
   'composer.draftImagesLost': 'รูปภาพที่ไม่สามารถเก็บไว้ได้: {count} โปรดแนบอีกครั้ง',
 
   // ── Settings ──
@@ -723,9 +729,9 @@ export default {
 
   'settings.terminal': 'เทอร์มินัลในเบราว์เซอร์',
   'settings.terminalHint':
-    'เปิดเชลล์จริงในโฟลเดอร์ของเซสชัน บนคอมพิวเตอร์ที่ pi-web นี้ทำงานอยู่ การปิดใช้งานจะจบเทอร์มินัลที่เปิดอยู่ทั้งหมด',
+    'เชลล์จริงในโฟลเดอร์ของเซสชัน บนคอมพิวเตอร์ที่ pi-web นี้ทำงานอยู่ จะเริ่มทำงานเมื่อคุณเปิดเท่านั้น การปิดตัวเลือกนี้จะสิ้นสุดเทอร์มินัลที่เปิดอยู่ทั้งหมด',
   'settings.terminalAccessHint':
-    'ทุกคนที่ใช้ pi-web นี้ได้จะสามารถพิมพ์ลงในเทอร์มินัลได้ เช่นเดียวกับที่สั่งให้ pi รันคำสั่งได้อยู่แล้ว',
+    'ทุกคนที่ใช้ pi-web นี้ได้จะใช้เทอร์มินัลได้ ข้อจำกัดที่คุณตั้งไว้ใน pi จะไม่มีผลกับเทอร์มินัล',
 
   'settings.notifications': 'การแจ้งเตือน',
   'settings.notifyReady': 'แจ้งเตือนเมื่อการตอบพร้อม',
@@ -847,7 +853,7 @@ export default {
   'shortcuts.toggleSidebar': 'สลับแถบด้านข้าง (แผนผัง)',
   'shortcuts.newSession': 'เซสชันใหม่',
   'shortcuts.toggleTheme': 'สลับธีม (มืด/สว่าง)',
-  'shortcuts.toggleTerminal': 'สลับการแสดงเทอร์มินัล (เมื่อเปิดใช้งาน)',
+  'shortcuts.toggleTerminal': 'เปิด/ปิดเทอร์มินัล',
   'shortcuts.toggleHelp': 'สลับความช่วยเหลือทางลัด',
   'shortcuts.focusInput': 'โฟกัสช่องป้อนแชท',
   'shortcuts.cycleThinking': 'สลับโหมดการคิด',
@@ -898,6 +904,9 @@ export default {
   'artifact.emptyNone': 'ยังไม่มีอาร์ติแฟกต์ในเซสชันนี้',
   'artifact.nounOne': 'อาร์ติแฟกต์',
   'artifact.nounMany': 'อาร์ติแฟกต์',
+  'annotation.saveFailed': 'บันทึกโน้ตไม่สำเร็จ: {error}',
+  'annotation.notSaved': 'โน้ตนี้ยังไม่ได้บันทึก',
+  'annotation.deleteFailed': 'ลบโน้ตไม่สำเร็จ: {error}',
   'annotation.empty': 'เลือกข้อความในข้อความหรืออาร์ติแฟกต์เพื่อเพิ่มโน้ต',
   'annotation.deleteNote': 'ลบโน้ต',
   'annotation.sendNotesToPi': 'ส่ง {count} {noun} ไปยัง pi',
@@ -1045,6 +1054,7 @@ export default {
     'ตามลำดับนี้: {names} หากเครื่องใดล้มเหลว เครื่องที่เหลือจะไม่ได้รับการอัปเดต',
   'machines.confirmRestart': 'pi-web จะรีสตาร์ทหลังการอัปเดต',
   'machines.confirmSessions': 'จำนวนเซสชันที่กำลังทำงานซึ่งจะถูกหยุดบน {name}: {count}',
+  'machines.confirmTerminals': 'เทอร์มินัลที่เปิดอยู่บน {name} ซึ่งจะถูกปิด: {count}',
   'machines.confirmNoService':
     'ไม่มีเซอร์วิสที่รัน pi-web บน {names} การอัปเดตจะถูกติดตั้ง แต่คุณต้องรีสตาร์ท pi-web บนเครื่องนั้นด้วยตัวเอง',
   'machines.confirmServiceUnknown':
@@ -1069,6 +1079,10 @@ export default {
     'ไม่ได้อัปเดต: มีเซสชันเริ่มทำงานบนเครื่องนั้นในระหว่างนี้ อัปเดตอีกครั้งเพื่อหยุดเซสชันนั้น',
   'machines.updateResult.sessions_running_installed':
     'ติดตั้ง {version} แล้ว แต่ไม่ได้รีสตาร์ท pi-web: มีเซสชันเริ่มทำงานบนเครื่องนั้นในระหว่างนี้ อัปเดตอีกครั้งเพื่อหยุดเซสชันนั้น',
+  'machines.updateResult.terminal_opened':
+    'ไม่ได้อัปเดต: มีการเปิดเทอร์มินัลบนเครื่องนั้นในระหว่างนี้ อัปเดตอีกครั้งเพื่อปิดเทอร์มินัลนั้น',
+  'machines.updateResult.terminal_opened_installed':
+    'ติดตั้ง {version} แล้ว แต่ pi-web ยังไม่ได้รีสตาร์ท: มีการเปิดเทอร์มินัลบนเครื่องนั้นในระหว่างนี้ อัปเดตอีกครั้งเพื่อปิดเทอร์มินัลนั้น',
   'machines.updateResult.install_failed': 'ติดตั้งอัปเดตไม่ได้',
   'machines.updateResult.connection_lost':
     'การเชื่อมต่อขาดหายระหว่างการอัปเดต เวอร์ชันใหม่อาจถูกติดตั้งแล้ว แต่ไม่ได้รีสตาร์ท pi-web',

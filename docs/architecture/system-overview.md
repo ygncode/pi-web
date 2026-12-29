@@ -12,7 +12,7 @@ pi-web is a local HTTP server that lets you browse and interact with your pi cod
 | Frontend (live app) | Svelte 5 SPA (`web/src/main.js` → `App.svelte`), built by Vite; the session viewer is fully component-driven over a reactive `SessionDataModel`. Go serves a single embedded shell (`internal/ui/embedded/app.html`) + injects bootstrap data |
 | Styling | Custom CSS (multi-theme: dark/light/nord/dracula/christmas-2026/2027-new-year/custom) |
 | Live Updates | Server-Sent Events (SSE) |
-| Terminal | xterm.js over a WebSocket (`coder/websocket`) to a pty (`creack/pty`, `go-pty` on Windows); off by default |
+| Terminal | xterm.js over a WebSocket (`coder/websocket`) to a pty (`creack/pty`, `go-pty` on Windows); can be turned off |
 | Chat RPC | JSONL over stdin/stdout via `pi --mode rpc` |
 | Session Storage | JSONL files on disk; pi-web creates new session files and only appends metadata (`session_info` for rename/auto-title, `label` for entry labels) |
 | Local DB | SQLite (`~/.pi/agent/pi-web.sqlite`) for per-project scratchpads, per-session review annotations, project visibility prefs, server-backed user settings, the btw scratch-chat registry, schedules + run history, the chat queue, and diff review comments |
@@ -120,6 +120,7 @@ pi-web is a local HTTP server that lets you browse and interact with your pi cod
          ▼
    Non-loopback →  PI_WEB_TOKEN required  (or --insecure)
    Loopback     →  Auth optional
+   No token     →  only names known to be this computer's, see backend.md
 
 When no --host override is supplied, Tailscale is running, and
 `PI_WEB_TOKEN` is set, pi-web also configures Tailscale Serve:

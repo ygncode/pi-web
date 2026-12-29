@@ -9,11 +9,21 @@
     squash,
   } from '../../session/annotations/annotation-range.js';
   import { sessionRuntime } from '../../session/session-runtime.js';
+  import { newClientId } from '../../shared/client-id.js';
+  import { currentMachineName } from '../../shared/machines-store.svelte.js';
+  import { showToast } from '../../shared/toast.js';
+  import { viewMachine } from '../../shared/view-machine.svelte.js';
 
   // Reactive view state. The notes list, floating "Comment" popover, and note
   // modal are rendered declaratively; the selection/highlight machinery and API
   // calls stay imperative (they touch external scopes + the global selection).
-  let annotations = $state([]);
+  let savedNotes = $state.raw([]);
+  // Notes the server has not confirmed. They stay on screen whatever it lists, with
+  // `isSaving`, or `saveError` once that failed.
+  let unsavedNotes = $state.raw([]);
+  const annotations = $derived([...savedNotes, ...unsavedNotes]);
+  // Note id → why it could not be deleted.
+  let deleteErrors = $state({});
   let popoverVisible = $state(false);
   let popoverTop = $state(0);
   let popoverLeft = $state(0);
@@ -42,6 +52,10 @@
     selectionDelayMs = 250,
   } = $props();
   const FLASH_DURATION_MS = 1200;
+
+  const machineId = viewMachine();
+  // This session's, also when the props already belong to the next one.
+  const unsavedStore = untrack(() => api?.unsaved);
 
   let pending = null; // selection info awaiting a note
   let observer = null;
@@ -81,13 +95,18 @@
   // The notes list renders reactively from `annotations`; render() handles the
   // imperative side effects (highlights + the tab count badge).
   function render() {
+    if (disposed) return;
     reapply();
     updateCount();
   }
 
+  /** Takes the notes the server has. An unsaved one among them has arrived after all. */
   function setAnnotations(list) {
     loadSeq += 1; // supersede any in-flight refresh
-    annotations = Array.isArray(list) ? list : [];
+    savedNotes = Array.isArray(list) ? list : [];
+    const savedIds = savedNotes.map(({ id }) => id);
+    unsavedNotes = unsavedNotes.filter(({ id }) => !savedIds.includes(id));
+    unsavedStore?.forget(savedIds);
     render();
   }
 
@@ -98,13 +117,32 @@
     loadSeq = seq;
     try {
       const list = await api.list();
-      if (seq !== loadSeq) return; // a newer update superseded this load
-      annotations = Array.isArray(list) ? list : [];
-      render();
+      if (seq === loadSeq) setAnnotations(list); // else a newer update superseded this load
     } catch {
       /* keep current */
     }
   }
+
+  /** The notes this tab could not save earlier, once it is known which ones arrived. */
+  function restoreUnsaved() {
+    if (disposed) return;
+    const shown = annotations.map(({ id }) => id);
+    const kept = (unsavedStore?.read() || []).filter(({ id }) => !shown.includes(id));
+    if (!kept.length) return;
+    unsavedNotes = [...kept, ...unsavedNotes];
+    render();
+  }
+
+  function reasonOf(err) {
+    if (err?.code === 'machine_offline')
+      return t('machines.offlineTitle', { name: currentMachineName(machineId) });
+    // What fetch() throws when there is no answer.
+    if (['TypeError', 'TimeoutError', 'AbortError'].includes(err?.name))
+      return t('index.networkError');
+    return err?.message || t('index.networkError');
+  }
+
+  const announce = (message) => showToast(message, { id: 'annotation-toast', duration: 5000 });
 
   function sendToPi() {
     if (!composerEl || annotations.length === 0) return;
@@ -116,7 +154,14 @@
 
   async function deleteNote(id) {
     if (!id) return;
-    setAnnotations(annotations.filter((a) => a.id !== id)); // optimistic
+    const index = savedNotes.findIndex((a) => a.id === id);
+    const saved = savedNotes[index];
+    savedNotes = savedNotes.filter((a) => a.id !== id); // optimistic
+    unsavedNotes = unsavedNotes.filter((a) => a.id !== id);
+    unsavedStore?.forget([id]);
+    delete deleteErrors[id];
+    loadSeq += 1;
+    render();
     const ownApi = api; // the next session's by the time the wait below is over
     const created = creating.get(id);
     try {
@@ -124,8 +169,16 @@
       // reached the server, so delete then too.
       if (created) await created.catch(() => {});
       await ownApi?.remove(id);
-    } finally {
-      refresh();
+      await refresh();
+    } catch (err) {
+      // An unsaved note is gone from here, and comes back only if the server has it.
+      if (saved && !savedNotes.some((a) => a.id === id)) {
+        savedNotes = [...savedNotes.slice(0, index), saved, ...savedNotes.slice(index)];
+        render();
+      }
+      deleteErrors[id] = t('annotation.deleteFailed', { error: reasonOf(err) });
+      await refresh(); // it may be deleted although the answer was lost
+      if (savedNotes.some((a) => a.id === id)) announce(deleteErrors[id]);
     }
   }
 
@@ -173,50 +226,57 @@
     if (typeof onAddToChat === 'function') onAddToChat({ original, note });
   }
 
-  // crypto.randomUUID() is missing on plain http.
-  function newNoteId() {
-    const bytes = crypto.getRandomValues(new Uint8Array(12));
-    return 'ann-' + Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
-  }
-
-  async function saveComment() {
+  function saveComment() {
     if (!pending) return;
-    const note = noteInputEl ? noteInputEl.value.trim() : '';
-    const optimistic = {
-      // Kept by the server, so the note on screen is not replaced when it is saved:
-      // a click on it at that moment would be lost, and a delete would name no note.
-      id: newNoteId(),
+    const note = {
+      // Kept by the server, so the note on screen is not replaced when it is saved: a
+      // click on it at that moment would be lost. Trying again sends the same id.
+      id: newClientId('ann'),
       anchorId: pending.anchorId,
       startOffset: pending.start,
       endOffset: pending.end,
       kind: 'comment',
-      text: note,
+      text: noteInputEl ? noteInputEl.value.trim() : '',
       original: pending.text,
-      source: 'local',
-      createdAt: Date.now(),
-    };
-    const payload = {
-      id: optimistic.id,
-      anchorId: optimistic.anchorId,
-      startOffset: optimistic.startOffset,
-      endOffset: optimistic.endOffset,
-      kind: 'comment',
-      text: note,
-      original: optimistic.original,
     };
     pending = null;
     modalOpen = false;
     if (modalEl) modalEl.hidden = true;
     window.getSelection?.()?.removeAllRanges?.();
-    setAnnotations([...annotations, optimistic]); // optimistic; bumps the load guard
+    void saveNote(note);
     if (typeof onCreate === 'function') onCreate();
+  }
+
+  // Also for another try. The note stays in this tab until the server has it.
+  async function saveNote(note) {
+    const { id, anchorId, startOffset, endOffset, kind, text, original } = note;
+    const payload = { id, anchorId, startOffset, endOffset, kind, text, original };
+    const show = (state) => {
+      const shown = { ...payload, ...state };
+      unsavedNotes = unsavedNotes.some((a) => a.id === id)
+        ? unsavedNotes.map((a) => (a.id === id ? shown : a))
+        : [...unsavedNotes, shown];
+      render();
+    };
+    unsavedStore?.keep(payload);
+    loadSeq += 1; // an older list does not have it
+    show({ isSaving: true });
+    // False once it was deleted, or was in a list from the server.
+    const isWaiting = () => unsavedNotes.some((a) => a.id === id);
+    const created = api.create(payload);
+    creating.set(id, created);
     try {
-      const created = api.create(payload);
-      creating.set(optimistic.id, created);
       await created;
+      unsavedStore?.forget([id]);
+      if (isWaiting()) setAnnotations([...savedNotes, payload]);
+      await refresh();
+    } catch (err) {
+      const message = t('annotation.saveFailed', { error: reasonOf(err) });
+      if (isWaiting()) show({ saveError: message });
+      await refresh(); // it may have arrived although the answer was lost
+      if (isWaiting()) announce(message);
     } finally {
-      creating.delete(optimistic.id);
-      refresh();
+      if (creating.get(id) === created) creating.delete(id);
     }
   }
 
@@ -272,6 +332,11 @@
       return;
     }
     const item = e.target.closest?.('.annotation-item');
+    if (e.target.closest?.('[data-action="retry-save"]')) {
+      const note = unsavedNotes.find((a) => a.id === item?.dataset.annotationId);
+      if (note && !note.isSaving) void saveNote(note);
+      return;
+    }
     if (item) {
       const anchorId = item.dataset.anchorId || '';
       if (anchorId.indexOf('artifact-') === 0 && onSelectArtifact) {
@@ -322,7 +387,7 @@
         else reapply();
       });
     }
-    refresh();
+    void refresh().then(restoreUnsaved);
   });
   $effect(() => {
     if (activeScopes.length) untrack(reapply);
@@ -384,6 +449,18 @@
           >
           {#if a.original}<div class="annotation-quote">{a.original}</div>{/if}
           {#if a.text}<div class="annotation-note">{a.text}</div>{/if}
+          {#if unsavedNotes.includes(a)}
+            {#if !a.isSaving}
+              <div class="annotation-error" role="alert">
+                {a.saveError || t('annotation.notSaved')}
+                <button type="button" class="annotation-retry" data-action="retry-save"
+                  >{t('machines.retry')}</button
+                >
+              </div>
+            {/if}
+          {:else if deleteErrors[a.id]}
+            <div class="annotation-error" role="alert">{deleteErrors[a.id]}</div>
+          {/if}
         </div>
       {/each}
     </div>

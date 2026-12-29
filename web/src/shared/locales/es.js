@@ -18,6 +18,12 @@ export default {
   'common.copied': 'Copiado',
   'common.copyFailed': 'Error al copiar',
 
+  // ── Start ──
+  'start.failed': 'No se pudo iniciar pi-web',
+  'start.slow': 'Está tardando más de lo habitual',
+  'start.hint': 'Comprueba la conexión y vuelve a intentarlo.',
+  'start.retry': 'Reintentar',
+
   // ── Sessions index ──
   'index.searchSessions': 'Buscar sesiones...',
   'index.sessionsCount': '{count} sesiones',
@@ -598,7 +604,7 @@ export default {
     'En cola: tu mensaje se enviará cuando termine la compactación.',
   'composer.pathCopied': 'Ruta copiada',
   'composer.draftWasBeingSent':
-    'La aplicación se cerró mientras se enviaba este mensaje. Comprueba que no haya llegado antes de volver a enviarlo.',
+    'Se perdió la conexión al enviar este mensaje. Comprueba que no haya llegado antes de volver a enviarlo.',
   'composer.draftImagesLost':
     'Imágenes que no se pudieron conservar: {count}. Adjúntalas de nuevo.',
 
@@ -744,9 +750,9 @@ export default {
 
   'settings.terminal': 'Terminal en el navegador',
   'settings.terminalHint':
-    'Abre un shell real en la carpeta de una sesión, en el equipo donde se ejecuta este pi-web. Al desactivarlo, se finalizan todas las terminales abiertas.',
+    'Una shell real en la carpeta de una sesión, en el ordenador donde se ejecuta este pi-web. Se inicia solo cuando la abres. Al desactivar esto se cierran todas las terminales abiertas.',
   'settings.terminalAccessHint':
-    'Cualquiera que pueda usar este pi-web podrá entonces escribir en ella, igual que ya puede pedirle a pi que ejecute comandos.',
+    'Cualquiera que pueda usar este pi-web puede usarla. Los límites que configures dentro de pi no se le aplican.',
 
   'settings.notifications': 'Notificaciones',
   'settings.notifyReady': 'Avisar cuando una respuesta esté lista',
@@ -872,7 +878,7 @@ export default {
   'shortcuts.toggleSidebar': 'Alternar barra lateral (árbol)',
   'shortcuts.newSession': 'Nueva sesión',
   'shortcuts.toggleTheme': 'Alternar tema (oscuro/claro)',
-  'shortcuts.toggleTerminal': 'Mostrar u ocultar la terminal (cuando está activada)',
+  'shortcuts.toggleTerminal': 'Mostrar u ocultar la terminal',
   'shortcuts.toggleHelp': 'Alternar ayuda de atajos',
   'shortcuts.focusInput': 'Enfocar el campo de chat',
   'shortcuts.cycleThinking': 'Cambiar modo de pensamiento',
@@ -923,6 +929,9 @@ export default {
   'artifact.emptyNone': 'Aún no hay artefactos en esta sesión.',
   'artifact.nounOne': 'artefacto',
   'artifact.nounMany': 'artefactos',
+  'annotation.saveFailed': 'Nota no guardada: {error}',
+  'annotation.notSaved': 'Esta nota no se ha guardado.',
+  'annotation.deleteFailed': 'Nota no eliminada: {error}',
   'annotation.empty': 'Selecciona texto en un mensaje o artefacto para añadir una nota.',
   'annotation.deleteNote': 'Eliminar nota',
   'annotation.sendNotesToPi': 'Enviar {count} {noun} a pi',
@@ -1071,6 +1080,7 @@ export default {
   'machines.confirmOrder': 'En este orden: {names}. Si una falla, las demás no se actualizan.',
   'machines.confirmRestart': 'pi-web se reinicia tras la actualización.',
   'machines.confirmSessions': 'Sesiones en ejecución que se detendrán en {name}: {count}.',
+  'machines.confirmTerminals': 'Terminales abiertos que se cerrarán en {name}: {count}.',
   'machines.confirmNoService':
     'Ningún servicio ejecuta pi-web en {names}. La actualización se instala, pero tienes que reiniciar pi-web allí tú mismo.',
   'machines.confirmServiceUnknown':
@@ -1095,6 +1105,10 @@ export default {
     'No actualizado: mientras tanto se inició una sesión allí. Vuelve a actualizar para detenerla.',
   'machines.updateResult.sessions_running_installed':
     '{version} está instalada, pero pi-web no se reinició: mientras tanto se inició una sesión allí. Vuelve a actualizar para detenerla.',
+  'machines.updateResult.terminal_opened':
+    'No se actualizó: mientras tanto se abrió un terminal allí. Vuelve a actualizar para cerrarlo.',
+  'machines.updateResult.terminal_opened_installed':
+    '{version} está instalada, pero pi-web no se reinició: mientras tanto se abrió un terminal allí. Vuelve a actualizar para cerrarlo.',
   'machines.updateResult.install_failed': 'No se pudo instalar la actualización.',
   'machines.updateResult.connection_lost':
     'Se perdió la conexión durante la actualización. Puede que la nueva versión esté instalada, pero pi-web no se reinició.',

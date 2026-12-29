@@ -55,6 +55,9 @@ type workerSnapshotter interface {
 type metricsResponse struct {
 	Process processMetrics  `json:"process"`
 	Workers []workerMetrics `json:"workers"`
+	// Terminals are the ids of the open terminals, which a restart ends. A hub
+	// reads them; versions without this field have no terminal or cannot tell.
+	Terminals []string `json:"terminals"`
 }
 
 type processMetrics struct {
@@ -150,7 +153,8 @@ func (s *Server) handleMetrics(w http.ResponseWriter, r *http.Request) {
 			SSEClients:     sseClients,
 			WatchedFiles:   watched,
 		},
-		Workers: []workerMetrics{},
+		Workers:   []workerMetrics{},
+		Terminals: s.openTerminals(),
 	}
 
 	snaps := s.workerSnapshots()
