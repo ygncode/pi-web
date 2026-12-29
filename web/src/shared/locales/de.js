@@ -786,6 +786,13 @@ export default {
   'version.updateAvailable': 'Update verfügbar:',
   'version.releaseNotes': 'Versionshinweise',
   'version.updateRestart': 'Aktualisieren & neu starten',
+  'version.restart': 'Neu starten',
+  'version.confirmRestart': 'pi-web auf {name} neu starten?',
+  'version.installedSessionStarted':
+    '{version} ist installiert, aber pi-web wurde nicht neu gestartet: Inzwischen wurde eine Sitzung gestartet. Ein Neustart stoppt sie.',
+  'version.sessionsStopped': 'Laufende Sitzungen, die gestoppt werden: {count}.',
+  'version.sessionsUnknown':
+    'Laufende Sitzungen konnten nicht geprüft werden. Alle noch laufenden werden gestoppt.',
   'version.later': 'Später',
   'version.lastChecked': 'Zuletzt geprüft {when}.',
   'version.onLatest': 'Du bist auf der neuesten Version.',

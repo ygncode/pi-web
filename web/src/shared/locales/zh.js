@@ -741,6 +741,12 @@ export default {
   'version.updateAvailable': '有可用更新：',
   'version.releaseNotes': '发行说明',
   'version.updateRestart': '更新并重启',
+  'version.restart': '重启',
+  'version.confirmRestart': '要重启 {name} 上的 pi-web 吗？',
+  'version.installedSessionStarted':
+    '{version} 已安装，但 pi-web 尚未重启：期间有会话启动。重启将停止该会话。',
+  'version.sessionsStopped': '将被停止的运行中会话：{count}。',
+  'version.sessionsUnknown': '无法检查运行中的会话。任何正在运行的会话都将被停止。',
   'version.later': '稍后',
   'version.lastChecked': '上次检查于 {when}。',
   'version.onLatest': '你已是最新版本。',

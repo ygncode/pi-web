@@ -767,6 +767,13 @@ export default {
   'version.updateAvailable': 'Update available:',
   'version.releaseNotes': 'release notes',
   'version.updateRestart': 'Update & Restart',
+  'version.restart': 'Restart',
+  'version.confirmRestart': 'Restart pi-web on {name}?',
+  'version.installedSessionStarted':
+    '{version} is installed, but pi-web was not restarted: a session started meanwhile. Restarting stops it.',
+  'version.sessionsStopped': 'Running sessions that will be stopped: {count}.',
+  'version.sessionsUnknown':
+    'Could not check for running sessions. Any that are running will be stopped.',
   'version.later': 'Later',
   'version.lastChecked': 'Last checked {when}.',
   'version.onLatest': "You're on the latest version.",

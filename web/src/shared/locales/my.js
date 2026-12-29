@@ -784,6 +784,13 @@ export default {
   'version.updateAvailable': 'အပ်ဒိတ် ရရှိနိုင်−',
   'version.releaseNotes': 'ထုတ်ဝေမှု မှတ်စုများ',
   'version.updateRestart': 'အပ်ဒိတ်လုပ်၍ ပြန်စ',
+  'version.restart': 'ပြန်စ',
+  'version.confirmRestart': '{name} ပေါ်ရှိ pi-web ကို ပြန်စမလား?',
+  'version.installedSessionStarted':
+    '{version} ကို ထည့်သွင်းပြီးပါပြီ၊ သို့သော် ထိုအတောအတွင်း ဆက်ရှင်တစ်ခု စတင်ခဲ့သဖြင့် pi-web ကို ပြန်မစခဲ့ပါ။ ပြန်စပါက ထိုဆက်ရှင် ရပ်တန့်သွားမည်။',
+  'version.sessionsStopped': 'ရပ်တန့်သွားမည့် လုပ်ဆောင်နေသော ဆက်ရှင်များ− {count}။',
+  'version.sessionsUnknown':
+    'လုပ်ဆောင်နေသော ဆက်ရှင်များ ရှိမရှိ စစ်ဆေး၍ မရပါ။ လုပ်ဆောင်နေသည့် ဆက်ရှင်များ ရှိပါက ရပ်တန့်သွားမည်။',
   'version.later': 'နောက်မှ',
   'version.lastChecked': 'နောက်ဆုံး စစ်ဆေးချိန် {when}။',
   'version.onLatest': 'သင်သည် နောက်ဆုံးဗားရှင်းကို သုံးနေသည်။',
