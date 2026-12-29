@@ -268,6 +268,33 @@ export default {
   'diff.expandAll': 'Alle ausklappen',
   'diff.collapseFile': 'Datei einklappen',
   'diff.expandFile': 'Datei ausklappen',
+  'diff.howToShow': 'Anzeigeart der Dateien',
+  // Two choices beside each other: read the changed files one at a time, or
+  // scroll through all of them in one long page.
+  'diff.oneByOne': 'Einzeln',
+  'diff.allInOne': 'Alle zusammen',
+  'diff.files': 'Geänderte Dateien',
+  // "Seen" marks a file the user has finished reading.
+  'diff.seenCount': '{seen} von {total} gesehen',
+  'diff.lessImportant': 'Wahrscheinlich weniger wichtig',
+  'diff.markSeen': 'Gesehen: {file}',
+  'diff.commentCount': 'Kommentare: {count}',
+  'diff.position': '{current} von {total}',
+  'diff.backToList': 'Zurück zur Liste',
+  'diff.previousFile': 'Zurück',
+  'diff.nextFile': 'Nächste Datei',
+  'diff.seenNext': 'Gesehen, nächste Datei',
+  'diff.seen': 'Gesehen',
+  // What happened to the file.
+  'diff.typeNew': 'Neu',
+  'diff.typeDeleted': 'Gelöscht',
+  'diff.typeRenamed': 'Umbenannt',
+  'diff.renamedOnly': 'Umbenannt von {path}. Der Inhalt ist unverändert.',
+  'diff.nowExecutable':
+    'Der Inhalt ist gleich, aber die Datei kann jetzt als Programm ausgeführt werden.',
+  'diff.notExecutable':
+    'Der Inhalt ist gleich, aber die Datei kann nicht mehr als Programm ausgeführt werden.',
+  'diff.noText': 'Diese Datei ist binär oder leer, daher gibt es keinen Text zum Anzeigen.',
 
   // ── Right sidebar ──
   'sidebar.scratchpad': 'Notizblock',

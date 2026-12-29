@@ -48,7 +48,9 @@ func newReviewCommentID() string {
 }
 
 // handleGitDiff returns the uncommitted working-tree diff (tracked changes plus
-// untracked files) for the session's cwd, along with the current branch.
+// untracked files) of the repository the session works in, along with the
+// current branch. Paths start at the repository root; when the session works in
+// a folder below it, root says where that is.
 func (s *Server) handleGitDiff(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		writeJSONError(w, http.StatusMethodNotAllowed, "method not allowed")
@@ -64,7 +66,11 @@ func (s *Server) handleGitDiff(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	branch, _ := git.CurrentBranch(cwd)
-	writeJSON(w, http.StatusOK, map[string]any{"isRepo": true, "diff": diff, "branch": branch})
+	response := map[string]any{"isRepo": true, "diff": diff, "branch": branch}
+	if root, isSubfolder, err := git.RepoRoot(cwd); err == nil && isSubfolder {
+		response["root"] = root
+	}
+	writeJSON(w, http.StatusOK, response)
 }
 
 func (s *Server) listReviewComments(sessionID string) ([]reviewComment, error) {

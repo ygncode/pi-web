@@ -265,6 +265,31 @@ export default {
   'diff.expandAll': '全部展开',
   'diff.collapseFile': '折叠文件',
   'diff.expandFile': '展开文件',
+  'diff.howToShow': '文件显示方式',
+  // Two choices beside each other: read the changed files one at a time, or
+  // scroll through all of them in one long page.
+  'diff.oneByOne': '逐个显示',
+  'diff.allInOne': '全部显示',
+  'diff.files': '已更改的文件',
+  // "Seen" marks a file the user has finished reading.
+  'diff.seenCount': '已看 {seen} / {total}',
+  'diff.lessImportant': '可能不太重要',
+  'diff.markSeen': '已看:{file}',
+  'diff.commentCount': '评论:{count}',
+  'diff.position': '{current} / {total}',
+  'diff.backToList': '返回列表',
+  'diff.previousFile': '上一个',
+  'diff.nextFile': '下一个文件',
+  'diff.seenNext': '已看,下一个文件',
+  'diff.seen': '已看',
+  // What happened to the file.
+  'diff.typeNew': '新增',
+  'diff.typeDeleted': '已删除',
+  'diff.typeRenamed': '已重命名',
+  'diff.renamedOnly': '从 {path} 重命名而来。内容相同。',
+  'diff.nowExecutable': '内容相同，但该文件现在可以作为程序运行。',
+  'diff.notExecutable': '内容相同，但该文件不能再作为程序运行。',
+  'diff.noText': '此文件是二进制文件或为空,因此没有可显示的文本。',
 
   // ── Right sidebar ──
   'sidebar.scratchpad': '便笺',

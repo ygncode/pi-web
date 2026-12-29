@@ -126,6 +126,9 @@ or conflicting cases across every project:
 - `version-mobile.spec.ts` checks the Version row and its window on mobile layouts, with
   made-up answers; `version.spec.ts` has the desktop window. Its case with another
   machine runs on one project per layout.
+- `diff.spec.ts` checks the diff renderer on Desktop Chrome only. `diff-files.spec.ts` goes
+  through the changed files on every project; its back gesture and turned phone cases run on
+  the phones, its comment case on Desktop Chrome.
 - `session-delete-confirm.spec.ts` drives the sidebar row menu on desktop
   layouts only; the mobile drawer uses the same components.
 

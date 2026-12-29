@@ -147,8 +147,23 @@ const (
 	maxUntrackedFileBytes = 256 << 10 // 256 KiB
 )
 
+// RepoRoot returns the top folder of the work tree that dir is in, and whether
+// dir is a folder below it.
+func RepoRoot(dir string) (root string, isSubfolder bool, err error) {
+	if dir == "" {
+		return "", false, ErrNotRepo
+	}
+	out, err := run(dir, "rev-parse", "--show-toplevel", "--show-prefix")
+	if err != nil {
+		return "", false, ErrNotRepo
+	}
+	root, prefix, _ := strings.Cut(out, "\n")
+	return root, prefix != "", nil
+}
+
 // WorkingTreeDiff returns a single unified patch covering every uncommitted
-// change in dir: modifications to tracked files (staged and unstaged, compared
+// change in the repository that dir is in, with paths from the repository root:
+// modifications to tracked files (staged and unstaged, compared
 // against HEAD) followed by untracked files rendered as all-additions. It
 // returns ErrNotRepo when dir is not a git work tree.
 //
@@ -157,22 +172,21 @@ const (
 // subprocess per untracked file and could take tens of seconds in trees with
 // thousands of untracked files. The combined output is capped at maxDiffBytes.
 func WorkingTreeDiff(dir string) (string, error) {
-	if dir == "" {
-		return "", ErrNotRepo
-	}
-	if _, err := run(dir, "rev-parse", "--is-inside-work-tree"); err != nil {
-		return "", ErrNotRepo
+	// git lists untracked files only below the folder it runs in.
+	root, _, err := RepoRoot(dir)
+	if err != nil {
+		return "", err
 	}
 	var b strings.Builder
 	// Tracked changes vs HEAD. In a repo with no commits yet HEAD is absent and
 	// this fails harmlessly — the untracked pass below still surfaces new files.
-	if tracked, err := diffRun(dir, "-c", "core.quotepath=false", "diff", "HEAD"); err == nil {
+	if tracked, err := diffRun(root, "-c", "core.quotepath=false", "diff", "HEAD"); err == nil {
 		b.WriteString(tracked)
 	}
 	if b.Len() >= maxDiffBytes {
 		return b.String(), nil
 	}
-	others, err := run(dir, "ls-files", "--others", "--exclude-standard", "-z")
+	others, err := run(root, "ls-files", "--others", "--exclude-standard", "-z")
 	if err == nil && others != "" {
 		for _, f := range strings.Split(others, "\x00") {
 			if f == "" {
@@ -181,7 +195,7 @@ func WorkingTreeDiff(dir string) (string, error) {
 			if b.Len() >= maxDiffBytes {
 				break
 			}
-			appendUntrackedPatch(&b, dir, f)
+			appendUntrackedPatch(&b, root, f)
 		}
 	}
 	return b.String(), nil

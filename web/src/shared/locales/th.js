@@ -267,6 +267,31 @@ export default {
   'diff.expandAll': 'ขยายทั้งหมด',
   'diff.collapseFile': 'ยุบไฟล์',
   'diff.expandFile': 'ขยายไฟล์',
+  'diff.howToShow': 'วิธีแสดงไฟล์',
+  // Two choices beside each other: read the changed files one at a time, or
+  // scroll through all of them in one long page.
+  'diff.oneByOne': 'ทีละไฟล์',
+  'diff.allInOne': 'ทั้งหมดในหน้าเดียว',
+  'diff.files': 'ไฟล์ที่เปลี่ยนแปลง',
+  // "Seen" marks a file the user has finished reading.
+  'diff.seenCount': 'ดูแล้ว {seen} จาก {total}',
+  'diff.lessImportant': 'น่าจะสำคัญน้อยกว่า',
+  'diff.markSeen': 'ดูแล้ว: {file}',
+  'diff.commentCount': 'ความคิดเห็น: {count}',
+  'diff.position': '{current} จาก {total}',
+  'diff.backToList': 'กลับไปที่รายการ',
+  'diff.previousFile': 'ก่อนหน้า',
+  'diff.nextFile': 'ไฟล์ถัดไป',
+  'diff.seenNext': 'ดูแล้ว ไปไฟล์ถัดไป',
+  'diff.seen': 'ดูแล้ว',
+  // What happened to the file.
+  'diff.typeNew': 'ใหม่',
+  'diff.typeDeleted': 'ลบแล้ว',
+  'diff.typeRenamed': 'เปลี่ยนชื่อแล้ว',
+  'diff.renamedOnly': 'เปลี่ยนชื่อจาก {path} เนื้อหายังเหมือนเดิม',
+  'diff.nowExecutable': 'เนื้อหาเหมือนเดิม แต่ตอนนี้ไฟล์สามารถเรียกใช้เป็นโปรแกรมได้แล้ว',
+  'diff.notExecutable': 'เนื้อหาเหมือนเดิม แต่ไฟล์ไม่สามารถเรียกใช้เป็นโปรแกรมได้อีกต่อไป',
+  'diff.noText': 'ไฟล์นี้เป็นไฟล์ไบนารีหรือว่างเปล่า จึงไม่มีข้อความให้แสดง',
 
   // ── Right sidebar ──
   'sidebar.scratchpad': 'สมุดทด',

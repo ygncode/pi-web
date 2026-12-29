@@ -267,6 +267,31 @@ export default {
   'diff.expandAll': 'ពង្រីកទាំងអស់',
   'diff.collapseFile': 'បង្រួមឯកសារ',
   'diff.expandFile': 'ពង្រីកឯកសារ',
+  'diff.howToShow': 'របៀបបង្ហាញឯកសារ',
+  // Two choices beside each other: read the changed files one at a time, or
+  // scroll through all of them in one long page.
+  'diff.oneByOne': 'ម្ដងមួយ',
+  'diff.allInOne': 'ទាំងអស់ក្នុងមួយ',
+  'diff.files': 'ឯកសារដែលបានផ្លាស់ប្ដូរ',
+  // "Seen" marks a file the user has finished reading.
+  'diff.seenCount': 'បានមើល {seen} ក្នុងចំណោម {total}',
+  'diff.lessImportant': 'ប្រហែលជាមិនសូវសំខាន់',
+  'diff.markSeen': 'បានមើល៖ {file}',
+  'diff.commentCount': 'មតិយោបល់៖ {count}',
+  'diff.position': '{current} ក្នុងចំណោម {total}',
+  'diff.backToList': 'ត្រឡប់ទៅបញ្ជី',
+  'diff.previousFile': 'មុន',
+  'diff.nextFile': 'ឯកសារបន្ទាប់',
+  'diff.seenNext': 'បានមើល ឯកសារបន្ទាប់',
+  'diff.seen': 'បានមើល',
+  // What happened to the file.
+  'diff.typeNew': 'ថ្មី',
+  'diff.typeDeleted': 'បានលុប',
+  'diff.typeRenamed': 'បានប្ដូរឈ្មោះ',
+  'diff.renamedOnly': 'បានប្ដូរឈ្មោះពី {path}។ ខ្លឹមសារនៅដដែល។',
+  'diff.nowExecutable': 'ខ្លឹមសារនៅដដែល ប៉ុន្តែឥឡូវនេះឯកសារអាចដំណើរការជាកម្មវិធីបាន។',
+  'diff.notExecutable': 'ខ្លឹមសារនៅដដែល ប៉ុន្តែឯកសារមិនអាចដំណើរការជាកម្មវិធីបានទៀតទេ។',
+  'diff.noText': 'ឯកសារនេះជាឯកសារ binary ឬទទេ ដូច្នេះគ្មានអត្ថបទសម្រាប់បង្ហាញទេ។',
 
   // ── Right sidebar ──
   'sidebar.scratchpad': 'ក្រដាសព្រាង',

@@ -267,6 +267,33 @@ export default {
   'diff.expandAll': 'Mở rộng tất cả',
   'diff.collapseFile': 'Thu gọn tập tin',
   'diff.expandFile': 'Mở rộng tập tin',
+  'diff.howToShow': 'Cách hiển thị các tập tin',
+  // Two choices beside each other: read the changed files one at a time, or
+  // scroll through all of them in one long page.
+  'diff.oneByOne': 'Từng tập tin',
+  'diff.allInOne': 'Tất cả trong một trang',
+  'diff.files': 'Tập tin đã thay đổi',
+  // "Seen" marks a file the user has finished reading.
+  'diff.seenCount': 'Đã xem {seen}/{total}',
+  'diff.lessImportant': 'Có thể ít quan trọng hơn',
+  'diff.markSeen': 'Đã xem: {file}',
+  'diff.commentCount': 'Bình luận: {count}',
+  'diff.position': '{current}/{total}',
+  'diff.backToList': 'Quay lại danh sách',
+  'diff.previousFile': 'Trước',
+  'diff.nextFile': 'Tập tin tiếp theo',
+  'diff.seenNext': 'Đã xem, tập tin tiếp theo',
+  'diff.seen': 'Đã xem',
+  // What happened to the file.
+  'diff.typeNew': 'Mới',
+  'diff.typeDeleted': 'Đã xóa',
+  'diff.typeRenamed': 'Đã đổi tên',
+  'diff.renamedOnly': 'Đã đổi tên từ {path}. Nội dung vẫn giữ nguyên.',
+  'diff.nowExecutable':
+    'Nội dung vẫn giữ nguyên, nhưng tập tin giờ có thể chạy như một chương trình.',
+  'diff.notExecutable':
+    'Nội dung vẫn giữ nguyên, nhưng tập tin không còn chạy được như một chương trình nữa.',
+  'diff.noText': 'Tập tin này là tập tin nhị phân hoặc trống nên không có văn bản để hiển thị.',
 
   // ── Right sidebar ──
   'sidebar.scratchpad': 'Giấy nháp',

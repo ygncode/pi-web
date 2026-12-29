@@ -269,6 +269,31 @@ export default {
   'diff.expandAll': 'Expand all',
   'diff.collapseFile': 'Collapse file',
   'diff.expandFile': 'Expand file',
+  'diff.howToShow': 'How to show the files',
+  // Two choices beside each other: read the changed files one at a time, or
+  // scroll through all of them in one long page.
+  'diff.oneByOne': 'One by one',
+  'diff.allInOne': 'All in one',
+  'diff.files': 'Changed files',
+  // "Seen" marks a file the user has finished reading.
+  'diff.seenCount': '{seen} of {total} seen',
+  'diff.lessImportant': 'Probably less important',
+  'diff.markSeen': 'Seen: {file}',
+  'diff.commentCount': 'Comments: {count}',
+  'diff.position': '{current} of {total}',
+  'diff.backToList': 'Back to the list',
+  'diff.previousFile': 'Previous',
+  'diff.nextFile': 'Next file',
+  'diff.seenNext': 'Seen, next file',
+  'diff.seen': 'Seen',
+  // What happened to the file.
+  'diff.typeNew': 'New',
+  'diff.typeDeleted': 'Deleted',
+  'diff.typeRenamed': 'Renamed',
+  'diff.renamedOnly': 'Renamed from {path}. The content is the same.',
+  'diff.nowExecutable': 'The content is the same, but the file can now be run as a program.',
+  'diff.notExecutable': 'The content is the same, but the file can no longer be run as a program.',
+  'diff.noText': 'This file is binary or empty, so there is no text to show.',
 
   // ── Right sidebar ──
   'sidebar.scratchpad': 'Scratchpad',

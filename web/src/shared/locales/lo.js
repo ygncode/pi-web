@@ -267,6 +267,31 @@ export default {
   'diff.expandAll': 'ຂະຫຍາຍທັງໝົດ',
   'diff.collapseFile': 'ຫຍໍ້ໄຟລ໌',
   'diff.expandFile': 'ຂະຫຍາຍໄຟລ໌',
+  'diff.howToShow': 'ວິທີສະແດງໄຟລ໌',
+  // Two choices beside each other: read the changed files one at a time, or
+  // scroll through all of them in one long page.
+  'diff.oneByOne': 'ເທື່ອລະໄຟລ໌',
+  'diff.allInOne': 'ທັງໝົດໃນໜ້າດຽວ',
+  'diff.files': 'ໄຟລ໌ທີ່ປ່ຽນແປງ',
+  // "Seen" marks a file the user has finished reading.
+  'diff.seenCount': 'ເບິ່ງແລ້ວ {seen} ຈາກ {total}',
+  'diff.lessImportant': 'ອາດສຳຄັນໜ້ອຍກວ່າ',
+  'diff.markSeen': 'ເບິ່ງແລ້ວ: {file}',
+  'diff.commentCount': 'ຄຳເຫັນ: {count}',
+  'diff.position': '{current} ຈາກ {total}',
+  'diff.backToList': 'ກັບໄປທີ່ລາຍການ',
+  'diff.previousFile': 'ກ່ອນໜ້າ',
+  'diff.nextFile': 'ໄຟລ໌ຕໍ່ໄປ',
+  'diff.seenNext': 'ເບິ່ງແລ້ວ, ໄຟລ໌ຕໍ່ໄປ',
+  'diff.seen': 'ເບິ່ງແລ້ວ',
+  // What happened to the file.
+  'diff.typeNew': 'ໃໝ່',
+  'diff.typeDeleted': 'ລຶບແລ້ວ',
+  'diff.typeRenamed': 'ປ່ຽນຊື່ແລ້ວ',
+  'diff.renamedOnly': 'ປ່ຽນຊື່ຈາກ {path}. ເນື້ອຫາຍັງຄືເກົ່າ.',
+  'diff.nowExecutable': 'ເນື້ອຫາຄືເກົ່າ, ແຕ່ຕອນນີ້ໄຟລ໌ສາມາດເປີດໃຊ້ເປັນໂປຣແກຣມໄດ້ແລ້ວ.',
+  'diff.notExecutable': 'ເນື້ອຫາຄືເກົ່າ, ແຕ່ໄຟລ໌ບໍ່ສາມາດເປີດໃຊ້ເປັນໂປຣແກຣມໄດ້ອີກຕໍ່ໄປ.',
+  'diff.noText': 'ໄຟລ໌ນີ້ເປັນໄຟລ໌ binary ຫຼື ຫວ່າງເປົ່າ, ຈຶ່ງບໍ່ມີຂໍ້ຄວາມທີ່ຈະສະແດງ.',
 
   // ── Right sidebar ──
   'sidebar.scratchpad': 'ກະດານຮ່າງ',

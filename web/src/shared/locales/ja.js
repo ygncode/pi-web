@@ -269,6 +269,31 @@ export default {
   'diff.expandAll': 'すべて展開',
   'diff.collapseFile': 'ファイルを折りたたむ',
   'diff.expandFile': 'ファイルを展開',
+  'diff.howToShow': 'ファイルの表示方法',
+  // Two choices beside each other: read the changed files one at a time, or
+  // scroll through all of them in one long page.
+  'diff.oneByOne': '1 件ずつ',
+  'diff.allInOne': 'まとめて表示',
+  'diff.files': '変更されたファイル',
+  // "Seen" marks a file the user has finished reading.
+  'diff.seenCount': '{total} 件中 {seen} 件を確認済み',
+  'diff.lessImportant': '重要度が低いと思われるファイル',
+  'diff.markSeen': '確認済み: {file}',
+  'diff.commentCount': 'コメント: {count}',
+  'diff.position': '{current} / {total}',
+  'diff.backToList': '一覧に戻る',
+  'diff.previousFile': '前へ',
+  'diff.nextFile': '次のファイル',
+  'diff.seenNext': '確認済みにして次のファイルへ',
+  'diff.seen': '確認済み',
+  // What happened to the file.
+  'diff.typeNew': '新規',
+  'diff.typeDeleted': '削除済み',
+  'diff.typeRenamed': '名前変更',
+  'diff.renamedOnly': '{path} から名前が変更されました。内容は同じです。',
+  'diff.nowExecutable': '内容は同じですが、ファイルをプログラムとして実行できるようになりました。',
+  'diff.notExecutable': '内容は同じですが、ファイルをプログラムとして実行できなくなりました。',
+  'diff.noText': 'このファイルはバイナリまたは空のため、表示できるテキストがありません。',
 
   // ── Right sidebar ──
   'sidebar.scratchpad': 'スクラッチパッド',

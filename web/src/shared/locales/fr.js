@@ -269,6 +269,33 @@ export default {
   'diff.expandAll': 'Tout développer',
   'diff.collapseFile': 'Réduire le fichier',
   'diff.expandFile': 'Développer le fichier',
+  'diff.howToShow': "Mode d'affichage des fichiers",
+  // Two choices beside each other: read the changed files one at a time, or
+  // scroll through all of them in one long page.
+  'diff.oneByOne': 'Un par un',
+  'diff.allInOne': 'Tout en un',
+  'diff.files': 'Fichiers modifiés',
+  // "Seen" marks a file the user has finished reading.
+  'diff.seenCount': '{seen} sur {total} vus',
+  'diff.lessImportant': 'Probablement moins important',
+  'diff.markSeen': 'Vu : {file}',
+  'diff.commentCount': 'Commentaires : {count}',
+  'diff.position': '{current} sur {total}',
+  'diff.backToList': 'Retour à la liste',
+  'diff.previousFile': 'Précédent',
+  'diff.nextFile': 'Fichier suivant',
+  'diff.seenNext': 'Vu, fichier suivant',
+  'diff.seen': 'Vu',
+  // What happened to the file.
+  'diff.typeNew': 'Nouveau',
+  'diff.typeDeleted': 'Supprimé',
+  'diff.typeRenamed': 'Renommé',
+  'diff.renamedOnly': 'Renommé depuis {path}. Le contenu est identique.',
+  'diff.nowExecutable':
+    'Le contenu est identique, mais le fichier peut désormais être exécuté comme un programme.',
+  'diff.notExecutable':
+    'Le contenu est identique, mais le fichier ne peut plus être exécuté comme un programme.',
+  'diff.noText': "Ce fichier est binaire ou vide, il n'y a donc aucun texte à afficher.",
 
   // ── Right sidebar ──
   'sidebar.scratchpad': 'Bloc-notes',
