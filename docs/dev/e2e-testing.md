@@ -139,6 +139,8 @@ or conflicting cases across every project:
 - `drafts.spec.ts` tests the btw window and the sidebar's delete on desktop layouts.
 - `sign-in.spec.ts` runs on every project, on its own server with a token, next to a
   second program on the same hostname that records the cookies it receives.
+- `previews.spec.ts` starts a small app and its own pi-web, whose previews listen 5 to
+  104 ports above it. It never uses Tailscale, because test servers run with `-host`.
 - `session-delete-confirm.spec.ts` drives the sidebar row menu on desktop
   layouts only; the mobile drawer uses the same components.
 
@@ -274,6 +276,12 @@ keys, so `e2e/lib/stub-pi/pi` answers the line-delimited JSON protocol:
   `turn_end` / `agent_end`, followed by `agent_settled`. A prompt carrying
   images replies `Stub reply: <prompt> (images: <mime>/<bytes>, …)` so specs
   can assert exactly which images pi received.
+
+As in pi since 0.86, `agent_end` carries the run's messages, the first one a system
+message whose `content` is a string. pi-web also starts pi without a session, for a
+title (`--model`, `--system-prompt`): `[[title:TEXT]]` in the user's message is then
+the answer. Models of the provider `ext` come from an extension: without `--extension` the
+stub exits like pi does for an unknown model. `title-model.spec.ts` uses both.
 
 `STUB_PI_START` in a server's environment makes its stub slow to start: a number of
 ms, or `held` until the spec calls `releaseStart(id)` (`e2e/lib/chat.ts`).

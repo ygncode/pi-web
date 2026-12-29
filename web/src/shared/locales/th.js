@@ -721,6 +721,32 @@ export default {
   'settings.catSleep': 'เตือนการนอน (นาที)',
   'settings.catSleepHint': 'แมวง่วงนอนอยู่นานแค่ไหนก่อนล็อก',
 
+  'previews.title': 'พรีวิว',
+  'previews.name': 'พรีวิวแอปที่กำลังทำงาน',
+  'previews.hint':
+    'เปิดแอปที่ทำงานอยู่บนคอมพิวเตอร์เครื่องเดียวกับ pi-web เช่น dev server ในเบราว์เซอร์ของคุณ',
+  'previews.access':
+    'เปิดได้บนอุปกรณ์ทั้งหมดของคุณ แต่เฉพาะภายในเครือข่าย Tailscale ของคุณและเมื่อลงชื่อเข้าใช้ pi-web แล้วเท่านั้น',
+  'previews.localOnly':
+    'เปิดได้เฉพาะบนคอมพิวเตอร์เครื่องนั้น อุปกรณ์อื่นของคุณต้องใช้ Tailscale และโทเค็นการเข้าถึง',
+  'previews.openNow': 'เปิดอยู่ตอนนี้',
+  'previews.empty': 'ยังไม่มีพรีวิว ป้อนพอร์ตที่แอปของคุณทำงานอยู่',
+  'previews.port': 'พอร์ต',
+  'previews.add': 'เพิ่ม',
+  'previews.untitled': 'แอปบนพอร์ต {port}',
+  'previews.running': 'กำลังทำงานบนพอร์ต {port}',
+  'previews.stopped': 'ไม่ได้ทำงาน พอร์ต {port}',
+  'previews.open': 'เปิด',
+  'previews.openNamed': 'เปิด {name}',
+  'previews.close': 'ปิด',
+  'previews.closeNamed': 'ปิด {name}',
+  'previews.closeAll': 'ปิดทั้งหมด',
+  'previews.errorOff': 'พรีวิวถูกปิดใช้งานอยู่',
+  'previews.errorBadPort': 'ป้อนพอร์ตระหว่าง 1 ถึง 65535',
+  'previews.errorOwnPort': 'พอร์ตนี้เป็นของ pi-web ป้อนพอร์ตของแอปของคุณ',
+  'previews.errorNoPort': 'มีพรีวิวเปิดอยู่มากเกินไป ปิดพรีวิวหนึ่งรายการก่อน',
+  'previews.errorAddress': 'Tailscale ไม่สามารถกำหนดที่อยู่ให้แอปนี้ได้: {error}',
+
   'settings.mcpServers': 'เซิร์ฟเวอร์ MCP',
   'settings.mcpIntro':
     'เซิร์ฟเวอร์ Model Context Protocol ให้เครื่องมือเพิ่มเติมแก่ pi นี่คือเซิร์ฟเวอร์ระดับผู้ใช้ของคุณ ซึ่งใช้งานได้ในทุกโปรเจกต์',
@@ -885,6 +911,13 @@ export default {
   'version.sessionsStopped': 'เซสชันที่กำลังทำงานซึ่งจะถูกหยุด: {count}',
   'version.sessionsUnknown':
     'ไม่สามารถตรวจสอบเซสชันที่กำลังทำงานได้ เซสชันใดที่กำลังทำงานอยู่จะถูกหยุด',
+  'version.terminalsEnded': 'เทอร์มินัลที่เปิดอยู่ซึ่งจะถูกปิด: {count}',
+  'version.terminalsUnknown':
+    'ไม่สามารถตรวจสอบเทอร์มินัลที่เปิดอยู่ได้ เทอร์มินัลใดที่เปิดอยู่จะถูกปิด',
+  'version.terminalOpened':
+    'ยังไม่ได้อัปเดต: มีการเปิดเทอร์มินัลในระหว่างนั้น อัปเดตอีกครั้งเพื่อปิดเทอร์มินัลดังกล่าว',
+  'version.installedTerminalOpened':
+    'ติดตั้ง {version} แล้ว แต่ยังไม่ได้รีสตาร์ท pi-web เนื่องจากมีการเปิดเทอร์มินัลในระหว่างนั้น การรีสตาร์ทจะปิดเทอร์มินัลดังกล่าว',
   'version.noService':
     'pi-web ไม่ได้รันเป็นบริการ หลังจากรีสตาร์ทแล้ว จะปิดอยู่จนกว่าคุณจะเริ่มใหม่อีกครั้งบนเครื่องที่ติดตั้งไว้',
   'version.serviceUnknown':

@@ -723,6 +723,32 @@ export default {
   'settings.catSleep': 'ການເຕືອນໃຫ້ນອນ (ນາທີ)',
   'settings.catSleepHint': 'ແມວທີ່ເຫງົານອນຢູ່ດົນປານໃດກ່ອນລັອກ.',
 
+  'previews.title': 'ຕົວຢ່າງ',
+  'previews.name': 'ຕົວຢ່າງແອັບທີ່ກຳລັງເຮັດວຽກ',
+  'previews.hint':
+    'ເປີດແອັບທີ່ເຮັດວຽກຢູ່ຄອມພິວເຕີເຄື່ອງດຽວກັນກັບ pi-web, ເຊັ່ນ ເຊີບເວີສຳລັບການພັດທະນາ, ໃນບຣາວເຊີຂອງທ່ານ.',
+  'previews.access':
+    'ມັນເປີດໄດ້ໃນທຸກອຸປະກອນຂອງທ່ານ, ແຕ່ສະເພາະພາຍໃນເຄືອຂ່າຍ Tailscale ຂອງທ່ານ ແລະ ສະເພາະເມື່ອເຂົ້າສູ່ລະບົບ pi-web ແລ້ວເທົ່ານັ້ນ.',
+  'previews.localOnly':
+    'ມັນເປີດໄດ້ສະເພາະໃນຄອມພິວເຕີເຄື່ອງນັ້ນ. ອຸປະກອນອື່ນຂອງທ່ານຕ້ອງມີ Tailscale ແລະ ໂທເຄັນການເຂົ້າເຖິງ.',
+  'previews.openNow': 'ເປີດຢູ່ຕອນນີ້',
+  'previews.empty': 'ຍັງບໍ່ມີຕົວຢ່າງ. ປ້ອນພອດທີ່ແອັບຂອງທ່ານເຮັດວຽກຢູ່.',
+  'previews.port': 'ພອດ',
+  'previews.add': 'ເພີ່ມ',
+  'previews.untitled': 'ແອັບຢູ່ພອດ {port}',
+  'previews.running': 'ກຳລັງເຮັດວຽກຢູ່ພອດ {port}',
+  'previews.stopped': 'ບໍ່ໄດ້ເຮັດວຽກ, ພອດ {port}',
+  'previews.open': 'ເປີດ',
+  'previews.openNamed': 'ເປີດ {name}',
+  'previews.close': 'ປິດ',
+  'previews.closeNamed': 'ປິດ {name}',
+  'previews.closeAll': 'ປິດທັງໝົດ',
+  'previews.errorOff': 'ຕົວຢ່າງຖືກປິດໃຊ້ງານຢູ່.',
+  'previews.errorBadPort': 'ປ້ອນພອດລະຫວ່າງ 1 ຫາ 65535.',
+  'previews.errorOwnPort': 'ພອດນີ້ເປັນຂອງ pi-web. ປ້ອນພອດຂອງແອັບທ່ານ.',
+  'previews.errorNoPort': 'ມີຕົວຢ່າງເປີດຢູ່ຫຼາຍເກີນໄປ. ປິດອັນໜຶ່ງກ່ອນ.',
+  'previews.errorAddress': 'Tailscale ບໍ່ສາມາດກຳນົດທີ່ຢູ່ໃຫ້ແອັບນີ້ໄດ້: {error}',
+
   'settings.mcpServers': 'MCP ເຊີບເວີ',
   'settings.mcpIntro':
     'ເຊີບເວີ Model Context Protocol ໃຫ້ເຄື່ອງມືເພີ່ມເຕີມແກ່ pi. ເຫຼົ່ານີ້ແມ່ນເຊີບເວີລະດັບຜູ້ໃຊ້ຂອງທ່ານ, ມີໃຫ້ໃນທຸກໆໂຄງການ.',
@@ -887,6 +913,13 @@ export default {
   'version.sessionsStopped': 'ເຊດຊັນທີ່ກຳລັງແລ່ນຢູ່ ເຊິ່ງຈະຖືກຢຸດ: {count}.',
   'version.sessionsUnknown':
     'ບໍ່ສາມາດກວດຫາເຊດຊັນທີ່ກຳລັງແລ່ນຢູ່ໄດ້. ເຊດຊັນໃດກໍຕາມທີ່ກຳລັງແລ່ນຢູ່ຈະຖືກຢຸດ.',
+  'version.terminalsEnded': 'ເທີມິນັນທີ່ເປີດຢູ່ ເຊິ່ງຈະຖືກປິດ: {count}.',
+  'version.terminalsUnknown':
+    'ບໍ່ສາມາດກວດຫາເທີມິນັນທີ່ເປີດຢູ່ໄດ້. ເທີມິນັນໃດກໍຕາມທີ່ເປີດຢູ່ຈະຖືກປິດ.',
+  'version.terminalOpened':
+    'ບໍ່ໄດ້ອັບເດດ: ມີເທີມິນັນໜຶ່ງຖືກເປີດຂຶ້ນໃນລະຫວ່າງນັ້ນ. ອັບເດດອີກຄັ້ງເພື່ອປິດເທີມິນັນນັ້ນ.',
+  'version.installedTerminalOpened':
+    'ຕິດຕັ້ງ {version} ແລ້ວ, ແຕ່ pi-web ບໍ່ໄດ້ຖືກປິດເປີດໃໝ່: ມີເທີມິນັນໜຶ່ງຖືກເປີດຂຶ້ນໃນລະຫວ່າງນັ້ນ. ການປິດເປີດໃໝ່ຈະປິດເທີມິນັນນັ້ນ.',
   'version.noService':
     'pi-web ບໍ່ໄດ້ແລ່ນເປັນເຊີວິສ. ຫຼັງຈາກປິດເປີດໃໝ່ ມັນຈະປິດຢູ່ຈົນກວ່າທ່ານຈະເປີດມັນຄືນໃນເຄື່ອງຂອງມັນ.',
   'version.serviceUnknown':

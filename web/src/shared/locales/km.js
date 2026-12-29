@@ -724,6 +724,32 @@ export default {
   'settings.catSleep': 'ការរំលឹកគេង (នាទី)',
   'settings.catSleepHint': 'ឆ្មាងងុយគេងនៅរយៈពេលប៉ុន្មានមុនពេលចាក់សោ។',
 
+  'previews.title': 'មើលជាមុន',
+  'previews.name': 'ការមើលជាមុននៃកម្មវិធីដែលកំពុងដំណើរការ',
+  'previews.hint':
+    'បើកកម្មវិធីដែលដំណើរការនៅលើកុំព្យូទ័រតែមួយជាមួយ pi-web ដូចជា dev server នៅក្នុងកម្មវិធីរុករករបស់អ្នក។',
+  'previews.access':
+    'វាបើកបាននៅលើឧបករណ៍ទាំងអស់របស់អ្នក ប៉ុន្តែតែនៅក្នុងបណ្ដាញ Tailscale របស់អ្នក និងតែពេលដែលបានចូល pi-web ប៉ុណ្ណោះ។',
+  'previews.localOnly':
+    'វាបើកបានតែនៅលើកុំព្យូទ័រនោះប៉ុណ្ណោះ។ ឧបករណ៍ផ្សេងទៀតរបស់អ្នកត្រូវការ Tailscale និងថូខឹនចូលប្រើ។',
+  'previews.openNow': 'កំពុងបើក',
+  'previews.empty': 'មិនទាន់មានការមើលជាមុនទេ។ បញ្ចូលច្រកដែលកម្មវិធីរបស់អ្នកដំណើរការ។',
+  'previews.port': 'ច្រក',
+  'previews.add': 'បន្ថែម',
+  'previews.untitled': 'កម្មវិធីនៅលើច្រក {port}',
+  'previews.running': 'កំពុងដំណើរការនៅលើច្រក {port}',
+  'previews.stopped': 'មិនដំណើរការ ច្រក {port}',
+  'previews.open': 'បើក',
+  'previews.openNamed': 'បើក {name}',
+  'previews.close': 'បិទ',
+  'previews.closeNamed': 'បិទ {name}',
+  'previews.closeAll': 'បិទទាំងអស់',
+  'previews.errorOff': 'ការមើលជាមុនត្រូវបានបិទ។',
+  'previews.errorBadPort': 'បញ្ចូលច្រកចន្លោះពី 1 ដល់ 65535។',
+  'previews.errorOwnPort': 'ច្រកនេះជារបស់ pi-web។ បញ្ចូលច្រកនៃកម្មវិធីរបស់អ្នក។',
+  'previews.errorNoPort': 'មានការមើលជាមុនបើកច្រើនពេក។ សូមបិទមួយជាមុនសិន។',
+  'previews.errorAddress': 'Tailscale មិនអាចផ្ដល់អាសយដ្ឋានឱ្យកម្មវិធីនេះបានទេ៖ {error}',
+
   'settings.mcpServers': 'ម៉ាស៊ីនមេ MCP',
   'settings.mcpIntro':
     'ម៉ាស៊ីនមេ Model Context Protocol ផ្តល់ឱ្យ pi នូវឧបករណ៍បន្ថែម។ ទាំងនេះជាម៉ាស៊ីនមេកម្រិតអ្នកប្រើប្រាស់របស់អ្នក ដែលមាននៅក្នុងគម្រោងនីមួយៗ។',
@@ -890,6 +916,13 @@ export default {
   'version.sessionsStopped': 'សម័យកំពុងដំណើរការដែលនឹងត្រូវបញ្ឈប់៖ {count}។',
   'version.sessionsUnknown':
     'មិនអាចពិនិត្យរកសម័យកំពុងដំណើរការបានទេ។ សម័យណាដែលកំពុងដំណើរការនឹងត្រូវបញ្ឈប់។',
+  'version.terminalsEnded': 'ស្ថានីយបញ្ជាដែលបើកនៅ ហើយនឹងត្រូវបញ្ចប់៖ {count}។',
+  'version.terminalsUnknown':
+    'មិនអាចពិនិត្យរកស្ថានីយបញ្ជាដែលបើកនៅបានទេ។ ស្ថានីយបញ្ជាណាដែលបើកនៅនឹងត្រូវបញ្ចប់។',
+  'version.terminalOpened':
+    'មិនបានអាប់ដេតទេ៖ មានស្ថានីយបញ្ជាមួយត្រូវបានបើកក្នុងអំឡុងពេលនោះ។ អាប់ដេតម្ដងទៀតដើម្បីបញ្ចប់វា។',
+  'version.installedTerminalOpened':
+    'បានដំឡើង {version} ហើយ ប៉ុន្តែ pi-web មិនត្រូវបានចាប់ផ្ដើមឡើងវិញទេ៖ មានស្ថានីយបញ្ជាមួយត្រូវបានបើកក្នុងអំឡុងពេលនោះ។ ការចាប់ផ្ដើមឡើងវិញនឹងបញ្ចប់វា។',
   'version.noService':
     'pi-web មិនដំណើរការជាសេវាកម្មទេ។ ក្រោយការចាប់ផ្ដើមឡើងវិញ វានឹងនៅបិទ រហូតដល់អ្នកចាប់ផ្ដើមវាម្ដងទៀតនៅលើម៉ាស៊ីនរបស់វា។',
   'version.serviceUnknown':

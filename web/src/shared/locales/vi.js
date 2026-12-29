@@ -729,6 +729,32 @@ export default {
   'settings.catSleep': 'Nhắc ngủ (phút)',
   'settings.catSleepHint': 'Con mèo buồn ngủ ở lại bao lâu trước khi khóa.',
 
+  'previews.title': 'Xem trước',
+  'previews.name': 'Xem trước ứng dụng đang chạy',
+  'previews.hint':
+    'Mở trong trình duyệt của bạn một ứng dụng đang chạy trên cùng máy tính với pi-web, chẳng hạn như máy chủ phát triển.',
+  'previews.access':
+    'Ứng dụng mở được trên mọi thiết bị của bạn, nhưng chỉ trong mạng Tailscale của bạn và chỉ khi đã đăng nhập vào pi-web.',
+  'previews.localOnly':
+    'Ứng dụng chỉ mở được trên máy tính đó. Các thiết bị khác của bạn cần có Tailscale và mã truy cập.',
+  'previews.openNow': 'Đang mở',
+  'previews.empty': 'Chưa có bản xem trước nào. Nhập cổng mà ứng dụng của bạn đang chạy.',
+  'previews.port': 'Cổng',
+  'previews.add': 'Thêm',
+  'previews.untitled': 'Ứng dụng trên cổng {port}',
+  'previews.running': 'Đang chạy trên cổng {port}',
+  'previews.stopped': 'Không chạy, cổng {port}',
+  'previews.open': 'Mở',
+  'previews.openNamed': 'Mở {name}',
+  'previews.close': 'Đóng',
+  'previews.closeNamed': 'Đóng {name}',
+  'previews.closeAll': 'Đóng tất cả',
+  'previews.errorOff': 'Tính năng xem trước đang tắt.',
+  'previews.errorBadPort': 'Nhập một cổng từ 1 đến 65535.',
+  'previews.errorOwnPort': 'Cổng này thuộc về pi-web. Hãy nhập cổng của ứng dụng của bạn.',
+  'previews.errorNoPort': 'Có quá nhiều bản xem trước đang mở. Hãy đóng bớt một bản trước.',
+  'previews.errorAddress': 'Tailscale không thể cấp địa chỉ cho ứng dụng này: {error}',
+
   'settings.mcpServers': 'Máy chủ MCP',
   'settings.mcpIntro':
     'Máy chủ Model Context Protocol cung cấp cho pi thêm công cụ. Đây là các máy chủ cấp người dùng của bạn, khả dụng trong mọi dự án.',
@@ -895,6 +921,13 @@ export default {
   'version.sessionsStopped': 'Số phiên đang chạy sẽ bị dừng: {count}.',
   'version.sessionsUnknown':
     'Không thể kiểm tra các phiên đang chạy. Mọi phiên đang chạy sẽ bị dừng.',
+  'version.terminalsEnded': 'Số terminal đang mở sẽ bị kết thúc: {count}.',
+  'version.terminalsUnknown':
+    'Không thể kiểm tra các terminal đang mở. Mọi terminal đang mở sẽ bị kết thúc.',
+  'version.terminalOpened':
+    'Chưa cập nhật: một terminal đã được mở trong lúc đó. Cập nhật lần nữa để kết thúc terminal này.',
+  'version.installedTerminalOpened':
+    '{version} đã được cài đặt, nhưng pi-web chưa được khởi động lại: một terminal đã được mở trong lúc đó. Khởi động lại sẽ kết thúc terminal này.',
   'version.noService':
     'pi-web không chạy dưới dạng dịch vụ. Sau khi khởi động lại, pi-web sẽ tắt cho đến khi bạn khởi động lại nó trên máy của nó.',
   'version.serviceUnknown':

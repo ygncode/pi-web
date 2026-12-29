@@ -742,6 +742,32 @@ export default {
   'settings.catSleep': 'Paalala sa pagtulog (minuto)',
   'settings.catSleepHint': 'Gaano katagal nananatili ang inaantok na pusa bago mag-lock.',
 
+  'previews.title': 'Paunang Tingin',
+  'previews.name': 'Preview ng mga tumatakbong app',
+  'previews.hint':
+    'Buksan sa iyong browser ang isang app na tumatakbo sa parehong computer ng pi-web, gaya ng dev server.',
+  'previews.access':
+    'Nagbubukas ito sa lahat ng iyong device, pero sa loob lang ng iyong Tailscale network at kapag naka-sign in lang sa pi-web.',
+  'previews.localOnly':
+    'Nagbubukas lang ito sa computer na iyon. Kailangan ng iba mong device ang Tailscale at isang access token.',
+  'previews.openNow': 'Bukas ngayon',
+  'previews.empty': 'Wala pang preview. Ilagay ang port kung saan tumatakbo ang iyong app.',
+  'previews.port': 'Port',
+  'previews.add': 'Idagdag',
+  'previews.untitled': 'App sa port {port}',
+  'previews.running': 'Tumatakbo sa port {port}',
+  'previews.stopped': 'Hindi tumatakbo, port {port}',
+  'previews.open': 'Buksan',
+  'previews.openNamed': 'Buksan ang {name}',
+  'previews.close': 'Isara',
+  'previews.closeNamed': 'Isara ang {name}',
+  'previews.closeAll': 'Isara lahat',
+  'previews.errorOff': 'Naka-off ang mga preview.',
+  'previews.errorBadPort': 'Maglagay ng port sa pagitan ng 1 at 65535.',
+  'previews.errorOwnPort': 'Ginagamit ng pi-web ang port na ito. Ilagay ang port ng iyong app.',
+  'previews.errorNoPort': 'Masyadong maraming bukas na preview. Magsara muna ng isa.',
+  'previews.errorAddress': 'Hindi mabigyan ng Tailscale ng address ang app na ito: {error}',
+
   'settings.mcpServers': 'Mga MCP Server',
   'settings.mcpIntro':
     'Ang mga server ng Model Context Protocol ay nagbibigay ng karagdagang tool sa pi. Ito ang iyong mga user-level server, available sa bawat project.',
@@ -910,6 +936,13 @@ export default {
   'version.sessionsStopped': 'Mga tumatakbong session na ihihinto: {count}.',
   'version.sessionsUnknown':
     'Hindi masuri kung may mga tumatakbong session. Ihihinto ang anumang tumatakbo.',
+  'version.terminalsEnded': 'Mga bukas na terminal na isasara: {count}.',
+  'version.terminalsUnknown':
+    'Hindi masuri kung may mga bukas na terminal. Isasara ang anumang nakabukas.',
+  'version.terminalOpened':
+    'Hindi na-update: may terminal na binuksan habang nag-a-update. Mag-update muli para isara ito.',
+  'version.installedTerminalOpened':
+    'Naka-install na ang {version}, pero hindi na-restart ang pi-web: may terminal na binuksan habang nag-i-install. Isasara ito ng pag-restart.',
   'version.noService':
     'Hindi tumatakbo ang pi-web bilang service. Pagkatapos ng pag-restart, mananatili itong naka-off hanggang sa simulan mo itong muli sa machine nito.',
   'version.serviceUnknown':

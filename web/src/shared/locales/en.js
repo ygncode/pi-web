@@ -725,6 +725,32 @@ export default {
   'settings.catSleep': 'Sleep reminder (minutes)',
   'settings.catSleepHint': 'How long the sleepy cat stays before locking.',
 
+  'previews.title': 'Preview',
+  'previews.name': 'Preview of running apps',
+  'previews.hint':
+    'Open an app that runs on the same computer as pi-web, such as a dev server, in your browser.',
+  'previews.access':
+    'It opens on all your devices, but only inside your Tailscale network and only when signed in to pi-web.',
+  'previews.localOnly':
+    'It opens only on that computer. Your other devices need Tailscale and an access token.',
+  'previews.openNow': 'Open now',
+  'previews.empty': 'No preview yet. Enter the port your app runs on.',
+  'previews.port': 'Port',
+  'previews.add': 'Add',
+  'previews.untitled': 'App on port {port}',
+  'previews.running': 'Running on port {port}',
+  'previews.stopped': 'Not running, port {port}',
+  'previews.open': 'Open',
+  'previews.openNamed': 'Open {name}',
+  'previews.close': 'Close',
+  'previews.closeNamed': 'Close {name}',
+  'previews.closeAll': 'Close all',
+  'previews.errorOff': 'Previews are turned off.',
+  'previews.errorBadPort': 'Enter a port between 1 and 65535.',
+  'previews.errorOwnPort': 'This port belongs to pi-web. Enter the port of your app.',
+  'previews.errorNoPort': 'Too many previews are open. Close one first.',
+  'previews.errorAddress': 'Tailscale could not give this app an address: {error}',
+
   'settings.mcpServers': 'MCP Servers',
   'settings.mcpIntro':
     'Model Context Protocol servers give pi extra tools. These are your user-level servers, available in every project.',
@@ -888,6 +914,12 @@ export default {
   'version.sessionsStopped': 'Running sessions that will be stopped: {count}.',
   'version.sessionsUnknown':
     'Could not check for running sessions. Any that are running will be stopped.',
+  'version.terminalsEnded': 'Open terminals that will be ended: {count}.',
+  'version.terminalsUnknown':
+    'Could not check for open terminals. Any that are open will be ended.',
+  'version.terminalOpened': 'Not updated: a terminal was opened meanwhile. Update again to end it.',
+  'version.installedTerminalOpened':
+    '{version} is installed, but pi-web was not restarted: a terminal was opened meanwhile. Restarting ends it.',
   'version.noService':
     'pi-web does not run as a service. After the restart it stays off until you start it again on its machine.',
   'version.serviceUnknown':

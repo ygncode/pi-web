@@ -734,6 +734,32 @@ export default {
   'settings.catSleep': 'Peringatan tidur (minit)',
   'settings.catSleepHint': 'Berapa lama kucing yang mengantuk bertahan sebelum mengunci.',
 
+  'previews.title': 'Pratonton',
+  'previews.name': 'Pratonton aplikasi yang sedang berjalan',
+  'previews.hint':
+    'Buka aplikasi yang berjalan pada komputer yang sama dengan pi-web, seperti pelayan pembangunan, dalam pelayar anda.',
+  'previews.access':
+    'Ia dibuka pada semua peranti anda, tetapi hanya dalam rangkaian Tailscale anda dan hanya apabila anda telah log masuk ke pi-web.',
+  'previews.localOnly':
+    'Ia hanya dibuka pada komputer tersebut. Peranti anda yang lain memerlukan Tailscale dan token akses.',
+  'previews.openNow': 'Dibuka sekarang',
+  'previews.empty': 'Belum ada pratonton. Masukkan port yang digunakan oleh aplikasi anda.',
+  'previews.port': 'Port',
+  'previews.add': 'Tambah',
+  'previews.untitled': 'Aplikasi pada port {port}',
+  'previews.running': 'Berjalan pada port {port}',
+  'previews.stopped': 'Tidak berjalan, port {port}',
+  'previews.open': 'Buka',
+  'previews.openNamed': 'Buka {name}',
+  'previews.close': 'Tutup',
+  'previews.closeNamed': 'Tutup {name}',
+  'previews.closeAll': 'Tutup semua',
+  'previews.errorOff': 'Pratonton dimatikan.',
+  'previews.errorBadPort': 'Masukkan port antara 1 hingga 65535.',
+  'previews.errorOwnPort': 'Port ini milik pi-web. Masukkan port aplikasi anda.',
+  'previews.errorNoPort': 'Terlalu banyak pratonton yang dibuka. Tutup satu dahulu.',
+  'previews.errorAddress': 'Tailscale tidak dapat memberikan alamat kepada aplikasi ini: {error}',
+
   'settings.mcpServers': 'Pelayan MCP',
   'settings.mcpIntro':
     'Pelayan Model Context Protocol memberikan pi alat tambahan. Ini ialah pelayan peringkat pengguna anda, tersedia dalam setiap projek.',
@@ -900,6 +926,13 @@ export default {
   'version.sessionsStopped': 'Sesi berjalan yang akan dihentikan: {count}.',
   'version.sessionsUnknown':
     'Tidak dapat menyemak sesi berjalan. Mana-mana sesi yang sedang berjalan akan dihentikan.',
+  'version.terminalsEnded': 'Terminal terbuka yang akan ditamatkan: {count}.',
+  'version.terminalsUnknown':
+    'Tidak dapat menyemak terminal terbuka. Mana-mana terminal yang terbuka akan ditamatkan.',
+  'version.terminalOpened':
+    'Tidak dikemas kini: satu terminal telah dibuka sementara itu. Kemas kini sekali lagi untuk menamatkannya.',
+  'version.installedTerminalOpened':
+    '{version} telah dipasang, tetapi pi-web tidak dimulakan semula: satu terminal telah dibuka sementara itu. Memulakan semula akan menamatkannya.',
   'version.noService':
     'pi-web tidak berjalan sebagai perkhidmatan. Selepas dimulakan semula, ia kekal dimatikan sehingga anda memulakannya sekali lagi pada mesinnya.',
   'version.serviceUnknown':

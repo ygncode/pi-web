@@ -13,6 +13,8 @@
 //     A prompt carrying images gets " (images: <mime>/<decoded bytes>, …)"
 //     appended to its reply so specs can assert exactly what pi received.
 //   - bash / abort_bash: really runs the command (see handleBash).
+//   - --model / --system-prompt: a one-shot prompt without a session, as for
+//     session titles (see "[[title:TEXT]]").
 //   - compact: behaves like pi 1.11's `compact` rpc command (see handleCompact).
 
 import { spawn } from "node:child_process";
@@ -42,8 +44,14 @@ const COMMANDS = [
   { name: "skill:memory", description: "Project memory skill", source: "skill" },
 ];
 
+// What the current run ends with. As in real pi, agent_end carries the run's
+// messages, the first one a system message whose content is a string.
+let runMessages = [];
+
 function send(obj) {
   if (obj.type === "agent_settled") flushBash();
+  if (obj.type === "agent_end") obj = { ...obj, messages: runMessages, willRetry: false };
+  if (obj.type === "agent_settled") obj = { aborted: false, ...obj };
   process.stdout.write(JSON.stringify(obj) + "\n");
 }
 
@@ -360,7 +368,9 @@ function handlePrompt(cmd) {
   const imageNote = images.length
     ? ` (images: ${images.map((img) => `${img.mimeType}/${Buffer.from(img.data || "", "base64").length}`).join(", ")})`
     : "";
-  const reply = `Stub reply: ${userText}${imageNote}`;
+  // A "[[title:TEXT]]" marker is the answer of a pi started for a session title.
+  const title = argument("--system-prompt") && /\[\[title:([^\]]*)\]\]/.exec(userText)?.[1];
+  const reply = title || `Stub reply: ${userText}${imageNote}`;
 
   // A prompt that lands while a run is in flight is a steer: real pi folds
   // it into the active turn rather than starting a new one, so write the turn
@@ -376,6 +386,11 @@ function handlePrompt(cmd) {
   }
 
   steersAfterCall = null;
+  runMessages = [
+    { role: "system", content: "" },
+    { role: "user", content: [{ type: "text", text: userText }] },
+    { role: "assistant", content: [{ type: "text", text: reply }], stopReason: "stop" },
+  ];
   send({ type: "agent_start" });
 
   if (steps > 0) {
@@ -715,6 +730,18 @@ function handle(cmd) {
 // "Update pi-web" runs `pi install`. Tests that need one bring their own stub.
 if (process.argv[2] === "install") {
   console.error("the stub pi installs nothing");
+  process.exit(1);
+}
+
+function argument(flag) {
+  const at = process.argv.indexOf(flag);
+  return at < 0 ? undefined : process.argv[at + 1];
+}
+
+// The models of provider "ext" come from an extension: real pi exits like this
+// when nothing loads it.
+if (argument("--model")?.startsWith("ext/") && !fs.existsSync(argument("--extension") ?? "")) {
+  console.error(`Error: Model "${argument("--model")}" not found. Use --list-models to see available models.`);
   process.exit(1);
 }
 

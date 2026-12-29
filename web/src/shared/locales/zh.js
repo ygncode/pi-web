@@ -699,6 +699,30 @@ export default {
   'settings.catSleep': '睡眠提醒（分钟）',
   'settings.catSleepHint': '困倦的猫在锁定前停留多长时间。',
 
+  'previews.title': '预览',
+  'previews.name': '预览正在运行的应用',
+  'previews.hint': '在浏览器中打开与 pi-web 运行在同一台电脑上的应用，例如开发服务器。',
+  'previews.access':
+    '它可以在你的所有设备上打开，但仅限于你的 Tailscale 网络内，且必须已登录 pi-web。',
+  'previews.localOnly': '它只能在那台电脑上打开。你的其他设备需要 Tailscale 和访问令牌。',
+  'previews.openNow': '当前已打开',
+  'previews.empty': '还没有预览。请输入你的应用运行的端口。',
+  'previews.port': '端口',
+  'previews.add': '添加',
+  'previews.untitled': '端口 {port} 上的应用',
+  'previews.running': '正在端口 {port} 上运行',
+  'previews.stopped': '未运行，端口 {port}',
+  'previews.open': '打开',
+  'previews.openNamed': '打开 {name}',
+  'previews.close': '关闭',
+  'previews.closeNamed': '关闭 {name}',
+  'previews.closeAll': '全部关闭',
+  'previews.errorOff': '预览功能已关闭。',
+  'previews.errorBadPort': '请输入 1 到 65535 之间的端口。',
+  'previews.errorOwnPort': '此端口属于 pi-web。请输入你的应用的端口。',
+  'previews.errorNoPort': '打开的预览过多。请先关闭一个。',
+  'previews.errorAddress': 'Tailscale 无法为此应用分配地址：{error}',
+
   'settings.mcpServers': 'MCP 服务器',
   'settings.mcpIntro':
     'Model Context Protocol 服务器为 pi 提供额外的工具。这些是您的用户级服务器，在每个项目中都可用。',
@@ -856,6 +880,11 @@ export default {
     '{version} 已安装，但 pi-web 尚未重启：期间有会话启动。重启将停止该会话。',
   'version.sessionsStopped': '将被停止的运行中会话：{count}。',
   'version.sessionsUnknown': '无法检查运行中的会话。任何正在运行的会话都将被停止。',
+  'version.terminalsEnded': '将被结束的已打开终端：{count}。',
+  'version.terminalsUnknown': '无法检查已打开的终端。任何已打开的终端都将被结束。',
+  'version.terminalOpened': '未更新：期间有终端被打开。再次更新将结束该终端。',
+  'version.installedTerminalOpened':
+    '{version} 已安装，但 pi-web 尚未重启：期间有终端被打开。重启将结束该终端。',
   'version.noService':
     'pi-web 未作为服务运行。重启后它将保持关闭，直到你在其所在机器上再次启动它。',
   'version.serviceUnknown':
