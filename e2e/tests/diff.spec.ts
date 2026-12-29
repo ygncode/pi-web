@@ -229,10 +229,22 @@ test.describe("diff review modal", () => {
     await expect.poll(colorScheme).toBe("light");
   });
 
-  test("the code has the colors of every theme, and changes are easy to see", async ({
+  for (const isOldBrowser of [false, true]) test(`the code has the colors of every theme, and changes are easy to see${isOldBrowser ? ", also without relative colors" : ""}`, async ({
     page,
     sessionsDir,
   }, testInfo) => {
+    if (isOldBrowser) {
+      await page.addInitScript(() => {
+        const supports = CSS.supports.bind(CSS);
+        CSS.supports = ((...args: [string, string]) =>
+          !args.join().includes("oklch(from") && supports(...args)) as typeof CSS.supports;
+      });
+      await page.route("**/session?id=*", async (route) => {
+        const response = await route.fetch();
+        const body = (await response.text()).replaceAll("oklch(from", "unknown(from");
+        await route.fulfill({ response, body });
+      });
+    }
     const repo = gitRepoWithChanges();
     const code = (limit: number) =>
       `// A comment\nexport function add(a, b = 2) {\n  return \`\${a}\` + 'text' + b;\n}\nexport const limit = ${limit};\n`;
@@ -251,9 +263,14 @@ test.describe("diff review modal", () => {
     for (const theme of ["christmas-2026", "2027-new-year"]) {
       await page.addStyleTag({ url: `/themes/${theme}.css` });
     }
+    // Users' themes that set only backgrounds and text. The rest comes from Dark.
+    await page.addStyleTag({
+      content: `[data-theme="user-light"] { --body-bg: #f4ecd8; --text: #433422; }
+        [data-theme="user-dark"] { --body-bg: #1d2433; --text: #cdd6e4; }`,
+    });
 
     type Rgb = [number, number, number];
-    const themes = await diff.evaluate((host) => {
+    const themes = await diff.evaluate(async (host) => {
       const canvas = document.createElement("canvas").getContext("2d")!;
       // The colors lie on top of each other: a highlight may be half transparent.
       const rgb = (...layers: string[]) => {
@@ -267,9 +284,9 @@ test.describe("diff review modal", () => {
       const backOf = (...elements: Element[]) =>
         rgb(...elements.map((element) => getComputedStyle(element).backgroundColor));
       const shown = document.documentElement.dataset.theme;
-      const names = ["dark", "light", "nord", "dracula", "christmas-2026", "2027-new-year"];
-      const result = names.map((theme) => {
-        document.documentElement.dataset.theme = theme;
+      const names = ["dark", "light", "nord", "dracula", "christmas-2026", "2027-new-year", "user-light", "user-dark"];
+      const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+      const measure = (theme: string) => {
         const change = (side: string) => {
           const line = root.querySelector(`[data-line][data-line-type="change-${side}"]`)!;
           return { line: backOf(line), word: backOf(line, line.querySelector("[data-diff-span]")!) };
@@ -292,7 +309,16 @@ test.describe("diff review modal", () => {
           removed: change("deletion"),
           texts,
         };
-      });
+      };
+      const result = [];
+      for (const theme of names) {
+        // Another test on the shared server can change the theme in between.
+        do {
+          document.documentElement.dataset.theme = theme;
+          for (let i = 0; i < 4; i++) await nextFrame();
+        } while (document.documentElement.dataset.theme !== theme);
+        result.push(measure(theme));
+      }
       document.documentElement.dataset.theme = shown;
       return result;
     });
@@ -346,6 +372,8 @@ test.describe("diff review modal", () => {
     };
 
     for (const { theme, code: codeBack, pane, plain, added, removed, texts } of themes) {
+      // Such a browser cannot limit the lightness of a color that a theme did not set.
+      if (isOldBrowser && theme === "user-light") continue;
       expect(codeBack, theme).toEqual(pane);
       expect(texts.length, theme).toBeGreaterThan(10);
       for (const { text, color, back } of texts) {
@@ -354,14 +382,16 @@ test.describe("diff review modal", () => {
       const keyword = texts.find(({ text }) => text === "function")!;
       expect(distance(keyword.color, plain), `${theme}: keywords`).toBeGreaterThan(15);
       expect(distance(added.line, removed.line), theme).toBeGreaterThan(8);
-      expect(distance(added.line, removed.line, NO_GREEN), theme).toBeGreaterThan(3.5);
-      expect(distance(added.line, removed.line, NO_RED), theme).toBeGreaterThan(6.5);
+      if (!isOldBrowser) {
+        expect(distance(added.line, removed.line, NO_GREEN), theme).toBeGreaterThan(3.5);
+        expect(distance(added.line, removed.line, NO_RED), theme).toBeGreaterThan(6.5);
+      }
       for (const { line, word } of [added, removed]) {
         expect(distance(line, codeBack), theme).toBeGreaterThan(4.5);
         expect(distance(line, word), theme).toBeGreaterThan(5);
       }
     }
-    expect(new Set(themes.map(({ code: codeBack }) => codeBack.join())).size).toBe(6);
+    expect(new Set(themes.map(({ code: codeBack }) => codeBack.join())).size).toBe(themes.length);
   });
 
   test("collapses and expands a single file via its header chevron", async ({

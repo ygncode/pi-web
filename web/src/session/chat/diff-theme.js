@@ -5,10 +5,19 @@
 
 const NAME = 'pi-web';
 
+const hasRelativeColors = !!globalThis.CSS?.supports?.('color', 'oklch(from red l c h)');
+
 // A theme's full colors are not always readable, least of all on a changed line, so
 // some of the text color is mixed in. The colors then get back the strength they lost.
-const syntax = (variable, share = 'var(--diff-syntax, 83%)') =>
-  `oklch(from color-mix(in oklab, var(${variable}) ${share}, var(--text)) l calc(c * var(--diff-vivid, 1.25)) h)`;
+// A user theme may set only backgrounds and text, and then has Dark's code colors, also
+// on a light sheet. So there is a limit to how light or dark a color can be.
+function syntax(variable, share = 'var(--diff-syntax, 83%)') {
+  const mixed = `color-mix(in oklab, var(${variable}) ${share}, var(--text))`;
+  if (!hasRelativeColors) return mixed;
+  const limited = (lightness) =>
+    `oklch(from ${mixed} ${lightness} calc(c * var(--diff-vivid, 1.25)) h)`;
+  return `light-dark(${limited('min(l, var(--diff-darkest, 0.5))')}, ${limited('max(l, var(--diff-lightest, 0.68))')})`;
+}
 
 const theme = {
   name: NAME,
@@ -80,6 +89,25 @@ const theme = {
 
 export const diffTheme = { dark: NAME, light: NAME };
 
+/** 'light' or 'dark' by the color of the sheet, because a user theme can be either. */
+export function diffThemeType({ documentImpl = document, windowImpl = window } = {}) {
+  const probe = documentImpl.createElement('span');
+  probe.hidden = true;
+  probe.style.color = 'var(--sheet-bg)';
+  documentImpl.body.appendChild(probe);
+  const { color } = windowImpl.getComputedStyle(probe);
+  probe.remove();
+  const canvas = documentImpl.createElement('canvas');
+  canvas.width = canvas.height = 1;
+  const context = canvas.getContext('2d');
+  if (!context) return 'dark';
+  context.fillStyle = color;
+  context.fillRect(0, 0, 1, 1);
+  const [r, g, b] = [...context.getImageData(0, 0, 1, 1).data].map((part) => (part / 255) ** 2.2);
+  // The same limit as --sheet-is-dark in theme.css, which is 0.6 in OKLCH.
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.6 ** 3 ? 'light' : 'dark';
+}
+
 // The renderer reports an error when a name is registered twice.
 let isRegistered = false;
 export function registerDiffTheme({ registerCustomTheme }) {
@@ -132,6 +160,8 @@ export const diffCSS = `
     --diff-syntax: 30%;
     --diff-comment: 25%;
     --diff-vivid: 2.6;
+    --diff-darkest: 0.42;
+    --diff-lightest: 0.8;
   }
   [data-selected-line] {
     --mix-selection-light: 86%;
@@ -139,14 +169,16 @@ export const diffCSS = `
     --diff-syntax: 30%;
     --diff-comment: 25%;
     --diff-vivid: 2.6;
+    --diff-darkest: 0.42;
+    --diff-lightest: 0.8;
   }
   [data-selected-line]:is([data-gutter-buffer], [data-column-number]) { color: var(--text); }
   [data-line-type='change-addition']::before {
-    color: color-mix(in srgb, var(--toolDiffAdded) 62%, var(--text)) !important;
+    color: ${syntax('--toolDiffAdded', '56%')} !important;
     font-weight: 700;
   }
   [data-line-type='change-deletion']::before {
-    color: color-mix(in srgb, var(--toolDiffRemoved) 56%, var(--text)) !important;
+    color: ${syntax('--toolDiffRemoved', '56%')} !important;
     font-weight: 700;
   }
   @media (max-width: 700px) {

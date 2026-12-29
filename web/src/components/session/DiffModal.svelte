@@ -39,6 +39,7 @@
     diffItemMetrics,
     diffLayout,
     diffTheme,
+    diffThemeType,
     registerDiffTheme,
   } from '../../session/chat/diff-theme.js';
   import { diffExcerpt } from '../../session/chat/diff-explain.js';
@@ -317,16 +318,12 @@
     fileCount = 0;
   }
 
-  function currentThemeType() {
-    return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
-  }
-
   function buildCodeView() {
     const { CodeView } = diffsMod;
     registerDiffTheme(diffsMod);
     codeViewOptions = {
       diffStyle: layout,
-      themeType: currentThemeType(),
+      themeType: diffThemeType(),
       theme: diffTheme,
       unsafeCSS: diffCSS,
       itemMetrics: diffItemMetrics,
@@ -349,7 +346,7 @@
     showItems();
 
     // Live-follow the app theme: re-theme the diff when the user switches it.
-    themeObserver = new MutationObserver(() => applyOptions({ themeType: currentThemeType() }));
+    themeObserver = new MutationObserver(() => applyOptions({ themeType: diffThemeType() }));
     themeObserver.observe(document.documentElement, {
       attributes: true,
       attributeFilter: ['data-theme'],
