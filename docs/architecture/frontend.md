@@ -155,7 +155,7 @@ The [terminal](terminal.md) panel is part of `SessionShell` too, below the compo
 - `web/src/shared/escape.js` — HTML escaping
 - `web/src/shared/theme.js` — theme toggle (dark/light/nord/dracula/christmas-2026/2027-new-year/custom, then the user's themes); `showTheme()` fetches a seasonal theme's stylesheet before switching to it
 - `web/src/shared/user-themes.js` — user themes: `/api/themes` client, and keeping the page's `<link data-user-theme>` stylesheets in step with the `themes` SSE event
-- `web/src/shared/version.js` — pure version formatting/changelog/fetch helpers; `VersionController.svelte` owns the update window and fills every `[data-version-row]` (session menu, Settings → About). The window is a dialog of its own on desktop and a `FullScreenSheet` on mobile, locked while an update runs
+- `web/src/shared/version.js` — pure version formatting/changelog/fetch helpers; `VersionController.svelte` owns the update window and fills every `[data-version-row]` (session menu, Settings → About). The window is a dialog of its own on desktop and a `FullScreenSheet` on mobile, locked while an update runs. Above its buttons it says what an update stops, see [machines.md](machines.md#frontend)
 - `web/src/shared/seasonal-greeting.js` — which one-time greeting (New Year, January 1 to 3) is due: `greetingFor(now)` picks the occasion from the viewer's clock, `pendingGreeting(settings, now)` drops it when greetings are off or already seen. `SeasonalGreeting.svelte` (mounted once in `App.svelte`) shows it over any page for 7 seconds, never blocks input, and records `pi-web:v1:greetings:seen` on the server when it appears, so it does not replay in another browser. Out of season it makes no request. Live app only: exports never mount `<App>`. To add an occasion, add a row to `OCCASIONS` and its `greeting.<name>.*` strings
 - `web/src/shared/confirm-dialog.svelte.js` — `confirmDialog({ title, message, confirmLabel, danger })` resolves true/false; `ConfirmDialog.svelte` (mounted once in `App.svelte`) renders the request. Used for session, project and schedule delete and for fork-from-message. With `input` and `save` it asks for a text instead, as renaming a session does (`askAndRenameSession()`): it stays open until `save(text)` is done and shows its error, so that nothing typed is lost. Page shortcuts do not fire while it is open, and it is cancelled when another session or page opens. Nothing in the app calls the native `confirm()` or `prompt()`
 - `web/src/shared/keybindings.js` — remappable keyboard-action registry (default combos for global, navigation, and composer shortcuts); `keyboard-nav.js` and the session globals consume it
@@ -174,6 +174,18 @@ iOS and iPadOS lay the keyboard over the page: the layout viewport and `100vh` k
 | `--keyboard-inset` | height covered at the bottom; 0 without a keyboard |
 
 The rules are in the "On-screen keyboard" section at the end of `session.css` and apply at every width. The breakpoint at 900px says nothing about the keyboard: an iPad in landscape gets the desktop layout. A new `position: fixed` element that sits at the bottom or holds a text field belongs in that section. Pinch zoom never sets the class.
+
+### Focus when a session opens
+
+`focusOpenedSession()` in `web/src/session/open-focus.js` runs once for every session page, however it was opened:
+
+| Main pointer | Focus goes to |
+|---|---|
+| Mouse or trackpad, at any window width | The message box |
+| Touch (`pointer: coarse`) | `#content`, the conversation, so that no keyboard opens |
+| Touch, for a session the user has just created, or with `pi-web:v1:touch-focus:enabled` on | The message box |
+
+Code that creates an empty session and opens it uses `openNewSession()`, which marks it as new for that one opening. Forks, clones and schedule runs have content to read and are opened with `navigate()`. Moving the focus to `#content` also takes it off a search field the session was picked with.
 
 ## Static Assets
 

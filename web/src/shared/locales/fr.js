@@ -628,6 +628,9 @@ export default {
   'settings.systemUsage': 'Afficher l’utilisation du CPU et de la mémoire',
   'settings.systemUsageHint':
     'Sous la zone de message, pour la machine sur laquelle la session s’exécute. Mise à jour toutes les 2 secondes.',
+  'settings.touchFocus': 'Activer le champ de message sur téléphones et tablettes',
+  'settings.touchFocusHint':
+    'Y place le curseur à l’ouverture d’une session. Le clavier peut alors masquer la discussion.',
 
   'usage.cpu': 'CPU',
   'usage.memory': 'MÉM',
@@ -828,6 +831,13 @@ export default {
   'version.updateAvailable': 'Mise à jour disponible :',
   'version.releaseNotes': 'notes de version',
   'version.updateRestart': 'Mettre à jour et redémarrer',
+  'version.restart': 'Redémarrer',
+  'version.confirmRestart': 'Redémarrer pi-web sur {name} ?',
+  'version.installedSessionStarted':
+    '{version} est installée, mais pi-web n’a pas été redémarré : une session a démarré entre-temps. Le redémarrage l’arrêtera.',
+  'version.sessionsStopped': 'Sessions en cours qui seront arrêtées : {count}.',
+  'version.sessionsUnknown':
+    'Impossible de vérifier si des sessions sont en cours. Celles qui le sont seront arrêtées.',
   'version.later': 'Plus tard',
   'version.lastChecked': 'Dernière vérification {when}.',
   'version.onLatest': 'Vous avez la dernière version.',

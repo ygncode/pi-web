@@ -230,6 +230,12 @@
   transform: translateX(20px);
   background: #fff;
 }
+/* White does not show on a pale accent: a dark knob there, in any theme. */
+@supports (color: oklch(from red clamp(0.2, (0.6 - l) * 999, 1) 0 0)) {
+  .settings-toggle input:checked + .slider::before {
+    background: oklch(from var(--accent) clamp(0.2, (0.6 - l) * 999, 1) 0 0);
+  }
+}
 
 /* Row dim/disabled state: used when one toggle gates another (e.g.
    "Expand tool outputs by default" has no effect when "Show tool calls by

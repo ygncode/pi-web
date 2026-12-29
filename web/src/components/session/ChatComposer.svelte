@@ -12,6 +12,7 @@
   import { escapeHtml } from '../../session/render/session-format.js';
   import { sessionRuntime } from '../../session/session-runtime.js';
   import { getSessionRuntime } from '../../session/session-runtime-context.js';
+  import { focusOpenedSession } from '../../session/open-focus.js';
   import { hasSeveralMachines, viewedMachineName } from '../machines/machine-entries.js';
   import { createChatApi } from '../../session/chat/chat-api.js';
   import { viewMachine } from '../../shared/view-machine.svelte.js';
@@ -109,6 +110,7 @@
       queueApi,
       compaction,
     });
+    focusOpenedSession({ sessionId, machineId });
 
     // Initial hydration from the server-side queue + subscribe to SSE 'queue'
     // events so changes from the autonomous drainer (or another tab) show up

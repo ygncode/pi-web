@@ -119,12 +119,16 @@ or conflicting cases across every project:
   btw window on desktop layouts, and skips its keyboard case on Desktop Firefox.
 - `composer-keyboard.spec.ts` skips Desktop Firefox: only iOS lays its keyboard
   over the page, and every iOS browser is WebKit.
+- `open-focus.spec.ts` checks which element has the focus after a session opened. It
+  runs on every project and starts its own servers, because the setting is
+  server-wide and `/` opens the newest session.
 - `session-rename.spec.ts` renames from the sidebar on every project, through the
   drawer on mobile layouts. Its on-screen keyboard case skips Desktop Firefox.
 - `sheet-close.spec.ts` checks the title and close-X of a sheet on mobile layouts,
   and the back link and small X of the dialog on desktop layouts.
 - `version-mobile.spec.ts` checks the Version row and its window on mobile layouts, with
-  made-up answers; `version.spec.ts` has the desktop window. Its case with another
+  made-up answers; `version.spec.ts` has the desktop window and, on every
+  project, the warning about running sessions. The case with another
   machine runs on one project per layout.
 - `terminal.spec.ts` starts its own server per test, with a real `/bin/sh`. The cases
   for the extra keys and the on-screen keyboard run on touch projects, the one with

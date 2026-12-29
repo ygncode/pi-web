@@ -627,6 +627,9 @@ export default {
   'settings.systemUsage': 'Ipakita ang paggamit ng CPU at memory',
   'settings.systemUsageHint':
     'Sa ibaba ng kahon ng mensahe, para sa machine kung saan tumatakbo ang session. Nag-a-update bawat 2 segundo.',
+  'settings.touchFocus': 'I-focus ang kahon ng mensahe sa mga telepono at tablet',
+  'settings.touchFocusHint':
+    'Inilalagay roon ang cursor kapag nagbukas ka ng session. Maaaring matakpan ng keyboard ang chat pagkatapos.',
 
   'usage.cpu': 'CPU',
   'usage.memory': 'MEM',
@@ -828,6 +831,13 @@ export default {
   'version.updateAvailable': 'May available na update:',
   'version.releaseNotes': 'release notes',
   'version.updateRestart': 'I-update at i-restart',
+  'version.restart': 'I-restart',
+  'version.confirmRestart': 'I-restart ang pi-web sa {name}?',
+  'version.installedSessionStarted':
+    'Naka-install na ang {version}, pero hindi na-restart ang pi-web: may session na nagsimula habang nag-i-install. Ihihinto ito ng pag-restart.',
+  'version.sessionsStopped': 'Mga tumatakbong session na ihihinto: {count}.',
+  'version.sessionsUnknown':
+    'Hindi masuri kung may mga tumatakbong session. Ihihinto ang anumang tumatakbo.',
   'version.later': 'Mamaya',
   'version.lastChecked': 'Huling sinuri {when}.',
   'version.onLatest': 'Nasa pinakabagong bersyon ka na.',

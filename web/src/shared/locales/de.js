@@ -627,6 +627,9 @@ export default {
   'settings.systemUsage': 'CPU- und Speicherauslastung anzeigen',
   'settings.systemUsageHint':
     'Unter dem Nachrichtenfeld, für den Rechner, auf dem die Sitzung läuft. Wird alle 2 Sekunden aktualisiert.',
+  'settings.touchFocus': 'Nachrichtenfeld auf Smartphones und Tablets fokussieren',
+  'settings.touchFocusHint':
+    'Setzt den Cursor dorthin, wenn du eine Sitzung öffnest. Die Tastatur kann dann den Chat verdecken.',
 
   'usage.cpu': 'CPU',
   'usage.memory': 'RAM',
@@ -829,6 +832,13 @@ export default {
   'version.updateAvailable': 'Update verfügbar:',
   'version.releaseNotes': 'Versionshinweise',
   'version.updateRestart': 'Aktualisieren & neu starten',
+  'version.restart': 'Neu starten',
+  'version.confirmRestart': 'pi-web auf {name} neu starten?',
+  'version.installedSessionStarted':
+    '{version} ist installiert, aber pi-web wurde nicht neu gestartet: Inzwischen wurde eine Sitzung gestartet. Ein Neustart stoppt sie.',
+  'version.sessionsStopped': 'Laufende Sitzungen, die gestoppt werden: {count}.',
+  'version.sessionsUnknown':
+    'Laufende Sitzungen konnten nicht geprüft werden. Alle noch laufenden werden gestoppt.',
   'version.later': 'Später',
   'version.lastChecked': 'Zuletzt geprüft {when}.',
   'version.onLatest': 'Du bist auf der neuesten Version.',

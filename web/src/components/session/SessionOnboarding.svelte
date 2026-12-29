@@ -6,7 +6,8 @@
   import { icon, Settings } from '../../shared/icons.js';
   import { claimTitle } from '../../shared/document-title.js';
   import { t } from '../../shared/i18n.js';
-  import { navigate, handleNavClick } from '../../shared/navigation.js';
+  import { handleNavClick } from '../../shared/navigation.js';
+  import { openNewSession } from '../../session/open-focus.js';
   import { pageUrl } from '../../shared/machine.js';
   import { addressIsHome } from '../../session/session-address.js';
   import { viewMachine } from '../../shared/view-machine.svelte.js';
@@ -42,7 +43,7 @@
       if (response?.ok && response.id) {
         // Still here, also not on the way to another page.
         if (mounted && addressIsHome(machineId)) {
-          navigate(pageUrl('/session?id=' + encodeURIComponent(response.id), machineId));
+          openNewSession(response.id, machineId);
         }
         return;
       }

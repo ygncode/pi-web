@@ -2,14 +2,14 @@
   import { onDestroy, onMount } from 'svelte';
   import { claimTitle } from '../../shared/document-title.js';
   import { t } from '../../shared/i18n.js';
-  import { navigate } from '../../shared/navigation.js';
-  import { apiUrl, pageUrl } from '../../shared/machine.js';
+  import { apiUrl } from '../../shared/machine.js';
   import { viewMachine } from '../../shared/view-machine.svelte.js';
   import { showToast } from '../../shared/toast.js';
   import { copyToClipboard } from '../../shared/clipboard.js';
   import SessionHeaderLeft from './SessionHeaderLeft.svelte';
   import SessionHeaderRight from './SessionHeaderRight.svelte';
   import { addressNamesSession } from '../../session/session-address.js';
+  import { openNewSession } from '../../session/open-focus.js';
   import { sessionTitle, setSessionTitle } from '../../session/session-title.svelte.js';
   let { title = 'Session', cwd = '', sessionId = '', sessionUUID = '' } = $props();
   const machineId = viewMachine();
@@ -69,7 +69,7 @@
           newSessionToast(data.error || 'Failed to create session');
         } else if (data.id) {
           if (!unmounted && addressNamesSession({ sessionId, machineId })) {
-            navigate(pageUrl('/session?id=' + encodeURIComponent(data.id), machineId));
+            openNewSession(data.id, machineId);
             return;
           }
         } else {

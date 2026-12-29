@@ -49,6 +49,7 @@ export const SERVER_SETTING_KEYS = [
   'pi-web:v1:terminal-live:enabled',
   'pi-web:v1:system-usage:enabled',
   'pi-web:v1:terminal:enabled',
+  'pi-web:v1:touch-focus:enabled',
   'pi-web:v1:greetings:enabled',
   'pi-web:v1:greetings:seen',
 ];
