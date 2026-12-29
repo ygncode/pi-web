@@ -7,6 +7,7 @@ const ACTIVITY = 'pi-web:v1:toggle:activity';
 const THINKING = 'pi-web:v1:toggle:thinking';
 const TOOLS = 'pi-web:v1:toggle:tools';
 const TOOL_OUTPUTS = 'pi-web:v1:toggle:tool-outputs';
+const TOUCH_FOCUS = 'pi-web:v1:touch-focus:enabled';
 
 function mount(settings) {
   const onSave = vi.fn();
@@ -46,5 +47,12 @@ describe('SessionDisplayDefaultsSettings', () => {
     const { input, onSave } = mount({});
     await userEvent.click(input(ACTIVITY));
     expect(onSave).toHaveBeenCalledWith(ACTIVITY, 'false');
+  });
+
+  it('has the focus on touch screens off by default, and saves it', async () => {
+    const { input, onSave } = mount({});
+    expect(input(TOUCH_FOCUS)).not.toBeChecked();
+    await userEvent.click(input(TOUCH_FOCUS));
+    expect(onSave).toHaveBeenCalledWith(TOUCH_FOCUS, 'true');
   });
 });

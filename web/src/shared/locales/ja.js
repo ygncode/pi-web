@@ -584,6 +584,9 @@ export default {
   'settings.systemUsage': 'CPU とメモリの使用状況を表示',
   'settings.systemUsageHint':
     'セッションを実行しているマシンの使用状況を、メッセージ入力欄の下に表示します。2 秒ごとに更新されます。',
+  'settings.touchFocus': 'スマートフォンとタブレットでメッセージ入力欄にフォーカスする',
+  'settings.touchFocusHint':
+    'セッションを開いたときに、カーソルをメッセージ入力欄に置きます。その際、キーボードでチャットが隠れることがあります。',
 
   'usage.cpu': 'CPU',
   'usage.memory': 'メモリ',

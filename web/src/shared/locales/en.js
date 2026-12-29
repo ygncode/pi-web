@@ -576,6 +576,9 @@ export default {
   'settings.systemUsage': 'Show CPU and memory use',
   'settings.systemUsageHint':
     'Below the message box, for the machine the session runs on. Updates every 2 seconds.',
+  'settings.touchFocus': 'Focus the message box on phones and tablets',
+  'settings.touchFocusHint':
+    'Puts the cursor there when you open a session. The keyboard may then cover the chat.',
 
   'usage.cpu': 'CPU',
   'usage.memory': 'MEM',

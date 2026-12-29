@@ -576,6 +576,9 @@ export default {
   'settings.systemUsage': 'Hiển thị mức sử dụng CPU và bộ nhớ',
   'settings.systemUsageHint':
     'Bên dưới ô nhập tin nhắn, dành cho máy đang chạy phiên. Cập nhật mỗi 2 giây.',
+  'settings.touchFocus': 'Đặt con trỏ vào ô nhập tin nhắn trên điện thoại và máy tính bảng',
+  'settings.touchFocusHint':
+    'Đặt sẵn con trỏ vào đó khi bạn mở một phiên. Khi ấy bàn phím có thể che mất cuộc trò chuyện.',
 
   'usage.cpu': 'CPU',
   'usage.memory': 'RAM',

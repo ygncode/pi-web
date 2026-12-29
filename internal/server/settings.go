@@ -79,6 +79,7 @@ var settingDefaults = map[string]string{
 	"pi-web:v1:toggle:tool-outputs":  "false",
 	settingTerminalLiveEnabled:       "true",
 	"pi-web:v1:system-usage:enabled": "true",
+	"pi-web:v1:touch-focus:enabled":  "false",
 	// Seasonal greetings (web/src/shared/seasonal-greeting.js): "seen" holds the
 	// id of the last greeting shown, so it is shown once and not per browser.
 	"pi-web:v1:greetings:enabled": "true",

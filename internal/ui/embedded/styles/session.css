@@ -2738,6 +2738,9 @@
       background: var(--body-bg);
     }
 
+    /* Gets the focus when a session opens on a touch screen (open-focus.js). */
+    #content:focus { outline: none; }
+
     #content > * {
       width: 100%;
       max-width: 760px;

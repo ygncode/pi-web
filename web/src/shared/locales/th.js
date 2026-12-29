@@ -572,6 +572,9 @@ export default {
   'settings.systemUsage': 'แสดงการใช้งาน CPU และหน่วยความจำ',
   'settings.systemUsageHint':
     'แสดงใต้กล่องข้อความ สำหรับเครื่องที่เซสชันทำงานอยู่ อัปเดตทุก 2 วินาที',
+  'settings.touchFocus': 'โฟกัสกล่องข้อความบนโทรศัพท์และแท็บเล็ต',
+  'settings.touchFocusHint':
+    'วางเคอร์เซอร์ไว้ในกล่องข้อความเมื่อคุณเปิดเซสชัน แป้นพิมพ์อาจบังแชตในตอนนั้น',
 
   'usage.cpu': 'CPU',
   'usage.memory': 'แรม',

@@ -589,6 +589,9 @@ export default {
   'settings.systemUsage': 'Afficher l’utilisation du CPU et de la mémoire',
   'settings.systemUsageHint':
     'Sous la zone de message, pour la machine sur laquelle la session s’exécute. Mise à jour toutes les 2 secondes.',
+  'settings.touchFocus': 'Activer le champ de message sur téléphones et tablettes',
+  'settings.touchFocusHint':
+    'Y place le curseur à l’ouverture d’une session. Le clavier peut alors masquer la discussion.',
 
   'usage.cpu': 'CPU',
   'usage.memory': 'MÉM',

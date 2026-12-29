@@ -556,6 +556,8 @@ export default {
   'settings.piDefault': 'pi 自身的默认值',
   'settings.systemUsage': '显示 CPU 和内存使用情况',
   'settings.systemUsageHint': '显示在消息框下方，针对会话所在的机器。每 2 秒更新一次。',
+  'settings.touchFocus': '在手机和平板上聚焦消息输入框',
+  'settings.touchFocusHint': '打开会话时将光标置于输入框中。此时键盘可能会遮挡聊天内容。',
 
   'usage.cpu': 'CPU',
   'usage.memory': '内存',
