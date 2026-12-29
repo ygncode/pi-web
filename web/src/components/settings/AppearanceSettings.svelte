@@ -92,7 +92,7 @@
 
   function commitFont(kind, value) {
     onSave(FONT_KEYS[kind], value);
-    applyFonts(document, { [kind]: value });
+    applyFonts(document, { [kind]: value, isPicked: true });
   }
 
   async function detectInstalledFonts() {

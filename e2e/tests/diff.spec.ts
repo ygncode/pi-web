@@ -65,7 +65,13 @@ async function openDiffModal(page: Page) {
   await waitSessionReady(page);
   await page.locator("#command-menu-btn").click();
   await page.locator('#command-menu-popover [data-action="diff"]').click();
-  await expect(page.locator(".diff-toolbar")).toBeVisible();
+  await expect(page.locator(".diff-file-bar")).toBeVisible();
+}
+
+/** An entry of the window's ⋯ menu. */
+async function choose(page: Page, name: string) {
+  await page.getByRole("button", { name: "More", exact: true }).click();
+  await page.locator(".diff-menu").getByText(name, { exact: true }).click();
 }
 
 test.describe("diff review modal", () => {
@@ -100,10 +106,11 @@ test.describe("diff review modal", () => {
     );
 
     // Toggle to unified and confirm the renderer is still present.
-    await page.locator(".diff-toggle-btn", { hasText: "Unified" }).click();
-    await expect(
-      page.locator(".diff-codeview diffs-container").first(),
-    ).toBeVisible();
+    const shownAs = (type: string) =>
+      page.locator(`.diff-codeview diffs-container pre[data-diff-type="${type}"]`).first();
+    await expect(shownAs("split")).toBeVisible();
+    await page.getByRole("button", { name: "One column" }).click();
+    await expect(shownAs("single")).toBeVisible();
   });
 
   test("shows a not-a-repo message when the session cwd is not a git repo", async ({
@@ -148,7 +155,7 @@ test.describe("diff review modal", () => {
     // Reload — the modal restores itself from the `?diff=open` URL param and
     // the comment is still there (persisted server-side, fetched on re-init).
     await page.reload();
-    await expect(page.locator(".diff-toolbar")).toBeVisible({ timeout: 15000 });
+    await expect(page.locator(".diff-file-bar")).toBeVisible({ timeout: 15000 });
     const container2 = page.locator(".diff-codeview diffs-container").first();
     await expect(container2).toBeVisible({ timeout: 15000 });
     await expect(container2.locator("text=please revert this")).toBeVisible();
@@ -158,7 +165,7 @@ test.describe("diff review modal", () => {
     await expect(page.locator("#pi-chat-message")).toHaveValue(
       /please revert this/,
     );
-    await expect(page.locator(".diff-toolbar")).toBeHidden();
+    await expect(page.locator(".diff-file-bar")).toBeHidden();
   });
 
   test("reclaims the annotation's height after deleting the last comment", async ({
@@ -377,7 +384,7 @@ test.describe("diff review modal", () => {
     const container = page.locator(".diff-codeview diffs-container").first();
     await expect(container).toBeVisible({ timeout: 15000 });
 
-    await page.getByRole("button", { name: "All in one" }).click();
+    await choose(page, "All files in one page");
 
     // hello.txt body shows the edited line until collapsed.
     await expect(container.getByText("CHANGED two")).toBeVisible();
@@ -403,7 +410,7 @@ test.describe("diff review modal", () => {
     await openDiffModal(page);
     const containers = page.locator(".diff-codeview diffs-container");
     await expect(containers.first()).toBeVisible({ timeout: 15000 });
-    await page.getByRole("button", { name: "All in one" }).click();
+    await choose(page, "All files in one page");
     // Two files: modified hello.txt + untracked newfile.txt.
     await expect(containers).toHaveCount(2);
     await expect(containers.first().getByText("CHANGED two")).toBeVisible();
@@ -411,16 +418,11 @@ test.describe("diff review modal", () => {
 
     // Toolbar toggle starts as "Collapse all" and flips to "Expand all" once
     // every file is collapsed (derived from collapsedCount vs fileCount).
-    const toggle = page.locator(".diff-toolbar-btn");
-    await expect(toggle).toHaveText("Collapse all");
-    await toggle.click();
-
-    await expect(toggle).toHaveText("Expand all");
+    await choose(page, "Collapse all");
     await expect(containers.first().getByText("CHANGED two")).toBeHidden();
     await expect(containers.nth(1).getByText("fresh content")).toBeHidden();
 
-    await toggle.click();
-    await expect(toggle).toHaveText("Collapse all");
+    await choose(page, "Expand all");
     await expect(containers.first().getByText("CHANGED two")).toBeVisible();
     await expect(containers.nth(1).getByText("fresh content")).toBeVisible();
   });
@@ -437,7 +439,7 @@ test.describe("diff review modal", () => {
     await page.goto(`/session?id=${encodeURIComponent(name)}`);
     await openDiffModal(page);
     // Unified gives a single line-number column, simplest to drag-select.
-    await page.locator(".diff-toggle-btn", { hasText: "Unified" }).click();
+    await page.getByRole("button", { name: "One column" }).click();
     const container = page.locator(".diff-codeview diffs-container").first();
     await expect(container).toBeVisible({ timeout: 15000 });
 

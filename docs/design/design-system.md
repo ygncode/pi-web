@@ -128,6 +128,9 @@ Every component (the index list cards, sidebar tree, chat bubbles, buttons, and 
 - `--body-bg`: Main screen canvas background.
 - `--surface`: Background of primary cards, panels, and sheets.
 - `--surface-2`: Hovers, action lists, active states.
+- `--frame-bg`: What lies around a sheet in the new look (Diff window), a touch darker than `--body-bg`.
+- `--text-quiet`: Text that is less important but must be readable, at least 4.5:1 on the frame and the sheet. Prefer it to `--muted`.
+- `--font-interface`: The font of the screens in the new look. It is the interface font if the user picked one, and otherwise the font of the device. `--font-sans` stays monospace by default until every screen has the new look.
 - `--sheet-bg`: The sheet that code in the diff lies on, a touch lighter than `--body-bg`. It follows `--body-bg`, so a theme need not set it.
 - `--diff-added-bg`, `--diff-removed-bg`, `--diff-added-word-bg`, `--diff-removed-word-bg`: Backgrounds of added and removed lines in the Diff window, and of the changed words in them. They are made from `--sheet-bg` and not from `--toolDiffAdded`, so that they differ clearly in every theme. A theme can set its own.
 - `--sheet-line`: The quiet line on that sheet, for example between the two columns of a diff.

@@ -139,6 +139,15 @@ func (s *Server) getSetting(key, fallback string) string {
 	return value
 }
 
+// isSettingStored tells a value the user saved from a default, also when they are equal.
+func (s *Server) isSettingStored(key string) bool {
+	if s.db == nil {
+		return false
+	}
+	var found int
+	return s.db.QueryRow("SELECT 1 FROM settings WHERE key = ?", key).Scan(&found) == nil
+}
+
 // ThemeSetting returns the persisted theme, used for server-side injection so
 // the page paints the correct theme before any JS runs.
 func (s *Server) ThemeSetting() string {
@@ -214,8 +223,14 @@ func sanitizeFontSize(value, fallback string) string {
 // FontStyles returns the resolved interface/content/code font stacks and pixel
 // sizes for server-side injection so the page paints with the chosen
 // fonts/sizes before any JS runs.
-func (s *Server) FontStyles() (uiStack, contentStack, codeStack, uiSize, contentSize string) {
+// interfaceStack is for the screens in the new look: the interface font if the
+// user picked one, also the monospace one, else the font of the device.
+func (s *Server) FontStyles() (uiStack, interfaceStack, contentStack, codeStack, uiSize, contentSize string) {
 	uiStack = resolveFontStack(s.getSetting("pi-web:v1:font-ui", "mono"))
+	interfaceStack = uiStack
+	if !s.isSettingStored("pi-web:v1:font-ui") {
+		interfaceStack = fontKeywords["system"]
+	}
 	contentStack = resolveFontStack(s.getSetting("pi-web:v1:font-content", "mono"))
 	codeStack = resolveFontStack(s.getSetting("pi-web:v1:font-code", "mono"))
 	uiSize = sanitizeFontSize(s.getSetting("pi-web:v1:font-ui-size", "12"), "12")

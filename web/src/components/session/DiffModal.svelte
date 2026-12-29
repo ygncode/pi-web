@@ -13,18 +13,26 @@
   import { tick, onMount } from 'svelte';
   import { SvelteMap } from 'svelte/reactivity';
   import DiffFileList from './DiffFileList.svelte';
+  import DiffMenu from './DiffMenu.svelte';
   import FullScreenSheet from './FullScreenSheet.svelte';
   import { t } from '../../shared/i18n.js';
   import { showToast } from '../../shared/toast.js';
   import { viewMachine } from '../../shared/view-machine.svelte.js';
   import {
-    Check,
+    ArrowDown,
+    ArrowRight,
+    ArrowUp,
     ChevronDown,
     ChevronLeft,
     ChevronRight,
+    Columns2,
     icon,
     iconNode,
+    Rows2,
+    X,
   } from '../../shared/icons.js';
+  import { matchesAction } from '../../shared/keybindings.js';
+  import { isEditableTarget } from '../../shared/keyboard-nav.js';
   import { loadJSON, saveJSON } from '../../shared/storage.js';
   import {
     getDiff,
@@ -42,7 +50,15 @@
     registerDiffTheme,
   } from '../../session/chat/diff-theme.js';
   import { diffExcerpt } from '../../session/chat/diff-explain.js';
-  import { listDiffFiles, loadSeen, saveSeen } from '../../session/chat/diff-files.js';
+  import {
+    fileIcon,
+    fileStatus,
+    isInDiff,
+    listChanges,
+    listDiffFiles,
+    loadSeen,
+    saveSeen,
+  } from '../../session/chat/diff-files.js';
 
   let { open = $bindable(false), sessionId = '' } = $props();
   const machineId = viewMachine();
@@ -50,7 +66,6 @@
   let loading = $state(false);
   let errorMsg = $state('');
   let truncated = $state(false);
-  let submitBlocked = $state(false);
   let emptyState = $state(''); // '', 'empty', 'notrepo'
   let layout = $state('split');
   let comments = $state.raw([]);
@@ -93,15 +108,6 @@
   );
   const explanationStorageKey = () => `pi-web:v1:explanations:${machineId}:${sessionId}`;
 
-  const typeLabel = $derived(
-    current?.type === 'new'
-      ? t('diff.typeNew')
-      : current?.type === 'deleted'
-        ? t('diff.typeDeleted')
-        : current?.type.startsWith('rename')
-          ? t('diff.typeRenamed')
-          : '',
-  );
   // Per-file collapse state. The Set holds collapsed file names; the count
   // mirrors its size as $state so the "Collapse all" toggle label is reactive
   // (a raw Set's mutations don't notify Svelte). fileCount is the total once
@@ -114,9 +120,69 @@
   let fileCount = $state(0);
   const allCollapsed = $derived(fileCount > 0 && collapsedCount >= fileCount);
 
-  // Matches FullScreenSheet's SHEET_BREAKPOINT. Drives where the toolbar
-  // renders (header on desktop, second row in body on mobile) and feeds the
-  // mobile-only CSS pumped into the shadow DOM via unsafeCSS.
+  // The file of a saved comment may be unchanged again, or its lines moved away.
+  const strandedComments = $derived(
+    comments.filter((comment) => {
+      const file = files.find(({ path }) => path === comment.file);
+      return !file || !isInDiff(file.diff, comment);
+    }),
+  );
+  const changes = $derived(
+    (view === 'all' ? files : current ? [current] : []).flatMap((file) =>
+      listChanges(file.diff).map((change) => ({ ...change, path: file.path })),
+    ),
+  );
+  let changeIndex = $state(0);
+  let isMenuOpen = $state(false);
+  let frameEl = $state(null);
+  const menuItems = $derived([
+    {
+      label: t('diff.allInOne'),
+      checked: view === 'all',
+      onSelect: () => setView(view === 'all' ? 'one' : 'all'),
+    },
+    ...(view === 'all'
+      ? [
+          {
+            label: allCollapsed ? t('diff.expandAll') : t('diff.collapseAll'),
+            onSelect: toggleAllCollapsed,
+          },
+        ]
+      : [
+          {
+            label: t(current && isSeen(current) ? 'diff.markAsNotSeen' : 'diff.markAsSeen'),
+            shortcut: 'S',
+            onSelect: () => setSeen(current, !isSeen(current)),
+          },
+        ]),
+    {
+      label: t('diff.previousFile'),
+      shortcut: 'K',
+      divider: true,
+      disabled: currentIndex <= 0,
+      onSelect: () => goToFile(-1),
+    },
+    {
+      label: t('diff.nextFile'),
+      shortcut: 'J',
+      disabled: currentIndex >= files.length - 1,
+      onSelect: () => goToFile(1),
+    },
+    ...(view === 'one' && current?.diff.hunks.length
+      ? [
+          {
+            label: t('diff.explainFile'),
+            divider: true,
+            disabled: !!explaining,
+            onSelect: () => requestExplanation(currentPath),
+          },
+        ]
+      : []),
+    ...(view === 'one' && explanation && dismissedExplanation === explainedPath
+      ? [{ label: t('diff.showExplanation'), onSelect: () => showExplanation(explainedPath) }]
+      : []),
+  ]);
+  // Matches FullScreenSheet's SHEET_BREAKPOINT.
   const MOBILE_QUERY = '(max-width: 900px)';
   let isMobile = $state(false);
   // Below this the list does not fit beside the file; same as in session.css.
@@ -306,7 +372,6 @@
     isFileOpen = false;
     composers.clear();
     unsaved.clear();
-    submitBlocked = false;
     truncated = false;
     mobileComposer = '';
     loading = false;
@@ -341,8 +406,10 @@
       disableFileHeader: view === 'one',
       renderAnnotation: (annotation) => renderAnnotation(annotation),
       renderHeaderPrefix: (fileDiff) => buildCollapseToggle(fileDiff),
+      renderHeaderMetadata: (fileDiff) => buildExplainButtons(fileDiff),
       onGutterUtilityClick: (range, context) => onGutterUtilityClick(range, context),
       onSelectedLinesChange: (selection) => (marked = selection),
+      onPostRender: (node, { fileDiff }) => markCurrentChange(node, fileDiff?.name),
     };
     codeView = new CodeView(codeViewOptions);
     codeView.setup(viewport);
@@ -367,11 +434,14 @@
 
   // The renderer keeps the heights it measures. While the list hides the file they
   // would all be 0, and the file would stay empty.
-  const isPaneHidden = () => isPhone && view === 'one' && !isFileOpen;
+  const isPaneHidden = () => isPhone && !isFileOpen;
 
   function showItems() {
-    const shown =
-      view === 'all' ? [...fileDiffs.values()] : isPaneHidden() ? [] : [fileDiffs.get(currentPath)];
+    const shown = isPaneHidden()
+      ? []
+      : view === 'all'
+        ? files.map((file) => file.diff)
+        : [fileDiffs.get(currentPath)];
     codeView.setItems(shown.map((file) => makeItem(file)));
     codeView.render();
   }
@@ -385,11 +455,68 @@
     hideMobileComposeSheet();
     applyOptions({ disableFileHeader: next === 'one' });
     showItems();
+    showStartOfFile();
+  }
+
+  function showStartOfFile() {
+    changeIndex = Math.max(
+      0,
+      changes.findIndex(({ path }) => path === currentPath),
+    );
     codeView.scrollTo(
-      next === 'one'
+      view === 'one'
         ? { type: 'position', position: 0, behavior: 'instant' }
         : { type: 'item', id: currentPath, align: 'start', behavior: 'instant' },
     );
+    markCurrentChanges();
+  }
+
+  function goToChange(step) {
+    if (!codeView || !changes.length || isPaneHidden()) return;
+    changeIndex = (changeIndex + step + changes.length) % changes.length;
+    const { path, oldStart, newStart, newEnd } = changes[changeIndex];
+    if (view === 'all') {
+      currentPath = path;
+      if (collapsedFiles.has(path)) toggleFileCollapsed(path);
+    }
+    const isAddition = newEnd > newStart;
+    codeView.scrollTo({
+      type: 'line',
+      id: path,
+      lineNumber: isAddition ? newStart : oldStart,
+      side: isAddition ? 'additions' : 'deletions',
+      align: 'center',
+      behavior: 'instant',
+    });
+    markCurrentChanges();
+  }
+
+  // The renderer only draws what is on the screen, so this runs again after it.
+  function markCurrentChange(node, path) {
+    const change = changes[changeIndex];
+    for (const cell of node.shadowRoot?.querySelectorAll('[data-column-number]') ?? []) {
+      const line = Number(cell.dataset.columnNumber);
+      const isCurrent =
+        change?.path === path &&
+        ((cell.dataset.lineType === 'change-addition' &&
+          line >= change.newStart &&
+          line < change.newEnd) ||
+          (cell.dataset.lineType === 'change-deletion' &&
+            line >= change.oldStart &&
+            line < change.oldEnd));
+      cell.toggleAttribute('data-current-change', isCurrent);
+    }
+  }
+
+  function markCurrentChanges() {
+    for (const { id, element } of codeView?.getRenderedItems?.() ?? []) {
+      markCurrentChange(element, id);
+    }
+  }
+
+  function goToFile(step) {
+    const file = files[currentIndex + step];
+    if (file) showFile(file.path);
   }
 
   async function showFile(path) {
@@ -403,14 +530,14 @@
     // On a phone the diff has no size before it is on the screen.
     await tick();
     if (!codeView || currentPath !== path) return;
-    showItems();
-    codeView.scrollTo({ type: 'position', position: 0, behavior: 'instant' });
+    if (view === 'one' || wasList) showItems();
+    showStartOfFile();
     if (wasList) paneEl?.querySelector('.diff-file-back')?.focus();
   }
 
   // Also the back gesture, which closes the sheet when this returns false.
   function backToList() {
-    if (!isPhone || view !== 'one' || !isFileOpen) return false;
+    if (!isPhone || !isFileOpen) return false;
     hideMobileComposeSheet();
     isFileOpen = false;
     if (codeView) showItems();
@@ -431,9 +558,40 @@
 
   function markSeenAndGoOn() {
     setSeen(current, true);
-    const next = files[currentIndex + 1];
-    if (next) showFile(next.path);
+    if (currentIndex < files.length - 1) goToFile(1);
+    else backToList();
   }
+
+  const KEYS = {
+    'diff-next-change': () => goToChange(1),
+    'diff-previous-change': () => goToChange(-1),
+    'diff-next-file': () => goToFile(1),
+    'diff-previous-file': () => goToFile(-1),
+    'diff-toggle-seen': () => setSeen(current, !isSeen(current)),
+  };
+
+  // Before the keys of the chat behind this window, which use the same letters.
+  function onKeydown(event) {
+    if (!files.length || event.metaKey || event.ctrlKey || event.altKey) return;
+    // The target is the renderer's element for everything in its shadow DOM.
+    const target = event.composedPath()[0];
+    if (isEditableTarget(target)) return;
+    // Something else is open on top of this window.
+    if (target !== document.body && !target.contains?.(frameEl) && !frameEl?.contains(event.target))
+      return;
+    const action = Object.keys(KEYS).find((id) => matchesAction(id, event));
+    if (!action || (event.repeat && action === 'diff-toggle-seen')) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    isMenuOpen = false;
+    KEYS[action]();
+  }
+
+  $effect(() => {
+    if (!open) return;
+    document.addEventListener('keydown', onKeydown, true);
+    return () => document.removeEventListener('keydown', onKeydown, true);
+  });
 
   function makeItem(file) {
     return {
@@ -466,15 +624,18 @@
       e.stopPropagation();
       toggleFileCollapsed(fileDiff.name);
     });
+    return btn;
+  }
+
+  function buildExplainButtons(fileDiff) {
     const actions = document.createElement('span');
-    actions.append(btn);
     if (fileDiff.hunks.length) {
-      actions.append(styledButton(t('diff.explainFile'), () => requestExplanation(fileDiff.name)));
       if (Object.hasOwn(explanations, fileDiff.name)) {
         actions.append(
           styledButton(t('diff.showExplanation'), () => showExplanation(fileDiff.name)),
         );
       }
+      actions.append(styledButton(t('diff.explainFile'), () => requestExplanation(fileDiff.name)));
     }
     return actions;
   }
@@ -531,7 +692,6 @@
   function closeComposer(key) {
     composers.delete(key);
     unsaved.delete(key);
-    if (!unsaved.size) submitBlocked = false;
     if (key === mobileComposer) hideMobileComposeSheet();
   }
 
@@ -619,7 +779,7 @@
 
   async function removeComment(comment) {
     if (unsaved.has(comment.id) || composers.get(comment.id)?.saving) {
-      submitBlocked = true;
+      showToast(t('diff.finishDrafts'), { id: 'diff-toast' });
       return;
     }
     const node = viewport;
@@ -635,15 +795,7 @@
   }
 
   function submitReview() {
-    if (unsaved.size) {
-      submitBlocked = true;
-      return;
-    }
     const prompt = buildReviewPrompt(comments, { root: repoRoot });
-    if (!prompt) {
-      showToast(t('diff.noComments'), { id: 'diff-toast' });
-      return;
-    }
     const textarea = document.getElementById('pi-chat-message');
     if (textarea) {
       textarea.value = prompt;
@@ -727,8 +879,8 @@
     'display:flex;flex-direction:column;gap:4px;margin:8px 16px 10px 2ch;padding:12px 12px 8px 16px;' +
     'max-width:560px;' +
     'border-radius:7px;background:color-mix(in srgb,var(--sheet-bg) 93%,var(--text));' +
-    'color:var(--text);font-family:var(--font-sans);font-size:13px;line-height:1.55;';
-  const SOFT = 'color-mix(in srgb,var(--text) 78%,var(--body-bg))';
+    'color:var(--text);font-family:var(--font-interface);font-size:13px;line-height:1.55;';
+  const SOFT = 'var(--text-quiet)';
   const META_STYLE = `color:${SOFT};font-size:12px;margin-right:auto;`;
   const ROW_STYLE = 'display:flex;gap:4px;align-items:center;justify-content:flex-end;';
 
@@ -749,7 +901,9 @@
   }
 
   function rangeLabel(startLine, endLine) {
-    return startLine === endLine ? `Line ${startLine}` : `Lines ${startLine}-${endLine}`;
+    return startLine === endLine
+      ? t('diff.line', { line: startLine })
+      : t('diff.lines', { start: startLine, end: endLine });
   }
 
   // A mobile composer is moved out of the shadow DOM so it can sit above
@@ -783,7 +937,6 @@
       composer.text = textarea.value;
       if (composer.text.trim() !== (composer.body ?? '').trim()) unsaved.set(key, composer.file);
       else unsaved.delete(key);
-      if (!unsaved.size) submitBlocked = false;
     });
     textarea.placeholder = t('diff.commentPlaceholder');
     textarea.style.cssText =
@@ -855,7 +1008,8 @@
     const metaEl = document.createElement('div');
     metaEl.style.cssText = META_STYLE;
     metaEl.textContent =
-      rangeLabel(comment.startLine, comment.endLine) + (comment.side === 'old' ? ' · old' : '');
+      rangeLabel(comment.startLine, comment.endLine) +
+      (comment.side === 'old' ? ` · ${t('diff.oldVersion')}` : '');
 
     const body = document.createElement('div');
     body.style.cssText = 'white-space:pre-wrap;word-break:break-word;';
@@ -885,125 +1039,71 @@
 <FullScreenSheet
   bind:open
   title={t('diff.title')}
+  showHeader={false}
   backdropClass="diff-sheet-backdrop"
   panelClass="diff-sheet-panel"
   bodyClass="diff-sheet-body"
-  headerExtra={isMobile ? null : toolbar}
   onBack={backToList}
 >
-  {#snippet toolbar()}
-    <!-- Lives in the sheet header on desktop and as a second row in the body
-         on mobile (a phone-width header can't hold "← Diff" plus the choices
-         and Submit review without crushing the back button). e2e selectors
-         still target .diff-toolbar / .diff-submit. -->
-    <div class="diff-toolbar" class:diff-toolbar-file={view === 'one' && isFileOpen}>
-      <div class="diff-toggle" role="group" aria-label={t('diff.howToShow')}>
-        <button
-          type="button"
-          class="diff-toggle-btn"
-          class:active={view === 'one'}
-          aria-pressed={view === 'one'}
-          onclick={() => setView('one')}>{t('diff.oneByOne')}</button
-        >
-        <button
-          type="button"
-          class="diff-toggle-btn"
-          class:active={view === 'all'}
-          aria-pressed={view === 'all'}
-          onclick={() => setView('all')}>{t('diff.allInOne')}</button
-        >
-      </div>
-      {#if view === 'all' || !isPhone}
-        <div class="diff-toggle" role="group" aria-label={t('diff.title')}>
-          <button
-            type="button"
-            class="diff-toggle-btn"
-            class:active={layout === 'split'}
-            aria-pressed={layout === 'split'}
-            onclick={() => setLayout('split')}>{t('diff.split')}</button
-          >
-          <button
-            type="button"
-            class="diff-toggle-btn"
-            class:active={layout === 'unified'}
-            aria-pressed={layout === 'unified'}
-            onclick={() => setLayout('unified')}>{t('diff.unified')}</button
-          >
-        </div>
+  {#snippet iconButton(image, label, onclick, disabled = false)}
+    <button
+      type="button"
+      class="diff-icon-button"
+      aria-label={label}
+      title={label}
+      {disabled}
+      {onclick}>{@html icon(image, { size: 16 })}</button
+    >
+  {/snippet}
+  {#snippet closeButton()}
+    {@render iconButton(X, t('common.close'), () => (open = false))}
+  {/snippet}
+  {#snippet changeSteps()}
+    <div class="diff-steps">
+      {#if changes.length}
+        {@render iconButton(ArrowUp, t('diff.previousChange'), () => goToChange(-1))}
+        {@render iconButton(ArrowDown, t('diff.nextChange'), () => goToChange(1))}
       {/if}
-      {#if view === 'all'}
-        <button
-          type="button"
-          class="diff-toolbar-btn"
-          disabled={fileCount === 0}
-          onclick={toggleAllCollapsed}
-        >
-          {allCollapsed ? t('diff.expandAll') : t('diff.collapseAll')}
-        </button>
-      {/if}
-      <button
-        type="button"
-        class="diff-submit"
-        disabled={comments.length === 0}
-        onclick={submitReview}
+      <span class="diff-position" aria-live="polite"
+        >{changes.length
+          ? t('diff.changePosition', { current: changeIndex + 1, total: changes.length })
+          : current && t(fileStatus(current.type).label)}</span
       >
-        {t('diff.submitReview')}{comments.length > 0 ? ` (${comments.length})` : ''}
-      </button>
     </div>
   {/snippet}
-
-  {#if isMobile}
-    {@render toolbar()}
-  {/if}
-
-  {#if comments.length}
-    <details class="diff-review-comments">
-      <summary>{t('diff.savedComments', { count: comments.length })}</summary>
-      <ul>
-        {#each comments as comment (comment.id)}
-          <li>
-            <div class="diff-review-comment">
-              <strong>{comment.file}</strong>
-              <span
-                >{rangeLabel(comment.startLine, comment.endLine)}{comment.side === 'old'
-                  ? ' · old'
-                  : ''}</span
-              >
-              <p>{comment.body}</p>
-            </div>
-            <button type="button" class="diff-toolbar-btn" onclick={() => removeComment(comment)}
-              >{t('diff.delete')}</button
-            >
-          </li>
-        {/each}
-      </ul>
-    </details>
-  {/if}
-  {#if submitBlocked && unsaved.size}
-    <p class="diff-notice" role="alert">{t('diff.finishDrafts')}</p>
-  {/if}
-  {#if truncated && (view === 'all' || !files.length || (isPhone && isFileOpen))}
-    <p class="diff-notice">{t('diff.truncated')}</p>
-  {/if}
-
-  {#if loading}
-    <div class="diff-status">{t('diff.loading')}</div>
-  {:else if errorMsg}
-    <div class="diff-status diff-status-error">{errorMsg}</div>
-  {:else if emptyState === 'notrepo'}
-    <div class="diff-status">{t('diff.notRepo')}</div>
-  {:else if emptyState === 'empty'}
-    <div class="diff-status">{t('diff.empty')}</div>
-  {/if}
+  {#snippet nextButton()}
+    {#if view === 'one'}
+      <button
+        type="button"
+        class="diff-next"
+        title={currentIndex < files.length - 1 ? t('diff.seenNext') : t('diff.markAsSeen')}
+        onclick={markSeenAndGoOn}
+        >{currentIndex < files.length - 1 ? t('diff.nextFile') : t('diff.done')}{@html icon(
+          ArrowRight,
+          { size: 15 },
+        )}</button
+      >
+    {/if}
+  {/snippet}
 
   <div
-    class="diff-main"
-    class:one-by-one={view === 'one'}
+    class="diff-frame"
+    class:has-files={files.length}
     class:file-open={isFileOpen}
-    hidden={loading || !!errorMsg || !!emptyState}
+    bind:this={frameEl}
   >
-    {#if view === 'one' && files.length}
-      <div class="diff-files-wrap" bind:this={listWrapEl}>
+    {#if files.length}
+      <aside class="diff-side" bind:this={listWrapEl}>
+        <header class="diff-side-head">
+          <h3>{t('diff.changes')}</h3>
+          <span class="diff-files-progress"
+            >{t('diff.seenCount', {
+              seen: files.filter(isSeen).length,
+              total: files.length,
+            })}</span
+          >
+          {#if isPhone}{@render closeButton()}{/if}
+        </header>
         <DiffFileList
           {files}
           {currentPath}
@@ -1014,73 +1114,102 @@
           onSelect={showFile}
           onToggleSeen={(file) => setSeen(file, !isSeen(file))}
         />
-      </div>
+        {#if comments.length || unsaved.size}
+          <footer class="diff-side-foot">
+            {#if strandedComments.length}
+              <details class="diff-stranded">
+                <summary>{t('diff.strandedComments', { count: strandedComments.length })}</summary>
+                <ul>
+                  {#each strandedComments as comment (comment.id)}
+                    <li>
+                      <strong>{comment.file}</strong>
+                      <span
+                        >{rangeLabel(comment.startLine, comment.endLine)}{comment.side === 'old'
+                          ? ` · ${t('diff.oldVersion')}`
+                          : ''}</span
+                      >
+                      <p>{comment.body}</p>
+                      <button
+                        type="button"
+                        class="diff-text-button"
+                        onclick={() => removeComment(comment)}>{t('diff.delete')}</button
+                      >
+                    </li>
+                  {/each}
+                </ul>
+              </details>
+            {/if}
+            {#if unsaved.size}
+              <p class="diff-finish-draft" role="status">{t('diff.finishDrafts')}</p>
+            {:else if comments.length}
+              <button type="button" class="diff-submit" onclick={submitReview}
+                >{comments.length === 1
+                  ? t('diff.sendOne')
+                  : t('diff.sendMany', { count: comments.length })}</button
+              >
+            {/if}
+          </footer>
+        {/if}
+      </aside>
     {/if}
-    <div class="diff-pane" bind:this={paneEl}>
-      {#if view === 'one' && current}
-        <div class="diff-file-bar">
+    <section class="diff-pane" bind:this={paneEl}>
+      <header class="diff-file-bar">
+        {#if files.length && isPhone}
           <button
             type="button"
-            class="diff-file-back"
+            class="diff-icon-button diff-file-back"
             aria-label={t('diff.backToList')}
             onclick={backToList}>{@html icon(ChevronLeft, { size: 20 })}</button
           >
-          <h3 class="diff-file-title" title={current.path}>
-            <span class="diff-file-name">{current.name}</span>
-            <span class="diff-file-folder">{current.folder}</span>
-          </h3>
-          {#if typeLabel}<span class="diff-file-type" title={current.diff.prevName}
-              >{typeLabel}</span
-            >{/if}
-          <span class="diff-file-position"
-            >{t('diff.position', { current: currentIndex + 1, total: files.length })}</span
-          >
-        </div>
-        {#if current.diff.hunks.length === 0}
-          <p class="diff-status">
-            {#if current.type === 'rename-pure'}
-              {t('diff.renamedOnly', { path: current.diff.prevName })}
-            {:else if current.diff.prevMode && !current.diff.newObjectId}
-              {current.diff.mode === '100755' ? t('diff.nowExecutable') : t('diff.notExecutable')}
-            {:else}
-              {t('diff.noText')}
-            {/if}
-          </p>
         {/if}
-      {/if}
-      {#if files.length && (view === 'all' || current?.diff.hunks.length)}
-        <div class="diff-explain-actions">
-          {#if view === 'one' && current?.diff.hunks.length}
-            <button
-              type="button"
-              class="diff-toolbar-btn"
-              disabled={!!explaining}
-              onclick={() => requestExplanation(currentPath)}>{t('diff.explainFile')}</button
-            >
+        {#if view === 'one' && current}
+          <h3 class="diff-file-title" title={current.path}>
+            {#if !isPhone}{@html icon(fileIcon(current.name), { size: 15 })}{/if}
+            <span class="diff-file-name">{current.name}</span>
+            <span class="diff-file-folder">{current.folder.slice(0, -1)}</span>
+          </h3>
+        {:else}
+          <h3 class="diff-file-title">
+            <span class="diff-file-name">{t(files.length ? 'diff.files' : 'diff.title')}</span>
+          </h3>
+        {/if}
+        {#if files.length}
+          {#if !isPhone}
+            {@render changeSteps()}
+            {@render iconButton(
+              layout === 'split' ? Columns2 : Rows2,
+              t(layout === 'split' ? 'diff.unified' : 'diff.split'),
+              () => setLayout(layout === 'split' ? 'unified' : 'split'),
+            )}
           {/if}
-          {#if marked}
-            <button
-              type="button"
-              class="diff-toolbar-btn"
-              disabled={!!explaining}
-              onclick={() => requestExplanation(marked.id, marked.range)}
-              >{t('diff.explainLines')}</button
-            >
+          <DiffMenu
+            items={menuItems}
+            label={t('diff.more')}
+            note={t('diff.explainHint')}
+            bind:open={isMenuOpen}
+          />
+          {#if !isPhone}{@render nextButton()}{/if}
+        {/if}
+        {#if !isPhone || !files.length}{@render closeButton()}{/if}
+      </header>
+
+      {#if loading}
+        <p class="diff-status">{t('diff.loading')}</p>
+      {:else if errorMsg}
+        <p class="diff-status diff-status-error">{errorMsg}</p>
+      {:else if emptyState}
+        <p class="diff-status">{t(emptyState === 'notrepo' ? 'diff.notRepo' : 'diff.empty')}</p>
+        {#if truncated}<p class="diff-notice">{t('diff.truncated')}</p>{/if}
+      {:else if view === 'one' && current?.diff.hunks.length === 0}
+        <p class="diff-status">
+          {#if current.type === 'rename-pure'}
+            {t('diff.renamedOnly', { path: current.diff.prevName })}
+          {:else if current.diff.prevMode && !current.diff.newObjectId}
+            {current.diff.mode === '100755' ? t('diff.nowExecutable') : t('diff.notExecutable')}
+          {:else}
+            {t('diff.noText')}
           {/if}
-          {#if view === 'one' && explanation && dismissedExplanation === explainedPath}
-            <button
-              type="button"
-              class="diff-toolbar-btn"
-              onclick={() => showExplanation(explainedPath)}>{t('diff.showExplanation')}</button
-            >
-          {/if}
-          {#if explaining && explaining !== explainedPath}
-            <button type="button" class="diff-toolbar-btn" onclick={cancelExplanation}
-              >{t('common.cancel')}</button
-            >
-          {/if}
-          <span>{t('diff.explainHint')}</span>
-        </div>
+        </p>
       {/if}
       {#if explainedPath && dismissedExplanation !== explainedPath && (explanation || explaining === explainedPath || explainError?.path === explainedPath)}
         <section class="diff-explanation" aria-label={t('diff.explanation')}>
@@ -1108,7 +1237,7 @@
             </div>
             <button
               type="button"
-              class="diff-toolbar-btn"
+              class="diff-text-button"
               onclick={explaining === explainedPath
                 ? cancelExplanation
                 : () => (dismissedExplanation = explainedPath)}
@@ -1134,32 +1263,35 @@
           layout === 'split' &&
           !['new', 'deleted'].includes(current?.type)}
         use:mountDiff
-        hidden={view === 'one' && current?.diff.hunks.length === 0}
+        hidden={!files.length || (view === 'one' && current?.diff.hunks.length === 0)}
       ></div>
-      {#if view === 'one' && current}
-        <div class="diff-file-footer">
-          <button
-            type="button"
-            class="diff-toolbar-btn"
-            disabled={currentIndex === 0}
-            onclick={() => showFile(files[currentIndex - 1].path)}>{t('diff.previousFile')}</button
-          >
-          {#if isSeen(current)}
-            <span class="diff-file-is-seen">{@html icon(Check, { size: 14 })}{t('diff.seen')}</span>
+      {#if marked || (explaining && explaining !== explainedPath)}
+        <div class="diff-explain-actions">
+          {#if marked}
             <button
               type="button"
-              class="diff-toolbar-btn diff-file-next"
-              disabled={currentIndex === files.length - 1}
-              onclick={() => showFile(files[currentIndex + 1].path)}>{t('diff.nextFile')}</button
+              class="diff-text-button diff-text-button-strong"
+              disabled={!!explaining}
+              onclick={() => requestExplanation(marked.id, marked.range)}
+              >{t('diff.explainLines')}</button
             >
-          {:else}
-            <button type="button" class="diff-toolbar-btn diff-file-next" onclick={markSeenAndGoOn}
-              >{currentIndex === files.length - 1 ? t('diff.seen') : t('diff.seenNext')}</button
+            <span>{t('diff.explainSends')}</span>
+          {/if}
+          {#if explaining && explaining !== explainedPath}
+            <span role="status">{t('diff.explaining')}</span>
+            <button type="button" class="diff-text-button" onclick={cancelExplanation}
+              >{t('common.cancel')}</button
             >
           {/if}
         </div>
       {/if}
-    </div>
+      {#if files.length && isPhone}
+        <footer class="diff-file-foot">
+          {@render changeSteps()}
+          {@render nextButton()}
+        </footer>
+      {/if}
+    </section>
   </div>
 </FullScreenSheet>
 

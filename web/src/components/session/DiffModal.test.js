@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { render } from '@testing-library/svelte';
+import { fireEvent, render } from '@testing-library/svelte';
 import DiffModal from './DiffModal.svelte';
 
 // The renderer draws in shadow DOM; the comment boxes come from its callbacks.
@@ -88,6 +88,14 @@ afterEach(() => {
   window.history.replaceState({}, '', '/');
 });
 
+// An entry of the ⋯ menu.
+async function choose({ getByRole, findByRole }, name) {
+  await fireEvent.click(getByRole('button', { name: 'More' }));
+  await fireEvent.click(
+    await findByRole(/All files/.test(name) ? 'menuitemcheckbox' : 'menuitem', { name }),
+  );
+}
+
 const moveToOtherMachine = () => window.history.pushState({}, '', '/m/pirc/session?id=s.jsonl');
 const clickIn = (box, label) =>
   [...box.querySelectorAll('button')].find((button) => button.textContent === label).click();
@@ -156,16 +164,16 @@ describe('DiffModal one file at a time', () => {
   it('goes through the files in order and marks them as seen', async () => {
     const { getByRole, getByText } = await open();
     expect(shown()).toEqual(['a.js']);
-    getByRole('button', { name: 'Seen, next file' }).click();
+    getByRole('button', { name: 'Next file' }).click();
     await vi.waitFor(() => expect(shown()).toEqual(['b.js']));
-    getByRole('button', { name: 'Seen, next file' }).click();
+    getByRole('button', { name: 'Next file' }).click();
     await vi.waitFor(() => expect(shown()).toEqual(['a.test.js']));
     expect(getByText('2 of 3 seen')).toBeTruthy();
   });
 
   it('starts at the first file that is not seen, or that changed since', async () => {
     const first = await open();
-    first.getByRole('button', { name: 'Seen, next file' }).click();
+    first.getByRole('button', { name: 'Next file' }).click();
     await vi.waitFor(() => expect(shown()).toEqual(['b.js']));
     first.unmount();
 
@@ -187,9 +195,10 @@ describe('DiffModal one file at a time', () => {
       { ...diffOf('a.js'), type: 'deleted' },
       { ...diffOf('a.js'), type: 'new' },
     );
-    const { getByRole, getAllByRole } = await open();
+    const result = await open();
+    const { getAllByRole } = result;
     expect(getAllByRole('button', { name: 'Seen: a.js' })).toHaveLength(1);
-    getByRole('button', { name: 'All in one' }).click();
+    await choose(result, 'All files in one page');
     expect(views[0].items.map((item) => item.fileDiff.type)).toEqual(['new']);
   });
 
@@ -213,7 +222,8 @@ describe('DiffModal one file at a time', () => {
   }
 
   it('keeps drafts in two files, and blocks submission until both are resolved', async () => {
-    const { getByTitle, getByRole, container } = await open();
+    const { getByTitle, getByRole, queryByRole, container } = await open();
+    expect(getByRole('button', { name: 'Send 1 comment' })).toBeTruthy();
     startDraft('a.js', 1);
     typeDraft('first thought');
 
@@ -222,10 +232,10 @@ describe('DiffModal one file at a time', () => {
     startDraft('b.js', 2);
     typeDraft('second thought');
 
-    getByRole('button', { name: 'Submit review (1)' }).click();
     await vi.waitFor(() =>
-      expect(container.querySelector('[role="alert"]')?.textContent).toMatch(/save or cancel/i),
+      expect(container.querySelector('.diff-finish-draft')?.textContent).toMatch(/save or cancel/i),
     );
+    expect(queryByRole('button', { name: /^Send/ })).toBeNull();
     expect(getByTitle('a.js').textContent).toContain('Draft');
     expect(container.querySelector('.diff-files-open[title="b.js"]').textContent).toContain(
       'Draft',
@@ -239,7 +249,8 @@ describe('DiffModal one file at a time', () => {
     await vi.waitFor(() => expect(shown()).toEqual(['b.js']));
     expect(draftBox().querySelector('textarea').value).toBe('second thought');
     clickIn(draftBox(), 'Cancel');
-    await vi.waitFor(() => expect(container.querySelector('[role="alert"]')).toBeNull());
+    await vi.waitFor(() => expect(getByRole('button', { name: 'Send 1 comment' })).toBeTruthy());
+    expect(container.querySelector('.diff-finish-draft')).toBeNull();
   });
 
   it('keeps the text and original line when the gutter is used again on the same file', async () => {
@@ -269,7 +280,7 @@ describe('DiffModal one file at a time', () => {
 
     answerSave = () => Response.json({ comment: { ...saved, id: 'c2', body: 'retry me' } });
     clickIn(draftBox(), 'Save');
-    await vi.waitFor(() => expect(getByRole('button', { name: 'Submit review (2)' })).toBeTruthy());
+    await vi.waitFor(() => expect(getByRole('button', { name: 'Send 2 comments' })).toBeTruthy());
     expect(views[0].items[0].annotations.some(({ metadata }) => metadata.__draft)).toBe(false);
   });
 
@@ -281,20 +292,21 @@ describe('DiffModal one file at a time', () => {
 
   it('lists and deletes comments that are not on a changed file', async () => {
     savedComments = [{ ...saved, file: 'gone.js' }];
-    const { getByText, getByRole, queryByText } = await open();
-    getByText('Saved comments (1)').click();
+    const { getByText, getByRole, queryByRole, queryByText } = await open();
+    getByText('Comments on code that is gone (1)').click();
     expect(getByText('gone.js')).toBeVisible();
     getByRole('button', { name: 'Delete', exact: true }).click();
     await vi.waitFor(() => expect(queryByText('gone.js')).toBeNull());
     expect(requests).toContain('DELETE /m/mini/api/diff/reviews?session=s.jsonl&id=c1');
-    expect(getByRole('button', { name: 'Submit review' })).toBeDisabled();
+    expect(queryByRole('button', { name: /^Send/ })).toBeNull();
   });
 
   it('explains only after a button click and marks a prior explanation stale', async () => {
     const first = await open();
     const posts = () => requests.filter((request) => request.includes('/api/diff/explain'));
     expect(posts()).toEqual([]);
-    const explain = first.getByRole('button', { name: 'Explain file' });
+    await fireEvent.click(first.getByRole('button', { name: 'More' }));
+    const explain = await first.findByRole('menuitem', { name: 'Explain file' });
     explain.click();
     explain.click();
     await first.findByText('A separate explanation.');
@@ -311,13 +323,53 @@ describe('DiffModal one file at a time', () => {
 
   it('shows every file in one page on request, and remembers that', async () => {
     const first = await open();
-    first.getByRole('button', { name: 'All in one' }).click();
-    expect(shown()).toEqual(['a.test.js', 'b.js', 'a.js']);
+    await choose(first, 'All files in one page');
+    expect(shown()).toEqual(['a.js', 'b.js', 'a.test.js']);
     expect(views[0].options.disableFileHeader).toBe(false);
     first.unmount();
 
     views.length = 0;
     await open();
     expect(shown()).toHaveLength(3);
+  });
+
+  const press = (key, target = document.body, more = {}) =>
+    fireEvent.keyDown(target, { key, ...more });
+
+  it('goes to the next and previous file with J and K, without marking them as seen', async () => {
+    const { getByText } = await open();
+    await press('j');
+    await vi.waitFor(() => expect(shown()).toEqual(['b.js']));
+    await press('k');
+    await vi.waitFor(() => expect(shown()).toEqual(['a.js']));
+    expect(getByText('0 of 3 seen')).toBeTruthy();
+    await press('s');
+    await vi.waitFor(() => expect(getByText('1 of 3 seen')).toBeTruthy());
+  });
+
+  it('leaves the keys alone while the user types, with a command key, and after closing', async () => {
+    const result = await open();
+    const chat = vi.fn();
+    document.addEventListener('keydown', chat);
+    startDraft('a.js', 1);
+    const box = draftBox();
+    document.body.append(box);
+    for (const key of ['j', 'n', 's']) await press(key, box.querySelector('textarea'));
+    await press('j', document.body, { metaKey: true });
+    await press('j', document.body, { ctrlKey: true });
+    expect(shown()).toEqual(['a.js']);
+    expect(result.getByText('0 of 3 seen')).toBeTruthy();
+    expect(chat).toHaveBeenCalledTimes(5);
+
+    // The chat behind the window uses the same letters.
+    await press('j');
+    await vi.waitFor(() => expect(shown()).toEqual(['b.js']));
+    expect(chat).toHaveBeenCalledTimes(5);
+
+    await result.rerender({ open: false });
+    await press('j');
+    expect(chat).toHaveBeenCalledTimes(6);
+    document.removeEventListener('keydown', chat);
+    box.remove();
   });
 });

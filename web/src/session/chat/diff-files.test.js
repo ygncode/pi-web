@@ -1,5 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { listDiffFiles, loadSeen, saveSeen } from './diff-files.js';
+import {
+  fileTree,
+  isInDiff,
+  listChanges,
+  listDiffFiles,
+  loadSeen,
+  saveSeen,
+} from './diff-files.js';
 
 const diffOf = (name, { added = 1, removed = 0, ...more } = {}) => ({
   name,
@@ -23,9 +30,9 @@ describe('listDiffFiles', () => {
       diffOf('lib/geo.js'),
     ]);
     expect(paths(files)).toEqual([
-      'app.js',
       'lib/geo.js',
       'src/trails.js',
+      'app.js',
       'src/trails.test.js',
       'README.md',
       'package-lock.json',
@@ -82,6 +89,65 @@ describe('listDiffFiles', () => {
     // A binary file has no lines, only the id of its content.
     const binary = (newObjectId) => print({ hunks: [], additionLines: [], newObjectId });
     expect(binary('aaa')).not.toBe(binary('bbb'));
+  });
+});
+
+describe('fileTree', () => {
+  const treeOf = (...names) =>
+    fileTree(listDiffFiles(names.map((name) => diffOf(name)))).map(
+      ({ label, file, depth }) => `${' '.repeat(depth)}${label ?? file.name}`,
+    );
+
+  it('lists folders before files and joins folders that hold only one folder', () => {
+    expect(treeOf('run.sh', 'src/list.js', 'src/ui/filters/Trail.svelte', 'src/api.js')).toEqual([
+      'src',
+      ' ui/filters',
+      '  Trail.svelte',
+      ' api.js',
+      ' list.js',
+      'run.sh',
+    ]);
+  });
+
+  it('has the files in the order in which the window goes through them', () => {
+    const files = listDiffFiles(['b/x/1.js', 'b/2.js', 'a.js', 'b/x/y/3.js'].map((n) => diffOf(n)));
+    expect(fileTree(files).flatMap(({ file }) => file?.path ?? [])).toEqual(paths(files));
+  });
+});
+
+describe('listChanges', () => {
+  const hunk = (deletionStart, additionStart, hunkContent) => ({
+    deletionStart,
+    additionStart,
+    deletionCount: hunkContent.reduce((n, p) => n + (p.lines ?? p.deletions), 0),
+    additionCount: hunkContent.reduce((n, p) => n + (p.lines ?? p.additions), 0),
+    hunkContent,
+  });
+  const diff = {
+    hunks: [
+      hunk(1, 1, [
+        { type: 'context', lines: 3 },
+        { type: 'change', deletions: 2, additions: 4 },
+        { type: 'context', lines: 1 },
+        { type: 'change', deletions: 1, additions: 0 },
+      ]),
+      hunk(20, 21, [{ type: 'change', deletions: 0, additions: 2 }]),
+    ],
+  };
+
+  it('finds each change, also several in one hunk', () => {
+    expect(listChanges(diff)).toEqual([
+      { oldStart: 4, oldEnd: 6, newStart: 4, newEnd: 8 },
+      { oldStart: 7, oldEnd: 8, newStart: 9, newEnd: 9 },
+      { oldStart: 20, oldEnd: 20, newStart: 21, newEnd: 23 },
+    ]);
+  });
+
+  it('knows which commented lines are still in the diff', () => {
+    expect(isInDiff(diff, { side: 'new', endLine: 8 })).toBe(true);
+    expect(isInDiff(diff, { side: 'new', endLine: 9 })).toBe(false);
+    expect(isInDiff(diff, { side: 'old', endLine: 7 })).toBe(true);
+    expect(isInDiff(diff, { side: 'old', endLine: 20 })).toBe(false);
   });
 });
 

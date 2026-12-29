@@ -8,12 +8,14 @@ pi-web shows what changed in the project since the last commit. You can comment 
 
 1. Open the session menu (**⋯**) and choose **Diff**.
 2. Point at a line and click the **+** beside it. Write your comment and save it.
-3. When you are done, choose **Submit review**. All comments are now in the message box, sorted by file and line.
+3. When you are done, choose **Send comments**. All comments are now in the message box, sorted by file and line.
 4. Add a sentence if you like, and send it.
 
 ![Two changed files side by side, with a comment on line 13](../assets/media/diff-dark.webp)
 
-- **Split** shows old and new side by side. **Unified** shows them in one column.
+- The arrows go from change to change, and **Next file** marks the file as seen and opens the next one. On a keyboard, press N and P for changes, J and K for files, and S for seen.
+- The button with two columns switches between old and new side by side and one column. **All files in one page** is in the **⋯** menu.
+- The letter beside a file says what happened to it: M changed, A new, D deleted, R renamed. Click it to mark the file as seen.
 - Comments are saved with the session until you delete them, so you can close the page and continue later.
 - The view shows every uncommitted change in the folder, including new files and changes you made yourself. Very large ones are shortened: the view stops at about 2 MB, and new files over 256 KB are only named.
 

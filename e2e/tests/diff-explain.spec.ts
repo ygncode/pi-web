@@ -2,12 +2,19 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { Page } from "@playwright/test";
 import { buildSession, uniqueSessionName, writeSession } from "../lib/sessions";
 import { api, removeServer, startQuietServer } from "../lib/machines";
 import { collapseScratchpad, expect, isMobileLayout, openCommandMenu, test } from "../lib/test";
 
 // WebKit's service worker can intercept a POST before page.route sees it.
 test.use({ serviceWorkers: "block" });
+
+/** An entry of the diff window's ⋯ menu. */
+async function choose(page: Page, name: string) {
+  await page.getByRole("button", { name: "More", exact: true }).click();
+  await page.locator(".diff-menu").getByText(name, { exact: true }).click();
+}
 
 test("explains only on request and keeps old explanations marked as stale", async ({ page, sessionsDir }, info) => {
   const dir = mkdtempSync(join(tmpdir(), "pi-web-explain-"));
@@ -45,7 +52,7 @@ test("explains only on request and keeps old explanations marked as stale", asyn
     await expect(code.getByText(/export const trail\s/)).toBeVisible();
     expect(bodies).toEqual([]);
 
-    await buttons.getByRole("button", { name: "Explain file" }).click();
+    await choose(page, "Explain file");
     await expect(page.getByText("This is an explanation.")).toBeVisible();
     expect(bodies).toMatchObject([{ file: "trails.js", scope: "file", code: expect.stringContaining("fallback") }]);
     expect(bodies[0].code).not.toContain("not part of the input");
@@ -70,18 +77,18 @@ test("explains only on request and keeps old explanations marked as stale", asyn
     const answer = page.getByRole("region", { name: "Explanation", exact: true });
     await answer.getByRole("button", { name: "Close", exact: true }).click();
     await expect(answer).toBeHidden();
-    await buttons.getByRole("button", { name: "Show explanation" }).click();
+    await choose(page, "Show explanation");
     await expect(answer.getByText("This is an explanation.")).toBeVisible();
     expect(bodies).toHaveLength(2);
 
     behavior = "fail";
-    await buttons.getByRole("button", { name: "Explain file" }).click();
+    await choose(page, "Explain file");
     await expect(answer.getByRole("alert")).toHaveText(/Could not get an explanation/);
     await expect(answer.getByText("This is an explanation.")).toBeVisible();
 
     behavior = "hold";
     const started = page.waitForRequest((r) => new URL(r.url()).pathname === "/api/diff/explain");
-    await buttons.getByRole("button", { name: "Explain file" }).click();
+    await choose(page, "Explain file");
     const pending = await started;
     const cancelled = page.waitForEvent("requestfailed", (r) => r === pending);
     try {
@@ -94,9 +101,10 @@ test("explains only on request and keeps old explanations marked as stale", asyn
       release!();
     }
 
-    const back = page.getByRole("button", { name: "Back to the list" });
-    if (await back.isVisible()) await back.click();
-    await page.getByRole("button", { name: "All in one" }).click();
+    await page.getByRole("button", { name: "More", exact: true }).click();
+    await expect(page.locator(".diff-menu")).toContainText("Explain sends code to the model.");
+    await page.keyboard.press("Escape");
+    await choose(page, "All files in one page");
     await code.getByRole("button", { name: "Show explanation" }).click();
     await expect(answer.getByText("This is an explanation.")).toBeVisible();
     expect(bodies).toHaveLength(4);
@@ -141,7 +149,7 @@ test("a model from an extension explains the file", async ({ page }, info) => {
     await page.locator("#tree-container .tree-node").first().waitFor({ state: "attached" });
     await openCommandMenu(page, '[data-action="diff"]');
     await page.locator('.diff-files-open[title="trails.js"]').click();
-    await page.locator(".diff-explain-actions").getByRole("button", { name: "Explain file" }).click();
+    await choose(page, "Explain file");
     const answer = page.getByRole("region", { name: "Explanation", exact: true });
     await expect(answer.getByText("It adds a trail.", { exact: true })).toBeVisible();
     await expect(answer.getByText("ext/model")).toBeVisible();

@@ -51,6 +51,11 @@ async function openDiff(page: Page, sessionsDir: string, testInfo: TestInfo) {
   return { repo, name };
 }
 
+/** An entry of the window's ⋯ menu. On a phone it belongs to the open file. */
+async function choose(page: Page, name: string) {
+  await page.getByRole("button", { name: "More", exact: true }).click();
+  await page.locator(".diff-menu").getByText(name, { exact: true }).click();
+}
 const isPhone = (page: Page) =>
   page.evaluate(() => matchMedia("(max-width: 700px)").matches);
 const row = (page: Page, path: string) =>
@@ -61,6 +66,11 @@ const scrollDiff = (page: Page, top: number) =>
     el.dispatchEvent(new PointerEvent("pointerdown"));
     el.scrollTop = scrollTop;
   }, top);
+/** notes.md is in the folded group. */
+async function openNotes(page: Page) {
+  await page.getByRole("button", { name: "Probably less important" }).click();
+  await row(page, "notes.md").click();
+}
 const code = (page: Page) => page.locator(".diff-codeview diffs-container");
 
 test("goes through the changed files one at a time", async ({
@@ -68,10 +78,13 @@ test("goes through the changed files one at a time", async ({
   sessionsDir,
 }, testInfo) => {
   await openDiff(page, sessionsDir, testInfo);
-  await expect(page.locator(".diff-files-open")).toHaveCount(4);
+  // Tests and documents are folded away until one is opened.
+  const files = page.locator(".diff-files-open:not(.diff-files-fold)");
+  await expect(files).toHaveCount(2);
+  await page.getByRole("button", { name: "Probably less important" }).click();
+  await expect(files).toHaveCount(4);
   expect(
-    await page
-      .locator(".diff-files-open")
+    await files
       .evaluateAll((rows) => rows.map((r) => r.getAttribute("title"))),
   ).toEqual(["src/list.js", "src/trails.js", "src/trails.test.js", "notes.md"]);
 
@@ -85,13 +98,14 @@ test("goes through the changed files one at a time", async ({
   await expect(code(page)).toHaveCount(1);
   await expect(code(page).getByText("TWO in list")).toBeVisible();
 
-  await page.getByRole("button", { name: "Seen, next file" }).click();
+  await page.getByRole("button", { name: "Next file" }).click();
   await expect(code(page).getByText("BETA in trails")).toBeVisible();
   await expect(code(page).getByText("TWO in list")).toHaveCount(0);
 
   // The next file starts at its top, also after scrolling down in this one.
   await scrollDiff(page, 900);
-  await page.getByRole("button", { name: "Previous", exact: true }).click();
+  if (phone) await choose(page, "Previous file");
+  else await page.keyboard.press("k");
   await expect(code(page).getByText("TWO in list")).toBeInViewport();
 
   if (phone) {
@@ -145,7 +159,7 @@ test("a comment names the file from the repository root", async ({
     testInfo.project.name !== "Desktop Chrome",
     "the comment button is shown by a mouse; same code on every project",
   );
-  await row(page, "notes.md").click();
+  await openNotes(page);
   await code(page).getByText("outside the session folder").hover();
   await code(page)
     .locator("button[data-utility-button]")
@@ -225,11 +239,12 @@ test("all files are still available in one long page", async ({
   sessionsDir,
 }, testInfo) => {
   await openDiff(page, sessionsDir, testInfo);
+  const phone = await isPhone(page);
   await row(page, "src/trails.js").click();
   await expect(code(page).getByText("BETA in trails")).toBeVisible();
-  if (await isPhone(page)) await page.getByRole("button", { name: "Back to the list" }).click();
-  await page.getByRole("button", { name: "All in one" }).click();
-  await expect(page.locator(".diff-files")).toBeHidden();
+  await choose(page, "All files in one page");
+  // The list stays beside the page and scrolls it to a file.
+  await expect(page.locator(".diff-files")).toBeVisible({ visible: !phone });
   // The page opens at the file that was shown, with its whole header.
   const pane = (await page.locator(".diff-codeview").boundingBox())!;
   await expect
@@ -240,16 +255,82 @@ test("all files are still available in one long page", async ({
     .toBe(0);
   // Fold the long file so all four headers fit even on a phone, then open a
   // different file without leaving this page. No scroll during a view switch.
-  await page.getByRole("button", { name: "Collapse all" }).click();
+  await choose(page, "Collapse all");
   for (const path of ["src/list.js", "src/trails.js", "notes.md", "src/trails.test.js"]) {
     await expect(code(page).getByText(path, { exact: true })).toBeVisible();
   }
   const testFile = code(page).filter({ hasText: "src/trails.test.js" });
   await testFile.getByRole("button", { name: "Expand file" }).click();
   await expect(testFile.getByText("a test", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "One by one" }).click();
-  await expect(page.locator(".diff-files")).toBeVisible();
-  if (await isPhone(page)) await row(page, "src/trails.js").click();
+  await choose(page, "All files in one page");
   // Folded in the long page, but not when it is shown by itself.
+  await expect(code(page)).toHaveCount(1);
   await expect(code(page).getByText("BETA in trails")).toBeVisible();
+});
+
+test("the keys go from change to change and file to file, but not while typing", async ({
+  page,
+  sessionsDir,
+}, testInfo) => {
+  await openDiff(page, sessionsDir, testInfo);
+  test.skip(testInfo.project.name !== "Desktop Chrome", "a keyboard; same code on every project");
+  await row(page, "src/trails.js").click();
+  await expect(code(page).getByText("BETA in trails")).toBeVisible();
+  const position = page.locator(".diff-position");
+  await expect(position).toHaveText("Change 1 of 2");
+  await expect(code(page).locator("[data-current-change]").first()).toBeVisible();
+
+  await page.keyboard.press("n");
+  await expect(position).toHaveText("Change 2 of 2");
+  await expect(code(page).getByText("more", { exact: true }).first()).toBeInViewport();
+  await page.keyboard.press("p");
+  await expect(position).toHaveText("Change 1 of 2");
+
+  // Right after scrolling the renderer ignores the mouse until it moves again.
+  const plus = code(page).locator("button[data-utility-button]").first();
+  await expect(async () => {
+    await page.mouse.move(5, 5);
+    await code(page).getByText("BETA in trails").hover();
+    await expect(plus).toBeVisible({ timeout: 500 });
+  }).toPass();
+  await plus.click({ force: true });
+  await expect(code(page).locator("textarea")).toBeFocused();
+  await page.keyboard.type("njks");
+  await expect(code(page).locator("textarea")).toHaveValue("njks");
+  await expect(position).toHaveText("Change 1 of 2");
+  await expect(page.locator(".diff-files-progress")).toHaveText("0 of 4 seen");
+  await expect(page.locator(".diff-finish-draft")).toBeVisible();
+  await code(page).getByRole("button", { name: "Cancel" }).click();
+
+  await page.keyboard.press("k");
+  await expect(code(page).getByText("TWO in list")).toBeVisible();
+});
+
+test("nothing is cut off, and every button is big enough for a finger", async ({
+  page,
+  sessionsDir,
+}, testInfo) => {
+  await openDiff(page, sessionsDir, testInfo);
+  if (await isPhone(page)) {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await expect(row(page, "src/trails.js")).toBeVisible();
+  }
+  const measure = () =>
+    page.locator(".diff-frame").evaluate((frame) => ({
+      isTooWide: document.documentElement.scrollWidth > innerWidth,
+      small: [...frame.querySelectorAll("button")]
+        .map((button) => ({ name: button.ariaLabel || button.textContent!.trim(), box: button.getBoundingClientRect() }))
+        .filter(({ box }) => box.width && (box.height < 43.5 || box.width < 43.5 || box.right > innerWidth + 0.5))
+        .map(({ name }) => name),
+    }));
+  const isTouch = await page.evaluate(() => matchMedia("(pointer: coarse)").matches);
+  const check = async () => {
+    const { isTooWide, small } = await measure();
+    expect(isTooWide).toBe(false);
+    if (isTouch) expect(small).toEqual([]);
+  };
+  await check();
+  await row(page, "src/trails.js").click();
+  await expect(code(page).getByText("BETA in trails")).toBeVisible();
+  await check();
 });

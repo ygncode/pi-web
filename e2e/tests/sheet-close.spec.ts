@@ -115,9 +115,17 @@ test.describe("closing a sheet", () => {
     await openSession(page, sessionsDir, testInfo);
     test.skip(!(await isMobileLayout(page)), "mobile-only header");
 
+    // Diff has a bar of its own, with the same X. Beside the list, on an iPad, the
+    // bar is on a sheet that leaves 8px free around it.
     const diff = await openFromMenu(page, "diff", "Diff");
-    await expectMobileHeader(page, diff, "Diff");
-    await closeButton(diff).click();
+    const closeDiff = diff.getByRole("button", { name: "Close", exact: true });
+    await expect(closeDiff).toHaveCount(1);
+    const x = (await closeDiff.boundingBox())!;
+    const isPhone = page.viewportSize()!.width <= 700;
+    expect(x).toMatchObject({ width: 44, height: 44 });
+    expect(Math.round(page.viewportSize()!.width - x.x - x.width)).toBe(isPhone ? 4 : 18);
+    expect(Math.round(x.y)).toBe(isPhone ? 4 : 12);
+    await closeDiff.click();
     await expect(diff).toHaveCount(0);
 
     await page.locator("#command-menu-btn").click();
