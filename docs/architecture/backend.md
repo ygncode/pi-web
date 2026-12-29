@@ -604,6 +604,7 @@ Status changes are broadcast as SSE `status-delta` events to `__all__` subscribe
 
 - **Always off:** the file system monitor, hooks, external diff programs, and fetching what a partial clone lacks. Submodules show as a changed commit, not as a diff of their own.
 - **Filters and `textconv`** decide what a diff shows, so the user's own (global and system settings) stay in force. Those of the repository, its worktree and its submodules are replaced by the user's filter of the same name, or by none.
+- **Settings are read in the folder where git then runs**, not in the top folder of its files: `core.worktree` can put those into another repository.
 - **Git LFS** works when it is installed for the user or for the repository with its usual commands. LFS extensions that a repository names turn LFS off for it.
 - A file under a repository's own filter is compared unfiltered, so it can show as changed when it is not.
 - Renaming a branch runs no hooks either.

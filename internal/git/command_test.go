@@ -1,6 +1,7 @@
 package git
 
 import (
+	"cmp"
 	"io/fs"
 	"os"
 	"os/exec"
@@ -15,6 +16,8 @@ type project struct {
 	t    *testing.T
 	dir  string
 	runs string // programs of settings leave a file here
+	// files is where write puts them, when not in dir.
+	files string
 }
 
 // newProject has the committed files f.txt and big.bin, and settings of the user
@@ -52,7 +55,7 @@ func (p *project) git(args ...string) string {
 // write gives the file another time, so that git has to read it.
 func (p *project) write(name, content string) {
 	p.t.Helper()
-	path := filepath.Join(p.dir, name)
+	path := filepath.Join(cmp.Or(p.files, p.dir), name)
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		p.t.Fatal(err)
 	}
@@ -148,6 +151,26 @@ func TestLookingAtAProjectStartsNoneOfItsPrograms(t *testing.T) {
 		"hook in another folder": func(p *project) {
 			p.write("hooks/post-index-change", "#!/bin/sh\n"+p.program("x")+"\n")
 			p.git("config", "core.hooksPath", "hooks")
+		},
+		"filter with the files in another repository": func(p *project) {
+			settings := p.dir
+			p.dir = p.t.TempDir()
+			p.git("clone", "-q", settings, ".")
+			p.write(".gitattributes", "*.txt filter=own\n")
+			files := p.dir
+			p.dir = settings
+			p.git("config", "filter.own.clean", p.program("x"))
+			p.git("config", "core.worktree", filepath.ToSlash(files))
+			p.files = files
+		},
+		"filter of a submodule of a submodule that is the project again": func(p *project) {
+			p.git("update-index", "--add", "--cacheinfo", "160000,"+strings.TrimSpace(p.git("rev-parse", "HEAD"))+",sub")
+			p.git("commit", "-qm", "itself")
+			p.write("sub/.git", "gitdir: "+filepath.ToSlash(filepath.Join(p.dir, ".git"))+"\n")
+			p.git("clone", "-q", ".", "sub/sub")
+			p.git("-C", "sub/sub", "config", "filter.other.clean", p.program("x"))
+			p.write("sub/sub/.gitattributes", "*.txt filter=other\n")
+			p.write("sub/sub/f.txt", "two\n")
 		},
 		"filter of a submodule": func(p *project) {
 			sub := p.addSubmodule()
@@ -263,9 +286,18 @@ func TestGitLFS(t *testing.T) {
 				t.Errorf("not the change of the pointer:\n%s", patch)
 			}
 
-			p.git("config", "lfs.extension.x.clean", p.program("x"))
+			// git-lfs starts the program without a shell.
+			p.git("config", "lfs.extension.x.clean", "touch "+filepath.ToSlash(filepath.Join(p.runs, "x")))
 			p.git("config", "lfs.extension.x.smudge", "cat")
 			p.git("config", "lfs.extension.x.priority", "0")
+			cmd := exec.Command("git", "diff", "HEAD")
+			cmd.Dir = p.dir
+			_ = cmd.Run()
+			if len(p.ran()) == 0 {
+				t.Fatal("git itself does not start the program")
+			}
+			p.write("a.dat", "larger\n")
+			_ = HasLocalChanges(p.dir)
 			if patch := p.diff(); !strings.Contains(patch, "a.dat") {
 				t.Errorf("the change is missing:\n%s", patch)
 			}

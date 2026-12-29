@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // Command is the only way pi-web runs git. A project's own settings can name
@@ -43,8 +44,18 @@ func Command(ctx context.Context, dir string, args ...string) *exec.Cmd {
 
 type setting struct{ key, value string }
 
+// noFolder is a path that cannot hold hooks, nor become a folder: git-lfs creates
+// the one it is told, and /dev/null is an ordinary name on Windows.
+func noFolder() string {
+	program, err := os.Executable()
+	if err != nil {
+		return os.DevNull
+	}
+	return filepath.ToSlash(program)
+}
+
 func command(ctx context.Context, dir string, settings []setting, args ...string) *exec.Cmd {
-	settings = append(settings, setting{"core.fsmonitor", "false"}, setting{"core.hooksPath", "/dev/null"})
+	settings = append(settings, setting{"core.fsmonitor", "false"}, setting{"core.hooksPath", noFolder()})
 	env := append(os.Environ(),
 		"GIT_OPTIONAL_LOCKS=0", // do not write the index, or get in the way of pi's git
 		// A partial clone would fetch what it lacks, with the project's programs.
@@ -63,6 +74,8 @@ func command(ctx context.Context, dir string, settings []setting, args ...string
 	cmd := exec.CommandContext(ctx, "git", append(options, args...)...)
 	cmd.Dir = dir
 	cmd.Env = env
+	// git for a submodule can outlive the one that was stopped, and hold its output open.
+	cmd.WaitDelay = 200 * time.Millisecond
 	return cmd
 }
 
@@ -86,16 +99,24 @@ type programs struct {
 // looks into those too, with their settings.
 func findPrograms(ctx context.Context, dir string) (*programs, error) {
 	found := &programs{own: map[string]*filter{}, project: map[string]*filter{}}
-	root, err := command(ctx, dir, nil, "rev-parse", "--show-toplevel").Output()
-	if err != nil {
-		return nil, err
-	}
-	return found, found.addRepository(ctx, strings.TrimRight(string(root), "\r\n"))
+	return found, found.addRepository(ctx, dir, map[string]bool{})
 }
 
-func (p *programs) addRepository(ctx context.Context, root string) error {
-	out, err := command(ctx, root, nil, "config", "--show-scope", "-z", "--get-regexp",
-		`^(filter\..*\.(clean|process|required)|diff\..*\.textconv|lfs\.extension\..*)$`).Output()
+// addRepository runs everything in dir, as git later does: core.worktree can put
+// the files into another repository, whose settings are not the ones that count.
+func (p *programs) addRepository(ctx context.Context, dir string, seen map[string]bool) error {
+	// A submodule can lead back to its project.
+	place, err := filepath.EvalSymlinks(dir)
+	if err != nil {
+		return err
+	}
+	if seen[place] {
+		return nil
+	}
+	seen[place] = true
+
+	out, err := command(ctx, dir, nil, "config", "--show-scope", "-z", "--get-regexp",
+		`^(filter\..*\.(clean|process|required)|diff\..*\.textconv|lfs\..*\.(clean|smudge|priority))$`).Output()
 	var exit *exec.ExitError
 	if err != nil && !(errors.As(err, &exit) && exit.ExitCode() == 1) { // 1: there are none
 		return err
@@ -106,7 +127,11 @@ func (p *programs) addRepository(ctx context.Context, root string) error {
 		p.add(fields[i] == "local" || fields[i] == "worktree", key, value)
 	}
 
-	files, err := command(ctx, root, nil, "ls-files", "--stage", "-z").Output()
+	root, err := command(ctx, dir, nil, "rev-parse", "--show-toplevel").Output()
+	if err != nil {
+		return err
+	}
+	files, err := command(ctx, dir, nil, "ls-files", "--stage", "--full-name", "-z", "--", ":/").Output()
 	if err != nil {
 		return err
 	}
@@ -115,11 +140,11 @@ func (p *programs) addRepository(ctx context.Context, root string) error {
 		if !strings.HasPrefix(entry, "160000 ") {
 			continue
 		}
-		submodule := filepath.Join(root, path)
+		submodule := filepath.Join(strings.TrimRight(string(root), "\r\n"), path)
 		if _, err := os.Lstat(filepath.Join(submodule, ".git")); err != nil {
 			continue // not checked out
 		}
-		if err := p.addRepository(ctx, submodule); err != nil {
+		if err := p.addRepository(ctx, submodule, seen); err != nil {
 			return err
 		}
 	}
@@ -157,7 +182,8 @@ func (p *programs) add(isProject bool, key, value string) {
 // replacements puts the user's own filters, or none, in place of the project's.
 func (p *programs) replacements() []setting {
 	if p.projectLFSExtension {
-		p.project["lfs"] = &filter{}
+		// process too: the user's own LFS would start the extension.
+		p.project["lfs"] = &filter{process: "none"}
 		delete(p.own, "lfs")
 	}
 	var settings []setting
