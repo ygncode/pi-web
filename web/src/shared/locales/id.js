@@ -889,6 +889,13 @@ export default {
   'version.sessionsStopped': 'Sesi berjalan yang akan dihentikan: {count}.',
   'version.sessionsUnknown':
     'Tidak dapat memeriksa sesi yang berjalan. Sesi apa pun yang sedang berjalan akan dihentikan.',
+  'version.terminalsEnded': 'Terminal terbuka yang akan diakhiri: {count}.',
+  'version.terminalsUnknown':
+    'Tidak dapat memeriksa terminal yang terbuka. Terminal apa pun yang terbuka akan diakhiri.',
+  'version.terminalOpened':
+    'Tidak diperbarui: ada terminal yang dibuka sementara itu. Perbarui lagi untuk mengakhirinya.',
+  'version.installedTerminalOpened':
+    '{version} sudah terpasang, tetapi pi-web belum dimulai ulang: ada terminal yang dibuka sementara itu. Memulai ulang akan mengakhirinya.',
   'version.noService':
     'pi-web tidak berjalan sebagai layanan. Setelah dimulai ulang, pi-web tetap mati sampai Anda menjalankannya lagi di mesinnya.',
   'version.serviceUnknown':

@@ -848,6 +848,11 @@ export default {
     '{version} 已安装，但 pi-web 尚未重启：期间有会话启动。重启将停止该会话。',
   'version.sessionsStopped': '将被停止的运行中会话：{count}。',
   'version.sessionsUnknown': '无法检查运行中的会话。任何正在运行的会话都将被停止。',
+  'version.terminalsEnded': '将被结束的已打开终端：{count}。',
+  'version.terminalsUnknown': '无法检查已打开的终端。任何已打开的终端都将被结束。',
+  'version.terminalOpened': '未更新：期间有终端被打开。再次更新将结束该终端。',
+  'version.installedTerminalOpened':
+    '{version} 已安装，但 pi-web 尚未重启：期间有终端被打开。重启将结束该终端。',
   'version.noService':
     'pi-web 未作为服务运行。重启后它将保持关闭，直到你在其所在机器上再次启动它。',
   'version.serviceUnknown':

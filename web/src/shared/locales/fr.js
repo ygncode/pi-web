@@ -902,6 +902,13 @@ export default {
   'version.sessionsStopped': 'Sessions en cours qui seront arrêtées : {count}.',
   'version.sessionsUnknown':
     'Impossible de vérifier si des sessions sont en cours. Celles qui le sont seront arrêtées.',
+  'version.terminalsEnded': 'Terminaux ouverts qui seront fermés : {count}.',
+  'version.terminalsUnknown':
+    'Impossible de vérifier si des terminaux sont ouverts. Ceux qui le sont seront fermés.',
+  'version.terminalOpened':
+    'Mise à jour non effectuée : un terminal a été ouvert entre-temps. Relancez la mise à jour pour le fermer.',
+  'version.installedTerminalOpened':
+    '{version} est installée, mais pi-web n’a pas été redémarré : un terminal a été ouvert entre-temps. Le redémarrage le fermera.',
   'version.noService':
     'pi-web ne s’exécute pas en tant que service. Après le redémarrage, il reste arrêté jusqu’à ce que vous le relanciez sur sa machine.',
   'version.serviceUnknown':

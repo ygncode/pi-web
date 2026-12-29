@@ -890,6 +890,13 @@ export default {
   'version.sessionsStopped': '停止される実行中のセッション：{count}。',
   'version.sessionsUnknown':
     '実行中のセッションを確認できませんでした。実行中のセッションがある場合は停止されます。',
+  'version.terminalsEnded': '終了される開いているターミナル：{count}。',
+  'version.terminalsUnknown':
+    '開いているターミナルを確認できませんでした。開いているターミナルがある場合は終了されます。',
+  'version.terminalOpened':
+    '更新されませんでした：その間にターミナルが開かれました。終了して更新するには、もう一度更新してください。',
+  'version.installedTerminalOpened':
+    '{version} はインストール済みですが、その間にターミナルが開かれたため、pi-web は再起動されませんでした。再起動するとそのターミナルは終了されます。',
   'version.noService':
     'pi-web はサービスとして実行されていません。再起動後は、そのマシンで再度起動するまで停止したままになります。',
   'version.serviceUnknown':
