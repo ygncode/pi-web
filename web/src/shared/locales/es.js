@@ -18,6 +18,12 @@ export default {
   'common.copied': 'Copiado',
   'common.copyFailed': 'Error al copiar',
 
+  // ── Start ──
+  'start.failed': 'No se pudo iniciar pi-web',
+  'start.slow': 'Está tardando más de lo habitual',
+  'start.hint': 'Comprueba la conexión y vuelve a intentarlo.',
+  'start.retry': 'Reintentar',
+
   // ── Sessions index ──
   'index.searchSessions': 'Buscar sesiones...',
   'index.sessionsCount': '{count} sesiones',
@@ -589,7 +595,7 @@ export default {
     'En cola: tu mensaje se enviará cuando termine la compactación.',
   'composer.pathCopied': 'Ruta copiada',
   'composer.draftWasBeingSent':
-    'La aplicación se cerró mientras se enviaba este mensaje. Comprueba que no haya llegado antes de volver a enviarlo.',
+    'Se perdió la conexión al enviar este mensaje. Comprueba que no haya llegado antes de volver a enviarlo.',
   'composer.draftImagesLost':
     'Imágenes que no se pudieron conservar: {count}. Adjúntalas de nuevo.',
 
@@ -925,6 +931,9 @@ export default {
   'artifact.emptyNone': 'Aún no hay artefactos en esta sesión.',
   'artifact.nounOne': 'artefacto',
   'artifact.nounMany': 'artefactos',
+  'annotation.saveFailed': 'Nota no guardada: {error}',
+  'annotation.notSaved': 'Esta nota no se ha guardado.',
+  'annotation.deleteFailed': 'Nota no eliminada: {error}',
   'annotation.empty': 'Selecciona texto en un mensaje o artefacto para añadir una nota.',
   'annotation.deleteNote': 'Eliminar nota',
   'annotation.sendNotesToPi': 'Enviar {count} {noun} a pi',

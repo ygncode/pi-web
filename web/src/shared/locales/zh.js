@@ -18,6 +18,12 @@ export default {
   'common.copied': '已复制',
   'common.copyFailed': '复制失败',
 
+  // ── Start ──
+  'start.failed': 'pi-web 无法启动',
+  'start.slow': '耗时比平时更长',
+  'start.hint': '请检查网络连接，然后重试。',
+  'start.retry': '重试',
+
   // ── Sessions index ──
   'index.searchSessions': '搜索会话...',
   'index.sessionsCount': '{count} 个会话',
@@ -559,7 +565,7 @@ export default {
     '此 pi 版本无法取消压缩（需要 pi 0.85.0 或更高版本）。压缩会自行完成。',
   'composer.queuedBehindCompaction': '已排队：压缩完成后会发送你的消息。',
   'composer.pathCopied': '已复制路径',
-  'composer.draftWasBeingSent': '发送此消息时应用被关闭。再次发送前,请先确认该消息尚未送达。',
+  'composer.draftWasBeingSent': '发送此消息时连接已断开。再次发送前，请先确认该消息尚未送达。',
   'composer.draftImagesLost': '未能保留的图片:{count}。请重新添加。',
 
   // ── Settings ──
@@ -869,6 +875,9 @@ export default {
   'artifact.emptyNone': '此会话还没有产物。',
   'artifact.nounOne': '产物',
   'artifact.nounMany': '产物',
+  'annotation.saveFailed': '批注未保存：{error}',
+  'annotation.notSaved': '此批注未保存。',
+  'annotation.deleteFailed': '批注未删除：{error}',
   'annotation.empty': '选择消息或产物中的文本来添加批注。',
   'annotation.deleteNote': '删除批注',
   'annotation.sendNotesToPi': '将 {count} 条{noun}发送给 pi',

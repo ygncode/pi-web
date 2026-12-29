@@ -21,7 +21,7 @@ func SetOwnAddresses(origins []string) {
 }
 
 func appStylesheets() template.HTML {
-	return template.HTML("<style>\n" + liveThemeCss + "\n" + indexCSS + "\n" + settingsCSS + "\n" + schedulesCSS + "\n" + liveSessionCss + "\n" + liveMenuCss + "\n" + livePaletteCss + "\n</style>")
+	return template.HTML("<style>\n" + liveThemeCss + "\n" + indexCSS + "\n" + settingsCSS + "\n" + schedulesCSS + "\n" + liveSessionCss + "\n" + liveMenuCss + "\n" + livePaletteCss + "\n" + startLogoCSS + "\n</style>")
 }
 
 // RenderAppShell renders the Svelte SPA host document. It deliberately reuses
@@ -41,6 +41,7 @@ func RenderAppShell(w io.Writer, bootstrap string) error {
 	}
 	data := struct {
 		LiveDocumentStart template.HTML
+		StartLogoScript   template.HTML
 		ThemeBoot         template.HTML
 		Bootstrap         template.HTML
 		AppScript         template.HTML
@@ -53,9 +54,10 @@ func RenderAppShell(w io.Writer, bootstrap string) error {
 			Styles:    appStylesheets(),
 			Addresses: ownAddresses,
 		})),
+		StartLogoScript: startLogoScript,
 		ThemeBoot:       liveThemeBootScript(),
 		Bootstrap:       bootstrapTag,
-		AppScript:       template.HTML(`<script type="module" src="` + scriptSrc + `"></script>`),
+		AppScript:       template.HTML(`<script type="module" id="app-script" src="` + scriptSrc + `"></script>`),
 		ServiceWorker:   liveServiceWorkerScript(),
 		LiveDocumentEnd: liveDocumentEnd(),
 	}

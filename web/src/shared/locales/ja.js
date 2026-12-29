@@ -18,6 +18,12 @@ export default {
   'common.copied': 'コピーしました',
   'common.copyFailed': 'コピーに失敗しました',
 
+  // ── Start ──
+  'start.failed': 'pi-web を起動できませんでした',
+  'start.slow': '通常より時間がかかっています',
+  'start.hint': '接続を確認してから、もう一度お試しください。',
+  'start.retry': '再試行',
+
   // ── Sessions index ──
   'index.searchSessions': 'セッションを検索...',
   'index.sessionsCount': '{count} 件のセッション',
@@ -589,7 +595,7 @@ export default {
     'キューに追加しました: コンパクションが終わるとメッセージが送信されます。',
   'composer.pathCopied': 'パスをコピーしました',
   'composer.draftWasBeingSent':
-    'このメッセージの送信中にアプリが閉じられました。再送信する前に、メッセージが届いていないことを確認してください。',
+    'このメッセージの送信中に接続が切断されました。再送信する前に、メッセージが届いていないことを確認してください。',
   'composer.draftImagesLost': '保持できなかった画像: {count}。もう一度添付してください。',
 
   // ── Settings ──
@@ -920,6 +926,9 @@ export default {
   'artifact.emptyNone': 'このセッションにはまだアーティファクトがありません。',
   'artifact.nounOne': 'アーティファクト',
   'artifact.nounMany': 'アーティファクト',
+  'annotation.saveFailed': 'メモを保存できませんでした: {error}',
+  'annotation.notSaved': 'このメモは保存されませんでした。',
+  'annotation.deleteFailed': 'メモを削除できませんでした: {error}',
   'annotation.empty': 'メッセージまたはアーティファクトのテキストを選択してメモを追加します。',
   'annotation.deleteNote': 'メモを削除',
   'annotation.sendNotesToPi': '{count} 件の{noun}を pi に送信',

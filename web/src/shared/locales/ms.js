@@ -18,6 +18,12 @@ export default {
   'common.copied': 'Disalin',
   'common.copyFailed': 'Gagal menyalin',
 
+  // ── Start ──
+  'start.failed': 'pi-web tidak dapat dimulakan',
+  'start.slow': 'Ini mengambil masa lebih lama daripada biasa',
+  'start.hint': 'Semak sambungan, kemudian cuba lagi.',
+  'start.retry': 'Cuba lagi',
+
   // ── Sessions index ──
   'index.searchSessions': 'Cari sesi...',
   'index.sessionsCount': '{count} sesi',
@@ -584,7 +590,7 @@ export default {
     'Dalam baris gilir: mesej anda akan dihantar apabila pemadatan selesai.',
   'composer.pathCopied': 'Laluan disalin',
   'composer.draftWasBeingSent':
-    'Aplikasi ditutup semasa menghantar mesej ini. Pastikan mesej ini belum sampai sebelum anda menghantarnya sekali lagi.',
+    'Sambungan terputus semasa menghantar mesej ini. Pastikan mesej ini belum sampai sebelum anda menghantarnya semula.',
   'composer.draftImagesLost': 'Imej yang tidak dapat disimpan: {count}. Lampirkannya sekali lagi.',
 
   // ── Settings ──
@@ -918,6 +924,9 @@ export default {
   'artifact.emptyNone': 'Belum ada artifak dalam sesi ini.',
   'artifact.nounOne': 'artifak',
   'artifact.nounMany': 'artifak',
+  'annotation.saveFailed': 'Nota tidak disimpan: {error}',
+  'annotation.notSaved': 'Nota ini tidak disimpan.',
+  'annotation.deleteFailed': 'Nota tidak dipadam: {error}',
   'annotation.empty': 'Pilih teks dalam mesej atau artifak untuk menambah nota.',
   'annotation.deleteNote': 'Padam nota',
   'annotation.sendNotesToPi': 'Hantar {count} {noun} kepada pi',

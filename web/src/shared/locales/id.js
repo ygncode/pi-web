@@ -18,6 +18,12 @@ export default {
   'common.copied': 'Disalin',
   'common.copyFailed': 'Gagal menyalin',
 
+  // ── Start ──
+  'start.failed': 'pi-web tidak dapat dimulai',
+  'start.slow': 'Ini memakan waktu lebih lama dari biasanya',
+  'start.hint': 'Periksa koneksi, lalu coba lagi.',
+  'start.retry': 'Coba lagi',
+
   // ── Sessions index ──
   'index.searchSessions': 'Cari sesi...',
   'index.sessionsCount': '{count} sesi',
@@ -585,7 +591,7 @@ export default {
     'Dalam antrean: pesan Anda akan dikirim setelah pemadatan selesai.',
   'composer.pathCopied': 'Path disalin',
   'composer.draftWasBeingSent':
-    'Aplikasi ditutup saat mengirim pesan ini. Pastikan pesan ini belum terkirim sebelum Anda mengirimnya lagi.',
+    'Koneksi terputus saat mengirim pesan ini. Pastikan pesan belum sampai sebelum Anda mengirimnya lagi.',
   'composer.draftImagesLost': 'Gambar yang tidak dapat disimpan: {count}. Lampirkan lagi.',
 
   // ── Settings ──
@@ -918,6 +924,9 @@ export default {
   'artifact.emptyNone': 'Belum ada artefak di sesi ini.',
   'artifact.nounOne': 'artefak',
   'artifact.nounMany': 'artefak',
+  'annotation.saveFailed': 'Catatan tidak tersimpan: {error}',
+  'annotation.notSaved': 'Catatan ini tidak tersimpan.',
+  'annotation.deleteFailed': 'Catatan tidak terhapus: {error}',
   'annotation.empty': 'Pilih teks di pesan atau artefak untuk menambahkan catatan.',
   'annotation.deleteNote': 'Hapus catatan',
   'annotation.sendNotesToPi': 'Kirim {count} {noun} ke pi',

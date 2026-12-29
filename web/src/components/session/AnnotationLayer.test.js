@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { tick } from 'svelte';
 import { render, cleanup } from '@testing-library/svelte';
 import AnnotationLayer from './AnnotationLayer.svelte';
+import { createUnsavedNotes } from '../../session/annotations/unsaved-notes.js';
 import { sessionRuntime, resetSessionRuntime } from '../../session/session-runtime.js';
 
 const flush = () => new Promise((r) => setTimeout(r, 0));
@@ -299,6 +300,124 @@ describe('AnnotationLayer', () => {
       }
     },
   );
+
+  describe('when a note cannot be saved', () => {
+    const items = () => [...document.querySelectorAll('.annotation-item')];
+    const error = () => document.querySelector('.annotation-error')?.textContent.trim() || '';
+    const addNote = async (text) => {
+      selectWorld();
+      document.dispatchEvent(new MouseEvent('mouseup'));
+      document.querySelector('[data-action="start-comment"]').click();
+      document.querySelector('.annotation-note-input').value = text;
+      document.querySelector('[data-action="save-note"]').click();
+      await flush();
+      await flush();
+    };
+    const open = (api) => {
+      api.unsaved = createUnsavedNotes('unsaved-test');
+      return setup({ api });
+    };
+    afterEach(() => sessionStorage.clear());
+
+    it.each([
+      ['a refusal', new Error('database is locked'), 'Note not saved: database is locked'],
+      ['no answer', new TypeError('Failed to fetch'), 'Note not saved: Network error'],
+      [
+        'a machine that is offline',
+        Object.assign(new Error('could not reach machine'), { code: 'machine_offline' }),
+        'is offline',
+      ],
+    ])('says so after %s, keeps the text and saves it on another try', async (_, err, message) => {
+      const api = fakeApi();
+      api.create.mockRejectedValueOnce(err);
+      const { layer } = open(api);
+      await flush();
+      await addNote('keep me');
+      expect(error()).toContain(message);
+      expect(document.querySelector('.annotation-note').textContent).toBe('keep me');
+      expect(document.getElementById('annotation-toast').textContent).toContain(message);
+
+      layer.setAnnotations([]); // the server's list, after a change elsewhere
+      await tick();
+      expect(items()).toHaveLength(1);
+
+      document.querySelector('[data-action="retry-save"]').click();
+      await flush();
+      await flush();
+      expect(error()).toBe('');
+      expect(items()).toHaveLength(1);
+      expect(api._store()).toHaveLength(1);
+      const [first, second] = api.create.mock.calls.map(([note]) => note);
+      expect(second).toEqual(first);
+      expect(api.unsaved.read()).toEqual([]);
+    });
+
+    it('says nothing when only the answer was lost and the note is there', async () => {
+      const api = fakeApi();
+      const save = api.create.getMockImplementation();
+      api.create.mockImplementationOnce(async (note) => {
+        await save(note);
+        throw new TypeError('Failed to fetch');
+      });
+      open(api);
+      await flush();
+      await addNote('arrived');
+      await flush();
+      expect(items()).toHaveLength(1);
+      expect(error()).toBe('');
+      expect(document.getElementById('annotation-toast')).toBeNull();
+      expect(api.unsaved.read()).toEqual([]);
+    });
+
+    it('still has the note after a reload, and can delete it', async () => {
+      const api = fakeApi();
+      api.create.mockRejectedValue(new TypeError('Failed to fetch'));
+      open(api);
+      await flush();
+      await addNote('typed before');
+      cleanup();
+      document.body.innerHTML = '';
+
+      open(api);
+      await flush();
+      await flush();
+      expect(document.querySelector('.annotation-note').textContent).toBe('typed before');
+      expect(error()).toContain('This note was not saved.');
+
+      document.querySelector('[data-action="delete"]').click();
+      await flush();
+      expect(items()).toHaveLength(0);
+      expect(api.unsaved.read()).toEqual([]);
+    });
+
+    it('brings a note back in its place, with the reason, when it cannot be deleted', async () => {
+      const note = (id) => ({
+        id,
+        anchorId: 'entry-e1',
+        startOffset: 0,
+        endOffset: 5,
+        text: id,
+        original: 'hello',
+      });
+      const api = fakeApi([note('a1'), note('a2'), note('a3')]);
+      open(api);
+      await flush();
+      await tick();
+      api.remove.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+      api.list.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+      items()[1].querySelector('[data-action="delete"]').click();
+      await flush();
+      await flush();
+      expect(items().map((item) => item.dataset.annotationId)).toEqual(['a1', 'a2', 'a3']);
+      expect(items()[1].textContent).toContain('Note not deleted: Network error');
+
+      items()[1].querySelector('[data-action="delete"]').click();
+      await flush();
+      await flush();
+      expect(items().map((item) => item.dataset.annotationId)).toEqual(['a1', 'a3']);
+      expect(error()).toBe('');
+    });
+  });
 
   it('fills the composer when sending transcript notes to pi', async () => {
     const { layer, composer } = setup();

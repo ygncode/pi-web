@@ -2,6 +2,9 @@ package ui
 
 import (
 	"bytes"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 )
@@ -156,5 +159,74 @@ func TestLivePagesLoadSeasonalThemeCSSOnlyWhenActive(t *testing.T) {
 	withTheme(t, "dark")
 	if !strings.Contains(renderLoginGate(t, "2027-new-year"), `href="/themes/2027-new-year.css"`) {
 		t.Errorf("login gate ignores a seasonal theme cookie")
+	}
+}
+
+func withThemeCSS(t *testing.T, css map[string]string) {
+	t.Helper()
+	prev := themeCSSProvider
+	t.Cleanup(func() { themeCSSProvider = prev })
+	SetThemeCSSProvider(func(name string) (string, bool) { text, ok := css[name]; return text, ok })
+}
+
+func TestThemeBackground(t *testing.T) {
+	withThemeCSS(t, map[string]string{
+		"custom":   `[data-theme="custom"] { --body-bg: rgb(26, 27, 38) }`,
+		"imported": `@import url("https://fonts.example/a.css"); html[data-theme='imported']{--surface:#fff;--body-bg:#FFEEDD !important;}`,
+		"indirect": `:root[data-theme=indirect] { --paper: #fafafa; --body-bg: var(--paper); }`,
+		"commented": `/* [data-theme="commented"] { --body-bg: red } */
+			.box, [data-theme="commented"] { --body-bg: teal; }
+			[data-theme="commented"] .box { --body-bg: red; }`,
+		"computed": `[data-theme="computed"] { --body-bg: color-mix(in srgb, red, blue); }`,
+		"circular": `[data-theme="circular"] { --body-bg: var(--a); --a: var(--body-bg); }`,
+		"hostile":  `[data-theme="hostile"] { --body-bg: "><script>alert(1)</script>; }`,
+	})
+	for theme, want := range map[string]string{
+		"dark": "#111116", "light": "#f6f5f2", "nord": "#2e3440", "dracula": "#282a36",
+		"christmas-2026": "#0f1f1a", "2027-new-year": "#0b0e23",
+		"custom": "rgb(26, 27, 38)", "imported": "#FFEEDD", "indirect": "#fafafa", "commented": "teal",
+		"computed": "#111116", "circular": "#111116", "hostile": "#111116", "removed": "#111116", "": "#111116",
+	} {
+		if got := ThemeBackground(theme); got != want {
+			t.Errorf("ThemeBackground(%q) = %q, want %q", theme, got, want)
+		}
+	}
+}
+
+func TestShellTitleBarHasTheThemeFromTheFirstHTML(t *testing.T) {
+	withTheme(t, "light")
+	if html := renderShell(t); !strings.Contains(html, `<meta name="theme-color" content="#f6f5f2">`) {
+		t.Fatal("the title bar does not start in the color of the theme")
+	}
+}
+
+func TestManifestHasTheThemeOnlyForWhoIsSignedIn(t *testing.T) {
+	withTheme(t, "light")
+	mux := http.NewServeMux()
+	RegisterPWAHandlers(mux, func(r *http.Request) bool { return r.Header.Get("Cookie") == "signed-in" })
+	for cookie, want := range map[string]string{"signed-in": "#f6f5f2", "": manifestColor} {
+		request := httptest.NewRequest(http.MethodGet, "/manifest.webmanifest", nil)
+		request.Header.Set("Cookie", cookie)
+		response := httptest.NewRecorder()
+		mux.ServeHTTP(response, request)
+		var manifest struct {
+			Background string `json:"background_color"`
+			Theme      string `json:"theme_color"`
+		}
+		if err := json.Unmarshal(response.Body.Bytes(), &manifest); err != nil {
+			t.Fatal(err)
+		}
+		if manifest.Background != want || manifest.Theme != want {
+			t.Errorf("cookie %q: manifest colors %+v, want %s", cookie, manifest, want)
+		}
+		if got := response.Header().Get("Cache-Control"); got != "private, no-cache" {
+			t.Errorf("Cache-Control = %q", got)
+		}
+	}
+}
+
+func BenchmarkThemeBackground(b *testing.B) {
+	for b.Loop() {
+		ThemeBackground("2027-new-year")
 	}
 }

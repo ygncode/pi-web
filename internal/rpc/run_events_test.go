@@ -3,6 +3,7 @@ package rpc
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -62,6 +63,30 @@ func TestHandleRPCLineEmitsRunEvents(t *testing.T) {
 				t.Fatalf("run events = %#v, want %#v", got, tc.want)
 			}
 		})
+	}
+}
+
+func TestStatusListsSteersThatWaitInPi(t *testing.T) {
+	w := &piRPCWorker{status: workers.WorkerStatus{State: workers.WorkerStateRunning}}
+	for _, step := range []struct {
+		line string
+		want []string
+	}{
+		{`{"type":"queue_update","steering":["one"],"followUp":["later"]}`, []string{"one"}},
+		{`{"type":"queue_update","steering":["one","two"],"followUp":[]}`, []string{"one", "two"}},
+		{`{"type":"tool_execution_start","toolName":"bash"}`, []string{"one", "two"}},
+		{`{"type":"queue_update","steering":[],"followUp":[]}`, []string{}},
+	} {
+		w.handleRPCLine(step.line)
+		if got := w.Status().Steering; !reflect.DeepEqual(got, step.want) {
+			t.Errorf("after %s: steering = %#v, want %#v", step.line, got, step.want)
+		}
+	}
+
+	w.handleRPCLine(`{"type":"queue_update","steering":["lost"]}`)
+	w.setError(errors.New("pi died"))
+	if got := w.Status().Steering; got != nil {
+		t.Errorf("a pi that died still holds %#v", got)
 	}
 }
 

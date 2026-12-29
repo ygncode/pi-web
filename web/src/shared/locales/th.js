@@ -18,6 +18,12 @@ export default {
   'common.copied': 'คัดลอกแล้ว',
   'common.copyFailed': 'คัดลอกไม่สำเร็จ',
 
+  // ── Start ──
+  'start.failed': 'pi-web เริ่มทำงานไม่สำเร็จ',
+  'start.slow': 'ใช้เวลานานกว่าปกติ',
+  'start.hint': 'ตรวจสอบการเชื่อมต่อ แล้วลองอีกครั้ง',
+  'start.retry': 'ลองอีกครั้ง',
+
   // ── Sessions index ──
   'index.searchSessions': 'ค้นหาเซสชัน...',
   'index.sessionsCount': '{count} เซสชัน',
@@ -573,7 +579,7 @@ export default {
   'composer.queuedBehindCompaction': 'เข้าคิวแล้ว: ข้อความของคุณจะถูกส่งเมื่อการบีบอัดเสร็จสิ้น',
   'composer.pathCopied': 'คัดลอกพาธแล้ว',
   'composer.draftWasBeingSent':
-    'แอปถูกปิดขณะกำลังส่งข้อความนี้ โปรดตรวจสอบว่าข้อความยังไม่ถูกส่งไปถึงก่อนส่งอีกครั้ง',
+    'การเชื่อมต่อขาดหายขณะกำลังส่งข้อความนี้ โปรดตรวจสอบว่าข้อความยังไปไม่ถึงก่อนส่งอีกครั้ง',
   'composer.draftImagesLost': 'รูปภาพที่ไม่สามารถเก็บไว้ได้: {count} โปรดแนบอีกครั้ง',
 
   // ── Settings ──
@@ -899,6 +905,9 @@ export default {
   'artifact.emptyNone': 'ยังไม่มีอาร์ติแฟกต์ในเซสชันนี้',
   'artifact.nounOne': 'อาร์ติแฟกต์',
   'artifact.nounMany': 'อาร์ติแฟกต์',
+  'annotation.saveFailed': 'บันทึกโน้ตไม่สำเร็จ: {error}',
+  'annotation.notSaved': 'โน้ตนี้ยังไม่ได้บันทึก',
+  'annotation.deleteFailed': 'ลบโน้ตไม่สำเร็จ: {error}',
   'annotation.empty': 'เลือกข้อความในข้อความหรืออาร์ติแฟกต์เพื่อเพิ่มโน้ต',
   'annotation.deleteNote': 'ลบโน้ต',
   'annotation.sendNotesToPi': 'ส่ง {count} {noun} ไปยัง pi',

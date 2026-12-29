@@ -18,6 +18,12 @@ export default {
   'common.copied': 'Đã sao chép',
   'common.copyFailed': 'Sao chép thất bại',
 
+  // ── Start ──
+  'start.failed': 'Không thể khởi động pi-web',
+  'start.slow': 'Quá trình này lâu hơn bình thường',
+  'start.hint': 'Hãy kiểm tra kết nối, sau đó thử lại.',
+  'start.retry': 'Thử lại',
+
   // ── Sessions index ──
   'index.searchSessions': 'Tìm phiên...',
   'index.sessionsCount': '{count} phiên',
@@ -583,7 +589,7 @@ export default {
     'Đã xếp hàng: tin nhắn sẽ được gửi khi thao tác rút gọn hoàn tất.',
   'composer.pathCopied': 'Đã sao chép đường dẫn',
   'composer.draftWasBeingSent':
-    'Ứng dụng đã bị đóng trong khi đang gửi tin nhắn này. Hãy kiểm tra để chắc chắn tin nhắn chưa đến nơi trước khi gửi lại.',
+    'Mất kết nối trong khi gửi tin nhắn này. Hãy kiểm tra chắc chắn rằng tin nhắn chưa đến nơi trước khi gửi lại.',
   'composer.draftImagesLost': 'Số hình ảnh không thể giữ lại: {count}. Hãy đính kèm lại.',
 
   // ── Settings ──
@@ -913,6 +919,9 @@ export default {
   'artifact.emptyNone': 'Chưa có tạo phẩm nào trong phiên này.',
   'artifact.nounOne': 'tạo phẩm',
   'artifact.nounMany': 'tạo phẩm',
+  'annotation.saveFailed': 'Chưa lưu được ghi chú: {error}',
+  'annotation.notSaved': 'Ghi chú này chưa được lưu.',
+  'annotation.deleteFailed': 'Chưa xóa được ghi chú: {error}',
   'annotation.empty': 'Chọn văn bản trong tin nhắn hoặc tạo phẩm để thêm ghi chú.',
   'annotation.deleteNote': 'Xóa ghi chú',
   'annotation.sendNotesToPi': 'Gửi {count} {noun} tới pi',

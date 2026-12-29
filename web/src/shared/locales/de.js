@@ -18,6 +18,12 @@ export default {
   'common.copied': 'Kopiert',
   'common.copyFailed': 'Kopieren fehlgeschlagen',
 
+  // ── Start ──
+  'start.failed': 'pi-web konnte nicht gestartet werden',
+  'start.slow': 'Das dauert länger als gewöhnlich',
+  'start.hint': 'Prüfe die Verbindung und versuche es dann erneut.',
+  'start.retry': 'Erneut versuchen',
+
   // ── Sessions index ──
   'index.searchSessions': 'Sitzungen suchen...',
   'index.sessionsCount': '{count} Sitzungen',
@@ -594,7 +600,7 @@ export default {
     'Eingereiht: Ihre Nachricht wird gesendet, sobald die Komprimierung abgeschlossen ist.',
   'composer.pathCopied': 'Pfad kopiert',
   'composer.draftWasBeingSent':
-    'Die App wurde geschlossen, während diese Nachricht gesendet wurde. Prüfen Sie, ob sie nicht bereits angekommen ist, bevor Sie sie erneut senden.',
+    'Die Verbindung wurde beim Senden dieser Nachricht unterbrochen. Prüfen Sie, dass sie nicht angekommen ist, bevor Sie sie erneut senden.',
   'composer.draftImagesLost':
     'Bilder, die nicht behalten werden konnten: {count}. Hängen Sie sie erneut an.',
 
@@ -931,6 +937,9 @@ export default {
   'artifact.emptyNone': 'Noch keine Artefakte in dieser Sitzung.',
   'artifact.nounOne': 'Artefakt',
   'artifact.nounMany': 'Artefakte',
+  'annotation.saveFailed': 'Notiz nicht gespeichert: {error}',
+  'annotation.notSaved': 'Diese Notiz wurde nicht gespeichert.',
+  'annotation.deleteFailed': 'Notiz nicht gelöscht: {error}',
   'annotation.empty':
     'Markiere Text in einer Nachricht oder einem Artefakt, um eine Notiz hinzuzufügen.',
   'annotation.deleteNote': 'Notiz löschen',

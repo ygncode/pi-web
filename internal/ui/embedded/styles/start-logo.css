@@ -1,0 +1,100 @@
+/* The logo while the app starts. It is in the first HTML and needs no script. Only
+   opacity and transform move, so it stays smooth while the browser is busy. */
+#start-logo {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    background: var(--body-bg);
+    color: var(--text);
+}
+/* The app is there and only its session takes long: the page can be used, and the
+   logo stays as its one loading sign, above the content and below the drawer (98). */
+#start-logo.uncovered {
+    z-index: 97;
+    background: transparent;
+    pointer-events: none;
+    transition: background-color 0.16s ease-out;
+    --start-logo-beside: 0px;
+    padding-left: var(--start-logo-beside);
+}
+/* In the middle of the content column, beside the sidebar. */
+@media (min-width: 901px) {
+    body:not(.sidebar-collapsed) #start-logo.uncovered {
+        --start-logo-beside: calc(var(--sidebar-width) + var(--sidebar-resizer-width));
+    }
+}
+#start-logo ~ #spa-root .session-loading:not(.session-loading--error) { opacity: 0; animation: none; }
+#start-logo.leaving {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.16s ease-out;
+}
+.start-logo-mark {
+    position: relative;
+    width: 64px;
+    height: 64px;
+    animation: start-logo-breathe 2.6s 0.9s ease-in-out infinite;
+}
+/* The whole mark is there after 0.24s, before a usual start is over. When the page
+   is ready earlier, the blocks finish while the logo fades. */
+.start-logo-mark i {
+    position: absolute;
+    left: calc(var(--x) * 16px);
+    top: calc(var(--y) * 16px);
+    width: 16px;
+    height: 16px;
+    background: currentColor;
+    animation: start-logo-block 0.12s calc(var(--n) * 13ms) cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+}
+@keyframes start-logo-block {
+    from { opacity: 0; transform: scale(0.7); }
+}
+@keyframes start-logo-breathe {
+    50% { opacity: 0.5; }
+}
+/* From the middle of the window to that of the column. */
+@media (prefers-reduced-motion: no-preference) {
+    #start-logo.uncovered .start-logo-mark {
+        animation: start-logo-breathe 2.6s 0.9s ease-in-out infinite, start-logo-move 0.16s ease-out;
+    }
+    #start-logo.uncovered .start-logo-message { animation: start-logo-move 0.16s ease-out; }
+}
+@keyframes start-logo-move {
+    from { transform: translateX(calc(var(--start-logo-beside) / -2)); }
+}
+.start-logo-message {
+    pointer-events: auto;
+    max-width: 304px;
+    margin-top: 32px;
+    padding: 0 24px;
+    text-align: center;
+    text-wrap: balance;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--text-soft);
+}
+#start-logo:not(.slow, .failed) .start-logo-message { display: none; }
+#start-logo.leaving .start-logo-message { pointer-events: none; }
+#start-logo.failed .start-logo-mark { animation: none; }
+.start-logo-message strong {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 600;
+    color: var(--text);
+}
+.start-logo-message .btn-primary {
+    min-height: 44px;
+    margin-top: 24px;
+    padding: 0 20px;
+}
+@media (prefers-reduced-motion: reduce) {
+    #start-logo:is(.uncovered, .leaving) { transition: none; }
+    .start-logo-mark,
+    .start-logo-mark i { animation: none; }
+}

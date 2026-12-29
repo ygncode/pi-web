@@ -24,6 +24,7 @@
   import { interceptSpaLinkClick, routeViewKey } from './shared/navigation.js';
   import { createAppEvents, streamMachine } from './shared/app-events.js';
   import { paintThemeBackground } from './shared/theme.js';
+  import { leaveStartLogo } from './shared/start-logo.js';
   import { syncUserThemeLinks } from './shared/user-themes.js';
 
   let {
@@ -218,6 +219,11 @@
   });
 
   const showsSession = (somePath) => ['/', '/session'].includes(routePath(somePath));
+
+  // <SessionLayout> does this for a session.
+  $effect(() => {
+    if (!showsSession(path)) leaveStartLogo();
+  });
 
   // Make in-app history navigation swap views without a full reload. popstate
   // covers back/forward; pushState/replaceState don't emit a native event, so
