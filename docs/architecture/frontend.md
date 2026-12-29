@@ -32,7 +32,7 @@ Because the boot tag overwrites localStorage, the language picker and custom-lan
 
 Browser routes served by the SPA shell:
 
-- `/` always opens the most recently active session; there is no sessions list page. `handleIndex` redirects full page loads to the latest session the sidebar would list (enabled projects, btw chats hidden unless shown), and `App.svelte` swaps in-app navigation to `/` (Back button, Settings/Schedules/404 back links) for that session via `latestSessionUrl()` in `web/src/index/home-view.js`, replacing the history entry (or stepping back when it was pushed from that same session). It asks `/api/sessions?limit=1`, but if that machine's session list is already being loaded (opening the machine menu starts it), whichever names a session first decides. With no session yet, `/` renders `SessionLayout` with an empty `sessionId`, which shows `SessionOnboarding.svelte` (see [First-session onboarding](#first-session-onboarding)).
+- `/` always opens a session; there is no sessions list page. A fresh start of the app opens the one last used on this device, see [Starting the app](#starting-the-app). Inside the app `/` means the most recently active session the sidebar would list (enabled projects, btw chats hidden unless shown), for example after the open session was deleted: `App.svelte` swaps the navigation for that session via `latestSessionUrl()` in `web/src/index/home-view.js`, replacing the history entry (or stepping back when it was pushed from that same session). It asks `/api/sessions?limit=1`, but if that machine's session list is already being loaded (opening the machine menu starts it), whichever names a session first decides. With no session yet, `/` renders `SessionLayout` with an empty `sessionId`, which shows `SessionOnboarding.svelte` (see [First-session onboarding](#first-session-onboarding)).
 - `/session?id=…` → `web/src/routes/SessionLayout.svelte` + `SessionPage.svelte`
 - `/schedules` → `web/src/routes/SchedulesPage.svelte`, which renders `components/schedules/SchedulesPanel.svelte`; so does Settings → Schedules
 - `/settings` → `web/src/routes/SettingsPage.svelte`; `?section=<id>` opens a section, e.g. `appearance`, `defaultModel`, `schedules` or `machineOptions`
@@ -57,6 +57,17 @@ Revisited pages render instantly from an in-memory route cache, then refresh in 
 
 `/schedules` is opened from the session menu (⋯), whose link pushes `{ back: <origin url> }` as history state (`backState()` in `web/src/shared/navigation.js`) and the Schedules back button returns there; a direct deep link has no state and falls back to `/`. The header has no link to it. Where there is no session menu or it is disabled (onboarding, a session that cannot be shown, a machine that cannot be used), Settings → Schedules shows the same list.
 
+## Starting the app
+
+The installed app opens `/` after it was closed or killed. `openStartSession()` (`web/src/routes/start-session.js`) then replaces the address with that of a session before the app is mounted, so no other session shows first:
+
+1. The session last used on this device, on its machine. `SessionLayout` remembers it when a session has loaded, and again when its window gets the focus or becomes visible, so of several windows the one used last counts. It is never sent to the server.
+2. Else the newest session, whose id `handleIndex` puts in the page (`pi-session-bootstrap` without `data`). This is also for `/?newest`, which the links to a machine use in a new tab, and for a reload of `/`.
+
+- `last-session.js` keeps it in IndexedDB (`pi-web-last-session`). localStorage would not do: browsers write it to disk seconds late, so a killed app would open the session before. Blocked storage counts as nothing remembered, and a database that does not answer is given up after a second.
+- When the session or its machine is gone (HTTP 404), the address becomes `/` and the newest session opens.
+- When its machine is offline, `MachineUnavailable` says so, with the sidebar and "Back to this machine" in reach. The session opens once the machine is back.
+
 ## Route cache
 
 Navigation destroys the page component, so `web/src/shared/route-cache.js` keeps each page's last state in a module-level `Map` for the SPA's lifetime (never localStorage). It is stale-while-revalidate: a page seeds its `$state` from the cache synchronously at component init, so the first frame shows the previous visit's content with no loading state (window scroll restoration on back/forward needs that content in place), then runs its usual fetch silently and writes the fresh state back on unmount.
@@ -70,7 +81,7 @@ Navigation destroys the page component, so `web/src/shared/route-cache.js` keeps
 
 ## First-session onboarding
 
-`/` is only served (not redirected) when there is no session to open. `App.svelte` then renders `SessionLayout` with `sessionId=""`: the layout mounts the sidebar right away (its lists show their empty state) and renders `SessionOnboarding.svelte` in place of the keyed `SessionPage`. The onboarding has its own session-style header (sidebar toggle, Manage Projects, Schedules, Settings) and a form that creates the first session through `/api/new-session` in a typed or recent folder (`/api/recent-locations`), then navigates to it. A session started elsewhere ends onboarding too: the layout's `__all__` status stream fires `new-session`, and while still on `/` the layout replaces the URL with `latestSessionUrl()`.
+`/` stays in the address bar only when there is no session to open. `App.svelte` then renders `SessionLayout` with `sessionId=""`: the layout mounts the sidebar right away (its lists show their empty state) and renders `SessionOnboarding.svelte` in place of the keyed `SessionPage`. The onboarding has its own session-style header (sidebar toggle, Manage Projects, Schedules, Settings) and a form that creates the first session through `/api/new-session` in a typed or recent folder (`/api/recent-locations`), then navigates to it. A session started elsewhere ends onboarding too: the layout's `__all__` status stream fires `new-session`, and while still on `/` the layout replaces the URL with `latestSessionUrl()`.
 
 `web/src/index/` keeps the pure data/API helpers (`sessions.js`: normalization, date grouping, API calls) used by the sidebar lists, the command palette, the onboarding and `ProjectsModal`.
 

@@ -1,6 +1,6 @@
 # Sequence Flow: Viewing a Session
 
-This flow covers opening a session: `/` (which redirects to the most recently active one), a sidebar or command-palette link, or visiting `/session?id=…` directly.
+This flow covers opening a session: `/` (which opens the one [last used on this device](../architecture/frontend.md#starting-the-app)), a sidebar or command-palette link, or visiting `/session?id=…` directly.
 
 ## Sequence Diagram
 

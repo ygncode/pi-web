@@ -113,10 +113,9 @@
   let navigatedInApp = $state(false);
   // Set when "/" has no session to open, so the first-session onboarding shows.
   let homeRedirectFailed = $state(false);
-  // "/" always opens the most recently active session. A full page load trusts
-  // the server, which already redirected if there was one; in-app navigation
-  // to "/" (Back button, "Sessions" links) is swapped for the latest session
-  // before anything renders.
+  // In-app navigation to "/" is swapped for the most recently active session
+  // before anything renders. On a full page load openStartSession() has already
+  // replaced "/", unless there is no session.
   const redirectingHome = $derived(
     route === '/' && (navigatedInApp || !!machineId) && !homeRedirectFailed,
   );

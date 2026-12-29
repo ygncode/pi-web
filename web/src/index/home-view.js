@@ -2,9 +2,9 @@ import { pageUrl } from '../shared/machine.js';
 import { machineSessions } from './machine-sessions.svelte.js';
 import { defaultFetchSessions, normalizeSession } from './sessions.js';
 
-// "/" opens the most recently active session. The hub redirects full page
-// loads on its own; the SPA handles remote home and in-app navigation. Same
-// filters and ordering as the sidebar (and the server redirect). Empty when
+// "/" inside the app, and on another machine, opens the most recently active
+// session. For a full page load of "/" see routes/start-session.js. Same filters
+// and ordering as the sidebar (and newestSessionID on the server). Empty when
 // there is no session yet, in which case "/" shows the first-session onboarding.
 export async function latestSessionUrl(machineId, { fetchSessions = defaultFetchSessions } = {}) {
   const { index } = machineSessions(machineId);

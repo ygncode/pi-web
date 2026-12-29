@@ -1100,10 +1100,10 @@ describe('App', () => {
       }
     });
 
-    it('trusts the server on a full page load of "/"', () => {
+    it('shows the onboarding on a full page load of "/"', () => {
       const restore = stubHomeApi();
       try {
-        // The server only serves "/" when there is no session to redirect to.
+        // openStartSession() leaves "/" only when there is no session.
         mountAt('/');
         expect(onboardingShown()).toBe(true);
       } finally {

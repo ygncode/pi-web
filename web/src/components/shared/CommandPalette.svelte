@@ -401,7 +401,7 @@
           <a
             class="palette-result palette-machine"
             class:palette-result--selected={position === selectedIndex}
-            href={pageUrl('/', machine.id)}
+            href={pageUrl('/?newest', machine.id)}
             data-palette-machine={machine.id}
             bind:this={resultButtons[position]}
             onclick={(event) => {

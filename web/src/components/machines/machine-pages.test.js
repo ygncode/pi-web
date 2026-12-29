@@ -146,7 +146,7 @@ describe('command palette', () => {
       expect(q('[data-palette-machine]')).not.toBeNull();
       return q('[data-palette-machine]');
     });
-    expect(machine.getAttribute('href')).toBe('/m/pirc/');
+    expect(machine.getAttribute('href')).toBe('/m/pirc/?newest');
     const opened = vi.fn((event) => event.preventDefault());
     machine.addEventListener('click', opened);
 

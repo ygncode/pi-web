@@ -44,7 +44,7 @@ describe('MachineUnavailable', () => {
     render(MachineUnavailable, { code: 'machine_offline', onRetry });
     await fireEvent.click(q('[data-machine-retry]'));
     expect(onRetry).toHaveBeenCalledOnce();
-    expect(q('[data-machine-back]').getAttribute('href')).toBe('/');
+    expect(q('[data-machine-back]').getAttribute('href')).toBe('/?newest');
     expect(q('[data-machine-settings]').getAttribute('href')).toBe('/settings?section=machines');
   });
 });
