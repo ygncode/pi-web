@@ -3,6 +3,7 @@ package preview
 import (
 	"context"
 	"fmt"
+	"io"
 	"net"
 	"net/http"
 	"net/http/httputil"
@@ -209,7 +210,22 @@ func (p *proxy) rewriteRequest(r *httputil.ProxyRequest) {
 	}
 }
 
+// bodyOnly drops the trailers, which arrive after rewriteResponse. No browser
+// shows them to a page.
+type bodyOnly struct {
+	io.ReadCloser
+	res *http.Response
+}
+
+func (b bodyOnly) Close() error {
+	defer func() { b.res.Trailer = nil }()
+	return b.ReadCloser.Close()
+}
+
 func (p *proxy) rewriteResponse(res *http.Response) error {
+	if res.StatusCode != http.StatusSwitchingProtocols { // else it is the socket
+		res.Body = bodyOnly{res.Body, res}
+	}
 	header := res.Header
 	// Both apply to the whole hostname: the first would sign the user out of
 	// pi-web, the second forces HTTPS on every other port.

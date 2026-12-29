@@ -64,7 +64,7 @@ address without it.
 | `Set-Cookie` for `pi_token`, or without a name | Dropped, so the app cannot sign the user out |
 | Other cookies | Kept without `Domain`. At most 60 for the app, because browsers drop old cookies of a hostname that has too many |
 | `Clear-Site-Data`, `Strict-Transport-Security` | Dropped: they apply to the whole hostname |
-| Early responses (1xx) | Dropped: the rules above cannot be applied to them |
+| Early responses (1xx) and trailers | Dropped: the rules above cannot be applied to them |
 | `X-Frame-Options`, `frame-ancestors` | Replaced: only the app itself and pi-web may frame it |
 
 **Who may open one.** Whoever is signed in to pi-web. `auth.Middleware.Wrap` decides,

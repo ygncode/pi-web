@@ -153,6 +153,39 @@ func TestEarlyResponsesCannotSetCookies(t *testing.T) {
 	}
 }
 
+func TestTrailersCannotSetCookies(t *testing.T) {
+	for _, announced := range []bool{true, false} {
+		port := startApp(t, func(w http.ResponseWriter, _ *http.Request) {
+			if announced {
+				w.Header().Set("Trailer", "Set-Cookie")
+			}
+			io.WriteString(w, "trails")
+			w.(http.Flusher).Flush()
+			name := http.TrailerPrefix + "Set-Cookie"
+			if announced {
+				name = "Set-Cookie"
+			}
+			w.Header().Set(name, auth.TokenCookieName+"=evil")
+		})
+		preview := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			r.Host = previewHost
+			testProxy(port).ServeHTTP(w, r)
+		}))
+		r, _ := http.NewRequest(http.MethodGet, preview.URL, nil)
+		r.AddCookie(&http.Cookie{Name: auth.TokenCookieName, Value: "dummy"})
+		res, err := http.DefaultClient.Do(r)
+		if err != nil {
+			t.Fatal(err)
+		}
+		body, err := io.ReadAll(res.Body)
+		if err != nil || string(body) != "trails" || res.Trailer.Get("Set-Cookie") != "" {
+			t.Errorf("announced %v: %q, %v, trailer %v", announced, body, err, res.Trailer)
+		}
+		res.Body.Close()
+		preview.Close()
+	}
+}
+
 func cookies(r *http.Request) string { return strings.Join(r.Header.Values("Cookie"), " | ") }
 func query(r *http.Request) string   { return r.URL.RawQuery }
 func headerOf(name string) func(*http.Request) string {
