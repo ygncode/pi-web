@@ -283,6 +283,8 @@
         return;
       }
       pendingUser = null;
+      // No run to wait for: the next "idle" counts at once.
+      lastSentAt = 0;
       setRunning(false);
       endSend({ mayHaveArrived });
       returnDraft(draftOwner(), unsent);
