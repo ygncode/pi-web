@@ -7,11 +7,12 @@ import {
   removeTwoMachines,
   seedSession,
   signIn,
+  startQuietServer,
   startTwoMachines,
   switchMachine,
   type TwoMachines,
 } from "../lib/machines";
-import { startServer, type StartedServer } from "../lib/server";
+import type { StartedServer } from "../lib/server";
 import {
   buildSession,
   realWorkingDir,
@@ -47,8 +48,7 @@ test.describe("on one computer", () => {
 
   test.beforeEach(async ({}, testInfo) => {
     const cwd = realWorkingDir();
-    server = await startServer(`open-focus-${testInfo.workerIndex}`, {
-      withFixtures: false,
+    server = await startQuietServer(`open-focus-${testInfo.workerIndex}`, {
       prepare: (dir) => {
         seedSession(dir, FIRST, cwd, "First session");
         seedSession(dir, SECOND, cwd, "Second session");
