@@ -164,11 +164,22 @@ body.pi-palette-open { overflow: hidden; }
     flex-shrink: 0;
     color: var(--muted);
     white-space: nowrap;
+    margin-block: -3px;
 }
-/* Keeps its place while hidden, so that nothing moves when it appears. */
+.command-palette .palette-action .palette-key { margin-right: -6px; }
+/* The key takes the place of the status, so that nothing moves when it appears. */
+.palette-machine-end {
+    display: grid;
+    flex-shrink: 0;
+    align-items: center;
+    justify-items: end;
+}
+.palette-machine-end > * { grid-area: 1 / 1; }
+.palette-machines--keys .palette-key ~ .machine-menu-status { opacity: 0; }
 .palette-machines:not(.palette-machines--keys) .palette-key { visibility: hidden; }
 @media (hover: none) {
     .command-palette .palette-key { display: none; }
+    .palette-machines--keys .palette-key ~ .machine-menu-status { opacity: 1; }
 }
 .palette-empty { padding: 10px; color: var(--muted); }
 .palette-section-title {

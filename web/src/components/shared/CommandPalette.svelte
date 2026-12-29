@@ -473,12 +473,14 @@
           >
             <span class="machine-dot" data-status={machine.status}></span>
             <span class="palette-result-title">{machine.name}</span>
-            <span class="machine-menu-status">{machineStatusLabel(machine.status)}</span>
-            {#if i < 9}
-              <kbd class="shortcuts-kbd palette-key" aria-hidden="true"
-                >{isMac ? '⌘' : 'Ctrl+'}{i + 1}</kbd
-              >
-            {/if}
+            <span class="palette-machine-end">
+              {#if i < 9}
+                <kbd class="shortcuts-kbd palette-key" aria-hidden="true"
+                  >{isMac ? '⌘' : 'Ctrl+'}{i + 1}</kbd
+                >
+              {/if}
+              <span class="machine-menu-status">{machineStatusLabel(machine.status)}</span>
+            </span>
           </a>
         {/each}
       </div>

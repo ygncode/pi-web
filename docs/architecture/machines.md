@@ -266,8 +266,8 @@ there are other ways to another machine: the back link of Settings and Schedules
 machines". The first nine have a key, `⌘1` to `⌘9` (`Ctrl` elsewhere), and `⌘⇧K` opens Add
 machine, both only while the palette is open:
 
-- The number is the position in the list as shown, so it changes with the search and with the machine one is on. Holding `⌘` for 400 ms shows it. The key clicks the row.
-- **These are the browser's keys for its tabs.** Chromium, Firefox and Safari offer them to the page first, unlike `⌘T` or `⌘W`, so the handler must call `preventDefault()`. That includes the repeats of a held key, which arrive after the palette is gone (`ignoreRepeatsOfHeldKey()`). A number without a machine is left to the browser.
+- The number is the position in the list as shown, so it changes with the search and with the machine one is on. Holding `⌘` for 400 ms shows it in place of the status. The key clicks the row.
+- **These are the browser's keys for its tabs.** Chromium and Firefox offer them to the page first, unlike `⌘T` or `⌘W`, and WebKit's source says the same for Safari. So the handler must call `preventDefault()`. That includes the repeats of a held key, which arrive after the palette is gone (`ignoreRepeatsOfHeldKey()`). A number without a machine is left to the browser.
 - Emulated key presses never reach the browser's own shortcuts, so Playwright cannot show whether a new key is free.
 
 The browser tab's title comes from `claimTitle()` (`shared/document-title.js`): the newest
