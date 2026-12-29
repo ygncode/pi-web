@@ -66,7 +66,8 @@ the app has none. Sessions of other machines have no Preview.
   address: only the port of an open preview, and a path.
 - The frame's sandbox keeps the app from moving the user to another page.
 - The panel asks for the list every 3 seconds while it shows, because apps start and stop
-  without telling pi-web. An app that comes back is loaded again. A `previews` event on
+  without telling pi-web. An app counts as stopped only
+  after two answers in a row, because one that comes back is loaded again. A `previews` event on
   the `__all__` stream tells other pages that the list changed.
 - "Ask pi to start it" only fills the message box.
 

@@ -88,4 +88,26 @@ describe('preview panel', () => {
     await refreshPreviews();
     expect(previewPanel.list).toHaveLength(1);
   });
+
+  it('believes that an app stopped only when it is told twice', async () => {
+    vi.useFakeTimers();
+    const running = () => previewPanel.list[0].running;
+    api.fetchPreviews.mockReturnValue(reply(app(5173)));
+    await refreshPreviews();
+    const stopped = () => api.fetchPreviews.mockReturnValue(reply(app(5173, { running: false })));
+
+    stopped();
+    await refreshPreviews();
+    expect(running()).toBe(true);
+    api.fetchPreviews.mockReturnValue(reply(app(5173)));
+    await vi.advanceTimersByTimeAsync(500);
+    expect(previewPanel.loads).toBe(0);
+
+    stopped();
+    await refreshPreviews();
+    expect(running()).toBe(true);
+    await vi.advanceTimersByTimeAsync(500);
+    expect(running()).toBe(false);
+    vi.useRealTimers();
+  });
 });

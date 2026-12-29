@@ -254,7 +254,10 @@ test.describe("previews of running apps", () => {
     await field.fill("");
     await typeInChatWhileTheAppCalls();
 
+    // On touch devices the terminal waits for a tap, because of the keyboard.
     await page.locator("#toggle-terminal-btn").click();
+    await expect(page.locator(".terminal-screen")).toHaveAttribute("data-terminal-state", "open");
+    if (touch) await page.locator(".terminal-screen").tap();
     const terminal = page.locator(".xterm-helper-textarea");
     await expect(terminal).toBeFocused();
     await stealFocus();

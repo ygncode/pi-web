@@ -34,10 +34,31 @@ export function previewOnScreen({ list, chosen }, sessionId) {
 // Replies can arrive in another order than the requests.
 let newest = 0;
 
+// An app that is only slow to answer would lose what the user did in it, because
+// showing it again loads it again. So the first "not running" is asked again.
+const ASK_AGAIN_MS = 500;
+let doubted = new Set();
+
+function withoutFirstMiss(previews) {
+  const wasRunning = new Set(
+    previewPanel.list.filter(({ running }) => running).map(({ appPort }) => appPort),
+  );
+  const missed = previews.filter(
+    ({ appPort, running }) => !running && wasRunning.has(appPort) && !doubted.has(appPort),
+  );
+  doubted = new Set(missed.map(({ appPort }) => appPort));
+  if (doubted.size) setTimeout(refreshPreviews, ASK_AGAIN_MS);
+  return previews.map((preview) =>
+    doubted.has(preview.appPort) ? { ...preview, running: true } : preview,
+  );
+}
+
 async function update(request) {
   const own = ++newest;
-  const { on, previews } = await request();
+  const reply = await request();
   if (own !== newest) return;
+  const { on } = reply;
+  const previews = withoutFirstMiss(reply.previews);
   const wasRunning = new Map(previewPanel.list.map(({ appPort, running }) => [appPort, running]));
   // An app that came back has to be loaded again.
   if (previews.some(({ appPort, running }) => running && wasRunning.get(appPort) === false)) {
