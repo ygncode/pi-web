@@ -253,6 +253,35 @@ describe('DiffModal one file at a time', () => {
     expect(views[0].items[0].annotations.some(({ metadata }) => metadata.__draft)).toBe(false);
   });
 
+  it('sends the same id when a new comment is saved again after a lost answer', async () => {
+    const sent = [];
+    const answer = globalThis.fetch;
+    vi.stubGlobal('fetch', (url, init) => {
+      if (init?.method === 'POST') sent.push(JSON.parse(init.body));
+      return answer(url, init);
+    });
+    await open();
+    const [view] = views;
+    view.options.onGutterUtilityClick({ start: 2, end: 2 }, { item: { id: 'a.js' } });
+    const draftBox = () =>
+      view.options.renderAnnotation(
+        view.items[0].annotations.find(({ metadata }) => metadata.__draft),
+      );
+    answerSave = () => Promise.reject(new TypeError('Failed to fetch'));
+    let box = draftBox();
+    box.querySelector('textarea').value = 'once';
+    clickIn(box, 'Save');
+    await vi.waitFor(() => expect(draftBox().textContent).toContain('Failed to save comment'));
+
+    answerSave = () => Response.json({ comment: { ...saved, ...sent[0] } });
+    box = draftBox();
+    box.querySelector('textarea').value = 'once';
+    clickIn(box, 'Save');
+    await vi.waitFor(() => expect(sent).toHaveLength(2));
+    expect(sent[0].id).toMatch(/^rc-[0-9a-f]{24}$/);
+    expect(sent[1].id).toBe(sent[0].id);
+  });
+
   it('shows the size warning when the server omits changes', async () => {
     answerDiff = () => Response.json({ isRepo: true, diff: 'x', truncated: true });
     const { getByRole } = await open();

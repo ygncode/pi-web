@@ -15,6 +15,7 @@
   import DiffFileList from './DiffFileList.svelte';
   import FullScreenSheet from './FullScreenSheet.svelte';
   import { t } from '../../shared/i18n.js';
+  import { newClientId } from '../../shared/client-id.js';
   import { showToast } from '../../shared/toast.js';
   import { viewMachine } from '../../shared/view-machine.svelte.js';
   import {
@@ -506,7 +507,15 @@
     const existing = unsaved.has(key) ? composers.get(key) : null;
     openComposer(
       key,
-      existing ?? { file: id, startLine: Math.min(a, b), endLine: Math.max(a, b), side, text: '' },
+      existing ?? {
+        // Kept by the server, so that saving again after a lost answer adds no second one.
+        id: newClientId('rc'),
+        file: id,
+        startLine: Math.min(a, b),
+        endLine: Math.max(a, b),
+        side,
+        text: '',
+      },
     );
     if (existing && !isMobile) {
       codeView.scrollTo({
@@ -702,7 +711,14 @@
         composer,
         (body) => {
           const payload = meta.__draft
-            ? { file, startLine, endLine, side: side === 'deletions' ? 'old' : 'new', body }
+            ? {
+                id: composer.id,
+                file,
+                startLine,
+                endLine,
+                side: side === 'deletions' ? 'old' : 'new',
+                body,
+              }
             : { ...comment, body };
           persistComment(key, payload);
         },
