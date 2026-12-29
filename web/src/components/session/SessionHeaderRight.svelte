@@ -2,10 +2,18 @@
   // The right part of a session's header. SessionPlaceholder shows it too, with
   // the buttons that need the session `disabled`, so that nothing in the header
   // moves or vanishes while a session loads.
-  import { icon, Plus, SquarePen, MoreHorizontal } from '../../shared/icons.js';
+  import { icon, Plus, SquarePen, MoreHorizontal, Terminal } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
 
+  import { viewMachine } from '../../shared/view-machine.svelte.js';
+  import {
+    terminalAvailable,
+    terminalPanel,
+    toggleTerminalPanel,
+  } from '../../session/terminal/terminal-panel.svelte.js';
+
   let { disabled = false } = $props();
+  const machineId = viewMachine();
 </script>
 
 <!-- eslint-disable svelte/no-at-html-tags -- trusted: Lucide icon SVG from icons.js -->
@@ -26,6 +34,17 @@
     class="session-header-shortcuts-help"
     title={`${t('session.shortcuts')} (⌘/)`}>⌘/</button
   >
+  {#if terminalAvailable(machineId)}
+    <button
+      {disabled}
+      id="toggle-terminal-btn"
+      class="session-header-actions"
+      title={t('terminal.title') + ' (⌃`)'}
+      aria-label={t('terminal.title')}
+      aria-expanded={terminalPanel.open}
+      onclick={toggleTerminalPanel}>{@html icon(Terminal, { size: 16 })}</button
+    >
+  {/if}
   <button
     {disabled}
     id="toggle-right-sidebar-btn"

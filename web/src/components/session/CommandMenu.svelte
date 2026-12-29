@@ -13,6 +13,7 @@
     GitFork,
     Copy,
     Terminal,
+    SquareTerminal,
     ListTree,
     FileDiff,
     ChartColumn,
@@ -33,6 +34,10 @@
   import { showToast } from '../../shared/toast.js';
   import { addressNamesSession } from '../../session/session-address.js';
   import { askAndRenameSession } from '../../session/sidebar-actions.svelte.js';
+  import {
+    openTerminalPanel,
+    terminalAvailable,
+  } from '../../session/terminal/terminal-panel.svelte.js';
   import { sessionTitle } from '../../session/session-title.svelte.js';
   import { USER_DOCS_URL, TELEGRAM_INVITE_URL } from '../../shared/links.js';
   import {
@@ -57,6 +62,7 @@
     { action: 'fork', icon: GitFork, label: 'menu.fork' },
     { action: 'clone', icon: Copy, label: 'menu.clone' },
     { action: 'terminal', icon: Terminal, label: 'menu.resumeTerminal' },
+    { action: 'open-terminal', icon: SquareTerminal, label: 'terminal.title', kbd: '⌃`' },
     { action: 'outline', icon: ListTree, label: 'session.outlineTab' },
     { action: 'diff', icon: FileDiff, label: 'menu.diff' },
     { action: 'model-usage', icon: ChartColumn, label: 'menu.modelUsage' },
@@ -177,6 +183,10 @@
           clickHidden('resume-btn');
           closeMenu();
           break;
+        case 'open-terminal':
+          closeMenu();
+          openTerminalPanel();
+          break;
         case 'outline':
           closeMenu();
           sessionRuntime.sidebar?.showOutline();
@@ -293,7 +303,7 @@
 
 {#snippet menuBody(itemClass, sectionClass, desktop)}
   <div class={sectionClass}>
-    {#each primaryItems as item (item.action)}
+    {#each primaryItems.filter(({ action }) => action !== 'open-terminal' || terminalAvailable(machineId)) as item (item.action)}
       <button class={itemClass} type="button" data-action={item.action}
         >{@render label(item)}{#if desktop && item.kbd}<kbd>{item.kbd}</kbd>{/if}</button
       >

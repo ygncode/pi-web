@@ -1,0 +1,319 @@
+// Package terminal runs shells that belong to the server and not to a page: a
+// page attaches to one, shows its recent output, and may leave and come back.
+package terminal
+
+import (
+	"crypto/rand"
+	"errors"
+	"os"
+	"sort"
+	"strings"
+	"sync"
+	"time"
+)
+
+const (
+	// Limit is how many terminals may run at once.
+	Limit = 8
+
+	maxCols, maxRows = 500, 300
+	// hangupGrace is how long programs may take to end before they are killed.
+	hangupGrace = 2 * time.Second
+	// drainTime is how long output may still arrive after the shell ended while
+	// a background job keeps the terminal open.
+	drainTime = 250 * time.Millisecond
+	// A shell that ends this fast did not start properly. The page keeps its
+	// output, which says why.
+	earlyExit = 2 * time.Second
+	// inputQueue is how many keystrokes or pieces of a paste may wait for a
+	// program that does not read.
+	inputQueue = 1024
+)
+
+var (
+	ErrOff     = errors.New("the terminal is turned off")
+	ErrLimit   = errors.New("too many terminals are open")
+	ErrUnknown = errors.New("no such terminal")
+	ErrFolder  = errors.New("the folder does not exist")
+)
+
+type shell interface {
+	Read(p []byte) (int, error)
+	Write(p []byte) (int, error)
+	Resize(cols, rows int) error
+	// End asks the shell and the program in front to end, and kills what is
+	// left after grace. ended is closed once the shell itself has ended.
+	End(grace time.Duration, ended <-chan struct{})
+	// Wait returns the exit code once the shell has ended.
+	Wait() int
+	Close() error
+}
+
+// Info describes a running terminal.
+type Info struct {
+	ID string `json:"id"`
+	// Number tells the terminals of one folder apart.
+	Number  int       `json:"number"`
+	Dir     string    `json:"dir"`
+	Started time.Time `json:"started"`
+}
+
+// Manager owns the terminals. It starts turned off.
+type Manager struct {
+	mu        sync.Mutex
+	on        bool
+	closed    bool
+	terminals map[string]*Terminal
+	onChange  func()
+	running   sync.WaitGroup
+}
+
+// NewManager calls onChange, without a lock held, when the list changes.
+func NewManager(onChange func()) *Manager {
+	return &Manager{terminals: map[string]*Terminal{}, onChange: onChange}
+}
+
+// SetOn turns the terminals on or off. Off ends all of them.
+func (m *Manager) SetOn(on bool) {
+	m.mu.Lock()
+	m.on = on && !m.closed
+	var ending []*Terminal
+	if !on {
+		for id, t := range m.terminals {
+			ending = append(ending, t)
+			m.running.Add(1)
+			delete(m.terminals, id)
+		}
+	}
+	m.mu.Unlock()
+	for _, t := range ending {
+		m.end(t)
+	}
+	if len(ending) > 0 {
+		m.onChange()
+	}
+}
+
+func (m *Manager) On() bool {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.on
+}
+
+// Close ends every terminal and waits for them.
+func (m *Manager) Close() {
+	m.mu.Lock()
+	m.closed = true
+	m.mu.Unlock()
+	m.SetOn(false)
+	m.running.Wait()
+}
+
+func (m *Manager) List() []Info {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	list := make([]Info, 0, len(m.terminals))
+	for _, t := range m.terminals {
+		list = append(list, t.Info)
+	}
+	sort.Slice(list, func(i, j int) bool { return list[i].Started.Before(list[j].Started) })
+	return list
+}
+
+// Start opens a shell in dir.
+func (m *Manager) Start(dir string, cols, rows int) (Info, error) {
+	t, err := m.start(dir, cols, rows)
+	if err != nil {
+		return Info{}, err
+	}
+	m.onChange()
+	return t.Info, nil
+}
+
+func (m *Manager) start(dir string, cols, rows int) (*Terminal, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if !m.on {
+		return nil, ErrOff
+	}
+	if len(m.terminals) >= Limit {
+		return nil, ErrLimit
+	}
+	if info, err := os.Stat(dir); err != nil || !info.IsDir() {
+		return nil, ErrFolder
+	}
+	used := map[int]bool{}
+	for _, t := range m.terminals {
+		if t.Dir == dir {
+			used[t.Number] = true
+		}
+	}
+	number := 1
+	for used[number] {
+		number++
+	}
+	cols, rows = clampSize(cols, rows)
+	sh, err := startShell(dir, environment(os.Environ()), cols, rows)
+	if err != nil {
+		return nil, err
+	}
+	t := &Terminal{
+		Info:    Info{ID: rand.Text(), Number: number, Dir: dir, Started: time.Now()},
+		shell:   sh,
+		cols:    cols,
+		rows:    rows,
+		viewers: map[*viewer]bool{},
+		input:   make(chan []byte, inputQueue),
+		done:    make(chan struct{}),
+	}
+	m.terminals[t.ID] = t
+	m.running.Add(1)
+	go func() {
+		defer m.running.Done()
+		t.run()
+		m.forget(t)
+	}()
+	return t, nil
+}
+
+func (m *Manager) forget(t *Terminal) {
+	m.mu.Lock()
+	known := m.terminals[t.ID] == t
+	delete(m.terminals, t.ID)
+	m.mu.Unlock()
+	if known {
+		m.onChange()
+	}
+}
+
+// End ends a terminal and everything that runs in front in it.
+func (m *Manager) End(id string) error {
+	t, err := m.get(id)
+	if err != nil {
+		return err
+	}
+	m.mu.Lock()
+	if m.terminals[id] != t {
+		m.mu.Unlock()
+		return ErrUnknown
+	}
+	delete(m.terminals, id)
+	m.running.Add(1)
+	m.mu.Unlock()
+	m.end(t)
+	m.onChange()
+	return nil
+}
+
+// end is called after running.Add, so that Close also waits for it.
+func (m *Manager) end(t *Terminal) {
+	t.mu.Lock()
+	t.stopped = true
+	t.mu.Unlock()
+	go func() {
+		defer m.running.Done()
+		t.shell.End(hangupGrace, t.done)
+	}()
+}
+
+func (m *Manager) get(id string) (*Terminal, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if !m.on {
+		return nil, ErrOff
+	}
+	t := m.terminals[id]
+	if t == nil {
+		return nil, ErrUnknown
+	}
+	return t, nil
+}
+
+// environment is pi-web's own without its token, which would otherwise show up
+// in the output of `env`.
+func environment(own []string) []string {
+	env := make([]string, 0, len(own)+2)
+	for _, entry := range own {
+		name, _, _ := strings.Cut(entry, "=")
+		switch strings.ToUpper(name) {
+		case "PI_WEB_TOKEN", "TERM", "COLORTERM":
+		default:
+			env = append(env, entry)
+		}
+	}
+	return append(env, "TERM=xterm-256color", "COLORTERM=truecolor")
+}
+
+func clampSize(cols, rows int) (int, int) {
+	return min(max(cols, 2), maxCols), min(max(rows, 1), maxRows)
+}
+
+// Terminal is one shell and the pages that show it.
+type Terminal struct {
+	Info
+	shell shell
+	input chan []byte
+	done  chan struct{} // closed once the shell has ended
+
+	mu         sync.Mutex
+	history    history
+	cols, rows int
+	viewers    map[*viewer]bool
+	// active is the viewer whose size the terminal has: the one that typed last.
+	active *viewer
+	// stopped: ended from outside, by a page, the setting or pi-web itself.
+	stopped bool
+	exited  bool
+	ended   time.Time
+	code    int
+}
+
+func (t *Terminal) run() {
+	drained := make(chan struct{})
+	go func() {
+		defer close(drained)
+		buf := make([]byte, 32<<10)
+		for {
+			n, err := t.shell.Read(buf)
+			if n > 0 {
+				t.mu.Lock()
+				t.history.write(buf[:n])
+				t.wakeAll()
+				t.mu.Unlock()
+			}
+			if err != nil {
+				return
+			}
+		}
+	}()
+	go func() {
+		for {
+			select {
+			case data := <-t.input:
+				_, _ = t.shell.Write(data)
+			case <-t.done:
+				return
+			}
+		}
+	}()
+
+	code := t.shell.Wait()
+	close(t.done)
+	select {
+	case <-drained:
+	case <-time.After(drainTime):
+	}
+	_ = t.shell.Close()
+	<-drained
+
+	t.mu.Lock()
+	t.exited, t.ended, t.code = true, time.Now(), code
+	t.wakeAll()
+	t.mu.Unlock()
+}
+
+func (t *Terminal) wakeAll() {
+	for v := range t.viewers {
+		v.wake()
+	}
+}
