@@ -94,6 +94,8 @@
     const done = machineErrorFromProbe(id, { signal: AbortSignal.timeout?.(12_000) }).then(
       (code) => {
         if (probe?.done === done) probe = null;
+        // Overtaken by a newer check or by the machine coming back.
+        else if (code) return;
         // A lookup for "/" that failed while it was away is worth another try.
         if (code === '' && machineErrorCode && id === machineId) homeRedirectFailed = false;
         if (code !== null) machineErrors.set(id, code);
@@ -160,7 +162,11 @@
         machineId: id,
         onEvent: (payload) => {
           if (payload?.machine !== id || payload.event !== 'connection') return;
-          if (!payload.data.online || machineErrorCode) checkMachine();
+          const { online } = payload.data;
+          const checking = probe?.id === id;
+          // A check under way may still say what was true before.
+          if (online) probe = null;
+          if (!online || checking || machineErrorCode) checkMachine();
         },
       }),
     ];
