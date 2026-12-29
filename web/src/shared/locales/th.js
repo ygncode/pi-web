@@ -510,6 +510,7 @@ export default {
   'composer.compacting': 'กำลังบีบอัด…',
   'composer.compactingStatus': 'กำลังบีบอัด',
   'composer.scheduleStartError': 'การเรียกใช้ตามกำหนดการนี้ไม่ได้เริ่มทำงาน: {error}',
+  'composer.sendError': 'pi ไม่ได้รับข้อความล่าสุด: {error}',
   'composer.compactStarted': 'กำลังบีบอัดบริบท…',
   'composer.compactDone': 'บีบอัดบริบทแล้ว',
   'composer.compactDoneWithSizes': 'บีบอัดบริบทแล้ว: {before} → ~{after} โทเค็น',

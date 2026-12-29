@@ -521,6 +521,7 @@ export default {
   'composer.compacting': 'Compaction en cours…',
   'composer.compactingStatus': 'compaction en cours',
   'composer.scheduleStartError': "Cette exécution planifiée n'a pas démarré : {error}",
+  'composer.sendError': "pi n'a pas pris en compte le dernier message : {error}",
   'composer.compactStarted': 'Compaction du contexte…',
   'composer.compactDone': 'Contexte compacté',
   'composer.compactDoneWithSizes': 'Contexte compacté : {before} → ~{after} jetons',
