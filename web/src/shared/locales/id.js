@@ -269,6 +269,20 @@ export default {
   'diff.finishDrafts': 'Simpan atau batalkan draf komentar sebelum mengirim tinjauan Anda.',
   'diff.savedComments': 'Komentar tersimpan ({count})',
   'diff.truncated': 'Diff terlalu besar untuk menampilkan semua berkas yang berubah.',
+  'diff.explainFile': 'Jelaskan berkas',
+  'diff.explainLines': 'Jelaskan baris yang ditandai',
+  'diff.explainHint':
+    'Tandai nomor baris untuk menjelaskan sebagian berkas. Jelaskan mengirim kode ke model.',
+  'diff.explanation': 'Penjelasan',
+  'diff.lineExplanation': 'Penjelasan baris yang ditandai',
+  'diff.explaining': 'Bertanya ke model…',
+  'diff.explainTooLarge':
+    'Terlalu banyak kode untuk dijelaskan sekaligus. Tandai lebih sedikit baris dan coba lagi.',
+  'diff.explainUnavailable': 'Pilihan ini tidak berisi teks, atau berkas mungkin berisi rahasia.',
+  'diff.showExplanation': 'Tampilkan penjelasan',
+  'diff.explainFailed':
+    'Tidak dapat memperoleh penjelasan. Anda dapat mencoba lagi atau mengganti model di Pengaturan.',
+  'diff.explanationStale': 'Diff telah berubah sejak penjelasan ini dibuat.',
   'diff.collapseAll': 'Ciutkan semua',
   'diff.expandAll': 'Bentangkan semua',
   'diff.collapseFile': 'Ciutkan berkas',
@@ -674,6 +688,11 @@ export default {
   'settings.showBtwHint':
     'Sertakan obrolan coretan btw sekali pakai dalam daftar sesi. Disembunyikan secara bawaan.',
 
+  'settings.diffReview': 'Tinjauan diff',
+  'settings.explanationModel': 'Model penjelasan',
+  'settings.explanationModelHint':
+    'Jelaskan hanya mengirim perubahan yang ditampilkan atau baris yang ditandai saat Anda memintanya. Chat Anda tidak pernah dikirim.',
+  'settings.explanationChatModel': 'Model obrolan',
   'settings.sessionTitles': 'Judul Sesi',
   'settings.autoTitle': 'Buat judul otomatis',
   'settings.autoTitleHint': 'Biarkan pi-web menamai sesi secara otomatis dari pesan pertama.',
@@ -743,6 +762,8 @@ export default {
   'settings.notifications': 'Notifikasi',
   'settings.notifyReady': 'Beri tahu saat respons siap',
   'settings.notifyReadyHint': 'Memutar suara dan menampilkan notifikasi saat obrolan selesai.',
+  'settings.notifyAllMachines':
+    'Mencakup semua mesin Anda. Notifikasi dari mesin lain mencantumkan nama mesinnya.',
   'settings.doneSound': 'Suara selesai',
   'settings.doneSoundHint': 'Suara yang diputar saat respons siap.',
 
@@ -875,6 +896,7 @@ export default {
   'shortcuts.scrollBottom': 'Gulir ke bawah',
   'shortcuts.noteOutsideInput': 'Di luar input',
   'shortcuts.noteInsideInput': 'Di dalam input',
+  'shortcuts.noteInSearch': 'Dalam pencarian sesi',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'Buat PR',

@@ -36,6 +36,10 @@ export const KEY_ACTIONS = [
   { id: 'open-shortcuts-help', category: 'general', combo: 'mod+/' },
   { id: 'open-settings', category: 'general', combo: 'mod+,' },
 
+  // Only while the command palette is open. It also takes `mod` with a digit,
+  // see commandDigit().
+  { id: 'add-machine', category: 'palette', combo: 'mod+shift+k' },
+
   // Navigation. The calling handler already excludes editable targets and
   // command modifiers. These match the literal produced key (`j`, `k`, and the
   // shifted `G`/`I`) exactly as the original `e.key === …` checks did, so
@@ -59,6 +63,8 @@ export const KEY_ACTIONS = [
   // (Ctrl+L used to be a second binding for the model selector.)
   { id: 'compact-context', category: 'composer', combo: 'ctrl+l' },
 ];
+
+export const isMac = typeof navigator !== 'undefined' && /mac/i.test(navigator.platform || '');
 
 const ACTIONS_BY_ID = new Map(KEY_ACTIONS.map((a) => [a.id, a]));
 
@@ -116,6 +122,14 @@ export function comboMatchesEvent(combo, event) {
   if (!want.shift && event.shiftKey && shiftChangesMeaning) return false;
   if (want.alt !== Boolean(event.altKey)) return false;
   return String(event.key).toLowerCase() === want.key;
+}
+
+// commandDigit returns 1 to 9 for `mod` with that digit, else 0. Layouts such as
+// AZERTY type a digit only with Shift, so there the position of the key counts.
+export function commandDigit(event) {
+  if (!(event.metaKey || event.ctrlKey) || event.shiftKey || event.altKey) return 0;
+  if (/^[1-9]$/.test(event.key)) return Number(event.key);
+  return Number(/^Digit([1-9])$/.exec(event.code)?.[1] || 0);
 }
 
 // matchesAction reports whether an event triggers the named action under its

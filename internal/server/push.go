@@ -14,6 +14,7 @@ import (
 	webpush "github.com/SherClockHolmes/webpush-go"
 
 	"pi-web/internal/agentdir"
+	"pi-web/internal/machines"
 )
 
 // PushManager owns the VAPID key pair and the set of browser push
@@ -27,6 +28,8 @@ type PushManager struct {
 	storeDir   string
 	subs       map[string]pushSub
 	client     *http.Client
+	// onChange, if set, runs after a browser was added or removed.
+	onChange func()
 }
 
 type pushSub struct {
@@ -125,6 +128,19 @@ func (m *PushManager) saveSubsLocked() {
 	_ = os.WriteFile(m.subsPath(), out, 0600)
 }
 
+// HasSubscriptions reports whether any browser gets notifications.
+func (m *PushManager) HasSubscriptions() bool {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return len(m.subs) > 0
+}
+
+func (m *PushManager) changed() {
+	if m.onChange != nil {
+		m.onChange()
+	}
+}
+
 func (m *PushManager) PublicKey() string {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -168,6 +184,7 @@ func (m *PushManager) handleSubscribe(w http.ResponseWriter, r *http.Request) {
 	m.subs[sub.Endpoint] = sub
 	m.saveSubsLocked()
 	m.mu.Unlock()
+	m.changed()
 	writeJSON(w, 0, map[string]any{"ok": true})
 }
 
@@ -190,6 +207,7 @@ func (m *PushManager) handleUnsubscribe(w http.ResponseWriter, r *http.Request) 
 	delete(m.subs, body.Endpoint)
 	m.saveSubsLocked()
 	m.mu.Unlock()
+	m.changed()
 	writeJSON(w, 0, map[string]any{"ok": true})
 }
 
@@ -212,16 +230,38 @@ func (m *PushManager) NotifyScheduleDone(scheduleName, sessionID string, neverSt
 	if strings.TrimSpace(title) == "" {
 		title = "Scheduled run"
 	}
-	body := "Scheduled run finished"
-	if neverStarted {
-		body = "Scheduled run did not start"
-	}
 	m.notify(map[string]string{
 		"type":      "schedule-done",
 		"sessionId": sessionID,
 		"title":     title,
-		"body":      body,
+		"body":      scheduleDoneBody(neverStarted),
 	})
+}
+
+func scheduleDoneBody(neverStarted bool) string {
+	if neverStarted {
+		return "Scheduled run did not start"
+	}
+	return "Scheduled run finished"
+}
+
+// NotifyMachineDone sends the push for a run that finished on another machine.
+// It has a url and no sessionId, which means a session of this pi-web: a service
+// worker from before this existed then opens the app and not a wrong session.
+func (m *PushManager) NotifyMachineDone(machine machines.Machine, end runEnd) {
+	payload := map[string]string{
+		"type":    "session-done",
+		"machine": machine.ID,
+		"url":     machineSessionURL(machine.ID, end.SessionID),
+		"title":   "pi session",
+		"body":    "Response ready on " + machine.Name,
+	}
+	if end.Schedule != "" {
+		payload["type"] = "schedule-done"
+		payload["title"] = end.Schedule
+		payload["body"] = scheduleDoneBody(end.NeverStarted) + " on " + machine.Name
+	}
+	m.notify(payload)
 }
 
 // notify marshals payload and sends it to every registered subscription. Failed
@@ -277,5 +317,6 @@ func (m *PushManager) notify(payload map[string]string) {
 		}
 		m.saveSubsLocked()
 		m.mu.Unlock()
+		m.changed()
 	}
 }

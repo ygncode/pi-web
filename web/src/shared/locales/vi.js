@@ -268,6 +268,21 @@ export default {
   'diff.finishDrafts': 'Hãy lưu hoặc hủy các bình luận nháp trước khi gửi đánh giá.',
   'diff.savedComments': 'Bình luận đã lưu ({count})',
   'diff.truncated': 'Diff quá lớn để hiển thị mọi tập tin đã thay đổi.',
+  'diff.explainFile': 'Giải thích tập tin',
+  'diff.explainLines': 'Giải thích các dòng đã đánh dấu',
+  'diff.explainHint':
+    'Đánh dấu số dòng để giải thích một phần của tập tin. Chức năng Giải thích sẽ gửi mã đến mô hình.',
+  'diff.explanation': 'Giải thích',
+  'diff.lineExplanation': 'Giải thích về các dòng đã đánh dấu',
+  'diff.explaining': 'Đang hỏi mô hình…',
+  'diff.explainTooLarge':
+    'Quá nhiều mã để giải thích cùng lúc. Hãy đánh dấu ít dòng hơn và thử lại.',
+  'diff.explainUnavailable':
+    'Phần đã chọn không có văn bản, hoặc tập tin có thể chứa thông tin bí mật.',
+  'diff.showExplanation': 'Hiện giải thích',
+  'diff.explainFailed':
+    'Không thể nhận được giải thích. Bạn có thể thử lại hoặc đổi mô hình trong Cài đặt.',
+  'diff.explanationStale': 'Diff đã thay đổi kể từ khi giải thích này được tạo.',
   'diff.collapseAll': 'Thu gọn tất cả',
   'diff.expandAll': 'Mở rộng tất cả',
   'diff.collapseFile': 'Thu gọn tập tin',
@@ -669,6 +684,11 @@ export default {
   'settings.showBtwHint':
     'Bao gồm các trò chuyện nháp btw dùng một lần trong danh sách phiên. Ẩn theo mặc định.',
 
+  'settings.diffReview': 'Đánh giá diff',
+  'settings.explanationModel': 'Mô hình giải thích',
+  'settings.explanationModelHint':
+    'Tính năng giải thích chỉ gửi những thay đổi đang hiển thị hoặc các dòng được đánh dấu khi bạn yêu cầu. Tính năng này không bao giờ gửi cuộc trò chuyện của bạn.',
+  'settings.explanationChatModel': 'Mô hình trò chuyện',
   'settings.sessionTitles': 'Tiêu đề phiên',
   'settings.autoTitle': 'Tự động tạo tiêu đề',
   'settings.autoTitleHint': 'Để pi-web tự đặt tên phiên từ tin nhắn đầu tiên.',
@@ -738,6 +758,8 @@ export default {
   'settings.notifications': 'Thông báo',
   'settings.notifyReady': 'Thông báo khi phản hồi sẵn sàng',
   'settings.notifyReadyHint': 'Phát âm thanh và hiển thị thông báo khi trò chuyện hoàn tất.',
+  'settings.notifyAllMachines':
+    'Áp dụng cho tất cả các máy của bạn. Thông báo từ các máy khác sẽ ghi rõ tên máy.',
   'settings.doneSound': 'Âm thanh hoàn tất',
   'settings.doneSoundHint': 'Âm thanh phát khi phản hồi sẵn sàng.',
 
@@ -868,6 +890,7 @@ export default {
   'shortcuts.scrollBottom': 'Cuộn xuống cuối',
   'shortcuts.noteOutsideInput': 'Ngoài ô nhập',
   'shortcuts.noteInsideInput': 'Trong ô nhập',
+  'shortcuts.noteInSearch': 'Trong tìm kiếm phiên',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'Tạo PR',

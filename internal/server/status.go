@@ -120,17 +120,22 @@ func (s *Server) recomputeAndBroadcastStatus(sessionID string) {
 	}
 }
 
+// notifyResponseDone tells this pi-web's subscribed browsers, and its hubs, also
+// from a headless pi-web, which has no push itself.
 func (s *Server) notifyResponseDone(sessionID string) {
-	if s.push == nil || s.disableBackgroundJobs {
+	if s.disableBackgroundJobs {
 		return
 	}
 	if name, ok := s.scheduleNameForSession(sessionID); ok {
 		s.startTask(func(context.Context) {
-			s.push.NotifyScheduleDone(name, sessionID, s.scheduleStartError(sessionID) != "")
+			neverStarted := s.scheduleStartError(sessionID) != ""
+			s.runEnds.add(runEnd{SessionID: sessionID, Schedule: name, NeverStarted: neverStarted})
+			s.push.NotifyScheduleDone(name, sessionID, neverStarted)
 		})
 		return
 	}
 	s.startTask(func(context.Context) {
+		s.runEnds.add(runEnd{SessionID: sessionID})
 		s.push.NotifyDone(sessionID)
 	})
 }

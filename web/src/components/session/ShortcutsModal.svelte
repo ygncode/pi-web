@@ -3,13 +3,11 @@
   // inside <FullScreenSheet> with reactive search filtering. Display-only
   // (no callbacks); opened via the bindable `open` prop.
   import { t } from '../../shared/i18n.js';
+  import { isMac } from '../../shared/keybindings.js';
+  import { hasSeveralMachines } from '../machines/machine-entries.js';
   import FullScreenSheet from './FullScreenSheet.svelte';
 
   let { open = $bindable(false) } = $props();
-
-  const isMac =
-    typeof navigator !== 'undefined' &&
-    (navigator.platform || '').toUpperCase().indexOf('MAC') >= 0;
 
   // Built once at init so labels reflect the active locale (fixed per page load).
   const groups = [
@@ -17,6 +15,20 @@
       category: t('shortcuts.catGeneral'),
       items: [
         { desc: t('shortcuts.searchSessions'), keys: ['⌘', 'K'], keysWin: ['Ctrl', 'K'] },
+        {
+          desc: t('machines.switch'),
+          keys: ['⌘', '1–9'],
+          keysWin: ['Ctrl', '1–9'],
+          note: t('shortcuts.noteInSearch'),
+          needsMachines: true,
+        },
+        {
+          desc: t('machines.add'),
+          keys: ['⌘', '⇧', 'K'],
+          keysWin: ['Ctrl', 'Shift', 'K'],
+          note: t('shortcuts.noteInSearch'),
+          needsMachines: true,
+        },
         { desc: t('shortcuts.toggleSidebar'), keys: ['⌘', 'B'], keysWin: ['Ctrl', 'B'] },
         { desc: t('shortcuts.newSession'), keys: ['⌘', 'T'], keysWin: ['Ctrl', 'T'] },
         {
@@ -90,7 +102,9 @@
       .map((cat) => ({
         ...cat,
         items: cat.items.filter(
-          (item) => item.desc.toLowerCase().includes(q) || cat.category.toLowerCase().includes(q),
+          (item) =>
+            (!item.needsMachines || hasSeveralMachines()) &&
+            (item.desc.toLowerCase().includes(q) || cat.category.toLowerCase().includes(q)),
         ),
       }))
       .filter((cat) => cat.items.length > 0);

@@ -44,6 +44,7 @@ func (s *Server) handleMachines(w http.ResponseWriter, r *http.Request) {
 			writeMachineError(w, err)
 			return
 		}
+		s.machinePushesChanged()
 		writeJSON(w, 0, map[string]any{"ok": true})
 	default:
 		w.Header().Set("Allow", "GET, POST, DELETE")
@@ -83,6 +84,7 @@ func (s *Server) saveMachine(w http.ResponseWriter, r *http.Request) {
 		writeMachineError(w, err)
 		return
 	}
+	s.machinePushesChanged()
 	writeJSON(w, 0, map[string]string{"id": saved.ID, "name": saved.Name, "url": saved.URL})
 }
 

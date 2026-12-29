@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { tick } from 'svelte';
 import { cleanup, render, screen, fireEvent } from '@testing-library/svelte';
 import CommandPalette, { normalizePaletteSession } from './CommandPalette.svelte';
 import { SessionIndex } from '../../index/session-index.svelte.js';
 import { loadedIndex, row } from '../../index/session-index.test-helpers.js';
+import { addMachineSheet } from '../../shared/machines-store.svelte.js';
 import { otherMachines, showAllMachines } from '../../index/other-machines.svelte.js';
 import {
   jsonResponse,
@@ -97,6 +99,132 @@ describe('CommandPalette', () => {
     const { container } = render(CommandPalette);
     expect(container.querySelector('[data-new-session-btn]')).toBeTruthy();
     expect(container.querySelector('[data-import-session-btn]')).toBeNull();
+  });
+});
+
+describe('CommandPalette machine shortcuts', () => {
+  const names = ['pirc', 'personal-mac', ...Array.from({ length: 8 }, (_, i) => `box-${i}`)];
+  const machines = names.map((name) => ({ ...pirc, id: name, name }));
+  const hintsShown = () => !!document.querySelector('.palette-machines--keys');
+  const row = (id) => document.querySelector(`[data-palette-machine="${id}"]`);
+  const ctrlDown = () => fireEvent.keyDown(window, { key: 'Control', ctrlKey: true });
+  const wait = async (ms) => {
+    vi.advanceTimersByTime(ms);
+    await tick();
+  };
+
+  beforeEach(async () => {
+    vi.useFakeTimers();
+    setMachines(machines);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => jsonResponse({ self: { name: 'mini' }, machines })),
+    );
+    const { index } = await loadedIndex({ sessions: [] });
+    render(CommandPalette, { index });
+    await openSessionPalette();
+  });
+
+  afterEach(() => {
+    addMachineSheet.open = false;
+    resetMachines();
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
+
+  it('shows the keys after a short hold, until the key is released', async () => {
+    await ctrlDown();
+    await wait(399);
+    expect(hintsShown()).toBe(false);
+    await wait(1);
+    expect(hintsShown()).toBe(true);
+    await fireEvent.keyUp(window, { key: 'Control' });
+    expect(hintsShown()).toBe(false);
+  });
+
+  it('shows no keys after a short press', async () => {
+    await ctrlDown();
+    await wait(200);
+    await fireEvent.keyUp(window, { key: 'Control' });
+    await wait(1000);
+    expect(hintsShown()).toBe(false);
+  });
+
+  it('hides the keys when the window loses focus', async () => {
+    await ctrlDown();
+    await wait(400);
+    expect(hintsShown()).toBe(true);
+    await fireEvent.blur(window);
+    expect(hintsShown()).toBe(false);
+  });
+
+  it('hides the keys with the palette, and shows them when it opens with the key held', async () => {
+    await ctrlDown();
+    await wait(400);
+    await fireEvent.keyDown(window, { key: 'Escape', ctrlKey: true });
+    await openSessionPalette();
+    expect(hintsShown()).toBe(false);
+    await wait(400);
+    expect(hintsShown()).toBe(true);
+  });
+
+  it('gives the first nine machines a key, and announces it', () => {
+    expect(row('pirc').getAttribute('aria-keyshortcuts')).toBe('Control+1');
+    expect(row('box-6').getAttribute('aria-keyshortcuts')).toBe('Control+9');
+    expect(row('box-7').hasAttribute('aria-keyshortcuts')).toBe(false);
+    expect(row('box-7').querySelector('kbd')).toBeNull();
+  });
+
+  it('switches once to the machine with that number, without waiting for the hint', async () => {
+    const clicked = vi.fn((event) => event.preventDefault());
+    row('personal-mac').addEventListener('click', clicked);
+    const press = { key: '2', ctrlKey: true };
+    expect(await fireEvent.keyDown(window, press)).toBe(false);
+    expect(document.querySelector('#sessionPalette.open')).toBeNull();
+    // Unhandled, the repeats would switch the browser's tab.
+    cleanup();
+    expect(await fireEvent.keyDown(window, { ...press, repeat: true })).toBe(false);
+    expect(clicked).toHaveBeenCalledTimes(1);
+    expect(await fireEvent.keyDown(window, press)).toBe(true);
+    expect(await fireEvent.keyDown(window, { ...press, repeat: true })).toBe(true);
+  });
+
+  it('counts the machines the search left over', async () => {
+    const clicked = vi.fn((event) => event.preventDefault());
+    row('personal-mac').addEventListener('click', clicked);
+    await fireEvent.input(document.getElementById('session-palette-search'), {
+      target: { value: 'personal' },
+    });
+    expect(await fireEvent.keyDown(window, { key: '2', ctrlKey: true })).toBe(true);
+    await fireEvent.keyDown(window, { key: '1', ctrlKey: true });
+    expect(clicked).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves the keys for editing text alone', async () => {
+    for (const key of ['a', 'c', 'v', 'x', 'z', 'ArrowLeft']) {
+      expect(await fireEvent.keyDown(window, { key, ctrlKey: true })).toBe(true);
+    }
+  });
+
+  it('opens Add machine by its key, only while the palette is open', async () => {
+    const press = { key: 'K', ctrlKey: true, shiftKey: true };
+    expect(
+      document.querySelector('[data-palette-add-machine]').getAttribute('aria-keyshortcuts'),
+    ).toBe('Control+Shift+K');
+    await fireEvent.keyDown(window, press);
+    expect(addMachineSheet.open).toBe(true);
+    expect(document.querySelector('#sessionPalette.open')).toBeNull();
+    addMachineSheet.open = false;
+    await fireEvent.keyDown(window, press);
+    expect(addMachineSheet.open).toBe(false);
+  });
+
+  it('has nothing about machines before one is added', async () => {
+    setMachines([]);
+    await tick();
+    expect(document.querySelector('[data-palette-add-machine]')).toBeNull();
+    await fireEvent.keyDown(window, { key: 'K', ctrlKey: true, shiftKey: true });
+    expect(addMachineSheet.open).toBe(false);
   });
 });
 

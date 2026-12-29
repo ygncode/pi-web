@@ -29,7 +29,7 @@
   } from './machine-entries.js';
 
   let open = $state(false);
-  let position = $state('');
+  let maxHeight = $state(0);
   let buttonEl = $state(null);
   let menuEl = $state(null);
 
@@ -44,16 +44,10 @@
     refreshMachines();
     // So that the sidebar is not empty when one of them is chosen.
     for (const entry of entries) loadMachineList(entry);
-    position = 'top:0;left:0';
+    const sidebarTop = buttonEl.closest('#sidebar')?.getBoundingClientRect().top || 0;
+    maxHeight = buttonEl.parentElement.getBoundingClientRect().top - sidebarTop - 12;
     open = true;
     await tick();
-    const rect = buttonEl.getBoundingClientRect();
-    // The drawer has a transform, so there a fixed menu is placed from its corner.
-    const origin = menuEl.getBoundingClientRect();
-    const left = Math.max(8, Math.min(rect.left, window.innerWidth - menuEl.offsetWidth - 8));
-    const spaceAbove = rect.top - 12;
-    const top = rect.top - 4 - Math.min(menuEl.offsetHeight, spaceAbove);
-    position = `top:${top - origin.top}px;left:${left - origin.left}px;max-height:${spaceAbove}px`;
     (
       menuEl.querySelector('[aria-checked="true"]') || menuEl.querySelector('[role^="menuitem"]')
     ).focus();
@@ -150,8 +144,10 @@
       >{#if checked}{@html icon(Check, { size: 14 })}{/if}</span
     >
     <span class="machine-dot" data-status={entry.status}></span>
-    <span class="machine-menu-name">{entry.name}</span>
-    <span class="machine-menu-status">{machineStatusLabel(entry.status)}</span>
+    <span class="machine-menu-text">
+      <span class="machine-menu-name">{entry.name}</span>
+      <span class="machine-menu-status">{machineStatusLabel(entry.status)}</span>
+    </span>
   </a>
 {/snippet}
 
@@ -181,7 +177,7 @@
       tabindex="-1"
       aria-label={t('machines.switch')}
       bind:this={menuEl}
-      style={position}
+      style:max-height={`${maxHeight}px`}
       onkeydown={onMenuKeydown}
     >
       <button

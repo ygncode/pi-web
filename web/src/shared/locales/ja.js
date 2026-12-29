@@ -271,6 +271,21 @@ export default {
     'レビューを送信する前に、下書きのコメントを保存するかキャンセルしてください。',
   'diff.savedComments': '保存済みのコメント ({count})',
   'diff.truncated': '差分が大きすぎるため、変更されたファイルをすべて表示できません。',
+  'diff.explainFile': 'ファイルを説明',
+  'diff.explainLines': '選択した行を説明',
+  'diff.explainHint':
+    '行番号を選択すると、ファイルの一部だけを説明できます。「説明」を使うとコードがモデルに送信されます。',
+  'diff.explanation': '説明',
+  'diff.lineExplanation': '選択した行の説明',
+  'diff.explaining': 'モデルに問い合わせ中…',
+  'diff.explainTooLarge':
+    '一度に説明するにはコードが多すぎます。選択する行を減らして、もう一度お試しください。',
+  'diff.explainUnavailable':
+    '選択範囲にテキストがないか、ファイルに機密情報が含まれている可能性があります。',
+  'diff.showExplanation': '説明を表示',
+  'diff.explainFailed':
+    '説明を取得できませんでした。もう一度試すか、設定でモデルを変更してください。',
+  'diff.explanationStale': 'この説明の作成後に差分が変更されました。',
   'diff.collapseAll': 'すべて折りたたむ',
   'diff.expandAll': 'すべて展開',
   'diff.collapseFile': 'ファイルを折りたたむ',
@@ -677,6 +692,11 @@ export default {
   'settings.showBtwHint':
     '使い捨ての btw メモチャットをセッション一覧に含めます。既定では非表示です。',
 
+  'settings.diffReview': '差分レビュー',
+  'settings.explanationModel': '説明用モデル',
+  'settings.explanationModelHint':
+    '「説明」は、あなたが求めたときに、表示中の変更またはマークした行だけを送信します。チャットが送信されることはありません。',
+  'settings.explanationChatModel': 'チャットモデル',
   'settings.sessionTitles': 'セッションのタイトル',
   'settings.autoTitle': 'タイトルを自動生成',
   'settings.autoTitleHint': '最初のメッセージから pi-web に自動でセッションを命名させます。',
@@ -747,6 +767,8 @@ export default {
   'settings.notifications': '通知',
   'settings.notifyReady': '応答が準備できたら通知',
   'settings.notifyReadyHint': 'チャットが完了すると音を鳴らし、通知を表示します。',
+  'settings.notifyAllMachines':
+    'すべてのマシンが対象です。ほかのマシンからの通知には、そのマシン名が表示されます。',
   'settings.doneSound': '完了音',
   'settings.doneSoundHint': '応答が準備できたときに鳴る音。',
 
@@ -877,6 +899,7 @@ export default {
   'shortcuts.scrollBottom': '一番下にスクロール',
   'shortcuts.noteOutsideInput': '入力欄の外',
   'shortcuts.noteInsideInput': '入力欄の中',
+  'shortcuts.noteInSearch': 'セッション検索内',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'PR を作成',

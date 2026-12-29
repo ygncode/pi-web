@@ -268,6 +268,18 @@ export default {
   'diff.finishDrafts': 'บันทึกหรือยกเลิกความคิดเห็นฉบับร่างก่อนส่งการรีวิว',
   'diff.savedComments': 'ความคิดเห็นที่บันทึกแล้ว ({count})',
   'diff.truncated': 'Diff มีขนาดใหญ่เกินกว่าจะแสดงไฟล์ที่เปลี่ยนแปลงได้ทั้งหมด',
+  'diff.explainFile': 'อธิบายไฟล์',
+  'diff.explainLines': 'อธิบายบรรทัดที่เลือก',
+  'diff.explainHint': 'เลือกหมายเลขบรรทัดเพื่ออธิบายบางส่วนของไฟล์ การอธิบายจะส่งโค้ดไปยังโมเดล',
+  'diff.explanation': 'คำอธิบาย',
+  'diff.lineExplanation': 'คำอธิบายของบรรทัดที่เลือก',
+  'diff.explaining': 'กำลังถามโมเดล…',
+  'diff.explainTooLarge':
+    'โค้ดมากเกินกว่าจะอธิบายได้ในครั้งเดียว โปรดเลือกจำนวนบรรทัดให้น้อยลงแล้วลองอีกครั้ง',
+  'diff.explainUnavailable': 'ส่วนที่เลือกไม่มีข้อความ หรือไฟล์อาจมีข้อมูลลับ',
+  'diff.showExplanation': 'แสดงคำอธิบาย',
+  'diff.explainFailed': 'ไม่สามารถรับคำอธิบายได้ คุณสามารถลองอีกครั้งหรือเปลี่ยนโมเดลในการตั้งค่า',
+  'diff.explanationStale': 'Diff มีการเปลี่ยนแปลงหลังจากสร้างคำอธิบายนี้',
   'diff.collapseAll': 'ยุบทั้งหมด',
   'diff.expandAll': 'ขยายทั้งหมด',
   'diff.collapseFile': 'ยุบไฟล์',
@@ -661,6 +673,11 @@ export default {
   'settings.showBtw': 'แสดงแชท btw ในรายการ',
   'settings.showBtwHint': 'รวมแชททด btw ที่ใช้แล้วทิ้งไว้ในรายการเซสชัน ซ่อนไว้ตามค่าเริ่มต้น',
 
+  'settings.diffReview': 'การรีวิว diff',
+  'settings.explanationModel': 'โมเดลสำหรับคำอธิบาย',
+  'settings.explanationModelHint':
+    'ฟีเจอร์อธิบายจะส่งเฉพาะการเปลี่ยนแปลงที่แสดงอยู่หรือบรรทัดที่ทำเครื่องหมายไว้เมื่อคุณสั่งเท่านั้น และจะไม่ส่งแชทของคุณเด็ดขาด',
+  'settings.explanationChatModel': 'โมเดลแชต',
   'settings.sessionTitles': 'ชื่อเซสชัน',
   'settings.autoTitle': 'สร้างชื่ออัตโนมัติ',
   'settings.autoTitleHint': 'ให้ pi-web ตั้งชื่อเซสชันโดยอัตโนมัติจากข้อความแรก',
@@ -729,6 +746,8 @@ export default {
   'settings.notifications': 'การแจ้งเตือน',
   'settings.notifyReady': 'แจ้งเตือนเมื่อการตอบพร้อม',
   'settings.notifyReadyHint': 'เล่นเสียงและแสดงการแจ้งเตือนเมื่อแชทเสร็จ',
+  'settings.notifyAllMachines':
+    'ครอบคลุมทุกเครื่องของคุณ การแจ้งเตือนจากเครื่องอื่นจะระบุชื่อเครื่อง',
   'settings.doneSound': 'เสียงเสร็จสิ้น',
   'settings.doneSoundHint': 'เสียงที่เล่นเมื่อการตอบพร้อม',
 
@@ -857,6 +876,7 @@ export default {
   'shortcuts.scrollBottom': 'เลื่อนไปล่างสุด',
   'shortcuts.noteOutsideInput': 'นอกช่องป้อน',
   'shortcuts.noteInsideInput': 'ในช่องป้อน',
+  'shortcuts.noteInSearch': 'ในการค้นหาเซสชัน',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'สร้าง PR',

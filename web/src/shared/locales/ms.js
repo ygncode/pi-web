@@ -268,6 +268,21 @@ export default {
   'diff.finishDrafts': 'Simpan atau batalkan draf komen sebelum menghantar semakan anda.',
   'diff.savedComments': 'Komen yang disimpan ({count})',
   'diff.truncated': 'Diff terlalu besar untuk memaparkan setiap fail yang diubah.',
+  'diff.explainFile': 'Terangkan fail',
+  'diff.explainLines': 'Terangkan baris yang ditanda',
+  'diff.explainHint':
+    'Tandakan nombor baris untuk menerangkan sebahagian fail. Terangkan menghantar kod kepada model.',
+  'diff.explanation': 'Penerangan',
+  'diff.lineExplanation': 'Penerangan baris yang ditanda',
+  'diff.explaining': 'Bertanya kepada model…',
+  'diff.explainTooLarge':
+    'Terlalu banyak kod untuk diterangkan sekali gus. Tandakan lebih sedikit baris dan cuba lagi.',
+  'diff.explainUnavailable':
+    'Pilihan ini tidak mempunyai teks, atau fail mungkin mengandungi rahsia.',
+  'diff.showExplanation': 'Tunjukkan penerangan',
+  'diff.explainFailed':
+    'Tidak dapat memperoleh penerangan. Anda boleh cuba lagi atau menukar model dalam Tetapan.',
+  'diff.explanationStale': 'Diff telah berubah sejak penerangan ini dibuat.',
   'diff.collapseAll': 'Runtuhkan semua',
   'diff.expandAll': 'Kembangkan semua',
   'diff.collapseFile': 'Runtuhkan fail',
@@ -674,6 +689,11 @@ export default {
   'settings.showBtwHint':
     'Sertakan sembang conteng btw sekali guna dalam senarai sesi. Disembunyikan secara lalai.',
 
+  'settings.diffReview': 'Semakan diff',
+  'settings.explanationModel': 'Model penerangan',
+  'settings.explanationModelHint':
+    'Penjelasan hanya menghantar perubahan yang dipaparkan atau baris yang ditanda apabila anda memintanya. Ia tidak sekali-kali menghantar sembang anda.',
+  'settings.explanationChatModel': 'Model sembang',
   'settings.sessionTitles': 'Tajuk Sesi',
   'settings.autoTitle': 'Jana tajuk secara automatik',
   'settings.autoTitleHint':
@@ -746,6 +766,8 @@ export default {
   'settings.notifyReady': 'Beritahu apabila respons sedia',
   'settings.notifyReadyHint':
     'Memainkan bunyi dan menunjukkan pemberitahuan apabila sembang selesai.',
+  'settings.notifyAllMachines':
+    'Meliputi semua mesin anda. Pemberitahuan daripada mesin lain menyatakan nama mesin tersebut.',
   'settings.doneSound': 'Bunyi selesai',
   'settings.doneSoundHint': 'Bunyi yang dimainkan apabila respons sedia.',
 
@@ -876,6 +898,7 @@ export default {
   'shortcuts.scrollBottom': 'Tatal ke bawah sekali',
   'shortcuts.noteOutsideInput': 'Di luar input',
   'shortcuts.noteInsideInput': 'Di dalam input',
+  'shortcuts.noteInSearch': 'Dalam carian sesi',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'Cipta PR',

@@ -49,13 +49,17 @@ export function showDoneNotification({
   windowImpl = window,
   documentImpl = document,
   title = 'pi session',
-  body = 'Response ready',
+  machineId = '',
+  machineName = machineId,
 } = {}) {
   try {
     const N = windowImpl.Notification;
     if (!N || N.permission !== 'granted') return;
     if (!documentImpl.hidden) return;
-    const n = new N(title, { body, icon: '/icon.svg', tag: 'pi-session-done' });
+    // The same text and tag as the push for this run, which then replaces this one.
+    const body = machineId ? `Response ready on ${machineName}` : 'Response ready';
+    const tag = machineId ? `pi-session-done-${machineId}` : 'pi-session-done';
+    const n = new N(title, { body, icon: '/icon.svg', tag });
     n.onclick = () => {
       try {
         windowImpl.focus();
@@ -203,10 +207,12 @@ export function notifyDone({
   windowImpl = window,
   documentImpl = document,
   storage = globalThis.localStorage,
+  machineId = '',
+  machineName = machineId,
 } = {}) {
   if (!isDoneNotifyEnabled({ storage })) return;
   playDoneSound({ windowImpl, storage });
-  showDoneNotification({ windowImpl, documentImpl });
+  showDoneNotification({ windowImpl, documentImpl, machineId, machineName });
   // Badge only when the user isn't watching this session — covers background
   // tabs, minimized windows, and other apps in front. Cleared on
   // visibilitychange/focus via setupAppBadgeClearing.
