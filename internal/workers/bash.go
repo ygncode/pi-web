@@ -98,7 +98,7 @@ func (m *Manager) runBash(ctx context.Context, sessionID, sessionPath string, co
 		command.State = state
 		command.FinishedAt = time.Now().UnixMilli()
 		if err != nil {
-			command.Error = err.Error()
+			command.Error = ForBrowser(err)
 		}
 		return command
 	}

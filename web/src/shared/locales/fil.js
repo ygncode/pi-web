@@ -521,6 +521,7 @@ export default {
   'composer.compacting': 'Ini-compact…',
   'composer.compactingStatus': 'ini-compact',
   'composer.scheduleStartError': 'Hindi nagsimula ang naka-iskedyul na takbong ito: {error}',
+  'composer.sendError': 'Hindi tinanggap ng pi ang huling mensahe: {error}',
   'composer.compactStarted': 'Ini-compact ang konteksto…',
   'composer.compactDone': 'Na-compact na ang konteksto',
   'composer.compactDoneWithSizes': 'Na-compact na ang konteksto: {before} → ~{after} token',
