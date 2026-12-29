@@ -92,7 +92,7 @@ Unsent text, images and quotes of the composer, and the text of the btw window, 
 - **Clean-up:** drafts go when their session is deleted in this browser or their machine is removed from the hub. When the app starts, those older than 30 days and all but the 50 newest are deleted. A session deleted elsewhere leaves its draft until then.
 - **Blocked storage** causes no error; drafts then last as long as the page.
 
-`/` opens the latest session, which may not be the one with the draft. The draft waits in its own session.
+A fresh start opens the session last used on this device (see [Starting the app](#starting-the-app)), so usually the one with the draft. Any other draft waits in its own session.
 
 ## First-session onboarding
 

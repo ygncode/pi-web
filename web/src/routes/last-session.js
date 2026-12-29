@@ -30,14 +30,18 @@ export async function rememberLastSession(machineId, sessionId) {
   }
 }
 
-// Null when there is none. The app waits for this, so a database that never
+// Null when there is none, or one that makes no sense. The app waits for this, so a database that never
 // answers must not hold it up for long.
 export async function readLastSession() {
   const reading = openDatabase().then(
     (db) =>
       new Promise((resolve, reject) => {
         const request = db.transaction('last').objectStore('last').get('last');
-        request.onsuccess = () => resolve(request.result || null);
+        request.onsuccess = () => {
+          const { machineId, sessionId } = request.result || {};
+          const isValid = typeof machineId === 'string' && typeof sessionId === 'string';
+          resolve(isValid ? { machineId, sessionId } : null);
+        };
         request.onerror = () => reject(request.error);
       }),
   );
