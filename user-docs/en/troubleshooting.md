@@ -34,9 +34,9 @@ You opened pi-web through Tailscale or a proxy, but it has no token. In pi on th
 
 pi-web runs without a token, and you opened it by a name it does not know, such as `mini.lan`. With `--insecure`, use the IP address of the computer. Without it, open `http://localhost:31415` on the computer itself. To use any name, set a token, as described above.
 
-## The model list, commands or git do not work behind a proxy
+## Behind a proxy, messages are not sent
 
-Your proxy has to pass on the address it was called by: the `Host` header, with the port. In nginx, that is `proxy_set_header Host $http_host;`.
+pi-web opens, but it refuses the token you enter, messages, `!` commands, new sessions and changed settings. The model list and git can fail too. Your proxy has to pass on the address it was called by: the `Host` header, with the port. In nginx, that is `proxy_set_header Host $http_host;`.
 
 ## A cat covers the page
 
