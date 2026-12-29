@@ -462,8 +462,7 @@ test.describe("a killed app and text that starts with !", () => {
       .locator("#pi-chat-images")
       .setInputFiles({ name: "dot.png", mimeType: "image/png", buffer: PNG });
     await draft(page).fill("typed meanwhile");
-    // Lost, not refused.
-    await page.unrouteAll({ behavior: "ignoreErrors" });
+    // The page breaks the held request off, so it is lost, not refused.
     await page.reload();
     await expect(draft(page)).toHaveValue(/!echo again/);
     await expect(draft(page)).toHaveValue(/typed meanwhile/);
