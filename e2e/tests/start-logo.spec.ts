@@ -37,9 +37,10 @@ test.beforeEach(async ({ page }, testInfo) => {
 test.afterEach(() => removeServer(server));
 
 const logo = (page: Page) => page.locator("#start-logo");
-const holdApp = (page: Page, what?: "failure") =>
-  hold(page, (request) => /\/assets\/app-/.test(request.url()), what);
-const holdSession = (page: Page) => hold(page, (request) => request.url().includes("/api/session?"));
+const holdApp = (page: Page) =>
+  hold(page, (request) => /\/assets\/app-/.test(request.url()));
+const holdSession = (page: Page, id = "") =>
+  hold(page, (request) => request.url().includes(`/api/session?id=${id}`));
 const open = (page: Page, id = "first") =>
   page.goto(`${server.baseURL}/session?id=${id}.jsonl`, { waitUntil: "commit" });
 const themeColor = (page: Page) =>
@@ -120,22 +121,27 @@ test("stands still with reduced motion", async ({ page }) => {
 });
 
 test("says so when the app cannot be loaded, and tries again", async ({ page }) => {
-  const app = await holdApp(page, "failure");
+  // Every request: after a failed preload the browser asks once more.
+  await page.route(/\/assets\/app-/, (route) => route.abort());
   await open(page);
-  await app.release();
   await expect(logo(page).getByRole("alert")).toContainText("pi-web could not start");
+  await page.unroute(/\/assets\/app-/);
   await logo(page).getByRole("button", { name: "Try again" }).click();
   await expect(page.locator("#messages")).toContainText("The first session");
   await expect(logo(page)).toHaveCount(0);
 });
 
-test("says it in the language of the last start", async ({ page }) => {
+test("says it in the language of the last start", async ({ page, browser }) => {
   await api(server, TOKEN, "/api/settings", { body: { settings: { "pi-web:v1:locale": "de" } } });
   await open(page);
   await expect(page.locator("#messages")).toContainText("The first session");
-  await page.route(/\/assets\/app-/, (route) => route.abort());
-  await page.reload({ waitUntil: "commit" });
-  await expect(logo(page).getByRole("alert")).toContainText("konnte nicht gestartet werden");
+  // The same device without its cache, from which WebKit would take the app.
+  const storageState = await page.context().storageState();
+  const later = await (await browser.newContext({ storageState })).newPage();
+  await later.route(/\/assets\/app-/, (route) => route.abort());
+  await open(later);
+  await expect(logo(later).getByRole("alert")).toContainText("konnte nicht gestartet werden");
+  await later.context().close();
 });
 
 test("says so when the start takes long", async ({ page }) => {
@@ -143,7 +149,7 @@ test("says so when the start takes long", async ({ page }) => {
   await page.route(/\/assets\/app-/, () => {});
   await open(page);
   await expect(logo(page).locator(".start-logo-mark")).toBeVisible();
-  await expect(logo(page).getByRole("alert")).toBeEmpty();
+  await expect(logo(page).locator(".start-logo-message")).toBeEmpty();
   await page.clock.fastForward(10_000);
   await expect(logo(page).getByRole("alert")).toContainText("This takes longer than usual");
 });
@@ -198,8 +204,10 @@ test("leaves when there is no session yet", async ({ page }, testInfo) => {
 
 test("does not come back when the session changes", async ({ page }) => {
   await open(page);
+  await expect(page.locator("#messages")).toContainText("The first session");
   await expect(logo(page)).toHaveCount(0);
-  const session = await holdSession(page);
+  // Not any session: the open one may be refreshed meanwhile.
+  const session = await holdSession(page, "second");
   await page.evaluate(() => history.pushState({}, "", "/session?id=second.jsonl"));
   await expect(page.locator(".session-loading")).toHaveCSS("opacity", "1");
   await expect(logo(page)).toHaveCount(0);
