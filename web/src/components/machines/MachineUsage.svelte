@@ -8,13 +8,15 @@
   // Longer than a refresh takes, shorter than a request may wait for its answer.
   const MAX_AGE_MS = 4000;
 
-  // `unanswered` has the machines that gave no numbers since the palette opened.
+  // `unanswered` has the machines that gave no numbers since the palette opened, or
+  // gave them too slowly: they would come and go.
   // They are not asked again, also when a search hid their row in between.
   let { machine, descriptionId, unanswered } = $props();
 
   let usage = $state(null);
   let description = $state('');
   let descriptionEl;
+  let stop = () => {};
 
   function show(latest) {
     if (document.hidden) latest = null; // it would be old when the page is seen again
@@ -27,20 +29,21 @@
       description = `${t('usage.title', { name: machine.name })}: ${percent(latest.cpuPercent)}, ${percent(latest.memoryPercent)}`;
   }
 
+  function giveUp() {
+    show(null);
+    unanswered.add(machine.id);
+    stop();
+  }
+
   $effect(() => {
     if (!usage) return;
-    const timer = setTimeout(() => show(null), MAX_AGE_MS);
+    const timer = setTimeout(giveUp, MAX_AGE_MS);
     return () => clearTimeout(timer);
   });
 
   onMount(() => {
     if (unanswered.has(machine.id)) return;
-    const stop = pollSystemUsage(machine.id, (latest) => {
-      show(latest);
-      if (latest) return;
-      unanswered.add(machine.id);
-      stop();
-    });
+    stop = pollSystemUsage(machine.id, (latest) => (latest ? show(latest) : giveUp()));
     return stop;
   });
 </script>

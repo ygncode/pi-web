@@ -325,6 +325,27 @@ describe('CommandPalette CPU and memory use', () => {
     expect(description('pirc')).toBe('');
   });
 
+  it('does not switch between numbers and Ready for a slow machine', async () => {
+    reply.pirc = () =>
+      new Promise((resolve) =>
+        setTimeout(() => resolve(jsonResponse({ cpuPercent: 7, memoryPercent: 59 })), 3000),
+      );
+    await openSessionPalette();
+    const seen = [];
+    for (let second = 0; second < 20; second++) {
+      await wait(1000);
+      const now = shown('pirc') ? 'numbers' : 'Ready';
+      if (seen.at(-1) !== now) seen.push(now);
+    }
+    expect(seen).toEqual(['Ready', 'numbers', 'Ready']);
+    expect(asked('pirc')).toBe(2);
+    getSessionPaletteApi().close();
+    await tick();
+    await openSessionPalette();
+    await wait(3000);
+    expect(shown('pirc')).toBeDefined();
+  });
+
   it('takes the numbers away at once when the next answer is an error', async () => {
     await openSessionPalette();
     await wait(0);
