@@ -1,13 +1,17 @@
-import { test, expect, openCommandMenu, openFixtureSession } from "../lib/test";
+import {
+  testWithOwnServer as test,
+  expect,
+  openCommandMenu,
+  openFixtureSession,
+} from "../lib/test";
 import { realWorkingDir } from "../lib/sessions";
 
 // Schedules auto-create pi sessions on a cadence (or via Run-now). These specs
 // drive the /schedules UI against the stub `pi` worker (e2e/lib/stub-pi/pi):
 // creating a schedule, firing it on demand, reading the run log, and deleting.
 //
-// Schedule state lives in the shared server SQLite DB, and all 7 Playwright
-// projects hit one server, so every schedule is created with a unique name and
-// located by that name to stay isolated across parallel runs.
+// Every open page shows all schedules of its server, the newest first, so a schedule
+// made or deleted by another test would move the cards while this one clicks.
 
 function uniqueName(testInfo: import("@playwright/test").TestInfo): string {
   const proj = testInfo.project.name.replace(/[^a-z0-9]+/gi, "-");

@@ -25,6 +25,7 @@ export function createFollowScrollController({
   let pendingCount = 0;
   let forcePreviewFollowUntil = 0;
   let lastScrollTop = 0;
+  let timesLeftBottom = 0;
   let disposed = false;
   const contentEl = documentImpl.getElementById('content');
   const cleanups = [];
@@ -77,6 +78,7 @@ export function createFollowScrollController({
       hideFollowButton();
     } else {
       following = false;
+      timesLeftBottom++;
       showFollowButton();
     }
   }
@@ -96,6 +98,7 @@ export function createFollowScrollController({
       // the "scroll to bottom" button wrongly appears when the agent finishes.
       forcePreviewFollowUntil = 0;
       following = false;
+      timesLeftBottom++;
     }
     if (following) {
       hideFollowButton();
@@ -106,8 +109,11 @@ export function createFollowScrollController({
   }
 
   function scrollAfterLayout(smooth, target) {
+    // Whoever scrolls up before the layout is done must not be pulled down again.
+    const timesLeftBefore = timesLeftBottom;
     const scroll = () => {
-      if (!disposed) scrollElementAboveComposer(target, !!smooth, scrollImpls);
+      if (disposed || timesLeftBottom !== timesLeftBefore) return;
+      scrollElementAboveComposer(target, !!smooth, scrollImpls);
     };
     requestAnimationFrameImpl(() => {
       scroll();

@@ -37,7 +37,7 @@ export async function wasDelivered(sent, { machineId, findSessionId }) {
     };
     // In the order a message goes through them, so that it cannot slip past.
     const { items = [] } = await get('/api/chat/queue');
-    const { state, steering = [] } = await get('/api/worker-status');
+    const { state, bashOnly, steering = [] } = await get('/api/worker-status');
     let { entries = [] } = await get('/api/session', '&paginate=1');
     // Without the entry before it, an older message of the same text would count.
     if (sent.lastEntryId && !entries.some(({ id }) => id === sent.lastEntryId)) {
@@ -47,7 +47,8 @@ export async function wasDelivered(sent, { machineId, findSessionId }) {
     const waiting = [...items.map((item) => item.message), ...steering];
     const waitingSame = waiting.filter((text) => isSameMessage(text, sent.message)).length;
     if (countSaid(entries, sent) + waitingSame > (sent.pending || 0)) return true;
-    return state === 'running' ? null : false;
+    // A shell command can run for hours, and holds no message back.
+    return state === 'running' && !bashOnly ? null : false;
   }
 
   async function lookUntilKnown() {

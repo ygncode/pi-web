@@ -54,6 +54,7 @@ function refusalMessage(reason, fallback) {
   if (reason === 'unavailable') return '';
   if (reason === 'running') return t('composer.compactBlockedRunning');
   if (reason === 'external') return t('composer.compactBlockedExternal');
+  if (reason === 'command') return t('command.blocksThis');
   return t('composer.compactFailed', { error: fallback || t('composer.compactNoDetail') });
 }
 
@@ -101,6 +102,7 @@ export class CompactionState {
     if (!this.#chatAvailable) return 'unavailable';
     if (this.isCompacting) return 'compacting';
     if (this.#toolbar?.externalRun) return 'external';
+    if (this.#toolbar?.isCommandRunning) return 'command';
     if (this.#toolbar?.isRunning) return 'running';
     return '';
   });
@@ -109,6 +111,7 @@ export class CompactionState {
   blockedHint = $derived.by(() => {
     if (this.blockedReason === 'running') return t('composer.compactBlockedRunning');
     if (this.blockedReason === 'external') return t('composer.compactBlockedExternal');
+    if (this.blockedReason === 'command') return t('command.blocksThis');
     return '';
   });
 

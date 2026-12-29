@@ -15,6 +15,7 @@
   import { focusOpenedSession } from '../../session/open-focus.js';
   import { hasSeveralMachines, viewedMachineName } from '../machines/machine-entries.js';
   import { createChatApi } from '../../session/chat/chat-api.js';
+  import { icon, MessageSquare, Terminal } from '../../shared/icons.js';
   import { viewMachine } from '../../shared/view-machine.svelte.js';
   import GitFooter from './GitFooter.svelte';
   import ChatExpandButton from './chat/ChatExpandButton.svelte';
@@ -151,7 +152,7 @@
     </div>
   {/if}
   <DraftNotice notices={toolbar.draftNotices} />
-  <div class="pi-chat-shell">
+  <div class="pi-chat-shell" class:command-mode={toolbar.commandDraft}>
     <ChatExpandButton {chatAvailable} />
     {#if cwd}<div class="pi-chat-toolbar pi-chat-cwd-bar">
         {#if machineId || hasSeveralMachines()}<span class="pi-chat-machine" data-composer-machine
@@ -161,10 +162,42 @@
         ><span class="pi-chat-focus-shortcut">{t('composer.focusShortcut')}</span>
       </div>{/if}
     {#if !chatAvailable}<div class="pi-chat-disabled-notice">{chatDisabledReason}</div>{/if}
+    <div aria-live="polite">
+      {#if toolbar.commandDraft}
+        <div class="pi-chat-command-mode">
+          <!-- eslint-disable-next-line svelte/no-at-html-tags -- trusted: Lucide icon SVG -->
+          {@html icon(Terminal, { size: 14 })}
+          <span class="pi-chat-command-mode-text"
+            ><strong>{t('command.mode')}</strong>
+            {toolbar.commandDraft.mayHaveRun
+              ? t('command.mayHaveRun')
+              : toolbar.commandDraft.excludeFromContext
+                ? t('command.modeNotShared')
+                : t('command.modeShared')}</span
+          >
+          <button type="button" onclick={() => toolbar.sendAsMessage()}
+            >{t('command.sendAsMessage')}</button
+          >
+        </div>
+      {:else if toolbar.isMessageDraft}
+        <div class="pi-chat-command-mode">
+          <!-- eslint-disable-next-line svelte/no-at-html-tags -- trusted: Lucide icon SVG -->
+          {@html icon(MessageSquare, { size: 14 })}
+          <span class="pi-chat-command-mode-text"><strong>{t('command.messageMode')}</strong></span>
+          <button type="button" onclick={() => toolbar.changeToCommand()}
+            >{t('command.changeToCommand')}</button
+          >
+        </div>
+      {/if}
+    </div>
     <textarea
       id="pi-chat-message"
       name="message"
       rows="1"
+      autocomplete="off"
+      spellcheck={!toolbar.commandDraft}
+      autocapitalize={toolbar.commandDraft ? 'off' : undefined}
+      autocorrect={toolbar.commandDraft ? 'off' : undefined}
       placeholder={t('composer.placeholder')}
       disabled={!chatAvailable}
     ></textarea>

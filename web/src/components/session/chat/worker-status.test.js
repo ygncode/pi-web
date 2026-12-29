@@ -383,3 +383,30 @@ describe('setupWorkerStatusPolling', () => {
     expect(done.mock.calls[0][0].detail.noResponse).toBe(true);
   });
 });
+
+it('treats a session that only runs a command as idle, except for the label', async () => {
+  const windowImpl = new EventTarget();
+  const heard = vi.fn();
+  windowImpl.addEventListener('pi-worker-running', heard);
+  const setStatus = vi.fn();
+  const setOwnRun = vi.fn();
+  const setCommands = vi.fn();
+  const bash = [{ command: 'npm run dev', state: 'running', startedAt: 1 }];
+  setupWorkerStatusPolling({
+    windowImpl,
+    sessionId: 's',
+    chatApi: {
+      getWorkerStatus: () => Promise.resolve(response({ state: 'running', bashOnly: true, bash })),
+    },
+    setStatus,
+    setOwnRun,
+    setCommands,
+    setIntervalImpl: () => {},
+    CustomEventImpl: Event,
+  });
+  await tick();
+  expect(setStatus).toHaveBeenCalledWith('command running', 'command');
+  expect(setOwnRun).toHaveBeenCalledWith(false);
+  expect(setCommands).toHaveBeenCalledWith(bash);
+  expect(heard).not.toHaveBeenCalled();
+});

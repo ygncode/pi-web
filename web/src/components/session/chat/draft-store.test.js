@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createComposerSendState } from './composer-send-state.js';
 
 // The device: outlives a window, as IndexedDB does. The real one is covered by
 // e2e/tests/drafts.spec.ts.
@@ -387,6 +388,41 @@ describe('a message that failed without an answer', () => {
   });
 });
 
+describe('what the box is told about returned text', () => {
+  async function fail(store, draft, sent) {
+    const endSend = store.startSend(owner, draft, sent);
+    await settle();
+    endSend({ mayHaveArrived: true });
+    store.returnDraft(owner, draft);
+  }
+
+  it('is once that a message may have arrived, at once and in the next composer', async () => {
+    const store = await openWindow();
+    const composer = openComposer(store);
+    store.returnDraft(owner, { text: 'refused' });
+    await fail(store, { text: 'hello' }, { message: 'hello' });
+    expect(composer.about.map(({ wasBeingSent }) => wasBeingSent)).toEqual([false, true]);
+    composer.close();
+    const next = openComposer(store);
+    store.returnDraft(owner, { text: 'refused too' });
+    expect(next.about.map(({ wasBeingSent }) => wasBeingSent)).toEqual([true, false]);
+  });
+
+  it('is never that of a command, which has its own warning', async () => {
+    const store = await openWindow();
+    const composer = openComposer(store);
+    const command = { text: '!ls', isCommand: true, mayHaveRun: true };
+    await fail(store, command, { commandId: 'c1' });
+    await store.kill();
+    const opened = openComposer(await openWindow());
+    await settle();
+    expect(opened.text).toBe('!ls');
+    for (const { about } of [composer, opened]) {
+      expect(about.map(({ wasBeingSent }) => wasBeingSent)).toEqual([false]);
+    }
+  });
+});
+
 describe('two windows on one session', () => {
   it('keep a draft each, and the one left behind goes to the next window', async () => {
     const one = await openWindow();
@@ -448,5 +484,117 @@ describe('cleaning up', () => {
     await store.keepDraftsOfMachines(['pirc']);
     expect(storedTexts()).toEqual(['on ', 'on pirc']);
     expect(openComposer(store, { machineId: 'gone', sessionId: 'one' }).text).toBe('');
+  });
+});
+
+describe('text that starts with "!"', () => {
+  const marks = ({ isCommand = false, mayHaveRun = false }) => ({ isCommand, mayHaveRun });
+
+  // What a new window gets after `leave` and a kill.
+  async function afterKill(leave) {
+    const one = await openWindow();
+    const composer = openComposer(one);
+    leave(one, composer);
+    await settle();
+    window.dispatchEvent(new Event('pagehide'));
+    await one.kill();
+    const two = await openWindow();
+    const received = [];
+    two.openDraft(owner, {
+      read: () => ({ text: '' }),
+      receive: (draft) => received.push(draft),
+    });
+    await settle();
+    return received;
+  }
+
+  it.each([
+    [{}, { isCommand: false, mayHaveRun: false }],
+    [{ isCommand: true }, { isCommand: true, mayHaveRun: false }],
+    [
+      { isCommand: true, mayHaveRun: true },
+      { isCommand: true, mayHaveRun: true },
+    ],
+  ])('keeps %j on the device', async (given, want) => {
+    const [draft] = await afterKill((store, composer) => {
+      Object.assign(composer, given);
+      composer.type('!git push');
+    });
+    expect(draft.text).toBe('!git push');
+    expect(marks(draft)).toEqual(want);
+  });
+
+  it('keeps the warning of a command that was on its way', async () => {
+    const [draft] = await afterKill((store) => {
+      const command = { text: '!git push', isCommand: true, mayHaveRun: true };
+      store.startSend(owner, command, { commandId: 'a' });
+    });
+    expect(marks(draft)).toEqual({ isCommand: true, mayHaveRun: true });
+  });
+
+  it('does not make a command of text typed behind an unanswered message', async () => {
+    const received = await afterKill((store, composer) => {
+      const endSend = store.startSend(owner, { text: 'said' }, { message: 'said' });
+      endSend({ mayHaveArrived: true });
+      composer.isCommand = true;
+      composer.type('said\n\n!ls');
+    });
+    expect(received.map(({ text }) => text).sort()).toEqual(['!ls', 'said']);
+    expect(received.map(marks)).toEqual([
+      { isCommand: false, mayHaveRun: false },
+      { isCommand: false, mayHaveRun: false },
+    ]);
+  });
+
+  it('still warns when the command is joined with other text', async () => {
+    const store = await openWindow();
+    store.returnDraft(owner, { text: 'typed later' });
+    store.returnDraft(owner, { text: '!git push', isCommand: true, mayHaveRun: true });
+    const received = [];
+    store.openDraft(owner, {
+      read: () => ({ text: '' }),
+      receive: (draft) => received.push(draft),
+    });
+    expect(marks(received[0])).toEqual({ isCommand: false, mayHaveRun: true });
+  });
+
+  // As when the browser fills the box after a reload.
+  it.each([
+    ['a message stays a message', {}, { command: null, isMessage: true }],
+    [
+      'a command keeps its warning',
+      { isCommand: true, mayHaveRun: true },
+      { command: { mayHaveRun: true }, isMessage: false },
+    ],
+    [
+      'a command stays a command',
+      { isCommand: true },
+      { command: { mayHaveRun: false }, isMessage: false },
+    ],
+  ])('in a box that holds the text already, %s', async (_, given, want) => {
+    const one = await openWindow();
+    const composer = Object.assign(openComposer(one), given);
+    composer.type('!git push');
+    window.dispatchEvent(new Event('pagehide'));
+    await one.kill();
+
+    const two = await openWindow();
+    const textarea = document.createElement('textarea');
+    textarea.value = '!git push';
+    const seen = {};
+    const state = createComposerSendState({
+      textarea,
+      setCommandDraft: (command) => (seen.command = command),
+      setMessageDraft: (isMessage) => (seen.isMessage = isMessage),
+    });
+    state.updateSendEnabled();
+    const attachments = { files: () => [], textAttachments: () => [], restore: () => {} };
+    two.openDraft(owner, {
+      read: () => ({ text: textarea.value, ...state.getDraftMode() }),
+      receive: (draft) => two.addDraftToComposer(draft, { textarea, attachments, ...state }),
+    });
+    await settle();
+    expect(textarea.value).toBe('!git push');
+    expect(seen).toMatchObject(want);
   });
 });

@@ -72,6 +72,18 @@ type piRPCWorker struct {
 	// moment the worker reports running, so a compaction cannot slip in
 	// between and have pi reject the prompt.
 	promptsStarting int
+
+	// treeMu orders what depends on the session tree pi has loaded: reloading a
+	// changed file (switch_session) would stop a shell command that runs, and
+	// must not follow a prompt already on its way.
+	treeMu sync.Mutex
+	// bash are the user's shell commands that are not in the session file yet;
+	// at most the last one is running (see bash.go).
+	bash         []*bashRun
+	bashSink     BashSink
+	bashEmitMu   sync.Mutex // keeps bashSink calls in order
+	bashLastEmit time.Time
+	bashTimer    *time.Timer
 }
 
 func (w *piRPCWorker) touch() {
@@ -146,6 +158,7 @@ type WorkerSinks struct {
 	Stream     StreamEventSink
 	Run        RunEventSink
 	Compaction CompactionSink
+	Bash       BashSink
 }
 
 func NewPiWorkerWithStream(sessionPath string, sinks WorkerSinks) (workers.ChatWorker, error) {
@@ -177,6 +190,7 @@ func NewPiWorkerWithStream(sessionPath string, sinks WorkerSinks) (workers.ChatW
 		runSink:       sinks.Run,
 
 		compactionSink: sinks.Compaction,
+		bashSink:       sinks.Bash,
 	}
 	if err := cmd.Start(); err != nil {
 		return nil, err
@@ -220,8 +234,10 @@ func (w *piRPCWorker) Prompt(ctx context.Context, chat chat.Request) error {
 	streaming := w.status.State == workers.WorkerStateRunning
 	w.promptsStarting++
 	w.mu.Unlock()
+	w.treeMu.Lock()
 	if !streaming {
-		if err := w.syncIfFileChanged(ctx); err != nil {
+		if err := w.syncUnlessBashRuns(ctx); err != nil {
+			w.treeMu.Unlock()
 			w.mu.Lock()
 			w.promptsStarting--
 			w.mu.Unlock()
@@ -235,6 +251,7 @@ func (w *piRPCWorker) Prompt(ctx context.Context, chat chat.Request) error {
 	w.promptsStarting--
 	w.status = workers.WorkerStatus{State: workers.WorkerStateRunning}
 	w.mu.Unlock()
+	w.treeMu.Unlock()
 	id := w.nextID()
 	res, err := w.sendAndAwait(ctx, BuildPromptCommand(id, chat, streaming))
 	if err != nil {
@@ -255,6 +272,7 @@ func (w *piRPCWorker) Prompt(ctx context.Context, chat chat.Request) error {
 			w.status.State = workers.WorkerStateIdle
 		}
 		w.mu.Unlock()
+		w.forgetSavedBash()
 	}
 	return nil
 }
@@ -480,6 +498,12 @@ func (w *piRPCWorker) Status() workers.WorkerStatus {
 	if s.State == workers.WorkerStateIdle && w.compactionRunningLocked() {
 		s.State = workers.WorkerStateRunning
 	}
+	s.Bash = w.bashLocked()
+	// Nor has a shell command.
+	if s.State == workers.WorkerStateIdle && w.bashRunningLocked() {
+		s.State = workers.WorkerStateRunning
+		s.BashOnly = true
+	}
 	return s
 }
 
@@ -684,6 +708,7 @@ func (w *piRPCWorker) handleRPCLine(line string) {
 		// pi-web run is active, so it cannot have written meanwhile.)
 		w.markSynced()
 		w.forgetUnfinishedCompaction()
+		w.forgetSavedBash()
 		w.emitRun(RunEvent{State: RunStateIdle})
 	case "queue_update":
 		// Always the complete list, so it replaces the last one.
@@ -698,6 +723,8 @@ func (w *piRPCWorker) handleRPCLine(line string) {
 		w.mu.Unlock()
 	case "compaction_start", "compaction_end":
 		w.handleCompactionEvent(meta.Type, line)
+	case "bash_execution_update":
+		w.handleBashOutput(line)
 	case "thinking_level_changed":
 		if meta.Level != "" {
 			w.mu.Lock()

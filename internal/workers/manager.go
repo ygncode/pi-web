@@ -36,6 +36,15 @@ type WorkerStatus struct {
 	// Steering are the messages pi has accepted during a run and not written to
 	// the session yet: it does that after the current tool call.
 	Steering []string `json:"steering,omitempty"`
+	// Bash lists the user's shell commands that are not in the session file
+	// yet: running, or finished during a response that is still going on.
+	Bash []BashCommand `json:"bash,omitempty"`
+	// BashOnly: the session is running, but only a shell command. No response
+	// is being written.
+	BashOnly bool `json:"bashOnly,omitempty"`
+	// LastBashID is the ID of the last command that was started, also after it
+	// ended.
+	LastBashID string `json:"lastBashId,omitempty"`
 }
 
 // ExtensionStatus is one ctx.ui.setStatus entry, with terminal escapes removed.
@@ -127,6 +136,13 @@ type Manager struct {
 	lastCompaction map[string]Compaction
 	lastCompacted  map[string]Compaction
 
+	// bash holds the sessions with a shell command, from before their worker
+	// exists until the command is over. failedBash is the last one pi did not
+	// run or finish, until the next command or message.
+	bash       map[string]bashReservation
+	failedBash map[string]BashCommand
+	lastBashID map[string]string
+
 	idleTTL    time.Duration
 	reaperStop chan struct{}
 	reaperDone chan struct{}
@@ -160,6 +176,9 @@ func NewManagerWithTTL(factory Factory, ttl time.Duration) *Manager {
 		cancelCompaction: make(map[string]context.CancelFunc),
 		lastCompaction:   make(map[string]Compaction),
 		lastCompacted:    make(map[string]Compaction),
+		bash:             make(map[string]bashReservation),
+		failedBash:       make(map[string]BashCommand),
+		lastBashID:       make(map[string]string),
 		idleTTL:          ttl,
 		reaperStop:       make(chan struct{}),
 		reaperDone:       make(chan struct{}),
@@ -238,8 +257,14 @@ func (m *Manager) reserveSend(sessionID string) (previous <-chan struct{}, relea
 		return nil, nil, ErrCompacting
 	}
 	m.pendingSends[sessionID]++
+	delete(m.failedBash, sessionID)
 	var done chan struct{}
-	if worker := m.workers[sessionID]; worker == nil || worker.Status().State != WorkerStateRunning {
+	responding := false
+	if worker := m.workers[sessionID]; worker != nil {
+		status := worker.Status()
+		responding = status.State == WorkerStateRunning && !status.BashOnly
+	}
+	if !responding {
 		previous = m.lastStartingSend[sessionID]
 		done = make(chan struct{})
 		m.lastStartingSend[sessionID] = done
@@ -412,6 +437,11 @@ func (m *Manager) Snapshot() []WorkerSnapshot {
 			out = append(out, WorkerSnapshot{SessionID: id, State: WorkerStateRunning})
 		}
 	}
+	for id := range m.bash {
+		if m.workers[id] == nil && m.pendingSends[id] == 0 {
+			out = append(out, WorkerSnapshot{SessionID: id, State: WorkerStateRunning})
+		}
+	}
 	return out
 }
 
@@ -419,7 +449,8 @@ func (m *Manager) Snapshot() []WorkerSnapshot {
 // worker does not show yet.
 func (m *Manager) startingLocked(sessionID string) bool {
 	_, compacting := m.compacting[sessionID]
-	return compacting || m.pendingSends[sessionID] > 0
+	_, bash := m.bash[sessionID]
+	return compacting || bash || m.pendingSends[sessionID] > 0
 }
 
 func (m *Manager) workerStatus(sessionID string) WorkerStatus {
@@ -465,6 +496,7 @@ func (m *Manager) Status(sessionID string) WorkerStatus {
 	case status.Compaction == nil && remembered:
 		status.Compaction = &last
 	}
+	m.addBashStatus(sessionID, &status)
 	return status
 }
 
@@ -522,7 +554,13 @@ func (m *Manager) GetCommands(ctx context.Context, sessionID string) (cmds []Sla
 	return cmds, true, err
 }
 
+// Abort stops the response, or else the shell command, as Escape does in pi's
+// terminal.
 func (m *Manager) Abort(ctx context.Context, sessionID string) error {
+	if m.Status(sessionID).BashOnly {
+		m.StopBash(sessionID)
+		return nil
+	}
 	m.mu.Lock()
 	if stop := m.stopStart[sessionID]; stop != nil {
 		stop()
@@ -582,7 +620,7 @@ func (m *Manager) StartCompaction(sessionID, sessionPath, customInstructions str
 			return nil, ErrWorkerBusy
 		}
 	}
-	if m.pendingSends[sessionID] > 0 {
+	if m.startingLocked(sessionID) {
 		m.mu.Unlock()
 		return nil, ErrWorkerBusy
 	}
@@ -656,6 +694,8 @@ func (m *Manager) CloseWorker(sessionID string) error {
 	delete(m.workers, sessionID)
 	delete(m.lastCompaction, sessionID)
 	delete(m.lastCompacted, sessionID)
+	delete(m.failedBash, sessionID)
+	delete(m.lastBashID, sessionID)
 	m.mu.Unlock()
 	if worker == nil {
 		return nil
@@ -684,7 +724,7 @@ func (m *Manager) Reload(ctx context.Context, sessionID, sessionPath string) err
 	case compacting:
 		m.mu.Unlock()
 		return ErrCompacting
-	case m.pendingSends[sessionID] > 0 || (worker != nil && worker.Status().State == WorkerStateRunning):
+	case m.startingLocked(sessionID) || (worker != nil && worker.Status().State == WorkerStateRunning):
 		m.mu.Unlock()
 		return ErrWorkerBusy
 	case worker == nil:

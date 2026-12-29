@@ -1,5 +1,5 @@
 import { t } from '../../../shared/i18n.js';
-import { COMPACTING_STATUS_CLASS } from './chat-toolbar-state.svelte.js';
+import { COMMAND_STATUS_CLASS, COMPACTING_STATUS_CLASS } from './chat-toolbar-state.svelte.js';
 
 export function setupWorkerStatusPolling({
   windowImpl = window,
@@ -19,6 +19,7 @@ export function setupWorkerStatusPolling({
   setOwnRun = () => {},
   setExtensionStatuses = () => {},
   setCompaction = () => {},
+  setCommands = () => {},
   setStartError = () => {},
   getWorkerModelUpdate = () => null,
   setIntervalImpl = windowImpl.setInterval?.bind(windowImpl),
@@ -57,9 +58,12 @@ export function setupWorkerStatusPolling({
         : '';
       if (apiModelLabel) setKnownModelLabel(apiModelLabel);
       if (data.thinkingLevel) setKnownThinkingLevel(data.thinkingLevel);
+      // A shell command keeps the session busy, but no response is written: for
+      // everything but the label the session is idle.
+      const state = data.bashOnly ? 'idle' : data.state;
       const compacting =
         data.compaction?.state === 'running' && data.compaction.reason === 'manual';
-      if (data.state === 'running') {
+      if (state === 'running') {
         // pi also compacts by itself in the middle of a response (context
         // nearly full, or overflowed). That is still a response in progress:
         // same label, but the ordinary running state.
@@ -67,17 +71,19 @@ export function setupWorkerStatusPolling({
         if (compacting) setStatus(t('composer.compactingStatus'), COMPACTING_STATUS_CLASS);
         else setStatus(autoCompacting ? t('composer.compactingStatus') : 'running', 'running');
       }
-      if (data.state === 'idle') setStatus('idle', '');
+      if (data.bashOnly) setStatus(t('command.status'), COMMAND_STATUS_CLASS);
+      else if (state === 'idle') setStatus('idle', '');
       if (data.state === 'error') setStatus(data.error || 'worker error', 'error');
       setExternalRun(data.state === 'running' && !!data.external);
-      setOwnRun(data.state === 'running' && !data.external);
+      setOwnRun(state === 'running' && !data.external);
       setExtensionStatuses(data.extensionStatuses || []);
       setCompaction(data.compaction || null, data.lastCompacted || null);
+      setCommands(data.bash || []);
       setStartError(data.startError || '');
       // Includes the first poll after page load, so a run started outside this
       // tab (or one in progress across a reload) still gets its working preview.
       // A compaction is not a response: no working preview for it.
-      if (data.state === 'running' && !compacting && !runSeen) {
+      if (state === 'running' && !compacting && !runSeen) {
         runSeen = true;
         try {
           windowImpl.dispatchEvent(new CustomEventImpl('pi-worker-running'));
@@ -85,7 +91,7 @@ export function setupWorkerStatusPolling({
           // Some tests/environments may not support constructing events.
         }
       }
-      if (lastWorkerState === 'running' && data.state === 'idle') {
+      if (lastWorkerState === 'running' && state === 'idle') {
         // noResponse: the session was busy, but only compacting or with a run
         // that never started, so there is nothing to announce as ready.
         const detail = { machineId, sessionId, noResponse: !runSeen || !!data.startError };
@@ -95,8 +101,8 @@ export function setupWorkerStatusPolling({
           // Some tests/environments may not support constructing events.
         }
       }
-      if (data.state && data.state !== 'running') runSeen = false;
-      if (data.state) lastWorkerState = data.state;
+      if (state && state !== 'running') runSeen = false;
+      if (state) lastWorkerState = state;
       setModelLabel(getKnownModelLabel());
       setThinkingLabel(getKnownThinkingLevel());
       updateContextUsage();

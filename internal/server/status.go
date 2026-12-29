@@ -87,6 +87,9 @@ func (s *Server) recomputeAndBroadcastStatus(sessionID string) {
 	_, was := s.lastKnown[sessionID]
 	if now == was {
 		s.lastKnownMu.Unlock()
+		if now {
+			s.noteResponseEndedBesideBash(sessionID)
+		}
 		return
 	}
 	if now {
@@ -103,18 +106,10 @@ func (s *Server) recomputeAndBroadcastStatus(sessionID string) {
 	// clients learn the response is ready even when the tab is closed
 	// or the device is locked. Scheduled runs get a schedule-specific push
 	// (shown even in the foreground) instead of the generic one.
-	// A busy period that was only a manual compaction produced no response.
-	compactionOnly := was && !now && s.endedCompactionOnly(sessionID)
-	if was && !now && !compactionOnly && s.push != nil && !s.disableBackgroundJobs {
-		if name, ok := s.scheduleNameForSession(sessionID); ok {
-			s.startTask(func(context.Context) {
-				s.push.NotifyScheduleDone(name, sessionID, s.scheduleStartError(sessionID) != "")
-			})
-		} else {
-			s.startTask(func(context.Context) {
-				s.push.NotifyDone(sessionID)
-			})
-		}
+	// A busy period that was only a manual compaction or a shell command
+	// produced no response.
+	if was && !now && !s.endedWithoutResponse(sessionID) {
+		s.notifyResponseDone(sessionID)
 	}
 
 	// Transition running → idle is also the cue for the autonomous queue
@@ -123,4 +118,19 @@ func (s *Server) recomputeAndBroadcastStatus(sessionID string) {
 	if was && !now && s.queueDrainer != nil {
 		s.queueDrainer.kick(sessionID)
 	}
+}
+
+func (s *Server) notifyResponseDone(sessionID string) {
+	if s.push == nil || s.disableBackgroundJobs {
+		return
+	}
+	if name, ok := s.scheduleNameForSession(sessionID); ok {
+		s.startTask(func(context.Context) {
+			s.push.NotifyScheduleDone(name, sessionID, s.scheduleStartError(sessionID) != "")
+		})
+		return
+	}
+	s.startTask(func(context.Context) {
+		s.push.NotifyDone(sessionID)
+	})
 }

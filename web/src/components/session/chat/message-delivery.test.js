@@ -6,6 +6,7 @@ let session;
 let queue;
 let state;
 let steering;
+let bashOnly;
 let isConnected;
 let urls;
 
@@ -15,13 +16,14 @@ beforeEach(() => {
   queue = [];
   state = 'idle';
   steering = undefined;
+  bashOnly = undefined;
   isConnected = true;
   urls = [];
   window.fetch = vi.fn(async (url) => {
     urls.push(url);
     if (!isConnected) throw new TypeError('Failed to fetch');
     if (url.includes('/api/chat/queue')) return Response.json({ items: queue });
-    if (url.includes('/api/worker-status')) return Response.json({ state, steering });
+    if (url.includes('/api/worker-status')) return Response.json({ state, steering, bashOnly });
     const entries = url.includes('paginate=1') ? session.slice(-2) : session;
     return Response.json({ entries });
   });
@@ -81,6 +83,14 @@ describe('wasDelivered', () => {
     const sameAgain = ask({ pending: 1 });
     await vi.advanceTimersByTimeAsync(10_000);
     expect(sameAgain).toHaveBeenCalledWith(false);
+  });
+
+  it('does not wait for a shell command', async () => {
+    state = 'running';
+    bashOnly = true;
+    const answer = ask();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(answer).toHaveBeenCalledWith(false);
   });
 
   it('waits while pi starts', async () => {

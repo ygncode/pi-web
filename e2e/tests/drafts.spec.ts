@@ -277,6 +277,233 @@ test("a killed app does not offer a message of several lines again", async ({
   await expectNothingComesBack(page, id);
 });
 
+test.describe("a killed app and text that starts with !", () => {
+  const modeBar = (page: Page) => page.locator(".pi-chat-command-mode");
+  const isBash = (request: Request) =>
+    request.method() === "POST" && new URL(request.url()).pathname === "/api/bash";
+  const asMessage = "Sends as a message. It does not run.";
+  const mayHaveRun = "This may have run already: check first.";
+  const runs = (sessionsDir: string, id: string) =>
+    inFile(sessionsDir, id).split('"role":"bashExecution"').length - 1;
+  const sendAsMessage = async (page: Page, text: string) => {
+    await draft(page).fill(text);
+    await modeBar(page).getByRole("button", { name: "Send as message" }).click();
+  };
+
+  test("what was typed is a command again", async ({ app, newSession }) => {
+    const id = newSession();
+    let page = await app.open(url(id));
+    await draft(page).fill("!echo typed");
+    await expect.poll(() => stored(page, id)).toEqual(["!echo typed"]);
+    await app.kill();
+
+    page = await app.open(url(id));
+    await expect(draft(page)).toHaveValue("!echo typed");
+    await expect(modeBar(page)).toContainText("Runs as a command. pi sees");
+    await expect(notice(page)).toHaveCount(0);
+  });
+
+  test("a returned message is still a message, also when edited", async ({
+    app,
+    newSession,
+    sessionsDir,
+  }) => {
+    const id = newSession();
+    let page = await app.open(url(id));
+    const chat = await hold(page, isChat, "failure");
+    await sendAsMessage(page, "!echo said");
+    await chat.release();
+    await expect(modeBar(page)).toContainText(asMessage);
+    await draft(page).fill("!echo said twice");
+    await expect.poll(() => stored(page, id)).toEqual(["!echo said twice"]);
+    await app.kill();
+
+    page = await app.open(url(id));
+    await expect(draft(page)).toHaveValue("!echo said twice");
+    await expect(modeBar(page)).toContainText(asMessage);
+    await sendButton(page).click();
+    await expect(page.locator("#messages")).toContainText("Stub reply: !echo said twice");
+    expect(runs(sessionsDir, id)).toBe(0);
+  });
+
+  test("a message killed on its way is still a message", async ({ app, newSession }) => {
+    const id = newSession();
+    let page = await app.open(url(id));
+    const chat = await hold(page, isChat, "request");
+    await sendAsMessage(page, "!echo on its way");
+    await chat.arrived;
+    await expect.poll(() => stored(page, id)).toEqual(["!echo on its way"]);
+    await app.kill();
+
+    page = await app.open(url(id));
+    await expect(draft(page)).toHaveValue("!echo on its way");
+    await expect(modeBar(page)).toContainText(asMessage);
+    await expect(notice(page)).toContainText("connection was lost");
+  });
+
+  test("a command killed on its way comes back with its warning", async ({ app, newSession }) => {
+    const id = newSession();
+    let page = await app.open(url(id));
+    const bash = await hold(page, isBash, "request");
+    await draft(page).fill("!echo pushed");
+    await sendButton(page).click();
+    await bash.arrived;
+    await expect.poll(() => stored(page, id)).toEqual(["!echo pushed"]);
+    await app.kill();
+
+    page = await app.open(url(id));
+    await expect(draft(page)).toHaveValue("!echo pushed");
+    await expect(modeBar(page)).toContainText(mayHaveRun);
+    await expect(notice(page)).toHaveCount(0);
+  });
+
+  test("a command that started does not come back", async ({ app, newSession, sessionsDir }) => {
+    const id = newSession();
+    let page = await app.open(url(id));
+    const bash = await hold(page, isBash, "reply");
+    await draft(page).fill("!echo pushed");
+    await sendButton(page).click();
+    await bash.arrived;
+    await expect.poll(() => runs(sessionsDir, id)).toBe(1);
+    await app.kill();
+
+    page = await app.open(url(id));
+    await expect(page.locator("#messages .user-command")).toHaveCount(1);
+    await expectNothingComesBack(page, id);
+    expect(runs(sessionsDir, id)).toBe(1);
+  });
+
+  test.describe("when the box holds the text before the draft arrives", () => {
+    // A browser may do this after a reload.
+    const fillBoxOnLoad = (page: Page, text: string) =>
+      page.addInitScript((value) => {
+        new MutationObserver((_, observer) => {
+          const box = document.querySelector<HTMLTextAreaElement>("#pi-chat-message");
+          if (!box) return;
+          observer.disconnect();
+          box.value = value;
+        }).observe(document, { childList: true, subtree: true });
+      }, text);
+
+    test("a message stays a message", async ({ page, newSession, sessionsDir }) => {
+      await collapseScratchpad(page);
+      const id = newSession();
+      await page.goto(url(id));
+      await page.route((address) => address.pathname === "/api/chat", (route) => route.abort());
+      await sendAsMessage(page, "!echo lost");
+      await expect(modeBar(page)).toContainText(asMessage);
+      await expect(notice(page)).toContainText("connection was lost");
+      await fillBoxOnLoad(page, "!echo lost");
+      await page.reload();
+      // Shown only once the draft has arrived.
+      await expect(notice(page)).toContainText("connection was lost");
+      await expect(draft(page)).toHaveValue("!echo lost");
+      await expect(modeBar(page)).toContainText(asMessage);
+      await page.unrouteAll();
+      await sendButton(page).click();
+      await expect(page.locator("#messages")).toContainText("Stub reply: !echo lost");
+      expect(runs(sessionsDir, id)).toBe(0);
+    });
+
+    test("a command keeps its warning", async ({ page, newSession }) => {
+      await collapseScratchpad(page);
+      const id = newSession();
+      await page.goto(url(id));
+      await page.route((address) => address.pathname === "/api/bash", (route) => route.abort());
+      await draft(page).fill("!echo pushed");
+      await sendButton(page).click();
+      await expect(modeBar(page)).toContainText(mayHaveRun);
+      await expect(notice(page)).toHaveCount(0);
+      await fillBoxOnLoad(page, "!echo pushed");
+      await page.reload();
+      await expect(modeBar(page)).toContainText(mayHaveRun);
+      await expect(draft(page)).toHaveValue("!echo pushed");
+    });
+  });
+
+  test("the notices about a command, a message and images show together", async ({
+    page,
+    newSession,
+  }) => {
+    await collapseScratchpad(page);
+    await page.addInitScript(() => {
+      // No room for images: nothing of their transaction is saved.
+      const { put } = IDBObjectStore.prototype;
+      const { commit } = IDBTransaction.prototype;
+      const tooLarge = new WeakSet<IDBTransaction>();
+      IDBObjectStore.prototype.put = function (...args) {
+        if (this.name === "images") tooLarge.add(this.transaction);
+        return put.apply(this, args);
+      };
+      IDBTransaction.prototype.commit = function () {
+        if (tooLarge.has(this)) this.abort();
+        else commit.call(this);
+      };
+    });
+    const id = newSession();
+    await page.goto(url(id));
+    await page.route(
+      (address) => ["/api/chat", "/api/bash"].includes(address.pathname),
+      (route) => route.abort(),
+    );
+    await draft(page).fill("!echo pushed");
+    await sendButton(page).click();
+    await expect(modeBar(page)).toContainText(mayHaveRun);
+    await modeBar(page).getByRole("button", { name: "Send as message" }).click();
+    await expect(notice(page)).toContainText("connection was lost");
+    await draft(page).fill("");
+    await expect(notice(page)).toHaveCount(0);
+
+    const bash = await hold(page, isBash, "failure");
+    await draft(page).fill("!echo again");
+    await sendButton(page).click();
+    await bash.arrived;
+    await page
+      .locator("#pi-chat-images")
+      .setInputFiles({ name: "dot.png", mimeType: "image/png", buffer: PNG });
+    await draft(page).fill("typed meanwhile");
+    // Lost, not refused.
+    await page.unrouteAll({ behavior: "ignoreErrors" });
+    await page.reload();
+    await expect(draft(page)).toHaveValue(/!echo again/);
+    await expect(draft(page)).toHaveValue(/typed meanwhile/);
+    await expect(notice(page)).toContainText(mayHaveRun);
+    await expect(notice(page)).toContainText("could not be kept: 1");
+    await expect(notice(page)).not.toContainText("connection was lost");
+  });
+
+  test("a command whose answer was lost keeps its warning, also beside other text", async ({
+    app,
+    newSession,
+  }) => {
+    const id = newSession();
+    let page = await app.open(url(id));
+    await page.route((address) => address.pathname === "/api/bash", (route) => route.abort());
+    await draft(page).fill("!echo pushed");
+    await sendButton(page).click();
+    await expect(modeBar(page)).toContainText(mayHaveRun);
+    await expect.poll(() => stored(page, id)).toEqual(["!echo pushed"]);
+    await app.kill();
+
+    page = await app.open(url(id));
+    await expect(draft(page)).toHaveValue("!echo pushed");
+    await expect(modeBar(page)).toContainText(mayHaveRun);
+
+    // Together with other text it cannot run, so the line above the text is not about it.
+    const bash = await hold(page, isBash, "request");
+    await sendButton(page).click();
+    await bash.arrived;
+    await draft(page).fill("typed after it");
+    await expect.poll(() => stored(page, id)).toEqual(["!echo pushed", "typed after it"]);
+    await app.kill();
+    page = await app.open(url(id));
+    await expect(draft(page)).toHaveValue(/!echo pushed/);
+    await expect(draft(page)).toHaveValue(/typed after it/);
+    await expect(notice(page)).toContainText(mayHaveRun);
+    await expect(page.locator("#pi-chat-send")).not.toHaveAttribute("aria-label", "Run command");
+  });
+});
+
 test.describe("in one browser", () => {
   test.beforeEach(({ page }) => collapseScratchpad(page));
 

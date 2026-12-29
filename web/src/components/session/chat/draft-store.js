@@ -39,12 +39,24 @@ const keyOf = ({ machineId, sessionId }) => JSON.stringify([machineId, sessionId
 const isEmpty = ({ text = '', files = [], textAttachments = [] }) =>
   !text.trim() && files.length === 0 && textAttachments.length === 0;
 
+// `isCommand`: a text that starts with "!" may run. Only for one text that says so:
+// a message that comes back stays a message, and so do two texts put together.
+// `mayHaveRun`: a command whose answer got lost is in it, also beside other text.
+// Both are stored with the draft.
+// `isShown`: the marks are about the text that is in the box already. The browser may
+// have put it there, and a fresh box takes it for a command.
 function mergeDrafts(first, second) {
+  const [only, other] = first.text?.trim() ? [first, second] : [second, first];
+  const isCommand = first.isShown
+    ? first.isCommand && second.isCommand
+    : only.isCommand && !other.text?.trim();
   const both = (key) => [...new Set([...(first[key] || []), ...(second[key] || [])])];
   return {
     text: [first.text, second.text].filter((text) => text?.trim()).join('\n\n'),
     files: both('files'),
     textAttachments: both('textAttachments'),
+    ...(isCommand && { isCommand }),
+    ...((first.mayHaveRun || second.mayHaveRun) && { mayHaveRun: true }),
   };
 }
 
@@ -79,14 +91,18 @@ function imagesOf(files) {
   return size > MAX_IMAGE_BYTES ? [] : files;
 }
 
-function toStored({ text = '', files = [], textAttachments = [] }, sent) {
-  return { text, textAttachments, imageCount: files.length, sent, savedAt: Date.now() };
+function toStored(
+  { text = '', files = [], textAttachments = [], isCommand = false, mayHaveRun = false },
+  sent,
+) {
+  const imageCount = files.length;
+  return { text, textAttachments, imageCount, isCommand, mayHaveRun, sent, savedAt: Date.now() };
 }
 
 // `content` without the messages in front of it that failed without an answer: they
 // stay on the device as messages being sent. An edited one is an ordinary draft.
 function withoutReturnedSends(record, content) {
-  let { text = '', files = [], textAttachments = [] } = content;
+  let { text = '', files = [], textAttachments = [], ...marks } = content;
   for (const send of [...record.sends].reverse()) {
     if (!send.isReturned) continue;
     const { draft } = send;
@@ -101,11 +117,13 @@ function withoutReturnedSends(record, content) {
       record.obsoleteKeys.push(send.dbKey);
       continue;
     }
+    // They were about both together.
+    marks = {};
     text = draft.text ? rest.replace(/^\n\n/, '') : text;
     files = files.filter((file) => !draft.files.includes(file));
     textAttachments = textAttachments.filter((quote) => !draft.textAttachments.includes(quote));
   }
-  return { text, files, textAttachments };
+  return { text, files, textAttachments, ...marks };
 }
 
 // Everything that changed for a session, in one step. It waits for images that are
@@ -192,6 +210,9 @@ async function whenWindowIsGone(id, use) {
   return navigator.locks.request(windowLock(id), { signal }, use).catch(() => {});
 }
 
+// A command says by itself that it may have run, see `mayHaveRun`.
+const isMessage = (sent) => !!sent && !sent.commandId;
+
 async function takeOverDrafts(owner, composer) {
   const isOpen = () => openComposers.get(keyOf(owner)) === composer;
   const keys = await listDraftKeys(owner.machineId, owner.sessionId);
@@ -202,7 +223,7 @@ async function takeOverDrafts(owner, composer) {
         whenWindowIsGone(key[2], async () => {
           const stored = await readDraft(key);
           if (!stored) return;
-          const { text, textAttachments, imageCount, sent } = stored.draft;
+          const { text, textAttachments, imageCount, isCommand, mayHaveRun, sent } = stored.draft;
           const wasDelivered = !!sent && (await composer.wasDelivered(sent));
           if (!isOpen()) return;
           recordOf(owner).obsoleteKeys.push(key);
@@ -214,8 +235,15 @@ async function takeOverDrafts(owner, composer) {
             });
             const isShown = composer.read().text.trim() === text.trim();
             composer.receive(
-              { text: isShown ? '' : text, files, textAttachments },
-              { wasBeingSent: !!sent, lostImages: imageCount - files.length },
+              {
+                text: isShown ? '' : text,
+                isShown,
+                files,
+                textAttachments,
+                isCommand,
+                mayHaveRun,
+              },
+              { wasBeingSent: isMessage(sent), lostImages: imageCount - files.length },
             );
           }
           await save(owner);
@@ -228,7 +256,7 @@ async function takeOverDrafts(owner, composer) {
 function aboutReturned(owner, { onlyNew = false } = {}) {
   let wasBeingSent = false;
   for (const send of recordOf(owner).sends) {
-    if (send.isReturned && (send.isNew || !onlyNew)) wasBeingSent = true;
+    if (isMessage(send.sent) && send.isReturned && (send.isNew || !onlyNew)) wasBeingSent = true;
     send.isNew = false;
   }
   return { wasBeingSent };
@@ -247,9 +275,9 @@ export function returnDraft(owner, draft) {
 
 /**
  * Registers the open composer. `read()` returns its content. `receive(draft, about)`
- * gets the kept draft now and any returned later; `about` says whether it may have
- * arrived, and how many images are missing. `wasDelivered(sent)` says whether a message that was being
- * sent then has arrived, see startSend().
+ * gets the kept draft now and any returned later; `about` says whether it holds a
+ * message that may have arrived, and how many images are missing. `wasDelivered(sent)`
+ * says whether a message that was being sent then has arrived, see startSend().
  *
  * Call `changed(hasContent)` on every change, and `close()` while `read()` still works.
  */
@@ -337,7 +365,14 @@ export function keepDraftsOfMachines(machineIds) {
 
 export function addDraftToComposer(
   draft,
-  { textarea, attachments, autoResizeTextarea = () => {}, updateSendEnabled = () => {} },
+  {
+    textarea,
+    attachments,
+    autoResizeTextarea = () => {},
+    updateSendEnabled = () => {},
+    getDraftMode = () => ({}),
+    setDraftMode = () => {},
+  },
 ) {
   const typed = textarea.value;
   const { selectionStart, selectionEnd } = textarea;
@@ -345,8 +380,10 @@ export function addDraftToComposer(
     text: typed,
     files: attachments.files(),
     textAttachments: attachments.textAttachments(),
+    ...getDraftMode(),
   });
   textarea.value = merged.text;
+  setDraftMode(merged);
   if (typed.trim()) {
     const shift = merged.text.length - typed.length;
     textarea.setSelectionRange(selectionStart + shift, selectionEnd + shift);

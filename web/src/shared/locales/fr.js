@@ -533,6 +533,46 @@ export default {
     "/reload ne peut pas inclure de pièces jointes. Supprimez-les ou envoyez-les d'abord.",
   'composer.reloaded': 'Rechargé : cette session utilise maintenant les paramètres actuels de pi.',
   'composer.reloadBlocked': 'Attendez la fin de la réponse en cours, puis rechargez.',
+  'command.mode': "S'exécute comme une commande.",
+  'command.modeShared': 'pi verra la sortie avec votre prochain message.',
+  'command.modeNotShared': 'pi ne la voit pas.',
+  'command.sendAsMessage': 'Envoyer comme message',
+  'command.messageMode': "S'envoie comme message. Rien n'est exécuté.",
+  'command.changeToCommand': 'Changer en commande',
+  'command.mayHaveRun':
+    "Aucune réponse reçue. La commande a peut-être déjà été exécutée : vérifiez d'abord.",
+  'command.run': 'Exécuter la commande',
+  'command.status': 'commande en cours',
+  'command.running': "En cours d'exécution…",
+  'command.stop': 'Arrêter la commande',
+  'command.stopShort': 'Arrêter',
+  'command.stopping': 'Arrêt en cours…',
+  'command.stopped': 'Arrêtée',
+  'command.stoppedBeforeStart': "Arrêtée avant d'avoir démarré",
+  'command.stopFailed': "Impossible d'arrêter la commande : {error}",
+  'command.exitCode': 'Code de sortie {code}',
+  'command.failed': "Impossible d'exécuter la commande : {error}",
+  'command.noOutput': 'Aucune sortie',
+  'command.notShared': 'pi ne voit pas ceci',
+  'command.showEarlier': 'Afficher les lignes précédentes ({count})',
+  'command.showAll': 'Afficher toute la sortie',
+  'command.showLess': 'Afficher moins',
+  'command.truncated': 'Seule la fin de la sortie a été conservée.',
+  'command.truncatedWithPath':
+    'Seule la fin de la sortie a été conservée. Sortie complète : {path}',
+  'command.truncatedWithError':
+    "Seule la fin de la sortie a été conservée. Le reste n'a pas pu être enregistré : {error}",
+  'command.noAttachments':
+    'Une commande ne peut pas contenir de pièces jointes. Retirez-les ou envoyez-la comme message.',
+  'command.alreadyRunning': "Une commande est déjà en cours d'exécution. Arrêtez-la d'abord.",
+  'command.blockedCompacting':
+    'Le contexte est en cours de compactage. Exécutez la commande ensuite.',
+  'command.blockedExternal':
+    "Cette session est en cours d'exécution dans un terminal. Exécutez la commande là-bas, ou attendez la fin de cette exécution.",
+  'command.needsUpdate':
+    "Cette machine a besoin d'une version plus récente de pi-web pour exécuter des commandes. Mettez-le d'abord à jour.",
+  'command.blocksThis':
+    "Une commande est en cours d'exécution. Arrêtez-la ou attendez qu'elle se termine.",
   'composer.compactCannotCancel':
     "Cette version de pi ne peut pas annuler une compaction (pi 0.85.0 ou ultérieur est nécessaire). Elle se terminera d'elle-même.",
   'composer.queuedBehindCompaction':
@@ -902,6 +942,13 @@ export default {
   'version.sessionsStopped': 'Sessions en cours qui seront arrêtées : {count}.',
   'version.sessionsUnknown':
     'Impossible de vérifier si des sessions sont en cours. Celles qui le sont seront arrêtées.',
+  'version.terminalsEnded': 'Terminaux ouverts qui seront fermés : {count}.',
+  'version.terminalsUnknown':
+    'Impossible de vérifier si des terminaux sont ouverts. Ceux qui le sont seront fermés.',
+  'version.terminalOpened':
+    'Mise à jour non effectuée : un terminal a été ouvert entre-temps. Relancez la mise à jour pour le fermer.',
+  'version.installedTerminalOpened':
+    '{version} est installée, mais pi-web n’a pas été redémarré : un terminal a été ouvert entre-temps. Le redémarrage le fermera.',
   'version.noService':
     'pi-web ne s’exécute pas en tant que service. Après le redémarrage, il reste arrêté jusqu’à ce que vous le relanciez sur sa machine.',
   'version.serviceUnknown':
