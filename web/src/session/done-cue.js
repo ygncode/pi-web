@@ -46,10 +46,9 @@ async function receivesPushes(windowImpl) {
 
 // `announce()` returns whether it did.
 export function setupDoneCue({ windowImpl, documentImpl, sessionId, machineId, announce }) {
-  // Whether a push showed a notification for the current run; when one did not,
-  // because the user was looking; and when this page announced a run.
+  // Whether a push showed a notification for the current run, and when this page
+  // announced a run.
   let notified = false;
-  let leftToPageAt = 0;
   let announcedAt = 0;
   // When this page kept quiet because a notification had been shown.
   let quietAt = 0;
@@ -91,7 +90,6 @@ export function setupDoneCue({ windowImpl, documentImpl, sessionId, machineId, a
     }),
     onPush(isNotificationShown) {
       notified = isNotificationShown;
-      leftToPageAt = isNotificationShown ? 0 : Date.now();
       if (isNotificationShown) stopWaiting();
       // Quiet for the notification of an earlier run: this is the push for the last.
       else if (waiting || isRecent(quietAt)) announceNow();
@@ -108,7 +106,7 @@ export function setupDoneCue({ windowImpl, documentImpl, sessionId, machineId, a
         quietAt = Date.now();
         return;
       }
-      if (!isLookedAt() && !isRecent(leftToPageAt) && (await receivesPushes(windowImpl))) {
+      if (!isLookedAt() && (await receivesPushes(windowImpl))) {
         if (disposed || notified) return;
         stopWaiting();
         waiting = windowImpl.setTimeout(announceNow, PUSH_WAIT_MS);
