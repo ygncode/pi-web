@@ -471,7 +471,11 @@
     </div>
   </div>
   <div class="right-sidebar-footer">
-    <span id="scratchpad-status" class="scratchpad-status"
+    <!-- Its "Saved" must not seem to be about a note. -->
+    <span
+      id="scratchpad-status"
+      class="scratchpad-status"
+      style:visibility={activeTab === 'notes' ? 'hidden' : null}
       >{scratchpad ? t('common.saved') : ''}</span
     >
   </div>
