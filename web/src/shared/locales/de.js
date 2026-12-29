@@ -588,6 +588,9 @@ export default {
   'settings.systemUsage': 'CPU- und Speicherauslastung anzeigen',
   'settings.systemUsageHint':
     'Unter dem Nachrichtenfeld, für den Rechner, auf dem die Sitzung läuft. Wird alle 2 Sekunden aktualisiert.',
+  'settings.touchFocus': 'Nachrichtenfeld auf Smartphones und Tablets fokussieren',
+  'settings.touchFocusHint':
+    'Setzt den Cursor dorthin, wenn du eine Sitzung öffnest. Die Tastatur kann dann den Chat verdecken.',
 
   'usage.cpu': 'CPU',
   'usage.memory': 'RAM',

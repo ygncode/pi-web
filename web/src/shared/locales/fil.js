@@ -588,6 +588,9 @@ export default {
   'settings.systemUsage': 'Ipakita ang paggamit ng CPU at memory',
   'settings.systemUsageHint':
     'Sa ibaba ng kahon ng mensahe, para sa machine kung saan tumatakbo ang session. Nag-a-update bawat 2 segundo.',
+  'settings.touchFocus': 'I-focus ang kahon ng mensahe sa mga telepono at tablet',
+  'settings.touchFocusHint':
+    'Inilalagay roon ang cursor kapag nagbukas ka ng session. Maaaring matakpan ng keyboard ang chat pagkatapos.',
 
   'usage.cpu': 'CPU',
   'usage.memory': 'MEM',

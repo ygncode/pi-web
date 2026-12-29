@@ -173,6 +173,18 @@ iOS and iPadOS lay the keyboard over the page: the layout viewport and `100vh` k
 
 The rules are in the "On-screen keyboard" section at the end of `session.css` and apply at every width. The breakpoint at 900px says nothing about the keyboard: an iPad in landscape gets the desktop layout. A new `position: fixed` element that sits at the bottom or holds a text field belongs in that section. Pinch zoom never sets the class.
 
+### Focus when a session opens
+
+`focusOpenedSession()` in `web/src/session/open-focus.js` runs once for every session page, however it was opened:
+
+| Main pointer | Focus goes to |
+|---|---|
+| Mouse or trackpad, at any window width | The message box |
+| Touch (`pointer: coarse`) | `#content`, the conversation, so that no keyboard opens |
+| Touch, for a session the user has just created, or with `pi-web:v1:touch-focus:enabled` on | The message box |
+
+Code that creates an empty session and opens it uses `openNewSession()`, which marks it as new for that one opening. Forks, clones and schedule runs have content to read and are opened with `navigate()`. Moving the focus to `#content` also takes it off a search field the session was picked with.
+
 ## Static Assets
 
 | Asset | Source | Served From |

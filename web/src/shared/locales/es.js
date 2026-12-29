@@ -585,6 +585,9 @@ export default {
   'settings.systemUsage': 'Mostrar uso de CPU y memoria',
   'settings.systemUsageHint':
     'Debajo del cuadro de mensaje, para la máquina en la que se ejecuta la sesión. Se actualiza cada 2 segundos.',
+  'settings.touchFocus': 'Enfocar el cuadro de mensaje en teléfonos y tabletas',
+  'settings.touchFocusHint':
+    'Coloca el cursor ahí cuando abres una sesión. El teclado puede entonces tapar el chat.',
 
   'usage.cpu': 'CPU',
   'usage.memory': 'RAM',

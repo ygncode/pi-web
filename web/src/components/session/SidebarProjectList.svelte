@@ -12,7 +12,8 @@
     Trash2,
   } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
-  import { handleNavClick, navigate } from '../../shared/navigation.js';
+  import { handleNavClick } from '../../shared/navigation.js';
+  import { openNewSession } from '../../session/open-focus.js';
   import { pageUrl } from '../../shared/machine.js';
   import { showToast } from '../../shared/toast.js';
   import { prefetchSession, prefetchSessionSoon } from '../../routes/session-prefetch.js';
@@ -191,7 +192,7 @@
         // The user may have opened something else meanwhile.
         if (window.location.href !== askedFrom) return;
         if (sessionRuntime.layout?.isMobileLayout?.()) sessionRuntime.layout?.closeSidebar?.();
-        navigate(pageUrl('/session?id=' + encodeURIComponent(response.id), machineId));
+        openNewSession(response.id, machineId);
         return;
       }
       showToast(response?.error || t('index.failedCreateSession'), {

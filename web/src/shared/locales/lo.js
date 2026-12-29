@@ -574,6 +574,9 @@ export default {
   'settings.systemUsage': 'ສະແດງການໃຊ້ CPU ແລະ ໜ່ວຍຄວາມຈຳ',
   'settings.systemUsageHint':
     'ຢູ່ລຸ່ມກ່ອງຂໍ້ຄວາມ, ສຳລັບເຄື່ອງທີ່ເຊສຊັນກຳລັງເຮັດວຽກຢູ່. ອັບເດດທຸກໆ 2 ວິນາທີ.',
+  'settings.touchFocus': 'ໂຟກັສກ່ອງຂໍ້ຄວາມໃນໂທລະສັບ ແລະ ແທັບເລັດ',
+  'settings.touchFocusHint':
+    'ວາງເຄີເຊີໄວ້ບ່ອນນັ້ນເມື່ອທ່ານເປີດເຊສຊັນ. ຈາກນັ້ນແປ້ນພິມອາດຈະບັງການສົນທະນາ.',
 
   'usage.cpu': 'CPU',
   'usage.memory': 'ໜ່ວຍຄວາມຈຳ',

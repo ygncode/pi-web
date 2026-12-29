@@ -581,6 +581,9 @@ export default {
   'settings.systemUsage': 'Tunjukkan penggunaan CPU dan memori',
   'settings.systemUsageHint':
     'Di bawah kotak mesej, untuk mesin tempat sesi dijalankan. Dikemas kini setiap 2 saat.',
+  'settings.touchFocus': 'Fokus pada kotak mesej di telefon dan tablet',
+  'settings.touchFocusHint':
+    'Meletakkan kursor di situ apabila anda membuka sesi. Papan kekunci kemudiannya mungkin menutupi sembang.',
 
   'usage.cpu': 'CPU',
   'usage.memory': 'Memori',
