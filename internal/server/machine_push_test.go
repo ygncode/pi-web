@@ -245,10 +245,19 @@ func TestWhatAMachineCanCause(t *testing.T) {
 		hub.push, hub.now = push, func() time.Time { return now }
 		return hub, hub.machineRunNotifier(t.Context(), "pirc"), pushes, &now
 	}
-	expectOnly := func(t *testing.T, pushes <-chan map[string]string, notify func(machines.Event)) {
+	// Pushes are sent side by side, so one that should not exist can arrive last.
+	expectNone := func(t *testing.T, hub *Server, pushes <-chan map[string]string) {
+		t.Helper()
+		hub.Shutdown() // waits until all are sent
+		if len(pushes) != 0 {
+			t.Fatalf("unexpected push %v", <-pushes)
+		}
+	}
+	expectOnly := func(t *testing.T, hub *Server, pushes <-chan map[string]string, notify func(machines.Event)) {
 		t.Helper()
 		notify(event(runEnd{Epoch: "last", Seq: 1, SessionID: "last.jsonl"}))
 		expectPush(t, pushes, readyOn("pirc", "pirc", "last.jsonl"))
+		expectNone(t, hub, pushes)
 	}
 
 	hour := time.Hour.Milliseconds()
@@ -263,22 +272,22 @@ func TestWhatAMachineCanCause(t *testing.T) {
 		"before it was linked": {SessionID: "a.jsonl", AgeMs: 1000},
 	} {
 		t.Run(name, func(t *testing.T) {
-			_, notify, pushes, _ := setup(t)
+			hub, notify, pushes, _ := setup(t)
 			end.Epoch, end.Seq = "e", 1
 			notify(event(end))
-			expectOnly(t, pushes, notify)
+			expectOnly(t, hub, pushes, notify)
 		})
 	}
 	t.Run("another event or broken data", func(t *testing.T) {
-		_, notify, pushes, _ := setup(t)
+		hub, notify, pushes, _ := setup(t)
 		notify(machines.Event{Name: "status-delta", Data: `{"sessionId":"a.jsonl"}`})
 		notify(machines.Event{Name: runEndEvent, Data: `{`})
-		expectOnly(t, pushes, notify)
+		expectOnly(t, hub, pushes, notify)
 	})
 	t.Run("a run of the hub itself", func(t *testing.T) {
 		hub, notify, pushes, _ := setup(t)
 		notify(event(runEnd{Epoch: hub.runEnds.epoch, Seq: 1, SessionID: "a.jsonl"}))
-		expectOnly(t, pushes, notify)
+		expectOnly(t, hub, pushes, notify)
 	})
 	t.Run("a removed machine", func(t *testing.T) {
 		hub, notify, pushes, _ := setup(t)
@@ -288,6 +297,7 @@ func TestWhatAMachineCanCause(t *testing.T) {
 		notify(event(runEnd{Epoch: "e", Seq: 1, SessionID: "a.jsonl"}))
 		hub.push.NotifyDone("own.jsonl")
 		expectPush(t, pushes, map[string]string{"type": "session-done", "sessionId": "own.jsonl", "title": "pi session", "body": "Response ready"})
+		expectNone(t, hub, pushes)
 	})
 	t.Run("nothing but its name in a schedule", func(t *testing.T) {
 		_, notify, pushes, _ := setup(t)
