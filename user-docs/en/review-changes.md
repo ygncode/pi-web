@@ -25,7 +25,7 @@ The project has to be a git repository.
 
 If a change is hard to understand, let a model explain it:
 
-- **Explain file** explains the changes in the file you are looking at. It is there in the **One by one** view.
+- **Explain file**, in the **⋯** menu, explains the changes in the file you are looking at. With all files in one page, it is beside the name of each file.
 - **Explain marked lines** appears when you click a line number, or drag over several. It explains only those lines.
 
 Nothing is sent until you press one of these. Then the model gets the change or the marked lines, and the file name. It does not get your chat or other files.
