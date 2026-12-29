@@ -95,20 +95,36 @@ func (p *proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusFound)
 		return
 	}
-	p.forward.ServeHTTP(w, r)
+	p.forward.ServeHTTP(finalOnly{w}, r)
 }
 
 // withoutToken returns u without pi-web's token, and whether it was there.
 func (p *proxy) withoutToken(u *url.URL) (*url.URL, bool) {
-	query := u.Query()
-	if !slices.ContainsFunc(query["token"], p.isToken) {
-		return u, false
-	}
-	query.Del("token")
+	// Not url.Values: it skips what it cannot parse, and the app would still get it.
+	parameters := strings.Split(u.RawQuery, "&")
+	kept := slices.DeleteFunc(slices.Clone(parameters), func(parameter string) bool {
+		return slices.ContainsFunc(strings.Split(parameter, ";"), func(part string) bool {
+			_, value, _ := strings.Cut(part, "=")
+			decoded, err := url.QueryUnescape(value)
+			return p.isToken(value) || (err == nil && p.isToken(decoded))
+		})
+	})
 	clean := *u
-	clean.RawQuery = query.Encode()
-	return &clean, true
+	clean.RawQuery = strings.Join(kept, "&")
+	return &clean, len(kept) < len(parameters)
 }
+
+// finalOnly drops 1xx responses. rewriteResponse does not see them, so the app
+// could change pi-web's cookie with one.
+type finalOnly struct{ http.ResponseWriter }
+
+func (w finalOnly) WriteHeader(status int) {
+	if status >= 200 || status == http.StatusSwitchingProtocols {
+		w.ResponseWriter.WriteHeader(status)
+	}
+}
+
+func (w finalOnly) Unwrap() http.ResponseWriter { return w.ResponseWriter }
 
 // onThisHost returns u without its host. A path such as "//elsewhere" would
 // then name another host.

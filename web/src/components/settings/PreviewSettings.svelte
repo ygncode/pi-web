@@ -102,11 +102,6 @@
       >
     </div>
   </div>
-  {#if error}
-    <div class="settings-row">
-      <div class="settings-mcp-status is-error" data-preview-error role="alert">{error}</div>
-    </div>
-  {/if}
   {#if current?.on}
     {#if current.previews.length}
       <div class="settings-row settings-previews-heading">
@@ -164,10 +159,11 @@
       <div class="settings-control">
         <input
           id="preview-port"
-          type="number"
+          type="text"
           inputmode="numeric"
-          min="1"
-          max="65535"
+          pattern="[0-9]+"
+          maxlength="5"
+          autocomplete="off"
           placeholder="5173"
           required
           bind:value={port}
@@ -177,5 +173,10 @@
         >
       </div>
     </form>
+  {/if}
+  {#if error}
+    <div class="settings-row">
+      <div class="settings-mcp-status is-error" data-preview-error role="alert">{error}</div>
+    </div>
   {/if}
 </section>

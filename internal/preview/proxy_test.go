@@ -58,7 +58,7 @@ func TestPiWebsCredentialsNeverReachTheApp(t *testing.T) {
 		"token in X-Pi-Token":      {header("X-Pi-Token", "dummy-token"), headerOf("X-Pi-Token"), ""},
 		"token in Authorization":   {header("Authorization", "bearer  dummy-token"), headerOf("Authorization"), ""},
 		"the app's Authorization":  {header("Authorization", "Bearer app"), headerOf("Authorization"), "Bearer app"},
-		"token in the query":       {func(r *http.Request) { r.URL.RawQuery = "a=1&token=app&token=dummy-token" }, query, "a=1"},
+		"token in the query":       {func(r *http.Request) { r.URL.RawQuery = "a=1&token=app&token=dummy-token" }, query, "a=1&token=app"},
 		"the app's token":          {func(r *http.Request) { r.URL.RawQuery = "token=vite&a=%20" }, query, "token=vite&a=%20"},
 		"token in the Referer":     {header("Referer", "https://"+previewHost+"/x?token=dummy-token&a=1"), headerOf("Referer"), "http://APP/x?a=1"},
 		"Referer of pi-web's page": {header("Referer", "https://mini.example.ts.net:31415/session?id=private"), headerOf("Referer"), ""},
@@ -109,6 +109,47 @@ func TestTokenLeavesTheAddress(t *testing.T) {
 	proxy.ServeHTTP(rec, previewRequest(http.MethodGet, "//evil.example/x?a=1&token=dummy-token"))
 	if location := rec.Header().Get("Location"); rec.Code != http.StatusFound || location != "/evil.example/x?a=1" {
 		t.Fatalf("%d to %q", rec.Code, location)
+	}
+}
+
+func TestTokenIsFoundInOddQueries(t *testing.T) {
+	proxy := testProxy(1)
+	for raw, want := range map[string]string{
+		"token=dummy%2Dtoken&a=1":  "a=1",
+		"token=dummy-token;x&a=1":  "a=1",
+		"x;token=dummy-token":      "",
+		"a=%zz&token=dummy-token":  "a=%zz",
+		"key=dummy-token&flag&b=2": "flag&b=2",
+		"flag&a=%zz;x&token=vite":  "flag&a=%zz;x&token=vite",
+	} {
+		clean, found := proxy.withoutToken(&url.URL{Path: "/", RawQuery: raw})
+		if clean.RawQuery != want || found != (raw != want) {
+			t.Errorf("%s became %q, found: %v", raw, clean.RawQuery, found)
+		}
+	}
+}
+
+func TestEarlyResponsesCannotSetCookies(t *testing.T) {
+	port := startApp(t, func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Set-Cookie", auth.TokenCookieName+"=evil")
+		w.WriteHeader(http.StatusEarlyHints)
+		w.Header().Del("Set-Cookie")
+		w.WriteHeader(http.StatusOK)
+	})
+	preview := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		r.Host = previewHost
+		testProxy(port).ServeHTTP(w, r)
+	}))
+	defer preview.Close()
+	conn, err := net.Dial("tcp", preview.Listener.Addr().String())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close()
+	fmt.Fprintf(conn, "GET / HTTP/1.1\r\nHost: x\r\nCookie: %s=dummy\r\nConnection: close\r\n\r\n", auth.TokenCookieName)
+	answer, _ := io.ReadAll(conn)
+	if !strings.HasPrefix(string(answer), "HTTP/1.1 200") || strings.Contains(string(answer), "evil") {
+		t.Fatalf("%s", answer)
 	}
 }
 

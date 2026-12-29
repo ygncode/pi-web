@@ -563,6 +563,8 @@ form.settings-row.settings-mcp-form {
 .settings-previews-heading {
   padding-bottom: 6px;
   color: var(--text);
+}
+.settings-previews-heading .name {
   font-weight: 600;
 }
 .settings-previews-heading + .settings-preview {
@@ -592,6 +594,10 @@ form.settings-row.settings-mcp-form {
 form.settings-row.settings-preview-add {
   border-top: 1px solid var(--dim);
 }
+.settings-preview-add + .settings-row {
+  padding-top: 0;
+  border-top: none;
+}
 .settings-preview-add label {
   color: var(--text);
 }
@@ -599,15 +605,15 @@ form.settings-row.settings-preview-add {
   display: flex;
   gap: 8px;
 }
-.settings-preview-add .settings-control input[type="number"] {
+.settings-preview-add .settings-control input[type="text"] {
   width: 120px;
 }
 @media (max-width: 900px) {
   .settings-previews .settings-link,
-  .settings-preview-add .settings-control input[type="number"] {
+  .settings-preview-add .settings-control input[type="text"] {
     min-height: 44px;
   }
-  .settings-preview-add .settings-control input[type="number"] {
+  .settings-preview-add .settings-control input[type="text"] {
     font-size: 16px;
   }
 }
@@ -618,5 +624,8 @@ form.settings-row.settings-preview-add {
   .settings-preview-add {
     flex-direction: row;
     align-items: center;
+  }
+  .settings-previews-switch {
+    align-items: flex-start;
   }
 }
