@@ -397,7 +397,7 @@ func TestEveryRouteIsForwardedOrRefused(t *testing.T) {
 	for _, path := range []string{
 		"/", "/session", "/settings", "/artifact-preview", "/custom-themes.css", "/themes/", "/api/themes", "/api/sounds", "/sounds/",
 		"/m/", "/api/machines", "/api/machines/test", "/api/machines/events",
-		"/api/machines/versions", "/api/machines/update",
+		"/api/machines/versions", "/api/machines/update", "/api/terminals", "/api/terminals/socket",
 		"/metrics", "/api/metrics", "/api/debug/pprof/",
 		"/api/debug/pprof/cmdline", "/api/debug/pprof/profile", "/api/debug/pprof/symbol", "/api/debug/pprof/trace",
 		"/api/version", "/api/check-update", "/api/update", "/api/restart",

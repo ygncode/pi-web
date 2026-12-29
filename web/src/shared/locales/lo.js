@@ -268,6 +268,45 @@ export default {
   'diff.collapseFile': 'ຫຍໍ້ໄຟລ໌',
   'diff.expandFile': 'ຂະຫຍາຍໄຟລ໌',
 
+  // ── Terminal ──
+  'terminal.title': 'ເທີມິນັນ',
+  'terminal.tab': 'ເຊລ {number}',
+  'terminal.new': 'ເທີມິນັນໃໝ່',
+  'terminal.end': 'ປິດເທີມິນັນ',
+  'terminal.endTitle': 'ປິດ shell {number} ບໍ?',
+  'terminal.endMessage': 'ການກະທຳນີ້ຈະຢຸດ shell ແລະ ໂປຣແກຣມທີ່ກຳລັງເຮັດວຽກຢູ່ໃນນັ້ນ.',
+  'terminal.endFailed': 'ບໍ່ສາມາດປິດເທີມິນັນໄດ້: {error}',
+  'terminal.hide': 'ເຊື່ອງເທີມິນັນ (ມັນຍັງເຮັດວຽກຕໍ່ໄປ)',
+  'terminal.maximize': 'ເຕັມຂະໜາດ',
+  'terminal.restore': 'ນ້ອຍລົງ',
+  'terminal.resize': 'ປັບຂະໜາດເທີມິນັນ',
+  'terminal.addToChat': 'ເພີ່ມໃສ່ແຊັດ',
+  'terminal.selectFirst': 'ເລືອກຂໍ້ຄວາມໃນເທີມິນັນກ່ອນ',
+  'terminal.selectHint': 'ກົດຄ້າງໃສ່ຄຳໃດໜຶ່ງເພື່ອເລືອກຂໍ້ຄວາມ.',
+  'terminal.copy': 'ສຳເນົາ',
+  'terminal.paste': 'ວາງ',
+  'terminal.pasteBlocked': 'ບຣາວເຊີບໍ່ອະນຸຍາດໃຫ້ອ່ານຄລິບບອດ.',
+  'terminal.keys': 'ປຸ່ມເພີ່ມເຕີມ',
+  'terminal.left': 'ລູກສອນຊ້າຍ',
+  'terminal.right': 'ລູກສອນຂວາ',
+  'terminal.up': 'ລູກສອນຂຶ້ນ',
+  'terminal.down': 'ລູກສອນລົງ',
+  'terminal.empty': 'ບໍ່ມີເທີມິນັນກຳລັງເຮັດວຽກຢູ່ໃນ {folder}.',
+  'terminal.noOutput': 'ຍັງບໍ່ມີຜົນລັບເທື່ອ.',
+  'terminal.reconnecting': 'ການເຊື່ອມຕໍ່ຂາດ. ກຳລັງເຊື່ອມຕໍ່ໃໝ່…',
+  'terminal.otherWindow': 'ປັບຂະໜາດໄວ້ສຳລັບໜ້າຕ່າງອື່ນ.',
+  'terminal.useThisSize': 'ປັບໃຫ້ພໍດີກັບໜ້າຕ່າງນີ້',
+  'terminal.endedAway': 'ເທີມິນັນນີ້ສິ້ນສຸດແລ້ວ.',
+  'terminal.endedEarly': 'shell ສິ້ນສຸດທັນທີຫຼັງຈາກເລີ່ມຕົ້ນ (ລະຫັດ {code}).',
+  'terminal.loadFailed': 'ບໍ່ສາມາດໂຫຼດເທີມິນັນໄດ້.',
+  'terminal.tryAgain': 'ລອງໃໝ່',
+  'terminal.startFailed': 'ບໍ່ສາມາດເລີ່ມເທີມິນັນໄດ້: {error}',
+  'terminal.noFolder': 'ບໍ່ມີໂຟນເດີ {folder}.',
+  'terminal.limit':
+    'ມີ {count} ເທີມິນັນກຳລັງເຮັດວຽກຢູ່ ເຊິ່ງເຖິງຂີດຈຳກັດແລ້ວ. ປິດອັນໜຶ່ງກ່ອນ. ພວກມັນຢູ່ໃນ: {folders}',
+  'terminal.openLinkTitle': 'ເປີດລິ້ງນີ້ບໍ?',
+  'terminal.openLink': 'ເປີດ',
+
   // ── Right sidebar ──
   'sidebar.scratchpad': 'ກະດານຮ່າງ',
   'sidebar.annotations': 'ຄຳອະທິບາຍ',
@@ -587,6 +626,12 @@ export default {
   'settings.includeFilterHint':
     'glob ແຍກດ້ວຍຈຸດ (ເຊັ່ນ *.md, *.html, artifacts/**). ສະແດງສະເພາະໄຟລ໌ທີ່ກົງກັນ. ປ່ອຍຫວ່າງເພື່ອສະແດງທັງໝົດ; ຕົວກັ່ນຕອງໃດກໍຕາມຈະເຊື່ອງສ່ວນໂຄ້ດການສົນທະນາທີ່ກະຈັດກະຈາຍ.',
 
+  'settings.terminal': 'ເທີມິນັນໃນບຣາວເຊີ',
+  'settings.terminalHint':
+    'ເປີດ shell ຈິງໃນໂຟນເດີຂອງເຊສຊັນ ຢູ່ໃນຄອມພິວເຕີທີ່ pi-web ນີ້ເຮັດວຽກຢູ່. ການປິດການຕັ້ງຄ່ານີ້ຈະປິດທຸກເທີມິນັນທີ່ເປີດຢູ່.',
+  'settings.terminalAccessHint':
+    'ຈາກນັ້ນ ທຸກຄົນທີ່ໃຊ້ pi-web ນີ້ໄດ້ ຈະສາມາດພິມໃສ່ມັນໄດ້ ຄືກັບທີ່ເຂົາເຈົ້າສາມາດຂໍໃຫ້ pi ເອີ້ນໃຊ້ຄຳສັ່ງໄດ້ຢູ່ແລ້ວ.',
+
   'settings.notifications': 'ການແຈ້ງເຕືອນ',
   'settings.notifyReady': 'ແຈ້ງເຕືອນເມື່ອການຕອບສະໜອງພ້ອມ',
   'settings.notifyReadyHint': 'ຫຼິ້ນສຽງ ແລະ ສະແດງການແຈ້ງເຕືອນເມື່ອການສົນທະນາສຳເລັດ.',
@@ -679,6 +724,7 @@ export default {
   'shortcuts.toggleSidebar': 'ສະຫຼັບແຖບຂ້າງ (ແຜນຜັງ)',
   'shortcuts.newSession': 'ເຊດຊັນໃໝ່',
   'shortcuts.toggleTheme': 'ສະຫຼັບຮູບແບບ (ມືດ/ສະຫວ່າງ)',
+  'shortcuts.toggleTerminal': 'ສະຫຼັບເປີດ/ປິດເທີມິນັນ (ເມື່ອເປີດໃຊ້ງານ)',
   'shortcuts.toggleHelp': 'ສະຫຼັບການຊ່ວຍເຫຼືອທາງລັດ',
   'shortcuts.focusInput': 'ໂຟກັສຊ່ອງປ້ອນການສົນທະນາ',
   'shortcuts.cycleThinking': 'ສະຫຼັບໂໝດການຄິດ',

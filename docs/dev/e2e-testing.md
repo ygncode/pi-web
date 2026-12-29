@@ -126,6 +126,9 @@ or conflicting cases across every project:
 - `version-mobile.spec.ts` checks the Version row and its window on mobile layouts, with
   made-up answers; `version.spec.ts` has the desktop window. Its case with another
   machine runs on one project per layout.
+- `terminal.spec.ts` starts its own server per test, with a real `/bin/sh`. The cases
+  for the extra keys and the on-screen keyboard run on touch projects, the one with
+  two window sizes on the others.
 - `session-delete-confirm.spec.ts` drives the sidebar row menu on desktop
   layouts only; the mobile drawer uses the same components.
 

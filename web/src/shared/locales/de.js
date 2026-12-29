@@ -269,6 +269,45 @@ export default {
   'diff.collapseFile': 'Datei einklappen',
   'diff.expandFile': 'Datei ausklappen',
 
+  // ── Terminal ──
+  'terminal.title': 'Terminal',
+  'terminal.tab': 'Shell {number}',
+  'terminal.new': 'Neues Terminal',
+  'terminal.end': 'Terminal beenden',
+  'terminal.endTitle': 'Shell {number} beenden?',
+  'terminal.endMessage': 'Dadurch werden die Shell und das darin laufende Programm beendet.',
+  'terminal.endFailed': 'Das Terminal konnte nicht beendet werden: {error}',
+  'terminal.hide': 'Terminal ausblenden (es läuft weiter)',
+  'terminal.maximize': 'Volle Größe',
+  'terminal.restore': 'Kleiner',
+  'terminal.resize': 'Größe des Terminals ändern',
+  'terminal.addToChat': 'Zum Chat hinzufügen',
+  'terminal.selectFirst': 'Markiere zuerst Text im Terminal',
+  'terminal.selectHint': 'Halte ein Wort gedrückt, um Text zu markieren.',
+  'terminal.copy': 'Kopieren',
+  'terminal.paste': 'Einfügen',
+  'terminal.pasteBlocked': 'Der Browser hat das Lesen der Zwischenablage nicht erlaubt.',
+  'terminal.keys': 'Zusätzliche Tasten',
+  'terminal.left': 'Pfeil nach links',
+  'terminal.right': 'Pfeil nach rechts',
+  'terminal.up': 'Pfeil nach oben',
+  'terminal.down': 'Pfeil nach unten',
+  'terminal.empty': 'In {folder} läuft kein Terminal.',
+  'terminal.noOutput': 'Noch keine Ausgabe.',
+  'terminal.reconnecting': 'Verbindung verloren. Verbindung wird wiederhergestellt…',
+  'terminal.otherWindow': 'An ein anderes Fenster angepasst.',
+  'terminal.useThisSize': 'An dieses Fenster anpassen',
+  'terminal.endedAway': 'Dieses Terminal wurde beendet.',
+  'terminal.endedEarly': 'Die Shell wurde direkt nach dem Start beendet (Code {code}).',
+  'terminal.loadFailed': 'Das Terminal konnte nicht geladen werden.',
+  'terminal.tryAgain': 'Erneut versuchen',
+  'terminal.startFailed': 'Es konnte kein Terminal gestartet werden: {error}',
+  'terminal.noFolder': 'Der Ordner {folder} existiert nicht.',
+  'terminal.limit':
+    '{count} Terminals laufen, das ist das Limit. Beende zuerst eines. Sie laufen in: {folders}',
+  'terminal.openLinkTitle': 'Diesen Link öffnen?',
+  'terminal.openLink': 'Öffnen',
+
   // ── Right sidebar ──
   'sidebar.scratchpad': 'Notizblock',
   'sidebar.annotations': 'Anmerkungen',
@@ -601,6 +640,12 @@ export default {
   'settings.includeFilterHint':
     'Kommagetrennte Globs (z. B. *.md, *.html, artifacts/**). Nur passende Dateien werden angezeigt. Leer lassen, um alles zu zeigen; jeder Filter blendet auch lose Chat-Codeschnipsel aus.',
 
+  'settings.terminal': 'Terminal im Browser',
+  'settings.terminalHint':
+    'Öffnet eine echte Shell im Ordner einer Sitzung, auf dem Computer, auf dem dieses pi-web läuft. Beim Ausschalten werden alle offenen Terminals beendet.',
+  'settings.terminalAccessHint':
+    'Alle, die dieses pi-web nutzen können, können dann darin tippen, so wie sie pi schon jetzt Befehle ausführen lassen können.',
+
   'settings.notifications': 'Benachrichtigungen',
   'settings.notifyReady': 'Benachrichtigen, wenn eine Antwort bereit ist',
   'settings.notifyReadyHint':
@@ -696,6 +741,7 @@ export default {
   'shortcuts.toggleSidebar': 'Seitenleiste umschalten (Baum)',
   'shortcuts.newSession': 'Neue Sitzung',
   'shortcuts.toggleTheme': 'Design umschalten (dunkel/hell)',
+  'shortcuts.toggleTerminal': 'Terminal ein-/ausblenden (wenn aktiviert)',
   'shortcuts.toggleHelp': 'Kürzel-Hilfe umschalten',
   'shortcuts.focusInput': 'Chat-Eingabe fokussieren',
   'shortcuts.cycleThinking': 'Denkmodus wechseln',

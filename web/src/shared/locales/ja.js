@@ -270,6 +270,45 @@ export default {
   'diff.collapseFile': 'ファイルを折りたたむ',
   'diff.expandFile': 'ファイルを展開',
 
+  // ── Terminal ──
+  'terminal.title': 'ターミナル',
+  'terminal.tab': 'シェル {number}',
+  'terminal.new': '新しいターミナル',
+  'terminal.end': 'ターミナルを終了',
+  'terminal.endTitle': 'シェル {number} を終了しますか？',
+  'terminal.endMessage': 'シェルと、その中で実行中のプログラムが停止します。',
+  'terminal.endFailed': 'ターミナルを終了できませんでした: {error}',
+  'terminal.hide': 'ターミナルを隠す（実行は継続します）',
+  'terminal.maximize': '最大化',
+  'terminal.restore': '縮小',
+  'terminal.resize': 'ターミナルのサイズを変更',
+  'terminal.addToChat': 'チャットに追加',
+  'terminal.selectFirst': '先にターミナル内のテキストを選択してください',
+  'terminal.selectHint': '単語を長押しするとテキストを選択できます。',
+  'terminal.copy': 'コピー',
+  'terminal.paste': '貼り付け',
+  'terminal.pasteBlocked': 'ブラウザがクリップボードの読み取りを許可しませんでした。',
+  'terminal.keys': '追加キー',
+  'terminal.left': '左矢印',
+  'terminal.right': '右矢印',
+  'terminal.up': '上矢印',
+  'terminal.down': '下矢印',
+  'terminal.empty': '{folder} で実行中のターミナルはありません。',
+  'terminal.noOutput': 'まだ出力はありません。',
+  'terminal.reconnecting': '接続が切れました。再接続中…',
+  'terminal.otherWindow': '別のウィンドウに合わせたサイズになっています。',
+  'terminal.useThisSize': 'このウィンドウに合わせる',
+  'terminal.endedAway': 'このターミナルは終了しました。',
+  'terminal.endedEarly': 'シェルは起動直後に終了しました（コード {code}）。',
+  'terminal.loadFailed': 'ターミナルを読み込めませんでした。',
+  'terminal.tryAgain': '再試行',
+  'terminal.startFailed': 'ターミナルを起動できませんでした: {error}',
+  'terminal.noFolder': 'フォルダー {folder} は存在しません。',
+  'terminal.limit':
+    '{count} 個のターミナルが実行中で、上限に達しています。先にどれかを終了してください。実行中の場所: {folders}',
+  'terminal.openLinkTitle': 'このリンクを開きますか？',
+  'terminal.openLink': '開く',
+
   // ── Right sidebar ──
   'sidebar.scratchpad': 'スクラッチパッド',
   'sidebar.annotations': '注釈',
@@ -597,6 +636,12 @@ export default {
   'settings.includeFilterHint':
     'カンマ区切りのグロブ（例：*.md, *.html, artifacts/**）。一致するファイルのみ表示します。空にするとすべて表示します。フィルターを設定すると、散在するチャットのコードスニペットも非表示になります。',
 
+  'settings.terminal': 'ブラウザ内のターミナル',
+  'settings.terminalHint':
+    'この pi-web が動作しているコンピューター上で、セッションのフォルダーに実際のシェルを開きます。オフにすると、開いているターミナルはすべて終了します。',
+  'settings.terminalAccessHint':
+    'オンにすると、この pi-web を使える人は誰でもターミナルに入力できます。pi にコマンドの実行を依頼することは、今でも誰でも可能です。',
+
   'settings.notifications': '通知',
   'settings.notifyReady': '応答が準備できたら通知',
   'settings.notifyReadyHint': 'チャットが完了すると音を鳴らし、通知を表示します。',
@@ -689,6 +734,7 @@ export default {
   'shortcuts.toggleSidebar': 'サイドバー（ツリー）を切り替え',
   'shortcuts.newSession': '新しいセッション',
   'shortcuts.toggleTheme': 'テーマを切り替え（ダーク/ライト）',
+  'shortcuts.toggleTerminal': 'ターミナルの表示を切り替え（オンの場合）',
   'shortcuts.toggleHelp': 'ショートカットのヘルプを切り替え',
   'shortcuts.focusInput': 'チャット入力欄にフォーカス',
   'shortcuts.cycleThinking': '思考モードを切り替え',

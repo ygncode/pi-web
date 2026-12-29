@@ -1,0 +1,316 @@
+package server
+
+import (
+	"context"
+	"encoding/json"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/coder/websocket"
+
+	"pi-web/internal/terminal"
+)
+
+const terminalSession = "2026-01-01T00-00-00.000Z_terminal.jsonl"
+
+// startTerminalServer runs a pi-web with one session, whose folder it returns.
+func startTerminalServer(t *testing.T, token string, on bool) (*Server, *httptest.Server, string) {
+	t.Helper()
+	t.Setenv("PI_WEB_TOKEN", "must-not-reach-the-shell")
+	s, srv := startPiWeb(t, token, nil)
+	cwd, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Ends the shells before their folder is removed, which Windows needs.
+	t.Cleanup(s.terminals.Close)
+	header, _ := json.Marshal(map[string]any{"type": "session", "version": 3, "id": "terminal", "timestamp": "2026-01-01T00:00:00Z", "cwd": cwd})
+	dir := filepath.Join(s.sessionsDir, "--project--")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, terminalSession), append(header, '\n'), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if on {
+		turnTerminal(t, s, "true")
+	}
+	return s, srv, cwd
+}
+
+func turnTerminal(t *testing.T, s *Server, value string) {
+	t.Helper()
+	w := httptest.NewRecorder()
+	body := `{"settings":{"` + settingTerminalEnabled + `":"` + value + `"}}`
+	s.handleSaveSettings(w, httptest.NewRequest(http.MethodPost, "/api/settings", strings.NewReader(body)))
+	if w.Code != http.StatusOK {
+		t.Fatal(w.Code, w.Body)
+	}
+}
+
+type terminalRequest struct {
+	method, path, body  string
+	origin, host, token string
+}
+
+func (r terminalRequest) do(t *testing.T, srv *httptest.Server) (int, string) {
+	t.Helper()
+	req, err := http.NewRequest(r.method, srv.URL+r.path, strings.NewReader(r.body))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r.origin != "" {
+		req.Header.Set("Origin", r.origin)
+	}
+	if r.token != "" {
+		req.Header.Set("Cookie", "pi_token="+r.token)
+	}
+	if r.host != "" {
+		req.Host = r.host
+	}
+	res, err := srv.Client().Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer res.Body.Close()
+	body, _ := io.ReadAll(res.Body)
+	return res.StatusCode, string(body)
+}
+
+func startShell(t *testing.T, srv *httptest.Server) terminal.Info {
+	t.Helper()
+	status, body := terminalRequest{method: "POST", path: "/api/terminals", origin: srv.URL,
+		body: `{"sessionId":"` + terminalSession + `","cols":80,"rows":24}`}.do(t, srv)
+	var info terminal.Info
+	if status != http.StatusCreated || json.Unmarshal([]byte(body), &info) != nil {
+		t.Fatalf("%d %s", status, body)
+	}
+	return info
+}
+
+func dialTerminal(srv *httptest.Server, id, origin, host, token string) (*websocket.Conn, int, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	header := http.Header{}
+	if origin != "" {
+		header.Set("Origin", origin)
+	}
+	if token != "" {
+		header.Set("Cookie", "pi_token="+token)
+	}
+	conn, res, err := websocket.Dial(ctx, srv.URL+"/api/terminals/socket?cols=80&rows=24&id="+id,
+		&websocket.DialOptions{HTTPHeader: header, Host: host})
+	status := 0
+	if res != nil {
+		status = res.StatusCode
+	}
+	return conn, status, err
+}
+
+// readUntil returns the output up to and including want.
+func readUntil(t *testing.T, conn *websocket.Conn, want string) string {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	var output strings.Builder
+	for !strings.Contains(output.String(), want) {
+		kind, data, err := conn.Read(ctx)
+		if err != nil {
+			t.Fatalf("%v while waiting for %q in %q", err, want, output.String())
+		}
+		if kind == websocket.MessageBinary {
+			output.Write(data)
+			// PowerShell asks for the cursor position and waits for the answer.
+			if strings.Contains(string(data), "\x1b[6n") {
+				_ = conn.Write(ctx, websocket.MessageBinary, []byte("\x1b[1;1R"))
+			}
+		} else {
+			output.Write(data)
+		}
+	}
+	return output.String()
+}
+
+func typeLine(t *testing.T, conn *websocket.Conn, line string) {
+	t.Helper()
+	if err := conn.Write(context.Background(), websocket.MessageBinary, []byte(line+"\r")); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestTerminalRefusesWhileItIsOff(t *testing.T) {
+	_, srv, _ := startTerminalServer(t, "", false)
+	for _, r := range []terminalRequest{
+		{method: "GET", path: "/api/terminals"},
+		{method: "POST", path: "/api/terminals", body: `{"sessionId":"` + terminalSession + `"}`},
+		{method: "DELETE", path: "/api/terminals?id=x"},
+		{method: "GET", path: "/api/terminals/socket?id=x"},
+	} {
+		r.origin = srv.URL
+		if status, body := r.do(t, srv); status != http.StatusForbidden || !strings.Contains(body, `"off"`) {
+			t.Errorf("%s %s: %d %s", r.method, r.path, status, body)
+		}
+	}
+}
+
+func TestTerminalRefusesOtherWebsites(t *testing.T) {
+	for name, token := range map[string]string{"without a token": "", "with a token": "secret"} {
+		t.Run(name, func(t *testing.T) {
+			s, srv, cwd := startTerminalServer(t, token, true)
+			// As with --insecure, where the Host check of auth.Wrap is off.
+			s.auth.AllowAnyHost()
+			info, err := s.terminals.Start(cwd, 80, 24)
+			if err != nil {
+				t.Fatal(err)
+			}
+			port := srv.URL[strings.LastIndex(srv.URL, ":"):]
+			for name, from := range map[string]struct{ origin, host string }{
+				"another website": {"https://evil.example", ""},
+				"another port":    {"http://127.0.0.1:1", ""},
+				"sandboxed frame": {"null", ""},
+				"no origin":       {"", ""},
+				"DNS rebinding":   {"http://evil.example" + port, "evil.example" + port},
+			} {
+				if name == "DNS rebinding" && token != "" {
+					continue // The browser has no token for that name.
+				}
+				t.Run(name, func(t *testing.T) {
+					conn, status, err := dialTerminal(srv, info.ID, from.origin, from.host, token)
+					if err == nil {
+						conn.CloseNow()
+						t.Fatal("got a shell")
+					}
+					if status != http.StatusForbidden {
+						t.Errorf("socket: %d", status)
+					}
+					for _, r := range []terminalRequest{
+						{method: "POST", path: "/api/terminals", body: `{"sessionId":"` + terminalSession + `"}`},
+						{method: "DELETE", path: "/api/terminals?id=" + info.ID},
+					} {
+						r.origin, r.host, r.token = from.origin, from.host, token
+						if status, body := r.do(t, srv); status != http.StatusForbidden {
+							t.Errorf("%s: %d %s", r.method, status, body)
+						}
+					}
+				})
+			}
+			// A rebound name reads the list as its own page, without an Origin.
+			if token == "" {
+				r := terminalRequest{method: "GET", path: "/api/terminals", host: "evil.example" + port}
+				if status, body := r.do(t, srv); status != http.StatusForbidden {
+					t.Errorf("list: %d %s", status, body)
+				}
+			}
+			if len(s.terminals.List()) != 1 {
+				t.Fatalf("terminals: %v", s.terminals.List())
+			}
+			// Proof that only the origin was wrong above.
+			conn, _, err := dialTerminal(srv, info.ID, srv.URL, "", token)
+			if err != nil {
+				t.Fatal(err)
+			}
+			conn.CloseNow()
+		})
+	}
+}
+
+func TestTerminalNeedsTheTokenWhenThereIsOne(t *testing.T) {
+	_, srv, _ := startTerminalServer(t, "secret", true)
+	if _, status, err := dialTerminal(srv, "x", srv.URL, "", "wrong"); err == nil || status != http.StatusUnauthorized {
+		t.Fatal(status, err)
+	}
+	r := terminalRequest{method: "GET", path: "/api/terminals"}
+	if status, _ := r.do(t, srv); status != http.StatusUnauthorized {
+		t.Fatal(status)
+	}
+}
+
+func TestTerminalIsNotForwardedToOtherMachines(t *testing.T) {
+	remote, remoteSrv, _ := startTerminalServer(t, remoteToken, true)
+	_, hub := startHub(t, remoteSrv.URL)
+	r := terminalRequest{method: "POST", path: "/m/pirc/api/terminals", origin: hub.URL, token: hubToken,
+		body: `{"sessionId":"` + terminalSession + `"}`}
+	if status, body := r.do(t, hub); status != http.StatusForbidden || !strings.Contains(body, "machine_path_forbidden") {
+		t.Fatalf("%d %s", status, body)
+	}
+	if len(remote.terminals.List()) != 0 {
+		t.Fatal("a shell was started")
+	}
+}
+
+func TestTerminalRunsAShellInTheSessionsFolder(t *testing.T) {
+	s, srv, cwd := startTerminalServer(t, "", true)
+	info := startShell(t, srv)
+	if info.Dir != cwd || info.Number != 1 {
+		t.Fatalf("%+v", info)
+	}
+	conn, _, err := dialTerminal(srv, info.ID, srv.URL, "", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.CloseNow()
+	command := `echo "[$((40+2))] $(basename "$PWD") token=$PI_WEB_TOKEN."`
+	if runtime.GOOS == "windows" {
+		command = `echo "[$(40+2)] $(Split-Path -Leaf $PWD) token=$env:PI_WEB_TOKEN."`
+	}
+	typeLine(t, conn, command)
+	readUntil(t, conn, "[42] "+filepath.Base(cwd)+" token=.")
+
+	// Another page, later: the shell is the same one and its output is there.
+	conn.CloseNow()
+	conn, _, err = dialTerminal(srv, info.ID, srv.URL, "", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.CloseNow()
+	readUntil(t, conn, "[42] ")
+	typeLine(t, conn, "exit 3")
+	readUntil(t, conn, `"type":"exit","code":3`)
+	waitForNoTerminals(t, s)
+}
+
+func waitForNoTerminals(t *testing.T, s *Server) {
+	t.Helper()
+	deadline := time.Now().Add(20 * time.Second)
+	for len(s.terminals.List()) > 0 {
+		if time.Now().After(deadline) {
+			t.Fatal("the terminal is still there")
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+}
+
+func TestTurningTheTerminalOffEndsTheShells(t *testing.T) {
+	s, srv, _ := startTerminalServer(t, "", true)
+	info := startShell(t, srv)
+	conn, _, err := dialTerminal(srv, info.ID, srv.URL, "", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.CloseNow()
+	turnTerminal(t, s, "false")
+	readUntil(t, conn, `"type":"exit"`)
+	if _, status, err := dialTerminal(srv, info.ID, srv.URL, "", ""); err == nil || status != http.StatusForbidden {
+		t.Fatal(status, err)
+	}
+}
+
+func TestTerminalLimit(t *testing.T) {
+	_, srv, _ := startTerminalServer(t, "", true)
+	for number := 1; number <= terminal.Limit; number++ {
+		if info := startShell(t, srv); info.Number != number {
+			t.Fatalf("%+v", info)
+		}
+	}
+	r := terminalRequest{method: "POST", path: "/api/terminals", origin: srv.URL, body: `{"sessionId":"` + terminalSession + `"}`}
+	if status, body := r.do(t, srv); status != http.StatusConflict || !strings.Contains(body, `"limit"`) {
+		t.Fatalf("%d %s", status, body)
+	}
+}

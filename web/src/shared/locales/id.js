@@ -269,6 +269,45 @@ export default {
   'diff.collapseFile': 'Ciutkan berkas',
   'diff.expandFile': 'Bentangkan berkas',
 
+  // ── Terminal ──
+  'terminal.title': 'Terminal',
+  'terminal.tab': 'Shell {number}',
+  'terminal.new': 'Terminal baru',
+  'terminal.end': 'Akhiri terminal',
+  'terminal.endTitle': 'Akhiri shell {number}?',
+  'terminal.endMessage': 'Ini menghentikan shell dan program yang berjalan di dalamnya.',
+  'terminal.endFailed': 'Tidak dapat mengakhiri terminal: {error}',
+  'terminal.hide': 'Sembunyikan terminal (tetap berjalan)',
+  'terminal.maximize': 'Ukuran penuh',
+  'terminal.restore': 'Lebih kecil',
+  'terminal.resize': 'Ubah ukuran terminal',
+  'terminal.addToChat': 'Tambahkan ke chat',
+  'terminal.selectFirst': 'Pilih teks di terminal terlebih dahulu',
+  'terminal.selectHint': 'Tekan dan tahan sebuah kata untuk memilih teks.',
+  'terminal.copy': 'Salin',
+  'terminal.paste': 'Tempel',
+  'terminal.pasteBlocked': 'Browser tidak mengizinkan pembacaan papan klip.',
+  'terminal.keys': 'Tombol tambahan',
+  'terminal.left': 'Panah kiri',
+  'terminal.right': 'Panah kanan',
+  'terminal.up': 'Panah atas',
+  'terminal.down': 'Panah bawah',
+  'terminal.empty': 'Tidak ada terminal yang berjalan di {folder}.',
+  'terminal.noOutput': 'Belum ada output.',
+  'terminal.reconnecting': 'Koneksi terputus. Menghubungkan kembali…',
+  'terminal.otherWindow': 'Ukurannya disesuaikan untuk jendela lain.',
+  'terminal.useThisSize': 'Sesuaikan dengan jendela ini',
+  'terminal.endedAway': 'Terminal ini telah berakhir.',
+  'terminal.endedEarly': 'Shell berakhir tepat setelah dimulai (kode {code}).',
+  'terminal.loadFailed': 'Terminal tidak dapat dimuat.',
+  'terminal.tryAgain': 'Coba lagi',
+  'terminal.startFailed': 'Tidak dapat memulai terminal: {error}',
+  'terminal.noFolder': 'Folder {folder} tidak ada.',
+  'terminal.limit':
+    '{count} terminal sedang berjalan, dan itu adalah batasnya. Akhiri salah satu terlebih dahulu. Terminal tersebut ada di: {folders}',
+  'terminal.openLinkTitle': 'Buka tautan ini?',
+  'terminal.openLink': 'Buka',
+
   // ── Right sidebar ──
   'sidebar.scratchpad': 'Papan coret',
   'sidebar.annotations': 'Anotasi',
@@ -593,6 +632,12 @@ export default {
   'settings.includeFilterHint':
     'Glob dipisahkan koma (mis. *.md, *.html, artifacts/**). Hanya file yang cocok yang ditampilkan. Biarkan kosong untuk menampilkan semua; filter apa pun juga menyembunyikan cuplikan kode obrolan yang lepas.',
 
+  'settings.terminal': 'Terminal di browser',
+  'settings.terminalHint':
+    'Membuka shell sungguhan di folder sesi, pada komputer tempat pi-web ini berjalan. Menonaktifkannya akan mengakhiri setiap terminal yang terbuka.',
+  'settings.terminalAccessHint':
+    'Setiap orang yang dapat menggunakan pi-web ini kemudian dapat mengetik di dalamnya, sebagaimana mereka sudah dapat meminta pi menjalankan perintah.',
+
   'settings.notifications': 'Notifikasi',
   'settings.notifyReady': 'Beri tahu saat respons siap',
   'settings.notifyReadyHint': 'Memutar suara dan menampilkan notifikasi saat obrolan selesai.',
@@ -687,6 +732,7 @@ export default {
   'shortcuts.toggleSidebar': 'Alihkan bilah sisi (pohon)',
   'shortcuts.newSession': 'Sesi baru',
   'shortcuts.toggleTheme': 'Alihkan tema (gelap/terang)',
+  'shortcuts.toggleTerminal': 'Tampilkan/sembunyikan terminal (saat diaktifkan)',
   'shortcuts.toggleHelp': 'Alihkan bantuan pintasan',
   'shortcuts.focusInput': 'Fokus ke input obrolan',
   'shortcuts.cycleThinking': 'Ganti mode berpikir',

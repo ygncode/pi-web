@@ -12,6 +12,7 @@ import { createAppEvents } from '../../shared/app-events.js';
 import { getSessionRuntime } from '../session-runtime-context.js';
 import { showActivityView } from './reading-position.js';
 import { sessionRuntime } from '../session-runtime.js';
+import { readTerminalSetting } from '../terminal/terminal-panel.svelte.js';
 import { loadEntries } from '../live/load-entries.js';
 
 // First navigation of a freshly opened session. A deep link (?leafId / ?targetId)
@@ -80,6 +81,7 @@ export function startSessionPageRuntime({
   // lands we call toggleController.reload() to pick up the user's configured
   // defaults and re-apply them to the already-rendered DOM.
   const hydrated = hydrateSettings({ storage: windowImpl.localStorage, machineId });
+  readTerminalSetting(windowImpl.localStorage);
   windowImpl.marked = windowImpl.marked || marked;
 
   const contentWiring = wireSessionContentRuntime({
@@ -122,7 +124,9 @@ export function startSessionPageRuntime({
   hydrated?.then?.((settings) => {
     if (disposed) return;
     if (reloadIfLanguageChanged(settings, { windowImpl })) return;
-    if (settings) ui.toggleController.reload();
+    if (!settings) return;
+    ui.toggleController.reload();
+    readTerminalSetting(windowImpl.localStorage);
   });
   navigateInitially({
     model,
@@ -148,6 +152,7 @@ export function startSessionPageRuntime({
         windowImpl,
       });
       ui.toggleController.reload();
+      readTerminalSetting(windowImpl.localStorage);
     },
   });
   try {
