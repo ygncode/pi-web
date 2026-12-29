@@ -18,6 +18,12 @@ export default {
   'common.copied': 'បានចម្លង',
   'common.copyFailed': 'ចម្លងបរាជ័យ',
 
+  // ── Start ──
+  'start.failed': 'pi-web មិនអាចចាប់ផ្ដើមបានទេ',
+  'start.slow': 'វាចំណាយពេលយូរជាងធម្មតា',
+  'start.hint': 'ពិនិត្យមើលការតភ្ជាប់ រួចព្យាយាមម្ដងទៀត។',
+  'start.retry': 'ព្យាយាមម្ដងទៀត',
+
   // ── Sessions index ──
   'index.searchSessions': 'ស្វែងរកវគ្គ...',
   'index.sessionsCount': '{count} វគ្គ',
@@ -896,6 +902,9 @@ export default {
   'artifact.emptyNone': 'មិនទាន់មានអាទីហ្វាក់ក្នុង session នេះទេ។',
   'artifact.nounOne': 'អាទីហ្វាក់',
   'artifact.nounMany': 'អាទីហ្វាក់',
+  'annotation.saveFailed': 'មិនបានរក្សាទុកកំណត់ចំណាំ៖ {error}',
+  'annotation.notSaved': 'កំណត់ចំណាំនេះមិនត្រូវបានរក្សាទុកទេ។',
+  'annotation.deleteFailed': 'មិនបានលុបកំណត់ចំណាំ៖ {error}',
   'annotation.empty': 'ជ្រើសអត្ថបទក្នុងសារ ឬអាទីហ្វាក់ ដើម្បីបន្ថែមកំណត់ចំណាំ។',
   'annotation.deleteNote': 'លុបកំណត់ចំណាំ',
   'annotation.sendNotesToPi': 'ផ្ញើ {count} {noun} ទៅ pi',

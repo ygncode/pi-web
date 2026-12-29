@@ -18,6 +18,12 @@ export default {
   'common.copied': 'Disalin',
   'common.copyFailed': 'Gagal menyalin',
 
+  // ── Start ──
+  'start.failed': 'pi-web tidak dapat dimulai',
+  'start.slow': 'Ini memakan waktu lebih lama dari biasanya',
+  'start.hint': 'Periksa koneksi, lalu coba lagi.',
+  'start.retry': 'Coba lagi',
+
   // ── Sessions index ──
   'index.searchSessions': 'Cari sesi...',
   'index.sessionsCount': '{count} sesi',
@@ -907,6 +913,9 @@ export default {
   'artifact.emptyNone': 'Belum ada artefak di sesi ini.',
   'artifact.nounOne': 'artefak',
   'artifact.nounMany': 'artefak',
+  'annotation.saveFailed': 'Catatan tidak tersimpan: {error}',
+  'annotation.notSaved': 'Catatan ini tidak tersimpan.',
+  'annotation.deleteFailed': 'Catatan tidak terhapus: {error}',
   'annotation.empty': 'Pilih teks di pesan atau artefak untuk menambahkan catatan.',
   'annotation.deleteNote': 'Hapus catatan',
   'annotation.sendNotesToPi': 'Kirim {count} {noun} ke pi',

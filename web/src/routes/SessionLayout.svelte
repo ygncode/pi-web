@@ -38,6 +38,7 @@
   import { prefetchSession } from './session-prefetch.js';
   import { rememberLastSession } from './last-session.js';
   import { addressIsHome } from '../session/session-address.js';
+  import { leaveStartLogo, uncoverStartLogo } from '../shared/start-logo.js';
   import { machineGeneration } from '../shared/machine-generation.svelte.js';
 
   let {
@@ -158,6 +159,11 @@
   let sidebarReady = $state(false);
   $effect(() => {
     if (unavailable || (!sessionId && !waiting)) sidebarReady = true;
+  });
+  $effect(() => {
+    const nothingToLoad = unavailable || (!shown.waiting && !shown.sessionId);
+    if (nothingToLoad || !pageLoading) leaveStartLogo();
+    else if (sidebarReady) uncoverStartLogo();
   });
 
   function onSessionReady({ cwd: sessionCwd, ...loaded }) {

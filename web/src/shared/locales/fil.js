@@ -18,6 +18,12 @@ export default {
   'common.copied': 'Nakopya',
   'common.copyFailed': 'Nabigong kopyahin',
 
+  // ── Start ──
+  'start.failed': 'Hindi nasimulan ang pi-web',
+  'start.slow': 'Mas matagal ito kaysa karaniwan',
+  'start.hint': 'Suriin ang koneksyon, pagkatapos ay subukan muli.',
+  'start.retry': 'Subukan muli',
+
   // ── Sessions index ──
   'index.searchSessions': 'Maghanap ng session...',
   'index.sessionsCount': '{count} na session',
@@ -917,6 +923,9 @@ export default {
   'artifact.emptyNone': 'Wala pang artifact sa session na ito.',
   'artifact.nounOne': 'artifact',
   'artifact.nounMany': 'artifact',
+  'annotation.saveFailed': 'Hindi na-save ang tala: {error}',
+  'annotation.notSaved': 'Hindi na-save ang talang ito.',
+  'annotation.deleteFailed': 'Hindi nabura ang tala: {error}',
   'annotation.empty': 'Pumili ng teksto sa mensahe o artifact para magdagdag ng tala.',
   'annotation.deleteNote': 'Burahin ang tala',
   'annotation.sendNotesToPi': 'Ipadala ang {count} {noun} sa pi',

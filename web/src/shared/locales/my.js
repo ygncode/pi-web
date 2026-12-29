@@ -18,6 +18,12 @@ export default {
   'common.copied': 'ကူးယူပြီး',
   'common.copyFailed': 'ကူးယူ၍ မရပါ',
 
+  // ── Start ──
+  'start.failed': 'pi-web ကို စတင်၍ မရပါ',
+  'start.slow': 'ပုံမှန်ထက် ပိုကြာနေပါသည်',
+  'start.hint': 'ချိတ်ဆက်မှုကို စစ်ဆေးပြီး ထပ်မံကြိုးစားပါ။',
+  'start.retry': 'ထပ်မံကြိုးစားရန်',
+
   // ── Sessions index ──
   'index.searchSessions': 'ဆက်ရှင်များ ရှာဖွေ...',
   'index.sessionsCount': 'ဆက်ရှင် {count} ခု',
@@ -916,6 +922,9 @@ export default {
   'artifact.emptyNone': 'ဤ session တွင် အာတိဖက် မရှိသေးပါ။',
   'artifact.nounOne': 'အာတိဖက်',
   'artifact.nounMany': 'အာတိဖက်များ',
+  'annotation.saveFailed': 'မှတ်ချက်ကို မသိမ်းနိုင်ပါ - {error}',
+  'annotation.notSaved': 'ဤမှတ်ချက်ကို မသိမ်းရသေးပါ။',
+  'annotation.deleteFailed': 'မှတ်ချက်ကို မဖျက်နိုင်ပါ - {error}',
   'annotation.empty': 'မှတ်ချက်ထည့်ရန် မက်ဆေ့ခ်ျ သို့မဟုတ် အာတိဖက်ရှိ စာသားကို ရွေးပါ။',
   'annotation.deleteNote': 'မှတ်ချက်ဖျက်မည်',
   'annotation.sendNotesToPi': '{count} {noun} ကို pi သို့ ပို့မည်',

@@ -106,6 +106,8 @@ export interface ServerOptions {
   token?: string;
   /** Extra environment for the server and the stub pi it spawns. */
   env?: Record<string, string>;
+  /** More command-line flags. */
+  args?: string[];
   /** Fill the sessions dir before the server first reads it. */
   prepare?: (sessionsDir: string) => void;
 }
@@ -136,13 +138,13 @@ export async function startServer(
 export async function launchServer(
   agentDir: string,
   port: number,
-  { token = "", env = {} }: Pick<ServerOptions, "token" | "env"> = {},
+  { token = "", env = {}, args = [] }: Pick<ServerOptions, "token" | "env" | "args"> = {},
 ): Promise<StartedServer> {
   ensureBinary();
   const sessionsDir = join(agentDir, "sessions");
   const baseURL = `http://127.0.0.1:${port}`;
 
-  const child = spawn(BINARY, ["-p", String(port), "-host", "127.0.0.1"], {
+  const child = spawn(BINARY, ["-p", String(port), "-host", "127.0.0.1", ...args], {
     cwd: REPO_ROOT,
     env: {
       ...process.env,

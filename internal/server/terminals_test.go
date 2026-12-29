@@ -220,8 +220,7 @@ func TestTerminalRefusesOtherWebsites(t *testing.T) {
 	for name, token := range map[string]string{"without a token": "", "with a token": "secret"} {
 		t.Run(name, func(t *testing.T) {
 			s, srv, cwd := startTerminalServer(t, token, true)
-			// As with --insecure, where the Host check of auth.Wrap is off.
-			s.auth.AllowAnyHost()
+			s.auth.AllowOtherDevices() // --insecure
 			info, err := s.terminals.Start(cwd, 80, 24)
 			if err != nil {
 				t.Fatal(err)
