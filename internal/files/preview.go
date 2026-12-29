@@ -9,6 +9,7 @@ import (
 	"path"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"unicode/utf8"
 )
 
@@ -128,7 +129,8 @@ func PreviewFile(cwd, rel string) (Preview, error) {
 		preview.Kind = "large"
 		return preview, nil
 	}
-	file, err := dir.Open(name)
+	// A file replaced by a FIFO between Lstat and Open must not block here.
+	file, err := dir.OpenFile(name, os.O_RDONLY|syscall.O_NONBLOCK, 0)
 	if err != nil {
 		return Preview{}, err
 	}
