@@ -51,6 +51,42 @@ func TestSignedInByPiWebsCookieOnly(t *testing.T) {
 	}
 }
 
+// Whoever publishes the port, also the user with a rule of his own: Tailscale
+// keeps a forged Host, but adds these headers.
+func TestWithoutATokenOnlyThisComputerOpensAPreview(t *testing.T) {
+	for _, tc := range []struct {
+		name, token, forwarded string
+		want                   int
+	}{
+		{name: "this computer", want: http.StatusOK},
+		{name: "X-Forwarded-For", forwarded: "X-Forwarded-For", want: http.StatusUnauthorized},
+		{name: "X-Forwarded-Host", forwarded: "X-Forwarded-Host", want: http.StatusUnauthorized},
+		{name: "X-Forwarded-Proto", forwarded: "X-Forwarded-Proto", want: http.StatusUnauthorized},
+		{name: "Forwarded", forwarded: "Forwarded", want: http.StatusUnauthorized},
+		{name: "signed in with a token", token: "dummy-token", forwarded: "X-Forwarded-For", want: http.StatusOK},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			reached := false
+			port := startApp(t, func(http.ResponseWriter, *http.Request) { reached = true })
+			middleware := auth.New(tc.token)
+			proxy := newProxy(port, []string{"localhost:31420"}, nil, SignedInBy(middleware), TokenOf(middleware))
+			r := httptest.NewRequest(http.MethodGet, "/", nil)
+			r.Host = "localhost:31420"
+			if tc.token != "" {
+				r.AddCookie(signIn(t, middleware))
+			}
+			if tc.forwarded != "" {
+				r.Header.Set(tc.forwarded, "100.64.0.9")
+			}
+			rec := httptest.NewRecorder()
+			proxy.ServeHTTP(rec, r)
+			if rec.Code != tc.want || reached != (tc.want == http.StatusOK) {
+				t.Fatalf("status = %d, want %d; reached the app: %v", rec.Code, tc.want, reached)
+			}
+		})
+	}
+}
+
 func TestTokenOf(t *testing.T) {
 	isToken := TokenOf(auth.New("dummy-token"))
 	if !isToken("dummy-token") || isToken("") || isToken("vite") {

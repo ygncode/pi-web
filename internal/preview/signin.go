@@ -11,10 +11,17 @@ import (
 // request itself: apps use ?token= and Authorization too, and the middleware
 // would refuse those as a wrong pi-web token.
 
-// SignedInBy accepts requests whose cookies sign in to pi-web.
+// SignedInBy accepts requests whose cookies sign in to pi-web. The other headers
+// tell that a request comes from another device, which needs a token.
 func SignedInBy(middleware *auth.Middleware) func(*http.Request) bool {
 	return func(r *http.Request) bool {
-		return allows(middleware, r.Host, http.Header{"Cookie": r.Header.Values("Cookie")})
+		header := http.Header{}
+		for _, name := range []string{"Cookie", "X-Forwarded-For", "X-Forwarded-Host", "X-Forwarded-Proto", "Forwarded"} {
+			if values := r.Header.Values(name); len(values) > 0 {
+				header[name] = values
+			}
+		}
+		return allows(middleware, r.Host, header)
 	}
 }
 

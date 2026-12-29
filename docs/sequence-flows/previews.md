@@ -70,7 +70,8 @@ address without it.
 **Who may open one.** Whoever is signed in to pi-web. `auth.Middleware.Wrap` decides,
 but on a request that holds only the cookies: on the app's own request it would
 refuse the app's `?token=` as a wrong one. Without `PI_WEB_TOKEN` a preview opens
-only on this computer.
+only on this computer: the middleware also gets the forwarding headers and refuses a
+request that a proxy such as Tailscale Serve passed on.
 
 **From where.** The `Host` must be the preview's own, which stops DNS rebinding.
 Requests from pages of another origin are refused, WebSockets included; opening the
