@@ -343,4 +343,90 @@ describe('BtwPopup', () => {
       vi.useRealTimers();
     }
   });
+
+  describe('when the live connection does not announce the reply', () => {
+    const message = (id, role, content) => ({ id, type: 'message', message: { role, content } });
+    const streams = (topic) =>
+      FakeEventSource.instances.filter(({ url, closed }) => url.includes(topic) && !closed);
+    const shown = () => document.querySelector('.pi-btw-body').textContent;
+    const pass = (ms = 0) => vi.advanceTimersByTimeAsync(ms);
+    let env;
+
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+
+    const open = async () => {
+      env = { btw: { sessionId: 'b.jsonl' }, status: { state: 'idle' }, session: { entries: [] } };
+      setupEnv({ fetchImpl: router(env) });
+      render(BtwPopup, { cwd: '/repo', parentId: 'parent.jsonl' });
+      document.getElementById('pi-btw-button').click();
+      await pass();
+    };
+    const replyIsWritten = () =>
+      (env.session = {
+        entries: [message('u', 'user', 'hi'), message('a', 'assistant', 'answer')],
+      });
+
+    it('shows it when the connection opens, also again', async () => {
+      await open();
+      replyIsWritten();
+      const [stream] = streams('b.jsonl');
+      stream.onopen();
+      await pass();
+      expect(shown()).toContain('answer');
+
+      env.session.entries.push(message('a2', 'assistant', 'while it was gone'));
+      stream.onopen();
+      await pass();
+      expect(shown()).toContain('while it was gone');
+    });
+
+    it('opens a connection that was refused again', async () => {
+      await open();
+      const [refused] = streams('b.jsonl');
+      refused.readyState = 2;
+      refused.onerror();
+      await pass(2000);
+      expect(streams('b.jsonl')).toHaveLength(1);
+      expect(streams('b.jsonl')[0]).not.toBe(refused);
+    });
+
+    it('connects again when the window is opened again', async () => {
+      await open();
+      const button = document.getElementById('pi-btw-button');
+      button.click();
+      await pass();
+      expect(streams('b.jsonl')).toHaveLength(0);
+      button.click();
+      await pass();
+      expect(streams('b.jsonl')).toHaveLength(1);
+    });
+
+    it('shows it when the run is over, without any connection', async () => {
+      await open();
+      env.status = { state: 'running' };
+      await pass(1500);
+      expect(document.querySelector('.pi-btw-working')).not.toBeNull();
+      replyIsWritten();
+      env.status = { state: 'idle' };
+      await pass(1500);
+      expect(shown()).toContain('answer');
+      expect(document.querySelector('.pi-btw-working')).toBeNull();
+    });
+
+    it('follows a btw changed elsewhere meanwhile, but does not undo "new"', async () => {
+      await open();
+      replyIsWritten();
+      document.querySelector('.pi-btw-new').click();
+      const [parent] = streams('parent.jsonl');
+      parent.onopen();
+      await pass();
+      expect(shown()).not.toContain('answer');
+
+      env.btw = { sessionId: 'c.jsonl' };
+      parent.onopen();
+      await pass();
+      expect(streams('c.jsonl')).toHaveLength(1);
+    });
+  });
 });
