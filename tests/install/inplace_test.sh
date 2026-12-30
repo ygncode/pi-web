@@ -66,6 +66,12 @@ SHIM
   printf '#!/bin/sh\necho v0.0.0\n' > "$bindir/pi-web"
   chmod +x "$bindir/pi-web"
 
+  # An install or update without an uninstall keeps the connection to the website.
+  local key="$workdir/.pi/agent/pi-web/remote.json"
+  mkdir -p "$(dirname "$key")"
+  echo '{"key": "made-up"}' > "$key"
+  chmod 600 "$key"
+
   local env_vars=(
     "HOME=$workdir"
     "PI_WEB_INSTALL_DIR=$bindir"
@@ -82,6 +88,11 @@ SHIM
   [[ -x "$bindir/pi-web" ]] || fail "[$mode] binary missing after install"
   grep -q "$expected_tag" "$bindir/pi-web" \
     || fail "[$mode] binary not replaced with expected version $expected_tag"
+
+  if [[ "$mode" == normal ]]; then
+    grep -qF "with the key in $key" "$workdir/out.log" || fail "[$mode] does not say that this pi-web connects to the website"
+  fi
+  grep -q made-up "$key" || fail "[$mode] the website's key was changed"
 
   if [[ "$mode" == "inplace" ]]; then
     [[ ! -s "$calllog" ]] \

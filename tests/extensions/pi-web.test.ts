@@ -350,7 +350,7 @@ describe('/pi-web uninstall', () => {
     rmSync(root, { recursive: true, force: true });
   });
 
-  async function run({ mode = 'tui', confirmed = true, failing = '' } = {}) {
+  async function run({ mode = 'tui', confirmed = true, failing = '', output = '' } = {}) {
     const ran: string[] = [];
     const commands: Record<string, any> = {};
     piWebExtension({
@@ -358,7 +358,7 @@ describe('/pi-web uninstall', () => {
         const line = [cmd, ...args].join(' ');
         if (/uninstall|remove/.test(line)) ran.push(line);
         const code = failing && line.includes(failing) ? 1 : 0;
-        return { stdout: '', stderr: code ? 'it broke' : '', code };
+        return { stdout: '', stderr: code ? 'it broke' : output, code };
       }),
       on: vi.fn(),
       registerFlag: vi.fn(),
@@ -384,6 +384,20 @@ describe('/pi-web uninstall', () => {
     const { ran, shown } = await run();
     expect(ran).toEqual([uninstaller, remove]);
     expect(shown).toContain('uninstalled');
+  });
+
+  it('mentions the website only when this computer was connected to it', async () => {
+    symlinkSync(checkout, `${scope(`${root}/agent/npm`)}/pi-web`);
+    expect((await run()).shown).not.toContain('website');
+    const { shown } = await run({
+      output:
+        '\x1b[0;32m→\x1b[0m Removed the key for the piremotecontrol website: /a\n' +
+        '→ Removing binary\n\x1b[1;33m⚠\x1b[0m Kept a key for the piremotecontrol website: /b\n',
+    });
+    expect(shown).toContain(
+      '\nRemoved the key for the piremotecontrol website: /a\nKept a key for the piremotecontrol website: /b',
+    );
+    expect(shown).not.toContain('binary');
   });
 
   it('does nothing until the user confirms', async () => {

@@ -89,7 +89,7 @@ all its machines. `page` is the page's own machine, empty for the hub.
 
 - forwards only listed paths. `/m/`, `/api/machines`, `/api/previews`, themes, sounds, push,
   version, update, restart, metrics, debug and [terminals](terminal.md) are refused. **A new machine-owned
-  endpoint must be added to that list.** `/api/default-model` is on it.
+  endpoint must be added to that list.** `/api/default-model` is on it. The same list says what a connected [website](remote-control.md) can reach.
 - removes the browser's credentials and origin headers and any `token` query
   parameter, and adds the machine's token.
 - drops `Set-Cookie`, refuses redirects, and sets `nosniff`.

@@ -11,6 +11,7 @@ This directory contains the architecture documentation for **pi-web**, a local w
 | [frontend.md](./frontend.md) | Frontend architecture: Svelte SPA, Vite build and embedded shell |
 | [data-flow.md](./data-flow.md) | Session file format, data model, and storage layout |
 | [machines.md](./machines.md) | Using the sessions on your other machines from one pi-web |
+| [remote-control.md](./remote-control.md) | Using this pi-web from the piremotecontrol website, over one outgoing connection |
 | [terminal.md](./terminal.md) | The shell in the browser: who may open it, its socket and its lifetime |
 
 ## Architecture at a Glance

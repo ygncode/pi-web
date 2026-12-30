@@ -161,3 +161,12 @@ func userThemeLinks() string {
 	}
 	return b.String()
 }
+
+// SeasonalThemes returns every seasonal theme's stylesheet by name.
+func SeasonalThemes() map[string]string {
+	themes := make(map[string]string, len(seasonalThemeCSS))
+	for name, css := range seasonalThemeCSS {
+		themes[name] = css
+	}
+	return themes
+}
