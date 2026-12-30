@@ -6,6 +6,12 @@ on:
   pull_request:
     branches: [main, master]
 
+# A new push to a pull request cancels its older run. A run of main has a group of
+# its own: in a shared one, a third merge would drop the second while it waits.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   test:
     name: Test
@@ -83,9 +89,27 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       playwright-version: ${{ steps.playwright.outputs.version }}
+      docs-only: ${{ steps.changes.outputs.docs-only }}
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+
+      # A pull request is checked out merged into its base, which is the first parent.
+      # Without renames, a file moved into docs/ also counts where it was.
+      - name: Look for changes outside the docs
+        id: changes
+        if: ${{ github.event_name == 'pull_request' }}
+        run: |
+          changed=$(git diff --name-only --no-renames HEAD^1 HEAD)
+          echo "$changed"
+          if [ -n "$changed" ] && ! grep -qvE '^(docs/|user-docs/|README\.md$)' <<< "$changed"; then
+            echo "docs-only=true" >> "$GITHUB_OUTPUT"
+            message="Browser tests NOT run: this pull request changes only docs/, user-docs/ or README.md."
+            echo "::notice title=Browser tests skipped::$message"
+            echo "$message" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Log CPU model
         run: grep -m1 'model name' /proc/cpuinfo
@@ -123,6 +147,7 @@ jobs:
   e2e-shard:
     name: E2E shard ${{ matrix.shard }}
     needs: e2e-build
+    if: ${{ needs.e2e-build.outputs.docs-only != 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     container:
@@ -172,7 +197,9 @@ jobs:
   # The one status to look at (or to require in branch protection).
   e2e:
     name: E2E (Playwright)
-    if: ${{ always() }}
+    # Skipped, not green, when the shards were left out for a change of docs only. Not
+    # always(): the job would hold up the run that replaces a cancelled one.
+    if: ${{ !cancelled() && (needs.e2e-build.outputs.docs-only != 'true' || needs.e2e-build.result != 'success') }}
     needs: [e2e-build, e2e-shard]
     runs-on: ubuntu-24.04
     steps:
