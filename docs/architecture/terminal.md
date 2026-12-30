@@ -61,7 +61,7 @@ session records it.
 - **HTTPS is recognised by `X-Forwarded-Proto`**, which Tailscale Serve sends. Behind another HTTPS proxy that leaves it out, the terminal refuses.
 - The session cookie goes to every program on the same hostname. A page of such a program is refused by its Origin, but the program itself can use the cookie outside a browser, see [backend.md](backend.md#auth-flow).
 - `GET /api/terminals` accepts a missing Origin, because browsers send none there. The Host check applies.
-- While the setting is off the server refuses, whatever the page does. Defaults are never stored, so a stored `false` is somebody's choice. If the setting cannot be read, the terminal stays as it was, and off after a start.
+- While the setting is off the server refuses, whatever the page does. Defaults are never stored, so a stored `false` is somebody's choice. It is stored in `pi-web.sqlite`: if that file is deleted or loses its settings, the terminal is on again after the next start. If the setting cannot be read, the terminal stays as it was, and off after a start.
 - The setting is no protection from people who can use pi-web: they can turn it on again.
 - The shell's environment has no `PI_WEB_TOKEN`. It has every other variable of pi-web, also API keys from `~/.config/pi-web/env`, as the commands that pi runs do.
 - Escape sequences cannot read or write the clipboard, and a link from a program asks before it opens.
@@ -77,7 +77,7 @@ every program in it.
 | File | Role |
 |---|---|
 | `session/terminal/terminal-panel.svelte.js` | Whether it is on and open. Stays open from one session to the next |
-| `components/session/TerminalPanel.svelte` | Tabs, height, extra keys, text view, errors |
+| `components/session/TerminalPanel.svelte` | Tabs, height, extra keys, text view, errors. In the full-screen sheet its bar is the sheet's header, and End is in the ⋯ menu, away from Close |
 | `components/session/TerminalView.svelte` | One terminal on screen |
 | `session/terminal/terminal-connection.js` | The WebSocket, reconnecting |
 | `session/terminal/terminal-theme.js` | Colors and font from the theme's CSS variables |

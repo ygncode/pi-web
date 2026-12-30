@@ -1,4 +1,5 @@
 import { getJSON } from './api.js';
+import { isServiceMode } from './line-events.js';
 import { apiUrl } from './machine.js';
 
 export const SYSTEM_USAGE_KEY = 'pi-web:v1:system-usage:enabled';
@@ -6,6 +7,8 @@ export const SYSTEM_USAGE_KEY = 'pi-web:v1:system-usage:enabled';
 const REFRESH_MS = 2000;
 
 export function systemUsageEnabled() {
+  // Not on the website: a reading every 2 s would keep the machine's line busy.
+  if (isServiceMode()) return false;
   try {
     return window.localStorage.getItem(SYSTEM_USAGE_KEY) !== 'false';
   } catch {

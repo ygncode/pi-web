@@ -19,6 +19,8 @@ export async function saveDefaultModel(field, value, { machineId, ...opts } = {}
     field === 'model'
       ? { provider: value.slice(0, Math.max(slash, 0)), modelId: value.slice(slash + 1) }
       : { thinkingLevel: value };
-  const saved = toForm(await postJSON(apiUrl(ENDPOINT, machineId), body, opts));
+  const saved = toForm(
+    await postJSON(apiUrl(ENDPOINT, machineId), body, { keepalive: true, ...opts }),
+  );
   if (saved[field] !== value) throw new Error('not persisted');
 }

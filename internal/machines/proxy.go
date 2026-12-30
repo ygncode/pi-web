@@ -8,6 +8,7 @@ import (
 	"net/http/httputil"
 	"net/url"
 	"os"
+	"slices"
 	"strings"
 	"time"
 
@@ -296,4 +297,52 @@ func writeProxyError(w http.ResponseWriter, status int, code, message string) {
 func writeRequestTooLarge(w http.ResponseWriter) {
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	render.WriteJSONError(w, http.StatusRequestEntityTooLarge, "request body is too large")
+}
+
+// ForwardedPath reports whether a hub may send method on path to a machine.
+// The piremotecontrol connector applies the same rule to requests from its
+// website.
+func ForwardedPath(path, method string) bool {
+	return forwardedPaths[path] && methodForwarded(path, method)
+}
+
+// Contract is what a hub passes on, for tools that must apply the same rules,
+// such as the piremotecontrol website's build.
+type Contract struct {
+	ForwardedPaths           []string `json:"forwardedPaths"`
+	ForwardedRequestHeaders  []string `json:"forwardedRequestHeaders"`
+	ForwardedResponseHeaders []string `json:"forwardedResponseHeaders"`
+	AllowedResponseTypes     []string `json:"allowedResponseTypes"`
+}
+
+// ProxyContract returns the lists the proxy applies, sorted.
+func ProxyContract() Contract {
+	contract := Contract{
+		ForwardedRequestHeaders:  append([]string(nil), forwardedRequestHeaders...),
+		ForwardedResponseHeaders: append([]string(nil), forwardedResponseHeaders...),
+	}
+	for path := range forwardedPaths {
+		contract.ForwardedPaths = append(contract.ForwardedPaths, path)
+	}
+	for mediaType := range allowedResponseTypes {
+		contract.AllowedResponseTypes = append(contract.AllowedResponseTypes, mediaType)
+	}
+	slices.Sort(contract.ForwardedPaths)
+	slices.Sort(contract.AllowedResponseTypes)
+	return contract
+}
+
+// FilterResponse applies the proxy's response rules to a status and its headers:
+// the error to report instead, or the headers that may reach the browser.
+func FilterResponse(status int, header http.Header) (http.Header, error) {
+	res := &http.Response{StatusCode: status, Header: header}
+	if err := checkResponse(res); err != nil {
+		return nil, err
+	}
+	return res.Header, nil
+}
+
+// PickRequestHeaders keeps only the request headers a hub passes on.
+func PickRequestHeaders(from http.Header) http.Header {
+	return pickHeaders(from, forwardedRequestHeaders)
 }

@@ -77,6 +77,7 @@ type Deps struct {
 // Server holds runtime state — connected SSE clients and last-seen modtimes
 // per session file. Construct via New; register HTTP routes via Register.
 type Server struct {
+	settingChanges        settingChanges
 	agentDir              string
 	sessionsDir           string
 	clients               []*sseClient

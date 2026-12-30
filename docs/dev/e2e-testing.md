@@ -314,6 +314,8 @@ result), and `[[textend:MS]]` sends `text_end`, keeps the message open MS ms,
 then writes the entry and sends `message_end` (real pi's order when a tool call
 follows the text; `live-incremental.spec.ts` uses it for the preview blink).
 
+`[[stream:N:MS]]` streams an answer of N words, one every MS ms; `[[stream:N:MS:steps:K]]` does it K times with a tool result in between.
+
 `[[tools:N:MS]]` makes a run of agent work without text in between: N times a
 message with a thought and one tool call (bash, read and edit take turns), its
 result MS ms later, then the reply. The message with the call is in the file
@@ -443,6 +445,8 @@ Three jobs in `.github/workflows/ci.yml` run the browser tests:
    test. CI retries a failed test once, so look there for tests that only passed
    on the second try. For a few days from 2026-12-30 the WebKit projects keep the trace of
    the failed first try instead (`webkitTrace` in `playwright.config.ts`).
+   A failed WebKit test also has the attachment `webkit-notes` (`e2e/lib/webkit-notes.ts`):
+   page loads, crashes, and whether the page still ran scripts and drew.
 
 A pull request that changes only `docs/`, `user-docs/` or `README.md` does not run the
 browser tests: jobs 2 and 3 are shown as skipped, not as passed, and the run's summary

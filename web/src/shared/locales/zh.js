@@ -276,8 +276,9 @@ export default {
   'diff.oldVersion': '更改前',
   'diff.draft': '草稿',
   'diff.finishDrafts': '请先保存或取消草稿',
+  'diff.commentsFailed': '无法加载已保存的评论。',
   'diff.savedComments': '已保存的评论',
-  'diff.strandedComments': '所评论的代码已不在差异中({count})',
+  'diff.strandedComments': '更改之外的评论（{count}）',
   'diff.truncated': '差异过大，无法显示所有已更改的文件。',
   'diff.explainFile': '解释文件',
   'diff.explainLines': '解释标记的行',
@@ -291,6 +292,12 @@ export default {
   'diff.showExplanation': '显示解释',
   'diff.explainFailed': '无法获取解释。你可以重试，或在设置中更换模型。',
   'diff.explanationStale': '生成此解释后，差异已发生变化。',
+  // Between two changes. A click shows these lines.
+  'diff.unchangedLine': '1 行未更改',
+  'diff.unchangedLines': '{count} 行未更改',
+  'diff.unfold': '显示这些行',
+  'diff.unfoldChanged': '此文件在此期间已发生更改。请关闭窗口后重新打开。',
+  'diff.unfoldFailed': '无法显示此文件的其他行。',
   'diff.collapseAll': '全部折叠',
   'diff.expandAll': '全部展开',
   'diff.collapseFile': '折叠文件',
@@ -335,7 +342,6 @@ export default {
   'terminal.restore': '缩小',
   'terminal.resize': '调整终端大小',
   'terminal.addToChat': '添加到聊天',
-  'terminal.selectFirst': '请先在终端中选择文本',
   'terminal.selectHint': '长按一个词即可选择文本。',
   'terminal.copy': '复制',
   'terminal.paste': '粘贴',
@@ -548,6 +554,8 @@ export default {
   'composer.queueSendNow': '立即发送',
   'composer.queueExit': '退出',
   'composer.queueImageCount': '已附加图片：{count}',
+  'composer.queuePauseFailed': '无法暂停排队:{error}',
+  'composer.queueResumeFailed': '无法继续排队:{error}',
   'composer.queueAddFailed': '无法将消息加入队列：{error}',
   'composer.queueSavedLocally': '自动发送',
   'composer.queueSavedLocallyHint':
@@ -1042,6 +1050,27 @@ export default {
 
   // ── Machines ──
   'machines.title': '机器',
+  'service.intro':
+    '您自己的电脑，连接到本网站。每台电脑都运行 pi 和 pi-web，并由其主动建立连接：无需开放端口，也无需 Tailscale。',
+  'service.securityNote':
+    '任何能使用您此处账户的人，都可以在这些电脑上运行命令。您看到的内容会经过本网站传输，但本网站不会存储任何内容。',
+  'service.emptyTitle': '还没有机器',
+  'service.empty': '添加一台：在该机器上运行一条命令，它就会出现在这里。',
+  'service.runThis': '在该机器上运行此命令',
+  'service.runThisHint':
+    '在该机器的终端中，以您的普通用户身份运行。代码仅可使用一次，10 分钟内有效。',
+  'service.copy': '复制',
+  'service.copied': '已复制',
+  'service.waiting': '正在等待机器连接…',
+  'service.readScript': '先阅读脚本',
+  'service.rename': '重命名 {name}',
+  'service.limitReached':
+    '此账户本月的忙碌时长已用完。现在回答会在完成后一次性显示，而不是逐字显示。发送、阅读和停止功能仍可正常使用。',
+  'service.pagesFull':
+    '此机器在过多的标签页或设备中打开。本页面已停止更新；如需在此处使用，请重新加载页面。',
+  'service.confirmRemove': '移除 {name}？',
+  'service.confirmRemoveMessage':
+    '它会立即断开连接，其密钥也将失效。它的会话仍会保留在该机器上。如需在此处再次使用，请重新添加。',
   'machines.intro':
     '在这里使用其他机器上的 pi 会话。每台机器都需要安装 pi 和 pi-web，并位于同一 tailnet 中。',
   'machines.securityNote': '任何能使用此 pi-web 的人，都可以在你添加的每台机器上运行命令。',

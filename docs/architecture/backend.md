@@ -6,6 +6,8 @@
 pi-web/
 ├── cmd/pi-web/
 │   └── main.go                 # Tiny CLI entry point; passes build version to app.Main
+├── cmd/export-web/
+│   └── main.go                 # Writes the frontend for the piremotecontrol website
 ├── web/
 │   └── assets_embed.go         # Embeds Vite build output from web/dist
 ├── internal/
@@ -35,6 +37,7 @@ pi-web/
 │   │   └── embedded/     # Embedded HTML/CSS/assets (shells, styles)
 │   ├── auth/
 │   │   ├── auth.go             # Token-based HTTP middleware
+│   │   ├── remote_line.go      # Marks requests from the piremotecontrol website
 │   │   ├── own_page.go         # The stricter check for the terminal
 │   │   └── session.go          # The browser's session cookie and the key that signs it
 │   ├── chat/
@@ -56,6 +59,13 @@ pi-web/
 │   │   ├── manager.go          # Which previews are open; previews.json
 │   │   ├── proxy.go            # Passes one app through, without pi-web's credentials
 │   │   └── signin.go           # Asks auth.Middleware who may open one
+│   ├── remote/                 # The connection to the piremotecontrol website, see remote-control.md
+│   │   ├── client.go           # Connects, retries, disconnects
+│   │   ├── command.go          # `pi-web remote …`
+│   │   ├── config.go           # remote.json (mode 0600)
+│   │   ├── frames.go           # The messages
+│   │   ├── stream.go           # Requests and their bodies
+│   │   └── topics.go           # Live events
 │   ├── render/
 │   │   ├── assets.go           # Vite manifest parsing helpers
 │   │   └── json.go             # WriteJSON / WriteJSONError helpers
@@ -360,7 +370,7 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/api/project-files` | GET/PUT | `handleProjectFiles` | GET: session-cwd directory (`dir`), filename/path search (`q`), Git changes (`changes=1`), or regular file preview (`file`). `ignored=1` includes Git-ignored entries; `.git` and symlinks aren't browsable. Previews return UTF-8 text up to 1 MiB, or just metadata for other files. PUT: replace an editable existing `file` with a `text/plain` body and a quoted `If-Match` revision from the preview. Responses aren't cached. |
 | `/api/git/info` | GET | `handleGitInfo` | Branch / dirty / PR-URL info for a project |
 | `/api/git/rename-branch` | POST | `handleGitRenameBranch` | Rename the current git branch |
-| `/api/git/diff` | GET | `handleGitDiff` | Uncommitted working-tree diff (tracked + untracked) of the whole repository the session cwd is in, with paths from its root: `{isRepo, diff, branch, root, truncated}`. `root` is only there when the cwd is a folder below it; `truncated` is true when the size limit omits untracked files |
+| `/api/git/diff` | GET | `handleGitDiff` | Uncommitted working-tree diff (tracked + untracked) of the whole repository the session cwd is in, with paths from its root: `{isRepo, diff, branch, root, truncated}`. `root` is only there when the cwd is a folder below it; `truncated` is true when the size limit omits untracked files. With `file` (and `previous` for a renamed file) it is only that file's diff, with all unchanged lines, up to 2 MiB. Files that usually hold secrets are refused (404), and a folder gives an empty diff |
 | `/api/diff/explain` | POST | `handleDiffExplain` | Explain one bounded visible diff excerpt with the session model or the machine’s Explain model setting; only called by an explicit user action |
 | `/api/diff/reviews` | GET/POST/DELETE | `handleReviewComments` | Per-session diff review comments for the diff modal (SQLite) |
 | `/api/scratchpad` | GET/POST | `handleGetScratchpad` / `handleSaveScratchpad` | Per-project scratchpad (SQLite) |
@@ -456,6 +466,8 @@ shared cached session is never mutated.
 `outline`.
 
 ## Auth Flow
+
+Requests of a connected [website](remote-control.md) reach the handlers inside the process, with a mark in their context, and skip all of this.
 
 ```
 Request ──▶ auth.Wrap(handler)

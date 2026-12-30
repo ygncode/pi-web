@@ -280,8 +280,9 @@ export default {
   'diff.oldVersion': 'antes del cambio',
   'diff.draft': 'Borrador',
   'diff.finishDrafts': 'Primero guarda o cancela tu borrador',
+  'diff.commentsFailed': 'No se pudieron cargar tus comentarios guardados.',
   'diff.savedComments': 'Comentarios guardados',
-  'diff.strandedComments': 'Comentarios sobre código que ya no está en el diff ({count})',
+  'diff.strandedComments': 'Comentarios fuera de los cambios ({count})',
   'diff.truncated': 'El diff es demasiado grande para mostrar todos los archivos modificados.',
   'diff.explainFile': 'Explicar archivo',
   'diff.explainLines': 'Explicar líneas marcadas',
@@ -298,6 +299,13 @@ export default {
   'diff.explainFailed':
     'No se pudo obtener una explicación. Puedes intentarlo de nuevo o cambiar el modelo en Ajustes.',
   'diff.explanationStale': 'El diff ha cambiado desde que se generó esta explicación.',
+  // Between two changes. A click shows these lines.
+  'diff.unchangedLine': '1 línea sin cambios',
+  'diff.unchangedLines': '{count} líneas sin cambios',
+  'diff.unfold': 'Mostrar estas líneas',
+  'diff.unfoldChanged':
+    'Este archivo ha cambiado mientras tanto. Cierra la ventana y vuelve a abrirla.',
+  'diff.unfoldFailed': 'No se pueden mostrar las demás líneas de este archivo.',
   'diff.collapseAll': 'Contraer todo',
   'diff.expandAll': 'Expandir todo',
   'diff.collapseFile': 'Contraer archivo',
@@ -344,7 +352,6 @@ export default {
   'terminal.restore': 'Más pequeña',
   'terminal.resize': 'Cambiar el tamaño de la terminal',
   'terminal.addToChat': 'Añadir al chat',
-  'terminal.selectFirst': 'Selecciona primero texto en la terminal',
   'terminal.selectHint': 'Mantén pulsada una palabra para seleccionar texto.',
   'terminal.copy': 'Copiar',
   'terminal.paste': 'Pegar',
@@ -571,6 +578,8 @@ export default {
   'composer.queueSendNow': 'enviar ahora',
   'composer.queueExit': 'salir',
   'composer.queueImageCount': 'Imágenes adjuntas: {count}',
+  'composer.queuePauseFailed': 'No se pudo pausar la cola: {error}',
+  'composer.queueResumeFailed': 'No se pudo reanudar la cola: {error}',
   'composer.queueAddFailed': 'No se pudo poner el mensaje en cola: {error}',
   'composer.queueSavedLocally': 'envío automático',
   'composer.queueSavedLocallyHint':
@@ -1115,6 +1124,27 @@ export default {
 
   // ── Machines ──
   'machines.title': 'Máquinas',
+  'service.intro':
+    'Tus propios ordenadores, conectados a este sitio web. Cada uno ejecuta pi y pi-web, y abre la conexión por sí mismo: sin puertos abiertos, sin Tailscale.',
+  'service.securityNote':
+    'Quien pueda usar tu cuenta aquí puede ejecutar comandos en estos ordenadores. Lo que ves pasa por este sitio web, que no almacena nada de ello.',
+  'service.emptyTitle': 'Aún no hay máquinas',
+  'service.empty': 'Añade una: ejecutas un comando en ella y aparece aquí.',
+  'service.runThis': 'Ejecuta esto en la máquina',
+  'service.runThisHint':
+    'En una terminal de esa máquina, con tu usuario normal. El código funciona una sola vez, durante 10 minutos.',
+  'service.copy': 'Copiar',
+  'service.copied': 'Copiado',
+  'service.waiting': 'Esperando a que la máquina se conecte…',
+  'service.readScript': 'Leer antes el script',
+  'service.rename': 'Renombrar {name}',
+  'service.limitReached':
+    'Esta cuenta ha agotado su tiempo de actividad de este mes. Ahora las respuestas se muestran cuando están terminadas, no palabra por palabra. Enviar, leer y detener siguen funcionando.',
+  'service.pagesFull':
+    'Esta máquina está abierta en demasiadas pestañas o dispositivos. Esta página ha dejado de actualizarse; recárgala para usar la máquina aquí.',
+  'service.confirmRemove': '¿Eliminar {name}?',
+  'service.confirmRemoveMessage':
+    'Se desconecta de inmediato y su clave deja de funcionar. Sus sesiones permanecen en ella. Para volver a usarla aquí, añádela de nuevo.',
   'machines.intro':
     'Usa desde aquí las sesiones de pi de tus otras máquinas. Cada una necesita pi y pi-web, en la misma tailnet.',
   'machines.securityNote':

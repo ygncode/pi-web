@@ -280,8 +280,9 @@ export default {
   'diff.oldVersion': 'before the change',
   'diff.draft': 'Draft',
   'diff.finishDrafts': 'Save or cancel your draft first',
+  'diff.commentsFailed': 'Your saved comments could not be loaded.',
   'diff.savedComments': 'Saved comments',
-  'diff.strandedComments': 'Comments on code no longer in the diff ({count})',
+  'diff.strandedComments': 'Comments outside the changes ({count})',
   'diff.truncated': 'The diff is too large to show every changed file.',
   'diff.explainFile': 'Explain file',
   'diff.explainLines': 'Explain marked lines',
@@ -297,6 +298,12 @@ export default {
   'diff.explainFailed':
     'Could not get an explanation. You can try again or change the model in Settings.',
   'diff.explanationStale': 'The diff changed since this explanation was made.',
+  // Between two changes. A click shows these lines.
+  'diff.unchangedLine': '1 unchanged line',
+  'diff.unchangedLines': '{count} unchanged lines',
+  'diff.unfold': 'Show these lines',
+  'diff.unfoldChanged': 'This file has changed meanwhile. Close the window and open it again.',
+  'diff.unfoldFailed': 'The other lines of this file cannot be shown.',
   'diff.collapseAll': 'Collapse all',
   'diff.expandAll': 'Expand all',
   'diff.collapseFile': 'Collapse file',
@@ -341,7 +348,6 @@ export default {
   'terminal.restore': 'Smaller',
   'terminal.resize': 'Resize the terminal',
   'terminal.addToChat': 'Add to chat',
-  'terminal.selectFirst': 'Select text in the terminal first',
   'terminal.selectHint': 'Press and hold a word to select text.',
   'terminal.copy': 'Copy',
   'terminal.paste': 'Paste',
@@ -561,6 +567,8 @@ export default {
   'composer.queueSendNow': 'send now',
   'composer.queueExit': 'exit',
   'composer.queueImageCount': 'Images attached: {count}',
+  'composer.queuePauseFailed': 'Could not pause the queue: {error}',
+  'composer.queueResumeFailed': 'Could not resume the queue: {error}',
   'composer.queueAddFailed': 'Could not queue the message: {error}',
   'composer.queueSavedLocally': 'auto-sending',
   'composer.queueSavedLocallyHint':
@@ -1089,6 +1097,27 @@ export default {
 
   // ── Machines ──
   'machines.title': 'Machines',
+  'service.intro':
+    'Your own computers, connected to this website. Each runs pi and pi-web, and opens the connection itself: no open port, no Tailscale.',
+  'service.securityNote':
+    'Whoever can use your account here can run commands on these computers. What you see passes through this website, which stores none of it.',
+  'service.emptyTitle': 'No machine yet',
+  'service.empty': 'Add one: you run one command on it, and it appears here.',
+  'service.runThis': 'Run this on the machine',
+  'service.runThisHint':
+    'In a terminal there, as your normal user. The code works once, for 10 minutes.',
+  'service.copy': 'Copy',
+  'service.copied': 'Copied',
+  'service.waiting': 'Waiting for the machine to connect…',
+  'service.readScript': 'Read the script first',
+  'service.rename': 'Rename {name}',
+  'service.limitReached':
+    'This account used its busy time for this month. Answers now show when they are finished, not word by word. Sending, reading and stopping keep working.',
+  'service.pagesFull':
+    'This machine is open in too many tabs or devices. This page stopped updating; reload it to use it here.',
+  'service.confirmRemove': 'Remove {name}?',
+  'service.confirmRemoveMessage':
+    'It is disconnected at once and its key stops working. Its sessions stay on it. To use it here again, add it again.',
   'machines.intro':
     'Use the pi sessions on your other machines from here. Each one needs pi and pi-web, on the same tailnet.',
   'machines.securityNote':
