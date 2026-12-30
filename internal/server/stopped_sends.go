@@ -14,10 +14,48 @@ const (
 )
 
 // stoppedSends remembers messages that were still on their way when their Stop arrived.
-// They are refused, and the browser puts them back into the box.
+// They are refused, and the browser puts them back into the box. It also remembers which
+// messages have arrived, for a browser that never got the answer.
 type stoppedSends struct {
-	mu  sync.Mutex
-	ids map[string]time.Time
+	mu      sync.Mutex
+	ids     map[string]time.Time
+	arrived map[string]time.Time
+}
+
+func (s *stoppedSends) noteArrived(id string) {
+	if id == "" || len(id) > maxSendIDLength {
+		return
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.arrived == nil {
+		s.arrived = map[string]time.Time{}
+	}
+	forgetOld(s.arrived)
+	s.arrived[id] = time.Now()
+}
+
+func (s *stoppedSends) arrivedOf(ids []string) []string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if len(ids) == 0 {
+		return nil
+	}
+	arrived := []string{}
+	for _, id := range ids {
+		if _, ok := s.arrived[id]; ok {
+			arrived = append(arrived, id)
+		}
+	}
+	return arrived
+}
+
+func forgetOld(ids map[string]time.Time) {
+	for id, at := range ids {
+		if time.Since(at) > stoppedSendsKept {
+			delete(ids, id)
+		}
+	}
 }
 
 func (s *stoppedSends) add(ids []string) {
@@ -26,21 +64,12 @@ func (s *stoppedSends) add(ids []string) {
 	if s.ids == nil {
 		s.ids = map[string]time.Time{}
 	}
-	now := time.Now()
-	for id, stoppedAt := range s.ids {
-		if now.Sub(stoppedAt) > stoppedSendsKept {
-			delete(s.ids, id)
-		}
-	}
+	forgetOld(s.ids)
 	for _, id := range ids {
 		if id != "" && len(id) <= maxSendIDLength && len(s.ids) < maxStoppedSends {
-			s.ids[id] = now
+			s.ids[id] = time.Now()
 		}
 	}
-}
-
-func (s *stoppedSends) has(id string) bool {
-	return s.unlessStopped(id, func() {})
 }
 
 // unlessStopped calls start, unless the message was stopped. A Stop comes either before

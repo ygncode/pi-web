@@ -415,6 +415,17 @@ export function holdBackSends(owner) {
   return [...unansweredSends];
 }
 
+/** For the status request, which says which of them have arrived. */
+export const unansweredSends = (owner) => [...recordOf(owner).unansweredSends];
+
+/**
+ * The answer of a message can get lost, or take minutes to fail. Without `arrived` the
+ * server is an older one and cannot say.
+ */
+export function noteArrivedSends(owner, asked, arrived = asked) {
+  for (const id of arrived) recordOf(owner).unansweredSends.delete(id);
+}
+
 /** While true, a server that says "idle" may only not have the message yet. */
 export function hasUnansweredSends(owner) {
   const { waitingSends, unansweredSends } = recordOf(owner);
