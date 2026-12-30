@@ -52,6 +52,16 @@ describe('withAllLines', () => {
   });
 });
 
+it('keeps the stand-in for a file with sign-in data', () => {
+  const patch = `${header('b.js')}@@ -0,0 +1 @@\n+[file with sign-in data, not shown]\n`;
+  const diff = whole(patch, patch);
+  expect(diff.additionLines).toEqual(['[file with sign-in data, not shown]\n']);
+  expect(diff.deletionLines).toEqual([]);
+  expect(diffExcerpt(diff)).toBeNull();
+  // The file became private after the window was opened.
+  expect(whole(patch, short('b.js'))).toBeNull();
+});
+
 describe('a file that is edited after the window was opened', () => {
   let dir;
   let patch;
@@ -78,6 +88,15 @@ describe('a file that is edited after the window was opened', () => {
     write(text);
     return whole(git('diff', '--unified=100000', 'HEAD'), patch);
   };
+
+  // With diff.context=0 in git's settings. The renderer counts one line wrong there,
+  // so that unfolded lines would not fit.
+  it('refuses a change without old lines and without lines around it', () => {
+    const text = [...lines(1, 20), 'NEW', ...lines(21, 60)];
+    write(text);
+    const diff = whole(git('diff', '--unified=100000', 'HEAD'), git('diff', '--unified=0', 'HEAD'));
+    expect(diff).toBeNull();
+  });
 
   it('unfolds when nothing was edited', () => {
     expect(unfoldAfter(() => {}).additionLines).toHaveLength(60);

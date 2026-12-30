@@ -325,7 +325,7 @@ func FileDiff(ctx context.Context, dir, path, previous string) (string, error) {
 	if err := cmd.Wait(); err != nil {
 		return "", err
 	}
-	return string(patch), readErr
+	return withoutPrivate(string(patch), root), readErr
 }
 
 // appendUntrackedPatch writes a synthetic "new file" patch for an untracked
