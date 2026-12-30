@@ -1,6 +1,7 @@
 import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Page } from "@playwright/test";
+import { lowDensityInWebKit } from "../lib/density";
 import { releaseRun } from "../lib/chat";
 import { test, expect, collapseScratchpad } from "../lib/test";
 import { realWorkingDir, uniqueSessionName } from "../lib/sessions";
@@ -216,7 +217,7 @@ async function expectMatchesFreshLoad(page: Page, id: string) {
 
 test.describe("incremental live updates", () => {
   // In WebKit a service-worker-controlled page skips page.route / responses.
-  test.use({ serviceWorkers: "block" });
+  test.use({ serviceWorkers: "block", ...lowDensityInWebKit });
 
   test("a large session's live update fetches only the appended entry and matches a fresh load", async ({
     page,

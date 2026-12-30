@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { lowDensityInWebKit } from "../lib/density";
 import { test, expect, collapseScratchpad } from "../lib/test";
 import { killableApp } from "../lib/killable-app";
 import {
@@ -16,6 +17,8 @@ import {
 } from "../lib/machines";
 import { launchServer, stopServerAndWait } from "../lib/server";
 import { buildSession, realWorkingDir, uniqueSessionName, writeIdleSession } from "../lib/sessions";
+
+test.use(lowDensityInWebKit);
 
 // A fresh start of the app opens "/", which returns to the session last used on
 // this device.

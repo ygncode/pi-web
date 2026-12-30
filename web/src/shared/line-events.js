@@ -11,6 +11,7 @@
 // makes the session load what it missed.
 
 import { t } from './i18n.js';
+import { setWebsiteTerminal } from '../session/terminal/terminal-panel.svelte.js';
 
 const HIDDEN_UNSUB_MS = 60_000;
 const HIDDEN_CLOSE_MS = 5 * 60_000;
@@ -121,6 +122,8 @@ class MachineSocket {
     if (frame.type === 'pong') return;
     if (frame.t === 'line') {
       this.setOnline(!!frame.online);
+      // Kept while the machine is away: an open terminal connects again.
+      if (frame.online) setWebsiteTerminal(this.machineId, !!frame.terminal);
       return;
     }
     if (frame.t === 'limit') {

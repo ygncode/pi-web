@@ -1106,6 +1106,14 @@ export default {
   'service.waiting': 'Menunggu mesin bersambung…',
   'service.readScript': 'Baca skrip dahulu',
   'service.rename': 'Namakan semula {name}',
+  'service.terminalOn': 'Terminal: dihidupkan. Untuk mematikannya, jalankan di sana:',
+  'service.terminalOff':
+    'Terminal: dimatikan. Untuk menghidupkannya, semak {place} dalam pi-web pada mesin tersebut, dan jalankan di sana:',
+  'service.terminalNotice':
+    'Laman web ini kemudian juga boleh membuka terminal di sana: shell sebenar dengan hak pengguna anda. Tiada sesi merekodkannya, had yang ditetapkan dalam pi tidak terpakai, dan kata laluan yang anda taip di dalamnya melalui laman web ini. Untuk mematikannya, jalankan arahan di bawah di sana. Jika versi pi-web ini atau yang lebih baharu sudah dipasang, itu juga berfungsi sebelum menyambung. Jika pi-web tiada dalam folder itu, gunakan laluan sendirinya; arahan persediaan akan memaparkannya.',
+  'service.terminalNewTitle': 'Laman web ini boleh membuka terminal pada {names}',
+  'service.terminalNew':
+    'Ia ialah shell sebenar dengan hak pengguna anda di sana. Tiada sesi merekodkannya, had yang ditetapkan dalam pi tidak terpakai, dan kata laluan yang anda taip di dalamnya melalui laman web ini. Jika anda tidak mahu ini, jalankan arahan di bawah di sana. Jika pi-web tiada dalam folder itu, lognya di sana menunjukkan arahan penuh.',
   'service.limitReached':
     'Akaun ini telah menghabiskan masa sibuknya untuk bulan ini. Jawapan kini dipaparkan apabila selesai, bukan perkataan demi perkataan. Menghantar, membaca dan menghentikan masih berfungsi.',
   'service.pagesFull':

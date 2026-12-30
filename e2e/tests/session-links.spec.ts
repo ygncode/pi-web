@@ -1,6 +1,7 @@
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import type { Page } from "@playwright/test";
+import { lowDensityInWebKit, REAL_DENSITY } from "../lib/density";
 import {
   addRemote,
   api,
@@ -16,6 +17,8 @@ import {
 import { stopServerAndWait } from "../lib/server";
 import { assistantTextEntry, buildSession, realWorkingDir } from "../lib/sessions";
 import { test, expect, collapseScratchpad } from "../lib/test";
+
+test.use(lowDensityInWebKit);
 
 // Agents write links with the address pi-web has on their own computer. The page
 // is opened as "localhost" here, so that http://127.0.0.1 is another origin, as it
@@ -145,7 +148,7 @@ test.describe("links to sessions in messages", () => {
     await expectNoReload();
   });
 
-  test("open an entry, also of the session that is open", async ({ page }) => {
+  test("open an entry, also of the session that is open", { tag: REAL_DENSITY }, async ({ page }) => {
     const toLine60 = `/session?id=${LONG}&leafId=${longIds.at(-1)}&targetId=${longIds[60]}`;
     await openLinks(page, "hub", { entry: machines.hub.baseURL + toLine60 });
     const expectNoReload = await watchReloads(page);

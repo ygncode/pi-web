@@ -174,8 +174,8 @@ func TestTerminalIsOnUnlessSomebodyTurnedItOff(t *testing.T) {
 	if _, err := s.db.Exec("DELETE FROM settings"); err != nil {
 		t.Fatal(err)
 	}
-	if status := terminalStatus(t, srv); status != http.StatusOK || len(s.terminals.List()) != 0 {
-		t.Fatalf("a new install: %d, %d shells", status, len(s.terminals.List()))
+	if status := terminalStatus(t, srv); status != http.StatusOK || len(s.terminals.List("")) != 0 {
+		t.Fatalf("a new install: %d, %d shells", status, len(s.terminals.List("")))
 	}
 	// Saving something else must not store the default for the terminal.
 	body := `{"settings":{"pi-web-theme":"nord"}}`
@@ -221,7 +221,7 @@ func TestTerminalRefusesOtherWebsites(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			s, srv, cwd := startTerminalServer(t, token, true)
 			s.auth.AllowOtherDevices() // --insecure
-			info, err := s.terminals.Start(cwd, 80, 24)
+			info, err := s.terminals.Start("", cwd, 80, 24)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -264,8 +264,8 @@ func TestTerminalRefusesOtherWebsites(t *testing.T) {
 					t.Errorf("list: %d %s", status, body)
 				}
 			}
-			if len(s.terminals.List()) != 1 {
-				t.Fatalf("terminals: %v", s.terminals.List())
+			if len(s.terminals.List("")) != 1 {
+				t.Fatalf("terminals: %v", s.terminals.List(""))
 			}
 			// Proof that only the origin was wrong above.
 			conn, _, err := dialTerminal(t, srv, info.ID, srv.URL, "", token)
@@ -307,7 +307,7 @@ func TestTerminalBehindTailscaleServe(t *testing.T) {
 	s, srv, cwd := startTerminalServer(t, "secret", true)
 	public, client := startServe(t, srv)
 	cookie := signInCookie(t, srv, "secret")
-	info, err := s.terminals.Start(cwd, 80, 24)
+	info, err := s.terminals.Start("", cwd, 80, 24)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -355,8 +355,8 @@ func TestTerminalBehindTailscaleServe(t *testing.T) {
 				t.Fatal(err)
 			}
 			res.Body.Close()
-			if res.StatusCode != http.StatusForbidden || len(s.terminals.List()) != 1 {
-				t.Errorf("start: %d, terminals: %d", res.StatusCode, len(s.terminals.List()))
+			if res.StatusCode != http.StatusForbidden || len(s.terminals.List("")) != 1 {
+				t.Errorf("start: %d, terminals: %d", res.StatusCode, len(s.terminals.List("")))
 			}
 		})
 	}
@@ -386,7 +386,7 @@ func TestTerminalIsNotForwardedToOtherMachines(t *testing.T) {
 	if status, body := r.do(t, hub); status != http.StatusForbidden || !strings.Contains(body, "machine_path_forbidden") {
 		t.Fatalf("%d %s", status, body)
 	}
-	if len(remote.terminals.List()) != 0 {
+	if len(remote.terminals.List("")) != 0 {
 		t.Fatal("a shell was started")
 	}
 }
@@ -425,7 +425,7 @@ func TestTerminalRunsAShellInTheSessionsFolder(t *testing.T) {
 func waitForNoTerminals(t *testing.T, s *Server) {
 	t.Helper()
 	deadline := time.Now().Add(20 * time.Second)
-	for len(s.terminals.List()) > 0 {
+	for len(s.terminals.List("")) > 0 {
 		if time.Now().After(deadline) {
 			t.Fatal("the terminal is still there")
 		}
