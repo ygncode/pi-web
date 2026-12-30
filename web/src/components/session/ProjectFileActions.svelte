@@ -3,7 +3,7 @@
   import { postJSON } from '../../shared/api.js';
   import { t } from '../../shared/i18n.js';
 
-  let { entry, url, hasDraft, onDone, onClose } = $props();
+  let { entry, url, hasDraft, onDone, onUnconfirmed, onClose } = $props();
   let open = $state(true);
   let action = $state('');
   let name = $state('');
@@ -47,7 +47,12 @@
       onDone(action, result);
       open = false;
     } catch (err) {
-      error = errorLabels[err.code] ?? 'projectFiles.actionFailed';
+      error = errorLabels[err.code] ?? '';
+      if (!error) {
+        // No answer, or one that does not say what happened: it can have been done.
+        onUnconfirmed(action);
+        open = false;
+      }
     } finally {
       clearTimeout(timer);
       busy = false;

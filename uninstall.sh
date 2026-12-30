@@ -232,9 +232,9 @@ remove_state() {
 
 # ── Clean up stale npm temp dirs ────────────────────────────────────
 cleanup_npm_temps() {
-  local pattern="${HOME}/.pi/agent/npm/node_modules/@ygncode/.pi-web-*"
-  local count=0
-  for d in $pattern; do
+  local scope="${HOME}/.pi/agent/npm/node_modules/@ygncode"
+  local count=0 d
+  for d in "$scope"/.pi-web-* "$scope"/.pi-remote-*; do
     if [[ -d "$d" ]]; then
       rm -rf "$d"
       count=$((count + 1))

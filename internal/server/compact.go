@@ -214,7 +214,7 @@ func (s *Server) queueBehindCompaction(sessionID string, chatReq chat.Request) e
 	if s.chatQueue == nil {
 		return errors.New("chat queue unavailable")
 	}
-	if _, err := s.chatQueue.Add(sessionID, chatReq.Message, chatReq.Message, chatReq.Images); err != nil {
+	if _, err := s.chatQueue.Add(sessionID, chatReq.Message, chatReq.Message, chatReq.Images, chatReq.Source); err != nil {
 		return err
 	}
 	s.notifyQueueChanged(sessionID)

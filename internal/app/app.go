@@ -121,7 +121,7 @@ func Main(version string) {
 		}
 	}
 
-	versionChecker := updater.New(version)
+	versionChecker := updater.New(version, installedPackageName)
 
 	var srv *server.Server
 	manager := workers.NewManager(func(sessionID, sessionPath string) (workers.ChatWorker, error) {

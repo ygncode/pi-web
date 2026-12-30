@@ -79,6 +79,7 @@ func (m *Manager) StartBash(sessionID, sessionPath string, request BashCommand) 
 	t := m.takeTurnLocked(sessionID, nil, stop)
 	m.lastBashID[sessionID] = request.ID
 	delete(m.failedBash, sessionID)
+	delete(m.leftJob, sessionID)
 
 	return started, func(ctx context.Context) BashCommand {
 		defer stop()

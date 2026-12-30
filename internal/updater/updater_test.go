@@ -7,6 +7,8 @@ import (
 	"testing"
 )
 
+func piWeb() string { return "@ygncode/pi-web" }
+
 func TestCompareSemver(t *testing.T) {
 	tests := []struct {
 		a, b string
@@ -48,7 +50,7 @@ func TestIsDevDetectsLocalBuilds(t *testing.T) {
 		"0.0.1-beta.24-dirty",
 	}
 	for _, v := range dev {
-		if !New(v).isDev() {
+		if !New(v, piWeb).isDev() {
 			t.Errorf("isDev(%q)=false, want true", v)
 		}
 	}
@@ -59,14 +61,14 @@ func TestIsDevDetectsLocalBuilds(t *testing.T) {
 		"v1.2.3",
 	}
 	for _, v := range release {
-		if New(v).isDev() {
+		if New(v, piWeb).isDev() {
 			t.Errorf("isDev(%q)=true, want false", v)
 		}
 	}
 }
 
 func TestInfoDevNoUpdate(t *testing.T) {
-	c := New("dev")
+	c := New("dev", piWeb)
 	info, err := c.Check(context.Background())
 	if err != nil {
 		t.Fatalf("unexpected err: %v", err)
@@ -92,8 +94,8 @@ func TestCheckHasUpdate(t *testing.T) {
 	}))
 	defer gh.Close()
 
-	c := New("0.0.1-beta.24")
-	c.npmURL = npm.URL
+	c := New("0.0.1-beta.24", piWeb)
+	c.npmURL = npm.URL + "/"
 	c.githubAPI = gh.URL
 
 	info, err := c.Check(context.Background())
@@ -127,8 +129,8 @@ func TestCheckUpToDate(t *testing.T) {
 	}))
 	defer gh.Close()
 
-	c := New("0.0.1-beta.24")
-	c.npmURL = npm.URL
+	c := New("0.0.1-beta.24", piWeb)
+	c.npmURL = npm.URL + "/"
 	c.githubAPI = gh.URL
 
 	info, err := c.Check(context.Background())
@@ -137,5 +139,26 @@ func TestCheckUpToDate(t *testing.T) {
 	}
 	if info.HasUpdate {
 		t.Errorf("expected no update, got %+v", info)
+	}
+}
+
+func TestCheckAsksForThePackageThatIsInstalled(t *testing.T) {
+	npm := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/@ygncode/pi-remote" {
+			http.NotFound(w, r)
+			return
+		}
+		_, _ = w.Write([]byte(`{"dist-tags":{"beta":"0.0.1-beta.25"}}`))
+	}))
+	defer npm.Close()
+	name := "@ygncode/pi-web"
+	c := New("0.0.1-beta.24", func() string { return name })
+	c.npmURL, c.githubAPI = npm.URL+"/", npm.URL
+	if _, err := c.Check(context.Background()); err == nil {
+		t.Error("pi-web is not published there")
+	}
+	name = "@ygncode/pi-remote" // installed since
+	if info, err := c.Check(context.Background()); err != nil || !info.HasUpdate {
+		t.Errorf("%+v, %v", info, err)
 	}
 }

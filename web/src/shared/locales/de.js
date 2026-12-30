@@ -154,7 +154,6 @@ export default {
   'session.toggleTree': 'Sitzungsbaum umschalten',
   'session.new': 'Neu',
   'session.newSession': 'Neue Sitzung starten',
-  'session.shortcuts': 'Tastenkürzel anzeigen',
   'session.toggleScratchpad': 'Notizblock umschalten',
   'session.actions': 'Sitzungsaktionen',
   'session.activityView': 'Aktivität',
@@ -455,8 +454,8 @@ export default {
   'projectFiles.actionUnsupported':
     'Dieses Dateisystem unterstützt die Aktion nicht auf sichere Weise.',
   'projectFiles.actionsOff': 'Das Bearbeiten unter „Dateien“ ist auf diesem Rechner deaktiviert.',
-  'projectFiles.actionFailed':
-    'Die Dateiaktion konnte nicht bestätigt werden. Aktualisiere „Dateien“, bevor du es erneut versuchst.',
+  'projectFiles.actionUnconfirmed':
+    'Es kam keine eindeutige Antwort zurück, daher ist nicht bekannt, ob die Aktion ausgeführt wurde. Die Liste zeigt den aktuellen Stand.',
   'projectFiles.finishEntryDraft':
     'Speichere oder verwirf deine Entwürfe hier, bevor du dieses Element umbenennst oder löschst.',
   'projectFiles.action-create-file': '{path} erstellt',
@@ -619,6 +618,8 @@ export default {
   'composer.compactingStatus': 'wird komprimiert',
   'composer.scheduleStartError': 'Diese geplante Ausführung wurde nicht gestartet: {error}',
   'composer.sendError': 'pi hat die letzte Nachricht nicht angenommen: {error}',
+  'composer.jobLeft':
+    'pi wurde nach 2 Stunden ohne Arbeit geschlossen, während noch ein Hintergrundjob lief. Der Job läuft möglicherweise weiter, kann pi aber nicht mehr aufwecken. Senden Sie eine Nachricht, um pi wieder zu starten.',
   'composer.compactStarted': 'Kontext wird komprimiert…',
   'composer.compactDone': 'Kontext komprimiert',
   'composer.compactDoneWithSizes': 'Kontext komprimiert: {before} → ~{after} Tokens',
@@ -1138,6 +1139,67 @@ export default {
   'greeting.newYear.message': 'Wir wünschen dir ein Jahr voller guter Arbeit und guter Erholung.',
   'greeting.dismissHint': 'Drücke eine beliebige Taste oder tippe, um fortzufahren',
 
+  // ── Workspace ──
+  'workspace.title': 'Arbeitsbereich',
+  'workspace.name': 'Name',
+  'workspace.nameHint':
+    'Deine Rechner und deine eigenen Themes gehören zu diesem Arbeitsbereich. Ein Name wird oben im Rechnermenü angezeigt.',
+  'workspace.personal': 'Persönlich',
+  'workspace.loadFailed': 'Arbeitsbereich konnte nicht geladen werden: {error}',
+  'workspace.saveFailed': 'Der Name wurde nicht gespeichert: {error}',
+  'workspace.of': '{used} von {max}',
+  'workspace.liveTime': 'Live-Zeit in diesem Monat',
+  'workspace.liveTimeHint':
+    'Die Zeit, in der diese Website mit deinen Rechnern beschäftigt war. Wenn sie aufgebraucht ist, erscheinen Antworten erst, wenn sie fertig sind, nicht Wort für Wort. Am {date} beginnt sie von vorn.',
+  'workspace.hours': '{used} von {max} Stunden',
+  'workspace.record': 'Protokoll',
+  'workspace.recordHint':
+    'Was hier in den letzten 90 Tagen mit deinen Rechnern passiert ist, höchstens die neuesten 100 Einträge.',
+  'workspace.recordEmpty': 'Noch nichts.',
+  'workspace.recordFailed': 'Protokoll konnte nicht geladen werden: {error}',
+  'workspace.machineAdded': '{name} wurde hinzugefügt',
+  'workspace.machineRemoved': '{name} wurde entfernt',
+  'workspace.updateAsked': 'Ein Update von {name} wurde angefordert',
+  'workspace.lineReplaced':
+    '{name} hat sich erneut verbunden, während die frühere Verbindung noch offen war. Das ist normal, nachdem das Netzwerk ausgefallen war. Wenn es immer wieder passiert, wird der Schlüssel möglicherweise auf einem anderen Computer verwendet: Entferne {name} und füge ihn erneut hinzu.',
+
+  // ── Account, on the piremotecontrol website ──
+  'account.title': 'Konto',
+  'account.email': 'E-Mail',
+  'account.signOut': 'Abmelden',
+  'account.devices': 'Angemeldete Geräte',
+  'account.thisDevice': 'Dieses Gerät',
+  'account.lastUsed': 'Zuletzt verwendet: {date}',
+  'account.signedIn': 'Angemeldet: {date}',
+  'account.signOutDevice': '{device} abmelden',
+  'account.signOutOthers': 'Alle anderen Geräte abmelden',
+  'account.signedOut': 'Abgemeldet.',
+  'account.signedOutPartly':
+    'Abgemeldet. Bei einer dort noch geöffneten Seite kann es etwa 10 Minuten dauern, bis sie nicht mehr funktioniert.',
+  'account.failed': 'Das hat nicht funktioniert. Versuche es erneut.',
+  'account.loadFailed': 'Das konnte nicht geladen werden.',
+  'account.retry': 'Erneut versuchen',
+
+  // ── This pi-web, where the website has Account ──
+  'thisPiWeb.title': 'Dieses pi-web',
+  'thisPiWeb.name': 'Name',
+  'thisPiWeb.token': 'Ein Zugriffstoken ist festgelegt',
+  'thisPiWeb.tokenHint':
+    'Wer es hat, kann auf diesem Computer Befehle mit deinen Rechten ausführen. Um es anzuzeigen, gib dies in pi ein:',
+  'thisPiWeb.noToken': 'Kein Zugriffstoken festgelegt',
+  'thisPiWeb.noTokenHint':
+    'pi-web funktioniert nur auf diesem Computer, bis du eines festlegst. Deine anderen Geräte können es nicht öffnen.',
+  'thisPiWeb.setToken': 'So verwendest du es auf anderen Geräten',
+  'thisPiWeb.website': 'Eingerichtet für {website}',
+  'thisPiWeb.websiteUnusable': 'Der Schlüssel für die Website kann nicht verwendet werden',
+  'thisPiWeb.websiteHint':
+    'Wer das Konto dort verwenden kann, kann auf diesem Computer Befehle ausführen. Um das zu beenden, führe dies hier in einem Terminal aus:',
+  'thisPiWeb.websiteUnusableHint': 'Um den Grund zu sehen, führe dies hier in einem Terminal aus:',
+  'thisPiWeb.noWebsite': 'Nicht für eine Website eingerichtet',
+  'thisPiWeb.noWebsiteHint':
+    'Mit app.piremotecontrol.com kannst du diesen Computer von jedem Browser aus verwenden, ohne Tailscale.',
+  'thisPiWeb.howToConnect': 'So verbindest du es',
+
   // ── Machines ──
   'machines.title': 'Rechner',
   'service.intro':
@@ -1162,9 +1224,45 @@ export default {
   'service.terminalNewTitle': 'Diese Website kann ein Terminal auf {names} öffnen',
   'service.terminalNew':
     'Dort ist es eine echte Shell mit den Rechten deines Benutzers. Keine Sitzung zeichnet sie auf, Grenzen, die in pi gesetzt sind, gelten nicht, und Passwörter, die du dort eingibst, laufen über diese Website. Wenn du das nicht möchtest, führe den Befehl unten dort aus. Ist pi-web nicht in diesem Ordner, zeigt sein Protokoll dort den ganzen Befehl.',
+  'service.filesTitle': 'Dateien können über diese Website geändert werden',
+  'service.files':
+    'Du kannst hier Dateien im Ordner einer Sitzung bearbeiten, erstellen, umbenennen und löschen. Das geschieht auf deinem Computer, und Löschen ist endgültig. Damit der Tab „Dateien“ dieser Website keine Dateien auf einem Computer ändern kann, öffne pi-web auf diesem Computer und schalte „Bearbeiten unter ‚Dateien‘ erlauben“ unter Einstellungen → Weitere Rechneroptionen aus.',
+  'service.filesEditElsewhere':
+    'Diese Website kann das nicht ändern: Öffne pi-web direkt auf diesem Computer und dann Einstellungen → Weitere Rechneroptionen.',
+  'service.on': 'An',
+  'service.off': 'Aus',
   'service.namesTitle': 'Deine verbundenen Computer können gegenseitig ihre Namen sehen',
   'service.names':
     'Damit pi die Frage „Welche Rechner habe ich?“ beantworten kann, darf jeder verbundene Computer diese Website nach den Namen deiner Computer fragen und danach, ob sie online sind. Mehr erfährt er nicht über sie, und er kann sie nicht verwenden. Bevor du dies bestätigst, werden keine Namen herausgegeben. Wenn du das für einen Computer nicht möchtest, entferne diesen Computer zuerst.',
+  'service.namesAndDisplayTitle': 'Was pi auf deinen verbundenen Computern hier tun kann',
+  'service.displayTitle':
+    'pi auf deinen verbundenen Computern kann das Aussehen dieser Website ändern',
+  'service.display':
+    'Damit du pi um „Verwende das dunkle Theme“ bitten kannst, darf pi auf jedem verbundenen Computer dein Theme, deine Sprache und deine Schriftarten hier sowie das, was der Chat anzeigt, lesen und ändern und eigene Themes erstellen. Themes und Schriftarten, die du selbst hinzugefügt hast, kann es weder sehen noch ändern. Jede Änderung wird hier angezeigt, mit „Rückgängig“. Bevor du dies bestätigst, kann nichts gelesen oder geändert werden.',
+  'service.displayOff':
+    'Dies ist für jeden Computer eingeschaltet. Du kannst es für jeden einzeln ausschalten, auch bevor du bestätigst: {place}.',
+  'service.displayAllowed': 'pi auf {name} darf das Aussehen dieser Website ändern',
+  'service.displayAllowedHint':
+    'Theme, Sprache, Schriftarten und was der Chat anzeigt. Bei einem Computer, den du entfernst und erneut hinzufügst, ist dies zunächst eingeschaltet.',
+  'service.displayAdd':
+    'pi darf dort auch das Aussehen dieser Website ändern: Theme, Sprache, Schriftarten und was der Chat anzeigt. Dies ist für jeden Computer eingeschaltet, den du hinzufügst, auch für einen, den du zuvor entfernt hast. Du kannst es danach in dieser Liste ausschalten.',
+  'service.changesTitle': 'pi hat das Aussehen dieser Website geändert',
+  'service.changeSetting': 'pi auf {machines} hat „{setting}“ von {before} auf {value} geändert.',
+  'service.changeThemeAdded': 'pi auf {machines} hat das Theme „{theme}“ hinzugefügt.',
+  'service.changeThemeChanged':
+    'pi auf {machines} hat die Farben seines Themes „{theme}“ geändert.',
+  'service.changeThemeRemoved': 'pi auf {machines} hat sein Theme „{theme}“ entfernt.',
+  'service.changeDefault': 'Standard',
+  'service.changeOn': 'an',
+  'service.changeOff': 'aus',
+  'service.changeUndo': 'Rückgängig',
+  'service.changeKeep': 'Behalten und „Rückgängig“ beenden',
+  'service.changeNoUndo': 'Dies kann jetzt nicht rückgängig gemacht werden.',
+  'service.changeFailed':
+    'Das hat nicht funktioniert. Sieh dir die Liste an und versuche es erneut.',
+  'service.changesShowAll': 'Alle anzeigen ({count})',
+  'service.changesMore':
+    'Es gibt {count} weitere. Sie erscheinen, wenn du einige von diesen schließt.',
   'service.namesConfirm': 'Verstanden',
   'service.namesFailed': 'Das wurde nicht gespeichert. Versuche es erneut.',
   'service.limitReached':

@@ -50,3 +50,24 @@ it('waits until the notice about terminals was read', async () => {
   markTerminalsTold([machine]);
   await waitFor(() => expect(notice()).not.toBeNull());
 });
+
+it.each([
+  [true, true, ['names-told', 'display-told']],
+  [false, true, ['display-told']],
+  [true, false, ['names-told']],
+])('confirms only what it told (names %s, display %s)', async (names, display, told) => {
+  machinesStore.namesNotice = names;
+  machinesStore.displayNotice = display;
+  vi.stubGlobal('fetch', async () =>
+    jsonResponse({ self: null, machines: [pirc], displayNotice: false }),
+  );
+  const fetchImpl = vi.fn(async () => jsonResponse({ ok: true }));
+  render(MachineNamesNotice, { fetchImpl });
+  expect(!!notice().querySelector('[data-names-notice]')).toBe(names);
+  expect(!!notice().querySelector('[data-display-notice]')).toBe(display);
+  if (display)
+    expect(notice().textContent).toMatch(/turn it off for each one.*Settings → Machines/s);
+  await fireEvent.click(notice().querySelector('button'));
+  await waitFor(() => expect(notice()).toBeNull());
+  expect(fetchImpl.mock.calls.map(([url]) => url)).toEqual(told.map((w) => `/api/machines/${w}`));
+});

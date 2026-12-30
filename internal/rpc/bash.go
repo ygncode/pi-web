@@ -65,6 +65,7 @@ func (w *piRPCWorker) Bash(ctx context.Context, command workers.BashCommand) wor
 
 	res, err := w.runBash(ctx, run)
 
+	w.touch()
 	w.mu.Lock()
 	run.FinishedAt = unixMillis()
 	switch {
@@ -97,7 +98,6 @@ func (w *piRPCWorker) Bash(ctx context.Context, command workers.BashCommand) wor
 		// The entry is this worker's own write.
 		w.markSynced()
 	}
-	w.touch()
 	w.emitBash()
 	return outcome
 }
@@ -134,6 +134,7 @@ func (w *piRPCWorker) sendBash(ctx context.Context, run *bashRun, id string, ch 
 	}
 	err := workers.HandOver(ctx, func() error {
 		w.mu.Lock()
+		w.runSource = "" // the command is no part of the run, but pi starts it too
 		run.id = id
 		w.pending[id] = ch
 		w.mu.Unlock()

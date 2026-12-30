@@ -1,6 +1,7 @@
 <script>
   import { t } from '../../shared/i18n.js';
   import { boolFor } from '../../settings/settings-support.js';
+  import { isServiceMode } from '../../shared/line-events.js';
 
   // `storage` is null for another machine: this page's cache isn't its values.
   let { settings = {}, storage = undefined, onSave = () => {} } = $props();
@@ -51,19 +52,25 @@
   <div class="settings-row">
     <div class="settings-row-label">
       <span class="name">{t('settings.filesEdit')}</span><span class="hint"
-        >{t('settings.filesEditHint')}</span
+        >{t('settings.filesEditHint')}
+        {#if isServiceMode()}{t('service.filesEditElsewhere')}{/if}</span
       >
     </div>
     <div class="settings-control">
-      <label class="settings-toggle"
-        ><input
-          type="checkbox"
-          aria-label={t('settings.filesEdit')}
-          data-setting={filesEditKey}
-          checked={filesEdit}
-          onchange={(e) => onSave(filesEditKey, e.currentTarget.checked ? 'true' : 'false')}
-        /><span class="slider"></span></label
-      >
+      {#if isServiceMode()}
+        <!-- The machine takes this one only from its own pages. -->
+        <span data-files-edit-state>{t(filesEdit ? 'service.on' : 'service.off')}</span>
+      {:else}
+        <label class="settings-toggle"
+          ><input
+            type="checkbox"
+            aria-label={t('settings.filesEdit')}
+            data-setting={filesEditKey}
+            checked={filesEdit}
+            onchange={(e) => onSave(filesEditKey, e.currentTarget.checked ? 'true' : 'false')}
+          /><span class="slider"></span></label
+        >
+      {/if}
     </div>
   </div>
 </section>

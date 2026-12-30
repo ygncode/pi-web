@@ -1,6 +1,7 @@
 package app
 
 import (
+	"cmp"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -47,6 +48,8 @@ const (
 type exchangeRecord struct {
 	Phase    string
 	From, To string
+	// Package is the npm package. A record of a version that knew only one has none.
+	Package  string
 	NpmRoot  string
 	Settings string
 	// Program is swapped with StagedProgram, which is beside it. A swap keeps the
@@ -103,6 +106,10 @@ func readRecord(dir string) (record exchangeRecord, err error) {
 	if record.Phase == "" || record.Program == "" || record.NpmRoot == "" || record.NewProgram == 0 {
 		return record, fmt.Errorf("%s has no usable record", dir)
 	}
+	record.Package = cmp.Or(record.Package, provenance.PiWeb)
+	if record.Package != provenance.PiWeb && record.Package != provenance.PiRemote {
+		return record, fmt.Errorf("%s has the record of an unknown package", dir)
+	}
 	return record, nil
 }
 
@@ -136,7 +143,7 @@ func (u *preparedUpdate) begin() (err error) {
 	}
 	u.dir = recovery
 	r := &u.record
-	*r = exchangeRecord{From: u.from, To: u.version, NpmRoot: u.npmRoot, Settings: piSettingsPath(), Program: u.program}
+	*r = exchangeRecord{Package: u.name, From: u.from, To: u.version, NpmRoot: u.npmRoot, Settings: piSettingsPath(), Program: u.program}
 	defer func() {
 		if err != nil {
 			u.discard()
@@ -180,7 +187,7 @@ func (u *preparedUpdate) begin() (err error) {
 			return err
 		}
 	}
-	folder := packageFolder(u.staged())
+	folder := packageFolder(u.staged(), u.name)
 	if err := os.WriteFile(filepath.Join(folder, markName), []byte(filepath.Base(u.dir)), 0o644); err != nil {
 		return err
 	}
@@ -189,9 +196,9 @@ func (u *preparedUpdate) begin() (err error) {
 	}
 	r.NewPackage = inodeOf(folder)
 	if u.before.folder != nil {
-		r.OldPackage = inodeOf(packageFolder(u.npmRoot))
+		r.OldPackage = inodeOf(packageFolder(u.npmRoot, u.name))
 	}
-	if err := os.MkdirAll(filepath.Dir(packageFolder(u.npmRoot)), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(packageFolder(u.npmRoot, u.name)), 0o755); err != nil {
 		return err
 	}
 	if err := u.planFiles(); err != nil {
@@ -217,7 +224,10 @@ func (u *preparedUpdate) planFiles() error {
 	if u.settings, err = readIfThere(u.record.Settings); err != nil {
 		return err
 	}
-	newSettings, err := server.WithPiPackage(u.settings, provenance.Package, installPackage, u.wanted)
+	if packageNameIn(u.settings, u.npmRoot) != u.name {
+		return errors.New("pi's packages were changed during the update; try again")
+	}
+	newSettings, err := server.WithPiPackage(u.settings, u.name, packageSource(u.name), u.wanted)
 	if err != nil {
 		return err
 	}
@@ -233,7 +243,7 @@ func (u *preparedUpdate) planFiles() error {
 			lock = []byte(`{"name":"pi-extensions","lockfileVersion":3,"requires":true,"packages":{"":{"name":"pi-extensions"}}}`)
 		}
 	}
-	newManifest, newLock, err := server.WithNpmPackage(manifest, lock, plan, provenance.Package)
+	newManifest, newLock, err := server.WithNpmPackage(manifest, lock, plan, u.name)
 	if err != nil {
 		return err
 	}
@@ -351,7 +361,7 @@ func (u *preparedUpdate) replaceAll() error {
 		return err
 	}
 	if r.packageSide(u.dir) != sideNew {
-		return changedMeanwhile(packageFolder(r.NpmRoot))
+		return changedMeanwhile(packageFolder(r.NpmRoot, r.Package))
 	}
 	return nil
 }
@@ -373,7 +383,7 @@ func (u *preparedUpdate) release() {
 
 // movePackage swaps the package folders. A first package has nothing to swap with.
 func (r *exchangeRecord) movePackage(dir string) error {
-	live, held := packageFolder(r.NpmRoot), heldPackage(dir)
+	live, held := packageFolder(r.NpmRoot, r.Package), r.heldPackage(dir)
 	if r.OldPackage != 0 {
 		return exchangePaths(held, live)
 	}
@@ -384,7 +394,9 @@ func (r *exchangeRecord) movePackage(dir string) error {
 }
 
 // heldPackage is the package folder in the recovery folder.
-func heldPackage(dir string) string { return packageFolder(filepath.Join(dir, "packages")) }
+func (r *exchangeRecord) heldPackage(dir string) string {
+	return packageFolder(filepath.Join(dir, "packages"), r.Package)
+}
 
 // forgetNpmNote deletes npm's note of what is in the folder. Without it npm looks
 // for itself.
@@ -410,7 +422,7 @@ func (r *exchangeRecord) programSide() side {
 }
 
 func (r *exchangeRecord) packageSide(dir string) side {
-	live := packageFolder(r.NpmRoot)
+	live := packageFolder(r.NpmRoot, r.Package)
 	inode := inodeOf(live)
 	if inode == r.OldPackage {
 		return sideOld // both 0: there was none and is none
@@ -433,7 +445,7 @@ func (r *exchangeRecord) isComplete(dir string) bool {
 	if r.Phase != phaseCommitted || r.programSide() != sideNew || r.packageSide(dir) != sideNew {
 		return false
 	}
-	version, _, err := plannedPackage(r.NpmRoot)
+	version, _, err := plannedPackage(r.NpmRoot, r.Package)
 	return errors.Is(err, fs.ErrNotExist) || "v"+version == r.To
 }
 
@@ -521,7 +533,7 @@ func (r *exchangeRecord) fileBack(dir string, f exchangedFile) error {
 		return err
 	case sameContent(current, before):
 		return nil
-	case r.isOfPackage(f) && r.packageSide(dir) == sideOther && fileExists(packageFolder(r.NpmRoot)):
+	case r.isOfPackage(f) && r.packageSide(dir) == sideOther && fileExists(packageFolder(r.NpmRoot, r.Package)):
 		return changedMeanwhile(f.Path) // it now describes the package of somebody else
 	case current == nil:
 		return changedMeanwhile(f.Path)
@@ -550,9 +562,9 @@ func (r *exchangeRecord) isOfPackage(f exchangedFile) bool {
 func (r *exchangeRecord) withoutUpdate(f exchangedFile, current, before []byte) ([]byte, error) {
 	switch f.Name {
 	case "settings.json":
-		return server.WithoutPiPackage(current, before, provenance.Package, installPackage)
+		return server.WithoutPiPackage(current, before, r.Package, packageSource(r.Package))
 	case "package.json":
-		return server.WithOldDependency(current, before, provenance.Package, "^"+strings.TrimPrefix(r.To, "v"))
+		return server.WithOldDependency(current, before, r.Package, "^"+strings.TrimPrefix(r.To, "v"))
 	}
 	return nil, errors.New("it cannot be told apart from the update")
 }
@@ -562,9 +574,9 @@ func (r *exchangeRecord) packageBack(dir string) error {
 	case sideOld:
 		return nil
 	case sideOther:
-		return changedMeanwhile(packageFolder(r.NpmRoot))
+		return changedMeanwhile(packageFolder(r.NpmRoot, r.Package))
 	}
-	if r.OldPackage != 0 && inodeOf(heldPackage(dir)) != r.OldPackage {
+	if r.OldPackage != 0 && inodeOf(r.heldPackage(dir)) != r.OldPackage {
 		return fmt.Errorf("the old package is not in %s any more", dir)
 	}
 	return r.movePackage(dir)
@@ -576,7 +588,7 @@ func changedMeanwhile(path string) error {
 
 // sync waits until the renames are on disk.
 func (r *exchangeRecord) sync(dir string) error {
-	folders := []string{r.NpmRoot, filepath.Dir(packageFolder(r.NpmRoot)), filepath.Dir(heldPackage(dir)), filepath.Dir(r.Program)}
+	folders := []string{r.NpmRoot, filepath.Dir(packageFolder(r.NpmRoot, r.Package)), filepath.Dir(r.heldPackage(dir)), filepath.Dir(r.Program)}
 	for _, file := range r.Files {
 		folders = append(folders, filepath.Dir(file.Path))
 	}
@@ -603,7 +615,7 @@ func (r *exchangeRecord) cleanUpUndone(dir string, why error) error {
 	r.removeStaged()
 	// The new package was in place for a while. If somebody wrote into it, that is
 	// the only copy.
-	if sum, err := treeSum(heldPackage(dir)); err != nil || sum != r.NewPackageSum {
+	if sum, err := treeSum(r.heldPackage(dir)); err != nil || sum != r.NewPackageSum {
 		return keep(dir, fmt.Errorf("%w. Everything is as before, but something wrote into the new package meanwhile; it is kept in %s", why, dir))
 	}
 	_ = trash(dir)
@@ -618,7 +630,7 @@ func (r *exchangeRecord) finish(dir string) error {
 			return err
 		}
 	}
-	mark := filepath.Join(packageFolder(r.NpmRoot), markName)
+	mark := filepath.Join(packageFolder(r.NpmRoot, r.Package), markName)
 	if content, err := os.ReadFile(mark); err == nil && string(content) == filepath.Base(dir) {
 		_ = os.Remove(mark)
 	}

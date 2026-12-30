@@ -153,7 +153,6 @@ export default {
   'session.toggleTree': 'Togol pokok sesi',
   'session.new': 'Baharu',
   'session.newSession': 'Mulakan sesi baharu',
-  'session.shortcuts': 'Tunjukkan pintasan papan kekunci',
   'session.toggleScratchpad': 'Togol papan conteng',
   'session.actions': 'Tindakan sesi',
   'session.activityView': 'Aktiviti',
@@ -451,8 +450,8 @@ export default {
   'projectFiles.actionUnsupported':
     'Sistem fail ini tidak menyokong tindakan tersebut dengan selamat.',
   'projectFiles.actionsOff': 'Penyuntingan dalam Fail dimatikan pada mesin ini.',
-  'projectFiles.actionFailed':
-    'Tidak dapat mengesahkan tindakan fail. Segarkan semula Fail sebelum mencuba lagi.',
+  'projectFiles.actionUnconfirmed':
+    'Tiada jawapan yang jelas diterima, jadi tidak diketahui sama ada tindakan itu telah dilakukan. Senarai menunjukkan apa yang ada di sana sekarang.',
   'projectFiles.finishEntryDraft':
     'Simpan atau buang draf anda di sini sebelum menamakan semula atau memadamkan item ini.',
   'projectFiles.action-create-file': '{path} telah dicipta',
@@ -614,6 +613,8 @@ export default {
   'composer.compactingStatus': 'sedang memadatkan',
   'composer.scheduleStartError': 'Larian berjadual ini tidak dimulakan: {error}',
   'composer.sendError': 'pi tidak menerima mesej terakhir: {error}',
+  'composer.jobLeft':
+    'pi telah ditutup selepas 2 jam tanpa kerja, sementara satu tugas latar belakang masih berjalan. Tugas itu mungkin diteruskan, tetapi ia tidak lagi dapat membangunkan pi. Hantar mesej untuk memulakan pi semula.',
   'composer.compactStarted': 'Sedang memadatkan konteks…',
   'composer.compactDone': 'Konteks dipadatkan',
   'composer.compactDoneWithSizes': 'Konteks dipadatkan: {before} → ~{after} token',
@@ -1121,6 +1122,67 @@ export default {
     'Semoga tahun anda dipenuhi kerja yang baik dan rehat yang secukupnya.',
   'greeting.dismissHint': 'Tekan sebarang kekunci atau ketik untuk meneruskan',
 
+  // ── Workspace ──
+  'workspace.title': 'Ruang kerja',
+  'workspace.name': 'Nama',
+  'workspace.nameHint':
+    'Mesin anda dan tema anda sendiri dimiliki oleh ruang kerja ini. Nama dipaparkan di bahagian atas menu mesin.',
+  'workspace.personal': 'Peribadi',
+  'workspace.loadFailed': 'Tidak dapat memuatkan ruang kerja: {error}',
+  'workspace.saveFailed': 'Nama tidak disimpan: {error}',
+  'workspace.of': '{used} daripada {max}',
+  'workspace.liveTime': 'Masa langsung bulan ini',
+  'workspace.liveTimeHint':
+    'Tempoh laman web ini sibuk dengan mesin anda. Apabila masa ini habis digunakan, jawapan dipaparkan setelah selesai, bukan perkataan demi perkataan. Ia bermula semula pada {date}.',
+  'workspace.hours': '{used} daripada {max} jam',
+  'workspace.record': 'Rekod',
+  'workspace.recordHint':
+    'Perkara yang berlaku pada mesin anda di sini dalam 90 hari terakhir, paling banyak 100 entri terbaharu.',
+  'workspace.recordEmpty': 'Belum ada apa-apa.',
+  'workspace.recordFailed': 'Tidak dapat memuatkan rekod: {error}',
+  'workspace.machineAdded': '{name} telah ditambah',
+  'workspace.machineRemoved': '{name} telah dialih keluar',
+  'workspace.updateAsked': 'Kemas kini untuk {name} telah diminta',
+  'workspace.lineReplaced':
+    '{name} bersambung semula semasa sambungannya yang terdahulu masih terbuka. Itu perkara biasa selepas rangkaian terputus. Jika ia berlaku berulang kali, kuncinya mungkin sedang digunakan pada komputer lain: alih keluar {name} dan tambahkannya semula.',
+
+  // ── Account, on the piremotecontrol website ──
+  'account.title': 'Akaun',
+  'account.email': 'E-mel',
+  'account.signOut': 'Log keluar',
+  'account.devices': 'Peranti yang dilog masuk',
+  'account.thisDevice': 'Peranti ini',
+  'account.lastUsed': 'Kali terakhir digunakan {date}',
+  'account.signedIn': 'Dilog masuk {date}',
+  'account.signOutDevice': 'Log keluar {device}',
+  'account.signOutOthers': 'Log keluar semua peranti lain',
+  'account.signedOut': 'Telah dilog keluar.',
+  'account.signedOutPartly':
+    'Telah dilog keluar. Halaman yang masih terbuka di sana mungkin mengambil masa kira-kira 10 minit untuk berhenti.',
+  'account.failed': 'Tindakan itu tidak berjaya. Cuba lagi.',
+  'account.loadFailed': 'Ini tidak dapat dimuatkan.',
+  'account.retry': 'Cuba lagi',
+
+  // ── This pi-web, where the website has Account ──
+  'thisPiWeb.title': 'pi-web ini',
+  'thisPiWeb.name': 'Nama',
+  'thisPiWeb.token': 'Token akses telah ditetapkan',
+  'thisPiWeb.tokenHint':
+    'Sesiapa yang memilikinya boleh menjalankan perintah pada komputer ini dengan hak anda. Untuk melihatnya, taip ini dalam pi:',
+  'thisPiWeb.noToken': 'Tiada token akses ditetapkan',
+  'thisPiWeb.noTokenHint':
+    'pi-web hanya berfungsi pada komputer ini sehingga anda menetapkannya. Peranti anda yang lain tidak boleh membukanya.',
+  'thisPiWeb.setToken': 'Cara menggunakannya pada peranti lain',
+  'thisPiWeb.website': 'Disediakan untuk {website}',
+  'thisPiWeb.websiteUnusable': 'Kunci untuk laman web tidak boleh digunakan',
+  'thisPiWeb.websiteHint':
+    'Sesiapa yang boleh menggunakan akaun di sana boleh menjalankan perintah pada komputer ini. Untuk menamatkannya, jalankan ini dalam terminal di sini:',
+  'thisPiWeb.websiteUnusableHint': 'Untuk melihat sebabnya, jalankan ini dalam terminal di sini:',
+  'thisPiWeb.noWebsite': 'Tidak disediakan untuk laman web',
+  'thisPiWeb.noWebsiteHint':
+    'Dengan app.piremotecontrol.com, anda boleh menggunakan komputer ini dari mana-mana pelayar, tanpa Tailscale.',
+  'thisPiWeb.howToConnect': 'Cara menyambungkannya',
+
   // ── Machines ──
   'machines.title': 'Mesin',
   'service.intro':
@@ -1145,9 +1207,45 @@ export default {
   'service.terminalNewTitle': 'Laman web ini boleh membuka terminal pada {names}',
   'service.terminalNew':
     'Ia ialah shell sebenar dengan hak pengguna anda di sana. Tiada sesi merekodkannya, had yang ditetapkan dalam pi tidak terpakai, dan kata laluan yang anda taip di dalamnya melalui laman web ini. Jika anda tidak mahu ini, jalankan arahan di bawah di sana. Jika pi-web tiada dalam folder itu, lognya di sana menunjukkan arahan penuh.',
+  'service.filesTitle': 'Fail boleh diubah dari laman web ini',
+  'service.files':
+    'Anda boleh menyunting, mencipta, menamakan semula dan memadamkan fail dalam folder sesi di sini. Ini berlaku pada komputer anda, dan pemadaman adalah kekal. Untuk menghalang tab Fail di laman web ini daripada mengubah fail pada sesebuah komputer, buka pi-web pada komputer itu dan matikan “Benarkan pengeditan dalam Fail” di Tetapan → Pilihan mesin lain.',
+  'service.filesEditElsewhere':
+    'Laman web ini tidak boleh mengubahnya: buka pi-web pada komputer itu sendiri, kemudian Tetapan → Pilihan mesin lain.',
+  'service.on': 'Hidup',
+  'service.off': 'Mati',
   'service.namesTitle': 'Komputer anda yang disambungkan boleh melihat nama satu sama lain',
   'service.names':
     'Supaya pi boleh menjawab “mesin apa yang saya ada?”, setiap komputer yang disambungkan boleh meminta daripada laman web ini nama komputer-komputer anda dan sama ada ia dalam talian. Ia tidak mendapat apa-apa lagi tentang komputer-komputer itu dan tidak boleh menggunakannya. Sebelum anda mengesahkan ini, tiada nama diberikan. Jika anda tidak mahu ini untuk sesebuah komputer, alih keluar komputer itu dahulu.',
+  'service.namesAndDisplayTitle':
+    'Perkara yang pi pada komputer anda yang disambungkan boleh lakukan di sini',
+  'service.displayTitle':
+    'pi pada komputer anda yang disambungkan boleh mengubah rupa laman web ini',
+  'service.display':
+    'Supaya anda boleh meminta pi “gunakan tema gelap”, pi pada setiap komputer yang disambungkan boleh membaca dan mengubah tema, bahasa dan fon anda di sini serta apa yang dipaparkan dalam sembang, dan membuat temanya sendiri. Ia tidak boleh melihat atau mengubah tema dan fon yang anda tambah sendiri. Setiap perubahan ditunjukkan di sini, dengan Buat asal. Sebelum anda mengesahkan ini, tiada apa-apa boleh dibaca atau diubah.',
+  'service.displayOff':
+    'Ini dihidupkan untuk setiap komputer. Anda boleh mematikannya untuk setiap satu, juga sebelum anda mengesahkan: {place}.',
+  'service.displayAllowed': 'pi pada {name} boleh mengubah rupa laman web ini',
+  'service.displayAllowedHint':
+    'Tema, bahasa, fon dan apa yang dipaparkan dalam sembang. Komputer yang anda alih keluar dan tambah semula bermula dengan ini dihidupkan.',
+  'service.displayAdd':
+    'pi di sana juga boleh mengubah rupa laman web ini: tema, bahasa, fon dan apa yang dipaparkan dalam sembang. Ini dihidupkan untuk setiap komputer yang anda tambah, juga untuk komputer yang pernah anda alih keluar. Anda boleh mematikannya dalam senarai ini selepas itu.',
+  'service.changesTitle': 'pi telah mengubah rupa laman web ini',
+  'service.changeSetting':
+    'pi pada {machines} mengubah “{setting}” daripada {before} kepada {value}.',
+  'service.changeThemeAdded': 'pi pada {machines} menambah tema “{theme}”.',
+  'service.changeThemeChanged': 'pi pada {machines} mengubah warna temanya “{theme}”.',
+  'service.changeThemeRemoved': 'pi pada {machines} mengalih keluar temanya “{theme}”.',
+  'service.changeDefault': 'lalai',
+  'service.changeOn': 'dihidupkan',
+  'service.changeOff': 'dimatikan',
+  'service.changeUndo': 'Buat asal',
+  'service.changeKeep': 'Kekalkan dan tamatkan Buat asal',
+  'service.changeNoUndo': 'Ini tidak boleh dibuat asal sekarang.',
+  'service.changeFailed': 'Itu tidak berjaya. Lihat senarai dan cuba lagi.',
+  'service.changesShowAll': 'Tunjukkan semua ({count})',
+  'service.changesMore':
+    'Ada {count} lagi. Ia akan muncul apabila anda menutup sebahagian daripada yang ini.',
   'service.namesConfirm': 'Saya faham',
   'service.namesFailed': 'Itu tidak disimpan. Cuba lagi.',
   'service.limitReached':

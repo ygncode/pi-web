@@ -155,7 +155,6 @@ export default {
   'session.toggleTree': 'Toggle session sidebar',
   'session.new': 'New',
   'session.newSession': 'Start a new session',
-  'session.shortcuts': 'Show keyboard shortcuts',
   'session.toggleScratchpad': 'Toggle scratchpad',
   'session.actions': 'Session actions',
   'session.activityView': 'Activity',
@@ -443,8 +442,8 @@ export default {
   'projectFiles.nameRefused': 'This name or path is not allowed in Files.',
   'projectFiles.actionUnsupported': 'This filesystem does not support the action safely.',
   'projectFiles.actionsOff': 'Editing in Files is off on this machine.',
-  'projectFiles.actionFailed':
-    'Could not confirm the file action. Refresh Files before trying again.',
+  'projectFiles.actionUnconfirmed':
+    'No clear answer came back, so it is not known whether that was done. The list shows what is there now.',
   'projectFiles.finishEntryDraft':
     'Save or discard your drafts here before renaming or deleting this item.',
   'projectFiles.action-create-file': 'Created {path}',
@@ -605,6 +604,8 @@ export default {
   'composer.compactingStatus': 'compacting',
   'composer.scheduleStartError': 'This scheduled run did not start: {error}',
   'composer.sendError': 'pi did not take the last message: {error}',
+  'composer.jobLeft':
+    'pi was closed after 2 hours without work, while a background job was still running. The job may go on, but it can no longer wake pi. Send a message to start pi again.',
   'composer.compactStarted': 'Compacting context…',
   'composer.compactDone': 'Context compacted',
   'composer.compactDoneWithSizes': 'Context compacted: {before} → ~{after} tokens',
@@ -1099,6 +1100,67 @@ export default {
   'greeting.newYear.message': 'Wishing you a year of good work and good rest.',
   'greeting.dismissHint': 'Press any key or tap to continue',
 
+  // ── Workspace ──
+  'workspace.title': 'Workspace',
+  'workspace.name': 'Name',
+  'workspace.nameHint':
+    'Your machines and your own themes belong to this workspace. A name is shown at the top of the machine menu.',
+  'workspace.personal': 'Personal',
+  'workspace.loadFailed': 'Could not load the workspace: {error}',
+  'workspace.saveFailed': 'The name was not saved: {error}',
+  'workspace.of': '{used} of {max}',
+  'workspace.liveTime': 'Live time this month',
+  'workspace.liveTimeHint':
+    'The time this website was busy with your machines. When it is used up, answers show when they are finished, not word by word. It starts again on {date}.',
+  'workspace.hours': '{used} of {max} hours',
+  'workspace.record': 'Record',
+  'workspace.recordHint':
+    'What happened to your machines here in the last 90 days, at most the newest 100 entries.',
+  'workspace.recordEmpty': 'Nothing yet.',
+  'workspace.recordFailed': 'Could not load the record: {error}',
+  'workspace.machineAdded': '{name} was added',
+  'workspace.machineRemoved': '{name} was removed',
+  'workspace.updateAsked': 'An update of {name} was asked for',
+  'workspace.lineReplaced':
+    '{name} connected again while its earlier connection was still open. That is normal after the network was lost. If it happens again and again, its key may be in use on another computer: remove {name} and add it again.',
+
+  // ── Account, on the piremotecontrol website ──
+  'account.title': 'Account',
+  'account.email': 'Email',
+  'account.signOut': 'Sign out',
+  'account.devices': 'Signed-in devices',
+  'account.thisDevice': 'This device',
+  'account.lastUsed': 'Last used {date}',
+  'account.signedIn': 'Signed in {date}',
+  'account.signOutDevice': 'Sign out {device}',
+  'account.signOutOthers': 'Sign out all other devices',
+  'account.signedOut': 'Signed out.',
+  'account.signedOutPartly':
+    'Signed out. A page still open there can take about 10 minutes to stop.',
+  'account.failed': 'That did not work. Try again.',
+  'account.loadFailed': 'This could not be loaded.',
+  'account.retry': 'Try again',
+
+  // ── This pi-web, where the website has Account ──
+  'thisPiWeb.title': 'This pi-web',
+  'thisPiWeb.name': 'Name',
+  'thisPiWeb.token': 'An access token is set',
+  'thisPiWeb.tokenHint':
+    'Whoever has it can run commands on this computer with your rights. To see it, type this in pi:',
+  'thisPiWeb.noToken': 'No access token is set',
+  'thisPiWeb.noTokenHint':
+    'pi-web works only on this computer until you set one. Your other devices cannot open it.',
+  'thisPiWeb.setToken': 'How to use it on other devices',
+  'thisPiWeb.website': 'Set up for {website}',
+  'thisPiWeb.websiteUnusable': 'The key for the website cannot be used',
+  'thisPiWeb.websiteHint':
+    'Whoever can use the account there can run commands on this computer. To end this, run this in a terminal here:',
+  'thisPiWeb.websiteUnusableHint': 'To see why, run this in a terminal here:',
+  'thisPiWeb.noWebsite': 'Not set up for a website',
+  'thisPiWeb.noWebsiteHint':
+    'With app.piremotecontrol.com you can use this computer from any browser, without Tailscale.',
+  'thisPiWeb.howToConnect': 'How to connect it',
+
   // ── Machines ──
   'machines.title': 'Machines',
   'service.intro':
@@ -1123,9 +1185,41 @@ export default {
   'service.terminalNewTitle': 'This website can open a terminal on {names}',
   'service.terminalNew':
     'It is a real shell with the rights of your user there. No session records it, limits set inside pi do not apply, and passwords you type into it pass through this website. If you do not want this, run the command below there. If pi-web is not in that folder, its log there shows the whole command.',
+  'service.filesTitle': 'Files can be changed from this website',
+  'service.files':
+    'You can edit, create, rename and delete files in the folder of a session here. That happens on your computer, and deleting is permanent. To keep this website’s Files tab from changing files on a computer, open pi-web on that computer and turn off “Allow editing in Files” in Settings → Other machine options.',
+  'service.filesEditElsewhere':
+    'This website cannot change it: open pi-web on that computer itself, then Settings → Other machine options.',
+  'service.on': 'On',
+  'service.off': 'Off',
   'service.namesTitle': 'Your connected computers can see each other’s names',
   'service.names':
     'So that pi can answer “which machines do I have?”, each connected computer may ask this website for the names of your computers and whether they are online. It gets nothing else about them and cannot use them. Before you confirm this, no names are given out. If you do not want it for a computer, remove that computer first.',
+  'service.namesAndDisplayTitle': 'What pi on your connected computers can do here',
+  'service.displayTitle': 'pi on your connected computers can change how this website looks',
+  'service.display':
+    'So that you can ask pi for “use the dark theme”, pi on each connected computer may read and change your theme, language and fonts here and what the chat shows, and make themes of its own. It cannot see or change themes and fonts you added yourself. Each change is shown here, with Undo. Before you confirm this, nothing can be read or changed.',
+  'service.displayOff':
+    'This is on for every computer. You can turn it off for each one, also before you confirm: {place}.',
+  'service.displayAllowed': 'pi on {name} may change how this website looks',
+  'service.displayAllowedHint':
+    'Theme, language, fonts and what the chat shows. A computer that you remove and add again starts with this on.',
+  'service.displayAdd':
+    'pi there may also change how this website looks: theme, language, fonts and what the chat shows. This is on for every computer you add, also for one you removed before. You can turn it off in this list afterwards.',
+  'service.changesTitle': 'pi changed how this website looks',
+  'service.changeSetting': 'pi on {machines} changed “{setting}” from {before} to {value}.',
+  'service.changeThemeAdded': 'pi on {machines} added the theme “{theme}”.',
+  'service.changeThemeChanged': 'pi on {machines} changed the colors of its theme “{theme}”.',
+  'service.changeThemeRemoved': 'pi on {machines} removed its theme “{theme}”.',
+  'service.changeDefault': 'the default',
+  'service.changeOn': 'on',
+  'service.changeOff': 'off',
+  'service.changeUndo': 'Undo',
+  'service.changeKeep': 'Keep it and end Undo',
+  'service.changeNoUndo': 'This cannot be undone now.',
+  'service.changeFailed': 'That did not work. Look at the list and try again.',
+  'service.changesShowAll': 'Show all ({count})',
+  'service.changesMore': 'There are {count} more. They appear when you close some of these.',
   'service.namesConfirm': 'I understand',
   'service.namesFailed': 'That was not saved. Try again.',
   'service.limitReached':

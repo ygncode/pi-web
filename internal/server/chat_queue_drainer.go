@@ -196,7 +196,7 @@ func (d *queueDrainer) drainSession(sessionID string) {
 	if !ok {
 		return
 	}
-	req := chat.Request{Message: item.Message, Images: item.Images, CopyID: item.Position}
+	req := chat.Request{Message: item.Message, Images: item.Images, CopyID: item.Position, Source: item.Source}
 	if instructions, isCompact := chat.CompactCommand(item.Message); isCompact {
 		// A queued "/compact" compacts when its turn comes. Sent as a prompt
 		// it would reach the model as text.

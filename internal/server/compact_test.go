@@ -573,10 +573,10 @@ func TestDrainerRestoresItemWhenCompactionWinsTheRace(t *testing.T) {
 	c := newCompactServer(t)
 	c.queueDrainer.stop()
 	c.queueDrainer = nil
-	if _, err := c.chatQueue.Add(c.id, "first", "first", []chat.Image{{Type: "image", MimeType: "image/png", Data: "aGk="}}); err != nil {
+	if _, err := c.chatQueue.Add(c.id, "first", "first", []chat.Image{{Type: "image", MimeType: "image/png", Data: "aGk="}}, ""); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := c.chatQueue.Add(c.id, "second", "second", nil); err != nil {
+	if _, err := c.chatQueue.Add(c.id, "second", "second", nil, ""); err != nil {
 		t.Fatal(err)
 	}
 	sender := &racingSender{ChatSender: c.chatSender}
@@ -609,7 +609,7 @@ func TestDrainerSendsQueuedMessagesInOrder(t *testing.T) {
 	sender := &gatedSender{ChatSender: c.chatSender, gate: gate}
 	c.chatSender = sender
 	for _, message := range []string{"one", "two", "three"} {
-		if _, err := c.chatQueue.Add(c.id, message, message, nil); err != nil {
+		if _, err := c.chatQueue.Add(c.id, message, message, nil, ""); err != nil {
 			t.Fatal(err)
 		}
 	}

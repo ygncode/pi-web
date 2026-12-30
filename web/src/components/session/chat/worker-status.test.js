@@ -378,6 +378,26 @@ describe('setupWorkerStatusPolling', () => {
     expect(setSendError).toHaveBeenLastCalledWith('');
   });
 
+  it('reports a background job that was left behind, until the next message', async () => {
+    const setJobLeft = vi.fn();
+    const getWorkerStatus = vi
+      .fn()
+      .mockResolvedValueOnce(response({ state: 'idle', jobLeft: true }))
+      .mockResolvedValueOnce(response({ state: 'running' }));
+    const controller = setupWorkerStatusPolling({
+      windowImpl: new EventTarget(),
+      sessionId: 's',
+      chatApi: { getWorkerStatus },
+      setJobLeft,
+      setIntervalImpl: () => {},
+      CustomEventImpl: CustomEvent,
+    });
+    await tick();
+    expect(setJobLeft).toHaveBeenLastCalledWith(true);
+    await controller.refresh();
+    expect(setJobLeft).toHaveBeenLastCalledWith(false);
+  });
+
   it('reports a scheduled run that never started, and no response', async () => {
     const windowImpl = new EventTarget();
     const done = vi.fn();

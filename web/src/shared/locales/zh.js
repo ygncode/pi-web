@@ -153,7 +153,6 @@ export default {
   'session.toggleTree': '切换会话树',
   'session.new': '新建',
   'session.newSession': '开始新会话',
-  'session.shortcuts': '显示键盘快捷键',
   'session.toggleScratchpad': '切换便笺',
   'session.actions': '会话操作',
   'session.activityView': '活动',
@@ -432,7 +431,8 @@ export default {
   'projectFiles.nameRefused': '“文件”中不允许使用此名称或路径。',
   'projectFiles.actionUnsupported': '此文件系统不支持安全地执行该操作。',
   'projectFiles.actionsOff': '此机器上已关闭“文件”中的编辑功能。',
-  'projectFiles.actionFailed': '无法确认文件操作是否完成。请先刷新“文件”，然后再重试。',
+  'projectFiles.actionUnconfirmed':
+    '未收到明确的响应，因此无法确定该操作是否已完成。列表显示的是当前的实际内容。',
   'projectFiles.finishEntryDraft': '重命名或删除此项目之前，请先保存或放弃此处的草稿。',
   'projectFiles.action-create-file': '已创建 {path}',
   'projectFiles.action-create-folder': '已创建 {path}',
@@ -590,6 +590,8 @@ export default {
   'composer.compactingStatus': '压缩中',
   'composer.scheduleStartError': '此次计划运行未能启动：{error}',
   'composer.sendError': 'pi 未接收上一条消息：{error}',
+  'composer.jobLeft':
+    'pi 在 2 小时没有工作后已关闭，当时仍有一个后台任务在运行。该任务可能会继续运行，但已无法再唤醒 pi。发送一条消息即可重新启动 pi。',
   'composer.compactStarted': '正在压缩上下文…',
   'composer.compactDone': '上下文已压缩',
   'composer.compactDoneWithSizes': '上下文已压缩：{before} → 约 {after} 个令牌',
@@ -1052,6 +1054,64 @@ export default {
   'greeting.newYear.message': '愿你新的一年工作顺利，也能好好休息。',
   'greeting.dismissHint': '按任意键或轻点以继续',
 
+  // ── Workspace ──
+  'workspace.title': '工作区',
+  'workspace.name': '名称',
+  'workspace.nameHint': '你的机器和自定义主题都属于此工作区。名称会显示在机器菜单顶部。',
+  'workspace.personal': '个人',
+  'workspace.loadFailed': '无法加载工作区:{error}',
+  'workspace.saveFailed': '名称未保存:{error}',
+  'workspace.of': '{used} / {max}',
+  'workspace.liveTime': '本月实时时长',
+  'workspace.liveTimeHint':
+    '本网站与你的机器保持通信的时长。用完后,回答将在完成后一次性显示,而不是逐字显示。将于 {date} 重新开始计算。',
+  'workspace.hours': '{used} / {max} 小时',
+  'workspace.record': '记录',
+  'workspace.recordHint': '过去 90 天内你的机器在此处发生的事件,最多显示最新的 100 条。',
+  'workspace.recordEmpty': '暂无记录。',
+  'workspace.recordFailed': '无法加载记录:{error}',
+  'workspace.machineAdded': '已添加 {name}',
+  'workspace.machineRemoved': '已移除 {name}',
+  'workspace.updateAsked': '已请求更新 {name}',
+  'workspace.lineReplaced':
+    '{name} 在之前的连接尚未关闭时再次建立了连接。网络中断后出现这种情况是正常的。如果反复发生,则它的密钥可能正在另一台计算机上使用:请移除 {name},然后重新添加。',
+
+  // ── Account, on the piremotecontrol website ──
+  'account.title': '账户',
+  'account.email': '邮箱',
+  'account.signOut': '退出登录',
+  'account.devices': '已登录的设备',
+  'account.thisDevice': '此设备',
+  'account.lastUsed': '上次使用：{date}',
+  'account.signedIn': '登录时间：{date}',
+  'account.signOutDevice': '将 {device} 退出登录',
+  'account.signOutOthers': '将所有其他设备退出登录',
+  'account.signedOut': '已退出登录。',
+  'account.signedOutPartly': '已退出登录。那里仍打开的页面可能需要约 10 分钟才会停止。',
+  'account.failed': '操作未成功，请重试。',
+  'account.loadFailed': '无法加载此内容。',
+  'account.retry': '重试',
+
+  // ── This pi-web, where the website has Account ──
+  'thisPiWeb.title': '此 pi-web',
+  'thisPiWeb.name': '名称',
+  'thisPiWeb.token': '已设置访问令牌',
+  'thisPiWeb.tokenHint':
+    '任何持有该令牌的人都能以你的权限在这台电脑上运行命令。要查看令牌，请在 pi 中输入：',
+  'thisPiWeb.noToken': '未设置访问令牌',
+  'thisPiWeb.noTokenHint':
+    '在你设置访问令牌之前，pi-web 只能在这台电脑上使用，你的其他设备无法打开它。',
+  'thisPiWeb.setToken': '如何在其他设备上使用',
+  'thisPiWeb.website': '已设置用于 {website}',
+  'thisPiWeb.websiteUnusable': '用于该网站的密钥无法使用',
+  'thisPiWeb.websiteHint':
+    '任何能使用该网站上账户的人都能在这台电脑上运行命令。要终止此权限，请在这台电脑的终端中运行：',
+  'thisPiWeb.websiteUnusableHint': '要查看原因，请在这台电脑的终端中运行：',
+  'thisPiWeb.noWebsite': '未设置用于任何网站',
+  'thisPiWeb.noWebsiteHint':
+    '通过 app.piremotecontrol.com，你可以在任何浏览器中使用这台电脑，无需 Tailscale。',
+  'thisPiWeb.howToConnect': '如何连接',
+
   // ── Machines ──
   'machines.title': '机器',
   'service.intro':
@@ -1076,9 +1136,41 @@ export default {
   'service.terminalNewTitle': '本网站可以在 {names} 上打开终端',
   'service.terminalNew':
     '该机器上的终端是具有您用户权限的真实 shell。任何会话都不会记录它，在 pi 中设置的限制也不适用，您在其中输入的密码会经过本网站传输。如果您不希望这样，请在该机器上运行下面的命令。如果 pi-web 不在该文件夹中，该机器上 pi-web 的日志会显示完整命令。',
+  'service.filesTitle': '可以从此网站更改文件',
+  'service.files':
+    '你可以在此处编辑、创建、重命名和删除会话文件夹中的文件。这些操作会在你的计算机上执行，且删除后无法恢复。若要禁止此网站的“文件”标签页更改某台计算机上的文件，请在该计算机上打开 pi-web，然后在“设置 → 其他机器选项”中关闭“允许在“文件”中编辑”。',
+  'service.filesEditElsewhere':
+    '此网站无法更改该设置：请在那台计算机上直接打开 pi-web，然后前往“设置 → 其他机器选项”。',
+  'service.on': '开启',
+  'service.off': '关闭',
   'service.namesTitle': '您已连接的电脑可以看到彼此的名称',
   'service.names':
     '为了让 pi 能够回答“我有哪些机器？”，每台已连接的电脑都可以向本网站查询您各台电脑的名称以及它们是否在线。它不会获得关于这些电脑的任何其他信息，也无法使用它们。在您确认之前，不会提供任何名称。如果您不希望某台电脑获得这些信息，请先移除该电脑。',
+  'service.namesAndDisplayTitle': '已连接电脑上的 pi 可以在此处做什么',
+  'service.displayTitle': '您已连接电脑上的 pi 可以更改本网站的外观',
+  'service.display':
+    '为了让您可以向 pi 提出“使用深色主题”之类的要求，每台已连接电脑上的 pi 都可以读取和更改您在此处的主题、语言和字体以及聊天中显示的内容，并可以创建自己的主题。它无法查看或更改您自己添加的主题和字体。每次更改都会显示在此处，并可撤销。在您确认之前，任何内容都不能被读取或更改。',
+  'service.displayOff':
+    '此功能对每台电脑都已开启。您可以为每台电脑单独关闭，在确认之前也可以：{place}。',
+  'service.displayAllowed': '{name} 上的 pi 可以更改本网站的外观',
+  'service.displayAllowedHint':
+    '主题、语言、字体以及聊天中显示的内容。移除后重新添加的电脑，此项默认开启。',
+  'service.displayAdd':
+    '该机器上的 pi 还可以更改本网站的外观：主题、语言、字体以及聊天中显示的内容。此功能对您添加的每台电脑都会开启，包括您之前移除过的电脑。之后您可以在此列表中将其关闭。',
+  'service.changesTitle': 'pi 更改了本网站的外观',
+  'service.changeSetting': '{machines} 上的 pi 将“{setting}”从 {before} 更改为 {value}。',
+  'service.changeThemeAdded': '{machines} 上的 pi 添加了主题“{theme}”。',
+  'service.changeThemeChanged': '{machines} 上的 pi 更改了其主题“{theme}”的颜色。',
+  'service.changeThemeRemoved': '{machines} 上的 pi 移除了其主题“{theme}”。',
+  'service.changeDefault': '默认值',
+  'service.changeOn': '开启',
+  'service.changeOff': '关闭',
+  'service.changeUndo': '撤销',
+  'service.changeKeep': '保留更改并不再提供撤销',
+  'service.changeNoUndo': '现在无法撤销此更改。',
+  'service.changeFailed': '操作未成功。请查看列表，然后重试。',
+  'service.changesShowAll': '显示全部（{count}）',
+  'service.changesMore': '还有 {count} 项。关闭其中一些后，它们就会显示出来。',
   'service.namesConfirm': '我已了解',
   'service.namesFailed': '未能保存。请重试。',
   'service.limitReached':

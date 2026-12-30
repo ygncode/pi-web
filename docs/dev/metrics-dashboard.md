@@ -38,7 +38,7 @@ auth cookie.
   mid-request); the worker still appears, just without CPU/RSS
 - `zombie` — true when an **idle** worker has been idle longer than
   `workers.DefaultIdleTTL` (10 min) yet is still alive. Running workers are never
-  flagged.
+  flagged, nor is one that waits for a background job (`kept_for_job`).
 
 ## How CPU% is computed
 

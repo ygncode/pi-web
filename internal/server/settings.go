@@ -342,10 +342,16 @@ func (s *Server) handleSaveSettings(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// It would end the terminals that are open on this computer.
-	if _, ok := body.Settings[settingTerminalEnabled]; ok && auth.FromRemoteLine(r.Context()) {
-		writeJSONError(w, http.StatusForbidden, "the terminal setting can be changed only on this computer")
-		return
+	// The terminal setting would end the terminals that are open on this computer. The
+	// one for Files keeps the website from changing files, so it cannot be the
+	// website's to turn on.
+	if auth.FromRemoteLine(r.Context()) {
+		for _, key := range []string{settingTerminalEnabled, settingProjectFilesEdit} {
+			if _, ok := body.Settings[key]; ok {
+				writeJSONError(w, http.StatusForbidden, "this setting can be changed only on this computer")
+				return
+			}
+		}
 	}
 
 	// Without a DB, writes are a no-op but still report success so the
