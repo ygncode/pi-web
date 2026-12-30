@@ -1,0 +1,77 @@
+package server
+
+import (
+	"encoding/json"
+	"reflect"
+	"strings"
+	"testing"
+)
+
+func TestWithPiPackage(t *testing.T) {
+	const name, beta = "@ygncode/pi-web", "npm:@ygncode/pi-web@beta"
+	const added = "{\n  \"packages\": [\n    \"npm:@ygncode/pi-web@beta\"\n  ]\n}\n"
+	for title, tc := range map[string]struct{ before, after string }{
+		"a channel, and what the user set for it": {
+			`{"packages":[{"source":"npm:@ygncode/pi-web","extensions":["!x"]}]}`,
+			`{"packages":[{"source":"npm:@ygncode/pi-web","extensions":["!x"]}]}`,
+		},
+		"latest":              {`{"packages":["npm:@ygncode/pi-web@latest"]}`, `{"packages":["npm:@ygncode/pi-web@latest"]}`},
+		"a version":           {`{"packages":["npm:@ygncode/pi-web@0.0.1-beta.52"]}`, ""},
+		"a range":             {`{"packages":["npm:@ygncode/pi-web@^0.0.1-beta.52"]}`, ""},
+		"any version":         {`{"packages":["npm:@ygncode/pi-web@*"]}`, ""},
+		"a version, filtered": {`{"packages":[{"source":"npm:@ygncode/pi-web@0.0.1-beta.52","skills":[]}]}`, ""},
+		"twice, one version":  {`{"packages":["npm:@ygncode/pi-web@beta","npm:@ygncode/pi-web@1.0.0"]}`, ""},
+		"others stay": {
+			`{"theme":"a<b","packages":["../x","npm:other@1"],"last":1}`,
+			"{\n  \"theme\": \"a<b\",\n  \"packages\": [\n    \"../x\",\n    \"npm:other@1\",\n    \"npm:@ygncode/pi-web@beta\"\n  ],\n  \"last\": 1\n}\n",
+		},
+		"no entry":      {`{}`, added},
+		"no file":       {"", added},
+		"already right": {`{"packages":["npm:@ygncode/pi-web@beta"]}`, `{"packages":["npm:@ygncode/pi-web@beta"]}`},
+		"another package": {
+			`{"packages":["npm:@ygncode/pi-web-x@1"]}`,
+			"{\n  \"packages\": [\n    \"npm:@ygncode/pi-web-x@1\",\n    \"npm:@ygncode/pi-web@beta\"\n  ]\n}\n",
+		},
+		"broken":     {`{"packages":`, ""},
+		"not a list": {`{"packages":"x"}`, ""},
+	} {
+		got, err := WithPiPackage([]byte(tc.before), name, beta)
+		if string(got) != tc.after || (err != nil) != (tc.after == "") {
+			t.Errorf("%s: %v\n%s\nwant\n%s", title, err, got, tc.after)
+		}
+	}
+}
+
+func TestWithNpmPackage(t *testing.T) {
+	const staged = `{"packages":{"":{"dependencies":{"a":"b"}},"node_modules/@y/w":{"version":"2.0.0"},"node_modules/@y/w/node_modules/q":{"version":"9.0.0"}}}`
+	manifest, lock, err := WithNpmPackage(
+		[]byte(`{"name":"pi-extensions","allowScripts":{"x":true},"dependencies":{"other":"^1.0.0","@y/w":"^1.0.0"}}`),
+		[]byte(`{"lockfileVersion":3,"packages":{"":{"dependencies":{"other":"^1.0.0","@y/w":"^1.0.0"}},"node_modules/@y/w":{"version":"1.0.0"},"node_modules/@y/w/node_modules/gone":{},"node_modules/@y/w2":{"version":"5.0.0"},"node_modules/other":{"version":"1.0.0"}}}`),
+		[]byte(staged), "@y/w")
+	if err != nil {
+		t.Fatal(err)
+	}
+	same := func(got []byte, want string) {
+		t.Helper()
+		var a, b any
+		if json.Unmarshal(got, &a) != nil || json.Unmarshal([]byte(want), &b) != nil || !reflect.DeepEqual(a, b) {
+			t.Errorf("got %s\nwant %s", got, want)
+		}
+	}
+	same(manifest, `{"name":"pi-extensions","allowScripts":{"x":true},"dependencies":{"other":"^1.0.0","@y/w":"^2.0.0"}}`)
+	same(lock, `{"lockfileVersion":3,"packages":{"":{"dependencies":{"other":"^1.0.0","@y/w":"^2.0.0"}},"node_modules/@y/w":{"version":"2.0.0"},"node_modules/@y/w/node_modules/q":{"version":"9.0.0"},"node_modules/@y/w2":{"version":"5.0.0"},"node_modules/other":{"version":"1.0.0"}}}`)
+
+	if _, lock, err := WithNpmPackage([]byte(`{}`), nil, []byte(staged), "@y/w"); err != nil || lock != nil {
+		t.Errorf("a user without a lock got %s, %v", lock, err)
+	}
+	for why, tc := range map[string][3]string{
+		"outside":      {`{}`, `{"packages":{}}`, strings.Replace(staged, "/w/node_modules/q", "/q", 1)},
+		"old npm":      {`{}`, `{"dependencies":{}}`, staged},
+		"not in the":   {`{}`, `{"packages":{}}`, `{"packages":{}}`},
+		"package.json": {`{`, `{"packages":{}}`, staged},
+	} {
+		if _, _, err := WithNpmPackage([]byte(tc[0]), []byte(tc[1]), []byte(tc[2]), "@y/w"); err == nil || !strings.Contains(err.Error(), why) {
+			t.Errorf("err = %v, want %q", err, why)
+		}
+	}
+}

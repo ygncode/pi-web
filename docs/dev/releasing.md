@@ -55,3 +55,7 @@ gh release download TAG --dir /tmp/programs
 scripts/write-checksums.sh /tmp/programs TAG
 rm checksums.txt
 ```
+
+## What installed versions expect of a release
+
+An installed pi-web takes an update only when npm's provenance names this repository, `.github/workflows/release.yml` and the tag `v` + version (`internal/provenance`), and GitHub's numbers of the repository and its owner. So **renaming the repository, the workflow file, the tags or the npm package, or moving the repository to another owner, stops all updates**. Before such a change, release a version that accepts the old and the new name, and give people time to install it. Publish only through the workflow: a package published by hand has no provenance and nobody gets it.

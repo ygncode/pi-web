@@ -242,7 +242,8 @@ The pi package holds the extension and an installer for the program (`install.sh
 |---|---|
 | `pi install`, `pi update` | The extension compares the program with its package at the start of pi (`.pi/extensions/lib/program.ts`). It says when the program is missing or older. In a browser session this is an extension status |
 | `/pi-web install` | Runs the installer. It asks first when that restarts a running pi-web |
-| `/pi-web update`, `/api/update` | Run the installer if `pi install` did not leave the program of the package's version, check it again, and fail otherwise |
+| `/pi-web update` | Runs the installer if `pi install` did not leave the program of the package's version, checks it again, and fails otherwise |
+| `/api/update` | The checked update below. On Windows, and when the user set another `npmCommand` in pi's settings: as `/pi-web update` |
 
 The installer first copies the new program beside the old one, and only then stops pi-web and exchanges them. So with a full disk, or without write access, the old program stays and goes on running. Every error ends the installer with a status other than 0 and with the version that is installed. `install.ps1` stops pi-web first, but puts the old program back and starts it again.
 
@@ -258,6 +259,26 @@ On macOS the installer unloads the service `com.pi-web` before it replaces the p
 | `curl \| bash`, `irm \| iex`, a git checkout | GitHub's own digest of the file, which every release has | A bad download only: GitHub counts it again for an exchanged file |
 
 Neither helps when the workflow, the tag or the npm package itself is taken over, and nothing checks an installer that is piped from GitHub. Packages up to beta.52 bring their own older installer, which checks nothing.
+
+### The checked update
+
+`/api/update` (`internal/app/checked_update.go`) serves Settings and a hub. It prepares the update in a folder `.pi-web-update-…` in pi's `npm` folder, where neither pi nor npm looks:
+
+1. npm plans the update there. The plan names the version and SHA-512 of the package, and of everything it needs. An older version than the installed program is refused.
+2. `internal/provenance` checks npm's proof for exactly this SHA-512, name and version: built by `.github/workflows/release.yml` of `ygncode/pi-web`, from the tag of this version. It asks npm and Sigstore; without an answer nothing is installed. GitHub's numbers of the repository and its owner count too, so somebody who takes over an old name is refused.
+3. npm installs the plan there, without running scripts, and refuses other bytes than planned. All that pi-web needs goes inside its own package folder (`--install-strategy=nested`). A package without `checksums.txt` is refused.
+4. The package's installer puts the program there and checks it with that list.
+
+Then `exchange()` puts it in place. **npm does not run in pi's folder: the checked package folder itself is moved there.**
+
+- A pi that starts at that moment installs a package that its settings name and that is missing, without any check. So the old and the new folder are swapped in one step (`renameat2`, `renamex_np`), and pi's own lock of `settings.json` is held from before the first change until the end, also while going back. That takes milliseconds; pi waits up to 200.
+- Under that lock pi's npm files and package folder must still be as they were when the update began, also if they were missing. The entries of other packages in `package.json` and `package-lock.json` stay as they are. Dependencies that only an older pi-web needed stay until npm cleans up.
+- If a step fails, the ones before are undone, each by itself. What somebody else changed meanwhile is left alone. If going back fails, or something wrote into the new package meanwhile (`treeSum`), the files stay in `npm/.pi-web-recovery-…` and the message names the folder. No later update deletes it. The program from before then stays beside the installed one as `.pi-web.pi-web-…`, also named in the message, because it can be a link and the folder has only a copy of what it leads to.
+- A link to nothing in place of `settings.json`, `package.json` or `package-lock.json` is refused, because going back could not restore it.
+- **An entry with a version or range in pi's settings is refused,** before anything is downloaded; the message names `/pi-web update`. The lock does not help there: pi reads its settings, gives the lock back, and looks at the packages later. A pi that read the old version before the swap would install it again after it. `@beta`, `@latest` and no version are fine.
+- A computer that had only the program, as the website's setup command leaves it, gets the package and an entry with `@beta`.
+
+**Limits.** npm knows nothing of pi's lock: an `npm install` or `pi install` that runs in pi's folder during these milliseconds can still mix with it. A computer that goes off then can be left half way, with the old files in the recovery folder. A file system that cannot swap folders in one step is refused before the download. The packages that pi-web's extension depends on have a SHA-512 but no proof of where they were built. A takeover of the GitHub repository or its workflow is not noticed.
 
 Both updates respect `npm install-scripts deny`. `/api/update` (`runInstall` in `internal/app/update.go`) also refuses when this process does not run from the place the installer writes to: a standalone install would stay old. The extension leaves source builds and standalone installs alone.
 

@@ -414,7 +414,9 @@ make build && node e2e/machine-update/run.mjs   # --shots DIR saves screenshots
 
 Linux only; it needs `go`, `gh` and `openssl`. It installs nothing real: every server has
 its own HOME, agent dir and PATH, on which `pi install` copies a binary and `systemctl`
-asks the script. The release registry is a local server. Not part of `make check` or CI.
+asks the script. The release registry is a local server. The checks of a downloaded update
+(`internal/app/checked_update.go`) are not part of it: `npmCommand` is set there, which
+leaves them out. Not part of `make check` or CI.
 
 ## Terminal handoff check (real pi + tmux)
 
