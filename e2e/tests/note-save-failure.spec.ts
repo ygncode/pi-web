@@ -125,8 +125,9 @@ test("the reason of a refusal is shown, and a note that cannot be deleted comes 
   await expect(notes(page)).toContainText("refused");
   allowDelete();
   await notes(page).locator('[data-action="delete"]').click();
+  // The note leaves the list before the server has answered.
   await expect(notes(page)).toHaveCount(0);
-  expect(await savedNotes(page, id)).toEqual([]);
+  await expect.poll(() => savedNotes(page, id)).toEqual([]);
 });
 
 test("a note whose answer is lost is there once, also after another try", async ({
