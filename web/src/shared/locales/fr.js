@@ -838,6 +838,7 @@ export default {
   'previews.ask': 'Demander à pi de la démarrer',
   'previews.askText': "Démarre l'application sur le port {port}, s'il te plaît.",
   'previews.end': "Fermer l'aperçu",
+  'previews.openPreview': "Ouvrir l'aperçu",
   'previews.errorOff': 'Les aperçus sont désactivés.',
   'previews.errorBadPort': 'Saisissez un port compris entre 1 et 65535.',
   'previews.errorOwnPort': 'Ce port est celui de pi-web. Saisissez le port de votre application.',

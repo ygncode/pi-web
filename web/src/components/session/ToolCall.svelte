@@ -6,9 +6,10 @@
   // the `entry-<resultId>` anchor so annotations + scroll still work.
   import { shortenPath } from '../../session/render/session-format.js';
   import { getLanguageFromPath, str } from '../../session/render/entry-format.js';
-  import { isQuestionTool } from '../../session/activity/activity-rows.js';
+  import { isQuestionTool, PREVIEW_TOOL } from '../../session/activity/activity-rows.js';
   import ToolOutput, { toggleExpanded } from './ToolOutput.svelte';
   import AskQuestion from './AskQuestion.svelte';
+  import PreviewButton from './PreviewButton.svelte';
 
   let { call, model } = $props();
 
@@ -173,3 +174,7 @@
     {#if result && resultText}<ToolOutput text={resultText} maxLines={10} />{/if}
   {/if}
 </div>
+<!-- With the activity view on, the button comes after pi's answer instead. -->
+{#if call.name === PREVIEW_TOOL && result && !result.isError}
+  <PreviewButton appPort={args.port} title={str(args.title) || ''} path={str(args.path) || '/'} />
+{/if}

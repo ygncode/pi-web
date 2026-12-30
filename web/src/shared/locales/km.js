@@ -810,6 +810,7 @@ export default {
   'previews.ask': 'ស្នើឱ្យ pi ចាប់ផ្ដើមវា',
   'previews.askText': 'សូមចាប់ផ្ដើមកម្មវិធីនៅលើច្រក {port}។',
   'previews.end': 'បិទការមើលជាមុន',
+  'previews.openPreview': 'បើកការមើលជាមុន',
   'previews.errorOff': 'ការមើលជាមុនត្រូវបានបិទ។',
   'previews.errorBadPort': 'បញ្ចូលច្រកចន្លោះពី 1 ដល់ 65535។',
   'previews.errorOwnPort': 'ច្រកនេះជារបស់ pi-web។ បញ្ចូលច្រកនៃកម្មវិធីរបស់អ្នក។',

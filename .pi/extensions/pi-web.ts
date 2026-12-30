@@ -48,6 +48,8 @@ import {
   packageVersion,
 } from "./lib/program.ts";
 import { SessionStatusHeartbeat } from "./lib/session-status.ts";
+import { registerPreviewTool } from "./lib/preview-tool.ts";
+import { isRpcMode } from "./pi-ask.ts";
 
 interface PiWebState {
   pid: number;
@@ -931,6 +933,17 @@ export default function (pi: ExtensionAPI) {
     .catch(() => {
       // Keep startup quiet; /remote and /refresh show actionable errors if needed.
     });
+
+  if (isRpcMode()) {
+    registerPreviewTool(pi, async () => {
+      const detected = await detectHostPort(pi);
+      if (!detected) return null;
+      return {
+        baseUrl: localPiWebBaseUrl(detected.host, detected.port),
+        token: readPiWebToken(),
+      };
+    });
+  }
 
   // ── Live pi-web runs in the terminal ──────────────────────────────
   // Only the interactive TUI: pi-web's own `pi --mode rpc` worker loads this

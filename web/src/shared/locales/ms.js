@@ -824,6 +824,7 @@ export default {
   'previews.ask': 'Minta pi memulakannya',
   'previews.askText': 'Sila mulakan aplikasi pada port {port}.',
   'previews.end': 'Tutup pratonton',
+  'previews.openPreview': 'Buka pratonton',
   'previews.errorOff': 'Pratonton dimatikan.',
   'previews.errorBadPort': 'Masukkan port antara 1 hingga 65535.',
   'previews.errorOwnPort': 'Port ini milik pi-web. Masukkan port aplikasi anda.',

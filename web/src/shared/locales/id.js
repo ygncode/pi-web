@@ -820,6 +820,7 @@ export default {
   'previews.ask': 'Minta pi menjalankannya',
   'previews.askText': 'Tolong jalankan aplikasi di port {port}.',
   'previews.end': 'Tutup pratinjau',
+  'previews.openPreview': 'Buka pratinjau',
   'previews.errorOff': 'Pratinjau dinonaktifkan.',
   'previews.errorBadPort': 'Masukkan port antara 1 dan 65535.',
   'previews.errorOwnPort': 'Port ini milik pi-web. Masukkan port aplikasi Anda.',

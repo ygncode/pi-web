@@ -4,7 +4,7 @@ import type { AddressInfo } from "node:net";
 import type { Duplex } from "node:stream";
 import { collapseScratchpad, expect, isMobileLayout, openCommandMenu, test } from "../lib/test";
 import { api, removeServer, seedSession, signIn, startQuietServer } from "../lib/machines";
-import { realWorkingDir } from "../lib/sessions";
+import { assistantTextEntry, buildSession, realWorkingDir } from "../lib/sessions";
 import type { StartedServer } from "../lib/server";
 
 const TOKEN = "e2e-dummy-token";
@@ -344,5 +344,75 @@ test.describe("previews of running apps", () => {
       await expect.poll(width).toBe(320);
     }
     expect(pagesLoaded()).toBe(1);
+  });
+
+  test("comes up when pi shows an app, with a button under the answer", async ({ page }) => {
+    const id = "shown.jsonl";
+    const { entries, lastId } = buildSession({ cwd: realWorkingDir() });
+    const message = (entryId: string, parentId: string, body: object) => ({
+      type: "message",
+      id: entryId,
+      parentId,
+      timestamp: new Date().toISOString(),
+      message: { timestamp: Date.now(), ...body },
+    });
+    entries.push(
+      message("call", lastId, {
+        role: "assistant",
+        content: [
+          {
+            type: "toolCall",
+            id: "show-1",
+            name: "pi_web_show_preview",
+            arguments: { port: appPort, title: "Trail app", path: "/trails" },
+          },
+        ],
+      }) as never,
+      message("result", "call", {
+        role: "toolResult",
+        toolCallId: "show-1",
+        content: [{ type: "text", text: "shown" }],
+        isError: false,
+      }) as never,
+      assistantTextEntry("result", "The filter works.").entry as never,
+    );
+    seedSession(server.sessionsDir, id, realWorkingDir(), "Show me the page", entries);
+    await collapseScratchpad(page);
+    await page.goto(`${server.baseURL}/session?id=${id}`);
+    await expect(page.locator("#messages")).toContainText("The filter works.");
+    const button = page.getByRole("button", { name: "Trail app Open preview" });
+    await expect(button).toHaveCount(0);
+    await api(server, TOKEN, "/api/previews", { body: { action: "switch", on: true } });
+    await expect(button).toBeVisible();
+
+    const mobile = await isMobileLayout(page);
+    const place = mobile
+      ? page.getByRole("dialog", { name: "Preview" })
+      : page.locator("#right-sidebar");
+    const heading = place.frameLocator("iframe").frameLocator("iframe").getByRole("heading");
+    const showAs = (sessionId: string) =>
+      api(server, TOKEN, "/api/previews", {
+        body: { action: "open", appPort, title: "Trail app", sessionId, path: "/trails", show: true },
+      });
+
+    // Only the session on screen brings it up, and never over the chat of a phone.
+    await showAs(SESSION);
+    await showAs(id);
+    if (mobile) {
+      await expect
+        .poll(async () => (await (await api(server, TOKEN, "/api/previews")).json()).previews.length)
+        .toBe(1);
+      await expect(place).toBeHidden();
+      await button.click();
+    }
+    await expect(heading).toHaveText("Trails");
+    expect(requests.map(({ url }) => url)).toContain("/trails");
+
+    if (!mobile) {
+      await page.locator("#close-right-sidebar").click();
+      await expect(place).toBeHidden();
+      await button.click();
+      await expect(heading).toHaveText("Trails");
+    }
   });
 });

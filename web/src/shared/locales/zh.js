@@ -777,6 +777,7 @@ export default {
   'previews.ask': '让 pi 启动它',
   'previews.askText': '请启动端口 {port} 上的应用。',
   'previews.end': '关闭预览',
+  'previews.openPreview': '打开预览',
   'previews.errorOff': '预览功能已关闭。',
   'previews.errorBadPort': '请输入 1 到 65535 之间的端口。',
   'previews.errorOwnPort': '此端口属于 pi-web。请输入你的应用的端口。',

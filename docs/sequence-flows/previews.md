@@ -82,6 +82,17 @@ be lost. The sheet has no such guard, because it covers everything else.
 **Back.** Pages opened inside the app add steps to the browser's history. The sheet
 closes with the Navigation API, which counts only pi-web's own.
 
+**pi shows an app.** `.pi/extensions/lib/preview-tool.ts` gives pi the tool
+`pi_web_show_preview`. Only pi-web's own `pi --mode rpc` workers have it, and only while
+previews are on; that is asked again before each run. It sends `open` with `show: true`
+to `/api/previews`, and the server tells the pages with a `show-preview` event. A page
+brings the app up only if it shows that session and has room beside the chat. On the
+mobile layout there is only the button.
+
+The button comes after pi's answer, one per app since the user's last message
+(`activity-rows.js`). With the activity view off, it is below the tool call. It shows
+only while previews are on.
+
 **Wide tabs.** `WIDE_TABS` in `RightSidebar.svelte` lists the tabs that share one wide
 size: at first the chat and the tab share the room equally, and the chat always keeps at
 least 320 px. The other tabs keep their own width. With less than 480 px for a wide tab, the project list hides while

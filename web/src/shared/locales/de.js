@@ -836,6 +836,7 @@ export default {
   'previews.ask': 'pi bitten, sie zu starten',
   'previews.askText': 'Bitte starte die App auf Port {port}.',
   'previews.end': 'Vorschau schließen',
+  'previews.openPreview': 'Vorschau öffnen',
   'previews.errorOff': 'Die Vorschau ist deaktiviert.',
   'previews.errorBadPort': 'Gib einen Port zwischen 1 und 65535 ein.',
   'previews.errorOwnPort': 'Dieser Port gehört zu pi-web. Gib den Port deiner App ein.',
