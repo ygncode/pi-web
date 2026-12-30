@@ -376,6 +376,63 @@ func TestAWaitOfTheWebsiteEnds(t *testing.T) {
 	}
 }
 
+func TestWaitsAskedForAtOnceCanAllBeEnded(t *testing.T) {
+	for range 20 {
+		box := newSelfUpdateBox(t, nil)
+		box.runs("a.jsonl")
+		box.ask(t, http.MethodGet, "") // the look for a release is done
+		var all sync.WaitGroup
+		for range 6 {
+			all.Go(func() {
+				r := httptest.NewRequest(http.MethodPost, "/api/self-update", strings.NewReader(`{"when":"idle"}`))
+				box.mux.ServeHTTP(httptest.NewRecorder(), r.WithContext(auth.WithRemoteLine(r.Context())))
+			})
+		}
+		all.Wait()
+		box.EndWebsiteUpdateWait()
+		box.runs()
+		time.Sleep(40 * time.Millisecond)
+		if box.installed() > 0 {
+			t.Fatal("an update began although the wait was ended")
+		}
+	}
+}
+
+// The line goes while a request is still being handled, and its wait or update must
+// not come after the disconnect.
+func TestARequestOfALineThatIsGoneStartsNothing(t *testing.T) {
+	for _, when := range []string{whenNow, whenFinished} {
+		box := newSelfUpdateBox(t, nil)
+		box.ask(t, http.MethodGet, "")
+		line, disconnect := context.WithCancel(auth.WithRemoteLine(t.Context()))
+		disconnect()
+		box.EndWebsiteUpdateWait()
+		r := httptest.NewRequest(http.MethodPost, "/api/self-update", strings.NewReader(`{"when":"`+when+`"}`))
+		w := httptest.NewRecorder()
+		box.mux.ServeHTTP(w, r.WithContext(line))
+		time.Sleep(50 * time.Millisecond)
+		if w.Code != http.StatusConflict || box.installed() != 0 || box.machineUpdate.snapshot() != nil {
+			t.Errorf("%s: status %d, %d installs", when, w.Code, box.installed())
+		}
+	}
+}
+
+// Ending a wait is a promise also at the moment when it would start.
+func TestAWaitThatIsEndedNeverStarts(t *testing.T) {
+	s := &Server{}
+	first, cancelFirst := context.WithCancel(t.Context())
+	second, cancelSecond := context.WithCancel(t.Context())
+	s.websiteUpdates.replaceWait(t.Context(), &websiteWait{cancel: cancelFirst})
+	s.websiteUpdates.replaceWait(t.Context(), &websiteWait{cancel: cancelSecond})
+	if refused := s.websiteUpdates.start(first, time.Now()); refused != refusedEnded {
+		t.Errorf("a replaced wait: %q", refused)
+	}
+	s.EndWebsiteUpdateWait()
+	if refused := s.websiteUpdates.start(second, time.Now()); refused != refusedEnded {
+		t.Errorf("an ended wait: %q", refused)
+	}
+}
+
 func TestAWaitOfTheWebsiteHasALimit(t *testing.T) {
 	box := newSelfUpdateBox(t, nil)
 	box.runs("a.jsonl")

@@ -29,6 +29,7 @@ const (
 	refusedTooOften    = "too_often"
 	refusedBusy        = "busy" // another update runs, or pi-web restarts
 	refusedUnsupported = "unsupported"
+	refusedEnded       = "ended" // the line or the wait that asked is gone
 )
 
 // resultNotIdle: something ran the whole time, so the update never began.
@@ -238,9 +239,8 @@ func (s *Server) startSelfUpdate(w http.ResponseWriter, r *http.Request) {
 		s.refuseSelfUpdate(w, refused)
 		return
 	}
-	s.EndWebsiteUpdateWait()
 	if input.When == whenFinished {
-		if !s.waitForWebsiteUpdate() {
+		if !s.waitForWebsiteUpdate(r.Context()) {
 			s.refuseSelfUpdate(w, refusedBusy)
 			return
 		}
@@ -248,6 +248,7 @@ func (s *Server) startSelfUpdate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	s.EndWebsiteUpdateWait()
 	process, _ := thisPiWeb{s}.Process(r.Context())
 	status := machineUpdateStatus{StopSessions: input.StopSessions}
 	for _, id := range process.Terminals {
@@ -259,7 +260,7 @@ func (s *Server) startSelfUpdate(w http.ResponseWriter, r *http.Request) {
 		s.refuseSelfUpdate(w, result)
 		return
 	}
-	if refused := s.beginWebsiteUpdate(status); refused != "" {
+	if refused := s.beginWebsiteUpdate(r.Context(), status); refused != "" {
 		s.refuseSelfUpdate(w, refused)
 		return
 	}
@@ -280,9 +281,10 @@ func (s *Server) refuseSelfUpdate(w http.ResponseWriter, code string) {
 }
 
 // beginWebsiteUpdate records an update of this pi-web alone. It returns why not.
-func (s *Server) beginWebsiteUpdate(status machineUpdateStatus) (refused string) {
-	if !s.websiteUpdates.start(s.now()) {
-		return refusedTooOften
+// asked ends with what asked for it: the request, and so the line, or the wait.
+func (s *Server) beginWebsiteUpdate(asked context.Context, status machineUpdateStatus) (refused string) {
+	if refused := s.websiteUpdates.start(asked, s.now()); refused != "" {
+		return refused
 	}
 	status.ID, status.Name, status.State = "", "", updateWaiting
 	run := &machineUpdate{StartedAt: s.now(), Website: true, Machines: []machineUpdateStatus{status}}
@@ -304,15 +306,43 @@ func (u *websiteUpdates) mayStartLocked(now time.Time) bool {
 }
 
 // start counts every start, because each can download the release again.
-func (u *websiteUpdates) start(now time.Time) bool {
+//
+// asked is looked at under the lock with which EndWebsiteUpdateWait ends a wait, and
+// a line is cancelled before that is called. So once it returns, nothing starts that
+// was asked for before.
+func (u *websiteUpdates) start(asked context.Context, now time.Time) (refused string) {
 	u.mu.Lock()
 	defer u.mu.Unlock()
+	if asked.Err() != nil {
+		return refusedEnded
+	}
 	if !u.mayStartLocked(now) {
-		return false
+		return refusedTooOften
 	}
 	u.starts = append(u.starts, now)
 	u.unused = nil
+	return ""
+}
+
+// replaceWait ends the wait there is and sets another in one step, so that there is
+// never one that nobody can end. It does nothing when the line of asked is gone.
+func (u *websiteUpdates) replaceWait(asked context.Context, wait *websiteWait) bool {
+	u.mu.Lock()
+	defer u.mu.Unlock()
+	if asked.Err() != nil {
+		return false
+	}
+	u.endWaitLocked()
+	u.wait = wait
 	return true
+}
+
+func (u *websiteUpdates) endWaitLocked() {
+	if u.wait != nil {
+		u.wait.cancel()
+		u.wait = nil
+	}
+	u.unused = nil
 }
 
 // EndWebsiteUpdateWait ends a wait that the website started. An update that has
@@ -321,22 +351,19 @@ func (u *websiteUpdates) start(now time.Time) bool {
 func (s *Server) EndWebsiteUpdateWait() {
 	s.websiteUpdates.mu.Lock()
 	defer s.websiteUpdates.mu.Unlock()
-	if s.websiteUpdates.wait != nil {
-		s.websiteUpdates.wait.cancel()
-		s.websiteUpdates.wait = nil
-	}
-	s.websiteUpdates.unused = nil
+	s.websiteUpdates.endWaitLocked()
 }
 
 // waitForWebsiteUpdate updates once nothing runs. It is only in memory: a restart of
 // pi-web ends it. Nothing is downloaded before.
-func (s *Server) waitForWebsiteUpdate() (started bool) {
+func (s *Server) waitForWebsiteUpdate(asked context.Context) (started bool) {
 	waitCtx, cancel := context.WithCancel(context.Background())
 	wait := &websiteWait{cancel: cancel, since: s.now()}
 	u := &s.websiteUpdates
-	u.mu.Lock()
-	u.wait = wait
-	u.mu.Unlock()
+	if !u.replaceWait(asked, wait) {
+		cancel()
+		return false
+	}
 	end := func(result string) {
 		cancel()
 		u.mu.Lock()
@@ -384,11 +411,7 @@ func (s *Server) waitForWebsiteUpdate() (started bool) {
 				result = refused
 				return
 			}
-			// Ended just now: whoever did it goes first.
-			if waitCtx.Err() != nil {
-				return
-			}
-			if refused := s.beginWebsiteUpdate(machineUpdateStatus{}); refused != "" {
+			if refused := s.beginWebsiteUpdate(waitCtx, machineUpdateStatus{}); refused != "" {
 				result = refused
 				return
 			}
