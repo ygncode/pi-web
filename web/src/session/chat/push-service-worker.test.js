@@ -1,9 +1,30 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import vm from 'node:vm';
 
-function loadServiceWorker({ clients = [] } = {}) {
+// The part of the Cache API that sw.js uses. It outlives the service worker.
+function fakeCaches() {
+  const stored = new Map();
+  return {
+    stored,
+    save: (name, value) => stored.set(`/${name}`, JSON.stringify(value)),
+    open: async () => ({
+      match: async (key) => stored.has(key) && { json: async () => JSON.parse(stored.get(key)) },
+      put: async (key, response) => void stored.set(key, await response.text()),
+    }),
+  };
+}
+
+// `replaces: false` is Safari, which ignores the tag; `renotify: false` also Firefox.
+function loadServiceWorker({
+  clients = [],
+  caches = fakeCaches(),
+  shown = [],
+  replaces = true,
+  renotify = true,
+  setTimeout = globalThis.setTimeout,
+} = {}) {
   const listeners = {};
   const notifications = [];
   const badge = { set: [], cleared: 0 };
@@ -29,16 +50,29 @@ function loadServiceWorker({ clients = [] } = {}) {
     registration: {
       showNotification: async (title, options) => {
         notifications.push({ title, options });
+        const same = shown.findIndex(({ tag }) => tag === options.tag);
+        if (replaces && same >= 0) shown.splice(same, 1);
+        const notification = {
+          title,
+          ...options,
+          close: () => shown.splice(shown.indexOf(notification), 1),
+        };
+        shown.push(notification);
       },
+      getNotifications: async ({ tag }) => shown.filter((n) => n.tag === tag),
     },
   };
   const code = readFileSync(resolve(process.cwd(), '../internal/ui/embedded/assets/sw.js'), 'utf8');
   vm.runInNewContext(
     code,
-    { self, URL, MessageChannel, setTimeout },
+    {
+      ...{ self, URL, MessageChannel, setTimeout, caches, Date, Response },
+      Notification: { prototype: renotify ? { renotify: false } : {} },
+    },
     { filename: 'internal/ui/embedded/assets/sw.js' },
   );
-  return { listeners, notifications, badge, opened };
+  const { registration } = self;
+  return { listeners, notifications, badge, opened, shown, caches, registration };
 }
 
 // A page of the app. `answer` is what done-cue.js on it says; null for a page
@@ -175,6 +209,7 @@ describe('push service worker notifications', () => {
   const remote = {
     type: 'session-done',
     machine: 'pirc',
+    machineName: 'Office PC',
     url: '/m/pirc/session?id=s1',
     title: 'pi session',
     body: 'Response ready on Office PC',
@@ -195,5 +230,214 @@ describe('push service worker notifications', () => {
     expect((await tap([page(), leaving], remote)).opened).toEqual(['/m/pirc/session?id=s1']);
     expect((await tap([page()], { sessionId: 's1' })).opened).toEqual(['/session?id=s1']);
     expect(leaving.focus).not.toHaveBeenCalled();
+  });
+
+  describe('counting', () => {
+    beforeEach(() => void vi.useFakeTimers({ toFake: ['Date'] }));
+    afterEach(() => void vi.useRealTimers());
+
+    const later = (seconds) => vi.setSystemTime(Date.now() + seconds * 1000);
+    const own = (sessionId) => ({ type: 'session-done', title: 'pi session', sessionId });
+    const onPC = (id) => ({
+      ...{ type: 'session-done', machine: 'pc', machineName: 'Office PC', title: 'pi session' },
+      url: `/m/pc/session?id=${id}`,
+    });
+    const nightly = { type: 'schedule-done', title: 'Nightly', body: 'Done', sessionId: 'n1' };
+    const texts = ({ shown }) => shown.map(({ body }) => body);
+    const push = (worker, payload) => dispatchPush(worker.listeners.push, payload);
+    async function send(worker, type, event) {
+      const waits = [];
+      worker.listeners[type]({ ...event, waitUntil: (promise) => waits.push(promise) });
+      await Promise.all(waits);
+    }
+    const see = (worker, machineId, sessionId) =>
+      send(worker, 'message', { data: { type: 'pi-session-seen', machineId, sessionId } });
+
+    it('has one notification per machine, which counts sessions and not runs', async () => {
+      const worker = loadServiceWorker();
+      for (const id of ['a', 'b', 'a']) await push(worker, own(id));
+      await push(worker, onPC('a'));
+      expect(texts(worker)).toEqual(['2 responses ready', 'Response ready on Office PC']);
+      await push(worker, onPC('b'));
+      await push(worker, onPC('c'));
+      expect(texts(worker)).toEqual(['2 responses ready', '3 responses ready on Office PC']);
+    });
+
+    it('counts pushes that arrive together, also after the browser stopped the worker', async () => {
+      const { caches, shown } = loadServiceWorker();
+      const worker = loadServiceWorker({ caches, shown });
+      await Promise.all([push(worker, own('a')), push(worker, own('b'))]);
+      const restarted = loadServiceWorker({ caches, shown });
+      await push(restarted, own('c'));
+      expect(texts(restarted)).toEqual(['3 responses ready']);
+    });
+
+    it('makes one sound in 30 seconds, over all machines, and still changes the text', async () => {
+      const worker = loadServiceWorker();
+      const sounds = () => worker.notifications.map(({ options }) => !options.silent);
+      await push(worker, own('a'));
+      later(29);
+      await push(worker, onPC('a'));
+      await push(worker, nightly);
+      await push(worker, own('b'));
+      expect(sounds()).toEqual([true, false, false, false]);
+      expect(worker.notifications.at(-1).options).toMatchObject({
+        body: '2 responses ready',
+        renotify: false,
+      });
+      later(2);
+      await push(worker, own('c'));
+      expect(sounds().at(-1)).toBe(true);
+      expect(worker.notifications.at(-1).options.renotify).toBe(true);
+    });
+
+    it('is silent right after a sound of the page', async () => {
+      const worker = loadServiceWorker();
+      worker.caches.save('sound', { at: Date.now(), byPage: true });
+      await push(worker, own('a'));
+      expect(worker.notifications[0].options.silent).toBe(true);
+    });
+
+    it('is not silent for hours after the clock was set back', async () => {
+      const worker = loadServiceWorker();
+      await push(worker, own('a'));
+      later(-3600);
+      await push(worker, own('b'));
+      expect(worker.notifications.at(-1).options.silent).toBe(false);
+    });
+
+    it('does not bring a dismissed notification back', async () => {
+      const worker = loadServiceWorker();
+      await push(worker, own('a'));
+      await push(worker, own('b'));
+      worker.shown.length = 0;
+      await see(worker, '', 'a');
+      expect(worker.shown).toEqual([]);
+    });
+
+    it('leaves scheduled runs out of the count', async () => {
+      const worker = loadServiceWorker();
+      await push(worker, own('a'));
+      await push(worker, nightly);
+      await push(worker, own('b'));
+      expect(texts(worker)).toEqual(['Done', '2 responses ready']);
+      await send(worker, 'notificationclick', { notification: { ...worker.shown[0], close() {} } });
+      expect(worker.opened).toEqual(['/session?id=n1']);
+      await push(worker, own('c'));
+      expect(texts(worker)).toEqual(['Done', '3 responses ready']);
+    });
+
+    it('opens the newest session on a tap and starts again', async () => {
+      const worker = loadServiceWorker();
+      for (const id of ['a', 'b', 'c', 'a']) await push(worker, onPC(id));
+      const [notification] = worker.shown;
+      await send(worker, 'notificationclick', { notification });
+      expect(worker.opened).toEqual(['/m/pc/session?id=a']);
+      expect(worker.shown).toEqual([]);
+      await push(worker, onPC('d'));
+      expect(texts(worker)).toEqual(['Response ready on Office PC']);
+    });
+
+    it('starts again after the notification was dismissed', async () => {
+      const worker = loadServiceWorker();
+      await push(worker, own('a'));
+      await push(worker, own('b'));
+      worker.shown.length = 0;
+      await push(worker, own('c'));
+      expect(texts(worker)).toEqual(['Response ready']);
+    });
+
+    it('leaves out a session the user has opened meanwhile', async () => {
+      const worker = loadServiceWorker();
+      for (const id of ['a', 'b', 'c']) await push(worker, onPC(id));
+      await see(worker, '', 'c');
+      await see(worker, 'pc', 'other');
+      expect(worker.notifications).toHaveLength(3);
+      await see(worker, 'pc', 'c');
+      expect(texts(worker)).toEqual(['2 responses ready on Office PC']);
+      expect(worker.notifications.at(-1).options).toMatchObject({ silent: true, renotify: false });
+      await see(worker, 'pc', 'a');
+      const [notification] = worker.shown;
+      await send(worker, 'notificationclick', { notification });
+      expect(worker.opened).toEqual(['/m/pc/session?id=b']);
+    });
+
+    it('goes away when the user has opened every session', async () => {
+      const worker = loadServiceWorker();
+      await push(worker, own('a'));
+      await see(worker, '', 'a');
+      expect(worker.shown).toEqual([]);
+    });
+
+    it('pops nothing up for an opened session where a change would', async () => {
+      const worker = loadServiceWorker({ renotify: false });
+      for (const id of ['a', 'b', 'c']) await push(worker, own(id));
+      await see(worker, '', 'a');
+      expect(worker.notifications).toHaveLength(3);
+      await push(worker, own('d'));
+      expect(texts(worker)).toEqual(['3 responses ready']);
+    });
+
+    it('removes the old notification where the browser does not replace it', async () => {
+      const worker = loadServiceWorker({ replaces: false });
+      await push(worker, own('a'));
+      await push(worker, onPC('a'));
+      await push(worker, own('b'));
+      expect(texts(worker)).toEqual(['Response ready on Office PC', '2 responses ready']);
+    });
+
+    it('does not wait long for a browser that cannot list its notifications', async () => {
+      const limits = [];
+      const setTimeout = (done, ms) => limits.push(ms) && queueMicrotask(done);
+      const worker = loadServiceWorker({ setTimeout });
+      worker.registration.getNotifications = () => new Promise(() => {});
+      await push(worker, own('a'));
+      await push(worker, own('b'));
+      expect(texts(worker)).toEqual(['2 responses ready']);
+      const [notification] = worker.shown;
+      await send(worker, 'notificationclick', { notification });
+      await push(worker, own('c'));
+      expect(texts(worker)).toEqual(['Response ready']);
+      expect(Math.max(...limits)).toBeLessThanOrEqual(1000);
+    });
+
+    it("uses the user's language", async () => {
+      const worker = loadServiceWorker();
+      worker.caches.save('texts', {
+        responseOne: 'Antwort bereit',
+        responseOnMachineMany: '{count} Antworten bereit auf {machine}',
+      });
+      await push(worker, own('a'));
+      await push(worker, { ...onPC('a'), machineName: 'PC {count}' });
+      await push(worker, { ...onPC('b'), machineName: 'PC {count}' });
+      expect(texts(worker)).toEqual(['Antwort bereit', '2 Antworten bereit auf PC {count}']);
+    });
+  });
+
+  it('a tap on a notification from before the update opens its session', async () => {
+    const worker = loadServiceWorker();
+    const waits = [];
+    worker.listeners.notificationclick({
+      notification: {
+        close() {},
+        data: { machine: 'pirc', sessionId: '', url: '/m/pirc/session?id=s1' },
+      },
+      waitUntil: (promise) => waits.push(promise),
+    });
+    await Promise.all(waits);
+    expect(worker.opened).toEqual(['/m/pirc/session?id=s1']);
+  });
+
+  it('keeps the count when a new version takes over, and drops other caches', async () => {
+    const deleted = [];
+    const caches = {
+      keys: async () => ['old-assets', 'pi-notifications'],
+      delete: async (key) => void deleted.push(key),
+    };
+    const { listeners } = loadServiceWorker({ caches });
+    const waits = [];
+    listeners.activate({ waitUntil: (promise) => waits.push(promise) });
+    await Promise.all(waits);
+    expect(deleted).toEqual(['old-assets']);
   });
 });

@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { navigateInitially, startSessionPageRuntime } from './session-page-runtime.js';
 import { SessionDataModel } from '../data/session-data.svelte.js';
+import { newestLeaf } from '../../routes/session-page-data.js';
+import { loadRest } from './load-rest.js';
 
 const all = ['m0', 'm1', 'm2', 'm3', 'm4', 'm5'].map((id, index, ids) => ({
   type: 'message',
@@ -113,6 +115,119 @@ describe('navigateInitially', () => {
     const { navigateTo, done } = run(model, respond(file.slice(0, 5)), () => true);
     await done;
     expect(navigateTo).not.toHaveBeenCalled();
+  });
+});
+
+// Opening a long session in parts must end like opening it with the whole tail and the
+// outline at once, whatever the link points to.
+describe('opening in parts', () => {
+  const TAIL = 15;
+  const OPENING = 4;
+
+  function seededRandom(seed) {
+    let state = seed;
+    return (below) => {
+      state = (state * 48271) % 2147483647;
+      return state % below;
+    };
+  }
+
+  function branchedFile(random) {
+    const list = [];
+    for (let i = 0; i < 30; i += 1) {
+      const kind = random(12);
+      const type = kind === 0 ? 'label' : kind === 1 ? 'session_info' : 'message';
+      const isRoot = i === 0 || random(25) === 0;
+      const parent = random(4) ? i - 1 : random(i || 1);
+      list.push({
+        type,
+        id: `e${i}`,
+        parentId: isRoot ? null : `e${parent}`,
+        timestamp: new Date(1_767_225_600_000 + i * 1000).toISOString(),
+        ...(type === 'label' && { targetId: `e${parent}`, label: `l${i}` }),
+        ...(type === 'message' && {
+          message: {
+            role: i % 2 ? 'assistant' : 'user',
+            content: [{ type: 'text', text: `${i}` }],
+          },
+        }),
+      });
+    }
+    return list;
+  }
+
+  // As openingResponse() and precedingRootedEntry() in internal/server/handlers.go.
+  function serve(list) {
+    const reply = (from, to) => {
+      const before = list.slice(0, from).filter(({ type }) => type !== 'label');
+      const precedingId = before.some(({ parentId }) => !parentId) ? before.at(-1).id : '';
+      return { entries: list.slice(from, to), from, total: list.length, hash: 'h', precedingId };
+    };
+    const stubs = list.map((entry) => ({ ...entry, stub: true }));
+    const tailFrom = list.length - TAIL;
+    return {
+      atOnce: { ...reply(tailFrom), outline: stubs },
+      opening: { ...reply(list.length - OPENING), tailFrom },
+      fetchImpl: async (url) => {
+        const query = new URL(url, 'http://x').searchParams;
+        if (query.get('outline') === 'only') return Response.json({ outline: stubs });
+        const from = Number(query.get('from'));
+        return Response.json(reply(from, from + Number(query.get('count'))));
+      },
+    };
+  }
+
+  async function open(payload, fetchImpl, search, leafId) {
+    const model = SessionDataModel.fromPayload(
+      { header: {}, ...payload, leafId },
+      new URLSearchParams(search),
+    );
+    const navigations = [];
+    const page = { model, sessionId: 's', machineId: '', fetchImpl, isDisposed: () => false };
+    await navigateInitially({
+      ...page,
+      navigateTo: (leaf, mode, target) => {
+        navigations.push([leaf, mode, target]);
+        model.navigateTo(leaf, target || leaf);
+      },
+    });
+    await loadRest(page);
+    return {
+      navigations,
+      shown: model.activePath.map(({ id }) => id),
+      leaf: model.currentLeafId,
+      target: model.currentTargetId,
+      from: model.from,
+      outline: model.filteredNodes.map(({ node, indent }) => `${node.entry.id} ${indent}`),
+      labels: [...model.labelMap],
+    };
+  }
+
+  it('shows the same for every link into branched sessions', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
+    const random = seededRandom(7);
+    for (let round = 0; round < 120; round += 1) {
+      const list = branchedFile(random);
+      const { atOnce, opening, fetchImpl } = serve(list);
+      const newest = newestLeaf(list);
+      const anyId = () => `e${list.length - 1 - random(random(2) ? OPENING : list.length)}`;
+      for (const search of [
+        '',
+        `?leafId=${anyId()}`,
+        `?targetId=${anyId()}`,
+        `?leafId=${newest}&targetId=${anyId()}`,
+        `?leafId=${anyId()}&targetId=${anyId()}`,
+      ]) {
+        const both = Promise.all([
+          open(atOnce, fetchImpl, search, newest),
+          open(opening, fetchImpl, search, newest),
+        ]);
+        await vi.advanceTimersByTimeAsync(100);
+        const [want, got] = await both;
+        expect(got, `round ${round} ${search}\n${JSON.stringify(list)}`).toEqual(want);
+      }
+    }
+    vi.useRealTimers();
   });
 });
 

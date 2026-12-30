@@ -6,7 +6,7 @@ A schedule sends a prompt to pi at set times, for example every weekday at seven
 
 ## Create a schedule
 
-1. Open **Schedules** at the top of the page and choose **New schedule**.
+1. Choose **Schedules** in the session menu (**⋯**), then **New schedule**. Older pictures in these guides still show it at the top of the page.
 2. Give it a name, and write the instructions for pi.
 3. Choose the project folder. Without one, pi works in your home folder.
 4. Choose how often it runs, and the time zone.

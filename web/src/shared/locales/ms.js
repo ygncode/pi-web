@@ -364,6 +364,35 @@ export default {
   'sidebar.scratchpad': 'Papan conteng',
   'sidebar.annotations': 'Anotasi',
   'sidebar.artifacts': 'Artifak',
+
+  'projectFiles.title': 'Fail',
+  'projectFiles.all': 'Semua fail',
+  'projectFiles.changes': 'Perubahan',
+  'projectFiles.changedFiles': 'Fail yang diubah',
+  'projectFiles.root': 'Folder sesi',
+  'projectFiles.search': 'Cari nama dan laluan fail',
+  'projectFiles.results': 'Hasil carian',
+  'projectFiles.ignored': 'Tunjukkan fail yang diabaikan',
+  'projectFiles.refresh': 'Segarkan semula fail',
+  'projectFiles.review': 'Semak diff',
+  'projectFiles.preview': 'Kandungan fail baca sahaja',
+  'projectFiles.loading': 'Memuatkan fail…',
+  'projectFiles.limited':
+    'Hanya sebahagian fail ditunjukkan. Buka folder atau perincikan carian anda.',
+  'projectFiles.noMatches': 'Tiada fail yang sepadan.',
+  'projectFiles.emptyFolder': 'Tiada fail untuk ditunjukkan dalam folder ini.',
+  'projectFiles.emptyFile': 'Fail ini kosong.',
+  'projectFiles.listError': 'Tidak dapat menyenaraikan fail. Cuba segarkan semula.',
+  'projectFiles.previewError':
+    'Fail ini tidak dapat dibuka. Fail ini mungkin telah dialihkan atau dibuang.',
+  'projectFiles.deleted':
+    'Fail ini telah dipadamkan. Semak diff untuk melihat apa yang telah dibuang.',
+  'projectFiles.large': 'Fail melebihi 1 MiB tidak boleh dipratonton.',
+  'projectFiles.binary': 'Fail ini bukan teks UTF-8 dan tidak boleh dipratonton.',
+  'projectFiles.sensitive':
+    'Fail ini mungkin mengandungi maklumat kelayakan, jadi kandungannya tidak ditunjukkan.',
+  'projectFiles.modified': 'Diubah suai',
+  'projectFiles.conflict': 'Konflik',
   'sidebar.howArtifactsWork': 'Cara artifak berfungsi',
   'sidebar.expandPanel': 'Kembangkan panel',
   'sidebar.hidePanel': 'Sembunyikan panel',
@@ -717,7 +746,7 @@ export default {
   'settings.piDefault': 'lalai pi sendiri',
   'settings.systemUsage': 'Tunjukkan penggunaan CPU dan memori',
   'settings.systemUsageHint':
-    'Di bawah kotak mesej, untuk mesin tempat sesi dijalankan. Dikemas kini setiap 2 saat.',
+    'Di bawah kotak mesej untuk mesin tempat sesi dijalankan, dan dalam palet carian serta menu mesin untuk setiap mesin. Dikemas kini setiap 2 saat.',
   'settings.touchFocus': 'Fokus pada kotak mesej di telefon dan tablet',
   'settings.touchFocusHint':
     'Meletakkan kursor di situ apabila anda membuka sesi. Papan kekunci kemudiannya mungkin menutupi sembang.',
@@ -1113,6 +1142,14 @@ export default {
   'machines.updateResult.not_started': 'Tidak dikemas kini kerana mesin sebelumnya gagal.',
   'machines.updateLost':
     'pi-web ini tidak kembali. Mulakannya pada mesinnya, kemudian muat semula halaman.',
+
+  // ── Notifications of the device ──
+  // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
+  // always 2 or more; {machine} is a computer's name.
+  'notification.responseOne': 'Respons sedia',
+  'notification.responseMany': '{count} respons sedia',
+  'notification.responseOnMachineOne': 'Respons sedia pada {machine}',
+  'notification.responseOnMachineMany': '{count} respons sedia pada {machine}',
 
   // ── Not found (404) ──
   'notFound.heading': 'Halaman ini telah hilang',

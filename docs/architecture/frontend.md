@@ -94,11 +94,11 @@ Unsent text, images and quotes of the composer, and the text of the btw window, 
 
 **Drafts are plain text on the device.** They are not encrypted, and anyone who can use that browser profile can read them. They are never sent to the server, so another device does not have them.
 
-- **When it saves:** 300 ms after the first unsaved change, also during steady typing, and at once when the composer becomes empty, the page is hidden or it goes away. A killed app loses about the last 300 ms, or what was typed before the database opened. `beforeunload` is needed too: on a reload Chromium and WebKit drop what is written in `visibilitychange` or `pagehide`. localStorage would not do: browsers write it to disk late, so a kill loses the last text. It only helps a page that is going away while a write is unfinished, for example because the database is still opening: text and quotes go there, and the next page moves them to IndexedDB.
+- **When it saves:** 300 ms after the first unsaved change, also during steady typing, and at once when the composer becomes empty, the page is hidden or it goes away. A killed app loses about the last 300 ms, or what was typed before the database opened. `beforeunload` is needed too: on a reload Chromium and WebKit drop what is written in `visibilitychange` or `pagehide`. localStorage would not do: browsers write it to disk late, so a kill loses the last text. It only helps a page that is going away while a write is unfinished, for example because the database is still opening: what is unfinished goes there, images only up to about 3 MB, and the next page moves it to IndexedDB. A larger image is kept if it had been saved before.
 - **Windows:** a draft belongs to the window it was typed in, so two windows on one session never overwrite each other. Each window holds a Web Lock for as long as it exists. When it is gone, the next composer opened for that session takes the draft over, in front of what is typed there. Without Web Locks (plain `http` on another address than localhost) a second window gets a copy at once.
 - **Messages being sent or queued** are kept apart until the server answers (`startSend()`). A refusal gives the text back as an ordinary draft. Sometimes nobody can tell whether the message arrived: the app died, the connection broke, or the hub lost the other machine. `wasDelivered()` in `message-delivery.js` then looks in the queue, among the steers that wait in pi (`steering` in `/api/worker-status`, from pi's `queue_update` event) and in the session, for up to 10 seconds while the session is running, because pi takes seconds to start. Found: the text does not come back. Not found, or nothing to be found out: it comes back with a notice to check first (`DraftNotice.svelte`), because it may still arrive, or look different in the session, as an expanded skill does. It stays marked on the device until it is edited or sent again. The btw window does the same.
 - **`!` commands:** `isCommand` says that a text starting with `!` may run, `mayHaveRun` that a command whose answer got lost is in it. A draft without the first is a message. A command on its way is kept like a message, with the ID the server knows it by. See [user-commands.md](../sequence-flows/user-commands.md).
-- **Images** are stored as bytes, because WebKit cannot always store a `File`. Above 32 MB per message, the most the server takes, or when storage is full, only the text is kept, and a notice says how many images are missing.
+- **Images** are stored as bytes, because WebKit cannot always store a `File`. Above 32 MB per message, the most the server takes, or when storage is full, only the text is kept, and a notice says how many images are missing. The same happens to an image that the browser is still reading when the page goes away.
 - **Clean-up:** drafts go when their session is deleted in this browser or their machine is removed from the hub. When the app starts, those older than 30 days and all but the 50 newest are deleted. A session deleted elsewhere leaves its draft until then.
 - **Blocked storage** causes no error; drafts then last as long as the page.
 
@@ -130,11 +130,12 @@ The message pane is rendered by Svelte components (no string-building renderer):
 - `ui/` — sidebar/search/toggle/session-ui-runner helpers used by `setupSessionUi`, `SessionLayout`/`SessionTree` and `RightSidebar`. The setup helpers return disposers. The persistent layout owns the sidebar chrome, so `setupSessionUi` leaves it alone.
 - `activity/` — the activity view, the default: runs of thoughts and tool calls as one line each, with their steps in `StepsPanel.svelte`. See [activity.md](../sequence-flows/activity.md)
 - `artifacts/`, `annotations/` — pure registries/filters/ranges + the fetch API wrappers; the panels themselves are `ArtifactPanel.svelte`/`AnnotationLayer.svelte`. A note the server has not confirmed stays in the list, and in this tab's `sessionStorage` (`unsaved-notes.js`), until a list from the server has it or the user deletes it. The browser chooses its id (`newClientId()`), so saving it again after a lost answer creates no second one; new diff comments do the same
+- `RightSidebar` also mounts `ProjectFiles.svelte` for the Files tab. It opens individual session-relative directories on demand, cancels superseded searches and reads, and displays changed paths or a plain-text preview. On narrow layouts the Files drawer spans the screen. The Review diff action opens the existing repository-wide Diff dialog.
 - `cat-gatekeeper/` — pure timer/storage logic behind `CatGatekeeper.svelte`
 
 ### Diff window
 
-`DiffModal.svelte` shows the uncommitted changes one file at a time, or all in one long page. The choice is kept in localStorage.
+`DiffModal.svelte` shows the uncommitted changes one file at a time, or all in one long page. The choice is kept in localStorage. `session/chat/diff-theme.js` gives the renderer (`@pierre/diffs`) a code theme made of pi-web's CSS variables, so the code follows every theme, also user themes, without drawing it again.
 
 - `chat/diff-files.js` puts the files in order by fixed rules, without a model: source, tests, documents, generated files, deleted files, and by folder within each. Everything after source is listed as probably less important, unless no source file changed.
 - **Seen** is kept in localStorage per machine and session, with a fingerprint of the file's diff. When the diff changes, the file counts as not seen again.
@@ -248,6 +249,24 @@ while the app moves between sessions.
 - An open btw window counts as looking at its session. It has no sound.
 - No answer within 500 ms means that nobody looks: one notification too many is better than a lost one. While the user moves on, the address already differs, so the page they leave does not count.
 - The app badge is set only while no page is in front.
+
+**Many at once.** A machine has one notification, which counts: "3 responses ready on Office
+PC". A scheduled run has its own and is not counted.
+
+- It counts sessions, not runs, because a tap opens a session: two answers in one session are one thing to look at.
+- A tap opens the newest and starts the count again. So does dismissing it: before counting, the service worker looks whether the notification is still there. Not every browser reports a dismissal.
+- Looking at a session takes it out of the count; `done-cue.js` reports it with `pi-session-seen`. With the last one the notification goes away.
+- At most one sound in 30 seconds per device, over all notifications. In between, the text changes silently. The page's own sound is left out after one of a notification, but not after another of its own: someone who chats quickly still hears each answer.
+- The browser stops the service worker after seconds without work, so the counted sessions, the time of the last sound and the translated texts are in the cache `pi-notifications` (`web/src/shared/notification-state.js`). The service worker has no localStorage and no locale files.
+
+| Browser | A notification with the same tag |
+|---|---|
+| Chrome, Edge, Android | Replaced. `renotify` decides whether it pops up again, so a silent one only changes the text |
+| Firefox | Replaced, no `renotify`: a silent one may pop up again, without a sound |
+| Safari, iPhone, iPad | Tag ignored: the service worker closes the old one after showing the new one, which pops up again |
+
+Without `renotify`, looking at a session leaves the shown count as it is until the next push,
+because the new text would pop up while the user is in the app.
 
 ### Focus when a session opens
 

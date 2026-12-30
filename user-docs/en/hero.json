@@ -44,14 +44,6 @@
       "alt": "pi-web on a phone: a chat, the list of projects, and the projects of two machines"
     },
     {
-      "title": "Review the code before it is committed",
-      "text": "See what changed, comment on a line and send the review to pi. Then ask for the commit and the pull request from the same page.",
-      "link_text": "Review changes",
-      "to": "review-changes",
-      "video": "review",
-      "alt": "A comment is written on a changed line, the review is sent to pi, and pi fixes the code"
-    },
-    {
       "title": "One session manages the rest",
       "text": "Give one session several jobs. It starts a session for each, checks what they did, and reports to you.",
       "link_text": "Let sessions work together",
@@ -70,6 +62,11 @@
   ],
   "moreTitle": "And the rest of the day",
   "more": [
+    {
+      "title": "Review the code",
+      "text": "See what changed, comment on a line and send the review to pi, before anything is committed.",
+      "to": "review-changes"
+    },
     {
       "title": "Queue and steer",
       "text": "Write the next message while pi works. It waits for its turn, or changes the course right away.",

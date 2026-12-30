@@ -44,7 +44,7 @@ async function receivesPushes(windowImpl) {
   }
 }
 
-// `announce()` returns whether it did.
+// `announce()` resolves to whether the user could notice it.
 export function setupDoneCue({ windowImpl, documentImpl, sessionId, machineId, announce }) {
   // Whether a push showed a notification for the current run, and when this page
   // announced a run.
@@ -73,10 +73,10 @@ export function setupDoneCue({ windowImpl, documentImpl, sessionId, machineId, a
     waiting = null;
   }
 
-  function announceNow() {
+  async function announceNow() {
     stopWaiting();
     quietAt = 0;
-    if (announce()) announcedAt = Date.now();
+    if (await announce()) announcedAt = Date.now();
   }
 
   const stopAnswering = answerServiceWorker({
@@ -95,6 +95,16 @@ export function setupDoneCue({ windowImpl, documentImpl, sessionId, machineId, a
       else if (waiting || isRecent(quietAt)) announceNow();
     },
   });
+
+  // The notification need not count this session any more.
+  function tellSeen() {
+    if (!isLookedAt()) return;
+    const worker = windowImpl.navigator.serviceWorker?.controller;
+    worker?.postMessage({ type: 'pi-session-seen', machineId, sessionId });
+  }
+  documentImpl.addEventListener('visibilitychange', tellSeen);
+  windowImpl.addEventListener('focus', tellSeen);
+  tellSeen();
 
   return {
     runStarted() {
@@ -118,6 +128,8 @@ export function setupDoneCue({ windowImpl, documentImpl, sessionId, machineId, a
       disposed = true;
       stopWaiting();
       stopAnswering();
+      documentImpl.removeEventListener('visibilitychange', tellSeen);
+      windowImpl.removeEventListener('focus', tellSeen);
     },
   };
 }

@@ -355,6 +355,22 @@ test.describe("switching machine in place", () => {
       await expectNoReload();
     });
 
+    test("Cmd+K, where a highlighted row stays in line with the others", async ({ page }) => {
+      await open(page, "hub");
+      await openPalette(page, name.remote);
+      const row = page.locator(`[data-palette-machine="${REMOTE_ID}"]`);
+      const left = () =>
+        row.evaluate((link) => {
+          // Only the row's own: a spinner elsewhere never ends, and finish() throws for it.
+          for (const change of link.getAnimations({ subtree: true })) change.finish();
+          return link.querySelector(".palette-result-title")!.getBoundingClientRect().x;
+        });
+      const before = await left();
+      await page.keyboard.press("ArrowUp");
+      await expect(row).toHaveClass(/palette-result--selected/);
+      expect(await left()).toBe(before);
+    });
+
     for (const { from, to } of DIRECTIONS) {
       test(`a new session on the ${to}, from the ${from}`, async ({ page }) => {
         await open(page, from);

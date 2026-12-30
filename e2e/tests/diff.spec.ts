@@ -229,6 +229,171 @@ test.describe("diff review modal", () => {
     await expect.poll(colorScheme).toBe("light");
   });
 
+  for (const isOldBrowser of [false, true]) test(`the code has the colors of every theme, and changes are easy to see${isOldBrowser ? ", also without relative colors" : ""}`, async ({
+    page,
+    sessionsDir,
+  }, testInfo) => {
+    if (isOldBrowser) {
+      await page.addInitScript(() => {
+        const supports = CSS.supports.bind(CSS);
+        CSS.supports = ((...args: [string, string]) =>
+          !args.join().includes("oklch(from") && supports(...args)) as typeof CSS.supports;
+      });
+      await page.route("**/session?id=*", async (route) => {
+        const response = await route.fetch();
+        const body = (await response.text()).replaceAll("oklch(from", "unknown(from");
+        await route.fulfill({ response, body });
+      });
+    }
+    const repo = gitRepoWithChanges();
+    const code = (limit: number) =>
+      `// A comment\nexport function add(a, b = 2) {\n  return \`\${a}\` + 'text' + b;\n}\nexport const limit = ${limit};\n`;
+    writeFileSync(join(repo, "code.js"), code(20));
+    execFileSync("git", ["add", "code.js"], { cwd: repo });
+    execFileSync("git", ["commit", "-q", "-m", "code"], { cwd: repo });
+    writeFileSync(join(repo, "code.js"), code(50));
+    const { entries } = buildSession({ cwd: repo });
+    const name = uniqueSessionName(testInfo, "diffcolors");
+    writeSession(sessionsDir, name, entries);
+    await page.goto(`/session?id=${encodeURIComponent(name)}`);
+    await openDiffModal(page);
+    await page.locator('.diff-files-open[title="code.js"]').click();
+    const diff = page.locator(".diff-codeview diffs-container");
+    await expect(diff.locator("[data-diff-span]")).toHaveCount(2);
+    for (const theme of ["christmas-2026", "2027-new-year"]) {
+      await page.addStyleTag({ url: `/themes/${theme}.css` });
+    }
+    // Users' themes that set only backgrounds and text. The rest comes from Dark.
+    await page.addStyleTag({
+      content: `[data-theme="user-light"] { --body-bg: #f4ecd8; --text: #433422; }
+        [data-theme="user-dark"] { --body-bg: #1d2433; --text: #cdd6e4; }`,
+    });
+
+    type Rgb = [number, number, number];
+    const themes = await diff.evaluate(async (host) => {
+      const canvas = document.createElement("canvas").getContext("2d")!;
+      // The colors lie on top of each other: a highlight may be half transparent.
+      const rgb = (...layers: string[]) => {
+        for (const color of layers) {
+          canvas.fillStyle = color;
+          canvas.fillRect(0, 0, 1, 1);
+        }
+        return [...canvas.getImageData(0, 0, 1, 1).data].slice(0, 3) as Rgb;
+      };
+      const root = host.shadowRoot!;
+      const backOf = (...elements: Element[]) =>
+        rgb(...elements.map((element) => getComputedStyle(element).backgroundColor));
+      const shown = document.documentElement.dataset.theme;
+      const names = ["dark", "light", "nord", "dracula", "christmas-2026", "2027-new-year", "user-light", "user-dark"];
+      const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+      const measure = (theme: string) => {
+        const change = (side: string) => {
+          const line = root.querySelector(`[data-line][data-line-type="change-${side}"]`)!;
+          return { line: backOf(line), word: backOf(line, line.querySelector("[data-diff-span]")!) };
+        };
+        const texts = [...root.querySelectorAll("[data-line]")].flatMap((line) =>
+          [...line.querySelectorAll("span")]
+            .filter((span) => !span.querySelector("span") && span.textContent!.trim())
+            .map((span) => ({
+              text: span.textContent!.trim(),
+              color: rgb(getComputedStyle(span).color),
+              back: backOf(line, span.closest("[data-diff-span]") ?? line),
+            })),
+        );
+        return {
+          theme,
+          code: backOf(host),
+          pane: backOf(document.querySelector(".diff-codeview")!),
+          plain: rgb(getComputedStyle(host).color),
+          added: change("addition"),
+          removed: change("deletion"),
+          texts,
+        };
+      };
+      const result = [];
+      for (const theme of names) {
+        // Another test on the shared server can change the theme in between.
+        do {
+          document.documentElement.dataset.theme = theme;
+          for (let i = 0; i < 4; i++) await nextFrame();
+        } while (document.documentElement.dataset.theme !== theme);
+        result.push(measure(theme));
+      }
+      document.documentElement.dataset.theme = shown;
+      return result;
+    });
+
+    const linear = (color: Rgb) =>
+      color.map((value) => {
+        const channel = value / 255;
+        return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+      });
+    const times = (matrix: number[][], [r, g, b]: number[]) =>
+      matrix.map((row) => row[0] * r + row[1] * g + row[2] * b);
+    const contrast = (a: Rgb, b: Rgb) => {
+      const [dark, light] = [a, b]
+        .map((color) => times([[0.2126, 0.7152, 0.0722]], linear(color))[0])
+        .sort((x, y) => x - y);
+      return (light + 0.05) / (dark + 0.05);
+    };
+    // How people without the green or the red cones see it (Machado 2009).
+    const NO_GREEN = [
+      [0.367322, 0.860646, -0.227968],
+      [0.280085, 0.672501, 0.047413],
+      [-0.01182, 0.04294, 0.968881],
+    ];
+    const NO_RED = [
+      [0.152286, 1.052583, -0.204868],
+      [0.114503, 0.786281, 0.099216],
+      [-0.003882, -0.048116, 1.051998],
+    ];
+    // Distance in OKLab, times 100. About 2 is the smallest difference one can see.
+    const distance = (a: Rgb, b: Rgb, sight?: number[][]) => {
+      const [p, q] = [a, b].map((color) => {
+        const seen = sight ? times(sight, linear(color)).map((v) => Math.max(v, 0)) : linear(color);
+        const cones = times(
+          [
+            [0.4122214708, 0.5363325363, 0.0514459929],
+            [0.2119034982, 0.6806995451, 0.1073969566],
+            [0.0883024619, 0.2817188376, 0.6299787005],
+          ],
+          seen,
+        ).map(Math.cbrt);
+        return times(
+          [
+            [0.2104542553, 0.793617785, -0.0040720468],
+            [1.9779984951, -2.428592205, 0.4505937099],
+            [0.0259040371, 0.7827717662, -0.808675766],
+          ],
+          cones,
+        );
+      });
+      return 100 * Math.hypot(...p.map((value, i) => value - q[i]));
+    };
+
+    for (const { theme, code: codeBack, pane, plain, added, removed, texts } of themes) {
+      // Such a browser cannot limit the lightness of a color that a theme did not set.
+      if (isOldBrowser && theme === "user-light") continue;
+      expect(codeBack, theme).toEqual(pane);
+      expect(texts.length, theme).toBeGreaterThan(10);
+      for (const { text, color, back } of texts) {
+        expect(contrast(color, back), `${theme}: "${text}"`).toBeGreaterThanOrEqual(4.5);
+      }
+      const keyword = texts.find(({ text }) => text === "function")!;
+      expect(distance(keyword.color, plain), `${theme}: keywords`).toBeGreaterThan(15);
+      expect(distance(added.line, removed.line), theme).toBeGreaterThan(8);
+      if (!isOldBrowser) {
+        expect(distance(added.line, removed.line, NO_GREEN), theme).toBeGreaterThan(3.5);
+        expect(distance(added.line, removed.line, NO_RED), theme).toBeGreaterThan(6.5);
+      }
+      for (const { line, word } of [added, removed]) {
+        expect(distance(line, codeBack), theme).toBeGreaterThan(4.5);
+        expect(distance(line, word), theme).toBeGreaterThan(5);
+      }
+    }
+    expect(new Set(themes.map(({ code: codeBack }) => codeBack.join())).size).toBe(themes.length);
+  });
+
   test("collapses and expands a single file via its header chevron", async ({
     page,
     sessionsDir,

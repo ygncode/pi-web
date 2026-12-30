@@ -59,6 +59,7 @@ Change the times or turn it off under **Settings → Cat Gatekeeper**. It covers
 |---|---|
 | Show thoughts and tool calls in the chat | Session Display |
 | Hide the CPU and memory numbers | Session Display |
+| Put the cursor in the message box when a session opens on a phone or tablet | Session Display |
 | Another animation beside running sessions | Sessions List |
 | Sound when a response is ready | Notifications. Put your own `.mp3` files in `~/.pi/agent/pi-web/assets` |
 | No greeting on New Year | Appearance |

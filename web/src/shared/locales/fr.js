@@ -367,6 +367,35 @@ export default {
   'sidebar.scratchpad': 'Bloc-notes',
   'sidebar.annotations': 'Annotations',
   'sidebar.artifacts': 'Artefacts',
+
+  'projectFiles.title': 'Fichiers',
+  'projectFiles.all': 'Tous les fichiers',
+  'projectFiles.changes': 'Modifications',
+  'projectFiles.changedFiles': 'Fichiers modifiés',
+  'projectFiles.root': 'Dossier de la session',
+  'projectFiles.search': 'Rechercher dans les noms et chemins de fichiers',
+  'projectFiles.results': 'Résultats de la recherche',
+  'projectFiles.ignored': 'Afficher les fichiers ignorés',
+  'projectFiles.refresh': 'Actualiser les fichiers',
+  'projectFiles.review': 'Examiner le diff',
+  'projectFiles.preview': 'Contenu du fichier en lecture seule',
+  'projectFiles.loading': 'Chargement des fichiers…',
+  'projectFiles.limited':
+    'Seuls certains fichiers sont affichés. Ouvrez un dossier ou affinez votre recherche.',
+  'projectFiles.noMatches': 'Aucun fichier correspondant.',
+  'projectFiles.emptyFolder': 'Aucun fichier à afficher dans ce dossier.',
+  'projectFiles.emptyFile': 'Ce fichier est vide.',
+  'projectFiles.listError': 'Impossible de lister les fichiers. Essayez d’actualiser.',
+  'projectFiles.previewError':
+    'Impossible d’ouvrir ce fichier. Il a peut-être été déplacé ou supprimé.',
+  'projectFiles.deleted':
+    'Ce fichier a été supprimé. Examinez le diff pour voir ce qui a été retiré.',
+  'projectFiles.large': 'Les fichiers de plus de 1 Mio ne peuvent pas être prévisualisés.',
+  'projectFiles.binary': 'Ce fichier n’est pas du texte UTF-8 et ne peut pas être prévisualisé.',
+  'projectFiles.sensitive':
+    'Ce fichier peut contenir des identifiants, son contenu n’est donc pas affiché.',
+  'projectFiles.modified': 'Modifié',
+  'projectFiles.conflict': 'Conflit',
   'sidebar.howArtifactsWork': 'Comment fonctionnent les artefacts',
   'sidebar.expandPanel': 'Agrandir le panneau',
   'sidebar.hidePanel': 'Masquer le panneau',
@@ -731,7 +760,7 @@ export default {
   'settings.piDefault': 'valeur par défaut de pi',
   'settings.systemUsage': 'Afficher l’utilisation du CPU et de la mémoire',
   'settings.systemUsageHint':
-    'Sous la zone de message, pour la machine sur laquelle la session s’exécute. Mise à jour toutes les 2 secondes.',
+    'Sous la zone de message pour la machine sur laquelle la session s’exécute, et dans la palette de recherche et le menu des machines pour chaque machine. Mise à jour toutes les 2 secondes.',
   'settings.touchFocus': 'Activer le champ de message sur téléphones et tablettes',
   'settings.touchFocusHint':
     'Y place le curseur à l’ouverture d’une session. Le clavier peut alors masquer la discussion.',
@@ -1129,6 +1158,14 @@ export default {
   'machines.updateResult.not_started': 'Non mis à jour, car une machine précédente a échoué.',
   'machines.updateLost':
     'Ce pi-web n’est pas revenu. Démarrez-le sur sa machine, puis rechargez la page.',
+
+  // ── Notifications of the device ──
+  // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
+  // always 2 or more; {machine} is a computer's name.
+  'notification.responseOne': 'Réponse prête',
+  'notification.responseMany': '{count} réponses prêtes',
+  'notification.responseOnMachineOne': 'Réponse prête sur {machine}',
+  'notification.responseOnMachineMany': '{count} réponses prêtes sur {machine}',
 
   // ── Not found (404) ──
   'notFound.heading': 'Cette page s’est égarée',
