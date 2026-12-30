@@ -3,6 +3,7 @@
 package app
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -122,7 +123,7 @@ const packageJSON = "npm/node_modules/@ygncode/pi-web/package.json"
 func TestCheckedUpdate(t *testing.T) {
 	for name, source := range map[string]string{
 		"of the pi package":                   "npm:@ygncode/pi-web@beta",
-		"of a pinned pi package":              "npm:@ygncode/pi-web@1.2.2",
+		"that follows latest":                 "npm:@ygncode/pi-web",
 		"of a program without the pi package": "",
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -137,7 +138,7 @@ func TestCheckedUpdate(t *testing.T) {
 			if !strings.Contains(after[packageJSON], "1.2.3") {
 				t.Errorf("package is %q", after[packageJSON])
 			}
-			if !strings.Contains(after["settings.json"], `"npm:@ygncode/pi-web@beta"`) || strings.Contains(after["settings.json"], "1.2.2") {
+			if !strings.Contains(after["settings.json"], cmp.Or(source, "npm:@ygncode/pi-web@beta")+`"`) {
 				t.Errorf("settings are %s", after["settings.json"])
 			}
 			if after["pi-web-version"] != "v1.2.3\n" || after["bin/pi-web-ctl"] != "new-ctl\n" {
@@ -187,7 +188,7 @@ func TestCheckedUpdateThatFailsChangesNothing(t *testing.T) {
 		"another program than the package":  {env: map[string]string{"VERSION": "1.2.4"}, wantErr: `reports "v1.2.3"`},
 		"the user denied its installer":     {denied: true, wantErr: "denies"},
 	} {
-		for _, source := range []string{"npm:@ygncode/pi-web@1.2.2", ""} {
+		for _, source := range []string{"npm:@ygncode/pi-web@beta", ""} {
 			t.Run(name+" "+source, func(t *testing.T) {
 				box := newUpdateBox(t, source)
 				for key, value := range tc.env {
@@ -239,11 +240,18 @@ func (b updateBox) recoveries(t *testing.T) []string {
 	return found
 }
 
-var exchangeSteps = []string{"begin", "package", "package-lock.json", "package.json", "settings.json", "program"}
+// The settings change only for a computer that gets the package for the first time.
+func exchangeSteps(source string) []string {
+	steps := []string{"begin", "moved", "package", "package-lock.json", "package.json"}
+	if source == "" {
+		steps = append(steps, "settings.json")
+	}
+	return append(steps, "program")
+}
 
 func TestAnExchangeThatFailsGoesBack(t *testing.T) {
-	for _, source := range []string{"npm:@ygncode/pi-web@1.2.2", ""} {
-		for _, failing := range exchangeSteps {
+	for _, source := range []string{"npm:@ygncode/pi-web@beta", ""} {
+		for _, failing := range exchangeSteps(source) {
 			t.Run(failing+" "+source, func(t *testing.T) {
 				box := newUpdateBox(t, source)
 				before := box.state(t)
@@ -313,7 +321,7 @@ func TestPiNeverFindsItsPackageMissing(t *testing.T) {
 
 func TestPiWaitsForItsSettingsDuringAnExchange(t *testing.T) {
 	for _, fails := range []bool{false, true} {
-		for _, source := range []string{"npm:@ygncode/pi-web@1.2.2", ""} {
+		for _, source := range []string{"npm:@ygncode/pi-web@beta", ""} {
 			box := newUpdateBox(t, source)
 			lock := filepath.Join(box.agent, "settings.json.lock")
 			update := box.prepare(t)
@@ -332,7 +340,7 @@ func TestPiWaitsForItsSettingsDuringAnExchange(t *testing.T) {
 			if err := update.exchange(); (err != nil) != fails {
 				t.Fatal(err)
 			}
-			if !slices.Equal(steps, exchangeSteps) {
+			if !slices.Equal(steps, exchangeSteps(source)) {
 				t.Errorf("steps are %v", steps)
 			}
 			if _, err := os.Stat(lock); err == nil {
@@ -343,7 +351,7 @@ func TestPiWaitsForItsSettingsDuringAnExchange(t *testing.T) {
 }
 
 func TestWhenGoingBackFailsTheOldFilesAreKept(t *testing.T) {
-	box := newUpdateBox(t, "npm:@ygncode/pi-web@1.2.2")
+	box := newUpdateBox(t, "npm:@ygncode/pi-web@beta")
 	update := box.prepare(t)
 	lock := filepath.Join(box.agent, "npm", "package-lock.json")
 	update.atStep = func(step string) error {
@@ -366,10 +374,10 @@ func TestWhenGoingBackFailsTheOldFilesAreKept(t *testing.T) {
 	}
 	// The other steps went back all the same.
 	after := box.state(t)
-	if got := programVersion(t.Context(), box.program); got != "v1.2.2" || !strings.Contains(after[packageJSON], "1.2.2") || !strings.Contains(after["settings.json"], "1.2.2") {
+	if got := programVersion(t.Context(), box.program); got != "v1.2.2" || !strings.Contains(after[packageJSON], "1.2.2") {
 		t.Errorf("program %s, package %s, settings %s", got, after[packageJSON], after["settings.json"])
 	}
-	for _, name := range []string{"package-lock.json", "package.json", "settings.json", "program"} {
+	for _, name := range []string{"package-lock.json", "package.json", "program"} {
 		if content, err := os.ReadFile(filepath.Join(kept[0], name)); err != nil || !strings.Contains(string(content), "1.2.2") {
 			t.Errorf("kept %s is %q, %v", name, content, err)
 		}
@@ -388,7 +396,7 @@ func TestWhenGoingBackFailsTheOldFilesAreKept(t *testing.T) {
 }
 
 func TestAPackageThatWasExchangedMeanwhileIsNotTouched(t *testing.T) {
-	box := newUpdateBox(t, "npm:@ygncode/pi-web@1.2.2")
+	box := newUpdateBox(t, "npm:@ygncode/pi-web@beta")
 	update := box.prepare(t)
 	folder := packageFolder(filepath.Join(box.agent, "npm"))
 	update.atStep = func(step string) error {
@@ -482,6 +490,150 @@ func TestABrokenPackageIsReplacedAndComesBack(t *testing.T) {
 		} else if got := packageVersion(filepath.Join(box.agent, "npm")); got != "1.2.3" {
 			t.Errorf("package is %q", got)
 		}
+	}
+}
+
+func TestAPinnedPackageIsRefused(t *testing.T) {
+	box := newUpdateBox(t, "npm:@ygncode/pi-web@1.2.2")
+	before := box.state(t)
+	if err := installChecked(t.Context(), box.program); err == nil || !strings.Contains(err.Error(), "/pi-web update") {
+		t.Fatalf("err = %v", err)
+	}
+	box.isAsBefore(t, before)
+	if calls, _ := os.ReadFile(box.log); len(calls) > 0 {
+		t.Errorf("asked npm all the same: %s", calls)
+	}
+
+	// Pinned while the update was prepared.
+	box = newUpdateBox(t, "npm:@ygncode/pi-web@beta")
+	update := box.prepare(t)
+	settings := filepath.Join(box.agent, "settings.json")
+	if err := os.WriteFile(settings, []byte(`{"packages":["npm:@ygncode/pi-web@1.2.2"]}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := update.exchange(); err == nil || !strings.Contains(err.Error(), "/pi-web update") {
+		t.Fatalf("err = %v", err)
+	}
+	if got := packageVersion(filepath.Join(box.agent, "npm")); got != "1.2.2" {
+		t.Errorf("package is %s", got)
+	}
+}
+
+func TestALinkToNothingIsRefusedAndStays(t *testing.T) {
+	for _, name := range []string{"npm/package.json", "npm/package-lock.json", "settings.json"} {
+		for _, during := range []bool{false, true} {
+			t.Run(fmt.Sprintf("%s during=%v", name, during), func(t *testing.T) {
+				box := newUpdateBox(t, "")
+				path := filepath.Join(box.agent, filepath.FromSlash(name))
+				link := func() {
+					_ = os.MkdirAll(filepath.Dir(path), 0o755)
+					_ = os.Remove(path)
+					if err := os.Symlink("nowhere", path); err != nil {
+						t.Fatal(err)
+					}
+				}
+				var err error
+				if during {
+					update := box.prepare(t)
+					link()
+					err = update.exchange()
+				} else {
+					link()
+					err = installChecked(t.Context(), box.program)
+				}
+				if err == nil || !strings.Contains(err.Error(), "does not exist") {
+					t.Fatalf("err = %v", err)
+				}
+				if target, err := os.Readlink(path); err != nil || target != "nowhere" {
+					t.Errorf("the link is %q, %v", target, err)
+				}
+				if packageVersion(filepath.Join(box.agent, "npm")) != "" || programVersion(t.Context(), box.program) != "v1.2.2" {
+					t.Error("something was installed")
+				}
+			})
+		}
+	}
+}
+
+func TestALinkedProgramComesBackAsALink(t *testing.T) {
+	box := newUpdateBox(t, "npm:@ygncode/pi-web@beta")
+	target := box.program + "-real"
+	if err := errors.Join(os.Rename(box.program, target), os.Symlink(target, box.program)); err != nil {
+		t.Fatal(err)
+	}
+	update := box.prepare(t)
+	update.atStep = func(step string) error {
+		if step == "program" {
+			return errors.New("broken here")
+		}
+		return nil
+	}
+	if err := update.exchange(); err == nil {
+		t.Fatal("no error")
+	}
+	if got, err := os.Readlink(box.program); err != nil || got != target || programVersion(t.Context(), box.program) != "v1.2.2" {
+		t.Errorf("the program is a link to %q, %v", got, err)
+	}
+}
+
+func TestAnEditOfTheNewFilesIsNotLost(t *testing.T) {
+	for name, tc := range map[string]struct{ file, kept string }{
+		"in the package":      {packageJSON, "packages/node_modules/@ygncode/pi-web/package.json"},
+		"deep in the package": {"npm/node_modules/@ygncode/pi-web/scripts/mine", "packages/node_modules/@ygncode/pi-web/scripts/mine"},
+		"of the program":      {"bin/pi-web", ""},
+	} {
+		t.Run(name, func(t *testing.T) {
+			box := newUpdateBox(t, "npm:@ygncode/pi-web@beta")
+			update := box.prepare(t)
+			file := filepath.Join(box.agent, filepath.FromSlash(tc.file))
+			update.atStep = func(step string) error {
+				if step != "program" {
+					return nil
+				}
+				if err := os.WriteFile(file, []byte("an edit"), 0o644); err != nil {
+					t.Fatal(err)
+				}
+				return errors.New("broken here")
+			}
+			err := update.exchange()
+			kept := box.recoveries(t)
+			if err == nil || len(kept) != 1 || !strings.Contains(err.Error(), kept[0]) {
+				t.Fatalf("err = %v, kept %v", err, kept)
+			}
+			at := file // a changed program is left in place
+			if tc.kept != "" {
+				at = filepath.Join(kept[0], filepath.FromSlash(tc.kept))
+			}
+			if got, err := os.ReadFile(at); err != nil || string(got) != "an edit" {
+				t.Errorf("the edit is %q, %v", got, err)
+			}
+			if got := packageVersion(filepath.Join(box.agent, "npm")); got != "1.2.2" {
+				t.Errorf("package is %q", got)
+			}
+			if got := programVersion(t.Context(), filepath.Join(kept[0], "program")); got != "v1.2.2" {
+				t.Errorf("the kept program is %q", got)
+			}
+		})
+	}
+}
+
+// Right after the move, before anything about the new folder is known.
+func TestWhenTheMovedPackageVanishesTheOldOneIsKept(t *testing.T) {
+	box := newUpdateBox(t, "npm:@ygncode/pi-web@beta")
+	update := box.prepare(t)
+	update.atStep = func(step string) error {
+		if step == "moved" {
+			return os.RemoveAll(packageFolder(filepath.Join(box.agent, "npm")))
+		}
+		return nil
+	}
+	err := update.exchange()
+	kept := box.recoveries(t)
+	if err == nil || len(kept) != 1 || !strings.Contains(err.Error(), kept[0]) {
+		t.Fatalf("err = %v, kept %v", err, kept)
+	}
+	if got := packageVersion(filepath.Join(kept[0], "packages")); got != "1.2.2" {
+		t.Errorf("the kept package is %q", got)
 	}
 }
 

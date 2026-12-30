@@ -3,9 +3,11 @@ package app
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"encoding/base64"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"os"
 	"os/exec"
@@ -43,6 +45,8 @@ type preparedUpdate struct {
 	// exchanged only on one file system. Neither pi nor npm looks into it.
 	dir    string
 	before installedPackage
+	// checked is what the checked package folder holds, see treeSum.
+	checked string
 	// atStep is for tests, which make a step fail or change something there.
 	atStep func(step string) error
 }
@@ -121,7 +125,15 @@ func prepareUpdate(ctx context.Context, program string) (update *preparedUpdate,
 	if u.before.folder != nil && !u.before.folder.IsDir() {
 		return nil, fmt.Errorf("%s is a link, not an installed package; update it the way it was made", packageFolder(npmRoot))
 	}
-	if err := u.canExchange(); err != nil {
+	// Now, and again when it counts: no download for what is refused in the end.
+	settings, err := readIfThere(piSettingsPath())
+	if err != nil {
+		return nil, err
+	}
+	if _, err := server.WithPiPackage(settings, provenance.Package, installPackage); err != nil {
+		return nil, err
+	}
+	if err := errors.Join(canExchange(npmRoot), canExchange(filepath.Dir(program))); err != nil {
 		return nil, err
 	}
 	for _, folder := range []string{u.staged(), filepath.Join(dir, "home")} {
@@ -220,15 +232,20 @@ func (u *preparedUpdate) installed() (found installedPackage, err error) {
 }
 
 // canExchange tries it before anything is downloaded.
-func (u *preparedUpdate) canExchange() error {
-	a, b := filepath.Join(u.dir, "try-a"), filepath.Join(u.dir, "try-b")
+func canExchange(folder string) error {
+	dir, err := os.MkdirTemp(folder, preparingPrefix+"try-")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(dir)
+	a, b := filepath.Join(dir, "a"), filepath.Join(dir, "b")
 	if err := errors.Join(os.Mkdir(a, 0o700), os.Mkdir(b, 0o700)); err != nil {
 		return err
 	}
 	if err := exchangePaths(a, b); err != nil {
-		return fmt.Errorf("the file system of %s cannot exchange two folders in one step (%w); update with /pi-web update in pi", u.npmRoot, err)
+		return fmt.Errorf("the file system of %s cannot exchange two files in one step (%w); update with /pi-web update in pi", folder, err)
 	}
-	return errors.Join(os.Remove(a), os.Remove(b))
+	return nil
 }
 
 // exchange puts the prepared update in place, or everything back as it was. pi
@@ -262,12 +279,21 @@ func (u *preparedUpdate) exchange() (err error) {
 		return err
 	}
 	ignore := filepath.Join(u.npmRoot, ".gitignore")
-	if !fileExists(ignore) {
+	if _, err := os.Lstat(ignore); errors.Is(err, fs.ErrNotExist) {
 		if err := os.WriteFile(ignore, []byte("*\n!.gitignore\n"), 0o644); err != nil {
 			return err
 		}
 	}
+	if u.checked, err = treeSum(packageFolder(u.staged())); err != nil {
+		return err
+	}
 	if goneBack, err = u.commit(staged); err != nil {
+		// The new package was in place for a moment. If somebody wrote into it, that
+		// is the only copy.
+		if sum, sumErr := treeSum(packageFolder(u.staged())); goneBack && (sumErr != nil || sum != u.checked) {
+			goneBack = false
+			err = fmt.Errorf("%w. Everything is as before, but something wrote into the new package meanwhile; it is kept in %s", err, u.dir)
+		}
 		return err
 	}
 
@@ -319,10 +345,6 @@ func (u *preparedUpdate) commit(staged string) (goneBack bool, err error) {
 		return u.atStep(name)
 	}
 
-	newProgram, err := os.Stat(staged)
-	if err != nil {
-		return true, err
-	}
 	if err := step("begin"); err != nil {
 		return true, err
 	}
@@ -365,11 +387,35 @@ func (u *preparedUpdate) commit(staged string) (goneBack bool, err error) {
 		}
 	}
 
-	back, err := u.exchangePackage()
-	if err != nil {
+	live, checkedFolder := packageFolder(u.npmRoot), packageFolder(u.staged())
+	move := exchangePaths
+	if now.folder == nil {
+		// Fails if there is one by now.
+		move = os.Rename
+		if err := os.MkdirAll(filepath.Dir(live), 0o755); err != nil {
+			return true, err
+		}
+	}
+	if err := move(checkedFolder, live); err != nil {
 		return true, err
 	}
-	undo = append(undo, back)
+	// Before anything else can fail: the old package is in the recovery folder now.
+	var placed os.FileInfo
+	undo = append(undo, func() error {
+		if placed != nil {
+			if current, err := os.Lstat(live); err != nil || !untouched(current, placed) {
+				return changedMeanwhile(live)
+			}
+		}
+		return move(live, checkedFolder)
+	})
+	if err := step("moved"); err != nil {
+		return true, err
+	}
+	// After the move, which can change the time of a folder.
+	if placed, err = os.Lstat(live); err != nil {
+		return true, err
+	}
 	if err := step("package"); err != nil {
 		return true, err
 	}
@@ -396,14 +442,15 @@ func (u *preparedUpdate) commit(staged string) (goneBack bool, err error) {
 	// npm's note of what is in the folder. Without it npm looks for itself.
 	_ = os.Remove(filepath.Join(u.npmRoot, "node_modules", ".package-lock.json"))
 
-	if err := os.Rename(staged, u.program); err != nil {
+	// Exchanged too, so that going back also brings back a link.
+	if err := exchangePaths(staged, u.program); err != nil {
 		return true, err
 	}
 	undo = append(undo, func() error {
-		if current, err := os.Stat(u.program); err != nil || !untouched(current, newProgram) {
+		if same, err := sameFiles(u.program, u.newProgram()); err != nil || !same {
 			return changedMeanwhile(u.program)
 		}
-		return replaceFile(u.oldProgram(), u.program, 0o755)
+		return exchangePaths(staged, u.program)
 	})
 	if err := step("program"); err != nil {
 		return true, err
@@ -412,32 +459,49 @@ func (u *preparedUpdate) commit(staged string) (goneBack bool, err error) {
 	return true, nil
 }
 
-// exchangePackage puts the checked folder in the place of the installed one,
-// which is then in the recovery folder.
-func (u *preparedUpdate) exchangePackage() (back func() error, err error) {
-	live, staged := packageFolder(u.npmRoot), packageFolder(u.staged())
-	move := exchangePaths
-	if u.before.folder == nil {
-		// Fails if there is one by now.
-		move = os.Rename
-		if err := os.MkdirAll(filepath.Dir(live), 0o755); err != nil {
-			return nil, err
+// treeSum changes with every name, mode and content in a folder.
+func treeSum(folder string) (string, error) {
+	sum := sha256.New()
+	err := filepath.WalkDir(folder, func(path string, entry fs.DirEntry, err error) error {
+		if err != nil {
+			return err
 		}
-	}
-	if err := move(staged, live); err != nil {
-		return nil, err
-	}
-	// After the move, which can change the time of a folder.
-	checked, err := os.Lstat(live)
-	if err != nil {
-		return nil, errors.Join(err, move(live, staged))
-	}
-	return func() error {
-		if current, err := os.Lstat(live); err != nil || !untouched(current, checked) {
-			return changedMeanwhile(live)
+		info, err := entry.Info()
+		if err != nil {
+			return err
 		}
-		return move(live, staged)
-	}, nil
+		name, err := filepath.Rel(folder, path)
+		if err != nil {
+			return err
+		}
+		size := int64(0)
+		if info.Mode().IsRegular() {
+			size = info.Size()
+		}
+		fmt.Fprintf(sum, "%q %v %d\n", name, info.Mode(), size)
+		switch {
+		case info.Mode().IsRegular():
+			file, err := os.Open(path)
+			if err != nil {
+				return err
+			}
+			defer file.Close()
+			_, err = io.Copy(sum, file)
+			return err
+		case info.Mode()&fs.ModeSymlink != 0:
+			target, err := os.Readlink(path)
+			fmt.Fprintf(sum, "%q", target)
+			return err
+		}
+		return nil
+	})
+	return string(sum.Sum(nil)), err
+}
+
+func sameFiles(a, b string) (bool, error) {
+	contentA, errA := os.ReadFile(a)
+	contentB, errB := os.ReadFile(b)
+	return bytes.Equal(contentA, contentB), errors.Join(errA, errB)
 }
 
 func changedMeanwhile(path string) error {
@@ -476,9 +540,14 @@ func writeWhole(path string, content []byte, mode os.FileMode) error {
 	return os.Rename(staged, path)
 }
 
+// readIfThere returns nil for a file that is not there. A link to nothing is an
+// error: writing would replace the link, and going back would remove it.
 func readIfThere(path string) ([]byte, error) {
 	content, err := os.ReadFile(path)
 	if errors.Is(err, fs.ErrNotExist) {
+		if _, err := os.Lstat(path); err == nil {
+			return nil, fmt.Errorf("%s is a link to a file that does not exist", path)
+		}
 		return nil, nil
 	}
 	if content == nil && err == nil {

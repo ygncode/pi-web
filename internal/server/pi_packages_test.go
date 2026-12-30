@@ -11,13 +11,19 @@ func TestWithPiPackage(t *testing.T) {
 	const name, beta = "@ygncode/pi-web", "npm:@ygncode/pi-web@beta"
 	const added = "{\n  \"packages\": [\n    \"npm:@ygncode/pi-web@beta\"\n  ]\n}\n"
 	for title, tc := range map[string]struct{ before, after string }{
-		"a pinned entry follows the channel": {
-			`{"theme":"a<b","packages":["../x","npm:@ygncode/pi-web@0.0.1-beta.52","npm:other"],"last":1}`,
-			"{\n  \"theme\": \"a<b\",\n  \"packages\": [\n    \"../x\",\n    \"npm:@ygncode/pi-web@beta\",\n    \"npm:other\"\n  ],\n  \"last\": 1\n}\n",
-		},
-		"filters of the user stay": {
+		"a channel, and what the user set for it": {
 			`{"packages":[{"source":"npm:@ygncode/pi-web","extensions":["!x"]}]}`,
-			"{\n  \"packages\": [\n    {\n      \"source\": \"npm:@ygncode/pi-web@beta\",\n      \"extensions\": [\n        \"!x\"\n      ]\n    }\n  ]\n}\n",
+			`{"packages":[{"source":"npm:@ygncode/pi-web","extensions":["!x"]}]}`,
+		},
+		"latest":              {`{"packages":["npm:@ygncode/pi-web@latest"]}`, `{"packages":["npm:@ygncode/pi-web@latest"]}`},
+		"a version":           {`{"packages":["npm:@ygncode/pi-web@0.0.1-beta.52"]}`, ""},
+		"a range":             {`{"packages":["npm:@ygncode/pi-web@^0.0.1-beta.52"]}`, ""},
+		"any version":         {`{"packages":["npm:@ygncode/pi-web@*"]}`, ""},
+		"a version, filtered": {`{"packages":[{"source":"npm:@ygncode/pi-web@0.0.1-beta.52","skills":[]}]}`, ""},
+		"twice, one version":  {`{"packages":["npm:@ygncode/pi-web@beta","npm:@ygncode/pi-web@1.0.0"]}`, ""},
+		"others stay": {
+			`{"theme":"a<b","packages":["../x","npm:other@1"],"last":1}`,
+			"{\n  \"theme\": \"a<b\",\n  \"packages\": [\n    \"../x\",\n    \"npm:other@1\",\n    \"npm:@ygncode/pi-web@beta\"\n  ],\n  \"last\": 1\n}\n",
 		},
 		"no entry":      {`{}`, added},
 		"no file":       {"", added},

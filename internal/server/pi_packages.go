@@ -14,8 +14,11 @@ import (
 func LockPiSettings(path string) (unlock func(), err error) { return lockPiFile(path) }
 
 // WithPiPackage returns pi's settings with source, such as
-// "npm:@ygncode/pi-web@beta", as the entry of the npm package name. As
-// `pi install` does, it keeps what else the user set for the package.
+// "npm:@ygncode/pi-web@beta", added when they have no entry for the npm package
+// name. An entry that follows a channel stays as it is.
+//
+// An entry with a version is an error. A pi that read it before the package
+// changed would put that version back, and it reads long before it looks.
 func WithPiPackage(settings []byte, name, source string) ([]byte, error) {
 	root, err := parseOrEmpty(settings)
 	if err != nil {
@@ -27,24 +30,23 @@ func WithPiPackage(settings []byte, name, source string) ([]byte, error) {
 			return nil, fmt.Errorf("packages in pi's settings is not a list: %w", err)
 		}
 	}
-	at := slices.IndexFunc(entries, func(entry json.RawMessage) bool {
-		found := piPackageSource(entry)
-		return found == "npm:"+name || strings.HasPrefix(found, "npm:"+name+"@")
-	})
-	switch {
-	case at < 0:
-		entries = append(entries, marshalJSONNoEscape(source))
-	case piPackageSource(entries[at]) == source:
-		return settings, nil
-	default:
-		if entry, err := parseOrderedJSON(entries[at]); err == nil {
-			entry.setValue("source", source)
-			entries[at] = entry.encode()
-		} else {
-			entries[at] = marshalJSONNoEscape(source)
+	found := false
+	for _, entry := range entries {
+		spec, isNpm := strings.CutPrefix(piPackageSource(entry), "npm:")
+		version, isPackage := strings.CutPrefix(strings.TrimSpace(spec), name)
+		if !isNpm || !isPackage || version != "" && version[0] != '@' {
+			continue
 		}
+		if version != "" && version != "@beta" && version != "@latest" {
+			return nil, fmt.Errorf("pi's settings keep %s at %s; to follow new versions again, run /pi-web update in pi on this computer",
+				name, strings.TrimPrefix(version, "@"))
+		}
+		found = true
 	}
-	root.setValue("packages", entries)
+	if found {
+		return settings, nil
+	}
+	root.setValue("packages", append(entries, marshalJSONNoEscape(source)))
 	return root.indented()
 }
 
