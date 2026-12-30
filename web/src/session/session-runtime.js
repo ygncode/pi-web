@@ -18,7 +18,6 @@ export const sessionRuntime = {
   // Owned by <SessionTree>, which lives as long as the layout.
   sidebar: null, // { showOutline }
   activity: null, // ActivityView { lineOf, reveal, ... }
-  followScroll: null, // { leaveBottom }
   commands: null, // LiveCommands { apply, add, settle }
   toggleState: null, // toggle controller { applyToNode, toggleThinking, ... }
 };
@@ -29,6 +28,5 @@ export function resetSessionRuntime() {
   sessionRuntime.rightSidebar = null;
   sessionRuntime.activity = null;
   sessionRuntime.commands = null;
-  sessionRuntime.followScroll = null;
   sessionRuntime.toggleState = null;
 }

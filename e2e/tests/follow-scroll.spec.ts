@@ -1,10 +1,8 @@
 import type { Page, TestInfo } from "@playwright/test";
 import { releaseRun } from "../lib/chat";
-import { fakeVisualViewport, setVisualViewport } from "../lib/keyboard";
 import { sendMessage } from "../lib/machines";
 import { test, expect, collapseScratchpad, isMobileLayout } from "../lib/test";
 import {
-  appendEntry,
   assistantTextEntry,
   buildSession,
   realWorkingDir,
@@ -207,9 +205,7 @@ test.describe("follow scroll", () => {
   });
 });
 
-// Only the user ends the following: with a finger, the wheel, a key or the scroll bar.
-// The page also moves by itself, when what is on it changes its height.
-test.describe("following a reply while the page moves by itself", () => {
+test.describe("the reply after sending", () => {
   const fromBottom = (page: Page) =>
     page.locator("#content").evaluate((c) => Math.round(c.scrollHeight - c.scrollTop - c.clientHeight));
 
@@ -228,50 +224,44 @@ test.describe("following a reply while the page moves by itself", () => {
     return { name, id, lastId: last.id };
   }
 
-  test("a sent message that gives way to the saved one and the reply", async ({ page, sessionsDir }, testInfo) => {
-    const { name, lastId } = await openAtEnd(page, sessionsDir, testInfo);
-    // What Safari does with it: the page gets shorter, so the browser moves it up, and
-    // longer again before the page hears of that. Real sending only does it sometimes.
-    await page.evaluate(async () => {
-      const content = document.getElementById("content")!;
-      const block = (height: number) => {
-        const element = document.createElement("div");
-        element.style.cssText = `height: ${height}px; flex: none`;
-        document.getElementById("messages")!.append(element);
-        return element;
+  test("text that grows is followed after the line Working… has gone", async ({ page, sessionsDir }, testInfo) => {
+    await page.addInitScript(() => {
+      const sources: EventSource[] = ((window as any).__sources = []);
+      window.EventSource = class extends EventSource {
+        constructor(url: string | URL, init?: EventSourceInit) {
+          super(url, init);
+          sources.push(this);
+        }
       };
-      const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
-      const sent = block(200);
-      content.scrollTop = content.scrollHeight;
-      await frame();
-      await frame();
-      sent.remove();
-      void content.scrollTop;
-      block(500);
-      await frame();
-      await frame();
     });
-    const answer = assistantTextEntry(lastId, "The reply goes on.");
-    appendEntry(sessionsDir, name, answer.entry);
-    await expect(page.locator(`#entry-${answer.id}`)).toBeAttached();
-    // The block above is still below the answer, so the end of the page tells.
-    await expect.poll(() => fromBottom(page)).toBeLessThan(5);
-    await expect(page.locator(".follow-button")).toHaveCount(0);
-  });
+    const { id } = await openAtEnd(page, sessionsDir, testInfo);
+    await sendMessage(page, "Is it seen? [[slow:held]]");
+    await expect(page.locator("#chat-preview-stream .preview-label")).toBeInViewport({ timeout: 15_000 });
+    // The page's own scroll after sending is over.
+    await page.waitForTimeout(600);
+    expect(await fromBottom(page)).toBeLessThan(5);
 
-  test("the scroll bar still leaves the end after the page has grown", async ({ page, sessionsDir }, testInfo) => {
-    await openAtEnd(page, sessionsDir, testInfo);
-    // Grown without a scroll, then moved without a finger, once.
+    // The first text is finished, which takes the line away, and something else lands
+    // before the browser tells that it moved the page. In real sending that is by chance.
     await page.evaluate(async () => {
-      const element = document.createElement("div");
-      element.style.cssText = "height: 60px; flex: none";
-      document.getElementById("messages")!.append(element);
-      await new Promise((resolve) => setTimeout(resolve, 400));
+      const preview = (content: string, done: boolean) => {
+        const event = new MessageEvent("chat-preview", { data: JSON.stringify({ content, done }) });
+        for (const source of (window as any).__sources) source.dispatchEvent(event);
+      };
       const content = document.getElementById("content")!;
-      content.scrollTop = content.scrollHeight / 2;
+      preview("First.", false);
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      preview("First.", true);
+      void content.scrollTop;
+      const more = document.createElement("div");
+      more.style.cssText = "height: 400px; flex: none";
+      document.getElementById("chat-preview-stream")!.before(more);
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      preview("First.\n\nAnd the rest.", false);
     });
-    await expect(page.locator(".follow-button")).toBeVisible();
-    await expect.poll(() => fromBottom(page)).toBeGreaterThan(500);
+    await expect.poll(() => fromBottom(page)).toBeLessThan(5);
+    await expect(page.getByText("And the rest.")).toBeInViewport();
+    releaseRun(id);
   });
 
   test("messages of several lines, sent one after the other", async ({ page, sessionsDir }, testInfo) => {
@@ -282,50 +272,6 @@ test.describe("following a reply while the page moves by itself", () => {
       await expect(reply).toBeInViewport({ timeout: 15_000 });
       await expect.poll(() => fromBottom(page)).toBeLessThan(5);
       await expect(page.locator(".follow-button")).toHaveCount(0);
-    }
-  });
-
-  test("the keyboard opens and closes", async ({ page, browserName, sessionsDir }, testInfo) => {
-    const isOverlaying = browserName === "webkit";
-    if (isOverlaying) await fakeVisualViewport(page);
-    const { name, lastId } = await openAtEnd(page, sessionsDir, testInfo);
-    const { width, height } = page.viewportSize()!;
-    const less = Math.round(height * 0.6);
-    // iOS lays it over the page; Android makes the page shorter.
-    const setKeyboard = (isOpen: boolean) =>
-      isOverlaying
-        ? setVisualViewport(page, isOpen ? { height: less } : null)
-        : page.setViewportSize({ width, height: isOpen ? less : height });
-    let parentId = lastId;
-    for (const isOpen of [true, false, true]) {
-      await setKeyboard(isOpen);
-      await expect.poll(() => fromBottom(page)).toBeLessThan(5);
-      const answer = assistantTextEntry(parentId, `Keyboard open: ${isOpen}. ${"word ".repeat(200)}`);
-      appendEntry(sessionsDir, name, answer.entry);
-      await expect(page.locator(`#entry-${answer.id}`)).toBeInViewport();
-      await expect.poll(() => fromBottom(page)).toBeLessThan(5);
-      parentId = answer.id;
-    }
-    await expect(page.locator(".follow-button")).toHaveCount(0);
-  });
-
-  test("who scrolled up stays there while a reply grows", async ({ page, sessionsDir }, testInfo) => {
-    const { name, lastId } = await openAtEnd(page, sessionsDir, testInfo);
-    await page.locator("#content").evaluate((content) => {
-      content.dispatchEvent(new Event("touchmove", { bubbles: true }));
-      content.scrollTop -= 400;
-    });
-    await expect(page.locator(".follow-button")).toBeVisible();
-    const top = () => page.locator("#content").evaluate((c) => Math.round(c.scrollTop));
-    const before = await top();
-    let parentId = lastId;
-    for (const text of ["Short.", `Long. ${"word ".repeat(300)}`]) {
-      const answer = assistantTextEntry(parentId, text);
-      appendEntry(sessionsDir, name, answer.entry);
-      await expect(page.locator(`#entry-${answer.id}`)).toBeAttached();
-      await page.waitForTimeout(500);
-      expect(Math.abs((await top()) - before)).toBeLessThan(3);
-      parentId = answer.id;
     }
   });
 });

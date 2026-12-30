@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { JSDOM } from 'jsdom';
 import { createFollowScrollController } from './live-follow.js';
 
@@ -191,116 +191,34 @@ describe('createFollowScrollController', () => {
     controller.dispose();
   });
 
-  describe('when the page moves by itself', () => {
-    beforeEach(() => vi.useFakeTimers());
-    afterEach(() => vi.useRealTimers());
-
-    // #content scrolls: 5000 high, 500 of it on screen.
-    function follow() {
+  describe('withoutOwnMove', () => {
+    function sentAtTheEnd() {
       const page = setup();
-      const { documentImpl, fire } = page;
-      const content = documentImpl.getElementById('content');
-      const size = { scrollHeight: 5000, clientHeight: 500 };
-      for (const name of ['scrollHeight', 'clientHeight'])
-        Object.defineProperty(content, name, { get: () => size[name] });
-      content.scrollTo = vi.fn();
-      const scroll = (top, changes = {}) => {
-        Object.assign(size, changes);
-        content.scrollTop = top;
-        fire('scroll');
-      };
-      scroll(4500);
-      vi.advanceTimersByTime(1000);
-      const button = () => documentImpl.querySelector('.follow-button');
-      return { ...page, content, scroll, button };
+      page.windowImpl.scrollY = 1000; // the end
+      page.fire('scroll');
+      page.controller.extendPreviewFollow();
+      return page;
     }
 
-    it.each([
-      ['a sent message gives way to the saved one and the reply', 4472, { scrollHeight: 5394 }],
-      ['the reply grows before the scroll is told', 4500, { scrollHeight: 5900 }],
-      ['the keyboard opens', 4490, { clientHeight: 250 }],
-      [
-        'the keyboard closes while the reply grows',
-        4300,
-        { scrollHeight: 5600, clientHeight: 700 },
-      ],
-    ])('keeps following: %s', (_name, top, changes) => {
-      const { controller, scroll, button } = follow();
-      scroll(top, changes);
-      expect(controller.isFollowing()).toBe(true);
-      expect(button()).toBeNull();
+    it('a move by the page itself does not count as the user scrolling up', () => {
+      const { documentImpl, windowImpl, fire, controller } = sentAtTheEnd();
+      controller.withoutOwnMove(() => (windowImpl.scrollY = 972));
+      // The reply lands before the scroll is told.
+      Object.defineProperty(documentImpl.body, 'scrollHeight', { value: 2400 });
+      fire('scroll');
+      expect(controller.shouldFollow()).toBe(true);
     });
 
-    it('goes back to the end after a move that was not the user', () => {
-      const { content, scroll } = follow();
-      scroll(4472, { scrollHeight: 5394 });
-      expect(content.scrollTo).toHaveBeenCalledWith({ top: 5394, behavior: 'auto' });
-    });
-
-    it('finishes a scroll to the end that was planned before the page moved', () => {
-      const { controller, content, scroll } = follow();
-      scroll(4472, { scrollHeight: 5394 });
-      controller.scrollAfterLayout(false);
-      expect(content.scrollTo).toHaveBeenCalledWith({ top: 5394, behavior: 'auto' });
-    });
-
-    it.each(['touchmove', 'wheel'])(
-      'a scroll up by %s ends it, also while the reply grows',
-      (type) => {
-        const { controller, content, fire, scroll, button } = follow();
-        fire(type, { target: content });
-        scroll(4300, { scrollHeight: 5200 });
-        expect(controller.isFollowing()).toBe(false);
-        expect(button()).not.toBeNull();
-      },
-    );
-
-    it('the page rolling on after the finger is lifted is still the user', () => {
-      const { controller, content, fire, scroll } = follow();
-      fire('touchmove', { target: content });
-      for (const top of [4490, 4470, 4450]) {
-        vi.advanceTimersByTime(200);
-        scroll(top);
+    it('a scroll by the user just before or after it still counts', () => {
+      for (const when of ['before', 'after']) {
+        const { documentImpl, windowImpl, fire, controller } = sentAtTheEnd();
+        if (when === 'before') windowImpl.scrollY = 940;
+        controller.withoutOwnMove(() => (windowImpl.scrollY -= 28));
+        if (when === 'after') windowImpl.scrollY -= 60;
+        Object.defineProperty(documentImpl.body, 'scrollHeight', { value: 2400 });
+        fire('scroll');
+        expect(controller.shouldFollow(), when).toBe(false);
       }
-      expect(controller.isFollowing()).toBe(true); // still near the end
-      vi.advanceTimersByTime(200);
-      scroll(4300, { scrollHeight: 5300 });
-      expect(controller.isFollowing()).toBe(false);
-    });
-
-    it('following a reply after a touch does not count as the user scrolling', () => {
-      const { controller, content, fire, scroll } = follow();
-      fire('touchmove', { target: content });
-      for (const height of [5100, 5200, 5300, 5400]) {
-        vi.advanceTimersByTime(200);
-        scroll(height - 500, { scrollHeight: height });
-      }
-      scroll(4872, { scrollHeight: 5800 });
-      expect(controller.isFollowing()).toBe(true);
-    });
-
-    it('a finger or a key elsewhere is no scroll of the chat', () => {
-      const { controller, documentImpl, fire, scroll } = follow();
-      const box = documentImpl.body.appendChild(documentImpl.createElement('textarea'));
-      fire('touchmove', { target: box });
-      fire('keydown', { key: ' ', target: box });
-      scroll(4472, { scrollHeight: 5394 });
-      expect(controller.isFollowing()).toBe(true);
-    });
-
-    it('a jump to an older message ends it, also when entries were loaded for it', () => {
-      const { controller, content, scroll } = follow();
-      content.scrollTop = 900;
-      controller.leaveBottom();
-      scroll(900, { scrollHeight: 9000 });
-      expect(controller.isFollowing()).toBe(false);
-      expect(controller.shouldFollow()).toBe(false);
-    });
-
-    it('dragging the scroll bar or a search in the page ends it', () => {
-      const { controller, scroll } = follow();
-      scroll(3000);
-      expect(controller.isFollowing()).toBe(false);
     });
   });
 });
