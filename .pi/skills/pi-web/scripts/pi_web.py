@@ -113,6 +113,7 @@ SETTING_ALIASES = {
     "terminal-live": "pi-web:v1:terminal-live:enabled",
     "system-usage": "pi-web:v1:system-usage:enabled",
     "terminal": "pi-web:v1:terminal:enabled",
+    "files-edit": "pi-web:v1:files:edit",
     "touch-focus": "pi-web:v1:touch-focus:enabled",
     "greetings": "pi-web:v1:greetings:enabled",
 }
@@ -131,6 +132,7 @@ BOOL_SETTING_KEYS = {
     "pi-web:v1:terminal-live:enabled",
     "pi-web:v1:system-usage:enabled",
     "pi-web:v1:terminal:enabled",
+    "pi-web:v1:files:edit",
     "pi-web:v1:touch-focus:enabled",
     "pi-web:v1:greetings:enabled",
 }
@@ -143,6 +145,7 @@ MACHINE_SETTING_KEYS = {
     "pi-web:v1:auto-title:mode",
     "pi-web:v1:auto-title:model",
     "pi-web:v1:terminal-live:enabled",
+    "pi-web:v1:files:edit",
     "pi-web:v1:show-btw-in-index",
     SETTING_ALIASES["explain-model"],
 }

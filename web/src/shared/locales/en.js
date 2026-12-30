@@ -402,6 +402,28 @@ export default {
   'projectFiles.sensitive': 'This file may contain credentials, so its contents are not shown.',
   'projectFiles.modified': 'Modified',
   'projectFiles.conflict': 'Conflict',
+  'projectFiles.edit': 'Edit',
+  'projectFiles.resumeEdit': 'Resume edit',
+  'projectFiles.editorInput': 'File contents',
+  'projectFiles.editUnchanged': 'No unsaved changes',
+  'projectFiles.drafts': 'Unsaved drafts',
+  'projectFiles.unsavedDraft': 'Unsaved draft',
+  'projectFiles.draftRestored': 'Draft restored',
+  'projectFiles.saving': 'Saving…',
+  'projectFiles.editSaved': 'Saved to disk',
+  'projectFiles.changedAfterSave':
+    'This file changed again after saving. Refresh the preview to see it.',
+  'projectFiles.saveError': 'The save could not be confirmed. Your text is still here.',
+  'projectFiles.editTooLarge': 'Files over 1 MiB cannot be saved.',
+  'projectFiles.editUnavailable':
+    'This file can no longer be saved here. You can still copy your draft.',
+  'projectFiles.draftUnavailable':
+    'This browser could not keep your draft. Save or copy your text before leaving.',
+  'projectFiles.editConflict': 'The file changed on disk. Your draft is still here.',
+  'projectFiles.viewDisk': 'View disk version',
+  'projectFiles.overwriteDisk': 'Overwrite disk version',
+  'projectFiles.discardDraft': 'Discard draft',
+  'projectFiles.confirmDiscard': 'Discard your unsaved edits to this file?',
   'sidebar.howArtifactsWork': 'How artifacts work',
   'sidebar.expandPanel': 'Expand panel',
   'sidebar.hidePanel': 'Hide panel',
@@ -736,6 +758,9 @@ export default {
   'settings.terminalLiveHint':
     "When a session is also open in a terminal pi on this machine, show pi-web's answer streaming above its input box. Takes effect the next time the terminal opens the session.",
 
+  'settings.filesEdit': 'Allow editing in Files',
+  'settings.filesEditHint':
+    'Let the Files tab save text files inside session folders on this machine.',
   'settings.groupShared': 'All machines',
   'settings.groupPerMachine': 'Per machine',
   'settings.machineOptions': 'Other machine options',

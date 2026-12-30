@@ -41,7 +41,7 @@ pi-web-ctl session new --machine pirc --project /home/me/app --message TEXT
 - With `--machine all`, `errors` names the machines that did not answer. Tell the user about them. For what is running everywhere, use `project list --machine all`: `runningSessionIds` lists running sessions.
 - `current` does not exist on another machine. `--project` is required there for `session new`, `schedule create`, `notes` and `btw new`: an absolute path on that machine. A quoted `'~/app'` also works for `session new`.
 - Access is one-way: a session on another machine cannot message back to this one. Do not ask it to report here; read it from here with `session status` or `session read`, or use `session send --wait`.
-- Themes, most settings and `server` (except updates, see [Updating pi-web](#updating-pi-web)) belong to this pi-web and refuse `--machine`. A machine has its own `auto-title`, `auto-title-mode`, `auto-title-model`, `explain-model`, `terminal-live` and `show-btw`.
+- Themes, most settings and `server` (except updates, see [Updating pi-web](#updating-pi-web)) belong to this pi-web and refuse `--machine`. A machine has its own `auto-title`, `auto-title-mode`, `auto-title-model`, `explain-model`, `files-edit`, `terminal-live` and `show-btw`.
 
 ```bash
 pi-web-ctl machine test NAME
@@ -149,7 +149,7 @@ pi-web-ctl settings get [NAME]
 pi-web-ctl settings set NAME VALUE    # e.g. theme dark, language ja, auto-title off
 ```
 
-Names: theme, language, font-ui, font-content, font-code, font-ui-size, font-content-size, spinner, layout, home-view (`list` or `session`), notify-on-done, done-sound, auto-title, auto-title-mode, auto-title-model, explain-model, artifacts, artifacts-include, activity (each run of agent work as one line in the chat; while it is on, thinking, tools and tool-outputs have no effect), thinking, tools, tool-outputs, terminal-live, terminal (a shell in the browser, on by default; turning it off ends every open one, so change it only when the user asks), system-usage, touch-focus (on phones and tablets, opening a session focuses the message box, which can open the keyboard; off by default), greetings, show-btw, cat, cat-focus, cat-break, bedtime, wakeup, sleep-min. Booleans take on/off. Changes apply to open pi-web tabs at once. Report the new value.
+Names: theme, language, font-ui, font-content, font-code, font-ui-size, font-content-size, spinner, layout, home-view (`list` or `session`), notify-on-done, done-sound, auto-title, auto-title-mode, auto-title-model, explain-model, artifacts, artifacts-include, activity (each run of agent work as one line in the chat; while it is on, thinking, tools and tool-outputs have no effect), thinking, tools, tool-outputs, terminal-live, terminal (a shell in the browser, on by default; turning it off ends every open one, so change it only when the user asks), files-edit (saving files in the Files tab, on by default; each machine has its own), system-usage, touch-focus (on phones and tablets, opening a session focuses the message box, which can open the keyboard; off by default), greetings, show-btw, cat, cat-focus, cat-break, bedtime, wakeup, sleep-min. Booleans take on/off. Changes apply to open pi-web tabs at once. Report the new value.
 
 ## Default model
 
