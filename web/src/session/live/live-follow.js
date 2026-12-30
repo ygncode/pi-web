@@ -67,6 +67,19 @@ export function createFollowScrollController({
   }
   lastScrollTop = getScrollPosition();
 
+  /**
+   * Runs `change`, which can take something off the page, such as the line "Working…".
+   * At the end of the page Safari then moves it up a little, and if the reply lands
+   * before that is told, it looks like the user scrolling up. Only the move that
+   * `change` made is taken out, so a scroll by the user at the same time still counts.
+   */
+  function withoutOwnMove(change) {
+    const before = getScrollPosition();
+    const result = change();
+    lastScrollTop += getScrollPosition() - before;
+    return result;
+  }
+
   function disableFollowOnUserInteraction(e) {
     if (e.type === 'keydown') {
       const scrollingKeys = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '];
@@ -136,6 +149,7 @@ export function createFollowScrollController({
   scrollToBottom(false, scrollImpls);
 
   return {
+    withoutOwnMove,
     isFollowing: () => following,
     isAtBottom: () => isAtBottom(scrollImpls),
     shouldFollow: () => following || Date.now() < forcePreviewFollowUntil,

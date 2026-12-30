@@ -190,4 +190,35 @@ describe('createFollowScrollController', () => {
     expect(dom.window.scrollTo).toHaveBeenCalledTimes(2);
     controller.dispose();
   });
+
+  describe('withoutOwnMove', () => {
+    function sentAtTheEnd() {
+      const page = setup();
+      page.windowImpl.scrollY = 1000; // the end
+      page.fire('scroll');
+      page.controller.extendPreviewFollow();
+      return page;
+    }
+
+    it('a move by the page itself does not count as the user scrolling up', () => {
+      const { documentImpl, windowImpl, fire, controller } = sentAtTheEnd();
+      controller.withoutOwnMove(() => (windowImpl.scrollY = 972));
+      // The reply lands before the scroll is told.
+      Object.defineProperty(documentImpl.body, 'scrollHeight', { value: 2400 });
+      fire('scroll');
+      expect(controller.shouldFollow()).toBe(true);
+    });
+
+    it('a scroll by the user just before or after it still counts', () => {
+      for (const when of ['before', 'after']) {
+        const { documentImpl, windowImpl, fire, controller } = sentAtTheEnd();
+        if (when === 'before') windowImpl.scrollY = 940;
+        controller.withoutOwnMove(() => (windowImpl.scrollY -= 28));
+        if (when === 'after') windowImpl.scrollY -= 60;
+        Object.defineProperty(documentImpl.body, 'scrollHeight', { value: 2400 });
+        fire('scroll');
+        expect(controller.shouldFollow(), when).toBe(false);
+      }
+    });
+  });
 });

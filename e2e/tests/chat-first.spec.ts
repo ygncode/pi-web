@@ -122,9 +122,12 @@ test("answers that arrive while the rest loads are neither lost nor doubled", as
   await expect(page.locator("#tree-status")).toContainText("/ 152 entries");
   const all = [...ids.slice(-50), first.id, second.id];
   expect(await shownIds(page)).toEqual(all);
-  const inOutline = await page
-    .locator("#tree-container .tree-node")
-    .evaluateAll((nodes) => nodes.map((node) => (node as HTMLElement).dataset.id));
+  // The outline builds its rows in pieces; the line below it tells how many there will be.
+  const rows = page.locator("#tree-container .tree-node");
+  const rowCount = parseInt(await page.locator("#tree-status").innerText(), 10);
+  expect(rowCount).toBeGreaterThanOrEqual(ids.length + 2);
+  await expect(rows).toHaveCount(rowCount);
+  const inOutline = await rows.evaluateAll((nodes) => nodes.map((node) => (node as HTMLElement).dataset.id));
   expect(inOutline.filter((entryId) => entryId && ids.concat(all).includes(entryId))).toEqual([
     ...ids,
     first.id,

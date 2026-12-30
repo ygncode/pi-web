@@ -838,6 +838,7 @@ export default {
   'previews.ask': 'Minta pi menjalankannya',
   'previews.askText': 'Tolong jalankan aplikasi di port {port}.',
   'previews.end': 'Tutup pratinjau',
+  'previews.openPreview': 'Buka pratinjau',
   'previews.grabbing': '{name} terus mengambil alih keyboard, jadi tidak lagi ditampilkan.',
   'previews.showAgain': 'Tampilkan lagi',
   'previews.errorOff': 'Pratinjau dinonaktifkan.',

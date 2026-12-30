@@ -827,6 +827,7 @@ export default {
   'previews.ask': 'ស្នើឱ្យ pi ចាប់ផ្ដើមវា',
   'previews.askText': 'សូមចាប់ផ្ដើមកម្មវិធីនៅលើច្រក {port}។',
   'previews.end': 'បិទការមើលជាមុន',
+  'previews.openPreview': 'បើកការមើលជាមុន',
   'previews.grabbing': '{name} ចេះតែដណ្ដើមប្រើក្ដារចុច ដូច្នេះវាមិនត្រូវបានបង្ហាញទៀតទេ។',
   'previews.showAgain': 'បង្ហាញម្ដងទៀត',
   'previews.errorOff': 'ការមើលជាមុនត្រូវបានបិទ។',

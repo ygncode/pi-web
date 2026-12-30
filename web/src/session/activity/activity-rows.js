@@ -7,6 +7,8 @@ import { TERMINAL_CODES } from '../render/entry-format.js';
 const QUESTION_TOOLS = new Set(['ask_user_question', 'pi_web_ask_user_question', 'ask_question']);
 export const isQuestionTool = (name) => QUESTION_TOOLS.has(name);
 
+export const PREVIEW_TOOL = 'pi_web_show_preview';
+
 const ABORTED = /(^|\n)(Command|Operation) aborted\.?\s*$/;
 
 export function resultText(result) {
@@ -183,6 +185,24 @@ export function buildRows(
   const newestMessageId = path.findLast((entry) =>
     ['user', 'assistant'].includes(entry?.message?.role),
   )?.id;
+  // Apps pi showed since the last message of the user, one button each. They come
+  // after pi's answer.
+  let previews = new Map();
+  const endTurn = () => {
+    for (const preview of previews.values()) rows.push(preview);
+    previews = new Map();
+  };
+  const notePreviews = (entry) => {
+    for (const block of entry.message.content || []) {
+      if (block?.type !== 'toolCall' || block.name !== PREVIEW_TOOL) continue;
+      const result = results.get(resultKey(entry.id, block.id))?.message;
+      if (!result || result.isError) continue;
+      const { port, title = '', path = '/' } = block.arguments || {};
+      const id = `preview:${entry.id}:${block.id}`;
+      previews.delete(port);
+      previews.set(port, { kind: 'preview', id, appPort: port, title, path });
+    }
+  };
   let steps = [];
   const endRun = (isLast = false) => {
     if (steps.length)
@@ -203,11 +223,19 @@ export function buildRows(
     rows.push({ kind: 'entry', id: entry.id, entry });
   };
   for (const entry of path) {
-    if (entry?.type === 'message' && entry.message?.role === 'assistant')
+    if (entry?.type === 'message' && entry.message?.role === 'assistant') {
       assistantRows(entry, results, addStep, addEntry);
-    else if (isVisibleEntry(entry)) addEntry(entry);
+      notePreviews(entry);
+    } else if (isVisibleEntry(entry)) {
+      if (entry.message?.role === 'user') {
+        endRun();
+        endTurn();
+      }
+      addEntry(entry);
+    }
   }
   endRun(true);
+  endTurn();
   return rows;
 }
 
@@ -221,6 +249,7 @@ const sameStep = (a, b) =>
 function sameRow(a, b) {
   if (a?.kind !== b.kind) return false;
   if (a.kind === 'entry') return a.entry === b.entry;
+  if (a.kind === 'preview') return a.title === b.title && a.path === b.path;
   return (
     a.live === b.live &&
     a.steps.length === b.steps.length &&

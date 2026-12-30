@@ -826,6 +826,7 @@ export default {
   'previews.ask': 'Ask pi to start it',
   'previews.askText': 'Start the app on port {port}, please.',
   'previews.end': 'Close preview',
+  'previews.openPreview': 'Open preview',
   'previews.grabbing': '{name} kept taking the keyboard, so it is no longer shown.',
   'previews.showAgain': 'Show again',
   'previews.errorOff': 'Previews are turned off.',
