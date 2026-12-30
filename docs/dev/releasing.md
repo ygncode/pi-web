@@ -47,11 +47,19 @@ pi-web asks npm for updates, so nobody is offered the new version yet, and `pi i
 2. **A passing problem**, such as the network: choose "Re-run failed jobs" in the same run. It uses the programs that were already built, which GitHub keeps for 90 days. Do not re-run all jobs: that builds the programs again and replaces those of the release.
 3. **The files of the release differ from the built ones:** find out who changed them before anything else. Do not publish.
 4. **A mistake in the repository:** a re-run uses the same commit, so fix it and release the next version. Decide whether the GitHub release without a package stays.
-5. If `npm publish` worked and only `npm dist-tag` failed, a re-run fails because the version exists. Set the tag by hand: `npm dist-tag add @ygncode/pi-web@VERSION latest`.
+5. **If `npm publish` worked and only the tag `latest` failed,** a re-run sets it. `scripts/publish-package.sh` compares what npm has already with what was built, and publishes nothing twice. It stops when the files differ, and it never puts a tag of npm back to an older version.
 
-**When only `npm-remote` stops,** computers with `@ygncode/pi-web` have the new version, and those with `@ygncode/pi-remote` stay on theirs. Choose "Re-run failed jobs": it goes on with this job alone.
+## A half release: `@ygncode/pi-web` is out, `@ygncode/pi-remote` is not
 
-## Try the script without a release
+The job `npm-remote` stopped. The notes of the GitHub release then begin with "Not on npm yet", which the job `missing` writes, and takes away once a re-run published it.
+
+- **Nobody's update fails.** Each pi-web asks npm about its own package. A computer with pi-remote goes on with its version and is offered nothing. A hub offers its newest version only to machines with the same package. A hub from before pi-remote does offer it there; the update then says "up to date" and changes nothing.
+- **Nobody changes to the other package.**
+- Choose "Re-run failed jobs". It goes on with `npm-remote` alone.
+
+pi-web goes first on purpose. Most computers have it, and the other way round a fault in the new job would keep the release from all of them.
+
+## Try the scripts without a release
 
 It publishes nothing. In a folder with only the six files of a release:
 
@@ -59,6 +67,7 @@ It publishes nothing. In a folder with only the six files of a release:
 gh release download TAG --dir /tmp/programs
 scripts/write-checksums.sh /tmp/programs TAG
 scripts/build-remote-package.mjs /tmp/pi-remote   # the package @ygncode/pi-remote
+scripts/publish-package.sh /tmp/pi-remote TAG --dry-run
 rm checksums.txt
 ```
 

@@ -60,6 +60,9 @@ type Release struct {
 	// CanRestart is whether a service starts it again after a restart. Older
 	// versions leave it out.
 	CanRestart *bool `json:"canRestart,omitempty"`
+	// Package is the npm package its updates come from. Versions that know only
+	// @ygncode/pi-web leave it out.
+	Package string `json:"package,omitempty"`
 }
 
 // Process identifies a running pi-web and what a restart would stop.
