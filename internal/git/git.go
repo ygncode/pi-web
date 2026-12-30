@@ -10,12 +10,15 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strings"
 	"time"
+
+	"pi-web/internal/ownfiles"
 )
 
 var (
@@ -143,6 +146,10 @@ const (
 	maxUntrackedFileBytes = 256 << 10 // 256 KiB
 )
 
+// notShown stands in for the content of a file with sign-in data. The page looks
+// for this text, see diff-explain.js.
+const notShown = "@@ -0,0 +1 @@\n+[file with sign-in data, not shown]\n"
+
 // RepoRoot returns the top folder of the work tree that dir is in, and whether
 // dir is a folder below it.
 func RepoRoot(dir string) (root string, isSubfolder bool, err error) {
@@ -174,11 +181,24 @@ func WorkingTreeDiff(dir string) (patch string, truncated bool, err error) {
 	if err != nil {
 		return "", false, err
 	}
+	own := ownfiles.Find()
 	var b strings.Builder
 	// Tracked changes vs HEAD, which a repo with no commits yet does not have; the
 	// untracked pass below still surfaces new files.
 	if _, err := run(root, "rev-parse", "--verify", "--quiet", "HEAD"); err == nil {
-		tracked, err := diffRun(root, "diff", "HEAD")
+		// Without renames, so that both names of a file are checked.
+		names, err := diffRun(root, "diff", "--name-only", "--no-renames", "-z", "HEAD")
+		if err != nil {
+			return "", false, err
+		}
+		args := []string{"diff", "HEAD", "--", ":/"}
+		for _, name := range strings.Split(names, "\x00") {
+			if name != "" && own.Private(filepath.Join(root, name), nil) {
+				args = append(args, ":(top,exclude,literal)"+name)
+				fmt.Fprintf(&b, "diff --git a/%[1]s b/%[1]s\n--- a/%[1]s\n+++ b/%[1]s\n"+notShown, name)
+			}
+		}
+		tracked, err := diffRun(root, args...)
 		if err != nil {
 			return "", false, err
 		}
@@ -193,7 +213,7 @@ func WorkingTreeDiff(dir string) (patch string, truncated bool, err error) {
 			if b.Len() >= maxDiffBytes {
 				return b.String(), true, nil
 			}
-			appendUntrackedPatch(&b, root, f)
+			appendUntrackedPatch(&b, root, f, own)
 		}
 	}
 	return b.String(), false, nil
@@ -201,18 +221,30 @@ func WorkingTreeDiff(dir string) (patch string, truncated bool, err error) {
 
 // appendUntrackedPatch writes a synthetic "new file" patch for an untracked
 // file. Directories, symlinks, and unreadable entries are skipped.
-func appendUntrackedPatch(b *strings.Builder, dir, rel string) {
+func appendUntrackedPatch(b *strings.Builder, dir, rel string, own *ownfiles.Places) {
 	full := filepath.Join(dir, rel)
 	info, err := os.Lstat(full)
 	if err != nil || !info.Mode().IsRegular() {
 		return
 	}
 	fmt.Fprintf(b, "diff --git a/%s b/%s\nnew file mode 100644\n", rel, rel)
+	if own.Private(full, info) {
+		fmt.Fprintf(b, "--- /dev/null\n+++ b/%s\n"+notShown, rel)
+		return
+	}
 	if info.Size() > maxUntrackedFileBytes {
 		fmt.Fprintf(b, "--- /dev/null\n+++ b/%s\n@@ -0,0 +1 @@\n+[file too large to display]\n", rel)
 		return
 	}
-	data, err := os.ReadFile(full)
+	file, err := os.Open(full)
+	if err != nil {
+		return
+	}
+	defer file.Close()
+	if opened, err := file.Stat(); err != nil || !os.SameFile(info, opened) {
+		return // replaced since it was checked
+	}
+	data, err := io.ReadAll(file)
 	if err != nil {
 		return
 	}

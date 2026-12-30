@@ -5,7 +5,9 @@ export function diffExcerpt(diff, range) {
   if (
     !diff.deletionLines.length &&
     diff.additionLines.length === 1 &&
-    diff.additionLines[0].trim() === '[file too large to display]'
+    ['[file too large to display]', '[file with sign-in data, not shown]'].includes(
+      diff.additionLines[0].trim(),
+    )
   )
     return null;
   if (range?.side && range.endSide && range.side !== range.endSide) return null;
