@@ -1,11 +1,6 @@
 package sessions
 
-import (
-	"bufio"
-	"encoding/json"
-	"os"
-	"strings"
-)
+import "encoding/json"
 
 // TitleInputs is the subset of a session's state the auto-titler needs to
 // decide whether (and how) to generate a title.
@@ -37,68 +32,80 @@ type TitleInputs struct {
 
 // ReadTitleInputs scans a session JSONL file for the auto-titler's inputs. It
 // mirrors ParseSummary's name precedence (session_info over header) but only
-// collects what titling needs, so it stays cheap on the watcher hot path.
+// collects what titling needs.
 func ReadTitleInputs(path string) (TitleInputs, error) {
-	f, err := os.Open(path)
+	inputs, _, err := parsedTitles{}.update(path)
+	return inputs, err
+}
+
+// parsedTitles is a plain value, like parsedSummary.
+type parsedTitles struct {
+	read readPart
+
+	inputs                      TitleInputs
+	headerName, sessionInfoName string
+	sessionInfoAuto             bool
+}
+
+// update reads what is new in the file, or all of it when it was replaced.
+func (known parsedTitles) update(path string) (TitleInputs, parsedTitles, error) {
+	next, latest := known, known
+	read, ok, err := readNewLines(path, known.read, func(line []byte, isWhole bool) {
+		latest.add(line)
+		if isWhole {
+			next = latest
+		}
+	})
 	if err != nil {
-		return TitleInputs{}, err
+		return TitleInputs{}, parsedTitles{}, err
 	}
-	defer f.Close()
-
-	var out TitleInputs
-	var headerName, sessionInfoName string
-	var sessionInfoAuto bool
-
-	scanner := bufio.NewScanner(f)
-	scanner.Buffer(make([]byte, 64*1024), 256*1024*1024)
-	for scanner.Scan() {
-		line := strings.TrimSpace(scanner.Text())
-		if len(line) == 0 {
-			continue
-		}
-		var raw summaryLine
-		if err := json.Unmarshal([]byte(line), &raw); err != nil {
-			continue
-		}
-		switch raw.Type {
-		case "session":
-			if raw.Name != "" {
-				headerName = raw.Name
-			}
-		case "session_info":
-			if raw.Name != "" {
-				sessionInfoName = raw.Name
-				sessionInfoAuto = raw.AutoTitle
-				if raw.AutoTitle {
-					out.TitledUserMsgCount = out.UserMsgCount
-				}
-			}
-		case "message":
-			if raw.Message == nil || raw.Message.Role != "user" {
-				continue
-			}
-			out.UserMsgCount++
-			text := extractRawText(raw.Message.Content)
-			if out.FirstUserText == "" {
-				out.FirstUserText = text
-			}
-			if text != "" {
-				out.LastUserText = text
-			}
-		}
+	if !ok {
+		return parsedTitles{}.update(path)
 	}
-	if err := scanner.Err(); err != nil {
-		return TitleInputs{}, err
-	}
+	next.read = read
 
+	out := latest.inputs
 	switch {
-	case sessionInfoName != "":
-		out.CurrentName = sessionInfoName
+	case latest.sessionInfoName != "":
+		out.CurrentName = latest.sessionInfoName
 		out.HasExplicitName = true
-		out.AutoTitled = sessionInfoAuto
-	case headerName != "":
-		out.CurrentName = headerName
+		out.AutoTitled = latest.sessionInfoAuto
+	case latest.headerName != "":
+		out.CurrentName = latest.headerName
 		out.HasExplicitName = true
 	}
-	return out, nil
+	return out, next, nil
+}
+
+func (p *parsedTitles) add(line []byte) {
+	var raw summaryLine
+	if err := json.Unmarshal(line, &raw); err != nil {
+		return
+	}
+	switch raw.Type {
+	case "session":
+		if raw.Name != "" {
+			p.headerName = raw.Name
+		}
+	case "session_info":
+		if raw.Name != "" {
+			p.sessionInfoName = raw.Name
+			p.sessionInfoAuto = raw.AutoTitle
+			if raw.AutoTitle {
+				p.inputs.TitledUserMsgCount = p.inputs.UserMsgCount
+			}
+		}
+	case "message":
+		if raw.Message == nil || raw.Message.Role != "user" {
+			return
+		}
+		p.inputs.UserMsgCount++
+		text := extractRawText(raw.Message.Content)
+		if p.inputs.FirstUserText == "" {
+			p.inputs.FirstUserText = text
+		}
+		if text != "" {
+			p.inputs.LastUserText = text
+		}
+	}
 }

@@ -2,6 +2,7 @@ package sessions
 
 import (
 	"bufio"
+	"bytes"
 	"crypto/rand"
 	"encoding/binary"
 	"encoding/json"
@@ -10,6 +11,7 @@ import (
 	"hash/fnv"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -230,10 +232,19 @@ func applySummaryContext(s *SessionSummary, path, fileName, sessionInfoName, hea
 
 	if headerCwd != "" {
 		s.Project = headerCwd
-		if _, err := os.Stat(headerCwd); err != nil {
-			s.ChatAvailable = false
-			s.ChatDisabledReason = chatDisabledMissingCwd
-		}
+		s.checkFolder(headerCwd)
+	}
+}
+
+// checkFolder sets whether chat is possible. The folder can come and go without a
+// change of the session file.
+func (s *SessionSummary) checkFolder(cwd string) {
+	s.ChatAvailable, s.ChatDisabledReason = true, ""
+	if cwd == "" {
+		return
+	}
+	if _, err := os.Stat(cwd); err != nil {
+		s.ChatAvailable, s.ChatDisabledReason = false, chatDisabledMissingCwd
 	}
 }
 
@@ -241,80 +252,95 @@ func applySummaryContext(s *SessionSummary, path, fileName, sessionInfoName, hea
 // index page needs. Lines are discarded after parsing — unlike ParseFile,
 // the full conversation is not retained in memory.
 func ParseSummary(path, dirName, fileName string) (SessionSummary, error) {
-	f, err := os.Open(path)
+	summary, _, err := parsedSummary{}.update(path, dirName, fileName)
+	return summary, err
+}
+
+// parsedSummary is what the read lines of a file add up to. It is a plain value: a
+// copy can be updated while others still use the original.
+type parsedSummary struct {
+	read readPart
+
+	sums                                                  SessionSummary
+	headerName, sessionInfoName, firstUserText, headerCwd string
+}
+
+// update reads what is new in the file, or all of it when it was replaced.
+func (known parsedSummary) update(path, dirName, fileName string) (SessionSummary, parsedSummary, error) {
+	next, latest := known, known
+	read, ok, err := readNewLines(path, known.read, func(line []byte, isWhole bool) {
+		latest.add(line)
+		if isWhole {
+			next = latest
+		}
+	})
 	if err != nil {
-		return SessionSummary{}, err
+		return SessionSummary{}, parsedSummary{}, err
 	}
-	defer f.Close()
+	if !ok {
+		return parsedSummary{}.update(path, dirName, fileName)
+	}
+	next.read = read
 
-	s := newSessionSummary(dirName, fileName)
+	s := latest.sums
+	base := newSessionSummary(dirName, fileName)
+	s.ID, s.Filename, s.Project, s.ChatAvailable = base.ID, base.Filename, base.Project, base.ChatAvailable
+	applySummaryContext(&s, path, fileName, latest.sessionInfoName, latest.headerName, latest.firstUserText, latest.headerCwd)
+	return s, next, nil
+}
 
-	var headerName, sessionInfoName, firstUserText, headerCwd string
-	scanner := bufio.NewScanner(f)
-	scanner.Buffer(make([]byte, scanInitialBufferBytes), maxScanLineBytes)
-	for scanner.Scan() {
-		line := strings.TrimSpace(scanner.Text())
-		if len(line) == 0 {
-			continue
+func (p *parsedSummary) add(line []byte) {
+	var raw summaryLine
+	if err := json.Unmarshal(line, &raw); err != nil {
+		return
+	}
+	s := &p.sums
+	switch raw.Type {
+	case "session":
+		if raw.Name != "" {
+			p.headerName = raw.Name
 		}
-		var raw summaryLine
-		if err := json.Unmarshal([]byte(line), &raw); err != nil {
-			continue
+		if raw.CWD != "" {
+			p.headerCwd = raw.CWD
 		}
-		switch raw.Type {
-		case "session":
-			if raw.Name != "" {
-				headerName = raw.Name
-			}
-			if raw.CWD != "" {
-				headerCwd = raw.CWD
-			}
-			if raw.ID != "" {
-				s.SessionUUID = raw.ID
-			}
-		case "session_info":
-			if raw.Name != "" {
-				sessionInfoName = raw.Name
-			}
-		case "message":
-			if raw.Timestamp != "" {
-				s.LastActivity = raw.Timestamp
-			}
-			if raw.Message == nil {
-				continue
-			}
-			msg := raw.Message
-			s.MessageCount++
-			s.TokenTotal += int(msg.Usage.TotalTokens)
-			s.CostTotal += msg.Usage.Cost.Total
-			if msg.Model != "" {
-				s.Model = msg.Model
-				s.ModelProvider = msg.Provider
-			}
-			if firstUserText == "" && msg.Role == "user" {
-				firstUserText = extractRawText(msg.Content)
-			}
-		case "model_change":
-			if raw.Timestamp != "" {
-				s.LastActivity = raw.Timestamp
-			}
-			if raw.ModelID != "" {
-				s.Model = raw.ModelID
-				s.ModelProvider = raw.Provider
-			}
-		default:
-			if raw.Timestamp != "" {
-				s.LastActivity = raw.Timestamp
-			}
+		if raw.ID != "" {
+			s.SessionUUID = raw.ID
+		}
+	case "session_info":
+		if raw.Name != "" {
+			p.sessionInfoName = raw.Name
+		}
+	case "message":
+		if raw.Timestamp != "" {
+			s.LastActivity = raw.Timestamp
+		}
+		if raw.Message == nil {
+			return
+		}
+		msg := raw.Message
+		s.MessageCount++
+		s.TokenTotal += int(msg.Usage.TotalTokens)
+		s.CostTotal += msg.Usage.Cost.Total
+		if msg.Model != "" {
+			s.Model = msg.Model
+			s.ModelProvider = msg.Provider
+		}
+		if p.firstUserText == "" && msg.Role == "user" {
+			p.firstUserText = extractRawText(msg.Content)
+		}
+	case "model_change":
+		if raw.Timestamp != "" {
+			s.LastActivity = raw.Timestamp
+		}
+		if raw.ModelID != "" {
+			s.Model = raw.ModelID
+			s.ModelProvider = raw.Provider
+		}
+	default:
+		if raw.Timestamp != "" {
+			s.LastActivity = raw.Timestamp
 		}
 	}
-	if err := scanner.Err(); err != nil {
-		return SessionSummary{}, err
-	}
-
-	applySummaryContext(&s, path, fileName, sessionInfoName, headerName, firstUserText, headerCwd)
-
-	return s, nil
 }
 
 // extractRawText pulls plain text from a json.RawMessage content value
@@ -546,109 +572,135 @@ func appendSessionName(path, name string, auto bool, now func() time.Time) error
 // fields and the full Entries slice. This avoids the double-read that would
 // result from calling ParseSummary followed by os.ReadFile.
 func ParseFile(path, dirName, fileName string) (Session, error) {
-	f, err := os.Open(path)
+	return new(parsedSession).update(path, dirName, fileName)
+}
+
+// parsedSession is what the read lines of a file add up to. Unlike parsedSummary it
+// changes in place, so one update at a time. Sessions it returned before stay as they
+// are: entries are only added behind theirs.
+type parsedSession struct {
+	read readPart
+
+	sums                                                  SessionSummary
+	header                                                map[string]any
+	entries                                               []map[string]any
+	prefixHashes                                          []uint64
+	headerName, sessionInfoName, firstUserText, headerCwd string
+	seenHeaders                                           []string
+}
+
+// update reads what is new in the file, or all of it when it was replaced.
+func (p *parsedSession) update(path, dirName, fileName string) (Session, error) {
+	var unfinished []byte
+	read, ok, err := readNewLines(path, p.read, func(line []byte, isWhole bool) {
+		if isWhole {
+			p.add(line)
+		} else {
+			unfinished = bytes.Clone(line)
+		}
+	})
 	if err != nil {
+		*p = parsedSession{}
 		return Session{}, err
 	}
-	defer f.Close()
+	if !ok {
+		*p = parsedSession{}
+		return p.update(path, dirName, fileName)
+	}
+	p.read = read
 
-	s := newSessionSummary(dirName, fileName)
+	// Clipped, so that nobody else writes where the next lines will go.
+	latest := *p
+	latest.entries = slices.Clip(latest.entries)
+	latest.prefixHashes = slices.Clip(latest.prefixHashes)
+	if unfinished != nil {
+		// Shown when it is valid already, but read again next time.
+		latest.add(unfinished)
+	}
+	s := latest.sums
+	base := newSessionSummary(dirName, fileName)
+	s.ID, s.Filename, s.Project, s.ChatAvailable = base.ID, base.Filename, base.Project, base.ChatAvailable
+	applySummaryContext(&s, path, fileName, latest.sessionInfoName, latest.headerName, latest.firstUserText, latest.headerCwd)
+	return Session{SessionSummary: s, Header: latest.header, Entries: latest.entries, PrefixHashes: latest.prefixHashes}, nil
+}
 
-	var entries []map[string]any
-	var prefixHashes []uint64
+func (p *parsedSession) add(line []byte) {
+	var raw map[string]any
+	if err := json.Unmarshal(line, &raw); err != nil {
+		return
+	}
+	if raw["type"] == "session" {
+		if key := sessionHeaderKey(raw); key != "" {
+			if slices.Contains(p.seenHeaders, key) {
+				return
+			}
+			p.seenHeaders = append(slices.Clip(p.seenHeaders), key)
+		}
+	}
 	prefixHash := emptyPrefixHash
-	var header map[string]any
-	var headerName, sessionInfoName, firstUserText, headerCwd string
-	seenSessionHeaders := make(map[string]bool)
-
-	scanner := bufio.NewScanner(f)
-	scanner.Buffer(make([]byte, scanInitialBufferBytes), maxScanLineBytes)
-	for scanner.Scan() {
-		line := strings.TrimSpace(scanner.Text())
-		if line == "" {
-			continue
+	if len(p.prefixHashes) > 0 {
+		prefixHash = p.prefixHashes[len(p.prefixHashes)-1]
+	}
+	p.entries = append(p.entries, raw)
+	p.prefixHashes = append(p.prefixHashes, chainPrefixHash(prefixHash, line))
+	s := &p.sums
+	switch raw["type"] {
+	case "session":
+		p.header = raw
+		if n, _ := raw["name"].(string); n != "" {
+			p.headerName = n
 		}
-		var raw map[string]any
-		if err := json.Unmarshal([]byte(line), &raw); err != nil {
-			continue
+		if cwd, _ := raw["cwd"].(string); cwd != "" {
+			p.headerCwd = cwd
 		}
-		if raw["type"] == "session" {
-			key := sessionHeaderKey(raw)
-			if key != "" && seenSessionHeaders[key] {
-				continue
-			}
-			if key != "" {
-				seenSessionHeaders[key] = true
-			}
+		if sid, _ := raw["id"].(string); sid != "" {
+			s.SessionUUID = sid
 		}
-		entries = append(entries, raw)
-		prefixHash = chainPrefixHash(prefixHash, []byte(line))
-		prefixHashes = append(prefixHashes, prefixHash)
-		switch raw["type"] {
-		case "session":
-			header = raw
-			if n, _ := raw["name"].(string); n != "" {
-				headerName = n
+	case "session_info":
+		if n, _ := raw["name"].(string); n != "" {
+			p.sessionInfoName = n
+		}
+	case "message":
+		if ts, ok := raw["timestamp"].(string); ok {
+			s.LastActivity = ts
+		}
+		msg, ok := raw["message"].(map[string]any)
+		if !ok {
+			return
+		}
+		s.MessageCount++
+		if model, _ := msg["model"].(string); model != "" {
+			s.Model = model
+			s.ModelProvider, _ = msg["provider"].(string)
+		}
+		if usage, ok := msg["usage"].(map[string]any); ok {
+			if t, ok := usage["totalTokens"].(float64); ok {
+				s.TokenTotal += int(t)
 			}
-			if cwd, _ := raw["cwd"].(string); cwd != "" {
-				headerCwd = cwd
-			}
-			if sid, _ := raw["id"].(string); sid != "" {
-				s.SessionUUID = sid
-			}
-		case "session_info":
-			if n, _ := raw["name"].(string); n != "" {
-				sessionInfoName = n
-			}
-		case "message":
-			if ts, ok := raw["timestamp"].(string); ok {
-				s.LastActivity = ts
-			}
-			msg, ok := raw["message"].(map[string]any)
-			if !ok {
-				continue
-			}
-			s.MessageCount++
-			if model, _ := msg["model"].(string); model != "" {
-				s.Model = model
-				s.ModelProvider, _ = msg["provider"].(string)
-			}
-			if usage, ok := msg["usage"].(map[string]any); ok {
-				if t, ok := usage["totalTokens"].(float64); ok {
-					s.TokenTotal += int(t)
-				}
-				if cost, ok := usage["cost"].(map[string]any); ok {
-					if total, ok := cost["total"].(float64); ok {
-						s.CostTotal += total
-					}
+			if cost, ok := usage["cost"].(map[string]any); ok {
+				if total, ok := cost["total"].(float64); ok {
+					s.CostTotal += total
 				}
 			}
-			if firstUserText == "" {
-				if role, _ := msg["role"].(string); role == "user" {
-					firstUserText = extractMessageText(msg["content"])
-				}
+		}
+		if p.firstUserText == "" {
+			if role, _ := msg["role"].(string); role == "user" {
+				p.firstUserText = extractMessageText(msg["content"])
 			}
-		case "model_change":
-			if ts, ok := raw["timestamp"].(string); ok {
-				s.LastActivity = ts
-			}
-			if model, _ := raw["modelId"].(string); model != "" {
-				s.Model = model
-				s.ModelProvider, _ = raw["provider"].(string)
-			}
-		default:
-			if ts, ok := raw["timestamp"].(string); ok {
-				s.LastActivity = ts
-			}
+		}
+	case "model_change":
+		if ts, ok := raw["timestamp"].(string); ok {
+			s.LastActivity = ts
+		}
+		if model, _ := raw["modelId"].(string); model != "" {
+			s.Model = model
+			s.ModelProvider, _ = raw["provider"].(string)
+		}
+	default:
+		if ts, ok := raw["timestamp"].(string); ok {
+			s.LastActivity = ts
 		}
 	}
-	if err := scanner.Err(); err != nil {
-		return Session{}, err
-	}
-
-	applySummaryContext(&s, path, fileName, sessionInfoName, headerName, firstUserText, headerCwd)
-
-	return Session{SessionSummary: s, Header: header, Entries: entries, PrefixHashes: prefixHashes}, nil
 }
 
 func sessionHeaderKey(raw map[string]any) string {
