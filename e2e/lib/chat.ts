@@ -57,3 +57,12 @@ export async function suspendSteerChipCleanup(
     });
   };
 }
+
+/**
+ * Clicks Stop. For 400 ms after a click on Send the app takes that for the second half
+ * of a double tap (double-tap.js), so a test that has just sent something waits.
+ */
+export async function clickStop(page: Page) {
+  await page.waitForTimeout(400);
+  await page.locator("#pi-chat-cancel").click();
+}

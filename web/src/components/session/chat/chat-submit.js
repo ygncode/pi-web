@@ -1,6 +1,7 @@
 import { showToast } from '../../../shared/toast.js';
 import { t } from '../../../shared/i18n.js';
 import { addDraftToComposer } from './draft-store.js';
+import { createDoubleTapCheck } from './double-tap.js';
 import { isRefusal } from './message-delivery.js';
 import { COMPACTING_STATUS_CLASS } from './chat-toolbar-state.svelte.js';
 import { parseBashCommand } from './bash-command.js';
@@ -44,8 +45,18 @@ export function setupChatSubmission({
   let disposed = false;
   let refreshWorkerStatus = async () => {};
 
+  const { isSecondTap, forget: forgetTap } = createDoubleTapCheck();
+  textarea?.addEventListener('input', forgetTap);
+  form?.addEventListener('click', ({ target }) => {
+    if (!sendButton?.contains(target) && !cancelButton?.contains(target)) forgetTap();
+  });
+  sendButton?.addEventListener('click', (event) => {
+    if (isSecondTap(event, 'send')) event.preventDefault();
+  });
+
   if (cancelButton) {
-    cancelButton.addEventListener('click', async () => {
+    cancelButton.addEventListener('click', async (event) => {
+      if (isSecondTap(event, 'stop')) return;
       cancelButton.disabled = true;
       setStatus('cancelling', 'running');
       holdBackSends();

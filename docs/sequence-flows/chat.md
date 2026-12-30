@@ -244,6 +244,11 @@ pi knows `/reload` only in its terminal. As an rpc prompt the text goes to the m
 
 `POST /api/chat/cancel?id=<id>` aborts the running worker, removes the terminal's session-status file, broadcasts a `reload` event, and returns `{"ok": true, "status": "cancelled"}`. The same request cancels a manual compaction; on a pi older than 0.85.0, which cannot, it answers `409 {"compacting": true}` and the compaction finishes on its own.
 
+Send and Stop take turns in one place. For 400 ms after a tap on one of them, a tap on
+the other is the second half of a double tap and does nothing (`double-tap.js`). Typing
+or a click on something else in the composer ends that, and the keyboard is not held
+back.
+
 ### 10. Model Switch Side Effect
 
 `handleSetModel` updates the worker model via RPC. On success, the worker automatically refreshes its thinking level (`refreshThinkingLevel`) so the UI stays consistent.

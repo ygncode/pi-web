@@ -320,6 +320,8 @@ function runSteps(userText, reply, steps, stepMs) {
 // "[[tools:N:held:image]]" makes the read calls return an image.
 // A steer waits for the current call: real pi writes it after the call's result.
 let steersAfterCall = null;
+// The message of a run that writes it only together with the reply.
+let unwrittenPrompt = null;
 const sendQueueUpdate = () =>
   send({ type: "queue_update", steering: steersAfterCall, followUp: [] });
 const PIXEL =
@@ -405,6 +407,7 @@ function runTools(userText, reply, tools, toolMs, readsImage) {
 }
 
 function writeTurn(userText, reply) {
+  if (userText === unwrittenPrompt) unwrittenPrompt = null;
   if (!sessionPath) return;
   const user = messageEntry("user", userText, lastEntryId());
   appendEntry(user.entry);
@@ -486,6 +489,8 @@ function handlePrompt(cmd) {
     runTextEnd(userText, reply, textEndMs);
     return;
   }
+
+  unwrittenPrompt = userText;
 
   if (delay !== 0) {
     send({ type: "message_update", assistantMessageEvent: { type: "text_delta", text: "working…" } });
@@ -760,6 +765,15 @@ function handle(cmd) {
       if (activeRunTimer !== null) {
         clearTimeout(activeRunTimer);
         activeRunTimer = null;
+        // Real pi has the message in the file from the start of the run.
+        if (unwrittenPrompt !== null) {
+          const user = messageEntry("user", unwrittenPrompt, lastEntryId());
+          appendEntry(user.entry);
+          const answer = messageEntry("assistant", "", user.id).entry;
+          Object.assign(answer.message, { content: [], stopReason: "aborted" });
+          appendEntry(answer);
+          unwrittenPrompt = null;
+        }
         send({ type: "agent_end" });
         send({ type: "agent_settled" });
       }

@@ -16,7 +16,7 @@ import {
   thought,
   toggle,
 } from "../lib/activity";
-import { releaseRun } from "../lib/chat";
+import { clickStop, releaseRun } from "../lib/chat";
 import { hold } from "../lib/hold";
 import { fakeVisualViewport, setVisualViewport } from "../lib/keyboard";
 import { startRun } from "../lib/machines";
@@ -578,7 +578,7 @@ test.describe("a live run", () => {
   test("cancelling it leaves nothing running", async ({ page, sessionsDir }, testInfo) => {
     await start(page, sessionsDir, testInfo, "Do it [[tools:2:held]]");
     await expect(live(page)).toBeVisible({ timeout: 15000 });
-    await page.locator("#pi-chat-cancel").click();
+    await clickStop(page);
     await expect(page.locator("#pi-chat-status")).toHaveText("idle", { timeout: 15000 });
     await expect(live(page)).toHaveCount(0);
     await openSteps(page);
