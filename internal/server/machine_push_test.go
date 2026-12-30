@@ -509,8 +509,7 @@ func TestCreatingASessionIsNotARunEnd(t *testing.T) {
 		{"clone", "/api/clone-session?id=source.jsonl", `{"leafId":"d4e5f6g7"}`, func(s *Server) http.HandlerFunc { return s.handleApiCloneSession }},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			s, _ := startPiWeb(t, "", nil)
-			s.disableBackgroundJobs = false
+			s, _ := startPiWeb(t, "", nil, func(deps *Deps) { deps.DisableBackgroundJobs = false })
 			writeTreeSessionFile(t, s.sessionsDir, "test-project", "source.jsonl")
 			ends := func() []runEnd {
 				ends, _ := s.runEnds.after(0)

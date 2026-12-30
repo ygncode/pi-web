@@ -32,13 +32,13 @@ const (
 )
 
 // startPiWeb runs a real pi-web server, with auth and compression as in app.go.
-func startPiWeb(t *testing.T, token string, sender ChatSender) (*Server, *httptest.Server) {
+func startPiWeb(t *testing.T, token string, sender ChatSender, configure ...func(*Deps)) (*Server, *httptest.Server) {
 	t.Helper()
 	dir := t.TempDir()
 	if err := os.Mkdir(filepath.Join(dir, "sessions"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	s, err := New(Deps{
+	deps := Deps{
 		AgentDir:    dir,
 		SessionsDir: filepath.Join(dir, "sessions"),
 		Auth:        auth.New(token),
@@ -54,7 +54,11 @@ func startPiWeb(t *testing.T, token string, sender ChatSender) (*Server, *httpte
 		},
 		Models:                func(context.Context, bool) (json.RawMessage, error) { return json.RawMessage(`{"models":[]}`), nil },
 		DisableBackgroundJobs: true,
-	})
+	}
+	for _, change := range configure {
+		change(&deps)
+	}
+	s, err := New(deps)
 	if err != nil {
 		t.Fatal(err)
 	}
