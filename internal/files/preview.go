@@ -127,7 +127,7 @@ func PreviewFile(cwd, rel string) (Preview, error) {
 	}
 	defer dir.Close()
 	preview, _, err := readProjectFile(dir, rel)
-	if preview.Revision != "" && !editableRoot(cwd, root) {
+	if preview.Revision != "" && !editableLocation(cwd, rel, root) {
 		preview.Revision = ""
 	}
 	return preview, err

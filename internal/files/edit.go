@@ -40,8 +40,8 @@ func editablePath(rel string) bool {
 	return true
 }
 
-func editableRoot(cwd string, root *os.Root) bool {
-	if !editablePath(filepath.ToSlash(cwd)) {
+func editableLocation(cwd, rel string, root *os.Root) bool {
+	if !filepath.IsAbs(cwd) || !editablePath(filepath.ToSlash(cwd)) {
 		return false
 	}
 	resolved, err := filepath.EvalSymlinks(cwd)
@@ -53,7 +53,25 @@ func editableRoot(cwd string, root *os.Root) bool {
 		return false
 	}
 	opened, err := root.Stat(".")
-	return err == nil && os.SameFile(live, opened)
+	if err != nil || !os.SameFile(live, opened) {
+		return false
+	}
+	if runtime.GOOS == "windows" {
+		// EvalSymlinks also returns the real entry names on Windows. Check
+		// them as well as the request spelling on case-insensitive volumes.
+		actual, err := filepath.EvalSymlinks(filepath.Join(resolved, filepath.FromSlash(rel)))
+		if err != nil {
+			return false
+		}
+		actualRel, err := filepath.Rel(resolved, actual)
+		if err != nil {
+			return false
+		}
+		actualRel = filepath.ToSlash(actualRel)
+		_, err = ProjectPath(actualRel)
+		return err == nil && actualRel != "." && editablePath(actualRel)
+	}
+	return true
 }
 
 func editableText(text string) bool {
@@ -105,9 +123,6 @@ func SaveProjectFile(ctx context.Context, cwd, rel, revision string, data []byte
 		return Preview{}, err
 	}
 	defer root.Close()
-	if !editableRoot(cwd, root) {
-		return Preview{}, ErrProjectPath
-	}
 	parent := path.Dir(rel)
 	dir, err := openProjectDir(root, parent)
 	if err != nil {
@@ -121,6 +136,9 @@ func SaveProjectFile(ctx context.Context, cwd, rel, revision string, data []byte
 	current, info, err := readProjectFile(dir, rel)
 	if err != nil {
 		return Preview{}, err
+	}
+	if !editableLocation(cwd, rel, root) {
+		return Preview{}, ErrProjectPath
 	}
 	if current.Revision == "" {
 		return Preview{}, ErrNotEditable
@@ -172,7 +190,7 @@ func SaveProjectFile(ctx context.Context, cwd, rel, revision string, data []byte
 		return Preview{}, ErrFileChanged
 	}
 	stagedOnDisk, err := checkedDir.Lstat(temp)
-	if err != nil || !os.SameFile(staged, stagedOnDisk) || !stagedOnDisk.Mode().IsRegular() || !editableRoot(cwd, root) {
+	if err != nil || !os.SameFile(staged, stagedOnDisk) || !stagedOnDisk.Mode().IsRegular() || !editableLocation(cwd, rel, root) {
 		return Preview{}, ErrFileChanged
 	}
 	name := path.Base(rel)
