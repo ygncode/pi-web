@@ -223,10 +223,13 @@ as a draft. Drafts are kept on the device, also while a message is on its way; s
 
 ### 8. Worker Lifecycle
 
-Every two minutes, the reaper closes workers that report `idle` and whose last
-user-initiated action was at least ten minutes ago. A long run can therefore be
-reaped soon after `agent_settled`, but not during retry, compaction, or silent
-tool work. Model and abort acknowledgements do not settle a run.
+Every two minutes, the reaper closes workers that have been `idle` for more than ten
+minutes: since the end of the last response, compaction or shell command, or since the
+last action of the user (`touch` in `internal/rpc/worker.go`). It never closes one during
+retry, compaction, or silent tool work. A background job that an extension started does
+not count. Closing kills only pi, so the job is left behind: it cannot wake the session any
+more, and usually ends as soon as it prints something, because nobody reads its output.
+Model and abort acknowledgements do not settle a run.
 
 Before an idle prompt, the worker compares the session file's size and mtime with the state it last matched (spawn or `agent_settled`) and sends `switch_session` first when another process appended entries, so the new prompt is parented after them rather than branching. See [web-to-terminal.md](./web-to-terminal.md).
 
