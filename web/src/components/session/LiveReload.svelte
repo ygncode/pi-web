@@ -99,6 +99,7 @@
       requestAnimationFrameImpl: requestAnimationFrame,
       setTimeoutImpl: setTimeout,
     });
+    sessionRuntime.followScroll = followScroll;
     cleanups.push(followScroll.dispose);
     const {
       shouldFollow,

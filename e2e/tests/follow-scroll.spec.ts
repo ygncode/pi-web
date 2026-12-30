@@ -1,7 +1,10 @@
+import type { Page, TestInfo } from "@playwright/test";
 import { releaseRun } from "../lib/chat";
+import { fakeVisualViewport, setVisualViewport } from "../lib/keyboard";
 import { sendMessage } from "../lib/machines";
 import { test, expect, collapseScratchpad, isMobileLayout } from "../lib/test";
 import {
+  appendEntry,
   assistantTextEntry,
   buildSession,
   realWorkingDir,
@@ -201,5 +204,113 @@ test.describe("follow scroll", () => {
     await expect(page.locator("#chat-preview-stream")).toHaveCount(0);
     expect(await fromBottom()).toBeGreaterThan(80);
     expect(await content.evaluate((el) => el.scrollTop)).toBe(reading);
+  });
+});
+
+// Only the user ends the following: with a finger, the wheel, a key or the scroll bar.
+// The page also moves by itself, when what is on it changes its height.
+test.describe("following a reply while the page moves by itself", () => {
+  const fromBottom = (page: Page) =>
+    page.locator("#content").evaluate((c) => Math.round(c.scrollHeight - c.scrollTop - c.clientHeight));
+
+  async function openAtEnd(page: Page, sessionsDir: string, testInfo: TestInfo) {
+    const { entries, lastId } = buildSession({ cwd: realWorkingDir() });
+    const tall = Array.from({ length: 60 }, (_, i) => `Filler line ${i}.`).join("\n\n");
+    const last = assistantTextEntry(lastId, tall);
+    entries.push(last.entry as never);
+    const name = uniqueSessionName(testInfo, "follow-self");
+    const id = writeIdleSession(sessionsDir, name, entries);
+    await collapseScratchpad(page);
+    await page.goto(`/session?id=${encodeURIComponent(id)}`);
+    await expect(page.locator("#pi-chat-composer")).toHaveAttribute("data-chat-available", "true");
+    await expect(page.locator(`#entry-${last.id}`)).toBeAttached();
+    await expect.poll(() => fromBottom(page)).toBeLessThan(5);
+    return { name, id, lastId: last.id };
+  }
+
+  test("a sent message that gives way to the saved one and the reply", async ({ page, sessionsDir }, testInfo) => {
+    const { name, lastId } = await openAtEnd(page, sessionsDir, testInfo);
+    // What Safari does with it: the page gets shorter, so the browser moves it up, and
+    // longer again before the page hears of that. Real sending only does it sometimes.
+    await page.evaluate(async () => {
+      const content = document.getElementById("content")!;
+      const block = (height: number) => {
+        const element = document.createElement("div");
+        element.style.cssText = `height: ${height}px; flex: none`;
+        document.getElementById("messages")!.append(element);
+        return element;
+      };
+      const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+      const sent = block(200);
+      content.scrollTop = content.scrollHeight;
+      await frame();
+      await frame();
+      sent.remove();
+      void content.scrollTop;
+      block(500);
+      await frame();
+      await frame();
+    });
+    const answer = assistantTextEntry(lastId, "The reply goes on.");
+    appendEntry(sessionsDir, name, answer.entry);
+    await expect(page.locator(`#entry-${answer.id}`)).toBeAttached();
+    // The block above is still below the answer, so the end of the page tells.
+    await expect.poll(() => fromBottom(page)).toBeLessThan(5);
+    await expect(page.locator(".follow-button")).toHaveCount(0);
+  });
+
+  test("messages of several lines, sent one after the other", async ({ page, sessionsDir }, testInfo) => {
+    await openAtEnd(page, sessionsDir, testInfo);
+    for (const word of ["First", "Second", "Third"]) {
+      await sendMessage(page, `${word} question. ${"lorem ".repeat(130)}`);
+      const reply = page.locator('#messages [id^="entry-"]', { hasText: `Stub reply: ${word} question.` });
+      await expect(reply).toBeInViewport({ timeout: 15_000 });
+      await expect.poll(() => fromBottom(page)).toBeLessThan(5);
+      await expect(page.locator(".follow-button")).toHaveCount(0);
+    }
+  });
+
+  test("the keyboard opens and closes", async ({ page, browserName, sessionsDir }, testInfo) => {
+    const isOverlaying = browserName === "webkit";
+    if (isOverlaying) await fakeVisualViewport(page);
+    const { name, lastId } = await openAtEnd(page, sessionsDir, testInfo);
+    const { width, height } = page.viewportSize()!;
+    const less = Math.round(height * 0.6);
+    // iOS lays it over the page; Android makes the page shorter.
+    const setKeyboard = (isOpen: boolean) =>
+      isOverlaying
+        ? setVisualViewport(page, isOpen ? { height: less } : null)
+        : page.setViewportSize({ width, height: isOpen ? less : height });
+    let parentId = lastId;
+    for (const isOpen of [true, false, true]) {
+      await setKeyboard(isOpen);
+      await expect.poll(() => fromBottom(page)).toBeLessThan(5);
+      const answer = assistantTextEntry(parentId, `Keyboard open: ${isOpen}. ${"word ".repeat(200)}`);
+      appendEntry(sessionsDir, name, answer.entry);
+      await expect(page.locator(`#entry-${answer.id}`)).toBeInViewport();
+      await expect.poll(() => fromBottom(page)).toBeLessThan(5);
+      parentId = answer.id;
+    }
+    await expect(page.locator(".follow-button")).toHaveCount(0);
+  });
+
+  test("who scrolled up stays there while a reply grows", async ({ page, sessionsDir }, testInfo) => {
+    const { name, lastId } = await openAtEnd(page, sessionsDir, testInfo);
+    await page.locator("#content").evaluate((content) => {
+      content.dispatchEvent(new Event("touchmove", { bubbles: true }));
+      content.scrollTop -= 400;
+    });
+    await expect(page.locator(".follow-button")).toBeVisible();
+    const top = () => page.locator("#content").evaluate((c) => Math.round(c.scrollTop));
+    const before = await top();
+    let parentId = lastId;
+    for (const text of ["Short.", `Long. ${"word ".repeat(300)}`]) {
+      const answer = assistantTextEntry(parentId, text);
+      appendEntry(sessionsDir, name, answer.entry);
+      await expect(page.locator(`#entry-${answer.id}`)).toBeAttached();
+      await page.waitForTimeout(500);
+      expect(Math.abs((await top()) - before)).toBeLessThan(3);
+      parentId = answer.id;
+    }
   });
 });

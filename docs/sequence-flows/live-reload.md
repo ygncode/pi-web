@@ -221,6 +221,8 @@ Measured on a copy of that 1,007-line session (20 appends, one per update): 11.4
 
 **After the page is left.** A reply that arrives once the session page is gone is dropped (`isActive` in `handleSessionReload`), so it cannot change the next page's title or preview.
 
+**Following the newest message.** `createFollowScrollController` (`live/live-follow.js`) keeps the page at its end until the user scrolls away. The page also moves by itself: a sent message gives way to the saved one, a reply grows, the keyboard opens. A scroll event that comes with a new height of the page or of `#content` therefore ends the following only when the user is scrolling up (finger, wheel, key, scroll bar, and the page rolling on after the finger is lifted). Code that jumps to another place calls `sessionRuntime.followScroll.leaveBottom()`.
+
 **One reload at a time.** Reload triggers (the SSE `reload` event, a `chat-preview` with `done`, `pi-worker-done`, reconnect/visibility) go through `serializeReloads` (`web/src/session/live/live-events.js`). It runs at most one reload at a time and queues one follow-up for every trigger that lands while that one is in flight. Concurrent fetches can resolve out of order, so an older response could land after a newer one and roll the model back, and the run's last entries would stay hidden until a page refresh. Serialising the fetches means the last response applied was always fetched after the last trigger. It also keeps the incremental cursor simple: each reload starts from the end the previous one left.
 
 The header stats (`<SessionInfoHeader>`) and the steer queue read the model, so they follow every reload, incremental or full; `pi-session-reload` is dispatched after the model has the entries.

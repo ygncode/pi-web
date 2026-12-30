@@ -34,6 +34,7 @@ function scrollToPosition(content, { id, offset }) {
   // A run is one line in one view and may be many screens long in the other.
   const keptOffset = Math.max(offset, top - bottom);
   content.scrollTop += top - content.getBoundingClientRect().top - keptOffset;
+  sessionRuntime.followScroll?.leaveBottom();
   return true;
 }
 
