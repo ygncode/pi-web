@@ -48,7 +48,7 @@ Open `http://127.0.0.1:31415`, or type `/web` in pi. It works on macOS, Linux an
 - **[Shows the answer first.](user-docs/en/follow-work.md)** Each run of agent work is one line. Open it to see every command, edit and thought.
 - **[Works on your phone.](user-docs/en/phone.md)** Add it to the home screen and get a notification when pi is done, on any of your machines.
 - **[Lets you change course.](user-docs/en/chat.md)** Queue the next message or steer while pi works. Add images and files, or run a command with `!`.
-- **[Reviews code.](user-docs/en/review-changes.md)** Read the diff file by file and let a model explain it. Comment on lines, send the review to pi, then commit and open a pull request. Read the project's other files [beside the chat](user-docs/en/follow-work.md#look-through-the-projects-files).
+- **[Reviews code.](user-docs/en/review-changes.md)** Read the diff file by file and let a model explain it. Comment on lines, send the review to pi, then commit and open a pull request. Read the project's other files [beside the chat](user-docs/en/follow-work.md#look-through-the-files-of-a-project).
 - **[Has a terminal.](user-docs/en/browser-terminal.md)** Open a shell in the folder of a session, also on your phone.
 - **[Shows your app.](user-docs/en/preview.md)** Open a dev server on your computer from any of your devices.
 - **[Connects your computers.](user-docs/en/machines.md)** The sessions of all your machines in one sidebar.

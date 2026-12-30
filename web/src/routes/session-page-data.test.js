@@ -89,7 +89,7 @@ describe('session-page-data', () => {
 
     expect(state.title).toBe('Loaded');
     expect(state.scratchpad).toBe('');
-    expect(seen).toEqual(['/api/session?id=s.jsonl&paginate=1']);
+    expect(seen).toEqual(['/api/session?id=s.jsonl&paginate=1&outline=later&images=later']);
   });
 
   it('uses the embedded bootstrap payload without fetching', async () => {
@@ -151,7 +151,7 @@ describe('session-page-data', () => {
 
     expect(state.title).toBe('Prefetched');
     // Only one /api/session call total, the one started by prefetchSession.
-    expect(calls).toEqual(['/api/session?id=s.jsonl&paginate=1']);
+    expect(calls).toEqual(['/api/session?id=s.jsonl&paginate=1&outline=later&images=later']);
   });
 
   it('falls back to a fresh fetch when the prefetch rejects', async () => {
@@ -239,7 +239,7 @@ describe('session-page-data', () => {
       });
       expect(again.title).toBe('First');
       expect(decodePayload(again.payloadBase64).entries).toEqual([{ id: 'a' }]);
-      expect(calls).toEqual(['/api/session?id=s.jsonl&paginate=1']);
+      expect(calls).toEqual(['/api/session?id=s.jsonl&paginate=1&outline=later&images=later']);
     });
 
     it('prefers the bootstrap over the cache, then uses the cache once it is consumed', async () => {
@@ -318,7 +318,9 @@ describe('session-page-data', () => {
       window.history.replaceState({}, '', '/m/pirc/session?id=s.jsonl');
       prefetchSession('pirc', 's.jsonl', { fetchImpl });
       await loadSessionPageState({ machineId: 'pirc', sessionId: 's.jsonl', fetchImpl, btoaImpl });
-      expect(new Set(calls)).toEqual(new Set(['/m/pirc/api/session?id=s.jsonl&paginate=1']));
+      expect(new Set(calls)).toEqual(
+        new Set(['/m/pirc/api/session?id=s.jsonl&paginate=1&outline=later&images=later']),
+      );
       expect(readSessionCache('pirc', 's.jsonl').name).toBe('Remote');
       expect(readSessionCache('', 's.jsonl')).toBeUndefined();
     });

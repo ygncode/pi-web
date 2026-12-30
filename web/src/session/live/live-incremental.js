@@ -28,7 +28,7 @@ export function incrementalUrl(sessionId, cursor, { machineId, withOutline = fal
   const outline = withOutline ? '&outline=1' : '';
   return apiUrl(
     `/api/session?id=${encodeURIComponent(sessionId)}` +
-      `&since=${cursor.end}&hash=${encodeURIComponent(cursor.hash)}${outline}`,
+      `&since=${cursor.end}&hash=${encodeURIComponent(cursor.hash)}${outline}&images=later`,
     machineId,
   );
 }

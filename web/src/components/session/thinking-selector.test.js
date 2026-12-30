@@ -31,6 +31,27 @@ describe('setupThinkingLevelSelector', () => {
     expect(api).toBe(false);
   });
 
+  it('finds the level in the part of a long session that loads later, unless one is known', () => {
+    const el = createDom();
+    const entries = [];
+    let known = '';
+    const api = setupThinkingLevelSelector({
+      documentImpl: document,
+      entries,
+      getKnownThinkingLevel: () => known,
+      setKnownThinkingLevel: (level) => (known = level),
+    });
+    entries.push({ type: 'thinking_level_change', thinkingLevel: 'high' });
+    window.dispatchEvent(new Event('pi-tail-loaded'));
+    expect(known).toBe('high');
+
+    known = 'low';
+    window.dispatchEvent(new Event('pi-tail-loaded'));
+    expect(known).toBe('low');
+    api.dispose();
+    cleanupDom(el);
+  });
+
   describe('cycle', () => {
     it('calls setThinkingLevel with the next level and updates labels on success', async () => {
       const el = createDom();
