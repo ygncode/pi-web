@@ -112,6 +112,8 @@ type Snapshot struct {
 // schema must already be created (see ItemsTableDDL / StateTableDDL,
 // registered in server.initDB).
 type Store struct {
+	// Owner marks the copies this pi-web makes, see SentTableDDL.
+	Owner               string
 	db                  *sql.DB
 	Now                 func() time.Time
 	MaxQueuedImageBytes int64
@@ -139,12 +141,12 @@ func (s *Store) List(sessionID string) (Snapshot, error) {
 		`SELECT q.position, q.message, q.display_text, q.created_at,
 		        (SELECT COUNT(*) FROM chat_queue_images i
 		         WHERE i.session_id = q.session_id AND i.position = q.position),
-		        EXISTS (SELECT 1 FROM chat_queue_stopped t
+		        `+isSent+` OR EXISTS (SELECT 1 FROM chat_queue_stopped t
 		                WHERE t.session_id = q.session_id AND t.position = q.position),
-		        EXISTS (SELECT 1 FROM chat_queue_unsure u
+		        `+isSent+` OR EXISTS (SELECT 1 FROM chat_queue_unsure u
 		                WHERE u.session_id = q.session_id AND u.position = q.position)
-		 FROM chat_queue_items q WHERE q.session_id = ? AND`+notSent+` ORDER BY q.position ASC`,
-		sessionID,
+		 FROM chat_queue_items q WHERE q.session_id = ? AND`+notSentByUs+` ORDER BY q.position ASC`,
+		sessionID, s.Owner,
 	)
 	if err != nil {
 		return Snapshot{}, fmt.Errorf("query items: %w", err)
@@ -355,7 +357,7 @@ func (s *Store) PopHead(sessionID string) (Item, bool, error) {
 // drainer dispatched it first). Backs the panel's send-now and edit actions.
 func (s *Store) Take(sessionID string, position int64) (Item, bool, error) {
 	return s.take(sessionID, `SELECT position, message, display_text, created_at
-		 FROM chat_queue_items q WHERE session_id = ? AND position = ? AND`+notSent, sessionID, position)
+		 FROM chat_queue_items q WHERE session_id = ? AND position = ? AND`+notSentByUs, sessionID, position, s.Owner)
 }
 
 func (s *Store) take(sessionID, selectItem string, args ...any) (Item, bool, error) {

@@ -11,17 +11,25 @@ import (
 // SentTableDDL creates the table that marks the items pi-web has given to pi, or is
 // about to. They are copies: not listed and never sent, until pi has written the message
 // to the session (Remove) or cannot any more (HoldStopped, StopSent). offset is the size
-// of the session file when the message was sent.
+// of the session file when the message was sent. owner is the pi-web that sent it: no other
+// one may settle the copy before that has ended (ownerlock).
 const SentTableDDL = `CREATE TABLE IF NOT EXISTS chat_queue_sent (
 	session_id TEXT NOT NULL,
 	position   INTEGER NOT NULL,
 	offset     INTEGER NOT NULL,
+	owner      TEXT NOT NULL,
 	PRIMARY KEY (session_id, position)
 )`
 
 // Only for queries that name chat_queue_items q.
-const notSent = ` NOT EXISTS (SELECT 1 FROM chat_queue_sent c
+const notSent = ` NOT` + isSent
+
+const isSent = ` EXISTS (SELECT 1 FROM chat_queue_sent c
 	WHERE c.session_id = q.session_id AND c.position = q.position)`
+
+// Copies of another pi-web are listed, with the warning, and the user can take them.
+const notSentByUs = ` NOT EXISTS (SELECT 1 FROM chat_queue_sent c
+	WHERE c.session_id = q.session_id AND c.position = q.position AND c.owner = ?)`
 
 type Copy struct {
 	Position int64
@@ -43,15 +51,15 @@ func (s *Store) AddSent(sessionID string, request chat.Request, offset int64) (p
 	if err != nil {
 		return 0, err
 	}
-	if err := markSent(tx, sessionID, item.Position, offset); err != nil {
+	if err := s.markSent(tx, sessionID, item.Position, offset); err != nil {
 		return 0, err
 	}
 	return item.Position, tx.Commit()
 }
 
-func markSent(tx *sql.Tx, sessionID string, position, offset int64) error {
+func (s *Store) markSent(tx *sql.Tx, sessionID string, position, offset int64) error {
 	if _, err := tx.Exec(
-		`INSERT INTO chat_queue_sent (session_id, position, offset) VALUES (?, ?, ?)`, sessionID, position, offset,
+		`INSERT INTO chat_queue_sent (session_id, position, offset, owner) VALUES (?, ?, ?, ?)`, sessionID, position, offset, s.Owner,
 	); err != nil {
 		return fmt.Errorf("mark as sent: %w", err)
 	}
@@ -61,7 +69,7 @@ func markSent(tx *sql.Tx, sessionID string, position, offset int64) error {
 // SendHead makes the lowest-position queued item a copy, and returns it for sending.
 func (s *Store) SendHead(sessionID string, offset int64) (Item, bool, error) {
 	return s.read(sessionID, headOfQueue, func(tx *sql.Tx, item Item) error {
-		return markSent(tx, sessionID, item.Position, offset)
+		return s.markSent(tx, sessionID, item.Position, offset)
 	}, sessionID)
 }
 
@@ -121,11 +129,11 @@ func markStopped(tx *sql.Tx, sessionID string, position int64, unsure bool) erro
 	return nil
 }
 
-// Sent lists the copies of a session, oldest first.
-func (s *Store) Sent(sessionID string) ([]Copy, error) {
+// Sent lists the copies one owner has in a session, oldest first.
+func (s *Store) Sent(sessionID, owner string) ([]Copy, error) {
 	rows, err := s.db.Query(`SELECT c.position, q.message, c.offset
 		FROM chat_queue_sent c JOIN chat_queue_items q ON q.session_id = c.session_id AND q.position = c.position
-		WHERE c.session_id = ? ORDER BY c.position`, sessionID)
+		WHERE c.session_id = ? AND c.owner = ? ORDER BY c.position`, sessionID, owner)
 	if err != nil {
 		return nil, err
 	}
@@ -141,19 +149,20 @@ func (s *Store) Sent(sessionID string) ([]Copy, error) {
 	return copies, rows.Err()
 }
 
-func (s *Store) SessionsWithSent() ([]string, error) {
-	rows, err := s.db.Query(`SELECT DISTINCT session_id FROM chat_queue_sent`)
+// OtherOwners lists the sessions in which other owners have copies.
+func (s *Store) OtherOwners() (map[string][]string, error) {
+	rows, err := s.db.Query(`SELECT DISTINCT owner, session_id FROM chat_queue_sent WHERE owner <> ?`, s.Owner)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	var ids []string
+	sessions := map[string][]string{}
 	for rows.Next() {
-		var id string
-		if err := rows.Scan(&id); err != nil {
+		var owner, sessionID string
+		if err := rows.Scan(&owner, &sessionID); err != nil {
 			return nil, err
 		}
-		ids = append(ids, id)
+		sessions[owner] = append(sessions[owner], sessionID)
 	}
-	return ids, rows.Err()
+	return sessions, rows.Err()
 }

@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"pi-web/internal/chat"
+	"pi-web/internal/ownerlock"
 	"pi-web/internal/workers"
 )
 
@@ -180,6 +181,7 @@ type WorkerSinks struct {
 	Compaction CompactionSink
 	Bash       BashSink
 	Copies     func(workers.CopyOutcome, []int64)
+	OwnerFile  *os.File // pi holds it open until it ends
 }
 
 func NewPiWorkerWithStream(sessionPath string, sinks WorkerSinks) (workers.ChatWorker, error) {
@@ -199,6 +201,9 @@ func NewPiWorkerWithStream(sessionPath string, sinks WorkerSinks) (workers.ChatW
 	stderrBuf := &stderrText{}
 	cmd.Stderr = stderrBuf
 	cmd.WaitDelay = stderrDelay
+	if ownerlock.HeldByChildren && sinks.OwnerFile != nil {
+		cmd.ExtraFiles = []*os.File{sinks.OwnerFile}
+	}
 	worker := &piRPCWorker{
 		sessionPath:   sessionPath,
 		startedAt:     time.Now(),

@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"pi-web/internal/chat"
+	"pi-web/internal/ownerlock"
 	"pi-web/internal/workers"
 )
 
@@ -80,11 +81,7 @@ func TestCopiesAreComparedWithTheSessionFile(t *testing.T) {
 				t.Fatalf("a copy is listed: %+v, %v", snap, err)
 			}
 			write(tc.written)
-			if tc.outcome == workers.CopyLost {
-				c.settleCopiesAtStart()
-			} else {
-				c.settleCopies(c.id, tc.outcome, nil)
-			}
+			c.settleCopies(c.id, tc.outcome, nil)
 			snap, err := c.chatQueue.List(c.id)
 			if err != nil {
 				t.Fatal(err)
@@ -99,7 +96,7 @@ func TestCopiesAreComparedWithTheSessionFile(t *testing.T) {
 			if !reflect.DeepEqual(got, tc.want) {
 				t.Errorf("queue = %+v, want %+v", got, tc.want)
 			}
-			if left, err := c.chatQueue.Sent(c.id); err != nil || len(left) != 0 {
+			if left, err := c.chatQueue.Sent(c.id, ""); err != nil || len(left) != 0 {
 				t.Errorf("copies left: %+v, %v", left, err)
 			}
 		})
@@ -128,14 +125,14 @@ func TestWrittenCopyLeavesAnEqualOneWaiting(t *testing.T) {
 	fmt.Fprintln(file, `{"type":"message","id":"x","message":{"role":"user","content":"same"}}`)
 	file.Close()
 	c.settleCopies(c.id, workers.CopyWritten, ids[:1])
-	c.settleCopiesAtStart()
+	c.settleCopies(c.id, workers.CopyLost, nil)
 	snap, err := c.chatQueue.List(c.id)
 	if err != nil || len(snap.Items) != 1 || snap.Items[0].Position != ids[1] || !snap.Items[0].Stopped {
 		t.Fatalf("queue = %+v, %v", snap, err)
 	}
 }
 
-func TestOnlyTheRunningPiWebTouchesCopiesAndQueue(t *testing.T) {
+func TestOnlyTheOwnerOrItsSuccessorSettlesCopies(t *testing.T) {
 	dir := t.TempDir()
 	sender := &fakeSender{sendCh: make(chan struct{}, 1)}
 	open := func() *Server {
@@ -146,31 +143,52 @@ func TestOnlyTheRunningPiWebTouchesCopiesAndQueue(t *testing.T) {
 		t.Cleanup(s.Shutdown)
 		return s
 	}
+	list := func(s *Server, id string) (texts []string) {
+		snap, err := s.chatQueue.List(id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, item := range snap.Items {
+			texts = append(texts, fmt.Sprintf("%s stopped=%v unsure=%v", item.Message, item.Stopped, item.Unsure))
+		}
+		return texts
+	}
+	expect := func(what string, got []string, want ...string) {
+		t.Helper()
+		if !reflect.DeepEqual(got, want) {
+			t.Fatalf("%s: %q, want %q", what, got, want)
+		}
+	}
 	first := open()
 	id := writeQueueTestSession(t, dir)
-	if _, err := first.addCopy(id, "", chat.Request{Message: "pi still has it"}); err != nil {
+	resolved, err := first.resolveSummary(id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := first.addCopy(id, resolved.Path, chat.Request{Message: "waits in pi"}); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := first.chatQueue.Add(id, "queued", "", nil); err != nil {
 		t.Fatal(err)
 	}
-	second := open()
-	second.queueDrainer.kick(id)
+
+	second := open() // has neither the port nor the lock yet
 	select {
 	case <-sender.sendCh:
 		t.Fatal("a second pi-web sent the queued message")
 	case <-time.After(200 * time.Millisecond):
 	}
-	if snap, err := first.chatQueue.List(id); err != nil || len(snap.Items) != 1 || snap.Items[0].Message != "queued" {
-		t.Fatalf("queue = %+v, %v", snap, err)
+	if err := first.chatQueue.SetPaused(id, true); err != nil {
+		t.Fatal(err)
 	}
-	second.StartBackgroundJobs()
-	select {
-	case <-sender.sendCh:
-	case <-time.After(3 * time.Second):
-		t.Fatal("the running pi-web did not send it")
-	}
-	if snap, err := first.chatQueue.List(id); err != nil || len(snap.Items) != 1 || !snap.Items[0].Stopped {
-		t.Fatalf("queue afterwards = %+v, %v", snap, err)
-	}
+	second.StartBackgroundJobs() // as beside the development server
+	second.settleCopiesOfEnded()
+	expect("while its owner runs", list(second, id), "waits in pi stopped=true unsure=true", "queued stopped=false unsure=false")
+	expect("for its owner", list(first, id), "queued stopped=false unsure=false")
+
+	first.Shutdown()
+	second.settleCopiesOfEnded()
+	unsure := !ownerlock.HeldByChildren
+	expect("after its owner has ended", list(second, id),
+		fmt.Sprintf("waits in pi stopped=true unsure=%v", unsure), "queued stopped=false unsure=false")
 }

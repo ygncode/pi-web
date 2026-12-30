@@ -113,7 +113,12 @@ func Main(version string) {
 
 	var srv *server.Server
 	manager := workers.NewManager(func(sessionID, sessionPath string) (workers.ChatWorker, error) {
+		var ownerFile *os.File
+		if srv != nil {
+			ownerFile = srv.OwnerFile()
+		}
 		return rpc.NewPiWorkerWithStream(sessionPath, rpc.WorkerSinks{
+			OwnerFile: ownerFile,
 			Stream: func(preview rpc.StreamPreview) {
 				if srv != nil {
 					srv.BroadcastChatPreview(sessionID, preview)

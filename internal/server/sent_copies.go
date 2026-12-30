@@ -10,6 +10,7 @@ import (
 	"os"
 	"slices"
 	"strings"
+	"time"
 
 	"pi-web/internal/chat"
 	"pi-web/internal/chatqueue"
@@ -41,26 +42,53 @@ func (s *Server) addCopy(sessionID, sessionPath string, message chat.Request) (c
 // SettleCopies is called by the pi that was given the messages.
 func (s *Server) SettleCopies(sessionID string, outcome workers.CopyOutcome, ids []int64) {
 	if s.chatQueue != nil {
-		// When pi-web is ending, settleCopiesAtStart does it.
+		// When pi-web is ending, the next one does it.
 		s.startTask(func(context.Context) { s.settleCopies(sessionID, outcome, ids) })
 	}
 }
 
-// settleCopiesAtStart is for a pi-web that ended before its copies were settled. Its pis
-// have ended with it.
-func (s *Server) settleCopiesAtStart() {
-	sessionIDs, err := s.chatQueue.SessionsWithSent()
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "messages sent before the start: %v\n", err)
-	}
-	for _, sessionID := range sessionIDs {
-		s.settleCopies(sessionID, workers.CopyLost, nil)
+const otherOwnersInterval = time.Second
+
+// settleCopiesOfOthers waits for other pi-webs on this folder to end: one that crashed, the
+// one before a restart, or the development server. A pi can outlive its pi-web.
+func (s *Server) settleCopiesOfOthers(stop <-chan struct{}) {
+	ticker := time.NewTicker(otherOwnersInterval)
+	defer ticker.Stop()
+	for {
+		s.settleCopiesOfEnded()
+		select {
+		case <-stop:
+			return
+		case <-ticker.C:
+		}
 	}
 }
 
-// settleCopies deletes the copies of messages that are in the session, and shows the
-// others as stopped. Without ids it does that for all copies of the session.
+func (s *Server) settleCopiesOfEnded() {
+	others, err := s.chatQueue.OtherOwners()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "messages sent by another pi-web: %v\n", err)
+		return
+	}
+	for owner, sessionIDs := range others {
+		hasEnded, isCertain := s.owner.HasEnded(owner)
+		if !hasEnded {
+			continue
+		}
+		for _, sessionID := range sessionIDs {
+			s.settleCopiesOf(owner, sessionID, workers.CopyLost, nil, isCertain)
+		}
+	}
+}
+
 func (s *Server) settleCopies(sessionID string, outcome workers.CopyOutcome, ids []int64) {
+	s.settleCopiesOf(s.chatQueue.Owner, sessionID, outcome, ids, true)
+}
+
+// settleCopiesOf deletes the copies of messages that are in the session, and shows the
+// others as stopped. Without ids it does that for all copies the owner has in the session.
+// Unless isCertain, its pi may still write them.
+func (s *Server) settleCopiesOf(owner, sessionID string, outcome workers.CopyOutcome, ids []int64, isCertain bool) {
 	s.copiesMu.Lock()
 	defer s.copiesMu.Unlock()
 	report := func(err error) {
@@ -68,7 +96,7 @@ func (s *Server) settleCopies(sessionID string, outcome workers.CopyOutcome, ids
 			fmt.Fprintf(os.Stderr, "sent message of %s: %v\n", sessionID, err)
 		}
 	}
-	copies, err := s.chatQueue.Sent(sessionID)
+	copies, err := s.chatQueue.Sent(sessionID, owner)
 	report(err)
 	if ids != nil {
 		copies = slices.DeleteFunc(copies, func(c chatqueue.Copy) bool { return !slices.Contains(ids, c.Position) })
@@ -120,7 +148,7 @@ func (s *Server) settleCopies(sessionID string, outcome workers.CopyOutcome, ids
 			report(s.chatQueue.Remove(sessionID, c.Position))
 			continue
 		}
-		report(s.chatQueue.StopSent(sessionID, c.Position, mayBeThere))
+		report(s.chatQueue.StopSent(sessionID, c.Position, mayBeThere || !isCertain))
 	}
 	if len(missing) > 0 {
 		s.notifyQueueChanged(sessionID)

@@ -21,6 +21,7 @@ import (
 	"pi-web/internal/auth"
 	"pi-web/internal/chatqueue"
 	"pi-web/internal/machines"
+	"pi-web/internal/ownerlock"
 	"pi-web/internal/preview"
 	"pi-web/internal/render"
 	"pi-web/internal/rpc"
@@ -99,7 +100,8 @@ type Server struct {
 	compactTimeout        time.Duration                // 0 = defaultCompactTimeout
 	lastStatusRead        map[string]sessionStatusFile // last complete session-status file per session
 	statusReadMu          sync.Mutex
-	copiesMu              sync.Mutex // see settleCopies
+	copiesMu              sync.Mutex // see settleCopiesOf
+	owner                 *ownerlock.Owner
 	push                  *PushManager
 	runEnds               *runEnds
 	machinePushChange     chan struct{} // buffered by one, see machinePushesChanged
@@ -183,8 +185,13 @@ func New(deps Deps) (*Server, error) {
 		return nil, fmt.Errorf("create agent directory %s: %w", agentDir, err)
 	}
 
+	owner, err := ownerlock.New(filepath.Join(agentdir.WebDir(agentDir), "owners"))
+	if err != nil {
+		return nil, fmt.Errorf("lock for messages on their way to pi: %w", err)
+	}
 	db, err := initDB(agentDir)
 	if err != nil {
+		owner.Close()
 		return nil, err
 	}
 
@@ -243,6 +250,8 @@ func New(deps Deps) (*Server, error) {
 	s.terminals = terminal.NewManager(s.notifyTerminalsChanged)
 	s.schedules.Now = now
 	s.chatQueue.Now = now
+	s.owner = owner
+	s.chatQueue.Owner = owner.ID
 	if s.headless {
 		// No push either: browsers subscribed before the switch would get
 		// links to pages that are gone.
@@ -268,6 +277,9 @@ func New(deps Deps) (*Server, error) {
 	return s, nil
 }
 
+// OwnerFile is for the pis of this pi-web, which hold it open until they end.
+func (s *Server) OwnerFile() *os.File { return s.owner.File() }
+
 // StartBackgroundJobs starts what works on the shared files without a request: schedules,
 // the queue, and messages left by a pi-web that has ended. Only for the one pi-web that
 // has the port and the lock: a second one would take the running one's messages. Call it
@@ -282,8 +294,15 @@ func (s *Server) StartBackgroundJobs() {
 		return
 	}
 	s.jobsStarted = true
-	s.settleCopiesAtStart()
-	s.wg.Add(1)
+	s.wg.Add(2)
+	go func() {
+		defer s.wg.Done()
+		others, err := s.chatQueue.OtherOwners()
+		if err == nil {
+			s.owner.RemoveEnded(func(id string) bool { return others[id] != nil })
+		}
+		s.settleCopiesOfOthers(s.stopCh)
+	}()
 	go func() {
 		defer s.wg.Done()
 		s.runScheduler(s.stopCh, scheduleTickInterval)
@@ -404,6 +423,9 @@ func (s *Server) Shutdown() {
 		s.wg.Wait()
 		if s.db != nil {
 			s.db.Close()
+		}
+		if s.owner != nil {
+			s.owner.Close()
 		}
 	})
 }
