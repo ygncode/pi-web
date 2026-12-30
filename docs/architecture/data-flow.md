@@ -219,7 +219,18 @@ Browser POST /api/rename-session?id=<id>
 pi-web only ever **appends** metadata to an existing session JSONL file — it never
 rewrites existing entries. There are three append paths: browser rename
 (`session_info`), auto-titling (`session_info`, marked so a user rename always
-wins), and entry labels (`label`). Creating new sessions (including btw, fork,
+wins), and entry labels (`label`). pi goes on from the last line when it
+loads a file, so a line linked past pi's newest entry would make pi forget that entry.
+Therefore (`internal/workers/session_file.go`):
+
+- While pi-web has a pi for the session, pi writes the name itself (`set_session_name`).
+  It cannot mark a title as automatic, so pi-web remembers its own in `auto_titles`.
+- pi has no command for labels. pi-web writes them while that pi is idle and held;
+  otherwise the page says to set the label later.
+- Without a pi, pi-web writes, and none starts meanwhile.
+- A pi in a terminal cannot be held. `appendLinked` looks at the file again after writing,
+  and writes the line once more when pi has written in between.
+ Creating new sessions (including btw, fork,
 clone, and schedule runs) writes fresh JSONL files instead.
 
 ## Data Flow: Live Reload

@@ -79,17 +79,20 @@ func (s *Server) maybeAutoTitleContext(ctx context.Context, sessID string) {
 		return
 	}
 
+	titledMsgs, isOwn := s.isAutoTitle(sessID, inputs.CurrentName)
+	isOwn = isOwn || inputs.AutoTitled
+
 	s.autoTitle.mu.Lock()
 	// An explicit name pi-web didn't write (a manual rename or a header name)
 	// means the user owns the title — back off for good.
-	if inputs.HasExplicitName && !inputs.AutoTitled {
+	if inputs.HasExplicitName && !isOwn {
 		s.autoTitle.userOwned[sessID] = true
 		s.autoTitle.mu.Unlock()
 		return
 	}
 	if !eachTurn {
 		// Title once: skip if already titled this run, or marked on disk.
-		if _, done := s.autoTitle.name[sessID]; done || inputs.AutoTitled {
+		if _, done := s.autoTitle.name[sessID]; done || isOwn {
 			s.autoTitle.mu.Unlock()
 			return
 		}
@@ -99,7 +102,7 @@ func (s *Server) maybeAutoTitleContext(ctx context.Context, sessID string) {
 		// title before it was still being written.
 		titled, known := s.autoTitle.count[sessID]
 		if !known {
-			titled = inputs.TitledUserMsgCount
+			titled = max(titledMsgs, inputs.TitledUserMsgCount)
 		}
 		if inputs.UserMsgCount <= titled {
 			s.autoTitle.mu.Unlock()
@@ -130,15 +133,24 @@ func (s *Server) maybeAutoTitleContext(ctx context.Context, sessID string) {
 		s.autoTitle.mu.Unlock()
 		return
 	}
+	s.autoTitle.mu.Unlock()
 	// The model may have taken seconds, and the user may have named the session
-	// meanwhile. handleRenameSession takes the same lock.
+	// meanwhile.
+	unlock := s.lockName(sessID)
+	defer unlock()
 	current, err := s.titleInputs(resolved.Path)
-	if err != nil || (current.HasExplicitName && !current.AutoTitled) {
-		s.autoTitle.mu.Unlock()
+	if err != nil {
 		return
 	}
-	err = sessions.AutoTitleSession(resolved.Path, title, s.now)
-	s.autoTitle.mu.Unlock()
+	if _, isOwn := s.isAutoTitle(sessID, current.CurrentName); current.HasExplicitName && !current.AutoTitled && !isOwn {
+		return
+	}
+	// First, or a crash in between would make it a name of the user.
+	if err = s.rememberAutoTitle(sessID, title, inputs.UserMsgCount); err == nil {
+		err = s.nameSession(sessID, title, func() error {
+			return sessions.AutoTitleSession(resolved.Path, title, s.now)
+		})
+	}
 	if err != nil {
 		if !isBrokenPipe(err) {
 			fmt.Fprintf(os.Stderr, "auto-title rename failed for %s: %v\n", sessID, err)

@@ -213,6 +213,7 @@ export default {
   'session.loadEarlierFailed': 'Tải thất bại: {error}',
   'session.outlineLoadFailed': 'Không thể tải các tin nhắn này: {error}',
   'session.labelSaveFailed': 'Failed to save label',
+  'session.labelBlocked': 'pi vẫn đang viết. Hãy đặt nhãn sau khi pi hoàn tất.',
 
   // ── Session command menu ──
   'menu.searchSessions': 'Tìm phiên',

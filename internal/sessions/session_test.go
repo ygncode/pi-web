@@ -1193,3 +1193,48 @@ func expectUnseen(t *testing.T, sessionsDir string) func(id, path string) {
 		}
 	}
 }
+
+// pi goes on from the last line. If that line passes over an entry, pi forgets the entry.
+func TestAppendedEntriesDoNotPassOverWhatPiWritesMeanwhile(t *testing.T) {
+	for name, write := range map[string]func(path string, now func() time.Time) error{
+		"rename":     func(path string, now func() time.Time) error { return RenameSession(path, "Name", now) },
+		"auto title": func(path string, now func() time.Time) error { return AutoTitleSession(path, "Name", now) },
+		"label":      func(path string, now func() time.Time) error { return LabelSessionEntry(path, "question", "x", now) },
+	} {
+		t.Run(name, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "s.jsonl")
+			line := func(id, parent string) string {
+				return `{"type":"message","id":"` + id + `","parentId":"` + parent + `"}` + "\n"
+			}
+			if err := os.WriteFile(path, []byte(`{"type":"session","id":"s"}`+"\n"+line("question", "s")), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			// The time is asked for between the reading and the writing.
+			hasWritten := false
+			now := func() time.Time {
+				if !hasWritten {
+					hasWritten = true
+					f, err := os.OpenFile(path, os.O_APPEND|os.O_WRONLY, 0)
+					if err != nil {
+						t.Fatal(err)
+					}
+					defer f.Close()
+					if _, err := f.WriteString(line("answer", "question")); err != nil {
+						t.Fatal(err)
+					}
+				}
+				return time.Now()
+			}
+			if err := write(path, now); err != nil {
+				t.Fatal(err)
+			}
+			entries, err := loadEntriesFromFile(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if last := entries[len(entries)-1]; last["parentId"] != "answer" {
+				t.Fatalf("the last line is linked to %v, want the answer", last["parentId"])
+			}
+		})
+	}
+}

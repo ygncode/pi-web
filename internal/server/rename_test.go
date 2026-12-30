@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"pi-web/internal/sessions"
+	"pi-web/internal/workers"
 )
 
 func TestHandleRenameSessionAppendsSessionInfo(t *testing.T) {
@@ -141,5 +142,20 @@ func TestHandleRenameSessionRejectsMissingSession(t *testing.T) {
 	s.handleRenameSession(w, req)
 	if w.Code != http.StatusNotFound {
 		t.Fatalf("status = %d, want 404", w.Code)
+	}
+}
+
+type busySender struct{ *fakeSender }
+
+func (busySender) WriteToSession(string, func() error) error { return workers.ErrWorkerBusy }
+
+func TestLabelDuringAResponseIsRefusedWithAReason(t *testing.T) {
+	root := t.TempDir()
+	writeSessionFile(t, root, "test-project", "session.jsonl")
+	s := &Server{sessionsDir: root, cache: sessions.NewCache(), chatSender: busySender{&fakeSender{}}}
+	w := httptest.NewRecorder()
+	s.handleLabelSessionEntry(w, httptest.NewRequest(http.MethodPost, "/api/label-session?id=session.jsonl", strings.NewReader(`{"entryId":"aaaaaaaa","label":"x"}`)))
+	if w.Code != http.StatusConflict || !strings.Contains(w.Body.String(), `"reason":"running"`) {
+		t.Fatalf("%d %s", w.Code, w.Body)
 	}
 }

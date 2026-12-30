@@ -215,6 +215,7 @@ export default {
   'session.loadEarlierFailed': '読み込み失敗: {error}',
   'session.outlineLoadFailed': 'これらのメッセージを読み込めませんでした: {error}',
   'session.labelSaveFailed': 'Failed to save label',
+  'session.labelBlocked': 'pi はまだ書き込み中です。完了してからラベルを設定してください。',
 
   // ── Session command menu ──
   'menu.searchSessions': 'セッションを検索',

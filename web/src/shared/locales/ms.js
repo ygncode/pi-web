@@ -213,6 +213,7 @@ export default {
   'session.loadEarlierFailed': 'Gagal memuatkan: {error}',
   'session.outlineLoadFailed': 'Tidak dapat memuatkan mesej ini: {error}',
   'session.labelSaveFailed': 'Failed to save label',
+  'session.labelBlocked': 'pi masih menulis. Tetapkan label setelah ia selesai.',
 
   // ── Session command menu ──
   'menu.searchSessions': 'Cari Sesi',

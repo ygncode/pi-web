@@ -215,6 +215,7 @@ export default {
   'session.loadEarlierFailed': 'Failed to load: {error}',
   'session.outlineLoadFailed': 'Could not load these messages: {error}',
   'session.labelSaveFailed': 'Failed to save label',
+  'session.labelBlocked': 'pi is still writing. Set the label once it has finished.',
 
   // ── Session command menu ──
   'menu.searchSessions': 'Search Sessions',

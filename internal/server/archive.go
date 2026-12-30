@@ -183,6 +183,7 @@ func (s *Server) deleteSessionRows(id string) {
 	}
 	_, _ = s.db.Exec("DELETE FROM annotations WHERE session_id = ?", id)
 	_, _ = s.db.Exec("DELETE FROM review_comments WHERE session_id = ?", id)
+	_, _ = s.db.Exec("DELETE FROM auto_titles WHERE session_id = ?", id)
 }
 
 // archiveTargetPaths resolves the session file(s) an archive action touches

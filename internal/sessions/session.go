@@ -445,22 +445,15 @@ func loadEntriesFromFile(path string) ([]map[string]any, error) {
 	return entries, nil
 }
 
-// lastEntryID returns the id of the last entry that has one (the header and
-// legacy id-less lines are skipped), or nil when there is none.
-func lastEntryID(path string) (*string, error) {
-	entries, err := loadEntriesFromFile(path)
-	if err != nil {
-		return nil, err
-	}
-	for i := len(entries) - 1; i >= 0; i-- {
-		if entries[i]["type"] == "session" {
-			continue
-		}
-		if id, _ := entries[i]["id"].(string); id != "" {
-			return &id, nil
+// lastEntryID returns the id of the last entry that has one (the header, legacy id-less
+// lines and those in skip are passed over), or "" when there is none.
+func lastEntryID(entries []map[string]any, skip []string) string {
+	for _, entry := range slices.Backward(entries) {
+		if id, _ := entry["id"].(string); id != "" && entry["type"] != "session" && !slices.Contains(skip, id) {
+			return id
 		}
 	}
-	return nil, nil
+	return ""
 }
 
 func LabelSessionEntry(path, targetID, label string, now func() time.Time) error {
@@ -477,46 +470,20 @@ func LabelSessionEntry(path, targetID, label string, now func() time.Time) error
 	if err != nil {
 		return err
 	}
-	ids := make(map[string]struct{}, len(entries))
-	var parentID any
-	for _, entry := range entries {
-		id, _ := entry["id"].(string)
-		if id == "" {
-			continue
-		}
-		ids[id] = struct{}{}
-		parentID = id
-	}
-	if _, ok := ids[targetID]; !ok {
+	if !slices.ContainsFunc(entries, func(entry map[string]any) bool { return entry["id"] == targetID }) {
 		return ErrSessionEntryNotFound
 	}
-
-	entryID, err := randomEntryID()
-	if err != nil {
-		return err
-	}
-	entry := map[string]any{
-		"type":      "label",
-		"id":        entryID,
-		"parentId":  parentID,
-		"timestamp": now().UTC().Format(time.RFC3339Nano),
-		"targetId":  targetID,
-	}
-	if label != "" {
-		entry["label"] = label
-	}
-	data, err := json.Marshal(entry)
-	if err != nil {
-		return err
-	}
-
-	f, err := os.OpenFile(path, os.O_WRONLY|os.O_APPEND, 0)
-	if err != nil {
-		return err
-	}
-	defer f.Close()
-	_, err = f.Write(append(data, '\n'))
-	return err
+	return appendLinked(path, func() map[string]any {
+		entry := map[string]any{
+			"type":      "label",
+			"timestamp": now().UTC().Format(time.RFC3339Nano),
+			"targetId":  targetID,
+		}
+		if label != "" {
+			entry["label"] = label
+		}
+		return entry
+	})
 }
 
 func appendSessionName(path, name string, auto bool, now func() time.Time) error {
@@ -527,38 +494,67 @@ func appendSessionName(path, name string, auto bool, now func() time.Time) error
 	if now == nil {
 		now = time.Now
 	}
+	return appendLinked(path, func() map[string]any {
+		entry := map[string]any{
+			"type":      "session_info",
+			"timestamp": now().UTC().Format(time.RFC3339),
+			"name":      name,
+		}
+		if auto {
+			entry["autoTitle"] = true
+		}
+		return entry
+	})
+}
 
-	// pi treats the last line with an id as the session leaf and links each new
-	// entry to it. Without an id/parentId, a session_info written last makes pi
-	// load the session with an empty conversation, so link it like pi does.
-	parentID, err := lastEntryID(path)
-	if err != nil {
-		return err
+const maxLinkAttempts = 5
+
+// appendLinked writes an entry as the last line, linked to the entry before it. pi treats
+// the last line with an id as the end of the conversation when it loads a session, and
+// goes on from there; without a link it would load an empty one.
+//
+// pi can write an entry between the reading and the writing here. The link then passes
+// over it, and pi would go on without it, so the entry is written once more.
+func appendLinked(path string, newEntry func() map[string]any) error {
+	var own []string
+	for range maxLinkAttempts {
+		entries, err := loadEntriesFromFile(path)
+		if err != nil {
+			return err
+		}
+		parentID := lastEntryID(entries, own)
+		entry := newEntry()
+		id, err := randomEntryID()
+		if err != nil {
+			return err
+		}
+		entry["id"], entry["parentId"] = id, nil
+		if parentID != "" {
+			entry["parentId"] = parentID
+		}
+		if err := appendLine(path, entry); err != nil {
+			return err
+		}
+		own = append(own, id)
+
+		entries, err = loadEntriesFromFile(path)
+		if err != nil {
+			return err
+		}
+		// Entries after it have their own link.
+		at := slices.IndexFunc(entries, func(entry map[string]any) bool { return entry["id"] == id })
+		if at < 0 || lastEntryID(entries[:at], own) == parentID {
+			return nil
+		}
 	}
-	entryID, err := randomEntryID()
-	if err != nil {
-		return err
-	}
-	entry := struct {
-		Type      string  `json:"type"`
-		ID        string  `json:"id"`
-		ParentID  *string `json:"parentId"`
-		Timestamp string  `json:"timestamp"`
-		Name      string  `json:"name"`
-		AutoTitle bool    `json:"autoTitle,omitempty"`
-	}{
-		Type:      "session_info",
-		ID:        entryID,
-		ParentID:  parentID,
-		Timestamp: now().UTC().Format(time.RFC3339),
-		Name:      name,
-		AutoTitle: auto,
-	}
+	return errors.New("pi keeps writing to the session")
+}
+
+func appendLine(path string, entry map[string]any) error {
 	data, err := json.Marshal(entry)
 	if err != nil {
 		return err
 	}
-
 	f, err := os.OpenFile(path, os.O_WRONLY|os.O_APPEND, 0)
 	if err != nil {
 		return err

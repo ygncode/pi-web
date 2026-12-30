@@ -248,6 +248,29 @@ describe('SessionDataModel', () => {
     expect(m.activePath.map((e) => e.id)).toEqual(['u1', 't1', 'u2']);
   });
 
+  it('reconcile() shows a message that goes on beside the open branch', () => {
+    // A title linked past the last answer: pi loads the file and goes on from the title.
+    const entry = (id, parentId, minute, type = 'message') => ({
+      id,
+      parentId,
+      timestamp: `2026-01-01T00:0${minute}:00Z`,
+      type,
+      ...(type === 'message' && { message: { role: 'user', content: id } }),
+    });
+    const base = [entry('u1', null, 1), entry('a1', 'u1', 2), entry('t', 'u1', 3, 'session_info')];
+    const next = [...base, entry('u2', 't', 4), entry('a2', 'u2', 5)];
+    const m = new SessionDataModel();
+    m.load({ entries: base, leafId: 'a1' });
+    m.reconcile(next);
+    expect(m.activePath.map((e) => e.id)).toEqual(['u1', 't', 'u2', 'a2']);
+
+    // Not while the user reads another branch.
+    const reading = new SessionDataModel();
+    reading.load({ entries: next, leafId: 'a1' });
+    reading.reconcile([...next, entry('u3', 'a2', 6)]);
+    expect(reading.currentLeafId).toBe('a1');
+  });
+
   it('reconcile() ignores non-array input', () => {
     const m = model();
     m.reconcile(undefined);

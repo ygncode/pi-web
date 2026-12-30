@@ -153,6 +153,7 @@ type Server struct {
 	metrics     metricsState
 	systemUsage systemUsageMeter
 	autoTitle   autoTitleState
+	nameLocks   sync.Map // session ID to *sync.Mutex, see lockName
 
 	terminals *terminal.Manager
 
@@ -374,6 +375,7 @@ func initDB(agentDir string) (*sql.DB, error) {
 		{"project_prefs table", projectPrefsSchema},
 		{"app_settings table", appSettingsSchema},
 		{"btw_sessions table", btwSessionsSchema},
+		{"auto_titles table", autoTitlesSchema},
 		{"annotations table", annotationsSchema},
 		{"annotations index", annotationsIndex},
 		{"schedules table", schedules.SchedulesTableDDL},
