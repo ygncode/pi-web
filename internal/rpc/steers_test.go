@@ -256,6 +256,7 @@ func TestStopGivesBackEachWaitingMessageOnce(t *testing.T) {
 		"update before each answer": {updateOne, answer("1"), updateBoth, answer("2")},
 		"both updates first":        {updateOne, updateBoth, answer("1"), answer("2")},
 		"updates after the answers": {answer("1"), updateOne, answer("2"), updateBoth},
+		"no updates":                {answer("1"), answer("2")},
 	} {
 		t.Run(name, func(t *testing.T) {
 			w := &piRPCWorker{pending: make(map[string]chan response), steersSent: slices.Clone(want)}

@@ -422,8 +422,10 @@ function handlePrompt(cmd) {
     const message = cmd.message.replace(prepare[0], "");
     return void setTimeout(() => handlePrompt({ ...cmd, message }), Number(prepare[1]));
   }
-  // Ack the prompt command first so POST /api/chat returns promptly.
-  respond(cmd.id, "prompt", { disposition: activeRunTimer === null ? "started" : "queued" });
+  // Ack the prompt command first so POST /api/chat returns promptly. A message that waits
+  // is acked below: real pi names it in queue_update first.
+  const waits = activeRunTimer !== null && steersAfterCall;
+  if (!waits) respond(cmd.id, "prompt", { disposition: activeRunTimer === null ? "started" : "queued" });
 
   const raw = typeof cmd.message === "string" ? cmd.message : JSON.stringify(cmd.message ?? "");
   const { text: streamText, words, wordMs, rounds } = parseStream(raw);
@@ -457,6 +459,7 @@ function handlePrompt(cmd) {
     if (steersAfterCall) {
       steersAfterCall.push(userText);
       sendQueueUpdate();
+      respond(cmd.id, "prompt", { disposition: "queued" });
       return;
     }
     writeTurn(userText, reply);
