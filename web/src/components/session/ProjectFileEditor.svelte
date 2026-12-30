@@ -127,9 +127,9 @@
 <FullScreenSheet
   bind:open
   title={path}
-  panelClass="project-file-editor-panel"
+  panelClass="project-file-editor-panel project-files-sheet-panel"
   bodyClass="project-file-editor-body"
-  backdropClass="project-file-editor-backdrop"
+  backdropClass="project-files-sheet-backdrop"
   headerExtra={header}
   locked={saving || (dirty && !draftStored)}
   closeOnBackdrop={false}
@@ -191,15 +191,6 @@
     width: min(calc(100% - 32px), 760px);
     max-width: none;
     height: min(72vh, 720px);
-  }
-  :global(.pi-sheet-panel.pi-sheet-mobile.project-file-editor-panel) {
-    height: 100%;
-    max-height: none;
-  }
-  :global(.right-sidebar .pi-sheet-backdrop.pi-sheet-mobile.project-file-editor-backdrop) {
-    /* The narrow Files drawer is already positioned against the visual viewport. */
-    position: absolute;
-    inset: 0;
   }
   :global(.pi-sheet-panel.project-file-editor-panel .project-file-editor-body) {
     display: flex;

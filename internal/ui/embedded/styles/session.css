@@ -952,6 +952,7 @@
     .project-files-status {
       margin: 8px 12px;
       color: var(--text-soft);
+      overflow-wrap: anywhere;
     }
     .project-files pre {
       margin: 0;
@@ -6954,6 +6955,16 @@
     }
     .pi-sheet-panel.pi-sheet-mobile.open {
       transform: translateY(0);
+    }
+
+    .right-sidebar .pi-sheet-backdrop.pi-sheet-mobile.project-files-sheet-backdrop {
+      /* The Files drawer already tracks the visible viewport when typing. */
+      position: absolute;
+      inset: 0;
+    }
+    .pi-sheet-panel.pi-sheet-mobile.project-files-sheet-panel {
+      height: 100%;
+      max-height: none;
     }
 
     /* Both .pi-sheet-mobile classes, to win over the headers that single
