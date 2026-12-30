@@ -312,6 +312,24 @@ watcher ── restarts the service; 2 minutes for all of it
 
 Both updates respect `npm install-scripts deny`. `/api/update` (`runInstall` in `internal/app/update.go`) also refuses when this process does not run from the place the installer writes to: a standalone install would stay old. The extension leaves source builds and standalone installs alone.
 
+### Adding the package: `pi-web package add`
+
+The website's setup command installs only the program. `pi-web package add` (`internal/app/package_add.go`) adds the pi package to it, with the skill, `pi-web-ctl` and the extension. The entry in pi's settings follows `@beta`. pi-web is not restarted.
+
+- It is the checked update above for **exactly the version of the program that was started**, with the same exchange. There is no argument for another version or source, and no fallback to `pi install`.
+- The program is not downloaded. Its SHA-256 must be the one in the package's `checksums.txt`; the package's installer does not run.
+- It uses the program and `PI_CODING_AGENT_DIR` it is started with, so it also works in an agent folder other than `~/.pi/agent`. Updates from Settings do not: they are only for the program in `~/.pi/agent/bin` or `PI_WEB_INSTALL_DIR`.
+- It is another process than the running pi-web. It stops while an update can still go back, which only pi-web or its watcher may do. If both prepare at the same time, the second exchange notices the first and changes nothing. What a killed `package add` left is finished or undone by the next one, or by the next start of pi-web.
+
+| Exit status | |
+|---|---|
+| 0 | Added, or there already |
+| 1 | It failed and changed nothing; trying again can help |
+| 2 | Wrong arguments |
+| 3 | Not possible here: a build that was not published, a changed program, an entry with a version, a newer package, another `npmCommand`, no npm, a denied installer, Windows |
+
+A script asks `pi-web -package-protocol` first. A pi-web without the command refuses the unknown flag, but would start a server for `pi-web package`.
+
 ## Uninstall
 
 `/pi-web uninstall` (`uninstallPiWeb` in `.pi/extensions/pi-web.ts`) asks first, runs `uninstall.sh` or `uninstall.ps1`, and then `pi remove`. It refuses in an rpc session, which it would end, and in a copy that `pi install` did not install.

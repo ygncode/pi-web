@@ -9,6 +9,9 @@ import (
 	"strings"
 )
 
+// ErrPinned: the package has a version in pi's settings.
+var ErrPinned = errors.New("pi's settings keep")
+
 // LockPiSettings holds pi's own lock of its settings.json: pi neither reads nor
 // writes the file until unlock. Hold it only for moments, pi waits 200 ms.
 func LockPiSettings(path string) (unlock func(), err error) { return lockPiFile(path) }
@@ -17,7 +20,7 @@ func LockPiSettings(path string) (unlock func(), err error) { return lockPiFile(
 // "npm:@ygncode/pi-web@beta", added when they have no entry for the npm package
 // name. An entry that follows a channel stays as it is.
 //
-// An entry with a version is an error. A pi that read it before the package
+// An entry with a version is ErrPinned. A pi that read it before the package
 // changed would put that version back, and it reads long before it looks.
 func WithPiPackage(settings []byte, name, source string) ([]byte, error) {
 	root, err := parseOrEmpty(settings)
@@ -38,8 +41,8 @@ func WithPiPackage(settings []byte, name, source string) ([]byte, error) {
 			continue
 		}
 		if version != "" && version != "@beta" && version != "@latest" {
-			return nil, fmt.Errorf("pi's settings keep %s at %s; to follow new versions again, run /pi-web update in pi on this computer",
-				name, strings.TrimPrefix(version, "@"))
+			return nil, fmt.Errorf("%w %s at %s; to follow new versions again, run /pi-web update in pi on this computer",
+				ErrPinned, name, strings.TrimPrefix(version, "@"))
 		}
 		found = true
 	}

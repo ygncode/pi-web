@@ -94,7 +94,7 @@ func canCheckUpdates() (bool, error) {
 func piSettingsPath() string { return filepath.Join(agentdir.Path(), "settings.json") }
 
 func installChecked(ctx context.Context, program string) error {
-	update, err := prepareUpdate(ctx, program)
+	update, err := prepareUpdate(ctx, program, "")
 	if err != nil || update == nil {
 		return err
 	}
@@ -113,9 +113,10 @@ func (u *preparedUpdate) exchange() error {
 	return u.record.finish(u.dir)
 }
 
-// prepareUpdate downloads and checks the newest release. It returns nil when that
-// is installed already.
-func prepareUpdate(ctx context.Context, program string) (update *preparedUpdate, err error) {
+// prepareUpdate downloads and checks the version wanted, or the newest release for
+// "". A version that is wanted is that of the installed program, which must be the
+// published one and stays. It returns nil when everything is installed already.
+func prepareUpdate(ctx context.Context, program, wanted string) (update *preparedUpdate, err error) {
 	npmRoot := filepath.Join(agentdir.Path(), "npm")
 	if err := os.MkdirAll(npmRoot, 0o755); err != nil {
 		return nil, err
@@ -146,7 +147,8 @@ func prepareUpdate(ctx context.Context, program string) (update *preparedUpdate,
 	if err != nil {
 		return nil, err
 	}
-	if _, err := server.WithPiPackage(settings, provenance.Package, installPackage); err != nil {
+	newSettings, err := server.WithPiPackage(settings, provenance.Package, installPackage)
+	if err != nil {
 		return nil, err
 	}
 	if err := errors.Join(canExchange(npmRoot), canExchange(filepath.Dir(program))); err != nil {
@@ -164,6 +166,9 @@ func prepareUpdate(ctx context.Context, program string) (update *preparedUpdate,
 	// The plan names the version and the SHA-512 of the package and of all it
 	// needs. Nothing of them is downloaded or run yet.
 	spec := strings.TrimPrefix(installPackage, "npm:")
+	if wanted != "" {
+		spec = provenance.Package + "@" + wanted
+	}
 	if err := u.npm(ctx, "install", spec, "--package-lock-only"); err != nil {
 		return nil, err
 	}
@@ -171,13 +176,18 @@ func prepareUpdate(ctx context.Context, program string) (update *preparedUpdate,
 	if err != nil {
 		return nil, err
 	}
+	if wanted != "" && version != wanted {
+		return nil, fmt.Errorf("npm offers %s instead of %s", version, wanted)
+	}
 	u.version = "v" + version
 	installed := programVersion(ctx, program)
 	u.from = installed
 	if updater.Newer(installed, u.version) {
 		return nil, fmt.Errorf("npm offers %s, which is older than %s", u.version, installed)
 	}
-	if installed == u.version && packageVersion(npmRoot) == version {
+	isComplete := wanted == "" ||
+		sameContent(settings, newSettings) && fileExists(filepath.Join(filepath.Dir(program), "pi-web-ctl"))
+	if installed == u.version && packageVersion(npmRoot) == version && isComplete {
 		return nil, nil
 	}
 	if installScriptDenied(npmRoot, version) {
@@ -198,6 +208,12 @@ func prepareUpdate(ctx context.Context, program string) (update *preparedUpdate,
 	if _, err := os.Stat(filepath.Join(packageRoot, "checksums.txt")); err != nil {
 		// Its installer would ask GitHub instead, which only notices a bad download.
 		return nil, fmt.Errorf("%s has no checksums for its program", u.version)
+	}
+	if wanted != "" {
+		if err := u.takeInstalledProgram(packageRoot); err != nil {
+			return nil, err
+		}
+		return u, nil
 	}
 	node, env := nodeTool("node")
 	installer := inPlace(exec.CommandContext(ctx, node, filepath.Join(packageRoot, "scripts", "run-lifecycle.mjs")))
