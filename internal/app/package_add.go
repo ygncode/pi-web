@@ -32,13 +32,15 @@ const (
 	packageAddFailed      = 1 // trying again can help
 	packageAddUsage       = 2
 	packageAddNotPossible = 3 // trying again changes nothing
+	packageAddMixed       = 4 // not everything is as before
 )
 
 const packageUsage = `Usage:
   pi-web package add   add the pi package of this pi-web to pi: its skill, pi-web-ctl and extension
 
 It adds exactly the version of this program, after checking where the package was
-built. pi-web is not restarted. Exit status 3: not possible on this computer.
+built. pi-web is not restarted. Exit status 1: failed, nothing changed. 3: not
+possible on this computer. 4: failed, and not everything could be put back.
 `
 
 // errNotPossible marks what trying again does not change.
@@ -59,11 +61,8 @@ func runPackageCommand(args []string, version string, stdout, stderr io.Writer) 
 
 	added, err := addPackage(ctx, version)
 	if err != nil {
-		fmt.Fprintf(stderr, "The pi package was not added: %s\n", strings.TrimSuffix(err.Error(), ": "+errNotPossible.Error()))
-		if errors.Is(err, errNotPossible) {
-			return packageAddNotPossible
-		}
-		return packageAddFailed
+		fmt.Fprintf(stderr, "Adding the pi package failed: %s\n", strings.TrimSuffix(err.Error(), ": "+errNotPossible.Error()))
+		return packageAddStatus(err)
 	}
 	if !added {
 		fmt.Fprintf(stdout, "The pi package of pi-web %s is there already. Nothing was changed.\n", version)
@@ -76,6 +75,16 @@ func runPackageCommand(args []string, version string, stdout, stderr io.Writer) 
 		fmt.Fprintln(stdout, "pi-web-ctl needs python3, which was not found.")
 	}
 	return 0
+}
+
+func packageAddStatus(err error) int {
+	switch {
+	case errors.Is(err, server.ErrGoingBackFailed):
+		return packageAddMixed
+	case errors.Is(err, errNotPossible):
+		return packageAddNotPossible
+	}
+	return packageAddFailed
 }
 
 // addPackage installs the pi package of the version that runs, with the checks and

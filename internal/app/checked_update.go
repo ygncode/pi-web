@@ -101,7 +101,8 @@ func installChecked(ctx context.Context, program string) error {
 	return update.exchange()
 }
 
-// exchange puts the prepared update in place, or everything back as it was.
+// exchange puts the prepared update in place, or everything back as it was. An error
+// means that the update is not in place.
 func (u *preparedUpdate) exchange() error {
 	if err := u.begin(); err != nil {
 		return err
@@ -110,7 +111,12 @@ func (u *preparedUpdate) exchange() error {
 	if err := u.commit(); err != nil {
 		return err
 	}
-	return u.record.finish(u.dir)
+	// Only the old files are left to delete. The next start of pi-web, or the next
+	// "package add", does it too.
+	if err := u.record.finish(u.dir); err != nil {
+		fmt.Fprintf(os.Stderr, "update: %s is in place, but the files from before could not be deleted: %v\n", u.version, err)
+	}
+	return nil
 }
 
 // prepareUpdate downloads and checks the version wanted, or the newest release for

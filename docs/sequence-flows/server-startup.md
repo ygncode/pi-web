@@ -323,10 +323,11 @@ The website's setup command installs only the program. `pi-web package add` (`in
 
 | Exit status | |
 |---|---|
-| 0 | Added, or there already |
-| 1 | It failed and changed nothing; trying again can help |
+| 0 | Added, or there already. Also when only the old files could not be deleted, which the next run does |
+| 1 | It failed, and the package is as before; trying again can help |
 | 2 | Wrong arguments |
-| 3 | Not possible here: a build that was not published, a changed program, an entry with a version, a newer package, another `npmCommand`, no npm, a denied installer, Windows |
+| 3 | Not possible here: a build that was not published, a changed program, an entry with a version, a newer package, another `npmCommand`, no npm, a denied installer, Windows. The package is as before |
+| 4 | It failed, and not everything could be put back. The message names the folder with the old files; a script must change nothing more |
 
 A script asks `pi-web -package-protocol` first. A pi-web without the command refuses the unknown flag, but would start a server for `pi-web package`.
 

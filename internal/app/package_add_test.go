@@ -12,6 +12,8 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+
+	"pi-web/internal/server"
 )
 
 // newPackageBox is a computer with program v1.2.3. With a source it also has package
@@ -302,5 +304,51 @@ func TestPackageAddAndAnUpdateAtTheSameTime(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// With an error the caller puts its old program back, which must not happen beside the
+// new package.
+func TestAnExchangeThatIsInPlaceIsNoFailure(t *testing.T) {
+	for _, wanted := range []string{"1.2.3", ""} {
+		t.Run("wanted "+wanted, func(t *testing.T) {
+			box := newPackageBox(t, "npm:@ygncode/pi-web@beta")
+			update, err := prepareUpdate(t.Context(), box.program, wanted)
+			if err != nil {
+				t.Fatal(err)
+			}
+			// In the way of the folder's name while it is deleted.
+			inTheWay := update.dir
+			update.atStep = func(step string) error {
+				if step == "program" {
+					return os.MkdirAll(filepath.Join(inTheWay, "x"), 0o700)
+				}
+				return nil
+			}
+			if err := update.exchange(); err != nil {
+				t.Errorf("err = %v", err)
+			}
+			if got := packageVersion(filepath.Join(box.agent, "npm")); got != "1.2.3" || len(box.recoveries(t)) != 1 {
+				t.Errorf("package %s, %d folders left", got, len(box.recoveries(t)))
+			}
+			if err := os.RemoveAll(inTheWay); err != nil {
+				t.Fatal(err)
+			}
+			if status, _, stderr := packageAdd("v1.2.3"); status != 0 || len(box.recoveries(t)) != 0 {
+				t.Errorf("the next run: status %d, %s", status, stderr)
+			}
+		})
+	}
+}
+
+func TestPackageAddStatus(t *testing.T) {
+	for want, err := range map[int]error{
+		packageAddFailed:      errors.New("no network"),
+		packageAddNotPossible: fmt.Errorf("an own build: %w", errNotPossible),
+		packageAddMixed:       fmt.Errorf("disk full; %w: x", server.ErrGoingBackFailed),
+	} {
+		if got := packageAddStatus(err); got != want {
+			t.Errorf("%v: status %d, want %d", err, got, want)
+		}
 	}
 }
