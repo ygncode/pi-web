@@ -1160,7 +1160,7 @@ export default {
   'service.updatesAdding':
     'このウェブサイトから、そのマシンの pi-web の更新を開始することもできます。マシンは自分で最新リリースを取得し、誰がビルドしたものかを確認します。更新すると pi-web が再起動し、実行中の応答と開いているすべてのターミナルが終了することがあります。',
   'service.updateByHand':
-    'このバージョンはここから更新できません。更新するには、そのマシンの pi で /pi-web update を実行してください。',
+    'このバージョンはここから更新できません。そのマシンの pi で /pi-web update を実行してください。そのマシンの pi がこのコマンドを認識しない場合は、先にそのマシンのターミナルで次を実行してください: pi install npm:@ygncode/pi-web@beta',
   'service.updateWhenFinished': '完了したら更新',
   'service.updateStopNow': '停止して今すぐ更新',
   'service.updateRunning': '再起動すると、そのマシンでまだ実行中のものが終了します。',
@@ -1180,6 +1180,8 @@ export default {
     'そのマシンの pi の設定で、pi-web のバージョンが固定されています。そのマシンの pi で /pi-web update を一度実行してください。その後はここから更新できます。',
   'service.updateRefused.noService':
     'そのマシンでは pi-web がサービスとして動作していないため、終了後に再び起動するものがありません。そのマシンで更新してください。',
+  'service.updateRefused.installedElsewhere':
+    'そのマシンの pi-web は pi やこのウェブサイトからインストールされたものではないため、このページからも /pi-web update でも変更できません。そのマシンで、インストールしたときと同じ方法で更新してください。たとえば、インストールスクリプトをもう一度実行します。',
   'service.updateRefused.didNotStart':
     '{version} は以前、そのマシンで起動しませんでした。そのマシンで更新するか、次のリリースをお待ちください。',
   'service.updateRefused.tooOften': '試行回数が多すぎます。1 時間お待ちください。',
@@ -1295,6 +1297,8 @@ export default {
     'pi-web は再起動しましたが、まだ {current} が実行されています。そのマシンに別の pi-web がインストールされている可能性があります。',
   'machines.updateResult.rolled_back':
     '{version} が起動しなかったため、以前のバージョンに戻しました。',
+  'machines.updateResult.blocked':
+    '更新されませんでした: そのマシンでの以前の更新が完了していないか、確認が必要なファイルが残っています。そのマシンの pi-web を再起動してから、もう一度お試しください。',
   'machines.updateResult.interrupted':
     'この pi-web が停止したため、アップデートが中断されました。そのマシンのバージョンを確認するには、アップデートを確認してください。',
   'machines.updateResult.not_started': '先のマシンで失敗したため、アップデートされませんでした。',

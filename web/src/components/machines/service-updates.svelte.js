@@ -38,6 +38,7 @@ const REASONS = {
   pinned: 'service.updateRefused.pinned',
   no_service: 'service.updateRefused.noService',
   service_unknown: 'service.updateRefused.noService',
+  installed_elsewhere: 'service.updateRefused.installedElsewhere',
   did_not_start: 'service.updateRefused.didNotStart',
   too_often: 'service.updateRefused.tooOften',
   busy: 'service.updateRefused.busy',
@@ -60,9 +61,12 @@ export class ServiceUpdates {
   #lostSince = {};
   #stopped = false;
   #fetch;
+  #onFinished;
 
-  constructor({ fetchImpl = (...args) => fetch(...args) } = {}) {
+  // `onFinished` is called when an update came to its end.
+  constructor({ fetchImpl = (...args) => fetch(...args), onFinished = () => {} } = {}) {
     this.#fetch = fetchImpl;
+    this.#onFinished = onFinished;
   }
 
   stop() {
@@ -207,7 +211,9 @@ export class ServiceUpdates {
 
   #keep(id, status) {
     delete this.#lostSince[id];
+    const wasActive = this.isActive(id);
     this.statuses = { ...this.statuses, [id]: status };
+    if (wasActive && !this.isActive(id)) this.#onFinished();
     this.#schedule(id);
   }
 

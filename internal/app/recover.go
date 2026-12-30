@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"pi-web/internal/agentdir"
+	"pi-web/internal/server"
 )
 
 // What a pi-web that starts does with updates that did not come to an end.
@@ -78,7 +79,7 @@ func settleUpdates(own string) error {
 			return err
 		}
 		if fileExists(dir) && !needsPerson(dir) {
-			return fmt.Errorf("an earlier update could not be put in order; see %s", dir)
+			return fmt.Errorf("%w: it could not be put in order; see %s", server.ErrUpdateBlocked, dir)
 		}
 	}
 	return nil
@@ -93,7 +94,7 @@ func settleUpdate(dir string) error {
 		return err
 	}
 	if claim == nil {
-		return fmt.Errorf("another update is going on, see %s; try again in some minutes", dir)
+		return fmt.Errorf("%w: it is still going on, see %s; try again in some minutes", server.ErrUpdateBlocked, dir)
 	}
 	record, err := readRecord(dir)
 	if err != nil {
@@ -108,7 +109,7 @@ func settleUpdate(dir string) error {
 		err = keep(dir, fmt.Errorf("something else changed pi-web since the update to %s. The version from before is kept in %s", record.To, dir))
 	case isWatched || record.From != record.To:
 		// The running pi-web can belong to either version.
-		err = fmt.Errorf("the update to %s is not finished; restart pi-web first. Its files are in %s", record.To, dir)
+		err = fmt.Errorf("%w: the update to %s is not finished; restart pi-web first. Its files are in %s", server.ErrUpdateBlocked, record.To, dir)
 	default:
 		claim.Close()
 		// Always an error, of what was interrupted. The folder tells whether that is over.

@@ -274,7 +274,7 @@ func TestPackageAddLeavesAnUpdateOfTheRunningPiWebAlone(t *testing.T) {
 			startedFrom = box.program
 			defer func() { startedFrom = before }()
 			files := box.state(t)
-			if status, _, stderr := packageAdd("v1.2.3"); status != packageAddFailed || !strings.Contains(stderr, "is not finished") && !strings.Contains(stderr, "is going on") {
+			if status, _, stderr := packageAdd("v1.2.3"); status != packageAddFailed || !strings.Contains(stderr, "is not finished") && !strings.Contains(stderr, "is still going on") {
 				t.Errorf("status %d: %s", status, stderr)
 			}
 			if !maps.Equal(box.state(t), files) {
@@ -460,7 +460,7 @@ func TestAFolderThatIsBeingMadeCountsAsAnUpdate(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer claim.Close()
-	if status, _, stderr := packageAdd("v1.2.3"); status != packageAddFailed || !strings.Contains(stderr, "is going on") {
+	if status, _, stderr := packageAdd("v1.2.3"); status != packageAddFailed || !strings.Contains(stderr, "is still going on") {
 		t.Errorf("status %d: %s", status, stderr)
 	}
 }

@@ -1091,7 +1091,7 @@ export default {
   'service.updatesAdding':
     '本网站还可以在该机器上启动 pi-web 的更新。该机器会自行获取最新版本，并检查其构建者。更新会重启 pi-web，这可能会结束正在运行的回答和所有打开的终端。',
   'service.updateByHand':
-    '此版本无法从这里更新。如需更新，请在该机器上的 pi 中运行 /pi-web update。',
+    '此版本无法从这里更新。请在该机器上的 pi 中运行 /pi-web update。如果那里的 pi 不认识该命令，请先在该机器的终端中运行：pi install npm:@ygncode/pi-web@beta',
   'service.updateWhenFinished': '等它们完成后再更新',
   'service.updateStopNow': '停止它们并立即更新',
   'service.updateRunning': '重启会结束该机器上仍在运行的内容。',
@@ -1109,6 +1109,8 @@ export default {
     '该机器上 pi 的设置将 pi-web 固定在某个版本。请在该机器上的 pi 中运行一次 /pi-web update；之后即可从这里更新。',
   'service.updateRefused.noService':
     '该机器上的 pi-web 不是由服务运行的，因此更新后没有任何程序会重新启动它。请在该机器上更新。',
+  'service.updateRefused.installedElsewhere':
+    '该机器上的 pi-web 不是由 pi 或本网站安装的，因此本页面和 /pi-web update 都无法更改它。请在该机器上按当初的安装方式进行更新，例如重新运行安装脚本。',
   'service.updateRefused.didNotStart':
     '{version} 之前在该机器上未能启动。请在该机器上更新，或等待下一个版本。',
   'service.updateRefused.tooOften': '尝试次数过多。请等待一小时。',
@@ -1215,6 +1217,8 @@ export default {
   'machines.updateResult.old_version':
     'pi-web 已重启，但仍在运行 {current}。那里可能安装了另一份 pi-web。',
   'machines.updateResult.rolled_back': '{version} 未能启动，因此已恢复到之前的版本。',
+  'machines.updateResult.blocked':
+    '未更新：该机器上之前的一次更新尚未完成，或留下了需要人工检查的文件。请在该机器上重启 pi-web，然后重试。',
   'machines.updateResult.interrupted':
     '由于此 pi-web 已停止，更新被中断。请检查更新以查看那里的版本。',
   'machines.updateResult.not_started': '未更新，因为之前的某台机器更新失败。',
