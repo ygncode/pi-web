@@ -226,7 +226,7 @@ as a draft. Drafts are kept on the device, also while a message is on its way; s
 Every two minutes, the reaper closes workers that have been `idle` for more than ten
 minutes: since the end of the last response, compaction or shell command, or since the
 last action of the user (`touch` in `internal/rpc/worker.go`). It never closes one during
-retry, compaction, or silent tool work.
+retry, compaction, or silent tool work. Model and abort acknowledgements do not settle a run.
 
 **A background job keeps an idle pi for at most two hours** (`backgroundJobLimit`) when it
 is to wake pi at its end. Only the extension that started it knows that, so it names the
@@ -239,7 +239,12 @@ so until the next message, command or compaction (`jobLeft` in `/api/worker-stat
 
 Closing kills only pi. A job is left behind: it cannot wake the session any more, and
 usually ends as soon as it prints something, because nobody reads its output.
-Model and abort acknowledgements do not settle a run.
+
+**A restart of pi-web ends every pi, and nobody is told about its jobs.** The notice is gone
+too, because it is only in memory. Under systemd the jobs end with pi-web, also those left
+behind before: systemd stops everything that the service started (`KillMode=control-group`).
+Started by hand, pi-web ends only the pis, and their jobs are left behind as above.
+On macOS this was not tried.
 
 Before an idle prompt, the worker compares the session file's size and mtime with the state it last matched (spawn or `agent_settled`) and sends `switch_session` first when another process appended entries, so the new prompt is parented after them rather than branching. See [web-to-terminal.md](./web-to-terminal.md).
 
