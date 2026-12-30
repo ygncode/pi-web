@@ -1140,12 +1140,13 @@ export default {
     'El tiempo que este sitio web ha estado ocupado con tus máquinas. Cuando se agota, las respuestas se muestran al terminar, no palabra por palabra. Se reinicia el {date}.',
   'workspace.hours': '{used} de {max} horas',
   'workspace.record': 'Registro',
-  'workspace.recordHint': 'Lo que ha ocurrido aquí con tus máquinas en los últimos 90 días.',
+  'workspace.recordHint':
+    'Lo que ha pasado aquí con tus máquinas en los últimos 90 días, como máximo las 100 entradas más recientes.',
   'workspace.recordEmpty': 'Todavía no hay nada.',
   'workspace.recordFailed': 'No se pudo cargar el registro: {error}',
   'workspace.machineAdded': 'Se añadió {name}',
   'workspace.machineRemoved': 'Se eliminó {name}',
-  'workspace.updateAsked': 'Se inició una actualización de {name}',
+  'workspace.updateAsked': 'Se solicitó una actualización de {name}',
   'workspace.lineReplaced':
     '{name} se ha vuelto a conectar mientras su conexión anterior seguía abierta. Es normal después de perder la red. Si ocurre una y otra vez, puede que su clave se esté usando en otro ordenador: elimina {name} y vuelve a añadirla.',
 

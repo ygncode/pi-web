@@ -13,8 +13,8 @@ import { test, expect } from "../lib/test";
 // Settings → Workspace names this pi-web's workspace; the machine menu shows the name.
 
 let machines: TwoMachines;
-test.beforeAll(async () => {
-  machines = await startTwoMachines("workspace");
+test.beforeAll(async ({}, testInfo) => {
+  machines = await startTwoMachines(`workspace-${testInfo.workerIndex}`);
   await addRemote(machines);
 });
 test.afterAll(() => removeTwoMachines(machines));
