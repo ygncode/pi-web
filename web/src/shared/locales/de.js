@@ -1232,6 +1232,42 @@ export default {
     'Dieses Konto hat seine aktive Zeit für diesen Monat aufgebraucht. Antworten erscheinen jetzt erst, wenn sie fertig sind, nicht Wort für Wort. Senden, Lesen und Stoppen funktionieren weiterhin.',
   'service.pagesFull':
     'Dieser Rechner ist in zu vielen Tabs oder auf zu vielen Geräten geöffnet. Diese Seite wird nicht mehr aktualisiert; lade sie neu, um ihn hier zu verwenden.',
+  'service.updatesTitle': 'Diese Website kann pi-web auf deinen Computern aktualisieren',
+  'service.updatesNotice':
+    'Du startest es hier, und jeder Computer holt sich dann selbst die neueste Version und prüft, ob sie vom eigenen Release-Prozess von pi-web gebaut wurde. Die Website kann weder eine Version noch eine Quelle auswählen. Ein Update startet pi-web dort neu: Laufende Antworten und offene Terminals können dadurch beendet werden, auch solche, die nicht hier geöffnet wurden. Wer dein Konto nutzen kann, kann auch Updates starten.',
+  'service.updatesConfirm': 'Verstanden',
+  'service.updatesAdding':
+    'Diese Website kann dort auch Updates von pi-web starten. Der Rechner holt sich selbst die neueste Version und prüft, wer sie gebaut hat. Ein Update startet pi-web neu, was laufende Antworten und jedes offene Terminal beenden kann.',
+  'service.updateByHand':
+    'Diese Version kann nicht von hier aus aktualisiert werden. Aktualisiere sie im eigenen Terminal dieses Rechners oder über ssh, nicht in einem Terminal von pi-web oder dieser Website.',
+  'service.updateByHandGuide': 'So aktualisierst du sie dort',
+  'service.updateWhenFinished': 'Aktualisieren, wenn sie fertig sind',
+  'service.updateStopNow': 'Stoppen und jetzt aktualisieren',
+  'service.updateRunning': 'Ein Neustart würde beenden, was dort noch läuft.',
+  'service.updateAllOrder':
+    'Nacheinander: {names}. Wenn eines fehlschlägt oder du diese Seite schließt, werden die übrigen nicht aktualisiert.',
+  // {names} are names of sessions.
+  'service.updateSessions': 'Laufende Antworten in: {names}',
+  'service.unnamedSession': 'unbenannte Sitzung',
+  'service.updateTerminals': 'Offene Terminals: {count}',
+  'service.updateWaits':
+    'Wird aktualisiert, sobald dort nichts mehr läuft, innerhalb von 24 Stunden.',
+  'service.updateCancelWait': 'Nicht aktualisieren',
+  'service.updateNotIdle': 'Nicht aktualisiert: Dort lief 24 Stunden lang etwas.',
+  'service.updateNoAnswer':
+    'Keine Antwort. Das Update wurde möglicherweise nicht gestartet; lade die Seite neu, um nachzusehen.',
+  'service.updateRefused.pinned':
+    'Die Einstellungen von pi dort halten pi-web auf einer festen Version. Führe einmal /pi-web update in pi auf diesem Rechner aus; danach funktioniert es von hier aus.',
+  'service.updateRefused.noService':
+    'Dort wird pi-web nicht von einem Dienst ausgeführt, daher würde es nichts wieder starten. Aktualisiere es auf diesem Rechner.',
+  'service.updateRefused.installedElsewhere':
+    'pi-web liegt dort in einem Ordner, den diese Seite nicht aktualisieren kann. Aktualisiere es auf diesem Rechner so, wie es eingerichtet wurde, nicht in einem Terminal von pi-web oder dieser Website.',
+  'service.updateRefused.didNotStart':
+    '{version} ist dort zuvor nicht gestartet. Aktualisiere pi-web auf diesem Rechner oder warte auf die nächste Version.',
+  'service.updateRefused.tooOften': 'Zu viele Versuche. Warte eine Stunde.',
+  'service.updateRefused.busy': 'pi-web wird dort bereits aktualisiert oder neu gestartet.',
+  'service.updateRefused.other':
+    'Es kann nicht von hier aus aktualisiert werden. Führe /pi-web update in pi auf diesem Rechner aus.',
   'service.confirmRemove': '{name} entfernen?',
   'service.confirmRemoveMessage':
     'Die Verbindung wird sofort getrennt, und von dieser Website aus geöffnete Terminals werden beendet. pi-web, deine Sitzungen, Zeitpläne und laufende Arbeiten bleiben auf {name} und laufen dort weiter. Um den Rechner hier wieder zu verwenden, füge ihn erneut hinzu.',
@@ -1342,6 +1378,8 @@ export default {
     'pi-web wurde neu gestartet, aber es läuft noch {current}. Möglicherweise ist dort eine weitere Kopie von pi-web installiert.',
   'machines.updateResult.rolled_back':
     '{version} ist nicht gestartet, daher ist die vorherige Version wieder aktiv.',
+  'machines.updateResult.blocked':
+    'Nicht aktualisiert: Ein früheres Update ist dort nicht abgeschlossen oder hat Dateien hinterlassen, die sich jemand ansehen muss. Starte pi-web dort neu und versuche es dann erneut.',
   'machines.updateResult.interrupted':
     'Das Update wurde unterbrochen, weil dieses pi-web beendet wurde. Suche nach Updates, um die dortige Version zu sehen.',
   'machines.updateResult.not_started':

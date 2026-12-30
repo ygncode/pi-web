@@ -357,7 +357,7 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/api/extension-status/dismiss` | POST | `handleDismissExtensionStatus` | Hide one extension status line (`{key}`) or all of them (`{}`) until its text changes |
 | `/api/commands` | GET | `handleCommands` | List slash commands exposed by the session worker |
 | `/metrics` | GET | `handleMetricsPage` | Worker metrics dashboard (self-contained HTML) |
-| `/api/system-usage` | GET | `handleSystemUsage` | CPU and memory in use on the whole machine, for the bar under the composer, ⌘K and the machine menu; readings are shared between tabs |
+| `/api/system-usage` | GET | `handleSystemUsage` | CPU and memory in use on the whole machine, for the bar under the composer, ⌘K and the machine menu; readings are shared between tabs. Also bytes of memory and of the disk that holds the agent folder and sessions (the fuller one if they are on two), for `pi-web-ctl machine usage`. What cannot be read is left out, or null for `cpuPercent` |
 | `/api/metrics` | GET | `handleMetrics` | JSON snapshot: process + per-worker CPU/RSS (gopsutil); see `docs/dev/metrics-dashboard.md` |
 | `/api/debug/pprof/` | GET | `pprof.Index` (+ cmdline/profile/symbol/trace) | Go runtime profiler, auth-gated (`/api`-stripped before Index) |
 | `/events` | GET | `handleEvents` | SSE stream |
