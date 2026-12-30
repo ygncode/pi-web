@@ -418,6 +418,7 @@ func TestWhatCountsAsARunEnd(t *testing.T) {
 		c.pi.setRunning(true)
 		c.recomputeAndBroadcastStatus(c.id)
 		c.pi.setRunning(false)
+		c.waitIdle(t) // the message counts as running until its sending has returned
 		c.recomputeAndBroadcastStatus(c.id)
 	}
 	ends := func(c *compactServer) []runEnd {
