@@ -84,7 +84,7 @@ These commands show which website may use this computer, and end the connection:
 
 If you installed pi-web on macOS or Linux [without the pi package](install.md#install-without-the-pi-package), write `pi-web` instead of `~/.pi/agent/bin/pi-web`.
 
-If you set `PI_CODING_AGENT_DIR` in `~/.config/pi-web/env`, put the same value in front of these commands, for example `PI_CODING_AGENT_DIR=/data/pi ~/.pi/agent/bin/pi-web remote disconnect`. Without it, `disconnect` says that it worked, but this computer stays connected. Removing the machine on the website ends the connection in any case.
+`disconnect` names the key it removed. If it finds no key, or keys of several pi-webs, it removes nothing and says so. Then add `--agent-dir` and the agent folder of the pi-web you mean, for example `--agent-dir ~/.pi/agent`.
 
 After you disconnect, remove the machine on the website too. **What is already running goes on:** answers, shell commands and schedules. Stop them in pi-web.
 
