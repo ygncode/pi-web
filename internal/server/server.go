@@ -655,3 +655,11 @@ func writeJSONError(w http.ResponseWriter, status int, message string) {
 func writeJSON(w http.ResponseWriter, status int, payload any) {
 	render.WriteJSON(w, status, payload)
 }
+
+// resolveSummary finds a session for a request that does not need its messages.
+func (s *Server) resolveSummary(id string) (sessions.ResolvedSession, error) {
+	if s.cache == nil {
+		return sessions.ResolveByID(s.sessionsDir, id)
+	}
+	return s.cache.ResolveSummary(s.sessionsDir, id)
+}

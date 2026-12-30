@@ -15,8 +15,11 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
+
+	"pi-web/internal/ownfiles"
 )
 
 var (
@@ -144,6 +147,88 @@ const (
 	maxUntrackedFileBytes = 256 << 10 // 256 KiB
 )
 
+// notShown stands in for the content of a file with sign-in data. The page looks
+// for this text, see diff-explain.js.
+const notShown = "@@ -0,0 +1 @@\n+[file with sign-in data, not shown]\n"
+
+// withoutPrivate replaces the content of private files in a patch of git.Command,
+// whose names start at root. Every patch for the page goes through it. It looks at
+// the patch that is sent and not at an earlier list of names: a file can change in
+// between. A file whose names it cannot read keeps only its header.
+func withoutPrivate(patch, root string) string {
+	own := ownfiles.Find()
+	isPrivate := func(name string) bool {
+		if strings.HasPrefix(name, `"`) {
+			plain, err := strconv.Unquote(name)
+			if err != nil {
+				return true
+			}
+			name = plain
+		}
+		return own.Private(filepath.Join(root, filepath.FromSlash(name)), nil)
+	}
+	var b strings.Builder
+	// Lines of content start with another character.
+	for i, section := range strings.Split("\n"+patch, "\ndiff --git ") {
+		if i == 0 {
+			continue // git names files in a conflict here, which have a section too
+		}
+		header, _, _ := strings.Cut(section, "\n")
+		from, to, ok := patchNames(header, section)
+		switch {
+		case !ok:
+			fmt.Fprintf(&b, "diff --git %s\n%s", header, notShown)
+		case isPrivate(from) || (to != from && isPrivate(to)):
+			fmt.Fprintf(&b, "diff --git %s\n--- %s\n+++ %s\n%s", header, withPrefix("a/", from), withPrefix("b/", to), notShown)
+		default:
+			fmt.Fprintf(&b, "diff --git %s\n", strings.TrimSuffix(section, "\n"))
+		}
+	}
+	return b.String()
+}
+
+// patchNames returns the names of a file before and after, quoted if git did so.
+func patchNames(header, section string) (from, to string, ok bool) {
+	for _, line := range strings.Split(section, "\n")[1:] {
+		if strings.HasPrefix(line, "@@") || strings.HasPrefix(line, "---") {
+			break
+		}
+		for _, kind := range []string{"rename", "copy"} {
+			if name, ok := strings.CutPrefix(line, kind+" from "); ok {
+				from = name
+			}
+			if name, ok := strings.CutPrefix(line, kind+" to "); ok {
+				to = name
+			}
+		}
+	}
+	if from != "" && to != "" {
+		return from, to, true
+	}
+	// Both are the same, so the header has two halves.
+	half := len(header) / 2
+	if len(header)%2 == 0 || header[half] != ' ' {
+		return "", "", false
+	}
+	name, ok := strings.CutPrefix(header[:half], "a/")
+	if !ok {
+		if name, ok = strings.CutPrefix(header[:half], `"a/`); ok {
+			name = `"` + name
+		}
+	}
+	if !ok || withPrefix("b/", name) != header[half+1:] {
+		return "", "", false
+	}
+	return name, name, true
+}
+
+func withPrefix(prefix, name string) string {
+	if quoted, ok := strings.CutPrefix(name, `"`); ok {
+		return `"` + prefix + quoted
+	}
+	return prefix + name
+}
+
 // RepoRoot returns the top folder of the work tree that dir is in, and whether
 // dir is a folder below it.
 func RepoRoot(dir string) (root string, isSubfolder bool, err error) {
@@ -175,6 +260,7 @@ func WorkingTreeDiff(dir string) (patch string, truncated bool, err error) {
 	if err != nil {
 		return "", false, err
 	}
+	own := ownfiles.Find()
 	var b strings.Builder
 	// Tracked changes vs HEAD, which a repo with no commits yet does not have; the
 	// untracked pass below still surfaces new files.
@@ -183,7 +269,7 @@ func WorkingTreeDiff(dir string) (patch string, truncated bool, err error) {
 		if err != nil {
 			return "", false, err
 		}
-		b.WriteString(tracked)
+		b.WriteString(withoutPrivate(tracked, root))
 	}
 	others, err := run(root, "ls-files", "--others", "--exclude-standard", "-z")
 	if err == nil && others != "" {
@@ -194,7 +280,7 @@ func WorkingTreeDiff(dir string) (patch string, truncated bool, err error) {
 			if b.Len() >= maxDiffBytes {
 				return b.String(), true, nil
 			}
-			appendUntrackedPatch(&b, root, f)
+			appendUntrackedPatch(&b, root, f, own)
 		}
 	}
 	return b.String(), false, nil
@@ -244,18 +330,30 @@ func FileDiff(ctx context.Context, dir, path, previous string) (string, error) {
 
 // appendUntrackedPatch writes a synthetic "new file" patch for an untracked
 // file. Directories, symlinks, and unreadable entries are skipped.
-func appendUntrackedPatch(b *strings.Builder, dir, rel string) {
+func appendUntrackedPatch(b *strings.Builder, dir, rel string, own *ownfiles.Places) {
 	full := filepath.Join(dir, rel)
 	info, err := os.Lstat(full)
 	if err != nil || !info.Mode().IsRegular() {
 		return
 	}
 	fmt.Fprintf(b, "diff --git a/%s b/%s\nnew file mode 100644\n", rel, rel)
+	if own.Private(full, info) {
+		fmt.Fprintf(b, "--- /dev/null\n+++ b/%s\n"+notShown, rel)
+		return
+	}
 	if info.Size() > maxUntrackedFileBytes {
 		fmt.Fprintf(b, "--- /dev/null\n+++ b/%s\n@@ -0,0 +1 @@\n+[file too large to display]\n", rel)
 		return
 	}
-	data, err := os.ReadFile(full)
+	file, err := os.Open(full)
+	if err != nil {
+		return
+	}
+	defer file.Close()
+	if opened, err := file.Stat(); err != nil || !os.SameFile(info, opened) {
+		return // replaced since it was checked
+	}
+	data, err := io.ReadAll(file)
 	if err != nil {
 		return
 	}
