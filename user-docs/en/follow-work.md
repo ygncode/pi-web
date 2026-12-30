@@ -47,7 +47,7 @@ The **Artifacts** tab on the right collects the files pi wrote and longer pieces
 - HTML and SVG previews run in a sandbox and cannot load anything from the internet, so such a page looks incomplete there.
 - pi-web knows only the changes it saw in the conversation. If a command changed a file later, the file on disk is newer.
 
-## Look through the project's files
+## Look through the files of a project
 
 The **Files** tab on the right shows the files in the folder of the session, on the machine of the session. You can read them there, but not change them.
 
