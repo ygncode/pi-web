@@ -18,15 +18,6 @@ import (
 //  2. in-process chat worker status
 //  3. recent jsonl mtime within recentSessionActivityWindow
 func (s *Server) computeRunningStatus(sessionID string) bool {
-	var workerStatus workers.WorkerStatus
-	if s.chatSender != nil {
-		workerStatus = s.chatSender.Status(sessionID)
-	}
-	return s.isRunning(sessionID, workerStatus)
-}
-
-// isRunning is computeRunningStatus for a caller that has the worker's status.
-func (s *Server) isRunning(sessionID string, workerStatus workers.WorkerStatus) bool {
 	if sessionID == "" {
 		return false
 	}
@@ -34,6 +25,7 @@ func (s *Server) isRunning(sessionID string, workerStatus workers.WorkerStatus) 
 		return true
 	}
 	if s.chatSender != nil {
+		workerStatus := s.chatSender.Status(sessionID)
 		if workerStatus.State == workers.WorkerStateRunning {
 			return true
 		}
