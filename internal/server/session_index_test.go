@@ -146,6 +146,34 @@ func TestSessionIndexRateLimitsBusySession(t *testing.T) {
 	}
 }
 
+// The update that is being sent sets the end of its interval only when it is done.
+func TestSessionIndexChangeDuringAnUpdateWaitsForTheInterval(t *testing.T) {
+	s := newIndexTestServer(t)
+	path := writeSessionWithCWD(t, filepath.Join(s.sessionsDir, "--p--"), "busy.jsonl", "/p")
+	time.Sleep(200 * time.Millisecond) // the watcher has seen the file
+	c := s.addClient(globalSessID)
+	s.publishSession("busy.jsonl")
+	wantIndexEvent(t, c, "upsert")
+	setNext := func(at time.Time) {
+		s.index.mu.Lock()
+		defer s.index.mu.Unlock()
+		s.index.next["busy.jsonl"] = at
+	}
+	setNext(time.Now()) // the interval of that update is over
+
+	s.index.publishMu.Lock() // the next update is being sent
+	appendMessage(t, path, "m")
+	s.noteSessionChanged("busy.jsonl")
+	time.Sleep(2 * sessionIndexDelay)
+	setNext(time.Now().Add(sessionIndexInterval))
+	s.index.publishMu.Unlock()
+
+	if ev := nextIndexEvent(t, c, sessionIndexInterval/2); ev != nil {
+		t.Fatalf("sent before the interval ended: %+v", ev)
+	}
+	wantIndexEvent(t, c, "upsert")
+}
+
 func TestSessionIndexSkipsUnchangedAndUnfinishedFiles(t *testing.T) {
 	s := newIndexTestServer(t)
 	dir := filepath.Join(s.sessionsDir, "--p--")
