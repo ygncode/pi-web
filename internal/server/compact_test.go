@@ -450,6 +450,31 @@ func TestCompactionWhoseWorkerCannotStart(t *testing.T) {
 	}
 }
 
+// endingSender's compaction fails right after its status was read for the first time.
+type endingSender struct {
+	ChatSender
+	reads int
+}
+
+func (e *endingSender) Status(string) workers.WorkerStatus {
+	e.reads++
+	if e.reads == 1 {
+		return workers.WorkerStatus{State: workers.WorkerStateRunning, Compaction: &workers.Compaction{State: workers.CompactionRunning}}
+	}
+	return workers.WorkerStatus{State: workers.WorkerStateIdle, Compaction: &workers.Compaction{State: workers.CompactionFailed}}
+}
+
+func TestWorkerStatusIsOfOneMoment(t *testing.T) {
+	c := newCompactServer(t)
+	c.chatSender = &endingSender{ChatSender: c.chatSender}
+	if got := c.status(t); got.State != workers.WorkerStateRunning || got.External || got.Compaction.State != workers.CompactionRunning {
+		t.Fatalf("during the compaction: %q, external %v, %+v", got.State, got.External, got.Compaction)
+	}
+	if got := c.status(t); got.State != workers.WorkerStateIdle || got.Compaction.State != workers.CompactionFailed {
+		t.Fatalf("after it: %q, %+v", got.State, got.Compaction)
+	}
+}
+
 // "Must not hang": the browser tab that asked goes away mid-compaction. The
 // compaction belongs to the server, not to the request.
 func TestCompactionOutlivesTheRequestThatStartedIt(t *testing.T) {

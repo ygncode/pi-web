@@ -375,9 +375,14 @@ func (s *Server) handleWorkerStatus(w http.ResponseWriter, r *http.Request) {
 	sessionID := r.URL.Query().Get("id")
 
 	status := workerStatusResponse{WorkerStatus: workers.WorkerStatus{State: workers.WorkerStateIdle}}
-	if s.computeRunningStatus(sessionID) {
+	// Read once: a run that ends in between would be both running and over.
+	var workerStatus workers.WorkerStatus
+	if s.chatSender != nil {
+		workerStatus = s.chatSender.Status(sessionID)
+	}
+	if s.isRunning(sessionID, workerStatus) {
 		status.State = workers.WorkerStateRunning
-		status.External = !s.piWebRunsSession(sessionID)
+		status.External = workerStatus.State != workers.WorkerStateRunning
 	} else if s.chatSender != nil {
 		// Do not create/prewarm workers from status polling. A browser can poll
 		// many visible sessions at once; if one pi RPC switch_session hangs, eager
@@ -395,17 +400,14 @@ func (s *Server) handleWorkerStatus(w http.ResponseWriter, r *http.Request) {
 	if status.State != workers.WorkerStateRunning {
 		status.StartError = s.scheduleStartError(sessionID)
 	}
-	if s.chatSender != nil {
-		workerStatus := s.chatSender.Status(sessionID)
-		status.ExtensionStatuses = workerStatus.ExtensionStatuses
-		status.Compaction = workerStatus.Compaction
-		status.LastCompacted = workerStatus.LastCompacted
-		status.Steering = workerStatus.Steering
-		status.Bash = workerStatus.Bash
-		status.LastBashID = workerStatus.LastBashID
-		status.SendError = workerStatus.SendError
-		status.BashOnly = workerStatus.BashOnly && !status.External
-	}
+	status.ExtensionStatuses = workerStatus.ExtensionStatuses
+	status.Compaction = workerStatus.Compaction
+	status.LastCompacted = workerStatus.LastCompacted
+	status.Steering = workerStatus.Steering
+	status.Bash = workerStatus.Bash
+	status.LastBashID = workerStatus.LastBashID
+	status.SendError = workerStatus.SendError
+	status.BashOnly = workerStatus.BashOnly && !status.External
 	writeJSON(w, 0, status)
 }
 
