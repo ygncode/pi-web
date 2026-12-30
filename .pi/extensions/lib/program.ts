@@ -1,7 +1,7 @@
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, join, sep } from "node:path";
+import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // The pi package holds this extension and an installer for the pi-web program.
@@ -38,36 +38,48 @@ interface PackageEntry {
   extensions?: string[];
 }
 
-function loadsPiWeb(settingsPath: string): boolean {
+/** Where pi has the package of an entry in the settings of baseDir. */
+function entryFolder(source: string, baseDir: string): string {
+  const npm = /^npm:(@?[^@]+)/.exec(source);
+  if (npm) return join(baseDir, "npm", "node_modules", ...npm[1].trim().split("/"));
+  if (/^(git:|git@|https?:|ssh:)/.test(source)) {
+    const repository = /([\w.-]+)(?::\d+)?[/:]([\w.-]+)\/([\w.-]+?)(?:\.git)?\/?(?:@[^:]*)?$/.exec(source);
+    return repository ? join(baseDir, "git", ...repository.slice(1)) : "";
+  }
+  return resolve(baseDir, source.replace(/^~(?=\/|$)/, homedir()));
+}
+
+function loadsPiWeb(baseDir: string): boolean {
+  let packages: (string | PackageEntry)[];
   try {
-    const { packages } = JSON.parse(readFileSync(settingsPath, "utf-8").replace(/^\uFEFF/, ""));
-    return packages.some((entry: string | PackageEntry) => {
-      const { source = "", autoload, extensions }: PackageEntry =
-        typeof entry === "string" ? { source: entry } : entry;
-      const isPiWeb = source.trim() === `npm:${PI_WEB}` || source.trim().startsWith(`npm:${PI_WEB}@`);
-      // The user can have turned its extensions off.
-      return isPiWeb && autoload !== false && extensions?.length !== 0;
-    });
+    ({ packages } = JSON.parse(readFileSync(join(baseDir, "settings.json"), "utf-8").replace(/^\uFEFF/, "")));
   } catch {
     return false;
   }
+  return Array.isArray(packages) && packages.some((entry) => {
+    try {
+      const { source = "", autoload, extensions }: PackageEntry =
+        typeof entry === "string" ? { source: entry } : entry;
+      const { name } = JSON.parse(readFileSync(join(entryFolder(source.trim(), baseDir), "package.json"), "utf-8"));
+      // The user can have turned its extensions off.
+      const isOff = autoload === false || extensions?.length === 0 || extensions?.some((pattern) => /^[!-]/.test(pattern));
+      return name === PI_WEB && !isOff;
+    } catch {
+      return false; // not installed, so pi does not load it either
+    }
+  });
 }
 
 /**
  * Whether this is pi-remote and pi loads pi-web too, which would run everything here
  * twice. pi-remote is the one that steps back: older pi-webs do not know it.
+ * It knows the packages in pi's settings, not a pi-web given with -e or as a plain
+ * extension file. pi installs a project's packages only once the user trusts it.
  */
 export function isReplacedByPiWeb(packageRoot = PACKAGE_ROOT, cwd = process.cwd()): boolean {
   if (installedName(packageRoot) !== PI_REMOTE) return false;
   const agentDir = process.env["PI_CODING_AGENT_DIR"] || join(homedir(), ".pi", "agent");
-  if (loadsPiWeb(join(agentDir, "settings.json"))) return true;
-  // pi ignores the entries of a project that the user does not trust. It installs the
-  // package there only once the project is trusted.
-  const project = join(cwd, ".pi");
-  return (
-    loadsPiWeb(join(project, "settings.json")) &&
-    existsSync(join(project, "npm", "node_modules", ...PI_WEB.split("/")))
-  );
+  return loadsPiWeb(agentDir) || loadsPiWeb(join(cwd, ".pi"));
 }
 
 /** Where the package's installer puts the program. */
