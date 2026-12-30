@@ -1250,7 +1250,8 @@ export default {
   'twoStep.wrongEmailCode': 'That code is not right, or it expired. Ask for a new one.',
   'twoStep.usedCode': 'That code was used already. Wait for the next one.',
   'twoStep.appUnavailable': 'App codes cannot be checked at the moment. Use a recovery code.',
-  'twoStep.setupExpired': 'This took too long. Start again.',
+  'twoStep.setupExpired': 'This took too long, or too many codes were wrong. Start again.',
+  'twoStep.tooManyChanges': 'Too many changes today. Try again tomorrow.',
   'twoStep.proofLimit': 'Too many wrong codes today. Sign out and sign in again to change this.',
 
   // ── This pi-web, where the website has Account ──

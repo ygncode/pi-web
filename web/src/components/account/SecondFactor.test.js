@@ -117,6 +117,9 @@ it('keeps the QR code after a wrong code, and starts again when it took too long
   await type('000000');
   await waitFor(() => expect(alert()).toMatch(/took too long/));
   expect(q('[data-two-step-start]')).not.toBeNull();
+  answers[`POST ${BASE}/setup`] = () => jsonResponse({ code: 'too_many_changes' }, 429);
+  await click('[data-two-step-start]');
+  await waitFor(() => expect(alert()).toMatch(/tomorrow/));
 });
 
 it('without a recent proof: sends an email code, then goes on with what was asked', async () => {

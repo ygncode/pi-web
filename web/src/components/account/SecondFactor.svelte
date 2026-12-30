@@ -45,6 +45,7 @@
     app_unavailable: 'twoStep.appUnavailable',
     setup_expired: 'twoStep.setupExpired',
     proof_limit: 'twoStep.proofLimit',
+    too_many_changes: 'twoStep.tooManyChanges',
   };
 
   /** The answer with `ok`, or null when this browser is signed out: then the page is left. */
