@@ -741,7 +741,8 @@ function finishStarting(id) {
 // commands this pi was given, one per line (receivedByPi() in e2e/lib/chat.ts).
 function noteReceived({ type, message, command }) {
   const text = type === "prompt" ? message : type === "bash" ? `!${command}` : null;
-  if (text === null || !process.env.STUB_PI_RECEIVED) return;
+  // Without a session it is asked for a title or an explanation.
+  if (text === null || !sessionPath || !process.env.STUB_PI_RECEIVED) return;
   fs.appendFileSync(path.join(process.env.STUB_PI_RECEIVED, path.basename(sessionPath)), `${text}\n`);
 }
 
