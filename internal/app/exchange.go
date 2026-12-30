@@ -148,6 +148,11 @@ func (u *preparedUpdate) begin() (err error) {
 	if u.claim == nil {
 		return errors.New("something else uses the folder of the update")
 	}
+	// Whoever is second sees the folder of the first. What is there now was left since
+	// this update was prepared.
+	if err := settleUpdates(u.dir); err != nil {
+		return err
+	}
 
 	program, err := os.ReadFile(u.newProgram())
 	if err != nil {
@@ -212,7 +217,7 @@ func (u *preparedUpdate) planFiles() error {
 	if u.settings, err = readIfThere(u.record.Settings); err != nil {
 		return err
 	}
-	newSettings, err := server.WithPiPackage(u.settings, provenance.Package, installPackage)
+	newSettings, err := server.WithPiPackage(u.settings, provenance.Package, installPackage, u.wanted)
 	if err != nil {
 		return err
 	}
@@ -516,6 +521,8 @@ func (r *exchangeRecord) fileBack(dir string, f exchangedFile) error {
 		return err
 	case sameContent(current, before):
 		return nil
+	case r.isOfPackage(f) && r.packageSide(dir) == sideOther && fileExists(packageFolder(r.NpmRoot)):
+		return changedMeanwhile(f.Path) // it now describes the package of somebody else
 	case current == nil:
 		return changedMeanwhile(f.Path)
 	case contentSum(current) != f.NewSum:
@@ -535,10 +542,15 @@ func (r *exchangeRecord) fileBack(dir string, f exchangedFile) error {
 	return writeWhole(f.Path, before, f.Mode)
 }
 
+// isOfPackage is whether the file says which package pi and npm have.
+func (r *exchangeRecord) isOfPackage(f exchangedFile) bool {
+	return slices.Contains([]string{"settings.json", "package.json", "package-lock.json"}, f.Name)
+}
+
 func (r *exchangeRecord) withoutUpdate(f exchangedFile, current, before []byte) ([]byte, error) {
 	switch f.Name {
 	case "settings.json":
-		return server.WithoutPiPackage(current, provenance.Package, installPackage)
+		return server.WithoutPiPackage(current, before, provenance.Package, installPackage)
 	case "package.json":
 		return server.WithOldDependency(current, before, provenance.Package, "^"+strings.TrimPrefix(r.To, "v"))
 	}

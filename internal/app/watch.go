@@ -74,7 +74,7 @@ func installWatched(ctx context.Context, agreed func(version string) error) erro
 	}
 	prepareCtx, cancel := context.WithTimeout(ctx, prepareLimit)
 	defer cancel()
-	update, err := prepareUpdate(prepareCtx, program)
+	update, err := prepareUpdate(prepareCtx, program, "")
 	if err != nil {
 		return err
 	}
@@ -124,7 +124,7 @@ func watchedUpdateProblem() string {
 	if err != nil {
 		return "pi_settings"
 	}
-	if _, err := server.WithPiPackage(settings, provenance.Package, installPackage); errors.Is(err, server.ErrPiPackagePinned) {
+	if _, err := server.WithPiPackage(settings, provenance.Package, installPackage, ""); errors.Is(err, server.ErrPinned) {
 		return "pinned"
 	} else if err != nil {
 		return "pi_settings"

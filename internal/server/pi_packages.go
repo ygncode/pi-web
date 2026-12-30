@@ -9,20 +9,21 @@ import (
 	"strings"
 )
 
+// ErrPinned: the package has a version in pi's settings.
+var ErrPinned = errors.New("pi's settings keep")
+
 // LockPiSettings holds pi's own lock of its settings.json: pi neither reads nor
 // writes the file until unlock. Hold it only for moments, pi waits 200 ms.
 func LockPiSettings(path string) (unlock func(), err error) { return lockPiFile(path) }
-
-// ErrPiPackagePinned: the user keeps the package at a version.
-var ErrPiPackagePinned = errors.New("the package is pinned")
 
 // WithPiPackage returns pi's settings with source, such as
 // "npm:@ygncode/pi-web@beta", added when they have no entry for the npm package
 // name. An entry that follows a channel stays as it is.
 //
-// An entry with a version is an error. A pi that read it before the package
+// An entry with a version is ErrPinned, unless it is the only one and for the version
+// unpin: it gets source, and the caller puts that version in place. A pi that read it before the package
 // changed would put that version back, and it reads long before it looks.
-func WithPiPackage(settings []byte, name, source string) ([]byte, error) {
+func WithPiPackage(settings []byte, name, source, unpin string) ([]byte, error) {
 	root, err := parseOrEmpty(settings)
 	if err != nil {
 		return nil, fmt.Errorf("pi's settings are %w: %v", errPiSettingsInvalid, err)
@@ -33,29 +34,59 @@ func WithPiPackage(settings []byte, name, source string) ([]byte, error) {
 			return nil, fmt.Errorf("packages in pi's settings is not a list: %w", err)
 		}
 	}
-	found := false
-	for _, entry := range entries {
+	found, pinned := 0, -1
+	for i, entry := range entries {
 		spec, isNpm := strings.CutPrefix(piPackageSource(entry), "npm:")
 		version, isPackage := strings.CutPrefix(strings.TrimSpace(spec), name)
 		if !isNpm || !isPackage || version != "" && version[0] != '@' {
 			continue
 		}
-		if version != "" && version != "@beta" && version != "@latest" {
-			return nil, fmt.Errorf("%w: pi's settings keep %s at %s; to follow new versions again, run /pi-web update in pi on this computer",
-				ErrPiPackagePinned, name, strings.TrimPrefix(version, "@"))
+		found++
+		if unpin != "" && version == "@"+unpin {
+			pinned = i
+		} else if version != "" && version != "@beta" && version != "@latest" {
+			return nil, fmt.Errorf("%w %s at %s; to follow new versions again, run /pi-web update in pi on this computer",
+				ErrPinned, name, strings.TrimPrefix(version, "@"))
 		}
-		found = true
 	}
-	if found {
+	switch {
+	case found == 0:
+		entries = append(entries, marshalJSONNoEscape(source))
+	case pinned < 0:
 		return settings, nil
+	case found > 1:
+		return nil, fmt.Errorf("%w %s at %s, and have another entry for it", ErrPinned, name, unpin)
+	default:
+		if entries[pinned], err = withPackageSource(entries[pinned], source); err != nil {
+			return nil, err
+		}
 	}
-	root.setValue("packages", append(entries, marshalJSONNoEscape(source)))
+	root.setValue("packages", entries)
 	return root.indented()
 }
 
+// withPackageSource keeps what else the user set for the entry.
+func withPackageSource(entry json.RawMessage, source string) (json.RawMessage, error) {
+	var plain string
+	if json.Unmarshal(entry, &plain) == nil {
+		return marshalJSONNoEscape(source), nil
+	}
+	object, err := parseOrderedJSON(entry)
+	if err != nil {
+		return nil, err
+	}
+	object.setValue("source", source)
+	return object.encode(), nil
+}
+
 // WithoutPiPackage undoes WithPiPackage in settings that somebody else changed since,
-// and keeps the rest. An entry with another source is not from there: an error.
-func WithoutPiPackage(settings []byte, name, source string) ([]byte, error) {
+// and keeps the rest. before are the settings from before it, which can have a pinned
+// entry. An entry with another source is not from there: an error.
+func WithoutPiPackage(settings, before []byte, name, source string) ([]byte, error) {
+	old, err := pinnedSource(before, name)
+	if err != nil {
+		return nil, err
+	}
 	root, err := parseOrEmpty(settings)
 	if err != nil {
 		return nil, fmt.Errorf("pi's settings are %w: %v", errPiSettingsInvalid, err)
@@ -64,13 +95,21 @@ func WithoutPiPackage(settings []byte, name, source string) ([]byte, error) {
 	if !ok {
 		return settings, nil
 	}
+	changed := false
 	var entries, kept []json.RawMessage
 	if err := json.Unmarshal(raw, &entries); err != nil {
 		return nil, fmt.Errorf("packages in pi's settings is not a list: %w", err)
 	}
 	for _, entry := range entries {
 		found := piPackageSource(entry)
+		if found == source && old == "" {
+			continue
+		}
 		if found == source {
+			if entry, err = withPackageSource(entry, old); err != nil {
+				return nil, err
+			}
+			kept, changed = append(kept, entry), true
 			continue
 		}
 		if found == "npm:"+name || strings.HasPrefix(found, "npm:"+name+"@") {
@@ -78,11 +117,32 @@ func WithoutPiPackage(settings []byte, name, source string) ([]byte, error) {
 		}
 		kept = append(kept, entry)
 	}
-	if len(kept) == len(entries) {
+	if len(kept) == len(entries) && !changed {
 		return settings, nil
 	}
 	setOrDelete(root, "packages", kept, len(kept) > 0)
 	return root.indented()
+}
+
+// pinnedSource is the entry of the package in settings that WithPiPackage changed: ""
+// when it added one.
+func pinnedSource(settings []byte, name string) (string, error) {
+	root, err := parseOrEmpty(settings)
+	if err != nil {
+		return "", err
+	}
+	var entries []json.RawMessage
+	if raw, ok := root.values["packages"]; ok {
+		if err := json.Unmarshal(raw, &entries); err != nil {
+			return "", err
+		}
+	}
+	for _, entry := range entries {
+		if source := piPackageSource(entry); strings.HasPrefix(strings.TrimSpace(source), "npm:"+name+"@") {
+			return source, nil
+		}
+	}
+	return "", nil
 }
 
 // WithOldDependency gives the dependency name in npm's package.json the version that

@@ -39,6 +39,9 @@ func Main(version string) {
 	if len(os.Args) > 1 && os.Args[1] == "remote" {
 		os.Exit(remote.Command(os.Args[2:], remoteAgentDirs(runtime.GOOS), os.Stdin, os.Stdout, os.Stderr))
 	}
+	if len(os.Args) > 1 && os.Args[1] == packageCommand {
+		os.Exit(runPackageCommand(os.Args[2:], version, os.Stdout, os.Stderr))
+	}
 	if len(os.Args) > 1 && os.Args[1] == watchCommand {
 		os.Exit(watchUpdate(os.Args[2:]))
 	}
@@ -57,8 +60,14 @@ func Main(version string) {
 	// pi-web without remote control refuses the unknown flag and exits, rather
 	// than starting a server as it would for "pi-web remote".
 	remoteProtocol := flag.Bool("remote-protocol", false, "print the protocol version of 'pi-web remote' and exit")
+	// Asked before "pi-web package", for the same reason.
+	packageAsked := flag.Bool("package-protocol", false, "print the protocol version of 'pi-web package' and exit")
 	flag.Parse()
 
+	if *packageAsked {
+		fmt.Println(packageProtocol)
+		os.Exit(0)
+	}
 	if *remoteProtocol {
 		fmt.Println(remote.ProtocolVersion)
 		os.Exit(0)
