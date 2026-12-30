@@ -63,6 +63,16 @@ describe('applyFonts', () => {
     expect(doc._props['--font-content']).toBeUndefined();
   });
 
+  it('changes the font of the new screens only when the user has picked one', () => {
+    const doc = fakeDoc();
+    applyFonts(doc, { ui: 'mono' });
+    expect(doc._props['--font-interface']).toBeUndefined();
+    applyFonts(doc, { ui: 'mono', isPicked: true });
+    expect(doc._props['--font-interface']).toBe(FONT_KEYWORDS.mono);
+    applyFonts(doc, { ui: 'serif' });
+    expect(doc._props['--font-interface']).toBe(FONT_KEYWORDS.serif);
+  });
+
   it('sets the code font custom property independently', () => {
     const doc = fakeDoc();
     applyFonts(doc, { code: 'Fira Code' });

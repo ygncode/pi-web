@@ -86,5 +86,6 @@ For a backup, copy `~/.pi/agent` and `~/.config/pi-web`. They contain your token
 | Images waiting in the queue of a session | About 48 MB |
 | Unsent messages kept in a browser | The 50 newest, for up to 30 days |
 | Terminals open at once | 8 |
+| One file in the [Files tab](follow-work.md#look-through-the-files-of-a-project) | 1 MB of text |
 | One request to [explain a diff](review-changes.md#ask-for-an-explanation) | About 24 KB |
 | Idle pi process of a session | Ends after 10 minutes, and starts again with the next message |

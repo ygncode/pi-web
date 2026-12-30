@@ -48,7 +48,7 @@ describe('live events', () => {
       onReloaded,
     });
 
-    expect(fetchImpl).toHaveBeenCalledWith('/api/session?id=s');
+    expect(fetchImpl).toHaveBeenCalledWith('/api/session?id=s&images=later');
     expect(result.newCount).toBe(2);
     expect(onReloaded).toHaveBeenCalledWith({ name: 'New Title', entries });
     expect(refresh).toHaveBeenCalledWith(entries[1], entries);

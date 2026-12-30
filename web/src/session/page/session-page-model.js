@@ -22,6 +22,7 @@ export function createLiveSessionRuntime({
   sessionModel,
   contentRuntime,
   documentImpl = document,
+  loadImages = null,
   onSessionGone = () => {},
 } = {}) {
   const navigator = createSessionNavigator({
@@ -42,6 +43,7 @@ export function createLiveSessionRuntime({
     navigateTo: navigator.navigateTo,
     reconcileEntries: (entries, options) => sessionModel.reconcile(entries, options),
     contentRuntime,
+    loadImages,
     onSessionGone,
   });
 }

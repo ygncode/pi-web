@@ -58,7 +58,8 @@ That is the Cat Gatekeeper, which reminds you to take breaks and to sleep. pi ke
 
 - Is **Settings → Notifications** on, and did you allow notifications in the browser?
 - A phone needs the HTTPS address from Tailscale. On an iPhone or iPad, pi-web also has to be on the home screen.
-- While you are looking at pi-web, there is a sound but no notification.
+- While you are looking at the session that finished, there is a sound but no notification. Anywhere else in pi-web you get the notification.
+- A notification without a sound? There is at most one sound every 30 seconds.
 - Nothing from another machine? Update pi-web there and on this one. If the connection was lost, a notification comes up to 5 minutes late. After that it is left out.
 
 ## "pi did not take the last message"

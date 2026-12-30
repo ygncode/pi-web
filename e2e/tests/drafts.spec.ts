@@ -302,6 +302,54 @@ test("a killed app does not offer a message of several lines again", async ({
   await expectNothingComesBack(page, id);
 });
 
+for (const { what, text, arrived } of [
+  { what: "message", text: "sent on a slow disk", arrived: "Stub reply: sent on a slow disk" },
+  { what: "command", text: "!echo slow", arrived: '"role":"bashExecution"' },
+]) {
+  test(`a killed app with a slow disk does not offer a ${what} as unsent`, async ({
+    app,
+    newSession,
+    sessionsDir,
+  }) => {
+    const id = newSession();
+    let page = await app.open(url(id));
+    await draft(page).fill(text);
+    await expect.poll(() => stored(page, id)).toEqual([text]);
+    // A save that takes half a second; every later one waits for it. If the message goes
+    // out meanwhile, it never ends: the app is then killed before the device knows.
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) => {
+          let isSent = false;
+          const { fetch } = window;
+          window.fetch = (input, init) => {
+            if (/\/api\/(chat|bash)\?/.test(String(input)) && init?.method === "POST") isSent = true;
+            return fetch(input, init);
+          };
+          const opening = indexedDB.open("pi-web-drafts");
+          opening.onsuccess = () => {
+            const until = performance.now() + 500;
+            const store = opening.result
+              .transaction(["drafts", "images"], "readwrite")
+              .objectStore("drafts");
+            const goOn = () => {
+              if (isSent || performance.now() < until) store.count().onsuccess = goOn;
+            };
+            goOn();
+            resolve();
+          };
+        }),
+    );
+    await sendButton(page).click();
+    await expect.poll(() => inFile(sessionsDir, id), { intervals: [10] }).toContain(arrived);
+    await app.kill();
+
+    page = await app.open(url(id));
+    await expect(page.locator("#messages")).toContainText("slow");
+    await expectNothingComesBack(page, id);
+  });
+}
+
 test.describe("a killed app and text that starts with !", () => {
   const modeBar = (page: Page) => page.locator(".pi-chat-command-mode");
   const isBash = (request: Request) =>
@@ -593,6 +641,118 @@ test.describe("in one browser", () => {
     inFile(sessionsDir, id)
       .split("\n")
       .filter((line) => line.includes('"role":"user"') && line.includes(text)).length;
+
+  test.describe("sends that wait for a slow disk", () => {
+    /** From now on no save ends. A send then waits its full second. */
+    const holdSaves = (page: Page) =>
+      page.evaluate(
+        () =>
+          new Promise<void>((resolve) => {
+            const opening = indexedDB.open("pi-web-drafts");
+            opening.onsuccess = () => {
+              const store = opening.result
+                .transaction(["drafts", "images"], "readwrite")
+                .objectStore("drafts");
+              const goOn = () => (store.count().onsuccess = goOn);
+              goOn();
+              resolve();
+            };
+          }),
+      );
+    /** In the page: over Playwright the two clicks could be more than a second apart. */
+    const sendAndStop = (page: Page, send: string, stop: string) =>
+      page.evaluate(
+        async ([sendSelector, stopSelector]) => {
+          document.querySelector<HTMLElement>(sendSelector)!.click();
+          await new Promise((resolve) => setTimeout(resolve, 100));
+          document.querySelector<HTMLElement>(stopSelector)!.click();
+        },
+        [send, stop],
+      );
+    const countMessages = (page: Page) => {
+      let count = 0;
+      page.on("request", (request) => (count += Number(isChat(request))));
+      return () => count;
+    };
+
+    test("Stop holds the message back and gives the text back", async ({
+      page,
+      newSession,
+      sessionsDir,
+    }) => {
+      const id = newSession();
+      await page.goto(url(id));
+      const messages = countMessages(page);
+      await draft(page).fill("stopped in time");
+      await expect.poll(() => stored(page, id)).toEqual(["stopped in time"]);
+      await holdSaves(page);
+      await sendAndStop(page, "#pi-chat-send", "#pi-chat-cancel");
+      await expect(draft(page)).toHaveValue("stopped in time");
+      await expect(page.locator("#pi-chat-status")).toHaveText("idle");
+      await expect(page.locator("#chat-pending-user, #chat-preview-stream")).toHaveCount(0);
+      await expect(notice(page)).toHaveCount(0);
+      // Longer than a send waits at most.
+      await page.waitForTimeout(1500);
+      expect(messages()).toBe(0);
+      expect(inFile(sessionsDir, id)).not.toContain("stopped in time");
+    });
+
+    test("Stop in the btw window does the same", async ({ page, newSession }) => {
+      await page.goto(url(newSession()));
+      test.skip(await isMobileLayout(page), "the btw window is made for desktop layouts");
+      await page.locator("#pi-btw-button").click();
+      const input = page.locator("#pi-btw-input");
+      const send = page.locator("#pi-btw-send");
+      await input.fill("asked first");
+      await send.click();
+      await expect(page.locator("#pi-btw-body")).toContainText("Stub reply: asked first");
+      await expect(send).not.toHaveClass(/cancel/);
+      const messages = countMessages(page);
+      await input.fill("stopped in time");
+      await holdSaves(page);
+      await sendAndStop(page, "#pi-btw-send", "#pi-btw-send");
+      await expect(input).toHaveValue("stopped in time");
+      await page.waitForTimeout(1500);
+      expect(messages()).toBe(0);
+    });
+
+    test("a command and a message right after it keep their order", async ({
+      page,
+      newSession,
+      sessionsDir,
+    }) => {
+      const id = newSession();
+      await page.goto(url(id));
+      const events: string[] = [];
+      await page.route(
+        (address) => address.pathname === "/api/bash",
+        async (route) => {
+          events.push("command sent");
+          const response = await route.fetch();
+          // The message would leave in this time if it did not wait for the answer.
+          await new Promise((resolve) => setTimeout(resolve, 200));
+          events.push("command answered");
+          await route.fulfill({ response });
+        },
+      );
+      page.on("request", (request) => isChat(request) && events.push("message sent"));
+      await draft(page).fill("!echo one");
+      await holdSaves(page);
+      await page.evaluate(() => {
+        const box = document.querySelector<HTMLTextAreaElement>("#pi-chat-message")!;
+        const send = document.querySelector<HTMLButtonElement>("#pi-chat-send")!;
+        send.click();
+        box.value = "and then this";
+        box.dispatchEvent(new Event("input", { bubbles: true }));
+        send.click();
+      });
+      await expect(page.locator("#messages")).toContainText("Stub reply: and then this");
+      expect(events).toEqual(["command sent", "command answered", "message sent"]);
+      const file = inFile(sessionsDir, id);
+      expect(file.indexOf('"role":"bashExecution"')).toBeGreaterThan(-1);
+      expect(file.indexOf('"role":"bashExecution"')).toBeLessThan(file.indexOf("and then this"));
+    });
+  });
 
   test("a connection that breaks does not bring back what arrived", async ({
     page,

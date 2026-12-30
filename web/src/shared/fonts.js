@@ -50,12 +50,19 @@ export function clampSize(value, fallback = 12) {
 /**
  * Apply font choices live by setting CSS custom properties on the root element
  * (inline element-level styles win over any stylesheet rule). Any field may be
- * omitted.
+ * omitted. `isPicked`: the user chose `ui` just now. The server also sends 'mono' for
+ * people who never chose a font, and their --font-interface must stay as it is.
  */
-export function applyFonts(documentImpl, { ui, content, code, uiSize, contentSize } = {}) {
+export function applyFonts(
+  documentImpl,
+  { ui, content, code, uiSize, contentSize, isPicked = false } = {},
+) {
   const root = documentImpl?.documentElement;
   if (!root || !root.style) return;
   if (ui) root.style.setProperty('--font-sans', resolveFontStack(ui));
+  if (ui && (isPicked || ui !== 'mono')) {
+    root.style.setProperty('--font-interface', resolveFontStack(ui));
+  }
   if (content) root.style.setProperty('--font-content', resolveFontStack(content));
   if (code) root.style.setProperty('--font-code', resolveFontStack(code));
   if (uiSize != null && uiSize !== '')

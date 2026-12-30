@@ -74,21 +74,22 @@ func settingsBootScript(locale, customLanguages string) string {
 	return `<script id="pi-web-settings-boot" type="application/json">` + string(payload) + `</script>`
 }
 
+const defaultInterfaceStack = "system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
 const defaultMonoStack = "ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, 'DejaVu Sans Mono', monospace"
 
 // fontProvider returns the resolved CSS font-family stacks and pixel sizes for
-// the interface (--font-sans / --font-size-ui), content (--font-content /
+// the interface (--font-sans, --font-interface / --font-size-ui), content (--font-content /
 // --font-content-size) and code (--font-code). Injected into the shell so the
 // page paints with the chosen fonts/sizes before any JS runs. Defaults to the
 // monospace stack; app wiring overrides it via SetFontProvider to read the DB.
-var fontProvider = func() (uiStack, contentStack, codeStack, uiSize, contentSize string) {
-	return defaultMonoStack, defaultMonoStack, defaultMonoStack, "12", "13"
+var fontProvider = func() (uiStack, interfaceStack, contentStack, codeStack, uiSize, contentSize string) {
+	return defaultMonoStack, defaultInterfaceStack, defaultMonoStack, defaultMonoStack, "12", "13"
 }
 
 // SetFontProvider installs the function used to resolve the current
 // server-backed interface/content/code font stacks and sizes for server-side
 // injection.
-func SetFontProvider(fn func() (string, string, string, string, string)) {
+func SetFontProvider(fn func() (string, string, string, string, string, string)) {
 	if fn != nil {
 		fontProvider = fn
 	}
@@ -208,9 +209,11 @@ func renderLiveDocumentStart(data liveDocumentData) string {
 	b.WriteString(seasonalThemeLink(theme))
 	b.WriteString("<link rel=\"stylesheet\" href=\"/custom-themes.css\">\n")
 	b.WriteString(userThemeLinks())
-	fontUI, fontContent, fontCode, fontUISize, fontContentSize := fontProvider()
+	fontUI, fontInterface, fontContent, fontCode, fontUISize, fontContentSize := fontProvider()
 	b.WriteString("<style id=\"pi-web-fonts\">:root{--font-sans:")
 	b.WriteString(fontUI)
+	b.WriteString(";--font-interface:")
+	b.WriteString(fontInterface)
 	b.WriteString(";--font-content:")
 	b.WriteString(fontContent)
 	b.WriteString(";--font-code:")
