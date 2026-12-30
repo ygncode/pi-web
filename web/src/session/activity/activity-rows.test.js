@@ -233,3 +233,52 @@ it('keeps the rows that did not change', () => {
   expect(after[1]).toBe(before[1]);
   expect(after[2]).not.toBe(before[2]);
 });
+
+describe('apps that pi showed', () => {
+  const show = (id, port, more = {}) => call(id, 'pi_web_show_preview', { port, ...more });
+  const buttons = (rows) => rows.filter(({ kind }) => kind === 'preview');
+
+  it('get one button each, after the answer', () => {
+    const rows = rowsOf([
+      user('u'),
+      assistant('a', [show('1', 5173, { title: 'Old' })]),
+      result('r1', '1'),
+      assistant('b', [show('2', 3000), show('3', 5173, { title: 'Trail app', path: '/trails' })]),
+      result('r2', '2'),
+      result('r3', '3'),
+      assistant('c', [say('Done.')]),
+    ]);
+    expect(rows.map(({ kind }) => kind)).toEqual([
+      'entry',
+      'activity',
+      'entry',
+      'preview',
+      'preview',
+    ]);
+    expect(buttons(rows)).toMatchObject([
+      { appPort: 3000, title: '', path: '/' },
+      { appPort: 5173, title: 'Trail app', path: '/trails' },
+    ]);
+  });
+
+  it('stay with their answer when the user goes on', () => {
+    const rows = rowsOf([
+      user('u'),
+      assistant('a', [show('1', 5173)]),
+      result('r1', '1'),
+      assistant('b', [say('Done.')]),
+      user('v'),
+    ]);
+    expect(rows.map(({ kind, id }) => (kind === 'preview' ? kind : id)).slice(-3)).toEqual([
+      'b',
+      'preview',
+      'v',
+    ]);
+  });
+
+  it('have no button when it failed or is not done yet', () => {
+    const failed = [assistant('a', [show('1', 5173)]), result('r', '1', { isError: true })];
+    expect(buttons(rowsOf(failed))).toEqual([]);
+    expect(buttons(rowsOf(failed.slice(0, 1)))).toEqual([]);
+  });
+});

@@ -833,6 +833,7 @@ export default {
   'previews.ask': 'Nhờ pi khởi động ứng dụng',
   'previews.askText': 'Hãy khởi động ứng dụng trên cổng {port}.',
   'previews.end': 'Đóng bản xem trước',
+  'previews.openPreview': 'Mở bản xem trước',
   'previews.grabbing': '{name} liên tục chiếm bàn phím nên không còn được hiển thị nữa.',
   'previews.showAgain': 'Hiển thị lại',
   'previews.errorOff': 'Tính năng xem trước đang tắt.',
