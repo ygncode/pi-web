@@ -71,6 +71,11 @@
           title={t('diff.commentCount', { count: commentCounts.get(file.path) })}
           >{@html icon(MessageSquare, { size: 13 })}{commentCounts.get(file.path)}</span
         >{/if}
+      {#if file.added || file.removed}<span class="diff-files-mark diff-files-size"
+          >{#if file.added}<span class="diff-files-new">+{file.added}</span
+            >{/if}{#if file.removed}<span class="diff-files-deleted">−{file.removed}</span
+            >{/if}</span
+        >{/if}
     </button>
     <button
       type="button"

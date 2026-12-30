@@ -7104,6 +7104,8 @@
     }
     .diff-files-mark + .diff-files-mark { margin-left: 0; }
     .diff-files-draft { color: var(--text); font-weight: 600; }
+    /* The tooltip of the letter has the numbers, but a finger cannot open it. */
+    .diff-files-size { display: none; gap: 5px; font-variant-numeric: tabular-nums; }
     .diff-files-seen {
       display: grid;
       place-items: center;
@@ -7264,6 +7266,10 @@
     .diff-menu button > span { flex: 1; }
     .diff-menu button:disabled { opacity: 0.5; cursor: default; }
     .diff-menu kbd { color: var(--text-quiet); font: 12px var(--font-code); }
+    /* Also with a keyboard that has a trackpad, as for an iPad, this does not match. */
+    @media not all and (any-pointer: fine) {
+      .diff-menu kbd { display: none; }
+    }
     .diff-menu-divider { height: 1px; margin: 6px 0; background: var(--sheet-line); }
     .diff-menu p {
       margin: 0;
@@ -7358,6 +7364,7 @@
       .diff-menu button { min-height: 44px; }
       .diff-stranded summary { min-height: 44px; align-content: center; }
       .diff-files-seen { width: 44px; }
+      .diff-files-size { display: flex; }
       .diff-icon-button { width: 44px; height: 44px; }
       .diff-side-head,
       .diff-file-bar { min-height: 52px; }

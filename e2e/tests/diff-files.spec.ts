@@ -338,3 +338,46 @@ test("nothing is cut off, and every button is big enough for a finger", async ({
   await expect(code(page).getByText("BETA in trails")).toBeVisible();
   await check();
 });
+
+test("a finger gets the size of each change in the list, and no key letters in the menu", async ({
+  page,
+  sessionsDir,
+}, testInfo) => {
+  const { repo, name } = await openDiff(page, sessionsDir, testInfo);
+  const long = "src/ATrailLengthFilterWithAVeryLongNameThatDoesNotFit.svelte";
+  writeFileSync(join(repo, long), "line\n".repeat(1200));
+  await page.request.post(`/api/diff/reviews?session=${encodeURIComponent(name)}`, {
+    data: { file: long, startLine: 1, endLine: 1, side: "new", body: "a comment" },
+  });
+  await page.reload();
+  await expect(row(page, long)).toBeVisible({ timeout: 15000 });
+  if (await isPhone(page)) await page.setViewportSize({ width: 320, height: 640 });
+
+  const isTouch = await page.evaluate(() => matchMedia("(pointer: coarse)").matches);
+  const size = row(page, long).locator(".diff-files-size");
+  await expect(size).toHaveText("+1200");
+  await expect(size).toBeVisible({ visible: isTouch });
+  if (isTouch) {
+    // Name, comments, size and letter, one after the other, and the sizes in line.
+    const edges = await page
+      .locator(".diff-files-row", { has: row(page, long) })
+      .evaluate((element) =>
+        [".diff-files-name", ".diff-files-comments", ".diff-files-size", ".diff-files-seen"].map(
+          (part) => {
+            const { left, right } = element.querySelector(part)!.getBoundingClientRect();
+            return { left, right };
+          },
+        ),
+      );
+    for (let i = 1; i < edges.length; i++) {
+      expect(edges[i].left).toBeGreaterThanOrEqual(edges[i - 1].right);
+    }
+    expect(edges[0].right - edges[0].left).toBeGreaterThan(60);
+    const other = (await row(page, "src/trails.js").locator(".diff-files-size").boundingBox())!;
+    expect(Math.abs(other.x + other.width - edges[2].right)).toBeLessThan(1);
+  }
+
+  await row(page, "src/trails.js").click();
+  await page.getByRole("button", { name: "More", exact: true }).click();
+  await expect(page.locator(".diff-menu kbd").first()).toBeVisible({ visible: !isTouch });
+});
