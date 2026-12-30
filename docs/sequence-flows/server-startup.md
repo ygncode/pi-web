@@ -156,10 +156,12 @@ On success, server creation immediately spawns three watcher goroutines:
 2. **`startSessionStatusWatcher()`** — watches `session-status/` for terminal activity
 3. **`runStatusSweeper()`** — revalidates running status every second
 
-Unless `DisableBackgroundJobs` is set (internal development mode), `New` also
-starts the autonomous work: the 30-second schedule loop (`runScheduler`) and the
-chat-queue drainer. Development mode skips those so `make dev` cannot duplicate
-the installed server's side effects.
+The autonomous work starts later, in `StartBackgroundJobs()`, once this pi-web has the
+port and the lock on the state file: the 30-second schedule loop (`runScheduler`), the
+chat-queue drainer, and messages left by a pi-web that has ended (`settleCopiesOfOthers`).
+A second pi-web on the same folder ends before that; it would take the messages of the
+running one. Development mode (`DisableBackgroundJobs`) skips all of it, so `make dev`
+cannot duplicate the installed server's side effects.
 
 ### 6. Route Registration
 
@@ -245,6 +247,8 @@ The pi package holds the extension and an installer for the program (`install.sh
 
 The installer first copies the new program beside the old one, and only then stops pi-web and exchanges them. So with a full disk, or without write access, the old program stays and goes on running. Every error ends the installer with a status other than 0 and with the version that is installed. `install.ps1` stops pi-web first, but puts the old program back and starts it again.
 
+**Two services can run pi-web:** `pi-web.service` or `com.pi-web`, from its own installer, and `pi-remote-control.service` or `com.piremotecontrol.pi-web`, which the setup command of the [piremotecontrol website](../architecture/remote-control.md) makes when there is no pi-web yet. pi-web restarts the one whose main process it is (`serviceOf` in `internal/app/service_status.go`), and `/pi-web start`, `stop` and `restart` use the one that runs this agent folder's pi-web, else the one there is (`piWebService` in the extension). `install.sh` keeps the website's service if it starts the same program, and makes no second one (`choose_service`). A service that runs another pi-web is left alone.
+
 On macOS the installer unloads the service `com.pi-web` before it replaces the program. launchd then no longer knows it, so the installer waits until the service is gone, for up to 30 seconds, and loads it again when it ends, also after an error. If pi-web ran before and cannot be loaded, the installer fails and names the command that starts it.
 
 **The installers check the program before they stop or replace anything** (`check_download`, `Assert-Download`). On a wrong or missing checksum they fail and the old program stays.
@@ -282,4 +286,4 @@ Both updates respect `npm install-scripts deny`. `/api/update` (`runInstall` in 
 
 `pi remove` alone removes the pi package and leaves pi-web running. It calls `npm uninstall`, and npm has no uninstall scripts since version 7. `package.json` must not get one either: npm 6 also runs it on every update. pi-web does not remove itself when the package folder is missing, because an update, a failed install and a standalone install look the same.
 
-`uninstall.sh` stops and removes the service only if it starts the binary being removed, so a second pi-web keeps running. It keeps the database, the sessions, `~/.config/pi-web/env` and the Tailscale Serve address. Both scripts remove `remote.json`, the key for the [piremotecontrol website](../architecture/remote-control.md), unless another pi-web may use it; then they name it.
+`uninstall.sh` stops and removes a service only if it starts the binary being removed, so a second pi-web keeps running. That can be pi-web's own service, that of the [website's](../architecture/remote-control.md) setup command (`pi-remote-control.service`, `com.piremotecontrol.pi-web`), or both. It keeps the database, the sessions, `~/.config/pi-web/env` and the Tailscale Serve address. Both scripts remove `remote.json`, the key for the [piremotecontrol website](../architecture/remote-control.md), unless another pi-web may use it; then they name it.

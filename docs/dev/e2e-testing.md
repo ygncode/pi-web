@@ -308,10 +308,11 @@ ms, or `held` until the spec calls `releaseStart(id)` (`e2e/lib/chat.ts`).
 The stub writes down which messages and commands it was given, and in which order:
 `receivedByPi(sessionsDir, id)`. The session file has another order, because pi writes a
 command only when it has ended.
+`STUB_PI_OUTLIVES` is how many ms the stub still runs after its pi-web has ended.
 `set_model` with the id `missing-model` fails like an unknown model.
 `schedule-run-now.spec.ts` uses both.
 
-Markers in the prompt change the timing: `[[slow:MS]]` holds the run open,
+Markers in the prompt change the timing: `[[prepare:MS]]` is an extension that holds the message for MS ms before pi queues or starts it, `[[slow:MS]]` holds the run open,
 `[[steps:N:MS]]` runs N agent-loop steps (each a finished text block + tool
 result), and `[[textend:MS]]` sends `text_end`, keeps the message open MS ms,
 then writes the entry and sends `message_end` (real pi's order when a tool call
@@ -435,16 +436,37 @@ tmux session, with answers from pi-ai's faux provider. It never touches
 
 ## CI
 
-A new push to a pull request cancels its older run. Runs of `main` are never cancelled.
+A new push to a pull request cancels its older run. On `main` a running run is finished,
+and of the merges that wait only the newest gets one. A push to `main` that is no merge of a
+pull request always gets its own. Only the version commit of a release skips its tests when its
+parent has a green full run, see [releasing.md](releasing.md).
+
+**`main` runs every test in all seven setups. A pull request runs:**
+
+- everything in Desktop Chrome and iPad landscape
+- in Mobile Safari, the specs with tests that need the phone layout (`PHONE_SPECS`)
+- the specs it changes, in all seven
+- everything in all seven with the label `full-ci`, or when it changes the CI workflow, the
+  Playwright config, the global setup or the Playwright version
+
+So a pull request can break something that only `main` shows: in Firefox, in Mobile Chrome, or in
+the phone layout. Use the label for changes to layout, touch, scrolling or `e2e/lib`. iPad landscape
+is there because it has WebKit, touch and the desktop layout: of the failures from 27 to 30 December
+2026, two that Desktop Chrome and Mobile Safari both passed showed there.
+
+`e2e/scripts/ci-plan.mjs` decides this and writes one test list per shard. It uses the times of the
+last full run to make the shards even. A spec stays in one piece per setup, because some run their
+tests in order.
 
 Three jobs in `.github/workflows/ci.yml` run the browser tests:
 
-1. `E2E build` runs `make build` once and passes the binary on as an artifact.
-2. `E2E shard N` runs `npx playwright test --shard=N/<total>` with 4 workers in the
-   Playwright container image, which has the browsers and their OS libraries. The
-   number of shards is the length of the `shard` list in the matrix.
-3. `E2E (Playwright)` succeeds only if every shard did: a failed, cancelled or
-   skipped shard fails it. It is the one status to look at. It merges the shard
+1. `E2E build` runs `make build` once and passes the binary and the plan on as artifacts. The run's
+   summary says which setups it has.
+2. `E2E shard N` runs its list with 4 workers in the Playwright container image, which has the
+   browsers and their OS libraries. There are up to 8 shards, fewer for a pull request.
+3. `E2E (Playwright)` succeeds only if every shard did and every planned test has a result: a
+   failed, cancelled or skipped shard fails it. After a full run its summary also names the tests
+   that pull requests do not run. It is the one status to look at. It merges the shard
    reports into one HTML report with traces, the `playwright-report` artifact
    (`trace: on-first-retry`), and its summary page lists every failed and flaky
    test. CI retries a failed test once, so look there for tests that only passed
@@ -455,8 +477,9 @@ Three jobs in `.github/workflows/ci.yml` run the browser tests:
 
 A pull request that changes only `docs/`, `user-docs/` or `README.md` does not run the
 browser tests: jobs 2 and 3 are shown as skipped, not as passed, and the run's summary
-says so. Any other changed file, or a push to `main`, runs all of them. `Test`,
-`Test (Windows)` and `E2E build` always run.
+says so. `Test`, `Test (Windows)` and `E2E build` always run. Nothing else is skipped by kind of
+change: Go tests read files of `web/`, frontend tests read Go files, and the specs share a server,
+so one that changes can disturb another.
 
 The image tag is read from `@playwright/test` in `e2e/package-lock.json`, so the
 browsers always match the installed Playwright version.

@@ -6,8 +6,23 @@ A tag `v*` starts `.github/workflows/release.yml`. Its jobs run one after anothe
 |---|---|---|
 | `test`, `build` | `make check`, and the six programs | Only the tag exists |
 | `package` | `scripts/write-checksums.sh` on the built programs: exactly the six files, and an npm package that contains `checksums.txt` | Only the tag exists |
+| `tested` | `scripts/check-tested.mjs`: a green full CI run on `main`, all seven browser setups, for this code | Only the tag exists |
 | `release` | The GitHub release with the programs | The tag exists, and perhaps a release without all files |
 | `npm` | The same script again, now also comparing with the files of the GitHub release, then `npm publish` | The tag and the GitHub release exist, the npm package does not |
+
+**Nothing is published without a green full CI run.** The run of the commit's parent counts when the commit changes only the version in `package.json` and `package-lock.json`, as `npm version` does. So let the run of `main` get green first, then make the version commit on top of it. CI then does not run a second time. If the parent has no green run at that moment, or the commit changes more, the version commit gets a full run of its own.
+
+A newer merge waits until the running CI run has ended. Before a release you can cancel an older run by hand.
+
+## When the `tested` job stops
+
+It does not wait. The message names the run it looked at, with a link:
+
+- **"is not finished":** wait until it is green.
+- **"is not green":** look why. For an unstable test, choose "Re-run failed jobs" in that CI run. For a real fault, fix it and release the next version.
+- **"no CI run on main":** the commit was not pushed to `main`, or its run was dropped for a newer merge. Tag a commit that has one.
+
+Then choose "Re-run failed jobs" in the release run. It goes on with the programs already built. There is no switch to leave the check out.
 
 The installers check their download with `checksums.txt`, see [server-startup.md](../sequence-flows/server-startup.md#install-and-update).
 

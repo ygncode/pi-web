@@ -23,7 +23,8 @@ fi
 BINARY="$INSTALL_DIR/pi-web"
 SRC_DIR="$(cd "$(dirname "$0")" && pwd)"
 VERSION_FILE="${HOME}/.pi/agent/pi-web-version"
-LAUNCHD_PLIST="${HOME}/Library/LaunchAgents/com.pi-web.plist"
+LAUNCHD_LABEL="com.pi-web"
+SYSTEMD_UNIT="pi-web.service"
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -223,6 +224,43 @@ check_download() {
   exit 1
 }
 
+# ── Which service ───────────────────────────────────────────────────
+# Whether launchd service $1 runs the pi-web that has the port. That it is loaded says
+# less: launchd also keeps one loaded that fails all the time, because the port is taken.
+launchctl_runs_pi_web() {
+  local pid
+  pid="$(sed -n 's/.*"pid": *\([0-9][0-9]*\).*/\1/p' "$(service_agent_dir)/pi-web/pi-web-state.json" 2>/dev/null | head -1 || true)"
+  [[ -n "$pid" ]] && launchctl list "$1" 2>/dev/null | grep -q "\"PID\" = ${pid};"
+}
+
+# The setup command of the piremotecontrol website makes a service of its own for the
+# same program. Then that one is stopped and started here, and no second one is made.
+choose_service() {
+  local agents="${HOME}/Library/LaunchAgents" units="${HOME}/.config/systemd/user"
+  website_service=""
+  if [[ "$(uname -s)" == "Darwin" ]]; then
+    local label="com.piremotecontrol.pi-web"
+    if grep -qF "<string>${BINARY}</string>" "${agents}/${label}.plist" 2>/dev/null; then
+      if [[ ! -f "${agents}/${LAUNCHD_LABEL}.plist" ]] ||
+        launchctl_runs_pi_web "$label" ||
+        { launchctl list "$label" && ! launchctl list "$LAUNCHD_LABEL"; } &>/dev/null; then
+        website_service="$label"
+        LAUNCHD_LABEL="$label"
+      fi
+    fi
+  else
+    local unit="pi-remote-control.service"
+    if grep -qxF -e "ExecStart=${BINARY}" -e "ExecStart=\"${BINARY}\"" "${units}/${unit}" 2>/dev/null; then
+      if [[ ! -f "${units}/${SYSTEMD_UNIT}" ]] ||
+        { systemctl --user is-active --quiet "$unit" && ! systemctl --user is-active --quiet "$SYSTEMD_UNIT"; } 2>/dev/null; then
+        website_service="$unit"
+        SYSTEMD_UNIT="$unit"
+      fi
+    fi
+  fi
+  LAUNCHD_PLIST="${agents}/${LAUNCHD_LABEL}.plist"
+}
+
 # ── Install binary ──────────────────────────────────────────────────
 may_overwrite() {
   [[ -f "$BINARY" && -t 0 ]] || return 0
@@ -250,8 +288,8 @@ finish() {
 start_service_again() {
   if [[ "$(uname -s)" == "Darwin" ]]; then
     bring_macos_service_back
-  elif ! systemctl --user start pi-web.service; then
-    err "pi-web is stopped. Start it with: systemctl --user start pi-web.service"
+  elif ! systemctl --user start "$SYSTEMD_UNIT"; then
+    err "pi-web is stopped. Start it with: systemctl --user start ${SYSTEMD_UNIT}"
     # Not a bare "return": in a trap that is the status from before the trap.
     return 1
   fi
@@ -284,8 +322,8 @@ install_binary() {
   # restart afterward (see internal/app/update.go).
   if [[ -f "$BINARY" && -z "$inplace" ]]; then
     if [[ "$(uname -s)" == "Linux" ]]; then
-      if systemctl --user is-active --quiet pi-web.service 2>/dev/null; then stopped_service=1; fi
-      systemctl --user stop pi-web.service 2>/dev/null || true
+      if systemctl --user is-active --quiet "$SYSTEMD_UNIT" 2>/dev/null; then stopped_service=1; fi
+      systemctl --user stop "$SYSTEMD_UNIT" 2>/dev/null || true
     elif [[ "$(uname -s)" == "Darwin" ]]; then
       if macos_service_is_loaded; then
         stopped_service=1
@@ -341,7 +379,7 @@ fetch_config() {
 }
 
 # ── macOS auto-start ─────────────────────────────────────────────────
-macos_service_is_loaded() { launchctl list com.pi-web &>/dev/null; }
+macos_service_is_loaded() { launchctl list "$LAUNCHD_LABEL" &>/dev/null; }
 
 # launchctl answers before the service has ended, and launchd does not load it again
 # until then. It kills a service that takes longer than 20 seconds.
@@ -564,6 +602,7 @@ main() {
     exit 0
   fi
 
+  choose_service
   # Read by finish.
   as_root="" staged="" stopped_service=""
   trap finish EXIT
@@ -594,10 +633,18 @@ main() {
   previous_agent_dir="$(service_agent_dir)"
   setup_env
 
-  case "$(uname -s)" in
-    Darwin) setup_macos ;;
-    Linux)  setup_linux ;;
-  esac
+  if [[ -n "$website_service" ]]; then
+    info "pi-web runs as the service ${website_service}, which stays as it is."
+    if ! start_service_again; then
+      stopped_service=""
+      exit 1
+    fi
+  else
+    case "$(uname -s)" in
+      Darwin) setup_macos ;;
+      Linux)  setup_linux ;;
+    esac
+  fi
 
   # Before "Done": finish would notice it only afterwards.
   if [[ -n "$stopped_service" ]] && ! start_service_again; then

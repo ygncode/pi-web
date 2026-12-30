@@ -1100,7 +1100,9 @@ export default {
     'This machine is open in too many tabs or devices. This page stopped updating; reload it to use it here.',
   'service.confirmRemove': 'Remove {name}?',
   'service.confirmRemoveMessage':
-    'It is disconnected at once and its key stops working. Its sessions stay on it. To use it here again, add it again.',
+    'It is disconnected at once, and terminals opened from this website end. pi-web, your sessions, schedules and running work stay on {name} and go on there. To use it here again, add it again.',
+  'service.uninstallHint':
+    'To also remove what the setup command installed, run this on {name}. It stops pi-web there if the command installed it.',
   'machines.intro':
     'Use the pi sessions on your other machines from here. Each one needs pi and pi-web, on the same tailnet.',
   'machines.securityNote':

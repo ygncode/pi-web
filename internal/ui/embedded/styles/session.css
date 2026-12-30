@@ -6324,6 +6324,12 @@
       white-space: nowrap;
     }
 
+    .pi-queue-item-warning {
+      display: block;
+      color: var(--warning, var(--muted));
+      white-space: normal;
+    }
+
     .pi-queue-item-images {
       display: inline-flex;
       flex-shrink: 0;

@@ -37,6 +37,18 @@ setup() {
   fi
 }
 
+# $1: the program that the service of the website's setup command starts, $2: quotes
+# around it, which newer versions of that command write.
+website_service() {
+  if [[ "$os" == Linux ]]; then
+    website="$home/.config/systemd/user/pi-remote-control.service"
+    printf '[Service]\nExecStart=%s%s%s\nRestart=on-failure\n' "$2" "$1" "$2" > "$website"
+  else
+    website="$home/Library/LaunchAgents/com.piremotecontrol.pi-web.plist"
+    printf '<plist version="1.0"><dict><key>ProgramArguments</key><array><string>%s</string></array></dict></plist>\n' "$1" > "$website"
+  fi
+}
+
 run() {
   env -i "HOME=$home" "PATH=$work/shim:/usr/bin:/bin" "PI_WEB_STANDALONE_DIR=$work/standalone" "$@" \
     bash "$REPO_ROOT/uninstall.sh" > "$work/out.log" 2>&1 || fail "uninstall.sh exited non-zero"
@@ -146,6 +158,41 @@ for os in Linux Darwin; do
   setup "$package_binary"
   run
   ! grep -qi "website" "$work/out.log" || fail "[$os] mentions a website that was never used"
+
+  # The service of the website's setup command, alone and beside pi-web's own.
+  name="$([[ "$os" == Linux ]] && echo pi-remote-control.service || echo com.piremotecontrol.pi-web)"
+  for quotes in "" '"'; do
+    setup "$package_binary"
+    rm "$service"
+    website_service "$package_binary" "$quotes"
+    touch "$home/.pi/agent/pi-web/remote.json"
+    run
+    [[ ! -e "$website" && ! -e "$package_binary" ]] || fail "[$os] the website's service is still there"
+    called "$stop.*$name" || fail "[$os] the website's service was not stopped"
+    [[ "$os" == Darwin ]] || called "disable $name" || fail "[$os] the website's service was not disabled"
+    [[ ! -e "$home/.pi/agent/pi-web/remote.json" ]] || fail "[$os] the website's key is still there"
+  done
+  setup "$package_binary"
+  website_service "$package_binary" '"'
+  run
+  [[ ! -e "$website" && ! -e "$service" ]] || fail "[$os] one of two services is still there"
+
+  # Each of the two services can belong to another pi-web, which keeps its key.
+  setup "$package_binary"
+  website_service "$standalone_binary" '"'
+  touch "$standalone_binary" "$home/.pi/agent/pi-web/remote.json"
+  run npm_package_name=@ygncode/pi-web
+  [[ -e "$website" && ! -e "$service" ]] || fail "[$os] the website's service of another pi-web was removed, or ours was not"
+  ! called "$name" || fail "[$os] touched the website's service of another pi-web"
+  kept "$home/.pi/agent/pi-web/remote.json" || fail "[$os] the key of the other pi-web is not kept and named"
+
+  setup "$standalone_binary"
+  website_service "$package_binary" '"'
+  touch "$standalone_binary" "$home/.pi/agent/pi-web/remote.json"
+  run npm_package_name=@ygncode/pi-web
+  [[ -e "$service" && ! -e "$website" ]] || fail "[$os] the other pi-web's own service was removed, or the website's was not"
+  ! called " \(gui/[0-9]*/\)\{0,1\}$(basename "$service" .plist)\$" || fail "[$os] touched the other pi-web's own service"
+  kept "$home/.pi/agent/pi-web/remote.json" || fail "[$os] the key of the other pi-web is not kept and named"
 
   # By hand with a standalone install.
   setup "$standalone_binary"

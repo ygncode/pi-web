@@ -55,8 +55,15 @@
     store.actions.pause?.();
   }
 
+  // The row the user went to himself, by key or click.
+  let chosenId = null;
+  function rememberChoice() {
+    chosenId = store.focusedItem()?.id ?? null;
+  }
+
   function onItemClick(index) {
     store.setFocusIndex(index);
+    rememberChoice();
   }
 
   function onDelete(item) {
@@ -116,12 +123,14 @@
       event.preventDefault();
       event.stopImmediatePropagation();
       store.focusDown();
+      rememberChoice();
       return;
     }
     if (key === 'ArrowUp') {
       event.preventDefault();
       event.stopImmediatePropagation();
       store.focusUp();
+      rememberChoice();
       return;
     }
     if (key === 'Escape') {
@@ -165,6 +174,9 @@
       store.setFocusIndex(0);
     }
     lastItemCount = count;
+    // Enter would send it and Backspace delete it, for a user who only sees the box.
+    const focused = store.focusedItem();
+    if (focused?.stopped && focused.id !== chosenId) store.setFocusIndex(-1);
   });
 
   onMount(() => {
@@ -242,7 +254,11 @@
           <span class="pi-queue-item-icon" aria-hidden="true">
             {@html icon(item.kind === 'steer' ? CornerDownRight : Layers, { size: 12 })}
           </span>
-          <span class="pi-queue-item-text">{chipText(item)}</span>
+          <span class="pi-queue-item-text"
+            >{chipText(item)}{#if item.unsure}<small class="pi-queue-item-warning"
+                >{t('command.mayHaveRun')}</small
+              >{/if}</span
+          >
           {#if item.imageCount > 0}
             <span
               class="pi-queue-item-images"

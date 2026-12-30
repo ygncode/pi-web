@@ -1120,7 +1120,9 @@ export default {
     'Mesin ini terbuka di terlalu banyak tab atau perangkat. Halaman ini berhenti diperbarui; muat ulang untuk menggunakannya di sini.',
   'service.confirmRemove': 'Hapus {name}?',
   'service.confirmRemoveMessage':
-    'Koneksi mesin ini langsung diputus dan kuncinya tidak berlaku lagi. Sesi-sesinya tetap ada di mesin tersebut. Untuk menggunakannya lagi di sini, tambahkan kembali.',
+    'Koneksinya langsung diputus, dan terminal yang dibuka dari situs web ini akan berakhir. pi-web, sesi, jadwal, dan pekerjaan Anda yang sedang berjalan tetap ada di {name} dan berlanjut di sana. Untuk menggunakannya di sini lagi, tambahkan kembali.',
+  'service.uninstallHint':
+    'Untuk menghapus juga apa yang dipasang oleh perintah penyiapan, jalankan ini di {name}. Perintah ini menghentikan pi-web di sana jika pi-web dipasang oleh perintah penyiapan tersebut.',
   'machines.intro':
     'Gunakan sesi pi di mesin Anda yang lain dari sini. Setiap mesin memerlukan pi dan pi-web, di tailnet yang sama.',
   'machines.securityNote':

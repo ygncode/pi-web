@@ -916,6 +916,40 @@ test.describe("in one browser", () => {
     });
   }
 
+  test("Stop shows a message that pi is slow to take with a warning, and pi never runs it", async ({
+    page,
+    newSession,
+    sessionsDir,
+    baseURL,
+  }) => {
+    const id = newSession();
+    await page.request.post(`${baseURL}/api/chat?id=${id}`, {
+      multipart: { message: "long work [[tools:1:held]]" },
+    });
+    await page.goto(url(id));
+    await expect.poll(() => inFile(sessionsDir, id)).toContain("npm run step-1");
+    await page.request.post(`${baseURL}/api/chat?id=${id}`, {
+      multipart: { message: "slow one [[prepare:6000]]" },
+    });
+    await page.locator("#pi-chat-cancel").press("Enter");
+    const row = page.locator(".pi-queue-item");
+    await expect(row).toContainText("slow one");
+    await expect(row.locator(".pi-queue-item-warning")).toBeVisible();
+    await expect(page.locator("#pi-chat-status")).toHaveText("idle");
+    await draft(page).fill("newer one");
+    await sendButton(page).click();
+    await expect(page.locator("#messages")).toContainText("Stub reply: newer one");
+    // pi has started it by now and pi-web has stopped it, so it is in the session instead.
+    await expect(row).toHaveCount(0, { timeout: 10_000 });
+    expect(messagesSaying(sessionsDir, id, "slow one")).toBe(1);
+    await expect(page.locator("#pi-chat-status")).toHaveText("idle");
+    await draft(page).fill("last one");
+    await sendButton(page).click();
+    await expect(page.locator("#messages")).toContainText("Stub reply: last one");
+    await expect(page.locator("#messages")).not.toContainText("Stub reply: slow one");
+    expect(messagesSaying(sessionsDir, id, "slow one")).toBe(1);
+  });
+
   test("a lost answer to Stop in the btw window does not lose the message", async ({
     page,
     newSession,

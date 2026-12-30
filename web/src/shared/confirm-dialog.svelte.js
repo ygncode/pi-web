@@ -6,6 +6,9 @@
 // With `save` it asks for a text, starting from `input`. The dialog stays open
 // until `save(text)` is done, and shows its error if it fails, so that what was
 // typed can be sent again.
+//
+// `command` is shown under the message with a Copy button, and `commandHint` says
+// what it is for.
 import { showToast } from './toast.js';
 
 export const confirmRequest = $state({ current: null });
@@ -19,6 +22,8 @@ export function confirmDialog({
   danger = false,
   input = '',
   save = null,
+  command = '',
+  commandHint = '',
 }) {
   settleConfirm(false);
   return new Promise((resolve) => {
@@ -30,6 +35,8 @@ export function confirmDialog({
       danger,
       input,
       save,
+      command,
+      commandHint,
       saving: false,
       error: '',
     };

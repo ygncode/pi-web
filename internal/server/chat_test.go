@@ -123,8 +123,8 @@ func (f *fakeSender) Abort(ctx context.Context, sessionID string) error {
 	return f.abortErr
 }
 
-func (f *fakeSender) AbortTakingSteers(ctx context.Context, sessionID string, keep func([]chat.Request)) error {
-	keep(f.steers)
+func (f *fakeSender) AbortTakingSteers(ctx context.Context, sessionID string, keeper workers.SteerKeeper) error {
+	keeper.Keep(f.steers)
 	return f.Abort(ctx, sessionID)
 }
 

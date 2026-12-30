@@ -113,7 +113,12 @@ func Main(version string) {
 
 	var srv *server.Server
 	manager := workers.NewManager(func(sessionID, sessionPath string) (workers.ChatWorker, error) {
+		var ownerFile *os.File
+		if srv != nil {
+			ownerFile = srv.OwnerFile()
+		}
 		return rpc.NewPiWorkerWithStream(sessionPath, rpc.WorkerSinks{
+			OwnerFile: ownerFile,
 			Stream: func(preview rpc.StreamPreview) {
 				if srv != nil {
 					srv.BroadcastChatPreview(sessionID, preview)
@@ -132,6 +137,11 @@ func Main(version string) {
 			Bash: func(commands []workers.BashCommand) {
 				if srv != nil {
 					srv.BroadcastBash(sessionID, commands)
+				}
+			},
+			Copies: func(outcome workers.CopyOutcome, ids []int64) {
+				if srv != nil {
+					srv.SettleCopies(sessionID, outcome, ids)
 				}
 			},
 		})
@@ -241,6 +251,7 @@ func Main(version string) {
 		_ = stateFile.Close()
 	}
 	defer releaseStateFile()
+	srv.StartBackgroundJobs()
 	srv.ResumeMachineUpdate()
 	previews := newPreviews(agentDir, *port, developmentMode, tailscaleServe, authMiddleware, pages)
 	if err := previews.Restore(); err != nil {
