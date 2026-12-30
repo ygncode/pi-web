@@ -108,31 +108,42 @@ Turning off website terminals does not stop someone with access to your account 
 
 **An update restarts pi-web.** That can stop answers that are running and end every open terminal, also those you opened in your own pi-web.
 
-The website can only ask for an update. It cannot choose a version or a source. Your computer gets our newest published release itself, and installs it only if it was built by pi-web's own release process.
+The website can only ask for an update. It cannot choose a version or a source. Your computer gets our newest published release itself, and checks that pi-web's own release process built it. If that check fails or cannot be made, nothing is installed. This does not limit somebody who has your account: they can run commands there through chat anyway.
 
-This works from beta.58 on. Update an older pi-web [on the computer itself](install.md#update) first.
+This works from beta.NN on. Update an older pi-web [on the computer itself](install.md#update) first.
 
-1. On the website, open **Settings → Machines**. The first time, read the notice and confirm it. Before that there is no button.
+1. On the website, open **Settings → Machines**. The first time in each browser, read the notice and confirm it. Before that there is no button.
 2. Choose **Update** beside a computer, or **Update all**.
-3. If answers are running or terminals are open there, choose what happens to them:
-   - **Update when they are finished** waits until nothing runs, for up to 24 hours. **Do not update** ends the wait.
+3. If answers are running or terminals are open there, the page names them. Choose what happens to them:
+   - **Update when they are finished** is chosen at first. It waits until nothing runs, for up to 24 hours. **Do not update** ends the wait. So does a restart of pi-web, or an update you start on the computer itself.
    - **Stop them and update now** ends them.
 
-**Update all** updates one computer after the other. If one fails, or you close the page, the rest are not updated.
+**Update all** is there when more than one computer has an update. It updates one after the other. If one fails, or you close the page, the rest are not updated.
 
-**If the new version does not start,** the old one comes back after about two minutes. The website cannot start that version there again. Wait for the next release, or update on the computer itself. A version that starts and fails later is not taken back.
+**If the new version does not start,** the computer goes back to the old one by itself after about two minutes, and the page says so. The website cannot start that version there again. Wait for the next release, or update on the computer itself.
 
-The website cannot update pi-web on Windows, or where no service runs it. If a computer cannot be updated from there, the page says why.
+- A version that starts and stops later is not taken back.
+- If the computer goes off during the update, you may have to start pi-web there by hand.
+- Nobody has tried going back on a Mac yet, so do not count on it there.
+
+**Some computers cannot be updated from the website.** The page says why:
+
+- Windows computers
+- a pi-web that no service runs, for example one you started by hand
+- a pi-web that pi's settings keep at one version. Run `/pi-web update` in pi there once
+- a pi that uses its own `npmCommand`
+
+The website can start at most three updates an hour on each computer.
 
 ### Disconnect a computer
 
-Run this on the computer:
+Remove the machine in **Settings → Machines** on the website. Or run this on the computer, and remove it on the website afterwards:
 
 ```bash
 ~/.pi/agent/bin/pi-web remote disconnect
 ```
 
-Then remove the machine on the website. An update that still waits is dropped. One that has begun goes on. [More about this command](#the-piremotecontrol-website)
+An update that still waits is dropped. One that has begun goes on. [More about this command](#the-piremotecontrol-website)
 
 ## The access token
 
