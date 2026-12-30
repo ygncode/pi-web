@@ -127,6 +127,9 @@ func PreviewFile(cwd, rel string) (Preview, error) {
 	}
 	defer dir.Close()
 	preview, _, err := readProjectFile(dir, rel)
+	if preview.Revision != "" && !editableRoot(cwd, root) {
+		preview.Revision = ""
+	}
 	return preview, err
 }
 
@@ -182,7 +185,8 @@ func readProjectFile(dir *os.Root, rel string) (Preview, os.FileInfo, error) {
 	default:
 		preview.Kind = "text"
 		preview.Content = string(data)
-		if editableText(preview.Content) && editablePath(rel) && after.Mode().Perm()&0200 != 0 {
+		if editableText(preview.Content) && editablePath(rel) && after.Mode().Perm()&0200 != 0 &&
+			after.Mode()&(os.ModeSetuid|os.ModeSetgid|os.ModeSticky) == 0 {
 			preview.Revision = fileRevision(data, after)
 		}
 	}

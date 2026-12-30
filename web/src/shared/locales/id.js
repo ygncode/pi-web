@@ -390,6 +390,25 @@ export default {
   'projectFiles.sensitive': 'File ini mungkin berisi kredensial, jadi isinya tidak ditampilkan.',
   'projectFiles.modified': 'Diubah',
   'projectFiles.conflict': 'Konflik',
+  'projectFiles.edit': 'Edit',
+  'projectFiles.resumeEdit': 'Lanjutkan edit',
+  'projectFiles.editorInput': 'Isi file',
+  'projectFiles.editUnchanged': 'Tidak ada perubahan yang belum disimpan',
+  'projectFiles.unsavedDraft': 'Draf belum disimpan',
+  'projectFiles.draftRestored': 'Draf dipulihkan',
+  'projectFiles.saving': 'Menyimpan…',
+  'projectFiles.editSaved': 'Disimpan ke disk',
+  'projectFiles.saveError': 'Penyimpanan tidak dapat dikonfirmasi. Teks Anda masih ada di sini.',
+  'projectFiles.editTooLarge': 'File yang lebih besar dari 1 MiB tidak dapat disimpan.',
+  'projectFiles.editUnavailable':
+    'File ini tidak dapat lagi disimpan di sini. Anda masih dapat menyalin draf Anda.',
+  'projectFiles.draftUnavailable':
+    'Browser ini tidak dapat menyimpan draf Anda. Simpan atau salin teks Anda sebelum keluar.',
+  'projectFiles.editConflict': 'File telah berubah di disk. Draf Anda masih ada di sini.',
+  'projectFiles.viewDisk': 'Lihat versi di disk',
+  'projectFiles.overwriteDisk': 'Timpa versi di disk',
+  'projectFiles.discardDraft': 'Buang draf',
+  'projectFiles.confirmDiscard': 'Buang hasil edit yang belum disimpan pada file ini?',
   'sidebar.howArtifactsWork': 'Cara kerja artefak',
   'sidebar.expandPanel': 'Perluas panel',
   'sidebar.hidePanel': 'Sembunyikan panel',
@@ -730,6 +749,9 @@ export default {
   'settings.terminalLiveHint':
     'Saat sebuah sesi juga terbuka di terminal pi di mesin ini, tampilkan jawaban pi-web yang mengalir di atas kotak masukannya. Berlaku saat terminal membuka sesi tersebut berikutnya.',
 
+  'settings.filesEdit': 'Izinkan pengeditan di File',
+  'settings.filesEditHint':
+    'Izinkan tab File menyimpan file teks di dalam folder sesi pada mesin ini.',
   'settings.groupShared': 'Semua mesin',
   'settings.groupPerMachine': 'Per mesin',
   'settings.machineOptions': 'Opsi mesin lainnya',

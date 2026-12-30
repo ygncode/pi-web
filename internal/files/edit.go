@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"os"
 	"path"
+	"path/filepath"
 	"runtime"
 	"strings"
 	"sync"
@@ -37,6 +38,22 @@ func editablePath(rel string) bool {
 		}
 	}
 	return true
+}
+
+func editableRoot(cwd string, root *os.Root) bool {
+	if !editablePath(filepath.ToSlash(cwd)) {
+		return false
+	}
+	resolved, err := filepath.EvalSymlinks(cwd)
+	if err != nil || !editablePath(filepath.ToSlash(resolved)) {
+		return false
+	}
+	live, err := os.Stat(resolved)
+	if err != nil {
+		return false
+	}
+	opened, err := root.Stat(".")
+	return err == nil && os.SameFile(live, opened)
 }
 
 func editableText(text string) bool {
@@ -88,6 +105,9 @@ func SaveProjectFile(ctx context.Context, cwd, rel, revision string, data []byte
 		return Preview{}, err
 	}
 	defer root.Close()
+	if !editableRoot(cwd, root) {
+		return Preview{}, ErrProjectPath
+	}
 	parent := path.Dir(rel)
 	dir, err := openProjectDir(root, parent)
 	if err != nil {
@@ -152,7 +172,7 @@ func SaveProjectFile(ctx context.Context, cwd, rel, revision string, data []byte
 		return Preview{}, ErrFileChanged
 	}
 	stagedOnDisk, err := checkedDir.Lstat(temp)
-	if err != nil || !os.SameFile(staged, stagedOnDisk) || !stagedOnDisk.Mode().IsRegular() {
+	if err != nil || !os.SameFile(staged, stagedOnDisk) || !stagedOnDisk.Mode().IsRegular() || !editableRoot(cwd, root) {
 		return Preview{}, ErrFileChanged
 	}
 	name := path.Base(rel)

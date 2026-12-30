@@ -64,7 +64,7 @@ func TestProjectFilesProxy(t *testing.T) {
 		t.Fatalf("GET status=%d body=%s", res.StatusCode, body)
 	}
 	var preview files.Preview
-	if err := json.Unmarshal(body, &preview); err != nil || preview.Revision == "" {
+	if err := json.Unmarshal([]byte(body), &preview); err != nil || preview.Revision == "" {
 		t.Fatalf("preview: %s, %v", body, err)
 	}
 	put := func() *http.Request {

@@ -390,6 +390,25 @@ export default {
     'Tệp này có thể chứa thông tin xác thực nên nội dung không được hiển thị.',
   'projectFiles.modified': 'Đã sửa đổi',
   'projectFiles.conflict': 'Xung đột',
+  'projectFiles.edit': 'Chỉnh sửa',
+  'projectFiles.resumeEdit': 'Tiếp tục chỉnh sửa',
+  'projectFiles.editorInput': 'Nội dung tệp',
+  'projectFiles.editUnchanged': 'Không có thay đổi chưa lưu',
+  'projectFiles.unsavedDraft': 'Bản nháp chưa lưu',
+  'projectFiles.draftRestored': 'Đã khôi phục bản nháp',
+  'projectFiles.saving': 'Đang lưu…',
+  'projectFiles.editSaved': 'Đã lưu vào ổ đĩa',
+  'projectFiles.saveError': 'Không thể xác nhận việc lưu. Văn bản của bạn vẫn còn ở đây.',
+  'projectFiles.editTooLarge': 'Không thể lưu tệp lớn hơn 1 MiB.',
+  'projectFiles.editUnavailable':
+    'Không thể lưu tệp này tại đây nữa. Bạn vẫn có thể sao chép bản nháp của mình.',
+  'projectFiles.draftUnavailable':
+    'Trình duyệt này không thể giữ bản nháp của bạn. Hãy lưu hoặc sao chép văn bản trước khi rời đi.',
+  'projectFiles.editConflict': 'Tệp đã thay đổi trên ổ đĩa. Bản nháp của bạn vẫn còn ở đây.',
+  'projectFiles.viewDisk': 'Xem phiên bản trên ổ đĩa',
+  'projectFiles.overwriteDisk': 'Ghi đè phiên bản trên ổ đĩa',
+  'projectFiles.discardDraft': 'Hủy bản nháp',
+  'projectFiles.confirmDiscard': 'Hủy các chỉnh sửa chưa lưu của bạn đối với tệp này?',
   'sidebar.howArtifactsWork': 'Cách tạo phẩm hoạt động',
   'sidebar.expandPanel': 'Mở rộng bảng',
   'sidebar.hidePanel': 'Ẩn bảng',
@@ -726,6 +745,9 @@ export default {
   'settings.terminalLiveHint':
     'Khi một phiên cũng đang mở trong terminal pi trên máy này, hiển thị phản hồi của pi-web đang phát trực tiếp phía trên ô nhập liệu. Có hiệu lực vào lần tiếp theo terminal mở phiên đó.',
 
+  'settings.filesEdit': 'Cho phép chỉnh sửa trong Tệp',
+  'settings.filesEditHint':
+    'Cho phép thẻ Tệp lưu các tệp văn bản bên trong thư mục phiên trên máy này.',
   'settings.groupShared': 'Tất cả các máy',
   'settings.groupPerMachine': 'Theo từng máy',
   'settings.machineOptions': 'Tùy chọn máy khác',

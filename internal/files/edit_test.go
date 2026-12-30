@@ -73,6 +73,27 @@ func TestSaveProjectFileRefusesUnsafePathsAndText(t *testing.T) {
 	}
 }
 
+func TestSaveProjectFileRefusesCredentialRoot(t *testing.T) {
+	cwd := seedTree(t, ".git/config", ".ssh/config", "notes.txt")
+	base, err := PreviewFile(cwd, "notes.txt")
+	if err != nil || base.Revision == "" {
+		t.Fatalf("preview = %+v, %v", base, err)
+	}
+	roots := []string{filepath.Join(cwd, ".git"), filepath.Join(cwd, ".ssh")}
+	link := filepath.Join(cwd, "linked")
+	if os.Symlink(roots[0], link) == nil {
+		roots = append(roots, link)
+	}
+	for _, root := range roots {
+		if preview, err := PreviewFile(root, "config"); err != nil || preview.Revision != "" {
+			t.Fatalf("preview in %s = %+v, %v", root, preview, err)
+		}
+		if _, err := SaveProjectFile(t.Context(), root, "config", base.Revision, []byte("draft")); !errors.Is(err, ErrProjectPath) {
+			t.Fatalf("save in %s: %v", root, err)
+		}
+	}
+}
+
 func TestSaveProjectFileRechecksAfterStaging(t *testing.T) {
 	for _, scenario := range []string{"cancelled", "changed", "moved parent"} {
 		t.Run(scenario, func(t *testing.T) {

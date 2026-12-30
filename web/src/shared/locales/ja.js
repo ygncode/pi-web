@@ -393,6 +393,25 @@ export default {
     'このファイルには認証情報が含まれている可能性があるため、内容は表示されません。',
   'projectFiles.modified': '変更済み',
   'projectFiles.conflict': '競合',
+  'projectFiles.edit': '編集',
+  'projectFiles.resumeEdit': '編集を再開',
+  'projectFiles.editorInput': 'ファイルの内容',
+  'projectFiles.editUnchanged': '未保存の変更はありません',
+  'projectFiles.unsavedDraft': '未保存の下書き',
+  'projectFiles.draftRestored': '下書きを復元しました',
+  'projectFiles.saving': '保存中…',
+  'projectFiles.editSaved': 'ディスクに保存しました',
+  'projectFiles.saveError': '保存を確認できませんでした。入力したテキストはここに残っています。',
+  'projectFiles.editTooLarge': '1 MiB を超えるファイルは保存できません。',
+  'projectFiles.editUnavailable':
+    'このファイルはここでは保存できなくなりました。下書きのコピーは引き続き可能です。',
+  'projectFiles.draftUnavailable':
+    'このブラウザーに下書きを保持できませんでした。ページを離れる前にテキストを保存またはコピーしてください。',
+  'projectFiles.editConflict': 'ディスク上のファイルが変更されました。下書きはここに残っています。',
+  'projectFiles.viewDisk': 'ディスク上のバージョンを表示',
+  'projectFiles.overwriteDisk': 'ディスク上のバージョンを上書き',
+  'projectFiles.discardDraft': '下書きを破棄',
+  'projectFiles.confirmDiscard': 'このファイルの未保存の編集内容を破棄しますか？',
   'sidebar.howArtifactsWork': 'アーティファクトの仕組み',
   'sidebar.expandPanel': 'パネルを展開',
   'sidebar.hidePanel': 'パネルを隠す',
@@ -735,6 +754,9 @@ export default {
   'settings.terminalLiveHint':
     'このマシンのターミナル pi でもセッションを開いている場合、pi-web の回答のストリーミングをその入力欄の上に表示します。次回ターミナルがセッションを開いたときに有効になります。',
 
+  'settings.filesEdit': '「ファイル」での編集を許可',
+  'settings.filesEditHint':
+    '「ファイル」タブから、このマシンのセッションフォルダー内のテキストファイルを保存できるようにします。',
   'settings.groupShared': 'すべてのマシン',
   'settings.groupPerMachine': 'マシンごと',
   'settings.machineOptions': 'その他のマシンのオプション',

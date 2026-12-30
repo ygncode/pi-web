@@ -50,6 +50,7 @@ export const SERVER_SETTING_KEYS = [
   'pi-web:v1:terminal-live:enabled',
   'pi-web:v1:system-usage:enabled',
   'pi-web:v1:terminal:enabled',
+  'pi-web:v1:files:edit',
   'pi-web:v1:touch-focus:enabled',
   'pi-web:v1:greetings:enabled',
   'pi-web:v1:greetings:seen',
@@ -63,6 +64,7 @@ const MACHINE_SETTING_KEYS = new Set([
   'pi-web:v1:auto-title:model',
   'pi-web:v1:diff:explain-model',
   'pi-web:v1:terminal-live:enabled',
+  'pi-web:v1:files:edit',
   'pi-web:v1:show-btw-in-index',
 ]);
 const SETTINGS_URL = '/api/settings';

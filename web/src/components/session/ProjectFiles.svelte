@@ -6,6 +6,8 @@
   import { apiUrl } from '../../shared/machine.js';
   import { viewMachine } from '../../shared/view-machine.svelte.js';
   import { openDiff } from '../../session/session-modals.svelte.js';
+  import { fileDraftKey, readFileDraft, storeFileDraft } from '../../session/project-file-draft.js';
+  import ProjectFileEditor from './ProjectFileEditor.svelte';
 
   let { sessionId, active = false } = $props();
   const machineId = viewMachine();
@@ -33,9 +35,17 @@
   let listingFailed = $state(false);
   let previewFailed = $state(false);
   let heading = $state(null);
+  let editButton = $state(null);
+  let draft = $state.raw(null);
+  let editing = $state(false);
+  const draftKey = $derived(selected && fileDraftKey(machineId, sessionId, selected.path));
+
+  function projectFilesUrl(params) {
+    return apiUrl(`/api/project-files?${new URLSearchParams(params)}`, machineId);
+  }
 
   function read(params, signal) {
-    return getJSON(apiUrl(`/api/project-files?${new URLSearchParams(params)}`, machineId), {
+    return getJSON(projectFilesUrl(params), {
       fetchImpl: (url, options) => fetch(url, { ...options, signal, cache: 'no-store' }),
     });
   }
@@ -73,6 +83,10 @@
   });
 
   $effect(() => {
+    draft = draftKey && readFileDraft(draftKey);
+  });
+
+  $effect(() => {
     if (!active || !sessionId || !selected || selected.kind === 'deleted') return;
     reload;
     const params = { id: sessionId, file: selected.path };
@@ -99,8 +113,27 @@
     if (entry.isDir) {
       query = '';
       folder = entry.path;
-    } else selected = entry;
+    } else {
+      preview = null;
+      previewFailed = false;
+      selected = entry;
+    }
     focusHeading();
+  }
+
+  function openEditor() {
+    if (draft && preview?.kind === 'text' && draft.text === (preview.content ?? '')) {
+      storeFileDraft(draftKey, null);
+      draft = null;
+    }
+    editing = true;
+  }
+
+  async function closeEditor() {
+    editing = false;
+    draft = readFileDraft(draftKey);
+    await tick();
+    (editButton ?? heading)?.focus();
   }
 
   function goBack() {
@@ -122,6 +155,14 @@
         onclick={goBack}>{@html icon(ChevronLeft)}</button
       >
       <h3 tabindex="-1" bind:this={heading}>{selected.path}</h3>
+      {#if preview?.revision || (draft && (preview || previewFailed || selected.kind === 'deleted'))}
+        <button
+          type="button"
+          class="project-files-action"
+          bind:this={editButton}
+          onclick={openEditor}>{t(draft ? 'projectFiles.resumeEdit' : 'projectFiles.edit')}</button
+        >
+      {/if}
       {#if selected.kind !== 'deleted'}
         <button
           type="button"
@@ -245,3 +286,15 @@
     </div>
   {/if}
 </div>
+
+{#if selected && editing}
+  <ProjectFileEditor
+    path={selected.path}
+    url={projectFilesUrl({ id: sessionId, file: selected.path })}
+    initial={preview}
+    {draft}
+    {draftKey}
+    onSaved={(saved) => (preview = saved)}
+    onClose={closeEditor}
+  />
+{/if}

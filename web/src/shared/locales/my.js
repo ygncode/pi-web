@@ -395,6 +395,27 @@ export default {
     'ဤဖိုင်တွင် အထောက်အထား အချက်အလက်များ (credentials) ပါဝင်နိုင်သဖြင့် အကြောင်းအရာကို မပြထားပါ။',
   'projectFiles.modified': 'ပြင်ဆင်ထားသည်',
   'projectFiles.conflict': 'ကွဲလွဲမှု',
+  'projectFiles.edit': 'တည်းဖြတ်ရန်',
+  'projectFiles.resumeEdit': 'ဆက်လက် တည်းဖြတ်ရန်',
+  'projectFiles.editorInput': 'ဖိုင်အကြောင်းအရာ',
+  'projectFiles.editUnchanged': 'မသိမ်းရသေးသော ပြောင်းလဲမှု မရှိပါ',
+  'projectFiles.unsavedDraft': 'မသိမ်းရသေးသော မူကြမ်း',
+  'projectFiles.draftRestored': 'မူကြမ်းကို ပြန်လည်ရယူပြီးပါပြီ',
+  'projectFiles.saving': 'သိမ်းနေသည်…',
+  'projectFiles.editSaved': 'ဒစ်ခ်တွင် သိမ်းပြီးပါပြီ',
+  'projectFiles.saveError':
+    'သိမ်းဆည်းမှုကို အတည်မပြုနိုင်ပါ။ သင့်စာသားသည် ဤနေရာတွင် ရှိနေဆဲဖြစ်သည်။',
+  'projectFiles.editTooLarge': '1 MiB ထက်ကြီးသော ဖိုင်များကို သိမ်း၍ မရပါ။',
+  'projectFiles.editUnavailable':
+    'ဤဖိုင်ကို ဤနေရာတွင် သိမ်း၍ မရတော့ပါ။ သင့်မူကြမ်းကို ကူးယူနိုင်ပါသေးသည်။',
+  'projectFiles.draftUnavailable':
+    'ဤဘရောက်ဇာသည် သင့်မူကြမ်းကို မသိမ်းထားနိုင်ပါ။ မထွက်ခွာမီ သင့်စာသားကို သိမ်းပါ သို့မဟုတ် ကူးယူပါ။',
+  'projectFiles.editConflict':
+    'ဒစ်ခ်ပေါ်ရှိ ဖိုင် ပြောင်းလဲသွားသည်။ သင့်မူကြမ်းသည် ဤနေရာတွင် ရှိနေဆဲဖြစ်သည်။',
+  'projectFiles.viewDisk': 'ဒစ်ခ်ပေါ်ရှိ ဗားရှင်းကို ကြည့်ရန်',
+  'projectFiles.overwriteDisk': 'ဒစ်ခ်ပေါ်ရှိ ဗားရှင်းကို အစားထိုးရန်',
+  'projectFiles.discardDraft': 'မူကြမ်းကို စွန့်ပစ်ရန်',
+  'projectFiles.confirmDiscard': 'ဤဖိုင်အတွက် မသိမ်းရသေးသော တည်းဖြတ်မှုများကို စွန့်ပစ်မလား?',
   'sidebar.howArtifactsWork': 'အာတိဖက်များ မည်သို့လုပ်ဆောင်သနည်း',
   'sidebar.expandPanel': 'အကန့် ချဲ့',
   'sidebar.hidePanel': 'အကန့် ဖျောက်',
@@ -742,6 +763,9 @@ export default {
   'settings.terminalLiveHint':
     'ဤစက်ပေါ်ရှိ terminal pi တွင် ဆက်ရှင်တစ်ခုကိုလည်း ဖွင့်ထားသောအခါ၊ pi-web ၏ အဖြေကို ၎င်း၏ ထည့်သွင်းအကွက်အထက်တွင် ဆက်တိုက်ပြသပါ။ terminal က ဆက်ရှင်ကို နောက်တစ်ကြိမ် ဖွင့်သည့်အခါမှ အကျိုးသက်ရောက်ပါမည်။',
 
+  'settings.filesEdit': 'ဖိုင်များ တွင် တည်းဖြတ်ခွင့်ပြုရန်',
+  'settings.filesEditHint':
+    'ဤစက်ပေါ်ရှိ ဆက်ရှင် ဖိုင်တွဲများအတွင်းရှိ စာသားဖိုင်များကို ဖိုင်များ တက်ဘ်မှ သိမ်းခွင့်ပြုပါ။',
   'settings.groupShared': 'စက်အားလုံး',
   'settings.groupPerMachine': 'စက်တစ်ခုချင်းစီ',
   'settings.machineOptions': 'အခြား စက် ရွေးချယ်စရာများ',

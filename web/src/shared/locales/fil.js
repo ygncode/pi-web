@@ -395,6 +395,25 @@ export default {
     'Maaaring may mga kredensyal ang file na ito, kaya hindi ipinapakita ang nilalaman nito.',
   'projectFiles.modified': 'Binago',
   'projectFiles.conflict': 'Salungatan',
+  'projectFiles.edit': 'I-edit',
+  'projectFiles.resumeEdit': 'Ituloy ang pag-edit',
+  'projectFiles.editorInput': 'Nilalaman ng file',
+  'projectFiles.editUnchanged': 'Walang hindi na-save na pagbabago',
+  'projectFiles.unsavedDraft': 'Hindi na-save na draft',
+  'projectFiles.draftRestored': 'Naibalik ang draft',
+  'projectFiles.saving': 'Sine-save…',
+  'projectFiles.editSaved': 'Na-save sa disk',
+  'projectFiles.saveError': 'Hindi makumpirma ang pag-save. Narito pa rin ang iyong text.',
+  'projectFiles.editTooLarge': 'Hindi maaaring i-save ang mga file na lampas sa 1 MiB.',
+  'projectFiles.editUnavailable':
+    'Hindi na maaaring i-save dito ang file na ito. Maaari mo pa ring kopyahin ang iyong draft.',
+  'projectFiles.draftUnavailable':
+    'Hindi naitabi ng browser na ito ang iyong draft. I-save o kopyahin ang iyong text bago umalis.',
+  'projectFiles.editConflict': 'Nagbago ang file sa disk. Narito pa rin ang iyong draft.',
+  'projectFiles.viewDisk': 'Tingnan ang bersyon sa disk',
+  'projectFiles.overwriteDisk': 'I-overwrite ang bersyon sa disk',
+  'projectFiles.discardDraft': 'I-discard ang draft',
+  'projectFiles.confirmDiscard': 'I-discard ang mga hindi na-save na pag-edit mo sa file na ito?',
   'sidebar.howArtifactsWork': 'Paano gumagana ang mga artifact',
   'sidebar.expandPanel': 'Palawakin ang panel',
   'sidebar.hidePanel': 'Itago ang panel',
@@ -740,6 +759,9 @@ export default {
   'settings.terminalLiveHint':
     'Kapag nakabukas din ang isang session sa terminal pi sa makinang ito, ipakita ang streaming na tugon ng pi-web sa itaas ng input box nito. Magkakabisa sa susunod na buksan ng terminal ang session.',
 
+  'settings.filesEdit': 'Payagan ang pag-edit sa Mga File',
+  'settings.filesEditHint':
+    'Hayaan ang tab na Mga File na mag-save ng mga text file sa loob ng mga folder ng session sa machine na ito.',
   'settings.groupShared': 'Lahat ng machine',
   'settings.groupPerMachine': 'Bawat machine',
   'settings.machineOptions': 'Iba pang opsyon sa machine',

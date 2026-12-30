@@ -396,6 +396,27 @@ export default {
     'Ce fichier peut contenir des identifiants, son contenu n’est donc pas affiché.',
   'projectFiles.modified': 'Modifié',
   'projectFiles.conflict': 'Conflit',
+  'projectFiles.edit': 'Modifier',
+  'projectFiles.resumeEdit': 'Reprendre la modification',
+  'projectFiles.editorInput': 'Contenu du fichier',
+  'projectFiles.editUnchanged': 'Aucune modification non enregistrée',
+  'projectFiles.unsavedDraft': 'Brouillon non enregistré',
+  'projectFiles.draftRestored': 'Brouillon restauré',
+  'projectFiles.saving': 'Enregistrement…',
+  'projectFiles.editSaved': 'Enregistré sur le disque',
+  'projectFiles.saveError':
+    'L’enregistrement n’a pas pu être confirmé. Votre texte est toujours ici.',
+  'projectFiles.editTooLarge': 'Les fichiers de plus de 1 Mio ne peuvent pas être enregistrés.',
+  'projectFiles.editUnavailable':
+    'Ce fichier ne peut plus être enregistré ici. Vous pouvez toujours copier votre brouillon.',
+  'projectFiles.draftUnavailable':
+    'Ce navigateur n’a pas pu conserver votre brouillon. Enregistrez ou copiez votre texte avant de quitter.',
+  'projectFiles.editConflict':
+    'Le fichier a changé sur le disque. Votre brouillon est toujours ici.',
+  'projectFiles.viewDisk': 'Voir la version du disque',
+  'projectFiles.overwriteDisk': 'Écraser la version du disque',
+  'projectFiles.discardDraft': 'Abandonner le brouillon',
+  'projectFiles.confirmDiscard': 'Abandonner vos modifications non enregistrées de ce fichier ?',
   'sidebar.howArtifactsWork': 'Comment fonctionnent les artefacts',
   'sidebar.expandPanel': 'Agrandir le panneau',
   'sidebar.hidePanel': 'Masquer le panneau',
@@ -747,6 +768,9 @@ export default {
   'settings.terminalLiveHint':
     'Quand une session est aussi ouverte dans un pi de terminal sur cette machine, afficher la réponse de pi-web en streaming au-dessus de sa zone de saisie. Prend effet la prochaine fois que le terminal ouvre la session.',
 
+  'settings.filesEdit': 'Autoriser la modification dans Fichiers',
+  'settings.filesEditHint':
+    'Permet à l’onglet Fichiers d’enregistrer des fichiers texte dans les dossiers de session sur cette machine.',
   'settings.groupShared': 'Toutes les machines',
   'settings.groupPerMachine': 'Par machine',
   'settings.machineOptions': 'Autres options de la machine',
