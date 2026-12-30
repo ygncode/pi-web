@@ -127,7 +127,6 @@ Only what pi-web runs counts. A pi in a terminal of its own goes on, and the upd
 - A version that starts and stops later is not taken back.
 - If the computer goes off right after the restart and the new version does not start, nothing takes it back. [Install pi-web again](install.md) there.
 - If going back fails, pi-web stays off, and the website shows the computer only as offline.
-- Nobody has tried going back on a Mac yet, so do not count on it there.
 
 **The website cannot update these:**
 
