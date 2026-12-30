@@ -111,7 +111,9 @@ it('saves only on the chosen machine and leaves the local cache alone', async ()
   await waitFor(() => expect(q('option[value="acme/remote"]')).not.toBeNull());
   await fireEvent.click(setting(TITLES));
   await waitFor(() => expect(q('[data-settings-saved].visible')).not.toBeNull());
-  expect(posts).toEqual([['/m/pirc/api/settings', { settings: { [TITLES]: 'true' } }]]);
+  expect(posts).toEqual([
+    ['/m/pirc/api/settings', { settings: { [TITLES]: 'true' }, change: expect.anything() }],
+  ]);
   await fireEvent.click(setting(TITLES));
   await waitFor(() => expect(posts).toHaveLength(2));
   expect(localStorage.getItem(TITLES)).toBe('true');
@@ -138,6 +140,25 @@ it.each([
     ),
   );
   expect(setting(TERMINAL).checked).toBe(true);
+});
+
+it('sends a change that still waits when the page is closed', async () => {
+  const slow = deferred();
+  handlers['/m/pirc/api/settings'] = (body) =>
+    body ? slow.promise : jsonResponse({ settings: { [TERMINAL]: 'true' } });
+  open('/settings?section=machineOptions&machine=pirc');
+  await waitFor(() => expect(setting(TERMINAL)?.checked).toBe(true));
+  await fireEvent.click(setting(TERMINAL));
+  await fireEvent.click(setting(TERMINAL));
+  expect(posts).toHaveLength(1);
+  window.dispatchEvent(new Event('pagehide'));
+  expect(posts.map(([, body]) => body.settings[TERMINAL])).toEqual(['false', 'true']);
+  expect(posts[1][1].change.number).toBeGreaterThan(posts[0][1].change.number);
+  const [, init] = fetch.mock.calls.findLast(([, options]) => options?.body);
+  expect(init.keepalive).toBe(true);
+  slow.resolve(jsonResponse({ settings: { [TERMINAL]: 'false' } }));
+  await new Promise((done) => setTimeout(done, 20));
+  expect(posts).toHaveLength(2);
 });
 
 it('ignores a reply that arrives after switching machine', async () => {

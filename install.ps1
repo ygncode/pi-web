@@ -204,6 +204,30 @@ Start-Process -FilePath '$Binary' -WindowStyle Hidden
   Info 'Windows auto-start configured (Run key + hidden launcher)'
 }
 
+function Get-ServiceAgentDir {
+  $dir = $null
+  if (Test-Path -LiteralPath $EnvFile) {
+    $dir = Get-Content -LiteralPath $EnvFile | Where-Object { $_ -match '^PI_CODING_AGENT_DIR=' } |
+      ForEach-Object { ($_ -replace '^PI_CODING_AGENT_DIR=', '').Trim() } | Select-Object -Last 1
+  }
+  if ($dir) { $dir } else { Join-Path $HOME '.pi\agent' }
+}
+
+# A key from an earlier pi-web makes this one connect: nobody should have to guess.
+function Write-WebsiteKeys($previous) {
+  $current = Get-ServiceAgentDir
+  foreach ($dir in @(@($current, $previous, (Join-Path $HOME '.pi\agent')) | Select-Object -Unique)) {
+    $key = Join-Path $dir 'pi-web\remote.json'
+    if (-not (Test-Path -LiteralPath $key)) { continue }
+    $remove = "Remove-Item -LiteralPath '$($key -replace "'", "''")'"
+    if ($dir -eq $current) {
+      Info "This pi-web connects to the piremotecontrol website, with the key in $key. To stop that: $remove"
+    } else {
+      Warn "Another folder has a key for the piremotecontrol website, which this pi-web does not use: $key. To remove it: $remove"
+    }
+  }
+}
+
 function Start-PiWeb {
   Start-Process -FilePath 'wscript.exe' -ArgumentList ('"' + $LauncherVbs + '"')
 }
@@ -244,8 +268,10 @@ function Main {
     return
   }
 
+  $previousAgentDir = Get-ServiceAgentDir
   Initialize-EnvFile
   Initialize-Autostart
+  Write-WebsiteKeys $previousAgentDir
 
   Info 'pi-web will listen on localhost; if Tailscale is running, it will publish HTTPS with Tailscale Serve.'
   Start-PiWeb

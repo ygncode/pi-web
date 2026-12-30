@@ -33,10 +33,10 @@ export function terminalAppearance({ documentImpl = document, windowImpl = windo
   const magenta = color('--customMessageLabel');
   const cyan = color('--accent-color');
   const theme = {
-    background: color('--body-bg'),
+    background: color('--sheet-bg'),
     foreground: color('--text'),
     cursor: color('--accent'),
-    cursorAccent: color('--body-bg'),
+    cursorAccent: color('--sheet-bg'),
     selectionBackground: color('--selectedBg'),
     black: color(isLight ? '--text' : '--dim'),
     white: color(isLight ? '--dim' : '--text-soft'),

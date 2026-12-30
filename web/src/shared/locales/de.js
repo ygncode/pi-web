@@ -279,8 +279,9 @@ export default {
   'diff.oldVersion': 'vor der Änderung',
   'diff.draft': 'Entwurf',
   'diff.finishDrafts': 'Speichere oder verwirf zuerst deinen Entwurf',
+  'diff.commentsFailed': 'Deine gespeicherten Kommentare konnten nicht geladen werden.',
   'diff.savedComments': 'Gespeicherte Kommentare',
-  'diff.strandedComments': 'Kommentare zu Code, der nicht mehr im Diff enthalten ist ({count})',
+  'diff.strandedComments': 'Kommentare außerhalb der Änderungen ({count})',
   'diff.truncated': 'Der Diff ist zu groß, um alle geänderten Dateien anzuzeigen.',
   'diff.explainFile': 'Datei erklären',
   'diff.explainLines': 'Markierte Zeilen erklären',
@@ -298,6 +299,13 @@ export default {
   'diff.explainFailed':
     'Es konnte keine Erklärung abgerufen werden. Du kannst es erneut versuchen oder das Modell in den Einstellungen ändern.',
   'diff.explanationStale': 'Der Diff hat sich geändert, seit diese Erklärung erstellt wurde.',
+  // Between two changes. A click shows these lines.
+  'diff.unchangedLine': '1 unveränderte Zeile',
+  'diff.unchangedLines': '{count} unveränderte Zeilen',
+  'diff.unfold': 'Diese Zeilen anzeigen',
+  'diff.unfoldChanged':
+    'Diese Datei wurde inzwischen geändert. Schließe das Fenster und öffne es erneut.',
+  'diff.unfoldFailed': 'Die übrigen Zeilen dieser Datei können nicht angezeigt werden.',
   'diff.collapseAll': 'Alle einklappen',
   'diff.expandAll': 'Alle ausklappen',
   'diff.collapseFile': 'Datei einklappen',
@@ -344,7 +352,6 @@ export default {
   'terminal.restore': 'Kleiner',
   'terminal.resize': 'Größe des Terminals ändern',
   'terminal.addToChat': 'Zum Chat hinzufügen',
-  'terminal.selectFirst': 'Markiere zuerst Text im Terminal',
   'terminal.selectHint': 'Halte ein Wort gedrückt, um Text zu markieren.',
   'terminal.copy': 'Kopieren',
   'terminal.paste': 'Einfügen',
@@ -546,6 +553,8 @@ export default {
   'composer.queueSendNow': 'jetzt senden',
   'composer.queueExit': 'beenden',
   'composer.queueImageCount': 'Bilder angehängt: {count}',
+  'composer.queuePauseFailed': 'Warteschlange konnte nicht pausiert werden: {error}',
+  'composer.queueResumeFailed': 'Warteschlange konnte nicht fortgesetzt werden: {error}',
   'composer.queueAddFailed': 'Nachricht konnte nicht eingereiht werden: {error}',
   'composer.queueSavedLocally': 'automatisch',
   'composer.queueSavedLocallyHint':
@@ -1099,6 +1108,27 @@ export default {
 
   // ── Machines ──
   'machines.title': 'Rechner',
+  'service.intro':
+    'Deine eigenen Computer, verbunden mit dieser Website. Auf jedem laufen pi und pi-web, und jeder baut die Verbindung selbst auf: kein offener Port, kein Tailscale.',
+  'service.securityNote':
+    'Wer dein Konto hier nutzen kann, kann auf diesen Computern Befehle ausführen. Was du siehst, läuft über diese Website, die nichts davon speichert.',
+  'service.emptyTitle': 'Noch kein Rechner',
+  'service.empty': 'Füge einen hinzu: Du führst darauf einen Befehl aus, und er erscheint hier.',
+  'service.runThis': 'Führe dies auf dem Rechner aus',
+  'service.runThisHint':
+    'Dort in einem Terminal, als dein normaler Benutzer. Der Code funktioniert einmal und ist 10 Minuten gültig.',
+  'service.copy': 'Kopieren',
+  'service.copied': 'Kopiert',
+  'service.waiting': 'Warten auf die Verbindung des Rechners…',
+  'service.readScript': 'Zuerst das Skript lesen',
+  'service.rename': '{name} umbenennen',
+  'service.limitReached':
+    'Dieses Konto hat seine aktive Zeit für diesen Monat aufgebraucht. Antworten erscheinen jetzt erst, wenn sie fertig sind, nicht Wort für Wort. Senden, Lesen und Stoppen funktionieren weiterhin.',
+  'service.pagesFull':
+    'Dieser Rechner ist in zu vielen Tabs oder auf zu vielen Geräten geöffnet. Diese Seite wird nicht mehr aktualisiert; lade sie neu, um ihn hier zu verwenden.',
+  'service.confirmRemove': '{name} entfernen?',
+  'service.confirmRemoveMessage':
+    'Die Verbindung wird sofort getrennt und der Schlüssel funktioniert nicht mehr. Die Sitzungen bleiben auf dem Rechner. Um ihn hier wieder zu verwenden, füge ihn erneut hinzu.',
   'machines.intro':
     'Nutze die pi-Sitzungen auf deinen anderen Rechnern von hier aus. Auf jedem müssen pi und pi-web installiert sein, und alle müssen sich im selben Tailnet befinden.',
   'machines.securityNote':

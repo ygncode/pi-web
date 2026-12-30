@@ -66,6 +66,12 @@ SHIM
   printf '#!/bin/sh\necho v0.0.0\n' > "$bindir/pi-web"
   chmod +x "$bindir/pi-web"
 
+  # An install or update without an uninstall keeps the connection to the website.
+  local key="$workdir/.pi/agent/pi-web/remote.json"
+  mkdir -p "$(dirname "$key")"
+  echo '{"key": "made-up"}' > "$key"
+  chmod 600 "$key"
+
   local env_vars=(
     "HOME=$workdir"
     "PI_WEB_INSTALL_DIR=$bindir"
@@ -82,6 +88,11 @@ SHIM
   [[ -x "$bindir/pi-web" ]] || fail "[$mode] binary missing after install"
   grep -q "$expected_tag" "$bindir/pi-web" \
     || fail "[$mode] binary not replaced with expected version $expected_tag"
+
+  if [[ "$mode" == normal ]]; then
+    grep -qF "with the key in $key" "$workdir/out.log" || fail "[$mode] does not say that this pi-web connects to the website"
+  fi
+  grep -q made-up "$key" || fail "[$mode] the website's key was changed"
 
   if [[ "$mode" == "inplace" ]]; then
     [[ ! -s "$calllog" ]] \
@@ -116,7 +127,9 @@ while [[ $# -gt 0 ]]; do
   shift
 done
 SHIM
-  printf '#!/bin/sh\nexit 0\n' > "$shimdir/launchctl"
+  # A new Mac: launchd knows the service only once it was loaded.
+  printf '#!/bin/sh\ncase "$1" in\n  bootstrap|load) touch "%s" ;;\n  *) [ -f "%s" ] ;;\nesac\n' \
+    "$workdir/loaded" "$workdir/loaded" > "$shimdir/launchctl"
   chmod +x "$shimdir"/*
 
   env -i "HOME=$workdir" "PI_WEB_INSTALL_DIR=$workdir/bin" "PATH=$shimdir:/usr/bin:/bin" \
@@ -124,11 +137,91 @@ SHIM
     bash "$INSTALL_SH" </dev/null > "$workdir/out.log" 2>&1 \
     || fail "[macos] install.sh exited non-zero:"$'\n'"$(cat "$workdir/out.log")"
 
+  [[ -f "$workdir/loaded" ]] || fail "[macos] pi-web was not started"
   grep -q "<string>$workdir/bin/pi-web</string>" "$plist" || fail "[macos] plist does not start the installed binary"
   ! grep -Eq 'made-up|EnvironmentVariables' "$plist" || fail "[macos] plist contains the environment"
   grep -q '^OTHER=made-up-value$' "$workdir/.config/pi-web/env" || fail "[macos] env file lost a variable"
 
   echo "ok: macos"
+  rm -rf "$workdir"
+}
+
+# launchd forgets a service that was unloaded, so kickstart and start do not
+# help: the installer has to load it again. The stub behaves like that.
+run_macos_update_case() {
+  local failing="$1" loading="$2" seconds="${3:-0}"
+  local name="macos update, ${failing:-nothing} fails, loading $loading, stopping takes $seconds s"
+  local workdir shimdir plist
+  workdir="$(mktemp -d)"
+  shimdir="$workdir/shim"
+  plist="$workdir/Library/LaunchAgents/com.pi-web.plist"
+  mkdir -p "$shimdir" "$workdir/bin" "$workdir/.config/pi-web" "$(dirname "$plist")"
+  printf '#!/bin/sh\n[ "$1" = -m ] && echo arm64 || echo Darwin\n' > "$shimdir/uname"
+  printf '#!/bin/sh\nexit 0\n' > "$shimdir/pkill"
+  cat > "$shimdir/curl" <<'SHIM'
+#!/usr/bin/env bash
+while [[ $# -gt 0 ]]; do
+  [[ "$1" == "-o" ]] && printf '#!/bin/sh\necho v1.2.3\n' > "$2"
+  shift
+done
+SHIM
+  cat > "$shimdir/launchctl" <<SHIM
+#!/bin/sh
+state="$workdir/loaded"
+echo "\$*" >> "$workdir/calls.log"
+case "\$1" in
+  unload|bootout)
+    [ -f "\$state" ] || exit 1
+    # launchd answers before pi-web has ended. Until then it lists the service,
+    # and does not load it again.
+    [ "$seconds" = never ] && exit 0
+    if [ "$seconds" = 0 ]; then rm "\$state"; else (/bin/sleep "$seconds"; rm "\$state") >/dev/null 2>&1 & fi ;;
+  bootstrap) [ "$loading" = works ] && [ ! -f "\$state" ] && touch "\$state" ;;
+  load) [ "$loading" != fails ] && [ ! -f "\$state" ] && touch "\$state"; exit 0 ;;
+  list|kickstart|start|stop) [ -f "\$state" ] ;;
+esac
+SHIM
+  if [[ -n "$failing" ]]; then
+    printf '#!/bin/sh\ncase "$*" in *%s*) exit 1 ;; esac\nexec /bin/cp "$@"\n' "$failing" > "$shimdir/cp"
+  fi
+  # The installer waits half a minute then; the test need not.
+  [[ "$seconds" != never ]] || printf '#!/bin/sh\n' > "$shimdir/sleep"
+  chmod +x "$shimdir"/*
+  sed "s|/usr/local/bin/pi-web|$workdir/bin/pi-web|g" "$REPO_ROOT/init/com.pi-web.plist" > "$plist"
+  cp "$plist" "$workdir/plist.before"
+  printf 'PI_WEB_TOKEN=made-up-token\n' > "$workdir/.config/pi-web/env"
+  printf '#!/bin/sh\necho v0.0.0\n' > "$workdir/bin/pi-web"
+  chmod +x "$workdir/bin/pi-web"
+  touch "$workdir/loaded"
+
+  local status=0
+  env -i "HOME=$workdir" "PI_WEB_INSTALL_DIR=$workdir/bin" "PATH=$shimdir:/usr/bin:/bin" \
+    npm_package_name=@ygncode/pi-web npm_package_version=1.2.3 \
+    bash "$INSTALL_SH" </dev/null > "$workdir/out.log" 2>&1 || status=$?
+
+  # What launchd still had to do is done by now.
+  [[ "$seconds" == never ]] || sleep "$seconds"
+
+  if [[ "$loading" == fails || "$seconds" == never ]]; then
+    [[ "$status" -ne 0 ]] || fail "[$name] reported success"
+    grep -q "launchctl load .*com.pi-web.plist" "$workdir/out.log" || fail "[$name] does not say how to start pi-web:"$'\n'"$(cat "$workdir/out.log")"
+    [[ "$seconds" != never || "$("$workdir/bin/pi-web")" == v0.0.0 ]] || fail "[$name] the program was replaced"
+    echo "ok: $name"
+    rm -rf "$workdir"
+    return
+  fi
+  if [[ -n "$failing" ]]; then
+    [[ "$status" -ne 0 ]] || fail "[$name] a failed step reported success"
+  else
+    [[ "$status" -eq 0 ]] || fail "[$name] install.sh exited $status:"$'\n'"$(cat "$workdir/out.log")"
+    [[ "$("$workdir/bin/pi-web")" == v1.2.3 ]] || fail "[$name] the program was not replaced"
+  fi
+  grep -Eq '^(bootout|unload)' "$workdir/calls.log" || fail "[$name] pi-web was not stopped"
+  [[ -f "$workdir/loaded" ]] || fail "[$name] pi-web stays stopped:"$'\n'"$(cat "$workdir/calls.log")"
+  cmp -s "$plist" "$workdir/plist.before" || fail "[$name] the plist changed"
+  grep -q '^PI_WEB_TOKEN=made-up-token$' "$workdir/.config/pi-web/env" || fail "[$name] the token changed"
+
+  echo "ok: $name"
   rm -rf "$workdir"
 }
 
@@ -162,4 +255,11 @@ run_case inplace
 run_case normal
 run_case normal 1.2.3-beta.4
 run_macos_case
+run_macos_update_case "" works
+run_macos_update_case "" "works only with load"
+run_macos_update_case "" fails
+run_macos_update_case "" works 3
+run_macos_update_case "" works never
+run_macos_update_case bin/pi-web works
+run_macos_update_case pi-web-ctl works
 echo "PASS: install.sh"

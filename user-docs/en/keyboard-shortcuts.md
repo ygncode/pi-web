@@ -78,6 +78,16 @@ These work when focus is **not** in an input or text field. `t`, `o` and `p` wor
 | `o` | Toggle tools visibility |
 | `p` | Toggle tool outputs |
 
+## Diff window
+
+These work in the [Diff](review-changes.md) while you are not typing.
+
+| Shortcut | Action |
+|----------|--------|
+| `n` / `p` | Next or previous change |
+| `j` / `k` | Next or previous file |
+| `s` | Mark the file as seen, or as not seen |
+
 ## Palettes, menus & sheets
 
 | Shortcut | Context | Action |

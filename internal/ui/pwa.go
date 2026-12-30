@@ -37,6 +37,7 @@ var catWebm []byte
 
 // indexCSS and settingsCSS are inlined into the SPA shell by
 // appStylesheets() (spa_page.go); they are not served as standalone routes.
+//
 //go:embed embedded/styles/index.css
 var indexCSS string
 
@@ -88,4 +89,17 @@ func RegisterPWAHandlers(mux *http.ServeMux, signedIn func(*http.Request) bool) 
 		w.Header().Set("Cache-Control", "public, max-age=86400")
 		http.ServeContent(w, r, "cat.webm", time.Time{}, bytes.NewReader(catWebm))
 	})
+}
+
+// StaticFiles are the files of the pages that every pi-web serves the same way,
+// for the piremotecontrol website.
+func StaticFiles() map[string][]byte {
+	return map[string][]byte{
+		"manifest.webmanifest": []byte(manifestJSON),
+		"sw.js":                []byte(swJS),
+		"icon.svg":             []byte(iconSVG),
+		"icon-maskable.svg":    []byte(iconMaskableSVG),
+		"pi-logo.svg":          []byte(piLogoSVG),
+		"cat.webm":             catWebm,
+	}
 }

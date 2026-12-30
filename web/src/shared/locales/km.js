@@ -278,8 +278,9 @@ export default {
   'diff.oldVersion': 'មុនការផ្លាស់ប្ដូរ',
   'diff.draft': 'សេចក្ដីព្រាង',
   'diff.finishDrafts': 'សូមរក្សាទុក ឬបោះបង់សេចក្ដីព្រាងរបស់អ្នកជាមុនសិន',
+  'diff.commentsFailed': 'មិនអាចផ្ទុកមតិយោបល់ដែលអ្នកបានរក្សាទុកបានទេ។',
   'diff.savedComments': 'មតិយោបល់ដែលបានរក្សាទុក',
-  'diff.strandedComments': 'មតិយោបល់លើកូដដែលលែងមានក្នុង diff ({count})',
+  'diff.strandedComments': 'មតិយោបល់នៅក្រៅការផ្លាស់ប្ដូរ ({count})',
   'diff.truncated': 'Diff ធំពេក មិនអាចបង្ហាញឯកសារដែលបានផ្លាស់ប្ដូរទាំងអស់បានទេ។',
   'diff.explainFile': 'ពន្យល់ឯកសារ',
   'diff.explainLines': 'ពន្យល់បន្ទាត់ដែលបានសម្គាល់',
@@ -296,6 +297,12 @@ export default {
   'diff.explainFailed':
     'មិនអាចទទួលបានការពន្យល់ទេ។ អ្នកអាចព្យាយាមម្ដងទៀត ឬប្ដូរម៉ូដែលនៅក្នុងការកំណត់។',
   'diff.explanationStale': 'Diff បានផ្លាស់ប្ដូរ តាំងពីពេលបង្កើតការពន្យល់នេះ។',
+  // Between two changes. A click shows these lines.
+  'diff.unchangedLine': 'បន្ទាត់ 1 ដែលមិនផ្លាស់ប្ដូរ',
+  'diff.unchangedLines': 'បន្ទាត់ {count} ដែលមិនផ្លាស់ប្ដូរ',
+  'diff.unfold': 'បង្ហាញបន្ទាត់ទាំងនេះ',
+  'diff.unfoldChanged': 'ឯកសារនេះបានផ្លាស់ប្ដូរក្នុងពេលនេះ។ សូមបិទផ្ទាំងនេះ ហើយបើកវាម្ដងទៀត។',
+  'diff.unfoldFailed': 'មិនអាចបង្ហាញបន្ទាត់ផ្សេងទៀតនៃឯកសារនេះបានទេ។',
   'diff.collapseAll': 'បង្រួមទាំងអស់',
   'diff.expandAll': 'ពង្រីកទាំងអស់',
   'diff.collapseFile': 'បង្រួមឯកសារ',
@@ -340,7 +347,6 @@ export default {
   'terminal.restore': 'តូចជាងមុន',
   'terminal.resize': 'ប្ដូរទំហំស្ថានីយ',
   'terminal.addToChat': 'បន្ថែមទៅការជជែក',
-  'terminal.selectFirst': 'សូមជ្រើសរើសអត្ថបទនៅក្នុងស្ថានីយជាមុនសិន',
   'terminal.selectHint': 'ចុចលើពាក្យមួយឱ្យជាប់ ដើម្បីជ្រើសរើសអត្ថបទ។',
   'terminal.copy': 'ចម្លង',
   'terminal.paste': 'បិទភ្ជាប់',
@@ -536,6 +542,8 @@ export default {
   'composer.queueSendNow': 'ផ្ញើឥឡូវ',
   'composer.queueExit': 'ចេញ',
   'composer.queueImageCount': 'រូបភាពដែលបានភ្ជាប់៖ {count}',
+  'composer.queuePauseFailed': 'មិនអាចផ្អាកជួរបានទេ៖ {error}',
+  'composer.queueResumeFailed': 'មិនអាចបន្តជួរបានទេ៖ {error}',
   'composer.queueAddFailed': 'មិនអាចដាក់សារក្នុងជួរបាន៖ {error}',
   'composer.queueSavedLocally': 'ផ្ញើស្វ័យប្រវត្តិ',
   'composer.queueSavedLocallyHint':
@@ -1068,6 +1076,28 @@ export default {
 
   // ── Machines ──
   'machines.title': 'ម៉ាស៊ីន',
+  'service.intro':
+    'កុំព្យូទ័រផ្ទាល់ខ្លួនរបស់អ្នក ដែលភ្ជាប់ទៅគេហទំព័រនេះ។ កុំព្យូទ័រនីមួយៗដំណើរការ pi និង pi-web ហើយបើកការតភ្ជាប់ដោយខ្លួនឯង៖ មិនចាំបាច់បើកច្រក (port) និងមិនចាំបាច់ប្រើ Tailscale ទេ។',
+  'service.securityNote':
+    'អ្នកណាដែលអាចប្រើគណនីរបស់អ្នកនៅទីនេះ អាចដំណើរការពាក្យបញ្ជាលើកុំព្យូទ័រទាំងនេះបាន។ អ្វីដែលអ្នកឃើញឆ្លងកាត់គេហទំព័រនេះ ប៉ុន្តែគេហទំព័រនេះមិនរក្សាទុកអ្វីឡើយ។',
+  'service.emptyTitle': 'មិនទាន់មានម៉ាស៊ីនទេ',
+  'service.empty':
+    'បន្ថែមម៉ាស៊ីនមួយ៖ អ្នកគ្រាន់តែដំណើរការពាក្យបញ្ជាមួយនៅលើវា រួចវានឹងបង្ហាញនៅទីនេះ។',
+  'service.runThis': 'ដំណើរការពាក្យបញ្ជានេះនៅលើម៉ាស៊ីន',
+  'service.runThisHint':
+    'នៅក្នុងទែមីណាល់លើម៉ាស៊ីននោះ ដោយប្រើអ្នកប្រើប្រាស់ធម្មតារបស់អ្នក។ កូដនេះប្រើបានតែម្តង ក្នុងរយៈពេល 10 នាទី។',
+  'service.copy': 'ចម្លង',
+  'service.copied': 'បានចម្លង',
+  'service.waiting': 'កំពុងរង់ចាំម៉ាស៊ីនតភ្ជាប់…',
+  'service.readScript': 'អានស្គ្រីបជាមុនសិន',
+  'service.rename': 'ប្តូរឈ្មោះ {name}',
+  'service.limitReached':
+    'គណនីនេះបានប្រើអស់រយៈពេលដំណើរការសម្រាប់ខែនេះហើយ។ ឥឡូវនេះ ចម្លើយបង្ហាញនៅពេលបញ្ចប់ មិនមែនម្តងមួយពាក្យៗទេ។ ការផ្ញើ ការអាន និងការបញ្ឈប់នៅតែដំណើរការដដែល។',
+  'service.pagesFull':
+    'ម៉ាស៊ីននេះកំពុងបើកនៅក្នុងផ្ទាំង ឬឧបករណ៍ច្រើនពេក។ ទំព័រនេះបានឈប់ធ្វើបច្ចុប្បន្នភាព សូមផ្ទុកវាឡើងវិញដើម្បីប្រើម៉ាស៊ីននៅទីនេះ។',
+  'service.confirmRemove': 'ដក {name} ចេញឬ?',
+  'service.confirmRemoveMessage':
+    'វានឹងត្រូវផ្តាច់ភ្លាមៗ ហើយសោរបស់វាឈប់ដំណើរការ។ សេសិនរបស់វានៅតែមាននៅលើម៉ាស៊ីននោះ។ ដើម្បីប្រើវានៅទីនេះម្តងទៀត សូមបន្ថែមវាឡើងវិញ។',
   'machines.intro':
     'ប្រើសម័យ pi នៅលើម៉ាស៊ីនផ្សេងទៀតរបស់អ្នកពីទីនេះ។ ម៉ាស៊ីននីមួយៗត្រូវមាន pi និង pi-web ហើយស្ថិតនៅលើ tailnet តែមួយ។',
   'machines.securityNote':

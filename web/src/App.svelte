@@ -26,6 +26,7 @@
   import { paintThemeBackground } from './shared/theme.js';
   import { leaveStartLogo } from './shared/start-logo.js';
   import { syncUserThemeLinks } from './shared/user-themes.js';
+  import { isServiceMode } from './shared/line-events.js';
 
   let {
     path: initialPath = typeof window !== 'undefined' ? window.location.pathname : '/',
@@ -176,7 +177,8 @@
   });
 
   $effect(() => {
-    if (!machineErrorCode) return;
+    // On the website the machine's socket says when it comes back (`line`).
+    if (!machineErrorCode || isServiceMode()) return;
     const retryTimer = setInterval(checkMachine, 5000);
     return () => clearInterval(retryTimer);
   });

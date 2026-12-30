@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { Locator, Page } from "@playwright/test";
+import type { Locator, Page, Request } from "@playwright/test";
+import { hold } from "../lib/hold";
 import { test, expect } from "../lib/test";
 import {
   addRemote,
@@ -22,6 +23,9 @@ import { launchServer, stopServerAndWait, type StartedServer } from "../lib/serv
 
 // The hub's Settings and Schedules pages manage every machine. Two real servers
 // again: each test changes one machine and compares everything the other stores.
+
+// On WebKit the service worker hides requests from page.route(), which hold() needs.
+test.use({ serviceWorkers: "block" });
 
 type Machine = "hub" | "remote";
 
@@ -126,6 +130,31 @@ test.describe("settings of several machines", () => {
       await change(machine);
       expect(await dataOf(other), `${other} after changing ${machine}`).toEqual(before);
     }
+  }
+
+  for (const machine of ["hub", "remote"] as const) {
+    test(`the last of two quick changes wins, on a page of the ${machine}`, async ({ page }) => {
+      const saved = async () => (await dataOf(machine)).settings[AUTO_TITLE];
+      const pageUrl = machine === "hub" ? hubUrl : remoteUrl;
+      await page.goto(pageUrl("/settings?section=sessionTitles"));
+      const box = toggle(page, AUTO_TITLE);
+      await expect(box).toBeAttached();
+      await expect(box).toBeChecked({ checked: (await saved()) === "true" });
+      const before = await saved();
+      const isSave = (request: Request) =>
+        request.method() === "POST" && request.url().endsWith("/api/settings");
+      const first = await hold(page, isSave, "request");
+      const second = page.waitForResponse((response) => isSave(response.request()));
+      await box.evaluate((input: HTMLInputElement) => {
+        input.click();
+        input.click();
+      });
+      await first.arrived;
+      await second;
+      await first.release();
+      expect(await saved()).toBe(before);
+      await expect(box).toBeChecked({ checked: before === "true" });
+    });
   }
 
   test("the default model is saved in the chosen machine's settings.json", async ({ page }) => {
