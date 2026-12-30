@@ -242,6 +242,8 @@ The pi package holds the extension and an installer for the program (`install.sh
 | `/pi-web install` | Runs the installer. It asks first when that restarts a running pi-web |
 | `/pi-web update`, `/api/update` | Run the installer if `pi install` did not leave the program of the package's version, check it again, and fail otherwise |
 
+The installer first copies the new program beside the old one, and only then stops pi-web and exchanges them. So with a full disk, or without write access, the old program stays and goes on running. Every error ends the installer with a status other than 0 and with the version that is installed. `install.ps1` stops pi-web first, but puts the old program back and starts it again.
+
 On macOS the installer unloads the service `com.pi-web` before it replaces the program. launchd then no longer knows it, so the installer waits until the service is gone, for up to 30 seconds, and loads it again when it ends, also after an error. If pi-web ran before and cannot be loaded, the installer fails and names the command that starts it.
 
 **The installers check the program before they stop or replace anything** (`check_download`, `Assert-Download`). On a wrong or missing checksum they fail and the old program stays.
