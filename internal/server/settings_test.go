@@ -333,3 +333,58 @@ func TestTerminalLiveSettingDefaultsOnAndRoundTrips(t *testing.T) {
 		t.Fatalf("terminal-live after save = %q, want false", got)
 	}
 }
+
+func TestSaveSettingsKeepsTheLastChangeOfAPage(t *testing.T) {
+	const theme, spinner = "pi-web-theme", "pi-sessions:spinner-style"
+	for _, tc := range []struct {
+		name   string
+		bodies []string
+		want   string
+	}{
+		{"in order", []string{
+			`{"settings":{"pi-web-theme":"light"},"change":{"page":"a","number":1}}`,
+			`{"settings":{"pi-web-theme":"nord"},"change":{"page":"a","number":2}}`,
+		}, "nord"},
+		{"overtaken", []string{
+			`{"settings":{"pi-web-theme":"nord"},"change":{"page":"a","number":2}}`,
+			`{"settings":{"pi-web-theme":"light"},"change":{"page":"a","number":1}}`,
+		}, "nord"},
+		{"another page is not compared", []string{
+			`{"settings":{"pi-web-theme":"nord"},"change":{"page":"a","number":2}}`,
+			`{"settings":{"pi-web-theme":"light"},"change":{"page":"b","number":1}}`,
+		}, "light"},
+		{"a client without numbers", []string{
+			`{"settings":{"pi-web-theme":"nord"},"change":{"page":"a","number":2}}`,
+			`{"settings":{"pi-web-theme":"light"}}`,
+		}, "light"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			s := &Server{db: newSettingsTestDB(t)}
+			var last map[string]string
+			for _, body := range tc.bodies {
+				w := httptest.NewRecorder()
+				s.handleSaveSettings(w, httptest.NewRequest(http.MethodPost, "/api/settings", strings.NewReader(body)))
+				if w.Code != http.StatusOK {
+					t.Fatalf("status = %d: %s", w.Code, w.Body)
+				}
+				last = decodeSettings(t, w.Body.Bytes())
+			}
+			if got := s.getSetting(theme, ""); got != tc.want || last[theme] != tc.want {
+				t.Fatalf("stored %q, answered %q, want %q", got, last[theme], tc.want)
+			}
+		})
+	}
+
+	t.Run("other keys of an overtaken save still count", func(t *testing.T) {
+		s := &Server{db: newSettingsTestDB(t)}
+		for _, body := range []string{
+			`{"settings":{"pi-web-theme":"nord"},"change":{"page":"a","number":2}}`,
+			`{"settings":{"pi-web-theme":"light","pi-sessions:spinner-style":"braille"},"change":{"page":"a","number":1}}`,
+		} {
+			s.handleSaveSettings(httptest.NewRecorder(), httptest.NewRequest(http.MethodPost, "/api/settings", strings.NewReader(body)))
+		}
+		if got := s.getSettings(); got[theme] != "nord" || got[spinner] != "braille" {
+			t.Fatalf("theme %q, spinner %q", got[theme], got[spinner])
+		}
+	})
+}

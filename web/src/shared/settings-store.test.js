@@ -140,7 +140,7 @@ describe('writeSetting', () => {
     const [url, opts] = fetchImpl.mock.calls[0];
     expect(url).toBe('/api/settings');
     expect(opts.method).toBe('POST');
-    expect(JSON.parse(opts.body)).toEqual({ settings: { 'pi-web-theme': 'light' } });
+    expect(JSON.parse(opts.body)).toMatchObject({ settings: { 'pi-web-theme': 'light' } });
   });
 
   it('does not post unknown (non-server-backed) keys', () => {
@@ -167,7 +167,7 @@ describe('writeSettingAsync', () => {
     });
     await Promise.resolve();
     expect(done).toBe(false);
-    expect(JSON.parse(fetchImpl.mock.calls[0][1].body)).toEqual({
+    expect(JSON.parse(fetchImpl.mock.calls[0][1].body)).toMatchObject({
       settings: { 'pi-web:v1:locale': 'ja' },
     });
     respond({
@@ -203,6 +203,61 @@ describe('writeSettingAsync', () => {
   });
 });
 
+describe('two quick changes', () => {
+  const theme = 'pi-web-theme';
+  const bodies = (fetchImpl) => fetchImpl.mock.calls.map(([, init]) => JSON.parse(init.body));
+
+  afterEach(() => vi.useRealTimers());
+
+  it('are numbered, also between the ways to save, and survive closing the page', async () => {
+    const fetchImpl = vi.fn(async (_url, init) => Response.json(JSON.parse(init.body)));
+    configureSettingsSync({ fetchImpl });
+    writeSetting(theme, 'light', { storage: fakeStorage() });
+    writeSetting(theme, 'nord', { storage: fakeStorage() });
+    await writeSettingAsync(theme, 'dark', { storage: fakeStorage() });
+    const changes = bodies(fetchImpl).map(({ change }) => change);
+    expect(new Set(changes.map(({ page }) => page)).size).toBe(1);
+    expect(changes[1].number).toBeGreaterThan(changes[0].number);
+    expect(changes[2].number).toBeGreaterThan(changes[1].number);
+    expect(fetchImpl.mock.calls[0][1].keepalive).toBe(true);
+  });
+
+  it.each([
+    ['no answer', () => Promise.reject(new TypeError('Failed to fetch'))],
+    ['a server error', async () => Response.json({}, { status: 500 })],
+  ])('the last one is sent again after %s, with its number', async (_name, fail) => {
+    vi.useFakeTimers();
+    const fetchImpl = vi.fn(async () => Response.json({}));
+    configureSettingsSync({ fetchImpl });
+    writeSetting(theme, 'light', { storage: fakeStorage() });
+    fetchImpl.mockImplementationOnce(fail);
+    writeSetting(theme, 'nord', { storage: fakeStorage() });
+    await vi.advanceTimersByTimeAsync(10_000);
+    const [, failed, again, ...more] = bodies(fetchImpl);
+    expect(again).toEqual(failed);
+    expect(again.settings).toEqual({ [theme]: 'nord' });
+    expect(more).toEqual([]);
+  });
+
+  it('a failed one that was changed again is not sent again', async () => {
+    vi.useFakeTimers();
+    const fetchImpl = vi.fn(async () => Response.json({}));
+    configureSettingsSync({ fetchImpl });
+    fetchImpl.mockImplementationOnce(() => Promise.reject(new TypeError('Failed to fetch')));
+    writeSettings(
+      { [theme]: 'light', 'pi-sessions:spinner-style': 'braille' },
+      { storage: fakeStorage() },
+    );
+    writeSetting(theme, 'nord', { storage: fakeStorage() });
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(bodies(fetchImpl).map(({ settings }) => settings)).toEqual([
+      { [theme]: 'light', 'pi-sessions:spinner-style': 'braille' },
+      { [theme]: 'nord' },
+      { 'pi-sessions:spinner-style': 'braille' },
+    ]);
+  });
+});
+
 describe('writeSettings', () => {
   it('batches server-backed keys into a single POST', () => {
     const storage = fakeStorage();
@@ -215,7 +270,7 @@ describe('writeSettings', () => {
     );
 
     expect(fetchImpl).toHaveBeenCalledTimes(1);
-    expect(JSON.parse(fetchImpl.mock.calls[0][1].body)).toEqual({
+    expect(JSON.parse(fetchImpl.mock.calls[0][1].body)).toMatchObject({
       settings: { 'pi-web-theme': 'dracula', 'pi-sessions:spinner-style': 'braille' },
     });
   });
