@@ -9,6 +9,8 @@ import {
 } from './live-scroll.js';
 
 const USER_SCROLL_GAP_MS = 300;
+// The browser may tell of a scroll a little after the change that caused it.
+const LAYOUT_CHANGE_MS = 100;
 
 // Owns the follow-scroll decision state for the live session viewer: whether we
 // auto-stick to the bottom as new entries stream in, the floating "scroll to
@@ -81,6 +83,12 @@ export function createFollowScrollController({
     return `${scrollHeight} ${clientHeight}`;
   }
   let lastLayout = readLayout();
+  let layoutChangedAt = -Infinity;
+  function noteLayout() {
+    const layout = readLayout();
+    if (layout !== lastLayout) layoutChangedAt = Date.now();
+    lastLayout = layout;
+  }
   // The last sign of the user scrolling. After the finger is lifted the page rolls on,
   // so each scroll up soon after it counts as another one. Not a scroll down: that is
   // also how the page follows a reply.
@@ -116,13 +124,18 @@ export function createFollowScrollController({
     showFollowButton();
   }
 
+  // Whoever follows is at the end: the page must not stay between the two.
+  function returnToEnd() {
+    if (disposed || !following || isGoingToEnd || isUserScrolling()) return;
+    if (!isAtBottom(scrollImpls)) scrollToBottom(false, scrollImpls);
+  }
+
   function onScroll() {
     const currentScroll = getScrollPosition();
     const scrolledUp = currentScroll < lastScrollTop;
-    const layout = readLayout();
-    const isLayoutChange = layout !== lastLayout;
+    noteLayout();
+    const isLayoutChange = Date.now() - layoutChangedAt < LAYOUT_CHANGE_MS;
     lastScrollTop = currentScroll;
-    lastLayout = layout;
     const byUser = isUserScrolling();
     if (byUser && scrolledUp) userScrolledAt = Date.now();
 
@@ -133,7 +146,10 @@ export function createFollowScrollController({
       hideFollowButton();
       return;
     }
-    if (isLayoutChange && !(byUser && scrolledUp)) return;
+    if (isLayoutChange && !(byUser && scrolledUp)) {
+      setTimeoutImpl(returnToEnd, LAYOUT_CHANGE_MS);
+      return;
+    }
     if (scrolledUp) {
       leaveBottom();
     } else if (!isGoingToEnd) {
@@ -171,15 +187,19 @@ export function createFollowScrollController({
   on(windowImpl, 'touchmove', onUserScroll, { passive: true });
   on(windowImpl, 'keydown', onUserScroll, { passive: true });
 
-  // The keyboard opens or closes, or the message box changes its height.
-  const viewObserver =
-    contentEl &&
-    windowImpl.ResizeObserver &&
-    new windowImpl.ResizeObserver(() => {
+  if (contentEl && windowImpl.ResizeObserver) {
+    // The page can grow without a scroll.
+    const pageObserver = new windowImpl.ResizeObserver(noteLayout);
+    for (const part of contentEl.children) pageObserver.observe(part);
+    // The keyboard opens or closes, or the message box changes its height.
+    const viewObserver = new windowImpl.ResizeObserver(() => {
+      noteLayout();
       if (following && !isGoingToEnd && !isUserScrolling()) scrollToBottom(false, scrollImpls);
     });
-  viewObserver?.observe(contentEl);
-  cleanups.push(() => viewObserver?.disconnect());
+    viewObserver.observe(contentEl);
+    cleanups.push(() => pageObserver.disconnect());
+    cleanups.push(() => viewObserver.disconnect());
+  }
 
   scrollToBottom(false, scrollImpls);
 
