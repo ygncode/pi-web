@@ -38,8 +38,8 @@ export function setupChatSubmission({
   trackDelivery = () => async () => false,
   startSendCommand = () => () => {},
   // Makes a request once it may leave, and takes back those that wait, see draft-store.js.
-  sendInTurn = (request) => request(),
-  holdBackSends = () => {},
+  sendInTurn = (request) => request(''),
+  holdBackSends = () => [],
   showStopWaiting = () => {},
   // Deletes a message from the session's queue on the server.
   removeQueued = async () => {},
@@ -50,6 +50,16 @@ export function setupChatSubmission({
   let disposed = false;
   let refreshWorkerStatus = async () => {};
   const waitingStop = createWaitingStop({ showWaiting: showStopWaiting });
+  let stopCount = 0;
+  // After a Stop only the server knows what became of a request that was on its way.
+  async function sendAndCheckStop(request) {
+    const stopsBefore = stopCount;
+    try {
+      return await sendInTurn(request);
+    } finally {
+      if (stopCount !== stopsBefore) void refreshWorkerStatus();
+    }
+  }
   const onRunEvent = (event) => waitingStop.onRun(event.detail?.state);
   windowImpl.addEventListener('pi-run-event', onRunEvent);
 
@@ -81,10 +91,11 @@ export function setupChatSubmission({
       if (isSecondTap(event, 'stop')) return;
       cancelButton.disabled = true;
       setStatus('cancelling', 'running');
-      holdBackSends();
+      stopCount++;
+      const unanswered = holdBackSends();
       try {
         const response = await waitingStop.send((signal) =>
-          chatApi.cancelChat(sessionId, { signal }),
+          chatApi.cancelChat(sessionId, { signal, unanswered }),
         );
         const data = await response.json().catch(() => ({}));
         if (data.steers?.length) void takeBack(data.steers);
@@ -136,7 +147,7 @@ export function setupChatSubmission({
         notify(t('composer.compactNoImages'));
         return false;
       }
-      return sendInTurn(() => requestCompaction(compactCommand.customInstructions)).catch(
+      return sendAndCheckStop(() => requestCompaction(compactCommand.customInstructions)).catch(
         (error) => {
           if (error.isHeldBack) return false;
           throw error;
@@ -165,9 +176,13 @@ export function setupChatSubmission({
     }
     let isRefused = false;
     try {
-      const response = await sendInTurn(() => chatApi.sendChat(sessionId, body));
+      const response = await sendAndCheckStop((id) => {
+        body.set('sendId', id);
+        return chatApi.sendChat(sessionId, body);
+      });
       const data = await response.json();
       isRefused = isRefusal(response, data);
+      if (data.stopped) throw Object.assign(new Error(data.error), { isHeldBack: true });
       if (reload && response.status === 409) {
         notify(t(isCommandRunning() ? 'command.blocksThis' : 'composer.reloadBlocked'));
         void refreshWorkerStatus();
@@ -232,7 +247,7 @@ export function setupChatSubmission({
     let response = null;
     let data = {};
     try {
-      response = await sendInTurn(() => chatApi.runBash(sessionId, { ...command, id }));
+      response = await sendAndCheckStop(() => chatApi.runBash(sessionId, { ...command, id }));
       data = await response.json().catch(() => ({}));
     } catch (error) {
       if (error.isHeldBack) return 'refused';

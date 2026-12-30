@@ -25,6 +25,7 @@ import { navigateInitialChatLeaf } from './initial-navigation.js';
 import { ChatToolbarState } from './chat-toolbar-state.svelte.js';
 import {
   addDraftToComposer,
+  hasStoppedSends,
   holdBackSends,
   openDraft,
   returnDraft,
@@ -273,6 +274,7 @@ export function runChatComposer({
     });
 
     function setStatus(text, cls) {
+      if (text === 'idle' && hasStoppedSends(draftOwner)) return;
       setChatStatus(text, cls);
     }
 

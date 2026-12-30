@@ -343,7 +343,7 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/api/sessions` | GET | `handleApiSessions` | JSON list of session summaries |
 | `/api/session-index` | GET | `handleApiSessionIndex` | Snapshot behind the live session lists: `{epoch, seq, sessions, projects, filterEnabled}` |
 | `/api/chat` | POST | `handleChat` | Send chat message (multipart) |
-| `/api/chat/cancel` | POST | `handleCancelChat` | Abort the pi-web worker's run or manual compaction, or a shell command when nothing else runs; `409 {external: true}` when the session is running outside pi-web (e.g. a terminal pi), leaving its status file alone; `409 {compacting: true}` when this pi cannot cancel a compaction |
+| `/api/chat/cancel` | POST | `handleCancelChat` | Refuse the messages named by `unanswered=<sendId>` if they arrive later (`409 {stopped: true}` from `/api/chat`, see `stopped_sends.go`), and abort the pi-web worker's run or manual compaction, or a shell command when nothing else runs; `409 {external: true}` when the session is running outside pi-web (e.g. a terminal pi), leaving its status file alone; `409 {compacting: true}` when this pi cannot cancel a compaction |
 | `/api/compact` | POST | `handleCompact` | Start a manual context compaction (optional `{customInstructions}`): `202` once accepted, `409 {reason: running\|compacting\|external}` when the session is busy. See [compaction.md](../sequence-flows/compaction.md) |
 | `/api/bash` | POST | `handleBash` | Run a shell command (`{command, excludeFromContext}`): `202` once accepted, `409 {reason: bash\|compacting\|external}`. See [user-commands.md](../sequence-flows/user-commands.md) |
 | `/api/bash/stop` | POST | `handleStopBash` | Stop that command, not the response |

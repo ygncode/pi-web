@@ -109,6 +109,7 @@ type Server struct {
 	lastStatusRead        map[string]sessionStatusFile // last complete session-status file per session
 	statusReadMu          sync.Mutex
 	copiesMu              sync.Mutex // see settleCopiesOf
+	stoppedSends          stoppedSends
 	owner                 *ownerlock.Owner
 	push                  *PushManager
 	runEnds               *runEnds

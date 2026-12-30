@@ -68,6 +68,11 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusServiceUnavailable, "chat unavailable")
 		return
 	}
+	sendID := r.FormValue("sendId")
+	if s.stoppedSends.has(sendID) {
+		writeStoppedSend(w)
+		return
+	}
 	sessionID := resolved.Session.ID
 	sessionPath := resolved.Path
 	if s.compactInsteadOfChat(w, sessionID, sessionPath, chatReq) {
@@ -89,17 +94,26 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 		s.reloadInsteadOfChat(w, r, sessionID, sessionPath, chatReq)
 		return
 	}
-	chatReq, err = s.addCopy(sessionID, sessionPath, chatReq)
+	var send func(context.Context, func(error)) error
+	var startErr error
+	isStopped := s.stoppedSends.unlessStopped(sendID, func() {
+		if chatReq, err = s.addCopy(sessionID, sessionPath, chatReq); err == nil {
+			// Before the answer: the browser sends the next one after it.
+			send, startErr = s.chatSender.StartSend(sessionID, sessionPath, chatReq)
+		}
+	})
+	if isStopped {
+		writeStoppedSend(w)
+		return
+	}
 	if err != nil {
 		writeJSONError(w, http.StatusInternalServerError, "the message could not be saved: "+err.Error())
 		return
 	}
-	// Before the answer: the browser sends the next one after it.
-	send, err := s.chatSender.StartSend(sessionID, sessionPath, chatReq)
-	if err != nil {
+	if startErr != nil {
 		send = func(_ context.Context, unsent func(error)) error {
-			unsent(err)
-			return err
+			unsent(startErr)
+			return startErr
 		}
 	}
 	keep := func(err error) {
@@ -243,6 +257,7 @@ func (s *Server) handleCancelChat(w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
+	s.stoppedSends.add(r.URL.Query()["unanswered"])
 	// Only for a caller that puts them back in front of the user.
 	var stopped []stoppedSteer
 	if r.URL.Query().Get("takeSteers") == "1" {

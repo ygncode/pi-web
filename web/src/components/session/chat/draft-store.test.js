@@ -453,6 +453,20 @@ describe('sends one after the other', () => {
     expect(queued.request).toHaveBeenCalled();
     expect(held.request).not.toHaveBeenCalled();
   });
+
+  it('are named by Stop when they have left without an answer', async () => {
+    const store = await openWindow();
+    const sent = answerable();
+    const result = store.sendInTurn(owner, sent.request);
+    await settle();
+    expect(store.hasStoppedSends(owner)).toBe(false);
+    expect(store.holdBackSends(owner)).toEqual([sent.request.mock.calls[0][0]]);
+    expect(store.hasStoppedSends(owner)).toBe(true);
+    sent.answer('answered');
+    await result;
+    expect(store.hasStoppedSends(owner)).toBe(false);
+    expect(store.holdBackSends(owner)).toEqual([]);
+  });
 });
 
 describe('a message that failed without an answer', () => {

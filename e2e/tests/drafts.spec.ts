@@ -812,6 +812,8 @@ test.describe("in one browser", () => {
       await draft(page).fill("stop this [[slow:30000]]");
       await sendButton(page).click();
       await expect(stop).toBeVisible();
+      // Before pi has it, Stop puts it back into the box instead.
+      await expect.poll(() => receivedByPi(sessionsDir, id)).toHaveLength(1);
       await page.waitForTimeout(400);
       await stop.click();
       await expect(page.locator("#pi-chat-status")).toHaveText("idle");

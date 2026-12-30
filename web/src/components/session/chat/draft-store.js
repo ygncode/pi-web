@@ -16,6 +16,7 @@ import {
   rescueUnfinishedWrites,
   writeDrafts,
 } from './draft-db.js';
+import { newClientId } from '../../../shared/client-id.js';
 
 // A killed app gets no last event, so this is how much typing it can lose.
 const SAVE_DELAY_MS = 300;
@@ -73,6 +74,8 @@ function recordOf(owner) {
       saving: null,
       earlierSends: null,
       waitingSends: new Set(),
+      unansweredSends: new Set(),
+      stoppedSends: new Set(),
       isStored: false,
       storedFiles: [],
       sends: new Set(),
@@ -361,6 +364,8 @@ export function startSend(owner, draft, sent) {
  *
  * holdBackSends() ends the wait: this then throws an error with `isHeldBack`, and the
  * request is never made. Not so with `staysOnStop`.
+ *
+ * `request` gets an id for the server, by which a Stop can name it.
  */
 export async function sendInTurn(owner, request, { staysOnStop = false } = {}) {
   const record = recordOf(owner);
@@ -372,6 +377,7 @@ export async function sendInTurn(owner, request, { staysOnStop = false } = {}) {
   const heldBack = new Promise((resolve, reject) => {
     holdBack = () => reject(Object.assign(new Error('held back'), { isHeldBack: true }));
   });
+  const id = newClientId('send');
   if (!staysOnStop) record.waitingSends.add(holdBack);
   const waitForTurn = async () => {
     // startSend() saves later in its task.
@@ -382,9 +388,12 @@ export async function sendInTurn(owner, request, { staysOnStop = false } = {}) {
   try {
     await Promise.race([waitForTurn(), heldBack]);
     record.waitingSends.delete(holdBack);
-    return await request();
+    if (!staysOnStop) record.unansweredSends.add(id);
+    return await request(id);
   } finally {
     record.waitingSends.delete(holdBack);
+    record.unansweredSends.delete(id);
+    record.stoppedSends.delete(id);
     finish();
   }
 }
@@ -398,9 +407,20 @@ async function atMost(ms, promise) {
   clearTimeout(timer);
 }
 
-/** For Stop: what has not left yet does not leave. */
+/**
+ * For Stop: what has not left yet does not leave. Returns the ids of those that have left
+ * and have no answer: Stop can reach the server before them, which then refuses them.
+ */
 export function holdBackSends(owner) {
-  for (const holdBack of recordOf(owner).waitingSends) holdBack();
+  const { waitingSends, unansweredSends, stoppedSends } = recordOf(owner);
+  for (const holdBack of waitingSends) holdBack();
+  for (const id of unansweredSends) stoppedSends.add(id);
+  return [...unansweredSends];
+}
+
+/** True while nobody knows whether Stop has reached everything sent before it. */
+export function hasStoppedSends(owner) {
+  return recordOf(owner).stoppedSends.size > 0;
 }
 
 /** For deleted sessions, with their btw chats. */
