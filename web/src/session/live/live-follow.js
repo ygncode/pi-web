@@ -50,7 +50,8 @@ export function createFollowScrollController({
     following = false;
   }
   function isHeld() {
-    if (!wantsNewest && endsAtOlderMessage()) hold();
+    if (!endsAtOlderMessage()) wantsNewest = false;
+    else if (!wantsNewest) hold();
     return held;
   }
   function goToNewest() {
@@ -178,7 +179,10 @@ export function createFollowScrollController({
     isFollowing: () => !isHeld() && following,
     isAtBottom: () => !isHeld() && isAtBottom(scrollImpls),
     shouldFollow: () => !isHeld() && (following || Date.now() < forcePreviewFollowUntil),
+    // For a message that was just sent: whoever sends one wants to see the answer.
     extendPreviewFollow: (ms = 30000) => {
+      wantsNewest = true;
+      held = false;
       forcePreviewFollowUntil = Date.now() + ms;
     },
     incrementPending: (count) => {

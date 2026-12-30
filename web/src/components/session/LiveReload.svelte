@@ -106,7 +106,7 @@
       endsAtOlderMessage: () => endsAtOlderMessage,
     });
     // A link to an older message.
-    if (model?.urlTargetId && model.urlTargetId !== model.currentLeafId) followScroll.hold();
+    if (model?.isLinkedToOlderMessage?.()) followScroll.hold();
     cleanups.push(followScroll.dispose);
     const {
       shouldFollow,

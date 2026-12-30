@@ -222,6 +222,16 @@ describe('createFollowScrollController', () => {
       expect(follows(page)).toBe(false);
     });
 
+    it('stays at the next older message that is opened after that', () => {
+      let endsAtOlder = true;
+      const { controller } = setup({ endsAtOlderMessage: () => endsAtOlder });
+      controller.extendPreviewFollow();
+      endsAtOlder = false;
+      expect(controller.isHeld()).toBe(false);
+      endsAtOlder = true;
+      expect(controller.shouldFollow()).toBe(false);
+    });
+
     it('follows again after scrolling down to the newest message', () => {
       const page = atOlderMessage();
       page.showNewest();
@@ -236,9 +246,12 @@ describe('createFollowScrollController', () => {
       expect(follows(page)).toBe(true);
     });
 
-    it('follows after sending a message, also before it is in the file', () => {
+    it.each([
+      ['sending a message', (controller) => controller.extendPreviewFollow()],
+      ['starting a command', (controller) => controller.forceFollowToBottom(false)],
+    ])('follows after %s, also before it is in the file', (_name, act) => {
       const page = atOlderMessage();
-      page.controller.forceFollowToBottom(false);
+      act(page.controller);
       page.fire('scroll');
       expect(follows(page)).toBe(true);
     });

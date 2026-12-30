@@ -65,6 +65,12 @@ function mergeOutline(outline, entries) {
   return stitchOrphanRoots(merged);
 }
 
+function isShownMessage(entry) {
+  if (entry?.type === 'message') return entry.message?.role !== 'system';
+  if (entry?.type === 'custom_message') return Boolean(entry.display);
+  return entry?.type === 'compaction' || entry?.type === 'branch_summary';
+}
+
 export class SessionDataModel {
   // ── raw data (compatible fields for the plain model shape) ──────────────
   entries = $state([]);
@@ -227,17 +233,23 @@ export class SessionDataModel {
    */
   endsAtOlderMessage() {
     const leafId = this.currentLeafId;
-    if (!leafId) return false;
+    return Boolean(leafId) && this.#hasMessageAfter(leafId, this.newestLeaf(leafId));
+  }
+
+  /** Whether the page was opened by a link to a message with newer ones below it. */
+  isLinkedToOlderMessage() {
+    return Boolean(this.urlTargetId) && this.#hasMessageAfter(this.urlTargetId, this.currentLeafId);
+  }
+
+  // Titles, model changes and other entries that are no message can follow the last one.
+  #hasMessageAfter(entryId, leafId) {
     // Linked, and not loaded yet.
-    if (!this.nodeMap.has(leafId)) return true;
-    // Entries that the chat does not show can follow the last message.
-    let id = this.newestLeaf(leafId);
-    while (id && id !== leafId) {
-      const { entry } = this.nodeMap.get(id);
-      if (['message', 'custom_message', 'compaction', 'branch_summary'].includes(entry.type)) {
-        return true;
-      }
-      id = entry.parentId;
+    if (!this.nodeMap.has(entryId)) return true;
+    let id = leafId;
+    while (id && id !== entryId) {
+      const entry = this.nodeMap.get(id)?.entry;
+      if (isShownMessage(entry)) return true;
+      id = entry?.parentId;
     }
     return false;
   }

@@ -208,8 +208,8 @@ test.describe("follow scroll", () => {
 test.describe("at an older message that a link opened", () => {
   const COUNT = 30;
 
-  function conversation() {
-    const { entries, lastId } = buildSession();
+  function conversation(cwd?: string) {
+    const { entries, lastId } = buildSession({ cwd });
     const ids: string[] = [];
     let parentId = lastId;
     for (let i = 0; i < COUNT; i += 1) {
@@ -219,6 +219,51 @@ test.describe("at an older message that a link opened", () => {
       parentId = id;
     }
     return { entries, ids };
+  }
+
+  for (const [name, leaf] of [
+    ["the chat ends there", COUNT - 4],
+    ["the chat goes on", COUNT - 1],
+  ] as const) {
+    test(`sending a message shows it and the answer: ${name}`, async ({ page, sessionsDir }, testInfo) => {
+      const { entries, ids } = conversation(realWorkingDir());
+      const id = writeIdleSession(sessionsDir, uniqueSessionName(testInfo, "stay-send"), entries);
+      const linked = ids[COUNT - 4];
+      await collapseScratchpad(page);
+      await page.goto(`/session?id=${encodeURIComponent(id)}&leafId=${ids[leaf]}&targetId=${linked}`);
+      await expect(page.locator(`#entry-${linked}`)).toBeInViewport();
+      for (const text of ["First question", "Second question"]) {
+        await sendMessage(page, text);
+        const answer = page.locator('#messages [id^="entry-"]', { hasText: `Stub reply: ${text}` });
+        await expect(answer).toBeInViewport({ timeout: 15_000 });
+        await expect(page.locator(".follow-button")).toHaveCount(0);
+      }
+    });
+  }
+
+  for (const [name, after] of [
+    ["a title", { type: "session_info", name: "A title" }],
+    ["a model change", { type: "model_change", provider: "anthropic", modelId: "claude-opus-4-7" }],
+  ] as const) {
+    test(`a link to the newest message follows, with ${name} after it`, async ({ page, sessionsDir }, testInfo) => {
+      const { entries, ids } = conversation();
+      const newest = ids[COUNT - 1];
+      const last = { ...after, id: `after-${newest}`, parentId: newest, timestamp: new Date().toISOString() };
+      entries.push(last as never);
+      const name = uniqueSessionName(testInfo, "stay-newest");
+      const id = writeIdleSession(sessionsDir, name, entries);
+      await collapseScratchpad(page);
+      await page.goto(`/session?id=${encodeURIComponent(id)}&leafId=${last.id}&targetId=${newest}`);
+      await expect(page.locator(`#entry-${newest}`)).toBeInViewport();
+      let parentId = last.id;
+      for (const text of [`A long one. ${"word ".repeat(300)}`, "The end."]) {
+        const answer = assistantTextEntry(parentId, text);
+        appendEntry(sessionsDir, name, answer.entry);
+        await expect(page.locator(`#entry-${answer.id}`)).toBeInViewport();
+        parentId = answer.id;
+      }
+      await expect(page.locator(".follow-button")).toHaveCount(0);
+    });
   }
 
   for (const [name, query] of [

@@ -357,4 +357,28 @@ describe('endsAtOlderMessage', () => {
     const model = new SessionDataModel({ entries: file, header: {}, leafId });
     expect(model.endsAtOlderMessage()).toBe(want);
   });
+
+  it.each([
+    ['the newest message, with a title and a model change after it', 'c', 'name', false],
+    ['the newest message', 'c', 'c', false],
+    ['an older message', 'b', 'name', true],
+    ['a message that is not loaded', 'gone', 'name', true],
+    ['no message', null, 'name', false],
+  ])('a link to %s', (_name, urlTargetId, leafId, want) => {
+    const model = new SessionDataModel({ entries: file, header: {}, leafId, urlTargetId });
+    expect(model.isLinkedToOlderMessage()).toBe(want);
+  });
+
+  it('entries that the chat does not show are no newer message', () => {
+    const hidden = [
+      { ...entry('system', 'c'), message: { role: 'system', content: 'x' } },
+      { ...entry('note', 'system', 'custom_message'), display: false },
+    ];
+    const entries = [...file.slice(0, 4), ...hidden];
+    const at = (extra) => new SessionDataModel({ entries, header: {}, leafId: 'note', ...extra });
+    expect(at({ leafId: 'c' }).endsAtOlderMessage()).toBe(false);
+    expect(at({ urlTargetId: 'c' }).isLinkedToOlderMessage()).toBe(false);
+    entries.push({ ...entry('shown', 'note', 'custom_message'), display: true });
+    expect(at({ leafId: 'c' }).endsAtOlderMessage()).toBe(true);
+  });
 });
