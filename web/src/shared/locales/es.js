@@ -397,6 +397,7 @@ export default {
   'projectFiles.resumeEdit': 'Reanudar edición',
   'projectFiles.editorInput': 'Contenido del archivo',
   'projectFiles.editUnchanged': 'No hay cambios sin guardar',
+  'projectFiles.drafts': 'Borradores sin guardar',
   'projectFiles.unsavedDraft': 'Borrador sin guardar',
   'projectFiles.draftRestored': 'Borrador restaurado',
   'projectFiles.saving': 'Guardando…',

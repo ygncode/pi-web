@@ -388,6 +388,7 @@ export default {
   'projectFiles.resumeEdit': 'แก้ไขต่อ',
   'projectFiles.editorInput': 'เนื้อหาไฟล์',
   'projectFiles.editUnchanged': 'ไม่มีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก',
+  'projectFiles.drafts': 'ฉบับร่างที่ยังไม่ได้บันทึก',
   'projectFiles.unsavedDraft': 'ฉบับร่างที่ยังไม่ได้บันทึก',
   'projectFiles.draftRestored': 'กู้คืนฉบับร่างแล้ว',
   'projectFiles.saving': 'กำลังบันทึก…',

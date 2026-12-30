@@ -400,6 +400,7 @@ export default {
   'projectFiles.resumeEdit': 'Reprendre la modification',
   'projectFiles.editorInput': 'Contenu du fichier',
   'projectFiles.editUnchanged': 'Aucune modification non enregistrée',
+  'projectFiles.drafts': 'Brouillons non enregistrés',
   'projectFiles.unsavedDraft': 'Brouillon non enregistré',
   'projectFiles.draftRestored': 'Brouillon restauré',
   'projectFiles.saving': 'Enregistrement…',

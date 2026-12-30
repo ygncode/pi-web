@@ -387,6 +387,7 @@ export default {
   'projectFiles.resumeEdit': 'ສືບຕໍ່ແກ້ໄຂ',
   'projectFiles.editorInput': 'ເນື້ອຫາໄຟລ໌',
   'projectFiles.editUnchanged': 'ບໍ່ມີການປ່ຽນແປງທີ່ຍັງບໍ່ໄດ້ບັນທຶກ',
+  'projectFiles.drafts': 'ສະບັບຮ່າງທີ່ຍັງບໍ່ໄດ້ບັນທຶກ',
   'projectFiles.unsavedDraft': 'ສະບັບຮ່າງທີ່ຍັງບໍ່ໄດ້ບັນທຶກ',
   'projectFiles.draftRestored': 'ກູ້ຄືນສະບັບຮ່າງແລ້ວ',
   'projectFiles.saving': 'ກຳລັງບັນທຶກ…',

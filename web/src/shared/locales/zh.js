@@ -384,6 +384,7 @@ export default {
   'projectFiles.resumeEdit': '继续编辑',
   'projectFiles.editorInput': '文件内容',
   'projectFiles.editUnchanged': '没有未保存的更改',
+  'projectFiles.drafts': '未保存的草稿',
   'projectFiles.unsavedDraft': '未保存的草稿',
   'projectFiles.draftRestored': '草稿已恢复',
   'projectFiles.saving': '正在保存…',

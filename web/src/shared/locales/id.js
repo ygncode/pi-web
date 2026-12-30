@@ -394,6 +394,7 @@ export default {
   'projectFiles.resumeEdit': 'Lanjutkan edit',
   'projectFiles.editorInput': 'Isi file',
   'projectFiles.editUnchanged': 'Tidak ada perubahan yang belum disimpan',
+  'projectFiles.drafts': 'Draf yang belum disimpan',
   'projectFiles.unsavedDraft': 'Draf belum disimpan',
   'projectFiles.draftRestored': 'Draf dipulihkan',
   'projectFiles.saving': 'Menyimpan…',

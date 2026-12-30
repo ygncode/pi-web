@@ -394,6 +394,7 @@ export default {
   'projectFiles.resumeEdit': 'Tiếp tục chỉnh sửa',
   'projectFiles.editorInput': 'Nội dung tệp',
   'projectFiles.editUnchanged': 'Không có thay đổi chưa lưu',
+  'projectFiles.drafts': 'Bản nháp chưa lưu',
   'projectFiles.unsavedDraft': 'Bản nháp chưa lưu',
   'projectFiles.draftRestored': 'Đã khôi phục bản nháp',
   'projectFiles.saving': 'Đang lưu…',

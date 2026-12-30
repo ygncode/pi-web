@@ -400,6 +400,7 @@ export default {
   'projectFiles.resumeEdit': 'Weiter bearbeiten',
   'projectFiles.editorInput': 'Dateiinhalt',
   'projectFiles.editUnchanged': 'Keine ungespeicherten Änderungen',
+  'projectFiles.drafts': 'Nicht gespeicherte Entwürfe',
   'projectFiles.unsavedDraft': 'Ungespeicherter Entwurf',
   'projectFiles.draftRestored': 'Entwurf wiederhergestellt',
   'projectFiles.saving': 'Wird gespeichert…',

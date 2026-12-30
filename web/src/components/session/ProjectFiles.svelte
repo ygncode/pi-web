@@ -6,7 +6,12 @@
   import { apiUrl } from '../../shared/machine.js';
   import { viewMachine } from '../../shared/view-machine.svelte.js';
   import { openDiff } from '../../session/session-modals.svelte.js';
-  import { fileDraftKey, readFileDraft, storeFileDraft } from '../../session/project-file-draft.js';
+  import {
+    fileDraftKey,
+    listFileDrafts,
+    readFileDraft,
+    storeFileDraft,
+  } from '../../session/project-file-draft.js';
   import ProjectFileEditor from './ProjectFileEditor.svelte';
 
   let { sessionId, active = false } = $props();
@@ -37,6 +42,7 @@
   let heading = $state(null);
   let editButton = $state(null);
   let draft = $state.raw(null);
+  let draftPaths = $state.raw([]);
   let editing = $state(false);
   const draftKey = $derived(selected && fileDraftKey(machineId, sessionId, selected.path));
 
@@ -87,6 +93,10 @@
   });
 
   $effect(() => {
+    if (active && sessionId) draftPaths = listFileDrafts(machineId, sessionId);
+  });
+
+  $effect(() => {
     if (!active || !sessionId || !selected || selected.kind === 'deleted') return;
     reload;
     const params = { id: sessionId, file: selected.path };
@@ -132,6 +142,7 @@
   async function closeEditor() {
     editing = false;
     draft = readFileDraft(draftKey);
+    draftPaths = listFileDrafts(machineId, sessionId);
     await tick();
     (editButton ?? heading)?.focus();
   }
@@ -247,6 +258,20 @@
       {/if}
     </div>
     <div class="project-files-entries">
+      {#if mode === 'all' && !query.trim() && !folder && draftPaths.length}
+        <div class="project-files-bar"><h3>{t('projectFiles.drafts')}</h3></div>
+        <ul>
+          {#each draftPaths as path (path)}
+            <li>
+              <button type="button" class="project-files-entry" onclick={() => openEntry({ path })}>
+                {@html icon(FileText, { size: 15 })}
+                <span class="project-files-path">{path}</span>
+                <span class="project-files-kind">{t('projectFiles.unsavedDraft')}</span>
+              </button>
+            </li>
+          {/each}
+        </ul>
+      {/if}
       {#if listingFailed}
         <p class="project-files-status" role="status">{t('projectFiles.listError')}</p>
       {:else if !listing}

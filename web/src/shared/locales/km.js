@@ -391,6 +391,7 @@ export default {
   'projectFiles.resumeEdit': 'បន្តកែសម្រួល',
   'projectFiles.editorInput': 'ខ្លឹមសារឯកសារ',
   'projectFiles.editUnchanged': 'គ្មានការផ្លាស់ប្ដូរដែលមិនទាន់រក្សាទុកទេ',
+  'projectFiles.drafts': 'សេចក្ដីព្រាងដែលមិនទាន់រក្សាទុក',
   'projectFiles.unsavedDraft': 'សេចក្ដីព្រាងមិនទាន់រក្សាទុក',
   'projectFiles.draftRestored': 'បានស្ដារសេចក្ដីព្រាងឡើងវិញ',
   'projectFiles.saving': 'កំពុងរក្សាទុក…',

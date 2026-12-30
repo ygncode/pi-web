@@ -391,6 +391,7 @@ export default {
   'projectFiles.resumeEdit': 'Resume edit',
   'projectFiles.editorInput': 'File contents',
   'projectFiles.editUnchanged': 'No unsaved changes',
+  'projectFiles.drafts': 'Unsaved drafts',
   'projectFiles.unsavedDraft': 'Unsaved draft',
   'projectFiles.draftRestored': 'Draft restored',
   'projectFiles.saving': 'Saving…',

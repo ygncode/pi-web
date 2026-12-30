@@ -399,6 +399,7 @@ export default {
   'projectFiles.resumeEdit': 'ဆက်လက် တည်းဖြတ်ရန်',
   'projectFiles.editorInput': 'ဖိုင်အကြောင်းအရာ',
   'projectFiles.editUnchanged': 'မသိမ်းရသေးသော ပြောင်းလဲမှု မရှိပါ',
+  'projectFiles.drafts': 'မသိမ်းရသေးသော မူကြမ်းများ',
   'projectFiles.unsavedDraft': 'မသိမ်းရသေးသော မူကြမ်း',
   'projectFiles.draftRestored': 'မူကြမ်းကို ပြန်လည်ရယူပြီးပါပြီ',
   'projectFiles.saving': 'သိမ်းနေသည်…',

@@ -1,7 +1,22 @@
 import { machineStorageKey } from '../shared/storage.js';
 
 export function fileDraftKey(machineId, sessionId, path) {
-  return machineStorageKey(`pi-web:v1:files:draft:${JSON.stringify([sessionId, path])}`, machineId);
+  return machineStorageKey(`pi-web:v1:files:draft:${JSON.stringify(sessionId)}:${path}`, machineId);
+}
+
+export function listFileDrafts(machineId, sessionId, { storage } = {}) {
+  const prefix = fileDraftKey(machineId, sessionId, '');
+  try {
+    const source = storage ?? sessionStorage;
+    const paths = [];
+    for (let i = 0; i < source.length; i++) {
+      const key = source.key(i);
+      if (key?.startsWith(prefix)) paths.push(key.slice(prefix.length));
+    }
+    return paths.sort();
+  } catch {
+    return [];
+  }
 }
 
 export function readFileDraft(key, { storage } = {}) {

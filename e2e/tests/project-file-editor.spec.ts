@@ -17,15 +17,15 @@ test("restores a Files draft and confirms each newer disk version before replaci
     await collapseScratchpad(page);
     await page.goto(`/session?id=${encodeURIComponent(name)}`);
     const pane = page.getByRole("tabpanel", { name: "Files", exact: true });
-    const openFile = async () => {
+    const openFiles = async () => {
       await page.locator("#toggle-right-sidebar-btn").click();
       await page.getByRole("tab", { name: "Files", exact: true }).click();
-      await pane.getByRole("button", { name: "trail.txt", exact: true }).click();
     };
     const editor = page.getByRole("dialog", { name: "trail.txt" });
     const field = editor.getByRole("textbox", { name: "File contents" });
     const save = editor.getByRole("button", { name: "Save", exact: true });
-    await openFile();
+    await openFiles();
+    await pane.getByRole("button", { name: "trail.txt", exact: true }).click();
     await pane.getByRole("button", { name: "Edit", exact: true }).click();
     await expect(field).toHaveValue("first line\nsecond line\n");
     if (await isMobileLayout(page)) {
@@ -34,7 +34,8 @@ test("restores a Files draft and confirms each newer disk version before replaci
     await field.fill("my edited line\nsecond line\n");
     await expect(editor.getByText("Unsaved draft", { exact: true })).toBeVisible();
     await page.reload();
-    await openFile();
+    await openFiles();
+    await pane.getByRole("button", { name: "trail.txt Unsaved draft" }).click();
     await pane.getByRole("button", { name: "Resume edit" }).click();
     await expect(editor.getByText("Draft restored")).toBeVisible();
     await expect(field).toHaveValue("my edited line\nsecond line\n");
@@ -59,6 +60,17 @@ test("restores a Files draft and confirms each newer disk version before replaci
     await expect(editor).toBeHidden();
     await expect(pane.getByLabel("Read-only file contents")).toContainText("my edited line");
     await expect(pane.getByRole("button", { name: "Resume edit" })).toHaveCount(0);
+
+    await pane.getByRole("button", { name: "Edit", exact: true }).click();
+    await field.fill("still recoverable after deletion");
+    rmSync(file);
+    await page.reload();
+    await openFiles();
+    await pane.getByRole("button", { name: "trail.txt Unsaved draft" }).click();
+    await pane.getByRole("button", { name: "Resume edit" }).click();
+    await expect(field).toHaveValue("still recoverable after deletion");
+    await expect(save).toBeDisabled();
+    await expect(editor.getByText("This file can no longer be saved here.", { exact: false })).toBeVisible();
   } finally {
     rmSync(cwd, { recursive: true, force: true });
   }

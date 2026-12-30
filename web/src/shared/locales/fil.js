@@ -399,6 +399,7 @@ export default {
   'projectFiles.resumeEdit': 'Ituloy ang pag-edit',
   'projectFiles.editorInput': 'Nilalaman ng file',
   'projectFiles.editUnchanged': 'Walang hindi na-save na pagbabago',
+  'projectFiles.drafts': 'Mga hindi na-save na draft',
   'projectFiles.unsavedDraft': 'Hindi na-save na draft',
   'projectFiles.draftRestored': 'Naibalik ang draft',
   'projectFiles.saving': 'Sine-save…',

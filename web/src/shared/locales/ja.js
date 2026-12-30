@@ -397,6 +397,7 @@ export default {
   'projectFiles.resumeEdit': '編集を再開',
   'projectFiles.editorInput': 'ファイルの内容',
   'projectFiles.editUnchanged': '未保存の変更はありません',
+  'projectFiles.drafts': '未保存の下書き',
   'projectFiles.unsavedDraft': '未保存の下書き',
   'projectFiles.draftRestored': '下書きを復元しました',
   'projectFiles.saving': '保存中…',
