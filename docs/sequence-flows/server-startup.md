@@ -266,6 +266,8 @@ Neither helps when the workflow, the tag or the npm package itself is taken over
 
 `/api/update` (`internal/app/checked_update.go`) serves Settings and a hub. It prepares the update in a folder `.pi-web-update-…` in pi's `npm` folder, where neither pi nor npm looks:
 
+**An update keeps the npm package it came from** (`installedPackageName`): the entry in pi's settings decides, without one the package folder that is there, and pi-web when there are both or none. The version check asks npm about the same package. If the settings name the other package by the time of the exchange, nothing is exchanged. From then on only the name in the record counts, also at the next start; a record without a name is of a version that knew only pi-web, and one with an unknown name is left for a person. `package add` follows the same rule.
+
 1. npm plans the update there. The plan names the version and SHA-512 of the package, and of everything it needs. An older version than the installed program is refused.
 2. `internal/provenance` checks npm's proof for exactly this SHA-512, name and version: built by `.github/workflows/release.yml` of `ygncode/pi-web`, from the tag of this version. It asks npm and Sigstore; without an answer nothing is installed. GitHub's numbers of the repository and its owner count too, so somebody who takes over an old name is refused.
 3. npm installs the plan there, without running scripts, and refuses other bytes than planned. All that pi-web needs goes inside its own package folder (`--install-strategy=nested`). A package without `checksums.txt` is refused.
