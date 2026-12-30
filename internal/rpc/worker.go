@@ -98,6 +98,9 @@ type piRPCWorker struct {
 	// changed file (switch_session) would stop a shell command that runs, and
 	// must not follow a prompt already on its way.
 	treeMu sync.Mutex
+	// fileMu is held while pi or pi-web writes a line outside a response, see WhileIdle.
+	// Taken after treeMu.
+	fileMu sync.Mutex
 	// bash are the user's shell commands that are not in the session file yet;
 	// at most the last one is running (see bash.go).
 	bash         []*bashRun
@@ -357,6 +360,8 @@ func (w *piRPCWorker) prompt(ctx context.Context, chat chat.Request, isStopped f
 
 func (w *piRPCWorker) SetModel(ctx context.Context, provider, modelID string) error {
 	w.touch()
+	w.fileMu.Lock()
+	defer w.fileMu.Unlock()
 	fileWasSynced := w.fileIsSynced()
 	id := w.nextID()
 	ch := make(chan response, 1)
@@ -424,6 +429,8 @@ func (w *piRPCWorker) SetModel(ctx context.Context, provider, modelID string) er
 
 func (w *piRPCWorker) SetThinkingLevel(ctx context.Context, level string) error {
 	w.touch()
+	w.fileMu.Lock()
+	defer w.fileMu.Unlock()
 	fileWasSynced := w.fileIsSynced()
 	_, err := w.sendAndAwait(ctx, BuildSetThinkingLevelCommand(w.nextID(), level))
 	if err == nil && fileWasSynced {

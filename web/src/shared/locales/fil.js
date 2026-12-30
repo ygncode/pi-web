@@ -215,6 +215,7 @@ export default {
   'session.loadEarlierFailed': 'Hindi na-load: {error}',
   'session.outlineLoadFailed': 'Hindi ma-load ang mga mensaheng ito: {error}',
   'session.labelSaveFailed': 'Failed to save label',
+  'session.labelBlocked': 'Nagsusulat pa ang pi. Itakda ang label kapag tapos na ito.',
 
   // ── Session command menu ──
   'menu.searchSessions': 'Maghanap ng Session',

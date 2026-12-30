@@ -213,6 +213,7 @@ export default {
   'session.loadEarlierFailed': 'ໂຫຼດບໍ່ສຳເລັດ: {error}',
   'session.outlineLoadFailed': 'ບໍ່ສາມາດໂຫຼດຂໍ້ຄວາມເຫຼົ່ານີ້ໄດ້: {error}',
   'session.labelSaveFailed': 'Failed to save label',
+  'session.labelBlocked': 'pi ຍັງກຳລັງຂຽນຢູ່. ຕັ້ງປ້າຍກຳກັບໄດ້ເມື່ອມັນຂຽນສຳເລັດແລ້ວ.',
 
   // ── Session command menu ──
   'menu.searchSessions': 'ຄົ້ນຫາເຊດຊັນ',

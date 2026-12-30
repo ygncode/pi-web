@@ -214,6 +214,7 @@ export default {
   'session.loadEarlierFailed': 'Gagal memuat: {error}',
   'session.outlineLoadFailed': 'Tidak dapat memuat pesan ini: {error}',
   'session.labelSaveFailed': 'Failed to save label',
+  'session.labelBlocked': 'pi masih menulis. Atur label setelah selesai.',
 
   // ── Session command menu ──
   'menu.searchSessions': 'Cari Sesi',

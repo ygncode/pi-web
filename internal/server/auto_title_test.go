@@ -392,3 +392,49 @@ func TestMaybeAutoTitleDoesNotAskWhenOffOrWithoutModel(t *testing.T) {
 		})
 	}
 }
+
+// pi writes the name without the mark of an automatic title.
+type namingSender struct {
+	*fakeSender
+	s *Server
+}
+
+func (n namingSender) NameSession(_ context.Context, sessionID, name string, _ func() error) error {
+	resolved, err := n.s.resolveSummary(sessionID)
+	if err != nil {
+		return err
+	}
+	return sessions.RenameSession(resolved.Path, name, time.Now)
+}
+
+func TestTitlesThatPiWritesStayAutomaticUntilTheUserNamesTheSession(t *testing.T) {
+	s := newAutoTitleServer(t, map[string]string{"pi-web:v1:auto-title:mode": "each-turn"})
+	s.chatSender = namingSender{&fakeSender{}, s}
+	id := writeAutoTitleSession(t, s.sessionsDir, "first task", "")
+	expect := func(want string) {
+		t.Helper()
+		if got := sessionNameNow(t, s, id); got != want {
+			t.Fatalf("name = %q, want %q", got, want)
+		}
+	}
+	restart := func() {
+		s.autoTitle = autoTitleState{inFlight: map[string]bool{}, name: map[string]string{}, count: map[string]int{}, userOwned: map[string]bool{}}
+	}
+	s.maybeAutoTitle(id)
+	expect("First Task")
+	restart()
+	appendUserMessage(t, s, id, "second task")
+	s.maybeAutoTitle(id)
+	expect("Second Task")
+
+	// The user chooses the very name of an automatic title.
+	w := httptest.NewRecorder()
+	s.handleRenameSession(w, httptest.NewRequest(http.MethodPost, "/api/rename-session?id="+id, strings.NewReader(`{"name":"Second Task"}`)))
+	if w.Code != http.StatusOK {
+		t.Fatalf("rename: %d %s", w.Code, w.Body)
+	}
+	restart()
+	appendUserMessage(t, s, id, "third task")
+	s.maybeAutoTitle(id)
+	expect("Second Task")
+}
