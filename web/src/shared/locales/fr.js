@@ -1155,12 +1155,13 @@ export default {
     'Le temps pendant lequel ce site web a été occupé avec vos machines. Une fois ce temps épuisé, les réponses s’affichent lorsqu’elles sont terminées, et non mot à mot. Le compteur repart à zéro le {date}.',
   'workspace.hours': '{used} sur {max} heures',
   'workspace.record': 'Historique',
-  'workspace.recordHint': 'Ce qui est arrivé à vos machines ici au cours des 90 derniers jours.',
+  'workspace.recordHint':
+    'Ce qui est arrivé à vos machines ici au cours des 90 derniers jours, avec au maximum les 100 entrées les plus récentes.',
   'workspace.recordEmpty': 'Rien pour l’instant.',
   'workspace.recordFailed': 'Impossible de charger l’historique : {error}',
   'workspace.machineAdded': '{name} a été ajoutée',
   'workspace.machineRemoved': '{name} a été supprimée',
-  'workspace.updateAsked': 'Une mise à jour de {name} a été lancée',
+  'workspace.updateAsked': 'Une mise à jour de {name} a été demandée',
   'workspace.lineReplaced':
     '{name} s’est reconnectée alors que sa connexion précédente était encore ouverte. C’est normal après une perte du réseau. Si cela se reproduit sans cesse, sa clé est peut-être utilisée sur un autre ordinateur : supprimez {name}, puis ajoutez-la à nouveau.',
 

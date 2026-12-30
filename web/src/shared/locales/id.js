@@ -1134,12 +1134,13 @@ export default {
     'Lamanya situs web ini sibuk dengan mesin Anda. Jika sudah habis, jawaban ditampilkan setelah selesai, bukan kata demi kata. Waktu dihitung ulang dari awal pada {date}.',
   'workspace.hours': '{used} dari {max} jam',
   'workspace.record': 'Catatan',
-  'workspace.recordHint': 'Apa yang terjadi pada mesin Anda di sini dalam 90 hari terakhir.',
+  'workspace.recordHint':
+    'Apa yang terjadi pada mesin Anda di sini dalam 90 hari terakhir, paling banyak 100 entri terbaru.',
   'workspace.recordEmpty': 'Belum ada apa-apa.',
   'workspace.recordFailed': 'Tidak dapat memuat catatan: {error}',
   'workspace.machineAdded': '{name} ditambahkan',
   'workspace.machineRemoved': '{name} dihapus',
-  'workspace.updateAsked': 'Pembaruan {name} dimulai',
+  'workspace.updateAsked': 'Pembaruan {name} diminta',
   'workspace.lineReplaced':
     '{name} terhubung lagi saat koneksi sebelumnya masih terbuka. Ini normal setelah jaringan terputus. Jika terjadi berulang kali, kuncinya mungkin sedang digunakan di komputer lain: hapus {name} lalu tambahkan lagi.',
 

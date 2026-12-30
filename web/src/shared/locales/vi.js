@@ -1124,12 +1124,13 @@ export default {
     'Thời gian trang web này bận làm việc với các máy của bạn. Khi dùng hết, câu trả lời sẽ hiển thị khi đã hoàn tất, thay vì từng từ một. Thời gian được tính lại từ đầu vào {date}.',
   'workspace.hours': '{used} / {max} giờ',
   'workspace.record': 'Nhật ký',
-  'workspace.recordHint': 'Những gì đã xảy ra với các máy của bạn tại đây trong 90 ngày qua.',
+  'workspace.recordHint':
+    'Những gì đã xảy ra với các máy của bạn tại đây trong 90 ngày qua, tối đa 100 mục mới nhất.',
   'workspace.recordEmpty': 'Chưa có gì.',
   'workspace.recordFailed': 'Không thể tải nhật ký: {error}',
   'workspace.machineAdded': 'Đã thêm {name}',
   'workspace.machineRemoved': 'Đã xóa {name}',
-  'workspace.updateAsked': 'Đã bắt đầu cập nhật {name}',
+  'workspace.updateAsked': 'Đã yêu cầu cập nhật {name}',
   'workspace.lineReplaced':
     '{name} đã kết nối lại trong khi kết nối trước đó vẫn còn mở. Điều này là bình thường sau khi mất mạng. Nếu việc này lặp đi lặp lại, khóa của máy có thể đang được dùng trên một máy tính khác: hãy xóa {name} rồi thêm lại.',
 

@@ -1135,12 +1135,13 @@ export default {
     'Tempoh laman web ini sibuk dengan mesin anda. Apabila masa ini habis digunakan, jawapan dipaparkan setelah selesai, bukan perkataan demi perkataan. Ia bermula semula pada {date}.',
   'workspace.hours': '{used} daripada {max} jam',
   'workspace.record': 'Rekod',
-  'workspace.recordHint': 'Apa yang berlaku pada mesin anda di sini dalam 90 hari yang lalu.',
+  'workspace.recordHint':
+    'Perkara yang berlaku pada mesin anda di sini dalam 90 hari terakhir, paling banyak 100 entri terbaharu.',
   'workspace.recordEmpty': 'Belum ada apa-apa.',
   'workspace.recordFailed': 'Tidak dapat memuatkan rekod: {error}',
   'workspace.machineAdded': '{name} telah ditambah',
   'workspace.machineRemoved': '{name} telah dialih keluar',
-  'workspace.updateAsked': 'Kemas kini {name} telah dimulakan',
+  'workspace.updateAsked': 'Kemas kini untuk {name} telah diminta',
   'workspace.lineReplaced':
     '{name} bersambung semula semasa sambungannya yang terdahulu masih terbuka. Itu perkara biasa selepas rangkaian terputus. Jika ia berlaku berulang kali, kuncinya mungkin sedang digunakan pada komputer lain: alih keluar {name} dan tambahkannya semula.',
 

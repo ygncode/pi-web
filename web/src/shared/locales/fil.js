@@ -1147,12 +1147,13 @@ export default {
     'Ang oras na naging abala ang website na ito sa iyong mga machine. Kapag naubos na ito, lalabas ang mga sagot kapag tapos na, hindi salita por salita. Magsisimula itong muli sa {date}.',
   'workspace.hours': '{used} sa {max} oras',
   'workspace.record': 'Talaan',
-  'workspace.recordHint': 'Ang nangyari sa iyong mga machine dito sa nakaraang 90 araw.',
+  'workspace.recordHint':
+    'Ang nangyari sa iyong mga machine dito sa nakaraang 90 araw, hanggang sa pinakabagong 100 entry.',
   'workspace.recordEmpty': 'Wala pa.',
   'workspace.recordFailed': 'Hindi ma-load ang talaan: {error}',
   'workspace.machineAdded': 'Idinagdag ang {name}',
   'workspace.machineRemoved': 'Inalis ang {name}',
-  'workspace.updateAsked': 'Sinimulan ang pag-update ng {name}',
+  'workspace.updateAsked': 'Hiniling ang pag-update ng {name}',
   'workspace.lineReplaced':
     'Kumonekta muli ang {name} habang bukas pa ang nauna nitong koneksyon. Normal ito pagkatapos mawala ang network. Kung paulit-ulit itong nangyayari, maaaring ginagamit ang key nito sa ibang computer: alisin ang {name} at idagdag itong muli.',
 

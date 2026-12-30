@@ -1152,12 +1152,13 @@ export default {
     'Die Zeit, in der diese Website mit deinen Rechnern beschäftigt war. Wenn sie aufgebraucht ist, erscheinen Antworten erst, wenn sie fertig sind, nicht Wort für Wort. Am {date} beginnt sie von vorn.',
   'workspace.hours': '{used} von {max} Stunden',
   'workspace.record': 'Protokoll',
-  'workspace.recordHint': 'Was hier in den letzten 90 Tagen mit deinen Rechnern passiert ist.',
+  'workspace.recordHint':
+    'Was hier in den letzten 90 Tagen mit deinen Rechnern passiert ist, höchstens die neuesten 100 Einträge.',
   'workspace.recordEmpty': 'Noch nichts.',
   'workspace.recordFailed': 'Protokoll konnte nicht geladen werden: {error}',
   'workspace.machineAdded': '{name} wurde hinzugefügt',
   'workspace.machineRemoved': '{name} wurde entfernt',
-  'workspace.updateAsked': 'Ein Update von {name} wurde gestartet',
+  'workspace.updateAsked': 'Ein Update von {name} wurde angefordert',
   'workspace.lineReplaced':
     '{name} hat sich erneut verbunden, während die frühere Verbindung noch offen war. Das ist normal, nachdem das Netzwerk ausgefallen war. Wenn es immer wieder passiert, wird der Schlüssel möglicherweise auf einem anderen Computer verwendet: Entferne {name} und füge ihn erneut hinzu.',
 
