@@ -1,6 +1,7 @@
 package server
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -157,5 +158,32 @@ func TestLabelDuringAResponseIsRefusedWithAReason(t *testing.T) {
 	s.handleLabelSessionEntry(w, httptest.NewRequest(http.MethodPost, "/api/label-session?id=session.jsonl", strings.NewReader(`{"entryId":"aaaaaaaa","label":"x"}`)))
 	if w.Code != http.StatusConflict || !strings.Contains(w.Body.String(), `"reason":"running"`) {
 		t.Fatalf("%d %s", w.Code, w.Body)
+	}
+}
+
+type silentSender struct{ *fakeSender }
+
+func (silentSender) NameSession(ctx context.Context, _, _ string, _ func() error) error {
+	<-ctx.Done()
+	return ctx.Err()
+}
+
+func TestRenameThatPiDoesNotAnswer(t *testing.T) {
+	defer func(limit time.Duration) { nameSessionTimeout = limit }(nameSessionTimeout)
+	nameSessionTimeout = time.Millisecond
+	s := newAutoTitleServer(t, map[string]string{})
+	s.chatSender = silentSender{&fakeSender{}}
+	id := writeAutoTitleSession(t, s.sessionsDir, "a task", "")
+	if err := s.rememberAutoTitle(id, "A Task", 1); err != nil {
+		t.Fatal(err)
+	}
+	w := httptest.NewRecorder()
+	s.handleRenameSession(w, httptest.NewRequest(http.MethodPost, "/api/rename-session?id="+id, strings.NewReader(`{"name":"A Task"}`)))
+	if body := w.Body.String(); w.Code != http.StatusInternalServerError || !strings.Contains(body, "pi has not answered") || strings.Contains(body, "deadline") {
+		t.Fatalf("%d %s", w.Code, body)
+	}
+	// pi may still write it, and then it is the user's.
+	if _, isOwn := s.isAutoTitle(id, "A Task"); isOwn {
+		t.Fatal("the user's name counts as an automatic title")
 	}
 }
