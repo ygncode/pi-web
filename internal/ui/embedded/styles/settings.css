@@ -648,6 +648,10 @@ form.settings-row.settings-preview-add {
     font-size: 12px;
     color: var(--text);
 }
+.service-command .settings-link {
+    gap: 6px;
+    font-family: inherit;
+}
 .service-rename {
     display: flex;
     gap: 8px;

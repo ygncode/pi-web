@@ -97,7 +97,7 @@ connection. They carry a mark in their context (`auth.WithRemoteLine`) that
 |---|---|
 | Connection lost | Tries again after 1 second, then less often, up to every minute |
 | 4001, the key is used by another connection | Waits a minute, and says so in the log |
-| 4003, removed on the website | Removes `remote.json`, unless there is a newer one by now |
+| 4003 or HTTP 410, removed on the website | Removes `remote.json`, unless there is a newer one by now |
 | 4004 or HTTP 403, account blocked | Keeps the key, tries every 10 minutes |
 | 4008, protocol broken | Waits 5 minutes |
 | 4010, version not supported | Tries every 10 minutes |

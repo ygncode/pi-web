@@ -1056,7 +1056,9 @@ export default {
     '此机器在过多的标签页或设备中打开。本页面已停止更新；如需在此处使用，请重新加载页面。',
   'service.confirmRemove': '移除 {name}？',
   'service.confirmRemoveMessage':
-    '它会立即断开连接，其密钥也将失效。它的会话仍会保留在该机器上。如需在此处再次使用，请重新添加。',
+    '它会立即断开连接，从本网站打开的终端也会结束。pi-web、您的会话、定时任务和正在运行的工作都会保留在 {name} 上，并在那里继续运行。如需在此处再次使用，请重新添加。',
+  'service.uninstallHint':
+    '如需同时移除安装命令所安装的内容，请在 {name} 上运行此命令。如果 pi-web 是由安装命令安装的，此命令会停止该机器上的 pi-web。',
   'machines.intro':
     '在这里使用其他机器上的 pi 会话。每台机器都需要安装 pi 和 pi-web，并位于同一 tailnet 中。',
   'machines.securityNote': '任何能使用此 pi-web 的人，都可以在你添加的每台机器上运行命令。',

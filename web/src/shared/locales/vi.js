@@ -1110,7 +1110,9 @@ export default {
     'Máy này đang được mở trong quá nhiều tab hoặc thiết bị. Trang này đã ngừng cập nhật; hãy tải lại trang để dùng máy ở đây.',
   'service.confirmRemove': 'Xóa {name}?',
   'service.confirmRemoveMessage':
-    'Máy sẽ bị ngắt kết nối ngay lập tức và khóa của máy sẽ ngừng hoạt động. Các phiên của máy vẫn được giữ trên máy đó. Để dùng lại máy ở đây, hãy thêm lại.',
+    'Máy sẽ bị ngắt kết nối ngay lập tức, và các terminal được mở từ trang web này sẽ kết thúc. pi-web, các phiên, lịch và công việc đang chạy của bạn vẫn ở trên {name} và tiếp tục hoạt động tại đó. Để dùng lại máy này ở đây, hãy thêm lại máy.',
+  'service.uninstallHint':
+    'Để xóa cả những gì lệnh thiết lập đã cài đặt, hãy chạy lệnh này trên {name}. Lệnh sẽ dừng pi-web trên máy đó nếu pi-web do lệnh thiết lập cài đặt.',
   'machines.intro':
     'Dùng các phiên pi trên những máy khác của bạn ngay từ đây. Mỗi máy cần có pi và pi-web, và cùng nằm trong một tailnet.',
   'machines.securityNote':
