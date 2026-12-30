@@ -87,7 +87,13 @@ Three sides have to fit, and none of them looks at a version:
 - Manage is shown when the machine answers for the entry. Older ones refuse that.
 
 A save whose text arrived only in part is refused. When an answer is lost, the page says that the
-change could not be confirmed and keeps the draft; nothing is sent again by itself.
+change could not be confirmed and keeps the draft; after a lost rename, delete or create it loads the
+folder again and shows what is there now. Nothing is sent again by itself.
+
+The page says once in each browser that files can be changed there, before it shows Edit or Manage.
+**The Files switch prevents accidents, like the one for the terminal.** It is no protection from
+somebody who has the account or controls the website: chat runs commands as the same user, and one of
+them can change files or turn the switch on again.
 
 The requests run against the same handlers as those of the HTTP server, without a network
 connection. They carry a mark in their context (`auth.WithRemoteLine`) that

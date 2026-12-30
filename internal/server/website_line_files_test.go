@@ -2,12 +2,17 @@ package server
 
 import (
 	"context"
+	"crypto/sha256"
 	"encoding/binary"
+	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -204,5 +209,89 @@ func TestTheWebsiteCannotSwitchFilesOnAgain(t *testing.T) {
 	}
 	if got := send(lineRequest{"POST", "/api/settings", `{"settings":{"` + settingAutoTitleEnabled + `":"false"}}`, json}); got != http.StatusOK {
 		t.Errorf("another setting: %d", got)
+	}
+}
+
+// Files with keys stay refused for a website that may change files, by whatever name.
+func TestFilesWithKeysAreRefusedOverTheLine(t *testing.T) {
+	s, cwd := newFilesTestServer(t, ".env", ".git/config", ".pi/agent/auth.json", "notes.txt")
+	s.db = newSettingsTestDB(t)
+	// Another home at first: there the hard link is an ordinary file with a revision.
+	elsewhere := t.TempDir()
+	t.Setenv("HOME", elsewhere)
+	t.Setenv("USERPROFILE", elsewhere)
+	t.Setenv("PI_CODING_AGENT_DIR", "")
+	at := func(rel string) string { return filepath.Join(cwd, filepath.FromSlash(rel)) }
+	names := []string{".env", ".ENV", ".git/config", ".pi/agent/auth.json", "x/../.env", "./.env"}
+	for name, link := range map[string]func(string, string) error{"link.txt": os.Symlink, "hard.txt": os.Link} {
+		if err := link(at(".pi/agent/auth.json"), at(name)); err == nil {
+			names = append(names, name)
+		}
+	}
+	if err := os.Symlink(at(".pi/agent"), at("folder")); err == nil {
+		names = append(names, "folder/auth.json")
+	}
+	revision := func(content []byte, rel string) string {
+		info, err := os.Stat(at(rel))
+		if err != nil {
+			return strings.Repeat("0", 64) // a spelling that this file system does not know
+		}
+		sum := sha256.New()
+		fmt.Fprintf(sum, "%d:%d:", info.Mode(), info.ModTime().UnixNano())
+		sum.Write(content)
+		return hex.EncodeToString(sum.Sum(nil))
+	}
+	entries := map[string]string{}
+	for _, name := range names {
+		entries[name] = strings.Repeat("0", 64)
+		if entry, err := files.ProjectEntryInfo(cwd, name); err == nil {
+			entries[name] = entry.Revision
+		} else if name == "hard.txt" {
+			t.Fatal(err)
+		}
+	}
+	t.Setenv("HOME", cwd)
+	t.Setenv("USERPROFILE", cwd)
+	send := overTheLine(t, s, `{"t":"ready","v":1,"files":true}`)
+	post := func(action files.ProjectAction) int {
+		body, err := json.Marshal(action)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return send(lineRequest{"POST", "/api/project-file-actions?id=s.jsonl", string(body), map[string]string{"Content-Type": "application/json"}})
+	}
+	// Refused for what the file is (or not found by that spelling), not because the
+	// revision does not fit: that would say nothing.
+	refused := func(status int) bool {
+		return status == http.StatusUnprocessableEntity || status == http.StatusNotFound
+	}
+	for _, name := range names {
+		query := "/api/project-files?id=s.jsonl&file=" + url.QueryEscape(name)
+		save := lineRequest{"PUT", query, "new", map[string]string{"Content-Type": "text/plain", "If-Match": `"` + revision([]byte("x"), name) + `"`}}
+		if got := send(save); !refused(got) {
+			t.Errorf("save %s: %d", name, got)
+		}
+		for _, action := range []string{"delete", "rename"} {
+			if got := post(files.ProjectAction{Action: action, Path: name, Name: "taken.txt", Revision: entries[name]}); !refused(got) {
+				t.Errorf("%s %s: %d", action, name, got)
+			}
+		}
+	}
+	notes, err := files.ProjectEntryInfo(cwd, "notes.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{".env.local", "id_rsa", ".git"} {
+		if got := post(files.ProjectAction{Action: "rename", Path: "notes.txt", Name: name, Revision: notes.Revision}); !refused(got) {
+			t.Errorf("rename to %s: %d", name, got)
+		}
+		if got := post(files.ProjectAction{Action: "create-file", Path: ".", Name: name}); !refused(got) {
+			t.Errorf("create %s: %d", name, got)
+		}
+	}
+	for _, name := range []string{".env", ".git/config", ".pi/agent/auth.json", "notes.txt"} {
+		if text, err := os.ReadFile(at(name)); err != nil || string(text) != "x" {
+			t.Errorf("%s = %q, %v", name, text, err)
+		}
 	}
 }

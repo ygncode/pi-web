@@ -443,8 +443,8 @@ export default {
   'projectFiles.nameRefused': 'This name or path is not allowed in Files.',
   'projectFiles.actionUnsupported': 'This filesystem does not support the action safely.',
   'projectFiles.actionsOff': 'Editing in Files is off on this machine.',
-  'projectFiles.actionFailed':
-    'Could not confirm the file action. Refresh Files before trying again.',
+  'projectFiles.actionUnconfirmed':
+    'No clear answer came back, so it is not known whether that was done. The list shows what is there now.',
   'projectFiles.finishEntryDraft':
     'Save or discard your drafts here before renaming or deleting this item.',
   'projectFiles.action-create-file': 'Created {path}',
@@ -1123,6 +1123,13 @@ export default {
   'service.terminalNewTitle': 'This website can open a terminal on {names}',
   'service.terminalNew':
     'It is a real shell with the rights of your user there. No session records it, limits set inside pi do not apply, and passwords you type into it pass through this website. If you do not want this, run the command below there. If pi-web is not in that folder, its log there shows the whole command.',
+  'service.filesTitle': 'Files can be changed from this website',
+  'service.files':
+    'You can edit, create, rename and delete files in the folder of a session here. That happens on your computer, and deleting is permanent. To keep this website’s Files tab from changing files on a computer, open pi-web on that computer and turn off “Allow editing in Files” in Settings → Other machine options.',
+  'service.filesEditElsewhere':
+    'This website cannot change it: open pi-web on that computer itself, then Settings → Other machine options.',
+  'service.on': 'On',
+  'service.off': 'Off',
   'service.namesTitle': 'Your connected computers can see each other’s names',
   'service.names':
     'So that pi can answer “which machines do I have?”, each connected computer may ask this website for the names of your computers and whether they are online. It gets nothing else about them and cannot use them. Before you confirm this, no names are given out. If you do not want it for a computer, remove that computer first.',
