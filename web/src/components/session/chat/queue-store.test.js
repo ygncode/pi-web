@@ -216,4 +216,16 @@ describe('QueueStore (server-backed)', () => {
     await expect(store.refresh()).resolves.toBeUndefined();
     expect(store.isEmpty).toBe(true);
   });
+
+  it('shows a message that Stop took back once', async () => {
+    const api = makeApi();
+    const store = new QueueStore({ api });
+    store.pushSteer({ text: 'same' });
+    store.pushSteer({ text: 'same' });
+    api.list = async () => ({ items: [{ position: 1, message: 'same', stopped: true }] });
+    for (let i = 0; i < 2; i += 1) {
+      await store.refresh();
+      expect(store.items.map(({ kind }) => kind)).toEqual(['queued', 'steer']);
+    }
+  });
 });
