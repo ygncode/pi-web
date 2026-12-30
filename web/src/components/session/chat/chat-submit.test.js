@@ -180,6 +180,25 @@ describe('chat submit', () => {
     expect(cancelChat).toHaveBeenCalledTimes(stops);
   });
 
+  it('looks into the queue at once when the answer to Stop gets lost', async () => {
+    const { dom, form, textarea, sendButton, cancelButton } = setupDom();
+    const looks = vi.fn();
+    dom.window.addEventListener('pi-queue-event', looks);
+    setupChatSubmission({
+      windowImpl: dom.window,
+      form,
+      textarea,
+      sendButton,
+      cancelButton,
+      attachments: createAttachments(),
+      chatApi: { sendChat: vi.fn(), cancelChat: vi.fn().mockRejectedValue(new Error('lost')) },
+      sessionId: 's1',
+      CustomEventImpl: dom.window.CustomEvent,
+    });
+    cancelButton.click();
+    await vi.waitFor(() => expect(looks).toHaveBeenCalledOnce());
+  });
+
   it('says so when this pi cannot cancel a compaction, and keeps showing it', async () => {
     const { dom, form, textarea, sendButton, cancelButton } = setupDom();
     const cancelChat = vi.fn(() =>

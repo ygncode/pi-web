@@ -95,6 +95,8 @@ export function setupChatSubmission({
         refreshWorkerStatus();
       } catch (error) {
         setStatus(error.message || String(error), 'error');
+        // What Stop took back from pi is there when its answer got lost.
+        windowImpl.dispatchEvent(new CustomEventImpl('pi-queue-event'));
       } finally {
         cancelButton.disabled = false;
       }
