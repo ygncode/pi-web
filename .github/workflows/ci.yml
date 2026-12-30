@@ -84,6 +84,11 @@ jobs:
             }
           }
 
+      # Windows PowerShell, as scripts/run-lifecycle.mjs starts it.
+      - name: Test the checksum check of the installer
+        shell: powershell
+        run: ./tests/install/checksum_test.ps1
+
   e2e-build:
     name: E2E build
     runs-on: ubuntu-24.04

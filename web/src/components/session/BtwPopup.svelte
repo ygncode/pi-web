@@ -244,14 +244,14 @@
     const queueApi = createQueueApi({ sessionId, machineId, fetchImpl: window.fetch });
     const id = sessionId;
     const { items = [] } = (await queueApi.list().catch(() => null)) || {};
-    for (const { stopped, position, message } of items) {
-      const key = `${id} ${position}`;
-      if (!stopped || collected.has(key)) continue;
-      collected.add(key);
-      const { text } = stoppedSteersDraft([{ message }]);
-      if (await returnDraft(draftOwner(), { text }))
-        await queueApi.remove(position).catch(() => {});
-    }
+    const keyOf = ({ position }) => `${id} ${position}`;
+    const taken = items.filter((item) => item.stopped && !collected.has(keyOf(item)));
+    if (!taken.length) return;
+    for (const item of taken) collected.add(keyOf(item));
+    // All at once: each one that returns goes in front of the text in the box.
+    const { text } = stoppedSteersDraft(taken.map(({ message }) => ({ message })));
+    if (!(await returnDraft(draftOwner(), { text }))) return;
+    for (const { position } of taken) await queueApi.remove(position).catch(() => {});
   });
 
   function cancel() {

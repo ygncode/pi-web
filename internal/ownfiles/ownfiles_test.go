@@ -146,6 +146,26 @@ func TestPrivateByOtherNames(t *testing.T) {
 	})
 }
 
+// On macOS and Windows a folder can have names that differ in more than case. Here
+// only the identity can tell, because the names have nothing in common.
+func TestFolderIsKnownByItsIdentity(t *testing.T) {
+	_, agent := setUp(t, false)
+	write(t, filepath.Join(agent, "auth.json"))
+	info, err := os.Stat(agent)
+	if err != nil {
+		t.Fatal(err)
+	}
+	places := Find()
+	for _, folder := range places.folders {
+		if sameFile(folder.info, info) && !folder.is("/another/spelling", info) {
+			t.Error("not recognized under another name")
+		}
+		if folder.is("/another/spelling", nil) {
+			t.Error("recognized without a reason")
+		}
+	}
+}
+
 func TestContainsPrivate(t *testing.T) {
 	home, agent := setUp(t, false)
 	write(t, filepath.Join(agent, "pi-web", "machines.json"))

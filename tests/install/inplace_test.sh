@@ -39,7 +39,12 @@ for ((i = 0; i < ${#args[@]}; i++)); do
     http*) url="${args[i]}" ;;
   esac
 done
-if [[ "$url" == *api.github.com* ]]; then
+if [[ "$url" == *api.github.com*/releases/tags/* ]]; then
+  sum="$(printf '#!/bin/sh\necho %s\n' "${url##*/}" | shasum -a 256 | cut -d' ' -f1)"
+  for asset in linux-amd64 linux-arm64 darwin-amd64 darwin-arm64; do
+    echo "{\"name\": \"pi-web-$asset\", \"digest\": \"sha256:$sum\"},"
+  done
+elif [[ "$url" == *api.github.com* ]]; then
   echo '{"tag_name": "v9.9.9"}'
 elif [[ "$url" == *releases/download* ]]; then
   tag="${url#*/releases/download/}"
@@ -122,8 +127,12 @@ run_macos_case() {
 SHIM
   cat > "$shimdir/curl" <<'SHIM'
 #!/usr/bin/env bash
+program() { printf '#!/bin/sh\necho v1.2.3\n'; }
+if [[ "$*" == *api.github.com* ]]; then
+  echo "{\"name\": \"pi-web-darwin-arm64\", \"digest\": \"sha256:$(program | shasum -a 256 | cut -d' ' -f1)\"}"
+fi
 while [[ $# -gt 0 ]]; do
-  [[ "$1" == "-o" ]] && printf '#!/bin/sh\necho v1.2.3\n' > "$2"
+  [[ "$1" == "-o" ]] && program > "$2"
   shift
 done
 SHIM
@@ -160,8 +169,12 @@ run_macos_update_case() {
   printf '#!/bin/sh\nexit 0\n' > "$shimdir/pkill"
   cat > "$shimdir/curl" <<'SHIM'
 #!/usr/bin/env bash
+program() { printf '#!/bin/sh\necho v1.2.3\n'; }
+if [[ "$*" == *api.github.com* ]]; then
+  echo "{\"name\": \"pi-web-darwin-arm64\", \"digest\": \"sha256:$(program | shasum -a 256 | cut -d' ' -f1)\"}"
+fi
 while [[ $# -gt 0 ]]; do
-  [[ "$1" == "-o" ]] && printf '#!/bin/sh\necho v1.2.3\n' > "$2"
+  [[ "$1" == "-o" ]] && program > "$2"
   shift
 done
 SHIM
