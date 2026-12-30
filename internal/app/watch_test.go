@@ -12,6 +12,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"testing"
@@ -945,6 +946,27 @@ func TestThePackageOfARecord(t *testing.T) {
 			}
 		} else if err != nil || got.Package != want {
 			t.Errorf("%q: %q, %v", name, got.Package, err)
+		}
+	}
+}
+
+func TestAPinnedOrDeniedPackageIsAProblemForTheWebsite(t *testing.T) {
+	if runtime.GOOS != "linux" {
+		t.Skip("the stand-in is for systemctl")
+	}
+	for _, name := range []string{"@ygncode/pi-web", "@ygncode/pi-remote"} {
+		for problem, source := range map[string]string{"": "@beta", "pinned": "@1.2.2", "installer_denied": "@beta"} {
+			box := newPackageBox(t, "npm:"+name+source)
+			systemctl := filepath.Join(filepath.Dir(box.log), "path", "systemctl")
+			if err := os.WriteFile(systemctl, fmt.Appendf(nil, "#!/bin/sh\necho %d\n", os.Getpid()), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if problem == "installer_denied" {
+				box.write(t, "npm/package.json", `{"allowScripts":{"`+name+`":false}}`)
+			}
+			if got := watchedUpdateProblem(); got != problem {
+				t.Errorf("%s%s: %q, want %q", name, source, got, problem)
+			}
 		}
 	}
 }
