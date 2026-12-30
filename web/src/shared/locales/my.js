@@ -345,7 +345,6 @@ export default {
   'terminal.restore': 'ပိုသေးအောင် ပြရန်',
   'terminal.resize': 'Terminal အရွယ်အစား ပြောင်းရန်',
   'terminal.addToChat': 'Chat ထဲသို့ ထည့်ရန်',
-  'terminal.selectFirst': 'Terminal ထဲရှိ စာသားကို အရင် ရွေးပါ',
   'terminal.selectHint': 'စာသား ရွေးရန် စကားလုံးတစ်လုံးကို ဖိထားပါ။',
   'terminal.copy': 'ကူးယူရန်',
   'terminal.paste': 'ကူးထည့်ရန်',

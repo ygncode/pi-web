@@ -342,7 +342,6 @@ export default {
   'terminal.restore': 'Lebih kecil',
   'terminal.resize': 'Ubah ukuran terminal',
   'terminal.addToChat': 'Tambahkan ke chat',
-  'terminal.selectFirst': 'Pilih teks di terminal terlebih dahulu',
   'terminal.selectHint': 'Tekan dan tahan sebuah kata untuk memilih teks.',
   'terminal.copy': 'Salin',
   'terminal.paste': 'Tempel',

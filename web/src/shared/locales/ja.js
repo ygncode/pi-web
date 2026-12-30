@@ -343,7 +343,6 @@ export default {
   'terminal.restore': '縮小',
   'terminal.resize': 'ターミナルのサイズを変更',
   'terminal.addToChat': 'チャットに追加',
-  'terminal.selectFirst': '先にターミナル内のテキストを選択してください',
   'terminal.selectHint': '単語を長押しするとテキストを選択できます。',
   'terminal.copy': 'コピー',
   'terminal.paste': '貼り付け',
