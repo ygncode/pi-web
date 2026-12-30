@@ -17,7 +17,6 @@ import (
 	"time"
 
 	"pi-web/internal/agentdir"
-	"pi-web/internal/provenance"
 	"pi-web/internal/server"
 	"pi-web/internal/updater"
 )
@@ -60,7 +59,8 @@ func runPackageCommand(args []string, version string, stdout, stderr io.Writer) 
 	defer cancel()
 
 	before, _ := readIfThere(piSettingsPath())
-	_, pinned := server.WithPiPackage(before, provenance.Package, installPackage, "")
+	source := packageSource(installedPackageName())
+	_, pinned := server.WithPiPackage(before, installedPackageName(), source, "")
 	added, err := addPackage(ctx, version)
 	if err != nil {
 		fmt.Fprintf(stderr, "Adding the pi package failed: %s\n", strings.TrimSuffix(err.Error(), ": "+errNotPossible.Error()))
@@ -74,7 +74,7 @@ func runPackageCommand(args []string, version string, stdout, stderr io.Writer) 
 		"pi now has the pi-web skill, pi-web-ctl and pi-web's extension. Running sessions get them with /reload.\n",
 		version, agentdir.Path())
 	if errors.Is(pinned, server.ErrPinned) {
-		fmt.Fprintf(stdout, "Its entry in pi's settings had the version %s and is now %s.\n", strings.TrimPrefix(version, "v"), installPackage)
+		fmt.Fprintf(stdout, "Its entry in pi's settings had the version %s and is now %s.\n", strings.TrimPrefix(version, "v"), source)
 	}
 	if _, err := exec.LookPath("python3"); err != nil {
 		fmt.Fprintln(stdout, "pi-web-ctl needs python3, which was not found.")
@@ -101,19 +101,20 @@ func addPackage(ctx context.Context, version string) (added bool, err error) {
 	if !releaseVersion.MatchString(version) {
 		return false, notPossible("this pi-web is %s, not a published version", version)
 	}
+	name := installedPackageName()
 	checked, err := canCheckUpdates()
 	if err != nil {
 		return false, err
 	}
 	if !checked {
-		return false, notPossible("it can be checked only on Linux and macOS, and with npm as pi's package manager. To add it without: pi install %s", installPackage)
+		return false, notPossible("it can be checked only on Linux and macOS, and with npm as pi's package manager. To add it without: pi install %s", packageSource(name))
 	}
 	wanted := strings.TrimPrefix(version, "v")
 	npmRoot := filepath.Join(agentdir.Path(), "npm")
-	if there := packageVersion(npmRoot); there != "" && updater.Newer("v"+there, version) {
+	if there := packageVersion(npmRoot, name); there != "" && updater.Newer("v"+there, version) {
 		return false, notPossible("%s is installed already, newer than this program. Run /pi-web update in pi", there)
 	}
-	if installScriptDenied(npmRoot, wanted) {
+	if installScriptDenied(npmRoot, name, wanted) {
 		return false, notPossible("allowScripts in %s denies its installer", filepath.Join(npmRoot, "package.json"))
 	}
 	if npm, _ := nodeTool("npm"); npm != "" {
@@ -125,7 +126,7 @@ func addPackage(ctx context.Context, version string) (added bool, err error) {
 	if err != nil {
 		return false, err
 	}
-	if _, err := server.WithPiPackage(settings, provenance.Package, installPackage, wanted); errors.Is(err, server.ErrPinned) {
+	if _, err := server.WithPiPackage(settings, name, packageSource(name), wanted); errors.Is(err, server.ErrPinned) {
 		return false, notPossible("%v", err)
 	}
 	for _, dir := range recoveryFolders() {

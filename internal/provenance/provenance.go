@@ -25,7 +25,8 @@ import (
 // Changing any of these needs a release that knows both the old and the new
 // value first: installed versions accept nothing else. See docs/dev/releasing.md.
 const (
-	Package    = "@ygncode/pi-web"
+	PiWeb      = "@ygncode/pi-web"
+	PiRemote   = "@ygncode/pi-remote" // the same program and extension, see docs/dev/releasing.md
 	repository = "https://github.com/ygncode/pi-web"
 	workflow   = repository + "/.github/workflows/release.yml"
 	issuer     = "https://token.actions.githubusercontent.com"
@@ -44,25 +45,25 @@ var repositorySource = certificate.Extensions{
 	SourceRepositoryOwnerIdentifier: ownerID,
 }
 
-// Check fails unless the package of this version, with this SHA-512, was built
+// Check fails unless the package name of this version, with this SHA-512, was built
 // from its tag by the release workflow. It asks npm and Sigstore.
-func Check(ctx context.Context, version string, sha512 []byte) error {
-	answer, err := fetch(ctx, attestationsURL+url.PathEscape(Package+"@"+version))
+func Check(ctx context.Context, name, version string, sha512 []byte) error {
+	answer, err := fetch(ctx, attestationsURL+url.PathEscape(name+"@"+version))
 	if err != nil {
-		return fmt.Errorf("npm did not give the proof of where %s %s was built: %w", Package, version, err)
+		return fmt.Errorf("npm did not give the proof of where %s %s was built: %w", name, version, err)
 	}
 	options := tuf.DefaultOptions().WithContext(ctx).WithDisableLocalCache()
 	trusted, err := root.FetchTrustedRootWithOptions(options)
 	if err != nil {
 		return fmt.Errorf("the keys to check the package with could not be loaded from Sigstore: %w", err)
 	}
-	if err := check(answer, trusted, repositorySource, version, sha512); err != nil {
-		return fmt.Errorf("%s %s is not proven to be built by %s: %w", Package, version, repository, err)
+	if err := check(answer, trusted, repositorySource, name, version, sha512); err != nil {
+		return fmt.Errorf("%s %s is not proven to be built by %s: %w", name, version, repository, err)
 	}
 	return nil
 }
 
-func check(answer []byte, trusted root.TrustedMaterial, source certificate.Extensions, version string, sha512 []byte) error {
+func check(answer []byte, trusted root.TrustedMaterial, source certificate.Extensions, name, version string, sha512 []byte) error {
 	var published struct {
 		Attestations []struct {
 			PredicateType string          `json:"predicateType"`
@@ -105,18 +106,18 @@ func check(answer []byte, trusted root.TrustedMaterial, source certificate.Exten
 		if err != nil {
 			return err
 		}
-		return checkStatement(result, version, hex.EncodeToString(sha512))
+		return checkStatement(result, name, version, hex.EncodeToString(sha512))
 	}
 	return errors.New("the package has no provenance")
 }
 
 // checkStatement: the signature covers a statement, which must be about this
 // package and version.
-func checkStatement(result *verify.VerificationResult, version, digest string) error {
+func checkStatement(result *verify.VerificationResult, name, version, digest string) error {
 	if result.Statement == nil || result.Statement.PredicateType != predicateType {
 		return errors.New("the signed statement is not a provenance")
 	}
-	want := "pkg:npm/" + strings.Replace(Package, "@", "%40", 1) + "@" + version
+	want := "pkg:npm/" + strings.Replace(name, "@", "%40", 1) + "@" + version
 	for _, subject := range result.Statement.Subject {
 		if subject.Name == want && subject.Digest["sha512"] == digest {
 			return nil

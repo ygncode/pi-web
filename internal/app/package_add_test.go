@@ -52,6 +52,8 @@ func TestPackageAdd(t *testing.T) {
 		"without the package":   "",
 		"pinned to this one":    "npm:@ygncode/pi-web@1.2.3",
 		"with an older package": "npm:@ygncode/pi-web@beta",
+		"with pi-remote":        "npm:@ygncode/pi-remote@beta",
+		"with a pinned one":     "npm:@ygncode/pi-remote@1.2.3",
 	} {
 		t.Run(name, func(t *testing.T) {
 			box := newPackageBox(t, source)
@@ -64,14 +66,14 @@ func TestPackageAdd(t *testing.T) {
 			if after["bin/pi-web"] != before["bin/pi-web"] {
 				t.Error("the program changed")
 			}
-			if !strings.Contains(after[packageJSON], "1.2.3") || after["bin/pi-web-ctl"] != "ctl of the package\n" {
-				t.Errorf("package %q, ctl %q", after[packageJSON], after["bin/pi-web-ctl"])
+			if !strings.Contains(after[box.packageJSON()], "1.2.3") || after["bin/pi-web-ctl"] != "ctl of the package\n" {
+				t.Errorf("package %q, ctl %q", after[box.packageJSON()], after["bin/pi-web-ctl"])
 			}
-			if !strings.Contains(after["settings.json"], `"npm:@ygncode/pi-web@beta"`) || strings.Contains(after["settings.json"], "1.2.3") {
+			if !strings.Contains(after["settings.json"], `"npm:`+box.name+`@beta"`) || strings.Contains(after["settings.json"], "1.2.3") {
 				t.Errorf("settings are %s", after["settings.json"])
 			}
 			calls, _ := os.ReadFile(box.log)
-			if !strings.Contains(string(calls), "npm install @ygncode/pi-web@1.2.3 ") {
+			if !strings.Contains(string(calls), "npm install "+box.name+"@1.2.3 ") {
 				t.Errorf("did not ask for the version that runs: %s", calls)
 			}
 			if strings.Contains(string(calls), "node ") {
@@ -121,7 +123,7 @@ func TestPackageAddThatIsRefusedChangesNothing(t *testing.T) {
 		"installer denied": {change: func(t *testing.T, b updateBox) {
 			b.write(t, "npm/package.json", `{"allowScripts":{"@ygncode/pi-web":false}}`)
 		}, status: packageAddNotPossible, want: "denies its installer"},
-		"a newer package": {source: beta, change: func(t *testing.T, b updateBox) { b.write(t, packageJSON, `{"version":"1.3.0"}`) }, status: packageAddNotPossible, want: "1.3.0 is installed already"},
+		"a newer package": {source: beta, change: func(t *testing.T, b updateBox) { b.write(t, b.packageJSON(), `{"version":"1.3.0"}`) }, status: packageAddNotPossible, want: "1.3.0 is installed already"},
 		"a changed program": {change: func(t *testing.T, b updateBox) {
 			b.write(t, "bin/pi-web", "#!/bin/sh\n# mine\necho v1.2.3\n")
 		}, status: packageAddNotPossible, want: "is not the published program of v1.2.3"},
@@ -183,7 +185,7 @@ func TestPackageAddInAnotherAgentFolder(t *testing.T) {
 		t.Fatalf("status %d: %s", status, stderr)
 	}
 	after := other.state(t)
-	if !strings.Contains(after[packageJSON], "1.2.3") || after["bin/pi-web-ctl"] == "" || !strings.Contains(after["settings.json"], "@beta") {
+	if !strings.Contains(after[box.packageJSON()], "1.2.3") || after["bin/pi-web-ctl"] == "" || !strings.Contains(after["settings.json"], "@beta") {
 		t.Errorf("not in the other folder: %v", after)
 	}
 	usual["pi-web-version"] = "v1.2.3\n"
@@ -219,7 +221,7 @@ func TestPackageAddAfterOneThatWasKilled(t *testing.T) {
 					t.Fatalf("status %d: %s", status, stderr)
 				}
 				after := box.state(t)
-				if !strings.Contains(after[packageJSON], "1.2.3") || !strings.Contains(after["settings.json"], "@beta") || len(box.recoveries(t)) != 0 {
+				if !strings.Contains(after[box.packageJSON()], "1.2.3") || !strings.Contains(after["settings.json"], "@beta") || len(box.recoveries(t)) != 0 {
 					t.Errorf("after: %v", after)
 				}
 			})
@@ -334,7 +336,7 @@ func TestAnExchangeThatIsInPlaceIsNoFailure(t *testing.T) {
 			if err := update.exchange(); err != nil {
 				t.Errorf("err = %v", err)
 			}
-			if got := packageVersion(filepath.Join(box.agent, "npm")); got != "1.2.3" || len(box.recoveries(t)) != 1 {
+			if got := packageVersion(filepath.Join(box.agent, "npm"), box.name); got != "1.2.3" || len(box.recoveries(t)) != 1 {
 				t.Errorf("package %s, %d folders left", got, len(box.recoveries(t)))
 			}
 			if err := os.RemoveAll(inTheWay); err != nil {
@@ -361,7 +363,7 @@ func TestPackageAddStatus(t *testing.T) {
 
 func addSteps(source string) []string {
 	steps := []string{"begin", "package", "package-lock.json", "package.json"}
-	if source != "npm:@ygncode/pi-web@beta" {
+	if !strings.HasSuffix(source, "@beta") {
 		steps = append(steps, "settings.json")
 	}
 	return append(steps, "program", "committed")
@@ -407,7 +409,7 @@ func TestAnUpdateAfterAKilledPackageAdd(t *testing.T) {
 						t.Errorf("the start: restart=%v, %v", restart, err)
 					}
 					after := box.state(t)
-					if programVersion(t.Context(), box.program) != "v1.2.4" || !strings.Contains(after[packageJSON], "1.2.4") ||
+					if programVersion(t.Context(), box.program) != "v1.2.4" || !strings.Contains(after[box.packageJSON()], "1.2.4") ||
 						!strings.Contains(after["settings.json"], "@beta") || len(box.recoveries(t)) != 0 {
 						t.Errorf("after: %v", after)
 					}
@@ -470,14 +472,14 @@ func TestGoingBackLeavesTheEntryOfAnotherPackage(t *testing.T) {
 		t.Fatal(err)
 	}
 	add.release()
-	live := packageFolder(add.npmRoot)
+	live := packageFolder(add.npmRoot, add.name)
 	if err := errors.Join(os.Rename(live, live+"-old"), os.Mkdir(live, 0o755)); err != nil {
 		t.Fatal(err)
 	}
-	box.write(t, packageJSON, `{"version":"1.2.4"}`)
+	box.write(t, box.packageJSON(), `{"version":"1.2.4"}`)
 	_, _ = recoverExchanges("v1.2.4", 0)
-	if after := box.state(t); !strings.Contains(after["settings.json"], "@beta") || !strings.Contains(after[packageJSON], "1.2.4") {
-		t.Errorf("settings %s, package %s", after["settings.json"], after[packageJSON])
+	if after := box.state(t); !strings.Contains(after["settings.json"], "@beta") || !strings.Contains(after[box.packageJSON()], "1.2.4") {
+		t.Errorf("settings %s, package %s", after["settings.json"], after[box.packageJSON()])
 	}
 }
 
