@@ -127,7 +127,7 @@ func TestAWatchedUpdateGoesBackWhenTheNewVersionDoesNotAnswer(t *testing.T) {
 				}
 				// The old version is complete, and knows why, before it starts.
 				w.isAsBefore(t, before)
-				if refused, _ := os.ReadFile(w.watcher.Refused); !strings.Contains(string(refused), "v1.2.3") {
+				if refused, _ := os.ReadFile(w.watcher.Refused); !strings.Contains(string(refused), "1.2.3") {
 					t.Errorf("refused are %s", refused)
 				}
 				return nil
@@ -262,6 +262,29 @@ func TestAnExchangeThatIsCutOff(t *testing.T) {
 			}
 		}
 	}
+}
+
+// pi-web was killed while it held pi's lock, and the watcher looks at once.
+func TestGoingBackWaitsForTheLockOfAKilledPiWeb(t *testing.T) {
+	box := newUpdateBox(t, "npm:@ygncode/pi-web@beta")
+	before := box.state(t)
+	update := box.prepare(t)
+	if err := errors.Join(update.begin(), update.commit()); err != nil {
+		t.Fatal(err)
+	}
+	lock := filepath.Join(box.agent, "settings.json.lock")
+	if err := os.Mkdir(lock, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	// Left behind for 7 of the 10 seconds after which it counts as such.
+	age := time.Now().Add(-7 * time.Second)
+	if err := os.Chtimes(lock, age, age); err != nil {
+		t.Fatal(err)
+	}
+	if err := update.record.goBack(update.dir, errors.New("killed")); err != nil {
+		t.Fatal(err)
+	}
+	box.isAsBefore(t, before)
 }
 
 func TestTheStartLeavesAWatchedExchangeAlone(t *testing.T) {

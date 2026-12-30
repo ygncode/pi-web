@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"time"
 
 	"pi-web/internal/agentdir"
 	"pi-web/internal/provenance"
@@ -31,6 +32,8 @@ const (
 	// markName is a file in the new package while it is not final. It tells the
 	// folder that was put in place from one that somebody else put there.
 	markName = ".pi-web-update"
+
+	goBackLockWait = 15 * time.Second
 )
 
 type exchangeRecord struct {
@@ -406,7 +409,12 @@ func (r exchangeRecord) isComplete() bool {
 }
 
 func (r exchangeRecord) goBack(dir string, why error) error {
+	// A pi-web that was killed during the exchange left its lock, which counts as
+	// left behind only after 10 seconds.
 	unlock, err := server.LockPiSettings(r.Settings)
+	for deadline := time.Now().Add(goBackLockWait); err != nil && time.Now().Before(deadline); {
+		unlock, err = server.LockPiSettings(r.Settings)
+	}
 	if err != nil {
 		return fmt.Errorf("%w. Going back failed too: %v", why, err)
 	}
