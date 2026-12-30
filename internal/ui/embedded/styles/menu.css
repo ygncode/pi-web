@@ -141,6 +141,10 @@
     font-family: inherit;
     flex-shrink: 0;
 }
+/* Also with a keyboard that has a trackpad, as for an iPad, this does not match. */
+@media not all and (any-pointer: fine) {
+    .command-menu-item kbd { display: none; }
+}
 
 #index-notify-status.on {
     color: var(--pi-menu-accent-color);

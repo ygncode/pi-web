@@ -103,6 +103,18 @@ describe('CommandMenu', () => {
     expect(item.querySelector('kbd')).toBeNull();
   });
 
+  it('opens the keyboard shortcuts from the desktop menu only', async () => {
+    render(CommandMenu, { props: { sessionId: 's' } });
+    await tick();
+    expect(document.querySelector('#mobile-command-panel [data-action="shortcuts"]')).toBeNull();
+    const item = document.querySelector('#command-menu-popover [data-action="shortcuts"]');
+    expect(item.textContent).toBe('Keyboard shortcuts⌘/');
+
+    await fireEvent.click(item);
+    expect(sessionModals.shortcuts).toBe(true);
+    expect(document.activeElement.id).toBe('command-menu-btn');
+  });
+
   it('opens model usage via the modal store + the session-list palette runtime', async () => {
     const openPalette = vi.fn();
     render(CommandMenu, { props: { sessionId: 's' } });
