@@ -118,22 +118,27 @@ This works from beta.NN on. Update an older pi-web [on the computer itself](inst
    - **Update when they are finished** is chosen at first. It waits until nothing runs, for up to 24 hours. **Do not update** ends the wait. So does a restart of pi-web, or an update you start on the computer itself.
    - **Stop them and update now** ends them.
 
+Only what pi-web runs counts. A pi in a terminal of its own goes on, and the update does not wait for it.
+
 **Update all** is there when more than one computer has an update. It updates one after the other. If one fails, or you close the page, the rest are not updated.
 
 **If the new version does not start,** the computer goes back to the old one by itself after about two minutes, and the page says so. The website cannot start that version there again. Wait for the next release, or update on the computer itself.
 
 - A version that starts and stops later is not taken back.
-- If the computer goes off during the update, you may have to start pi-web there by hand.
+- If the computer goes off right after the restart and the new version does not start, nothing takes it back. [Install pi-web again](install.md) there.
+- If going back fails, pi-web stays off, and the website shows the computer only as offline.
 - Nobody has tried going back on a Mac yet, so do not count on it there.
 
-**Some computers cannot be updated from the website.** The page says why:
+**The website cannot update these:**
 
-- Windows computers
-- a pi-web that no service runs, for example one you started by hand
-- a pi-web that pi's settings keep at one version. Run `/pi-web update` in pi there once
-- a pi that uses its own `npmCommand`
+| pi-web | What to do |
+|---|---|
+| On Windows, or with an `npmCommand` of your own in pi's settings | Run `/pi-web update` in pi there |
+| Installed with the [script, without the pi package](install.md#install-without-the-pi-package) | Run the script again there. `/pi-web update` does not change this program |
+| Not run by a service, for example started by hand | Update it on the computer itself |
+| Kept at one version in pi's settings | Run `/pi-web update` in pi there once. After that it works from the website |
 
-The website can start at most three updates an hour on each computer.
+The website can try at most three times an hour on each computer. Tries that fail count too.
 
 ### Disconnect a computer
 
@@ -143,7 +148,7 @@ Remove the machine in **Settings → Machines** on the website. Or run this on t
 ~/.pi/agent/bin/pi-web remote disconnect
 ```
 
-An update that still waits is dropped. One that has begun goes on. [More about this command](#the-piremotecontrol-website)
+Disconnecting also drops an update that still waits, within seconds. If you remove the machine on the website while it is offline, that happens only when it connects again. An update that has begun goes on. [More about this command](#the-piremotecontrol-website)
 
 ## The access token
 
