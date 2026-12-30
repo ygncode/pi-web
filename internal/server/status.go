@@ -136,7 +136,9 @@ func (s *Server) notifyResponseDone(sessionID string) {
 	}
 	if name, ok := s.scheduleNameForSession(sessionID); ok {
 		s.startTask(func(context.Context) {
-			neverStarted := s.scheduleStartError(sessionID) != ""
+			startError := s.scheduleStartError(sessionID)
+			neverStarted := startError != ""
+			s.noteInInbox(sessionID, name, startError)
 			s.runEnds.add(runEnd{SessionID: sessionID, Schedule: name, NeverStarted: neverStarted})
 			s.push.NotifyScheduleDone(name, sessionID, neverStarted)
 		})
@@ -149,6 +151,7 @@ func (s *Server) notifyResponseDone(sessionID string) {
 				return
 			}
 		}
+		s.noteInInbox(sessionID, "", "")
 		s.runEnds.add(runEnd{SessionID: sessionID})
 		s.push.NotifyDone(sessionID)
 	})

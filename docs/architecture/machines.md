@@ -84,7 +84,7 @@ all its machines. `page` is the page's own machine, empty for the hub.
 
 - Events of the page's own machine keep their names and data, as on `/events?id=__all__`.
 - Events of the others arrive as `machine-event` with data `{machine, event, data}`.
-  Only `status-snapshot`, `status-delta` and `session-index` are passed on.
+  Only `status-snapshot`, `status-delta`, `session-index` and `inbox` are passed on.
 - The hub adds `machine-event`s of its own: `event: "connection"` with data
   `{online}` says whether a machine's stream is up. A remote page's own machine
   gets them too.
@@ -236,6 +236,22 @@ machine: see [Done sound and notification](frontend.md#done-sound-and-notificati
 **Doubles.** A browser that is also subscribed with the machine itself, or with a second hub
 that has the same machine, gets one push from each. They are different websites to the
 browser, and neither pi-web knows of the other's subscriptions.
+
+## Inbox
+
+No page shows it yet. Each machine keeps how the last run of each session ended
+(`server/inbox.go`), so that a page can join the lists of all machines and "read" is the same on
+every device. Nothing of it is kept on a hub or the website.
+
+- It is written where a run's end is told to push and hubs (`notifyResponseDone`), one row per session: `finished`, `failed`, `not_started` (a schedule) or `question`. One the user stopped, and a btw chat, have none.
+- `question` is a call of the question tool without an answer. A message that another session sent with `pi-web-ctl` does not count as one. A question in ordinary text is `finished`.
+- `GET /api/inbox` answers `{entries: [{id, sessionId, name, project, kind, entryId, text, schedule, endedAt, read, running}]}`, the newest first. `text` is one line of at most 200 characters, always to be shown as plain text.
+- `POST /api/inbox` takes `{ids, read}`. Each end gets a new `id`, so an end that the user has not seen stays unread.
+- The event `inbox` in `__all__` has `{unread, questions}`, numbers only.
+- Kept: 500 ends for 30 days, and the 200 newest questions without an age limit. Deleting a session deletes its row; an archived session is left out until it is back.
+- An older machine answers 404, an older hub 403.
+
+**A machine is not trusted with this:** the page must limit how many entries it takes from one, and build links itself. The text of a reply passes through the website when a page there asks for it, as an open session does.
 
 ## Frontend
 
