@@ -5,12 +5,15 @@ on:
     branches: [main, master]
   pull_request:
     branches: [main, master]
+    # "labeled" for the label full-ci, see e2e-build.
+    types: [opened, synchronize, reopened, labeled]
 
-# A new push to a pull request cancels its older run. A run of main has a group of
-# its own: in a shared one, a third merge would drop the second while it waits.
+# A new push to a pull request cancels its older run. Merges into main share a group:
+# the running one is finished, and of those that wait GitHub keeps only the newest. Every
+# other push to main, such as the version commit of a release, always gets its own run.
 concurrency:
-  group: ci-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: true
+  group: ci-${{ github.event.pull_request.number || (startsWith(github.event.head_commit.message, 'Merge pull request ') && github.ref) || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   test:
@@ -95,6 +98,7 @@ jobs:
     outputs:
       playwright-version: ${{ steps.playwright.outputs.version }}
       docs-only: ${{ steps.changes.outputs.docs-only }}
+      shards: ${{ steps.plan.outputs.shards }}
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -109,6 +113,7 @@ jobs:
         run: |
           changed=$(git diff --name-only --no-renames HEAD^1 HEAD)
           echo "$changed"
+          { echo "files<<END_OF_FILES"; echo "$changed"; echo "END_OF_FILES"; } >> "$GITHUB_OUTPUT"
           if [ -n "$changed" ] && ! grep -qvE '^(docs/|user-docs/|README\.md$)' <<< "$changed"; then
             echo "docs-only=true" >> "$GITHUB_OUTPUT"
             message="Browser tests NOT run: this pull request changes only docs/, user-docs/ or README.md."
@@ -140,6 +145,40 @@ jobs:
       - name: Build pi-web
         run: make build
 
+      # How long each spec took in the last full run. Only to make the shards even.
+      - name: Restore test times
+        if: ${{ steps.changes.outputs.docs-only != 'true' }}
+        uses: actions/cache/restore@v6
+        with:
+          path: e2e/test-times.json
+          key: e2e-times-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: e2e-times-
+
+      - name: Plan the browser tests
+        id: plan
+        if: ${{ steps.changes.outputs.docs-only != 'true' }}
+        working-directory: e2e
+        env:
+          ALL_SETUPS: ${{ github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci') }}
+          CHANGED_FILES: ${{ steps.changes.outputs.files }}
+          TIMES_FILE: test-times.json
+        run: |
+          npm ci
+          npx playwright test --list --reporter=json > list.json
+          node scripts/ci-plan.mjs plan list.json plan > plan.txt
+          cat plan.txt
+          cat plan.txt >> "$GITHUB_OUTPUT"
+          sed -n 's/^summary=//p' plan.txt >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload plan
+        if: ${{ steps.changes.outputs.docs-only != 'true' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-plan
+          path: e2e/plan
+          retention-days: 7
+          overwrite: true
+
       - name: Upload binary
         uses: actions/upload-artifact@v7
         with:
@@ -166,7 +205,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+        # Without a plan there is no shard 0, so that job fails.
+        shard: ${{ fromJSON(needs.e2e-build.outputs.shards || '[0]') }}
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -183,12 +223,20 @@ jobs:
         with:
           name: pi-web-binary
 
+      - name: Download plan
+        uses: actions/download-artifact@v8
+        with:
+          name: e2e-plan
+          path: e2e/plan
+
       - name: Make binary executable
         run: chmod +x pi-web
 
       - name: Run Playwright tests
         working-directory: e2e
-        run: npx playwright test --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+        env:
+          PLAYWRIGHT_BLOB_OUTPUT_FILE: blob-report/report-${{ matrix.shard }}.zip
+        run: npx playwright test --test-list=plan/shard-${{ matrix.shard }}.txt
 
       - name: Upload shard report
         if: ${{ !cancelled() }}
@@ -225,6 +273,13 @@ jobs:
           path: e2e/blob-reports
           merge-multiple: true
 
+      - name: Download plan
+        if: ${{ !cancelled() && needs.e2e-build.result == 'success' }}
+        uses: actions/download-artifact@v8
+        with:
+          name: e2e-plan
+          path: e2e/plan
+
       # The summary lists flaky tests, so that a retry does not hide them.
       - name: Merge shard reports
         if: ${{ !cancelled() && needs.e2e-build.result == 'success' }}
@@ -234,6 +289,27 @@ jobs:
           npx playwright merge-reports --reporter=html,github ./blob-reports
           npx playwright merge-reports --reporter=json ./blob-reports > report.json
           node scripts/ci-summary.mjs report.json >> "$GITHUB_STEP_SUMMARY"
+
+      # A test that was planned and did not run must not go unnoticed.
+      - name: Check that every planned test is in the report
+        if: ${{ !cancelled() && needs.e2e-build.result == 'success' }}
+        working-directory: e2e
+        run: |
+          node scripts/ci-plan.mjs check plan/plan.json report.json > check.txt
+          cat check.txt
+          cat check.txt >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Take the test times
+        if: ${{ github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci') }}
+        working-directory: e2e
+        run: node scripts/ci-plan.mjs times report.json > test-times.json
+
+      - name: Save the test times
+        if: ${{ github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci') }}
+        uses: actions/cache/save@v6
+        with:
+          path: e2e/test-times.json
+          key: e2e-times-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Upload Playwright report
         if: ${{ !cancelled() && needs.e2e-build.result == 'success' }}
