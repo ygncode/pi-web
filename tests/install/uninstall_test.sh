@@ -44,9 +44,11 @@ run() {
 
 # Runs program $1 under the name $2, as a pi-web with state file $3.
 start() {
-  cp /bin/sleep "$1"
+  # Bash and not sleep, which can be one program for many commands that goes by its name.
+  cp "$BASH" "$1"
   chmod +x "$1"
-  bash -c 'exec -a "$0" "$1" 30' "$2" "$1" &
+  [[ -p "$work/wait" ]] || mkfifo "$work/wait"
+  bash -c 'exec -a "$0" "$1" -c "read -r -t 30 _ <> \"\$0\"" "$2"' "$2" "$1" "$work/wait" &
   started=$!
   printf '{\n  "pid": %s\n}\n' "$started" > "$3"
   local tries
