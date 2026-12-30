@@ -96,7 +96,7 @@ func settleUpdate(dir string) error {
 		return fmt.Errorf("another update is going on, see %s; try again in some minutes", dir)
 	}
 	record, err := readRecord(dir)
-	if err != nil {
+	if err != nil || fileExists(filepath.Join(dir, keptName)) {
 		claim.Close()
 		return nil // see needsPerson
 	}
@@ -123,11 +123,11 @@ func settleUpdate(dir string) error {
 
 // needsPerson is whether pi-web leaves a recovery folder alone for good.
 func needsPerson(dir string) bool {
-	if isLocked(filepath.Join(dir, claimName)) {
-		return false // somebody works on it, and may have no record yet
-	}
 	if fileExists(filepath.Join(dir, keptName)) {
 		return true
+	}
+	if isLocked(filepath.Join(dir, claimName)) {
+		return false // somebody works on it, and may have no record yet
 	}
 	// Of a pi-web without records, or damaged. It can have the only old copy.
 	_, err := readRecord(dir)
@@ -159,6 +159,9 @@ func recoverExchange(dir, version string, claimWait time.Duration) (wentBack, re
 	}
 	defer claim.Close()
 	// Again: it can have changed before the claim.
+	if fileExists(filepath.Join(dir, keptName)) {
+		return false, false, nil
+	}
 	if record, err = readRecord(dir); err != nil {
 		return false, errors.Is(err, fs.ErrNotExist), nil
 	}
