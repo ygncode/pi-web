@@ -101,6 +101,13 @@ func TestPrivateByOtherNames(t *testing.T) {
 			t.Error("not private")
 		}
 	})
+	t.Run("new file in a linked folder further down", func(t *testing.T) {
+		write(t, filepath.Join(agent, "pi-web", "later", "old.json"))
+		folder := link(t, os.Symlink, filepath.Join(agent, "pi-web", "later"), filepath.Join(project, "later"))
+		if !Private(filepath.Join(folder, "new.json"), nil) {
+			t.Error("not private")
+		}
+	})
 	t.Run("hard link", func(t *testing.T) {
 		if !Private(link(t, os.Link, secret, filepath.Join(project, "b.txt")), nil) {
 			t.Error("not private")
