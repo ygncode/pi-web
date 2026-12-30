@@ -11,6 +11,7 @@ import (
 	"slices"
 	"strings"
 
+	"pi-web/internal/auth"
 	"pi-web/internal/files"
 	"pi-web/internal/git"
 )
@@ -36,7 +37,7 @@ func (s *Server) handleProjectFiles(w http.ResponseWriter, r *http.Request) {
 	case params.Has("file"):
 		var preview files.Preview
 		preview, err = files.PreviewFile(cwd, params.Get("file"))
-		if !s.projectFileEditingEnabled() {
+		if !s.mayChangeProjectFiles(r) {
 			preview.Revision = ""
 		}
 		response = preview
@@ -70,6 +71,17 @@ func (s *Server) handleProjectFiles(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// websiteMayChangeFiles decides for saving, creating, renaming and deleting
+// together. To allow them, the line must also pass on If-Match, which saving
+// needs: see forwardedRequestHeaders in internal/machines/proxy.go.
+const websiteMayChangeFiles = false
+
+// mayChangeProjectFiles also decides what the page offers: without it a preview
+// has no revision for Edit, and no entry can be managed.
+func (s *Server) mayChangeProjectFiles(r *http.Request) bool {
+	return (websiteMayChangeFiles || !auth.FromRemoteLine(r.Context())) && s.projectFileEditingEnabled()
+}
+
 func (s *Server) projectFileEditingEnabled() bool {
 	if s.db == nil {
 		return false
@@ -80,8 +92,8 @@ func (s *Server) projectFileEditingEnabled() bool {
 }
 
 func (s *Server) handleSaveProjectFile(w http.ResponseWriter, r *http.Request) {
-	if !s.projectFileEditingEnabled() {
-		writeJSONError(w, http.StatusForbidden, "file editing is off")
+	if !s.mayChangeProjectFiles(r) {
+		writeJSONError(w, http.StatusForbidden, "files cannot be changed from here")
 		return
 	}
 	params := r.URL.Query()
@@ -114,8 +126,8 @@ func (s *Server) handleSaveProjectFile(w http.ResponseWriter, r *http.Request) {
 		}
 		return
 	}
-	if !s.projectFileEditingEnabled() {
-		writeJSONError(w, http.StatusForbidden, "file editing is off")
+	if !s.mayChangeProjectFiles(r) {
+		writeJSONError(w, http.StatusForbidden, "files cannot be changed from here")
 		return
 	}
 	preview, err := files.SaveProjectFile(r.Context(), cwd, params.Get("file"), revision, body)
