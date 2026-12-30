@@ -1155,6 +1155,44 @@ export default {
   'workspace.lineReplaced':
     '{name} သည် ယခင်ချိတ်ဆက်မှု ပွင့်နေဆဲတွင် ထပ်မံချိတ်ဆက်ခဲ့သည်။ ကွန်ရက်ပြတ်တောက်ပြီးနောက် ဤသို့ဖြစ်ခြင်းမှာ ပုံမှန်ဖြစ်သည်။ ထပ်ခါထပ်ခါ ဖြစ်နေပါက ၎င်း၏ကီးကို အခြားကွန်ပျူတာတစ်လုံးတွင် အသုံးပြုနေခြင်း ဖြစ်နိုင်သည်- {name} ကို ဖယ်ရှားပြီး ပြန်လည်ထည့်သွင်းပါ။',
 
+  // ── Account, on the piremotecontrol website ──
+  'account.title': 'အကောင့်',
+  'account.email': 'အီးမေးလ်',
+  'account.signOut': 'ထွက်ရန်',
+  'account.devices': 'အကောင့်ဝင်ထားသော စက်များ',
+  'account.thisDevice': 'ဤစက်',
+  'account.lastUsed': 'နောက်ဆုံးသုံးခဲ့သည် {date}',
+  'account.signedIn': 'အကောင့်ဝင်ခဲ့သည် {date}',
+  'account.signOutDevice': '{device} မှ ထွက်ရန်',
+  'account.signOutOthers': 'အခြားစက်အားလုံးမှ ထွက်ရန်',
+  'account.signedOut': 'အကောင့်မှ ထွက်ပြီးပါပြီ။',
+  'account.signedOutPartly':
+    'အကောင့်မှ ထွက်ပြီးပါပြီ။ ထိုစက်တွင် ဖွင့်ထားဆဲ စာမျက်နှာသည် ရပ်တန့်ရန် ၁၀ မိနစ်ခန့် ကြာနိုင်သည်။',
+  'account.failed': 'မအောင်မြင်ပါ။ ထပ်ကြိုးစားပါ။',
+  'account.loadFailed': 'ဤအရာကို ဖွင့်၍မရပါ။',
+  'account.retry': 'ထပ်ကြိုးစားရန်',
+
+  // ── This pi-web, where the website has Account ──
+  'thisPiWeb.title': 'ဤ pi-web',
+  'thisPiWeb.name': 'အမည်',
+  'thisPiWeb.token': 'Access token သတ်မှတ်ထားသည်',
+  'thisPiWeb.tokenHint':
+    '၎င်းကို ရရှိထားသူ မည်သူမဆို ဤကွန်ပျူတာတွင် သင့်လုပ်ပိုင်ခွင့်များဖြင့် command များ run နိုင်သည်။ ၎င်းကို ကြည့်ရန် pi တွင် ဤသို့ ရိုက်ထည့်ပါ-',
+  'thisPiWeb.noToken': 'Access token မသတ်မှတ်ရသေးပါ',
+  'thisPiWeb.noTokenHint':
+    'Access token မသတ်မှတ်မချင်း pi-web သည် ဤကွန်ပျူတာတွင်သာ အလုပ်လုပ်သည်။ သင့်အခြားစက်များမှ ဖွင့်၍မရပါ။',
+  'thisPiWeb.setToken': 'အခြားစက်များတွင် အသုံးပြုနည်း',
+  'thisPiWeb.website': '{website} အတွက် စနစ်ထည့်သွင်းထားသည်',
+  'thisPiWeb.websiteUnusable': 'ဝဘ်ဆိုက်အတွက် key ကို အသုံးပြု၍မရပါ',
+  'thisPiWeb.websiteHint':
+    'ထိုဝဘ်ဆိုက်ရှိ အကောင့်ကို အသုံးပြုနိုင်သူ မည်သူမဆို ဤကွန်ပျူတာတွင် command များ run နိုင်သည်။ ၎င်းကို ရပ်ဆိုင်းရန် ဤကွန်ပျူတာရှိ terminal တွင် ဤသို့ run ပါ-',
+  'thisPiWeb.websiteUnusableHint':
+    'အကြောင်းရင်းကို ကြည့်ရန် ဤကွန်ပျူတာရှိ terminal တွင် ဤသို့ run ပါ-',
+  'thisPiWeb.noWebsite': 'ဝဘ်ဆိုက်အတွက် စနစ်ထည့်သွင်းမထားပါ',
+  'thisPiWeb.noWebsiteHint':
+    'app.piremotecontrol.com ဖြင့် ဤကွန်ပျူတာကို Tailscale မလိုဘဲ မည်သည့် browser မှမဆို အသုံးပြုနိုင်သည်။',
+  'thisPiWeb.howToConnect': 'ချိတ်ဆက်နည်း',
+
   // ── Machines ──
   'machines.title': 'စက်များ',
   'service.intro':

@@ -16,7 +16,7 @@ const srcRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 // Everything else under /api/ belongs to the machine, so a new endpoint is
 // checked without being listed anywhere.
 const HUB_OWNED =
-  /^\/(api\/(machines|previews|themes|workspace|sounds|push|version|check-update|update|restart)|themes|sounds)(?=[/?]|$)/;
+  /^\/(api\/(account|this-pi-web|machines|previews|themes|workspace|sounds|push|version|check-update|update|restart)|themes|sounds)(?=[/?]|$)/;
 // Split by key in settings-store.js, which has its own tests.
 const SPLIT_BY_KEY = /^\/api\/settings(?=[/?]|$)/;
 const MACHINE_DATA = /^\/(api\/|(events|share)(?=\?|$))/;

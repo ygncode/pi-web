@@ -1119,6 +1119,43 @@ export default {
   'workspace.lineReplaced':
     '{name} ເຊື່ອມຕໍ່ອີກຄັ້ງໃນຂະນະທີ່ການເຊື່ອມຕໍ່ກ່ອນໜ້ານີ້ຍັງເປີດຢູ່. ນີ້ເປັນເລື່ອງປົກກະຕິຫຼັງຈາກເຄືອຂ່າຍຂາດຫາຍ. ຖ້າເກີດຂຶ້ນຊ້ຳໆ, ກະແຈຂອງມັນອາດຖືກໃຊ້ຢູ່ໃນຄອມພິວເຕີເຄື່ອງອື່ນ: ໃຫ້ລຶບ {name} ອອກ ແລ້ວເພີ່ມໃໝ່ອີກຄັ້ງ.',
 
+  // ── Account, on the piremotecontrol website ──
+  'account.title': 'ບັນຊີ',
+  'account.email': 'ອີເມວ',
+  'account.signOut': 'ອອກຈາກລະບົບ',
+  'account.devices': 'ອຸປະກອນທີ່ເຂົ້າສູ່ລະບົບຢູ່',
+  'account.thisDevice': 'ອຸປະກອນນີ້',
+  'account.lastUsed': 'ໃຊ້ຫຼ້າສຸດ {date}',
+  'account.signedIn': 'ເຂົ້າສູ່ລະບົບເມື່ອ {date}',
+  'account.signOutDevice': 'ເອົາ {device} ອອກຈາກລະບົບ',
+  'account.signOutOthers': 'ເອົາອຸປະກອນອື່ນທັງໝົດອອກຈາກລະບົບ',
+  'account.signedOut': 'ອອກຈາກລະບົບແລ້ວ.',
+  'account.signedOutPartly':
+    'ອອກຈາກລະບົບແລ້ວ. ໜ້າທີ່ຍັງເປີດຢູ່ໃນອຸປະກອນນັ້ນອາດໃຊ້ເວລາປະມານ 10 ນາທີຈຶ່ງຈະຢຸດ.',
+  'account.failed': 'ບໍ່ສຳເລັດ. ກະລຸນາລອງໃໝ່.',
+  'account.loadFailed': 'ບໍ່ສາມາດໂຫຼດຂໍ້ມູນນີ້ໄດ້.',
+  'account.retry': 'ລອງໃໝ່',
+
+  // ── This pi-web, where the website has Account ──
+  'thisPiWeb.title': 'pi-web ນີ້',
+  'thisPiWeb.name': 'ຊື່',
+  'thisPiWeb.token': 'ຕັ້ງໂທເຄັນການເຂົ້າເຖິງແລ້ວ',
+  'thisPiWeb.tokenHint':
+    'ໃຜກໍຕາມທີ່ມີໂທເຄັນນີ້ສາມາດສັ່ງຄຳສັ່ງໃນຄອມພິວເຕີເຄື່ອງນີ້ດ້ວຍສິດຂອງທ່ານ. ເພື່ອເບິ່ງໂທເຄັນ, ໃຫ້ພິມຄຳສັ່ງນີ້ໃນ pi:',
+  'thisPiWeb.noToken': 'ຍັງບໍ່ໄດ້ຕັ້ງໂທເຄັນການເຂົ້າເຖິງ',
+  'thisPiWeb.noTokenHint':
+    'pi-web ຈະໃຊ້ໄດ້ສະເພາະໃນຄອມພິວເຕີເຄື່ອງນີ້ ຈົນກວ່າທ່ານຈະຕັ້ງໂທເຄັນ. ອຸປະກອນອື່ນຂອງທ່ານບໍ່ສາມາດເປີດມັນໄດ້.',
+  'thisPiWeb.setToken': 'ວິທີໃຊ້ໃນອຸປະກອນອື່ນ',
+  'thisPiWeb.website': 'ຕັ້ງຄ່າສຳລັບ {website} ແລ້ວ',
+  'thisPiWeb.websiteUnusable': 'ບໍ່ສາມາດໃຊ້ກະແຈສຳລັບເວັບໄຊໄດ້',
+  'thisPiWeb.websiteHint':
+    'ໃຜກໍຕາມທີ່ສາມາດໃຊ້ບັນຊີຢູ່ທີ່ນັ້ນ ສາມາດສັ່ງຄຳສັ່ງໃນຄອມພິວເຕີເຄື່ອງນີ້ໄດ້. ເພື່ອຢຸດການເຂົ້າເຖິງນີ້, ໃຫ້ສັ່ງຄຳສັ່ງນີ້ໃນເທີມິນອນຢູ່ເຄື່ອງນີ້:',
+  'thisPiWeb.websiteUnusableHint': 'ເພື່ອເບິ່ງສາເຫດ, ໃຫ້ສັ່ງຄຳສັ່ງນີ້ໃນເທີມິນອນຢູ່ເຄື່ອງນີ້:',
+  'thisPiWeb.noWebsite': 'ຍັງບໍ່ໄດ້ຕັ້ງຄ່າສຳລັບເວັບໄຊ',
+  'thisPiWeb.noWebsiteHint':
+    'ດ້ວຍ app.piremotecontrol.com ທ່ານສາມາດໃຊ້ຄອມພິວເຕີເຄື່ອງນີ້ຈາກບຣາວເຊີໃດກໍໄດ້ ໂດຍບໍ່ຕ້ອງໃຊ້ Tailscale.',
+  'thisPiWeb.howToConnect': 'ວິທີເຊື່ອມຕໍ່',
+
   // ── Machines ──
   'machines.title': 'ເຄື່ອງ',
   'service.intro':

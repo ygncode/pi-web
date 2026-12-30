@@ -1128,6 +1128,44 @@ export default {
   'workspace.lineReplaced':
     '{name} បានភ្ជាប់ម្តងទៀត ខណៈពេលដែលការតភ្ជាប់មុនរបស់វានៅបើកនៅឡើយ។ នេះជារឿងធម្មតាបន្ទាប់ពីដាច់បណ្តាញ។ ប្រសិនបើវាកើតឡើងម្តងហើយម្តងទៀត សោរបស់វាអាចកំពុងត្រូវបានប្រើនៅលើកុំព្យូទ័រផ្សេង៖ សូមដក {name} ចេញ រួចបន្ថែមវាម្តងទៀត។',
 
+  // ── Account, on the piremotecontrol website ──
+  'account.title': 'គណនី',
+  'account.email': 'អ៊ីមែល',
+  'account.signOut': 'ចាកចេញ',
+  'account.devices': 'ឧបករណ៍ដែលបានចូលគណនី',
+  'account.thisDevice': 'ឧបករណ៍នេះ',
+  'account.lastUsed': 'ប្រើចុងក្រោយ {date}',
+  'account.signedIn': 'បានចូលគណនី {date}',
+  'account.signOutDevice': 'ចាកចេញពី {device}',
+  'account.signOutOthers': 'ចាកចេញពីឧបករណ៍ផ្សេងទៀតទាំងអស់',
+  'account.signedOut': 'បានចាកចេញ។',
+  'account.signedOutPartly':
+    'បានចាកចេញ។ ទំព័រដែលនៅបើកនៅទីនោះអាចចំណាយពេលប្រហែល 10 នាទីទើបឈប់ដំណើរការ។',
+  'account.failed': 'មិនបានសម្រេចទេ។ សូមព្យាយាមម្ដងទៀត។',
+  'account.loadFailed': 'មិនអាចផ្ទុកព័ត៌មាននេះបានទេ។',
+  'account.retry': 'ព្យាយាមម្ដងទៀត',
+
+  // ── This pi-web, where the website has Account ──
+  'thisPiWeb.title': 'pi-web នេះ',
+  'thisPiWeb.name': 'ឈ្មោះ',
+  'thisPiWeb.token': 'បានកំណត់ថូខឹនចូលប្រើហើយ',
+  'thisPiWeb.tokenHint':
+    'អ្នកណាដែលមានថូខឹននេះអាចដំណើរការពាក្យបញ្ជាលើកុំព្យូទ័រនេះដោយប្រើសិទ្ធិរបស់អ្នក។ ដើម្បីមើលវា សូមវាយបញ្ចូលពាក្យនេះក្នុង pi៖',
+  'thisPiWeb.noToken': 'មិនទាន់បានកំណត់ថូខឹនចូលប្រើទេ',
+  'thisPiWeb.noTokenHint':
+    'pi-web ដំណើរការតែលើកុំព្យូទ័រនេះប៉ុណ្ណោះ រហូតដល់អ្នកកំណត់ថូខឹន។ ឧបករណ៍ផ្សេងទៀតរបស់អ្នកមិនអាចបើកវាបានទេ។',
+  'thisPiWeb.setToken': 'របៀបប្រើវាលើឧបករណ៍ផ្សេងទៀត',
+  'thisPiWeb.website': 'បានរៀបចំសម្រាប់ {website}',
+  'thisPiWeb.websiteUnusable': 'មិនអាចប្រើសោសម្រាប់គេហទំព័របានទេ',
+  'thisPiWeb.websiteHint':
+    'អ្នកណាដែលអាចប្រើគណនីនៅទីនោះ អាចដំណើរការពាក្យបញ្ជាលើកុំព្យូទ័រនេះបាន។ ដើម្បីបញ្ចប់ការនេះ សូមដំណើរការពាក្យបញ្ជានេះក្នុងទែរមីណាល់នៅទីនេះ៖',
+  'thisPiWeb.websiteUnusableHint':
+    'ដើម្បីដឹងពីមូលហេតុ សូមដំណើរការពាក្យបញ្ជានេះក្នុងទែរមីណាល់នៅទីនេះ៖',
+  'thisPiWeb.noWebsite': 'មិនទាន់បានរៀបចំសម្រាប់គេហទំព័រទេ',
+  'thisPiWeb.noWebsiteHint':
+    'ជាមួយ app.piremotecontrol.com អ្នកអាចប្រើកុំព្យូទ័រនេះពីកម្មវិធីរុករកណាមួយក៏បាន ដោយមិនចាំបាច់មាន Tailscale។',
+  'thisPiWeb.howToConnect': 'របៀបភ្ជាប់វា',
+
   // ── Machines ──
   'machines.title': 'ម៉ាស៊ីន',
   'service.intro':

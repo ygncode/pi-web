@@ -403,6 +403,7 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/themes/<name>.css` | GET | `handleUserThemeCSS` | One user theme's stylesheet from `<agentDir>/pi-web/themes/`, or a seasonal built-in theme's (`christmas-2026`, `2027-new-year`) from the binary, with an `ETag` (no auth: the login gate links it) |
 | `/api/workspace` | GET/POST | `handleGetWorkspace` / `handleSaveWorkspace` | The name of this pi-web's workspace. See [machines.md](machines.md#backend) |
 | `/api/themes` | GET/POST | `handleGetThemes` / `handleUpdateThemes` | List user themes (`{themes, builtin, active, dir}`), or one theme's CSS with `?name=`; `{action: save\|remove, name, css, create}` writes or deletes `<name>.css`. Broadcasts a `themes` SSE event; removing the active theme resets `pi-web-theme` to `dark` |
+| `/api/this-pi-web` | GET | `handleThisPiWeb` | For Settings → This pi-web: `{name, token, website}`. `token` says whether one is set. `website` is null without a `remote.json`, else its `host` (empty when the key cannot be used) and the commands `status` and `disconnect`. Never the token or the key, and not whether the line is up. Not served headless, to a hub or over the line |
 | `/api/push/vapid` | GET | `handleVapid` | VAPID public key (when push enabled) |
 | `/api/push/subscribe` | POST | `handleSubscribe` | Register a web-push subscription |
 | `/api/push/unsubscribe` | POST | `handleUnsubscribe` | Remove a web-push subscription |
