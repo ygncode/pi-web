@@ -439,7 +439,8 @@ export default {
   'projectFiles.actionUnsupported': 'ລະບົບໄຟລ໌ນີ້ບໍ່ຮອງຮັບການດຳເນີນການນີ້ຢ່າງປອດໄພ.',
   'projectFiles.actionsOff': 'ການແກ້ໄຂໃນ ໄຟລ໌ ຖືກປິດຢູ່ໃນເຄື່ອງນີ້.',
   'projectFiles.actionUnconfirmed':
-    'ບໍ່ໄດ້ຮັບຄຳຕອບທີ່ຊັດເຈນ, ສະນັ້ນຈຶ່ງບໍ່ຮູ້ວ່າການດຳເນີນການນັ້ນສຳເລັດແລ້ວຫຼືບໍ່. ລາຍການສະແດງສິ່ງທີ່ມີຢູ່ໃນຕອນນີ້.',
+    'ບໍ່ໄດ້ຮັບຄຳຕອບທີ່ຊັດເຈນ, ສະນັ້ນຈຶ່ງບໍ່ຮູ້ວ່າການດຳເນີນການນັ້ນສຳເລັດແລ້ວ ຫຼື ບໍ່.',
+  'projectFiles.actionUnconfirmedList': 'ລາຍການນີ້ສະແດງສິ່ງທີ່ມີຢູ່ໃນຕອນນີ້.',
   'projectFiles.finishEntryDraft':
     'ບັນທຶກ ຫຼື ຍົກເລີກສະບັບຮ່າງຂອງທ່ານຢູ່ບ່ອນນີ້ກ່ອນປ່ຽນຊື່ ຫຼື ລຶບລາຍການນີ້.',
   'projectFiles.action-create-file': 'ສ້າງ {path} ແລ້ວ',
@@ -1322,6 +1323,7 @@ export default {
   'machines.confirmOrder':
     'ຕາມລຳດັບນີ້: {names}. ຖ້າເຄື່ອງໃດລົ້ມເຫຼວ ເຄື່ອງທີ່ເຫຼືອຈະບໍ່ຖືກອັບເດດ.',
   'machines.confirmRestart': 'pi-web ຈະເລີ່ມໃໝ່ຫຼັງຈາກອັບເດດ.',
+  'machines.confirmBackground': 'ໂປຣແກຣມທີ່ pi ເລີ່ມໄວ້ໃນພື້ນຫຼັງອາດຈະຢຸດເຊັ່ນກັນ.',
   'machines.confirmSessions': 'ເຊດຊັນທີ່ກຳລັງແລ່ນຢູ່ ເຊິ່ງຈະຖືກຢຸດໃນ {name}: {count}.',
   'machines.confirmTerminals': 'ເທີມິນອນທີ່ເປີດຢູ່ ເຊິ່ງຈະຖືກປິດໃນ {name}: {count}.',
   'machines.confirmNoService':

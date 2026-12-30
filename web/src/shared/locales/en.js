@@ -443,7 +443,8 @@ export default {
   'projectFiles.actionUnsupported': 'This filesystem does not support the action safely.',
   'projectFiles.actionsOff': 'Editing in Files is off on this machine.',
   'projectFiles.actionUnconfirmed':
-    'No clear answer came back, so it is not known whether that was done. The list shows what is there now.',
+    'No clear answer came back, so it is not known whether that was done.',
+  'projectFiles.actionUnconfirmedList': 'The list shows what is there now.',
   'projectFiles.finishEntryDraft':
     'Save or discard your drafts here before renaming or deleting this item.',
   'projectFiles.action-create-file': 'Created {path}',
@@ -1323,6 +1324,7 @@ export default {
   'machines.confirmUpdateAll': 'Update pi-web on these machines?',
   'machines.confirmOrder': 'In this order: {names}. If one fails, the rest are not updated.',
   'machines.confirmRestart': 'pi-web restarts after the update.',
+  'machines.confirmBackground': 'Programs that pi started in the background may end too.',
   'machines.confirmSessions': 'Running sessions that will be stopped on {name}: {count}.',
   'machines.confirmTerminals': 'Open terminals that will be ended on {name}: {count}.',
   'machines.confirmNoService':

@@ -451,7 +451,8 @@ export default {
     'Sistem fail ini tidak menyokong tindakan tersebut dengan selamat.',
   'projectFiles.actionsOff': 'Penyuntingan dalam Fail dimatikan pada mesin ini.',
   'projectFiles.actionUnconfirmed':
-    'Tiada jawapan yang jelas diterima, jadi tidak diketahui sama ada tindakan itu telah dilakukan. Senarai menunjukkan apa yang ada di sana sekarang.',
+    'Tiada jawapan yang jelas diterima, jadi tidak diketahui sama ada tindakan itu telah dilakukan.',
+  'projectFiles.actionUnconfirmedList': 'Senarai ini menunjukkan apa yang ada sekarang.',
   'projectFiles.finishEntryDraft':
     'Simpan atau buang draf anda di sini sebelum menamakan semula atau memadamkan item ini.',
   'projectFiles.action-create-file': '{path} telah dicipta',
@@ -1354,6 +1355,8 @@ export default {
   'machines.confirmOrder':
     'Mengikut urutan ini: {names}. Jika satu gagal, yang selebihnya tidak dikemas kini.',
   'machines.confirmRestart': 'pi-web akan dimulakan semula selepas kemas kini.',
+  'machines.confirmBackground':
+    'Program yang dimulakan oleh pi di latar belakang mungkin turut ditamatkan.',
   'machines.confirmSessions':
     'Sesi yang sedang berjalan yang akan dihentikan pada {name}: {count}.',
   'machines.confirmTerminals': 'Terminal terbuka yang akan ditamatkan pada {name}: {count}.',

@@ -451,7 +451,8 @@ export default {
   'projectFiles.actionUnsupported': 'Este sistema de archivos no admite la acción de forma segura.',
   'projectFiles.actionsOff': 'La edición en Archivos está desactivada en esta máquina.',
   'projectFiles.actionUnconfirmed':
-    'No se recibió una respuesta clara, así que no se sabe si la acción se realizó. La lista muestra lo que hay ahora.',
+    'No se recibió una respuesta clara, así que no se sabe si la acción se realizó.',
+  'projectFiles.actionUnconfirmedList': 'La lista muestra lo que hay ahora.',
   'projectFiles.finishEntryDraft':
     'Guarda o descarta tus borradores aquí antes de renombrar o eliminar este elemento.',
   'projectFiles.action-create-file': 'Se creó {path}',
@@ -1355,6 +1356,8 @@ export default {
   'machines.confirmUpdateAll': '¿Actualizar pi-web en estas máquinas?',
   'machines.confirmOrder': 'En este orden: {names}. Si una falla, las demás no se actualizan.',
   'machines.confirmRestart': 'pi-web se reinicia tras la actualización.',
+  'machines.confirmBackground':
+    'Los programas que pi inició en segundo plano también podrían cerrarse.',
   'machines.confirmSessions': 'Sesiones en ejecución que se detendrán en {name}: {count}.',
   'machines.confirmTerminals': 'Terminales abiertos que se cerrarán en {name}: {count}.',
   'machines.confirmNoService':

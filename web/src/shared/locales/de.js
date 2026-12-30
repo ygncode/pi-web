@@ -455,7 +455,8 @@ export default {
     'Dieses Dateisystem unterstützt die Aktion nicht auf sichere Weise.',
   'projectFiles.actionsOff': 'Das Bearbeiten unter „Dateien“ ist auf diesem Rechner deaktiviert.',
   'projectFiles.actionUnconfirmed':
-    'Es kam keine eindeutige Antwort zurück, daher ist nicht bekannt, ob die Aktion ausgeführt wurde. Die Liste zeigt den aktuellen Stand.',
+    'Es kam keine eindeutige Antwort zurück, daher ist nicht bekannt, ob die Aktion ausgeführt wurde.',
+  'projectFiles.actionUnconfirmedList': 'Die Liste zeigt, was jetzt vorhanden ist.',
   'projectFiles.finishEntryDraft':
     'Speichere oder verwirf deine Entwürfe hier, bevor du dieses Element umbenennst oder löschst.',
   'projectFiles.action-create-file': '{path} erstellt',
@@ -1371,6 +1372,8 @@ export default {
   'machines.confirmOrder':
     'In dieser Reihenfolge: {names}. Wenn einer fehlschlägt, werden die übrigen nicht aktualisiert.',
   'machines.confirmRestart': 'pi-web wird nach dem Update neu gestartet.',
+  'machines.confirmBackground':
+    'Programme, die pi im Hintergrund gestartet hat, werden möglicherweise ebenfalls beendet.',
   'machines.confirmSessions': 'Laufende Sitzungen, die auf {name} beendet werden: {count}.',
   'machines.confirmTerminals': 'Offene Terminals, die auf {name} beendet werden: {count}.',
   'machines.confirmNoService':

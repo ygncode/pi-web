@@ -443,7 +443,8 @@ export default {
   'projectFiles.actionUnsupported': 'ប្រព័ន្ធឯកសារនេះមិនគាំទ្រសកម្មភាពនេះដោយសុវត្ថិភាពទេ។',
   'projectFiles.actionsOff': 'ការកែសម្រួលក្នុង «ឯកសារ» ត្រូវបានបិទនៅលើម៉ាស៊ីននេះ។',
   'projectFiles.actionUnconfirmed':
-    'មិនបានទទួលចម្លើយច្បាស់លាស់ទេ ដូច្នេះមិនដឹងថាសកម្មភាពនោះត្រូវបានធ្វើរួចឬអត់ឡើយ។ បញ្ជីនេះបង្ហាញអ្វីដែលមាននៅទីនោះឥឡូវនេះ។',
+    'មិនបានទទួលចម្លើយច្បាស់លាស់ទេ ដូច្នេះមិនដឹងថាសកម្មភាពនោះត្រូវបានធ្វើរួច ឬអត់ឡើយ។',
+  'projectFiles.actionUnconfirmedList': 'បញ្ជីនេះបង្ហាញអ្វីដែលមាននៅទីនោះឥឡូវនេះ។',
   'projectFiles.finishEntryDraft':
     'សូមរក្សាទុក ឬបោះបង់សេចក្ដីព្រាងរបស់អ្នកនៅទីនេះ មុនពេលប្ដូរឈ្មោះ ឬលុបធាតុនេះ។',
   'projectFiles.action-create-file': 'បានបង្កើត {path}',
@@ -1335,6 +1336,7 @@ export default {
   'machines.confirmOrder':
     'តាមលំដាប់នេះ៖ {names}។ ប្រសិនបើម៉ាស៊ីនមួយបរាជ័យ ម៉ាស៊ីនដែលនៅសល់នឹងមិនត្រូវបានអាប់ដេតទេ។',
   'machines.confirmRestart': 'pi-web នឹងចាប់ផ្ដើមឡើងវិញបន្ទាប់ពីការអាប់ដេត។',
+  'machines.confirmBackground': 'កម្មវិធីដែល pi បានចាប់ផ្តើមនៅផ្ទៃខាងក្រោយ ក៏អាចនឹងត្រូវបញ្ចប់ដែរ។',
   'machines.confirmSessions': 'សម័យកំពុងដំណើរការដែលនឹងត្រូវបញ្ឈប់នៅលើ {name}៖ {count}។',
   'machines.confirmTerminals': 'ស្ថានីយបញ្ជាដែលកំពុងបើក ហើយនឹងត្រូវបញ្ចប់នៅលើ {name}៖ {count}។',
   'machines.confirmNoService':

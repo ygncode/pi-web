@@ -431,8 +431,8 @@ export default {
   'projectFiles.nameRefused': '“文件”中不允许使用此名称或路径。',
   'projectFiles.actionUnsupported': '此文件系统不支持安全地执行该操作。',
   'projectFiles.actionsOff': '此机器上已关闭“文件”中的编辑功能。',
-  'projectFiles.actionUnconfirmed':
-    '未收到明确的响应，因此无法确定该操作是否已完成。列表显示的是当前的实际内容。',
+  'projectFiles.actionUnconfirmed': '未收到明确的响应，因此无法确定该操作是否已完成。',
+  'projectFiles.actionUnconfirmedList': '列表显示的是当前的实际内容。',
   'projectFiles.finishEntryDraft': '重命名或删除此项目之前，请先保存或放弃此处的草稿。',
   'projectFiles.action-create-file': '已创建 {path}',
   'projectFiles.action-create-folder': '已创建 {path}',
@@ -1272,6 +1272,7 @@ export default {
   'machines.confirmUpdateAll': '更新这些机器上的 pi-web？',
   'machines.confirmOrder': '按以下顺序更新：{names}。如果其中一台失败，其余机器将不会更新。',
   'machines.confirmRestart': '更新后 pi-web 会重启。',
+  'machines.confirmBackground': '由 pi 在后台启动的程序也可能会终止。',
   'machines.confirmSessions': '{name} 上将被停止的运行中会话数：{count}。',
   'machines.confirmTerminals': '{name} 上将被结束的已打开终端：{count} 个。',
   'machines.confirmNoService':

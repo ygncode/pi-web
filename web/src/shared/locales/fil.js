@@ -453,7 +453,8 @@ export default {
     'Hindi ligtas na sinusuportahan ng filesystem na ito ang pagkilos.',
   'projectFiles.actionsOff': 'Naka-off ang pag-edit sa Mga File sa machine na ito.',
   'projectFiles.actionUnconfirmed':
-    'Walang malinaw na sagot na bumalik, kaya hindi alam kung nagawa iyon. Ipinapakita ng listahan kung ano ang naroon ngayon.',
+    'Walang malinaw na sagot na natanggap, kaya hindi alam kung nagawa iyon.',
+  'projectFiles.actionUnconfirmedList': 'Ipinapakita ng listahan kung ano ang naroon ngayon.',
   'projectFiles.finishEntryDraft':
     'I-save o i-discard ang iyong mga draft dito bago palitan ang pangalan ng item na ito o i-delete ito.',
   'projectFiles.action-create-file': 'Nagawa ang {path}',
@@ -1364,6 +1365,8 @@ export default {
   'machines.confirmOrder':
     'Sa ganitong pagkakasunod-sunod: {names}. Kapag may isang pumalya, hindi na ia-update ang iba pa.',
   'machines.confirmRestart': 'Magre-restart ang pi-web pagkatapos ng update.',
+  'machines.confirmBackground':
+    'Maaaring magsara rin ang mga program na sinimulan ng pi sa background.',
   'machines.confirmSessions': 'Mga tumatakbong session na ihihinto sa {name}: {count}.',
   'machines.confirmTerminals': 'Mga bukas na terminal na tatapusin sa {name}: {count}.',
   'machines.confirmNoService':

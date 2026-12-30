@@ -449,7 +449,8 @@ export default {
     'Sistem file ini tidak mendukung tindakan tersebut secara aman.',
   'projectFiles.actionsOff': 'Pengeditan di File dinonaktifkan di mesin ini.',
   'projectFiles.actionUnconfirmed':
-    'Tidak ada jawaban yang jelas, jadi tidak diketahui apakah tindakan itu sudah dilakukan. Daftar ini menampilkan apa yang ada sekarang.',
+    'Tidak ada jawaban yang jelas, jadi tidak diketahui apakah tindakan itu sudah dilakukan.',
+  'projectFiles.actionUnconfirmedList': 'Daftar ini menampilkan apa yang ada saat ini.',
   'projectFiles.finishEntryDraft':
     'Simpan atau buang draf Anda di sini sebelum mengganti nama atau menghapus item ini.',
   'projectFiles.action-create-file': '{path} dibuat',
@@ -1353,6 +1354,8 @@ export default {
   'machines.confirmOrder':
     'Dengan urutan ini: {names}. Jika salah satu gagal, sisanya tidak diperbarui.',
   'machines.confirmRestart': 'pi-web dimulai ulang setelah pembaruan.',
+  'machines.confirmBackground':
+    'Program yang dijalankan pi di latar belakang mungkin juga akan berhenti.',
   'machines.confirmSessions': 'Sesi berjalan yang akan dihentikan di {name}: {count}.',
   'machines.confirmTerminals': 'Terminal terbuka yang akan diakhiri di {name}: {count}.',
   'machines.confirmNoService':

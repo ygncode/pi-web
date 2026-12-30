@@ -447,7 +447,8 @@ export default {
   'projectFiles.actionUnsupported': 'Hệ thống tệp này không hỗ trợ thao tác một cách an toàn.',
   'projectFiles.actionsOff': 'Tính năng chỉnh sửa trong Tệp đang tắt trên máy này.',
   'projectFiles.actionUnconfirmed':
-    'Không nhận được phản hồi rõ ràng nên không biết thao tác đó đã được thực hiện hay chưa. Danh sách hiển thị những gì hiện có.',
+    'Không nhận được phản hồi rõ ràng nên không biết thao tác đó đã được thực hiện hay chưa.',
+  'projectFiles.actionUnconfirmedList': 'Danh sách cho thấy những gì hiện đang có ở đó.',
   'projectFiles.finishEntryDraft':
     'Hãy lưu hoặc hủy các bản nháp của bạn tại đây trước khi đổi tên hoặc xóa mục này.',
   'projectFiles.action-create-file': 'Đã tạo {path}',
@@ -1341,6 +1342,8 @@ export default {
   'machines.confirmOrder':
     'Theo thứ tự: {names}. Nếu một máy thất bại, các máy còn lại sẽ không được cập nhật.',
   'machines.confirmRestart': 'pi-web sẽ khởi động lại sau khi cập nhật.',
+  'machines.confirmBackground':
+    'Các chương trình mà pi đã khởi chạy trong nền cũng có thể bị dừng theo.',
   'machines.confirmSessions': 'Số phiên đang chạy sẽ bị dừng trên {name}: {count}.',
   'machines.confirmTerminals': 'Số terminal đang mở sẽ bị kết thúc trên {name}: {count}.',
   'machines.confirmNoService':
