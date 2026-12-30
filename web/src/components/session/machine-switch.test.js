@@ -660,8 +660,8 @@ describe('live updates', () => {
     await settle();
     expect(urls(sent('/api/session', 'GET'))).toEqual([
       `/api/session?id=${sessionId}&from=1&count=0`,
-      `/api/session?id=${sessionId}&since=1&hash=h`,
-      `/api/session?id=${sessionId}`,
+      `/api/session?id=${sessionId}&since=1&hash=h&images=later`,
+      `/api/session?id=${sessionId}&images=later`,
     ]);
     window.dispatchEvent(new Event('online'));
     expect(urls(sources)).toEqual([`/events?id=${sessionId}`, `/events?id=${sessionId}`]);
