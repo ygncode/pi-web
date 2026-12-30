@@ -1160,11 +1160,12 @@ export default {
   'thisPiWeb.noTokenHint':
     "Gumagana lang ang pi-web sa computer na ito hangga't hindi ka nagtatakda nito. Hindi ito mabubuksan ng iba mo pang device.",
   'thisPiWeb.setToken': 'Paano ito gamitin sa ibang device',
-  'thisPiWeb.website': 'Nakakonekta sa {website}',
-  'thisPiWeb.websiteUnusable': 'Hindi magamit ang koneksyon sa website',
+  'thisPiWeb.website': 'Naka-set up para sa {website}',
+  'thisPiWeb.websiteUnusable': 'Hindi magamit ang key para sa website',
   'thisPiWeb.websiteHint':
-    'Sinumang makakagamit ng account doon ay makakapagpatakbo ng mga command sa computer na ito. Para tapusin ang koneksyon, patakbuhin ito sa isang terminal dito:',
-  'thisPiWeb.noWebsite': 'Hindi nakakonekta sa isang website',
+    'Sinumang makakagamit ng account doon ay makakapagpatakbo ng mga command sa computer na ito. Para ihinto ito, patakbuhin ito sa isang terminal dito:',
+  'thisPiWeb.websiteUnusableHint': 'Para makita kung bakit, patakbuhin ito sa isang terminal dito:',
+  'thisPiWeb.noWebsite': 'Hindi naka-set up para sa isang website',
   'thisPiWeb.noWebsiteHint':
     'Sa app.piremotecontrol.com, magagamit mo ang computer na ito mula sa anumang browser, nang walang Tailscale.',
   'thisPiWeb.howToConnect': 'Paano ito ikonekta',

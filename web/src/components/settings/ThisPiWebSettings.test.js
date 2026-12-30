@@ -16,7 +16,7 @@ it('says that only this computer can use it without a token', async () => {
   const text = await open({ name: 'mini', token: false, website: null });
   expect(text).toContain('mini');
   expect(text).toContain('No access token is set');
-  expect(text).toContain('Not connected to a website');
+  expect(text).toContain('Not set up for a website');
   expect(commands()).toEqual([]);
 });
 
@@ -25,18 +25,18 @@ it('shows the commands for the token and for ending the connection', async () =>
   const text = await open({
     name: 'mini',
     token: true,
-    website: { host: 'app.piremotecontrol.com', disconnect },
+    website: { host: 'app.piremotecontrol.com', status: 'x', disconnect },
   });
-  expect(text).toContain('Connected to app.piremotecontrol.com');
+  expect(text).toContain('Set up for app.piremotecontrol.com');
   expect(commands()).toEqual(['/pi-web token', disconnect]);
 });
 
-it('says why a connection cannot be used', async () => {
+it('shows how to find out why a key cannot be used', async () => {
   const text = await open({
     name: 'mini',
     token: true,
-    website: { host: '', error: 'remote.json is not valid JSON', disconnect: 'x' },
+    website: { host: '', status: '/opt/pi-web remote status', disconnect: 'x' },
   });
   expect(text).toContain('cannot be used');
-  expect(text).toContain('not valid JSON');
+  expect(commands()).toEqual(['/pi-web token', '/opt/pi-web remote status']);
 });

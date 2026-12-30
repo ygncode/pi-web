@@ -92,6 +92,14 @@ it('goes to the sign-in page after signing out, and when this browser is signed 
   await waitFor(() => expect(leave).toHaveBeenCalledWith('/signin'));
 });
 
+it('leaves when this browser was signed out from elsewhere meanwhile', async () => {
+  answers['DELETE /api/account/sessions?id=a'] = () => jsonResponse({ error: 'unauthorized' }, 401);
+  await open();
+  await fireEvent.click(button('a'));
+  await waitFor(() => expect(leave).toHaveBeenCalledWith('/signin'));
+  expect(document.querySelector('[role="status"]').textContent).toBe('');
+});
+
 it('stays when signing out failed, and offers to load again', async () => {
   answers['POST /auth/signout'] = () => jsonResponse({}, 500);
   await open();

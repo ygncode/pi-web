@@ -1147,11 +1147,13 @@ export default {
   'thisPiWeb.noTokenHint':
     'pi-web hanya berfungsi di komputer ini sampai Anda mengatur token akses. Perangkat Anda yang lain tidak dapat membukanya.',
   'thisPiWeb.setToken': 'Cara menggunakannya di perangkat lain',
-  'thisPiWeb.website': 'Terhubung ke {website}',
-  'thisPiWeb.websiteUnusable': 'Koneksi ke situs web tidak dapat digunakan',
+  'thisPiWeb.website': 'Sudah disiapkan untuk {website}',
+  'thisPiWeb.websiteUnusable': 'Kunci untuk situs web tidak dapat digunakan',
   'thisPiWeb.websiteHint':
-    'Siapa pun yang dapat menggunakan akun di sana dapat menjalankan perintah di komputer ini. Untuk mengakhiri koneksi, jalankan ini di terminal komputer ini:',
-  'thisPiWeb.noWebsite': 'Tidak terhubung ke situs web',
+    'Siapa pun yang dapat menggunakan akun di sana dapat menjalankan perintah di komputer ini. Untuk mengakhirinya, jalankan ini di terminal di komputer ini:',
+  'thisPiWeb.websiteUnusableHint':
+    'Untuk melihat penyebabnya, jalankan ini di terminal di komputer ini:',
+  'thisPiWeb.noWebsite': 'Belum disiapkan untuk situs web',
   'thisPiWeb.noWebsiteHint':
     'Dengan app.piremotecontrol.com, Anda dapat menggunakan komputer ini dari browser mana pun, tanpa Tailscale.',
   'thisPiWeb.howToConnect': 'Cara menghubungkannya',

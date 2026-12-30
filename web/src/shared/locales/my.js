@@ -1159,11 +1159,13 @@ export default {
   'thisPiWeb.noTokenHint':
     'Access token မသတ်မှတ်မချင်း pi-web သည် ဤကွန်ပျူတာတွင်သာ အလုပ်လုပ်သည်။ သင့်အခြားစက်များမှ ဖွင့်၍မရပါ။',
   'thisPiWeb.setToken': 'အခြားစက်များတွင် အသုံးပြုနည်း',
-  'thisPiWeb.website': '{website} နှင့် ချိတ်ဆက်ထားသည်',
-  'thisPiWeb.websiteUnusable': 'ဝဘ်ဆိုက်နှင့် ချိတ်ဆက်မှုကို အသုံးပြု၍မရပါ',
+  'thisPiWeb.website': '{website} အတွက် စနစ်ထည့်သွင်းထားသည်',
+  'thisPiWeb.websiteUnusable': 'ဝဘ်ဆိုက်အတွက် key ကို အသုံးပြု၍မရပါ',
   'thisPiWeb.websiteHint':
-    'ထိုဝဘ်ဆိုက်ရှိ အကောင့်ကို အသုံးပြုနိုင်သူ မည်သူမဆို ဤကွန်ပျူတာတွင် command များ run နိုင်သည်။ ချိတ်ဆက်မှုကို အဆုံးသတ်ရန် ဤကွန်ပျူတာရှိ terminal တွင် ဤ command ကို run ပါ-',
-  'thisPiWeb.noWebsite': 'ဝဘ်ဆိုက်နှင့် ချိတ်ဆက်မထားပါ',
+    'ထိုဝဘ်ဆိုက်ရှိ အကောင့်ကို အသုံးပြုနိုင်သူ မည်သူမဆို ဤကွန်ပျူတာတွင် command များ run နိုင်သည်။ ၎င်းကို ရပ်ဆိုင်းရန် ဤကွန်ပျူတာရှိ terminal တွင် ဤသို့ run ပါ-',
+  'thisPiWeb.websiteUnusableHint':
+    'အကြောင်းရင်းကို ကြည့်ရန် ဤကွန်ပျူတာရှိ terminal တွင် ဤသို့ run ပါ-',
+  'thisPiWeb.noWebsite': 'ဝဘ်ဆိုက်အတွက် စနစ်ထည့်သွင်းမထားပါ',
   'thisPiWeb.noWebsiteHint':
     'app.piremotecontrol.com ဖြင့် ဤကွန်ပျူတာကို Tailscale မလိုဘဲ မည်သည့် browser မှမဆို အသုံးပြုနိုင်သည်။',
   'thisPiWeb.howToConnect': 'ချိတ်ဆက်နည်း',

@@ -1126,11 +1126,12 @@ export default {
   'thisPiWeb.noTokenHint':
     'pi-web works only on this computer until you set one. Your other devices cannot open it.',
   'thisPiWeb.setToken': 'How to use it on other devices',
-  'thisPiWeb.website': 'Connected to {website}',
-  'thisPiWeb.websiteUnusable': 'The connection to the website cannot be used',
+  'thisPiWeb.website': 'Set up for {website}',
+  'thisPiWeb.websiteUnusable': 'The key for the website cannot be used',
   'thisPiWeb.websiteHint':
-    'Whoever can use the account there can run commands on this computer. To end the connection, run this in a terminal here:',
-  'thisPiWeb.noWebsite': 'Not connected to a website',
+    'Whoever can use the account there can run commands on this computer. To end this, run this in a terminal here:',
+  'thisPiWeb.websiteUnusableHint': 'To see why, run this in a terminal here:',
+  'thisPiWeb.noWebsite': 'Not set up for a website',
   'thisPiWeb.noWebsiteHint':
     'With app.piremotecontrol.com you can use this computer from any browser, without Tailscale.',
   'thisPiWeb.howToConnect': 'How to connect it',

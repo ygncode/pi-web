@@ -1078,11 +1078,12 @@ export default {
   'thisPiWeb.noTokenHint':
     '在你设置访问令牌之前，pi-web 只能在这台电脑上使用，你的其他设备无法打开它。',
   'thisPiWeb.setToken': '如何在其他设备上使用',
-  'thisPiWeb.website': '已连接到 {website}',
-  'thisPiWeb.websiteUnusable': '与网站的连接无法使用',
+  'thisPiWeb.website': '已设置用于 {website}',
+  'thisPiWeb.websiteUnusable': '用于该网站的密钥无法使用',
   'thisPiWeb.websiteHint':
-    '任何能使用该网站账户的人都能在这台电脑上运行命令。要断开连接，请在这台电脑的终端中运行：',
-  'thisPiWeb.noWebsite': '未连接到网站',
+    '任何能使用该网站上账户的人都能在这台电脑上运行命令。要终止此权限，请在这台电脑的终端中运行：',
+  'thisPiWeb.websiteUnusableHint': '要查看原因，请在这台电脑的终端中运行：',
+  'thisPiWeb.noWebsite': '未设置用于任何网站',
   'thisPiWeb.noWebsiteHint':
     '通过 app.piremotecontrol.com，你可以在任何浏览器中使用这台电脑，无需 Tailscale。',
   'thisPiWeb.howToConnect': '如何连接',

@@ -88,15 +88,18 @@
               ? t('thisPiWeb.website', { website: info.website.host })
               : t('thisPiWeb.websiteUnusable')}</span
           >
-          {#if info.website.error}<span class="hint">{info.website.error}</span>{/if}
-          <span class="hint">{t('thisPiWeb.websiteHint')}</span>
+          <span class="hint"
+            >{info.website.host
+              ? t('thisPiWeb.websiteHint')
+              : t('thisPiWeb.websiteUnusableHint')}</span
+          >
         {:else}
           <span class="name">{t('thisPiWeb.noWebsite')}</span>
           <span class="hint">{t('thisPiWeb.noWebsiteHint')}</span>
         {/if}
       </div>
       {#if info.website}
-        {@render commandLine(info.website.disconnect)}
+        {@render commandLine(info.website.host ? info.website.disconnect : info.website.status)}
       {:else}
         <div class="settings-control">
           <a

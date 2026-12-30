@@ -1137,11 +1137,12 @@ export default {
   'thisPiWeb.noTokenHint':
     'pi-web chỉ hoạt động trên máy tính này cho đến khi bạn đặt token. Các thiết bị khác của bạn không thể mở pi-web.',
   'thisPiWeb.setToken': 'Cách sử dụng trên thiết bị khác',
-  'thisPiWeb.website': 'Đã kết nối với {website}',
-  'thisPiWeb.websiteUnusable': 'Không thể sử dụng kết nối với trang web',
+  'thisPiWeb.website': 'Đã thiết lập cho {website}',
+  'thisPiWeb.websiteUnusable': 'Không thể sử dụng khóa dành cho trang web',
   'thisPiWeb.websiteHint':
-    'Bất kỳ ai dùng được tài khoản ở đó đều có thể chạy lệnh trên máy tính này. Để ngắt kết nối, hãy chạy lệnh này trong terminal tại đây:',
-  'thisPiWeb.noWebsite': 'Chưa kết nối với trang web',
+    'Bất kỳ ai dùng được tài khoản ở đó đều có thể chạy lệnh trên máy tính này. Để chấm dứt điều này, hãy chạy lệnh sau trong terminal tại đây:',
+  'thisPiWeb.websiteUnusableHint': 'Để xem lý do, hãy chạy lệnh sau trong terminal tại đây:',
+  'thisPiWeb.noWebsite': 'Chưa thiết lập cho trang web nào',
   'thisPiWeb.noWebsiteHint':
     'Với app.piremotecontrol.com, bạn có thể sử dụng máy tính này từ bất kỳ trình duyệt nào mà không cần Tailscale.',
   'thisPiWeb.howToConnect': 'Cách kết nối',

@@ -16,7 +16,7 @@ import (
 type thisPiWebAnswer struct {
 	Name    string
 	Token   bool
-	Website *struct{ Host, Disconnect, Error string }
+	Website *struct{ Host, Status, Disconnect string }
 }
 
 func askThisPiWeb(t *testing.T, s *Server, token string) (thisPiWebAnswer, string) {
@@ -59,7 +59,7 @@ func TestThisPiWebTellsNeitherTokenNorKey(t *testing.T) {
 		if err := os.Chmod(remote.ConfigPath(s.agentDir), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		if answer, body := askThisPiWeb(t, s, hubToken); answer.Website == nil || answer.Website.Error == "" || answer.Website.Host != "" {
+		if answer, body := askThisPiWeb(t, s, hubToken); answer.Website == nil || answer.Website.Host != "" || !strings.Contains(answer.Website.Status, "remote status") || strings.Contains(body, "chmod") {
 			t.Errorf("a key that is not used: %s", body)
 		}
 	}

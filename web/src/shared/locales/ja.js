@@ -1147,11 +1147,13 @@ export default {
   'thisPiWeb.noTokenHint':
     '設定するまで、pi-web はこのコンピューターでのみ動作します。他のデバイスからは開けません。',
   'thisPiWeb.setToken': '他のデバイスで使う方法',
-  'thisPiWeb.website': '{website} に接続済み',
-  'thisPiWeb.websiteUnusable': 'ウェブサイトへの接続を使用できません',
+  'thisPiWeb.website': '{website} 用に設定されています',
+  'thisPiWeb.websiteUnusable': 'ウェブサイト用のキーを使用できません',
   'thisPiWeb.websiteHint':
-    '接続先のアカウントを使える人は誰でも、このコンピューター上でコマンドを実行できます。接続を終了するには、このコンピューターのターミナルで次を実行してください:',
-  'thisPiWeb.noWebsite': 'ウェブサイトに接続されていません',
+    'そのサイトのアカウントを使える人は誰でも、このコンピューター上でコマンドを実行できます。これを終了するには、このコンピューターのターミナルで次を実行してください:',
+  'thisPiWeb.websiteUnusableHint':
+    '理由を確認するには、このコンピューターのターミナルで次を実行してください:',
+  'thisPiWeb.noWebsite': 'ウェブサイト用に設定されていません',
   'thisPiWeb.noWebsiteHint':
     'app.piremotecontrol.com を使うと、Tailscale なしで、どのブラウザーからでもこのコンピューターを利用できます。',
   'thisPiWeb.howToConnect': '接続方法',
