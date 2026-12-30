@@ -94,9 +94,11 @@ On Windows, nobody has tried this yet.
 
 **The terminal is on by default for every connected computer, even one you connected before this update.** It opens a shell in the session folder with your user’s rights. Pi does not log it or apply its limits. Everything you type there, including passwords, passes through the website.
 
-After updating, turn off website terminals by running `pi-web remote terminal off` on the connected computer. Use the full path to the updated program if it is not on your path. On macOS and Linux, the pi package usually installs it at `~/.pi/agent/bin/pi-web`. This command is not available in beta.52 or beta.53.
+The website warns you the first time a terminal becomes available for a computer in that browser. Its command shows the usual pi package location on macOS and Linux, `~/.pi/agent/bin/pi-web`, not the path on your computer.
 
-The choice stays off after an update or if you reconnect using the same agent folder. It does not turn off terminals in your own pi-web. Turning off **Settings → Terminal** in that pi-web also turns off website terminals while the setting is off.
+After updating, run `pi-web remote terminal off` on the connected computer, using the full path to the updated program. An older copy may come first on your path. When pi-web connects with the terminal on, its log on that computer prints the exact command. `remote connect` also prints it before connecting. This command is not available in beta.52 or beta.53.
+
+Open website terminals end within a few seconds, even if pi-web cannot reach the website. The choice stays off after an update or if you reconnect using the same agent folder. It does not turn off terminals in your own pi-web. Turning off **Settings → Terminal** in that pi-web also turns off website terminals while the setting is off.
 
 Turning off website terminals does not stop someone with access to your account from running commands through chat. Computers you haven’t connected are unaffected.
 
