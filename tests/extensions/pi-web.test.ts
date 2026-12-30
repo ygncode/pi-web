@@ -331,6 +331,100 @@ describe('commands that open a page', () => {
   });
 });
 
+// ── which service ──────────────────────────────────────────────────
+describe('/pi-web start, stop and restart', () => {
+  const root = `${process.cwd()}/.tmp-test-service-${process.pid}`;
+  const [own, website] = ['pi-web.service', 'pi-remote-control.service'];
+  const [ownAgent, websiteAgent] = ['com.pi-web', 'com.piremotecontrol.pi-web'];
+  const platform = process.platform;
+
+  afterEach(() => {
+    Object.defineProperty(process, 'platform', { value: platform });
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+    rmSync(root, { recursive: true, force: true });
+  });
+
+  // `services` are those there are, with their process. 'us' is the pi-web of this agent folder.
+  async function run(os: string, args: string, services: Record<string, number | 'us'>, serving = true) {
+    Object.defineProperty(process, 'platform', { value: os });
+    mkdirSync(`${root}/pi-web`, { recursive: true });
+    mkdirSync(`${root}/Library/LaunchAgents`, { recursive: true });
+    if (serving) writeFileSync(`${root}/pi-web/pi-web-state.json`, JSON.stringify({ pid: process.pid, host: '127.0.0.1', port: '1' }));
+    if (os === 'darwin') for (const name of Object.keys(services)) writeFileSync(`${root}/Library/LaunchAgents/${name}.plist`, '');
+    vi.stubEnv('HOME', root);
+    vi.stubEnv('PI_CODING_AGENT_DIR', root);
+    let healthy = args !== 'start';
+    vi.stubGlobal('fetch', vi.fn(async () => {
+      if (!healthy) throw new Error('refused');
+      return new Response('', { status: 401 });
+    }));
+    const pidOf = (name: string) => (services[name] === 'us' ? process.pid : (services[name] ?? 0));
+    const changes: string[] = [];
+    const commands: Record<string, any> = {};
+    piWebExtension({
+      exec: vi.fn(async (cmd: string, argv: string[]) => {
+        if (cmd === 'systemctl' && argv[1] === 'show')
+          return { stdout: `MainPID=${pidOf(argv[2])}\nLoadState=${argv[2] in services ? 'loaded' : 'not-found'}\n`, stderr: '', code: 0 };
+        if (cmd === 'launchctl') return { stdout: pidOf(argv[1]) ? `{\n\t"PID" = ${pidOf(argv[1])};\n};` : '', stderr: '', code: 0 };
+        if (cmd === 'systemctl' || cmd === 'sh') {
+          healthy = true;
+          changes.push(argv.join(' '));
+        }
+        return { stdout: '', stderr: '', code: 0 };
+      }),
+      on: vi.fn(),
+      registerFlag: vi.fn(),
+      registerCommand: (name: string, options: any) => (commands[name] = options),
+    } as any);
+    const notify = vi.fn();
+    await commands['pi-web'].handler(args, { hasUI: false, cwd: root, ui: { notify } });
+    return { changes, shown: notify.mock.calls.map(([text]) => text).join('\n') };
+  }
+
+  it.each([
+    ['only its own', { [own]: 'us' }, own],
+    ["only the website's", { [website]: 'us' }, website],
+    ["both, the website's runs it", { [own]: 0, [website]: 'us' }, website],
+    ['both, its own runs it', { [own]: 'us', [website]: 0 }, own],
+    ["neither is known to run it, the website's is there", { [website]: 0 }, website],
+    ['no service', {}, own],
+  ] as const)('Linux, %s', async (_name, services, expected) => {
+    expect((await run('linux', 'restart', services)).changes).toEqual([`--user restart ${expected}`]);
+    expect((await run('linux', 'stop', services)).changes).toEqual([`--user stop ${expected}`]);
+  });
+
+  it.each([
+    ["only the website's", { [website]: 0 }, website],
+    ['both', { [own]: 0, [website]: 0 }, own],
+  ] as const)('Linux, starts the one there is: %s', async (_name, services, expected) => {
+    expect((await run('linux', 'start', services, false)).changes).toEqual([`--user start ${expected}`]);
+  });
+
+  it('leaves the service of another pi-web alone', async () => {
+    const { changes, shown } = await run('linux', 'restart', { [own]: 1 });
+    expect(changes).toEqual([]);
+    expect(shown).toContain('runs another pi-web');
+  });
+
+  it.each([
+    [{ [ownAgent]: 'us' }, ownAgent, websiteAgent],
+    [{ [websiteAgent]: 'us' }, websiteAgent, ownAgent],
+  ] as const)('macOS, %o', async (services, expected, other) => {
+    const restarted = (await run('darwin', 'restart', services)).changes;
+    expect(restarted).toHaveLength(1);
+    expect(restarted[0]).toContain(`label=${expected}\n`);
+    const stopped = (await run('darwin', 'stop', services)).changes[0];
+    expect(stopped).toContain(`/${expected}"`);
+    expect(restarted[0] + stopped).not.toContain(other);
+    rmSync(root, { recursive: true, force: true });
+    const started = (await run('darwin', 'start', { [expected]: 0 }, false)).changes[0];
+    expect(started).toContain(`${expected}.plist`);
+    expect(started).not.toContain(other);
+  });
+});
+
 // ── uninstall ──────────────────────────────────────────────────────
 describe('/pi-web uninstall', () => {
   const root = `${process.cwd()}/.tmp-test-uninstall-${process.pid}`;
