@@ -91,6 +91,7 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 	}
 	chatReq, err = s.addCopy(sessionID, sessionPath, chatReq)
 	if err != nil {
+		fmt.Fprintf(os.Stderr, "message for %s could not be saved: %v\n", sessionID, err)
 		writeJSONError(w, http.StatusInternalServerError, "the message could not be saved: "+err.Error())
 		return
 	}
