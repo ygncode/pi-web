@@ -1284,6 +1284,7 @@ export default {
   'machines.confirmOrder':
     'តាមលំដាប់នេះ៖ {names}។ ប្រសិនបើម៉ាស៊ីនមួយបរាជ័យ ម៉ាស៊ីនដែលនៅសល់នឹងមិនត្រូវបានអាប់ដេតទេ។',
   'machines.confirmRestart': 'pi-web នឹងចាប់ផ្ដើមឡើងវិញបន្ទាប់ពីការអាប់ដេត។',
+  'machines.confirmBackground': 'កម្មវិធីដែល pi បានចាប់ផ្តើមនៅផ្ទៃខាងក្រោយ ក៏អាចនឹងត្រូវបញ្ចប់ដែរ។',
   'machines.confirmSessions': 'សម័យកំពុងដំណើរការដែលនឹងត្រូវបញ្ឈប់នៅលើ {name}៖ {count}។',
   'machines.confirmTerminals': 'ស្ថានីយបញ្ជាដែលកំពុងបើក ហើយនឹងត្រូវបញ្ចប់នៅលើ {name}៖ {count}។',
   'machines.confirmNoService':
