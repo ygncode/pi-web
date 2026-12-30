@@ -87,9 +87,8 @@ test.describe("persistent session sidebar", () => {
     const otherProject = list.locator(".sidebar-project-heading", { hasText: "demo-project" });
     await otherProject.click();
     await expect(otherProject).toHaveAttribute("aria-expanded", "true");
-    await list.evaluate((el) => (el.scrollTop = 40));
-    // The click below would do this too, and move the list by itself.
-    await rowB.scrollIntoViewIfNeeded();
+    // Only so far that row B stays in view: else the click below scrolls the list.
+    await list.evaluate((el) => (el.scrollTop = 20));
     const scrollTop = await list.evaluate((el) => el.scrollTop);
     expect(scrollTop).toBeGreaterThan(0);
 
