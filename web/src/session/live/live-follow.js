@@ -31,6 +31,9 @@ export function createFollowScrollController({
   let wantsNewest = false;
   // The page scrolls by itself too, for example when it opens.
   let userActed = false;
+  // The page glides to a new message, and the next one can land meanwhile. Until the
+  // user scrolls up or touches the page, that is following, not being away from the end.
+  let isGoingToEnd = false;
   let followBtn = null;
   let pendingCount = 0;
   let forcePreviewFollowUntil = 0;
@@ -48,6 +51,7 @@ export function createFollowScrollController({
     if (!held) userActed = false;
     held = true;
     following = false;
+    isGoingToEnd = false;
   }
   function isHeld() {
     if (!endsAtOlderMessage()) wantsNewest = false;
@@ -68,6 +72,7 @@ export function createFollowScrollController({
       requestAnimationFrameImpl,
       onClick: () => {
         goToNewest();
+        isGoingToEnd = true;
         scrollToBottom(true, scrollImpls);
         hideFollowButton();
       },
@@ -112,6 +117,7 @@ export function createFollowScrollController({
       if (scrollingKeys.indexOf(e.key) === -1) return;
     }
     forcePreviewFollowUntil = 0;
+    isGoingToEnd = false;
     // A press or a turn of the wheel at an older message is not a wish to leave it.
     if (isHeld()) {
       userActed = true;
@@ -137,7 +143,8 @@ export function createFollowScrollController({
       if (!userActed || !scrolledDown || endsAtOlderMessage()) return;
       held = false;
     }
-    following = atBottom;
+    if (atBottom || scrolledUp) isGoingToEnd = false;
+    following = atBottom || isGoingToEnd;
     if (scrolledUp && !atBottom) {
       // User manually scrolled up and away from the bottom; release the forced
       // follow so they can read previous messages without being yanked back
@@ -163,6 +170,7 @@ export function createFollowScrollController({
     const timesLeftBefore = timesLeftBottom;
     const scroll = () => {
       if (disposed || timesLeftBottom !== timesLeftBefore) return;
+      isGoingToEnd = Boolean(smooth);
       scrollElementAboveComposer(target, !!smooth, scrollImpls);
     };
     requestAnimationFrameImpl(() => {

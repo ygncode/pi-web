@@ -287,4 +287,47 @@ describe('createFollowScrollController', () => {
       expect(follows(page)).toBe(true);
     });
   });
+
+  describe('while the page glides to a new message', () => {
+    // The end is at 1000.
+    function gliding() {
+      const page = setup();
+      page.windowImpl.scrollY = 700;
+      page.controller.scrollAfterLayout(true);
+      const scroll = (top) => {
+        page.windowImpl.scrollY = top;
+        page.fire('scroll');
+      };
+      scroll(750);
+      return { ...page, scroll };
+    }
+
+    it('still follows, and shows no button', () => {
+      const { controller, documentImpl } = gliding();
+      expect(controller.isFollowing()).toBe(true);
+      expect(documentImpl.querySelector('.follow-button')).toBeNull();
+    });
+
+    it('ends with a scroll up, by whatever', () => {
+      const { controller, scroll } = gliding();
+      scroll(740);
+      expect(controller.isFollowing()).toBe(false);
+      scroll(745);
+      expect(controller.isFollowing()).toBe(false);
+    });
+
+    it.each(['wheel', 'touchmove'])('ends with %s, also down', (type) => {
+      const { controller, fire, scroll } = gliding();
+      fire(type);
+      scroll(760);
+      expect(controller.isFollowing()).toBe(false);
+    });
+
+    it('is over at the end: a later jump leaves it', () => {
+      const { controller, scroll } = gliding();
+      scroll(1000);
+      scroll(300);
+      expect(controller.isFollowing()).toBe(false);
+    });
+  });
 });
