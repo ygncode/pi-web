@@ -1,6 +1,7 @@
 import { getJSON, postJSON } from '../shared/api.js';
 import { t } from '../shared/i18n.js';
 import { apiUrl } from '../shared/machine.js';
+import { nextSettingsChange } from '../shared/settings-change.js';
 import { reloadIfLanguageChanged } from '../shared/settings-live.js';
 import {
   configureSettingsSync,
@@ -54,8 +55,8 @@ export async function fetchMachineSettings(machineId, opts) {
 export async function saveMachineSetting(key, value, machineId, opts) {
   const data = await postJSON(
     apiUrl('/api/settings', machineId),
-    { settings: { [key]: value } },
-    opts,
+    { settings: { [key]: value }, change: nextSettingsChange() },
+    { keepalive: true, ...opts },
   );
   if (data?.settings?.[key] !== value) throw new Error('not persisted');
 }
