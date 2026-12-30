@@ -10,26 +10,56 @@ const MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 const MAX_DRAFTS = 50;
 
 const RESCUE_PREFIX = 'pi-web:draft-rescue:';
+// Browsers give localStorage about 5 MB, and base64 needs a third more.
+const MAX_RESCUED_IMAGE_BYTES = 3 * 1024 * 1024;
 
 let db = null;
 let opening = null;
-// Writes under way, the newest per key.
+// Writes under way, the newest per key, with the images of those before it.
 const unfinished = new Map();
+// A page that goes away rescues up to three times.
+const base64Of = new WeakMap();
 
 /**
  * For a page that is going away. A write may not make it then, above all when the
  * database is still opening, so what is under way is put in localStorage, which
- * needs no time. The next page moves it to the database. Text and quotes only.
+ * needs no time. The next page moves it to the database.
  */
 export function rescueUnfinishedWrites() {
-  for (const [id, { draft, images }] of unfinished) {
-    try {
-      const rescued = { draft, imagesChanged: !!images };
-      localStorage.setItem(RESCUE_PREFIX + id, JSON.stringify(rescued));
-    } catch {
-      // Blocked or full.
+  // All texts first: an image must not take their room. Without its bytes, the next
+  // page may still find the image in the database.
+  for (const describe of [describeImage, describeWithBytes]) {
+    for (const [id, { draft, images }] of unfinished) {
+      if (describe === describeWithBytes && !images?.length) continue;
+      try {
+        const rescued = JSON.stringify({ draft, images: images?.map(describe) });
+        localStorage.setItem(RESCUE_PREFIX + id, rescued);
+      } catch {
+        // Blocked or full. What was there before stays.
+      }
     }
   }
+}
+
+const describeImage = ({ name, type, lastModified, bytes }) => ({
+  name,
+  type,
+  lastModified,
+  size: bytes.byteLength,
+});
+
+function describeWithBytes(image) {
+  const description = describeImage(image);
+  if (description.size > MAX_RESCUED_IMAGE_BYTES) return description;
+  if (!base64Of.has(image)) {
+    const bytes = new Uint8Array(image.bytes);
+    let binary = '';
+    for (let start = 0; start < bytes.length; start += 0x8000) {
+      binary += String.fromCharCode(...bytes.subarray(start, start + 0x8000));
+    }
+    base64Of.set(image, btoa(binary));
+  }
+  return { ...description, base64: base64Of.get(image) };
 }
 
 function dropRescued(id) {
@@ -40,28 +70,71 @@ function dropRescued(id) {
   }
 }
 
-function moveRescued() {
-  let ids = [];
+function readRescued() {
   try {
-    ids = Object.keys(localStorage)
+    return Object.keys(localStorage)
       .filter((key) => key.startsWith(RESCUE_PREFIX))
-      .map((key) => key.slice(RESCUE_PREFIX.length));
+      .flatMap((storageKey) => {
+        const id = storageKey.slice(RESCUE_PREFIX.length);
+        try {
+          return { id, key: JSON.parse(id), ...JSON.parse(localStorage.getItem(storageKey)) };
+        } catch {
+          // Damaged: of no use, and it must not keep the others from coming back.
+          dropRescued(id);
+          return [];
+        }
+      });
   } catch {
     // Blocked.
+    return [];
   }
-  if (!ids.length) return;
+}
+
+function moveRescued() {
+  const rescued = readRescued();
+  if (!rescued.length) return;
+  // Two transactions, so that the text is safe when there is no room for the images.
+  // Both start now, before anyone can read.
+  transact('readwrite', (drafts, images) => moveRescuedImages(rescued, images)).catch(() => {});
   transact('readwrite', (drafts, images) => {
-    for (const id of ids) {
-      const { draft, imagesChanged } = JSON.parse(localStorage.getItem(RESCUE_PREFIX + id));
-      const key = JSON.parse(id);
+    for (const { key, draft } of rescued) {
       if (draft) drafts.put(draft, key);
-      else drafts.delete(key);
-      if (!draft || imagesChanged) images.delete(key);
+      else {
+        drafts.delete(key);
+        images.delete(key);
+      }
     }
   }).then(
-    () => ids.forEach(dropRescued),
+    () => rescued.forEach(({ id }) => dropRescued(id)),
     () => {},
   );
+}
+
+// The write that was cut off may have been saved all the same, or the image may be
+// there under the key it had before the send. Then it needs no rescued bytes.
+function moveRescuedImages(rescued, images) {
+  const stored = [];
+  const find = ({ base64, ...wanted }) => {
+    const found = stored.find((image) =>
+      Object.entries(describeImage(image)).every(([field, value]) => wanted[field] === value),
+    );
+    if (found || !base64) return found;
+    const { name, type, lastModified } = wanted;
+    const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0)).buffer;
+    return { name, type, lastModified, bytes };
+  };
+  rescued.forEach(({ key }, position) => {
+    images.get(key).onsuccess = ({ target }) => {
+      stored.push(...(target.result || []));
+      if (position < rescued.length - 1) return;
+      for (const change of rescued) {
+        if (!change.images) continue;
+        const found = change.images.map(find).filter(Boolean);
+        if (found.length) images.put(found, change.key);
+        else images.delete(change.key);
+      }
+    };
+  });
 }
 
 function openDatabase() {
@@ -173,7 +246,14 @@ export function readDraft(key) {
  * database is open: a page that is going away gets no second chance.
  */
 export async function writeDrafts(changes) {
-  for (const change of changes) unfinished.set(JSON.stringify(change.key), change);
+  const underWay = changes.map((change) => {
+    const id = JSON.stringify(change.key);
+    const newest = change.draft
+      ? { draft: change.draft, images: change.images ?? unfinished.get(id)?.images }
+      : {};
+    unfinished.set(id, newest);
+    return { id, newest };
+  });
   const write = (withImages) => (drafts, images, done, transaction) => {
     for (const change of changes) {
       if (!change.draft) {
@@ -194,9 +274,8 @@ export async function writeDrafts(changes) {
     // Too large, most likely: the text matters more than the images.
     await transactOrReconnect('readwrite', write(false)).catch(() => {});
   }
-  for (const change of changes) {
-    const id = JSON.stringify(change.key);
-    if (unfinished.get(id) !== change) continue;
+  for (const { id, newest } of underWay) {
+    if (unfinished.get(id) !== newest) continue;
     unfinished.delete(id);
     dropRescued(id);
   }
