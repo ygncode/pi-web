@@ -728,6 +728,8 @@
       display: none;
     }
 
+    body.right-sidebar-resizing .right-sidebar { transition: none; }
+
     .right-sidebar-resizer {
       width: var(--sidebar-resizer-width);
       flex-shrink: 0;
