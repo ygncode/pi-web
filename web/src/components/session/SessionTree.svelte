@@ -252,7 +252,11 @@
           >{/each}
       </div>
     </div>
-    {#if model}<SessionTreeNodes {model} {onNavigate} {loadingId} />
+    {#if model?.isOutlineMissing}<div class="tree-container" id="tree-container">
+        <div class="outline-loading" role="status">{t('session.loadingEarlier')}</div>
+      </div>
+      <div class="tree-status" id="tree-status"><MachineSwitcher /></div>
+    {:else if model}<SessionTreeNodes {model} {onNavigate} {loadingId} />
       {#if loadError}<div class="tree-status" id="tree-load-error" role="alert">
           {t('session.outlineLoadFailed', { error: loadError })}
         </div>{/if}{:else}<div class="tree-container" id="tree-container"></div>

@@ -191,6 +191,8 @@ async function expectMatchesFreshLoad(page: Page, id: string) {
   });
   const fresh = await context.newPage();
   await open(fresh, id);
+  // A long session opens with its end; the totals come last, with the outline.
+  await expect(fresh.locator(".header-info")).not.toContainText("…");
   const want = await snapshot(fresh);
   await expect
     .poll(

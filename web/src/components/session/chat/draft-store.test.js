@@ -3,7 +3,7 @@ import { createComposerSendState } from './composer-send-state.js';
 
 // The device: outlives a window, as IndexedDB does. The real one is covered by
 // e2e/tests/drafts.spec.ts.
-const device = vi.hoisted(() => ({ drafts: new Map(), images: new Map() }));
+const device = vi.hoisted(() => ({ drafts: new Map(), images: new Map(), busy: null }));
 vi.mock('./draft-db.js', () => {
   const keys = () => [...device.drafts.keys()].map((key) => JSON.parse(key));
   return {
@@ -16,6 +16,7 @@ vi.mock('./draft-db.js', () => {
       return draft && { draft, images: device.images.get(JSON.stringify(key)) || [] };
     },
     writeDrafts: async (changes) => {
+      if (device.busy) await device.busy;
       for (const { key, draft, images } of changes) {
         const id = JSON.stringify(key);
         if (draft) device.drafts.set(id, draft);
@@ -335,6 +336,122 @@ describe('a message being sent', () => {
     await settle();
     expect(composer.text).toBe('hello');
     expect(storedTexts()).toEqual(['hello']);
+  });
+});
+
+describe('a message on a slow disk', () => {
+  let finishWriting;
+  beforeEach(() => {
+    device.busy = new Promise((resolve) => (finishWriting = resolve));
+  });
+  afterEach(() => (device.busy = null));
+
+  async function send(store) {
+    const composer = openComposer(store);
+    store.startSend(owner, { text: 'hello' }, { message: 'hello' });
+    composer.type('');
+    const goesOut = vi.fn();
+    void store.sendInTurn(owner, goesOut);
+    return goesOut;
+  }
+
+  it('goes out only once the device knows that it is being sent', async () => {
+    const goesOut = await send(await openWindow());
+    await settle();
+    expect(goesOut).not.toHaveBeenCalled();
+    finishWriting();
+    await settle();
+    expect(goesOut).toHaveBeenCalled();
+    expect([...device.drafts.values()]).toMatchObject([
+      { text: 'hello', sent: { message: 'hello' } },
+    ]);
+  });
+
+  it('goes out when its image was removed while it was read', async () => {
+    finishWriting();
+    const store = await openWindow();
+    const composer = openComposer(store);
+    composer.files = [file('a.png')];
+    composer.type('');
+    composer.files = [];
+    await expect(store.sendInTurn(owner, () => 'sent')).resolves.toBe('sent');
+    await settle();
+    expect(storedTexts()).toEqual([]);
+  });
+
+  it('goes out after a second when the storage does not answer', async () => {
+    const store = await openWindow();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const goesOut = await send(store);
+    await vi.advanceTimersByTimeAsync(999);
+    expect(goesOut).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(goesOut).toHaveBeenCalled();
+  });
+});
+
+describe('sends one after the other', () => {
+  const answerable = () => {
+    let answer;
+    const answered = new Promise((resolve) => (answer = resolve));
+    return { request: vi.fn(() => answered), answer };
+  };
+
+  it('leave in order, each after the answer to the one before', async () => {
+    const store = await openWindow();
+    const [one, two, three] = [answerable(), answerable(), answerable()];
+    const results = [one, two, three].map(({ request }) => store.sendInTurn(owner, request));
+    const other = answerable();
+    void store.sendInTurn({ machineId: '', sessionId: 'two' }, other.request);
+    await settle();
+    expect(other.request).toHaveBeenCalled();
+    expect(one.request).toHaveBeenCalled();
+    expect(two.request).not.toHaveBeenCalled();
+    one.answer('first');
+    await settle();
+    expect(two.request).toHaveBeenCalled();
+    expect(three.request).not.toHaveBeenCalled();
+    two.answer('second');
+    three.answer('third');
+    expect(await Promise.all(results)).toEqual(['first', 'second', 'third']);
+  });
+
+  it('do not wait longer than a second for an answer, and go on after a failure', async () => {
+    const store = await openWindow();
+    const failed = store.sendInTurn(owner, () => Promise.reject(new Error('lost')));
+    const next = answerable();
+    void store.sendInTurn(owner, next.request);
+    await expect(failed).rejects.toThrow('lost');
+    await settle();
+    expect(next.request).toHaveBeenCalled();
+
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const last = answerable();
+    void store.sendInTurn(owner, last.request);
+    await vi.advanceTimersByTimeAsync(999);
+    expect(last.request).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(last.request).toHaveBeenCalled();
+  });
+
+  it('are held back by Stop while they wait, except those for the queue', async () => {
+    const store = await openWindow();
+    const [left, held, queued] = [answerable(), answerable(), answerable()];
+    const leftResult = store.sendInTurn(owner, left.request);
+    const heldResult = store.sendInTurn(owner, held.request);
+    const outcome = expect(heldResult).rejects.toMatchObject({ isHeldBack: true });
+    void store.sendInTurn(owner, queued.request, { staysOnStop: true });
+    await settle();
+    store.holdBackSends(owner);
+    await outcome;
+    await settle();
+    // Not in front of the one that has left.
+    expect(queued.request).not.toHaveBeenCalled();
+    left.answer('answered');
+    expect(await leftResult).toBe('answered');
+    await settle();
+    expect(queued.request).toHaveBeenCalled();
+    expect(held.request).not.toHaveBeenCalled();
   });
 });
 

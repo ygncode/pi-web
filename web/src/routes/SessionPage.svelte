@@ -22,6 +22,7 @@
     restoreReadingPosition,
     watchReadingPosition,
   } from '../session/page/reading-position.js';
+  import { loadResultImages } from '../session/live/load-entries.js';
   import { startSessionPageRuntime } from '../session/page/session-page-runtime.js';
   import { setSessionModel } from '../session/session-context.js';
   import { resetSessionModals } from '../session/session-modals.svelte.js';
@@ -119,6 +120,14 @@
           sessionModel,
           contentRuntime,
           documentImpl: document,
+          loadImages: (entryId) =>
+            loadResultImages({
+              model: sessionModel,
+              sessionId,
+              machineId,
+              entryId,
+              fetchImpl: window.fetch.bind(window),
+            }),
           // Deleted elsewhere since this tab last showed it.
           onSessionGone: () => {
             if (!active) return;
@@ -168,6 +177,7 @@
             total: sessionModel.total,
             from: sessionModel.from,
             hash: sessionModel.hash,
+            precedingId: sessionModel.precedingId,
           }),
           name:
             (sessionTitle.machineId === machineId &&

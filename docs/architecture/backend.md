@@ -326,7 +326,7 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/` | GET | `handleIndex` | Render the SPA shell with the id of the most recently active session (`newestSessionID`); the browser opens that one or the session last used on the device. Without an id it shows the first-session onboarding |
 | `/session` | GET | `handleSession` | Render SPA shell for the session route |
 | `/settings` | GET | `handleSettingsPage` | Render SPA shell for the settings route |
-| `/api/session` | GET | `handleApiSession` | JSON session data (full, `paginate=1` tail plus `outline` stubs when cut, or `from`/`count` window; see [Large sessions](#large-sessions)). Entries omit `message.diagnostics` and content-block `thinkingSignature`/`textSignature`, which the browser never reads; the cached session and the stored file keep them |
+| `/api/session` | GET | `handleApiSession` | JSON session data (full, `paginate=1` tail plus `outline` stubs when cut, `outline=later` for the shorter opening reply, or `from`/`count` window; `images=later` leaves out pictures of tool results; see [Large sessions](#large-sessions)). Entries omit `message.diagnostics` and content-block `thinkingSignature`/`textSignature`, which the browser never reads; the cached session and the stored file keep them |
 | `/api/session/raw` | GET | `handleApiSessionRaw` | The stored session file byte-for-byte (`application/x-ndjson`, attachment) — the live "Download JSONL" |
 | `/api/sessions` | GET | `handleApiSessions` | JSON list of session summaries |
 | `/api/session-index` | GET | `handleApiSessionIndex` | Snapshot behind the live session lists: `{epoch, seq, sessions, projects, filterEnabled}` |
@@ -411,9 +411,28 @@ Sessions with more than `ui.LargeSessionThreshold` entries (default 200,
 `PI_WEB_LARGE_SESSION_THRESHOLD`) load only their last
 `ui.LargeSessionTailEntries` entries (default 150,
 `PI_WEB_LARGE_SESSION_TAIL_ENTRIES`) in full. This applies to
-`/api/session?paginate=1` and to the bootstrap embedded in the `/session` shell
-(`sessionBootstrap`), both through `paginatedEntries` in
+`/api/session?paginate=1`, through `paginatedEntries` in
 `internal/server/handlers.go`.
+
+The page itself opens with less: `paginate=1&outline=later` and the bootstrap embedded
+in the `/session` shell (`sessionBootstrap`) are the same reply, `openingResponse`. In
+a large session it has the last 40 entries, no outline, and `tailFrom`, where the
+tail above begins. The page then asks for the rest of the tail and for
+`outline=only`. All of it adds up to the `paginate=1` reply, which stays as it was
+for an older pi-web on another machine, `pi-web-ctl` and `message-delivery.js`.
+
+These follow-up requests carry `until=N&hash=H`: the page holds the file up to entry
+N, with that fingerprint. The server answers `{"reset": true}` when the file does not
+begin like that any more, so parts of two versions never end up in one conversation.
+
+Every reply with entries that begin after the first has `precedingId`: the entry in
+front of them, if a conversation began before it. The browser needs it to connect a
+resumed conversation (`stitchOrphanRoots`) while it has no outline.
+
+`images=later` replaces the data of pictures in tool results with `omitted: true` and
+their `width` and `height`. The browser fetches such an entry again without the
+parameter (`from=N&count=1`) when a picture is shown. Pictures in user messages, and
+pictures whose size cannot be read, are always sent.
 
 When that cut happens (`from > 0`) the response also carries `outline`: one stub
 per entry of the whole session, in file order (`len(outline) == total`), built by

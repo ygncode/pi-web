@@ -34,6 +34,9 @@ export function setupChatSubmission({
   // Finds out whether a message without an answer arrived, see message-delivery.js.
   trackDelivery = () => async () => false,
   startSendCommand = () => () => {},
+  // Makes a request once it may leave, and takes back those that wait, see draft-store.js.
+  sendInTurn = (request) => request(),
+  holdBackSends = () => {},
   // Takes back a draft that was not sent, also after this composer is gone.
   returnDraft = (draft) =>
     addDraftToComposer(draft, { textarea, attachments, autoResizeTextarea, updateSendEnabled }),
@@ -45,6 +48,7 @@ export function setupChatSubmission({
     cancelButton.addEventListener('click', async () => {
       cancelButton.disabled = true;
       setStatus('cancelling', 'running');
+      holdBackSends();
       try {
         const response = await chatApi.cancelChat(sessionId);
         const data = await response.json().catch(() => ({}));
@@ -93,7 +97,12 @@ export function setupChatSubmission({
         notify(t('composer.compactNoImages'));
         return false;
       }
-      return requestCompaction(compactCommand.customInstructions);
+      return sendInTurn(() => requestCompaction(compactCommand.customInstructions)).catch(
+        (error) => {
+          if (error.isHeldBack) return false;
+          throw error;
+        },
+      );
     }
     const body = new FormDataImpl();
     body.set('message', message);
@@ -117,7 +126,7 @@ export function setupChatSubmission({
     }
     let isRefused = false;
     try {
-      const response = await chatApi.sendChat(sessionId, body);
+      const response = await sendInTurn(() => chatApi.sendChat(sessionId, body));
       const data = await response.json();
       isRefused = isRefusal(response, data);
       if (reload && response.status === 409) {
@@ -147,17 +156,19 @@ export function setupChatSubmission({
       }
       return true;
     } catch (error) {
-      if (!isRefused && (await hasArrived())) {
+      const mayHaveArrived = !isRefused && !error.isHeldBack;
+      if (mayHaveArrived && (await hasArrived())) {
         void refreshWorkerStatus();
         return true;
       }
-      setStatus(error.message || String(error), 'error');
+      // Stop has a status of its own.
+      if (!error.isHeldBack) setStatus(error.message || String(error), 'error');
       if (showsAsSent && !disposed) {
         windowImpl.dispatchEvent(
           new CustomEventImpl('pi-chat-message-failed', { detail: { message, steer } }),
         );
       }
-      if (!isRefused) onNoAnswer();
+      if (mayHaveArrived) onNoAnswer();
       return false;
     } finally {
       delete sendButton.dataset.sending;
@@ -176,14 +187,16 @@ export function setupChatSubmission({
     }
   }
 
-  // 'started', 'refused', or 'unknown': the answer got lost, so it may have run.
+  // 'started', 'unknown' when the answer got lost, so that it may have run, or 'refused',
+  // also when Stop held it back.
   async function runCommand(command, id) {
     let response = null;
     let data = {};
     try {
-      response = await chatApi.runBash(sessionId, { ...command, id });
+      response = await sendInTurn(() => chatApi.runBash(sessionId, { ...command, id }));
       data = await response.json().catch(() => ({}));
-    } catch {
+    } catch (error) {
+      if (error.isHeldBack) return 'refused';
       // No answer.
     }
     const isAnswered = response && (response.ok || isRefusal(response, data));
