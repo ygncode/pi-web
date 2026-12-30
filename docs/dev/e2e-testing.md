@@ -175,6 +175,11 @@ The base fixture in `e2e/lib/test.ts` reads that file to set each test's
 `baseURL` and to expose `sessionsDir` to mutating specs. `global-teardown.ts`
 kills the server and removes the temp dir.
 
+Each run has one folder in the system's temp folder, `pi-web-e2e-run-<pid>-…`
+(`e2e/lib/run-folder.ts`). `TMPDIR` points there, so use `tmpdir()` in specs and never
+write `/tmp`: what tests, browsers and the stub leave there goes when the run ends, also
+after a failure or Ctrl-C. A killed run cannot do that; the next run removes its folder.
+
 ### Killing the browser
 
 `killableApp()` (`e2e/lib/killable-app.ts`) runs a browser of its own with a profile that
