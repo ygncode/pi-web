@@ -746,7 +746,7 @@ export default {
   'settings.piDefault': 'lalai pi sendiri',
   'settings.systemUsage': 'Tunjukkan penggunaan CPU dan memori',
   'settings.systemUsageHint':
-    'Di bawah kotak mesej, untuk mesin tempat sesi dijalankan. Dikemas kini setiap 2 saat.',
+    'Di bawah kotak mesej untuk mesin tempat sesi dijalankan, dan dalam palet carian serta menu mesin untuk setiap mesin. Dikemas kini setiap 2 saat.',
   'settings.touchFocus': 'Fokus pada kotak mesej di telefon dan tablet',
   'settings.touchFocusHint':
     'Meletakkan kursor di situ apabila anda membuka sesi. Papan kekunci kemudiannya mungkin menutupi sembang.',
@@ -1142,6 +1142,14 @@ export default {
   'machines.updateResult.not_started': 'Tidak dikemas kini kerana mesin sebelumnya gagal.',
   'machines.updateLost':
     'pi-web ini tidak kembali. Mulakannya pada mesinnya, kemudian muat semula halaman.',
+
+  // ── Notifications of the device ──
+  // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
+  // always 2 or more; {machine} is a computer's name.
+  'notification.responseOne': 'Respons sedia',
+  'notification.responseMany': '{count} respons sedia',
+  'notification.responseOnMachineOne': 'Respons sedia pada {machine}',
+  'notification.responseOnMachineMany': '{count} respons sedia pada {machine}',
 
   // ── Not found (404) ──
   'notFound.heading': 'Halaman ini telah hilang',

@@ -751,7 +751,7 @@ export default {
   'settings.piDefault': 'valor predeterminado de pi',
   'settings.systemUsage': 'Mostrar uso de CPU y memoria',
   'settings.systemUsageHint':
-    'Debajo del cuadro de mensaje, para la máquina en la que se ejecuta la sesión. Se actualiza cada 2 segundos.',
+    'Debajo del cuadro de mensaje para la máquina en la que se ejecuta la sesión, y en la paleta de búsqueda y el menú de máquinas para cada máquina. Se actualiza cada 2 segundos.',
   'settings.touchFocus': 'Enfocar el cuadro de mensaje en teléfonos y tabletas',
   'settings.touchFocusHint':
     'Coloca el cursor ahí cuando abres una sesión. El teclado puede entonces tapar el chat.',
@@ -1141,6 +1141,14 @@ export default {
     'La actualización se interrumpió porque este pi-web se detuvo. Busca actualizaciones para ver la versión de allí.',
   'machines.updateResult.not_started': 'No actualizado, porque falló una máquina anterior.',
   'machines.updateLost': 'Este pi-web no volvió. Inícialo en su máquina y luego recarga la página.',
+
+  // ── Notifications of the device ──
+  // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
+  // always 2 or more; {machine} is a computer's name.
+  'notification.responseOne': 'Respuesta lista',
+  'notification.responseMany': '{count} respuestas listas',
+  'notification.responseOnMachineOne': 'Respuesta lista en {machine}',
+  'notification.responseOnMachineMany': '{count} respuestas listas en {machine}',
 
   // ── Not found (404) ──
   'notFound.heading': 'Esta página se perdió',

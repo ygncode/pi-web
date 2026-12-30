@@ -758,7 +758,7 @@ export default {
   'settings.piDefault': 'Eigener Standard von pi',
   'settings.systemUsage': 'CPU- und Speicherauslastung anzeigen',
   'settings.systemUsageHint':
-    'Unter dem Nachrichtenfeld, für den Rechner, auf dem die Sitzung läuft. Wird alle 2 Sekunden aktualisiert.',
+    'Unter dem Nachrichtenfeld für den Rechner, auf dem die Sitzung läuft, sowie in der Suchpalette und im Rechnermenü für jeden Rechner. Wird alle 2 Sekunden aktualisiert.',
   'settings.touchFocus': 'Nachrichtenfeld auf Smartphones und Tablets fokussieren',
   'settings.touchFocusHint':
     'Setzt den Cursor dorthin, wenn du eine Sitzung öffnest. Die Tastatur kann dann den Chat verdecken.',
@@ -1158,6 +1158,14 @@ export default {
     'Nicht aktualisiert, weil ein vorheriger Rechner fehlgeschlagen ist.',
   'machines.updateLost':
     'Dieses pi-web ist nicht zurückgekehrt. Starte es auf seinem Rechner und lade dann die Seite neu.',
+
+  // ── Notifications of the device ──
+  // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
+  // always 2 or more; {machine} is a computer's name.
+  'notification.responseOne': 'Antwort bereit',
+  'notification.responseMany': '{count} Antworten bereit',
+  'notification.responseOnMachineOne': 'Antwort bereit auf {machine}',
+  'notification.responseOnMachineMany': '{count} Antworten bereit auf {machine}',
 
   // ── Not found (404) ──
   'notFound.heading': 'Diese Seite ist verschwunden',

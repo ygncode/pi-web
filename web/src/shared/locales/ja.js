@@ -748,7 +748,7 @@ export default {
   'settings.piDefault': 'pi 自体のデフォルト',
   'settings.systemUsage': 'CPU とメモリの使用状況を表示',
   'settings.systemUsageHint':
-    'セッションを実行しているマシンの使用状況を、メッセージ入力欄の下に表示します。2 秒ごとに更新されます。',
+    'セッションが動作しているマシンの情報はメッセージ欄の下に、各マシンの情報は検索パレットとマシンメニューに表示されます。2 秒ごとに更新されます。',
   'settings.touchFocus': 'スマートフォンとタブレットでメッセージ入力欄にフォーカスする',
   'settings.touchFocusHint':
     'セッションを開いたときに、カーソルをメッセージ入力欄に置きます。その際、キーボードでチャットが隠れることがあります。',
@@ -1141,6 +1141,14 @@ export default {
   'machines.updateResult.not_started': '先のマシンで失敗したため、アップデートされませんでした。',
   'machines.updateLost':
     'この pi-web が復帰しませんでした。そのマシンで起動してから、ページを再読み込みしてください。',
+
+  // ── Notifications of the device ──
+  // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
+  // always 2 or more; {machine} is a computer's name.
+  'notification.responseOne': '応答が完了しました',
+  'notification.responseMany': '{count} 件の応答が完了しました',
+  'notification.responseOnMachineOne': '{machine} で応答が完了しました',
+  'notification.responseOnMachineMany': '{machine} で {count} 件の応答が完了しました',
 
   // ── Not found (404) ──
   'notFound.heading': 'このページは迷子になりました',

@@ -755,7 +755,7 @@ export default {
   'settings.piDefault': 'pi ၏ ကိုယ်ပိုင် မူလသတ်မှတ်ချက်',
   'settings.systemUsage': 'CPU နှင့် memory အသုံးပြုမှုကို ပြရန်',
   'settings.systemUsageHint':
-    'စက်ရှင် လည်ပတ်နေသော စက်၏ အသုံးပြုမှုကို မက်ဆေ့ချ်အကွက် အောက်တွင် ပြသည်။ ၂ စက္ကန့်တိုင်း အပ်ဒိတ်လုပ်သည်။',
+    'Session လုပ်ဆောင်နေသော စက်အတွက် မက်ဆေ့ချ်ရေးသည့် အကွက်အောက်တွင်လည်းကောင်း၊ စက်တစ်ခုချင်းစီအတွက် ရှာဖွေရေး palette နှင့် စက်မီနူးတွင်လည်းကောင်း ပြသသည်။ ၂ စက္ကန့်တိုင်း အပ်ဒိတ်လုပ်သည်။',
   'settings.touchFocus': 'ဖုန်းနှင့် တက်ဘလက်များတွင် မက်ဆေ့ချ်အကွက်ကို အသင့်ရွေးထားရန်',
   'settings.touchFocusHint':
     'ဆက်ရှင်တစ်ခု ဖွင့်သောအခါ ကာဆာကို ထိုနေရာတွင် ချထားပေးသည်။ ထိုအခါ ကီးဘုတ်က ချတ်ကို ဖုံးသွားနိုင်သည်။',
@@ -1150,6 +1150,14 @@ export default {
   'machines.updateResult.not_started': 'အရင်စက်တစ်ခု မအောင်မြင်ခဲ့သောကြောင့် အပ်ဒိတ်မလုပ်ပါ။',
   'machines.updateLost':
     'ဤ pi-web ပြန်တက်မလာပါ။ ၎င်း၏ စက်တွင် စတင်ပြီးနောက် စာမျက်နှာကို ပြန်ဖွင့်ပါ။',
+
+  // ── Notifications of the device ──
+  // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
+  // always 2 or more; {machine} is a computer's name.
+  'notification.responseOne': 'တုံ့ပြန်ချက် အသင့်ဖြစ်ပါပြီ',
+  'notification.responseMany': 'တုံ့ပြန်ချက် {count} ခု အသင့်ဖြစ်ပါပြီ',
+  'notification.responseOnMachineOne': '{machine} တွင် တုံ့ပြန်ချက် အသင့်ဖြစ်ပါပြီ',
+  'notification.responseOnMachineMany': '{machine} တွင် တုံ့ပြန်ချက် {count} ခု အသင့်ဖြစ်ပါပြီ',
 
   // ── Not found (404) ──
   'notFound.heading': 'ဤစာမျက်နှာ ပျောက်သွားပါပြီ',

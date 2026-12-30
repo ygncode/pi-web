@@ -727,7 +727,7 @@ export default {
   'settings.piDefault': 'ค่าเริ่มต้นของ pi เอง',
   'settings.systemUsage': 'แสดงการใช้งาน CPU และหน่วยความจำ',
   'settings.systemUsageHint':
-    'แสดงใต้กล่องข้อความ สำหรับเครื่องที่เซสชันทำงานอยู่ อัปเดตทุก 2 วินาที',
+    'แสดงใต้กล่องข้อความสำหรับเครื่องที่เซสชันทำงานอยู่ และในแถบค้นหาคำสั่งกับเมนูเครื่องสำหรับแต่ละเครื่อง อัปเดตทุก 2 วินาที',
   'settings.touchFocus': 'โฟกัสกล่องข้อความบนโทรศัพท์และแท็บเล็ต',
   'settings.touchFocusHint':
     'วางเคอร์เซอร์ไว้ในกล่องข้อความเมื่อคุณเปิดเซสชัน แป้นพิมพ์อาจบังแชตในตอนนั้น',
@@ -1112,6 +1112,14 @@ export default {
     'การอัปเดตถูกขัดจังหวะเนื่องจาก pi-web นี้หยุดทำงาน ตรวจหาอัปเดตเพื่อดูเวอร์ชันบนเครื่องนั้น',
   'machines.updateResult.not_started': 'ไม่ได้อัปเดต เนื่องจากเครื่องก่อนหน้านี้ล้มเหลว',
   'machines.updateLost': 'pi-web นี้ไม่กลับมาทำงาน ให้เริ่มบนเครื่องที่ติดตั้ง แล้วโหลดหน้านี้ใหม่',
+
+  // ── Notifications of the device ──
+  // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
+  // always 2 or more; {machine} is a computer's name.
+  'notification.responseOne': 'การตอบกลับพร้อมแล้ว',
+  'notification.responseMany': 'การตอบกลับ {count} รายการพร้อมแล้ว',
+  'notification.responseOnMachineOne': 'การตอบกลับบน {machine} พร้อมแล้ว',
+  'notification.responseOnMachineMany': 'การตอบกลับ {count} รายการบน {machine} พร้อมแล้ว',
 
   // ── Not found (404) ──
   'notFound.heading': 'หน้านี้หายไปแล้ว',

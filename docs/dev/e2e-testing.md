@@ -110,6 +110,8 @@ or conflicting cases across every project:
   two-tab case opens the second tab in a second browser context, because two
   session pages in one context hold six event streams, which is every
   connection a browser allows to one HTTP/1.1 host.
+- `very-long-session.spec.ts` opens one unbroken conversation of 20,000 messages on
+  every project: each browser engine has its own call stack limit.
 - `session-sidebar-persist.spec.ts` checks that the left sidebar survives a
   session switch: same `#sidebar` node, no "Loading projects", expanded project
   and scroll kept, highlight and outline follow the new session. It runs that
@@ -239,7 +241,7 @@ back as a newer version, so its machines are `UpdatableMachine`s
 `machine-push.spec.ts` uses `PushService` (`e2e/lib/push-service.ts`), which stands in for a
 browser's push service and reads what it is sent. Start the server that sends with its
 `env`, so that it accepts the certificate. That works on Linux only, and needs `openssl`.
-Never subscribe a real browser in a test. The case for what is on screen hands each push to
+Never subscribe a real browser in a test. The case for what is on screen and the count hands each push to
 the service worker itself, which Playwright can only do in Chromium.
 
 The stub dir also has a `systemctl` and a `launchctl` that do nothing, and the stub `pi`

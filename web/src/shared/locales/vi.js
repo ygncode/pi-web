@@ -739,7 +739,7 @@ export default {
   'settings.piDefault': 'Mặc định của chính pi',
   'settings.systemUsage': 'Hiển thị mức sử dụng CPU và bộ nhớ',
   'settings.systemUsageHint':
-    'Bên dưới ô nhập tin nhắn, dành cho máy đang chạy phiên. Cập nhật mỗi 2 giây.',
+    'Hiển thị bên dưới ô nhập tin nhắn đối với máy đang chạy phiên, và trong bảng tìm kiếm cùng menu máy đối với từng máy. Cập nhật mỗi 2 giây.',
   'settings.touchFocus': 'Đặt con trỏ vào ô nhập tin nhắn trên điện thoại và máy tính bảng',
   'settings.touchFocusHint':
     'Đặt sẵn con trỏ vào đó khi bạn mở một phiên. Khi ấy bàn phím có thể che mất cuộc trò chuyện.',
@@ -1129,6 +1129,14 @@ export default {
   'machines.updateResult.not_started': 'Không cập nhật vì một máy trước đó đã thất bại.',
   'machines.updateLost':
     'pi-web này không hoạt động trở lại. Hãy khởi động nó trên máy của nó, rồi tải lại trang.',
+
+  // ── Notifications of the device ──
+  // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
+  // always 2 or more; {machine} is a computer's name.
+  'notification.responseOne': 'Phản hồi đã sẵn sàng',
+  'notification.responseMany': '{count} phản hồi đã sẵn sàng',
+  'notification.responseOnMachineOne': 'Phản hồi đã sẵn sàng trên {machine}',
+  'notification.responseOnMachineMany': '{count} phản hồi đã sẵn sàng trên {machine}',
 
   // ── Not found (404) ──
   'notFound.heading': 'Trang này đã đi lạc',

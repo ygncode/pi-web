@@ -728,7 +728,7 @@ export default {
   'settings.piDefault': 'ຄ່າເລີ່ມຕົ້ນຂອງ pi ເອງ',
   'settings.systemUsage': 'ສະແດງການໃຊ້ CPU ແລະ ໜ່ວຍຄວາມຈຳ',
   'settings.systemUsageHint':
-    'ຢູ່ລຸ່ມກ່ອງຂໍ້ຄວາມ, ສຳລັບເຄື່ອງທີ່ເຊສຊັນກຳລັງເຮັດວຽກຢູ່. ອັບເດດທຸກໆ 2 ວິນາທີ.',
+    'ຢູ່ລຸ່ມກ່ອງຂໍ້ຄວາມ ສຳລັບເຄື່ອງທີ່ session ກຳລັງເຮັດວຽກຢູ່, ແລະ ໃນແຖບຄົ້ນຫາຄຳສັ່ງ ແລະ ເມນູເຄື່ອງ ສຳລັບແຕ່ລະເຄື່ອງ. ອັບເດດທຸກໆ 2 ວິນາທີ.',
   'settings.touchFocus': 'ໂຟກັສກ່ອງຂໍ້ຄວາມໃນໂທລະສັບ ແລະ ແທັບເລັດ',
   'settings.touchFocusHint':
     'ວາງເຄີເຊີໄວ້ບ່ອນນັ້ນເມື່ອທ່ານເປີດເຊສຊັນ. ຈາກນັ້ນແປ້ນພິມອາດຈະບັງການສົນທະນາ.',
@@ -1114,6 +1114,14 @@ export default {
     'ການອັບເດດຖືກຂັດຈັງຫວະ ເພາະ pi-web ນີ້ຢຸດເຮັດວຽກ. ກວດຫາອັບເດດເພື່ອເບິ່ງລຸ້ນທີ່ຢູ່ທີ່ນັ້ນ.',
   'machines.updateResult.not_started': 'ບໍ່ໄດ້ອັບເດດ ເພາະເຄື່ອງກ່ອນໜ້ານີ້ລົ້ມເຫຼວ.',
   'machines.updateLost': 'pi-web ນີ້ບໍ່ກັບຄືນມາ. ໃຫ້ເລີ່ມມັນໃນເຄື່ອງຂອງມັນ ແລ້ວໂຫຼດໜ້ານີ້ຄືນໃໝ່.',
+
+  // ── Notifications of the device ──
+  // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
+  // always 2 or more; {machine} is a computer's name.
+  'notification.responseOne': 'ຄຳຕອບພ້ອມແລ້ວ',
+  'notification.responseMany': '{count} ຄຳຕອບພ້ອມແລ້ວ',
+  'notification.responseOnMachineOne': 'ຄຳຕອບພ້ອມແລ້ວໃນ {machine}',
+  'notification.responseOnMachineMany': '{count} ຄຳຕອບພ້ອມແລ້ວໃນ {machine}',
 
   // ── Not found (404) ──
   'notFound.heading': 'ໜ້ານີ້ຫຼົງທາງໄປແລ້ວ',

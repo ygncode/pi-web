@@ -733,7 +733,7 @@ export default {
   'settings.piDefault': 'លំនាំដើមរបស់ pi ផ្ទាល់',
   'settings.systemUsage': 'បង្ហាញការប្រើប្រាស់ CPU និងអង្គចងចាំ',
   'settings.systemUsageHint':
-    'នៅខាងក្រោមប្រអប់សារ សម្រាប់ម៉ាស៊ីនដែលសម័យកំពុងដំណើរការ។ ធ្វើបច្ចុប្បន្នភាពរៀងរាល់ 2 វិនាទីម្ដង។',
+    'នៅខាងក្រោមប្រអប់សារសម្រាប់ម៉ាស៊ីនដែលសេសសិនកំពុងដំណើរការ ហើយនៅក្នុងផ្ទាំងស្វែងរក និងម៉ឺនុយម៉ាស៊ីនសម្រាប់ម៉ាស៊ីននីមួយៗ។ ធ្វើបច្ចុប្បន្នភាពរៀងរាល់ 2 វិនាទី។',
   'settings.touchFocus': 'ផ្ដោតលើប្រអប់សារនៅលើទូរស័ព្ទ និងថេប្លេត',
   'settings.touchFocusHint':
     'ដាក់ទស្សន៍ទ្រនិចនៅទីនោះ ពេលអ្នកបើកវគ្គមួយ។ ពេលនោះក្ដារចុចអាចបាំងការជជែក។',
@@ -1125,6 +1125,14 @@ export default {
   'machines.updateResult.not_started': 'មិនបានអាប់ដេតទេ ដោយសារម៉ាស៊ីនមុននេះបានបរាជ័យ។',
   'machines.updateLost':
     'pi-web នេះមិនបានត្រឡប់មកវិញទេ។ សូមចាប់ផ្ដើមវានៅលើម៉ាស៊ីនរបស់វា រួចផ្ទុកទំព័រឡើងវិញ។',
+
+  // ── Notifications of the device ──
+  // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
+  // always 2 or more; {machine} is a computer's name.
+  'notification.responseOne': 'ការឆ្លើយតបរួចរាល់ហើយ',
+  'notification.responseMany': 'ការឆ្លើយតប {count} រួចរាល់ហើយ',
+  'notification.responseOnMachineOne': 'ការឆ្លើយតបរួចរាល់ហើយនៅលើ {machine}',
+  'notification.responseOnMachineMany': 'ការឆ្លើយតប {count} រួចរាល់ហើយនៅលើ {machine}',
 
   // ── Not found (404) ──
   'notFound.heading': 'ទំព័រនេះបានវង្វេងបាត់',

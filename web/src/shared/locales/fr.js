@@ -760,7 +760,7 @@ export default {
   'settings.piDefault': 'valeur par défaut de pi',
   'settings.systemUsage': 'Afficher l’utilisation du CPU et de la mémoire',
   'settings.systemUsageHint':
-    'Sous la zone de message, pour la machine sur laquelle la session s’exécute. Mise à jour toutes les 2 secondes.',
+    'Sous la zone de message pour la machine sur laquelle la session s’exécute, et dans la palette de recherche et le menu des machines pour chaque machine. Mise à jour toutes les 2 secondes.',
   'settings.touchFocus': 'Activer le champ de message sur téléphones et tablettes',
   'settings.touchFocusHint':
     'Y place le curseur à l’ouverture d’une session. Le clavier peut alors masquer la discussion.',
@@ -1158,6 +1158,14 @@ export default {
   'machines.updateResult.not_started': 'Non mis à jour, car une machine précédente a échoué.',
   'machines.updateLost':
     'Ce pi-web n’est pas revenu. Démarrez-le sur sa machine, puis rechargez la page.',
+
+  // ── Notifications of the device ──
+  // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
+  // always 2 or more; {machine} is a computer's name.
+  'notification.responseOne': 'Réponse prête',
+  'notification.responseMany': '{count} réponses prêtes',
+  'notification.responseOnMachineOne': 'Réponse prête sur {machine}',
+  'notification.responseOnMachineMany': '{count} réponses prêtes sur {machine}',
 
   // ── Not found (404) ──
   'notFound.heading': 'Cette page s’est égarée',

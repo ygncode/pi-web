@@ -743,7 +743,7 @@ export default {
   'settings.piDefault': 'Default bawaan pi',
   'settings.systemUsage': 'Tampilkan penggunaan CPU dan memori',
   'settings.systemUsageHint':
-    'Di bawah kotak pesan, untuk mesin tempat sesi berjalan. Diperbarui setiap 2 detik.',
+    'Di bawah kotak pesan untuk mesin tempat sesi berjalan, serta di palet pencarian dan menu mesin untuk setiap mesin. Diperbarui setiap 2 detik.',
   'settings.touchFocus': 'Fokuskan kotak pesan di ponsel dan tablet',
   'settings.touchFocusHint':
     'Menempatkan kursor di sana saat Anda membuka sesi. Keyboard mungkin akan menutupi obrolan.',
@@ -1137,6 +1137,14 @@ export default {
   'machines.updateResult.not_started': 'Tidak diperbarui, karena mesin sebelumnya gagal.',
   'machines.updateLost':
     'pi-web ini tidak aktif kembali. Jalankan di mesinnya, lalu muat ulang halaman.',
+
+  // ── Notifications of the device ──
+  // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
+  // always 2 or more; {machine} is a computer's name.
+  'notification.responseOne': 'Respons siap',
+  'notification.responseMany': '{count} respons siap',
+  'notification.responseOnMachineOne': 'Respons siap di {machine}',
+  'notification.responseOnMachineMany': '{count} respons siap di {machine}',
 
   // ── Not found (404) ──
   'notFound.heading': 'Halaman ini tersesat',

@@ -705,7 +705,8 @@ export default {
   'settings.defaultThinkingHint': '在模型支持时使用。',
   'settings.piDefault': 'pi 自身的默认值',
   'settings.systemUsage': '显示 CPU 和内存使用情况',
-  'settings.systemUsageHint': '显示在消息框下方，针对会话所在的机器。每 2 秒更新一次。',
+  'settings.systemUsageHint':
+    '会话所在机器的信息显示在消息框下方；每台机器的信息显示在搜索面板和机器菜单中。每 2 秒更新一次。',
   'settings.touchFocus': '在手机和平板上聚焦消息输入框',
   'settings.touchFocusHint': '打开会话时将光标置于输入框中。此时键盘可能会遮挡聊天内容。',
 
@@ -1073,6 +1074,14 @@ export default {
     '由于此 pi-web 已停止，更新被中断。请检查更新以查看那里的版本。',
   'machines.updateResult.not_started': '未更新，因为之前的某台机器更新失败。',
   'machines.updateLost': '此 pi-web 未恢复运行。请在其所在机器上启动它，然后重新加载页面。',
+
+  // ── Notifications of the device ──
+  // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
+  // always 2 or more; {machine} is a computer's name.
+  'notification.responseOne': '回复已就绪',
+  'notification.responseMany': '{count} 条回复已就绪',
+  'notification.responseOnMachineOne': '{machine} 上的回复已就绪',
+  'notification.responseOnMachineMany': '{machine} 上有 {count} 条回复已就绪',
 
   // ── Not found (404) ──
   'notFound.heading': '这个页面走丢了',

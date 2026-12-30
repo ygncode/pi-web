@@ -732,7 +732,7 @@ export default {
   'settings.piDefault': "pi's own default",
   'settings.systemUsage': 'Show CPU and memory use',
   'settings.systemUsageHint':
-    'Below the message box, for the machine the session runs on. Updates every 2 seconds.',
+    'Below the message box for the machine the session runs on, and in the search palette and the machine menu for each machine. Updates every 2 seconds.',
   'settings.touchFocus': 'Focus the message box on phones and tablets',
   'settings.touchFocusHint':
     'Puts the cursor there when you open a session. The keyboard may then cover the chat.',
@@ -1117,6 +1117,14 @@ export default {
   'machines.updateResult.not_started': 'Not updated, because an earlier machine failed.',
   'machines.updateLost':
     'This pi-web did not come back. Start it on its machine, then reload the page.',
+
+  // ── Notifications of the device ──
+  // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
+  // always 2 or more; {machine} is a computer's name.
+  'notification.responseOne': 'Response ready',
+  'notification.responseMany': '{count} responses ready',
+  'notification.responseOnMachineOne': 'Response ready on {machine}',
+  'notification.responseOnMachineMany': '{count} responses ready on {machine}',
 
   // ── Not found (404) ──
   'notFound.heading': 'This page wandered off',

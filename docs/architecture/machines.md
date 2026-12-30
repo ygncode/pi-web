@@ -323,9 +323,18 @@ there are other ways to another machine: the back link of Settings and Schedules
 machines". The first nine have a key, `⌘1` to `⌘9` (`Ctrl` elsewhere), and `⌘⇧K` opens Add
 machine, both only while the palette is open:
 
-- The number is the position in the list as shown, so it changes with the search and with the machine one is on. Holding `⌘` for 400 ms shows it in place of the status. The key clicks the row.
+- The number is the position in the list as shown, so it changes with the search and with the machine one is on. Holding `⌘` for 400 ms shows it in place of the status or numbers. The key clicks the row.
 - **These are the browser's keys for its tabs.** Chromium and Firefox offer them to the page first, unlike `⌘T` or `⌘W`, and WebKit's source says the same for Safari. So the handler must call `preventDefault()`. That includes the repeats of a held key, which arrive after the palette is gone (`ignoreRepeatsOfHeldKey()`). A number without a machine is left to the browser.
 - Emulated key presses never reach the browser's own shortcuts, so Playwright cannot show whether a new key is free.
+
+A `ready` machine shows its CPU and memory use in place of "Ready", in ⌘K and in the
+machine menu (`MachineUsage.svelte`), unless "Show CPU and memory use" is off:
+
+- While the palette or menu is open and the tab visible, each such machine gets its own `GET /api/system-usage` through `apiUrl()`, all at the same time, and again 2 seconds after its answer.
+- One that answers with an error, or not within 5 seconds, is not asked again until the palette or menu is opened again. That includes versions without this endpoint. It shows "Ready".
+- Numbers go away after 4 seconds without new ones, and that machine is then not asked again either. Otherwise one that takes 3 seconds would switch between numbers and "Ready".
+- Each open request holds one of the browser's six connections over plain HTTP (see [Event streams](#event-streams)). Several slow machines can therefore delay other requests of the page while the palette or menu is open. Closing it, or moving to a machine, cancels them.
+- In a menu up to 340px wide, as in a narrow sidebar, they stand below the name.
 
 The browser tab's title comes from `claimTitle()` (`shared/document-title.js`): the newest
 view names the tab, and the notice about an unusable machine goes first.
@@ -373,7 +382,7 @@ machine turns it off and opens that machine, also without loading the page.
 | `startOtherMachines()` | Keeps that list current; `SessionLayout` runs it |
 
 The lists themselves are in `machineSessions(id)`. With the view off, or without
-machines, nothing is loaded from other machines.
+machines, no lists are loaded from other machines.
 
 | Place | While the view is on |
 |---|---|

@@ -753,7 +753,7 @@ export default {
   'settings.piDefault': 'sariling default ng pi',
   'settings.systemUsage': 'Ipakita ang paggamit ng CPU at memory',
   'settings.systemUsageHint':
-    'Sa ibaba ng kahon ng mensahe, para sa machine kung saan tumatakbo ang session. Nag-a-update bawat 2 segundo.',
+    'Nasa ibaba ng kahon ng mensahe para sa machine kung saan tumatakbo ang session, at nasa search palette at menu ng machine para sa bawat machine. Nag-a-update bawat 2 segundo.',
   'settings.touchFocus': 'I-focus ang kahon ng mensahe sa mga telepono at tablet',
   'settings.touchFocusHint':
     'Inilalagay roon ang cursor kapag nagbukas ka ng session. Maaaring matakpan ng keyboard ang chat pagkatapos.',
@@ -1151,6 +1151,14 @@ export default {
   'machines.updateResult.not_started': 'Hindi na-update, dahil pumalya ang isang naunang machine.',
   'machines.updateLost':
     'Hindi bumalik ang pi-web na ito. Patakbuhin ito sa machine nito, pagkatapos ay i-reload ang page.',
+
+  // ── Notifications of the device ──
+  // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
+  // always 2 or more; {machine} is a computer's name.
+  'notification.responseOne': 'Handa na ang tugon',
+  'notification.responseMany': '{count} tugon ang handa na',
+  'notification.responseOnMachineOne': 'Handa na ang tugon sa {machine}',
+  'notification.responseOnMachineMany': '{count} tugon ang handa na sa {machine}',
 
   // ── Not found (404) ──
   'notFound.heading': 'Naligaw ang pahinang ito',
