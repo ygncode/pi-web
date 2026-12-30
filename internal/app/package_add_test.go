@@ -417,6 +417,39 @@ func TestAnUpdateAfterAKilledPackageAdd(t *testing.T) {
 	}
 }
 
+func TestAnUpdateSaysThatAChangedPackageAddIsInTheWay(t *testing.T) {
+	for _, killedAt := range []string{"committed", "program"} {
+		t.Run(killedAt, func(t *testing.T) {
+			box := newPackageBox(t, "npm:@ygncode/pi-web@beta")
+			add, err := prepareUpdate(t.Context(), box.program, "1.2.3")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := add.begin(); err != nil {
+				t.Fatal(err)
+			}
+			if killedAt == "committed" {
+				err = add.commit()
+			} else {
+				err = add.killAt(killedAt)
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			add.release()
+			if err := os.WriteFile(box.program, []byte("somebody else's"), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := settleUpdates(""); !errors.Is(err, server.ErrUpdateBlocked) {
+				t.Errorf("got %v", err)
+			}
+			if len(box.recoveries(t)) != 1 {
+				t.Error("the files from before are gone")
+			}
+		})
+	}
+}
+
 func (b updateBox) offers124(t *testing.T) {
 	t.Helper()
 	t.Setenv("VERSION", "1.2.4")

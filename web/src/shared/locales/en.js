@@ -1139,7 +1139,8 @@ export default {
   'service.updatesAdding':
     'This website can also start updates of pi-web there. The machine gets the newest release itself and checks who built it. An update restarts pi-web, which can end running responses and every open terminal.',
   'service.updateByHand':
-    'This version cannot be updated from here. Run /pi-web update in pi on that machine. If pi there does not know that command, run this in a terminal there first: pi install npm:@ygncode/pi-web@beta',
+    'This version cannot be updated from here. Update it in that machine’s own terminal or over ssh, not in a terminal of pi-web or of this website.',
+  'service.updateByHandGuide': 'How to update it there',
   'service.updateWhenFinished': 'Update when they are finished',
   'service.updateStopNow': 'Stop them and update now',
   'service.updateRunning': 'A restart would end what still runs there.',
@@ -1158,7 +1159,7 @@ export default {
   'service.updateRefused.noService':
     'No service runs pi-web there, so nothing would start it again. Update it on that machine.',
   'service.updateRefused.installedElsewhere':
-    'pi-web there was not installed by pi or by this website, so neither this page nor /pi-web update can change it. Update it on that machine the way it was installed, for example by running the install script again.',
+    'pi-web there is in a folder that this page cannot update. Update it on that machine the way it was set up, not in a terminal of pi-web or of this website.',
   'service.updateRefused.didNotStart':
     '{version} did not start there before. Update it on that machine, or wait for the next release.',
   'service.updateRefused.tooOften': 'Too many tries. Wait an hour.',

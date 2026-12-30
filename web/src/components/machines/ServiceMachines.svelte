@@ -2,6 +2,7 @@
   // Settings → Machines on the piremotecontrol website (service mode). There is
   // no machine of the website's own and no Tailscale: a machine is added by
   // running a command on it, which trades a one-time code for its key.
+  import { UPDATE_BY_HAND_URL } from '../../shared/links.js';
   import { onDestroy, onMount, untrack } from 'svelte';
   import { confirmDialog } from '../../shared/confirm-dialog.svelte.js';
   import { t } from '../../shared/i18n.js';
@@ -208,6 +209,10 @@
   }
 </script>
 
+{#snippet byHandGuide()}
+  <a href={UPDATE_BY_HAND_URL} target="_blank" rel="noreferrer">{t('service.updateByHandGuide')}</a>
+{/snippet}
+
 {#snippet updateState(machine)}
   {@const status = updates.statuses[machine.id]}
   {@const progress = updates.progress(machine.id)}
@@ -224,11 +229,14 @@
     >
     {#if status.refused}
       <span class="hint" data-machine-update-refused
-        >{refusedText(status.refused, status.latest)}</span
+        >{refusedText(status.refused, status.latest)}
+        {#if status.refused === 'installed_elsewhere'}{@render byHandGuide()}{/if}</span
       >
     {/if}
   {:else if machine.status !== 'offline' && machine.update === 0}
-    <span class="hint" data-machine-update-by-hand>{t('service.updateByHand')}</span>
+    <span class="hint" data-machine-update-by-hand
+      >{t('service.updateByHand')} {@render byHandGuide()}</span
+    >
   {/if}
 {/snippet}
 

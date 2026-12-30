@@ -1178,7 +1178,8 @@ export default {
   'service.updatesAdding':
     'Diese Website kann dort auch Updates von pi-web starten. Der Rechner holt sich selbst die neueste Version und prüft, wer sie gebaut hat. Ein Update startet pi-web neu, was laufende Antworten und jedes offene Terminal beenden kann.',
   'service.updateByHand':
-    'Diese Version kann nicht von hier aus aktualisiert werden. Führe /pi-web update in pi auf diesem Rechner aus. Wenn pi dort diesen Befehl nicht kennt, führe dort zuerst Folgendes in einem Terminal aus: pi install npm:@ygncode/pi-web@beta',
+    'Diese Version kann nicht von hier aus aktualisiert werden. Aktualisiere sie im eigenen Terminal dieses Rechners oder über ssh, nicht in einem Terminal von pi-web oder dieser Website.',
+  'service.updateByHandGuide': 'So aktualisierst du sie dort',
   'service.updateWhenFinished': 'Aktualisieren, wenn sie fertig sind',
   'service.updateStopNow': 'Stoppen und jetzt aktualisieren',
   'service.updateRunning': 'Ein Neustart würde beenden, was dort noch läuft.',
@@ -1199,7 +1200,7 @@ export default {
   'service.updateRefused.noService':
     'Dort wird pi-web nicht von einem Dienst ausgeführt, daher würde es nichts wieder starten. Aktualisiere es auf diesem Rechner.',
   'service.updateRefused.installedElsewhere':
-    'pi-web wurde dort weder von pi noch von dieser Website installiert, daher können es weder diese Seite noch /pi-web update ändern. Aktualisiere es auf diesem Rechner so, wie es installiert wurde, zum Beispiel indem du das Installationsskript erneut ausführst.',
+    'pi-web liegt dort in einem Ordner, den diese Seite nicht aktualisieren kann. Aktualisiere es auf diesem Rechner so, wie es eingerichtet wurde, nicht in einem Terminal von pi-web oder dieser Website.',
   'service.updateRefused.didNotStart':
     '{version} ist dort zuvor nicht gestartet. Aktualisiere pi-web auf diesem Rechner oder warte auf die nächste Version.',
   'service.updateRefused.tooOften': 'Zu viele Versuche. Warte eine Stunde.',
