@@ -1194,6 +1194,65 @@ export default {
   'account.loadFailed': 'This could not be loaded.',
   'account.retry': 'Try again',
 
+  // ── Two-step sign-in, in Account ──
+  'twoStep.title': 'Two-step sign-in',
+  'twoStep.off': 'Off',
+  'twoStep.offHint':
+    'After the code from your email, also ask for a code from an authenticator app on your phone. Somebody who can read your email then still cannot sign in.',
+  'twoStep.lostHint':
+    'You also get ten recovery codes. Without the app and without a recovery code nobody can let you in, also not by email.',
+  'twoStep.setUp': 'Set up',
+  'twoStep.on': 'On',
+  'twoStep.onHint': 'Signing in needs the code from your email and one from your app.',
+  'twoStep.isOff': 'Two-step sign-in is off.',
+  'twoStep.changeApp': 'Use another app or phone',
+  'twoStep.turnOff': 'Turn off',
+  'twoStep.offTitle': 'Turn off two-step sign-in?',
+  'twoStep.offMessage':
+    'Whoever can read your email can then sign in, and use pi on your computers. Your recovery codes stop working.',
+  // {count} is a number.
+  'twoStep.codesLeft': 'Recovery codes left: {count}',
+  'twoStep.codesLeftHint': 'For signing in without your phone. Each works once.',
+  'twoStep.codesFew': 'Few are left. Get new ones before you need them.',
+  'twoStep.newCodes': 'Get new codes',
+  'twoStep.newCodesTitle': 'Get new recovery codes?',
+  'twoStep.newCodesMessage': 'The codes you have now stop working at once.',
+  'twoStep.proveTitle': 'Confirm that it is you',
+  'twoStep.proveHint':
+    'Asked again because you signed in more than 10 minutes ago. If you signed in with a code just now, wait for the next one.',
+  'twoStep.appOrRecoveryCode': 'Code from the app, or a recovery code',
+  'twoStep.emailCode': 'Code from the email',
+  'twoStep.emailCodeHint': 'Use it in this browser within 10 minutes.',
+  'twoStep.emailSending': 'Sending a code to your email…',
+  'twoStep.emailSent': 'If a code can be sent, it will go to {email}.',
+  'twoStep.resend': 'Send code again',
+  'twoStep.continue': 'Continue',
+  'twoStep.scanTitle': 'Add this account to your authenticator app',
+  'twoStep.scanHint':
+    'Scan this with an app such as Google Authenticator, 1Password or Apple Passwords. Do not show it to anybody.',
+  'twoStep.qrLabel': 'QR code for the authenticator app',
+  'twoStep.openApp': 'Open in an app on this device',
+  'twoStep.keyHint': 'Or type this key into the app:',
+  'twoStep.appCode': 'The 6 digits the app shows now',
+  'twoStep.confirmHint': 'This signs out all your other devices. Your computers stay connected.',
+  'twoStep.turnOn': 'Turn on',
+  'twoStep.useThisApp': 'Use this app',
+  'twoStep.codesTitle': 'Save your recovery codes now',
+  'twoStep.codesHint':
+    'Each one signs you in once without your phone, after the code from your email.',
+  'twoStep.codesWarning':
+    'They are shown only this once. Keep them away from your phone, such as printed or in a password manager.',
+  'twoStep.download': 'Download',
+  'twoStep.saved': 'I saved them',
+  'twoStep.fileTitle': 'Recovery codes of {email} for Pi Remote Control',
+  'twoStep.wrongCode':
+    'That code is not right. If it keeps failing, set the time of your phone to automatic.',
+  'twoStep.wrongEmailCode': 'That code is not right, or it expired. Ask for a new one.',
+  'twoStep.usedCode': 'That code was used already. Wait for the next one.',
+  'twoStep.appUnavailable': 'App codes cannot be checked at the moment. Use a recovery code.',
+  'twoStep.setupExpired': 'This took too long. Start again.',
+  'twoStep.proofLimit': 'Too many wrong codes today. Sign out and sign in again to change this.',
+
   // ── This pi-web, where the website has Account ──
   'thisPiWeb.title': 'This pi-web',
   'thisPiWeb.name': 'Name',

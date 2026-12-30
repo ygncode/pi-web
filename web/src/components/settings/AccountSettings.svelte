@@ -3,6 +3,7 @@
   // browsers that are signed in. It knows only the shape of /api/account….
   import { onMount } from 'svelte';
   import { t } from '../../shared/i18n.js';
+  import SecondFactor from '../account/SecondFactor.svelte';
 
   let { leave = (url) => window.location.replace(url), fetchImpl = (...args) => fetch(...args) } =
     $props();
@@ -150,6 +151,14 @@
         </div>
       {/if}
     </section>
+
+    <!-- Not load(): if that failed, the recovery codes on the page would be gone. -->
+    <SecondFactor
+      {email}
+      {leave}
+      {fetchImpl}
+      onSignedOutOthers={() => (devices = devices.filter((device) => device.current))}
+    />
   {/if}
   <p class="settings-account-error" role="alert">{error}</p>
   <p class="settings-account-done" role="status">{done}</p>

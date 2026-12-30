@@ -846,3 +846,104 @@ form.settings-row.settings-preview-add {
         flex: 1 1 12rem;
     }
 }
+
+/* Settings → Account: two-step sign-in. */
+.two-step .hint,
+.two-step-form .hint {
+    color: var(--text-quiet);
+    font-size: 0.9em;
+}
+.two-step-warning {
+    color: var(--text);
+    font-size: 0.9em;
+    font-weight: 600;
+}
+.two-step-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+.two-step-icon-link {
+    gap: 6px;
+}
+.two-step-scan {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 20px;
+}
+/* Black on white in every theme: cameras need it. */
+.two-step-qr {
+    flex: none;
+    width: 200px;
+    height: 200px;
+    border-radius: 8px;
+    background: #fff;
+    fill: #000;
+}
+.two-step-by-hand {
+    display: flex;
+    flex: 1 1 14rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    min-width: 0;
+}
+.two-step-by-hand code,
+.two-step-codes code {
+    font-family: var(--font-code);
+    color: var(--text);
+    overflow-wrap: anywhere;
+}
+.two-step-form label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--text);
+}
+.two-step-form .hint {
+    margin-top: 8px;
+}
+.two-step-field {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.two-step-field input {
+    box-sizing: border-box;
+    width: 12rem;
+    padding: 7px 10px;
+    border: 1px solid var(--dim);
+    border-radius: 8px;
+    background: var(--input-bg, var(--surface-2));
+    color: var(--text);
+    font-family: var(--font-code);
+    font-size: 16px;
+}
+.two-step-codes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    gap: 8px 16px;
+    margin: 0;
+    padding: 14px 16px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    list-style: none;
+}
+.two-step-message:not(:empty) {
+    padding: 0 18px 14px;
+}
+@media (max-width: 900px), (pointer: coarse) {
+    .two-step-field input,
+    .two-step .btn-primary {
+        min-height: 44px;
+    }
+}
+@media (max-width: 560px) {
+    .two-step-scan {
+        justify-content: center;
+    }
+    .two-step-field input {
+        flex: 1 1 100%;
+    }
+}
