@@ -338,7 +338,6 @@ export default {
   'terminal.restore': 'ย่อลง',
   'terminal.resize': 'ปรับขนาดเทอร์มินัล',
   'terminal.addToChat': 'เพิ่มลงในแชต',
-  'terminal.selectFirst': 'เลือกข้อความในเทอร์มินัลก่อน',
   'terminal.selectHint': 'กดคำค้างไว้เพื่อเลือกข้อความ',
   'terminal.copy': 'คัดลอก',
   'terminal.paste': 'วาง',

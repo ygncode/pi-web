@@ -343,7 +343,6 @@ export default {
   'terminal.restore': 'Thu nhỏ',
   'terminal.resize': 'Đổi kích thước terminal',
   'terminal.addToChat': 'Thêm vào cuộc trò chuyện',
-  'terminal.selectFirst': 'Hãy chọn văn bản trong terminal trước',
   'terminal.selectHint': 'Nhấn giữ một từ để chọn văn bản.',
   'terminal.copy': 'Sao chép',
   'terminal.paste': 'Dán',

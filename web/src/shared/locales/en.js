@@ -341,7 +341,6 @@ export default {
   'terminal.restore': 'Smaller',
   'terminal.resize': 'Resize the terminal',
   'terminal.addToChat': 'Add to chat',
-  'terminal.selectFirst': 'Select text in the terminal first',
   'terminal.selectHint': 'Press and hold a word to select text.',
   'terminal.copy': 'Copy',
   'terminal.paste': 'Paste',

@@ -344,7 +344,6 @@ export default {
   'terminal.restore': 'Kleiner',
   'terminal.resize': 'Größe des Terminals ändern',
   'terminal.addToChat': 'Zum Chat hinzufügen',
-  'terminal.selectFirst': 'Markiere zuerst Text im Terminal',
   'terminal.selectHint': 'Halte ein Wort gedrückt, um Text zu markieren.',
   'terminal.copy': 'Kopieren',
   'terminal.paste': 'Einfügen',

@@ -117,7 +117,10 @@ test.describe("terminal", () => {
     await expect(rows(page)).toContainText("again 42");
     expect(await terminals(page)).toHaveLength(1);
 
-    await page.getByRole("button", { name: "End terminal" }).click();
+    if (await isMobileLayout(page)) {
+      await page.locator(".terminal-bar").getByRole("button", { name: "More" }).click();
+      await page.getByRole("menuitem", { name: "End terminal" }).click();
+    } else await page.getByRole("button", { name: "End terminal" }).click();
     await page.getByRole("alertdialog").getByRole("button", { name: "End terminal" }).click();
     await expect(screen(page)).toHaveCount(0);
     expect(await terminals(page)).toHaveLength(0);
@@ -317,6 +320,36 @@ test.describe("terminal", () => {
     await expect(key("Ctrl")).toHaveAttribute("aria-pressed", "false");
     await type(page, "echo stopped $((40+2))");
     await expect(rows(page)).toContainText("stopped 42");
+  });
+
+  test("the extra keys fit on narrow phones and are easy to hit", async ({ page }) => {
+    await openSession(page);
+    test.skip(!(await isMobileLayout(page)), "only on phones");
+    await openTerminal(page);
+    const boxes = () =>
+      page.locator(".terminal-key").evaluateAll((keys) =>
+        keys.map((key) => {
+          const { left, right, top, width, height } = key.getBoundingClientRect();
+          return { left, right, top, width, height, isCut: key.scrollWidth > key.clientWidth };
+        }),
+      );
+    for (const [width, rowCount, minWidth] of [
+      [390, 1, 35],
+      [360, 1, 33],
+      [320, 2, 44],
+    ]) {
+      await page.setViewportSize({ width, height: 640 });
+      await expect.poll(async () => new Set((await boxes()).map(({ top }) => top)).size).toBe(rowCount);
+      const keys = await boxes();
+      expect(keys).toHaveLength(10);
+      for (const key of keys) {
+        expect(key.height).toBeGreaterThanOrEqual(44);
+        expect(key.width).toBeGreaterThanOrEqual(minWidth);
+        expect(key.left).toBeGreaterThanOrEqual(0);
+        expect(key.right).toBeLessThanOrEqual(width);
+        expect(key.isCut).toBe(false);
+      }
+    }
   });
 
   test("a touch phone that claims to have hover gets the extra keys too", async ({ page }) => {

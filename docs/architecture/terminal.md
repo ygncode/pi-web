@@ -77,7 +77,7 @@ every program in it.
 | File | Role |
 |---|---|
 | `session/terminal/terminal-panel.svelte.js` | Whether it is on and open. Stays open from one session to the next |
-| `components/session/TerminalPanel.svelte` | Tabs, height, extra keys, text view, errors |
+| `components/session/TerminalPanel.svelte` | Tabs, height, extra keys, text view, errors. In the full-screen sheet its bar is the sheet's header, and End is in the ⋯ menu, away from Close |
 | `components/session/TerminalView.svelte` | One terminal on screen |
 | `session/terminal/terminal-connection.js` | The WebSocket, reconnecting |
 | `session/terminal/terminal-theme.js` | Colors and font from the theme's CSS variables |
