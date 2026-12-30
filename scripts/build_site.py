@@ -209,6 +209,8 @@ def home_page(code: str) -> str:
         page, _, anchor = item["to"].partition("#")
         doc = "README" if page == "guide" else page
         link = slug(code if has_page(code, doc) else "en", doc)
+        if code != "en" and has_page(code, doc) and not has_english_sections(code, doc):
+            anchor = ""
         return {**item, "link": f"{link}#{anchor}" if anchor else link}
 
     for key in ("actions", "sections", "more"):

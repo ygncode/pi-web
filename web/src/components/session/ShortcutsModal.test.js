@@ -18,7 +18,9 @@ describe('ShortcutsModal (over FullScreenSheet)', () => {
     expect(panel).toBeTruthy();
     expect(panel.getAttribute('role')).toBe('dialog');
     expect(panel.getAttribute('aria-modal')).toBe('true');
-    expect(document.querySelectorAll('.shortcuts-group').length).toBe(3);
+    const groups = [...document.querySelectorAll('.shortcuts-group')];
+    expect(groups).toHaveLength(4);
+    expect(groups.at(-1).textContent).toContain('In the Diff window');
     expect(document.querySelectorAll('.shortcuts-item').length).toBeGreaterThan(5);
   });
 

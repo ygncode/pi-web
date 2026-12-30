@@ -201,7 +201,7 @@ describe('SessionTree outline click-to-load', () => {
 
     // from = earliest unloaded index on root→m2→newest leaf, count = model.from - from
     expect(fetchImpl).toHaveBeenCalledExactlyOnceWith(
-      '/m/pirc/api/session?id=s%201.jsonl&from=0&count=4',
+      '/m/pirc/api/session?id=s%201.jsonl&from=0&count=4&images=later',
     );
     expect(navigateTo).not.toHaveBeenCalled();
     expect(node('m2')).toHaveClass('loading');

@@ -88,6 +88,8 @@ export function setupSteerQueue({
   FileImpl = File,
   // Keeps content in case the app dies before the answer, see draft-store.js.
   startSend = () => () => {},
+  // Makes a request once it may leave, see draft-store.js.
+  sendInTurn = (request) => request(),
   // Finds out whether a message without an answer arrived, see message-delivery.js.
   trackDelivery = () => async () => false,
   // Takes back content that was not sent, also after this composer is gone.
@@ -115,7 +117,11 @@ export function setupSteerQueue({
     autoResizeTextarea();
     updateSendEnabled();
     if (textarea && typeof textarea.focus === 'function') textarea.focus();
-    return store.enqueueQueued({ message, displayText: typed, files }).then(
+    // Stop ends the response, not what waits for after it.
+    const adding = sendInTurn(() => store.enqueueQueued({ message, displayText: typed, files }), {
+      staysOnStop: true,
+    });
+    return adding.then(
       (item) => {
         endSend();
         return item;
@@ -237,32 +243,30 @@ export function setupSteerQueue({
   //
   // Strategy: first try a text match (most precise). If we can't match by
   // text — pi could decorate the stored content in ways we don't recognise —
-  // fall back to a FIFO clear keyed on "did the count of user messages grow
-  // since the previous reload?". Either path is safe because steer chips are
+  // fall back to a FIFO clear keyed on "did user messages land after the entry that
+  // was last at the previous reload?" (older ones can load in front). Either path is safe because steer chips are
   // only ever added while `activeRun` is true; the next run begins via
   // pi-worker-done's clearSteers().
-  function countUserMessages(entries) {
-    let n = 0;
-    for (const entry of entries) {
-      if (entry?.type === 'message' && entry.message?.role === 'user') n += 1;
-    }
-    return n;
+  const newestId = (entries) => entries.findLast((entry) => entry?.id)?.id;
+
+  function countUserMessagesAfter(entries, id) {
+    const index = id ? entries.findIndex((entry) => entry?.id === id) : -1;
+    if (id && index < 0) return 0;
+    return entries
+      .slice(index + 1)
+      .filter((entry) => entry?.type === 'message' && entry.message?.role === 'user').length;
   }
 
-  // Seed at attach time with the current historical user-message count so we
-  // don't treat existing entries as fresh steer pickups on the first reload.
-  let lastUserMessageCount = getLiveEntries ? countUserMessages(getLiveEntries() || []) : 0;
+  // Seed at attach time so we don't treat existing entries as fresh steer pickups
+  // on the first reload.
+  let lastEntryId = getLiveEntries ? newestId(getLiveEntries() || []) : undefined;
 
   function reconcileSteersAgainstEntries() {
     if (!getLiveEntries) return;
     const entries = getLiveEntries() || [];
-    const userCount = countUserMessages(entries);
-    if (store.steerCount === 0) {
-      lastUserMessageCount = userCount;
-      return;
-    }
-    let newUserMessages = Math.max(0, userCount - lastUserMessageCount);
-    lastUserMessageCount = userCount;
+    let newUserMessages = countUserMessagesAfter(entries, lastEntryId);
+    lastEntryId = newestId(entries);
+    if (store.steerCount === 0) return;
 
     // 1) Precise text match.
     if (newUserMessages > 0) {

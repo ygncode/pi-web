@@ -37,7 +37,7 @@ describe('loadEntries', () => {
       fetchImpl,
     });
     window.history.replaceState({}, '', '/');
-    expect(fetchImpl).toHaveBeenCalledWith('/api/session?id=s.jsonl&from=1&count=3');
+    expect(fetchImpl).toHaveBeenCalledWith('/api/session?id=s.jsonl&from=1&count=3&images=later');
   });
 
   it('requests the window and puts the earlier entries before the loaded ones', async () => {
@@ -53,7 +53,9 @@ describe('loadEntries', () => {
       fetchImpl,
     });
 
-    expect(fetchImpl).toHaveBeenCalledWith('/api/session?id=a%20b.jsonl&from=1&count=3');
+    expect(fetchImpl).toHaveBeenCalledWith(
+      '/api/session?id=a%20b.jsonl&from=1&count=3&images=later',
+    );
     expect(added).toBe(3);
     expect(model.entries.map((entry) => entry.id)).toEqual(['m1', 'm2', 'm3', 'm4', 'm5']);
     expect(model.from).toBe(1);

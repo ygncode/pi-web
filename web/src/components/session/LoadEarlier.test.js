@@ -31,14 +31,16 @@ describe('LoadEarlier', () => {
     expect(screen.getByText('Showing latest 1 of 3 messages.')).toBeInTheDocument();
     await fireEvent.click(screen.getByRole('button', { name: 'Load 1 earlier' }));
 
-    expect(fetchImpl).toHaveBeenCalledWith('/api/session?id=s.jsonl&from=1&count=1');
+    expect(fetchImpl).toHaveBeenCalledWith('/api/session?id=s.jsonl&from=1&count=1&images=later');
     await waitFor(() =>
       expect(model.reconcile).toHaveBeenCalledWith(
         [{ id: 'old' }, { id: 'new', type: 'message', message: { role: 'user', content: 'new' } }],
-        { from: 1 },
+        { from: 1, precedingId: '' },
       ),
     );
-    expect(navigateTo).toHaveBeenCalledWith('new', 'target', 'new', { openSteps: false });
+    await waitFor(() =>
+      expect(navigateTo).toHaveBeenCalledWith('new', 'target', 'new', { openSteps: false }),
+    );
     expect(model.from).toBe(1);
     expect(model.truncated).toBe(true);
   });
@@ -62,7 +64,9 @@ it('loads from its own machine after the address moved to another one', async ()
   });
   window.history.pushState({}, '', '/m/pirc/session?id=s.jsonl');
   await fireEvent.click(screen.getByRole('button', { name: 'Load 1 earlier' }));
-  expect(fetchImpl).toHaveBeenCalledWith('/m/mini/api/session?id=s.jsonl&from=1&count=1');
+  expect(fetchImpl).toHaveBeenCalledWith(
+    '/m/mini/api/session?id=s.jsonl&from=1&count=1&images=later',
+  );
 
   unmount();
   answer(Response.json({ entries: [{ id: 'old' }] }));
