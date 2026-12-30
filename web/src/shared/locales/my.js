@@ -280,8 +280,9 @@ export default {
   'diff.oldVersion': 'မပြောင်းလဲမီ',
   'diff.draft': 'မူကြမ်း',
   'diff.finishDrafts': 'သင့်မူကြမ်းကို ဦးစွာ သိမ်းဆည်းပါ သို့မဟုတ် ပယ်ဖျက်ပါ',
+  'diff.commentsFailed': 'သင် သိမ်းဆည်းထားသော မှတ်ချက်များကို တင်၍ မရပါ။',
   'diff.savedComments': 'သိမ်းဆည်းထားသော မှတ်ချက်များ',
-  'diff.strandedComments': 'diff ထဲတွင် မရှိတော့သော ကုဒ်အပေါ် မှတ်ချက်များ ({count})',
+  'diff.strandedComments': 'ပြောင်းလဲမှုများ ပြင်ပရှိ မှတ်ချက်များ ({count})',
   'diff.truncated': 'diff အလွန်ကြီးသောကြောင့် ပြောင်းလဲထားသော ဖိုင်အားလုံးကို မပြနိုင်ပါ။',
   'diff.explainFile': 'ဖိုင်ကို ရှင်းပြရန်',
   'diff.explainLines': 'မှတ်ထားသော လိုင်းများကို ရှင်းပြရန်',
@@ -299,6 +300,13 @@ export default {
   'diff.explainFailed':
     'ရှင်းလင်းချက် ရယူ၍ မရပါ။ ထပ်မံကြိုးစားနိုင်သည် သို့မဟုတ် ဆက်တင်များတွင် မော်ဒယ်ကို ပြောင်းနိုင်ပါသည်။',
   'diff.explanationStale': 'ဤရှင်းလင်းချက်ကို ပြုလုပ်ပြီးနောက် diff ပြောင်းလဲသွားပါသည်။',
+  // Between two changes. A click shows these lines.
+  'diff.unchangedLine': 'မပြောင်းလဲသော လိုင်း 1 ကြောင်း',
+  'diff.unchangedLines': 'မပြောင်းလဲသော လိုင်း {count} ကြောင်း',
+  'diff.unfold': 'ဤလိုင်းများကို ပြရန်',
+  'diff.unfoldChanged':
+    'ဤဖိုင်သည် ယခုအတောအတွင်း ပြောင်းလဲသွားပါပြီ။ ဝင်းဒိုးကို ပိတ်ပြီး ပြန်ဖွင့်ပါ။',
+  'diff.unfoldFailed': 'ဤဖိုင်၏ အခြားလိုင်းများကို ပြ၍ မရပါ။',
   'diff.collapseAll': 'အားလုံး ပြန်ခေါက်',
   'diff.expandAll': 'အားလုံး ဖြန့်ပြ',
   'diff.collapseFile': 'ဖိုင်ကို ပြန်ခေါက်',

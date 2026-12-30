@@ -280,8 +280,9 @@ export default {
   'diff.oldVersion': 'before the change',
   'diff.draft': 'Draft',
   'diff.finishDrafts': 'Save or cancel your draft first',
+  'diff.commentsFailed': 'Your saved comments could not be loaded.',
   'diff.savedComments': 'Saved comments',
-  'diff.strandedComments': 'Comments on code no longer in the diff ({count})',
+  'diff.strandedComments': 'Comments outside the changes ({count})',
   'diff.truncated': 'The diff is too large to show every changed file.',
   'diff.explainFile': 'Explain file',
   'diff.explainLines': 'Explain marked lines',
@@ -297,6 +298,12 @@ export default {
   'diff.explainFailed':
     'Could not get an explanation. You can try again or change the model in Settings.',
   'diff.explanationStale': 'The diff changed since this explanation was made.',
+  // Between two changes. A click shows these lines.
+  'diff.unchangedLine': '1 unchanged line',
+  'diff.unchangedLines': '{count} unchanged lines',
+  'diff.unfold': 'Show these lines',
+  'diff.unfoldChanged': 'This file has changed meanwhile. Close the window and open it again.',
+  'diff.unfoldFailed': 'The other lines of this file cannot be shown.',
   'diff.collapseAll': 'Collapse all',
   'diff.expandAll': 'Expand all',
   'diff.collapseFile': 'Collapse file',

@@ -411,3 +411,62 @@ test("comments can still be read, deleted and sent after everything was committe
   await page.getByRole("button", { name: "Send 1 comment" }).click();
   await expect(page.locator("#pi-chat-message")).toHaveValue(/second thought/);
 });
+
+test("unchanged lines can be unfolded, commented on, and used by keyboard", async ({
+  page,
+  sessionsDir,
+}, testInfo) => {
+  const { repo, name } = await openDiff(page, sessionsDir, testInfo);
+  const text = Array.from({ length: 60 }, (_, i) => `line ${i + 1}`);
+  const path = "src/long.js";
+  writeFileSync(join(repo, path), text.join("\n") + "\n");
+  writeFileSync(join(repo, "src/.env"), text.join("\n") + "\n");
+  execFileSync("git", ["add", "."], { cwd: repo });
+  execFileSync("git", ["commit", "-q", "-m", "long"], { cwd: repo });
+  text[9] = "TENTH line";
+  text[39] = "FORTIETH line";
+  writeFileSync(join(repo, path), text.join("\n") + "\n");
+  writeFileSync(join(repo, "src/.env"), text.join("\n") + "\n");
+  await page.request.post(`/api/diff/reviews?session=${encodeURIComponent(name)}`, {
+    data: { file: path, startLine: 25, endLine: 25, side: "new", body: "between the changes" },
+  });
+  await page.reload();
+  await row(page, path).click();
+
+  const fold = (label: string) => code(page).getByRole("button", { name: label });
+  const line = (n: number) => code(page).getByText(`line ${n}`, { exact: true });
+  // Before the first change, between them, and after the last one.
+  await expect(fold("6 unchanged lines")).toBeVisible();
+  await expect(fold("23 unchanged lines")).toBeVisible();
+  await expect(fold("17 unchanged lines")).toBeVisible();
+  await expect(line(25)).toHaveCount(0);
+  // The text is not cut off at the end of the line numbers.
+  const isCut = await fold("23 unchanged lines")
+    .locator("[data-unmodified-lines]")
+    .evaluate((el) => {
+      const right = el.closest("[data-separator-wrapper]")!.getBoundingClientRect().right;
+      return el.scrollWidth > el.clientWidth || el.getBoundingClientRect().right > right;
+    });
+  expect(isCut).toBe(false);
+  if (await page.evaluate(() => matchMedia("(pointer: coarse)").matches)) {
+    expect((await fold("6 unchanged lines").boundingBox())!.height).toBeGreaterThanOrEqual(43.5);
+  }
+
+  await fold("23 unchanged lines").click();
+  await expect(line(25).first()).toBeVisible();
+  await expect(code(page).getByText("between the changes")).toBeVisible();
+  await expect(fold("23 unchanged lines")).toHaveCount(0);
+  await expect(fold("6 unchanged lines")).toBeVisible();
+
+  await fold("6 unchanged lines").focus();
+  await page.keyboard.press("Enter");
+  await expect(line(1).first()).toBeVisible();
+  await expect(page.locator(".diff-codeview")).toBeFocused();
+
+  // The rest of a file that usually holds secrets stays hidden.
+  if (await isPhone(page)) await page.getByRole("button", { name: "Back to the list" }).click();
+  await row(page, "src/.env").click();
+  await fold("23 unchanged lines").click();
+  await expect(page.getByText("The other lines of this file cannot be shown.")).toBeVisible();
+  await expect(line(25)).toHaveCount(0);
+});

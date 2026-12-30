@@ -260,3 +260,70 @@ func TestGithubSlug(t *testing.T) {
 		}
 	}
 }
+
+func TestFileDiffHasEveryLine(t *testing.T) {
+	dir := initTestRepo(t)
+	write := func(name, content string) {
+		t.Helper()
+		if err := os.MkdirAll(filepath.Dir(filepath.Join(dir, name)), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	gitRun := func(args ...string) {
+		t.Helper()
+		cmd := exec.Command("git", args...)
+		cmd.Dir = dir
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v (%s)", args, err, out)
+		}
+	}
+	var lines []string
+	for i := 1; i <= 60; i++ {
+		lines = append(lines, fmt.Sprintf("line %d", i))
+	}
+	text := strings.Join(lines, "\n") + "\n"
+	write("sub/long.txt", text)
+	write("sub/old.txt", text)
+	write("sub/[x].txt", text)
+	write("sub/x.txt", text)
+	gitRun("add", ".")
+	gitRun("commit", "-qm", "files")
+	changed := strings.Replace(text, "line 30\n", "changed\n", 1)
+	write("sub/long.txt", changed)
+	write("sub/[x].txt", changed)
+	write("sub/x.txt", changed)
+	gitRun("mv", "sub/old.txt", "sub/new.txt")
+	write("sub/new.txt", changed)
+
+	for _, test := range []struct{ path, previous string }{
+		{"sub/long.txt", ""}, {"sub/new.txt", "sub/old.txt"}, {"sub/[x].txt", ""},
+	} {
+		// Paths start at the root, also for a session in a folder below it.
+		patch, err := FileDiff(t.Context(), filepath.Join(dir, "sub"), test.path, test.previous)
+		if err != nil {
+			t.Fatalf("%s: %v", test.path, err)
+		}
+		for _, want := range []string{"\n line 1\n", "\n line 60\n", "\n-line 30\n+changed\n"} {
+			if !strings.Contains(patch, want) {
+				t.Errorf("%s: no %q in the patch", test.path, want)
+			}
+		}
+		if n := strings.Count(patch, "diff --git "); n != 1 {
+			t.Errorf("%s: %d files in the patch, want 1", test.path, n)
+		}
+		if test.previous != "" && !strings.Contains(patch, "rename from "+test.previous) {
+			t.Errorf("%s: not shown as renamed", test.path)
+		}
+	}
+
+	write("sub/long.txt", strings.Repeat("a line of a large file\n", maxDiffBytes/20))
+	if _, err := FileDiff(t.Context(), dir, "sub/long.txt", ""); err != ErrDiffTooLarge {
+		t.Errorf("large file: got %v, want ErrDiffTooLarge", err)
+	}
+	if _, err := FileDiff(t.Context(), t.TempDir(), "a", ""); err != ErrNotRepo {
+		t.Errorf("no repository: got %v, want ErrNotRepo", err)
+	}
+}

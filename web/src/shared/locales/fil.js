@@ -280,8 +280,9 @@ export default {
   'diff.oldVersion': 'bago ang pagbabago',
   'diff.draft': 'Burador',
   'diff.finishDrafts': 'I-save o kanselahin muna ang iyong burador',
+  'diff.commentsFailed': 'Hindi ma-load ang iyong mga na-save na komento.',
   'diff.savedComments': 'Mga na-save na komento',
-  'diff.strandedComments': 'Mga komento sa code na wala na sa diff ({count})',
+  'diff.strandedComments': 'Mga komento sa labas ng mga pagbabago ({count})',
   'diff.truncated': 'Masyadong malaki ang diff para ipakita ang lahat ng binagong file.',
   'diff.explainFile': 'Ipaliwanag ang file',
   'diff.explainLines': 'Ipaliwanag ang mga minarkahang linya',
@@ -299,6 +300,13 @@ export default {
   'diff.explainFailed':
     'Hindi makakuha ng paliwanag. Maaari mong subukan ulit o palitan ang model sa Mga Setting.',
   'diff.explanationStale': 'Nagbago ang diff mula nang gawin ang paliwanag na ito.',
+  // Between two changes. A click shows these lines.
+  'diff.unchangedLine': '1 linyang hindi nabago',
+  'diff.unchangedLines': '{count} linyang hindi nabago',
+  'diff.unfold': 'Ipakita ang mga linyang ito',
+  'diff.unfoldChanged':
+    'Nagbago na ang file na ito sa pagitan. Isara ang window at buksan ito ulit.',
+  'diff.unfoldFailed': 'Hindi maipakita ang iba pang mga linya ng file na ito.',
   'diff.collapseAll': 'I-collapse lahat',
   'diff.expandAll': 'I-expand lahat',
   'diff.collapseFile': 'I-collapse ang file',

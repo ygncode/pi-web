@@ -279,8 +279,9 @@ export default {
   'diff.oldVersion': 'sebelum perubahan',
   'diff.draft': 'Draf',
   'diff.finishDrafts': 'Simpan atau batalkan draf Anda terlebih dahulu',
+  'diff.commentsFailed': 'Komentar tersimpan Anda tidak dapat dimuat.',
   'diff.savedComments': 'Komentar tersimpan',
-  'diff.strandedComments': 'Komentar pada kode yang tidak lagi ada di diff ({count})',
+  'diff.strandedComments': 'Komentar di luar perubahan ({count})',
   'diff.truncated': 'Diff terlalu besar untuk menampilkan semua berkas yang berubah.',
   'diff.explainFile': 'Jelaskan berkas',
   'diff.explainLines': 'Jelaskan baris yang ditandai',
@@ -297,6 +298,13 @@ export default {
   'diff.explainFailed':
     'Tidak dapat memperoleh penjelasan. Anda dapat mencoba lagi atau mengganti model di Pengaturan.',
   'diff.explanationStale': 'Diff telah berubah sejak penjelasan ini dibuat.',
+  // Between two changes. A click shows these lines.
+  'diff.unchangedLine': '1 baris tidak berubah',
+  'diff.unchangedLines': '{count} baris tidak berubah',
+  'diff.unfold': 'Tampilkan baris ini',
+  'diff.unfoldChanged':
+    'File ini telah berubah sementara itu. Tutup jendela ini lalu buka kembali.',
+  'diff.unfoldFailed': 'Baris lain dari file ini tidak dapat ditampilkan.',
   'diff.collapseAll': 'Ciutkan semua',
   'diff.expandAll': 'Bentangkan semua',
   'diff.collapseFile': 'Ciutkan berkas',
