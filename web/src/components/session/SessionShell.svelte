@@ -284,7 +284,8 @@
   panelClass="preview-sheet-panel"
   headerExtra={previewActions}
 >
-  <PreviewPanel {sessionId} alone showBar={false} onAsk={askPi} />
+  <!-- While the sheet slides away, the chat can be typed into again. -->
+  <PreviewPanel {sessionId} alone={previewPanel.sheetOpen} showBar={false} onAsk={askPi} />
 </FullScreenSheet>
 <ImageModal />
 
