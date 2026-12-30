@@ -77,7 +77,8 @@ terminal. `session/preview/keep-keyboard.js` gives the focus back unless the use
 into the app: the app is hovered and was not at the last key press, or that is more than
 a second ago, or the last key was Tab. A hidden app never keeps the focus. The browser
 moves the focus first and pi-web moves it back, so a letter typed in between can still
-be lost or reach the app. The sheet has no such guard, because it covers everything else.
+be lost or reach the app. The open sheet has no such guard, because it covers everything else; it
+has one while it slides away.
 
 An app that takes the focus 5 times in 2.5 seconds while the user is elsewhere in pi-web
 is taken off the page, with a line that says so. The app itself keeps running. Only the
