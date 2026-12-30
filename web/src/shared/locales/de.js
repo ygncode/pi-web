@@ -758,7 +758,7 @@ export default {
   'settings.piDefault': 'Eigener Standard von pi',
   'settings.systemUsage': 'CPU- und Speicherauslastung anzeigen',
   'settings.systemUsageHint':
-    'Unter dem Nachrichtenfeld für den Rechner, auf dem die Sitzung läuft, und in der Suchpalette für deine anderen Rechner. Wird alle 2 Sekunden aktualisiert.',
+    'Unter dem Nachrichtenfeld für den Rechner, auf dem die Sitzung läuft, sowie in der Suchpalette und im Rechnermenü für jeden Rechner. Wird alle 2 Sekunden aktualisiert.',
   'settings.touchFocus': 'Nachrichtenfeld auf Smartphones und Tablets fokussieren',
   'settings.touchFocusHint':
     'Setzt den Cursor dorthin, wenn du eine Sitzung öffnest. Die Tastatur kann dann den Chat verdecken.',

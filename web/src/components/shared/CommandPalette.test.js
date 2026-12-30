@@ -240,7 +240,7 @@ describe('CommandPalette CPU and memory use', () => {
   ];
   const link = (id) => document.querySelector(`[data-palette-machine="${id}"]`);
   const shown = (id) =>
-    link(id).querySelector('.palette-usage--known')?.textContent.replace(/\s+/g, ' ').trim();
+    link(id).querySelector('.machine-usage--known')?.textContent.replace(/\s+/g, ' ').trim();
   const description = (id) =>
     document.getElementById(link(id).getAttribute('aria-describedby'))?.textContent;
   const asked = (id) =>
@@ -359,7 +359,7 @@ describe('CommandPalette CPU and memory use', () => {
     await openSessionPalette();
     await wait(4000);
     expect(asked('pirc')).toBe(0);
-    expect(link('pirc').querySelector('.palette-usage')).toBeNull();
+    expect(link('pirc').querySelector('.machine-usage')).toBeNull();
   });
 
   it('describes a row in words, without a change while the row has the focus', async () => {

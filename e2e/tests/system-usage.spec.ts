@@ -106,12 +106,12 @@ test.describe("CPU and memory in use", () => {
       );
     await openPalette();
     const row = page.locator('[data-palette-machine="pirc"]');
-    const numbers = row.locator(".palette-usage--known");
+    const numbers = row.locator(".machine-usage--known");
     const status = row.locator(".machine-menu-status");
     const places = async () => [
       await row.boundingBox(),
       await row.locator(".palette-result-title").boundingBox(),
-      await row.locator(".palette-machine-end").boundingBox(),
+      await row.locator(".machine-status-slot").boundingBox(),
     ];
 
     await held.arrived;
@@ -136,13 +136,13 @@ test.describe("CPU and memory in use", () => {
     }));
     await page.keyboard.down(command);
     await expect(row.locator("kbd")).toBeVisible({ visible: !touch });
-    await expect(row.locator(".palette-usage")).toHaveCSS("opacity", touch ? "1" : "0");
+    await expect(row.locator(".machine-usage")).toHaveCSS("opacity", touch ? "1" : "0");
     expect(await places()).toEqual(before);
     await page.keyboard.up(command);
 
     await stopServerAndWait(machines.remote);
     await expect(status).toHaveText("Offline");
-    await expect(row.locator(".palette-usage")).toHaveCount(0);
+    await expect(row.locator(".machine-usage")).toHaveCount(0);
     await expect(status).toHaveCSS("opacity", "1");
   });
 });

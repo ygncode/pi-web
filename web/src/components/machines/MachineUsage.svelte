@@ -1,6 +1,6 @@
 <script>
-  // CPU and memory in use on a machine of the ⌘K palette. It takes up its full width
-  // from the start, so nothing moves when the numbers arrive.
+  // CPU and memory in use on a machine in ⌘K and the machine menu. It takes up its full
+  // width from the start, so nothing moves when the numbers arrive.
   import { onMount } from 'svelte';
   import { t } from '../../shared/i18n.js';
   import { percent, pollSystemUsage } from '../../shared/system-usage.js';
@@ -8,7 +8,7 @@
   // Longer than a refresh takes, shorter than a request may wait for its answer.
   const MAX_AGE_MS = 4000;
 
-  // `unanswered` has the machines that gave no numbers since the palette opened, or
+  // `unanswered` has the machines that gave no numbers since the list opened, or
   // gave them too slowly: they would come and go.
   // They are not asked again, also when a search hid their row in between.
   let { machine, descriptionId, unanswered } = $props();
@@ -50,14 +50,14 @@
 
 <svelte:document onvisibilitychange={() => document.hidden && show(null)} />
 
-<span class="palette-usage" class:palette-usage--known={usage} aria-hidden="true">
+<span class="machine-usage" class:machine-usage--known={usage} aria-hidden="true">
   <span
     >{t('usage.cpu')}
-    <span class="palette-usage-value" data-usage-cpu>{percent(usage?.cpuPercent)}</span></span
+    <span class="machine-usage-value" data-usage-cpu>{percent(usage?.cpuPercent)}</span></span
   >
   <span
     >{t('usage.memory')}
-    <span class="palette-usage-value" data-usage-memory>{percent(usage?.memoryPercent)}</span></span
+    <span class="machine-usage-value" data-usage-memory>{percent(usage?.memoryPercent)}</span></span
   >
 </span>
 <span id={descriptionId} bind:this={descriptionEl} hidden>{description}</span>

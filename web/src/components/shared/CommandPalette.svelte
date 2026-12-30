@@ -82,7 +82,6 @@
   import { commandDigit, isMac, matchesAction } from '../../shared/keybindings.js';
   import { handleNavClick, navigate as spaNavigate } from '../../shared/navigation.js';
   import { createStatusEvents } from '../../shared/status-events.js';
-  import { systemUsageEnabled } from '../../shared/system-usage.js';
   import { machineSessions } from '../../index/machine-sessions.svelte.js';
   import { matchesSessionQuery } from '../../index/session-index.svelte.js';
   import { otherMachines, showsAllMachines } from '../../index/other-machines.svelte.js';
@@ -94,6 +93,7 @@
     machineStartUrl,
     machineStatusLabel,
     prepareMachine,
+    showsMachineUsage,
   } from '../machines/machine-entries.js';
   import MachineUsage from '../machines/MachineUsage.svelte';
 
@@ -461,7 +461,7 @@
       <div class="palette-machines" class:palette-machines--keys={showsKeys}>
         {#each visibleMachines as machine, i (machine.id)}
           {@const position = visibleSessions.length + i}
-          {@const showsUsage = machine.status === 'ready' && systemUsageEnabled()}
+          {@const showsUsage = showsMachineUsage(machine)}
           <a
             class="palette-result palette-machine"
             class:palette-result--selected={position === selectedIndex}
@@ -479,7 +479,7 @@
           >
             <span class="machine-dot" data-status={machine.status}></span>
             <span class="palette-result-title">{machine.name}</span>
-            <span class="palette-machine-end">
+            <span class="machine-status-slot">
               {#if i < 9}
                 <kbd class="shortcuts-kbd palette-key" aria-hidden="true"
                   >{isMac ? '⌘' : 'Ctrl+'}{i + 1}</kbd

@@ -4,6 +4,7 @@ import { prefetchSession } from '../../routes/session-prefetch.js';
 import { t } from '../../shared/i18n.js';
 import { pageUrl } from '../../shared/machine.js';
 import { currentMachineName, machinesStore } from '../../shared/machines-store.svelte.js';
+import { systemUsageEnabled } from '../../shared/system-usage.js';
 import { firstMachineId, pageMachineId } from '../../shared/view-machine.svelte.js';
 
 // Machine names stay hidden until there is more than one machine to tell apart.
@@ -31,6 +32,11 @@ export function viewedMachineName(machineId = pageMachineId()) {
 
 export function machineStatusLabel(status) {
   return t(status ? `machines.status.${status}` : 'machines.checking');
+}
+
+// Whether a list of machines shows this one's CPU and memory.
+export function showsMachineUsage({ status }) {
+  return status === 'ready' && systemUsageEnabled();
 }
 
 // Machines whose lists the sidebar shows. `current` marks the page's own; the

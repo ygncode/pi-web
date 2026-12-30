@@ -6,6 +6,7 @@
   // "All machines" only changes what the lists cover. Choosing a machine opens the
   // session last open there, or its newest one.
   import { tick } from 'svelte';
+  import { SvelteSet } from 'svelte/reactivity';
   import { icon, Check, ChevronDown, Plus } from '../../shared/icons.js';
   import { showAllMachines, showsAllMachines } from '../../index/other-machines.svelte.js';
   import { t } from '../../shared/i18n.js';
@@ -25,13 +26,16 @@
     loadMachineList,
     prepareMachine,
     machineStatusLabel,
+    showsMachineUsage,
     viewedMachineName,
   } from './machine-entries.js';
+  import MachineUsage from './MachineUsage.svelte';
 
   let open = $state(false);
   let maxHeight = $state(0);
   let buttonEl = $state(null);
   let menuEl = $state(null);
+  const machinesWithoutUsage = new SvelteSet();
 
   const entries = $derived(machineEntries());
   const hub = $derived(entries[0]);
@@ -41,6 +45,7 @@
   const currentName = $derived(viewedMachineName());
 
   async function openMenu() {
+    machinesWithoutUsage.clear();
     refreshMachines();
     // So that the sidebar is not empty when one of them is chosen.
     for (const entry of entries) loadMachineList(entry);
@@ -128,11 +133,13 @@
 
 {#snippet machineLink(entry)}
   {@const checked = entry.current && !showsAll}
+  {@const showsUsage = showsMachineUsage(entry)}
   <a
     class="row-menu-item machine-menu-item"
     href={pageUrl('/?newest', entry.id)}
     role="menuitemradio"
     aria-checked={checked}
+    aria-describedby={showsUsage ? `menu-usage-${entry.id}` : undefined}
     tabindex="-1"
     data-machine-option={entry.id}
     data-machine-status={entry.id ? entry.status : undefined}
@@ -146,7 +153,18 @@
     <span class="machine-dot" data-status={entry.status}></span>
     <span class="machine-menu-text">
       <span class="machine-menu-name">{entry.name}</span>
-      <span class="machine-menu-status">{machineStatusLabel(entry.status)}</span>
+      {#if showsUsage}
+        <span class="machine-status-slot">
+          <MachineUsage
+            machine={entry}
+            descriptionId={`menu-usage-${entry.id}`}
+            unanswered={machinesWithoutUsage}
+          />
+          <span class="machine-menu-status">{machineStatusLabel(entry.status)}</span>
+        </span>
+      {:else}
+        <span class="machine-menu-status">{machineStatusLabel(entry.status)}</span>
+      {/if}
     </span>
   </a>
 {/snippet}

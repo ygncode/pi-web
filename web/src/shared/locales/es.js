@@ -751,7 +751,7 @@ export default {
   'settings.piDefault': 'valor predeterminado de pi',
   'settings.systemUsage': 'Mostrar uso de CPU y memoria',
   'settings.systemUsageHint':
-    'Debajo del cuadro de mensaje para la máquina en la que se ejecuta la sesión, y en la paleta de búsqueda para tus otras máquinas. Se actualiza cada 2 segundos.',
+    'Debajo del cuadro de mensaje para la máquina en la que se ejecuta la sesión, y en la paleta de búsqueda y el menú de máquinas para cada máquina. Se actualiza cada 2 segundos.',
   'settings.touchFocus': 'Enfocar el cuadro de mensaje en teléfonos y tabletas',
   'settings.touchFocusHint':
     'Coloca el cursor ahí cuando abres una sesión. El teclado puede entonces tapar el chat.',
