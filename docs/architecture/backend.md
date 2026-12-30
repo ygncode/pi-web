@@ -387,6 +387,7 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/api/machines/versions` | GET/POST | `handleMachineVersions` | The version of this pi-web and every machine, and the sessions a restart would stop; POST looks for a new release first. See [machines.md](machines.md#updates) |
 | `/api/machines/update` | GET/POST | `handleMachineUpdate` | The current or last update of machines, or start one (409 while one runs). See [machines.md](machines.md#updates) |
 | `/api/machine-info` | GET | `handleMachineInfo` | What a hub needs to know about this pi-web: `{apiVersion, version, hostname, piReady, headless}` |
+| `/api/ui/machines` | GET | `handleWebsiteMachines` | The machines of the website account this computer is connected to, for `pi-web-ctl`. Only for requests made on this computer. See [remote-control.md](remote-control.md#what-this-computer-may-ask) |
 | `/api/run-ends` | GET | `handleRunEnds` | SSE stream of this machine's finished runs, for a hub. See [Notifications](machines.md#notifications) |
 | `/m/<id>/…` | any | `handleMachine` | The SPA shell for pages; `/api/…` and `/events` are proxied to that machine |
 | `/api/btw` | GET | `handleGetBtw` | Resolve the btw scratch-chat session for a parent (SQLite) |

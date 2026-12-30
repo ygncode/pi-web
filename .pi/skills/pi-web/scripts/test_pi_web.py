@@ -152,6 +152,29 @@ class TestClientRequest(unittest.TestCase):
         sent = {k.lower(): v for k, v in req.header_items()}
         self.assertEqual(sent.get("x-pi-token"), "s3cret")
 
+    def test_proof_sent_only_for_a_local_cli_request(self):
+        captured = []
+
+        def fake_urlopen(req, timeout=None):
+            captured.append({k.lower(): v for k, v in req.header_items()})
+            return FakeResponse("{}")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            env = {"PI_CODING_AGENT_DIR": tmp}
+            key_file = pi_web.state_path(env=env).with_name("local-cli-key")
+            key_file.parent.mkdir()
+            key_file.write_text("a" * 64)
+            client = pi_web.Client(env=env, urlopen=fake_urlopen)
+            client.request("GET", "/api/ui/machines", local_cli=True)
+            client.request("GET", "/api/ui/machines")
+            client.base_url = "http://127.0.0.1:31415@other.test"
+            with self.assertRaises(pi_web.CtlError):
+                client.request("GET", "/api/ui/machines", local_cli=True)
+
+        self.assertTrue(captured[0].get("x-pi-local-cli") == "a" * 64)
+        self.assertNotIn("x-pi-local-cli", captured[1])
+        self.assertEqual(len(captured), 2)
+
     def test_health_failure_message(self):
         def fake_urlopen(req, timeout=None):
             raise OSError("connection refused")
@@ -994,6 +1017,24 @@ class TestMachines(MachinesTestCase):
         self.routes[("POST", "/api/machines/test")] = {"status": "ready", "version": "2.0", "hostname": "pirc"}
         self.assertEqual(self.ok("machine", "test", "pirc")["status"], "ready")
         self.assertEqual(json.loads(self.calls[1][2]), {"url": "https://pirc.x.ts.net", "token": ""})
+
+    def test_machine_list_with_a_website(self):
+        def fails(status, message):
+            def answer():
+                raise FakeHTTPError(status, message)
+            return answer
+
+        self.routes[("GET", "/api/machine-info")] = {"version": "3.0", "piReady": True, "hostname": "mini"}
+        website = {"url": "https://w.example", "machines": [{"name": "mac", "state": "ready", "this": False}]}
+        self.routes[("GET", "/api/ui/machines")] = {"website": website}
+        self.assertEqual(self.ok("machine", "list")["website"], website)
+        self.routes[("GET", "/api/ui/machines")] = {"website": None}
+        self.assertNotIn("website", self.ok("machine", "list"))
+        self.routes[("GET", "/api/ui/machines")] = fails(404, "404 page not found")  # an older pi-web
+        self.assertNotIn("website", self.ok("machine", "list"))
+        self.routes[("GET", "/api/ui/machines")] = fails(500, json.dumps({"error": "broken"}))
+        got = self.ok("machine", "list")
+        self.assertEqual((len(got["machines"]), got["website"]["error"]), (3, "broken"))
 
     def test_machine_add_reads_the_token_and_never_prints_it(self):
         self.routes[("POST", "/api/machines")] = {"id": "box", "name": "box", "url": "https://box.x.ts.net"}

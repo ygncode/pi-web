@@ -1122,6 +1122,11 @@ export default {
   'service.terminalNewTitle': 'This website can open a terminal on {names}',
   'service.terminalNew':
     'It is a real shell with the rights of your user there. No session records it, limits set inside pi do not apply, and passwords you type into it pass through this website. If you do not want this, run the command below there. If pi-web is not in that folder, its log there shows the whole command.',
+  'service.namesTitle': 'Your connected computers can see each other’s names',
+  'service.names':
+    'So that pi can answer “which machines do I have?”, each connected computer may ask this website for the names of your computers and whether they are online. It gets nothing else about them and cannot use them. Before you confirm this, no names are given out. If you do not want it for a computer, remove that computer first.',
+  'service.namesConfirm': 'I understand',
+  'service.namesFailed': 'That was not saved. Try again.',
   'service.limitReached':
     'This account used its busy time for this month. Answers now show when they are finished, not word by word. Sending, reading and stopping keep working.',
   'service.pagesFull':

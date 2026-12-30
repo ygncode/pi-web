@@ -9,11 +9,17 @@ export const pirc = {
 };
 
 export function setMachines(machines = [], self = { name: 'mini' }) {
-  Object.assign(machinesStore, { self, machines, loaded: true, error: '' });
+  Object.assign(machinesStore, { self, machines, namesNotice: false, loaded: true, error: '' });
 }
 
 export function resetMachines() {
-  Object.assign(machinesStore, { self: { name: '' }, machines: [], loaded: false, error: '' });
+  Object.assign(machinesStore, {
+    self: { name: '' },
+    machines: [],
+    namesNotice: false,
+    loaded: false,
+    error: '',
+  });
   window.history.replaceState({}, '', '/');
 }
 

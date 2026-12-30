@@ -37,7 +37,8 @@ pi-web-ctl session list --machine all          # every machine; also `project li
 pi-web-ctl session new --machine pirc --project /home/me/app --message TEXT
 ```
 
-- `NAME` is a name or id from `machine list`. Without `--machine`, a command stays on this computer.
+- On a computer connected to the piremotecontrol website, `machine list` also prints `website`: the `machines` of the user's account there, each with `name`, `state` (`ready`, `pi_not_ready`, `offline`, `unknown`) and `this`. Answer "which machines do I have?" with both lists; a computer can be in both. They are only listed: `--machine` works only with the names in the first list. If `website.error` is set, tell the user what it says.
+- `NAME` is a name or id from the first list of `machine list`. Without `--machine`, a command stays on this computer.
 - With `--machine all`, `errors` names the machines that did not answer. Tell the user about them. For what is running everywhere, use `project list --machine all`: `runningSessionIds` lists running sessions.
 - `current` does not exist on another machine. `--project` is required there for `session new`, `schedule create`, `notes` and `btw new`: an absolute path on that machine. A quoted `'~/app'` also works for `session new`.
 - Access is one-way: a session on another machine cannot message back to this one. Do not ask it to report here; read it from here with `session status` or `session read`, or use `session send --wait`.
