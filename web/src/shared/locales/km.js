@@ -1104,6 +1104,42 @@ export default {
     'សូមជូនពរឱ្យអ្នកមានមួយឆ្នាំដែលពោរពេញដោយការងារល្អ និងការសម្រាកគ្រប់គ្រាន់។',
   'greeting.dismissHint': 'ចុចគ្រាប់ចុចណាមួយ ឬប៉ះ ដើម្បីបន្ត',
 
+  // ── Account, on the piremotecontrol website ──
+  'account.title': 'គណនី',
+  'account.email': 'អ៊ីមែល',
+  'account.signOut': 'ចាកចេញ',
+  'account.devices': 'ឧបករណ៍ដែលបានចូលគណនី',
+  'account.thisDevice': 'ឧបករណ៍នេះ',
+  'account.lastUsed': 'ប្រើចុងក្រោយ {date}',
+  'account.signedIn': 'បានចូលគណនី {date}',
+  'account.signOutDevice': 'ចាកចេញពី {device}',
+  'account.signOutOthers': 'ចាកចេញពីឧបករណ៍ផ្សេងទៀតទាំងអស់',
+  'account.signedOut': 'បានចាកចេញ។',
+  'account.signedOutPartly':
+    'បានចាកចេញ។ ទំព័រដែលនៅបើកនៅទីនោះអាចចំណាយពេលប្រហែល 10 នាទីទើបឈប់ដំណើរការ។',
+  'account.failed': 'មិនបានសម្រេចទេ។ សូមព្យាយាមម្ដងទៀត។',
+  'account.loadFailed': 'មិនអាចផ្ទុកព័ត៌មាននេះបានទេ។',
+  'account.retry': 'ព្យាយាមម្ដងទៀត',
+
+  // ── This pi-web, where the website has Account ──
+  'thisPiWeb.title': 'pi-web នេះ',
+  'thisPiWeb.name': 'ឈ្មោះ',
+  'thisPiWeb.token': 'បានកំណត់ថូខឹនចូលប្រើហើយ',
+  'thisPiWeb.tokenHint':
+    'អ្នកណាដែលមានថូខឹននេះអាចដំណើរការពាក្យបញ្ជាលើកុំព្យូទ័រនេះដោយប្រើសិទ្ធិរបស់អ្នក។ ដើម្បីមើលវា សូមវាយបញ្ចូលពាក្យនេះក្នុង pi៖',
+  'thisPiWeb.noToken': 'មិនទាន់បានកំណត់ថូខឹនចូលប្រើទេ',
+  'thisPiWeb.noTokenHint':
+    'pi-web ដំណើរការតែលើកុំព្យូទ័រនេះប៉ុណ្ណោះ រហូតដល់អ្នកកំណត់ថូខឹន។ ឧបករណ៍ផ្សេងទៀតរបស់អ្នកមិនអាចបើកវាបានទេ។',
+  'thisPiWeb.setToken': 'របៀបប្រើវាលើឧបករណ៍ផ្សេងទៀត',
+  'thisPiWeb.website': 'បានភ្ជាប់ទៅ {website}',
+  'thisPiWeb.websiteUnusable': 'មិនអាចប្រើការតភ្ជាប់ទៅគេហទំព័របានទេ',
+  'thisPiWeb.websiteHint':
+    'អ្នកណាដែលអាចប្រើគណនីនៅទីនោះ អាចដំណើរការពាក្យបញ្ជាលើកុំព្យូទ័រនេះ។ ដើម្បីបញ្ចប់ការតភ្ជាប់ សូមដំណើរការពាក្យបញ្ជានេះក្នុងទែមីណាល់នៅលើកុំព្យូទ័រនេះ៖',
+  'thisPiWeb.noWebsite': 'មិនបានភ្ជាប់ទៅគេហទំព័រទេ',
+  'thisPiWeb.noWebsiteHint':
+    'ជាមួយ app.piremotecontrol.com អ្នកអាចប្រើកុំព្យូទ័រនេះពីកម្មវិធីរុករកណាមួយក៏បាន ដោយមិនចាំបាច់មាន Tailscale។',
+  'thisPiWeb.howToConnect': 'របៀបភ្ជាប់វា',
+
   // ── Machines ──
   'machines.title': 'ម៉ាស៊ីន',
   'service.intro':

@@ -1095,6 +1095,42 @@ export default {
   'greeting.newYear.message': 'ขอให้เป็นปีที่ทำงานได้ดีและได้พักผ่อนอย่างเต็มที่',
   'greeting.dismissHint': 'กดปุ่มใดก็ได้หรือแตะเพื่อดำเนินการต่อ',
 
+  // ── Account, on the piremotecontrol website ──
+  'account.title': 'บัญชี',
+  'account.email': 'อีเมล',
+  'account.signOut': 'ออกจากระบบ',
+  'account.devices': 'อุปกรณ์ที่เข้าสู่ระบบอยู่',
+  'account.thisDevice': 'อุปกรณ์นี้',
+  'account.lastUsed': 'ใช้ล่าสุดเมื่อ {date}',
+  'account.signedIn': 'เข้าสู่ระบบเมื่อ {date}',
+  'account.signOutDevice': 'ออกจากระบบ {device}',
+  'account.signOutOthers': 'ออกจากระบบอุปกรณ์อื่นทั้งหมด',
+  'account.signedOut': 'ออกจากระบบแล้ว',
+  'account.signedOutPartly':
+    'ออกจากระบบแล้ว หน้าที่ยังเปิดค้างอยู่บนอุปกรณ์นั้นอาจใช้เวลาประมาณ 10 นาทีจึงจะหยุดทำงาน',
+  'account.failed': 'ดำเนินการไม่สำเร็จ โปรดลองอีกครั้ง',
+  'account.loadFailed': 'ไม่สามารถโหลดข้อมูลนี้ได้',
+  'account.retry': 'ลองอีกครั้ง',
+
+  // ── This pi-web, where the website has Account ──
+  'thisPiWeb.title': 'pi-web นี้',
+  'thisPiWeb.name': 'ชื่อ',
+  'thisPiWeb.token': 'ตั้งค่าโทเค็นการเข้าถึงแล้ว',
+  'thisPiWeb.tokenHint':
+    'ผู้ที่มีโทเค็นนี้สามารถรันคำสั่งบนคอมพิวเตอร์เครื่องนี้ด้วยสิทธิ์ของคุณได้ หากต้องการดูโทเค็น ให้พิมพ์คำสั่งนี้ใน pi:',
+  'thisPiWeb.noToken': 'ยังไม่ได้ตั้งค่าโทเค็นการเข้าถึง',
+  'thisPiWeb.noTokenHint':
+    'pi-web จะใช้งานได้เฉพาะบนคอมพิวเตอร์เครื่องนี้จนกว่าคุณจะตั้งค่าโทเค็น อุปกรณ์อื่นของคุณจะเปิดไม่ได้',
+  'thisPiWeb.setToken': 'วิธีใช้งานบนอุปกรณ์อื่น',
+  'thisPiWeb.website': 'เชื่อมต่อกับ {website} แล้ว',
+  'thisPiWeb.websiteUnusable': 'ไม่สามารถใช้การเชื่อมต่อกับเว็บไซต์ได้',
+  'thisPiWeb.websiteHint':
+    'ผู้ที่ใช้บัญชีบนเว็บไซต์นั้นได้สามารถรันคำสั่งบนคอมพิวเตอร์เครื่องนี้ได้ หากต้องการยกเลิกการเชื่อมต่อ ให้รันคำสั่งนี้ในเทอร์มินัลบนเครื่องนี้:',
+  'thisPiWeb.noWebsite': 'ไม่ได้เชื่อมต่อกับเว็บไซต์',
+  'thisPiWeb.noWebsiteHint':
+    'ด้วย app.piremotecontrol.com คุณสามารถใช้คอมพิวเตอร์เครื่องนี้จากเบราว์เซอร์ใดก็ได้ โดยไม่ต้องใช้ Tailscale',
+  'thisPiWeb.howToConnect': 'วิธีเชื่อมต่อ',
+
   // ── Machines ──
   'machines.title': 'เครื่อง',
   'service.intro':

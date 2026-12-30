@@ -1110,6 +1110,42 @@ export default {
   'greeting.newYear.message': 'Chúc bạn một năm làm việc hiệu quả và nghỉ ngơi thật thoải mái.',
   'greeting.dismissHint': 'Nhấn phím bất kỳ hoặc chạm để tiếp tục',
 
+  // ── Account, on the piremotecontrol website ──
+  'account.title': 'Tài khoản',
+  'account.email': 'Email',
+  'account.signOut': 'Đăng xuất',
+  'account.devices': 'Thiết bị đã đăng nhập',
+  'account.thisDevice': 'Thiết bị này',
+  'account.lastUsed': 'Dùng lần cuối {date}',
+  'account.signedIn': 'Đăng nhập {date}',
+  'account.signOutDevice': 'Đăng xuất {device}',
+  'account.signOutOthers': 'Đăng xuất tất cả thiết bị khác',
+  'account.signedOut': 'Đã đăng xuất.',
+  'account.signedOutPartly':
+    'Đã đăng xuất. Trang vẫn đang mở ở đó có thể mất khoảng 10 phút để dừng.',
+  'account.failed': 'Không thực hiện được. Hãy thử lại.',
+  'account.loadFailed': 'Không thể tải nội dung này.',
+  'account.retry': 'Thử lại',
+
+  // ── This pi-web, where the website has Account ──
+  'thisPiWeb.title': 'pi-web này',
+  'thisPiWeb.name': 'Tên',
+  'thisPiWeb.token': 'Đã đặt token truy cập',
+  'thisPiWeb.tokenHint':
+    'Bất kỳ ai có token này đều có thể chạy lệnh trên máy tính này với quyền của bạn. Để xem token, hãy nhập lệnh này trong pi:',
+  'thisPiWeb.noToken': 'Chưa đặt token truy cập',
+  'thisPiWeb.noTokenHint':
+    'pi-web chỉ hoạt động trên máy tính này cho đến khi bạn đặt token. Các thiết bị khác của bạn không thể mở pi-web.',
+  'thisPiWeb.setToken': 'Cách sử dụng trên thiết bị khác',
+  'thisPiWeb.website': 'Đã kết nối với {website}',
+  'thisPiWeb.websiteUnusable': 'Không thể sử dụng kết nối với trang web',
+  'thisPiWeb.websiteHint':
+    'Bất kỳ ai dùng được tài khoản ở đó đều có thể chạy lệnh trên máy tính này. Để ngắt kết nối, hãy chạy lệnh này trong terminal tại đây:',
+  'thisPiWeb.noWebsite': 'Chưa kết nối với trang web',
+  'thisPiWeb.noWebsiteHint':
+    'Với app.piremotecontrol.com, bạn có thể sử dụng máy tính này từ bất kỳ trình duyệt nào mà không cần Tailscale.',
+  'thisPiWeb.howToConnect': 'Cách kết nối',
+
   // ── Machines ──
   'machines.title': 'Máy',
   'service.intro':

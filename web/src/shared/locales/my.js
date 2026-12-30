@@ -1132,6 +1132,42 @@ export default {
     'ကောင်းမွန်သော အလုပ်နှင့် ကောင်းမွန်သော အနားယူခြင်းများ ပြည့်စုံသည့် နှစ်တစ်နှစ် ဖြစ်ပါစေ။',
   'greeting.dismissHint': 'ဆက်လက်လုပ်ဆောင်ရန် မည်သည့်ခလုတ်ကိုမဆို နှိပ်ပါ သို့မဟုတ် တို့ပါ',
 
+  // ── Account, on the piremotecontrol website ──
+  'account.title': 'အကောင့်',
+  'account.email': 'အီးမေးလ်',
+  'account.signOut': 'ထွက်ရန်',
+  'account.devices': 'အကောင့်ဝင်ထားသော စက်များ',
+  'account.thisDevice': 'ဤစက်',
+  'account.lastUsed': 'နောက်ဆုံးသုံးခဲ့သည် {date}',
+  'account.signedIn': 'အကောင့်ဝင်ခဲ့သည် {date}',
+  'account.signOutDevice': '{device} မှ ထွက်ရန်',
+  'account.signOutOthers': 'အခြားစက်အားလုံးမှ ထွက်ရန်',
+  'account.signedOut': 'အကောင့်မှ ထွက်ပြီးပါပြီ။',
+  'account.signedOutPartly':
+    'အကောင့်မှ ထွက်ပြီးပါပြီ။ ထိုစက်တွင် ဖွင့်ထားဆဲ စာမျက်နှာသည် ရပ်တန့်ရန် ၁၀ မိနစ်ခန့် ကြာနိုင်သည်။',
+  'account.failed': 'မအောင်မြင်ပါ။ ထပ်ကြိုးစားပါ။',
+  'account.loadFailed': 'ဤအရာကို ဖွင့်၍မရပါ။',
+  'account.retry': 'ထပ်ကြိုးစားရန်',
+
+  // ── This pi-web, where the website has Account ──
+  'thisPiWeb.title': 'ဤ pi-web',
+  'thisPiWeb.name': 'အမည်',
+  'thisPiWeb.token': 'Access token သတ်မှတ်ထားသည်',
+  'thisPiWeb.tokenHint':
+    '၎င်းကို ရရှိထားသူ မည်သူမဆို ဤကွန်ပျူတာတွင် သင့်လုပ်ပိုင်ခွင့်များဖြင့် command များ run နိုင်သည်။ ၎င်းကို ကြည့်ရန် pi တွင် ဤသို့ ရိုက်ထည့်ပါ-',
+  'thisPiWeb.noToken': 'Access token မသတ်မှတ်ရသေးပါ',
+  'thisPiWeb.noTokenHint':
+    'Access token မသတ်မှတ်မချင်း pi-web သည် ဤကွန်ပျူတာတွင်သာ အလုပ်လုပ်သည်။ သင့်အခြားစက်များမှ ဖွင့်၍မရပါ။',
+  'thisPiWeb.setToken': 'အခြားစက်များတွင် အသုံးပြုနည်း',
+  'thisPiWeb.website': '{website} နှင့် ချိတ်ဆက်ထားသည်',
+  'thisPiWeb.websiteUnusable': 'ဝဘ်ဆိုက်နှင့် ချိတ်ဆက်မှုကို အသုံးပြု၍မရပါ',
+  'thisPiWeb.websiteHint':
+    'ထိုဝဘ်ဆိုက်ရှိ အကောင့်ကို အသုံးပြုနိုင်သူ မည်သူမဆို ဤကွန်ပျူတာတွင် command များ run နိုင်သည်။ ချိတ်ဆက်မှုကို အဆုံးသတ်ရန် ဤကွန်ပျူတာရှိ terminal တွင် ဤ command ကို run ပါ-',
+  'thisPiWeb.noWebsite': 'ဝဘ်ဆိုက်နှင့် ချိတ်ဆက်မထားပါ',
+  'thisPiWeb.noWebsiteHint':
+    'app.piremotecontrol.com ဖြင့် ဤကွန်ပျူတာကို Tailscale မလိုဘဲ မည်သည့် browser မှမဆို အသုံးပြုနိုင်သည်။',
+  'thisPiWeb.howToConnect': 'ချိတ်ဆက်နည်း',
+
   // ── Machines ──
   'machines.title': 'စက်များ',
   'service.intro':

@@ -1120,6 +1120,42 @@ export default {
   'greeting.newYear.message': '良い仕事と良い休息に恵まれる一年になりますように。',
   'greeting.dismissHint': '任意のキーを押すか、タップして続行',
 
+  // ── Account, on the piremotecontrol website ──
+  'account.title': 'アカウント',
+  'account.email': 'メールアドレス',
+  'account.signOut': 'サインアウト',
+  'account.devices': 'サインイン中のデバイス',
+  'account.thisDevice': 'このデバイス',
+  'account.lastUsed': '最終使用: {date}',
+  'account.signedIn': 'サインイン: {date}',
+  'account.signOutDevice': '{device} をサインアウト',
+  'account.signOutOthers': '他のすべてのデバイスをサインアウト',
+  'account.signedOut': 'サインアウトしました。',
+  'account.signedOutPartly':
+    'サインアウトしました。そのデバイスで開いたままのページは、停止するまでに10分ほどかかることがあります。',
+  'account.failed': 'うまくいきませんでした。もう一度お試しください。',
+  'account.loadFailed': '読み込めませんでした。',
+  'account.retry': '再試行',
+
+  // ── This pi-web, where the website has Account ──
+  'thisPiWeb.title': 'この pi-web',
+  'thisPiWeb.name': '名前',
+  'thisPiWeb.token': 'アクセストークンが設定されています',
+  'thisPiWeb.tokenHint':
+    'このトークンを持つ人は誰でも、あなたの権限でこのコンピューター上でコマンドを実行できます。トークンを表示するには、pi で次のように入力してください:',
+  'thisPiWeb.noToken': 'アクセストークンが設定されていません',
+  'thisPiWeb.noTokenHint':
+    '設定するまで、pi-web はこのコンピューターでのみ動作します。他のデバイスからは開けません。',
+  'thisPiWeb.setToken': '他のデバイスで使う方法',
+  'thisPiWeb.website': '{website} に接続済み',
+  'thisPiWeb.websiteUnusable': 'ウェブサイトへの接続を使用できません',
+  'thisPiWeb.websiteHint':
+    '接続先のアカウントを使える人は誰でも、このコンピューター上でコマンドを実行できます。接続を終了するには、このコンピューターのターミナルで次を実行してください:',
+  'thisPiWeb.noWebsite': 'ウェブサイトに接続されていません',
+  'thisPiWeb.noWebsiteHint':
+    'app.piremotecontrol.com を使うと、Tailscale なしで、どのブラウザーからでもこのコンピューターを利用できます。',
+  'thisPiWeb.howToConnect': '接続方法',
+
   // ── Machines ──
   'machines.title': 'マシン',
   'service.intro':

@@ -1120,6 +1120,42 @@ export default {
     'Semoga setahun ke depan penuh dengan karya yang baik dan istirahat yang cukup.',
   'greeting.dismissHint': 'Tekan tombol apa saja atau ketuk untuk melanjutkan',
 
+  // ── Account, on the piremotecontrol website ──
+  'account.title': 'Akun',
+  'account.email': 'Email',
+  'account.signOut': 'Keluar',
+  'account.devices': 'Perangkat yang masuk',
+  'account.thisDevice': 'Perangkat ini',
+  'account.lastUsed': 'Terakhir digunakan {date}',
+  'account.signedIn': 'Masuk {date}',
+  'account.signOutDevice': 'Keluarkan {device}',
+  'account.signOutOthers': 'Keluar dari semua perangkat lain',
+  'account.signedOut': 'Berhasil keluar.',
+  'account.signedOutPartly':
+    'Berhasil keluar. Halaman yang masih terbuka di sana mungkin perlu sekitar 10 menit untuk berhenti.',
+  'account.failed': 'Tidak berhasil. Coba lagi.',
+  'account.loadFailed': 'Bagian ini tidak dapat dimuat.',
+  'account.retry': 'Coba lagi',
+
+  // ── This pi-web, where the website has Account ──
+  'thisPiWeb.title': 'pi-web ini',
+  'thisPiWeb.name': 'Nama',
+  'thisPiWeb.token': 'Token akses sudah diatur',
+  'thisPiWeb.tokenHint':
+    'Siapa pun yang memilikinya dapat menjalankan perintah di komputer ini dengan hak akses Anda. Untuk melihatnya, ketik ini di pi:',
+  'thisPiWeb.noToken': 'Token akses belum diatur',
+  'thisPiWeb.noTokenHint':
+    'pi-web hanya berfungsi di komputer ini sampai Anda mengatur token akses. Perangkat Anda yang lain tidak dapat membukanya.',
+  'thisPiWeb.setToken': 'Cara menggunakannya di perangkat lain',
+  'thisPiWeb.website': 'Terhubung ke {website}',
+  'thisPiWeb.websiteUnusable': 'Koneksi ke situs web tidak dapat digunakan',
+  'thisPiWeb.websiteHint':
+    'Siapa pun yang dapat menggunakan akun di sana dapat menjalankan perintah di komputer ini. Untuk mengakhiri koneksi, jalankan ini di terminal komputer ini:',
+  'thisPiWeb.noWebsite': 'Tidak terhubung ke situs web',
+  'thisPiWeb.noWebsiteHint':
+    'Dengan app.piremotecontrol.com, Anda dapat menggunakan komputer ini dari browser mana pun, tanpa Tailscale.',
+  'thisPiWeb.howToConnect': 'Cara menghubungkannya',
+
   // ── Machines ──
   'machines.title': 'Mesin',
   'service.intro':
