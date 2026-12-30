@@ -156,14 +156,6 @@ export function setupSessionGlobals({ windowImpl, documentImpl, sessionId, machi
     }
   });
 
-  const shortcutsBtn = documentImpl.getElementById('shortcuts-help-btn');
-  if (shortcutsBtn) {
-    on(shortcutsBtn, 'click', (e) => {
-      e.stopPropagation();
-      openShortcuts();
-    });
-  }
-
   const newSessionHeaderBtn = documentImpl.getElementById('new-session-header-btn');
   if (newSessionHeaderBtn) {
     on(newSessionHeaderBtn, 'click', (e) => {

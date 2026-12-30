@@ -153,7 +153,6 @@ export default {
   'session.toggleTree': '切换会话树',
   'session.new': '新建',
   'session.newSession': '开始新会话',
-  'session.shortcuts': '显示键盘快捷键',
   'session.toggleScratchpad': '切换便笺',
   'session.actions': '会话操作',
   'session.activityView': '活动',

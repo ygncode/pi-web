@@ -153,7 +153,6 @@ export default {
   'session.toggleTree': 'Bật/tắt cây phiên',
   'session.new': 'Mới',
   'session.newSession': 'Bắt đầu phiên mới',
-  'session.shortcuts': 'Hiển thị phím tắt',
   'session.toggleScratchpad': 'Bật/tắt giấy nháp',
   'session.actions': 'Hành động phiên',
   'session.activityView': 'Hoạt động',

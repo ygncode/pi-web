@@ -155,7 +155,6 @@ export default {
   'session.toggleTree': 'Toggle session sidebar',
   'session.new': 'New',
   'session.newSession': 'Start a new session',
-  'session.shortcuts': 'Show keyboard shortcuts',
   'session.toggleScratchpad': 'Toggle scratchpad',
   'session.actions': 'Session actions',
   'session.activityView': 'Activity',

@@ -154,7 +154,6 @@ export default {
   'session.toggleTree': 'Sitzungsbaum umschalten',
   'session.new': 'Neu',
   'session.newSession': 'Neue Sitzung starten',
-  'session.shortcuts': 'Tastenkürzel anzeigen',
   'session.toggleScratchpad': 'Notizblock umschalten',
   'session.actions': 'Sitzungsaktionen',
   'session.activityView': 'Aktivität',

@@ -153,7 +153,6 @@ export default {
   'session.toggleTree': 'Togol pokok sesi',
   'session.new': 'Baharu',
   'session.newSession': 'Mulakan sesi baharu',
-  'session.shortcuts': 'Tunjukkan pintasan papan kekunci',
   'session.toggleScratchpad': 'Togol papan conteng',
   'session.actions': 'Tindakan sesi',
   'session.activityView': 'Aktiviti',
