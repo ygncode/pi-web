@@ -246,6 +246,7 @@ func Main(version string) {
 		_ = stateFile.Close()
 	}
 	defer releaseStateFile()
+	srv.StartBackgroundJobs()
 	srv.ResumeMachineUpdate()
 	previews := newPreviews(agentDir, *port, developmentMode, tailscaleServe, authMiddleware, pages)
 	if err := previews.Restore(); err != nil {

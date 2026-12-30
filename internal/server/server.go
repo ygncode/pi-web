@@ -129,6 +129,7 @@ type Server struct {
 	machineUpdate         machineUpdateState
 	mcpConfigMu           sync.Mutex // serializes read-modify-write of <agentDir>/mcp.json
 	disableBackgroundJobs bool
+	jobsStarted           bool // guarded by taskMu
 	headless              bool
 
 	// fileWalk caches bounded directory listings per cwd for the @mention
@@ -262,21 +263,41 @@ func New(deps Deps) (*Server, error) {
 		s.runStatusSweeper(s.stopCh, time.Second)
 	}()
 	if !s.disableBackgroundJobs {
+		s.queueDrainer = newQueueDrainer(s)
+	}
+	return s, nil
+}
+
+// StartBackgroundJobs starts what works on the shared files without a request: schedules,
+// the queue, and messages left by a pi-web that has ended. Only for the one pi-web that
+// has the port and the lock: a second one would take the running one's messages. Call it
+// before serving requests.
+func (s *Server) StartBackgroundJobs() {
+	if s.disableBackgroundJobs {
+		return
+	}
+	s.taskMu.Lock()
+	defer s.taskMu.Unlock()
+	if s.stopping || s.jobsStarted {
+		return
+	}
+	s.jobsStarted = true
+	s.settleCopiesAtStart()
+	s.wg.Add(1)
+	go func() {
+		defer s.wg.Done()
+		s.runScheduler(s.stopCh, scheduleTickInterval)
+	}()
+	// Autonomous queue drainer: drains chat_queue items into the worker even
+	// when nobody has the session open in a browser. Stop in Shutdown.
+	s.queueDrainer.start()
+	if s.push != nil {
 		s.wg.Add(1)
 		go func() {
 			defer s.wg.Done()
-			s.runScheduler(s.stopCh, scheduleTickInterval)
+			s.followMachineRuns(s.taskCtx)
 		}()
-		// Autonomous queue drainer: drains chat_queue items into the worker even
-		// when nobody has the session open in a browser. Stop in Shutdown.
-		s.settleCopiesAtStart()
-		s.queueDrainer = newQueueDrainer(s)
-		s.queueDrainer.start()
-		if s.push != nil {
-			s.startTask(s.followMachineRuns)
-		}
 	}
-	return s, nil
 }
 
 // initDB opens the SQLite database and creates the schema. Any failure is
@@ -372,8 +393,9 @@ func (s *Server) Shutdown() {
 		if s.stopCh != nil {
 			close(s.stopCh)
 		}
+		jobsStarted := s.jobsStarted
 		s.taskMu.Unlock()
-		if s.queueDrainer != nil {
+		if jobsStarted {
 			s.queueDrainer.stop()
 		}
 		if s.terminals != nil {

@@ -131,6 +131,7 @@ func TestDevelopmentModeDisablesAutonomousQueueDrainer(t *testing.T) {
 
 func TestShutdownStopsBackgroundGoroutines(t *testing.T) {
 	s := newTestServer(t)
+	s.StartBackgroundJobs()
 	done := make(chan struct{})
 	go func() {
 		s.Shutdown()

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import type { Page } from "@playwright/test";
 import { test, expect, isMobileLayout } from "../lib/test";
 import { receivedByPi, releaseRun } from "../lib/chat";
-import { launchServer, startServer, stopServerAndWait, type StartedServer } from "../lib/server";
+import { launchServer, reservePort, startServer, stopServerAndWait, type StartedServer } from "../lib/server";
 import { buildSession, realWorkingDir, uniqueSessionName, writeIdleSession } from "../lib/sessions";
 
 // A message sent during a response waits in pi until pi uses it. Until then pi-web
@@ -158,6 +158,24 @@ for (const [ending, end] of Object.entries(endings)) {
     expect(timesInFile(TEXT)).toBe(1);
   });
 }
+
+test("a second pi-web on the same folder leaves the messages of the first alone", async ({ page }) => {
+  await startResponse(page);
+  expect((await chat(page, id, TEXT)).status()).toBe(202);
+  const queued = await page.request.post(
+    `${server.baseURL}/api/chat/queue?id=${encodeURIComponent(id)}`,
+    { data: { message: "queued one" } },
+  );
+  expect(queued.status()).toBe(201);
+  // It gets a port of its own and ends at the lock.
+  await expect(launchServer(server.agentDir, await reservePort())).rejects.toThrow();
+  expect(await queueOf(page)).toEqual([{ message: "queued one", stopped: false, images: 0 }]);
+  expect(receivedByPi(server.sessionsDir, id)).not.toContain("queued one");
+  releaseRun(id);
+  await expect.poll(() => timesInFile("queued one")).toBe(1);
+  expect(timesInFile(TEXT)).toBe(1);
+  await expect.poll(() => queueOf(page)).toEqual([]);
+});
 
 test("a reload shows a message that waits in pi, until pi uses it", async ({ page }) => {
   await startResponse(page);

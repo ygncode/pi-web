@@ -6,6 +6,7 @@ import (
 	"os"
 	"reflect"
 	"testing"
+	"time"
 
 	"pi-web/internal/chat"
 	"pi-web/internal/workers"
@@ -131,5 +132,45 @@ func TestWrittenCopyLeavesAnEqualOneWaiting(t *testing.T) {
 	snap, err := c.chatQueue.List(c.id)
 	if err != nil || len(snap.Items) != 1 || snap.Items[0].Position != ids[1] || !snap.Items[0].Stopped {
 		t.Fatalf("queue = %+v, %v", snap, err)
+	}
+}
+
+func TestOnlyTheRunningPiWebTouchesCopiesAndQueue(t *testing.T) {
+	dir := t.TempDir()
+	sender := &fakeSender{sendCh: make(chan struct{}, 1)}
+	open := func() *Server {
+		s, err := New(Deps{AgentDir: dir, SessionsDir: dir, ChatSender: sender})
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(s.Shutdown)
+		return s
+	}
+	first := open()
+	id := writeQueueTestSession(t, dir)
+	if _, err := first.addCopy(id, "", chat.Request{Message: "pi still has it"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := first.chatQueue.Add(id, "queued", "", nil); err != nil {
+		t.Fatal(err)
+	}
+	second := open()
+	second.queueDrainer.kick(id)
+	select {
+	case <-sender.sendCh:
+		t.Fatal("a second pi-web sent the queued message")
+	case <-time.After(200 * time.Millisecond):
+	}
+	if snap, err := first.chatQueue.List(id); err != nil || len(snap.Items) != 1 || snap.Items[0].Message != "queued" {
+		t.Fatalf("queue = %+v, %v", snap, err)
+	}
+	second.StartBackgroundJobs()
+	select {
+	case <-sender.sendCh:
+	case <-time.After(3 * time.Second):
+		t.Fatal("the running pi-web did not send it")
+	}
+	if snap, err := first.chatQueue.List(id); err != nil || len(snap.Items) != 1 || !snap.Items[0].Stopped {
+		t.Fatalf("queue afterwards = %+v, %v", snap, err)
 	}
 }
