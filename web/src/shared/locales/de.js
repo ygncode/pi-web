@@ -411,6 +411,29 @@ export default {
     'Diese Datei enthält möglicherweise Zugangsdaten, daher wird ihr Inhalt nicht angezeigt.',
   'projectFiles.modified': 'Geändert',
   'projectFiles.conflict': 'Konflikt',
+  'projectFiles.edit': 'Bearbeiten',
+  'projectFiles.resumeEdit': 'Weiter bearbeiten',
+  'projectFiles.editorInput': 'Dateiinhalt',
+  'projectFiles.editUnchanged': 'Keine ungespeicherten Änderungen',
+  'projectFiles.drafts': 'Nicht gespeicherte Entwürfe',
+  'projectFiles.unsavedDraft': 'Ungespeicherter Entwurf',
+  'projectFiles.draftRestored': 'Entwurf wiederhergestellt',
+  'projectFiles.saving': 'Wird gespeichert…',
+  'projectFiles.editSaved': 'Auf Datenträger gespeichert',
+  'projectFiles.changedAfterSave':
+    'Diese Datei wurde nach dem Speichern erneut geändert. Aktualisiere die Vorschau, um die Änderung zu sehen.',
+  'projectFiles.saveError': 'Das Speichern konnte nicht bestätigt werden. Dein Text ist noch hier.',
+  'projectFiles.editTooLarge': 'Dateien über 1 MiB können nicht gespeichert werden.',
+  'projectFiles.editUnavailable':
+    'Diese Datei kann hier nicht mehr gespeichert werden. Du kannst deinen Entwurf weiterhin kopieren.',
+  'projectFiles.draftUnavailable':
+    'Dieser Browser konnte deinen Entwurf nicht aufbewahren. Speichere oder kopiere deinen Text, bevor du die Seite verlässt.',
+  'projectFiles.editConflict':
+    'Die Datei wurde auf dem Datenträger geändert. Dein Entwurf ist noch hier.',
+  'projectFiles.viewDisk': 'Version auf Datenträger anzeigen',
+  'projectFiles.overwriteDisk': 'Version auf Datenträger überschreiben',
+  'projectFiles.discardDraft': 'Entwurf verwerfen',
+  'projectFiles.confirmDiscard': 'Deine ungespeicherten Änderungen an dieser Datei verwerfen?',
   'sidebar.howArtifactsWork': 'Wie Artefakte funktionieren',
   'sidebar.expandPanel': 'Panel erweitern',
   'sidebar.hidePanel': 'Panel ausblenden',
@@ -763,6 +786,9 @@ export default {
   'settings.terminalLiveHint':
     'Wenn eine Sitzung auf diesem Rechner auch in einem Terminal-pi geöffnet ist, zeige die Antwort von pi-web als Stream über dessen Eingabefeld an. Wird wirksam, wenn das Terminal die Sitzung das nächste Mal öffnet.',
 
+  'settings.filesEdit': 'Bearbeiten unter „Dateien“ erlauben',
+  'settings.filesEditHint':
+    'Erlaubt dem Tab „Dateien“, Textdateien in Sitzungsordnern auf diesem Rechner zu speichern.',
   'settings.groupShared': 'Alle Rechner',
   'settings.groupPerMachine': 'Pro Rechner',
   'settings.machineOptions': 'Weitere Rechneroptionen',

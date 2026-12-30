@@ -328,3 +328,57 @@ describe('SessionDataModel', () => {
     expect(m.currentTargetId).toBe('mid');
   });
 });
+
+describe('endsAtOlderMessage', () => {
+  const entry = (id, parentId, type = 'message') => ({
+    type,
+    id,
+    parentId,
+    timestamp: `2026-01-01T00:00:0${id.length}Z`,
+    ...(type === 'message' && { message: { role: 'user', content: id } }),
+  });
+  const file = [
+    entry('a', null),
+    entry('b', 'a'),
+    entry('side', 'a'),
+    entry('c', 'b'),
+    entry('model', 'c', 'model_change'),
+    entry('name', 'model', 'session_info'),
+  ];
+
+  it.each([
+    ['the newest message of the branch', 'c', false],
+    ['the last entry', 'model', false],
+    ['the end of another branch', 'side', false],
+    ['an older message', 'b', true],
+    ['one that is not loaded', 'gone', true],
+    ['nothing', '', false],
+  ])('%s', (_name, leafId, want) => {
+    const model = new SessionDataModel({ entries: file, header: {}, leafId });
+    expect(model.endsAtOlderMessage()).toBe(want);
+  });
+
+  it.each([
+    ['the newest message, with a title and a model change after it', 'c', 'name', false],
+    ['the newest message', 'c', 'c', false],
+    ['an older message', 'b', 'name', true],
+    ['a message that is not loaded', 'gone', 'name', true],
+    ['no message', null, 'name', false],
+  ])('a link to %s', (_name, urlTargetId, leafId, want) => {
+    const model = new SessionDataModel({ entries: file, header: {}, leafId, urlTargetId });
+    expect(model.isLinkedToOlderMessage()).toBe(want);
+  });
+
+  it('entries that the chat does not show are no newer message', () => {
+    const hidden = [
+      { ...entry('system', 'c'), message: { role: 'system', content: 'x' } },
+      { ...entry('note', 'system', 'custom_message'), display: false },
+    ];
+    const entries = [...file.slice(0, 4), ...hidden];
+    const at = (extra) => new SessionDataModel({ entries, header: {}, leafId: 'note', ...extra });
+    expect(at({ leafId: 'c' }).endsAtOlderMessage()).toBe(false);
+    expect(at({ urlTargetId: 'c' }).isLinkedToOlderMessage()).toBe(false);
+    entries.push({ ...entry('shown', 'note', 'custom_message'), display: true });
+    expect(at({ leafId: 'c' }).endsAtOlderMessage()).toBe(true);
+  });
+});

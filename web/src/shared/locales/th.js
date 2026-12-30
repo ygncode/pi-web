@@ -399,6 +399,28 @@ export default {
   'projectFiles.sensitive': 'ไฟล์นี้อาจมีข้อมูลรับรอง จึงไม่แสดงเนื้อหา',
   'projectFiles.modified': 'แก้ไขแล้ว',
   'projectFiles.conflict': 'ข้อขัดแย้ง',
+  'projectFiles.edit': 'แก้ไข',
+  'projectFiles.resumeEdit': 'แก้ไขต่อ',
+  'projectFiles.editorInput': 'เนื้อหาไฟล์',
+  'projectFiles.editUnchanged': 'ไม่มีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก',
+  'projectFiles.drafts': 'ฉบับร่างที่ยังไม่ได้บันทึก',
+  'projectFiles.unsavedDraft': 'ฉบับร่างที่ยังไม่ได้บันทึก',
+  'projectFiles.draftRestored': 'กู้คืนฉบับร่างแล้ว',
+  'projectFiles.saving': 'กำลังบันทึก…',
+  'projectFiles.editSaved': 'บันทึกลงดิสก์แล้ว',
+  'projectFiles.changedAfterSave':
+    'ไฟล์นี้มีการเปลี่ยนแปลงอีกครั้งหลังจากบันทึก รีเฟรชตัวอย่างเพื่อดูการเปลี่ยนแปลง',
+  'projectFiles.saveError': 'ไม่สามารถยืนยันการบันทึกได้ ข้อความของคุณยังอยู่ที่นี่',
+  'projectFiles.editTooLarge': 'ไม่สามารถบันทึกไฟล์ที่มีขนาดเกิน 1 MiB ได้',
+  'projectFiles.editUnavailable':
+    'ไม่สามารถบันทึกไฟล์นี้ที่นี่ได้อีกต่อไป แต่คุณยังคัดลอกฉบับร่างได้',
+  'projectFiles.draftUnavailable':
+    'เบราว์เซอร์นี้ไม่สามารถเก็บฉบับร่างของคุณไว้ได้ บันทึกหรือคัดลอกข้อความก่อนออกจากหน้านี้',
+  'projectFiles.editConflict': 'ไฟล์บนดิสก์มีการเปลี่ยนแปลง ฉบับร่างของคุณยังอยู่ที่นี่',
+  'projectFiles.viewDisk': 'ดูเวอร์ชันบนดิสก์',
+  'projectFiles.overwriteDisk': 'เขียนทับเวอร์ชันบนดิสก์',
+  'projectFiles.discardDraft': 'ทิ้งฉบับร่าง',
+  'projectFiles.confirmDiscard': 'ทิ้งการแก้ไขไฟล์นี้ที่ยังไม่ได้บันทึกหรือไม่?',
   'sidebar.howArtifactsWork': 'อาร์ติแฟกต์ทำงานอย่างไร',
   'sidebar.expandPanel': 'ขยายแผง',
   'sidebar.hidePanel': 'ซ่อนแผง',
@@ -733,6 +755,8 @@ export default {
   'settings.terminalLiveHint':
     'เมื่อเซสชันเปิดอยู่ในเทอร์มินัล pi บนเครื่องนี้ด้วย ให้แสดงคำตอบของ pi-web แบบสตรีมเหนือช่องป้อนข้อมูล มีผลเมื่อเทอร์มินัลเปิดเซสชันครั้งถัดไป',
 
+  'settings.filesEdit': 'อนุญาตให้แก้ไขในแท็บไฟล์',
+  'settings.filesEditHint': 'ให้แท็บไฟล์บันทึกไฟล์ข้อความภายในโฟลเดอร์ของเซสชันบนเครื่องนี้ได้',
   'settings.groupShared': 'ทุกเครื่อง',
   'settings.groupPerMachine': 'แยกตามเครื่อง',
   'settings.machineOptions': 'ตัวเลือกอื่นของเครื่อง',

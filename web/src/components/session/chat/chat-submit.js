@@ -64,9 +64,14 @@ export function setupChatSubmission({
 
   const { isSecondTap, forget: forgetTap } = createDoubleTapCheck();
   textarea?.addEventListener('input', forgetTap);
-  form?.addEventListener('click', ({ target }) => {
-    if (!sendButton?.contains(target) && !cancelButton?.contains(target)) forgetTap();
-  });
+  // Capture: the popovers of the composer keep their clicks from bubbling up to here.
+  form?.addEventListener(
+    'click',
+    ({ target }) => {
+      if (!sendButton?.contains(target) && !cancelButton?.contains(target)) forgetTap();
+    },
+    { capture: true },
+  );
   sendButton?.addEventListener('click', (event) => {
     if (isSecondTap(event, 'send')) event.preventDefault();
   });

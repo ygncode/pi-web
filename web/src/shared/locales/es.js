@@ -409,6 +409,28 @@ export default {
     'Este archivo puede contener credenciales, por lo que no se muestra su contenido.',
   'projectFiles.modified': 'Modificado',
   'projectFiles.conflict': 'Conflicto',
+  'projectFiles.edit': 'Editar',
+  'projectFiles.resumeEdit': 'Reanudar edición',
+  'projectFiles.editorInput': 'Contenido del archivo',
+  'projectFiles.editUnchanged': 'No hay cambios sin guardar',
+  'projectFiles.drafts': 'Borradores sin guardar',
+  'projectFiles.unsavedDraft': 'Borrador sin guardar',
+  'projectFiles.draftRestored': 'Borrador restaurado',
+  'projectFiles.saving': 'Guardando…',
+  'projectFiles.editSaved': 'Guardado en disco',
+  'projectFiles.changedAfterSave':
+    'Este archivo volvió a cambiar después de guardarse. Actualiza la vista previa para verlo.',
+  'projectFiles.saveError': 'No se pudo confirmar el guardado. Tu texto sigue aquí.',
+  'projectFiles.editTooLarge': 'Los archivos de más de 1 MiB no se pueden guardar.',
+  'projectFiles.editUnavailable':
+    'Este archivo ya no se puede guardar aquí. Aún puedes copiar tu borrador.',
+  'projectFiles.draftUnavailable':
+    'Este navegador no pudo conservar tu borrador. Guarda o copia tu texto antes de salir.',
+  'projectFiles.editConflict': 'El archivo cambió en el disco. Tu borrador sigue aquí.',
+  'projectFiles.viewDisk': 'Ver versión del disco',
+  'projectFiles.overwriteDisk': 'Sobrescribir versión del disco',
+  'projectFiles.discardDraft': 'Descartar borrador',
+  'projectFiles.confirmDiscard': '¿Descartar los cambios sin guardar de este archivo?',
   'sidebar.howArtifactsWork': 'Cómo funcionan los artefactos',
   'sidebar.expandPanel': 'Expandir panel',
   'sidebar.hidePanel': 'Ocultar panel',
@@ -758,6 +780,9 @@ export default {
   'settings.terminalLiveHint':
     'Cuando una sesión también esté abierta en un pi de terminal en esta máquina, muestra la respuesta de pi-web transmitiéndose encima de su caja de entrada. Se aplica la próxima vez que la terminal abra la sesión.',
 
+  'settings.filesEdit': 'Permitir la edición en Archivos',
+  'settings.filesEditHint':
+    'Permite que la pestaña Archivos guarde archivos de texto dentro de las carpetas de sesión en esta máquina.',
   'settings.groupShared': 'Todas las máquinas',
   'settings.groupPerMachine': 'Por máquina',
   'settings.machineOptions': 'Otras opciones de la máquina',
