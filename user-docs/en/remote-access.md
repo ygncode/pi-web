@@ -110,7 +110,7 @@ Turning off website terminals does not stop someone with access to your account 
 
 The website can only ask for an update. It cannot choose a version or a source. Your computer gets our newest published release itself, and checks that pi-web's own release process built it. If that check fails or cannot be made, nothing is installed. This does not limit somebody who has your account: they can run commands there through chat anyway.
 
-This works from beta.NN on. Update an older pi-web [on the computer itself](install.md#update) first.
+This works from beta.NN on. Update an older pi-web on the computer itself first: [the usual way](install.md#update), or [with this command](#the-first-update-by-hand) if you set it up with the website's own.
 
 1. On the website, open **Settings → Machines**. The first time in each browser, read the notice and confirm it. Before that there is no button.
 2. Choose **Update** beside a computer, or **Update all**.
@@ -134,10 +134,32 @@ Only what pi-web runs counts. A pi in a terminal of its own goes on, and the upd
 |---|---|
 | On Windows, or with an `npmCommand` of your own in pi's settings | Run `/pi-web update` in pi there |
 | Installed with the [script, without the pi package](install.md#install-without-the-pi-package) | Run the script again there. `/pi-web update` does not change this program |
+| In another agent folder (`PI_CODING_AGENT_DIR`) | Update it [with the command for that](#the-first-update-by-hand) |
+| npm was told not to run pi-web's installer (`allowScripts`) | Run `/pi-web update` in pi there, then `/pi-web install` |
 | Not run by a service, for example started by hand | Update it on the computer itself |
 | Kept at one version in pi's settings | Run `/pi-web update` in pi there once. After that it works from the website |
 
 The website can try at most three times an hour on each computer. Tries that fail count too.
+
+#### The first update by hand
+
+This is for a computer that you set up with the website's command. That command installs only the program, without the pi package, so pi there may not know `/pi-web update`. Wait until no answer is running and no terminal is open: this update stops them without asking. Then run this on the computer:
+
+```bash
+pi install npm:@ygncode/pi-web@beta
+~/.pi/agent/bin/pi-web -version
+```
+
+- **Use the computer's own terminal or ssh,** not a terminal or session of pi-web. There the update would stop itself halfway. If that happened, run the command again in a normal terminal.
+- **If the second line still shows the old version,** npm 12 did not run the installer. Start pi in a terminal and type `/pi-web install`.
+- **From beta.55 on,** you can use the update button in that computer's own pi-web instead. With an older version, pi-web can stay off after that button. On Linux, `systemctl --user start pi-remote-control.service` starts it again.
+- **If you ran the setup command with `PI_CODING_AGENT_DIR`,** the program is in the `bin` folder of that folder. Set the variable again and use this command, or you get a second pi-web:
+
+```bash
+PI_WEB_INSTALL_DIR="$PI_CODING_AGENT_DIR/bin" pi install npm:@ygncode/pi-web@beta
+```
+
+Nobody has tried this first update on a Mac yet.
 
 ### Disconnect a computer
 
@@ -146,6 +168,8 @@ Remove the machine in **Settings → Machines** on the website. Or run this on t
 ```bash
 ~/.pi/agent/bin/pi-web remote disconnect
 ```
+
+If you installed pi-web with the script, write `pi-web` instead of `~/.pi/agent/bin/pi-web`.
 
 Disconnecting also drops an update that still waits, within seconds. If you remove the machine on the website while it is offline, that happens only when it connects again. An update that has begun goes on. [More about this command](#the-piremotecontrol-website)
 
