@@ -18,7 +18,7 @@ On a computer the steps open in a panel on the right. On a phone they open in a 
 
 - **Commands** with their output and exit code
 - **Edits** as a diff
-- **Files** pi read or wrote, including images
+- **Files** pi read or wrote, including images. In a long session, an image loads when you open its step
 - **Thoughts**, if the model shares them
 
 ![The opened step shows the command, its output and the exit code](../assets/media/steps-dark.webp)
@@ -56,6 +56,7 @@ The **Files** tab on the right shows the files in the folder of the session, on 
 - **Changes** lists what is not committed yet in this folder. **Review diff** opens the [diff](review-changes.md), which covers the whole repository.
 - Only text up to 1 MB is shown. Links to other files or folders cannot be opened.
 - Files that usually hold secrets, such as `.env` or `id_rsa`, are listed but not shown. This goes by the name: a password in an ordinary file is shown. The [diff](review-changes.md) does not hide such files: it shows a new `.env` that git does not ignore.
+- The files in which pi and pi-web keep their own sign-in data are not shown here or in the diff. [What that means](security.md#what-pi-web-does-to-protect-you)
 
 The list does not follow changes by itself. Use the refresh button. For a session on [another machine](machines.md), that machine needs beta.51 or newer.
 
