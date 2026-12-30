@@ -386,7 +386,6 @@ test.describe("the Steps panel", () => {
 });
 
 test.describe("ways to a hidden step", () => {
-  test.use(lowDensityInWebKit);
   function longSession() {
     const run = shortRun();
     run.session.assistant([text(FILLER)]);

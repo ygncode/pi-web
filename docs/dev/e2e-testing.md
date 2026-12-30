@@ -474,17 +474,17 @@ of that kind in a listed spec gets `{ tag: REAL_DENSITY }`.
 
 | Density 1 in WebKit | What it checks | Tests in it that keep the real density |
 |---|---|---|
-| `activity`, four groups: the line in the chat, the Steps panel, ways to a hidden step, a live run | Words, states, opening and focus | Pictures, and the scroll position of the panel. All other groups too: reading position, rotation, keyboard, buttons over text |
+| `activity`, three groups: the line in the chat, the Steps panel, a live run | Words, states, opening and focus | Pictures, and the scroll position of the panel. All other groups too: ways to a hidden step, reading position, rotation, keyboard, buttons over text |
 | `all-machines`, `machines` | Which machine is asked and changed | Fits a 320px and 390px phone |
-| `artifacts` | List, filter, sandbox of the preview | |
+| `artifacts` | List, filter, sandbox of the preview | A link in a preview scrolls |
 | `compact` | States of a compaction | The popover and its button fit |
 | `diff-explain` | What is sent, and when | |
 | `drafts`, `reopen` | What is kept on the device | |
 | `live-incremental` | What is fetched, and the same content after it | |
 | `machine-settings`, `machine-update` | Which machine is changed | |
-| `machine-switch` | Nothing crosses between machines | |
+| `machine-switch` | Nothing crosses between machines | Scroll positions of the sidebar and of a long session |
 | `open-focus` | Which element has the focus | |
-| `schedule-run-now`, `scratchpad-moves`, `session-links` | What is started, saved and opened | |
+| `schedule-run-now`, `scratchpad-moves`, `session-links` | What is started, saved and opened | A link scrolls to its entry |
 | `steer-queue` | Order and state of the queue | The panel is as wide as the composer |
 | `user-commands` | What runs, and its states | No sideways scrolling, buttons large enough to tap |
 

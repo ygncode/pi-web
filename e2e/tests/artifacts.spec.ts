@@ -1,7 +1,7 @@
 import { rmSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
-import { lowDensityInWebKit } from "../lib/density";
+import { lowDensityInWebKit, REAL_DENSITY } from "../lib/density";
 import { test, expect } from "../lib/test";
 import { startServer, stopServerAndWait } from "../lib/server";
 import {
@@ -317,7 +317,7 @@ test.describe("artifacts panel", () => {
     await expect(page.locator(".artifact-source")).toContainText('class="hero"');
   });
 
-  test("a preview runs its scripts and its own links, also after it reloads itself", async ({
+  test("a preview runs its scripts and its own links, also after it reloads itself", { tag: REAL_DENSITY }, async ({
     page,
     sessionsDir,
   }, testInfo) => {

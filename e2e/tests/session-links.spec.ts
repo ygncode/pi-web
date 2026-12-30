@@ -1,7 +1,7 @@
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import type { Page } from "@playwright/test";
-import { lowDensityInWebKit } from "../lib/density";
+import { lowDensityInWebKit, REAL_DENSITY } from "../lib/density";
 import {
   addRemote,
   api,
@@ -148,7 +148,7 @@ test.describe("links to sessions in messages", () => {
     await expectNoReload();
   });
 
-  test("open an entry, also of the session that is open", async ({ page }) => {
+  test("open an entry, also of the session that is open", { tag: REAL_DENSITY }, async ({ page }) => {
     const toLine60 = `/session?id=${LONG}&leafId=${longIds.at(-1)}&targetId=${longIds[60]}`;
     await openLinks(page, "hub", { entry: machines.hub.baseURL + toLine60 });
     const expectNoReload = await watchReloads(page);
