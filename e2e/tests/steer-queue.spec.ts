@@ -538,6 +538,30 @@ test.describe("steer / queue (stubbed pi)", () => {
     await expect(hint).toBeVisible();
   });
 
+  test.describe("when the server refuses to pause", () => {
+    // On WebKit the service worker hides requests from page.route().
+    test.use({ serviceWorkers: "block" });
+
+    test("the panel says so and does not show the queue as paused", async ({
+      page,
+      sessionsDir,
+    }, testInfo) => {
+      const { textarea } = await openRunningSession(page, sessionsDir, testInfo, "no-pause");
+      await textarea.fill("goes on");
+      await page.locator("#pi-chat-send").click();
+      await expect(page.locator(".pi-queue-item")).toHaveCount(1, { timeout: 15000 });
+      await page.route("**/api/chat/queue?*", (route) =>
+        route.request().method() === "PATCH"
+          ? route.fulfill({ status: 500, json: { error: "disk full" } })
+          : route.fallback(),
+      );
+      await page.getByRole("button", { name: /^Pause$/ }).click();
+      await expect(page.getByText("Could not pause the queue: disk full")).toBeVisible();
+      await expect(page.locator(".pi-queue-panel--paused")).toHaveCount(0);
+      await expect(page.getByRole("button", { name: /^Pause$/ })).toBeVisible();
+    });
+  });
+
   test("pause holds queued messages until the user resumes", async ({
     page,
     sessionsDir,

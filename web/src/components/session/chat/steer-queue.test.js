@@ -547,6 +547,22 @@ describe('setupSteerQueue (server-backed)', () => {
     expect(store.steerCount).toBe(1);
   });
 
+  it.each([
+    ['pause', false, 'Could not pause the queue: disk full'],
+    ['resume', true, 'Could not resume the queue: disk full'],
+  ])('%s says so when the server refuses it', async (action, paused, message) => {
+    const { textarea } = makeDom();
+    const api = makeApi({ items: [], paused });
+    const store = new QueueStore({ api });
+    await store.refresh();
+    api.setPaused.mockRejectedValue(new Error('disk full'));
+    const notify = vi.fn();
+    setupSteerQueue({ store, textarea, queueApi: api, notify });
+    await store.actions[action]();
+    expect(notify).toHaveBeenCalledWith(message);
+    expect(store.paused).toBe(paused);
+  });
+
   it('resume PATCHes paused=false through the api', async () => {
     const { textarea } = makeDom();
     const api = makeApi();

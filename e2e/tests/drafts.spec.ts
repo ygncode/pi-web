@@ -5,6 +5,7 @@ import { join } from "node:path";
 import type { Locator, Page, Request } from "@playwright/test";
 import { test as base, expect, collapseScratchpad, isMobileLayout } from "../lib/test";
 import { releaseRun } from "../lib/chat";
+import { lowDensityInWebKit } from "../lib/density";
 import { hold } from "../lib/hold";
 import { killableApp, type KillableApp } from "../lib/killable-app";
 import {
@@ -97,7 +98,7 @@ const inFile = (sessionsDir: string, id: string) =>
   readFileSync(join(sessionsDir, "--home-user-demo-project--", id), "utf8");
 
 // hold() needs it on WebKit.
-test.use({ serviceWorkers: "block" });
+test.use({ serviceWorkers: "block", ...lowDensityInWebKit });
 
 const url = (id: string) => `/session?id=${encodeURIComponent(id)}`;
 const draft = (page: Page) => page.locator("#pi-chat-message");

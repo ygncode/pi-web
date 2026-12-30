@@ -280,8 +280,9 @@ export default {
   'diff.oldVersion': 'avant la modification',
   'diff.draft': 'Brouillon',
   'diff.finishDrafts': "Enregistrez ou annulez d'abord votre brouillon",
+  'diff.commentsFailed': 'Impossible de charger vos commentaires enregistrés.',
   'diff.savedComments': 'Commentaires enregistrés',
-  'diff.strandedComments': "Commentaires sur du code qui n'est plus dans le diff ({count})",
+  'diff.strandedComments': 'Commentaires hors des modifications ({count})',
   'diff.truncated': 'Le diff est trop volumineux pour afficher tous les fichiers modifiés.',
   'diff.explainFile': 'Expliquer le fichier',
   'diff.explainLines': 'Expliquer les lignes marquées',
@@ -299,6 +300,12 @@ export default {
   'diff.explainFailed':
     "Impossible d'obtenir une explication. Vous pouvez réessayer ou changer de modèle dans les Paramètres.",
   'diff.explanationStale': 'Le diff a changé depuis la création de cette explication.',
+  // Between two changes. A click shows these lines.
+  'diff.unchangedLine': '1 ligne inchangée',
+  'diff.unchangedLines': '{count} lignes inchangées',
+  'diff.unfold': 'Afficher ces lignes',
+  'diff.unfoldChanged': 'Ce fichier a été modifié entre-temps. Fermez la fenêtre et rouvrez-la.',
+  'diff.unfoldFailed': 'Les autres lignes de ce fichier ne peuvent pas être affichées.',
   'diff.collapseAll': 'Tout réduire',
   'diff.expandAll': 'Tout développer',
   'diff.collapseFile': 'Réduire le fichier',
@@ -345,7 +352,6 @@ export default {
   'terminal.restore': 'Réduire',
   'terminal.resize': 'Redimensionner le terminal',
   'terminal.addToChat': 'Ajouter au chat',
-  'terminal.selectFirst': 'Sélectionnez d’abord du texte dans le terminal',
   'terminal.selectHint': 'Appuyez longuement sur un mot pour sélectionner du texte.',
   'terminal.copy': 'Copier',
   'terminal.paste': 'Coller',
@@ -524,6 +530,8 @@ export default {
   'composer.queueSendNow': 'envoyer maintenant',
   'composer.queueExit': 'quitter',
   'composer.queueImageCount': 'Images jointes : {count}',
+  'composer.queuePauseFailed': 'Impossible de mettre la file en pause : {error}',
+  'composer.queueResumeFailed': 'Impossible de reprendre la file : {error}',
   'composer.queueAddFailed': 'Impossible de mettre le message en file : {error}',
   'composer.queueSavedLocally': 'envoi automatique',
   'composer.queueSavedLocallyHint':
@@ -834,6 +842,21 @@ export default {
   'previews.close': 'Fermer',
   'previews.closeNamed': 'Fermer {name}',
   'previews.closeAll': 'Tout fermer',
+  'previews.choose': 'Application',
+  'previews.another': 'Autre application…',
+  'previews.reload': 'Recharger',
+  'previews.newTab': 'Ouvrir dans un nouvel onglet',
+  'previews.loading': 'Ouverture de {name}…',
+  'previews.emptyTitle': "Affichez ici votre application en cours d'exécution",
+  'previews.stoppedTitle': "{name} n'est pas en cours d'exécution",
+  'previews.stoppedText':
+    "Rien ne répond sur le port {port}. L'application s'affichera de nouveau ici dès qu'elle s'exécutera.",
+  'previews.ask': 'Demander à pi de la démarrer',
+  'previews.askText': "Démarre l'application sur le port {port}, s'il te plaît.",
+  'previews.end': "Fermer l'aperçu",
+  'previews.grabbing':
+    "{name} accaparait sans cesse le clavier, l'application n'est donc plus affichée.",
+  'previews.showAgain': 'Afficher de nouveau',
   'previews.errorOff': 'Les aperçus sont désactivés.',
   'previews.errorBadPort': 'Saisissez un port compris entre 1 et 65535.',
   'previews.errorOwnPort': 'Ce port est celui de pi-web. Saisissez le port de votre application.',
@@ -1060,6 +1083,27 @@ export default {
 
   // ── Machines ──
   'machines.title': 'Machines',
+  'service.intro':
+    'Vos propres ordinateurs, connectés à ce site web. Chacun exécute pi et pi-web, et ouvre lui-même la connexion : aucun port ouvert, pas de Tailscale.',
+  'service.securityNote':
+    "Toute personne pouvant utiliser votre compte ici peut exécuter des commandes sur ces ordinateurs. Ce que vous voyez passe par ce site web, qui n'en conserve rien.",
+  'service.emptyTitle': "Aucune machine pour l'instant",
+  'service.empty': 'Ajoutez-en une : vous y exécutez une seule commande, et elle apparaît ici.',
+  'service.runThis': 'Exécutez ceci sur la machine',
+  'service.runThisHint':
+    'Dans un terminal sur celle-ci, avec votre utilisateur habituel. Le code fonctionne une seule fois, pendant 10 minutes.',
+  'service.copy': 'Copier',
+  'service.copied': 'Copié',
+  'service.waiting': 'En attente de la connexion de la machine…',
+  'service.readScript': "Lire d'abord le script",
+  'service.rename': 'Renommer {name}',
+  'service.limitReached':
+    "Ce compte a épuisé son temps d'activité pour ce mois-ci. Les réponses s'affichent désormais une fois terminées, et non mot à mot. L'envoi, la lecture et l'arrêt continuent de fonctionner.",
+  'service.pagesFull':
+    "Cette machine est ouverte dans trop d'onglets ou d'appareils. Cette page a cessé de se mettre à jour ; rechargez-la pour l'utiliser ici.",
+  'service.confirmRemove': 'Retirer {name} ?',
+  'service.confirmRemoveMessage':
+    "Elle est déconnectée immédiatement et sa clé cesse de fonctionner. Ses sessions y restent. Pour l'utiliser à nouveau ici, ajoutez-la de nouveau.",
   'machines.intro':
     'Utilisez ici les sessions pi de vos autres machines. Chacune doit disposer de pi et de pi-web, sur le même tailnet.',
   'machines.securityNote':

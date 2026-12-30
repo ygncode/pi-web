@@ -1,0 +1,166 @@
+package remote
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net"
+	"net/url"
+	"os"
+	"path/filepath"
+	"regexp"
+	"runtime"
+	"strings"
+
+	"pi-web/internal/agentdir"
+)
+
+// Config is remote.json: which website this machine is connected to, and the
+// key that opens its line there. The file is the user's to keep secret, like an
+// ssh key, so it is written with mode 0600.
+type Config struct {
+	URL       string `json:"url"`
+	MachineID string `json:"machineId"`
+	Key       string `json:"key"`
+}
+
+// DefaultURL is the website pi-web connects to when no other is given.
+const DefaultURL = "https://app.piremotecontrol.com"
+
+var machineIDPattern = regexp.MustCompile(`^[a-z0-9]{16}$`)
+
+// ConfigPath is where remote.json lives for an agent dir.
+func ConfigPath(agentDir string) string {
+	return filepath.Join(agentdir.WebDir(agentDir), "remote.json")
+}
+
+// LoadConfig reads remote.json. A missing file is os.ErrNotExist. As ssh does
+// with a key, it refuses a file that other users of this computer can use.
+func LoadConfig(path string) (Config, error) {
+	file, err := os.Open(path)
+	if err != nil {
+		return Config{}, err
+	}
+	defer file.Close()
+	info, err := file.Stat()
+	if err != nil {
+		return Config{}, err
+	}
+	if runtime.GOOS != "windows" && info.Mode().Perm()&0o077 != 0 {
+		return Config{}, fmt.Errorf("other users of this computer can use %s; connect again with a new code, or run: chmod 600 %q", path, path)
+	}
+	data, err := io.ReadAll(file)
+	if err != nil {
+		return Config{}, err
+	}
+	var config Config
+	if err := json.Unmarshal(data, &config); err != nil {
+		return Config{}, errors.New("remote.json is not valid JSON")
+	}
+	if err := config.check(); err != nil {
+		return Config{}, err
+	}
+	return config, nil
+}
+
+// SaveConfig writes remote.json with mode 0600, replacing it in one step.
+func SaveConfig(path string, config Config) error {
+	if err := config.check(); err != nil {
+		return err
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		return err
+	}
+	data, err := json.MarshalIndent(config, "", "  ")
+	if err != nil {
+		return err
+	}
+	tmp, err := os.CreateTemp(filepath.Dir(path), ".remote-*.json")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(tmp.Name())
+	if err := tmp.Chmod(0o600); err != nil {
+		tmp.Close()
+		return err
+	}
+	if _, err := tmp.Write(append(data, '\n')); err != nil {
+		tmp.Close()
+		return err
+	}
+	if err := tmp.Close(); err != nil {
+		return err
+	}
+	return os.Rename(tmp.Name(), path)
+}
+
+// RemoveConfig deletes remote.json. A missing file is not an error.
+func RemoveConfig(path string) error {
+	if err := os.Remove(path); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return err
+	}
+	return nil
+}
+
+func (c Config) check() error {
+	if !machineIDPattern.MatchString(c.MachineID) {
+		return errors.New("remote.json has no valid machine id")
+	}
+	if !strings.HasPrefix(c.Key, "prc_"+c.MachineID+"_") || len(c.Key) < len("prc__")+len(c.MachineID)+40 {
+		return errors.New("remote.json has no valid key")
+	}
+	if _, err := websiteURL(c.URL); err != nil {
+		return err
+	}
+	return nil
+}
+
+// websiteURL checks a website address: HTTPS, or plain HTTP to this computer
+// for tests. It returns it without path, query or credentials.
+func websiteURL(raw string) (*url.URL, error) {
+	u, err := url.Parse(strings.TrimSpace(raw))
+	if err != nil || u.Host == "" || u.User != nil || u.Opaque != "" {
+		return nil, errors.New("the website address is not a valid URL")
+	}
+	switch u.Scheme {
+	case "https":
+	case "http":
+		if !isLoopback(u.Hostname()) {
+			return nil, errors.New("the website address must use https")
+		}
+	default:
+		return nil, errors.New("the website address must use https")
+	}
+	return &url.URL{Scheme: u.Scheme, Host: u.Host}, nil
+}
+
+func isLoopback(host string) bool {
+	if strings.EqualFold(host, "localhost") {
+		return true
+	}
+	ip := net.ParseIP(host)
+	return ip != nil && ip.IsLoopback()
+}
+
+// lineURL is the WebSocket address of the line.
+func (c Config) lineURL() string {
+	u, _ := websiteURL(c.URL)
+	if u.Scheme == "https" {
+		u.Scheme = "wss"
+	} else {
+		u.Scheme = "ws"
+	}
+	u.Path = "/line/v1"
+	return u.String()
+}
+
+// configStamp changes whenever remote.json is written, replaced or removed, or
+// gets another mode.
+func configStamp(path string) string {
+	info, err := os.Stat(path)
+	if err != nil {
+		return ""
+	}
+	return fmt.Sprint(info.ModTime().UnixNano(), info.Size(), info.Mode())
+}

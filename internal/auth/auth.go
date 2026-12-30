@@ -76,6 +76,10 @@ func (a *Middleware) RequireHeaderToken() {
 // a plain 401.
 func (a *Middleware) Wrap(h http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		if FromRemoteLine(r.Context()) {
+			h(w, r)
+			return
+		}
 		if !a.Enabled() && isForwarded(r) && !a.otherDevices {
 			http.Error(w, "This pi-web runs without a token, so it can be used only on its own computer.\n"+
 				"To open it from here, set PI_WEB_TOKEN there and restart pi-web.", http.StatusForbidden)

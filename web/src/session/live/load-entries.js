@@ -75,11 +75,12 @@ export async function loadEntries({
   return earlier.length;
 }
 
+// Showing more messages at once would block the page for too long.
+const TAIL_PIECE = 40;
+
 /** Loads what is missing of the tail that a long session shows without being asked. */
 export async function loadTail({ model, isDisposed = () => false, ...page }) {
   if (model.from <= model.tailFrom) return;
-  const from = model.tailFrom;
-  const count = model.from - from;
   // reconcile() moves on to the newest message below the open one, which is right for a
   // live update. Here nothing new was written, and a link can point to an older one.
   const keepLeaf = (change) => () => {
@@ -88,7 +89,11 @@ export async function loadTail({ model, isDisposed = () => false, ...page }) {
     Object.assign(model, { leafId, currentLeafId });
   };
   const applyChange = (change) => keepPlace(keepLeaf(change));
-  await loadEntries({ ...page, model, from, count, applyChange, isDisposed });
+  while (model.from > model.tailFrom && !isDisposed()) {
+    const from = Math.max(model.tailFrom, model.from - TAIL_PIECE);
+    const count = model.from - from;
+    await loadEntries({ ...page, model, from, count, applyChange, isDisposed });
+  }
   if (!isDisposed()) window.dispatchEvent(new CustomEvent('pi-tail-loaded'));
 }
 

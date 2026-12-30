@@ -114,7 +114,7 @@
     },
     {
       "question": "Where does my code go?",
-      "answer": "It stays on your computer. pi sends what it reads for a task to the provider of the model you chose, as it does in the terminal. pi-web has no server and no analytics. [More about security](/security)"
+      "answer": "It stays on your computer. pi sends what it reads for a task to the provider of the model you chose, as it does in the terminal. pi-web has no analytics, and no server in between unless you connect a computer to the piremotecontrol website. [More about security](/security)"
     },
     {
       "question": "Do I need Tailscale?",

@@ -3,6 +3,7 @@ import App from './App.svelte';
 import { openStartSession, opensStartSession } from './routes/start-session.js';
 import { saveNotificationTexts } from './shared/notification-state.js';
 import { applySettingsBoot } from './shared/settings-boot.js';
+import { createLineEventSource, isServiceMode } from './shared/line-events.js';
 
 function defaultTarget() {
   if (typeof document === 'undefined') return null;
@@ -17,6 +18,8 @@ export function mountApp({ target = defaultTarget(), props = {} } = {}) {
 const appTarget = typeof document !== 'undefined' ? defaultTarget() : null;
 if (appTarget && !appTarget.dataset.piWebSvelteMounted) {
   appTarget.dataset.piWebSvelteMounted = 'true';
+  // On the piremotecontrol website every machine's events come over its line.
+  if (isServiceMode()) window.EventSource = createLineEventSource();
   applySettingsBoot();
   saveNotificationTexts();
   const mountOnPage = () => {

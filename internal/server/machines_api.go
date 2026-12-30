@@ -146,7 +146,13 @@ func (s *Server) handleMachineInfo(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusMethodNotAllowed, "method not allowed")
 		return
 	}
-	ctx, cancel := context.WithTimeout(r.Context(), machineInfoTimeout)
+	info := s.MachineInfo(r.Context())
+	writeJSON(w, 0, info)
+}
+
+// MachineInfo is what /api/machine-info answers about this machine.
+func (s *Server) MachineInfo(ctx context.Context) machines.Info {
+	ctx, cancel := context.WithTimeout(ctx, machineInfoTimeout)
 	defer cancel()
 
 	// Listing models can take pi several seconds, and the callback does not
@@ -167,7 +173,7 @@ func (s *Server) handleMachineInfo(w http.ResponseWriter, r *http.Request) {
 	if s.updater != nil {
 		info.Version = s.updater.Info().Current
 	}
-	writeJSON(w, 0, info)
+	return info
 }
 
 func (s *Server) hasUsableModel() bool {

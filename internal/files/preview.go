@@ -11,6 +11,8 @@ import (
 	"strings"
 	"syscall"
 	"unicode/utf8"
+
+	"pi-web/internal/ownfiles"
 )
 
 const MaxPreviewBytes = 1 << 20
@@ -137,7 +139,8 @@ func PreviewFile(cwd, rel string) (Preview, error) {
 		return Preview{}, ErrProjectPath
 	}
 	preview := Preview{Path: rel, Size: info.Size()}
-	if SensitivePath(rel) {
+	// info is what is opened below, see the check there.
+	if SensitivePath(rel) || ownfiles.Private(filepath.Join(cwd, filepath.FromSlash(rel)), info) {
 		preview.Kind = "sensitive"
 		return preview, nil
 	}

@@ -278,8 +278,9 @@ export default {
   'diff.oldVersion': 'ก่อนการเปลี่ยนแปลง',
   'diff.draft': 'ฉบับร่าง',
   'diff.finishDrafts': 'บันทึกหรือยกเลิกฉบับร่างของคุณก่อน',
+  'diff.commentsFailed': 'โหลดความคิดเห็นที่บันทึกไว้ของคุณไม่สำเร็จ',
   'diff.savedComments': 'ความคิดเห็นที่บันทึกไว้',
-  'diff.strandedComments': 'ความคิดเห็นบนโค้ดที่ไม่อยู่ใน diff แล้ว ({count})',
+  'diff.strandedComments': 'ความคิดเห็นที่อยู่นอกการเปลี่ยนแปลง ({count})',
   'diff.truncated': 'Diff มีขนาดใหญ่เกินกว่าจะแสดงไฟล์ที่เปลี่ยนแปลงได้ทั้งหมด',
   'diff.explainFile': 'อธิบายไฟล์',
   'diff.explainLines': 'อธิบายบรรทัดที่เลือก',
@@ -294,6 +295,12 @@ export default {
   'diff.showExplanation': 'แสดงคำอธิบาย',
   'diff.explainFailed': 'ไม่สามารถรับคำอธิบายได้ คุณสามารถลองอีกครั้งหรือเปลี่ยนโมเดลในการตั้งค่า',
   'diff.explanationStale': 'Diff มีการเปลี่ยนแปลงหลังจากสร้างคำอธิบายนี้',
+  // Between two changes. A click shows these lines.
+  'diff.unchangedLine': '1 บรรทัดที่ไม่เปลี่ยนแปลง',
+  'diff.unchangedLines': '{count} บรรทัดที่ไม่เปลี่ยนแปลง',
+  'diff.unfold': 'แสดงบรรทัดเหล่านี้',
+  'diff.unfoldChanged': 'ไฟล์นี้มีการเปลี่ยนแปลงในระหว่างนี้ โปรดปิดหน้าต่างแล้วเปิดใหม่อีกครั้ง',
+  'diff.unfoldFailed': 'ไม่สามารถแสดงบรรทัดอื่นๆ ของไฟล์นี้ได้',
   'diff.collapseAll': 'ยุบทั้งหมด',
   'diff.expandAll': 'ขยายทั้งหมด',
   'diff.collapseFile': 'ยุบไฟล์',
@@ -338,7 +345,6 @@ export default {
   'terminal.restore': 'ย่อลง',
   'terminal.resize': 'ปรับขนาดเทอร์มินัล',
   'terminal.addToChat': 'เพิ่มลงในแชต',
-  'terminal.selectFirst': 'เลือกข้อความในเทอร์มินัลก่อน',
   'terminal.selectHint': 'กดคำค้างไว้เพื่อเลือกข้อความ',
   'terminal.copy': 'คัดลอก',
   'terminal.paste': 'วาง',
@@ -510,6 +516,8 @@ export default {
   'composer.queueSendNow': 'ส่งตอนนี้',
   'composer.queueExit': 'ออก',
   'composer.queueImageCount': 'รูปภาพที่แนบ: {count}',
+  'composer.queuePauseFailed': 'ไม่สามารถหยุดคิวชั่วคราวได้: {error}',
+  'composer.queueResumeFailed': 'ไม่สามารถดำเนินคิวต่อได้: {error}',
   'composer.queueAddFailed': 'ไม่สามารถจัดคิวข้อความได้: {error}',
   'composer.queueSavedLocally': 'ส่งอัตโนมัติ',
   'composer.queueSavedLocallyHint':
@@ -801,6 +809,19 @@ export default {
   'previews.close': 'ปิด',
   'previews.closeNamed': 'ปิด {name}',
   'previews.closeAll': 'ปิดทั้งหมด',
+  'previews.choose': 'แอป',
+  'previews.another': 'แอปอื่น…',
+  'previews.reload': 'โหลดใหม่',
+  'previews.newTab': 'เปิดในแท็บใหม่',
+  'previews.loading': 'กำลังเปิด {name}…',
+  'previews.emptyTitle': 'ดูแอปที่กำลังทำงานของคุณที่นี่',
+  'previews.stoppedTitle': '{name} ไม่ได้ทำงานอยู่',
+  'previews.stoppedText': 'ไม่มีการตอบสนองบนพอร์ต {port} แอปจะแสดงที่นี่อีกครั้งทันทีที่เริ่มทำงาน',
+  'previews.ask': 'ขอให้ pi เริ่มแอป',
+  'previews.askText': 'ช่วยเริ่มแอปบนพอร์ต {port} ให้หน่อย',
+  'previews.end': 'ปิดพรีวิว',
+  'previews.grabbing': '{name} แย่งการใช้งานแป้นพิมพ์อยู่เรื่อยๆ จึงไม่แสดงอีกต่อไป',
+  'previews.showAgain': 'แสดงอีกครั้ง',
   'previews.errorOff': 'พรีวิวถูกปิดใช้งานอยู่',
   'previews.errorBadPort': 'ป้อนพอร์ตระหว่าง 1 ถึง 65535',
   'previews.errorOwnPort': 'พอร์ตนี้เป็นของ pi-web ป้อนพอร์ตของแอปของคุณ',
@@ -1021,6 +1042,27 @@ export default {
 
   // ── Machines ──
   'machines.title': 'เครื่อง',
+  'service.intro':
+    'คอมพิวเตอร์ของคุณเองที่เชื่อมต่อกับเว็บไซต์นี้ แต่ละเครื่องรัน pi และ pi-web และเป็นฝ่ายเปิดการเชื่อมต่อเอง ไม่ต้องเปิดพอร์ต ไม่ต้องใช้ Tailscale',
+  'service.securityNote':
+    'ใครก็ตามที่ใช้บัญชีของคุณที่นี่ได้ จะรันคำสั่งบนคอมพิวเตอร์เหล่านี้ได้ สิ่งที่คุณเห็นจะส่งผ่านเว็บไซต์นี้ โดยเว็บไซต์ไม่จัดเก็บข้อมูลใดๆ ไว้',
+  'service.emptyTitle': 'ยังไม่มีเครื่อง',
+  'service.empty': 'เพิ่มเครื่องได้โดยรันคำสั่งเดียวบนเครื่องนั้น แล้วเครื่องจะปรากฏที่นี่',
+  'service.runThis': 'รันคำสั่งนี้บนเครื่อง',
+  'service.runThisHint':
+    'รันในเทอร์มินัลของเครื่องนั้นด้วยผู้ใช้ปกติของคุณ รหัสใช้ได้ครั้งเดียวภายใน 10 นาที',
+  'service.copy': 'คัดลอก',
+  'service.copied': 'คัดลอกแล้ว',
+  'service.waiting': 'กำลังรอให้เครื่องเชื่อมต่อ…',
+  'service.readScript': 'อ่านสคริปต์ก่อน',
+  'service.rename': 'เปลี่ยนชื่อ {name}',
+  'service.limitReached':
+    'บัญชีนี้ใช้เวลาทำงานของเดือนนี้ครบแล้ว จากนี้คำตอบจะแสดงเมื่อเสร็จสมบูรณ์ ไม่ได้แสดงทีละคำ การส่ง การอ่าน และการหยุดยังใช้งานได้ตามปกติ',
+  'service.pagesFull':
+    'เครื่องนี้เปิดอยู่ในแท็บหรืออุปกรณ์มากเกินไป หน้านี้หยุดอัปเดตแล้ว โหลดหน้าใหม่เพื่อใช้งานเครื่องที่นี่',
+  'service.confirmRemove': 'ลบ {name} หรือไม่?',
+  'service.confirmRemoveMessage':
+    'เครื่องจะถูกตัดการเชื่อมต่อทันทีและคีย์ของเครื่องจะใช้ไม่ได้อีก เซสชันต่างๆ จะยังอยู่บนเครื่องนั้น หากต้องการใช้เครื่องนี้ที่นี่อีก ให้เพิ่มใหม่อีกครั้ง',
   'machines.intro':
     'ใช้เซสชัน pi บนเครื่องอื่นของคุณได้จากที่นี่ แต่ละเครื่องต้องมี pi และ pi-web และอยู่ใน tailnet เดียวกัน',
   'machines.securityNote': 'ทุกคนที่ใช้ pi-web นี้ได้จะสามารถรันคำสั่งบนทุกเครื่องที่คุณเพิ่ม',

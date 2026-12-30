@@ -278,8 +278,9 @@ export default {
   'diff.oldVersion': 'ກ່ອນການປ່ຽນແປງ',
   'diff.draft': 'ສະບັບຮ່າງ',
   'diff.finishDrafts': 'ບັນທຶກ ຫຼື ຍົກເລີກສະບັບຮ່າງຂອງທ່ານກ່ອນ',
+  'diff.commentsFailed': 'ບໍ່ສາມາດໂຫຼດຄຳເຫັນທີ່ບັນທຶກໄວ້ຂອງທ່ານໄດ້.',
   'diff.savedComments': 'ຄຳເຫັນທີ່ບັນທຶກໄວ້',
-  'diff.strandedComments': 'ຄຳເຫັນໃສ່ໂຄ້ດທີ່ບໍ່ຢູ່ໃນ diff ແລ້ວ ({count})',
+  'diff.strandedComments': 'ຄຳເຫັນທີ່ຢູ່ນອກການປ່ຽນແປງ ({count})',
   'diff.truncated': 'Diff ໃຫຍ່ເກີນໄປທີ່ຈະສະແດງທຸກໄຟລ໌ທີ່ປ່ຽນແປງ.',
   'diff.explainFile': 'ອະທິບາຍໄຟລ໌',
   'diff.explainLines': 'ອະທິບາຍແຖວທີ່ໝາຍໄວ້',
@@ -293,6 +294,12 @@ export default {
   'diff.showExplanation': 'ສະແດງຄຳອະທິບາຍ',
   'diff.explainFailed': 'ບໍ່ສາມາດຮັບຄຳອະທິບາຍໄດ້. ທ່ານສາມາດລອງໃໝ່ ຫຼື ປ່ຽນໂມເດລໃນການຕັ້ງຄ່າ.',
   'diff.explanationStale': 'Diff ໄດ້ປ່ຽນແປງນັບຕັ້ງແຕ່ສ້າງຄຳອະທິບາຍນີ້.',
+  // Between two changes. A click shows these lines.
+  'diff.unchangedLine': '1 ແຖວທີ່ບໍ່ມີການປ່ຽນແປງ',
+  'diff.unchangedLines': '{count} ແຖວທີ່ບໍ່ມີການປ່ຽນແປງ',
+  'diff.unfold': 'ສະແດງແຖວເຫຼົ່ານີ້',
+  'diff.unfoldChanged': 'ໄຟລ໌ນີ້ມີການປ່ຽນແປງໃນລະຫວ່າງນັ້ນ. ປິດໜ້າຕ່າງແລ້ວເປີດຄືນໃໝ່.',
+  'diff.unfoldFailed': 'ບໍ່ສາມາດສະແດງແຖວອື່ນໆຂອງໄຟລ໌ນີ້ໄດ້.',
   'diff.collapseAll': 'ຫຍໍ້ທັງໝົດ',
   'diff.expandAll': 'ຂະຫຍາຍທັງໝົດ',
   'diff.collapseFile': 'ຫຍໍ້ໄຟລ໌',
@@ -337,7 +344,6 @@ export default {
   'terminal.restore': 'ນ້ອຍລົງ',
   'terminal.resize': 'ປັບຂະໜາດເທີມິນັນ',
   'terminal.addToChat': 'ເພີ່ມໃສ່ແຊັດ',
-  'terminal.selectFirst': 'ເລືອກຂໍ້ຄວາມໃນເທີມິນັນກ່ອນ',
   'terminal.selectHint': 'ກົດຄ້າງໃສ່ຄຳໃດໜຶ່ງເພື່ອເລືອກຂໍ້ຄວາມ.',
   'terminal.copy': 'ສຳເນົາ',
   'terminal.paste': 'ວາງ',
@@ -509,6 +515,8 @@ export default {
   'composer.queueSendNow': 'ສົ່ງດຽວນີ້',
   'composer.queueExit': 'ອອກ',
   'composer.queueImageCount': 'ຮູບພາບທີ່ຕິດມາ: {count}',
+  'composer.queuePauseFailed': 'ບໍ່ສາມາດພັກຄິວໄດ້: {error}',
+  'composer.queueResumeFailed': 'ບໍ່ສາມາດສືບຕໍ່ຄິວໄດ້: {error}',
   'composer.queueAddFailed': 'ບໍ່ສາມາດເພີ່ມຂໍ້ຄວາມເຂົ້າຄິວໄດ້: {error}',
   'composer.queueSavedLocally': 'ສົ່ງອັດຕະໂນມັດ',
   'composer.queueSavedLocallyHint':
@@ -802,6 +810,20 @@ export default {
   'previews.close': 'ປິດ',
   'previews.closeNamed': 'ປິດ {name}',
   'previews.closeAll': 'ປິດທັງໝົດ',
+  'previews.choose': 'ແອັບ',
+  'previews.another': 'ແອັບອື່ນ…',
+  'previews.reload': 'ໂຫຼດຄືນໃໝ່',
+  'previews.newTab': 'ເປີດໃນແຖບໃໝ່',
+  'previews.loading': 'ກຳລັງເປີດ {name}…',
+  'previews.emptyTitle': 'ເບິ່ງແອັບທີ່ກຳລັງເຮັດວຽກຂອງທ່ານທີ່ນີ້',
+  'previews.stoppedTitle': '{name} ບໍ່ໄດ້ເຮັດວຽກ',
+  'previews.stoppedText':
+    'ບໍ່ມີຫຍັງຕອບສະໜອງຢູ່ພອດ {port}. ແອັບຈະສະແດງຢູ່ທີ່ນີ້ອີກຄັ້ງທັນທີທີ່ມັນເຮັດວຽກ.',
+  'previews.ask': 'ຂໍໃຫ້ pi ເລີ່ມແອັບ',
+  'previews.askText': 'ກະລຸນາເລີ່ມແອັບຢູ່ພອດ {port}.',
+  'previews.end': 'ປິດຕົວຢ່າງ',
+  'previews.grabbing': '{name} ແຍ່ງການໃຊ້ແປ້ນພິມຢູ່ເລື້ອຍໆ, ດັ່ງນັ້ນຈຶ່ງບໍ່ສະແດງມັນອີກຕໍ່ໄປ.',
+  'previews.showAgain': 'ສະແດງອີກຄັ້ງ',
   'previews.errorOff': 'ຕົວຢ່າງຖືກປິດໃຊ້ງານຢູ່.',
   'previews.errorBadPort': 'ປ້ອນພອດລະຫວ່າງ 1 ຫາ 65535.',
   'previews.errorOwnPort': 'ພອດນີ້ເປັນຂອງ pi-web. ປ້ອນພອດຂອງແອັບທ່ານ.',
@@ -1022,6 +1044,27 @@ export default {
 
   // ── Machines ──
   'machines.title': 'ເຄື່ອງ',
+  'service.intro':
+    'ຄອມພິວເຕີຂອງທ່ານເອງ ທີ່ເຊື່ອມຕໍ່ກັບເວັບໄຊນີ້. ແຕ່ລະເຄື່ອງໃຊ້ງານ pi ແລະ pi-web ແລະ ເປີດການເຊື່ອມຕໍ່ດ້ວຍຕົວມັນເອງ: ບໍ່ຕ້ອງເປີດພອດ, ບໍ່ຕ້ອງໃຊ້ Tailscale.',
+  'service.securityNote':
+    'ຜູ້ທີ່ສາມາດໃຊ້ບັນຊີຂອງທ່ານຢູ່ນີ້ ສາມາດສັ່ງຄຳສັ່ງໃນຄອມພິວເຕີເຫຼົ່ານີ້ໄດ້. ສິ່ງທີ່ທ່ານເຫັນຈະຜ່ານເວັບໄຊນີ້ ເຊິ່ງບໍ່ເກັບຂໍ້ມູນໃດໆໄວ້ເລີຍ.',
+  'service.emptyTitle': 'ຍັງບໍ່ມີເຄື່ອງ',
+  'service.empty': 'ເພີ່ມເຄື່ອງໜຶ່ງ: ທ່ານພຽງແຕ່ສັ່ງຄຳສັ່ງດຽວໃນເຄື່ອງນັ້ນ ແລ້ວມັນຈະປາກົດຢູ່ນີ້.',
+  'service.runThis': 'ສັ່ງຄຳສັ່ງນີ້ໃນເຄື່ອງ',
+  'service.runThisHint':
+    'ໃນເທີມິນັນຂອງເຄື່ອງນັ້ນ ດ້ວຍຜູ້ໃຊ້ປົກກະຕິຂອງທ່ານ. ລະຫັດໃຊ້ໄດ້ຄັ້ງດຽວ ພາຍໃນ 10 ນາທີ.',
+  'service.copy': 'ສຳເນົາ',
+  'service.copied': 'ສຳເນົາແລ້ວ',
+  'service.waiting': 'ກຳລັງລໍຖ້າໃຫ້ເຄື່ອງເຊື່ອມຕໍ່…',
+  'service.readScript': 'ອ່ານສະຄຣິບກ່ອນ',
+  'service.rename': 'ປ່ຽນຊື່ {name}',
+  'service.limitReached':
+    'ບັນຊີນີ້ໃຊ້ເວລາເຮັດວຽກຂອງເດືອນນີ້ໝົດແລ້ວ. ຕອນນີ້ຄຳຕອບຈະສະແດງເມື່ອສຳເລັດແລ້ວ ບໍ່ແມ່ນເທື່ອລະຄຳ. ການສົ່ງ, ການອ່ານ ແລະ ການຢຸດ ຍັງໃຊ້ງານໄດ້ຕາມປົກກະຕິ.',
+  'service.pagesFull':
+    'ເຄື່ອງນີ້ເປີດຢູ່ໃນແທັບ ຫຼື ອຸປະກອນຫຼາຍເກີນໄປ. ໜ້ານີ້ຢຸດອັບເດດແລ້ວ; ໂຫຼດໜ້ານີ້ຄືນໃໝ່ເພື່ອໃຊ້ເຄື່ອງຢູ່ນີ້.',
+  'service.confirmRemove': 'ລຶບ {name} ອອກບໍ?',
+  'service.confirmRemoveMessage':
+    'ເຄື່ອງຈະຖືກຕັດການເຊື່ອມຕໍ່ທັນທີ ແລະ ກະແຈຂອງມັນຈະໃຊ້ບໍ່ໄດ້ອີກ. ເຊດຊັນຂອງມັນຍັງຢູ່ໃນເຄື່ອງນັ້ນ. ຖ້າຕ້ອງການໃຊ້ມັນຢູ່ນີ້ອີກ ໃຫ້ເພີ່ມມັນຄືນໃໝ່.',
   'machines.intro':
     'ໃຊ້ເຊດຊັນ pi ໃນເຄື່ອງອື່ນຂອງທ່ານຈາກບ່ອນນີ້. ແຕ່ລະເຄື່ອງຕ້ອງມີ pi ແລະ pi-web ແລະ ຢູ່ໃນ tailnet ດຽວກັນ.',
   'machines.securityNote': 'ທຸກຄົນທີ່ໃຊ້ pi-web ນີ້ໄດ້ ສາມາດແລ່ນຄຳສັ່ງໃນທຸກເຄື່ອງທີ່ທ່ານເພີ່ມ.',
