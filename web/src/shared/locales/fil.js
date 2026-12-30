@@ -761,7 +761,7 @@ export default {
   'settings.piDefault': 'sariling default ng pi',
   'settings.systemUsage': 'Ipakita ang paggamit ng CPU at memory',
   'settings.systemUsageHint':
-    'Sa ibaba ng kahon ng mensahe, para sa machine kung saan tumatakbo ang session. Nag-a-update bawat 2 segundo.',
+    'Nasa ibaba ng kahon ng mensahe para sa machine kung saan tumatakbo ang session, at nasa search palette at menu ng machine para sa bawat machine. Nag-a-update bawat 2 segundo.',
   'settings.touchFocus': 'I-focus ang kahon ng mensahe sa mga telepono at tablet',
   'settings.touchFocusHint':
     'Inilalagay roon ang cursor kapag nagbukas ka ng session. Maaaring matakpan ng keyboard ang chat pagkatapos.',

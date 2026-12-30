@@ -96,7 +96,7 @@ func (m *systemUsageMeter) get(ctx context.Context, now time.Time) (systemUsage,
 }
 
 // handleSystemUsage reports the CPU and memory in use on this machine, for the
-// bar under the composer.
+// bar under the composer, the search palette and the machine menu.
 func (s *Server) handleSystemUsage(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		w.Header().Set("Allow", "GET")
