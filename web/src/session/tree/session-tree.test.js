@@ -247,4 +247,37 @@ describe('session tree helpers', () => {
       expect([...buildActivePathIds('x', cyclic)].sort()).toEqual(['x', 'y', 'z']);
     });
   });
+
+  it('handles a conversation far longer than the call stack is deep', () => {
+    const count = 50_000;
+    const long = Array.from({ length: count }, (_, i) => ({
+      type: 'message',
+      id: `e${i}`,
+      parentId: i ? `e${i - 1}` : null,
+      timestamp: new Date(1_767_225_600_000 + i * 1000).toISOString(),
+    }));
+    long.push({ type: 'label', id: 'label', parentId: `e${count - 1}`, targetId: 'e5' });
+    const byId = new Map(long.map((entry) => [entry.id, entry]));
+    const tree = buildTree(long);
+    const nodeMap = buildTreeNodeMap(tree);
+    const newest = `e${count - 1}`;
+
+    expect(nodeMap.size).toBe(count + 1);
+    expect(findNewestLeaf('e0', nodeMap)).toBe(newest);
+    expect(getPath(newest, byId)).toHaveLength(count);
+    const flat = flattenTree(tree, buildActivePathIds(newest, byId));
+    expect(flat.map((item) => item.node.entry.id)).toEqual(long.map((entry) => entry.id));
+  });
+
+  it('finds the newest leaf in an older branch when the newer one holds only metadata', () => {
+    const at = (second) => new Date(1_767_225_600_000 + second * 1000).toISOString();
+    const tree = buildTree([
+      { type: 'message', id: 'root', parentId: null, timestamp: at(0) },
+      { type: 'message', id: 'reply', parentId: 'root', timestamp: at(1) },
+      { type: 'session_info', id: 'name', parentId: 'root', timestamp: at(2) },
+      { type: 'label', id: 'label', parentId: 'name', timestamp: at(3) },
+    ]);
+    expect(findNewestLeaf('root', tree)).toBe('reply');
+    expect(findNewestLeaf('name', tree)).toBe('name');
+  });
 });

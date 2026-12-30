@@ -182,6 +182,30 @@ describe('BtwPopup', () => {
     expect(document.querySelector('.pi-btw-msg.user')).not.toBeNull();
   });
 
+  it('tells the service worker that its session is on screen while open', async () => {
+    setupEnv({ fetchImpl: router({ btw: { sessionId: 'sess-1.jsonl' } }) });
+    const worker = new EventTarget();
+    vi.stubGlobal('navigator', Object.assign(Object.create(navigator), { serviceWorker: worker }));
+    vi.spyOn(document, 'hasFocus').mockReturnValue(true);
+    render(BtwPopup);
+    const ask = () => {
+      const port = { postMessage: vi.fn() };
+      const data = { type: 'pi-session-done', machineId: '', sessionId: 'sess-1.jsonl' };
+      worker.dispatchEvent(Object.assign(new Event('message'), { data, ports: [port] }));
+      return port.postMessage.mock.calls[0]?.[0];
+    };
+    try {
+      expect(ask()).toBeUndefined();
+      document.getElementById('pi-btw-button').click();
+      await settle();
+      expect(ask()).toEqual({ shown: true, looking: true });
+      document.querySelector('.pi-btw-close').click();
+      expect(ask()).toBeUndefined();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('does not wait for a reply to /reload', async () => {
     const sent = [];
     setupEnv({

@@ -91,6 +91,7 @@ pi-web/
 │   │   ├── git.go              # /api/git/info, /api/git/rename-branch handlers
 │   │   ├── diff.go             # /api/git/diff, /api/diff/reviews handlers
 │   │   ├── files.go            # /api/files handler + per-cwd file-walk cache
+│   │   ├── project_files.go    # read-only Files listing, changes and preview
 │   │   ├── settings.go         # Server-backed user settings (/api/settings) + SPA shell helpers
 │   │   ├── machine_proxy.go    # /m/<id>/…: SPA shell for pages, proxy for data
 │   │   ├── machine_events.go   # /api/machines/events: every machine's __all__ events in one stream
@@ -342,7 +343,7 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/api/extension-status/dismiss` | POST | `handleDismissExtensionStatus` | Hide one extension status line (`{key}`) or all of them (`{}`) until its text changes |
 | `/api/commands` | GET | `handleCommands` | List slash commands exposed by the session worker |
 | `/metrics` | GET | `handleMetricsPage` | Worker metrics dashboard (self-contained HTML) |
-| `/api/system-usage` | GET | `handleSystemUsage` | CPU and memory in use on the whole machine, for the bar under the composer; readings are shared between tabs |
+| `/api/system-usage` | GET | `handleSystemUsage` | CPU and memory in use on the whole machine, for the bar under the composer, ⌘K and the machine menu; readings are shared between tabs |
 | `/api/metrics` | GET | `handleMetrics` | JSON snapshot: process + per-worker CPU/RSS (gopsutil); see `docs/dev/metrics-dashboard.md` |
 | `/api/debug/pprof/` | GET | `pprof.Index` (+ cmdline/profile/symbol/trace) | Go runtime profiler, auth-gated (`/api`-stripped before Index) |
 | `/events` | GET | `handleEvents` | SSE stream |
@@ -353,6 +354,7 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/api/label-session` | POST | `handleLabelSessionEntry` | Append a label to a session entry |
 | `/api/recent-locations` | GET | `handleRecentLocations` | List known project paths |
 | `/api/files` | GET | `handleApiFiles` | Bounded file listing for @mention autocomplete |
+| `/api/project-files` | GET | `handleProjectFiles` | Session-cwd directory (`dir`) or filename/path search (`q`), Git changes (`changes=1`), or regular file preview (`file`). `ignored=1` includes Git-ignored entries in listings; `.git` and symlinks aren't browsable. Previews return plain UTF-8 text up to 1 MiB, or just metadata for other files. Results aren't cached by browsers or the hub. |
 | `/api/git/info` | GET | `handleGitInfo` | Branch / dirty / PR-URL info for a project |
 | `/api/git/rename-branch` | POST | `handleGitRenameBranch` | Rename the current git branch |
 | `/api/git/diff` | GET | `handleGitDiff` | Uncommitted working-tree diff (tracked + untracked) of the whole repository the session cwd is in, with paths from its root: `{isRepo, diff, branch, root, truncated}`. `root` is only there when the cwd is a folder below it; `truncated` is true when the size limit omits untracked files |

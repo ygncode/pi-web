@@ -1,7 +1,7 @@
 <script>
   import { t } from '../../shared/i18n.js';
   import { boolFor } from '../../settings/settings-support.js';
-  import { SYSTEM_USAGE_KEY } from '../session/SystemUsage.svelte';
+  import { SYSTEM_USAGE_KEY } from '../../shared/system-usage.js';
   import { TOUCH_FOCUS_KEY } from '../../session/open-focus.js';
   import { TOGGLE_DEFAULT_SETTING_KEYS } from '../../session/ui/toggle-state.js';
 

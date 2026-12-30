@@ -95,9 +95,9 @@ The cwd may be a huge tree, and the user types fast, so every axis is bounded:
 | Strategy | short queries use a single-directory `ReadDir`; the recursive walk only runs for `>= 2`-char terms, and only over the queried scope's subtree |
 | Frontend | ~120ms debounce; `AbortController` cancels the in-flight request per keystroke; stale-response guard |
 | Listing cache | one listing per `cwd`+scope+mode per ~5s window, shared across a keystroke burst |
-| `files.WalkScoped` | caps on entries collected (`MaxEntries`), entries scanned (`MaxScanned`), and recursion depth (`MaxDepth`); skips heavy dirs (`.git`, `node_modules`, `vendor`, `dist`, …); **never follows symlinks** (bounds traversal *and* keeps results inside `cwd`) |
+| `files.WalkScoped` | caps on entries collected (`MaxEntries`), entries scanned (`MaxScanned`), and recursion depth (`MaxDepth`); skips heavy dirs (`.git`, `node_modules`, `vendor`, `dist`, …); does not recurse into symlink entries |
 | `files.Rank` | pure, returns only the top 20 — the payload and DOM stay small, so no virtualization is needed |
-| Path safety | results are `cwd`-relative and verified not to escape `cwd`; a missing/invalid `cwd` yields an empty list, not an error |
+| Path safety | `os.Root` confines explicit scopes to `cwd` even if the scope passes through symlinks; a missing/invalid `cwd` yields an empty list, not an error |
 
 ## Tests
 

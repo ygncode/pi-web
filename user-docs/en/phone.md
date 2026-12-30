@@ -30,6 +30,7 @@ Turn on **Settings → Notifications → Notify when a response is ready**, and 
 
 - This needs the HTTPS address from Tailscale. A plain `http://` address cannot send notifications to a phone.
 - On an iPhone or iPad, add pi-web to the home screen first and turn the setting on there. Apple allows notifications only for web apps on the home screen, from iOS 16.4.
+- **With [several machines](machines.md#notifications)** it covers the sessions on all of them, and names the machine.
 
 The computer has to stay awake. A laptop that sleeps pauses pi, and pi-web with it.
 
@@ -37,7 +38,11 @@ The computer has to stay awake. A laptop that sleeps pauses pi, and pi-web with 
 
 - The sidebar with projects and sessions opens with the button at the top left.
 - The steps of a run open in a sheet from the bottom.
+- Opening a session leaves the keyboard closed, so that you can read. Tap the message box to write. If you want the cursor there at once, turn on **Settings → Session Display → Focus the message box on phones and tablets**.
 - `Enter` on the phone's keyboard starts a new line. Tap the arrow to send. While pi works, a message is queued; tap the arrow on its row to send it into the current run.
+- [A terminal](browser-terminal.md), the version and updates are in the session menu (**⋯**).
+
+When you open pi-web again, it shows the session you last used on that device. If that session is gone, it shows the newest one. A message you had not sent is still in the box.
 
 On a tablet in landscape you get the desktop layout, with the sidebar beside the chat.
 

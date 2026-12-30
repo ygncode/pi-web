@@ -8,7 +8,7 @@ This is the **activity view**. It is on by default.
 
 ## Read the line
 
-A line such as *Ran 3 commands, read 2 files, edited 3 files · 13 steps · 1 failed* tells you what happened and how long it took. While pi is working, it shows the current step, a timer and the latest thought.
+A line such as *Ran 3 commands, read 2 files, edited 3 files · 13 steps · 1 failed* tells you what happened and how long it took. While pi is working, it shows the current step, a timer and the latest thought. A small image icon means that at least one step has an image, such as a screenshot pi looked at.
 
 *1 failed* means that a step returned an error, for example a test run. Agents often fix the cause in the next steps, so read the answer below before you worry.
 
@@ -18,7 +18,7 @@ On a computer the steps open in a panel on the right. On a phone they open in a 
 
 - **Commands** with their output and exit code
 - **Edits** as a diff
-- **Files** pi read or wrote
+- **Files** pi read or wrote, including images
 - **Thoughts**, if the model shares them
 
 ![The opened step shows the command, its output and the exit code](../assets/media/steps-dark.webp)
@@ -52,7 +52,7 @@ The **Artifacts** tab on the right collects the files pi wrote and longer pieces
 The panel on the right has two more tabs:
 
 - **Scratchpad** is a page of notes for the whole project.
-- **Annotations** are comments on a piece of text. Select text in a message or file and choose **Annotate**. You can send all your notes to pi at once.
+- **Annotations** are comments on a piece of text. Select text in a message or file and choose **Annotate**. You can send all your notes to pi at once. If a note cannot be saved, it stays in the list with a **Try again** button until you close the tab.
 
 ## Hear when it is done
 

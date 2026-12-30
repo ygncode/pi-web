@@ -1,3 +1,18 @@
+// A conversation is one long chain, so a function that calls itself for every child
+// overflows the stack in a long session. Everything here walks with a loop.
+
+/** Every node from the roots down, a parent always before its children. */
+function nodesFromRoots(roots) {
+  const nodes = [];
+  const stack = [...roots].reverse();
+  while (stack.length > 0) {
+    const node = stack.pop();
+    nodes.push(node);
+    for (let i = node.children.length - 1; i >= 0; i -= 1) stack.push(node.children[i]);
+  }
+  return nodes;
+}
+
 export function buildTree(entries = [], labelMap = new Map()) {
   const nodeMap = new Map();
   const roots = [];
@@ -10,8 +25,9 @@ export function buildTree(entries = [], labelMap = new Map()) {
     if (!entry?.id) continue;
     if (seenIds.has(entry.id)) continue;
     seenIds.add(entry.id);
-    treeEntries.unshift(entry);
+    treeEntries.push(entry);
   }
+  treeEntries.reverse();
 
   for (const entry of treeEntries) {
     nodeMap.set(entry.id, { entry, children: [], label: labelMap.get(entry.id) });
@@ -28,13 +44,11 @@ export function buildTree(entries = [], labelMap = new Map()) {
     }
   }
 
-  function sortChildren(node) {
+  for (const node of nodeMap.values()) {
     node.children.sort(
       (a, b) => new Date(a.entry.timestamp).getTime() - new Date(b.entry.timestamp).getTime(),
     );
-    node.children.forEach(sortChildren);
   }
-  roots.forEach(sortChildren);
   return roots;
 }
 
@@ -103,21 +117,15 @@ export function getPath(targetId, byId = new Map()) {
   // A malformed file can hold a parent cycle; stop instead of spinning.
   while (current && !visited.has(current.id)) {
     visited.add(current.id);
-    path.unshift(current);
+    path.push(current);
     if (!current.parentId || current.parentId === current.id) break;
     current = byId.get(current.parentId);
   }
-  return path;
+  return path.reverse();
 }
 
 export function buildTreeNodeMap(roots = []) {
-  const treeNodeMap = new Map();
-  function mapNodes(node) {
-    treeNodeMap.set(node.entry.id, node);
-    node.children.forEach(mapNodes);
-  }
-  roots.forEach(mapNodes);
-  return treeNodeMap;
+  return new Map(nodesFromRoots(roots).map((node) => [node.entry.id, node]));
 }
 
 // Entries that annotate the tree instead of continuing the conversation.
@@ -136,15 +144,20 @@ export function findNewestLeaf(nodeId, rootsOrNodeMap = []) {
   const node = treeNodeMap.get(nodeId);
   if (!node) return nodeId;
 
-  function newestNavigable(current) {
-    for (let i = current.children.length - 1; i >= 0; i -= 1) {
-      const candidate = newestNavigable(current.children[i]);
-      if (candidate) return candidate;
+  // Newest child first; a node itself only counts after everything below it.
+  const stack = [{ node, unvisited: node.children.length }];
+  while (stack.length > 0) {
+    const top = stack.at(-1);
+    if (top.unvisited > 0) {
+      top.unvisited -= 1;
+      const child = top.node.children[top.unvisited];
+      stack.push({ node: child, unvisited: child.children.length });
+    } else {
+      if (!isTreeMetadata(top.node.entry)) return top.node.entry.id;
+      stack.pop();
     }
-    return isTreeMetadata(current.entry) ? null : current.entry.id;
   }
-
-  return newestNavigable(node) || nodeId;
+  return nodeId;
 }
 
 export function flattenTree(roots, activePathIds) {
@@ -152,15 +165,10 @@ export function flattenTree(roots, activePathIds) {
   const multipleRoots = roots.length > 1;
   const containsActive = new Map();
 
-  function markActive(node) {
-    let has = activePathIds.has(node.entry.id);
-    for (const child of node.children) {
-      if (markActive(child)) has = true;
-    }
-    containsActive.set(node, has);
-    return has;
+  for (const node of nodesFromRoots(roots).reverse()) {
+    const isActive = activePathIds.has(node.entry.id);
+    containsActive.set(node, isActive || node.children.some((child) => containsActive.get(child)));
   }
-  roots.forEach(markActive);
 
   const stack = [];
   const orderedRoots = [...roots].sort(

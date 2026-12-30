@@ -19,6 +19,7 @@
   import { wireBtwParentEvents, wireBtwSessionEvents } from './btw-events.js';
   import { setupSessionLiveConnection } from '../../session/live/live-connection.js';
   import { serializeReloads } from '../../session/live/live-events.js';
+  import { answerServiceWorker, isInFront } from '../../session/done-cue.js';
   import { openDraft, returnDraft, startSend } from './chat/draft-store.js';
   import DraftNotice from './chat/DraftNotice.svelte';
   import { isRefusal, wasDelivered } from './chat/message-delivery.js';
@@ -434,6 +435,14 @@
     };
     composerTextarea?.addEventListener('focus', onComposerFocus);
 
+    // A btw chat is a session of its own, and an open window shows it.
+    const stopAnswering = answerServiceWorker({
+      windowImpl: window,
+      machineId,
+      getSessionId: () => (open ? sessionId : ''),
+      describe: () => ({ shown: true, looking: isInFront(document) }),
+    });
+
     // Auto-reopen if it was open before a reload — but not on mobile.
     const initialGeom = loadGeom();
     if (initialGeom && initialGeom.open && !isMobile()) openWindow();
@@ -441,6 +450,7 @@
     return () => {
       disposed = true;
       draft.close();
+      stopAnswering();
       resizeObserver?.disconnect();
       unsubscribe();
       unsubscribeGlobal();

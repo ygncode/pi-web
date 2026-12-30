@@ -27,12 +27,15 @@ This pi-web needs a token of its own. The installer creates one. If `/pi-web tok
 
 ## Switch between machines
 
-There is now a machine button at the bottom of the sidebar, beside the settings gear in the Projects tab. While the sidebar is closed, it is at the top of the page.
+There is now a machine button at the bottom of the sidebar, in all three tabs.
 
 ![The machine menu at the bottom of the sidebar, with "All machines", this machine and one connected machine](../assets/media/machines-dark.webp)
 
+The picture is from an earlier version: the menu now stays inside the sidebar.
+
 - **All machines** shows the projects and sessions of every machine in one sidebar, and `⌘K` searches all of them.
 - Choose one machine to see only that one. The browser remembers your choice.
+- **With the keyboard:** open `⌘K`, hold `⌘` to see a number beside each machine, and press it, for example `⌘1`. On Windows and Linux, use `Ctrl`.
 
 The message box says which machine a session runs on. Its files, git, notes, models and MCP servers are those of that machine.
 
@@ -40,12 +43,22 @@ You can open sessions of different machines in different tabs. Use the Tailscale
 
 A session can also start and check sessions on your other machines. [One session manages others](manage-sessions.md#on-your-other-machines)
 
+The [terminal](browser-terminal.md) and [previews](preview.md) work only on the machine whose pi-web you opened. To run a command on another one, type [`!` and the command](chat.md#run-a-command-yourself) in one of its sessions.
+
+## Notifications
+
+Turn on [notifications](phone.md#get-a-message-when-pi-is-done) once, on the pi-web you use. You then also get one when a session finishes on another machine, with the name of that machine. A tap opens the session there.
+
+- Both machines need beta.50 or newer.
+- If the connection to the machine was lost, the notification can come up to 5 minutes late. After that it is left out.
+- If a device gets every notification twice, you also turned them on at the other machine's own address. Turn them off there.
+
 ## Settings
 
 **Settings** in the pi-web you open covers all machines:
 
 - **One setting for all:** theme, fonts, language, notifications and what sessions show.
-- **One per machine:** default model, MCP servers, schedules, session titles and a few more. Choose the machine at the top of the section.
+- **One per machine:** default model, MCP servers, schedules, session titles, the model that explains a diff and a few more. Choose the machine at the top of the section.
 
 You cannot change the settings of a machine that is offline.
 
@@ -63,11 +76,11 @@ You cannot change the settings of a machine that is offline.
 
 **Settings → Machines** shows the version of each machine. **Check for updates** looks for a new one, **Update** updates one machine, and **Update all** every machine that needs it. You can close the page meanwhile.
 
-- pi-web restarts on each machine, which **stops the runs it started there**. You see how many before you confirm.
-- If another session starts in the meantime, pi-web does not restart, so that it is not stopped. Update again later.
+- pi-web restarts on each machine. That **stops the runs it started there and ends its open [terminals](browser-terminal.md)**. You see how many before you confirm.
+- If another session or terminal starts in the meantime, pi-web does not restart, so that it is not stopped. Update again later.
 - **Update all** does the machine you are on last. If one update fails, it stops there and shows why.
 - Machines that are offline, reject their token or run a development build are left out.
-- If you started pi-web by hand on a machine, start it there again after the update.
+- If you started pi-web by hand on a machine, restart it there yourself after the update.
 
 ## Turn off the pages of a machine
 

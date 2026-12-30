@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"pi-web/internal/files"
 	"pi-web/internal/rpc"
 )
 
@@ -39,30 +40,7 @@ func explainablePath(name string) bool {
 		strings.HasPrefix(name, "../") || strings.HasPrefix(name, "/") || strings.ContainsAny(name, "\\\x00\r\n") {
 		return false
 	}
-	name = strings.ToLower(name)
-	for _, part := range strings.Split(name, "/") {
-		switch part {
-		case ".git", ".ssh", ".aws", ".kube", ".docker", ".gnupg", ".azure", "gcloud", "secrets":
-			return false
-		}
-		if strings.HasPrefix(part, ".env") {
-			return false
-		}
-	}
-	base := path.Base(name)
-	switch base {
-	case "id_rsa", "id_ed25519", "id_dsa", "id_ecdsa", ".netrc", "_netrc", ".npmrc", ".pypirc", ".pgpass", "pgpass.conf",
-		".git-credentials", ".htpasswd", "auth.json", "credentials", "credentials.json", "kubeconfig":
-		return false
-	}
-	if strings.HasSuffix(base, ".tfvars.json") || strings.HasSuffix(base, ".tfstate.backup") {
-		return false
-	}
-	switch path.Ext(base) {
-	case ".pem", ".key", ".p12", ".pfx", ".kdbx", ".jks", ".keystore", ".ppk", ".tfvars", ".tfstate":
-		return false
-	}
-	return true
+	return !files.SensitivePath(name)
 }
 
 // This POST is the only model entry point for Explain. The caller sends only

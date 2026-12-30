@@ -242,6 +242,60 @@ test.describe("the machine button", () => {
     });
   }
 
+  for (const locale of ["en", "de", "my"]) {
+    test(`its menu shows CPU and memory, and nothing moves (${locale})`, async ({ page }, testInfo) => {
+      const saved = await api(machines.hub, HUB_TOKEN, "/api/settings", {
+        body: { settings: { "pi-web:v1:locale": locale } },
+      });
+      expect(saved.ok, await saved.text()).toBe(true);
+      const renamed = await api(machines.hub, HUB_TOKEN, "/api/machines", {
+        body: { id: REMOTE_ID, name: LONG_NAME, url: machines.remote.baseURL },
+      });
+      expect(renamed.ok, await renamed.text()).toBe(true);
+      await openHub(page);
+      const isMobile = await isMobileLayout(page);
+      for (const width of isMobile ? [0] : [240, 400]) {
+        if (width) {
+          await page.evaluate((px) => localStorage.setItem("pi-share:v1:sidebar-width", `${px}`), width);
+          await page.reload();
+        }
+        const held = await hold(
+          page,
+          (request) => new URL(request.url()).pathname === `/m/${REMOTE_ID}/api/system-usage`,
+        );
+        await openMachineMenu(page);
+        await held.arrived;
+        const row = machineOption(page, REMOTE_ID);
+        const name = row.locator(".machine-menu-name");
+        const numbers = row.locator(".machine-usage--known");
+        const places = async () => [
+          await menu(page).boundingBox(),
+          await row.boundingBox(),
+          await name.boundingBox(),
+        ];
+        await expect(numbers).toHaveCount(0);
+        await expect(row.locator(".machine-menu-status")).toHaveCSS("opacity", "1");
+        const before = await places();
+        await held.release();
+        await expect(numbers).toHaveText(/\d+%.*\d+%/s);
+        await expect(row.locator(".machine-menu-status")).toHaveCSS("opacity", "0");
+        await expect(machineOption(page, "").locator(".machine-usage--known")).toBeVisible();
+        expect(await places()).toEqual(before);
+
+        const nameBox = (await name.boundingBox())!;
+        const box = (await numbers.boundingBox())!;
+        const isBelow = box.y >= nameBox.y + nameBox.height;
+        expect(isBelow).toBe(width === 240); // a drawer has room beside the name
+        if (isBelow) expect(Math.abs(box.x - nameBox.x)).toBeLessThanOrEqual(1);
+        else expect(nameBox.x + nameBox.width).toBeLessThanOrEqual(box.x);
+        expect(nameBox.width).toBeGreaterThanOrEqual(120);
+        await expectMenuInSidebar(page);
+        await page.screenshot({ path: testInfo.outputPath(`menu-${width}.png`) });
+        await page.keyboard.press("Escape");
+      }
+    });
+  }
+
   test("a long name, many machines and a narrow sidebar fit", async ({ page }) => {
     for (let i = 0; i < 14; i++) {
       const saved = await api(machines.hub, HUB_TOKEN, "/api/machines", {

@@ -4,6 +4,10 @@ Open a session, write in the box at the bottom and press `Enter`. On a phone, ta
 
 `Shift+Enter` starts a new line. On a computer, `Shift+I` puts the cursor in the box from anywhere on the page.
 
+Text and images you have not sent stay in the box, also when you reload the page or the app is closed. They are kept in this browser only, for up to 30 days.
+
+If the app closes or the connection breaks while a message is being sent, pi-web checks whether it arrived. If it finds the message, the box stays empty. If not, or if it cannot tell, the text comes back with a note. Then look in the chat before you send it again: a message that starts a skill, for example, can come back although it arrived.
+
 ## Change course while pi works
 
 You do not have to wait for pi to finish:
@@ -35,6 +39,21 @@ Type `/` at the start of a message to see your prompt templates and skills:
 `/reload` starts pi again for this session, so that it uses new MCP servers, extensions and skills.
 
 Commands of pi extensions are not in this list. They were made for the terminal, and many need its screen.
+
+## Run a command yourself
+
+Start a message with `!` to run a command in the folder of the session, on the machine of the session:
+
+```text
+!git status
+```
+
+The output appears in the chat. pi sees it with your next message, as in pi's own terminal. With `!!` instead of `!`, pi does not see it.
+
+- A line above the text says that it runs as a command. If you meant a message, choose **Send as message** there.
+- It runs at once, also while pi works. One command can run at a time in a session.
+- A command cannot ask you anything, and it has no time limit. End it with **Stop**. For anything longer, use the [terminal](browser-terminal.md).
+- **The output of `!!` is saved in the session file too.** It only stays out of what the model gets. Do not use it to print a password.
 
 ## Answer questions
 
