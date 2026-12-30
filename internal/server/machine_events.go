@@ -175,6 +175,26 @@ func wrapMachineEvent(id, name, data string) string {
 
 // followOwnEvents passes on what a browser on /events?id=__all__ would receive.
 func (s *Server) followOwnEvents(ctx context.Context, onEvent func(machines.Event)) {
+	s.FollowEvents(ctx, globalSessID, onEvent)
+}
+
+// FollowEvents passes on what a browser on /events?id=<topic> would receive,
+// until ctx ends.
+func (s *Server) FollowEvents(ctx context.Context, topic string, onEvent func(machines.Event)) {
+	s.followStream(ctx, "/events", "id="+url.QueryEscape(topic), s.handleEvents, onEvent)
+}
+
+// FollowRunEnds passes on this machine's finished runs, as /api/run-ends
+// streams them to a hub, until ctx ends.
+func (s *Server) FollowRunEnds(ctx context.Context, onEnd func(data string)) {
+	s.followStream(ctx, runEndsPath, "", s.handleRunEnds, func(event machines.Event) {
+		if event.Name == runEndEvent {
+			onEnd(event.Data)
+		}
+	})
+}
+
+func (s *Server) followStream(ctx context.Context, path, query string, handle http.HandlerFunc, onEvent func(machines.Event)) {
 	ctx, cancel := context.WithCancel(ctx)
 	reader, writer := io.Pipe()
 	stopReading := context.AfterFunc(ctx, func() { reader.CloseWithError(ctx.Err()) })
@@ -182,12 +202,12 @@ func (s *Server) followOwnEvents(ctx context.Context, onEvent func(machines.Even
 
 	request := (&http.Request{
 		Method: http.MethodGet,
-		URL:    &url.URL{Path: "/events", RawQuery: "id=" + globalSessID},
+		URL:    &url.URL{Path: path, RawQuery: query},
 	}).WithContext(ctx)
 	var handler sync.WaitGroup
 	handler.Go(func() {
 		defer writer.Close()
-		s.handleEvents(pipeResponseWriter{writer, http.Header{}}, request)
+		handle(pipeResponseWriter{writer, http.Header{}}, request)
 	})
 	_ = machines.ReadEvents(reader, onEvent)
 	reader.Close()

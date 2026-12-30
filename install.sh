@@ -395,6 +395,32 @@ setup_env() {
   set_env_var "$env_file" "PATH" "${PATH}"
 }
 
+# A key from an earlier pi-web makes this one connect: nobody should have to guess.
+report_website_keys() {
+  local previous="$1" dir current key reported=""
+  current="$(service_agent_dir)"
+  for dir in "$current" "$previous" "${HOME}/.pi/agent"; do
+    key="${dir}/pi-web/remote.json"
+    if [[ ! -e "$key" || "$reported" == *"|${key}|"* ]]; then continue; fi
+    reported="${reported}|${key}|"
+    if [[ "$dir" == "$current" ]]; then
+      info "This pi-web connects to the piremotecontrol website, with the key in ${key}. To stop that: rm $(printf '%q' "$key")"
+    else
+      warn "Another folder has a key for the piremotecontrol website, which this pi-web does not use: ${key}. To remove it: rm $(printf '%q' "$key")"
+    fi
+  done
+}
+
+service_agent_dir() {
+  local dir
+  dir="$(sed -n 's/^[[:space:]]*PI_CODING_AGENT_DIR=//p' "${HOME}/.config/pi-web/env" 2>/dev/null | tail -1 | tr -d '\r' || true)"
+  dir="${dir%"${dir##*[![:space:]]}"}"
+  case "$dir" in
+    \"*\" | \'*\') dir="${dir:1:${#dir}-2}" ;;
+  esac
+  printf '%s\n' "${dir:-${HOME}/.pi/agent}"
+}
+
 # ── Main ────────────────────────────────────────────────────────────
 main() {
   echo ""
@@ -444,6 +470,8 @@ main() {
   fi
 
   install_ctl
+  local previous_agent_dir
+  previous_agent_dir="$(service_agent_dir)"
   setup_env
 
   case "$(uname -s)" in
@@ -451,6 +479,7 @@ main() {
     Linux)  setup_linux ;;
   esac
 
+  report_website_keys "$previous_agent_dir"
   info "Done! pi-web ${tag} is ready."
   echo ""
 }

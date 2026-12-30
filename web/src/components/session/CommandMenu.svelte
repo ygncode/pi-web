@@ -8,6 +8,7 @@
   import { t } from '../../shared/i18n.js';
   import {
     icon,
+    AppWindow,
     Search,
     Pencil,
     GitFork,
@@ -25,6 +26,7 @@
   } from '../../shared/icons.js';
   import { isMobileLayout } from '../../session/ui/sidebar.js';
   import { sessionRuntime } from '../../session/session-runtime.js';
+  import { previewAvailable } from '../../session/preview/preview-panel.svelte.js';
   import { applyVersionStatus, openVersionModal } from '../../shared/version.js';
   import { navigate, handleNavClick, backState } from '../../shared/navigation.js';
   import { pageUrl } from '../../shared/machine.js';
@@ -46,7 +48,7 @@
     loadForkEntries,
   } from '../../session/session-menu-actions.js';
 
-  let { sessionId = '', runningSessionIds = null } = $props();
+  let { sessionId = '', runningSessionIds = null, onOpenPreview = () => {} } = $props();
   const machineId = viewMachine();
 
   // Close animations must outlast the matching CSS transitions before the panel
@@ -63,10 +65,15 @@
     { action: 'clone', icon: Copy, label: 'menu.clone' },
     { action: 'terminal', icon: Terminal, label: 'menu.resumeTerminal' },
     { action: 'open-terminal', icon: SquareTerminal, label: 'terminal.title', kbd: '⌃`' },
+    { action: 'open-preview', icon: AppWindow, label: 'previews.title' },
     { action: 'outline', icon: ListTree, label: 'session.outlineTab' },
     { action: 'diff', icon: FileDiff, label: 'menu.diff' },
     { action: 'model-usage', icon: ChartColumn, label: 'menu.modelUsage' },
   ];
+
+  const isAvailable = ({ action }) =>
+    (action !== 'open-terminal' || terminalAvailable(machineId)) &&
+    (action !== 'open-preview' || previewAvailable(machineId));
 
   // Footer links/rows.
   const footerItems = [
@@ -187,6 +194,10 @@
           closeMenu();
           openTerminalPanel();
           break;
+        case 'open-preview':
+          closeMenu();
+          onOpenPreview();
+          break;
         case 'outline':
           closeMenu();
           sessionRuntime.sidebar?.showOutline();
@@ -303,7 +314,7 @@
 
 {#snippet menuBody(itemClass, sectionClass, desktop)}
   <div class={sectionClass}>
-    {#each primaryItems.filter(({ action }) => action !== 'open-terminal' || terminalAvailable(machineId)) as item (item.action)}
+    {#each primaryItems.filter(isAvailable) as item (item.action)}
       <button class={itemClass} type="button" data-action={item.action}
         >{@render label(item)}{#if desktop && item.kbd}<kbd>{item.kbd}</kbd>{/if}</button
       >

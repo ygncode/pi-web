@@ -6,6 +6,8 @@
   import { addMachineSheet, refreshMachines } from '../../shared/machines-store.svelte.js';
   import { showToast } from '../../shared/toast.js';
   import MachineForm from './MachineForm.svelte';
+  import ServiceMachines from './ServiceMachines.svelte';
+  import { isServiceMode } from '../../shared/line-events.js';
 
   const close = () => (addMachineSheet.open = false);
 
@@ -21,7 +23,11 @@
   title={t('machines.add')}
   panelClass="add-machine-sheet"
 >
-  <p class="add-machine-intro">{t('machines.intro')}</p>
-  <p class="add-machine-intro machine-security-note">{t('machines.securityNote')}</p>
-  <MachineForm {onSaved} onCancel={close} />
+  {#if isServiceMode()}
+    <ServiceMachines {onSaved} />
+  {:else}
+    <p class="add-machine-intro">{t('machines.intro')}</p>
+    <p class="add-machine-intro machine-security-note">{t('machines.securityNote')}</p>
+    <MachineForm {onSaved} onCancel={close} />
+  {/if}
 </FullScreenSheet>
