@@ -15,8 +15,8 @@ func (s *Server) handleProjectFileActions(w http.ResponseWriter, r *http.Request
 		writeJSONError(w, http.StatusMethodNotAllowed, "method not allowed")
 		return
 	}
-	if !s.projectFileEditingEnabled() {
-		writeJSON(w, http.StatusForbidden, map[string]string{"error": "file editing is off", "code": "off"})
+	if !s.mayChangeProjectFiles(r) {
+		writeJSON(w, http.StatusForbidden, map[string]string{"error": "files cannot be changed from here", "code": "off"})
 		return
 	}
 	params := r.URL.Query()
@@ -38,8 +38,8 @@ func (s *Server) handleProjectFileActions(w http.ResponseWriter, r *http.Request
 			writeJSONError(w, http.StatusBadRequest, "invalid file action")
 			return
 		}
-		if !s.projectFileEditingEnabled() {
-			writeJSON(w, http.StatusForbidden, map[string]string{"error": "file editing is off", "code": "off"})
+		if !s.mayChangeProjectFiles(r) {
+			writeJSON(w, http.StatusForbidden, map[string]string{"error": "files cannot be changed from here", "code": "off"})
 			return
 		}
 		entry, err = files.ChangeProjectEntry(r.Context(), cwd, action)

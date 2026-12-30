@@ -73,7 +73,10 @@ commands, schedules, files and a terminal. This is not a sandbox. `connect` says
 Only `machines.ForwardedPath` decides which requests are accepted: the same list a hub
 uses, see [the proxy](machines.md#backend), and the terminal [unless it is turned off](#terminals). So updates, restarts, machine
 management, previews, push, themes, metrics and debugging are refused. `/api/settings`
-refuses the terminal setting from the website: turning it off ends open terminals. **A path added to
+refuses the terminal setting from the website: turning it off ends open terminals. In Files
+the website can only look: saving, creating, renaming and deleting are refused, and the page does not
+offer them (`websiteMayChangeFiles` in `internal/server/project_files.go`). Like the terminal
+switch, this prevents accidents and is no protection from somebody who can chat here. **A path added to
 `forwardedPaths` can be reached from the website too.** Headers go through the hub's
 lists in both directions.
 
