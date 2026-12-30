@@ -455,6 +455,8 @@ export default {
   'sidebar.hidePanel': 'លាក់ផ្ទាំង',
   'sidebar.scratchpadPlaceholder': 'សរសេរកំណត់ចំណាំកម្រិតគម្រោង ក្រដាសព្រាង កិច្ចការ...',
   'sidebar.resizeScratchpad': 'ប្ដូរទំហំរបារក្រដាសព្រាង',
+  'scratchpad.conflict':
+    'កំណត់ចំណាំទាំងនេះត្រូវបានកែប្រែនៅទីនេះ និងនៅកន្លែងផ្សេងក្នុងពេលតែមួយ។ អត្ថបទទាំងពីរមាននៅទីនោះ នៅចន្លោះសញ្ញាសម្គាល់។ សូមរក្សាទុកអ្វីដែលអ្នកចង់បាន ហើយលុបសញ្ញាសម្គាល់ចេញ។',
 
   // ── Activity view ──
   // What an AI agent did or is doing, as short labels without a subject: "Read

@@ -409,6 +409,61 @@ class RoutedClientTestCase(unittest.TestCase):
         return [c for c in self.calls if c[0] == method and path_part in c[1]]
 
 
+class TestNotesVersions(RoutedClientTestCase):
+    # The version of "a", as scratchpad_test.go has it.
+    VERSION_OF_A = "ca978112ca1bbdca"
+
+    def replace(self, *argv):
+        return self.run_cli("notes", "replace", "--project", "/p", "--text", "new", *argv)
+
+    def test_read_prints_the_version(self):
+        self.routes[("GET", "/api/scratchpad")] = {"content": "a", "version": "from the server"}
+        self.assertEqual(json.loads(self.run_cli("notes", "read", "--project", "/p"))["version"], "from the server")
+        # An older pi-web sends none.
+        self.routes[("GET", "/api/scratchpad")] = {"content": "a"}
+        self.assertEqual(json.loads(self.run_cli("notes", "read", "--project", "/p"))["version"], self.VERSION_OF_A)
+
+    def test_replace_passes_the_version_on(self):
+        self.routes[("GET", "/api/scratchpad")] = {"content": "a", "version": self.VERSION_OF_A}
+        self.replace("--version", self.VERSION_OF_A)
+        (post,) = self.sent("POST", "/api/scratchpad")
+        self.assertEqual(
+            json.loads(post[2]),
+            {"project": "/p", "content": "new", "mode": "replace", "version": self.VERSION_OF_A},
+        )
+
+    def test_replace_refuses_an_old_or_missing_version(self):
+        # Without versions in the answer: an older pi-web, which would overwrite.
+        self.routes[("GET", "/api/scratchpad")] = {"content": "changed by the user"}
+        for argv, want in (((), "needs --version"), (("--version", self.VERSION_OF_A), "nothing was saved")):
+            with self.subTest(argv=argv):
+                with self.assertRaises(pi_web.CtlError) as ctx:
+                    self.replace(*argv)
+                self.assertIn(want, str(ctx.exception))
+                self.assertIn("notes read", str(ctx.exception))
+        self.assertEqual(self.sent("POST", "/api/scratchpad"), [])
+
+    def test_replace_that_the_server_refuses(self):
+        def refuse():
+            raise FakeHTTPError(409, json.dumps({"error": "the notes have changed", "content": "newer"}))
+
+        self.routes[("GET", "/api/scratchpad")] = {"content": "a", "version": self.VERSION_OF_A}
+        self.routes[("POST", "/api/scratchpad")] = refuse
+        with self.assertRaises(pi_web.CtlError) as ctx:
+            self.replace("--version", self.VERSION_OF_A)
+        self.assertIn("the notes have changed", str(ctx.exception))
+        self.assertIn("notes read", str(ctx.exception))
+
+    def test_replaced_texts(self):
+        self.routes[("GET", "/api/scratchpad")] = {"content": "a", "version": "v", "replaced": [{"content": "old"}]}
+        got = json.loads(self.run_cli("notes", "read", "--project", "/p", "--replaced"))
+        self.assertEqual(got["replaced"], [{"content": "old"}])
+        self.assertIn("replaced=1", self.calls[-1][1])
+        self.routes[("GET", "/api/scratchpad")] = {"content": "a"}
+        with self.assertRaises(pi_web.CtlError):
+            self.run_cli("notes", "read", "--project", "/p", "--replaced")
+
+
 class TestSessionResolution(RoutedClientTestCase):
     def test_current_uses_session_file_env(self):
         self.assertEqual(pi_web.resolve_session(self.client, "current"), "2026-01-01T00-00-00.000Z_cur.jsonl")

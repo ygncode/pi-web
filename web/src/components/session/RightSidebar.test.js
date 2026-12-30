@@ -126,7 +126,7 @@ describe('RightSidebar scratchpad', () => {
 
   it('debounce-saves edits to /api/scratchpad', async () => {
     vi.useFakeTimers();
-    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({}) });
+    const fetchMock = vi.fn(async () => Response.json({ content: 'seed', version: 'v1' }));
     vi.stubGlobal('fetch', fetchMock);
 
     // Non-empty `scratchpad` keeps RightSidebar on the adopt-baseline path so
@@ -143,8 +143,9 @@ describe('RightSidebar scratchpad', () => {
       '/api/scratchpad',
       expect.objectContaining({ method: 'POST' }),
     );
-    const body = JSON.parse(fetchMock.mock.calls[0][1].body);
-    expect(body).toEqual({ project: '/proj', content: 'hello notes' });
+    // The notes that came with the page have no version, so it reads them first.
+    const body = JSON.parse(fetchMock.mock.calls[1][1].body);
+    expect(body).toEqual({ project: '/proj', content: 'hello notes', version: 'v1' });
 
     vi.unstubAllGlobals();
     vi.useRealTimers();

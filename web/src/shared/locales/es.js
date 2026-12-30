@@ -463,6 +463,8 @@ export default {
   'sidebar.hidePanel': 'Ocultar panel',
   'sidebar.scratchpadPlaceholder': 'Escribe notas del proyecto, bloc de notas, tareas...',
   'sidebar.resizeScratchpad': 'Redimensionar la barra del bloc de notas',
+  'scratchpad.conflict':
+    'Estas notas se modificaron aquí y en otro lugar al mismo tiempo. Ambos textos están ahí, entre marcas. Conserva lo que quieras y elimina las marcas.',
 
   // ── Activity view ──
   // What an AI agent did or is doing, as short labels without a subject: "Read

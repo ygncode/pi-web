@@ -13,6 +13,7 @@ function renderScratchpad(value = '') {
 }
 
 afterEach(() => {
+  localStorage.clear();
   document.body.innerHTML = '';
   vi.restoreAllMocks();
 });
@@ -46,7 +47,7 @@ describe('createScratchpadController', () => {
 
   it('posts changed content and updates the saved baseline', async () => {
     const { textarea, statusEl } = renderScratchpad('initial');
-    const fetchImpl = vi.fn().mockResolvedValue({ ok: true, json: async () => ({}) });
+    const fetchImpl = vi.fn(async () => Response.json({ content: 'initial', version: 'v1' }));
     const scratchpad = createScratchpadController({
       projectPath: '/proj',
       machineId: '',
@@ -60,11 +61,12 @@ describe('createScratchpadController', () => {
     await scratchpad.save();
     await scratchpad.save();
 
-    expect(fetchImpl).toHaveBeenCalledTimes(1);
-    expect(fetchImpl).toHaveBeenCalledWith('/api/scratchpad', {
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    expect(fetchImpl).toHaveBeenLastCalledWith('/api/scratchpad', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ project: '/proj', content: 'changed' }),
+      body: JSON.stringify({ project: '/proj', content: 'changed', version: 'v1' }),
+      keepalive: true,
       signal: expect.any(AbortSignal),
     });
     expect(statusEl.textContent).toBe('Saved');
@@ -73,7 +75,7 @@ describe('createScratchpadController', () => {
 
   it('debounces input saves and cleanup removes the listener', async () => {
     const { textarea, statusEl } = renderScratchpad('initial');
-    const fetchImpl = vi.fn().mockResolvedValue({ ok: true, json: async () => ({}) });
+    const fetchImpl = vi.fn(async () => Response.json({ content: 'initial', version: 'v1' }));
     const clearTimeoutImpl = vi.fn();
     let pendingSave = null;
     const setTimeoutImpl = vi.fn((callback) => {
@@ -102,7 +104,7 @@ describe('createScratchpadController', () => {
     expect(fetchImpl).not.toHaveBeenCalled();
 
     await pendingSave();
-    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(fetchImpl.mock.calls.at(-1)[1].body).content).toBe('queued');
 
     cleanup();
     textarea.value = 'ignored';
@@ -512,28 +514,23 @@ describe('createScratchpadController', () => {
       page.leave();
     });
 
-    it.each(['the next key press', 'leaving'])(
-      'keeps text unsaved after a save that hangs, and sends it with %s',
-      async (then) => {
-        const page = openPage();
-        await settle();
-        hang = ({ body }) => !!body;
-        page.type(' one');
-        await seconds(22);
-        expect(page.statusEl.textContent).toBe('Save failed');
-        expect(page.textarea.value).toBe('old one');
-        hang = () => false;
-        await seconds(60);
-        expect(posts()).toEqual(['old one']);
-        if (then === 'leaving') page.leave();
-        else page.type('!');
-        await seconds(1);
-        expect(stored).toBe(then === 'leaving' ? 'old one' : 'old one!');
-        if (then !== 'leaving') page.leave();
-      },
-    );
+    it('tries a save that hung again by itself, without a key press', async () => {
+      const page = openPage();
+      await settle();
+      hang = ({ body }) => !!body;
+      page.type(' one');
+      await seconds(22);
+      expect(page.statusEl.textContent).toBe('Save failed');
+      expect(page.textarea.value).toBe('old one');
+      hang = () => false;
+      await seconds(10);
+      expect(stored).toBe('old one');
+      expect(page.statusEl.textContent).toBe('Saved');
+      page.leave();
+    });
 
-    it('does not replace a change made elsewhere after a failed save', async () => {
+    // This server has no versions, as older ones.
+    it('looks before it tries again, and keeps a change made elsewhere', async () => {
       const page = openPage();
       await settle();
       hang = ({ body }) => !!body;
@@ -542,13 +539,14 @@ describe('createScratchpadController', () => {
       hang = () => false;
       stored = 'changed elsewhere';
       page.controller.applyRemote(stored);
-      const sent = requests.length;
       await seconds(60);
-      expect(requests).toHaveLength(sent);
-      expect(stored).toBe('changed elsewhere');
+      expect(stored).toContain('changed elsewhere');
+      expect(stored).toContain('old one');
+      expect(page.textarea.value).toBe(stored);
+      page.leave();
     });
 
-    it('nor does the retry of a load that had failed before that save', async () => {
+    it('does so also when a load had failed before that save', async () => {
       const page = openPage();
       await settle();
       hang = () => true;
@@ -563,8 +561,9 @@ describe('createScratchpadController', () => {
       hang = () => false;
       stored = 'changed elsewhere';
       await seconds(60);
-      expect(posts()).toEqual(['old one']);
-      expect(stored).toBe('changed elsewhere');
+      expect(stored).toContain('changed elsewhere');
+      expect(stored).toContain('old one');
+      page.leave();
     });
 
     it('a retried load saves nothing when nobody typed', async () => {
@@ -656,4 +655,212 @@ it('does not go on loading notes for a page that is gone', async () => {
   } finally {
     vi.useRealTimers();
   }
+});
+
+// The server compares versions, as scratchpad.go does.
+describe('notes that change here and elsewhere at the same time', () => {
+  let stored;
+  let pages;
+  let project = 0;
+  let fails;
+  let conflicts;
+  const versionOf = (text) => `v:${text}`;
+  const seconds = (n) => vi.advanceTimersByTimeAsync(n * 1000);
+  const sentBody = (init) => (init?.body ? JSON.parse(init.body) : undefined);
+
+  const fetchImpl = async (url, init) => {
+    const body = sentBody(init);
+    const failure = fails(body);
+    if (failure === 'before') throw new TypeError('offline');
+    const isRefused = !!body && body.version !== undefined && body.version !== versionOf(stored);
+    if (body && !isRefused) {
+      stored = body.content;
+      for (const page of pages) page.controller.applyRemote(stored, versionOf(stored));
+    }
+    if (failure === 'answer') throw new TypeError('connection reset');
+    const reply = { content: stored, version: versionOf(stored) };
+    return isRefused
+      ? Response.json({ ...reply, code: 'scratchpad_changed' }, { status: 409 })
+      : Response.json(reply);
+  };
+  const changeElsewhere = (text) => {
+    stored = text;
+    for (const page of pages) page.controller.applyRemote(stored, versionOf(stored));
+  };
+  const openPage = async () => {
+    const textarea = document.createElement('textarea');
+    document.body.append(textarea);
+    const statusEl = document.createElement('span');
+    const controller = createScratchpadController({
+      projectPath: `/both-${project}`,
+      machineId: '',
+      textarea,
+      statusEl,
+      fetchImpl,
+      onConflictChange: (hasConflict) => (conflicts = hasConflict),
+    });
+    const page = { controller, textarea, statusEl };
+    page.setText = (text) => {
+      textarea.value = text;
+      textarea.dispatchEvent(new Event('input'));
+    };
+    const unbind = controller.bind();
+    pages.push(page);
+    page.close = () => {
+      pages = pages.filter((each) => each !== page);
+      unbind();
+    };
+    void controller.load();
+    await seconds(0);
+    return page;
+  };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    project += 1;
+    stored = 'milk\nbread\neggs';
+    pages = [];
+    fails = () => '';
+    conflicts = false;
+  });
+  afterEach(async () => {
+    for (const page of pages) page.close();
+    await seconds(0);
+    vi.useRealTimers();
+  });
+
+  it('merges changes of different lines, and leaves the cursor in its word', async () => {
+    const page = await openPage();
+    page.textarea.focus();
+    page.setText('milk\nbread\neggs, 12 of them');
+    const cursor = page.textarea.value.indexOf('12');
+    page.textarea.setSelectionRange(cursor, cursor);
+    changeElsewhere('tea\nmilk, 2 bottles\nbread\neggs');
+    await seconds(2);
+    expect(stored).toBe('tea\nmilk, 2 bottles\nbread\neggs, 12 of them');
+    expect(page.textarea.value).toBe(stored);
+    expect(page.textarea.value.slice(page.textarea.selectionStart)).toBe('12 of them');
+    expect(conflicts).toBe(false);
+  });
+
+  it('keeps both versions of a line that both changed, and says so until the marks are gone', async () => {
+    const page = await openPage();
+    page.setText('milk\nrye bread\neggs');
+    changeElsewhere('milk\nwhite bread\neggs');
+    await seconds(2);
+    expect(stored).toContain('rye bread');
+    expect(stored).toContain('white bread');
+    expect(page.textarea.value).toBe(stored);
+    expect(conflicts).toBe(true);
+    page.setText('milk\nrye bread\neggs');
+    expect(conflicts).toBe(false);
+  });
+
+  it('two windows that both type keep both texts', async () => {
+    const [one, two] = [await openPage(), await openPage()];
+    one.setText('milk\nbread\neggs\nfrom one');
+    two.setText('from two\nmilk\nbread\neggs');
+    await seconds(3);
+    expect(stored).toBe('from two\nmilk\nbread\neggs\nfrom one');
+    expect([one.textarea.value, two.textarea.value]).toEqual([stored, stored]);
+  });
+
+  it('saves after being offline, with what changed meanwhile', async () => {
+    const page = await openPage();
+    fails = () => 'before';
+    page.setText('milk\nbread\neggs\noffline');
+    await seconds(2);
+    expect(page.statusEl.textContent).toBe('Save failed');
+    stored = 'changed\nmilk\nbread\neggs';
+    fails = () => '';
+    window.dispatchEvent(new Event('online'));
+    await seconds(0);
+    expect(stored).toBe('changed\nmilk\nbread\neggs\noffline');
+  });
+
+  it('text typed after a save whose answer got lost is there once', async () => {
+    const page = await openPage();
+    fails = (body) => (body ? 'answer' : '');
+    page.setText('milk\nbread\neggs and');
+    await seconds(1);
+    expect(stored).toBe('milk\nbread\neggs and');
+    page.setText('milk\nbread\neggs and ham');
+    fails = () => '';
+    changeElsewhere('tea\nmilk\nbread\neggs and');
+    await seconds(15);
+    expect(stored).toBe('tea\nmilk\nbread\neggs and ham');
+    expect(conflicts).toBe(false);
+  });
+
+  it('brings back text of a page that was closed before it could save', async () => {
+    const page = await openPage();
+    fails = () => 'before';
+    page.setText('milk\nbread\neggs\nunsaved');
+    window.dispatchEvent(new Event('pagehide'));
+    page.close();
+    await seconds(0);
+    fails = () => '';
+    stored = 'changed\nmilk\nbread\neggs';
+    const next = await openPage();
+    await seconds(2);
+    expect(next.textarea.value).toBe('changed\nmilk\nbread\neggs\nunsaved');
+    expect(stored).toBe(next.textarea.value);
+    expect(Object.keys(localStorage)).toEqual([]);
+  });
+
+  it('leaves the unsaved text of a window that is still open to that window', async () => {
+    const held = [];
+    vi.stubGlobal('navigator', {
+      locks: {
+        request: async (name, use) => {
+          held.push({ name });
+          await use();
+          held.splice(
+            held.findIndex((lock) => lock.name === name),
+            1,
+          );
+        },
+        query: async () => ({ held: [...held] }),
+      },
+    });
+    const first = await openPage();
+    fails = () => 'before';
+    first.setText('milk\nbread\neggs\nstill typing');
+    await seconds(2);
+    fails = () => '';
+    const second = await openPage();
+    expect(second.textarea.value).toBe('milk\nbread\neggs');
+    first.setText('milk\nbread\neggs\nstill typing this');
+    await seconds(12);
+    expect(stored).toBe('milk\nbread\neggs\nstill typing this');
+    expect(second.textarea.value).toBe(stored);
+    vi.unstubAllGlobals();
+  });
+
+  it('changes nothing while an input method composes a word', async () => {
+    const page = await openPage();
+    page.textarea.dispatchEvent(new Event('compositionstart'));
+    page.setText('milk\nbread\neggs\nか');
+    changeElsewhere('tea\nmilk\nbread\neggs');
+    await seconds(12);
+    expect(page.textarea.value).toBe('milk\nbread\neggs\nか');
+    page.setText('milk\nbread\neggs\n蚊');
+    page.textarea.dispatchEvent(new Event('compositionend'));
+    await seconds(2);
+    expect(stored).toBe('tea\nmilk\nbread\neggs\n蚊');
+  });
+
+  it('shows any other text exactly, also with the cursor in the notes', async () => {
+    const page = await openPage();
+    page.textarea.focus();
+    let seed = 7;
+    const random = (n) => (seed = (seed * 48271) % 2147483647) % n;
+    for (let round = 0; round < 300; round++) {
+      const lines = Array.from({ length: random(6) }, () => ['', 'a', 'b', 'c'][random(4)]);
+      page.textarea.setSelectionRange(0, random(3));
+      changeElsewhere(lines.join('\n'));
+      await seconds(0);
+      expect(page.textarea.value).toBe(stored);
+    }
+  });
 });

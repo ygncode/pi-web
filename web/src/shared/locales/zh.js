@@ -443,6 +443,8 @@ export default {
   'sidebar.hidePanel': '隐藏面板',
   'sidebar.scratchpadPlaceholder': '编写项目级笔记、便笺、任务...',
   'sidebar.resizeScratchpad': '调整便笺侧边栏大小',
+  'scratchpad.conflict':
+    '这些笔记在此处和其他地方同时被修改。两份文本都已保留，并用标记隔开。请保留你需要的内容，并删除这些标记。',
 
   // ── Activity view ──
   // What an AI agent did or is doing, as short labels without a subject: "Read

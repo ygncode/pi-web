@@ -1160,6 +1160,16 @@
       caret-color: var(--accent);
     }
 
+    .scratchpad-conflict {
+      flex-shrink: 0;
+      margin-bottom: 8px;
+      padding: 0 0 8px;
+      border-bottom: 1px solid var(--dim);
+      color: var(--text-soft);
+      font-size: 11px;
+      line-height: 1.5;
+    }
+    .scratchpad-conflict[hidden] { display: none; }
     .scratchpad-textarea::placeholder {
       color: var(--muted);
     }

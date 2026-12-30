@@ -459,6 +459,8 @@ export default {
   'sidebar.hidePanel': 'Ẩn bảng',
   'sidebar.scratchpadPlaceholder': 'Viết ghi chú cấp dự án, giấy nháp, công việc...',
   'sidebar.resizeScratchpad': 'Thay đổi kích thước thanh giấy nháp',
+  'scratchpad.conflict':
+    'Ghi chú này đã được thay đổi cùng lúc ở đây và ở nơi khác. Cả hai văn bản đều có trong đó, nằm giữa các dấu phân cách. Hãy giữ lại phần bạn muốn và xóa các dấu phân cách.',
 
   // ── Activity view ──
   // What an AI agent did or is doing, as short labels without a subject: "Read

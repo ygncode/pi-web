@@ -463,6 +463,8 @@ export default {
   'sidebar.hidePanel': 'Sembunyikan panel',
   'sidebar.scratchpadPlaceholder': 'Tulis nota peringkat projek, papan conteng, tugasan...',
   'sidebar.resizeScratchpad': 'Ubah saiz bar papan conteng',
+  'scratchpad.conflict':
+    'Nota ini telah diubah di sini dan di tempat lain pada masa yang sama. Kedua-dua teks ada di situ, di antara tanda. Simpan yang anda mahu dan buang tanda tersebut.',
 
   // ── Activity view ──
   // What an AI agent did or is doing, as short labels without a subject: "Read

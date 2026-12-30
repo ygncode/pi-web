@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import hashlib
 import http.client
 import json
 import mimetypes
@@ -694,9 +695,19 @@ def notes_append_chunk(existing, text):
     return text
 
 
+def _read_notes(client, project, replaced=False):
+    notes = client.request("GET", _query("/api/scratchpad", project=project, replaced="1" if replaced else None))
+    # A pi-web from before versions sends none. The same as scratchpadVersion() in the server.
+    text = notes.get("content") or ""
+    notes.setdefault("version", hashlib.sha256(text.encode("utf-8", "surrogatepass")).hexdigest()[:16])
+    return notes
+
+
 def cmd_notes_read(client, args):
-    project = _project_path(client, args)
-    emit(client.request("GET", "/api/scratchpad?project=" + urllib.parse.quote(project)))
+    notes = _read_notes(client, _project_path(client, args), args.replaced)
+    if args.replaced and "replaced" not in notes:
+        raise CtlError("the pi-web there does not keep replaced notes; update it")
+    emit(notes)
 
 
 def cmd_notes_append(client, args):
@@ -719,13 +730,20 @@ def cmd_notes_append(client, args):
 
 def cmd_notes_replace(client, args):
     project = _project_path(client, args)
-    emit(
-        client.request(
-            "POST",
-            "/api/scratchpad",
-            {"project": project, "content": args.text if args.text is not None else "", "mode": "replace"},
-        )
-    )
+    read_again = "run `notes read` again, put your change into the text it prints, and pass its version"
+    if not args.version:
+        raise CtlError("`notes replace` needs --version, so that it overwrites nothing you have not seen: "
+            "run `notes read`, keep what the user wrote, and pass the version it prints")
+    # Also here, because an older pi-web does not compare versions.
+    if _read_notes(client, project)["version"] != args.version:
+        raise CtlError(f"the notes have changed since version {args.version}; nothing was saved; {read_again}")
+    body = {"project": project, "content": args.text, "mode": "replace", "version": args.version}
+    try:
+        emit(client.request("POST", "/api/scratchpad", body))
+    except CtlError as err:
+        if err.http_status != 409:
+            raise
+        raise CtlError(f"{err}; {read_again}") from err
 
 
 def resolve_setting_key(alias):
@@ -1822,6 +1840,7 @@ def build_parser():
     notes_project_help = "Project path (default: current directory; required on another machine)"
     p = notes_sub.add_parser("read")
     p.add_argument("--project", help=notes_project_help)
+    p.add_argument("--replaced", action="store_true", help="Also the texts that a save without a version replaced, newest first")
     p.set_defaults(func=cmd_notes_read)
     p = notes_sub.add_parser("append")
     p.add_argument("--text", required=True)
@@ -1829,6 +1848,7 @@ def build_parser():
     p.set_defaults(func=cmd_notes_append)
     p = notes_sub.add_parser("replace")
     p.add_argument("--text", required=True)
+    p.add_argument("--version", help="Required: the version `notes read` printed with the text this is based on")
     p.add_argument("--project", help=notes_project_help)
     p.set_defaults(func=cmd_notes_replace)
 

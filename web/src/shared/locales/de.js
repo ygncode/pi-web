@@ -467,6 +467,8 @@ export default {
   'sidebar.hidePanel': 'Panel ausblenden',
   'sidebar.scratchpadPlaceholder': 'Schreibe projektbezogene Notizen, Notizblock, Aufgaben...',
   'sidebar.resizeScratchpad': 'Notizblock-Seitenleiste anpassen',
+  'scratchpad.conflict':
+    'Diese Notizen wurden hier und an anderer Stelle gleichzeitig geändert. Beide Texte sind vorhanden, jeweils zwischen Markierungen. Behalte, was du möchtest, und entferne die Markierungen.',
 
   // ── Activity view ──
   // What an AI agent did or is doing, as short labels without a subject: "Read

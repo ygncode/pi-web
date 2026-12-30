@@ -461,6 +461,8 @@ export default {
   'sidebar.hidePanel': 'Sembunyikan panel',
   'sidebar.scratchpadPlaceholder': 'Tulis catatan proyek, papan coret, tugas...',
   'sidebar.resizeScratchpad': 'Ubah ukuran bilah papan coret',
+  'scratchpad.conflict':
+    'Catatan ini diubah di sini dan di tempat lain pada saat yang sama. Kedua teks ada di sana, di antara tanda. Simpan yang Anda inginkan dan hapus tandanya.',
 
   // ── Activity view ──
   // What an AI agent did or is doing, as short labels without a subject: "Read

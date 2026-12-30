@@ -368,11 +368,8 @@ func initDB(agentDir string) (*sql.DB, error) {
 		name string
 		stmt string
 	}{
-		{"scratchpads table", `CREATE TABLE IF NOT EXISTS scratchpads (
-			project_path TEXT PRIMARY KEY,
-			content TEXT,
-			updated_at DATETIME
-		)`},
+		{"scratchpads table", scratchpadsSchema},
+		{"scratchpads_replaced table", replacedScratchpadsSchema},
 		{"settings table", `CREATE TABLE IF NOT EXISTS settings (
 			key        TEXT PRIMARY KEY,
 			value      TEXT,

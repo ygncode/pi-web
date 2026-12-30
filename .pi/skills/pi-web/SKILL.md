@@ -142,10 +142,18 @@ One markdown note per project, shown in the right sidebar.
 ```bash
 pi-web-ctl notes read [--project PATH]
 pi-web-ctl notes append --text TEXT [--project PATH]
-pi-web-ctl notes replace --text TEXT [--project PATH]
+pi-web-ctl notes replace --text TEXT --version VERSION [--project PATH]
 ```
 
-Append by default. Replace only when the user asks for a rewrite or to clear the notes. These are not transcript annotations.
+Append by default. Replace only when the user asks for a rewrite, a change inside the notes or to clear them. The user may be typing in them at the same time, so before every replace:
+
+1. `notes read`, also if you have read them before. It prints `content` and `version`.
+2. Change only what was asked, and keep everything else the user wrote.
+3. `notes replace` with that `version`. If it says that the notes have changed, nothing was saved: start again at 1. Never pass a version whose text you have not read.
+
+Lines such as `--- Written elsewhere: ---` mark a place that was changed twice at the same time. Both texts are the user's to choose from: do not remove one unless asked. `notes read --replaced` also prints older texts that an older pi-web page or `pi-web-ctl` overwrote.
+
+The notes are not transcript annotations.
 
 ## Settings
 

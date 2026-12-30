@@ -451,6 +451,8 @@ export default {
   'sidebar.hidePanel': 'ເຊື່ອງແຜງ',
   'sidebar.scratchpadPlaceholder': 'ຂຽນບັນທຶກລະດັບໂປຣເຈັກ ກະດານຮ່າງ ໜ້າວຽກ...',
   'sidebar.resizeScratchpad': 'ປ່ຽນຂະໜາດແຖບກະດານຮ່າງ',
+  'scratchpad.conflict':
+    'ບັນທຶກເຫຼົ່ານີ້ຖືກປ່ຽນແປງຢູ່ບ່ອນນີ້ ແລະ ບ່ອນອື່ນໃນເວລາດຽວກັນ. ຂໍ້ຄວາມທັງສອງຍັງຢູ່ ໂດຍຢູ່ລະຫວ່າງເຄື່ອງໝາຍ. ຮັກສາສ່ວນທີ່ທ່ານຕ້ອງການໄວ້ ແລ້ວລຶບເຄື່ອງໝາຍອອກ.',
 
   // ── Activity view ──
   // What an AI agent did or is doing, as short labels without a subject: "Read

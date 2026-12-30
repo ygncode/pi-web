@@ -455,6 +455,8 @@ export default {
   'sidebar.hidePanel': 'Hide panel',
   'sidebar.scratchpadPlaceholder': 'Write project-level notes, scratchpad, tasks...',
   'sidebar.resizeScratchpad': 'Resize scratchpad sidebar',
+  'scratchpad.conflict':
+    'These notes were changed here and elsewhere at the same time. Both texts are there, between marks. Keep what you want and remove the marks.',
 
   // ── Activity view ──
   // What an AI agent did or is doing, as short labels without a subject: "Read

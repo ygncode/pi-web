@@ -84,6 +84,8 @@
     } catch {}
   }
 
+  let notesHaveConflict = $state(false);
+
   // Assigned in onMount once the scratchpad controller exists; the visibility
   // helpers below call it when un-collapsing the sidebar.
   let loadScratchpad = () => {};
@@ -265,6 +267,7 @@
       statusEl,
       fetchImpl: fetch,
       isCurrent: () => machineGeneration(machineId) === generation,
+      onConflictChange: (hasConflict) => (notesHaveConflict = hasConflict),
     });
     loadScratchpad = scratchpadController.load;
     if (textarea) cleanups.push(scratchpadController.bind());
@@ -273,7 +276,7 @@
       machineId,
       onEvent: (payload) => {
         if (!payload || payload.project !== notesProject) return;
-        scratchpadController.applyRemote(payload.content ?? '');
+        scratchpadController.applyRemote(payload.content ?? '', payload.version);
       },
     });
     try {
@@ -569,6 +572,9 @@
       aria-labelledby="right-tab-scratchpad"
       hidden={activeTab !== 'scratchpad'}
     >
+      <div class="scratchpad-conflict" role="status" hidden={!notesHaveConflict}>
+        {notesHaveConflict ? t('scratchpad.conflict') : ''}
+      </div>
       <textarea
         id="scratchpad-textarea"
         class="scratchpad-textarea"
