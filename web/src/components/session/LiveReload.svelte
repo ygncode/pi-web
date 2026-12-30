@@ -39,11 +39,16 @@
   let { sessionId = '' } = $props();
   const machineId = viewMachine();
 
+  // Asked on every scroll and every streamed word, and slow to find out in a long
+  // session. The effect keeps the answer until the conversation or its end changes.
+  const { model } = getSessionRuntime();
+  const endsAtOlderMessage = $derived(Boolean(model?.endsAtOlderMessage?.()));
+  $effect(() => void endsAtOlderMessage);
+
   onMount(() => {
     const documentImpl = document;
     const windowImpl = window;
     const runtime = getSessionRuntime();
-    const model = runtime.model;
     const reconcileEntries = runtime.reconcileEntries || (() => {});
     globalThis.__PI_TEST_LIVE_RELOAD_HOOK__?.();
 
@@ -98,7 +103,10 @@
       windowImpl,
       requestAnimationFrameImpl: requestAnimationFrame,
       setTimeoutImpl: setTimeout,
+      endsAtOlderMessage: () => endsAtOlderMessage,
     });
+    // A link to an older message.
+    if (model?.isLinkedToOlderMessage?.()) followScroll.hold();
     cleanups.push(followScroll.dispose);
     const {
       shouldFollow,
@@ -238,7 +246,11 @@
         showFollowButton,
         // Live updates fetch only what was appended past the loaded end and
         // fall back to the full fetch when that can't be proven safe.
-        ...modelReloadHooks(model, reconcileEntries),
+        ...modelReloadHooks(model, (entries, options) => {
+          // Asked before the page goes on to the newest message.
+          followScroll.isHeld();
+          reconcileEntries(entries, options);
+        }),
         onNewEntries: highlightNewEntries,
       }).catch((err) => {
         console.error('Live update failed:', err);

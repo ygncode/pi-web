@@ -3,6 +3,7 @@ import { releaseRun } from "../lib/chat";
 import { sendMessage } from "../lib/machines";
 import { test, expect, collapseScratchpad, isMobileLayout } from "../lib/test";
 import {
+  appendEntry,
   assistantTextEntry,
   buildSession,
   realWorkingDir,
@@ -274,4 +275,136 @@ test.describe("the reply after sending", () => {
       await expect(page.locator(".follow-button")).toHaveCount(0);
     }
   });
+
+  test("a jump further down during the glide to the end stays there", async ({ page, sessionsDir }, testInfo) => {
+    const { name, lastId } = await openAtEnd(page, sessionsDir, testInfo);
+    const content = page.locator("#content");
+    await content.evaluate((c) => (c.scrollTop = 0));
+    await page.locator(".follow-button").click();
+    // As find in page does it: by no finger, down, and not to the end.
+    const top = await content.evaluate(async (c) => {
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      c.scrollTop = c.scrollHeight - c.clientHeight - 300;
+      return Math.round(c.scrollTop);
+    });
+    await expect(page.locator(".follow-button.visible")).toBeVisible();
+    const answer = assistantTextEntry(lastId, "Something new.");
+    appendEntry(sessionsDir, name, answer.entry);
+    await expect(page.locator(`#entry-${answer.id}`)).toBeAttached();
+    // Longer than a glide to the end takes.
+    await page.waitForTimeout(1500);
+    expect(Math.abs((await content.evaluate((c) => c.scrollTop)) - top)).toBeLessThan(3);
+  });
+});
+
+test.describe("at an older message that a link opened", () => {
+  const COUNT = 30;
+
+  function conversation(cwd?: string) {
+    const { entries, lastId } = buildSession({ cwd });
+    const ids: string[] = [];
+    let parentId = lastId;
+    for (let i = 0; i < COUNT; i += 1) {
+      const { id, entry } = assistantTextEntry(parentId, `Message ${i}. ${"word ".repeat(80)}`);
+      entries.push(entry);
+      ids.push(id);
+      parentId = id;
+    }
+    return { entries, ids };
+  }
+
+  for (const [name, leaf] of [
+    ["the chat ends there", COUNT - 4],
+    ["the chat goes on", COUNT - 1],
+  ] as const) {
+    test(`sending a message shows it and the answer: ${name}`, async ({ page, sessionsDir }, testInfo) => {
+      const { entries, ids } = conversation(realWorkingDir());
+      const id = writeIdleSession(sessionsDir, uniqueSessionName(testInfo, "stay-send"), entries);
+      const linked = ids[COUNT - 4];
+      await collapseScratchpad(page);
+      await page.goto(`/session?id=${encodeURIComponent(id)}&leafId=${ids[leaf]}&targetId=${linked}`);
+      await expect(page.locator(`#entry-${linked}`)).toBeInViewport();
+      for (const text of ["First question", "Second question"]) {
+        await sendMessage(page, text);
+        const answer = page.locator('#messages [id^="entry-"]', { hasText: `Stub reply: ${text}` });
+        await expect(answer).toBeInViewport({ timeout: 15_000 });
+        await expect(page.locator(".follow-button")).toHaveCount(0);
+      }
+    });
+  }
+
+  for (const [name, after] of [
+    ["a title", { type: "session_info", name: "A title" }],
+    ["a model change", { type: "model_change", provider: "anthropic", modelId: "claude-opus-4-7" }],
+  ] as const) {
+    test(`a link to the newest message follows, with ${name} after it`, async ({ page, sessionsDir }, testInfo) => {
+      const { entries, ids } = conversation();
+      const newest = ids[COUNT - 1];
+      const last = { ...after, id: `after-${newest}`, parentId: newest, timestamp: new Date().toISOString() };
+      entries.push(last as never);
+      const name = uniqueSessionName(testInfo, "stay-newest");
+      const id = writeIdleSession(sessionsDir, name, entries);
+      await collapseScratchpad(page);
+      await page.goto(`/session?id=${encodeURIComponent(id)}&leafId=${last.id}&targetId=${newest}`);
+      await expect(page.locator(`#entry-${newest}`)).toBeInViewport();
+      let parentId = last.id;
+      for (const text of [`A long one. ${"word ".repeat(300)}`, "The end."]) {
+        const answer = assistantTextEntry(parentId, text);
+        appendEntry(sessionsDir, name, answer.entry);
+        await expect(page.locator(`#entry-${answer.id}`)).toBeInViewport();
+        parentId = answer.id;
+      }
+      await expect(page.locator(".follow-button")).toHaveCount(0);
+    });
+  }
+
+  for (const [name, query] of [
+    ["the chat ends there", (id: string) => `&leafId=${id}&targetId=${id}`],
+    ["without a target", (id: string) => `&leafId=${id}`],
+    ["the chat goes on", (id: string, newest: string) => `&leafId=${newest}&targetId=${id}`],
+  ] as const) {
+    test(`new answers do not move the page: ${name}`, async ({ page, sessionsDir }, testInfo) => {
+      const { entries, ids } = conversation();
+      const name = uniqueSessionName(testInfo, "stay");
+      const id = writeIdleSession(sessionsDir, name, entries);
+      const [linked, newest] = [ids[COUNT - 3], ids[COUNT - 1]];
+      await collapseScratchpad(page);
+      await page.goto(`/session?id=${encodeURIComponent(id)}${query(linked, newest)}`);
+      const message = page.locator(`#entry-${linked}`);
+      await expect(message).toBeInViewport();
+      const top = () => message.evaluate((element) => Math.round(element.getBoundingClientRect().top));
+      // The page centers the linked message a moment after it is there.
+      let before = NaN;
+      await expect
+        .poll(async () => {
+          const last = before;
+          before = await top();
+          return before === last;
+        })
+        .toBe(true);
+
+      let parentId = newest;
+      for (const text of ["Short.", "Another one.", `A long one. ${"word ".repeat(300)}`]) {
+        const answer = assistantTextEntry(parentId, text);
+        appendEntry(sessionsDir, name, answer.entry);
+        await expect(page.locator(`#entry-${answer.id}`)).toBeAttached();
+        // Longer than a smooth scroll to the bottom takes.
+        await page.waitForTimeout(700);
+        expect(Math.abs((await top()) - before)).toBeLessThan(3);
+        parentId = answer.id;
+      }
+
+      await page.locator(".follow-button").click();
+      // The page scrolls there smoothly.
+      await expect
+        .poll(() =>
+          page.locator("#content").evaluate((c) => c.scrollHeight - c.scrollTop - c.clientHeight),
+        )
+        .toBeLessThan(5);
+      await expect(page.locator(".follow-button")).toHaveCount(0);
+      const next = assistantTextEntry(parentId, "Followed again.");
+      appendEntry(sessionsDir, name, next.entry);
+      await expect(page.locator(`#entry-${next.id}`)).toBeInViewport();
+    });
+  }
 });
