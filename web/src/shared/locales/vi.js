@@ -278,8 +278,9 @@ export default {
   'diff.oldVersion': 'trước khi thay đổi',
   'diff.draft': 'Bản nháp',
   'diff.finishDrafts': 'Hãy lưu hoặc hủy bản nháp của bạn trước',
+  'diff.commentsFailed': 'Không thể tải các bình luận đã lưu của bạn.',
   'diff.savedComments': 'Bình luận đã lưu',
-  'diff.strandedComments': 'Bình luận về mã không còn trong diff ({count})',
+  'diff.strandedComments': 'Bình luận nằm ngoài các thay đổi ({count})',
   'diff.truncated': 'Diff quá lớn để hiển thị mọi tập tin đã thay đổi.',
   'diff.explainFile': 'Giải thích tập tin',
   'diff.explainLines': 'Giải thích các dòng đã đánh dấu',
@@ -297,6 +298,12 @@ export default {
   'diff.explainFailed':
     'Không thể nhận được giải thích. Bạn có thể thử lại hoặc đổi mô hình trong Cài đặt.',
   'diff.explanationStale': 'Diff đã thay đổi kể từ khi giải thích này được tạo.',
+  // Between two changes. A click shows these lines.
+  'diff.unchangedLine': '1 dòng không thay đổi',
+  'diff.unchangedLines': '{count} dòng không thay đổi',
+  'diff.unfold': 'Hiển thị các dòng này',
+  'diff.unfoldChanged': 'Tệp này đã thay đổi trong lúc đó. Hãy đóng cửa sổ rồi mở lại.',
+  'diff.unfoldFailed': 'Không thể hiển thị các dòng khác của tệp này.',
   'diff.collapseAll': 'Thu gọn tất cả',
   'diff.expandAll': 'Mở rộng tất cả',
   'diff.collapseFile': 'Thu gọn tập tin',
@@ -515,6 +522,8 @@ export default {
   'composer.queueSendNow': 'gửi ngay',
   'composer.queueExit': 'thoát',
   'composer.queueImageCount': 'Ảnh đã đính kèm: {count}',
+  'composer.queuePauseFailed': 'Không thể tạm dừng hàng đợi: {error}',
+  'composer.queueResumeFailed': 'Không thể tiếp tục hàng đợi: {error}',
   'composer.queueAddFailed': 'Không thể xếp tin nhắn vào hàng đợi: {error}',
   'composer.queueSavedLocally': 'tự động gửi',
   'composer.queueSavedLocallyHint':

@@ -286,6 +286,48 @@ func WorkingTreeDiff(dir string) (patch string, truncated bool, err error) {
 	return b.String(), false, nil
 }
 
+// ErrDiffTooLarge is for a file with more text than FileDiff returns.
+var ErrDiffTooLarge = errors.New("the file is too large")
+
+// FileDiff returns the patch of one tracked file with all its unchanged lines.
+// path starts at the repository root, and previous is the old path of a renamed
+// file, or empty. For a folder the patch is empty, and also for a file that was
+// moved into a folder with its old name.
+func FileDiff(ctx context.Context, dir, path, previous string) (string, error) {
+	root, _, err := RepoRoot(dir)
+	if err != nil {
+		return "", err
+	}
+	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
+	defer cancel()
+	// No file within the limit has as many lines as this.
+	args := []string{"diff", fmt.Sprintf("--unified=%d", maxDiffBytes), "HEAD", "--"}
+	for _, name := range []string{path, previous} {
+		if name != "" {
+			// A folder would bring everything below it, whose names nobody checked.
+			args = append(args, ":(literal)"+name, ":(exclude,literal)"+name+"/")
+		}
+	}
+	cmd := Command(ctx, root, args...)
+	stdout, err := cmd.StdoutPipe()
+	if err != nil {
+		return "", err
+	}
+	if err := cmd.Start(); err != nil {
+		return "", err
+	}
+	patch, readErr := io.ReadAll(io.LimitReader(stdout, maxDiffBytes+1))
+	if len(patch) > maxDiffBytes {
+		cancel()
+		_ = cmd.Wait()
+		return "", ErrDiffTooLarge
+	}
+	if err := cmd.Wait(); err != nil {
+		return "", err
+	}
+	return withoutPrivate(string(patch), root), readErr
+}
+
 // beforeOpen runs between the check of an untracked file and its opening. Tests
 // swap the file there.
 var beforeOpen = func() {}

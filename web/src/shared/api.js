@@ -44,11 +44,13 @@ export async function getJSON(url, { fetchImpl = fetch } = {}) {
   return parseJSONResponse(response);
 }
 
-export async function postJSON(url, body, { fetchImpl = fetch } = {}) {
+/** `keepalive` lets a small request arrive although the page is closed meanwhile. */
+export async function postJSON(url, body, { fetchImpl = fetch, keepalive } = {}) {
   const response = await fetchImpl(url, {
     method: 'POST',
     headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
+    ...(keepalive && { keepalive }),
   });
   return parseJSONResponse(response);
 }

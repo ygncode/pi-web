@@ -171,6 +171,7 @@ It asks first. Then it stops pi-web and the runs it started, and removes the pro
 
 - `pi remove` alone leaves pi-web running, because npm no longer runs a package's own uninstall script.
 - If you used Tailscale, also remove the address: `tailscale serve --https=31415 off`.
+- If you used the [piremotecontrol website](remote-access.md#the-piremotecontrol-website), uninstalling removes its key here. If another pi-web on this computer may use the key, it stays, and the uninstaller says where it is and how to remove it. Remove the computer on the website too, in **Settings → Machines**.
 
 ### With beta.48 or older
 

@@ -278,8 +278,9 @@ export default {
   'diff.oldVersion': 'មុនការផ្លាស់ប្ដូរ',
   'diff.draft': 'សេចក្ដីព្រាង',
   'diff.finishDrafts': 'សូមរក្សាទុក ឬបោះបង់សេចក្ដីព្រាងរបស់អ្នកជាមុនសិន',
+  'diff.commentsFailed': 'មិនអាចផ្ទុកមតិយោបល់ដែលអ្នកបានរក្សាទុកបានទេ។',
   'diff.savedComments': 'មតិយោបល់ដែលបានរក្សាទុក',
-  'diff.strandedComments': 'មតិយោបល់លើកូដដែលលែងមានក្នុង diff ({count})',
+  'diff.strandedComments': 'មតិយោបល់នៅក្រៅការផ្លាស់ប្ដូរ ({count})',
   'diff.truncated': 'Diff ធំពេក មិនអាចបង្ហាញឯកសារដែលបានផ្លាស់ប្ដូរទាំងអស់បានទេ។',
   'diff.explainFile': 'ពន្យល់ឯកសារ',
   'diff.explainLines': 'ពន្យល់បន្ទាត់ដែលបានសម្គាល់',
@@ -296,6 +297,12 @@ export default {
   'diff.explainFailed':
     'មិនអាចទទួលបានការពន្យល់ទេ។ អ្នកអាចព្យាយាមម្ដងទៀត ឬប្ដូរម៉ូដែលនៅក្នុងការកំណត់។',
   'diff.explanationStale': 'Diff បានផ្លាស់ប្ដូរ តាំងពីពេលបង្កើតការពន្យល់នេះ។',
+  // Between two changes. A click shows these lines.
+  'diff.unchangedLine': 'បន្ទាត់ 1 ដែលមិនផ្លាស់ប្ដូរ',
+  'diff.unchangedLines': 'បន្ទាត់ {count} ដែលមិនផ្លាស់ប្ដូរ',
+  'diff.unfold': 'បង្ហាញបន្ទាត់ទាំងនេះ',
+  'diff.unfoldChanged': 'ឯកសារនេះបានផ្លាស់ប្ដូរក្នុងពេលនេះ។ សូមបិទផ្ទាំងនេះ ហើយបើកវាម្ដងទៀត។',
+  'diff.unfoldFailed': 'មិនអាចបង្ហាញបន្ទាត់ផ្សេងទៀតនៃឯកសារនេះបានទេ។',
   'diff.collapseAll': 'បង្រួមទាំងអស់',
   'diff.expandAll': 'ពង្រីកទាំងអស់',
   'diff.collapseFile': 'បង្រួមឯកសារ',
@@ -513,6 +520,8 @@ export default {
   'composer.queueSendNow': 'ផ្ញើឥឡូវ',
   'composer.queueExit': 'ចេញ',
   'composer.queueImageCount': 'រូបភាពដែលបានភ្ជាប់៖ {count}',
+  'composer.queuePauseFailed': 'មិនអាចផ្អាកជួរបានទេ៖ {error}',
+  'composer.queueResumeFailed': 'មិនអាចបន្តជួរបានទេ៖ {error}',
   'composer.queueAddFailed': 'មិនអាចដាក់សារក្នុងជួរបាន៖ {error}',
   'composer.queueSavedLocally': 'ផ្ញើស្វ័យប្រវត្តិ',
   'composer.queueSavedLocallyHint':
