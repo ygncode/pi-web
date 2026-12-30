@@ -13,6 +13,7 @@ type cacheEntry struct {
 	size    int64
 	dirName string
 	summary SessionSummary
+	parsed  parsedSummary
 }
 
 // sessionCacheEntry is keyed on modtime and size: two writes within one
@@ -20,16 +21,21 @@ type cacheEntry struct {
 // an append always changes the size, so a modtime-only key could serve a
 // stale parse.
 type sessionCacheEntry struct {
+	mu      sync.Mutex // held while the file is read
 	modTime time.Time
 	size    int64
 	session Session
+	parsed  parsedSession
+
+	project string // of session; guarded by Cache.mu
 }
 
 type Cache struct {
 	mu           sync.Mutex
-	entries      map[string]cacheEntry        // keyed by full file path
-	pathIndex    map[string]string            // filename -> full file path
-	sessionCache map[string]sessionCacheEntry // path -> full parsed session
+	entries      map[string]cacheEntry         // keyed by full file path
+	pathIndex    map[string]string             // filename -> full file path
+	sessionCache map[string]*sessionCacheEntry // path -> full parsed session
+	titles       map[string]parsedTitles       // path -> auto-titler's inputs
 
 	parses int // diagnostic: number of ParseSummary calls
 	hits   int // diagnostic: number of cache hits
@@ -39,7 +45,8 @@ func NewCache() *Cache {
 	return &Cache{
 		entries:      make(map[string]cacheEntry),
 		pathIndex:    make(map[string]string),
-		sessionCache: make(map[string]sessionCacheEntry),
+		sessionCache: make(map[string]*sessionCacheEntry),
+		titles:       make(map[string]parsedTitles),
 	}
 }
 
@@ -93,7 +100,8 @@ func (c *Cache) LoadAll(dir string) ([]SessionSummary, error) {
 
 	// Determine which files need parsing (new or modified).
 	type parseWork struct {
-		rec fileRecord
+		rec    fileRecord
+		parsed parsedSummary
 	}
 	var toparse []parseWork
 	seen := make(map[string]struct{}, len(records))
@@ -101,11 +109,12 @@ func (c *Cache) LoadAll(dir string) ([]SessionSummary, error) {
 
 	for _, rec := range records {
 		seen[rec.path] = struct{}{}
-		if ce, ok := c.entries[rec.path]; ok && ce.modTime.Equal(rec.modTime) && ce.size == rec.size && ce.dirName == rec.dirName {
+		ce, ok := c.entries[rec.path]
+		if ok && ce.modTime.Equal(rec.modTime) && ce.size == rec.size && ce.dirName == rec.dirName {
 			c.hits++
 			cached = append(cached, ce.summary)
 		} else {
-			toparse = append(toparse, parseWork{rec})
+			toparse = append(toparse, parseWork{rec, ce.parsed})
 		}
 	}
 
@@ -114,6 +123,8 @@ func (c *Cache) LoadAll(dir string) ([]SessionSummary, error) {
 		if _, ok := seen[p]; !ok {
 			delete(c.entries, p)
 			delete(c.pathIndex, filepath.Base(p))
+			delete(c.sessionCache, p)
+			delete(c.titles, p)
 		}
 	}
 
@@ -128,6 +139,7 @@ func (c *Cache) LoadAll(dir string) ([]SessionSummary, error) {
 	type result struct {
 		rec     fileRecord
 		summary SessionSummary
+		parsed  parsedSummary
 		err     error
 	}
 	results := make([]result, len(toparse))
@@ -147,8 +159,8 @@ func (c *Cache) LoadAll(dir string) ([]SessionSummary, error) {
 			defer wg.Done()
 			sem <- struct{}{}
 			defer func() { <-sem }()
-			summary, err := ParseSummary(w.rec.path, w.rec.dirName, w.rec.name)
-			results[i] = result{rec: w.rec, summary: summary, err: err}
+			summary, parsed, err := w.parsed.update(w.rec.path, w.rec.dirName, w.rec.name)
+			results[i] = result{rec: w.rec, summary: summary, parsed: parsed, err: err}
 		}(i, w)
 	}
 	wg.Wait()
@@ -166,6 +178,7 @@ func (c *Cache) LoadAll(dir string) ([]SessionSummary, error) {
 			size:    res.rec.size,
 			dirName: res.rec.dirName,
 			summary: res.summary,
+			parsed:  res.parsed,
 		}
 		c.pathIndex[res.rec.name] = res.rec.path
 		summaries = append(summaries, res.summary)
@@ -206,7 +219,7 @@ func (c *Cache) ProjectForID(name string) (string, bool) {
 		return entry.summary.Project, true
 	}
 	if entry, ok := c.sessionCache[path]; ok {
-		return entry.session.Project, true
+		return entry.project, entry.project != ""
 	}
 	return "", false
 }
@@ -214,65 +227,115 @@ func (c *Cache) ProjectForID(name string) (string, bool) {
 // Resolve resolves a session by filename ID. It tries the in-memory path index
 // first (O(1)) and falls back to a directory scan if the index is cold.
 // Parsed sessions are cached by modtime so repeated reads of unchanged files
-// skip disk I/O entirely.
+// skip disk I/O entirely, and only the new lines of a file that grew are parsed.
+// Requests for the same session wait for one read.
 func (c *Cache) Resolve(sessionsDir, id string) (ResolvedSession, error) {
 	if id == "" || filepath.Base(id) != id || filepath.Ext(id) != ".jsonl" {
 		return ResolvedSession{}, ErrInvalidSessionID
 	}
 
-	path, ok := c.FindPath(id)
-	if !ok {
-		var err error
-		path, err = findPathByFilename(sessionsDir, id)
-		if err != nil {
-			return ResolvedSession{}, err
-		}
-		c.mu.Lock()
-		c.pathIndex[id] = path
-		c.mu.Unlock()
+	path, _, err := c.locate(sessionsDir, id)
+	if err != nil {
+		return ResolvedSession{}, err
 	}
 
+	c.mu.Lock()
+	entry := c.sessionCache[path]
+	if entry == nil {
+		entry = &sessionCacheEntry{}
+		c.sessionCache[path] = entry
+	}
+	c.mu.Unlock()
+
+	entry.mu.Lock()
+	defer entry.mu.Unlock()
 	info, err := os.Stat(path)
 	if err != nil {
 		return ResolvedSession{}, err
 	}
-	modTime := info.ModTime()
-	size := info.Size()
-
-	c.mu.Lock()
-	ce, hasCached := c.sessionCache[path]
-	c.mu.Unlock()
-
-	if hasCached && ce.modTime.Equal(modTime) && ce.size == size {
-		return ResolvedSession{Session: ce.session, Path: path}, nil
+	if entry.session.ID != "" && entry.modTime.Equal(info.ModTime()) && entry.size == info.Size() {
+		cwd, _ := entry.session.Header["cwd"].(string)
+		entry.session.checkFolder(cwd)
+		return ResolvedSession{Session: entry.session, Path: path}, nil
 	}
-
-	sess, err := ParseFile(path, filepath.Base(filepath.Dir(path)), id)
+	sess, err := entry.parsed.update(path, filepath.Base(filepath.Dir(path)), id)
+	entry.session = sess
 	if err != nil {
 		return ResolvedSession{}, err
 	}
-
+	entry.modTime, entry.size = info.ModTime(), info.Size()
 	c.mu.Lock()
-	c.sessionCache[path] = sessionCacheEntry{modTime: modTime, size: size, session: sess}
+	entry.project = sess.Project
 	c.mu.Unlock()
-
 	return ResolvedSession{Session: sess, Path: path}, nil
 }
 
-// Summary returns the summary of one session, re-parsing its file only when it
-// changed. It finds the file again when it is no longer where it last was, and
-// returns ErrSessionNotFound when it is gone.
-func (c *Cache) Summary(sessionsDir, id string) (SessionSummary, error) {
+// TitleInputs is ReadTitleInputs for a file that is asked about after each change.
+func (c *Cache) TitleInputs(path string) (TitleInputs, error) {
+	c.mu.Lock()
+	known := c.titles[path]
+	c.mu.Unlock()
+	inputs, parsed, err := known.update(path)
+	if err != nil {
+		return TitleInputs{}, err
+	}
+	c.mu.Lock()
+	// Not for a session that was deleted meanwhile.
+	if c.pathIndex[filepath.Base(path)] == path {
+		c.titles[path] = parsed
+	}
+	c.mu.Unlock()
+	return inputs, nil
+}
+
+// ResolveSummary is Resolve without the header and entries, for everything that only
+// needs to know the session: it keeps no conversation in memory.
+func (c *Cache) ResolveSummary(sessionsDir, id string) (ResolvedSession, error) {
+	if id == "" || filepath.Base(id) != id || filepath.Ext(id) != ".jsonl" {
+		return ResolvedSession{}, ErrInvalidSessionID
+	}
+	summary, err := c.Summary(sessionsDir, id)
+	if err != nil {
+		return ResolvedSession{}, err
+	}
+	c.mu.Lock()
+	path := c.pathIndex[id]
+	cwd := c.entries[path].parsed.headerCwd
+	c.mu.Unlock()
+	if path == "" {
+		return ResolvedSession{}, ErrSessionNotFound
+	}
+	summary.checkFolder(cwd)
+	return ResolvedSession{Session: Session{SessionSummary: summary}, Path: path}, nil
+}
+
+// locate returns where the session is now. It finds the file again when it is no
+// longer where it last was, and returns ErrSessionNotFound when it is gone.
+func (c *Cache) locate(sessionsDir, id string) (string, os.FileInfo, error) {
 	path, ok := c.FindPath(id)
 	info, err := os.Stat(path)
-	if !ok || err != nil {
-		c.Forget(id)
-		if path, err = findPathByFilename(sessionsDir, id); err != nil {
-			return SessionSummary{}, err
-		}
-		if info, err = os.Stat(path); err != nil {
-			return SessionSummary{}, err
-		}
+	if ok && err == nil {
+		return path, info, nil
+	}
+	c.Forget(id)
+	if path, err = findPathByFilename(sessionsDir, id); err != nil {
+		return "", nil, err
+	}
+	if info, err = os.Stat(path); err != nil {
+		return "", nil, err
+	}
+	c.mu.Lock()
+	c.pathIndex[id] = path
+	c.mu.Unlock()
+	return path, info, nil
+}
+
+// Summary returns the summary of one session, reading its file only when it
+// changed, and then only the new lines.
+func (c *Cache) Summary(sessionsDir, id string) (SessionSummary, error) {
+	path, info, err := c.locate(sessionsDir, id)
+	if err != nil {
+		return SessionSummary{}, err
 	}
 	dirName := filepath.Base(filepath.Dir(path))
 
@@ -283,12 +346,12 @@ func (c *Cache) Summary(sessionsDir, id string) (SessionSummary, error) {
 		return ce.summary, nil
 	}
 
-	summary, err := ParseSummary(path, dirName, id)
+	summary, parsed, err := ce.parsed.update(path, dirName, id)
 	if err != nil {
 		return SessionSummary{}, err
 	}
 	c.mu.Lock()
-	c.entries[path] = cacheEntry{modTime: info.ModTime(), size: info.Size(), dirName: dirName, summary: summary}
+	c.entries[path] = cacheEntry{modTime: info.ModTime(), size: info.Size(), dirName: dirName, summary: summary, parsed: parsed}
 	c.pathIndex[id] = path
 	c.mu.Unlock()
 	return summary, nil
@@ -302,6 +365,7 @@ func (c *Cache) Forget(name string) {
 	if path, ok := c.pathIndex[name]; ok {
 		delete(c.entries, path)
 		delete(c.sessionCache, path)
+		delete(c.titles, path)
 	}
 	delete(c.pathIndex, name)
 }
