@@ -242,7 +242,11 @@
           <span class="pi-queue-item-icon" aria-hidden="true">
             {@html icon(item.kind === 'steer' ? CornerDownRight : Layers, { size: 12 })}
           </span>
-          <span class="pi-queue-item-text">{chipText(item)}</span>
+          <span class="pi-queue-item-text"
+            >{chipText(item)}{#if item.unsure}<small class="pi-queue-item-warning"
+                >{t('command.mayHaveRun')}</small
+              >{/if}</span
+          >
           {#if item.imageCount > 0}
             <span
               class="pi-queue-item-images"

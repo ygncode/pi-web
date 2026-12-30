@@ -333,6 +333,7 @@ func initDB(agentDir string) (*sql.DB, error) {
 		{"chat_queue_items index", chatqueue.ItemsSessionIndexDDL},
 		{"chat_queue_images table", chatqueue.ImagesTableDDL},
 		{"chat_queue_stopped table", chatqueue.StoppedTableDDL},
+		{"chat_queue_unsure table", chatqueue.UnsureTableDDL},
 		{"chat_queue_state table", chatqueue.StateTableDDL},
 	}
 	// One transaction, because every commit waits for the disk. IMMEDIATE, so that

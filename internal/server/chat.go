@@ -25,7 +25,7 @@ type ChatSender interface {
 	SetModel(ctx context.Context, sessionID, sessionPath, provider, modelID string) error
 	SetThinkingLevel(ctx context.Context, sessionID, sessionPath, level string) error
 	Abort(ctx context.Context, sessionID string) error
-	AbortTakingSteers(ctx context.Context, sessionID string, keep func([]chat.Request)) error
+	AbortTakingSteers(ctx context.Context, sessionID string, keeper workers.SteerKeeper) error
 	// StartBash reserves the session for a shell command and returns the
 	// function that runs it to its end (see workers.Manager).
 	StartBash(sessionID, sessionPath string, request workers.BashCommand) (started workers.BashCommand, run func(context.Context) workers.BashCommand, err error)
@@ -235,9 +235,7 @@ func (s *Server) handleCancelChat(w http.ResponseWriter, r *http.Request) {
 	var stopped []stoppedSteer
 	if r.URL.Query().Get("takeSteers") == "1" {
 		held := make(chan []stoppedSteer, 1)
-		err = s.chatSender.AbortTakingSteers(r.Context(), resolved.Session.ID, func(steers []chat.Request) {
-			held <- s.holdStoppedSteers(resolved.Session.ID, steers)
-		})
+		err = s.chatSender.AbortTakingSteers(r.Context(), resolved.Session.ID, stoppedSteerKeeper{s, resolved.Session.ID, held})
 		select {
 		case stopped = <-held:
 		case <-time.After(stoppedSteersNotice):
@@ -285,6 +283,44 @@ type stoppedSteer struct {
 	Images  []chat.Image `json:"images,omitempty"`
 	// Position in the queue, for the browser to delete once it has the message.
 	Position int64 `json:"position,omitempty"`
+}
+
+type stoppedSteerKeeper struct {
+	s         *Server
+	sessionID string
+	held      chan []stoppedSteer // for the answer to the Stop
+}
+
+func (k stoppedSteerKeeper) Keep(requests []chat.Request) {
+	steers := k.s.holdStoppedSteers(k.sessionID, requests)
+	select {
+	case k.held <- steers:
+	default: // too late for the answer; the open tabs are told
+	}
+}
+
+func (k stoppedSteerKeeper) KeepUnsure(request chat.Request) (settle func(arrived bool)) {
+	queue := k.s.chatQueue
+	if queue == nil {
+		return func(bool) {}
+	}
+	item, err := queue.HoldUnsure(k.sessionID, request)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "keep stopped message of %s: %v\n", k.sessionID, err)
+		return func(bool) {}
+	}
+	k.s.notifyQueueChanged(k.sessionID)
+	return func(arrived bool) {
+		if arrived {
+			err = queue.Remove(k.sessionID, item.Position)
+		} else {
+			err = queue.SettleUnsure(k.sessionID, item.Position)
+		}
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "settle stopped message of %s: %v\n", k.sessionID, err)
+		}
+		k.s.notifyQueueChanged(k.sessionID)
+	}
 }
 
 // holdStoppedSteers returns the messages for the answer. pi has forgotten them, and

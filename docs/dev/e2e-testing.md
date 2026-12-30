@@ -311,7 +311,7 @@ command only when it has ended.
 `set_model` with the id `missing-model` fails like an unknown model.
 `schedule-run-now.spec.ts` uses both.
 
-Markers in the prompt change the timing: `[[slow:MS]]` holds the run open,
+Markers in the prompt change the timing: `[[prepare:MS]]` is an extension that holds the message for MS ms before pi queues or starts it, `[[slow:MS]]` holds the run open,
 `[[steps:N:MS]]` runs N agent-loop steps (each a finished text block + tool
 result), and `[[textend:MS]]` sends `text_end`, keeps the message open MS ms,
 then writes the entry and sends `message_end` (real pi's order when a tool call
