@@ -10,7 +10,6 @@ import (
 	"os"
 	"os/exec"
 	"regexp"
-	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -31,9 +30,8 @@ type piRPCWorker struct {
 	status      workers.WorkerStatus
 	runActive   bool // between agent_start and agent_settled
 	steering    []string
-	// steersWithImages were sent during the current run. pi gives waiting
-	// messages back without their images.
-	steersWithImages     []chat.Request
+	// steersSent are the messages sent during the current run, see asSent.
+	steersSent           []chat.Request
 	seq                  atomic.Uint64
 	pending              map[string]chan response
 	currentModel         string
@@ -255,9 +253,9 @@ func (w *piRPCWorker) Prompt(ctx context.Context, chat chat.Request) error {
 	w.promptsStarting--
 	w.status = workers.WorkerStatus{State: workers.WorkerStateRunning}
 	if !streaming {
-		w.steersWithImages = nil
-	} else if len(chat.Images) > 0 {
-		w.steersWithImages = append(w.steersWithImages, chat)
+		w.steersSent = nil
+	} else {
+		w.steersSent = append(w.steersSent, chat)
 	}
 	w.mu.Unlock()
 	w.treeMu.Unlock()
@@ -277,6 +275,9 @@ func (w *piRPCWorker) Prompt(ctx context.Context, chat chat.Request) error {
 		// An extension consumed the prompt without starting a run for it, so
 		// no agent_settled will follow to undo the optimistic running state.
 		w.mu.Lock()
+		if last := len(w.steersSent) - 1; streaming && last >= 0 && w.steersSent[last].Message == chat.Message {
+			w.steersSent = w.steersSent[:last]
+		}
 		if !w.runActive && w.status.State == workers.WorkerStateRunning {
 			w.status.State = workers.WorkerStateIdle
 		}
@@ -406,26 +407,27 @@ func (w *piRPCWorker) TakeSteers() (wait func(context.Context) []chat.Request) {
 			FollowUp []string `json:"followUp"`
 		}
 		_ = json.Unmarshal(res.Data, &queue)
-		return w.withImages(append(queue.Steering, queue.FollowUp...))
+		return append(w.asSent(queue.Steering), w.asSent(queue.FollowUp)...)
 	}
 }
 
-func (w *piRPCWorker) withImages(messages []string) []chat.Request {
+// asSent finds what the user sent for the messages pi gives back: it has expanded
+// templates and skills in them, and leaves the images out. Both lists are in the
+// order of sending, and pi has used up the front of its own.
+func (w *piRPCWorker) asSent(waiting []string) []chat.Request {
 	w.mu.Lock()
 	defer w.mu.Unlock()
-	taken := make([]chat.Request, 0, len(messages))
-	for _, message := range messages {
-		request := chat.Request{Message: message}
-		for i, sent := range w.steersWithImages {
-			if sent.Message == message {
-				request = sent
-				w.steersWithImages = slices.Delete(w.steersWithImages, i, i+1)
-				break
-			}
+	requests := make([]chat.Request, len(waiting))
+	for i := len(waiting) - 1; i >= 0; i-- {
+		requests[i] = chat.Request{Message: waiting[i]}
+		last := len(w.steersSent) - 1
+		// Anything else was put there by an extension.
+		if last >= 0 && (w.steersSent[last].Message == waiting[i] || strings.HasPrefix(w.steersSent[last].Message, "/")) {
+			requests[i] = w.steersSent[last]
+			w.steersSent = w.steersSent[:last]
 		}
-		taken = append(taken, request)
 	}
-	return taken
+	return requests
 }
 
 func (w *piRPCWorker) GetState(ctx context.Context) (workers.WorkerStatus, error) {

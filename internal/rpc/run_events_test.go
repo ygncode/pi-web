@@ -90,22 +90,37 @@ func TestStatusListsSteersThatWaitInPi(t *testing.T) {
 	}
 }
 
-func TestTakeSteersGivesWaitingMessagesBackWithTheirImages(t *testing.T) {
-	image := chat.Image{Type: "image", Data: "aW1n", MimeType: "image/png"}
+func TestTakeSteersGivesWaitingMessagesBackAsTheyWereSent(t *testing.T) {
+	withImage := func(message string) chat.Request {
+		return chat.Request{Message: message, Images: []chat.Image{{Type: "image", Data: "aW1n", MimeType: "image/png"}}}
+	}
 	for _, tc := range []struct {
-		name, answer string
-		want         []chat.Request
+		name   string
+		sent   []chat.Request
+		answer string
+		want   []chat.Request
 	}{
-		{"pi has two", `"success":true,"data":{"steering":["plain","with image"],"followUp":[]}`,
-			[]chat.Request{{Message: "plain"}, {Message: "with image", Images: []chat.Image{image}}}},
-		{"pi has none", `"success":true,"data":{"steering":[],"followUp":[]}`, []chat.Request{}},
-		{"an old pi does not know the command", `"success":false,"error":"Unknown command: clear_queue"`, nil},
+		{"with images, and only those pi still has",
+			[]chat.Request{{Message: "used already"}, {Message: "plain"}, withImage("look")},
+			`"success":true,"data":{"steering":["plain","look"],"followUp":[]}`,
+			[]chat.Request{{Message: "plain"}, withImage("look")}},
+		{"a template that pi has expanded",
+			[]chat.Request{{Message: "first"}, withImage("/tidy the kitchen")},
+			`"success":true,"data":{"steering":["first","A long text about the kitchen."],"followUp":[]}`,
+			[]chat.Request{{Message: "first"}, withImage("/tidy the kitchen")}},
+		{"beside one that an extension has added",
+			[]chat.Request{withImage("mine")},
+			`"success":true,"data":{"steering":["mine","from an extension"],"followUp":[]}`,
+			[]chat.Request{withImage("mine"), {Message: "from an extension"}}},
+		{"pi has none", nil, `"success":true,"data":{"steering":[],"followUp":[]}`, nil},
+		{"an old pi does not know the command", []chat.Request{{Message: "kept by pi"}},
+			`"success":false,"error":"Unknown command: clear_queue"`, nil},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			w := &piRPCWorker{
-				status:           workers.WorkerStatus{State: workers.WorkerStateRunning},
-				pending:          make(map[string]chan response),
-				steersWithImages: []chat.Request{{Message: "with image", Images: []chat.Image{image}}},
+				status:     workers.WorkerStatus{State: workers.WorkerStateRunning},
+				pending:    make(map[string]chan response),
+				steersSent: tc.sent,
 			}
 			w.stdin = nopWriteCloser{w: callbackWriter(func(p []byte) (int, error) {
 				var request struct{ ID, Type string }
@@ -115,7 +130,7 @@ func TestTakeSteersGivesWaitingMessagesBackWithTheirImages(t *testing.T) {
 				go w.handleRPCLine(`{"id":"` + request.ID + `","type":"response","command":"` + request.Type + `",` + tc.answer + `}`)
 				return len(p), nil
 			})}
-			if got := w.TakeSteers()(context.Background()); !reflect.DeepEqual(got, tc.want) {
+			if got := w.TakeSteers()(context.Background()); len(got) != len(tc.want) || len(got) > 0 && !reflect.DeepEqual(got, tc.want) {
 				t.Fatalf("steers = %#v, want %#v", got, tc.want)
 			}
 		})
