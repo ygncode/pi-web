@@ -16,8 +16,41 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # A version commit whose parent has a green full run needs none of its own. Skipped for
+  # pull requests and their merges. If this job fails, everything runs. The others use
+  # !cancelled(), because GitHub skips a job when one before it was skipped.
+  tested:
+    name: Already tested
+    if: ${{ github.event_name == 'push' && !startsWith(github.event.head_commit.message, 'Merge pull request ') }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      tested: ${{ steps.check.outputs.tested }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+
+      - name: Look for a green full run of the same code
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if GITHUB_STEP_SUMMARY= node scripts/check-tested.mjs > result.txt; then
+            echo "tested=true" >> "$GITHUB_OUTPUT"
+            cat result.txt
+            echo "Nothing else runs here: the parent has the same code and a green full run." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No green full run of the same code, so all tests run."
+          fi
+
   test:
     name: Test
+    needs: tested
+    if: ${{ !cancelled() && needs.tested.outputs.tested != 'true' }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -43,6 +76,8 @@ jobs:
 
   test-windows:
     name: Test (Windows)
+    needs: tested
+    if: ${{ !cancelled() && needs.tested.outputs.tested != 'true' }}
     runs-on: windows-latest
     steps:
       - name: Checkout
@@ -94,6 +129,8 @@ jobs:
 
   e2e-build:
     name: E2E build
+    needs: tested
+    if: ${{ !cancelled() && needs.tested.outputs.tested != 'true' }}
     runs-on: ubuntu-24.04
     outputs:
       playwright-version: ${{ steps.playwright.outputs.version }}
@@ -191,7 +228,7 @@ jobs:
   e2e-shard:
     name: E2E shard ${{ matrix.shard }}
     needs: e2e-build
-    if: ${{ needs.e2e-build.outputs.docs-only != 'true' }}
+    if: ${{ !cancelled() && needs.e2e-build.result == 'success' && needs.e2e-build.outputs.docs-only != 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     container:
@@ -252,8 +289,8 @@ jobs:
     name: E2E (Playwright)
     # Skipped, not green, when the shards were left out for a change of docs only. Not
     # always(): the job would hold up the run that replaces a cancelled one.
-    if: ${{ !cancelled() && (needs.e2e-build.outputs.docs-only != 'true' || needs.e2e-build.result != 'success') }}
-    needs: [e2e-build, e2e-shard]
+    if: ${{ !cancelled() && needs.tested.outputs.tested != 'true' && (needs.e2e-build.outputs.docs-only != 'true' || needs.e2e-build.result != 'success') }}
+    needs: [tested, e2e-build, e2e-shard]
     runs-on: ubuntu-24.04
     steps:
       - name: Check that every shard passed
