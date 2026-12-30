@@ -15,6 +15,7 @@ import (
 	"fmt"
 	"math/rand/v2"
 	"net/http"
+	"net/url"
 	"os"
 	"runtime"
 	"slices"
@@ -25,6 +26,7 @@ import (
 	"github.com/coder/websocket"
 
 	"pi-web/internal/machines"
+	"pi-web/internal/terminal"
 )
 
 // Machine is what the line needs from the running pi-web.
@@ -36,6 +38,18 @@ type Machine interface {
 	// FollowRunEnds passes on finished runs until ctx ends.
 	FollowRunEnds(ctx context.Context, onEnd func(data string))
 	MachineInfo(ctx context.Context) machines.Info
+
+	// TerminalsOn is the user's setting for the terminal on this computer.
+	TerminalsOn() bool
+	// AllowWebsiteTerminals lets the website use terminals, or ends those it has.
+	AllowWebsiteTerminals(allowed bool)
+	// EndWebsiteTerminals ends those of one browser. One that signed out can
+	// start no more.
+	EndWebsiteTerminals(owner string, signedOut bool)
+	// WebsiteTerminalOwners lists the browsers that have terminals here.
+	WebsiteTerminalOwners() []string
+	// ServeWebsiteTerminal shows a terminal over conn until it or ctx ends.
+	ServeWebsiteTerminal(ctx context.Context, owner string, query url.Values, conn terminal.Conn) error
 }
 
 // Timing of the line. Variables so that tests can shorten them.
@@ -67,6 +81,11 @@ type Client struct {
 	machine    Machine
 	version    string
 	logf       func(format string, args ...any)
+	owners     *terminalOwners
+
+	// Whether the line is up, for the shells that outlive it for a while.
+	mu        sync.Mutex
+	connected bool
 }
 
 // NewClient returns a client for the remote.json at configPath.
@@ -75,7 +94,10 @@ func NewClient(configPath string, machine Machine, version string) *Client {
 		configPath: configPath,
 		machine:    machine,
 		version:    version,
-		logf:       func(format string, args ...any) { fmt.Fprintf(os.Stderr, "remote: "+format+"\n", args...) },
+		owners: &terminalOwners{timers: map[string]*time.Timer{}, end: func(owner string) {
+			machine.EndWebsiteTerminals(owner, false)
+		}},
+		logf: func(format string, args ...any) { fmt.Fprintf(os.Stderr, "remote: "+format+"\n", args...) },
 	}
 }
 
@@ -83,6 +105,15 @@ func NewClient(configPath string, machine Machine, version string) *Client {
 // the file changes, so `pi-web remote connect` and `disconnect` need no restart.
 func (c *Client) Run(ctx context.Context) {
 	retry := minRetry
+	// Runs out when the line is down for terminalLineGrace.
+	grace := time.AfterFunc(terminalLineGrace, func() {
+		c.mu.Lock()
+		defer c.mu.Unlock()
+		if !c.connected {
+			c.machine.AllowWebsiteTerminals(false)
+		}
+	})
+	defer grace.Stop()
 	for ctx.Err() == nil {
 		stamp := configStamp(c.configPath)
 		config, err := LoadConfig(c.configPath)
@@ -90,6 +121,7 @@ func (c *Client) Run(ctx context.Context) {
 			if !errors.Is(err, os.ErrNotExist) {
 				c.logf("not connected: %v", err)
 			}
+			c.machine.AllowWebsiteTerminals(false)
 			c.waitForConfig(ctx, stamp, 0)
 			continue
 		}
@@ -97,6 +129,14 @@ func (c *Client) Run(ctx context.Context) {
 		result := c.connectOnce(ctx, config, stamp)
 		if ctx.Err() != nil {
 			return
+		}
+		if c.lineEnded() {
+			grace.Reset(terminalLineGrace)
+		}
+		switch result.code {
+		case resultConfigChanged, closeDisconnected, closeBlocked, resultUnknownKey:
+			// Turned off, disconnected here or there, or another website.
+			c.machine.AllowWebsiteTerminals(false)
 		}
 		if time.Since(started) > maxRetry {
 			retry = minRetry
@@ -138,6 +178,22 @@ func (c *Client) Run(ctx context.Context) {
 		}
 		c.waitForConfig(ctx, stamp, wait)
 	}
+}
+
+func (c *Client) lineReady(terminal bool) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.connected = true
+	c.machine.AllowWebsiteTerminals(terminal)
+}
+
+// lineEnded reports whether there was a line.
+func (c *Client) lineEnded() bool {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	was := c.connected
+	c.connected = false
+	return was
 }
 
 // waitForConfig returns after wait, or earlier when remote.json changes. A zero
@@ -228,6 +284,9 @@ func (c *Client) connectOnce(ctx context.Context, config Config, stamp string) r
 	}
 	conn.SetReadLimit(maxIncoming + 4)
 	line := newLine(ctx, cancel, conn, c.machine, enrolled, c.logf)
+	// After the stamp was taken: a later change ends this line.
+	terminalAllowed := TerminalAllowed(c.configPath)
+	line.terminal, line.owners = terminalAllowed, c.owners
 	defer line.close()
 
 	info := c.machine.MachineInfo(ctx)
@@ -236,19 +295,25 @@ func (c *Client) connectOnce(ctx context.Context, config Config, stamp string) r
 		hostname = info.Hostname
 	}
 	piReady := info.PiReady
+	terminalOn := terminalAllowed && c.machine.TerminalsOn()
 	line.queue(frame{
 		T: "hello", V: ProtocolVersion, Version: c.version, Hostname: hostname, OS: runtime.GOOS,
 		PiReady: boolPtr(piReady), APIVersion: info.APIVersion,
+		Terminal: boolPtr(terminalOn), Terminals: c.machine.WebsiteTerminalOwners(),
 	})
 	go line.writeLoop()
 
 	readyCtx, readyCancel := context.WithTimeout(ctx, readyTimeout)
-	ready, err := line.readReady(readyCtx)
+	ready, err := line.readReady(readyCtx, func() { c.lineReady(terminalAllowed) })
 	readyCancel()
 	if err != nil {
 		return line.result(err)
 	}
-	c.logf("connected to %s", config.URL)
+	if terminalOn {
+		c.logf("connected to %s, which can open a terminal here; to turn that off: pi-web remote terminal off", config.URL)
+	} else {
+		c.logf("connected to %s", config.URL)
+	}
 
 	go line.pingLoop()
 	if ready.Push {
@@ -262,9 +327,10 @@ func (c *Client) connectOnce(ctx context.Context, config Config, stamp string) r
 			case <-ctx.Done():
 				return
 			case <-ticker.C:
-				if now := c.machine.MachineInfo(ctx).PiReady; now != piReady {
-					piReady = now
-					line.queue(frame{T: "state", PiReady: boolPtr(now)})
+				now, on := c.machine.MachineInfo(ctx).PiReady, terminalAllowed && c.machine.TerminalsOn()
+				if now != piReady || on != terminalOn {
+					piReady, terminalOn = now, on
+					line.queue(frame{T: "state", PiReady: boolPtr(now), Terminal: boolPtr(on)})
 				}
 			}
 		}
@@ -299,6 +365,14 @@ type line struct {
 	order    []uint32 // streams with body waiting, in turn
 	topics   map[string]*topic
 	closed   bool
+
+	// Terminals, see terminal.go.
+	terminal         bool // the user allows them, set before the line starts
+	owners           *terminalOwners
+	views            map[uint32]*terminalView
+	outTerminal      []terminalMessage
+	terminalTokens   float64
+	terminalTokensAt time.Time
 
 	// One timer for the live text of every topic, so that text of several
 	// watched sessions leaves in one message per textInterval. It runs only
@@ -366,6 +440,7 @@ func newLine(ctx context.Context, cancel context.CancelCauseFunc, conn *websocke
 		wake:    make(chan struct{}, 1),
 		streams: map[uint32]*stream{},
 		topics:  map[string]*topic{},
+		views:   map[uint32]*terminalView{},
 	}
 }
 
@@ -450,7 +525,7 @@ func (l *line) writeLoop() {
 		case <-l.wake:
 		}
 		for {
-			message, binary, more := l.nextMessage()
+			message, binary, more, sent := l.nextMessage()
 			if message == nil {
 				break
 			}
@@ -465,6 +540,9 @@ func (l *line) writeLoop() {
 				l.cancel(err)
 				return
 			}
+			if sent != nil {
+				close(sent)
+			}
 			if !more {
 				break
 			}
@@ -472,13 +550,15 @@ func (l *line) writeLoop() {
 	}
 }
 
-// nextMessage takes JSON first, all of it in one message, and otherwise one
-// body frame of the next stream in turn that has credit.
-func (l *line) nextMessage() (message []byte, binary, more bool) {
+// nextMessage takes JSON first, all of it in one message, then what terminals
+// have, and otherwise one body frame of the next stream in turn that has credit.
+// Terminals wait after each message, so they do not hold up the bodies. sent, if
+// any, is to be closed once the message has left.
+func (l *line) nextMessage() (message []byte, binary, more bool, sent chan struct{}) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	if l.holding > 0 {
-		return nil, false, false
+		return nil, false, false, nil
 	}
 	if len(l.outJSON) > 0 {
 		var batch [][]byte
@@ -496,7 +576,10 @@ func (l *line) nextMessage() (message []byte, binary, more bool) {
 		if len(batch) > 1 {
 			message = slices.Concat([]byte("["), bytes.Join(batch, []byte(",")), []byte("]"))
 		}
-		return message, false, true
+		return message, false, true, nil
+	}
+	if m, ok := l.nextTerminalMessageLocked(); ok {
+		return m.data, m.binary, true, m.sent
 	}
 	for range len(l.order) {
 		id := l.order[0]
@@ -519,15 +602,16 @@ func (l *line) nextMessage() (message []byte, binary, more bool) {
 			} else {
 				s.enqueue()
 			}
-			return bodyFrame(id, body), true, true
+			return bodyFrame(id, body), true, true, nil
 		}
 		delete(l.streams, id)
-		return encodeFrame(frame{T: "end", ID: id}), false, true
+		return encodeFrame(frame{T: "end", ID: id}), false, true, nil
 	}
-	return nil, false, false
+	return nil, false, false, nil
 }
 
-func (l *line) readReady(ctx context.Context) (frame, error) {
+// readReady calls onReady before it handles what came with ready.
+func (l *line) readReady(ctx context.Context, onReady func()) (frame, error) {
 	for {
 		typ, message, err := l.conn.Read(ctx)
 		if err != nil {
@@ -547,6 +631,7 @@ func (l *line) readReady(ctx context.Context) (frame, error) {
 			if f.V != ProtocolVersion {
 				return frame{}, l.protocolError("version")
 			}
+			onReady()
 			for _, rest := range frames[i+1:] {
 				if err := l.handle(rest); err != nil {
 					return frame{}, err
@@ -574,6 +659,9 @@ func (l *line) readLoop() error {
 			if err != nil {
 				return l.protocolError("bad body frame")
 			}
+			if err := l.terminalInput(id, true, body); err != nil {
+				return err
+			}
 			if err := l.requestBody(id, body); err != nil {
 				return err
 			}
@@ -597,13 +685,23 @@ func (l *line) readLoop() error {
 func (l *line) handle(f frame) error {
 	// The website may do nothing here once this computer is disconnected, also
 	// in the moment before the file is looked at again.
-	if (f.T == "req" || f.T == "sub") && !l.enrolled() {
+	if (f.T == "req" || f.T == "sub" || f.T == "open") && !l.enrolled() {
 		return errConfigChanged
 	}
 	switch f.T {
 	case "req":
 		return l.startRequest(f)
+	case "open":
+		return l.openTerminal(f)
+	case "msg":
+		return l.terminalInput(f.ID, false, []byte(f.Text))
+	case "signed-out":
+		if f.Who == "" || len(f.Who) > maxOwner {
+			return l.protocolError("signed-out")
+		}
+		l.machine.EndWebsiteTerminals(f.Who, true)
 	case "cancel":
+		l.closeTerminal(f.ID)
 		l.mu.Lock()
 		s := l.streams[f.ID]
 		delete(l.streams, f.ID)
@@ -714,7 +812,7 @@ func (l *line) startRequest(f frame) error {
 		return l.protocolError("stream id")
 	}
 	l.mu.Lock()
-	if _, exists := l.streams[f.ID]; exists || len(l.streams) >= maxStreams {
+	if _, exists := l.streams[f.ID]; exists || l.views[f.ID] != nil || len(l.streams) >= maxStreams {
 		l.mu.Unlock()
 		return l.protocolError("stream")
 	}
@@ -726,7 +824,10 @@ func (l *line) startRequest(f frame) error {
 
 	path, query, _ := strings.Cut(f.Path, "?")
 	method := strings.ToUpper(f.Method)
-	if !strings.HasPrefix(path, "/") || path == "/events" || !machines.ForwardedPath(path, method) {
+	owner := ""
+	if l.terminalRequest(f, path, method) {
+		owner = f.Who
+	} else if !strings.HasPrefix(path, "/") || path == "/events" || !machines.ForwardedPath(path, method) {
 		l.failStream(s, machines.CodePathForbidden)
 		return nil
 	}
@@ -738,7 +839,7 @@ func (l *line) startRequest(f frame) error {
 
 	go func() {
 		defer cancel()
-		s.serve(method, path, query, header)
+		s.serve(method, path, query, header, owner)
 	}()
 	return nil
 }

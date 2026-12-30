@@ -164,6 +164,12 @@
           {machineStatusLabel(machine.status)}
           {#if machine.version}<span>· {cleanVersion(machine.version)}</span>{/if}
         </span>
+        {#if machine.status !== 'offline' && typeof machine.terminal === 'boolean'}
+          <span class="hint" data-machine-terminal={machine.terminal ? 'on' : 'off'}>
+            {t(machine.terminal ? 'service.terminalOn' : 'service.terminalOff')}
+            <code>pi-web remote terminal {machine.terminal ? 'off' : 'on'}</code>
+          </span>
+        {/if}
       </div>
       <div class="settings-control settings-mcp-actions">
         <button
@@ -205,6 +211,9 @@
       <div class="settings-row-label">
         <span class="name">{t('service.runThis')}</span>
         <span class="hint">{t('service.runThisHint')}</span>
+        <span class="hint machine-security-note" data-machine-terminal-notice
+          >{t('service.terminalNotice')} <code>pi-web remote terminal off</code></span
+        >
       </div>
       <div class="service-command">
         <code data-machine-command>{adding.command}</code>

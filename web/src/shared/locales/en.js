@@ -1086,6 +1086,11 @@ export default {
   'service.waiting': 'Waiting for the machine to connect…',
   'service.readScript': 'Read the script first',
   'service.rename': 'Rename {name}',
+  'service.terminalOn': 'Terminal: on. To turn it off, run there:',
+  'service.terminalOff':
+    'Terminal: off. To turn it on, check Settings → Terminal in pi-web on that machine, and run there:',
+  'service.terminalNotice':
+    'This website can then also open a terminal there: a real shell with the rights of your user. No session records it, limits set inside pi do not apply, and passwords you type into it pass through this website. To turn it off, run there once it is connected:',
   'service.limitReached':
     'This account used its busy time for this month. Answers now show when they are finished, not word by word. Sending, reading and stopping keep working.',
   'service.pagesFull':

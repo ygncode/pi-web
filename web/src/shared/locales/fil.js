@@ -1118,6 +1118,11 @@ export default {
   'service.waiting': 'Hinihintay na kumonekta ang machine…',
   'service.readScript': 'Basahin muna ang script',
   'service.rename': 'Palitan ang pangalan ng {name}',
+  'service.terminalOn': 'Terminal: naka-on. Para i-off ito, patakbuhin doon:',
+  'service.terminalOff':
+    'Terminal: naka-off. Para i-on ito, tingnan ang Settings → Terminal sa pi-web sa machine na iyon, at patakbuhin doon:',
+  'service.terminalNotice':
+    'Maaari ring magbukas ang website na ito ng terminal doon: isang totoong shell na may mga karapatan ng user mo. Walang session na nagtatala nito, hindi naaapektuhan ng mga limitasyong itinakda sa loob ng pi, at ang mga password na itatype mo rito ay dumadaan sa website na ito. Para i-off ito, patakbuhin doon minsan kapag nakakonekta na:',
   'service.limitReached':
     'Naubos na ng account na ito ang busy time nito para sa buwang ito. Lalabas na ngayon ang mga sagot kapag tapos na, hindi salita por salita. Gumagana pa rin ang pagpapadala, pagbabasa at paghinto.',
   'service.pagesFull':

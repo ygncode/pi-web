@@ -1,3 +1,6 @@
+import { apiUrl } from '../../shared/machine.js';
+import { isServiceMode } from '../../shared/line-events.js';
+
 // The WebSocket of one terminal on screen. It reconnects by itself: the shell
 // belongs to the server and outlives the connection.
 
@@ -9,6 +12,14 @@ const PING_EVERY_MS = 25_000;
 // A phone that wakes up has a dead connection that nobody has told it about.
 const PONG_LIMIT_MS = 4000;
 
+// On the piremotecontrol website every message costs, and nothing is sent to a
+// page that nobody looks at.
+const WEBSITE_MESSAGE_BYTES = 64 * 1024;
+const WEBSITE_MAX_RETRY_MS = 30_000;
+const WEBSITE_INPUT_MS = 20;
+const HIDDEN_LIMIT_MS = 60_000;
+const SIGNED_OUT = 4012;
+
 /**
  * `size()` returns { cols, rows }. `onOutput(bytes, shown)` must call `shown` once
  * the output is on screen; the server waits for that before it sends much more.
@@ -18,6 +29,7 @@ const PONG_LIMIT_MS = 4000;
  */
 export function connectTerminal({
   id,
+  machineId = '',
   size,
   onOutput,
   onMessage,
@@ -26,6 +38,7 @@ export function connectTerminal({
   stillRuns,
   WebSocketImpl = WebSocket,
   windowImpl = window,
+  website = isServiceMode(windowImpl.document),
 }) {
   const viewer = Math.random().toString(36).slice(2);
   const encoder = new TextEncoder();
@@ -34,12 +47,16 @@ export function connectTerminal({
   let failures = 0;
   let retryTimer = null;
   let aliveTimer = null;
+  let hiddenTimer = null;
+  let parked = false; // closed because nobody looked for a while
+  let waitingInput = [];
+  let inputTimer = null;
 
   function open() {
     clearTimeout(retryTimer);
     retryTimer = null;
     const { cols, rows } = size();
-    const url = new URL('/api/terminals/socket', windowImpl.location.href);
+    const url = new URL(apiUrl('/api/terminals/socket', machineId), windowImpl.location.href);
     url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
     url.search = new URLSearchParams({ id, viewer, cols, rows });
     const current = new WebSocketImpl(url.href);
@@ -65,8 +82,14 @@ export function connectTerminal({
       if (message.type === 'exit') dispose();
       if (message.type !== 'pong') onMessage(message);
     };
-    current.onclose = () => {
-      if (current === socket) lost();
+    current.onclose = (event) => {
+      if (current !== socket) return;
+      if (website && event?.code === SIGNED_OUT) {
+        dispose();
+        onState('lost');
+        return;
+      }
+      lost();
     };
   }
 
@@ -85,7 +108,10 @@ export function connectTerminal({
   }
 
   function retryLater() {
-    retryTimer = setTimeout(retry, Math.min(MAX_RETRY_MS, FIRST_RETRY_MS * 2 ** failures++));
+    retryTimer = setTimeout(
+      retry,
+      Math.min(website ? WEBSITE_MAX_RETRY_MS : MAX_RETRY_MS, FIRST_RETRY_MS * 2 ** failures++),
+    );
   }
 
   async function retry() {
@@ -95,10 +121,10 @@ export function connectTerminal({
     try {
       runs = await stillRuns();
     } catch {
-      if (!done) retryLater();
+      if (!done && !parked) retryLater();
       return;
     }
-    if (done) return;
+    if (done || parked) return;
     if (runs) {
       open();
     } else {
@@ -118,13 +144,50 @@ export function connectTerminal({
   }
 
   function onReturn() {
-    if (windowImpl.document.visibilityState !== 'visible') return;
-    if (retryTimer) retry();
-    else check();
+    clearTimeout(hiddenTimer);
+    if (windowImpl.document.visibilityState !== 'visible') {
+      if (website) hiddenTimer = setTimeout(park, HIDDEN_LIMIT_MS);
+      return;
+    }
+    if (retryTimer || parked) {
+      parked = false;
+      retry();
+    } else check();
+  }
+
+  function park() {
+    parked = true;
+    clearTimeout(retryTimer);
+    clearTimeout(aliveTimer);
+    retryTimer = null;
+    const old = socket;
+    socket = null;
+    old?.close();
+  }
+
+  // Keys that follow each other quickly leave together.
+  function sendInput(bytes) {
+    waitingInput.push(bytes);
+    inputTimer ??= setTimeout(() => {
+      inputTimer = null;
+      const all = new Uint8Array(waitingInput.reduce((sum, part) => sum + part.length, 0));
+      let at = 0;
+      for (const part of waitingInput.splice(0)) {
+        all.set(part, at);
+        at += part.length;
+      }
+      if (socket?.readyState === 1) sendPieces(all, WEBSITE_MESSAGE_BYTES);
+    }, WEBSITE_INPUT_MS);
+  }
+
+  function sendPieces(bytes, limit) {
+    for (let at = 0; at < bytes.length; at += limit) socket.send(bytes.slice(at, at + limit));
   }
 
   function dispose() {
     done = true;
+    clearTimeout(hiddenTimer);
+    clearTimeout(inputTimer);
     clearTimeout(retryTimer);
     clearTimeout(aliveTimer);
     clearInterval(pingTimer);
@@ -145,9 +208,8 @@ export function connectTerminal({
     send(data) {
       if (socket?.readyState !== 1) return;
       const bytes = typeof data === 'string' ? encoder.encode(data) : data;
-      for (let at = 0; at < bytes.length; at += MAX_MESSAGE_BYTES) {
-        socket.send(bytes.slice(at, at + MAX_MESSAGE_BYTES));
-      }
+      if (website) sendInput(bytes);
+      else sendPieces(bytes, MAX_MESSAGE_BYTES);
     },
     resize: () => sendJSON({ type: 'resize', ...size() }),
     /** Gives the terminal the size of this window. */

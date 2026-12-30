@@ -38,7 +38,7 @@
   import FullScreenSheet from './FullScreenSheet.svelte';
   import TerminalView, { lastTerminalSize } from './TerminalView.svelte';
 
-  let { sessionId, cwd } = $props();
+  let { sessionId, cwd, machineId } = $props();
 
   const HEIGHT_KEY = 'pi-web:v1:terminal-height';
   // What stays for the chat: the message box and a few lines.
@@ -93,7 +93,7 @@
 
   async function refresh() {
     try {
-      all = await listTerminals();
+      all = await listTerminals({ machineId });
       loaded = true;
     } catch (err) {
       if (err.code === 'off') closeTerminalPanel();
@@ -126,7 +126,7 @@
     starting = true;
     error = '';
     try {
-      const terminal = await startTerminal({ sessionId, ...lastTerminalSize() });
+      const terminal = await startTerminal({ sessionId, ...lastTerminalSize() }, { machineId });
       if (!all.some(({ id }) => id === terminal.id)) all = [...all, terminal];
       select(terminal);
     } catch (err) {
@@ -176,7 +176,7 @@
     if (!confirmed) return;
     endingId = id;
     try {
-      await endTerminal(id);
+      await endTerminal(id, { machineId });
     } catch (err) {
       showToast(t('terminal.endFailed', { error: err.message }), { duration: 5000 });
     }
@@ -333,7 +333,7 @@
     document.addEventListener('selectionchange', onTextSelection);
     const events = createAppEvents({
       event: 'terminals',
-      machineId: '',
+      machineId,
       onEvent: () => {
         if (terminalPanel.open) refresh().catch(() => {});
       },
@@ -457,6 +457,7 @@
         <TerminalView
           bind:this={view}
           id={selectedId}
+          {machineId}
           focusOnOpen={wantsFocus}
           {onType}
           onSelection={(text) => (selected = text)}

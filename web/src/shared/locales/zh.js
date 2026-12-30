@@ -1042,6 +1042,11 @@ export default {
   'service.waiting': '正在等待机器连接…',
   'service.readScript': '先阅读脚本',
   'service.rename': '重命名 {name}',
+  'service.terminalOn': '终端：已开启。如需关闭，请在该机器上运行：',
+  'service.terminalOff':
+    '终端：已关闭。如需开启，请在该机器上的 pi-web 中检查「设置 → 终端」，然后在该机器上运行：',
+  'service.terminalNotice':
+    '随后，本网站还可以在该机器上打开一个终端：一个以您的用户权限运行的真实 shell。会话不会记录它，pi 内设置的限制也不适用，您在其中输入的密码会经过本网站传输。连接后，如需关闭，请在该机器上运行一次：',
   'service.limitReached':
     '此账户本月的忙碌时长已用完。现在回答会在完成后一次性显示，而不是逐字显示。发送、阅读和停止功能仍可正常使用。',
   'service.pagesFull':

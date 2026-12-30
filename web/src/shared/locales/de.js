@@ -1123,6 +1123,11 @@ export default {
   'service.waiting': 'Warten auf die Verbindung des Rechners…',
   'service.readScript': 'Zuerst das Skript lesen',
   'service.rename': '{name} umbenennen',
+  'service.terminalOn': 'Terminal: an. Zum Ausschalten führe dort aus:',
+  'service.terminalOff':
+    'Terminal: aus. Zum Einschalten prüfe auf diesem Rechner in pi-web unter Einstellungen → Terminal und führe dort aus:',
+  'service.terminalNotice':
+    'Diese Website kann dort dann auch ein Terminal öffnen: eine echte Shell mit den Rechten deines Benutzers. Keine Sitzung protokolliert sie, in pi gesetzte Grenzen gelten nicht, und Passwörter, die du dort eingibst, laufen über diese Website. Zum Ausschalten führe dort einmal aus, sobald die Verbindung steht:',
   'service.limitReached':
     'Dieses Konto hat seine aktive Zeit für diesen Monat aufgebraucht. Antworten erscheinen jetzt erst, wenn sie fertig sind, nicht Wort für Wort. Senden, Lesen und Stoppen funktionieren weiterhin.',
   'service.pagesFull':

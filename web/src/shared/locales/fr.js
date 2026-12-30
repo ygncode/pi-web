@@ -1125,6 +1125,11 @@ export default {
   'service.waiting': 'En attente de la connexion de la machine…',
   'service.readScript': "Lire d'abord le script",
   'service.rename': 'Renommer {name}',
+  'service.terminalOn': 'Terminal : activé. Pour le désactiver, exécutez là-bas :',
+  'service.terminalOff':
+    "Terminal : désactivé. Pour l'activer, vérifiez Paramètres → Terminal dans pi-web sur cette machine, et exécutez là-bas :",
+  'service.terminalNotice':
+    "Ce site web peut alors aussi ouvrir un terminal là-bas : un shell réel avec les droits de votre utilisateur. Aucune session ne l'enregistre, les limites définies dans pi ne s'appliquent pas, et les mots de passe que vous y saisissez transitent par ce site web. Pour le désactiver, exécutez là-bas une fois connecté :",
   'service.limitReached':
     "Ce compte a épuisé son temps d'activité pour ce mois-ci. Les réponses s'affichent désormais une fois terminées, et non mot à mot. L'envoi, la lecture et l'arrêt continuent de fonctionner.",
   'service.pagesFull':

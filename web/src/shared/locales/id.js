@@ -1106,6 +1106,11 @@ export default {
   'service.waiting': 'Menunggu mesin terhubung…',
   'service.readScript': 'Baca skripnya terlebih dahulu',
   'service.rename': 'Ganti nama {name}',
+  'service.terminalOn': 'Terminal: aktif. Untuk mematikannya, jalankan di sana:',
+  'service.terminalOff':
+    'Terminal: nonaktif. Untuk mengaktifkannya, periksa Settings → Terminal di pi-web pada mesin tersebut, lalu jalankan di sana:',
+  'service.terminalNotice':
+    'Situs web ini kemudian juga dapat membuka terminal di mesin tersebut: sebuah shell sungguhan dengan hak akses pengguna Anda. Tidak ada sesi yang mencatatnya, batasan yang diatur di dalam pi tidak berlaku, dan kata sandi yang Anda ketik di dalamnya dilewatkan melalui situs web ini. Untuk mematikannya, jalankan di sana sekali setelah terhubung:',
   'service.limitReached':
     'Akun ini telah menghabiskan waktu sibuknya untuk bulan ini. Jawaban kini ditampilkan setelah selesai, bukan kata demi kata. Mengirim, membaca, dan menghentikan tetap berfungsi.',
   'service.pagesFull':

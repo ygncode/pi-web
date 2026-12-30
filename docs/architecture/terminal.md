@@ -13,7 +13,7 @@ TerminalView.svelte ──WebSocket──> terminal.Manager ──pty / ConPTY�
 
 - **A shell belongs to the server, not to a page.** Hiding the panel, leaving the session or losing the network does not end it. It ends with `exit`, "End terminal", turning the setting off, or when pi-web stops: a restart or update ends every shell. The update window says how many. Jobs started with `nohup` or `setsid` survive "End terminal", as in other terminals; a service manager may still stop them with pi-web.
 - **pi does not see it.** Text gets into a session only when the user selects it and presses "Add to chat", which adds a quote to the message box.
-- **This computer only.** The machine proxy does not forward `/api/terminals`, and the page offers no terminal on another machine's session. A headless pi-web has no terminal.
+- **This computer only.** The machine proxy does not forward `/api/terminals`, and the page offers no terminal on another machine's session. The piremotecontrol website may use terminals that were started through it, unless the user turned that off on this computer, see [remote-control.md](remote-control.md#terminals). A headless pi-web has no terminal.
 - Terminals are listed by folder: the sessions of one project share them. At most `terminal.Limit` (8) run at once.
 
 ## API
@@ -56,7 +56,7 @@ There is no token requirement of its own. The shell gives the power that asking 
 already gives, with two differences: limits set up inside pi do not apply, and no
 session records it.
 
-- **Every endpoint checks where a request comes from** with `auth.FromOwnPage`: the Origin must be exactly this address: scheme, host and port. It is checked before anything starts, and a missing or `null` Origin is refused. `auth.Wrap` refuses other websites too, but accepts requests without an Origin, which scripts send.
+- **Every endpoint checks where a request comes from** with `auth.FromOwnPage` (for the website's line: a mark that cannot come from the network): the Origin must be exactly this address: scheme, host and port. It is checked before anything starts, and a missing or `null` Origin is refused. `auth.Wrap` refuses other websites too, but accepts requests without an Origin, which scripts send.
 - **DNS rebinding:** without a token, the Host must be `localhost`, an IP address, the configured host or this computer's name, also with `--insecure`.
 - **HTTPS is recognised by `X-Forwarded-Proto`**, which Tailscale Serve sends. Behind another HTTPS proxy that leaves it out, the terminal refuses.
 - The session cookie goes to every program on the same hostname. A page of such a program is refused by its Origin, but the program itself can use the cookie outside a browser, see [backend.md](backend.md#auth-flow).

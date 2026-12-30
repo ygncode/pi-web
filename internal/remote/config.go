@@ -36,6 +36,35 @@ func ConfigPath(agentDir string) string {
 	return filepath.Join(agentdir.WebDir(agentDir), "remote.json")
 }
 
+// terminalOffPath is a file that exists while the user does not want terminals
+// through the website. It is not part of remote.json, which goes with every
+// disconnect: the choice holds when this computer is connected again.
+func terminalOffPath(configPath string) string {
+	return filepath.Join(filepath.Dir(configPath), "remote-terminal-off")
+}
+
+// TerminalAllowed is true unless the user turned the terminal off, or that
+// cannot be told.
+func TerminalAllowed(configPath string) bool {
+	_, err := os.Lstat(terminalOffPath(configPath))
+	return errors.Is(err, os.ErrNotExist)
+}
+
+// allowTerminal saves the choice of the user.
+func allowTerminal(configPath string, allowed bool) error {
+	path := terminalOffPath(configPath)
+	if allowed {
+		if err := os.Remove(path); err != nil && !errors.Is(err, os.ErrNotExist) {
+			return err
+		}
+		return nil
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		return err
+	}
+	return os.WriteFile(path, []byte("Terminals through the website are off. To allow them: pi-web remote terminal on\n"), 0o600)
+}
+
 // LoadConfig reads remote.json. A missing file is os.ErrNotExist. As ssh does
 // with a key, it refuses a file that other users of this computer can use.
 func LoadConfig(path string) (Config, error) {
@@ -159,11 +188,12 @@ func (c Config) lineURL() string {
 // configStamp changes whenever remote.json is written, replaced or removed, or
 // gets another mode. Time and size are not enough: two keys have the same size,
 // and files saved shortly after each other can have the same time.
+// It also changes with the choice about terminals.
 func configStamp(path string) string {
 	info, err := os.Stat(path)
 	if err != nil {
 		return ""
 	}
 	content, err := os.ReadFile(path)
-	return fmt.Sprint(info.ModTime().UnixNano(), info.Mode(), err == nil, sha256.Sum256(content))
+	return fmt.Sprint(info.ModTime().UnixNano(), info.Mode(), err == nil, sha256.Sum256(content), TerminalAllowed(path))
 }
