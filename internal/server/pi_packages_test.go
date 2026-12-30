@@ -2,6 +2,7 @@ package server
 
 import (
 	"encoding/json"
+	"errors"
 	"reflect"
 	"strings"
 	"testing"
@@ -35,9 +36,33 @@ func TestWithPiPackage(t *testing.T) {
 		"broken":     {`{"packages":`, ""},
 		"not a list": {`{"packages":"x"}`, ""},
 	} {
-		got, err := WithPiPackage([]byte(tc.before), name, beta)
+		got, err := WithPiPackage([]byte(tc.before), name, beta, "")
 		if string(got) != tc.after || (err != nil) != (tc.after == "") {
 			t.Errorf("%s: %v\n%s\nwant\n%s", title, err, got, tc.after)
+		}
+	}
+}
+
+func TestWithPiPackageUnpins(t *testing.T) {
+	const name, beta = "@ygncode/pi-web", "npm:@ygncode/pi-web@beta"
+	const before = `{"packages":["../x",{"source":"npm:@ygncode/pi-web@1.0.0","skills":[]}]}`
+	same := func(got []byte, err error, want string) {
+		t.Helper()
+		var a, b any
+		if err != nil || json.Unmarshal(got, &a) != nil || json.Unmarshal([]byte(want), &b) != nil || !reflect.DeepEqual(a, b) {
+			t.Errorf("%v: %s\nwant %s", err, got, want)
+		}
+	}
+	got, err := WithPiPackage([]byte(before), name, beta, "1.0.0")
+	same(got, err, `{"packages":["../x",{"source":"npm:@ygncode/pi-web@beta","skills":[]}]}`)
+	// Going back when somebody else changed the settings meanwhile.
+	changed := strings.Replace(string(got), "{", `{"theme":"new",`, 1)
+	got, err = WithoutPiPackage([]byte(changed), []byte(before), name, beta)
+	same(got, err, `{"theme":"new","packages":["../x",{"source":"npm:@ygncode/pi-web@1.0.0","skills":[]}]}`)
+
+	for _, entries := range []string{`"npm:@ygncode/pi-web@1.0.1"`, `"npm:@ygncode/pi-web@^1.0.0"`, `"npm:@ygncode/pi-web@1.0.0","npm:@ygncode/pi-web"`} {
+		if _, err := WithPiPackage([]byte(`{"packages":[`+entries+`]}`), name, beta, "1.0.0"); !errors.Is(err, ErrPinned) {
+			t.Errorf("%s: %v", entries, err)
 		}
 	}
 }
@@ -89,7 +114,7 @@ func TestWithoutPiPackage(t *testing.T) {
 		"a similar name":      {`{"packages":["npm:@ygncode/pi-web-x"]}`, `{"packages":["npm:@ygncode/pi-web-x"]}`},
 		"settings are broken": {`{`, ""},
 	} {
-		got, err := WithoutPiPackage([]byte(tc.settings), name, beta)
+		got, err := WithoutPiPackage([]byte(tc.settings), nil, name, beta)
 		if string(got) != tc.want || (err != nil) != (tc.want == "") {
 			t.Errorf("%s: %q, %v; want %q", title, got, err, tc.want)
 		}

@@ -319,14 +319,16 @@ The website's setup command installs only the program. `pi-web package add` (`in
 - It is the checked update above for **exactly the version of the program that was started**, with the same exchange. There is no argument for another version or source, and no fallback to `pi install`.
 - The program is not downloaded. Its SHA-256 must be the one in the package's `checksums.txt`; the package's installer does not run.
 - It uses the program and `PI_CODING_AGENT_DIR` it is started with, so it also works in an agent folder other than `~/.pi/agent`. Updates from Settings do not: they are only for the program in `~/.pi/agent/bin` or `PI_WEB_INSTALL_DIR`.
-- It is another process than the running pi-web. It stops while an update can still go back, which only pi-web or its watcher may do. If both prepare at the same time, the second exchange notices the first and changes nothing. What a killed `package add` left is finished or undone by the next one, or by the next start of pi-web.
+- It is another process than the running pi-web. It stops while an update can still go back, which only pi-web or its watcher may do. If both prepare at the same time, the second exchange notices the first and changes nothing.
+- **What a killed `package add` left is put in order before anything newer begins:** every update and every `package add` first finishes or undoes it (`settleUpdates` in `recover.go`), and looks again right before its exchange. Else the next start would go back behind the newer version. Going back also leaves pi's entry and npm's files alone when another package is in place by then.
+- An entry for exactly this version becomes `@beta`, and the command says so: the package keeps that version, so a pi that read the old entry has nothing to install. Going back restores it. An entry for any other version is refused, and updates refuse every version.
 
 | Exit status | |
 |---|---|
 | 0 | Added, or there already. Also when only the old files could not be deleted, which the next run does |
 | 1 | It failed, and the package is as before; trying again can help |
 | 2 | Wrong arguments |
-| 3 | Not possible here: a build that was not published, a changed program, an entry with a version, a newer package, another `npmCommand`, no npm, a denied installer, Windows. The package is as before |
+| 3 | Not possible here: a build that was not published, a changed program, an entry with another version, a newer package, files of an earlier update that somebody has to look at, another `npmCommand`, no npm, a denied installer, Windows. The package is as before |
 | 4 | It failed, and not everything could be put back. The message names the folder with the old files; a script must change nothing more |
 
 A script asks `pi-web -package-protocol` first. A pi-web without the command refuses the unknown flag, but would start a server for `pi-web package`.

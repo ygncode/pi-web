@@ -50,13 +50,15 @@ func packageAdd(version string) (status int, stdout, stderr string) {
 func TestPackageAdd(t *testing.T) {
 	for name, source := range map[string]string{
 		"without the package":   "",
+		"pinned to this one":    "npm:@ygncode/pi-web@1.2.3",
 		"with an older package": "npm:@ygncode/pi-web@beta",
 	} {
 		t.Run(name, func(t *testing.T) {
 			box := newPackageBox(t, source)
 			before := box.state(t)
-			if status, _, stderr := packageAdd("v1.2.3"); status != 0 {
-				t.Fatalf("status %d: %s", status, stderr)
+			status, stdout, stderr := packageAdd("v1.2.3")
+			if status != 0 || strings.Contains(stdout, "had the version 1.2.3") != strings.HasSuffix(source, "@1.2.3") {
+				t.Fatalf("status %d: %s%s", status, stdout, stderr)
 			}
 			after := box.state(t)
 			if after["bin/pi-web"] != before["bin/pi-web"] {
@@ -77,7 +79,7 @@ func TestPackageAdd(t *testing.T) {
 			}
 
 			allowProvenance(t, errors.New("asked again"))
-			status, stdout, _ := packageAdd("v1.2.3")
+			status, stdout, _ = packageAdd("v1.2.3")
 			if status != 0 || !strings.Contains(stdout, "there already") {
 				t.Errorf("a second time: status %d, %s", status, stdout)
 			}
@@ -112,7 +114,6 @@ func TestPackageAddThatIsRefusedChangesNothing(t *testing.T) {
 		"an own build":       {version: "v1.2.3-4-gabcdef-dirty", status: packageAddNotPossible, want: "not a published version"},
 		"development":        {version: "dev", status: packageAddNotPossible, want: "not a published version"},
 		"pinned to another":  {source: "npm:@ygncode/pi-web@1.2.2", status: packageAddNotPossible, want: "1.2.2; to follow new versions"},
-		"pinned to this one": {source: "npm:@ygncode/pi-web@1.2.3", status: packageAddNotPossible, want: "1.2.3; to follow new versions"},
 		"no npm":             {change: func(t *testing.T, _ updateBox) { t.Setenv("PATH", t.TempDir()) }, status: packageAddNotPossible, want: "npm was not found"},
 		"no proof":           {change: func(t *testing.T, _ updateBox) { allowProvenance(t, errors.New("no proof")) }, status: packageAddFailed, want: "no proof"},
 		"npm has another":    {change: func(t *testing.T, _ updateBox) { t.Setenv("VERSION", "1.2.4") }, status: packageAddFailed, want: "1.2.4 instead of 1.2.3"},
@@ -126,7 +127,7 @@ func TestPackageAddThatIsRefusedChangesNothing(t *testing.T) {
 		}, status: packageAddNotPossible, want: "is not the published program of v1.2.3"},
 		"a recovery folder without a record": {source: beta, change: func(t *testing.T, b updateBox) {
 			b.write(t, "npm/"+recoveryPrefix+"1/program", "the only copy")
-		}, status: packageAddFailed, want: "is not finished"},
+		}, status: packageAddNotPossible, want: "Somebody has to look at"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			box := newPackageBox(t, tc.source)
@@ -191,8 +192,8 @@ func TestPackageAddInAnotherAgentFolder(t *testing.T) {
 
 // A killed command leaves its record without a claim. The next one puts that in order.
 func TestPackageAddAfterOneThatWasKilled(t *testing.T) {
-	for _, source := range []string{"", "npm:@ygncode/pi-web@beta"} {
-		for _, killedAt := range append(exchangeSteps(source), "committed") {
+	for _, source := range []string{"", "npm:@ygncode/pi-web@beta", "npm:@ygncode/pi-web@1.2.3"} {
+		for _, killedAt := range addSteps(source) {
 			t.Run(killedAt+" "+source, func(t *testing.T) {
 				box := newPackageBox(t, source)
 				update, err := prepareUpdate(t.Context(), box.program, "1.2.3")
@@ -246,8 +247,13 @@ func (u *preparedUpdate) killAt(name string) error {
 
 func TestPackageAddLeavesAnUpdateOfTheRunningPiWebAlone(t *testing.T) {
 	for name, change := range map[string]func(t *testing.T, u *preparedUpdate){
-		"that is being exchanged":    func(*testing.T, *preparedUpdate) {},
-		"that waits for its restart": func(t *testing.T, u *preparedUpdate) { u.release() },
+		"that is being exchanged": func(*testing.T, *preparedUpdate) {},
+		"that waits for its restart": func(t *testing.T, u *preparedUpdate) {
+			if err := os.WriteFile(filepath.Join(u.dir, planName), nil, 0o600); err != nil {
+				t.Fatal(err)
+			}
+			u.release()
+		},
 		"of the same version, watched": func(t *testing.T, u *preparedUpdate) {
 			u.record.From = u.record.To
 			if err := errors.Join(u.record.setPhase(u.dir, phaseCommitted), os.WriteFile(filepath.Join(u.dir, planName), nil, 0o600)); err != nil {
@@ -268,7 +274,7 @@ func TestPackageAddLeavesAnUpdateOfTheRunningPiWebAlone(t *testing.T) {
 			startedFrom = box.program
 			defer func() { startedFrom = before }()
 			files := box.state(t)
-			if status, _, stderr := packageAdd("v1.2.3"); status != packageAddFailed || !strings.Contains(stderr, "is not finished") {
+			if status, _, stderr := packageAdd("v1.2.3"); status != packageAddFailed || !strings.Contains(stderr, "is not finished") && !strings.Contains(stderr, "is going on") {
 				t.Errorf("status %d: %s", status, stderr)
 			}
 			if !maps.Equal(box.state(t), files) {
@@ -350,5 +356,111 @@ func TestPackageAddStatus(t *testing.T) {
 		if got := packageAddStatus(err); got != want {
 			t.Errorf("%v: status %d, want %d", err, got, want)
 		}
+	}
+}
+
+func addSteps(source string) []string {
+	steps := []string{"begin", "package", "package-lock.json", "package.json"}
+	if source != "npm:@ygncode/pi-web@beta" {
+		steps = append(steps, "settings.json")
+	}
+	return append(steps, "program", "committed")
+}
+
+// pi-web is not restarted by "package add", so its next update is the first to find
+// what a killed one left.
+func TestAnUpdateAfterAKilledPackageAdd(t *testing.T) {
+	for _, source := range []string{"", "npm:@ygncode/pi-web@beta"} {
+		for _, killedAt := range addSteps(source) {
+			for _, meanwhile := range []bool{false, true} {
+				t.Run(fmt.Sprintf("%s %s prepared before=%v", killedAt, source, meanwhile), func(t *testing.T) {
+					box := newPackageBox(t, source)
+					add, err := prepareUpdate(t.Context(), box.program, "1.2.3")
+					if err != nil {
+						t.Fatal(err)
+					}
+					box.offers124(t)
+					var update *preparedUpdate
+					if meanwhile {
+						update = box.prepare(t)
+					}
+					if err := add.begin(); err != nil {
+						t.Fatal(err)
+					}
+					if killedAt == "committed" {
+						err = add.commit()
+					} else {
+						err = add.killAt(killedAt)
+					}
+					if err != nil {
+						t.Fatal(err)
+					}
+					add.release()
+					if meanwhile {
+						// It may notice the change and stop. The next one goes through.
+						_ = update.exchange()
+					}
+					if err := installChecked(t.Context(), box.program); err != nil {
+						t.Fatal(err)
+					}
+					if restart, err := recoverExchanges("v1.2.4", 0); restart || err != nil {
+						t.Errorf("the start: restart=%v, %v", restart, err)
+					}
+					after := box.state(t)
+					if programVersion(t.Context(), box.program) != "v1.2.4" || !strings.Contains(after[packageJSON], "1.2.4") ||
+						!strings.Contains(after["settings.json"], "@beta") || len(box.recoveries(t)) != 0 {
+						t.Errorf("after: %v", after)
+					}
+				})
+			}
+		}
+	}
+}
+
+func (b updateBox) offers124(t *testing.T) {
+	t.Helper()
+	t.Setenv("VERSION", "1.2.4")
+	node := filepath.Join(filepath.Dir(b.home), "path", "node")
+	if err := os.WriteFile(node, []byte(strings.ReplaceAll(fakeNode, "1.2.3", "1.2.4")), 0o755); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// A folder that an older pi-web did not put in order before it updated itself.
+func TestGoingBackLeavesTheEntryOfAnotherPackage(t *testing.T) {
+	box := newPackageBox(t, "")
+	add, err := prepareUpdate(t.Context(), box.program, "1.2.3")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := errors.Join(add.begin(), add.killAt("program")); err != nil {
+		t.Fatal(err)
+	}
+	add.release()
+	live := packageFolder(add.npmRoot)
+	if err := errors.Join(os.Rename(live, live+"-old"), os.Mkdir(live, 0o755)); err != nil {
+		t.Fatal(err)
+	}
+	box.write(t, packageJSON, `{"version":"1.2.4"}`)
+	_, _ = recoverExchanges("v1.2.4", 0)
+	if after := box.state(t); !strings.Contains(after["settings.json"], "@beta") || !strings.Contains(after[packageJSON], "1.2.4") {
+		t.Errorf("settings %s, package %s", after["settings.json"], after[packageJSON])
+	}
+}
+
+// Its record comes last, so for a while there is only the folder.
+func TestAFolderThatIsBeingMadeCountsAsAnUpdate(t *testing.T) {
+	box := newPackageBox(t, "")
+	dir := filepath.Join(box.agent, "npm", recoveryPrefix+"new")
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	claim, err := claimFolder(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer claim.Close()
+	if status, _, stderr := packageAdd("v1.2.3"); status != packageAddFailed || !strings.Contains(stderr, "is going on") {
+		t.Errorf("status %d: %s", status, stderr)
 	}
 }

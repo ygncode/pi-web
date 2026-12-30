@@ -42,6 +42,7 @@ type preparedUpdate struct {
 	version string
 	from    string // the version that is installed
 	program string // the installed program, which is replaced
+	wanted  string // see prepareUpdate
 	npmRoot string // where pi has its packages
 	// dir holds everything below. It is in npmRoot, because folders can be
 	// exchanged only on one file system. Neither pi nor npm looks into it.
@@ -123,6 +124,9 @@ func (u *preparedUpdate) exchange() error {
 // "". A version that is wanted is that of the installed program, which must be the
 // published one and stays. It returns nil when everything is installed already.
 func prepareUpdate(ctx context.Context, program, wanted string) (update *preparedUpdate, err error) {
+	if err := settleUpdates(""); err != nil {
+		return nil, err
+	}
 	npmRoot := filepath.Join(agentdir.Path(), "npm")
 	if err := os.MkdirAll(npmRoot, 0o755); err != nil {
 		return nil, err
@@ -136,7 +140,7 @@ func prepareUpdate(ctx context.Context, program, wanted string) (update *prepare
 	if err != nil {
 		return nil, err
 	}
-	u := &preparedUpdate{program: program, npmRoot: npmRoot, dir: dir}
+	u := &preparedUpdate{program: program, npmRoot: npmRoot, dir: dir, wanted: wanted}
 	defer func() {
 		if update == nil {
 			_ = os.RemoveAll(dir)
@@ -153,7 +157,7 @@ func prepareUpdate(ctx context.Context, program, wanted string) (update *prepare
 	if err != nil {
 		return nil, err
 	}
-	newSettings, err := server.WithPiPackage(settings, provenance.Package, installPackage)
+	newSettings, err := server.WithPiPackage(settings, provenance.Package, installPackage, wanted)
 	if err != nil {
 		return nil, err
 	}

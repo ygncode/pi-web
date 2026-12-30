@@ -59,6 +59,8 @@ func runPackageCommand(args []string, version string, stdout, stderr io.Writer) 
 	ctx, cancel := context.WithTimeout(ctx, packageAddLimit)
 	defer cancel()
 
+	before, _ := readIfThere(piSettingsPath())
+	_, pinned := server.WithPiPackage(before, provenance.Package, installPackage, "")
 	added, err := addPackage(ctx, version)
 	if err != nil {
 		fmt.Fprintf(stderr, "Adding the pi package failed: %s\n", strings.TrimSuffix(err.Error(), ": "+errNotPossible.Error()))
@@ -71,6 +73,9 @@ func runPackageCommand(args []string, version string, stdout, stderr io.Writer) 
 	fmt.Fprintf(stdout, "Added the pi package of pi-web %s to %s. It follows new versions.\n"+
 		"pi now has the pi-web skill, pi-web-ctl and pi-web's extension. Running sessions get them with /reload.\n",
 		version, agentdir.Path())
+	if errors.Is(pinned, server.ErrPinned) {
+		fmt.Fprintf(stdout, "Its entry in pi's settings had the version %s and is now %s.\n", strings.TrimPrefix(version, "v"), installPackage)
+	}
 	if _, err := exec.LookPath("python3"); err != nil {
 		fmt.Fprintln(stdout, "pi-web-ctl needs python3, which was not found.")
 	}
@@ -120,12 +125,13 @@ func addPackage(ctx context.Context, version string) (added bool, err error) {
 	if err != nil {
 		return false, err
 	}
-	if _, err := server.WithPiPackage(settings, provenance.Package, installPackage); errors.Is(err, server.ErrPinned) {
+	if _, err := server.WithPiPackage(settings, provenance.Package, installPackage, wanted); errors.Is(err, server.ErrPinned) {
 		return false, notPossible("%v", err)
 	}
-
-	if err := settleUpdates(version); err != nil {
-		return false, err
+	for _, dir := range recoveryFolders() {
+		if needsPerson(dir) {
+			return false, notPossible("an earlier update could not be put in order. Somebody has to look at %s, which has the files from before, and delete it", dir)
+		}
 	}
 	update, err := prepareUpdate(ctx, startedFrom, wanted)
 	if errors.Is(err, errOtherProgram) {
@@ -134,9 +140,7 @@ func addPackage(ctx context.Context, version string) (added bool, err error) {
 	if err != nil || update == nil {
 		return false, err
 	}
-	// Again, after the look at what is installed: an update that was in place by then
-	// can still go back. One that comes later makes the exchange fail.
-	if err := errors.Join(settleUpdates(version), ctx.Err()); err != nil {
+	if err := ctx.Err(); err != nil {
 		_ = os.RemoveAll(update.dir)
 		return false, err
 	}
@@ -167,26 +171,4 @@ func (u *preparedUpdate) takeInstalledProgram(packageRoot string) error {
 	bin := filepath.Dir(u.newProgram())
 	return errors.Join(os.Mkdir(bin, 0o700),
 		os.WriteFile(u.newProgram(), program, 0o755), os.WriteFile(filepath.Join(bin, "pi-web-ctl"), ctl, 0o755))
-}
-
-// settleUpdates finishes or undoes what an earlier "package add" left when it was
-// killed. It fails while there is anything else: an update of the running pi-web can
-// still go back, and only that pi-web or its watcher may do it.
-func settleUpdates(version string) error {
-	for _, dir := range recoveryFolders() {
-		record, err := readRecord(dir)
-		if err != nil || record.From != version || record.To != version ||
-			fileExists(filepath.Join(dir, keptName)) || fileExists(filepath.Join(dir, planName)) {
-			return fmt.Errorf("an update of pi-web is not finished, see %s. Try again after pi-web has restarted", dir)
-		}
-		if record.Phase == phaseCommitted {
-			err = finishOne(dir, version)
-		} else {
-			_, _, err = recoverExchange(dir, version, 0)
-		}
-		if fileExists(dir) {
-			return errors.Join(fmt.Errorf("something else is changing pi's package, see %s", dir), err)
-		}
-	}
-	return nil
 }
