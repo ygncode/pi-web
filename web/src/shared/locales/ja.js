@@ -450,8 +450,8 @@ export default {
   'projectFiles.nameRefused': 'この名前またはパスは「ファイル」では使用できません。',
   'projectFiles.actionUnsupported': 'このファイルシステムは、この操作を安全に実行できません。',
   'projectFiles.actionsOff': 'このマシンでは「ファイル」での編集がオフになっています。',
-  'projectFiles.actionFailed':
-    'ファイル操作の結果を確認できませんでした。もう一度試す前に「ファイル」を再読み込みしてください。',
+  'projectFiles.actionUnconfirmed':
+    '明確な応答が返ってこなかったため、操作が実行されたかどうかは不明です。一覧には現在の状態が表示されています。',
   'projectFiles.finishEntryDraft':
     'この項目の名前を変更または削除する前に、ここにある下書きを保存または破棄してください。',
   'projectFiles.action-create-file': '{path} を作成しました',
@@ -1120,6 +1120,44 @@ export default {
   'greeting.newYear.message': '良い仕事と良い休息に恵まれる一年になりますように。',
   'greeting.dismissHint': '任意のキーを押すか、タップして続行',
 
+  // ── Account, on the piremotecontrol website ──
+  'account.title': 'アカウント',
+  'account.email': 'メールアドレス',
+  'account.signOut': 'サインアウト',
+  'account.devices': 'サインイン中のデバイス',
+  'account.thisDevice': 'このデバイス',
+  'account.lastUsed': '最終使用: {date}',
+  'account.signedIn': 'サインイン: {date}',
+  'account.signOutDevice': '{device} をサインアウト',
+  'account.signOutOthers': '他のすべてのデバイスをサインアウト',
+  'account.signedOut': 'サインアウトしました。',
+  'account.signedOutPartly':
+    'サインアウトしました。そのデバイスで開いたままのページは、停止するまでに10分ほどかかることがあります。',
+  'account.failed': 'うまくいきませんでした。もう一度お試しください。',
+  'account.loadFailed': '読み込めませんでした。',
+  'account.retry': '再試行',
+
+  // ── This pi-web, where the website has Account ──
+  'thisPiWeb.title': 'この pi-web',
+  'thisPiWeb.name': '名前',
+  'thisPiWeb.token': 'アクセストークンが設定されています',
+  'thisPiWeb.tokenHint':
+    'このトークンを持つ人は誰でも、あなたの権限でこのコンピューター上でコマンドを実行できます。トークンを表示するには、pi で次のように入力してください:',
+  'thisPiWeb.noToken': 'アクセストークンが設定されていません',
+  'thisPiWeb.noTokenHint':
+    '設定するまで、pi-web はこのコンピューターでのみ動作します。他のデバイスからは開けません。',
+  'thisPiWeb.setToken': '他のデバイスで使う方法',
+  'thisPiWeb.website': '{website} 用に設定されています',
+  'thisPiWeb.websiteUnusable': 'ウェブサイト用のキーを使用できません',
+  'thisPiWeb.websiteHint':
+    'そのサイトのアカウントを使える人は誰でも、このコンピューター上でコマンドを実行できます。これを終了するには、このコンピューターのターミナルで次を実行してください:',
+  'thisPiWeb.websiteUnusableHint':
+    '理由を確認するには、このコンピューターのターミナルで次を実行してください:',
+  'thisPiWeb.noWebsite': 'ウェブサイト用に設定されていません',
+  'thisPiWeb.noWebsiteHint':
+    'app.piremotecontrol.com を使うと、Tailscale なしで、どのブラウザーからでもこのコンピューターを利用できます。',
+  'thisPiWeb.howToConnect': '接続方法',
+
   // ── Machines ──
   'machines.title': 'マシン',
   'service.intro':
@@ -1145,6 +1183,13 @@ export default {
   'service.terminalNewTitle': 'このウェブサイトは {names} でターミナルを開けます',
   'service.terminalNew':
     'そのマシンであなたのユーザーの権限で動作する本物のシェルです。セッションには記録されず、pi 内で設定した制限は適用されません。入力したパスワードはこのウェブサイトを経由します。これを望まない場合は、そのマシンで下のコマンドを実行してください。pi-web がそのフォルダーにない場合は、そのマシンのログに、コマンドの全文が表示されています。',
+  'service.filesTitle': 'このウェブサイトからファイルを変更できます',
+  'service.files':
+    'ここでは、セッションのフォルダー内のファイルを編集、作成、名前変更、削除できます。操作はお使いのコンピューター上で実行され、削除したファイルは元に戻せません。このウェブサイトの「ファイル」タブからコンピューター上のファイルを変更できないようにするには、そのコンピューターで pi-web を開き、設定 → その他のマシンのオプションで「「ファイル」での編集を許可」をオフにしてください。',
+  'service.filesEditElsewhere':
+    'このウェブサイトからは変更できません。そのコンピューター自体で pi-web を開き、設定 → その他のマシンのオプションに進んでください。',
+  'service.on': 'オン',
+  'service.off': 'オフ',
   'service.namesTitle': '接続されたコンピューターは、互いの名前を確認できます',
   'service.names':
     'pi が「自分のマシンには何がある？」という質問に答えられるように、接続された各コンピューターは、あなたのコンピューターの名前とオンラインかどうかをこのウェブサイトに問い合わせることができます。それ以外の情報は一切取得できず、他のコンピューターを使うこともできません。あなたがこれを確認するまで、名前は一切提供されません。これを望まないコンピューターがある場合は、先にそのコンピューターを削除してください。',

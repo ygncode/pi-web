@@ -75,6 +75,9 @@ func (s *stream) serve(method, path, query string, header http.Header, owner str
 	}()
 	target := &url.URL{Path: path, RawQuery: query}
 	ctx := auth.WithRemoteLine(s.ctx, s.line.enrollment)
+	if s.line.passesFiles {
+		ctx = auth.WithWebsiteFiles(ctx)
+	}
 	if owner != "" {
 		ctx = auth.WithWebsiteTerminal(ctx, owner)
 	}

@@ -1,7 +1,7 @@
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, join, sep } from "node:path";
+import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // The pi package holds this extension and an installer for the pi-web program.
@@ -9,6 +9,82 @@ import { fileURLToPath } from "node:url";
 // without the program, or with an older one.
 
 export const PACKAGE_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
+
+// Both have this extension. pi-remote is for a computer that is used through the
+// piremotecontrol website.
+const PI_WEB = "@ygncode/pi-web";
+const PI_REMOTE = "@ygncode/pi-remote";
+export const PACKAGE_NAMES = [PI_WEB, PI_REMOTE];
+
+/** Which of the two is installed at packageRoot, or null for a source checkout. */
+function installedName(packageRoot: string): string | null {
+  return (
+    PACKAGE_NAMES.find((name) => packageRoot.endsWith(join(sep, "node_modules", ...name.split("/")))) ?? null
+  );
+}
+
+/** What to give `pi install`, so that an update keeps the package it came from. */
+export function packageSource(packageRoot = PACKAGE_ROOT): string {
+  return `npm:${installedName(packageRoot) ?? PI_WEB}@beta`;
+}
+
+export const REPLACED_MESSAGE =
+  `pi has both ${PI_WEB} and ${PI_REMOTE}. pi-web has everything of pi-remote, so only pi-web is used. ` +
+  `Remove the other one: pi remove npm:${PI_REMOTE}`;
+
+interface PackageEntry {
+  source?: string;
+  autoload?: boolean;
+  extensions?: string[];
+}
+
+/** Where pi has the package of an entry in the settings of baseDir. */
+function entryFolder(source: string, baseDir: string): string {
+  const npm = /^npm:\s*(@?[^@]+)/.exec(source);
+  if (npm) return join(baseDir, "npm", "node_modules", ...npm[1].trim().split("/"));
+  if (/^(git:|git@|https?:|ssh:)/.test(source)) {
+    const repository = /([\w.-]+)(?::\d+)?[/:]([\w.-]+)\/([\w.-]+?)(?:\.git)?\/?(?:@[^:]*)?$/.exec(source);
+    return repository ? join(baseDir, "git", ...repository.slice(1)) : "";
+  }
+  return resolve(baseDir, source.replace(/^~(?=\/|$)/, homedir()));
+}
+
+function packageEntries(baseDir: string): PackageEntry[] {
+  try {
+    const settings = readFileSync(join(baseDir, "settings.json"), "utf-8").replace(/^\uFEFF/, "");
+    return JSON.parse(settings).packages.map((entry: string | PackageEntry) =>
+      typeof entry === "string" ? { source: entry } : entry,
+    );
+  } catch {
+    return [];
+  }
+}
+
+/** Whether the user chose which extensions of the package load. */
+const isFiltered = (entry: PackageEntry) => entry?.autoload === false || entry?.extensions !== undefined;
+
+/**
+ * Whether this is pi-remote and pi loads pi-web too, which would run everything here
+ * twice. pi-remote is the one that steps back: older pi-webs do not know it.
+ * Only when it is certain: without both, pi would have nothing of pi-web. So a pi-web that
+ * only a project names, with a filter, given with -e or as a plain file does not count.
+ */
+export function isReplacedByPiWeb(packageRoot = PACKAGE_ROOT, cwd = process.cwd()): boolean {
+  if (installedName(packageRoot) !== PI_REMOTE) return false;
+  const agentDir = process.env["PI_CODING_AGENT_DIR"] || join(homedir(), ".pi", "agent");
+  // A project can turn the user's packages off.
+  const isChangedByProject = packageEntries(join(cwd, ".pi")).some(
+    (entry) => isFiltered(entry) && entry.source?.includes("pi-web"),
+  );
+  return !isChangedByProject && packageEntries(agentDir).some((entry) => {
+    try {
+      const folder = entryFolder(entry.source!.trim(), agentDir);
+      return !isFiltered(entry) && JSON.parse(readFileSync(join(folder, "package.json"), "utf-8")).name === PI_WEB;
+    } catch {
+      return false; // not installed, so pi does not load it either
+    }
+  });
+}
 
 /** Where the package's installer puts the program. */
 export function programPath(): string {
@@ -45,7 +121,7 @@ export async function findProgramGap(
   packageRoot = PACKAGE_ROOT,
 ): Promise<ProgramGap | null> {
   // A source checkout is no package.
-  if (!packageRoot.endsWith(join(sep, "node_modules", "@ygncode", "pi-web"))) return null;
+  if (!installedName(packageRoot)) return null;
   const wanted = packageVersion(packageRoot);
   if (!existsSync(programPath())) {
     // The website's setup command puts it into the agent folder it was run with.
@@ -64,7 +140,7 @@ export function isInstallerDenied(packageRoot: string): boolean {
   const npmProject = join(packageRoot, "..", "..", "..", "package.json");
   const { allowScripts = {} } = JSON.parse(readFileSync(npmProject, "utf-8"));
   return ["", "@*", `@${packageVersion(packageRoot)}`].some(
-    (version) => allowScripts[`@ygncode/pi-web${version}`] === false,
+    (version) => allowScripts[`${installedName(packageRoot)}${version}`] === false,
   );
 }
 

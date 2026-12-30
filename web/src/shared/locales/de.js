@@ -455,8 +455,8 @@ export default {
   'projectFiles.actionUnsupported':
     'Dieses Dateisystem unterstützt die Aktion nicht auf sichere Weise.',
   'projectFiles.actionsOff': 'Das Bearbeiten unter „Dateien“ ist auf diesem Rechner deaktiviert.',
-  'projectFiles.actionFailed':
-    'Die Dateiaktion konnte nicht bestätigt werden. Aktualisiere „Dateien“, bevor du es erneut versuchst.',
+  'projectFiles.actionUnconfirmed':
+    'Es kam keine eindeutige Antwort zurück, daher ist nicht bekannt, ob die Aktion ausgeführt wurde. Die Liste zeigt den aktuellen Stand.',
   'projectFiles.finishEntryDraft':
     'Speichere oder verwirf deine Entwürfe hier, bevor du dieses Element umbenennst oder löschst.',
   'projectFiles.action-create-file': '{path} erstellt',
@@ -1138,6 +1138,43 @@ export default {
   'greeting.newYear.message': 'Wir wünschen dir ein Jahr voller guter Arbeit und guter Erholung.',
   'greeting.dismissHint': 'Drücke eine beliebige Taste oder tippe, um fortzufahren',
 
+  // ── Account, on the piremotecontrol website ──
+  'account.title': 'Konto',
+  'account.email': 'E-Mail',
+  'account.signOut': 'Abmelden',
+  'account.devices': 'Angemeldete Geräte',
+  'account.thisDevice': 'Dieses Gerät',
+  'account.lastUsed': 'Zuletzt verwendet: {date}',
+  'account.signedIn': 'Angemeldet: {date}',
+  'account.signOutDevice': '{device} abmelden',
+  'account.signOutOthers': 'Alle anderen Geräte abmelden',
+  'account.signedOut': 'Abgemeldet.',
+  'account.signedOutPartly':
+    'Abgemeldet. Bei einer dort noch geöffneten Seite kann es etwa 10 Minuten dauern, bis sie nicht mehr funktioniert.',
+  'account.failed': 'Das hat nicht funktioniert. Versuche es erneut.',
+  'account.loadFailed': 'Das konnte nicht geladen werden.',
+  'account.retry': 'Erneut versuchen',
+
+  // ── This pi-web, where the website has Account ──
+  'thisPiWeb.title': 'Dieses pi-web',
+  'thisPiWeb.name': 'Name',
+  'thisPiWeb.token': 'Ein Zugriffstoken ist festgelegt',
+  'thisPiWeb.tokenHint':
+    'Wer es hat, kann auf diesem Computer Befehle mit deinen Rechten ausführen. Um es anzuzeigen, gib dies in pi ein:',
+  'thisPiWeb.noToken': 'Kein Zugriffstoken festgelegt',
+  'thisPiWeb.noTokenHint':
+    'pi-web funktioniert nur auf diesem Computer, bis du eines festlegst. Deine anderen Geräte können es nicht öffnen.',
+  'thisPiWeb.setToken': 'So verwendest du es auf anderen Geräten',
+  'thisPiWeb.website': 'Eingerichtet für {website}',
+  'thisPiWeb.websiteUnusable': 'Der Schlüssel für die Website kann nicht verwendet werden',
+  'thisPiWeb.websiteHint':
+    'Wer das Konto dort verwenden kann, kann auf diesem Computer Befehle ausführen. Um das zu beenden, führe dies hier in einem Terminal aus:',
+  'thisPiWeb.websiteUnusableHint': 'Um den Grund zu sehen, führe dies hier in einem Terminal aus:',
+  'thisPiWeb.noWebsite': 'Nicht für eine Website eingerichtet',
+  'thisPiWeb.noWebsiteHint':
+    'Mit app.piremotecontrol.com kannst du diesen Computer von jedem Browser aus verwenden, ohne Tailscale.',
+  'thisPiWeb.howToConnect': 'So verbindest du es',
+
   // ── Machines ──
   'machines.title': 'Rechner',
   'service.intro':
@@ -1162,6 +1199,13 @@ export default {
   'service.terminalNewTitle': 'Diese Website kann ein Terminal auf {names} öffnen',
   'service.terminalNew':
     'Dort ist es eine echte Shell mit den Rechten deines Benutzers. Keine Sitzung zeichnet sie auf, Grenzen, die in pi gesetzt sind, gelten nicht, und Passwörter, die du dort eingibst, laufen über diese Website. Wenn du das nicht möchtest, führe den Befehl unten dort aus. Ist pi-web nicht in diesem Ordner, zeigt sein Protokoll dort den ganzen Befehl.',
+  'service.filesTitle': 'Dateien können über diese Website geändert werden',
+  'service.files':
+    'Du kannst hier Dateien im Ordner einer Sitzung bearbeiten, erstellen, umbenennen und löschen. Das geschieht auf deinem Computer, und Löschen ist endgültig. Damit der Tab „Dateien“ dieser Website keine Dateien auf einem Computer ändern kann, öffne pi-web auf diesem Computer und schalte „Bearbeiten unter ‚Dateien‘ erlauben“ unter Einstellungen → Weitere Rechneroptionen aus.',
+  'service.filesEditElsewhere':
+    'Diese Website kann das nicht ändern: Öffne pi-web direkt auf diesem Computer und dann Einstellungen → Weitere Rechneroptionen.',
+  'service.on': 'An',
+  'service.off': 'Aus',
   'service.namesTitle': 'Deine verbundenen Computer können gegenseitig ihre Namen sehen',
   'service.names':
     'Damit pi die Frage „Welche Rechner habe ich?“ beantworten kann, darf jeder verbundene Computer diese Website nach den Namen deiner Computer fragen und danach, ob sie online sind. Mehr erfährt er nicht über sie, und er kann sie nicht verwenden. Bevor du dies bestätigst, werden keine Namen herausgegeben. Wenn du das für einen Computer nicht möchtest, entferne diesen Computer zuerst.',

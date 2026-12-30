@@ -41,6 +41,8 @@ The running pi-web notices the change within a few seconds; no restart is needed
 const connectNotice = `Once connected, %s can use pi on this computer: chat, shell commands,
 schedules and files, all with the rights of your user. This is not a sandbox: whoever
 can use your account there can do the same.
+Files in the folder of a session can be edited, created, renamed and deleted there. To
+turn that off for its Files tab: "Allow editing in Files" in the settings of the pi-web here.
 This computer can then see the names of the other computers in that account, and
 whether they are online. After you confirmed a notice there, pi here can also change how
 the website looks: theme, language, fonts and what the chat shows. You can turn that off

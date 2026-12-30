@@ -73,12 +73,27 @@ commands, schedules, files and a terminal. This is not a sandbox. `connect` says
 Only `machines.ForwardedPath` decides which requests are accepted: the same list a hub
 uses, see [the proxy](machines.md#backend), and the terminal [unless it is turned off](#terminals). So `/api/update`, `/api/restart`, machine
 management, previews, push, themes, metrics and debugging are refused. `/api/settings`
-refuses the terminal setting from the website: turning it off ends open terminals. In Files
-the website can only look: saving, creating, renaming and deleting are refused, and the page does not
-offer them (`websiteMayChangeFiles` in `internal/server/project_files.go`). Like the terminal
-switch, this prevents accidents and is no protection from somebody who can chat here. **A path added to
+refuses two settings from the website: the terminal, because turning it off ends open terminals, and the
+Files switch, because it is what keeps the website from changing files. **A path added to
 `forwardedPaths` can be reached from the website too.** Headers go through the hub's
 lists in both directions.
+
+**Files can be changed from the website** with the same checks as here: the Files switch of this
+computer, the revision that was looked at, no sign-in files, and only inside the session's folder.
+Three sides have to fit, and none of them looks at a version:
+
+- The website says `files` in `ready` when it passes on the `If-Match` of a save. Without it this pi-web refuses every change and offers none.
+- The preview has `websiteSaves` when it can be saved through the website. The page there shows Edit only then, because a pi-web before this sends a revision but cannot save.
+- Manage is shown when the machine answers for the entry. Older ones refuse that.
+
+A save whose text arrived only in part is refused. When an answer is lost, the page says that the
+change could not be confirmed and keeps the draft; after a lost rename, delete or create it loads the
+folder again and shows what is there now. Nothing is sent again by itself.
+
+The page says once in each browser that files can be changed there, before it shows Edit or Manage.
+**The Files switch prevents accidents, like the one for the terminal.** It is no protection from
+somebody who has the account or controls the website: chat runs commands as the same user, and one of
+them can change files or turn the switch on again.
 
 The requests run against the same handlers as those of the HTTP server, without a network
 connection. They carry a mark in their context (`auth.WithRemoteLine`) that
@@ -115,7 +130,7 @@ read and change the display settings of the account and the themes that pi made 
 `settings` change the pages from which the messages of the current run came: this pi-web's
 or the website's.
 
-- Each message gets a source from the way it arrived, never from its text: the line (with a hash of address, machine and key), a hub (`X-Pi-Web-Hub`), a page of this pi-web, or unknown: a schedule, the terminal, an older hub, another program. It is saved with a queued message (`chat_queue_source`).
+- Each message gets a source from the way it arrived, never from its text: the line (with a hash of address, machine and key), a hub (`X-Pi-Web-Hub`), a page of this pi-web, or unknown: a schedule, the terminal, an older hub, `pi-web-ctl session send`, another program. It is saved with a queued message (`chat_queue_source`).
 - A run has a source only while all its messages have the same one. A message from an extension, such as a chat bridge, takes it away.
 - `pi-web-ctl` sends its process id. pi-web looks for the pi above it, and the program that pi started must be from the current run. A wrong id could only choose between two places that the same user may change anyway.
 - Unknown is never taken for the website. On a connected computer the command then asks for `--ui this` or `--ui website`. Without a connection there is only this pi-web.
@@ -212,6 +227,7 @@ has `<meta name="pi-web-service" content="1">`, which pi-web's own pages never h
 - A page hidden for a minute gives up its session topics, after 5 minutes the socket. When it is shown again, the session loads what it missed.
 - There is no "this machine": `GET /api/machines` answers `self: null`, and `/` opens the last machine, else the first one online.
 - Settings → Machines is `ServiceMachines.svelte`. Previews and CPU use are not shown. A terminal is offered where the machine allows it; a page hidden for a minute closes its connection.
+- Settings → Account is `AccountSettings.svelte`: the address, the signed-in browsers and signing out. It knows only the shape of the website's `/api/account`, `/api/account/sessions` and `/auth/signout`; a 401 leads to the website's `/signin`. A pi-web without the website shows `ThisPiWebSettings.svelte` in that place, from `/api/this-pi-web`.
 - **A timer must not send a request while nothing runs.** The worker status is asked for when something happens, and every 10 seconds during a run.
 
 ## Tests

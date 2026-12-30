@@ -197,7 +197,7 @@ func TestSelfUpdateNeedsAgreementForWhatRuns(t *testing.T) {
 
 func TestSelfUpdateNamesTerminalsByHash(t *testing.T) {
 	s, srv, _ := startTerminalServer(t, "", true)
-	s.updater = updater.New(oldRelease)
+	s.updater = updater.New(oldRelease, noPackage)
 	own := startShell(t, srv)
 	hash := terminalHash(own.ID)
 	status := s.selfUpdateStatus()

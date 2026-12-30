@@ -39,6 +39,7 @@ const (
 )
 
 type preparedUpdate struct {
+	name    string // of the npm package
 	version string
 	from    string // the version that is installed
 	program string // the installed program, which is replaced
@@ -146,18 +147,19 @@ func prepareUpdate(ctx context.Context, program, wanted string) (update *prepare
 			_ = os.RemoveAll(dir)
 		}
 	}()
-	if u.before, err = u.installed(); err != nil {
-		return nil, err
-	}
-	if u.before.folder != nil && !u.before.folder.IsDir() {
-		return nil, fmt.Errorf("%s is a link, not an installed package; update it the way it was made", packageFolder(npmRoot))
-	}
-	// Now, and again when it counts: no download for what is refused in the end.
 	settings, err := readIfThere(piSettingsPath())
 	if err != nil {
 		return nil, err
 	}
-	newSettings, err := server.WithPiPackage(settings, provenance.Package, installPackage, wanted)
+	u.name = packageNameIn(settings, npmRoot)
+	if u.before, err = u.installed(); err != nil {
+		return nil, err
+	}
+	if u.before.folder != nil && !u.before.folder.IsDir() {
+		return nil, fmt.Errorf("%s is a link, not an installed package; update it the way it was made", packageFolder(npmRoot, u.name))
+	}
+	// Now, and again when it counts: no download for what is refused in the end.
+	newSettings, err := server.WithPiPackage(settings, u.name, packageSource(u.name), wanted)
 	if err != nil {
 		return nil, err
 	}
@@ -175,14 +177,14 @@ func prepareUpdate(ctx context.Context, program, wanted string) (update *prepare
 
 	// The plan names the version and the SHA-512 of the package and of all it
 	// needs. Nothing of them is downloaded or run yet.
-	spec := strings.TrimPrefix(installPackage, "npm:")
+	spec := u.name + packageChannel
 	if wanted != "" {
-		spec = provenance.Package + "@" + wanted
+		spec = u.name + "@" + wanted
 	}
 	if err := u.npm(ctx, "install", spec, "--package-lock-only"); err != nil {
 		return nil, err
 	}
-	version, sha512, err := plannedPackage(u.staged())
+	version, sha512, err := plannedPackage(u.staged(), u.name)
 	if err != nil {
 		return nil, err
 	}
@@ -197,13 +199,13 @@ func prepareUpdate(ctx context.Context, program, wanted string) (update *prepare
 	}
 	isComplete := wanted == "" ||
 		sameContent(settings, newSettings) && fileExists(filepath.Join(filepath.Dir(program), "pi-web-ctl"))
-	if installed == u.version && packageVersion(npmRoot) == version && isComplete {
+	if installed == u.version && packageVersion(npmRoot, u.name) == version && isComplete {
 		return nil, nil
 	}
-	if installScriptDenied(npmRoot, version) {
+	if installScriptDenied(npmRoot, u.name, version) {
 		return nil, fmt.Errorf("%s was not installed: allowScripts in %s denies its installer", u.version, filepath.Join(npmRoot, "package.json"))
 	}
-	if err := checkProvenance(ctx, version, sha512); err != nil {
+	if err := checkProvenance(ctx, u.name, version, sha512); err != nil {
 		return nil, err
 	}
 
@@ -211,8 +213,8 @@ func prepareUpdate(ctx context.Context, program, wanted string) (update *prepare
 	if err := u.npm(ctx, "ci"); err != nil {
 		return nil, err
 	}
-	packageRoot := packageFolder(u.staged())
-	if got := packageVersion(u.staged()); got != version {
+	packageRoot := packageFolder(u.staged(), u.name)
+	if got := packageVersion(u.staged(), u.name); got != version {
 		return nil, fmt.Errorf("npm installed %q instead of %s", got, version)
 	}
 	if _, err := os.Stat(filepath.Join(packageRoot, "checksums.txt")); err != nil {
@@ -267,7 +269,7 @@ func (u *preparedUpdate) installed() (found installedPackage, err error) {
 		return found, err
 	}
 	// The folder counts, not whether its package.json can be read.
-	found.folder, err = os.Lstat(packageFolder(u.npmRoot))
+	found.folder, err = os.Lstat(packageFolder(u.npmRoot, u.name))
 	if errors.Is(err, fs.ErrNotExist) {
 		return found, nil
 	}
@@ -407,7 +409,7 @@ func nodeTool(name string) (path string, env []string) {
 	return filepath.Join(bin, name), []string{"PATH=" + bin + string(os.PathListSeparator) + os.Getenv("PATH")}
 }
 
-func plannedPackage(folder string) (version string, sha512 []byte, err error) {
+func plannedPackage(folder, name string) (version string, sha512 []byte, err error) {
 	var lock struct {
 		Packages map[string]struct {
 			Version   string `json:"version"`
@@ -417,26 +419,26 @@ func plannedPackage(folder string) (version string, sha512 []byte, err error) {
 	if err := readJSON(filepath.Join(folder, "package-lock.json"), &lock); err != nil {
 		return "", nil, fmt.Errorf("npm made no plan: %w", err)
 	}
-	planned := lock.Packages["node_modules/"+provenance.Package]
+	planned := lock.Packages["node_modules/"+name]
 	// Exactly one: with several, npm accepts a package that has any of them.
 	encoded, ok := strings.CutPrefix(planned.Integrity, "sha512-")
 	sha512, err = base64.StdEncoding.DecodeString(encoded)
 	if planned.Version == "" || !ok || err != nil || len(sha512) != 64 {
-		return "", nil, fmt.Errorf("npm gives no SHA-512 for %s", provenance.Package)
+		return "", nil, fmt.Errorf("npm gives no SHA-512 for %s", name)
 	}
 	return planned.Version, sha512, nil
 }
 
-func packageFolder(npmRoot string) string {
-	return filepath.Join(npmRoot, "node_modules", filepath.FromSlash(provenance.Package))
+func packageFolder(npmRoot, name string) string {
+	return filepath.Join(npmRoot, "node_modules", filepath.FromSlash(name))
 }
 
 // packageVersion is "" when the package is not installed.
-func packageVersion(npmRoot string) string {
+func packageVersion(npmRoot, name string) string {
 	var pkg struct {
 		Version string `json:"version"`
 	}
-	_ = readJSON(filepath.Join(packageFolder(npmRoot), "package.json"), &pkg)
+	_ = readJSON(filepath.Join(packageFolder(npmRoot, name), "package.json"), &pkg)
 	return pkg.Version
 }
 

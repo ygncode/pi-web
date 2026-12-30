@@ -451,8 +451,8 @@ export default {
   'projectFiles.actionUnsupported':
     'Sistem fail ini tidak menyokong tindakan tersebut dengan selamat.',
   'projectFiles.actionsOff': 'Penyuntingan dalam Fail dimatikan pada mesin ini.',
-  'projectFiles.actionFailed':
-    'Tidak dapat mengesahkan tindakan fail. Segarkan semula Fail sebelum mencuba lagi.',
+  'projectFiles.actionUnconfirmed':
+    'Tiada jawapan yang jelas diterima, jadi tidak diketahui sama ada tindakan itu telah dilakukan. Senarai menunjukkan apa yang ada di sana sekarang.',
   'projectFiles.finishEntryDraft':
     'Simpan atau buang draf anda di sini sebelum menamakan semula atau memadamkan item ini.',
   'projectFiles.action-create-file': '{path} telah dicipta',
@@ -1121,6 +1121,43 @@ export default {
     'Semoga tahun anda dipenuhi kerja yang baik dan rehat yang secukupnya.',
   'greeting.dismissHint': 'Tekan sebarang kekunci atau ketik untuk meneruskan',
 
+  // ── Account, on the piremotecontrol website ──
+  'account.title': 'Akaun',
+  'account.email': 'E-mel',
+  'account.signOut': 'Log keluar',
+  'account.devices': 'Peranti yang dilog masuk',
+  'account.thisDevice': 'Peranti ini',
+  'account.lastUsed': 'Kali terakhir digunakan {date}',
+  'account.signedIn': 'Dilog masuk {date}',
+  'account.signOutDevice': 'Log keluar {device}',
+  'account.signOutOthers': 'Log keluar semua peranti lain',
+  'account.signedOut': 'Telah dilog keluar.',
+  'account.signedOutPartly':
+    'Telah dilog keluar. Halaman yang masih terbuka di sana mungkin mengambil masa kira-kira 10 minit untuk berhenti.',
+  'account.failed': 'Tindakan itu tidak berjaya. Cuba lagi.',
+  'account.loadFailed': 'Ini tidak dapat dimuatkan.',
+  'account.retry': 'Cuba lagi',
+
+  // ── This pi-web, where the website has Account ──
+  'thisPiWeb.title': 'pi-web ini',
+  'thisPiWeb.name': 'Nama',
+  'thisPiWeb.token': 'Token akses telah ditetapkan',
+  'thisPiWeb.tokenHint':
+    'Sesiapa yang memilikinya boleh menjalankan perintah pada komputer ini dengan hak anda. Untuk melihatnya, taip ini dalam pi:',
+  'thisPiWeb.noToken': 'Tiada token akses ditetapkan',
+  'thisPiWeb.noTokenHint':
+    'pi-web hanya berfungsi pada komputer ini sehingga anda menetapkannya. Peranti anda yang lain tidak boleh membukanya.',
+  'thisPiWeb.setToken': 'Cara menggunakannya pada peranti lain',
+  'thisPiWeb.website': 'Disediakan untuk {website}',
+  'thisPiWeb.websiteUnusable': 'Kunci untuk laman web tidak boleh digunakan',
+  'thisPiWeb.websiteHint':
+    'Sesiapa yang boleh menggunakan akaun di sana boleh menjalankan perintah pada komputer ini. Untuk menamatkannya, jalankan ini dalam terminal di sini:',
+  'thisPiWeb.websiteUnusableHint': 'Untuk melihat sebabnya, jalankan ini dalam terminal di sini:',
+  'thisPiWeb.noWebsite': 'Tidak disediakan untuk laman web',
+  'thisPiWeb.noWebsiteHint':
+    'Dengan app.piremotecontrol.com, anda boleh menggunakan komputer ini dari mana-mana pelayar, tanpa Tailscale.',
+  'thisPiWeb.howToConnect': 'Cara menyambungkannya',
+
   // ── Machines ──
   'machines.title': 'Mesin',
   'service.intro':
@@ -1145,6 +1182,13 @@ export default {
   'service.terminalNewTitle': 'Laman web ini boleh membuka terminal pada {names}',
   'service.terminalNew':
     'Ia ialah shell sebenar dengan hak pengguna anda di sana. Tiada sesi merekodkannya, had yang ditetapkan dalam pi tidak terpakai, dan kata laluan yang anda taip di dalamnya melalui laman web ini. Jika anda tidak mahu ini, jalankan arahan di bawah di sana. Jika pi-web tiada dalam folder itu, lognya di sana menunjukkan arahan penuh.',
+  'service.filesTitle': 'Fail boleh diubah dari laman web ini',
+  'service.files':
+    'Anda boleh menyunting, mencipta, menamakan semula dan memadamkan fail dalam folder sesi di sini. Ini berlaku pada komputer anda, dan pemadaman adalah kekal. Untuk menghalang tab Fail di laman web ini daripada mengubah fail pada sesebuah komputer, buka pi-web pada komputer itu dan matikan “Benarkan pengeditan dalam Fail” di Tetapan → Pilihan mesin lain.',
+  'service.filesEditElsewhere':
+    'Laman web ini tidak boleh mengubahnya: buka pi-web pada komputer itu sendiri, kemudian Tetapan → Pilihan mesin lain.',
+  'service.on': 'Hidup',
+  'service.off': 'Mati',
   'service.namesTitle': 'Komputer anda yang disambungkan boleh melihat nama satu sama lain',
   'service.names':
     'Supaya pi boleh menjawab “mesin apa yang saya ada?”, setiap komputer yang disambungkan boleh meminta daripada laman web ini nama komputer-komputer anda dan sama ada ia dalam talian. Ia tidak mendapat apa-apa lagi tentang komputer-komputer itu dan tidak boleh menggunakannya. Sebelum anda mengesahkan ini, tiada nama diberikan. Jika anda tidak mahu ini untuk sesebuah komputer, alih keluar komputer itu dahulu.',

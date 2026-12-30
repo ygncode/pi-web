@@ -31,8 +31,6 @@ func (s *Server) messageSource(r *http.Request) string {
 		return auth.RemoteEnrollment(r.Context())
 	case r.Header.Get(machines.HubHeader) != "":
 		return sourceHub
-	case s.fromLocalCLI(r):
-		return s.callerSource(r)
 	case s.auth.FromOwnPage(r):
 		return sourceThisPage
 	}

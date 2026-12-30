@@ -447,8 +447,8 @@ export default {
   'projectFiles.nameRefused': 'Tên hoặc đường dẫn này không được phép trong Tệp.',
   'projectFiles.actionUnsupported': 'Hệ thống tệp này không hỗ trợ thao tác một cách an toàn.',
   'projectFiles.actionsOff': 'Tính năng chỉnh sửa trong Tệp đang tắt trên máy này.',
-  'projectFiles.actionFailed':
-    'Không thể xác nhận thao tác với tệp. Hãy làm mới Tệp trước khi thử lại.',
+  'projectFiles.actionUnconfirmed':
+    'Không nhận được phản hồi rõ ràng nên không biết thao tác đó đã được thực hiện hay chưa. Danh sách hiển thị những gì hiện có.',
   'projectFiles.finishEntryDraft':
     'Hãy lưu hoặc hủy các bản nháp của bạn tại đây trước khi đổi tên hoặc xóa mục này.',
   'projectFiles.action-create-file': 'Đã tạo {path}',
@@ -1110,6 +1110,43 @@ export default {
   'greeting.newYear.message': 'Chúc bạn một năm làm việc hiệu quả và nghỉ ngơi thật thoải mái.',
   'greeting.dismissHint': 'Nhấn phím bất kỳ hoặc chạm để tiếp tục',
 
+  // ── Account, on the piremotecontrol website ──
+  'account.title': 'Tài khoản',
+  'account.email': 'Email',
+  'account.signOut': 'Đăng xuất',
+  'account.devices': 'Thiết bị đã đăng nhập',
+  'account.thisDevice': 'Thiết bị này',
+  'account.lastUsed': 'Dùng lần cuối {date}',
+  'account.signedIn': 'Đăng nhập {date}',
+  'account.signOutDevice': 'Đăng xuất {device}',
+  'account.signOutOthers': 'Đăng xuất tất cả thiết bị khác',
+  'account.signedOut': 'Đã đăng xuất.',
+  'account.signedOutPartly':
+    'Đã đăng xuất. Trang vẫn đang mở ở đó có thể mất khoảng 10 phút để dừng.',
+  'account.failed': 'Không thực hiện được. Hãy thử lại.',
+  'account.loadFailed': 'Không thể tải nội dung này.',
+  'account.retry': 'Thử lại',
+
+  // ── This pi-web, where the website has Account ──
+  'thisPiWeb.title': 'pi-web này',
+  'thisPiWeb.name': 'Tên',
+  'thisPiWeb.token': 'Đã đặt token truy cập',
+  'thisPiWeb.tokenHint':
+    'Bất kỳ ai có token này đều có thể chạy lệnh trên máy tính này với quyền của bạn. Để xem token, hãy nhập lệnh này trong pi:',
+  'thisPiWeb.noToken': 'Chưa đặt token truy cập',
+  'thisPiWeb.noTokenHint':
+    'pi-web chỉ hoạt động trên máy tính này cho đến khi bạn đặt token. Các thiết bị khác của bạn không thể mở pi-web.',
+  'thisPiWeb.setToken': 'Cách sử dụng trên thiết bị khác',
+  'thisPiWeb.website': 'Đã thiết lập cho {website}',
+  'thisPiWeb.websiteUnusable': 'Không thể sử dụng khóa dành cho trang web',
+  'thisPiWeb.websiteHint':
+    'Bất kỳ ai dùng được tài khoản ở đó đều có thể chạy lệnh trên máy tính này. Để chấm dứt điều này, hãy chạy lệnh sau trong terminal tại đây:',
+  'thisPiWeb.websiteUnusableHint': 'Để xem lý do, hãy chạy lệnh sau trong terminal tại đây:',
+  'thisPiWeb.noWebsite': 'Chưa thiết lập cho trang web nào',
+  'thisPiWeb.noWebsiteHint':
+    'Với app.piremotecontrol.com, bạn có thể sử dụng máy tính này từ bất kỳ trình duyệt nào mà không cần Tailscale.',
+  'thisPiWeb.howToConnect': 'Cách kết nối',
+
   // ── Machines ──
   'machines.title': 'Máy',
   'service.intro':
@@ -1134,6 +1171,13 @@ export default {
   'service.terminalNewTitle': 'Trang web này có thể mở terminal trên {names}',
   'service.terminalNew':
     'Đây là một shell thật với quyền của người dùng của bạn trên máy đó. Không phiên nào ghi lại nội dung này, các giới hạn đặt trong pi không áp dụng, và mật khẩu bạn nhập vào đó đi qua trang web này. Nếu bạn không muốn điều này, hãy chạy lệnh bên dưới trên máy đó. Nếu pi-web không nằm trong thư mục đó, nhật ký của pi-web trên máy đó sẽ hiển thị toàn bộ lệnh.',
+  'service.filesTitle': 'Có thể thay đổi tệp từ trang web này',
+  'service.files':
+    'Tại đây, bạn có thể chỉnh sửa, tạo, đổi tên và xóa tệp trong thư mục của một phiên. Việc đó diễn ra trên máy tính của bạn, và thao tác xóa là vĩnh viễn. Để thẻ Tệp của trang web này không thay đổi tệp trên một máy tính, hãy mở pi-web trên máy tính đó và tắt “Cho phép chỉnh sửa trong Tệp” trong Cài đặt → Tùy chọn khác của máy.',
+  'service.filesEditElsewhere':
+    'Trang web này không thể thay đổi tùy chọn đó: hãy mở pi-web trên chính máy tính đó, rồi vào Cài đặt → Tùy chọn khác của máy.',
+  'service.on': 'Bật',
+  'service.off': 'Tắt',
   'service.namesTitle': 'Các máy tính đã kết nối của bạn có thể thấy tên của nhau',
   'service.names':
     'Để pi có thể trả lời câu hỏi “tôi có những máy nào?”, mỗi máy tính đã kết nối có thể hỏi trang web này tên các máy tính của bạn và chúng có đang trực tuyến hay không. Máy đó không nhận được thông tin nào khác về chúng và không thể sử dụng chúng. Trước khi bạn xác nhận điều này, không có tên nào được cung cấp. Nếu bạn không muốn điều này với một máy tính nào đó, hãy xóa máy tính đó trước.',

@@ -1,8 +1,10 @@
 package server
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
+	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -62,6 +64,54 @@ func TestMessageSourceIsTheWayItArrived(t *testing.T) {
 		if got := s.messageSource(tc.change(r)); got != tc.want {
 			t.Errorf("%s: %q, want %q", tc.name, got, tc.want)
 		}
+	}
+}
+
+// The source has to reach pi with the message, sent at once or from the queue.
+func TestTheSourceGoesToPiWithTheMessage(t *testing.T) {
+	const line = "website:x"
+	t.Run("sent at once", func(t *testing.T) {
+		fake := &fakeSender{sendCh: make(chan struct{}, 1)}
+		s, _, id := newDrainerServer(t, fake)
+		s.auth = auth.New("")
+		var form bytes.Buffer
+		fields := multipart.NewWriter(&form)
+		_ = fields.WriteField("message", "hi")
+		_ = fields.Close()
+		r := httptest.NewRequest(http.MethodPost, "/api/chat?id="+id, &form)
+		r.Header.Set("Content-Type", fields.FormDataContentType())
+		w := httptest.NewRecorder()
+		s.handleChat(w, r.WithContext(auth.WithRemoteLine(r.Context(), line)))
+		if w.Code >= 300 {
+			t.Fatalf("%d %s", w.Code, w.Body)
+		}
+		wantSource(t, fake, line)
+	})
+	t.Run("from the queue", func(t *testing.T) {
+		fake := &fakeSender{sendCh: make(chan struct{}, 1)}
+		s, d, id := newDrainerServer(t, fake)
+		s.auth = auth.New("")
+		r := httptest.NewRequest(http.MethodPost, "/api/chat/queue?id="+id, strings.NewReader(`{"message":"hi"}`))
+		r.Header.Set("Content-Type", "application/json")
+		w := httptest.NewRecorder()
+		s.handleChatQueue(w, r.WithContext(auth.WithRemoteLine(r.Context(), line)))
+		if w.Code >= 300 {
+			t.Fatalf("%d %s", w.Code, w.Body)
+		}
+		d.drainSession(id)
+		wantSource(t, fake, line)
+	})
+}
+
+func wantSource(t *testing.T, fake *fakeSender, want string) {
+	t.Helper()
+	select {
+	case <-fake.sendCh:
+	case <-time.After(5 * time.Second):
+		t.Fatal("pi got no message")
+	}
+	if _, _, request := fake.sentInfo(); request.Source != want {
+		t.Fatalf("source %q, want %q", request.Source, want)
 	}
 }
 

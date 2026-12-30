@@ -53,7 +53,9 @@ type frame struct {
 	Push       bool   `json:"push,omitempty"`
 	// Terminal: whether the website may open terminals here, also in state.
 	// Terminals: who has some running, so that the website can say who signed out.
-	Terminal  *bool    `json:"terminal,omitempty"`
+	Terminal *bool `json:"terminal,omitempty"`
+	// Files, in ready: the website passes on the If-Match of a file that is saved.
+	Files     bool     `json:"files,omitempty"`
 	Terminals []string `json:"terminals,omitempty"`
 	// Update: which form of /api/self-update this pi-web knows, in hello.
 	Update int `json:"update,omitempty"`

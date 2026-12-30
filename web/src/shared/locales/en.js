@@ -443,8 +443,8 @@ export default {
   'projectFiles.nameRefused': 'This name or path is not allowed in Files.',
   'projectFiles.actionUnsupported': 'This filesystem does not support the action safely.',
   'projectFiles.actionsOff': 'Editing in Files is off on this machine.',
-  'projectFiles.actionFailed':
-    'Could not confirm the file action. Refresh Files before trying again.',
+  'projectFiles.actionUnconfirmed':
+    'No clear answer came back, so it is not known whether that was done. The list shows what is there now.',
   'projectFiles.finishEntryDraft':
     'Save or discard your drafts here before renaming or deleting this item.',
   'projectFiles.action-create-file': 'Created {path}',
@@ -1099,6 +1099,43 @@ export default {
   'greeting.newYear.message': 'Wishing you a year of good work and good rest.',
   'greeting.dismissHint': 'Press any key or tap to continue',
 
+  // ── Account, on the piremotecontrol website ──
+  'account.title': 'Account',
+  'account.email': 'Email',
+  'account.signOut': 'Sign out',
+  'account.devices': 'Signed-in devices',
+  'account.thisDevice': 'This device',
+  'account.lastUsed': 'Last used {date}',
+  'account.signedIn': 'Signed in {date}',
+  'account.signOutDevice': 'Sign out {device}',
+  'account.signOutOthers': 'Sign out all other devices',
+  'account.signedOut': 'Signed out.',
+  'account.signedOutPartly':
+    'Signed out. A page still open there can take about 10 minutes to stop.',
+  'account.failed': 'That did not work. Try again.',
+  'account.loadFailed': 'This could not be loaded.',
+  'account.retry': 'Try again',
+
+  // ── This pi-web, where the website has Account ──
+  'thisPiWeb.title': 'This pi-web',
+  'thisPiWeb.name': 'Name',
+  'thisPiWeb.token': 'An access token is set',
+  'thisPiWeb.tokenHint':
+    'Whoever has it can run commands on this computer with your rights. To see it, type this in pi:',
+  'thisPiWeb.noToken': 'No access token is set',
+  'thisPiWeb.noTokenHint':
+    'pi-web works only on this computer until you set one. Your other devices cannot open it.',
+  'thisPiWeb.setToken': 'How to use it on other devices',
+  'thisPiWeb.website': 'Set up for {website}',
+  'thisPiWeb.websiteUnusable': 'The key for the website cannot be used',
+  'thisPiWeb.websiteHint':
+    'Whoever can use the account there can run commands on this computer. To end this, run this in a terminal here:',
+  'thisPiWeb.websiteUnusableHint': 'To see why, run this in a terminal here:',
+  'thisPiWeb.noWebsite': 'Not set up for a website',
+  'thisPiWeb.noWebsiteHint':
+    'With app.piremotecontrol.com you can use this computer from any browser, without Tailscale.',
+  'thisPiWeb.howToConnect': 'How to connect it',
+
   // ── Machines ──
   'machines.title': 'Machines',
   'service.intro':
@@ -1123,6 +1160,13 @@ export default {
   'service.terminalNewTitle': 'This website can open a terminal on {names}',
   'service.terminalNew':
     'It is a real shell with the rights of your user there. No session records it, limits set inside pi do not apply, and passwords you type into it pass through this website. If you do not want this, run the command below there. If pi-web is not in that folder, its log there shows the whole command.',
+  'service.filesTitle': 'Files can be changed from this website',
+  'service.files':
+    'You can edit, create, rename and delete files in the folder of a session here. That happens on your computer, and deleting is permanent. To keep this website’s Files tab from changing files on a computer, open pi-web on that computer and turn off “Allow editing in Files” in Settings → Other machine options.',
+  'service.filesEditElsewhere':
+    'This website cannot change it: open pi-web on that computer itself, then Settings → Other machine options.',
+  'service.on': 'On',
+  'service.off': 'Off',
   'service.namesTitle': 'Your connected computers can see each other’s names',
   'service.names':
     'So that pi can answer “which machines do I have?”, each connected computer may ask this website for the names of your computers and whether they are online. It gets nothing else about them and cannot use them. Before you confirm this, no names are given out. If you do not want it for a computer, remove that computer first.',
