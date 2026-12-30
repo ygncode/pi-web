@@ -175,7 +175,10 @@ describe('chat composer runner', () => {
     await new Promise((r) => setTimeout(r, 0));
     await new Promise((r) => setTimeout(r, 0));
 
-    expect(cancelChat).toHaveBeenCalledWith('s1', { signal: expect.any(AbortSignal) });
+    expect(cancelChat).toHaveBeenCalledWith('s1', {
+      signal: expect.any(AbortSignal),
+      unanswered: [],
+    });
     expect(getWorkerStatus.mock.calls.length).toBeGreaterThan(beforeCancel);
   });
 

@@ -453,6 +453,35 @@ describe('sends one after the other', () => {
     expect(queued.request).toHaveBeenCalled();
     expect(held.request).not.toHaveBeenCalled();
   });
+
+  it('are named by Stop when they have left without an answer', async () => {
+    const store = await openWindow();
+    const sent = answerable();
+    const result = store.sendInTurn(owner, sent.request);
+    // A status from before the click can still arrive now.
+    expect(store.hasUnansweredSends(owner)).toBe(true);
+    await settle();
+    expect(store.hasUnansweredSends(owner)).toBe(true);
+    expect(store.holdBackSends(owner)).toEqual([sent.request.mock.calls[0][0]]);
+    sent.answer('answered');
+    await result;
+    expect(store.hasUnansweredSends(owner)).toBe(false);
+    expect(store.holdBackSends(owner)).toEqual([]);
+  });
+
+  it.each([
+    ['the server has it', (id) => [id], false],
+    ['the server does not have it yet', () => [], true],
+    ['an older server cannot say', () => undefined, false],
+  ])('without an answer: %s', async (_, arrivedOf, isUnanswered) => {
+    const store = await openWindow();
+    const sent = answerable();
+    void store.sendInTurn(owner, sent.request);
+    await settle();
+    const [id] = store.unansweredSends(owner);
+    store.noteArrivedSends(owner, [id], arrivedOf(id));
+    expect(store.hasUnansweredSends(owner)).toBe(isUnanswered);
+  });
 });
 
 describe('a message that failed without an answer', () => {
