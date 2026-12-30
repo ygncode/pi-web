@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/sigstore/sigstore-go/pkg/fulcio/certificate"
 	"github.com/sigstore/sigstore-go/pkg/root"
 )
 
@@ -47,7 +48,7 @@ func TestCheck(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			sum, _ := hex.DecodeString(tc.digest)
-			err := check(tc.answer, trusted, tc.version, sum)
+			err := check(tc.answer, trusted, repositorySource, tc.version, sum)
 			if tc.wantErr == "" {
 				if err != nil {
 					t.Fatal(err)
@@ -58,6 +59,27 @@ func TestCheck(t *testing.T) {
 				t.Fatalf("err = %v, want %q", err, tc.wantErr)
 			}
 		})
+	}
+}
+
+// Somebody who takes over the name of the repository or its owner has another number.
+func TestCheckKnowsTheRepositoryByItsNumber(t *testing.T) {
+	trusted, err := root.NewTrustedRootFromPath("testdata/trusted_root.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	answer, err := os.ReadFile("testdata/beta53.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	sum, _ := hex.DecodeString(digest)
+	repository, owner := repositorySource, repositorySource
+	repository.SourceRepositoryIdentifier = "1"
+	owner.SourceRepositoryOwnerIdentifier = "1"
+	for name, source := range map[string]certificate.Extensions{"repository": repository, "owner": owner} {
+		if err := check(answer, trusted, source, version, sum); err == nil || !strings.Contains(err.Error(), "certificate identity") {
+			t.Errorf("another %s: %v", name, err)
+		}
 	}
 }
 

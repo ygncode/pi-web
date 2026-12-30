@@ -29,11 +29,20 @@ const (
 	repository = "https://github.com/ygncode/pi-web"
 	workflow   = repository + "/.github/workflows/release.yml"
 	issuer     = "https://token.actions.githubusercontent.com"
+	// GitHub's numbers of the repository and its owner. They stay when either is
+	// renamed, and differ for somebody who takes the old name.
+	repositoryID = "1230966999"
+	ownerID      = "43512629"
 
 	attestationsURL = "https://registry.npmjs.org/-/npm/v1/attestations/"
 	predicateType   = "https://slsa.dev/provenance/v1"
 	maxAnswer       = 4 << 20
 )
+
+var repositorySource = certificate.Extensions{
+	SourceRepositoryURI: repository, SourceRepositoryIdentifier: repositoryID,
+	SourceRepositoryOwnerIdentifier: ownerID,
+}
 
 // Check fails unless the package of this version, with this SHA-512, was built
 // from its tag by the release workflow. It asks npm and Sigstore.
@@ -47,13 +56,13 @@ func Check(ctx context.Context, version string, sha512 []byte) error {
 	if err != nil {
 		return fmt.Errorf("the keys to check the package with could not be loaded from Sigstore: %w", err)
 	}
-	if err := check(answer, trusted, version, sha512); err != nil {
+	if err := check(answer, trusted, repositorySource, version, sha512); err != nil {
 		return fmt.Errorf("%s %s is not proven to be built by %s: %w", Package, version, repository, err)
 	}
 	return nil
 }
 
-func check(answer []byte, trusted root.TrustedMaterial, version string, sha512 []byte) error {
+func check(answer []byte, trusted root.TrustedMaterial, source certificate.Extensions, version string, sha512 []byte) error {
 	var published struct {
 		Attestations []struct {
 			PredicateType string          `json:"predicateType"`
@@ -77,9 +86,8 @@ func check(answer []byte, trusted root.TrustedMaterial, version string, sha512 [
 	if err != nil {
 		return err
 	}
-	identity, err := verify.NewCertificateIdentity(san, issuedBy, certificate.Extensions{
-		SourceRepositoryURI: repository, SourceRepositoryRef: tag,
-	})
+	source.SourceRepositoryRef = tag
+	identity, err := verify.NewCertificateIdentity(san, issuedBy, source)
 	if err != nil {
 		return err
 	}

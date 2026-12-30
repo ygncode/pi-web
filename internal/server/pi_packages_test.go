@@ -1,60 +1,71 @@
 package server
 
 import (
-	"os"
-	"path/filepath"
+	"encoding/json"
+	"reflect"
+	"strings"
 	"testing"
 )
 
-func TestPiPackageSource(t *testing.T) {
+func TestWithPiPackage(t *testing.T) {
 	const name, beta = "@ygncode/pi-web", "npm:@ygncode/pi-web@beta"
-	for title, tc := range map[string]struct{ before, previous, set, after string }{
+	const added = "{\n  \"packages\": [\n    \"npm:@ygncode/pi-web@beta\"\n  ]\n}\n"
+	for title, tc := range map[string]struct{ before, after string }{
 		"a pinned entry follows the channel": {
 			`{"theme":"a<b","packages":["../x","npm:@ygncode/pi-web@0.0.1-beta.52","npm:other"],"last":1}`,
-			"npm:@ygncode/pi-web@0.0.1-beta.52", beta,
 			"{\n  \"theme\": \"a<b\",\n  \"packages\": [\n    \"../x\",\n    \"npm:@ygncode/pi-web@beta\",\n    \"npm:other\"\n  ],\n  \"last\": 1\n}\n",
 		},
 		"filters of the user stay": {
-			`{"packages":[{"source":"npm:@ygncode/pi-web","extensions":["!x"]}]}`, "npm:@ygncode/pi-web", beta,
+			`{"packages":[{"source":"npm:@ygncode/pi-web","extensions":["!x"]}]}`,
 			"{\n  \"packages\": [\n    {\n      \"source\": \"npm:@ygncode/pi-web@beta\",\n      \"extensions\": [\n        \"!x\"\n      ]\n    }\n  ]\n}\n",
 		},
-		"no entry":            {`{}`, "", beta, "{\n  \"packages\": [\n    \"npm:@ygncode/pi-web@beta\"\n  ]\n}\n"},
-		"no file":             {"", "", beta, "{\n  \"packages\": [\n    \"npm:@ygncode/pi-web@beta\"\n  ]\n}\n"},
-		"removed":             {`{"packages":["npm:@ygncode/pi-web@beta"]}`, beta, "", "{\n  \"packages\": []\n}\n"},
-		"already right":       {`{"packages":["npm:@ygncode/pi-web@beta"]}`, beta, beta, `{"packages":["npm:@ygncode/pi-web@beta"]}`},
-		"another one is left": {`{"packages":["npm:@ygncode/pi-web-x@1"]}`, "", "", `{"packages":["npm:@ygncode/pi-web-x@1"]}`},
+		"no entry":      {`{}`, added},
+		"no file":       {"", added},
+		"already right": {`{"packages":["npm:@ygncode/pi-web@beta"]}`, `{"packages":["npm:@ygncode/pi-web@beta"]}`},
+		"another package": {
+			`{"packages":["npm:@ygncode/pi-web-x@1"]}`,
+			"{\n  \"packages\": [\n    \"npm:@ygncode/pi-web-x@1\",\n    \"npm:@ygncode/pi-web@beta\"\n  ]\n}\n",
+		},
+		"broken":     {`{"packages":`, ""},
+		"not a list": {`{"packages":"x"}`, ""},
 	} {
-		t.Run(title, func(t *testing.T) {
-			path := filepath.Join(t.TempDir(), "settings.json")
-			if tc.before != "" {
-				if err := os.WriteFile(path, []byte(tc.before), 0o600); err != nil {
-					t.Fatal(err)
-				}
-			}
-			if got, err := PiPackageSource(path, name); err != nil || got != tc.previous {
-				t.Fatalf("source = %q, %v; want %q", got, err, tc.previous)
-			}
-			if err := SetPiPackageSource(path, name, tc.set); err != nil {
-				t.Fatal(err)
-			}
-			if got, _ := os.ReadFile(path); string(got) != tc.after {
-				t.Errorf("file is\n%s\nwant\n%s", got, tc.after)
-			}
-		})
+		got, err := WithPiPackage([]byte(tc.before), name, beta)
+		if string(got) != tc.after || (err != nil) != (tc.after == "") {
+			t.Errorf("%s: %v\n%s\nwant\n%s", title, err, got, tc.after)
+		}
 	}
 }
 
-func TestPiPackageSourceLeavesABrokenFileAlone(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "settings.json")
-	for _, content := range []string{`{"packages":`, `{"packages":"x"}`} {
-		if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
-			t.Fatal(err)
+func TestWithNpmPackage(t *testing.T) {
+	const staged = `{"packages":{"":{"dependencies":{"a":"b"}},"node_modules/@y/w":{"version":"2.0.0"},"node_modules/@y/w/node_modules/q":{"version":"9.0.0"}}}`
+	manifest, lock, err := WithNpmPackage(
+		[]byte(`{"name":"pi-extensions","allowScripts":{"x":true},"dependencies":{"other":"^1.0.0","@y/w":"^1.0.0"}}`),
+		[]byte(`{"lockfileVersion":3,"packages":{"":{"dependencies":{"other":"^1.0.0","@y/w":"^1.0.0"}},"node_modules/@y/w":{"version":"1.0.0"},"node_modules/@y/w/node_modules/gone":{},"node_modules/@y/w2":{"version":"5.0.0"},"node_modules/other":{"version":"1.0.0"}}}`),
+		[]byte(staged), "@y/w")
+	if err != nil {
+		t.Fatal(err)
+	}
+	same := func(got []byte, want string) {
+		t.Helper()
+		var a, b any
+		if json.Unmarshal(got, &a) != nil || json.Unmarshal([]byte(want), &b) != nil || !reflect.DeepEqual(a, b) {
+			t.Errorf("got %s\nwant %s", got, want)
 		}
-		if err := SetPiPackageSource(path, "@ygncode/pi-web", "npm:@ygncode/pi-web@beta"); err == nil {
-			t.Errorf("%s: no error", content)
-		}
-		if got, _ := os.ReadFile(path); string(got) != content {
-			t.Errorf("the file was changed to %s", got)
+	}
+	same(manifest, `{"name":"pi-extensions","allowScripts":{"x":true},"dependencies":{"other":"^1.0.0","@y/w":"^2.0.0"}}`)
+	same(lock, `{"lockfileVersion":3,"packages":{"":{"dependencies":{"other":"^1.0.0","@y/w":"^2.0.0"}},"node_modules/@y/w":{"version":"2.0.0"},"node_modules/@y/w/node_modules/q":{"version":"9.0.0"},"node_modules/@y/w2":{"version":"5.0.0"},"node_modules/other":{"version":"1.0.0"}}}`)
+
+	if _, lock, err := WithNpmPackage([]byte(`{}`), nil, []byte(staged), "@y/w"); err != nil || lock != nil {
+		t.Errorf("a user without a lock got %s, %v", lock, err)
+	}
+	for why, tc := range map[string][3]string{
+		"outside":      {`{}`, `{"packages":{}}`, strings.Replace(staged, "/w/node_modules/q", "/q", 1)},
+		"old npm":      {`{}`, `{"dependencies":{}}`, staged},
+		"not in the":   {`{}`, `{"packages":{}}`, `{"packages":{}}`},
+		"package.json": {`{`, `{"packages":{}}`, staged},
+	} {
+		if _, _, err := WithNpmPackage([]byte(tc[0]), []byte(tc[1]), []byte(tc[2]), "@y/w"); err == nil || !strings.Contains(err.Error(), why) {
+			t.Errorf("err = %v, want %q", err, why)
 		}
 	}
 }

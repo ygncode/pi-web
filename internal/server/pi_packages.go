@@ -5,76 +5,51 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"os"
 	"slices"
 	"strings"
 )
 
-// PiPackageSource returns the entry of an npm package in pi's settings, such as
-// "npm:@ygncode/pi-web@beta", or "" when pi does not have the package.
-func PiPackageSource(settingsPath, name string) (string, error) {
-	return changePiPackage(settingsPath, name, nil)
-}
+// LockPiSettings holds pi's own lock of its settings.json: pi neither reads nor
+// writes the file until unlock. Hold it only for moments, pi waits 200 ms.
+func LockPiSettings(path string) (unlock func(), err error) { return lockPiFile(path) }
 
-// SetPiPackageSource changes that entry as `pi install` does, and keeps what
-// else the user set for the package. It adds a missing one; "" removes it.
-func SetPiPackageSource(settingsPath, name, source string) error {
-	_, err := changePiPackage(settingsPath, name, &source)
-	return err
-}
-
-func changePiPackage(path, name string, source *string) (previous string, err error) {
-	unlock, err := lockPiFile(path)
+// WithPiPackage returns pi's settings with source, such as
+// "npm:@ygncode/pi-web@beta", as the entry of the npm package name. As
+// `pi install` does, it keeps what else the user set for the package.
+func WithPiPackage(settings []byte, name, source string) ([]byte, error) {
+	root, err := parseOrEmpty(settings)
 	if err != nil {
-		return "", err
-	}
-	defer unlock()
-
-	settings := newOrderedJSON()
-	data, err := os.ReadFile(path)
-	if err != nil && !errors.Is(err, os.ErrNotExist) {
-		return "", err
-	}
-	if len(data) > 0 {
-		if settings, err = parseOrderedJSON(bytes.TrimPrefix(data, []byte("\xef\xbb\xbf"))); err != nil {
-			return "", fmt.Errorf("%s is %w: %v", path, errPiSettingsInvalid, err)
-		}
+		return nil, fmt.Errorf("pi's settings are %w: %v", errPiSettingsInvalid, err)
 	}
 	var entries []json.RawMessage
-	if raw, ok := settings.values["packages"]; ok {
+	if raw, ok := root.values["packages"]; ok {
 		if err := json.Unmarshal(raw, &entries); err != nil {
-			return "", fmt.Errorf("packages in %s is not a list: %w", path, err)
+			return nil, fmt.Errorf("packages in pi's settings is not a list: %w", err)
 		}
 	}
 	at := slices.IndexFunc(entries, func(entry json.RawMessage) bool {
-		previous = piPackageEntrySource(entry)
-		return previous == "npm:"+name || strings.HasPrefix(previous, "npm:"+name+"@")
+		found := piPackageSource(entry)
+		return found == "npm:"+name || strings.HasPrefix(found, "npm:"+name+"@")
 	})
-	if at < 0 {
-		previous = ""
-	}
-	if source == nil || *source == previous {
-		return previous, nil
-	}
 	switch {
-	case *source == "":
-		entries = slices.Delete(entries, at, at+1)
 	case at < 0:
-		entries = append(entries, marshalJSONNoEscape(*source))
+		entries = append(entries, marshalJSONNoEscape(source))
+	case piPackageSource(entries[at]) == source:
+		return settings, nil
 	default:
 		if entry, err := parseOrderedJSON(entries[at]); err == nil {
-			entry.setValue("source", *source)
+			entry.setValue("source", source)
 			entries[at] = entry.encode()
 		} else {
-			entries[at] = marshalJSONNoEscape(*source)
+			entries[at] = marshalJSONNoEscape(source)
 		}
 	}
-	settings.setValue("packages", entries)
-	return previous, settings.writeFile(path)
+	root.setValue("packages", entries)
+	return root.indented()
 }
 
-// piPackageEntrySource: an entry is a source, or an object that has one.
-func piPackageEntrySource(entry json.RawMessage) string {
+// piPackageSource: an entry is a source, or an object that has one.
+func piPackageSource(entry json.RawMessage) string {
 	var source string
 	if json.Unmarshal(entry, &source) == nil {
 		return source
@@ -84,4 +59,96 @@ func piPackageEntrySource(entry json.RawMessage) string {
 	}
 	_ = json.Unmarshal(entry, &object)
 	return object.Source
+}
+
+// WithNpmPackage returns npm's package.json and package-lock.json with the
+// package name as staged has it, a package-lock.json where everything the package
+// needs is inside its folder. Other packages stay as they are. A lock of nil is
+// for a user who has none.
+func WithNpmPackage(manifest, lock, staged []byte, name string) (newManifest, newLock []byte, err error) {
+	folder := "node_modules/" + name
+	var from struct {
+		Packages map[string]json.RawMessage `json:"packages"`
+	}
+	if err := json.Unmarshal(staged, &from); err != nil {
+		return nil, nil, err
+	}
+	var own struct {
+		Version string `json:"version"`
+	}
+	if err := json.Unmarshal(from.Packages[folder], &own); err != nil || own.Version == "" {
+		return nil, nil, fmt.Errorf("%s is not in the plan", name)
+	}
+	wanted := "^" + own.Version // as npm writes it
+
+	root, err := parseOrEmpty(manifest)
+	if err != nil {
+		return nil, nil, fmt.Errorf("package.json of pi's packages: %w", err)
+	}
+	if err := root.setDependency(name, wanted); err != nil {
+		return nil, nil, err
+	}
+	if newManifest, err = root.indented(); err != nil || lock == nil {
+		return newManifest, nil, err
+	}
+
+	locked, err := parseOrderedJSON(lock)
+	if err != nil {
+		return nil, nil, fmt.Errorf("package-lock.json of pi's packages: %w", err)
+	}
+	packages, err := parseOrderedJSON(locked.values["packages"])
+	if err != nil {
+		return nil, nil, errors.New("package-lock.json of pi's packages is from an old npm; run npm install there once")
+	}
+	project, err := parseOrEmpty(packages.values[""])
+	if err != nil {
+		return nil, nil, err
+	}
+	if err := project.setDependency(name, wanted); err != nil {
+		return nil, nil, err
+	}
+	packages.set("", project.encode())
+	for _, path := range slices.Clone(packages.keys) {
+		if path == folder || strings.HasPrefix(path, folder+"/") {
+			packages.delete(path)
+		}
+	}
+	for path, entry := range from.Packages {
+		if path == folder || strings.HasPrefix(path, folder+"/") {
+			packages.set(path, entry)
+		} else if path != "" {
+			return nil, nil, fmt.Errorf("the plan puts %s outside of %s", path, folder)
+		}
+	}
+	slices.Sort(packages.keys)
+	locked.set("packages", packages.encode())
+	newLock, err = locked.indented()
+	return newManifest, newLock, err
+}
+
+func (o *orderedJSON) setDependency(name, version string) error {
+	dependencies, err := parseOrEmpty(o.values["dependencies"])
+	if err != nil {
+		return fmt.Errorf("dependencies of pi's packages: %w", err)
+	}
+	dependencies.setValue(name, version)
+	o.set("dependencies", dependencies.encode())
+	return nil
+}
+
+func (o *orderedJSON) indented() ([]byte, error) {
+	var out bytes.Buffer
+	if err := json.Indent(&out, o.encode(), "", "  "); err != nil {
+		return nil, err
+	}
+	out.WriteByte('\n')
+	return out.Bytes(), nil
+}
+
+// parseOrEmpty treats an empty file as pi does, as one without settings.
+func parseOrEmpty(data []byte) (*orderedJSON, error) {
+	if len(data) == 0 {
+		return newOrderedJSON(), nil
+	}
+	return parseOrderedJSON(bytes.TrimPrefix(data, []byte("\xef\xbb\xbf")))
 }

@@ -5,29 +5,34 @@ package app
 import (
 	"context"
 	"errors"
+	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
+	"runtime"
+	"slices"
 	"strings"
+	"sync/atomic"
 	"testing"
 )
 
-// fakeNpm plans and installs package 1.2.3, and writes each call to $LOG. A file
-// "fail-install" beside it makes the install in pi's folder break half way.
+// fakeNpm plans and installs package 1.2.3 with one dependency inside its folder,
+// and writes each call to $LOG.
 const fakeNpm = `#!/bin/sh
 echo "npm $*" >> "$LOG"
 for a; do [ "$p" = --prefix ] && root=$a; p=$a; done
 case " $* " in *" --ignore-scripts "*) ;; *) exit 9 ;; esac
-sum=$(printf '%064d' 0 | base64 | tr -d '\n')
+case " $* " in *" --install-strategy=nested "*) ;; *) exit 9 ;; esac
+name=node_modules/@ygncode/pi-web
 case "$*" in
 *--package-lock-only*)
-  echo '{"dependencies":{"@ygncode/pi-web":"^1.2.3"}}' > "$root/package.json"
-  echo "{\"packages\":{\"node_modules/@ygncode/pi-web\":{\"version\":\"$VERSION\",\"integrity\":\"$SUM\"}}}" > "$root/package-lock.json"
+  echo "{\"packages\":{\"\":{},\"$name\":{\"version\":\"$VERSION\",\"integrity\":\"$SUM\"},\"$name/node_modules/dep\":{\"version\":\"9.0.0\"}}}" > "$root/package-lock.json"
   exit ;;
 esac
-pkg="$root/node_modules/@ygncode/pi-web"
-if [ "$1" = install ] && [ -f "$FAIL" ]; then rm -rf "$pkg"; echo broken >&2; exit 1; fi
-rm -rf "$pkg"; mkdir -p "$pkg/scripts"
+pkg="$root/$name"
+mkdir -p "$pkg/scripts" "$pkg/node_modules/dep"
 echo "{\"version\":\"$VERSION\"}" > "$pkg/package.json"
+echo "checked bytes" > "$pkg/index.js"
 [ -n "$NO_SUMS" ] || echo sums > "$pkg/checksums.txt"
 `
 
@@ -60,7 +65,7 @@ func newUpdateBox(t *testing.T, source string) updateBox {
 	if source != "" {
 		files[filepath.Join(box.agent, "settings.json")] = `{"packages":["` + source + `"]}`
 		files[filepath.Join(box.agent, "npm", "package.json")] = `{"dependencies":{"@ygncode/pi-web":"^1.2.2"}}`
-		files[filepath.Join(box.agent, "npm", "package-lock.json")] = `{"old":true}`
+		files[filepath.Join(box.agent, "npm", "package-lock.json")] = `{"lockfileVersion":3,"packages":{"":{"dependencies":{"@ygncode/pi-web":"^1.2.2"}},"node_modules/@ygncode/pi-web":{"version":"1.2.2"}}}`
 		files[filepath.Join(box.agent, "npm", "node_modules", "@ygncode", "pi-web", "package.json")] = `{"version":"1.2.2"}`
 	}
 	for path, content := range files {
@@ -73,7 +78,7 @@ func newUpdateBox(t *testing.T, source string) updateBox {
 	}
 	for name, value := range map[string]string{
 		"HOME": box.home, "REAL_HOME": box.home, "XDG_DATA_HOME": "", "PI_CODING_AGENT_DIR": box.agent, "LOG": box.log,
-		"PATH": filepath.Join(dir, "path") + ":" + os.Getenv("PATH"), "FAIL": filepath.Join(dir, "fail-install"),
+		"PATH":    filepath.Join(dir, "path") + ":" + os.Getenv("PATH"),
 		"VERSION": "1.2.3", "SUM": "sha512-" + strings.Repeat("A", 86) + "==", "NO_SUMS": "",
 	} {
 		t.Setenv(name, value)
@@ -138,8 +143,19 @@ func TestCheckedUpdate(t *testing.T) {
 			if after["pi-web-version"] != "v1.2.3\n" || after["bin/pi-web-ctl"] != "new-ctl\n" {
 				t.Errorf("version file %q, ctl %q", after["pi-web-version"], after["bin/pi-web-ctl"])
 			}
+			if after["npm/node_modules/@ygncode/pi-web/index.js"] != "checked bytes\n" {
+				t.Error("the checked files are not the installed ones")
+			}
+			for _, file := range []string{"npm/package.json", "npm/package-lock.json"} {
+				if !strings.Contains(after[file], `"@ygncode/pi-web": "^1.2.3"`) {
+					t.Errorf("%s is %s", file, after[file])
+				}
+			}
+			if !strings.Contains(after["npm/package-lock.json"], "pi-web/node_modules/dep") {
+				t.Error("the lock file does not name the dependency")
+			}
 			for file := range after {
-				if strings.HasPrefix(file, "pi-web/update/") || strings.HasSuffix(file, ".new") {
+				if strings.Contains(file, ".pi-web-") || strings.HasSuffix(file, "new") {
 					t.Errorf("%s is left over", file)
 				}
 			}
@@ -147,12 +163,16 @@ func TestCheckedUpdate(t *testing.T) {
 			if !strings.Contains(string(calls), "inplace=1") {
 				t.Errorf("the installer could restart pi-web: %s", calls)
 			}
+			for call := range strings.Lines(string(calls)) {
+				if strings.HasPrefix(call, "npm ") && !strings.Contains(call, preparingPrefix) {
+					t.Errorf("npm ran in pi's folder: %s", call)
+				}
+			}
 		})
 	}
 }
 
 func TestCheckedUpdateThatFailsChangesNothing(t *testing.T) {
-	const fails = "FAIL"
 	for name, tc := range map[string]struct {
 		env     map[string]string
 		proof   error
@@ -165,19 +185,12 @@ func TestCheckedUpdateThatFailsChangesNothing(t *testing.T) {
 		"two sums":                          {env: map[string]string{"SUM": "sha512-" + strings.Repeat("A", 86) + "== sha512-" + strings.Repeat("B", 86) + "=="}, wantErr: "no SHA-512"},
 		"no checksums of the program":       {env: map[string]string{"NO_SUMS": "1"}, wantErr: "no checksums"},
 		"another program than the package":  {env: map[string]string{"VERSION": "1.2.4"}, wantErr: `reports "v1.2.3"`},
-		"npm fails in pi's folder":          {env: map[string]string{fails: "now"}, wantErr: "broken"},
 		"the user denied its installer":     {denied: true, wantErr: "denies"},
 	} {
 		for _, source := range []string{"npm:@ygncode/pi-web@1.2.2", ""} {
 			t.Run(name+" "+source, func(t *testing.T) {
 				box := newUpdateBox(t, source)
 				for key, value := range tc.env {
-					if key == fails {
-						if err := os.WriteFile(os.Getenv(fails), nil, 0o644); err != nil {
-							t.Fatal(err)
-						}
-						continue
-					}
 					t.Setenv(key, value)
 				}
 				allowProvenance(t, tc.proof)
@@ -193,45 +206,293 @@ func TestCheckedUpdateThatFailsChangesNothing(t *testing.T) {
 				if err == nil || !strings.Contains(err.Error(), tc.wantErr) {
 					t.Fatalf("err = %v, want %q", err, tc.wantErr)
 				}
-				after := box.state(t)
-				delete(after, "npm/.gitignore")
-				for file, content := range before {
-					if file == "settings.json" {
-						// Written again, so only its spaces differ.
-						if strings.Join(strings.Fields(after[file]), "") != content {
-							t.Errorf("settings are %s", after[file])
-						}
-					} else if after[file] != content {
-						t.Errorf("%s is %q, was %q", file, after[file], content)
-					}
-					delete(after, file)
-				}
-				if len(after) > 0 {
-					t.Errorf("new files: %v", after)
-				}
+				box.isAsBefore(t, before)
 			})
 		}
 	}
 }
 
-func TestCheckedUpdateRefusesWhenPiChangedItsPackagesMeanwhile(t *testing.T) {
-	box := newUpdateBox(t, "npm:@ygncode/pi-web@beta")
-	update, err := prepareUpdate(t.Context(), box.program)
+func (b updateBox) isAsBefore(t *testing.T, before map[string]string) {
+	t.Helper()
+	after := b.state(t)
+	delete(after, "npm/.gitignore")
+	if !maps.Equal(after, before) {
+		t.Errorf("files are\n%v\nwere\n%v", after, before)
+	}
+}
+
+func (b updateBox) prepare(t *testing.T) *preparedUpdate {
+	t.Helper()
+	update, err := prepareUpdate(t.Context(), b.program)
 	if err != nil {
 		t.Fatal(err)
 	}
-	lock := filepath.Join(box.agent, "npm", "package-lock.json")
-	if err := os.WriteFile(lock, []byte(`{"other":true}`), 0o644); err != nil {
+	return update
+}
+
+func (b updateBox) recoveries(t *testing.T) []string {
+	t.Helper()
+	found, err := filepath.Glob(filepath.Join(b.agent, "npm", recoveryPrefix+"*"))
+	if err != nil {
 		t.Fatal(err)
 	}
-	if err := update.exchange(t.Context()); err == nil || !strings.Contains(err.Error(), "changed during the update") {
+	return found
+}
+
+var exchangeSteps = []string{"begin", "package", "package-lock.json", "package.json", "settings.json", "program"}
+
+func TestAnExchangeThatFailsGoesBack(t *testing.T) {
+	for _, source := range []string{"npm:@ygncode/pi-web@1.2.2", ""} {
+		for _, failing := range exchangeSteps {
+			t.Run(failing+" "+source, func(t *testing.T) {
+				box := newUpdateBox(t, source)
+				before := box.state(t)
+				update := box.prepare(t)
+				update.atStep = func(step string) error {
+					if step == failing {
+						return errors.New("broken here")
+					}
+					return nil
+				}
+				if err := update.exchange(); err == nil || err.Error() != "broken here" {
+					t.Fatalf("err = %v", err)
+				}
+				box.isAsBefore(t, before)
+			})
+		}
+	}
+}
+
+// pi can have read its settings just before they are locked, and then looks for
+// the packages in them. Whoever reads them later waits for the end.
+func TestPiNeverFindsItsPackageMissing(t *testing.T) {
+	for _, fails := range []bool{false, true} {
+		t.Run(fmt.Sprintf("fails=%v", fails), func(t *testing.T) {
+			box := newUpdateBox(t, "npm:@ygncode/pi-web@beta")
+			update := box.prepare(t)
+			var looked atomic.Int64
+			stop, stopped := make(chan struct{}), make(chan struct{})
+			go func() {
+				defer close(stopped)
+				for {
+					select {
+					case <-stop:
+						return
+					default:
+						looked.Add(1)
+						if got := packageVersion(filepath.Join(box.agent, "npm")); got != "1.2.2" && got != "1.2.3" {
+							t.Errorf("the package is %q", got)
+							return
+						}
+					}
+				}
+			}()
+			update.atStep = func(step string) error {
+				for before := looked.Load(); looked.Load() < before+3; {
+					select {
+					case <-stopped:
+						return errors.New("stopped looking")
+					default:
+						runtime.Gosched()
+					}
+				}
+				if fails && step == "program" {
+					return errors.New("broken here")
+				}
+				return nil
+			}
+			err := update.exchange()
+			close(stop)
+			<-stopped
+			if (err != nil) != fails {
+				t.Fatal(err)
+			}
+		})
+	}
+}
+
+func TestPiWaitsForItsSettingsDuringAnExchange(t *testing.T) {
+	for _, fails := range []bool{false, true} {
+		for _, source := range []string{"npm:@ygncode/pi-web@1.2.2", ""} {
+			box := newUpdateBox(t, source)
+			lock := filepath.Join(box.agent, "settings.json.lock")
+			update := box.prepare(t)
+			steps := []string{}
+			update.atStep = func(step string) error {
+				steps = append(steps, step)
+				if _, err := os.Stat(lock); err != nil {
+					t.Errorf("at %s pi can read its settings: %v", step, err)
+				}
+				if fails && step == "program" {
+					// Going back needs the lock too: it goes on being held here.
+					return errors.New("broken here")
+				}
+				return nil
+			}
+			if err := update.exchange(); (err != nil) != fails {
+				t.Fatal(err)
+			}
+			if !slices.Equal(steps, exchangeSteps) {
+				t.Errorf("steps are %v", steps)
+			}
+			if _, err := os.Stat(lock); err == nil {
+				t.Error("pi's settings stay locked")
+			}
+		}
+	}
+}
+
+func TestWhenGoingBackFailsTheOldFilesAreKept(t *testing.T) {
+	box := newUpdateBox(t, "npm:@ygncode/pi-web@1.2.2")
+	update := box.prepare(t)
+	lock := filepath.Join(box.agent, "npm", "package-lock.json")
+	update.atStep = func(step string) error {
+		if step != "program" {
+			return nil
+		}
+		// A user's npm writes the file now: going back must not undo that.
+		if err := os.WriteFile(lock, []byte("of the user"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return errors.New("broken here")
+	}
+	err := update.exchange()
+	kept := box.recoveries(t)
+	if err == nil || len(kept) != 1 || !strings.Contains(err.Error(), kept[0]) || !strings.Contains(err.Error(), "broken here") {
+		t.Fatalf("err = %v, kept %v", err, kept)
+	}
+	if got, _ := os.ReadFile(lock); string(got) != "of the user" {
+		t.Errorf("the user's change is lost: %s", got)
+	}
+	// The other steps went back all the same.
+	after := box.state(t)
+	if got := programVersion(t.Context(), box.program); got != "v1.2.2" || !strings.Contains(after[packageJSON], "1.2.2") || !strings.Contains(after["settings.json"], "1.2.2") {
+		t.Errorf("program %s, package %s, settings %s", got, after[packageJSON], after["settings.json"])
+	}
+	for _, name := range []string{"package-lock.json", "package.json", "settings.json", "program"} {
+		if content, err := os.ReadFile(filepath.Join(kept[0], name)); err != nil || !strings.Contains(string(content), "1.2.2") {
+			t.Errorf("kept %s is %q, %v", name, content, err)
+		}
+	}
+
+	// The next update leaves them alone. It works, because it starts anew.
+	if err := os.WriteFile(lock, update.before.lock, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := installChecked(t.Context(), box.program); err != nil {
+		t.Fatal(err)
+	}
+	if again := box.recoveries(t); !slices.Equal(again, kept) {
+		t.Errorf("kept are %v, were %v", again, kept)
+	}
+}
+
+func TestAPackageThatWasExchangedMeanwhileIsNotTouched(t *testing.T) {
+	box := newUpdateBox(t, "npm:@ygncode/pi-web@1.2.2")
+	update := box.prepare(t)
+	folder := packageFolder(filepath.Join(box.agent, "npm"))
+	update.atStep = func(step string) error {
+		if step != "program" {
+			return nil
+		}
+		if err := errors.Join(os.RemoveAll(folder), os.Mkdir(folder, 0o755), os.WriteFile(filepath.Join(folder, "package.json"), []byte(`{"version":"3.0.0"}`), 0o644)); err != nil {
+			t.Fatal(err)
+		}
+		return errors.New("broken here")
+	}
+	if err := update.exchange(); err == nil || !strings.Contains(err.Error(), "is left as it is") {
 		t.Fatalf("err = %v", err)
 	}
-	if got, _ := os.ReadFile(lock); string(got) != `{"other":true}` {
-		t.Errorf("pi's change is lost: %s", got)
+	if got := packageVersion(filepath.Join(box.agent, "npm")); got != "3.0.0" {
+		t.Errorf("package is %s", got)
 	}
-	if got := programVersion(t.Context(), box.program); got != "v1.2.2" {
-		t.Errorf("program is %q", got)
+	kept := box.recoveries(t)
+	if len(kept) != 1 || packageVersion(filepath.Join(kept[0], "packages")) != "1.2.2" {
+		t.Errorf("the old package is not in %v", kept)
+	}
+}
+
+func TestAnExchangeRefusesWhatChangedMeanwhile(t *testing.T) {
+	inNpm := func(b updateBox, name string) string { return filepath.Join(b.agent, "npm", name) }
+	for name, change := range map[string]func(updateBox) error{
+		"another lock": func(b updateBox) error { return os.WriteFile(inNpm(b, "package-lock.json"), []byte(`{}`), 0o644) },
+		"no lock":      func(b updateBox) error { return os.Remove(inNpm(b, "package-lock.json")) },
+		"both are gone": func(b updateBox) error {
+			return errors.Join(os.Remove(inNpm(b, "package-lock.json")), os.Remove(inNpm(b, "package.json")))
+		},
+		"no package": func(b updateBox) error { return os.RemoveAll(packageFolder(filepath.Join(b.agent, "npm"))) },
+		"another package": func(b updateBox) error {
+			folder := packageFolder(filepath.Join(b.agent, "npm"))
+			return errors.Join(os.Rename(folder, folder+"-old"), os.Mkdir(folder, 0o755))
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			box := newUpdateBox(t, "npm:@ygncode/pi-web@beta")
+			update := box.prepare(t)
+			if err := change(box); err != nil {
+				t.Fatal(err)
+			}
+			_ = os.RemoveAll(filepath.Join(box.agent, "npm", ".gitignore"))
+			before := box.state(t)
+			for file := range before {
+				if strings.Contains(file, preparingPrefix) {
+					delete(before, file)
+				}
+			}
+			if err := update.exchange(); err == nil || !strings.Contains(err.Error(), "changed during the update") {
+				t.Fatalf("err = %v", err)
+			}
+			box.isAsBefore(t, before)
+		})
+	}
+	t.Run("the first package came meanwhile", func(t *testing.T) {
+		box := newUpdateBox(t, "")
+		update := box.prepare(t)
+		if err := os.WriteFile(inNpm(box, "package.json"), []byte(`{"mine":1}`), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if err := update.exchange(); err == nil || !strings.Contains(err.Error(), "changed during the update") {
+			t.Fatalf("err = %v", err)
+		}
+	})
+}
+
+// A package without a readable package.json is still a package.
+func TestABrokenPackageIsReplacedAndComesBack(t *testing.T) {
+	for _, fails := range []bool{false, true} {
+		box := newUpdateBox(t, "npm:@ygncode/pi-web@beta")
+		folder := packageFolder(filepath.Join(box.agent, "npm"))
+		if err := errors.Join(os.Remove(filepath.Join(folder, "package.json")), os.WriteFile(filepath.Join(folder, "notes"), []byte("mine"), 0o644)); err != nil {
+			t.Fatal(err)
+		}
+		before := box.state(t)
+		update := box.prepare(t)
+		update.atStep = func(step string) error {
+			if fails && step == "program" {
+				return errors.New("broken here")
+			}
+			return nil
+		}
+		err := update.exchange()
+		if (err != nil) != fails {
+			t.Fatal(err)
+		}
+		if fails {
+			box.isAsBefore(t, before)
+		} else if got := packageVersion(filepath.Join(box.agent, "npm")); got != "1.2.3" {
+			t.Errorf("package is %q", got)
+		}
+	}
+}
+
+func TestALinkedPackageIsRefused(t *testing.T) {
+	box := newUpdateBox(t, "npm:@ygncode/pi-web@beta")
+	folder := packageFolder(filepath.Join(box.agent, "npm"))
+	if err := errors.Join(os.Rename(folder, folder+"-source"), os.Symlink(folder+"-source", folder)); err != nil {
+		t.Fatal(err)
+	}
+	if err := installChecked(t.Context(), box.program); err == nil || !strings.Contains(err.Error(), "is a link") {
+		t.Fatalf("err = %v", err)
 	}
 }
 

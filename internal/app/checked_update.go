@@ -13,6 +13,7 @@ import (
 	"runtime"
 	"slices"
 	"strings"
+	"time"
 
 	"pi-web/internal/agentdir"
 	"pi-web/internal/provenance"
@@ -27,16 +28,44 @@ import (
 // checkProvenance is replaced in tests.
 var checkProvenance = provenance.Check
 
-var npmFiles = []string{"package.json", "package-lock.json"}
+const (
+	preparingPrefix = ".pi-web-update-"
+	// recoveryPrefix names the folder from the moment that the exchange begins. It
+	// then holds what was installed before, and is deleted only after a success.
+	recoveryPrefix = ".pi-web-recovery-"
+)
 
 type preparedUpdate struct {
 	version string
 	program string // the installed program, which is replaced
-	dir     string // holds everything below
-	planned string // package.json and package-lock.json, and the packages
 	npmRoot string // where pi has its packages
-	before  map[string][]byte
+	// dir holds everything below. It is in npmRoot, because folders can be
+	// exchanged only on one file system. Neither pi nor npm looks into it.
+	dir    string
+	before installedPackage
+	// atStep is for tests, which make a step fail or change something there.
+	atStep func(step string) error
 }
+
+// installedPackage is what an update found. A file that is not there is nil.
+type installedPackage struct {
+	manifest, lock []byte
+	folder         os.FileInfo
+}
+
+func (a installedPackage) equal(b installedPackage) bool {
+	return sameContent(a.manifest, b.manifest) && sameContent(a.lock, b.lock) &&
+		(a.folder == nil) == (b.folder == nil) && (a.folder == nil || untouched(a.folder, b.folder))
+}
+
+// untouched also compares the time: a new file or folder can get the number of a
+// deleted one, which is all that os.SameFile looks at.
+func untouched(a, b os.FileInfo) bool {
+	return os.SameFile(a, b) && a.ModTime().Equal(b.ModTime()) && a.Size() == b.Size()
+}
+
+// sameContent tells a missing file from an empty one.
+func sameContent(a, b []byte) bool { return (a == nil) == (b == nil) && bytes.Equal(a, b) }
 
 // canCheckUpdates is false where the update still goes through `pi install`:
 // on Windows, and when the user set another package manager for pi.
@@ -58,60 +87,59 @@ func piSettingsPath() string { return filepath.Join(agentdir.Path(), "settings.j
 
 func installChecked(ctx context.Context, program string) error {
 	update, err := prepareUpdate(ctx, program)
-	if update != nil {
-		defer os.RemoveAll(update.dir)
-	}
 	if err != nil || update == nil {
 		return err
 	}
-	return update.exchange(ctx)
+	return update.exchange()
 }
 
 // prepareUpdate downloads and checks the newest release. It returns nil when that
 // is installed already.
 func prepareUpdate(ctx context.Context, program string) (update *preparedUpdate, err error) {
 	npmRoot := filepath.Join(agentdir.Path(), "npm")
-	// npm writes wrong paths into package-lock.json when it is given a link.
-	if resolved, err := filepath.EvalSymlinks(npmRoot); err == nil {
-		npmRoot = resolved
-	}
-	dir := filepath.Join(agentdir.WebDir(agentdir.Path()), "update")
-	if err := os.RemoveAll(dir); err != nil {
+	if err := os.MkdirAll(npmRoot, 0o755); err != nil {
 		return nil, err
 	}
-	u := &preparedUpdate{program: program, dir: dir, planned: filepath.Join(dir, "packages"), npmRoot: npmRoot}
+	// npm writes wrong paths into package-lock.json when it is given a link.
+	if npmRoot, err = filepath.EvalSymlinks(npmRoot); err != nil {
+		return nil, err
+	}
+	removeOldPreparations(npmRoot)
+	dir, err := os.MkdirTemp(npmRoot, preparingPrefix)
+	if err != nil {
+		return nil, err
+	}
+	u := &preparedUpdate{program: program, npmRoot: npmRoot, dir: dir}
 	defer func() {
 		if update == nil {
 			_ = os.RemoveAll(dir)
 		}
 	}()
-	if err := os.MkdirAll(filepath.Dir(dir), 0o755); err != nil {
+	if u.before, err = u.installed(); err != nil {
 		return nil, err
 	}
-	for _, folder := range []string{dir, u.planned, filepath.Join(dir, "home")} {
+	if u.before.folder != nil && !u.before.folder.IsDir() {
+		return nil, fmt.Errorf("%s is a link, not an installed package; update it the way it was made", packageFolder(npmRoot))
+	}
+	if err := u.canExchange(); err != nil {
+		return nil, err
+	}
+	for _, folder := range []string{u.staged(), filepath.Join(dir, "home")} {
 		if err := os.Mkdir(folder, 0o700); err != nil {
 			return nil, err
 		}
 	}
-
-	if u.before, err = readNpmFiles(npmRoot); err != nil {
-		return nil, err
-	}
-	if len(u.before) == 0 {
-		// As pi makes it for its first package.
-		u.before = map[string][]byte{"package.json": []byte("{\n  \"name\": \"pi-extensions\",\n  \"private\": true\n}")}
-	}
-	if err := writeNpmFiles(u.planned, u.before); err != nil {
+	if err := os.WriteFile(filepath.Join(u.staged(), "package.json"), []byte(`{"private":true}`), 0o600); err != nil {
 		return nil, err
 	}
 
-	// The plan names the version and the SHA-512 of every package. Nothing of
-	// them is downloaded or run yet.
+	// The plan names the version and the SHA-512 of the package and of all it
+	// needs. Nothing of them is downloaded or run yet.
 	spec := strings.TrimPrefix(installPackage, "npm:")
-	if err := u.npm(ctx, u.planned, "install", spec, "--package-lock-only"); err != nil {
+	if err := u.npm(ctx, "install", spec, "--package-lock-only"); err != nil {
 		return nil, err
 	}
-	version, sha512, err := plannedPackage(u.planned)
+	version, sha512, err := plannedPackage(u.staged())
 	if err != nil {
 		return nil, err
 	}
@@ -131,17 +159,19 @@ func prepareUpdate(ctx context.Context, program string) (update *preparedUpdate,
 	}
 
 	// npm refuses a package that does not have the SHA-512 of the plan.
-	if err := u.npm(ctx, u.planned, "ci"); err != nil {
+	if err := u.npm(ctx, "ci"); err != nil {
 		return nil, err
 	}
-	packageRoot := packageFolder(u.planned)
+	packageRoot := packageFolder(u.staged())
+	if got := packageVersion(u.staged()); got != version {
+		return nil, fmt.Errorf("npm installed %q instead of %s", got, version)
+	}
 	if _, err := os.Stat(filepath.Join(packageRoot, "checksums.txt")); err != nil {
 		// Its installer would ask GitHub instead, which only notices a bad download.
 		return nil, fmt.Errorf("%s has no checksums for its program", u.version)
 	}
 	node, env := nodeTool("node")
-	installer := exec.CommandContext(ctx, node, filepath.Join(packageRoot, "scripts", "run-lifecycle.mjs"))
-	inPlace(installer)
+	installer := inPlace(exec.CommandContext(ctx, node, filepath.Join(packageRoot, "scripts", "run-lifecycle.mjs")))
 	home, _ := os.UserHomeDir()
 	installer.Env = append(installer.Env, env...)
 	// A home of its own: the installer notes the version there, which is only true
@@ -157,101 +187,90 @@ func prepareUpdate(ctx context.Context, program string) (update *preparedUpdate,
 	return u, nil
 }
 
+// removeOldPreparations deletes what a pi-web that was killed left. Recovery
+// folders stay.
+func removeOldPreparations(npmRoot string) {
+	left, _ := filepath.Glob(filepath.Join(npmRoot, preparingPrefix+"*"))
+	for _, dir := range left {
+		if info, err := os.Lstat(dir); err == nil && time.Since(info.ModTime()) > time.Hour {
+			_ = os.RemoveAll(dir)
+		}
+	}
+}
+
+func (u *preparedUpdate) staged() string { return filepath.Join(u.dir, "packages") }
+
 func (u *preparedUpdate) newProgram() string {
 	return filepath.Join(u.dir, "bin", filepath.Base(u.program))
 }
 
-// exchange puts the prepared update in place, or leaves everything as it was.
-func (u *preparedUpdate) exchange(ctx context.Context) (err error) {
-	now, err := readNpmFiles(u.npmRoot)
-	if err != nil {
+func (u *preparedUpdate) installed() (found installedPackage, err error) {
+	if found.manifest, err = readIfThere(filepath.Join(u.npmRoot, "package.json")); err != nil {
+		return found, err
+	}
+	if found.lock, err = readIfThere(filepath.Join(u.npmRoot, "package-lock.json")); err != nil {
+		return found, err
+	}
+	// The folder counts, not whether its package.json can be read.
+	found.folder, err = os.Lstat(packageFolder(u.npmRoot))
+	if errors.Is(err, fs.ErrNotExist) {
+		return found, nil
+	}
+	return found, err
+}
+
+// canExchange tries it before anything is downloaded.
+func (u *preparedUpdate) canExchange() error {
+	a, b := filepath.Join(u.dir, "try-a"), filepath.Join(u.dir, "try-b")
+	if err := errors.Join(os.Mkdir(a, 0o700), os.Mkdir(b, 0o700)); err != nil {
 		return err
 	}
-	if len(now) > 0 && !equalFiles(now, u.before) {
-		return errors.New("pi's packages were changed during the update; try again")
+	if err := exchangePaths(a, b); err != nil {
+		return fmt.Errorf("the file system of %s cannot exchange two folders in one step (%w); update with /pi-web update in pi", u.npmRoot, err)
 	}
-	var undo []func() error
+	return errors.Join(os.Remove(a), os.Remove(b))
+}
+
+// exchange puts the prepared update in place, or everything back as it was. pi
+// reads its settings and packages at any time, so pi's package is never missing,
+// and npm does not run in pi's folder: the checked folder itself is put there.
+func (u *preparedUpdate) exchange() (err error) {
+	recovery := strings.Replace(u.dir, preparingPrefix, recoveryPrefix, 1)
+	if err := os.Rename(u.dir, recovery); err != nil {
+		return err
+	}
+	u.dir = recovery
+	goneBack := true
 	defer func() {
-		if err == nil {
-			return
-		}
-		for _, step := range slices.Backward(undo) {
-			if undoErr := step(); undoErr != nil {
-				err = fmt.Errorf("%w; going back failed too: %v", err, undoErr)
-			}
+		if goneBack {
+			_ = os.RemoveAll(recovery)
 		}
 	}()
 
-	// Beside the old program first: a full disk or a folder without write access
-	// is noticed before anything changes.
+	// Everything slow comes before pi's settings are locked, because pi waits only
+	// 200 ms for them. A full disk or a folder without write access is noticed here.
 	staged := u.program + ".new"
 	defer os.Remove(staged)
 	if err := copyFile(u.newProgram(), staged, 0o755); err != nil {
 		return err
 	}
-	kept := filepath.Join(u.dir, "before")
-	if err := os.Mkdir(kept, 0o700); err != nil {
+	// Else the file system may do it at the rename, which then takes seconds.
+	if err := syncFile(staged); err != nil {
 		return err
 	}
-	if err := copyFile(u.program, filepath.Join(kept, "program"), 0o755); err != nil {
-		return err
-	}
-	hadPackage := packageVersion(u.npmRoot) != ""
-	if hadPackage {
-		if err := os.CopyFS(filepath.Join(kept, "package"), os.DirFS(packageFolder(u.npmRoot))); err != nil {
-			return err
-		}
-	}
-
-	// An entry with an old version would make pi install that again at its next
-	// start, so it changes first. A new one comes last: pi would install the
-	// package for it, unchecked.
-	settings := piSettingsPath()
-	entry, err := server.PiPackageSource(settings, provenance.Package)
-	if err != nil {
-		return err
-	}
-	undo = append(undo, func() error { return server.SetPiPackageSource(settings, provenance.Package, entry) })
-	if entry != "" {
-		if err := server.SetPiPackageSource(settings, provenance.Package, installPackage); err != nil {
-			return err
-		}
-	}
-
-	if err := os.MkdirAll(u.npmRoot, 0o755); err != nil {
+	if err := copyFile(u.program, u.oldProgram(), 0o755); err != nil {
 		return err
 	}
 	ignore := filepath.Join(u.npmRoot, ".gitignore")
-	if _, err := os.Stat(ignore); errors.Is(err, fs.ErrNotExist) {
+	if !fileExists(ignore) {
 		if err := os.WriteFile(ignore, []byte("*\n!.gitignore\n"), 0o644); err != nil {
 			return err
 		}
 	}
-	undo = append(undo, func() error { return u.restorePackage(now, hadPackage, filepath.Join(kept, "package")) })
-	cleanupStaleNPMTemps()
-	planned, err := readNpmFiles(u.planned)
-	if err != nil {
+	if goneBack, err = u.commit(staged); err != nil {
 		return err
-	}
-	if err := writeNpmFiles(u.npmRoot, planned); err != nil {
-		return err
-	}
-	if err := u.npm(ctx, u.npmRoot, "install", "--prefer-offline"); err != nil {
-		return err
-	}
-	if got := "v" + packageVersion(u.npmRoot); got != u.version {
-		return fmt.Errorf("npm installed %s instead of %s", got, u.version)
-	}
-	if entry == "" {
-		if err := server.SetPiPackageSource(settings, provenance.Package, installPackage); err != nil {
-			return err
-		}
 	}
 
-	undo = append(undo, func() error { return replaceFile(filepath.Join(kept, "program"), u.program, 0o755) })
-	if err := os.Rename(staged, u.program); err != nil {
-		return err
-	}
 	// Both are for people and scripts; the update is right without them.
 	if ctl := filepath.Join(filepath.Dir(u.newProgram()), "pi-web-ctl"); fileExists(ctl) {
 		if err := replaceFile(ctl, filepath.Join(filepath.Dir(u.program), "pi-web-ctl"), 0o755); err != nil {
@@ -266,38 +285,216 @@ func (u *preparedUpdate) exchange(ctx context.Context) (err error) {
 	return nil
 }
 
-// restorePackage does not leave it to npm, which can lose the old package when
-// it fails.
-func (u *preparedUpdate) restorePackage(files map[string][]byte, hadPackage bool, kept string) error {
-	for _, name := range npmFiles {
-		if _, existed := files[name]; !existed {
-			if err := os.Remove(filepath.Join(u.npmRoot, name)); err != nil && !errors.Is(err, fs.ErrNotExist) {
-				return err
+func (u *preparedUpdate) oldProgram() string { return filepath.Join(u.dir, "program") }
+
+// commit is the exchange itself, while pi's settings are locked: pi never sees
+// the new package with the entry of the old one, or the other way round. If it
+// fails, goneBack tells whether everything is as it was.
+func (u *preparedUpdate) commit(staged string) (goneBack bool, err error) {
+	settingsPath := piSettingsPath()
+	unlock, err := server.LockPiSettings(settingsPath)
+	if err != nil {
+		return true, err
+	}
+	defer unlock()
+	goneBack = true
+	var undo []func() error
+	defer func() {
+		if err != nil {
+			// Each by itself: one that fails must not keep the others from it.
+			var failed []error
+			for _, step := range slices.Backward(undo) {
+				failed = append(failed, step())
+			}
+			if undoErr := errors.Join(failed...); undoErr != nil {
+				err = fmt.Errorf("%w. Going back failed too: %v. What was installed before is kept in %s", err, undoErr, u.dir)
+				goneBack = false
+			}
+		}
+	}()
+	step := func(name string) error {
+		if u.atStep == nil {
+			return nil
+		}
+		return u.atStep(name)
+	}
+
+	newProgram, err := os.Stat(staged)
+	if err != nil {
+		return true, err
+	}
+	if err := step("begin"); err != nil {
+		return true, err
+	}
+	now, err := u.installed()
+	if err != nil {
+		return true, err
+	}
+	if !now.equal(u.before) {
+		return true, errors.New("pi's packages were changed during the update; try again")
+	}
+	settings, err := readIfThere(settingsPath)
+	if err != nil {
+		return true, err
+	}
+	newSettings, err := server.WithPiPackage(settings, provenance.Package, installPackage)
+	if err != nil {
+		return true, err
+	}
+	plan, err := os.ReadFile(filepath.Join(u.staged(), "package-lock.json"))
+	if err != nil {
+		return true, err
+	}
+	manifest, lock := now.manifest, now.lock
+	if manifest == nil {
+		// As pi and npm make them for the first package.
+		manifest = []byte(`{"name":"pi-extensions","private":true}`)
+		if lock == nil {
+			lock = []byte(`{"name":"pi-extensions","lockfileVersion":3,"requires":true,"packages":{"":{"name":"pi-extensions"}}}`)
+		}
+	}
+	newManifest, newLock, err := server.WithNpmPackage(manifest, lock, plan, provenance.Package)
+	if err != nil {
+		return true, err
+	}
+	for name, content := range map[string][]byte{"settings.json": settings, "package.json": now.manifest, "package-lock.json": now.lock} {
+		if content != nil {
+			if err := os.WriteFile(filepath.Join(u.dir, name), content, 0o600); err != nil {
+				return true, err
 			}
 		}
 	}
-	if err := writeNpmFiles(u.npmRoot, files); err != nil {
-		return err
+
+	back, err := u.exchangePackage()
+	if err != nil {
+		return true, err
 	}
-	folder := packageFolder(u.npmRoot)
-	if err := os.RemoveAll(folder); err != nil {
-		return err
+	undo = append(undo, back)
+	if err := step("package"); err != nil {
+		return true, err
 	}
-	cleanupStaleNPMTemps()
-	// npm's note of what is installed. Without it npm looks for itself.
+	for _, file := range []struct {
+		path        string
+		before, new []byte
+		mode        os.FileMode
+	}{
+		{filepath.Join(u.npmRoot, "package-lock.json"), now.lock, newLock, 0o644},
+		{filepath.Join(u.npmRoot, "package.json"), now.manifest, newManifest, 0o644},
+		{settingsPath, settings, newSettings, 0o600},
+	} {
+		if sameContent(file.before, file.new) {
+			continue
+		}
+		if err := writeWhole(file.path, file.new, file.mode); err != nil {
+			return true, err
+		}
+		undo = append(undo, func() error { return putBack(file.path, file.before, file.new, file.mode) })
+		if err := step(filepath.Base(file.path)); err != nil {
+			return true, err
+		}
+	}
+	// npm's note of what is in the folder. Without it npm looks for itself.
 	_ = os.Remove(filepath.Join(u.npmRoot, "node_modules", ".package-lock.json"))
-	if !hadPackage {
-		return nil
+
+	if err := os.Rename(staged, u.program); err != nil {
+		return true, err
 	}
-	return os.CopyFS(folder, os.DirFS(kept))
+	undo = append(undo, func() error {
+		if current, err := os.Stat(u.program); err != nil || !untouched(current, newProgram) {
+			return changedMeanwhile(u.program)
+		}
+		return replaceFile(u.oldProgram(), u.program, 0o755)
+	})
+	if err := step("program"); err != nil {
+		return true, err
+	}
+
+	return true, nil
 }
 
-// npm runs npm as pi does, but never a script of a package.
-func (u *preparedUpdate) npm(ctx context.Context, folder string, args ...string) error {
+// exchangePackage puts the checked folder in the place of the installed one,
+// which is then in the recovery folder.
+func (u *preparedUpdate) exchangePackage() (back func() error, err error) {
+	live, staged := packageFolder(u.npmRoot), packageFolder(u.staged())
+	move := exchangePaths
+	if u.before.folder == nil {
+		// Fails if there is one by now.
+		move = os.Rename
+		if err := os.MkdirAll(filepath.Dir(live), 0o755); err != nil {
+			return nil, err
+		}
+	}
+	if err := move(staged, live); err != nil {
+		return nil, err
+	}
+	// After the move, which can change the time of a folder.
+	checked, err := os.Lstat(live)
+	if err != nil {
+		return nil, errors.Join(err, move(live, staged))
+	}
+	return func() error {
+		if current, err := os.Lstat(live); err != nil || !untouched(current, checked) {
+			return changedMeanwhile(live)
+		}
+		return move(live, staged)
+	}, nil
+}
+
+func changedMeanwhile(path string) error {
+	return fmt.Errorf("%s was changed by something else and is left as it is", path)
+}
+
+// putBack undoes writeWhole, unless somebody else wrote the file since.
+func putBack(path string, before, written []byte, mode os.FileMode) error {
+	current, err := readIfThere(path)
+	if err != nil {
+		return err
+	}
+	if !sameContent(current, written) {
+		return changedMeanwhile(path)
+	}
+	if before == nil {
+		return os.Remove(path)
+	}
+	return writeWhole(path, before, mode)
+}
+
+// writeWhole never leaves half a file. It writes through a link and keeps the
+// mode of a file that is there.
+func writeWhole(path string, content []byte, mode os.FileMode) error {
+	if target, err := filepath.EvalSymlinks(path); err == nil {
+		path = target
+		if info, err := os.Stat(path); err == nil {
+			mode = info.Mode().Perm()
+		}
+	}
+	staged := path + ".pi-web-new"
+	defer os.Remove(staged)
+	if err := os.WriteFile(staged, content, mode); err != nil {
+		return err
+	}
+	return os.Rename(staged, path)
+}
+
+func readIfThere(path string) ([]byte, error) {
+	content, err := os.ReadFile(path)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, nil
+	}
+	if content == nil && err == nil {
+		content = []byte{}
+	}
+	return content, err
+}
+
+// npm works only in the staged folder, and never runs a script of a package.
+// "nested" keeps all that pi-web needs inside its own folder.
+func (u *preparedUpdate) npm(ctx context.Context, args ...string) error {
 	npm, env := nodeTool("npm")
-	args = append(args, "--prefix", folder, "--package-lock", "--ignore-scripts", "--legacy-peer-deps", "--no-audit", "--no-fund")
+	args = append(args, "--prefix", u.staged(), "--install-strategy=nested", "--package-lock",
+		"--ignore-scripts", "--legacy-peer-deps", "--no-audit", "--no-fund")
 	cmd := inPlace(exec.CommandContext(ctx, npm, args...))
-	cmd.Dir = folder
+	cmd.Dir = u.staged()
 	cmd.Env = append(cmd.Env, env...)
 	if err := runCaptured(cmd); err != nil {
 		return fmt.Errorf("npm failed: %w", err)
@@ -353,34 +550,6 @@ func packageVersion(npmRoot string) string {
 	return pkg.Version
 }
 
-func readNpmFiles(folder string) (map[string][]byte, error) {
-	files := map[string][]byte{}
-	for _, name := range npmFiles {
-		content, err := os.ReadFile(filepath.Join(folder, name))
-		if errors.Is(err, fs.ErrNotExist) {
-			continue
-		}
-		if err != nil {
-			return nil, err
-		}
-		files[name] = content
-	}
-	return files, nil
-}
-
-func writeNpmFiles(folder string, files map[string][]byte) error {
-	for name, content := range files {
-		if err := os.WriteFile(filepath.Join(folder, name), content, 0o644); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-func equalFiles(a, b map[string][]byte) bool {
-	return len(a) == len(b) && !slices.ContainsFunc(npmFiles, func(name string) bool { return !bytes.Equal(a[name], b[name]) })
-}
-
 func fileExists(path string) bool {
 	_, err := os.Stat(path)
 	return err == nil
@@ -396,6 +565,14 @@ func copyFile(from, to string, mode os.FileMode) error {
 	}
 	// Not what the umask left, nor the mode of a file that was there.
 	return os.Chmod(to, mode)
+}
+
+func syncFile(path string) error {
+	file, err := os.OpenFile(path, os.O_RDWR, 0)
+	if err != nil {
+		return err
+	}
+	return errors.Join(file.Sync(), file.Close())
 }
 
 // replaceFile also works while the old file is a program that runs.
