@@ -84,7 +84,7 @@
       title,
       message: [
         first,
-        t('machines.confirmRestart'),
+        `${t('machines.confirmRestart')} ${t('machines.confirmBackground')}`,
         running.length ? [t('service.updateRunning'), ...running].join('\n') : '',
       ]
         .filter(Boolean)

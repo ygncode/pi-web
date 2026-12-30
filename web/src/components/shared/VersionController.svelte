@@ -345,6 +345,7 @@
           <span>{warning}</span>
         </p>
       {/each}
+      <p>{t('machines.confirmBackground')}</p>
     </div>
   {/if}
   <div

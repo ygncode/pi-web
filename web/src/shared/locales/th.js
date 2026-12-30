@@ -1293,6 +1293,7 @@ export default {
   'machines.confirmOrder':
     'ตามลำดับนี้: {names} หากเครื่องใดล้มเหลว เครื่องที่เหลือจะไม่ได้รับการอัปเดต',
   'machines.confirmRestart': 'pi-web จะรีสตาร์ทหลังการอัปเดต',
+  'machines.confirmBackground': 'โปรแกรมที่ pi เริ่มไว้ในเบื้องหลังอาจหยุดทำงานไปด้วย',
   'machines.confirmSessions': 'จำนวนเซสชันที่กำลังทำงานซึ่งจะถูกหยุดบน {name}: {count}',
   'machines.confirmTerminals': 'เทอร์มินัลที่เปิดอยู่บน {name} ซึ่งจะถูกปิด: {count}',
   'machines.confirmNoService':

@@ -187,7 +187,7 @@ function skipReason(version) {
 export function updateWarning(targets, skipped = []) {
   const ordered = [...targets.filter(({ id }) => id), ...targets.filter(({ id }) => !id)];
   const names = ordered.map(({ name }) => name).join(', ');
-  const lines = [t('machines.confirmRestart')];
+  const lines = [`${t('machines.confirmRestart')} ${t('machines.confirmBackground')}`];
   if (targets.length > 1) lines.unshift(t('machines.confirmOrder', { names }));
   for (const { name, runningSessions, openTerminals, canRestart } of ordered) {
     if (canRestart === false) continue;

@@ -1338,6 +1338,8 @@ export default {
   'machines.confirmOrder':
     'ဤအစဉ်အတိုင်း: {names}။ တစ်ခု မအောင်မြင်ပါက ကျန်သည်များကို အပ်ဒိတ်မလုပ်ပါ။',
   'machines.confirmRestart': 'အပ်ဒိတ်ပြီးနောက် pi-web ပြန်စတင်ပါမည်။',
+  'machines.confirmBackground':
+    'pi က နောက်ခံတွင် စတင်ထားသော ပရိုဂရမ်များလည်း ရပ်တန့်သွားနိုင်ပါသည်။',
   'machines.confirmSessions': '{name} တွင် ရပ်တန့်သွားမည့် run နေသော session အရေအတွက်: {count}။',
   'machines.confirmTerminals':
     '{name} တွင် အဆုံးသတ်သွားမည့် ဖွင့်ထားသော terminal များ: {count} ခု။',
