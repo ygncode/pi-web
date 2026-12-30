@@ -143,7 +143,8 @@ func (m *Manager) Restore() error {
 	defer m.mu.Unlock()
 	state, err := m.load()
 	if err != nil {
-		return err
+		return fmt.Errorf("%w; what an earlier run published is unknown, so check `tailscale serve status` for ports %d to %d",
+			err, m.config.FirstPort, m.config.FirstPort+portCount-1)
 	}
 	for _, port := range state.Published {
 		m.published[port] = true
