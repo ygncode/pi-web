@@ -35,7 +35,7 @@ func newMachinesMux(t *testing.T, token string, change func(*Deps)) (http.Handle
 		Cache:                 sessions.NewCache(),
 		Models:                modelsReturning(oneModel, nil),
 		TailscaleDNS:          func(context.Context) (string, error) { return "mini.tail1.ts.net", nil },
-		Updater:               updater.New("1.2.3"),
+		Updater:               updater.New("1.2.3", noPackage),
 		DisableBackgroundJobs: true,
 	}
 	if change != nil {

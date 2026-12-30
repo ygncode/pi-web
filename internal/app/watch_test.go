@@ -154,7 +154,7 @@ func (w *watched) saysReady(t *testing.T, pid int, version string) {
 
 func (b updateBox) versions(t *testing.T) string {
 	t.Helper()
-	return programVersion(t.Context(), b.program) + " " + packageVersion(filepath.Join(b.agent, "npm"))
+	return programVersion(t.Context(), b.program) + " " + packageVersion(filepath.Join(b.agent, "npm"), b.name)
 }
 
 func (b updateBox) nothingLeft(t *testing.T) {
@@ -360,8 +360,8 @@ func TestGoingBackTakesOutOnlyWhatTheUpdateAdded(t *testing.T) {
 					t.Errorf("%s is %s", file, after[file])
 				}
 			}
-			if !strings.Contains(after["settings.json"], `"theme": "x"`) || after[packageJSON] != "" {
-				t.Errorf("settings %s, package %s", after["settings.json"], after[packageJSON])
+			if !strings.Contains(after["settings.json"], `"theme": "x"`) || after[box.packageJSON()] != "" {
+				t.Errorf("settings %s, package %s", after["settings.json"], after[box.packageJSON()])
 			}
 			box.nothingLeft(t)
 		})
@@ -565,7 +565,7 @@ func (b updateBox) installed123(t *testing.T) {
 func TestAnExchangeThatIsCutOff(t *testing.T) {
 	for _, repair := range []bool{false, true} {
 		for _, watching := range []bool{false, true} {
-			for _, source := range []string{"npm:@ygncode/pi-web@beta", ""} {
+			for _, source := range []string{"npm:@ygncode/pi-web@beta", "npm:@ygncode/pi-remote@beta", ""} {
 				for _, step := range exchangeSteps(source) {
 					t.Run(fmt.Sprintf("%s repair=%v watched=%v %s", step, repair, watching, source), func(t *testing.T) {
 						box := newUpdateBox(t, source)
@@ -618,7 +618,7 @@ func TestAnExchangeThatIsCutOff(t *testing.T) {
 // Going back can be cut off too, also more than once.
 func TestGoingBackThatIsCutOff(t *testing.T) {
 	for _, repair := range []bool{false, true} {
-		for _, source := range []string{"npm:@ygncode/pi-web@beta", ""} {
+		for _, source := range []string{"npm:@ygncode/pi-web@beta", "npm:@ygncode/pi-remote@beta", ""} {
 			for _, step := range exchangeSteps(source)[1:] {
 				t.Run(fmt.Sprintf("%s repair=%v %s", step, repair, source), func(t *testing.T) {
 					box := newUpdateBox(t, source)
@@ -683,14 +683,14 @@ func TestACompleteUpdateThatSomebodyChangedIsKept(t *testing.T) {
 		t.Fatal(err)
 	}
 	update.release()
-	folder := packageFolder(filepath.Join(box.agent, "npm"))
+	folder := packageFolder(filepath.Join(box.agent, "npm"), box.name)
 	if err := errors.Join(os.RemoveAll(folder), os.Mkdir(folder, 0o755), os.WriteFile(filepath.Join(folder, "package.json"), []byte(`{"version":"1.1.0"}`), 0o644)); err != nil {
 		t.Fatal(err)
 	}
 	if err := finishOne(update.dir, "v1.2.3"); err == nil {
 		t.Fatal("no error")
 	}
-	if got := packageVersion(filepath.Join(update.dir, "packages")); got != "1.2.2" {
+	if got := packageVersion(filepath.Join(update.dir, "packages"), box.name); got != "1.2.2" {
 		t.Errorf("the kept package is %q", got)
 	}
 	// Program and package do not belong together: pi-web says so, and does no work.
@@ -883,12 +883,68 @@ func TestAKeptFolderStaysAlsoWhenItIsStillClaimed(t *testing.T) {
 				}
 				update.release()
 			})
-			before := box.state(t)[packageJSON]
+			before := box.state(t)[box.packageJSON()]
 			_, _ = recoverExchanges("v1.2.2", 5*time.Second)
-			if len(box.recoveries(t)) != 1 || box.state(t)[packageJSON] != before {
-				t.Errorf("%d folders, package %s", len(box.recoveries(t)), box.state(t)[packageJSON])
+			if len(box.recoveries(t)) != 1 || box.state(t)[box.packageJSON()] != before {
+				t.Errorf("%d folders, package %s", len(box.recoveries(t)), box.state(t)[box.packageJSON()])
 			}
 			time.Sleep(300 * time.Millisecond) // the claim is given back before the folder goes
 		})
+	}
+}
+
+// What was cut off belongs to the package in its record, whatever pi's settings and
+// folders say by the next start.
+func TestAnInterruptedUpdateOfPiRemoteBesidePiWeb(t *testing.T) {
+	box := newUpdateBox(t, "npm:@ygncode/pi-remote@beta")
+	const webFile = "npm/node_modules/@ygncode/pi-web/package.json"
+	update := box.prepare(t)
+	box.write(t, webFile, `{"version":"1.1.1"}`)
+	if err := update.begin(); err != nil {
+		t.Fatal(err)
+	}
+	if err := update.killAt("program"); err != nil {
+		t.Fatal(err)
+	}
+	update.release()
+	box.write(t, "settings.json", `{"packages":["npm:@ygncode/pi-remote@beta","npm:@ygncode/pi-web@beta"]}`)
+	if _, err := recoverExchanges("v1.2.2", 0); err != nil {
+		t.Fatal(err)
+	}
+	after := box.state(t)
+	if got := box.versions(t); got != "v1.2.2 1.2.2" {
+		t.Errorf("program and pi-remote are %s", got)
+	}
+	if after[webFile] != `{"version":"1.1.1"}` || !strings.Contains(after["settings.json"], "pi-web@beta") {
+		t.Errorf("pi-web is %s, settings %s", after[webFile], after["settings.json"])
+	}
+	box.nothingLeft(t)
+}
+
+func TestThePackageOfARecord(t *testing.T) {
+	for name, want := range map[string]string{
+		"":                   "@ygncode/pi-web", // of a pi-web that knew only one
+		"@ygncode/pi-web":    "@ygncode/pi-web",
+		"@ygncode/pi-remote": "@ygncode/pi-remote",
+		"@ygncode/other":     "",
+		"../../../../bin":    "",
+	} {
+		box := newUpdateBox(t, "npm:@ygncode/pi-web@beta")
+		dir := filepath.Join(box.agent, "npm", recoveryPrefix+"1")
+		if err := os.Mkdir(dir, 0o700); err != nil {
+			t.Fatal(err)
+		}
+		record := exchangeRecord{Package: name, Phase: phaseChanging, Program: box.program, NpmRoot: "x", NewProgram: 1}
+		if err := writeJSONWhole(filepath.Join(dir, recordName), record); err != nil {
+			t.Fatal(err)
+		}
+		got, err := readRecord(dir)
+		if want == "" {
+			if err == nil || !needsPerson(dir) {
+				t.Errorf("%q: err = %v, needs a person: %v", name, err, needsPerson(dir))
+			}
+		} else if err != nil || got.Package != want {
+			t.Errorf("%q: %q, %v", name, got.Package, err)
+		}
 	}
 }

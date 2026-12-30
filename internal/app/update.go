@@ -14,11 +14,36 @@ import (
 
 	"pi-web/internal/agentdir"
 	"pi-web/internal/process"
+	"pi-web/internal/provenance"
+	"pi-web/internal/server"
 )
 
-// installChannel matches the dist-tag pi-web is published under and the
-// updater queries (see internal/updater).
-const installPackage = "npm:@ygncode/pi-web@beta"
+// packageChannel is the dist-tag that the packages are published under and the
+// updater asks for (see internal/updater).
+const packageChannel = "@beta"
+
+// packageSource is the entry of the package in pi's settings.
+func packageSource(name string) string { return "npm:" + name + packageChannel }
+
+// installedPackageName is the npm package that pi has this pi-web from, so that an
+// update keeps it. With both it is pi-web, as in the extension (isReplacedByPiWeb), and
+// also with none.
+func installedPackageName() string {
+	settings, _ := readIfThere(piSettingsPath())
+	return packageNameIn(settings, filepath.Join(agentdir.Path(), "npm"))
+}
+
+func packageNameIn(settings []byte, npmRoot string) string {
+	switch {
+	case server.HasPiPackage(settings, provenance.PiWeb):
+		return provenance.PiWeb
+	case server.HasPiPackage(settings, provenance.PiRemote):
+		return provenance.PiRemote
+	case !fileExists(packageFolder(npmRoot, provenance.PiWeb)) && fileExists(packageFolder(npmRoot, provenance.PiRemote)):
+		return provenance.PiRemote
+	}
+	return provenance.PiWeb
+}
 
 // inPlaceUpdateEnv signals install.sh (the package postinstall) that pi-web is
 // updating itself in place. install.sh then skips the service stop/restart:
@@ -30,8 +55,8 @@ const inPlaceUpdateEnv = "PI_WEB_INPLACE_UPDATE"
 var startedFrom, _ = os.Executable()
 
 // installCmd builds the `pi install` invocation used by the in-app updater.
-func installCmd(ctx context.Context) *exec.Cmd {
-	return inPlace(exec.CommandContext(ctx, "pi", "install", installPackage))
+func installCmd(ctx context.Context, name string) *exec.Cmd {
+	return inPlace(exec.CommandContext(ctx, "pi", "install", packageSource(name)))
 }
 
 func inPlace(cmd *exec.Cmd) *exec.Cmd {
@@ -57,13 +82,11 @@ func cleanupStaleNPMTemps() {
 		agentRoot = filepath.Join(home, ".pi", "agent")
 	}
 
-	pattern := filepath.Join(agentRoot, "npm", "node_modules", "@ygncode", ".pi-web-*")
-	matches, err := filepath.Glob(pattern)
-	if err != nil {
-		return
-	}
-	for _, path := range matches {
-		_ = os.RemoveAll(path)
+	for _, name := range []string{".pi-web-*", ".pi-remote-*"} {
+		matches, _ := filepath.Glob(filepath.Join(agentRoot, "npm", "node_modules", "@ygncode", name))
+		for _, path := range matches {
+			_ = os.RemoveAll(path)
+		}
 	}
 }
 
@@ -95,11 +118,12 @@ func installProgram(ctx context.Context, program string) error {
 		return err
 	}
 	cleanupStaleNPMTemps()
-	if err := runCaptured(installCmd(ctx)); err != nil {
+	name := installedPackageName()
+	if err := runCaptured(installCmd(ctx, name)); err != nil {
 		return err
 	}
 	npmRoot := filepath.Join(agentdir.Path(), "npm")
-	packageRoot := filepath.Join(npmRoot, "node_modules", "@ygncode", "pi-web")
+	packageRoot := packageFolder(npmRoot, name)
 	var pkg struct {
 		Version string `json:"version"`
 	}
@@ -110,7 +134,7 @@ func installProgram(ctx context.Context, program string) error {
 	if programVersion(ctx, program) == want {
 		return nil
 	}
-	if installScriptDenied(npmRoot, pkg.Version) {
+	if installScriptDenied(npmRoot, name, pkg.Version) {
 		return fmt.Errorf("the pi package is %s, but the program was not updated: allowScripts in %s denies its installer", want, filepath.Join(npmRoot, "package.json"))
 	}
 	// npm did not run the installer. The user asked pi-web for this update, so
@@ -171,12 +195,12 @@ func programVersion(ctx context.Context, program string) string {
 
 // installScriptDenied is whether the user told npm never to run pi-web's install
 // script (`npm install-scripts deny`), as opposed to not having decided.
-func installScriptDenied(npmRoot, version string) bool {
+func installScriptDenied(npmRoot, name, version string) bool {
 	var project struct {
 		AllowScripts map[string]bool `json:"allowScripts"`
 	}
 	_ = readJSON(filepath.Join(npmRoot, "package.json"), &project)
-	for _, key := range []string{"@ygncode/pi-web", "@ygncode/pi-web@*", "@ygncode/pi-web@" + version} {
+	for _, key := range []string{name, name + "@*", name + "@" + version} {
 		if allowed, decided := project.AllowScripts[key]; decided && !allowed {
 			return true
 		}

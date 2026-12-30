@@ -34,21 +34,22 @@ func TestCheck(t *testing.T) {
 		return []byte(changed)
 	}
 	for name, tc := range map[string]struct {
-		answer          []byte
-		version, digest string
-		wantErr         string
+		answer                []byte
+		name, version, digest string
+		wantErr               string
 	}{
-		"the real package":     {answer, version, digest, ""},
-		"other bytes":          {answer, version, "00" + digest[2:], "digest does not match"},
-		"another version":      {answer, "0.0.1-beta.54", digest, "certificate identity"},
-		"without provenance":   {replace(predicateType, "https://example.test"), version, digest, "no provenance"},
-		"nothing published":    {[]byte(`{}`), version, digest, "no provenance"},
-		"a changed statement":  {tamperedPayload(t, answer), version, digest, "payload hash"},
-		"not an answer of npm": {[]byte(`<html>`), version, digest, "invalid character"},
+		"the real package":     {answer, PiWeb, version, digest, ""},
+		"other bytes":          {answer, PiWeb, version, "00" + digest[2:], "digest does not match"},
+		"another version":      {answer, PiWeb, "0.0.1-beta.54", digest, "certificate identity"},
+		"the other package":    {answer, PiRemote, version, digest, "about another package"},
+		"without provenance":   {replace(predicateType, "https://example.test"), PiWeb, version, digest, "no provenance"},
+		"nothing published":    {[]byte(`{}`), PiWeb, version, digest, "no provenance"},
+		"a changed statement":  {tamperedPayload(t, answer), PiWeb, version, digest, "payload hash"},
+		"not an answer of npm": {[]byte(`<html>`), PiWeb, version, digest, "invalid character"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			sum, _ := hex.DecodeString(tc.digest)
-			err := check(tc.answer, trusted, repositorySource, tc.version, sum)
+			err := check(tc.answer, trusted, repositorySource, tc.name, tc.version, sum)
 			if tc.wantErr == "" {
 				if err != nil {
 					t.Fatal(err)
@@ -77,7 +78,7 @@ func TestCheckKnowsTheRepositoryByItsNumber(t *testing.T) {
 	repository.SourceRepositoryIdentifier = "1"
 	owner.SourceRepositoryOwnerIdentifier = "1"
 	for name, source := range map[string]certificate.Extensions{"repository": repository, "owner": owner} {
-		if err := check(answer, trusted, source, version, sum); err == nil || !strings.Contains(err.Error(), "certificate identity") {
+		if err := check(answer, trusted, source, PiWeb, version, sum); err == nil || !strings.Contains(err.Error(), "certificate identity") {
 			t.Errorf("another %s: %v", name, err)
 		}
 	}
