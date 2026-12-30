@@ -451,7 +451,8 @@ export default {
     'Sistem fail ini tidak menyokong tindakan tersebut dengan selamat.',
   'projectFiles.actionsOff': 'Penyuntingan dalam Fail dimatikan pada mesin ini.',
   'projectFiles.actionUnconfirmed':
-    'Tiada jawapan yang jelas diterima, jadi tidak diketahui sama ada tindakan itu telah dilakukan. Senarai menunjukkan apa yang ada di sana sekarang.',
+    'Tiada jawapan yang jelas diterima, jadi tidak diketahui sama ada tindakan itu telah dilakukan.',
+  'projectFiles.actionUnconfirmedList': 'Senarai ini menunjukkan apa yang ada sekarang.',
   'projectFiles.finishEntryDraft':
     'Simpan atau buang draf anda di sini sebelum menamakan semula atau memadamkan item ini.',
   'projectFiles.action-create-file': '{path} telah dicipta',

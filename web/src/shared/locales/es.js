@@ -451,7 +451,8 @@ export default {
   'projectFiles.actionUnsupported': 'Este sistema de archivos no admite la acción de forma segura.',
   'projectFiles.actionsOff': 'La edición en Archivos está desactivada en esta máquina.',
   'projectFiles.actionUnconfirmed':
-    'No se recibió una respuesta clara, así que no se sabe si la acción se realizó. La lista muestra lo que hay ahora.',
+    'No se recibió una respuesta clara, así que no se sabe si la acción se realizó.',
+  'projectFiles.actionUnconfirmedList': 'La lista muestra lo que hay ahora.',
   'projectFiles.finishEntryDraft':
     'Guarda o descarta tus borradores aquí antes de renombrar o eliminar este elemento.',
   'projectFiles.action-create-file': 'Se creó {path}',

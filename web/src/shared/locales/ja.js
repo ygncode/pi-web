@@ -450,7 +450,8 @@ export default {
   'projectFiles.actionUnsupported': 'このファイルシステムは、この操作を安全に実行できません。',
   'projectFiles.actionsOff': 'このマシンでは「ファイル」での編集がオフになっています。',
   'projectFiles.actionUnconfirmed':
-    '明確な応答が返ってこなかったため、操作が実行されたかどうかは不明です。一覧には現在の状態が表示されています。',
+    '明確な応答が返ってこなかったため、操作が実行されたかどうかは不明です。',
+  'projectFiles.actionUnconfirmedList': '一覧には現在の状態が表示されています。',
   'projectFiles.finishEntryDraft':
     'この項目の名前を変更または削除する前に、ここにある下書きを保存または破棄してください。',
   'projectFiles.action-create-file': '{path} を作成しました',
