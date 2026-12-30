@@ -119,7 +119,7 @@
     "remote-access": {
       "nav": "Remote access",
       "title": "Remote access to pi with Tailscale, your network or SSH",
-      "description": "Three ways to open pi-web from another device: Tailscale with HTTPS, your local network, or an SSH tunnel. With what each one can and cannot do."
+      "description": "Four ways to open pi-web from another device: Tailscale with HTTPS, your local network, an SSH tunnel or the piremotecontrol website. With what each one can and cannot do."
     },
     "why": {
       "nav": "Why pi-web exists",

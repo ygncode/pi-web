@@ -33,6 +33,8 @@ A name you give yourself is never replaced: use **Rename** in the menu beside th
 
 ## Move around in a long session
 
+A long session opens with its newest messages. The earlier ones and the outline follow a moment later. Until then, the totals above the chat show **…** and the **Outline** tab says **Loading…**.
+
 The **Outline** tab in the sidebar shows the whole conversation, including the steps of the agent and all branches. Click a line to go there.
 
 ![The outline of a session: messages and tool calls as a tree, with filters above](../assets/media/outline-dark.webp)

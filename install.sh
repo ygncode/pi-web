@@ -248,10 +248,10 @@ install_binary() {
     if [[ "$(uname -s)" == "Linux" ]]; then
       systemctl --user stop pi-web.service 2>/dev/null || true
     elif [[ "$(uname -s)" == "Darwin" ]]; then
-      # Unloaded, launchd does not start pi-web again by itself, also not when a
-      # later step fails.
-      trap load_macos_service EXIT
-      launchctl unload "$LAUNCHD_PLIST" 2>/dev/null || true
+      if macos_service_is_loaded; then
+        trap bring_macos_service_back EXIT
+        unload_macos_service || exit 1
+      fi
     fi
     # Also try pkill for manually-started instances
     pkill -f "${BINARY}" 2>/dev/null || true
@@ -317,9 +317,33 @@ fetch_config() {
 }
 
 # ── macOS auto-start ─────────────────────────────────────────────────
+macos_service_is_loaded() { launchctl list com.pi-web &>/dev/null; }
+
+# launchctl answers before the service has ended, and launchd does not load it again
+# until then. It kills a service that takes longer than 20 seconds.
+unload_macos_service() {
+  launchctl bootout "gui/$(id -u)" "$LAUNCHD_PLIST" 2>/dev/null || launchctl unload "$LAUNCHD_PLIST" 2>/dev/null || true
+  local second
+  for second in {1..30}; do
+    macos_service_is_loaded || return 0
+    sleep 1
+  done
+  err "launchd did not stop pi-web within 30 seconds. If pi-web does not run afterwards, start it with: launchctl load \"${LAUNCHD_PLIST}\""
+  return 1
+}
+
 load_macos_service() {
-  if [[ ! -f "$LAUNCHD_PLIST" ]] || launchctl list com.pi-web &>/dev/null; then return 0; fi
+  if [[ ! -f "$LAUNCHD_PLIST" ]] || macos_service_is_loaded; then return 0; fi
   launchctl bootstrap "gui/$(id -u)" "$LAUNCHD_PLIST" 2>/dev/null || launchctl load "$LAUNCHD_PLIST" || true
+  macos_service_is_loaded
+}
+
+# Runs when the installer ends, however it ends, after it stopped a pi-web that ran.
+bring_macos_service_back() {
+  if ! load_macos_service; then
+    err "pi-web is stopped: launchd did not load it. Start it with: launchctl load \"${LAUNCHD_PLIST}\""
+    exit 1
+  fi
 }
 
 setup_macos() {
@@ -358,10 +382,11 @@ setup_macos() {
 
   if [[ "$needs_reload" == "true" ]]; then
     cp "$generated" "$plist_dst"
-    launchctl bootout "gui/$(id -u)" "$plist_dst" 2>/dev/null || launchctl unload "$plist_dst" 2>/dev/null || true
+    unload_macos_service || exit 1
     info "macOS auto-start configured (launchd)"
   fi
-  load_macos_service
+  # Not an error on a Mac that was set up over ssh, where nobody is logged in yet.
+  load_macos_service || warn "launchd did not load pi-web. It starts at the next login, or with: launchctl load \"${plist_dst}\""
 
   rm -f "$generated"
 
