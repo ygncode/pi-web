@@ -516,15 +516,23 @@ export function packageRemoveArgs(
   return null;
 }
 
-/** The same for a pi-remote beside pi-web, which would miss its program afterwards. */
-function otherRemoveArgs(cwd: string, removeArgs: string[]): string[][] {
-  return PACKAGE_NAMES.filter((name) => !removeArgs.includes(`npm:${name}`)).flatMap((name) => {
-    const isIn = (npmRoot: string) => existsSync(join(npmRoot, "node_modules", ...name.split("/")));
-    return [
-      ...(isIn(join(agentDir(), "npm")) ? [["remove", `npm:${name}`]] : []),
-      ...(isIn(join(cwd, ".pi", "npm")) ? [["remove", `npm:${name}`, "-l"]] : []),
-    ];
-  });
+/** Removes the other of the two packages, which has no program any more. Returns what stays. */
+async function removeOtherPackage(pi: ExtensionAPI, cwd: string, own: string[]): Promise<string[]> {
+  const left: string[] = [];
+  for (const name of PACKAGE_NAMES.filter((name) => !own.includes(`npm:${name}`))) {
+    for (const [npmRoot, flags] of [
+      [join(agentDir(), "npm"), []],
+      [join(cwd, ".pi", "npm"), ["-l"]],
+    ] as const) {
+      const folder = join(npmRoot, "node_modules", ...name.split("/"));
+      if (!existsSync(folder)) continue;
+      const args = ["remove", `npm:${name}`, ...flags];
+      await pi.exec("pi", args);
+      // pi also fails when only the entry in its settings was missing.
+      if (existsSync(folder)) left.push(`pi ${args.join(" ")}`);
+    }
+  }
+  return left;
 }
 
 // `pi remove` alone leaves pi-web running: npm has no uninstall scripts since
@@ -576,16 +584,15 @@ async function uninstallPiWeb(
     );
     return;
   }
-  // The package of this extension last: it has the uninstaller.
-  for (const args of [...otherRemoveArgs(ctx.cwd, removeArgs), removeArgs]) {
-    const removed = await pi.exec("pi", args);
-    if (removed.code !== 0) {
-      ctx.ui.notify(
-        `pi-web is stopped and removed, but its pi package is not: ${removed.stderr.trim().slice(-500)}\nTry: pi ${args.join(" ")}`,
-        "error",
-      );
-      return;
-    }
+  const left = await removeOtherPackage(pi, ctx.cwd, removeArgs);
+  const removed = await pi.exec("pi", removeArgs);
+  if (removed.code !== 0) left.push(`pi ${removeArgs.join(" ")}`);
+  if (left.length > 0) {
+    ctx.ui.notify(
+      `pi-web is stopped and removed, but not all of its pi package is: ${removed.stderr.trim().slice(-500)}\nTry: ${left.join(" && ")}`,
+      "error",
+    );
+    return;
   }
   // What happened to a key for the website. Nothing on a computer without one.
   const aboutWebsite = stripVTControlCharacters(`${uninstaller.stdout}\n${uninstaller.stderr}`)

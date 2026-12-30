@@ -197,6 +197,8 @@ describe('the package @ygncode/pi-remote', () => {
     ['with pi-web without a version', 'npm:@ygncode/pi-web', true],
     ['with a pi-web that has only its skills off', { source: 'npm:@ygncode/pi-web@beta', skills: [] }, true],
     ['with a pi-web whose extensions are off', { source: 'npm:@ygncode/pi-web', extensions: [] }, false],
+    ['with a pattern that may match nothing', { source: 'npm:@ygncode/pi-web', extensions: ['x.ts'] }, false],
+    ['with a space in the source', 'npm: @ygncode/pi-web', true],
     ['with one that is off by a pattern', { source: 'npm:@ygncode/pi-web', extensions: ['!**/*'] }, false],
     ['with a pi-web that is not loaded', { source: 'npm:@ygncode/pi-web', autoload: false }, false],
     ['with a package of a similar name', 'npm:@ygncode/pi-web-x', false],
@@ -214,13 +216,29 @@ describe('the package @ygncode/pi-remote', () => {
     expect(isReplacedByPiWeb(packageRoot, project)).toBe(false);
   });
 
-  it.each(['the user', 'the project'])('does its work while the pi-web of %s is not installed', (scope) => {
-    const base = scope === 'the user' ? root : join(project, '.pi');
-    settings(base, 'npm:@ygncode/pi-web');
+  it('does its work while pi-web is not installed', () => {
+    settings(root, 'npm:@ygncode/pi-web');
     rmSync(packageRoot, { recursive: true });
     expect(isReplacedByPiWeb(remoteRoot, project)).toBe(false);
-    putPiWeb(join(base, 'npm', 'node_modules', '@ygncode', 'pi-web'));
-    expect(isReplacedByPiWeb(remoteRoot, project)).toBe(true);
+  });
+
+  // Whether pi loads what a project names depends on the user's trust, which is not known yet.
+  it('does its work when only a project names pi-web', () => {
+    settings(join(project, '.pi'), 'npm:@ygncode/pi-web');
+    putPiWeb(join(project, '.pi', 'npm', 'node_modules', '@ygncode', 'pi-web'));
+    expect(isReplacedByPiWeb(remoteRoot, project)).toBe(false);
+  });
+
+  it.each([
+    [{ source: 'npm:@ygncode/pi-web', extensions: [] }, false],
+    [{ source: 'npm:@ygncode/pi-web', autoload: false, extensions: ['!**/*'] }, false],
+    ['npm:@ygncode/pi-web', true],
+    [{ source: 'npm:other', extensions: [] }, true],
+  ])('with pi-web of the user and %j in the project: %s', (entry, replaced) => {
+    putPiWeb(packageRoot);
+    settings(root, 'npm:@ygncode/pi-web');
+    settings(join(project, '.pi'), entry);
+    expect(isReplacedByPiWeb(remoteRoot, project)).toBe(replaced);
   });
 
   it.each(['', 'not json', '{}', '{"packages":[null]}'])('works with the settings %j', (content) => {
