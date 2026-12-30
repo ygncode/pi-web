@@ -309,6 +309,7 @@ export function runChatComposer({
       startSend: startSendingDraft,
       sendInTurn: (request) => sendInTurn(draftOwner, request),
       holdBackSends: () => holdBackSends(draftOwner),
+      showStopWaiting: toolbar.setStopWaiting,
       removeQueued: async (position) => queueApi?.remove(position),
       trackDelivery,
       startSendCommand: startSendingCommand,

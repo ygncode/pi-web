@@ -619,7 +619,7 @@ describe('chat submit', () => {
     cancelButton.click();
     await new Promise((resolve) => setTimeout(resolve, 0));
 
-    expect(cancelChat).toHaveBeenCalledWith('s1');
+    expect(cancelChat).toHaveBeenCalledWith('s1', { signal: expect.any(AbortSignal) });
     expect(setStatus).toHaveBeenCalledWith('cancelling', 'running');
     expect(setStatus).toHaveBeenCalledWith('idle', '');
     expect(refresh).toHaveBeenCalled();

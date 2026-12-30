@@ -30,6 +30,7 @@
   } from './chat/draft-store.js';
   import DraftNotice from './chat/DraftNotice.svelte';
   import { createDoubleTapCheck } from './chat/double-tap.js';
+  import { createWaitingStop } from './chat/waiting-stop.js';
   import { createQueueApi } from './chat/queue-api.js';
   import { stoppedSteersDraft } from './chat/steer-queue.js';
   import { isRefusal, wasDelivered } from './chat/message-delivery.js';
@@ -55,6 +56,10 @@
   let spinnerChar = $state('');
   let spinnerStyle = $state('');
   let draftNotices = $state([]);
+  let isStopWaiting = $state(false);
+  const waitingStop = createWaitingStop({
+    showWaiting: (isWaiting) => (isStopWaiting = isWaiting),
+  });
 
   let winEl, headerEl, bodyEl, inputEl;
   // Non-reactive runtime handles.
@@ -136,7 +141,8 @@
     sessionConnection = setupSessionLiveConnection({
       sessionId,
       machineId,
-      wireEvents: (events) => wireBtwSessionEvents({ ...events, onQueue: collectStopped }),
+      wireEvents: (events) =>
+        wireBtwSessionEvents({ ...events, onQueue: collectStopped, onRun: waitingStop.onRun }),
       onOpen: catchUp,
       onReload: () => {
         streamingText = '';
@@ -163,6 +169,19 @@
       const id = await findBtwSession().catch(() => before);
       if (parentConnection && activeId === before && id !== before) setActive(id);
     };
+    if (parentId) {
+      // The page has a stream for this session already.
+      const onBtwChanged = (event) => setActive(event.detail.sessionId);
+      window.addEventListener('pi-btw-changed', onBtwChanged);
+      window.addEventListener('pi-session-stream-open', checkActive);
+      parentConnection = {
+        dispose() {
+          window.removeEventListener('pi-btw-changed', onBtwChanged);
+          window.removeEventListener('pi-session-stream-open', checkActive);
+        },
+      };
+      return;
+    }
     parentConnection = setupSessionLiveConnection({
       sessionId: parentTopic(),
       machineId,
@@ -260,7 +279,8 @@
     holdBackSends(draftOwner());
     if (!sessionId) return;
     const url = `/api/chat/cancel?id=${encodeURIComponent(sessionId)}&takeSteers=1`;
-    doFetch(url, { method: 'POST' })
+    waitingStop
+      .send((signal) => doFetch(url, { method: 'POST', signal }))
       .then(() => setRunning(false))
       .catch(() => {})
       .finally(collectStopped);
@@ -555,6 +575,7 @@
     {/if}
   </div>
   <DraftNotice notices={draftNotices} />
+  <DraftNotice notices={isStopWaiting ? [t('composer.stopNoAnswer')] : []} />
   <form class="pi-btw-input-row" id="pi-btw-form" onsubmit={onSubmit}>
     <input
       type="text"

@@ -285,9 +285,11 @@ describe('BtwPopup', () => {
     document.getElementById('pi-btw-button').click();
     await settle();
 
-    const globalES = FakeEventSource.instances.find((e) => e.url.includes('parent-1.jsonl'));
-    expect(globalES).toBeTruthy();
-    globalES.emit('btw-changed', JSON.stringify({ sessionId: 'sess-2.jsonl' }));
+    // The page's own stream carries it.
+    expect(FakeEventSource.instances.some((e) => e.url.includes('parent-1.jsonl'))).toBe(false);
+    window.dispatchEvent(
+      new CustomEvent('pi-btw-changed', { detail: { sessionId: 'sess-2.jsonl' } }),
+    );
     await settle();
 
     expect(FakeEventSource.instances.some((e) => e.url.includes('sess-2.jsonl'))).toBe(true);
@@ -443,13 +445,13 @@ describe('BtwPopup', () => {
       await open();
       replyIsWritten();
       document.querySelector('.pi-btw-new').click();
-      const [parent] = streams('parent.jsonl');
-      parent.onopen();
+      const parentOpens = () => window.dispatchEvent(new Event('pi-session-stream-open'));
+      parentOpens();
       await pass();
       expect(shown()).not.toContain('answer');
 
       env.btw = { sessionId: 'c.jsonl' };
-      parent.onopen();
+      parentOpens();
       await pass();
       expect(streams('c.jsonl')).toHaveLength(1);
     });

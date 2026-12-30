@@ -663,6 +663,8 @@ export default {
   'composer.queuedBehindCompaction':
     'En cola: tu mensaje se enviará cuando termine la compactación.',
   'composer.pathCopied': 'Ruta copiada',
+  'composer.stopNoAnswer':
+    'Aún no hay respuesta a Detener. Todavía puede llegar. Cerrar otras pestañas de pi-web puede ayudar.',
   'composer.draftWasBeingSent':
     'Se perdió la conexión al enviar este mensaje. Comprueba que no haya llegado antes de volver a enviarlo.',
   'composer.draftImagesLost':
