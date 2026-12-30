@@ -444,7 +444,8 @@ export default {
   'projectFiles.actionUnsupported': 'This filesystem does not support the action safely.',
   'projectFiles.actionsOff': 'Editing in Files is off on this machine.',
   'projectFiles.actionUnconfirmed':
-    'No clear answer came back, so it is not known whether that was done. The list shows what is there now.',
+    'No clear answer came back, so it is not known whether that was done.',
+  'projectFiles.actionUnconfirmedList': 'The list shows what is there now.',
   'projectFiles.finishEntryDraft':
     'Save or discard your drafts here before renaming or deleting this item.',
   'projectFiles.action-create-file': 'Created {path}',

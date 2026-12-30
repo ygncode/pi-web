@@ -61,6 +61,7 @@ const buttons = (name) => screen.queryAllByRole('button', { name });
 // `act` answers a file action.
 function machine({ saves = true, act = () => reply({}, 500) } = {}) {
   let list = ['a.txt'];
+  let isGone = false;
   const listed = vi.fn();
   vi.stubGlobal('fetch', async (address, options) => {
     const url = new URL(address, 'http://localhost');
@@ -72,12 +73,13 @@ function machine({ saves = true, act = () => reply({}, 500) } = {}) {
     }
     if (!url.searchParams.has('file')) {
       listed();
+      if (isGone) throw new TypeError('failed');
       return reply({ files: list.map((path) => ({ path, isDir: false })), truncated: false });
     }
     const says = saves ? { websiteSaves: true } : {};
     return reply({ path: 'a.txt', kind: 'text', content: 'hello', revision: 'r', ...says });
   });
-  return { listed, setList: (paths) => (list = paths) };
+  return { listed, setList: (paths) => (list = paths), setGone: (gone) => (isGone = gone) };
 }
 
 async function openFile() {
@@ -138,6 +140,22 @@ it.each([
   await fireEvent.click(await screen.findByRole('button', { name: 'Delete file' }));
   await screen.findByText(/it is not known whether that was done/);
   await screen.findByRole('button', { name: 'other.txt' });
+  screen.getByText(/The list shows what is there now/);
   expect(listed.mock.calls.length).toBeGreaterThan(before);
   expect(screen.queryByText(/^Deleted/)).toBeNull();
+});
+
+it('says that the list is up to date only once it could be loaded', async () => {
+  const { setGone } = machine({ act: () => Promise.reject(new TypeError('failed')) });
+  await openFile();
+  await fireEvent.click(await screen.findByRole('button', { name: 'Manage' }));
+  await fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
+  setGone(true);
+  await fireEvent.click(await screen.findByRole('button', { name: 'Delete file' }));
+  await screen.findByText(/it is not known whether that was done/);
+  await screen.findByText('Could not list files. Try refreshing.');
+  expect(screen.queryByText(/The list shows what is there now/)).toBeNull();
+  setGone(false);
+  await fireEvent.click(screen.getByRole('button', { name: 'Refresh files' }));
+  await screen.findByText(/The list shows what is there now/);
 });

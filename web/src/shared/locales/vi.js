@@ -448,7 +448,8 @@ export default {
   'projectFiles.actionUnsupported': 'Hệ thống tệp này không hỗ trợ thao tác một cách an toàn.',
   'projectFiles.actionsOff': 'Tính năng chỉnh sửa trong Tệp đang tắt trên máy này.',
   'projectFiles.actionUnconfirmed':
-    'Không nhận được phản hồi rõ ràng nên không biết thao tác đó đã được thực hiện hay chưa. Danh sách hiển thị những gì hiện có.',
+    'Không nhận được phản hồi rõ ràng nên không biết thao tác đó đã được thực hiện hay chưa.',
+  'projectFiles.actionUnconfirmedList': 'Danh sách cho thấy những gì hiện đang có ở đó.',
   'projectFiles.finishEntryDraft':
     'Hãy lưu hoặc hủy các bản nháp của bạn tại đây trước khi đổi tên hoặc xóa mục này.',
   'projectFiles.action-create-file': 'Đã tạo {path}',

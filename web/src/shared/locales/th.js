@@ -441,8 +441,8 @@ export default {
   'projectFiles.nameRefused': 'ไม่อนุญาตให้ใช้ชื่อหรือพาธนี้ใน "ไฟล์"',
   'projectFiles.actionUnsupported': 'ระบบไฟล์นี้ไม่รองรับการดำเนินการนี้อย่างปลอดภัย',
   'projectFiles.actionsOff': 'การแก้ไขใน "ไฟล์" ปิดอยู่บนเครื่องนี้',
-  'projectFiles.actionUnconfirmed':
-    'ไม่ได้รับคำตอบที่ชัดเจน จึงไม่ทราบว่าดำเนินการสำเร็จหรือไม่ รายการนี้แสดงสิ่งที่มีอยู่ในขณะนี้',
+  'projectFiles.actionUnconfirmed': 'ไม่ได้รับคำตอบที่ชัดเจน จึงไม่ทราบว่าดำเนินการสำเร็จหรือไม่',
+  'projectFiles.actionUnconfirmedList': 'รายการนี้แสดงสิ่งที่มีอยู่ในขณะนี้',
   'projectFiles.finishEntryDraft':
     'บันทึกหรือละทิ้งฉบับร่างของคุณที่นี่ก่อนเปลี่ยนชื่อหรือลบรายการนี้',
   'projectFiles.action-create-file': 'สร้าง {path} แล้ว',

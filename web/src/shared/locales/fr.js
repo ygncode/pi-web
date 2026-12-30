@@ -457,7 +457,8 @@ export default {
     'Ce système de fichiers ne prend pas en charge cette action de manière sûre.',
   'projectFiles.actionsOff': 'La modification dans Fichiers est désactivée sur cette machine.',
   'projectFiles.actionUnconfirmed':
-    'Aucune réponse claire n’a été reçue, on ne sait donc pas si l’opération a été effectuée. La liste montre ce qui s’y trouve maintenant.',
+    'Aucune réponse claire n’a été reçue, on ne sait donc pas si l’opération a été effectuée.',
+  'projectFiles.actionUnconfirmedList': 'La liste montre ce qui s’y trouve maintenant.',
   'projectFiles.finishEntryDraft':
     'Enregistrez ou abandonnez vos brouillons ici avant de renommer ou de supprimer cet élément.',
   'projectFiles.action-create-file': '{path} créé',
