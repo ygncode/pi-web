@@ -29,7 +29,7 @@ You can turn the terminal off under **Settings → Terminal**. Whoever can use p
 - Do not share the code or the link that `/remote` shows. They contain the token.
 - Lost a device? Change the token with `/pi-web set-token`, restart pi-web, and remove the device from Tailscale.
 - Unsent text and images are stored unencrypted in the browser you typed them in, for up to 30 days. Whoever can use that browser profile can read them. Empty the message box on a computer you share.
-- Whoever can use your account on the [piremotecontrol website](remote-access.md#the-piremotecontrol-website) has your rights on every computer you connected to it. Protect that account like an SSH key.
+- Whoever can use your account on the [piremotecontrol website](remote-access.md#the-piremotecontrol-website) has your rights on every computer you connected to it, and can [start an update of pi-web](remote-access.md#update-pi-web-from-the-website) there. Protect that account like an SSH key.
 - Add a machine under [Several machines](machines.md) only if you own it.
 - A session can start and steer others, and its messages look like yours. Say what needs your approval. [One session manages others](manage-sessions.md#a-report-is-not-your-approval)
 - To limit what pi can reach, run it with a user of its own, or in a container or virtual machine. pi has [a page about that](https://pi.dev/docs/latest/security).
