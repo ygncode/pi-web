@@ -54,10 +54,10 @@ The **Files** tab on the right shows the files in the folder of the session, on 
 - **All files** opens folder by folder. The search looks at names and paths, not into the files.
 - Files that git ignores are hidden. Turn on **Show ignored files** to see them.
 - **Changes** lists what is not committed yet in this folder. **Review diff** opens the [diff](review-changes.md), which covers the whole repository.
-- Only text up to 1 MB is shown. Links to other files or folders are left out.
-- Files that usually hold secrets, such as `.env` or `id_rsa`, are listed but not shown. This goes by the name: a password in an ordinary file is shown.
+- Only text up to 1 MB is shown. Links to other files or folders cannot be opened.
+- Files that usually hold secrets, such as `.env` or `id_rsa`, are listed but not shown. This goes by the name: a password in an ordinary file is shown. The [diff](review-changes.md) does not hide such files: it shows a new `.env` that git does not ignore.
 
-The list does not follow changes by itself. Use the refresh button.
+The list does not follow changes by itself. Use the refresh button. For a session on [another machine](machines.md), that machine needs beta.51 or newer.
 
 ## Write things down
 
