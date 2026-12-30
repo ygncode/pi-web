@@ -441,6 +441,8 @@ Three jobs in `.github/workflows/ci.yml`:
    test. CI retries a failed test once, so look there for tests that only passed
    on the second try. For a few days from 2026-12-30 the WebKit projects keep the trace of
    the failed first try instead (`webkitTrace` in `playwright.config.ts`).
+   A failed WebKit test also has the attachment `webkit-notes` (`e2e/lib/webkit-notes.ts`):
+   page loads, crashes, and whether the page still ran scripts and drew.
 
 The image tag is read from `@playwright/test` in `e2e/package-lock.json`, so the
 browsers always match the installed Playwright version.
