@@ -25,7 +25,7 @@ Checked against pi 1.11.0 (`dist/modes/rpc/rpc-mode.js`, `dist/core/agent-sessio
 | A command never waits in the queue | Whoever sent it may be gone when it would run | It runs beside a response, or is refused |
 | One command per session | As in pi's terminal | `workers.Manager.StartBash` |
 | Not while a terminal pi runs the session, or while it compacts | pi-web's entry would branch the session | `409` with `external` or `compacting` |
-| A message does not wait for a command, and does not end it | A dev server never ends | The drainer goes on when only a command runs (`bashOnly`); `Prompt` does not reload the session then |
+| A message does not wait for the end of a command, and does not end it. It only waits until pi has been given the command | A dev server never ends | The drainer goes on when only a command runs (`bashOnly`); `Prompt` does not reload the session then |
 | Attachments are refused | A command cannot use them | `chat-submit.js` |
 
 ## Sequence

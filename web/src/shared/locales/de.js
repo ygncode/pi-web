@@ -907,6 +907,7 @@ export default {
   'previews.ask': 'pi bitten, sie zu starten',
   'previews.askText': 'Bitte starte die App auf Port {port}.',
   'previews.end': 'Vorschau schließen',
+  'previews.openPreview': 'Vorschau öffnen',
   'previews.grabbing':
     '{name} hat immer wieder die Tastatureingabe an sich gezogen und wird deshalb nicht mehr angezeigt.',
   'previews.showAgain': 'Wieder anzeigen',

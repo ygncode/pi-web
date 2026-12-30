@@ -9,12 +9,13 @@ function fakeEventSource() {
   };
 }
 
-it('wires session open, reload, chat-preview and error events', () => {
+it('wires session open, reload, chat-preview, queue and error events', () => {
   const eventSource = fakeEventSource();
   const handlers = {
     onOpen: vi.fn(),
     onReload: vi.fn(),
     onChatPreview: vi.fn(),
+    onQueue: vi.fn(),
     onError: vi.fn(),
   };
   wireBtwSessionEvents({ eventSource, ...handlers });
@@ -27,6 +28,8 @@ it('wires session open, reload, chat-preview and error events', () => {
   eventSource.emit('chat-preview', JSON.stringify({ content: 'partial', done: false }));
   eventSource.emit('chat-preview', '{bad');
   expect(handlers.onChatPreview.mock.calls).toEqual([[{ content: 'partial', done: false }]]);
+  eventSource.emit('queue');
+  expect(handlers.onQueue).toHaveBeenCalledTimes(1);
   eventSource.onerror();
   expect(handlers.onError).toHaveBeenCalledTimes(1);
 });

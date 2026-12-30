@@ -108,6 +108,7 @@
       incrementPending,
       isFollowing,
       isAtBottom,
+      withoutOwnMove,
     } = followScroll;
 
     on(windowImpl, 'pi-chat-message-sent', (event) => {
@@ -156,17 +157,19 @@
 
     function clearChatPreview({ assistantLanded = true } = {}) {
       const statusEl = documentImpl.getElementById('pi-chat-status');
-      settleChatPreviewState(CHAT_PREVIEW_STATE, {
-        // A compaction keeps the session busy without writing a response.
-        running:
-          !!statusEl?.classList.contains('running') && !statusEl.classList.contains('compacting'),
-        assistantLanded,
-        documentImpl,
-        windowImpl,
-        shouldFollow,
-        forceFollowToBottom,
-        scrollAfterLayout,
-      });
+      withoutOwnMove(() =>
+        settleChatPreviewState(CHAT_PREVIEW_STATE, {
+          // A compaction keeps the session busy without writing a response.
+          running:
+            !!statusEl?.classList.contains('running') && !statusEl.classList.contains('compacting'),
+          assistantLanded,
+          documentImpl,
+          windowImpl,
+          shouldFollow,
+          forceFollowToBottom,
+          scrollAfterLayout,
+        }),
+      );
       noteNewerContent();
     }
     // The message went to the chat queue (a terminal run owns the session),
@@ -181,18 +184,22 @@
       noteNewerContent();
     });
     function finishChatPreview() {
-      finishChatPreviewState(CHAT_PREVIEW_STATE);
+      withoutOwnMove(() => finishChatPreviewState(CHAT_PREVIEW_STATE));
     }
     function renderChatPreview(payload) {
       previewRunEnded = false;
-      renderChatPreviewState(payload, CHAT_PREVIEW_STATE, {
-        documentImpl,
-        windowImpl,
-        renderMarkdown,
-        shouldFollow,
-        forceFollowToBottom,
-        scrollAfterLayout,
-      });
+      const render = () =>
+        renderChatPreviewState(payload, CHAT_PREVIEW_STATE, {
+          documentImpl,
+          windowImpl,
+          renderMarkdown,
+          shouldFollow,
+          forceFollowToBottom,
+          scrollAfterLayout,
+        });
+      // Finished text takes the line "Working…" away. Text that grows only adds.
+      if (payload.done) withoutOwnMove(render);
+      else render();
       noteNewerContent();
     }
     function renderPendingChat(message) {

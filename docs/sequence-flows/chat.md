@@ -244,6 +244,20 @@ pi knows `/reload` only in its terminal. As an rpc prompt the text goes to the m
 
 `POST /api/chat/cancel?id=<id>` aborts the running worker, removes the terminal's session-status file, broadcasts a `reload` event, and returns `{"ok": true, "status": "cancelled"}`. The same request cancels a manual compaction; on a pi older than 0.85.0, which cannot, it answers `409 {"compacting": true}` and the compaction finishes on its own.
 
+pi keeps messages sent during a run (steers) until the current tool call ends, also
+through an abort, and adds them to the next message. With `&takeSteers=1`, as the
+browser asks, they are taken from pi first (`clear_queue`, pi 0.84.4 or newer) and
+returned as `steers`, images included. pi has forgotten them then, so the server also
+puts them into the session's queue, marked `stopped`: these never leave by themselves.
+The browser puts them into the box, saves them on the device, and only then deletes them
+from the queue. If the answer gets lost, the queue panel shows them with the tag
+"Stopped". The btw window has no panel and takes them from the queue into its box.
+
+Send and Stop take turns in one place. For 400 ms after a tap on one of them, a tap on
+the other is the second half of a double tap and does nothing (`double-tap.js`). Typing
+or a click on something else in the composer ends that, and the keyboard is not held
+back.
+
 ### 10. Model Switch Side Effect
 
 `handleSetModel` updates the worker model via RPC. On success, the worker automatically refreshes its thinking level (`refreshThinkingLevel`) so the UI stays consistent.
@@ -280,9 +294,12 @@ pause/resume, and per-row delete / send-now / edit actions.
   dispatches one item per session at a time: until a popped item has reached
   the worker, further wake-ups for that session do nothing, so two queued
   messages cannot race each other to the worker. The browser is just a viewer; queues survive refreshes,
-  browser closes, and pi-web restarts. Sends that arrive before the worker is
-  running reach it in the order they arrived (`Manager.Send`), so a steer
-  cannot overtake the message that started the run. The drainer also waits while the
+  browser closes, and pi-web restarts. Messages and commands reach pi in the
+  order they arrived, also while it is still starting: `/api/chat` and `/api/bash`
+  take a place in the session's line before they answer (`internal/workers/turn.go`).
+  Stop holds back what pi has not been given yet and gives the messages back. A
+  message that pi never got, because it did not start, goes to the queue marked as
+  stopped (`holdUnsent`), several of them in the order they were sent. The drainer also waits while the
   session runs outside pi-web (a terminal `pi`), and `/api/chat` itself parks
   the message in this queue in that case (`202 {status:"queued",
   external:true}`), images included. See [web-to-terminal.md](./web-to-terminal.md).

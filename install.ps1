@@ -94,6 +94,57 @@ function Get-Binary($arch, $tag) {
   return $dest
 }
 
+# See expected_checksum in install.sh.
+function Get-ExpectedChecksum($asset, $tag) {
+  # $PSScriptRoot is empty when the script came through iex.
+  if ((Get-PackageTag) -and $PSScriptRoot) {
+    $list = Join-Path $PSScriptRoot 'checksums.txt'
+    if (Test-Path $list) {
+      foreach ($line in Get-Content $list) {
+        $sum, $name = $line -split '\s+', 2
+        if ($name -eq $asset) { return $sum }
+      }
+      return $null
+    }
+  }
+  Info 'Asking GitHub for the checksum.'
+  try {
+    $rel = Invoke-RestMethod "https://api.github.com/repos/$Repo/releases/tags/$tag"
+  } catch { return $null }
+  foreach ($a in $rel.assets) {
+    if ($a.name -eq $asset) { return "$($a.digest)" -replace '^sha256:', '' }
+  }
+  return $null
+}
+
+# Not Get-FileHash: Windows PowerShell does not find it when started from PowerShell 7.
+function Get-Sha256($path) {
+  $sha = [System.Security.Cryptography.SHA256]::Create()
+  $stream = [IO.File]::OpenRead($path)
+  try {
+    return -join ($sha.ComputeHash($stream) | ForEach-Object { $_.ToString('x2') })
+  } finally {
+    $stream.Dispose()
+    $sha.Dispose()
+  }
+}
+
+function Assert-Download($path, $asset, $tag) {
+  $expected = Get-ExpectedChecksum $asset $tag
+  $problem = $null
+  if ($expected -cnotmatch '^[0-9a-f]{64}$') {
+    $problem = "Found no checksum for $asset $tag, so the download cannot be checked. Nothing was installed. Try again later."
+  } elseif ((Get-Sha256 $path) -cne $expected) {
+    $problem = 'The download is damaged or not the published program: its checksum is wrong. Nothing was installed. ' +
+      "Try again. If it happens again, please report it: https://github.com/$Repo/issues"
+  }
+  if ($problem) {
+    Remove-Item (Split-Path $path) -Recurse -Force -ErrorAction SilentlyContinue
+    throw $problem
+  }
+  Info 'Checksum is right.'
+}
+
 function Stop-PiWeb {
   # Stop the running instance before swapping the binary. Skipped for in-place
   # self-updates: pi-web spawned this script (via `pi install`) and restarts
@@ -110,8 +161,17 @@ function Install-Binary($src, $tag) {
   # the next install removes it).
   $old = "$Binary.old"
   Remove-Item $old -Force -ErrorAction SilentlyContinue
-  if (Test-Path $Binary) { Move-Item $Binary $old -Force }
-  Move-Item $src $Binary -Force
+  # Beside the old one first: a full disk is noticed before that is moved.
+  $new = "$Binary.new"
+  try {
+    Move-Item $src $new -Force
+    if (Test-Path $Binary) { Move-Item $Binary $old -Force }
+    Move-Item $new $Binary -Force
+  } catch {
+    Remove-Item $new -Force -ErrorAction SilentlyContinue
+    if (-not (Test-Path $Binary) -and (Test-Path $old)) { Move-Item $old $Binary -Force }
+    throw "Could not write the new program to ${InstallDir}: $_ The old program was kept."
+  }
   Remove-Item $old -Force -ErrorAction SilentlyContinue
 
   New-Item -ItemType Directory -Force -Path (Split-Path $VersionFile) | Out-Null
@@ -252,12 +312,25 @@ function Main {
   if ($installed) { Info "Update available: $installed -> $tag" }
 
   $tmpBinary = Get-Binary $arch $tag
+  # Before anything is stopped or replaced.
+  Assert-Download $tmpBinary "pi-web-windows-$arch.exe" $tag
 
   $inplace = [bool]$env:PI_WEB_INPLACE_UPDATE
+  $wasRunning = [bool](Get-Process -Name 'pi-web' -ErrorAction SilentlyContinue)
   if ((Test-Path $Binary) -and -not $inplace) { Stop-PiWeb }
 
-  Install-Binary $tmpBinary $tag
-  Install-Ctl
+  try {
+    Install-Binary $tmpBinary $tag
+    Install-Ctl
+    if (-not $inplace) {
+      $previousAgentDir = Get-ServiceAgentDir
+      Initialize-EnvFile
+      Initialize-Autostart
+    }
+  } catch {
+    if ($wasRunning -and -not $inplace -and (Test-Path $LauncherVbs)) { Start-PiWeb }
+    throw "$_ Fix this, then run the installer again. Installed is: $(Get-InstalledVersion)"
+  }
 
   # In-place self-update: pi-web triggered this and restarts itself afterward.
   # Skip env/auto-start setup so we don't kill the npm process running this
@@ -268,9 +341,6 @@ function Main {
     return
   }
 
-  $previousAgentDir = Get-ServiceAgentDir
-  Initialize-EnvFile
-  Initialize-Autostart
   Write-WebsiteKeys $previousAgentDir
 
   Info 'pi-web will listen on localhost; if Tailscale is running, it will publish HTTPS with Tailscale Serve.'

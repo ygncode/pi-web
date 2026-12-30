@@ -909,6 +909,7 @@ export default {
   'previews.ask': 'Demander à pi de la démarrer',
   'previews.askText': "Démarre l'application sur le port {port}, s'il te plaît.",
   'previews.end': "Fermer l'aperçu",
+  'previews.openPreview': "Ouvrir l'aperçu",
   'previews.grabbing':
     "{name} accaparait sans cesse le clavier, l'application n'est donc plus affichée.",
   'previews.showAgain': 'Afficher de nouveau',

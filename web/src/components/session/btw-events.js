@@ -1,10 +1,18 @@
 // For setupSessionLiveConnection(), which opens the connection again when it is lost.
 
-export function wireBtwSessionEvents({ eventSource, onOpen, onReload, onChatPreview, onError }) {
+export function wireBtwSessionEvents({
+  eventSource,
+  onOpen,
+  onReload,
+  onChatPreview,
+  onQueue,
+  onError,
+}) {
   eventSource.onopen = onOpen;
   eventSource.onmessage = (event) => {
     if (event.data === 'reload') onReload();
   };
+  eventSource.addEventListener('queue', onQueue);
   eventSource.addEventListener('chat-preview', (event) => {
     try {
       onChatPreview(JSON.parse(event.data));

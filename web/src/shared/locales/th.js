@@ -871,6 +871,7 @@ export default {
   'previews.ask': 'ขอให้ pi เริ่มแอป',
   'previews.askText': 'ช่วยเริ่มแอปบนพอร์ต {port} ให้หน่อย',
   'previews.end': 'ปิดพรีวิว',
+  'previews.openPreview': 'เปิดพรีวิว',
   'previews.grabbing': '{name} แย่งการใช้งานแป้นพิมพ์อยู่เรื่อยๆ จึงไม่แสดงอีกต่อไป',
   'previews.showAgain': 'แสดงอีกครั้ง',
   'previews.errorOff': 'พรีวิวถูกปิดใช้งานอยู่',

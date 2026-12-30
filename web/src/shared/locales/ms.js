@@ -894,6 +894,7 @@ export default {
   'previews.ask': 'Minta pi memulakannya',
   'previews.askText': 'Sila mulakan aplikasi pada port {port}.',
   'previews.end': 'Tutup pratonton',
+  'previews.openPreview': 'Buka pratonton',
   'previews.grabbing': '{name} asyik mengambil alih papan kekunci, jadi ia tidak lagi dipaparkan.',
   'previews.showAgain': 'Papar semula',
   'previews.errorOff': 'Pratonton dimatikan.',

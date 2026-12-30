@@ -90,15 +90,19 @@ export function loadAgain(appPort) {
   previewPanel.loads++;
 }
 
-/** Shows an app, and opens a preview for it if there is none. */
-export async function showApp(appPort, { sessionId = '', path = '/' } = {}) {
+/**
+ * Shows an app, and opens a preview for it if there is none. Without `byUser`, an app
+ * that was taken away for grabbing the keyboard stays away.
+ */
+export async function showApp(appPort, { sessionId = '', path = '/', byUser = true } = {}) {
   previewPanel.error = null;
   const isOpen = previewPanel.list.some((preview) => preview.appPort === appPort);
   try {
     if (!isOpen) await update(() => openPreview(appPort, sessionId));
     previewPanel.path = path;
     previewPanel.chosen = appPort;
-    loadAgain(appPort);
+    if (byUser) loadAgain(appPort);
+    else previewPanel.loads++;
   } catch (err) {
     previewPanel.chosen = 0;
     previewPanel.error = err;

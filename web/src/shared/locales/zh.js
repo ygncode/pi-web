@@ -839,6 +839,7 @@ export default {
   'previews.ask': '让 pi 启动它',
   'previews.askText': '请启动端口 {port} 上的应用。',
   'previews.end': '关闭预览',
+  'previews.openPreview': '打开预览',
   'previews.grabbing': '{name} 不断抢占键盘输入，因此已不再显示。',
   'previews.showAgain': '重新显示',
   'previews.errorOff': '预览功能已关闭。',

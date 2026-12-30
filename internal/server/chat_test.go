@@ -58,6 +58,7 @@ type fakeSender struct {
 	setThinkingLevel        string
 	getCommandsCalls        int
 	abortCalls              int
+	steers                  []chat.Request
 	dismissedStatusKeys     []string
 	compactions             []string
 }
@@ -72,6 +73,10 @@ func (f *fakeSender) Send(ctx context.Context, sessionID, sessionPath string, ch
 		f.sendCh <- struct{}{}
 	}
 	return nil
+}
+
+func (f *fakeSender) StartSend(sessionID, sessionPath string, message chat.Request) (func(context.Context, func(error)) error, error) {
+	return func(ctx context.Context, _ func(error)) error { return f.Send(ctx, sessionID, sessionPath, message) }, nil
 }
 
 func (f *fakeSender) StartRun(sessionID, sessionPath string, run workers.NewRun) (func(context.Context) error, error) {
@@ -116,6 +121,11 @@ func (f *fakeSender) Abort(ctx context.Context, sessionID string) error {
 	f.abortCalls++
 	f.mu.Unlock()
 	return f.abortErr
+}
+
+func (f *fakeSender) AbortTakingSteers(ctx context.Context, sessionID string, keep func([]chat.Request)) error {
+	keep(f.steers)
+	return f.Abort(ctx, sessionID)
 }
 
 // StartCompaction records the request; the returned run reports compactOutcome.
@@ -1011,6 +1021,67 @@ func TestHandleCancelChatRejectsRunOutsidePiWeb(t *testing.T) {
 	}
 	if _, err := os.Stat(statusFile); err != nil {
 		t.Fatalf("status file of the other process was removed: %v", err)
+	}
+}
+
+func TestHandleCancelChatGivesWaitingMessagesBack(t *testing.T) {
+	image := chat.Image{Type: "image", Data: "aW1n", MimeType: "image/png"}
+	for _, tc := range []struct {
+		name        string
+		query       string
+		browserLeft bool
+		abortErr    error
+		want        int
+	}{
+		{name: "to a caller that asks", query: "&takeSteers=1", want: 1},
+		{name: "not to one that does not", query: ""},
+		{name: "also when the browser has left", query: "&takeSteers=1", browserLeft: true, want: 1},
+		{name: "also when the abort fails", query: "&takeSteers=1", abortErr: errors.New("boom"), want: 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			s, id := newQueueServer(t)
+			s.agentDir = s.sessionsDir
+			s.lastKnown = map[string]struct{}{}
+			s.chatSender = &fakeSender{
+				status:   workers.WorkerStatus{State: workers.WorkerStateRunning},
+				steers:   []chat.Request{{Message: "still waiting", Images: []chat.Image{image}}},
+				abortErr: tc.abortErr,
+			}
+			ctx, cancel := context.WithCancel(context.Background())
+			defer cancel()
+			if tc.browserLeft {
+				cancel()
+			}
+			req := httptest.NewRequest(http.MethodPost, "/api/chat/cancel?id="+id+tc.query, nil).WithContext(ctx)
+			w := httptest.NewRecorder()
+			s.handleCancelChat(w, req)
+			if tc.want == 0 {
+				return
+			}
+
+			var answer struct{ Steers []stoppedSteer }
+			if err := json.Unmarshal(w.Body.Bytes(), &answer); err != nil {
+				t.Fatal(err)
+			}
+			if len(answer.Steers) != 1 || answer.Steers[0].Message != "still waiting" || len(answer.Steers[0].Images) != 1 {
+				t.Fatalf("steers = %+v", answer.Steers)
+			}
+			// Until the browser says that it has it.
+			queue, err := s.chatQueue.List(id)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(queue.Items) != 1 || !queue.Items[0].Stopped || queue.Items[0].Position != answer.Steers[0].Position || queue.Paused {
+				t.Fatalf("queue = %+v", queue)
+			}
+			if _, found, err := s.chatQueue.PopHead(id); found || err != nil {
+				t.Fatalf("PopHead found = %v, err = %v: it would be sent by itself", found, err)
+			}
+			taken, found, err := s.chatQueue.Take(id, queue.Items[0].Position)
+			if err != nil || !found || len(taken.Images) != 1 {
+				t.Fatalf("Take = %+v, %v, %v", taken, found, err)
+			}
+		})
 	}
 }
 

@@ -210,9 +210,14 @@
     unlockScroll();
     shown = false;
     clearTimeout(removeTimer);
+    // At once, not after the animation: the user may type somewhere else by then.
+    // A focus that is outside the sheet already was put there on purpose.
+    const { activeElement } = document;
+    if (activeElement === document.body || panelEl?.contains(activeElement)) {
+      previousActive?.focus?.();
+    }
     removeTimer = setTimeout(() => {
       mounted = false;
-      if (previousActive && typeof previousActive.focus === 'function') previousActive.focus();
     }, REMOVE_DELAY);
     if (onClose) onClose();
   }

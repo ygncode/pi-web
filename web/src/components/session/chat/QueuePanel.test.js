@@ -16,6 +16,23 @@ function storeWith(items) {
 }
 
 describe('QueuePanel', () => {
+  it('does not promise to send what Stop took back', async () => {
+    const stopped = { position: 1, message: 'taken back', stopped: true };
+    const store = storeWith([stopped]);
+    await store.refresh();
+    const { container } = render(QueuePanel, { props: { store } });
+    expect(container.querySelector('.pi-queue-item-tag').textContent).toBe('Stopped');
+    expect(container.querySelector('.pi-queue-status-saved')).toBeNull();
+    expect(container.querySelector('.pi-queue-toggle')).toBeNull();
+    cleanup();
+
+    const mixed = storeWith([stopped, { position: 2, message: 'queued' }]);
+    await mixed.refresh();
+    const panel = render(QueuePanel, { props: { store: mixed } }).container;
+    expect(panel.querySelector('.pi-queue-status-saved')).toBeTruthy();
+    expect(panel.querySelector('.pi-queue-toggle')).toBeTruthy();
+  });
+
   // The panel listens on the whole document so its keys work without
   // clicking it first. A focused control elsewhere must keep its own keys.
   describe('page-wide keys', () => {

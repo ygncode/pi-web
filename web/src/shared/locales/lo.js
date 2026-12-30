@@ -872,6 +872,7 @@ export default {
   'previews.ask': 'ຂໍໃຫ້ pi ເລີ່ມແອັບ',
   'previews.askText': 'ກະລຸນາເລີ່ມແອັບຢູ່ພອດ {port}.',
   'previews.end': 'ປິດຕົວຢ່າງ',
+  'previews.openPreview': 'ເປີດຕົວຢ່າງ',
   'previews.grabbing': '{name} ແຍ່ງການໃຊ້ແປ້ນພິມຢູ່ເລື້ອຍໆ, ດັ່ງນັ້ນຈຶ່ງບໍ່ສະແດງມັນອີກຕໍ່ໄປ.',
   'previews.showAgain': 'ສະແດງອີກຄັ້ງ',
   'previews.errorOff': 'ຕົວຢ່າງຖືກປິດໃຊ້ງານຢູ່.',

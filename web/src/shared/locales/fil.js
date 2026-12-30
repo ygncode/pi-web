@@ -901,6 +901,7 @@ export default {
   'previews.ask': 'Ipasimula ito sa pi',
   'previews.askText': 'Pakisimulan ang app sa port {port}.',
   'previews.end': 'Isara ang preview',
+  'previews.openPreview': 'Buksan ang preview',
   'previews.grabbing':
     'Paulit-ulit na inaagaw ng {name} ang keyboard, kaya hindi na ito ipinapakita.',
   'previews.showAgain': 'Ipakita ulit',

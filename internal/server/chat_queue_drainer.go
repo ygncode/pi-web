@@ -211,10 +211,20 @@ func (d *queueDrainer) drainSession(sessionID string) {
 			ctx, cancel := context.WithTimeout(taskCtx, d.dispatchTimeout)
 			defer cancel()
 			var err error
+			outOfTime := false
 			if chat.IsReloadCommand(item.Message) {
 				err = d.server.chatSender.Reload(ctx, sessionID, resolved.Path)
 			} else {
-				err = d.server.chatSender.Send(ctx, sessionID, resolved.Path, req)
+				var send func(context.Context, func(error)) error
+				if send, err = d.server.chatSender.StartSend(sessionID, resolved.Path, req); err == nil {
+					err = send(ctx, func(err error) {
+						// Or shutting down. Those are restored below, at their old place.
+						outOfTime = ctx.Err() != nil
+						if !outOfTime && !errors.Is(err, workers.ErrCompacting) {
+							d.server.holdUnsent(sessionID, req)
+						}
+					})
+				}
 			}
 			if errors.Is(err, workers.ErrCompacting) || errors.Is(err, workers.ErrWorkerBusy) {
 				// A compaction, or a run before a reload, got in first. pi never
@@ -222,7 +232,11 @@ func (d *queueDrainer) drainSession(sessionID string) {
 				d.restore(item, err)
 				return
 			}
-			if err != nil && !errors.Is(err, context.Canceled) {
+			if outOfTime {
+				d.restore(item, err)
+				return
+			}
+			if err != nil && !errors.Is(err, context.Canceled) && !errors.Is(err, workers.ErrStartStopped) {
 				fmt.Fprintf(os.Stderr,
 					"queue drainer: Send %s position %d failed: %v\n",
 					sessionID, item.Position, err)

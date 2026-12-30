@@ -14,10 +14,13 @@ import (
 
 // Bash runs until it is stopped.
 func (p *stubPi) Bash(ctx context.Context, command workers.BashCommand) workers.BashCommand {
-	p.mu.Lock()
-	p.commands = append(p.commands, command.Command)
-	p.bashRunning = &command
-	p.mu.Unlock()
+	_ = workers.HandOver(ctx, func() error {
+		p.mu.Lock()
+		defer p.mu.Unlock()
+		p.commands = append(p.commands, command.Command)
+		p.bashRunning = &command
+		return nil
+	})
 	<-ctx.Done()
 	p.mu.Lock()
 	p.bashRunning = nil

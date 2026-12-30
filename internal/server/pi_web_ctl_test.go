@@ -26,6 +26,10 @@ type replyingSender struct {
 	*fakeSender
 }
 
+func (r replyingSender) StartSend(sessionID, sessionPath string, req chat.Request) (func(context.Context, func(error)) error, error) {
+	return func(ctx context.Context, _ func(error)) error { return r.Send(ctx, sessionID, sessionPath, req) }, nil
+}
+
 func (r replyingSender) Send(ctx context.Context, sessionID, sessionPath string, req chat.Request) error {
 	r.mu.Lock()
 	r.chat = req

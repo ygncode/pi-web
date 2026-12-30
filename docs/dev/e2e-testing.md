@@ -305,6 +305,9 @@ stub exits like pi does for an unknown model. `title-model.spec.ts` uses both.
 
 `STUB_PI_START` in a server's environment makes its stub slow to start: a number of
 ms, or `held` until the spec calls `releaseStart(id)` (`e2e/lib/chat.ts`).
+The stub writes down which messages and commands it was given, and in which order:
+`receivedByPi(sessionsDir, id)`. The session file has another order, because pi writes a
+command only when it has ended.
 `set_model` with the id `missing-model` fails like an unknown model.
 `schedule-run-now.spec.ts` uses both.
 
@@ -483,5 +486,11 @@ before you read a change in duration as a speed-up or a regression.
    `goto`) and `setVisualViewport(page, { height, offsetTop, scale })` from
    `e2e/lib/keyboard.ts` report one to the page the way iOS does, so the real
    handler runs. Setting `--viewport-height` by hand would skip it.
+
+8. WebKit has no graphics card here and draws every pixel on the CPU, 4 to 9 times as
+   many on a Retina screen. A large spec that is not about how something looks can use
+   `...lowDensityInWebKit` (`e2e/lib/density.ts`) in `test.use()`, as `machine-switch.spec.ts`
+   and `drafts.spec.ts` do. Sizes in CSS pixels stay the same. Do not use it for
+   screenshots, images or thin lines.
 
 Keep this doc in sync when specs, fixtures, or the project matrix change.

@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Page, TestInfo } from "@playwright/test";
-import { releaseRun, releaseStart } from "../lib/chat";
+import { clickStop, releaseRun, releaseStart } from "../lib/chat";
 import { startServer, stopServerAndWait } from "../lib/server";
 import { buildSession, realWorkingDir, uniqueSessionName, writeIdleSession } from "../lib/sessions";
 import { collapseScratchpad, expect, test } from "../lib/test";
@@ -112,7 +112,7 @@ test("the stop button of the composer stops a command", async ({ page, sessionsD
   await expect(commands(page).locator(".user-command-output")).toHaveText("started", { timeout: 20000 });
   const stop = page.locator("#pi-chat-cancel");
   await expect(stop).toHaveAttribute("aria-label", "Stop command", { timeout: 20000 });
-  await stop.click();
+  await clickStop(page);
   await expect(savedCommands(page)).toContainText("Stopped", { timeout: 20000 });
 });
 
@@ -131,7 +131,7 @@ test("a command stopped before pi has started never runs", async ({ page }, test
     const stop = page.locator("#pi-chat-cancel");
     await expect(stop).toHaveAttribute("aria-label", "Stop command", { timeout: 20000 });
     const stopped = page.waitForResponse((response) => response.url().includes("/api/chat/cancel"));
-    await stop.click();
+    await clickStop(page);
     expect((await stopped).ok()).toBe(true);
     releaseStart(id);
     await expect(commands(page)).toContainText("Stopped before it started", { timeout: 20000 });

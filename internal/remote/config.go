@@ -1,6 +1,7 @@
 package remote
 
 import (
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -156,11 +157,13 @@ func (c Config) lineURL() string {
 }
 
 // configStamp changes whenever remote.json is written, replaced or removed, or
-// gets another mode.
+// gets another mode. Time and size are not enough: two keys have the same size,
+// and files saved shortly after each other can have the same time.
 func configStamp(path string) string {
 	info, err := os.Stat(path)
 	if err != nil {
 		return ""
 	}
-	return fmt.Sprint(info.ModTime().UnixNano(), info.Size(), info.Mode())
+	content, err := os.ReadFile(path)
+	return fmt.Sprint(info.ModTime().UnixNano(), info.Mode(), err == nil, sha256.Sum256(content))
 }
