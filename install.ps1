@@ -51,7 +51,7 @@ function Get-Arch {
 function Get-PackageTag {
   # When running as an npm lifecycle script, install the binary that matches
   # the npm package version so pinned installs stay pinned (see install.sh).
-  if ($env:npm_package_name -eq '@ygncode/pi-web' -and $env:npm_package_version) {
+  if ($env:npm_package_name -in '@ygncode/pi-web', '@ygncode/pi-remote' -and $env:npm_package_version) {
     return 'v' + $env:npm_package_version.TrimStart('v')
   }
   return $null

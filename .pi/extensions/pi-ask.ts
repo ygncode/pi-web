@@ -1,5 +1,6 @@
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
+import { isReplacedByPiWeb } from "./lib/program.ts";
 
 // pi-ask ships pi-web's own `ask_user_question` tool so the browser question
 // card works without the user installing a third-party extension.
@@ -149,7 +150,7 @@ export default function (pi: ExtensionAPI) {
   // Only pi-web's RPC worker can route answers back through the browser. In
   // interactive/print/JSON modes this tool would have no way to be answered, so
   // we don't register it and leave that mode to a real interactive provider.
-  if (!isRpcMode()) return;
+  if (!isRpcMode() || isReplacedByPiWeb()) return;
 
   // Named with the pi-web prefix (like pi_web_set_tab_title) so it never
   // collides with a separately-installed `ask_user_question` provider such as

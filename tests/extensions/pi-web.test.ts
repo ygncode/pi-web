@@ -471,10 +471,11 @@ describe('/pi-web uninstall', () => {
   const uninstaller = `env npm_package_name=@ygncode/pi-web bash ${checkout}/uninstall.sh`;
 
   it.each([
-    ['for the user', 'agent/npm', 'pi remove npm:@ygncode/pi-web'],
-    ['for the project', 'project/.pi/npm', 'pi remove npm:@ygncode/pi-web -l'],
-  ])('installed %s: stops pi-web before it removes the package', async (_name, npm, remove) => {
-    symlinkSync(checkout, `${scope(`${root}/${npm}`)}/pi-web`);
+    ['for the user', 'agent/npm', 'pi-web', 'pi remove npm:@ygncode/pi-web'],
+    ['for the project', 'project/.pi/npm', 'pi-web', 'pi remove npm:@ygncode/pi-web -l'],
+    ['as pi-remote', 'agent/npm', 'pi-remote', 'pi remove npm:@ygncode/pi-remote'],
+  ])('installed %s: stops pi-web before it removes the package', async (_name, npm, folder, remove) => {
+    symlinkSync(checkout, `${scope(`${root}/${npm}`)}/${folder}`);
     const { ran, shown } = await run();
     expect(ran).toEqual([uninstaller, remove]);
     expect(shown).toContain('uninstalled');

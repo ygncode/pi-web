@@ -41,11 +41,15 @@ import {
   startModelRestore,
 } from "./lib/terminal-live.ts";
 import {
+  PACKAGE_NAMES,
   PACKAGE_ROOT,
+  REPLACED_MESSAGE,
   describeProgramGap,
   findProgramGap,
   installProgram,
   isInstallerDenied,
+  isReplacedByPiWeb,
+  packageSource,
   packageVersion,
 } from "./lib/program.ts";
 import { SessionStatusHeartbeat } from "./lib/session-status.ts";
@@ -322,7 +326,7 @@ async function startPiWeb(
     const launcher = windowsLauncher();
     if (!existsSync(launcher)) {
       throw new Error(
-        "pi-web launcher not found; reinstall with: pi install npm:@ygncode/pi-web@beta",
+        `pi-web launcher not found; reinstall with: pi install ${packageSource()}`,
       );
     }
     await pi.exec("wscript.exe", [launcher]);
@@ -476,7 +480,7 @@ export function cleanupPiWebNpmTemps(agentRoot = agentDir()): number {
   let removed = 0;
   try {
     for (const name of readdirSync(scopeDir)) {
-      if (!name.startsWith(".pi-web-")) continue;
+      if (!name.startsWith(".pi-web-") && !name.startsWith(".pi-remote-")) continue;
       rmSync(join(scopeDir, name), { recursive: true, force: true });
       removed++;
     }
@@ -485,8 +489,6 @@ export function cleanupPiWebNpmTemps(agentRoot = agentDir()): number {
   }
   return removed;
 }
-
-const PACKAGE_SOURCE = "npm:@ygncode/pi-web";
 
 /**
  * The `pi remove` arguments for the pi package this extension was loaded from,
@@ -497,19 +499,20 @@ export function packageRemoveArgs(
   packageRoot = PACKAGE_ROOT,
   agentRoot = agentDir(),
 ): string[] | null {
-  const isPackageRoot = (npmRoot: string) => {
+  const isAt = (npmRoot: string, name: string) => {
     try {
       return (
-        realpathSync(join(npmRoot, "node_modules", "@ygncode", "pi-web")) ===
+        realpathSync(join(npmRoot, "node_modules", ...name.split("/"))) ===
         realpathSync(packageRoot)
       );
     } catch {
       return false;
     }
   };
-  if (isPackageRoot(join(agentRoot, "npm"))) return ["remove", PACKAGE_SOURCE];
-  if (isPackageRoot(join(cwd, ".pi", "npm")))
-    return ["remove", PACKAGE_SOURCE, "-l"];
+  for (const name of PACKAGE_NAMES) {
+    if (isAt(join(agentRoot, "npm"), name)) return ["remove", `npm:${name}`];
+    if (isAt(join(cwd, ".pi", "npm"), name)) return ["remove", `npm:${name}`, "-l"];
+  }
   return null;
 }
 
@@ -963,6 +966,14 @@ export function terminalLiveDisabledByEnv(env: NodeJS.ProcessEnv = process.env):
 }
 
 export default function (pi: ExtensionAPI) {
+  if (isReplacedByPiWeb()) {
+    pi.on("session_start", (_event, ctx) => {
+      if (ctx.mode === "rpc") ctx.ui.setStatus("pi-remote", REPLACED_MESSAGE);
+      else ctx.ui.notify(REPLACED_MESSAGE, "warning");
+    });
+    return;
+  }
+
   // Session auto-titling now lives in pi-web itself (see internal/server/
   // auto_title.go), gated by the /settings page, so the extension no longer
   // registers a title tool or input handler.
@@ -1321,10 +1332,11 @@ export default function (pi: ExtensionAPI) {
               : "Updating pi-web package...",
             "info",
           );
-          const updated = await pi.exec("pi", ["install", "npm:@ygncode/pi-web@beta"]);
+          const updated = await pi.exec("pi", ["install", packageSource()]);
           if (updated.code !== 0) throw new Error(updated.stderr.trim().slice(-500));
           // `pi install` also succeeds when npm blocked the package's installer.
-          const packageRoot = join(agentDir(), "npm", "node_modules", "@ygncode", "pi-web");
+          const name = packageSource().slice("npm:".length, -"@beta".length);
+          const packageRoot = join(agentDir(), "npm", "node_modules", ...name.split("/"));
           const gap = await findProgramGap(pi, packageRoot);
           if (gap && isInstallerDenied(packageRoot)) {
             throw new Error(`${describeProgramGap(gap)} Your allowScripts setting denies it; /pi-web install runs it anyway.`);
@@ -1346,7 +1358,7 @@ export default function (pi: ExtensionAPI) {
           return;
         } catch (err) {
           ctx.ui.notify(
-            `Failed to update pi-web: ${err}\nTry: rm -rf ~/.pi/agent/npm/node_modules/@ygncode/.pi-web-* && pi install npm:@ygncode/pi-web@beta`,
+            `Failed to update pi-web: ${err}\nTry: rm -rf ~/.pi/agent/npm/node_modules/@ygncode/.pi-{web,remote}-* && pi install ${packageSource()}`,
             "error",
           );
         }

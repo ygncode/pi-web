@@ -66,7 +66,7 @@ package_tag() {
   # matches the npm package version. This keeps pinned installs such as
   # `pi install npm:@ygncode/pi-web@0.0.1-beta.25` pinned for both the extension
   # package and the downloaded pi-web binary.
-  if [[ "${npm_package_name:-}" == "@ygncode/pi-web" && -n "${npm_package_version:-}" ]]; then
+  if [[ "${npm_package_name:-}" =~ ^@ygncode/pi-(web|remote)$ && -n "${npm_package_version:-}" ]]; then
     echo "v${npm_package_version#v}"
   fi
 }
