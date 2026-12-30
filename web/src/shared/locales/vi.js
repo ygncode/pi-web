@@ -608,6 +608,8 @@ export default {
   'composer.compactingStatus': 'đang rút gọn',
   'composer.scheduleStartError': 'Lần chạy theo lịch trình này không bắt đầu được: {error}',
   'composer.sendError': 'pi không nhận tin nhắn cuối cùng: {error}',
+  'composer.jobLeft':
+    'pi đã bị đóng sau 2 giờ không hoạt động, trong khi một tác vụ nền vẫn đang chạy. Tác vụ có thể vẫn tiếp tục, nhưng không còn có thể đánh thức pi. Hãy gửi một tin nhắn để khởi động lại pi.',
   'composer.compactStarted': 'Đang rút gọn ngữ cảnh…',
   'composer.compactDone': 'Đã rút gọn ngữ cảnh',
   'composer.compactDoneWithSizes': 'Đã rút gọn ngữ cảnh: {before} → ~{after} token',

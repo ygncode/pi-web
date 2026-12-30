@@ -612,6 +612,8 @@ export default {
   'composer.compactingStatus': 'コンパクション中',
   'composer.scheduleStartError': 'このスケジュール実行は開始されませんでした: {error}',
   'composer.sendError': 'pi は最後のメッセージを受け付けませんでした: {error}',
+  'composer.jobLeft':
+    'バックグラウンドジョブの実行中でしたが、2 時間作業がなかったため pi を終了しました。ジョブは引き続き実行される可能性がありますが、pi を再開させることはできなくなりました。pi をもう一度起動するには、メッセージを送信してください。',
   'composer.compactStarted': 'コンテキストをコンパクション中…',
   'composer.compactDone': 'コンテキストをコンパクションしました',
   'composer.compactDoneWithSizes':

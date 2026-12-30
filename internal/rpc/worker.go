@@ -78,6 +78,8 @@ type piRPCWorker struct {
 	// republish the same line often (on every tool call or timer tick), so a
 	// cleared line stays hidden until its text actually changes.
 	dismissedStatusText map[string]string
+	// backgroundJobs are the process IDs that an extension named, see jobs.go.
+	backgroundJobs []int
 	// compaction is the compaction in progress or how the last one ended.
 	compaction *workers.Compaction
 	// lastCompacted is the last compaction that succeeded (see WorkerStatus).
@@ -770,6 +772,7 @@ func (w *piRPCWorker) handleRPCLine(line string) {
 		Method     string  `json:"method"`
 		StatusKey  string  `json:"statusKey"`
 		StatusText *string `json:"statusText"`
+		WidgetKey  string  `json:"widgetKey"`
 	}
 	if err := json.Unmarshal([]byte(line), &meta); err != nil {
 		return
@@ -858,8 +861,11 @@ func (w *piRPCWorker) handleRPCLine(line string) {
 			w.mu.Unlock()
 		}
 	case "extension_ui_request":
-		if meta.Method == "setStatus" {
+		switch {
+		case meta.Method == "setStatus":
 			w.setExtensionStatus(meta.StatusKey, meta.StatusText)
+		case meta.Method == "setWidget" && meta.WidgetKey == backgroundJobsKey:
+			w.setBackgroundJobs(line)
 		}
 	}
 }

@@ -618,6 +618,8 @@ export default {
   'composer.compactingStatus': 'wird komprimiert',
   'composer.scheduleStartError': 'Diese geplante Ausführung wurde nicht gestartet: {error}',
   'composer.sendError': 'pi hat die letzte Nachricht nicht angenommen: {error}',
+  'composer.jobLeft':
+    'pi wurde nach 2 Stunden ohne Arbeit geschlossen, während noch ein Hintergrundjob lief. Der Job läuft möglicherweise weiter, kann pi aber nicht mehr aufwecken. Senden Sie eine Nachricht, um pi wieder zu starten.',
   'composer.compactStarted': 'Kontext wird komprimiert…',
   'composer.compactDone': 'Kontext komprimiert',
   'composer.compactDoneWithSizes': 'Kontext komprimiert: {before} → ~{after} Tokens',

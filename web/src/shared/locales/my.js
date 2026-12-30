@@ -619,6 +619,8 @@ export default {
   'composer.compactingStatus': 'ကျစ်လျစ်အောင် လုပ်နေသည်',
   'composer.scheduleStartError': 'ဤအချိန်ဇယားအရ လည်ပတ်မှုကို မစတင်နိုင်ခဲ့ပါ: {error}',
   'composer.sendError': 'pi က နောက်ဆုံးစာကို လက်မခံခဲ့ပါ: {error}',
+  'composer.jobLeft':
+    'နောက်ခံအလုပ်တစ်ခု လုပ်ဆောင်နေဆဲဖြစ်သော်လည်း ၂ နာရီကြာ အလုပ်မရှိသဖြင့် pi ကို ပိတ်လိုက်ပါသည်။ ထိုနောက်ခံအလုပ်သည် ဆက်လက်လုပ်ဆောင်နေနိုင်သော်လည်း pi ကို ပြန်နှိုးနိုင်တော့မည် မဟုတ်ပါ။ pi ကို ပြန်စရန် စာတစ်စောင် ပို့ပါ။',
   'composer.compactStarted': 'Context ကို ကျစ်လျစ်အောင် လုပ်နေသည်…',
   'composer.compactDone': 'Context ကို ကျစ်လျစ်အောင် လုပ်ပြီးပါပြီ',
   'composer.compactDoneWithSizes':

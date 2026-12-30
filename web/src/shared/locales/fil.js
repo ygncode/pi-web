@@ -617,6 +617,8 @@ export default {
   'composer.compactingStatus': 'ini-compact',
   'composer.scheduleStartError': 'Hindi nagsimula ang naka-iskedyul na takbong ito: {error}',
   'composer.sendError': 'Hindi tinanggap ng pi ang huling mensahe: {error}',
+  'composer.jobLeft':
+    'Isinara ang pi pagkatapos ng 2 oras na walang gawain, habang tumatakbo pa ang isang background job. Maaaring magpatuloy ang job, pero hindi na nito magigising ang pi. Magpadala ng mensahe para simulan muli ang pi.',
   'composer.compactStarted': 'Ini-compact ang konteksto…',
   'composer.compactDone': 'Na-compact na ang konteksto',
   'composer.compactDoneWithSizes': 'Na-compact na ang konteksto: {before} → ~{after} token',

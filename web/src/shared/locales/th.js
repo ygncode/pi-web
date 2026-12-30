@@ -602,6 +602,8 @@ export default {
   'composer.compactingStatus': 'กำลังบีบอัด',
   'composer.scheduleStartError': 'การเรียกใช้ตามกำหนดการนี้ไม่ได้เริ่มทำงาน: {error}',
   'composer.sendError': 'pi ไม่ได้รับข้อความล่าสุด: {error}',
+  'composer.jobLeft':
+    'pi ถูกปิดหลังจากไม่มีการทำงานเป็นเวลา 2 ชั่วโมง ขณะที่งานเบื้องหลังยังทำงานอยู่ งานนั้นอาจทำงานต่อไป แต่จะปลุก pi ไม่ได้อีกแล้ว ส่งข้อความเพื่อเริ่ม pi อีกครั้ง',
   'composer.compactStarted': 'กำลังบีบอัดบริบท…',
   'composer.compactDone': 'บีบอัดบริบทแล้ว',
   'composer.compactDoneWithSizes': 'บีบอัดบริบทแล้ว: {before} → ~{after} โทเค็น',

@@ -620,6 +620,8 @@ export default {
   'composer.compactingStatus': 'compaction en cours',
   'composer.scheduleStartError': "Cette exécution planifiée n'a pas démarré : {error}",
   'composer.sendError': "pi n'a pas pris en compte le dernier message : {error}",
+  'composer.jobLeft':
+    "pi a été fermé après 2 heures sans activité, alors qu'une tâche en arrière-plan était encore en cours. La tâche peut se poursuivre, mais elle ne peut plus réveiller pi. Envoyez un message pour redémarrer pi.",
   'composer.compactStarted': 'Compaction du contexte…',
   'composer.compactDone': 'Contexte compacté',
   'composer.compactDoneWithSizes': 'Contexte compacté : {before} → ~{after} jetons',

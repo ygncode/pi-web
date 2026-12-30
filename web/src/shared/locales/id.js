@@ -611,6 +611,8 @@ export default {
   'composer.compactingStatus': 'memadatkan',
   'composer.scheduleStartError': 'Jadwal ini gagal dijalankan: {error}',
   'composer.sendError': 'pi tidak menerima pesan terakhir: {error}',
+  'composer.jobLeft':
+    'pi ditutup setelah 2 jam tanpa aktivitas, saat pekerjaan latar belakang masih berjalan. Pekerjaan itu mungkin tetap berlanjut, tetapi tidak dapat lagi membangunkan pi. Kirim pesan untuk memulai pi lagi.',
   'composer.compactStarted': 'Memadatkan konteks…',
   'composer.compactDone': 'Konteks dipadatkan',
   'composer.compactDoneWithSizes': 'Konteks dipadatkan: {before} → ~{after} token',

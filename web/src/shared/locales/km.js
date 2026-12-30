@@ -605,6 +605,8 @@ export default {
   'composer.compactingStatus': 'កំពុងបង្រួម',
   'composer.scheduleStartError': 'ការដំណើរការតាមកាលវិភាគនេះមិនបានចាប់ផ្តើមទេ៖ {error}',
   'composer.sendError': 'pi មិនបានទទួលសារចុងក្រោយទេ៖ {error}',
+  'composer.jobLeft':
+    'pi ត្រូវបានបិទបន្ទាប់ពី 2 ម៉ោងគ្មានការងារ ខណៈដែលការងារផ្ទៃខាងក្រោយមួយនៅតែកំពុងដំណើរការ។ ការងារនោះអាចបន្តទៅទៀត ប៉ុន្តែវាមិនអាចដាស់ pi បានទៀតទេ។ ផ្ញើសារមួយដើម្បីចាប់ផ្ដើម pi ម្ដងទៀត។',
   'composer.compactStarted': 'កំពុងបង្រួមបរិបទ…',
   'composer.compactDone': 'បានបង្រួមបរិបទ',
   'composer.compactDoneWithSizes': 'បានបង្រួមបរិបទ៖ {before} → ប្រហែល {after} ថូខឹន',
