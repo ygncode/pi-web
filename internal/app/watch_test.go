@@ -859,3 +859,36 @@ func TestQueryServicePID(t *testing.T) {
 		}
 	}
 }
+
+// The watcher went back, kept the folder and still has the claim, or keeps it only
+// while the old version already waits for the claim.
+func TestAKeptFolderStaysAlsoWhenItIsStillClaimed(t *testing.T) {
+	for _, keptLater := range []bool{false, true} {
+		t.Run(fmt.Sprintf("kept later=%v", keptLater), func(t *testing.T) {
+			box := newUpdateBox(t, "npm:@ygncode/pi-web@beta")
+			update := box.prepare(t)
+			if err := errors.Join(update.begin(), update.commit()); err != nil {
+				t.Fatal(err)
+			}
+			if err := update.record.setPhase(update.dir, phaseUndoing); err != nil {
+				t.Fatal(err)
+			}
+			why := errors.New("somebody has to look")
+			if !keptLater {
+				_ = keep(update.dir, why)
+			}
+			time.AfterFunc(200*time.Millisecond, func() {
+				if keptLater {
+					_ = keep(update.dir, why)
+				}
+				update.release()
+			})
+			before := box.state(t)[packageJSON]
+			_, _ = recoverExchanges("v1.2.2", 5*time.Second)
+			if len(box.recoveries(t)) != 1 || box.state(t)[packageJSON] != before {
+				t.Errorf("%d folders, package %s", len(box.recoveries(t)), box.state(t)[packageJSON])
+			}
+			time.Sleep(300 * time.Millisecond) // the claim is given back before the folder goes
+		})
+	}
+}
