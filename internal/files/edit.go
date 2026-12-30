@@ -30,9 +30,11 @@ func editablePath(rel string) bool {
 		return false
 	}
 	if runtime.GOOS == "windows" {
-		// Do not accept alternate spellings for a credential name or .git.
+		// The Windows API and os.Root can normalize trailing dots or spaces
+		// differently. Short names, including a short Temp directory, are
+		// checked against the real names by editableLocation instead.
 		for part := range strings.SplitSeq(rel, "/") {
-			if strings.Contains(part, "~") || strings.TrimRight(part, ". ") != part {
+			if strings.TrimRight(part, ". ") != part {
 				return false
 			}
 		}

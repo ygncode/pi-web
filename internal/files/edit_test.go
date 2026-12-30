@@ -11,7 +11,7 @@ import (
 )
 
 func TestSaveProjectFileChecksRevision(t *testing.T) {
-	cwd := seedTree(t, "notes.txt")
+	cwd := filepath.Join(seedTree(t, "project~1/notes.txt"), "project~1")
 	full := filepath.Join(cwd, "notes.txt")
 	if err := os.Chmod(full, 0750); err != nil {
 		t.Fatal(err)

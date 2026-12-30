@@ -117,7 +117,7 @@
 
 {#snippet header()}
   <button
-    class="project-file-save"
+    class="project-file-editor-button project-file-save"
     type="button"
     disabled={!canSave || conflict || !dirty || saving || composing}
     onclick={() => save()}>{t('common.save')}</button
@@ -152,6 +152,7 @@
     {#if conflict}
       <details>
         <summary>{t('projectFiles.viewDisk')}</summary>
+        <!-- svelte-ignore a11y_no_noninteractive_tabindex (The disk version can scroll.) -->
         <pre tabindex="0" aria-label={t('projectFiles.viewDisk')}>{disk.content ?? ''}</pre>
       </details>
     {/if}
@@ -159,13 +160,13 @@
       <div class="project-file-editor-actions">
         {#if conflict}
           <button
-            class="project-file-save"
+            class="project-file-editor-button project-file-save"
             type="button"
             disabled={saving || composing}
             onclick={() => save(true)}>{t('projectFiles.overwriteDisk')}</button
           >
         {/if}
-        <button type="button" disabled={saving} onclick={discard}
+        <button class="project-file-editor-button" type="button" disabled={saving} onclick={discard}
           >{t('projectFiles.discardDraft')}</button
         >
       </div>
@@ -185,98 +186,3 @@
     wrap="soft"
   ></textarea>
 </FullScreenSheet>
-
-<style>
-  :global(.pi-sheet-panel.project-file-editor-panel:not(.pi-sheet-mobile)) {
-    width: min(calc(100% - 32px), 760px);
-    max-width: none;
-    height: min(72vh, 720px);
-  }
-  :global(.pi-sheet-panel.pi-sheet-mobile.project-file-editor-panel) {
-    height: 100%;
-    max-height: none;
-  }
-  :global(.right-sidebar .pi-sheet-backdrop.pi-sheet-mobile.project-file-editor-backdrop) {
-    /* The narrow Files drawer is already positioned against the visual viewport. */
-    position: absolute;
-    inset: 0;
-  }
-  :global(.pi-sheet-panel.project-file-editor-panel .project-file-editor-body) {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding-inline: 12px;
-  }
-  :global(.pi-sheet-panel.pi-sheet-mobile.project-file-editor-panel .pi-sheet-close-x) {
-    width: 44px;
-    height: 44px;
-  }
-  .project-file-editor-info {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 4px 12px;
-    color: var(--text-soft);
-  }
-  .project-file-editor-info p {
-    margin: 0;
-  }
-  .project-file-editor-info details {
-    width: 100%;
-    overflow: auto;
-  }
-  .project-file-editor-info pre {
-    max-height: min(20vh, 144px);
-    overflow: auto;
-    margin: 4px 0 0;
-    padding: 8px;
-    background: var(--code-bg);
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
-  .project-file-editor-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  button {
-    min-height: 44px;
-    padding: 4px 8px;
-    color: var(--text);
-    background: var(--surface);
-    border: 1px solid var(--dim);
-    border-radius: 6px;
-    font: inherit;
-    cursor: pointer;
-  }
-  button.project-file-save {
-    min-width: 64px;
-    color: var(--body-bg);
-    background: var(--accent);
-    border-color: var(--accent);
-    font-weight: 600;
-  }
-  button:disabled {
-    color: var(--text-soft);
-    background: var(--surface-2);
-    border-color: var(--dim);
-    cursor: default;
-  }
-  .project-file-editor-input {
-    box-sizing: border-box;
-    flex: 1;
-    min-height: 72px;
-    width: 100%;
-    resize: none;
-    padding: 12px;
-    border: 1px solid var(--dim);
-    border-radius: 6px;
-    background: var(--input-bg, var(--surface));
-    color: var(--text);
-    font-family: var(--font-code, ui-monospace, monospace);
-    font-size: 16px;
-    line-height: 1.5;
-    tab-size: 4;
-  }
-</style>
