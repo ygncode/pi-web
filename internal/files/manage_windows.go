@@ -62,7 +62,7 @@ func renameProjectEntry(parent *os.File, from, to string, info os.FileInfo) erro
 	data.RootDirectory = windows.Handle(parent.Fd())
 	data.FileNameLength = uint32(2 * len(name))
 	copy(unsafe.Slice(&data.FileName[0], len(name)), name)
-	err = windows.NtSetInformationFile(windows.Handle(file.Fd()), &windows.IO_STATUS_BLOCK{}, &buf[0], uint32(length), windows.FileRenameInformation)
+	err = windows.NtSetInformationFile(windows.Handle(file.Fd()), &windows.IO_STATUS_BLOCK{}, &buf[0], uint32(len(buf)), windows.FileRenameInformation)
 	if errors.Is(err, windows.STATUS_OBJECT_NAME_COLLISION) {
 		return ErrEntryExists
 	}

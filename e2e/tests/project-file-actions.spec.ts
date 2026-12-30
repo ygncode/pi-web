@@ -50,7 +50,8 @@ test("creates, renames and deletes files and folders without replacing any", asy
     await manage("Delete");
     await expect(sheet.getByText("notes/plan.txt", { exact: true })).toBeVisible();
     await expect(button("Delete file")).toBeInViewport({ ratio: 1 });
-    expect((await button("Delete file").boundingBox())?.height).toBeGreaterThanOrEqual(44);
+    // Polled, because the desktop window grows to its size while it opens.
+    await expect.poll(async () => (await button("Delete file").boundingBox())?.height).toBeGreaterThanOrEqual(44);
     await button("Cancel").click();
     expect(existsSync(join(cwd, "notes", "plan.txt"))).toBe(true);
     await button("Delete").click();

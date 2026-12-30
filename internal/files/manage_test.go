@@ -46,6 +46,8 @@ func TestChangeProjectEntry(t *testing.T) {
 	if file.Path != "docs/renamed.txt" {
 		t.Fatalf("renamed file=%+v", file)
 	}
+	short := apply(ProjectAction{Action: "rename", Path: file.Path, Name: "r", Revision: file.Revision}, nil)
+	file = apply(ProjectAction{Action: "rename", Path: short.Path, Name: "renamed.txt", Revision: read(short.Path).Revision}, nil)
 	apply(ProjectAction{Action: "rename", Path: "full", Name: "moved", Revision: read("full").Revision}, nil)
 	if _, err := os.Stat(filepath.Join(cwd, "moved", "child.txt")); err != nil {
 		t.Fatal(err)

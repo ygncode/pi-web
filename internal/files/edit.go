@@ -34,7 +34,7 @@ func editablePath(rel string) bool {
 		// differently. Short names, including a short Temp directory, are
 		// checked against the real names by editableLocation instead.
 		for part := range strings.SplitSeq(rel, "/") {
-			if strings.TrimRight(part, ". ") != part {
+			if part != "." && strings.TrimRight(part, ". ") != part {
 				return false
 			}
 		}
