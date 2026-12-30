@@ -509,6 +509,8 @@ export default {
   'composer.queueSendNow': 'ส่งตอนนี้',
   'composer.queueExit': 'ออก',
   'composer.queueImageCount': 'รูปภาพที่แนบ: {count}',
+  'composer.queuePauseFailed': 'ไม่สามารถหยุดคิวชั่วคราวได้: {error}',
+  'composer.queueResumeFailed': 'ไม่สามารถดำเนินคิวต่อได้: {error}',
   'composer.queueAddFailed': 'ไม่สามารถจัดคิวข้อความได้: {error}',
   'composer.queueSavedLocally': 'ส่งอัตโนมัติ',
   'composer.queueSavedLocallyHint':

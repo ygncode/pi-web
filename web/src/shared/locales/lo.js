@@ -508,6 +508,8 @@ export default {
   'composer.queueSendNow': 'ສົ່ງດຽວນີ້',
   'composer.queueExit': 'ອອກ',
   'composer.queueImageCount': 'ຮູບພາບທີ່ຕິດມາ: {count}',
+  'composer.queuePauseFailed': 'ບໍ່ສາມາດພັກຄິວໄດ້: {error}',
+  'composer.queueResumeFailed': 'ບໍ່ສາມາດສືບຕໍ່ຄິວໄດ້: {error}',
   'composer.queueAddFailed': 'ບໍ່ສາມາດເພີ່ມຂໍ້ຄວາມເຂົ້າຄິວໄດ້: {error}',
   'composer.queueSavedLocally': 'ສົ່ງອັດຕະໂນມັດ',
   'composer.queueSavedLocallyHint':

@@ -513,6 +513,8 @@ export default {
   'composer.queueSendNow': 'ផ្ញើឥឡូវ',
   'composer.queueExit': 'ចេញ',
   'composer.queueImageCount': 'រូបភាពដែលបានភ្ជាប់៖ {count}',
+  'composer.queuePauseFailed': 'មិនអាចផ្អាកជួរបានទេ៖ {error}',
+  'composer.queueResumeFailed': 'មិនអាចបន្តជួរបានទេ៖ {error}',
   'composer.queueAddFailed': 'មិនអាចដាក់សារក្នុងជួរបាន៖ {error}',
   'composer.queueSavedLocally': 'ផ្ញើស្វ័យប្រវត្តិ',
   'composer.queueSavedLocallyHint':
