@@ -328,6 +328,10 @@ func FileDiff(ctx context.Context, dir, path, previous string) (string, error) {
 	return withoutPrivate(string(patch), root), readErr
 }
 
+// beforeOpen runs between the check of an untracked file and its opening. Tests
+// swap the file there.
+var beforeOpen = func() {}
+
 // appendUntrackedPatch writes a synthetic "new file" patch for an untracked
 // file. Directories, symlinks, and unreadable entries are skipped.
 func appendUntrackedPatch(b *strings.Builder, dir, rel string, own *ownfiles.Places) {
@@ -345,6 +349,7 @@ func appendUntrackedPatch(b *strings.Builder, dir, rel string, own *ownfiles.Pla
 		fmt.Fprintf(b, "--- /dev/null\n+++ b/%s\n@@ -0,0 +1 @@\n+[file too large to display]\n", rel)
 		return
 	}
+	beforeOpen()
 	file, err := os.Open(full)
 	if err != nil {
 		return
