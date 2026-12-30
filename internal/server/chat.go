@@ -18,7 +18,7 @@ import (
 type ChatSender interface {
 	// StartSend takes the message's place in line and returns the function
 	// that sends it (see workers.Manager).
-	StartSend(sessionID, sessionPath string, message chat.Request) (send func(context.Context) error, err error)
+	StartSend(sessionID, sessionPath string, message chat.Request) (send func(ctx context.Context, unsent func(error)) error, err error)
 	// StartRun reserves a new session for its first run and returns the
 	// function that starts it (see workers.Manager).
 	StartRun(sessionID, sessionPath string, run workers.NewRun) (start func(context.Context) error, err error)
@@ -88,23 +88,28 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 	// Before the answer: the browser sends the next one after it.
 	send, err := s.chatSender.StartSend(sessionID, sessionPath, chatReq)
 	if err != nil {
-		send = func(context.Context) error { return err }
+		send = func(_ context.Context, unsent func(error)) error {
+			unsent(err)
+			return err
+		}
+	}
+	keep := func(err error) {
+		// A compaction started between the check above and the send.
+		if errors.Is(err, workers.ErrCompacting) && s.queueBehindCompaction(sessionID, chatReq) == nil {
+			return
+		}
+		s.holdUnsent(sessionID, chatReq)
 	}
 	if !s.startTask(func(ctx context.Context) {
-		err := send(ctx)
-		if errors.Is(err, workers.ErrCompacting) {
-			// A compaction started between the check above and the send.
-			err = s.queueBehindCompaction(sessionID, chatReq)
-		}
-		s.keepUnsent(sessionID, chatReq, err)
-		if err != nil && !errors.Is(err, context.Canceled) && !errors.Is(err, workers.ErrStartStopped) {
+		err := send(ctx, keep)
+		if err != nil && !errors.Is(err, context.Canceled) && !errors.Is(err, workers.ErrStartStopped) && !errors.Is(err, workers.ErrCompacting) {
 			fmt.Fprintf(os.Stderr, "chat send failed for %s: %v\n", sessionID, err)
 		}
 	}) {
 		// Release the place in line without asking pi.
 		cancelled, cancel := context.WithCancel(context.Background())
 		cancel()
-		_ = send(cancelled)
+		_ = send(cancelled, func(error) {}) // the browser keeps it
 		writeJSONError(w, http.StatusServiceUnavailable, "server is shutting down")
 		return
 	}
@@ -259,11 +264,10 @@ func (s *Server) handleCancelChat(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, 0, map[string]any{"ok": true, "status": "cancelled", "steers": stopped})
 }
 
-// keepUnsent puts a message that pi has not got into the session's queue, marked as
-// stopped: the browser has let go of it. Stop has already given back what it stopped.
-func (s *Server) keepUnsent(sessionID string, message chat.Request, err error) {
-	var notHandedOver *workers.NotHandedOver
-	if s.chatQueue == nil || !errors.As(err, &notHandedOver) || errors.Is(err, workers.ErrStartStopped) {
+// holdUnsent puts a message that pi has not got into the session's queue, marked as
+// stopped: the browser has let go of it.
+func (s *Server) holdUnsent(sessionID string, message chat.Request) {
+	if s.chatQueue == nil {
 		return
 	}
 	if _, err := s.chatQueue.HoldStopped(sessionID, []chat.Request{message}); err != nil {

@@ -23,6 +23,7 @@ type turn struct {
 	mu         sync.Mutex // held while writing to pi, so that a Stop comes before or after
 	stopped    bool
 	handedOver bool
+	unsent     bool // its caller keeps it, so Stop does not give it back too
 }
 
 // NotHandedOver is the error of a message that pi has not got: sending it again
@@ -75,7 +76,7 @@ func (t *turn) end() {
 func (t *turn) holdBack() bool {
 	t.mu.Lock()
 	defer t.mu.Unlock()
-	if t.handedOver || t.stopped {
+	if t.handedOver || t.stopped || t.unsent {
 		return false
 	}
 	t.stopped = true

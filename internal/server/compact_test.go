@@ -608,17 +608,17 @@ type gatedSender struct {
 	gate chan struct{}
 }
 
-func (g *gatedSender) StartSend(sessionID, sessionPath string, req chat.Request) (func(context.Context) error, error) {
+func (g *gatedSender) StartSend(sessionID, sessionPath string, req chat.Request) (func(context.Context, func(error)) error, error) {
 	send, err := g.ChatSender.StartSend(sessionID, sessionPath, req)
-	return func(ctx context.Context) error {
+	return func(ctx context.Context, unsent func(error)) error {
 		<-g.gate
-		return send(ctx)
+		return send(ctx, unsent)
 	}, err
 }
 
 type racingSender struct{ ChatSender }
 
-func (racingSender) StartSend(string, string, chat.Request) (func(context.Context) error, error) {
+func (racingSender) StartSend(string, string, chat.Request) (func(context.Context, func(error)) error, error) {
 	return nil, workers.ErrCompacting
 }
 

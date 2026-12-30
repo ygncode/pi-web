@@ -248,16 +248,18 @@ func (m *Manager) reapOnce(now time.Time) {
 // StartSend takes the message's place in line and returns the function that sends it.
 // From here until send returns the session reports running.
 //
-// send must be called exactly once. Its error is a *NotHandedOver when pi has not got
-// the message, and wraps ErrStartStopped when Stop gave it back.
-func (m *Manager) StartSend(sessionID, sessionPath string, message chat.Request) (send func(context.Context) error, err error) {
+// send must be called exactly once. It calls unsent, if any, when pi has not got the
+// message and Stop has not given it back: in the order of the line, so that the caller can
+// keep several messages in the order they were sent. The error is then a *NotHandedOver;
+// it wraps ErrStartStopped after a Stop.
+func (m *Manager) StartSend(sessionID, sessionPath string, message chat.Request) (send func(ctx context.Context, unsent func(error)) error, err error) {
 	stopped, stop := context.WithCancel(context.Background())
 	previous, t, release, err := m.reserveSend(sessionID, &message, stop)
 	if err != nil {
 		stop()
 		return nil, err
 	}
-	return func(ctx context.Context) error {
+	return func(ctx context.Context, unsent func(error)) error {
 		defer release()
 		defer stop()
 		err := m.send(ctx, stopped, previous, t, sessionID, sessionPath, message)
@@ -266,6 +268,7 @@ func (m *Manager) StartSend(sessionID, sessionPath string, message chat.Request)
 		}
 		t.mu.Lock()
 		wasStopped, handedOver := t.stopped, t.handedOver
+		t.unsent = !wasStopped && !handedOver
 		t.mu.Unlock()
 		if wasStopped {
 			return &NotHandedOver{ErrStartStopped}
@@ -277,6 +280,12 @@ func (m *Manager) StartSend(sessionID, sessionPath string, message chat.Request)
 			m.mu.Unlock()
 		}
 		if !handedOver {
+			if unsent != nil {
+				if t.previous != nil {
+					<-t.previous
+				}
+				unsent(err)
+			}
 			return &NotHandedOver{err}
 		}
 		return err
@@ -289,7 +298,7 @@ func (m *Manager) Send(ctx context.Context, sessionID, sessionPath string, messa
 	if err != nil {
 		return err
 	}
-	return send(ctx)
+	return send(ctx, nil)
 }
 
 func (m *Manager) send(ctx, stopped context.Context, previous <-chan struct{}, t *turn, sessionID, sessionPath string, message chat.Request) error {

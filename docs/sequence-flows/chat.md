@@ -299,7 +299,7 @@ pause/resume, and per-row delete / send-now / edit actions.
   take a place in the session's line before they answer (`internal/workers/turn.go`).
   Stop holds back what pi has not been given yet and gives the messages back. A
   message that pi never got, because it did not start, goes to the queue marked as
-  stopped (`keepUnsent`). The drainer also waits while the
+  stopped (`holdUnsent`), several of them in the order they were sent. The drainer also waits while the
   session runs outside pi-web (a terminal `pi`), and `/api/chat` itself parks
   the message in this queue in that case (`202 {status:"queued",
   external:true}`), images included. See [web-to-terminal.md](./web-to-terminal.md).

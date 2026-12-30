@@ -50,7 +50,7 @@ func startInLine(t *testing.T, m *Manager, texts []string) (ended chan error) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		runs = append(runs, func() { ended <- send(t.Context()) })
+		runs = append(runs, func() { ended <- send(t.Context(), nil) })
 	}
 	for _, run := range slices.Backward(runs) {
 		go run()
@@ -132,6 +132,42 @@ func TestAStartThatFailsSaysThatPiHasNothing(t *testing.T) {
 		var notHandedOver *NotHandedOver
 		if err := <-ended; !errors.As(err, &notHandedOver) || !errors.Is(err, broken) {
 			t.Fatalf("send = %v", err)
+		}
+	}
+}
+
+// As when pi-web is stopped: all of them give up at the same moment.
+func TestUnsentMessagesAreKeptInTheOrderTheyArrived(t *testing.T) {
+	want := []string{"0", "1", "2", "3", "4", "5"}
+	for range 20 {
+		spawn := make(chan struct{})
+		m := NewManagerWithTTL(func(string, string) (ChatWorker, error) {
+			<-spawn
+			return nil, errors.New("too late")
+		}, 0)
+		ctx, shutDown := context.WithCancel(t.Context())
+		kept, ended := make(chan string, len(want)), make(chan error, len(want))
+		for _, text := range want {
+			send, err := m.StartSend("a", "/a", chat.Request{Message: text})
+			if err != nil {
+				t.Fatal(err)
+			}
+			go func() { ended <- send(ctx, func(error) { kept <- text }) }()
+		}
+		shutDown()
+		for range want {
+			<-ended
+		}
+		close(spawn)
+		close(kept)
+		if got := slices.Collect(func(yield func(string) bool) {
+			for text := range kept {
+				if !yield(text) {
+					return
+				}
+			}
+		}); !slices.Equal(got, want) {
+			t.Fatalf("kept %q, want %q", got, want)
 		}
 	}
 }

@@ -211,12 +211,19 @@ func (d *queueDrainer) drainSession(sessionID string) {
 			ctx, cancel := context.WithTimeout(taskCtx, d.dispatchTimeout)
 			defer cancel()
 			var err error
+			outOfTime := false
 			if chat.IsReloadCommand(item.Message) {
 				err = d.server.chatSender.Reload(ctx, sessionID, resolved.Path)
 			} else {
-				var send func(context.Context) error
+				var send func(context.Context, func(error)) error
 				if send, err = d.server.chatSender.StartSend(sessionID, resolved.Path, req); err == nil {
-					err = send(ctx)
+					err = send(ctx, func(err error) {
+						// Or shutting down. Those are restored below, at their old place.
+						outOfTime = ctx.Err() != nil
+						if !outOfTime && !errors.Is(err, workers.ErrCompacting) {
+							d.server.holdUnsent(sessionID, req)
+						}
+					})
 				}
 			}
 			if errors.Is(err, workers.ErrCompacting) || errors.Is(err, workers.ErrWorkerBusy) {
@@ -225,13 +232,10 @@ func (d *queueDrainer) drainSession(sessionID string) {
 				d.restore(item, err)
 				return
 			}
-			var notHandedOver *workers.NotHandedOver
-			if errors.As(err, &notHandedOver) && ctx.Err() != nil && !errors.Is(err, workers.ErrStartStopped) {
-				// Out of time, or shutting down.
+			if outOfTime {
 				d.restore(item, err)
 				return
 			}
-			d.server.keepUnsent(sessionID, req, err)
 			if err != nil && !errors.Is(err, context.Canceled) && !errors.Is(err, workers.ErrStartStopped) {
 				fmt.Fprintf(os.Stderr,
 					"queue drainer: Send %s position %d failed: %v\n",
