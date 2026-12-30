@@ -5,6 +5,17 @@ export function getDiff(sessionId, { machineId, getImpl = getJSON } = {}) {
   return getImpl(apiUrl(`/api/git/diff?id=${encodeURIComponent(sessionId)}`, machineId));
 }
 
+/** The diff of one file with all its unchanged lines. */
+export function getFileDiff(
+  sessionId,
+  { path, previous = '' },
+  { machineId, getImpl = getJSON } = {},
+) {
+  const params = new URLSearchParams({ id: sessionId, file: path });
+  if (previous) params.set('previous', previous);
+  return getImpl(apiUrl(`/api/git/diff?${params}`, machineId));
+}
+
 export function getReviewComments(sessionId, { machineId, getImpl = getJSON } = {}) {
   return getImpl(apiUrl(`/api/diff/reviews?session=${encodeURIComponent(sessionId)}`, machineId));
 }

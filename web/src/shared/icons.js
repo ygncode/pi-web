@@ -78,6 +78,7 @@ import {
   Terminal,
   TextQuote,
   Trash2,
+  UnfoldVertical,
   TreePine,
   Wrench,
   X,
@@ -243,6 +244,7 @@ export {
   Terminal,
   TextQuote,
   Trash2,
+  UnfoldVertical,
   Wrench,
   X,
 };

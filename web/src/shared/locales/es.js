@@ -280,8 +280,9 @@ export default {
   'diff.oldVersion': 'antes del cambio',
   'diff.draft': 'Borrador',
   'diff.finishDrafts': 'Primero guarda o cancela tu borrador',
+  'diff.commentsFailed': 'No se pudieron cargar tus comentarios guardados.',
   'diff.savedComments': 'Comentarios guardados',
-  'diff.strandedComments': 'Comentarios sobre código que ya no está en el diff ({count})',
+  'diff.strandedComments': 'Comentarios fuera de los cambios ({count})',
   'diff.truncated': 'El diff es demasiado grande para mostrar todos los archivos modificados.',
   'diff.explainFile': 'Explicar archivo',
   'diff.explainLines': 'Explicar líneas marcadas',
@@ -298,6 +299,13 @@ export default {
   'diff.explainFailed':
     'No se pudo obtener una explicación. Puedes intentarlo de nuevo o cambiar el modelo en Ajustes.',
   'diff.explanationStale': 'El diff ha cambiado desde que se generó esta explicación.',
+  // Between two changes. A click shows these lines.
+  'diff.unchangedLine': '1 línea sin cambios',
+  'diff.unchangedLines': '{count} líneas sin cambios',
+  'diff.unfold': 'Mostrar estas líneas',
+  'diff.unfoldChanged':
+    'Este archivo ha cambiado mientras tanto. Cierra la ventana y vuelve a abrirla.',
+  'diff.unfoldFailed': 'No se pueden mostrar las demás líneas de este archivo.',
   'diff.collapseAll': 'Contraer todo',
   'diff.expandAll': 'Expandir todo',
   'diff.collapseFile': 'Contraer archivo',

@@ -7061,6 +7061,8 @@
     .diff-comment-list span { color: var(--text-quiet); font-size: 12px; }
     .diff-comment-list p { margin: 4px 0; white-space: pre-wrap; }
     .diff-comment-list button { margin-left: -8px; font-size: 12px; }
+    .diff-comments-failed { margin: 0 0 8px; color: var(--text-quiet); font-size: 13px; line-height: 1.6; }
+    .diff-pane > .diff-comments-failed { padding: 0 24px; }
     /* On the sheet, when there is no list of files beside it. */
     .diff-kept-comments {
       flex: 1;
