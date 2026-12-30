@@ -447,8 +447,8 @@ export default {
   'projectFiles.nameRefused': 'Tên hoặc đường dẫn này không được phép trong Tệp.',
   'projectFiles.actionUnsupported': 'Hệ thống tệp này không hỗ trợ thao tác một cách an toàn.',
   'projectFiles.actionsOff': 'Tính năng chỉnh sửa trong Tệp đang tắt trên máy này.',
-  'projectFiles.actionFailed':
-    'Không thể xác nhận thao tác với tệp. Hãy làm mới Tệp trước khi thử lại.',
+  'projectFiles.actionUnconfirmed':
+    'Không nhận được phản hồi rõ ràng nên không biết thao tác đó đã được thực hiện hay chưa. Danh sách hiển thị những gì hiện có.',
   'projectFiles.finishEntryDraft':
     'Hãy lưu hoặc hủy các bản nháp của bạn tại đây trước khi đổi tên hoặc xóa mục này.',
   'projectFiles.action-create-file': 'Đã tạo {path}',
@@ -1171,6 +1171,13 @@ export default {
   'service.terminalNewTitle': 'Trang web này có thể mở terminal trên {names}',
   'service.terminalNew':
     'Đây là một shell thật với quyền của người dùng của bạn trên máy đó. Không phiên nào ghi lại nội dung này, các giới hạn đặt trong pi không áp dụng, và mật khẩu bạn nhập vào đó đi qua trang web này. Nếu bạn không muốn điều này, hãy chạy lệnh bên dưới trên máy đó. Nếu pi-web không nằm trong thư mục đó, nhật ký của pi-web trên máy đó sẽ hiển thị toàn bộ lệnh.',
+  'service.filesTitle': 'Có thể thay đổi tệp từ trang web này',
+  'service.files':
+    'Tại đây, bạn có thể chỉnh sửa, tạo, đổi tên và xóa tệp trong thư mục của một phiên. Việc đó diễn ra trên máy tính của bạn, và thao tác xóa là vĩnh viễn. Để thẻ Tệp của trang web này không thay đổi tệp trên một máy tính, hãy mở pi-web trên máy tính đó và tắt “Cho phép chỉnh sửa trong Tệp” trong Cài đặt → Tùy chọn khác của máy.',
+  'service.filesEditElsewhere':
+    'Trang web này không thể thay đổi tùy chọn đó: hãy mở pi-web trên chính máy tính đó, rồi vào Cài đặt → Tùy chọn khác của máy.',
+  'service.on': 'Bật',
+  'service.off': 'Tắt',
   'service.namesTitle': 'Các máy tính đã kết nối của bạn có thể thấy tên của nhau',
   'service.names':
     'Để pi có thể trả lời câu hỏi “tôi có những máy nào?”, mỗi máy tính đã kết nối có thể hỏi trang web này tên các máy tính của bạn và chúng có đang trực tuyến hay không. Máy đó không nhận được thông tin nào khác về chúng và không thể sử dụng chúng. Trước khi bạn xác nhận điều này, không có tên nào được cung cấp. Nếu bạn không muốn điều này với một máy tính nào đó, hãy xóa máy tính đó trước.',

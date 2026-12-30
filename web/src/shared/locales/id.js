@@ -449,8 +449,8 @@ export default {
   'projectFiles.actionUnsupported':
     'Sistem file ini tidak mendukung tindakan tersebut secara aman.',
   'projectFiles.actionsOff': 'Pengeditan di File dinonaktifkan di mesin ini.',
-  'projectFiles.actionFailed':
-    'Tidak dapat memastikan tindakan file. Segarkan File sebelum mencoba lagi.',
+  'projectFiles.actionUnconfirmed':
+    'Tidak ada jawaban yang jelas, jadi tidak diketahui apakah tindakan itu sudah dilakukan. Daftar ini menampilkan apa yang ada sekarang.',
   'projectFiles.finishEntryDraft':
     'Simpan atau buang draf Anda di sini sebelum mengganti nama atau menghapus item ini.',
   'projectFiles.action-create-file': '{path} dibuat',
@@ -1183,6 +1183,13 @@ export default {
   'service.terminalNewTitle': 'Situs web ini dapat membuka terminal di {names}',
   'service.terminalNew':
     'Ini adalah shell asli dengan hak akses pengguna Anda di sana. Tidak ada sesi yang mencatatnya, batasan yang diatur di dalam pi tidak berlaku, dan kata sandi yang Anda ketik di dalamnya melewati situs web ini. Jika Anda tidak menginginkannya, jalankan perintah di bawah ini di sana. Jika pi-web tidak ada di folder itu, log-nya di sana menampilkan seluruh perintah.',
+  'service.filesTitle': 'File dapat diubah dari situs web ini',
+  'service.files':
+    'Di sini Anda dapat mengedit, membuat, mengganti nama, dan menghapus file di folder sebuah sesi. Itu terjadi di komputer Anda, dan penghapusan bersifat permanen. Agar tab File di situs web ini tidak dapat mengubah file di sebuah komputer, buka pi-web di komputer tersebut dan nonaktifkan “Izinkan pengeditan di File” di Pengaturan → Opsi mesin lainnya.',
+  'service.filesEditElsewhere':
+    'Situs web ini tidak dapat mengubahnya: buka pi-web di komputer itu sendiri, lalu Pengaturan → Opsi mesin lainnya.',
+  'service.on': 'Aktif',
+  'service.off': 'Nonaktif',
   'service.namesTitle': 'Komputer Anda yang terhubung dapat melihat nama satu sama lain',
   'service.names':
     'Agar pi dapat menjawab “mesin apa saja yang saya miliki?”, setiap komputer yang terhubung dapat meminta nama komputer-komputer Anda dan apakah komputer tersebut sedang online kepada situs web ini. Komputer itu tidak mendapatkan informasi lain tentangnya dan tidak dapat menggunakannya. Sebelum Anda mengonfirmasi ini, tidak ada nama yang diberikan. Jika Anda tidak menginginkannya untuk suatu komputer, hapus komputer tersebut terlebih dahulu.',

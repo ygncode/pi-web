@@ -451,8 +451,8 @@ export default {
   'projectFiles.actionUnsupported':
     'Sistem fail ini tidak menyokong tindakan tersebut dengan selamat.',
   'projectFiles.actionsOff': 'Penyuntingan dalam Fail dimatikan pada mesin ini.',
-  'projectFiles.actionFailed':
-    'Tidak dapat mengesahkan tindakan fail. Segarkan semula Fail sebelum mencuba lagi.',
+  'projectFiles.actionUnconfirmed':
+    'Tiada jawapan yang jelas diterima, jadi tidak diketahui sama ada tindakan itu telah dilakukan. Senarai menunjukkan apa yang ada di sana sekarang.',
   'projectFiles.finishEntryDraft':
     'Simpan atau buang draf anda di sini sebelum menamakan semula atau memadamkan item ini.',
   'projectFiles.action-create-file': '{path} telah dicipta',
@@ -1182,6 +1182,13 @@ export default {
   'service.terminalNewTitle': 'Laman web ini boleh membuka terminal pada {names}',
   'service.terminalNew':
     'Ia ialah shell sebenar dengan hak pengguna anda di sana. Tiada sesi merekodkannya, had yang ditetapkan dalam pi tidak terpakai, dan kata laluan yang anda taip di dalamnya melalui laman web ini. Jika anda tidak mahu ini, jalankan arahan di bawah di sana. Jika pi-web tiada dalam folder itu, lognya di sana menunjukkan arahan penuh.',
+  'service.filesTitle': 'Fail boleh diubah dari laman web ini',
+  'service.files':
+    'Anda boleh menyunting, mencipta, menamakan semula dan memadamkan fail dalam folder sesi di sini. Ini berlaku pada komputer anda, dan pemadaman adalah kekal. Untuk menghalang tab Fail di laman web ini daripada mengubah fail pada sesebuah komputer, buka pi-web pada komputer itu dan matikan “Benarkan pengeditan dalam Fail” di Tetapan → Pilihan mesin lain.',
+  'service.filesEditElsewhere':
+    'Laman web ini tidak boleh mengubahnya: buka pi-web pada komputer itu sendiri, kemudian Tetapan → Pilihan mesin lain.',
+  'service.on': 'Hidup',
+  'service.off': 'Mati',
   'service.namesTitle': 'Komputer anda yang disambungkan boleh melihat nama satu sama lain',
   'service.names':
     'Supaya pi boleh menjawab “mesin apa yang saya ada?”, setiap komputer yang disambungkan boleh meminta daripada laman web ini nama komputer-komputer anda dan sama ada ia dalam talian. Ia tidak mendapat apa-apa lagi tentang komputer-komputer itu dan tidak boleh menggunakannya. Sebelum anda mengesahkan ini, tiada nama diberikan. Jika anda tidak mahu ini untuk sesebuah komputer, alih keluar komputer itu dahulu.',

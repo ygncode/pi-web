@@ -432,7 +432,8 @@ export default {
   'projectFiles.nameRefused': '“文件”中不允许使用此名称或路径。',
   'projectFiles.actionUnsupported': '此文件系统不支持安全地执行该操作。',
   'projectFiles.actionsOff': '此机器上已关闭“文件”中的编辑功能。',
-  'projectFiles.actionFailed': '无法确认文件操作是否完成。请先刷新“文件”，然后再重试。',
+  'projectFiles.actionUnconfirmed':
+    '未收到明确的响应，因此无法确定该操作是否已完成。列表显示的是当前的实际内容。',
   'projectFiles.finishEntryDraft': '重命名或删除此项目之前，请先保存或放弃此处的草稿。',
   'projectFiles.action-create-file': '已创建 {path}',
   'projectFiles.action-create-folder': '已创建 {path}',
@@ -1112,6 +1113,13 @@ export default {
   'service.terminalNewTitle': '本网站可以在 {names} 上打开终端',
   'service.terminalNew':
     '该机器上的终端是具有您用户权限的真实 shell。任何会话都不会记录它，在 pi 中设置的限制也不适用，您在其中输入的密码会经过本网站传输。如果您不希望这样，请在该机器上运行下面的命令。如果 pi-web 不在该文件夹中，该机器上 pi-web 的日志会显示完整命令。',
+  'service.filesTitle': '可以从此网站更改文件',
+  'service.files':
+    '你可以在此处编辑、创建、重命名和删除会话文件夹中的文件。这些操作会在你的计算机上执行，且删除后无法恢复。若要禁止此网站的“文件”标签页更改某台计算机上的文件，请在该计算机上打开 pi-web，然后在“设置 → 其他机器选项”中关闭“允许在“文件”中编辑”。',
+  'service.filesEditElsewhere':
+    '此网站无法更改该设置：请在那台计算机上直接打开 pi-web，然后前往“设置 → 其他机器选项”。',
+  'service.on': '开启',
+  'service.off': '关闭',
   'service.namesTitle': '您已连接的电脑可以看到彼此的名称',
   'service.names':
     '为了让 pi 能够回答“我有哪些机器？”，每台已连接的电脑都可以向本网站查询您各台电脑的名称以及它们是否在线。它不会获得关于这些电脑的任何其他信息，也无法使用它们。在您确认之前，不会提供任何名称。如果您不希望某台电脑获得这些信息，请先移除该电脑。',

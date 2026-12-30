@@ -360,6 +360,8 @@ var errConfigChanged = errors.New("remote.json changed")
 // Locks: a topic's lock may be held while taking mu or textMu, never the other
 // way round, and nothing waits or calls out while it holds mu.
 type line struct {
+	passesFiles bool // of ready; set before the first request
+
 	ctx      context.Context
 	cancel   context.CancelCauseFunc
 	conn     *websocket.Conn
@@ -643,6 +645,7 @@ func (l *line) readReady(ctx context.Context, onReady func()) (frame, error) {
 			if f.V != ProtocolVersion {
 				return frame{}, l.protocolError("version")
 			}
+			l.passesFiles = f.Files
 			onReady()
 			for _, rest := range frames[i+1:] {
 				if err := l.handle(rest); err != nil {
@@ -847,7 +850,7 @@ func (l *line) startRequest(f frame) error {
 	for name, value := range f.Headers {
 		header.Set(name, value)
 	}
-	header = machines.PickRequestHeaders(header)
+	header = machines.PickRequestHeaders(path, method, header)
 
 	go func() {
 		defer cancel()

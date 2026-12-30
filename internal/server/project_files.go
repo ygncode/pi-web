@@ -40,7 +40,12 @@ func (s *Server) handleProjectFiles(w http.ResponseWriter, r *http.Request) {
 		if !s.mayChangeProjectFiles(r) {
 			preview.Revision = ""
 		}
-		response = preview
+		// The website's page asks for this: a pi-web before it sends a revision there
+		// too, but cannot save.
+		response = struct {
+			files.Preview
+			WebsiteSaves bool `json:"websiteSaves,omitempty"`
+		}{preview, preview.Revision != "" && auth.WebsitePassesFiles(r.Context())}
 	case params.Get("changes") == "1":
 		var changes git.ChangedFiles
 		changes, err = git.ListChanges(r.Context(), cwd)
@@ -71,15 +76,11 @@ func (s *Server) handleProjectFiles(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// websiteMayChangeFiles decides for saving, creating, renaming and deleting
-// together. To allow them, the line must also pass on If-Match, which saving
-// needs: see forwardedRequestHeaders in internal/machines/proxy.go.
-const websiteMayChangeFiles = false
-
 // mayChangeProjectFiles also decides what the page offers: without it a preview
-// has no revision for Edit, and no entry can be managed.
+// has no revision for Edit, and no entry can be managed. An older website does not
+// pass on what saving needs, so it gets neither.
 func (s *Server) mayChangeProjectFiles(r *http.Request) bool {
-	return (websiteMayChangeFiles || !auth.FromRemoteLine(r.Context())) && s.projectFileEditingEnabled()
+	return (!auth.FromRemoteLine(r.Context()) || auth.WebsitePassesFiles(r.Context())) && s.projectFileEditingEnabled()
 }
 
 func (s *Server) projectFileEditingEnabled() bool {
@@ -124,6 +125,11 @@ func (s *Server) handleSaveProjectFile(w http.ResponseWriter, r *http.Request) {
 		} else {
 			writeJSONError(w, http.StatusBadRequest, "could not read edited file")
 		}
+		return
+	}
+	// net/http notices this itself; the website's line does not.
+	if r.ContentLength >= 0 && r.ContentLength != int64(len(body)) {
+		writeJSONError(w, http.StatusBadRequest, "could not read edited file")
 		return
 	}
 	if !s.mayChangeProjectFiles(r) {

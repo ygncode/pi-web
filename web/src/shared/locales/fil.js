@@ -453,8 +453,8 @@ export default {
   'projectFiles.actionUnsupported':
     'Hindi ligtas na sinusuportahan ng filesystem na ito ang pagkilos.',
   'projectFiles.actionsOff': 'Naka-off ang pag-edit sa Mga File sa machine na ito.',
-  'projectFiles.actionFailed':
-    'Hindi makumpirma ang pagkilos sa file. I-refresh ang Mga File bago subukan ulit.',
+  'projectFiles.actionUnconfirmed':
+    'Walang malinaw na sagot na bumalik, kaya hindi alam kung nagawa iyon. Ipinapakita ng listahan kung ano ang naroon ngayon.',
   'projectFiles.finishEntryDraft':
     'I-save o i-discard ang iyong mga draft dito bago palitan ang pangalan ng item na ito o i-delete ito.',
   'projectFiles.action-create-file': 'Nagawa ang {path}',
@@ -1194,6 +1194,13 @@ export default {
   'service.terminalNewTitle': 'Maaaring magbukas ang website na ito ng terminal sa {names}',
   'service.terminalNew':
     'Isa itong totoong shell na may mga karapatan ng user mo roon. Walang session na nagtatala nito, hindi naaapektuhan ng mga limit na nakatakda sa loob ng pi, at ang mga password na itina-type mo rito ay dumadaan sa website na ito. Kung ayaw mo nito, patakbuhin ang command sa ibaba doon. Kung wala ang pi-web sa folder na iyon, makikita sa log nito doon ang buong command.',
+  'service.filesTitle': 'Maaaring baguhin ang mga file mula sa website na ito',
+  'service.files':
+    'Maaari kang mag-edit, gumawa, mag-rename at mag-delete ng mga file sa folder ng isang session dito. Nangyayari iyon sa iyong computer, at permanente ang pag-delete. Para hindi mabago ng tab na Mga File ng website na ito ang mga file sa isang computer, buksan ang pi-web sa computer na iyon at i-off ang “Payagan ang pag-edit sa Mga File” sa Mga Setting → Mga opsyon ng ibang machine.',
+  'service.filesEditElsewhere':
+    'Hindi ito mababago ng website na ito: buksan ang pi-web sa mismong computer na iyon, pagkatapos ay pumunta sa Mga Setting → Mga opsyon ng ibang machine.',
+  'service.on': 'Naka-on',
+  'service.off': 'Naka-off',
   'service.namesTitle': 'Makikita ng mga nakakonekta mong computer ang pangalan ng isa’t isa',
   'service.names':
     'Para masagot ng pi ang “anong mga machine ang mayroon ako?”, maaaring hingin ng bawat nakakonektang computer sa website na ito ang mga pangalan ng mga computer mo at kung online ang mga ito. Wala na itong ibang makukuha tungkol sa mga iyon at hindi nito magagamit ang mga iyon. Hangga’t hindi mo ito kinukumpirma, walang ibibigay na pangalan. Kung ayaw mo nito para sa isang computer, alisin muna ang computer na iyon.',

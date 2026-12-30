@@ -451,8 +451,8 @@ export default {
   'projectFiles.nameRefused': 'Este nombre o ruta no está permitido en Archivos.',
   'projectFiles.actionUnsupported': 'Este sistema de archivos no admite la acción de forma segura.',
   'projectFiles.actionsOff': 'La edición en Archivos está desactivada en esta máquina.',
-  'projectFiles.actionFailed':
-    'No se pudo confirmar la acción sobre el archivo. Actualiza Archivos antes de intentarlo de nuevo.',
+  'projectFiles.actionUnconfirmed':
+    'No se recibió una respuesta clara, así que no se sabe si la acción se realizó. La lista muestra lo que hay ahora.',
   'projectFiles.finishEntryDraft':
     'Guarda o descarta tus borradores aquí antes de renombrar o eliminar este elemento.',
   'projectFiles.action-create-file': 'Se creó {path}',
@@ -1188,6 +1188,13 @@ export default {
   'service.terminalNewTitle': 'Este sitio web puede abrir una terminal en {names}',
   'service.terminalNew':
     'Allí es un shell real con los permisos de tu usuario. Ninguna sesión lo registra, los límites definidos dentro de pi no se aplican, y las contraseñas que escribas en ella pasan por este sitio web. Si no quieres esto, ejecuta allí el comando de abajo. Si pi-web no está en esa carpeta, su registro allí muestra el comando completo.',
+  'service.filesTitle': 'Los archivos se pueden modificar desde este sitio web',
+  'service.files':
+    'Aquí puedes editar, crear, renombrar y eliminar archivos en la carpeta de una sesión. Eso ocurre en tu ordenador, y la eliminación es permanente. Para evitar que la pestaña Archivos de este sitio web modifique archivos en un ordenador, abre pi-web en ese ordenador y desactiva «Permitir edición en Archivos» en Ajustes → Otras opciones de la máquina.',
+  'service.filesEditElsewhere':
+    'Este sitio web no puede cambiarlo: abre pi-web directamente en ese ordenador y ve a Ajustes → Otras opciones de la máquina.',
+  'service.on': 'Activado',
+  'service.off': 'Desactivado',
   'service.namesTitle': 'Tus ordenadores conectados pueden ver los nombres de los demás',
   'service.names':
     'Para que pi pueda responder a «¿qué máquinas tengo?», cada ordenador conectado puede pedir a este sitio web los nombres de tus ordenadores y si están en línea. No obtiene nada más sobre ellos y no puede usarlos. Hasta que confirmes esto, no se facilita ningún nombre. Si no lo quieres para un ordenador, elimina antes ese ordenador.',

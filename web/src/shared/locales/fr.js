@@ -456,8 +456,8 @@ export default {
   'projectFiles.actionUnsupported':
     'Ce système de fichiers ne prend pas en charge cette action de manière sûre.',
   'projectFiles.actionsOff': 'La modification dans Fichiers est désactivée sur cette machine.',
-  'projectFiles.actionFailed':
-    'Impossible de confirmer l’action sur le fichier. Actualisez Fichiers avant de réessayer.',
+  'projectFiles.actionUnconfirmed':
+    'Aucune réponse claire n’a été reçue, on ne sait donc pas si l’opération a été effectuée. La liste montre ce qui s’y trouve maintenant.',
   'projectFiles.finishEntryDraft':
     'Enregistrez ou abandonnez vos brouillons ici avant de renommer ou de supprimer cet élément.',
   'projectFiles.action-create-file': '{path} créé',
@@ -1202,6 +1202,13 @@ export default {
   'service.terminalNewTitle': 'Ce site web peut ouvrir un terminal sur {names}',
   'service.terminalNew':
     "Il s'agit d'un vrai shell avec les droits de votre utilisateur là-bas. Aucune session ne l'enregistre, les limites définies dans pi ne s'appliquent pas, et les mots de passe que vous y saisissez passent par ce site web. Si vous ne voulez pas de cela, exécutez la commande ci-dessous là-bas. Si pi-web n'est pas dans ce dossier, son journal là-bas affiche la commande complète.",
+  'service.filesTitle': 'Les fichiers peuvent être modifiés depuis ce site web',
+  'service.files':
+    'Vous pouvez modifier, créer, renommer et supprimer ici des fichiers dans le dossier d’une session. Cela se passe sur votre ordinateur, et la suppression est définitive. Pour empêcher l’onglet Fichiers de ce site web de modifier des fichiers sur un ordinateur, ouvrez pi-web sur cet ordinateur et désactivez « Autoriser la modification dans Fichiers » dans Paramètres → Autres options de la machine.',
+  'service.filesEditElsewhere':
+    'Ce site web ne peut pas changer ce réglage : ouvrez pi-web sur cet ordinateur même, puis Paramètres → Autres options de la machine.',
+  'service.on': 'Activé',
+  'service.off': 'Désactivé',
   'service.namesTitle': 'Vos ordinateurs connectés peuvent voir les noms des autres',
   'service.names':
     "Pour que pi puisse répondre à « quelles machines ai-je ? », chaque ordinateur connecté peut demander à ce site web les noms de vos ordinateurs et s'ils sont en ligne. Il n'obtient rien d'autre à leur sujet et ne peut pas les utiliser. Tant que vous n'avez pas confirmé ceci, aucun nom n'est communiqué. Si vous ne voulez pas de cela pour un ordinateur, retirez d'abord cet ordinateur.",
