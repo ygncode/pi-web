@@ -335,7 +335,6 @@ export default {
   'terminal.restore': '缩小',
   'terminal.resize': '调整终端大小',
   'terminal.addToChat': '添加到聊天',
-  'terminal.selectFirst': '请先在终端中选择文本',
   'terminal.selectHint': '长按一个词即可选择文本。',
   'terminal.copy': '复制',
   'terminal.paste': '粘贴',

@@ -8680,8 +8680,10 @@
       max-height: calc(100% - 240px);
       display: flex;
       flex-direction: column;
-      background: var(--body-bg);
-      border-top: 1px solid var(--dim);
+      background: var(--sheet-bg);
+      border-top: 1px solid var(--sheet-line);
+      color: var(--text);
+      font: 13px/20px var(--font-interface);
     }
     .terminal-panel.maximized {
       position: absolute;
@@ -8715,13 +8717,12 @@
       display: flex;
       align-items: center;
       gap: 4px;
-      padding: 4px 8px;
-      background: var(--chrome-bg);
+      min-height: 40px;
+      padding: 0 10px 0 8px;
     }
     .terminal-tabs {
       display: flex;
       align-items: center;
-      gap: 4px;
       min-width: 0;
       overflow-x: auto;
       scrollbar-width: none;
@@ -8742,27 +8743,24 @@
       align-items: center;
       justify-content: center;
       height: 28px;
-      padding: 0 8px;
+      padding: 0 10px;
       background: transparent;
-      color: var(--text-soft);
+      color: var(--text-quiet);
       border: 0;
-      border-radius: 4px;
+      border-radius: 7px;
       font: inherit;
-      font-size: 12px;
       white-space: nowrap;
       cursor: pointer;
     }
     .terminal-icon-button { width: 28px; padding: 0; }
-    .terminal-tab.active {
-      background: var(--selectedBg);
-      color: var(--text);
-      font-weight: 600;
+    .terminal-tab.active { color: var(--text); font-weight: 600; }
+    :is(.terminal-panel, .terminal-sheet-body) button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
     }
     @media (hover: hover) and (pointer: fine) {
-      .terminal-tab:not(.active):hover,
-      .terminal-action:hover:not(:disabled),
-      .terminal-icon-button:hover:not(:disabled) {
-        background: var(--hover);
+      :is(.terminal-tab, .terminal-action, .terminal-icon-button):hover:not(:disabled) {
+        background: color-mix(in srgb, var(--text) 6%, transparent);
         color: var(--text);
       }
     }
@@ -8777,11 +8775,11 @@
       align-items: center;
       gap: 8px;
       min-height: 32px;
-      padding: 4px 16px;
-      background: var(--surface-2);
-      color: var(--text-soft);
+      padding: 4px 18px;
+      background: color-mix(in srgb, var(--text) 4%, var(--sheet-bg));
+      color: var(--text-quiet);
       font-size: 12px;
-      line-height: 1.5;
+      line-height: 1.6;
       overflow-wrap: anywhere;
     }
     .terminal-notice .terminal-action { color: var(--text); font-weight: 600; }
@@ -8795,6 +8793,8 @@
       min-height: 0;
       display: flex;
       flex-direction: column;
+      /* xterm.js has parts with a z-index, which would be above an open menu. */
+      isolation: isolate;
     }
     .terminal-body.covered { display: none; }
     /* Without padding: the number of rows is computed from this element. */
@@ -8802,11 +8802,12 @@
       flex: 1;
       min-width: 0;
       min-height: 0;
-      margin: 8px 4px 8px 16px;
+      margin: 4px 4px 8px 18px;
       overflow: auto;
     }
     .terminal-screen .xterm { height: 100%; }
-    .terminal-screen .xterm .xterm-viewport { background: transparent; }
+    /* xterm.js rounds the color of the sheet, which would show as a faint box. */
+    .terminal-screen .xterm :is(.xterm-viewport, .xterm-scrollable-element) { background: transparent !important; }
 
     .terminal-empty {
       flex: 1;
@@ -8817,63 +8818,86 @@
       gap: 12px;
       padding: 16px;
       text-align: center;
-      color: var(--text-soft);
-      font-size: 13px;
+      color: var(--text-quiet);
       overflow-wrap: anywhere;
     }
     .terminal-empty p { margin: 0; }
+    .terminal-start,
+    .terminal-key[aria-pressed="true"] { background: var(--accent); color: var(--body-bg); font-weight: 600; }
+    /* Black or white, whichever suits the accent, as for .diff-submit. */
+    @supports (color: oklch(from red clamp(0.16, (0.62 - l) * 999, 1) 0 0)) {
+      .terminal-start,
+      .terminal-key[aria-pressed="true"] { color: oklch(from var(--accent) clamp(0.16, (0.62 - l) * 999, 1) 0 0); }
+    }
     .terminal-start {
-      height: 36px;
-      padding: 0 16px;
-      background: var(--accent);
-      color: var(--body-bg);
+      min-height: 32px;
+      padding: 4px 16px;
       border: 0;
-      border-radius: 4px;
+      border-radius: 7px;
       font: inherit;
-      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
     }
 
-    .terminal-keys,
-    .terminal-text-actions {
+    .terminal-keys {
+      container-type: inline-size;
       flex-shrink: 0;
+      padding: 0 8px 8px;
+    }
+    .terminal-keys-row,
+    .terminal-text-actions {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 6px;
-      padding: 8px;
-      background: var(--chrome-bg);
-    }
-    .terminal-text-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .terminal-key {
-      height: 44px;
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
       padding: 0 4px;
+      border-radius: 14px;
+      background: color-mix(in srgb, var(--text) 7%, var(--sheet-bg));
+    }
+    .terminal-text-actions {
+      flex-shrink: 0;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      width: calc(100% - 16px);
+      margin-bottom: 8px;
+    }
+    /* In one row on phones from 360px. Below that a key would be too narrow. */
+    @container (min-width: 340px) {
+      .terminal-keys-row { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+    }
+    /* In two rows the arrows stay together: Copy ends the first row. */
+    @container (max-width: 339.98px) {
+      .terminal-key:nth-child(n + 5):nth-child(-n + 8) { order: 1; }
+      .terminal-key:nth-child(10) { order: 2; }
+    }
+    .terminal-key {
+      min-height: 44px;
+      padding: 0 2px;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: var(--input-bg);
-      color: var(--text);
+      background: transparent;
+      color: var(--text-quiet);
       border: 0;
-      border-radius: 6px;
+      border-radius: 10px;
       font: inherit;
-      font-size: 13px;
       line-height: 1.2;
       cursor: pointer;
       user-select: none;
       -webkit-user-select: none;
       touch-action: manipulation;
     }
-    .terminal-key:active { background: var(--selectedBg); }
-    .terminal-key[aria-pressed="true"] {
-      background: var(--accent);
-      color: var(--body-bg);
-      font-weight: 600;
+    /* The finger can hit 44px, the color is a little smaller. */
+    .terminal-key[aria-pressed="true"] { border-block: 4px solid transparent; background-clip: padding-box; border-radius: 14px; }
+    .terminal-key:active:not(:disabled, [aria-pressed="true"]) {
+      background: color-mix(in srgb, var(--text) 10%, transparent);
+      color: var(--text);
     }
     .terminal-text {
       flex: 1;
       min-height: 0;
       margin: 0;
-      padding: 12px 16px;
+      padding: 12px 18px;
       overflow: auto;
       color: var(--text);
       font-family: var(--font-code);
@@ -8890,22 +8914,34 @@
       flex-direction: column;
       padding: 0 0 env(safe-area-inset-bottom);
       overflow: hidden;
-      background: var(--body-bg);
+      background: var(--sheet-bg);
+      color: var(--text);
+      font: 13px/20px var(--font-interface);
     }
     html.pi-keyboard-open .pi-sheet-panel.pi-sheet-mobile .pi-sheet-body.terminal-sheet-body {
       padding-bottom: 0;
     }
+    .terminal-sheet-body .terminal-bar {
+      min-height: calc(52px + env(safe-area-inset-top));
+      padding: env(safe-area-inset-top) 4px 0 8px;
+    }
     @media (pointer: coarse) {
       .terminal-tab,
-      .terminal-action { height: 44px; padding: 0 12px; font-size: 14px; }
+      .terminal-action { height: 44px; padding: 0 12px; font-size: 15px; }
       .terminal-icon-button { width: 44px; height: 44px; }
-      .terminal-bar { padding: 0 8px; }
-      .terminal-tab.active {
-        background: transparent;
-        box-shadow: inset 0 -2px 0 var(--accent);
-        border-radius: 0;
-      }
-      .terminal-start { height: 44px; }
+      .terminal-start { min-height: 44px; }
+    }
+    :is(.terminal-panel, .terminal-sheet-body):is(:lang(my), :lang(km), :lang(lo), :lang(th)) { line-height: 25px !important; }
+    /* An installed app that draws its own title bar: here the bar is that title bar. */
+    :root.wco .terminal-sheet-body .terminal-bar {
+      -webkit-app-region: drag;
+      app-region: drag;
+      padding-left: calc(env(titlebar-area-x, 0px) + 8px);
+      padding-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + 4px);
+    }
+    :root.wco .terminal-sheet-body .terminal-bar :is(button, .diff-menu) {
+      -webkit-app-region: no-drag;
+      app-region: no-drag;
     }
     @media (max-width: 900px) {
       #toggle-terminal-btn { display: none; }

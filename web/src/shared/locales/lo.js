@@ -337,7 +337,6 @@ export default {
   'terminal.restore': 'ນ້ອຍລົງ',
   'terminal.resize': 'ປັບຂະໜາດເທີມິນັນ',
   'terminal.addToChat': 'ເພີ່ມໃສ່ແຊັດ',
-  'terminal.selectFirst': 'ເລືອກຂໍ້ຄວາມໃນເທີມິນັນກ່ອນ',
   'terminal.selectHint': 'ກົດຄ້າງໃສ່ຄຳໃດໜຶ່ງເພື່ອເລືອກຂໍ້ຄວາມ.',
   'terminal.copy': 'ສຳເນົາ',
   'terminal.paste': 'ວາງ',

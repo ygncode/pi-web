@@ -340,7 +340,6 @@ export default {
   'terminal.restore': 'តូចជាងមុន',
   'terminal.resize': 'ប្ដូរទំហំស្ថានីយ',
   'terminal.addToChat': 'បន្ថែមទៅការជជែក',
-  'terminal.selectFirst': 'សូមជ្រើសរើសអត្ថបទនៅក្នុងស្ថានីយជាមុនសិន',
   'terminal.selectHint': 'ចុចលើពាក្យមួយឱ្យជាប់ ដើម្បីជ្រើសរើសអត្ថបទ។',
   'terminal.copy': 'ចម្លង',
   'terminal.paste': 'បិទភ្ជាប់',

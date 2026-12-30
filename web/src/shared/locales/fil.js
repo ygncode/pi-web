@@ -345,7 +345,6 @@ export default {
   'terminal.restore': 'Mas maliit',
   'terminal.resize': 'Baguhin ang laki ng terminal',
   'terminal.addToChat': 'Idagdag sa chat',
-  'terminal.selectFirst': 'Pumili muna ng text sa terminal',
   'terminal.selectHint': 'Pindutin nang matagal ang isang salita para pumili ng text.',
   'terminal.copy': 'Kopyahin',
   'terminal.paste': 'I-paste',
