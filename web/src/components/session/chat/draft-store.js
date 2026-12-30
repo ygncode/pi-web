@@ -21,8 +21,8 @@ import {
 const SAVE_DELAY_MS = 300;
 // How long a window that is just closing or reloading may take to let go.
 const WINDOW_GONE_TIMEOUT_MS = 5000;
-// How long a message waits for its draft to be saved. Usually that takes some ms.
-const SAVED_TIMEOUT_MS = 1000;
+// How long a send waits, see sendInTurn(). Usually it is some ms.
+const MAX_WAIT_MS = 1000;
 // The server takes no larger message.
 const MAX_IMAGE_BYTES = 32 * 1024 * 1024;
 
@@ -71,6 +71,8 @@ function recordOf(owner) {
       timer: 0,
       reading: null,
       saving: null,
+      earlierSends: null,
+      waitingSends: new Set(),
       isStored: false,
       storedFiles: [],
       sends: new Set(),
@@ -344,20 +346,58 @@ export function startSend(owner, draft, sent) {
 }
 
 /**
- * Wait for this between startSend() and the request. Browsers save one change after
- * the other, so on a slow disk the message could arrive while the device still has its
- * text as unsent. If the app died then, the text would come back without a warning.
- * After a second the message goes out all the same.
+ * Makes the request of a send, after startSend(), and returns its result.
+ *
+ * It first waits until the device knows of the send. Browsers save one change after the
+ * other, so on a slow disk the message could arrive while the device still has its text
+ * as unsent. If the app died then, the text would come back without a warning.
+ *
+ * It also waits for the answer to the sends before it: they may have waited for the same
+ * save, and would now leave at once and arrive in any order. Neither wait is longer than
+ * a second.
+ *
+ * holdBackSends() ends the wait: this then throws an error with `isHeldBack`, and the
+ * request is never made. Not so with `staysOnStop`.
  */
-export async function whenSaved(owner) {
-  // startSend() saves later in its task.
-  await Promise.resolve();
+export async function sendInTurn(owner, request, { staysOnStop = false } = {}) {
+  const record = recordOf(owner);
+  const { earlierSends } = record;
+  let finish;
+  const finished = new Promise((resolve) => (finish = resolve));
+  record.earlierSends = Promise.all([earlierSends, finished]);
+  let holdBack;
+  const heldBack = new Promise((resolve, reject) => {
+    holdBack = () => reject(Object.assign(new Error('held back'), { isHeldBack: true }));
+  });
+  if (!staysOnStop) record.waitingSends.add(holdBack);
+  const waitForTurn = async () => {
+    // startSend() saves later in its task.
+    await Promise.resolve();
+    await atMost(MAX_WAIT_MS, record.saving);
+    await atMost(MAX_WAIT_MS, earlierSends);
+  };
+  try {
+    await Promise.race([waitForTurn(), heldBack]);
+    record.waitingSends.delete(holdBack);
+    return await request();
+  } finally {
+    record.waitingSends.delete(holdBack);
+    finish();
+  }
+}
+
+async function atMost(ms, promise) {
   let timer;
   const tooLate = new Promise((resolve) => {
-    timer = setTimeout(resolve, SAVED_TIMEOUT_MS);
+    timer = setTimeout(resolve, ms);
   });
-  await Promise.race([recordOf(owner).saving, tooLate]);
+  await Promise.race([promise, tooLate]);
   clearTimeout(timer);
+}
+
+/** For Stop: what has not left yet does not leave. */
+export function holdBackSends(owner) {
+  for (const holdBack of recordOf(owner).waitingSends) holdBack();
 }
 
 /** For deleted sessions, with their btw chats. */

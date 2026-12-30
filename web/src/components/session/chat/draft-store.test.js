@@ -351,7 +351,7 @@ describe('a message on a slow disk', () => {
     store.startSend(owner, { text: 'hello' }, { message: 'hello' });
     composer.type('');
     const goesOut = vi.fn();
-    void store.whenSaved(owner).then(goesOut);
+    void store.sendInTurn(owner, goesOut);
     return goesOut;
   }
 
@@ -374,7 +374,7 @@ describe('a message on a slow disk', () => {
     composer.files = [file('a.png')];
     composer.type('');
     composer.files = [];
-    await expect(store.whenSaved(owner)).resolves.toBeUndefined();
+    await expect(store.sendInTurn(owner, () => 'sent')).resolves.toBe('sent');
     await settle();
     expect(storedTexts()).toEqual([]);
   });
@@ -387,6 +387,71 @@ describe('a message on a slow disk', () => {
     expect(goesOut).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(1);
     expect(goesOut).toHaveBeenCalled();
+  });
+});
+
+describe('sends one after the other', () => {
+  const answerable = () => {
+    let answer;
+    const answered = new Promise((resolve) => (answer = resolve));
+    return { request: vi.fn(() => answered), answer };
+  };
+
+  it('leave in order, each after the answer to the one before', async () => {
+    const store = await openWindow();
+    const [one, two, three] = [answerable(), answerable(), answerable()];
+    const results = [one, two, three].map(({ request }) => store.sendInTurn(owner, request));
+    const other = answerable();
+    void store.sendInTurn({ machineId: '', sessionId: 'two' }, other.request);
+    await settle();
+    expect(other.request).toHaveBeenCalled();
+    expect(one.request).toHaveBeenCalled();
+    expect(two.request).not.toHaveBeenCalled();
+    one.answer('first');
+    await settle();
+    expect(two.request).toHaveBeenCalled();
+    expect(three.request).not.toHaveBeenCalled();
+    two.answer('second');
+    three.answer('third');
+    expect(await Promise.all(results)).toEqual(['first', 'second', 'third']);
+  });
+
+  it('do not wait longer than a second for an answer, and go on after a failure', async () => {
+    const store = await openWindow();
+    const failed = store.sendInTurn(owner, () => Promise.reject(new Error('lost')));
+    const next = answerable();
+    void store.sendInTurn(owner, next.request);
+    await expect(failed).rejects.toThrow('lost');
+    await settle();
+    expect(next.request).toHaveBeenCalled();
+
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const last = answerable();
+    void store.sendInTurn(owner, last.request);
+    await vi.advanceTimersByTimeAsync(999);
+    expect(last.request).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(last.request).toHaveBeenCalled();
+  });
+
+  it('are held back by Stop while they wait, except those for the queue', async () => {
+    const store = await openWindow();
+    const [left, held, queued] = [answerable(), answerable(), answerable()];
+    const leftResult = store.sendInTurn(owner, left.request);
+    const heldResult = store.sendInTurn(owner, held.request);
+    const outcome = expect(heldResult).rejects.toMatchObject({ isHeldBack: true });
+    void store.sendInTurn(owner, queued.request, { staysOnStop: true });
+    await settle();
+    store.holdBackSends(owner);
+    await outcome;
+    await settle();
+    // Not in front of the one that has left.
+    expect(queued.request).not.toHaveBeenCalled();
+    left.answer('answered');
+    expect(await leftResult).toBe('answered');
+    await settle();
+    expect(queued.request).toHaveBeenCalled();
+    expect(held.request).not.toHaveBeenCalled();
   });
 });
 
