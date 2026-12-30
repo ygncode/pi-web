@@ -8,6 +8,7 @@
   import { t } from '../../shared/i18n.js';
   import { apiUrl } from '../../shared/machine.js';
   import { viewMachine } from '../../shared/view-machine.svelte.js';
+  import { isServiceMode } from '../../shared/line-events.js';
   import { icon, X, Square, Send } from '../../shared/icons.js';
   import {
     enableBtwDrag,
@@ -217,7 +218,9 @@
       .catch(() => {});
   }
   function startStatusPolling() {
-    if (statusTimer) return;
+    // On the website the status comes with the session's reload events; a
+    // timer would wake the machine's line every 1.5 s.
+    if (statusTimer || isServiceMode()) return;
     statusTimer = window.setInterval(() => refreshStatus(), STATUS_POLL_MS);
   }
   function stopStatusPolling() {
