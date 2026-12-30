@@ -308,6 +308,11 @@ pause/resume, and per-row delete / send-now / edit actions.
   and never sent. A copy goes when pi has written its message. When pi or pi-web ended
   first, `settleCopies` compares it with the session file: the message shows as stopped,
   with the warning when pi may have used it under another text.
+- **Who may settle a copy.** Only the pi-web that sent the message, or another one once that
+  pi-web and all its pis have ended (`internal/ownerlock`): each pi-web locks a file in
+  `pi-web/owners/`, its pis inherit it, and the system releases it with the last of them.
+  Until then another pi-web shows the message with the warning. On Windows pis cannot hold
+  the lock, so there the warning stays.
 - A page that opens also shows the messages pi holds already (`waiting` in
   `GET /api/chat/queue`). A
   message that pi never got, because it did not start, goes to the queue marked as

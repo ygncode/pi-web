@@ -177,6 +177,29 @@ test("a second pi-web on the same folder leaves the messages of the first alone"
   await expect.poll(() => queueOf(page)).toEqual([]);
 });
 
+test("a message is not offered as unsent while a pi of the ended pi-web still runs", async ({
+  page,
+}, testInfo) => {
+  const env = { STUB_PI_OUTLIVES: "4000" };
+  const slow = await startServer(`steer-outlives-${testInfo.testId}`, { env });
+  await stopServerAndWait(server);
+  server = slow;
+  const { entries } = buildSession({ cwd: realWorkingDir() });
+  id = writeIdleSession(server.sessionsDir, uniqueSessionName(testInfo, "outlives"), entries);
+  await startResponse(page);
+  expect((await chat(page, id, TEXT)).status()).toBe(202);
+  const gone = new Promise((resolve) => server.child.once("exit", resolve));
+  server.child.kill("SIGKILL");
+  await gone;
+  await startAgain();
+  await page.goto(`${server.baseURL}/session?id=${encodeURIComponent(id)}`);
+  const row = page.locator(".pi-queue-item").filter({ hasText: TEXT });
+  await expect(row.locator(".pi-queue-item-warning")).toBeVisible();
+  await expect(row.locator(".pi-queue-item-warning")).toHaveCount(0, { timeout: 15000 });
+  await expect(row).toContainText("Stopped");
+  expect(timesInFile(TEXT)).toBe(0);
+});
+
 test("a reload shows a message that waits in pi, until pi uses it", async ({ page }) => {
   await startResponse(page);
   expect((await chat(page, id, TEXT)).status()).toBe(202);

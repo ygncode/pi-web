@@ -877,7 +877,9 @@ rl.on("line", (line) => {
   }
   if (cmd && cmd.id) handle(cmd);
 });
+// STUB_PI_OUTLIVES is how many ms this pi still runs after its pi-web has ended, like one
+// with an extension that is slow to shut down.
 rl.on("close", () => {
   bashChild?.stop();
-  process.exit(0);
+  setTimeout(() => process.exit(0), Number(process.env.STUB_PI_OUTLIVES ?? 0));
 });
