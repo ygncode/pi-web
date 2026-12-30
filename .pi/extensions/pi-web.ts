@@ -253,6 +253,60 @@ function windowsLauncher(): string {
   return join(homedir(), ".config", "pi-web", "pi-web-start.vbs");
 }
 
+// The services that may run pi-web: of its own installer, and of the setup command of
+// the piremotecontrol website. See serviceNames in internal/app/service_status.go.
+const SERVICES: Partial<Record<NodeJS.Platform, string[]>> = {
+  linux: ["pi-web.service", "pi-remote-control.service"],
+  darwin: ["com.pi-web", "com.piremotecontrol.pi-web"],
+};
+
+function launchAgent(label: string): string {
+  return join(homedir(), "Library", "LaunchAgents", `${label}.plist`);
+}
+
+// The process that serves this agent folder, or 0.
+function runningPid(): number {
+  try {
+    const { pid } = JSON.parse(readFileSync(`${agentDir()}/pi-web/pi-web-state.json`, "utf-8"));
+    process.kill(pid, 0);
+    return pid;
+  } catch {
+    return 0;
+  }
+}
+
+/** The service to start, stop or restart: the one that runs pi-web, else the one there is. */
+async function piWebService(pi: ExtensionAPI): Promise<string> {
+  const names = SERVICES[process.platform];
+  if (!names) {
+    throw new Error("only macOS launchd and Linux systemd user services are supported");
+  }
+  const services = await Promise.all(
+    names.map(async (name) => {
+      if (process.platform === "darwin") {
+        const { stdout } = await pi.exec("launchctl", ["list", name]);
+        const pid = Number(/"PID" = (\d+);/.exec(stdout)?.[1] ?? 0);
+        return { name, pid, exists: existsSync(launchAgent(name)) };
+      }
+      const { stdout } = await pi.exec("systemctl", ["--user", "show", name, "--property=MainPID,LoadState"]);
+      const pid = Number(/^MainPID=(\d+)$/m.exec(stdout)?.[1] ?? 0);
+      return { name, pid, exists: /^LoadState=loaded$/m.test(stdout) };
+    }),
+  );
+  const [own, website] = services;
+  const pid = runningPid();
+  if (pid) {
+    const service = services.find((candidate) => candidate.pid === pid);
+    if (service) return service.name;
+    const other = services.find((candidate) => candidate.pid);
+    if (other) {
+      throw new Error(`${other.name} runs another pi-web; use the way this one was started`);
+    }
+  }
+  const usesWebsite = website.exists && (!own.exists || (website.pid && !own.pid));
+  return usesWebsite ? website.name : own.name;
+}
+
 // startPiWeb must only ever *start* the service. It used to run
 // `launchctl kickstart -k`, which SIGTERMs a running instance (pi-web exits 0
 // on SIGTERM). This function is reached from the opportunistic load-time check
@@ -275,26 +329,20 @@ async function startPiWeb(
     return;
   }
 
+  const service = await piWebService(pi);
   if (process.platform === "darwin") {
     await pi.exec("sh", [
       "-lc",
-      `plist="$HOME/Library/LaunchAgents/com.pi-web.plist"; if [ ! -f "$plist" ]; then exit 127; fi; ` +
+      `plist="$HOME/Library/LaunchAgents/${service}.plist"; if [ ! -f "$plist" ]; then exit 127; fi; ` +
         `launchctl bootstrap "gui/$(id -u)" "$plist" 2>/dev/null || launchctl load "$plist" 2>/dev/null || true; ` +
         // Something already bound to the port is not "not running"; leave it alone.
         `if nc -z '${host}' '${port}' 2>/dev/null; then exit 0; fi; ` +
-        `launchctl start com.pi-web 2>/dev/null || true`,
+        `launchctl start ${service} 2>/dev/null || true`,
     ]);
     return;
   }
 
-  if (process.platform === "linux") {
-    await pi.exec("systemctl", ["--user", "start", "pi-web.service"]);
-    return;
-  }
-
-  throw new Error(
-    "auto-start is only supported on macOS launchd, Linux systemd user services, or the Windows launcher",
-  );
+  await pi.exec("systemctl", ["--user", "start", service]);
 }
 
 async function stopPiWeb(pi: ExtensionAPI): Promise<void> {
@@ -305,22 +353,16 @@ async function stopPiWeb(pi: ExtensionAPI): Promise<void> {
     return;
   }
 
+  const service = await piWebService(pi);
   if (process.platform === "darwin") {
     await pi.exec("sh", [
       "-lc",
-      `launchctl bootout "gui/$(id -u)/com.pi-web" 2>/dev/null || launchctl stop com.pi-web 2>/dev/null || true`,
+      `launchctl bootout "gui/$(id -u)/${service}" 2>/dev/null || launchctl stop ${service} 2>/dev/null || true`,
     ]);
     return;
   }
 
-  if (process.platform === "linux") {
-    await pi.exec("systemctl", ["--user", "stop", "pi-web.service"]);
-    return;
-  }
-
-  throw new Error(
-    "stop is only supported on macOS launchd or Linux systemd user services",
-  );
+  await pi.exec("systemctl", ["--user", "stop", service]);
 }
 
 // pi-web reads ~/.config/pi-web/env itself. On macOS this only removes copies
@@ -332,10 +374,12 @@ async function restartPiWeb(pi: ExtensionAPI): Promise<void> {
     return;
   }
 
+  const service = await piWebService(pi);
   if (process.platform === "darwin") {
     await pi.exec("sh", [
       "-lc",
-      `plist="$HOME/Library/LaunchAgents/com.pi-web.plist"
+      `label=${service}
+plist="$HOME/Library/LaunchAgents/$label.plist"
 if [ ! -f "$plist" ]; then exit 127; fi
 /usr/libexec/PlistBuddy -c "Delete :EnvironmentVariables:PI_WEB_HEADLESS" "$plist" 2>/dev/null || true
 if grep -q '^PI_WEB_TOKEN=.' "$HOME/.config/pi-web/env" 2>/dev/null; then
@@ -344,19 +388,12 @@ if grep -q '^PI_WEB_TOKEN=.' "$HOME/.config/pi-web/env" 2>/dev/null; then
 fi
 launchctl bootout "gui/$(id -u)" "$plist" 2>/dev/null || launchctl unload "$plist" 2>/dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$plist" 2>/dev/null || launchctl load "$plist"
-launchctl kickstart -k "gui/$(id -u)/com.pi-web" 2>/dev/null || launchctl start com.pi-web`,
+launchctl kickstart -k "gui/$(id -u)/$label" 2>/dev/null || launchctl start "$label"`,
     ]);
     return;
   }
 
-  if (process.platform === "linux") {
-    await pi.exec("systemctl", ["--user", "restart", "pi-web.service"]);
-    return;
-  }
-
-  throw new Error(
-    "restart is only supported on macOS launchd or Linux systemd user services",
-  );
+  await pi.exec("systemctl", ["--user", "restart", service]);
 }
 
 async function ensurePiWebRunning(

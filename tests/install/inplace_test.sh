@@ -393,7 +393,95 @@ run_umask_case() {
   rm -rf "$workdir"
 }
 
+# The setup command of the piremotecontrol website makes a service of its own.
+# An update restarts that one and does not make a second.
+run_website_service_case() {
+  local os="$1" own="$2" name="website's service, $1, $2"
+  local workdir shimdir units website file
+  workdir="$(mktemp -d)"
+  shimdir="$workdir/shim"
+  mkdir -p "$shimdir" "$workdir/bin" "$workdir/running"
+  program_download_shim > "$shimdir/curl"
+  printf '#!/bin/sh\nexit 0\n' > "$shimdir/pkill"
+  [[ "$os" == Linux ]] || printf '#!/bin/sh\n[ "$1" = -m ] && echo arm64 || echo Darwin\n' > "$shimdir/uname"
+  # Both keep which services run, and note what is asked of them.
+  cat > "$shimdir/systemctl" <<SHIM
+#!/bin/sh
+for unit; do :; done
+[ "\$2" = is-active ] || echo "\$2 \$unit" >> "$workdir/calls.log"
+case "\$2" in
+  is-active) [ -f "$workdir/running/\$unit" ] ;;
+  stop) rm -f "$workdir/running/\$unit" ;;
+  start|restart) touch "$workdir/running/\$unit" ;;
+esac
+SHIM
+  cat > "$shimdir/launchctl" <<SHIM
+#!/bin/sh
+for last; do :; done
+label="\$(basename "\$last" .plist)"
+[ "\$1" = list ] || echo "\$1 \$label" >> "$workdir/calls.log"
+case "\$1" in
+  bootout|unload) rm "$workdir/running/\$label" ;;
+  bootstrap|load) touch "$workdir/running/\$label" ;;
+  *) [ -f "$workdir/running/\$label" ] && printf '{\n\t"PID" = %s;\n};\n' "\$(cat "$workdir/running/\$label")" ;;
+esac
+SHIM
+  printf '#!/bin/sh\necho v0.0.0\n' > "$workdir/bin/pi-web"
+  chmod +x "$shimdir"/* "$workdir/bin/pi-web"
+  if [[ "$os" == Linux ]]; then
+    units="$workdir/.config/systemd/user" website=pi-remote-control.service file=pi-web.service
+    mkdir -p "$units"
+    printf '[Service]\nExecStart="%s"\n' "$workdir/bin/pi-web" > "$units/$website"
+    website_name="$website" own_name="$file"
+  else
+    units="$workdir/Library/LaunchAgents" website=com.piremotecontrol.pi-web.plist file=com.pi-web.plist
+    mkdir -p "$units"
+    printf '<plist><array><string>%s</string></array></plist>\n' "$workdir/bin/pi-web" > "$units/$website"
+    website_name="${website%.plist}" own_name="${file%.plist}"
+  fi
+  case "$own" in
+    "alone") touch "$workdir/running/$website_name" ;;
+    "a second one does not run") touch "$workdir/running/$website_name" "$units/$file" ;;
+    # launchd starts it again and again, because the port is taken.
+    "a second one fails all the time")
+      touch "$units/$file"
+      echo 11 > "$workdir/running/$website_name"
+      echo 22 > "$workdir/running/$own_name"
+      mkdir -p "$workdir/.pi/agent/pi-web"
+      echo '{"pid": 11}' > "$workdir/.pi/agent/pi-web/pi-web-state.json" ;;
+    "pi-web's own runs") touch "$workdir/running/$own_name" "$units/$file" ;;
+    "for another program") sed -i "s|$workdir/bin/pi-web|/elsewhere/pi-web|" "$units/$website"; touch "$workdir/running/$website_name" ;;
+  esac
+  cp "$units/$website" "$workdir/before"
+
+  env -i "HOME=$workdir" "PI_WEB_INSTALL_DIR=$workdir/bin" "PATH=$shimdir:/usr/bin:/bin" \
+    npm_package_name=@ygncode/pi-web npm_package_version=1.2.3 \
+    bash "$INSTALL_SH" </dev/null > "$workdir/out.log" 2>&1 || fail "[$name] install.sh failed:"$'\n'"$(cat "$workdir/out.log")"
+  [[ "$("$workdir/bin/pi-web")" == v1.2.3 ]] || fail "[$name] the program was not replaced"
+  cmp -s "$units/$website" "$workdir/before" || fail "[$name] the website's service was changed"
+
+  local expected other
+  case "$own" in
+    "alone" | "a second one"*) expected="$website_name" other="$own_name" ;;
+    *) expected="$own_name" other="$website_name" ;;
+  esac
+  [[ -f "$workdir/running/$expected" ]] || fail "[$name] $expected does not run:"$'\n'"$(cat "$workdir/calls.log")"
+  grep -Eq "^(stop|bootout|unload) $expected\$" "$workdir/calls.log" || fail "[$name] $expected was not restarted"
+  ! grep -q " $other\$" "$workdir/calls.log" || fail "[$name] $other was touched:"$'\n'"$(cat "$workdir/calls.log")"
+  [[ "$own" != alone || ! -e "$units/$file" ]] || fail "[$name] a second service was made"
+
+  echo "ok: $name"
+  rm -rf "$workdir"
+}
+
 run_failed_download_case
+for os in Linux Darwin; do
+  run_website_service_case "$os" alone
+  run_website_service_case "$os" "a second one does not run"
+  run_website_service_case "$os" "pi-web's own runs"
+done
+run_website_service_case Darwin "a second one fails all the time"
+run_website_service_case Linux "for another program"
 run_umask_case "first install"
 run_umask_case update
 if [[ "$(id -u)" -ne 0 ]]; then

@@ -244,6 +244,8 @@ The pi package holds the extension and an installer for the program (`install.sh
 
 The installer first copies the new program beside the old one, and only then stops pi-web and exchanges them. So with a full disk, or without write access, the old program stays and goes on running. Every error ends the installer with a status other than 0 and with the version that is installed. `install.ps1` stops pi-web first, but puts the old program back and starts it again.
 
+**Two services can run pi-web:** `pi-web.service` or `com.pi-web`, from its own installer, and `pi-remote-control.service` or `com.piremotecontrol.pi-web`, which the setup command of the [piremotecontrol website](../architecture/remote-control.md) makes when there is no pi-web yet. pi-web restarts the one whose main process it is (`serviceOf` in `internal/app/service_status.go`), and `/pi-web start`, `stop` and `restart` use the one that runs this agent folder's pi-web, else the one there is (`piWebService` in the extension). `install.sh` keeps the website's service if it starts the same program, and makes no second one (`choose_service`). A service that runs another pi-web is left alone.
+
 On macOS the installer unloads the service `com.pi-web` before it replaces the program. launchd then no longer knows it, so the installer waits until the service is gone, for up to 30 seconds, and loads it again when it ends, also after an error. If pi-web ran before and cannot be loaded, the installer fails and names the command that starts it.
 
 **The installers check the program before they stop or replace anything** (`check_download`, `Assert-Download`). On a wrong or missing checksum they fail and the old program stays.
