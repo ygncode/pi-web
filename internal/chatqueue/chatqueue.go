@@ -65,6 +65,13 @@ const StoppedTableDDL = `CREATE TABLE IF NOT EXISTS chat_queue_stopped (
 	PRIMARY KEY (session_id, position)
 )`
 
+// UnsureTableDDL creates the table that marks the items of HoldUnsure.
+const UnsureTableDDL = `CREATE TABLE IF NOT EXISTS chat_queue_unsure (
+	session_id TEXT NOT NULL,
+	position   INTEGER NOT NULL,
+	PRIMARY KEY (session_id, position)
+)`
+
 // StateTableDDL creates the per-session settings table. `next_position` holds
 // the next monotonic position for this session: positions are never reused even
 // after an item is removed, so any client-side identifier stays stable.
@@ -85,6 +92,8 @@ type Item struct {
 	CreatedAt   time.Time `json:"createdAt"`
 	// Stopped: a stop took it back from pi, see HoldStopped. Only in listings.
 	Stopped bool `json:"stopped,omitempty"`
+	// Unsure: stopped, but pi may still have it, see HoldUnsure. Only in listings.
+	Unsure bool `json:"unsure,omitempty"`
 	// Images is filled only when an item is taken off the queue (PopHead /
 	// Take); listings carry just ImageCount so image data never rides along.
 	Images []chat.Image `json:"-"`
@@ -129,7 +138,9 @@ func (s *Store) List(sessionID string) (Snapshot, error) {
 		        (SELECT COUNT(*) FROM chat_queue_images i
 		         WHERE i.session_id = q.session_id AND i.position = q.position),
 		        EXISTS (SELECT 1 FROM chat_queue_stopped t
-		                WHERE t.session_id = q.session_id AND t.position = q.position)
+		                WHERE t.session_id = q.session_id AND t.position = q.position),
+		        EXISTS (SELECT 1 FROM chat_queue_unsure u
+		                WHERE u.session_id = q.session_id AND u.position = q.position)
 		 FROM chat_queue_items q WHERE q.session_id = ? ORDER BY q.position ASC`,
 		sessionID,
 	)
@@ -141,7 +152,7 @@ func (s *Store) List(sessionID string) (Snapshot, error) {
 	for rows.Next() {
 		var item Item
 		item.SessionID = sessionID
-		if err := rows.Scan(&item.Position, &item.Message, &item.DisplayText, &item.CreatedAt, &item.ImageCount, &item.Stopped); err != nil {
+		if err := rows.Scan(&item.Position, &item.Message, &item.DisplayText, &item.CreatedAt, &item.ImageCount, &item.Stopped, &item.Unsure); err != nil {
 			return Snapshot{}, fmt.Errorf("scan item: %w", err)
 		}
 		items = append(items, item)
@@ -310,6 +321,12 @@ func deleteItem(tx *sql.Tx, sessionID string, position int64) error {
 	); err != nil {
 		return fmt.Errorf("delete stopped mark: %w", err)
 	}
+	if _, err := tx.Exec(
+		`DELETE FROM chat_queue_unsure WHERE session_id = ? AND position = ?`,
+		sessionID, position,
+	); err != nil {
+		return fmt.Errorf("delete unsure mark: %w", err)
+	}
 	return nil
 }
 
@@ -416,6 +433,25 @@ func (s *Store) Restore(item Item) error {
 // nobody asked to send them again: PopHead skips them. The size limit does not apply:
 // nobody else has them.
 func (s *Store) HoldStopped(sessionID string, requests []chat.Request) ([]Item, error) {
+	return s.hold(sessionID, requests, false)
+}
+
+// HoldUnsure is HoldStopped for a message that pi may still have.
+func (s *Store) HoldUnsure(sessionID string, request chat.Request) (Item, error) {
+	items, err := s.hold(sessionID, []chat.Request{request}, true)
+	if err != nil {
+		return Item{}, err
+	}
+	return items[0], nil
+}
+
+// SettleUnsure says that pi does not have it any more.
+func (s *Store) SettleUnsure(sessionID string, position int64) error {
+	_, err := s.db.Exec(`DELETE FROM chat_queue_unsure WHERE session_id = ? AND position = ?`, sessionID, position)
+	return err
+}
+
+func (s *Store) hold(sessionID string, requests []chat.Request, unsure bool) ([]Item, error) {
 	if sessionID == "" {
 		return nil, errors.New("sessionID is required")
 	}
@@ -435,7 +471,14 @@ func (s *Store) HoldStopped(sessionID string, requests []chat.Request) ([]Item, 
 		); err != nil {
 			return nil, fmt.Errorf("mark as stopped: %w", err)
 		}
-		item.Stopped = true
+		if unsure {
+			if _, err := tx.Exec(
+				`INSERT INTO chat_queue_unsure (session_id, position) VALUES (?, ?)`, sessionID, item.Position,
+			); err != nil {
+				return nil, fmt.Errorf("mark as unsure: %w", err)
+			}
+		}
+		item.Stopped, item.Unsure = true, unsure
 		items = append(items, item)
 	}
 	if err := tx.Commit(); err != nil {
@@ -509,6 +552,9 @@ func (s *Store) Clear(sessionID string) error {
 	}
 	if _, err := tx.Exec(`DELETE FROM chat_queue_stopped WHERE session_id = ?`, sessionID); err != nil {
 		return fmt.Errorf("clear stopped marks: %w", err)
+	}
+	if _, err := tx.Exec(`DELETE FROM chat_queue_unsure WHERE session_id = ?`, sessionID); err != nil {
+		return fmt.Errorf("clear unsure marks: %w", err)
 	}
 	if _, err := tx.Exec(`DELETE FROM chat_queue_state WHERE session_id = ?`, sessionID); err != nil {
 		return fmt.Errorf("clear state: %w", err)

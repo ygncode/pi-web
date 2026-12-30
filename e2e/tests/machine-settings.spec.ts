@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Locator, Page, Request } from "@playwright/test";
+import { lowDensityInWebKit } from "../lib/density";
 import { hold } from "../lib/hold";
 import { test, expect } from "../lib/test";
 import {
@@ -25,7 +26,7 @@ import { launchServer, stopServerAndWait, type StartedServer } from "../lib/serv
 // again: each test changes one machine and compares everything the other stores.
 
 // On WebKit the service worker hides requests from page.route(), which hold() needs.
-test.use({ serviceWorkers: "block" });
+test.use({ serviceWorkers: "block", ...lowDensityInWebKit });
 
 type Machine = "hub" | "remote";
 

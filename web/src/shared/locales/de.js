@@ -1123,13 +1123,23 @@ export default {
   'service.waiting': 'Warten auf die Verbindung des Rechners…',
   'service.readScript': 'Zuerst das Skript lesen',
   'service.rename': '{name} umbenennen',
+  'service.terminalOn': 'Terminal: an. Zum Ausschalten führe dort aus:',
+  'service.terminalOff':
+    'Terminal: aus. Zum Einschalten prüfe {place} in pi-web auf diesem Rechner und führe dort aus:',
+  'service.terminalNotice':
+    'Diese Website kann dann auch ein Terminal dort öffnen: eine echte Shell mit den Rechten deines Benutzers. Keine Sitzung zeichnet sie auf, Grenzen, die in pi gesetzt sind, gelten nicht, und Passwörter, die du dort eingibst, laufen über diese Website. Zum Ausschalten führe den Befehl unten dort aus. Ist bereits diese oder eine neuere Version von pi-web installiert, funktioniert das auch schon vor dem Verbinden. Ist pi-web nicht in diesem Ordner, verwende seinen eigenen Pfad; der Einrichtungsbefehl gibt ihn aus.',
+  'service.terminalNewTitle': 'Diese Website kann ein Terminal auf {names} öffnen',
+  'service.terminalNew':
+    'Dort ist es eine echte Shell mit den Rechten deines Benutzers. Keine Sitzung zeichnet sie auf, Grenzen, die in pi gesetzt sind, gelten nicht, und Passwörter, die du dort eingibst, laufen über diese Website. Wenn du das nicht möchtest, führe den Befehl unten dort aus. Ist pi-web nicht in diesem Ordner, zeigt sein Protokoll dort den ganzen Befehl.',
   'service.limitReached':
     'Dieses Konto hat seine aktive Zeit für diesen Monat aufgebraucht. Antworten erscheinen jetzt erst, wenn sie fertig sind, nicht Wort für Wort. Senden, Lesen und Stoppen funktionieren weiterhin.',
   'service.pagesFull':
     'Dieser Rechner ist in zu vielen Tabs oder auf zu vielen Geräten geöffnet. Diese Seite wird nicht mehr aktualisiert; lade sie neu, um ihn hier zu verwenden.',
   'service.confirmRemove': '{name} entfernen?',
   'service.confirmRemoveMessage':
-    'Die Verbindung wird sofort getrennt und der Schlüssel funktioniert nicht mehr. Die Sitzungen bleiben auf dem Rechner. Um ihn hier wieder zu verwenden, füge ihn erneut hinzu.',
+    'Die Verbindung wird sofort getrennt, und von dieser Website aus geöffnete Terminals werden beendet. pi-web, deine Sitzungen, Zeitpläne und laufende Arbeiten bleiben auf {name} und laufen dort weiter. Um den Rechner hier wieder zu verwenden, füge ihn erneut hinzu.',
+  'service.uninstallHint':
+    'Um auch das zu entfernen, was der Einrichtungsbefehl installiert hat, führe dies auf {name} aus. Es stoppt pi-web dort, falls der Befehl es installiert hat.',
   'machines.intro':
     'Nutze die pi-Sitzungen auf deinen anderen Rechnern von hier aus. Auf jedem müssen pi und pi-web installiert sein, und alle müssen sich im selben Tailnet befinden.',
   'machines.securityNote':

@@ -61,11 +61,13 @@ A pi-web can also be used from the piremotecontrol website, through one connecti
 ```bash
 pi-web remote status                    # which website may use this computer
 pi-web remote connect --code-stdin      # asks for the code; what the website's setup command runs
+pi-web remote terminal on|off           # let the website open a terminal here; on unless turned off
 pi-web remote disconnect                # forget the website here
 ```
 
 - Connect or disconnect only when the user asked for it: whoever can use the website account can then use chat, shell commands, schedules and files here, with the user's rights. It is not a sandbox; say so before connecting. The key is in `~/.pi/agent/pi-web/remote.json` (mode 0600); never read or print it.
-- The running pi-web notices `connect` and `disconnect` within seconds; no restart. Removing the machine on the website disconnects it at once and deletes the key here. The other way round the website still lists the machine until it is removed there; uninstalling pi-web deletes the key too. Disconnecting does not stop work that is already running, such as an answer, a shell command or a schedule.
+- A connected website can also open a terminal here: a real shell with the user's rights. No session records it, limits set inside pi do not apply, and passwords typed into it pass through the website. Say so before connecting, and that `pi-web remote terminal off` turns it off, also before the first connection. `off` ends the terminals the website opened and holds until the user wants it on; never run `on` unless the user asked for exactly that.
+- The running pi-web notices `connect` and `disconnect` within seconds; no restart. Removing the machine on the website disconnects it at once and deletes the key here. The other way round the website still lists the machine until it is removed there; uninstalling pi-web deletes the key too. Disconnecting does not stop work that is already running, such as an answer, a shell command or a schedule. It ends terminals that the website opened.
 - On the website, theme, language and fonts are settings of the account, not of this computer; `pi-web-ctl settings` and `theme` here change only this pi-web.
 
 ## Sessions

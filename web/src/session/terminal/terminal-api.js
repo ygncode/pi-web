@@ -1,3 +1,5 @@
+import { apiUrl } from '../../shared/machine.js';
+
 async function request(url, init, fetchImpl) {
   const response = await fetchImpl(url, {
     ...init,
@@ -11,22 +13,26 @@ async function request(url, init, fetchImpl) {
 }
 
 /** Resolves to every running terminal: [{ id, number, dir, started }]. */
-export async function listTerminals({ fetchImpl = fetch } = {}) {
-  return (await request('/api/terminals', {}, fetchImpl)).terminals;
+export async function listTerminals({ machineId = '', fetchImpl = fetch } = {}) {
+  return (await request(apiUrl('/api/terminals', machineId), {}, fetchImpl)).terminals;
 }
 
-export function startTerminal({ sessionId, cols, rows }, { fetchImpl = fetch } = {}) {
+export function startTerminal(
+  { sessionId, cols, rows },
+  { machineId = '', fetchImpl = fetch } = {},
+) {
   return request(
-    '/api/terminals',
+    apiUrl('/api/terminals', machineId),
     { method: 'POST', body: JSON.stringify({ sessionId, cols, rows }) },
     fetchImpl,
   );
 }
 
 /** A terminal that is already gone counts as ended. */
-export async function endTerminal(id, { fetchImpl = fetch } = {}) {
+export async function endTerminal(id, { machineId = '', fetchImpl = fetch } = {}) {
   try {
-    await request(`/api/terminals?id=${encodeURIComponent(id)}`, { method: 'DELETE' }, fetchImpl);
+    const url = apiUrl(`/api/terminals?id=${encodeURIComponent(id)}`, machineId);
+    await request(url, { method: 'DELETE' }, fetchImpl);
   } catch (err) {
     if (err.code !== 'unknown') throw err;
   }

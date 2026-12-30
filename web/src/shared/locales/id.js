@@ -1106,13 +1106,23 @@ export default {
   'service.waiting': 'Menunggu mesin terhubung…',
   'service.readScript': 'Baca skripnya terlebih dahulu',
   'service.rename': 'Ganti nama {name}',
+  'service.terminalOn': 'Terminal: aktif. Untuk mematikannya, jalankan di sana:',
+  'service.terminalOff':
+    'Terminal: nonaktif. Untuk mengaktifkannya, periksa {place} di pi-web pada mesin tersebut, lalu jalankan di sana:',
+  'service.terminalNotice':
+    'Situs web ini kemudian juga dapat membuka terminal di sana: shell asli dengan hak akses pengguna Anda. Tidak ada sesi yang mencatatnya, batasan yang diatur di dalam pi tidak berlaku, dan kata sandi yang Anda ketik di dalamnya melewati situs web ini. Untuk mematikannya, jalankan perintah di bawah ini di sana. Jika versi pi-web ini atau yang lebih baru sudah terpasang, itu juga berfungsi sebelum terhubung. Jika pi-web tidak ada di folder tersebut, gunakan jalur miliknya; perintah penyiapan akan menampilkannya.',
+  'service.terminalNewTitle': 'Situs web ini dapat membuka terminal di {names}',
+  'service.terminalNew':
+    'Ini adalah shell asli dengan hak akses pengguna Anda di sana. Tidak ada sesi yang mencatatnya, batasan yang diatur di dalam pi tidak berlaku, dan kata sandi yang Anda ketik di dalamnya melewati situs web ini. Jika Anda tidak menginginkannya, jalankan perintah di bawah ini di sana. Jika pi-web tidak ada di folder itu, log-nya di sana menampilkan seluruh perintah.',
   'service.limitReached':
     'Akun ini telah menghabiskan waktu sibuknya untuk bulan ini. Jawaban kini ditampilkan setelah selesai, bukan kata demi kata. Mengirim, membaca, dan menghentikan tetap berfungsi.',
   'service.pagesFull':
     'Mesin ini terbuka di terlalu banyak tab atau perangkat. Halaman ini berhenti diperbarui; muat ulang untuk menggunakannya di sini.',
   'service.confirmRemove': 'Hapus {name}?',
   'service.confirmRemoveMessage':
-    'Koneksi mesin ini langsung diputus dan kuncinya tidak berlaku lagi. Sesi-sesinya tetap ada di mesin tersebut. Untuk menggunakannya lagi di sini, tambahkan kembali.',
+    'Koneksinya langsung diputus, dan terminal yang dibuka dari situs web ini akan berakhir. pi-web, sesi, jadwal, dan pekerjaan Anda yang sedang berjalan tetap ada di {name} dan berlanjut di sana. Untuk menggunakannya di sini lagi, tambahkan kembali.',
+  'service.uninstallHint':
+    'Untuk menghapus juga apa yang dipasang oleh perintah penyiapan, jalankan ini di {name}. Perintah ini menghentikan pi-web di sana jika pi-web dipasang oleh perintah penyiapan tersebut.',
   'machines.intro':
     'Gunakan sesi pi di mesin Anda yang lain dari sini. Setiap mesin memerlukan pi dan pi-web, di tailnet yang sama.',
   'machines.securityNote':

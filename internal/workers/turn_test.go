@@ -92,6 +92,16 @@ func TestPiGetsThingsInTheOrderTheyArrived(t *testing.T) {
 	}
 }
 
+type keepTexts struct{ kept *[]string }
+
+func (k keepTexts) Keep(requests []chat.Request) {
+	for _, request := range requests {
+		*k.kept = append(*k.kept, request.Message)
+	}
+}
+
+func (k keepTexts) KeepUnsure(chat.Request) func(bool) { panic("pi has none of them") }
+
 func TestStopHoldsBackWhatPiHasNotGot(t *testing.T) {
 	worker, spawn := &orderWorker{}, make(chan struct{})
 	m := NewManagerWithTTL(func(string, string) (ChatWorker, error) {
@@ -100,11 +110,7 @@ func TestStopHoldsBackWhatPiHasNotGot(t *testing.T) {
 	}, 0)
 	ended := startInLine(t, m, []string{"one", "!serve", "two"})
 	var kept []string
-	if err := m.AbortTakingSteers(t.Context(), "a", func(requests []chat.Request) {
-		for _, request := range requests {
-			kept = append(kept, request.Message)
-		}
-	}); err != nil {
+	if err := m.AbortTakingSteers(t.Context(), "a", keepTexts{&kept}); err != nil {
 		t.Fatal(err)
 	}
 	for range 2 {

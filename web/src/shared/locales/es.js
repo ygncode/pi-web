@@ -1112,13 +1112,23 @@ export default {
   'service.waiting': 'Esperando a que la máquina se conecte…',
   'service.readScript': 'Leer antes el script',
   'service.rename': 'Renombrar {name}',
+  'service.terminalOn': 'Terminal: activada. Para desactivarla, ejecuta allí:',
+  'service.terminalOff':
+    'Terminal: desactivada. Para activarla, revisa {place} en pi-web de esa máquina, y ejecuta allí:',
+  'service.terminalNotice':
+    'Este sitio web también puede abrir después una terminal allí: un shell real con los permisos de tu usuario. Ninguna sesión lo registra, los límites definidos dentro de pi no se aplican, y las contraseñas que escribas en ella pasan por este sitio web. Para desactivarlo, ejecuta allí el comando de abajo. Si ya está instalada esta versión de pi-web o una más reciente, eso también funciona antes de conectar. Si pi-web no está en esa carpeta, usa su propia ruta; el comando de configuración la muestra.',
+  'service.terminalNewTitle': 'Este sitio web puede abrir una terminal en {names}',
+  'service.terminalNew':
+    'Allí es un shell real con los permisos de tu usuario. Ninguna sesión lo registra, los límites definidos dentro de pi no se aplican, y las contraseñas que escribas en ella pasan por este sitio web. Si no quieres esto, ejecuta allí el comando de abajo. Si pi-web no está en esa carpeta, su registro allí muestra el comando completo.',
   'service.limitReached':
     'Esta cuenta ha agotado su tiempo de actividad de este mes. Ahora las respuestas se muestran cuando están terminadas, no palabra por palabra. Enviar, leer y detener siguen funcionando.',
   'service.pagesFull':
     'Esta máquina está abierta en demasiadas pestañas o dispositivos. Esta página ha dejado de actualizarse; recárgala para usar la máquina aquí.',
   'service.confirmRemove': '¿Eliminar {name}?',
   'service.confirmRemoveMessage':
-    'Se desconecta de inmediato y su clave deja de funcionar. Sus sesiones permanecen en ella. Para volver a usarla aquí, añádela de nuevo.',
+    'Se desconecta de inmediato y se cierran las terminales abiertas desde este sitio web. pi-web, tus sesiones, las programaciones y el trabajo en curso se quedan en {name} y continúan allí. Para volver a usarla aquí, añádela de nuevo.',
+  'service.uninstallHint':
+    'Para eliminar también lo que instaló el comando de configuración, ejecuta esto en {name}. Detiene pi-web allí si lo instaló ese comando.',
   'machines.intro':
     'Usa desde aquí las sesiones de pi de tus otras máquinas. Cada una necesita pi y pi-web, en la misma tailnet.',
   'machines.securityNote':
