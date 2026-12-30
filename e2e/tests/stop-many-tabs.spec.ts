@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Page, Request } from "@playwright/test";
 import { test, expect, collapseScratchpad, isMobileLayout } from "../lib/test";
 import { clickStop } from "../lib/chat";
 import { addRemote, removeTwoMachines, seedSession, signIn, startTwoMachines } from "../lib/machines";
@@ -13,15 +13,17 @@ const NO_ANSWER = "No answer to Stop yet";
 test.use({ serviceWorkers: "block" });
 
 /**
- * The session of `path` with its btw window open. Returns the streams the tab asks for.
+ * The session of `path` with its btw window open. Returns the streams the tab has open.
  * In a further tab the window opens by itself, as it was left.
  */
 async function openTab(page: Page, path: string, { isFurther = false } = {}) {
-  const streams: string[] = [];
+  const streams = new Set<Request>();
   page.on("request", (request) => {
     const { pathname } = new URL(request.url());
-    if (/(^|\/)(events|api\/machines\/events)$/.test(pathname)) streams.push(request.url());
+    if (/(^|\/)(events|api\/machines\/events)$/.test(pathname)) streams.add(request);
   });
+  page.on("requestfailed", (request) => streams.delete(request));
+  page.on("requestfinished", (request) => streams.delete(request));
   await collapseScratchpad(page);
   await page.goto(path);
   if (!isFurther) await page.locator("#pi-btw-button").click();
@@ -35,15 +37,14 @@ test.describe("Stop with several tabs", () => {
     test.skip(browserName === "firefox", "Firefox lets a Stop through");
   });
 
-  test("a tab asks for three streams", async ({ page, sessionsDir }, testInfo) => {
+  test("a tab keeps three streams open", async ({ page, sessionsDir }, testInfo) => {
     const { entries } = buildSession({ cwd: realWorkingDir() });
     const id = writeIdleSession(sessionsDir, uniqueSessionName(testInfo, "streams"), entries);
     const streams = await openTab(page, `/session?id=${encodeURIComponent(id)}`);
     await page.locator("#pi-btw-input").fill("hello");
     await page.locator("#pi-btw-send").click();
     await expect(page.locator("#pi-btw-body")).toContainText("Stub reply: hello");
-    // One may be opened twice; the first is closed then.
-    expect(new Set(streams).size).toBe(3);
+    await expect.poll(() => [...streams].map((stream) => stream.url())).toHaveLength(3);
   });
 
   for (const tabs of [2, 3]) {
