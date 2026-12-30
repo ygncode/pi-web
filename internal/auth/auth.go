@@ -268,7 +268,7 @@ func servesData(path string) bool {
 func runsSomething(path string) bool {
 	path = withoutMachine(path)
 	switch path {
-	case "/api/models", "/api/commands", "/api/machine-info", "/api/machines", "/api/project-files":
+	case "/api/models", "/api/commands", "/api/machine-info", "/api/machines", "/api/project-files", "/api/project-file-actions":
 		return true
 	}
 	return strings.HasPrefix(path, "/api/git/") || strings.HasPrefix(path, "/api/debug/pprof/")

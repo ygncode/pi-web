@@ -355,6 +355,7 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/api/label-session` | POST | `handleLabelSessionEntry` | Append a label to a session entry |
 | `/api/recent-locations` | GET | `handleRecentLocations` | List known project paths |
 | `/api/files` | GET | `handleApiFiles` | Bounded file listing for @mention autocomplete |
+| `/api/project-file-actions` | GET/POST | `handleProjectFileActions` | GET `id` and `path`: type and revision of a manageable session-relative entry. POST `id` with `{action, path, name?, revision?}` to create a new empty file or folder, rename within one folder without replacing anything, or delete a file or empty folder. Rename and delete require the inspected revision. Uses the same server-side Files switch. |
 | `/api/project-files` | GET/PUT | `handleProjectFiles` | GET: session-cwd directory (`dir`), filename/path search (`q`), Git changes (`changes=1`), or regular file preview (`file`). `ignored=1` includes Git-ignored entries; `.git` and symlinks aren't browsable. Previews return UTF-8 text up to 1 MiB, or just metadata for other files. PUT: replace an editable existing `file` with a `text/plain` body and a quoted `If-Match` revision from the preview. Responses aren't cached. |
 | `/api/git/info` | GET | `handleGitInfo` | Branch / dirty / PR-URL info for a project |
 | `/api/git/rename-branch` | POST | `handleGitRenameBranch` | Rename the current git branch |

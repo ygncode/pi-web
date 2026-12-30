@@ -69,7 +69,7 @@ func editableLocation(cwd, rel string, root *os.Root) bool {
 		}
 		actualRel = filepath.ToSlash(actualRel)
 		_, err = ProjectPath(actualRel)
-		return err == nil && actualRel != "." && editablePath(actualRel)
+		return err == nil && (actualRel != "." || rel == ".") && editablePath(actualRel)
 	}
 	return true
 }
