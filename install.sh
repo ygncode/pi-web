@@ -145,7 +145,7 @@ download_binary() {
   info "  ${url}"
 
   local tmp
-  tmp="$(mktemp -d)"
+  tmp="$(mktemp -d)" || { err "Could not create a temporary folder."; exit 1; }
 
   # `set -e` does not reach into the $(...) that calls this function.
   if command -v curl &>/dev/null; then
@@ -157,25 +157,61 @@ download_binary() {
     exit 1
   fi
 
-  chmod +x "${tmp}/pi-web"
+  chmod +x "${tmp}/pi-web" || { err "Could not make the download executable."; exit 1; }
   echo "${tmp}/pi-web"
 }
 
 # ── Install binary ──────────────────────────────────────────────────
+may_overwrite() {
+  [[ -f "$BINARY" && -t 0 ]] || return 0
+  warn "pi-web already installed at ${BINARY}"
+  read -rp "  Overwrite? [y/N] " answer
+  [[ "$answer" =~ ^[Yy]$ ]]
+}
+
+# Runs when the installer ends, however it ends.
+finish() {
+  local status=$?
+  trap - EXIT
+  # Only if there is one: sudo would ask again for nothing.
+  if [[ -n "${staged:-}" && -e "$staged" ]]; then $as_root rm -f "$staged" || true; fi
+  if [[ -n "${stopped_service:-}" ]] && ! start_service_again; then status=1; fi
+  if [[ "$status" -ne 0 ]]; then
+    local installed
+    installed="$(installed_version)"
+    err "The installation failed. ${installed:+pi-web ${installed} is installed at ${BINARY}.}"
+  fi
+  exit "$status"
+}
+
+start_service_again() {
+  if [[ "$(uname -s)" == "Darwin" ]]; then
+    bring_macos_service_back
+  elif ! systemctl --user start pi-web.service; then
+    err "pi-web is stopped. Start it with: systemctl --user start pi-web.service"
+    # Not a bare "return": in a trap that is the status from before the trap.
+    return 1
+  fi
+}
+
+# Call it plainly, not in an "if" or before "||": bash ignores `set -e` there.
 install_binary() {
   local src="$1"
   local tag="$2"
-  local is_update="${3:-false}"
   local inplace="${PI_WEB_INPLACE_UPDATE:-}"
 
-  if [[ -f "$BINARY" ]] && [[ "$is_update" != "true" ]]; then
-    # Interactive: ask before overwriting
-    warn "pi-web already installed at ${BINARY}"
-    read -rp "  Overwrite? [y/N] " answer
-    if [[ ! "$answer" =~ ^[Yy]$ ]]; then
-      info "Skipping binary install."
-      return 1
-    fi
+  mkdir -p "$INSTALL_DIR"
+  if [[ ! -w "$INSTALL_DIR" ]]; then
+    info "Installing to ${INSTALL_DIR} (requires sudo)..."
+    as_root=sudo
+  fi
+  # Copied beside the old program before that is stopped: a full disk or a folder
+  # without write access is noticed here, and the mv below is a pure rename(2),
+  # which also works while the old program runs.
+  staged="${BINARY}.new.$$"
+  if ! $as_root cp "$src" "$staged" || ! $as_root chmod +x "$staged"; then
+    err "Could not write the new program to ${INSTALL_DIR}. Is the disk full, or may you not write there?"
+    return 1
   fi
 
   # Stop running instance before replacing. Skipped for in-place self-updates:
@@ -184,10 +220,11 @@ install_binary() {
   # restart afterward (see internal/app/update.go).
   if [[ -f "$BINARY" && -z "$inplace" ]]; then
     if [[ "$(uname -s)" == "Linux" ]]; then
+      if systemctl --user is-active --quiet pi-web.service 2>/dev/null; then stopped_service=1; fi
       systemctl --user stop pi-web.service 2>/dev/null || true
     elif [[ "$(uname -s)" == "Darwin" ]]; then
       if macos_service_is_loaded; then
-        trap bring_macos_service_back EXIT
+        stopped_service=1
         unload_macos_service || exit 1
       fi
     fi
@@ -196,29 +233,14 @@ install_binary() {
     sleep 1
   fi
 
-  mkdir -p "$INSTALL_DIR"
-
-  if [[ ! -w "$INSTALL_DIR" ]]; then
-    info "Installing to ${INSTALL_DIR} (requires sudo)..."
-    sudo cp "$src" "$BINARY"
-  elif [[ -n "$inplace" ]]; then
-    # Atomic swap so the binary can be replaced while the old process still
-    # runs — a plain cp over a running executable fails with ETXTBSY on Linux.
-    # The temp file must share $BINARY's directory so the mv is a pure rename(2).
-    local staged="${BINARY}.new.$$"
-    cp "$src" "$staged"
-    chmod +x "$staged"
-    mv -f "$staged" "$BINARY"
-  else
-    cp "$src" "$BINARY"
-  fi
+  $as_root mv -f "$staged" "$BINARY"
+  staged=""
 
   # Record version
   mkdir -p "$(dirname "$VERSION_FILE")"
   echo "$tag" > "$VERSION_FILE"
 
   info "pi-web ${tag} installed to ${BINARY}"
-  return 0
 }
 
 # Copy the skill CLI next to the binary so `pi-web-ctl` works from any cwd.
@@ -276,11 +298,10 @@ load_macos_service() {
   macos_service_is_loaded
 }
 
-# Runs when the installer ends, however it ends, after it stopped a pi-web that ran.
 bring_macos_service_back() {
   if ! load_macos_service; then
     err "pi-web is stopped: launchd did not load it. Start it with: launchctl load \"${LAUNCHD_PLIST}\""
-    exit 1
+    return 1
   fi
 }
 
@@ -479,19 +500,18 @@ main() {
     exit 0
   fi
 
+  # Read by finish.
+  as_root="" staged="" stopped_service=""
+  trap finish EXIT
+
   local tmp_binary
   tmp_binary="$(download_binary "$platform" "$tag")"
 
-  # Check if running interactively
-  local is_update=false
-  if [[ ! -t 0 ]]; then
-    is_update=true  # non-interactive → update mode (no prompts)
-  fi
-
-  if ! install_binary "$tmp_binary" "$tag" "$is_update"; then
-    # User chose not to overwrite
+  if ! may_overwrite; then
+    info "Skipping binary install."
     exit 0
   fi
+  install_binary "$tmp_binary" "$tag"
 
   # In-place self-update: pi-web triggered this and restarts itself afterward
   # via its own /api/restart. Skip env/service setup so we don't restart (and

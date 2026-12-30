@@ -216,7 +216,11 @@ SHIM
     [[ "$status" -eq 0 ]] || fail "[$name] install.sh exited $status:"$'\n'"$(cat "$workdir/out.log")"
     [[ "$("$workdir/bin/pi-web")" == v1.2.3 ]] || fail "[$name] the program was not replaced"
   fi
-  grep -Eq '^(bootout|unload)' "$workdir/calls.log" || fail "[$name] pi-web was not stopped"
+  if [[ "$failing" == bin/pi-web ]]; then
+    [[ ! -e "$workdir/calls.log" ]] || ! grep -Eq '^(bootout|unload)' "$workdir/calls.log" || fail "[$name] pi-web was stopped for nothing"
+  else
+    grep -Eq '^(bootout|unload)' "$workdir/calls.log" || fail "[$name] pi-web was not stopped"
+  fi
   [[ -f "$workdir/loaded" ]] || fail "[$name] pi-web stays stopped:"$'\n'"$(cat "$workdir/calls.log")"
   cmp -s "$plist" "$workdir/plist.before" || fail "[$name] the plist changed"
   grep -q '^PI_WEB_TOKEN=made-up-token$' "$workdir/.config/pi-web/env" || fail "[$name] the token changed"
@@ -250,7 +254,61 @@ run_failed_download_case() {
   rm -rf "$workdir"
 }
 
+# When the program cannot be written, the old one stays, its service runs, and
+# nobody reads "Done".
+run_failed_copy_case() {
+  local failing="$1" mode="$2" name="$1 fails, $2"
+  local workdir shimdir
+  workdir="$(mktemp -d)"
+  shimdir="$workdir/shim"
+  mkdir -p "$shimdir" "$workdir/bin" "$workdir/.pi/agent"
+  printf '#!/bin/sh\necho v0.0.0\n' > "$workdir/bin/pi-web"
+  echo v0.0.0 > "$workdir/.pi/agent/pi-web-version"
+  printf '#!/bin/sh\nwhile [ $# -gt 0 ]; do [ "$1" = -o ] && printf "#!/bin/sh\\necho v1.2.3\\n" > "$2"; shift; done\nexit 0\n' > "$shimdir/curl"
+  printf '#!/bin/sh\nexit 0\n' > "$shimdir/pkill"
+  # A service that runs, and that stop and start change.
+  cat > "$shimdir/systemctl" <<SHIM
+#!/bin/sh
+case "\$2" in
+  is-active) [ ! -f "$workdir/stopped" ] ;;
+  stop) touch "$workdir/stopped" ;;
+  start|restart) rm -f "$workdir/stopped" ;;
+esac
+SHIM
+  case "$failing" in
+    # As with a full disk: a part is written, then the command fails.
+    cp) printf '#!/bin/sh\nfor last; do :; done\ncase "$last" in *bin/pi-web|*bin/pi-web.new.*) echo part > "$last"; echo "No space left on device" >&2; exit 1 ;; esac\nexec /bin/cp "$@"\n' > "$shimdir/cp" ;;
+    chmod | mv) printf '#!/bin/sh\nfor last; do :; done\ncase "$last" in *bin/pi-web|*bin/pi-web.new.*) exit 1 ;; esac\nexec /bin/%s "$@"\n' "$failing" > "$shimdir/$failing" ;;
+    sudo) printf '#!/bin/sh\necho "sudo: a password is required" >&2\nexit 1\n' > "$shimdir/sudo" ;;
+  esac
+  /bin/chmod +x "$shimdir"/* "$workdir/bin/pi-web"
+  [[ "$failing" != sudo ]] || /bin/chmod 555 "$workdir/bin"
+
+  local env_vars=("HOME=$workdir" "PI_WEB_INSTALL_DIR=$workdir/bin" "PATH=$shimdir:/usr/bin:/bin"
+    "npm_package_name=@ygncode/pi-web" "npm_package_version=1.2.3")
+  [[ "$mode" != inplace ]] || env_vars+=("PI_WEB_INPLACE_UPDATE=1")
+  if env -i "${env_vars[@]}" bash "$INSTALL_SH" </dev/null > "$workdir/out.log" 2>&1; then
+    fail "[$name] reported success:"$'\n'"$(cat "$workdir/out.log")"
+  fi
+  /bin/chmod 755 "$workdir/bin"
+  grep -q "pi-web v0.0.0 is installed at" "$workdir/out.log" || fail "[$name] does not say what is installed:"$'\n'"$(cat "$workdir/out.log")"
+  ! grep -Eq 'Done!|installed to' "$workdir/out.log" || fail "[$name] says that it is done"
+  [[ "$("$workdir/bin/pi-web")" == v0.0.0 ]] || fail "[$name] the old program is gone"
+  [[ "$(cat "$workdir/.pi/agent/pi-web-version")" == v0.0.0 ]] || fail "[$name] the version file changed"
+  [[ ! -e "$workdir/stopped" ]] || fail "[$name] pi-web stays stopped"
+  [[ "$(ls "$workdir/bin")" == pi-web ]] || fail "[$name] left files behind: $(ls "$workdir/bin")"
+
+  echo "ok: $name"
+  rm -rf "$workdir"
+}
+
 run_failed_download_case
+for command in cp chmod mv; do
+  run_failed_copy_case "$command" normal
+  run_failed_copy_case "$command" inplace
+done
+# Root may write everywhere.
+if [[ "$(id -u)" -ne 0 ]]; then run_failed_copy_case sudo normal; fi
 run_case inplace
 run_case normal
 run_case normal 1.2.3-beta.4

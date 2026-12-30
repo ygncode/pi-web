@@ -110,8 +110,17 @@ function Install-Binary($src, $tag) {
   # the next install removes it).
   $old = "$Binary.old"
   Remove-Item $old -Force -ErrorAction SilentlyContinue
-  if (Test-Path $Binary) { Move-Item $Binary $old -Force }
-  Move-Item $src $Binary -Force
+  # Beside the old one first: a full disk is noticed before that is moved.
+  $new = "$Binary.new"
+  try {
+    Move-Item $src $new -Force
+    if (Test-Path $Binary) { Move-Item $Binary $old -Force }
+    Move-Item $new $Binary -Force
+  } catch {
+    Remove-Item $new -Force -ErrorAction SilentlyContinue
+    if (-not (Test-Path $Binary) -and (Test-Path $old)) { Move-Item $old $Binary -Force }
+    throw "Could not write the new program to ${InstallDir}: $_ The old program was kept."
+  }
   Remove-Item $old -Force -ErrorAction SilentlyContinue
 
   New-Item -ItemType Directory -Force -Path (Split-Path $VersionFile) | Out-Null
@@ -254,9 +263,15 @@ function Main {
   $tmpBinary = Get-Binary $arch $tag
 
   $inplace = [bool]$env:PI_WEB_INPLACE_UPDATE
+  $wasRunning = [bool](Get-Process -Name 'pi-web' -ErrorAction SilentlyContinue)
   if ((Test-Path $Binary) -and -not $inplace) { Stop-PiWeb }
 
-  Install-Binary $tmpBinary $tag
+  try {
+    Install-Binary $tmpBinary $tag
+  } catch {
+    if ($wasRunning -and -not $inplace -and (Test-Path $LauncherVbs)) { Start-PiWeb }
+    throw
+  }
   Install-Ctl
 
   # In-place self-update: pi-web triggered this and restarts itself afterward.
