@@ -9,6 +9,7 @@ import { firstMachineId, pageMachineId } from '../../shared/view-machine.svelte.
 
 // Machine names stay hidden until there is more than one machine to tell apart.
 export function hasSeveralMachines() {
+  if (machinesStore.self === null) return machinesStore.machines?.length > 1;
   return !!pageMachineId() || machinesStore.machines?.length > 0;
 }
 
@@ -20,10 +21,17 @@ export function machineEntries() {
     currentId && !machinesStore.loaded
       ? [{ id: currentId, name: currentMachineName(), status: '' }]
       : machinesStore.machines || [];
-  return [
-    { id: '', name: machinesStore.self?.name || t('machines.thisMachine'), status: 'ready' },
-    ...remotes,
-  ].map(({ id, name, status }) => ({ id, name, status, current: id === currentId }));
+  // On the website there is no machine of its own: `self` is null.
+  const own =
+    machinesStore.self === null
+      ? []
+      : [{ id: '', name: machinesStore.self?.name || t('machines.thisMachine'), status: 'ready' }];
+  return [...own, ...remotes].map(({ id, name, status }) => ({
+    id,
+    name,
+    status,
+    current: id === currentId,
+  }));
 }
 
 export function viewedMachineName(machineId = pageMachineId()) {

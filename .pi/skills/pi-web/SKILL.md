@@ -54,6 +54,20 @@ A machine can run pi-web **headless** (`pi-web --headless`, or `PI_WEB_HEADLESS=
 
 Add or remove a machine only when the user asked for it: adding one lets this pi-web run commands there. The token is that machine's `PI_WEB_TOKEN`. Have the user put it in a file; never ask for it in the chat, read it or print it. `machine add` saves the machine even when the check fails, so report the `status` it prints.
 
+## Pi Remote Control (the website)
+
+A pi-web can also be used from the piremotecontrol website, through one connection it opens itself (no Tailscale, no open port). It is set up on this computer with a one-time code from the website (Settings → Machines → Add machine):
+
+```bash
+pi-web remote status                    # which website may use this computer
+pi-web remote connect --code-stdin      # asks for the code; what the website's setup command runs
+pi-web remote disconnect                # forget the website here
+```
+
+- Connect or disconnect only when the user asked for it: whoever can use the website account can then use chat, shell commands, schedules and files here, with the user's rights. It is not a sandbox; say so before connecting. The key is in `~/.pi/agent/pi-web/remote.json` (mode 0600); never read or print it.
+- The running pi-web notices `connect` and `disconnect` within seconds; no restart. Removing the machine on the website disconnects it at once and deletes the key here. The other way round the website still lists the machine until it is removed there; uninstalling pi-web deletes the key too.
+- On the website, theme, language and fonts are settings of the account, not of this computer; `pi-web-ctl settings` and `theme` here change only this pi-web.
+
 ## Sessions
 
 ```bash

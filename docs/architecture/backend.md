@@ -6,6 +6,8 @@
 pi-web/
 ├── cmd/pi-web/
 │   └── main.go                 # Tiny CLI entry point; passes build version to app.Main
+├── cmd/export-web/
+│   └── main.go                 # Writes the frontend for the piremotecontrol website
 ├── web/
 │   └── assets_embed.go         # Embeds Vite build output from web/dist
 ├── internal/
@@ -35,6 +37,7 @@ pi-web/
 │   │   └── embedded/     # Embedded HTML/CSS/assets (shells, styles)
 │   ├── auth/
 │   │   ├── auth.go             # Token-based HTTP middleware
+│   │   ├── remote_line.go      # Marks requests from the piremotecontrol website
 │   │   ├── own_page.go         # The stricter check for the terminal
 │   │   └── session.go          # The browser's session cookie and the key that signs it
 │   ├── chat/
@@ -56,6 +59,13 @@ pi-web/
 │   │   ├── manager.go          # Which previews are open; previews.json
 │   │   ├── proxy.go            # Passes one app through, without pi-web's credentials
 │   │   └── signin.go           # Asks auth.Middleware who may open one
+│   ├── remote/                 # The connection to the piremotecontrol website, see remote-control.md
+│   │   ├── client.go           # Connects, retries, disconnects
+│   │   ├── command.go          # `pi-web remote …`
+│   │   ├── config.go           # remote.json (mode 0600)
+│   │   ├── frames.go           # The messages
+│   │   ├── stream.go           # Requests and their bodies
+│   │   └── topics.go           # Live events
 │   ├── render/
 │   │   ├── assets.go           # Vite manifest parsing helpers
 │   │   └── json.go             # WriteJSON / WriteJSONError helpers
@@ -451,6 +461,8 @@ shared cached session is never mutated.
 `outline`.
 
 ## Auth Flow
+
+Requests of a connected [website](remote-control.md) reach the handlers inside the process, with a mark in their context, and skip all of this.
 
 ```
 Request ──▶ auth.Wrap(handler)

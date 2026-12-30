@@ -1058,6 +1058,27 @@ export default {
 
   // ── Machines ──
   'machines.title': 'Rechner',
+  'service.intro':
+    'Deine eigenen Computer, verbunden mit dieser Website. Auf jedem laufen pi und pi-web, und jeder baut die Verbindung selbst auf: kein offener Port, kein Tailscale.',
+  'service.securityNote':
+    'Wer dein Konto hier nutzen kann, kann auf diesen Computern Befehle ausführen. Was du siehst, läuft über diese Website, die nichts davon speichert.',
+  'service.emptyTitle': 'Noch kein Rechner',
+  'service.empty': 'Füge einen hinzu: Du führst darauf einen Befehl aus, und er erscheint hier.',
+  'service.runThis': 'Führe dies auf dem Rechner aus',
+  'service.runThisHint':
+    'Dort in einem Terminal, als dein normaler Benutzer. Der Code funktioniert einmal und ist 10 Minuten gültig.',
+  'service.copy': 'Kopieren',
+  'service.copied': 'Kopiert',
+  'service.waiting': 'Warten auf die Verbindung des Rechners…',
+  'service.readScript': 'Zuerst das Skript lesen',
+  'service.rename': '{name} umbenennen',
+  'service.limitReached':
+    'Dieses Konto hat seine aktive Zeit für diesen Monat aufgebraucht. Antworten erscheinen jetzt erst, wenn sie fertig sind, nicht Wort für Wort. Senden, Lesen und Stoppen funktionieren weiterhin.',
+  'service.pagesFull':
+    'Dieser Rechner ist in zu vielen Tabs oder auf zu vielen Geräten geöffnet. Diese Seite wird nicht mehr aktualisiert; lade sie neu, um ihn hier zu verwenden.',
+  'service.confirmRemove': '{name} entfernen?',
+  'service.confirmRemoveMessage':
+    'Die Verbindung wird sofort getrennt und der Schlüssel funktioniert nicht mehr. Die Sitzungen bleiben auf dem Rechner. Um ihn hier wieder zu verwenden, füge ihn erneut hinzu.',
   'machines.intro':
     'Nutze die pi-Sitzungen auf deinen anderen Rechnern von hier aus. Auf jedem müssen pi und pi-web installiert sein, und alle müssen sich im selben Tailnet befinden.',
   'machines.securityNote':

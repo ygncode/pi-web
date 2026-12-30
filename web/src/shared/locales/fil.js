@@ -1054,6 +1054,27 @@ export default {
 
   // ── Machines ──
   'machines.title': 'Mga Machine',
+  'service.intro':
+    'Ang sarili mong mga computer, nakakonekta sa website na ito. Bawat isa ay nagpapatakbo ng pi at pi-web, at ito mismo ang nagbubukas ng koneksyon: walang bukas na port, walang Tailscale.',
+  'service.securityNote':
+    'Sinumang makakagamit ng account mo rito ay makakapagpatakbo ng mga command sa mga computer na ito. Dumadaan sa website na ito ang nakikita mo, pero wala itong iniimbak sa mga iyon.',
+  'service.emptyTitle': 'Wala pang machine',
+  'service.empty': 'Magdagdag ng isa: magpapatakbo ka ng isang command doon, at lalabas ito rito.',
+  'service.runThis': 'Patakbuhin ito sa machine',
+  'service.runThisHint':
+    'Sa isang terminal doon, gamit ang karaniwan mong user. Isang beses lang gagana ang code, sa loob ng 10 minuto.',
+  'service.copy': 'Kopyahin',
+  'service.copied': 'Nakopya',
+  'service.waiting': 'Hinihintay na kumonekta ang machine…',
+  'service.readScript': 'Basahin muna ang script',
+  'service.rename': 'Palitan ang pangalan ng {name}',
+  'service.limitReached':
+    'Naubos na ng account na ito ang busy time nito para sa buwang ito. Lalabas na ngayon ang mga sagot kapag tapos na, hindi salita por salita. Gumagana pa rin ang pagpapadala, pagbabasa at paghinto.',
+  'service.pagesFull':
+    'Nakabukas ang machine na ito sa napakaraming tab o device. Huminto na sa pag-update ang page na ito; i-reload ito para magamit ang machine dito.',
+  'service.confirmRemove': 'Alisin ang {name}?',
+  'service.confirmRemoveMessage':
+    'Madidiskonekta ito agad at hindi na gagana ang key nito. Mananatili rito ang mga session nito. Para magamit itong muli sa website na ito, idagdag ito ulit.',
   'machines.intro':
     'Gamitin mula rito ang mga pi session sa iba mo pang machine. Kailangan ng bawat isa ang pi at pi-web, at dapat nasa iisang tailnet.',
   'machines.securityNote':

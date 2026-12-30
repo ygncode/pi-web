@@ -1034,6 +1034,27 @@ export default {
 
   // ── Machines ──
   'machines.title': 'Máy',
+  'service.intro':
+    'Các máy tính của chính bạn, được kết nối với trang web này. Mỗi máy chạy pi và pi-web, và tự mở kết nối: không cần mở cổng, không cần Tailscale.',
+  'service.securityNote':
+    'Bất kỳ ai dùng được tài khoản của bạn ở đây đều có thể chạy lệnh trên các máy tính này. Những gì bạn thấy đi qua trang web này, nhưng trang web không lưu lại bất cứ nội dung nào.',
+  'service.emptyTitle': 'Chưa có máy nào',
+  'service.empty': 'Thêm một máy: bạn chạy một lệnh trên máy đó và nó sẽ xuất hiện ở đây.',
+  'service.runThis': 'Chạy lệnh này trên máy',
+  'service.runThisHint':
+    'Trong terminal trên máy đó, bằng người dùng thông thường của bạn. Mã chỉ dùng được một lần, trong 10 phút.',
+  'service.copy': 'Sao chép',
+  'service.copied': 'Đã sao chép',
+  'service.waiting': 'Đang chờ máy kết nối…',
+  'service.readScript': 'Đọc script trước',
+  'service.rename': 'Đổi tên {name}',
+  'service.limitReached':
+    'Tài khoản này đã dùng hết thời gian bận của tháng này. Giờ đây câu trả lời sẽ hiển thị khi hoàn tất, không hiện dần từng từ. Việc gửi, đọc và dừng vẫn hoạt động.',
+  'service.pagesFull':
+    'Máy này đang được mở trong quá nhiều tab hoặc thiết bị. Trang này đã ngừng cập nhật; hãy tải lại trang để dùng máy ở đây.',
+  'service.confirmRemove': 'Xóa {name}?',
+  'service.confirmRemoveMessage':
+    'Máy sẽ bị ngắt kết nối ngay lập tức và khóa của máy sẽ ngừng hoạt động. Các phiên của máy vẫn được giữ trên máy đó. Để dùng lại máy ở đây, hãy thêm lại.',
   'machines.intro':
     'Dùng các phiên pi trên những máy khác của bạn ngay từ đây. Mỗi máy cần có pi và pi-web, và cùng nằm trong một tailnet.',
   'machines.securityNote':

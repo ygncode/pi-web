@@ -1060,6 +1060,27 @@ export default {
 
   // ── Machines ──
   'machines.title': 'Machines',
+  'service.intro':
+    'Vos propres ordinateurs, connectés à ce site web. Chacun exécute pi et pi-web, et ouvre lui-même la connexion : aucun port ouvert, pas de Tailscale.',
+  'service.securityNote':
+    "Toute personne pouvant utiliser votre compte ici peut exécuter des commandes sur ces ordinateurs. Ce que vous voyez passe par ce site web, qui n'en conserve rien.",
+  'service.emptyTitle': "Aucune machine pour l'instant",
+  'service.empty': 'Ajoutez-en une : vous y exécutez une seule commande, et elle apparaît ici.',
+  'service.runThis': 'Exécutez ceci sur la machine',
+  'service.runThisHint':
+    'Dans un terminal sur celle-ci, avec votre utilisateur habituel. Le code fonctionne une seule fois, pendant 10 minutes.',
+  'service.copy': 'Copier',
+  'service.copied': 'Copié',
+  'service.waiting': 'En attente de la connexion de la machine…',
+  'service.readScript': "Lire d'abord le script",
+  'service.rename': 'Renommer {name}',
+  'service.limitReached':
+    "Ce compte a épuisé son temps d'activité pour ce mois-ci. Les réponses s'affichent désormais une fois terminées, et non mot à mot. L'envoi, la lecture et l'arrêt continuent de fonctionner.",
+  'service.pagesFull':
+    "Cette machine est ouverte dans trop d'onglets ou d'appareils. Cette page a cessé de se mettre à jour ; rechargez-la pour l'utiliser ici.",
+  'service.confirmRemove': 'Retirer {name} ?',
+  'service.confirmRemoveMessage':
+    "Elle est déconnectée immédiatement et sa clé cesse de fonctionner. Ses sessions y restent. Pour l'utiliser à nouveau ici, ajoutez-la de nouveau.",
   'machines.intro':
     'Utilisez ici les sessions pi de vos autres machines. Chacune doit disposer de pi et de pi-web, sur le même tailnet.',
   'machines.securityNote':

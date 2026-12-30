@@ -1049,6 +1049,27 @@ export default {
 
   // ── Machines ──
   'machines.title': 'Máquinas',
+  'service.intro':
+    'Tus propios ordenadores, conectados a este sitio web. Cada uno ejecuta pi y pi-web, y abre la conexión por sí mismo: sin puertos abiertos, sin Tailscale.',
+  'service.securityNote':
+    'Quien pueda usar tu cuenta aquí puede ejecutar comandos en estos ordenadores. Lo que ves pasa por este sitio web, que no almacena nada de ello.',
+  'service.emptyTitle': 'Aún no hay máquinas',
+  'service.empty': 'Añade una: ejecutas un comando en ella y aparece aquí.',
+  'service.runThis': 'Ejecuta esto en la máquina',
+  'service.runThisHint':
+    'En una terminal de esa máquina, con tu usuario normal. El código funciona una sola vez, durante 10 minutos.',
+  'service.copy': 'Copiar',
+  'service.copied': 'Copiado',
+  'service.waiting': 'Esperando a que la máquina se conecte…',
+  'service.readScript': 'Leer antes el script',
+  'service.rename': 'Renombrar {name}',
+  'service.limitReached':
+    'Esta cuenta ha agotado su tiempo de actividad de este mes. Ahora las respuestas se muestran cuando están terminadas, no palabra por palabra. Enviar, leer y detener siguen funcionando.',
+  'service.pagesFull':
+    'Esta máquina está abierta en demasiadas pestañas o dispositivos. Esta página ha dejado de actualizarse; recárgala para usar la máquina aquí.',
+  'service.confirmRemove': '¿Eliminar {name}?',
+  'service.confirmRemoveMessage':
+    'Se desconecta de inmediato y su clave deja de funcionar. Sus sesiones permanecen en ella. Para volver a usarla aquí, añádela de nuevo.',
   'machines.intro':
     'Usa desde aquí las sesiones de pi de tus otras máquinas. Cada una necesita pi y pi-web, en la misma tailnet.',
   'machines.securityNote':
