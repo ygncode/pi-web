@@ -196,7 +196,7 @@ func (s *Server) reapOrphanedBtw(all []sessions.SessionSummary) {
 	}
 	rows.Close()
 	for _, o := range orphans {
-		if resolved, err := sessions.ResolveByID(s.sessionsDir, o.btwID); err == nil {
+		if resolved, err := s.resolveSummary(o.btwID); err == nil {
 			_ = os.Remove(resolved.Path)
 		}
 		s.deleteBtwRow(o.btwID)
@@ -214,7 +214,7 @@ func (s *Server) handleGetBtw(w http.ResponseWriter, r *http.Request) {
 	parent := normalizeBtwParent(r.URL.Query().Get("parent"))
 	id := s.getBtwSessionID(parent)
 	if id != "" {
-		if _, err := sessions.ResolveByID(s.sessionsDir, id); err != nil {
+		if _, err := s.resolveSummary(id); err != nil {
 			s.deleteBtwRow(id)
 			s.broadcastBtwChanged(parent, "")
 			id = ""
@@ -255,7 +255,7 @@ func (s *Server) handleNewBtw(w http.ResponseWriter, r *http.Request) {
 	// Pre-warm a worker so the first chat message lands quickly, mirroring
 	// handleNewSession.
 	if s.chatSender != nil {
-		if resolved, err := sessions.ResolveByID(s.sessionsDir, id); err == nil {
+		if resolved, err := s.resolveSummary(id); err == nil {
 			s.startTask(func(ctx context.Context) {
 				s.initializeNewSessionWorker(ctx, resolved.Session.ID, resolved.Path, initialSettings{})
 			})

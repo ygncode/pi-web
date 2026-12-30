@@ -333,3 +333,24 @@ func TestTerminalLiveSettingDefaultsOnAndRoundTrips(t *testing.T) {
 		t.Fatalf("terminal-live after save = %q, want false", got)
 	}
 }
+
+// Only people who never picked an interface font get the font of the device.
+func TestInterfaceFontKeepsThePickedOne(t *testing.T) {
+	s := &Server{db: newSettingsTestDB(t)}
+	ui, screen, _, _, _, _ := s.FontStyles()
+	if ui != fontKeywords["mono"] || screen != fontKeywords["system"] {
+		t.Errorf("nothing picked: got %q and %q", ui, screen)
+	}
+	for value, want := range map[string]string{
+		"mono":      fontKeywords["mono"],
+		"serif":     fontKeywords["serif"],
+		"Fira Sans": "'Fira Sans', " + fontKeywords["mono"],
+	} {
+		if _, err := s.db.Exec("INSERT OR REPLACE INTO settings (key, value) VALUES ('pi-web:v1:font-ui', ?)", value); err != nil {
+			t.Fatal(err)
+		}
+		if _, screen, _, _, _, _ := s.FontStyles(); screen != want {
+			t.Errorf("picked %q: got %q, want %q", value, screen, want)
+		}
+	}
+}

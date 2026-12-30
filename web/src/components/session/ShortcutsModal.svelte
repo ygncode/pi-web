@@ -92,6 +92,17 @@
         { desc: t('shortcuts.scrollBottom'), keys: ['⇧', 'G'], keysWin: ['Shift', 'G'] },
       ],
     },
+    {
+      category: t('diff.title'),
+      note: t('shortcuts.diffNote'),
+      items: [
+        { desc: t('diff.nextChange'), keys: ['N'] },
+        { desc: t('diff.previousChange'), keys: ['P'] },
+        { desc: t('diff.nextFile'), keys: ['J'] },
+        { desc: t('diff.previousFile'), keys: ['K'] },
+        { desc: t('diff.markAsSeen'), keys: ['S'] },
+      ],
+    },
   ];
 
   let query = $state('');

@@ -33,11 +33,8 @@
     panelClass = '',
     bodyClass = '',
     children,
-    // Optional inline controls rendered between the back button and the
-    // close-X inside .pi-sheet-header. Lets a sheet host its primary actions
-    // in the header bar instead of a second toolbar row underneath — useful
-    // on mobile where vertical space is scarce.
-    headerExtra = null,
+    // Without it the content has its own bar and close button.
+    showHeader = true,
   } = $props();
 
   const SHEET_BREAKPOINT = 900;
@@ -246,34 +243,31 @@
       aria-label={title}
       tabindex="-1"
     >
-      {#if !mobile}<h2 class="sr-only">{title}</h2>{/if}
-      <div class="pi-sheet-header">
-        {#if mobile}
-          <h2 class="pi-sheet-title">{title}</h2>
-        {:else if showBack}
-          <button
-            class="pi-sheet-back"
-            aria-label={t('common.closeNamed', { name: title })}
-            disabled={locked}
-            onclick={close}
-          >
-            <span aria-hidden="true">←</span><span>{title}</span>
-          </button>
-        {:else}
-          <div></div>
-        {/if}
-        {#if headerExtra}
-          <div class="pi-sheet-header-extra">{@render headerExtra()}</div>
-        {/if}
-        {#if showClose || mobile}
-          <button
-            class="pi-sheet-close-x"
-            aria-label={t('common.close')}
-            disabled={locked}
-            onclick={close}>{@html icon(X, { size: mobile ? 20 : 16 })}</button
-          >
-        {/if}
-      </div>
+      {#if !mobile || !showHeader}<h2 class="sr-only">{title}</h2>{/if}
+      {#if showHeader}<div class="pi-sheet-header">
+          {#if mobile}
+            <h2 class="pi-sheet-title">{title}</h2>
+          {:else if showBack}
+            <button
+              class="pi-sheet-back"
+              aria-label={t('common.closeNamed', { name: title })}
+              disabled={locked}
+              onclick={close}
+            >
+              <span aria-hidden="true">←</span><span>{title}</span>
+            </button>
+          {:else}
+            <div></div>
+          {/if}
+          {#if showClose || mobile}
+            <button
+              class="pi-sheet-close-x"
+              aria-label={t('common.close')}
+              disabled={locked}
+              onclick={close}>{@html icon(X, { size: mobile ? 20 : 16 })}</button
+            >
+          {/if}
+        </div>{/if}
       <div class="pi-sheet-body {bodyClass}">{@render children?.()}</div>
     </div>
   </div>
