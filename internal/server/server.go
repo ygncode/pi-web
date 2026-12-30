@@ -68,6 +68,8 @@ type Deps struct {
 	InstallWatched func(ctx context.Context, agreed func(version string) error) error
 	// CanInstallWatched is false where that does not work.
 	CanInstallWatched func() bool
+	// WatchedUpdateProblem is why the website can start no update here, or empty.
+	WatchedUpdateProblem func() string
 	// RunRestart restarts the pi-web service (detached) so the new binary
 	// takes over. Optional; when nil /api/restart responds 503.
 	RunRestart func() error
@@ -133,10 +135,12 @@ type Server struct {
 	runInstall            func(ctx context.Context) error
 	installWatched        func(ctx context.Context, agreed func(version string) error) error
 	canInstallWatched     func() bool
+	watchedUpdateProblem  func() string
 	runRestart            func() error
 	canRestart            func() (bool, error)
 	updateMu              sync.Mutex // serializes installs
 	machineUpdate         machineUpdateState
+	websiteUpdates        websiteUpdates
 	mcpConfigMu           sync.Mutex // serializes read-modify-write of <agentDir>/mcp.json
 	disableBackgroundJobs bool
 	jobsStarted           bool // guarded by taskMu
@@ -237,6 +241,8 @@ func New(deps Deps) (*Server, error) {
 		runInstall:            deps.RunInstall,
 		installWatched:        deps.InstallWatched,
 		canInstallWatched:     deps.CanInstallWatched,
+		watchedUpdateProblem:  deps.WatchedUpdateProblem,
+		websiteUpdates:        websiteUpdates{poll: 2 * time.Second, settle: 10 * time.Second},
 		runRestart:            deps.RunRestart,
 		canRestart:            deps.CanRestart,
 		machineUpdate:         machineUpdateState{returnLimit: defaultMachineReturnLimit, returnPoll: defaultMachineReturnPoll},
@@ -538,6 +544,7 @@ func (s *Server) Register(mux *http.ServeMux) {
 		mux.HandleFunc("/api/check-update", s.auth.Wrap(s.handleCheckUpdate))
 		mux.HandleFunc("/api/update", s.auth.Wrap(s.handleUpdate))
 		mux.HandleFunc("/api/restart", s.auth.Wrap(s.handleRestart))
+		mux.HandleFunc("/api/self-update", s.auth.Wrap(s.handleSelfUpdate))
 	}
 	if s.headless {
 		s.registerHeadless(mux)

@@ -618,6 +618,7 @@ func (m *untouchedMachine) AllowWebsiteTerminals(allowed bool) {
 	}
 }
 func (m *untouchedMachine) EndWebsiteTerminals(string, bool) {}
+func (m *untouchedMachine) EndWebsiteUpdateWait()            {}
 func (m *untouchedMachine) WebsiteTerminalOwners() []string  { return nil }
 func (m *untouchedMachine) ServeWebsiteTerminal(context.Context, string, url.Values, terminal.Conn) error {
 	m.t.Error("served a terminal")
