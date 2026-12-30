@@ -371,6 +371,21 @@ test.describe("following a reply while the page moves by itself", () => {
     await expect(page.locator(".follow-button")).toHaveCount(0);
   });
 
+  test("the scroll bar still leaves the end after the page has grown", async ({ page, sessionsDir }, testInfo) => {
+    await openAtEnd(page, sessionsDir, testInfo);
+    // Grown without a scroll, then moved without a finger, once.
+    await page.evaluate(async () => {
+      const element = document.createElement("div");
+      element.style.cssText = "height: 60px; flex: none";
+      document.getElementById("messages")!.append(element);
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      const content = document.getElementById("content")!;
+      content.scrollTop = content.scrollHeight / 2;
+    });
+    await expect(page.locator(".follow-button")).toBeVisible();
+    await expect.poll(() => fromBottom(page)).toBeGreaterThan(500);
+  });
+
   test("messages of several lines, sent one after the other", async ({ page, sessionsDir }, testInfo) => {
     await openAtEnd(page, sessionsDir, testInfo);
     for (const word of ["First", "Second", "Third"]) {

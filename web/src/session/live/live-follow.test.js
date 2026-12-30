@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { JSDOM } from 'jsdom';
 import { createFollowScrollController } from './live-follow.js';
 
@@ -193,6 +193,9 @@ describe('createFollowScrollController', () => {
   });
 
   describe('when the page moves by itself', () => {
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+
     // #content scrolls: 5000 high, 500 of it on screen.
     function follow() {
       const page = setup();
@@ -208,7 +211,7 @@ describe('createFollowScrollController', () => {
         fire('scroll');
       };
       scroll(4500);
-      scroll(4500);
+      vi.advanceTimersByTime(1000);
       const button = () => documentImpl.querySelector('.follow-button');
       return { ...page, content, scroll, button };
     }
@@ -227,6 +230,12 @@ describe('createFollowScrollController', () => {
       scroll(top, changes);
       expect(controller.isFollowing()).toBe(true);
       expect(button()).toBeNull();
+    });
+
+    it('goes back to the end after a move that was not the user', () => {
+      const { content, scroll } = follow();
+      scroll(4472, { scrollHeight: 5394 });
+      expect(content.scrollTo).toHaveBeenCalledWith({ top: 5394, behavior: 'auto' });
     });
 
     it('finishes a scroll to the end that was planned before the page moved', () => {
@@ -248,7 +257,6 @@ describe('createFollowScrollController', () => {
     );
 
     it('the page rolling on after the finger is lifted is still the user', () => {
-      vi.useFakeTimers();
       const { controller, content, fire, scroll } = follow();
       fire('touchmove', { target: content });
       for (const top of [4490, 4470, 4450]) {
@@ -259,11 +267,9 @@ describe('createFollowScrollController', () => {
       vi.advanceTimersByTime(200);
       scroll(4300, { scrollHeight: 5300 });
       expect(controller.isFollowing()).toBe(false);
-      vi.useRealTimers();
     });
 
     it('following a reply after a touch does not count as the user scrolling', () => {
-      vi.useFakeTimers();
       const { controller, content, fire, scroll } = follow();
       fire('touchmove', { target: content });
       for (const height of [5100, 5200, 5300, 5400]) {
@@ -272,7 +278,6 @@ describe('createFollowScrollController', () => {
       }
       scroll(4872, { scrollHeight: 5800 });
       expect(controller.isFollowing()).toBe(true);
-      vi.useRealTimers();
     });
 
     it('a finger or a key elsewhere is no scroll of the chat', () => {
