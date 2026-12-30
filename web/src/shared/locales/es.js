@@ -1139,6 +1139,14 @@ export default {
   'service.waiting': 'Esperando a que la máquina se conecte…',
   'service.readScript': 'Leer antes el script',
   'service.rename': 'Renombrar {name}',
+  'service.terminalOn': 'Terminal: activada. Para desactivarla, ejecuta allí:',
+  'service.terminalOff':
+    'Terminal: desactivada. Para activarla, revisa {place} en pi-web de esa máquina, y ejecuta allí:',
+  'service.terminalNotice':
+    'Este sitio web también puede abrir después una terminal allí: un shell real con los permisos de tu usuario. Ninguna sesión lo registra, los límites definidos dentro de pi no se aplican, y las contraseñas que escribas en ella pasan por este sitio web. Para desactivarlo, ejecuta allí el comando de abajo. Si ya está instalada esta versión de pi-web o una más reciente, eso también funciona antes de conectar. Si pi-web no está en esa carpeta, usa su propia ruta; el comando de configuración la muestra.',
+  'service.terminalNewTitle': 'Este sitio web puede abrir una terminal en {names}',
+  'service.terminalNew':
+    'Allí es un shell real con los permisos de tu usuario. Ninguna sesión lo registra, los límites definidos dentro de pi no se aplican, y las contraseñas que escribas en ella pasan por este sitio web. Si no quieres esto, ejecuta allí el comando de abajo. Si pi-web no está en esa carpeta, su registro allí muestra el comando completo.',
   'service.limitReached':
     'Esta cuenta ha agotado su tiempo de actividad de este mes. Ahora las respuestas se muestran cuando están terminadas, no palabra por palabra. Enviar, leer y detener siguen funcionando.',
   'service.pagesFull':

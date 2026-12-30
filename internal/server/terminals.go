@@ -1,10 +1,13 @@
 package server
 
 import (
+	"context"
 	"database/sql"
 	"errors"
 	"net/http"
+	"net/url"
 
+	"pi-web/internal/auth"
 	"pi-web/internal/terminal"
 )
 
@@ -30,7 +33,7 @@ func (s *Server) syncTerminalSetting() {
 func (s *Server) openTerminals() []string {
 	ids := []string{}
 	if s.terminals != nil {
-		for _, info := range s.terminals.List() {
+		for _, info := range s.terminals.List("") {
 			ids = append(ids, info.ID)
 		}
 	}
@@ -63,6 +66,17 @@ func writeTerminalError(w http.ResponseWriter, err error) {
 // so reading the list checks the Host alone; other websites cannot read it.
 func (s *Server) terminalHandler(handler http.HandlerFunc) http.HandlerFunc {
 	return s.auth.Wrap(func(w http.ResponseWriter, r *http.Request) {
+		if auth.FromRemoteLine(r.Context()) {
+			// The website has checked its Origin. An owner is there only while the
+			// user allows the website a terminal, see internal/remote.
+			if auth.WebsiteTerminalOwner(r.Context()) == "" {
+				writeTerminalError(w, terminal.ErrOff)
+				return
+			}
+			s.syncTerminalSetting()
+			handler(w, r)
+			return
+		}
 		plainRead := r.Method == http.MethodGet && r.Header.Get("Origin") == "" && r.Header.Get("Upgrade") == ""
 		if !s.auth.FromOwnPage(r) && !(plainRead && s.auth.KnownHost(r)) {
 			writeJSONError(w, http.StatusForbidden, "the terminal opens only from pi-web's own page")
@@ -75,13 +89,14 @@ func (s *Server) terminalHandler(handler http.HandlerFunc) http.HandlerFunc {
 
 // handleTerminals lists the terminals, starts one in a session's folder, or ends one.
 func (s *Server) handleTerminals(w http.ResponseWriter, r *http.Request) {
+	owner := auth.WebsiteTerminalOwner(r.Context())
 	switch r.Method {
 	case http.MethodGet:
-		if !s.terminals.On() {
+		if !s.terminals.OnFor(owner) {
 			writeTerminalError(w, terminal.ErrOff)
 			return
 		}
-		writeJSON(w, 0, map[string]any{"terminals": s.terminals.List(), "limit": terminal.Limit})
+		writeJSON(w, 0, map[string]any{"terminals": s.terminals.List(owner), "limit": terminal.Limit})
 	case http.MethodPost:
 		var body struct {
 			SessionID string `json:"sessionId"`
@@ -91,7 +106,7 @@ func (s *Server) handleTerminals(w http.ResponseWriter, r *http.Request) {
 		if !decodeJSONBody(w, r, &body) {
 			return
 		}
-		if !s.terminals.On() {
+		if !s.terminals.OnFor(owner) {
 			writeTerminalError(w, terminal.ErrOff)
 			return
 		}
@@ -99,14 +114,14 @@ func (s *Server) handleTerminals(w http.ResponseWriter, r *http.Request) {
 		if resolveOrWriteError(w, err) {
 			return
 		}
-		info, err := s.terminals.Start(cwd, body.Cols, body.Rows)
+		info, err := s.terminals.Start(owner, cwd, body.Cols, body.Rows)
 		if err != nil {
 			writeTerminalError(w, err)
 			return
 		}
 		writeJSON(w, http.StatusCreated, info)
 	case http.MethodDelete:
-		if err := s.terminals.End(r.URL.Query().Get("id")); err != nil {
+		if err := s.terminals.End(owner, r.URL.Query().Get("id")); err != nil {
 			writeTerminalError(w, err)
 			return
 		}
@@ -126,4 +141,44 @@ func (s *Server) handleTerminalSocket(w http.ResponseWriter, r *http.Request) {
 	if err := s.terminals.ServeSocket(w, r); err != nil {
 		writeTerminalError(w, err)
 	}
+}
+
+// What internal/remote uses of the terminals. None of it can be reached by a
+// request.
+
+// AllowWebsiteTerminals follows the switch in remote.json.
+func (s *Server) AllowWebsiteTerminals(allowed bool) {
+	if s.terminals != nil {
+		s.terminals.AllowWebsite(allowed)
+	}
+}
+
+// TerminalsOn is the setting for the terminal on this computer.
+func (s *Server) TerminalsOn() bool {
+	s.syncTerminalSetting()
+	return s.terminals != nil && !s.headless && s.terminals.OnFor("")
+}
+
+// EndWebsiteTerminals ends the terminals of one signed-in browser.
+func (s *Server) EndWebsiteTerminals(owner string, signedOut bool) {
+	if s.terminals != nil {
+		s.terminals.EndOwned(owner, signedOut)
+	}
+}
+
+// WebsiteTerminalOwners lists the browsers that have terminals here.
+func (s *Server) WebsiteTerminalOwners() []string {
+	if s.terminals == nil {
+		return nil
+	}
+	return s.terminals.Owners()
+}
+
+// ServeWebsiteTerminal shows a terminal over the line until ctx ends.
+func (s *Server) ServeWebsiteTerminal(ctx context.Context, owner string, query url.Values, conn terminal.Conn) error {
+	if s.terminals == nil || s.headless || owner == "" {
+		return terminal.ErrOff
+	}
+	s.syncTerminalSetting()
+	return s.terminals.Serve(ctx, owner, query, conn)
 }

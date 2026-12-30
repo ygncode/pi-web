@@ -66,14 +66,19 @@ func (s *stream) addCredit(n int64) {
 	s.enqueue()
 }
 
-func (s *stream) serve(method, path, query string, header http.Header) {
+// serve runs the request. owner is set for one about terminals.
+func (s *stream) serve(method, path, query string, header http.Header, owner string) {
 	defer func() {
 		if recover() != nil {
 			s.line.failStream(s, machines.CodeOffline)
 		}
 	}()
 	target := &url.URL{Path: path, RawQuery: query}
-	req, err := http.NewRequestWithContext(auth.WithRemoteLine(s.ctx), method, target.RequestURI(), s.body)
+	ctx := auth.WithRemoteLine(s.ctx)
+	if owner != "" {
+		ctx = auth.WithWebsiteTerminal(ctx, owner)
+	}
+	req, err := http.NewRequestWithContext(ctx, method, target.RequestURI(), s.body)
 	if err != nil {
 		s.line.failStream(s, machines.CodePathForbidden)
 		return

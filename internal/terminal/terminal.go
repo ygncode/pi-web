@@ -6,6 +6,7 @@ import (
 	"crypto/rand"
 	"errors"
 	"os"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -15,6 +16,9 @@ import (
 const (
 	// Limit is how many terminals may run at once.
 	Limit = 8
+	// WebsiteLimit is how many of them the piremotecontrol website may start, so
+	// that it cannot take every place from this computer's own pages.
+	WebsiteLimit = 4
 
 	maxCols, maxRows = 500, 300
 	// hangupGrace is how long programs may take to end before they are killed.
@@ -56,6 +60,9 @@ type Info struct {
 	Number  int       `json:"number"`
 	Dir     string    `json:"dir"`
 	Started time.Time `json:"started"`
+	// Owner is set for a terminal that was started through the piremotecontrol
+	// website: it names the signed-in browser. The website reaches only these.
+	Owner string `json:"-"`
 }
 
 // Manager owns the terminals. It starts turned off.
@@ -66,11 +73,17 @@ type Manager struct {
 	terminals map[string]*Terminal
 	onChange  func()
 	running   sync.WaitGroup
+
+	// website: the piremotecontrol website may use terminals here.
+	website bool
+	// signedOut are owners that may start nothing any more. A request of theirs
+	// can still be on its way when the sign-out arrives.
+	signedOut map[string]bool
 }
 
 // NewManager calls onChange, without a lock held, when the list changes.
 func NewManager(onChange func()) *Manager {
-	return &Manager{terminals: map[string]*Terminal{}, onChange: onChange}
+	return &Manager{terminals: map[string]*Terminal{}, signedOut: map[string]bool{}, onChange: onChange}
 }
 
 // SetOn turns the terminals on or off. Off ends all of them.
@@ -79,13 +92,66 @@ func (m *Manager) SetOn(on bool) {
 	m.on = on && !m.closed
 	var ending []*Terminal
 	if !on {
-		for id, t := range m.terminals {
-			ending = append(ending, t)
+		ending = m.takeLocked(func(*Terminal) bool { return true })
+	}
+	m.mu.Unlock()
+	m.endAll(ending)
+}
+
+// AllowWebsite lets the piremotecontrol website use terminals, or not. Not
+// allowed ends those it started.
+func (m *Manager) AllowWebsite(allowed bool) {
+	m.mu.Lock()
+	m.website = allowed
+	var ending []*Terminal
+	if !allowed {
+		ending = m.takeLocked(func(t *Terminal) bool { return t.Owner != "" })
+	}
+	m.mu.Unlock()
+	m.endAll(ending)
+}
+
+// EndOwned ends the terminals of an owner. One that signed out starts no more.
+func (m *Manager) EndOwned(owner string, signedOut bool) {
+	if owner == "" {
+		return // This computer's own.
+	}
+	m.mu.Lock()
+	if signedOut {
+		m.signedOut[owner] = true
+	}
+	ending := m.takeLocked(func(t *Terminal) bool { return t.Owner == owner })
+	m.mu.Unlock()
+	m.endAll(ending)
+}
+
+// Owners lists who has terminals started through the website.
+func (m *Manager) Owners() []string {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	var owners []string
+	for _, t := range m.terminals {
+		if t.Owner != "" && !slices.Contains(owners, t.Owner) {
+			owners = append(owners, t.Owner)
+		}
+	}
+	return owners
+}
+
+// takeLocked removes terminals from the list. The caller ends them.
+func (m *Manager) takeLocked(which func(*Terminal) bool) []*Terminal {
+	var taken []*Terminal
+	for id, t := range m.terminals {
+		if which(t) {
+			taken = append(taken, t)
 			m.running.Add(1)
 			delete(m.terminals, id)
 		}
 	}
-	m.mu.Unlock()
+	return taken
+}
+
+func (m *Manager) endAll(ending []*Terminal) {
 	for _, t := range ending {
 		m.end(t)
 	}
@@ -94,11 +160,21 @@ func (m *Manager) SetOn(on bool) {
 	}
 }
 
-func (m *Manager) On() bool {
+// OnFor reports whether owner may use terminals; "" is this computer's own page.
+func (m *Manager) OnFor(owner string) bool {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	return m.on
+	return m.onForLocked(owner)
 }
+
+func (m *Manager) onForLocked(owner string) bool {
+	return m.on && (owner == "" || m.website && !m.signedOut[owner])
+}
+
+// visible: this computer's own page sees every terminal, the website only those
+// started through it. One of this computer may have more rights by now, such as
+// after sudo.
+func visible(t *Terminal, owner string) bool { return owner == "" || t.Owner != "" }
 
 // Close ends every terminal and waits for them.
 func (m *Manager) Close() {
@@ -109,20 +185,23 @@ func (m *Manager) Close() {
 	m.running.Wait()
 }
 
-func (m *Manager) List() []Info {
+// List returns the terminals that owner may see.
+func (m *Manager) List(owner string) []Info {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	list := make([]Info, 0, len(m.terminals))
 	for _, t := range m.terminals {
-		list = append(list, t.Info)
+		if visible(t, owner) {
+			list = append(list, t.Info)
+		}
 	}
 	sort.Slice(list, func(i, j int) bool { return list[i].Started.Before(list[j].Started) })
 	return list
 }
 
 // Start opens a shell in dir.
-func (m *Manager) Start(dir string, cols, rows int) (Info, error) {
-	t, err := m.start(dir, cols, rows)
+func (m *Manager) Start(owner, dir string, cols, rows int) (Info, error) {
+	t, err := m.start(owner, dir, cols, rows)
 	if err != nil {
 		return Info{}, err
 	}
@@ -130,14 +209,25 @@ func (m *Manager) Start(dir string, cols, rows int) (Info, error) {
 	return t.Info, nil
 }
 
-func (m *Manager) start(dir string, cols, rows int) (*Terminal, error) {
+func (m *Manager) start(owner, dir string, cols, rows int) (*Terminal, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	if !m.on {
+	if !m.onForLocked(owner) {
 		return nil, ErrOff
 	}
 	if len(m.terminals) >= Limit {
 		return nil, ErrLimit
+	}
+	if owner != "" {
+		fromWebsite := 0
+		for _, t := range m.terminals {
+			if t.Owner != "" {
+				fromWebsite++
+			}
+		}
+		if fromWebsite >= WebsiteLimit {
+			return nil, ErrLimit
+		}
 	}
 	if info, err := os.Stat(dir); err != nil || !info.IsDir() {
 		return nil, ErrFolder
@@ -158,7 +248,7 @@ func (m *Manager) start(dir string, cols, rows int) (*Terminal, error) {
 		return nil, err
 	}
 	t := &Terminal{
-		Info:    Info{ID: rand.Text(), Number: number, Dir: dir, Started: time.Now()},
+		Info:    Info{ID: rand.Text(), Number: number, Dir: dir, Started: time.Now(), Owner: owner},
 		shell:   sh,
 		cols:    cols,
 		rows:    rows,
@@ -187,8 +277,8 @@ func (m *Manager) forget(t *Terminal) {
 }
 
 // End ends a terminal and everything that runs in front in it.
-func (m *Manager) End(id string) error {
-	t, err := m.get(id)
+func (m *Manager) End(owner, id string) error {
+	t, err := m.get(owner, id)
 	if err != nil {
 		return err
 	}
@@ -216,14 +306,14 @@ func (m *Manager) end(t *Terminal) {
 	}()
 }
 
-func (m *Manager) get(id string) (*Terminal, error) {
+func (m *Manager) get(owner, id string) (*Terminal, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	if !m.on {
+	if !m.onForLocked(owner) {
 		return nil, ErrOff
 	}
 	t := m.terminals[id]
-	if t == nil {
+	if t == nil || !visible(t, owner) {
 		return nil, ErrUnknown
 	}
 	return t, nil

@@ -1,3 +1,4 @@
+import { lowDensityInWebKit, REAL_DENSITY } from "../lib/density";
 import { answerRename } from "../lib/rename";
 import { randomUUID } from "node:crypto";
 import { basename } from "node:path";
@@ -37,6 +38,8 @@ import {
 } from "../lib/machines";
 import { launchServer, stopServerAndWait } from "../lib/server";
 import { realWorkingDir } from "../lib/sessions";
+
+test.use(lowDensityInWebKit);
 
 // Two real pi-web servers: the browser only ever talks to the hub, which
 // proxies /m/<id>/… to the remote. Every test starts its own pair because the
@@ -402,7 +405,7 @@ test.describe("two machines", () => {
   });
 
   for (const width of [320, 390]) {
-    test(`the switcher fits a ${width}px phone`, async ({ page }) => {
+    test(`the switcher fits a ${width}px phone`, { tag: REAL_DENSITY }, async ({ page }) => {
       await page.setViewportSize({ width, height: 740 });
       await addRemote(machines);
       await showOneMachine(page); // the button then names the machine

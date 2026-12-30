@@ -1,8 +1,8 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { JSDOM } from 'jsdom';
 import { createFollowScrollController } from './live-follow.js';
 
-function setup({ scrollHeight = 2000, innerHeight = 1000 } = {}) {
+function setup({ scrollHeight = 2000, innerHeight = 1000, endsAtOlderMessage } = {}) {
   const dom = new JSDOM('<body><main id="content"></main></body>');
   const documentImpl = dom.window.document;
   Object.defineProperty(documentImpl.documentElement, 'scrollHeight', {
@@ -44,15 +44,16 @@ function setup({ scrollHeight = 2000, innerHeight = 1000 } = {}) {
       cb();
       return 0;
     },
-    setTimeoutImpl: (cb) => {
-      cb();
-      return 0;
-    },
+    setTimeoutImpl: (cb, ms) => setTimeout(cb, ms),
+    endsAtOlderMessage,
   });
   return { dom, documentImpl, windowImpl, handlers, fire, controller };
 }
 
 describe('createFollowScrollController', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
   it('starts following and scrolls to bottom on init', () => {
     const { windowImpl, controller } = setup();
     expect(controller.isFollowing()).toBe(true);
@@ -219,6 +220,140 @@ describe('createFollowScrollController', () => {
         fire('scroll');
         expect(controller.shouldFollow(), when).toBe(false);
       }
+    });
+  });
+
+  describe('at an older message that ends the page', () => {
+    // scrollHeight 2000 and innerHeight 1000: the bottom is at 1000.
+    function atOlderMessage() {
+      let endsAtOlder = true;
+      const page = setup({ endsAtOlderMessage: () => endsAtOlder });
+      page.windowImpl.scrollY = 1000;
+      page.fire('scroll');
+      return { ...page, showNewest: () => (endsAtOlder = false) };
+    }
+    const follows = ({ controller }) =>
+      controller.isFollowing() || controller.isAtBottom() || controller.shouldFollow();
+
+    it('does not follow, and shows no button before something is new', () => {
+      const page = atOlderMessage();
+      page.fire('keydown', { key: 'End' });
+      expect(follows(page)).toBe(false);
+      expect(page.documentImpl.querySelector('.follow-button')).toBeNull();
+    });
+
+    it('still does not follow after a new line so short that the bottom is near', () => {
+      const page = atOlderMessage();
+      expect(page.controller.isHeld()).toBe(true);
+      page.showNewest();
+      expect(follows(page)).toBe(false);
+      // The page got shorter, for example because a preview was removed.
+      page.windowImpl.scrollY = 990;
+      page.fire('scroll');
+      expect(follows(page)).toBe(false);
+    });
+
+    it('stays at the next older message that is opened after that', () => {
+      let endsAtOlder = true;
+      const { controller } = setup({ endsAtOlderMessage: () => endsAtOlder });
+      controller.extendPreviewFollow();
+      endsAtOlder = false;
+      expect(controller.isHeld()).toBe(false);
+      endsAtOlder = true;
+      expect(controller.shouldFollow()).toBe(false);
+    });
+
+    it('follows again after scrolling down to the newest message', () => {
+      const page = atOlderMessage();
+      page.showNewest();
+      // Not by the page itself.
+      page.windowImpl.scrollY = 1010;
+      page.fire('scroll');
+      expect(follows(page)).toBe(false);
+
+      page.fire('wheel');
+      page.windowImpl.scrollY = 1020;
+      page.fire('scroll');
+      expect(follows(page)).toBe(true);
+    });
+
+    it.each([
+      ['sending a message', (controller) => controller.extendPreviewFollow()],
+      ['starting a command', (controller) => controller.forceFollowToBottom(false)],
+    ])('follows after %s, also before it is in the file', (_name, act) => {
+      const page = atOlderMessage();
+      act(page.controller);
+      page.fire('scroll');
+      expect(follows(page)).toBe(true);
+    });
+  });
+
+  describe('while the page glides to a new message', () => {
+    // The end is at 1000.
+    function gliding() {
+      const page = setup();
+      page.windowImpl.scrollY = 700;
+      page.controller.scrollAfterLayout(true);
+      const scroll = (top) => {
+        page.windowImpl.scrollY = top;
+        page.fire('scroll');
+      };
+      scroll(750);
+      return { ...page, scroll };
+    }
+
+    it('still follows, and shows no button', () => {
+      const { controller, documentImpl } = gliding();
+      expect(controller.isFollowing()).toBe(true);
+      expect(documentImpl.querySelector('.follow-button')).toBeNull();
+    });
+
+    it('ends with a scroll up, by whatever', () => {
+      const { controller, scroll } = gliding();
+      scroll(740);
+      expect(controller.isFollowing()).toBe(false);
+      scroll(745);
+      expect(controller.isFollowing()).toBe(false);
+    });
+
+    it.each(['wheel', 'touchmove'])('ends with %s, also down', (type) => {
+      const { controller, fire, scroll } = gliding();
+      fire(type);
+      scroll(760);
+      expect(controller.isFollowing()).toBe(false);
+    });
+
+    it('goes on as long as the page moves', () => {
+      const { controller, scroll } = gliding();
+      for (let top = 760; top < 900; top += 10) {
+        vi.advanceTimersByTime(90);
+        scroll(top);
+      }
+      expect(controller.isFollowing()).toBe(true);
+    });
+
+    it('is over when the page stands still short of the end', () => {
+      const { controller, documentImpl, scroll } = gliding();
+      // Find in page: further down, but not to the end.
+      scroll(850);
+      vi.advanceTimersByTime(300);
+      expect(controller.isFollowing()).toBe(false);
+      expect(controller.shouldFollow()).toBe(false);
+      expect(documentImpl.querySelector('.follow-button')).not.toBeNull();
+    });
+
+    it('ends with a press in the chat, as on its scroll bar', () => {
+      const { controller, documentImpl, fire, scroll } = gliding();
+      fire('pointerdown', { target: documentImpl.getElementById('content') });
+      scroll(760);
+      expect(controller.isFollowing()).toBe(false);
+    });
+
+    it('is over at the end: a later jump leaves it', () => {
+      const { controller, scroll } = gliding();
+      scroll(1000);
+      scroll(300);
+      expect(controller.isFollowing()).toBe(false);
     });
   });
 });

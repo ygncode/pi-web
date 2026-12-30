@@ -23,7 +23,11 @@ While Preview is on, every session on this computer has it too:
 
 When the app stops, Preview says so, and shows it again as soon as it runs. **Ask pi to start it** writes a message for you, but does not send it.
 
-If you add an app in a session, its preview closes when you archive or delete that session.
+**pi can show you an app itself** while Preview is on. A button with the name of the app is then under its answer. On a computer or a tablet in landscape, Preview also opens by itself if you are looking at that session. On a phone, tap the button.
+
+If pi-web stopped showing an app because it kept taking the keyboard, pi cannot bring it back; you can, with **Show again** or the button.
+
+If you or pi add an app in a session, its preview closes when you archive or delete that session.
 
 ## Who can open it
 
