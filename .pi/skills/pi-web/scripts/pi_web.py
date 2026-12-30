@@ -28,6 +28,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 import uuid
 from datetime import datetime
 from pathlib import Path
@@ -149,6 +150,9 @@ MACHINE_SETTING_KEYS = {
     "pi-web:v1:show-btw-in-index",
     SETTING_ALIASES["explain-model"],
 }
+
+# For each machine; they are asked at the same time.
+USAGE_TIMEOUT_SECONDS = 5
 
 UNUSABLE_MACHINE_STATUS = {
     "offline": "is offline, not on Tailscale, or its pi-web is not running",
@@ -1560,6 +1564,63 @@ def cmd_machine_list(client, _args):
     emit(listed)
 
 
+def _machine_usage(client, machine):
+    """CPU, memory and disk of one entry of list_machines(). What is not known is left out."""
+    try:
+        usage = client.on_machine(machine).request("GET", "/api/system-usage", timeout=USAGE_TIMEOUT_SECONDS)
+    except CtlError as err:
+        if err.http_status != 404:
+            raise
+        raise CtlError(f"{machine['name']} runs a pi-web that cannot tell this; update pi-web there") from err
+    shown = {"machine": machine["name"]}
+    for field, name, unit, digits in (
+        ("cpuPercent", "cpuPercent", 1, 1),
+        ("memoryPercent", "memoryPercent", 1, 1),
+        ("memoryUsedBytes", "memoryUsedGiB", 2**30, 2),
+        ("memoryTotalBytes", "memoryTotalGiB", 2**30, 2),
+        ("diskFreeBytes", "diskFreeGiB", 2**30, 2),
+        ("diskTotalBytes", "diskTotalGiB", 2**30, 2),
+    ):
+        value = usage.get(field)
+        if isinstance(value, (int, float)):
+            shown[name] = round(value / unit, digits)
+    # Versions before the fields in bytes send only the two percentages.
+    if "memoryPercent" in usage and "memoryTotalBytes" not in usage:
+        shown["note"] = "memory in GiB and disk space need a newer pi-web there; update it"
+    return shown
+
+
+def cmd_machine_usage(client, args):
+    wanted = (args.target or "this").strip()
+    every = wanted.casefold() == "all"
+    if client.headless or wanted.casefold() == "this":
+        # Not from list_machines(): that waits for the others, and a headless pi-web refuses it.
+        name = client.request("GET", "/api/machine-info").get("hostname") or "this"
+        this = {"id": None, "name": name, "this": True}
+        machines = [this if every else find_machine([this], wanted)]
+    else:
+        machines = client.list_machines()
+        if not every:
+            machines = [find_machine(machines, wanted)]
+    if not every:
+        emit({"machines": [_machine_usage(client, machines[0])]})
+        return
+
+    def ask(machine):
+        try:
+            return _machine_usage(client, machine), None
+        except CtlError as err:
+            return None, {"machine": machine["name"], "error": str(err)}
+
+    with ThreadPoolExecutor(max_workers=len(machines)) as pool:
+        answers = list(pool.map(ask, machines))
+    shown = {"machines": [usage for usage, _ in answers if usage]}
+    errors = [error for _, error in answers if error]
+    if errors:
+        shown["errors"] = errors
+    emit(shown)
+
+
 def _added_machines(client):
     return [machine for machine in client.list_machines() if not machine["this"]]
 
@@ -1940,6 +2001,8 @@ def build_parser():
 
     machine = group("machine", "The other machines this pi-web can use")
     command(machine, "list", cmd_machine_list, "This computer, the added machines and those of the website account, with status", target=False)
+    p = command(machine, "usage", cmd_machine_usage, "CPU, memory and free disk space", target=False)
+    p.add_argument("target", metavar="NAME", nargs="?", help="Name or id, or `all` (default: this computer)")
     p = command(machine, "test", cmd_machine_test, "Check the connection to a machine", target=False)
     p.add_argument("target", metavar="NAME", help="Name or id")
     p = command(machine, "add", cmd_machine_add, "Let this pi-web use another machine", target=False)
