@@ -126,6 +126,17 @@ test.describe("terminal", () => {
     expect(await terminals(page)).toHaveLength(0);
   });
 
+  test("lies on the sheet without a box of its own", async ({ page }) => {
+    await openSession(page);
+    await openTerminal(page);
+    const backgrounds = await page
+      .locator(".terminal-screen")
+      .locator(".xterm, .xterm-viewport, .xterm-scrollable-element, .xterm-screen, .xterm-rows")
+      .evaluateAll((layers) => layers.map((layer) => getComputedStyle(layer).backgroundColor));
+    expect(backgrounds.length).toBeGreaterThanOrEqual(4);
+    expect(new Set(backgrounds)).toEqual(new Set(["rgba(0, 0, 0, 0)"]));
+  });
+
   test("closes after exit, and shows the chat again", async ({ page }) => {
     await setTerminal(page, true);
     await openSession(page);

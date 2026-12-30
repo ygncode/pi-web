@@ -8806,7 +8806,8 @@
       overflow: auto;
     }
     .terminal-screen .xterm { height: 100%; }
-    .terminal-screen .xterm .xterm-viewport { background: transparent; }
+    /* xterm.js rounds the color of the sheet, which would show as a faint box. */
+    .terminal-screen .xterm :is(.xterm-viewport, .xterm-scrollable-element) { background: transparent !important; }
 
     .terminal-empty {
       flex: 1;
