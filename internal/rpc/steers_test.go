@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"reflect"
 	"slices"
+	"strconv"
 	"sync"
 	"testing"
 	"time"
@@ -238,6 +239,36 @@ func TestAStoppedMessageWithAChangedTextIsNotSentAgain(t *testing.T) {
 			}
 			if len(keeper.kept) != len(tc.wantKept) || len(keeper.kept) > 0 && !reflect.DeepEqual(keeper.kept, tc.wantKept) {
 				t.Errorf("kept %#v, want %#v", keeper.kept, tc.wantKept)
+			}
+		})
+	}
+}
+
+// pi can queue two messages before it answers the first, and the update can come late.
+func TestStopGivesBackEachWaitingMessageOnce(t *testing.T) {
+	const updateOne, updateBoth = `{"type":"queue_update","steering":["one"]}`, `{"type":"queue_update","steering":["one","two"]}`
+	answer := func(id string) string {
+		return `{"id":"` + id + `","type":"response","command":"prompt","success":true,"data":{"disposition":"queued"}}`
+	}
+	image := []chat.Image{{Type: "image", Data: "aW1n", MimeType: "image/png"}}
+	want := []chat.Request{{Message: "one", Images: image}, {Message: "two"}}
+	for name, lines := range map[string][]string{
+		"update before each answer": {updateOne, answer("1"), updateBoth, answer("2")},
+		"both updates first":        {updateOne, updateBoth, answer("1"), answer("2")},
+		"updates after the answers": {answer("1"), updateOne, answer("2"), updateBoth},
+	} {
+		t.Run(name, func(t *testing.T) {
+			w := &piRPCWorker{pending: make(map[string]chan response), steersSent: slices.Clone(want)}
+			for i, request := range want {
+				w.unanswered = append(w.unanswered, &sentPrompt{id: strconv.Itoa(i + 1), request: request})
+			}
+			for _, line := range lines {
+				w.handleRPCLine(line)
+			}
+			w.mu.Lock()
+			defer w.mu.Unlock()
+			if got := requestsOf(w.asSentLocked([]string{"one", "two"})); !reflect.DeepEqual(got, want) {
+				t.Errorf("given back %#v, want %#v", got, want)
 			}
 		})
 	}

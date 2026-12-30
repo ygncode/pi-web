@@ -40,8 +40,9 @@ type queuedSteer struct {
 	sent *sentPrompt
 }
 
-// noteQueuedLocked is called when pi answers that it has queued a message. The
-// queue_update just before has it as the newest entry that belongs to no other message.
+// noteQueuedLocked is called when pi answers that it has queued a message. Usually the
+// queue_update with it came just before. When its text there is not certain, the message
+// stays in steersSent: a wrong guess would swap it with another one.
 func (w *piRPCWorker) noteQueuedLocked(id string) {
 	isIt := func(sent *sentPrompt) bool { return sent.id == id }
 	at := slices.IndexFunc(w.unanswered, isIt)
@@ -53,23 +54,30 @@ func (w *piRPCWorker) noteQueuedLocked(id string) {
 		return
 	}
 	sent := prompts[at]
-	if i := slices.IndexFunc(w.steersSent, func(request chat.Request) bool { return reflect.DeepEqual(request, sent.request) }); i >= 0 {
-		w.steersSent = slices.Delete(slices.Clone(w.steersSent), i, i+1)
-	}
 	older, stillQueued := w.queued, []queuedSteer(nil)
-	text, isFound := "", false
+	var unknown []string // newest first
 	for _, entry := range slices.Backward(w.steering) {
 		if i := lastIndex(older, func(steer queuedSteer) bool { return steer.text == entry }); i >= 0 {
 			stillQueued = append(stillQueued, older[i])
 			older = slices.Delete(slices.Clone(older), i, i+1)
-		} else if !isFound {
-			text, isFound = entry, true
+		} else {
+			unknown = append(unknown, entry)
 		}
 	}
 	slices.Reverse(stillQueued)
 	w.queued = stillQueued
-	if isFound {
-		w.queued = append(w.queued, queuedSteer{text, sent})
+	i := slices.Index(unknown, sent.request.Message)
+	if i < 0 {
+		i = slices.IndexFunc(unknown, func(entry string) bool {
+			return !slices.ContainsFunc(w.steersSent, func(other chat.Request) bool { return other.Message == entry })
+		})
+	}
+	if i < 0 {
+		return
+	}
+	w.queued = append(w.queued, queuedSteer{unknown[i], sent})
+	if at := slices.IndexFunc(w.steersSent, func(request chat.Request) bool { return reflect.DeepEqual(request, sent.request) }); at >= 0 {
+		w.steersSent = slices.Delete(slices.Clone(w.steersSent), at, at+1)
 	}
 }
 
