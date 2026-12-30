@@ -1096,13 +1096,23 @@ export default {
   'service.waiting': 'Đang chờ máy kết nối…',
   'service.readScript': 'Đọc script trước',
   'service.rename': 'Đổi tên {name}',
+  'service.terminalOn': 'Terminal: bật. Để tắt, chạy lệnh này trên máy:',
+  'service.terminalOff':
+    'Terminal: tắt. Để bật, hãy kiểm tra {place} trong pi-web trên máy đó, rồi chạy lệnh này trên máy:',
+  'service.terminalNotice':
+    'Trang web này cũng có thể mở terminal trên máy đó: một shell thật với quyền của người dùng của bạn. Không phiên nào ghi lại nội dung này, các giới hạn đặt trong pi không áp dụng, và mật khẩu bạn nhập vào đó đi qua trang web này. Để tắt, hãy chạy lệnh bên dưới trên máy đó. Nếu pi-web phiên bản này hoặc một phiên bản mới hơn đã được cài đặt, cách này cũng hoạt động trước khi kết nối. Nếu pi-web không nằm trong thư mục đó, hãy dùng đường dẫn riêng của nó; lệnh thiết lập sẽ in đường dẫn ra.',
+  'service.terminalNewTitle': 'Trang web này có thể mở terminal trên {names}',
+  'service.terminalNew':
+    'Đây là một shell thật với quyền của người dùng của bạn trên máy đó. Không phiên nào ghi lại nội dung này, các giới hạn đặt trong pi không áp dụng, và mật khẩu bạn nhập vào đó đi qua trang web này. Nếu bạn không muốn điều này, hãy chạy lệnh bên dưới trên máy đó. Nếu pi-web không nằm trong thư mục đó, nhật ký của pi-web trên máy đó sẽ hiển thị toàn bộ lệnh.',
   'service.limitReached':
     'Tài khoản này đã dùng hết thời gian bận của tháng này. Giờ đây câu trả lời sẽ hiển thị khi hoàn tất, không hiện dần từng từ. Việc gửi, đọc và dừng vẫn hoạt động.',
   'service.pagesFull':
     'Máy này đang được mở trong quá nhiều tab hoặc thiết bị. Trang này đã ngừng cập nhật; hãy tải lại trang để dùng máy ở đây.',
   'service.confirmRemove': 'Xóa {name}?',
   'service.confirmRemoveMessage':
-    'Máy sẽ bị ngắt kết nối ngay lập tức và khóa của máy sẽ ngừng hoạt động. Các phiên của máy vẫn được giữ trên máy đó. Để dùng lại máy ở đây, hãy thêm lại.',
+    'Máy sẽ bị ngắt kết nối ngay lập tức, và các terminal được mở từ trang web này sẽ kết thúc. pi-web, các phiên, lịch và công việc đang chạy của bạn vẫn ở trên {name} và tiếp tục hoạt động tại đó. Để dùng lại máy này ở đây, hãy thêm lại máy.',
+  'service.uninstallHint':
+    'Để xóa cả những gì lệnh thiết lập đã cài đặt, hãy chạy lệnh này trên {name}. Lệnh sẽ dừng pi-web trên máy đó nếu pi-web do lệnh thiết lập cài đặt.',
   'machines.intro':
     'Dùng các phiên pi trên những máy khác của bạn ngay từ đây. Mỗi máy cần có pi và pi-web, và cùng nằm trong một tailnet.',
   'machines.securityNote':

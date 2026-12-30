@@ -18,7 +18,7 @@ func newTestStore(t *testing.T) *Store {
 	}
 	t.Cleanup(func() { db.Close() })
 	db.SetMaxOpenConns(1)
-	for _, stmt := range []string{ItemsTableDDL, ItemsSessionIndexDDL, ImagesTableDDL, StoppedTableDDL, StateTableDDL} {
+	for _, stmt := range []string{ItemsTableDDL, ItemsSessionIndexDDL, ImagesTableDDL, StoppedTableDDL, UnsureTableDDL, StateTableDDL} {
 		if _, err := db.Exec(stmt); err != nil {
 			t.Fatalf("apply schema: %v", err)
 		}
@@ -227,5 +227,25 @@ func TestHoldStoppedNeverLeavesByItself(t *testing.T) {
 	}
 	if snap, _ = s.List("sid"); len(snap.Items) != 1 || snap.Items[0].Message != "two" {
 		t.Fatalf("after Remove: %+v", snap)
+	}
+}
+
+func TestUnsureMessagesWaitWithTheirWarningUntilSettled(t *testing.T) {
+	s := newTestStore(t)
+	item, err := s.HoldUnsure("sid", chat.Request{Message: "maybe"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ids, err := s.SessionsWithItems(); err != nil || len(ids) != 0 {
+		t.Fatalf("SessionsWithItems = %v, %v", ids, err)
+	}
+	for _, unsure := range []bool{true, false} {
+		snap, err := s.List("sid")
+		if err != nil || len(snap.Items) != 1 || !snap.Items[0].Stopped || snap.Items[0].Unsure != unsure {
+			t.Fatalf("List = %+v, %v, want unsure %v", snap, err, unsure)
+		}
+		if err := s.SettleUnsure("sid", item.Position); err != nil {
+			t.Fatal(err)
+		}
 	}
 }

@@ -18,6 +18,8 @@ type response struct {
 	Error   string          `json:"error"`
 	// failure is why pi can no longer answer. It is not from pi.
 	failure error
+	// settledRuns is how many runs were over when it came.
+	settledRuns int
 }
 
 // refusal is the error of a response without success.

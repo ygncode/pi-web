@@ -120,9 +120,29 @@ jobs:
       - name: Write their checksums into the package
         run: scripts/write-checksums.sh "$RUNNER_TEMP/programs"
 
+  # Last before anything is public. When it stops the release, "Re-run failed jobs" goes on
+  # from here once CI is green, with the programs already built.
+  tested:
+    name: Check that the code is tested
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+
+      - name: Look for a green full CI run on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/check-tested.mjs
+
   release:
     name: Create GitHub Release
-    needs: package
+    needs: tested
     runs-on: ubuntu-latest
     steps:
       - name: Download all artifacts

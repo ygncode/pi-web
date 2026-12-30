@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -19,6 +20,7 @@ import (
 
 	"pi-web/internal/auth"
 	"pi-web/internal/machines"
+	"pi-web/internal/terminal"
 )
 
 // fakeMachine stands in for the running pi-web.
@@ -27,10 +29,11 @@ type fakeMachine struct {
 	mu      sync.Mutex
 	events  map[string]chan machines.Event
 	follows map[string]int
+	*terminal.Manager
 }
 
 func newFakeMachine(handler http.Handler) *fakeMachine {
-	return &fakeMachine{handler: handler, events: map[string]chan machines.Event{}, follows: map[string]int{}}
+	return &fakeMachine{handler: handler, events: map[string]chan machines.Event{}, follows: map[string]int{}, Manager: terminal.NewManager(func() {})}
 }
 
 func (m *fakeMachine) Handler() http.Handler { return m.handler }
@@ -71,6 +74,16 @@ func (m *fakeMachine) FollowRunEnds(ctx context.Context, onEnd func(string)) { <
 
 func (m *fakeMachine) MachineInfo(context.Context) machines.Info {
 	return machines.Info{APIVersion: 1, Hostname: "box", PiReady: true}
+}
+
+func (m *fakeMachine) TerminalsOn() bool                  { return m.OnFor("") }
+func (m *fakeMachine) AllowWebsiteTerminals(allowed bool) { m.AllowWebsite(allowed) }
+func (m *fakeMachine) EndWebsiteTerminals(owner string, signedOut bool) {
+	m.EndOwned(owner, signedOut)
+}
+func (m *fakeMachine) WebsiteTerminalOwners() []string { return m.Owners() }
+func (m *fakeMachine) ServeWebsiteTerminal(ctx context.Context, owner string, query url.Values, conn terminal.Conn) error {
+	return m.Serve(ctx, owner, query, conn)
 }
 
 // website is the other end of the line.

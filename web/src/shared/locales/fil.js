@@ -1118,13 +1118,23 @@ export default {
   'service.waiting': 'Hinihintay na kumonekta ang machine…',
   'service.readScript': 'Basahin muna ang script',
   'service.rename': 'Palitan ang pangalan ng {name}',
+  'service.terminalOn': 'Terminal: naka-on. Para i-off ito, patakbuhin doon:',
+  'service.terminalOff':
+    'Terminal: naka-off. Para i-on ito, tingnan ang {place} sa pi-web sa machine na iyon, at patakbuhin doon:',
+  'service.terminalNotice':
+    'Maaari ring magbukas dito ang website na ito ng terminal: isang totoong shell na may mga karapatan ng user mo. Walang session na nagtatala nito, hindi naaapektuhan ng mga limit na nakatakda sa loob ng pi, at ang mga password na itina-type mo rito ay dumadaan sa website na ito. Para i-off ito, patakbuhin ang command sa ibaba doon. Kung naka-install na ang bersyong ito ng pi-web o mas bago, gumagana rin iyon bago kumonekta. Kung wala ang pi-web sa folder na iyon, gamitin ang sarili nitong path; ipinapakita ito ng setup command.',
+  'service.terminalNewTitle': 'Maaaring magbukas ang website na ito ng terminal sa {names}',
+  'service.terminalNew':
+    'Isa itong totoong shell na may mga karapatan ng user mo roon. Walang session na nagtatala nito, hindi naaapektuhan ng mga limit na nakatakda sa loob ng pi, at ang mga password na itina-type mo rito ay dumadaan sa website na ito. Kung ayaw mo nito, patakbuhin ang command sa ibaba doon. Kung wala ang pi-web sa folder na iyon, makikita sa log nito doon ang buong command.',
   'service.limitReached':
     'Naubos na ng account na ito ang busy time nito para sa buwang ito. Lalabas na ngayon ang mga sagot kapag tapos na, hindi salita por salita. Gumagana pa rin ang pagpapadala, pagbabasa at paghinto.',
   'service.pagesFull':
     'Nakabukas ang machine na ito sa napakaraming tab o device. Huminto na sa pag-update ang page na ito; i-reload ito para magamit ang machine dito.',
   'service.confirmRemove': 'Alisin ang {name}?',
   'service.confirmRemoveMessage':
-    'Madidiskonekta ito agad at hindi na gagana ang key nito. Mananatili rito ang mga session nito. Para magamit itong muli sa website na ito, idagdag ito ulit.',
+    'Madidiskonekta ito agad, at magtatapos ang mga terminal na binuksan mula sa website na ito. Mananatili sa {name} ang pi-web, ang mga session mo, mga schedule at tumatakbong gawain, at magpapatuloy ang mga iyon doon. Para magamit itong muli rito, idagdag ito ulit.',
+  'service.uninstallHint':
+    'Para alisin din ang mga na-install ng setup command, patakbuhin ito sa {name}. Ihihinto nito ang pi-web doon kung ang command ang nag-install nito.',
   'machines.intro':
     'Gamitin mula rito ang mga pi session sa iba mo pang machine. Kailangan ng bawat isa ang pi at pi-web, at dapat nasa iisang tailnet.',
   'machines.securityNote':

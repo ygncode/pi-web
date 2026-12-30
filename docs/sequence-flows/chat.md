@@ -297,7 +297,11 @@ pause/resume, and per-row delete / send-now / edit actions.
   browser closes, and pi-web restarts. Messages and commands reach pi in the
   order they arrived, also while it is still starting: `/api/chat` and `/api/bash`
   take a place in the session's line before they answer (`internal/workers/turn.go`).
-  Stop holds back what pi has not been given yet and gives the messages back. A
+  Stop holds back what pi has not been given yet and gives the messages back.
+  pi can still be preparing a message (input hooks) when Stop clears its queue, so Stop
+  waits up to 1 s for pi's answers and clears again (`internal/rpc/steers.go`); new
+  messages wait meanwhile. After that second the message goes to the queue with a warning
+  (`HoldUnsure`), and is stopped whenever pi answers. A
   message that pi never got, because it did not start, goes to the queue marked as
   stopped (`holdUnsent`), several of them in the order they were sent. The drainer also waits while the
   session runs outside pi-web (a terminal `pi`), and `/api/chat` itself parks

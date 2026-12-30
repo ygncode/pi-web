@@ -3,12 +3,13 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Page } from "@playwright/test";
+import { lowDensityInWebKit } from "../lib/density";
 import { buildSession, uniqueSessionName, writeSession } from "../lib/sessions";
 import { api, removeServer, startQuietServer } from "../lib/machines";
 import { collapseScratchpad, expect, isMobileLayout, openCommandMenu, test } from "../lib/test";
 
 // WebKit's service worker can intercept a POST before page.route sees it.
-test.use({ serviceWorkers: "block" });
+test.use({ serviceWorkers: "block", ...lowDensityInWebKit });
 
 /** An entry of the diff window's ⋯ menu. */
 async function choose(page: Page, name: string) {

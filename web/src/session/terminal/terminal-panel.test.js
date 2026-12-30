@@ -1,6 +1,7 @@
 import { beforeEach, expect, it } from 'vitest';
 import {
   openTerminalPanel,
+  setWebsiteTerminal,
   readTerminalSetting,
   terminalAvailable,
   terminalPanel,
@@ -31,4 +32,21 @@ it('closes an open panel when the terminal is turned off', () => {
   localStorage.setItem(TERMINAL_ENABLED_KEY, 'false');
   readTerminalSetting();
   expect(terminalPanel.open).toBe(false);
+});
+
+// Last: what a machine said lasts as long as the page.
+it('is offered on the website only where the machine allows it', () => {
+  setWebsiteTerminal('box', false);
+  expect(terminalAvailable('box')).toBe(false);
+  setWebsiteTerminal('box', true);
+  expect(terminalAvailable('box')).toBe(true);
+  expect(terminalAvailable('other')).toBe(false);
+});
+
+it('stays open on the website when its settings arrive', () => {
+  setWebsiteTerminal('box', true);
+  openTerminalPanel();
+  localStorage.setItem(TERMINAL_ENABLED_KEY, 'false');
+  readTerminalSetting();
+  expect(terminalPanel.open).toBe(true);
 });

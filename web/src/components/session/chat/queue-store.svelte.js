@@ -76,7 +76,14 @@ export class QueueStore {
 
   #mergeServerSnapshot(snapshot) {
     const serverItems = Array.isArray(snapshot?.items) ? snapshot.items : [];
+    const known = this.items.map((item) => item.position);
     const steers = this.items.filter((item) => item.kind === 'steer');
+    // One that Stop took back is not on its way to pi any more.
+    for (const { stopped, position, message } of serverItems) {
+      if (!stopped || known.includes(position)) continue;
+      const row = steers.findIndex((steer) => steer.text === message);
+      if (row >= 0) steers.splice(row, 1);
+    }
     const queued = serverItems.map((entry) => ({
       id: `q-${entry.position}`,
       kind: 'queued',
@@ -86,6 +93,8 @@ export class QueueStore {
       imageCount: Number(entry.imageCount) || 0,
       // Taken back from pi by Stop. It waits for the user.
       stopped: !!entry.stopped,
+      // pi had not answered when it was stopped, so it may still arrive.
+      unsure: !!entry.unsure,
     }));
     this.items = [...queued, ...steers];
     this.paused = !!snapshot?.paused;

@@ -41,7 +41,7 @@ The **Outline** tab in the sidebar shows the whole conversation, including the s
 
 The filters show only your own messages, or only what you have labeled. To label a message, use the tag button that appears when you point at it.
 
-The link button beside it copies a link to exactly that message.
+The link button beside it copies a link to exactly that message. If you open a link to an older message, the chat stays there when new answers arrive. To follow new messages again, scroll to the newest message, click the arrow at the bottom, or send a message.
 
 ## Try another direction
 

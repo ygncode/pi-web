@@ -46,6 +46,6 @@ This is no lock: whoever can use your pi-web can turn it on again.
 
 ## Good to know
 
-- The terminal works only on the computer whose pi-web you opened. A session on [another machine](machines.md) has no terminal button.
+- In pi-web, the terminal runs only on the computer whose pi-web you opened. A session on [another machine](machines.md) has no terminal button there. The [piremotecontrol website](remote-access.md#open-a-terminal-through-the-website) has its own terminals for connected computers.
 - What you do in the terminal is not saved in a session.
 - pi in this terminal works as in any other. [Switch between terminal and browser](terminal.md)
