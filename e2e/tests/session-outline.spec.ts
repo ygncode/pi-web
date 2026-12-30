@@ -88,6 +88,25 @@ test.describe("session outline (long session, partial content)", () => {
   });
 });
 
+test("a long outline opens at the message on screen, and becomes complete", async ({ page, sessionsDir }, testInfo) => {
+  await collapseScratchpad(page);
+  const entries = buildLongSession() as { id: string; parentId: string | null }[];
+  for (let i = MESSAGE_COUNT; i < 900; i += 1) {
+    entries.push({ ...entries.at(-1)!, id: `o${String(i).padStart(6, "0")}`, parentId: entries.at(-1)!.id });
+  }
+  const id = writeSession(sessionsDir, uniqueSessionName(testInfo, "outline-long"), entries);
+  await page.goto(`/session?id=${encodeURIComponent(id)}`);
+  await expect(page.locator("#tree-status")).toContainText("/ 901 entries");
+  const rows = page.locator("#tree-container .tree-node");
+  // No rows while another tab is open.
+  await expect(rows).toHaveCount(0);
+
+  await openOutline(page);
+  await expect(page.locator("#tree-container .tree-node.active")).toBeInViewport();
+  await expect(rows).toHaveCount(901); // with the header entry
+  await expect(page.locator("#tree-container .tree-node.active")).toBeInViewport();
+});
+
 test.describe("Outline in the session menu", () => {
   const tab = (page: Page, name: string) => page.locator("#sidebar").getByRole("tab", { name });
 

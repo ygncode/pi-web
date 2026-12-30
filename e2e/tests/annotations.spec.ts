@@ -12,8 +12,7 @@ import {
 // Use `attached` (not `visible`): on mobile the tree sidebar is hidden.
 async function waitSessionReady(page: import("@playwright/test").Page) {
   await page
-    .locator("#tree-container .tree-node")
-    .first()
+    .locator("#tree-status", { hasText: "entries" })
     .waitFor({ state: "attached" });
 }
 

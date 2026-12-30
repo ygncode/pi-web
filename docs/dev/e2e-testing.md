@@ -428,7 +428,9 @@ tmux session, with answers from pi-ai's faux provider. It never touches
 
 ## CI
 
-Three jobs in `.github/workflows/ci.yml`:
+A new push to a pull request cancels its older run. Runs of `main` are never cancelled.
+
+Three jobs in `.github/workflows/ci.yml` run the browser tests:
 
 1. `E2E build` runs `make build` once and passes the binary on as an artifact.
 2. `E2E shard N` runs `npx playwright test --shard=N/<total>` with 4 workers in the
@@ -441,6 +443,11 @@ Three jobs in `.github/workflows/ci.yml`:
    test. CI retries a failed test once, so look there for tests that only passed
    on the second try. For a few days from 2026-12-30 the WebKit projects keep the trace of
    the failed first try instead (`webkitTrace` in `playwright.config.ts`).
+
+A pull request that changes only `docs/`, `user-docs/` or `README.md` does not run the
+browser tests: jobs 2 and 3 are shown as skipped, not as passed, and the run's summary
+says so. Any other changed file, or a push to `main`, runs all of them. `Test`,
+`Test (Windows)` and `E2E build` always run.
 
 The image tag is read from `@playwright/test` in `e2e/package-lock.json`, so the
 browsers always match the installed Playwright version.

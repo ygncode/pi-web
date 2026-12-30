@@ -36,12 +36,23 @@
   import { loadToggleState, toggleSessionKey } from '../../session/ui/toggle-state.js';
   import { t } from '../../shared/i18n.js';
   import FullScreenSheet from './FullScreenSheet.svelte';
+  import PreviewBar from './PreviewBar.svelte';
+  import PreviewPanel from './PreviewPanel.svelte';
   import StepsPanel from './StepsPanel.svelte';
   import TerminalPanel from './TerminalPanel.svelte';
   import {
     terminalAvailable,
     terminalPanel,
   } from '../../session/terminal/terminal-panel.svelte.js';
+  import {
+    choosePreview,
+    previewAvailable,
+    previewPanel,
+    refreshPreviews,
+    showApp,
+  } from '../../session/preview/preview-panel.svelte.js';
+  import { watchAppLinks } from '../../session/preview/local-links.js';
+  import { createAppEvents } from '../../shared/app-events.js';
 
   let {
     sessionModel,
@@ -149,6 +160,48 @@
     }),
   );
 
+  function showPreview() {
+    if (activity.isNarrow) {
+      previewPanel.sheetOpen = true;
+      return;
+    }
+    sessionRuntime.rightSidebar?.open();
+    sessionRuntime.rightSidebar?.activateTab('preview');
+  }
+
+  // Only writes the text: the user sends it.
+  function askPi(text) {
+    previewPanel.sheetOpen = false;
+    const composer = document.getElementById('pi-chat-message');
+    if (!composer) return;
+    composer.value = composer.value.trim() ? `${composer.value.trimEnd()}\n${text}` : text;
+    composer.dispatchEvent(new Event('input', { bubbles: true }));
+    composer.focus();
+  }
+
+  onMount(() => {
+    if (machineId) return undefined;
+    // Another session's choice does not count here.
+    choosePreview(null);
+    refreshPreviews();
+    const events = createAppEvents({ event: 'previews', machineId, onEvent: refreshPreviews });
+    try {
+      events.connect();
+    } catch {}
+    const unwatch = watchAppLinks({
+      isOn: () => previewAvailable(machineId),
+      show: ({ appPort, path }) => {
+        showPreview();
+        showApp(appPort, { sessionId, path });
+      },
+    });
+    return () => {
+      previewPanel.sheetOpen = false;
+      events.cleanup();
+      unwatch();
+    };
+  });
+
   // Restore the diff sheet from `?diff=open` on first load. Must seed
   // sessionModals.diff before the sync $effect runs, or that effect would see
   // open=false on first tick and strip the param before we read it. sessionId
@@ -176,7 +229,7 @@
 
 <SessionHeader {title} {cwd} {sessionId} {sessionUUID} />
 
-<CommandMenu {sessionId} {runningSessionIds} />
+<CommandMenu {sessionId} {runningSessionIds} onOpenPreview={showPreview} />
 
 <!-- Live reload (SSE) mounts before <ChatComposer> so its optimistic
      "message sent" listener is attached before the user can send. -->
@@ -202,7 +255,14 @@
   <ChatComposer {sessionId} {chatAvailable} {chatDisabledReason} {cwd} {modelLabel} />
   {#if terminalAvailable(machineId)}<TerminalPanel {sessionId} {cwd} />{/if}
 </div>
-<RightSidebar {sessionId} {scratchpad} projectPath={cwd} {annotationConfig} {activity} />
+<RightSidebar
+  {sessionId}
+  {scratchpad}
+  projectPath={cwd}
+  {annotationConfig}
+  {activity}
+  onAskPi={askPi}
+/>
 <FullScreenSheet
   bind:open={
     () => activity.isNarrow && activity.isOpen,
@@ -214,6 +274,18 @@
   panelClass="steps-sheet-panel"
 >
   <StepsPanel {activity} />
+</FullScreenSheet>
+{#snippet previewActions()}<PreviewBar {sessionId} canClose={false} />{/snippet}
+<FullScreenSheet
+  bind:open={
+    () => activity.isNarrow && previewPanel.sheetOpen, (open) => (previewPanel.sheetOpen = open)
+  }
+  title={t('previews.title')}
+  panelClass="preview-sheet-panel"
+  headerExtra={previewActions}
+>
+  <!-- While the sheet slides away, the chat can be typed into again. -->
+  <PreviewPanel {sessionId} alone={previewPanel.sheetOpen} showBar={false} onAsk={askPi} />
 </FullScreenSheet>
 <ImageModal />
 
