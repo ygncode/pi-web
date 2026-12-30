@@ -86,6 +86,12 @@ export function createStatusEvents({
     }
     lastHeardAt = Date.now();
     for (const sub of subscriptions) sub.connect();
+    // A line socket checks itself by ping and says nothing while nothing
+    // happens: silence is no sign of a dead connection there.
+    if (EventSourceImpl.checksItself) {
+      staleTimer = 0;
+      return;
+    }
     staleTimer = setInterval(reconnectIfStale, STALE_CHECK_MS);
     windowImpl?.document?.addEventListener('visibilitychange', reconnectIfStale);
   }

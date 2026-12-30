@@ -335,7 +335,6 @@ export default {
   'terminal.restore': '缩小',
   'terminal.resize': '调整终端大小',
   'terminal.addToChat': '添加到聊天',
-  'terminal.selectFirst': '请先在终端中选择文本',
   'terminal.selectHint': '长按一个词即可选择文本。',
   'terminal.copy': '复制',
   'terminal.paste': '粘贴',
@@ -776,6 +775,19 @@ export default {
   'previews.close': '关闭',
   'previews.closeNamed': '关闭 {name}',
   'previews.closeAll': '全部关闭',
+  'previews.choose': '应用',
+  'previews.another': '其他应用…',
+  'previews.reload': '重新加载',
+  'previews.newTab': '在新标签页中打开',
+  'previews.loading': '正在打开 {name}…',
+  'previews.emptyTitle': '在这里查看正在运行的应用',
+  'previews.stoppedTitle': '{name} 未运行',
+  'previews.stoppedText': '端口 {port} 没有响应。应用运行后会立即重新显示在这里。',
+  'previews.ask': '让 pi 启动它',
+  'previews.askText': '请启动端口 {port} 上的应用。',
+  'previews.end': '关闭预览',
+  'previews.grabbing': '{name} 不断抢占键盘输入，因此已不再显示。',
+  'previews.showAgain': '重新显示',
   'previews.errorOff': '预览功能已关闭。',
   'previews.errorBadPort': '请输入 1 到 65535 之间的端口。',
   'previews.errorOwnPort': '此端口属于 pi-web。请输入你的应用的端口。',
@@ -985,6 +997,27 @@ export default {
 
   // ── Machines ──
   'machines.title': '机器',
+  'service.intro':
+    '您自己的电脑，连接到本网站。每台电脑都运行 pi 和 pi-web，并由其主动建立连接：无需开放端口，也无需 Tailscale。',
+  'service.securityNote':
+    '任何能使用您此处账户的人，都可以在这些电脑上运行命令。您看到的内容会经过本网站传输，但本网站不会存储任何内容。',
+  'service.emptyTitle': '还没有机器',
+  'service.empty': '添加一台：在该机器上运行一条命令，它就会出现在这里。',
+  'service.runThis': '在该机器上运行此命令',
+  'service.runThisHint':
+    '在该机器的终端中，以您的普通用户身份运行。代码仅可使用一次，10 分钟内有效。',
+  'service.copy': '复制',
+  'service.copied': '已复制',
+  'service.waiting': '正在等待机器连接…',
+  'service.readScript': '先阅读脚本',
+  'service.rename': '重命名 {name}',
+  'service.limitReached':
+    '此账户本月的忙碌时长已用完。现在回答会在完成后一次性显示，而不是逐字显示。发送、阅读和停止功能仍可正常使用。',
+  'service.pagesFull':
+    '此机器在过多的标签页或设备中打开。本页面已停止更新；如需在此处使用，请重新加载页面。',
+  'service.confirmRemove': '移除 {name}？',
+  'service.confirmRemoveMessage':
+    '它会立即断开连接，其密钥也将失效。它的会话仍会保留在该机器上。如需在此处再次使用，请重新添加。',
   'machines.intro':
     '在这里使用其他机器上的 pi 会话。每台机器都需要安装 pi 和 pi-web，并位于同一 tailnet 中。',
   'machines.securityNote': '任何能使用此 pi-web 的人，都可以在你添加的每台机器上运行命令。',

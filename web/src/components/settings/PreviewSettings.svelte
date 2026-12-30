@@ -7,6 +7,8 @@
     closePreview,
     fetchPreviews,
     openPreview,
+    previewErrorText,
+    previewName,
     switchPreviews,
   } from '../../settings/previews.js';
 
@@ -19,16 +21,6 @@
   let error = $state('');
   let busy = $state(false);
   let port = $state('');
-  const errorKeys = {
-    off: 'previews.errorOff',
-    bad_port: 'previews.errorBadPort',
-    own_port: 'previews.errorOwnPort',
-    no_port: 'previews.errorNoPort',
-    address: 'previews.errorAddress',
-  };
-  const textOf = (err) =>
-    errorKeys[err.code] ? t(errorKeys[err.code], { error: err.message }) : err.message;
-
   // A list requested before a change must not replace the one after it.
   let changes = 0;
 
@@ -40,7 +32,7 @@
       if (before === changes) current = loaded;
       if (before === changes && !busy) error = '';
     } catch (err) {
-      if (!current) error = textOf(err);
+      if (!current) error = previewErrorText(err);
     }
   }
 
@@ -54,7 +46,7 @@
       onSaved();
       return true;
     } catch (err) {
-      error = textOf(err);
+      error = previewErrorText(err);
       return false;
     } finally {
       changes++;
@@ -71,9 +63,6 @@
     e.preventDefault();
     if (await change(() => openPreview(Number(port)))) port = '';
   }
-
-  const nameOf = (preview) =>
-    preview.title || t('previews.untitled', { port: String(preview.appPort) });
 
   onMount(() => {
     refresh();
@@ -130,7 +119,7 @@
         <span class="settings-preview-dot" class:running={preview.running} aria-hidden="true"
         ></span>
         <div class="settings-row-label">
-          <span class="name" title={nameOf(preview)}>{nameOf(preview)}</span>
+          <span class="name" title={previewName(preview)}>{previewName(preview)}</span>
           <span class="hint" data-preview-status
             >{t(preview.running ? 'previews.running' : 'previews.stopped', {
               port: String(preview.appPort),
@@ -144,7 +133,7 @@
               href={preview.url}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={t('previews.openNamed', { name: nameOf(preview) })}
+              aria-label={t('previews.openNamed', { name: previewName(preview) })}
               >{t('previews.open')}{@html icon(ExternalLink, { size: 14 })}</a
             >
           {/if}
@@ -152,7 +141,7 @@
             type="button"
             class="settings-link"
             data-preview-close
-            aria-label={t('previews.closeNamed', { name: nameOf(preview) })}
+            aria-label={t('previews.closeNamed', { name: previewName(preview) })}
             disabled={busy}
             onclick={() => change(() => closePreview(preview.appPort))}
             >{t('previews.close')}</button

@@ -5,6 +5,7 @@
 | How to install, configure, and use pi-web | [../user-docs/en/install.md](../user-docs/en/install.md) |
 | How the system is built (packages, data flow, frontend/backend) | [architecture/](architecture/) |
 | How one pi-web uses the sessions on other machines | [architecture/machines.md](architecture/machines.md) |
+| How pi-web is used from the piremotecontrol website | [architecture/remote-control.md](architecture/remote-control.md) |
 | What happens at runtime (startup, chat, live reload, sharing) | [sequence-flows/](sequence-flows/) |
 | Frontend build details (templates vs. web) | [dev/](dev/) |
 | Design system (themes, CSS tokens, custom themes) | [design/design-system.md](design/design-system.md) |

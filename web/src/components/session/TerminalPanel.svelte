@@ -10,10 +10,13 @@
     ArrowRight,
     ArrowUp,
     ChevronDown,
+    ClipboardPaste,
+    Copy,
     Maximize2,
     Minimize2,
     Plus,
     Trash2,
+    X,
   } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
   import { createAppEvents } from '../../shared/app-events.js';
@@ -31,6 +34,7 @@
     startTerminal,
   } from '../../session/terminal/terminal-api.js';
   import { arrowKey, withModifiers } from '../../session/terminal/terminal-keys.js';
+  import DiffMenu from './DiffMenu.svelte';
   import FullScreenSheet from './FullScreenSheet.svelte';
   import TerminalView, { lastTerminalSize } from './TerminalView.svelte';
 
@@ -46,8 +50,8 @@
   const mobileQuery = window.matchMedia?.(MOBILE_MEDIA_QUERY);
   // Not hover: some touch phones claim to have it (see open-focus.js).
   const isTouch = Boolean(window.matchMedia?.('(pointer: coarse)').matches);
-  // The extra keys take 108px.
-  const DEFAULT_HEIGHT = isTouch ? 380 : 280;
+  // The extra keys take 60px, or 104px in two rows.
+  const DEFAULT_HEIGHT = isTouch ? 340 : 280;
   const MIN_HEIGHT = isTouch ? 240 : 140;
   let isMobile = $state(Boolean(mobileQuery?.matches));
 
@@ -385,25 +389,35 @@
       onclick={startNew}>{@html icon(Plus, { size: 16 })}</button
     >
     <div class="terminal-actions">
-      {#if selectedId && !isTouch}
-        <button
-          type="button"
-          class="terminal-action"
-          disabled={!selected}
-          title={selected ? undefined : t('terminal.selectFirst')}
-          onclick={() => addToChat(selected)}>{t('terminal.addToChat')}</button
+      {#if selected && !isTouch}
+        <button type="button" class="terminal-action" onclick={() => addToChat(selected)}
+          >{t('terminal.addToChat')}</button
         >
       {/if}
-      {#if selectedId && !ended}
+      {#if isMobile}
+        {#if selectedId && !ended}
+          <DiffMenu
+            items={[{ label: t('terminal.end'), onSelect: endSelected }]}
+            label={t('diff.more')}
+          />
+        {/if}
         <button
           type="button"
           class="terminal-icon-button"
-          aria-label={t('terminal.end')}
-          title={t('terminal.end')}
-          onclick={endSelected}>{@html icon(Trash2, { size: 16 })}</button
+          aria-label={t('common.close')}
+          title={t('terminal.hide')}
+          onclick={closeTerminalPanel}>{@html icon(X, { size: 18 })}</button
         >
-      {/if}
-      {#if !isMobile}
+      {:else}
+        {#if selectedId && !ended}
+          <button
+            type="button"
+            class="terminal-icon-button"
+            aria-label={t('terminal.end')}
+            title={t('terminal.end')}
+            onclick={endSelected}>{@html icon(Trash2, { size: 16 })}</button
+          >
+        {/if}
         <button
           type="button"
           class="terminal-icon-button"
@@ -480,18 +494,20 @@
       </div>
     {:else if isTouch && !ended}
       <div class="terminal-keys" role="group" aria-label={t('terminal.keys')}>
-        {@render key('Esc', () => pressKey('esc'))}
-        {@render key('Tab', () => pressKey('tab'))}
-        {@render key('Ctrl', () => (modifiers.ctrl = !modifiers.ctrl), {
-          pressed: modifiers.ctrl,
-        })}
-        {@render key('Alt', () => (modifiers.alt = !modifiers.alt), { pressed: modifiers.alt })}
-        {@render key(t('terminal.copy'), showAsText)}
-        {@render key(ArrowLeft, () => pressKey('left'), { name: t('terminal.left') })}
-        {@render key(ArrowUp, () => pressKey('up'), { name: t('terminal.up') })}
-        {@render key(ArrowDown, () => pressKey('down'), { name: t('terminal.down') })}
-        {@render key(ArrowRight, () => pressKey('right'), { name: t('terminal.right') })}
-        {@render key(t('terminal.paste'), paste)}
+        <div class="terminal-keys-row">
+          {@render key('Esc', () => pressKey('esc'))}
+          {@render key('Tab', () => pressKey('tab'))}
+          {@render key('Ctrl', () => (modifiers.ctrl = !modifiers.ctrl), {
+            pressed: modifiers.ctrl,
+          })}
+          {@render key('Alt', () => (modifiers.alt = !modifiers.alt), { pressed: modifiers.alt })}
+          {@render key(ArrowLeft, () => pressKey('left'), { name: t('terminal.left') })}
+          {@render key(ArrowUp, () => pressKey('up'), { name: t('terminal.up') })}
+          {@render key(ArrowDown, () => pressKey('down'), { name: t('terminal.down') })}
+          {@render key(ArrowRight, () => pressKey('right'), { name: t('terminal.right') })}
+          {@render key(Copy, showAsText, { name: t('terminal.copy') })}
+          {@render key(ClipboardPaste, paste, { name: t('terminal.paste') })}
+        </div>
       </div>
     {/if}
   {:else if loaded}
@@ -550,6 +566,7 @@
     }
   }
   title={t('terminal.title')}
+  showHeader={false}
   panelClass="terminal-sheet-panel"
   bodyClass="terminal-sheet-body"
 >

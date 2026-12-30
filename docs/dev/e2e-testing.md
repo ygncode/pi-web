@@ -314,6 +314,8 @@ result), and `[[textend:MS]]` sends `text_end`, keeps the message open MS ms,
 then writes the entry and sends `message_end` (real pi's order when a tool call
 follows the text; `live-incremental.spec.ts` uses it for the preview blink).
 
+`[[stream:N:MS]]` streams an answer of N words, one every MS ms; `[[stream:N:MS:steps:K]]` does it K times with a tool result in between.
+
 `[[tools:N:MS]]` makes a run of agent work without text in between: N times a
 message with a thought and one tool call (bash, read and edit take turns), its
 result MS ms later, then the reply. The message with the call is in the file
