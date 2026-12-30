@@ -94,6 +94,57 @@ function Get-Binary($arch, $tag) {
   return $dest
 }
 
+# See expected_checksum in install.sh.
+function Get-ExpectedChecksum($asset, $tag) {
+  # $PSScriptRoot is empty when the script came through iex.
+  if ((Get-PackageTag) -and $PSScriptRoot) {
+    $list = Join-Path $PSScriptRoot 'checksums.txt'
+    if (Test-Path $list) {
+      foreach ($line in Get-Content $list) {
+        $sum, $name = $line -split '\s+', 2
+        if ($name -eq $asset) { return $sum }
+      }
+      return $null
+    }
+  }
+  Info 'Asking GitHub for the checksum.'
+  try {
+    $rel = Invoke-RestMethod "https://api.github.com/repos/$Repo/releases/tags/$tag"
+  } catch { return $null }
+  foreach ($a in $rel.assets) {
+    if ($a.name -eq $asset) { return "$($a.digest)" -replace '^sha256:', '' }
+  }
+  return $null
+}
+
+# Not Get-FileHash: Windows PowerShell does not find it when started from PowerShell 7.
+function Get-Sha256($path) {
+  $sha = [System.Security.Cryptography.SHA256]::Create()
+  $stream = [IO.File]::OpenRead($path)
+  try {
+    return -join ($sha.ComputeHash($stream) | ForEach-Object { $_.ToString('x2') })
+  } finally {
+    $stream.Dispose()
+    $sha.Dispose()
+  }
+}
+
+function Assert-Download($path, $asset, $tag) {
+  $expected = Get-ExpectedChecksum $asset $tag
+  $problem = $null
+  if ($expected -cnotmatch '^[0-9a-f]{64}$') {
+    $problem = "Found no checksum for $asset $tag, so the download cannot be checked. Nothing was installed. Try again later."
+  } elseif ((Get-Sha256 $path) -cne $expected) {
+    $problem = 'The download is damaged or not the published program: its checksum is wrong. Nothing was installed. ' +
+      "Try again. If it happens again, please report it: https://github.com/$Repo/issues"
+  }
+  if ($problem) {
+    Remove-Item (Split-Path $path) -Recurse -Force -ErrorAction SilentlyContinue
+    throw $problem
+  }
+  Info 'Checksum is right.'
+}
+
 function Stop-PiWeb {
   # Stop the running instance before swapping the binary. Skipped for in-place
   # self-updates: pi-web spawned this script (via `pi install`) and restarts
@@ -228,6 +279,8 @@ function Main {
   if ($installed) { Info "Update available: $installed -> $tag" }
 
   $tmpBinary = Get-Binary $arch $tag
+  # Before anything is stopped or replaced.
+  Assert-Download $tmpBinary "pi-web-windows-$arch.exe" $tag
 
   $inplace = [bool]$env:PI_WEB_INPLACE_UPDATE
   if ((Test-Path $Binary) -and -not $inplace) { Stop-PiWeb }

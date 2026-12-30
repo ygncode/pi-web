@@ -61,6 +61,7 @@ go-test: go-setup
 
 install-test:
 	bash tests/install/inplace_test.sh
+	bash tests/install/checksum_test.sh
 	bash tests/install/dev_install_test.sh
 	bash tests/install/uninstall_test.sh
 

@@ -139,6 +139,22 @@ jobs:
             exit 1
           fi
 
+      # The installer in the package checks the program it downloads with these.
+      # From the build, not from the release, which can be changed.
+      - name: Download the built programs
+        uses: actions/download-artifact@v8
+        with:
+          path: ${{ runner.temp }}/programs
+          pattern: pi-web-*
+          merge-multiple: true
+
+      - name: Write their checksums into the package
+        run: |
+          (cd "$RUNNER_TEMP/programs" && sha256sum pi-web-*) > checksums.txt
+          cat checksums.txt
+          test "$(wc -l < checksums.txt)" -eq 6
+          npm pack --dry-run --ignore-scripts --json | grep -q '"checksums.txt"'
+
       - name: Publish to npm
         run: |
           tag_version="${GITHUB_REF_NAME#v}"

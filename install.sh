@@ -160,6 +160,68 @@ download_binary() {
   echo "${tmp}/pi-web"
 }
 
+# ── Check the download ──────────────────────────────────────────────
+sha256_of() {
+  if command -v sha256sum &>/dev/null; then
+    sha256sum < "$1" | cut -d' ' -f1
+  elif command -v shasum &>/dev/null; then
+    shasum -a 256 < "$1" | cut -d' ' -f1
+  elif command -v openssl &>/dev/null; then
+    openssl dgst -sha256 < "$1" | sed 's/.* //'
+  fi
+}
+
+# The npm package has the checksums of its own version, written by the release
+# workflow. They also notice a program that was exchanged on GitHub later.
+# Without them GitHub's own checksum is used, which only notices a bad download.
+expected_checksum() {
+  local asset="$1"
+  local tag="$2"
+  local list="${SRC_DIR}/checksums.txt"
+  # Only in a package: piped into bash, SRC_DIR is any folder.
+  if [[ -n "$(package_tag)" && -f "$list" ]]; then
+    awk -v asset="$asset" '$2 == asset { print $1; exit }' "$list"
+    return
+  fi
+
+  info "Asking GitHub for the checksum."
+  local url="https://api.github.com/repos/${REPO}/releases/tags/${tag}"
+  local release
+  if command -v curl &>/dev/null; then
+    release="$(curl -fsS "$url" || true)"
+  else
+    release="$(wget -qO- "$url" || true)"
+  fi
+  tr '{,' '\n\n' <<< "$release" | awk -v asset="$asset" -F'"' '
+    $2 == "name" { found = ($4 == asset) }
+    $2 == "digest" && found && !done { sub(/^sha256:/, "", $4); print $4; done = 1 }'
+}
+
+check_download() {
+  local file="$1"
+  local asset="$2"
+  local tag="$3"
+  local expected actual
+  expected="$(expected_checksum "$asset" "$tag")"
+  actual="$(sha256_of "$file")"
+
+  if [[ ! "$expected" =~ ^[0-9a-f]{64}$ ]]; then
+    err "Found no checksum for ${asset} ${tag}, so the download cannot be checked."
+    err "Nothing was installed. Try again later."
+  elif [[ -z "$actual" ]]; then
+    err "Checking the download needs sha256sum, shasum or openssl. Nothing was installed."
+  elif [[ "$actual" != "$expected" ]]; then
+    err "The download is damaged or not the published program: its checksum is wrong."
+    err "Nothing was installed. Try again. If it happens again, please report it:"
+    err "https://github.com/${REPO}/issues"
+  else
+    info "Checksum is right."
+    return 0
+  fi
+  rm -rf "$(dirname "$file")"
+  exit 1
+}
+
 # ── Install binary ──────────────────────────────────────────────────
 install_binary() {
   local src="$1"
@@ -421,6 +483,8 @@ main() {
 
   local tmp_binary
   tmp_binary="$(download_binary "$platform" "$tag")"
+  # Before anything is stopped or replaced.
+  check_download "$tmp_binary" "pi-web-${platform}" "$tag"
 
   # Check if running interactively
   local is_update=false

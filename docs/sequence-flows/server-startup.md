@@ -242,6 +242,15 @@ The pi package holds the extension and an installer for the program (`install.sh
 | `/pi-web install` | Runs the installer. It asks first when that restarts a running pi-web |
 | `/pi-web update`, `/api/update` | Run the installer if `pi install` did not leave the program of the package's version, check it again, and fail otherwise |
 
+**The installers check the program before they stop or replace anything** (`check_download`, `Assert-Download`). On a wrong or missing checksum they fail and the old program stays.
+
+| Installer from | Checksum from | Notices |
+|---|---|---|
+| The npm package | `checksums.txt` in the package, written by the release workflow from the build | A bad download, and a program exchanged on the GitHub release afterwards |
+| `curl \| bash`, `irm \| iex`, a git checkout | GitHub's own digest of the file, which every release has | A bad download only: GitHub counts it again for an exchanged file |
+
+Neither helps when the workflow, the tag or the npm package itself is taken over, and nothing checks an installer that is piped from GitHub. Packages up to beta.52 bring their own older installer, which checks nothing.
+
 Both updates respect `npm install-scripts deny`. `/api/update` (`runInstall` in `internal/app/update.go`) also refuses when this process does not run from the place the installer writes to: a standalone install would stay old. The extension leaves source builds and standalone installs alone.
 
 ## Uninstall
