@@ -13,6 +13,7 @@ import (
 	"runtime"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -30,7 +31,10 @@ type fakeMachine struct {
 	events  map[string]chan machines.Event
 	follows map[string]int
 	*terminal.Manager
+	waitsEnded atomic.Int64
 }
+
+func (m *fakeMachine) EndWebsiteUpdateWait() { m.waitsEnded.Add(1) }
 
 func newFakeMachine(handler http.Handler) *fakeMachine {
 	return &fakeMachine{handler: handler, events: map[string]chan machines.Event{}, follows: map[string]int{}, Manager: terminal.NewManager(func() {})}
@@ -88,10 +92,11 @@ func (m *fakeMachine) ServeWebsiteTerminal(ctx context.Context, owner string, qu
 
 // website is the other end of the line.
 type website struct {
-	t      *testing.T
-	server *httptest.Server
-	conns  chan *websocket.Conn
-	auth   chan string
+	passesFiles bool
+	t           *testing.T
+	server      *httptest.Server
+	conns       chan *websocket.Conn
+	auth        chan string
 }
 
 func newWebsite(t *testing.T) *website {
@@ -139,10 +144,10 @@ func (w *website) accept() *lineEnd {
 			}
 		}()
 		hello := end.read()
-		if hello.T != "hello" || hello.V != ProtocolVersion {
+		if hello.T != "hello" || hello.V != ProtocolVersion || hello.Update != 1 {
 			w.t.Fatalf("first message %+v", hello)
 		}
-		end.send(frame{T: "ready", V: ProtocolVersion})
+		end.send(frame{T: "ready", V: ProtocolVersion, Files: w.passesFiles})
 		return end
 	case <-time.After(5 * time.Second):
 		w.t.Fatal("no line")
@@ -295,6 +300,38 @@ func TestRequestIsAnsweredByTheHandlerWithTheMark(t *testing.T) {
 	}
 }
 
+func TestARevisionIsPassedOnOnlyForSaving(t *testing.T) {
+	for _, passes := range []bool{true, false} {
+		type seen struct {
+			match  string
+			marked bool
+		}
+		got := make(chan seen, 1)
+		w := newWebsite(t)
+		w.passesFiles = passes
+		startClient(t, w, newFakeMachine(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			got <- seen{r.Header.Get("If-Match"), auth.WebsitePassesFiles(r.Context())}
+		})))
+		end := w.accept()
+		for i, request := range []struct{ method, path, match string }{
+			{"PUT", "/api/project-files?file=a", `"r"`},
+			{"GET", "/api/project-files?file=a", ""},
+			{"POST", "/api/project-file-actions", ""},
+			{"PUT", "/api/scratchpad", ""},
+		} {
+			end.send(frame{T: "req", ID: uint32(i + 1), Method: request.method, Path: request.path, Headers: map[string]string{"If-Match": `"r"`}})
+			select {
+			case found := <-got:
+				if found != (seen{request.match, passes}) {
+					t.Errorf("website passes files: %v, %s %s: %+v", passes, request.method, request.path, found)
+				}
+			case <-time.After(5 * time.Second):
+				t.Fatalf("%s %s did not arrive", request.method, request.path)
+			}
+		}
+	}
+}
+
 func TestRequestForAPathTheHubWouldNotForwardFails(t *testing.T) {
 	called := false
 	machine := newFakeMachine(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { called = true }))
@@ -303,7 +340,7 @@ func TestRequestForAPathTheHubWouldNotForwardFails(t *testing.T) {
 		"/events?id=x", "/m/other/api/sessions", "/api/machines", "/api/machines/update", "/api/previews",
 		"/api/restart", "/api/update", "/api/version", "/api/metrics", "/api/debug/pprof/", "/api/push/subscribe",
 		"/api/terminals", "/api/terminals/socket", "/api/themes", "/session", "/", "api/sessions", "//api/sessions",
-		"/api/../api/restart", "/api/project-files",
+		"/api/../api/restart", "/api/project-files", "/api/self-update/", "/api/self-update/x", "/api/check-update",
 	} {
 		end.send(frame{T: "req", ID: uint32(i + 1), Method: "POST", Path: path})
 		if f := end.read(); f.T != "fail" || f.Code != machines.CodePathForbidden {
@@ -550,6 +587,34 @@ func waitFor(t *testing.T, what string, reached func() bool) {
 		}
 	}
 	t.Fatalf("not within 5 s: %s", what)
+}
+
+func TestTheWebsiteMayAskForAnUpdateOfThisPiWeb(t *testing.T) {
+	var asked []string
+	machine := newFakeMachine(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if !auth.FromRemoteLine(r.Context()) {
+			t.Error("without the mark of the line")
+		}
+		asked = append(asked, r.Method)
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte("{}"))
+	}))
+	end := connect(t, machine)
+	for i, method := range []string{"GET", "POST", "DELETE"} {
+		end.send(frame{T: "req", ID: uint32(i + 1), Method: method, Path: "/api/self-update"})
+		if f := end.read(); f.T != "res" || f.Status != http.StatusOK {
+			t.Fatalf("%s: %+v", method, f)
+		}
+		for end.read().T != "end" {
+		}
+	}
+	end.send(frame{T: "req", ID: 9, Method: "PUT", Path: "/api/self-update"})
+	if f := end.read(); f.T != "fail" {
+		t.Errorf("PUT: %+v", f)
+	}
+	if got := strings.Join(asked, " "); got != "GET POST DELETE" {
+		t.Errorf("asked %s", got)
+	}
 }
 
 func TestDisconnectedByTheOwnerRemovesTheKey(t *testing.T) {

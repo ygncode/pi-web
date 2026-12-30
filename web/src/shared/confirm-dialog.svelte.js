@@ -9,6 +9,9 @@
 //
 // `command` is shown under the message with a Copy button, and `commandHint` says
 // what it is for.
+//
+// With `choices`, [{ value, label }], the first is chosen at first, and the dialog
+// resolves with the value of the chosen one instead of true.
 import { showToast } from './toast.js';
 
 export const confirmRequest = $state({ current: null });
@@ -24,6 +27,7 @@ export function confirmDialog({
   save = null,
   command = '',
   commandHint = '',
+  choices = null,
 }) {
   settleConfirm(false);
   return new Promise((resolve) => {
@@ -37,6 +41,8 @@ export function confirmDialog({
       save,
       command,
       commandHint,
+      choices,
+      chosen: choices?.[0].value,
       saving: false,
       error: '',
     };

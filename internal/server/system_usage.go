@@ -2,12 +2,14 @@ package server
 
 import (
 	"context"
+	"errors"
 	"math"
 	"net/http"
 	"sync"
 	"time"
 
 	"github.com/shirou/gopsutil/v4/cpu"
+	"github.com/shirou/gopsutil/v4/disk"
 	"github.com/shirou/gopsutil/v4/mem"
 )
 
@@ -21,16 +23,29 @@ const (
 	systemUsageSample = 250 * time.Millisecond
 )
 
-// systemUsage is how busy the whole machine is, 0-100. CPUPercent is nil when
-// two readings cannot be compared.
+// systemUsage is how busy the whole machine is. What cannot be read is nil, never 0.
+// Versions before the fields in bytes always sent memoryPercent without them, and
+// pi-web-ctl recognises those versions by that.
 type systemUsage struct {
-	CPUPercent    *float64 `json:"cpuPercent"`
-	MemoryPercent float64  `json:"memoryPercent"`
+	CPUPercent *float64 `json:"cpuPercent"` // also nil when two readings cannot be compared
+	*memoryUsage
+	*diskUsage
+}
+
+type memoryUsage struct {
+	Percent float64 `json:"memoryPercent"`
+	Used    uint64  `json:"memoryUsedBytes"`
+	Total   uint64  `json:"memoryTotalBytes"`
+}
+
+type diskUsage struct {
+	Free  uint64 `json:"diskFreeBytes"`
+	Total uint64 `json:"diskTotalBytes"`
 }
 
 type systemReading struct {
-	busy, total   float64 // cumulative CPU seconds of all cores
-	memoryPercent float64
+	busy, total float64 // cumulative CPU seconds of all cores; 0 when not known
+	memory      *memoryUsage
 }
 
 type systemUsageMeter struct {
@@ -42,15 +57,15 @@ type systemUsageMeter struct {
 }
 
 func readSystem(ctx context.Context) (systemReading, error) {
-	times, err := cpu.TimesWithContext(ctx, false)
-	if err != nil {
-		return systemReading{}, err
+	times, cpuErr := cpu.TimesWithContext(ctx, false)
+	memory, memoryErr := mem.VirtualMemoryWithContext(ctx)
+	if cpuErr != nil && memoryErr != nil {
+		return systemReading{}, errors.Join(cpuErr, memoryErr)
 	}
-	memory, err := mem.VirtualMemoryWithContext(ctx)
-	if err != nil {
-		return systemReading{}, err
+	var reading systemReading
+	if memoryErr == nil && memory.Total > 0 {
+		reading.memory = &memoryUsage{memory.UsedPercent, memory.Used, memory.Total}
 	}
-	reading := systemReading{memoryPercent: memory.UsedPercent}
 	for _, t := range times {
 		// Guest time is already part of User and Nice.
 		busy := t.User + t.Nice + t.System + t.Irq + t.Softirq + t.Steal
@@ -58,6 +73,22 @@ func readSystem(ctx context.Context) (systemReading, error) {
 		reading.total += busy + t.Idle + t.Iowait
 	}
 	return reading, nil
+}
+
+// readDisk is about the disk that holds the given folders, and the one with less free
+// space when they are on two. A folder that does not exist yet does not count.
+func readDisk(ctx context.Context, folders ...string) *diskUsage {
+	var fullest *diskUsage
+	for _, folder := range folders {
+		usage, err := disk.UsageWithContext(ctx, folder)
+		if err != nil || usage.Total == 0 {
+			continue
+		}
+		if fullest == nil || usage.Free < fullest.Free {
+			fullest = &diskUsage{usage.Free, usage.Total}
+		}
+	}
+	return fullest
 }
 
 func (m *systemUsageMeter) get(ctx context.Context, now time.Time) (systemUsage, error) {
@@ -86,8 +117,8 @@ func (m *systemUsageMeter) get(ctx context.Context, now time.Time) (systemUsage,
 			return systemUsage{}, err
 		}
 	}
-	usage := systemUsage{MemoryPercent: reading.memoryPercent}
-	if elapsed := reading.total - m.last.total; elapsed > 0 {
+	usage := systemUsage{memoryUsage: reading.memory}
+	if elapsed := reading.total - m.last.total; m.last.total > 0 && elapsed > 0 {
 		percent := math.Min(100, math.Max(0, (reading.busy-m.last.busy)/elapsed*100))
 		usage.CPUPercent = &percent
 	}
@@ -96,7 +127,8 @@ func (m *systemUsageMeter) get(ctx context.Context, now time.Time) (systemUsage,
 }
 
 // handleSystemUsage reports the CPU and memory in use on this machine, for the
-// bar under the composer, the search palette and the machine menu.
+// bar under the composer, the search palette and the machine menu, and with the free
+// disk space for `pi-web-ctl machine usage`. Its errors name no path.
 func (s *Server) handleSystemUsage(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		w.Header().Set("Allow", "GET")
@@ -108,5 +140,6 @@ func (s *Server) handleSystemUsage(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusInternalServerError, "could not read this machine's CPU and memory")
 		return
 	}
+	usage.diskUsage = readDisk(r.Context(), s.agentDir, s.sessionsDir)
 	writeJSON(w, 0, usage)
 }

@@ -6,14 +6,16 @@ import (
 	"path/filepath"
 	"slices"
 	"testing"
+
+	"pi-web/internal/provenance"
 )
 
 // The in-app updater must hand install.sh the in-place flag so it skips the
 // service stop/restart (which would kill the npm process running it).
 func TestInstallCmdSignalsInPlaceUpdate(t *testing.T) {
-	cmd := installCmd(context.Background())
+	cmd := installCmd(context.Background(), provenance.PiRemote)
 
-	wantArgs := []string{"pi", "install", installPackage}
+	wantArgs := []string{"pi", "install", "npm:@ygncode/pi-remote@beta"}
 	if !slices.Equal(cmd.Args, wantArgs) {
 		t.Fatalf("args = %v, want %v", cmd.Args, wantArgs)
 	}
@@ -52,5 +54,37 @@ func TestCleanupStaleNPMTemps(t *testing.T) {
 	}
 	if _, err := os.Stat(keepDir); err != nil {
 		t.Fatalf("real package dir should remain: %v", err)
+	}
+}
+
+func TestTheInstalledPackageName(t *testing.T) {
+	const web, remote = provenance.PiWeb, provenance.PiRemote
+	for name, tc := range map[string]struct {
+		settings string
+		folders  []string
+		want     string
+	}{
+		"only the program":              {want: web},
+		"pi-web":                        {settings: `{"packages":["npm:@ygncode/pi-web@beta"]}`, want: web},
+		"pi-remote":                     {settings: `{"packages":["npm:@ygncode/pi-remote@beta"]}`, want: remote},
+		"pi-remote, pinned":             {settings: `{"packages":[{"source":"npm:@ygncode/pi-remote@1.2.3"}]}`, want: remote},
+		"both":                          {settings: `{"packages":["npm:@ygncode/pi-remote","npm:@ygncode/pi-web"]}`, want: web},
+		"a similar name":                {settings: `{"packages":["npm:@ygncode/pi-remote-x"]}`, want: web},
+		"the entry goes before folders": {settings: `{"packages":["npm:@ygncode/pi-remote"]}`, folders: []string{web}, want: remote},
+		"pi-remote without an entry":    {folders: []string{remote}, want: remote},
+		"both without an entry":         {folders: []string{web, remote}, want: web},
+		"settings that are not JSON":    {settings: `{`, folders: []string{remote}, want: remote},
+	} {
+		t.Run(name, func(t *testing.T) {
+			npmRoot := t.TempDir()
+			for _, folder := range tc.folders {
+				if err := os.MkdirAll(packageFolder(npmRoot, folder), 0o755); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if got := packageNameIn([]byte(tc.settings), npmRoot); got != tc.want {
+				t.Errorf("got %s", got)
+			}
+		})
 	}
 }

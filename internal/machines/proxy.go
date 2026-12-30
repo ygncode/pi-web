@@ -179,10 +179,7 @@ func NewProxy(lookup Lookup) http.Handler {
 				query.Del("token")
 				pr.Out.URL = &url.URL{Scheme: target.Scheme, Host: target.Host, Path: path, RawQuery: query.Encode()}
 				pr.Out.Host = target.Host
-				pr.Out.Header = pickHeaders(pr.Out.Header, forwardedRequestHeaders)
-				if path == "/api/project-files" && pr.In.Method == http.MethodPut {
-					pr.Out.Header.Set("If-Match", pr.In.Header.Get("If-Match"))
-				}
+				pr.Out.Header = PickRequestHeaders(path, pr.In.Method, pr.Out.Header)
 				pr.Out.Trailer = nil
 				pr.Out.Header.Set("Authorization", "Bearer "+machine.Token)
 			},
@@ -342,7 +339,12 @@ func FilterResponse(status int, header http.Header) (http.Header, error) {
 	return res.Header, nil
 }
 
-// PickRequestHeaders keeps only the request headers a hub passes on.
-func PickRequestHeaders(from http.Header) http.Header {
-	return pickHeaders(from, forwardedRequestHeaders)
+// PickRequestHeaders keeps only the request headers a hub passes on. Saving a file
+// also needs the revision that was read.
+func PickRequestHeaders(path, method string, from http.Header) http.Header {
+	picked := pickHeaders(from, forwardedRequestHeaders)
+	if match := from.Get("If-Match"); match != "" && path == "/api/project-files" && method == http.MethodPut {
+		picked.Set("If-Match", match)
+	}
+	return picked
 }

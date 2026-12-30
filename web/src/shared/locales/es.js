@@ -451,8 +451,8 @@ export default {
   'projectFiles.nameRefused': 'Este nombre o ruta no está permitido en Archivos.',
   'projectFiles.actionUnsupported': 'Este sistema de archivos no admite la acción de forma segura.',
   'projectFiles.actionsOff': 'La edición en Archivos está desactivada en esta máquina.',
-  'projectFiles.actionFailed':
-    'No se pudo confirmar la acción sobre el archivo. Actualiza Archivos antes de intentarlo de nuevo.',
+  'projectFiles.actionUnconfirmed':
+    'No se recibió una respuesta clara, así que no se sabe si la acción se realizó. La lista muestra lo que hay ahora.',
   'projectFiles.finishEntryDraft':
     'Guarda o descarta tus borradores aquí antes de renombrar o eliminar este elemento.',
   'projectFiles.action-create-file': 'Se creó {path}',
@@ -1244,6 +1244,13 @@ export default {
   'service.terminalNewTitle': 'Este sitio web puede abrir una terminal en {names}',
   'service.terminalNew':
     'Allí es un shell real con los permisos de tu usuario. Ninguna sesión lo registra, los límites definidos dentro de pi no se aplican, y las contraseñas que escribas en ella pasan por este sitio web. Si no quieres esto, ejecuta allí el comando de abajo. Si pi-web no está en esa carpeta, su registro allí muestra el comando completo.',
+  'service.filesTitle': 'Los archivos se pueden modificar desde este sitio web',
+  'service.files':
+    'Aquí puedes editar, crear, renombrar y eliminar archivos en la carpeta de una sesión. Eso ocurre en tu ordenador, y la eliminación es permanente. Para evitar que la pestaña Archivos de este sitio web modifique archivos en un ordenador, abre pi-web en ese ordenador y desactiva «Permitir edición en Archivos» en Ajustes → Otras opciones de la máquina.',
+  'service.filesEditElsewhere':
+    'Este sitio web no puede cambiarlo: abre pi-web directamente en ese ordenador y ve a Ajustes → Otras opciones de la máquina.',
+  'service.on': 'Activado',
+  'service.off': 'Desactivado',
   'service.namesTitle': 'Tus ordenadores conectados pueden ver los nombres de los demás',
   'service.names':
     'Para que pi pueda responder a «¿qué máquinas tengo?», cada ordenador conectado puede pedir a este sitio web los nombres de tus ordenadores y si están en línea. No obtiene nada más sobre ellos y no puede usarlos. Hasta que confirmes esto, no se facilita ningún nombre. Si no lo quieres para un ordenador, elimina antes ese ordenador.',
@@ -1253,6 +1260,42 @@ export default {
     'Esta cuenta ha agotado su tiempo de actividad de este mes. Ahora las respuestas se muestran cuando están terminadas, no palabra por palabra. Enviar, leer y detener siguen funcionando.',
   'service.pagesFull':
     'Esta máquina está abierta en demasiadas pestañas o dispositivos. Esta página ha dejado de actualizarse; recárgala para usar la máquina aquí.',
+  'service.updatesTitle': 'Este sitio web puede actualizar pi-web en tus ordenadores',
+  'service.updatesNotice':
+    'Tú la inicias aquí, y cada ordenador obtiene entonces por sí mismo la versión más reciente y comprueba que se generó con el proceso de publicación propio de pi-web. El sitio web no puede elegir ni la versión ni el origen. Una actualización reinicia pi-web allí: puede interrumpir las respuestas en curso y cerrar las terminales abiertas, también las que no se abrieron aquí. Quien pueda usar tu cuenta también puede iniciar actualizaciones.',
+  'service.updatesConfirm': 'Entendido',
+  'service.updatesAdding':
+    'Este sitio web también puede iniciar actualizaciones de pi-web allí. La máquina obtiene por sí misma la versión más reciente y comprueba quién la generó. Una actualización reinicia pi-web, lo que puede interrumpir las respuestas en curso y cerrar todas las terminales abiertas.',
+  'service.updateByHand':
+    'Esta versión no se puede actualizar desde aquí. Actualízala en la propia terminal de esa máquina o por ssh, no en una terminal de pi-web ni de este sitio web.',
+  'service.updateByHandGuide': 'Cómo actualizarla allí',
+  'service.updateWhenFinished': 'Actualizar cuando terminen',
+  'service.updateStopNow': 'Detenerlas y actualizar ahora',
+  'service.updateRunning': 'Un reinicio interrumpiría lo que aún se está ejecutando allí.',
+  'service.updateAllOrder':
+    'Una tras otra: {names}. Si una falla, o cierras esta página, las demás no se actualizan.',
+  // {names} are names of sessions.
+  'service.updateSessions': 'Respuestas en curso en: {names}',
+  'service.unnamedSession': 'sesión sin nombre',
+  'service.updateTerminals': 'Terminales abiertas: {count}',
+  'service.updateWaits':
+    'Se actualizará cuando ya no se ejecute nada allí, en un plazo de 24 horas.',
+  'service.updateCancelWait': 'No actualizar',
+  'service.updateNotIdle': 'No se ha actualizado: hubo algo en ejecución allí durante 24 horas.',
+  'service.updateNoAnswer':
+    'Sin respuesta. Puede que la actualización no se haya iniciado; recarga la página para comprobarlo.',
+  'service.updateRefused.pinned':
+    'La configuración de pi en esa máquina mantiene pi-web en una versión fija. Ejecuta /pi-web update en pi en esa máquina una vez; después funcionará desde aquí.',
+  'service.updateRefused.noService':
+    'Ningún servicio ejecuta pi-web allí, así que nada volvería a iniciarlo. Actualízalo en esa máquina.',
+  'service.updateRefused.installedElsewhere':
+    'En esa máquina, pi-web está en una carpeta que esta página no puede actualizar. Actualízalo allí de la misma forma en que se instaló, no en una terminal de pi-web ni de este sitio web.',
+  'service.updateRefused.didNotStart':
+    '{version} no se inició allí anteriormente. Actualízalo en esa máquina o espera a la próxima versión.',
+  'service.updateRefused.tooOften': 'Demasiados intentos. Espera una hora.',
+  'service.updateRefused.busy': 'pi-web ya se está actualizando o reiniciando allí.',
+  'service.updateRefused.other':
+    'No se puede actualizar desde aquí. Ejecuta /pi-web update en pi en esa máquina.',
   'service.confirmRemove': '¿Eliminar {name}?',
   'service.confirmRemoveMessage':
     'Se desconecta de inmediato y se cierran las terminales abiertas desde este sitio web. pi-web, tus sesiones, las programaciones y el trabajo en curso se quedan en {name} y continúan allí. Para volver a usarla aquí, añádela de nuevo.',
@@ -1358,6 +1401,8 @@ export default {
     'pi-web se reinició, pero sigue ejecutando {current}. Puede que haya otra copia de pi-web instalada allí.',
   'machines.updateResult.rolled_back':
     '{version} no se inició, así que se ha restaurado la versión anterior.',
+  'machines.updateResult.blocked':
+    'No actualizado: una actualización anterior no ha terminado allí, o dejó archivos que alguien tiene que revisar. Reinicia pi-web allí e inténtalo de nuevo.',
   'machines.updateResult.interrupted':
     'La actualización se interrumpió porque este pi-web se detuvo. Busca actualizaciones para ver la versión de allí.',
   'machines.updateResult.not_started': 'No actualizado, porque falló una máquina anterior.',

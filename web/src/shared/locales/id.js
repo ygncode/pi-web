@@ -449,8 +449,8 @@ export default {
   'projectFiles.actionUnsupported':
     'Sistem file ini tidak mendukung tindakan tersebut secara aman.',
   'projectFiles.actionsOff': 'Pengeditan di File dinonaktifkan di mesin ini.',
-  'projectFiles.actionFailed':
-    'Tidak dapat memastikan tindakan file. Segarkan File sebelum mencoba lagi.',
+  'projectFiles.actionUnconfirmed':
+    'Tidak ada jawaban yang jelas, jadi tidak diketahui apakah tindakan itu sudah dilakukan. Daftar ini menampilkan apa yang ada sekarang.',
   'projectFiles.finishEntryDraft':
     'Simpan atau buang draf Anda di sini sebelum mengganti nama atau menghapus item ini.',
   'projectFiles.action-create-file': '{path} dibuat',
@@ -1238,6 +1238,13 @@ export default {
   'service.terminalNewTitle': 'Situs web ini dapat membuka terminal di {names}',
   'service.terminalNew':
     'Ini adalah shell asli dengan hak akses pengguna Anda di sana. Tidak ada sesi yang mencatatnya, batasan yang diatur di dalam pi tidak berlaku, dan kata sandi yang Anda ketik di dalamnya melewati situs web ini. Jika Anda tidak menginginkannya, jalankan perintah di bawah ini di sana. Jika pi-web tidak ada di folder itu, log-nya di sana menampilkan seluruh perintah.',
+  'service.filesTitle': 'File dapat diubah dari situs web ini',
+  'service.files':
+    'Di sini Anda dapat mengedit, membuat, mengganti nama, dan menghapus file di folder sebuah sesi. Itu terjadi di komputer Anda, dan penghapusan bersifat permanen. Agar tab File di situs web ini tidak dapat mengubah file di sebuah komputer, buka pi-web di komputer tersebut dan nonaktifkan “Izinkan pengeditan di File” di Pengaturan → Opsi mesin lainnya.',
+  'service.filesEditElsewhere':
+    'Situs web ini tidak dapat mengubahnya: buka pi-web di komputer itu sendiri, lalu Pengaturan → Opsi mesin lainnya.',
+  'service.on': 'Aktif',
+  'service.off': 'Nonaktif',
   'service.namesTitle': 'Komputer Anda yang terhubung dapat melihat nama satu sama lain',
   'service.names':
     'Agar pi dapat menjawab “mesin apa saja yang saya miliki?”, setiap komputer yang terhubung dapat meminta nama komputer-komputer Anda dan apakah komputer tersebut sedang online kepada situs web ini. Komputer itu tidak mendapatkan informasi lain tentangnya dan tidak dapat menggunakannya. Sebelum Anda mengonfirmasi ini, tidak ada nama yang diberikan. Jika Anda tidak menginginkannya untuk suatu komputer, hapus komputer tersebut terlebih dahulu.',
@@ -1247,6 +1254,42 @@ export default {
     'Akun ini telah menghabiskan waktu sibuknya untuk bulan ini. Jawaban kini ditampilkan setelah selesai, bukan kata demi kata. Mengirim, membaca, dan menghentikan tetap berfungsi.',
   'service.pagesFull':
     'Mesin ini terbuka di terlalu banyak tab atau perangkat. Halaman ini berhenti diperbarui; muat ulang untuk menggunakannya di sini.',
+  'service.updatesTitle': 'Situs web ini dapat memperbarui pi-web di komputer Anda',
+  'service.updatesNotice':
+    'Anda memulainya di sini, lalu setiap komputer mengambil sendiri rilis terbaru dan memeriksa bahwa rilis itu dibuat oleh proses rilis pi-web sendiri. Situs web ini tidak dapat memilih versi atau sumbernya. Pembaruan memulai ulang pi-web di sana: respons yang sedang berjalan dan terminal yang terbuka dapat ikut berakhir, termasuk yang tidak dibuka dari sini. Siapa pun yang dapat menggunakan akun Anda juga dapat memulai pembaruan.',
+  'service.updatesConfirm': 'Saya mengerti',
+  'service.updatesAdding':
+    'Situs web ini juga dapat memulai pembaruan pi-web di sana. Mesin tersebut mengambil sendiri rilis terbaru dan memeriksa siapa yang membuatnya. Pembaruan memulai ulang pi-web, yang dapat mengakhiri respons yang sedang berjalan dan semua terminal yang terbuka.',
+  'service.updateByHand':
+    'Versi ini tidak dapat diperbarui dari sini. Perbarui di terminal mesin itu sendiri atau melalui ssh, bukan di terminal pi-web atau terminal situs web ini.',
+  'service.updateByHandGuide': 'Cara memperbaruinya di sana',
+  'service.updateWhenFinished': 'Perbarui setelah semuanya selesai',
+  'service.updateStopNow': 'Hentikan semuanya dan perbarui sekarang',
+  'service.updateRunning': 'Memulai ulang akan mengakhiri apa yang masih berjalan di sana.',
+  'service.updateAllOrder':
+    'Satu per satu: {names}. Jika salah satu gagal, atau Anda menutup halaman ini, sisanya tidak diperbarui.',
+  // {names} are names of sessions.
+  'service.updateSessions': 'Respons yang sedang berjalan di: {names}',
+  'service.unnamedSession': 'sesi tanpa nama',
+  'service.updateTerminals': 'Terminal terbuka: {count}',
+  'service.updateWaits':
+    'Diperbarui setelah tidak ada lagi yang berjalan di sana, dalam waktu 24 jam.',
+  'service.updateCancelWait': 'Jangan perbarui',
+  'service.updateNotIdle': 'Tidak diperbarui: ada yang terus berjalan di sana selama 24 jam.',
+  'service.updateNoAnswer':
+    'Tidak ada jawaban. Pembaruan mungkin belum dimulai; muat ulang halaman untuk melihatnya.',
+  'service.updateRefused.pinned':
+    'Pengaturan pi di sana menahan pi-web pada satu versi. Jalankan /pi-web update di pi pada mesin tersebut satu kali; setelah itu pembaruan dapat dilakukan dari sini.',
+  'service.updateRefused.noService':
+    'Tidak ada layanan yang menjalankan pi-web di sana, jadi tidak ada yang akan memulainya kembali. Perbarui di mesin tersebut.',
+  'service.updateRefused.installedElsewhere':
+    'pi-web di sana berada di folder yang tidak dapat diperbarui oleh halaman ini. Perbarui di mesin tersebut dengan cara yang sama seperti saat disiapkan, bukan di terminal pi-web atau terminal situs web ini.',
+  'service.updateRefused.didNotStart':
+    '{version} sebelumnya gagal dimulai di sana. Perbarui di mesin tersebut, atau tunggu rilis berikutnya.',
+  'service.updateRefused.tooOften': 'Terlalu banyak percobaan. Tunggu satu jam.',
+  'service.updateRefused.busy': 'pi-web sudah sedang diperbarui atau dimulai ulang di sana.',
+  'service.updateRefused.other':
+    'Tidak dapat diperbarui dari sini. Jalankan /pi-web update di pi pada mesin tersebut.',
   'service.confirmRemove': 'Hapus {name}?',
   'service.confirmRemoveMessage':
     'Koneksinya langsung diputus, dan terminal yang dibuka dari situs web ini akan berakhir. pi-web, sesi, jadwal, dan pekerjaan Anda yang sedang berjalan tetap ada di {name} dan berlanjut di sana. Untuk menggunakannya di sini lagi, tambahkan kembali.',
@@ -1354,6 +1397,8 @@ export default {
     'pi-web sudah dimulai ulang, tetapi masih menjalankan {current}. Mungkin ada salinan pi-web lain yang terpasang di sana.',
   'machines.updateResult.rolled_back':
     '{version} tidak dapat dimulai, jadi versi sebelumnya telah dikembalikan.',
+  'machines.updateResult.blocked':
+    'Tidak diperbarui: pembaruan sebelumnya di sana belum selesai, atau meninggalkan file yang harus diperiksa oleh seseorang. Mulai ulang pi-web di sana, lalu coba lagi.',
   'machines.updateResult.interrupted':
     'Pembaruan terputus karena pi-web ini berhenti. Periksa pembaruan untuk melihat versi di sana.',
   'machines.updateResult.not_started': 'Tidak diperbarui, karena mesin sebelumnya gagal.',

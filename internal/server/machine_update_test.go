@@ -173,7 +173,7 @@ func newUpdateHub(t *testing.T, change func(*Deps), remotes map[string]string) *
 	dir := t.TempDir()
 	deps := Deps{
 		AgentDir: dir, SessionsDir: dir, Auth: auth.New(hubToken), Cache: sessions.NewCache(),
-		Updater:      updater.New(oldRelease),
+		Updater:      updater.New(oldRelease, noPackage),
 		TailscaleDNS: func(context.Context) (string, error) { return "mini.tail1.ts.net", nil },
 		RunInstall:   func(context.Context) error { t.Error("the hub was updated"); return nil },
 		RunRestart:   func() error { t.Error("the hub was restarted"); return nil },
@@ -367,7 +367,7 @@ func TestMachineUpdateHubGoesLastAndSurvivesItsRestart(t *testing.T) {
 			t.Fatal(err)
 		}
 		deps := hub.deps
-		deps.Updater = updater.New(tc.version)
+		deps.Updater = updater.New(tc.version, noPackage)
 		next := startUpdateHub(t, deps)
 		_, got := callHub(t, next.mux, http.MethodGet, "/api/machines/update", "")
 		if results := resultsOf(next.machineUpdate.snapshot()); !slices.Equal(results, []string{"pirc=updated", "=" + tc.want}) {
@@ -393,6 +393,7 @@ func TestMachineUpdateOfTheHubIsWatched(t *testing.T) {
 	}{
 		{"install fails", nil, func(func(string) error) error { return errors.New("npm broke") }, resultInstallFailed},
 		{"no restart", nil, func(agreed func(string) error) error { return errors.Join(agreed(newRelease), errors.New("went back")) }, resultInstallFailed},
+		{"an earlier update is in the way", nil, func(func(string) error) error { return fmt.Errorf("%w: see a folder", ErrUpdateBlocked) }, resultBlocked},
 		{"nobody watches the restart", nil, func(agreed func(string) error) error { return errors.Join(agreed(newRelease), ErrUpdatePending) }, resultNotRestarted},
 		{"a session runs before", sender("mine.jsonl"), nil, resultSessionsRunning},
 	} {
@@ -497,7 +498,7 @@ func TestAnUpdateThatWentBackSaysSo(t *testing.T) {
 	}
 	come := func(version string) machineUpdateStatus {
 		deps := hub.deps
-		deps.Updater = updater.New(version)
+		deps.Updater = updater.New(version, noPackage)
 		next := startUpdateHub(t, deps)
 		defer next.Shutdown()
 		return next.machineUpdate.snapshot().Machines[0]
@@ -548,7 +549,7 @@ func TestMachineUpdateOfTheHubAlone(t *testing.T) {
 		{"install fails", func(d *Deps) { d.RunInstall = func(context.Context) error { return errors.New("npm broke") } }, resultInstallFailed},
 		{"restart fails", func(d *Deps) { d.RunRestart = func() error { return errors.New("no systemd") } }, resultRestartFailed},
 		{"no service", func(d *Deps) { d.CanRestart = func() (bool, error) { return false, nil } }, resultRestartNeeded},
-		{"development build", func(d *Deps) { d.Updater = updater.New("dev") }, resultDevBuild},
+		{"development build", func(d *Deps) { d.Updater = updater.New("dev", noPackage) }, resultDevBuild},
 		{"running session", func(d *Deps) {
 			d.ChatSender = runningSender{&fakeSender{}, func() []string { return []string{"mine.jsonl"} }}
 		}, resultSessionsRunning},
@@ -745,7 +746,7 @@ func TestMachineUpdateOfARealServer(t *testing.T) {
 		mux := http.NewServeMux()
 		s, err := New(Deps{
 			AgentDir: dir, SessionsDir: dir, Auth: auth.New(remoteToken), Cache: sessions.NewCache(), Headless: true,
-			Updater:    updater.New(version),
+			Updater:    updater.New(version, noPackage),
 			RunInstall: func(context.Context) error { installs++; return nil },
 			CanRestart: func() (bool, error) { return true, nil },
 			RunRestart: func() error {
@@ -827,7 +828,7 @@ func TestMachineUpdateSecondLaunchLeavesTheRecordAlone(t *testing.T) {
 }
 
 func TestVersionLeavesOutAnUnknownServiceState(t *testing.T) {
-	s := &Server{updater: updater.New("1.0.0"), canRestart: func() (bool, error) { return false, context.DeadlineExceeded }}
+	s := &Server{updater: updater.New("1.0.0", noPackage), canRestart: func() (bool, error) { return false, context.DeadlineExceeded }}
 	w := httptest.NewRecorder()
 	s.handleVersion(w, httptest.NewRequest(http.MethodGet, "/api/version", nil))
 	if strings.Contains(w.Body.String(), "canRestart") {

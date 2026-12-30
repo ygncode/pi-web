@@ -3,8 +3,9 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Page } from "@playwright/test";
 import { test, expect, isMobileLayout } from "../lib/test";
-import { receivedByPi, releaseRun } from "../lib/chat";
-import { launchServer, reservePort, startServer, stopServerAndWait, type StartedServer } from "../lib/server";
+import { pressStop, receivedByPi, releaseEnd, releaseRun } from "../lib/chat";
+import { startQuietServer } from "../lib/machines";
+import { launchServer, reservePort, stopServerAndWait, type StartedServer } from "../lib/server";
 import { buildSession, realWorkingDir, uniqueSessionName, writeIdleSession } from "../lib/sessions";
 
 // A message sent during a response waits in pi until pi uses it. Until then pi-web
@@ -23,9 +24,17 @@ let server: StartedServer;
 let id: string;
 
 test.beforeEach(async ({}, testInfo) => {
-  server = await startServer(`steer-survives-${testInfo.testId}`);
+  server = await startQuietServer(`steer-survives-${testInfo.testId}`, { withFixtures: true });
   const { entries } = buildSession({ cwd: realWorkingDir() });
   id = writeIdleSession(server.sessionsDir, uniqueSessionName(testInfo, "steer"), entries);
+});
+const chatAnswers: string[] = [];
+test.beforeEach(({ page }) => {
+  chatAnswers.length = 0;
+  page.on("response", async (response) => {
+    if (new URL(response.url()).pathname !== "/api/chat") return;
+    chatAnswers.push(`${response.status()} ${await response.text().catch(() => "no text")}`);
+  });
 });
 test.afterEach(async ({ page }, testInfo) => {
   if (testInfo.status !== testInfo.expectedStatus) await printState(page).catch(console.log);
@@ -36,6 +45,9 @@ test.afterEach(async ({ page }, testInfo) => {
 async function printState(page: Page) {
   const get = async (path: string) =>
     (await page.request.get(`${server.baseURL}${path}?id=${encodeURIComponent(id)}`)).text();
+  console.log("answers to the page's messages:", chatAnswers);
+  const box = page.locator("#pi-chat-message");
+  if (await box.isVisible()) console.log("box:", await box.inputValue());
   console.log("queue:", await get("/api/chat/queue"));
   console.log("worker status:", await get("/api/worker-status"));
   console.log("pi was given:", receivedByPi(server.sessionsDir, id));
@@ -193,8 +205,11 @@ test("a second pi-web on the same folder leaves the messages of the first alone"
 test("a message is not offered as unsent while a pi of the ended pi-web still runs", async ({
   page,
 }, testInfo) => {
-  const env = { STUB_PI_OUTLIVES: "4000" };
-  const slow = await startServer(`steer-outlives-${testInfo.testId}`, { env });
+  const env = { STUB_PI_OUTLIVES: "held" };
+  const slow = await startQuietServer(`steer-outlives-${testInfo.testId}`, {
+    withFixtures: true,
+    env,
+  });
   await stopServerAndWait(server);
   server = slow;
   const { entries } = buildSession({ cwd: realWorkingDir() });
@@ -208,6 +223,7 @@ test("a message is not offered as unsent while a pi of the ended pi-web still ru
   await page.goto(`${server.baseURL}/session?id=${encodeURIComponent(id)}`);
   const row = page.locator(".pi-queue-item").filter({ hasText: TEXT });
   await expect(row.locator(".pi-queue-item-warning")).toBeVisible();
+  releaseEnd(id);
   await expect(row.locator(".pi-queue-item-warning")).toHaveCount(0, { timeout: 15000 });
   await expect(row).toContainText("Stopped");
   expect(timesInFile(TEXT)).toBe(0);
@@ -221,7 +237,7 @@ test("a reload shows a message that waits in pi, until pi uses it", async ({ pag
   await page.goto(`${server.baseURL}/session?id=${encodeURIComponent(id)}`);
   const row = page.locator(".pi-queue-item").filter({ hasText: TEXT });
   await expect(row).toHaveCount(1);
-  await page.locator("#pi-chat-cancel").press("Enter");
+  await pressStop(page);
   await page.reload();
   await expect(row).toHaveCount(1);
   await expect(row).toHaveClass(/pi-queue-item--steer/);

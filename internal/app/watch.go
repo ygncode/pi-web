@@ -95,6 +95,47 @@ func canInstallWatched() bool {
 	return err == nil && checked
 }
 
+// watchedUpdateProblem says before anything is downloaded why installWatched would
+// refuse, as a code for the website. It has no paths and no error texts.
+func watchedUpdateProblem() string {
+	if runtime.GOOS != "linux" && runtime.GOOS != "darwin" {
+		return "platform"
+	}
+	checked, err := canCheckUpdates()
+	if err != nil {
+		return "pi_settings"
+	}
+	if !checked {
+		return "npm_command"
+	}
+	program, err := programPath()
+	if err != nil || !sameFile(startedFrom, program) {
+		return "installed_elsewhere"
+	}
+	service, err := serviceOf(runtime.GOOS, os.Getpid())
+	if err != nil {
+		return "service_unknown"
+	}
+	if service == "" {
+		return "no_service"
+	}
+	settings, err := readIfThere(piSettingsPath())
+	if err != nil {
+		return "pi_settings"
+	}
+	npmRoot := filepath.Join(agentdir.Path(), "npm")
+	name := packageNameIn(settings, npmRoot)
+	if _, err := server.WithPiPackage(settings, name, packageSource(name), ""); errors.Is(err, server.ErrPinned) {
+		return "pinned"
+	} else if err != nil {
+		return "pi_settings"
+	}
+	if installScriptDenied(npmRoot, name, "") {
+		return "installer_denied"
+	}
+	return ""
+}
+
 func (u *preparedUpdate) exchangeWatched(ctx context.Context, plan watchPlan, start func(program, dir string) error, agreed func(version string) error) error {
 	if err := u.begin(); err != nil {
 		return err

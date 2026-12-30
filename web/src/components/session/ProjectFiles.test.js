@@ -41,24 +41,103 @@ it.each([true, false])(
   },
 );
 
-it('offers no Edit on the website, also for an older machine that would', async () => {
+const TOLD = 'pi-web:v1:service:files-told';
+
+// The page as the piremotecontrol website serves it.
+function onTheWebsite() {
   const service = document.createElement('meta');
   service.name = 'pi-web-service';
   service.content = '1';
   document.head.append(service);
-  try {
-    vi.stubGlobal('fetch', async (address) => {
-      const url = new URL(address, 'http://localhost');
-      if (url.pathname === '/api/project-file-actions') return reply({ error: 'refused' }, 403);
-      if (!url.searchParams.has('file'))
-        return reply({ files: [{ path: 'a.txt', isDir: false }], truncated: false });
-      return reply({ path: 'a.txt', kind: 'text', content: 'hello', revision: 'r' });
-    });
-    render(ProjectFiles, { sessionId: 's.jsonl', active: true });
-    await fireEvent.click(await screen.findByRole('button', { name: 'a.txt' }));
-    await screen.findByText('hello');
-    expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
-  } finally {
-    service.remove();
-  }
+}
+
+afterEach(() => {
+  document.querySelector('meta[name="pi-web-service"]')?.remove();
+  localStorage.clear();
+});
+
+const buttons = (name) => screen.queryAllByRole('button', { name });
+
+// `act` answers a file action.
+function machine({ saves = true, act = () => reply({}, 500) } = {}) {
+  let list = ['a.txt'];
+  const listed = vi.fn();
+  vi.stubGlobal('fetch', async (address, options) => {
+    const url = new URL(address, 'http://localhost');
+    if (url.pathname === '/api/project-file-actions') {
+      if (options?.method === 'POST') return act();
+      if (!saves) return reply({ error: 'refused' }, 403);
+      const path = url.searchParams.get('path');
+      return reply({ path, isDir: path === '.', revision: 'r' });
+    }
+    if (!url.searchParams.has('file')) {
+      listed();
+      return reply({ files: list.map((path) => ({ path, isDir: false })), truncated: false });
+    }
+    const says = saves ? { websiteSaves: true } : {};
+    return reply({ path: 'a.txt', kind: 'text', content: 'hello', revision: 'r', ...says });
+  });
+  return { listed, setList: (paths) => (list = paths) };
+}
+
+async function openFile() {
+  render(ProjectFiles, { sessionId: 's.jsonl', active: true });
+  await fireEvent.click(await screen.findByRole('button', { name: 'a.txt' }));
+  await screen.findByText('hello');
+}
+
+it.each([true, false])(
+  'offers Edit on the website only for a machine that can save there: %s',
+  async (saves) => {
+    onTheWebsite();
+    localStorage.setItem(TOLD, 'true');
+    machine({ saves });
+    await openFile();
+    expect(buttons('Edit')).toHaveLength(saves ? 1 : 0);
+  },
+);
+
+it('says once on the website that files can be changed, before it offers that', async () => {
+  onTheWebsite();
+  machine();
+  await openFile();
+  await screen.findByText('Files can be changed from this website');
+  expect([...buttons('Edit'), ...buttons('Manage')]).toHaveLength(0);
+  await fireEvent.click(screen.getByRole('button', { name: 'I understand' }));
+  await screen.findByRole('button', { name: 'Edit' });
+  await screen.findByRole('button', { name: 'Manage' });
+  cleanup();
+  await openFile();
+  await screen.findByRole('button', { name: 'Edit' });
+  expect(screen.queryByText('Files can be changed from this website')).toBeNull();
+});
+
+it('says nothing about that to a machine that lets nothing be changed, or at home', async () => {
+  onTheWebsite();
+  machine({ saves: false });
+  await openFile();
+  expect(screen.queryByText('Files can be changed from this website')).toBeNull();
+  cleanup();
+  document.querySelector('meta[name="pi-web-service"]').remove();
+  machine();
+  await openFile();
+  await screen.findByRole('button', { name: 'Edit' });
+  expect(screen.queryByText('Files can be changed from this website')).toBeNull();
+});
+
+it.each([
+  ['the line broke', () => reply({ error: 'lost', code: 'machine_unconfirmed' }, 502)],
+  ['the network failed', () => Promise.reject(new TypeError('failed'))],
+])('after a delete without an answer it shows what is there now: %s', async (_, act) => {
+  const { listed, setList } = machine({ act });
+  await openFile();
+  await fireEvent.click(await screen.findByRole('button', { name: 'Manage' }));
+  await fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
+  const before = listed.mock.calls.length;
+  setList(['other.txt']);
+  await fireEvent.click(await screen.findByRole('button', { name: 'Delete file' }));
+  await screen.findByText(/it is not known whether that was done/);
+  await screen.findByRole('button', { name: 'other.txt' });
+  expect(listed.mock.calls.length).toBeGreaterThan(before);
+  expect(screen.queryByText(/^Deleted/)).toBeNull();
 });

@@ -71,14 +71,29 @@ connection is lost. Terminals are different, see [below](#terminals).
 commands, schedules, files and a terminal. This is not a sandbox. `connect` says so.
 
 Only `machines.ForwardedPath` decides which requests are accepted: the same list a hub
-uses, see [the proxy](machines.md#backend), and the terminal [unless it is turned off](#terminals). So updates, restarts, machine
+uses, see [the proxy](machines.md#backend), and the terminal [unless it is turned off](#terminals). So `/api/update`, `/api/restart`, machine
 management, previews, push, themes, metrics and debugging are refused. `/api/settings`
-refuses the terminal setting from the website: turning it off ends open terminals. In Files
-the website can only look: saving, creating, renaming and deleting are refused, and the page does not
-offer them (`websiteMayChangeFiles` in `internal/server/project_files.go`). Like the terminal
-switch, this prevents accidents and is no protection from somebody who can chat here. **A path added to
+refuses two settings from the website: the terminal, because turning it off ends open terminals, and the
+Files switch, because it is what keeps the website from changing files. **A path added to
 `forwardedPaths` can be reached from the website too.** Headers go through the hub's
 lists in both directions.
+
+**Files can be changed from the website** with the same checks as here: the Files switch of this
+computer, the revision that was looked at, no sign-in files, and only inside the session's folder.
+Three sides have to fit, and none of them looks at a version:
+
+- The website says `files` in `ready` when it passes on the `If-Match` of a save. Without it this pi-web refuses every change and offers none.
+- The preview has `websiteSaves` when it can be saved through the website. The page there shows Edit only then, because a pi-web before this sends a revision but cannot save.
+- Manage is shown when the machine answers for the entry. Older ones refuse that.
+
+A save whose text arrived only in part is refused. When an answer is lost, the page says that the
+change could not be confirmed and keeps the draft; after a lost rename, delete or create it loads the
+folder again and shows what is there now. Nothing is sent again by itself.
+
+The page says once in each browser that files can be changed there, before it shows Edit or Manage.
+**The Files switch prevents accidents, like the one for the terminal.** It is no protection from
+somebody who has the account or controls the website: chat runs commands as the same user, and one of
+them can change files or turn the switch on again.
 
 The requests run against the same handlers as those of the HTTP server, without a network
 connection. They carry a mark in their context (`auth.WithRemoteLine`) that
@@ -97,6 +112,28 @@ is `ready`, `pi_not_ready` or `offline`, and which one is asking.
 - The website answers 409 until its user has confirmed a notice (`MachineNamesNotice.svelte`), so that nobody who was connected before is surprised. `GET /api/machines` there has `namesNotice: true` meanwhile, and `POST /api/machines/names-told` confirms it.
 - An older website answers 404. The list then has an `error` instead.
 - `remote disconnect` deletes only the copy of the key on this computer. A copy somebody took works until the machine is removed on the website.
+
+## Updates
+
+`internal/server/self_update.go`. A connected pi-web says `update: 1` in `hello`. The website may
+then send `/api/self-update`, which nobody else can use, and which is not one of `forwardedPaths`:
+
+| | |
+|---|---|
+| `GET` | Version, newest release, `refused` (why no update can start, or left out), running sessions, open terminals, the website's own `job` |
+| `POST {when, stopSessions, endTerminals}` | `now`, with what the user agreed to end, or `idle`: once nothing runs, within 24 hours |
+| `DELETE` | Ends a wait. An update that has begun goes on |
+
+- **There is no field for a version, address, channel or command,** and an unknown field is refused. This computer finds, checks and installs the newest release itself, as a [watched update](../sequence-flows/server-startup.md#watched-updates). Where that does not work there is no update from the website; it never takes the way without the checks (`watchedUpdateProblem` in `internal/app/watch.go`).
+- **The answer has a type of its own.** The stored update can name other machines and has the output of npm, so it is never passed on. Terminals are named by a hash. An update that was started here shows only as `refused: "busy"`.
+- A release that did not start here before (`update-refused.json`) cannot be started from the website again, only here. At most 3 starts an hour, and a look for a release every 10 minutes.
+- A wait is only in memory. It ends with a restart, a disconnect, and an update or restart from here or from a hub, so the website cannot hold one off by waiting. Nothing is downloaded before the wait is over.
+- **The form never changes.** An old website has to be able to update a new pi-web, and the other way round. Something new gets `update: 2` beside it.
+- On the website, `service-updates.svelte.js` asks each machine once when Settings → Machines opens, and every 3 seconds only while an update goes on. "Update all" is done by the page: the next machine only when the one before is back.
+- The website passes the number of `hello` on as `update` in `GET /api/machines`, 0 for a machine that did not say it. Without that field the page shows nothing about updates, so an older website stays as it was.
+- There is no switch for this. The website says it before the first update (`updates-told` in the browser), `connect` before it connects.
+
+**What a taken-over website can do with it:** start an update to the newest published release when it likes, end sessions and terminals with it, also those of this computer, and show wrong versions. It cannot choose a release, go back to an old one, or name a source. Chat gives it more than that already.
 
 ## The line
 

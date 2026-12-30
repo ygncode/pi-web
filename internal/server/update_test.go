@@ -12,8 +12,11 @@ import (
 	"pi-web/internal/updater"
 )
 
+// noPackage is for tests that may not get an answer of npm.
+func noPackage() string { return "no-such-package.invalid" }
+
 func TestHandleVersionReturnsCurrent(t *testing.T) {
-	s := &Server{updater: updater.New("dev")}
+	s := &Server{updater: updater.New("dev", noPackage)}
 	req := httptest.NewRequest(http.MethodGet, "/api/version", nil)
 	w := httptest.NewRecorder()
 	s.handleVersion(w, req)
@@ -34,7 +37,7 @@ func TestHandleVersionReturnsCurrent(t *testing.T) {
 }
 
 func TestHandleVersionRejectsNonGet(t *testing.T) {
-	s := &Server{updater: updater.New("dev")}
+	s := &Server{updater: updater.New("dev", noPackage)}
 	req := httptest.NewRequest(http.MethodPost, "/api/version", nil)
 	w := httptest.NewRecorder()
 	s.handleVersion(w, req)
@@ -46,7 +49,7 @@ func TestHandleVersionRejectsNonGet(t *testing.T) {
 func TestHandleUpdateRunsInstall(t *testing.T) {
 	called := false
 	s := &Server{
-		updater:    updater.New("0.0.1-beta.24"),
+		updater:    updater.New("0.0.1-beta.24", noPackage),
 		runInstall: func(ctx context.Context) error { called = true; return nil },
 	}
 	req := httptest.NewRequest(http.MethodPost, "/api/update", nil)
@@ -71,7 +74,7 @@ func TestHandleUpdateRunsInstall(t *testing.T) {
 
 func TestHandleUpdateSurfacesError(t *testing.T) {
 	s := &Server{
-		updater:    updater.New("0.0.1-beta.24"),
+		updater:    updater.New("0.0.1-beta.24", noPackage),
 		runInstall: func(ctx context.Context) error { return errors.New("boom") },
 	}
 	req := httptest.NewRequest(http.MethodPost, "/api/update", nil)
@@ -83,7 +86,7 @@ func TestHandleUpdateSurfacesError(t *testing.T) {
 }
 
 func TestHandleUpdateUnavailableWhenNoInstaller(t *testing.T) {
-	s := &Server{updater: updater.New("0.0.1-beta.24")}
+	s := &Server{updater: updater.New("0.0.1-beta.24", noPackage)}
 	req := httptest.NewRequest(http.MethodPost, "/api/update", nil)
 	w := httptest.NewRecorder()
 	s.handleUpdate(w, req)
@@ -95,7 +98,7 @@ func TestHandleUpdateUnavailableWhenNoInstaller(t *testing.T) {
 func TestHandleRestartInvokesRunRestart(t *testing.T) {
 	done := make(chan struct{})
 	s := &Server{
-		updater:    updater.New("0.0.1-beta.24"),
+		updater:    updater.New("0.0.1-beta.24", noPackage),
 		runRestart: func() error { close(done); return nil },
 	}
 	req := httptest.NewRequest(http.MethodPost, "/api/restart", nil)

@@ -453,8 +453,8 @@ export default {
   'projectFiles.actionUnsupported':
     'Hindi ligtas na sinusuportahan ng filesystem na ito ang pagkilos.',
   'projectFiles.actionsOff': 'Naka-off ang pag-edit sa Mga File sa machine na ito.',
-  'projectFiles.actionFailed':
-    'Hindi makumpirma ang pagkilos sa file. I-refresh ang Mga File bago subukan ulit.',
+  'projectFiles.actionUnconfirmed':
+    'Walang malinaw na sagot na bumalik, kaya hindi alam kung nagawa iyon. Ipinapakita ng listahan kung ano ang naroon ngayon.',
   'projectFiles.finishEntryDraft':
     'I-save o i-discard ang iyong mga draft dito bago palitan ang pangalan ng item na ito o i-delete ito.',
   'projectFiles.action-create-file': 'Nagawa ang {path}',
@@ -1249,6 +1249,13 @@ export default {
   'service.terminalNewTitle': 'Maaaring magbukas ang website na ito ng terminal sa {names}',
   'service.terminalNew':
     'Isa itong totoong shell na may mga karapatan ng user mo roon. Walang session na nagtatala nito, hindi naaapektuhan ng mga limit na nakatakda sa loob ng pi, at ang mga password na itina-type mo rito ay dumadaan sa website na ito. Kung ayaw mo nito, patakbuhin ang command sa ibaba doon. Kung wala ang pi-web sa folder na iyon, makikita sa log nito doon ang buong command.',
+  'service.filesTitle': 'Maaaring baguhin ang mga file mula sa website na ito',
+  'service.files':
+    'Maaari kang mag-edit, gumawa, mag-rename at mag-delete ng mga file sa folder ng isang session dito. Nangyayari iyon sa iyong computer, at permanente ang pag-delete. Para hindi mabago ng tab na Mga File ng website na ito ang mga file sa isang computer, buksan ang pi-web sa computer na iyon at i-off ang “Payagan ang pag-edit sa Mga File” sa Mga Setting → Mga opsyon ng ibang machine.',
+  'service.filesEditElsewhere':
+    'Hindi ito mababago ng website na ito: buksan ang pi-web sa mismong computer na iyon, pagkatapos ay pumunta sa Mga Setting → Mga opsyon ng ibang machine.',
+  'service.on': 'Naka-on',
+  'service.off': 'Naka-off',
   'service.namesTitle': 'Makikita ng mga nakakonekta mong computer ang pangalan ng isa’t isa',
   'service.names':
     'Para masagot ng pi ang “anong mga machine ang mayroon ako?”, maaaring hingin ng bawat nakakonektang computer sa website na ito ang mga pangalan ng mga computer mo at kung online ang mga ito. Wala na itong ibang makukuha tungkol sa mga iyon at hindi nito magagamit ang mga iyon. Hangga’t hindi mo ito kinukumpirma, walang ibibigay na pangalan. Kung ayaw mo nito para sa isang computer, alisin muna ang computer na iyon.',
@@ -1258,6 +1265,41 @@ export default {
     'Naubos na ng account na ito ang busy time nito para sa buwang ito. Lalabas na ngayon ang mga sagot kapag tapos na, hindi salita por salita. Gumagana pa rin ang pagpapadala, pagbabasa at paghinto.',
   'service.pagesFull':
     'Nakabukas ang machine na ito sa napakaraming tab o device. Huminto na sa pag-update ang page na ito; i-reload ito para magamit ang machine dito.',
+  'service.updatesTitle': 'Maaaring i-update ng website na ito ang pi-web sa mga computer mo',
+  'service.updatesNotice':
+    'Dito mo ito sisimulan, at ang bawat computer mismo ang kukuha ng pinakabagong release at titingin kung na-build ito ng sariling release process ng pi-web. Hindi makakapili ang website ng bersyon o ng pagkukunan. Nire-restart ng update ang pi-web doon: maaaring matapos dahil dito ang mga tumatakbong sagot at mga bukas na terminal, pati ang mga hindi binuksan dito. Sinumang makakagamit ng account mo ay makakapagsimula rin ng mga update.',
+  'service.updatesConfirm': 'Nauunawaan ko',
+  'service.updatesAdding':
+    'Maaari ding magsimula ang website na ito ng mga update ng pi-web doon. Ang machine mismo ang kukuha ng pinakabagong release at titingin kung sino ang nag-build nito. Nire-restart ng update ang pi-web, na maaaring tumapos sa mga tumatakbong sagot at sa lahat ng bukas na terminal.',
+  'service.updateByHand':
+    'Hindi maa-update ang bersyong ito mula rito. I-update ito sa sariling terminal ng machine na iyon o sa pamamagitan ng ssh, hindi sa terminal ng pi-web o ng website na ito.',
+  'service.updateByHandGuide': 'Paano ito i-update doon',
+  'service.updateWhenFinished': 'Mag-update kapag tapos na ang mga ito',
+  'service.updateStopNow': 'Ihinto ang mga ito at mag-update na ngayon',
+  'service.updateRunning': 'Tatapusin ng pag-restart ang mga tumatakbo pa roon.',
+  'service.updateAllOrder':
+    'Isa-isa, sunod-sunod: {names}. Kung may pumalya, o kung isara mo ang page na ito, hindi na maa-update ang mga natitira.',
+  // {names} are names of sessions.
+  'service.updateSessions': 'Mga sagot na tumatakbo sa: {names}',
+  'service.unnamedSession': 'session na walang pangalan',
+  'service.updateTerminals': 'Mga bukas na terminal: {count}',
+  'service.updateWaits': 'Mag-a-update kapag wala nang tumatakbo roon, sa loob ng 24 na oras.',
+  'service.updateCancelWait': 'Huwag i-update',
+  'service.updateNotIdle': 'Hindi na-update: may tumatakbo roon sa loob ng 24 na oras.',
+  'service.updateNoAnswer':
+    'Walang tugon. Maaaring hindi nagsimula ang update; i-reload ang page para makita.',
+  'service.updateRefused.pinned':
+    'Pinapanatili ng mga setting ng pi roon ang pi-web sa iisang bersyon. Patakbuhin nang isang beses ang /pi-web update sa pi sa machine na iyon; pagkatapos noon, gagana na ito mula rito.',
+  'service.updateRefused.noService':
+    'Walang service na nagpapatakbo ng pi-web doon, kaya walang magsisimula nito ulit. I-update ito sa machine na iyon.',
+  'service.updateRefused.installedElsewhere':
+    'Ang pi-web doon ay nasa folder na hindi maa-update ng page na ito. I-update ito sa machine na iyon sa paraan kung paano ito na-set up, hindi sa terminal ng pi-web o ng website na ito.',
+  'service.updateRefused.didNotStart':
+    'Hindi nagsimula roon ang {version} dati. I-update ito sa machine na iyon, o hintayin ang susunod na release.',
+  'service.updateRefused.tooOften': 'Napakaraming pagsubok. Maghintay ng isang oras.',
+  'service.updateRefused.busy': 'Ina-update o nire-restart na ang pi-web doon.',
+  'service.updateRefused.other':
+    'Hindi ito maa-update mula rito. Patakbuhin ang /pi-web update sa pi sa machine na iyon.',
   'service.confirmRemove': 'Alisin ang {name}?',
   'service.confirmRemoveMessage':
     'Madidiskonekta ito agad, at magtatapos ang mga terminal na binuksan mula sa website na ito. Mananatili sa {name} ang pi-web, ang mga session mo, mga schedule at tumatakbong gawain, at magpapatuloy ang mga iyon doon. Para magamit itong muli rito, idagdag ito ulit.',
@@ -1366,6 +1408,8 @@ export default {
     'Nag-restart ang pi-web, pero {current} pa rin ang pinapatakbo nito. Maaaring may isa pang kopya ng pi-web na naka-install doon.',
   'machines.updateResult.rolled_back':
     'Hindi nagsimula ang {version}, kaya ibinalik ang dating bersyon.',
+  'machines.updateResult.blocked':
+    'Hindi na-update: may naunang update doon na hindi pa tapos, o nag-iwan ng mga file na kailangang tingnan ng isang tao. I-restart ang pi-web doon, pagkatapos ay subukan ulit.',
   'machines.updateResult.interrupted':
     'Naantala ang update dahil huminto ang pi-web na ito. Tumingin ng mga update para makita ang bersyon doon.',
   'machines.updateResult.not_started': 'Hindi na-update, dahil pumalya ang isang naunang machine.',

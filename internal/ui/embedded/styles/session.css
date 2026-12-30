@@ -951,6 +951,25 @@
       color: var(--text-soft);
       font-size: 11px;
     }
+    .project-files-told {
+      display: grid;
+      gap: 8px;
+      margin: 8px 12px;
+      padding: 12px;
+      border: 1px solid var(--dim);
+      border-radius: 6px;
+    }
+    .project-files-told :is(h3, p) {
+      margin: 0;
+    }
+    .project-files-told button.btn-primary {
+      justify-self: end;
+      min-height: 44px;
+      padding: 4px 12px;
+      color: var(--body-bg);
+      background: var(--accent);
+      font-weight: 600;
+    }
     .project-files-status {
       margin: 8px 12px;
       color: var(--text-soft);

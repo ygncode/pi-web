@@ -443,8 +443,8 @@ export default {
   'projectFiles.nameRefused': 'This name or path is not allowed in Files.',
   'projectFiles.actionUnsupported': 'This filesystem does not support the action safely.',
   'projectFiles.actionsOff': 'Editing in Files is off on this machine.',
-  'projectFiles.actionFailed':
-    'Could not confirm the file action. Refresh Files before trying again.',
+  'projectFiles.actionUnconfirmed':
+    'No clear answer came back, so it is not known whether that was done. The list shows what is there now.',
   'projectFiles.finishEntryDraft':
     'Save or discard your drafts here before renaming or deleting this item.',
   'projectFiles.action-create-file': 'Created {path}',
@@ -1212,6 +1212,13 @@ export default {
   'service.terminalNewTitle': 'This website can open a terminal on {names}',
   'service.terminalNew':
     'It is a real shell with the rights of your user there. No session records it, limits set inside pi do not apply, and passwords you type into it pass through this website. If you do not want this, run the command below there. If pi-web is not in that folder, its log there shows the whole command.',
+  'service.filesTitle': 'Files can be changed from this website',
+  'service.files':
+    'You can edit, create, rename and delete files in the folder of a session here. That happens on your computer, and deleting is permanent. To keep this website’s Files tab from changing files on a computer, open pi-web on that computer and turn off “Allow editing in Files” in Settings → Other machine options.',
+  'service.filesEditElsewhere':
+    'This website cannot change it: open pi-web on that computer itself, then Settings → Other machine options.',
+  'service.on': 'On',
+  'service.off': 'Off',
   'service.namesTitle': 'Your connected computers can see each other’s names',
   'service.names':
     'So that pi can answer “which machines do I have?”, each connected computer may ask this website for the names of your computers and whether they are online. It gets nothing else about them and cannot use them. Before you confirm this, no names are given out. If you do not want it for a computer, remove that computer first.',
@@ -1221,6 +1228,40 @@ export default {
     'This account used its busy time for this month. Answers now show when they are finished, not word by word. Sending, reading and stopping keep working.',
   'service.pagesFull':
     'This machine is open in too many tabs or devices. This page stopped updating; reload it to use it here.',
+  'service.updatesTitle': 'This website can update pi-web on your computers',
+  'service.updatesNotice':
+    'You start it here, and each computer then gets the newest release itself and checks that it was built by pi-web’s own release process. The website cannot choose a version or a source. An update restarts pi-web there: responses that are running and open terminals can be ended with it, also those not opened here. Whoever can use your account can start updates too.',
+  'service.updatesConfirm': 'I understand',
+  'service.updatesAdding':
+    'This website can also start updates of pi-web there. The machine gets the newest release itself and checks who built it. An update restarts pi-web, which can end running responses and every open terminal.',
+  'service.updateByHand':
+    'This version cannot be updated from here. Update it in that machine’s own terminal or over ssh, not in a terminal of pi-web or of this website.',
+  'service.updateByHandGuide': 'How to update it there',
+  'service.updateWhenFinished': 'Update when they are finished',
+  'service.updateStopNow': 'Stop them and update now',
+  'service.updateRunning': 'A restart would end what still runs there.',
+  'service.updateAllOrder':
+    'One after the other: {names}. If one fails, or you close this page, the rest are not updated.',
+  // {names} are names of sessions.
+  'service.updateSessions': 'Responses running in: {names}',
+  'service.unnamedSession': 'unnamed session',
+  'service.updateTerminals': 'Open terminals: {count}',
+  'service.updateWaits': 'Updates when nothing runs there any more, within 24 hours.',
+  'service.updateCancelWait': 'Do not update',
+  'service.updateNotIdle': 'Not updated: something ran there for 24 hours.',
+  'service.updateNoAnswer': 'No answer. The update may not have started; reload the page to see.',
+  'service.updateRefused.pinned':
+    'pi’s settings there keep pi-web at one version. Run /pi-web update in pi on that machine once; after that it works from here.',
+  'service.updateRefused.noService':
+    'No service runs pi-web there, so nothing would start it again. Update it on that machine.',
+  'service.updateRefused.installedElsewhere':
+    'pi-web there is in a folder that this page cannot update. Update it on that machine the way it was set up, not in a terminal of pi-web or of this website.',
+  'service.updateRefused.didNotStart':
+    '{version} did not start there before. Update it on that machine, or wait for the next release.',
+  'service.updateRefused.tooOften': 'Too many tries. Wait an hour.',
+  'service.updateRefused.busy': 'pi-web is being updated or restarted there already.',
+  'service.updateRefused.other':
+    'It cannot be updated from here. Run /pi-web update in pi on that machine.',
   'service.confirmRemove': 'Remove {name}?',
   'service.confirmRemoveMessage':
     'It is disconnected at once, and terminals opened from this website end. pi-web, your sessions, schedules and running work stay on {name} and go on there. To use it here again, add it again.',
@@ -1326,6 +1367,8 @@ export default {
     'pi-web restarted, but still runs {current}. Another copy of pi-web may be installed there.',
   'machines.updateResult.rolled_back':
     '{version} did not start, so the version from before is back.',
+  'machines.updateResult.blocked':
+    'Not updated: an earlier update there is not finished, or left files that somebody has to look at. Restart pi-web there, then try again.',
   'machines.updateResult.interrupted':
     'The update was interrupted because this pi-web stopped. Check for updates to see the version there.',
   'machines.updateResult.not_started': 'Not updated, because an earlier machine failed.',
