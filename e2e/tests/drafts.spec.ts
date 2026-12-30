@@ -138,6 +138,28 @@ function stored(page: Page, id: string): Promise<string[]> {
   );
 }
 
+/** As when the disk is full: a transaction with an image saves nothing at all. */
+const leaveNoRoomForImages = (page: Page) =>
+  page.addInitScript(() => {
+    const { put } = IDBObjectStore.prototype;
+    const { commit } = IDBTransaction.prototype;
+    const tooLarge = new WeakSet<IDBTransaction>();
+    IDBObjectStore.prototype.put = function (...args) {
+      const request = put.apply(this, args);
+      if (this.name === "images") {
+        const { transaction } = this;
+        tooLarge.add(transaction);
+        // For a transaction that ends by itself, without commit().
+        request.addEventListener("success", () => transaction.abort());
+      }
+      return request;
+    };
+    IDBTransaction.prototype.commit = function () {
+      if (tooLarge.has(this)) this.abort();
+      else commit.call(this);
+    };
+  });
+
 /** Lets a take-over of older drafts finish, so that "nothing came back" means something. */
 async function expectNothingComesBack(page: Page, id: string) {
   await expect(draft(page)).toBeVisible();
@@ -478,20 +500,7 @@ test.describe("a killed app and text that starts with !", () => {
     sessionsDir,
   }) => {
     await collapseScratchpad(page);
-    await page.addInitScript(() => {
-      // No room for images: nothing of their transaction is saved.
-      const { put } = IDBObjectStore.prototype;
-      const { commit } = IDBTransaction.prototype;
-      const tooLarge = new WeakSet<IDBTransaction>();
-      IDBObjectStore.prototype.put = function (...args) {
-        if (this.name === "images") tooLarge.add(this.transaction);
-        return put.apply(this, args);
-      };
-      IDBTransaction.prototype.commit = function () {
-        if (tooLarge.has(this)) this.abort();
-        else commit.call(this);
-      };
-    });
+    await leaveNoRoomForImages(page);
     const id = newSession();
     await page.goto(url(id));
     await page.route(
@@ -967,6 +976,144 @@ test.describe("in one browser", () => {
     await expect.poll(rescued).toEqual([]);
   });
 
+  test.describe("an image and a reload before the storage is done", () => {
+    const attach = async (page: Page, buffer = PNG) => {
+      await page
+        .locator("#pi-chat-images")
+        .setInputFiles({ name: "dot.png", mimeType: "image/png", buffer });
+      await expect(attachments(page)).toHaveCount(1);
+    };
+    /** On the first page the database never opens. */
+    const neverOpen = (page: Page) =>
+      page.addInitScript(() => {
+        if (sessionStorage.getItem("slow storage seen")) return;
+        sessionStorage.setItem("slow storage seen", "1");
+        IDBFactory.prototype.open = () => ({}) as IDBOpenDBRequest;
+      });
+    /** From now on no write of this page ends, so the reload cuts it off. */
+    const neverFinish = (page: Page) =>
+      page.evaluate(() => {
+        IDBTransaction.prototype.commit = function () {
+          const store = this.objectStore("drafts");
+          const goOn = () => (store.count().onsuccess = goOn);
+          goOn();
+        };
+      });
+    const loseMessages = (page: Page) =>
+      page.route(
+        (address) => address.pathname === "/api/chat",
+        (route) => route.abort("connectionreset"),
+      );
+    const expectImageBack = async (page: Page, id: string, size: number) => {
+      await expect(draft(page)).toHaveValue("look at this");
+      await expect(attachments(page)).toHaveCount(1);
+      await expect(notice(page)).toContainText("connection was lost");
+      await expect(notice(page)).not.toContainText("could not be kept");
+      const rescued = () =>
+        page.evaluate(() => Object.keys(localStorage).filter((key) => key.includes("draft-rescue")));
+      await expect.poll(rescued).toEqual([]);
+      // The image itself, not only its thumbnail.
+      await page.unrouteAll();
+      await sendButton(page).click();
+      await expect(page.locator("#messages")).toContainText(
+        `Stub reply: look at this (images: image/png/${size})`,
+      );
+      await expect.poll(() => stored(page, id)).toEqual([]);
+    };
+
+    test("keeps it when the database had not opened", async ({ page, newSession }) => {
+      const id = newSession();
+      await neverOpen(page);
+      await page.goto(url(id));
+      await loseMessages(page);
+      await attach(page);
+      await draft(page).fill("look at this");
+      await sendButton(page).click();
+      await expect(notice(page)).toContainText("connection was lost");
+      await page.reload();
+      await expectImageBack(page, id, PNG.length);
+    });
+
+    test("keeps it when text was typed and saved after it", async ({ page, newSession }) => {
+      const id = newSession();
+      await page.goto(url(id));
+      await loseMessages(page);
+      await neverFinish(page);
+      const saves = () => page.evaluate(() => (window as unknown as { saves: string[] }).saves);
+      await page.evaluate(() => {
+        const texts: string[] = [];
+        Object.assign(window, { saves: texts });
+        const { put } = IDBObjectStore.prototype;
+        IDBObjectStore.prototype.put = function (value, key) {
+          if (this.name === "drafts") texts.push(value.text);
+          return put.call(this, value, key);
+        };
+      });
+      await attach(page);
+      await expect.poll(saves).toEqual([""]);
+      await draft(page).fill("look at this");
+      await expect.poll(saves).toEqual(["", "look at this"]);
+      await page.reload();
+      await expect(draft(page)).toHaveValue("look at this");
+      await expect(attachments(page)).toHaveCount(1);
+      await expect(notice(page)).toHaveCount(0);
+    });
+
+    for (const { what, buffer } of [
+      { what: "small", buffer: PNG },
+      { what: "too large to rescue", buffer: Buffer.alloc(4 * 1024 * 1024, PNG) },
+    ]) {
+      test(`keeps one that was saved before the send, ${what}`, async ({ page, newSession }) => {
+        const id = newSession();
+        await page.goto(url(id));
+        await loseMessages(page);
+        await attach(page, buffer);
+        await draft(page).fill("look at this");
+        await expect.poll(() => stored(page, id)).toEqual(["look at this"]);
+        await neverFinish(page);
+        await sendButton(page).click();
+        await expect(notice(page)).toContainText("connection was lost");
+        await page.reload();
+        await expectImageBack(page, id, buffer.length);
+      });
+    }
+
+    test("a damaged rescue entry does not keep drafts from being saved", async ({
+      page,
+      newSession,
+    }) => {
+      const id = newSession();
+      await page.addInitScript(() => {
+        if (sessionStorage.getItem("damaged")) return;
+        sessionStorage.setItem("damaged", "1");
+        localStorage.setItem('pi-web:draft-rescue:["","other","gone"]', "{");
+      });
+      await page.goto(url(id));
+      await draft(page).fill("still saved");
+      await expect.poll(() => stored(page, id)).toEqual(["still saved"]);
+      await page.reload();
+      await expect(draft(page)).toHaveValue("still saved");
+    });
+
+    test("does not bring back one that arrived", async ({
+      page,
+      newSession,
+      sessionsDir,
+      answerless,
+    }) => {
+      const id = newSession();
+      await neverOpen(page);
+      await page.goto(answerless + url(id));
+      await attach(page);
+      await draft(page).fill("look once");
+      await sendButton(page).click();
+      await expect.poll(() => inFile(sessionsDir, id)).toContain("Stub reply: look once");
+      await page.reload();
+      await expect(page.locator("#messages")).toContainText("Stub reply: look once");
+      await expectNothingComesBack(page, id);
+    });
+  });
+
   test("a queued message does not come back", async ({ page, newSession }) => {
     const id = newSession();
     await page.goto(url(id));
@@ -1041,20 +1188,7 @@ test.describe("in one browser", () => {
 
   test("full storage keeps the text and says that the image is gone", async ({ page, newSession }) => {
     const id = newSession();
-    await page.addInitScript(() => {
-      // As when the disk is full: nothing of the transaction is saved.
-      const { put } = IDBObjectStore.prototype;
-      const { commit } = IDBTransaction.prototype;
-      const tooLarge = new WeakSet<IDBTransaction>();
-      IDBObjectStore.prototype.put = function (...args) {
-        if (this.name === "images") tooLarge.add(this.transaction);
-        return put.apply(this, args);
-      };
-      IDBTransaction.prototype.commit = function () {
-        if (tooLarge.has(this)) this.abort();
-        else commit.call(this);
-      };
-    });
+    await leaveNoRoomForImages(page);
     await page.goto(url(id));
     await page
       .locator("#pi-chat-images")

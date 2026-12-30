@@ -47,13 +47,25 @@ The **Artifacts** tab on the right collects the files pi wrote and longer pieces
 - HTML and SVG previews run in a sandbox and cannot load anything from the internet, so such a page looks incomplete there.
 - pi-web knows only the changes it saw in the conversation. If a command changed a file later, the file on disk is newer.
 
+## Look through the project's files
+
+The **Files** tab on the right shows the files in the folder of the session, on the machine of the session. You can read them there, but not change them.
+
+- **All files** opens folder by folder. The search looks at names and paths, not into the files.
+- Files that git ignores are hidden. Turn on **Show ignored files** to see them.
+- **Changes** lists what is not committed yet in this folder. **Review diff** opens the [diff](review-changes.md), which covers the whole repository.
+- Only text up to 1 MB is shown. Links to other files or folders cannot be opened.
+- Files that usually hold secrets, such as `.env` or `id_rsa`, are listed but not shown. This goes by the name: a password in an ordinary file is shown. The [diff](review-changes.md) does not hide such files: it shows a new `.env` that git does not ignore.
+
+The list does not follow changes by itself. Use the refresh button. For a session on [another machine](machines.md), that machine needs beta.51 or newer.
+
 ## Write things down
 
-The panel on the right has two more tabs:
+The panel on the right also has two tabs for notes:
 
 - **Scratchpad** is a page of notes for the whole project.
 - **Annotations** are comments on a piece of text. Select text in a message or file and choose **Annotate**. You can send all your notes to pi at once. If a note cannot be saved, it stays in the list with a **Try again** button until you close the tab.
 
 ## Hear when it is done
 
-**Settings → Notifications** turns on a sound and a notification when a response is ready. [Notifications on a phone](phone.md#get-a-message-when-pi-is-done)
+**Settings → Notifications** turns on a sound and a notification when a response is ready. While you look at the session that finished, you hear the sound and get no notification. [Notifications on a phone](phone.md#get-a-message-when-pi-is-done)

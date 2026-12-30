@@ -26,7 +26,7 @@ These work when focus is **not** in an input, textarea, or contenteditable eleme
 | `⌘/` / `Ctrl+/` | Page-level | Show the keyboard shortcuts modal |
 | `⌘,` / `Ctrl+,` | Page-level | Open settings |
 | `⌘⇧L` / `Ctrl+Shift+L` | Page-level | Cycle to the next theme (Dark → Light → Nord → Dracula → Christmas 2026 → New Year 2027 → Custom → your own themes) |
-| `⌘⇧N` / `Ctrl+Shift+N` | Page-level | Toggle the right sidebar (scratchpad, annotations, artifacts) |
+| `⌘⇧N` / `Ctrl+Shift+N` | Page-level | Toggle the right sidebar (files, scratchpad, annotations, artifacts) |
 | `` Ctrl+` `` | Page-level | Show or hide the [terminal](browser-terminal.md). It is `Ctrl` on macOS too |
 
 > Some browsers keep `⌘T` and `⌘K` for themselves.
