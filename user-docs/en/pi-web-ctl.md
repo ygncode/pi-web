@@ -6,6 +6,7 @@ pi can use pi-web for you. In any session, say what you want:
 - "Add a schedule at 2 am Singapore time that checks the backup."
 - "Rename this session to inbox triage."
 - "What is running on all my machines?"
+- "How busy are my machines?"
 - "Write this in the notes."
 
 This works through a skill that comes with the [pi package](install.md). If pi does not think of it by itself, start your message with `/skill:pi-web`.
@@ -69,7 +70,10 @@ Add `--machine NAME` to run a command on one of [your other machines](machines.m
 pi-web-ctl machine list
 pi-web-ctl session list --machine homelab
 pi-web-ctl project list --machine all
+pi-web-ctl machine usage all
 ```
+
+`machine usage` shows CPU, memory and free disk space. Give it the name of a machine, or `all`. Without a name it is this computer.
 
 ## What it asks before doing
 
