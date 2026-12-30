@@ -221,7 +221,8 @@ type watcher struct {
 	// restart, stop and start end with their context.
 	restart, stop, start func(ctx context.Context) error
 	mainPID              func() (int, error)
-	limit, poll          time.Duration
+	limit, stopLimit     time.Duration
+	poll                 time.Duration
 }
 
 // watchUpdate is `pi-web update-watch FOLDER`.
@@ -230,7 +231,7 @@ func watchUpdate(args []string) int {
 		fmt.Fprintln(os.Stderr, "update-watch is for pi-web itself")
 		return 2
 	}
-	w := watcher{dir: args[0], limit: readyLimit, poll: 500 * time.Millisecond}
+	w := watcher{dir: args[0], limit: readyLimit, stopLimit: stopLimit, poll: 500 * time.Millisecond}
 	if err := readJSON(filepath.Join(w.dir, planName), &w.watchPlan); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		return 1
@@ -349,9 +350,11 @@ func (w watcher) replaceWithOld(record exchangeRecord, why error, refuse bool) e
 	return errors.Join(err, w.start(ctx))
 }
 
-// quiesce stops the service, which also takes back a restart that still waits.
+// quiesce stops the service, which also takes back a restart that still waits. An
+// error of the stop alone says little: launchctl can report one while the service
+// still ends, so what counts is whether it is gone in the end.
 func (w watcher) quiesce() error {
-	ctx, cancel := context.WithTimeout(context.Background(), stopLimit)
+	ctx, cancel := context.WithTimeout(context.Background(), w.stopLimit)
 	defer cancel()
 	stopErr := w.stop(ctx)
 	for {
@@ -361,11 +364,11 @@ func (w watcher) quiesce() error {
 		}
 		select {
 		case <-ctx.Done():
-			return errors.Join(stopErr, err, fmt.Errorf("process %d still runs", pid))
-		case <-time.After(w.poll):
-		}
-		if stopErr != nil {
+			if err == nil {
+				err = fmt.Errorf("process %d still runs", pid)
+			}
 			return errors.Join(stopErr, err)
+		case <-time.After(w.poll):
 		}
 	}
 }

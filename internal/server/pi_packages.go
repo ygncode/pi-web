@@ -50,6 +50,70 @@ func WithPiPackage(settings []byte, name, source string) ([]byte, error) {
 	return root.indented()
 }
 
+// WithoutPiPackage undoes WithPiPackage in settings that somebody else changed since,
+// and keeps the rest. An entry with another source is not from there: an error.
+func WithoutPiPackage(settings []byte, name, source string) ([]byte, error) {
+	root, err := parseOrEmpty(settings)
+	if err != nil {
+		return nil, fmt.Errorf("pi's settings are %w: %v", errPiSettingsInvalid, err)
+	}
+	raw, ok := root.values["packages"]
+	if !ok {
+		return settings, nil
+	}
+	var entries, kept []json.RawMessage
+	if err := json.Unmarshal(raw, &entries); err != nil {
+		return nil, fmt.Errorf("packages in pi's settings is not a list: %w", err)
+	}
+	for _, entry := range entries {
+		found := piPackageSource(entry)
+		if found == source {
+			continue
+		}
+		if found == "npm:"+name || strings.HasPrefix(found, "npm:"+name+"@") {
+			return nil, fmt.Errorf("pi's settings now have %s", found)
+		}
+		kept = append(kept, entry)
+	}
+	if len(kept) == len(entries) {
+		return settings, nil
+	}
+	setOrDelete(root, "packages", kept, len(kept) > 0)
+	return root.indented()
+}
+
+// WithOldDependency gives the dependency name in npm's package.json the version that
+// it has in before, or none, and keeps what else changed since. added is the version
+// that WithNpmPackage wrote; any other is an error.
+func WithOldDependency(manifest, before []byte, name, added string) ([]byte, error) {
+	root, err := parseOrEmpty(manifest)
+	if err != nil {
+		return nil, err
+	}
+	dependencies, err := parseOrEmpty(root.values["dependencies"])
+	if err != nil {
+		return nil, err
+	}
+	var old struct {
+		Dependencies map[string]string `json:"dependencies"`
+	}
+	if len(before) > 0 {
+		if err := json.Unmarshal(before, &old); err != nil {
+			return nil, err
+		}
+	}
+	switch now := dependencies.str(name); now {
+	case old.Dependencies[name]:
+		return manifest, nil
+	case added:
+		setOrDelete(dependencies, name, old.Dependencies[name], old.Dependencies[name] != "")
+	default:
+		return nil, fmt.Errorf("package.json now has %s %s", name, now)
+	}
+	root.set("dependencies", dependencies.encode())
+	return root.indented()
+}
+
 // piPackageSource: an entry is a source, or an object that has one.
 func piPackageSource(entry json.RawMessage) string {
 	var source string

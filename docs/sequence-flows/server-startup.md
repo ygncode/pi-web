@@ -303,6 +303,8 @@ watcher ── restarts the service; 2 minutes for all of it
 - systemd ends every process of a service with it, so on Linux the watcher is a unit of its own, `pi-web-update-watch`, from `systemd-run --user`. On macOS it is a detached process.
 - The new version says that it runs in `ready.json` in the recovery folder, which only this user can write. It first asks itself on its own port for a path that only it knows. The watcher also wants it to be the main process of the service, before and after, and to hold the lock of the state file with its version in it.
 - Nothing is changed under a pi-web that cannot be stopped, and nothing is started unless program and package are both the old ones.
+- What somebody else wrote into pi's `settings.json` or npm's `package.json` meanwhile stays; only what the update added goes. An entry without its package would make pi install the newest one, unchecked.
+- If program and package cannot both be put back, pi-web stays off, and a hub or the website shows it only as offline. The reason is in the watcher's log: `journalctl --user -u pi-web-update-watch` on Linux, `/tmp/pi-web.error.log` on macOS (the service of the website's setup command has no log there). Mostly it is also in the file `kept` of the recovery folder. If pi's settings were locked or the disk was full, nothing was put back yet, and starting pi-web by hand tries again.
 - `update-refused.json` lists the versions that did not start. The next start reads it, and the update's result is `rolled_back`.
 - Without a service, on Windows, and with an `npmCommand` of the user's own, updates are not watched, as before.
 

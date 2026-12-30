@@ -104,7 +104,7 @@ func newWatched(t *testing.T) *watched {
 			defer s.mu.Unlock()
 			return s.pid, nil
 		},
-		limit: 400 * time.Millisecond, poll: 5 * time.Millisecond,
+		limit: 400 * time.Millisecond, stopLimit: 300 * time.Millisecond, poll: 5 * time.Millisecond,
 	}
 	return w
 }
@@ -299,6 +299,102 @@ func TestNothingChangesUnderAPiWebThatCannotBeStopped(t *testing.T) {
 		t.Fatal(err)
 	}
 	w.nothingLeft(t)
+}
+
+// launchctl bootout can say "Operation now in progress" while the service still ends.
+func TestAStopThatReportsAnErrorIsWaitedFor(t *testing.T) {
+	w := newWatched(t)
+	w.service.onRestart = func(context.Context) { w.service.set(newPID) }
+	w.service.stopErr = errors.New("Boot-out failed: 36: Operation now in progress")
+	stop := w.watcher.stop
+	w.watcher.stop = func(ctx context.Context) error {
+		time.AfterFunc(60*time.Millisecond, func() { w.service.set(0) })
+		return stop(ctx)
+	}
+	w.service.onStart = func() { w.isAsBefore(t, w.before) }
+	if err := w.run(t); err == nil || !strings.Contains(err.Error(), "did not start within") {
+		t.Fatalf("err = %v", err)
+	}
+	if got := w.service.called(); got != "restart stop start" {
+		t.Errorf("calls are %s", got)
+	}
+}
+
+// pi or the user can write its settings while the new version is tried.
+func TestGoingBackTakesOutOnlyWhatTheUpdateAdded(t *testing.T) {
+	change := func(t *testing.T, path, from, to string) {
+		t.Helper()
+		content, err := os.ReadFile(path)
+		if err != nil || !strings.Contains(string(content), from) {
+			t.Fatalf("%s has no %q: %s, %v", path, from, content, err)
+		}
+		if err := os.WriteFile(path, []byte(strings.Replace(string(content), from, to, 1)), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, cutOff := range []bool{false, true} {
+		t.Run(fmt.Sprintf("the first package, cut off=%v", cutOff), func(t *testing.T) {
+			box := newUpdateBox(t, "")
+			update := box.prepare(t)
+			if err := errors.Join(update.begin(), update.commit()); err != nil {
+				t.Fatal(err)
+			}
+			change(t, filepath.Join(box.agent, "settings.json"), "{", `{"defaultModel":"m",`)
+			change(t, filepath.Join(box.agent, "npm", "package.json"), "{", `{"mine":1,`)
+			if cutOff {
+				update.record.atStep = func(at string) {
+					if at == "settings.json" {
+						panic(cut{})
+					}
+				}
+				box.cutOff(t, update, func() { _, _ = update.record.goBack(update.dir, errors.New("not ready")) })
+				if _, err := recoverExchanges("v1.2.2", 0); err != nil {
+					t.Fatal(err)
+				}
+			} else if restored, err := update.record.goBack(update.dir, errors.New("not ready")); !restored || err.Error() != "not ready" {
+				t.Fatal(restored, err)
+			}
+			after := box.state(t)
+			for file, mine := range map[string]string{"settings.json": `"defaultModel": "m"`, "npm/package.json": `"mine": 1`} {
+				if !strings.Contains(after[file], mine) || strings.Contains(after[file], "@ygncode/pi-web") {
+					t.Errorf("%s is %s", file, after[file])
+				}
+			}
+			if !strings.Contains(after["settings.json"], `"theme": "x"`) || after[packageJSON] != "" {
+				t.Errorf("settings %s, package %s", after["settings.json"], after[packageJSON])
+			}
+			box.nothingLeft(t)
+		})
+	}
+	t.Run("a package from before", func(t *testing.T) {
+		box := newUpdateBox(t, "npm:@ygncode/pi-web@beta")
+		update := box.prepare(t)
+		if err := errors.Join(update.begin(), update.commit()); err != nil {
+			t.Fatal(err)
+		}
+		change(t, filepath.Join(box.agent, "npm", "package.json"), "{", `{"mine":1,`)
+		if restored, err := update.record.goBack(update.dir, errors.New("not ready")); !restored || err.Error() != "not ready" {
+			t.Fatal(restored, err)
+		}
+		if got := box.state(t)["npm/package.json"]; !strings.Contains(got, `"mine": 1`) || !strings.Contains(got, "^1.2.2") {
+			t.Errorf("package.json is %s", got)
+		}
+	})
+	t.Run("another entry of the user stays", func(t *testing.T) {
+		box := newUpdateBox(t, "")
+		update := box.prepare(t)
+		if err := errors.Join(update.begin(), update.commit()); err != nil {
+			t.Fatal(err)
+		}
+		change(t, filepath.Join(box.agent, "settings.json"), "@beta", "@1.0.0")
+		restored, err := update.record.goBack(update.dir, errors.New("not ready"))
+		if !restored || !errors.Is(err, server.ErrGoingBackFailed) || !strings.Contains(err.Error(), "@1.0.0") {
+			t.Fatal(restored, err)
+		}
+		if got := box.state(t)["settings.json"]; !strings.Contains(got, "@1.0.0") {
+			t.Errorf("settings are %s", got)
+		}
+	})
 }
 
 func TestNothingStartsWhenGoingBackFailed(t *testing.T) {
@@ -498,7 +594,7 @@ func TestAnExchangeThatIsCutOff(t *testing.T) {
 							wantRestart = false
 							s := &fakeService{}
 							w := watcher{
-								dir: update.dir, limit: time.Second, poll: time.Millisecond,
+								dir: update.dir, limit: time.Second, stopLimit: time.Second, poll: time.Millisecond,
 								stop:    func(context.Context) error { s.call("stop"); return nil },
 								start:   func(context.Context) error { box.isAsBefore(t, before); s.call("start"); return nil },
 								mainPID: func() (int, error) { return 0, nil },

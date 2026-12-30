@@ -64,6 +64,7 @@ type exchangeRecord struct {
 }
 
 type exchangedFile struct {
+	Name   string // Path can be where a link of this name leads
 	Path   string
 	Staged string // the new file, beside Path until it is renamed to it
 	// Kept is the name of the old file in the recovery folder, "" if there was none.
@@ -261,10 +262,10 @@ func (u *preparedUpdate) planFiles() error {
 		if sameContent(change.before, change.after) {
 			continue
 		}
-		file := exchangedFile{NewSum: contentSum(change.after)}
+		file := exchangedFile{Name: filepath.Base(change.path), NewSum: contentSum(change.after)}
 		file.Path, file.Mode = targetOf(change.path, change.mode)
 		if change.before != nil {
-			file.Kept = filepath.Base(change.path)
+			file.Kept = file.Name
 			if err := writeWhole(filepath.Join(u.dir, file.Kept), change.before, 0o600); err != nil {
 				return err
 			}
@@ -453,7 +454,7 @@ func (r *exchangeRecord) goBack(dir string, why error) (restored bool, err error
 	failed := []error{r.programBack(dir)}
 	r.undoStep("program")
 	for _, file := range slices.Backward(r.Files) {
-		failed = append(failed, file.back(dir))
+		failed = append(failed, r.fileBack(dir, file))
 		r.undoStep(filepath.Base(file.Path))
 	}
 	failed = append(failed, r.packageBack(dir))
@@ -500,7 +501,7 @@ func (r *exchangeRecord) programBack(dir string) error {
 	return replaceFile(filepath.Join(dir, "program"), r.Program, 0o755)
 }
 
-func (f exchangedFile) back(dir string) error {
+func (r *exchangeRecord) fileBack(dir string, f exchangedFile) error {
 	var before []byte
 	if f.Kept != "" {
 		content, err := os.ReadFile(filepath.Join(dir, f.Kept))
@@ -515,12 +516,33 @@ func (f exchangedFile) back(dir string) error {
 		return err
 	case sameContent(current, before):
 		return nil
-	case current == nil || contentSum(current) != f.NewSum:
+	case current == nil:
 		return changedMeanwhile(f.Path)
+	case contentSum(current) != f.NewSum:
+		// Somebody else wrote it since. An entry for a package that is gone would make
+		// pi install the newest one, unchecked, so what the update added goes alone.
+		rest, err := r.withoutUpdate(f, current, before)
+		if err != nil {
+			return fmt.Errorf("%w: %v", changedMeanwhile(f.Path), err)
+		}
+		if sameContent(rest, current) {
+			return nil
+		}
+		return writeWhole(f.Path, rest, f.Mode)
 	case before == nil:
 		return os.Remove(f.Path)
 	}
 	return writeWhole(f.Path, before, f.Mode)
+}
+
+func (r *exchangeRecord) withoutUpdate(f exchangedFile, current, before []byte) ([]byte, error) {
+	switch f.Name {
+	case "settings.json":
+		return server.WithoutPiPackage(current, provenance.Package, installPackage)
+	case "package.json":
+		return server.WithOldDependency(current, before, provenance.Package, "^"+strings.TrimPrefix(r.To, "v"))
+	}
+	return nil, errors.New("it cannot be told apart from the update")
 }
 
 func (r *exchangeRecord) packageBack(dir string) error {
