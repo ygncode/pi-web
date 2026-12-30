@@ -1,0 +1,123 @@
+package files
+
+import (
+	"context"
+	"errors"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"testing"
+)
+
+func TestSaveProjectFileChecksRevision(t *testing.T) {
+	cwd := seedTree(t, "notes.txt")
+	full := filepath.Join(cwd, "notes.txt")
+	if err := os.Chmod(full, 0750); err != nil {
+		t.Fatal(err)
+	}
+	base, err := PreviewFile(cwd, "notes.txt")
+	if err != nil || base.Revision == "" {
+		t.Fatalf("preview = %+v, %v", base, err)
+	}
+	other := strings.Repeat("y", len(base.Content))
+	if err := os.WriteFile(full, []byte(other), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := SaveProjectFile(t.Context(), cwd, "notes.txt", base.Revision, []byte("draft")); !errors.Is(err, ErrFileChanged) {
+		t.Fatalf("stale save: %v", err)
+	}
+	current, err := PreviewFile(cwd, "notes.txt")
+	if err != nil || current.Content != other {
+		t.Fatalf("stale save changed disk: %+v, %v", current, err)
+	}
+	saved, err := SaveProjectFile(t.Context(), cwd, "notes.txt", current.Revision, []byte("new\r\ntext\r\n"))
+	if err != nil || saved.Revision == current.Revision {
+		t.Fatalf("save = %+v, %v", saved, err)
+	}
+	fromDisk, err := PreviewFile(cwd, "notes.txt")
+	if err != nil || fromDisk != saved || saved.Content != "new\r\ntext\r\n" {
+		t.Fatalf("disk = %+v, save = %+v, err = %v", fromDisk, saved, err)
+	}
+	if info, err := os.Stat(full); runtime.GOOS != "windows" && (err != nil || info.Mode().Perm() != 0750) {
+		t.Fatalf("mode not preserved: %v, %v", info, err)
+	}
+}
+
+func TestSaveProjectFileRefusesUnsafePathsAndText(t *testing.T) {
+	cwd := seedTree(t, "notes.txt", ".env", ".git/config", "secrets/token", "binary", "mixed", "large", editTempPrefix+"old")
+	for name, text := range map[string]string{"binary": "\x00", "mixed": "one\r\ntwo\n", "large": strings.Repeat("x", MaxPreviewBytes+1)} {
+		if err := os.WriteFile(filepath.Join(cwd, name), []byte(text), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	base, err := PreviewFile(cwd, "notes.txt")
+	if err != nil || base.Revision == "" {
+		t.Fatalf("preview = %+v, %v", base, err)
+	}
+	for _, tc := range []struct {
+		name, text string
+		want       error
+	}{
+		{"../escape", "draft", ErrProjectPath}, {".git/config", "draft", ErrProjectPath}, {".GiT/config", "draft", ErrProjectPath},
+		{".env", "draft", ErrProjectPath}, {"secrets/token", "draft", ErrProjectPath}, {editTempPrefix + "old", "draft", ErrProjectPath},
+		{"missing", "draft", os.ErrNotExist}, {"binary", "draft", ErrNotEditable}, {"mixed", "draft", ErrNotEditable},
+		{"large", "draft", ErrNotEditable}, {"notes.txt", "\xff", ErrNotEditable}, {"notes.txt", "\x00", ErrNotEditable},
+		{"notes.txt", strings.Repeat("x", MaxPreviewBytes+1), ErrEditTooLarge},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if _, err := SaveProjectFile(t.Context(), cwd, tc.name, base.Revision, []byte(tc.text)); !errors.Is(err, tc.want) {
+				t.Fatalf("got %v, want %v", err, tc.want)
+			}
+		})
+	}
+}
+
+func TestSaveProjectFileRechecksAfterStaging(t *testing.T) {
+	for _, scenario := range []string{"cancelled", "changed", "moved parent"} {
+		t.Run(scenario, func(t *testing.T) {
+			if scenario == "moved parent" && runtime.GOOS == "windows" {
+				t.Skip("an open folder cannot be moved")
+			}
+			cwd := seedTree(t, "docs/a.txt")
+			parent := filepath.Join(cwd, "docs")
+			base, err := PreviewFile(cwd, "docs/a.txt")
+			if err != nil || base.Revision == "" {
+				t.Fatalf("preview = %+v, %v", base, err)
+			}
+			ctx, cancel := context.WithCancel(t.Context())
+			defer cancel()
+			want := base.Content
+			wantErr := ErrFileChanged
+			// The third opening is the parent check after the temporary file was synced.
+			swapBeforeOpen(t, 3, func() {
+				switch scenario {
+				case "cancelled":
+					cancel()
+					wantErr = context.Canceled
+				case "changed":
+					want = "changed externally"
+					if err := os.WriteFile(filepath.Join(parent, "a.txt"), []byte(want), 0600); err != nil {
+						t.Fatal(err)
+					}
+				case "moved parent":
+					moved := filepath.Join(t.TempDir(), "moved")
+					rename(t, parent, moved)
+					if err := os.Symlink(moved, parent); err != nil {
+						t.Fatal(err)
+					}
+					parent = moved
+				}
+			})
+			if _, err := SaveProjectFile(ctx, cwd, "docs/a.txt", base.Revision, []byte("draft")); !errors.Is(err, wantErr) {
+				t.Fatalf("got %v, want %v", err, wantErr)
+			}
+			if onDisk, err := os.ReadFile(filepath.Join(parent, "a.txt")); err != nil || string(onDisk) != want {
+				t.Fatalf("file on disk = %q, err = %v", onDisk, err)
+			}
+			if entries, err := os.ReadDir(parent); err != nil || len(entries) != 1 {
+				t.Fatalf("temporary file not removed: %v, err = %v", entries, err)
+			}
+		})
+	}
+}

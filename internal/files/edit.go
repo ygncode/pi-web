@@ -1,0 +1,177 @@
+package files
+
+import (
+	"context"
+	"crypto/rand"
+	"crypto/sha256"
+	"encoding/hex"
+	"errors"
+	"fmt"
+	"os"
+	"path"
+	"runtime"
+	"strings"
+	"sync"
+	"unicode/utf8"
+)
+
+const editTempPrefix = ".pi-web-edit-"
+
+var (
+	ErrFileChanged  = errors.New("file changed on disk")
+	ErrNotEditable  = errors.New("file is not editable")
+	ErrEditTooLarge = errors.New("edited file is too large")
+	projectSaveMu   sync.Mutex
+)
+
+func editablePath(rel string) bool {
+	if SensitivePath(rel) {
+		return false
+	}
+	if runtime.GOOS == "windows" {
+		// Do not accept alternate spellings for a credential name or .git.
+		for part := range strings.SplitSeq(rel, "/") {
+			if strings.Contains(part, "~") || strings.TrimRight(part, ". ") != part {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+func editableText(text string) bool {
+	if !utf8.ValidString(text) || strings.ContainsRune(text, 0) {
+		return false
+	}
+	// Textareas normalize line endings. Accept LF and uniform CRLF, not
+	// mixed endings or lone CRs that a save would silently change.
+	if strings.ContainsRune(text, '\r') {
+		withoutCRLF := strings.ReplaceAll(text, "\r\n", "")
+		return !strings.ContainsAny(withoutCRLF, "\r\n")
+	}
+	return true
+}
+
+func sameFileVersion(a, b os.FileInfo) bool {
+	return os.SameFile(a, b) && a.Mode() == b.Mode() && a.Size() == b.Size() && a.ModTime().Equal(b.ModTime())
+}
+
+func fileRevision(data []byte, info os.FileInfo) string {
+	hash := sha256.New()
+	fmt.Fprintf(hash, "%d:%d:", info.Mode(), info.ModTime().UnixNano())
+	hash.Write(data)
+	return hex.EncodeToString(hash.Sum(nil))
+}
+
+// SaveProjectFile replaces existing text only. Stage and sync the new contents
+// next to the original, then check the revision again immediately before rename.
+func SaveProjectFile(ctx context.Context, cwd, rel, revision string, data []byte) (Preview, error) {
+	if _, err := ProjectPath(rel); err != nil || rel == "." || !editablePath(rel) {
+		return Preview{}, ErrProjectPath
+	}
+	if len(data) > MaxPreviewBytes {
+		return Preview{}, ErrEditTooLarge
+	}
+	if !editableText(string(data)) {
+		return Preview{}, ErrNotEditable
+	}
+
+	// Serialize saves even when two sessions name the same file. Outside
+	// writers don't take this lock; their changes are checked before rename.
+	projectSaveMu.Lock()
+	defer projectSaveMu.Unlock()
+	if err := ctx.Err(); err != nil {
+		return Preview{}, err
+	}
+	root, err := os.OpenRoot(cwd)
+	if err != nil {
+		return Preview{}, err
+	}
+	defer root.Close()
+	parent := path.Dir(rel)
+	dir, err := openProjectDir(root, parent)
+	if err != nil {
+		return Preview{}, err
+	}
+	defer dir.Close()
+	dirInfo, err := dir.Stat(".")
+	if err != nil {
+		return Preview{}, err
+	}
+	current, info, err := readProjectFile(dir, rel)
+	if err != nil {
+		return Preview{}, err
+	}
+	if current.Revision == "" {
+		return Preview{}, ErrNotEditable
+	}
+	if current.Revision != revision {
+		return Preview{}, ErrFileChanged
+	}
+	if current.Content == string(data) {
+		return current, nil
+	}
+
+	temp := editTempPrefix + rand.Text()
+	out, err := dir.OpenFile(temp, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+	if err != nil {
+		return Preview{}, err
+	}
+	committed := false
+	defer func() {
+		if !committed {
+			_ = dir.Remove(temp)
+		}
+	}()
+	_, err = out.Write(data)
+	if err == nil {
+		err = out.Chmod(info.Mode().Perm())
+	}
+	if err == nil {
+		err = out.Sync()
+	}
+	staged, statErr := out.Stat()
+	if err = errors.Join(err, statErr, out.Close()); err != nil {
+		return Preview{}, err
+	}
+
+	// Reopen through the session root: don't save into a parent that moved
+	// or became a symlink after staging. A rename doesn't follow the final
+	// file if it is replaced with a symlink between the check and the rename.
+	checkedDir, err := openProjectDir(root, parent)
+	if err != nil {
+		return Preview{}, ErrFileChanged
+	}
+	defer checkedDir.Close()
+	checkedInfo, err := checkedDir.Stat(".")
+	if err != nil || !os.SameFile(dirInfo, checkedInfo) {
+		return Preview{}, ErrFileChanged
+	}
+	latest, latestInfo, err := readProjectFile(checkedDir, rel)
+	if err != nil || latest.Revision != revision || !sameFileVersion(info, latestInfo) {
+		return Preview{}, ErrFileChanged
+	}
+	stagedOnDisk, err := checkedDir.Lstat(temp)
+	if err != nil || !os.SameFile(staged, stagedOnDisk) || !stagedOnDisk.Mode().IsRegular() {
+		return Preview{}, ErrFileChanged
+	}
+	name := path.Base(rel)
+	lastInfo, err := checkedDir.Lstat(name)
+	if err != nil || !sameFileVersion(info, lastInfo) {
+		return Preview{}, ErrFileChanged
+	}
+	if err := ctx.Err(); err != nil {
+		return Preview{}, err
+	}
+	if err := checkedDir.Rename(temp, name); err != nil {
+		return Preview{}, err
+	}
+	committed = true
+	// Sync the directory entry where supported. The file is already committed,
+	// so a directory sync error must not be reported as an uncommitted save.
+	if parentFile, err := checkedDir.Open("."); err == nil {
+		_ = parentFile.Sync()
+		_ = parentFile.Close()
+	}
+	return Preview{Path: rel, Kind: "text", Size: int64(len(data)), Content: string(data), Revision: fileRevision(data, stagedOnDisk)}, nil
+}
