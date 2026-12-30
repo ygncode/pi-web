@@ -351,12 +351,13 @@
         const onPointerCancel = (ev) => stopDrag(ev.pointerId);
 
         cleanupDrag = (ptrId) => {
+          // Before the class goes: without it, the last step would be animated.
+          saveWidth(sidebar.getBoundingClientRect().width);
           documentImpl.body.classList.remove('right-sidebar-resizing');
           resizer.releasePointerCapture?.(ptrId);
           windowImpl.removeEventListener('pointermove', onPointerMove);
           windowImpl.removeEventListener('pointerup', onPointerUp);
           windowImpl.removeEventListener('pointercancel', onPointerCancel);
-          saveWidth(sidebar.getBoundingClientRect().width);
         };
 
         windowImpl.addEventListener('pointermove', onPointerMove);

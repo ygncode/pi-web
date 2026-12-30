@@ -77,6 +77,7 @@ type Deps struct {
 // Server holds runtime state — connected SSE clients and last-seen modtimes
 // per session file. Construct via New; register HTTP routes via Register.
 type Server struct {
+	settingChanges        settingChanges
 	agentDir              string
 	sessionsDir           string
 	clients               []*sseClient
@@ -655,4 +656,12 @@ func writeJSONError(w http.ResponseWriter, status int, message string) {
 // the client is the right party to detect transport failure.
 func writeJSON(w http.ResponseWriter, status int, payload any) {
 	render.WriteJSON(w, status, payload)
+}
+
+// resolveSummary finds a session for a request that does not need its messages.
+func (s *Server) resolveSummary(id string) (sessions.ResolvedSession, error) {
+	if s.cache == nil {
+		return sessions.ResolveByID(s.sessionsDir, id)
+	}
+	return s.cache.ResolveSummary(s.sessionsDir, id)
 }

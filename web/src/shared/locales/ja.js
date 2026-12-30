@@ -260,27 +260,35 @@ export default {
   'diff.timeout': '差分がタイムアウトしました。もう一度お試しください。',
   'diff.empty': 'コミットされていない変更はありません',
   'diff.notRepo': 'Git リポジトリではありません',
-  'diff.split': '分割',
-  'diff.unified': '統合',
+  'diff.changes': '変更',
+  'diff.split': '2 列',
+  'diff.unified': '1 列',
+  'diff.more': 'その他',
   'diff.commentPlaceholder': 'コメントを入力…',
   'diff.save': '保存',
   'diff.cancel': 'キャンセル',
   'diff.delete': '削除',
   'diff.edit': '編集',
-  'diff.submitReview': 'レビューを送信',
+  'diff.sendOne': '1 件のコメントを送信',
+  'diff.sendMany': '{count} 件のコメントを送信',
   'diff.reviewSubmitted': 'レビューをチャットに追加しました',
-  'diff.noComments': '送信するコメントがありません',
   'diff.saveFailed': 'コメントの保存に失敗しました',
   'diff.savingComment': 'コメントを保存中…',
+  'diff.line': '{line} 行目',
+  'diff.lines': '{start}～{end} 行目',
+  // Beside the line numbers of a comment on the version before the change.
+  'diff.oldVersion': '変更前',
   'diff.draft': '下書き',
-  'diff.finishDrafts':
-    'レビューを送信する前に、下書きのコメントを保存するかキャンセルしてください。',
-  'diff.savedComments': '保存済みのコメント ({count})',
+  'diff.finishDrafts': '先に下書きを保存するかキャンセルしてください',
+  'diff.commentsFailed': '保存済みのコメントを読み込めませんでした。',
+  'diff.savedComments': '保存済みのコメント',
+  'diff.strandedComments': '変更箇所以外のコメント ({count})',
   'diff.truncated': '差分が大きすぎるため、変更されたファイルをすべて表示できません。',
   'diff.explainFile': 'ファイルを説明',
   'diff.explainLines': '選択した行を説明',
   'diff.explainHint':
     '行番号を選択すると、ファイルの一部だけを説明できます。「説明」を使うとコードがモデルに送信されます。',
+  'diff.explainSends': '「説明」を使うとコードがモデルに送信されます。',
   'diff.explanation': '説明',
   'diff.lineExplanation': '選択した行の説明',
   'diff.explaining': 'モデルに問い合わせ中…',
@@ -292,28 +300,36 @@ export default {
   'diff.explainFailed':
     '説明を取得できませんでした。もう一度試すか、設定でモデルを変更してください。',
   'diff.explanationStale': 'この説明の作成後に差分が変更されました。',
+  // Between two changes. A click shows these lines.
+  'diff.unchangedLine': '変更のない 1 行',
+  'diff.unchangedLines': '変更のない {count} 行',
+  'diff.unfold': 'これらの行を表示',
+  'diff.unfoldChanged':
+    'このファイルはその間に変更されました。ウィンドウを閉じて、もう一度開いてください。',
+  'diff.unfoldFailed': 'このファイルの他の行を表示できません。',
   'diff.collapseAll': 'すべて折りたたむ',
   'diff.expandAll': 'すべて展開',
   'diff.collapseFile': 'ファイルを折りたたむ',
   'diff.expandFile': 'ファイルを展開',
-  'diff.howToShow': 'ファイルの表示方法',
-  // Two choices beside each other: read the changed files one at a time, or
-  // scroll through all of them in one long page.
-  'diff.oneByOne': '1 件ずつ',
-  'diff.allInOne': 'まとめて表示',
+  'diff.allInOne': 'すべてのファイルを 1 ページに表示',
   'diff.files': '変更されたファイル',
   // "Seen" marks a file the user has finished reading.
   'diff.seenCount': '{total} 件中 {seen} 件を確認済み',
   'diff.lessImportant': '重要度が低いと思われるファイル',
   'diff.markSeen': '確認済み: {file}',
   'diff.commentCount': 'コメント: {count}',
-  'diff.position': '{current} / {total}',
   'diff.backToList': '一覧に戻る',
-  'diff.previousFile': '前へ',
+  'diff.previousFile': '前のファイル',
   'diff.nextFile': '次のファイル',
   'diff.seenNext': '確認済みにして次のファイルへ',
-  'diff.seen': '確認済み',
+  'diff.done': '完了',
+  'diff.markAsSeen': '確認済みにする',
+  'diff.markAsNotSeen': '未確認にする',
+  'diff.nextChange': '次の変更',
+  'diff.previousChange': '前の変更',
+  'diff.changePosition': '変更 {current} / {total}',
   // What happened to the file.
+  'diff.typeChanged': '変更あり',
   'diff.typeNew': '新規',
   'diff.typeDeleted': '削除済み',
   'diff.typeRenamed': '名前変更',
@@ -335,7 +351,6 @@ export default {
   'terminal.restore': '縮小',
   'terminal.resize': 'ターミナルのサイズを変更',
   'terminal.addToChat': 'チャットに追加',
-  'terminal.selectFirst': '先にターミナル内のテキストを選択してください',
   'terminal.selectHint': '単語を長押しするとテキストを選択できます。',
   'terminal.copy': 'コピー',
   'terminal.paste': '貼り付け',
@@ -511,6 +526,8 @@ export default {
   'composer.queueSendNow': '今すぐ送信',
   'composer.queueExit': '終了',
   'composer.queueImageCount': '添付画像: {count}',
+  'composer.queuePauseFailed': 'キューを一時停止できませんでした: {error}',
+  'composer.queueResumeFailed': 'キューを再開できませんでした: {error}',
   'composer.queueAddFailed': 'メッセージをキューに入れられませんでした: {error}',
   'composer.queueSavedLocally': '自動送信',
   'composer.queueSavedLocallyHint':
@@ -826,6 +843,8 @@ export default {
   'previews.askText': 'ポート {port} でアプリを起動してください。',
   'previews.end': 'プレビューを閉じる',
   'previews.openPreview': 'プレビューを開く',
+  'previews.grabbing': '{name} がキーボード入力を奪い続けたため、表示を停止しました。',
+  'previews.showAgain': '再表示',
   'previews.errorOff': 'プレビューはオフになっています。',
   'previews.errorBadPort': '1 から 65535 までのポートを入力してください。',
   'previews.errorOwnPort':
@@ -900,6 +919,7 @@ export default {
   'shortcuts.catGeneral': '一般',
   'shortcuts.catComposer': 'チャットエディター',
   'shortcuts.catVim': 'Vim ナビゲーション',
+  'shortcuts.diffNote': 'Diff ウィンドウ内',
   'shortcuts.vimNote': 'チャット入力欄が非アクティブのとき',
   'shortcuts.searchSessions': 'セッションを検索',
   'shortcuts.toggleSidebar': 'サイドバー（ツリー）を切り替え',
@@ -1047,6 +1067,28 @@ export default {
 
   // ── Machines ──
   'machines.title': 'マシン',
+  'service.intro':
+    'このウェブサイトに接続された、あなた自身のコンピューターです。それぞれで pi と pi-web が動作し、接続はコンピューター側から開始します。ポートの開放も Tailscale も不要です。',
+  'service.securityNote':
+    'ここであなたのアカウントを使える人は誰でも、これらのコンピューターでコマンドを実行できます。表示される内容はこのウェブサイトを経由しますが、一切保存されません。',
+  'service.emptyTitle': 'マシンはまだありません',
+  'service.empty':
+    'マシンを追加しましょう。追加したいマシンでコマンドを 1 つ実行すると、ここに表示されます。',
+  'service.runThis': 'マシンでこれを実行してください',
+  'service.runThisHint':
+    'そのマシンのターミナルで、通常のユーザーとして実行してください。コードは 1 回限り、10 分間有効です。',
+  'service.copy': 'コピー',
+  'service.copied': 'コピーしました',
+  'service.waiting': 'マシンの接続を待っています…',
+  'service.readScript': '先にスクリプトを確認する',
+  'service.rename': '{name} の名前を変更',
+  'service.limitReached':
+    'このアカウントは今月の稼働時間を使い切りました。回答は逐次表示されず、完了した時点で表示されます。送信、閲覧、停止は引き続き利用できます。',
+  'service.pagesFull':
+    'このマシンを開いているタブまたはデバイスが多すぎます。このページの更新は停止しました。ここで使うには再読み込みしてください。',
+  'service.confirmRemove': '{name} を削除しますか？',
+  'service.confirmRemoveMessage':
+    'マシンは直ちに切断され、キーは無効になります。セッションはマシンに残ります。ここで再び使うには、もう一度追加してください。',
   'machines.intro':
     '他のマシン上の pi セッションをここから利用できます。各マシンには pi と pi-web が必要で、同じ tailnet に接続している必要があります。',
   'machines.securityNote':

@@ -70,6 +70,7 @@ For the installer, `PI_WEB_INSTALL_DIR` sets the folder the program goes to.
 | `~/.pi/agent/pi-web/themes/` | Your themes |
 | `~/.pi/agent/pi-web/machines.json` | Your other machines and their tokens |
 | `~/.pi/agent/pi-web/session-key` | The key that keeps your browsers signed in. Without it, all have to sign in again |
+| `~/.pi/agent/pi-web/remote.json` | The key for the [piremotecontrol website](remote-access.md#the-piremotecontrol-website), if you connected this computer. Keep it secret |
 | `~/.pi/agent/pi-web/previews.json` | Your [previews](preview.md) |
 | `~/.pi/agent/pi-web/pi-web-state.json` | The port and address of the running pi-web |
 | `~/.pi/agent/bin/pi-web` | The program |

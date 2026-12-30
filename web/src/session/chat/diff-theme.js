@@ -81,7 +81,11 @@ const theme = {
     {
       scope: ['comment', 'punctuation.definition.comment'],
       settings: {
-        foreground: syntax('--syntaxComment', 'var(--diff-comment, 72%)'),
+        // Without relative colors nothing keeps the lightness readable.
+        foreground: syntax(
+          '--syntaxComment',
+          `var(--diff-comment, ${hasRelativeColors ? 72 : 64}%)`,
+        ),
       },
     },
   ],
@@ -119,7 +123,10 @@ export function registerDiffTheme({ registerCustomTheme }) {
 // The renderer computes heights before it draws, so these must match the CSS below.
 const LINE_HEIGHT = 21;
 const HEADER_HEIGHT = 44;
+const isTouch = !!globalThis.matchMedia?.('(pointer: coarse)').matches;
+const FOLD_HEIGHT = isTouch ? 44 : 26;
 export const diffItemMetrics = {
+  hunkSeparatorHeight: FOLD_HEIGHT,
   lineHeight: LINE_HEIGHT,
   diffHeaderHeight: HEADER_HEIGHT,
   paddingTop: 0,
@@ -132,14 +139,14 @@ export const diffLayout = { paddingTop: 0, paddingBottom: 48, gap: 24 };
 export const diffCSS = `
   :host {
     --diffs-font-family: var(--font-code);
-    --diffs-header-font-family: var(--font-sans);
+    --diffs-header-font-family: var(--font-interface);
     --diffs-font-size: 13px;
     --diffs-line-height: ${LINE_HEIGHT}px;
     --diffs-gap-block: 0px;
     --diffs-gap-style: 0;
     --diffs-min-number-column-width: 4ch;
     --diffs-mixer: var(--text);
-    --diffs-fg-number-override: color-mix(in srgb, var(--text) 78%, var(--body-bg));
+    --diffs-fg-number-override: var(--text-quiet);
     --diffs-fg-number-addition-override: var(--diffs-fg-number-override);
     --diffs-fg-number-deletion-override: var(--diffs-fg-number-override);
     --diffs-bg-context-override: var(--diffs-bg);
@@ -185,14 +192,45 @@ export const diffCSS = `
     :host { --diffs-min-number-column-width: 3ch; }
     [data-column-number], [data-gutter-buffer] { padding-inline: 0.5ch; font-size: 11px; }
   }
+  [data-current-change] { box-shadow: inset 2px 0 var(--toolDiffAdded); }
+  [data-current-change][data-line-type='change-deletion'] {
+    box-shadow: inset 2px 0 var(--toolDiffRemoved);
+  }
   [data-content-buffer] {
     background: color-mix(in srgb, var(--text) 3%, var(--diffs-bg));
   }
   [data-diff-type='split'] [data-additions] [data-gutter] {
     border-left: 1px solid var(--sheet-line);
   }
+  [data-separator='line-info-basic'] { height: ${FOLD_HEIGHT}px; }
+  [data-diff] { container-type: inline-size; }
+  /* In two columns the left line numbers hold the button, so they are above the right ones. */
+  [data-deletions] [data-gutter] { z-index: 4; }
+  /* One button over the whole width: icon below the line numbers, text below the code. */
+  [data-separator] [data-separator-wrapper][data-separator-wrapper] {
+    display: grid;
+    right: auto;
+    width: 100cqi;
+    grid-template-columns: var(--fold-icon-width, 55px) minmax(0, 1fr);
+    background: var(--diffs-bg-separator);
+  }
+  :is([data-content], [data-additions]:not([data-unified]) [data-gutter]) [data-separator-wrapper][data-separator-wrapper] {
+    display: none;
+  }
+  [data-separator-wrapper][role='button'] { cursor: pointer; }
+  [data-separator-wrapper][role='button']:hover [data-separator-content] {
+    color: var(--text);
+    text-decoration: none !important;
+  }
+  [data-separator-wrapper]:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  [data-expand-button] { border: 0 !important; justify-content: flex-end !important; padding-right: 8px; }
+  [data-separator-content] { grid-column: 2; padding-left: 16px !important; }
+  @media (max-width: 700px) {
+    :host { --fold-icon-width: 27px; }
+    [data-expand-button] { padding-right: 0; min-width: 0 !important; justify-content: center !important; }
+  }
   [data-separator] [data-separator-content] {
-    color: color-mix(in srgb, var(--text) 78%, var(--body-bg));
+    color: var(--text-quiet);
     font-size: 12px;
   }
 `;

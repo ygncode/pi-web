@@ -117,7 +117,8 @@ def has_english_sections(code: str, doc: str) -> bool:
 def link_sections_in_english(page: str, code: str, doc: str) -> str:
     """Gives translated headings the ids of the English ones, so that links to a
     section work in every language. Links into a page that has other sections lead
-    to its top, and links to a page that is not translated to the English one."""
+    to its top, and links to a page that is not translated to the English one. Links
+    within a page that has other sections become text."""
     if has_english_sections(code, doc):
         english = (USER_DOCS / "en" / f"{doc}.md").read_text()
         ids = iter(
@@ -125,6 +126,8 @@ def link_sections_in_english(page: str, code: str, doc: str) -> str:
             for match in HEADING_RE.finditer(english)
         )
         page = HEADING_RE.sub(lambda match: f"{match[0]} {{#{next(ids)}}}", page)
+    else:
+        page = re.sub(r"(?<!!)\[([^\]]*)\]\(#[^)]*\)", r"\1", page)
 
     def link(match: re.Match) -> str:
         name, anchor = match[1], match[2] or ""

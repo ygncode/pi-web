@@ -44,7 +44,11 @@ export function showsAllMachines() {
 export function syncOtherMachines() {
   const currentId = pageMachineId();
   const wanted = showsAllMachines()
-    ? [{ id: '', name: machinesStore.self.name, status: 'ready' }, ...machinesStore.machines]
+    ? [
+        // On the website there is no machine of its own: `self` is null.
+        ...(machinesStore.self ? [{ id: '', name: machinesStore.self.name, status: 'ready' }] : []),
+        ...machinesStore.machines,
+      ]
     : [];
   otherMachines.machines = wanted
     .filter(({ id }) => id !== currentId)

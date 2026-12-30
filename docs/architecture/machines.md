@@ -89,7 +89,7 @@ all its machines. `page` is the page's own machine, empty for the hub.
 
 - forwards only listed paths. `/m/`, `/api/machines`, `/api/previews`, themes, sounds, push,
   version, update, restart, metrics, debug and [terminals](terminal.md) are refused. **A new machine-owned
-  endpoint must be added to that list.** `/api/default-model` is on it.
+  endpoint must be added to that list.** `/api/default-model` is on it. The same list says what a connected [website](remote-control.md) can reach.
 - removes the browser's credentials and origin headers and any `token` query
   parameter, and adds the machine's token.
 - drops `Set-Cookie`, refuses redirects, and sets `nosniff`.
@@ -357,6 +357,14 @@ it is shown and saved:
 A key in `/api/settings` belongs to the machine when its server acts on it;
 `settings-store.js` has the list. Machine-owned values are also cached per machine
 in localStorage (`settingStorageKey()`).
+
+Two saves can overtake each other. Each carries `change: {page, number}`
+(`settings-change.js`), and the server ignores one that is older than the last it saved
+from that page for the same key. A machine with an older pi-web ignores the number and
+keeps what arrives last. A failed save of the page's own settings
+is sent again twice, as `{repeat: {settings, change}}`. The server takes a repeat only in
+place of an older change of the same page, so it never undoes what another page, device or
+`pi-web-ctl` saved meanwhile. An older pi-web refuses it.
 
 - Per-machine sections have a machine chooser at the top. It starts on the page's own machine; another choice is kept in the URL (`?section=mcpServers&machine=pirc`, empty for the hub).
 - `MachineSection.svelte` shows a section for one machine and is mounted again for another one, so nothing typed or loaded carries over. Another machine's values are never written to this page's cache.

@@ -5,6 +5,31 @@ import { pageUrl } from '../shared/machine.js';
 import { readLastSession } from './last-session.js';
 import { readSessionBootstrap } from './session-page-data.js';
 import { prefetchSession } from './session-prefetch.js';
+import { getJSON } from '../shared/api.js';
+import { isServiceMode } from '../shared/line-events.js';
+
+// On the website there is no machine of its own: "/" opens the last session of
+// the last machine, else the first machine that is online, else Settings →
+// Machines to add one.
+async function openServiceStart() {
+  const { history } = window;
+  const last = await readLastSession();
+  let machines;
+  try {
+    ({ machines = [] } = await getJSON('/api/machines'));
+  } catch {
+    return;
+  }
+  if (last?.machineId && machines.some((m) => m.id === last.machineId)) {
+    const url = pageUrl(`/session?id=${encodeURIComponent(last.sessionId)}`, last.machineId);
+    history.replaceState(null, '', url);
+    return;
+  }
+  const machine =
+    machines.find((m) => m.status === 'ready' || m.status === 'pi_not_ready') || machines[0];
+  if (machine) history.replaceState(null, '', pageUrl('/', machine.id));
+  else history.replaceState(null, '', pageUrl('/settings?section=machines', ''));
+}
 
 export const opensStartSession = () => window.location.pathname === '/';
 
@@ -14,6 +39,7 @@ export const opensStartSession = () => window.location.pathname === '/';
 // every entry, and "/?newest" is a link to this pi-web rather than to a session.
 export async function openStartSession() {
   const { location, history } = window;
+  if (isServiceMode()) return openServiceStart();
   const wantsNewest = history.state || new URLSearchParams(location.search).has('newest');
   const last = wantsNewest ? null : await readLastSession();
   const { machineId, sessionId } = last || {

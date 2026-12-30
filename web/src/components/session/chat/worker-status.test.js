@@ -430,3 +430,50 @@ it('treats a session that only runs a command as idle, except for the label', as
   expect(setCommands).toHaveBeenCalledWith(bash);
   expect(heard).not.toHaveBeenCalled();
 });
+
+it('in service mode asks only on events and while a run is on, never by a fixed timer', async () => {
+  const windowImpl = new EventTarget();
+  const timeouts = [];
+  const getWorkerStatus = vi.fn(() =>
+    Promise.resolve(response({ state: states.shift() ?? 'idle' })),
+  );
+  const states = ['idle'];
+  const setIntervalImpl = vi.fn();
+  const control = setupWorkerStatusPolling({
+    windowImpl,
+    sessionId: 's',
+    chatApi: { getWorkerStatus },
+    serviceMode: true,
+    setIntervalImpl,
+    setTimeoutImpl: (fn, ms) => {
+      timeouts.push({ fn, ms });
+      return timeouts.length;
+    },
+    clearTimeoutImpl: () => {},
+    CustomEventImpl: CustomEvent,
+  });
+  await tick();
+  await tick();
+  expect(setIntervalImpl).not.toHaveBeenCalled();
+  expect(getWorkerStatus).toHaveBeenCalledTimes(1);
+  expect(timeouts).toHaveLength(0);
+  // A run starts: asked at once, then every 10 s while it runs.
+  states.push('running');
+  windowImpl.dispatchEvent(new CustomEvent('pi-run-event'));
+  await tick();
+  await tick();
+  expect(getWorkerStatus).toHaveBeenCalledTimes(2);
+  expect(timeouts.map((t) => t.ms)).toEqual([10_000]);
+  states.push('idle');
+  timeouts[0].fn();
+  await tick();
+  await tick();
+  expect(getWorkerStatus).toHaveBeenCalledTimes(3);
+  expect(timeouts).toHaveLength(1);
+  windowImpl.dispatchEvent(new CustomEvent('pi-bash-event'));
+  windowImpl.dispatchEvent(new CustomEvent('pi-queue-event'));
+  await tick();
+  await tick();
+  expect(getWorkerStatus.mock.calls.length).toBeGreaterThanOrEqual(4);
+  control.dispose();
+});

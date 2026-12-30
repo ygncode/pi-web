@@ -6,6 +6,7 @@
   import {
     choosePreview,
     endPreview,
+    loadAgain,
     previewOnScreen,
     previewPanel,
   } from '../../session/preview/preview-panel.svelte.js';
@@ -38,7 +39,7 @@
         title={t('previews.reload')}
         aria-label={t('previews.reload')}
         data-preview-reload
-        onclick={() => previewPanel.loads++}>{@html icon(RefreshCw, { size: 16 })}</button
+        onclick={() => loadAgain(shown.appPort)}>{@html icon(RefreshCw, { size: 16 })}</button
       >
       {#if shown.url}
         <a

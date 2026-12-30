@@ -1,7 +1,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Page, TestInfo } from "@playwright/test";
-import { releaseRun } from "../lib/chat";
+import { releaseRun, releaseStart } from "../lib/chat";
+import { startServer, stopServerAndWait } from "../lib/server";
 import { buildSession, realWorkingDir, uniqueSessionName, writeIdleSession } from "../lib/sessions";
 import { collapseScratchpad, expect, test } from "../lib/test";
 
@@ -107,11 +108,38 @@ test("live output, a message meanwhile, and stop", async ({ page, sessionsDir },
 test("the stop button of the composer stops a command", async ({ page, sessionsDir }, testInfo) => {
   await open(page, sessionsDir, testInfo);
   await send(page, "!echo started; sleep 300");
-  await expect(commands(page)).toContainText("started", { timeout: 20000 });
+  // Its output: the command itself has the word too, also before pi has started.
+  await expect(commands(page).locator(".user-command-output")).toHaveText("started", { timeout: 20000 });
   const stop = page.locator("#pi-chat-cancel");
   await expect(stop).toHaveAttribute("aria-label", "Stop command", { timeout: 20000 });
   await stop.click();
   await expect(savedCommands(page)).toContainText("Stopped", { timeout: 20000 });
+});
+
+test("a command stopped before pi has started never runs", async ({ page }, testInfo) => {
+  const server = await startServer(`stop-early-${testInfo.testId}`, { env: { STUB_PI_START: "held" } });
+  try {
+    const saved = await page.request.post(`${server.baseURL}/api/settings`, {
+      data: { settings: { "pi-web:v1:cat:enabled": "false" } },
+    });
+    expect(saved.ok()).toBe(true);
+    const cwd = realWorkingDir();
+    const id = writeIdleSession(server.sessionsDir, uniqueSessionName(testInfo, "command"), buildSession({ cwd }).entries);
+    await collapseScratchpad(page);
+    await page.goto(`${server.baseURL}/session?id=${encodeURIComponent(id)}`);
+    await send(page, "!touch ran");
+    const stop = page.locator("#pi-chat-cancel");
+    await expect(stop).toHaveAttribute("aria-label", "Stop command", { timeout: 20000 });
+    const stopped = page.waitForResponse((response) => response.url().includes("/api/chat/cancel"));
+    await stop.click();
+    expect((await stopped).ok()).toBe(true);
+    releaseStart(id);
+    await expect(commands(page)).toContainText("Stopped before it started", { timeout: 20000 });
+    await expect(status(page)).toHaveText("idle");
+    expect(existsSync(join(cwd, "ran"))).toBe(false);
+  } finally {
+    await stopServerAndWait(server);
+  }
 });
 
 test("runs beside a response, which goes on", async ({ page, sessionsDir }, testInfo) => {

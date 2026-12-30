@@ -84,6 +84,8 @@ apply. iPad portrait exercises mobile, iPad landscape exercises desktop.
 Some tests intentionally use `test.skip()` guards rather than running redundant
 or conflicting cases across every project:
 
+- `right-side-width.spec.ts` drags the edge of the right sidebar on desktop layouts; the
+  mobile drawer has none.
 - `mobile-layout.spec.ts` selects the mobile or desktop case for each project's
   active breakpoint.
 - The server-side persistence case in `settings.spec.ts` runs only on Desktop
@@ -312,6 +314,8 @@ result), and `[[textend:MS]]` sends `text_end`, keeps the message open MS ms,
 then writes the entry and sends `message_end` (real pi's order when a tool call
 follows the text; `live-incremental.spec.ts` uses it for the preview blink).
 
+`[[stream:N:MS]]` streams an answer of N words, one every MS ms; `[[stream:N:MS:steps:K]]` does it K times with a tool result in between.
+
 `[[tools:N:MS]]` makes a run of agent work without text in between: N times a
 message with a thought and one tool call (bash, read and edit take turns), its
 result MS ms later, then the reply. The message with the call is in the file
@@ -426,7 +430,9 @@ tmux session, with answers from pi-ai's faux provider. It never touches
 
 ## CI
 
-Three jobs in `.github/workflows/ci.yml`:
+A new push to a pull request cancels its older run. Runs of `main` are never cancelled.
+
+Three jobs in `.github/workflows/ci.yml` run the browser tests:
 
 1. `E2E build` runs `make build` once and passes the binary on as an artifact.
 2. `E2E shard N` runs `npx playwright test --shard=N/<total>` with 4 workers in the
@@ -439,6 +445,13 @@ Three jobs in `.github/workflows/ci.yml`:
    test. CI retries a failed test once, so look there for tests that only passed
    on the second try. For a few days from 2026-12-30 the WebKit projects keep the trace of
    the failed first try instead (`webkitTrace` in `playwright.config.ts`).
+   A failed WebKit test also has the attachment `webkit-notes` (`e2e/lib/webkit-notes.ts`):
+   page loads, crashes, and whether the page still ran scripts and drew.
+
+A pull request that changes only `docs/`, `user-docs/` or `README.md` does not run the
+browser tests: jobs 2 and 3 are shown as skipped, not as passed, and the run's summary
+says so. Any other changed file, or a push to `main`, runs all of them. `Test`,
+`Test (Windows)` and `E2E build` always run.
 
 The image tag is read from `@playwright/test` in `e2e/package-lock.json`, so the
 browsers always match the installed Playwright version.

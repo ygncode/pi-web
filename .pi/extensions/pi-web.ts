@@ -13,6 +13,7 @@ import {
   type TUI,
 } from "@earendil-works/pi-tui";
 import { basename, delimiter, dirname, join } from "node:path";
+import { stripVTControlCharacters } from "node:util";
 import {
   accessSync,
   chmodSync,
@@ -532,8 +533,14 @@ async function uninstallPiWeb(
     );
     return;
   }
+  // What happened to a key for the website. Nothing on a computer without one.
+  const aboutWebsite = stripVTControlCharacters(`${uninstaller.stdout}\n${uninstaller.stderr}`)
+    .split(/\r?\n/)
+    .filter((line) => line.includes("piremotecontrol website"))
+    .map((line) => `\n${line.replace(/^\W+/, "")}`)
+    .join("");
   ctx.ui.notify(
-    "pi-web is uninstalled. Restart pi to drop its commands.",
+    `pi-web is uninstalled. Restart pi to drop its commands.${aboutWebsite}`,
     "info",
   );
 }
