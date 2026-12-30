@@ -1,6 +1,6 @@
 import { mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 
 const NAME = /^pi-web-e2e-run-(\d+)-/;
 
@@ -40,5 +40,9 @@ export function createRunFolder(): void {
 }
 
 export function removeRunFolder(): void {
-  if (NAME.exec(basename(tmpdir()))?.[1] === String(process.pid)) remove(tmpdir());
+  const folder = tmpdir();
+  if (NAME.exec(basename(folder))?.[1] !== String(process.pid)) return;
+  // Setup can run again in this process.
+  process.env.TMPDIR = dirname(folder);
+  remove(folder);
 }

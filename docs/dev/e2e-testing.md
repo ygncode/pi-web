@@ -179,7 +179,8 @@ Each run has one folder in the system's temp folder, `pi-web-e2e-run-<pid>-…`
 (`e2e/lib/run-folder.ts`). `TMPDIR` points there, so use `tmpdir()` in specs and never
 write `/tmp`: what tests, browsers and the stub leave there goes when the run ends, also
 after a failure or Ctrl-C. A killed or terminated run cannot do that; the next run removes
-its folder.
+its folder. Do not share the temp folder with a container that runs these tests too: each
+side would take the other's run for a killed one.
 
 ### Killing the browser
 

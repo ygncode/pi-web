@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
-import { removeFoldersOfEndedRuns } from "../lib/run-folder";
+import { createRunFolder, removeFoldersOfEndedRuns, removeRunFolder } from "../lib/run-folder";
 import { realWorkingDir } from "../lib/sessions";
 import { expect, test } from "../lib/test";
 
@@ -33,4 +33,17 @@ test("a run removes the folders of killed runs, never of one that still goes on"
   expect(existsSync(killed)).toBe(false);
   expect(existsSync(running)).toBe(true);
   expect(existsSync(other)).toBe(true);
+});
+
+test("setup and teardown can run again in the same process", () => {
+  const before = tmpdir();
+  for (let round = 0; round < 2; round++) {
+    removeFoldersOfEndedRuns();
+    createRunFolder();
+    const folder = tmpdir();
+    expect(dirname(folder)).toBe(before);
+    removeRunFolder();
+    expect(existsSync(folder)).toBe(false);
+    expect(tmpdir()).toBe(before);
+  }
 });
