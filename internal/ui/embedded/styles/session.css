@@ -9101,9 +9101,10 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      align-self: flex-start;
+      width: fit-content;
       max-width: 100%;
       min-height: 36px;
-      margin: 4px 0 16px;
       padding: 0 12px;
       font: inherit;
       color: var(--accent);
