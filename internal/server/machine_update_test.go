@@ -393,6 +393,7 @@ func TestMachineUpdateOfTheHubIsWatched(t *testing.T) {
 	}{
 		{"install fails", nil, func(func(string) error) error { return errors.New("npm broke") }, resultInstallFailed},
 		{"no restart", nil, func(agreed func(string) error) error { return errors.Join(agreed(newRelease), errors.New("went back")) }, resultInstallFailed},
+		{"an earlier update is in the way", nil, func(func(string) error) error { return fmt.Errorf("%w: see a folder", ErrUpdateBlocked) }, resultBlocked},
 		{"nobody watches the restart", nil, func(agreed func(string) error) error { return errors.Join(agreed(newRelease), ErrUpdatePending) }, resultNotRestarted},
 		{"a session runs before", sender("mine.jsonl"), nil, resultSessionsRunning},
 	} {

@@ -55,6 +55,8 @@ type frame struct {
 	// Terminals: who has some running, so that the website can say who signed out.
 	Terminal  *bool    `json:"terminal,omitempty"`
 	Terminals []string `json:"terminals,omitempty"`
+	// Update: which form of /api/self-update this pi-web knows, in hello.
+	Update int `json:"update,omitempty"`
 
 	// streams
 	ID      uint32            `json:"id,omitempty"`

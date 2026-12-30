@@ -1181,6 +1181,42 @@ export default {
     'このアカウントは今月の稼働時間を使い切りました。回答は逐次表示されず、完了した時点で表示されます。送信、閲覧、停止は引き続き利用できます。',
   'service.pagesFull':
     'このマシンを開いているタブまたはデバイスが多すぎます。このページの更新は停止しました。ここで使うには再読み込みしてください。',
+  'service.updatesTitle': 'このウェブサイトから、あなたのコンピューターの pi-web を更新できます',
+  'service.updatesNotice':
+    '更新はここから開始します。その後、各コンピューターが自分で最新リリースを取得し、pi-web 自身のリリースプロセスでビルドされたものかどうかを確認します。このウェブサイトがバージョンや取得元を選ぶことはできません。更新すると、そのマシンの pi-web が再起動します。実行中の応答や開いているターミナルは、ここから開いたものでなくても、それに伴って終了することがあります。あなたのアカウントを使える人は誰でも、更新を開始できます。',
+  'service.updatesConfirm': '理解しました',
+  'service.updatesAdding':
+    'このウェブサイトから、そのマシンの pi-web の更新を開始することもできます。マシンは自分で最新リリースを取得し、誰がビルドしたものかを確認します。更新すると pi-web が再起動し、実行中の応答と開いているすべてのターミナルが終了することがあります。',
+  'service.updateByHand':
+    'このバージョンはここから更新できません。pi-web やこのウェブサイトのターミナルではなく、そのマシン自体のターミナルまたは ssh 経由で更新してください。',
+  'service.updateByHandGuide': 'そのマシンでの更新方法',
+  'service.updateWhenFinished': '完了したら更新',
+  'service.updateStopNow': '停止して今すぐ更新',
+  'service.updateRunning': '再起動すると、そのマシンでまだ実行中のものが終了します。',
+  'service.updateAllOrder':
+    '1 台ずつ順番に更新します: {names}。いずれかが失敗するか、このページを閉じると、残りは更新されません。',
+  // {names} are names of sessions.
+  'service.updateSessions': '応答を実行中のセッション: {names}',
+  'service.unnamedSession': '名前のないセッション',
+  'service.updateTerminals': '開いているターミナル: {count}',
+  'service.updateWaits': '24 時間以内に、そのマシンで実行中のものがなくなった時点で更新します。',
+  'service.updateCancelWait': '更新しない',
+  'service.updateNotIdle':
+    '更新されませんでした。そのマシンで 24 時間、何かが実行され続けていました。',
+  'service.updateNoAnswer':
+    '応答がありません。更新が開始されていない可能性があります。ページを再読み込みして確認してください。',
+  'service.updateRefused.pinned':
+    'そのマシンの pi の設定で、pi-web のバージョンが固定されています。そのマシンの pi で /pi-web update を一度実行してください。その後はここから更新できます。',
+  'service.updateRefused.noService':
+    'そのマシンでは pi-web がサービスとして動作していないため、終了後に再び起動するものがありません。そのマシンで更新してください。',
+  'service.updateRefused.installedElsewhere':
+    'そのマシンの pi-web は、このページから更新できないフォルダーにあります。pi-web やこのウェブサイトのターミナルではなく、そのマシン上で、セットアップしたときと同じ方法で更新してください。',
+  'service.updateRefused.didNotStart':
+    '{version} は以前、そのマシンで起動しませんでした。そのマシンで更新するか、次のリリースをお待ちください。',
+  'service.updateRefused.tooOften': '試行回数が多すぎます。1 時間お待ちください。',
+  'service.updateRefused.busy': 'そのマシンの pi-web は、すでに更新中または再起動中です。',
+  'service.updateRefused.other':
+    'ここからは更新できません。そのマシンの pi で /pi-web update を実行してください。',
   'service.confirmRemove': '{name} を削除しますか？',
   'service.confirmRemoveMessage':
     '接続はすぐに切断され、このウェブサイトから開いたターミナルは終了します。pi-web、セッション、スケジュール、実行中の作業は {name} に残り、そのマシンで引き続き動作します。ここで再び使うには、もう一度追加してください。',
@@ -1290,6 +1326,8 @@ export default {
     'pi-web は再起動しましたが、まだ {current} が実行されています。そのマシンに別の pi-web がインストールされている可能性があります。',
   'machines.updateResult.rolled_back':
     '{version} が起動しなかったため、以前のバージョンに戻しました。',
+  'machines.updateResult.blocked':
+    '更新されませんでした: そのマシンでの以前の更新が完了していないか、確認が必要なファイルが残っています。そのマシンの pi-web を再起動してから、もう一度お試しください。',
   'machines.updateResult.interrupted':
     'この pi-web が停止したため、アップデートが中断されました。そのマシンのバージョンを確認するには、アップデートを確認してください。',
   'machines.updateResult.not_started': '先のマシンで失敗したため、アップデートされませんでした。',

@@ -20,7 +20,9 @@ const autoTitlesSchema = `CREATE TABLE IF NOT EXISTS auto_titles (
 	PRIMARY KEY (session_id, name)
 )`
 
-const nameSessionTimeout = 15 * time.Second
+var nameSessionTimeout = 15 * time.Second
+
+var errNameUnanswered = errors.New("pi has not answered, so the name may not be saved; it can still appear later")
 
 func (s *Server) nameSession(sessionID, name string, write func() error) error {
 	if s.chatSender == nil {
@@ -29,7 +31,11 @@ func (s *Server) nameSession(sessionID, name string, write func() error) error {
 	// Not the request's context: a closed tab must not leave it half done.
 	ctx, cancel := context.WithTimeout(context.Background(), nameSessionTimeout)
 	defer cancel()
-	return s.chatSender.NameSession(ctx, sessionID, name, write)
+	err := s.chatSender.NameSession(ctx, sessionID, name, write)
+	if errors.Is(err, context.DeadlineExceeded) {
+		return errNameUnanswered
+	}
+	return err
 }
 
 // lockName keeps a session's name from being changed between a look at it and the next

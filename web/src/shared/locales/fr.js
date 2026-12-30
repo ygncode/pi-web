@@ -1202,6 +1202,42 @@ export default {
     "Ce compte a épuisé son temps d'activité pour ce mois-ci. Les réponses s'affichent désormais une fois terminées, et non mot à mot. L'envoi, la lecture et l'arrêt continuent de fonctionner.",
   'service.pagesFull':
     "Cette machine est ouverte dans trop d'onglets ou d'appareils. Cette page a cessé de se mettre à jour ; rechargez-la pour l'utiliser ici.",
+  'service.updatesTitle': 'Ce site web peut mettre à jour pi-web sur vos ordinateurs',
+  'service.updatesNotice':
+    "Vous la lancez ici, puis chaque ordinateur récupère lui-même la dernière version et vérifie qu'elle a été produite par le propre processus de publication de pi-web. Le site web ne peut choisir ni la version ni la source. Une mise à jour redémarre pi-web là-bas : les réponses en cours et les terminaux ouverts peuvent être interrompus, y compris ceux qui n'ont pas été ouverts ici. Toute personne pouvant utiliser votre compte peut aussi lancer des mises à jour.",
+  'service.updatesConfirm': "J'ai compris",
+  'service.updatesAdding':
+    "Ce site web peut aussi y lancer des mises à jour de pi-web. La machine récupère elle-même la dernière version et vérifie qui l'a produite. Une mise à jour redémarre pi-web, ce qui peut interrompre les réponses en cours et tous les terminaux ouverts.",
+  'service.updateByHand':
+    "Cette version ne peut pas être mise à jour d'ici. Mettez-la à jour dans le propre terminal de cette machine ou via ssh, pas dans un terminal de pi-web ou de ce site web.",
+  'service.updateByHandGuide': 'Comment la mettre à jour là-bas',
+  'service.updateWhenFinished': 'Mettre à jour quand tout est terminé',
+  'service.updateStopNow': 'Tout arrêter et mettre à jour maintenant',
+  'service.updateRunning': 'Un redémarrage interromprait ce qui y est encore en cours.',
+  'service.updateAllOrder':
+    "L'une après l'autre : {names}. Si l'une échoue, ou si vous fermez cette page, les suivantes ne sont pas mises à jour.",
+  // {names} are names of sessions.
+  'service.updateSessions': 'Réponses en cours dans : {names}',
+  'service.unnamedSession': 'session sans nom',
+  'service.updateTerminals': 'Terminaux ouverts : {count}',
+  'service.updateWaits':
+    "La mise à jour se fera quand plus rien n'y sera en cours, dans les 24 heures.",
+  'service.updateCancelWait': 'Ne pas mettre à jour',
+  'service.updateNotIdle': 'Pas de mise à jour : quelque chose y a été en cours pendant 24 heures.',
+  'service.updateNoAnswer':
+    "Aucune réponse. La mise à jour n'a peut-être pas démarré ; rechargez la page pour le savoir.",
+  'service.updateRefused.pinned':
+    'Les paramètres de pi sur cette machine maintiennent pi-web à une version fixe. Exécutez-y une fois /pi-web update dans pi ; ensuite, cela fonctionnera depuis ici.',
+  'service.updateRefused.noService':
+    "Aucun service n'exécute pi-web là-bas, donc rien ne le redémarrerait. Mettez-le à jour sur cette machine.",
+  'service.updateRefused.installedElsewhere':
+    "Là-bas, pi-web se trouve dans un dossier que cette page ne peut pas mettre à jour. Mettez-le à jour sur cette machine de la même manière qu'il a été installé, pas dans un terminal de pi-web ou de ce site web.",
+  'service.updateRefused.didNotStart':
+    "{version} n'a pas démarré là-bas précédemment. Mettez pi-web à jour sur cette machine, ou attendez la prochaine version.",
+  'service.updateRefused.tooOften': 'Trop de tentatives. Attendez une heure.',
+  'service.updateRefused.busy': 'pi-web est déjà en cours de mise à jour ou de redémarrage là-bas.',
+  'service.updateRefused.other':
+    'La mise à jour est impossible depuis ici. Exécutez /pi-web update dans pi sur cette machine.',
   'service.confirmRemove': 'Retirer {name} ?',
   'service.confirmRemoveMessage':
     "Elle est déconnectée immédiatement, et les terminaux ouverts depuis ce site web se ferment. pi-web, vos sessions, vos planifications et les tâches en cours restent sur {name} et s'y poursuivent. Pour l'utiliser à nouveau ici, ajoutez-la de nouveau.",
@@ -1311,6 +1347,8 @@ export default {
     'pi-web a redémarré, mais exécute toujours {current}. Une autre copie de pi-web est peut-être installée sur cette machine.',
   'machines.updateResult.rolled_back':
     '{version} n’a pas démarré, la version précédente a donc été rétablie.',
+  'machines.updateResult.blocked':
+    "Pas de mise à jour : une mise à jour précédente n'y est pas terminée, ou a laissé des fichiers que quelqu'un doit examiner. Redémarrez pi-web là-bas, puis réessayez.",
   'machines.updateResult.interrupted':
     'La mise à jour a été interrompue parce que ce pi-web s’est arrêté. Recherchez les mises à jour pour voir la version installée là-bas.',
   'machines.updateResult.not_started': 'Non mis à jour, car une machine précédente a échoué.',

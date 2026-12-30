@@ -45,6 +45,9 @@ This computer can then see the names of the other computers in that account, and
 whether they are online. After you confirmed a notice there, pi here can also change how
 the website looks: theme, language, fonts and what the chat shows. You can turn that off
 there for each computer, in Settings → Machines.
+The website can also start an update of pi-web here. This computer then gets the newest
+release itself and checks who built it; the website cannot choose a version or a source.
+An update restarts pi-web, which can end running responses and every open terminal.
 %s
 To stop it: %s
 
