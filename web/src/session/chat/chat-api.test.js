@@ -30,9 +30,13 @@ describe('chat api helpers', () => {
       method: 'POST',
       body,
     });
-    expect(fetchImpl).toHaveBeenNthCalledWith(2, `${prefix}/api/chat/cancel?id=s.jsonl`, {
-      method: 'POST',
-    });
+    expect(fetchImpl).toHaveBeenNthCalledWith(
+      2,
+      `${prefix}/api/chat/cancel?id=s.jsonl&takeSteers=1`,
+      {
+        method: 'POST',
+      },
+    );
     expect(fetchImpl).toHaveBeenNthCalledWith(3, `${prefix}/api/worker-status?id=s.jsonl`);
     expect(fetchImpl).toHaveBeenNthCalledWith(4, `${prefix}/api/models`);
     expect(fetchImpl).toHaveBeenNthCalledWith(5, `${prefix}/api/set-model?id=s.jsonl`, {

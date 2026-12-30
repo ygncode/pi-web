@@ -250,6 +250,8 @@
           {/if}
           {#if item.kind === 'steer'}
             <span class="pi-queue-item-tag">{t('composer.steerTag')}</span>
+          {:else if item.stopped}
+            <span class="pi-queue-item-tag">{t('command.stopped')}</span>
           {/if}
           {#if item.kind === 'queued'}
             <button

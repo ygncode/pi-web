@@ -10,12 +10,14 @@ export function setupBtwSessionEvents({
   EventSourceImpl = typeof EventSource !== 'undefined' ? EventSource : null,
   onReload = () => {},
   onChatPreview = () => {},
+  onQueue = () => {},
 } = {}) {
   if (!sessionId || !EventSourceImpl) return null;
   const source = createBtwEventSource(sessionId, { machineId, EventSourceImpl });
   source.onmessage = (event) => {
     if (event.data === 'reload') onReload();
   };
+  source.addEventListener('queue', onQueue);
   source.addEventListener('chat-preview', (event) => {
     try {
       onChatPreview(JSON.parse(event.data));

@@ -23,6 +23,7 @@ type ChatSender interface {
 	SetModel(ctx context.Context, sessionID, sessionPath, provider, modelID string) error
 	SetThinkingLevel(ctx context.Context, sessionID, sessionPath, level string) error
 	Abort(ctx context.Context, sessionID string) error
+	AbortTakingSteers(ctx context.Context, sessionID string, keep func([]chat.Request)) error
 	// StartBash reserves the session for a shell command and returns the
 	// function that runs it to its end (see workers.Manager).
 	StartBash(sessionID, sessionPath string, request workers.BashCommand) (started workers.BashCommand, run func(context.Context) workers.BashCommand, err error)
@@ -213,20 +214,76 @@ func (s *Server) handleCancelChat(w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
-	if err := s.chatSender.Abort(r.Context(), resolved.Session.ID); err != nil {
+	// Only for a caller that puts them back in front of the user.
+	var stopped []stoppedSteer
+	if r.URL.Query().Get("takeSteers") == "1" {
+		held := make(chan []stoppedSteer, 1)
+		err = s.chatSender.AbortTakingSteers(r.Context(), resolved.Session.ID, func(steers []chat.Request) {
+			held <- s.holdStoppedSteers(resolved.Session.ID, steers)
+		})
+		select {
+		case stopped = <-held:
+		case <-time.After(stoppedSteersNotice):
+			// They go to the queue whenever pi answers.
+		}
+	} else {
+		err = s.chatSender.Abort(r.Context(), resolved.Session.ID)
+	}
+	if err != nil {
 		if errors.Is(err, workers.ErrCompactionNotCancelled) {
 			// pi before 0.85.0: the compaction keeps running. Say so instead
 			// of showing a session that looks stopped.
 			writeJSON(w, http.StatusConflict, map[string]any{"error": err.Error(), "compacting": true})
 			return
 		}
-		writeJSONError(w, http.StatusInternalServerError, workers.ForBrowser(err))
+		writeJSON(w, http.StatusInternalServerError, map[string]any{
+			"error": workers.ForBrowser(err), "steers": stopped,
+		})
 		return
 	}
 	_ = os.Remove(filepath.Join(s.sessionStatusDir(), resolved.Session.ID))
 	s.recomputeAndBroadcastStatus(resolved.Session.ID)
 	s.broadcast(resolved.Session.ID, "reload")
-	writeJSON(w, 0, map[string]any{"ok": true, "status": "cancelled"})
+	writeJSON(w, 0, map[string]any{"ok": true, "status": "cancelled", "steers": stopped})
+}
+
+// How long a browser usually needs at most to say that it has the stopped messages.
+const stoppedSteersNotice = 2 * time.Second
+
+type stoppedSteer struct {
+	Message string       `json:"message"`
+	Images  []chat.Image `json:"images,omitempty"`
+	// Position in the queue, for the browser to delete once it has the message.
+	Position int64 `json:"position,omitempty"`
+}
+
+// holdStoppedSteers returns the messages for the answer. pi has forgotten them, and
+// an answer can get lost, so they stay in the session's queue, marked as stopped, until
+// the browser deletes them there. If it does not soon, the open tabs are told to show them.
+func (s *Server) holdStoppedSteers(sessionID string, requests []chat.Request) []stoppedSteer {
+	steers := make([]stoppedSteer, 0, len(requests))
+	for _, request := range requests {
+		steers = append(steers, stoppedSteer{Message: request.Message, Images: request.Images})
+	}
+	if len(requests) == 0 || s.chatQueue == nil {
+		return steers
+	}
+	items, err := s.chatQueue.HoldStopped(sessionID, requests)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "keep stopped messages of %s: %v\n", sessionID, err)
+		return steers
+	}
+	for i, item := range items {
+		steers[i].Position = item.Position
+	}
+	s.startTask(func(ctx context.Context) {
+		select {
+		case <-ctx.Done():
+		case <-time.After(stoppedSteersNotice):
+			s.notifyQueueChanged(sessionID)
+		}
+	})
+	return steers
 }
 
 // workerStatusResponse adds to the worker's status. External: the session is running, but not through a

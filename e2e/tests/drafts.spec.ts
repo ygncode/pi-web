@@ -828,6 +828,121 @@ test.describe("in one browser", () => {
     });
   });
 
+  test("Stop gives back a message that pi had not used yet, once", async ({
+    page,
+    newSession,
+    sessionsDir,
+    baseURL,
+  }) => {
+    const id = newSession();
+    await page.request.post(`${baseURL}/api/chat?id=${id}`, {
+      multipart: { message: "long work [[tools:1:held]]" },
+    });
+    await page.goto(url(id));
+    await expect.poll(() => inFile(sessionsDir, id)).toContain("npm run step-1");
+    await expect(page.locator("#messages")).toContainText("long work");
+    await page
+      .locator("#pi-chat-images")
+      .setInputFiles({ name: "dot.png", mimeType: "image/png", buffer: PNG });
+    await draft(page).fill("for the response\nin two lines");
+    const answered = page.waitForResponse((response) => isChat(response.request()));
+    await draft(page).press("ControlOrMeta+Enter");
+    await answered;
+    await expect(page.locator(".pi-queue-item--steer")).toHaveCount(1);
+    await page.locator("#pi-chat-cancel").press("Enter");
+    await expect(draft(page)).toHaveValue("for the response\nin two lines");
+    await expect(attachments(page)).toHaveCount(1);
+    await expect(notice(page)).toHaveCount(0);
+    await expect(page.locator(".pi-queue-item")).toHaveCount(0);
+    await expect.poll(() => queued(page, baseURL!, id)).toEqual([]);
+    expect(inFile(sessionsDir, id)).not.toContain("for the response");
+
+    await page.reload();
+    await expect(draft(page)).toHaveValue("for the response\nin two lines");
+    await expect(page.locator("#pi-chat-status")).toHaveText("idle");
+    await sendButton(page).click();
+    await expect(page.locator("#messages")).toContainText("Stub reply: for the response");
+    expect(messagesSaying(sessionsDir, id, "for the response")).toBe(1);
+  });
+
+  const queued = async (page: Page, baseURL: string, id: string): Promise<string[]> => {
+    const answer = await page.request.get(`${baseURL}/api/chat/queue?id=${id}`);
+    return (await answer.json()).items.map((item: { message: string }) => item.message);
+  };
+  /** Stop reaches the server; its answer never reaches the page. */
+  const loseStopAnswer = (page: Page) =>
+    page.route(
+      (address) => address.pathname === "/api/chat/cancel",
+      async (route) => {
+        await route.fetch();
+        await route.abort("connectionreset");
+      },
+    );
+
+  for (const reloads of [false, true]) {
+    test(`a lost answer to Stop does not lose the message${reloads ? ", also with a reload" : ""}`, async ({
+      page,
+      newSession,
+      sessionsDir,
+      baseURL,
+    }) => {
+      const id = newSession();
+      await page.request.post(`${baseURL}/api/chat?id=${id}`, {
+        multipart: { message: "long work [[tools:1:held]]" },
+      });
+      await page.goto(url(id));
+      await expect(page.locator("#messages")).toContainText("long work");
+      await draft(page).fill("still precious");
+      const answered = page.waitForResponse((response) => isChat(response.request()));
+      await draft(page).press("ControlOrMeta+Enter");
+      await answered;
+      await loseStopAnswer(page);
+      await page.locator("#pi-chat-cancel").press("Enter");
+      if (reloads) await page.reload();
+      const item = page.locator(".pi-queue-item").filter({ hasText: "still precious" });
+      await expect(item).toContainText("Stopped");
+      await expect(draft(page)).toHaveValue("");
+
+      // It does not leave by itself, also not behind another message.
+      await draft(page).fill("next one");
+      await sendButton(page).click();
+      await expect(page.locator("#messages")).toContainText("Stub reply: next one");
+      expect(messagesSaying(sessionsDir, id, "still precious")).toBe(0);
+      expect(await queued(page, baseURL!, id)).toEqual(["still precious"]);
+      await item.locator(".pi-queue-item-send").click();
+      await expect(page.locator("#messages")).toContainText("Stub reply: still precious");
+      expect(messagesSaying(sessionsDir, id, "still precious")).toBe(1);
+      expect(await queued(page, baseURL!, id)).toEqual([]);
+    });
+  }
+
+  test("a lost answer to Stop in the btw window does not lose the message", async ({
+    page,
+    newSession,
+    baseURL,
+  }) => {
+    const id = newSession();
+    await page.goto(url(id));
+    test.skip(await isMobileLayout(page), "the btw window is made for desktop layouts");
+    await page.locator("#pi-btw-button").click();
+    const input = page.locator("#pi-btw-input");
+    await input.fill("long work [[tools:1:held]]");
+    await page.locator("#pi-btw-send").press("Enter");
+    await expect(page.locator("#pi-btw-body")).toContainText("npm run step-1");
+    const { sessionId } = await (
+      await page.request.get(`${baseURL}/api/btw?parent=${id}`)
+    ).json();
+    await page.request.post(`${baseURL}/api/chat?id=${sessionId}`, {
+      multipart: { message: "still precious" },
+    });
+    await loseStopAnswer(page);
+    await page.locator("#pi-btw-send").press("Enter");
+    await expect(input).toHaveValue("still precious");
+    await expect.poll(() => queued(page, baseURL!, sessionId)).toEqual([]);
+    await page.reload();
+    await expect(input).toHaveValue("still precious");
+  });
+
   test("a connection that breaks does not bring back what arrived", async ({
     page,
     newSession,

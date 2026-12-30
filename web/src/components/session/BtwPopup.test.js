@@ -39,6 +39,7 @@ function router(overrides = {}) {
     if (url.startsWith('/api/worker-status')) return json(overrides.status || { state: 'idle' });
     if (url.startsWith('/api/session')) return json(overrides.session || { entries: [] });
     if (url.startsWith('/api/chat/cancel')) return json({ ok: true });
+    if (url.startsWith('/api/chat/queue')) return json({ items: [], paused: false });
     if (url.startsWith('/api/chat')) {
       (overrides.sent || []).push(url);
       return json({ status: overrides.chatStatus || 'queued' });

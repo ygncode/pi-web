@@ -31,6 +31,9 @@
   } from './chat/draft-store.js';
   import DraftNotice from './chat/DraftNotice.svelte';
   import { createDoubleTapCheck } from './chat/double-tap.js';
+  import { createQueueApi } from './chat/queue-api.js';
+  import { stoppedSteersDraft } from './chat/steer-queue.js';
+  import { serializeReloads } from '../../session/live/live-events.js';
   import { isRefusal, wasDelivered } from './chat/message-delivery.js';
   import { btwContentText, createBtwMarkdownRenderer, renderBtwEntryParts } from './btw-render.js';
 
@@ -134,6 +137,7 @@
         streamingText = payload.content || '';
         if (!payload.done) setRunning(true);
       },
+      onQueue: collectStopped,
     });
   }
   function unsubscribe() {
@@ -207,12 +211,34 @@
     }
   }
 
+  // What Stop took back from pi waits in the session's queue on the server. This window
+  // does not show a queue, so it puts the text into its box. From the server only once it
+  // is safe on this device.
+  // eslint-disable-next-line svelte/prefer-svelte-reactivity -- bookkeeping only, never rendered
+  const collected = new Set();
+  const collectStopped = serializeReloads(async () => {
+    if (!sessionId || disposed) return;
+    const queueApi = createQueueApi({ sessionId, machineId, fetchImpl: window.fetch });
+    const id = sessionId;
+    const { items = [] } = (await queueApi.list().catch(() => null)) || {};
+    for (const { stopped, position, message } of items) {
+      const key = `${id} ${position}`;
+      if (!stopped || collected.has(key)) continue;
+      collected.add(key);
+      const { text } = stoppedSteersDraft([{ message }]);
+      if (await returnDraft(draftOwner(), { text }))
+        await queueApi.remove(position).catch(() => {});
+    }
+  });
+
   function cancel() {
     holdBackSends(draftOwner());
     if (!sessionId) return;
-    doFetch('/api/chat/cancel?id=' + encodeURIComponent(sessionId), { method: 'POST' })
+    const url = `/api/chat/cancel?id=${encodeURIComponent(sessionId)}&takeSteers=1`;
+    doFetch(url, { method: 'POST' })
       .then(() => setRunning(false))
-      .catch(() => {});
+      .catch(() => {})
+      .finally(collectStopped);
   }
 
   // ── actions ──
@@ -227,6 +253,7 @@
       subscribe();
       loadTranscript();
       refreshStatus();
+      void collectStopped();
     } else {
       unsubscribe();
     }
@@ -338,6 +365,7 @@
         else if (id) {
           loadTranscript();
           refreshStatus();
+          void collectStopped();
         }
       })
       .catch(() => {});

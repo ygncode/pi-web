@@ -83,6 +83,8 @@ export class QueueStore {
       text: String(entry.message ?? ''),
       displayText: String(entry.displayText ?? entry.message ?? ''),
       imageCount: Number(entry.imageCount) || 0,
+      // Taken back from pi by Stop. It waits for the user.
+      stopped: !!entry.stopped,
     }));
     this.items = [...queued, ...steers];
     this.paused = !!snapshot?.paused;
