@@ -1,4 +1,4 @@
-import { writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Page } from "@playwright/test";
@@ -15,6 +15,12 @@ export function releaseRun(id: string) {
 /** Let the stub pi of a server with STUB_PI_START=held finish starting for this session. */
 export function releaseStart(id: string) {
   writeFileSync(join(tmpdir(), `${id}.start-release`), "");
+}
+
+/** The messages and commands ("!…") the stub pi was given for this session, in that order. */
+export function receivedByPi(sessionsDir: string, id: string): string[] {
+  const file = join(sessionsDir, "..", "received", id);
+  return existsSync(file) ? readFileSync(file, "utf8").trim().split("\n") : [];
 }
 
 /**

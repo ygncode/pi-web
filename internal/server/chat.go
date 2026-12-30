@@ -16,7 +16,9 @@ import (
 )
 
 type ChatSender interface {
-	Send(ctx context.Context, sessionID, sessionPath string, chat chat.Request) error
+	// StartSend takes the message's place in line and returns the function
+	// that sends it (see workers.Manager).
+	StartSend(sessionID, sessionPath string, message chat.Request) (send func(context.Context) error, err error)
 	// StartRun reserves a new session for its first run and returns the
 	// function that starts it (see workers.Manager).
 	StartRun(sessionID, sessionPath string, run workers.NewRun) (start func(context.Context) error, err error)
@@ -83,16 +85,26 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 		s.reloadInsteadOfChat(w, r, sessionID, sessionPath, chatReq)
 		return
 	}
+	// Before the answer: the browser sends the next one after it.
+	send, err := s.chatSender.StartSend(sessionID, sessionPath, chatReq)
+	if err != nil {
+		send = func(context.Context) error { return err }
+	}
 	if !s.startTask(func(ctx context.Context) {
-		err := s.chatSender.Send(ctx, sessionID, sessionPath, chatReq)
+		err := send(ctx)
 		if errors.Is(err, workers.ErrCompacting) {
 			// A compaction started between the check above and the send.
 			err = s.queueBehindCompaction(sessionID, chatReq)
 		}
-		if err != nil && !errors.Is(err, context.Canceled) {
+		s.keepUnsent(sessionID, chatReq, err)
+		if err != nil && !errors.Is(err, context.Canceled) && !errors.Is(err, workers.ErrStartStopped) {
 			fmt.Fprintf(os.Stderr, "chat send failed for %s: %v\n", sessionID, err)
 		}
 	}) {
+		// Release the place in line without asking pi.
+		cancelled, cancel := context.WithCancel(context.Background())
+		cancel()
+		_ = send(cancelled)
 		writeJSONError(w, http.StatusServiceUnavailable, "server is shutting down")
 		return
 	}
@@ -245,6 +257,20 @@ func (s *Server) handleCancelChat(w http.ResponseWriter, r *http.Request) {
 	s.recomputeAndBroadcastStatus(resolved.Session.ID)
 	s.broadcast(resolved.Session.ID, "reload")
 	writeJSON(w, 0, map[string]any{"ok": true, "status": "cancelled", "steers": stopped})
+}
+
+// keepUnsent puts a message that pi has not got into the session's queue, marked as
+// stopped: the browser has let go of it. Stop has already given back what it stopped.
+func (s *Server) keepUnsent(sessionID string, message chat.Request, err error) {
+	var notHandedOver *workers.NotHandedOver
+	if s.chatQueue == nil || !errors.As(err, &notHandedOver) || errors.Is(err, workers.ErrStartStopped) {
+		return
+	}
+	if _, err := s.chatQueue.HoldStopped(sessionID, []chat.Request{message}); err != nil {
+		fmt.Fprintf(os.Stderr, "keep unsent message of %s: %v\n", sessionID, err)
+		return
+	}
+	s.notifyQueueChanged(sessionID)
 }
 
 // How long a browser usually needs at most to say that it has the stopped messages.

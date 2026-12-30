@@ -4,7 +4,7 @@ import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import type { Locator, Page, Request } from "@playwright/test";
 import { test as base, expect, collapseScratchpad, isMobileLayout } from "../lib/test";
-import { releaseRun } from "../lib/chat";
+import { receivedByPi, releaseRun } from "../lib/chat";
 import { lowDensityInWebKit } from "../lib/density";
 import { hold } from "../lib/hold";
 import { killableApp, type KillableApp } from "../lib/killable-app";
@@ -749,9 +749,8 @@ test.describe("in one browser", () => {
       });
       await expect(page.locator("#messages")).toContainText("Stub reply: and then this");
       expect(events).toEqual(["command sent", "command answered", "message sent"]);
-      const file = inFile(sessionsDir, id);
-      expect(file.indexOf('"role":"bashExecution"')).toBeGreaterThan(-1);
-      expect(file.indexOf('"role":"bashExecution"')).toBeLessThan(file.indexOf("and then this"));
+      expect(receivedByPi(sessionsDir, id)).toEqual(["!echo one", "and then this"]);
+      await expect.poll(() => inFile(sessionsDir, id)).toContain('"role":"bashExecution"');
     });
   });
 

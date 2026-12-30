@@ -3,6 +3,7 @@ package workers
 import (
 	"context"
 	"errors"
+	"slices"
 	"sync"
 	"time"
 
@@ -125,6 +126,11 @@ type Manager struct {
 	// the message that starts the run. Sends into a running worker don't wait.
 	lastStartingSend map[string]chan struct{}
 
+	// line holds the messages and commands of each session that are not over yet, in
+	// the order they arrived. Unlike lastStartingSend, which waits for pi's answer, it
+	// only waits until pi has been given the one before.
+	line map[string][]*turn
+
 	// failedSend is why the last message of a session did not reach pi.
 	failedSend map[string]string
 
@@ -176,6 +182,7 @@ func NewManagerWithTTL(factory Factory, ttl time.Duration) *Manager {
 		factory:          factory,
 		pendingSends:     make(map[string]int),
 		lastStartingSend: make(map[string]chan struct{}),
+		line:             make(map[string][]*turn),
 		stopStart:        make(map[string]context.CancelFunc),
 		compacting:       make(map[string]Compaction),
 		cancelCompaction: make(map[string]context.CancelFunc),
@@ -238,41 +245,100 @@ func (m *Manager) reapOnce(now time.Time) {
 	}
 }
 
-func (m *Manager) Send(ctx context.Context, sessionID, sessionPath string, chat chat.Request) error {
-	previous, release, err := m.reserveSend(sessionID)
+// StartSend takes the message's place in line and returns the function that sends it.
+// From here until send returns the session reports running.
+//
+// send must be called exactly once. Its error is a *NotHandedOver when pi has not got
+// the message, and wraps ErrStartStopped when Stop gave it back.
+func (m *Manager) StartSend(sessionID, sessionPath string, message chat.Request) (send func(context.Context) error, err error) {
+	stopped, stop := context.WithCancel(context.Background())
+	previous, t, release, err := m.reserveSend(sessionID, &message, stop)
 	if err != nil {
+		stop()
+		return nil, err
+	}
+	return func(ctx context.Context) error {
+		defer release()
+		defer stop()
+		err := m.send(ctx, stopped, previous, t, sessionID, sessionPath, message)
+		if err == nil {
+			return nil
+		}
+		t.mu.Lock()
+		wasStopped, handedOver := t.stopped, t.handedOver
+		t.mu.Unlock()
+		if wasStopped {
+			return &NotHandedOver{ErrStartStopped}
+		}
+		if !errors.Is(err, context.Canceled) && !errors.Is(err, ErrCompacting) {
+			// Before release: whoever sees the session idle can see the reason.
+			m.mu.Lock()
+			m.failedSend[sessionID] = ForBrowser(err)
+			m.mu.Unlock()
+		}
+		if !handedOver {
+			return &NotHandedOver{err}
+		}
 		return err
-	}
-	defer release()
-	err = m.send(ctx, previous, sessionID, sessionPath, chat)
-	if err != nil && !errors.Is(err, context.Canceled) && !errors.Is(err, ErrCompacting) {
-		// Before release: whoever sees the session idle can see the reason.
-		m.mu.Lock()
-		m.failedSend[sessionID] = ForBrowser(err)
-		m.mu.Unlock()
-	}
-	return err
+	}, nil
 }
 
-func (m *Manager) send(ctx context.Context, previous <-chan struct{}, sessionID, sessionPath string, chat chat.Request) error {
-	if err := waitForSend(ctx, previous); err != nil {
-		return err
-	}
-	worker, err := m.workerFor(sessionID, sessionPath)
+// Send is StartSend for a caller that waits.
+func (m *Manager) Send(ctx context.Context, sessionID, sessionPath string, message chat.Request) error {
+	send, err := m.StartSend(sessionID, sessionPath, message)
 	if err != nil {
 		return err
 	}
-	return worker.Prompt(ctx, chat)
+	return send(ctx)
+}
+
+func (m *Manager) send(ctx, stopped context.Context, previous <-chan struct{}, t *turn, sessionID, sessionPath string, message chat.Request) error {
+	waiting, cancel := context.WithCancel(ctx)
+	defer cancel()
+	defer context.AfterFunc(stopped, cancel)()
+	if err := waitForSend(waiting, previous); err != nil {
+		return err
+	}
+	if err := waitForSend(waiting, t.previous); err != nil {
+		return err
+	}
+	worker, err := m.startedWorker(waiting, sessionID, sessionPath)
+	if err != nil {
+		return err
+	}
+	return worker.Prompt(context.WithValue(ctx, turnKey{}, t), message)
+}
+
+// startedWorker is workerFor for a caller that can give up. pi then goes on starting
+// and serves the next message.
+func (m *Manager) startedWorker(ctx context.Context, sessionID, sessionPath string) (worker ChatWorker, err error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	ready := make(chan struct{})
+	var started ChatWorker
+	var failed error
+	go func() {
+		defer close(ready)
+		started, failed = m.workerFor(sessionID, sessionPath)
+	}()
+	select {
+	case <-ready:
+		return started, failed
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	}
 }
 
 // reserveSend makes the session report running until release is called.
 // previous is the send to wait for first, if any (see lastStartingSend).
-func (m *Manager) reserveSend(sessionID string) (previous <-chan struct{}, release func(), err error) {
+func (m *Manager) reserveSend(sessionID string, message *chat.Request, stop context.CancelFunc) (previous <-chan struct{}, t *turn, release func(), err error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if _, compacting := m.compacting[sessionID]; compacting {
-		return nil, nil, ErrCompacting
+		return nil, nil, nil, ErrCompacting
 	}
+	t = m.takeTurnLocked(sessionID, message, stop)
 	m.pendingSends[sessionID]++
 	delete(m.failedBash, sessionID)
 	delete(m.failedSend, sessionID)
@@ -287,12 +353,13 @@ func (m *Manager) reserveSend(sessionID string) (previous <-chan struct{}, relea
 		done = make(chan struct{})
 		m.lastStartingSend[sessionID] = done
 	}
-	return previous, func() {
+	return previous, t, func() {
 		// By the time Prompt returns (acked), the worker itself reports
 		// Running, so the pending mark and the worker status overlap and the
 		// session never observably dips to idle mid-send.
 		m.mu.Lock()
 		defer m.mu.Unlock()
+		m.leaveLineLocked(sessionID, t)
 		if m.pendingSends[sessionID]--; m.pendingSends[sessionID] <= 0 {
 			delete(m.pendingSends, sessionID)
 		}
@@ -340,18 +407,19 @@ type NewRun struct {
 //
 // start must be called exactly once.
 func (m *Manager) StartRun(sessionID, sessionPath string, run NewRun) (start func(context.Context) error, err error) {
-	previous, release, err := m.reserveSend(sessionID)
+	stopped, stop := context.WithCancel(context.Background())
+	previous, t, release, err := m.reserveSend(sessionID, nil, stop)
 	if err != nil {
+		stop()
 		return nil, err
 	}
-	stopped, stop := context.WithCancel(context.Background())
 	m.mu.Lock()
 	m.stopStart[sessionID] = stop
 	m.mu.Unlock()
 	return func(ctx context.Context) error {
 		defer release()
 		defer stop()
-		err := m.startRun(ctx, stopped, previous, sessionID, sessionPath, run)
+		err := m.startRun(ctx, stopped, previous, t, sessionID, sessionPath, run)
 		if err != nil && run.Failed != nil {
 			run.Failed(err)
 		}
@@ -359,8 +427,8 @@ func (m *Manager) StartRun(sessionID, sessionPath string, run NewRun) (start fun
 	}, nil
 }
 
-func (m *Manager) startRun(ctx, stopped context.Context, previous <-chan struct{}, sessionID, sessionPath string, run NewRun) error {
-	worker, err := m.workerWithSettings(ctx, stopped, previous, sessionID, sessionPath, run)
+func (m *Manager) startRun(ctx, stopped context.Context, previous <-chan struct{}, t *turn, sessionID, sessionPath string, run NewRun) error {
+	worker, err := m.workerWithSettings(ctx, stopped, previous, t, sessionID, sessionPath, run)
 	// From here on Abort goes to pi, which gets the prompt now.
 	m.mu.Lock()
 	delete(m.stopStart, sessionID)
@@ -373,33 +441,20 @@ func (m *Manager) startRun(ctx, stopped context.Context, previous <-chan struct{
 	}
 	// The same worker, even if it died meanwhile: a new one would run the
 	// prompt without the settings.
-	return worker.Prompt(ctx, run.Request)
+	return worker.Prompt(context.WithValue(ctx, turnKey{}, t), run.Request)
 }
 
-func (m *Manager) workerWithSettings(ctx, stopped context.Context, previous <-chan struct{}, sessionID, sessionPath string, run NewRun) (ChatWorker, error) {
+func (m *Manager) workerWithSettings(ctx, stopped context.Context, previous <-chan struct{}, t *turn, sessionID, sessionPath string, run NewRun) (ChatWorker, error) {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	defer context.AfterFunc(stopped, cancel)()
 	if err := waitForSend(ctx, previous); err != nil {
 		return nil, err
 	}
-	if err := ctx.Err(); err != nil {
+	if err := waitForSend(ctx, t.previous); err != nil {
 		return nil, err
 	}
-	var worker ChatWorker
-	var err error
-	ready := make(chan struct{})
-	go func() {
-		defer close(ready)
-		worker, err = m.workerFor(sessionID, sessionPath)
-	}()
-	select {
-	case <-ready:
-	case <-ctx.Done():
-		// Stopped, or pi-web shuts down. After a stop pi goes on starting and
-		// serves the next message.
-		return nil, ctx.Err()
-	}
+	worker, err := m.startedWorker(ctx, sessionID, sessionPath)
 	if err != nil {
 		return nil, err
 	}
@@ -576,7 +631,11 @@ func (m *Manager) GetCommands(ctx context.Context, sessionID string) (cmds []Sla
 // Abort stops the response, or else the shell command, as Escape does in pi's
 // terminal.
 func (m *Manager) Abort(ctx context.Context, sessionID string) error {
-	if m.Status(sessionID).BashOnly {
+	return m.abort(ctx, sessionID, m.Status(sessionID).BashOnly)
+}
+
+func (m *Manager) abort(ctx context.Context, sessionID string, bashOnly bool) error {
+	if bashOnly {
 		m.StopBash(sessionID)
 		return nil
 	}
@@ -607,22 +666,32 @@ type steerTaker interface {
 	TakeSteers() (wait func() []chat.Request)
 }
 
-// AbortTakingSteers is Abort, and calls keep once with the messages that were still
-// waiting for the response. They are not in the session and pi has forgotten them, so
-// keep has the only copy. It does not wait for the abort, which can take long, and may
-// be called after this has returned.
+// AbortTakingSteers is Abort, holds back what pi has not been given yet, and calls keep
+// once with the messages among it and those that were still waiting for the response. They
+// are not in the session and pi has forgotten them, so keep has the only copy. It does not
+// wait for the abort, which can take long, and may be called after this has returned.
 func (m *Manager) AbortTakingSteers(ctx context.Context, sessionID string, keep func([]chat.Request)) error {
+	bashOnly := m.Status(sessionID).BashOnly
+	m.mu.Lock()
+	line := slices.Clone(m.line[sessionID])
+	m.mu.Unlock()
+	var heldBack []chat.Request
+	for _, t := range line {
+		if t.holdBack() && t.message != nil {
+			heldBack = append(heldBack, *t.message)
+		}
+	}
 	m.mu.Lock()
 	taker, ok := m.workers[sessionID].(steerTaker)
 	m.mu.Unlock()
 	if ok {
 		// Before the abort, so that pi cannot use them in between.
 		wait := taker.TakeSteers()
-		go func() { keep(wait()) }()
+		go func() { keep(append(wait(), heldBack...)) }()
 	} else {
-		keep(nil)
+		keep(heldBack)
 	}
-	return m.Abort(ctx, sessionID)
+	return m.abort(ctx, sessionID, bashOnly)
 }
 
 func workerIsCompacting(worker ChatWorker) bool {

@@ -132,13 +132,19 @@ func (w *piRPCWorker) sendBash(ctx context.Context, run *bashRun, id string, ch 
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	w.mu.Lock()
-	run.id = id
-	w.pending[id] = ch
-	w.mu.Unlock()
-	w.writeMu.Lock()
-	defer w.writeMu.Unlock()
-	return WriteCommand(w.stdin, BuildBashCommand(id, run.Command, run.ExcludeFromContext))
+	err := workers.HandOver(ctx, func() error {
+		w.mu.Lock()
+		run.id = id
+		w.pending[id] = ch
+		w.mu.Unlock()
+		w.writeMu.Lock()
+		defer w.writeMu.Unlock()
+		return WriteCommand(w.stdin, BuildBashCommand(id, run.Command, run.ExcludeFromContext))
+	})
+	if errors.Is(err, workers.ErrStartStopped) {
+		return context.Canceled
+	}
+	return err
 }
 
 func bashResponse(res response) (response, error) {

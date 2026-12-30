@@ -608,15 +608,18 @@ type gatedSender struct {
 	gate chan struct{}
 }
 
-func (g *gatedSender) Send(ctx context.Context, sessionID, sessionPath string, req chat.Request) error {
-	<-g.gate
-	return g.ChatSender.Send(ctx, sessionID, sessionPath, req)
+func (g *gatedSender) StartSend(sessionID, sessionPath string, req chat.Request) (func(context.Context) error, error) {
+	send, err := g.ChatSender.StartSend(sessionID, sessionPath, req)
+	return func(ctx context.Context) error {
+		<-g.gate
+		return send(ctx)
+	}, err
 }
 
 type racingSender struct{ ChatSender }
 
-func (racingSender) Send(context.Context, string, string, chat.Request) error {
-	return workers.ErrCompacting
+func (racingSender) StartSend(string, string, chat.Request) (func(context.Context) error, error) {
+	return nil, workers.ErrCompacting
 }
 
 // The literal text "/compact" must never reach the model, whichever way it

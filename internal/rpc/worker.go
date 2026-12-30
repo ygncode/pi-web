@@ -249,18 +249,31 @@ func (w *piRPCWorker) Prompt(ctx context.Context, chat chat.Request) error {
 		// model_change, which must not land while a terminal runs the session.
 		w.restoreModelIfLost(ctx)
 	}
+	id := w.nextID()
+	var answer chan response
+	err := workers.HandOver(ctx, func() (err error) {
+		w.mu.Lock()
+		w.status = workers.WorkerStatus{State: workers.WorkerStateRunning}
+		if !streaming {
+			w.steersSent = nil
+		} else {
+			w.steersSent = append(w.steersSent, chat)
+		}
+		w.mu.Unlock()
+		answer, err = w.begin(id, BuildPromptCommand(id, chat, streaming))
+		return err
+	})
 	w.mu.Lock()
 	w.promptsStarting--
-	w.status = workers.WorkerStatus{State: workers.WorkerStateRunning}
-	if !streaming {
-		w.steersSent = nil
-	} else {
-		w.steersSent = append(w.steersSent, chat)
-	}
 	w.mu.Unlock()
 	w.treeMu.Unlock()
-	id := w.nextID()
-	res, err := w.sendAndAwait(ctx, BuildPromptCommand(id, chat, streaming))
+	if errors.Is(err, workers.ErrStartStopped) {
+		return err
+	}
+	var res response
+	if err == nil {
+		res, err = w.await(ctx, id, answer)
+	}
 	if err != nil {
 		w.mu.Lock()
 		w.status = workers.WorkerStatus{State: workers.WorkerStateError, Error: workers.ForBrowser(err)}

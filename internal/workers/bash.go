@@ -76,15 +76,17 @@ func (m *Manager) StartBash(sessionID, sessionPath string, request BashCommand) 
 	}
 	stopped, stop := context.WithCancel(context.Background())
 	m.bash[sessionID] = bashReservation{command: started, stop: stop}
+	t := m.takeTurnLocked(sessionID, nil, stop)
 	m.lastBashID[sessionID] = request.ID
 	delete(m.failedBash, sessionID)
 
 	return started, func(ctx context.Context) BashCommand {
 		defer stop()
 		defer context.AfterFunc(ctx, stop)()
-		outcome := m.runBash(stopped, sessionID, sessionPath, started)
+		outcome := m.runBash(stopped, t, sessionID, sessionPath, started)
 		m.mu.Lock()
 		delete(m.bash, sessionID)
+		m.leaveLineLocked(sessionID, t)
 		if outcome.State == BashFailed || outcome.State == BashNotStarted {
 			m.failedBash[sessionID] = outcome
 		}
@@ -93,7 +95,7 @@ func (m *Manager) StartBash(sessionID, sessionPath string, request BashCommand) 
 	}, nil
 }
 
-func (m *Manager) runBash(ctx context.Context, sessionID, sessionPath string, command BashCommand) BashCommand {
+func (m *Manager) runBash(ctx context.Context, t *turn, sessionID, sessionPath string, command BashCommand) BashCommand {
 	ended := func(state BashState, err error) BashCommand {
 		command.State = state
 		command.FinishedAt = time.Now().UnixMilli()
@@ -102,18 +104,21 @@ func (m *Manager) runBash(ctx context.Context, sessionID, sessionPath string, co
 		}
 		return command
 	}
-	worker, err := m.workerFor(sessionID, sessionPath)
-	if err != nil {
-		return ended(BashFailed, err)
+	if waitForSend(ctx, t.previous) != nil {
+		return ended(BashNotStarted, nil)
 	}
+	worker, err := m.startedWorker(ctx, sessionID, sessionPath)
 	if ctx.Err() != nil {
 		return ended(BashNotStarted, nil)
+	}
+	if err != nil {
+		return ended(BashFailed, err)
 	}
 	runner, ok := worker.(bashRunner)
 	if !ok {
 		return ended(BashFailed, errors.New("this worker cannot run commands"))
 	}
-	return runner.Bash(ctx, command)
+	return runner.Bash(context.WithValue(ctx, turnKey{}, t), command)
 }
 
 // StopBash stops the session's command. A response that runs beside it goes on.
