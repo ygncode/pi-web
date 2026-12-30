@@ -21,6 +21,9 @@
 
 :root {
     --font-sans: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, 'DejaVu Sans Mono', monospace;
+    /* The new screens use this: --font-sans if the user picked a font, else the
+       font of the device. Overridden by #pi-web-fonts. */
+    --font-interface: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     /* Font for rendered message content; falls back to the interface font and
        is overridden by the server-injected #pi-web-fonts style when set. */
     --font-content: var(--font-sans);
@@ -45,6 +48,9 @@
     --chrome-bg: color-mix(in srgb, var(--body-bg) 90%, #000);
     --input-bg: color-mix(in srgb, var(--body-bg) 86%, #fff);
 
+    /* What lies around a sheet, and text that is less important but must be read. */
+    --frame-bg: color-mix(in srgb, var(--body-bg) 93%, #000);
+    --text-quiet: color-mix(in srgb, var(--text) 78%, var(--body-bg));
     /* The sheet that code lies on, and the only kind of line on it. */
     --sheet-bg: color-mix(in srgb, var(--body-bg) 97%, #fff);
     --sheet-line: color-mix(in srgb, var(--text) 9%, transparent);
@@ -178,6 +184,7 @@
     --border-accent: #496f69;
     --danger: #b23b42;
     --sheet-bg: color-mix(in srgb, var(--body-bg) 25%, #fff);
+    --frame-bg: color-mix(in srgb, var(--body-bg) 97%, #000);
 
     --pi-menu-bg: var(--surface);
     --pi-menu-border: var(--dim);
