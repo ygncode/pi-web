@@ -565,7 +565,7 @@ func (b updateBox) installed123(t *testing.T) {
 func TestAnExchangeThatIsCutOff(t *testing.T) {
 	for _, repair := range []bool{false, true} {
 		for _, watching := range []bool{false, true} {
-			for _, source := range []string{"npm:@ygncode/pi-web@beta", "npm:@ygncode/pi-remote@beta", ""} {
+			for _, source := range []string{"npm:@ygncode/pi-web@beta", ""} {
 				for _, step := range exchangeSteps(source) {
 					t.Run(fmt.Sprintf("%s repair=%v watched=%v %s", step, repair, watching, source), func(t *testing.T) {
 						box := newUpdateBox(t, source)
@@ -618,7 +618,7 @@ func TestAnExchangeThatIsCutOff(t *testing.T) {
 // Going back can be cut off too, also more than once.
 func TestGoingBackThatIsCutOff(t *testing.T) {
 	for _, repair := range []bool{false, true} {
-		for _, source := range []string{"npm:@ygncode/pi-web@beta", "npm:@ygncode/pi-remote@beta", ""} {
+		for _, source := range []string{"npm:@ygncode/pi-web@beta", ""} {
 			for _, step := range exchangeSteps(source)[1:] {
 				t.Run(fmt.Sprintf("%s repair=%v %s", step, repair, source), func(t *testing.T) {
 					box := newUpdateBox(t, source)

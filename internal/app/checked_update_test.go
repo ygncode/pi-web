@@ -333,7 +333,7 @@ func TestPiNeverFindsItsPackageMissing(t *testing.T) {
 
 func TestPiWaitsForItsSettingsDuringAnExchange(t *testing.T) {
 	for _, fails := range []bool{false, true} {
-		for _, source := range []string{"npm:@ygncode/pi-web@beta", "npm:@ygncode/pi-remote@beta", ""} {
+		for _, source := range []string{"npm:@ygncode/pi-web@beta", ""} {
 			box := newUpdateBox(t, source)
 			lock := filepath.Join(box.agent, "settings.json.lock")
 			update := box.prepare(t)

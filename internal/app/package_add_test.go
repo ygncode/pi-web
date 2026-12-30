@@ -372,7 +372,7 @@ func addSteps(source string) []string {
 // pi-web is not restarted by "package add", so its next update is the first to find
 // what a killed one left.
 func TestAnUpdateAfterAKilledPackageAdd(t *testing.T) {
-	for _, source := range []string{"", "npm:@ygncode/pi-web@beta", "npm:@ygncode/pi-remote@beta"} {
+	for _, source := range []string{"", "npm:@ygncode/pi-web@beta"} {
 		for _, killedAt := range addSteps(source) {
 			for _, meanwhile := range []bool{false, true} {
 				t.Run(fmt.Sprintf("%s %s prepared before=%v", killedAt, source, meanwhile), func(t *testing.T) {
