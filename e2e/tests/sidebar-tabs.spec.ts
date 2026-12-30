@@ -7,7 +7,7 @@ const LOCALES = ["en", "de", "es", "fil", "fr", "id", "ja", "km", "lo", "ms", "m
 // The service worker would answer before page.route() sees the request.
 test.use({ serviceWorkers: "block" });
 
-test("the sidebar tabs fit at its smallest width in every language", async ({ page }) => {
+test("the sidebar tabs fit at narrow and default widths in every language", async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 0) <= 900, "there the sidebar covers the page");
   // It loads the page once for each language.
   test.slow();
@@ -16,34 +16,49 @@ test("the sidebar tabs fit at its smallest width in every language", async ({ pa
     await routeLocale(page, locale);
     await openFixtureSession(page, "demo");
     await expect(page.locator("html")).toHaveAttribute("lang", new RegExp(`^${locale}`));
-    await page.evaluate(() => document.documentElement.style.setProperty("--sidebar-width", "240px"));
     for (const index of [0, 1, 2]) {
       const tab = page.locator(".sidebar-tab").nth(index);
       await tab.click();
-      const state = await tab.evaluate((open) => {
-        const name = open.querySelector("span")!;
-        const bar = open.parentElement!.getBoundingClientRect();
-        const boxes = [...open.parentElement!.querySelectorAll("button")]
-          .filter((button) => button.offsetWidth)
-          .map((button) => button.getBoundingClientRect());
-        return {
-          // Cut off, or wider than its tab and so over the next one.
-          isNameCut:
-            name.scrollWidth > name.clientWidth ||
-            [...open.parentElement!.querySelectorAll(".sidebar-tab > span")].some((span) => {
-              const tab = span.parentElement!.getBoundingClientRect();
-              const text = span.getBoundingClientRect();
-              return text.width > 1 && (text.left < tab.left || text.right > tab.right);
+      const states = await tab.evaluate((open, widths) => {
+        const tabbar = open.parentElement!;
+        const names = [...tabbar.querySelectorAll<HTMLElement>(".sidebar-tab > span")];
+        const buttons = [...tabbar.querySelectorAll("button")];
+        return widths.map((width) => {
+          document.documentElement.style.setProperty("--sidebar-width", `${width}px`);
+          const bar = tabbar.getBoundingClientRect();
+          const boxes = buttons
+            .filter((button) => button.offsetWidth)
+            .map((button) => button.getBoundingClientRect());
+          const visibleNames = names.filter((name) => name.getBoundingClientRect().width > 1);
+          return {
+            width,
+            // A label can be cut by its own box or extend past the edge of its tab.
+            isNameCut: visibleNames.some((name) => {
+              const tab = name.parentElement!.getBoundingClientRect();
+              const text = name.getBoundingClientRect();
+              return (
+                name.scrollWidth > name.clientWidth || text.left < tab.left || text.right > tab.right
+              );
             }),
-          isOutside: boxes.some(({ right }) => right > bar.right),
-          overlaps: boxes.some(({ left }, i) => i > 0 && left < boxes[i - 1].right - 0.5),
-        };
-      });
-      expect(state, `${locale}, tab ${index}`).toEqual({
-        isNameCut: false,
-        isOutside: false,
-        overlaps: false,
-      });
+            activeNameVisible: visibleNames.some((name) => name.parentElement === open),
+            visibleNameCount: visibleNames.length,
+            isOutside: boxes.some(({ right }) => right > bar.right),
+            overlaps: boxes.some(({ left }, i) => i > 0 && left < boxes[i - 1].right - 0.5),
+          };
+        });
+      }, [240, 360, 380, 400]);
+      for (const { width, visibleNameCount, ...state } of states) {
+        const scenario = `${locale}, ${width}px, tab ${index}`;
+        expect(state, scenario).toEqual({
+          isNameCut: false,
+          activeNameVisible: true,
+          isOutside: false,
+          overlaps: false,
+        });
+        if (width === 240 || width === 400) {
+          expect(visibleNameCount, scenario).toBe(width === 400 ? 3 : 1);
+        }
+      }
     }
     await expect(page.locator(".sidebar-tab").first()).toHaveAccessibleName(/\S/);
   }

@@ -1723,8 +1723,8 @@
     .sidebar-tab > span { overflow: hidden; text-overflow: ellipsis; }
     .sidebar-tabbar { container-type: inline-size; }
     .sidebar-tab > svg { flex: none; }
-    /* Not enough room for three names in every language: only the open tab has one. */
-    @container (max-width: 340px) {
+    /* Measure inside the tab bar padding, not across the whole sidebar. */
+    @container (max-width: 380px) {
       .sidebar-tab { flex: none; min-width: 32px; }
       .sidebar-tab.active { flex: 0 1 auto; }
       .sidebar-tab:not(.active) > span {
