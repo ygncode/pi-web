@@ -1088,9 +1088,12 @@ export default {
   'service.rename': 'Rename {name}',
   'service.terminalOn': 'Terminal: on. To turn it off, run there:',
   'service.terminalOff':
-    'Terminal: off. To turn it on, check Settings → Terminal in pi-web on that machine, and run there:',
+    'Terminal: off. To turn it on, check {place} in pi-web on that machine, and run there:',
   'service.terminalNotice':
-    'This website can then also open a terminal there: a real shell with the rights of your user. No session records it, limits set inside pi do not apply, and passwords you type into it pass through this website. To turn it off, run there once it is connected:',
+    'This website can then also open a terminal there: a real shell with the rights of your user. No session records it, limits set inside pi do not apply, and passwords you type into it pass through this website. To turn it off, run the command below there. If pi-web is already installed, that also works before connecting. If it is not in that folder, the log of pi-web there shows the whole command.',
+  'service.terminalNewTitle': 'This website can open a terminal on {names}',
+  'service.terminalNew':
+    'It is a real shell with the rights of your user there. No session records it, limits set inside pi do not apply, and passwords you type into it pass through this website. If you do not want this, run the command below there. If pi-web is not in that folder, its log there shows the whole command.',
   'service.limitReached':
     'This account used its busy time for this month. Answers now show when they are finished, not word by word. Sending, reading and stopping keep working.',
   'service.pagesFull':

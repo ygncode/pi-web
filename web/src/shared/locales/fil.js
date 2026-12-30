@@ -1120,9 +1120,12 @@ export default {
   'service.rename': 'Palitan ang pangalan ng {name}',
   'service.terminalOn': 'Terminal: naka-on. Para i-off ito, patakbuhin doon:',
   'service.terminalOff':
-    'Terminal: naka-off. Para i-on ito, tingnan ang Settings → Terminal sa pi-web sa machine na iyon, at patakbuhin doon:',
+    'Terminal: naka-off. Para i-on ito, tingnan ang {place} sa pi-web sa machine na iyon, at patakbuhin doon:',
   'service.terminalNotice':
-    'Maaari ring magbukas ang website na ito ng terminal doon: isang totoong shell na may mga karapatan ng user mo. Walang session na nagtatala nito, hindi naaapektuhan ng mga limitasyong itinakda sa loob ng pi, at ang mga password na itatype mo rito ay dumadaan sa website na ito. Para i-off ito, patakbuhin doon minsan kapag nakakonekta na:',
+    'Maaari ring magbukas ang website na ito ng terminal doon: isang totoong shell na may mga karapatan ng user mo. Walang session na nagtatala nito, hindi naaapektuhan ng mga limit na nakatakda sa loob ng pi, at ang mga password na itina-type mo rito ay dumadaan sa website na ito. Para i-off ito, patakbuhin ang command sa ibaba doon. Kung naka-install na ang pi-web, gagana rin ito bago kumonekta. Kung wala ito sa folder na iyon, makikita sa log ng pi-web doon ang buong command.',
+  'service.terminalNewTitle': 'Maaaring magbukas ang website na ito ng terminal sa {names}',
+  'service.terminalNew':
+    'Isa itong totoong shell na may mga karapatan ng user mo roon. Walang session na nagtatala nito, hindi naaapektuhan ng mga limit na nakatakda sa loob ng pi, at ang mga password na itina-type mo rito ay dumadaan sa website na ito. Kung ayaw mo nito, patakbuhin ang command sa ibaba doon. Kung wala ang pi-web sa folder na iyon, makikita sa log nito doon ang buong command.',
   'service.limitReached':
     'Naubos na ng account na ito ang busy time nito para sa buwang ito. Lalabas na ngayon ang mga sagot kapag tapos na, hindi salita por salita. Gumagana pa rin ang pagpapadala, pagbabasa at paghinto.',
   'service.pagesFull':

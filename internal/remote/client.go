@@ -17,6 +17,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"path/filepath"
 	"runtime"
 	"slices"
 	"strings"
@@ -124,6 +125,10 @@ func (c *Client) Run(ctx context.Context) {
 			c.machine.AllowWebsiteTerminals(false)
 			c.waitForConfig(ctx, stamp, 0)
 			continue
+		}
+		if !TerminalAllowed(c.configPath) {
+			// Also while the website cannot be reached: its shells end now.
+			c.machine.AllowWebsiteTerminals(false)
 		}
 		started := time.Now()
 		result := c.connectOnce(ctx, config, stamp)
@@ -310,7 +315,8 @@ func (c *Client) connectOnce(ctx context.Context, config Config, stamp string) r
 		return line.result(err)
 	}
 	if terminalOn {
-		c.logf("connected to %s, which can open a terminal here; to turn that off: pi-web remote terminal off", config.URL)
+		c.logf("connected to %s, which can open a terminal here; to turn that off: %s",
+			config.URL, ownCommand(filepath.Dir(filepath.Dir(c.configPath)), "terminal", "off"))
 	} else {
 		c.logf("connected to %s", config.URL)
 	}

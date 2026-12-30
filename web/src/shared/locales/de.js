@@ -1125,9 +1125,12 @@ export default {
   'service.rename': '{name} umbenennen',
   'service.terminalOn': 'Terminal: an. Zum Ausschalten führe dort aus:',
   'service.terminalOff':
-    'Terminal: aus. Zum Einschalten prüfe auf diesem Rechner in pi-web unter Einstellungen → Terminal und führe dort aus:',
+    'Terminal: aus. Zum Einschalten prüfe {place} in pi-web auf diesem Rechner und führe dort aus:',
   'service.terminalNotice':
-    'Diese Website kann dort dann auch ein Terminal öffnen: eine echte Shell mit den Rechten deines Benutzers. Keine Sitzung protokolliert sie, in pi gesetzte Grenzen gelten nicht, und Passwörter, die du dort eingibst, laufen über diese Website. Zum Ausschalten führe dort einmal aus, sobald die Verbindung steht:',
+    'Diese Website kann dort dann auch ein Terminal öffnen: eine echte Shell mit den Rechten deines Benutzers. Keine Sitzung zeichnet sie auf, Grenzen, die in pi gesetzt sind, gelten nicht, und Passwörter, die du dort eingibst, laufen über diese Website. Zum Ausschalten führe den Befehl unten dort aus. Wenn pi-web bereits installiert ist, funktioniert das auch vor dem Verbinden. Liegt es nicht in diesem Ordner, zeigt das Protokoll von pi-web dort den ganzen Befehl.',
+  'service.terminalNewTitle': 'Diese Website kann ein Terminal auf {names} öffnen',
+  'service.terminalNew':
+    'Dort ist es eine echte Shell mit den Rechten deines Benutzers. Keine Sitzung zeichnet sie auf, Grenzen, die in pi gesetzt sind, gelten nicht, und Passwörter, die du dort eingibst, laufen über diese Website. Wenn du das nicht möchtest, führe den Befehl unten dort aus. Ist pi-web nicht in diesem Ordner, zeigt sein Protokoll dort den ganzen Befehl.',
   'service.limitReached':
     'Dieses Konto hat seine aktive Zeit für diesen Monat aufgebraucht. Antworten erscheinen jetzt erst, wenn sie fertig sind, nicht Wort für Wort. Senden, Lesen und Stoppen funktionieren weiterhin.',
   'service.pagesFull':

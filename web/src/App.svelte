@@ -8,6 +8,7 @@
   import MachineUnavailable from './components/machines/MachineUnavailable.svelte';
   import VersionController from './components/shared/VersionController.svelte';
   import AddMachineSheet from './components/machines/AddMachineSheet.svelte';
+  import TerminalNotice from './components/machines/TerminalNotice.svelte';
   import ConfirmDialog from './components/shared/ConfirmDialog.svelte';
   import SeasonalGreeting from './components/shared/SeasonalGreeting.svelte';
   import { machineErrorFromProbe } from './shared/api.js';
@@ -403,4 +404,5 @@
 <VersionController />
 <ConfirmDialog />
 <AddMachineSheet />
+{#if isServiceMode()}<TerminalNotice />{/if}
 <SeasonalGreeting />

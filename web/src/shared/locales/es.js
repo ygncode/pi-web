@@ -1114,9 +1114,12 @@ export default {
   'service.rename': 'Renombrar {name}',
   'service.terminalOn': 'Terminal: activada. Para desactivarla, ejecuta allí:',
   'service.terminalOff':
-    'Terminal: desactivada. Para activarla, revisa Ajustes → Terminal en pi-web en esa máquina y ejecuta allí:',
+    'Terminal: desactivada. Para activarla, revisa {place} en pi-web de esa máquina, y ejecuta allí:',
   'service.terminalNotice':
-    'Este sitio web también puede abrir allí una terminal: una shell real con los permisos de tu usuario. Ninguna sesión la registra, los límites definidos dentro de pi no se aplican, y las contraseñas que escribas en ella pasan por este sitio web. Para desactivarla, ejecuta allí una vez que esté conectada:',
+    'Este sitio web también puede abrir allí una terminal: un shell real con los permisos de tu usuario. Ninguna sesión lo registra, los límites definidos dentro de pi no se aplican, y las contraseñas que escribas en ella pasan por este sitio web. Para desactivarlo, ejecuta allí el comando de abajo. Si pi-web ya está instalado, esto también funciona antes de conectar. Si no está en esa carpeta, el registro de pi-web de allí muestra el comando completo.',
+  'service.terminalNewTitle': 'Este sitio web puede abrir una terminal en {names}',
+  'service.terminalNew':
+    'Allí es un shell real con los permisos de tu usuario. Ninguna sesión lo registra, los límites definidos dentro de pi no se aplican, y las contraseñas que escribas en ella pasan por este sitio web. Si no quieres esto, ejecuta allí el comando de abajo. Si pi-web no está en esa carpeta, su registro allí muestra el comando completo.',
   'service.limitReached':
     'Esta cuenta ha agotado su tiempo de actividad de este mes. Ahora las respuestas se muestran cuando están terminadas, no palabra por palabra. Enviar, leer y detener siguen funcionando.',
   'service.pagesFull':

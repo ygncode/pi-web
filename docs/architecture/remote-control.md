@@ -68,10 +68,10 @@ connection is lost. Terminals are different, see [below](#terminals).
 ## What the website may do
 
 **Whoever can use the website account has this user's rights here**: chat, shell
-commands, schedules and files. This is not a sandbox. `connect` says so.
+commands, schedules, files and a terminal. This is not a sandbox. `connect` says so.
 
 Only `machines.ForwardedPath` decides which requests are accepted: the same list a hub
-uses, see [the proxy](machines.md#backend), and the terminal [if it is allowed](#terminals). So updates, restarts, machine
+uses, see [the proxy](machines.md#backend), and the terminal [unless it is turned off](#terminals). So updates, restarts, machine
 management, previews, push, themes, metrics and debugging are refused. `/api/settings`
 refuses the terminal setting from the website: turning it off ends open terminals. **A path added to
 `forwardedPaths` can be reached from the website too.** Headers go through the hub's
@@ -126,7 +126,11 @@ must not have a shell here must not be connected.
 
 What a terminal adds to chat: no session records it, limits set inside pi do not apply, and
 it is interactive. Passwords typed into it, such as for `sudo`, pass through the website.
-`remote connect` says so before it sends anything, and the website where a machine is added.
+`remote connect` says so before it sends anything, and the website where a machine is added. Computers that were connected before
+get it with an update, so the website also says it once in each browser when a machine first
+reports a terminal (`TerminalNotice.svelte`).
+The commands that pi-web prints have its own path (`ownCommand`): its folder is often not in
+`PATH`, and an older pi-web there takes `remote` for nothing and starts a server.
 
 - `/api/terminals` is accepted from the website only while it is on, and only with the browser that asks (`who`) and the end of its sign-in (`until`). `auth.WithWebsiteTerminal` carries it to the handler. The list, starting and ending cover only terminals started through the website, at most `terminal.WebsiteLimit`.
 - `open` starts a view of one terminal, `msg` and binary frames carry it, `cancel` ends it. The view is a `terminal.Conn`, as a page's own WebSocket is.

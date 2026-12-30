@@ -8,6 +8,7 @@ import (
 	"errors"
 	"net/http"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -146,7 +147,7 @@ func TestTheWebsiteHasNoTerminalWhereItIsTurnedOff(t *testing.T) {
 	if code := Command([]string{"terminal", "on"}, agentDirsOf(path), nil, &out, &errs); code != 0 {
 		t.Fatal(code, errs.String())
 	}
-	for _, text := range []string{"a real shell", "limits set inside pi do not apply", "passwords", "pi-web remote terminal off"} {
+	for _, text := range []string{"a real shell", "limits set inside pi do not apply", "passwords", " remote terminal off"} {
 		if !strings.Contains(out.String(), text) {
 			t.Errorf("%q is missing: %s", text, out.String())
 		}
@@ -291,7 +292,7 @@ func TestTheTerminalIsOnAndConnectSaysSoFirst(t *testing.T) {
 		t.Fatal("off after a new connection")
 	}
 	before, _, _ := strings.Cut(said, "Connected to")
-	for _, text := range []string{"a real shell with the rights of your user", "No session", "limits set inside pi do not apply", "passwords you type", "pass through the website", "pi-web remote terminal off"} {
+	for _, text := range []string{"a real shell with the rights of your user", "No session", "limits set inside pi do not apply", "passwords you type", "pass through the website", ownCommand("", "terminal", "off") + "\n", ownCommand("", "disconnect") + "\n"} {
 		if !strings.Contains(before, text) {
 			t.Errorf("%q is not said before connecting: %s", text, said)
 		}
@@ -444,4 +445,75 @@ func TestTheTerminalIsSwitchedWhereTheKeyIs(t *testing.T) {
 			t.Errorf("%v: %d", args, status)
 		}
 	}
+}
+
+// It is pasted into a terminal in which pi-web may not be found.
+func TestThePrintedCommandsNameThisProgramAndItsFolder(t *testing.T) {
+	program, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	root := t.TempDir()
+	usual, other := filepath.Join(root, "usual"), filepath.Join(root, "an other's")
+	dirs := AgentDirs{Default: usual}
+	if got, want := dirs.commandFor(usual, "terminal", "off"), program+" remote terminal off"; got != want {
+		t.Errorf("got %s, want %s", got, want)
+	}
+	if err := os.MkdirAll(other, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	command := dirs.commandFor(other, "terminal", "off")
+	words, err := exec.Command("sh", "-c", "printf '%s\\n' "+command).Output()
+	if err != nil || string(words) != program+"\nremote\nterminal\noff\n--agent-dir\n"+other+"\n" {
+		t.Errorf("%s is read as %q %v", command, words, err)
+	}
+	for word, want := range map[string]string{`C:\pi\pi-web.exe`: `C:\pi\pi-web.exe`, `C:\My User\pi-web.exe`: `'C:\My User\pi-web.exe'`} {
+		if got := quoteWord("windows", word); got != want {
+			t.Errorf("windows: %s, want %s", got, want)
+		}
+	}
+}
+
+func TestOffEndsTheShellsWhileTheWebsiteCannotBeReached(t *testing.T) {
+	setTiming(t, &configCheck, 50*time.Millisecond)
+	setTiming(t, &minRetry, time.Minute)
+	setTiming(t, &maxRetry, 2*time.Minute)
+	w, machine, line, path := startTerminalLine(t, true)
+	startShell(t, machine, browser)
+	own := startShell(t, machine, "")
+	w.server.Listener.Close() // It cannot come back.
+	_ = line.conn.CloseNow()
+	time.Sleep(300 * time.Millisecond)
+	if len(machine.List("")) != 2 {
+		t.Fatal("the shells ended with the line")
+	}
+	var out bytes.Buffer
+	if code := Command([]string{"terminal", "off"}, agentDirsOf(path), nil, &out, &out); code != 0 {
+		t.Fatal(out.String())
+	}
+	waitFor(t, "the shell of the website to end", func() bool { return len(machine.List("")) == 1 })
+	if machine.List("")[0].ID != own || machine.OnFor(browser) {
+		t.Fatal("the wrong shell ended, or the website is still allowed")
+	}
+}
+
+// The command as printed, in a terminal that does not find pi-web.
+func TestThePrintedCommandRunsWithoutPiWebInThePath(t *testing.T) {
+	agentDir := filepath.Join(t.TempDir(), "with space")
+	if err := SaveConfig(ConfigPath(agentDir), testConfig(DefaultURL)); err != nil {
+		t.Fatal(err)
+	}
+	command := exec.Command("/bin/sh", "-c", ownCommand(agentDir, "terminal", "off"))
+	command.Env = []string{"PATH=/nowhere", "PI_WEB_TEST_AS_COMMAND=1"}
+	if out, err := command.CombinedOutput(); err != nil || TerminalAllowed(ConfigPath(agentDir)) {
+		t.Fatalf("%v: %s", err, out)
+	}
+}
+
+// TestMain lets this program stand in for pi-web in the test above.
+func TestMain(m *testing.M) {
+	if os.Getenv("PI_WEB_TEST_AS_COMMAND") == "1" && len(os.Args) > 1 && os.Args[1] == "remote" {
+		os.Exit(Command(os.Args[2:], AgentDirs{}, os.Stdin, os.Stdout, os.Stderr))
+	}
+	os.Exit(m.Run())
 }

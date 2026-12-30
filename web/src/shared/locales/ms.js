@@ -1108,9 +1108,12 @@ export default {
   'service.rename': 'Namakan semula {name}',
   'service.terminalOn': 'Terminal: dihidupkan. Untuk mematikannya, jalankan di sana:',
   'service.terminalOff':
-    'Terminal: dimatikan. Untuk menghidupkannya, semak Tetapan → Terminal dalam pi-web pada mesin itu, dan jalankan di sana:',
+    'Terminal: dimatikan. Untuk menghidupkannya, semak {place} dalam pi-web pada mesin tersebut, dan jalankan di sana:',
   'service.terminalNotice':
-    'Laman web ini juga boleh membuka terminal di sana: shell sebenar dengan hak akses pengguna anda. Tiada sesi yang merekodkannya, had yang ditetapkan dalam pi tidak terpakai, dan kata laluan yang anda taip di dalamnya melalui laman web ini. Untuk mematikannya, jalankan di sana sekali sebaik sahaja tersambung:',
+    'Laman web ini juga boleh membuka terminal di sana: shell sebenar dengan hak pengguna anda. Tiada sesi merekodkannya, had yang ditetapkan dalam pi tidak terpakai, dan kata laluan yang anda taip di dalamnya melalui laman web ini. Untuk mematikannya, jalankan arahan di bawah di sana. Jika pi-web sudah dipasang, itu juga berfungsi sebelum menyambung. Jika ia tiada dalam folder itu, log pi-web di sana menunjukkan arahan penuh.',
+  'service.terminalNewTitle': 'Laman web ini boleh membuka terminal pada {names}',
+  'service.terminalNew':
+    'Ia ialah shell sebenar dengan hak pengguna anda di sana. Tiada sesi merekodkannya, had yang ditetapkan dalam pi tidak terpakai, dan kata laluan yang anda taip di dalamnya melalui laman web ini. Jika anda tidak mahu ini, jalankan arahan di bawah di sana. Jika pi-web tiada dalam folder itu, lognya di sana menunjukkan arahan penuh.',
   'service.limitReached':
     'Akaun ini telah menghabiskan masa sibuknya untuk bulan ini. Jawapan kini dipaparkan apabila selesai, bukan perkataan demi perkataan. Menghantar, membaca dan menghentikan masih berfungsi.',
   'service.pagesFull':

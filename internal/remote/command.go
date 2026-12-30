@@ -13,6 +13,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"slices"
 	"strings"
@@ -30,8 +31,8 @@ const commandUsage = `Usage:
   --agent-dir FOLDER   the pi-web that uses this folder, for all of them. Needed only when
                        PI_CODING_AGENT_DIR differs between your shell and ~/.config/pi-web/env
 
-A connected website can use chat, shell commands, schedules and files on this
-computer, with your rights. It is not a sandbox.
+A connected website can use chat, shell commands, schedules, files and a terminal on
+this computer, with your rights. It is not a sandbox.
 
 The running pi-web notices the change within a few seconds; no restart is needed.
 `
@@ -41,7 +42,7 @@ const connectNotice = `Once connected, %s can use pi on this computer: chat, she
 schedules and files, all with the rights of your user. This is not a sandbox: whoever
 can use your account there can do the same.
 %s
-To stop it: pi-web remote disconnect
+To stop it: %s
 
 `
 
@@ -49,22 +50,66 @@ To stop it: pi-web remote disconnect
 const terminalNotice = `It can also open a terminal here: a real shell with the rights of your user. No session
 records it, limits set inside pi do not apply, and passwords you type into it, such as
 for sudo, pass through the website.
-To turn the terminal off, now or later: pi-web remote terminal off`
+To turn the terminal off, now or later: %s`
 
 const terminalOffNotice = `It cannot open a terminal here: you turned that off.
-To allow it: pi-web remote terminal on`
+To allow it: %s`
 
 const terminalTurnedOff = `Terminals through the website are off here, also when you connect again. Those that were
 open end within a few seconds.
 This prevents accidents. It does not stop somebody who has your account or controls the
 website: chat can run commands here, also the one that turns it on again. To give the
-website no access at all: pi-web remote disconnect
+website no access at all: %s
 `
 
 const disconnectNotice = `Disconnected here. The website still lists this machine until you remove it there, in Settings → Machines.
 What was started from the website goes on: answers of pi, shell commands and schedules. Stop them in pi-web.
 Terminals that were opened there end.
 `
+
+// ownCommand is `pi-web remote …` as it can be pasted into a terminal. It has the
+// path of this program: the folder of pi-web is often not in PATH, and an older
+// pi-web there would start a server instead.
+func ownCommand(agentDir string, args ...string) string {
+	program, err := os.Executable()
+	if err != nil {
+		program = "pi-web"
+	}
+	words := append([]string{program, "remote"}, args...)
+	if agentDir != "" {
+		words = append(words, "--agent-dir", agentDir)
+	}
+	quoted := make([]string, len(words))
+	for i, word := range words {
+		quoted[i] = quoteWord(runtime.GOOS, word)
+	}
+	command := strings.Join(quoted, " ")
+	if runtime.GOOS == "windows" && strings.HasPrefix(command, "'") {
+		command = "& " + command // PowerShell only prints a quoted word.
+	}
+	return command
+}
+
+var plainWord = regexp.MustCompile(`^[A-Za-z0-9_@%+=:,./\\-]+$`)
+
+func quoteWord(goos, word string) string {
+	if plainWord.MatchString(word) && (goos == "windows" || !strings.Contains(word, `\`)) {
+		return word
+	}
+	if goos == "windows" {
+		return "'" + strings.ReplaceAll(word, "'", "''") + "'"
+	}
+	return "'" + strings.ReplaceAll(word, "'", `'\''`) + "'"
+}
+
+// commandFor is ownCommand for the pi-web that uses agentDir. It names the folder
+// unless it is the one that is looked in from every shell.
+func (d AgentDirs) commandFor(agentDir string, args ...string) string {
+	if d.Default != "" && sameDir(agentDir, d.Default) {
+		agentDir = ""
+	}
+	return ownCommand(agentDir, args...)
+}
 
 // AgentDirs are the agent dirs in which a pi-web of this user may keep its key.
 type AgentDirs struct {
@@ -205,9 +250,9 @@ func terminalCommand(flags *flag.FlagSet, args []string, dirs *AgentDirs, stdout
 		return 1
 	}
 	if words[0] == "on" {
-		fmt.Fprintf(stdout, "A connected website can use this computer.\n%s\n", terminalNotice)
+		fmt.Fprintf(stdout, "A connected website can use this computer.\n"+terminalNotice+"\n", dirs.commandFor(found[0], "terminal", "off"))
 	} else {
-		fmt.Fprint(stdout, terminalTurnedOff)
+		fmt.Fprintf(stdout, terminalTurnedOff, dirs.commandFor(found[0], "disconnect"))
 	}
 	fmt.Fprintf(stdout, "This is for the pi-web that uses %s.\n", found[0])
 	return 0
@@ -260,11 +305,11 @@ func connectCommand(flags *flag.FlagSet, args []string, dirs *AgentDirs, stdin i
 	}
 	agentDir := dirs.toConnect()
 	path := ConfigPath(agentDir)
-	terminal := terminalNotice
+	terminal := fmt.Sprintf(terminalNotice, dirs.commandFor(agentDir, "terminal", "off"))
 	if !TerminalAllowed(path) {
-		terminal = terminalOffNotice
+		terminal = fmt.Sprintf(terminalOffNotice, dirs.commandFor(agentDir, "terminal", "on"))
 	}
-	fmt.Fprintf(stdout, connectNotice, base, terminal)
+	fmt.Fprintf(stdout, connectNotice, base, terminal, dirs.commandFor(agentDir, "disconnect"))
 	if *codeStdin {
 		if file, ok := stdin.(*os.File); ok {
 			if info, err := file.Stat(); err == nil && info.Mode()&os.ModeCharDevice != 0 {

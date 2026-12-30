@@ -11,6 +11,7 @@
   import { pageMachineId } from '../../shared/view-machine.svelte.js';
   import { machinesStore, refreshMachines } from '../../shared/machines-store.svelte.js';
   import { cleanVersion } from '../../shared/version.js';
+  import { markTerminalsTold, PI_WEB } from './terminal-told.svelte.js';
   import { machineStatusLabel } from './machine-entries.js';
 
   let { onSaved, openPage = navigate, fetchImpl = (...args) => fetch(...args) } = $props();
@@ -55,8 +56,10 @@
         }
         await refreshMachines();
         const added = machinesStore.machines.find((m) => !adding?.before.has(m.id));
-        if (added) {
+        // Listed before it is connected: nothing would tell this page when it is.
+        if (added && added.status !== 'offline') {
           stopAdding();
+          markTerminalsTold([added]); // Beside the command.
           onSaved?.();
         }
       }, 3000);
@@ -166,8 +169,12 @@
         </span>
         {#if machine.status !== 'offline' && typeof machine.terminal === 'boolean'}
           <span class="hint" data-machine-terminal={machine.terminal ? 'on' : 'off'}>
-            {t(machine.terminal ? 'service.terminalOn' : 'service.terminalOff')}
-            <code>pi-web remote terminal {machine.terminal ? 'off' : 'on'}</code>
+            {machine.terminal
+              ? t('service.terminalOn')
+              : t('service.terminalOff', {
+                  place: `${t('settings.title')} → ${t('terminal.title')}`,
+                })}
+            <code>{PI_WEB} remote terminal {machine.terminal ? 'off' : 'on'}</code>
           </span>
         {/if}
       </div>
@@ -212,7 +219,7 @@
         <span class="name">{t('service.runThis')}</span>
         <span class="hint">{t('service.runThisHint')}</span>
         <span class="hint machine-security-note" data-machine-terminal-notice
-          >{t('service.terminalNotice')} <code>pi-web remote terminal off</code></span
+          >{t('service.terminalNotice')}<br /><code>{PI_WEB} remote terminal off</code></span
         >
       </div>
       <div class="service-command">
