@@ -22,8 +22,9 @@ var (
 )
 
 // Private reports whether the content of path must not be shown or changed. path
-// is absolute and need not exist. info is of the opened file, if there is one: the
-// path can lead elsewhere since it was checked.
+// is absolute and need not exist. It is taken for a file, also when a folder has
+// that name now: the content can be an older one from git. info is of the opened
+// file, if there is one: the path can lead elsewhere since it was checked.
 func Private(path string, info os.FileInfo) bool { return Find().Private(path, info) }
 
 // ContainsPrivate reports whether path is private or has something private below it.
@@ -35,17 +36,18 @@ type Places struct {
 	files   []found
 }
 
+// A folder counts by its names too, because git still has the files of one that
+// was deleted or moved.
 type folder struct {
-	path  string // without links
-	info  os.FileInfo
-	shown func(name string) bool // of a file or folder directly in it, in lower case
-	// filesOnly: folders in it are not private.
-	filesOnly bool
+	names []string    // as given, and without links
+	info  os.FileInfo // nil when there is none
+	// private gets a path below the folder in lower case, with "/".
+	private func(rel string, isDir bool) bool
 }
 
 type found struct {
-	path string // without links
-	info os.FileInfo
+	path string      // without links
+	info os.FileInfo // nil when there is none
 }
 
 func Find() *Places {
@@ -54,60 +56,78 @@ func Find() *Places {
 	if home, err := os.UserHomeDir(); err == nil {
 		// pi in a terminal may use the usual folder while pi-web has another one.
 		agentDirs = append(agentDirs, filepath.Join(home, ".pi", "agent"))
-		places.add(filepath.Join(home, ".config", "pi-web"), false, func(string) bool { return false })
+		places.add(filepath.Join(home, ".config", "pi-web"), func(string, bool) bool { return true })
 	}
 	for _, dir := range agentDirs {
-		places.add(dir, true, func(name string) bool { return shownInAgentDir[name] || strings.HasSuffix(name, ".md") })
-		places.add(agentdir.WebDir(dir), false, func(name string) bool { return shownInWebDir[name] })
+		places.add(dir, privateInAgentDir)
+		places.add(agentdir.WebDir(dir), privateInWebDir)
 	}
 	return places
 }
 
-func (p *Places) add(dir string, filesOnly bool, shown func(name string) bool) {
+func privateInAgentDir(rel string, isDir bool) bool {
+	first, rest, isBelow := strings.Cut(rel, "/")
+	if isBelow {
+		// Also a pi-web folder that was put aside, such as pi-web.bak, and a folder
+		// in the place of a file.
+		return strings.HasPrefix(first, "pi-web") && privateInWebDir(rest, isDir) || strings.HasSuffix(first, ".json")
+	}
+	return !isDir && !shownInAgentDir[first] && !strings.HasSuffix(first, ".md")
+}
+
+func privateInWebDir(rel string, _ bool) bool {
+	first, _, _ := strings.Cut(rel, "/")
+	return !shownInWebDir[first]
+}
+
+func (p *Places) add(dir string, private func(rel string, isDir bool) bool) {
 	dir, err := filepath.Abs(dir)
 	if err != nil {
 		return
 	}
-	info, err := os.Stat(dir)
-	if err != nil || !info.IsDir() {
-		return
-	}
-	added := folder{resolve(dir), info, shown, filesOnly}
-	p.folders = append(p.folders, added)
-	entries, _ := os.ReadDir(added.path)
-	for _, entry := range entries {
-		if shown(strings.ToLower(entry.Name())) || (filesOnly && entry.IsDir()) {
-			continue
+	info, _ := os.Stat(dir)
+	resolved := resolve(dir)
+	p.folders = append(p.folders, folder{[]string{dir, resolved}, info, private})
+	// The files themselves too: they can have other names, by links to or from here.
+	_ = filepath.WalkDir(resolved, func(path string, entry fs.DirEntry, err error) error {
+		if err != nil || path == resolved {
+			return nil
 		}
-		// The files themselves too: they can have other names, by links to or from here.
-		_ = filepath.WalkDir(filepath.Join(added.path, entry.Name()), func(path string, _ fs.DirEntry, err error) error {
-			if err != nil {
-				return nil
-			}
-			if info, err := os.Stat(path); err == nil && info.Mode().IsRegular() {
-				p.files = append(p.files, found{resolve(path), info})
+		rel, _ := filepath.Rel(resolved, path)
+		rel = strings.ToLower(filepath.ToSlash(rel))
+		if entry.IsDir() {
+			// Not into sessions, extensions and the like, which can be large.
+			if !private(rel+"/any", false) {
+				return filepath.SkipDir
 			}
 			return nil
-		})
-	}
+		}
+		if info, err := os.Stat(path); private(rel, false) && (err != nil || !info.IsDir()) {
+			p.files = append(p.files, found{resolve(path), info})
+		}
+		return nil
+	})
 }
 
 func (p *Places) Private(path string, info os.FileInfo) bool {
-	if p.isBelow(path) {
+	resolved := resolve(path)
+	if p.isBelow(path, false) || (resolved != path && p.isBelow(resolved, false)) {
 		return true
 	}
-	if resolved := resolve(path); resolved != path && p.isBelow(resolved) {
-		return true
+	onDisk, _ := os.Stat(path)
+	for _, file := range p.files {
+		if strings.EqualFold(file.path, resolved) || sameFile(file.info, info) || sameFile(file.info, onDisk) {
+			return true
+		}
 	}
-	if p.isFile(info) {
-		return true
-	}
-	onDisk, err := os.Stat(path)
-	return err == nil && p.isFile(onDisk)
+	return false
 }
 
 func (p *Places) ContainsPrivate(path string) bool {
-	if p.Private(path, nil) {
+	if info, err := os.Stat(path); err != nil || !info.IsDir() {
+		return p.Private(path, nil)
+	}
+	if p.isBelow(path, true) || p.isBelow(resolve(path), true) {
 		return true
 	}
 	top, err := os.Lstat(path)
@@ -115,33 +135,25 @@ func (p *Places) ContainsPrivate(path string) bool {
 		return false // moving or deleting a link leaves its target alone
 	}
 	for _, folder := range p.folders {
-		if isAbove(top, folder.path) {
+		if folder.info != nil && isAbove(top, folder.names[1]) {
 			return true
 		}
 	}
 	for _, file := range p.files {
-		if isAbove(top, file.path) {
+		if file.info != nil && isAbove(top, file.path) {
 			return true
 		}
 	}
 	return false
 }
 
-// isBelow compares folders by identity: names can have several spellings.
-func (p *Places) isBelow(path string) bool {
+func (p *Places) isBelow(path string, isDir bool) bool {
+	rel := ""
 	for name, dir := path, filepath.Dir(path); dir != name; name, dir = dir, filepath.Dir(dir) {
-		info, err := os.Stat(dir)
-		if err != nil {
-			continue
-		}
+		rel = strings.TrimSuffix(strings.ToLower(filepath.Base(name))+"/"+rel, "/")
+		info, _ := os.Stat(dir)
 		for _, folder := range p.folders {
-			if !os.SameFile(info, folder.info) || folder.shown(strings.ToLower(filepath.Base(name))) {
-				continue
-			}
-			if !folder.filesOnly {
-				return true
-			}
-			if entry, err := os.Stat(name); name == path && (err != nil || !entry.IsDir()) {
+			if folder.is(dir, info) && folder.private(rel, isDir) {
 				return true
 			}
 		}
@@ -149,17 +161,12 @@ func (p *Places) isBelow(path string) bool {
 	return false
 }
 
-func (p *Places) isFile(info os.FileInfo) bool {
-	if info == nil {
-		return false
-	}
-	for _, file := range p.files {
-		if os.SameFile(info, file.info) {
-			return true
-		}
-	}
-	return false
+// is compares by identity where it can: names can have several spellings.
+func (f folder) is(dir string, info os.FileInfo) bool {
+	return sameFile(f.info, info) || strings.EqualFold(dir, f.names[0]) || strings.EqualFold(dir, f.names[1])
 }
+
+func sameFile(a, b os.FileInfo) bool { return a != nil && b != nil && os.SameFile(a, b) }
 
 func isAbove(top os.FileInfo, path string) bool {
 	for dir := path; ; dir = filepath.Dir(dir) {
@@ -172,14 +179,22 @@ func isAbove(top os.FileInfo, path string) bool {
 	}
 }
 
-// resolve follows the links in path, as far as it exists.
-func resolve(path string) string {
+// resolve follows the links in path, also one to something that is gone.
+func resolve(path string) string { return resolveLinks(path, 20) }
+
+func resolveLinks(path string, limit int) string {
 	if resolved, err := filepath.EvalSymlinks(path); err == nil {
 		return resolved
+	}
+	if target, err := os.Readlink(path); err == nil && limit > 0 {
+		if !filepath.IsAbs(target) {
+			target = filepath.Join(filepath.Dir(path), target)
+		}
+		return resolveLinks(target, limit-1)
 	}
 	parent := filepath.Dir(path)
 	if parent == path {
 		return path
 	}
-	return filepath.Join(resolve(parent), filepath.Base(path))
+	return filepath.Join(resolveLinks(parent, limit), filepath.Base(path))
 }

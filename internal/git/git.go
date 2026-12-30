@@ -15,6 +15,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 
@@ -150,6 +151,84 @@ const (
 // for this text, see diff-explain.js.
 const notShown = "@@ -0,0 +1 @@\n+[file with sign-in data, not shown]\n"
 
+// withoutPrivate replaces the content of private files in a patch of git.Command,
+// whose names start at root. Every patch for the page goes through it. It looks at
+// the patch that is sent and not at an earlier list of names: a file can change in
+// between. A file whose names it cannot read keeps only its header.
+func withoutPrivate(patch, root string) string {
+	own := ownfiles.Find()
+	isPrivate := func(name string) bool {
+		if strings.HasPrefix(name, `"`) {
+			plain, err := strconv.Unquote(name)
+			if err != nil {
+				return true
+			}
+			name = plain
+		}
+		return own.Private(filepath.Join(root, filepath.FromSlash(name)), nil)
+	}
+	var b strings.Builder
+	// Lines of content start with another character.
+	for i, section := range strings.Split("\n"+patch, "\ndiff --git ") {
+		if i == 0 {
+			continue // git names files in a conflict here, which have a section too
+		}
+		header, _, _ := strings.Cut(section, "\n")
+		from, to, ok := patchNames(header, section)
+		switch {
+		case !ok:
+			fmt.Fprintf(&b, "diff --git %s\n%s", header, notShown)
+		case isPrivate(from) || (to != from && isPrivate(to)):
+			fmt.Fprintf(&b, "diff --git %s\n--- %s\n+++ %s\n%s", header, withPrefix("a/", from), withPrefix("b/", to), notShown)
+		default:
+			fmt.Fprintf(&b, "diff --git %s\n", strings.TrimSuffix(section, "\n"))
+		}
+	}
+	return b.String()
+}
+
+// patchNames returns the names of a file before and after, quoted if git did so.
+func patchNames(header, section string) (from, to string, ok bool) {
+	for _, line := range strings.Split(section, "\n")[1:] {
+		if strings.HasPrefix(line, "@@") || strings.HasPrefix(line, "---") {
+			break
+		}
+		for _, kind := range []string{"rename", "copy"} {
+			if name, ok := strings.CutPrefix(line, kind+" from "); ok {
+				from = name
+			}
+			if name, ok := strings.CutPrefix(line, kind+" to "); ok {
+				to = name
+			}
+		}
+	}
+	if from != "" && to != "" {
+		return from, to, true
+	}
+	// Both are the same, so the header has two halves.
+	half := len(header) / 2
+	if len(header)%2 == 0 || header[half] != ' ' {
+		return "", "", false
+	}
+	name, ok := strings.CutPrefix(header[:half], "a/")
+	if !ok {
+		if name, ok = strings.CutPrefix(header[:half], `"a/`); ok {
+			name = `"` + name
+		}
+	}
+	if !ok || withPrefix("b/", name) != header[half+1:] {
+		return "", "", false
+	}
+	return name, name, true
+}
+
+func withPrefix(prefix, name string) string {
+	if quoted, ok := strings.CutPrefix(name, `"`); ok {
+		return `"` + prefix + quoted
+	}
+	return prefix + name
+}
+
 // RepoRoot returns the top folder of the work tree that dir is in, and whether
 // dir is a folder below it.
 func RepoRoot(dir string) (root string, isSubfolder bool, err error) {
@@ -186,23 +265,11 @@ func WorkingTreeDiff(dir string) (patch string, truncated bool, err error) {
 	// Tracked changes vs HEAD, which a repo with no commits yet does not have; the
 	// untracked pass below still surfaces new files.
 	if _, err := run(root, "rev-parse", "--verify", "--quiet", "HEAD"); err == nil {
-		// Without renames, so that both names of a file are checked.
-		names, err := diffRun(root, "diff", "--name-only", "--no-renames", "-z", "HEAD")
+		tracked, err := diffRun(root, "diff", "HEAD")
 		if err != nil {
 			return "", false, err
 		}
-		args := []string{"diff", "HEAD", "--", ":/"}
-		for _, name := range strings.Split(names, "\x00") {
-			if name != "" && own.Private(filepath.Join(root, name), nil) {
-				args = append(args, ":(top,exclude,literal)"+name)
-				fmt.Fprintf(&b, "diff --git a/%[1]s b/%[1]s\n--- a/%[1]s\n+++ b/%[1]s\n"+notShown, name)
-			}
-		}
-		tracked, err := diffRun(root, args...)
-		if err != nil {
-			return "", false, err
-		}
-		b.WriteString(tracked)
+		b.WriteString(withoutPrivate(tracked, root))
 	}
 	others, err := run(root, "ls-files", "--others", "--exclude-standard", "-z")
 	if err == nil && others != "" {

@@ -630,6 +630,8 @@ Files and Diff do not show the content of the files in which pi and pi-web keep 
 - **A new file there is private without being added anywhere.** If users should see it, add it to `shownInAgentDir` or `shownInWebDir`.
 - It covers the agent folder in use (`PI_CODING_AGENT_DIR`) and the usual one in the home folder.
 - Folders and files are compared by identity, so links and other spellings of a path lead to the same answer.
+- **Names count too, also of folders that are gone.** git still has the old content of files in a folder that was deleted, or put aside under a name such as `pi-web-old` in the agent folder.
+- Diff checks the names in the patch it sends (`withoutPrivate`), not an earlier list. Any other patch of `git.Command` that reaches the page has to go through it too.
 - `ownfiles.Private` is for showing and writing, also of a name that does not exist yet. `ownfiles.ContainsPrivate` is for renaming and deleting.
 - **It does not lock anyone out.** A signed-in user can read these files through pi, a command or the terminal, and copies elsewhere are ordinary files. `files.SensitivePath` still covers usual names of secret files in projects, in Files and Explain.
 
