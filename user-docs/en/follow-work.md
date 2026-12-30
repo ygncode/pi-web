@@ -18,7 +18,7 @@ On a computer the steps open in a panel on the right. On a phone they open in a 
 
 - **Commands** with their output and exit code
 - **Edits** as a diff
-- **Files** pi read or wrote, including images
+- **Files** pi read or wrote, including images. In a long session, an image loads when you open its step
 - **Thoughts**, if the model shares them
 
 ![The opened step shows the command, its output and the exit code](../assets/media/steps-dark.webp)
