@@ -224,15 +224,23 @@ func restartCommand(goos string, pid int) (*exec.Cmd, error) {
 			return nil, fmt.Errorf("%s runs another pi-web; restart this one the way it was started", service)
 		}
 	}
-	switch goos {
-	case "darwin":
-		return exec.Command("sh", "-lc", "label="+service+"\n"+darwinRestartScript), nil
-	case "linux":
-		return exec.Command("systemctl", "--user", "restart", service), nil
-	case "windows":
+	if goos == "windows" {
 		return exec.Command("powershell.exe", "-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command", windowsRestartScript()), nil
 	}
+	if cmd := serviceRestartCommand(goos, service); cmd != nil {
+		return cmd, nil
+	}
 	return nil, fmt.Errorf("restart is not supported on %s", goos)
+}
+
+func serviceRestartCommand(goos, service string) *exec.Cmd {
+	switch goos {
+	case "darwin":
+		return exec.Command("sh", "-lc", "label="+service+"\n"+darwinRestartScript)
+	case "linux":
+		return exec.Command("systemctl", "--user", "restart", service)
+	}
+	return nil
 }
 
 // windowsRestartScript builds the PowerShell body of the detached restart

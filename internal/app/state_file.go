@@ -18,7 +18,7 @@ func stateFileName(development bool) string {
 
 // writeStateFile returns an open file handle that the caller must retain for
 // the process lifetime. Closing it releases the instance lock.
-func writeStateFile(agentDir string, development, headless bool, host, port string, tailscale bool, tailscaleURL string) (string, *os.File, error) {
+func writeStateFile(agentDir, version string, development, headless bool, host, port string, tailscale bool, tailscaleURL string) (string, *os.File, error) {
 	webDir := agentdir.WebDir(agentDir)
 	if err := os.MkdirAll(webDir, 0755); err != nil {
 		return "", nil, err
@@ -45,8 +45,10 @@ func writeStateFile(agentDir string, development, headless bool, host, port stri
 		return "", nil, err
 	}
 	data, err := json.Marshal(map[string]any{
-		"pid":          os.Getpid(),
-		"port":         port,
+		"pid":  os.Getpid(),
+		"port": port,
+		// Also read by the watcher of an update, see watch.go.
+		"version":      version,
 		"host":         host,
 		"development":  development,
 		"headless":     headless,

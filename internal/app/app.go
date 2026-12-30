@@ -39,6 +39,9 @@ func Main(version string) {
 	if len(os.Args) > 1 && os.Args[1] == "remote" {
 		os.Exit(remote.Command(os.Args[2:], remoteAgentDirs(runtime.GOOS), os.Stdin, os.Stdout, os.Stderr))
 	}
+	if len(os.Args) > 1 && os.Args[1] == watchCommand {
+		os.Exit(watchUpdate(os.Args[2:]))
+	}
 	if startedByLaunchd(runtime.GOOS, os.Getppid()) {
 		if home, err := os.UserHomeDir(); err == nil {
 			loadEnvFile(home, os.Stderr)
@@ -160,6 +163,8 @@ func Main(version string) {
 		TailscaleDNS:          tailscaleSelfDNS,
 		Updater:               versionChecker,
 		RunInstall:            runInstall,
+		InstallWatched:        installWatched,
+		CanInstallWatched:     canInstallWatched,
 		RunRestart:            runRestart,
 		CanRestart:            runsAsService,
 		DisableBackgroundJobs: developmentMode,
@@ -237,7 +242,7 @@ func Main(version string) {
 		}
 	}
 
-	stateFilePath, stateFile, err := writeStateFile(agentDir, developmentMode, *headless, bindHost, *port, tailscaleServe, tailscaleURL)
+	stateFilePath, stateFile, err := writeStateFile(agentDir, version, developmentMode, *headless, bindHost, *port, tailscaleServe, tailscaleURL)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "%v\n", err)
 		os.Exit(1)
@@ -252,6 +257,9 @@ func Main(version string) {
 	}
 	defer releaseStateFile()
 	srv.StartBackgroundJobs()
+	if !developmentMode {
+		finishInterruptedExchange()
+	}
 	srv.ResumeMachineUpdate()
 	previews := newPreviews(agentDir, *port, developmentMode, tailscaleServe, authMiddleware, pages)
 	if err := previews.Restore(); err != nil {

@@ -242,11 +242,11 @@ func (b updateBox) recoveries(t *testing.T) []string {
 
 // The settings change only for a computer that gets the package for the first time.
 func exchangeSteps(source string) []string {
-	steps := []string{"begin", "moved", "package", "package-lock.json", "package.json"}
+	steps := []string{"begin", "package", "package-lock.json", "package.json"}
 	if source == "" {
 		steps = append(steps, "settings.json")
 	}
-	return append(steps, "program")
+	return append(steps, "pi-web-ctl", "pi-web-version", "program")
 }
 
 func TestAnExchangeThatFailsGoesBack(t *testing.T) {
@@ -682,7 +682,7 @@ func TestWhenTheMovedPackageVanishesTheOldOneIsKept(t *testing.T) {
 	box := newUpdateBox(t, "npm:@ygncode/pi-web@beta")
 	update := box.prepare(t)
 	update.atStep = func(step string) error {
-		if step == "moved" {
+		if step == "package" {
 			return os.RemoveAll(packageFolder(filepath.Join(box.agent, "npm")))
 		}
 		return nil
@@ -694,6 +694,11 @@ func TestWhenTheMovedPackageVanishesTheOldOneIsKept(t *testing.T) {
 	}
 	if got := packageVersion(filepath.Join(kept[0], "packages")); got != "1.2.2" {
 		t.Errorf("the kept package is %q", got)
+	}
+	// The next start does not touch what a person has to look at.
+	finishInterruptedExchange()
+	if again := box.recoveries(t); !slices.Equal(again, kept) {
+		t.Errorf("kept are %v", again)
 	}
 }
 

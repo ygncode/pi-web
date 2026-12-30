@@ -278,7 +278,28 @@ Then `exchange()` puts it in place. **npm does not run in pi's folder: the check
 - **An entry with a version or range in pi's settings is refused,** before anything is downloaded; the message names `/pi-web update`. The lock does not help there: pi reads its settings, gives the lock back, and looks at the packages later. A pi that read the old version before the swap would install it again after it. `@beta`, `@latest` and no version are fine.
 - A computer that had only the program, as the website's setup command leaves it, gets the package and an entry with `@beta`.
 
-**Limits.** npm knows nothing of pi's lock: an `npm install` or `pi install` that runs in pi's folder during these milliseconds can still mix with it. A computer that goes off then can be left half way, with the old files in the recovery folder. A file system that cannot swap folders in one step is refused before the download. The packages that pi-web's extension depends on have a SHA-512 but no proof of where they were built. A takeover of the GitHub repository or its workflow is not noticed.
+**A record comes first.** Before the first change, `exchange.json` in the recovery folder names every file with its old copy and the sum of the new one (`internal/app/exchange.go`). Going back only looks at what is there, so it does not matter where an exchange stopped. The program is exchanged last. If the computer or pi-web stops in between, the next start finds the folder (`finishInterruptedExchange`): with the old program it goes back, with the new one it makes the update final. Folders that a person has to look at have a file `kept` and are left alone.
+
+#### Watched updates
+
+An update of this pi-web through `/api/machines/update`, so from Settings → Machines or `pi-web-ctl server update`, also comes back when the new version does not start (`internal/app/watch.go`). `/api/update` and `/api/restart` alone do not, and neither does an update that another pi-web runs with them.
+
+```
+pi-web ── prepares, checks
+  ├── starts the watcher: the old program, as `pi-web update-watch FOLDER`
+  ├── exchanges, looks once more what runs, asks the watcher for the restart
+watcher ── restarts the service, waits up to 2 minutes
+  ├── the new version answers: deletes the old files
+  └── it does not: notes it, puts the old version back, restarts the service
+```
+
+- The watcher runs before anything is exchanged. If it cannot start, nothing is changed. If pi-web ends before it asked for the restart, the watcher goes back and starts it again.
+- systemd ends every process of a service with it, so on Linux the watcher is a unit of its own, `pi-web-update-watch`, from `systemd-run --user`. On macOS it is a detached process.
+- "Answers" means: the main process of the service is a new one, holds the state file, which has the new version, and answers on its port. An answer on the port alone could come from another program.
+- `update-refused.json` lists the versions that did not start. The next start reads it, and the update's result is `rolled_back`.
+- Without a service, on Windows, and with an `npmCommand` of the user's own, updates are not watched, as before.
+
+**Limits.** npm knows nothing of pi's lock: an `npm install` or `pi install` that runs in pi's folder during these milliseconds can still mix with it. If the computer goes off in the 2 minutes after the restart, nobody watches any more. **A new version must be able to go back:** what it writes to the database has to stay readable for the version before. A file system that cannot swap folders in one step is refused before the download. The packages that pi-web's extension depends on have a SHA-512 but no proof of where they were built. A takeover of the GitHub repository or its workflow is not noticed.
 
 Both updates respect `npm install-scripts deny`. `/api/update` (`runInstall` in `internal/app/update.go`) also refuses when this process does not run from the place the installer writes to: a standalone install would stay old. The extension leaves source builds and standalone installs alone.
 

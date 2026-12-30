@@ -62,6 +62,12 @@ type Deps struct {
 	// RunInstall installs the latest pi-web package (e.g. `pi install ...`).
 	// Optional; when nil /api/update responds 503.
 	RunInstall func(ctx context.Context) error
+	// InstallWatched installs an update of this pi-web and restarts into it. The old
+	// version comes back when the new one does not answer. agreed is asked right
+	// before the restart. It returns nil only when this process is about to end.
+	InstallWatched func(ctx context.Context, agreed func() error) error
+	// CanInstallWatched is false where that does not work.
+	CanInstallWatched func() bool
 	// RunRestart restarts the pi-web service (detached) so the new binary
 	// takes over. Optional; when nil /api/restart responds 503.
 	RunRestart func() error
@@ -125,6 +131,8 @@ type Server struct {
 	piReady               atomic.Bool // last answer of hasUsableModel
 	updater               *updater.Checker
 	runInstall            func(ctx context.Context) error
+	installWatched        func(ctx context.Context, agreed func() error) error
+	canInstallWatched     func() bool
 	runRestart            func() error
 	canRestart            func() (bool, error)
 	updateMu              sync.Mutex // serializes installs
@@ -225,6 +233,8 @@ func New(deps Deps) (*Server, error) {
 		tailscaleDNS:          deps.TailscaleDNS,
 		updater:               deps.Updater,
 		runInstall:            deps.RunInstall,
+		installWatched:        deps.InstallWatched,
+		canInstallWatched:     deps.CanInstallWatched,
 		runRestart:            deps.RunRestart,
 		canRestart:            deps.CanRestart,
 		machineUpdate:         machineUpdateState{returnLimit: defaultMachineReturnLimit, returnPoll: defaultMachineReturnPoll},

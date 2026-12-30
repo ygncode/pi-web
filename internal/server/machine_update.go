@@ -50,6 +50,7 @@ const (
 	resultNotRestarted    = "not_restarted"
 	resultNoReturn        = "no_return"
 	resultOldVersion      = "old_version"
+	resultRolledBack      = "rolled_back" // the new version did not start, the old one is back
 	resultInterrupted     = "interrupted"
 	resultNotStarted      = "not_started"
 )
@@ -190,13 +191,13 @@ func (s *Server) ResumeMachineUpdate() {
 	if s.updater != nil {
 		current = s.updater.Info().Current
 	}
-	s.machineUpdate.resume(current, s.now())
+	s.machineUpdate.resume(current, s.now(), s.wasRefusedSince)
 }
 
 // resume loads the last run. One that was still going ended with the previous
 // process: either this pi-web restarted to finish its own update, or something
 // else stopped it.
-func (u *machineUpdateState) resume(currentVersion string, now time.Time) {
+func (u *machineUpdateState) resume(currentVersion string, now time.Time, wasRefusedSince func(string, time.Time) bool) {
 	u.mu.Lock()
 	defer u.mu.Unlock()
 	data, err := os.ReadFile(u.path)
@@ -209,6 +210,14 @@ func (u *machineUpdateState) resume(currentVersion string, now time.Time) {
 	}
 	u.run = &run
 	if !run.FinishedAt.IsZero() {
+		// The new version can have written that it runs, and then not have answered.
+		for i := range run.Machines {
+			status := &run.Machines[i]
+			if status.ID == "" && status.Result == resultUpdated && updater.Newer(status.To, currentVersion) && wasRefusedSince(status.To, run.StartedAt) {
+				status.Version, status.Result = currentVersion, resultRolledBack
+				_ = u.saveLocked()
+			}
+		}
 		return
 	}
 	for i := range run.Machines {
@@ -223,6 +232,9 @@ func (u *machineUpdateState) resume(currentVersion string, now time.Time) {
 			status.Result = resultUpdated
 			if updater.Newer(status.To, currentVersion) {
 				status.Result = resultOldVersion
+				if wasRefusedSince(status.To, run.StartedAt) {
+					status.Result = resultRolledBack
+				}
 			}
 		default:
 			status.Result = resultInterrupted
@@ -578,6 +590,10 @@ func (s *Server) updateMachine(ctx context.Context, status *machineUpdateStatus,
 
 	status.State = updateInstalling
 	_ = save()
+	if isThis && s.installWatched != nil && s.canInstallWatched() && release.CanRestart != nil && *release.CanRestart {
+		s.updateThisWatched(ctx, status, save)
+		return
+	}
 	if err := target.Install(ctx); err != nil {
 		if fail(err, resultInstallFailed); status.Result == resultOffline {
 			status.Result = resultConnectionLost
@@ -618,6 +634,34 @@ func (s *Server) updateMachine(ctx context.Context, status *machineUpdateStatus,
 		return
 	}
 	status.Result, status.Version = s.awaitMachine(ctx, target, process, status.To)
+}
+
+// updateThisWatched leaves status.Result empty when this pi-web is about to end.
+func (s *Server) updateThisWatched(ctx context.Context, status *machineUpdateStatus, save func() error) {
+	s.updateMu.Lock()
+	defer s.updateMu.Unlock()
+	refused := resultInstallFailed
+	err := s.installWatched(ctx, func() error {
+		// The install can take minutes, so look again at what the restart stops.
+		process, err := thisPiWeb{s}.Process(ctx)
+		if err != nil {
+			return err
+		}
+		if refused = unconfirmed(process, status); refused != "" {
+			return errors.New("something started during the update")
+		}
+		refused = resultNotRestarted
+		status.State = updateRestarting
+		// Without the record nobody could tell how the update went.
+		return save()
+	})
+	if err == nil {
+		return
+	}
+	status.Result = refused
+	if refused == resultInstallFailed || refused == resultNotRestarted {
+		status.Error = err.Error()
+	}
 }
 
 // unconfirmed names what a restart would stop although the user did not agree to

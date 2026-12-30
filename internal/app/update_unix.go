@@ -12,3 +12,5 @@ import (
 func detachSession(cmd *exec.Cmd) {
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
 }
+
+func processAlive(pid int) bool { return syscall.Kill(pid, 0) == nil }

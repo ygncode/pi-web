@@ -1203,6 +1203,8 @@ export default {
     'pi-web did not come back after the restart. Start it on that machine.',
   'machines.updateResult.old_version':
     'pi-web restarted, but still runs {current}. Another copy of pi-web may be installed there.',
+  'machines.updateResult.rolled_back':
+    '{version} did not start, so the version from before is back.',
   'machines.updateResult.interrupted':
     'The update was interrupted because this pi-web stopped. Check for updates to see the version there.',
   'machines.updateResult.not_started': 'Not updated, because an earlier machine failed.',
