@@ -343,7 +343,6 @@ export default {
   'terminal.restore': '縮小',
   'terminal.resize': 'ターミナルのサイズを変更',
   'terminal.addToChat': 'チャットに追加',
-  'terminal.selectFirst': '先にターミナル内のテキストを選択してください',
   'terminal.selectHint': '単語を長押しするとテキストを選択できます。',
   'terminal.copy': 'コピー',
   'terminal.paste': '貼り付け',
@@ -821,6 +820,20 @@ export default {
   'previews.close': '閉じる',
   'previews.closeNamed': '{name} を閉じる',
   'previews.closeAll': 'すべて閉じる',
+  'previews.choose': 'アプリ',
+  'previews.another': '別のアプリ…',
+  'previews.reload': '再読み込み',
+  'previews.newTab': '新しいタブで開く',
+  'previews.loading': '{name} を開いています…',
+  'previews.emptyTitle': '実行中のアプリをここに表示',
+  'previews.stoppedTitle': '{name} は実行されていません',
+  'previews.stoppedText':
+    'ポート {port} から応答がありません。アプリが起動すると、すぐにここに再び表示されます。',
+  'previews.ask': 'pi に起動を依頼',
+  'previews.askText': 'ポート {port} でアプリを起動してください。',
+  'previews.end': 'プレビューを閉じる',
+  'previews.grabbing': '{name} がキーボード入力を奪い続けたため、表示を停止しました。',
+  'previews.showAgain': '再表示',
   'previews.errorOff': 'プレビューはオフになっています。',
   'previews.errorBadPort': '1 から 65535 までのポートを入力してください。',
   'previews.errorOwnPort':
@@ -1043,6 +1056,28 @@ export default {
 
   // ── Machines ──
   'machines.title': 'マシン',
+  'service.intro':
+    'このウェブサイトに接続された、あなた自身のコンピューターです。それぞれで pi と pi-web が動作し、接続はコンピューター側から開始します。ポートの開放も Tailscale も不要です。',
+  'service.securityNote':
+    'ここであなたのアカウントを使える人は誰でも、これらのコンピューターでコマンドを実行できます。表示される内容はこのウェブサイトを経由しますが、一切保存されません。',
+  'service.emptyTitle': 'マシンはまだありません',
+  'service.empty':
+    'マシンを追加しましょう。追加したいマシンでコマンドを 1 つ実行すると、ここに表示されます。',
+  'service.runThis': 'マシンでこれを実行してください',
+  'service.runThisHint':
+    'そのマシンのターミナルで、通常のユーザーとして実行してください。コードは 1 回限り、10 分間有効です。',
+  'service.copy': 'コピー',
+  'service.copied': 'コピーしました',
+  'service.waiting': 'マシンの接続を待っています…',
+  'service.readScript': '先にスクリプトを確認する',
+  'service.rename': '{name} の名前を変更',
+  'service.limitReached':
+    'このアカウントは今月の稼働時間を使い切りました。回答は逐次表示されず、完了した時点で表示されます。送信、閲覧、停止は引き続き利用できます。',
+  'service.pagesFull':
+    'このマシンを開いているタブまたはデバイスが多すぎます。このページの更新は停止しました。ここで使うには再読み込みしてください。',
+  'service.confirmRemove': '{name} を削除しますか？',
+  'service.confirmRemoveMessage':
+    'マシンは直ちに切断され、キーは無効になります。セッションはマシンに残ります。ここで再び使うには、もう一度追加してください。',
   'machines.intro':
     '他のマシン上の pi セッションをここから利用できます。各マシンには pi と pi-web が必要で、同じ tailnet に接続している必要があります。',
   'machines.securityNote':

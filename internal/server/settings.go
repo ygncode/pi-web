@@ -7,6 +7,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"pi-web/internal/auth"
 )
 
 // handleSettingsPage renders the global /settings page through the SPA shell.
@@ -264,6 +266,12 @@ func (s *Server) handleSaveSettings(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// It would end the terminals that are open on this computer.
+	if _, ok := body.Settings[settingTerminalEnabled]; ok && auth.FromRemoteLine(r.Context()) {
+		writeJSONError(w, http.StatusForbidden, "the terminal setting can be changed only on this computer")
+		return
+	}
+
 	// Without a DB, writes are a no-op but still report success so the
 	// write-through cache (localStorage) keeps working read-only.
 	if s.db == nil {
@@ -305,3 +313,30 @@ func (s *Server) notifySettingsChanged(settings map[string]string) {
 		s.broadcast(globalSessID, msg)
 	}
 }
+
+// machineSettingKeys are the settings each machine keeps for itself, as
+// web/src/shared/settings-store.js lists them. The rest belong to the hub.
+var machineSettingKeys = map[string]bool{
+	settingAutoTitleEnabled:    true,
+	settingAutoTitleMode:       true,
+	settingAutoTitleModel:      true,
+	settingDiffExplainModel:    true,
+	settingTerminalLiveEnabled: true,
+	settingShowBtwInIndex:      true,
+}
+
+// HubSettingDefaults returns the settings a hub keeps for all machines, with
+// their defaults, for the piremotecontrol website, which keeps them per account.
+func HubSettingDefaults() map[string]string {
+	out := map[string]string{}
+	for key, value := range settingDefaults {
+		if !machineSettingKeys[key] {
+			out[key] = value
+		}
+	}
+	return out
+}
+
+// FontStack is the CSS font-family stack a stored font setting stands for.
+// Raw family names are sanitised, so the result is safe inside a <style>.
+func FontStack(value string) string { return resolveFontStack(value) }

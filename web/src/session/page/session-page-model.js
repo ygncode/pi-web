@@ -31,7 +31,6 @@ export function createLiveSessionRuntime({
       sessionModel.currentLeafId = leaf;
       sessionModel.currentTargetId = target;
     },
-    onJump: () => sessionRuntime.followScroll?.leaveBottom(),
     findHiddenEntry: (entryId, { openSteps }) => {
       const { activity } = sessionRuntime;
       return openSteps ? activity?.reveal(entryId) : activity?.lineOf(entryId);

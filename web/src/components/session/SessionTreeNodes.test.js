@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import SessionTreeNodes from './SessionTreeNodes.svelte';
@@ -40,6 +40,67 @@ function mount(extra = {}) {
   const utils = render(SessionTreeNodes, { props: { model } });
   return { model, ...utils };
 }
+
+describe('a long outline', () => {
+  afterEach(() => vi.useRealTimers());
+
+  const COUNT = 1000;
+  const long = Array.from({ length: COUNT }, (_, i) => ({
+    id: `m${i}`,
+    parentId: i ? `m${i - 1}` : null,
+    timestamp: new Date(1_767_225_600_000 + i * 1000).toISOString(),
+    type: 'message',
+    message: { role: 'user', content: `text ${i}` },
+  }));
+  const longModel = (extra) =>
+    new SessionDataModel({ entries: long, header: {}, leafId: `m${COUNT - 1}`, ...extra });
+  const shownIds = (container) =>
+    [...container.querySelectorAll('.tree-node')].map((node) => node.dataset.id);
+  const allIds = long.map(({ id }) => id);
+
+  it.each([
+    ['the newest message', {}, `m${COUNT - 1}`],
+    ['a linked message', { urlTargetId: 'm400' }, 'm400'],
+    ['the first message', { urlTargetId: 'm0' }, 'm0'],
+  ])('is built around %s first, then completely', async (_name, extra, active) => {
+    vi.useFakeTimers();
+    const { container } = render(SessionTreeNodes, { props: { model: longModel(extra) } });
+    const first = shownIds(container);
+    expect(first).toContain(active);
+    expect(first.length).toBeLessThanOrEqual(150);
+
+    await vi.runAllTimersAsync();
+    expect(shownIds(container)).toEqual(allIds);
+  });
+
+  it('is built only when it is shown, and stays then', async () => {
+    vi.useFakeTimers();
+    const model = longModel();
+    const { container, rerender } = render(SessionTreeNodes, { props: { model, shown: false } });
+    await vi.runAllTimersAsync();
+    expect(shownIds(container)).toEqual([]);
+    expect(container.querySelector('#tree-status').textContent).toBe(`${COUNT} / ${COUNT} entries`);
+    await rerender({ model, shown: true });
+    await vi.runAllTimersAsync();
+    await rerender({ model, shown: false });
+    expect(shownIds(container)).toEqual(allIds);
+  });
+
+  it('is complete when messages arrive or a search changes it while it is built', async () => {
+    vi.useFakeTimers();
+    const model = longModel();
+    const { container } = render(SessionTreeNodes, { props: { model } });
+    await vi.advanceTimersToNextTimerAsync();
+    model.reconcile([...long, { ...long[1], id: 'new', parentId: `m${COUNT - 1}` }]);
+    await vi.advanceTimersToNextTimerAsync();
+    model.searchQuery = 'text 1';
+    await vi.runAllTimersAsync();
+    expect(shownIds(container)).toEqual(model.filteredNodes.map(({ node }) => node.entry.id));
+    model.searchQuery = '';
+    await vi.runAllTimersAsync();
+    expect(shownIds(container)).toEqual([...allIds, 'new']);
+  });
+});
 
 describe('SessionTreeNodes', () => {
   it('renders one .tree-node per visible node with the active path marked', () => {

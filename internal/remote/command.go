@@ -1,0 +1,266 @@
+package remote
+
+import (
+	"bufio"
+	"bytes"
+	"cmp"
+	"context"
+	"encoding/json"
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"net/http"
+	"os"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"strings"
+	"time"
+)
+
+const commandUsage = `Usage:
+  pi-web remote connect --code-stdin [--url URL]  connect with a one-time code read from standard input
+  pi-web remote connect --key-stdin [--url URL]   connect with a key read from standard input
+  pi-web remote connect --code CODE [--url URL]   as --code-stdin, but other users can see the code while it runs
+  pi-web remote disconnect                        forget the website on this machine
+  pi-web remote status                            show which website may use this machine
+
+  --agent-dir FOLDER   the pi-web that uses this folder, for all three. Needed only when
+                       PI_CODING_AGENT_DIR differs between your shell and ~/.config/pi-web/env
+
+A connected website can use chat, shell commands, schedules and files on this
+computer, with your rights. It is not a sandbox.
+
+The running pi-web notices the change within a few seconds; no restart is needed.
+`
+
+// connectNotice is printed before anything is sent to the website.
+const connectNotice = `Once connected, %s can use pi on this computer: chat, shell commands,
+schedules and files, all with the rights of your user. This is not a sandbox: whoever
+can use your account there can do the same.
+To stop it: pi-web remote disconnect
+
+`
+
+const disconnectNotice = `Disconnected here. The website still lists this machine until you remove it there, in Settings → Machines.
+What was started from the website goes on: answers of pi, shell commands and schedules. Stop them in pi-web.
+`
+
+// AgentDirs are the agent dirs in which a pi-web of this user may keep its key.
+type AgentDirs struct {
+	Shell   string // PI_CODING_AGENT_DIR of the shell, empty when it is not set
+	Service string // the same of the env file, which a pi-web service reads
+	Default string
+}
+
+// all returns each folder once.
+func (d AgentDirs) all() []string {
+	var dirs []string
+	for _, dir := range []string{d.Shell, d.Service, d.Default} {
+		if dir != "" && !slices.ContainsFunc(dirs, func(known string) bool { return sameDir(known, dir) }) {
+			dirs = append(dirs, dir)
+		}
+	}
+	return dirs
+}
+
+func sameDir(a, b string) bool {
+	infoA, errA := os.Stat(a)
+	infoB, errB := os.Stat(b)
+	return filepath.Clean(a) == filepath.Clean(b) || errA == nil && errB == nil && os.SameFile(infoA, infoB)
+}
+
+// withKey returns the folders that have a remote.json, also one that cannot be used.
+func (d AgentDirs) withKey() []string {
+	return slices.DeleteFunc(d.all(), func(dir string) bool {
+		_, err := os.Lstat(ConfigPath(dir))
+		return errors.Is(err, os.ErrNotExist)
+	})
+}
+
+func list(dirs []string) string { return "  " + strings.Join(dirs, "\n  ") + "\n" }
+
+// Command runs `pi-web remote …` and returns the exit code.
+func Command(args []string, dirs AgentDirs, stdin io.Reader, stdout, stderr io.Writer) int {
+	if len(args) == 0 {
+		fmt.Fprint(stderr, commandUsage)
+		return 2
+	}
+	flags := flag.NewFlagSet(args[0], flag.ContinueOnError)
+	flags.SetOutput(stderr)
+	flags.Func("agent-dir", "the agent folder of the pi-web that is meant", func(dir string) error {
+		if info, err := os.Stat(dir); err != nil || !info.IsDir() {
+			return errors.New("there is no such folder")
+		}
+		dir, err := filepath.Abs(dir)
+		dirs = AgentDirs{Shell: dir}
+		return err
+	})
+	switch args[0] {
+	case "connect":
+		return connectCommand(flags, args[1:], &dirs, stdin, stdout, stderr)
+	case "disconnect":
+		if flags.Parse(args[1:]) != nil {
+			return 2
+		}
+		return disconnectCommand(dirs, stdout, stderr)
+	case "status":
+		if flags.Parse(args[1:]) != nil {
+			return 2
+		}
+		return statusCommand(dirs, stdout, stderr)
+	case "-h", "--help", "help":
+		fmt.Fprint(stdout, commandUsage)
+		return 0
+	}
+	fmt.Fprint(stderr, commandUsage)
+	return 2
+}
+
+func disconnectCommand(dirs AgentDirs, stdout, stderr io.Writer) int {
+	found := dirs.withKey()
+	switch len(found) {
+	case 0:
+		fmt.Fprintf(stderr, "Nothing was disconnected: there is no key for a website in\n%s"+
+			"If pi-web uses another folder, add --agent-dir FOLDER.\n", list(dirs.all()))
+		return 1
+	case 1:
+	default:
+		fmt.Fprintf(stderr, "Nothing was disconnected: there is a key in each of these folders\n%s"+
+			"Say which one with --agent-dir FOLDER, or run it once for each.\n", list(found))
+		return 1
+	}
+	path := ConfigPath(found[0])
+	if err := os.Remove(path); err != nil {
+		fmt.Fprintf(stderr, "Nothing was disconnected: %v\n", err)
+		return 1
+	}
+	fmt.Fprintf(stdout, "Removed %s.\n%s", path, disconnectNotice)
+	return 0
+}
+
+func statusCommand(dirs AgentDirs, stdout, stderr io.Writer) int {
+	found := dirs.withKey()
+	if len(found) == 0 {
+		fmt.Fprintf(stdout, "Not connected. There is no key for a website in\n%s", list(dirs.all()))
+		return 0
+	}
+	exit := 0
+	for _, dir := range found {
+		config, err := LoadConfig(ConfigPath(dir))
+		if err != nil {
+			fmt.Fprintf(stderr, "%s: %v\n", ConfigPath(dir), err)
+			exit = 1
+			continue
+		}
+		fmt.Fprintf(stdout, "This machine is set up for %s as machine %s. The pi-web that uses %s keeps the connection open while it runs.\n",
+			config.URL, config.MachineID, dir)
+	}
+	return exit
+}
+
+func connectCommand(flags *flag.FlagSet, args []string, dirs *AgentDirs, stdin io.Reader, stdout, stderr io.Writer) int {
+	code := flags.String("code", "", "the one-time code shown on the website")
+	keyStdin := flags.Bool("key-stdin", false, "read the machine key from standard input")
+	// Not in the process list, where other users of the computer could read it.
+	codeStdin := flags.Bool("code-stdin", false, "read the one-time code from standard input")
+	website := flags.String("url", DefaultURL, "the website")
+	if err := flags.Parse(args); err != nil {
+		return 2
+	}
+	base, err := websiteURL(*website)
+	if err != nil {
+		fmt.Fprintln(stderr, err)
+		return 2
+	}
+	if dirs.Shell != "" && dirs.Service != "" && !sameDir(dirs.Shell, dirs.Service) {
+		fmt.Fprintf(stderr, "Not connected, and the code was not used. Two agent folders are set:\n"+
+			"  %s (PI_CODING_AGENT_DIR in this shell)\n  %s (in ~/.config/pi-web/env, for the pi-web service)\n"+
+			"Say which pi-web to connect with --agent-dir FOLDER.\n", dirs.Shell, dirs.Service)
+		return 1
+	}
+	agentDir := cmp.Or(dirs.Shell, dirs.Service, dirs.Default)
+	path := ConfigPath(agentDir)
+	fmt.Fprintf(stdout, connectNotice, base)
+	if *codeStdin {
+		if file, ok := stdin.(*os.File); ok {
+			if info, err := file.Stat(); err == nil && info.Mode()&os.ModeCharDevice != 0 {
+				fmt.Fprint(stdout, "Code from the website: ")
+			}
+		}
+		line, _ := bufio.NewReader(stdin).ReadString('\n')
+		*code = strings.TrimSpace(line)
+		if *code == "" {
+			fmt.Fprintln(stderr, "no code on standard input")
+			return 2
+		}
+	}
+	var config Config
+	switch {
+	case *keyStdin:
+		line, _ := bufio.NewReader(stdin).ReadString('\n')
+		key := strings.TrimSpace(line)
+		id, _, _ := strings.Cut(strings.TrimPrefix(key, "prc_"), "_")
+		config = Config{URL: base.String(), MachineID: id, Key: key}
+	case *code != "":
+		config, err = register(base.String(), *code)
+		if err != nil {
+			fmt.Fprintln(stderr, err)
+			return 1
+		}
+	default:
+		fmt.Fprint(stderr, commandUsage)
+		return 2
+	}
+	if err := SaveConfig(path, config); err != nil {
+		fmt.Fprintln(stderr, err)
+		return 1
+	}
+	// Some file systems have no private files. pi-web would not use this one.
+	if _, err := LoadConfig(path); err != nil {
+		fmt.Fprintln(stderr, err)
+		return 1
+	}
+	fmt.Fprintf(stdout, "Connected to %s. The machine appears there within a few seconds while the pi-web that uses %s runs.\n", config.URL, agentDir)
+	for _, dir := range dirs.withKey() {
+		if !sameDir(dir, agentDir) {
+			fmt.Fprintf(stdout, "There is another key in %s: a pi-web that uses that folder connects with it.\n", ConfigPath(dir))
+		}
+	}
+	return 0
+}
+
+// register trades a one-time code for this machine's id and key.
+func register(website, code string) (Config, error) {
+	hostname, _ := os.Hostname()
+	body, _ := json.Marshal(map[string]string{
+		"code": strings.TrimSpace(code), "hostname": hostname, "os": runtime.GOOS,
+	})
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, website+"/line/register", bytes.NewReader(body))
+	if err != nil {
+		return Config{}, err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	client := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	res, err := client.Do(req)
+	if err != nil {
+		return Config{}, fmt.Errorf("could not reach %s", website)
+	}
+	defer res.Body.Close()
+	var answer struct {
+		MachineID string `json:"machineId"`
+		Key       string `json:"key"`
+		Error     string `json:"error"`
+	}
+	_ = json.NewDecoder(io.LimitReader(res.Body, 64<<10)).Decode(&answer)
+	if res.StatusCode != http.StatusOK {
+		if answer.Error != "" {
+			return Config{}, errors.New(answer.Error)
+		}
+		return Config{}, fmt.Errorf("the website answered %d", res.StatusCode)
+	}
+	return Config{URL: website, MachineID: answer.MachineID, Key: answer.Key}, nil
+}

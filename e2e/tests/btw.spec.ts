@@ -1,8 +1,10 @@
+import type { Page, Route, TestInfo } from "@playwright/test";
 import { test, expect, collapseScratchpad, isMobileLayout } from "../lib/test";
 import {
   buildSession,
   realWorkingDir,
   uniqueSessionName,
+  writeIdleSession,
   writeSession,
 } from "../lib/sessions";
 
@@ -77,5 +79,68 @@ test.describe("btw floating scratch-chat (stubbed pi)", () => {
     // btw session file lands in a per-cwd subdir the e2e fsnotify watcher races,
     // so we assert the deterministic optimistic + running render here.
     await expect(win.locator(".pi-btw-msg.working")).toBeVisible();
+  });
+});
+
+test.describe("btw window whose live connection announces nothing", () => {
+  // On WebKit the service worker hides requests from page.route().
+  test.use({ serviceWorkers: "block" });
+
+  /** `handle` gets the requests for the event stream of the btw chat, not of its page. */
+  async function openWindow(page: Page, sessionsDir: string, testInfo: TestInfo, handle?: (route: Route) => unknown) {
+    const id = writeIdleSession(
+      sessionsDir,
+      uniqueSessionName(testInfo, "btw"),
+      buildSession({ cwd: realWorkingDir() }).entries,
+    );
+    const isBtwStream = ({ pathname, searchParams }: URL) =>
+      pathname === "/events" && !["__all__", id].includes(searchParams.get("id")!);
+    if (handle) await page.route(isBtwStream, handle);
+    await collapseScratchpad(page);
+    await page.goto(`/session?id=${encodeURIComponent(id)}`);
+    test.skip(await isMobileLayout(page), "the btw window is made for desktop layouts");
+    await page.locator("#pi-btw-button").click();
+  }
+
+  async function ask(page: Page, text: string) {
+    await page.locator("#pi-btw-input").fill(text);
+    await page.locator("#pi-btw-send").click();
+  }
+
+  const reply = (page: Page, text: string) =>
+    page.locator(".pi-btw-window").getByText(`Stub reply: ${text}`);
+
+  test("shows a reply that came before the connection opened", async ({ page, sessionsDir }, testInfo) => {
+    let letOpen = () => {};
+    const mayOpen = new Promise<void>((resolve) => (letOpen = resolve));
+    await openWindow(page, sessionsDir, testInfo, async (route) => {
+      await mayOpen;
+      await route.continue();
+    });
+    const session = page.waitForResponse((r) => r.url().includes("/api/btw/new"));
+    await ask(page, "early");
+    const { id } = await (await session).json();
+    await expect
+      .poll(async () => (await page.request.get(`/api/session?id=${id}`)).text())
+      .toContain("Stub reply: early");
+    letOpen();
+    await expect(reply(page, "early")).toBeVisible();
+  });
+
+  test("shows a reply without any connection", async ({ page, sessionsDir }, testInfo) => {
+    await openWindow(page, sessionsDir, testInfo, () => {});
+    await ask(page, "unannounced");
+    await expect(reply(page, "unannounced")).toBeVisible({ timeout: 15000 });
+  });
+
+  test("shows a reply after the window was closed and opened again", async ({ page, sessionsDir }, testInfo) => {
+    await openWindow(page, sessionsDir, testInfo);
+    await ask(page, "one");
+    await expect(reply(page, "one")).toBeVisible();
+    await page.locator(".pi-btw-close").click();
+    await page.locator("#pi-btw-button").click();
+    await expect(page.locator("#pi-btw-send")).not.toHaveClass(/cancel/);
+    await ask(page, "two");
+    await expect(reply(page, "two")).toBeVisible();
   });
 });

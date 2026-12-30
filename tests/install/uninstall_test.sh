@@ -42,6 +42,24 @@ run() {
     bash "$REPO_ROOT/uninstall.sh" > "$work/out.log" 2>&1 || fail "uninstall.sh exited non-zero"
 }
 
+# Runs program $1 under the name $2, as a pi-web with state file $3.
+start() {
+  # Bash and not sleep, which can be one program for many commands that goes by its name.
+  cp "$BASH" "$1"
+  chmod +x "$1"
+  [[ -p "$work/wait" ]] || mkfifo "$work/wait"
+  bash -c 'exec -a "$0" "$1" -c "read -r -t 30 _ <> \"\$0\"" "$2"' "$2" "$1" "$work/wait" &
+  started=$!
+  printf '{\n  "pid": %s\n}\n' "$started" > "$3"
+  local tries
+  for tries in {1..100}; do
+    [[ "$(readlink "/proc/$started/exe" 2>/dev/null)" != "$1" ]] || return 0
+    /bin/sleep 0.05
+  done
+  [[ ! -d /proc/self ]] || fail "$1 did not start"
+}
+end() { kill "$started" || fail "the pi-web of the test ended early"; wait "$started" 2>/dev/null || true; }
+
 called() { grep -q "$1" "$work/calls.log"; }
 
 for os in Linux Darwin; do
@@ -70,6 +88,64 @@ for os in Linux Darwin; do
   setup "$package_binary"
   run
   [[ ! -e "$package_binary" && ! -e "$service" ]] || fail "[$os] by hand: pi-web is still there"
+
+  kept() { [[ -e "$1" ]] && grep -qF "Kept a key for the piremotecontrol website, because another pi-web may use it: $1." "$work/out.log" && grep -qF "To remove it: rm $(printf '%q' "$1")" "$work/out.log"; }
+
+  # The website's key goes, in the folder this pi-web used; sessions stay.
+  for where in default "env file" environment; do
+    setup "$package_binary"
+    agent="$home/.pi/agent" extra=()
+    case "$where" in
+      "env file") agent="$work/other agent"; printf 'PATH=/bin\nPI_CODING_AGENT_DIR="%s"\n' "$agent" > "$home/.config/pi-web/env" ;;
+      environment) agent="$work/other agent"; extra=("PI_CODING_AGENT_DIR=$agent") ;;
+    esac
+    mkdir -p "$agent/pi-web" "$agent/sessions"
+    touch "$agent/pi-web/remote.json" "$agent/sessions/kept.jsonl"
+    # A pi-web of ours that is still stopping.
+    start "$package_binary" pi-web "$agent/pi-web/pi-web-state.json"
+    run "${extra[@]}"
+    end
+    [[ ! -e "$agent/pi-web/remote.json" ]] || fail "[$os, $where] the website's key is still there"
+    [[ -e "$agent/sessions/kept.jsonl" ]] || fail "[$os, $where] removed a session"
+    grep -q "still lists this computer" "$work/out.log" || fail "[$os, $where] does not say what the website keeps"
+  done
+
+  # Another pi-web that runs keeps its key, however it was started.
+  for where in service development; do
+    for command in "$standalone_binary" pi-web; do
+      setup "$package_binary"
+      touch "$home/.pi/agent/pi-web/remote.json"
+      [[ "$where" == service ]] && file="$state" || file="${state/state.json/state-dev.json}"
+      start "$standalone_binary" "$command" "$file"
+      run npm_package_name=@ygncode/pi-web
+      end
+      kept "$home/.pi/agent/pi-web/remote.json" || fail "[$os, $where, $command] the other pi-web's key is not kept and named"
+    done
+  done
+
+  # Another pi-web that does not run at the moment: by its service, and without any service.
+  for where in "its service" "no service"; do
+    setup "$standalone_binary"
+    touch "$standalone_binary" "$home/.pi/agent/pi-web/remote.json"
+    [[ "$where" == "its service" ]] || rm "$service"
+    run npm_package_name=@ygncode/pi-web
+    kept "$home/.pi/agent/pi-web/remote.json" || fail "[$os, $where] the other pi-web's key is not kept and named"
+  done
+
+  # A key from before the env file named another folder: nobody knows who uses it.
+  setup "$package_binary"
+  agent="$work/other agent"
+  mkdir -p "$agent/pi-web"
+  touch "$agent/pi-web/remote.json" "$home/.pi/agent/pi-web/remote.json"
+  printf 'PI_CODING_AGENT_DIR=%s\n' "$agent" > "$home/.config/pi-web/env"
+  run
+  [[ ! -e "$agent/pi-web/remote.json" ]] || fail "[$os] the key of the service's folder is still there"
+  kept "$home/.pi/agent/pi-web/remote.json" || fail "[$os] the key of the earlier folder is not kept and named"
+
+  # Without a key nothing is said about a website.
+  setup "$package_binary"
+  run
+  ! grep -qi "website" "$work/out.log" || fail "[$os] mentions a website that was never used"
 
   # By hand with a standalone install.
   setup "$standalone_binary"

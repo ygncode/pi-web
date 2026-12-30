@@ -85,6 +85,12 @@ session. The `__global__` sentinel parent is never reaped.
 
 ## SSE
 
+The window holds two streams while it is open: the btw's own session and the parent's
+topic. Nothing is announced for the time before a stream opens, so each opening, also
+after a lost connection, fetches the transcript and run state, or the active btw. When
+`/api/worker-status` says that a run is over, the transcript is fetched once more, so the
+reply also appears without any stream. `setupSessionLiveConnection()` reconnects them.
+
 | Event | Topic | Payload | Meaning |
 |-------|-------|---------|---------|
 | `btw-changed` | parent session id (or `__global__`) | `{"sessionId": "<id or empty>"}` | The active btw for this parent changed (created, switched, or cleared). Windows opened from that page re-sync; empty id means "no btw". |
