@@ -266,11 +266,23 @@ func (u *preparedUpdate) exchange() (err error) {
 
 	// Everything slow comes before pi's settings are locked, because pi waits only
 	// 200 ms for them. A full disk or a folder without write access is noticed here.
-	staged := u.program + ".new"
-	defer os.Remove(staged)
-	if err := copyFile(u.newProgram(), staged, 0o755); err != nil {
+	staged, err := copyBeside(u.newProgram(), u.program, 0o755)
+	if err != nil {
 		return err
 	}
+	newProgram, err := os.Lstat(staged)
+	if err != nil {
+		return errors.Join(err, os.Remove(staged))
+	}
+	defer func() {
+		// The commit swaps this path with the program. If going back failed, the old
+		// program is here, and it can be a link, which the recovery folder has not.
+		if there, statErr := os.Lstat(staged); !goneBack && statErr == nil && !os.SameFile(there, newProgram) {
+			err = fmt.Errorf("%w. The program from before is %s", err, staged)
+			return
+		}
+		_ = os.Remove(staged)
+	}()
 	// Else the file system may do it at the rename, which then takes seconds.
 	if err := syncFile(staged); err != nil {
 		return err
@@ -532,11 +544,11 @@ func writeWhole(path string, content []byte, mode os.FileMode) error {
 			mode = info.Mode().Perm()
 		}
 	}
-	staged := path + ".pi-web-new"
-	defer os.Remove(staged)
-	if err := os.WriteFile(staged, content, mode); err != nil {
+	staged, err := writeBeside(content, path, mode)
+	if err != nil {
 		return err
 	}
+	defer os.Remove(staged)
 	return os.Rename(staged, path)
 }
 
@@ -646,10 +658,32 @@ func syncFile(path string) error {
 
 // replaceFile also works while the old file is a program that runs.
 func replaceFile(from, to string, mode os.FileMode) error {
-	staged := to + ".new"
-	defer os.Remove(staged)
-	if err := copyFile(from, staged, mode); err != nil {
+	staged, err := copyBeside(from, to, mode)
+	if err != nil {
 		return err
 	}
+	defer os.Remove(staged)
 	return os.Rename(staged, to)
+}
+
+func copyBeside(from, path string, mode os.FileMode) (staged string, err error) {
+	content, err := os.ReadFile(from)
+	if err != nil {
+		return "", err
+	}
+	return writeBeside(content, path, mode)
+}
+
+// writeBeside writes a new file next to path. Its name is not used yet: what an
+// interrupted update left, such as a link, is never written through.
+func writeBeside(content []byte, path string, mode os.FileMode) (staged string, err error) {
+	file, err := os.CreateTemp(filepath.Dir(path), "."+filepath.Base(path)+".pi-web-*")
+	if err != nil {
+		return "", err
+	}
+	_, err = file.Write(content)
+	if err = errors.Join(err, file.Chmod(mode), file.Close()); err != nil {
+		return "", errors.Join(err, os.Remove(file.Name()))
+	}
+	return file.Name(), nil
 }

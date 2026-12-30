@@ -156,7 +156,7 @@ func TestCheckedUpdate(t *testing.T) {
 				t.Error("the lock file does not name the dependency")
 			}
 			for file := range after {
-				if strings.Contains(file, ".pi-web-") || strings.HasSuffix(file, "new") {
+				if strings.Contains(file, ".pi-web-") {
 					t.Errorf("%s is left over", file)
 				}
 			}
@@ -573,6 +573,66 @@ func TestALinkedProgramComesBackAsALink(t *testing.T) {
 	}
 	if got, err := os.Readlink(box.program); err != nil || got != target || programVersion(t.Context(), box.program) != "v1.2.2" {
 		t.Errorf("the program is a link to %q, %v", got, err)
+	}
+}
+
+// The recovery folder has only a copy of what a link leads to.
+func TestALinkedProgramIsKeptWhenGoingBackFails(t *testing.T) {
+	box := newUpdateBox(t, "npm:@ygncode/pi-web@beta")
+	if err := errors.Join(os.Rename(box.program, box.program+"-real"), os.Symlink("pi-web-real", box.program)); err != nil {
+		t.Fatal(err)
+	}
+	update := box.prepare(t)
+	update.atStep = func(step string) error {
+		if step != "program" {
+			return nil
+		}
+		if err := os.WriteFile(box.program, []byte("an edit"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		return errors.New("broken here")
+	}
+	err := update.exchange()
+	kept, _ := filepath.Glob(filepath.Join(filepath.Dir(box.program), ".pi-web.pi-web-*"))
+	if err == nil || len(kept) != 1 || !strings.Contains(err.Error(), kept[0]) {
+		t.Fatalf("err = %v, kept %v", err, kept)
+	}
+	if target, err := os.Readlink(kept[0]); err != nil || target != "pi-web-real" || programVersion(t.Context(), kept[0]) != "v1.2.2" {
+		t.Errorf("the kept program is a link to %q, %v", target, err)
+	}
+	if got, _ := os.ReadFile(box.program); string(got) != "an edit" {
+		t.Errorf("the edit is %q", got)
+	}
+
+	// The next update neither uses nor removes it.
+	if err := installChecked(t.Context(), box.program); err != nil {
+		t.Fatal(err)
+	}
+	if target, err := os.Readlink(kept[0]); err != nil || target != "pi-web-real" {
+		t.Errorf("after the next update: %q, %v", target, err)
+	}
+	if got := programVersion(t.Context(), box.program+"-real"); got != "v1.2.2" {
+		t.Errorf("it wrote through the link: %q", got)
+	}
+}
+
+// An update that was interrupted long ago can have left links with any name.
+func TestLeftoverLinksAreNotWrittenThrough(t *testing.T) {
+	box := newUpdateBox(t, "npm:@ygncode/pi-web@beta")
+	victim := filepath.Join(box.home, "victim")
+	if err := os.WriteFile(victim, []byte("mine"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range []string{box.program + ".new", box.program + "-ctl.new", filepath.Join(box.agent, "npm", "package.json.pi-web-new")} {
+		if err := os.Symlink(victim, path); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := installChecked(t.Context(), box.program); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := os.ReadFile(victim); string(got) != "mine" {
+		t.Errorf("wrote through a link: %q", got)
 	}
 }
 
