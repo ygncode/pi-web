@@ -242,6 +242,8 @@ The pi package holds the extension and an installer for the program (`install.sh
 | `/pi-web install` | Runs the installer. It asks first when that restarts a running pi-web |
 | `/pi-web update`, `/api/update` | Run the installer if `pi install` did not leave the program of the package's version, check it again, and fail otherwise |
 
+On macOS the installer unloads the service `com.pi-web` before it replaces the program. launchd then no longer knows it, so the installer loads it again when it ends, also after an error.
+
 **The installers check the program before they stop or replace anything** (`check_download`, `Assert-Download`). On a wrong or missing checksum they fail and the old program stays.
 
 | Installer from | Checksum from | Notices |
@@ -259,4 +261,4 @@ Both updates respect `npm install-scripts deny`. `/api/update` (`runInstall` in 
 
 `pi remove` alone removes the pi package and leaves pi-web running. It calls `npm uninstall`, and npm has no uninstall scripts since version 7. `package.json` must not get one either: npm 6 also runs it on every update. pi-web does not remove itself when the package folder is missing, because an update, a failed install and a standalone install look the same.
 
-`uninstall.sh` stops and removes the service only if it starts the binary being removed, so a second pi-web keeps running. It keeps the database, the sessions, `~/.config/pi-web/env` and the Tailscale Serve address.
+`uninstall.sh` stops and removes the service only if it starts the binary being removed, so a second pi-web keeps running. It keeps the database, the sessions, `~/.config/pi-web/env` and the Tailscale Serve address. Both scripts remove `remote.json`, the key for the [piremotecontrol website](../architecture/remote-control.md), unless another pi-web may use it; then they name it.

@@ -1055,6 +1055,28 @@ export default {
 
   // ── Machines ──
   'machines.title': 'Mesin',
+  'service.intro':
+    'Komputer Anda sendiri, terhubung ke situs web ini. Masing-masing menjalankan pi dan pi-web, dan membuka koneksinya sendiri: tanpa port terbuka, tanpa Tailscale.',
+  'service.securityNote':
+    'Siapa pun yang dapat menggunakan akun Anda di sini dapat menjalankan perintah di komputer-komputer ini. Apa yang Anda lihat melewati situs web ini, yang tidak menyimpan satu pun darinya.',
+  'service.emptyTitle': 'Belum ada mesin',
+  'service.empty':
+    'Tambahkan satu: jalankan satu perintah di mesin tersebut, lalu mesin itu akan muncul di sini.',
+  'service.runThis': 'Jalankan ini di mesin tersebut',
+  'service.runThisHint':
+    'Di terminal mesin tersebut, sebagai pengguna biasa Anda. Kode ini hanya berlaku sekali, selama 10 menit.',
+  'service.copy': 'Salin',
+  'service.copied': 'Disalin',
+  'service.waiting': 'Menunggu mesin terhubung…',
+  'service.readScript': 'Baca skripnya terlebih dahulu',
+  'service.rename': 'Ganti nama {name}',
+  'service.limitReached':
+    'Akun ini telah menghabiskan waktu sibuknya untuk bulan ini. Jawaban kini ditampilkan setelah selesai, bukan kata demi kata. Mengirim, membaca, dan menghentikan tetap berfungsi.',
+  'service.pagesFull':
+    'Mesin ini terbuka di terlalu banyak tab atau perangkat. Halaman ini berhenti diperbarui; muat ulang untuk menggunakannya di sini.',
+  'service.confirmRemove': 'Hapus {name}?',
+  'service.confirmRemoveMessage':
+    'Koneksi mesin ini langsung diputus dan kuncinya tidak berlaku lagi. Sesi-sesinya tetap ada di mesin tersebut. Untuk menggunakannya lagi di sini, tambahkan kembali.',
   'machines.intro':
     'Gunakan sesi pi di mesin Anda yang lain dari sini. Setiap mesin memerlukan pi dan pi-web, di tailnet yang sama.',
   'machines.securityNote':

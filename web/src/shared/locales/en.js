@@ -1037,6 +1037,27 @@ export default {
 
   // ── Machines ──
   'machines.title': 'Machines',
+  'service.intro':
+    'Your own computers, connected to this website. Each runs pi and pi-web, and opens the connection itself: no open port, no Tailscale.',
+  'service.securityNote':
+    'Whoever can use your account here can run commands on these computers. What you see passes through this website, which stores none of it.',
+  'service.emptyTitle': 'No machine yet',
+  'service.empty': 'Add one: you run one command on it, and it appears here.',
+  'service.runThis': 'Run this on the machine',
+  'service.runThisHint':
+    'In a terminal there, as your normal user. The code works once, for 10 minutes.',
+  'service.copy': 'Copy',
+  'service.copied': 'Copied',
+  'service.waiting': 'Waiting for the machine to connect…',
+  'service.readScript': 'Read the script first',
+  'service.rename': 'Rename {name}',
+  'service.limitReached':
+    'This account used its busy time for this month. Answers now show when they are finished, not word by word. Sending, reading and stopping keep working.',
+  'service.pagesFull':
+    'This machine is open in too many tabs or devices. This page stopped updating; reload it to use it here.',
+  'service.confirmRemove': 'Remove {name}?',
+  'service.confirmRemoveMessage':
+    'It is disconnected at once and its key stops working. Its sessions stay on it. To use it here again, add it again.',
   'machines.intro':
     'Use the pi sessions on your other machines from here. Each one needs pi and pi-web, on the same tailnet.',
   'machines.securityNote':

@@ -71,6 +71,12 @@ SHIM
   printf '#!/bin/sh\necho v0.0.0\n' > "$bindir/pi-web"
   chmod +x "$bindir/pi-web"
 
+  # An install or update without an uninstall keeps the connection to the website.
+  local key="$workdir/.pi/agent/pi-web/remote.json"
+  mkdir -p "$(dirname "$key")"
+  echo '{"key": "made-up"}' > "$key"
+  chmod 600 "$key"
+
   local env_vars=(
     "HOME=$workdir"
     "PI_WEB_INSTALL_DIR=$bindir"
@@ -87,6 +93,11 @@ SHIM
   [[ -x "$bindir/pi-web" ]] || fail "[$mode] binary missing after install"
   grep -q "$expected_tag" "$bindir/pi-web" \
     || fail "[$mode] binary not replaced with expected version $expected_tag"
+
+  if [[ "$mode" == normal ]]; then
+    grep -qF "with the key in $key" "$workdir/out.log" || fail "[$mode] does not say that this pi-web connects to the website"
+  fi
+  grep -q made-up "$key" || fail "[$mode] the website's key was changed"
 
   if [[ "$mode" == "inplace" ]]; then
     [[ ! -s "$calllog" ]] \
@@ -141,6 +152,71 @@ SHIM
   rm -rf "$workdir"
 }
 
+# launchd forgets a service that was unloaded, so kickstart and start do not
+# help: the installer has to load it again. The stub behaves like that.
+run_macos_update_case() {
+  local failing="$1" bootstrap="$2"
+  local name="macos update, ${failing:-nothing} fails, bootstrap $bootstrap"
+  local workdir shimdir plist
+  workdir="$(mktemp -d)"
+  shimdir="$workdir/shim"
+  plist="$workdir/Library/LaunchAgents/com.pi-web.plist"
+  mkdir -p "$shimdir" "$workdir/bin" "$workdir/.config/pi-web" "$(dirname "$plist")"
+  printf '#!/bin/sh\n[ "$1" = -m ] && echo arm64 || echo Darwin\n' > "$shimdir/uname"
+  printf '#!/bin/sh\nexit 0\n' > "$shimdir/pkill"
+  cat > "$shimdir/curl" <<'SHIM'
+#!/usr/bin/env bash
+program() { printf '#!/bin/sh\necho v1.2.3\n'; }
+if [[ "$*" == *api.github.com* ]]; then
+  echo "{\"name\": \"pi-web-darwin-arm64\", \"digest\": \"sha256:$(program | shasum -a 256 | cut -d' ' -f1)\"}"
+fi
+while [[ $# -gt 0 ]]; do
+  [[ "$1" == "-o" ]] && program > "$2"
+  shift
+done
+SHIM
+  cat > "$shimdir/launchctl" <<SHIM
+#!/bin/sh
+state="$workdir/loaded"
+echo "\$*" >> "$workdir/calls.log"
+case "\$1" in
+  unload|bootout) [ -f "\$state" ] && rm "\$state" ;;
+  bootstrap) [ "$bootstrap" = works ] && [ ! -f "\$state" ] && touch "\$state" ;;
+  load) touch "\$state" ;;
+  list|kickstart|start|stop) [ -f "\$state" ] ;;
+esac
+SHIM
+  if [[ -n "$failing" ]]; then
+    printf '#!/bin/sh\ncase "$*" in *%s*) exit 1 ;; esac\nexec /bin/cp "$@"\n' "$failing" > "$shimdir/cp"
+  fi
+  chmod +x "$shimdir"/*
+  sed "s|/usr/local/bin/pi-web|$workdir/bin/pi-web|g" "$REPO_ROOT/init/com.pi-web.plist" > "$plist"
+  cp "$plist" "$workdir/plist.before"
+  printf 'PI_WEB_TOKEN=made-up-token\n' > "$workdir/.config/pi-web/env"
+  printf '#!/bin/sh\necho v0.0.0\n' > "$workdir/bin/pi-web"
+  chmod +x "$workdir/bin/pi-web"
+  touch "$workdir/loaded"
+
+  local status=0
+  env -i "HOME=$workdir" "PI_WEB_INSTALL_DIR=$workdir/bin" "PATH=$shimdir:/usr/bin:/bin" \
+    npm_package_name=@ygncode/pi-web npm_package_version=1.2.3 \
+    bash "$INSTALL_SH" </dev/null > "$workdir/out.log" 2>&1 || status=$?
+
+  if [[ -n "$failing" ]]; then
+    [[ "$status" -ne 0 ]] || fail "[$name] a failed step reported success"
+  else
+    [[ "$status" -eq 0 ]] || fail "[$name] install.sh exited $status:"$'\n'"$(cat "$workdir/out.log")"
+    [[ "$("$workdir/bin/pi-web")" == v1.2.3 ]] || fail "[$name] the program was not replaced"
+  fi
+  grep -q '^unload' "$workdir/calls.log" || fail "[$name] pi-web was not stopped"
+  [[ -f "$workdir/loaded" ]] || fail "[$name] pi-web stays stopped:"$'\n'"$(cat "$workdir/calls.log")"
+  cmp -s "$plist" "$workdir/plist.before" || fail "[$name] the plist changed"
+  grep -q '^PI_WEB_TOKEN=made-up-token$' "$workdir/.config/pi-web/env" || fail "[$name] the token changed"
+
+  echo "ok: $name"
+  rm -rf "$workdir"
+}
+
 # A failed download must fail the install and leave the running pi-web alone.
 run_failed_download_case() {
   local workdir
@@ -171,4 +247,8 @@ run_case inplace
 run_case normal
 run_case normal 1.2.3-beta.4
 run_macos_case
+run_macos_update_case "" works
+run_macos_update_case "" fails
+run_macos_update_case bin/pi-web works
+run_macos_update_case pi-web-ctl works
 echo "PASS: install.sh"

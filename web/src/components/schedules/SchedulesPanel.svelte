@@ -7,6 +7,7 @@
   import { viewMachine } from '../../shared/view-machine.svelte.js';
   import { machinesStore, refreshMachines } from '../../shared/machines-store.svelte.js';
   import { navigate } from '../../shared/navigation.js';
+  import { isServiceMode } from '../../shared/line-events.js';
   import { t } from '../../shared/i18n.js';
   import FullScreenSheet from '../session/FullScreenSheet.svelte';
   import MachineLabel from '../machines/MachineLabel.svelte';
@@ -211,7 +212,8 @@
       refreshMachines();
       loadOthers();
     };
-    const timer = setInterval(refreshOthers, REFRESH_MS);
+    // On the website: only when the page is shown again, never by timer.
+    const timer = isServiceMode() ? null : setInterval(refreshOthers, REFRESH_MS);
     document.addEventListener('visibilitychange', refreshOthers);
     return () => {
       mounted = false;

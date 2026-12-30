@@ -8,6 +8,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"pi-web/internal/remote"
 )
 
 // The expected values are what systemd 255 passes on for the same lines.
@@ -208,5 +210,31 @@ func TestDarwinRestartScript(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestRemoteAgentDirs(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	usual := filepath.Join(home, ".pi", "agent")
+	file := filepath.Join(home, ".config", "pi-web", "env")
+	if err := os.MkdirAll(filepath.Dir(file), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct{ shell, goos, content, service string }{
+		{"", "linux", "", ""},
+		{"/shell", "linux", "PI_WEB_TOKEN=t\n", ""},
+		{"", "linux", "PI_CODING_AGENT_DIR=/old\nPI_CODING_AGENT_DIR=\"/with space\"\n", "/with space"},
+		{"/shell", "darwin", "PI_CODING_AGENT_DIR=/env\n", "/env"},
+		{"", "windows", "PI_CODING_AGENT_DIR=C:\\Users\\new\r\n", `C:\Users\new`},
+	} {
+		if err := os.WriteFile(file, []byte(tc.content), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		t.Setenv("PI_CODING_AGENT_DIR", tc.shell)
+		if got, want := remoteAgentDirs(tc.goos), (remote.AgentDirs{Shell: tc.shell, Service: tc.service, Default: usual}); got != want {
+			t.Errorf("%+v: got %+v", tc, got)
+		}
 	}
 }

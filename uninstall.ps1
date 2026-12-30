@@ -3,6 +3,9 @@
 # or by hand. `pi remove` alone does not run it: npm 7 and later have no uninstall
 # scripts.
 #
+# The key for the piremotecontrol website goes too: with it, a later install would
+# connect again without anybody asking for it.
+#
 # Kept intact (survives uninstall — preserves data for reinstall):
 #   - ~/.pi/agent/pi-web.sqlite          (settings, scratchpads, project prefs)
 #   - ~/.config/pi-web/env               (PI_WEB_TOKEN, PATH, etc.)
@@ -33,6 +36,56 @@ if ($proc) {
   Info 'Stopping running pi-web instance...'
   $proc | Stop-Process -Force -ErrorAction SilentlyContinue
   Start-Sleep -Seconds 1
+}
+
+# Remove the website's key, if it is certainly the one of the pi-web that goes. One
+# that may belong to another pi-web stays, but never without a word:
+# /pi-web uninstall shows every line about the piremotecontrol website.
+$defaultDir = Join-Path $HOME '.pi\agent'
+$envFile = Join-Path $ConfigDir 'env'
+$launcher = Join-Path $ConfigDir 'pi-web-start.ps1'
+$serviceDir = $null
+if (Test-Path -LiteralPath $envFile) {
+  $serviceDir = Get-Content -LiteralPath $envFile | Where-Object { $_ -match '^PI_CODING_AGENT_DIR=' } |
+    ForEach-Object { ($_ -replace '^PI_CODING_AGENT_DIR=', '').Trim() } | Select-Object -Last 1
+}
+if (-not $serviceDir) { $serviceDir = $defaultDir }
+$serviceIsOurs = (Test-Path -LiteralPath $launcher) -and
+  (Get-Content -LiteralPath $launcher -Raw).Contains("'$Binary'")
+$onPath = Get-Command 'pi-web' -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+$anotherIsInstalled = ((Test-Path -LiteralPath $launcher) -and -not $serviceIsOurs) -or
+  [bool](@((Join-Path $defaultDir 'bin\pi-web.exe'), $onPath.Source) |
+    Where-Object { $_ -and $_ -ne $Binary -and (Test-Path -LiteralPath $_) })
+
+# Whether a program other than $Binary runs on this agent dir, or may do so.
+function Test-UsedByAnother($dir) {
+  foreach ($name in @('pi-web-state.json', 'pi-web-state-dev.json')) {
+    $state = Join-Path $dir "pi-web\$name"
+    if (-not (Test-Path -LiteralPath $state)) { continue }
+    try { $statePid = [int](Get-Content -LiteralPath $state -Raw -ErrorAction Stop | ConvertFrom-Json).pid } catch { return $true }
+    if (-not $statePid) { return $true }
+    $running = Get-Process -Id $statePid -ErrorAction SilentlyContinue
+    if ($running -and $running.Path -ne $Binary -and $running.Path -ne "$Binary.old") { return $true }
+  }
+  return $false
+}
+
+foreach ($dir in @(@($serviceDir, $env:PI_CODING_AGENT_DIR, $defaultDir) | Where-Object { $_ } | Select-Object -Unique)) {
+  $key = Join-Path $dir 'pi-web\remote.json'
+  if (-not (Test-Path -LiteralPath $key)) { continue }
+  $selected = $dir -eq $serviceDir -or $dir -eq $env:PI_CODING_AGENT_DIR
+  $certain = ($dir -eq $serviceDir -and $serviceIsOurs) -or -not $anotherIsInstalled
+  if (-not $selected -or -not $certain -or (Test-UsedByAnother $dir)) {
+    $quoted = $key -replace "'", "''"
+    Info "Kept a key for the piremotecontrol website, because another pi-web may use it: $key. A pi-web that uses this folder connects with it. To remove it: Remove-Item -LiteralPath '$quoted'"
+    continue
+  }
+  Remove-Item -LiteralPath $key -Force -ErrorAction SilentlyContinue
+  if (Test-Path -LiteralPath $key) {
+    Write-Error "could not remove $key"
+    exit 1
+  }
+  Info "Removed the key for the piremotecontrol website: $key. The website still lists this computer until you remove it there, in Settings > Machines."
 }
 
 # Remove binary (and any leftover from a previous swap)
