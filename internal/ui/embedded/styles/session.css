@@ -3347,6 +3347,11 @@
       color: var(--pi-menu-muted-color);
       font-size: 11px;
     }
+    .machine-menu-workspace {
+      padding: 5px 10px 6px;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
     .machine-menu-item { text-decoration: none; }
     .machine-menu-check {
       width: 14px;

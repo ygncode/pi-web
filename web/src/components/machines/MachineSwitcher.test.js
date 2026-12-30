@@ -56,6 +56,20 @@ describe('MachineSwitcher', () => {
     expect(button()).toBeNull();
   });
 
+  it('shows the name of the workspace once it has one', async () => {
+    let workspace = { name: '' };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => jsonResponse({ self: { name: 'mini' }, machines: [pirc], workspace })),
+    );
+    setMachines([pirc]);
+    await openMenu();
+    expect(q('[data-workspace-name]')).toBeNull();
+    workspace = { name: 'Studio' };
+    await refreshMachines();
+    await waitFor(() => expect(q('[data-workspace-name]')?.textContent).toBe('Studio'));
+  });
+
   it('survives a reply without a machine list', async () => {
     vi.stubGlobal(
       'fetch',

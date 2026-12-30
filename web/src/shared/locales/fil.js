@@ -1132,6 +1132,30 @@ export default {
     'Hangad namin sa iyo ang isang taon ng mahusay na trabaho at mahusay na pahinga.',
   'greeting.dismissHint': 'Pindutin ang kahit anong key o i-tap para magpatuloy',
 
+  // ── Workspace ──
+  'workspace.title': 'Lugar ng Trabaho',
+  'workspace.name': 'Pangalan',
+  'workspace.nameHint':
+    'Kabilang sa workspace na ito ang iyong mga machine at ang sarili mong mga tema. Ipinapakita ang pangalan sa itaas ng menu ng machine.',
+  'workspace.personal': 'Pansarili',
+  'workspace.loadFailed': 'Hindi ma-load ang workspace: {error}',
+  'workspace.saveFailed': 'Hindi na-save ang pangalan: {error}',
+  'workspace.of': '{used} sa {max}',
+  'workspace.liveTime': 'Live na oras ngayong buwan',
+  'workspace.liveTimeHint':
+    'Ang oras na naging abala ang website na ito sa iyong mga machine. Kapag naubos na ito, lalabas ang mga sagot kapag tapos na, hindi salita por salita. Magsisimula itong muli sa {date}.',
+  'workspace.hours': '{used} sa {max} oras',
+  'workspace.record': 'Talaan',
+  'workspace.recordHint':
+    'Ang nangyari sa iyong mga machine dito sa nakaraang 90 araw, hanggang sa pinakabagong 100 entry.',
+  'workspace.recordEmpty': 'Wala pa.',
+  'workspace.recordFailed': 'Hindi ma-load ang talaan: {error}',
+  'workspace.machineAdded': 'Idinagdag ang {name}',
+  'workspace.machineRemoved': 'Inalis ang {name}',
+  'workspace.updateAsked': 'Hiniling ang pag-update ng {name}',
+  'workspace.lineReplaced':
+    'Kumonekta muli ang {name} habang bukas pa ang nauna nitong koneksyon. Normal ito pagkatapos mawala ang network. Kung paulit-ulit itong nangyayari, maaaring ginagamit ang key nito sa ibang computer: alisin ang {name} at idagdag itong muli.',
+
   // ── Account, on the piremotecontrol website ──
   'account.title': 'Account',
   'account.email': 'Email',
