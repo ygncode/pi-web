@@ -1156,6 +1156,11 @@ export default {
   'service.terminalNewTitle': 'Maaaring magbukas ang website na ito ng terminal sa {names}',
   'service.terminalNew':
     'Isa itong totoong shell na may mga karapatan ng user mo roon. Walang session na nagtatala nito, hindi naaapektuhan ng mga limit na nakatakda sa loob ng pi, at ang mga password na itina-type mo rito ay dumadaan sa website na ito. Kung ayaw mo nito, patakbuhin ang command sa ibaba doon. Kung wala ang pi-web sa folder na iyon, makikita sa log nito doon ang buong command.',
+  'service.namesTitle': 'Makikita ng mga nakakonekta mong computer ang pangalan ng isa’t isa',
+  'service.names':
+    'Para masagot ng pi ang “anong mga machine ang mayroon ako?”, maaaring hingin ng bawat nakakonektang computer sa website na ito ang mga pangalan ng mga computer mo at kung online ang mga ito. Wala na itong ibang makukuha tungkol sa mga iyon at hindi nito magagamit ang mga iyon. Hangga’t hindi mo ito kinukumpirma, walang ibibigay na pangalan. Kung ayaw mo nito para sa isang computer, alisin muna ang computer na iyon.',
+  'service.namesConfirm': 'Nauunawaan ko',
+  'service.namesFailed': 'Hindi iyon na-save. Subukan ulit.',
   'service.limitReached':
     'Naubos na ng account na ito ang busy time nito para sa buwang ito. Lalabas na ngayon ang mga sagot kapag tapos na, hindi salita por salita. Gumagana pa rin ang pagpapadala, pagbabasa at paghinto.',
   'service.pagesFull':

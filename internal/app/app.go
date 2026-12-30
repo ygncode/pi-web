@@ -271,6 +271,11 @@ func Main(version string) {
 		}
 		updateProblem = err
 	}
+	if !developmentMode {
+		if err := srv.EnableLocalCLI(); err != nil {
+			fmt.Fprintf(os.Stderr, "local pi-web-ctl access unavailable: %v\n", err)
+		}
+	}
 	if updateProblem == nil {
 		srv.StartBackgroundJobs()
 	} else {

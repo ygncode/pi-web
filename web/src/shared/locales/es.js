@@ -1149,6 +1149,11 @@ export default {
   'service.terminalNewTitle': 'Este sitio web puede abrir una terminal en {names}',
   'service.terminalNew':
     'Allí es un shell real con los permisos de tu usuario. Ninguna sesión lo registra, los límites definidos dentro de pi no se aplican, y las contraseñas que escribas en ella pasan por este sitio web. Si no quieres esto, ejecuta allí el comando de abajo. Si pi-web no está en esa carpeta, su registro allí muestra el comando completo.',
+  'service.namesTitle': 'Tus ordenadores conectados pueden ver los nombres de los demás',
+  'service.names':
+    'Para que pi pueda responder a «¿qué máquinas tengo?», cada ordenador conectado puede pedir a este sitio web los nombres de tus ordenadores y si están en línea. No obtiene nada más sobre ellos y no puede usarlos. Hasta que confirmes esto, no se facilita ningún nombre. Si no lo quieres para un ordenador, elimina antes ese ordenador.',
+  'service.namesConfirm': 'Entendido',
+  'service.namesFailed': 'No se ha guardado. Inténtalo de nuevo.',
   'service.limitReached':
     'Esta cuenta ha agotado su tiempo de actividad de este mes. Ahora las respuestas se muestran cuando están terminadas, no palabra por palabra. Enviar, leer y detener siguen funcionando.',
   'service.pagesFull':

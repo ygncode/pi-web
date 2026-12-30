@@ -50,7 +50,7 @@ Read ~/.pi/agent/pi-web/pi-web-state.json   (regular file, not *-dev.json)
 | `btw` | `/api/btw`, `/api/btw/new` |
 | `models` | `/api/models` |
 | `default-model` | `/api/default-model` |
-| `machine` | `/api/machines`, `/api/machines/test`, `/api/machine-info` |
+| `machine` | `/api/machines`, `/api/machines/test`, `/api/machine-info`, `/api/ui/machines` |
 | `server` | `/api/version`, `/api/check-update`, `/api/update`, `/api/restart`, `/api/machines/versions`, `/api/machines/update`, `/api/metrics`, `/api/sounds` |
 | `api` | any path, for endpoints without a command |
 
@@ -97,6 +97,11 @@ pi-web-ctl session list --machine pirc
   expands.
 - Without `--machine`, nothing asks for the machine list. A pi-web without
   `/api/machines` answers 404, reported as needing a newer pi-web.
+
+`machine list` also prints the machines of the piremotecontrol account as `website`, when
+this computer is connected to one. They are only names: `--machine` does not reach them.
+On a headless pi-web, which has no `/api/machines`, the first list is this computer alone.
+Only the request for the website list needs [the private CLI key](../architecture/remote-control.md#what-this-computer-may-ask).
 
 `machine add` reads the token from a file or stdin, never from an argument, and
 no command prints one.

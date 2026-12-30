@@ -41,6 +41,8 @@ The running pi-web notices the change within a few seconds; no restart is needed
 const connectNotice = `Once connected, %s can use pi on this computer: chat, shell commands,
 schedules and files, all with the rights of your user. This is not a sandbox: whoever
 can use your account there can do the same.
+This computer can then see the names of the other computers in that account, and
+whether they are online.
 %s
 To stop it: %s
 

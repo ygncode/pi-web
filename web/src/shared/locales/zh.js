@@ -1075,6 +1075,11 @@ export default {
   'service.terminalNewTitle': '本网站可以在 {names} 上打开终端',
   'service.terminalNew':
     '该机器上的终端是具有您用户权限的真实 shell。任何会话都不会记录它，在 pi 中设置的限制也不适用，您在其中输入的密码会经过本网站传输。如果您不希望这样，请在该机器上运行下面的命令。如果 pi-web 不在该文件夹中，该机器上 pi-web 的日志会显示完整命令。',
+  'service.namesTitle': '您已连接的电脑可以看到彼此的名称',
+  'service.names':
+    '为了让 pi 能够回答“我有哪些机器？”，每台已连接的电脑都可以向本网站查询您各台电脑的名称以及它们是否在线。它不会获得关于这些电脑的任何其他信息，也无法使用它们。在您确认之前，不会提供任何名称。如果您不希望某台电脑获得这些信息，请先移除该电脑。',
+  'service.namesConfirm': '我已了解',
+  'service.namesFailed': '未能保存。请重试。',
   'service.limitReached':
     '此账户本月的忙碌时长已用完。现在回答会在完成后一次性显示，而不是逐字显示。发送、阅读和停止功能仍可正常使用。',
   'service.pagesFull':

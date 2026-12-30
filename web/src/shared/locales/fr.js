@@ -1163,6 +1163,11 @@ export default {
   'service.terminalNewTitle': 'Ce site web peut ouvrir un terminal sur {names}',
   'service.terminalNew':
     "Il s'agit d'un vrai shell avec les droits de votre utilisateur là-bas. Aucune session ne l'enregistre, les limites définies dans pi ne s'appliquent pas, et les mots de passe que vous y saisissez passent par ce site web. Si vous ne voulez pas de cela, exécutez la commande ci-dessous là-bas. Si pi-web n'est pas dans ce dossier, son journal là-bas affiche la commande complète.",
+  'service.namesTitle': 'Vos ordinateurs connectés peuvent voir les noms des autres',
+  'service.names':
+    "Pour que pi puisse répondre à « quelles machines ai-je ? », chaque ordinateur connecté peut demander à ce site web les noms de vos ordinateurs et s'ils sont en ligne. Il n'obtient rien d'autre à leur sujet et ne peut pas les utiliser. Tant que vous n'avez pas confirmé ceci, aucun nom n'est communiqué. Si vous ne voulez pas de cela pour un ordinateur, retirez d'abord cet ordinateur.",
+  'service.namesConfirm': "J'ai compris",
+  'service.namesFailed': "Cela n'a pas été enregistré. Réessayez.",
   'service.limitReached':
     "Ce compte a épuisé son temps d'activité pour ce mois-ci. Les réponses s'affichent désormais une fois terminées, et non mot à mot. L'envoi, la lecture et l'arrêt continuent de fonctionner.",
   'service.pagesFull':
