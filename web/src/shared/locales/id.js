@@ -1120,6 +1120,29 @@ export default {
     'Semoga setahun ke depan penuh dengan karya yang baik dan istirahat yang cukup.',
   'greeting.dismissHint': 'Tekan tombol apa saja atau ketuk untuk melanjutkan',
 
+  // ── Workspace ──
+  'workspace.title': 'Ruang kerja',
+  'workspace.name': 'Nama',
+  'workspace.nameHint':
+    'Mesin dan tema buatan Anda sendiri termasuk dalam ruang kerja ini. Nama ditampilkan di bagian atas menu mesin.',
+  'workspace.personal': 'Pribadi',
+  'workspace.loadFailed': 'Tidak dapat memuat ruang kerja: {error}',
+  'workspace.saveFailed': 'Nama tidak tersimpan: {error}',
+  'workspace.of': '{used} dari {max}',
+  'workspace.liveTime': 'Waktu langsung bulan ini',
+  'workspace.liveTimeHint':
+    'Lamanya situs web ini sibuk dengan mesin Anda. Jika sudah habis, jawaban ditampilkan setelah selesai, bukan kata demi kata. Waktu dihitung ulang dari awal pada {date}.',
+  'workspace.hours': '{used} dari {max} jam',
+  'workspace.record': 'Catatan',
+  'workspace.recordHint': 'Apa yang terjadi pada mesin Anda di sini dalam 90 hari terakhir.',
+  'workspace.recordEmpty': 'Belum ada apa-apa.',
+  'workspace.recordFailed': 'Tidak dapat memuat catatan: {error}',
+  'workspace.machineAdded': '{name} ditambahkan',
+  'workspace.machineRemoved': '{name} dihapus',
+  'workspace.updateAsked': 'Pembaruan {name} dimulai',
+  'workspace.lineReplaced':
+    '{name} terhubung lagi saat koneksi sebelumnya masih terbuka. Ini normal setelah jaringan terputus. Jika terjadi berulang kali, kuncinya mungkin sedang digunakan di komputer lain: hapus {name} lalu tambahkan lagi.',
+
   // ── Machines ──
   'machines.title': 'Mesin',
   'service.intro':

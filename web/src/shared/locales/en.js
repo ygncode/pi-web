@@ -1099,6 +1099,29 @@ export default {
   'greeting.newYear.message': 'Wishing you a year of good work and good rest.',
   'greeting.dismissHint': 'Press any key or tap to continue',
 
+  // ── Workspace ──
+  'workspace.title': 'Workspace',
+  'workspace.name': 'Name',
+  'workspace.nameHint':
+    'Your machines and your own themes belong to this workspace. A name is shown at the top of the machine menu.',
+  'workspace.personal': 'Personal',
+  'workspace.loadFailed': 'Could not load the workspace: {error}',
+  'workspace.saveFailed': 'The name was not saved: {error}',
+  'workspace.of': '{used} of {max}',
+  'workspace.liveTime': 'Live time this month',
+  'workspace.liveTimeHint':
+    'The time this website was busy with your machines. When it is used up, answers show when they are finished, not word by word. It starts again on {date}.',
+  'workspace.hours': '{used} of {max} hours',
+  'workspace.record': 'Record',
+  'workspace.recordHint': 'What happened to your machines here in the last 90 days.',
+  'workspace.recordEmpty': 'Nothing yet.',
+  'workspace.recordFailed': 'Could not load the record: {error}',
+  'workspace.machineAdded': '{name} was added',
+  'workspace.machineRemoved': '{name} was removed',
+  'workspace.updateAsked': 'An update of {name} was started',
+  'workspace.lineReplaced':
+    '{name} connected again while its earlier connection was still open. That is normal after the network was lost. If it happens again and again, its key may be in use on another computer: remove {name} and add it again.',
+
   // ── Machines ──
   'machines.title': 'Machines',
   'service.intro':

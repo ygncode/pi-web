@@ -47,7 +47,7 @@ pi-web answers about itself.
 
 | Endpoint | Shape |
 |---|---|
-| `GET /api/machines` | `{self: {name}, machines: [{id, name, url, status, version}]}` |
+| `GET /api/machines` | `{self: {name}, machines: [{id, name, url, status, version}], workspace: {name}}` |
 | `POST /api/machines` | `{id?, name?, url, token?}`. With `id` it updates; an omitted token is kept, unless the URL changes: that needs the token again (400) |
 | `DELETE /api/machines?id=…` | `{ok: true}` |
 | `POST /api/machines/test` | `{url, token}` → `{status, version, hostname}`. An empty token uses the saved one, only for exactly that machine's saved URL |
@@ -55,6 +55,15 @@ pi-web answers about itself.
 | `GET`, `POST /api/machines/versions` | The version of this pi-web and every machine, see [Updates](#updates). `POST` looks for a new release first |
 | `GET`, `POST /api/machines/update` | The current or last update, or start one, see [Updates](#updates) |
 | `GET /api/machine-info` | `{apiVersion, version, hostname, piReady, headless}` |
+
+**The workspace.** This pi-web is one workspace: it owns its machines, settings and themes,
+and whoever may open it is the owner. Settings → Workspace (`WorkspaceSettings.svelte`) gives it a name, which the
+machine menu then shows. It is stored in the `settings` table under `workspace:name`, but `/api/settings`
+neither shows nor saves it. `GET /api/workspace` answers `{name}`, `POST {name}` saves it. A
+headless pi-web has none of this, and neither a hub nor the website can ask for it.
+The piremotecontrol website answers the same path with `use` as well
+(`{machines: {used, max}, busyHours: {used, max}, resetsAt}`); the page then shows it, and the record
+from `GET /api/workspace/record` (`{entries: [{id, at, what, detail}]}`).
 
 | `status` | Meaning |
 |---|---|

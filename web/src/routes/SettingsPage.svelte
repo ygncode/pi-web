@@ -15,6 +15,7 @@
   import SessionDisplayDefaultsSettings from '../components/settings/SessionDisplayDefaultsSettings.svelte';
   import SessionsListSettings from '../components/settings/SessionsListSettings.svelte';
   import TerminalSettings from '../components/settings/TerminalSettings.svelte';
+  import WorkspaceSettings from '../components/settings/WorkspaceSettings.svelte';
   import SchedulesPanel from '../components/schedules/SchedulesPanel.svelte';
   import {
     hasSeveralMachines,
@@ -57,6 +58,7 @@
     { id: 'terminal', labelKey: 'terminal.title' },
     { id: 'notifications', labelKey: 'settings.notifications' },
     { id: 'catGatekeeper', labelKey: 'settings.catGatekeeper' },
+    { id: 'workspace', labelKey: 'workspace.title' },
     { id: 'machines', labelKey: 'machines.title' },
     { id: 'about', labelKey: 'settings.about' },
     // On the website there are no previews or terminal yet; their sections
@@ -297,6 +299,8 @@
       <NotificationSettings {settings} onSave={saveSetting} onSaved={flashSaved} />
     {:else if activeSection === 'catGatekeeper'}
       <CatGatekeeperSettings {settings} onSave={saveSetting} />
+    {:else if activeSection === 'workspace'}
+      <WorkspaceSettings onSaved={flashSaved} />
     {:else if activeSection === 'machines'}
       {#if isServiceMode()}
         <ServiceMachines onSaved={flashSaved} />

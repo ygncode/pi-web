@@ -1120,6 +1120,29 @@ export default {
   'greeting.newYear.message': '良い仕事と良い休息に恵まれる一年になりますように。',
   'greeting.dismissHint': '任意のキーを押すか、タップして続行',
 
+  // ── Workspace ──
+  'workspace.title': 'ワークスペース',
+  'workspace.name': '名前',
+  'workspace.nameHint':
+    'あなたのマシンと自作のテーマは、このワークスペースに属します。名前はマシンメニューの上部に表示されます。',
+  'workspace.personal': '個人用',
+  'workspace.loadFailed': 'ワークスペースを読み込めませんでした: {error}',
+  'workspace.saveFailed': '名前は保存されませんでした: {error}',
+  'workspace.of': '{used} / {max}',
+  'workspace.liveTime': '今月のライブ時間',
+  'workspace.liveTimeHint':
+    'このウェブサイトがあなたのマシンとの通信に使った時間です。使い切ると、回答は逐次表示されず、完了した時点で表示されます。{date} にリセットされます。',
+  'workspace.hours': '{used} / {max} 時間',
+  'workspace.record': '記録',
+  'workspace.recordHint': '過去 90 日間に、ここであなたのマシンに起きたことの記録です。',
+  'workspace.recordEmpty': 'まだ何もありません。',
+  'workspace.recordFailed': '記録を読み込めませんでした: {error}',
+  'workspace.machineAdded': '{name} が追加されました',
+  'workspace.machineRemoved': '{name} が削除されました',
+  'workspace.updateAsked': '{name} の更新が開始されました',
+  'workspace.lineReplaced':
+    '{name} は、以前の接続が開いたまま再接続しました。ネットワークが切断された後であれば、これは正常です。何度も繰り返される場合は、キーが別のコンピューターで使われている可能性があります。{name} を削除して、もう一度追加してください。',
+
   // ── Machines ──
   'machines.title': 'マシン',
   'service.intro':

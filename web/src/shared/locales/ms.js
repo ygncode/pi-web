@@ -1121,6 +1121,29 @@ export default {
     'Semoga tahun anda dipenuhi kerja yang baik dan rehat yang secukupnya.',
   'greeting.dismissHint': 'Tekan sebarang kekunci atau ketik untuk meneruskan',
 
+  // ── Workspace ──
+  'workspace.title': 'Ruang kerja',
+  'workspace.name': 'Nama',
+  'workspace.nameHint':
+    'Mesin anda dan tema anda sendiri dimiliki oleh ruang kerja ini. Nama dipaparkan di bahagian atas menu mesin.',
+  'workspace.personal': 'Peribadi',
+  'workspace.loadFailed': 'Tidak dapat memuatkan ruang kerja: {error}',
+  'workspace.saveFailed': 'Nama tidak disimpan: {error}',
+  'workspace.of': '{used} daripada {max}',
+  'workspace.liveTime': 'Masa langsung bulan ini',
+  'workspace.liveTimeHint':
+    'Tempoh laman web ini sibuk dengan mesin anda. Apabila masa ini habis digunakan, jawapan dipaparkan setelah selesai, bukan perkataan demi perkataan. Ia bermula semula pada {date}.',
+  'workspace.hours': '{used} daripada {max} jam',
+  'workspace.record': 'Rekod',
+  'workspace.recordHint': 'Apa yang berlaku pada mesin anda di sini dalam 90 hari yang lalu.',
+  'workspace.recordEmpty': 'Belum ada apa-apa.',
+  'workspace.recordFailed': 'Tidak dapat memuatkan rekod: {error}',
+  'workspace.machineAdded': '{name} telah ditambah',
+  'workspace.machineRemoved': '{name} telah dialih keluar',
+  'workspace.updateAsked': 'Kemas kini {name} telah dimulakan',
+  'workspace.lineReplaced':
+    '{name} bersambung semula semasa sambungannya yang terdahulu masih terbuka. Itu perkara biasa selepas rangkaian terputus. Jika ia berlaku berulang kali, kuncinya mungkin sedang digunakan pada komputer lain: alih keluar {name} dan tambahkannya semula.',
+
   // ── Machines ──
   'machines.title': 'Mesin',
   'service.intro':

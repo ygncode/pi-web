@@ -1096,6 +1096,29 @@ export default {
   'greeting.newYear.message': 'ຂໍໃຫ້ທ່ານມີປີແຫ່ງການເຮັດວຽກທີ່ດີ ແລະ ການພັກຜ່ອນທີ່ດີ.',
   'greeting.dismissHint': 'ກົດປຸ່ມໃດກໍໄດ້ ຫຼື ແຕະເພື່ອສືບຕໍ່',
 
+  // ── Workspace ──
+  'workspace.title': 'ພື້ນທີ່ເຮັດວຽກ',
+  'workspace.name': 'ຊື່',
+  'workspace.nameHint':
+    'ເຄື່ອງຂອງທ່ານ ແລະ ຮູບແບບສີທີ່ທ່ານສ້າງເອງເປັນຂອງພື້ນທີ່ເຮັດວຽກນີ້. ຊື່ຈະສະແດງຢູ່ເທິງສຸດຂອງເມນູເຄື່ອງ.',
+  'workspace.personal': 'ສ່ວນຕົວ',
+  'workspace.loadFailed': 'ບໍ່ສາມາດໂຫຼດພື້ນທີ່ເຮັດວຽກໄດ້: {error}',
+  'workspace.saveFailed': 'ຊື່ບໍ່ໄດ້ຖືກບັນທຶກ: {error}',
+  'workspace.of': '{used} ຈາກ {max}',
+  'workspace.liveTime': 'ເວລາສົດໃນເດືອນນີ້',
+  'workspace.liveTimeHint':
+    'ເວລາທີ່ເວັບໄຊນີ້ເຮັດວຽກກັບເຄື່ອງຂອງທ່ານ. ເມື່ອໃຊ້ໝົດແລ້ວ, ຄຳຕອບຈະສະແດງເມື່ອສຳເລັດແລ້ວ, ບໍ່ແມ່ນສະແດງເທື່ອລະຄຳ. ເວລາຈະເລີ່ມນັບໃໝ່ໃນວັນທີ {date}.',
+  'workspace.hours': '{used} ຈາກ {max} ຊົ່ວໂມງ',
+  'workspace.record': 'ບັນທຶກເຫດການ',
+  'workspace.recordHint': 'ສິ່ງທີ່ເກີດຂຶ້ນກັບເຄື່ອງຂອງທ່ານຢູ່ບ່ອນນີ້ໃນ 90 ວັນຜ່ານມາ.',
+  'workspace.recordEmpty': 'ຍັງບໍ່ມີຫຍັງ.',
+  'workspace.recordFailed': 'ບໍ່ສາມາດໂຫຼດບັນທຶກເຫດການໄດ້: {error}',
+  'workspace.machineAdded': 'ເພີ່ມ {name} ແລ້ວ',
+  'workspace.machineRemoved': 'ລຶບ {name} ອອກແລ້ວ',
+  'workspace.updateAsked': 'ເລີ່ມອັບເດດ {name} ແລ້ວ',
+  'workspace.lineReplaced':
+    '{name} ເຊື່ອມຕໍ່ອີກຄັ້ງໃນຂະນະທີ່ການເຊື່ອມຕໍ່ກ່ອນໜ້ານີ້ຍັງເປີດຢູ່. ນີ້ເປັນເລື່ອງປົກກະຕິຫຼັງຈາກເຄືອຂ່າຍຂາດຫາຍ. ຖ້າເກີດຂຶ້ນຊ້ຳໆ, ກະແຈຂອງມັນອາດຖືກໃຊ້ຢູ່ໃນຄອມພິວເຕີເຄື່ອງອື່ນ: ໃຫ້ລຶບ {name} ອອກ ແລ້ວເພີ່ມໃໝ່ອີກຄັ້ງ.',
+
   // ── Machines ──
   'machines.title': 'ເຄື່ອງ',
   'service.intro':

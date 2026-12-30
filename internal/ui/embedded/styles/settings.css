@@ -727,3 +727,10 @@ form.settings-row.settings-preview-add {
 .terminal-new button {
     justify-self: end;
 }
+.workspace-value {
+  flex-shrink: 0;
+}
+.workspace-entry {
+  color: var(--text);
+  overflow-wrap: anywhere;
+}

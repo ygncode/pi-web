@@ -16,6 +16,7 @@ export function resetMachines() {
   Object.assign(machinesStore, {
     self: { name: '' },
     machines: [],
+    workspaceName: '',
     namesNotice: false,
     loaded: false,
     error: '',

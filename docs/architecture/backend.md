@@ -133,6 +133,7 @@ pi-web/
 │   │   ├── session_index.go    # /api/session-index snapshot + `session-index` SSE changes
 │   │   ├── sse_format.go       # SSE event framing helper
 │   │   ├── watcher.go          # fsnotify + polling file watcher
+│   │   ├── workspace.go        # /api/workspace: the name of this pi-web's workspace
 │   │   ├── status.go           # Running-status computation logic
 │   │   ├── status_sweeper.go   # Periodic status revalidation
 │   │   └── status_watcher.go   # fsnotify on session-status/ dir
@@ -400,6 +401,7 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/custom-themes.css` | GET | `handleCustomThemes` | User custom theme CSS |
 | `/artifact-preview` | GET | `handleArtifactPreview` | The locked-down frame for HTML and SVG previews, without auth and without content. See [artifacts.md](../sequence-flows/artifacts.md) |
 | `/themes/<name>.css` | GET | `handleUserThemeCSS` | One user theme's stylesheet from `<agentDir>/pi-web/themes/`, or a seasonal built-in theme's (`christmas-2026`, `2027-new-year`) from the binary, with an `ETag` (no auth: the login gate links it) |
+| `/api/workspace` | GET/POST | `handleGetWorkspace` / `handleSaveWorkspace` | The name of this pi-web's workspace. See [machines.md](machines.md#backend) |
 | `/api/themes` | GET/POST | `handleGetThemes` / `handleUpdateThemes` | List user themes (`{themes, builtin, active, dir}`), or one theme's CSS with `?name=`; `{action: save\|remove, name, css, create}` writes or deletes `<name>.css`. Broadcasts a `themes` SSE event; removing the active theme resets `pi-web-theme` to `dark` |
 | `/api/push/vapid` | GET | `handleVapid` | VAPID public key (when push enabled) |
 | `/api/push/subscribe` | POST | `handleSubscribe` | Register a web-push subscription |
