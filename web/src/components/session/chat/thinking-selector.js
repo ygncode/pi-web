@@ -156,17 +156,28 @@ export function setupThinkingLevelSelector({
     return cycleQueue;
   }
 
-  const detectedThinkingLevel = detectCurrentThinkingLevel(entries);
-  if (detectedThinkingLevel) {
+  function detect() {
+    const detectedThinkingLevel = detectCurrentThinkingLevel(entries);
+    if (!detectedThinkingLevel) return;
     confirmedThinkingLevel = detectedThinkingLevel;
     setKnownThinkingLevel(detectedThinkingLevel);
     setThinkingLabel(detectedThinkingLevel);
   }
+  detect();
+  // The change to the current level can be in the part that a long session loads
+  // after opening. What is known by then is newer.
+  const onTailLoaded = () => {
+    if (!getKnownThinkingLevel()) detect();
+  };
+  windowImpl.addEventListener?.('pi-tail-loaded', onTailLoaded);
 
   return {
     open: openThinkingPopup,
     close: closeThinkingPopup,
     cycle: cycleThinkingLevel,
-    dispose: () => documentImpl.removeEventListener('click', onDocumentClick),
+    dispose: () => {
+      documentImpl.removeEventListener('click', onDocumentClick);
+      windowImpl.removeEventListener?.('pi-tail-loaded', onTailLoaded);
+    },
   };
 }

@@ -84,6 +84,8 @@ apply. iPad portrait exercises mobile, iPad landscape exercises desktop.
 Some tests intentionally use `test.skip()` guards rather than running redundant
 or conflicting cases across every project:
 
+- `right-side-width.spec.ts` drags the edge of the right sidebar on desktop layouts; the
+  mobile drawer has none.
 - `mobile-layout.spec.ts` selects the mobile or desktop case for each project's
   active breakpoint.
 - The server-side persistence case in `settings.spec.ts` runs only on Desktop
@@ -110,6 +112,9 @@ or conflicting cases across every project:
   two-tab case opens the second tab in a second browser context, because two
   session pages in one context hold six event streams, which is every
   connection a browser allows to one HTTP/1.1 host.
+- `chat-first.spec.ts` holds the requests that follow the opening of a long session, and
+  checks what the page shows meanwhile: answers, a replaced file, links, notes and
+  pictures. It runs on every project.
 - `very-long-session.spec.ts` opens one unbroken conversation of 20,000 messages on
   every project: each browser engine has its own call stack limit.
 - `session-sidebar-persist.spec.ts` checks that the left sidebar survives a

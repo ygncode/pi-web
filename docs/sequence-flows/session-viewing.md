@@ -30,7 +30,7 @@ Browser ── GET /events?id=abc ──────▶ Server (SSE)
 4. A fresh fetch:
 
 ```txt
-GET /api/session?id=<session-id>&paginate=1
+GET /api/session?id=<session-id>&paginate=1&outline=later&images=later
 ```
 
 The route then builds the session payload expected by the existing session rendering/runtime modules and mounts the session UI. A bootstrap or cached payload can be older than the file: when the session SSE stream opens, `LiveReload` runs `catchUpSessionReload`, which asks for the file's entry count and hash and reloads when they differ from the loaded state.
@@ -88,7 +88,9 @@ Security: `filepath.Base(id) != id` prevents path traversal.
 }
 ```
 
-With `paginate=1` (and in the bootstrap embedded in the `/session` HTML), a session with more than 200 entries (`PI_WEB_LARGE_SESSION_THRESHOLD`) returns only its last 150 entries (`PI_WEB_LARGE_SESSION_TAIL_ENTRIES`), with `from` set to where that tail starts. Such a cut response also carries `outline`: one lightweight stub per entry of the whole session, in file order (`outline.length === total`), marked `"stub": true`. The tree, filters, search and stats stay complete while only the tail is fully loaded. See [Large sessions](../architecture/backend.md#large-sessions) for the stub shape.
+The page and the bootstrap in the `/session` HTML use the shorter opening reply: 40 entries, no outline, no pictures of tool results. The page then loads the rest by itself; see [Large sessions](../architecture/backend.md#large-sessions).
+
+With `paginate=1` alone, a session with more than 200 entries (`PI_WEB_LARGE_SESSION_THRESHOLD`) returns only its last 150 entries (`PI_WEB_LARGE_SESSION_TAIL_ENTRIES`), with `from` set to where that tail starts. Such a cut response also carries `outline`: one lightweight stub per entry of the whole session, in file order (`outline.length === total`), marked `"stub": true`. The tree, filters, search and stats stay complete while only the tail is fully loaded. See [Large sessions](../architecture/backend.md#large-sessions) for the stub shape.
 
 `from`/`count` returns an entry window and never an `outline`. The Svelte route and `load-earlier` UI use it to prepend older entries. The full mode (no parameters) returns every entry and no `outline`.
 

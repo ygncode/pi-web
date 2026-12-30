@@ -28,5 +28,8 @@ test("a session with 20,000 messages opens at its newest message", async ({
   const id = writeSession(sessionsDir, uniqueSessionName(testInfo, "very-long"), buildVeryLongSession());
   await page.goto(`/session?id=${encodeURIComponent(id)}`);
   await expect(page.locator(`#entry-v${MESSAGE_COUNT - 1}`)).toBeVisible({ timeout: 60_000 });
-  await expect(page.locator("#tree-status")).toContainText(`/ ${MESSAGE_COUNT + 1} entries`);
+  // The outline comes after the chat, and is long too.
+  await expect(page.locator("#tree-status")).toContainText(`/ ${MESSAGE_COUNT + 1} entries`, {
+    timeout: 60_000,
+  });
 });
