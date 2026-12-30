@@ -15,12 +15,12 @@ The first shell starts when you open the terminal, in the folder of the session.
 |---|---|
 | Open another shell | Click **+**. Up to 8 can run at once |
 | Make the panel higher | Drag its upper edge, or click **Full size** |
-| Hide the panel | Click the arrow at the right. The shells keep running |
-| End a shell | Click the trash can, or type `exit` |
+| Hide the panel | Click the arrow at the right, on a phone the **✕**. The shells keep running |
+| End a shell | Click the trash can, or type `exit`. On a phone, **End terminal** is in the **⋯** menu |
 
 Copy and paste work as in other terminals. On Linux and Windows, `Ctrl+C` copies if text is selected, and stops the program if not.
 
-On a touch screen there are extra keys for Esc, Tab, Ctrl, Alt and the arrows. **Copy** shows the output as text, so that you can select a part of it.
+On a touch screen there are extra keys for Esc, Tab, Ctrl, Alt and the arrows, and buttons to copy and paste. The copy button shows the output as text, so that you can select a part of it.
 
 ## Show something to pi
 

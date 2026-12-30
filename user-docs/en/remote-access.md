@@ -7,6 +7,7 @@ pi-web listens only on your own computer. To open it from somewhere else, use on
 | [Tailscale](#tailscale) (recommended) | Your own devices, anywhere | Yes | Yes |
 | [Your home or office network](#your-local-network) | A quick look from the next room | No | No |
 | [SSH tunnel](#ssh-tunnel) | A server you already reach over SSH | No | No |
+| [The piremotecontrol website](#the-piremotecontrol-website) | Your own devices, without Tailscale | Yes | Not yet |
 
 > Whoever can open pi-web can make pi run commands on that computer. Keep the token secret, and do not put pi-web on the public internet. [More about security](security.md)
 
@@ -58,6 +59,34 @@ ssh -L 31415:127.0.0.1:31415 you@your-server
 ```
 
 While that connection is open, `http://127.0.0.1:31415` on your computer shows the pi-web of the server. If you run pi-web on both, use another first port, such as `-L 31500:127.0.0.1:31415`.
+
+## The piremotecontrol website
+
+You can use this computer from [app.piremotecontrol.com](https://app.piremotecontrol.com), without Tailscale and without an open port. pi-web opens the connection to the website itself. Without the steps below it never connects there.
+
+**You need an account on the website, and new ones cannot be created at the moment.**
+
+> **Whoever can use your account there can use chat, shell commands, schedules and files on this computer, with your rights.** It is not a sandbox.
+>
+> **The website can read what passes through it:** chats, answers, files and command output. It says that it stores none of that, but pi-web cannot check it. Connect a computer only if you trust the website. [What it stores](https://app.piremotecontrol.com/privacy)
+
+1. On the website, open **Settings → Machines** and add a machine.
+2. Run the command it shows in a terminal on this computer.
+
+The website has no terminal, no previews and no updates of pi-web.
+
+These commands show which website may use this computer, and end the connection:
+
+```bash
+~/.pi/agent/bin/pi-web remote status
+~/.pi/agent/bin/pi-web remote disconnect
+```
+
+If you installed pi-web on macOS or Linux [without the pi package](install.md#install-without-the-pi-package), write `pi-web` instead of `~/.pi/agent/bin/pi-web`.
+
+After you disconnect, remove the machine on the website too. **What is already running goes on:** answers, shell commands and schedules. Stop them in pi-web.
+
+On Windows, nobody has tried this yet.
 
 ## The access token
 
