@@ -340,7 +340,7 @@ machine menu (`MachineUsage.svelte`), unless "Show CPU and memory use" is off:
 The browser tab's title comes from `claimTitle()` (`shared/document-title.js`): the newest
 view names the tab, and the notice about an unusable machine goes first.
 
-The Files tab uses `/api/project-files` on the machine that owns the session. The hub forwards only GET and PUT for this endpoint and passes the save revision in `If-Match`. The remote resolves the session's working directory, checks its own editor switch, and reads or saves on its own disk.
+The Files tab uses `/api/project-files` on the machine that owns the session. The hub forwards only GET and PUT for this endpoint and passes the save revision in `If-Match`. The remote resolves the session's working directory, checks its own editor switch, and reads or saves on its own disk. `/api/project-file-actions` similarly forwards only GET (entry metadata) and POST (create, rename or delete) to that machine.
 
 ### Settings and schedules
 

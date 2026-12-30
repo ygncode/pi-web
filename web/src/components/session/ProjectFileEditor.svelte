@@ -170,9 +170,9 @@
 <FullScreenSheet
   bind:open
   title={path}
-  panelClass="project-file-editor-panel"
+  panelClass="project-file-editor-panel project-files-sheet-panel"
   bodyClass="project-file-editor-body"
-  backdropClass="project-file-editor-backdrop"
+  backdropClass="project-files-sheet-backdrop"
   headerExtra={header}
   locked={saving || (dirty && !draftStored)}
   closeOnBackdrop={false}

@@ -50,6 +50,7 @@ var forwardedPaths = map[string]bool{
 	"/api/models":                   true,
 	"/api/new-session":              true,
 	"/api/project-files":            true,
+	"/api/project-file-actions":     true,
 	"/api/projects":                 true,
 	"/api/recent-locations":         true,
 	"/api/rename-session":           true,
@@ -222,6 +223,8 @@ func methodForwarded(path, method string) bool {
 		return method == http.MethodGet
 	case "/api/project-files":
 		return method == http.MethodGet || method == http.MethodPut
+	case "/api/project-file-actions":
+		return method == http.MethodGet || method == http.MethodPost
 	}
 	switch method {
 	case http.MethodGet, http.MethodHead, http.MethodPost, http.MethodPut, http.MethodPatch, http.MethodDelete:

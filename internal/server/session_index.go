@@ -136,7 +136,22 @@ func (s *Server) noteSessionChanged(id string) {
 	wait := time.Until(s.index.next[id])
 	s.index.mu.Unlock()
 
-	time.AfterFunc(max(sessionIndexDelay, wait), func() {
+	s.publishSessionAfter(id, max(sessionIndexDelay, wait))
+}
+
+func (s *Server) publishSessionAfter(id string, delay time.Duration) {
+	time.AfterFunc(delay, func() {
+		// A change that came while the file was being read did not know yet when
+		// the interval of that update ends.
+		s.index.publishMu.Lock()
+		s.index.mu.Lock()
+		wait := time.Until(s.index.next[id])
+		s.index.mu.Unlock()
+		s.index.publishMu.Unlock()
+		if wait > 0 {
+			s.publishSessionAfter(id, wait)
+			return
+		}
 		s.startTask(func(context.Context) { s.publishSession(id) })
 	})
 }
