@@ -128,26 +128,28 @@ function defaultStorage() {
   }
 }
 
-function postSettings(url, settings, change, options) {
+function postSettings(url, body, options) {
   return syncFetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify({ settings, change }),
+    body: JSON.stringify(body),
     ...options,
   });
 }
 
-// localStorage already holds the values. A save that fails is tried again, or an older
-// one that did arrive would stay; what was changed again meanwhile is left out.
+// localStorage already holds the values. A save that fails is sent again, or an older one
+// that did arrive would stay. The server takes a repeat only in place of such an older one
+// of this page, never over what somebody else saved meanwhile.
 async function postSettingsInBackground(url, settings) {
   if (!syncFetch) return;
   const change = nextSettingsChange();
   const nameOf = (key) => `${url} ${key}`;
   for (const key of Object.keys(settings)) lastChanges.set(nameOf(key), change.number);
+  let body = { settings, change };
   for (const delay of [...RETRY_DELAYS_MS, null]) {
     try {
       // Also arrives when the page is closed meanwhile.
-      const response = await postSettings(url, settings, change, { keepalive: true });
+      const response = await postSettings(url, body, { keepalive: true });
       // Read to its end: Chrome may otherwise never count the request as finished.
       await response?.text?.();
       if (!(response?.status >= 500)) return;
@@ -160,6 +162,7 @@ async function postSettingsInBackground(url, settings) {
       Object.entries(settings).filter(([key]) => lastChanges.get(nameOf(key)) === change.number),
     );
     if (!syncFetch || !Object.keys(settings).length) return;
+    body = { repeat: { settings, change } };
   }
 }
 
@@ -185,11 +188,10 @@ export async function writeSettingAsync(
 ) {
   const str = String(value);
   if (syncFetch && SERVER_SETTING_KEYS.includes(key)) {
-    const resp = await postSettings(
-      settingsUrl(key, machineId),
-      { [key]: str },
-      nextSettingsChange(),
-    );
+    const resp = await postSettings(settingsUrl(key, machineId), {
+      settings: { [key]: str },
+      change: nextSettingsChange(),
+    });
     if (!resp?.ok) throw new Error(`saving ${key} failed: HTTP ${resp?.status}`);
     const data = await resp.json();
     if (data?.settings?.[key] !== str) throw new Error(`saving ${key} failed: not persisted`);

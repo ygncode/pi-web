@@ -234,8 +234,9 @@ describe('two quick changes', () => {
     writeSetting(theme, 'nord', { storage: fakeStorage() });
     await vi.advanceTimersByTimeAsync(10_000);
     const [, failed, again, ...more] = bodies(fetchImpl);
-    expect(again).toEqual(failed);
-    expect(again.settings).toEqual({ [theme]: 'nord' });
+    expect(failed.settings).toEqual({ [theme]: 'nord' });
+    // Not as a new save: only the server knows whether somebody else saved meanwhile.
+    expect(again).toEqual({ repeat: failed });
     expect(more).toEqual([]);
   });
 
@@ -250,7 +251,7 @@ describe('two quick changes', () => {
     );
     writeSetting(theme, 'nord', { storage: fakeStorage() });
     await vi.advanceTimersByTimeAsync(10_000);
-    expect(bodies(fetchImpl).map(({ settings }) => settings)).toEqual([
+    expect(bodies(fetchImpl).map(({ settings, repeat }) => settings || repeat.settings)).toEqual([
       { [theme]: 'light', 'pi-sessions:spinner-style': 'braille' },
       { [theme]: 'nord' },
       { 'pi-sessions:spinner-style': 'braille' },

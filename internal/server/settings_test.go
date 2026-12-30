@@ -375,6 +375,38 @@ func TestSaveSettingsKeepsTheLastChangeOfAPage(t *testing.T) {
 		})
 	}
 
+	const (
+		on     = `{"settings":{"pi-web:v1:terminal:enabled":"true"},"change":{"page":"a","number":1}}`
+		off    = `{"settings":{"pi-web:v1:terminal:enabled":"false"},"change":{"page":"a","number":2}}`
+		offByB = `{"settings":{"pi-web:v1:terminal:enabled":"false"},"change":{"page":"b","number":1}}`
+		offCtl = `{"settings":{"pi-web:v1:terminal:enabled":"false"}}`
+	)
+	again := func(save string) string { return `{"repeat":` + save + `}` }
+	for name, tc := range map[string]struct {
+		bodies []string
+		want   string
+	}{
+		"replaces an older change of its page":  {[]string{on, again(off)}, "false"},
+		"does not undo another page":            {[]string{on, offByB, again(on)}, "false"},
+		"does not undo pi-web-ctl":              {[]string{on, offCtl, again(on)}, "false"},
+		"does not undo a newer one of its page": {[]string{off, again(on)}, "false"},
+		"is ignored when nothing is known":      {[]string{again(off)}, "true"},
+	} {
+		t.Run("a repeat "+name, func(t *testing.T) {
+			s := &Server{db: newSettingsTestDB(t)}
+			for _, body := range tc.bodies {
+				w := httptest.NewRecorder()
+				s.handleSaveSettings(w, httptest.NewRequest(http.MethodPost, "/api/settings", strings.NewReader(body)))
+				if w.Code != http.StatusOK {
+					t.Fatalf("status = %d: %s", w.Code, w.Body)
+				}
+			}
+			if got := s.getSettings()[settingTerminalEnabled]; got != tc.want {
+				t.Fatalf("terminal enabled = %q, want %q", got, tc.want)
+			}
+		})
+	}
+
 	t.Run("other keys of an overtaken save still count", func(t *testing.T) {
 		s := &Server{db: newSettingsTestDB(t)}
 		for _, body := range []string{

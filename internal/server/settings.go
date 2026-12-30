@@ -270,6 +270,16 @@ type settingChangeNote struct {
 type settingChanges struct {
 	mu   sync.Mutex
 	last map[settingChangeKey]settingChangeNote
+	// Per setting, whose change is stored. Its Page is empty for a client without numbers.
+	stored map[string]settingsChange
+}
+
+// mayRepeatLocked: a save that is sent again may only replace an older change of the same
+// page. Anything else could undo what another page, device or pi-web-ctl saved meanwhile,
+// such as turning the terminal off. After a restart nothing is known, so it is ignored.
+func (c *settingChanges) mayRepeatLocked(key string, change settingsChange) bool {
+	stored := c.stored[key]
+	return change.Page != "" && stored.Page == change.Page && stored.Number < change.Number
 }
 
 func (c *settingChanges) isOvertakenLocked(key string, change settingsChange) bool {
@@ -277,6 +287,10 @@ func (c *settingChanges) isOvertakenLocked(key string, change settingsChange) bo
 }
 
 func (c *settingChanges) noteLocked(key string, change settingsChange) {
+	if c.stored == nil {
+		c.stored = make(map[string]settingsChange)
+	}
+	c.stored[key] = change
 	if change.Page == "" {
 		return
 	}
@@ -298,12 +312,21 @@ func (s *Server) handleSaveSettings(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var body struct {
+	type save struct {
 		Settings map[string]string `json:"settings"`
 		Change   settingsChange    `json:"change"`
 	}
+	var body struct {
+		save
+		// A save that is sent again. In a field of its own, so that an older pi-web, which
+		// would take it as a new one, refuses it.
+		Repeat *save `json:"repeat"`
+	}
 	if !decodeJSONBody(w, r, &body) {
 		return
+	}
+	if body.Repeat != nil {
+		body.save = *body.Repeat
 	}
 	if len(body.Settings) == 0 {
 		writeJSONError(w, http.StatusBadRequest, "settings is required")
@@ -329,6 +352,9 @@ func (s *Server) handleSaveSettings(w http.ResponseWriter, r *http.Request) {
 			continue // ignore unknown keys
 		}
 		if s.settingChanges.isOvertakenLocked(key, body.Change) {
+			continue
+		}
+		if body.Repeat != nil && !s.settingChanges.mayRepeatLocked(key, body.Change) {
 			continue
 		}
 		if err := s.storeSetting(key, value); err != nil {
