@@ -481,6 +481,19 @@ describe('/pi-web uninstall', () => {
     expect(shown).toContain('uninstalled');
   });
 
+  it.each([
+    ['agent/npm', []],
+    ['project/.pi/npm', ['-l']],
+  ])('removes a pi-remote beside it too (%s)', async (npm, flags) => {
+    symlinkSync(checkout, `${scope(`${root}/agent/npm`)}/pi-web`);
+    mkdirSync(`${scope(`${root}/${npm}`)}/pi-remote`);
+    expect((await run()).ran).toEqual([
+      uninstaller,
+      ['pi remove npm:@ygncode/pi-remote', ...flags].join(' '),
+      'pi remove npm:@ygncode/pi-web',
+    ]);
+  });
+
   it('mentions the website only when this computer was connected to it', async () => {
     symlinkSync(checkout, `${scope(`${root}/agent/npm`)}/pi-web`);
     expect((await run()).shown).not.toContain('website');

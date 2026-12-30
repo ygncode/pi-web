@@ -297,6 +297,13 @@ function Main {
   Info 'pi-web installer (Windows)'
   Write-Host ''
 
+  # As in install.sh: pi-remote beside pi-web does nothing.
+  if ($env:npm_package_name -eq '@ygncode/pi-remote' -and $PSScriptRoot -and
+    (Test-Path (Join-Path $PSScriptRoot '..\pi-web\package.json'))) {
+    Info 'The package @ygncode/pi-web is installed too, and has the program. Nothing to do.'
+    return
+  }
+
   $arch = Get-Arch
 
   $tag = Get-PackageTag

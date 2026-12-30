@@ -516,6 +516,17 @@ export function packageRemoveArgs(
   return null;
 }
 
+/** The same for a pi-remote beside pi-web, which would miss its program afterwards. */
+function otherRemoveArgs(cwd: string, removeArgs: string[]): string[][] {
+  return PACKAGE_NAMES.filter((name) => !removeArgs.includes(`npm:${name}`)).flatMap((name) => {
+    const isIn = (npmRoot: string) => existsSync(join(npmRoot, "node_modules", ...name.split("/")));
+    return [
+      ...(isIn(join(agentDir(), "npm")) ? [["remove", `npm:${name}`]] : []),
+      ...(isIn(join(cwd, ".pi", "npm")) ? [["remove", `npm:${name}`, "-l"]] : []),
+    ];
+  });
+}
+
 // `pi remove` alone leaves pi-web running: npm has no uninstall scripts since
 // version 7. So the uninstaller runs first, while the package still has it.
 async function uninstallPiWeb(
@@ -565,13 +576,16 @@ async function uninstallPiWeb(
     );
     return;
   }
-  const removed = await pi.exec("pi", removeArgs);
-  if (removed.code !== 0) {
-    ctx.ui.notify(
-      `pi-web is stopped and removed, but its pi package is not: ${removed.stderr.trim().slice(-500)}\nTry: pi ${removeArgs.join(" ")}`,
-      "error",
-    );
-    return;
+  // The package of this extension last: it has the uninstaller.
+  for (const args of [...otherRemoveArgs(ctx.cwd, removeArgs), removeArgs]) {
+    const removed = await pi.exec("pi", args);
+    if (removed.code !== 0) {
+      ctx.ui.notify(
+        `pi-web is stopped and removed, but its pi package is not: ${removed.stderr.trim().slice(-500)}\nTry: pi ${args.join(" ")}`,
+        "error",
+      );
+      return;
+    }
   }
   // What happened to a key for the website. Nothing on a computer without one.
   const aboutWebsite = stripVTControlCharacters(`${uninstaller.stdout}\n${uninstaller.stderr}`)

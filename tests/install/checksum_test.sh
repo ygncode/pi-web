@@ -118,6 +118,21 @@ RIGHT="$(sum_of "$NEW")"
 run_case "package" installed "$NEW" "$RIGHT" offline
 PACKAGE_NAME=@ygncode/pi-remote run_case "pi-remote package" installed "$NEW" "$RIGHT" offline
 PACKAGE_NAME=@ygncode/pi-remote run_case "pi-remote package, changed download" refused "$CHANGED" "$RIGHT" "$(sum_of "$CHANGED")"
+
+# pi-remote beside pi-web leaves the program alone.
+beside="$(mktemp -d)"
+mkdir -p "$beside/pi-remote" "$beside/pi-web" "$beside/bin"
+cp "$REPO_ROOT/install.sh" "$beside/pi-remote/"
+echo '{}' > "$beside/pi-web/package.json"
+printf '#!/bin/sh\necho v9.9.9\n' | tee "$beside/bin/pi-web" > "$beside/before"
+chmod +x "$beside/bin/pi-web"
+env -i "HOME=$beside" "PI_WEB_INSTALL_DIR=$beside/bin" PATH=/usr/bin:/bin npm_package_name=@ygncode/pi-remote npm_package_version=1.2.3 \
+  bash "$beside/pi-remote/install.sh" < /dev/null > "$beside/out.log" 2>&1 || fail "[beside pi-web] failed:"$'\n'"$(cat "$beside/out.log")"
+cmp -s "$beside/bin/pi-web" "$beside/before" || fail "[beside pi-web] the program was replaced"
+[[ ! -e "$beside/.config" ]] || fail "[beside pi-web] set up a service or its settings"
+rm -rf "$beside"
+echo "ok: pi-remote beside pi-web"
+
 PACKAGE_NAME=@ygncode/pi-web-x run_case "package of a similar name" refused "$CHANGED" "$RIGHT" offline
 run_case "package, changed download" refused "$CHANGED" "$RIGHT" "$RIGHT"
 run_case "package, cut download" refused "${NEW:0:15}" "$RIGHT" "$RIGHT"
