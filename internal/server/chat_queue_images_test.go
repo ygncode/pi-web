@@ -16,6 +16,7 @@ import (
 
 	"pi-web/internal/chat"
 	"pi-web/internal/chatqueue"
+	"pi-web/internal/workers"
 
 	_ "modernc.org/sqlite"
 )
@@ -307,6 +308,11 @@ func TestDrainerSendsQueuedImages(t *testing.T) {
 	if req.Message != "" || len(req.Images) != 2 || req.Images[0] != images[0] || req.Images[1] != images[1] {
 		t.Fatalf("Send req=%#v want images %#v", req, images)
 	}
+	if snap, err := s.chatQueue.List(id); err != nil || len(snap.Items) != 0 {
+		t.Fatalf("still listed: %+v, %v", snap, err)
+	}
+	// The copy stays until pi has used the message.
+	s.settleCopies(id, workers.CopyUsed, nil)
 	var orphans int
 	s.db.QueryRow(`SELECT COUNT(*) FROM chat_queue_images`).Scan(&orphans)
 	if orphans != 0 {

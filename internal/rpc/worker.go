@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/exec"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -17,6 +18,7 @@ import (
 	"time"
 
 	"pi-web/internal/chat"
+	"pi-web/internal/ownerlock"
 	"pi-web/internal/workers"
 )
 
@@ -41,6 +43,10 @@ type piRPCWorker struct {
 	promptsFree          chan struct{}
 	stops                int
 	settledRuns          int
+	copies               []int64 // of messages pi was given, see reportCopies
+	startedCopy          int64   // of the message that started the run, until pi writes it
+	writtenCopies        []int64 // see noteUserMessage
+	copySink             func(workers.CopyOutcome, []int64)
 	seq                  atomic.Uint64
 	pending              map[string]chan response
 	currentModel         string
@@ -174,6 +180,8 @@ type WorkerSinks struct {
 	Run        RunEventSink
 	Compaction CompactionSink
 	Bash       BashSink
+	Copies     func(workers.CopyOutcome, []int64)
+	OwnerFile  *os.File // pi holds it open until it ends
 }
 
 func NewPiWorkerWithStream(sessionPath string, sinks WorkerSinks) (workers.ChatWorker, error) {
@@ -193,6 +201,9 @@ func NewPiWorkerWithStream(sessionPath string, sinks WorkerSinks) (workers.ChatW
 	stderrBuf := &stderrText{}
 	cmd.Stderr = stderrBuf
 	cmd.WaitDelay = stderrDelay
+	if ownerlock.HeldByChildren && sinks.OwnerFile != nil {
+		cmd.ExtraFiles = []*os.File{sinks.OwnerFile}
+	}
 	worker := &piRPCWorker{
 		sessionPath:   sessionPath,
 		startedAt:     time.Now(),
@@ -208,6 +219,7 @@ func NewPiWorkerWithStream(sessionPath string, sinks WorkerSinks) (workers.ChatW
 
 		compactionSink: sinks.Compaction,
 		bashSink:       sinks.Bash,
+		copySink:       sinks.Copies,
 	}
 	if err := cmd.Start(); err != nil {
 		return nil, err
@@ -290,6 +302,9 @@ func (w *piRPCWorker) prompt(ctx context.Context, chat chat.Request, isStopped f
 		sent.answer = make(chan response, 1)
 		w.pending[id] = sent.answer
 		w.unanswered = append(w.unanswered, sent)
+		if chat.CopyID != 0 && !slices.Contains(w.copies, chat.CopyID) {
+			w.copies = append(w.copies, chat.CopyID)
+		}
 		w.mu.Unlock()
 		w.writeMu.Lock()
 		defer w.writeMu.Unlock()
@@ -318,9 +333,13 @@ func (w *piRPCWorker) prompt(ctx context.Context, chat chat.Request, isStopped f
 		w.mu.Lock()
 		w.status = workers.WorkerStatus{State: workers.WorkerStateError, Error: workers.ForBrowser(err)}
 		w.mu.Unlock()
+		if ctx.Err() == nil {
+			w.reportCopy(workers.CopyLost, chat.CopyID)
+		}
 		return err
 	}
 	if sent.disposition == "handled" {
+		w.reportCopy(workers.CopyUsed, chat.CopyID)
 		// An extension consumed the prompt without starting a run for it, so
 		// no agent_settled will follow to undo the optimistic running state.
 		w.mu.Lock()
@@ -700,9 +719,11 @@ func (w *piRPCWorker) consume(r io.Reader) {
 	// wait closes the pipe when pi exits, which can come before its end is read.
 	if err := scanner.Err(); err != nil && !errors.Is(err, os.ErrClosed) {
 		w.setError(err)
+		w.reportAllCopies(workers.CopyLost)
 		return
 	}
 	w.setError(w.awaitExit())
+	w.reportAllCopies(workers.CopyLost)
 }
 
 // awaitExit returns why pi is gone, once all of its error output is there. The
@@ -742,6 +763,7 @@ func (w *piRPCWorker) handleRPCLine(line string) {
 	if err := json.Unmarshal([]byte(line), &meta); err != nil {
 		return
 	}
+	w.reportWrittenCopies()
 	switch meta.Type {
 	case "response":
 		var res response
@@ -752,8 +774,11 @@ func (w *piRPCWorker) handleRPCLine(line string) {
 		ch := w.pending[res.ID]
 		delete(w.pending, res.ID)
 		res.settledRuns = w.settledRuns
-		if dispositionOf(res) == "queued" {
+		switch dispositionOf(res) {
+		case "queued":
 			w.noteQueuedLocked(res.ID)
+		case "started":
+			w.noteStartedLocked(res.ID)
 		}
 		w.mu.Unlock()
 		if ch != nil {
@@ -781,6 +806,7 @@ func (w *piRPCWorker) handleRPCLine(line string) {
 			w.emitStreamPreview(msg.AssistantMessageEvent)
 		}
 	case "message_end", "turn_end", "agent_end":
+		w.noteUserMessage(line)
 		w.completeStreamPreview()
 	case "agent_settled":
 		w.mu.Lock()
@@ -796,6 +822,7 @@ func (w *piRPCWorker) handleRPCLine(line string) {
 		w.markSynced()
 		w.forgetUnfinishedCompaction()
 		w.forgetSavedBash()
+		w.settleCopies()
 		w.emitRun(RunEvent{State: RunStateIdle})
 	case "queue_update":
 		// Always the complete list, so it replaces the last one.

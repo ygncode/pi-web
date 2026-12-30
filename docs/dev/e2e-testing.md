@@ -308,6 +308,7 @@ ms, or `held` until the spec calls `releaseStart(id)` (`e2e/lib/chat.ts`).
 The stub writes down which messages and commands it was given, and in which order:
 `receivedByPi(sessionsDir, id)`. The session file has another order, because pi writes a
 command only when it has ended.
+`STUB_PI_OUTLIVES` is how many ms the stub still runs after its pi-web has ended.
 `set_model` with the id `missing-model` fails like an unknown model.
 `schedule-run-now.spec.ts` uses both.
 

@@ -146,10 +146,11 @@ func (w *piRPCWorker) holdPromptsLocked() (release func()) {
 	w.promptHolds++
 	return func() {
 		w.mu.Lock()
-		defer w.mu.Unlock()
 		if w.promptHolds--; w.promptHolds == 0 {
 			close(w.promptsFree)
 		}
+		w.mu.Unlock()
+		w.settleCopies()
 	}
 }
 

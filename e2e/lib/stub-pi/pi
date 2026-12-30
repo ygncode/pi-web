@@ -76,6 +76,12 @@ function lastEntryId() {
   return null;
 }
 
+// Like real pi, which writes a message right after it has sent message_end for it.
+function appendUserEntry(entry) {
+  send({ type: "message_end", message: entry.message });
+  appendEntry(entry);
+}
+
 function appendEntry(entry) {
   fs.appendFileSync(sessionPath, JSON.stringify(entry) + "\n");
 }
@@ -162,7 +168,7 @@ function parseTextEnd(raw) {
 
 function runTextEnd(userText, reply, textEndMs) {
   const user = messageEntry("user", userText, lastEntryId());
-  appendEntry(user.entry);
+  appendUserEntry(user.entry);
   const held = textEndMs === "held";
   nextStage(held ? "held" : 300, () => {
     send({ type: "message_update", assistantMessageEvent: { type: "text_delta", delta: reply } });
@@ -195,7 +201,7 @@ function parseAutoCompact(raw) {
 function runAutoCompact(userText, reply) {
   const before = sessionEntries();
   const user = messageEntry("user", userText, lastEntryId());
-  appendEntry(user.entry);
+  appendUserEntry(user.entry);
   send({ type: "compaction_start", reason: "threshold" });
   const compactThenAnswer = () => {
     if (!fs.existsSync(compactReleasePath())) {
@@ -245,7 +251,7 @@ function parseStream(raw) {
 
 function runStream(userText, reply, words, wordMs, rounds) {
   const user = messageEntry("user", userText, lastEntryId());
-  appendEntry(user.entry);
+  appendUserEntry(user.entry);
   let parentId = user.id;
   let round = 0;
   let word = 0;
@@ -284,7 +290,7 @@ function runStream(userText, reply, words, wordMs, rounds) {
 
 function runSteps(userText, reply, steps, stepMs) {
   const user = messageEntry("user", userText, lastEntryId());
-  appendEntry(user.entry);
+  appendUserEntry(user.entry);
   let parentId = user.id;
   let step = 0;
   const next = () => {
@@ -354,7 +360,7 @@ function toolStep(n) {
 
 function runTools(userText, reply, tools, toolMs, readsImage) {
   const user = messageEntry("user", userText, lastEntryId());
-  appendEntry(user.entry);
+  appendUserEntry(user.entry);
   let parentId = user.id;
   let n = 0;
   steersAfterCall = [];
@@ -388,7 +394,7 @@ function runTools(userText, reply, tools, toolMs, readsImage) {
       if (steers.length) sendQueueUpdate();
       for (const steer of steers) {
         const steered = messageEntry("user", steer, parentId);
-        appendEntry(steered.entry);
+        appendUserEntry(steered.entry);
         parentId = steered.id;
       }
       if (n < tools) {
@@ -410,7 +416,7 @@ function writeTurn(userText, reply) {
   if (userText === unwrittenPrompt) unwrittenPrompt = null;
   if (!sessionPath) return;
   const user = messageEntry("user", userText, lastEntryId());
-  appendEntry(user.entry);
+  appendUserEntry(user.entry);
   appendEntry(messageEntry("assistant", reply, user.id).entry);
 }
 
@@ -788,7 +794,7 @@ function handle(cmd) {
         // Real pi has the message in the file from the start of the run.
         if (unwrittenPrompt !== null) {
           const user = messageEntry("user", unwrittenPrompt, lastEntryId());
-          appendEntry(user.entry);
+          appendUserEntry(user.entry);
           const answer = messageEntry("assistant", "", user.id).entry;
           Object.assign(answer.message, { content: [], stopReason: "aborted" });
           appendEntry(answer);
@@ -871,7 +877,9 @@ rl.on("line", (line) => {
   }
   if (cmd && cmd.id) handle(cmd);
 });
+// STUB_PI_OUTLIVES is how many ms this pi still runs after its pi-web has ended, like one
+// with an extension that is slow to shut down.
 rl.on("close", () => {
   bashChild?.stop();
-  process.exit(0);
+  setTimeout(() => process.exit(0), Number(process.env.STUB_PI_OUTLIVES ?? 0));
 });
