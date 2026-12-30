@@ -44,13 +44,17 @@ type piRPCWorker struct {
 	currentModel         string
 	currentProvider      string
 	currentThinkingLevel string
-	stderrBuf            *strings.Builder
-	commands             []workers.SlashCommand
-	commandsCached       bool
-	lastActive           atomic.Int64 // unix nanos; only user-initiated actions update this
-	streamSink           StreamEventSink
-	streamPreview        *streamPreviewAccumulator
-	runSink              RunEventSink
+	stderrBuf            *stderrText
+	exited               chan struct{} // closed when pi is gone and its error output is read
+	exitErr              error         // of cmd.Wait, once exited is closed
+	// wordsFollow: the status is already an error, and setError still adds why.
+	wordsFollow    bool
+	commands       []workers.SlashCommand
+	commandsCached bool
+	lastActive     atomic.Int64 // unix nanos; only user-initiated actions update this
+	streamSink     StreamEventSink
+	streamPreview  *streamPreviewAccumulator
+	runSink        RunEventSink
 	// syncedFile is the session file's size+mtime as of the last time this
 	// worker's in-memory tree matched it (spawn, or a settled run). A
 	// different value before the next prompt means another process (a
@@ -184,8 +188,9 @@ func NewPiWorkerWithStream(sessionPath string, sinks WorkerSinks) (workers.ChatW
 	if err != nil {
 		return nil, err
 	}
-	var stderrBuf strings.Builder
-	cmd.Stderr = &stderrBuf
+	stderrBuf := &stderrText{}
+	cmd.Stderr = stderrBuf
+	cmd.WaitDelay = stderrDelay
 	worker := &piRPCWorker{
 		sessionPath:   sessionPath,
 		startedAt:     time.Now(),
@@ -193,7 +198,8 @@ func NewPiWorkerWithStream(sessionPath string, sinks WorkerSinks) (workers.ChatW
 		stdin:         stdin,
 		status:        workers.WorkerStatus{State: workers.WorkerStateIdle},
 		pending:       make(map[string]chan response),
-		stderrBuf:     &stderrBuf,
+		stderrBuf:     stderrBuf,
+		exited:        make(chan struct{}),
 		streamSink:    sinks.Stream,
 		streamPreview: &streamPreviewAccumulator{},
 		runSink:       sinks.Run,
@@ -694,7 +700,33 @@ func (w *piRPCWorker) consume(r io.Reader) {
 		w.setError(err)
 		return
 	}
-	w.setError(errors.New("pi exited"))
+	w.setError(w.awaitExit())
+}
+
+// awaitExit returns why pi is gone, once all of its error output is there. The
+// worker is broken from the start, so that nothing is sent to it meanwhile.
+func (w *piRPCWorker) awaitExit() error {
+	gone := errors.New("pi exited")
+	if w.exited == nil {
+		return gone
+	}
+	w.mu.Lock()
+	if w.status.State != workers.WorkerStateError {
+		w.status = workers.WorkerStatus{State: workers.WorkerStateError, Error: gone.Error()}
+		w.wordsFollow = true
+	}
+	w.mu.Unlock()
+	select {
+	case <-w.exited:
+	case <-time.After(exitLimit):
+		_ = w.Close()
+		<-w.exited
+	}
+	var exit *exec.ExitError
+	if errors.As(w.exitErr, &exit) {
+		return fmt.Errorf("pi exited: %w", exit)
+	}
+	return gone
 }
 
 func (w *piRPCWorker) handleRPCLine(line string) {
@@ -813,9 +845,9 @@ func (w *piRPCWorker) completeStreamPreview() {
 }
 
 func (w *piRPCWorker) wait() {
-	if err := w.cmd.Wait(); err != nil {
-		w.setError(fmt.Errorf("pi exited: %w", err))
-	}
+	// It also closes pi's output, which ends consume.
+	w.exitErr = w.cmd.Wait()
+	close(w.exited)
 }
 
 func (w *piRPCWorker) setError(err error) {
@@ -824,8 +856,9 @@ func (w *piRPCWorker) setError(err error) {
 	}
 	w.mu.Lock()
 	defer w.mu.Unlock()
-	if w.status.State != workers.WorkerStateError {
+	if w.status.State != workers.WorkerStateError || w.wordsFollow {
 		w.status = workers.WorkerStatus{State: workers.WorkerStateError, Error: workers.ForBrowser(err)}
+		w.wordsFollow = false
 	}
 	if w.manualCompaction == nil && w.compaction != nil && w.compaction.State == workers.CompactionRunning {
 		failed := compactionFailure(workers.ForBrowser(err))

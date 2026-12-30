@@ -6855,6 +6855,10 @@
       -webkit-app-region: no-drag;
       app-region: no-drag;
     }
+    .pi-sheet-header-extra {
+      flex-shrink: 0;
+      margin-inline-start: auto;
+    }
     .pi-sheet-back {
       display: inline-flex;
       align-items: center;
@@ -6978,6 +6982,99 @@
 
     /* Diff review modal — full-page sheet hosting the @pierre/diffs viewer.
        Overrides the default centered-dialog sheet sizing. */
+    .pi-sheet-panel.project-file-editor-panel:not(.pi-sheet-mobile) {
+      width: min(calc(100% - 32px), 760px);
+      max-width: none;
+      height: min(72vh, 720px);
+    }
+    .pi-sheet-panel.pi-sheet-mobile.project-file-editor-panel {
+      height: 100%;
+      max-height: none;
+    }
+    .right-sidebar .pi-sheet-backdrop.pi-sheet-mobile.project-file-editor-backdrop {
+      /* The narrow Files drawer is already positioned against the visual viewport. */
+      position: absolute;
+      inset: 0;
+    }
+    .pi-sheet-panel.project-file-editor-panel .project-file-editor-body {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-inline: 12px;
+    }
+    .pi-sheet-panel.pi-sheet-mobile.project-file-editor-panel .pi-sheet-close-x {
+      width: 44px;
+      height: 44px;
+    }
+    .project-file-editor-info {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px 12px;
+      color: var(--text-soft);
+    }
+    .project-file-editor-info p {
+      margin: 0;
+    }
+    .project-file-editor-info details {
+      width: 100%;
+      overflow: auto;
+    }
+    .project-file-editor-info pre {
+      max-height: min(20vh, 144px);
+      overflow: auto;
+      margin: 4px 0 0;
+      padding: 8px;
+      background: var(--code-bg);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .project-file-editor-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    button.project-file-editor-button {
+      min-height: 44px;
+      padding: 4px 8px;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--dim);
+      border-radius: 6px;
+      font: inherit;
+      cursor: pointer;
+    }
+    button.project-file-editor-button.project-file-save {
+      min-width: 64px;
+      color: var(--body-bg);
+      background: var(--accent);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    button.project-file-editor-button:disabled {
+      color: var(--text-soft);
+      background: var(--surface-2);
+      border-color: var(--dim);
+      cursor: default;
+    }
+    .project-file-editor-input {
+      box-sizing: border-box;
+      flex: 1;
+      min-height: 72px;
+      width: 100%;
+      resize: none;
+      padding: 12px;
+      border: 1px solid var(--dim);
+      border-radius: 6px;
+      background: var(--input-bg, var(--surface));
+      color: var(--text);
+      font-family: var(--font-code, ui-monospace, monospace);
+      font-size: 16px;
+      line-height: 1.5;
+      tab-size: 4;
+    }
+
     .pi-sheet-panel.diff-sheet-panel {
       max-width: none;
       width: 100vw;

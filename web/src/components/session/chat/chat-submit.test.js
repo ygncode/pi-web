@@ -156,6 +156,8 @@ describe('chat submit', () => {
     const { dom, form, textarea, sendButton, cancelButton } = setupDom();
     const other = form.appendChild(dom.window.document.createElement('button'));
     other.type = 'button';
+    // As the popovers of the composer do.
+    other.addEventListener('click', (event) => event.stopPropagation());
     const cancelChat = vi.fn(async () => new Response('{"ok":true}', { status: 200 }));
     setupChatSubmission({
       windowImpl: dom.window,

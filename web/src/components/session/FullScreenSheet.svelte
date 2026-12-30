@@ -35,6 +35,8 @@
     children,
     // Without it the content has its own bar and close button.
     showHeader = true,
+    // Controls in the header, before the close button.
+    headerExtra = null,
   } = $props();
 
   const SHEET_BREAKPOINT = 900;
@@ -271,6 +273,9 @@
             </button>
           {:else}
             <div></div>
+          {/if}
+          {#if headerExtra}
+            <div class="pi-sheet-header-extra">{@render headerExtra()}</div>
           {/if}
           {#if showClose || mobile}
             <button

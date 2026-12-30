@@ -33,7 +33,8 @@ func OneShot(ctx context.Context, command string, extraFields map[string]any) (j
 		return nil, err
 	}
 	var stderrBuf strings.Builder
-	cmd.Stderr = &stderrBuf
+	cmd.Stderr = &stderrBuf // read it only after cmd.Wait
+	cmd.WaitDelay = stderrDelay
 
 	if err := cmd.Start(); err != nil {
 		return nil, err
@@ -56,8 +57,9 @@ func OneShot(ctx context.Context, command string, extraFields map[string]any) (j
 	}
 
 	type result struct {
-		data json.RawMessage
-		err  error
+		data   json.RawMessage
+		err    error
+		exited bool
 	}
 	resCh := make(chan result, 1)
 	go func() {
@@ -86,11 +88,17 @@ func OneShot(ctx context.Context, command string, extraFields map[string]any) (j
 			resCh <- result{err: err}
 			return
 		}
-		resCh <- result{err: withStderr(fmt.Errorf("pi exited before it answered %s", command), stderrBuf.String())}
+		resCh <- result{exited: true}
 	}()
 
 	select {
 	case r := <-resCh:
+		if r.exited {
+			kill := time.AfterFunc(exitLimit, func() { _ = cmd.Process.Kill() })
+			defer kill.Stop()
+			_ = cmd.Wait()
+			return nil, withStderr(fmt.Errorf("pi exited before it answered %s", command), stderrBuf.String())
+		}
 		return r.data, r.err
 	case <-ctx.Done():
 		return nil, ctx.Err()
