@@ -1099,6 +1099,43 @@ export default {
   'greeting.newYear.message': 'Wishing you a year of good work and good rest.',
   'greeting.dismissHint': 'Press any key or tap to continue',
 
+  // ── Account, on the piremotecontrol website ──
+  'account.title': 'Account',
+  'account.email': 'Email',
+  'account.signOut': 'Sign out',
+  'account.devices': 'Signed-in devices',
+  'account.thisDevice': 'This device',
+  'account.lastUsed': 'Last used {date}',
+  'account.signedIn': 'Signed in {date}',
+  'account.signOutDevice': 'Sign out {device}',
+  'account.signOutOthers': 'Sign out all other devices',
+  'account.signedOut': 'Signed out.',
+  'account.signedOutPartly':
+    'Signed out. A page still open there can take about 10 minutes to stop.',
+  'account.failed': 'That did not work. Try again.',
+  'account.loadFailed': 'This could not be loaded.',
+  'account.retry': 'Try again',
+
+  // ── This pi-web, where the website has Account ──
+  'thisPiWeb.title': 'This pi-web',
+  'thisPiWeb.name': 'Name',
+  'thisPiWeb.token': 'An access token is set',
+  'thisPiWeb.tokenHint':
+    'Whoever has it can run commands on this computer with your rights. To see it, type this in pi:',
+  'thisPiWeb.noToken': 'No access token is set',
+  'thisPiWeb.noTokenHint':
+    'pi-web works only on this computer until you set one. Your other devices cannot open it.',
+  'thisPiWeb.setToken': 'How to use it on other devices',
+  'thisPiWeb.website': 'Set up for {website}',
+  'thisPiWeb.websiteUnusable': 'The key for the website cannot be used',
+  'thisPiWeb.websiteHint':
+    'Whoever can use the account there can run commands on this computer. To end this, run this in a terminal here:',
+  'thisPiWeb.websiteUnusableHint': 'To see why, run this in a terminal here:',
+  'thisPiWeb.noWebsite': 'Not set up for a website',
+  'thisPiWeb.noWebsiteHint':
+    'With app.piremotecontrol.com you can use this computer from any browser, without Tailscale.',
+  'thisPiWeb.howToConnect': 'How to connect it',
+
   // ── Machines ──
   'machines.title': 'Machines',
   'service.intro':

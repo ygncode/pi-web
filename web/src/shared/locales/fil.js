@@ -1133,6 +1133,43 @@ export default {
     'Hangad namin sa iyo ang isang taon ng mahusay na trabaho at mahusay na pahinga.',
   'greeting.dismissHint': 'Pindutin ang kahit anong key o i-tap para magpatuloy',
 
+  // ── Account, on the piremotecontrol website ──
+  'account.title': 'Account',
+  'account.email': 'Email',
+  'account.signOut': 'Mag-sign out',
+  'account.devices': 'Mga naka-sign in na device',
+  'account.thisDevice': 'Ang device na ito',
+  'account.lastUsed': 'Huling ginamit noong {date}',
+  'account.signedIn': 'Nag-sign in noong {date}',
+  'account.signOutDevice': 'I-sign out ang {device}',
+  'account.signOutOthers': 'I-sign out ang lahat ng iba pang device',
+  'account.signedOut': 'Na-sign out na.',
+  'account.signedOutPartly':
+    'Na-sign out na. Maaaring abutin nang mga 10 minuto bago huminto ang page na bukas pa roon.',
+  'account.failed': 'Hindi iyon gumana. Subukan muli.',
+  'account.loadFailed': 'Hindi ito ma-load.',
+  'account.retry': 'Subukan muli',
+
+  // ── This pi-web, where the website has Account ──
+  'thisPiWeb.title': 'Ang pi-web na ito',
+  'thisPiWeb.name': 'Pangalan',
+  'thisPiWeb.token': 'May nakatakdang access token',
+  'thisPiWeb.tokenHint':
+    'Sinumang mayroon nito ay makakapagpatakbo ng mga command sa computer na ito gamit ang iyong mga pahintulot. Para makita ito, i-type ito sa pi:',
+  'thisPiWeb.noToken': 'Walang nakatakdang access token',
+  'thisPiWeb.noTokenHint':
+    "Gumagana lang ang pi-web sa computer na ito hangga't hindi ka nagtatakda nito. Hindi ito mabubuksan ng iba mo pang device.",
+  'thisPiWeb.setToken': 'Paano ito gamitin sa ibang device',
+  'thisPiWeb.website': 'Naka-set up para sa {website}',
+  'thisPiWeb.websiteUnusable': 'Hindi magamit ang key para sa website',
+  'thisPiWeb.websiteHint':
+    'Sinumang makakagamit ng account doon ay makakapagpatakbo ng mga command sa computer na ito. Para ihinto ito, patakbuhin ito sa isang terminal dito:',
+  'thisPiWeb.websiteUnusableHint': 'Para makita kung bakit, patakbuhin ito sa isang terminal dito:',
+  'thisPiWeb.noWebsite': 'Hindi naka-set up para sa isang website',
+  'thisPiWeb.noWebsiteHint':
+    'Sa app.piremotecontrol.com, magagamit mo ang computer na ito mula sa anumang browser, nang walang Tailscale.',
+  'thisPiWeb.howToConnect': 'Paano ito ikonekta',
+
   // ── Machines ──
   'machines.title': 'Mga Machine',
   'service.intro':

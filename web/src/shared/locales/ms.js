@@ -1121,6 +1121,43 @@ export default {
     'Semoga tahun anda dipenuhi kerja yang baik dan rehat yang secukupnya.',
   'greeting.dismissHint': 'Tekan sebarang kekunci atau ketik untuk meneruskan',
 
+  // ── Account, on the piremotecontrol website ──
+  'account.title': 'Akaun',
+  'account.email': 'E-mel',
+  'account.signOut': 'Log keluar',
+  'account.devices': 'Peranti yang dilog masuk',
+  'account.thisDevice': 'Peranti ini',
+  'account.lastUsed': 'Kali terakhir digunakan {date}',
+  'account.signedIn': 'Dilog masuk {date}',
+  'account.signOutDevice': 'Log keluar {device}',
+  'account.signOutOthers': 'Log keluar semua peranti lain',
+  'account.signedOut': 'Telah dilog keluar.',
+  'account.signedOutPartly':
+    'Telah dilog keluar. Halaman yang masih terbuka di sana mungkin mengambil masa kira-kira 10 minit untuk berhenti.',
+  'account.failed': 'Tindakan itu tidak berjaya. Cuba lagi.',
+  'account.loadFailed': 'Ini tidak dapat dimuatkan.',
+  'account.retry': 'Cuba lagi',
+
+  // ── This pi-web, where the website has Account ──
+  'thisPiWeb.title': 'pi-web ini',
+  'thisPiWeb.name': 'Nama',
+  'thisPiWeb.token': 'Token akses telah ditetapkan',
+  'thisPiWeb.tokenHint':
+    'Sesiapa yang memilikinya boleh menjalankan perintah pada komputer ini dengan hak anda. Untuk melihatnya, taip ini dalam pi:',
+  'thisPiWeb.noToken': 'Tiada token akses ditetapkan',
+  'thisPiWeb.noTokenHint':
+    'pi-web hanya berfungsi pada komputer ini sehingga anda menetapkannya. Peranti anda yang lain tidak boleh membukanya.',
+  'thisPiWeb.setToken': 'Cara menggunakannya pada peranti lain',
+  'thisPiWeb.website': 'Disediakan untuk {website}',
+  'thisPiWeb.websiteUnusable': 'Kunci untuk laman web tidak boleh digunakan',
+  'thisPiWeb.websiteHint':
+    'Sesiapa yang boleh menggunakan akaun di sana boleh menjalankan perintah pada komputer ini. Untuk menamatkannya, jalankan ini dalam terminal di sini:',
+  'thisPiWeb.websiteUnusableHint': 'Untuk melihat sebabnya, jalankan ini dalam terminal di sini:',
+  'thisPiWeb.noWebsite': 'Tidak disediakan untuk laman web',
+  'thisPiWeb.noWebsiteHint':
+    'Dengan app.piremotecontrol.com, anda boleh menggunakan komputer ini dari mana-mana pelayar, tanpa Tailscale.',
+  'thisPiWeb.howToConnect': 'Cara menyambungkannya',
+
   // ── Machines ──
   'machines.title': 'Mesin',
   'service.intro':

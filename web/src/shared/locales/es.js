@@ -1126,6 +1126,44 @@ export default {
   'greeting.newYear.message': 'Te deseamos un año de buen trabajo y buen descanso.',
   'greeting.dismissHint': 'Pulsa cualquier tecla o toca para continuar',
 
+  // ── Account, on the piremotecontrol website ──
+  'account.title': 'Cuenta',
+  'account.email': 'Correo electrónico',
+  'account.signOut': 'Cerrar sesión',
+  'account.devices': 'Dispositivos con sesión iniciada',
+  'account.thisDevice': 'Este dispositivo',
+  'account.lastUsed': 'Último uso: {date}',
+  'account.signedIn': 'Sesión iniciada: {date}',
+  'account.signOutDevice': 'Cerrar sesión en {device}',
+  'account.signOutOthers': 'Cerrar sesión en todos los demás dispositivos',
+  'account.signedOut': 'Sesión cerrada.',
+  'account.signedOutPartly':
+    'Sesión cerrada. Una página que siga abierta allí puede tardar unos 10 minutos en dejar de funcionar.',
+  'account.failed': 'No ha funcionado. Inténtalo de nuevo.',
+  'account.loadFailed': 'No se ha podido cargar.',
+  'account.retry': 'Reintentar',
+
+  // ── This pi-web, where the website has Account ──
+  'thisPiWeb.title': 'Este pi-web',
+  'thisPiWeb.name': 'Nombre',
+  'thisPiWeb.token': 'Hay un token de acceso configurado',
+  'thisPiWeb.tokenHint':
+    'Quien lo tenga puede ejecutar comandos en este equipo con tus permisos. Para verlo, escribe esto en pi:',
+  'thisPiWeb.noToken': 'No hay ningún token de acceso configurado',
+  'thisPiWeb.noTokenHint':
+    'pi-web solo funciona en este equipo hasta que configures uno. Tus otros dispositivos no pueden abrirlo.',
+  'thisPiWeb.setToken': 'Cómo usarlo en otros dispositivos',
+  'thisPiWeb.website': 'Configurado para {website}',
+  'thisPiWeb.websiteUnusable': 'No se puede usar la clave del sitio web',
+  'thisPiWeb.websiteHint':
+    'Quien pueda usar la cuenta de ese sitio puede ejecutar comandos en este equipo. Para acabar con esto, ejecuta lo siguiente en una terminal de este equipo:',
+  'thisPiWeb.websiteUnusableHint':
+    'Para ver el motivo, ejecuta esto en una terminal de este equipo:',
+  'thisPiWeb.noWebsite': 'No está configurado para ningún sitio web',
+  'thisPiWeb.noWebsiteHint':
+    'Con app.piremotecontrol.com puedes usar este equipo desde cualquier navegador, sin Tailscale.',
+  'thisPiWeb.howToConnect': 'Cómo conectarlo',
+
   // ── Machines ──
   'machines.title': 'Máquinas',
   'service.intro':

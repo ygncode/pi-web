@@ -1141,6 +1141,43 @@ export default {
   'greeting.newYear.message': 'Nous vous souhaitons une année de beau travail et de bon repos.',
   'greeting.dismissHint': 'Appuyez sur une touche ou touchez l’écran pour continuer',
 
+  // ── Account, on the piremotecontrol website ──
+  'account.title': 'Compte',
+  'account.email': 'E-mail',
+  'account.signOut': 'Se déconnecter',
+  'account.devices': 'Appareils connectés',
+  'account.thisDevice': 'Cet appareil',
+  'account.lastUsed': 'Dernière utilisation : {date}',
+  'account.signedIn': 'Connecté le {date}',
+  'account.signOutDevice': 'Déconnecter {device}',
+  'account.signOutOthers': 'Déconnecter tous les autres appareils',
+  'account.signedOut': 'Déconnecté.',
+  'account.signedOutPartly':
+    "Déconnecté. Une page encore ouverte sur cet appareil peut mettre environ 10 minutes à s'arrêter.",
+  'account.failed': "Cela n'a pas fonctionné. Réessayez.",
+  'account.loadFailed': 'Le chargement a échoué.',
+  'account.retry': 'Réessayer',
+
+  // ── This pi-web, where the website has Account ──
+  'thisPiWeb.title': 'Ce pi-web',
+  'thisPiWeb.name': 'Nom',
+  'thisPiWeb.token': "Un jeton d'accès est défini",
+  'thisPiWeb.tokenHint':
+    'Toute personne qui le possède peut exécuter des commandes sur cet ordinateur avec vos droits. Pour le voir, saisissez ceci dans pi :',
+  'thisPiWeb.noToken': "Aucun jeton d'accès n'est défini",
+  'thisPiWeb.noTokenHint':
+    "pi-web ne fonctionne que sur cet ordinateur tant que vous n'en avez pas défini un. Vos autres appareils ne peuvent pas l'ouvrir.",
+  'thisPiWeb.setToken': "Comment l'utiliser sur d'autres appareils",
+  'thisPiWeb.website': 'Configuré pour {website}',
+  'thisPiWeb.websiteUnusable': 'La clé pour le site web ne peut pas être utilisée',
+  'thisPiWeb.websiteHint':
+    'Toute personne qui peut utiliser le compte sur ce site peut exécuter des commandes sur cet ordinateur. Pour y mettre fin, exécutez ceci dans un terminal ici :',
+  'thisPiWeb.websiteUnusableHint': 'Pour savoir pourquoi, exécutez ceci dans un terminal ici :',
+  'thisPiWeb.noWebsite': 'Non configuré pour un site web',
+  'thisPiWeb.noWebsiteHint':
+    "Avec app.piremotecontrol.com, vous pouvez utiliser cet ordinateur depuis n'importe quel navigateur, sans Tailscale.",
+  'thisPiWeb.howToConnect': 'Comment le connecter',
+
   // ── Machines ──
   'machines.title': 'Machines',
   'service.intro':

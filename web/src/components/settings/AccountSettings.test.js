@@ -1,0 +1,116 @@
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, waitFor } from '@testing-library/svelte';
+import { jsonResponse } from '../machines/machines.test-helpers.js';
+import AccountSettings from './AccountSettings.svelte';
+
+const all = (selector) => [...document.querySelectorAll(selector)];
+const button = (id) => document.querySelector(`[data-account-end="${id}"]`);
+const at = Date.UTC(2026, 11, 30, 12);
+const device = (id, name, current = false) => ({
+  id,
+  device: name,
+  createdAt: at,
+  seenAt: at,
+  current,
+});
+
+let sessions;
+let answers;
+let fetchImpl;
+let leave;
+beforeEach(() => {
+  sessions = [device('a', 'Firefox on Linux'), device('b', 'Chrome on Mac', true)];
+  answers = {};
+  leave = vi.fn();
+  fetchImpl = vi.fn(async (url, { method }) => {
+    const answer = answers[`${method} ${url}`];
+    if (answer) return answer();
+    if (url === '/api/account') return jsonResponse({ email: 'me@example.test' });
+    if (url === '/api/account/sessions') return jsonResponse({ sessions });
+    return jsonResponse({ ok: true });
+  });
+});
+afterEach(cleanup);
+
+async function open() {
+  render(AccountSettings, { fetchImpl, leave });
+  await waitFor(() => expect(all('[data-account-device]').length).toBe(sessions.length));
+}
+
+it('shows the address and this device first, as text and not as HTML', async () => {
+  sessions[0].device = '<img src=x>';
+  await open();
+  expect(document.querySelector('[data-account-email]').textContent).toBe('me@example.test');
+  expect(all('[data-account-device] .name').map((el) => el.textContent)).toEqual([
+    'Chrome on Mac',
+    '<img src=x>',
+  ]);
+  expect(document.querySelector('img')).toBeNull();
+  expect(all('[data-account-end]')).toHaveLength(1); // Not this device, and no "all others" for one.
+});
+
+it('ends one device, also one that is signed out already, and says when a page may go on', async () => {
+  sessions.push(device('c', 'Safari on iPhone'));
+  answers['DELETE /api/account/sessions?id=a'] = () => jsonResponse({ ok: true, partial: true });
+  answers['DELETE /api/account/sessions?id=c'] = () => jsonResponse({ error: 'not found' }, 404);
+  await open();
+  expect(button('others')).not.toBeNull();
+  await fireEvent.click(button('a'));
+  await waitFor(() => expect(button('a')).toBeNull());
+  expect(document.querySelector('[role="status"]').textContent).toMatch(/about 10 minutes/);
+  expect(button('others')).toBeNull();
+  await fireEvent.click(button('c'));
+  await waitFor(() => expect(all('[data-account-device]')).toHaveLength(1));
+});
+
+it('ends all others', async () => {
+  sessions.push(device('c', 'Safari on iPhone'));
+  await open();
+  await fireEvent.click(button('others'));
+  await waitFor(() => expect(all('[data-account-device]')).toHaveLength(1));
+  expect(fetchImpl).toHaveBeenCalledWith('/api/account/sessions?id=others', { method: 'DELETE' });
+});
+
+it('keeps a device whose end failed', async () => {
+  answers['DELETE /api/account/sessions?id=a'] = () => jsonResponse({}, 500);
+  await open();
+  await fireEvent.click(button('a'));
+  await waitFor(() => expect(all('[role="alert"]').at(-1).textContent).toMatch(/did not work/));
+  expect(button('a')).not.toBeNull();
+  expect(button('a').disabled).toBe(false);
+});
+
+it('goes to the sign-in page after signing out, and when this browser is signed out already', async () => {
+  await open();
+  await fireEvent.click(document.querySelector('[data-account-signout]'));
+  await waitFor(() => expect(leave).toHaveBeenCalledWith('/signin'));
+  expect(fetchImpl).toHaveBeenCalledWith('/auth/signout', { method: 'POST' });
+  cleanup();
+  leave.mockClear();
+  answers['GET /api/account'] = () => jsonResponse({ error: 'unauthorized' }, 401);
+  render(AccountSettings, { fetchImpl, leave });
+  await waitFor(() => expect(leave).toHaveBeenCalledWith('/signin'));
+});
+
+it('leaves when this browser was signed out from elsewhere meanwhile', async () => {
+  answers['DELETE /api/account/sessions?id=a'] = () => jsonResponse({ error: 'unauthorized' }, 401);
+  await open();
+  await fireEvent.click(button('a'));
+  await waitFor(() => expect(leave).toHaveBeenCalledWith('/signin'));
+  expect(document.querySelector('[role="status"]').textContent).toBe('');
+});
+
+it('stays when signing out failed, and offers to load again', async () => {
+  answers['POST /auth/signout'] = () => jsonResponse({}, 500);
+  await open();
+  await fireEvent.click(document.querySelector('[data-account-signout]'));
+  await waitFor(() => expect(all('[role="alert"]').at(-1).textContent).toMatch(/did not work/));
+  expect(leave).not.toHaveBeenCalled();
+  cleanup();
+  answers['GET /api/account'] = () => jsonResponse({}, 500);
+  render(AccountSettings, { fetchImpl, leave });
+  await waitFor(() => expect(document.querySelector('button')?.textContent).toBe('Try again'));
+  delete answers['GET /api/account'];
+  await fireEvent.click(document.querySelector('button'));
+  await waitFor(() => expect(all('[data-account-device]')).toHaveLength(2));
+});

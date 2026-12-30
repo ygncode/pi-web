@@ -1052,6 +1052,42 @@ export default {
   'greeting.newYear.message': '愿你新的一年工作顺利，也能好好休息。',
   'greeting.dismissHint': '按任意键或轻点以继续',
 
+  // ── Account, on the piremotecontrol website ──
+  'account.title': '账户',
+  'account.email': '邮箱',
+  'account.signOut': '退出登录',
+  'account.devices': '已登录的设备',
+  'account.thisDevice': '此设备',
+  'account.lastUsed': '上次使用：{date}',
+  'account.signedIn': '登录时间：{date}',
+  'account.signOutDevice': '将 {device} 退出登录',
+  'account.signOutOthers': '将所有其他设备退出登录',
+  'account.signedOut': '已退出登录。',
+  'account.signedOutPartly': '已退出登录。那里仍打开的页面可能需要约 10 分钟才会停止。',
+  'account.failed': '操作未成功，请重试。',
+  'account.loadFailed': '无法加载此内容。',
+  'account.retry': '重试',
+
+  // ── This pi-web, where the website has Account ──
+  'thisPiWeb.title': '此 pi-web',
+  'thisPiWeb.name': '名称',
+  'thisPiWeb.token': '已设置访问令牌',
+  'thisPiWeb.tokenHint':
+    '任何持有该令牌的人都能以你的权限在这台电脑上运行命令。要查看令牌，请在 pi 中输入：',
+  'thisPiWeb.noToken': '未设置访问令牌',
+  'thisPiWeb.noTokenHint':
+    '在你设置访问令牌之前，pi-web 只能在这台电脑上使用，你的其他设备无法打开它。',
+  'thisPiWeb.setToken': '如何在其他设备上使用',
+  'thisPiWeb.website': '已设置用于 {website}',
+  'thisPiWeb.websiteUnusable': '用于该网站的密钥无法使用',
+  'thisPiWeb.websiteHint':
+    '任何能使用该网站上账户的人都能在这台电脑上运行命令。要终止此权限，请在这台电脑的终端中运行：',
+  'thisPiWeb.websiteUnusableHint': '要查看原因，请在这台电脑的终端中运行：',
+  'thisPiWeb.noWebsite': '未设置用于任何网站',
+  'thisPiWeb.noWebsiteHint':
+    '通过 app.piremotecontrol.com，你可以在任何浏览器中使用这台电脑，无需 Tailscale。',
+  'thisPiWeb.howToConnect': '如何连接',
+
   // ── Machines ──
   'machines.title': '机器',
   'service.intro':
