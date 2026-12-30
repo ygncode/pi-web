@@ -264,6 +264,29 @@ func TestAnExchangeThatIsCutOff(t *testing.T) {
 	}
 }
 
+func TestTheWatcherStartsWhileSomebodyLooksForIt(t *testing.T) {
+	box := newUpdateBox(t, "npm:@ygncode/pi-web@beta")
+	update := box.prepare(t)
+	if err := update.begin(); err != nil {
+		t.Fatal(err)
+	}
+	// What isWatched does, only longer.
+	look, err := os.Create(filepath.Join(update.dir, watchingName))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := lockStateFile(look); err != nil {
+		t.Fatal(err)
+	}
+	time.AfterFunc(100*time.Millisecond, func() { look.Close() })
+	if err := os.WriteFile(filepath.Join(update.dir, cancelName), nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := (watcher{dir: update.dir, poll: time.Millisecond}).run(); err != nil {
+		t.Fatal(err)
+	}
+}
+
 // pi-web was killed while it held pi's lock, and the watcher looks at once.
 func TestGoingBackWaitsForTheLockOfAKilledPiWeb(t *testing.T) {
 	box := newUpdateBox(t, "npm:@ygncode/pi-web@beta")

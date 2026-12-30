@@ -33,6 +33,7 @@ const (
 	cancelName   = "cancel"  // pi-web went back by itself
 
 	watcherStartLimit = 10 * time.Second
+	watcherLockWait   = 2 * time.Second
 	prepareLimit      = 5 * time.Minute
 )
 
@@ -217,8 +218,15 @@ func (w watcher) run() error {
 		return err
 	}
 	defer lock.Close()
-	if err := lockStateFile(lock); err != nil {
-		return err
+	// isWatched takes the lock for a moment to find out, so one refusal is no other
+	// watcher.
+	err = lockStateFile(lock)
+	for deadline := time.Now().Add(watcherLockWait); err != nil && time.Now().Before(deadline); {
+		time.Sleep(10 * time.Millisecond)
+		err = lockStateFile(lock)
+	}
+	if err != nil {
+		return fmt.Errorf("another watcher runs: %w", err)
 	}
 	for !fileExists(filepath.Join(w.dir, restartName)) {
 		if !fileExists(w.dir) || fileExists(filepath.Join(w.dir, cancelName)) {
