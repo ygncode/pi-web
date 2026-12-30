@@ -278,28 +278,35 @@ Then `exchange()` puts it in place. **npm does not run in pi's folder: the check
 - **An entry with a version or range in pi's settings is refused,** before anything is downloaded; the message names `/pi-web update`. The lock does not help there: pi reads its settings, gives the lock back, and looks at the packages later. A pi that read the old version before the swap would install it again after it. `@beta`, `@latest` and no version are fine.
 - A computer that had only the program, as the website's setup command leaves it, gets the package and an entry with `@beta`.
 
-**A record comes first.** Before the first change, `exchange.json` in the recovery folder names every file with its old copy and the sum of the new one (`internal/app/exchange.go`). Going back only looks at what is there, so it does not matter where an exchange stopped. The program is exchanged last. If the computer or pi-web stops in between, the next start finds the folder (`finishInterruptedExchange`): with the old program it goes back, with the new one it makes the update final. Folders that a person has to look at have a file `kept` and are left alone.
+**A record comes first** (`internal/app/exchange.go`). `exchange.json` in the recovery folder names every part with its old copy, and the phase: `prepared`, `changing`, `committed`, `undoing`, `undone`, `final`. Each phase is on disk before what it allows begins, and so are the old copies and the new files. The exchange itself is only renames.
+
+- Going back looks at what is there, so it does not matter where an exchange or an earlier way back stopped. The inodes of program and package tell which side is where, also when an update only repairs the package and both programs have the same bytes. A file system that does not keep them is refused before the download.
+- Whoever changes something holds the lock `claim` in that folder: pi-web, then the watcher, or a pi-web that starts.
+- A pi-web that starts looks at these folders before schedules, waiting messages or requests (`recoverExchanges` in `recover.go`). An exchange that was cut off goes back. If this process is the new program then, it starts the old one in its place. A complete one becomes final once this version serves.
+- If program and package do not belong together and that cannot be repaired, pi-web runs without schedules and waiting messages, and shows the reason at its last update.
+- A folder without a record that can be read, or with a file `kept`, is never deleted.
 
 #### Watched updates
 
-An update of this pi-web through `/api/machines/update`, so from Settings → Machines or `pi-web-ctl server update`, also comes back when the new version does not start (`internal/app/watch.go`). `/api/update` and `/api/restart` alone do not, and neither does an update that another pi-web runs with them.
+An update of this pi-web through `/api/machines/update`, so from Settings → Machines or `pi-web-ctl server update`, also comes back when the new version does not start (`watch.go`). `/api/update` and `/api/restart` alone do not, and neither does an update that another pi-web runs with them.
 
 ```
 pi-web ── prepares, checks
   ├── starts the watcher: the old program, as `pi-web update-watch FOLDER`
-  ├── exchanges, looks once more what runs, asks the watcher for the restart
-watcher ── restarts the service, waits up to 2 minutes
-  ├── the new version answers: deletes the old files
-  └── it does not: notes it, puts the old version back, restarts the service
+  ├── exchanges, looks once more what runs, gives the claim to the watcher
+watcher ── restarts the service; 2 minutes for all of it
+  ├── the new version says that it runs: deletes the old files
+  └── it does not: stops the service, goes back, starts the old version
 ```
 
-- The watcher runs before anything is exchanged. If it cannot start, nothing is changed. If pi-web ends before it asked for the restart, the watcher goes back and starts it again.
+- The watcher runs before anything is exchanged. If it cannot start, nothing is changed. If pi-web ends before it gave the claim away, the watcher goes back and starts it again. If the watcher ends before it began with the restart, pi-web goes back. If it ends after that, nothing changes under the restart: the new version makes the update final when it starts.
 - systemd ends every process of a service with it, so on Linux the watcher is a unit of its own, `pi-web-update-watch`, from `systemd-run --user`. On macOS it is a detached process.
-- "Answers" means: the main process of the service is a new one, holds the state file, which has the new version, and answers on its port. An answer on the port alone could come from another program.
+- The new version says that it runs in `ready.json` in the recovery folder, which only this user can write. It first asks itself on its own port for a path that only it knows. The watcher also wants it to be the main process of the service, before and after, and to hold the lock of the state file with its version in it.
+- Nothing is changed under a pi-web that cannot be stopped, and nothing is started unless program and package are both the old ones.
 - `update-refused.json` lists the versions that did not start. The next start reads it, and the update's result is `rolled_back`.
 - Without a service, on Windows, and with an `npmCommand` of the user's own, updates are not watched, as before.
 
-**Limits.** npm knows nothing of pi's lock: an `npm install` or `pi install` that runs in pi's folder during these milliseconds can still mix with it. If the computer goes off in the 2 minutes after the restart, nobody watches any more. **A new version must be able to go back:** what it writes to the database has to stay readable for the version before. A file system that cannot swap folders in one step is refused before the download. The packages that pi-web's extension depends on have a SHA-512 but no proof of where they were built. A takeover of the GitHub repository or its workflow is not noticed.
+**Limits.** The first time that the new version runs counts: one that stops a minute later does not come back. If the computer goes off after the restart, nobody watches any more, and a version that never starts stays. npm knows nothing of pi's lock: an `npm install` or `pi install` that runs in pi's folder during these milliseconds can still mix with it. **A new version must be able to go back:** what it writes to the database has to stay readable for the version before. A file system that cannot swap folders in one step is refused before the download. The packages that pi-web's extension depends on have a SHA-512 but no proof of where they were built. A takeover of the GitHub repository or its workflow is not noticed.
 
 Both updates respect `npm install-scripts deny`. `/api/update` (`runInstall` in `internal/app/update.go`) also refuses when this process does not run from the place the installer writes to: a standalone install would stay old. The extension leaves source builds and standalone installs alone.
 

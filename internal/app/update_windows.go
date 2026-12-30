@@ -17,6 +17,3 @@ func detachSession(cmd *exec.Cmd) {
 		HideWindow:    true,
 	}
 }
-
-// processAlive is for the watcher, which does not run on Windows.
-func processAlive(int) bool { return true }

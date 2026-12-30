@@ -183,7 +183,10 @@ func (u *machineUpdateState) saveLocked() error {
 
 // ResumeMachineUpdate completes the record of an update that restarted this
 // pi-web. Call it once nothing else can be running on the same files.
-func (s *Server) ResumeMachineUpdate() {
+//
+// problem is what went wrong with the files of an update, or nil. The update then
+// says so, whatever it said before.
+func (s *Server) ResumeMachineUpdate(problem error) {
 	if s.machineUpdate.path == "" {
 		return
 	}
@@ -192,6 +195,9 @@ func (s *Server) ResumeMachineUpdate() {
 		current = s.updater.Info().Current
 	}
 	s.machineUpdate.resume(current, s.now(), s.wasRefusedSince)
+	if problem != nil {
+		s.machineUpdate.reportProblem(problem, s.now())
+	}
 }
 
 // resume loads the last run. One that was still going ended with the previous
@@ -242,6 +248,24 @@ func (u *machineUpdateState) resume(currentVersion string, now time.Time, wasRef
 		status.State = updateDone
 	}
 	run.FinishedAt = now
+	_ = u.saveLocked()
+}
+
+// reportProblem shows a problem of this pi-web where its updates are shown.
+func (u *machineUpdateState) reportProblem(problem error, now time.Time) {
+	u.mu.Lock()
+	defer u.mu.Unlock()
+	if u.run == nil {
+		u.run = &machineUpdate{StartedAt: now}
+	}
+	i := slices.IndexFunc(u.run.Machines, func(m machineUpdateStatus) bool { return m.ID == "" })
+	if i < 0 {
+		u.run.Machines = append(u.run.Machines, machineUpdateStatus{})
+		i = len(u.run.Machines) - 1
+	}
+	status := &u.run.Machines[i]
+	status.State, status.Result, status.Error = updateDone, resultInterrupted, problem.Error()
+	u.run.FinishedAt = now
 	_ = u.saveLocked()
 }
 
@@ -640,8 +664,10 @@ func (s *Server) updateMachine(ctx context.Context, status *machineUpdateStatus,
 func (s *Server) updateThisWatched(ctx context.Context, status *machineUpdateStatus, save func() error) {
 	s.updateMu.Lock()
 	defer s.updateMu.Unlock()
-	refused := resultInstallFailed
-	err := s.installWatched(ctx, func() error {
+	refused := ""
+	err := s.installWatched(ctx, func(version string) error {
+		// npm can have a newer one by now than the check found.
+		status.To = version
 		// The install can take minutes, so look again at what the restart stops.
 		process, err := thisPiWeb{s}.Process(ctx)
 		if err != nil {
@@ -650,7 +676,6 @@ func (s *Server) updateThisWatched(ctx context.Context, status *machineUpdateSta
 		if refused = unconfirmed(process, status); refused != "" {
 			return errors.New("something started during the update")
 		}
-		refused = resultNotRestarted
 		status.State = updateRestarting
 		// Without the record nobody could tell how the update went.
 		return save()
@@ -658,9 +683,12 @@ func (s *Server) updateThisWatched(ctx context.Context, status *machineUpdateSta
 	if err == nil {
 		return
 	}
-	status.Result = refused
-	if refused == resultInstallFailed || refused == resultNotRestarted {
-		status.Error = err.Error()
+	if status.Result = refused; refused != "" && !errors.Is(err, ErrGoingBackFailed) {
+		return
+	}
+	status.Result, status.Error = resultInstallFailed, err.Error()
+	if errors.Is(err, ErrUpdatePending) {
+		status.Result, status.Installed = resultNotRestarted, true
 	}
 }
 

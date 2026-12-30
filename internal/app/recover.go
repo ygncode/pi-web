@@ -1,0 +1,204 @@
+package app
+
+import (
+	"crypto/rand"
+	"errors"
+	"fmt"
+	"io/fs"
+	"net"
+	"net/http"
+	"os"
+	"path/filepath"
+	"time"
+
+	"pi-web/internal/agentdir"
+)
+
+// What a pi-web that starts does with updates that did not come to an end.
+
+const (
+	// readyName is a file in the recovery folder in which a new version says that it
+	// runs. Only this user can write there, unlike the port, which another program
+	// could have. Later releases must go on writing it, see docs/dev/releasing.md.
+	readyName        = "ready.json"
+	recoverClaimWait = 40 * time.Second
+	selfCheckLimit   = 30 * time.Second
+	selfCheckPath    = "/.pi-web-self-check/"
+)
+
+type readyNote struct {
+	PID     int    `json:"pid"`
+	Version string `json:"version"`
+}
+
+func recoveryFolders() []string {
+	npmRoot, err := filepath.EvalSymlinks(filepath.Join(agentdir.Path(), "npm"))
+	if err != nil {
+		return nil
+	}
+	folders, _ := filepath.Glob(filepath.Join(npmRoot, recoveryPrefix+"*"))
+	return folders
+}
+
+// recoverExchanges finishes or undoes what was cut off. It runs once this process is
+// the only pi-web, and before it does any work. restart means that the program went
+// back while this process still is the new one. An error means that program and
+// package may not belong together.
+func recoverExchanges(version string, claimWait time.Duration) (restart bool, err error) {
+	unresolved := false
+	for _, dir := range recoveryFolders() {
+		wentBack, resolved, err := recoverExchange(dir, version, claimWait)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "update: %v\n", err)
+		}
+		restart = restart || wentBack
+		unresolved = unresolved || !resolved
+	}
+	if restart || !unresolved {
+		return restart, nil
+	}
+	npmRoot := filepath.Join(agentdir.Path(), "npm")
+	if installed := packageVersion(npmRoot); installed != "" && "v"+installed != version {
+		return false, fmt.Errorf("an update did not come to an end: this is pi-web %s, but its pi package is v%s. "+
+			"Run /pi-web update in pi, then delete the folders %s* in %s", version, installed, recoveryPrefix, npmRoot)
+	}
+	return false, nil
+}
+
+func recoverExchange(dir, version string, claimWait time.Duration) (wentBack, resolved bool, err error) {
+	if fileExists(filepath.Join(dir, keptName)) {
+		return false, false, nil
+	}
+	record, err := readRecord(dir)
+	if err != nil {
+		// Of a pi-web without records, or damaged. It can have the only old copy.
+		return false, false, nil
+	}
+	if record.Phase == phaseCommitted {
+		// finishCommitted does the rest, once this version serves.
+		return false, record.To == version, nil
+	}
+	claim, err := claimFolder(dir)
+	for deadline := time.Now().Add(claimWait); err == nil && claim == nil && time.Now().Before(deadline); {
+		time.Sleep(100 * time.Millisecond)
+		claim, err = claimFolder(dir)
+	}
+	if errors.Is(err, fs.ErrNotExist) {
+		return false, true, nil // the watcher was faster
+	}
+	if err != nil || claim == nil {
+		return false, false, errors.Join(err, fmt.Errorf("something else still uses %s", dir))
+	}
+	defer claim.Close()
+	// Again: it can have changed before the claim.
+	if record, err = readRecord(dir); err != nil {
+		return false, errors.Is(err, fs.ErrNotExist), nil
+	}
+
+	interrupted := errors.New("an update was interrupted")
+	switch record.Phase {
+	case phaseFinal:
+		return false, true, record.finish(dir)
+	case phasePrepared, phaseUndone:
+		if !record.restored(dir) {
+			return false, false, keep(dir, fmt.Errorf("%w, and something else changed pi-web since. The files of the update are in %s", interrupted, dir))
+		}
+		err := record.cleanUpUndone(dir, interrupted)
+		if !fileExists(dir) {
+			err = nil
+		}
+		return false, true, err
+	case phaseChanging, phaseUndoing:
+		// This process was started from the program that is there now.
+		isNew := record.programSide() == sideNew
+		restored, err := record.goBack(dir, interrupted)
+		return restored && isNew, restored, err
+	}
+	return false, true, nil
+}
+
+// selfCheck proves that this process answers on its own port: only it knows the
+// path. It wraps the handler of the server.
+type selfCheck struct {
+	path    string
+	handler http.Handler
+}
+
+func newSelfCheck(handler http.Handler) selfCheck {
+	return selfCheck{path: selfCheckPath + rand.Text(), handler: handler}
+}
+
+func (c selfCheck) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if r.URL.Path == c.path {
+		w.WriteHeader(http.StatusNoContent)
+		return
+	}
+	c.handler.ServeHTTP(w, r)
+}
+
+func (c selfCheck) answers(addr net.Addr) bool {
+	host, port, err := net.SplitHostPort(addr.String())
+	if err != nil {
+		return false
+	}
+	if ip := net.ParseIP(host); ip != nil && ip.IsUnspecified() {
+		host = "127.0.0.1"
+	}
+	client := http.Client{
+		Timeout:       5 * time.Second,
+		Transport:     &http.Transport{DisableKeepAlives: true}, // and no proxy
+		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
+	}
+	res, err := client.Get("http://" + net.JoinHostPort(host, port) + c.path)
+	if err != nil {
+		return false
+	}
+	res.Body.Close()
+	return res.StatusCode == http.StatusNoContent
+}
+
+// finishCommitted runs when the server serves. It tells a watcher that this version
+// runs. Without a watcher it makes the update final itself.
+func finishCommitted(check selfCheck, addr net.Addr, version string) {
+	var folders []string
+	for _, dir := range recoveryFolders() {
+		if record, err := readRecord(dir); err == nil && record.Phase == phaseCommitted && record.To == version {
+			folders = append(folders, dir)
+		}
+	}
+	if len(folders) == 0 {
+		return
+	}
+	for deadline := time.Now().Add(selfCheckLimit); !check.answers(addr); time.Sleep(200 * time.Millisecond) {
+		if time.Now().After(deadline) {
+			return
+		}
+	}
+	for _, dir := range folders {
+		if err := finishOne(dir, version); err != nil {
+			fmt.Fprintf(os.Stderr, "update: %v\n", err)
+		}
+	}
+}
+
+func finishOne(dir, version string) error {
+	if err := writeJSONWhole(filepath.Join(dir, readyName), readyNote{PID: os.Getpid(), Version: version}); err != nil {
+		if !fileExists(dir) {
+			return nil
+		}
+		return err
+	}
+	claim, err := claimFolder(dir)
+	if err != nil || claim == nil {
+		return nil // the watcher has it, and finishes
+	}
+	defer claim.Close()
+	record, err := readRecord(dir)
+	if err != nil || record.Phase != phaseCommitted {
+		return nil
+	}
+	if !record.isComplete(dir) {
+		return keep(dir, fmt.Errorf("something else changed pi-web since the update to %s. The version from before is kept in %s", record.To, dir))
+	}
+	return record.finish(dir)
+}

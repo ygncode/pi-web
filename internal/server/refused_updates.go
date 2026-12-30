@@ -3,7 +3,6 @@ package server
 import (
 	"encoding/json"
 	"errors"
-	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
@@ -19,40 +18,45 @@ func RefusedUpdatesPath(agentDir string) string {
 	return filepath.Join(agentdir.WebDir(agentDir), "update-refused.json")
 }
 
+// ErrUpdatePending: the new version is in place, but was not started.
+var ErrUpdatePending = errors.New("the update waits for a restart")
+
+// ErrGoingBackFailed: an update failed, and not everything is as it was before.
+var ErrGoingBackFailed = errors.New("going back failed too")
+
 // RefuseUpdate adds a version that did not start. npm names versions without the
-// "v" that programs have, so it does not count.
+// "v" that programs have, so it does not count. A damaged list is begun anew.
 func RefuseUpdate(path, version string, at time.Time) error {
-	refused, err := refusedUpdates(path)
-	if err != nil {
-		return err
-	}
+	refused := refusedUpdates(path)
 	refused[strings.TrimPrefix(version, "v")] = at.UTC()
 	data, err := json.MarshalIndent(refused, "", "  ")
 	if err != nil {
 		return err
 	}
-	staged := path + ".new"
-	if err := os.WriteFile(staged, data, 0o600); err != nil {
+	staged, err := os.CreateTemp(filepath.Dir(path), ".update-refused-*")
+	if err != nil {
 		return err
 	}
-	return os.Rename(staged, path)
+	defer os.Remove(staged.Name())
+	_, err = staged.Write(data)
+	if err := errors.Join(err, staged.Sync(), staged.Close()); err != nil {
+		return err
+	}
+	return os.Rename(staged.Name(), path)
 }
 
-func refusedUpdates(path string) (map[string]time.Time, error) {
+func refusedUpdates(path string) map[string]time.Time {
 	refused := map[string]time.Time{}
 	data, err := os.ReadFile(path)
-	if errors.Is(err, fs.ErrNotExist) {
-		return refused, nil
+	// "null" is valid and leaves no map.
+	if err != nil || json.Unmarshal(data, &refused) != nil || refused == nil {
+		return map[string]time.Time{}
 	}
-	if err != nil {
-		return nil, err
-	}
-	return refused, json.Unmarshal(data, &refused)
+	return refused
 }
 
 // wasRefusedSince is whether version did not start here at or after since.
 func (s *Server) wasRefusedSince(version string, since time.Time) bool {
-	refused, err := refusedUpdates(RefusedUpdatesPath(s.agentDir))
-	at, found := refused[strings.TrimPrefix(version, "v")]
-	return err == nil && found && !at.Before(since)
+	at, found := refusedUpdates(RefusedUpdatesPath(s.agentDir))[strings.TrimPrefix(version, "v")]
+	return found && !at.Before(since)
 }

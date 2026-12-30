@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -202,7 +203,7 @@ func startUpdateHub(t *testing.T, deps Deps) *updateHub {
 	}
 	t.Cleanup(s.Shutdown)
 	s.machineUpdate.returnLimit, s.machineUpdate.returnPoll = 30*time.Second, 5*time.Millisecond
-	s.ResumeMachineUpdate()
+	s.ResumeMachineUpdate(nil)
 	mux := http.NewServeMux()
 	s.Register(mux)
 	return &updateHub{s, mux, deps}
@@ -387,11 +388,12 @@ func TestMachineUpdateOfTheHubIsWatched(t *testing.T) {
 		name   string
 		change func(*Deps)
 		// install stands in for the app; it gets what the server agrees to.
-		install func(agreed func() error) error
+		install func(agreed func(string) error) error
 		want    string
 	}{
-		{"install fails", nil, func(func() error) error { return errors.New("npm broke") }, resultInstallFailed},
-		{"no restart", nil, func(agreed func() error) error { return errors.Join(agreed(), errors.New("went back")) }, resultNotRestarted},
+		{"install fails", nil, func(func(string) error) error { return errors.New("npm broke") }, resultInstallFailed},
+		{"no restart", nil, func(agreed func(string) error) error { return errors.Join(agreed(newRelease), errors.New("went back")) }, resultInstallFailed},
+		{"nobody watches the restart", nil, func(agreed func(string) error) error { return errors.Join(agreed(newRelease), ErrUpdatePending) }, resultNotRestarted},
 		{"a session runs before", sender("mine.jsonl"), nil, resultSessionsRunning},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -399,14 +401,14 @@ func TestMachineUpdateOfTheHubIsWatched(t *testing.T) {
 				d.RunInstall = func(context.Context) error { t.Error("installed without a watcher"); return nil }
 				d.CanRestart = func() (bool, error) { return true, nil }
 				d.CanInstallWatched = func() bool { return true }
-				d.InstallWatched = func(_ context.Context, agreed func() error) error { return tc.install(agreed) }
+				d.InstallWatched = func(_ context.Context, agreed func(string) error) error { return tc.install(agreed) }
 				if tc.change != nil {
 					tc.change(d)
 				}
 			}, nil)
 			hub.begin(t, `{"machines":[{"id":""}]}`)
 			results, run := hub.finish(t)
-			if results[0] != "="+tc.want || run.Machines[0].Installed {
+			if results[0] != "="+tc.want || run.Machines[0].Installed != (tc.want == resultNotRestarted) {
 				t.Errorf("%+v, want %s", run.Machines[0], tc.want)
 			}
 		})
@@ -419,11 +421,11 @@ func TestMachineUpdateOfTheHubIsWatched(t *testing.T) {
 			d.CanRestart = func() (bool, error) { return true, nil }
 			d.CanInstallWatched = func() bool { return true }
 			d.ChatSender = runningSender{&fakeSender{}, func() []string { mu.Lock(); defer mu.Unlock(); return running }}
-			d.InstallWatched = func(_ context.Context, agreed func() error) error {
+			d.InstallWatched = func(_ context.Context, agreed func(string) error) error {
 				mu.Lock()
 				running = []string{"new.jsonl"}
 				mu.Unlock()
-				refused = agreed()
+				refused = agreed(newRelease)
 				return refused
 			}
 		}, nil)
@@ -434,12 +436,46 @@ func TestMachineUpdateOfTheHubIsWatched(t *testing.T) {
 	})
 }
 
+func TestAWatchedUpdateNamesWhatWasInstalled(t *testing.T) {
+	broken := false
+	hub := newUpdateHub(t, func(d *Deps) {
+		d.CanRestart = func() (bool, error) { return true, nil }
+		d.CanInstallWatched = func() bool { return true }
+		d.InstallWatched = func(_ context.Context, agreed func(string) error) error {
+			err := agreed("v9.9.9") // npm has a newer one than the check found
+			if broken {
+				err = fmt.Errorf("a session started; %w: the files are in a folder", ErrGoingBackFailed)
+			}
+			return errors.Join(err, errors.New("went back"))
+		}
+	}, nil)
+	hub.begin(t, `{"machines":[{"id":""}]}`)
+	if _, run := hub.finish(t); run.Machines[0].To != "v9.9.9" {
+		t.Errorf("%+v", run.Machines[0])
+	}
+	// It must not be hidden behind the session that started.
+	broken = true
+	hub.chatSender = runningSender{&fakeSender{}, func() []string { return nil }}
+	hub.begin(t, `{"machines":[{"id":""}]}`)
+	if _, run := hub.finish(t); run.Machines[0].Result != resultInstallFailed || !strings.Contains(run.Machines[0].Error, "in a folder") {
+		t.Errorf("%+v", run.Machines[0])
+	}
+}
+
+func TestAProblemWithTheFilesOfAnUpdateIsShown(t *testing.T) {
+	hub := newUpdateHub(t, nil, nil)
+	hub.ResumeMachineUpdate(errors.New("program and package do not belong together"))
+	if got := hub.machineUpdate.snapshot().Machines[0]; got.Result != resultInterrupted || !strings.Contains(got.Error, "belong together") {
+		t.Errorf("%+v", got)
+	}
+}
+
 func TestAnUpdateThatWentBackSaysSo(t *testing.T) {
 	hub := newUpdateHub(t, func(d *Deps) {
 		d.CanRestart = func() (bool, error) { return true, nil }
 		d.CanInstallWatched = func() bool { return true }
-		d.InstallWatched = func(ctx context.Context, agreed func() error) error {
-			if err := agreed(); err != nil {
+		d.InstallWatched = func(ctx context.Context, agreed func(string) error) error {
+			if err := agreed(newRelease); err != nil {
 				return err
 			}
 			<-ctx.Done() // the service ends it

@@ -217,8 +217,14 @@ func (b updateBox) isAsBefore(t *testing.T, before map[string]string) {
 	t.Helper()
 	after := b.state(t)
 	delete(after, "npm/.gitignore")
-	if !maps.Equal(after, before) {
-		t.Errorf("files are\n%v\nwere\n%v", after, before)
+	for _, file := range slices.Sorted(maps.Keys(before)) {
+		if content, there := after[file]; !there || content != before[file] {
+			t.Errorf("%s is %.200q (there: %v), was %.200q", file, content, there, before[file])
+		}
+		delete(after, file)
+	}
+	for _, file := range slices.Sorted(maps.Keys(after)) {
+		t.Errorf("%s is new", file)
 	}
 }
 
@@ -696,7 +702,7 @@ func TestWhenTheMovedPackageVanishesTheOldOneIsKept(t *testing.T) {
 		t.Errorf("the kept package is %q", got)
 	}
 	// The next start does not touch what a person has to look at.
-	finishInterruptedExchange()
+	_, _ = recoverExchanges("v1.2.2", 0)
 	if again := box.recoveries(t); !slices.Equal(again, kept) {
 		t.Errorf("kept are %v", again)
 	}

@@ -48,6 +48,9 @@ type preparedUpdate struct {
 	dir    string
 	before installedPackage
 	record exchangeRecord
+	// claim is held from begin on, see claimFolder.
+	claim    *os.File
+	settings []byte
 	// atStep is for tests, which make a step fail or change something there.
 	atStep func(step string) error
 }
@@ -103,6 +106,7 @@ func (u *preparedUpdate) exchange() error {
 	if err := u.begin(); err != nil {
 		return err
 	}
+	defer u.release()
 	if err := u.commit(); err != nil {
 		return err
 	}
@@ -255,8 +259,12 @@ func canExchange(folder string) error {
 	if err := errors.Join(os.Mkdir(a, 0o700), os.Mkdir(b, 0o700)); err != nil {
 		return err
 	}
+	inode := inodeOf(a)
 	if err := exchangePaths(a, b); err != nil {
 		return fmt.Errorf("the file system of %s cannot exchange two files in one step (%w); update with /pi-web update in pi", folder, err)
+	}
+	if inode == 0 || inodeOf(b) != inode {
+		return fmt.Errorf("the file system of %s does not keep the numbers of its files; update with /pi-web update in pi", folder)
 	}
 	return nil
 }
@@ -300,21 +308,31 @@ func treeSum(folder string) (string, error) {
 	return hex.EncodeToString(sum.Sum(nil)), err
 }
 
-// writeWhole never leaves half a file. It writes through a link and keeps the
-// mode of a file that is there.
+// writeWhole never leaves half a file, also when the computer goes off. It writes
+// through a link and keeps the mode of a file that is there.
 func writeWhole(path string, content []byte, mode os.FileMode) error {
-	if target, err := filepath.EvalSymlinks(path); err == nil {
-		path = target
-		if info, err := os.Stat(path); err == nil {
-			mode = info.Mode().Perm()
-		}
-	}
+	path, mode = targetOf(path, mode)
 	staged, err := writeBeside(content, path, mode)
 	if err != nil {
 		return err
 	}
 	defer os.Remove(staged)
-	return os.Rename(staged, path)
+	if err := os.Rename(staged, path); err != nil {
+		return err
+	}
+	return syncFolder(filepath.Dir(path))
+}
+
+// targetOf returns where a link leads, and the mode of a file that is there.
+func targetOf(path string, mode os.FileMode) (string, os.FileMode) {
+	target, err := filepath.EvalSymlinks(path)
+	if err != nil {
+		return path, mode
+	}
+	if info, err := os.Stat(target); err == nil {
+		mode = info.Mode().Perm()
+	}
+	return target, mode
 }
 
 // readIfThere returns nil for a file that is not there. A link to nothing is an
@@ -401,26 +419,6 @@ func fileExists(path string) bool {
 	return err == nil
 }
 
-func copyFile(from, to string, mode os.FileMode) error {
-	content, err := os.ReadFile(from)
-	if err != nil {
-		return err
-	}
-	if err := os.WriteFile(to, content, mode); err != nil {
-		return err
-	}
-	// Not what the umask left, nor the mode of a file that was there.
-	return os.Chmod(to, mode)
-}
-
-func syncFile(path string) error {
-	file, err := os.OpenFile(path, os.O_RDWR, 0)
-	if err != nil {
-		return err
-	}
-	return errors.Join(file.Sync(), file.Close())
-}
-
 // replaceFile also works while the old file is a program that runs.
 func replaceFile(from, to string, mode os.FileMode) error {
 	staged, err := copyBeside(from, to, mode)
@@ -447,7 +445,7 @@ func writeBeside(content []byte, path string, mode os.FileMode) (staged string, 
 		return "", err
 	}
 	_, err = file.Write(content)
-	if err = errors.Join(err, file.Chmod(mode), file.Close()); err != nil {
+	if err = errors.Join(err, file.Chmod(mode), file.Sync(), file.Close()); err != nil {
 		return "", errors.Join(err, os.Remove(file.Name()))
 	}
 	return file.Name(), nil

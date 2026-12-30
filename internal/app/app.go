@@ -256,11 +256,27 @@ func Main(version string) {
 		_ = stateFile.Close()
 	}
 	defer releaseStateFile()
-	srv.StartBackgroundJobs()
+	// Before any work: the queue and the schedules would start pi with an extension
+	// that may not belong to this program.
+	var updateProblem error
 	if !developmentMode {
-		finishInterruptedExchange()
+		restart, err := recoverExchanges(version, recoverClaimWait)
+		if restart {
+			fmt.Fprintln(os.Stderr, "update: went back to the version from before, starting it")
+			releaseStateFile()
+			_ = listener.Close()
+			err := startAgain(startedFrom)
+			fmt.Fprintf(os.Stderr, "update: %v\n", err)
+			os.Exit(1)
+		}
+		updateProblem = err
 	}
-	srv.ResumeMachineUpdate()
+	if updateProblem == nil {
+		srv.StartBackgroundJobs()
+	} else {
+		fmt.Fprintf(os.Stderr, "update: %v. Schedules and waiting messages are paused until then.\n", updateProblem)
+	}
+	srv.ResumeMachineUpdate(updateProblem)
 	previews := newPreviews(agentDir, *port, developmentMode, tailscaleServe, authMiddleware, pages)
 	if err := previews.Restore(); err != nil {
 		fmt.Fprintf(os.Stderr, "previews: %v\n", err)
@@ -285,7 +301,8 @@ func Main(version string) {
 	warmModelsCache()
 
 	handler := server.CompressResponses(mux)
-	httpServer := newHTTPServer(addr, handler, srv.EndStreams)
+	check := newSelfCheck(handler)
+	httpServer := newHTTPServer(addr, check, srv.EndStreams)
 
 	// signal.NotifyContext would hide which signal arrived, and returning
 	// normally afterwards made a SIGTERM kill indistinguishable from a clean
@@ -327,6 +344,9 @@ func Main(version string) {
 		shutdownCode <- code
 	}()
 
+	if !developmentMode {
+		go finishCommitted(check, listener.Addr(), version)
+	}
 	serveErr := httpServer.Serve(listener)
 	if serveErr != nil && serveErr != http.ErrServerClosed {
 		fmt.Fprintf(os.Stderr, "server error: %v\n", serveErr)

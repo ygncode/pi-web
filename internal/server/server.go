@@ -65,7 +65,7 @@ type Deps struct {
 	// InstallWatched installs an update of this pi-web and restarts into it. The old
 	// version comes back when the new one does not answer. agreed is asked right
 	// before the restart. It returns nil only when this process is about to end.
-	InstallWatched func(ctx context.Context, agreed func() error) error
+	InstallWatched func(ctx context.Context, agreed func(version string) error) error
 	// CanInstallWatched is false where that does not work.
 	CanInstallWatched func() bool
 	// RunRestart restarts the pi-web service (detached) so the new binary
@@ -131,7 +131,7 @@ type Server struct {
 	piReady               atomic.Bool // last answer of hasUsableModel
 	updater               *updater.Checker
 	runInstall            func(ctx context.Context) error
-	installWatched        func(ctx context.Context, agreed func() error) error
+	installWatched        func(ctx context.Context, agreed func(version string) error) error
 	canInstallWatched     func() bool
 	runRestart            func() error
 	canRestart            func() (bool, error)

@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"errors"
 	"os"
 	"os/exec"
 	"regexp"
@@ -48,13 +49,25 @@ func serviceOf(goos string, pid int) (string, error) {
 
 // servicePID returns the main process of a service, or 0.
 func servicePID(ctx context.Context, goos, service string) int {
-	if goos == "darwin" {
-		out, _ := exec.CommandContext(ctx, "launchctl", "list", service).Output()
-		return launchdListPID(string(out))
-	}
-	out, _ := exec.CommandContext(ctx, "systemctl", "--user", "show", service, "--property=MainPID", "--value").Output()
-	pid, _ := strconv.Atoi(strings.TrimSpace(string(out)))
+	pid, _ := queryServicePID(ctx, goos, service)
 	return pid
+}
+
+// queryServicePID fails when it cannot be told.
+func queryServicePID(ctx context.Context, goos, service string) (int, error) {
+	if goos == "darwin" {
+		out, err := exec.CommandContext(ctx, "launchctl", "list", service).Output()
+		var exit *exec.ExitError
+		if ctx.Err() == nil && errors.As(err, &exit) {
+			return 0, nil // launchd does not know the service
+		}
+		return launchdListPID(string(out)), err
+	}
+	out, err := exec.CommandContext(ctx, "systemctl", "--user", "show", service, "--property=MainPID", "--value").Output()
+	if err != nil {
+		return 0, err
+	}
+	return strconv.Atoi(strings.TrimSpace(string(out)))
 }
 
 func launchdListPID(list string) int {
