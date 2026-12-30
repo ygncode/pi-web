@@ -11,13 +11,15 @@ pi-web shows what changed in the project since the last commit. You can comment 
 5. Add a sentence if you like, and send it.
 
 - The arrows go from change to change. On a keyboard, press `N` and `P` for changes, `J` and `K` for files, and `S` for seen. `J` and `K` do not mark a file as seen.
+- Lines that did not change are folded, for example **17 unchanged lines**. Click there to see them. You can comment on these lines and have them explained too. They fold again when you open the file again.
 - The letter beside a file says what happened to it: **M** changed, **A** new, **D** deleted, **R** renamed. Click it to mark the file as seen. On a phone or tablet, the list also shows how many lines were added and removed.
 - The list has the source files first. Tests, documents, generated and deleted files are folded under **Probably less important**. This goes by their names and folders, no model is asked.
 - If a file changes after you marked it as seen, it counts as not seen again. The marks are kept in this browser.
 - **All files in one page** is in the **⋯** menu.
 - The button with two columns switches between old and new side by side and one column. On a phone there is always one column. Long lines wrap.
-- Saved comments stay with the session until you delete them, so you can close the page and continue later. If the code of a comment is no longer in the diff, the comment is listed above the send button. When everything is committed, the window lists all saved comments. A comment you have not saved is lost when you close the diff.
+- Saved comments stay with the session until you delete them, so you can close the page and continue later. Comments on lines that are not part of a change are also listed above the send button, under **Comments outside the changes**. When everything is committed, the window lists all saved comments. A comment you have not saved is lost when you close the diff.
 - The view shows every uncommitted change in the repository, including new files and changes you made yourself, also when the session runs in a folder below it. From about 2 MB on it leaves out further new files and says so. New files over 256 KB are only named.
+- Folded lines cannot be shown for files that usually hold secrets, such as `.env`, for the sign-in files of pi and pi-web, or if the diff with all lines is over 2 MiB. If a file was edited after you opened the diff, close the diff and open it again to see them.
 
 The project has to be a git repository, and the computer needs git 2.26 or newer. A git filter that is set up only in the project is not used, so its files can show as changed. If you need the filter, set it up with `git config --global`. To read a file that has not changed, use the [Files tab](follow-work.md#look-through-the-files-of-a-project).
 
