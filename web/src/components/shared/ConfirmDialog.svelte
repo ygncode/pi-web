@@ -66,7 +66,7 @@
   function onSubmit(e) {
     e.preventDefault();
     if (request.save) saveConfirmInput(inputEl.value);
-    else settleConfirm(true);
+    else settleConfirm(request.choices ? request.chosen : true);
   }
 </script>
 
@@ -108,6 +108,20 @@
           </div>
         {/if}
         <form onsubmit={onSubmit}>
+          {#if request.choices}
+            <div
+              class="confirm-dialog-choices"
+              role="radiogroup"
+              aria-labelledby="confirm-dialog-title"
+            >
+              {#each request.choices as { value, label } (value)}
+                <label>
+                  <input type="radio" name="confirm-choice" {value} bind:group={request.chosen} />
+                  <span>{label}</span>
+                </label>
+              {/each}
+            </div>
+          {/if}
           {#if request.save}
             <input
               type="text"

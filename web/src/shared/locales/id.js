@@ -1153,6 +1153,39 @@ export default {
     'Akun ini telah menghabiskan waktu sibuknya untuk bulan ini. Jawaban kini ditampilkan setelah selesai, bukan kata demi kata. Mengirim, membaca, dan menghentikan tetap berfungsi.',
   'service.pagesFull':
     'Mesin ini terbuka di terlalu banyak tab atau perangkat. Halaman ini berhenti diperbarui; muat ulang untuk menggunakannya di sini.',
+  'service.updatesTitle': 'Situs web ini dapat memperbarui pi-web di komputer Anda',
+  'service.updatesNotice':
+    'Anda memulainya di sini, lalu setiap komputer mengambil sendiri rilis terbaru dan memeriksa bahwa rilis itu dibuat oleh proses rilis pi-web sendiri. Situs web ini tidak dapat memilih versi atau sumbernya. Pembaruan memulai ulang pi-web di sana: respons yang sedang berjalan dan terminal yang terbuka dapat ikut berakhir, termasuk yang tidak dibuka dari sini. Siapa pun yang dapat menggunakan akun Anda juga dapat memulai pembaruan.',
+  'service.updatesConfirm': 'Saya mengerti',
+  'service.updatesAdding':
+    'Situs web ini juga dapat memulai pembaruan pi-web di sana. Mesin tersebut mengambil sendiri rilis terbaru dan memeriksa siapa yang membuatnya. Pembaruan memulai ulang pi-web, yang dapat mengakhiri respons yang sedang berjalan dan semua terminal yang terbuka.',
+  'service.updateByHand':
+    'Versi ini tidak dapat diperbarui dari sini. Untuk memperbaruinya, jalankan /pi-web update di pi pada mesin tersebut.',
+  'service.updateWhenFinished': 'Perbarui setelah semuanya selesai',
+  'service.updateStopNow': 'Hentikan semuanya dan perbarui sekarang',
+  'service.updateRunning': 'Memulai ulang akan mengakhiri apa yang masih berjalan di sana.',
+  'service.updateAllOrder':
+    'Satu per satu: {names}. Jika salah satu gagal, atau Anda menutup halaman ini, sisanya tidak diperbarui.',
+  // {names} are names of sessions.
+  'service.updateSessions': 'Respons yang sedang berjalan di: {names}',
+  'service.unnamedSession': 'sesi tanpa nama',
+  'service.updateTerminals': 'Terminal terbuka: {count}',
+  'service.updateWaits':
+    'Diperbarui setelah tidak ada lagi yang berjalan di sana, dalam waktu 24 jam.',
+  'service.updateCancelWait': 'Jangan perbarui',
+  'service.updateNotIdle': 'Tidak diperbarui: ada yang terus berjalan di sana selama 24 jam.',
+  'service.updateNoAnswer':
+    'Tidak ada jawaban. Pembaruan mungkin belum dimulai; muat ulang halaman untuk melihatnya.',
+  'service.updateRefused.pinned':
+    'Pengaturan pi di sana menahan pi-web pada satu versi. Jalankan /pi-web update di pi pada mesin tersebut satu kali; setelah itu pembaruan dapat dilakukan dari sini.',
+  'service.updateRefused.noService':
+    'Tidak ada layanan yang menjalankan pi-web di sana, jadi tidak ada yang akan memulainya kembali. Perbarui di mesin tersebut.',
+  'service.updateRefused.didNotStart':
+    '{version} sebelumnya gagal dimulai di sana. Perbarui di mesin tersebut, atau tunggu rilis berikutnya.',
+  'service.updateRefused.tooOften': 'Terlalu banyak percobaan. Tunggu satu jam.',
+  'service.updateRefused.busy': 'pi-web sudah sedang diperbarui atau dimulai ulang di sana.',
+  'service.updateRefused.other':
+    'Tidak dapat diperbarui dari sini. Jalankan /pi-web update di pi pada mesin tersebut.',
   'service.confirmRemove': 'Hapus {name}?',
   'service.confirmRemoveMessage':
     'Koneksinya langsung diputus, dan terminal yang dibuka dari situs web ini akan berakhir. pi-web, sesi, jadwal, dan pekerjaan Anda yang sedang berjalan tetap ada di {name} dan berlanjut di sana. Untuk menggunakannya di sini lagi, tambahkan kembali.',

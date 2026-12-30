@@ -27,6 +27,9 @@ it('says what a terminal means before a machine is added, and how to turn it off
     /real shell.*No session records it.*limits.*passwords.*through this website/,
   );
   expect(notice).toContain('~/.pi/agent/bin/pi-web remote terminal off');
+  expect(document.querySelector('[data-machine-updates-notice]').textContent).toMatch(
+    /start updates of pi-web.*running responses and every open terminal/,
+  );
 });
 
 it.each([

@@ -43,6 +43,9 @@ schedules and files, all with the rights of your user. This is not a sandbox: wh
 can use your account there can do the same.
 This computer can then see the names of the other computers in that account, and
 whether they are online.
+The website can also start an update of pi-web here. This computer then gets the newest
+release itself and checks who built it; the website cannot choose a version or a source.
+An update restarts pi-web, which can end running responses and every open terminal.
 %s
 To stop it: %s
 
