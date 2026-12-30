@@ -34,7 +34,9 @@ func Command(ctx context.Context, dir string, args ...string) *exec.Cmd {
 		}
 		settings = append(settings, found.replacements()...)
 		if args[0] == "diff" {
-			options := []string{"diff", "--no-ext-diff", "--submodule=short"}
+			options := []string{"diff", "--no-ext-diff", "--submodule=short",
+				// The user's settings can change these, and withoutPrivate reads them.
+				"--no-color", "--src-prefix=a/", "--dst-prefix=b/"}
 			if found.projectTextconv {
 				options = append(options, "--no-textconv")
 			}

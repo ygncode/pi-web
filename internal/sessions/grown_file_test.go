@@ -239,6 +239,85 @@ func TestCacheFollowsAMovedAndADeletedSession(t *testing.T) {
 	}
 }
 
+// A deleted session must not stay in memory, whichever way the cache learns of it.
+func TestNothingIsKeptOfADeletedSession(t *testing.T) {
+	remembered := func(c *Cache) string {
+		return fmt.Sprintf("summaries %d, sessions %d, titles %d, paths %d", len(c.entries), len(c.sessionCache), len(c.titles), len(c.pathIndex))
+	}
+	const nothing = "summaries 0, sessions 0, titles 0, paths 0"
+	rememberAll := func(t *testing.T) (*changingFile, *Cache) {
+		f := newChangingFile(t, 1)
+		cache := NewCache()
+		if _, err := cache.LoadAll(f.root); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := cache.Resolve(f.root, changingID); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := cache.TitleInputs(f.path); err != nil {
+			t.Fatal(err)
+		}
+		if got := remembered(cache); got != "summaries 1, sessions 1, titles 1, paths 1" {
+			t.Fatalf("before: %s", got)
+		}
+		return f, cache
+	}
+
+	t.Run("the list is read without it", func(t *testing.T) {
+		f, cache := rememberAll(t)
+		if err := os.Remove(f.path); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := cache.LoadAll(f.root); err != nil {
+			t.Fatal(err)
+		}
+		if got := remembered(cache); got != nothing {
+			t.Error(got)
+		}
+	})
+
+	t.Run("it is deleted while its title is read", func(t *testing.T) {
+		f, cache := rememberAll(t)
+		// The file is still there, as for a reader that opened it before.
+		cache.Forget(changingID)
+		if _, err := cache.TitleInputs(f.path); err != nil {
+			t.Fatal(err)
+		}
+		if got := remembered(cache); got != nothing {
+			t.Error(got)
+		}
+	})
+}
+
+// The list can be refreshed, or the session moved, while a request looks it up.
+func TestAnExistingSessionIsFoundWhileTheCacheForgetsIt(t *testing.T) {
+	f := newChangingFile(t, 1)
+	f.content = []byte(`{"type":"session","id":"u","cwd":` + mustQuote(f.root) + "}\n")
+	f.save()
+	cache := NewCache()
+	done := make(chan struct{})
+	var wg sync.WaitGroup
+	wg.Go(func() {
+		for {
+			select {
+			case <-done:
+				return
+			default:
+				cache.Forget(changingID)
+			}
+		}
+	})
+	for i := range 3000 {
+		got, err := cache.ResolveSummary(f.root, changingID)
+		if err != nil || got.Path != f.path || !got.Session.ChatAvailable {
+			t.Errorf("lookup %d: path %q, chat %t, %v", i, got.Path, got.Session.ChatAvailable, err)
+			break
+		}
+	}
+	close(done)
+	wg.Wait()
+}
+
 func TestAMissingFolderIsNoticedWithoutAChangeOfTheFile(t *testing.T) {
 	f := newChangingFile(t, 1)
 	cwd := filepath.Join(f.root, "work")
