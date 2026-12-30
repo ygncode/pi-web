@@ -1,6 +1,7 @@
 <script>
   // The changed files as a tree, then the ones that are probably less important,
   // which are folded until one of them is opened.
+  import { untrack } from 'svelte';
   import { SvelteSet } from 'svelte/reactivity';
   import { icon, Check, ChevronDown, ChevronRight, MessageSquare } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
@@ -29,9 +30,11 @@
   $effect.pre(() => {
     if (!currentPath) return;
     if (lessImportant.some((file) => file.path === currentPath)) isLessShown = true;
-    for (const folder of [...foldedFolders]) {
-      if (currentPath.startsWith(folder)) foldedFolders.delete(folder);
-    }
+    untrack(() => {
+      for (const folder of [...foldedFolders]) {
+        if (currentPath.startsWith(folder)) foldedFolders.delete(folder);
+      }
+    });
   });
   $effect(() => {
     if (!currentPath) return;
@@ -40,6 +43,19 @@
 </script>
 
 <!-- eslint-disable svelte/no-at-html-tags -- trusted: Lucide icon SVG -->
+
+<!-- Of one file, or of all files in something folded. -->
+{#snippet marks(ofFiles)}
+  {@const count = ofFiles.reduce((sum, file) => sum + (commentCounts.get(file.path) ?? 0), 0)}
+  {#if ofFiles.some((file) => draftFiles.has(file.path))}<span
+      class="diff-files-mark diff-files-draft">{t('diff.draft')}</span
+    >{/if}
+  {#if count}<span
+      class="diff-files-mark diff-files-comments"
+      title={t('diff.commentCount', { count })}
+      >{@html icon(MessageSquare, { size: 13 })}{count}</span
+    >{/if}
+{/snippet}
 
 {#snippet row(file, depth, showFolder)}
   {@const status = fileStatus(file.type)}
@@ -63,14 +79,7 @@
           >{file.folder.slice(0, -1)}</span
         >{/if}
       <span class="sr-only">{t(status.label)}</span>
-      {#if draftFiles.has(file.path)}<span class="diff-files-mark diff-files-draft"
-          >{t('diff.draft')}</span
-        >{/if}
-      {#if commentCounts.get(file.path)}<span
-          class="diff-files-mark diff-files-comments"
-          title={t('diff.commentCount', { count: commentCounts.get(file.path) })}
-          >{@html icon(MessageSquare, { size: 13 })}{commentCounts.get(file.path)}</span
-        >{/if}
+      {@render marks([file])}
       {#if file.added || file.removed}<span class="diff-files-mark diff-files-size"
           >{#if file.added}<span class="diff-files-new">+{file.added}</span
             >{/if}{#if file.removed}<span class="diff-files-deleted">−{file.removed}</span
@@ -107,7 +116,9 @@
             onclick={() => toggleFolder(folder)}
             >{@html icon(foldedFolders.has(folder) ? ChevronRight : ChevronDown, { size: 14 })}<span
               class="diff-files-name">{label}</span
-            ></button
+            >{#if foldedFolders.has(folder)}{@render marks(
+                files.filter((file) => !file.isLessImportant && file.path.startsWith(folder)),
+              )}{/if}</button
           >
         </li>
       {/if}
@@ -121,7 +132,9 @@
       onclick={() => (isLessShown = !isLessShown)}
       >{@html icon(isLessShown ? ChevronDown : ChevronRight, { size: 14 })}<span
         >{t('diff.lessImportant')}</span
-      ><span class="diff-files-less-count">{lessImportant.length}</span></button
+      >{#if !isLessShown}{@render marks(lessImportant)}{/if}<span class="diff-files-less-count"
+        >{lessImportant.length}</span
+      ></button
     >
     {#if isLessShown}
       <ul>

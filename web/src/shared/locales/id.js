@@ -279,8 +279,8 @@ export default {
   'diff.oldVersion': 'sebelum perubahan',
   'diff.draft': 'Draf',
   'diff.finishDrafts': 'Simpan atau batalkan draf Anda terlebih dahulu',
-  // Comments on lines that are no longer part of the diff.
-  'diff.strandedComments': 'Komentar pada kode yang sudah tidak ada ({count})',
+  'diff.savedComments': 'Komentar tersimpan',
+  'diff.strandedComments': 'Komentar pada kode yang tidak lagi ada di diff ({count})',
   'diff.truncated': 'Diff terlalu besar untuk menampilkan semua berkas yang berubah.',
   'diff.explainFile': 'Jelaskan berkas',
   'diff.explainLines': 'Jelaskan baris yang ditandai',

@@ -292,13 +292,12 @@ test("the keys go from change to change and file to file, but not while typing",
   await expect(position).toHaveText("Change 1 of 2");
 
   // Right after scrolling the renderer ignores the mouse until it moves again.
-  const plus = code(page).locator("button[data-utility-button]").first();
   await expect(async () => {
     await page.mouse.move(5, 5);
     await code(page).getByText("BETA in trails").hover();
-    await expect(plus).toBeVisible({ timeout: 500 });
+    await code(page).locator("button[data-utility-button]").first().click({ force: true, timeout: 500 });
+    await expect(code(page).locator("textarea")).toBeVisible({ timeout: 500 });
   }).toPass();
-  await plus.click({ force: true });
   await expect(code(page).locator("textarea")).toBeFocused();
   await page.keyboard.type("njks");
   await expect(code(page).locator("textarea")).toHaveValue("njks");
@@ -364,25 +363,51 @@ test("a finger gets the size of each change in the list, and no key letters in t
   await expect(size).toBeVisible({ visible: isTouch });
   if (isTouch) {
     // Name, comments, size and letter, one after the other, and the sizes in line.
-    const edges = await page
-      .locator(".diff-files-row", { has: row(page, long) })
-      .evaluate((element) =>
-        [".diff-files-name", ".diff-files-comments", ".diff-files-size", ".diff-files-seen"].map(
-          (part) => {
-            const { left, right } = element.querySelector(part)!.getBoundingClientRect();
-            return { left, right };
-          },
+    // Measured at once, because the window grows while it opens.
+    const { edges, otherSize } = await page.locator(".diff-files").evaluate((list, path) => {
+      const rowOf = (title: string) =>
+        list.querySelector(`.diff-files-open[title="${title}"]`)!.parentElement!;
+      const edgesOf = (element: Element) => {
+        const { left, right } = element.getBoundingClientRect();
+        return { left, right };
+      };
+      return {
+        edges: [".diff-files-name", ".diff-files-comments", ".diff-files-size", ".diff-files-seen"].map(
+          (part) => edgesOf(rowOf(path).querySelector(part)!),
         ),
-      );
+        otherSize: edgesOf(rowOf("src/trails.js").querySelector(".diff-files-size")!),
+      };
+    }, long);
     for (let i = 1; i < edges.length; i++) {
       expect(edges[i].left).toBeGreaterThanOrEqual(edges[i - 1].right);
     }
     expect(edges[0].right - edges[0].left).toBeGreaterThan(60);
-    const other = (await row(page, "src/trails.js").locator(".diff-files-size").boundingBox())!;
-    expect(Math.abs(other.x + other.width - edges[2].right)).toBeLessThan(1);
+    expect(Math.abs(otherSize.right - edges[2].right)).toBeLessThan(1);
   }
 
   await row(page, "src/trails.js").click();
   await page.getByRole("button", { name: "More", exact: true }).click();
   await expect(page.locator(".diff-menu kbd").first()).toBeVisible({ visible: !isTouch });
+});
+
+test("comments can still be read, deleted and sent after everything was committed", async ({
+  page,
+  sessionsDir,
+}, testInfo) => {
+  const { repo, name } = await openDiff(page, sessionsDir, testInfo);
+  for (const [line, body] of [[1, "first thought"], [2, "second thought"]]) {
+    await page.request.post(`/api/diff/reviews?session=${encodeURIComponent(name)}`, {
+      data: { file: "src/trails.js", startLine: line, endLine: line, side: "new", body },
+    });
+  }
+  execFileSync("git", ["add", "."], { cwd: repo });
+  execFileSync("git", ["commit", "-q", "-m", "all"], { cwd: repo });
+  await page.reload();
+  await expect(page.getByText("No uncommitted changes")).toBeVisible({ timeout: 15000 });
+  await expect(page.getByText("second thought")).toBeVisible();
+  await page.getByRole("button", { name: "Delete", exact: true }).first().click();
+  await expect(page.getByText("first thought")).toHaveCount(0);
+  await page.screenshot({ path: testInfo.outputPath("kept-comments.png") });
+  await page.getByRole("button", { name: "Send 1 comment" }).click();
+  await expect(page.locator("#pi-chat-message")).toHaveValue(/second thought/);
 });

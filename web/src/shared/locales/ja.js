@@ -280,8 +280,8 @@ export default {
   'diff.oldVersion': '変更前',
   'diff.draft': '下書き',
   'diff.finishDrafts': '先に下書きを保存するかキャンセルしてください',
-  // Comments on lines that are no longer part of the diff.
-  'diff.strandedComments': 'なくなったコードへのコメント ({count})',
+  'diff.savedComments': '保存済みのコメント',
+  'diff.strandedComments': '差分に含まれなくなったコードへのコメント ({count})',
   'diff.truncated': '差分が大きすぎるため、変更されたファイルをすべて表示できません。',
   'diff.explainFile': 'ファイルを説明',
   'diff.explainLines': '選択した行を説明',

@@ -278,8 +278,8 @@ export default {
   'diff.oldVersion': 'trước khi thay đổi',
   'diff.draft': 'Bản nháp',
   'diff.finishDrafts': 'Hãy lưu hoặc hủy bản nháp của bạn trước',
-  // Comments on lines that are no longer part of the diff.
-  'diff.strandedComments': 'Bình luận về mã không còn tồn tại ({count})',
+  'diff.savedComments': 'Bình luận đã lưu',
+  'diff.strandedComments': 'Bình luận về mã không còn trong diff ({count})',
   'diff.truncated': 'Diff quá lớn để hiển thị mọi tập tin đã thay đổi.',
   'diff.explainFile': 'Giải thích tập tin',
   'diff.explainLines': 'Giải thích các dòng đã đánh dấu',

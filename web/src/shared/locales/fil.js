@@ -280,8 +280,8 @@ export default {
   'diff.oldVersion': 'bago ang pagbabago',
   'diff.draft': 'Burador',
   'diff.finishDrafts': 'I-save o kanselahin muna ang iyong burador',
-  // Comments on lines that are no longer part of the diff.
-  'diff.strandedComments': 'Mga komento sa code na wala na ({count})',
+  'diff.savedComments': 'Mga na-save na komento',
+  'diff.strandedComments': 'Mga komento sa code na wala na sa diff ({count})',
   'diff.truncated': 'Masyadong malaki ang diff para ipakita ang lahat ng binagong file.',
   'diff.explainFile': 'Ipaliwanag ang file',
   'diff.explainLines': 'Ipaliwanag ang mga minarkahang linya',

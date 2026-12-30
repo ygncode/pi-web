@@ -276,8 +276,8 @@ export default {
   'diff.oldVersion': '更改前',
   'diff.draft': '草稿',
   'diff.finishDrafts': '请先保存或取消草稿',
-  // Comments on lines that are no longer part of the diff.
-  'diff.strandedComments': '所评论代码已不存在的评论（{count}）',
+  'diff.savedComments': '已保存的评论',
+  'diff.strandedComments': '所评论的代码已不在差异中({count})',
   'diff.truncated': '差异过大，无法显示所有已更改的文件。',
   'diff.explainFile': '解释文件',
   'diff.explainLines': '解释标记的行',

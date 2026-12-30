@@ -280,8 +280,8 @@ export default {
   'diff.oldVersion': 'avant la modification',
   'diff.draft': 'Brouillon',
   'diff.finishDrafts': "Enregistrez ou annulez d'abord votre brouillon",
-  // Comments on lines that are no longer part of the diff.
-  'diff.strandedComments': "Commentaires sur du code qui n'existe plus ({count})",
+  'diff.savedComments': 'Commentaires enregistrés',
+  'diff.strandedComments': "Commentaires sur du code qui n'est plus dans le diff ({count})",
   'diff.truncated': 'Le diff est trop volumineux pour afficher tous les fichiers modifiés.',
   'diff.explainFile': 'Expliquer le fichier',
   'diff.explainLines': 'Expliquer les lignes marquées',

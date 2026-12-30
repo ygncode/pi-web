@@ -278,8 +278,8 @@ export default {
   'diff.oldVersion': 'ກ່ອນການປ່ຽນແປງ',
   'diff.draft': 'ສະບັບຮ່າງ',
   'diff.finishDrafts': 'ບັນທຶກ ຫຼື ຍົກເລີກສະບັບຮ່າງຂອງທ່ານກ່ອນ',
-  // Comments on lines that are no longer part of the diff.
-  'diff.strandedComments': 'ຄຳເຫັນກ່ຽວກັບໂຄ້ດທີ່ບໍ່ມີແລ້ວ ({count})',
+  'diff.savedComments': 'ຄຳເຫັນທີ່ບັນທຶກໄວ້',
+  'diff.strandedComments': 'ຄຳເຫັນໃສ່ໂຄ້ດທີ່ບໍ່ຢູ່ໃນ diff ແລ້ວ ({count})',
   'diff.truncated': 'Diff ໃຫຍ່ເກີນໄປທີ່ຈະສະແດງທຸກໄຟລ໌ທີ່ປ່ຽນແປງ.',
   'diff.explainFile': 'ອະທິບາຍໄຟລ໌',
   'diff.explainLines': 'ອະທິບາຍແຖວທີ່ໝາຍໄວ້',

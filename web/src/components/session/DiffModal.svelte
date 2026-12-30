@@ -136,6 +136,7 @@
   );
   let changeIndex = $state(0);
   let isMenuOpen = $state(false);
+  let menu = $state(null);
   let frameEl = $state(null);
   const menuItems = $derived([
     {
@@ -283,6 +284,12 @@
     );
   }
 
+  // Best-effort: a failure here must not block the diff.
+  const loadComments = () =>
+    withStage('reviews', getReviewComments(sessionId, { machineId }), 15000)
+      .then((r) => r.comments || [])
+      .catch(() => []);
+
   async function init(node) {
     // Also true when the sheet was opened again meanwhile: that is another node.
     const isClosed = () => viewport !== node;
@@ -299,13 +306,7 @@
       ]);
       if (isClosed()) return;
       diffsMod = mod;
-      const savedComments = await withStage(
-        'reviews',
-        getReviewComments(sessionId, { machineId }),
-        15000,
-      )
-        .then((r) => r.comments || [])
-        .catch(() => []);
+      const savedComments = await loadComments();
       if (isClosed()) return;
       comments = savedComments;
       repoRoot = diffRes.root || '';
@@ -340,6 +341,9 @@
       buildCodeView();
     } catch (err) {
       if (isClosed()) return;
+      const savedComments = comments.length ? comments : await loadComments();
+      if (isClosed()) return;
+      comments = savedComments;
       const msg = String(err?.message || err);
       errorMsg = msg.startsWith('__diff_timeout__')
         ? `${t('diff.timeout')} (${msg.split(':')[1] || ''})`
@@ -581,8 +585,15 @@
     if (!action || (event.repeat && action === 'diff-toggle-seen')) return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    isMenuOpen = false;
-    KEYS[action]();
+    if (!isMenuOpen) {
+      KEYS[action]();
+      return;
+    }
+    // Only what the open menu shows, and the focus stays at its button.
+    const item = menuItems.find(({ shortcut }) => shortcut?.toLowerCase() === event.key);
+    if (!item || item.disabled) return;
+    menu.close();
+    item.onSelect();
   }
 
   $effect(() => {
@@ -1070,6 +1081,31 @@
       {onclick}>{@html icon(image, { size: 16 })}</button
     >
   {/snippet}
+  {#snippet commentList(list)}
+    <ul class="diff-comment-list">
+      {#each list as comment (comment.id)}
+        <li>
+          <strong>{comment.file}</strong>
+          <span
+            >{rangeLabel(comment.startLine, comment.endLine)}{comment.side === 'old'
+              ? ` · ${t('diff.oldVersion')}`
+              : ''}</span
+          >
+          <p>{comment.body}</p>
+          <button type="button" class="diff-text-button" onclick={() => removeComment(comment)}
+            >{t('diff.delete')}</button
+          >
+        </li>
+      {/each}
+    </ul>
+  {/snippet}
+  {#snippet sendButton()}
+    <button type="button" class="diff-submit" onclick={submitReview}
+      >{comments.length === 1
+        ? t('diff.sendOne')
+        : t('diff.sendMany', { count: comments.length })}</button
+    >
+  {/snippet}
   {#snippet closeButton()}
     {@render iconButton(X, t('common.close'), () => (open = false))}
   {/snippet}
@@ -1134,34 +1170,13 @@
             {#if strandedComments.length}
               <details class="diff-stranded">
                 <summary>{t('diff.strandedComments', { count: strandedComments.length })}</summary>
-                <ul>
-                  {#each strandedComments as comment (comment.id)}
-                    <li>
-                      <strong>{comment.file}</strong>
-                      <span
-                        >{rangeLabel(comment.startLine, comment.endLine)}{comment.side === 'old'
-                          ? ` · ${t('diff.oldVersion')}`
-                          : ''}</span
-                      >
-                      <p>{comment.body}</p>
-                      <button
-                        type="button"
-                        class="diff-text-button"
-                        onclick={() => removeComment(comment)}>{t('diff.delete')}</button
-                      >
-                    </li>
-                  {/each}
-                </ul>
+                {@render commentList(strandedComments)}
               </details>
             {/if}
             {#if unsaved.size}
               <p class="diff-finish-draft" role="status">{t('diff.finishDrafts')}</p>
-            {:else if comments.length}
-              <button type="button" class="diff-submit" onclick={submitReview}
-                >{comments.length === 1
-                  ? t('diff.sendOne')
-                  : t('diff.sendMany', { count: comments.length })}</button
-              >
+            {:else}
+              {@render sendButton()}
             {/if}
           </footer>
         {/if}
@@ -1202,6 +1217,7 @@
             label={t('diff.more')}
             note={t('diff.explainHint')}
             bind:open={isMenuOpen}
+            bind:this={menu}
           />
           {#if !isPhone}{@render nextButton()}{/if}
         {/if}
@@ -1225,6 +1241,14 @@
             {t('diff.noText')}
           {/if}
         </p>
+      {/if}
+      {#if !loading && !files.length && comments.length}
+        <!-- For example after everything was committed: the comments are still there. -->
+        <section class="diff-kept-comments" aria-label={t('diff.savedComments')}>
+          <h4>{t('diff.savedComments')}</h4>
+          {@render commentList(comments)}
+          {@render sendButton()}
+        </section>
       {/if}
       {#if explainedPath && dismissedExplanation !== explainedPath && (explanation || explaining === explainedPath || explainError?.path === explainedPath)}
         <section class="diff-explanation" aria-label={t('diff.explanation')}>

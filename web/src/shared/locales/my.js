@@ -280,8 +280,8 @@ export default {
   'diff.oldVersion': 'မပြောင်းလဲမီ',
   'diff.draft': 'မူကြမ်း',
   'diff.finishDrafts': 'သင့်မူကြမ်းကို ဦးစွာ သိမ်းဆည်းပါ သို့မဟုတ် ပယ်ဖျက်ပါ',
-  // Comments on lines that are no longer part of the diff.
-  'diff.strandedComments': 'မရှိတော့သော ကုဒ်အပေါ် မှတ်ချက်များ ({count})',
+  'diff.savedComments': 'သိမ်းဆည်းထားသော မှတ်ချက်များ',
+  'diff.strandedComments': 'diff ထဲတွင် မရှိတော့သော ကုဒ်အပေါ် မှတ်ချက်များ ({count})',
   'diff.truncated': 'diff အလွန်ကြီးသောကြောင့် ပြောင်းလဲထားသော ဖိုင်အားလုံးကို မပြနိုင်ပါ။',
   'diff.explainFile': 'ဖိုင်ကို ရှင်းပြရန်',
   'diff.explainLines': 'မှတ်ထားသော လိုင်းများကို ရှင်းပြရန်',

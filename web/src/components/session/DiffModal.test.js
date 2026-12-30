@@ -322,7 +322,7 @@ describe('DiffModal one file at a time', () => {
   it('lists and deletes comments that are not on a changed file', async () => {
     savedComments = [{ ...saved, file: 'gone.js' }];
     const { getByText, getByRole, queryByRole, queryByText } = await open();
-    getByText('Comments on code that is gone (1)').click();
+    getByText('Comments on code no longer in the diff (1)').click();
     expect(getByText('gone.js')).toBeVisible();
     getByRole('button', { name: 'Delete', exact: true }).click();
     await vi.waitFor(() => expect(queryByText('gone.js')).toBeNull());
@@ -360,6 +360,64 @@ describe('DiffModal one file at a time', () => {
     views.length = 0;
     await open();
     expect(shown()).toHaveLength(3);
+  });
+
+  it.each([
+    ['everything is committed', () => Response.json({ isRepo: true, diff: '' }), 'No uncommitted'],
+    ['there is no repository', () => Response.json({ isRepo: false, diff: '' }), 'Not a git'],
+    ['the diff cannot be loaded', () => Response.json({ error: 'x' }, { status: 500 }), ''],
+  ])('keeps the comments readable, deletable and sendable when %s', async (_, answer, text) => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    diffs.length = 0;
+    savedComments = [saved, { ...saved, id: 'c2', body: 'another one' }];
+    answerDiff = answer;
+    const message = document.createElement('textarea');
+    message.id = 'pi-chat-message';
+    document.body.append(message);
+    const { findByRole, getByText, getAllByRole, queryByText, container } = render(DiffModal, {
+      props: { open: true, sessionId: 's.jsonl' },
+    });
+    await findByRole('button', { name: 'Send 2 comments' });
+    expect(container.querySelector('.diff-status').textContent).toContain(text);
+    expect(getByText('another one')).toBeTruthy();
+    getAllByRole('button', { name: 'Delete' })[1].click();
+    await vi.waitFor(() => expect(queryByText('another one')).toBeNull());
+    (await findByRole('button', { name: 'Send 1 comment' })).click();
+    expect(message.value).toContain('saved');
+    message.remove();
+  });
+
+  it('shows where a draft and comments are when their files are folded', async () => {
+    diffs.splice(0, Infinity, diffOf('a.test.js'), diffOf('lib/b.js'), diffOf('a.js'));
+    savedComments = [{ ...saved, file: 'a.test.js' }];
+    const { getByRole, getByTitle } = await open();
+    const less = () => getByRole('button', { name: /Probably less important/ });
+    expect(less().querySelector('.diff-files-comments').textContent).toBe('1');
+    expect(shown()).toEqual(['lib/b.js']);
+    startDraft('lib/b.js', 1);
+    typeDraft('a thought');
+    expect(getByTitle('lib/').textContent).not.toContain('Draft');
+    await fireEvent.click(getByTitle('lib/'));
+    expect(getByTitle('lib/').textContent).toContain('Draft');
+    expect(less().textContent).not.toContain('Draft');
+  });
+
+  it('does only what the open menu shows, and gives the focus back to its button', async () => {
+    const { getByRole, findByRole, queryByRole } = await open();
+    const more = getByRole('button', { name: 'More' });
+    const position = () => document.querySelector('.diff-position').textContent;
+    await fireEvent.click(more);
+    const first = await findByRole('menuitemcheckbox', { name: 'All files in one page' });
+    await vi.waitFor(() => expect(document.activeElement).toBe(first));
+    const before = position();
+    for (const key of ['n', 'p', 'k']) await press(key, first);
+    expect(position()).toBe(before);
+    expect(queryByRole('menu')).toBeTruthy();
+    expect(document.activeElement).toBe(first);
+    await press('j', first);
+    await vi.waitFor(() => expect(shown()).toEqual(['b.js']));
+    expect(queryByRole('menu')).toBeNull();
+    expect(document.activeElement).toBe(more);
   });
 
   const press = (key, target = document.body, more = {}) =>

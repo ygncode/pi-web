@@ -18,7 +18,7 @@
     entries()[0]?.focus();
   }
 
-  function close() {
+  export function close() {
     open = false;
     buttonEl?.focus();
   }

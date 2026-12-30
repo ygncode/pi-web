@@ -278,8 +278,8 @@ export default {
   'diff.oldVersion': 'មុនការផ្លាស់ប្ដូរ',
   'diff.draft': 'សេចក្ដីព្រាង',
   'diff.finishDrafts': 'សូមរក្សាទុក ឬបោះបង់សេចក្ដីព្រាងរបស់អ្នកជាមុនសិន',
-  // Comments on lines that are no longer part of the diff.
-  'diff.strandedComments': 'មតិយោបល់លើកូដដែលលែងមាន ({count})',
+  'diff.savedComments': 'មតិយោបល់ដែលបានរក្សាទុក',
+  'diff.strandedComments': 'មតិយោបល់លើកូដដែលលែងមានក្នុង diff ({count})',
   'diff.truncated': 'Diff ធំពេក មិនអាចបង្ហាញឯកសារដែលបានផ្លាស់ប្ដូរទាំងអស់បានទេ។',
   'diff.explainFile': 'ពន្យល់ឯកសារ',
   'diff.explainLines': 'ពន្យល់បន្ទាត់ដែលបានសម្គាល់',

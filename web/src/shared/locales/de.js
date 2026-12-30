@@ -279,8 +279,8 @@ export default {
   'diff.oldVersion': 'vor der Änderung',
   'diff.draft': 'Entwurf',
   'diff.finishDrafts': 'Speichere oder verwirf zuerst deinen Entwurf',
-  // Comments on lines that are no longer part of the diff.
-  'diff.strandedComments': 'Kommentare zu nicht mehr vorhandenem Code ({count})',
+  'diff.savedComments': 'Gespeicherte Kommentare',
+  'diff.strandedComments': 'Kommentare zu Code, der nicht mehr im Diff enthalten ist ({count})',
   'diff.truncated': 'Der Diff ist zu groß, um alle geänderten Dateien anzuzeigen.',
   'diff.explainFile': 'Datei erklären',
   'diff.explainLines': 'Markierte Zeilen erklären',

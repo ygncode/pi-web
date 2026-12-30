@@ -280,8 +280,8 @@ export default {
   'diff.oldVersion': 'antes del cambio',
   'diff.draft': 'Borrador',
   'diff.finishDrafts': 'Primero guarda o cancela tu borrador',
-  // Comments on lines that are no longer part of the diff.
-  'diff.strandedComments': 'Comentarios sobre código que ya no existe ({count})',
+  'diff.savedComments': 'Comentarios guardados',
+  'diff.strandedComments': 'Comentarios sobre código que ya no está en el diff ({count})',
   'diff.truncated': 'El diff es demasiado grande para mostrar todos los archivos modificados.',
   'diff.explainFile': 'Explicar archivo',
   'diff.explainLines': 'Explicar líneas marcadas',

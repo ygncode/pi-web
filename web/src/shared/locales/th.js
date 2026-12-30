@@ -278,8 +278,8 @@ export default {
   'diff.oldVersion': 'ก่อนการเปลี่ยนแปลง',
   'diff.draft': 'ฉบับร่าง',
   'diff.finishDrafts': 'บันทึกหรือยกเลิกฉบับร่างของคุณก่อน',
-  // Comments on lines that are no longer part of the diff.
-  'diff.strandedComments': 'ความคิดเห็นเกี่ยวกับโค้ดที่ไม่มีอยู่แล้ว ({count})',
+  'diff.savedComments': 'ความคิดเห็นที่บันทึกไว้',
+  'diff.strandedComments': 'ความคิดเห็นบนโค้ดที่ไม่อยู่ใน diff แล้ว ({count})',
   'diff.truncated': 'Diff มีขนาดใหญ่เกินกว่าจะแสดงไฟล์ที่เปลี่ยนแปลงได้ทั้งหมด',
   'diff.explainFile': 'อธิบายไฟล์',
   'diff.explainLines': 'อธิบายบรรทัดที่เลือก',
