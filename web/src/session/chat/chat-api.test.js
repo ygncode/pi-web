@@ -54,15 +54,15 @@ describe('chat api helpers', () => {
   it('posts a compaction to its own endpoint, never as a chat message', async () => {
     const fetchImpl = vi.fn(() => Promise.resolve(new Response('{}', { status: 202 })));
 
-    await compactSession('s 1.jsonl', { customInstructions: 'keep the plan' }, { fetchImpl });
+    await compactSession('s 1.jsonl', { customInstructions: 'keep the plan', id: 'send-1' }, { fetchImpl });
     await compactSession('s 1.jsonl', {}, { fetchImpl });
 
     expect(fetchImpl).toHaveBeenNthCalledWith(1, '/api/compact?id=s%201.jsonl', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: '{"customInstructions":"keep the plan"}',
+      body: '{"customInstructions":"keep the plan","id":"send-1"}',
     });
-    expect(fetchImpl.mock.calls[1][1].body).toBe('{"customInstructions":""}');
+    expect(fetchImpl.mock.calls[1][1].body).toBe('{"customInstructions":"","id":""}');
   });
 
   it('builds command URLs with and without load', async () => {

@@ -366,7 +366,11 @@ export function startSend(owner, draft, sent) {
  *
  * `request` gets an id for the server, by which a Stop can name it.
  */
-export async function sendInTurn(owner, request, { staysOnStop = false } = {}) {
+export async function sendInTurn(
+  owner,
+  request,
+  { staysOnStop = false, id = newClientId('send') } = {},
+) {
   const record = recordOf(owner);
   const { earlierSends } = record;
   let finish;
@@ -376,7 +380,6 @@ export async function sendInTurn(owner, request, { staysOnStop = false } = {}) {
   const heldBack = new Promise((resolve, reject) => {
     holdBack = () => reject(Object.assign(new Error('held back'), { isHeldBack: true }));
   });
-  const id = newClientId('send');
   if (!staysOnStop) record.waitingSends.add(holdBack);
   const waitForTurn = async () => {
     // startSend() saves later in its task.

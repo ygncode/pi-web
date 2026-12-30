@@ -168,12 +168,20 @@ func (s *Server) handleCompact(w http.ResponseWriter, r *http.Request) {
 	}
 	var body struct {
 		CustomInstructions string `json:"customInstructions"`
+		ID                 string `json:"id"`
 	}
 	// The body is optional: a plain POST compacts without instructions.
 	if r.ContentLength != 0 && !decodeJSONBody(w, r, &body) {
 		return
 	}
-	if err := s.startCompaction(resolved.Session.ID, resolved.Path, strings.TrimSpace(body.CustomInstructions)); err != nil {
+	isStopped := s.stoppedSends.unlessStopped(body.ID, func() {
+		err = s.startCompaction(resolved.Session.ID, resolved.Path, strings.TrimSpace(body.CustomInstructions))
+	})
+	if isStopped {
+		writeStoppedSend(w)
+		return
+	}
+	if err != nil {
 		writeCompactRefused(w, err)
 		return
 	}

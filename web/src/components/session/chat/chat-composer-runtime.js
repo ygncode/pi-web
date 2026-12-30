@@ -305,11 +305,11 @@ export function runChatComposer({
       isCompacting: () => !!compaction?.isCompacting,
       isCommandRunning: () => toolbar.isCommandRunning,
       isMessageDraft: () => toolbar.isMessageDraft,
-      requestCompaction: (instructions) => compaction?.request(instructions) ?? false,
+      requestCompaction: (instructions, id) => compaction?.request(instructions, id) ?? false,
       onReloaded: () => _slashSelectorApi?.forgetCommands?.(),
       queueDraft: () => steerQueue?.enqueueFromComposer(),
       startSend: startSendingDraft,
-      sendInTurn: (request) => sendInTurn(draftOwner, request),
+      sendInTurn: (request, options) => sendInTurn(draftOwner, request, options),
       holdBackSends: () => holdBackSends(draftOwner),
       showStopWaiting: toolbar.setStopWaiting,
       removeQueued: async (position) => queueApi?.remove(position),
@@ -389,7 +389,7 @@ export function runChatComposer({
       // Blocked (say, a response is running): keep the popover and its reason.
       onCompact: () => {
         if (compaction?.blockedReason) return false;
-        void compaction?.request();
+        void submission.sendChatMessage('/compact', []);
         return true;
       },
     });
