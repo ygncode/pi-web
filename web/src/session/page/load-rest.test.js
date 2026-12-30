@@ -173,6 +173,21 @@ describe('the rest of a long session after opening', () => {
     expect(server.fetchImpl).toHaveBeenCalledTimes(3);
   });
 
+  it('stays at a linked message that is loaded already but is not the newest', async () => {
+    const model = openModel({ leafId: 'm10', urlLeafId: 'm10', urlTargetId: 'm10' });
+    const server = heldServer();
+    const done = start(model, server);
+    await server.answer('count=3', { entries: range(6, 9) });
+    await server.answer('outline=only', { outline: stubs(range(0, TOTAL)) });
+    await done;
+    expect([model.leafId, model.currentLeafId, model.currentTargetId]).toEqual([
+      'm10',
+      'm10',
+      'm10',
+    ]);
+    expect(ids(model.activePath)).toEqual(ids(range(6, 11)));
+  });
+
   it('refuses a reply with a gap', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout'] });
     const model = openModel();

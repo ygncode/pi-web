@@ -80,7 +80,15 @@ export async function loadTail({ model, isDisposed = () => false, ...page }) {
   if (model.from <= model.tailFrom) return;
   const from = model.tailFrom;
   const count = model.from - from;
-  await loadEntries({ ...page, model, from, count, applyChange: keepPlace, isDisposed });
+  // reconcile() moves on to the newest message below the open one, which is right for a
+  // live update. Here nothing new was written, and a link can point to an older one.
+  const keepLeaf = (change) => () => {
+    const { leafId, currentLeafId } = model;
+    change();
+    Object.assign(model, { leafId, currentLeafId });
+  };
+  const applyChange = (change) => keepPlace(keepLeaf(change));
+  await loadEntries({ ...page, model, from, count, applyChange, isDisposed });
   if (!isDisposed()) window.dispatchEvent(new CustomEvent('pi-tail-loaded'));
 }
 

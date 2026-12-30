@@ -203,6 +203,33 @@ test("a note on a message that loads later is marked", async ({ page, sessionsDi
   await expect(page.locator(`#entry-${ids[97]} mark[data-annotation-id]`)).toHaveText("Message 97.");
 });
 
+test("a link to a message near the end, but not the newest, stays there", async ({ page, sessionsDir }, testInfo) => {
+  const { entries, ids } = longSession();
+  // Another answer to message 130; the conversation went on from the first one.
+  const branch = assistantTextEntry(ids[130], "An answer on another branch.");
+  entries.splice(entries.length - 5, 0, branch.entry);
+  const id = writeIdleSession(sessionsDir, uniqueSessionName(testInfo, "near-end"), entries);
+
+  for (const { query, leaf, path } of [
+    { query: `&leafId=${ids[130]}&targetId=${ids[130]}`, leaf: ids[130], path: ids.slice(0, 131) },
+    { query: `&leafId=${ids[130]}`, leaf: ids[130], path: ids.slice(0, 131) },
+    { query: `&leafId=${branch.id}&targetId=${branch.id}`, leaf: branch.id, path: [...ids.slice(0, 131), branch.id] },
+  ]) {
+    const tail = await hold(page, (request) => isTail(request) && param(request, "id") === id);
+    await open(page, id, query);
+    await tail.arrived;
+    const linked = page.locator(`#entry-${leaf}`);
+    await expect(linked).toBeInViewport();
+    const opened = await shownIds(page);
+    expect(opened).toEqual(path.slice(-opened.length));
+    await tail.release();
+    await expect.poll(async () => (await shownIds(page)).length).toBe(opened.length + 10);
+    await expect(page.locator(".info-item", { hasText: "Messages:" })).toContainText("74 user");
+    expect(await shownIds(page)).toEqual(path.slice(-opened.length - 10));
+    await expect(linked).toBeInViewport();
+  }
+});
+
 test("pictures of steps load when opened, those of the user are there", async ({ page, sessionsDir }, testInfo) => {
   const session = longSession(10);
   const image = { type: "image", mimeType: "image/png", data: PNG };
