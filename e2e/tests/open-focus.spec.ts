@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { lowDensityInWebKit } from "../lib/density";
 import { test, expect, collapseScratchpad, isMobileLayout } from "../lib/test";
 import {
   addRemote,
@@ -19,6 +20,8 @@ import {
   uniqueSessionName,
   writeIdleSession,
 } from "../lib/sessions";
+
+test.use(lowDensityInWebKit);
 
 // What has the focus after a session opened. No emulator shows an on-screen
 // keyboard; a phone opens it only for a focused text field, so the focus is checked.

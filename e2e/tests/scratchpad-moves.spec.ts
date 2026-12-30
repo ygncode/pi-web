@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { lowDensityInWebKit } from "../lib/density";
 import { collapseScratchpad, expect, test } from "../lib/test";
 import {
   addRemote,
@@ -25,7 +26,7 @@ const PREFIX = { hub: "", remote: `/m/${REMOTE_ID}` };
 const START = { hub: "hub notes", remote: "remote notes" };
 
 // On WebKit the service worker hides requests from page.route().
-test.use({ serviceWorkers: "block" });
+test.use({ serviceWorkers: "block", ...lowDensityInWebKit });
 
 test.describe("notes while moving between sessions of one project", () => {
   test.describe.configure({ timeout: 90_000 });
