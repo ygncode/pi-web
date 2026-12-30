@@ -1,6 +1,7 @@
 <script>
   import { onMount } from 'svelte';
   import AboutSettings from '../components/settings/AboutSettings.svelte';
+  import AccountSettings from '../components/settings/AccountSettings.svelte';
   import AppearanceSettings from '../components/settings/AppearanceSettings.svelte';
   import ArtifactSettings from '../components/settings/ArtifactSettings.svelte';
   import CatGatekeeperSettings from '../components/settings/CatGatekeeperSettings.svelte';
@@ -15,6 +16,7 @@
   import SessionDisplayDefaultsSettings from '../components/settings/SessionDisplayDefaultsSettings.svelte';
   import SessionsListSettings from '../components/settings/SessionsListSettings.svelte';
   import TerminalSettings from '../components/settings/TerminalSettings.svelte';
+  import ThisPiWebSettings from '../components/settings/ThisPiWebSettings.svelte';
   import SchedulesPanel from '../components/schedules/SchedulesPanel.svelte';
   import {
     hasSeveralMachines,
@@ -58,6 +60,7 @@
     { id: 'notifications', labelKey: 'settings.notifications' },
     { id: 'catGatekeeper', labelKey: 'settings.catGatekeeper' },
     { id: 'machines', labelKey: 'machines.title' },
+    { id: 'account', labelKey: isServiceMode() ? 'account.title' : 'thisPiWeb.title' },
     { id: 'about', labelKey: 'settings.about' },
     // On the website there are no previews or terminal yet; their sections
     // would only ask again and again for what is not there.
@@ -302,6 +305,12 @@
         <ServiceMachines onSaved={flashSaved} />
       {:else}
         <MachinesSettings onSaved={flashSaved} />
+      {/if}
+    {:else if activeSection === 'account'}
+      {#if isServiceMode()}
+        <AccountSettings />
+      {:else}
+        <ThisPiWebSettings />
       {/if}
     {:else if activeSection === 'about'}
       <AboutSettings />

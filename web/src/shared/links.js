@@ -3,3 +3,4 @@
 export const REPO_URL = 'https://github.com/ygncode/pi-web';
 export const USER_DOCS_URL = 'https://ygncode.github.io/pi-web';
 export const TELEGRAM_INVITE_URL = 'https://t.me/+NJvFOTTa0wNjNTc9';
+export const REMOTE_ACCESS_URL = `${USER_DOCS_URL}/remote-access`;

@@ -263,3 +263,23 @@ it('renders the schedules panel without a chooser', async () => {
   expect(q('[data-schedules-panel]')).not.toBeNull();
   expect(q('[data-settings-machines]')).toBeNull();
 });
+
+it('has Account on the website, and This pi-web elsewhere', async () => {
+  open('/settings?section=account');
+  expect(q('[data-settings-nav="account"]').textContent).toContain('This pi-web');
+  expect(q('[data-this-pi-web]')).not.toBeNull();
+  expect(fetch).not.toHaveBeenCalledWith('/api/account', expect.anything());
+  cleanup();
+  const service = document.createElement('meta');
+  service.name = 'pi-web-service';
+  service.content = '1';
+  document.head.append(service);
+  try {
+    open('/m/pirc/settings?section=account');
+    expect(q('[data-settings-nav="account"]').textContent).toContain('Account');
+    expect(q('[data-this-pi-web]')).toBeNull();
+    await waitFor(() => expect(fetch).toHaveBeenCalledWith('/api/account', { method: 'GET' }));
+  } finally {
+    service.remove();
+  }
+});
