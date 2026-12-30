@@ -12,6 +12,7 @@ These were on this list and are part of pi-web now:
 | **Scheduler** ([#44](https://github.com/ygncode/pi-web/issues/44)) | Schedule prompts to run automatically — daily standups, morning summaries, recurring tasks — from the `/schedules` page. |
 | **Configurable display defaults** ([#48](https://github.com/ygncode/pi-web/issues/48)) | Set your preferred visibility for thinking, tools, and tool outputs across all sessions. |
 | **Git diff** (part of [#47](https://github.com/ygncode/pi-web/issues/47)) | See uncommitted working-tree changes in the session diff modal, with review comments. |
+| **Files** (part of [#47](https://github.com/ygncode/pi-web/issues/47)) | Browse and read the project's files in the panel on the right. |
 | **`/compact`** ([#41](https://github.com/ygncode/pi-web/issues/41)) | Compact a long conversation from the context popover or by typing `/compact`, no terminal needed. |
 
 ## Next up
@@ -25,7 +26,6 @@ These were on this list and are part of pi-web now:
 
 | # | Feature | What it does |
 |---|---|---|
-| [#47](https://github.com/ygncode/pi-web/issues/47) | **File Explorer** | Browse the project file tree directly in pi-web. Opt-in, so it stays out of your way. |
 | [#43](https://github.com/ygncode/pi-web/issues/43) | **Customizable shortcuts** | Remap every keyboard shortcut to match your muscle memory. |
 
 ## The goal

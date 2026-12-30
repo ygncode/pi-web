@@ -13,11 +13,11 @@ pi-web shows what changed in the project since the last commit. You can comment 
 - The list has the source files first. Tests, documents, generated and deleted files come after them, under **Probably less important**. This goes by their names and folders, no model is asked.
 - If a file changes after you marked it as seen, it counts as not seen again. The marks are kept in this browser.
 - **All in one** shows every file in one long page.
-- **Split** shows old and new side by side. **Unified** shows them in one column.
+- **Split** shows old and new side by side. **Unified** shows them in one column. Long lines wrap.
 - Saved comments stay with the session until you delete them, so you can close the page and continue later. **Saved comments** lists them all, also those whose file is no longer in the diff. A comment you have not saved is lost when you close the diff.
 - The view shows every uncommitted change in the repository, including new files and changes you made yourself, also when the session runs in a folder below it. From about 2 MB on it leaves out further new files and says so. New files over 256 KB are only named.
 
-The project has to be a git repository.
+The project has to be a git repository. To read a file that has not changed, use the [Files tab](follow-work.md#look-through-the-projects-files).
 
 ## Ask for an explanation
 
