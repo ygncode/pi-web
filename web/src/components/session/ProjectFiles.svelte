@@ -135,7 +135,8 @@
     inspectAgain;
     const controller = new AbortController();
     getJSON(`${actionUrl}&${new URLSearchParams({ path: actionPath })}`, {
-      fetchImpl: (url, options) => fetch(url, { ...options, signal: controller.signal, cache: 'no-store' }),
+      fetchImpl: (url, options) =>
+        fetch(url, { ...options, signal: controller.signal, cache: 'no-store' }),
     }).then(
       (entry) => {
         if (!controller.signal.aborted) manageable = entry;
@@ -207,7 +208,10 @@
 
 {#snippet manage()}
   {#if manageable?.path === actionPath}
-    <button type="button" class="project-files-action" bind:this={manageButton}
+    <button
+      type="button"
+      class="project-files-action"
+      bind:this={manageButton}
       onclick={() => (managing = manageable)}>{t('projectFiles.manage')}</button
     >
   {/if}
@@ -215,7 +219,9 @@
 
 <div class="project-files">
   {#if actionNotice}
-    <p class="project-files-status" role="status">{t(actionNotice.key, { path: actionNotice.path })}</p>
+    <p class="project-files-status" role="status">
+      {t(actionNotice.key, { path: actionNotice.path })}
+    </p>
   {/if}
   {#if selected}
     <div class="project-files-bar">
@@ -390,7 +396,9 @@
   <ProjectFileActions
     entry={managing}
     url={actionUrl}
-    hasDraft={draftPaths.some((path) => path === managing.path || path.startsWith(`${managing.path}/`))}
+    hasDraft={draftPaths.some(
+      (path) => path === managing.path || path.startsWith(`${managing.path}/`),
+    )}
     onDone={appliedAction}
     onClose={closeActions}
   />

@@ -69,8 +69,12 @@
       <p class="file-action-path">{entry.path === '.' ? t('projectFiles.root') : entry.path}</p>
       <div class="file-action-buttons">
         {#if entry.isDir}
-          <button type="button" onclick={() => choose('create-file')}>{t('projectFiles.newFile')}</button>
-          <button type="button" onclick={() => choose('create-folder')}>{t('projectFiles.newFolder')}</button>
+          <button type="button" onclick={() => choose('create-file')}
+            >{t('projectFiles.newFile')}</button
+          >
+          <button type="button" onclick={() => choose('create-folder')}
+            >{t('projectFiles.newFolder')}</button
+          >
         {/if}
         {#if entry.path !== '.'}
           <button type="button" disabled={hasDraft} onclick={() => choose('rename')}
@@ -85,7 +89,9 @@
     {:else}
       <form class="file-action-form" onsubmit={submit}>
         {#if action === 'delete'}
-          <p>{t(entry.isDir ? 'projectFiles.deleteFolderConfirm' : 'projectFiles.deleteFileConfirm')}</p>
+          <p>
+            {t(entry.isDir ? 'projectFiles.deleteFolderConfirm' : 'projectFiles.deleteFileConfirm')}
+          </p>
           <p class="file-action-path">{entry.path}</p>
           {#if entry.isDir}<p>{t('projectFiles.deleteEmptyOnly')}</p>{/if}
         {:else}
@@ -106,14 +112,18 @@
         {/if}
         {#if error}<p role="alert">{t(error)}</p>{/if}
         <div class="file-action-buttons">
-          <button type="button" disabled={busy} onclick={() => choose('')}>{t('common.cancel')}</button>
+          <button type="button" disabled={busy} onclick={() => choose('')}
+            >{t('common.cancel')}</button
+          >
           <button
             type="submit"
             class:delete-confirm={action === 'delete'}
             disabled={busy || (action !== 'delete' && !name.trim())}
             >{t(
               action === 'delete'
-                ? entry.isDir ? 'projectFiles.deleteFolder' : 'projectFiles.deleteFile'
+                ? entry.isDir
+                  ? 'projectFiles.deleteFolder'
+                  : 'projectFiles.deleteFile'
                 : actionLabels[action],
             )}</button
           >

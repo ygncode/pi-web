@@ -431,12 +431,15 @@ export default {
   'projectFiles.nameExists': 'A file or folder already has that name.',
   'projectFiles.folderNotEmpty': 'This folder is not empty. Nothing was deleted.',
   'projectFiles.entryChanged': 'This item changed on disk. Close and reopen Manage to try again.',
-  'projectFiles.protectedFolder': 'This folder contains protected entries or could not be checked in full.',
+  'projectFiles.protectedFolder':
+    'This folder contains protected entries or could not be checked in full.',
   'projectFiles.nameRefused': 'This name or path is not allowed in Files.',
   'projectFiles.actionUnsupported': 'This filesystem does not support the action safely.',
   'projectFiles.actionsOff': 'Editing in Files is off on this machine.',
-  'projectFiles.actionFailed': 'Could not confirm the file action. Refresh Files before trying again.',
-  'projectFiles.finishEntryDraft': 'Save or discard your drafts here before renaming or deleting this item.',
+  'projectFiles.actionFailed':
+    'Could not confirm the file action. Refresh Files before trying again.',
+  'projectFiles.finishEntryDraft':
+    'Save or discard your drafts here before renaming or deleting this item.',
   'projectFiles.action-create-file': 'Created {path}',
   'projectFiles.action-create-folder': 'Created {path}',
   'projectFiles.action-rename': 'Renamed to {path}',
