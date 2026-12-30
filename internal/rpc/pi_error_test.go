@@ -1,6 +1,7 @@
 package rpc
 
 import (
+	"context"
 	"errors"
 	"io"
 	"os"
@@ -138,7 +139,7 @@ func TestErrorsOfAPiThatIsGoneSayWhereToLook(t *testing.T) {
 	reader.Close()
 	checkSafe(t, WriteCommand(writer, map[string]any{"type": "prompt"}), "pi exited")
 
-	silent := &piRPCWorker{stderrBuf: &strings.Builder{}}
+	silent := &piRPCWorker{stderrBuf: &stderrText{}}
 	file, err := os.Open(os.DevNull)
 	if err != nil {
 		t.Fatal(err)
@@ -146,4 +147,54 @@ func TestErrorsOfAPiThatIsGoneSayWhereToLook(t *testing.T) {
 	file.Close() // as wait does with pi's output
 	silent.consume(file)
 	checkSafe(t, errors.New(silent.Status().Error), "pi exited")
+}
+
+// pi can close its output before it has written why it fails.
+const failsSlowly = `exec 1>&-; sleep 0.2; echo "the last words" >&2; exit 1`
+
+// A program that pi started can keep pi's error output open after pi is gone.
+const leavesAChild = `sleep 20 >/dev/null & echo "the last words" >&2; exit 1`
+
+func TestErrorsHaveAllOfPisWordsAndDoNotWaitForItsChildren(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "s.jsonl")
+	if err := os.WriteFile(path, []byte(`{"type":"session"}`+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	check := func(t *testing.T, run func() error) {
+		t.Helper()
+		done := make(chan error, 1)
+		go func() { done <- run() }()
+		select {
+		case err := <-done:
+			if err == nil || !strings.Contains(workers.ForBrowser(err), "the last words") {
+				t.Errorf("for the browser: %v", workers.ForBrowser(err))
+			}
+			if strings.Contains(err.Error(), "the last words") {
+				t.Errorf("for the log: %v", err)
+			}
+		case <-time.After(10 * time.Second):
+			t.Fatal("still waiting")
+		}
+	}
+	for name, onCommand := range map[string]string{"fails slowly": failsSlowly, "leaves a child": leavesAChild} {
+		t.Run("one shot "+name, func(t *testing.T) {
+			installFailingPi(t, onCommand)
+			check(t, func() error {
+				_, err := OneShot(context.Background(), "get_available_models", nil)
+				return err
+			})
+		})
+		t.Run("worker "+name, func(t *testing.T) {
+			installFailingPi(t, `case "$type" in switch_session|get_state) answer '"success":true,"data":{}' ;; *) `+onCommand+` ;; esac`)
+			worker, err := NewPiWorkerWithStream(path, WorkerSinks{})
+			if err != nil {
+				t.Fatal(err)
+			}
+			t.Cleanup(func() { worker.Close() })
+			check(t, func() error { return worker.Prompt(context.Background(), chat.Request{Message: "hi"}) })
+			if got := worker.Status(); got.State != workers.WorkerStateError || !strings.Contains(got.Error, "the last words") {
+				t.Errorf("status = %+v", got)
+			}
+		})
+	}
 }
