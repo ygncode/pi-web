@@ -4,6 +4,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 )
 
@@ -137,4 +138,77 @@ func TestChangeProjectEntryRefusesSignInFiles(t *testing.T) {
 	if _, err := ProjectEntryInfo(home, agent+"mcp.json"); !errors.Is(err, ErrProjectPath) {
 		t.Errorf("info of mcp.json: %v", err)
 	}
+}
+
+func TestChangeProjectEntryLeavesLinksAlone(t *testing.T) {
+	cwd := seedTree(t, "real.txt")
+	link := filepath.Join(cwd, "link.txt")
+	if err := os.Symlink("real.txt", link); err != nil {
+		t.Skipf("symlink unavailable: %v", err)
+	}
+	info, err := os.Lstat(link)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, action := range []ProjectAction{
+		{Action: "delete", Path: "link.txt", Revision: fileRevision(nil, info)},
+		{Action: "rename", Path: "link.txt", Name: "moved.txt", Revision: fileRevision(nil, info)},
+	} {
+		if _, err := ChangeProjectEntry(t.Context(), cwd, action); !errors.Is(err, ErrProjectPath) {
+			t.Errorf("%s: %v", action.Action, err)
+		}
+	}
+	if target, err := os.Readlink(link); err != nil || target != "real.txt" {
+		t.Errorf("link = %q, %v", target, err)
+	}
+}
+
+func TestChangeProjectEntryChecksAgainBeforeTheChange(t *testing.T) {
+	info := func(t *testing.T, cwd, rel string) string {
+		t.Helper()
+		entry, err := ProjectEntryInfo(cwd, rel)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return entry.Revision
+	}
+	t.Run("file written meanwhile", func(t *testing.T) {
+		cwd := seedTree(t, "docs/a.txt")
+		full := filepath.Join(cwd, "docs", "a.txt")
+		revision := info(t, cwd, "docs/a.txt")
+		// The second opening is the last check of the folder.
+		swapBeforeOpen(t, 2, func() {
+			if err := os.WriteFile(full, []byte("new text of somebody else"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+		})
+		if _, err := ChangeProjectEntry(t.Context(), cwd, ProjectAction{Action: "delete", Path: "docs/a.txt", Revision: revision}); !errors.Is(err, ErrFileChanged) {
+			t.Errorf("delete: %v", err)
+		}
+		if text, err := os.ReadFile(full); err != nil || string(text) != "new text of somebody else" {
+			t.Errorf("file = %q, %v", text, err)
+		}
+	})
+	t.Run("folder moved meanwhile", func(t *testing.T) {
+		if runtime.GOOS == "windows" {
+			t.Skip("an open folder cannot be renamed")
+		}
+		cwd := seedTree(t, "docs/sub/a.txt")
+		revision := info(t, cwd, "docs/sub")
+		// The second opening looks into the folder that is to be renamed.
+		swapBeforeOpen(t, 2, func() {
+			rename(t, filepath.Join(cwd, "docs"), filepath.Join(cwd, "old"))
+			if err := os.MkdirAll(filepath.Join(cwd, "docs", "sub"), 0o755); err != nil {
+				t.Fatal(err)
+			}
+		})
+		if _, err := ChangeProjectEntry(t.Context(), cwd, ProjectAction{Action: "rename", Path: "docs/sub", Name: "new", Revision: revision}); !errors.Is(err, ErrFileChanged) {
+			t.Errorf("rename: %v", err)
+		}
+		for _, rel := range []string{"old/sub/a.txt", "docs/sub"} {
+			if _, err := os.Stat(filepath.Join(cwd, filepath.FromSlash(rel))); err != nil {
+				t.Error(err)
+			}
+		}
+	})
 }
