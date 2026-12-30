@@ -7,7 +7,8 @@ export const DOUBLE_TAP_MS = 400;
 
 /**
  * Ask `isSecondTap(event, action)` on every click. Keyboard clicks have no `detail` and
- * always count. Call `forget()` when the user types: what follows is no double tap.
+ * always count. Call `forget()` when the user types or clicks something else: what
+ * follows is no double tap.
  */
 export function createDoubleTapCheck() {
   let last = null;

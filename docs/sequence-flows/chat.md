@@ -246,7 +246,8 @@ pi knows `/reload` only in its terminal. As an rpc prompt the text goes to the m
 
 Send and Stop take turns in one place. For 400 ms after a tap on one of them, a tap on
 the other is the second half of a double tap and does nothing (`double-tap.js`). Typing
-in between ends that, and the keyboard is not held back.
+or a click on something else in the composer ends that, and the keyboard is not held
+back.
 
 ### 10. Model Switch Side Effect
 

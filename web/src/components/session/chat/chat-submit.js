@@ -47,6 +47,9 @@ export function setupChatSubmission({
 
   const { isSecondTap, forget: forgetTap } = createDoubleTapCheck();
   textarea?.addEventListener('input', forgetTap);
+  form?.addEventListener('click', ({ target }) => {
+    if (!sendButton?.contains(target) && !cancelButton?.contains(target)) forgetTap();
+  });
   sendButton?.addEventListener('click', (event) => {
     if (isSecondTap(event, 'send')) event.preventDefault();
   });
