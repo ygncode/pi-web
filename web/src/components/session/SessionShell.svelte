@@ -270,7 +270,7 @@
     <LiveCommandList {commands} {sessionId} />
   </main>
   <ChatComposer {sessionId} {chatAvailable} {chatDisabledReason} {cwd} {modelLabel} />
-  {#if terminalAvailable(machineId)}<TerminalPanel {sessionId} {cwd} />{/if}
+  {#if terminalAvailable(machineId)}<TerminalPanel {sessionId} {cwd} {machineId} />{/if}
 </div>
 <RightSidebar
   {sessionId}
