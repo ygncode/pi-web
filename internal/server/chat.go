@@ -64,6 +64,7 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 		writeChatRequestError(w, err)
 		return
 	}
+	chatReq.Source = s.messageSource(r)
 	if s.chatSender == nil {
 		writeJSONError(w, http.StatusServiceUnavailable, "chat unavailable")
 		return
@@ -406,7 +407,7 @@ func (s *Server) queueBehindExternalRun(w http.ResponseWriter, sessionID string,
 		return
 	}
 	// Images wait in the queue with the message and go out with it.
-	_, err := s.chatQueue.Add(sessionID, chatReq.Message, chatReq.Message, chatReq.Images)
+	_, err := s.chatQueue.Add(sessionID, chatReq.Message, chatReq.Message, chatReq.Images, chatReq.Source)
 	if errors.Is(err, chatqueue.ErrQueuedImagesTooLarge) {
 		writeJSON(w, http.StatusRequestEntityTooLarge, map[string]any{"error": err.Error(), "external": true})
 		return

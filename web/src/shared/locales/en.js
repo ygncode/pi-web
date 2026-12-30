@@ -1126,6 +1126,31 @@ export default {
   'service.namesTitle': 'Your connected computers can see each other’s names',
   'service.names':
     'So that pi can answer “which machines do I have?”, each connected computer may ask this website for the names of your computers and whether they are online. It gets nothing else about them and cannot use them. Before you confirm this, no names are given out. If you do not want it for a computer, remove that computer first.',
+  'service.namesAndDisplayTitle': 'What pi on your connected computers can do here',
+  'service.displayTitle': 'pi on your connected computers can change how this website looks',
+  'service.display':
+    'So that you can ask pi for “use the dark theme”, pi on each connected computer may read and change your theme, language and fonts here and what the chat shows, and make themes of its own. It cannot see or change themes and fonts you added yourself. Each change is shown here, with Undo. Before you confirm this, nothing can be read or changed.',
+  'service.displayOff':
+    'This is on for every computer. You can turn it off for each one, also before you confirm: {place}.',
+  'service.displayAllowed': 'pi on {name} may change how this website looks',
+  'service.displayAllowedHint':
+    'Theme, language, fonts and what the chat shows. A computer that you remove and add again starts with this on.',
+  'service.displayAdd':
+    'pi there may also change how this website looks: theme, language, fonts and what the chat shows. This is on for every computer you add, also for one you removed before. You can turn it off in this list afterwards.',
+  'service.changesTitle': 'pi changed how this website looks',
+  'service.changeSetting': 'pi on {machines} changed “{setting}” from {before} to {value}.',
+  'service.changeThemeAdded': 'pi on {machines} added the theme “{theme}”.',
+  'service.changeThemeChanged': 'pi on {machines} changed the colors of its theme “{theme}”.',
+  'service.changeThemeRemoved': 'pi on {machines} removed its theme “{theme}”.',
+  'service.changeDefault': 'the default',
+  'service.changeOn': 'on',
+  'service.changeOff': 'off',
+  'service.changeUndo': 'Undo',
+  'service.changeKeep': 'Keep it and end Undo',
+  'service.changeNoUndo': 'This cannot be undone now.',
+  'service.changeFailed': 'That did not work. Look at the list and try again.',
+  'service.changesShowAll': 'Show all ({count})',
+  'service.changesMore': 'There are {count} more. They appear when you close some of these.',
   'service.namesConfirm': 'I understand',
   'service.namesFailed': 'That was not saved. Try again.',
   'service.limitReached':

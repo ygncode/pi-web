@@ -1165,6 +1165,35 @@ export default {
   'service.namesTitle': 'Deine verbundenen Computer können gegenseitig ihre Namen sehen',
   'service.names':
     'Damit pi die Frage „Welche Rechner habe ich?“ beantworten kann, darf jeder verbundene Computer diese Website nach den Namen deiner Computer fragen und danach, ob sie online sind. Mehr erfährt er nicht über sie, und er kann sie nicht verwenden. Bevor du dies bestätigst, werden keine Namen herausgegeben. Wenn du das für einen Computer nicht möchtest, entferne diesen Computer zuerst.',
+  'service.namesAndDisplayTitle': 'Was pi auf deinen verbundenen Computern hier tun kann',
+  'service.displayTitle':
+    'pi auf deinen verbundenen Computern kann das Aussehen dieser Website ändern',
+  'service.display':
+    'Damit du pi um „Verwende das dunkle Theme“ bitten kannst, darf pi auf jedem verbundenen Computer dein Theme, deine Sprache und deine Schriftarten hier sowie das, was der Chat anzeigt, lesen und ändern und eigene Themes erstellen. Themes und Schriftarten, die du selbst hinzugefügt hast, kann es weder sehen noch ändern. Jede Änderung wird hier angezeigt, mit „Rückgängig“. Bevor du dies bestätigst, kann nichts gelesen oder geändert werden.',
+  'service.displayOff':
+    'Dies ist für jeden Computer eingeschaltet. Du kannst es für jeden einzeln ausschalten, auch bevor du bestätigst: {place}.',
+  'service.displayAllowed': 'pi auf {name} darf das Aussehen dieser Website ändern',
+  'service.displayAllowedHint':
+    'Theme, Sprache, Schriftarten und was der Chat anzeigt. Bei einem Computer, den du entfernst und erneut hinzufügst, ist dies zunächst eingeschaltet.',
+  'service.displayAdd':
+    'pi darf dort auch das Aussehen dieser Website ändern: Theme, Sprache, Schriftarten und was der Chat anzeigt. Dies ist für jeden Computer eingeschaltet, den du hinzufügst, auch für einen, den du zuvor entfernt hast. Du kannst es danach in dieser Liste ausschalten.',
+  'service.changesTitle': 'pi hat das Aussehen dieser Website geändert',
+  'service.changeSetting': 'pi auf {machines} hat „{setting}“ von {before} auf {value} geändert.',
+  'service.changeThemeAdded': 'pi auf {machines} hat das Theme „{theme}“ hinzugefügt.',
+  'service.changeThemeChanged':
+    'pi auf {machines} hat die Farben seines Themes „{theme}“ geändert.',
+  'service.changeThemeRemoved': 'pi auf {machines} hat sein Theme „{theme}“ entfernt.',
+  'service.changeDefault': 'Standard',
+  'service.changeOn': 'an',
+  'service.changeOff': 'aus',
+  'service.changeUndo': 'Rückgängig',
+  'service.changeKeep': 'Behalten und „Rückgängig“ beenden',
+  'service.changeNoUndo': 'Dies kann jetzt nicht rückgängig gemacht werden.',
+  'service.changeFailed':
+    'Das hat nicht funktioniert. Sieh dir die Liste an und versuche es erneut.',
+  'service.changesShowAll': 'Alle anzeigen ({count})',
+  'service.changesMore':
+    'Es gibt {count} weitere. Sie erscheinen, wenn du einige von diesen schließt.',
   'service.namesConfirm': 'Verstanden',
   'service.namesFailed': 'Das wurde nicht gespeichert. Versuche es erneut.',
   'service.limitReached':

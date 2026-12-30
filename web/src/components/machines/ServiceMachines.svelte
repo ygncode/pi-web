@@ -100,6 +100,19 @@
     }
   }
 
+  async function allowDisplay(machine, allowed) {
+    busy = true;
+    error = '';
+    try {
+      await post('/api/machines/display', { id: machine.id, allowed });
+    } catch (err) {
+      error = err.message;
+    } finally {
+      await refreshMachines();
+      busy = false;
+    }
+  }
+
   async function remove(machine) {
     const confirmed = await confirmDialog({
       title: t('service.confirmRemove', { name: machine.name }),
@@ -179,6 +192,31 @@
             <code>{PI_WEB} remote terminal {machine.terminal ? 'off' : 'on'}</code>
           </span>
         {/if}
+        {#if typeof machine.displayAllowed === 'boolean'}
+          <span class="service-display">
+            <label class="settings-toggle"
+              ><input
+                type="checkbox"
+                data-machine-display
+                aria-label={t('service.displayAllowed', { name: machine.name })}
+                aria-describedby={`display-hint-${machine.id}`}
+                checked={machine.displayAllowed}
+                disabled={busy}
+                onchange={(event) => {
+                  const wanted = event.currentTarget.checked;
+                  // Shown as it is until the website has saved it.
+                  event.currentTarget.checked = machine.displayAllowed;
+                  allowDisplay(machine, wanted);
+                }}
+              /><span class="slider"></span></label
+            >
+            <span class="hint" id={`display-hint-${machine.id}`}
+              >{t('service.displayAllowed', { name: machine.name })}<br />{t(
+                'service.displayAllowedHint',
+              )}</span
+            >
+          </span>
+        {/if}
       </div>
       <div class="settings-control settings-mcp-actions">
         <button
@@ -223,6 +261,11 @@
         <span class="hint machine-security-note" data-machine-terminal-notice
           >{t('service.terminalNotice')}<br /><code>{PI_WEB} remote terminal off</code></span
         >
+        {#if machinesStore.displayNotice !== null}
+          <span class="hint machine-security-note" data-machine-display-notice
+            >{t('service.displayAdd')}</span
+          >
+        {/if}
       </div>
       <div class="service-command">
         <code data-machine-command>{adding.command}</code>

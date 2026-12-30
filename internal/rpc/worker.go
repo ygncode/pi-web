@@ -43,6 +43,9 @@ type piRPCWorker struct {
 	promptsFree          chan struct{}
 	stops                int
 	settledRuns          int
+	runSource            string // see RunSource
+	runSince             time.Time
+	runMessages          int     // given to pi in this run and not begun
 	copies               []int64 // of messages pi was given, see reportCopies
 	startedCopy          int64   // of the message that started the run, until pi writes it
 	writtenCopies        []int64 // see noteUserMessage
@@ -296,6 +299,7 @@ func (w *piRPCWorker) prompt(ctx context.Context, chat chat.Request, isStopped f
 			return workers.ErrStartStopped
 		}
 		w.status = workers.WorkerStatus{State: workers.WorkerStateRunning}
+		w.noteSourceLocked(chat.Source, !streaming)
 		if streaming {
 			w.steersSent = append(w.steersSent, chat)
 		} else if len(w.givenUp) == 0 {
@@ -348,6 +352,9 @@ func (w *piRPCWorker) prompt(ctx context.Context, chat chat.Request, isStopped f
 		w.mu.Lock()
 		if last := len(w.steersSent) - 1; streaming && last >= 0 && w.steersSent[last].Message == chat.Message {
 			w.steersSent = w.steersSent[:last]
+		}
+		if !w.runActive {
+			w.runSource = ""
 		}
 		if !w.runActive && w.status.State == workers.WorkerStateRunning {
 			w.status.State = workers.WorkerStateIdle
@@ -819,6 +826,7 @@ func (w *piRPCWorker) handleRPCLine(line string) {
 		w.mu.Lock()
 		w.settledRuns++
 		w.runActive = false
+		w.runSource = ""
 		if w.status.State != workers.WorkerStateError {
 			w.status.State = workers.WorkerStateIdle
 		}

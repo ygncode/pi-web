@@ -1148,6 +1148,33 @@ export default {
   'service.namesTitle': '接続されたコンピューターは、互いの名前を確認できます',
   'service.names':
     'pi が「自分のマシンには何がある？」という質問に答えられるように、接続された各コンピューターは、あなたのコンピューターの名前とオンラインかどうかをこのウェブサイトに問い合わせることができます。それ以外の情報は一切取得できず、他のコンピューターを使うこともできません。あなたがこれを確認するまで、名前は一切提供されません。これを望まないコンピューターがある場合は、先にそのコンピューターを削除してください。',
+  'service.namesAndDisplayTitle': '接続されたコンピューターの pi がここでできること',
+  'service.displayTitle': '接続されたコンピューターの pi は、このウェブサイトの表示を変更できます',
+  'service.display':
+    'pi に「ダークテーマにして」と頼めるように、接続された各コンピューターの pi は、ここでのテーマ、言語、フォント、チャットの表示内容を読み取って変更したり、独自のテーマを作成したりできます。あなた自身が追加したテーマやフォントを見たり変更したりすることはできません。変更はそれぞれここに表示され、元に戻すことができます。あなたがこれを確認するまで、読み取りも変更も一切できません。',
+  'service.displayOff':
+    'これはすべてのコンピューターでオンになっています。確認する前でも、コンピューターごとにオフにできます: {place}。',
+  'service.displayAllowed': '{name} の pi に、このウェブサイトの表示の変更を許可する',
+  'service.displayAllowedHint':
+    'テーマ、言語、フォント、チャットの表示内容が対象です。コンピューターを削除してもう一度追加すると、オンの状態から始まります。',
+  'service.displayAdd':
+    'そのマシンの pi は、このウェブサイトの表示（テーマ、言語、フォント、チャットの表示内容）も変更できます。これは追加するすべてのコンピューターでオンになり、以前に削除したコンピューターでも同様です。追加した後、この一覧でオフにできます。',
+  'service.changesTitle': 'pi がこのウェブサイトの表示を変更しました',
+  'service.changeSetting':
+    '{machines} の pi が「{setting}」を {before} から {value} に変更しました。',
+  'service.changeThemeAdded': '{machines} の pi がテーマ「{theme}」を追加しました。',
+  'service.changeThemeChanged': '{machines} の pi が、自身のテーマ「{theme}」の色を変更しました。',
+  'service.changeThemeRemoved': '{machines} の pi が、自身のテーマ「{theme}」を削除しました。',
+  'service.changeDefault': 'デフォルト',
+  'service.changeOn': 'オン',
+  'service.changeOff': 'オフ',
+  'service.changeUndo': '元に戻す',
+  'service.changeKeep': '変更を維持し、元に戻せる状態を終了',
+  'service.changeNoUndo': 'この変更はもう元に戻せません。',
+  'service.changeFailed': 'うまくいきませんでした。一覧を確認して、もう一度お試しください。',
+  'service.changesShowAll': 'すべて表示 ({count})',
+  'service.changesMore':
+    'ほかに {count} 件あります。ここにある項目をいくつか閉じると表示されます。',
   'service.namesConfirm': '理解しました',
   'service.namesFailed': '保存できませんでした。もう一度お試しください。',
   'service.limitReached':

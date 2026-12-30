@@ -308,6 +308,7 @@ pause/resume, and per-row delete / send-now / edit actions.
   and never sent. A copy goes when pi has written its message. When pi or pi-web ended
   first, `settleCopies` compares it with the session file: the message shows as stopped,
   with the warning when pi may have used it under another text.
+- **Where it came from** is saved with it (`chat_queue_source`), so that `pi-web-ctl theme` changes the pages the user is using, see [How the website looks](../architecture/remote-control.md#how-the-website-looks).
 - **Who may settle a copy.** Only the pi-web that sent the message, or another one once that
   pi-web and all its pis have ended (`internal/ownerlock`): each pi-web locks a file in
   `pi-web/owners/`, its pis inherit it, and the system releases it with the last of them.

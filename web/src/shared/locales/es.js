@@ -1153,6 +1153,32 @@ export default {
   'service.namesTitle': 'Tus ordenadores conectados pueden ver los nombres de los demás',
   'service.names':
     'Para que pi pueda responder a «¿qué máquinas tengo?», cada ordenador conectado puede pedir a este sitio web los nombres de tus ordenadores y si están en línea. No obtiene nada más sobre ellos y no puede usarlos. Hasta que confirmes esto, no se facilita ningún nombre. Si no lo quieres para un ordenador, elimina antes ese ordenador.',
+  'service.namesAndDisplayTitle': 'Lo que pi puede hacer aquí desde tus ordenadores conectados',
+  'service.displayTitle':
+    'pi en tus ordenadores conectados puede cambiar el aspecto de este sitio web',
+  'service.display':
+    'Para que puedas pedirle a pi «usa el tema oscuro», pi en cada ordenador conectado puede leer y cambiar tu tema, idioma y fuentes aquí y lo que muestra el chat, y crear sus propios temas. No puede ver ni cambiar los temas y fuentes que hayas añadido tú. Cada cambio se muestra aquí, con la opción Deshacer. Hasta que confirmes esto, no se puede leer ni cambiar nada.',
+  'service.displayOff':
+    'Esto está activado para todos los ordenadores. Puedes desactivarlo para cada uno, también antes de confirmar: {place}.',
+  'service.displayAllowed': 'pi en {name} puede cambiar el aspecto de este sitio web',
+  'service.displayAllowedHint':
+    'Tema, idioma, fuentes y lo que muestra el chat. Si eliminas un ordenador y lo añades de nuevo, empieza con esto activado.',
+  'service.displayAdd':
+    'pi en esa máquina también puede cambiar el aspecto de este sitio web: tema, idioma, fuentes y lo que muestra el chat. Esto está activado para cada ordenador que añadas, también para uno que hayas eliminado antes. Puedes desactivarlo después en esta lista.',
+  'service.changesTitle': 'pi ha cambiado el aspecto de este sitio web',
+  'service.changeSetting': 'pi en {machines} ha cambiado «{setting}» de {before} a {value}.',
+  'service.changeThemeAdded': 'pi en {machines} ha añadido el tema «{theme}».',
+  'service.changeThemeChanged': 'pi en {machines} ha cambiado los colores de su tema «{theme}».',
+  'service.changeThemeRemoved': 'pi en {machines} ha eliminado su tema «{theme}».',
+  'service.changeDefault': 'el valor predeterminado',
+  'service.changeOn': 'activado',
+  'service.changeOff': 'desactivado',
+  'service.changeUndo': 'Deshacer',
+  'service.changeKeep': 'Conservar y dejar de ofrecer Deshacer',
+  'service.changeNoUndo': 'Esto ya no se puede deshacer.',
+  'service.changeFailed': 'No ha funcionado. Revisa la lista e inténtalo de nuevo.',
+  'service.changesShowAll': 'Mostrar todo ({count})',
+  'service.changesMore': 'Hay {count} más. Aparecerán cuando cierres algunos de estos.',
   'service.namesConfirm': 'Entendido',
   'service.namesFailed': 'No se ha guardado. Inténtalo de nuevo.',
   'service.limitReached':

@@ -134,6 +134,7 @@ func (w *piRPCWorker) sendBash(ctx context.Context, run *bashRun, id string, ch 
 	}
 	err := workers.HandOver(ctx, func() error {
 		w.mu.Lock()
+		w.runSource = "" // the command is no part of the run, but pi starts it too
 		run.id = id
 		w.pending[id] = ch
 		w.mu.Unlock()

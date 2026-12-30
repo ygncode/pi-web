@@ -42,7 +42,9 @@ const connectNotice = `Once connected, %s can use pi on this computer: chat, she
 schedules and files, all with the rights of your user. This is not a sandbox: whoever
 can use your account there can do the same.
 This computer can then see the names of the other computers in that account, and
-whether they are online.
+whether they are online. After you confirmed a notice there, pi here can also change how
+the website looks: theme, language, fonts and what the chat shows. You can turn that off
+there for each computer, in Settings → Machines.
 %s
 To stop it: %s
 

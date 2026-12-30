@@ -1160,6 +1160,35 @@ export default {
   'service.namesTitle': 'Makikita ng mga nakakonekta mong computer ang pangalan ng isa’t isa',
   'service.names':
     'Para masagot ng pi ang “anong mga machine ang mayroon ako?”, maaaring hingin ng bawat nakakonektang computer sa website na ito ang mga pangalan ng mga computer mo at kung online ang mga ito. Wala na itong ibang makukuha tungkol sa mga iyon at hindi nito magagamit ang mga iyon. Hangga’t hindi mo ito kinukumpirma, walang ibibigay na pangalan. Kung ayaw mo nito para sa isang computer, alisin muna ang computer na iyon.',
+  'service.namesAndDisplayTitle': 'Ano ang magagawa rito ng pi sa mga nakakonekta mong computer',
+  'service.displayTitle':
+    'Maaaring baguhin ng pi sa mga nakakonekta mong computer ang hitsura ng website na ito',
+  'service.display':
+    'Para mahiling mo sa pi na “gamitin ang dark theme”, maaaring basahin at baguhin ng pi sa bawat nakakonektang computer ang theme, wika at mga font mo rito at kung ano ang ipinapakita ng chat, at gumawa ng sarili nitong mga theme. Hindi nito makikita o mababago ang mga theme at font na ikaw mismo ang nagdagdag. Ipinapakita rito ang bawat pagbabago, na may I-undo. Hangga’t hindi mo ito kinukumpirma, walang mababasa o mababago.',
+  'service.displayOff':
+    'Naka-on ito para sa bawat computer. Maaari mo itong i-off para sa bawat isa, kahit bago ka magkumpirma: {place}.',
+  'service.displayAllowed': 'Maaaring baguhin ng pi sa {name} ang hitsura ng website na ito',
+  'service.displayAllowedHint':
+    'Theme, wika, mga font at kung ano ang ipinapakita ng chat. Kapag inalis mo ang isang computer at idinagdag ulit, naka-on ito sa simula.',
+  'service.displayAdd':
+    'Maaari ring baguhin ng pi roon ang hitsura ng website na ito: theme, wika, mga font at kung ano ang ipinapakita ng chat. Naka-on ito para sa bawat computer na idinaragdag mo, pati sa inalis mo na dati. Maaari mo itong i-off sa listahang ito pagkatapos.',
+  'service.changesTitle': 'Binago ng pi ang hitsura ng website na ito',
+  'service.changeSetting':
+    'Binago ng pi sa {machines} ang “{setting}” mula {before} patungong {value}.',
+  'service.changeThemeAdded': 'Idinagdag ng pi sa {machines} ang theme na “{theme}”.',
+  'service.changeThemeChanged':
+    'Binago ng pi sa {machines} ang mga kulay ng theme nitong “{theme}”.',
+  'service.changeThemeRemoved': 'Inalis ng pi sa {machines} ang theme nitong “{theme}”.',
+  'service.changeDefault': 'ang default',
+  'service.changeOn': 'naka-on',
+  'service.changeOff': 'naka-off',
+  'service.changeUndo': 'I-undo',
+  'service.changeKeep': 'Panatilihin ito at tapusin ang I-undo',
+  'service.changeNoUndo': 'Hindi na ito maa-undo ngayon.',
+  'service.changeFailed': 'Hindi iyon gumana. Tingnan ang listahan at subukan ulit.',
+  'service.changesShowAll': 'Ipakita lahat ({count})',
+  'service.changesMore':
+    'May {count} pa. Lalabas ang mga iyon kapag isinara mo ang ilan sa mga ito.',
   'service.namesConfirm': 'Nauunawaan ko',
   'service.namesFailed': 'Hindi iyon na-save. Subukan ulit.',
   'service.limitReached':

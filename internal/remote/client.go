@@ -292,7 +292,7 @@ func (c *Client) connectOnce(ctx context.Context, config Config, stamp string, t
 	}
 	conn.SetReadLimit(maxIncoming + 4)
 	line := newLine(ctx, cancel, conn, c.machine, enrolled, c.logf)
-	line.terminal, line.owners = terminalAllowed, c.owners
+	line.terminal, line.owners, line.enrollment = terminalAllowed, c.owners, config.Enrollment()
 	defer line.close()
 
 	info := c.machine.MachineInfo(ctx)
@@ -361,7 +361,9 @@ type line struct {
 	machine  Machine
 	handler  http.Handler
 	enrolled func() bool // whether remote.json is still the one of this line
-	logf     func(string, ...any)
+	// enrollment is that of the key this line was opened with.
+	enrollment string
+	logf       func(string, ...any)
 
 	mu       sync.Mutex
 	wake     chan struct{}

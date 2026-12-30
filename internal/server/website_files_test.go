@@ -25,7 +25,7 @@ func TestTheWebsiteCannotChangeFiles(t *testing.T) {
 				r.Header.Set("If-Match", `"`+revision+`"`)
 			}
 			if fromWebsite {
-				r = r.WithContext(auth.WithRemoteLine(r.Context()))
+				r = r.WithContext(auth.WithRemoteLine(r.Context(), "website:test"))
 			}
 			w := httptest.NewRecorder()
 			handler(w, r)

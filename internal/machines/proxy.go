@@ -89,6 +89,10 @@ var allowedResponseTypes = map[string]bool{
 	"text/plain":           true,
 }
 
+// HubHeader says that a request comes through a hub. No browser or program can add it
+// on the way: a hub passes on only the headers above.
+const HubHeader = "X-Pi-Web-Hub"
+
 var errTokenRejected = errors.New("the machine rejected its token")
 
 // There is no overall timeout because /events stays open and some writes are
@@ -184,6 +188,7 @@ func NewProxy(lookup Lookup) http.Handler {
 					pr.Out.Header.Set("If-Match", pr.In.Header.Get("If-Match"))
 				}
 				pr.Out.Trailer = nil
+				pr.Out.Header.Set(HubHeader, "1")
 				pr.Out.Header.Set("Authorization", "Bearer "+machine.Token)
 			},
 			ModifyResponse: checkResponse,
