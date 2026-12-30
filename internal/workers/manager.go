@@ -669,17 +669,36 @@ func (m *Manager) abort(ctx context.Context, sessionID string, bashOnly bool) er
 	return worker.Abort(ctx)
 }
 
-// steerTaker is implemented by workers whose pi can give back the messages it has
-// not used yet.
-type steerTaker interface {
-	TakeSteers() (wait func() []chat.Request)
+// SteerKeeper keeps messages that a stop took back from pi. They are not in the session
+// and pi has forgotten them, so it has the only copy.
+type SteerKeeper interface {
+	// Keep is called at least once, and may be called again much later.
+	Keep([]chat.Request)
+	// KeepUnsure keeps one that pi has not answered yet, so that it may still arrive.
+	// settle is called when that is known: it is in the session, or pi has not got it.
+	KeepUnsure(chat.Request) (settle func(arrived bool))
 }
 
-// AbortTakingSteers is Abort, holds back what pi has not been given yet, and calls keep
-// once with the messages among it and those that were still waiting for the response. They
-// are not in the session and pi has forgotten them, so keep has the only copy. It does not
+// steerTaker is implemented by workers whose pi can give back the messages it has
+// not used yet. collect calls Keep before it returns.
+type steerTaker interface {
+	TakeSteers() (collect func(SteerKeeper))
+}
+
+type keeperWithHeldBack struct {
+	SteerKeeper
+	heldBack []chat.Request
+}
+
+func (k *keeperWithHeldBack) Keep(steers []chat.Request) {
+	k.SteerKeeper.Keep(append(steers, k.heldBack...))
+	k.heldBack = nil
+}
+
+// AbortTakingSteers is Abort, and holds back what pi has not been given yet. keeper gets
+// the messages among it and those that were still waiting for the response. It does not
 // wait for the abort, which can take long, and may be called after this has returned.
-func (m *Manager) AbortTakingSteers(ctx context.Context, sessionID string, keep func([]chat.Request)) error {
+func (m *Manager) AbortTakingSteers(ctx context.Context, sessionID string, keeper SteerKeeper) error {
 	bashOnly := m.Status(sessionID).BashOnly
 	m.mu.Lock()
 	line := slices.Clone(m.line[sessionID])
@@ -695,10 +714,9 @@ func (m *Manager) AbortTakingSteers(ctx context.Context, sessionID string, keep 
 	m.mu.Unlock()
 	if ok {
 		// Before the abort, so that pi cannot use them in between.
-		wait := taker.TakeSteers()
-		go func() { keep(append(wait(), heldBack...)) }()
+		go taker.TakeSteers()(&keeperWithHeldBack{keeper, heldBack})
 	} else {
-		keep(heldBack)
+		keeper.Keep(heldBack)
 	}
 	return m.abort(ctx, sessionID, bashOnly)
 }

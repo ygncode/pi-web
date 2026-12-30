@@ -414,7 +414,14 @@ function writeTurn(userText, reply) {
   appendEntry(messageEntry("assistant", reply, user.id).entry);
 }
 
+// "[[prepare:MS]]" is an extension that works on the message for MS ms before pi queues or
+// starts it. pi answers other commands meanwhile.
 function handlePrompt(cmd) {
+  const prepare = /\s*\[\[prepare:(\d+)\]\]/.exec(cmd.message ?? "");
+  if (prepare) {
+    const message = cmd.message.replace(prepare[0], "");
+    return void setTimeout(() => handlePrompt({ ...cmd, message }), Number(prepare[1]));
+  }
   // Ack the prompt command first so POST /api/chat returns promptly.
   respond(cmd.id, "prompt", { disposition: activeRunTimer === null ? "started" : "queued" });
 

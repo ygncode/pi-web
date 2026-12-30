@@ -130,7 +130,9 @@ func TestTakeSteersGivesWaitingMessagesBackAsTheyWereSent(t *testing.T) {
 				go w.handleRPCLine(`{"id":"` + request.ID + `","type":"response","command":"` + request.Type + `",` + tc.answer + `}`)
 				return len(p), nil
 			})}
-			if got := w.TakeSteers()(); len(got) != len(tc.want) || len(got) > 0 && !reflect.DeepEqual(got, tc.want) {
+			keeper := &recordingKeeper{}
+			w.TakeSteers()(keeper)
+			if got := keeper.kept; len(got) != len(tc.want) || len(got) > 0 && !reflect.DeepEqual(got, tc.want) {
 				t.Fatalf("steers = %#v, want %#v", got, tc.want)
 			}
 		})
