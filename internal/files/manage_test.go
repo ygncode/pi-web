@@ -6,7 +6,20 @@ import (
 	"path/filepath"
 	"runtime"
 	"testing"
+	"time"
 )
+
+// revisionOf is the revision an entry would have, also one that is refused.
+func revisionOf(t *testing.T, cwd, rel string, info os.FileInfo) string {
+	t.Helper()
+	full := filepath.Join(cwd, filepath.FromSlash(rel))
+	parent, err := os.OpenRoot(filepath.Dir(full))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer parent.Close()
+	return entryRevision(parent, filepath.Base(full), info)
+}
 
 func TestChangeProjectEntry(t *testing.T) {
 	cwd := seedTree(t, "existing.txt", "full/child.txt", "empty/.keep")
@@ -67,6 +80,8 @@ func TestChangeProjectEntryRefusesProtectedPaths(t *testing.T) {
 		{Action: "create-file", Path: ".", Name: ".env.local"},
 		{Action: "create-folder", Path: ".GIT", Name: "sub"},
 		{Action: "create-folder", Path: ".", Name: "secrets"},
+		{Action: "create-file", Path: ".", Name: " "},
+		{Action: "create-folder", Path: ".", Name: "two\nlines"},
 		{Action: "rename", Path: "src/normal.txt", Name: "../moved.txt", Revision: "anything"},
 		{Action: "rename", Path: "src/normal.txt", Name: ".env", Revision: "anything"},
 		{Action: "delete", Path: ".env", Revision: "anything"},
@@ -105,7 +120,7 @@ func TestChangeProjectEntryRefusesSignInFiles(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		return fileRevision(nil, info)
+		return revisionOf(t, home, rel, info)
 	}
 	for _, tc := range []struct {
 		action ProjectAction
@@ -151,8 +166,8 @@ func TestChangeProjectEntryLeavesLinksAlone(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, action := range []ProjectAction{
-		{Action: "delete", Path: "link.txt", Revision: fileRevision(nil, info)},
-		{Action: "rename", Path: "link.txt", Name: "moved.txt", Revision: fileRevision(nil, info)},
+		{Action: "delete", Path: "link.txt", Revision: revisionOf(t, cwd, "link.txt", info)},
+		{Action: "rename", Path: "link.txt", Name: "moved.txt", Revision: revisionOf(t, cwd, "link.txt", info)},
 	} {
 		if _, err := ChangeProjectEntry(t.Context(), cwd, action); !errors.Is(err, ErrProjectPath) {
 			t.Errorf("%s: %v", action.Action, err)
@@ -211,4 +226,51 @@ func TestChangeProjectEntryChecksAgainBeforeTheChange(t *testing.T) {
 			}
 		}
 	})
+}
+
+func TestChangeProjectEntryRefusesAnotherFileWithTheSameTime(t *testing.T) {
+	old := time.Now().Add(-time.Hour).Truncate(time.Second)
+	for _, tc := range []struct {
+		name, text string
+		replace    bool // another file is moved into the place, instead of writing to this one
+	}{
+		{"other size", "a longer text", false},
+		{"same size, another file", "y", true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			cwd := seedTree(t, "a.txt")
+			full := filepath.Join(cwd, "a.txt")
+			if err := os.Chtimes(full, old, old); err != nil {
+				t.Fatal(err)
+			}
+			entry, err := ProjectEntryInfo(cwd, "a.txt")
+			if err != nil {
+				t.Fatal(err)
+			}
+			target := full
+			if tc.replace {
+				target = filepath.Join(cwd, "b.txt")
+			}
+			if err := os.WriteFile(target, []byte(tc.text), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.Chtimes(target, old, old); err != nil {
+				t.Fatal(err)
+			}
+			if tc.replace {
+				rename(t, target, full)
+			}
+			for _, action := range []ProjectAction{
+				{Action: "delete", Path: "a.txt", Revision: entry.Revision},
+				{Action: "rename", Path: "a.txt", Name: "c.txt", Revision: entry.Revision},
+			} {
+				if _, err := ChangeProjectEntry(t.Context(), cwd, action); !errors.Is(err, ErrFileChanged) {
+					t.Errorf("%s: %v", action.Action, err)
+				}
+			}
+			if text, err := os.ReadFile(full); err != nil || string(text) != tc.text {
+				t.Errorf("file = %q, %v", text, err)
+			}
+		})
+	}
 }

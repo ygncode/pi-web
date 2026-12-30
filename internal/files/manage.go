@@ -3,11 +3,13 @@ package files
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"os"
 	"path"
 	"path/filepath"
 	"strings"
+	"unicode"
 
 	"pi-web/internal/ownfiles"
 )
@@ -67,7 +69,14 @@ func projectEntry(parent *os.Root, rel string) (ProjectEntry, os.FileInfo, error
 	if !info.IsDir() && !info.Mode().IsRegular() {
 		return ProjectEntry{}, nil, ErrProjectPath
 	}
-	return ProjectEntry{Path: rel, IsDir: info.IsDir(), Revision: fileRevision(nil, info)}, info, nil
+	return ProjectEntry{Path: rel, IsDir: info.IsDir(), Revision: entryRevision(parent, path.Base(rel), info)}, info, nil
+}
+
+// entryRevision tells whether an entry is still the one the user looked at. The
+// content is not read, so size and identity count too: a copy can bring its old
+// time with it.
+func entryRevision(parent *os.Root, name string, info os.FileInfo) string {
+	return fileRevision(fmt.Appendf(nil, "%d:%s", info.Size(), entryIdentity(parent, name, info)), info)
 }
 
 // ChangeProjectEntry operates on one entry under the session root. Renames
@@ -89,7 +98,8 @@ func ChangeProjectEntry(ctx context.Context, cwd string, action ProjectAction) (
 	if creating || action.Action == "rename" {
 		name := action.Name
 		target = path.Join(parentPath, name)
-		if _, err := ProjectPath(name); err != nil || name == "." || strings.ContainsRune(name, '/') || !editablePath(target) {
+		if _, err := ProjectPath(name); err != nil || name == "." || strings.ContainsRune(name, '/') ||
+			strings.TrimSpace(name) == "" || strings.ContainsFunc(name, unicode.IsControl) || !editablePath(target) {
 			return ProjectEntry{}, ErrProjectPath
 		}
 	}
