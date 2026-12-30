@@ -479,6 +479,10 @@ says so. `Test`, `Test (Windows)` and `E2E build` always run. Nothing else is sk
 change: Go tests read files of `web/`, frontend tests read Go files, and the specs share a server,
 so one that changes can disturb another.
 
+`Test (race detector)` runs `go test -race ./...`, only on pushes to `main`. It
+has a Go cache of its own, because the other jobs compile without `-race`. A race it
+reports is a bug in the code or in the test: there is no retry.
+
 The image tag is read from `@playwright/test` in `e2e/package-lock.json`, so the
 browsers always match the installed Playwright version.
 

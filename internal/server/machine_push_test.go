@@ -418,6 +418,7 @@ func TestWhatCountsAsARunEnd(t *testing.T) {
 		c.pi.setRunning(true)
 		c.recomputeAndBroadcastStatus(c.id)
 		c.pi.setRunning(false)
+		c.waitIdle(t) // the message counts as running until its sending has returned
 		c.recomputeAndBroadcastStatus(c.id)
 	}
 	ends := func(c *compactServer) []runEnd {
@@ -478,8 +479,7 @@ func TestWhatCountsAsARunEnd(t *testing.T) {
 			c.recomputeAndBroadcastStatus(c.id)
 			during()
 			c.post(t, "/api/bash/stop", "")
-			eventually(t, "the session is idle", func() bool { return c.chatSender.Status(c.id).State == workers.WorkerStateIdle })
-			c.recomputeAndBroadcastStatus(c.id)
+			c.wg.Wait() // its last status update must not fall into the next command
 		}
 		command(func() {})
 		command(func() {
@@ -509,8 +509,7 @@ func TestCreatingASessionIsNotARunEnd(t *testing.T) {
 		{"clone", "/api/clone-session?id=source.jsonl", `{"leafId":"d4e5f6g7"}`, func(s *Server) http.HandlerFunc { return s.handleApiCloneSession }},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			s, _ := startPiWeb(t, "", nil)
-			s.disableBackgroundJobs = false
+			s, _ := startPiWeb(t, "", nil, func(deps *Deps) { deps.DisableBackgroundJobs = false })
 			writeTreeSessionFile(t, s.sessionsDir, "test-project", "source.jsonl")
 			ends := func() []runEnd {
 				ends, _ := s.runEnds.after(0)

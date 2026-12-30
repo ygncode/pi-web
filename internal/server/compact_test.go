@@ -823,6 +823,7 @@ func TestNoResponseReadyPushForACompactionOnlyTransition(t *testing.T) {
 		c.pi.setRunning(true)
 		c.recomputeAndBroadcastStatus(c.id)
 		c.pi.setRunning(false)
+		c.waitIdle(t) // the message counts as running until its sending has returned
 		c.recomputeAndBroadcastStatus(c.id)
 		eventually(t, "the push", func() bool { return received.Load() == 1 })
 	})
@@ -857,6 +858,7 @@ func TestNoResponseReadyPushForACompactionOnlyTransition(t *testing.T) {
 		c.pi.setRunning(true)
 		c.recomputeAndBroadcastStatus(c.id)
 		c.pi.setRunning(false)
+		c.waitIdle(t) // the message counts as running until its sending has returned
 		c.recomputeAndBroadcastStatus(c.id)
 		eventually(t, "the push", func() bool { return received.Load() == 1 })
 	})
