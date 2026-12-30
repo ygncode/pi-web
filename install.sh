@@ -270,9 +270,10 @@ install_binary() {
   fi
   # Copied beside the old program before that is stopped: a full disk or a folder
   # without write access is noticed here, and the mv below is a pure rename(2),
-  # which also works while the old program runs.
+  # which also works while the old program runs. Not "chmod +x", which leaves out what
+  # the umask forbids: a program of root would then be for root only.
   staged="${BINARY}.new.$$"
-  if ! $as_root cp "$src" "$staged" || ! $as_root chmod +x "$staged"; then
+  if ! $as_root cp "$src" "$staged" || ! $as_root chmod 755 "$staged"; then
     err "Could not write the new program to ${INSTALL_DIR}. Is the disk full, or may you not write there?"
     return 1
   fi
@@ -318,10 +319,10 @@ install_ctl() {
   local dest="${INSTALL_DIR}/pi-web-ctl"
   if [[ ! -w "$INSTALL_DIR" ]]; then
     sudo cp "$src" "$dest"
-    sudo chmod +x "$dest"
+    sudo chmod 755 "$dest"
   else
     cp "$src" "$dest"
-    chmod +x "$dest"
+    chmod 755 "$dest"
   fi
   info "pi-web-ctl installed to ${dest}"
 }

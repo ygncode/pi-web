@@ -363,7 +363,43 @@ exit 0
 SHIM
 }
 
+# Everybody on the computer may run the program, whatever the umask of the one
+# who installs it: through sudo it belongs to root.
+run_umask_case() {
+  local mode="$1" name="umask 077, $1"
+  local workdir shimdir file
+  workdir="$(mktemp -d)"
+  shimdir="$workdir/shim"
+  mkdir -p "$shimdir" "$workdir/bin"
+  program_download_shim > "$shimdir/curl"
+  local tool
+  for tool in systemctl launchctl pkill; do printf '#!/bin/sh\nexit 0\n' > "$shimdir/$tool"; done
+  # Only sudo may write into the folder.
+  printf '#!/bin/sh\nchmod 755 "%s"\n"$@"\nstatus=$?\nchmod 555 "%s"\nexit $status\n' "$workdir/bin" "$workdir/bin" > "$shimdir/sudo"
+  if [[ "$mode" == *update* ]]; then printf '#!/bin/sh\necho v0.0.0\n' > "$workdir/bin/pi-web"; chmod 755 "$workdir/bin/pi-web"; fi
+  chmod +x "$shimdir"/*
+  [[ "$mode" != sudo* ]] || chmod 555 "$workdir/bin"
+
+  (umask 077 && env -i "HOME=$workdir" "PI_WEB_INSTALL_DIR=$workdir/bin" "PATH=$shimdir:/usr/bin:/bin" \
+    npm_package_name=@ygncode/pi-web npm_package_version=1.2.3 \
+    bash "$INSTALL_SH" </dev/null > "$workdir/out.log" 2>&1) || fail "[$name] install.sh failed:"$'\n'"$(cat "$workdir/out.log")"
+  chmod 755 "$workdir/bin"
+  [[ "$("$workdir/bin/pi-web")" == v1.2.3 ]] || fail "[$name] the program was not replaced"
+  for file in pi-web pi-web-ctl; do
+    [[ "$(ls -l "$workdir/bin/$file")" == -rwxr-xr-x* ]] || fail "[$name] not everybody can run $file: $(ls -l "$workdir/bin/$file")"
+  done
+
+  echo "ok: $name"
+  rm -rf "$workdir"
+}
+
 run_failed_download_case
+run_umask_case "first install"
+run_umask_case update
+if [[ "$(id -u)" -ne 0 ]]; then
+  run_umask_case "sudo, first install"
+  run_umask_case "sudo, update"
+fi
 run_failed_later_step_case "env file"
 run_failed_later_step_case start
 for command in cp chmod mv; do
