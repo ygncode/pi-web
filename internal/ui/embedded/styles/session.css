@@ -1973,15 +1973,10 @@
     }
 
     .sidebar-project-option-name {
+      color: var(--text);
       font-size: 13px;
       font-weight: 600;
       line-height: 20px;
-    }
-
-    .sidebar-project-option-path {
-      color: var(--muted);
-      font-size: 9px;
-      line-height: 12px;
     }
 
     .sidebar-project-option-count {
