@@ -965,25 +965,31 @@ def sender_mark(client):
 
 
 def mark_sender(client, sid, message):
-    """Put sender_mark() before the message; after it when pi would no longer see a command."""
+    """Put sender_mark() before the message. What is a command is decided as the server
+    (internal/chat) and pi do, or text for the model would go without the line."""
     mark = sender_mark(client)
     if not mark:
         return message
     text = message.strip()
-    if text.startswith("/"):
-        command = text[1:].split(None, 1)[0] if text[1:].strip() else ""
-        if command in ("compact", "reload"):
-            return message
-        try:
-            known = client.request("GET", _query("/api/commands", id=sid, load=1), timeout=60)
-        except CtlError:
-            known = {}
-        sources = {c.get("name"): c.get("source") for c in known.get("commands") or []}
-        if sources.get(command) == "extension":
-            return message  # Runs a program; its arguments must stay as they are.
-        if command in sources or not known.get("workerReady"):
-            return f"{text}\n\n{mark}"
-    return f"{mark}\n\n{text}".strip()
+    if not text.startswith("/"):
+        return f"{mark}\n\n{text}".strip()
+    if text == "/reload" or re.match(r"/compact(\s|$)", text):
+        return message
+    known = client.request("GET", _query("/api/commands", id=sid, load=1), timeout=60)
+    if not known.get("workerReady"):
+        raise CtlError("pi did not say which commands it has, so nothing was sent; try again, or write it without a command")
+    sources = {c.get("name"): c.get("source") for c in known.get("commands") or []}
+    name, _, arguments = text[1:].partition(" ")  # pi ends these names only at a space
+    if sources.get(name) == "extension":
+        return message  # Runs a program; its arguments must stay as they are.
+    if sources.get(name) == "skill":
+        # pi puts the arguments after the skill's text.
+        return f"/{name} {arguments.strip()}\n\n{mark}" if arguments.strip() else f"/{name} {mark}"
+    if sources.get((re.match(r"\S*", text[1:]) or [""])[0]) == "prompt":
+        # The line would become an argument of the template, or be dropped with them.
+        raise CtlError(f"/{name.split()[0]} is a prompt template, which cannot be sent from a session: "
+                       "it would look like a message of the user. Write its text instead")
+    return f"{mark}\n\n{text}"
 
 
 def _chat_form(client, sid, args):

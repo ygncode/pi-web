@@ -142,8 +142,9 @@ text, and the page shows it as a label (`session-sender.js`). Titles leave it ou
 not the server writes it, so it also works with the queue and with other machines, whatever
 their version.
 
-- A skill or prompt template gets the line at its end, or pi would not see the command.
-- `/compact`, `/reload` and commands of extensions go without it: they run a program and their arguments must not change.
+- A skill gets the line after its arguments, or pi would not see the command.
+- `/compact`, `/reload` and commands of extensions go without it: they run a program and their arguments must not change. What counts as one is decided exactly as the server and pi do; anything else is text for the model.
+- Prompt templates are refused: pi would make the line one of their arguments, or drop it.
 - **It prevents mix-ups and proves nothing.** Any program with the user's rights can call `/api/chat` itself, leave the line out, or name another session. Instructions of a schedule have no line either.
 
 ## Guard rails

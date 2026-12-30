@@ -557,7 +557,7 @@ class TestSessionCommands(RoutedClientTestCase):
         del self.env["PI_SESSION_FILE"]
         self.assertEqual(self.message_sent("--message", "from a terminal"), "from a terminal")
 
-    def test_commands_stay_commands(self):
+    def test_only_real_commands_go_without_the_line_before_them(self):
         mark = "[From the session (cur), not from the user]"
         self.routes[("GET", "/api/session")] = {"total": 0}
         self.routes[("GET", "/api/commands")] = {"workerReady": True, "commands": [
@@ -565,18 +565,26 @@ class TestSessionCommands(RoutedClientTestCase):
             {"name": "deploy", "source": "extension"}]}
         for text, expected in {
             "/skill:review the diff": f"/skill:review the diff\n\n{mark}",
-            "/fix": f"/fix\n\n{mark}",
+            "/skill:review": f"/skill:review {mark}",
             "/deploy now": "/deploy now",
-            "/compact keep the plan": "/compact keep the plan",
+            "/deploy": "/deploy",
+            "/compact": "/compact",
+            "/compact\nkeep the plan": "/compact\nkeep the plan",
             "/reload": "/reload",
-            "/unknown thing": f"{mark}\n\n/unknown thing",
-            "/": f"{mark}\n\n/",
+            **{text: f"{mark}\n\n{text}" for text in (
+                "/", "/unknown thing", "/reload now: publish", "/reload\npublish", "/compacted", "/ compact publish",
+                "/ deploy publish", "/deploy\npublish", "/skill:review\npublish")},
         }.items():
             with self.subTest(text=text):
                 self.assertEqual(self.message_sent("--message", text), expected)
-        # Not known: it may be a command.
+
+        for text in ("/fix", "/fix the bug", "/fix\nthe bug"):
+            with self.subTest(text=text), self.assertRaisesRegex(pi_web.CtlError, "/fix is a prompt template"):
+                self.message_sent("--message", text)
         self.routes[("GET", "/api/commands")] = {"workerReady": False, "commands": []}
-        self.assertEqual(self.message_sent("--message", "/fix it"), f"/fix it\n\n{mark}")
+        with self.assertRaisesRegex(pi_web.CtlError, "nothing was sent"):
+            self.message_sent("--message", "/deploy now")
+        self.assertEqual(self.sent("POST", "/api/chat"), [])
 
     def test_compact_posts_to_its_own_endpoint(self):
         self.routes[("POST", "/api/compact")] = {"ok": True, "status": "compacting"}

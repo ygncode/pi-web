@@ -135,7 +135,7 @@ func TestPiWebCtlAgainstServer(t *testing.T) {
 		AgentDir:    agentDir,
 		SessionsDir: sessionsDir,
 		Auth:        auth.New("s3cret"),
-		ChatSender:  replyingSender{&fakeSender{}},
+		ChatSender:  replyingSender{&fakeSender{commandsReady: true}},
 		Cache:       sessions.NewCache(),
 		Models: func(context.Context, bool) (json.RawMessage, error) {
 			return json.RawMessage(`{"models":[{"provider":"anthropic","id":"claude","name":"Claude","reasoning":true}]}`), nil
@@ -197,6 +197,25 @@ func TestPiWebCtlAgainstServer(t *testing.T) {
 		out, err := ctl.run("session", "read", id)
 		if err != nil || !strings.Contains(out, "[assistant] echo: [From the session ") {
 			t.Fatalf("session read = %q, err %v", out, err)
+		}
+	})
+
+	t.Run("marks what the server does not take for a command", func(t *testing.T) {
+		id := ctl.json("session", "new", "--project", projectDir, "--name", "Commands")["id"].(string)
+		for _, message := range []string{"/reload", "/reload now: publish", "/reload\npublish", "/compact", "/compact\nkeep it", "/compacted", "/ compact publish"} {
+			out, err := ctl.run("queue", "add", id, "--message", message)
+			if err != nil {
+				t.Fatalf("queue add %q = %q, err %v", message, out, err)
+			}
+			var queued struct{ Message string }
+			if err := json.Unmarshal([]byte(out), &queued); err != nil {
+				t.Fatal(err)
+			}
+			_, compacts := chat.CompactCommand(message)
+			isCommand := compacts || chat.IsReloadCommand(message)
+			if isCommand && queued.Message != message || !isCommand && !isFromSession(queued.Message, message) {
+				t.Errorf("%q was sent as %q", message, queued.Message)
+			}
 		}
 	})
 
@@ -323,7 +342,7 @@ func TestPiWebCtlAgainstServer(t *testing.T) {
 // TestPiWebCtlOnAnotherMachine runs the CLI against a hub whose machine "pirc"
 // is a second real server.
 func TestPiWebCtlOnAnotherMachine(t *testing.T) {
-	sender := replyingSender{&fakeSender{}}
+	sender := replyingSender{&fakeSender{commandsReady: true}}
 	remote, remoteSrv := startPiWeb(t, remoteToken, sender)
 	hub, hubSrv := startHub(t, remoteSrv.URL)
 	const hubSession = "2026-05-06T00-00-00.000Z_11111111-2222-3333-4444-555555555555.jsonl"
