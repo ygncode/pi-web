@@ -411,3 +411,42 @@ test("comments can still be read, deleted and sent after everything was committe
   await page.getByRole("button", { name: "Send 1 comment" }).click();
   await expect(page.locator("#pi-chat-message")).toHaveValue(/second thought/);
 });
+
+test("a comment box that is scrolled away and back keeps the focus", async ({
+  page,
+  sessionsDir,
+}, testInfo) => {
+  const { repo } = await openDiff(page, sessionsDir, testInfo);
+  test.skip(await isMobileLayout(page), "there the box does not scroll");
+  const text = Array.from({ length: 160 }, (_, i) => `line ${i + 1}`);
+  writeFileSync(join(repo, "src/long.js"), text.join("\n") + "\n");
+  await page.setViewportSize({ width: page.viewportSize()!.width, height: 600 });
+  await page.reload();
+  await row(page, "src/long.js").click();
+  await code(page).getByText("line 5", { exact: true }).hover();
+  await code(page).locator("button[data-utility-button]").first().click({ force: true });
+  const box = page.getByPlaceholder("Leave a comment…");
+  await box.fill("half a thought");
+  const progress = page.locator(".diff-files-progress");
+  const before = await progress.innerText();
+
+  // Away from the box the letters are no shortcuts: S marks as seen, J goes to the next file.
+  await scrollDiff(page, 1500);
+  await expect(code(page).getByText("line 80", { exact: true })).toBeVisible();
+  await page.keyboard.type("sj");
+  await expect(progress).toHaveText(before);
+  await expect(row(page, "src/long.js")).toHaveAttribute("aria-current", "true");
+
+  await scrollDiff(page, 0);
+  await expect(box).toBeInViewport();
+  await expect(box).toBeFocused();
+  await page.keyboard.type(" sjn");
+  // Safari adds the letters typed out of view only now, and after these.
+  await expect(box).toHaveValue(/^half a thought.* sjn/);
+  await expect(progress).toHaveText(before);
+
+  // Once the user leaves the box, the keys work again.
+  await box.evaluate((el) => (el as HTMLElement).blur());
+  await page.keyboard.press("s");
+  await expect(progress).not.toHaveText(before);
+});

@@ -411,7 +411,12 @@
       renderHeaderMetadata: (fileDiff) => buildExplainButtons(fileDiff),
       onGutterUtilityClick: (range, context) => onGutterUtilityClick(range, context),
       onSelectedLinesChange: (selection) => (marked = selection),
-      onPostRender: (node, { fileDiff }) => markCurrentChange(node, fileDiff?.name),
+      onPostRender: (node, { fileDiff }) => {
+        markCurrentChange(node, fileDiff?.name);
+        if (isWritingOutOfView() && writingIn.checkVisibility()) {
+          writingIn.focus({ preventScroll: true });
+        }
+      },
     };
     codeView = new CodeView(codeViewOptions);
     codeView.setup(viewport);
@@ -577,7 +582,7 @@
     if (!files.length || event.metaKey || event.ctrlKey || event.altKey) return;
     // The target is the renderer's element for everything in its shadow DOM.
     const target = event.composedPath()[0];
-    if (isEditableTarget(target)) return;
+    if (isEditableTarget(target) || isWritingOutOfView()) return;
     // Something else is open on top of this window.
     if (target !== document.body && !target.contains?.(frameEl) && !frameEl?.contains(event.target))
       return;
@@ -934,6 +939,12 @@
     mobileSheetEl = null;
   }
 
+  // Chrome takes the focus from a comment box that is scrolled so far away that the
+  // renderer no longer draws it. The user is still writing there.
+  let writingIn = null;
+  const isWritingOutOfView = () =>
+    !!writingIn?.isConnected && document.activeElement === document.body;
+
   function composeBox(key, composer, onSave, onCancel) {
     const box = document.createElement('div');
     if (isMobile && mobileSheetEl) return box;
@@ -956,6 +967,10 @@
       composer.text = textarea.value;
       if (composer.text.trim() !== (composer.body ?? '').trim()) unsaved.set(key, composer.file);
       else unsaved.delete(key);
+    });
+    textarea.addEventListener('focus', () => (writingIn = textarea));
+    textarea.addEventListener('blur', () => {
+      if (textarea.checkVisibility()) writingIn = null;
     });
     textarea.placeholder = t('diff.commentPlaceholder');
     textarea.style.cssText =
