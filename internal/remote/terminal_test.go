@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -566,4 +567,55 @@ func TestAChoiceThatChangedWhileConnectingIsNotMissed(t *testing.T) {
 			t.Fatal("the website may open a terminal although it is off")
 		}
 	}
+}
+
+// The website can make this computer wait for minutes before it tries again.
+func TestOffActsDuringALongWait(t *testing.T) {
+	for name, code := range map[string]websocket.StatusCode{"replaced": closeReplaced, "protocol": closeProtocol, "version": closeVersion} {
+		t.Run(name, func(t *testing.T) {
+			setTiming(t, &configCheck, 50*time.Millisecond)
+			_, machine, line, path := startTerminalLine(t, true)
+			startShell(t, machine, browser)
+			_ = line.conn.Close(code, "")
+			time.Sleep(200 * time.Millisecond)
+			if len(machine.List("")) != 1 {
+				t.Fatal("the shell ended with the line")
+			}
+			if err := allowTerminal(path, false); err != nil {
+				t.Fatal(err)
+			}
+			waitFor(t, "the shell to end", func() bool { return len(machine.List("")) == 0 })
+		})
+	}
+}
+
+func TestOffActsWhileATryHangs(t *testing.T) {
+	setTiming(t, &configCheck, 50*time.Millisecond)
+	setTiming(t, &minRetry, 20*time.Millisecond)
+	w := newWebsite(t)
+	hangs, ended := make(chan struct{}, 9), make(chan struct{})
+	t.Cleanup(func() { close(ended) })
+	upgrade := w.server.Config.Handler
+	var tries atomic.Int32
+	w.server.Config.Handler = http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
+		if tries.Add(1) > 1 {
+			hangs <- struct{}{}
+			<-ended
+			return
+		}
+		upgrade.ServeHTTP(rw, r)
+	})
+	t.Setenv("SHELL", "/bin/sh")
+	machine := newFakeMachine(http.NotFoundHandler())
+	machine.SetOn(true)
+	t.Cleanup(machine.Close)
+	path := startClient(t, w, machine)
+	line := w.accept()
+	startShell(t, machine, browser)
+	_ = line.conn.CloseNow()
+	<-hangs
+	if err := allowTerminal(path, false); err != nil {
+		t.Fatal(err)
+	}
+	waitFor(t, "the shell to end", func() bool { return len(machine.List("")) == 0 })
 }
