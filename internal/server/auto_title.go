@@ -70,11 +70,11 @@ func (s *Server) maybeAutoTitleContext(ctx context.Context, sessID string) {
 	}
 	s.autoTitle.mu.Unlock()
 
-	resolved, err := sessions.ResolveByID(s.sessionsDir, sessID)
+	resolved, err := s.resolveSummary(sessID)
 	if err != nil {
 		return
 	}
-	inputs, err := sessions.ReadTitleInputs(resolved.Path)
+	inputs, err := s.titleInputs(resolved.Path)
 	if err != nil || inputs.UserMsgCount == 0 || strings.TrimSpace(inputs.FirstUserText) == "" {
 		return
 	}
@@ -132,7 +132,7 @@ func (s *Server) maybeAutoTitleContext(ctx context.Context, sessID string) {
 	}
 	// The model may have taken seconds, and the user may have named the session
 	// meanwhile. handleRenameSession takes the same lock.
-	current, err := sessions.ReadTitleInputs(resolved.Path)
+	current, err := s.titleInputs(resolved.Path)
 	if err != nil || (current.HasExplicitName && !current.AutoTitled) {
 		s.autoTitle.mu.Unlock()
 		return
@@ -202,4 +202,11 @@ func sanitizeTitle(raw string) string {
 
 func isLetterOrNumber(r rune) bool {
 	return unicode.IsLetter(r) || unicode.IsNumber(r)
+}
+
+func (s *Server) titleInputs(path string) (sessions.TitleInputs, error) {
+	if s.cache == nil {
+		return sessions.ReadTitleInputs(path)
+	}
+	return s.cache.TitleInputs(path)
 }

@@ -3,8 +3,6 @@ package server
 import (
 	"context"
 	"time"
-
-	"pi-web/internal/sessions"
 )
 
 // initialSettings is the model and thinking level a new session inherits from
@@ -19,7 +17,7 @@ func (s *Server) initialSettingsFromSource(ctx context.Context, sourceSessionID 
 	if s.chatSender == nil || sourceSessionID == "" {
 		return initialSettings{}
 	}
-	if _, err := sessions.ResolveByID(s.sessionsDir, sourceSessionID); err != nil {
+	if _, err := s.resolveSummary(sourceSessionID); err != nil {
 		return initialSettings{}
 	}
 	state, err := s.chatSender.GetState(ctx, sourceSessionID)
