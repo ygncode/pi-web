@@ -146,6 +146,8 @@
         linear-gradient(#13173c, #0a0c1e);
 }
 [data-theme="2027-new-year"] .sidebar-session-controls { background: transparent; }
+/* On the picture it would be a box. Without one it cannot stay above the scrolling rows. */
+[data-theme="2027-new-year"] .sidebar-session-group-heading { position: static; background: transparent; }
 [data-theme="2027-new-year"] .sidebar-tabbar, [data-theme="2027-new-year"] .right-sidebar-header { background: linear-gradient(90deg, #7d5f25, #f7dc8c 20%, #fffbe6 35%, #f2c66d 50%, #fffbe6 65%, #f7dc8c 80%, #7d5f25) left bottom / 100% 2px no-repeat, var(--chrome-bg); }
 [data-theme="2027-new-year"] .sidebar-tab.active, [data-theme="2027-new-year"] .right-sidebar-tab.active { background: linear-gradient(#f7dc8c, #dfae4c); border-color: #f7dc8c; color: #1b1436; }
 [data-theme="2027-new-year"] .sidebar-project-session--active, [data-theme="2027-new-year"] .sidebar-project-session--active:hover {

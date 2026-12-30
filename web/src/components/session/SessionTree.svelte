@@ -149,6 +149,7 @@
       role="tab"
       aria-selected={activeTab === 'projects'}
       aria-controls="sidebar-projects-panel"
+      title={t('session.projectsTab')}
       onclick={() => activateTab('projects')}
     >
       {@html icon(Folder, { size: 13 })}<span>{t('session.projectsTab')}</span>
@@ -160,6 +161,7 @@
       role="tab"
       aria-selected={activeTab === 'sessions'}
       aria-controls="sidebar-sessions-panel"
+      title={t('session.sessionsTab')}
       onclick={() => activateTab('sessions')}
     >
       {@html icon(Clock, { size: 13 })}<span>{t('session.sessionsTab')}</span>
@@ -171,6 +173,7 @@
       role="tab"
       aria-selected={activeTab === 'outline'}
       aria-controls="sidebar-outline-panel"
+      title={t('session.outlineTab')}
       bind:this={outlineTabEl}
       onclick={() => activateTab('outline')}
     >
