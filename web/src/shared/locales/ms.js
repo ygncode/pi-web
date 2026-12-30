@@ -519,6 +519,8 @@ export default {
   'composer.queueSendNow': 'hantar sekarang',
   'composer.queueExit': 'keluar',
   'composer.queueImageCount': 'Imej dilampirkan: {count}',
+  'composer.queuePauseFailed': 'Tidak dapat menjeda baris gilir: {error}',
+  'composer.queueResumeFailed': 'Tidak dapat menyambung semula baris gilir: {error}',
   'composer.queueAddFailed': 'Tidak dapat menggilir mesej: {error}',
   'composer.queueSavedLocally': 'hantar auto',
   'composer.queueSavedLocallyHint':

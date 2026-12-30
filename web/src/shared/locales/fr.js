@@ -523,6 +523,8 @@ export default {
   'composer.queueSendNow': 'envoyer maintenant',
   'composer.queueExit': 'quitter',
   'composer.queueImageCount': 'Images jointes : {count}',
+  'composer.queuePauseFailed': 'Impossible de mettre la file en pause : {error}',
+  'composer.queueResumeFailed': 'Impossible de reprendre la file : {error}',
   'composer.queueAddFailed': 'Impossible de mettre le message en file : {error}',
   'composer.queueSavedLocally': 'envoi automatique',
   'composer.queueSavedLocallyHint':
