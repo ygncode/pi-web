@@ -1372,6 +1372,8 @@ export default {
   'machines.confirmOrder':
     'In dieser Reihenfolge: {names}. Wenn einer fehlschlägt, werden die übrigen nicht aktualisiert.',
   'machines.confirmRestart': 'pi-web wird nach dem Update neu gestartet.',
+  'machines.confirmBackground':
+    'Programme, die pi im Hintergrund gestartet hat, werden möglicherweise ebenfalls beendet.',
   'machines.confirmSessions': 'Laufende Sitzungen, die auf {name} beendet werden: {count}.',
   'machines.confirmTerminals': 'Offene Terminals, die auf {name} beendet werden: {count}.',
   'machines.confirmNoService':

@@ -1342,6 +1342,8 @@ export default {
   'machines.confirmOrder':
     'Theo thứ tự: {names}. Nếu một máy thất bại, các máy còn lại sẽ không được cập nhật.',
   'machines.confirmRestart': 'pi-web sẽ khởi động lại sau khi cập nhật.',
+  'machines.confirmBackground':
+    'Các chương trình mà pi đã khởi chạy trong nền cũng có thể bị dừng theo.',
   'machines.confirmSessions': 'Số phiên đang chạy sẽ bị dừng trên {name}: {count}.',
   'machines.confirmTerminals': 'Số terminal đang mở sẽ bị kết thúc trên {name}: {count}.',
   'machines.confirmNoService':

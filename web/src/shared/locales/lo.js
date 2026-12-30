@@ -1323,6 +1323,7 @@ export default {
   'machines.confirmOrder':
     'ຕາມລຳດັບນີ້: {names}. ຖ້າເຄື່ອງໃດລົ້ມເຫຼວ ເຄື່ອງທີ່ເຫຼືອຈະບໍ່ຖືກອັບເດດ.',
   'machines.confirmRestart': 'pi-web ຈະເລີ່ມໃໝ່ຫຼັງຈາກອັບເດດ.',
+  'machines.confirmBackground': 'ໂປຣແກຣມທີ່ pi ເລີ່ມໄວ້ໃນພື້ນຫຼັງອາດຈະຢຸດເຊັ່ນກັນ.',
   'machines.confirmSessions': 'ເຊດຊັນທີ່ກຳລັງແລ່ນຢູ່ ເຊິ່ງຈະຖືກຢຸດໃນ {name}: {count}.',
   'machines.confirmTerminals': 'ເທີມິນອນທີ່ເປີດຢູ່ ເຊິ່ງຈະຖືກປິດໃນ {name}: {count}.',
   'machines.confirmNoService':

@@ -145,6 +145,7 @@ describe('confirming', () => {
       expect(message()).toContain('Open terminals that will be ended on Pi RC: 2.'),
     );
     expect(message()).not.toContain('Running sessions');
+    expect(message()).toContain('Programs that pi started in the background may end too.');
     expect(confirmRequest.current.danger).toBeTruthy();
     settleConfirm(true);
     await waitFor(() => expect(posts).toHaveLength(1));

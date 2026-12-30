@@ -1353,6 +1353,8 @@ export default {
   'machines.confirmOrder':
     '次の順に実行します: {names}。いずれかが失敗した場合、残りはアップデートされません。',
   'machines.confirmRestart': 'アップデート後に pi-web が再起動します。',
+  'machines.confirmBackground':
+    'pi がバックグラウンドで起動したプログラムも終了する場合があります。',
   'machines.confirmSessions': '{name} で停止される実行中のセッション: {count}。',
   'machines.confirmTerminals': '{name} で開いているターミナルのうち、終了されるもの: {count}。',
   'machines.confirmNoService':

@@ -1272,6 +1272,7 @@ export default {
   'machines.confirmUpdateAll': '更新这些机器上的 pi-web？',
   'machines.confirmOrder': '按以下顺序更新：{names}。如果其中一台失败，其余机器将不会更新。',
   'machines.confirmRestart': '更新后 pi-web 会重启。',
+  'machines.confirmBackground': '由 pi 在后台启动的程序也可能会终止。',
   'machines.confirmSessions': '{name} 上将被停止的运行中会话数：{count}。',
   'machines.confirmTerminals': '{name} 上将被结束的已打开终端：{count} 个。',
   'machines.confirmNoService':

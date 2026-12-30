@@ -1324,6 +1324,7 @@ export default {
   'machines.confirmUpdateAll': 'Update pi-web on these machines?',
   'machines.confirmOrder': 'In this order: {names}. If one fails, the rest are not updated.',
   'machines.confirmRestart': 'pi-web restarts after the update.',
+  'machines.confirmBackground': 'Programs that pi started in the background may end too.',
   'machines.confirmSessions': 'Running sessions that will be stopped on {name}: {count}.',
   'machines.confirmTerminals': 'Open terminals that will be ended on {name}: {count}.',
   'machines.confirmNoService':

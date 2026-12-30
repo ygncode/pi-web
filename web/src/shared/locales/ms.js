@@ -1355,6 +1355,8 @@ export default {
   'machines.confirmOrder':
     'Mengikut urutan ini: {names}. Jika satu gagal, yang selebihnya tidak dikemas kini.',
   'machines.confirmRestart': 'pi-web akan dimulakan semula selepas kemas kini.',
+  'machines.confirmBackground':
+    'Program yang dimulakan oleh pi di latar belakang mungkin turut ditamatkan.',
   'machines.confirmSessions':
     'Sesi yang sedang berjalan yang akan dihentikan pada {name}: {count}.',
   'machines.confirmTerminals': 'Terminal terbuka yang akan ditamatkan pada {name}: {count}.',

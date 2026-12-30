@@ -1373,6 +1373,8 @@ export default {
   'machines.confirmOrder':
     'Dans cet ordre : {names}. En cas d’échec sur l’une d’elles, les suivantes ne sont pas mises à jour.',
   'machines.confirmRestart': 'pi-web redémarre après la mise à jour.',
+  'machines.confirmBackground':
+    'Les programmes que pi a lancés en arrière-plan peuvent aussi s’arrêter.',
   'machines.confirmSessions': 'Sessions en cours qui seront arrêtées sur {name} : {count}.',
   'machines.confirmTerminals': 'Terminaux ouverts qui seront fermés sur {name} : {count}.',
   'machines.confirmNoService':

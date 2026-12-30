@@ -1356,6 +1356,8 @@ export default {
   'machines.confirmUpdateAll': '¿Actualizar pi-web en estas máquinas?',
   'machines.confirmOrder': 'En este orden: {names}. Si una falla, las demás no se actualizan.',
   'machines.confirmRestart': 'pi-web se reinicia tras la actualización.',
+  'machines.confirmBackground':
+    'Los programas que pi inició en segundo plano también podrían cerrarse.',
   'machines.confirmSessions': 'Sesiones en ejecución que se detendrán en {name}: {count}.',
   'machines.confirmTerminals': 'Terminales abiertos que se cerrarán en {name}: {count}.',
   'machines.confirmNoService':
