@@ -329,6 +329,12 @@ export function wireSessionEvents({
   // 'bash' is fired while a command the user ran with "!" has new output, and
   // when it starts or ends.
   eventSource.addEventListener('bash', (event) => {
+    // On the website the composer asks for its status on this, not by timer.
+    if (windowImpl && CustomEventImpl) {
+      try {
+        windowImpl.dispatchEvent(new CustomEventImpl('pi-bash-event'));
+      } catch (_) {}
+    }
     if (!isActive()) return;
     try {
       onCommands(JSON.parse(event.data));

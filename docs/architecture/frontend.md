@@ -168,9 +168,11 @@ A link to the session that is already open goes to its entry with `openEntry()`,
 
 ### Long sessions: outline stubs and loading on demand
 
-A long session opens in three parts, so that the chat shows as early as possible. The opening reply has the last 40 entries. Then `loadRest` (`session/page/load-rest.js`) loads the entries back to `tailFrom` (150 in all), and after them the outline. It keeps the place on screen, tries again after an error, and does nothing when an older pi-web sent everything at once. Until the outline is there (`model.isOutlineMissing`), the Outline tab shows `.outline-loading`, and the totals above the chat show `…`, since counting only the loaded part would be wrong. Whatever needs the outline, such as a link to an old message, waits for `loadOutline()`; callers share one request.
+A long session opens in three parts, so that the chat shows as early as possible. The opening reply has the last 40 entries. Then `loadRest` (`session/page/load-rest.js`) loads the entries back to `tailFrom` (150 in all) in pieces of 40, so that showing them never blocks the page for long, and after them the outline. It keeps the place on screen, tries again after an error, and does nothing when an older pi-web sent everything at once. Until the outline is there (`model.isOutlineMissing`), the Outline tab shows `.outline-loading`, and the totals above the chat show `…`, since counting only the loaded part would be wrong. Whatever needs the outline, such as a link to an old message, waits for `loadOutline()`; callers share one request.
 
 Everything that arrives late is put next to what the page holds at that moment, never next to what it held when it asked: answers, earlier entries and the outline can overtake each other. A live update merges and reconciles without an `await` in between for the same reason.
+
+`SessionTreeNodes` builds the rows of the outline the first time the Outline tab is shown, in pieces of 150: around the active row, then to the end, then to the start. Building thousands of rows at once blocked the page. The status line below it is always there, so tests wait for that and not for a row.
 
 Pictures of tool results come without data. `use:resultImage` (`session/render/result-image.js`) is the one place that gives such an `<img>` its address: an empty picture of the same size first, and the real one, through `loadResultImages`, once it is near the screen.
 

@@ -6,6 +6,8 @@
   import CatGatekeeperSettings from '../components/settings/CatGatekeeperSettings.svelte';
   import LanguageSettings from '../components/settings/LanguageSettings.svelte';
   import MachinesSettings from '../components/machines/MachinesSettings.svelte';
+  import ServiceMachines from '../components/machines/ServiceMachines.svelte';
+  import { isServiceMode } from '../shared/line-events.js';
   import MachineChooser from '../components/settings/MachineChooser.svelte';
   import MachineSection from '../components/settings/MachineSection.svelte';
   import NotificationSettings from '../components/settings/NotificationSettings.svelte';
@@ -57,7 +59,9 @@
     { id: 'catGatekeeper', labelKey: 'settings.catGatekeeper' },
     { id: 'machines', labelKey: 'machines.title' },
     { id: 'about', labelKey: 'settings.about' },
-  ];
+    // On the website there are no previews or terminal yet; their sections
+    // would only ask again and again for what is not there.
+  ].filter((section) => !isServiceMode() || !['previews', 'terminal'].includes(section.id));
   const machineSections = [
     { id: 'defaultModel', labelKey: 'settings.defaultModel' },
     { id: 'mcpServers', labelKey: 'settings.mcpServers' },
@@ -294,7 +298,11 @@
     {:else if activeSection === 'catGatekeeper'}
       <CatGatekeeperSettings {settings} onSave={saveSetting} />
     {:else if activeSection === 'machines'}
-      <MachinesSettings onSaved={flashSaved} />
+      {#if isServiceMode()}
+        <ServiceMachines onSaved={flashSaved} />
+      {:else}
+        <MachinesSettings onSaved={flashSaved} />
+      {/if}
     {:else if activeSection === 'about'}
       <AboutSettings />
     {:else if activeSection === 'schedules'}

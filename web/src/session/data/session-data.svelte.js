@@ -79,7 +79,9 @@ export class SessionDataModel {
   total = $state(0);
   from = $state(0);
   truncated = $state(false);
-  outline = $state(null);
+  // Raw: it is only ever replaced as a whole, and tracking every field of thousands of
+  // stubs took most of the time the outline needs.
+  outline = $state.raw(null);
   // Where the tail begins that a long session loads by itself after opening.
   tailFrom = $state(0);
   // The entry in front of the loaded ones, for as long as no outline tells.

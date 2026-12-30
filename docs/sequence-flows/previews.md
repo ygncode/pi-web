@@ -44,6 +44,56 @@ holds `mu` while it talks to Tailscale. So:
   taken back. Tailscale passes the `Host` header on, so others in the tailnet could
   claim to be on this computer.
 
+## Beside the chat
+
+Settings → Preview turns the feature on and lists every preview. In a session the app
+shows in the **Preview** tab of the right sidebar, and on the mobile layout in a
+full-screen sheet, opened from the ⋯ menu. A plain click on a link such as
+`http://localhost:5173/trails` in the chat shows it there too, and opens a preview if
+the app has none. Sessions of other machines have no Preview.
+
+| File (`web/src`) | Role |
+|---|---|
+| `session/preview/preview-panel.svelte.js` | The list and which app is on screen |
+| `session/preview/local-links.js` | Links to this computer |
+| `session/preview/keep-keyboard.js` | Keeps the app from taking the keyboard |
+| `components/session/PreviewPanel.svelte` | The app, or why there is none |
+| `components/session/PreviewBar.svelte` | Choose, reload, new tab, close. In the sheet it is part of the header and has no close, which would be mistaken for the sheet's own |
+
+- `/preview-frame?port=…&path=…` is a page of pi-web that holds the frame with the app.
+  pi-web's pages may frame only pi-web, which keeps artifacts from sending their content
+  away. This page has a policy of its own, which allows only that preview. It takes no
+  address: only the port of an open preview, and a path.
+- The frame's sandbox keeps the app from moving the user to another page.
+- The panel asks for the list every 3 seconds while it shows, because apps start and stop
+  without telling pi-web. An app counts as stopped only
+  after two answers in a row, because one that comes back is loaded again. A `previews` event on
+  the `__all__` stream tells other pages that the list changed.
+- "Ask pi to start it" only fills the message box.
+
+**The keyboard stays with the user.** An app can call `focus()` at any time, for example
+after a hot reload, and the browser then sends it what was typed for the chat or the
+terminal. `session/preview/keep-keyboard.js` gives the focus back unless the user went
+into the app: the app is hovered and was not at the last key press, or that is more than
+a second ago, or the last key was Tab. A hidden app never keeps the focus. The browser
+moves the focus first and pi-web moves it back, so a letter typed in between can still
+be lost or reach the app. The open sheet has no such guard, because it covers everything else; it
+has one while it slides away.
+
+An app that takes the focus 5 times in 2.5 seconds while the user is elsewhere in pi-web
+is taken off the page, with a line that says so. The app itself keeps running. Only the
+user brings it back, with "Show again", Reload or a link in the chat, and then the same
+rule applies. Login pages, dialogs of common libraries and hot reload stayed at or below
+4 times in 5 seconds. An app that asks less often than the limit is not noticed.
+
+**Back.** Pages opened inside the app add steps to the browser's history. The sheet
+closes with the Navigation API, which counts only pi-web's own.
+
+**Wide tabs.** `WIDE_TABS` in `RightSidebar.svelte` lists the tabs that share one wide
+size: at first the chat and the tab share the room equally, and the chat always keeps at
+least 320 px. The other tabs keep their own width. With less than 480 px for a wide tab, the project list hides while
+it is open and comes back afterwards; that is not saved.
+
 ## Security
 
 **All ports of a hostname share their cookies.** So the app would receive pi-web's
