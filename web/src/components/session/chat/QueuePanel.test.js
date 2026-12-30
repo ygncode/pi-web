@@ -16,6 +16,32 @@ function storeWith(items) {
 }
 
 describe('QueuePanel', () => {
+  it('sends or deletes a stopped message only once the user has gone to it', async () => {
+    const items = [];
+    const store = storeWith(items);
+    store.actions.sendNow = vi.fn();
+    const removeById = vi.spyOn(store, 'removeById').mockResolvedValue(true);
+    store.pushSteer({ text: 'taken back' });
+    render(QueuePanel, { props: { store } });
+    flushSync();
+    expect(store.focusIndex).toBe(0);
+    items.push({ position: 1, message: 'taken back', stopped: true });
+    store.clearSteers();
+    await store.refresh();
+    flushSync();
+    const press = (key) => {
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      flushSync();
+    };
+    press('Enter');
+    press('Backspace');
+    expect(store.actions.sendNow).not.toHaveBeenCalled();
+    expect(removeById).not.toHaveBeenCalled();
+    press('ArrowDown');
+    press('Enter');
+    expect(store.actions.sendNow).toHaveBeenCalledWith('q-1');
+  });
+
   it('does not promise to send what Stop took back', async () => {
     const stopped = { position: 1, message: 'taken back', stopped: true };
     const store = storeWith([stopped]);

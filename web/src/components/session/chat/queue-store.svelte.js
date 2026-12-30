@@ -79,7 +79,7 @@ export class QueueStore {
     const serverItems = Array.isArray(snapshot?.items) ? snapshot.items : [];
     const known = this.items.map((item) => item.position);
     const steers = this.items.filter((item) => item.kind === 'steer');
-    // One that is stopped is not on its way to pi any more.
+    // One that Stop took back is not on its way to pi any more.
     for (const { stopped, position, message } of serverItems) {
       if (!stopped || known.includes(position)) continue;
       const row = steers.findIndex((steer) => steer.text === message);

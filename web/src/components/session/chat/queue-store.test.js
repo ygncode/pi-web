@@ -232,7 +232,7 @@ describe('QueueStore (server-backed)', () => {
     expect(store.items).toEqual([]);
   });
 
-  it('shows a stopped message once', async () => {
+  it('shows a message that Stop took back once', async () => {
     const api = makeApi();
     const store = new QueueStore({ api });
     store.pushSteer({ text: 'same' });
