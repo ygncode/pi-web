@@ -393,6 +393,8 @@ export default {
   'projectFiles.draftRestored': 'กู้คืนฉบับร่างแล้ว',
   'projectFiles.saving': 'กำลังบันทึก…',
   'projectFiles.editSaved': 'บันทึกลงดิสก์แล้ว',
+  'projectFiles.changedAfterSave':
+    'ไฟล์นี้มีการเปลี่ยนแปลงอีกครั้งหลังจากบันทึก รีเฟรชตัวอย่างเพื่อดูการเปลี่ยนแปลง',
   'projectFiles.saveError': 'ไม่สามารถยืนยันการบันทึกได้ ข้อความของคุณยังอยู่ที่นี่',
   'projectFiles.editTooLarge': 'ไม่สามารถบันทึกไฟล์ที่มีขนาดเกิน 1 MiB ได้',
   'projectFiles.editUnavailable':

@@ -396,6 +396,8 @@ export default {
   'projectFiles.draftRestored': 'បានស្ដារសេចក្ដីព្រាងឡើងវិញ',
   'projectFiles.saving': 'កំពុងរក្សាទុក…',
   'projectFiles.editSaved': 'បានរក្សាទុកទៅថាស',
+  'projectFiles.changedAfterSave':
+    'ឯកសារនេះបានផ្លាស់ប្ដូរម្ដងទៀតបន្ទាប់ពីរក្សាទុក។ សូមផ្ទុកការមើលជាមុនឡើងវិញ ដើម្បីមើលការផ្លាស់ប្ដូរនោះ។',
   'projectFiles.saveError': 'មិនអាចបញ្ជាក់ថាបានរក្សាទុកទេ។ អត្ថបទរបស់អ្នកនៅទីនេះដដែល។',
   'projectFiles.editTooLarge': 'មិនអាចរក្សាទុកឯកសារដែលធំជាង 1 MiB បានទេ។',
   'projectFiles.editUnavailable':

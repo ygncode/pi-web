@@ -389,6 +389,7 @@ export default {
   'projectFiles.draftRestored': '草稿已恢复',
   'projectFiles.saving': '正在保存…',
   'projectFiles.editSaved': '已保存到磁盘',
+  'projectFiles.changedAfterSave': '此文件在保存后又发生了更改。请刷新预览以查看。',
   'projectFiles.saveError': '无法确认是否已保存。你的文本仍保留在此处。',
   'projectFiles.editTooLarge': '无法保存超过 1 MiB 的文件。',
   'projectFiles.editUnavailable': '此文件已无法在此处保存。你仍可以复制草稿。',

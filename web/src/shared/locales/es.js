@@ -402,6 +402,8 @@ export default {
   'projectFiles.draftRestored': 'Borrador restaurado',
   'projectFiles.saving': 'Guardando…',
   'projectFiles.editSaved': 'Guardado en disco',
+  'projectFiles.changedAfterSave':
+    'Este archivo volvió a cambiar después de guardarse. Actualiza la vista previa para verlo.',
   'projectFiles.saveError': 'No se pudo confirmar el guardado. Tu texto sigue aquí.',
   'projectFiles.editTooLarge': 'Los archivos de más de 1 MiB no se pueden guardar.',
   'projectFiles.editUnavailable':

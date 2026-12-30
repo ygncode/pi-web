@@ -396,6 +396,8 @@ export default {
   'projectFiles.draftRestored': 'Draft restored',
   'projectFiles.saving': 'Saving…',
   'projectFiles.editSaved': 'Saved to disk',
+  'projectFiles.changedAfterSave':
+    'This file changed again after saving. Refresh the preview to see it.',
   'projectFiles.saveError': 'The save could not be confirmed. Your text is still here.',
   'projectFiles.editTooLarge': 'Files over 1 MiB cannot be saved.',
   'projectFiles.editUnavailable':

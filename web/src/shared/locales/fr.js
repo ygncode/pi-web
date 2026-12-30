@@ -405,6 +405,8 @@ export default {
   'projectFiles.draftRestored': 'Brouillon restauré',
   'projectFiles.saving': 'Enregistrement…',
   'projectFiles.editSaved': 'Enregistré sur le disque',
+  'projectFiles.changedAfterSave':
+    'Ce fichier a de nouveau été modifié après l’enregistrement. Actualisez l’aperçu pour voir les modifications.',
   'projectFiles.saveError':
     'L’enregistrement n’a pas pu être confirmé. Votre texte est toujours ici.',
   'projectFiles.editTooLarge': 'Les fichiers de plus de 1 Mio ne peuvent pas être enregistrés.',

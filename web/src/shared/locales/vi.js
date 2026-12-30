@@ -399,6 +399,8 @@ export default {
   'projectFiles.draftRestored': 'Đã khôi phục bản nháp',
   'projectFiles.saving': 'Đang lưu…',
   'projectFiles.editSaved': 'Đã lưu vào ổ đĩa',
+  'projectFiles.changedAfterSave':
+    'Tệp này lại thay đổi sau khi lưu. Hãy làm mới bản xem trước để xem thay đổi.',
   'projectFiles.saveError': 'Không thể xác nhận việc lưu. Văn bản của bạn vẫn còn ở đây.',
   'projectFiles.editTooLarge': 'Không thể lưu tệp lớn hơn 1 MiB.',
   'projectFiles.editUnavailable':

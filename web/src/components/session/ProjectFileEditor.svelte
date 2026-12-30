@@ -1,8 +1,9 @@
 <script>
-  import { untrack } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import FullScreenSheet from './FullScreenSheet.svelte';
   import { parseJSONResponse } from '../../shared/api.js';
   import { t } from '../../shared/i18n.js';
+  import { keepCaretInView } from '../../session/keep-caret-in-view.js';
   import { storeFileDraft } from '../../session/project-file-draft.js';
 
   let { path, url, initial, draft, draftKey, onSaved, onClose } = $props();
@@ -26,6 +27,9 @@
   let saving = $state(false);
   let composing = $state(false);
   let unavailable = $state(false);
+  let field = $state(null);
+  let recheckTimer;
+  let recheckController;
   const prepared = $derived(crlf ? text.replaceAll('\n', '\r\n') : text);
   const dirty = $derived(disk?.kind === 'text' ? prepared !== (disk.content ?? '') : true);
   const canSave = $derived(!!disk?.revision && !unavailable);
@@ -35,6 +39,40 @@
     if (dirty) draftStored = storeFileDraft(draftKey, { text: prepared, revision });
     else draftStored = storeFileDraft(draftKey, null);
   }
+
+  function cancelRecheck() {
+    clearTimeout(recheckTimer);
+    recheckController?.abort();
+  }
+
+  function recheckAfterSave(saved) {
+    cancelRecheck();
+    recheckController = new AbortController();
+    const { signal } = recheckController;
+    recheckTimer = setTimeout(async () => {
+      try {
+        const response = await fetch(url, { cache: 'no-store', signal });
+        if (!response.ok && response.status !== 404) return;
+        const latest = response.ok ? await response.json() : null;
+        if (
+          !signal.aborted &&
+          !dirty &&
+          disk === saved &&
+          (latest?.kind !== 'text' || (latest.content ?? '') !== (saved.content ?? ''))
+        ) {
+          message = 'projectFiles.changedAfterSave';
+        }
+      } catch {
+        // Saving already succeeded; this one follow-up read is best effort.
+      }
+    }, 1500);
+  }
+
+  $effect(() => {
+    if (field) return keepCaretInView(field);
+  });
+
+  onMount(() => cancelRecheck);
 
   function edit(next) {
     text = next;
@@ -62,6 +100,7 @@
       return;
     }
     const submitted = prepared;
+    cancelRecheck();
     saving = true;
     message = '';
     const controller = new AbortController();
@@ -84,6 +123,7 @@
           persistDraft();
           onSaved(disk);
           message = 'projectFiles.editSaved';
+          recheckAfterSave(disk);
         }
       } else if (response.status === 403 || response.status === 422) {
         unavailable = true;
@@ -95,7 +135,10 @@
         revision = disk.revision;
         persistDraft();
         onSaved(disk);
-        if (!dirty) message = 'projectFiles.editSaved';
+        if (!dirty) {
+          message = 'projectFiles.editSaved';
+          recheckAfterSave(disk);
+        }
       }
     } catch {
       message = 'projectFiles.saveError';
@@ -174,6 +217,7 @@
   </div>
   <textarea
     class="project-file-editor-input"
+    bind:this={field}
     aria-label={t('projectFiles.editorInput')}
     value={text}
     oninput={(event) => edit(event.currentTarget.value)}

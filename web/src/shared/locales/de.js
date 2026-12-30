@@ -405,6 +405,8 @@ export default {
   'projectFiles.draftRestored': 'Entwurf wiederhergestellt',
   'projectFiles.saving': 'Wird gespeichert…',
   'projectFiles.editSaved': 'Auf Datenträger gespeichert',
+  'projectFiles.changedAfterSave':
+    'Diese Datei wurde nach dem Speichern erneut geändert. Aktualisiere die Vorschau, um die Änderung zu sehen.',
   'projectFiles.saveError': 'Das Speichern konnte nicht bestätigt werden. Dein Text ist noch hier.',
   'projectFiles.editTooLarge': 'Dateien über 1 MiB können nicht gespeichert werden.',
   'projectFiles.editUnavailable':

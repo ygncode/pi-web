@@ -404,6 +404,8 @@ export default {
   'projectFiles.draftRestored': 'မူကြမ်းကို ပြန်လည်ရယူပြီးပါပြီ',
   'projectFiles.saving': 'သိမ်းနေသည်…',
   'projectFiles.editSaved': 'ဒစ်ခ်တွင် သိမ်းပြီးပါပြီ',
+  'projectFiles.changedAfterSave':
+    'သိမ်းဆည်းပြီးနောက် ဤဖိုင်သည် ထပ်မံပြောင်းလဲသွားသည်။ ပြောင်းလဲမှုကို ကြည့်ရန် အစမ်းကြည့်ရှုမှုကို ပြန်လည်စတင်ပါ။',
   'projectFiles.saveError':
     'သိမ်းဆည်းမှုကို အတည်မပြုနိုင်ပါ။ သင့်စာသားသည် ဤနေရာတွင် ရှိနေဆဲဖြစ်သည်။',
   'projectFiles.editTooLarge': '1 MiB ထက်ကြီးသော ဖိုင်များကို သိမ်း၍ မရပါ။',

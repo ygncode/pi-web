@@ -392,6 +392,8 @@ export default {
   'projectFiles.draftRestored': 'ກູ້ຄືນສະບັບຮ່າງແລ້ວ',
   'projectFiles.saving': 'ກຳລັງບັນທຶກ…',
   'projectFiles.editSaved': 'ບັນທຶກລົງດິສກ໌ແລ້ວ',
+  'projectFiles.changedAfterSave':
+    'ໄຟລ໌ນີ້ມີການປ່ຽນແປງອີກຄັ້ງຫຼັງຈາກບັນທຶກ. ໂຫຼດຕົວຢ່າງຄືນໃໝ່ເພື່ອເບິ່ງການປ່ຽນແປງ.',
   'projectFiles.saveError': 'ບໍ່ສາມາດຢືນຢັນການບັນທຶກໄດ້. ຂໍ້ຄວາມຂອງທ່ານຍັງຢູ່ທີ່ນີ້.',
   'projectFiles.editTooLarge': 'ບໍ່ສາມາດບັນທຶກໄຟລ໌ທີ່ໃຫຍ່ກວ່າ 1 MiB ໄດ້.',
   'projectFiles.editUnavailable':

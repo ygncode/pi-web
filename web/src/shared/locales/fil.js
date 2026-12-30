@@ -404,6 +404,8 @@ export default {
   'projectFiles.draftRestored': 'Naibalik ang draft',
   'projectFiles.saving': 'Sine-save…',
   'projectFiles.editSaved': 'Na-save sa disk',
+  'projectFiles.changedAfterSave':
+    'Nagbago ulit ang file na ito pagkatapos i-save. I-refresh ang preview para makita ito.',
   'projectFiles.saveError': 'Hindi makumpirma ang pag-save. Narito pa rin ang iyong text.',
   'projectFiles.editTooLarge': 'Hindi maaaring i-save ang mga file na lampas sa 1 MiB.',
   'projectFiles.editUnavailable':

@@ -402,6 +402,8 @@ export default {
   'projectFiles.draftRestored': '下書きを復元しました',
   'projectFiles.saving': '保存中…',
   'projectFiles.editSaved': 'ディスクに保存しました',
+  'projectFiles.changedAfterSave':
+    'このファイルは保存後に再び変更されました。最新の内容を表示するには、プレビューを再読み込みしてください。',
   'projectFiles.saveError': '保存を確認できませんでした。入力したテキストはここに残っています。',
   'projectFiles.editTooLarge': '1 MiB を超えるファイルは保存できません。',
   'projectFiles.editUnavailable':

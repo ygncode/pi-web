@@ -126,69 +126,78 @@ func PreviewFile(cwd, rel string) (Preview, error) {
 		return Preview{}, err
 	}
 	defer dir.Close()
-	preview, _, err := readProjectFile(dir, rel)
-	if preview.Revision != "" && !editableLocation(cwd, rel, root) {
-		preview.Revision = ""
+	read, err := readProjectFile(dir, rel)
+	if read.Revision != "" && !editableLocation(cwd, rel, root) {
+		read.Revision = ""
 	}
-	return preview, err
+	return read.Preview, err
 }
 
-func readProjectFile(dir *os.Root, rel string) (Preview, os.FileInfo, error) {
+type projectFileRead struct {
+	Preview
+	info     os.FileInfo
+	identity editFileIdentity
+}
+
+func readProjectFile(dir *os.Root, rel string) (projectFileRead, error) {
 	name := path.Base(rel)
 	info, err := dir.Lstat(name)
 	if err != nil {
-		return Preview{}, nil, err
+		return projectFileRead{}, err
 	}
 	if !info.Mode().IsRegular() {
-		return Preview{}, nil, ErrProjectPath
+		return projectFileRead{}, ErrProjectPath
 	}
-	preview := Preview{Path: rel, Size: info.Size()}
+	read := projectFileRead{Preview: Preview{Path: rel, Size: info.Size()}, info: info}
 	if SensitivePath(rel) {
-		preview.Kind = "sensitive"
-		return preview, info, nil
+		read.Kind = "sensitive"
+		return read, nil
 	}
 	if info.Size() > MaxPreviewBytes {
-		preview.Kind = "large"
-		return preview, info, nil
+		read.Kind = "large"
+		return read, nil
 	}
 	beforeOpen()
 	// A file replaced by a FIFO between Lstat and Open must not block here.
 	file, err := dir.OpenFile(name, os.O_RDONLY|syscall.O_NONBLOCK, 0)
 	if err != nil {
-		return Preview{}, nil, err
+		return projectFileRead{}, err
 	}
 	defer file.Close()
 	opened, err := file.Stat()
 	if err != nil {
-		return Preview{}, nil, err
+		return projectFileRead{}, err
 	}
 	if !opened.Mode().IsRegular() || !os.SameFile(info, opened) {
-		return Preview{}, nil, fs.ErrInvalid
+		return projectFileRead{}, fs.ErrInvalid
 	}
 	data, err := io.ReadAll(io.LimitReader(file, MaxPreviewBytes+1))
 	if err != nil {
-		return Preview{}, nil, err
+		return projectFileRead{}, err
 	}
 	after, err := file.Stat()
 	if err != nil {
-		return Preview{}, nil, err
+		return projectFileRead{}, err
 	}
 	if !sameFileVersion(opened, after) {
-		return Preview{}, nil, ErrFileChanged
+		return projectFileRead{}, ErrFileChanged
 	}
-	preview.Size = after.Size()
+	read.Size, read.info = after.Size(), after
 	switch {
 	case len(data) > MaxPreviewBytes:
-		preview.Kind = "large"
+		read.Kind = "large"
 	case !utf8.Valid(data) || bytes.IndexByte(data, 0) >= 0:
-		preview.Kind = "binary"
+		read.Kind = "binary"
 	default:
-		preview.Kind = "text"
-		preview.Content = string(data)
-		if editableText(preview.Content) && editablePath(rel) && after.Mode().Perm()&0200 != 0 &&
+		read.Kind = "text"
+		read.Content = string(data)
+		if editableText(read.Content) && editablePath(rel) && after.Mode().Perm()&0200 != 0 &&
 			after.Mode()&(os.ModeSetuid|os.ModeSetgid|os.ModeSticky) == 0 {
-			preview.Revision = fileRevision(data, after)
+			if identity, ok := inspectEditFile(file, after); ok {
+				read.identity = identity
+				read.Revision = fileRevision(data, after)
+			}
 		}
 	}
-	return preview, after, nil
+	return read, nil
 }

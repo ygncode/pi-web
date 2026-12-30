@@ -399,6 +399,8 @@ export default {
   'projectFiles.draftRestored': 'Draf dipulihkan',
   'projectFiles.saving': 'Menyimpan…',
   'projectFiles.editSaved': 'Disimpan ke disk',
+  'projectFiles.changedAfterSave':
+    'File ini berubah lagi setelah disimpan. Segarkan pratinjau untuk melihat perubahannya.',
   'projectFiles.saveError': 'Penyimpanan tidak dapat dikonfirmasi. Teks Anda masih ada di sini.',
   'projectFiles.editTooLarge': 'File yang lebih besar dari 1 MiB tidak dapat disimpan.',
   'projectFiles.editUnavailable':

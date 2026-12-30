@@ -402,6 +402,8 @@ export default {
   'projectFiles.draftRestored': 'Draf dipulihkan',
   'projectFiles.saving': 'Menyimpan…',
   'projectFiles.editSaved': 'Disimpan ke cakera',
+  'projectFiles.changedAfterSave':
+    'Fail ini berubah lagi selepas disimpan. Segarkan semula pratonton untuk melihatnya.',
   'projectFiles.saveError': 'Penyimpanan tidak dapat disahkan. Teks anda masih ada di sini.',
   'projectFiles.editTooLarge': 'Fail melebihi 1 MiB tidak boleh disimpan.',
   'projectFiles.editUnavailable':
