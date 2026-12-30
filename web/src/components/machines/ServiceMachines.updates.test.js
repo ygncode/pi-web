@@ -1,3 +1,4 @@
+import { UPDATE_BY_HAND_URL } from '../../shared/links.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import ConfirmDialog from '../shared/ConfirmDialog.svelte';
@@ -104,8 +105,9 @@ describe('before the first update', () => {
     await vi.advanceTimersByTimeAsync(60_000);
     expect(requests).toEqual([{ id: 'a', method: 'GET' }]);
     expect(q('[data-machine-update-by-hand]', 'old').textContent).toMatch(
-      /\/pi-web update.*does not know that command.*pi install npm:@ygncode\/pi-web@beta/,
+      /own terminal or over ssh, not in a terminal of pi-web or of this website/,
     );
+    expect(q('[data-machine-update-by-hand] a', 'old').href).toBe(UPDATE_BY_HAND_URL);
     expect(q('[data-machine-update-by-hand]', 'off')).toBeNull();
     expect(q('[data-machine-update-by-hand]', 'website-before')).toBeNull();
   });
@@ -119,6 +121,7 @@ describe('before the first update', () => {
     await isLoaded('b');
     expect(q('[data-machine-update-refused]', 'a').textContent).toContain('keep pi-web at one');
     expect(q('[data-machine-update-refused]', 'b').textContent).toContain('cannot be updated');
+    expect(q('[data-machine-update-refused] a')).toBeNull();
     expect(q('[data-machine-update]')).toBeNull();
   });
 
@@ -127,8 +130,9 @@ describe('before the first update', () => {
     open();
     await isLoaded('a');
     expect(q('[data-machine-update-refused]', 'a').textContent).toMatch(
-      /neither this page nor \/pi-web update.*the way it was installed/,
+      /the way it was set up, not in a terminal of pi-web/,
     );
+    expect(q('[data-machine-update-refused] a', 'a').href).toBe(UPDATE_BY_HAND_URL);
   });
 });
 

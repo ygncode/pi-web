@@ -1161,7 +1161,8 @@ export default {
   'service.updatesAdding':
     'このウェブサイトから、そのマシンの pi-web の更新を開始することもできます。マシンは自分で最新リリースを取得し、誰がビルドしたものかを確認します。更新すると pi-web が再起動し、実行中の応答と開いているすべてのターミナルが終了することがあります。',
   'service.updateByHand':
-    'このバージョンはここから更新できません。そのマシンの pi で /pi-web update を実行してください。そのマシンの pi がこのコマンドを認識しない場合は、先にそのマシンのターミナルで次を実行してください: pi install npm:@ygncode/pi-web@beta',
+    'このバージョンはここから更新できません。pi-web やこのウェブサイトのターミナルではなく、そのマシン自体のターミナルまたは ssh 経由で更新してください。',
+  'service.updateByHandGuide': 'そのマシンでの更新方法',
   'service.updateWhenFinished': '完了したら更新',
   'service.updateStopNow': '停止して今すぐ更新',
   'service.updateRunning': '再起動すると、そのマシンでまだ実行中のものが終了します。',
@@ -1182,7 +1183,7 @@ export default {
   'service.updateRefused.noService':
     'そのマシンでは pi-web がサービスとして動作していないため、終了後に再び起動するものがありません。そのマシンで更新してください。',
   'service.updateRefused.installedElsewhere':
-    'そのマシンの pi-web は pi やこのウェブサイトからインストールされたものではないため、このページからも /pi-web update でも変更できません。そのマシンで、インストールしたときと同じ方法で更新してください。たとえば、インストールスクリプトをもう一度実行します。',
+    'そのマシンの pi-web は、このページから更新できないフォルダーにあります。pi-web やこのウェブサイトのターミナルではなく、そのマシン上で、セットアップしたときと同じ方法で更新してください。',
   'service.updateRefused.didNotStart':
     '{version} は以前、そのマシンで起動しませんでした。そのマシンで更新するか、次のリリースをお待ちください。',
   'service.updateRefused.tooOften': '試行回数が多すぎます。1 時間お待ちください。',

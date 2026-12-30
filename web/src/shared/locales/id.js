@@ -1161,7 +1161,8 @@ export default {
   'service.updatesAdding':
     'Situs web ini juga dapat memulai pembaruan pi-web di sana. Mesin tersebut mengambil sendiri rilis terbaru dan memeriksa siapa yang membuatnya. Pembaruan memulai ulang pi-web, yang dapat mengakhiri respons yang sedang berjalan dan semua terminal yang terbuka.',
   'service.updateByHand':
-    'Versi ini tidak dapat diperbarui dari sini. Jalankan /pi-web update di pi pada mesin tersebut. Jika pi di sana tidak mengenal perintah itu, jalankan ini terlebih dahulu di terminal di sana: pi install npm:@ygncode/pi-web@beta',
+    'Versi ini tidak dapat diperbarui dari sini. Perbarui di terminal mesin itu sendiri atau melalui ssh, bukan di terminal pi-web atau terminal situs web ini.',
+  'service.updateByHandGuide': 'Cara memperbaruinya di sana',
   'service.updateWhenFinished': 'Perbarui setelah semuanya selesai',
   'service.updateStopNow': 'Hentikan semuanya dan perbarui sekarang',
   'service.updateRunning': 'Memulai ulang akan mengakhiri apa yang masih berjalan di sana.',
@@ -1182,7 +1183,7 @@ export default {
   'service.updateRefused.noService':
     'Tidak ada layanan yang menjalankan pi-web di sana, jadi tidak ada yang akan memulainya kembali. Perbarui di mesin tersebut.',
   'service.updateRefused.installedElsewhere':
-    'pi-web di sana tidak dipasang oleh pi atau oleh situs web ini, sehingga halaman ini maupun /pi-web update tidak dapat mengubahnya. Perbarui di mesin tersebut dengan cara yang sama seperti saat dipasang, misalnya dengan menjalankan skrip pemasangan lagi.',
+    'pi-web di sana berada di folder yang tidak dapat diperbarui oleh halaman ini. Perbarui di mesin tersebut dengan cara yang sama seperti saat disiapkan, bukan di terminal pi-web atau terminal situs web ini.',
   'service.updateRefused.didNotStart':
     '{version} sebelumnya gagal dimulai di sana. Perbarui di mesin tersebut, atau tunggu rilis berikutnya.',
   'service.updateRefused.tooOften': 'Terlalu banyak percobaan. Tunggu satu jam.',

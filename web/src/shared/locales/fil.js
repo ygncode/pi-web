@@ -1173,7 +1173,8 @@ export default {
   'service.updatesAdding':
     'Maaari ding magsimula ang website na ito ng mga update ng pi-web doon. Ang machine mismo ang kukuha ng pinakabagong release at titingin kung sino ang nag-build nito. Nire-restart ng update ang pi-web, na maaaring tumapos sa mga tumatakbong sagot at sa lahat ng bukas na terminal.',
   'service.updateByHand':
-    'Hindi maa-update ang bersyong ito mula rito. Patakbuhin ang /pi-web update sa pi sa machine na iyon. Kung hindi kilala ng pi roon ang command na iyon, patakbuhin muna ito sa isang terminal doon: pi install npm:@ygncode/pi-web@beta',
+    'Hindi maa-update ang bersyong ito mula rito. I-update ito sa sariling terminal ng machine na iyon o sa pamamagitan ng ssh, hindi sa terminal ng pi-web o ng website na ito.',
+  'service.updateByHandGuide': 'Paano ito i-update doon',
   'service.updateWhenFinished': 'Mag-update kapag tapos na ang mga ito',
   'service.updateStopNow': 'Ihinto ang mga ito at mag-update na ngayon',
   'service.updateRunning': 'Tatapusin ng pag-restart ang mga tumatakbo pa roon.',
@@ -1193,7 +1194,7 @@ export default {
   'service.updateRefused.noService':
     'Walang service na nagpapatakbo ng pi-web doon, kaya walang magsisimula nito ulit. I-update ito sa machine na iyon.',
   'service.updateRefused.installedElsewhere':
-    'Hindi pi o ang website na ito ang nag-install ng pi-web doon, kaya hindi ito mababago ng page na ito o ng /pi-web update. I-update ito sa machine na iyon sa paraan kung paano ito na-install, halimbawa sa pamamagitan ng muling pagpapatakbo ng install script.',
+    'Ang pi-web doon ay nasa folder na hindi maa-update ng page na ito. I-update ito sa machine na iyon sa paraan kung paano ito na-set up, hindi sa terminal ng pi-web o ng website na ito.',
   'service.updateRefused.didNotStart':
     'Hindi nagsimula roon ang {version} dati. I-update ito sa machine na iyon, o hintayin ang susunod na release.',
   'service.updateRefused.tooOften': 'Napakaraming pagsubok. Maghintay ng isang oras.',
