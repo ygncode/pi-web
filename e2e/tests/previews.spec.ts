@@ -346,6 +346,27 @@ test.describe("previews of running apps", () => {
     expect(pagesLoaded()).toBe(1);
   });
 
+  test("notices that previews were turned on while the page was still connecting", async ({
+    page,
+  }) => {
+    let connect = () => {};
+    const mayConnect = new Promise<void>((resolve) => (connect = resolve));
+    let waiting = 0;
+    await page.route(/\/events\?.*__all__|\/api\/machines\/events/, async (route) => {
+      waiting++;
+      await mayConnect;
+      await route.continue();
+    });
+    await collapseScratchpad(page);
+    const listed = page.waitForResponse((response) => response.url().endsWith("/api/previews"));
+    await page.goto(`${server.baseURL}/session?id=${SESSION}`);
+    await listed;
+    await expect.poll(() => waiting).toBeGreaterThan(0);
+    await api(server, TOKEN, "/api/previews", { body: { action: "switch", on: true } });
+    connect();
+    await openCommandMenu(page, '[data-action="open-preview"]');
+  });
+
   test("comes up when pi shows an app, with a button under the answer", async ({ page }) => {
     const id = "shown.jsonl";
     const { entries, lastId } = buildSession({ cwd: realWorkingDir() });

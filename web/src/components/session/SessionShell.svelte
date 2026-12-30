@@ -191,6 +191,8 @@
     sessionRuntime.showPreview = (app) => show(app);
     const events = [
       createAppEvents({ event: 'previews', machineId, onEvent: refreshPreviews }),
+      // Comes each time the stream opens: a change before that was not heard.
+      createAppEvents({ event: 'status-snapshot', machineId, onEvent: refreshPreviews }),
       createAppEvents({
         event: 'show-preview',
         machineId,
