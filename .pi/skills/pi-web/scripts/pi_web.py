@@ -309,6 +309,11 @@ def _url_has_token_query(url):
     return "token=" in url.split("?", 1)[-1].lower() if "?" in url else False
 
 
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
 class Client:
     def __init__(self, env=None, homedir=None, urlopen=urllib.request.urlopen, timeout=10):
         self.env = os.environ if env is None else env
@@ -375,7 +380,7 @@ class Client:
             f"pi-web is not running (tried {self.base_url}). Start it with /pi-web start."
         )
 
-    def request(self, method, path, body=None, *, data=None, content_type=None, timeout=None, raw=False):
+    def request(self, method, path, body=None, *, data=None, content_type=None, timeout=None, raw=False, local_cli=False):
         """Send one API call. body is JSON-encoded; data + content_type send bytes as-is.
 
         raw=True returns the response bytes (JSONL download).
@@ -391,8 +396,22 @@ class Client:
         if content_type:
             headers["Content-Type"] = content_type
         req = urllib.request.Request(url, data=data, headers=headers, method=method)
+        urlopen = self.urlopen
+        if local_cli:
+            if self.machine or not re.fullmatch(r"http://127\.0\.0\.1:[0-9]{1,5}", self.base_url):
+                raise CtlError("this request is only for the pi-web on this computer")
+            key_path = state_path(env=self.env, homedir=self.homedir).with_name("local-cli-key")
+            try:
+                with key_path.open("rb") as key_file:
+                    proof = key_file.read(65)
+            except OSError:
+                proof = b""  # An older pi-web has no file or endpoint.
+            if re.fullmatch(rb"[0-9a-f]{64}", proof):
+                req.add_unredirected_header("X-Pi-Local-Cli", proof.decode("ascii"))
+            if urlopen is urllib.request.urlopen:
+                urlopen = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect()).open
         try:
-            with self.urlopen(req, timeout=timeout or self.timeout) as resp:
+            with urlopen(req, timeout=timeout or self.timeout) as resp:
                 payload = resp.read()
         except urllib.error.HTTPError as err:
             failure = CtlError(where + _api_error_message(err.read(), err))
@@ -1531,7 +1550,7 @@ def cmd_machine_list(client, _args):
     machines[0].update(status="ready" if info.get("piReady") else "pi_not_ready", version=info.get("version"))
     listed = {"machines": machines}
     try:
-        website = client.request("GET", "/api/ui/machines", timeout=15).get("website")
+        website = client.request("GET", "/api/ui/machines", timeout=15, local_cli=True).get("website")
     except CtlError as err:
         # A pi-web from before this has no such path.
         website = None if err.http_status == 404 else {"machines": None, "error": str(err)}

@@ -90,7 +90,8 @@ connection. They carry a mark in their context (`auth.WithRemoteLine`) that
 website one thing: `GET /line/ui/machines`, the names of the account's machines, whether each
 is `ready`, `pi_not_ready` or `offline`, and which one is asking.
 
-- `GET /api/ui/machines` passes it on to `pi-web-ctl machine list`. It is only for requests made on this computer: not in `forwardedPaths`, and refused for the line, a proxy and other devices.
+- `GET /api/ui/machines` passes it on to `pi-web-ctl machine list`. It is not forwarded to a hub or the line. In addition to normal pi-web auth, it requires a loopback connection and the private CLI key. An SSH port forward or a proxy that appears to be loopback still cannot use the HTTP token alone.
+- The regular server replaces `local-cli-key` beside its state file at startup, under the state lock. The file is accessible only to the user who runs pi-web (0600 on Unix; a private ACL on Windows). The CLI sends it in a header, with no proxy or redirect. It is never part of browser auth.
 - pi-web asks only then, never by itself. It follows no redirect, and neither the key nor words of the website get into an answer or error.
 - **pi can read the key in `remote.json`**, so what the website gives out for it, not this path, decides what pi can learn.
 - The website answers 409 until its user has confirmed a notice (`MachineNamesNotice.svelte`), so that nobody who was connected before is surprised. `GET /api/machines` there has `namesNotice: true` meanwhile, and `POST /api/machines/names-told` confirms it.

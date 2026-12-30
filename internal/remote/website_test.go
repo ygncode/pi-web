@@ -57,7 +57,7 @@ func TestWebsiteMachinesSaysWhyThereIsNoList(t *testing.T) {
 		{http.StatusUnauthorized, "", "does not accept this computer's key"},
 		{http.StatusGone, "", "does not accept this computer's key"},
 		{http.StatusConflict, "", "confirm the notice"},
-		{http.StatusTooManyRequests, "", "too often"},
+		{http.StatusTooManyRequests, "", "hourly or daily limit"},
 		{http.StatusFound, "", "could not answer"},
 		{http.StatusInternalServerError, `{"error":"` + websiteTestKey + `"}`, "could not answer"},
 		{http.StatusOK, "<html>", "could not be read"},

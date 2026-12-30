@@ -133,6 +133,7 @@ type Server struct {
 	disableBackgroundJobs bool
 	jobsStarted           bool // guarded by taskMu
 	headless              bool
+	localCLIKey           string
 
 	// fileWalk caches bounded directory listings per cwd for the @mention
 	// autocomplete so rapid keystrokes reuse a single filesystem walk.

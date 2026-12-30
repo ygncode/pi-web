@@ -152,6 +152,29 @@ class TestClientRequest(unittest.TestCase):
         sent = {k.lower(): v for k, v in req.header_items()}
         self.assertEqual(sent.get("x-pi-token"), "s3cret")
 
+    def test_proof_sent_only_for_a_local_cli_request(self):
+        captured = []
+
+        def fake_urlopen(req, timeout=None):
+            captured.append({k.lower(): v for k, v in req.header_items()})
+            return FakeResponse("{}")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            env = {"PI_CODING_AGENT_DIR": tmp}
+            key_file = pi_web.state_path(env=env).with_name("local-cli-key")
+            key_file.parent.mkdir()
+            key_file.write_text("a" * 64)
+            client = pi_web.Client(env=env, urlopen=fake_urlopen)
+            client.request("GET", "/api/ui/machines", local_cli=True)
+            client.request("GET", "/api/ui/machines")
+            client.base_url = "http://127.0.0.1:31415@other.test"
+            with self.assertRaises(pi_web.CtlError):
+                client.request("GET", "/api/ui/machines", local_cli=True)
+
+        self.assertTrue(captured[0].get("x-pi-local-cli") == "a" * 64)
+        self.assertNotIn("x-pi-local-cli", captured[1])
+        self.assertEqual(len(captured), 2)
+
     def test_health_failure_message(self):
         def fake_urlopen(req, timeout=None):
             raise OSError("connection refused")

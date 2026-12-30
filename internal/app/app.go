@@ -251,6 +251,11 @@ func Main(version string) {
 		_ = stateFile.Close()
 	}
 	defer releaseStateFile()
+	if !developmentMode {
+		if err := srv.EnableLocalCLI(); err != nil {
+			fmt.Fprintf(os.Stderr, "local pi-web-ctl access unavailable: %v\n", err)
+		}
+	}
 	srv.StartBackgroundJobs()
 	srv.ResumeMachineUpdate()
 	previews := newPreviews(agentDir, *port, developmentMode, tailscaleServe, authMiddleware, pages)

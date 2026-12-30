@@ -101,6 +101,7 @@ pi-web-ctl session list --machine pirc
 `machine list` also prints the machines of the piremotecontrol account as `website`, when
 this computer is connected to one. They are only names: `--machine` does not reach them.
 On a headless pi-web, which has no `/api/machines`, the first list is this computer alone.
+Only the request for the website list needs [the private CLI key](../architecture/remote-control.md#what-this-computer-may-ask).
 
 `machine add` reads the token from a file or stdin, never from an argument, and
 no command prints one.

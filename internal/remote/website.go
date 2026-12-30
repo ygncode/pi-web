@@ -88,7 +88,7 @@ func websiteRefusal(status int, address string) error {
 	case http.StatusConflict:
 		return errors.New("the website first has to tell the user that connected computers can see the names of the others: open " + address + " and confirm the notice")
 	case http.StatusTooManyRequests:
-		return errors.New("the website was asked too often; try again in an hour")
+		return errors.New("the website's hourly or daily limit was reached; try again later")
 	}
 	return errors.New("the website could not answer; try again later")
 }
