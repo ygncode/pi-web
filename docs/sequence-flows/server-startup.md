@@ -242,7 +242,7 @@ The pi package holds the extension and an installer for the program (`install.sh
 | `/pi-web install` | Runs the installer. It asks first when that restarts a running pi-web |
 | `/pi-web update`, `/api/update` | Run the installer if `pi install` did not leave the program of the package's version, check it again, and fail otherwise |
 
-On macOS the installer unloads the service `com.pi-web` before it replaces the program. launchd then no longer knows it, so the installer loads it again when it ends, also after an error.
+On macOS the installer unloads the service `com.pi-web` before it replaces the program. launchd then no longer knows it, so the installer waits until the service is gone, for up to 30 seconds, and loads it again when it ends, also after an error. If pi-web ran before and cannot be loaded, the installer fails and names the command that starts it.
 
 Both updates respect `npm install-scripts deny`. `/api/update` (`runInstall` in `internal/app/update.go`) also refuses when this process does not run from the place the installer writes to: a standalone install would stay old. The extension leaves source builds and standalone installs alone.
 
