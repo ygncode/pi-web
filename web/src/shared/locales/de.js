@@ -1137,7 +1137,9 @@ export default {
     'Dieser Rechner ist in zu vielen Tabs oder auf zu vielen Geräten geöffnet. Diese Seite wird nicht mehr aktualisiert; lade sie neu, um ihn hier zu verwenden.',
   'service.confirmRemove': '{name} entfernen?',
   'service.confirmRemoveMessage':
-    'Die Verbindung wird sofort getrennt und der Schlüssel funktioniert nicht mehr. Die Sitzungen bleiben auf dem Rechner. Um ihn hier wieder zu verwenden, füge ihn erneut hinzu.',
+    'Die Verbindung wird sofort getrennt, und von dieser Website aus geöffnete Terminals werden beendet. pi-web, deine Sitzungen, Zeitpläne und laufende Arbeiten bleiben auf {name} und laufen dort weiter. Um den Rechner hier wieder zu verwenden, füge ihn erneut hinzu.',
+  'service.uninstallHint':
+    'Um auch das zu entfernen, was der Einrichtungsbefehl installiert hat, führe dies auf {name} aus. Es stoppt pi-web dort, falls der Befehl es installiert hat.',
   'machines.intro':
     'Nutze die pi-Sitzungen auf deinen anderen Rechnern von hier aus. Auf jedem müssen pi und pi-web installiert sein, und alle müssen sich im selben Tailnet befinden.',
   'machines.securityNote':

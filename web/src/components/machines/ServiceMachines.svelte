@@ -103,7 +103,9 @@
   async function remove(machine) {
     const confirmed = await confirmDialog({
       title: t('service.confirmRemove', { name: machine.name }),
-      message: t('service.confirmRemoveMessage'),
+      message: t('service.confirmRemoveMessage', { name: machine.name }),
+      command: `curl -fsSL ${location.origin}/install | sh -s -- --uninstall`,
+      commandHint: t('service.uninstallHint', { name: machine.name }),
       confirmLabel: t('machines.remove', { name: machine.name }),
       danger: true,
     });

@@ -1139,7 +1139,9 @@ export default {
     "Cette machine est ouverte dans trop d'onglets ou d'appareils. Cette page a cessé de se mettre à jour ; rechargez-la pour l'utiliser ici.",
   'service.confirmRemove': 'Retirer {name} ?',
   'service.confirmRemoveMessage':
-    "Elle est déconnectée immédiatement et sa clé cesse de fonctionner. Ses sessions y restent. Pour l'utiliser à nouveau ici, ajoutez-la de nouveau.",
+    "Elle est déconnectée immédiatement, et les terminaux ouverts depuis ce site web se ferment. pi-web, vos sessions, vos planifications et les tâches en cours restent sur {name} et s'y poursuivent. Pour l'utiliser à nouveau ici, ajoutez-la de nouveau.",
+  'service.uninstallHint':
+    "Pour supprimer aussi ce que la commande d'installation a installé, exécutez ceci sur {name}. Cela y arrête pi-web si c'est la commande qui l'a installé.",
   'machines.intro':
     'Utilisez ici les sessions pi de vos autres machines. Chacune doit disposer de pi et de pi-web, sur le même tailnet.',
   'machines.securityNote':

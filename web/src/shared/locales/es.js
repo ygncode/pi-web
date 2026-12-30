@@ -1126,7 +1126,9 @@ export default {
     'Esta máquina está abierta en demasiadas pestañas o dispositivos. Esta página ha dejado de actualizarse; recárgala para usar la máquina aquí.',
   'service.confirmRemove': '¿Eliminar {name}?',
   'service.confirmRemoveMessage':
-    'Se desconecta de inmediato y su clave deja de funcionar. Sus sesiones permanecen en ella. Para volver a usarla aquí, añádela de nuevo.',
+    'Se desconecta de inmediato y se cierran las terminales abiertas desde este sitio web. pi-web, tus sesiones, las programaciones y el trabajo en curso se quedan en {name} y continúan allí. Para volver a usarla aquí, añádela de nuevo.',
+  'service.uninstallHint':
+    'Para eliminar también lo que instaló el comando de configuración, ejecuta esto en {name}. Detiene pi-web allí si lo instaló ese comando.',
   'machines.intro':
     'Usa desde aquí las sesiones de pi de tus otras máquinas. Cada una necesita pi y pi-web, en la misma tailnet.',
   'machines.securityNote':
