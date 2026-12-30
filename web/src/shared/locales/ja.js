@@ -155,7 +155,6 @@ export default {
   'session.toggleTree': 'セッションツリーを切り替え',
   'session.new': '新規',
   'session.newSession': '新しいセッションを開始',
-  'session.shortcuts': 'キーボードショートカットを表示',
   'session.toggleScratchpad': 'スクラッチパッドを切り替え',
   'session.actions': 'セッションの操作',
   'session.activityView': 'アクティビティ',

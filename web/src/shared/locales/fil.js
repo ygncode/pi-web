@@ -155,7 +155,6 @@ export default {
   'session.toggleTree': 'I-toggle ang session tree',
   'session.new': 'Bago',
   'session.newSession': 'Magsimula ng bagong session',
-  'session.shortcuts': 'Ipakita ang mga keyboard shortcut',
   'session.toggleScratchpad': 'I-toggle ang scratchpad',
   'session.actions': 'Mga aksyon sa session',
   'session.activityView': 'Aktibidad',

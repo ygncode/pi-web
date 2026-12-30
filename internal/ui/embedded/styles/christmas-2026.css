@@ -145,6 +145,8 @@
         linear-gradient(#132b23, #0e1c17);
 }
 [data-theme="christmas-2026"] .sidebar-session-controls { background: transparent; }
+/* On the picture it would be a box. Without one it cannot stay above the scrolling rows. */
+[data-theme="christmas-2026"] .sidebar-session-group-heading { position: static; background: transparent; }
 
 /* Sidebars: candy-cane ribbon under the tabs */
 [data-theme="christmas-2026"] .sidebar-tabbar, [data-theme="christmas-2026"] .right-sidebar-header {

@@ -153,7 +153,6 @@ export default {
   'session.toggleTree': 'สลับแผนผังเซสชัน',
   'session.new': 'ใหม่',
   'session.newSession': 'เริ่มเซสชันใหม่',
-  'session.shortcuts': 'แสดงทางลัดแป้นพิมพ์',
   'session.toggleScratchpad': 'สลับสมุดทด',
   'session.actions': 'การดำเนินการเซสชัน',
   'session.activityView': 'กิจกรรม',

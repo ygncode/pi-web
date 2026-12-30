@@ -116,8 +116,8 @@ it('shows one loading state from the lookup of "/" until the messages', async ()
 
 // The terminal is only on this pi-web's own computer.
 it.each([
-  ['another machine', 'pirc', 4],
-  ['this machine', '', 5],
+  ['another machine', 'pirc', 3],
+  ['this machine', '', 4],
 ])('keeps the header controls in place while a session loads: %s', async (_, machineId, count) => {
   held.add('a');
   render(SessionLayout, { props: { machineId, sessionId: 'a' } });

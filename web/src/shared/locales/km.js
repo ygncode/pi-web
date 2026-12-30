@@ -153,7 +153,6 @@ export default {
   'session.toggleTree': 'បិទ/បើកមែកធាងវគ្គ',
   'session.new': 'ថ្មី',
   'session.newSession': 'ចាប់ផ្ដើមវគ្គថ្មី',
-  'session.shortcuts': 'បង្ហាញផ្លូវកាត់ក្ដារចុច',
   'session.toggleScratchpad': 'បិទ/បើកក្រដាសព្រាង',
   'session.actions': 'សកម្មភាពវគ្គ',
   'session.activityView': 'សកម្មភាព',

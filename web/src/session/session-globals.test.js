@@ -28,7 +28,6 @@ describe('setupSessionGlobals — keyboard shortcuts', () => {
     document.body.innerHTML = `
       <aside id="sidebar"></aside>
       <button id="new-btn"></button>
-      <button id="shortcuts-help-btn"></button>
       <button id="new-session-header-btn"></button>
     `;
     document.body.classList.remove('sidebar-collapsed');
@@ -112,12 +111,6 @@ describe('setupSessionGlobals — keyboard shortcuts', () => {
   it('Cmd+/ opens the shortcuts modal via the modal store', () => {
     expect(sessionModals.shortcuts).toBe(false);
     dispatchKey('/', { meta: true });
-    expect(sessionModals.shortcuts).toBe(true);
-  });
-
-  it('the shortcuts-help button opens the shortcuts modal', () => {
-    expect(sessionModals.shortcuts).toBe(false);
-    document.getElementById('shortcuts-help-btn').click();
     expect(sessionModals.shortcuts).toBe(true);
   });
 

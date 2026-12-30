@@ -155,7 +155,6 @@ export default {
   'session.toggleTree': 'ဆက်ရှင်သစ်ပင် ပြောင်း',
   'session.new': 'အသစ်',
   'session.newSession': 'ဆက်ရှင်အသစ် စတင်',
-  'session.shortcuts': 'ကီးဘုတ် ဖြတ်လမ်းများ ပြ',
   'session.toggleScratchpad': 'မှတ်စုစာရွက် ပြောင်း',
   'session.actions': 'ဆက်ရှင် လုပ်ဆောင်ချက်များ',
   'session.activityView': 'လုပ်ဆောင်မှု',

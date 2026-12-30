@@ -153,7 +153,6 @@ export default {
   'session.toggleTree': 'ສະຫຼັບແຜນຜັງເຊດຊັນ',
   'session.new': 'ໃໝ່',
   'session.newSession': 'ເລີ່ມເຊດຊັນໃໝ່',
-  'session.shortcuts': 'ສະແດງທາງລັດແປ້ນພິມ',
   'session.toggleScratchpad': 'ສະຫຼັບກະດານຮ່າງ',
   'session.actions': 'ການກະທຳເຊດຊັນ',
   'session.activityView': 'ກິດຈະກຳ',

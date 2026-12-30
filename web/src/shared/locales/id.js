@@ -154,7 +154,6 @@ export default {
   'session.toggleTree': 'Alihkan pohon sesi',
   'session.new': 'Baru',
   'session.newSession': 'Mulai sesi baru',
-  'session.shortcuts': 'Tampilkan pintasan keyboard',
   'session.toggleScratchpad': 'Alihkan papan coret',
   'session.actions': 'Tindakan sesi',
   'session.activityView': 'Aktivitas',

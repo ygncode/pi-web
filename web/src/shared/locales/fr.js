@@ -155,7 +155,6 @@ export default {
   'session.toggleTree': 'Basculer l’arbre de session',
   'session.new': 'Nouveau',
   'session.newSession': 'Démarrer une nouvelle session',
-  'session.shortcuts': 'Afficher les raccourcis clavier',
   'session.toggleScratchpad': 'Basculer le bloc-notes',
   'session.actions': 'Actions de session',
   'session.activityView': 'Activité',
