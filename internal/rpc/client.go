@@ -71,12 +71,6 @@ func BuildAbortCommand(id string) map[string]any {
 	return map[string]any{"id": id, "type": "abort"}
 }
 
-// BuildClearQueueCommand takes the messages that wait for the current response
-// away from pi and returns them. pi knows it since 0.84.4.
-func BuildClearQueueCommand(id string) map[string]any {
-	return map[string]any{"id": id, "type": "clear_queue"}
-}
-
 // BuildCompactCommand asks pi to compact the session. It is its own command:
 // "/compact" sent as a prompt reaches the model as plain text.
 func BuildCompactCommand(id, customInstructions string) map[string]any {

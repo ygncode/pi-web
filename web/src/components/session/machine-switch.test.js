@@ -127,9 +127,7 @@ describe('composer', () => {
     submit();
     await settle();
     expect(urls(sent('/api/chat?'))).toEqual([`/api/chat?id=${sessionId}`]);
-    expect(urls(sent('/api/chat/cancel'))).toEqual([
-      `/api/chat/cancel?id=${sessionId}&takeSteers=1`,
-    ]);
+    expect(urls(sent('/api/chat/cancel'))).toEqual([`/api/chat/cancel?id=${sessionId}`]);
     expect(urls(sent('/api/compact'))).toEqual([`/api/compact?id=${sessionId}`]);
   });
 
@@ -580,7 +578,7 @@ describe('btw', () => {
     moveToPirc();
     q('#pi-btw-send').click();
     await settle();
-    expect(urls(sent('/api/chat/cancel'))).toEqual(['/api/chat/cancel?id=btw.jsonl&takeSteers=1']);
+    expect(urls(sent('/api/chat/cancel'))).toEqual(['/api/chat/cancel?id=btw.jsonl']);
   });
 
   it('keeps a message that fails after leaving for that machine', async () => {

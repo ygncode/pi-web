@@ -828,42 +828,6 @@ test.describe("in one browser", () => {
     });
   });
 
-  test("Stop gives back a message that pi had not used yet, once", async ({
-    page,
-    newSession,
-    sessionsDir,
-    baseURL,
-  }) => {
-    const id = newSession();
-    await page.request.post(`${baseURL}/api/chat?id=${id}`, {
-      multipart: { message: "long work [[tools:1:held]]" },
-    });
-    await page.goto(url(id));
-    await expect.poll(() => inFile(sessionsDir, id)).toContain("npm run step-1");
-    await expect(page.locator("#messages")).toContainText("long work");
-    await page
-      .locator("#pi-chat-images")
-      .setInputFiles({ name: "dot.png", mimeType: "image/png", buffer: PNG });
-    await draft(page).fill("for the response\nin two lines");
-    const answered = page.waitForResponse((response) => isChat(response.request()));
-    await draft(page).press("ControlOrMeta+Enter");
-    await answered;
-    await expect(page.locator(".pi-queue-item--steer")).toHaveCount(1);
-    await page.locator("#pi-chat-cancel").press("Enter");
-    await expect(draft(page)).toHaveValue("for the response\nin two lines");
-    await expect(attachments(page)).toHaveCount(1);
-    await expect(notice(page)).toHaveCount(0);
-    await expect(page.locator(".pi-queue-item")).toHaveCount(0);
-    expect(inFile(sessionsDir, id)).not.toContain("for the response");
-
-    await page.reload();
-    await expect(draft(page)).toHaveValue("for the response\nin two lines");
-    await expect(page.locator("#pi-chat-status")).toHaveText("idle");
-    await sendButton(page).click();
-    await expect(page.locator("#messages")).toContainText("Stub reply: for the response");
-    expect(messagesSaying(sessionsDir, id, "for the response")).toBe(1);
-  });
-
   test("a connection that breaks does not bring back what arrived", async ({
     page,
     newSession,

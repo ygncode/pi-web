@@ -720,12 +720,6 @@ function handle(cmd) {
       }
       respond(cmd.id, "abort", {});
       break;
-    case "clear_queue": {
-      const steering = steersAfterCall ? steersAfterCall.splice(0) : [];
-      if (steering.length) sendQueueUpdate();
-      respond(cmd.id, "clear_queue", { steering, followUp: [] });
-      break;
-    }
     case "get_commands":
       respond(cmd.id, "get_commands", { commands: COMMANDS });
       break;

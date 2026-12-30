@@ -17,9 +17,8 @@ export function createChatApi({ machineId } = {}) {
   }
 
   return {
-    // takeSteers: the answer has what pi had not used yet, and pi forgets it.
     cancelChat(sessionId, { fetchImpl = fetch } = {}) {
-      return fetchImpl(urlFor('/api/chat/cancel', sessionId) + '&takeSteers=1', { method: 'POST' });
+      return fetchImpl(urlFor('/api/chat/cancel', sessionId), { method: 'POST' });
     },
 
     sendChat(sessionId, body, { fetchImpl = fetch } = {}) {

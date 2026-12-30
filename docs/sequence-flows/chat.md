@@ -244,12 +244,6 @@ pi knows `/reload` only in its terminal. As an rpc prompt the text goes to the m
 
 `POST /api/chat/cancel?id=<id>` aborts the running worker, removes the terminal's session-status file, broadcasts a `reload` event, and returns `{"ok": true, "status": "cancelled"}`. The same request cancels a manual compaction; on a pi older than 0.85.0, which cannot, it answers `409 {"compacting": true}` and the compaction finishes on its own.
 
-pi keeps messages sent during a run (steers) until the current tool call ends, also
-through an abort, and adds them to the next message. With `&takeSteers=1`, as the
-browser asks, they are taken from pi first (`clear_queue`, pi 0.84.4 or newer) and
-returned as `steers`, images included; the browser puts them back into the box. If it
-has gone by then, they wait in the session's queue, paused.
-
 Send and Stop take turns in one place. For 400 ms after a tap on one of them, a tap on
 the other is the second half of a double tap and does nothing (`double-tap.js`). Typing
 in between ends that, and the keyboard is not held back.

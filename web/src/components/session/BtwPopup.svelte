@@ -31,7 +31,6 @@
   } from './chat/draft-store.js';
   import DraftNotice from './chat/DraftNotice.svelte';
   import { createDoubleTapCheck } from './chat/double-tap.js';
-  import { stoppedSteersDraft } from './chat/steer-queue.js';
   import { isRefusal, wasDelivered } from './chat/message-delivery.js';
   import { btwContentText, createBtwMarkdownRenderer, renderBtwEntryParts } from './btw-render.js';
 
@@ -211,13 +210,8 @@
   function cancel() {
     holdBackSends(draftOwner());
     if (!sessionId) return;
-    const url = `/api/chat/cancel?id=${encodeURIComponent(sessionId)}&takeSteers=1`;
-    doFetch(url, { method: 'POST' })
-      .then((response) => response.json().catch(() => ({})))
-      .then(({ steers }) => {
-        if (steers?.length) returnDraft(draftOwner(), { text: stoppedSteersDraft(steers).text });
-        setRunning(false);
-      })
+    doFetch('/api/chat/cancel?id=' + encodeURIComponent(sessionId), { method: 'POST' })
+      .then(() => setRunning(false))
       .catch(() => {});
   }
 

@@ -3,7 +3,6 @@ import { t } from '../../../shared/i18n.js';
 import { addDraftToComposer } from './draft-store.js';
 import { createDoubleTapCheck } from './double-tap.js';
 import { isRefusal } from './message-delivery.js';
-import { stoppedSteersDraft } from './steer-queue.js';
 import { COMPACTING_STATUS_CLASS } from './chat-toolbar-state.svelte.js';
 import { parseBashCommand } from './bash-command.js';
 import { isReloadCommand, parseCompactCommand } from './slash-command.js';
@@ -61,7 +60,6 @@ export function setupChatSubmission({
       try {
         const response = await chatApi.cancelChat(sessionId);
         const data = await response.json().catch(() => ({}));
-        if (data.steers?.length) returnDraft(stoppedSteersDraft(data.steers));
         if (disposed) return;
         if (data.external) {
           notify(t('composer.cancelExternalRun'));

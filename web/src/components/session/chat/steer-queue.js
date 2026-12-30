@@ -40,14 +40,6 @@ function imagesToFiles(images = [], FileImpl = File) {
   });
 }
 
-/** What Stop took back from pi: messages for the response that pi had not used yet. */
-export function stoppedSteersDraft(steers) {
-  return {
-    text: steers.map(({ message }) => message.replace(/\r\n?/g, '\n')).join('\n\n'),
-    files: imagesToFiles(steers.flatMap(({ images }) => images || [])),
-  };
-}
-
 export function extractUserText(content) {
   if (typeof content === 'string') return content;
   if (Array.isArray(content)) {

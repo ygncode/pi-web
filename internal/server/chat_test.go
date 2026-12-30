@@ -58,7 +58,6 @@ type fakeSender struct {
 	setThinkingLevel        string
 	getCommandsCalls        int
 	abortCalls              int
-	steers                  []chat.Request
 	dismissedStatusKeys     []string
 	compactions             []string
 }
@@ -117,10 +116,6 @@ func (f *fakeSender) Abort(ctx context.Context, sessionID string) error {
 	f.abortCalls++
 	f.mu.Unlock()
 	return f.abortErr
-}
-
-func (f *fakeSender) AbortTakingSteers(ctx context.Context, sessionID string) ([]chat.Request, error) {
-	return f.steers, f.Abort(ctx, sessionID)
 }
 
 // StartCompaction records the request; the returned run reports compactOutcome.
@@ -1016,57 +1011,6 @@ func TestHandleCancelChatRejectsRunOutsidePiWeb(t *testing.T) {
 	}
 	if _, err := os.Stat(statusFile); err != nil {
 		t.Fatalf("status file of the other process was removed: %v", err)
-	}
-}
-
-func TestHandleCancelChatGivesWaitingMessagesBack(t *testing.T) {
-	image := chat.Image{Type: "image", Data: "aW1n", MimeType: "image/png"}
-	for _, tc := range []struct {
-		name        string
-		query       string
-		browserLeft bool
-		wantAnswer  int
-		wantQueued  int
-	}{
-		{name: "to a caller that asks", query: "&takeSteers=1", wantAnswer: 1},
-		{name: "not to one that does not", query: ""},
-		{name: "to the paused queue when the browser has left", query: "&takeSteers=1", browserLeft: true, wantAnswer: 1, wantQueued: 1},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			s, id := newQueueServer(t)
-			s.agentDir = s.sessionsDir
-			s.lastKnown = map[string]struct{}{}
-			s.chatSender = &fakeSender{
-				status: workers.WorkerStatus{State: workers.WorkerStateRunning},
-				steers: []chat.Request{{Message: "still waiting", Images: []chat.Image{image}}},
-			}
-			ctx, cancel := context.WithCancel(context.Background())
-			defer cancel()
-			if tc.browserLeft {
-				cancel()
-			}
-			req := httptest.NewRequest(http.MethodPost, "/api/chat/cancel?id="+id+tc.query, nil).WithContext(ctx)
-			w := httptest.NewRecorder()
-			s.handleCancelChat(w, req)
-
-			var answer struct{ Steers []stoppedSteer }
-			if err := json.Unmarshal(w.Body.Bytes(), &answer); err != nil {
-				t.Fatal(err)
-			}
-			if len(answer.Steers) != tc.wantAnswer {
-				t.Fatalf("steers = %+v, want %d", answer.Steers, tc.wantAnswer)
-			}
-			if tc.wantAnswer == 1 && (answer.Steers[0].Message != "still waiting" || len(answer.Steers[0].Images) != 1) {
-				t.Fatalf("steer = %+v", answer.Steers[0])
-			}
-			queue, err := s.chatQueue.List(id)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if len(queue.Items) != tc.wantQueued || queue.Paused != tc.browserLeft {
-				t.Fatalf("queue = %+v", queue)
-			}
-		})
 	}
 }
 
