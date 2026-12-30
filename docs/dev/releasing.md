@@ -9,6 +9,8 @@ A tag `v*` starts `.github/workflows/release.yml`. Its jobs run one after anothe
 | `release` | The GitHub release with the programs | The tag exists, and perhaps a release without all files |
 | `npm` | The same script again, now also comparing with the files of the GitHub release, then `npm publish` | The tag and the GitHub release exist, the npm package does not |
 
+**It does not run or wait for the browser tests.** The version commit gets its own full CI run on `main`, which starts together with the release. Look at both.
+
 The installers check their download with `checksums.txt`, see [server-startup.md](../sequence-flows/server-startup.md#install-and-update).
 
 ## After a release

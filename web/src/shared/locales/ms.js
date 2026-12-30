@@ -1120,7 +1120,9 @@ export default {
     'Mesin ini dibuka dalam terlalu banyak tab atau peranti. Halaman ini telah berhenti dikemas kini; muatkan semula untuk menggunakannya di sini.',
   'service.confirmRemove': 'Alih keluar {name}?',
   'service.confirmRemoveMessage':
-    'Sambungannya diputuskan serta-merta dan kuncinya tidak lagi berfungsi. Sesi-sesinya kekal pada mesin itu. Untuk menggunakannya di sini lagi, tambahkannya semula.',
+    'Sambungannya diputuskan serta-merta, dan terminal yang dibuka dari laman web ini akan ditamatkan. pi-web, sesi, jadual dan kerja anda yang sedang berjalan kekal pada {name} dan diteruskan di sana. Untuk menggunakannya di sini semula, tambahkannya sekali lagi.',
+  'service.uninstallHint':
+    'Untuk turut mengalih keluar apa yang dipasang oleh arahan persediaan, jalankan ini pada {name}. Ia menghentikan pi-web di sana jika arahan itu yang memasangnya.',
   'machines.intro':
     'Gunakan sesi pi pada mesin anda yang lain dari sini. Setiap satu memerlukan pi dan pi-web, pada tailnet yang sama.',
   'machines.securityNote':
