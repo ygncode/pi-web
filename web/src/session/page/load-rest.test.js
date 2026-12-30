@@ -87,6 +87,36 @@ describe('the rest of a long session after opening', () => {
     for (const [url] of server.fetchImpl.mock.calls) expect(url).toContain('&until=12&hash=h12');
   });
 
+  it('loads a longer tail in pieces, from the newest to the oldest', async () => {
+    const model = new SessionDataModel({
+      header: {},
+      entries: range(160, 200),
+      total: 200,
+      from: 160,
+      tailFrom: 50,
+      hash: 'h',
+      leafId: 'm199',
+    });
+    const tailLoaded = vi.fn();
+    window.addEventListener('pi-tail-loaded', tailLoaded);
+    const server = heldServer();
+    const done = start(model, server);
+    for (const [from, to] of [
+      [120, 160],
+      [80, 120],
+      [50, 80],
+    ]) {
+      await server.answer(`from=${from}&count=${to - from}&`, { entries: range(from, to) });
+      await vi.waitFor(() => expect(model.from).toBe(from));
+      expect(ids(model.activePath)).toEqual(ids(range(from, 200)));
+    }
+    await server.answer('outline=only', { outline: stubs(range(0, 200)) });
+    await done;
+    window.removeEventListener('pi-tail-loaded', tailLoaded);
+    expect(ids(model.mergedEntries)).toEqual(ids(range(0, 200)));
+    expect(tailLoaded).toHaveBeenCalledOnce();
+  });
+
   it('asks for nothing when an older pi-web sent everything at once', async () => {
     const model = new SessionDataModel({
       entries: range(6, TOTAL),

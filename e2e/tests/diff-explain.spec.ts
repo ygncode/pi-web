@@ -36,7 +36,7 @@ test("explains only on request and keeps old explanations marked as stale", asyn
       }
     });
     await page.goto(`/session?id=${encodeURIComponent(id)}`);
-    await page.locator("#tree-container .tree-node").first().waitFor({ state: "attached" });
+    await page.locator("#tree-status", { hasText: "entries" }).waitFor({ state: "attached" });
     await openCommandMenu(page, '[data-action="diff"]');
     const row = page.locator('.diff-files-open[title="trails.js"]');
     await row.click();
@@ -141,7 +141,7 @@ for (const { name, model } of [
     writeSession(server.sessionsDir, id, buildSession({ cwd: dir }).entries);
     await collapseScratchpad(page);
     await page.goto(`${server.baseURL}/session?id=${encodeURIComponent(id)}`);
-    await page.locator("#tree-container .tree-node").first().waitFor({ state: "attached" });
+    await page.locator("#tree-status", { hasText: "entries" }).waitFor({ state: "attached" });
     await openCommandMenu(page, '[data-action="diff"]');
     await page.locator('.diff-files-open[title="trails.js"]').click();
     await page.locator(".diff-explain-actions").getByRole("button", { name: "Explain file" }).click();

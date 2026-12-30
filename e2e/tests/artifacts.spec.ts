@@ -184,8 +184,7 @@ async function openArtifactsTab(page: import("@playwright/test").Page) {
   // the slide-in animation and miss ("element outside viewport"). `attached`
   // because the tree sidebar is hidden on mobile.
   await page
-    .locator("#tree-container .tree-node")
-    .first()
+    .locator("#tree-status", { hasText: "entries" })
     .waitFor({ state: "attached" });
   // The right sidebar is open by default on desktop but collapsed on mobile;
   // toggle it open only when collapsed so we don't accidentally close it.

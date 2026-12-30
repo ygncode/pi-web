@@ -43,8 +43,7 @@ async function openDiff(page: Page, sessionsDir: string, testInfo: TestInfo) {
   await collapseScratchpad(page);
   await page.goto(`/session?id=${encodeURIComponent(name)}`);
   await page
-    .locator("#tree-container .tree-node")
-    .first()
+    .locator("#tree-status", { hasText: "entries" })
     .waitFor({ state: "attached" });
   await openCommandMenu(page, '[data-action="diff"]');
   await expect(page.locator(".diff-files")).toBeVisible({ timeout: 15000 });

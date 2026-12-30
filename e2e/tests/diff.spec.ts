@@ -56,8 +56,7 @@ function gitRepoWithBlockChange(): string {
 
 async function waitSessionReady(page: Page) {
   await page
-    .locator("#tree-container .tree-node")
-    .first()
+    .locator("#tree-status", { hasText: "entries" })
     .waitFor({ state: "attached" });
 }
 
