@@ -85,6 +85,11 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 		s.reloadInsteadOfChat(w, r, sessionID, sessionPath, chatReq)
 		return
 	}
+	chatReq, err = s.addCopy(sessionID, sessionPath, chatReq)
+	if err != nil {
+		writeJSONError(w, http.StatusInternalServerError, "the message could not be saved: "+err.Error())
+		return
+	}
 	// Before the answer: the browser sends the next one after it.
 	send, err := s.chatSender.StartSend(sessionID, sessionPath, chatReq)
 	if err != nil {
@@ -95,7 +100,7 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 	}
 	keep := func(err error) {
 		// A compaction started between the check above and the send.
-		if errors.Is(err, workers.ErrCompacting) && s.queueBehindCompaction(sessionID, chatReq) == nil {
+		if errors.Is(err, workers.ErrCompacting) && s.requeue(sessionID, chatReq) == nil {
 			return
 		}
 		s.holdUnsent(sessionID, chatReq)
@@ -110,6 +115,9 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 		cancelled, cancel := context.WithCancel(context.Background())
 		cancel()
 		_ = send(cancelled, func(error) {}) // the browser keeps it
+		if s.chatQueue != nil {
+			_ = s.chatQueue.Remove(sessionID, chatReq.CopyID)
+		}
 		writeJSONError(w, http.StatusServiceUnavailable, "server is shutting down")
 		return
 	}
@@ -260,6 +268,18 @@ func (s *Server) handleCancelChat(w http.ResponseWriter, r *http.Request) {
 	s.recomputeAndBroadcastStatus(resolved.Session.ID)
 	s.broadcast(resolved.Session.ID, "reload")
 	writeJSON(w, 0, map[string]any{"ok": true, "status": "cancelled", "steers": stopped})
+}
+
+// requeue lets the drainer send a message that pi has not got.
+func (s *Server) requeue(sessionID string, message chat.Request) error {
+	if message.CopyID == 0 {
+		return s.queueBehindCompaction(sessionID, message)
+	}
+	if err := s.chatQueue.Requeue(sessionID, message.CopyID); err != nil {
+		return err
+	}
+	s.notifyQueueChanged(sessionID)
+	return nil
 }
 
 // holdUnsent puts a message that pi has not got into the session's queue, marked as

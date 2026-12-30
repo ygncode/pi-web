@@ -669,6 +669,16 @@ func (m *Manager) abort(ctx context.Context, sessionID string, bashOnly bool) er
 	return worker.Abort(ctx)
 }
 
+// CopyOutcome is what became of messages with a copy on disk (chat.Request.CopyID).
+type CopyOutcome int
+
+const (
+	CopyWritten CopyOutcome = iota // pi has written it to the session, perhaps with another text
+	CopyUsed                       // an extension has used it, so it is in no session
+	CopySettled                    // pi is idle and has nothing waiting
+	CopyLost                       // pi has ended or refused it
+)
+
 // SteerKeeper keeps messages that a stop took back from pi. They are not in the session
 // and pi has forgotten them, so it has the only copy.
 type SteerKeeper interface {

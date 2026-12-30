@@ -217,6 +217,21 @@ describe('QueueStore (server-backed)', () => {
     expect(store.isEmpty).toBe(true);
   });
 
+  it('shows what pi held already when the page opened, once', async () => {
+    const api = makeApi();
+    api.list = async () => ({ items: [], waiting: ['held', 'held'] });
+    const store = new QueueStore({ api });
+    store.pushSteer({ text: 'held' });
+    await store.refresh();
+    expect(store.items.map(({ kind, text }) => [kind, text])).toEqual([
+      ['steer', 'held'],
+      ['steer', 'held'],
+    ]);
+    store.clearSteers();
+    await store.refresh();
+    expect(store.items).toEqual([]);
+  });
+
   it('shows a message that Stop took back once', async () => {
     const api = makeApi();
     const store = new QueueStore({ api });
