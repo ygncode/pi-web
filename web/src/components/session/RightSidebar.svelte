@@ -3,6 +3,7 @@
   import { icon, CircleHelp, Maximize2, X } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
   import ArtifactPanel from './ArtifactPanel.svelte';
+  import PreviewPanel from './PreviewPanel.svelte';
   import ProjectFiles from './ProjectFiles.svelte';
   import StepsPanel from './StepsPanel.svelte';
   import AnnotationLayer from './AnnotationLayer.svelte';
@@ -11,6 +12,12 @@
   import { machineGeneration } from '../../shared/machine-generation.svelte.js';
   import { viewMachine } from '../../shared/view-machine.svelte.js';
   import { createAppEvents } from '../../shared/app-events.js';
+  import { previewAvailable, previewPanel } from '../../session/preview/preview-panel.svelte.js';
+  import {
+    loadSidebarCollapsed,
+    setSidebarCollapsed,
+    syncTreeToggle,
+  } from '../../session/ui/sidebar.js';
 
   let {
     sessionId = '',
@@ -18,6 +25,7 @@
     projectPath = '',
     annotationConfig = {},
     activity = null,
+    onAskPi = () => {},
   } = $props();
   // During teardown the prop already holds the next session's project.
   const notesProject = untrack(() => projectPath);
@@ -27,9 +35,14 @@
   const RIGHT_SIDEBAR_COLLAPSED_KEY = 'pi-web:v1:right-sidebar-collapsed';
   const RIGHT_SIDEBAR_WIDTH_KEY = 'pi-web:v1:right-sidebar-width';
   const RIGHT_SIDEBAR_TAB_KEY = 'pi-web:v1:right-sidebar-tab';
+  // Tabs with a size of their own, which leaves the chat MIN_CONTENT_WIDTH.
+  const WIDE_TABS = ['preview'];
+  const WIDE_WIDTH_KEY = 'pi-web:v1:right-sidebar-wide-width';
+  // With less room than this, the project list hides while a wide tab is open.
+  const MIN_WIDE_WIDTH = 480;
   const MIN_CONTENT_WIDTH = 320;
   const DEFAULT_WIDTH_PX = 320; // double-click reset width
-  const TAB_PANES = ['steps', 'scratchpad', 'notes', 'artifacts', 'files'];
+  const TAB_PANES = ['steps', 'scratchpad', 'notes', 'artifacts', 'files', 'preview'];
   const NARROW_QUERY = '(max-width: 900px)';
 
   function readInitialTab() {
@@ -46,7 +59,18 @@
   let chosenTab = $state(readInitialTab());
   let sidebarShown = $state(!isCollapsed());
   const hasStepsTab = $derived(Boolean(activity?.enabled) && !activity.isNarrow);
-  const activeTab = $derived(chosenTab === 'steps' && !hasStepsTab ? 'scratchpad' : chosenTab);
+  const hasPreviewTab = $derived(previewAvailable(machineId) && !activity?.isNarrow);
+  const activeTab = $derived(
+    (chosenTab === 'steps' && !hasStepsTab) || (chosenTab === 'preview' && !hasPreviewTab)
+      ? 'scratchpad'
+      : chosenTab,
+  );
+  const previewShown = $derived(activeTab === 'preview' && sidebarShown);
+  // The app is loaded when it is first looked at, and then stays.
+  let previewSeen = $state(false);
+  $effect(() => {
+    if (previewShown) previewSeen = true;
+  });
   // What a line in the chat replaced when it opened the steps.
   let beforeSteps = null;
 
@@ -137,6 +161,48 @@
     query.addEventListener?.('change', applyWidth);
     return () => query.removeEventListener?.('change', applyWidth);
   });
+
+  // Turning an iPad moves the preview between the sidebar and its sheet.
+  let wasNarrow = untrack(() => activity?.isNarrow);
+  $effect(() => {
+    const isNarrow = activity?.isNarrow;
+    untrack(() => {
+      if (isNarrow === wasNarrow) return;
+      wasNarrow = isNarrow;
+      if (isNarrow && chosenTab === 'preview' && sidebarShown) {
+        collapseSidebar();
+        previewPanel.sheetOpen = true;
+      } else if (!isNarrow && previewPanel.sheetOpen) {
+        previewPanel.sheetOpen = false;
+        openSidebar();
+        activateTab('preview');
+      }
+    });
+  });
+
+  $effect(() => {
+    if (!sidebarShown || !WIDE_TABS.includes(activeTab)) return undefined;
+    let hidesList = false;
+    const makeRoom = () => {
+      const list = document.getElementById('sidebar')?.getBoundingClientRect().width || 0;
+      if (!list || window.innerWidth - list - MIN_CONTENT_WIDTH >= MIN_WIDE_WIDTH) return;
+      // Not saved, so that the list comes back.
+      hidesList = true;
+      setSidebarCollapsed(true);
+      syncTreeToggle();
+    };
+    document.body.classList.add('right-sidebar-wide');
+    makeRoom();
+    window.addEventListener('resize', makeRoom);
+    return () => {
+      document.body.classList.remove('right-sidebar-wide');
+      window.removeEventListener('resize', makeRoom);
+      if (!hidesList) return;
+      setSidebarCollapsed(loadSidebarCollapsed());
+      syncTreeToggle();
+    };
+  });
+
   function toggleExpanded() {
     if (document.body.classList.contains('right-sidebar-expanded')) {
       setExpanded(false);
@@ -226,7 +292,16 @@
       const { minWidth, maxWidth } = getRightSidebarBounds();
       return Math.max(minWidth, Math.min(maxWidth, width));
     }
+    const isWide = () => documentImpl.body.classList.contains('right-sidebar-wide');
+    // CSS keeps a wide tab within the room there is.
+    function applyWideWidth(width) {
+      documentImpl.documentElement.style.setProperty(
+        '--right-sidebar-wide-flex',
+        `0 1 ${Math.round(Math.max(MIN_WIDE_WIDTH, width))}px`,
+      );
+    }
     function applyWidth(width) {
+      if (isWide()) return applyWideWidth(width);
       const clamped = Math.round(clampWidth(width));
       documentImpl.documentElement.style.setProperty('--right-sidebar-width', `${clamped}px`);
     }
@@ -242,7 +317,8 @@
     }
     function saveWidth(width) {
       try {
-        storage?.setItem(RIGHT_SIDEBAR_WIDTH_KEY, String(Math.round(clampWidth(width))));
+        if (isWide()) storage?.setItem(WIDE_WIDTH_KEY, String(Math.round(width)));
+        else storage?.setItem(RIGHT_SIDEBAR_WIDTH_KEY, String(Math.round(clampWidth(width))));
       } catch {}
     }
 
@@ -292,6 +368,11 @@
       cleanups.push(() => resizer.removeEventListener('pointerdown', onPointerDown));
 
       const onDblClick = () => {
+        if (isWide()) {
+          documentImpl.documentElement.style.removeProperty('--right-sidebar-wide-flex');
+          storage?.removeItem(WIDE_WIDTH_KEY);
+          return;
+        }
         applyWidth(DEFAULT_WIDTH_PX);
         saveWidth(DEFAULT_WIDTH_PX);
       };
@@ -299,6 +380,7 @@
       cleanups.push(() => resizer.removeEventListener('dblclick', onDblClick));
 
       const onWindowResize = () => {
+        if (isWide()) return;
         applyWidth(sidebar.getBoundingClientRect().width);
       };
       windowImpl.addEventListener('resize', onWindowResize);
@@ -311,6 +393,8 @@
     // critical path), so fetch it here instead.
     const savedWidth = loadWidth();
     if (savedWidth !== null) applyWidth(savedWidth);
+    const wideWidth = Number(storage?.getItem(WIDE_WIDTH_KEY));
+    if (wideWidth > 0) applyWideWidth(wideWidth);
     if (textarea && !textarea.value && notesProject) {
       scratchpadController.load();
     } else {
@@ -372,6 +456,16 @@
           data-pane="files"
           aria-selected={activeTab === 'files'}
           onclick={() => activateTab('files')}>{t('projectFiles.title')}</button
+        >{/if}
+      {#if hasPreviewTab}<button
+          type="button"
+          id="right-tab-preview"
+          class="right-sidebar-tab"
+          class:active={activeTab === 'preview'}
+          role="tab"
+          data-pane="preview"
+          aria-selected={activeTab === 'preview'}
+          onclick={() => activateTab('preview')}>{t('previews.title')}</button
         >{/if}
       {#if hasStepsTab}<button
           type="button"
@@ -447,6 +541,16 @@
         {/key}
       </div>
     {/if}
+    {#if hasPreviewTab && previewSeen}<div
+        id="right-pane-preview"
+        class="right-sidebar-pane"
+        class:active={activeTab === 'preview'}
+        role="tabpanel"
+        aria-labelledby="right-tab-preview"
+        hidden={activeTab !== 'preview'}
+      >
+        <PreviewPanel {sessionId} active={previewShown} onAsk={onAskPi} />
+      </div>{/if}
     {#if hasStepsTab}<div
         id="right-pane-steps"
         class="right-sidebar-pane"
