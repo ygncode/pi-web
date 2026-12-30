@@ -636,6 +636,8 @@ export default {
   'composer.queuedBehindCompaction':
     'Dalam baris gilir: mesej anda akan dihantar apabila pemadatan selesai.',
   'composer.pathCopied': 'Laluan disalin',
+  'composer.stopNoAnswer':
+    'Belum ada jawapan kepada Henti. Jawapan mungkin masih akan tiba. Menutup tab pi-web yang lain boleh membantu.',
   'composer.draftWasBeingSent':
     'Sambungan terputus semasa menghantar mesej ini. Pastikan mesej ini belum sampai sebelum anda menghantarnya semula.',
   'composer.draftImagesLost': 'Imej yang tidak dapat disimpan: {count}. Lampirkannya sekali lagi.',

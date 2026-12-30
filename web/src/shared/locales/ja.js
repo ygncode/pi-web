@@ -640,6 +640,8 @@ export default {
   'composer.queuedBehindCompaction':
     'キューに追加しました: コンパクションが終わるとメッセージが送信されます。',
   'composer.pathCopied': 'パスをコピーしました',
+  'composer.stopNoAnswer':
+    '停止への応答がまだありません。これから届く可能性があります。他の pi-web タブを閉じると改善することがあります。',
   'composer.draftWasBeingSent':
     'このメッセージの送信中に接続が切断されました。再送信する前に、メッセージが届いていないことを確認してください。',
   'composer.draftImagesLost': '保持できなかった画像: {count}。もう一度添付してください。',

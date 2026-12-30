@@ -645,6 +645,8 @@ export default {
   'composer.queuedBehindCompaction':
     'En file : votre message sera envoyé à la fin de la compaction.',
   'composer.pathCopied': 'Chemin copié',
+  'composer.stopNoAnswer':
+    "Pas encore de réponse à la demande d'arrêt. Elle peut encore arriver. Fermer d'autres onglets pi-web peut aider.",
   'composer.draftWasBeingSent':
     "La connexion a été perdue pendant l'envoi de ce message. Vérifiez qu'il n'est pas arrivé avant de l'envoyer à nouveau.",
   'composer.draftImagesLost':

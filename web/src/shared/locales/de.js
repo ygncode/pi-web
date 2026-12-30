@@ -647,6 +647,8 @@ export default {
   'composer.queuedBehindCompaction':
     'Eingereiht: Ihre Nachricht wird gesendet, sobald die Komprimierung abgeschlossen ist.',
   'composer.pathCopied': 'Pfad kopiert',
+  'composer.stopNoAnswer':
+    'Noch keine Antwort auf „Stopp“. Sie kann noch eintreffen. Das Schließen anderer pi-web-Tabs kann helfen.',
   'composer.draftWasBeingSent':
     'Die Verbindung wurde beim Senden dieser Nachricht unterbrochen. Prüfen Sie, dass sie nicht angekommen ist, bevor Sie sie erneut senden.',
   'composer.draftImagesLost':

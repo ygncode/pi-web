@@ -632,6 +632,8 @@ export default {
   'composer.queuedBehindCompaction':
     'Đã xếp hàng: tin nhắn sẽ được gửi khi thao tác rút gọn hoàn tất.',
   'composer.pathCopied': 'Đã sao chép đường dẫn',
+  'composer.stopNoAnswer':
+    'Chưa có phản hồi cho lệnh Dừng. Phản hồi vẫn có thể đến sau. Đóng các tab pi-web khác có thể giúp ích.',
   'composer.draftWasBeingSent':
     'Mất kết nối trong khi gửi tin nhắn này. Hãy kiểm tra chắc chắn rằng tin nhắn chưa đến nơi trước khi gửi lại.',
   'composer.draftImagesLost': 'Số hình ảnh không thể giữ lại: {count}. Hãy đính kèm lại.',

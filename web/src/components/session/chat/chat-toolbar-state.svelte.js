@@ -40,6 +40,8 @@ export class ChatToolbarState {
   startError = $state('');
   // Why pi did not take the last message.
   sendError = $state('');
+  // Stop was pressed some seconds ago and nothing has answered yet.
+  isStopWaiting = $state(false);
   // Text or attachments waiting in the composer: while a run is active this
   // decides whether the action button stops the run or queues the draft.
   hasDraft = $state(false);
@@ -87,6 +89,10 @@ export class ChatToolbarState {
 
   setStartError = (error) => {
     this.startError = error;
+  };
+
+  setStopWaiting = (isWaiting) => {
+    this.isStopWaiting = isWaiting;
   };
 
   setSendError = (error) => {
