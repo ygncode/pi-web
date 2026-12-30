@@ -1113,7 +1113,8 @@ export default {
     'The time this website was busy with your machines. When it is used up, answers show when they are finished, not word by word. It starts again on {date}.',
   'workspace.hours': '{used} of {max} hours',
   'workspace.record': 'Record',
-  'workspace.recordHint': 'What happened to your machines here in the last 90 days, at most the newest 100 entries.',
+  'workspace.recordHint':
+    'What happened to your machines here in the last 90 days, at most the newest 100 entries.',
   'workspace.recordEmpty': 'Nothing yet.',
   'workspace.recordFailed': 'Could not load the record: {error}',
   'workspace.machineAdded': '{name} was added',
