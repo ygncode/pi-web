@@ -9,6 +9,9 @@ A tag `v*` starts `.github/workflows/release.yml`. Its jobs run one after anothe
 | `tested` | `scripts/check-tested.mjs`: a green full CI run on `main`, all seven browser setups, for this code | Only the tag exists |
 | `release` | The GitHub release with the programs | The tag exists, and perhaps a release without all files |
 | `npm` | The same script again, now also comparing with the files of the GitHub release, then `npm publish` | The tag and the GitHub release exist, the npm package does not |
+| `npm-remote` | Builds `@ygncode/pi-remote` with `scripts/build-remote-package.mjs` and publishes it | `@ygncode/pi-web` is out, `@ygncode/pi-remote` is not |
+
+**Two npm packages from one commit,** with the same version and checksums. `@ygncode/pi-remote` has only what a computer needs that is used through the website: extension, skill, installers. `NPM_TOKEN` has to be allowed to publish both, and to create the second one the first time. **From its first release on, publish it with every version:** a computer that has it gets its updates only from there.
 
 **Nothing is published without a green full CI run.** The run of the commit's parent counts when the commit changes only the version in `package.json` and `package-lock.json`, as `npm version` does. So let the run of `main` get green first, then make the version commit on top of it. CI then does not run a second time. If the parent has no green run at that moment, or the commit changes more, the version commit gets a full run of its own.
 
@@ -46,6 +49,8 @@ pi-web asks npm for updates, so nobody is offered the new version yet, and `pi i
 4. **A mistake in the repository:** a re-run uses the same commit, so fix it and release the next version. Decide whether the GitHub release without a package stays.
 5. If `npm publish` worked and only `npm dist-tag` failed, a re-run fails because the version exists. Set the tag by hand: `npm dist-tag add @ygncode/pi-web@VERSION latest`.
 
+**When only `npm-remote` stops,** computers with `@ygncode/pi-web` have the new version, and those with `@ygncode/pi-remote` stay on theirs. Choose "Re-run failed jobs": it goes on with this job alone.
+
 ## Try the script without a release
 
 It publishes nothing. In a folder with only the six files of a release:
@@ -53,6 +58,7 @@ It publishes nothing. In a folder with only the six files of a release:
 ```bash
 gh release download TAG --dir /tmp/programs
 scripts/write-checksums.sh /tmp/programs TAG
+scripts/build-remote-package.mjs /tmp/pi-remote   # the package @ygncode/pi-remote
 rm checksums.txt
 ```
 

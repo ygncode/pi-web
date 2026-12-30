@@ -120,6 +120,11 @@ jobs:
       - name: Write their checksums into the package
         run: scripts/write-checksums.sh "$RUNNER_TEMP/programs"
 
+      - name: Build the package pi-remote
+        run: |
+          scripts/build-remote-package.mjs "$RUNNER_TEMP/pi-remote"
+          npm publish "$RUNNER_TEMP/pi-remote" --dry-run --ignore-scripts --access public --tag beta
+
   # Last before anything is public. When it stops the release, "Re-run failed jobs" goes on
   # from here once CI is green, with the programs already built.
   tested:
@@ -209,6 +214,50 @@ jobs:
             npm dist-tag add "@ygncode/pi-web@${tag_version}" latest
           else
             npm publish --access public --tag latest --provenance
+          fi
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+  # A job of its own, after pi-web: when only this fails, "Re-run failed jobs" goes on
+  # here, and nobody with pi-web notices.
+  npm-remote:
+    name: Publish npm package pi-remote
+    needs: npm
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: '20'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Download the built programs
+        uses: actions/download-artifact@v8
+        with:
+          path: ${{ runner.temp }}/programs
+          pattern: pi-web-*
+          merge-multiple: true
+
+      - name: Build the package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          scripts/write-checksums.sh "$RUNNER_TEMP/programs" "$GITHUB_REF_NAME"
+          scripts/build-remote-package.mjs "$RUNNER_TEMP/pi-remote"
+
+      - name: Publish to npm
+        run: |
+          if [[ "${GITHUB_REF_NAME}" == *"-"* ]]; then
+            npm publish "$RUNNER_TEMP/pi-remote" --access public --tag beta --provenance
+            npm dist-tag add "@ygncode/pi-remote@${GITHUB_REF_NAME#v}" latest
+          else
+            npm publish "$RUNNER_TEMP/pi-remote" --access public --tag latest --provenance
           fi
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
