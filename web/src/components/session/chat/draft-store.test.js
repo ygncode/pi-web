@@ -458,6 +458,8 @@ describe('sends one after the other', () => {
     const store = await openWindow();
     const sent = answerable();
     const result = store.sendInTurn(owner, sent.request);
+    // A status from before the click can still arrive now.
+    expect(store.hasUnansweredSends(owner)).toBe(true);
     await settle();
     expect(store.hasUnansweredSends(owner)).toBe(true);
     expect(store.holdBackSends(owner)).toEqual([sent.request.mock.calls[0][0]]);

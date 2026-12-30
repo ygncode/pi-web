@@ -417,7 +417,8 @@ export function holdBackSends(owner) {
 
 /** While true, a server that says "idle" may only not have the message yet. */
 export function hasUnansweredSends(owner) {
-  return recordOf(owner).unansweredSends.size > 0;
+  const { waitingSends, unansweredSends } = recordOf(owner);
+  return waitingSends.size + unansweredSends.size > 0;
 }
 
 /** For deleted sessions, with their btw chats. */
