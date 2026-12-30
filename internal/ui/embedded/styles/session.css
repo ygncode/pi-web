@@ -954,6 +954,7 @@
     .project-files-status {
       margin: 8px 12px;
       color: var(--text-soft);
+      overflow-wrap: anywhere;
     }
     .project-files pre {
       margin: 0;
@@ -6944,6 +6945,16 @@
       transform: translateY(0);
     }
 
+    .right-sidebar .pi-sheet-backdrop.pi-sheet-mobile.project-files-sheet-backdrop {
+      /* The Files drawer already tracks the visible viewport when typing. */
+      position: absolute;
+      inset: 0;
+    }
+    .pi-sheet-panel.pi-sheet-mobile.project-files-sheet-panel {
+      height: 100%;
+      max-height: none;
+    }
+
     /* Both .pi-sheet-mobile classes, to win over the headers that single
        sheets have as a desktop dialog. */
     .pi-sheet-mobile .pi-sheet-panel.pi-sheet-mobile .pi-sheet-header {
@@ -6982,19 +6993,56 @@
 
     /* Diff review modal — full-page sheet hosting the @pierre/diffs viewer.
        Overrides the default centered-dialog sheet sizing. */
+    .file-action-form {
+      display: grid;
+      gap: 12px;
+    }
+    .file-action-form p {
+      margin: 0;
+      color: var(--text-soft);
+    }
+    .file-action-form .file-action-path {
+      color: var(--text);
+      overflow-wrap: anywhere;
+      font-family: var(--font-code);
+      font-weight: 600;
+    }
+    .file-action-buttons {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .file-action-form input,
+    .file-action-form button {
+      min-height: 44px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--dim);
+      color: var(--text);
+      background: var(--surface);
+      font: inherit;
+    }
+    .file-action-form input {
+      box-sizing: border-box;
+      width: 100%;
+      font-size: 16px;
+    }
+    .file-action-form button:disabled {
+      color: var(--text-soft);
+      cursor: default;
+    }
+    .file-action-form button[type='submit']:not(:disabled) {
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .file-action-form button[type='submit'].delete-confirm:not(:disabled) {
+      color: var(--danger);
+      border-color: var(--danger);
+    }
     .pi-sheet-panel.project-file-editor-panel:not(.pi-sheet-mobile) {
       width: min(calc(100% - 32px), 760px);
       max-width: none;
       height: min(72vh, 720px);
-    }
-    .pi-sheet-panel.pi-sheet-mobile.project-file-editor-panel {
-      height: 100%;
-      max-height: none;
-    }
-    .right-sidebar .pi-sheet-backdrop.pi-sheet-mobile.project-file-editor-backdrop {
-      /* The narrow Files drawer is already positioned against the visual viewport. */
-      position: absolute;
-      inset: 0;
     }
     .pi-sheet-panel.project-file-editor-panel .project-file-editor-body {
       display: flex;

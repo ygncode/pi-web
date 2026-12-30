@@ -34,7 +34,7 @@ func editablePath(rel string) bool {
 		// differently. Short names, including a short Temp directory, are
 		// checked against the real names by editableLocation instead.
 		for part := range strings.SplitSeq(rel, "/") {
-			if strings.TrimRight(part, ". ") != part {
+			if part != "." && strings.TrimRight(part, ". ") != part {
 				return false
 			}
 		}
@@ -71,7 +71,7 @@ func editableLocation(cwd, rel string, root *os.Root) bool {
 		}
 		actualRel = filepath.ToSlash(actualRel)
 		_, err = ProjectPath(actualRel)
-		return err == nil && actualRel != "." && editablePath(actualRel)
+		return err == nil && (actualRel != "." || rel == ".") && editablePath(actualRel)
 	}
 	return true
 }
