@@ -2,6 +2,7 @@ import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { defineConfig } from 'vite';
 import { readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const LOCALES = resolve(__dirname, 'src/shared/locales');
 
@@ -12,7 +13,7 @@ const signInTexts = {
   async generateBundle() {
     const texts = {};
     for (const file of readdirSync(LOCALES).filter((name) => /^[a-z]+\.js$/.test(name))) {
-      const { default: strings } = await import(resolve(LOCALES, file));
+      const { default: strings } = await import(pathToFileURL(resolve(LOCALES, file)).href);
       texts[file.slice(0, -3)] = Object.fromEntries(
         Object.entries(strings).filter(([key]) => key.startsWith('signIn.')),
       );
