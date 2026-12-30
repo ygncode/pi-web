@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Page, TestInfo } from "@playwright/test";
+import { lowDensityInWebKit, REAL_DENSITY } from "../lib/density";
 import {
   activitySession,
   bash,
@@ -54,6 +55,7 @@ function shortRun(cwd?: string) {
 }
 
 test.describe("the line in the chat", () => {
+  test.use(lowDensityInWebKit);
   test("sums up a run, with singular and plural", async ({ page, sessionsDir }, testInfo) => {
     const session = activitySession();
     const many = [
@@ -164,6 +166,7 @@ test.describe("the line in the chat", () => {
 });
 
 test.describe("the Steps panel", () => {
+  test.use(lowDensityInWebKit);
   test("opens and closes with the mouse, where the layout has it", async ({ page, sessionsDir }, testInfo) => {
     const { session } = shortRun();
     await open(page, write(sessionsDir, testInfo, session));
@@ -260,7 +263,7 @@ test.describe("the Steps panel", () => {
     expect(await page.evaluate(() => "pwned" in window)).toBe(false);
   });
 
-  test("shows a diff and an image", async ({ page, sessionsDir }, testInfo) => {
+  test("shows a diff and an image", { tag: REAL_DENSITY }, async ({ page, sessionsDir }, testInfo) => {
     const session = activitySession();
     const edit = call("edit", { path: "src/a.ts", edits: [{ oldText: "old", newText: "new" }] });
     const read = call("read", { path: "docs/dot.png" });
@@ -279,7 +282,7 @@ test.describe("the Steps panel", () => {
     await expect.poll(() => image.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBe(1);
   });
 
-  test("a line and its steps show that they have images", async ({ page, sessionsDir }, testInfo) => {
+  test("a line and its steps show that they have images", { tag: REAL_DENSITY }, async ({ page, sessionsDir }, testInfo) => {
     const image = { type: "image", data: PNG, mimeType: "image/png" };
     const session = activitySession();
     const [first, plain, second] = [
@@ -318,7 +321,7 @@ test.describe("the Steps panel", () => {
     await expect(steps(page).nth(3).locator(".step-image")).toHaveCount(2);
   });
 
-  test("Escape closes a zoomed image, not the panel", async ({ page, sessionsDir }, testInfo) => {
+  test("Escape closes a zoomed image, not the panel", { tag: REAL_DENSITY }, async ({ page, sessionsDir }, testInfo) => {
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"><rect width="200" height="100" fill="teal"/></svg>';
     const session = activitySession();
     const read = call("read", { path: "docs/box.svg" });
@@ -383,6 +386,7 @@ test.describe("the Steps panel", () => {
 });
 
 test.describe("ways to a hidden step", () => {
+  test.use(lowDensityInWebKit);
   function longSession() {
     const run = shortRun();
     run.session.assistant([text(FILLER)]);
@@ -511,6 +515,7 @@ test("a line shows images of earlier steps once those are loaded", async ({ page
 });
 
 test.describe("a live run", () => {
+  test.use(lowDensityInWebKit);
   async function start(page: Page, sessionsDir: string, testInfo: TestInfo, prompt: string) {
     const id = write(sessionsDir, testInfo, activitySession(realWorkingDir()));
     await open(page, id);
@@ -561,7 +566,7 @@ test.describe("a live run", () => {
     await expect(panel(page).locator('.step:not([data-status="done"])')).toHaveCount(0);
   });
 
-  test("shows an image as soon as it arrives", async ({ page, sessionsDir }, testInfo) => {
+  test("shows an image as soon as it arrives", { tag: REAL_DENSITY }, async ({ page, sessionsDir }, testInfo) => {
     const id = await start(page, sessionsDir, testInfo, "Do it [[tools:3:held:image]]");
     await expect(live(page).locator(".activity-summary")).toHaveText("Running npm run step-1", { timeout: 15000 });
     releaseRun(id);
@@ -612,7 +617,7 @@ test.describe("a live run", () => {
     await expect(live(page)).toHaveCount(0);
   });
 
-  test("the panel follows new steps at its end, and stays put when scrolled up", async ({ page, sessionsDir }, testInfo) => {
+  test("the panel follows new steps at its end, and stays put when scrolled up", { tag: REAL_DENSITY }, async ({ page, sessionsDir }, testInfo) => {
     // Low enough that a few steps fill the panel.
     await page.setViewportSize({ width: page.viewportSize()!.width, height: 500 });
     const id = await start(page, sessionsDir, testInfo, "Do it [[tools:12:held]]");

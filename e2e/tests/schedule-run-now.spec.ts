@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { lowDensityInWebKit } from "../lib/density";
 import { test, expect } from "../lib/test";
 import { releaseStart } from "../lib/chat";
 import { hold } from "../lib/hold";
@@ -18,7 +19,7 @@ import { realWorkingDir } from "../lib/sessions";
 
 // "Run now" while pi takes long to start: the stub starts only when a test says so.
 
-test.use({ serviceWorkers: "block" });
+test.use({ serviceWorkers: "block", ...lowDensityInWebKit });
 test.describe.configure({ timeout: 60_000 });
 
 let machines: TwoMachines;

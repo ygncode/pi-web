@@ -1,6 +1,7 @@
 import { rmSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
+import { lowDensityInWebKit } from "../lib/density";
 import { test, expect } from "../lib/test";
 import { startServer, stopServerAndWait } from "../lib/server";
 import {
@@ -11,6 +12,8 @@ import {
   writeIdleSession,
   writeSession,
 } from "../lib/sessions";
+
+test.use(lowDensityInWebKit);
 
 /**
  * Build a session whose assistant turn produces two artifacts:

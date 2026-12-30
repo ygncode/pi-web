@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { lowDensityInWebKit } from "../lib/density";
 import { test, expect } from "../lib/test";
 import {
   api,
@@ -10,6 +11,8 @@ import {
 } from "../lib/machines";
 import type { StartedServer } from "../lib/server";
 import { UpdatableMachine } from "../lib/updatable-machine";
+
+test.use(lowDensityInWebKit);
 
 // Updating other machines from the hub's Settings. The hub is a real server; the
 // machines only answer what an update asks of them.

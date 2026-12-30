@@ -460,6 +460,34 @@ Standard runners come with different CPU models, and two runs of the same commit
 can differ by a quarter in test time. The jobs print their CPU model; compare it
 before you read a change in duration as a speed-up or a regression.
 
+## Screen density
+
+WebKit has no graphics card here and draws every pixel on the CPU, 4 to 9 times as many on
+a Retina screen. Specs that check behaviour and not looks therefore use `lowDensityInWebKit`
+(`e2e/lib/density.ts`) in `test.use()`: density 1 instead of 2 or 3 in the four WebKit
+projects. Sizes in CSS pixels, layouts and touch stay the same. Chrome and Firefox do not
+change; Mobile Chrome keeps 2.75.
+
+**Every spec that is not in this list runs at the real density.** Keep it so for looks,
+screenshots, pictures, sharpness, layout to the pixel, canvas and the terminal. A single test
+of that kind in a listed spec gets `{ tag: REAL_DENSITY }`.
+
+| Density 1 in WebKit | What it checks | Tests in it that keep the real density |
+|---|---|---|
+| `activity`, four groups: the line in the chat, the Steps panel, ways to a hidden step, a live run | Words, states, opening and focus | Pictures, and the scroll position of the panel. All other groups too: reading position, rotation, keyboard, buttons over text |
+| `all-machines`, `machines` | Which machine is asked and changed | Fits a 320px and 390px phone |
+| `artifacts` | List, filter, sandbox of the preview | |
+| `compact` | States of a compaction | The popover and its button fit |
+| `diff-explain` | What is sent, and when | |
+| `drafts`, `reopen` | What is kept on the device | |
+| `live-incremental` | What is fetched, and the same content after it | |
+| `machine-settings`, `machine-update` | Which machine is changed | |
+| `machine-switch` | Nothing crosses between machines | |
+| `open-focus` | Which element has the focus | |
+| `schedule-run-now`, `scratchpad-moves`, `session-links` | What is started, saved and opened | |
+| `steer-queue` | Order and state of the queue | The panel is as wide as the composer |
+| `user-commands` | What runs, and its states | No sideways scrolling, buttons large enough to tap |
+
 ## Adding a test
 
 1. Put the spec in `e2e/tests/*.spec.ts` and import `{ test, expect }` from
@@ -484,10 +512,7 @@ before you read a change in duration as a speed-up or a regression.
    `e2e/lib/keyboard.ts` report one to the page the way iOS does, so the real
    handler runs. Setting `--viewport-height` by hand would skip it.
 
-8. WebKit has no graphics card here and draws every pixel on the CPU, 4 to 9 times as
-   many on a Retina screen. A large spec that is not about how something looks can use
-   `...lowDensityInWebKit` (`e2e/lib/density.ts`) in `test.use()`, as `machine-switch.spec.ts`
-   and `drafts.spec.ts` do. Sizes in CSS pixels stay the same. Do not use it for
-   screenshots, images or thin lines.
+8. A new spec gets the real screen density of its device. See [Screen density](#screen-density)
+   before you choose otherwise.
 
 Keep this doc in sync when specs, fixtures, or the project matrix change.
