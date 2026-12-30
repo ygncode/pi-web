@@ -66,14 +66,14 @@ You can use this computer from [app.piremotecontrol.com](https://app.piremotecon
 
 **You need an account on the website, and new ones cannot be created at the moment.**
 
-> **Whoever can use your account there can use chat, shell commands, schedules and files on this computer, with your rights.** It is not a sandbox.
+> **Whoever can use your account there can use chat, shell commands, schedules and files on this computer, with your rights.** It is not a sandbox. They can also [start an update of pi-web](#update-pi-web-from-the-website) here.
 >
 > **The website can read what passes through it:** chats, answers, files and command output. It says that it stores none of that, but pi-web cannot check it. Connect a computer only if you trust the website. [What it stores](https://app.piremotecontrol.com/privacy)
 
 1. On the website, open **Settings → Machines** and add a machine.
 2. Run the command it shows in a terminal on this computer.
 
-The website has no previews and cannot update pi-web.
+The website has no previews.
 
 These commands show which website may use this computer, and end the connection:
 
@@ -101,6 +101,38 @@ After updating, run `pi-web remote terminal off` on the connected computer, usin
 Open website terminals end within a few seconds, even if pi-web cannot reach the website. The choice stays off after an update or if you reconnect using the same agent folder. It does not turn off terminals in your own pi-web. Turning off **Settings → Terminal** in that pi-web also turns off website terminals while the setting is off.
 
 Turning off website terminals does not stop someone with access to your account from running commands through chat. Computers you haven’t connected are unaffected.
+
+### Update pi-web from the website
+
+**Whoever is signed in to your account can start an update of every connected computer,** also of one you connected earlier. There is no setting that turns this off. If you do not want it, [disconnect the computer](#disconnect-a-computer).
+
+**An update restarts pi-web.** That can stop answers that are running and end every open terminal, also those you opened in your own pi-web.
+
+The website can only ask for an update. It cannot choose a version or a source. Your computer gets our newest published release itself, and installs it only if it was built by pi-web's own release process.
+
+This works from beta.58 on. Update an older pi-web [on the computer itself](install.md#update) first.
+
+1. On the website, open **Settings → Machines**. The first time, read the notice and confirm it. Before that there is no button.
+2. Choose **Update** beside a computer, or **Update all**.
+3. If answers are running or terminals are open there, choose what happens to them:
+   - **Update when they are finished** waits until nothing runs, for up to 24 hours. **Do not update** ends the wait.
+   - **Stop them and update now** ends them.
+
+**Update all** updates one computer after the other. If one fails, or you close the page, the rest are not updated.
+
+**If the new version does not start,** the old one comes back after about two minutes. The website cannot start that version there again. Wait for the next release, or update on the computer itself. A version that starts and fails later is not taken back.
+
+The website cannot update pi-web on Windows, or where no service runs it. If a computer cannot be updated from there, the page says why.
+
+### Disconnect a computer
+
+Run this on the computer:
+
+```bash
+~/.pi/agent/bin/pi-web remote disconnect
+```
+
+Then remove the machine on the website. An update that still waits is dropped. One that has begun goes on. [More about this command](#the-piremotecontrol-website)
 
 ## The access token
 
