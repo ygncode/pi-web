@@ -185,8 +185,7 @@ export class ServiceUpdates {
   }
 
   #waitingText(id) {
-    const { runningSessions, openTerminals } = this.statuses[id];
-    return [t('service.updateWaits'), ...whatRuns({ runningSessions, openTerminals })].join('\n');
+    return [t('service.updateWaits'), ...whatRuns(this.statuses[id])].join('\n');
   }
 
   #refusal(body) {
@@ -263,7 +262,7 @@ export class ServiceUpdates {
 }
 
 /** One line for each kind of thing that a restart would end. */
-export function whatRuns({ runningSessions, openTerminals }) {
+export function whatRuns({ runningSessions, openTerminals, backgroundJobs }) {
   const lines = [];
   if (runningSessions.length) {
     const names = runningSessions.map(({ name }) => name || t('service.unnamedSession'));
@@ -272,5 +271,7 @@ export function whatRuns({ runningSessions, openTerminals }) {
   if (openTerminals.length) {
     lines.push(t('service.updateTerminals', { count: openTerminals.length }));
   }
+  // Left out by a version that does not count them.
+  if (backgroundJobs) lines.push(t('service.updateJobs', { count: backgroundJobs }));
   return lines;
 }

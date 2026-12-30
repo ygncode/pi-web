@@ -1016,6 +1016,7 @@ export default {
   'version.sessionsStopped': '将被停止的运行中会话：{count}。',
   'version.sessionsUnknown': '无法检查运行中的会话。任何正在运行的会话都将被停止。',
   'version.terminalsEnded': '将被结束的已打开终端：{count}。',
+  'version.jobsMayEnd': '可能会结束的后台任务：{count}。',
   'version.terminalsUnknown': '无法检查已打开的终端。任何已打开的终端都将被结束。',
   'version.terminalOpened': '未更新：期间有终端被打开。再次更新将结束该终端。',
   'version.installedTerminalOpened':
@@ -1170,6 +1171,7 @@ export default {
   'service.updateSessions': '正在运行回答的会话：{names}',
   'service.unnamedSession': '未命名会话',
   'service.updateTerminals': '打开的终端：{count}',
+  'service.updateJobs': '后台任务：{count}',
   'service.updateWaits': '将在该机器上没有任何内容运行时更新，最多等待 24 小时。',
   'service.updateCancelWait': '不更新',
   'service.updateNotIdle': '未更新：该机器上 24 小时内一直有内容在运行。',
@@ -1250,6 +1252,7 @@ export default {
   'machines.confirmBackground': '由 pi 在后台启动的程序也可能会终止。',
   'machines.confirmSessions': '{name} 上将被停止的运行中会话数：{count}。',
   'machines.confirmTerminals': '{name} 上将被结束的已打开终端：{count} 个。',
+  'machines.confirmJobs': '{name} 上可能会结束的后台任务：{count}。',
   'machines.confirmNoService':
     '{names} 上没有运行 pi-web 的服务。更新会被安装，但你需要自行在那里重启 pi-web。',
   'machines.confirmServiceUnknown':

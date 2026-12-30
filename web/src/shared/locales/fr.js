@@ -1098,6 +1098,7 @@ export default {
   'version.sessionsUnknown':
     'Impossible de vérifier si des sessions sont en cours. Celles qui le sont seront arrêtées.',
   'version.terminalsEnded': 'Terminaux ouverts qui seront fermés : {count}.',
+  'version.jobsMayEnd': 'Tâches en arrière-plan susceptibles d’être arrêtées : {count}.',
   'version.terminalsUnknown':
     'Impossible de vérifier si des terminaux sont ouverts. Ceux qui le sont seront fermés.',
   'version.terminalOpened':
@@ -1261,6 +1262,7 @@ export default {
   'service.updateSessions': 'Réponses en cours dans : {names}',
   'service.unnamedSession': 'session sans nom',
   'service.updateTerminals': 'Terminaux ouverts : {count}',
+  'service.updateJobs': 'Tâches en arrière-plan : {count}',
   'service.updateWaits':
     "La mise à jour se fera quand plus rien n'y sera en cours, dans les 24 heures.",
   'service.updateCancelWait': 'Ne pas mettre à jour',
@@ -1348,6 +1350,8 @@ export default {
     'Les programmes que pi a lancés en arrière-plan peuvent aussi s’arrêter.',
   'machines.confirmSessions': 'Sessions en cours qui seront arrêtées sur {name} : {count}.',
   'machines.confirmTerminals': 'Terminaux ouverts qui seront fermés sur {name} : {count}.',
+  'machines.confirmJobs':
+    'Tâches en arrière-plan susceptibles d’être arrêtées sur {name} : {count}.',
   'machines.confirmNoService':
     'Aucun service n’exécute pi-web sur {names}. La mise à jour est installée, mais vous devrez y redémarrer pi-web vous-même.',
   'machines.confirmServiceUnknown':

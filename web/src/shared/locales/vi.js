@@ -1070,6 +1070,7 @@ export default {
   'version.sessionsUnknown':
     'Không thể kiểm tra các phiên đang chạy. Mọi phiên đang chạy sẽ bị dừng.',
   'version.terminalsEnded': 'Số terminal đang mở sẽ bị kết thúc: {count}.',
+  'version.jobsMayEnd': 'Số tác vụ nền có thể bị kết thúc: {count}.',
   'version.terminalsUnknown':
     'Không thể kiểm tra các terminal đang mở. Mọi terminal đang mở sẽ bị kết thúc.',
   'version.terminalOpened':
@@ -1230,6 +1231,7 @@ export default {
   'service.updateSessions': 'Phản hồi đang chạy trong: {names}',
   'service.unnamedSession': 'phiên chưa đặt tên',
   'service.updateTerminals': 'Terminal đang mở: {count}',
+  'service.updateJobs': 'Tác vụ nền: {count}',
   'service.updateWaits': 'Sẽ cập nhật khi không còn gì chạy trên máy đó, trong vòng 24 giờ.',
   'service.updateCancelWait': 'Không cập nhật',
   'service.updateNotIdle': 'Chưa cập nhật: có tác vụ chạy trên máy đó suốt 24 giờ.',
@@ -1316,6 +1318,7 @@ export default {
     'Các chương trình mà pi đã khởi chạy trong nền cũng có thể bị dừng theo.',
   'machines.confirmSessions': 'Số phiên đang chạy sẽ bị dừng trên {name}: {count}.',
   'machines.confirmTerminals': 'Số terminal đang mở sẽ bị kết thúc trên {name}: {count}.',
+  'machines.confirmJobs': 'Số tác vụ nền có thể bị kết thúc trên {name}: {count}.',
   'machines.confirmNoService':
     'Không có dịch vụ nào chạy pi-web trên {names}. Bản cập nhật sẽ được cài đặt, nhưng bạn phải tự khởi động lại pi-web ở đó.',
   'machines.confirmServiceUnknown':

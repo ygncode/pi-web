@@ -1059,6 +1059,7 @@ export default {
   'version.sessionsUnknown':
     'Could not check for running sessions. Any that are running will be stopped.',
   'version.terminalsEnded': 'Open terminals that will be ended: {count}.',
+  'version.jobsMayEnd': 'Background jobs that may end: {count}.',
   'version.terminalsUnknown':
     'Could not check for open terminals. Any that are open will be ended.',
   'version.terminalOpened': 'Not updated: a terminal was opened meanwhile. Update again to end it.',
@@ -1219,6 +1220,7 @@ export default {
   'service.updateSessions': 'Responses running in: {names}',
   'service.unnamedSession': 'unnamed session',
   'service.updateTerminals': 'Open terminals: {count}',
+  'service.updateJobs': 'Background jobs: {count}',
   'service.updateWaits': 'Updates when nothing runs there any more, within 24 hours.',
   'service.updateCancelWait': 'Do not update',
   'service.updateNotIdle': 'Not updated: something ran there for 24 hours.',
@@ -1301,6 +1303,7 @@ export default {
   'machines.confirmBackground': 'Programs that pi started in the background may end too.',
   'machines.confirmSessions': 'Running sessions that will be stopped on {name}: {count}.',
   'machines.confirmTerminals': 'Open terminals that will be ended on {name}: {count}.',
+  'machines.confirmJobs': 'Background jobs that may end on {name}: {count}.',
   'machines.confirmNoService':
     'No service runs pi-web on {names}. The update is installed, but you have to restart pi-web there yourself.',
   'machines.confirmServiceUnknown':

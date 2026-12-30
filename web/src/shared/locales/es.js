@@ -1085,6 +1085,7 @@ export default {
   'version.sessionsUnknown':
     'No se pudo comprobar si hay sesiones en ejecución. Las que estén en ejecución se detendrán.',
   'version.terminalsEnded': 'Terminales abiertas que se cerrarán: {count}.',
+  'version.jobsMayEnd': 'Tareas en segundo plano que podrían finalizar: {count}.',
   'version.terminalsUnknown':
     'No se pudo comprobar si hay terminales abiertas. Las que estén abiertas se cerrarán.',
   'version.terminalOpened':
@@ -1247,6 +1248,7 @@ export default {
   'service.updateSessions': 'Respuestas en curso en: {names}',
   'service.unnamedSession': 'sesión sin nombre',
   'service.updateTerminals': 'Terminales abiertas: {count}',
+  'service.updateJobs': 'Tareas en segundo plano: {count}',
   'service.updateWaits':
     'Se actualizará cuando ya no se ejecute nada allí, en un plazo de 24 horas.',
   'service.updateCancelWait': 'No actualizar',
@@ -1333,6 +1335,7 @@ export default {
     'Los programas que pi inició en segundo plano también podrían cerrarse.',
   'machines.confirmSessions': 'Sesiones en ejecución que se detendrán en {name}: {count}.',
   'machines.confirmTerminals': 'Terminales abiertos que se cerrarán en {name}: {count}.',
+  'machines.confirmJobs': 'Tareas en segundo plano que podrían finalizar en {name}: {count}.',
   'machines.confirmNoService':
     'Ningún servicio ejecuta pi-web en {names}. La actualización se instala, pero tienes que reiniciar pi-web allí tú mismo.',
   'machines.confirmServiceUnknown':

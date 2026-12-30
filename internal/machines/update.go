@@ -69,6 +69,8 @@ type Process struct {
 	RunningSessions []string
 	// Terminals are the open terminals. Nil means that its version does not say.
 	Terminals []string
+	// BackgroundJobs is 0 also when its version or extension does not say.
+	BackgroundJobs int
 }
 
 // ReplacedBy reports whether later is another process than p.
@@ -120,6 +122,7 @@ func (r Remote) Process(ctx context.Context) (Process, error) {
 		Workers []struct {
 			SessionID string `json:"session_id"`
 			State     string `json:"state"`
+			Jobs      int    `json:"background_jobs"`
 		} `json:"workers"`
 		Terminals []string `json:"terminals"`
 	}
@@ -136,6 +139,7 @@ func (r Remote) Process(ctx context.Context) (Process, error) {
 		}
 	}
 	for _, worker := range metrics.Workers {
+		process.BackgroundJobs += max(0, worker.Jobs)
 		if worker.State == "running" {
 			if !sessionID.MatchString(worker.SessionID) {
 				return Process{}, ErrUnsupported

@@ -1078,6 +1078,7 @@ export default {
   'version.sessionsUnknown':
     '実行中のセッションを確認できませんでした。実行中のセッションがある場合は停止されます。',
   'version.terminalsEnded': '終了される開いているターミナル：{count}。',
+  'version.jobsMayEnd': '終了する可能性があるバックグラウンドジョブ：{count}。',
   'version.terminalsUnknown':
     '開いているターミナルを確認できませんでした。開いているターミナルがある場合は終了されます。',
   'version.terminalOpened':
@@ -1242,6 +1243,7 @@ export default {
   'service.updateSessions': '応答を実行中のセッション: {names}',
   'service.unnamedSession': '名前のないセッション',
   'service.updateTerminals': '開いているターミナル: {count}',
+  'service.updateJobs': 'バックグラウンドジョブ：{count}',
   'service.updateWaits': '24 時間以内に、そのマシンで実行中のものがなくなった時点で更新します。',
   'service.updateCancelWait': '更新しない',
   'service.updateNotIdle':
@@ -1329,6 +1331,7 @@ export default {
     'pi がバックグラウンドで起動したプログラムも終了する場合があります。',
   'machines.confirmSessions': '{name} で停止される実行中のセッション: {count}。',
   'machines.confirmTerminals': '{name} で開いているターミナルのうち、終了されるもの: {count}。',
+  'machines.confirmJobs': '{name} で終了する可能性があるバックグラウンドジョブ：{count}。',
   'machines.confirmNoService':
     '{names} には pi-web を実行するサービスがありません。アップデートはインストールされますが、そのマシンで pi-web を手動で再起動する必要があります。',
   'machines.confirmServiceUnknown':

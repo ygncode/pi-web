@@ -87,6 +87,8 @@ type machineUpdateStatus struct {
 	StopSessions []string `json:"stopSessions,omitempty"`
 	// EndTerminals are the open terminals the user agreed to end.
 	EndTerminals []string `json:"endTerminals,omitempty"`
+	// KeepJobs: the user asked to wait until nothing runs, so background jobs count too.
+	KeepJobs bool `json:"keepJobs,omitempty"`
 }
 
 // machineUpdateState holds the current or last run.
@@ -320,6 +322,7 @@ func (t thisPiWeb) release(info updater.Info) machines.Release {
 func (t thisPiWeb) Process(context.Context) (machines.Process, error) {
 	process := machines.Process{PID: os.Getpid(), Uptime: t.s.now().Sub(t.s.metrics.startedAt).Seconds(), Terminals: t.s.openTerminals()}
 	for _, worker := range t.s.workerSnapshots() {
+		process.BackgroundJobs += worker.BackgroundJobs
 		if worker.State == workers.WorkerStateRunning {
 			process.RunningSessions = append(process.RunningSessions, worker.SessionID)
 		}
@@ -366,6 +369,8 @@ type machineVersion struct {
 	// OpenTerminals are the terminals a restart would end. Left out when the
 	// version there does not say.
 	OpenTerminals []string `json:"openTerminals,omitzero"`
+	// BackgroundJobs can end with a restart. Left out when none is known.
+	BackgroundJobs int `json:"backgroundJobs,omitempty"`
 	// Error is a result code. Current can be known all the same.
 	Error string `json:"error,omitempty"`
 }
@@ -432,6 +437,7 @@ func readMachineVersion(ctx context.Context, target updateTarget, checkNow bool)
 			version.RunningSessions = process.RunningSessions
 		}
 		version.OpenTerminals = process.Terminals
+		version.BackgroundJobs = process.BackgroundJobs
 	}
 	if err != nil {
 		version.Error = updateErrorResult(err, resultOffline)
@@ -725,7 +731,7 @@ func (s *Server) updateThisWatched(ctx context.Context, status *machineUpdateSta
 // it, or is empty.
 func unconfirmed(process machines.Process, status *machineUpdateStatus) string {
 	switch {
-	case hasOther(process.RunningSessions, status.StopSessions):
+	case hasOther(process.RunningSessions, status.StopSessions), status.KeepJobs && process.BackgroundJobs > 0:
 		return resultSessionsRunning
 	case hasOther(process.Terminals, status.EndTerminals):
 		return resultTerminalOpened

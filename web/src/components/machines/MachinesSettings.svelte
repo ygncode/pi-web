@@ -56,7 +56,8 @@
         message: updateWarning(targets, skipped),
         confirmLabel: t(all ? 'machines.updateAll' : 'machines.update'),
         danger: targets.some(
-          ({ runningSessions, openTerminals }) => runningSessions.length || openTerminals?.length,
+          ({ runningSessions, openTerminals, backgroundJobs }) =>
+            runningSessions.length || openTerminals?.length || backgroundJobs,
         ),
       });
       if (confirmed) await updates.update(targets);

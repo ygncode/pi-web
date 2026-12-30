@@ -77,8 +77,10 @@ type selfUpdateStatus struct {
 	RunningSessions []selfUpdateSession `json:"runningSessions"`
 	// OpenTerminals are hashes: the website must not learn the id of a terminal that
 	// was not started through it.
-	OpenTerminals []string       `json:"openTerminals"`
-	Job           *selfUpdateJob `json:"job,omitempty"`
+	OpenTerminals []string `json:"openTerminals"`
+	// BackgroundJobs is only their number. Left out when none is known.
+	BackgroundJobs int            `json:"backgroundJobs,omitempty"`
+	Job            *selfUpdateJob `json:"job,omitempty"`
 }
 
 type selfUpdateSession struct {
@@ -127,7 +129,8 @@ func (s *Server) selfUpdateStatus() selfUpdateStatus {
 		Version: info.Current, Latest: info.Latest, HasUpdate: info.HasUpdate,
 		Refused:         s.websiteUpdateRefused(info),
 		RunningSessions: []selfUpdateSession{}, OpenTerminals: []string{},
-		Job: s.websiteJob(),
+		BackgroundJobs: process.BackgroundJobs,
+		Job:            s.websiteJob(),
 	}
 	for _, id := range process.RunningSessions {
 		session := selfUpdateSession{ID: id}
@@ -393,7 +396,7 @@ func (s *Server) waitForWebsiteUpdate(asked context.Context) (started bool) {
 				return
 			}
 			process, err := thisPiWeb{s}.Process(ctx)
-			if err != nil || unconfirmed(process, &machineUpdateStatus{}) != "" {
+			if err != nil || unconfirmed(process, &machineUpdateStatus{KeepJobs: true}) != "" {
 				idleSince = time.Time{}
 				continue
 			}
@@ -411,7 +414,7 @@ func (s *Server) waitForWebsiteUpdate(asked context.Context) (started bool) {
 				result = refused
 				return
 			}
-			if refused := s.beginWebsiteUpdate(waitCtx, machineUpdateStatus{}); refused != "" {
+			if refused := s.beginWebsiteUpdate(waitCtx, machineUpdateStatus{KeepJobs: true}); refused != "" {
 				result = refused
 				return
 			}
