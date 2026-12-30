@@ -110,6 +110,11 @@ or conflicting cases across every project:
   two-tab case opens the second tab in a second browser context, because two
   session pages in one context hold six event streams, which is every
   connection a browser allows to one HTTP/1.1 host.
+- `chat-first.spec.ts` holds the requests that follow the opening of a long session, and
+  checks what the page shows meanwhile: answers, a replaced file, links, notes and
+  pictures. It runs on every project.
+- `very-long-session.spec.ts` opens one unbroken conversation of 20,000 messages on
+  every project: each browser engine has its own call stack limit.
 - `session-sidebar-persist.spec.ts` checks that the left sidebar survives a
   session switch: same `#sidebar` node, no "Loading projects", expanded project
   and scroll kept, highlight and outline follow the new session. It runs that

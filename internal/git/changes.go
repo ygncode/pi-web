@@ -44,7 +44,7 @@ func ListChanges(ctx context.Context, cwd string) (ChangedFiles, error) {
 	data, readErr := io.ReadAll(io.LimitReader(stdout, maxStatusBytes+1))
 	result.Truncated = len(data) > maxStatusBytes
 	if readErr != nil || result.Truncated {
-		_ = cmd.Process.Kill()
+		cancel()
 	}
 	if err := cmd.Wait(); !result.Truncated && err != nil {
 		return result, err

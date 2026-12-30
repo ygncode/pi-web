@@ -7,6 +7,7 @@
   import { shortenPath } from '../../session/render/session-format.js';
   import { getLanguageFromPath, str } from '../../session/render/entry-format.js';
   import { isQuestionTool, PREVIEW_TOOL } from '../../session/activity/activity-rows.js';
+  import { resultImage } from '../../session/render/result-image.js';
   import ToolOutput, { toggleExpanded } from './ToolOutput.svelte';
   import AskQuestion from './AskQuestion.svelte';
   import PreviewButton from './PreviewButton.svelte';
@@ -83,7 +84,7 @@
     {#if result}
       {#if resultImages.length > 0}<div class="tool-images">
           {#each resultImages as img, imgIndex (imgIndex)}<img
-              src={`data:${img.mimeType || 'image/png'};base64,${img.data}`}
+              use:resultImage={{ image: img, entryId: resultEntry.id }}
               class="tool-image"
               alt=""
             />{/each}

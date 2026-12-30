@@ -13,6 +13,15 @@ const inflight = new Map();
 const MAX_ENTRIES = 16;
 const POINTER_REST_MS = 80;
 
+// The end of the session, enough to show it. The page asks for the rest itself
+// (session/page/load-rest.js). A pi-web that does not know the last two parameters
+// sends a longer end with the outline and pictures.
+export const openingUrl = (machineId, id) =>
+  apiUrl(
+    `/api/session?id=${encodeURIComponent(id)}&paginate=1&outline=later&images=later`,
+    machineId,
+  );
+
 const keyOf = (machineId, id) => `${machineId}/${id}`;
 
 // Returns the in-flight request, or undefined when there is nothing to wait
@@ -22,10 +31,7 @@ export function prefetchSession(machineId, id, { fetchImpl = fetch } = {}) {
   const key = keyOf(machineId, id);
   if (inflight.has(key)) return inflight.get(key);
   if (inflight.size >= MAX_ENTRIES) inflight.delete(inflight.keys().next().value);
-  const promise = fetchImpl(
-    apiUrl(`/api/session?id=${encodeURIComponent(id)}&paginate=1`, machineId),
-    { headers: { Accept: 'application/json' } },
-  )
+  const promise = fetchImpl(openingUrl(machineId, id), { headers: { Accept: 'application/json' } })
     .then((resp) => {
       if (!resp.ok) throw new Error(resp.status === 404 ? 'not found' : 'load failed');
       return resp.json();

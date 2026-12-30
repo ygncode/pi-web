@@ -510,6 +510,24 @@ describe('setupSteerQueue (server-backed)', () => {
     expect(store.steerCount).toBe(0);
   });
 
+  it('keeps the steer chip when older messages load in front', () => {
+    const { textarea } = makeDom();
+    const store = new QueueStore();
+    const user = (id, content) => ({ id, type: 'message', message: { role: 'user', content } });
+    const entries = [user('u5', 'task')];
+    setupSteerQueue({ store, textarea, getLiveEntries: () => entries });
+
+    window.dispatchEvent(new CustomEvent('pi-chat-message-sent', { detail: { message: 'go' } }));
+    window.dispatchEvent(new CustomEvent('pi-chat-message-sent', { detail: { message: 'steer' } }));
+    entries.unshift(user('u1', 'steer'), user('u2', 'old'));
+    window.dispatchEvent(new Event('pi-session-reload'));
+    expect(store.steerCount).toBe(1);
+
+    entries.push(user('u6', 'steer'));
+    window.dispatchEvent(new Event('pi-session-reload'));
+    expect(store.steerCount).toBe(0);
+  });
+
   it('leaves the steer chip alone while no matching user entry has landed', () => {
     const { textarea } = makeDom();
     const store = new QueueStore();

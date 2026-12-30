@@ -5,7 +5,7 @@ https://ygncode.github.io/pi-web/ is a VitePress site. Everything people read is
 ```bash
 make docs         # build into website/dist
 make docs-dev     # the same with live changes to the theme
-make docs-check   # build, then open every page in all sizes and themes
+make docs-check   # build, then open every page in all sizes and themes, and check links to sections
 ```
 
 `scripts/build_site.py` writes `website/src` from `user-docs/`. Never edit `website/src` or `website/.vitepress/*.generated.json`.
