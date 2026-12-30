@@ -1178,7 +1178,7 @@ export default {
   'service.updatesAdding':
     'Diese Website kann dort auch Updates von pi-web starten. Der Rechner holt sich selbst die neueste Version und prüft, wer sie gebaut hat. Ein Update startet pi-web neu, was laufende Antworten und jedes offene Terminal beenden kann.',
   'service.updateByHand':
-    'Diese Version kann nicht von hier aus aktualisiert werden. Um sie zu aktualisieren, führe /pi-web update in pi auf diesem Rechner aus.',
+    'Diese Version kann nicht von hier aus aktualisiert werden. Führe /pi-web update in pi auf diesem Rechner aus. Wenn pi dort diesen Befehl nicht kennt, führe dort zuerst Folgendes in einem Terminal aus: pi install npm:@ygncode/pi-web@beta',
   'service.updateWhenFinished': 'Aktualisieren, wenn sie fertig sind',
   'service.updateStopNow': 'Stoppen und jetzt aktualisieren',
   'service.updateRunning': 'Ein Neustart würde beenden, was dort noch läuft.',
@@ -1198,6 +1198,8 @@ export default {
     'Die Einstellungen von pi dort halten pi-web auf einer festen Version. Führe einmal /pi-web update in pi auf diesem Rechner aus; danach funktioniert es von hier aus.',
   'service.updateRefused.noService':
     'Dort wird pi-web nicht von einem Dienst ausgeführt, daher würde es nichts wieder starten. Aktualisiere es auf diesem Rechner.',
+  'service.updateRefused.installedElsewhere':
+    'pi-web wurde dort weder von pi noch von dieser Website installiert, daher können es weder diese Seite noch /pi-web update ändern. Aktualisiere es auf diesem Rechner so, wie es installiert wurde, zum Beispiel indem du das Installationsskript erneut ausführst.',
   'service.updateRefused.didNotStart':
     '{version} ist dort zuvor nicht gestartet. Aktualisiere pi-web auf diesem Rechner oder warte auf die nächste Version.',
   'service.updateRefused.tooOften': 'Zu viele Versuche. Warte eine Stunde.',
@@ -1314,6 +1316,8 @@ export default {
     'pi-web wurde neu gestartet, aber es läuft noch {current}. Möglicherweise ist dort eine weitere Kopie von pi-web installiert.',
   'machines.updateResult.rolled_back':
     '{version} ist nicht gestartet, daher ist die vorherige Version wieder aktiv.',
+  'machines.updateResult.blocked':
+    'Nicht aktualisiert: Ein früheres Update ist dort nicht abgeschlossen oder hat Dateien hinterlassen, die sich jemand ansehen muss. Starte pi-web dort neu und versuche es dann erneut.',
   'machines.updateResult.interrupted':
     'Das Update wurde unterbrochen, weil dieses pi-web beendet wurde. Suche nach Updates, um die dortige Version zu sehen.',
   'machines.updateResult.not_started':

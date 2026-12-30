@@ -52,6 +52,7 @@ const (
 	resultOldVersion      = "old_version"
 	resultRolledBack      = "rolled_back" // the new version did not start, the old one is back
 	resultInterrupted     = "interrupted"
+	resultBlocked         = "blocked" // see ErrUpdateBlocked
 	resultNotStarted      = "not_started"
 )
 
@@ -712,8 +713,11 @@ func (s *Server) updateThisWatched(ctx context.Context, status *machineUpdateSta
 		return
 	}
 	status.Result, status.Error = resultInstallFailed, err.Error()
-	if errors.Is(err, ErrUpdatePending) {
+	switch {
+	case errors.Is(err, ErrUpdatePending):
 		status.Result, status.Installed = resultNotRestarted, true
+	case errors.Is(err, ErrUpdateBlocked):
+		status.Result = resultBlocked
 	}
 }
 

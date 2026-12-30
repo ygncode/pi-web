@@ -44,7 +44,10 @@
     return data;
   }
 
-  const updates = new ServiceUpdates({ fetchImpl: (...args) => fetchImpl(...args) });
+  const updates = new ServiceUpdates({
+    fetchImpl: (...args) => fetchImpl(...args),
+    onFinished: () => refreshMachines(), // the row has the new version then
+  });
   let told = $state(updatesTold());
   const known = $derived(machinesStore.machines.filter(knowsUpdates));
   const updatable = $derived(known.filter(({ id }) => updates.canUpdate(id)));

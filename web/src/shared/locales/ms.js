@@ -1161,7 +1161,7 @@ export default {
   'service.updatesAdding':
     'Laman web ini juga boleh memulakan kemas kini pi-web di sana. Mesin itu mendapatkan sendiri keluaran terbaharu dan menyemak siapa yang membinanya. Kemas kini memulakan semula pi-web, yang boleh menamatkan respons yang sedang berjalan dan setiap terminal yang terbuka.',
   'service.updateByHand':
-    'Versi ini tidak boleh dikemas kini dari sini. Untuk mengemas kininya, jalankan /pi-web update dalam pi pada mesin tersebut.',
+    'Versi ini tidak boleh dikemas kini dari sini. Jalankan /pi-web update dalam pi pada mesin tersebut. Jika pi di sana tidak mengenali perintah itu, jalankan ini dalam terminal di sana dahulu: pi install npm:@ygncode/pi-web@beta',
   'service.updateWhenFinished': 'Kemas kini apabila semuanya selesai',
   'service.updateStopNow': 'Hentikan semuanya dan kemas kini sekarang',
   'service.updateRunning': 'Permulaan semula akan menamatkan apa yang masih berjalan di sana.',
@@ -1181,6 +1181,8 @@ export default {
     'Tetapan pi di sana mengekalkan pi-web pada satu versi. Jalankan /pi-web update dalam pi pada mesin tersebut sekali; selepas itu ia boleh dilakukan dari sini.',
   'service.updateRefused.noService':
     'Tiada perkhidmatan yang menjalankan pi-web di sana, jadi tiada apa-apa yang akan memulakannya semula. Kemas kininya pada mesin tersebut.',
+  'service.updateRefused.installedElsewhere':
+    'pi-web di sana tidak dipasang oleh pi atau oleh laman web ini, jadi halaman ini mahupun /pi-web update tidak boleh mengubahnya. Kemas kini pi-web pada mesin tersebut dengan cara ia dipasang, contohnya dengan menjalankan skrip pemasangan sekali lagi.',
   'service.updateRefused.didNotStart':
     '{version} tidak dapat bermula di sana sebelum ini. Kemas kininya pada mesin tersebut, atau tunggu keluaran seterusnya.',
   'service.updateRefused.tooOften': 'Terlalu banyak percubaan. Tunggu sejam.',
@@ -1298,6 +1300,8 @@ export default {
     'pi-web telah dimulakan semula, tetapi masih menjalankan {current}. Satu lagi salinan pi-web mungkin dipasang di sana.',
   'machines.updateResult.rolled_back':
     '{version} tidak dapat dimulakan, jadi versi sebelumnya telah dikembalikan.',
+  'machines.updateResult.blocked':
+    'Tidak dikemas kini: kemas kini terdahulu di sana belum selesai, atau meninggalkan fail yang perlu diperiksa oleh seseorang. Mulakan semula pi-web di sana, kemudian cuba lagi.',
   'machines.updateResult.interrupted':
     'Kemas kini terganggu kerana pi-web ini berhenti. Semak kemas kini untuk melihat versi di sana.',
   'machines.updateResult.not_started': 'Tidak dikemas kini kerana mesin sebelumnya gagal.',

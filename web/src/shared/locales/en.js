@@ -1139,7 +1139,7 @@ export default {
   'service.updatesAdding':
     'This website can also start updates of pi-web there. The machine gets the newest release itself and checks who built it. An update restarts pi-web, which can end running responses and every open terminal.',
   'service.updateByHand':
-    'This version cannot be updated from here. To update it, run /pi-web update in pi on that machine.',
+    'This version cannot be updated from here. Run /pi-web update in pi on that machine. If pi there does not know that command, run this in a terminal there first: pi install npm:@ygncode/pi-web@beta',
   'service.updateWhenFinished': 'Update when they are finished',
   'service.updateStopNow': 'Stop them and update now',
   'service.updateRunning': 'A restart would end what still runs there.',
@@ -1157,6 +1157,8 @@ export default {
     'pi’s settings there keep pi-web at one version. Run /pi-web update in pi on that machine once; after that it works from here.',
   'service.updateRefused.noService':
     'No service runs pi-web there, so nothing would start it again. Update it on that machine.',
+  'service.updateRefused.installedElsewhere':
+    'pi-web there was not installed by pi or by this website, so neither this page nor /pi-web update can change it. Update it on that machine the way it was installed, for example by running the install script again.',
   'service.updateRefused.didNotStart':
     '{version} did not start there before. Update it on that machine, or wait for the next release.',
   'service.updateRefused.tooOften': 'Too many tries. Wait an hour.',
@@ -1268,6 +1270,8 @@ export default {
     'pi-web restarted, but still runs {current}. Another copy of pi-web may be installed there.',
   'machines.updateResult.rolled_back':
     '{version} did not start, so the version from before is back.',
+  'machines.updateResult.blocked':
+    'Not updated: an earlier update there is not finished, or left files that somebody has to look at. Restart pi-web there, then try again.',
   'machines.updateResult.interrupted':
     'The update was interrupted because this pi-web stopped. Check for updates to see the version there.',
   'machines.updateResult.not_started': 'Not updated, because an earlier machine failed.',

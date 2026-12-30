@@ -1381,6 +1381,7 @@ UPDATE_RESULTS = {
     "`installed` says whether the new version is installed",
     "terminal_opened": "a terminal was opened there meanwhile, so pi-web was not restarted; "
     "`installed` says whether the new version is installed",
+    "blocked": "an earlier update is not finished, or left files that somebody has to look at; `error` names them",
     "install_failed": "the update could not be installed",
     "connection_lost": "the connection was lost; the new version may be installed, but pi-web was not restarted",
     "restart_failed": "installed, but the restart failed",

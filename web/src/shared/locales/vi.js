@@ -1150,7 +1150,7 @@ export default {
   'service.updatesAdding':
     'Trang web này cũng có thể bắt đầu cập nhật pi-web trên máy đó. Máy tự tải bản phát hành mới nhất và kiểm tra ai đã tạo ra bản đó. Việc cập nhật sẽ khởi động lại pi-web, có thể làm kết thúc các phản hồi đang chạy và mọi terminal đang mở.',
   'service.updateByHand':
-    'Không thể cập nhật phiên bản này từ đây. Để cập nhật, hãy chạy /pi-web update trong pi trên máy đó.',
+    'Không thể cập nhật phiên bản này từ đây. Hãy chạy /pi-web update trong pi trên máy đó. Nếu pi trên máy đó không nhận ra lệnh này, trước tiên hãy chạy lệnh sau trong terminal trên máy đó: pi install npm:@ygncode/pi-web@beta',
   'service.updateWhenFinished': 'Cập nhật khi chúng hoàn tất',
   'service.updateStopNow': 'Dừng chúng và cập nhật ngay',
   'service.updateRunning': 'Khởi động lại sẽ làm kết thúc những gì vẫn đang chạy trên máy đó.',
@@ -1169,6 +1169,8 @@ export default {
     'Cài đặt của pi trên máy đó giữ pi-web ở một phiên bản cố định. Hãy chạy /pi-web update trong pi trên máy đó một lần; sau đó bạn có thể cập nhật từ đây.',
   'service.updateRefused.noService':
     'Không có dịch vụ nào chạy pi-web trên máy đó, nên sẽ không có gì khởi động lại pi-web. Hãy cập nhật trên chính máy đó.',
+  'service.updateRefused.installedElsewhere':
+    'pi-web trên máy đó không được cài đặt bằng pi hay bằng trang web này, nên cả trang này lẫn /pi-web update đều không thể thay đổi nó. Hãy cập nhật trên máy đó theo cách đã dùng để cài đặt, ví dụ bằng cách chạy lại script cài đặt.',
   'service.updateRefused.didNotStart':
     'Trước đây {version} đã không khởi động được trên máy đó. Hãy cập nhật trên chính máy đó, hoặc chờ bản phát hành tiếp theo.',
   'service.updateRefused.tooOften': 'Quá nhiều lần thử. Hãy chờ một giờ.',
@@ -1282,6 +1284,8 @@ export default {
     'pi-web đã khởi động lại nhưng vẫn chạy {current}. Có thể ở đó đang cài một bản pi-web khác.',
   'machines.updateResult.rolled_back':
     '{version} không khởi động được, nên phiên bản trước đó đã được khôi phục.',
+  'machines.updateResult.blocked':
+    'Chưa cập nhật: một lần cập nhật trước đó trên máy đó chưa hoàn tất, hoặc đã để lại các tệp cần có người kiểm tra. Hãy khởi động lại pi-web trên máy đó, rồi thử lại.',
   'machines.updateResult.interrupted':
     'Quá trình cập nhật bị gián đoạn vì pi-web này đã dừng. Kiểm tra bản cập nhật để xem phiên bản ở đó.',
   'machines.updateResult.not_started': 'Không cập nhật vì một máy trước đó đã thất bại.',

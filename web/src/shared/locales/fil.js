@@ -1173,7 +1173,7 @@ export default {
   'service.updatesAdding':
     'Maaari ding magsimula ang website na ito ng mga update ng pi-web doon. Ang machine mismo ang kukuha ng pinakabagong release at titingin kung sino ang nag-build nito. Nire-restart ng update ang pi-web, na maaaring tumapos sa mga tumatakbong sagot at sa lahat ng bukas na terminal.',
   'service.updateByHand':
-    'Hindi maa-update ang bersyong ito mula rito. Para i-update ito, patakbuhin ang /pi-web update sa pi sa machine na iyon.',
+    'Hindi maa-update ang bersyong ito mula rito. Patakbuhin ang /pi-web update sa pi sa machine na iyon. Kung hindi kilala ng pi roon ang command na iyon, patakbuhin muna ito sa isang terminal doon: pi install npm:@ygncode/pi-web@beta',
   'service.updateWhenFinished': 'Mag-update kapag tapos na ang mga ito',
   'service.updateStopNow': 'Ihinto ang mga ito at mag-update na ngayon',
   'service.updateRunning': 'Tatapusin ng pag-restart ang mga tumatakbo pa roon.',
@@ -1192,6 +1192,8 @@ export default {
     'Pinapanatili ng mga setting ng pi roon ang pi-web sa iisang bersyon. Patakbuhin nang isang beses ang /pi-web update sa pi sa machine na iyon; pagkatapos noon, gagana na ito mula rito.',
   'service.updateRefused.noService':
     'Walang service na nagpapatakbo ng pi-web doon, kaya walang magsisimula nito ulit. I-update ito sa machine na iyon.',
+  'service.updateRefused.installedElsewhere':
+    'Hindi pi o ang website na ito ang nag-install ng pi-web doon, kaya hindi ito mababago ng page na ito o ng /pi-web update. I-update ito sa machine na iyon sa paraan kung paano ito na-install, halimbawa sa pamamagitan ng muling pagpapatakbo ng install script.',
   'service.updateRefused.didNotStart':
     'Hindi nagsimula roon ang {version} dati. I-update ito sa machine na iyon, o hintayin ang susunod na release.',
   'service.updateRefused.tooOften': 'Napakaraming pagsubok. Maghintay ng isang oras.',
@@ -1306,6 +1308,8 @@ export default {
     'Nag-restart ang pi-web, pero {current} pa rin ang pinapatakbo nito. Maaaring may isa pang kopya ng pi-web na naka-install doon.',
   'machines.updateResult.rolled_back':
     'Hindi nagsimula ang {version}, kaya ibinalik ang dating bersyon.',
+  'machines.updateResult.blocked':
+    'Hindi na-update: may naunang update doon na hindi pa tapos, o nag-iwan ng mga file na kailangang tingnan ng isang tao. I-restart ang pi-web doon, pagkatapos ay subukan ulit.',
   'machines.updateResult.interrupted':
     'Naantala ang update dahil huminto ang pi-web na ito. Tumingin ng mga update para makita ang bersyon doon.',
   'machines.updateResult.not_started': 'Hindi na-update, dahil pumalya ang isang naunang machine.',

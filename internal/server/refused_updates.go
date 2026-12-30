@@ -21,6 +21,10 @@ func RefusedUpdatesPath(agentDir string) string {
 // ErrUpdatePending: the new version is in place, but was not started.
 var ErrUpdatePending = errors.New("the update waits for a restart")
 
+// ErrUpdateBlocked: an earlier update is not finished, or left files that somebody has
+// to look at. Nothing was changed.
+var ErrUpdateBlocked = errors.New("an earlier update is in the way")
+
 // ErrGoingBackFailed: an update failed, and not everything is as it was before.
 var ErrGoingBackFailed = errors.New("going back failed too")
 

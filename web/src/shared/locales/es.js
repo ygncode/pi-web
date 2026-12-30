@@ -1166,7 +1166,7 @@ export default {
   'service.updatesAdding':
     'Este sitio web también puede iniciar actualizaciones de pi-web allí. La máquina obtiene por sí misma la versión más reciente y comprueba quién la generó. Una actualización reinicia pi-web, lo que puede interrumpir las respuestas en curso y cerrar todas las terminales abiertas.',
   'service.updateByHand':
-    'Esta versión no se puede actualizar desde aquí. Para actualizarla, ejecuta /pi-web update en pi en esa máquina.',
+    'Esta versión no se puede actualizar desde aquí. Ejecuta /pi-web update en pi en esa máquina. Si pi no reconoce allí ese comando, ejecuta antes esto en una terminal de esa máquina: pi install npm:@ygncode/pi-web@beta',
   'service.updateWhenFinished': 'Actualizar cuando terminen',
   'service.updateStopNow': 'Detenerlas y actualizar ahora',
   'service.updateRunning': 'Un reinicio interrumpiría lo que aún se está ejecutando allí.',
@@ -1186,6 +1186,8 @@ export default {
     'La configuración de pi en esa máquina mantiene pi-web en una versión fija. Ejecuta /pi-web update en pi en esa máquina una vez; después funcionará desde aquí.',
   'service.updateRefused.noService':
     'Ningún servicio ejecuta pi-web allí, así que nada volvería a iniciarlo. Actualízalo en esa máquina.',
+  'service.updateRefused.installedElsewhere':
+    'pi-web no fue instalado allí por pi ni por este sitio web, así que ni esta página ni /pi-web update pueden modificarlo. Actualízalo en esa máquina del mismo modo en que se instaló, por ejemplo ejecutando de nuevo el script de instalación.',
   'service.updateRefused.didNotStart':
     '{version} no se inició allí anteriormente. Actualízalo en esa máquina o espera a la próxima versión.',
   'service.updateRefused.tooOften': 'Demasiados intentos. Espera una hora.',
@@ -1297,6 +1299,8 @@ export default {
     'pi-web se reinició, pero sigue ejecutando {current}. Puede que haya otra copia de pi-web instalada allí.',
   'machines.updateResult.rolled_back':
     '{version} no se inició, así que se ha restaurado la versión anterior.',
+  'machines.updateResult.blocked':
+    'No actualizado: una actualización anterior no ha terminado allí, o dejó archivos que alguien tiene que revisar. Reinicia pi-web allí e inténtalo de nuevo.',
   'machines.updateResult.interrupted':
     'La actualización se interrumpió porque este pi-web se detuvo. Busca actualizaciones para ver la versión de allí.',
   'machines.updateResult.not_started': 'No actualizado, porque falló una máquina anterior.',

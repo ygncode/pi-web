@@ -103,7 +103,9 @@ describe('before the first update', () => {
     await isLoaded('a');
     await vi.advanceTimersByTimeAsync(60_000);
     expect(requests).toEqual([{ id: 'a', method: 'GET' }]);
-    expect(q('[data-machine-update-by-hand]', 'old').textContent).toContain('/pi-web update');
+    expect(q('[data-machine-update-by-hand]', 'old').textContent).toMatch(
+      /\/pi-web update.*does not know that command.*pi install npm:@ygncode\/pi-web@beta/,
+    );
     expect(q('[data-machine-update-by-hand]', 'off')).toBeNull();
     expect(q('[data-machine-update-by-hand]', 'website-before')).toBeNull();
   });
@@ -118,6 +120,15 @@ describe('before the first update', () => {
     expect(q('[data-machine-update-refused]', 'a').textContent).toContain('keep pi-web at one');
     expect(q('[data-machine-update-refused]', 'b').textContent).toContain('cannot be updated');
     expect(q('[data-machine-update]')).toBeNull();
+  });
+
+  it('does not send people to a command that does not help there', async () => {
+    statuses.a = status({ refused: 'installed_elsewhere' });
+    open();
+    await isLoaded('a');
+    expect(q('[data-machine-update-refused]', 'a').textContent).toMatch(
+      /neither this page nor \/pi-web update.*the way it was installed/,
+    );
   });
 });
 
@@ -213,11 +224,24 @@ describe('one machine', () => {
   it.each([
     ['rolled_back', 'did not start, so the version from before is back'],
     ['not_idle', 'something ran there for 24 hours'],
+    ['blocked', 'an earlier update there is not finished'],
     ['a_new_code', 'cannot be updated from here'],
   ])('says how it ended: %s', async (result, text) => {
     statuses.a = status({ job: done(result) });
     open();
     await waitFor(() => expect(q('[data-machine-update-result]', 'a').textContent).toContain(text));
+  });
+
+  it('shows the new version in the row without a reload', async () => {
+    machines = [machine('a', { version: 'v1.0.0' })];
+    statuses.a = status({ job: job('restarting') });
+    open();
+    await waitFor(() => expect(q('[data-machine-update-result]', 'a')).not.toBeNull());
+    expect(q('.machine-status', 'a').textContent).toContain('v1.0.0');
+    machines = [machine('a', { version: 'v1.1.0' })];
+    statuses.a = updated();
+    await vi.advanceTimersByTimeAsync(3100);
+    await waitFor(() => expect(q('.machine-status', 'a').textContent).toContain('v1.1.0'));
   });
 
   it('gives up on a machine that does not come back', async () => {
