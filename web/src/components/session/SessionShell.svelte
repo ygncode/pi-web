@@ -184,11 +184,11 @@
     // Another session's choice does not count here.
     choosePreview(null);
     refreshPreviews();
-    const show = ({ appPort, path }) => {
+    const show = ({ appPort, path }, { byUser = true } = {}) => {
       showPreview();
-      showApp(appPort, { sessionId, path });
+      showApp(appPort, { sessionId, path, byUser });
     };
-    sessionRuntime.showPreview = show;
+    sessionRuntime.showPreview = (app) => show(app);
     const events = [
       createAppEvents({ event: 'previews', machineId, onEvent: refreshPreviews }),
       createAppEvents({
@@ -196,7 +196,7 @@
         machineId,
         // On a phone it would cover the chat, so there it is only the button.
         onEvent: (shown) => {
-          if (shown?.sessionId === sessionId && !activity.isNarrow) show(shown);
+          if (shown?.sessionId === sessionId && !activity.isNarrow) show(shown, { byUser: false });
         },
       }),
     ];
@@ -207,7 +207,7 @@
     }
     const unwatch = watchAppLinks({
       isOn: () => previewAvailable(machineId),
-      show,
+      show: (app) => show(app),
     });
     return () => {
       previewPanel.sheetOpen = false;

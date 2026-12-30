@@ -94,7 +94,8 @@ closes with the Navigation API, which counts only pi-web's own.
 previews are on; that is asked again before each run. It sends `open` with `show: true`
 to `/api/previews`, and the server tells the pages with a `show-preview` event. A page
 brings the app up only if it shows that session and has room beside the chat. On the
-mobile layout there is only the button.
+mobile layout there is only the button. An app that was taken away for grabbing the
+keyboard stays away until the user brings it back, also with this button.
 
 The button comes after pi's answer, one per app since the user's last message
 (`activity-rows.js`). With the activity view off, it is below the tool call. It shows
