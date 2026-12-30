@@ -187,16 +187,9 @@ func readJSON(path string, into any) error {
 // there is no service manager: the detached helper waits for this process to
 // exit (the fallback timer guarantees that) and then starts the new binary.
 func runRestart() error {
-	var cmd *exec.Cmd
-	switch runtime.GOOS {
-	case "darwin":
-		cmd = exec.Command("sh", "-lc", darwinRestartScript)
-	case "linux":
-		cmd = exec.Command("systemctl", "--user", "restart", "pi-web.service")
-	case "windows":
-		cmd = exec.Command("powershell.exe", "-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command", windowsRestartScript())
-	default:
-		return fmt.Errorf("restart is not supported on %s", runtime.GOOS)
+	cmd, err := restartCommand(runtime.GOOS, os.Getpid())
+	if err != nil {
+		return err
 	}
 	detachSession(cmd)
 	cmd.Stdout = os.Stderr
@@ -208,6 +201,29 @@ func runRestart() error {
 	// instance), exit so the old process doesn't linger holding the port.
 	time.AfterFunc(5*time.Second, func() { os.Exit(0) })
 	return nil
+}
+
+// restartCommand restarts the service that runs pid. When none does it is pi-web's
+// own, unless that runs another pi-web.
+func restartCommand(goos string, pid int) (*exec.Cmd, error) {
+	service, err := serviceOf(goos, pid)
+	if service == "" && len(serviceNames[goos]) > 0 {
+		service = serviceNames[goos][0]
+		ctx, cancel := context.WithTimeout(context.Background(), serviceQueryTimeout)
+		defer cancel()
+		if err == nil && servicePID(ctx, goos, service) != 0 {
+			return nil, fmt.Errorf("%s runs another pi-web; restart this one the way it was started", service)
+		}
+	}
+	switch goos {
+	case "darwin":
+		return exec.Command("sh", "-lc", "label="+service+"\n"+darwinRestartScript), nil
+	case "linux":
+		return exec.Command("systemctl", "--user", "restart", service), nil
+	case "windows":
+		return exec.Command("powershell.exe", "-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command", windowsRestartScript()), nil
+	}
+	return nil, fmt.Errorf("restart is not supported on %s", goos)
 }
 
 // windowsRestartScript builds the PowerShell body of the detached restart
@@ -228,7 +244,8 @@ func windowsRestartScript() string {
 // darwinRestartScript is the same as in the extension's `/pi-web restart`: load
 // the launchd job again and start it. pi-web reads ~/.config/pi-web/env itself
 // (see loadEnvFile), so the script only removes copies that older versions made.
-const darwinRestartScript = `plist="$HOME/Library/LaunchAgents/com.pi-web.plist"
+// $label is the service.
+const darwinRestartScript = `plist="$HOME/Library/LaunchAgents/$label.plist"
 if [ ! -f "$plist" ]; then exit 127; fi
 /usr/libexec/PlistBuddy -c "Delete :EnvironmentVariables:PI_WEB_HEADLESS" "$plist" 2>/dev/null || true
 if grep -q '^PI_WEB_TOKEN=.' "$HOME/.config/pi-web/env" 2>/dev/null; then
@@ -237,4 +254,4 @@ if grep -q '^PI_WEB_TOKEN=.' "$HOME/.config/pi-web/env" 2>/dev/null; then
 fi
 launchctl bootout "gui/$(id -u)" "$plist" 2>/dev/null || launchctl unload "$plist" 2>/dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$plist" 2>/dev/null || launchctl load "$plist"
-launchctl kickstart -k "gui/$(id -u)/com.pi-web" 2>/dev/null || launchctl start com.pi-web`
+launchctl kickstart -k "gui/$(id -u)/$label" 2>/dev/null || launchctl start "$label"`
