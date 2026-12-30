@@ -69,13 +69,13 @@ test("a btw message that arrives after Stop goes back into its box", async ({ pa
   const id = writeIdleSession(sessionsDir, uniqueSessionName(testInfo, "overtakes-btw"), entries);
   const letGo = await holdFirstMessage(page);
   await collapseScratchpad(page);
-  const left = page.waitForRequest((request) => new URL(request.url()).pathname === "/api/chat");
   await page.goto(`/session?id=${encodeURIComponent(id)}`);
   test.skip(await isMobileLayout(page), "the btw window is made for desktop layouts");
   await page.locator("#pi-btw-button").click();
   const box = page.locator("#pi-btw-input");
   const send = page.locator("#pi-btw-send");
   await box.fill("stop this");
+  const left = page.waitForRequest((request) => new URL(request.url()).pathname === "/api/chat");
   await send.click();
   const btwId = new URL((await left).url()).searchParams.get("id")!;
   // Sooner after Send it would count as the second half of a double tap.

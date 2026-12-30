@@ -22,7 +22,7 @@
   import { serializeReloads } from '../../session/live/live-events.js';
   import { answerServiceWorker, isInFront } from '../../session/done-cue.js';
   import {
-    hasStoppedSends,
+    hasUnansweredSends,
     holdBackSends,
     openDraft,
     returnDraft,
@@ -234,7 +234,7 @@
         const isOver =
           data.state === 'error' ||
           (data.state === 'idle' && Date.now() - lastSentAt > IDLE_GRACE_MS);
-        if (!isOver || hasStoppedSends(draftOwner())) return;
+        if (!isOver || hasUnansweredSends(draftOwner())) return;
         // The reply may never have been announced, e.g. while there is no connection.
         if (running) await loadTranscript();
         if (id === sessionId) setRunning(false);
@@ -285,7 +285,7 @@
       .send((signal) => doFetch(url, { method: 'POST', signal }))
       .then(() => {
         lastSentAt = 0;
-        if (!hasStoppedSends(draftOwner())) setRunning(false);
+        if (!hasUnansweredSends(draftOwner())) setRunning(false);
       })
       .catch(() => {})
       .finally(collectStopped);

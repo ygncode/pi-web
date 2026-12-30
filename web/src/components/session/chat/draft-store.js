@@ -75,7 +75,6 @@ function recordOf(owner) {
       earlierSends: null,
       waitingSends: new Set(),
       unansweredSends: new Set(),
-      stoppedSends: new Set(),
       isStored: false,
       storedFiles: [],
       sends: new Set(),
@@ -393,7 +392,6 @@ export async function sendInTurn(owner, request, { staysOnStop = false } = {}) {
   } finally {
     record.waitingSends.delete(holdBack);
     record.unansweredSends.delete(id);
-    record.stoppedSends.delete(id);
     finish();
   }
 }
@@ -412,15 +410,14 @@ async function atMost(ms, promise) {
  * and have no answer: Stop can reach the server before them, which then refuses them.
  */
 export function holdBackSends(owner) {
-  const { waitingSends, unansweredSends, stoppedSends } = recordOf(owner);
+  const { waitingSends, unansweredSends } = recordOf(owner);
   for (const holdBack of waitingSends) holdBack();
-  for (const id of unansweredSends) stoppedSends.add(id);
   return [...unansweredSends];
 }
 
-/** True while nobody knows whether Stop has reached everything sent before it. */
-export function hasStoppedSends(owner) {
-  return recordOf(owner).stoppedSends.size > 0;
+/** While true, a server that says "idle" may only not have the message yet. */
+export function hasUnansweredSends(owner) {
+  return recordOf(owner).unansweredSends.size > 0;
 }
 
 /** For deleted sessions, with their btw chats. */

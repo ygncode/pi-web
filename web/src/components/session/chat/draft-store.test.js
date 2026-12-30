@@ -459,12 +459,11 @@ describe('sends one after the other', () => {
     const sent = answerable();
     const result = store.sendInTurn(owner, sent.request);
     await settle();
-    expect(store.hasStoppedSends(owner)).toBe(false);
+    expect(store.hasUnansweredSends(owner)).toBe(true);
     expect(store.holdBackSends(owner)).toEqual([sent.request.mock.calls[0][0]]);
-    expect(store.hasStoppedSends(owner)).toBe(true);
     sent.answer('answered');
     await result;
-    expect(store.hasStoppedSends(owner)).toBe(false);
+    expect(store.hasUnansweredSends(owner)).toBe(false);
     expect(store.holdBackSends(owner)).toEqual([]);
   });
 });
