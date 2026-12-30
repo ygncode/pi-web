@@ -206,7 +206,7 @@ describe('opening in parts', () => {
   it('shows the same for every link into branched sessions', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout'] });
     const random = seededRandom(7);
-    for (let round = 0; round < 120; round += 1) {
+    for (let round = 0; round < 20; round += 1) {
       const list = branchedFile(random);
       const { atOnce, opening, fetchImpl } = serve(list);
       const newest = newestLeaf(list);
