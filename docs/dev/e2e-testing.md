@@ -435,7 +435,8 @@ tmux session, with answers from pi-ai's faux provider. It never touches
 
 A new push to a pull request cancels its older run. On `main` a running run is finished,
 and of the merges that wait only the newest gets one. A push to `main` that is no merge of a
-pull request, such as the version commit of a release, always gets its own.
+pull request always gets its own. Only the version commit of a release skips its tests when its
+parent has a green full run, see [releasing.md](releasing.md).
 
 **`main` runs every test in all seven setups. A pull request runs:**
 
