@@ -155,7 +155,6 @@ export default {
   'session.toggleTree': 'Alternar árbol de sesión',
   'session.new': 'Nueva',
   'session.newSession': 'Iniciar una nueva sesión',
-  'session.shortcuts': 'Mostrar atajos de teclado',
   'session.toggleScratchpad': 'Alternar bloc de notas',
   'session.actions': 'Acciones de sesión',
   'session.activityView': 'Actividad',
@@ -1181,6 +1180,30 @@ export default {
     'Demasiados códigos de la aplicación incorrectos hoy. Usa un código de recuperación o inténtalo de nuevo mañana.',
   'signIn.second.error.app_unavailable':
     'Los códigos de la aplicación no se pueden comprobar en este momento. Usa un código de recuperación.',
+
+  // ── Workspace ──
+  'workspace.title': 'Espacio de trabajo',
+  'workspace.name': 'Nombre',
+  'workspace.nameHint':
+    'Tus máquinas y tus propios temas pertenecen a este espacio de trabajo. El nombre se muestra en la parte superior del menú de máquinas.',
+  'workspace.personal': 'Personal',
+  'workspace.loadFailed': 'No se pudo cargar el espacio de trabajo: {error}',
+  'workspace.saveFailed': 'No se guardó el nombre: {error}',
+  'workspace.of': '{used} de {max}',
+  'workspace.liveTime': 'Tiempo en directo este mes',
+  'workspace.liveTimeHint':
+    'El tiempo que este sitio web ha estado ocupado con tus máquinas. Cuando se agota, las respuestas se muestran al terminar, no palabra por palabra. Se reinicia el {date}.',
+  'workspace.hours': '{used} de {max} horas',
+  'workspace.record': 'Registro',
+  'workspace.recordHint':
+    'Lo que ha pasado aquí con tus máquinas en los últimos 90 días, como máximo las 100 entradas más recientes.',
+  'workspace.recordEmpty': 'Todavía no hay nada.',
+  'workspace.recordFailed': 'No se pudo cargar el registro: {error}',
+  'workspace.machineAdded': 'Se añadió {name}',
+  'workspace.machineRemoved': 'Se eliminó {name}',
+  'workspace.updateAsked': 'Se solicitó una actualización de {name}',
+  'workspace.lineReplaced':
+    '{name} se ha vuelto a conectar mientras su conexión anterior seguía abierta. Es normal después de perder la red. Si ocurre una y otra vez, puede que su clave se esté usando en otro ordenador: elimina {name} y vuelve a añadirla.',
 
   // ── Account, on the piremotecontrol website ──
   'account.title': 'Cuenta',

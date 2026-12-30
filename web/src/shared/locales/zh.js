@@ -153,7 +153,6 @@ export default {
   'session.toggleTree': '切换会话树',
   'session.new': '新建',
   'session.newSession': '开始新会话',
-  'session.shortcuts': '显示键盘快捷键',
   'session.toggleScratchpad': '切换便笺',
   'session.actions': '会话操作',
   'session.activityView': '活动',
@@ -1099,6 +1098,28 @@ export default {
   'signIn.second.error.second_expired': '此次登录已过期，请使用新的邮箱验证码重新开始。',
   'signIn.second.error.app_limit': '今天输入错误的应用验证码次数过多。请使用恢复码，或明天再试。',
   'signIn.second.error.app_unavailable': '目前无法验证应用验证码，请使用恢复码。',
+
+  // ── Workspace ──
+  'workspace.title': '工作区',
+  'workspace.name': '名称',
+  'workspace.nameHint': '你的机器和自定义主题都属于此工作区。名称会显示在机器菜单顶部。',
+  'workspace.personal': '个人',
+  'workspace.loadFailed': '无法加载工作区:{error}',
+  'workspace.saveFailed': '名称未保存:{error}',
+  'workspace.of': '{used} / {max}',
+  'workspace.liveTime': '本月实时时长',
+  'workspace.liveTimeHint':
+    '本网站与你的机器保持通信的时长。用完后,回答将在完成后一次性显示,而不是逐字显示。将于 {date} 重新开始计算。',
+  'workspace.hours': '{used} / {max} 小时',
+  'workspace.record': '记录',
+  'workspace.recordHint': '过去 90 天内你的机器在此处发生的事件,最多显示最新的 100 条。',
+  'workspace.recordEmpty': '暂无记录。',
+  'workspace.recordFailed': '无法加载记录:{error}',
+  'workspace.machineAdded': '已添加 {name}',
+  'workspace.machineRemoved': '已移除 {name}',
+  'workspace.updateAsked': '已请求更新 {name}',
+  'workspace.lineReplaced':
+    '{name} 在之前的连接尚未关闭时再次建立了连接。网络中断后出现这种情况是正常的。如果反复发生,则它的密钥可能正在另一台计算机上使用:请移除 {name},然后重新添加。',
 
   // ── Account, on the piremotecontrol website ──
   'account.title': '账户',

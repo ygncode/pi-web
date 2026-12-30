@@ -155,7 +155,6 @@ export default {
   'session.toggleTree': 'Toggle session sidebar',
   'session.new': 'New',
   'session.newSession': 'Start a new session',
-  'session.shortcuts': 'Show keyboard shortcuts',
   'session.toggleScratchpad': 'Toggle scratchpad',
   'session.actions': 'Session actions',
   'session.activityView': 'Activity',
@@ -1150,6 +1149,30 @@ export default {
     'Too many wrong app codes today. Use a recovery code, or try again tomorrow.',
   'signIn.second.error.app_unavailable':
     'App codes cannot be checked at the moment. Use a recovery code.',
+
+  // ── Workspace ──
+  'workspace.title': 'Workspace',
+  'workspace.name': 'Name',
+  'workspace.nameHint':
+    'Your machines and your own themes belong to this workspace. A name is shown at the top of the machine menu.',
+  'workspace.personal': 'Personal',
+  'workspace.loadFailed': 'Could not load the workspace: {error}',
+  'workspace.saveFailed': 'The name was not saved: {error}',
+  'workspace.of': '{used} of {max}',
+  'workspace.liveTime': 'Live time this month',
+  'workspace.liveTimeHint':
+    'The time this website was busy with your machines. When it is used up, answers show when they are finished, not word by word. It starts again on {date}.',
+  'workspace.hours': '{used} of {max} hours',
+  'workspace.record': 'Record',
+  'workspace.recordHint':
+    'What happened to your machines here in the last 90 days, at most the newest 100 entries.',
+  'workspace.recordEmpty': 'Nothing yet.',
+  'workspace.recordFailed': 'Could not load the record: {error}',
+  'workspace.machineAdded': '{name} was added',
+  'workspace.machineRemoved': '{name} was removed',
+  'workspace.updateAsked': 'An update of {name} was asked for',
+  'workspace.lineReplaced':
+    '{name} connected again while its earlier connection was still open. That is normal after the network was lost. If it happens again and again, its key may be in use on another computer: remove {name} and add it again.',
 
   // ── Account, on the piremotecontrol website ──
   'account.title': 'Account',

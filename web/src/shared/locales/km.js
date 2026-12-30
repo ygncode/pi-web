@@ -153,7 +153,6 @@ export default {
   'session.toggleTree': 'បិទ/បើកមែកធាងវគ្គ',
   'session.new': 'ថ្មី',
   'session.newSession': 'ចាប់ផ្ដើមវគ្គថ្មី',
-  'session.shortcuts': 'បង្ហាញផ្លូវកាត់ក្ដារចុច',
   'session.toggleScratchpad': 'បិទ/បើកក្រដាសព្រាង',
   'session.actions': 'សកម្មភាពវគ្គ',
   'session.activityView': 'សកម្មភាព',
@@ -1157,6 +1156,30 @@ export default {
     'ថ្ងៃនេះមានលេខកូដកម្មវិធីខុសច្រើនដងពេក។ សូមប្រើលេខកូដសង្គ្រោះ ឬព្យាយាមម្ដងទៀតនៅថ្ងៃស្អែក។',
   'signIn.second.error.app_unavailable':
     'មិនអាចពិនិត្យលេខកូដកម្មវិធីបានទេនៅពេលនេះ។ សូមប្រើលេខកូដសង្គ្រោះ។',
+
+  // ── Workspace ──
+  'workspace.title': 'កន្លែងធ្វើការ',
+  'workspace.name': 'ឈ្មោះ',
+  'workspace.nameHint':
+    'ម៉ាស៊ីនរបស់អ្នក និងរចនាបថផ្ទាល់ខ្លួនរបស់អ្នក ជារបស់កន្លែងធ្វើការនេះ។ ឈ្មោះនឹងបង្ហាញនៅផ្នែកខាងលើនៃម៉ឺនុយម៉ាស៊ីន។',
+  'workspace.personal': 'ផ្ទាល់ខ្លួន',
+  'workspace.loadFailed': 'មិនអាចផ្ទុកកន្លែងធ្វើការបានទេ៖ {error}',
+  'workspace.saveFailed': 'ឈ្មោះមិនត្រូវបានរក្សាទុកទេ៖ {error}',
+  'workspace.of': '{used} នៃ {max}',
+  'workspace.liveTime': 'ពេលវេលាផ្សាយផ្ទាល់ខែនេះ',
+  'workspace.liveTimeHint':
+    'រយៈពេលដែលគេហទំព័រនេះរវល់ជាមួយម៉ាស៊ីនរបស់អ្នក។ នៅពេលប្រើអស់ ចម្លើយនឹងបង្ហាញនៅពេលបញ្ចប់ មិនមែនម្តងមួយពាក្យៗទេ។ វានឹងចាប់ផ្តើមឡើងវិញនៅ {date}។',
+  'workspace.hours': '{used} នៃ {max} ម៉ោង',
+  'workspace.record': 'កំណត់ត្រា',
+  'workspace.recordHint':
+    'អ្វីដែលបានកើតឡើងចំពោះម៉ាស៊ីនរបស់អ្នកនៅទីនេះក្នុងរយៈពេល 90 ថ្ងៃចុងក្រោយ ច្រើនបំផុត 100 ធាតុថ្មីៗបំផុត។',
+  'workspace.recordEmpty': 'មិនទាន់មានអ្វីនៅឡើយទេ។',
+  'workspace.recordFailed': 'មិនអាចផ្ទុកកំណត់ត្រាបានទេ៖ {error}',
+  'workspace.machineAdded': 'បានបន្ថែម {name}',
+  'workspace.machineRemoved': 'បានដក {name} ចេញ',
+  'workspace.updateAsked': 'បានស្នើសុំការធ្វើបច្ចុប្បន្នភាព {name}',
+  'workspace.lineReplaced':
+    '{name} បានភ្ជាប់ម្តងទៀត ខណៈពេលដែលការតភ្ជាប់មុនរបស់វានៅបើកនៅឡើយ។ នេះជារឿងធម្មតាបន្ទាប់ពីដាច់បណ្តាញ។ ប្រសិនបើវាកើតឡើងម្តងហើយម្តងទៀត សោរបស់វាអាចកំពុងត្រូវបានប្រើនៅលើកុំព្យូទ័រផ្សេង៖ សូមដក {name} ចេញ រួចបន្ថែមវាម្តងទៀត។',
 
   // ── Account, on the piremotecontrol website ──
   'account.title': 'គណនី',

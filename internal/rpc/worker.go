@@ -59,7 +59,7 @@ type piRPCWorker struct {
 	wordsFollow    bool
 	commands       []workers.SlashCommand
 	commandsCached bool
-	lastActive     atomic.Int64 // unix nanos; only user-initiated actions update this
+	lastActive     atomic.Int64 // unix nanos, see touch
 	streamSink     StreamEventSink
 	streamPreview  *streamPreviewAccumulator
 	runSink        RunEventSink
@@ -110,6 +110,9 @@ type piRPCWorker struct {
 	bashTimer    *time.Timer
 }
 
+// touch starts the time after which an idle worker is closed. Call it for what the user
+// does, and at the end of a response, compaction or shell command: before the worker
+// reports idle, or it could be closed in between.
 func (w *piRPCWorker) touch() {
 	w.lastActive.Store(time.Now().UnixNano())
 }
@@ -350,6 +353,7 @@ func (w *piRPCWorker) prompt(ctx context.Context, chat chat.Request, isStopped f
 			w.steersSent = w.steersSent[:last]
 		}
 		if !w.runActive && w.status.State == workers.WorkerStateRunning {
+			w.touch()
 			w.status.State = workers.WorkerStateIdle
 		}
 		w.mu.Unlock()
@@ -816,6 +820,7 @@ func (w *piRPCWorker) handleRPCLine(line string) {
 		w.noteUserMessage(line)
 		w.completeStreamPreview()
 	case "agent_settled":
+		w.touch()
 		w.mu.Lock()
 		w.settledRuns++
 		w.runActive = false

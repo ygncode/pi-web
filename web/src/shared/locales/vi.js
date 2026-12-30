@@ -153,7 +153,6 @@ export default {
   'session.toggleTree': 'Bật/tắt cây phiên',
   'session.new': 'Mới',
   'session.newSession': 'Bắt đầu phiên mới',
-  'session.shortcuts': 'Hiển thị phím tắt',
   'session.toggleScratchpad': 'Bật/tắt giấy nháp',
   'session.actions': 'Hành động phiên',
   'session.activityView': 'Hoạt động',
@@ -1162,6 +1161,30 @@ export default {
     'Hôm nay đã nhập sai mã ứng dụng quá nhiều lần. Hãy dùng mã khôi phục hoặc thử lại vào ngày mai.',
   'signIn.second.error.app_unavailable':
     'Hiện không thể kiểm tra mã ứng dụng. Hãy dùng mã khôi phục.',
+
+  // ── Workspace ──
+  'workspace.title': 'Không gian làm việc',
+  'workspace.name': 'Tên',
+  'workspace.nameHint':
+    'Các máy và chủ đề riêng của bạn thuộc về không gian làm việc này. Tên được hiển thị ở đầu menu máy.',
+  'workspace.personal': 'Cá nhân',
+  'workspace.loadFailed': 'Không thể tải không gian làm việc: {error}',
+  'workspace.saveFailed': 'Chưa lưu được tên: {error}',
+  'workspace.of': '{used} / {max}',
+  'workspace.liveTime': 'Thời gian trực tiếp trong tháng này',
+  'workspace.liveTimeHint':
+    'Thời gian trang web này bận làm việc với các máy của bạn. Khi dùng hết, câu trả lời sẽ hiển thị khi đã hoàn tất, thay vì từng từ một. Thời gian được tính lại từ đầu vào {date}.',
+  'workspace.hours': '{used} / {max} giờ',
+  'workspace.record': 'Nhật ký',
+  'workspace.recordHint':
+    'Những gì đã xảy ra với các máy của bạn tại đây trong 90 ngày qua, tối đa 100 mục mới nhất.',
+  'workspace.recordEmpty': 'Chưa có gì.',
+  'workspace.recordFailed': 'Không thể tải nhật ký: {error}',
+  'workspace.machineAdded': 'Đã thêm {name}',
+  'workspace.machineRemoved': 'Đã xóa {name}',
+  'workspace.updateAsked': 'Đã yêu cầu cập nhật {name}',
+  'workspace.lineReplaced':
+    '{name} đã kết nối lại trong khi kết nối trước đó vẫn còn mở. Điều này là bình thường sau khi mất mạng. Nếu việc này lặp đi lặp lại, khóa của máy có thể đang được dùng trên một máy tính khác: hãy xóa {name} rồi thêm lại.',
 
   // ── Account, on the piremotecontrol website ──
   'account.title': 'Tài khoản',

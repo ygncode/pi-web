@@ -153,7 +153,6 @@ export default {
   'session.toggleTree': 'สลับแผนผังเซสชัน',
   'session.new': 'ใหม่',
   'session.newSession': 'เริ่มเซสชันใหม่',
-  'session.shortcuts': 'แสดงทางลัดแป้นพิมพ์',
   'session.toggleScratchpad': 'สลับสมุดทด',
   'session.actions': 'การดำเนินการเซสชัน',
   'session.activityView': 'กิจกรรม',
@@ -1146,6 +1145,30 @@ export default {
   'signIn.second.error.app_limit':
     'วันนี้ป้อนรหัสจากแอปผิดหลายครั้งเกินไป โปรดใช้รหัสกู้คืนหรือลองอีกครั้งในวันพรุ่งนี้',
   'signIn.second.error.app_unavailable': 'ขณะนี้ตรวจสอบรหัสจากแอปไม่ได้ โปรดใช้รหัสกู้คืน',
+
+  // ── Workspace ──
+  'workspace.title': 'เวิร์กสเปซ',
+  'workspace.name': 'ชื่อ',
+  'workspace.nameHint':
+    'เครื่องและธีมของคุณเองอยู่ในเวิร์กสเปซนี้ ชื่อจะแสดงที่ด้านบนของเมนูเครื่อง',
+  'workspace.personal': 'ส่วนตัว',
+  'workspace.loadFailed': 'โหลดเวิร์กสเปซไม่ได้: {error}',
+  'workspace.saveFailed': 'ไม่ได้บันทึกชื่อ: {error}',
+  'workspace.of': '{used} จาก {max}',
+  'workspace.liveTime': 'เวลาใช้งานสดเดือนนี้',
+  'workspace.liveTimeHint':
+    'เวลาที่เว็บไซต์นี้ทำงานกับเครื่องของคุณ เมื่อใช้หมดแล้ว คำตอบจะแสดงเมื่อเสร็จสมบูรณ์ ไม่ใช่ทีละคำ จะเริ่มนับใหม่ในวันที่ {date}',
+  'workspace.hours': '{used} จาก {max} ชั่วโมง',
+  'workspace.record': 'บันทึกเหตุการณ์',
+  'workspace.recordHint':
+    'สิ่งที่เกิดขึ้นกับเครื่องของคุณที่นี่ในช่วง 90 วันที่ผ่านมา แสดงรายการล่าสุดไม่เกิน 100 รายการ',
+  'workspace.recordEmpty': 'ยังไม่มีรายการ',
+  'workspace.recordFailed': 'โหลดบันทึกเหตุการณ์ไม่ได้: {error}',
+  'workspace.machineAdded': 'เพิ่ม {name} แล้ว',
+  'workspace.machineRemoved': 'นำ {name} ออกแล้ว',
+  'workspace.updateAsked': 'มีการขออัปเดต {name}',
+  'workspace.lineReplaced':
+    '{name} เชื่อมต่ออีกครั้งขณะที่การเชื่อมต่อก่อนหน้ายังเปิดอยู่ ซึ่งเป็นเรื่องปกติหลังจากเครือข่ายหลุด หากเกิดขึ้นซ้ำๆ คีย์ของเครื่องนี้อาจถูกใช้อยู่บนคอมพิวเตอร์เครื่องอื่น: ให้นำ {name} ออกแล้วเพิ่มใหม่อีกครั้ง',
 
   // ── Account, on the piremotecontrol website ──
   'account.title': 'บัญชี',

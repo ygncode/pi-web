@@ -153,7 +153,6 @@ export default {
   'session.toggleTree': 'Togol pokok sesi',
   'session.new': 'Baharu',
   'session.newSession': 'Mulakan sesi baharu',
-  'session.shortcuts': 'Tunjukkan pintasan papan kekunci',
   'session.toggleScratchpad': 'Togol papan conteng',
   'session.actions': 'Tindakan sesi',
   'session.activityView': 'Aktiviti',
@@ -1174,6 +1173,30 @@ export default {
     'Terlalu banyak kod aplikasi yang salah hari ini. Gunakan kod pemulihan, atau cuba lagi esok.',
   'signIn.second.error.app_unavailable':
     'Kod aplikasi tidak dapat disemak buat masa ini. Gunakan kod pemulihan.',
+
+  // ── Workspace ──
+  'workspace.title': 'Ruang kerja',
+  'workspace.name': 'Nama',
+  'workspace.nameHint':
+    'Mesin anda dan tema anda sendiri dimiliki oleh ruang kerja ini. Nama dipaparkan di bahagian atas menu mesin.',
+  'workspace.personal': 'Peribadi',
+  'workspace.loadFailed': 'Tidak dapat memuatkan ruang kerja: {error}',
+  'workspace.saveFailed': 'Nama tidak disimpan: {error}',
+  'workspace.of': '{used} daripada {max}',
+  'workspace.liveTime': 'Masa langsung bulan ini',
+  'workspace.liveTimeHint':
+    'Tempoh laman web ini sibuk dengan mesin anda. Apabila masa ini habis digunakan, jawapan dipaparkan setelah selesai, bukan perkataan demi perkataan. Ia bermula semula pada {date}.',
+  'workspace.hours': '{used} daripada {max} jam',
+  'workspace.record': 'Rekod',
+  'workspace.recordHint':
+    'Perkara yang berlaku pada mesin anda di sini dalam 90 hari terakhir, paling banyak 100 entri terbaharu.',
+  'workspace.recordEmpty': 'Belum ada apa-apa.',
+  'workspace.recordFailed': 'Tidak dapat memuatkan rekod: {error}',
+  'workspace.machineAdded': '{name} telah ditambah',
+  'workspace.machineRemoved': '{name} telah dialih keluar',
+  'workspace.updateAsked': 'Kemas kini untuk {name} telah diminta',
+  'workspace.lineReplaced':
+    '{name} bersambung semula semasa sambungannya yang terdahulu masih terbuka. Itu perkara biasa selepas rangkaian terputus. Jika ia berlaku berulang kali, kuncinya mungkin sedang digunakan pada komputer lain: alih keluar {name} dan tambahkannya semula.',
 
   // ── Account, on the piremotecontrol website ──
   'account.title': 'Akaun',

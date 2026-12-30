@@ -153,7 +153,6 @@ export default {
   'session.toggleTree': 'ສະຫຼັບແຜນຜັງເຊດຊັນ',
   'session.new': 'ໃໝ່',
   'session.newSession': 'ເລີ່ມເຊດຊັນໃໝ່',
-  'session.shortcuts': 'ສະແດງທາງລັດແປ້ນພິມ',
   'session.toggleScratchpad': 'ສະຫຼັບກະດານຮ່າງ',
   'session.actions': 'ການກະທຳເຊດຊັນ',
   'session.activityView': 'ກິດຈະກຳ',
@@ -1148,6 +1147,30 @@ export default {
     'ມື້ນີ້ປ້ອນລະຫັດຈາກແອັບຜິດຫຼາຍເທື່ອເກີນໄປ. ໃຊ້ລະຫັດກູ້ຄືນ ຫຼື ລອງໃໝ່ມື້ອື່ນ.',
   'signIn.second.error.app_unavailable':
     'ບໍ່ສາມາດກວດສອບລະຫັດຈາກແອັບໄດ້ໃນຂະນະນີ້. ກະລຸນາໃຊ້ລະຫັດກູ້ຄືນ.',
+
+  // ── Workspace ──
+  'workspace.title': 'ພື້ນທີ່ເຮັດວຽກ',
+  'workspace.name': 'ຊື່',
+  'workspace.nameHint':
+    'ເຄື່ອງຂອງທ່ານ ແລະ ຮູບແບບສີທີ່ທ່ານສ້າງເອງເປັນຂອງພື້ນທີ່ເຮັດວຽກນີ້. ຊື່ຈະສະແດງຢູ່ເທິງສຸດຂອງເມນູເຄື່ອງ.',
+  'workspace.personal': 'ສ່ວນຕົວ',
+  'workspace.loadFailed': 'ບໍ່ສາມາດໂຫຼດພື້ນທີ່ເຮັດວຽກໄດ້: {error}',
+  'workspace.saveFailed': 'ຊື່ບໍ່ໄດ້ຖືກບັນທຶກ: {error}',
+  'workspace.of': '{used} ຈາກ {max}',
+  'workspace.liveTime': 'ເວລາສົດໃນເດືອນນີ້',
+  'workspace.liveTimeHint':
+    'ເວລາທີ່ເວັບໄຊນີ້ເຮັດວຽກກັບເຄື່ອງຂອງທ່ານ. ເມື່ອໃຊ້ໝົດແລ້ວ, ຄຳຕອບຈະສະແດງເມື່ອສຳເລັດແລ້ວ, ບໍ່ແມ່ນສະແດງເທື່ອລະຄຳ. ເວລາຈະເລີ່ມນັບໃໝ່ໃນວັນທີ {date}.',
+  'workspace.hours': '{used} ຈາກ {max} ຊົ່ວໂມງ',
+  'workspace.record': 'ບັນທຶກເຫດການ',
+  'workspace.recordHint':
+    'ສິ່ງທີ່ເກີດຂຶ້ນກັບເຄື່ອງຂອງທ່ານຢູ່ທີ່ນີ້ໃນ 90 ວັນທີ່ຜ່ານມາ, ສະແດງສູງສຸດ 100 ລາຍການຫຼ້າສຸດ.',
+  'workspace.recordEmpty': 'ຍັງບໍ່ມີຫຍັງ.',
+  'workspace.recordFailed': 'ບໍ່ສາມາດໂຫຼດບັນທຶກເຫດການໄດ້: {error}',
+  'workspace.machineAdded': 'ເພີ່ມ {name} ແລ້ວ',
+  'workspace.machineRemoved': 'ລຶບ {name} ອອກແລ້ວ',
+  'workspace.updateAsked': 'ມີການຮ້ອງຂໍໃຫ້ອັບເດດ {name}',
+  'workspace.lineReplaced':
+    '{name} ເຊື່ອມຕໍ່ອີກຄັ້ງໃນຂະນະທີ່ການເຊື່ອມຕໍ່ກ່ອນໜ້ານີ້ຍັງເປີດຢູ່. ນີ້ເປັນເລື່ອງປົກກະຕິຫຼັງຈາກເຄືອຂ່າຍຂາດຫາຍ. ຖ້າເກີດຂຶ້ນຊ້ຳໆ, ກະແຈຂອງມັນອາດຖືກໃຊ້ຢູ່ໃນຄອມພິວເຕີເຄື່ອງອື່ນ: ໃຫ້ລຶບ {name} ອອກ ແລ້ວເພີ່ມໃໝ່ອີກຄັ້ງ.',
 
   // ── Account, on the piremotecontrol website ──
   'account.title': 'ບັນຊີ',

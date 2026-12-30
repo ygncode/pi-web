@@ -154,7 +154,6 @@ export default {
   'session.toggleTree': 'Alihkan pohon sesi',
   'session.new': 'Baru',
   'session.newSession': 'Mulai sesi baru',
-  'session.shortcuts': 'Tampilkan pintasan keyboard',
   'session.toggleScratchpad': 'Alihkan papan coret',
   'session.actions': 'Tindakan sesi',
   'session.activityView': 'Aktivitas',
@@ -1174,6 +1173,30 @@ export default {
     'Terlalu banyak kode aplikasi yang salah hari ini. Gunakan kode pemulihan, atau coba lagi besok.',
   'signIn.second.error.app_unavailable':
     'Kode aplikasi tidak dapat diperiksa saat ini. Gunakan kode pemulihan.',
+
+  // ── Workspace ──
+  'workspace.title': 'Ruang kerja',
+  'workspace.name': 'Nama',
+  'workspace.nameHint':
+    'Mesin dan tema buatan Anda sendiri termasuk dalam ruang kerja ini. Nama ditampilkan di bagian atas menu mesin.',
+  'workspace.personal': 'Pribadi',
+  'workspace.loadFailed': 'Tidak dapat memuat ruang kerja: {error}',
+  'workspace.saveFailed': 'Nama tidak tersimpan: {error}',
+  'workspace.of': '{used} dari {max}',
+  'workspace.liveTime': 'Waktu langsung bulan ini',
+  'workspace.liveTimeHint':
+    'Lamanya situs web ini sibuk dengan mesin Anda. Jika sudah habis, jawaban ditampilkan setelah selesai, bukan kata demi kata. Waktu dihitung ulang dari awal pada {date}.',
+  'workspace.hours': '{used} dari {max} jam',
+  'workspace.record': 'Catatan',
+  'workspace.recordHint':
+    'Apa yang terjadi pada mesin Anda di sini dalam 90 hari terakhir, paling banyak 100 entri terbaru.',
+  'workspace.recordEmpty': 'Belum ada apa-apa.',
+  'workspace.recordFailed': 'Tidak dapat memuat catatan: {error}',
+  'workspace.machineAdded': '{name} ditambahkan',
+  'workspace.machineRemoved': '{name} dihapus',
+  'workspace.updateAsked': 'Pembaruan {name} diminta',
+  'workspace.lineReplaced':
+    '{name} terhubung lagi saat koneksi sebelumnya masih terbuka. Ini normal setelah jaringan terputus. Jika terjadi berulang kali, kuncinya mungkin sedang digunakan di komputer lain: hapus {name} lalu tambahkan lagi.',
 
   // ── Account, on the piremotecontrol website ──
   'account.title': 'Akun',

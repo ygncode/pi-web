@@ -65,6 +65,7 @@ func (w *piRPCWorker) Bash(ctx context.Context, command workers.BashCommand) wor
 
 	res, err := w.runBash(ctx, run)
 
+	w.touch()
 	w.mu.Lock()
 	run.FinishedAt = unixMillis()
 	switch {
@@ -97,7 +98,6 @@ func (w *piRPCWorker) Bash(ctx context.Context, command workers.BashCommand) wor
 		// The entry is this worker's own write.
 		w.markSynced()
 	}
-	w.touch()
 	w.emitBash()
 	return outcome
 }

@@ -154,7 +154,6 @@ export default {
   'session.toggleTree': 'Sitzungsbaum umschalten',
   'session.new': 'Neu',
   'session.newSession': 'Neue Sitzung starten',
-  'session.shortcuts': 'Tastenkürzel anzeigen',
   'session.toggleScratchpad': 'Notizblock umschalten',
   'session.actions': 'Sitzungsaktionen',
   'session.activityView': 'Aktivität',
@@ -1192,6 +1191,30 @@ export default {
     'Heute wurden zu viele falsche App-Codes eingegeben. Verwende einen Wiederherstellungscode oder versuche es morgen erneut.',
   'signIn.second.error.app_unavailable':
     'App-Codes können derzeit nicht geprüft werden. Verwende einen Wiederherstellungscode.',
+
+  // ── Workspace ──
+  'workspace.title': 'Arbeitsbereich',
+  'workspace.name': 'Name',
+  'workspace.nameHint':
+    'Deine Rechner und deine eigenen Themes gehören zu diesem Arbeitsbereich. Ein Name wird oben im Rechnermenü angezeigt.',
+  'workspace.personal': 'Persönlich',
+  'workspace.loadFailed': 'Arbeitsbereich konnte nicht geladen werden: {error}',
+  'workspace.saveFailed': 'Der Name wurde nicht gespeichert: {error}',
+  'workspace.of': '{used} von {max}',
+  'workspace.liveTime': 'Live-Zeit in diesem Monat',
+  'workspace.liveTimeHint':
+    'Die Zeit, in der diese Website mit deinen Rechnern beschäftigt war. Wenn sie aufgebraucht ist, erscheinen Antworten erst, wenn sie fertig sind, nicht Wort für Wort. Am {date} beginnt sie von vorn.',
+  'workspace.hours': '{used} von {max} Stunden',
+  'workspace.record': 'Protokoll',
+  'workspace.recordHint':
+    'Was hier in den letzten 90 Tagen mit deinen Rechnern passiert ist, höchstens die neuesten 100 Einträge.',
+  'workspace.recordEmpty': 'Noch nichts.',
+  'workspace.recordFailed': 'Protokoll konnte nicht geladen werden: {error}',
+  'workspace.machineAdded': '{name} wurde hinzugefügt',
+  'workspace.machineRemoved': '{name} wurde entfernt',
+  'workspace.updateAsked': 'Ein Update von {name} wurde angefordert',
+  'workspace.lineReplaced':
+    '{name} hat sich erneut verbunden, während die frühere Verbindung noch offen war. Das ist normal, nachdem das Netzwerk ausgefallen war. Wenn es immer wieder passiert, wird der Schlüssel möglicherweise auf einem anderen Computer verwendet: Entferne {name} und füge ihn erneut hinzu.',
 
   // ── Account, on the piremotecontrol website ──
   'account.title': 'Konto',
