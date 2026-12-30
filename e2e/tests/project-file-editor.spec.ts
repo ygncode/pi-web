@@ -28,6 +28,7 @@ test("restores a Files draft and confirms each newer disk version before replaci
     await pane.getByRole("button", { name: "trail.txt", exact: true }).click();
     await pane.getByRole("button", { name: "Edit", exact: true }).click();
     await expect(field).toHaveValue("first line\nsecond line\n");
+    await expect(field).toBeInViewport({ ratio: 1 });
     await expect(field).toHaveCSS("font-size", "16px");
     expect((await field.boundingBox())?.height).toBeGreaterThan(128);
     expect((await save.boundingBox())?.height).toBeGreaterThanOrEqual(44);
@@ -113,6 +114,7 @@ test("keeps the line being typed above an on-screen keyboard", async ({ page, se
         return bottom - height >= box.top - 1 && bottom <= Math.min(box.bottom, innerHeight) + 1;
       });
 
+    await expect(field).toBeInViewport({ ratio: 1 });
     const { width, height } = page.viewportSize()!;
     await field.evaluate((el: HTMLTextAreaElement) => {
       el.focus();

@@ -6850,6 +6850,10 @@
       -webkit-app-region: no-drag;
       app-region: no-drag;
     }
+    .pi-sheet-header-extra {
+      flex-shrink: 0;
+      margin-inline-start: auto;
+    }
     .pi-sheet-back {
       display: inline-flex;
       align-items: center;
