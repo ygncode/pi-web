@@ -462,6 +462,64 @@ func TestALateDisconnectKeepsANewerEnrolment(t *testing.T) {
 	}
 }
 
+// replaceAtTheSameTime saves another key of the same length in one step, with the
+// modification time of the first one, as if both had been saved at once.
+func replaceAtTheSameTime(t *testing.T, path string, config Config) {
+	t.Helper()
+	info, err := os.Stat(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	next := filepath.Join(t.TempDir(), "remote.json")
+	if err := SaveConfig(next, config); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chtimes(next, info.ModTime(), info.ModTime()); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Rename(next, path); err != nil {
+		t.Fatal(err)
+	}
+	if after, err := os.Stat(path); err != nil || !after.ModTime().Equal(info.ModTime()) || after.Size() != info.Size() {
+		t.Fatalf("the files can be told apart without their content: %v", err)
+	}
+}
+
+func TestAKeySavedAtTheSameTimeIsAnotherKey(t *testing.T) {
+	for name, tc := range map[string]struct {
+		check      time.Duration
+		disconnect bool
+	}{
+		"it is noticed":                        {20 * time.Millisecond, false},
+		"a late disconnect does not remove it": {time.Minute, true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			setTiming(t, &configCheck, tc.check)
+			w := newWebsite(t)
+			path := startClient(t, w, newFakeMachine(http.NotFoundHandler()))
+			end := w.accept()
+			<-w.auth
+			newer := testConfig(w.server.URL)
+			newer.Key = "prc_abcdefghij012345_" + strings.Repeat("n", 43)
+			replaceAtTheSameTime(t, path, newer)
+			if tc.disconnect {
+				end.conn.Close(closeDisconnected, "disconnected")
+			}
+			select {
+			case got := <-w.auth:
+				if got != "Bearer "+newer.Key {
+					t.Fatal("connected again with the older key")
+				}
+			case <-time.After(5 * time.Second):
+				t.Fatal("no connection with the newer key")
+			}
+			if config, err := LoadConfig(path); err != nil || config != newer {
+				t.Fatalf("the newer key is gone: %v", err)
+			}
+		})
+	}
+}
+
 func TestAKeyThatCannotBeRemovedDoesNotCauseARushOfConnections(t *testing.T) {
 	if runtime.GOOS == "windows" || os.Geteuid() == 0 {
 		t.Skip("needs a directory this user cannot write to")

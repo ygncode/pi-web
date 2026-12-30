@@ -7,6 +7,7 @@
   // imperative layer still owns.
   import { getSessionModel } from '../../session/session-context.js';
   import ActivityLine from './ActivityLine.svelte';
+  import PreviewButton from './PreviewButton.svelte';
   import SessionEntry from './SessionEntry.svelte';
 
   // With an enabled `activity`, thoughts and tool calls show as one line per run.
@@ -33,6 +34,8 @@
           isOpen={activity.openRun === row}
           onToggle={(run) => activity.toggleRun(run)}
         />
+      {:else if row.kind === 'preview'}
+        <PreviewButton appPort={row.appPort} title={row.title} path={row.path} />
       {:else}
         <SessionEntry entry={row.entry} {model} {live} hidesSteps />
       {/if}

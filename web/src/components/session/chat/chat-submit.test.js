@@ -149,6 +149,56 @@ describe('chat submit', () => {
     expect(attachments.restore).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ['right after Send does nothing', false, 0],
+    ['after a click on something else stops', true, 1],
+  ])('a click on Stop %s', async (_, clicksElsewhere, stops) => {
+    const { dom, form, textarea, sendButton, cancelButton } = setupDom();
+    const other = form.appendChild(dom.window.document.createElement('button'));
+    other.type = 'button';
+    const cancelChat = vi.fn(async () => new Response('{"ok":true}', { status: 200 }));
+    setupChatSubmission({
+      windowImpl: dom.window,
+      form,
+      textarea,
+      sendButton,
+      cancelButton,
+      attachments: createAttachments({ message: 'hello' }),
+      chatApi: { sendChat: vi.fn(async () => new Response('{}', { status: 200 })), cancelChat },
+      sessionId: 's1',
+      FormDataImpl: dom.window.FormData,
+      CustomEventImpl: dom.window.CustomEvent,
+    });
+    const click = (button) =>
+      button.dispatchEvent(
+        new dom.window.MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }),
+      );
+    textarea.value = 'hello';
+    click(sendButton);
+    if (clicksElsewhere) click(other);
+    click(cancelButton);
+    expect(cancelChat).toHaveBeenCalledTimes(stops);
+  });
+
+  it('looks into the queue at once when the answer to Stop gets lost', async () => {
+    const { dom, form, textarea, sendButton, cancelButton } = setupDom();
+    const looks = vi.fn();
+    dom.window.addEventListener('pi-queue-event', looks);
+    setupChatSubmission({
+      windowImpl: dom.window,
+      form,
+      textarea,
+      sendButton,
+      cancelButton,
+      attachments: createAttachments(),
+      chatApi: { sendChat: vi.fn(), cancelChat: vi.fn().mockRejectedValue(new Error('lost')) },
+      sessionId: 's1',
+      CustomEventImpl: dom.window.CustomEvent,
+    });
+    cancelButton.click();
+    await vi.waitFor(() => expect(looks).toHaveBeenCalledOnce());
+  });
+
   it('says so when this pi cannot cancel a compaction, and keeps showing it', async () => {
     const { dom, form, textarea, sendButton, cancelButton } = setupDom();
     const cancelChat = vi.fn(() =>

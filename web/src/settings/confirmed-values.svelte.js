@@ -3,8 +3,9 @@ import { onDestroy } from 'svelte';
 /**
  * Form values that count as saved only once `send(key, value)` resolves. A
  * failed save goes back to the last confirmed value. Saves run one at a time,
- * so an older one can never overwrite a newer one. Call it while a component
- * initialises: replies that arrive after it is destroyed are ignored.
+ * so an older one can never overwrite a newer one; what still waits when the page is
+ * closed is sent then. Call it while a component initialises: replies that arrive after
+ * it is destroyed are ignored.
  */
 export function createConfirmedValues(send, { onSaved = () => {} } = {}) {
   let shown = $state.raw({});
@@ -13,7 +14,21 @@ export function createConfirmedValues(send, { onSaved = () => {} } = {}) {
   let queue = Promise.resolve();
   let active = true;
   const latestSave = {};
-  onDestroy(() => (active = false));
+  // Key → the save that waits for the ones before it.
+  const waiting = {};
+  const sendWaiting = () => {
+    for (const [key, value] of Object.entries(waiting)) {
+      delete waiting[key];
+      send(key, value).catch(() => {});
+    }
+  };
+  // Not tied to the component: a save may still wait when it is destroyed.
+  const onPageHide = () => sendWaiting();
+  window.addEventListener('pagehide', onPageHide);
+  onDestroy(() => {
+    active = false;
+    void queue.finally(() => window.removeEventListener('pagehide', onPageHide));
+  });
 
   return {
     get values() {
@@ -31,7 +46,11 @@ export function createConfirmedValues(send, { onSaved = () => {} } = {}) {
       latestSave[key] = id;
       shown = { ...shown, [key]: value };
       error = '';
+      waiting[key] = value;
       queue = queue.then(async () => {
+        // Changed again meanwhile, or sent when the page was closed.
+        if (latestSave[key] !== id || !(key in waiting)) return;
+        delete waiting[key];
         let failure = '';
         try {
           await send(key, value);

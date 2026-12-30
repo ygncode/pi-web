@@ -39,7 +39,12 @@ for ((i = 0; i < ${#args[@]}; i++)); do
     http*) url="${args[i]}" ;;
   esac
 done
-if [[ "$url" == *api.github.com* ]]; then
+if [[ "$url" == *api.github.com*/releases/tags/* ]]; then
+  sum="$(printf '#!/bin/sh\necho %s\n' "${url##*/}" | shasum -a 256 | cut -d' ' -f1)"
+  for asset in linux-amd64 linux-arm64 darwin-amd64 darwin-arm64; do
+    echo "{\"name\": \"pi-web-$asset\", \"digest\": \"sha256:$sum\"},"
+  done
+elif [[ "$url" == *api.github.com* ]]; then
   echo '{"tag_name": "v9.9.9"}'
 elif [[ "$url" == *releases/download* ]]; then
   tag="${url#*/releases/download/}"
@@ -122,12 +127,18 @@ run_macos_case() {
 SHIM
   cat > "$shimdir/curl" <<'SHIM'
 #!/usr/bin/env bash
+program() { printf '#!/bin/sh\necho v1.2.3\n'; }
+if [[ "$*" == *api.github.com* ]]; then
+  echo "{\"name\": \"pi-web-darwin-arm64\", \"digest\": \"sha256:$(program | shasum -a 256 | cut -d' ' -f1)\"}"
+fi
 while [[ $# -gt 0 ]]; do
-  [[ "$1" == "-o" ]] && printf '#!/bin/sh\necho v1.2.3\n' > "$2"
+  [[ "$1" == "-o" ]] && program > "$2"
   shift
 done
 SHIM
-  printf '#!/bin/sh\nexit 0\n' > "$shimdir/launchctl"
+  # A new Mac: launchd knows the service only once it was loaded.
+  printf '#!/bin/sh\ncase "$1" in\n  bootstrap|load) touch "%s" ;;\n  *) [ -f "%s" ] ;;\nesac\n' \
+    "$workdir/loaded" "$workdir/loaded" > "$shimdir/launchctl"
   chmod +x "$shimdir"/*
 
   env -i "HOME=$workdir" "PI_WEB_INSTALL_DIR=$workdir/bin" "PATH=$shimdir:/usr/bin:/bin" \
@@ -135,6 +146,7 @@ SHIM
     bash "$INSTALL_SH" </dev/null > "$workdir/out.log" 2>&1 \
     || fail "[macos] install.sh exited non-zero:"$'\n'"$(cat "$workdir/out.log")"
 
+  [[ -f "$workdir/loaded" ]] || fail "[macos] pi-web was not started"
   grep -q "<string>$workdir/bin/pi-web</string>" "$plist" || fail "[macos] plist does not start the installed binary"
   ! grep -Eq 'made-up|EnvironmentVariables' "$plist" || fail "[macos] plist contains the environment"
   grep -q '^OTHER=made-up-value$' "$workdir/.config/pi-web/env" || fail "[macos] env file lost a variable"
@@ -146,8 +158,8 @@ SHIM
 # launchd forgets a service that was unloaded, so kickstart and start do not
 # help: the installer has to load it again. The stub behaves like that.
 run_macos_update_case() {
-  local failing="$1" bootstrap="$2"
-  local name="macos update, ${failing:-nothing} fails, bootstrap $bootstrap"
+  local failing="$1" loading="$2" seconds="${3:-0}"
+  local name="macos update, ${failing:-nothing} fails, loading $loading, stopping takes $seconds s"
   local workdir shimdir plist
   workdir="$(mktemp -d)"
   shimdir="$workdir/shim"
@@ -155,27 +167,28 @@ run_macos_update_case() {
   mkdir -p "$shimdir" "$workdir/bin" "$workdir/.config/pi-web" "$(dirname "$plist")"
   printf '#!/bin/sh\n[ "$1" = -m ] && echo arm64 || echo Darwin\n' > "$shimdir/uname"
   printf '#!/bin/sh\nexit 0\n' > "$shimdir/pkill"
-  cat > "$shimdir/curl" <<'SHIM'
-#!/usr/bin/env bash
-while [[ $# -gt 0 ]]; do
-  [[ "$1" == "-o" ]] && printf '#!/bin/sh\necho v1.2.3\n' > "$2"
-  shift
-done
-SHIM
+  program_download_shim > "$shimdir/curl"
   cat > "$shimdir/launchctl" <<SHIM
 #!/bin/sh
 state="$workdir/loaded"
 echo "\$*" >> "$workdir/calls.log"
 case "\$1" in
-  unload|bootout) [ -f "\$state" ] && rm "\$state" ;;
-  bootstrap) [ "$bootstrap" = works ] && [ ! -f "\$state" ] && touch "\$state" ;;
-  load) touch "\$state" ;;
+  unload|bootout)
+    [ -f "\$state" ] || exit 1
+    # launchd answers before pi-web has ended. Until then it lists the service,
+    # and does not load it again.
+    [ "$seconds" = never ] && exit 0
+    if [ "$seconds" = 0 ]; then rm "\$state"; else (/bin/sleep "$seconds"; rm "\$state") >/dev/null 2>&1 & fi ;;
+  bootstrap) [ "$loading" = works ] && [ ! -f "\$state" ] && touch "\$state" ;;
+  load) [ "$loading" != fails ] && [ ! -f "\$state" ] && touch "\$state"; exit 0 ;;
   list|kickstart|start|stop) [ -f "\$state" ] ;;
 esac
 SHIM
   if [[ -n "$failing" ]]; then
     printf '#!/bin/sh\ncase "$*" in *%s*) exit 1 ;; esac\nexec /bin/cp "$@"\n' "$failing" > "$shimdir/cp"
   fi
+  # The installer waits half a minute then; the test need not.
+  [[ "$seconds" != never ]] || printf '#!/bin/sh\n' > "$shimdir/sleep"
   chmod +x "$shimdir"/*
   sed "s|/usr/local/bin/pi-web|$workdir/bin/pi-web|g" "$REPO_ROOT/init/com.pi-web.plist" > "$plist"
   cp "$plist" "$workdir/plist.before"
@@ -189,13 +202,28 @@ SHIM
     npm_package_name=@ygncode/pi-web npm_package_version=1.2.3 \
     bash "$INSTALL_SH" </dev/null > "$workdir/out.log" 2>&1 || status=$?
 
+  # What launchd still had to do is done by now.
+  [[ "$seconds" == never ]] || sleep "$seconds"
+
+  if [[ "$loading" == fails || "$seconds" == never ]]; then
+    [[ "$status" -ne 0 ]] || fail "[$name] reported success"
+    grep -q "launchctl load .*com.pi-web.plist" "$workdir/out.log" || fail "[$name] does not say how to start pi-web:"$'\n'"$(cat "$workdir/out.log")"
+    [[ "$seconds" != never || "$("$workdir/bin/pi-web")" == v0.0.0 ]] || fail "[$name] the program was replaced"
+    echo "ok: $name"
+    rm -rf "$workdir"
+    return
+  fi
   if [[ -n "$failing" ]]; then
     [[ "$status" -ne 0 ]] || fail "[$name] a failed step reported success"
   else
     [[ "$status" -eq 0 ]] || fail "[$name] install.sh exited $status:"$'\n'"$(cat "$workdir/out.log")"
     [[ "$("$workdir/bin/pi-web")" == v1.2.3 ]] || fail "[$name] the program was not replaced"
   fi
-  grep -q '^unload' "$workdir/calls.log" || fail "[$name] pi-web was not stopped"
+  if [[ "$failing" == bin/pi-web ]]; then
+    [[ ! -e "$workdir/calls.log" ]] || ! grep -Eq '^(bootout|unload)' "$workdir/calls.log" || fail "[$name] pi-web was stopped for nothing"
+  else
+    grep -Eq '^(bootout|unload)' "$workdir/calls.log" || fail "[$name] pi-web was not stopped"
+  fi
   [[ -f "$workdir/loaded" ]] || fail "[$name] pi-web stays stopped:"$'\n'"$(cat "$workdir/calls.log")"
   cmp -s "$plist" "$workdir/plist.before" || fail "[$name] the plist changed"
   grep -q '^PI_WEB_TOKEN=made-up-token$' "$workdir/.config/pi-web/env" || fail "[$name] the token changed"
@@ -229,13 +257,166 @@ run_failed_download_case() {
   rm -rf "$workdir"
 }
 
+# When the program cannot be written, the old one stays, its service runs, and
+# nobody reads "Done".
+run_failed_copy_case() {
+  local failing="$1" mode="$2" name="$1 fails, $2"
+  local workdir shimdir
+  workdir="$(mktemp -d)"
+  shimdir="$workdir/shim"
+  mkdir -p "$shimdir" "$workdir/bin" "$workdir/.pi/agent"
+  printf '#!/bin/sh\necho v0.0.0\n' > "$workdir/bin/pi-web"
+  echo v0.0.0 > "$workdir/.pi/agent/pi-web-version"
+  program_download_shim > "$shimdir/curl"
+  printf '#!/bin/sh\nexit 0\n' > "$shimdir/pkill"
+  # A service that runs, and that stop and start change.
+  cat > "$shimdir/systemctl" <<SHIM
+#!/bin/sh
+case "\$2" in
+  is-active) [ ! -f "$workdir/stopped" ] ;;
+  stop) touch "$workdir/stopped" ;;
+  start|restart) rm -f "$workdir/stopped" ;;
+esac
+SHIM
+  case "$failing" in
+    # As with a full disk: a part is written, then the command fails.
+    cp) printf '#!/bin/sh\nfor last; do :; done\ncase "$last" in *bin/pi-web|*bin/pi-web.new.*) echo part > "$last"; echo "No space left on device" >&2; exit 1 ;; esac\nexec /bin/cp "$@"\n' > "$shimdir/cp" ;;
+    chmod | mv) printf '#!/bin/sh\nfor last; do :; done\ncase "$last" in *bin/pi-web|*bin/pi-web.new.*) exit 1 ;; esac\nexec /bin/%s "$@"\n' "$failing" > "$shimdir/$failing" ;;
+    sudo) printf '#!/bin/sh\necho "sudo: a password is required" >&2\nexit 1\n' > "$shimdir/sudo" ;;
+  esac
+  /bin/chmod +x "$shimdir"/* "$workdir/bin/pi-web"
+  [[ "$failing" != sudo ]] || /bin/chmod 555 "$workdir/bin"
+
+  local env_vars=("HOME=$workdir" "PI_WEB_INSTALL_DIR=$workdir/bin" "PATH=$shimdir:/usr/bin:/bin"
+    "npm_package_name=@ygncode/pi-web" "npm_package_version=1.2.3")
+  [[ "$mode" != inplace ]] || env_vars+=("PI_WEB_INPLACE_UPDATE=1")
+  if env -i "${env_vars[@]}" bash "$INSTALL_SH" </dev/null > "$workdir/out.log" 2>&1; then
+    fail "[$name] reported success:"$'\n'"$(cat "$workdir/out.log")"
+  fi
+  /bin/chmod 755 "$workdir/bin"
+  grep -q "pi-web v0.0.0 is installed at" "$workdir/out.log" || fail "[$name] does not say what is installed:"$'\n'"$(cat "$workdir/out.log")"
+  ! grep -Eq 'Done!|installed to' "$workdir/out.log" || fail "[$name] says that it is done"
+  [[ "$("$workdir/bin/pi-web")" == v0.0.0 ]] || fail "[$name] the old program is gone"
+  [[ "$(cat "$workdir/.pi/agent/pi-web-version")" == v0.0.0 ]] || fail "[$name] the version file changed"
+  [[ ! -e "$workdir/stopped" ]] || fail "[$name] pi-web stays stopped"
+  [[ "$(ls "$workdir/bin")" == pi-web ]] || fail "[$name] left files behind: $(ls "$workdir/bin")"
+
+  echo "ok: $name"
+  rm -rf "$workdir"
+}
+
+# After the program was replaced a later step can fail too: pi-web runs again, and
+# nobody reads "Done".
+run_failed_later_step_case() {
+  local failing="$1" name="$1 fails after the program was replaced"
+  local workdir shimdir
+  workdir="$(mktemp -d)"
+  shimdir="$workdir/shim"
+  mkdir -p "$shimdir" "$workdir/bin"
+  printf '#!/bin/sh\necho v0.0.0\n' > "$workdir/bin/pi-web"
+  program_download_shim > "$shimdir/curl"
+  printf '#!/bin/sh\nexit 0\n' > "$shimdir/pkill"
+  cat > "$shimdir/systemctl" <<SHIM
+#!/bin/sh
+case "\$2" in
+  is-active) [ ! -f "$workdir/stopped" ] ;;
+  stop) touch "$workdir/stopped" ;;
+  start|restart) [ "$failing" != start ] && rm -f "$workdir/stopped" ;;
+esac
+SHIM
+  chmod +x "$shimdir"/* "$workdir/bin/pi-web"
+  # A file where the folder of the env file belongs.
+  [[ "$failing" != "env file" ]] || touch "$workdir/.config"
+
+  if env -i "HOME=$workdir" "PI_WEB_INSTALL_DIR=$workdir/bin" "PATH=$shimdir:/usr/bin:/bin" \
+    npm_package_name=@ygncode/pi-web npm_package_version=1.2.3 \
+    bash "$INSTALL_SH" </dev/null > "$workdir/out.log" 2>&1; then
+    fail "[$name] reported success:"$'\n'"$(cat "$workdir/out.log")"
+  fi
+  ! grep -q 'Done!' "$workdir/out.log" || fail "[$name] says that it is done"
+  grep -q "pi-web v1.2.3 is installed at" "$workdir/out.log" || fail "[$name] does not say what is installed"
+  if [[ "$failing" == start ]]; then
+    grep -q "Start it with: systemctl --user start pi-web.service" "$workdir/out.log" || fail "[$name] does not say how to start pi-web"
+  else
+    [[ ! -e "$workdir/stopped" ]] || fail "[$name] pi-web stays stopped"
+  fi
+
+  echo "ok: $name"
+  rm -rf "$workdir"
+}
+
+# A curl that delivers a program and its right checksum.
+program_download_shim() {
+  cat <<'SHIM'
+#!/usr/bin/env bash
+program() { printf '#!/bin/sh\necho v1.2.3\n'; }
+if [[ "$*" == *api.github.com* ]]; then
+  for asset in linux-amd64 linux-arm64 darwin-amd64 darwin-arm64; do
+    echo "{\"name\": \"pi-web-$asset\", \"digest\": \"sha256:$(program | shasum -a 256 | cut -d' ' -f1)\"},"
+  done
+fi
+while [[ $# -gt 0 ]]; do
+  [[ "$1" == "-o" ]] && program > "$2"
+  shift
+done
+exit 0
+SHIM
+}
+
+# Everybody on the computer may run the program, whatever the umask of the one
+# who installs it: through sudo it belongs to root.
+run_umask_case() {
+  local mode="$1" name="umask 077, $1"
+  local workdir shimdir file
+  workdir="$(mktemp -d)"
+  shimdir="$workdir/shim"
+  mkdir -p "$shimdir" "$workdir/bin"
+  program_download_shim > "$shimdir/curl"
+  local tool
+  for tool in systemctl launchctl pkill; do printf '#!/bin/sh\nexit 0\n' > "$shimdir/$tool"; done
+  # Only sudo may write into the folder.
+  printf '#!/bin/sh\nchmod 755 "%s"\n"$@"\nstatus=$?\nchmod 555 "%s"\nexit $status\n' "$workdir/bin" "$workdir/bin" > "$shimdir/sudo"
+  if [[ "$mode" == *update* ]]; then printf '#!/bin/sh\necho v0.0.0\n' > "$workdir/bin/pi-web"; chmod 755 "$workdir/bin/pi-web"; fi
+  chmod +x "$shimdir"/*
+  [[ "$mode" != sudo* ]] || chmod 555 "$workdir/bin"
+
+  (umask 077 && env -i "HOME=$workdir" "PI_WEB_INSTALL_DIR=$workdir/bin" "PATH=$shimdir:/usr/bin:/bin" \
+    npm_package_name=@ygncode/pi-web npm_package_version=1.2.3 \
+    bash "$INSTALL_SH" </dev/null > "$workdir/out.log" 2>&1) || fail "[$name] install.sh failed:"$'\n'"$(cat "$workdir/out.log")"
+  chmod 755 "$workdir/bin"
+  [[ "$("$workdir/bin/pi-web")" == v1.2.3 ]] || fail "[$name] the program was not replaced"
+  for file in pi-web pi-web-ctl; do
+    [[ "$(ls -l "$workdir/bin/$file")" == -rwxr-xr-x* ]] || fail "[$name] not everybody can run $file: $(ls -l "$workdir/bin/$file")"
+  done
+
+  echo "ok: $name"
+  rm -rf "$workdir"
+}
+
 run_failed_download_case
+run_umask_case "first install"
+run_umask_case update
+if [[ "$(id -u)" -ne 0 ]]; then
+  run_umask_case "sudo, first install"
+  run_umask_case "sudo, update"
+fi
+run_failed_later_step_case "env file"
+run_failed_later_step_case start
+for command in cp chmod mv; do
+  run_failed_copy_case "$command" normal
+  run_failed_copy_case "$command" inplace
+done
+# Root may write everywhere.
+if [[ "$(id -u)" -ne 0 ]]; then run_failed_copy_case sudo normal; fi
 run_case inplace
 run_case normal
 run_case normal 1.2.3-beta.4
 run_macos_case
 run_macos_update_case "" works
+run_macos_update_case "" "works only with load"
 run_macos_update_case "" fails
+run_macos_update_case "" works 3
+run_macos_update_case "" works never
 run_macos_update_case bin/pi-web works
 run_macos_update_case pi-web-ctl works
 echo "PASS: install.sh"

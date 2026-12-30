@@ -77,6 +77,7 @@ type Deps struct {
 // Server holds runtime state — connected SSE clients and last-seen modtimes
 // per session file. Construct via New; register HTTP routes via Register.
 type Server struct {
+	settingChanges        settingChanges
 	agentDir              string
 	sessionsDir           string
 	clients               []*sseClient
@@ -331,6 +332,7 @@ func initDB(agentDir string) (*sql.DB, error) {
 		{"chat_queue_items table", chatqueue.ItemsTableDDL},
 		{"chat_queue_items index", chatqueue.ItemsSessionIndexDDL},
 		{"chat_queue_images table", chatqueue.ImagesTableDDL},
+		{"chat_queue_stopped table", chatqueue.StoppedTableDDL},
 		{"chat_queue_state table", chatqueue.StateTableDDL},
 	}
 	// One transaction, because every commit waits for the disk. IMMEDIATE, so that

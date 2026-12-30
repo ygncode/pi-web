@@ -7061,6 +7061,8 @@
     .diff-comment-list span { color: var(--text-quiet); font-size: 12px; }
     .diff-comment-list p { margin: 4px 0; white-space: pre-wrap; }
     .diff-comment-list button { margin-left: -8px; font-size: 12px; }
+    .diff-comments-failed { margin: 0 0 8px; color: var(--text-quiet); font-size: 13px; line-height: 1.6; }
+    .diff-pane > .diff-comments-failed { padding: 0 24px; }
     /* On the sheet, when there is no list of files beside it. */
     .diff-kept-comments {
       flex: 1;
@@ -9092,6 +9094,31 @@
     }
     .right-sidebar[data-active-tab="preview"] .right-sidebar-content { padding: 0; }
     .right-sidebar[data-active-tab="preview"] .right-sidebar-footer { display: none; }
+    .preview-button {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      align-self: flex-start;
+      width: fit-content;
+      max-width: 100%;
+      min-height: 36px;
+      padding: 0 12px;
+      font: inherit;
+      color: var(--accent);
+      background: var(--surface-2);
+      border: 1px solid var(--dim);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .preview-button:hover { background: var(--hover); }
+    .preview-button svg, .preview-button-action { flex: none; }
+    .preview-button-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 600;
+      color: var(--text);
+    }
     .preview-panel {
       flex: 1;
       min-height: 0;
@@ -9228,6 +9255,7 @@
     }
     @media (max-width: 900px), (pointer: coarse) {
       .preview-action { min-width: 44px; height: 44px; }
+      .preview-button { min-height: 44px; }
       .preview-choice select, .preview-message .btn-primary, .preview-end { min-height: 44px; }
       .preview-choice select, .preview-port input { font-size: 16px; }
     }

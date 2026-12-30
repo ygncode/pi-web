@@ -12,7 +12,7 @@
     "dev": "vite build --watch"
   },
   "dependencies": {
-    "@pierre/diffs": "^1.2.10",
+    "@pierre/diffs": "1.2.10",
     "@xterm/addon-fit": "0.11.0",
     "@xterm/xterm": "6.0.0",
     "highlight.js": "latest",

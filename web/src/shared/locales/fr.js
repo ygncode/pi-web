@@ -280,8 +280,9 @@ export default {
   'diff.oldVersion': 'avant la modification',
   'diff.draft': 'Brouillon',
   'diff.finishDrafts': "Enregistrez ou annulez d'abord votre brouillon",
+  'diff.commentsFailed': 'Impossible de charger vos commentaires enregistrés.',
   'diff.savedComments': 'Commentaires enregistrés',
-  'diff.strandedComments': "Commentaires sur du code qui n'est plus dans le diff ({count})",
+  'diff.strandedComments': 'Commentaires hors des modifications ({count})',
   'diff.truncated': 'Le diff est trop volumineux pour afficher tous les fichiers modifiés.',
   'diff.explainFile': 'Expliquer le fichier',
   'diff.explainLines': 'Expliquer les lignes marquées',
@@ -299,6 +300,12 @@ export default {
   'diff.explainFailed':
     "Impossible d'obtenir une explication. Vous pouvez réessayer ou changer de modèle dans les Paramètres.",
   'diff.explanationStale': 'Le diff a changé depuis la création de cette explication.',
+  // Between two changes. A click shows these lines.
+  'diff.unchangedLine': '1 ligne inchangée',
+  'diff.unchangedLines': '{count} lignes inchangées',
+  'diff.unfold': 'Afficher ces lignes',
+  'diff.unfoldChanged': 'Ce fichier a été modifié entre-temps. Fermez la fenêtre et rouvrez-la.',
+  'diff.unfoldFailed': 'Les autres lignes de ce fichier ne peuvent pas être affichées.',
   'diff.collapseAll': 'Tout réduire',
   'diff.expandAll': 'Tout développer',
   'diff.collapseFile': 'Réduire le fichier',
@@ -523,6 +530,8 @@ export default {
   'composer.queueSendNow': 'envoyer maintenant',
   'composer.queueExit': 'quitter',
   'composer.queueImageCount': 'Images jointes : {count}',
+  'composer.queuePauseFailed': 'Impossible de mettre la file en pause : {error}',
+  'composer.queueResumeFailed': 'Impossible de reprendre la file : {error}',
   'composer.queueAddFailed': 'Impossible de mettre le message en file : {error}',
   'composer.queueSavedLocally': 'envoi automatique',
   'composer.queueSavedLocallyHint':
@@ -845,6 +854,7 @@ export default {
   'previews.ask': 'Demander à pi de la démarrer',
   'previews.askText': "Démarre l'application sur le port {port}, s'il te plaît.",
   'previews.end': "Fermer l'aperçu",
+  'previews.openPreview': "Ouvrir l'aperçu",
   'previews.grabbing':
     "{name} accaparait sans cesse le clavier, l'application n'est donc plus affichée.",
   'previews.showAgain': 'Afficher de nouveau',

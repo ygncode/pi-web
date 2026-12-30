@@ -484,4 +484,10 @@ before you read a change in duration as a speed-up or a regression.
    `e2e/lib/keyboard.ts` report one to the page the way iOS does, so the real
    handler runs. Setting `--viewport-height` by hand would skip it.
 
+8. WebKit has no graphics card here and draws every pixel on the CPU, 4 to 9 times as
+   many on a Retina screen. A large spec that is not about how something looks can use
+   `...lowDensityInWebKit` (`e2e/lib/density.ts`) in `test.use()`, as `machine-switch.spec.ts`
+   and `drafts.spec.ts` do. Sizes in CSS pixels stay the same. Do not use it for
+   screenshots, images or thin lines.
+
 Keep this doc in sync when specs, fixtures, or the project matrix change.

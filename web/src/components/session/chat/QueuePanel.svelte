@@ -19,6 +19,10 @@
   const visible = $derived(!store.isEmpty);
   const queuedCount = $derived(store.queuedCount);
   const steerCount = $derived(store.steerCount);
+  // Messages that Stop took back never leave by themselves.
+  const onlyStopped = $derived(
+    queuedCount > 0 && store.items.every((item) => item.kind !== 'queued' || item.stopped),
+  );
 
   const statusLabel = $derived(
     store.paused ? t('composer.queuePaused') : t('composer.queueActive'),
@@ -48,7 +52,7 @@
   }
 
   function onPause() {
-    store.setPaused(true);
+    store.actions.pause?.();
   }
 
   function onItemClick(index) {
@@ -182,7 +186,7 @@
       <div class="pi-queue-status">
         <span class="pi-queue-status-label">{statusLabel}</span>
         {#if countLabel}<span class="pi-queue-status-count"> · {countLabel}</span>{/if}
-        {#if store.persistsLocally}
+        {#if store.persistsLocally && !onlyStopped}
           <span
             class="pi-queue-status-saved"
             title={t('composer.queueSavedLocallyHint')}
@@ -202,7 +206,7 @@
           >
             {@html icon(Play, { size: 13 })}<span>{t('composer.resume')}</span>
           </button>
-        {:else}
+        {:else if !onlyStopped}
           <button
             type="button"
             class="pi-queue-toggle"
@@ -250,6 +254,8 @@
           {/if}
           {#if item.kind === 'steer'}
             <span class="pi-queue-item-tag">{t('composer.steerTag')}</span>
+          {:else if item.stopped}
+            <span class="pi-queue-item-tag">{t('command.stopped')}</span>
           {/if}
           {#if item.kind === 'queued'}
             <button

@@ -24,6 +24,7 @@ export class QueueStore {
   actions = {
     sendNow: () => {},
     edit: () => {},
+    pause: () => {},
     resume: () => {},
   };
 
@@ -83,6 +84,8 @@ export class QueueStore {
       text: String(entry.message ?? ''),
       displayText: String(entry.displayText ?? entry.message ?? ''),
       imageCount: Number(entry.imageCount) || 0,
+      // Taken back from pi by Stop. It waits for the user.
+      stopped: !!entry.stopped,
     }));
     this.items = [...queued, ...steers];
     this.paused = !!snapshot?.paused;
@@ -161,16 +164,19 @@ export class QueueStore {
     return item;
   };
 
+  /** Rejects when the server did not take it: the queue then goes on as before, and the
+   *  panel must not say otherwise. */
   setPaused = async (value) => {
     const next = !!value;
     if (this.paused === next) return;
     this.paused = next;
-    if (this.#api) {
-      try {
-        await this.#api.setPaused(next);
-      } catch {
-        /* network failure: SSE refresh will reconcile. */
-      }
+    if (!this.#api) return;
+    try {
+      await this.#api.setPaused(next);
+    } catch (error) {
+      this.paused = !next;
+      await this.refresh(); // it may have arrived although the answer was lost
+      if (this.paused !== next) throw error;
     }
   };
 

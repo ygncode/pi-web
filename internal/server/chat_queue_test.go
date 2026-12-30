@@ -28,6 +28,7 @@ func newQueueTestDB(t *testing.T) *sql.DB {
 		chatqueue.ItemsTableDDL,
 		chatqueue.ItemsSessionIndexDDL,
 		chatqueue.ImagesTableDDL,
+		chatqueue.StoppedTableDDL,
 		chatqueue.StateTableDDL,
 	} {
 		if _, err := db.Exec(stmt); err != nil {

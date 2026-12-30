@@ -177,6 +177,7 @@ func addSessionDataTables(t *testing.T, s *Server) {
 		btwSessionsSchema,
 		chatqueue.ItemsTableDDL,
 		chatqueue.ImagesTableDDL,
+		chatqueue.StoppedTableDDL,
 		chatqueue.StateTableDDL,
 	} {
 		if _, err := s.db.Exec(stmt); err != nil {

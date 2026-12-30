@@ -58,6 +58,13 @@ const ImagesTableDDL = `CREATE TABLE IF NOT EXISTS chat_queue_images (
 	PRIMARY KEY (session_id, position, idx)
 )`
 
+// StoppedTableDDL creates the table that marks the items of HoldStopped.
+const StoppedTableDDL = `CREATE TABLE IF NOT EXISTS chat_queue_stopped (
+	session_id TEXT NOT NULL,
+	position   INTEGER NOT NULL,
+	PRIMARY KEY (session_id, position)
+)`
+
 // StateTableDDL creates the per-session settings table. `next_position` holds
 // the next monotonic position for this session: positions are never reused even
 // after an item is removed, so any client-side identifier stays stable.
@@ -76,6 +83,8 @@ type Item struct {
 	DisplayText string    `json:"displayText"`
 	ImageCount  int       `json:"imageCount"`
 	CreatedAt   time.Time `json:"createdAt"`
+	// Stopped: a stop took it back from pi, see HoldStopped. Only in listings.
+	Stopped bool `json:"stopped,omitempty"`
 	// Images is filled only when an item is taken off the queue (PopHead /
 	// Take); listings carry just ImageCount so image data never rides along.
 	Images []chat.Image `json:"-"`
@@ -118,7 +127,9 @@ func (s *Store) List(sessionID string) (Snapshot, error) {
 	rows, err := s.db.Query(
 		`SELECT q.position, q.message, q.display_text, q.created_at,
 		        (SELECT COUNT(*) FROM chat_queue_images i
-		         WHERE i.session_id = q.session_id AND i.position = q.position)
+		         WHERE i.session_id = q.session_id AND i.position = q.position),
+		        EXISTS (SELECT 1 FROM chat_queue_stopped t
+		                WHERE t.session_id = q.session_id AND t.position = q.position)
 		 FROM chat_queue_items q WHERE q.session_id = ? ORDER BY q.position ASC`,
 		sessionID,
 	)
@@ -130,7 +141,7 @@ func (s *Store) List(sessionID string) (Snapshot, error) {
 	for rows.Next() {
 		var item Item
 		item.SessionID = sessionID
-		if err := rows.Scan(&item.Position, &item.Message, &item.DisplayText, &item.CreatedAt, &item.ImageCount); err != nil {
+		if err := rows.Scan(&item.Position, &item.Message, &item.DisplayText, &item.CreatedAt, &item.ImageCount, &item.Stopped); err != nil {
 			return Snapshot{}, fmt.Errorf("scan item: %w", err)
 		}
 		items = append(items, item)
@@ -178,10 +189,6 @@ func (s *Store) Add(sessionID, message, displayText string, images []chat.Image)
 	if message == "" && len(images) == 0 {
 		return Item{}, ErrEmptyItem
 	}
-	if displayText == "" {
-		displayText = message
-	}
-	now := s.now().UTC()
 	tx, err := s.db.Begin()
 	if err != nil {
 		return Item{}, fmt.Errorf("begin tx: %w", err)
@@ -202,6 +209,21 @@ func (s *Store) Add(sessionID, message, displayText string, images []chat.Image)
 			return Item{}, ErrQueuedImagesTooLarge
 		}
 	}
+	item, err := s.insert(tx, sessionID, message, displayText, images)
+	if err != nil {
+		return Item{}, err
+	}
+	if err := tx.Commit(); err != nil {
+		return Item{}, fmt.Errorf("commit: %w", err)
+	}
+	return item, nil
+}
+
+func (s *Store) insert(tx *sql.Tx, sessionID, message, displayText string, images []chat.Image) (Item, error) {
+	if displayText == "" {
+		displayText = message
+	}
+	now := s.now().UTC()
 	// Take the next position from chat_queue_state.next_position and bump it,
 	// so positions are monotonic per session even across removals — that keeps
 	// position usable as a stable identifier on the client.
@@ -240,9 +262,6 @@ func (s *Store) Add(sessionID, message, displayText string, images []chat.Image)
 		); err != nil {
 			return Item{}, fmt.Errorf("insert image: %w", err)
 		}
-	}
-	if err := tx.Commit(); err != nil {
-		return Item{}, fmt.Errorf("commit: %w", err)
 	}
 	return Item{
 		SessionID:   sessionID,
@@ -285,6 +304,12 @@ func deleteItem(tx *sql.Tx, sessionID string, position int64) error {
 	); err != nil {
 		return fmt.Errorf("delete item: %w", err)
 	}
+	if _, err := tx.Exec(
+		`DELETE FROM chat_queue_stopped WHERE session_id = ? AND position = ?`,
+		sessionID, position,
+	); err != nil {
+		return fmt.Errorf("delete stopped mark: %w", err)
+	}
 	return nil
 }
 
@@ -293,7 +318,9 @@ func deleteItem(tx *sql.Tx, sessionID string, position int64) error {
 // empty — used by the autonomous drainer when the worker is idle.
 func (s *Store) PopHead(sessionID string) (Item, bool, error) {
 	return s.take(sessionID, `SELECT position, message, display_text, created_at
-		 FROM chat_queue_items WHERE session_id = ? ORDER BY position ASC LIMIT 1`, sessionID)
+		 FROM chat_queue_items q WHERE session_id = ? AND NOT EXISTS (SELECT 1 FROM chat_queue_stopped t
+		                 WHERE t.session_id = q.session_id AND t.position = q.position)
+		 ORDER BY position ASC LIMIT 1`, sessionID)
 }
 
 // Take removes and returns one item by position, images included, in one
@@ -384,6 +411,39 @@ func (s *Store) Restore(item Item) error {
 	return tx.Commit()
 }
 
+// HoldStopped keeps messages that a stop took back from pi, in case the browser
+// never gets them. They are marked as stopped and never leave by themselves, because
+// nobody asked to send them again: PopHead skips them. The size limit does not apply:
+// nobody else has them.
+func (s *Store) HoldStopped(sessionID string, requests []chat.Request) ([]Item, error) {
+	if sessionID == "" {
+		return nil, errors.New("sessionID is required")
+	}
+	tx, err := s.db.Begin()
+	if err != nil {
+		return nil, fmt.Errorf("begin tx: %w", err)
+	}
+	defer tx.Rollback()
+	items := make([]Item, 0, len(requests))
+	for _, request := range requests {
+		item, err := s.insert(tx, sessionID, request.Message, request.Message, request.Images)
+		if err != nil {
+			return nil, err
+		}
+		if _, err := tx.Exec(
+			`INSERT INTO chat_queue_stopped (session_id, position) VALUES (?, ?)`, sessionID, item.Position,
+		); err != nil {
+			return nil, fmt.Errorf("mark as stopped: %w", err)
+		}
+		item.Stopped = true
+		items = append(items, item)
+	}
+	if err := tx.Commit(); err != nil {
+		return nil, fmt.Errorf("commit: %w", err)
+	}
+	return items, nil
+}
+
 // SetPaused writes the per-session paused flag. paused=false with no items
 // effectively clears any saved state, but we keep the row anyway for simplicity.
 func (s *Store) SetPaused(sessionID string, paused bool) error {
@@ -413,7 +473,8 @@ func (s *Store) SessionsWithItems() ([]string, error) {
 		`SELECT DISTINCT q.session_id
 		 FROM chat_queue_items q
 		 LEFT JOIN chat_queue_state st ON st.session_id = q.session_id
-		 WHERE COALESCE(st.paused, 0) = 0`,
+		 WHERE COALESCE(st.paused, 0) = 0 AND NOT EXISTS (SELECT 1 FROM chat_queue_stopped t
+		                 WHERE t.session_id = q.session_id AND t.position = q.position)`,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("query sessions: %w", err)
@@ -445,6 +506,9 @@ func (s *Store) Clear(sessionID string) error {
 	}
 	if _, err := tx.Exec(`DELETE FROM chat_queue_items WHERE session_id = ?`, sessionID); err != nil {
 		return fmt.Errorf("clear items: %w", err)
+	}
+	if _, err := tx.Exec(`DELETE FROM chat_queue_stopped WHERE session_id = ?`, sessionID); err != nil {
+		return fmt.Errorf("clear stopped marks: %w", err)
 	}
 	if _, err := tx.Exec(`DELETE FROM chat_queue_state WHERE session_id = ?`, sessionID); err != nil {
 		return fmt.Errorf("clear state: %w", err)

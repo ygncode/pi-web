@@ -1,4 +1,5 @@
 import { apiUrl } from './machine.js';
+import { nextSettingsChange } from './settings-change.js';
 import { pageMachineId } from './view-machine.svelte.js';
 import { machineStorageKey } from './storage.js';
 
@@ -66,6 +67,7 @@ const MACHINE_SETTING_KEYS = new Set([
   'pi-web:v1:show-btw-in-index',
 ]);
 const SETTINGS_URL = '/api/settings';
+const RETRY_DELAYS_MS = [1000, 4000];
 
 export function settingsForOwner(settings, owner = 'all') {
   if (!settings || typeof settings !== 'object' || Array.isArray(settings)) return null;
@@ -107,6 +109,8 @@ function settingsUrl(key, machineId) {
 // unit tests (which exercise the pure setters with a fake storage) free of
 // network calls.
 let syncFetch = null;
+// The number of this page's last change, per URL and key.
+const lastChanges = new Map();
 
 export function configureSettingsSync({ fetchImpl } = {}) {
   syncFetch = fetchImpl || (typeof fetch !== 'undefined' ? fetch : null);
@@ -124,21 +128,41 @@ function defaultStorage() {
   }
 }
 
-function postSettings(url, settings) {
+function postSettings(url, body, options) {
   return syncFetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify({ settings }),
+    body: JSON.stringify(body),
+    ...options,
   });
 }
 
-function postSettingsInBackground(url, settings) {
+// localStorage already holds the values. A save that fails is sent again, or an older one
+// that did arrive would stay. The server takes a repeat only in place of such an older one
+// of this page, never over what somebody else saved meanwhile.
+async function postSettingsInBackground(url, settings) {
   if (!syncFetch) return;
-  try {
-    const p = postSettings(url, settings);
-    if (p && typeof p.catch === 'function') p.catch(() => {});
-  } catch {
-    // best-effort; localStorage already holds the value
+  const change = nextSettingsChange();
+  const nameOf = (key) => `${url} ${key}`;
+  for (const key of Object.keys(settings)) lastChanges.set(nameOf(key), change.number);
+  let body = { settings, change };
+  for (const delay of [...RETRY_DELAYS_MS, null]) {
+    try {
+      // Also arrives when the page is closed meanwhile.
+      const response = await postSettings(url, body, { keepalive: true });
+      // Read to its end: Chrome may otherwise never count the request as finished.
+      await response?.text?.();
+      if (!(response?.status >= 500)) return;
+    } catch {
+      // No answer.
+    }
+    if (delay === null) return;
+    await new Promise((resolve) => setTimeout(resolve, delay));
+    settings = Object.fromEntries(
+      Object.entries(settings).filter(([key]) => lastChanges.get(nameOf(key)) === change.number),
+    );
+    if (!syncFetch || !Object.keys(settings).length) return;
+    body = { repeat: { settings, change } };
   }
 }
 
@@ -164,7 +188,10 @@ export async function writeSettingAsync(
 ) {
   const str = String(value);
   if (syncFetch && SERVER_SETTING_KEYS.includes(key)) {
-    const resp = await postSettings(settingsUrl(key, machineId), { [key]: str });
+    const resp = await postSettings(settingsUrl(key, machineId), {
+      settings: { [key]: str },
+      change: nextSettingsChange(),
+    });
     if (!resp?.ok) throw new Error(`saving ${key} failed: HTTP ${resp?.status}`);
     const data = await resp.json();
     if (data?.settings?.[key] !== str) throw new Error(`saving ${key} failed: not persisted`);
@@ -197,7 +224,7 @@ export function writeSettings(
       byUrl.get(url)[key] = str;
     }
   }
-  for (const [url, settings] of byUrl) postSettingsInBackground(url, settings);
+  for (const [url, settings] of byUrl) void postSettingsInBackground(url, settings);
 }
 
 export function applySettingsFromServer(
