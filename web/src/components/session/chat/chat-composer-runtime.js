@@ -371,6 +371,7 @@ export function runChatComposer({
       setCommands: (commands) => sessionRuntime.commands?.apply(commands),
       setStartError: toolbar.setStartError,
       setSendError: toolbar.setSendError,
+      setJobLeft: toolbar.setJobLeft,
       getWorkerModelUpdate: () => onWorkerModelUpdate,
       setIntervalImpl: setInterval,
       clearIntervalImpl,

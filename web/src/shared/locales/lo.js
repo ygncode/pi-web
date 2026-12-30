@@ -601,6 +601,8 @@ export default {
   'composer.compactingStatus': 'ກຳລັງຫຍໍ້',
   'composer.scheduleStartError': 'ການເຮັດວຽກຕາມຕາຕະລາງເວລານີ້ບໍ່ໄດ້ເລີ່ມ: {error}',
   'composer.sendError': 'pi ບໍ່ໄດ້ຮັບຂໍ້ຄວາມຫຼ້າສຸດ: {error}',
+  'composer.jobLeft':
+    'pi ຖືກປິດຫຼັງຈາກບໍ່ມີການເຮັດວຽກເປັນເວລາ 2 ຊົ່ວໂມງ, ໃນຂະນະທີ່ວຽກພື້ນຫຼັງຍັງເຮັດວຽກຢູ່. ວຽກນັ້ນອາດຈະດຳເນີນຕໍ່ໄປ, ແຕ່ມັນບໍ່ສາມາດປຸກ pi ໄດ້ອີກແລ້ວ. ສົ່ງຂໍ້ຄວາມເພື່ອເລີ່ມ pi ອີກຄັ້ງ.',
   'composer.compactStarted': 'ກຳລັງຫຍໍ້ບໍລິບົດ…',
   'composer.compactDone': 'ຫຍໍ້ບໍລິບົດແລ້ວ',
   'composer.compactDoneWithSizes': 'ຫຍໍ້ບໍລິບົດແລ້ວ: {before} → ~{after} ໂທເຄັນ',

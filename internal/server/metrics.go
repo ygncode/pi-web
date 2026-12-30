@@ -173,7 +173,7 @@ func (s *Server) handleMetrics(w http.ResponseWriter, r *http.Request) {
 			Model:     sn.Model,
 			UptimeS:   sn.UptimeS,
 			IdleForS:  sn.IdleForS,
-			Zombie:    sn.State == workers.WorkerStateIdle && sn.IdleForS > workers.DefaultIdleTTL.Seconds(),
+			Zombie:    sn.State == workers.WorkerStateIdle && sn.IdleForS > workers.DefaultIdleTTL.Seconds() && !sn.KeptForJob,
 		}
 		if sn.PID > 0 {
 			if smp, err := sampler.Sample(sn.PID); err == nil {

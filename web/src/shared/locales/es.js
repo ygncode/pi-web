@@ -616,6 +616,8 @@ export default {
   'composer.compactingStatus': 'compactando',
   'composer.scheduleStartError': 'Esta ejecución programada no se inició: {error}',
   'composer.sendError': 'pi no recibió el último mensaje: {error}',
+  'composer.jobLeft':
+    'pi se cerró tras 2 horas sin trabajo, mientras un trabajo en segundo plano seguía en ejecución. Es posible que ese trabajo continúe, pero ya no puede despertar a pi. Envía un mensaje para volver a iniciar pi.',
   'composer.compactStarted': 'Compactando contexto…',
   'composer.compactDone': 'Contexto compactado',
   'composer.compactDoneWithSizes': 'Contexto compactado: {before} → ~{after} tokens',

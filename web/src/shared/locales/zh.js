@@ -590,6 +590,8 @@ export default {
   'composer.compactingStatus': '压缩中',
   'composer.scheduleStartError': '此次计划运行未能启动：{error}',
   'composer.sendError': 'pi 未接收上一条消息：{error}',
+  'composer.jobLeft':
+    'pi 在 2 小时没有工作后已关闭，当时仍有一个后台任务在运行。该任务可能会继续运行，但已无法再唤醒 pi。发送一条消息即可重新启动 pi。',
   'composer.compactStarted': '正在压缩上下文…',
   'composer.compactDone': '上下文已压缩',
   'composer.compactDoneWithSizes': '上下文已压缩：{before} → 约 {after} 个令牌',

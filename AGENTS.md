@@ -43,7 +43,7 @@ make e2e    # Playwright E2E; needs `make e2e-setup` once. Not in test/check
 
 1. **The live app is one Svelte SPA** served via `internal/ui/embedded/app.html` (`spa_page.go`). There is no static export.
 2. **Existing session files are append-only for `session_info`** (browser rename + auto-titling). Conversation entries come from the `pi --mode rpc` worker, not pi-web.
-3. **One worker per session.** Reused; crashed = evicted + replaced; reaped after 10 min idle, counted from the end of its last run.
+3. **One worker per session.** Reused; crashed = evicted + replaced; reaped after 10 min idle, counted from the end of its last run (2 h while a background job runs that is to wake pi).
 4. **Icons:** Lucide only, via `web/src/shared/icons.js` — no hand-drawn SVG or unicode glyphs.
 5. **i18n:** user-facing strings go through `t()` from `web/src/shared/i18n.js`. Edit **only** `web/src/shared/locales/en.js` — it is the source of truth; add/change keys there. Never hand-write the other locale files (`de.js`, `es.js`, …); they are machine-drafted by translating `en.js` via `pi`, the same English-source-only approach as the localized docs (see [Localized docs](#localized-docs)). After adding or changing `en.js` keys, run `python3 scripts/sync_locales.py` (add `--retranslate KEY...` for changed English; `--check` reports drift; exits 2 and lists keys if any translation stays unresolved). Session content is never translated.
 6. **Default port `31415`.** State: `~/.pi/agent/pi-web/pi-web-state.json`. SSE topics: `__all__` for index-wide, session ID per-session.

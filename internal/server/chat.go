@@ -468,6 +468,7 @@ func (s *Server) handleWorkerStatus(w http.ResponseWriter, r *http.Request) {
 	status.Bash = workerStatus.Bash
 	status.LastBashID = workerStatus.LastBashID
 	status.SendError = workerStatus.SendError
+	status.JobLeft = workerStatus.JobLeft
 	status.BashOnly = workerStatus.BashOnly && !status.External
 	writeJSON(w, 0, status)
 }
