@@ -178,7 +178,8 @@ kills the server and removes the temp dir.
 Each run has one folder in the system's temp folder, `pi-web-e2e-run-<pid>-…`
 (`e2e/lib/run-folder.ts`). `TMPDIR` points there, so use `tmpdir()` in specs and never
 write `/tmp`: what tests, browsers and the stub leave there goes when the run ends, also
-after a failure or Ctrl-C. A killed run cannot do that; the next run removes its folder.
+after a failure or Ctrl-C. A killed or terminated run cannot do that; the next run removes
+its folder.
 
 ### Killing the browser
 
