@@ -1261,6 +1261,8 @@ export default {
   'machines.updateResult.no_return': 'pi-web no volvió tras el reinicio. Inícialo en esa máquina.',
   'machines.updateResult.old_version':
     'pi-web se reinició, pero sigue ejecutando {current}. Puede que haya otra copia de pi-web instalada allí.',
+  'machines.updateResult.rolled_back':
+    '{version} no se inició, así que se ha restaurado la versión anterior.',
   'machines.updateResult.interrupted':
     'La actualización se interrumpió porque este pi-web se detuvo. Busca actualizaciones para ver la versión de allí.',
   'machines.updateResult.not_started': 'No actualizado, porque falló una máquina anterior.',

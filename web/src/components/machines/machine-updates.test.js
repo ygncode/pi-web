@@ -329,6 +329,7 @@ describe('results after a reload', () => {
       'could not be installed.\nnpm: no space',
     ],
     [{ result: 'no_return' }, 'did not come back'],
+    [{ result: 'rolled_back', version: 'v0.0.1-beta.44' }, 'v0.0.1-beta.99 did not start'],
     [{ result: 'old_version', version: 'v0.0.1-beta.44' }, 'still runs v0.0.1-beta.44'],
     [{ result: 'sessions_running' }, 'Not updated: a session started'],
     [{ result: 'sessions_running', installed: true }, 'v0.0.1-beta.99 is installed, but'],

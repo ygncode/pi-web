@@ -150,6 +150,7 @@ For each machine, with this pi-web always last:
 | `sessions_running`, `terminal_opened` | See step 2 and 4; `installed` tells them apart | No |
 | `install_failed`, `connection_lost`, `restart_failed` | It still runs the old version; `error` has its message | No |
 | `not_restarted`, `no_return`, `old_version` | The restart did not lead to the new version | No |
+| `rolled_back` | Only for the hub itself: the new version did not start, and the one from before is back. See [Watched updates](../sequence-flows/server-startup.md#watched-updates) | |
 | `interrupted` | The hub stopped during this machine's update | No |
 | `not_started` | An earlier machine failed | |
 

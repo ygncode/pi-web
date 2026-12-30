@@ -5,6 +5,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/base64"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
@@ -39,14 +40,17 @@ const (
 
 type preparedUpdate struct {
 	version string
+	from    string // the version that is installed
 	program string // the installed program, which is replaced
 	npmRoot string // where pi has its packages
 	// dir holds everything below. It is in npmRoot, because folders can be
 	// exchanged only on one file system. Neither pi nor npm looks into it.
 	dir    string
 	before installedPackage
-	// checked is what the checked package folder holds, see treeSum.
-	checked string
+	record exchangeRecord
+	// claim is held from begin on, see claimFolder.
+	claim    *os.File
+	settings []byte
 	// atStep is for tests, which make a step fail or change something there.
 	atStep func(step string) error
 }
@@ -95,6 +99,18 @@ func installChecked(ctx context.Context, program string) error {
 		return err
 	}
 	return update.exchange()
+}
+
+// exchange puts the prepared update in place, or everything back as it was.
+func (u *preparedUpdate) exchange() error {
+	if err := u.begin(); err != nil {
+		return err
+	}
+	defer u.release()
+	if err := u.commit(); err != nil {
+		return err
+	}
+	return u.record.finish(u.dir)
 }
 
 // prepareUpdate downloads and checks the newest release. It returns nil when that
@@ -157,6 +173,7 @@ func prepareUpdate(ctx context.Context, program string) (update *preparedUpdate,
 	}
 	u.version = "v" + version
 	installed := programVersion(ctx, program)
+	u.from = installed
 	if updater.Newer(installed, u.version) {
 		return nil, fmt.Errorf("npm offers %s, which is older than %s", u.version, installed)
 	}
@@ -242,233 +259,14 @@ func canExchange(folder string) error {
 	if err := errors.Join(os.Mkdir(a, 0o700), os.Mkdir(b, 0o700)); err != nil {
 		return err
 	}
+	inode := inodeOf(a)
 	if err := exchangePaths(a, b); err != nil {
 		return fmt.Errorf("the file system of %s cannot exchange two files in one step (%w); update with /pi-web update in pi", folder, err)
 	}
-	return nil
-}
-
-// exchange puts the prepared update in place, or everything back as it was. pi
-// reads its settings and packages at any time, so pi's package is never missing,
-// and npm does not run in pi's folder: the checked folder itself is put there.
-func (u *preparedUpdate) exchange() (err error) {
-	recovery := strings.Replace(u.dir, preparingPrefix, recoveryPrefix, 1)
-	if err := os.Rename(u.dir, recovery); err != nil {
-		return err
-	}
-	u.dir = recovery
-	goneBack := true
-	defer func() {
-		if goneBack {
-			_ = os.RemoveAll(recovery)
-		}
-	}()
-
-	// Everything slow comes before pi's settings are locked, because pi waits only
-	// 200 ms for them. A full disk or a folder without write access is noticed here.
-	staged, err := copyBeside(u.newProgram(), u.program, 0o755)
-	if err != nil {
-		return err
-	}
-	newProgram, err := os.Lstat(staged)
-	if err != nil {
-		return errors.Join(err, os.Remove(staged))
-	}
-	defer func() {
-		// The commit swaps this path with the program. If going back failed, the old
-		// program is here, and it can be a link, which the recovery folder has not.
-		if there, statErr := os.Lstat(staged); !goneBack && statErr == nil && !os.SameFile(there, newProgram) {
-			err = fmt.Errorf("%w. The program from before is %s", err, staged)
-			return
-		}
-		_ = os.Remove(staged)
-	}()
-	// Else the file system may do it at the rename, which then takes seconds.
-	if err := syncFile(staged); err != nil {
-		return err
-	}
-	if err := copyFile(u.program, u.oldProgram(), 0o755); err != nil {
-		return err
-	}
-	ignore := filepath.Join(u.npmRoot, ".gitignore")
-	if _, err := os.Lstat(ignore); errors.Is(err, fs.ErrNotExist) {
-		if err := os.WriteFile(ignore, []byte("*\n!.gitignore\n"), 0o644); err != nil {
-			return err
-		}
-	}
-	if u.checked, err = treeSum(packageFolder(u.staged())); err != nil {
-		return err
-	}
-	if goneBack, err = u.commit(staged); err != nil {
-		// The new package was in place for a moment. If somebody wrote into it, that
-		// is the only copy.
-		if sum, sumErr := treeSum(packageFolder(u.staged())); goneBack && (sumErr != nil || sum != u.checked) {
-			goneBack = false
-			err = fmt.Errorf("%w. Everything is as before, but something wrote into the new package meanwhile; it is kept in %s", err, u.dir)
-		}
-		return err
-	}
-
-	// Both are for people and scripts; the update is right without them.
-	if ctl := filepath.Join(filepath.Dir(u.newProgram()), "pi-web-ctl"); fileExists(ctl) {
-		if err := replaceFile(ctl, filepath.Join(filepath.Dir(u.program), "pi-web-ctl"), 0o755); err != nil {
-			fmt.Fprintf(os.Stderr, "update: pi-web-ctl: %v\n", err)
-		}
-	}
-	if home, err := os.UserHomeDir(); err == nil {
-		if err := os.WriteFile(filepath.Join(home, ".pi", "agent", "pi-web-version"), []byte(u.version+"\n"), 0o644); err != nil {
-			fmt.Fprintf(os.Stderr, "update: %v\n", err)
-		}
+	if inode == 0 || inodeOf(b) != inode {
+		return fmt.Errorf("the file system of %s does not keep the numbers of its files; update with /pi-web update in pi", folder)
 	}
 	return nil
-}
-
-func (u *preparedUpdate) oldProgram() string { return filepath.Join(u.dir, "program") }
-
-// commit is the exchange itself, while pi's settings are locked: pi never sees
-// the new package with the entry of the old one, or the other way round. If it
-// fails, goneBack tells whether everything is as it was.
-func (u *preparedUpdate) commit(staged string) (goneBack bool, err error) {
-	settingsPath := piSettingsPath()
-	unlock, err := server.LockPiSettings(settingsPath)
-	if err != nil {
-		return true, err
-	}
-	defer unlock()
-	goneBack = true
-	var undo []func() error
-	defer func() {
-		if err != nil {
-			// Each by itself: one that fails must not keep the others from it.
-			var failed []error
-			for _, step := range slices.Backward(undo) {
-				failed = append(failed, step())
-			}
-			if undoErr := errors.Join(failed...); undoErr != nil {
-				err = fmt.Errorf("%w. Going back failed too: %v. What was installed before is kept in %s", err, undoErr, u.dir)
-				goneBack = false
-			}
-		}
-	}()
-	step := func(name string) error {
-		if u.atStep == nil {
-			return nil
-		}
-		return u.atStep(name)
-	}
-
-	if err := step("begin"); err != nil {
-		return true, err
-	}
-	now, err := u.installed()
-	if err != nil {
-		return true, err
-	}
-	if !now.equal(u.before) {
-		return true, errors.New("pi's packages were changed during the update; try again")
-	}
-	settings, err := readIfThere(settingsPath)
-	if err != nil {
-		return true, err
-	}
-	newSettings, err := server.WithPiPackage(settings, provenance.Package, installPackage)
-	if err != nil {
-		return true, err
-	}
-	plan, err := os.ReadFile(filepath.Join(u.staged(), "package-lock.json"))
-	if err != nil {
-		return true, err
-	}
-	manifest, lock := now.manifest, now.lock
-	if manifest == nil {
-		// As pi and npm make them for the first package.
-		manifest = []byte(`{"name":"pi-extensions","private":true}`)
-		if lock == nil {
-			lock = []byte(`{"name":"pi-extensions","lockfileVersion":3,"requires":true,"packages":{"":{"name":"pi-extensions"}}}`)
-		}
-	}
-	newManifest, newLock, err := server.WithNpmPackage(manifest, lock, plan, provenance.Package)
-	if err != nil {
-		return true, err
-	}
-	for name, content := range map[string][]byte{"settings.json": settings, "package.json": now.manifest, "package-lock.json": now.lock} {
-		if content != nil {
-			if err := os.WriteFile(filepath.Join(u.dir, name), content, 0o600); err != nil {
-				return true, err
-			}
-		}
-	}
-
-	live, checkedFolder := packageFolder(u.npmRoot), packageFolder(u.staged())
-	move := exchangePaths
-	if now.folder == nil {
-		// Fails if there is one by now.
-		move = os.Rename
-		if err := os.MkdirAll(filepath.Dir(live), 0o755); err != nil {
-			return true, err
-		}
-	}
-	if err := move(checkedFolder, live); err != nil {
-		return true, err
-	}
-	// Before anything else can fail: the old package is in the recovery folder now.
-	var placed os.FileInfo
-	undo = append(undo, func() error {
-		if placed != nil {
-			if current, err := os.Lstat(live); err != nil || !untouched(current, placed) {
-				return changedMeanwhile(live)
-			}
-		}
-		return move(live, checkedFolder)
-	})
-	if err := step("moved"); err != nil {
-		return true, err
-	}
-	// After the move, which can change the time of a folder.
-	if placed, err = os.Lstat(live); err != nil {
-		return true, err
-	}
-	if err := step("package"); err != nil {
-		return true, err
-	}
-	for _, file := range []struct {
-		path        string
-		before, new []byte
-		mode        os.FileMode
-	}{
-		{filepath.Join(u.npmRoot, "package-lock.json"), now.lock, newLock, 0o644},
-		{filepath.Join(u.npmRoot, "package.json"), now.manifest, newManifest, 0o644},
-		{settingsPath, settings, newSettings, 0o600},
-	} {
-		if sameContent(file.before, file.new) {
-			continue
-		}
-		if err := writeWhole(file.path, file.new, file.mode); err != nil {
-			return true, err
-		}
-		undo = append(undo, func() error { return putBack(file.path, file.before, file.new, file.mode) })
-		if err := step(filepath.Base(file.path)); err != nil {
-			return true, err
-		}
-	}
-	// npm's note of what is in the folder. Without it npm looks for itself.
-	_ = os.Remove(filepath.Join(u.npmRoot, "node_modules", ".package-lock.json"))
-
-	// Exchanged too, so that going back also brings back a link.
-	if err := exchangePaths(staged, u.program); err != nil {
-		return true, err
-	}
-	undo = append(undo, func() error {
-		if same, err := sameFiles(u.program, u.newProgram()); err != nil || !same {
-			return changedMeanwhile(u.program)
-		}
-		return exchangePaths(staged, u.program)
-	})
-	if err := step("program"); err != nil {
-		return true, err
-	}
-
-	return true, nil
 }
 
 // treeSum changes with every name, mode and content in a folder.
@@ -507,49 +305,34 @@ func treeSum(folder string) (string, error) {
 		}
 		return nil
 	})
-	return string(sum.Sum(nil)), err
+	return hex.EncodeToString(sum.Sum(nil)), err
 }
 
-func sameFiles(a, b string) (bool, error) {
-	contentA, errA := os.ReadFile(a)
-	contentB, errB := os.ReadFile(b)
-	return bytes.Equal(contentA, contentB), errors.Join(errA, errB)
-}
-
-func changedMeanwhile(path string) error {
-	return fmt.Errorf("%s was changed by something else and is left as it is", path)
-}
-
-// putBack undoes writeWhole, unless somebody else wrote the file since.
-func putBack(path string, before, written []byte, mode os.FileMode) error {
-	current, err := readIfThere(path)
-	if err != nil {
-		return err
-	}
-	if !sameContent(current, written) {
-		return changedMeanwhile(path)
-	}
-	if before == nil {
-		return os.Remove(path)
-	}
-	return writeWhole(path, before, mode)
-}
-
-// writeWhole never leaves half a file. It writes through a link and keeps the
-// mode of a file that is there.
+// writeWhole never leaves half a file, also when the computer goes off. It writes
+// through a link and keeps the mode of a file that is there.
 func writeWhole(path string, content []byte, mode os.FileMode) error {
-	if target, err := filepath.EvalSymlinks(path); err == nil {
-		path = target
-		if info, err := os.Stat(path); err == nil {
-			mode = info.Mode().Perm()
-		}
-	}
+	path, mode = targetOf(path, mode)
 	staged, err := writeBeside(content, path, mode)
 	if err != nil {
 		return err
 	}
 	defer os.Remove(staged)
-	return os.Rename(staged, path)
+	if err := os.Rename(staged, path); err != nil {
+		return err
+	}
+	return syncFolder(filepath.Dir(path))
+}
+
+// targetOf returns where a link leads, and the mode of a file that is there.
+func targetOf(path string, mode os.FileMode) (string, os.FileMode) {
+	target, err := filepath.EvalSymlinks(path)
+	if err != nil {
+		return path, mode
+	}
+	if info, err := os.Stat(target); err == nil {
+		mode = info.Mode().Perm()
+	}
+	return target, mode
 }
 
 // readIfThere returns nil for a file that is not there. A link to nothing is an
@@ -636,26 +419,6 @@ func fileExists(path string) bool {
 	return err == nil
 }
 
-func copyFile(from, to string, mode os.FileMode) error {
-	content, err := os.ReadFile(from)
-	if err != nil {
-		return err
-	}
-	if err := os.WriteFile(to, content, mode); err != nil {
-		return err
-	}
-	// Not what the umask left, nor the mode of a file that was there.
-	return os.Chmod(to, mode)
-}
-
-func syncFile(path string) error {
-	file, err := os.OpenFile(path, os.O_RDWR, 0)
-	if err != nil {
-		return err
-	}
-	return errors.Join(file.Sync(), file.Close())
-}
-
 // replaceFile also works while the old file is a program that runs.
 func replaceFile(from, to string, mode os.FileMode) error {
 	staged, err := copyBeside(from, to, mode)
@@ -682,7 +445,7 @@ func writeBeside(content []byte, path string, mode os.FileMode) (staged string, 
 		return "", err
 	}
 	_, err = file.Write(content)
-	if err = errors.Join(err, file.Chmod(mode), file.Close()); err != nil {
+	if err = errors.Join(err, file.Chmod(mode), file.Sync(), file.Close()); err != nil {
 		return "", errors.Join(err, os.Remove(file.Name()))
 	}
 	return file.Name(), nil

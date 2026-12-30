@@ -75,3 +75,23 @@ func TestWithNpmPackage(t *testing.T) {
 		}
 	}
 }
+
+func TestWithoutPiPackage(t *testing.T) {
+	const name, beta = "@ygncode/pi-web", "npm:@ygncode/pi-web@beta"
+	for title, tc := range map[string]struct{ settings, want string }{
+		"only that one":       {`{"a":1,"packages":["npm:@ygncode/pi-web@beta"]}`, "{\n  \"a\": 1\n}\n"},
+		"others stay":         {`{"packages":["../x","npm:@ygncode/pi-web@beta"]}`, "{\n  \"packages\": [\n    \"../x\"\n  ]\n}\n"},
+		"with a filter":       {`{"packages":[{"source":"npm:@ygncode/pi-web@beta","skills":[]}]}`, "{}\n"},
+		"gone already":        {`{"packages":["../x"]}`, `{"packages":["../x"]}`},
+		"no list":             {`{}`, `{}`},
+		"a version":           {`{"packages":["npm:@ygncode/pi-web@1.0.0"]}`, ""},
+		"no version":          {`{"packages":["npm:@ygncode/pi-web"]}`, ""},
+		"a similar name":      {`{"packages":["npm:@ygncode/pi-web-x"]}`, `{"packages":["npm:@ygncode/pi-web-x"]}`},
+		"settings are broken": {`{`, ""},
+	} {
+		got, err := WithoutPiPackage([]byte(tc.settings), name, beta)
+		if string(got) != tc.want || (err != nil) != (tc.want == "") {
+			t.Errorf("%s: %q, %v; want %q", title, got, err, tc.want)
+		}
+	}
+}

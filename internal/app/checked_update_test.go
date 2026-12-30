@@ -217,8 +217,14 @@ func (b updateBox) isAsBefore(t *testing.T, before map[string]string) {
 	t.Helper()
 	after := b.state(t)
 	delete(after, "npm/.gitignore")
-	if !maps.Equal(after, before) {
-		t.Errorf("files are\n%v\nwere\n%v", after, before)
+	for _, file := range slices.Sorted(maps.Keys(before)) {
+		if content, there := after[file]; !there || content != before[file] {
+			t.Errorf("%s is %.200q (there: %v), was %.200q", file, content, there, before[file])
+		}
+		delete(after, file)
+	}
+	for _, file := range slices.Sorted(maps.Keys(after)) {
+		t.Errorf("%s is new", file)
 	}
 }
 
@@ -242,11 +248,11 @@ func (b updateBox) recoveries(t *testing.T) []string {
 
 // The settings change only for a computer that gets the package for the first time.
 func exchangeSteps(source string) []string {
-	steps := []string{"begin", "moved", "package", "package-lock.json", "package.json"}
+	steps := []string{"begin", "package", "package-lock.json", "package.json"}
 	if source == "" {
 		steps = append(steps, "settings.json")
 	}
-	return append(steps, "program")
+	return append(steps, "pi-web-ctl", "pi-web-version", "program")
 }
 
 func TestAnExchangeThatFailsGoesBack(t *testing.T) {
@@ -682,7 +688,7 @@ func TestWhenTheMovedPackageVanishesTheOldOneIsKept(t *testing.T) {
 	box := newUpdateBox(t, "npm:@ygncode/pi-web@beta")
 	update := box.prepare(t)
 	update.atStep = func(step string) error {
-		if step == "moved" {
+		if step == "package" {
 			return os.RemoveAll(packageFolder(filepath.Join(box.agent, "npm")))
 		}
 		return nil
@@ -694,6 +700,11 @@ func TestWhenTheMovedPackageVanishesTheOldOneIsKept(t *testing.T) {
 	}
 	if got := packageVersion(filepath.Join(kept[0], "packages")); got != "1.2.2" {
 		t.Errorf("the kept package is %q", got)
+	}
+	// The next start does not touch what a person has to look at.
+	_, _ = recoverExchanges("v1.2.2", 0)
+	if again := box.recoveries(t); !slices.Equal(again, kept) {
+		t.Errorf("kept are %v", again)
 	}
 }
 

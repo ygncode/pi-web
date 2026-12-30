@@ -1279,6 +1279,8 @@ export default {
     'pi-web n’est pas revenu après le redémarrage. Démarrez-le sur cette machine.',
   'machines.updateResult.old_version':
     'pi-web a redémarré, mais exécute toujours {current}. Une autre copie de pi-web est peut-être installée sur cette machine.',
+  'machines.updateResult.rolled_back':
+    '{version} n’a pas démarré, la version précédente a donc été rétablie.',
   'machines.updateResult.interrupted':
     'La mise à jour a été interrompue parce que ce pi-web s’est arrêté. Recherchez les mises à jour pour voir la version installée là-bas.',
   'machines.updateResult.not_started': 'Non mis à jour, car une machine précédente a échoué.',

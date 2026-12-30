@@ -1260,6 +1260,8 @@ export default {
     '再起動後、pi-web が復帰しませんでした。そのマシンで起動してください。',
   'machines.updateResult.old_version':
     'pi-web は再起動しましたが、まだ {current} が実行されています。そのマシンに別の pi-web がインストールされている可能性があります。',
+  'machines.updateResult.rolled_back':
+    '{version} が起動しなかったため、以前のバージョンに戻しました。',
   'machines.updateResult.interrupted':
     'この pi-web が停止したため、アップデートが中断されました。そのマシンのバージョンを確認するには、アップデートを確認してください。',
   'machines.updateResult.not_started': '先のマシンで失敗したため、アップデートされませんでした。',

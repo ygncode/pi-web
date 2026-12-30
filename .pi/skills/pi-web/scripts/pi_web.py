@@ -1381,6 +1381,7 @@ UPDATE_RESULTS = {
     "connection_lost": "the connection was lost; the new version may be installed, but pi-web was not restarted",
     "restart_failed": "installed, but the restart failed",
     "not_restarted": "installed, but pi-web did not restart and still runs the old version",
+    "rolled_back": "the new version did not start, so the version from before is back",
     "no_return": "pi-web did not come back after the restart; start it on that machine",
     "old_version": "restarted, but still runs the old version; another copy may be installed there",
     "interrupted": "interrupted because this pi-web stopped; check the version there",

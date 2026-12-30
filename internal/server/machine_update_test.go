@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -202,7 +203,7 @@ func startUpdateHub(t *testing.T, deps Deps) *updateHub {
 	}
 	t.Cleanup(s.Shutdown)
 	s.machineUpdate.returnLimit, s.machineUpdate.returnPoll = 30*time.Second, 5*time.Millisecond
-	s.ResumeMachineUpdate()
+	s.ResumeMachineUpdate(nil)
 	mux := http.NewServeMux()
 	s.Register(mux)
 	return &updateHub{s, mux, deps}
@@ -376,6 +377,151 @@ func TestMachineUpdateHubGoesLastAndSurvivesItsRestart(t *testing.T) {
 		if err := os.WriteFile(hub.machineUpdate.path, saved, 0o600); err != nil {
 			t.Fatal(err)
 		}
+	}
+}
+
+func TestMachineUpdateOfTheHubIsWatched(t *testing.T) {
+	sender := func(ids ...string) func(*Deps) {
+		return func(d *Deps) { d.ChatSender = runningSender{&fakeSender{}, func() []string { return ids }} }
+	}
+	for _, tc := range []struct {
+		name   string
+		change func(*Deps)
+		// install stands in for the app; it gets what the server agrees to.
+		install func(agreed func(string) error) error
+		want    string
+	}{
+		{"install fails", nil, func(func(string) error) error { return errors.New("npm broke") }, resultInstallFailed},
+		{"no restart", nil, func(agreed func(string) error) error { return errors.Join(agreed(newRelease), errors.New("went back")) }, resultInstallFailed},
+		{"nobody watches the restart", nil, func(agreed func(string) error) error { return errors.Join(agreed(newRelease), ErrUpdatePending) }, resultNotRestarted},
+		{"a session runs before", sender("mine.jsonl"), nil, resultSessionsRunning},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			hub := newUpdateHub(t, func(d *Deps) {
+				d.RunInstall = func(context.Context) error { t.Error("installed without a watcher"); return nil }
+				d.CanRestart = func() (bool, error) { return true, nil }
+				d.CanInstallWatched = func() bool { return true }
+				d.InstallWatched = func(_ context.Context, agreed func(string) error) error { return tc.install(agreed) }
+				if tc.change != nil {
+					tc.change(d)
+				}
+			}, nil)
+			hub.begin(t, `{"machines":[{"id":""}]}`)
+			results, run := hub.finish(t)
+			if results[0] != "="+tc.want || run.Machines[0].Installed != (tc.want == resultNotRestarted) {
+				t.Errorf("%+v, want %s", run.Machines[0], tc.want)
+			}
+		})
+	}
+	t.Run("a session starts meanwhile", func(t *testing.T) {
+		var running []string
+		var mu sync.Mutex
+		var refused error
+		hub := newUpdateHub(t, func(d *Deps) {
+			d.CanRestart = func() (bool, error) { return true, nil }
+			d.CanInstallWatched = func() bool { return true }
+			d.ChatSender = runningSender{&fakeSender{}, func() []string { mu.Lock(); defer mu.Unlock(); return running }}
+			d.InstallWatched = func(_ context.Context, agreed func(string) error) error {
+				mu.Lock()
+				running = []string{"new.jsonl"}
+				mu.Unlock()
+				refused = agreed(newRelease)
+				return refused
+			}
+		}, nil)
+		hub.begin(t, `{"machines":[{"id":""}]}`)
+		if results, _ := hub.finish(t); results[0] != "="+resultSessionsRunning || refused == nil {
+			t.Errorf("results %v, agreed said %v", results, refused)
+		}
+	})
+}
+
+func TestAWatchedUpdateNamesWhatWasInstalled(t *testing.T) {
+	broken := false
+	hub := newUpdateHub(t, func(d *Deps) {
+		d.CanRestart = func() (bool, error) { return true, nil }
+		d.CanInstallWatched = func() bool { return true }
+		d.InstallWatched = func(_ context.Context, agreed func(string) error) error {
+			err := agreed("v9.9.9") // npm has a newer one than the check found
+			if broken {
+				err = fmt.Errorf("a session started; %w: the files are in a folder", ErrGoingBackFailed)
+			}
+			return errors.Join(err, errors.New("went back"))
+		}
+	}, nil)
+	hub.begin(t, `{"machines":[{"id":""}]}`)
+	if _, run := hub.finish(t); run.Machines[0].To != "v9.9.9" {
+		t.Errorf("%+v", run.Machines[0])
+	}
+	// It must not be hidden behind the session that started.
+	broken = true
+	hub.chatSender = runningSender{&fakeSender{}, func() []string { return nil }}
+	hub.begin(t, `{"machines":[{"id":""}]}`)
+	if _, run := hub.finish(t); run.Machines[0].Result != resultInstallFailed || !strings.Contains(run.Machines[0].Error, "in a folder") {
+		t.Errorf("%+v", run.Machines[0])
+	}
+}
+
+func TestAProblemWithTheFilesOfAnUpdateIsShown(t *testing.T) {
+	hub := newUpdateHub(t, nil, nil)
+	hub.ResumeMachineUpdate(errors.New("program and package do not belong together"))
+	if got := hub.machineUpdate.snapshot().Machines[0]; got.Result != resultInterrupted || !strings.Contains(got.Error, "belong together") {
+		t.Errorf("%+v", got)
+	}
+}
+
+func TestAnUpdateThatWentBackSaysSo(t *testing.T) {
+	hub := newUpdateHub(t, func(d *Deps) {
+		d.CanRestart = func() (bool, error) { return true, nil }
+		d.CanInstallWatched = func() bool { return true }
+		d.InstallWatched = func(ctx context.Context, agreed func(string) error) error {
+			if err := agreed(newRelease); err != nil {
+				return err
+			}
+			<-ctx.Done() // the service ends it
+			return nil
+		}
+	}, nil)
+	hub.begin(t, `{"machines":[{"id":""}]}`)
+	for hub.machineUpdate.snapshot().Machines[0].State != updateRestarting {
+		time.Sleep(time.Millisecond)
+	}
+	hub.Shutdown()
+	saved, err := os.ReadFile(hub.machineUpdate.path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fromNpm := strings.ReplaceAll(string(saved), `"to":"v`, `"to":"`)
+	if err := os.WriteFile(hub.machineUpdate.path, []byte(fromNpm), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	come := func(version string) machineUpdateStatus {
+		deps := hub.deps
+		deps.Updater = updater.New(version)
+		next := startUpdateHub(t, deps)
+		defer next.Shutdown()
+		return next.machineUpdate.snapshot().Machines[0]
+	}
+	// The new version starts, notes that it runs, and does not answer.
+	if got := come(newRelease); got.Result != resultUpdated {
+		t.Fatalf("%+v", got)
+	}
+	if got := come(oldRelease); got.Result != resultUpdated {
+		t.Errorf("without a note of the watcher: %+v", got)
+	}
+	path := RefusedUpdatesPath(hub.deps.AgentDir)
+	if err := RefuseUpdate(path, newRelease, time.Now().Add(-24*time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+	if got := come(oldRelease); got.Result != resultUpdated {
+		t.Errorf("refused another time: %+v", got)
+	}
+	// The watcher has the version from the program, the record has it from npm.
+	if err := RefuseUpdate(path, "v"+strings.TrimPrefix(newRelease, "v"), time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	if got := come(oldRelease); got.Result != resultRolledBack || got.Version != oldRelease {
+		t.Errorf("%+v", got)
 	}
 }
 

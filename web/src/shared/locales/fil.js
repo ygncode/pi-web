@@ -1271,6 +1271,8 @@ export default {
     'Hindi bumalik ang pi-web pagkatapos ng restart. Patakbuhin ito sa machine na iyon.',
   'machines.updateResult.old_version':
     'Nag-restart ang pi-web, pero {current} pa rin ang pinapatakbo nito. Maaaring may isa pang kopya ng pi-web na naka-install doon.',
+  'machines.updateResult.rolled_back':
+    'Hindi nagsimula ang {version}, kaya ibinalik ang dating bersyon.',
   'machines.updateResult.interrupted':
     'Naantala ang update dahil huminto ang pi-web na ito. Tumingin ng mga update para makita ang bersyon doon.',
   'machines.updateResult.not_started': 'Hindi na-update, dahil pumalya ang isang naunang machine.',

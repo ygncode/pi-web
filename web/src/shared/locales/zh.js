@@ -1184,6 +1184,7 @@ export default {
   'machines.updateResult.no_return': 'pi-web 重启后未恢复运行。请在那台机器上启动它。',
   'machines.updateResult.old_version':
     'pi-web 已重启，但仍在运行 {current}。那里可能安装了另一份 pi-web。',
+  'machines.updateResult.rolled_back': '{version} 未能启动，因此已恢复到之前的版本。',
   'machines.updateResult.interrupted':
     '由于此 pi-web 已停止，更新被中断。请检查更新以查看那里的版本。',
   'machines.updateResult.not_started': '未更新，因为之前的某台机器更新失败。',

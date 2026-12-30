@@ -1231,6 +1231,8 @@ export default {
   'machines.updateResult.no_return': 'pi-web ບໍ່ກັບຄືນມາຫຼັງຈາກເລີ່ມໃໝ່. ໃຫ້ເລີ່ມມັນໃນເຄື່ອງນັ້ນ.',
   'machines.updateResult.old_version':
     'pi-web ເລີ່ມໃໝ່ແລ້ວ ແຕ່ຍັງແລ່ນ {current}. ອາດມີ pi-web ອີກສຳເນົາໜຶ່ງຕິດຕັ້ງຢູ່ທີ່ນັ້ນ.',
+  'machines.updateResult.rolled_back':
+    '{version} ບໍ່ສາມາດເລີ່ມເຮັດວຽກໄດ້, ດັ່ງນັ້ນຈຶ່ງກັບຄືນໄປໃຊ້ເວີຊັນກ່ອນໜ້າແລ້ວ.',
   'machines.updateResult.interrupted':
     'ການອັບເດດຖືກຂັດຈັງຫວະ ເພາະ pi-web ນີ້ຢຸດເຮັດວຽກ. ກວດຫາອັບເດດເພື່ອເບິ່ງລຸ້ນທີ່ຢູ່ທີ່ນັ້ນ.',
   'machines.updateResult.not_started': 'ບໍ່ໄດ້ອັບເດດ ເພາະເຄື່ອງກ່ອນໜ້ານີ້ລົ້ມເຫຼວ.',
