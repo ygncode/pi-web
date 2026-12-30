@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { JSDOM } from 'jsdom';
 import { createFollowScrollController } from './live-follow.js';
 
@@ -44,16 +44,16 @@ function setup({ scrollHeight = 2000, innerHeight = 1000, endsAtOlderMessage } =
       cb();
       return 0;
     },
-    setTimeoutImpl: (cb) => {
-      cb();
-      return 0;
-    },
+    setTimeoutImpl: (cb, ms) => setTimeout(cb, ms),
     endsAtOlderMessage,
   });
   return { dom, documentImpl, windowImpl, handlers, fire, controller };
 }
 
 describe('createFollowScrollController', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
   it('starts following and scrolls to bottom on init', () => {
     const { windowImpl, controller } = setup();
     expect(controller.isFollowing()).toBe(true);
@@ -319,6 +319,32 @@ describe('createFollowScrollController', () => {
     it.each(['wheel', 'touchmove'])('ends with %s, also down', (type) => {
       const { controller, fire, scroll } = gliding();
       fire(type);
+      scroll(760);
+      expect(controller.isFollowing()).toBe(false);
+    });
+
+    it('goes on as long as the page moves', () => {
+      const { controller, scroll } = gliding();
+      for (let top = 760; top < 900; top += 10) {
+        vi.advanceTimersByTime(90);
+        scroll(top);
+      }
+      expect(controller.isFollowing()).toBe(true);
+    });
+
+    it('is over when the page stands still short of the end', () => {
+      const { controller, documentImpl, scroll } = gliding();
+      // Find in page: further down, but not to the end.
+      scroll(850);
+      vi.advanceTimersByTime(300);
+      expect(controller.isFollowing()).toBe(false);
+      expect(controller.shouldFollow()).toBe(false);
+      expect(documentImpl.querySelector('.follow-button')).not.toBeNull();
+    });
+
+    it('ends with a press in the chat, as on its scroll bar', () => {
+      const { controller, documentImpl, fire, scroll } = gliding();
+      fire('pointerdown', { target: documentImpl.getElementById('content') });
       scroll(760);
       expect(controller.isFollowing()).toBe(false);
     });

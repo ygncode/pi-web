@@ -7,6 +7,9 @@ import {
   setFollowButtonText,
 } from './live-scroll.js';
 
+// How long the page has to stand still for a glide to be over.
+const GLIDE_STOPPED_MS = 100;
+
 // Owns the follow-scroll decision state for the live session viewer: whether we
 // auto-stick to the bottom as new entries stream in, the floating "scroll to
 // bottom" button, the pending-entry counter, and the short window after a sent
@@ -31,9 +34,11 @@ export function createFollowScrollController({
   let wantsNewest = false;
   // The page scrolls by itself too, for example when it opens.
   let userActed = false;
-  // The page glides to a new message, and the next one can land meanwhile. Until the
-  // user scrolls up or touches the page, that is following, not being away from the end.
+  // The page glides to a new message, and the next one can land meanwhile. That is
+  // following, not being away from the end, until the user scrolls up or touches the
+  // page, or the page stops short of the end: then something else moved it.
   let isGoingToEnd = false;
+  let glide = 0;
   let followBtn = null;
   let pendingCount = 0;
   let forcePreviewFollowUntil = 0;
@@ -65,6 +70,27 @@ export function createFollowScrollController({
     pendingCount = 0;
   }
 
+  function startGlide() {
+    isGoingToEnd = true;
+    glide += 1;
+    watchGlide(glide, getScrollPosition());
+  }
+  function watchGlide(watched, lastPosition) {
+    // Looked at in a frame, so that a busy page is not taken for one that stands still.
+    const look = () => {
+      if (disposed || !isGoingToEnd || watched !== glide) return;
+      const position = getScrollPosition();
+      if (position !== lastPosition) {
+        watchGlide(watched, position);
+        return;
+      }
+      isGoingToEnd = false;
+      following = isAtBottom(scrollImpls);
+      if (!following) showFollowButton();
+    };
+    setTimeoutImpl(() => requestAnimationFrameImpl(look), GLIDE_STOPPED_MS);
+  }
+
   function showFollowButton() {
     if (followBtn) return;
     followBtn = createFollowButton({
@@ -72,8 +98,8 @@ export function createFollowScrollController({
       requestAnimationFrameImpl,
       onClick: () => {
         goToNewest();
-        isGoingToEnd = true;
         scrollToBottom(true, scrollImpls);
+        startGlide();
         hideFollowButton();
       },
     });
@@ -170,8 +196,9 @@ export function createFollowScrollController({
     const timesLeftBefore = timesLeftBottom;
     const scroll = () => {
       if (disposed || timesLeftBottom !== timesLeftBefore) return;
-      isGoingToEnd = Boolean(smooth);
       scrollElementAboveComposer(target, !!smooth, scrollImpls);
+      if (smooth) startGlide();
+      else isGoingToEnd = false;
     };
     requestAnimationFrameImpl(() => {
       scroll();
@@ -190,7 +217,11 @@ export function createFollowScrollController({
   on(windowImpl, 'touchmove', disableFollowOnUserInteraction, { passive: true });
   on(windowImpl, 'keydown', disableFollowOnUserInteraction, { passive: true });
   // Also the scroll bar.
-  on(windowImpl, 'pointerdown', () => (userActed = true), { passive: true });
+  const onPointerDown = ({ target }) => {
+    userActed = true;
+    if (contentEl?.contains(target)) isGoingToEnd = false;
+  };
+  on(windowImpl, 'pointerdown', onPointerDown, { passive: true });
 
   scrollToBottom(false, scrollImpls);
 

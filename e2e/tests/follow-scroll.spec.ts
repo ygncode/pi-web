@@ -275,6 +275,26 @@ test.describe("the reply after sending", () => {
       await expect(page.locator(".follow-button")).toHaveCount(0);
     }
   });
+
+  test("a jump further down during the glide to the end stays there", async ({ page, sessionsDir }, testInfo) => {
+    const { name, lastId } = await openAtEnd(page, sessionsDir, testInfo);
+    const content = page.locator("#content");
+    await content.evaluate((c) => (c.scrollTop = 0));
+    await page.locator(".follow-button").click();
+    // As find in page does it: by no finger, down, and not to the end.
+    const top = await content.evaluate(async (c) => {
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      c.scrollTop = c.scrollHeight - c.clientHeight - 300;
+      return Math.round(c.scrollTop);
+    });
+    await expect(page.locator(".follow-button.visible")).toBeVisible();
+    const answer = assistantTextEntry(lastId, "Something new.");
+    appendEntry(sessionsDir, name, answer.entry);
+    await expect(page.locator(`#entry-${answer.id}`)).toBeAttached();
+    // Longer than a glide to the end takes.
+    await page.waitForTimeout(1500);
+    expect(Math.abs((await content.evaluate((c) => c.scrollTop)) - top)).toBeLessThan(3);
+  });
 });
 
 test.describe("at an older message that a link opened", () => {
