@@ -5,7 +5,7 @@ pi-web shows what changed in the project since the last commit. You can comment 
 ## Review the changes
 
 1. Open the session menu (**⋯**) and choose **Diff**.
-2. Read a file. The **Next file** button marks it as seen and goes on to the next one.
+2. Read a file. The **Next file** button marks it as seen and goes on to the next one. At the last file it is called **Done**.
 3. Point at a line and click the **+** beside it. On a touch screen, tap the line number first. Write your comment and save it.
 4. When you are done, choose **Send comments**. The button says how many there are. All comments are now in the message box, sorted by file and line.
 5. Add a sentence if you like, and send it.
@@ -16,7 +16,7 @@ pi-web shows what changed in the project since the last commit. You can comment 
 - If a file changes after you marked it as seen, it counts as not seen again. The marks are kept in this browser.
 - **All files in one page** is in the **⋯** menu.
 - The button with two columns switches between old and new side by side and one column. On a phone there is always one column. Long lines wrap.
-- Saved comments stay with the session until you delete them, so you can close the page and continue later. If the code of a comment is no longer in the diff, the comment is listed above the send button. A comment you have not saved is lost when you close the diff.
+- Saved comments stay with the session until you delete them, so you can close the page and continue later. If the code of a comment is no longer in the diff, the comment is listed above the send button. When everything is committed, the window lists all saved comments. A comment you have not saved is lost when you close the diff.
 - The view shows every uncommitted change in the repository, including new files and changes you made yourself, also when the session runs in a folder below it. From about 2 MB on it leaves out further new files and says so. New files over 256 KB are only named.
 
 The project has to be a git repository, and the computer needs git 2.26 or newer. A git filter that is set up only in the project is not used, so its files can show as changed. If you need the filter, set it up with `git config --global`. To read a file that has not changed, use the [Files tab](follow-work.md#look-through-the-projects-files).
