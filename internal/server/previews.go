@@ -81,6 +81,7 @@ func (s *Server) handleUpdatePreviews(w http.ResponseWriter, r *http.Request) {
 	}
 	switch {
 	case err == nil:
+		s.notifyPreviewsChanged()
 		s.writePreviews(w, r)
 	case errors.Is(err, preview.ErrSwitchOff):
 		refuse(http.StatusForbidden, "off")
@@ -126,6 +127,14 @@ func previewURL(p preview.Preview, host string) string {
 	return p.URL
 }
 
+// notifyPreviewsChanged makes open pages fetch the list again: its addresses
+// depend on the visitor.
+func (s *Server) notifyPreviewsChanged() {
+	if msg, err := formatSSEJSONEvent("previews", struct{}{}); err == nil {
+		s.broadcast(globalSessID, msg)
+	}
+}
+
 // closeSessionPreviews closes what a session opened when it is put away.
 func (s *Server) closeSessionPreviews(id string) {
 	if s.previews == nil {
@@ -134,4 +143,5 @@ func (s *Server) closeSessionPreviews(id string) {
 	if err := s.previews.CloseSession(id); err != nil {
 		fmt.Fprintf(os.Stderr, "close previews of %s: %v\n", id, err)
 	}
+	s.notifyPreviewsChanged()
 }

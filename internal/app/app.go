@@ -18,6 +18,7 @@ import (
 	"pi-web/internal/auth"
 	"pi-web/internal/frontend"
 	"pi-web/internal/preview"
+	"pi-web/internal/remote"
 	"pi-web/internal/rpc"
 	"pi-web/internal/server"
 	"pi-web/internal/sessions"
@@ -35,6 +36,9 @@ const headlessEnvVar = "PI_WEB_HEADLESS"
 // Main runs the pi-web application. version is supplied by cmd/pi-web so
 // release builds can set it with -ldflags "-X main.version=...".
 func Main(version string) {
+	if len(os.Args) > 1 && os.Args[1] == "remote" {
+		os.Exit(remote.Command(os.Args[2:], remoteAgentDirs(runtime.GOOS), os.Stdin, os.Stdout, os.Stderr))
+	}
 	if startedByLaunchd(runtime.GOOS, os.Getppid()) {
 		if home, err := os.UserHomeDir(); err == nil {
 			loadEnvFile(home, os.Stderr)
@@ -46,8 +50,16 @@ func Main(version string) {
 	insecure := flag.Bool("insecure", false, "allow non-loopback bind without "+tokenEnvVar+" (DANGEROUS)")
 	headless := flag.Bool("headless", os.Getenv(headlessEnvVar) == "1", "serve no web pages, only what another pi-web needs to use this machine (also "+headlessEnvVar+"=1)")
 	showVersion := flag.Bool("version", false, "print version and exit")
+	// Asked by the website's setup script before it runs "pi-web remote". A
+	// pi-web without remote control refuses the unknown flag and exits, rather
+	// than starting a server as it would for "pi-web remote".
+	remoteProtocol := flag.Bool("remote-protocol", false, "print the protocol version of 'pi-web remote' and exit")
 	flag.Parse()
 
+	if *remoteProtocol {
+		fmt.Println(remote.ProtocolVersion)
+		os.Exit(0)
+	}
 	if *showVersion {
 		fmt.Println(version)
 		os.Exit(0)
@@ -253,7 +265,8 @@ func Main(version string) {
 
 	warmModelsCache()
 
-	httpServer := newHTTPServer(addr, server.CompressResponses(mux), srv.EndStreams)
+	handler := server.CompressResponses(mux)
+	httpServer := newHTTPServer(addr, handler, srv.EndStreams)
 
 	// signal.NotifyContext would hide which signal arrived, and returning
 	// normally afterwards made a SIGTERM kill indistinguishable from a clean
@@ -267,6 +280,7 @@ func Main(version string) {
 	defer cancelCtx()
 
 	go versionChecker.Start(ctx)
+	go remote.NewClient(remote.ConfigPath(agentDir), remoteMachine{srv, handler}, version).Run(ctx)
 
 	shutdownCode := make(chan int, 1)
 	go func() {
@@ -328,3 +342,11 @@ func registerWebAssets(mux *http.ServeMux, srv *server.Server, middleware *auth.
 		fmt.Fprintf(os.Stderr, "WARNING: failed to load Vite frontend scripts: %v (frontend JS will be unavailable)\n", err)
 	}
 }
+
+// remoteMachine is what the piremotecontrol line uses of this pi-web.
+type remoteMachine struct {
+	*server.Server
+	handler http.Handler
+}
+
+func (m remoteMachine) Handler() http.Handler { return m.handler }

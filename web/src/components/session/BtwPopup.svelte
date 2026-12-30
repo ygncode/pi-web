@@ -8,6 +8,7 @@
   import { t } from '../../shared/i18n.js';
   import { apiUrl } from '../../shared/machine.js';
   import { viewMachine } from '../../shared/view-machine.svelte.js';
+  import { isServiceMode } from '../../shared/line-events.js';
   import { icon, X, Square, Send } from '../../shared/icons.js';
   import {
     enableBtwDrag,
@@ -16,11 +17,9 @@
     placeBtwInitial,
     saveBtwGeometry,
   } from './btw-geometry.js';
-  import {
-    closeBtwEventSource,
-    setupBtwParentEvents,
-    setupBtwSessionEvents,
-  } from './btw-events.js';
+  import { wireBtwParentEvents, wireBtwSessionEvents } from './btw-events.js';
+  import { setupSessionLiveConnection } from '../../session/live/live-connection.js';
+  import { serializeReloads } from '../../session/live/live-events.js';
   import { answerServiceWorker, isInFront } from '../../session/done-cue.js';
   import {
     holdBackSends,
@@ -57,8 +56,10 @@
   let winEl, headerEl, bodyEl, inputEl;
   // Non-reactive runtime handles.
   let btnEl = null;
-  let eventSource = null;
-  let globalSource = null;
+  let sessionConnection = null;
+  let parentConnection = null;
+  // The btw the server last named for this page. Differs from sessionId after "new".
+  let activeId = '';
   let statusTimer = null;
   let spinnerTimer = null;
   let spinnerFrame = 0;
@@ -93,15 +94,16 @@
   }
 
   // ── data loading + live updates ──
-  function loadTranscript() {
+  const loadTranscript = serializeReloads(() => {
     if (!sessionId) {
       entries = [];
       return Promise.resolve();
     }
-    return doFetch('/api/session?id=' + encodeURIComponent(sessionId))
+    const id = sessionId;
+    return doFetch('/api/session?id=' + encodeURIComponent(id))
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
-        if (!data) return;
+        if (!data || disposed || id !== sessionId) return;
         entries = data.entries || [];
         if (pendingUser) {
           const arrived = entries.some(
@@ -116,14 +118,22 @@
         }
       })
       .catch(() => {});
+  });
+
+  // Nothing is announced for the time before a connection opens, at first or after it
+  // was lost, so each opening looks at what is there.
+  function catchUp() {
+    loadTranscript();
+    refreshStatus();
   }
 
   function subscribe() {
     unsubscribe();
-    eventSource = setupBtwSessionEvents({
+    sessionConnection = setupSessionLiveConnection({
       sessionId,
       machineId,
-      EventSourceImpl: window.EventSource,
+      wireEvents: wireBtwSessionEvents,
+      onOpen: catchUp,
       onReload: () => {
         streamingText = '';
         loadTranscript();
@@ -134,25 +144,32 @@
         if (!payload.done) setRunning(true);
       },
     });
+    sessionConnection.connect();
   }
   function unsubscribe() {
-    closeBtwEventSource(eventSource);
-    eventSource = null;
+    sessionConnection?.dispose();
+    sessionConnection = null;
   }
   function subscribeGlobal() {
-    if (globalSource) return;
-    globalSource = setupBtwParentEvents({
-      parentTopic: parentTopic(),
+    if (parentConnection) return;
+    // Another device may have changed the btw while nothing was announced. The same
+    // answer as before is no change: after "new" it would bring the old chat back.
+    const checkActive = async () => {
+      const before = activeId;
+      const id = await findBtwSession().catch(() => before);
+      if (parentConnection && activeId === before && id !== before) setActive(id);
+    };
+    parentConnection = setupSessionLiveConnection({
+      sessionId: parentTopic(),
       machineId,
-      EventSourceImpl: window.EventSource,
-      onChanged: (id) => {
-        if (id !== sessionId) setSession(id);
-      },
+      wireEvents: (events) => wireBtwParentEvents({ ...events, onChanged: setActive }),
+      onReload: checkActive,
     });
+    parentConnection.connect();
   }
   function unsubscribeGlobal() {
-    closeBtwEventSource(globalSource);
-    globalSource = null;
+    parentConnection?.dispose();
+    parentConnection = null;
   }
 
   // ── worker running state (spinner + cancel button) ──
@@ -184,19 +201,26 @@
 
   function refreshStatus() {
     if (!sessionId) return Promise.resolve();
-    return doFetch('/api/worker-status?id=' + encodeURIComponent(sessionId))
+    const id = sessionId;
+    return doFetch('/api/worker-status?id=' + encodeURIComponent(id))
       .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (!data) return;
-        if (data.state === 'running') setRunning(true);
-        else if (data.state === 'idle') {
-          if (Date.now() - lastSentAt > IDLE_GRACE_MS) setRunning(false);
-        } else if (data.state === 'error') setRunning(false);
+      .then(async (data) => {
+        if (!data || id !== sessionId) return;
+        if (data.state === 'running') return setRunning(true);
+        const isOver =
+          data.state === 'error' ||
+          (data.state === 'idle' && Date.now() - lastSentAt > IDLE_GRACE_MS);
+        if (!isOver) return;
+        // The reply may never have been announced, e.g. while there is no connection.
+        if (running) await loadTranscript();
+        if (id === sessionId) setRunning(false);
       })
       .catch(() => {});
   }
   function startStatusPolling() {
-    if (statusTimer) return;
+    // On the website the status comes with the session's reload events; a
+    // timer would wake the machine's line every 1.5 s.
+    if (statusTimer || isServiceMode()) return;
     statusTimer = window.setInterval(() => refreshStatus(), STATUS_POLL_MS);
   }
   function stopStatusPolling() {
@@ -215,6 +239,10 @@
   }
 
   // ── actions ──
+  function setActive(id) {
+    activeId = id;
+    if (id !== sessionId) setSession(id);
+  }
   function setSession(id) {
     if (disposed) return;
     sessionId = id || '';
@@ -224,8 +252,7 @@
     setRunning(false);
     if (sessionId) {
       subscribe();
-      loadTranscript();
-      refreshStatus();
+      catchUp();
     } else {
       unsubscribe();
     }
@@ -239,6 +266,7 @@
       .then((r) => r.json())
       .then((data) => {
         if (data && data.id) {
+          activeId = data.id;
           setSession(data.id);
           return data.id;
         }
@@ -327,16 +355,14 @@
     btnEl?.setAttribute('aria-expanded', 'true');
     saveGeom({ open: true });
     subscribeGlobal();
+    if (sessionId) subscribe();
     startStatusPolling();
     doFetch('/api/btw?parent=' + encodeURIComponent(parentTopic()))
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         const id = data && data.sessionId ? data.sessionId : '';
-        if (id !== sessionId) setSession(id);
-        else if (id) {
-          loadTranscript();
-          refreshStatus();
-        }
+        setActive(id);
+        if (id) catchUp();
       })
       .catch(() => {});
     inputEl?.focus();

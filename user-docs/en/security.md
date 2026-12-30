@@ -29,13 +29,14 @@ You can turn the terminal off under **Settings → Terminal**. Whoever can use p
 - Do not share the code or the link that `/remote` shows. They contain the token.
 - Lost a device? Change the token with `/pi-web set-token`, restart pi-web, and remove the device from Tailscale.
 - Unsent text and images are stored unencrypted in the browser you typed them in, for up to 30 days. Whoever can use that browser profile can read them. Empty the message box on a computer you share.
+- Whoever can use your account on the [piremotecontrol website](remote-access.md#the-piremotecontrol-website) has your rights on every computer you connected to it. Protect that account like an SSH key.
 - Add a machine under [Several machines](machines.md) only if you own it.
 - A session can start and steer others, and its messages look like yours. Say what needs your approval. [One session manages others](manage-sessions.md#a-report-is-not-your-approval)
 - To limit what pi can reach, run it with a user of its own, or in a container or virtual machine. pi has [a page about that](https://pi.dev/docs/latest/security).
 
 ## What leaves your computer
 
-pi-web has no accounts, no analytics and no server of its own. These connections exist:
+pi-web has no accounts, no analytics and no server of its own, unless you connect this computer to the [piremotecontrol website](remote-access.md#the-piremotecontrol-website). These connections exist:
 
 | To | What for |
 |---|---|
@@ -44,8 +45,11 @@ pi-web has no accounts, no analytics and no server of its own. These connections
 | GitHub | `gh` looks for the pull request of the branch you are on |
 | Your browser's push service | Only with notifications turned on: a short "Response ready", the name of the machine or schedule, and which session it is. All of it is encrypted on its way to your device |
 | Your other machines | Only those you added |
+| The piremotecontrol website | Only if you connected this computer: everything you see and do there |
 
 With a model that runs on your own computer, your messages do not leave it.
+
+**The piremotecontrol website can read what passes through it:** chats, answers, files and command output. It says that it stores none of that. pi-web cannot check it, so connect a computer only if you trust the website. What it does store is on [its privacy page](https://app.piremotecontrol.com/privacy).
 
 **Explain does not look for secrets inside a file.** It refuses files with well-known names, such as `.env` or `id_rsa`. A password or key in an ordinary file is sent with the rest.
 
@@ -58,6 +62,7 @@ With a model that runs on your own computer, your messages do not leave it.
 - Without a token it accepts only names it knows, also with `--insecure`. Otherwise a website could point a name of its own at your computer.
 - HTML files from a session are previewed in a sandbox. They cannot read pi-web or your token, and cannot load anything from the network. In Firefox, Safari and older versions of Chrome and Edge, a script in such a file can still send out what is in the file itself. Preview only files you trust.
 - Looking at a project does not start programs that its git settings name. pi itself and the terminal use git as usual.
+- The Files tab and the diff do not show the files in which pi and pi-web keep their own sign-in data, such as `auth.json` and the access token. This is no lock: whoever can use your pi-web can still read them through pi, a command or the terminal.
 - Its log leaves out what pi and extensions say about an error, because that can contain a key. The browser shows it to you. Logs from beta.49 and older can still have such messages.
 - Another machine can send it data, but no pages or scripts.
 

@@ -2,6 +2,7 @@ import { readFileSync, rmSync } from "node:fs";
 import { test as base, expect } from "@playwright/test";
 import { STATE_FILE, type ServerState } from "./paths";
 import { releasePort, startServer, stopServerAndWait, type StartedServer } from "./server";
+import { noteWebKitTrouble } from "./webkit-notes";
 
 function readState(): ServerState {
   return JSON.parse(readFileSync(STATE_FILE, "utf8"));
@@ -23,7 +24,9 @@ export const test = base.extend<Fixtures>({
   // Belt-and-suspenders for the cat gatekeeper: global-setup disables it
   // server-side, but settings hydrate asynchronously, so also set localStorage
   // before any page script runs to cover the synchronous pre-hydration read.
-  page: async ({ page }, use) => {
+  page: async ({ page, browserName }, use, testInfo) => {
+    const finishNotes =
+      process.env.CI && browserName === "webkit" ? noteWebKitTrouble(page, testInfo) : undefined;
     await page.addInitScript(() => {
       try {
         localStorage.setItem("pi-web:v1:cat:enabled", "false");
@@ -35,6 +38,7 @@ export const test = base.extend<Fixtures>({
       }
     });
     await use(page);
+    await finishNotes?.();
   },
 });
 

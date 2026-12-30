@@ -6,6 +6,8 @@
 pi-web/
 ├── cmd/pi-web/
 │   └── main.go                 # Tiny CLI entry point; passes build version to app.Main
+├── cmd/export-web/
+│   └── main.go                 # Writes the frontend for the piremotecontrol website
 ├── web/
 │   └── assets_embed.go         # Embeds Vite build output from web/dist
 ├── internal/
@@ -35,6 +37,7 @@ pi-web/
 │   │   └── embedded/     # Embedded HTML/CSS/assets (shells, styles)
 │   ├── auth/
 │   │   ├── auth.go             # Token-based HTTP middleware
+│   │   ├── remote_line.go      # Marks requests from the piremotecontrol website
 │   │   ├── own_page.go         # The stricter check for the terminal
 │   │   └── session.go          # The browser's session cookie and the key that signs it
 │   ├── chat/
@@ -56,6 +59,13 @@ pi-web/
 │   │   ├── manager.go          # Which previews are open; previews.json
 │   │   ├── proxy.go            # Passes one app through, without pi-web's credentials
 │   │   └── signin.go           # Asks auth.Middleware who may open one
+│   ├── remote/                 # The connection to the piremotecontrol website, see remote-control.md
+│   │   ├── client.go           # Connects, retries, disconnects
+│   │   ├── command.go          # `pi-web remote …`
+│   │   ├── config.go           # remote.json (mode 0600)
+│   │   ├── frames.go           # The messages
+│   │   ├── stream.go           # Requests and their bodies
+│   │   └── topics.go           # Live events
 │   ├── render/
 │   │   ├── assets.go           # Vite manifest parsing helpers
 │   │   └── json.go             # WriteJSON / WriteJSONError helpers
@@ -106,6 +116,7 @@ pi-web/
 │   │   ├── scratchpad.go       # Per-project scratchpad get/save (SQLite)
 │   │   ├── annotations.go      # Per-session review annotations: list/create/delete + SSE snapshot (SQLite)
 │   │   ├── previews.go         # /api/previews: list, switch, open and close previews of running apps
+│   │   ├── preview_frame.go    # /preview-frame: the page that holds the frame with an app
 │   │   ├── projects.go         # Project visibility prefs: list/toggle/register + index filtering (SQLite)
 │   │   ├── archive.go          # /api/archive: archive/unarchive/delete sessions or whole projects (moves files between sessions/ and archives/)
 │   │   ├── sound.go            # /api/sounds + /sounds/ asset serving
@@ -358,7 +369,7 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/api/project-files` | GET | `handleProjectFiles` | Session-cwd directory (`dir`) or filename/path search (`q`), Git changes (`changes=1`), or regular file preview (`file`). `ignored=1` includes Git-ignored entries in listings; `.git` and symlinks aren't browsable. Previews return plain UTF-8 text up to 1 MiB, or just metadata for other files. Results aren't cached by browsers or the hub. |
 | `/api/git/info` | GET | `handleGitInfo` | Branch / dirty / PR-URL info for a project |
 | `/api/git/rename-branch` | POST | `handleGitRenameBranch` | Rename the current git branch |
-| `/api/git/diff` | GET | `handleGitDiff` | Uncommitted working-tree diff (tracked + untracked) of the whole repository the session cwd is in, with paths from its root: `{isRepo, diff, branch, root, truncated}`. `root` is only there when the cwd is a folder below it; `truncated` is true when the size limit omits untracked files |
+| `/api/git/diff` | GET | `handleGitDiff` | Uncommitted working-tree diff (tracked + untracked) of the whole repository the session cwd is in, with paths from its root: `{isRepo, diff, branch, root, truncated}`. `root` is only there when the cwd is a folder below it; `truncated` is true when the size limit omits untracked files. With `file` (and `previous` for a renamed file) it is only that file's diff, with all unchanged lines, up to 2 MiB. Files that usually hold secrets are refused (404), and a folder gives an empty diff |
 | `/api/diff/explain` | POST | `handleDiffExplain` | Explain one bounded visible diff excerpt with the session model or the machine’s Explain model setting; only called by an explicit user action |
 | `/api/diff/reviews` | GET/POST/DELETE | `handleReviewComments` | Per-session diff review comments for the diff modal (SQLite) |
 | `/api/scratchpad` | GET/POST | `handleGetScratchpad` / `handleSaveScratchpad` | Per-project scratchpad (SQLite) |
@@ -368,6 +379,7 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/api/mcp-servers` | GET/POST | `handleGetMcpServers` / `handleUpdateMcpServers` | List and edit the user-level MCP servers in `<agentDir>/mcp.json`, the file pi reads. POST `{action: save\|remove\|set-enabled}`. See [MCP servers](#mcp-servers) |
 | `/api/machines` | GET/POST/DELETE | `handleMachines` | List the hub's machines with their status, add or update one, remove one. Tokens are never returned. See [machines.md](machines.md) |
 | `/api/previews` | GET/POST | `handleGetPreviews` / `handleUpdatePreviews` | Previews of apps running on this computer: list them, switch the feature, open or close one, close all. Not on a headless pi-web. See [previews.md](../sequence-flows/previews.md) |
+| `/preview-frame` | GET | `handlePreviewFrame` | The page that frames an open preview, with a policy of its own. See [previews.md](../sequence-flows/previews.md#beside-the-chat) |
 | `/api/machines/test` | POST | `handleTestMachine` | Check a URL and token without saving them |
 | `/api/machines/events` | GET | `handleMachineEvents` | SSE stream with the `__all__` events of this pi-web and all its machines; `?page=<id>` names the page's own machine. See [machines.md](machines.md#backend) |
 | `/api/machines/versions` | GET/POST | `handleMachineVersions` | The version of this pi-web and every machine, and the sessions a restart would stop; POST looks for a new release first. See [machines.md](machines.md#updates) |
@@ -451,6 +463,8 @@ shared cached session is never mutated.
 `outline`.
 
 ## Auth Flow
+
+Requests of a connected [website](remote-control.md) reach the handlers inside the process, with a mark in their context, and skip all of this.
 
 ```
 Request ──▶ auth.Wrap(handler)
@@ -616,6 +630,24 @@ Three signals are OR'd together to determine if a session is "running":
 3. **Recent file activity**: JSONL file modtime within 800 ms
 
 Status changes are broadcast as SSE `status-delta` events to `__all__` subscribers. A 1-second sweeper periodically revalidates all known running sessions to clean up stale states.
+
+## Sign-in data of pi and pi-web
+
+Files and Diff do not show the content of the files in which pi and pi-web keep sign-in data. Files still lists their names, Diff shows a line in place of the content. `internal/ownfiles` has the one rule:
+
+| Folder | Private |
+|---|---|
+| `~/.config/pi-web` | Everything |
+| `pi-web/` in the agent folder | Everything but `assets/`, `themes/` and `custom-themes.css` |
+| The agent folder | Files directly in it, but not `settings.json`, `keybindings.json`, `trust.json`, `.gitignore` and `*.md` |
+
+- **A new file there is private without being added anywhere.** If users should see it, add it to `shownInAgentDir` or `shownInWebDir`.
+- It covers the agent folder in use (`PI_CODING_AGENT_DIR`) and the usual one in the home folder.
+- Folders and files are compared by identity, so links and other spellings of a path lead to the same answer.
+- **Names count too, also of folders that are gone.** git still has the old content of files in a folder that was deleted, or put aside under a name such as `pi-web-old` in the agent folder.
+- Diff checks the names in the patch it sends (`withoutPrivate`), not an earlier list. Any other patch of `git.Command` that reaches the page has to go through it too.
+- `ownfiles.Private` is for showing and writing, also of a name that does not exist yet. `ownfiles.ContainsPrivate` is for renaming and deleting.
+- **It does not lock anyone out.** A signed-in user can read these files through pi, a command or the terminal, and copies elsewhere are ordinary files. `files.SensitivePath` still covers usual names of secret files in projects, in Files and Explain.
 
 ## Running git
 

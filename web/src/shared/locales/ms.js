@@ -278,8 +278,9 @@ export default {
   'diff.oldVersion': 'sebelum perubahan',
   'diff.draft': 'Draf',
   'diff.finishDrafts': 'Simpan atau batalkan draf anda dahulu',
+  'diff.commentsFailed': 'Komen anda yang disimpan tidak dapat dimuatkan.',
   'diff.savedComments': 'Komen yang disimpan',
-  'diff.strandedComments': 'Komen pada kod yang tiada lagi dalam diff ({count})',
+  'diff.strandedComments': 'Komen di luar perubahan ({count})',
   'diff.truncated': 'Diff terlalu besar untuk memaparkan setiap fail yang diubah.',
   'diff.explainFile': 'Terangkan fail',
   'diff.explainLines': 'Terangkan baris yang ditanda',
@@ -297,6 +298,12 @@ export default {
   'diff.explainFailed':
     'Tidak dapat memperoleh penerangan. Anda boleh cuba lagi atau menukar model dalam Tetapan.',
   'diff.explanationStale': 'Diff telah berubah sejak penerangan ini dibuat.',
+  // Between two changes. A click shows these lines.
+  'diff.unchangedLine': '1 baris tidak berubah',
+  'diff.unchangedLines': '{count} baris tidak berubah',
+  'diff.unfold': 'Tunjukkan baris ini',
+  'diff.unfoldChanged': 'Fail ini telah berubah sementara itu. Tutup tetingkap dan buka semula.',
+  'diff.unfoldFailed': 'Baris lain dalam fail ini tidak dapat ditunjukkan.',
   'diff.collapseAll': 'Runtuhkan semua',
   'diff.expandAll': 'Kembangkan semua',
   'diff.collapseFile': 'Runtuhkan fail',
@@ -343,7 +350,6 @@ export default {
   'terminal.restore': 'Lebih kecil',
   'terminal.resize': 'Ubah saiz terminal',
   'terminal.addToChat': 'Tambah ke sembang',
-  'terminal.selectFirst': 'Pilih teks dalam terminal dahulu',
   'terminal.selectHint': 'Tekan dan tahan pada perkataan untuk memilih teks.',
   'terminal.copy': 'Salin',
   'terminal.paste': 'Tampal',
@@ -520,6 +526,8 @@ export default {
   'composer.queueSendNow': 'hantar sekarang',
   'composer.queueExit': 'keluar',
   'composer.queueImageCount': 'Imej dilampirkan: {count}',
+  'composer.queuePauseFailed': 'Tidak dapat menjeda baris gilir: {error}',
+  'composer.queueResumeFailed': 'Tidak dapat menyambung semula baris gilir: {error}',
   'composer.queueAddFailed': 'Tidak dapat menggilir mesej: {error}',
   'composer.queueSavedLocally': 'hantar auto',
   'composer.queueSavedLocallyHint':
@@ -821,6 +829,20 @@ export default {
   'previews.close': 'Tutup',
   'previews.closeNamed': 'Tutup {name}',
   'previews.closeAll': 'Tutup semua',
+  'previews.choose': 'Aplikasi',
+  'previews.another': 'Aplikasi lain…',
+  'previews.reload': 'Muat semula',
+  'previews.newTab': 'Buka dalam tab baharu',
+  'previews.loading': 'Membuka {name}…',
+  'previews.emptyTitle': 'Lihat aplikasi anda yang sedang berjalan di sini',
+  'previews.stoppedTitle': '{name} tidak berjalan',
+  'previews.stoppedText':
+    'Tiada respons pada port {port}. Aplikasi akan dipaparkan semula di sini sebaik sahaja ia berjalan.',
+  'previews.ask': 'Minta pi memulakannya',
+  'previews.askText': 'Sila mulakan aplikasi pada port {port}.',
+  'previews.end': 'Tutup pratonton',
+  'previews.grabbing': '{name} asyik mengambil alih papan kekunci, jadi ia tidak lagi dipaparkan.',
+  'previews.showAgain': 'Papar semula',
   'previews.errorOff': 'Pratonton dimatikan.',
   'previews.errorBadPort': 'Masukkan port antara 1 hingga 65535.',
   'previews.errorOwnPort': 'Port ini milik pi-web. Masukkan port aplikasi anda.',
@@ -1044,6 +1066,27 @@ export default {
 
   // ── Machines ──
   'machines.title': 'Mesin',
+  'service.intro':
+    'Komputer anda sendiri, disambungkan ke laman web ini. Setiap satu menjalankan pi dan pi-web, serta membuka sambungan itu sendiri: tiada port terbuka, tiada Tailscale.',
+  'service.securityNote':
+    'Sesiapa yang boleh menggunakan akaun anda di sini boleh menjalankan perintah pada komputer-komputer ini. Apa yang anda lihat melalui laman web ini, yang tidak menyimpan apa-apa daripadanya.',
+  'service.emptyTitle': 'Belum ada mesin',
+  'service.empty': 'Tambah satu: anda jalankan satu perintah padanya, dan ia akan muncul di sini.',
+  'service.runThis': 'Jalankan ini pada mesin tersebut',
+  'service.runThisHint':
+    'Dalam terminal di sana, sebagai pengguna biasa anda. Kod ini boleh digunakan sekali sahaja, selama 10 minit.',
+  'service.copy': 'Salin',
+  'service.copied': 'Disalin',
+  'service.waiting': 'Menunggu mesin bersambung…',
+  'service.readScript': 'Baca skrip dahulu',
+  'service.rename': 'Namakan semula {name}',
+  'service.limitReached':
+    'Akaun ini telah menghabiskan masa sibuknya untuk bulan ini. Jawapan kini dipaparkan apabila selesai, bukan perkataan demi perkataan. Menghantar, membaca dan menghentikan masih berfungsi.',
+  'service.pagesFull':
+    'Mesin ini dibuka dalam terlalu banyak tab atau peranti. Halaman ini telah berhenti dikemas kini; muatkan semula untuk menggunakannya di sini.',
+  'service.confirmRemove': 'Alih keluar {name}?',
+  'service.confirmRemoveMessage':
+    'Sambungannya diputuskan serta-merta dan kuncinya tidak lagi berfungsi. Sesi-sesinya kekal pada mesin itu. Untuk menggunakannya di sini lagi, tambahkannya semula.',
   'machines.intro':
     'Gunakan sesi pi pada mesin anda yang lain dari sini. Setiap satu memerlukan pi dan pi-web, pada tailnet yang sama.',
   'machines.securityNote':

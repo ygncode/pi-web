@@ -146,6 +146,35 @@ describe('QueueStore (server-backed)', () => {
     expect(api.setPaused).not.toHaveBeenCalled();
   });
 
+  it.each([true, false])(
+    'says when paused = %s was refused, and shows what holds',
+    async (next) => {
+      const api = makeApi({ items: [], paused: !next });
+      const store = new QueueStore({ api });
+      await store.refresh();
+      api.setPaused.mockRejectedValue(new Error('refused'));
+      await expect(store.setPaused(next)).rejects.toThrow('refused');
+      expect(store.paused).toBe(!next);
+
+      // The same when the queue cannot be read either.
+      api.list.mockRejectedValue(new Error('offline'));
+      await expect(store.setPaused(next)).rejects.toThrow('refused');
+      expect(store.paused).toBe(!next);
+    },
+  );
+
+  it('stays paused when only the answer was lost', async () => {
+    const api = makeApi();
+    const store = new QueueStore({ api });
+    const save = api.setPaused.getMockImplementation();
+    api.setPaused.mockImplementation(async (paused) => {
+      await save(paused);
+      throw new TypeError('Failed to fetch');
+    });
+    await store.setPaused(true);
+    expect(store.paused).toBe(true);
+  });
+
   it('clearSteers leaves queued rows alone', async () => {
     const api = makeApi({ items: [{ position: 1, message: 'q', displayText: 'q' }] });
     const store = new QueueStore({ api });

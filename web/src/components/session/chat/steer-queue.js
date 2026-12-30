@@ -208,10 +208,21 @@ export function setupSteerQueue({
     textarea?.focus?.();
   }
 
+  async function pause() {
+    try {
+      await store.setPaused(true);
+    } catch (error) {
+      notify(t('composer.queuePauseFailed', { error: error?.message || String(error) }));
+    }
+  }
+
+  // The server-side drainer kicks itself on PATCH, so no client-side dispatch is needed.
   async function resume() {
-    await store.setPaused(false);
-    // The server-side drainer kicks itself on PATCH, so no client-side
-    // dispatch is needed.
+    try {
+      await store.setPaused(false);
+    } catch (error) {
+      notify(t('composer.queueResumeFailed', { error: error?.message || String(error) }));
+    }
   }
 
   const onMessageSent = (event) => {
@@ -303,6 +314,7 @@ export function setupSteerQueue({
 
   store.actions.sendNow = sendNow;
   store.actions.edit = edit;
+  store.actions.pause = pause;
   store.actions.resume = resume;
 
   windowImpl.addEventListener('pi-chat-message-sent', onMessageSent);

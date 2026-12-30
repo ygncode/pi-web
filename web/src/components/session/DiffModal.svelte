@@ -11,7 +11,7 @@
   // elements are built imperatively with inline styles (CSS custom properties
   // pierce the shadow boundary, so app theme vars still apply).
   import { tick, onMount } from 'svelte';
-  import { SvelteMap } from 'svelte/reactivity';
+  import { SvelteMap, SvelteSet } from 'svelte/reactivity';
   import DiffFileList from './DiffFileList.svelte';
   import DiffMenu from './DiffMenu.svelte';
   import FullScreenSheet from './FullScreenSheet.svelte';
@@ -30,6 +30,7 @@
     icon,
     iconNode,
     Rows2,
+    UnfoldVertical,
     X,
   } from '../../shared/icons.js';
   import { matchesAction } from '../../shared/keybindings.js';
@@ -37,6 +38,7 @@
   import { loadJSON, saveJSON } from '../../shared/storage.js';
   import {
     getDiff,
+    getFileDiff,
     explainDiff,
     getReviewComments,
     saveReviewComment,
@@ -51,6 +53,8 @@
     diffThemeType,
     registerDiffTheme,
   } from '../../session/chat/diff-theme.js';
+  import { keepRowsBelowLastLine } from '../../session/chat/diff-renderer-fix.js';
+  import { canHaveMoreLines, hunkAfterFold, withAllLines } from '../../session/chat/diff-unfold.js';
   import { diffExcerpt } from '../../session/chat/diff-explain.js';
   import {
     fileIcon,
@@ -201,11 +205,22 @@
   // changes would wipe enableLineSelection, the gutter "+", and renderAnnotation.
   let codeViewOptions = null;
   let fileDiffs = null; // Map<fileName, FileDiffMetadata>
+  let patch = '';
+  // Files that have all their lines, by name. A promise while they are loading.
+  // eslint-disable-next-line svelte/prefer-svelte-reactivity -- read by render callbacks only
+  const wholeDiffs = new Map();
   // Open comment boxes with what was typed, so that nothing is lost while
   // another file is shown. Keyed by comment id, or draftKey() for a new comment.
   // eslint-disable-next-line svelte/prefer-svelte-reactivity -- read by render callbacks only
   const composers = new Map(); // { file, startLine, endLine, side, text, body?, ... }
   const unsaved = new SvelteMap(); // composer key → file, only if there is text to keep
+  const saving = new SvelteSet(); // composer keys
+  const draftNote = $derived(
+    [...unsaved.keys()].every((key) => saving.has(key))
+      ? 'diff.savingComment'
+      : 'diff.finishDrafts',
+  );
+  let commentsFailed = $state(false);
   const draftFiles = $derived(new Set(unsaved.values()));
   // On mobile one composer is on the screen, above the diff.
   let mobileComposer = '';
@@ -287,8 +302,22 @@
   // Best-effort: a failure here must not block the diff.
   const loadComments = () =>
     withStage('reviews', getReviewComments(sessionId, { machineId }), 15000)
-      .then((r) => r.comments || [])
-      .catch(() => []);
+      .then((r) => {
+        commentsFailed = false;
+        return r.comments || [];
+      })
+      .catch(() => {
+        commentsFailed = true;
+        return [];
+      });
+
+  async function retryComments() {
+    const node = viewport;
+    const savedComments = await loadComments();
+    if (viewport !== node || commentsFailed) return;
+    comments = savedComments;
+    for (const file of new Set(comments.map((comment) => comment.file))) refreshItem(file);
+  }
 
   async function init(node) {
     // Also true when the sheet was opened again meanwhile: that is another node.
@@ -316,7 +345,8 @@
         loading = false;
         return;
       }
-      const diffs = mod.parsePatchFiles(diffRes.diff || '').flatMap((p) => p.files);
+      patch = diffRes.diff || '';
+      const diffs = mod.parsePatchFiles(patch).flatMap((p) => p.files);
       if (diffs.length === 0) {
         emptyState = 'empty';
         loading = false;
@@ -371,6 +401,8 @@
     codeView = null;
     codeViewOptions = null;
     fileDiffs = null;
+    patch = '';
+    wholeDiffs.clear();
     comments = [];
     repoRoot = '';
     files = [];
@@ -378,6 +410,8 @@
     isFileOpen = false;
     composers.clear();
     unsaved.clear();
+    saving.clear();
+    commentsFailed = false;
     truncated = false;
     mobileComposer = '';
     loading = false;
@@ -391,6 +425,7 @@
   function buildCodeView() {
     const { CodeView } = diffsMod;
     registerDiffTheme(diffsMod);
+    keepRowsBelowLastLine(diffsMod);
     codeViewOptions = {
       diffStyle: layout,
       themeType: diffThemeType(),
@@ -401,6 +436,7 @@
       overflow: 'wrap',
       diffIndicators: 'classic',
       hunkSeparators: 'line-info-basic',
+      expansionLineCount: Infinity,
       enableLineSelection: true,
       enableGutterUtility: true,
       lineHoverHighlight: 'both',
@@ -413,6 +449,7 @@
       onSelectedLinesChange: (selection) => (marked = selection),
       onPostRender: (node, { fileDiff }) => {
         markCurrentChange(node, fileDiff?.name);
+        prepareFolds(node, fileDiff);
         if (isWritingOutOfView() && writingIn.checkVisibility()) {
           writingIn.focus({ preventScroll: true });
         }
@@ -451,6 +488,96 @@
         : [fileDiffs.get(currentPath)];
     codeView.setItems(shown.map((file) => makeItem(file)));
     codeView.render();
+    // Only then the renderer knows what is below the last change.
+    if (view === 'one' && shown.length) loadAllLines(shown[0]);
+  }
+
+  // Resolves to true when the file has all its lines, else to the text that says why not.
+  function loadAllLines(part) {
+    if (!canHaveMoreLines(part)) return Promise.resolve(t('diff.unfoldFailed'));
+    const loaded = wholeDiffs.get(part.name);
+    if (loaded) return loaded.name ? Promise.resolve(true) : loaded;
+    const node = viewport;
+    const loading = (async () => {
+      let result = t('diff.unfoldFailed');
+      try {
+        const { diff } = await getFileDiff(
+          sessionId,
+          { path: part.name, previous: part.prevName },
+          { machineId },
+        );
+        if (viewport !== node || !codeView) return result;
+        const whole = withAllLines(diffsMod, { part, patch, wholePatch: diff });
+        if (whole) {
+          wholeDiffs.set(part.name, whole);
+          if (view === 'all' || currentPath === part.name) codeView.updateItem(makeItem(part));
+          return true;
+        }
+        result = t('diff.unfoldChanged');
+      } catch {
+        // Too large, a file that may hold secrets, or no connection.
+      }
+      // A later click tries again.
+      if (viewport === node) wholeDiffs.delete(part.name);
+      return result;
+    })();
+    wholeDiffs.set(part.name, loading);
+    return loading;
+  }
+
+  async function unfold(part, hunkIndex, isKeyboard) {
+    const node = viewport;
+    const result = await loadAllLines(part);
+    if (viewport !== node || !codeView) return;
+    if (result !== true) {
+      showToast(result, { id: 'diff-toast', duration: 5000 });
+      return;
+    }
+    const item = codeView.getRenderedItems().find(({ id }) => id === part.name);
+    item?.instance.expandHunk(hunkIndex, 'both');
+    // The fold that had the focus is gone.
+    if (isKeyboard) viewport.focus({ preventScroll: true });
+  }
+
+  // The renderer writes English and gives the folds no way to use them by keyboard.
+  function prepareFolds(node, shownDiff) {
+    const part = fileDiffs?.get(shownDiff?.name);
+    if (!part) return;
+    for (const wrapper of node.shadowRoot?.querySelectorAll('[data-separator-wrapper]') ?? []) {
+      const text = wrapper.querySelector('[data-unmodified-lines]');
+      const count = parseInt(text?.textContent, 10);
+      if (!count) continue;
+      text.textContent =
+        count === 1 ? t('diff.unchangedLine') : t('diff.unchangedLines', { count });
+      if (!canHaveMoreLines(part)) continue;
+      const separator = wrapper.parentElement;
+      const isWhole = !shownDiff.isPartial;
+      if (!isWhole && !wrapper.querySelector('[data-expand-button]')) {
+        const place = document.createElement('div');
+        place.dataset.expandButton = '';
+        place.append(iconNode(UnfoldVertical, { size: 14 }));
+        wrapper.prepend(place);
+      } else if (isWhole) {
+        const place = wrapper.querySelector('[data-expand-button]');
+        place?.removeAttribute('role');
+        place?.replaceChildren(iconNode(UnfoldVertical, { size: 14 }));
+      }
+      wrapper.setAttribute('role', 'button');
+      wrapper.tabIndex = 0;
+      wrapper.title = t('diff.unfold');
+      const show = (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        const hunkIndex = isWhole
+          ? Number(separator.dataset.expandIndex)
+          : hunkAfterFold(part, separator);
+        if (hunkIndex >= 0) unfold(part, hunkIndex, event.type === 'keydown');
+      };
+      wrapper.onclick = show;
+      wrapper.onkeydown = (event) => {
+        if (event.key === 'Enter' || event.key === ' ') show(event);
+      };
+    }
   }
 
   function setView(next) {
@@ -611,7 +738,7 @@
     return {
       id: file.name,
       type: 'diff',
-      fileDiff: file,
+      fileDiff: wholeDiffs.get(file.name)?.name ? wholeDiffs.get(file.name) : file,
       annotations: annotationsFor(file.name),
       // Folding is for the long page; a file shown by itself has no header to unfold it.
       collapsed: view === 'all' && collapsedFiles.has(file.name),
@@ -779,6 +906,7 @@
     const composer = composers.get(key);
     if (!composer || composer.saving) return;
     composer.saving = true;
+    saving.add(key);
     unsaved.set(key, composer.file);
     composer.syncFields?.();
     try {
@@ -795,13 +923,16 @@
       composer.failed = true;
     } finally {
       composer.saving = false;
+      saving.delete(key);
       composer.syncFields?.();
     }
   }
 
   async function removeComment(comment) {
     if (unsaved.has(comment.id) || composers.get(comment.id)?.saving) {
-      showToast(t('diff.finishDrafts'), { id: 'diff-toast' });
+      showToast(t(saving.has(comment.id) ? 'diff.savingComment' : 'diff.finishDrafts'), {
+        id: 'diff-toast',
+      });
       return;
     }
     const node = viewport;
@@ -845,7 +976,9 @@
     const file = files.find((file) => file.path === path);
     if (!file) return;
     showExplanation(path);
-    const excerpt = diffExcerpt(file.diff, range);
+    // Marked lines can also be unfolded ones.
+    const whole = range && wholeDiffs.get(path);
+    const excerpt = diffExcerpt(whole?.name ? whole : file.diff, range);
     if (!excerpt || excerpt.tooLarge) {
       explainError = {
         path,
@@ -1114,6 +1247,14 @@
       {/each}
     </ul>
   {/snippet}
+  {#snippet commentsNotice()}
+    <p class="diff-comments-failed" role="alert">
+      {t('diff.commentsFailed')}
+      <button type="button" class="diff-text-button" onclick={retryComments}
+        >{t('start.retry')}</button
+      >
+    </p>
+  {/snippet}
   {#snippet sendButton()}
     <button type="button" class="diff-submit" onclick={submitReview}
       >{comments.length === 1
@@ -1180,8 +1321,9 @@
           onSelect={showFile}
           onToggleSeen={(file) => setSeen(file, !isSeen(file))}
         />
-        {#if comments.length || unsaved.size}
+        {#if comments.length || unsaved.size || commentsFailed}
           <footer class="diff-side-foot">
+            {#if commentsFailed}{@render commentsNotice()}{/if}
             {#if strandedComments.length}
               <details class="diff-stranded">
                 <summary>{t('diff.strandedComments', { count: strandedComments.length })}</summary>
@@ -1189,8 +1331,8 @@
               </details>
             {/if}
             {#if unsaved.size}
-              <p class="diff-finish-draft" role="status">{t('diff.finishDrafts')}</p>
-            {:else}
+              <p class="diff-finish-draft" role="status">{t(draftNote)}</p>
+            {:else if comments.length}
               {@render sendButton()}
             {/if}
           </footer>
@@ -1257,6 +1399,7 @@
           {/if}
         </p>
       {/if}
+      {#if !loading && !files.length && commentsFailed}{@render commentsNotice()}{/if}
       {#if !loading && !files.length && comments.length}
         <!-- For example after everything was committed: the comments are still there. -->
         <section class="diff-kept-comments" aria-label={t('diff.savedComments')}>
@@ -1313,6 +1456,7 @@
       {/if}
       <div
         class="diff-codeview"
+        tabindex="-1"
         class:two-columns={view === 'one' &&
           layout === 'split' &&
           !['new', 'deleted'].includes(current?.type)}

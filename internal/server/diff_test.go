@@ -184,3 +184,71 @@ func TestReviewCommentsValidation(t *testing.T) {
 		t.Fatalf("inverted range: got %d", w.Code)
 	}
 }
+
+func TestGitDiffOfOneFile(t *testing.T) {
+	root := t.TempDir()
+	name := "review.jsonl"
+	writeSessionFile(t, root, "project", name)
+	cwd := filepath.Join(root, "cwd")
+	gitRun := func(args ...string) {
+		t.Helper()
+		cmd := exec.Command("git", args...)
+		cmd.Dir = cwd
+		if output, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v: %s", args, err, output)
+		}
+	}
+	gitRun("init", "-q")
+	gitRun("config", "user.email", "t@example.com")
+	gitRun("config", "user.name", "T")
+	text := strings.Repeat("same\n", 40)
+	for _, file := range []string{"a.txt", ".env"} {
+		if err := os.WriteFile(filepath.Join(cwd, file), []byte("first\n"+text+"old\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.Mkdir(filepath.Join(cwd, "app"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(cwd, "app/.env"), []byte("made up\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	gitRun("add", ".")
+	gitRun("commit", "-qm", "start")
+	if err := os.WriteFile(filepath.Join(cwd, "app/.env"), []byte("made up too\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for _, file := range []string{"a.txt", ".env"} {
+		if err := os.WriteFile(filepath.Join(cwd, file), []byte("first\n"+text+"new\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	s := &Server{sessionsDir: root}
+	get := func(query string) *httptest.ResponseRecorder {
+		w := httptest.NewRecorder()
+		s.handleGitDiff(w, httptest.NewRequest(http.MethodGet, "/api/git/diff?id="+name+"&"+query, nil))
+		return w
+	}
+	var response struct {
+		Diff string `json:"diff"`
+	}
+	w := get("file=a.txt")
+	if err := json.Unmarshal(w.Body.Bytes(), &response); err != nil || w.Code != http.StatusOK {
+		t.Fatalf("status = %d, err = %v", w.Code, err)
+	}
+	if !strings.Contains(response.Diff, "\n first\n") || !strings.Contains(response.Diff, "\n-old\n+new\n") {
+		t.Errorf("not the whole file: %q", response.Diff)
+	}
+	for _, query := range []string{
+		"file=", "file=.", "file=../a.txt", "file=/etc/passwd", "file=.git/config",
+		"file=.env", "file=a.txt&previous=.env", "file=a.txt&previous=../b",
+	} {
+		if w := get(query); w.Code != http.StatusNotFound || strings.Contains(w.Body.String(), "same") {
+			t.Errorf("%s: status = %d, want 404 without content", query, w.Code)
+		}
+	}
+	if w := get("file=app"); strings.Contains(w.Body.String(), "made up") {
+		t.Errorf("a folder shows the files in it: %s", w.Body.String())
+	}
+}

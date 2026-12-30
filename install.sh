@@ -23,6 +23,7 @@ fi
 BINARY="$INSTALL_DIR/pi-web"
 SRC_DIR="$(cd "$(dirname "$0")" && pwd)"
 VERSION_FILE="${HOME}/.pi/agent/pi-web-version"
+LAUNCHD_PLIST="${HOME}/Library/LaunchAgents/com.pi-web.plist"
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -185,7 +186,10 @@ install_binary() {
     if [[ "$(uname -s)" == "Linux" ]]; then
       systemctl --user stop pi-web.service 2>/dev/null || true
     elif [[ "$(uname -s)" == "Darwin" ]]; then
-      launchctl unload "${HOME}/Library/LaunchAgents/com.pi-web.plist" 2>/dev/null || true
+      if macos_service_is_loaded; then
+        trap bring_macos_service_back EXIT
+        unload_macos_service || exit 1
+      fi
     fi
     # Also try pkill for manually-started instances
     pkill -f "${BINARY}" 2>/dev/null || true
@@ -251,8 +255,37 @@ fetch_config() {
 }
 
 # ── macOS auto-start ─────────────────────────────────────────────────
+macos_service_is_loaded() { launchctl list com.pi-web &>/dev/null; }
+
+# launchctl answers before the service has ended, and launchd does not load it again
+# until then. It kills a service that takes longer than 20 seconds.
+unload_macos_service() {
+  launchctl bootout "gui/$(id -u)" "$LAUNCHD_PLIST" 2>/dev/null || launchctl unload "$LAUNCHD_PLIST" 2>/dev/null || true
+  local second
+  for second in {1..30}; do
+    macos_service_is_loaded || return 0
+    sleep 1
+  done
+  err "launchd did not stop pi-web within 30 seconds. If pi-web does not run afterwards, start it with: launchctl load \"${LAUNCHD_PLIST}\""
+  return 1
+}
+
+load_macos_service() {
+  if [[ ! -f "$LAUNCHD_PLIST" ]] || macos_service_is_loaded; then return 0; fi
+  launchctl bootstrap "gui/$(id -u)" "$LAUNCHD_PLIST" 2>/dev/null || launchctl load "$LAUNCHD_PLIST" || true
+  macos_service_is_loaded
+}
+
+# Runs when the installer ends, however it ends, after it stopped a pi-web that ran.
+bring_macos_service_back() {
+  if ! load_macos_service; then
+    err "pi-web is stopped: launchd did not load it. Start it with: launchctl load \"${LAUNCHD_PLIST}\""
+    exit 1
+  fi
+}
+
 setup_macos() {
-  local plist_dst="${HOME}/Library/LaunchAgents/com.pi-web.plist"
+  local plist_dst="$LAUNCHD_PLIST"
   local needs_reload=true
 
   mkdir -p "${HOME}/Library/LaunchAgents"
@@ -287,10 +320,11 @@ setup_macos() {
 
   if [[ "$needs_reload" == "true" ]]; then
     cp "$generated" "$plist_dst"
-    launchctl bootout "gui/$(id -u)" "$plist_dst" 2>/dev/null || launchctl unload "$plist_dst" 2>/dev/null || true
-    launchctl bootstrap "gui/$(id -u)" "$plist_dst" 2>/dev/null || launchctl load "$plist_dst"
+    unload_macos_service || exit 1
     info "macOS auto-start configured (launchd)"
   fi
+  # Not an error on a Mac that was set up over ssh, where nobody is logged in yet.
+  load_macos_service || warn "launchd did not load pi-web. It starts at the next login, or with: launchctl load \"${plist_dst}\""
 
   rm -f "$generated"
 
@@ -395,6 +429,32 @@ setup_env() {
   set_env_var "$env_file" "PATH" "${PATH}"
 }
 
+# A key from an earlier pi-web makes this one connect: nobody should have to guess.
+report_website_keys() {
+  local previous="$1" dir current key reported=""
+  current="$(service_agent_dir)"
+  for dir in "$current" "$previous" "${HOME}/.pi/agent"; do
+    key="${dir}/pi-web/remote.json"
+    if [[ ! -e "$key" || "$reported" == *"|${key}|"* ]]; then continue; fi
+    reported="${reported}|${key}|"
+    if [[ "$dir" == "$current" ]]; then
+      info "This pi-web connects to the piremotecontrol website, with the key in ${key}. To stop that: rm $(printf '%q' "$key")"
+    else
+      warn "Another folder has a key for the piremotecontrol website, which this pi-web does not use: ${key}. To remove it: rm $(printf '%q' "$key")"
+    fi
+  done
+}
+
+service_agent_dir() {
+  local dir
+  dir="$(sed -n 's/^[[:space:]]*PI_CODING_AGENT_DIR=//p' "${HOME}/.config/pi-web/env" 2>/dev/null | tail -1 | tr -d '\r' || true)"
+  dir="${dir%"${dir##*[![:space:]]}"}"
+  case "$dir" in
+    \"*\" | \'*\') dir="${dir:1:${#dir}-2}" ;;
+  esac
+  printf '%s\n' "${dir:-${HOME}/.pi/agent}"
+}
+
 # ── Main ────────────────────────────────────────────────────────────
 main() {
   echo ""
@@ -444,6 +504,8 @@ main() {
   fi
 
   install_ctl
+  local previous_agent_dir
+  previous_agent_dir="$(service_agent_dir)"
   setup_env
 
   case "$(uname -s)" in
@@ -451,6 +513,7 @@ main() {
     Linux)  setup_linux ;;
   esac
 
+  report_website_keys "$previous_agent_dir"
   info "Done! pi-web ${tag} is ready."
   echo ""
 }

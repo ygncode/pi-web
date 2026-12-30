@@ -37,3 +37,9 @@ func (s *Server) handleArtifactPreview(w http.ResponseWriter, _ *http.Request) {
 	header.Set("Referrer-Policy", "no-referrer")
 	_, _ = io.WriteString(w, artifactPreviewPage)
 }
+
+// ArtifactPreview returns the preview frame's page and its policy, for the
+// piremotecontrol website, which serves the same frame.
+func ArtifactPreview() (page, policy string) {
+	return artifactPreviewPage, artifactPreviewPolicy
+}

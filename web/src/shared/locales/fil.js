@@ -280,8 +280,9 @@ export default {
   'diff.oldVersion': 'bago ang pagbabago',
   'diff.draft': 'Burador',
   'diff.finishDrafts': 'I-save o kanselahin muna ang iyong burador',
+  'diff.commentsFailed': 'Hindi ma-load ang iyong mga na-save na komento.',
   'diff.savedComments': 'Mga na-save na komento',
-  'diff.strandedComments': 'Mga komento sa code na wala na sa diff ({count})',
+  'diff.strandedComments': 'Mga komento sa labas ng mga pagbabago ({count})',
   'diff.truncated': 'Masyadong malaki ang diff para ipakita ang lahat ng binagong file.',
   'diff.explainFile': 'Ipaliwanag ang file',
   'diff.explainLines': 'Ipaliwanag ang mga minarkahang linya',
@@ -299,6 +300,13 @@ export default {
   'diff.explainFailed':
     'Hindi makakuha ng paliwanag. Maaari mong subukan ulit o palitan ang model sa Mga Setting.',
   'diff.explanationStale': 'Nagbago ang diff mula nang gawin ang paliwanag na ito.',
+  // Between two changes. A click shows these lines.
+  'diff.unchangedLine': '1 linyang hindi nabago',
+  'diff.unchangedLines': '{count} linyang hindi nabago',
+  'diff.unfold': 'Ipakita ang mga linyang ito',
+  'diff.unfoldChanged':
+    'Nagbago na ang file na ito sa pagitan. Isara ang window at buksan ito ulit.',
+  'diff.unfoldFailed': 'Hindi maipakita ang iba pang mga linya ng file na ito.',
   'diff.collapseAll': 'I-collapse lahat',
   'diff.expandAll': 'I-expand lahat',
   'diff.collapseFile': 'I-collapse ang file',
@@ -345,7 +353,6 @@ export default {
   'terminal.restore': 'Mas maliit',
   'terminal.resize': 'Baguhin ang laki ng terminal',
   'terminal.addToChat': 'Idagdag sa chat',
-  'terminal.selectFirst': 'Pumili muna ng text sa terminal',
   'terminal.selectHint': 'Pindutin nang matagal ang isang salita para pumili ng text.',
   'terminal.copy': 'Kopyahin',
   'terminal.paste': 'I-paste',
@@ -523,6 +530,8 @@ export default {
   'composer.queueSendNow': 'ipadala ngayon',
   'composer.queueExit': 'lumabas',
   'composer.queueImageCount': 'Mga nakakabit na larawan: {count}',
+  'composer.queuePauseFailed': 'Hindi maihinto ang pila: {error}',
+  'composer.queueResumeFailed': 'Hindi maipagpatuloy ang pila: {error}',
   'composer.queueAddFailed': 'Hindi maipila ang mensahe: {error}',
   'composer.queueSavedLocally': 'awtomatiko',
   'composer.queueSavedLocallyHint':
@@ -827,6 +836,21 @@ export default {
   'previews.close': 'Isara',
   'previews.closeNamed': 'Isara ang {name}',
   'previews.closeAll': 'Isara lahat',
+  'previews.choose': 'App',
+  'previews.another': 'Ibang app…',
+  'previews.reload': 'I-reload',
+  'previews.newTab': 'Buksan sa bagong tab',
+  'previews.loading': 'Binubuksan ang {name}…',
+  'previews.emptyTitle': 'Tingnan dito ang iyong tumatakbong app',
+  'previews.stoppedTitle': 'Hindi tumatakbo ang {name}',
+  'previews.stoppedText':
+    'Walang sumasagot sa port {port}. Lalabas ulit dito ang app sa sandaling tumakbo ito.',
+  'previews.ask': 'Ipasimula ito sa pi',
+  'previews.askText': 'Pakisimulan ang app sa port {port}.',
+  'previews.end': 'Isara ang preview',
+  'previews.grabbing':
+    'Paulit-ulit na inaagaw ng {name} ang keyboard, kaya hindi na ito ipinapakita.',
+  'previews.showAgain': 'Ipakita ulit',
   'previews.errorOff': 'Naka-off ang mga preview.',
   'previews.errorBadPort': 'Maglagay ng port sa pagitan ng 1 at 65535.',
   'previews.errorOwnPort': 'Ginagamit ng pi-web ang port na ito. Ilagay ang port ng iyong app.',
@@ -1054,6 +1078,27 @@ export default {
 
   // ── Machines ──
   'machines.title': 'Mga Machine',
+  'service.intro':
+    'Ang sarili mong mga computer, nakakonekta sa website na ito. Bawat isa ay nagpapatakbo ng pi at pi-web, at ito mismo ang nagbubukas ng koneksyon: walang bukas na port, walang Tailscale.',
+  'service.securityNote':
+    'Sinumang makakagamit ng account mo rito ay makakapagpatakbo ng mga command sa mga computer na ito. Dumadaan sa website na ito ang nakikita mo, pero wala itong iniimbak sa mga iyon.',
+  'service.emptyTitle': 'Wala pang machine',
+  'service.empty': 'Magdagdag ng isa: magpapatakbo ka ng isang command doon, at lalabas ito rito.',
+  'service.runThis': 'Patakbuhin ito sa machine',
+  'service.runThisHint':
+    'Sa isang terminal doon, gamit ang karaniwan mong user. Isang beses lang gagana ang code, sa loob ng 10 minuto.',
+  'service.copy': 'Kopyahin',
+  'service.copied': 'Nakopya',
+  'service.waiting': 'Hinihintay na kumonekta ang machine…',
+  'service.readScript': 'Basahin muna ang script',
+  'service.rename': 'Palitan ang pangalan ng {name}',
+  'service.limitReached':
+    'Naubos na ng account na ito ang busy time nito para sa buwang ito. Lalabas na ngayon ang mga sagot kapag tapos na, hindi salita por salita. Gumagana pa rin ang pagpapadala, pagbabasa at paghinto.',
+  'service.pagesFull':
+    'Nakabukas ang machine na ito sa napakaraming tab o device. Huminto na sa pag-update ang page na ito; i-reload ito para magamit ang machine dito.',
+  'service.confirmRemove': 'Alisin ang {name}?',
+  'service.confirmRemoveMessage':
+    'Madidiskonekta ito agad at hindi na gagana ang key nito. Mananatili rito ang mga session nito. Para magamit itong muli sa website na ito, idagdag ito ulit.',
   'machines.intro':
     'Gamitin mula rito ang mga pi session sa iba mo pang machine. Kailangan ng bawat isa ang pi at pi-web, at dapat nasa iisang tailnet.',
   'machines.securityNote':

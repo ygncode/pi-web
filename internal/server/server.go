@@ -77,6 +77,7 @@ type Deps struct {
 // Server holds runtime state — connected SSE clients and last-seen modtimes
 // per session file. Construct via New; register HTTP routes via Register.
 type Server struct {
+	settingChanges        settingChanges
 	agentDir              string
 	sessionsDir           string
 	clients               []*sseClient
@@ -500,6 +501,7 @@ func (s *Server) registerWeb(mux *http.ServeMux) {
 	mux.HandleFunc("/api/machines/versions", s.auth.Wrap(s.handleMachineVersions))
 	mux.HandleFunc("/api/machines/update", s.auth.Wrap(s.handleMachineUpdate))
 	mux.HandleFunc("/api/machines/events", s.auth.Wrap(s.endingStream(s.handleMachineEvents)))
+	mux.HandleFunc("/preview-frame", s.auth.Wrap(s.handlePreviewFrame))
 	mux.HandleFunc("/api/previews", s.getPostHandler(s.handleGetPreviews, s.handleUpdatePreviews))
 	mux.HandleFunc("/api/terminals", s.terminalHandler(s.handleTerminals))
 	mux.HandleFunc("/api/terminals/socket", s.terminalHandler(s.handleTerminalSocket))
