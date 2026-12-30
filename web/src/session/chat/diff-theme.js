@@ -132,14 +132,14 @@ export const diffLayout = { paddingTop: 0, paddingBottom: 48, gap: 24 };
 export const diffCSS = `
   :host {
     --diffs-font-family: var(--font-code);
-    --diffs-header-font-family: var(--font-sans);
+    --diffs-header-font-family: var(--font-interface);
     --diffs-font-size: 13px;
     --diffs-line-height: ${LINE_HEIGHT}px;
     --diffs-gap-block: 0px;
     --diffs-gap-style: 0;
     --diffs-min-number-column-width: 4ch;
     --diffs-mixer: var(--text);
-    --diffs-fg-number-override: color-mix(in srgb, var(--text) 78%, var(--body-bg));
+    --diffs-fg-number-override: var(--text-quiet);
     --diffs-fg-number-addition-override: var(--diffs-fg-number-override);
     --diffs-fg-number-deletion-override: var(--diffs-fg-number-override);
     --diffs-bg-context-override: var(--diffs-bg);
@@ -185,6 +185,10 @@ export const diffCSS = `
     :host { --diffs-min-number-column-width: 3ch; }
     [data-column-number], [data-gutter-buffer] { padding-inline: 0.5ch; font-size: 11px; }
   }
+  [data-current-change] { box-shadow: inset 2px 0 var(--toolDiffAdded); }
+  [data-current-change][data-line-type='change-deletion'] {
+    box-shadow: inset 2px 0 var(--toolDiffRemoved);
+  }
   [data-content-buffer] {
     background: color-mix(in srgb, var(--text) 3%, var(--diffs-bg));
   }
@@ -192,7 +196,7 @@ export const diffCSS = `
     border-left: 1px solid var(--sheet-line);
   }
   [data-separator] [data-separator-content] {
-    color: color-mix(in srgb, var(--text) 78%, var(--body-bg));
+    color: var(--text-quiet);
     font-size: 12px;
   }
 `;

@@ -255,7 +255,7 @@ func (s *Server) syncArchivedProjectPrefs(action, project string, paths []string
 		return
 	}
 	if project == "" && len(paths) == 1 {
-		if resolved, err := sessions.ResolveByID(s.sessionsDir, filepath.Base(paths[0])); err == nil {
+		if resolved, err := s.resolveSummary(filepath.Base(paths[0])); err == nil {
 			project = resolved.Session.Project
 		}
 	}

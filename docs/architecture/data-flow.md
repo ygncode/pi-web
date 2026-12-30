@@ -94,12 +94,26 @@ LoadAll(dir)
     ├──▶ For each .jsonl file:
     │         ├──▶ Check modtime against cache
     │         ├──▶ MATCH → return cached SessionSummary
-    │         └──▶ MISMATCH → ParseSummary + store in cache
+    │         └──▶ MISMATCH → parse the new lines + store in cache
     │
     ├──▶ Evict files no longer on disk
     │
     └──▶ SortByActivity (descending by timestamp)
 ```
+
+**Only new lines are parsed.** The cache keeps, in memory, what the lines read so far
+add up to, how many bytes they were, and a hash of those bytes. When a file changed,
+`readNewLines` (`internal/sessions/grown_file.go`) hashes that part again and parses
+only what follows. Reading and hashing 35 MB takes a few milliseconds; parsing it takes
+hundreds. When the hash differs (replaced, rewritten or shortened), everything is
+parsed again. A last line without a line end may still be written: it counts when it is
+valid JSON, and is read again next time.
+
+`Cache.Resolve` gives the whole session, `Cache.ResolveSummary` only what the list
+shows. Requests that need no messages (queue, commands, sending, rename, …) use the
+second through `Server.resolveSummary`. Nothing of this is stored on disk, and
+`Forget` drops all of it when a session is deleted or moved. Whether chat is possible
+is checked on every call, since the folder can disappear without a change of the file.
 
 ## Data Flow: Viewing a Session
 
