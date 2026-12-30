@@ -76,6 +76,12 @@ describe('findProgramGap', () => {
     expect(await findProgramGap(fakePi(options) as any, packageRoot)).toEqual(gap);
   });
 
+  it('knows a program in the bin folder of the agent folder', async () => {
+    writeFileSync(program, '');
+    vi.stubEnv('PI_WEB_INSTALL_DIR', join(root, 'elsewhere'));
+    expect(await findProgramGap(fakePi() as any, packageRoot)).toBeNull();
+  });
+
   it('ignores a source checkout', async () => {
     expect(await findProgramGap(fakePi() as any)).toBeNull();
   });

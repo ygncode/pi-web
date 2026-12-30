@@ -91,6 +91,9 @@ func runInstall(ctx context.Context) error {
 // installProgram is the update without the checks of installChecked, for where
 // canCheckUpdates is false.
 func installProgram(ctx context.Context, program string) error {
+	if err := settleUpdates(""); err != nil {
+		return err
+	}
 	cleanupStaleNPMTemps()
 	if err := runCaptured(installCmd(ctx)); err != nil {
 		return err

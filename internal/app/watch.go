@@ -73,7 +73,7 @@ func installWatched(ctx context.Context, agreed func(version string) error) erro
 	}
 	prepareCtx, cancel := context.WithTimeout(ctx, prepareLimit)
 	defer cancel()
-	update, err := prepareUpdate(prepareCtx, program)
+	update, err := prepareUpdate(prepareCtx, program, "")
 	if err != nil {
 		return err
 	}
