@@ -75,6 +75,10 @@ func (f *fakeSender) Send(ctx context.Context, sessionID, sessionPath string, ch
 	return nil
 }
 
+func (f *fakeSender) StartSend(sessionID, sessionPath string, message chat.Request) (func(context.Context, func(error)) error, error) {
+	return func(ctx context.Context, _ func(error)) error { return f.Send(ctx, sessionID, sessionPath, message) }, nil
+}
+
 func (f *fakeSender) StartRun(sessionID, sessionPath string, run workers.NewRun) (func(context.Context) error, error) {
 	return func(ctx context.Context) error {
 		if f.startRunGate != nil {

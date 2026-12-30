@@ -294,9 +294,12 @@ pause/resume, and per-row delete / send-now / edit actions.
   dispatches one item per session at a time: until a popped item has reached
   the worker, further wake-ups for that session do nothing, so two queued
   messages cannot race each other to the worker. The browser is just a viewer; queues survive refreshes,
-  browser closes, and pi-web restarts. Sends that arrive before the worker is
-  running reach it in the order they arrived (`Manager.Send`), so a steer
-  cannot overtake the message that started the run. The drainer also waits while the
+  browser closes, and pi-web restarts. Messages and commands reach pi in the
+  order they arrived, also while it is still starting: `/api/chat` and `/api/bash`
+  take a place in the session's line before they answer (`internal/workers/turn.go`).
+  Stop holds back what pi has not been given yet and gives the messages back. A
+  message that pi never got, because it did not start, goes to the queue marked as
+  stopped (`holdUnsent`), several of them in the order they were sent. The drainer also waits while the
   session runs outside pi-web (a terminal `pi`), and `/api/chat` itself parks
   the message in this queue in that case (`202 {status:"queued",
   external:true}`), images included. See [web-to-terminal.md](./web-to-terminal.md).
