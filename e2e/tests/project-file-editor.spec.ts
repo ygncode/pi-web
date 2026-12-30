@@ -31,7 +31,8 @@ test("restores a Files draft and confirms each newer disk version before replaci
     await expect(field).toBeInViewport({ ratio: 1 });
     await expect(field).toHaveCSS("font-size", "16px");
     expect((await field.boundingBox())?.height).toBeGreaterThan(128);
-    expect((await save.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+    // Polled, because the desktop window grows to its size while it opens.
+    await expect.poll(async () => (await save.boundingBox())?.height).toBeGreaterThanOrEqual(44);
     await field.fill("my edited line\nsecond line\n");
     await expect(editor.getByText("Unsaved draft", { exact: true })).toBeVisible();
     await page.reload();
