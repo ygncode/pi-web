@@ -220,6 +220,11 @@ test.describe("failed comment save", () => {
     await expect(box).toHaveValue("written on a phone");
     await page.unroute(`**${reviewsURL}`);
 
+    // The list says where the draft is, and nothing can be sent before it is saved.
+    if (phone) await page.getByRole("button", { name: "Back to the list" }).click();
+    await expect(row(page, "src/trails.js")).toContainText("Draft");
+    await expect(page.locator(".diff-finish-draft")).toBeVisible();
+    await expect(page.locator(".diff-submit")).toHaveCount(0);
     await openFile("src/list.js");
     await expect(code(page).getByText("TWO in list")).toBeVisible();
     await expect(box).toBeHidden();
