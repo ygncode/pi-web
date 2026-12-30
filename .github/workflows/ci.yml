@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, master]
   pull_request:
-    branches: [main, master]
+    branches: [main, master, ci-try-base]
 
 # A new push to a pull request cancels its older run. A run of main has a group of
 # its own: in a shared one, a third merge would drop the second while it waits.
