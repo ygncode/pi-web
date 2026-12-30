@@ -21,14 +21,16 @@ exists. It makes no connection, and its pages do not change.
 | `connect --code-stdin` | Says what the website may do here, reads a one-time code, trades it for a key and writes `remote.json` |
 | `connect --key-stdin` | The same with a key |
 | `connect --code CODE` | As `--code-stdin`, but other users of the computer can see the code in the process list |
+| `terminal on`, `terminal off` | Lets the website open terminals here, or not. On unless the user turned it off; `off` holds when this computer is connected again |
 | `disconnect` | Removes `remote.json`. The website lists the machine until it is removed there. Work that is already running goes on |
 | `status` | Which website `remote.json` names |
 
 **Which folder.** The key belongs in the agent dir of the pi-web that shall connect. A shell
 and a pi-web service can have different ones: the service gets `PI_CODING_AGENT_DIR` from
-`~/.config/pi-web/env`. So `status` and `disconnect` look in the folder of the shell, that of
-the env file and `~/.pi/agent`, and name what they found. `disconnect` fails when it removed
-nothing, and with keys in several folders it removes none until `--agent-dir` says which.
+`~/.config/pi-web/env`. So `status`, `terminal` and `disconnect` look in the folder of the shell, that of
+the env file and `~/.pi/agent`, and name what they found. `disconnect` fails when there
+is no key, and with keys in several folders both change none until `--agent-dir` says which.
+Without a key `terminal` uses the folder that `connect` would use, so that it can be turned off before connecting.
 `connect` uses the folder that is set; when both are and differ, it stops before the code is used.
 
 `pi-web -remote-protocol` prints the protocol version. A setup script asks this first,
@@ -61,15 +63,15 @@ scripts were tried only with PowerShell on Linux.
 **Disconnecting stops new requests, not work that has started.** An answer of pi, a shell
 command or a schedule that the website started belongs to pi-web and goes on until it ends
 or is stopped there. The same holds when the machine is removed on the website or the
-connection is lost.
+connection is lost. Terminals are different, see [below](#terminals).
 
 ## What the website may do
 
 **Whoever can use the website account has this user's rights here**: chat, shell
-commands, schedules and files. This is not a sandbox. `connect` says so.
+commands, schedules, files and a terminal. This is not a sandbox. `connect` says so.
 
 Only `machines.ForwardedPath` decides which requests are accepted: the same list a hub
-uses, see [the proxy](machines.md#backend). So the terminal, updates, restarts, machine
+uses, see [the proxy](machines.md#backend), and the terminal [unless it is turned off](#terminals). So updates, restarts, machine
 management, previews, push, themes, metrics and debugging are refused. `/api/settings`
 refuses the terminal setting from the website: turning it off ends open terminals. **A path added to
 `forwardedPaths` can be reached from the website too.** Headers go through the hub's
@@ -95,7 +97,7 @@ connection. They carry a mark in their context (`auth.WithRemoteLine`) that
 |---|---|
 | Connection lost | Tries again after 1 second, then less often, up to every minute |
 | 4001, the key is used by another connection | Waits a minute, and says so in the log |
-| 4003, removed on the website | Removes `remote.json`, unless there is a newer one by now |
+| 4003 or HTTP 410, removed on the website | Removes `remote.json`, unless there is a newer one by now |
 | 4004 or HTTP 403, account blocked | Keeps the key, tries every 10 minutes |
 | 4008, protocol broken | Waits 5 minutes |
 | 4010, version not supported | Tries every 10 minutes |
@@ -105,6 +107,36 @@ connection. They carry a mark in their context (`auth.WithRemoteLine`) that
 The line stops topics only after it has released its own lock. Readers and writers of a
 request wait for that request's context, so `cancel` ends them. The line does not wait
 for a request handler that ignores its context.
+
+## Terminals
+
+`internal/remote/terminal.go`. **On for every connected computer, unless its user ran
+`pi-web remote terminal off` there.** The setting for this computer's own terminal counts
+too: while that is off, the website has none. No request or frame of the website changes
+either of them.
+
+**The choice is a file of its own,** `remote-terminal-off` beside `remote.json`. It exists while
+the terminal is off, and holds after a restart, an update, a disconnect and connecting again.
+When it cannot be told whether it is there, the terminal is off. The running pi-web notices it
+as it notices a new key, and connects again.
+
+**Off prevents accidents. It is no protection from somebody who has the account or controls
+the website:** chat runs commands as the same user, and one of them can turn it on again. Who
+must not have a shell here must not be connected.
+
+What a terminal adds to chat: no session records it, limits set inside pi do not apply, and
+it is interactive. Passwords typed into it, such as for `sudo`, pass through the website.
+`remote connect` says so before it sends anything, and the website where a machine is added. Computers that were connected before
+get it with an update, so the website also says it once in each browser when a machine first
+reports a terminal (`TerminalNotice.svelte`).
+The commands that pi-web prints have its own path (`ownCommand`): its folder is often not in
+`PATH`, and an older pi-web there takes `remote` for nothing and starts a server.
+
+- `/api/terminals` is accepted from the website only while it is on, and only with the browser that asks (`who`) and the end of its sign-in (`until`). `auth.WithWebsiteTerminal` carries it to the handler. The list, starting and ending cover only terminals started through the website, at most `terminal.WebsiteLimit`.
+- `open` starts a view of one terminal, `msg` and binary frames carry it, `cancel` ends it. The view is a `terminal.Conn`, as a page's own WebSocket is.
+- Output goes only to a view. A view whose page confirmed nothing for 45 seconds ends. The shell stays.
+- All views together send 20 messages a second, with bursts. The rest waits in the terminal and leaves together.
+- The website's shells end when their browser signs out (`signed-out`) or its sign-in runs out, when the terminal is turned off, when this computer is disconnected or connected anew, also while there is no line, when its account is blocked, and after 10 minutes without a line. Those of this computer stay.
 
 ## The frontend in service mode
 
@@ -116,12 +148,12 @@ has `<meta name="pi-web-service" content="1">`, which pi-web's own pages never h
 - `LineEventSource` replaces `EventSource`: one WebSocket per machine, `/m/<id>/live`. It also produces what `/api/machines/events` would send.
 - A page hidden for a minute gives up its session topics, after 5 minutes the socket. When it is shown again, the session loads what it missed.
 - There is no "this machine": `GET /api/machines` answers `self: null`, and `/` opens the last machine, else the first one online.
-- Settings → Machines is `ServiceMachines.svelte`. Previews, the terminal and CPU use are not shown.
+- Settings → Machines is `ServiceMachines.svelte`. Previews and CPU use are not shown. A terminal is offered where the machine allows it; a page hidden for a minute closes its connection.
 - **A timer must not send a request while nothing runs.** The worker status is asked for when something happens, and every 10 seconds during a run.
 
 ## Tests
 
-- `internal/remote/`: `remote_test.go` for the protocol, `lifecycle_test.go` for connecting, disconnecting and shutdown, against a website on this computer.
+- `internal/remote/`: `remote_test.go` for the protocol, `terminal_test.go` for terminals with a real shell, `lifecycle_test.go` for connecting, disconnecting and shutdown, against a website on this computer.
 - `tests/install/uninstall_test.sh` and `inplace_test.sh`: what happens to `remote.json`.
 - `line-events.test.js`, `worker-status.test.js` and `system-usage.test.js`: service mode.
 - `one-machine.spec.ts`: nothing changes without a connection.

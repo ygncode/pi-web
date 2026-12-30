@@ -269,7 +269,9 @@
     for (const item of taken) collected.add(keyOf(item));
     // All at once: each one that returns goes in front of the text in the box.
     const { text } = stoppedSteersDraft(taken.map(({ message }) => ({ message })));
-    if (!(await returnDraft(draftOwner(), { text }))) return;
+    const isSaved = await returnDraft(draftOwner(), { text });
+    if (taken.some((item) => item.unsure)) draftNotices = [t('command.mayHaveRun')];
+    if (!isSaved) return;
     for (const { position } of taken) await queueApi.remove(position).catch(() => {});
   });
 

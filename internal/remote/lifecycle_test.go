@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -18,6 +19,7 @@ import (
 	"github.com/coder/websocket"
 
 	"pi-web/internal/machines"
+	"pi-web/internal/terminal"
 )
 
 // dialTestLine returns a line of its own, without a client around it.
@@ -132,7 +134,7 @@ func TestARequestThatEndedBeforeItStartedIsNotCarriedOut(t *testing.T) {
 			} else {
 				l.enrolled = func() bool { return false }
 			}
-			s.serve(http.MethodPost, "/api/bash", "", http.Header{})
+			s.serve(http.MethodPost, "/api/bash", "", http.Header{}, "")
 			if called {
 				t.Fatal("the handler was called")
 			}
@@ -199,14 +201,14 @@ func TestNoBodyLeavesBeforeItsAnswerWhileTextIsHeld(t *testing.T) {
 	s.out = []byte("body")
 	s.enqueue()
 	l.mu.Unlock()
-	if message, _, _ := l.nextMessage(); message != nil {
+	if message, _, _, _ := l.nextMessage(); message != nil {
 		t.Fatalf("sent %q before res", message)
 	}
 	l.releaseWrites()
-	if message, _, _ := l.nextMessage(); !strings.Contains(string(message), `"res"`) {
+	if message, _, _, _ := l.nextMessage(); !strings.Contains(string(message), `"res"`) {
 		t.Fatalf("first message %q", message)
 	}
-	if message, binary, _ := l.nextMessage(); !binary || !strings.HasSuffix(string(message), "body") {
+	if message, binary, _, _ := l.nextMessage(); !binary || !strings.HasSuffix(string(message), "body") {
 		t.Fatalf("second message %q", message)
 	}
 }
@@ -219,7 +221,7 @@ func TestAnEventAfterStopIsNotSent(t *testing.T) {
 		late.stop(false)
 		late.onEvent(machines.Event{Name: "run", Data: "{}"})
 		late.onEvent(machines.Event{Name: "chat-preview", Data: `{"content":"a","done":true}`})
-		if message, _, _ := l.nextMessage(); message != nil {
+		if message, _, _, _ := l.nextMessage(); message != nil {
 			t.Fatalf("%s: sent %s", name, message)
 		}
 		l.close()
@@ -243,7 +245,7 @@ func TestUnsubDropsWhatIsNotSentYet(t *testing.T) {
 	if err := l.handle(frame{T: "unsub", Topic: "s1"}); err != nil {
 		t.Fatal(err)
 	}
-	message, _, _ := l.nextMessage()
+	message, _, _, _ := l.nextMessage()
 	frames, _ := parseFrames(message)
 	if len(frames) != 2 || frames[0].Topic != "s2" || frames[1].Topic != "s2" {
 		t.Fatalf("sent %s", message)
@@ -263,7 +265,7 @@ func TestASecondSubLosesNoEvents(t *testing.T) {
 			first.onEvent(machines.Event{Name: "run", Data: "{}"})
 		}
 		l.subscribe(name)
-		message, _, _ := l.nextMessage()
+		message, _, _, _ := l.nextMessage()
 		if frames, _ := parseFrames(message); len(frames) != 3 {
 			t.Fatalf("%s: sent %s", name, message)
 		}
@@ -282,7 +284,7 @@ func TestUnsubAfterASecondSubDropsEverything(t *testing.T) {
 	if err := l.handle(frame{T: "unsub", Topic: "s1"}); err != nil {
 		t.Fatal(err)
 	}
-	if message, _, _ := l.nextMessage(); message != nil {
+	if message, _, _, _ := l.nextMessage(); message != nil {
 		t.Fatalf("sent %s", message)
 	}
 }
@@ -299,7 +301,7 @@ func TestNoMessageIsLargerThanTheWebsiteAccepts(t *testing.T) {
 	s1.onEvent(machines.Event{Name: "chat-preview", Data: string(data)})
 	text, next, done, reloaded := "", 0, false, false
 	for {
-		message, _, _ := l.nextMessage()
+		message, _, _, _ := l.nextMessage()
 		if message == nil {
 			break
 		}
@@ -605,6 +607,22 @@ func TestNothingHappensWithoutAnEnrolment(t *testing.T) {
 }
 
 type untouchedMachine struct{ t *testing.T }
+
+func (m *untouchedMachine) TerminalsOn() bool {
+	m.t.Error("asked about the terminal")
+	return false
+}
+func (m *untouchedMachine) AllowWebsiteTerminals(allowed bool) {
+	if allowed {
+		m.t.Error("allowed the website a terminal")
+	}
+}
+func (m *untouchedMachine) EndWebsiteTerminals(string, bool) {}
+func (m *untouchedMachine) WebsiteTerminalOwners() []string  { return nil }
+func (m *untouchedMachine) ServeWebsiteTerminal(context.Context, string, url.Values, terminal.Conn) error {
+	m.t.Error("served a terminal")
+	return nil
+}
 
 func (m *untouchedMachine) Handler() http.Handler {
 	m.t.Error("asked for the handler")

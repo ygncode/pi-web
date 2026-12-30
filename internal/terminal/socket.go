@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"net/url"
 	"strconv"
 	"time"
 
@@ -27,24 +28,82 @@ type request struct {
 	Bytes int64  `json:"bytes"`
 }
 
-// ServeSocket connects a page to the terminal named in the query. The caller has
-// checked who is asking. Output and keystrokes are binary messages, everything
-// else is JSON.
+// Conn carries one page's view of a terminal. Output and keystrokes are binary
+// messages, everything else is JSON. Its methods return an error once ctx ends.
+type Conn interface {
+	Read(ctx context.Context) (binary bool, data []byte, err error)
+	Write(ctx context.Context, binary bool, data []byte) error
+}
+
+// ServeSocket connects one of this computer's own pages to the terminal named in
+// the query. The caller has checked who is asking.
 func (m *Manager) ServeSocket(w http.ResponseWriter, r *http.Request) error {
 	query := r.URL.Query()
-	t, err := m.get(query.Get("id"))
+	t, err := m.get("", query.Get("id"))
 	if err != nil {
 		return err
 	}
-	conn, err := websocket.Accept(w, r, nil)
+	socket, err := websocket.Accept(w, r, nil)
 	if err != nil {
 		return nil // Accept has answered.
 	}
-	defer conn.CloseNow()
-	conn.SetReadLimit(maxInput)
+	defer socket.CloseNow()
+	socket.SetReadLimit(maxInput)
 
 	// Not r.Context(), which net/http no longer cancels for a taken-over connection.
 	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	go func() {
+		defer cancel()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-time.After(pingInterval):
+			}
+			pingCtx, stop := context.WithTimeout(ctx, pingTimeout)
+			err := socket.Ping(pingCtx)
+			stop()
+			if err != nil {
+				return
+			}
+		}
+	}()
+	if t.serve(ctx, query, socketConn{socket}) {
+		_ = socket.Close(websocket.StatusNormalClosure, "")
+	}
+	return nil
+}
+
+// Serve shows a terminal to owner over conn until the terminal or ctx ends. The
+// caller has checked who is asking.
+func (m *Manager) Serve(ctx context.Context, owner string, query url.Values, conn Conn) error {
+	t, err := m.get(owner, query.Get("id"))
+	if err != nil {
+		return err
+	}
+	t.serve(ctx, query, conn)
+	return nil
+}
+
+type socketConn struct{ socket *websocket.Conn }
+
+func (c socketConn) Read(ctx context.Context) (bool, []byte, error) {
+	kind, data, err := c.socket.Read(ctx)
+	return kind == websocket.MessageBinary, data, err
+}
+
+func (c socketConn) Write(ctx context.Context, binary bool, data []byte) error {
+	kind := websocket.MessageText
+	if binary {
+		kind = websocket.MessageBinary
+	}
+	return c.socket.Write(ctx, kind, data)
+}
+
+// serve reports whether the terminal ended and the page has everything.
+func (t *Terminal) serve(ctx context.Context, query url.Values, conn Conn) bool {
+	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	cols, _ := strconv.Atoi(query.Get("cols"))
 	rows, _ := strconv.Atoi(query.Get("rows"))
@@ -56,33 +115,16 @@ func (m *Manager) ServeSocket(w http.ResponseWriter, r *http.Request) error {
 		defer cancel()
 		v.receive(ctx, conn, pongs)
 	}()
-	go func() {
-		defer cancel()
-		for {
-			select {
-			case <-ctx.Done():
-				return
-			case <-time.After(pingInterval):
-			}
-			pingCtx, stop := context.WithTimeout(ctx, pingTimeout)
-			err := conn.Ping(pingCtx)
-			stop()
-			if err != nil {
-				return
-			}
-		}
-	}()
-	v.send(ctx, conn, pongs)
-	return nil
+	return v.send(ctx, conn, pongs)
 }
 
-func (v *viewer) receive(ctx context.Context, conn *websocket.Conn, pongs chan<- struct{}) {
+func (v *viewer) receive(ctx context.Context, conn Conn, pongs chan<- struct{}) {
 	for {
-		kind, data, err := conn.Read(ctx)
+		binary, data, err := conn.Read(ctx)
 		if err != nil {
 			return
 		}
-		if kind == websocket.MessageBinary {
+		if binary {
 			v.write(data)
 			continue
 		}
@@ -107,36 +149,35 @@ func (v *viewer) receive(ctx context.Context, conn *websocket.Conn, pongs chan<-
 	}
 }
 
-func (v *viewer) send(ctx context.Context, conn *websocket.Conn, pongs <-chan struct{}) {
+func (v *viewer) send(ctx context.Context, conn Conn, pongs <-chan struct{}) (complete bool) {
 	write := func(f frame) bool {
-		kind, data := websocket.MessageText, f.text
+		data := f.text
 		if f.output != nil {
-			kind, data = websocket.MessageBinary, f.output
+			data = f.output
 		}
 		writeCtx, stop := context.WithTimeout(ctx, writeTimeout)
 		defer stop()
-		return conn.Write(writeCtx, kind, data) == nil
+		return conn.Write(writeCtx, f.output != nil, data) == nil
 	}
 	for {
 		frames, last := v.next()
 		for _, f := range frames {
 			if !write(f) {
-				return
+				return false
 			}
 		}
 		if last {
-			_ = conn.Close(websocket.StatusNormalClosure, "")
-			return
+			return true
 		}
 		if len(frames) > 0 {
 			continue
 		}
 		select {
 		case <-ctx.Done():
-			return
+			return false
 		case <-pongs:
 			if !write(textFrame(message{Type: "pong"})) {
-				return
+				return false
 			}
 		case <-v.woken:
 		}

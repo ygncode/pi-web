@@ -678,6 +678,14 @@ body.version-modal-open { overflow: hidden; }
     color: var(--text-soft, #b7bbc4);
 }
 
+.confirm-dialog-hint {
+    margin: 16px 0 8px;
+    overflow-wrap: anywhere;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text-soft, #b7bbc4);
+}
+
 /* 16px: iOS zooms in on a focused field with smaller text. */
 .confirm-dialog-input {
     width: 100%;

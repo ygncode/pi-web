@@ -67,7 +67,8 @@ test.describe("Stop with several tabs", () => {
         if (others.length === 1) await openTab(other, path, { isFurther: true });
         else void other.goto(path).catch(() => {});
       }
-      await expect(others[0].locator("#pi-btw-body")).toContainText("work");
+      // The stub writes the message only when the response ends.
+      await expect(others[0].locator(".pi-btw-working")).toBeVisible();
       await page.bringToFront();
       await page.waitForTimeout(400);
       await page.locator("#pi-btw-send").click();
@@ -126,7 +127,7 @@ test("Stop says so on a page of another machine too", async ({ page, context, br
     await expect(page.locator("#pi-btw-body")).toContainText("work");
     const other = await context.newPage();
     await openTab(other, path, { isFurther: true });
-    await expect(other.locator("#pi-btw-body")).toContainText("work");
+    await expect(other.locator(".pi-btw-working")).toBeVisible();
     await page.bringToFront();
     await page.locator("#pi-btw-send").click();
     await expect(page.getByText(NO_ANSWER)).toBeVisible();

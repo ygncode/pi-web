@@ -30,6 +30,7 @@ export class QueueStore {
 
   #api = null;
   #steerSeq = 0;
+  #hasLoaded = false;
 
   /** @param {{ api?: { list, add, take, remove, setPaused }|null }} [opts] */
   constructor({ api = null } = {}) {
@@ -93,10 +94,25 @@ export class QueueStore {
       imageCount: Number(entry.imageCount) || 0,
       // Taken back from pi by Stop. It waits for the user.
       stopped: !!entry.stopped,
+      // pi had not answered when it was stopped, so it may still arrive.
+      unsure: !!entry.unsure,
     }));
     this.items = [...queued, ...steers];
     this.paused = !!snapshot?.paused;
+    this.#showWaiting(snapshot?.waiting ?? []);
     this.#clampFocus();
+  }
+
+  // Messages pi held already when the page opened. Later ones are this page's own.
+  #showWaiting(waiting) {
+    if (this.#hasLoaded) return;
+    this.#hasLoaded = true;
+    const shown = this.items.filter((item) => item.kind === 'steer').map((item) => item.text);
+    for (const text of waiting) {
+      const at = shown.indexOf(text);
+      if (at >= 0) shown.splice(at, 1);
+      else this.pushSteer({ text });
+    }
   }
 
   // ── Mutations (queued items go through the API) ───────────────────────────

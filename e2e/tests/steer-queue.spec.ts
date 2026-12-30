@@ -1,3 +1,4 @@
+import { lowDensityInWebKit, REAL_DENSITY } from "../lib/density";
 import { test, expect, collapseScratchpad } from "../lib/test";
 import { releaseRun, suspendSteerChipCleanup } from "../lib/chat";
 import {
@@ -6,6 +7,8 @@ import {
   uniqueSessionName,
   writeIdleSession,
 } from "../lib/sessions";
+
+test.use(lowDensityInWebKit);
 
 // Steer/queue lets the user send a follow-up while a response is still running.
 // The stub pi (e2e/lib/stub-pi/pi) honors a "[[slow:NNNN]]" marker to hold a run
@@ -392,7 +395,7 @@ test.describe("steer / queue (stubbed pi)", () => {
     expect(focusedTextAfter).toBe(focusedTextBefore);
   });
 
-  test("queue panel sits above the composer card", async ({
+  test("queue panel sits above the composer card", { tag: REAL_DENSITY }, async ({
     page,
     sessionsDir,
   }, testInfo) => {

@@ -30,7 +30,7 @@ func startWith(t *testing.T, command string) (*Manager, *Terminal, int) {
 	m.SetOn(true)
 	t.Cleanup(m.Close)
 	dir := t.TempDir()
-	term, err := m.start(dir, 80, 24)
+	term, err := m.start("", dir, 80, 24)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -50,7 +50,7 @@ func gone(pid int) func() bool {
 
 func TestEndStopsAProgramThatIgnoresTheHangup(t *testing.T) {
 	m, term, pid := startWith(t, `sh -c 'trap "" HUP TERM; echo $$ > pid; while :; do sleep 0.1; done'`)
-	if err := m.End(term.ID); err != nil {
+	if err := m.End("", term.ID); err != nil {
 		t.Fatal(err)
 	}
 	waitFor(t, "end of the program", gone(pid))
@@ -61,7 +61,7 @@ func TestABackgroundJobDoesNotKeepTheTerminal(t *testing.T) {
 	m, term, pid := startWith(t, `(trap "" HUP; sleep 60 & echo $! > pid)`)
 	defer syscall.Kill(pid, syscall.SIGKILL)
 	term.input <- []byte("exit\r")
-	waitFor(t, "end of the terminal", func() bool { return len(m.List()) == 0 })
+	waitFor(t, "end of the terminal", func() bool { return len(m.List("")) == 0 })
 	if gone(pid)() {
 		t.Fatal("the job ended with the shell")
 	}

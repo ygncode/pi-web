@@ -24,6 +24,9 @@ type Image struct {
 type Request struct {
 	Message string
 	Images  []Image
+	// CopyID is the copy on disk while the message is on its way to pi, 0 without one
+	// (chatqueue.SentTableDDL).
+	CopyID int64
 }
 
 func ParseRequest(r *http.Request, maxImageBytes, maxRequestBytes int64) (Request, error) {

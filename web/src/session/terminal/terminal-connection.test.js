@@ -127,3 +127,70 @@ describe('terminal connection', () => {
     expect(latest().sent.map((bytes) => bytes.length)).toEqual([131072, 131072, 37856]);
   });
 });
+
+describe('on the website', () => {
+  let visibility;
+  beforeEach(() => {
+    connection.dispose();
+    sockets = [];
+    calls.states = [];
+    visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+    connection = connectTerminal({
+      id: 'T1',
+      machineId: 'box',
+      website: true,
+      size: () => ({ cols: 90, rows: 20 }),
+      onOutput: () => {},
+      onMessage: () => {},
+      onState: (state) => calls.states.push(state),
+      onGone: () => calls.gone++,
+      stillRuns: () => runs(),
+      WebSocketImpl: FakeSocket,
+    });
+  });
+  afterEach(() => visibility.mockRestore());
+
+  const look = (state) => {
+    visibility.mockReturnValue(state);
+    document.dispatchEvent(new Event('visibilitychange'));
+  };
+
+  it('uses the machine on screen, and sends keys that follow each other together', async () => {
+    expect(latest().url.pathname).toBe('/m/box/api/terminals/socket');
+    latest().open();
+    for (const key of 'ls\r') connection.send(key);
+    expect(latest().sent).toHaveLength(0);
+    await vi.advanceTimersByTimeAsync(20);
+    expect(latest().sent.map((data) => new TextDecoder().decode(data))).toEqual(['ls\r']);
+    connection.send('x'.repeat(100_000));
+    await vi.advanceTimersByTimeAsync(20);
+    expect(
+      latest()
+        .sent.slice(1)
+        .map((data) => data.length),
+    ).toEqual([65536, 34464]);
+  });
+
+  it('closes a minute after nobody looks, and comes back with the page', async () => {
+    const socket = latest();
+    socket.open();
+    socket.send = () => queueMicrotask(() => socket.onmessage({ data: '{"type":"pong"}' }));
+    look('hidden');
+    await vi.advanceTimersByTimeAsync(59_000);
+    expect(latest().closed).toBe(false);
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(latest().closed).toBe(true);
+    await vi.advanceTimersByTimeAsync(600_000);
+    expect(sockets).toHaveLength(1);
+    look('visible');
+    await vi.advanceTimersByTimeAsync(0);
+    expect(sockets).toHaveLength(2);
+  });
+
+  it('does not try again after signing out', async () => {
+    latest().open();
+    latest().onclose({ code: 4012 });
+    await vi.advanceTimersByTimeAsync(600_000);
+    expect(sockets).toHaveLength(1);
+  });
+});
