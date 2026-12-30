@@ -11,6 +11,16 @@ A tag `v*` starts `.github/workflows/release.yml`. Its jobs run one after anothe
 
 The installers check their download with `checksums.txt`, see [server-startup.md](../sequence-flows/server-startup.md#install-and-update).
 
+## After a release
+
+Look whether the published package has the list. This has to print six lines, one for each program:
+
+```bash
+curl -fsSL "$(npm view @ygncode/pi-web@VERSION dist.tarball)" | tar -xzOf - package/checksums.txt
+```
+
+`VERSION` is without the `v`. "Not found in archive" means that the package has no list, as all up to beta.52. Its installer then uses GitHub's checksum.
+
 ## When the `npm` job stops
 
 pi-web asks npm for updates, so nobody is offered the new version yet, and `pi install` still installs the old one. An installation without the npm package takes the new program from GitHub.
