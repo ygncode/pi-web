@@ -123,6 +123,7 @@ func (s *Server) handleApiForkSession(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusInternalServerError, err.Error())
 		return
 	}
+	s.copyAutoTitles(resolved.Session.ID, id)
 
 	if s.chatSender != nil {
 		if resolved, err := s.resolveSummary(id); err == nil {
@@ -173,6 +174,7 @@ func (s *Server) handleApiCloneSession(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusInternalServerError, err.Error())
 		return
 	}
+	s.copyAutoTitles(resolved.Session.ID, id)
 
 	if s.chatSender != nil {
 		if resolved, err := s.resolveSummary(id); err == nil {
@@ -544,15 +546,20 @@ func (s *Server) handleRenameSession(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	s.autoTitle.mu.Lock() // see maybeAutoTitleContext
-	err = sessions.RenameSession(resolved.Path, name, s.now)
-	s.autoTitle.mu.Unlock()
+	unlock := s.lockName(resolved.Session.ID)
+	defer unlock()
+	err = s.nameSession(resolved.Session.ID, name, func() error {
+		return sessions.RenameSession(resolved.Path, name, s.now)
+	})
+	if err == nil {
+		s.forgetAutoTitle(resolved.Session.ID, name)
+	}
 	if err != nil {
 		if errors.Is(err, sessions.ErrEmptySessionName) {
 			writeJSONError(w, http.StatusBadRequest, "name is required")
 			return
 		}
-		writeJSONError(w, http.StatusInternalServerError, err.Error())
+		writeJSONError(w, http.StatusInternalServerError, workers.ForBrowser(err))
 		return
 	}
 	s.noteOwnWrite(resolved.Session.ID, resolved.Path)
@@ -591,7 +598,17 @@ func (s *Server) handleLabelSessionEntry(w http.ResponseWriter, r *http.Request)
 	}
 
 	label := strings.TrimSpace(body.Label)
-	if err := sessions.LabelSessionEntry(resolved.Path, entryID, label, s.now); err != nil {
+	write := func() error { return sessions.LabelSessionEntry(resolved.Path, entryID, label, s.now) }
+	if s.chatSender != nil {
+		err = s.chatSender.WriteToSession(resolved.Session.ID, write)
+	} else {
+		err = write()
+	}
+	if errors.Is(err, workers.ErrWorkerBusy) {
+		writeJSON(w, http.StatusConflict, map[string]any{"error": "pi is writing to this session; set the label once it has finished", "reason": compactBlockedRunning})
+		return
+	}
+	if err != nil {
 		if errors.Is(err, sessions.ErrSessionEntryNotFound) {
 			writeJSONError(w, http.StatusNotFound, "entry not found")
 			return

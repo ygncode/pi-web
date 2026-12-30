@@ -960,6 +960,9 @@ func (m *Manager) workerFor(sessionID, sessionPath string) (ChatWorker, error) {
 			if call.err != nil {
 				return nil, call.err
 			}
+			if call.worker == nil {
+				continue // only held, see withSessionFile
+			}
 			return call.worker, nil
 		}
 		call := &createCall{done: make(chan struct{})}

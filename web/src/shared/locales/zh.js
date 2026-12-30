@@ -213,6 +213,7 @@ export default {
   'session.loadEarlierFailed': '加载失败：{error}',
   'session.outlineLoadFailed': '无法加载这些消息：{error}',
   'session.labelSaveFailed': 'Failed to save label',
+  'session.labelBlocked': 'pi 仍在写入。请等它完成后再设置标签。',
 
   // ── Session command menu ──
   'menu.searchSessions': '搜索会话',

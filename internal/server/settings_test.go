@@ -28,6 +28,9 @@ func newSettingsTestDB(t *testing.T) *sql.DB {
 		t.Fatalf("failed to create test table: %v", err)
 	}
 	t.Cleanup(func() { db.Close() })
+	if _, err := db.Exec(autoTitlesSchema); err != nil {
+		t.Fatal(err)
+	}
 	return db
 }
 

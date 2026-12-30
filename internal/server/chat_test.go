@@ -150,6 +150,12 @@ func (f *fakeSender) StartBash(string, string, workers.BashCommand) (workers.Bas
 
 func (f *fakeSender) StopBash(string) {}
 
+func (f *fakeSender) NameSession(_ context.Context, _, _ string, write func() error) error {
+	return write()
+}
+
+func (f *fakeSender) WriteToSession(_ string, write func() error) error { return write() }
+
 func (f *fakeSender) Reload(context.Context, string, string) error { return nil }
 
 func (f *fakeSender) compactionRequests() []string {

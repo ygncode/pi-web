@@ -33,6 +33,10 @@ type ChatSender interface {
 	// StartCompaction reserves the session for a manual compaction and
 	// returns the function that runs it to the end (see workers.Manager).
 	StartCompaction(sessionID, sessionPath, customInstructions string) (run func(context.Context) workers.Compaction, err error)
+	// NameSession and WriteToSession append to a session file without getting in
+	// the way of its pi (see workers.Manager).
+	NameSession(ctx context.Context, sessionID, name string, write func() error) error
+	WriteToSession(sessionID string, write func() error) error
 	// Reload makes pi read its settings again (see workers.Manager).
 	Reload(ctx context.Context, sessionID, sessionPath string) error
 	GetState(ctx context.Context, sessionID string) (workers.WorkerStatus, error)

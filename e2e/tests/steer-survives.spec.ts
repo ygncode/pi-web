@@ -27,7 +27,20 @@ test.beforeEach(async ({}, testInfo) => {
   const { entries } = buildSession({ cwd: realWorkingDir() });
   id = writeIdleSession(server.sessionsDir, uniqueSessionName(testInfo, "steer"), entries);
 });
-test.afterEach(() => stopServerAndWait(server));
+test.afterEach(async ({ page }, testInfo) => {
+  if (testInfo.status !== testInfo.expectedStatus) await printState(page).catch(console.log);
+  await stopServerAndWait(server);
+});
+
+/** What the page does not show, for a failure that does not come again. */
+async function printState(page: Page) {
+  const get = async (path: string) =>
+    (await page.request.get(`${server.baseURL}${path}?id=${encodeURIComponent(id)}`)).text();
+  console.log("queue:", await get("/api/chat/queue"));
+  console.log("worker status:", await get("/api/worker-status"));
+  console.log("pi was given:", receivedByPi(server.sessionsDir, id));
+  console.log("session file:\n" + fileOf(id));
+}
 
 /** The pi processes of this test's own server, and no others. */
 function ownPis(): number[] {

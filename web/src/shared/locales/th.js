@@ -213,6 +213,7 @@ export default {
   'session.loadEarlierFailed': 'โหลดไม่สำเร็จ: {error}',
   'session.outlineLoadFailed': 'ไม่สามารถโหลดข้อความเหล่านี้ได้: {error}',
   'session.labelSaveFailed': 'Failed to save label',
+  'session.labelBlocked': 'pi ยังเขียนอยู่ ตั้งป้ายกำกับได้เมื่อเขียนเสร็จแล้ว',
 
   // ── Session command menu ──
   'menu.searchSessions': 'ค้นหาเซสชัน',

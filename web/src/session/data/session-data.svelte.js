@@ -46,6 +46,9 @@ import {
 } from '../tree/session-tree.js';
 import { filterNodes } from '../tree/session-filter.js';
 
+const lastConversationEntry = (entries) =>
+  entries.findLast((entry) => entry?.id && !isTreeMetadata(entry) && entry.type !== 'session');
+
 function refillMap(target, source) {
   target.clear();
   if (source) source.forEach((value, key) => target.set(key, value));
@@ -291,6 +294,12 @@ export class SessionDataModel {
     return false;
   }
 
+  /** Whether the chat ends with the newest entry of the file. */
+  #isAtEnd() {
+    const newest = lastConversationEntry(this.entries);
+    return Boolean(newest) && this.newestLeaf(this.currentLeafId) === newest.id;
+  }
+
   // Live-reload / load-earlier reconciliation: replace entries in place and
   // refill the stable lookup maps (all reactive, so the Svelte tree, content
   // pane, and artifact panel update automatically), then advance the active
@@ -313,6 +322,7 @@ export class SessionDataModel {
     } = {},
   ) {
     if (!Array.isArray(entries)) return;
+    const wasAtEnd = this.#isAtEnd();
     this.outline = Array.isArray(outline) ? outline : null;
     this.from = from;
     this.total = Number.isInteger(total) ? total : from + entries.length;
@@ -353,6 +363,10 @@ export class SessionDataModel {
         }
       }
     }
+    // The conversation can go on beside the open branch: pi continues from the last line
+    // of the file, and a reload would show that too.
+    const newest = lastConversationEntry(this.entries);
+    if (wasAtEnd && newest) nextLeafId = newest.id;
     if (nextLeafId) {
       this.leafId = nextLeafId;
       this.currentLeafId = nextLeafId;

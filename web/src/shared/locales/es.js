@@ -215,6 +215,7 @@ export default {
   'session.loadEarlierFailed': 'Error al cargar: {error}',
   'session.outlineLoadFailed': 'No se pudieron cargar estos mensajes: {error}',
   'session.labelSaveFailed': 'Failed to save label',
+  'session.labelBlocked': 'pi todavía está escribiendo. Pon la etiqueta cuando haya terminado.',
 
   // ── Session command menu ──
   'menu.searchSessions': 'Buscar sesiones',

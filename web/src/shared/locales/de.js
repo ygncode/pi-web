@@ -214,6 +214,7 @@ export default {
   'session.loadEarlierFailed': 'Laden fehlgeschlagen: {error}',
   'session.outlineLoadFailed': 'Diese Nachrichten konnten nicht geladen werden: {error}',
   'session.labelSaveFailed': 'Failed to save label',
+  'session.labelBlocked': 'pi schreibt noch. Lege die Bezeichnung fest, sobald es fertig ist.',
 
   // ── Session command menu ──
   'menu.searchSessions': 'Sitzungen suchen',

@@ -213,6 +213,7 @@ export default {
   'session.loadEarlierFailed': 'ផ្ទុកបរាជ័យ៖ {error}',
   'session.outlineLoadFailed': 'មិនអាចផ្ទុកសារទាំងនេះបាន៖ {error}',
   'session.labelSaveFailed': 'Failed to save label',
+  'session.labelBlocked': 'pi កំពុងសរសេរនៅឡើយ។ សូមកំណត់ស្លាក នៅពេលវាសរសេរចប់។',
 
   // ── Session command menu ──
   'menu.searchSessions': 'ស្វែងរកវគ្គ',

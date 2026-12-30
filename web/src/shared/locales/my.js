@@ -215,6 +215,7 @@ export default {
   'session.loadEarlierFailed': 'ဖွင့်မရပါ: {error}',
   'session.outlineLoadFailed': 'ဤစာများ ဖွင့်၍မရပါ: {error}',
   'session.labelSaveFailed': 'Failed to save label',
+  'session.labelBlocked': 'pi ရေးနေဆဲ ဖြစ်သည်။ ပြီးသွားမှ အညွှန်း သတ်မှတ်ပါ။',
 
   // ── Session command menu ──
   'menu.searchSessions': 'ဆက်ရှင်များ ရှာဖွေ',
