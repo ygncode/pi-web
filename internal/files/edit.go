@@ -135,7 +135,7 @@ func SaveProjectFile(ctx context.Context, cwd, rel, revision string, data []byte
 	if err != nil {
 		return Preview{}, err
 	}
-	current, err := readProjectFile(dir, rel)
+	current, err := readProjectFile(dir, cwd, rel)
 	if err != nil {
 		return Preview{}, err
 	}
@@ -188,7 +188,7 @@ func SaveProjectFile(ctx context.Context, cwd, rel, revision string, data []byte
 	if err != nil || !os.SameFile(dirInfo, checkedInfo) {
 		return Preview{}, ErrFileChanged
 	}
-	latest, err := readProjectFile(checkedDir, rel)
+	latest, err := readProjectFile(checkedDir, cwd, rel)
 	if err != nil || latest.Revision != revision || latest.identity != current.identity || !sameFileVersion(info, latest.info) {
 		return Preview{}, ErrFileChanged
 	}

@@ -11,6 +11,8 @@ import (
 	"strings"
 	"syscall"
 	"unicode/utf8"
+
+	"pi-web/internal/ownfiles"
 )
 
 const MaxPreviewBytes = 1 << 20
@@ -126,7 +128,7 @@ func PreviewFile(cwd, rel string) (Preview, error) {
 		return Preview{}, err
 	}
 	defer dir.Close()
-	read, err := readProjectFile(dir, rel)
+	read, err := readProjectFile(dir, cwd, rel)
 	if read.Revision != "" && !editableLocation(cwd, rel, root) {
 		read.Revision = ""
 	}
@@ -139,7 +141,7 @@ type projectFileRead struct {
 	identity editFileIdentity
 }
 
-func readProjectFile(dir *os.Root, rel string) (projectFileRead, error) {
+func readProjectFile(dir *os.Root, cwd, rel string) (projectFileRead, error) {
 	name := path.Base(rel)
 	info, err := dir.Lstat(name)
 	if err != nil {
@@ -149,7 +151,8 @@ func readProjectFile(dir *os.Root, rel string) (projectFileRead, error) {
 		return projectFileRead{}, ErrProjectPath
 	}
 	read := projectFileRead{Preview: Preview{Path: rel, Size: info.Size()}, info: info}
-	if SensitivePath(rel) {
+	// info is what is opened below, see the check there.
+	if SensitivePath(rel) || ownfiles.Private(filepath.Join(cwd, filepath.FromSlash(rel)), info) {
 		read.Kind = "sensitive"
 		return read, nil
 	}
