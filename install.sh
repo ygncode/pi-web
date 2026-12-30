@@ -66,7 +66,7 @@ package_tag() {
   # matches the npm package version. This keeps pinned installs such as
   # `pi install npm:@ygncode/pi-web@0.0.1-beta.25` pinned for both the extension
   # package and the downloaded pi-web binary.
-  if [[ "${npm_package_name:-}" == "@ygncode/pi-web" && -n "${npm_package_version:-}" ]]; then
+  if [[ "${npm_package_name:-}" =~ ^@ygncode/pi-(web|remote)$ && -n "${npm_package_version:-}" ]]; then
     echo "v${npm_package_version#v}"
   fi
 }
@@ -583,6 +583,13 @@ main() {
   echo ""
   info "pi-web installer"
   echo ""
+
+  # pi-remote beside pi-web does nothing, and one of an older version would put its
+  # older program in place.
+  if [[ "${npm_package_name:-}" == "@ygncode/pi-remote" && -f "${SRC_DIR}/../pi-web/package.json" ]]; then
+    info "The package @ygncode/pi-web is installed too, and has the program. Nothing to do."
+    exit 0
+  fi
 
   local platform
   platform="$(detect_platform)"
