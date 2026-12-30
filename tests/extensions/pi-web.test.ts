@@ -444,13 +444,17 @@ describe('/pi-web uninstall', () => {
     rmSync(root, { recursive: true, force: true });
   });
 
-  async function run({ mode = 'tui', confirmed = true, failing = '', output = '' } = {}) {
+  async function run({ mode = 'tui', confirmed = true, failing = '', output = '', stuck = false } = {}) {
     const ran: string[] = [];
     const commands: Record<string, any> = {};
     piWebExtension({
       exec: vi.fn(async (cmd: string, args: string[]) => {
         const line = [cmd, ...args].join(' ');
         if (/uninstall|remove/.test(line)) ran.push(line);
+        if (line.includes('pi-remote') && !stuck) {
+          const npm = args.includes('-l') ? 'project/.pi/npm' : 'agent/npm';
+          rmSync(`${scope(`${root}/${npm}`)}/pi-remote`, { recursive: true });
+        }
         const code = failing && line.includes(failing) ? 1 : 0;
         return { stdout: '', stderr: code ? 'it broke' : output, code };
       }),
@@ -492,6 +496,23 @@ describe('/pi-web uninstall', () => {
       ['pi remove npm:@ygncode/pi-remote', ...flags].join(' '),
       'pi remove npm:@ygncode/pi-web',
     ]);
+  });
+
+  it('goes on when the other package has no entry in the settings', async () => {
+    symlinkSync(checkout, `${scope(`${root}/agent/npm`)}/pi-web`);
+    mkdirSync(`${scope(`${root}/agent/npm`)}/pi-remote`);
+    const { ran, shown } = await run({ failing: 'pi-remote' });
+    expect(ran.at(-1)).toBe('pi remove npm:@ygncode/pi-web');
+    expect(shown).toContain('pi-web is uninstalled');
+  });
+
+  it('removes its own package also when the other one stays, and names that', async () => {
+    symlinkSync(checkout, `${scope(`${root}/agent/npm`)}/pi-web`);
+    mkdirSync(`${scope(`${root}/project/.pi/npm`)}/pi-remote`);
+    const { ran, shown } = await run({ failing: 'pi-remote', stuck: true });
+    expect(ran.at(-1)).toBe('pi remove npm:@ygncode/pi-web');
+    expect(shown).toContain('Try: pi remove npm:@ygncode/pi-remote -l');
+    expect(shown).not.toContain('is uninstalled');
   });
 
   it('mentions the website only when this computer was connected to it', async () => {
