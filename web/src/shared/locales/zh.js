@@ -1093,6 +1093,36 @@ export default {
     '此账户本月的忙碌时长已用完。现在回答会在完成后一次性显示，而不是逐字显示。发送、阅读和停止功能仍可正常使用。',
   'service.pagesFull':
     '此机器在过多的标签页或设备中打开。本页面已停止更新；如需在此处使用，请重新加载页面。',
+  'service.updatesTitle': '本网站可以更新您电脑上的 pi-web',
+  'service.updatesNotice':
+    '更新由您在此处启动，随后每台电脑会自行获取最新版本，并检查它是否由 pi-web 自己的发布流程构建。本网站无法选择版本或来源。更新会重启该电脑上的 pi-web：正在运行的回答和打开的终端可能会随之结束，包括并非在此处打开的那些。任何能使用您此处账户的人也都可以启动更新。',
+  'service.updatesConfirm': '我已了解',
+  'service.updatesAdding':
+    '本网站还可以在该机器上启动 pi-web 的更新。该机器会自行获取最新版本，并检查其构建者。更新会重启 pi-web，这可能会结束正在运行的回答和所有打开的终端。',
+  'service.updateByHand':
+    '此版本无法从这里更新。如需更新，请在该机器上的 pi 中运行 /pi-web update。',
+  'service.updateWhenFinished': '等它们完成后再更新',
+  'service.updateStopNow': '停止它们并立即更新',
+  'service.updateRunning': '重启会结束该机器上仍在运行的内容。',
+  'service.updateAllOrder':
+    '逐台更新：{names}。如果其中一台失败，或者您关闭本页面，其余机器将不会更新。',
+  // {names} are names of sessions.
+  'service.updateSessions': '正在运行回答的会话：{names}',
+  'service.unnamedSession': '未命名会话',
+  'service.updateTerminals': '打开的终端：{count}',
+  'service.updateWaits': '将在该机器上没有任何内容运行时更新，最多等待 24 小时。',
+  'service.updateCancelWait': '不更新',
+  'service.updateNotIdle': '未更新：该机器上 24 小时内一直有内容在运行。',
+  'service.updateNoAnswer': '没有响应。更新可能尚未开始；请重新加载页面查看。',
+  'service.updateRefused.pinned':
+    '该机器上 pi 的设置将 pi-web 固定在某个版本。请在该机器上的 pi 中运行一次 /pi-web update；之后即可从这里更新。',
+  'service.updateRefused.noService':
+    '该机器上的 pi-web 不是由服务运行的，因此更新后没有任何程序会重新启动它。请在该机器上更新。',
+  'service.updateRefused.didNotStart':
+    '{version} 之前在该机器上未能启动。请在该机器上更新，或等待下一个版本。',
+  'service.updateRefused.tooOften': '尝试次数过多。请等待一小时。',
+  'service.updateRefused.busy': '该机器上的 pi-web 已在更新或重启中。',
+  'service.updateRefused.other': '无法从这里更新。请在该机器上的 pi 中运行 /pi-web update。',
   'service.confirmRemove': '移除 {name}？',
   'service.confirmRemoveMessage':
     '它会立即断开连接，从本网站打开的终端也会结束。pi-web、您的会话、定时任务和正在运行的工作都会保留在 {name} 上，并在那里继续运行。如需在此处再次使用，请重新添加。',

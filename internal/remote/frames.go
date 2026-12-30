@@ -57,6 +57,8 @@ type frame struct {
 	// Files, in ready: the website passes on the If-Match of a file that is saved.
 	Files     bool     `json:"files,omitempty"`
 	Terminals []string `json:"terminals,omitempty"`
+	// Update: which form of /api/self-update this pi-web knows, in hello.
+	Update int `json:"update,omitempty"`
 
 	// streams
 	ID      uint32            `json:"id,omitempty"`
