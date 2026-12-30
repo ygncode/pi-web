@@ -1100,7 +1100,7 @@ export default {
   'service.terminalOff':
     'Terminal: tắt. Để bật, hãy kiểm tra {place} trong pi-web trên máy đó, rồi chạy lệnh này trên máy:',
   'service.terminalNotice':
-    'Trang web này cũng có thể mở một terminal trên máy đó: một shell thật với quyền của người dùng của bạn. Không phiên nào ghi lại nội dung này, các giới hạn đặt trong pi không áp dụng, và mật khẩu bạn nhập vào đó đi qua trang web này. Để tắt, hãy chạy lệnh bên dưới trên máy đó. Nếu pi-web đã được cài đặt, bạn cũng có thể làm điều này trước khi kết nối. Nếu pi-web không nằm trong thư mục đó, nhật ký của pi-web trên máy đó sẽ hiển thị toàn bộ lệnh.',
+    'Trang web này cũng có thể mở terminal trên máy đó: một shell thật với quyền của người dùng của bạn. Không phiên nào ghi lại nội dung này, các giới hạn đặt trong pi không áp dụng, và mật khẩu bạn nhập vào đó đi qua trang web này. Để tắt, hãy chạy lệnh bên dưới trên máy đó. Nếu pi-web phiên bản này hoặc một phiên bản mới hơn đã được cài đặt, cách này cũng hoạt động trước khi kết nối. Nếu pi-web không nằm trong thư mục đó, hãy dùng đường dẫn riêng của nó; lệnh thiết lập sẽ in đường dẫn ra.',
   'service.terminalNewTitle': 'Trang web này có thể mở terminal trên {names}',
   'service.terminalNew':
     'Đây là một shell thật với quyền của người dùng của bạn trên máy đó. Không phiên nào ghi lại nội dung này, các giới hạn đặt trong pi không áp dụng, và mật khẩu bạn nhập vào đó đi qua trang web này. Nếu bạn không muốn điều này, hãy chạy lệnh bên dưới trên máy đó. Nếu pi-web không nằm trong thư mục đó, nhật ký của pi-web trên máy đó sẽ hiển thị toàn bộ lệnh.',

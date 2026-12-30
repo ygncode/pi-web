@@ -700,6 +700,14 @@ form.settings-row.settings-preview-add {
     line-height: 1.5;
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2), 0 3px 8px rgba(0, 0, 0, 0.12);
 }
+@media (max-width: 900px) {
+    /* Not over the message box. */
+    .terminal-new {
+        top: 64px;
+        bottom: auto;
+        max-height: calc(100dvh - 80px);
+    }
+}
 .terminal-new h2 {
     margin: 0;
     font-size: 14px;

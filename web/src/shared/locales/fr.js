@@ -1129,7 +1129,7 @@ export default {
   'service.terminalOff':
     "Terminal : désactivé. Pour l'activer, vérifiez {place} dans pi-web sur cette machine, et exécutez là-bas :",
   'service.terminalNotice':
-    "Ce site web peut alors aussi ouvrir un terminal là-bas : un vrai shell avec les droits de votre utilisateur. Aucune session ne l'enregistre, les limites définies dans pi ne s'appliquent pas, et les mots de passe que vous y saisissez passent par ce site web. Pour le désactiver, exécutez la commande ci-dessous là-bas. Si pi-web est déjà installé, cela fonctionne aussi avant la connexion. Si le dossier n'est pas celui-ci, le journal de pi-web là-bas affiche la commande complète.",
+    "Ce site web peut alors aussi ouvrir un terminal là-bas : un vrai shell avec les droits de votre utilisateur. Aucune session ne l'enregistre, les limites définies dans pi ne s'appliquent pas, et les mots de passe que vous y saisissez passent par ce site web. Pour le désactiver, exécutez la commande ci-dessous là-bas. Si cette version de pi-web ou une version plus récente est déjà installée, cela fonctionne aussi avant la connexion. Si pi-web n'est pas dans ce dossier, utilisez son propre chemin ; la commande d'installation l'affiche.",
   'service.terminalNewTitle': 'Ce site web peut ouvrir un terminal sur {names}',
   'service.terminalNew':
     "Il s'agit d'un vrai shell avec les droits de votre utilisateur là-bas. Aucune session ne l'enregistre, les limites définies dans pi ne s'appliquent pas, et les mots de passe que vous y saisissez passent par ce site web. Si vous ne voulez pas de cela, exécutez la commande ci-dessous là-bas. Si pi-web n'est pas dans ce dossier, son journal là-bas affiche la commande complète.",

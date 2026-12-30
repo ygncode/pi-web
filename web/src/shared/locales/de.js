@@ -1127,7 +1127,7 @@ export default {
   'service.terminalOff':
     'Terminal: aus. Zum Einschalten prüfe {place} in pi-web auf diesem Rechner und führe dort aus:',
   'service.terminalNotice':
-    'Diese Website kann dort dann auch ein Terminal öffnen: eine echte Shell mit den Rechten deines Benutzers. Keine Sitzung zeichnet sie auf, Grenzen, die in pi gesetzt sind, gelten nicht, und Passwörter, die du dort eingibst, laufen über diese Website. Zum Ausschalten führe den Befehl unten dort aus. Wenn pi-web bereits installiert ist, funktioniert das auch vor dem Verbinden. Liegt es nicht in diesem Ordner, zeigt das Protokoll von pi-web dort den ganzen Befehl.',
+    'Diese Website kann dann auch ein Terminal dort öffnen: eine echte Shell mit den Rechten deines Benutzers. Keine Sitzung zeichnet sie auf, Grenzen, die in pi gesetzt sind, gelten nicht, und Passwörter, die du dort eingibst, laufen über diese Website. Zum Ausschalten führe den Befehl unten dort aus. Ist bereits diese oder eine neuere Version von pi-web installiert, funktioniert das auch schon vor dem Verbinden. Ist pi-web nicht in diesem Ordner, verwende seinen eigenen Pfad; der Einrichtungsbefehl gibt ihn aus.',
   'service.terminalNewTitle': 'Diese Website kann ein Terminal auf {names} öffnen',
   'service.terminalNew':
     'Dort ist es eine echte Shell mit den Rechten deines Benutzers. Keine Sitzung zeichnet sie auf, Grenzen, die in pi gesetzt sind, gelten nicht, und Passwörter, die du dort eingibst, laufen über diese Website. Wenn du das nicht möchtest, führe den Befehl unten dort aus. Ist pi-web nicht in diesem Ordner, zeigt sein Protokoll dort den ganzen Befehl.',
