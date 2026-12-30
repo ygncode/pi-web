@@ -1,11 +1,14 @@
 <script>
+  import { untrack } from 'svelte';
   import { t } from '../../shared/i18n.js';
   import {
     endPreview,
+    loadAgain,
     previewOnScreen,
     previewPanel,
     refreshPreviews,
     showApp,
+    stopGrabbing,
   } from '../../session/preview/preview-panel.svelte.js';
   import { previewErrorText, previewName } from '../../settings/previews.js';
   import { keepKeyboard } from '../../session/preview/keep-keyboard.js';
@@ -20,8 +23,9 @@
 
   const shown = $derived(previewOnScreen(previewPanel, sessionId));
   const name = $derived(shown ? previewName(shown) : '');
+  const isGrabbing = $derived(previewPanel.grabbing.includes(shown?.appPort));
   const frameUrl = $derived(
-    shown?.running && shown.url
+    shown?.running && shown.url && !isGrabbing
       ? `/preview-frame?${new URLSearchParams({ port: String(shown.appPort), path: previewPanel.path })}`
       : '',
   );
@@ -44,7 +48,15 @@
     };
   });
 
-  const guard = (iframe) => keepKeyboard(iframe, { mayEnter: () => active, isAlone: () => alone });
+  const guard = (iframe) => {
+    // Not tracked: the list is refreshed all the time, and the guard would start anew.
+    const { appPort } = untrack(() => shown);
+    return keepKeyboard(iframe, {
+      mayEnter: () => active,
+      isAlone: () => alone,
+      onGrabbing: () => stopGrabbing(appPort),
+    });
+  };
 
   async function add(event) {
     event.preventDefault();
@@ -74,7 +86,15 @@
     </div>
   {:else if shown}
     <div class="preview-message" data-preview-stopped>
-      {#if shown.running}
+      {#if shown.running && isGrabbing}
+        <p role="status">{t('previews.grabbing', { name })}</p>
+        <button
+          type="button"
+          class="btn-primary"
+          data-preview-show-again
+          onclick={() => loadAgain(shown.appPort)}>{t('previews.showAgain')}</button
+        >
+      {:else if shown.running}
         <p>{t('previews.localOnly')}</p>
       {:else}
         <h3>{t('previews.stoppedTitle', { name })}</h3>

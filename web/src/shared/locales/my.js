@@ -832,6 +832,8 @@ export default {
   'previews.ask': 'pi ကို စတင်ခိုင်းရန်',
   'previews.askText': 'ကျေးဇူးပြု၍ အက်ပ်ကို port {port} တွင် စတင်ပေးပါ။',
   'previews.end': 'အစမ်းကြည့်ရှုမှုကို ပိတ်ရန်',
+  'previews.grabbing': '{name} က ကီးဘုတ်ကို ဆက်တိုက် ရယူနေသောကြောင့် ၎င်းကို ဆက်လက် မပြသတော့ပါ။',
+  'previews.showAgain': 'ပြန်ပြရန်',
   'previews.errorOff': 'အစမ်းကြည့်ရှုမှုများကို ပိတ်ထားသည်။',
   'previews.errorBadPort': '1 နှင့် 65535 ကြားရှိ port တစ်ခုကို ထည့်ပါ။',
   'previews.errorOwnPort': 'ဤ port သည် pi-web ၏ port ဖြစ်သည်။ သင့်အက်ပ်၏ port ကို ထည့်ပါ။',

@@ -830,6 +830,8 @@ export default {
   'previews.ask': 'Pedir a pi que la inicie',
   'previews.askText': 'Inicia la aplicación en el puerto {port}, por favor.',
   'previews.end': 'Cerrar vista previa',
+  'previews.grabbing': '{name} acaparaba el teclado una y otra vez, así que ya no se muestra.',
+  'previews.showAgain': 'Mostrar de nuevo',
   'previews.errorOff': 'Las vistas previas están desactivadas.',
   'previews.errorBadPort': 'Introduce un puerto entre 1 y 65535.',
   'previews.errorOwnPort': 'Este puerto pertenece a pi-web. Introduce el puerto de tu aplicación.',

@@ -825,6 +825,8 @@ export default {
   'previews.ask': 'pi に起動を依頼',
   'previews.askText': 'ポート {port} でアプリを起動してください。',
   'previews.end': 'プレビューを閉じる',
+  'previews.grabbing': '{name} がキーボード入力を奪い続けたため、表示を停止しました。',
+  'previews.showAgain': '再表示',
   'previews.errorOff': 'プレビューはオフになっています。',
   'previews.errorBadPort': '1 から 65535 までのポートを入力してください。',
   'previews.errorOwnPort':

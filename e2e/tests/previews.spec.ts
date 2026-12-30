@@ -345,4 +345,41 @@ test.describe("previews of running apps", () => {
     }
     expect(pagesLoaded()).toBe(1);
   });
+
+  test("takes an app away that keeps taking the keyboard", async ({ page }) => {
+    await collapseScratchpad(page);
+    await api(server, TOKEN, "/api/previews", { body: { action: "switch", on: true } });
+    await api(server, TOKEN, "/api/previews", { body: { action: "open", appPort } });
+    await page.goto(`${server.baseURL}/session?id=${SESSION}`);
+    test.skip(await isMobileLayout(page), "the sheet covers everything else to type into");
+    await openCommandMenu(page, '[data-action="open-preview"]');
+    const sidebar = page.locator("#right-sidebar");
+    const field = sidebar.frameLocator("iframe").frameLocator("iframe").locator("#field");
+    const chat = page.locator("#pi-chat-message");
+    const message = sidebar.getByText("kept taking the keyboard");
+
+    // Twice is what a login page does.
+    await expect(field).toBeVisible();
+    await chat.focus();
+    for (let i = 0; i < 2; i++) {
+      await field.evaluate((element) => element.focus());
+      await expect(chat).toBeFocused();
+    }
+    await expect(message).toHaveCount(0);
+
+    for (let round = 0; round < 2; round++) {
+      await chat.focus();
+      await field.evaluate((element) => {
+        setInterval(() => element.focus(), 50);
+      });
+      await expect(message).toBeVisible();
+      await expect(sidebar.locator("iframe")).toHaveCount(0);
+      await expect(chat).toBeFocused();
+      await page.keyboard.type("all mine");
+      await expect(chat).toHaveValue(/all mine$/);
+      await sidebar.getByRole("button", { name: "Show again" }).click();
+      await expect(field).toBeVisible();
+      await expect(message).toHaveCount(0);
+    }
+  });
 });

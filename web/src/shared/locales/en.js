@@ -809,6 +809,8 @@ export default {
   'previews.ask': 'Ask pi to start it',
   'previews.askText': 'Start the app on port {port}, please.',
   'previews.end': 'Close preview',
+  'previews.grabbing': '{name} kept taking the keyboard, so it is no longer shown.',
+  'previews.showAgain': 'Show again',
   'previews.errorOff': 'Previews are turned off.',
   'previews.errorBadPort': 'Enter a port between 1 and 65535.',
   'previews.errorOwnPort': 'This port belongs to pi-web. Enter the port of your app.',

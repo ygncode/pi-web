@@ -805,6 +805,8 @@ export default {
   'previews.ask': 'ຂໍໃຫ້ pi ເລີ່ມແອັບ',
   'previews.askText': 'ກະລຸນາເລີ່ມແອັບຢູ່ພອດ {port}.',
   'previews.end': 'ປິດຕົວຢ່າງ',
+  'previews.grabbing': '{name} ແຍ່ງການໃຊ້ແປ້ນພິມຢູ່ເລື້ອຍໆ, ດັ່ງນັ້ນຈຶ່ງບໍ່ສະແດງມັນອີກຕໍ່ໄປ.',
+  'previews.showAgain': 'ສະແດງອີກຄັ້ງ',
   'previews.errorOff': 'ຕົວຢ່າງຖືກປິດໃຊ້ງານຢູ່.',
   'previews.errorBadPort': 'ປ້ອນພອດລະຫວ່າງ 1 ຫາ 65535.',
   'previews.errorOwnPort': 'ພອດນີ້ເປັນຂອງ pi-web. ປ້ອນພອດຂອງແອັບທ່ານ.',

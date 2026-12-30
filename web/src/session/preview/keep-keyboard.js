@@ -9,12 +9,17 @@ const CHECK_MS = 250;
 // With the pointer left on the app while typing elsewhere, a key this recent says
 // that the user is still typing.
 const TYPING_MS = 1000;
+// Each time, the app may get a letter before the focus is back. Login pages, dialogs
+// and hot reload took it at most 4 times in 5 seconds when measured.
+const GRABS = 5;
+const GRABS_MS = 2500;
 
 /**
  * Guards one iframe until the returned function is called. `mayEnter()` is false
  * while the app is hidden, `isAlone()` true while nothing else can be typed into.
+ * `onGrabbing()` is called when the app keeps taking the focus from the user.
  */
-export function keepKeyboard(iframe, { mayEnter, isAlone = () => false }) {
+export function keepKeyboard(iframe, { mayEnter, isAlone = () => false, onGrabbing = () => {} }) {
   const doc = iframe.ownerDocument;
   const win = doc.defaultView;
   let last = null; // where the user was
@@ -22,6 +27,7 @@ export function keepKeyboard(iframe, { mayEnter, isAlone = () => false }) {
   let key = null;
   let keyTime = -Infinity;
   let hoveredAtKey = false;
+  let grabs = [];
 
   const hasFocus = () => doc.activeElement === iframe;
 
@@ -51,8 +57,13 @@ export function keepKeyboard(iframe, { mayEnter, isAlone = () => false }) {
       entered = true;
       return;
     }
-    if (last?.isConnected) last.focus({ preventScroll: true });
+    const wasElsewhere = last?.isConnected;
+    if (wasElsewhere) last.focus({ preventScroll: true });
     if (hasFocus()) iframe.blur();
+    if (!wasElsewhere) return;
+    const now = performance.now();
+    grabs = [...grabs.filter((time) => now - time < GRABS_MS), now];
+    if (grabs.length >= GRABS) onGrabbing();
   }
 
   function onKey(event) {

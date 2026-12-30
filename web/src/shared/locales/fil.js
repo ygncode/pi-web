@@ -831,6 +831,9 @@ export default {
   'previews.ask': 'Ipasimula ito sa pi',
   'previews.askText': 'Pakisimulan ang app sa port {port}.',
   'previews.end': 'Isara ang preview',
+  'previews.grabbing':
+    'Paulit-ulit na inaagaw ng {name} ang keyboard, kaya hindi na ito ipinapakita.',
+  'previews.showAgain': 'Ipakita ulit',
   'previews.errorOff': 'Naka-off ang mga preview.',
   'previews.errorBadPort': 'Maglagay ng port sa pagitan ng 1 at 65535.',
   'previews.errorOwnPort': 'Ginagamit ng pi-web ang port na ito. Ilagay ang port ng iyong app.',

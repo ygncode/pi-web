@@ -11,6 +11,8 @@ export const previewPanel = $state({
   path: '/',
   // Grows to load the app again.
   loads: 0,
+  // App ports whose page kept taking the keyboard. Only the user shows them again.
+  grabbing: [],
   sheetOpen: false,
   error: null,
 });
@@ -77,6 +79,17 @@ export async function refreshPreviews() {
   }
 }
 
+/** Takes the page of an app away; the app itself keeps running. */
+export function stopGrabbing(appPort) {
+  if (!previewPanel.grabbing.includes(appPort)) previewPanel.grabbing.push(appPort);
+}
+
+/** Loads an app for the user, also one that was taken away. */
+export function loadAgain(appPort) {
+  previewPanel.grabbing = previewPanel.grabbing.filter((port) => port !== appPort);
+  previewPanel.loads++;
+}
+
 /** Shows an app, and opens a preview for it if there is none. */
 export async function showApp(appPort, { sessionId = '', path = '/' } = {}) {
   previewPanel.error = null;
@@ -85,7 +98,7 @@ export async function showApp(appPort, { sessionId = '', path = '/' } = {}) {
     if (!isOpen) await update(() => openPreview(appPort, sessionId));
     previewPanel.path = path;
     previewPanel.chosen = appPort;
-    previewPanel.loads++;
+    loadAgain(appPort);
   } catch (err) {
     previewPanel.chosen = 0;
     previewPanel.error = err;

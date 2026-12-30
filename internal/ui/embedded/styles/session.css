@@ -9141,7 +9141,7 @@
       overflow-wrap: anywhere;
     }
     .preview-message h3 { font-size: 16px; font-weight: 600; line-height: 1.4; color: var(--text); }
-    .preview-message p { max-width: 320px; margin-bottom: 8px; line-height: 1.5; color: var(--text-soft); }
+    .preview-message p { max-width: 320px; margin-bottom: 8px; line-height: 1.5; text-wrap: balance; color: var(--text-soft); }
     .preview-message .btn-primary {
       min-height: 36px;
       padding: 0 16px;

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { keepKeyboard } from './keep-keyboard.js';
 
-let chat, iframe, stop, shown, alone, hovered;
+let chat, iframe, stop, shown, alone, hovered, onGrabbing;
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -10,7 +10,8 @@ beforeEach(() => {
   iframe = document.querySelector('iframe');
   [shown, alone, hovered] = [true, false, false];
   iframe.matches = () => hovered;
-  stop = keepKeyboard(iframe, { mayEnter: () => shown, isAlone: () => alone });
+  onGrabbing = vi.fn();
+  stop = keepKeyboard(iframe, { mayEnter: () => shown, isAlone: () => alone, onGrabbing });
   chat.focus();
 });
 afterEach(() => {
@@ -93,4 +94,38 @@ it('leaves an app alone that covers everything', () => {
   alone = true;
   enterApp();
   expect(document.activeElement).toBe(iframe);
+});
+
+const grab = (times, everyMs) => {
+  for (let i = 0; i < times; i++) {
+    enterApp();
+    vi.advanceTimersByTime(everyMs);
+  }
+};
+
+it('reports an app that takes the focus five times in a short time', () => {
+  grab(4, 500);
+  expect(onGrabbing).not.toHaveBeenCalled();
+  grab(1, 0);
+  expect(onGrabbing).toHaveBeenCalledOnce();
+  expect(document.activeElement).toBe(chat);
+});
+
+it('does not report an app that takes it now and then', () => {
+  grab(20, 1000);
+  expect(onGrabbing).not.toHaveBeenCalled();
+});
+
+it('does not count what the user does, or while the user is nowhere', () => {
+  for (let i = 0; i < 10; i++) {
+    press('Tab');
+    enterApp();
+    chat.focus();
+  }
+  chat.blur();
+  document.body.dispatchEvent(new Event('pointerup', { bubbles: true }));
+  grab(10, 10);
+  alone = true;
+  grab(10, 10);
+  expect(onGrabbing).not.toHaveBeenCalled();
 });

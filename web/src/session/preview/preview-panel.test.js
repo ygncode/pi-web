@@ -3,11 +3,13 @@ import * as api from '../../settings/previews.js';
 import {
   choosePreview,
   endPreview,
+  loadAgain,
   previewAvailable,
   previewOnScreen,
   previewPanel,
   refreshPreviews,
   showApp,
+  stopGrabbing,
 } from './preview-panel.svelte.js';
 
 vi.mock('../../settings/previews.js');
@@ -19,7 +21,7 @@ beforeEach(async () => {
   vi.resetAllMocks();
   api.fetchPreviews.mockReturnValue(reply());
   await refreshPreviews();
-  Object.assign(previewPanel, { chosen: null, path: '/', loads: 0, error: null });
+  Object.assign(previewPanel, { chosen: null, path: '/', loads: 0, grabbing: [], error: null });
 });
 
 describe('preview panel', () => {
@@ -109,5 +111,22 @@ describe('preview panel', () => {
     await vi.advanceTimersByTimeAsync(500);
     expect(running()).toBe(false);
     vi.useRealTimers();
+  });
+
+  it('keeps the page of a grabbing app away until the user asks for it', async () => {
+    api.fetchPreviews.mockReturnValue(reply(app(5173), app(3000)));
+    await refreshPreviews();
+    stopGrabbing(5173);
+    stopGrabbing(5173);
+    choosePreview(3000);
+    choosePreview(5173);
+    await refreshPreviews();
+    expect(previewPanel.grabbing).toEqual([5173]);
+
+    loadAgain(5173);
+    expect(previewPanel).toMatchObject({ grabbing: [], loads: 1 });
+    stopGrabbing(5173);
+    await showApp(5173);
+    expect(previewPanel.grabbing).toEqual([]);
   });
 });
