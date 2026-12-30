@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/exec"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -21,15 +22,18 @@ import (
 )
 
 type piRPCWorker struct {
-	mu                   sync.Mutex
-	writeMu              sync.Mutex
-	sessionPath          string
-	startedAt            time.Time
-	cmd                  *exec.Cmd
-	stdin                io.WriteCloser
-	status               workers.WorkerStatus
-	runActive            bool // between agent_start and agent_settled
-	steering             []string
+	mu          sync.Mutex
+	writeMu     sync.Mutex
+	sessionPath string
+	startedAt   time.Time
+	cmd         *exec.Cmd
+	stdin       io.WriteCloser
+	status      workers.WorkerStatus
+	runActive   bool // between agent_start and agent_settled
+	steering    []string
+	// steersWithImages were sent during the current run. pi gives waiting
+	// messages back without their images.
+	steersWithImages     []chat.Request
 	seq                  atomic.Uint64
 	pending              map[string]chan response
 	currentModel         string
@@ -250,6 +254,11 @@ func (w *piRPCWorker) Prompt(ctx context.Context, chat chat.Request) error {
 	w.mu.Lock()
 	w.promptsStarting--
 	w.status = workers.WorkerStatus{State: workers.WorkerStateRunning}
+	if !streaming {
+		w.steersWithImages = nil
+	} else if len(chat.Images) > 0 {
+		w.steersWithImages = append(w.steersWithImages, chat)
+	}
 	w.mu.Unlock()
 	w.treeMu.Unlock()
 	id := w.nextID()
@@ -367,6 +376,56 @@ func (w *piRPCWorker) Abort(ctx context.Context) error {
 	}
 	_, err := w.sendAndAwait(ctx, BuildAbortCommand(w.nextID()))
 	return err
+}
+
+// TakeSteers asks pi at once for the messages it has not used yet; call wait for
+// them. pi forgets them. Without this it would keep them after an abort and add
+// them to the next message.
+func (w *piRPCWorker) TakeSteers() (wait func(context.Context) []chat.Request) {
+	nothing := func(context.Context) []chat.Request { return nil }
+	w.mu.Lock()
+	// Not only when queue_update has named one: it may be on its way.
+	isResponding := w.status.State == workers.WorkerStateRunning && w.manualCompaction == nil
+	w.mu.Unlock()
+	if !isResponding {
+		return nothing
+	}
+	id := w.nextID()
+	answer, err := w.begin(id, BuildClearQueueCommand(id))
+	if err != nil {
+		return nothing
+	}
+	return func(ctx context.Context) []chat.Request {
+		res, err := w.await(ctx, id, answer)
+		if err != nil {
+			// pi before 0.84.4 keeps them.
+			return nil
+		}
+		var queue struct {
+			Steering []string `json:"steering"`
+			FollowUp []string `json:"followUp"`
+		}
+		_ = json.Unmarshal(res.Data, &queue)
+		return w.withImages(append(queue.Steering, queue.FollowUp...))
+	}
+}
+
+func (w *piRPCWorker) withImages(messages []string) []chat.Request {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	taken := make([]chat.Request, 0, len(messages))
+	for _, message := range messages {
+		request := chat.Request{Message: message}
+		for i, sent := range w.steersWithImages {
+			if sent.Message == message {
+				request = sent
+				w.steersWithImages = slices.Delete(w.steersWithImages, i, i+1)
+				break
+			}
+		}
+		taken = append(taken, request)
+	}
+	return taken
 }
 
 func (w *piRPCWorker) GetState(ctx context.Context) (workers.WorkerStatus, error) {
@@ -585,6 +644,15 @@ func (w *piRPCWorker) sendAndAwait(ctx context.Context, cmd map[string]any) (res
 	if id == "" {
 		return response{}, errors.New("rpc command missing id")
 	}
+	answer, err := w.begin(id, cmd)
+	if err != nil {
+		return response{}, err
+	}
+	return w.await(ctx, id, answer)
+}
+
+// begin sends the command; await gets its answer.
+func (w *piRPCWorker) begin(id string, cmd map[string]any) (chan response, error) {
 	ch := make(chan response, 1)
 	w.mu.Lock()
 	w.pending[id] = ch
@@ -595,10 +663,9 @@ func (w *piRPCWorker) sendAndAwait(ctx context.Context, cmd map[string]any) (res
 	w.writeMu.Unlock()
 	if err != nil {
 		w.removePending(id)
-		return response{}, err
+		return nil, err
 	}
-
-	return w.await(ctx, id, ch)
+	return ch, nil
 }
 
 func (w *piRPCWorker) await(ctx context.Context, id string, ch chan response) (response, error) {

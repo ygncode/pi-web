@@ -90,6 +90,38 @@ func TestStatusListsSteersThatWaitInPi(t *testing.T) {
 	}
 }
 
+func TestTakeSteersGivesWaitingMessagesBackWithTheirImages(t *testing.T) {
+	image := chat.Image{Type: "image", Data: "aW1n", MimeType: "image/png"}
+	for _, tc := range []struct {
+		name, answer string
+		want         []chat.Request
+	}{
+		{"pi has two", `"success":true,"data":{"steering":["plain","with image"],"followUp":[]}`,
+			[]chat.Request{{Message: "plain"}, {Message: "with image", Images: []chat.Image{image}}}},
+		{"pi has none", `"success":true,"data":{"steering":[],"followUp":[]}`, []chat.Request{}},
+		{"an old pi does not know the command", `"success":false,"error":"Unknown command: clear_queue"`, nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			w := &piRPCWorker{
+				status:           workers.WorkerStatus{State: workers.WorkerStateRunning},
+				pending:          make(map[string]chan response),
+				steersWithImages: []chat.Request{{Message: "with image", Images: []chat.Image{image}}},
+			}
+			w.stdin = nopWriteCloser{w: callbackWriter(func(p []byte) (int, error) {
+				var request struct{ ID, Type string }
+				if err := json.Unmarshal(p, &request); err != nil {
+					return 0, err
+				}
+				go w.handleRPCLine(`{"id":"` + request.ID + `","type":"response","command":"` + request.Type + `",` + tc.answer + `}`)
+				return len(p), nil
+			})}
+			if got := w.TakeSteers()(context.Background()); !reflect.DeepEqual(got, tc.want) {
+				t.Fatalf("steers = %#v, want %#v", got, tc.want)
+			}
+		})
+	}
+}
+
 // recordingWorker answers every RPC command successfully and records the
 // command types it was sent, in order.
 func recordingWorker(t *testing.T, sessionPath string) (*piRPCWorker, func() []string) {

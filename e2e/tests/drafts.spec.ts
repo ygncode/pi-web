@@ -754,6 +754,116 @@ test.describe("in one browser", () => {
     });
   });
 
+  test.describe("two taps on Send", () => {
+    const tapTwice = async (page: Page, button: string, hasTouch: boolean, gap: number) => {
+      const box = (await page.locator(button).boundingBox())!;
+      const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+      const tap = () => (hasTouch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
+      await tap();
+      await page.waitForTimeout(gap);
+      await tap();
+    };
+
+    for (const { what, text, arrived } of [
+      { what: "a message", text: "only once [[slow:1500]]", arrived: "Stub reply: only once" },
+      { what: "a command", text: "!sleep 1; echo ran", arrived: '"role":"bashExecution"' },
+    ]) {
+      test(`send ${what} once and do not stop it`, async ({
+        page,
+        newSession,
+        sessionsDir,
+        hasTouch,
+      }) => {
+        const id = newSession();
+        await page.goto(url(id));
+        const stops: string[] = [];
+        page.on("request", (request) => {
+          if (request.url().includes("/api/chat/cancel")) stops.push(request.url());
+        });
+        await draft(page).fill(text);
+        await tapTwice(page, "#pi-chat-send", hasTouch, 60);
+        await expect.poll(() => inFile(sessionsDir, id)).toContain(arrived);
+        await expect(page.locator("#pi-chat-status")).toHaveText("idle");
+        expect(stops).toEqual([]);
+        expect(inFile(sessionsDir, id).split(arrived)).toHaveLength(2);
+        expect(inFile(sessionsDir, id)).not.toContain('"cancelled":true');
+        await expectNothingComesBack(page, id);
+      });
+    }
+
+    test("do the same in the btw window", async ({ page, newSession, hasTouch }) => {
+      await page.goto(url(newSession()));
+      test.skip(await isMobileLayout(page), "the btw window is made for desktop layouts");
+      await page.locator("#pi-btw-button").click();
+      await page.locator("#pi-btw-input").fill("only once [[slow:1500]]");
+      await tapTwice(page, "#pi-btw-send", hasTouch, 100);
+      await expect(page.locator("#pi-btw-body")).toContainText("Stub reply: only once");
+      await expect(page.locator("#pi-btw-input")).toHaveValue("");
+    });
+
+    test("a Stop that is meant works right after that moment, and by keyboard at once", async ({
+      page,
+      newSession,
+      sessionsDir,
+    }) => {
+      const id = newSession();
+      await page.goto(url(id));
+      const stop = page.locator("#pi-chat-cancel");
+      await draft(page).fill("stop this [[slow:30000]]");
+      await sendButton(page).click();
+      await expect(stop).toBeVisible();
+      await page.waitForTimeout(400);
+      await stop.click();
+      await expect(page.locator("#pi-chat-status")).toHaveText("idle");
+      expect(inFile(sessionsDir, id)).toContain("stop this");
+
+      await draft(page).fill("and this [[slow:30000]]");
+      const answered = page.waitForResponse((response) => isChat(response.request()));
+      await sendButton(page).click();
+      await answered;
+      // Under 400 ms after the click on most runs; a held-back one would never stop it.
+      await stop.press("Enter");
+      await expect(page.locator("#pi-chat-status")).toHaveText("idle");
+      await expect.poll(() => inFile(sessionsDir, id)).toContain("and this");
+    });
+  });
+
+  test("Stop gives back a message that pi had not used yet, once", async ({
+    page,
+    newSession,
+    sessionsDir,
+    baseURL,
+  }) => {
+    const id = newSession();
+    await page.request.post(`${baseURL}/api/chat?id=${id}`, {
+      multipart: { message: "long work [[tools:1:held]]" },
+    });
+    await page.goto(url(id));
+    await expect.poll(() => inFile(sessionsDir, id)).toContain("npm run step-1");
+    await expect(page.locator("#messages")).toContainText("long work");
+    await page
+      .locator("#pi-chat-images")
+      .setInputFiles({ name: "dot.png", mimeType: "image/png", buffer: PNG });
+    await draft(page).fill("for the response\nin two lines");
+    const answered = page.waitForResponse((response) => isChat(response.request()));
+    await draft(page).press("ControlOrMeta+Enter");
+    await answered;
+    await expect(page.locator(".pi-queue-item--steer")).toHaveCount(1);
+    await page.locator("#pi-chat-cancel").press("Enter");
+    await expect(draft(page)).toHaveValue("for the response\nin two lines");
+    await expect(attachments(page)).toHaveCount(1);
+    await expect(notice(page)).toHaveCount(0);
+    await expect(page.locator(".pi-queue-item")).toHaveCount(0);
+    expect(inFile(sessionsDir, id)).not.toContain("for the response");
+
+    await page.reload();
+    await expect(draft(page)).toHaveValue("for the response\nin two lines");
+    await expect(page.locator("#pi-chat-status")).toHaveText("idle");
+    await sendButton(page).click();
+    await expect(page.locator("#messages")).toContainText("Stub reply: for the response");
+    expect(messagesSaying(sessionsDir, id, "for the response")).toBe(1);
+  });
+
   test("a connection that breaks does not bring back what arrived", async ({
     page,
     newSession,
