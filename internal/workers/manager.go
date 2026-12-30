@@ -601,6 +601,30 @@ func (m *Manager) Abort(ctx context.Context, sessionID string) error {
 	return worker.Abort(ctx)
 }
 
+// steerTaker is implemented by workers whose pi can give back the messages it has
+// not used yet.
+type steerTaker interface {
+	TakeSteers() (wait func() []chat.Request)
+}
+
+// AbortTakingSteers is Abort, and calls keep once with the messages that were still
+// waiting for the response. They are not in the session and pi has forgotten them, so
+// keep has the only copy. It does not wait for the abort, which can take long, and may
+// be called after this has returned.
+func (m *Manager) AbortTakingSteers(ctx context.Context, sessionID string, keep func([]chat.Request)) error {
+	m.mu.Lock()
+	taker, ok := m.workers[sessionID].(steerTaker)
+	m.mu.Unlock()
+	if ok {
+		// Before the abort, so that pi cannot use them in between.
+		wait := taker.TakeSteers()
+		go func() { keep(wait()) }()
+	} else {
+		keep(nil)
+	}
+	return m.Abort(ctx, sessionID)
+}
+
 func workerIsCompacting(worker ChatWorker) bool {
 	if worker == nil {
 		return false

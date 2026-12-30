@@ -21,15 +21,17 @@ import (
 )
 
 type piRPCWorker struct {
-	mu                   sync.Mutex
-	writeMu              sync.Mutex
-	sessionPath          string
-	startedAt            time.Time
-	cmd                  *exec.Cmd
-	stdin                io.WriteCloser
-	status               workers.WorkerStatus
-	runActive            bool // between agent_start and agent_settled
-	steering             []string
+	mu          sync.Mutex
+	writeMu     sync.Mutex
+	sessionPath string
+	startedAt   time.Time
+	cmd         *exec.Cmd
+	stdin       io.WriteCloser
+	status      workers.WorkerStatus
+	runActive   bool // between agent_start and agent_settled
+	steering    []string
+	// steersSent are the messages sent during the current run, see asSent.
+	steersSent           []chat.Request
 	seq                  atomic.Uint64
 	pending              map[string]chan response
 	currentModel         string
@@ -250,6 +252,11 @@ func (w *piRPCWorker) Prompt(ctx context.Context, chat chat.Request) error {
 	w.mu.Lock()
 	w.promptsStarting--
 	w.status = workers.WorkerStatus{State: workers.WorkerStateRunning}
+	if !streaming {
+		w.steersSent = nil
+	} else {
+		w.steersSent = append(w.steersSent, chat)
+	}
 	w.mu.Unlock()
 	w.treeMu.Unlock()
 	id := w.nextID()
@@ -268,6 +275,9 @@ func (w *piRPCWorker) Prompt(ctx context.Context, chat chat.Request) error {
 		// An extension consumed the prompt without starting a run for it, so
 		// no agent_settled will follow to undo the optimistic running state.
 		w.mu.Lock()
+		if last := len(w.steersSent) - 1; streaming && last >= 0 && w.steersSent[last].Message == chat.Message {
+			w.steersSent = w.steersSent[:last]
+		}
 		if !w.runActive && w.status.State == workers.WorkerStateRunning {
 			w.status.State = workers.WorkerStateIdle
 		}
@@ -367,6 +377,59 @@ func (w *piRPCWorker) Abort(ctx context.Context) error {
 	}
 	_, err := w.sendAndAwait(ctx, BuildAbortCommand(w.nextID()))
 	return err
+}
+
+// TakeSteers asks pi at once for the messages it has not used yet; call wait for
+// them. pi forgets them. Without this it would keep them after an abort and add
+// them to the next message.
+func (w *piRPCWorker) TakeSteers() (wait func() []chat.Request) {
+	nothing := func() []chat.Request { return nil }
+	w.mu.Lock()
+	// Not only when queue_update has named one: it may be on its way.
+	isResponding := w.status.State == workers.WorkerStateRunning && w.manualCompaction == nil
+	w.mu.Unlock()
+	if !isResponding {
+		return nothing
+	}
+	id := w.nextID()
+	answer, err := w.begin(id, BuildClearQueueCommand(id))
+	if err != nil {
+		return nothing
+	}
+	return func() []chat.Request {
+		// Without a limit: an answer nobody waits for would be lost. A pi that dies
+		// ends it.
+		res, err := w.await(context.Background(), id, answer)
+		if err != nil {
+			// pi before 0.84.4 keeps them.
+			return nil
+		}
+		var queue struct {
+			Steering []string `json:"steering"`
+			FollowUp []string `json:"followUp"`
+		}
+		_ = json.Unmarshal(res.Data, &queue)
+		return append(w.asSent(queue.Steering), w.asSent(queue.FollowUp)...)
+	}
+}
+
+// asSent finds what the user sent for the messages pi gives back: it has expanded
+// templates and skills in them, and leaves the images out. Both lists are in the
+// order of sending, and pi has used up the front of its own.
+func (w *piRPCWorker) asSent(waiting []string) []chat.Request {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	requests := make([]chat.Request, len(waiting))
+	for i := len(waiting) - 1; i >= 0; i-- {
+		requests[i] = chat.Request{Message: waiting[i]}
+		last := len(w.steersSent) - 1
+		// Anything else was put there by an extension.
+		if last >= 0 && (w.steersSent[last].Message == waiting[i] || strings.HasPrefix(w.steersSent[last].Message, "/")) {
+			requests[i] = w.steersSent[last]
+			w.steersSent = w.steersSent[:last]
+		}
+	}
+	return requests
 }
 
 func (w *piRPCWorker) GetState(ctx context.Context) (workers.WorkerStatus, error) {
@@ -585,6 +648,15 @@ func (w *piRPCWorker) sendAndAwait(ctx context.Context, cmd map[string]any) (res
 	if id == "" {
 		return response{}, errors.New("rpc command missing id")
 	}
+	answer, err := w.begin(id, cmd)
+	if err != nil {
+		return response{}, err
+	}
+	return w.await(ctx, id, answer)
+}
+
+// begin sends the command; await gets its answer.
+func (w *piRPCWorker) begin(id string, cmd map[string]any) (chan response, error) {
 	ch := make(chan response, 1)
 	w.mu.Lock()
 	w.pending[id] = ch
@@ -595,10 +667,9 @@ func (w *piRPCWorker) sendAndAwait(ctx context.Context, cmd map[string]any) (res
 	w.writeMu.Unlock()
 	if err != nil {
 		w.removePending(id)
-		return response{}, err
+		return nil, err
 	}
-
-	return w.await(ctx, id, ch)
+	return ch, nil
 }
 
 func (w *piRPCWorker) await(ctx context.Context, id string, ch chan response) (response, error) {

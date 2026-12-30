@@ -270,15 +270,18 @@ function aboutReturned(owner, { onlyNew = false } = {}) {
   return { wasBeingSent };
 }
 
-/** Puts `draft` in front of what the session's composer holds, open or not. */
-export function returnDraft(owner, draft) {
+/**
+ * Puts `draft` in front of what the session's composer holds, open or not. Resolves to
+ * whether it is stored on the device.
+ */
+export async function returnDraft(owner, draft) {
   if (!isEmpty(draft)) {
     const key = keyOf(owner);
     const composer = openComposers.get(key);
     if (composer) composer.receive(draft, aboutReturned(owner, { onlyNew: true }));
     else drafts.set(key, mergeDrafts(draft, drafts.get(key) || {}));
   }
-  save(owner);
+  return !!(await save(owner));
 }
 
 /**
