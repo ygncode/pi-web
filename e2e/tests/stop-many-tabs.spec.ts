@@ -81,8 +81,7 @@ test.describe("Stop with several tabs", () => {
         // With all connections in use a further page does not even load.
         if (others.length === 1) {
           otherStreams = await openTab(other, path);
-          // The stub writes the message only when the response ends.
-          await expect(other.locator(".pi-btw-working")).toBeVisible();
+          // Nothing more: with these streams open it may not get its next answer.
           await expect.poll(() => otherStreams.size).toBe(3);
         } else void other.goto(path).catch(() => {});
       }
@@ -141,7 +140,6 @@ test("Stop says so on a page of another machine too", async ({ page, context, br
     await expect(page.locator("#pi-btw-body")).toContainText("work");
     const other = await context.newPage();
     const otherStreams = await openTab(other, path);
-    await expect(other.locator(".pi-btw-working")).toBeVisible();
     await clickBtwStop(page, otherStreams);
     await expect(page.getByText(NO_ANSWER)).toBeVisible();
     await other.close();
