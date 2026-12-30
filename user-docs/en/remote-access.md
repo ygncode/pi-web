@@ -73,7 +73,7 @@ You can use this computer from [app.piremotecontrol.com](https://app.piremotecon
 1. On the website, open **Settings → Machines** and add a machine.
 2. Run the command it shows in a terminal on this computer.
 
-The website has no terminal, no previews and no updates of pi-web.
+The website has no previews and cannot update pi-web.
 
 These commands show which website may use this computer, and end the connection:
 
@@ -86,9 +86,17 @@ If you installed pi-web on macOS or Linux [without the pi package](install.md#in
 
 `disconnect` names the key it removed. If it finds no key, or keys of several pi-webs, it removes nothing and says so. Then add `--agent-dir` and the agent folder of the pi-web you mean, for example `--agent-dir ~/.pi/agent`.
 
-After you disconnect, remove the machine on the website too. **What is already running goes on:** answers, shell commands and schedules. Stop them in pi-web.
+After you disconnect, remove the machine on the website too. Terminals opened through the website end, but answers, chat commands and schedules keep running. Stop those in pi-web.
 
 On Windows, nobody has tried this yet.
+
+### Open a terminal through the website
+
+**The terminal is on by default for every connected computer, even one you connected before this update.** It opens a shell in the session folder with your user’s rights. Pi does not log it or apply its limits. Everything you type there, including passwords, passes through the website.
+
+To turn off website terminals for a computer, follow the notice on the website and run the off command on that computer. This ends its open website terminals and stays off after an update or if you disconnect and connect again. It does not turn off terminals in your own pi-web. Turning off **Settings → Terminal** in that pi-web also turns off website terminals while the setting is off.
+
+Turning off website terminals does not stop someone with access to your account from running commands through chat. Computers you haven’t connected are unaffected.
 
 ## The access token
 

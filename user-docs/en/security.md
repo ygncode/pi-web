@@ -56,7 +56,7 @@ With a model that runs on your own computer, your messages do not leave it.
 ## What pi-web does to protect you
 
 - It checks the token in constant time. The cookie that keeps your browser signed in does not contain the token, and scripts on the page cannot read it.
-- The terminal opens only from pi-web's own pages, not from other websites or from pages on other ports.
+- Terminal access is limited to pi-web’s own pages, plus the [piremotecontrol website](remote-access.md#open-a-terminal-through-the-website) for computers you connected to it. The website cannot open shells that were started in your own pi-web.
 - [Previews](preview.md) are off by default. pi-web removes its token and its cookie from everything that goes to the app. A bad page in an app could still sign you out of pi-web in Firefox.
 - It refuses what other websites send, also without a token: changes, and reading sessions, files and live updates. A link on another website can still open a page of pi-web.
 - Without a token it accepts only names it knows, also with `--insecure`. Otherwise a website could point a name of its own at your computer.
