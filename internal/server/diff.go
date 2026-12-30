@@ -3,6 +3,7 @@ package server
 import (
 	"crypto/rand"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"net/http"
 	"time"
@@ -61,6 +62,10 @@ func (s *Server) handleGitDiff(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	diff, truncated, err := git.WorkingTreeDiff(cwd)
+	if err != nil && !errors.Is(err, git.ErrNotRepo) {
+		writeJSONError(w, http.StatusInternalServerError, "git could not compare the files: "+err.Error())
+		return
+	}
 	if err != nil {
 		writeJSON(w, http.StatusOK, map[string]any{"isRepo": false, "diff": ""})
 		return

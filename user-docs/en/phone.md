@@ -31,6 +31,9 @@ Turn on **Settings → Notifications → Notify when a response is ready**, and 
 - This needs the HTTPS address from Tailscale. A plain `http://` address cannot send notifications to a phone.
 - On an iPhone or iPad, add pi-web to the home screen first and turn the setting on there. Apple allows notifications only for web apps on the home screen, from iOS 16.4.
 - **With [several machines](machines.md#notifications)** it covers the sessions on all of them, and names the machine.
+- You also get it while you use pi-web, unless you are looking at the session that finished.
+- When several sessions finish, one notification for each machine counts them. Tap it to open the newest. Scheduled runs have a notification of their own.
+- There is at most one notification sound every 30 seconds.
 
 The computer has to stay awake. A laptop that sleeps pauses pi, and pi-web with it.
 
