@@ -14,9 +14,9 @@ test.use({ serviceWorkers: "block" });
 
 /**
  * The session of `path` with its btw window open. Returns the streams the tab has open.
- * In a further tab the window opens by itself, as it was left.
+ * In a further tab the window opens by itself, as it was left, but not on touch devices.
  */
-async function openTab(page: Page, path: string, { isFurther = false } = {}) {
+async function openTab(page: Page, path: string) {
   const streams = new Set<Request>();
   page.on("request", (request) => {
     const { pathname } = new URL(request.url());
@@ -26,16 +26,20 @@ async function openTab(page: Page, path: string, { isFurther = false } = {}) {
   page.on("requestfinished", (request) => streams.delete(request));
   await collapseScratchpad(page);
   await page.goto(path);
-  if (!isFurther) await page.locator("#pi-btw-button").click();
+  // Before a page has loaded, phones report the width of a desktop.
+  test.skip(await isMobileLayout(page), "the btw window is made for desktop layouts");
+  const opensByItself = await page.evaluate(
+    () =>
+      JSON.parse(localStorage.getItem("pi-btw:window") ?? "{}").open &&
+      !matchMedia("(hover: none) and (pointer: coarse)").matches,
+  );
+  if (!opensByItself) await page.locator("#pi-btw-button").click();
   await expect(page.locator("#pi-btw-input")).toBeVisible();
   return streams;
 }
 
 test.describe("Stop with several tabs", () => {
-  test.beforeEach(async ({ page, browserName }) => {
-    test.skip(await isMobileLayout(page), "the btw window is made for desktop layouts");
-    test.skip(browserName === "firefox", "Firefox lets a Stop through");
-  });
+  test.skip(({ browserName }) => browserName === "firefox", "Firefox lets a Stop through");
 
   test("a tab keeps three streams open", async ({ page, sessionsDir }, testInfo) => {
     const { entries } = buildSession({ cwd: realWorkingDir() });
@@ -65,7 +69,7 @@ test.describe("Stop with several tabs", () => {
         const other = await context.newPage();
         others.push(other);
         // With all connections in use a further page does not even load.
-        if (others.length === 1) await openTab(other, path, { isFurther: true });
+        if (others.length === 1) await openTab(other, path);
         else void other.goto(path).catch(() => {});
       }
       // The stub writes the message only when the response ends.
@@ -109,7 +113,6 @@ test("a Stop that waited does not reach a newer response", async ({ page, sessio
 });
 
 test("Stop says so on a page of another machine too", async ({ page, context, browserName }, testInfo) => {
-  test.skip(await isMobileLayout(page), "the btw window is made for desktop layouts");
   test.skip(browserName === "firefox", "Firefox lets a Stop through");
   const machines = await startTwoMachines(`stop-tabs-${testInfo.testId}`);
   try {
@@ -127,7 +130,7 @@ test("Stop says so on a page of another machine too", async ({ page, context, br
     await page.locator("#pi-btw-send").click();
     await expect(page.locator("#pi-btw-body")).toContainText("work");
     const other = await context.newPage();
-    await openTab(other, path, { isFurther: true });
+    await openTab(other, path);
     await expect(other.locator(".pi-btw-working")).toBeVisible();
     await page.bringToFront();
     await page.locator("#pi-btw-send").click();
