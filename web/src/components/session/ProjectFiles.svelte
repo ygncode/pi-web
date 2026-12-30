@@ -121,9 +121,9 @@
     read(params, controller.signal).then(
       (data) => {
         if (controller.signal.aborted) return;
-        // The website cannot save (websiteMayChangeFiles in project_files.go), but
-        // machines before beta.56 send a revision for Edit all the same.
-        preview = isServiceMode() ? { ...data, revision: '' } : data;
+        // Some older machines send a revision for Edit although nothing can be saved
+        // on them through the website.
+        preview = isServiceMode() && !data.websiteSaves ? { ...data, revision: '' } : data;
       },
       () => {
         if (!controller.signal.aborted) previewFailed = true;

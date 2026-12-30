@@ -12,6 +12,20 @@ func WithRemoteLine(ctx context.Context) context.Context {
 	return context.WithValue(ctx, remoteLineKey{}, true)
 }
 
+type websiteFilesKey struct{}
+
+// WithWebsiteFiles marks a request over the line whose website passes on what
+// saving a file needs. Only internal/remote sets it.
+func WithWebsiteFiles(ctx context.Context) context.Context {
+	return context.WithValue(ctx, websiteFilesKey{}, true)
+}
+
+// WebsitePassesFiles reports whether ctx carries the mark of WithWebsiteFiles.
+func WebsitePassesFiles(ctx context.Context) bool {
+	marked, _ := ctx.Value(websiteFilesKey{}).(bool)
+	return marked
+}
+
 type websiteTerminalKey struct{}
 
 // WithWebsiteTerminal marks a request over the line that may use the terminal,

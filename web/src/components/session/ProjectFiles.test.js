@@ -41,24 +41,28 @@ it.each([true, false])(
   },
 );
 
-it('offers no Edit on the website, also for an older machine that would', async () => {
-  const service = document.createElement('meta');
-  service.name = 'pi-web-service';
-  service.content = '1';
-  document.head.append(service);
-  try {
-    vi.stubGlobal('fetch', async (address) => {
-      const url = new URL(address, 'http://localhost');
-      if (url.pathname === '/api/project-file-actions') return reply({ error: 'refused' }, 403);
-      if (!url.searchParams.has('file'))
-        return reply({ files: [{ path: 'a.txt', isDir: false }], truncated: false });
-      return reply({ path: 'a.txt', kind: 'text', content: 'hello', revision: 'r' });
-    });
-    render(ProjectFiles, { sessionId: 's.jsonl', active: true });
-    await fireEvent.click(await screen.findByRole('button', { name: 'a.txt' }));
-    await screen.findByText('hello');
-    expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
-  } finally {
-    service.remove();
-  }
-});
+it.each([true, false])(
+  'offers Edit on the website only for a machine that can save there: %s',
+  async (can) => {
+    const service = document.createElement('meta');
+    service.name = 'pi-web-service';
+    service.content = '1';
+    document.head.append(service);
+    try {
+      vi.stubGlobal('fetch', async (address) => {
+        const url = new URL(address, 'http://localhost');
+        if (url.pathname === '/api/project-file-actions') return reply({ error: 'refused' }, 403);
+        if (!url.searchParams.has('file'))
+          return reply({ files: [{ path: 'a.txt', isDir: false }], truncated: false });
+        const says = can ? { websiteSaves: true } : {};
+        return reply({ path: 'a.txt', kind: 'text', content: 'hello', revision: 'r', ...says });
+      });
+      render(ProjectFiles, { sessionId: 's.jsonl', active: true });
+      await fireEvent.click(await screen.findByRole('button', { name: 'a.txt' }));
+      await screen.findByText('hello');
+      expect(screen.queryAllByRole('button', { name: 'Edit' })).toHaveLength(can ? 1 : 0);
+    } finally {
+      service.remove();
+    }
+  },
+);
