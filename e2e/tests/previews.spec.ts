@@ -346,7 +346,7 @@ test.describe("previews of running apps", () => {
     expect(pagesLoaded()).toBe(1);
   });
 
-  test("takes an app away that keeps taking the keyboard", async ({ page }) => {
+  test("takes an app away that keeps taking the keyboard", async ({ page }, testInfo) => {
     await collapseScratchpad(page);
     await api(server, TOKEN, "/api/previews", { body: { action: "switch", on: true } });
     await api(server, TOKEN, "/api/previews", { body: { action: "open", appPort } });
@@ -358,9 +358,12 @@ test.describe("previews of running apps", () => {
     const chat = page.locator("#pi-chat-message");
     const message = sidebar.getByText("kept taking the keyboard");
 
+    // Not focus(): the pointer would stay on the app, as if the user were in it.
+    const goToChat = () => (testInfo.project.use.hasTouch ? chat.tap() : chat.click());
+
     // Twice is what a login page does.
     await expect(field).toBeVisible();
-    await chat.focus();
+    await goToChat();
     for (let i = 0; i < 2; i++) {
       await field.evaluate((element) => element.focus());
       await expect(chat).toBeFocused();
@@ -368,7 +371,7 @@ test.describe("previews of running apps", () => {
     await expect(message).toHaveCount(0);
 
     for (let round = 0; round < 2; round++) {
-      await chat.focus();
+      await goToChat();
       await field.evaluate((element) => {
         setInterval(() => element.focus(), 50);
       });
