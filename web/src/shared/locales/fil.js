@@ -1290,7 +1290,9 @@ export default {
   'twoStep.wrongEmailCode': 'Hindi tama ang code na iyan, o nag-expire na ito. Humingi ng bago.',
   'twoStep.usedCode': 'Nagamit na ang code na iyan. Hintayin ang susunod.',
   'twoStep.appUnavailable': 'Hindi masuri ang mga code ng app sa ngayon. Gumamit ng recovery code.',
-  'twoStep.setupExpired': 'Masyado itong natagalan. Magsimula ulit.',
+  'twoStep.setupExpired':
+    'Masyado itong nagtagal, o masyadong maraming maling code. Magsimula ulit.',
+  'twoStep.tooManyChanges': 'Masyado nang maraming pagbabago ngayong araw. Subukan ulit bukas.',
   'twoStep.proofLimit':
     'Masyadong maraming maling code ngayong araw. Mag-sign out at mag-sign in ulit para baguhin ito.',
 

@@ -1264,7 +1264,9 @@ export default {
   'twoStep.wrongEmailCode': 'Mã đó không đúng hoặc đã hết hạn. Hãy yêu cầu mã mới.',
   'twoStep.usedCode': 'Mã đó đã được sử dụng. Hãy đợi mã tiếp theo.',
   'twoStep.appUnavailable': 'Hiện không thể kiểm tra mã từ ứng dụng. Hãy dùng mã khôi phục.',
-  'twoStep.setupExpired': 'Quá trình này mất quá nhiều thời gian. Hãy bắt đầu lại.',
+  'twoStep.setupExpired':
+    'Quá trình này mất quá nhiều thời gian hoặc có quá nhiều mã sai. Hãy bắt đầu lại.',
+  'twoStep.tooManyChanges': 'Hôm nay có quá nhiều thay đổi. Hãy thử lại vào ngày mai.',
   'twoStep.proofLimit':
     'Hôm nay đã nhập sai mã quá nhiều lần. Hãy đăng xuất rồi đăng nhập lại để thay đổi mục này.',
 

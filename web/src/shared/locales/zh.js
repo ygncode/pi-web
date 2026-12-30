@@ -1193,7 +1193,8 @@ export default {
   'twoStep.wrongEmailCode': '验证码不正确或已过期。请重新获取。',
   'twoStep.usedCode': '该验证码已被使用。请等待下一个验证码。',
   'twoStep.appUnavailable': '目前无法验证应用中的验证码。请使用恢复码。',
-  'twoStep.setupExpired': '操作超时。请重新开始。',
+  'twoStep.setupExpired': '操作耗时过长,或验证码输错次数过多。请重新开始。',
+  'twoStep.tooManyChanges': '今天的更改次数过多。请明天再试。',
   'twoStep.proofLimit': '今天输入错误验证码的次数过多。如需更改此设置,请退出后重新登录。',
 
   // ── This pi-web, where the website has Account ──

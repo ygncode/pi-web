@@ -1274,7 +1274,9 @@ export default {
   'twoStep.wrongEmailCode': 'Kode itu salah atau sudah kedaluwarsa. Minta kode baru.',
   'twoStep.usedCode': 'Kode itu sudah digunakan. Tunggu kode berikutnya.',
   'twoStep.appUnavailable': 'Kode aplikasi tidak dapat diperiksa saat ini. Gunakan kode pemulihan.',
-  'twoStep.setupExpired': 'Proses ini terlalu lama. Mulai lagi.',
+  'twoStep.setupExpired':
+    'Prosesnya terlalu lama, atau terlalu banyak kode yang salah. Mulai lagi.',
+  'twoStep.tooManyChanges': 'Terlalu banyak perubahan hari ini. Coba lagi besok.',
   'twoStep.proofLimit':
     'Terlalu banyak kode salah hari ini. Logout lalu login lagi untuk mengubah ini.',
 

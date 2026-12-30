@@ -1295,7 +1295,9 @@ export default {
   'twoStep.usedCode': 'Dieser Code wurde bereits verwendet. Warte auf den nächsten.',
   'twoStep.appUnavailable':
     'App-Codes können im Moment nicht geprüft werden. Verwende einen Wiederherstellungscode.',
-  'twoStep.setupExpired': 'Das hat zu lange gedauert. Beginne von vorn.',
+  'twoStep.setupExpired':
+    'Das hat zu lange gedauert oder es wurden zu viele falsche Codes eingegeben. Beginne von vorn.',
+  'twoStep.tooManyChanges': 'Zu viele Änderungen heute. Versuche es morgen erneut.',
   'twoStep.proofLimit':
     'Zu viele falsche Codes heute. Melde dich ab und wieder an, um dies zu ändern.',
 

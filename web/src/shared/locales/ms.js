@@ -1278,7 +1278,9 @@ export default {
   'twoStep.usedCode': 'Kod itu sudah digunakan. Tunggu kod yang seterusnya.',
   'twoStep.appUnavailable':
     'Kod aplikasi tidak dapat disemak pada masa ini. Gunakan kod pemulihan.',
-  'twoStep.setupExpired': 'Ini mengambil masa terlalu lama. Mulakan semula.',
+  'twoStep.setupExpired':
+    'Ini mengambil masa terlalu lama, atau terlalu banyak kod yang salah. Mulakan semula.',
+  'twoStep.tooManyChanges': 'Terlalu banyak perubahan hari ini. Cuba lagi esok.',
   'twoStep.proofLimit':
     'Terlalu banyak kod salah hari ini. Log keluar dan log masuk semula untuk mengubah tetapan ini.',
 

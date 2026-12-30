@@ -1283,7 +1283,9 @@ export default {
   'twoStep.usedCode': 'Ese código ya se ha usado. Espera al siguiente.',
   'twoStep.appUnavailable':
     'En este momento no se pueden comprobar los códigos de la app. Usa un código de recuperación.',
-  'twoStep.setupExpired': 'Se ha tardado demasiado. Empieza de nuevo.',
+  'twoStep.setupExpired':
+    'Se tardó demasiado o hubo demasiados códigos incorrectos. Empieza de nuevo.',
+  'twoStep.tooManyChanges': 'Demasiados cambios por hoy. Inténtalo de nuevo mañana.',
   'twoStep.proofLimit':
     'Demasiados códigos incorrectos hoy. Cierra sesión y vuelve a iniciarla para cambiar esto.',
 
