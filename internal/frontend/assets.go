@@ -17,6 +17,8 @@ import (
 
 const (
 	AppEntry = "src/main.js"
+	// SignInTexts has the texts of the sign-in page by language (vite.config.js).
+	SignInTexts = "signin-texts.json"
 
 	// Backward-compatible unexported alias used by package tests.
 	appEntry = AppEntry

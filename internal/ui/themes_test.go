@@ -61,7 +61,7 @@ func TestLivePagesLinkUserThemes(t *testing.T) {
 		t.Fatal(err)
 	}
 	var gate bytes.Buffer
-	if err := RenderAuthPrompt(&gate, ""); err != nil {
+	if err := RenderTokenPage(&gate, "", false, "n"); err != nil {
 		t.Fatal(err)
 	}
 	for page, html := range map[string]string{"app shell": shell.String(), "login gate": gate.String()} {
@@ -105,7 +105,7 @@ func renderShell(t *testing.T) string {
 func renderLoginGate(t *testing.T, cookieTheme string) string {
 	t.Helper()
 	var gate bytes.Buffer
-	if err := RenderAuthPrompt(&gate, cookieTheme); err != nil {
+	if err := RenderTokenPage(&gate, cookieTheme, false, "n"); err != nil {
 		t.Fatal(err)
 	}
 	return gate.String()

@@ -1120,6 +1120,61 @@ export default {
     'Semoga setahun ke depan penuh dengan karya yang baik dan istirahat yang cukup.',
   'greeting.dismissHint': 'Tekan tombol apa saja atau ketuk untuk melanjutkan',
 
+  // ── The sign-in page (internal/ui/embedded/signin.html has the same English) ──
+  'signIn.token.title': 'Masuk',
+  'signIn.token.lead':
+    'Untuk melihat token, ketik {command} di pi pada komputer yang menjalankan pi-web.',
+  'signIn.token.label': 'Token akses',
+  'signIn.token.wrong': 'Token akses tidak valid.',
+  'signIn.token.submit': 'Lanjutkan',
+  'signIn.email.title': 'Masuk',
+  'signIn.email.lead':
+    'Gunakan pi di komputer Anda dari browser apa pun. Masuk dengan kode email, tanpa kata sandi.',
+  'signIn.email.label': 'Email',
+  'signIn.email.send': 'Kirim kode',
+  'signIn.email.sending': 'Mengirim…',
+  'signIn.email.newHere': 'Baru di sini? Langkah-langkah ini juga akan membuat akun Anda.',
+  'signIn.email.note':
+    'Sesi Anda tetap berada di komputer Anda. Apa yang Anda lihat melewati situs ini, yang dapat membacanya tetapi tidak menyimpannya.',
+  'signIn.email.privacy': 'Detail privasi',
+  'signIn.email.failed': 'Tidak berhasil. Coba lagi.',
+  'signIn.email.offline': 'Tidak dapat terhubung. Coba lagi.',
+  'signIn.email.error.invalid_email': 'Masukkan alamat email yang valid.',
+  'signIn.email.error.too_many': 'Terlalu banyak percobaan. Tunggu sebentar.',
+  'signIn.code.title': 'Periksa email Anda',
+  'signIn.code.lead': 'Jika kode dapat dikirim, kode akan dikirim ke {email}.',
+  'signIn.code.label': 'Kode dari email',
+  'signIn.code.hint': 'Gunakan di browser ini dalam 10 menit.',
+  'signIn.code.submit': 'Masuk',
+  'signIn.code.checking': 'Sedang masuk…',
+  'signIn.code.resend': 'Kirim ulang kode',
+  'signIn.code.resent': 'Jika kode baru dapat dikirim, kode akan segera tiba.',
+  'signIn.code.otherAddress': 'Gunakan alamat lain',
+  'signIn.code.error.wrong_code': 'Kode salah atau sudah kedaluwarsa. Minta kode baru.',
+  'signIn.code.error.too_many': 'Terlalu banyak percobaan. Tunggu sebentar.',
+  'signIn.code.error.blocked': 'Akun ini tidak dapat masuk.',
+  'signIn.code.error.sign_up_closed': 'Pendaftaran belum dibuka.',
+  'signIn.code.error.too_many_accounts':
+    'Terlalu banyak akun baru dari jaringan ini hari ini. Coba lagi besok.',
+  'signIn.code.error.sign_up_failed': 'Pendaftaran ini tidak dapat diselesaikan. Coba lagi nanti.',
+  'signIn.second.title': 'Satu kode lagi',
+  'signIn.second.lead':
+    'Akun Anda menggunakan proses masuk dua langkah. Masukkan 6 digit yang sekarang ditampilkan aplikasi autentikator Anda.',
+  'signIn.second.label': 'Kode dari aplikasi, atau kode pemulihan',
+  'signIn.second.hint':
+    'Tidak ada ponsel di dekat Anda? Setiap kode pemulihan dapat digunakan satu kali.',
+  'signIn.second.submit': 'Masuk',
+  'signIn.second.restart': 'Mulai lagi',
+  'signIn.second.error.wrong_code':
+    'Kode salah atau sudah digunakan. Jika terus gagal, atur waktu ponsel Anda ke otomatis.',
+  'signIn.second.error.used_code': 'Kode tersebut sudah digunakan. Tunggu kode berikutnya.',
+  'signIn.second.error.second_expired':
+    'Proses masuk ini sudah kedaluwarsa. Mulai lagi dengan kode email baru.',
+  'signIn.second.error.app_limit':
+    'Terlalu banyak kode aplikasi yang salah hari ini. Gunakan kode pemulihan, atau coba lagi besok.',
+  'signIn.second.error.app_unavailable':
+    'Kode aplikasi tidak dapat diperiksa saat ini. Gunakan kode pemulihan.',
+
   // ── Account, on the piremotecontrol website ──
   'account.title': 'Akun',
   'account.email': 'Email',

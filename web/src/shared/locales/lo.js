@@ -1096,6 +1096,59 @@ export default {
   'greeting.newYear.message': 'ຂໍໃຫ້ທ່ານມີປີແຫ່ງການເຮັດວຽກທີ່ດີ ແລະ ການພັກຜ່ອນທີ່ດີ.',
   'greeting.dismissHint': 'ກົດປຸ່ມໃດກໍໄດ້ ຫຼື ແຕະເພື່ອສືບຕໍ່',
 
+  // ── The sign-in page (internal/ui/embedded/signin.html has the same English) ──
+  'signIn.token.title': 'ເຂົ້າສູ່ລະບົບ',
+  'signIn.token.lead': 'ເພື່ອເບິ່ງໂທເຄັນ, ໃຫ້ພິມ {command} ໃນ pi ຢູ່ຄອມພິວເຕີທີ່ເປີດໃຊ້ pi-web.',
+  'signIn.token.label': 'ໂທເຄັນການເຂົ້າເຖິງ',
+  'signIn.token.wrong': 'ໂທເຄັນການເຂົ້າເຖິງບໍ່ຖືກຕ້ອງ.',
+  'signIn.token.submit': 'ສືບຕໍ່',
+  'signIn.email.title': 'ເຂົ້າສູ່ລະບົບ',
+  'signIn.email.lead':
+    'ໃຊ້ pi ໃນຄອມພິວເຕີຂອງທ່ານຈາກບຣາວເຊີໃດກໍໄດ້. ເຂົ້າສູ່ລະບົບດ້ວຍລະຫັດທາງອີເມວ, ບໍ່ຕ້ອງໃຊ້ລະຫັດຜ່ານ.',
+  'signIn.email.label': 'ອີເມວ',
+  'signIn.email.send': 'ສົ່ງລະຫັດ',
+  'signIn.email.sending': 'ກຳລັງສົ່ງ…',
+  'signIn.email.newHere': 'ຫາກໍມາໃໝ່ບໍ? ຂັ້ນຕອນເຫຼົ່ານີ້ຈະສ້າງບັນຊີໃຫ້ທ່ານນຳ.',
+  'signIn.email.note':
+    'ເຊດຊັນຂອງທ່ານຢູ່ໃນຄອມພິວເຕີຂອງທ່ານເທົ່ານັ້ນ. ສິ່ງທີ່ທ່ານເຫັນຈະຜ່ານເວັບໄຊນີ້, ເຊິ່ງອາດອ່ານໄດ້ ແຕ່ບໍ່ໄດ້ເກັບໄວ້.',
+  'signIn.email.privacy': 'ລາຍລະອຽດຄວາມເປັນສ່ວນຕົວ',
+  'signIn.email.failed': 'ບໍ່ສຳເລັດ. ກະລຸນາລອງໃໝ່.',
+  'signIn.email.offline': 'ບໍ່ສາມາດເຊື່ອມຕໍ່ໄດ້. ກະລຸນາລອງໃໝ່.',
+  'signIn.email.error.invalid_email': 'ປ້ອນທີ່ຢູ່ອີເມວທີ່ຖືກຕ້ອງ.',
+  'signIn.email.error.too_many': 'ລອງຫຼາຍເທື່ອເກີນໄປ. ກະລຸນາລໍຖ້າໜຶ່ງນາທີ.',
+  'signIn.code.title': 'ກວດເບິ່ງອີເມວຂອງທ່ານ',
+  'signIn.code.lead': 'ຖ້າສາມາດສົ່ງລະຫັດໄດ້, ລະຫັດຈະຖືກສົ່ງໄປທີ່ {email}.',
+  'signIn.code.label': 'ລະຫັດຈາກອີເມວ',
+  'signIn.code.hint': 'ໃຊ້ລະຫັດໃນບຣາວເຊີນີ້ພາຍໃນ 10 ນາທີ.',
+  'signIn.code.submit': 'ເຂົ້າສູ່ລະບົບ',
+  'signIn.code.checking': 'ກຳລັງເຂົ້າສູ່ລະບົບ…',
+  'signIn.code.resend': 'ສົ່ງລະຫັດອີກຄັ້ງ',
+  'signIn.code.resent': 'ຖ້າສາມາດສົ່ງລະຫັດໃໝ່ໄດ້, ລະຫັດຈະມາຮອດໃນອີກບໍ່ດົນ.',
+  'signIn.code.otherAddress': 'ໃຊ້ທີ່ຢູ່ອີເມວອື່ນ',
+  'signIn.code.error.wrong_code': 'ລະຫັດບໍ່ຖືກຕ້ອງ ຫຼື ໝົດອາຍຸແລ້ວ. ກະລຸນາຂໍລະຫັດໃໝ່.',
+  'signIn.code.error.too_many': 'ລອງຫຼາຍເທື່ອເກີນໄປ. ກະລຸນາລໍຖ້າໜຶ່ງນາທີ.',
+  'signIn.code.error.blocked': 'ບັນຊີນີ້ບໍ່ສາມາດເຂົ້າສູ່ລະບົບໄດ້.',
+  'signIn.code.error.sign_up_closed': 'ຍັງບໍ່ທັນເປີດໃຫ້ລົງທະບຽນ.',
+  'signIn.code.error.too_many_accounts':
+    'ມື້ນີ້ມີບັນຊີໃໝ່ຈາກເຄືອຂ່າຍນີ້ຫຼາຍເກີນໄປ. ກະລຸນາລອງໃໝ່ມື້ອື່ນ.',
+  'signIn.code.error.sign_up_failed': 'ບໍ່ສາມາດລົງທະບຽນໃຫ້ສຳເລັດໄດ້. ກະລຸນາລອງໃໝ່ພາຍຫຼັງ.',
+  'signIn.second.title': 'ຕ້ອງໃຊ້ອີກໜຶ່ງລະຫັດ',
+  'signIn.second.lead':
+    'ບັນຊີຂອງທ່ານໃຊ້ການເຂົ້າສູ່ລະບົບແບບສອງຂັ້ນຕອນ. ປ້ອນຕົວເລກ 6 ຫຼັກທີ່ແອັບຢືນຢັນຕົວຕົນຂອງທ່ານສະແດງຢູ່ຕອນນີ້.',
+  'signIn.second.label': 'ລະຫັດຈາກແອັບ ຫຼື ລະຫັດກູ້ຄືນ',
+  'signIn.second.hint': 'ບໍ່ມີໂທລະສັບຢູ່ນຳບໍ? ລະຫັດກູ້ຄືນແຕ່ລະອັນໃຊ້ໄດ້ເທື່ອດຽວ.',
+  'signIn.second.submit': 'ເຂົ້າສູ່ລະບົບ',
+  'signIn.second.restart': 'ເລີ່ມໃໝ່',
+  'signIn.second.error.wrong_code':
+    'ລະຫັດບໍ່ຖືກຕ້ອງ ຫຼື ຖືກໃຊ້ໄປແລ້ວ. ຖ້າຍັງບໍ່ສຳເລັດ, ໃຫ້ຕັ້ງເວລາໃນໂທລະສັບຂອງທ່ານເປັນອັດຕະໂນມັດ.',
+  'signIn.second.error.used_code': 'ລະຫັດນີ້ຖືກໃຊ້ໄປແລ້ວ. ກະລຸນາລໍຖ້າລະຫັດຕໍ່ໄປ.',
+  'signIn.second.error.second_expired':
+    'ການເຂົ້າສູ່ລະບົບນີ້ໝົດອາຍຸແລ້ວ. ກະລຸນາເລີ່ມໃໝ່ດ້ວຍລະຫັດໃໝ່ທາງອີເມວ.',
+  'signIn.second.error.app_limit':
+    'ມື້ນີ້ປ້ອນລະຫັດຈາກແອັບຜິດຫຼາຍເທື່ອເກີນໄປ. ໃຊ້ລະຫັດກູ້ຄືນ ຫຼື ລອງໃໝ່ມື້ອື່ນ.',
+  'signIn.second.error.app_unavailable':
+    'ບໍ່ສາມາດກວດສອບລະຫັດຈາກແອັບໄດ້ໃນຂະນະນີ້. ກະລຸນາໃຊ້ລະຫັດກູ້ຄືນ.',
+
   // ── Account, on the piremotecontrol website ──
   'account.title': 'ບັນຊີ',
   'account.email': 'ອີເມວ',

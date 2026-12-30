@@ -1104,6 +1104,60 @@ export default {
     'សូមជូនពរឱ្យអ្នកមានមួយឆ្នាំដែលពោរពេញដោយការងារល្អ និងការសម្រាកគ្រប់គ្រាន់។',
   'greeting.dismissHint': 'ចុចគ្រាប់ចុចណាមួយ ឬប៉ះ ដើម្បីបន្ត',
 
+  // ── The sign-in page (internal/ui/embedded/signin.html has the same English) ──
+  'signIn.token.title': 'ចូលគណនី',
+  'signIn.token.lead': 'ដើម្បីមើលថូខឹន សូមវាយ {command} ក្នុង pi នៅលើកុំព្យូទ័រដែលដំណើរការ pi-web។',
+  'signIn.token.label': 'ថូខឹនចូលប្រើ',
+  'signIn.token.wrong': 'ថូខឹនចូលប្រើមិនត្រឹមត្រូវ។',
+  'signIn.token.submit': 'បន្ត',
+  'signIn.email.title': 'ចូលគណនី',
+  'signIn.email.lead':
+    'ប្រើ pi នៅលើកុំព្យូទ័ររបស់អ្នកពីកម្មវិធីរុករកណាមួយក៏បាន។ ចូលគណនីដោយប្រើលេខកូដតាមអ៊ីមែល មិនចាំបាច់មានពាក្យសម្ងាត់ទេ។',
+  'signIn.email.label': 'អ៊ីមែល',
+  'signIn.email.send': 'ផ្ញើលេខកូដ',
+  'signIn.email.sending': 'កំពុងផ្ញើ…',
+  'signIn.email.newHere': 'ទើបប្រើលើកដំបូងមែនទេ? ជំហានទាំងនេះក៏បង្កើតគណនីរបស់អ្នកផងដែរ។',
+  'signIn.email.note':
+    'សម័យរបស់អ្នកនៅតែស្ថិតក្នុងកុំព្យូទ័ររបស់អ្នក។ អ្វីដែលអ្នកមើលឃើញឆ្លងកាត់គេហទំព័រនេះ ដែលអាចអានវាបាន ប៉ុន្តែមិនរក្សាទុកវាទេ។',
+  'signIn.email.privacy': 'ព័ត៌មានលម្អិតអំពីឯកជនភាព',
+  'signIn.email.failed': 'មិនបានសម្រេចទេ។ សូមព្យាយាមម្ដងទៀត។',
+  'signIn.email.offline': 'មិនអាចភ្ជាប់បានទេ។ សូមព្យាយាមម្ដងទៀត។',
+  'signIn.email.error.invalid_email': 'សូមបញ្ចូលអាសយដ្ឋានអ៊ីមែលដែលត្រឹមត្រូវ។',
+  'signIn.email.error.too_many': 'ព្យាយាមច្រើនដងពេក។ សូមរង់ចាំមួយនាទី។',
+  'signIn.code.title': 'ពិនិត្យអ៊ីមែលរបស់អ្នក',
+  'signIn.code.lead': 'ប្រសិនបើអាចផ្ញើលេខកូដបាន វានឹងត្រូវផ្ញើទៅ {email}។',
+  'signIn.code.label': 'លេខកូដពីអ៊ីមែល',
+  'signIn.code.hint': 'សូមប្រើវាក្នុងកម្មវិធីរុករកនេះក្នុងរយៈពេល 10 នាទី។',
+  'signIn.code.submit': 'ចូលគណនី',
+  'signIn.code.checking': 'កំពុងចូលគណនី…',
+  'signIn.code.resend': 'ផ្ញើលេខកូដម្ដងទៀត',
+  'signIn.code.resent': 'ប្រសិនបើអាចផ្ញើលេខកូដថ្មីបាន វានឹងមកដល់ក្នុងពេលបន្តិចទៀត។',
+  'signIn.code.otherAddress': 'ប្រើអាសយដ្ឋានផ្សេង',
+  'signIn.code.error.wrong_code': 'លេខកូដនោះមិនត្រឹមត្រូវ ឬផុតកំណត់ហើយ។ សូមស្នើសុំលេខកូដថ្មី។',
+  'signIn.code.error.too_many': 'ព្យាយាមច្រើនដងពេក។ សូមរង់ចាំមួយនាទី។',
+  'signIn.code.error.blocked': 'គណនីនេះមិនអាចចូលបានទេ។',
+  'signIn.code.error.sign_up_closed': 'ការចុះឈ្មោះមិនទាន់បើកនៅឡើយទេ។',
+  'signIn.code.error.too_many_accounts':
+    'ថ្ងៃនេះមានគណនីថ្មីច្រើនពេកពីបណ្ដាញនេះ។ សូមព្យាយាមម្ដងទៀតនៅថ្ងៃស្អែក។',
+  'signIn.code.error.sign_up_failed':
+    'មិនអាចបញ្ចប់ការចុះឈ្មោះនេះបានទេ។ សូមព្យាយាមម្ដងទៀតនៅពេលក្រោយ។',
+  'signIn.second.title': 'លេខកូដមួយទៀត',
+  'signIn.second.lead':
+    'គណនីរបស់អ្នកប្រើការចូលគណនីពីរជំហាន។ សូមបញ្ចូលលេខ 6 ខ្ទង់ដែលកម្មវិធីផ្ទៀងផ្ទាត់របស់អ្នកបង្ហាញនៅពេលនេះ។',
+  'signIn.second.label': 'លេខកូដពីកម្មវិធី ឬលេខកូដសង្គ្រោះ',
+  'signIn.second.hint': 'គ្មានទូរសព្ទនៅនឹងដៃមែនទេ? លេខកូដសង្គ្រោះនីមួយៗប្រើបានតែម្ដងប៉ុណ្ណោះ។',
+  'signIn.second.submit': 'ចូលគណនី',
+  'signIn.second.restart': 'ចាប់ផ្ដើមម្ដងទៀត',
+  'signIn.second.error.wrong_code':
+    'លេខកូដនោះមិនត្រឹមត្រូវ ឬត្រូវបានប្រើរួចហើយ។ ប្រសិនបើនៅតែមិនបាន សូមកំណត់ម៉ោងទូរសព្ទរបស់អ្នកទៅជាស្វ័យប្រវត្តិ។',
+  'signIn.second.error.used_code': 'លេខកូដនោះត្រូវបានប្រើរួចហើយ។ សូមរង់ចាំលេខកូដបន្ទាប់។',
+  'signIn.second.error.second_expired':
+    'ការចូលគណនីនេះផុតកំណត់ហើយ។ សូមចាប់ផ្ដើមម្ដងទៀតដោយប្រើលេខកូដថ្មីតាមអ៊ីមែល។',
+  'signIn.second.error.app_limit':
+    'ថ្ងៃនេះមានលេខកូដកម្មវិធីខុសច្រើនដងពេក។ សូមប្រើលេខកូដសង្គ្រោះ ឬព្យាយាមម្ដងទៀតនៅថ្ងៃស្អែក។',
+  'signIn.second.error.app_unavailable':
+    'មិនអាចពិនិត្យលេខកូដកម្មវិធីបានទេនៅពេលនេះ។ សូមប្រើលេខកូដសង្គ្រោះ។',
+
   // ── Account, on the piremotecontrol website ──
   'account.title': 'គណនី',
   'account.email': 'អ៊ីមែល',

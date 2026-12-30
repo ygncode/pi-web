@@ -1121,6 +1121,60 @@ export default {
     'Semoga tahun anda dipenuhi kerja yang baik dan rehat yang secukupnya.',
   'greeting.dismissHint': 'Tekan sebarang kekunci atau ketik untuk meneruskan',
 
+  // ── The sign-in page (internal/ui/embedded/signin.html has the same English) ──
+  'signIn.token.title': 'Log masuk',
+  'signIn.token.lead':
+    'Untuk melihat token, taip {command} dalam pi pada komputer yang menjalankan pi-web.',
+  'signIn.token.label': 'Token akses',
+  'signIn.token.wrong': 'Token akses tidak sah.',
+  'signIn.token.submit': 'Teruskan',
+  'signIn.email.title': 'Log masuk',
+  'signIn.email.lead':
+    'Gunakan pi pada komputer anda dari mana-mana pelayar. Log masuk dengan kod e-mel, tanpa kata laluan.',
+  'signIn.email.label': 'E-mel',
+  'signIn.email.send': 'Hantar kod',
+  'signIn.email.sending': 'Menghantar…',
+  'signIn.email.newHere': 'Baru di sini? Langkah-langkah ini juga akan mencipta akaun anda.',
+  'signIn.email.note':
+    'Sesi anda kekal pada komputer anda. Apa yang anda lihat melalui laman ini, yang boleh membacanya tetapi tidak menyimpannya.',
+  'signIn.email.privacy': 'Butiran privasi',
+  'signIn.email.failed': 'Tidak berjaya. Cuba lagi.',
+  'signIn.email.offline': 'Tidak dapat menyambung. Cuba lagi.',
+  'signIn.email.error.invalid_email': 'Masukkan alamat e-mel yang sah.',
+  'signIn.email.error.too_many': 'Terlalu banyak percubaan. Tunggu seminit.',
+  'signIn.code.title': 'Semak e-mel anda',
+  'signIn.code.lead': 'Jika kod boleh dihantar, kod itu akan dihantar ke {email}.',
+  'signIn.code.label': 'Kod daripada e-mel',
+  'signIn.code.hint': 'Gunakannya dalam pelayar ini dalam masa 10 minit.',
+  'signIn.code.submit': 'Log masuk',
+  'signIn.code.checking': 'Sedang log masuk…',
+  'signIn.code.resend': 'Hantar kod sekali lagi',
+  'signIn.code.resent': 'Jika kod baharu boleh dihantar, kod itu akan tiba sebentar lagi.',
+  'signIn.code.otherAddress': 'Gunakan alamat lain',
+  'signIn.code.error.wrong_code': 'Kod itu tidak betul atau telah tamat tempoh. Minta kod baharu.',
+  'signIn.code.error.too_many': 'Terlalu banyak percubaan. Tunggu seminit.',
+  'signIn.code.error.blocked': 'Akaun ini tidak boleh log masuk.',
+  'signIn.code.error.sign_up_closed': 'Pendaftaran belum dibuka.',
+  'signIn.code.error.too_many_accounts':
+    'Terlalu banyak akaun baharu daripada rangkaian ini hari ini. Cuba lagi esok.',
+  'signIn.code.error.sign_up_failed': 'Pendaftaran ini tidak dapat diselesaikan. Cuba lagi nanti.',
+  'signIn.second.title': 'Satu kod lagi',
+  'signIn.second.lead':
+    'Akaun anda menggunakan log masuk dua langkah. Masukkan 6 digit yang dipaparkan oleh aplikasi pengesah anda sekarang.',
+  'signIn.second.label': 'Kod daripada aplikasi, atau kod pemulihan',
+  'signIn.second.hint': 'Tiada telefon bersama anda? Setiap kod pemulihan boleh digunakan sekali.',
+  'signIn.second.submit': 'Log masuk',
+  'signIn.second.restart': 'Mula semula',
+  'signIn.second.error.wrong_code':
+    'Kod itu tidak betul atau telah digunakan. Jika masih gagal, tetapkan masa telefon anda kepada automatik.',
+  'signIn.second.error.used_code': 'Kod itu telah digunakan. Tunggu kod seterusnya.',
+  'signIn.second.error.second_expired':
+    'Log masuk ini telah tamat tempoh. Mula semula dengan kod e-mel baharu.',
+  'signIn.second.error.app_limit':
+    'Terlalu banyak kod aplikasi yang salah hari ini. Gunakan kod pemulihan, atau cuba lagi esok.',
+  'signIn.second.error.app_unavailable':
+    'Kod aplikasi tidak dapat disemak buat masa ini. Gunakan kod pemulihan.',
+
   // ── Account, on the piremotecontrol website ──
   'account.title': 'Akaun',
   'account.email': 'E-mel',

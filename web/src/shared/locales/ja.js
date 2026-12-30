@@ -1120,6 +1120,63 @@ export default {
   'greeting.newYear.message': '良い仕事と良い休息に恵まれる一年になりますように。',
   'greeting.dismissHint': '任意のキーを押すか、タップして続行',
 
+  // ── The sign-in page (internal/ui/embedded/signin.html has the same English) ──
+  'signIn.token.title': 'サインイン',
+  'signIn.token.lead':
+    'トークンを確認するには、pi-web を実行しているコンピューターの pi で {command} と入力してください。',
+  'signIn.token.label': 'アクセストークン',
+  'signIn.token.wrong': 'アクセストークンが無効です。',
+  'signIn.token.submit': '続ける',
+  'signIn.email.title': 'サインイン',
+  'signIn.email.lead':
+    'どのブラウザーからでも、自分のコンピューターの pi を使えます。メールで届くコードでサインインでき、パスワードは不要です。',
+  'signIn.email.label': 'メールアドレス',
+  'signIn.email.send': 'コードを送信',
+  'signIn.email.sending': '送信中…',
+  'signIn.email.newHere': '初めての方も、この手順でアカウントが作成されます。',
+  'signIn.email.note':
+    'セッションはお使いのコンピューターに残ります。表示される内容はこのサイトを経由します。サイト側で読み取ることは可能ですが、保存はしません。',
+  'signIn.email.privacy': 'プライバシーの詳細',
+  'signIn.email.failed': 'うまくいきませんでした。もう一度お試しください。',
+  'signIn.email.offline': '接続できませんでした。もう一度お試しください。',
+  'signIn.email.error.invalid_email': '有効なメールアドレスを入力してください。',
+  'signIn.email.error.too_many': '試行回数が多すぎます。1 分ほどお待ちください。',
+  'signIn.code.title': 'メールを確認してください',
+  'signIn.code.lead': 'コードを送信できる場合は、{email} に届きます。',
+  'signIn.code.label': 'メールに記載されたコード',
+  'signIn.code.hint': '10 分以内にこのブラウザーで使用してください。',
+  'signIn.code.submit': 'サインイン',
+  'signIn.code.checking': 'サインイン中…',
+  'signIn.code.resend': 'コードを再送信',
+  'signIn.code.resent': '新しいコードを送信できる場合は、まもなく届きます。',
+  'signIn.code.otherAddress': '別のアドレスを使う',
+  'signIn.code.error.wrong_code':
+    'コードが正しくないか、有効期限が切れています。新しいコードをリクエストしてください。',
+  'signIn.code.error.too_many': '試行回数が多すぎます。1 分ほどお待ちください。',
+  'signIn.code.error.blocked': 'このアカウントではサインインできません。',
+  'signIn.code.error.sign_up_closed': '新規登録はまだ受け付けていません。',
+  'signIn.code.error.too_many_accounts':
+    '本日、このネットワークから作成された新規アカウントが多すぎます。明日もう一度お試しください。',
+  'signIn.code.error.sign_up_failed': '登録を完了できませんでした。後でもう一度お試しください。',
+  'signIn.second.title': 'もう 1 つコードが必要です',
+  'signIn.second.lead':
+    'このアカウントでは 2 段階サインインが有効です。認証アプリに現在表示されている 6 桁の数字を入力してください。',
+  'signIn.second.label': 'アプリのコードまたはリカバリーコード',
+  'signIn.second.hint':
+    'スマートフォンが手元にない場合は、リカバリーコードを使えます。各コードは 1 回限り有効です。',
+  'signIn.second.submit': 'サインイン',
+  'signIn.second.restart': '最初からやり直す',
+  'signIn.second.error.wrong_code':
+    'コードが正しくないか、すでに使用されています。何度も失敗する場合は、スマートフォンの時刻を自動設定にしてください。',
+  'signIn.second.error.used_code':
+    'このコードはすでに使用されています。次のコードが表示されるまでお待ちください。',
+  'signIn.second.error.second_expired':
+    'このサインインは有効期限が切れました。新しいメールコードで最初からやり直してください。',
+  'signIn.second.error.app_limit':
+    '本日、アプリのコードを間違えた回数が多すぎます。リカバリーコードを使うか、明日もう一度お試しください。',
+  'signIn.second.error.app_unavailable':
+    '現在、アプリのコードを確認できません。リカバリーコードを使ってください。',
+
   // ── Account, on the piremotecontrol website ──
   'account.title': 'アカウント',
   'account.email': 'メールアドレス',
