@@ -479,8 +479,7 @@ func TestWhatCountsAsARunEnd(t *testing.T) {
 			c.recomputeAndBroadcastStatus(c.id)
 			during()
 			c.post(t, "/api/bash/stop", "")
-			eventually(t, "the session is idle", func() bool { return c.chatSender.Status(c.id).State == workers.WorkerStateIdle })
-			c.recomputeAndBroadcastStatus(c.id)
+			c.wg.Wait() // its last status update must not fall into the next command
 		}
 		command(func() {})
 		command(func() {
