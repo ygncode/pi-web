@@ -299,7 +299,8 @@ type piRPCWorker struct {
     currentModel         string
     currentProvider      string
     currentThinkingLevel string
-    stderrBuf            *strings.Builder
+    stderrBuf            *stderrText // pi's error output, complete once exited is closed
+    exited               chan struct{}
     commands             []workers.SlashCommand // cached get_commands result
     commandsCached       bool
     lastActive           atomic.Int64 // unix nanos; user-initiated actions
