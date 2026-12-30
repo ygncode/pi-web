@@ -169,3 +169,62 @@ func TestSaveProjectFileRechecksAfterStaging(t *testing.T) {
 		})
 	}
 }
+
+func TestSaveProjectFileRefusesSignInFiles(t *testing.T) {
+	// The revision a save would need, also for a file whose preview has none.
+	revision := func(full string) string {
+		t.Helper()
+		data, err := os.ReadFile(full)
+		if err != nil {
+			t.Fatal(err)
+		}
+		info, err := os.Stat(full)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return fileRevision(data, info)
+	}
+	unchanged := func(full string) {
+		t.Helper()
+		if data, err := os.ReadFile(full); err != nil || string(data) != "x" {
+			t.Errorf("%s = %q, %v", full, data, err)
+		}
+		if left, _ := filepath.Glob(filepath.Join(filepath.Dir(full), editTempPrefix+"*")); len(left) > 0 {
+			t.Errorf("left behind: %v", left)
+		}
+	}
+	const agent = ".pi/agent/"
+	private := []string{".config/pi-web/env", agent + "mcp.json", agent + "pi-web/machines.json",
+		agent + "pi-web/session-key", agent + "pi-web/vapid.json", agent + "pi-web/push-subs.json"}
+	home := seedTree(t, append(private, agent+"settings.json", "project/notes.txt")...)
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	t.Setenv("PI_CODING_AGENT_DIR", "")
+
+	for _, rel := range private {
+		full := filepath.Join(home, filepath.FromSlash(rel))
+		if preview, err := PreviewFile(home, rel); err != nil || preview.Kind != "sensitive" || preview.Revision != "" {
+			t.Errorf("preview of %s = %+v, %v", rel, preview, err)
+		}
+		if _, err := SaveProjectFile(t.Context(), home, rel, revision(full), []byte("draft")); !errors.Is(err, ErrNotEditable) {
+			t.Errorf("save of %s: %v", rel, err)
+		}
+		unchanged(full)
+	}
+	settings := agent + "settings.json"
+	if _, err := SaveProjectFile(t.Context(), home, settings, revision(filepath.Join(home, filepath.FromSlash(settings))), []byte("draft")); err != nil {
+		t.Errorf("save of %s: %v", settings, err)
+	}
+
+	t.Run("private since the first check", func(t *testing.T) {
+		project := filepath.Join(home, "project")
+		full := filepath.Join(project, "notes.txt")
+		base := revision(full)
+		// The third opening comes after the new text was written next to the file.
+		swapBeforeOpen(t, 3, func() { t.Setenv("PI_CODING_AGENT_DIR", project) })
+		if _, err := SaveProjectFile(t.Context(), project, "notes.txt", base, []byte("draft")); !errors.Is(err, ErrFileChanged) {
+			t.Errorf("save: %v", err)
+		}
+		unchanged(full)
+	})
+}

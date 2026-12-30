@@ -48,3 +48,16 @@ ${` ${line}\n`.repeat(100)}`)[0].files;
 it('counts UTF-8 bytes in the excerpt limit', () => {
   expect(diffExcerpt({ ...diff, additionLines: ['漢'.repeat(9000)] })).toEqual({ tooLarge: true });
 });
+
+it('has nothing to explain when the server does not show the content', () => {
+  for (const text of ['file too large to display', 'file with sign-in data, not shown']) {
+    const [file] = parsePatchFiles(`diff --git a/env b/env
+--- a/env
++++ b/env
+@@ -0,0 +1 @@
++[${text}]
+`)[0].files;
+    expect(file.name).toBe('env');
+    expect(diffExcerpt(file)).toBeNull();
+  }
+});
